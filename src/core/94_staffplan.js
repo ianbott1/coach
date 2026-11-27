@@ -406,10 +406,17 @@ function liveWPHTML(onCall){
     // round 110: from the plan you kicked off on (the card before the game reads before your plan, so it can't give the
     // answer away; once it's played, the plan is in the game: engine 24's bigger counters read 10 points low on Balanced)
     const pk=PLANS[plan]?plan:"balanced";
-    try{ live.pre=LEAGUE.wdl?withPlan(pk,()=>LEAGUE.wdl(S.myTeam,opp,meH,!!live.g.neutral)):[withPlan(pk,()=>winProb(S.myTeam,opp,meH,!!live.g.neutral)),0] }catch(e){ return "" } }
+    try{ live.pre=LEAGUE.wdl?withPlan(pk,()=>LEAGUE.wdl(S.myTeam,opp,meH,!!live.g.neutral)):[withPlan(pk,()=>winProb(S.myTeam,opp,meH,!!live.g.neutral)),0] }catch(e){ return "" }
+    // round 113 (Ian: the chance before the game "should not be shown to change when you pick a plan, that makes it
+    // obvious"; Muse and Grokbot read the plan's worth off the bar's "before the game", 65% on the card and 77% here): the
+    // figure labelled "before the game" is the card's, before any plan; the bar itself plays from your plan
+    try{ live.pre0=typeof planFree==="function"?(LEAGUE.wdl?planFree(()=>LEAGUE.wdl(S.myTeam,opp,meH,!!live.g.neutral)):[planFree(()=>winProb(S.myTeam,opp,meH,!!live.g.neutral)),0]):live.pre }catch(e){ live.pre0=live.pre } }
   const poss=d.q!==undefined?(d.home===meH?-1:1):0;   // football: who has the ball next
-  const sig=LIVE_SIG[LEAGUE.id]||10, [w,dr,l]=liveChance(m,tau,live.pre,sig,poss), P=x=>Math.max(1,Math.min(99,Math.round(x*100)));
-  const early=tau>0.5, pw0=P(live.pre[0]+(LEAGUE.draws?0:live.pre[1]/2)), pre=early?`<span class="lwpre">${LEAGUE.draws?"W "+pw0+"%":pw0+"%"} before the game</span>`:"";
+  // round 113: the prior moves from the card's figure (before any plan) at kickoff to your plan's as the game is played,
+  // so the bar's first reading doesn't give the plan's worth away either; late on, where the prior counts, it's the plan's
+  const A0=live.pre0||live.pre, wq=Math.max(0,Math.min(1,tau)), prior=live.pre.map((x,i)=>wq*(A0[i]!=null?A0[i]:x)+(1-wq)*x);
+  const sig=LIVE_SIG[LEAGUE.id]||10, [w,dr,l]=liveChance(m,tau,prior,sig,poss), P=x=>Math.max(1,Math.min(99,Math.round(x*100)));
+  const early=tau>0.5, PR0=live.pre0||live.pre, pw0=P(PR0[0]+(LEAGUE.draws?0:PR0[1]/2)), pre=early?`<span class="lwpre">${LEAGUE.draws?"W "+pw0+"%":pw0+"%"} before the game</span>`:"";
   // the three add to 100 (round 50: soccer's line read 101 twice: Muse): each rounded down, the leftover points to the largest remainders
   if(LEAGUE.draws&&dr>0.005){ const v=[w,dr,l].map(x=>x*100), f=v.map(Math.floor); let r=100-f.reduce((a,b)=>a+b,0);
     v.map((x,i)=>[x-f[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([_,i])=>{ if(r>0){ f[i]++; r-- } });
