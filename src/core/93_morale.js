@@ -478,7 +478,7 @@ function peopleNextLine(opp){
   if(!SEA||!SEA.ppl||!S.saga)return "";
   const G=S.saga, my=S.myTeam, a=starOf(SEA,my), b=starOf(SEA,opp), out=[];
   if(a&&b){ const d=G.duels[a.n+"|"+b.n], c=SEA.ppl.duel[a.n+"|"+b.n], g=(d?d.g:0)+(c?c.g:0), w=(d?d.w:0)+(c?c.w:0), l=(d?d.l:0)+(c?c.l:0);
-    if(g>=3)out.push(`${esc(a.n)} against ${esc(b.n)} again: ${w}-${l} in their meetings`) }
+    if(g>=3)out.push(`The two stars meet again, ${esc(a.n)} and ${esc(b.n)}: ${w}-${l} in their meetings`) }   // round 113 (Instinct: "Dimitrov against Rutherford" read as a pitching matchup with another man starting)
   (SEA.roster[opp]||[]).forEach(p=>{ const x=p&&G.gone[p.n]; if(x&&x.from===my)out.push(`${esc(p.n)} faces the club he left${x.bitter?", and he hasn't forgotten how it ended":""}`) });
   return out.length?`<div class="nrec pplnext">${out.slice(0,2).join(" &middot; ")}</div>`:"" }
 /* after a game against a man who left you: kept for the season's story (the season's own, rebuilt by replay) */
