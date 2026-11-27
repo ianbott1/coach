@@ -1,5 +1,5 @@
 {
- "fp": "e734ee8ff673514c",
+ "fp": "ca295d54ed7dce84",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -645,6 +645,11 @@
    "fp": "e734ee8ff673514c",
    "from": "bbdb0e66ee53efd9",
    "note": "round 112: engine 26's summer reads the league's level from the clubs no one coaches (your recruiting board moved other programs' ratings), and a man traded with a coach isn't dealt on at the CPU deadline"
+  },
+  {
+   "fp": "ca295d54ed7dce84",
+   "from": "e734ee8ff673514c",
+   "note": "round 113 (engine 27): a minor ends on the first power-play goal; baseball's engine 26 settings read as written in the browser; a red card sits the next match; basketball's team fouls follow its free throws; the kickoff scouting report"
   }
  ],
  "result": {
@@ -657,9 +662,9 @@
     "rec": "07d98ba3b8fb83d5",
     "poll": "0a0138ce733562c1",
     "heis": "b947c74f5785b20e",
-    "history": "0e89ee4981a10a84",
-    "universe": "27bb4fe3c084ddd6",
-    "screens": "92b569a8dd014ab4"
+    "history": "334ac72f917e315a",
+    "universe": "4db8bd1d96741ee7",
+    "screens": "2e4c71d09081775d"
    },
    {
     "year": 2027,
@@ -669,9 +674,9 @@
     "rec": "9f7fe71be61733b2",
     "poll": "6d28ea3e8a94dd25",
     "heis": "f722d845d2b69706",
-    "history": "9e3fa20420afb2c5",
-    "universe": "bd51558f9e251865",
-    "screens": "064a6281ee8c5b6c"
+    "history": "406801937e1acd61",
+    "universe": "25cdd4815e388d8e",
+    "screens": "5def8602539f33bd"
    }
   ],
   "Coppin State#2024": [
@@ -684,8 +689,8 @@
     "poll": "f408dfd729d9dbc9",
     "heis": "247f06f92cf20b76",
     "history": "09a7cf06830d6901",
-    "universe": "cda9db733c6a402c",
-    "screens": "d3c432dfd112d936"
+    "universe": "c5710753fc2076d7",
+    "screens": "95aa2f0d68f3fc49"
    },
    {
     "year": 2027,
@@ -696,8 +701,8 @@
     "poll": "a3b13dc0be073485",
     "heis": "86aedfb0cefcb3a5",
     "history": "9656ad7827b4a1c8",
-    "universe": "a1db48e7819a6bb6",
-    "screens": "8bd8955ce8af7d73"
+    "universe": "268f762a523a1b9d",
+    "screens": "5add8f9a747a8df6"
    }
   ],
   "Gonzaga#777": [
@@ -709,9 +714,9 @@
     "rec": "8f136addf6f05c0c",
     "poll": "6da299813247e9bd",
     "heis": "1da9d6984d7f1d36",
-    "history": "6818b8080cc8b060",
-    "universe": "b02b6b441414d4bd",
-    "screens": "77c185aff7761877"
+    "history": "9c6aba426b3c0bc6",
+    "universe": "efd9dd39ca8b5f2d",
+    "screens": "cdeda89aa1d63a0e"
    },
    {
     "year": 2027,
@@ -722,8 +727,8 @@
     "poll": "016a6d15403f15b9",
     "heis": "aca93f310d7d5029",
     "history": "5283eea7dc4284c4",
-    "universe": "0dc7c5e0dfad03e4",
-    "screens": "371a290f6311e1c0"
+    "universe": "cfa10038d64b9182",
+    "screens": "7a4b58a89e9a348d"
    }
   ],
   "schedules#60": [

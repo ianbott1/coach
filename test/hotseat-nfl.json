@@ -455,6 +455,11 @@
    "fp": "1b693222e70f8f89",
    "from": "12f25479b979308c",
    "note": "round 112: engine 26's summer reads the league's level from the clubs no one coaches (your recruiting board moved other programs' ratings), and a man traded with a coach isn't dealt on at the CPU deadline"
+  },
+  {
+   "fp": "1b693222e70f8f89",
+   "from": "1b693222e70f8f89",
+   "note": "round 113 (engine 27): the kickoff scouting report, a minor ends on the first power-play goal, baseball's settings read as written in the browser, a red card sits the next match, team fouls follow free throws"
   }
  ],
  "out": [

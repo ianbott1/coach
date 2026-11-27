@@ -702,7 +702,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
         if(rng.r()<(behind?FB_READ.swBehind:FB_READ.sw)){ const ks=SCHEME_KEYS.filter(k=>k!==D.sch); D.sch=ks[rng.int(ks.length)] } }) }
     // round 113 (Ian: "your call before the first drive happens into the first quarter... have it before the game starts"):
     // when they have the ball first, the scouting report still comes before kickoff (the same report, the same draws)
-    if(ENGINE_V>=27&&i===0&&!isUser&&othUser&&!st.stage&&st.D[oth]&&!st.D[oth].asked.prep&&st.D[oth].fav){   // engine 27: a season begun before replays its calls in their order const D=st.D[oth]; D.asked.prep=true;
+    if(ENGINE_V>=27&&i===0&&!isUser&&othUser&&!st.stage&&st.D[oth]&&!st.D[oth].asked.prep&&st.D[oth].fav){ const D=st.D[oth]; D.asked.prep=true;   /* engine 27: a season begun before replays its calls in their order */
       const dp=fbPrepCall(fbReport(D.fav,(ctx.seed||0)+(oth==="home"?2:1)));
       st.stage="fbread"; st.pend={q:q,dp:dp,side:oth}; st.startHold=start; return {ask:dp,mine:theirs,theirs:mine,q:q,side:oth} }
     if(isUser&&!st.stage&&st.D[side]){ const D=st.D[side]; let dp=null;
