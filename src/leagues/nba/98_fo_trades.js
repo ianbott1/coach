@@ -212,7 +212,7 @@ LEAGUE.trade.cpu=function(sea){ if(!nbaFO())return false; ntCpuDay(sea); return 
 /* ---- the Trades tab ---- */
 let NT_UI={};
 const ntSg=v=>(v>=0?"+":"")+v.toFixed(1);
-function ntLine(d){ return `<span style="color:${d.now>=0?"var(--good,#7fd17f)":"var(--bad,#e88)"}">${ntSg(d.now)} now</span>, <span style="color:var(--muted)">${ntSg(d.fut)} in two years</span>` }
+function ntLine(d){ return `<span style="color:${d.now>=0?"var(--good,#7fd17f)":"var(--bad,#e88)"}">${ntSg(d.now)} now</span>, <span style="color:var(--muted)">${typeof tdGuess==="function"?tdGuess(d.fut):ntSg(d.fut)} in two years, a guess</span>` }
 function ntPl(t,p){ const i=SEA.roster[t].indexOf(p);
   return `${plLink(t,p.n)} <span style="color:var(--muted)">${esc(p.p)} ${p.r}, ${p.age}, ${nbaMoney(p.k.sal)}${p.k.yrs>1?` x${p.k.yrs}`:" expiring"}${p.k.opt?(p.k.opt==="P"?", player option":", team option"):""}${p.k.rk?", rookie deal":""}${i>=2*POS.length?", reserve":""}</span>` }
 function ntSide(d,mine){ const P=mine?d.give:d.get, Q=mine?d.pa:d.pb, t=mine?d.my:d.t;

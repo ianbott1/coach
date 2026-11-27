@@ -2279,8 +2279,7 @@ function teamCardHTML(my,rk,co){
       const row=(lab,c)=>`<div class="stline"><span class="stlab">${lab}</span>
         <span class="stn">${esc(c.n)}</span><span class="sts">${esc(c.s)}</span>
         <span class="stq ${c.q>=20?'up':c.q<=-20?'dn':''}" title="How good he is at the job: 0 is an average ${esc(SPORT.staff.any||"coach")}, +40 or more one of the best, -40 or less in over his head">${c.q>0?"+":""}${c.q}</span></div>`;
-      return `<div class="staffbar">${row(SPORT.staff.oc.short,O)}${row(SPORT.staff.dc.short,D)}</div>
-        <div class="stkey">${esc(SPORT.staff.oc.short)}, ${esc(SPORT.staff.dc.short)}: your two lead assistants. The number is how good each is at the job (0 average, +40 among the best); it shifts how your team plays and how fast players develop.</div>`})()}
+      return `<div class="staffbar">${row(SPORT.staff.oc.short,O)}${row(SPORT.staff.dc.short,D)}</div>`})()}
     ${(()=>{const e=S.expNow||expectations();
       const w=SEA.rec[my][0],l=SEA.rec[my][1];
       // games left: your remaining regular-season games (was 12 minus games
@@ -2483,8 +2482,8 @@ function planScoutHTML(){ if(!PLANS.safe||!PLANS.aggressive)return null; const C
     return `<div class="scoutrow"><b>${esc(PLANS[k].l)}</b><span>your ${esc(planNoun(k))} leans ${ordN(yr)} of ${N} (${band(yr)})${them}</span></div>` }).join("")+(ev?`<div class="scoutrow"><b>Their starter</b><span>${ev}</span></div>`:"");
   const g=cardGame(my), pick=ENGINE_V>=24&&typeof assistantPlan==="function"?assistantPlan(my,C.gap,o,g?g.week:SEA.step):null;
   const who=(U&&U.oc&&U.oc[my]&&U.oc[my].n)||"Your assistant";
-  const asst=pick?`<div class="scoutasst"><b>${esc(who)}</b>, your assistant: ${pick==="balanced"?"I'd keep it balanced tonight.":`I'd go with ${esc(PLANS[pick].l)}.`} <span class="fnote">(a read, as good as your staff)</span></div>`:"";
-  return `<div class="pland planfit scout"><div class="scouthead">Scouting tonight</div>${rows}${asst}<div class="fnote">Ranks are leans, 1st the most: what a side does most and least for its level, not how good it is. A plan suits a roster that leans to it, and a strong answer from them takes it away. Being the underdog or the favourite matters too (each plan's note says how). After the game you'll see what each plan was worth.</div></div>` }
+  const asst=pick?`<div class="scoutasst"><b>${esc(who)}</b>, your assistant: ${pick==="balanced"?"I'd keep it balanced tonight.":`I'd go with ${esc(PLANS[pick].l)}.`}</div>`:"";
+  return `<div class="pland planfit scout"><div class="scouthead">Scouting tonight</div>${rows}${asst}</div>` }
 /* round 95 (Grokbot's point 3: after the game, what the plan did): the plan you started on, its worth as the card
    showed it before the game, and why: kept with the game when it starts (doAdvance), so the line after the game reads the
    same number as the card did, not one worked out again from a later step's injuries and roster. One night's box score is

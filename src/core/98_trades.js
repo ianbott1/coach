@@ -177,7 +177,11 @@ function tdTrades(){ const L=tdLog(); return [].concat(...Object.keys(L).sort((a
 /* the Trades tab */
 let TD_UI={};
 function tdLine(d,mine){ const sg=v=>(v>=0?"+":"")+v.toFixed(1);
-  return `<span style="color:${d.now>=0?"var(--good,#7fd17f)":"var(--bad,#e88)"}">${sg(d.now)} now</span>, <span style="color:var(--muted)">${sg(d.fut)} in two years</span>` }
+  return `<span style="color:${d.now>=0?"var(--good,#7fd17f)":"var(--bad,#e88)"}">${sg(d.now)} now</span>, <span style="color:var(--muted)">${tdGuess(d.fut)} in two years, a guess</span>` }
+/* round 113 (Ian): two years ahead is a projection, not knowledge: how a man develops isn't known. Shown as a range a
+   scout might give (whole numbers, at least 4 wide, wider the bigger the swing). */
+function tdGuess(v){ const w=Math.max(2,Math.abs(v)*0.35), a=Math.round(v-w), b=Math.round(v+w), sg=x=>(x>0?"+":x<0?"−":"")+Math.abs(x);
+  return a===b?sg(a):`${sg(a)} to ${sg(b)}` }
 function tdPl(t,p,i){ return `${plLink(t,p.n)} <span style="color:var(--muted)">${esc(POS[i%POS.length].p)} ${p.r}${p.age?`, ${p.age}`:""}${p.k&&p.k.sal?`, $${p.k.sal.toFixed(1)}M`:""}</span>` }
 function tdPickRows(L,my,label){ if(!L.length)return "";
   return `<div class="fnote" style="margin-top:8px">${label}:</div>`+L.map(d=>`<div class="prow2" style="align-items:center"><div class="pmain"><div class="pname">${tdPl(my,d.give,d.a)}${d.pk==="mine"?" and your first-round pick":""}</div>
@@ -188,20 +192,14 @@ function tdTwoRows(L,my){ if(!L.length)return "";
 function tradesView(){
   if(LEAGUE.trade.on&&LEAGUE.trade.on())return LEAGUE.trade.view();   // a league's own trade machine (pro basketball's front office)
   const my=S.myTeam, st=tdState(), R=SEA.roster[my];
-  let h=`<div class="note">${esc(st.why)} Up to ${TD_MAX} trades a season: one for one at the same position, or two for two (a pair at each of two positions). A club weighs now against two years ahead by where it stands, under the cap, and you always give a little more than you get.</div>`;
+  let h=`<div class="note">${esc(st.why)} Up to ${TD_MAX} trades a season: one for one at the same position, or two for two (a pair at each of two positions).</div>`;
   const nm2=(a,b)=>esc(a)+(b?" and "+esc(b):"");
   if(TD_UI.done){ const x=TD_UI.done; h+=`<div class="card" style="padding:10px 12px;margin:8px 0"><b>Done.</b> ${nm2(x.gn,x.gn2)}${x.pk==="mine"?" and your first-round pick":""} to ${esc(x.t)}, ${nm2(x.qn,x.qn2)}${x.pk==="theirs"?" and their first-round pick":""} to you.</div>` }
   if(typeof cpuTradesHTML==="function")h+=cpuTradesHTML();   // round 85: the computer's clubs' deadline deals
   const done=tdTrades(); if(done.length)h+=`<div class="grouphead">Your trades this season</div><div class="card" style="padding:6px 12px">${done.map(x=>`<div style="margin:4px 0">${esc(x.d)}: ${nm2(x.gn,x.gn2)}${x.pk==="mine"?" and your first-round pick":""} to ${esc(x.t)} for ${nm2(x.qn,x.qn2)}${x.pk==="theirs"?" and their first-round pick":""}</div>`).join("")}</div>`;
   if(!st.open)return h;
   const cap=LEAGUE.taxLine||LEAGUE.cap; if(cap&&R.some(p=>p&&p.k))h+=`<div class="note">Payroll $${tdPay(R).toFixed(1)}M of $${cap}M.</div>`;
-  // shop one of mine
-  h+=`<div class="grouphead">Shop a player</div>`;
-  if(TD_UI.shop!=null&&R[TD_UI.shop]){ const a=TD_UI.shop, O=tdOffers(a);
-    h+=`<div class="card" style="padding:8px 12px"><div style="margin-bottom:6px">Offers for ${tdPl(my,R[a],a)} <button class="promo" data-tdshop="-1">Back</button></div>`+
-      (O.length?O.map((d,k)=>`<div class="prow2" style="align-items:center"><div class="pmain"><div class="pname">${esc(d.t)}: ${tdPl(d.t,d.get,d.b)}</div><div class="psub">Your team: ${tdLine(d)}</div></div><button class="promo" data-tdgo="${tdGo(d)}">Trade</button></div>`).join(""):
-        `<div class="fnote">No club would give you a better man at his spot, now or in two years, for him.</div>`)+tdTwoRows(tdShopTwo(a),my)+tdPickRows(tdShopPick(a),my,"With their first-round pick")+`</div>` }
-  else h+=`<div class="card" style="padding:6px 12px">${R.map((p,i)=>p&&!tdHurt(my,i)?`<div class="prow2" style="align-items:center"><div class="pmain"><div class="pname">${tdPl(my,p,i)}</div></div><button class="promo" data-tdshop="${i}">Shop</button></div>`:"").join("")}</div>`;
+  // round 113 (Ian): ask about one of theirs first, then shop one of mine
   // ask about one of theirs
   const C=tdClubs(), t=TD_UI.club&&C.indexOf(TD_UI.club)>=0?TD_UI.club:null;
   h+=`<div class="grouphead">Ask about a player</div><div class="card" style="padding:8px 12px"><div class="confpick"><select data-tdclub><option value="">Choose a club</option>${C.map(c=>`<option${c===t?" selected":""}>${esc(c)}</option>`).join("")}</select></div>`;
@@ -212,7 +210,15 @@ function tradesView(){
          A.list.length?`<div class="fnote">They'd take any of these for him:</div>`+A.list.map(d=>`<div class="prow2" style="align-items:center"><div class="pmain"><div class="pname">${tdPl(my,d.give,d.a)}</div><div class="psub">Your team: ${tdLine(d)}</div></div><button class="promo" data-tdgo="${esc(t)}|${d.a}|${d.b}">Trade</button></div>`).join(""):
          `<div class="fnote">Nobody of yours at his position would get him${tdWin(t)>0.7?": they're contending and he helps them win now":""}.${tdAskWhy(t,b)}</div>`)+(A.hurt||A.recent?"":tdTwoRows(tdAskTwo(t,b),my)+tdPickRows(tdAskPick(t,b),my,"With your first-round pick")) }
     else h+=T.map((q,b)=>q?`<div class="prow2" style="align-items:center"><div class="pmain"><div class="pname">${tdPl(t,q,b)}${tdHurt(t,b)?` <span class="outtag">OUT</span>`:""}</div></div>${tdHurt(t,b)?"":`<button class="promo" data-tdask="${b}">Ask</button>`}</div>`:"").join("") }
-  return h+`</div>` }
+  h+=`</div>`;
+  // shop one of mine
+  h+=`<div class="grouphead">Shop a player</div>`;
+  if(TD_UI.shop!=null&&R[TD_UI.shop]){ const a=TD_UI.shop, O=tdOffers(a);
+    h+=`<div class="card" style="padding:8px 12px"><div style="margin-bottom:6px">Offers for ${tdPl(my,R[a],a)} <button class="promo" data-tdshop="-1">Back</button></div>`+
+      (O.length?O.map((d,k)=>`<div class="prow2" style="align-items:center"><div class="pmain"><div class="pname">${esc(d.t)}: ${tdPl(d.t,d.get,d.b)}</div><div class="psub">Your team: ${tdLine(d)}</div></div><button class="promo" data-tdgo="${tdGo(d)}">Trade</button></div>`).join(""):
+        `<div class="fnote">No club would give you a better man at his spot, now or in two years, for him.</div>`)+tdTwoRows(tdShopTwo(a),my)+tdPickRows(tdShopPick(a),my,"With their first-round pick")+`</div>` }
+  else h+=`<div class="card" style="padding:6px 12px">${R.map((p,i)=>p&&!tdHurt(my,i)?`<div class="prow2" style="align-items:center"><div class="pmain"><div class="pname">${tdPl(my,p,i)}</div></div><button class="promo" data-tdshop="${i}">Shop</button></div>`:"").join("")}</div>`;
+  return h }
 function bindTrades(){
   if(LEAGUE.trade&&LEAGUE.trade.on&&LEAGUE.trade.on()){ LEAGUE.trade.bind(); return }
   document.querySelectorAll("[data-tdshop]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.tdshop; TD_UI={shop:i<0?null:i,club:TD_UI.club}; render() });

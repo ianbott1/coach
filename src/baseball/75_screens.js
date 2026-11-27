@@ -313,4 +313,4 @@ function bsPenCardHTML(my){ if(typeof bsV26!=="function"||!bsV26())return ""; co
     const line=s&&s.g?`${s.g} G, ${(s.er*27/Math.max(1,s.outs)).toFixed(2)} ERA${s.sv?`, ${s.sv} SV`:""}${s.hld?`, ${s.hld} HLD`:""}`:"no outings yet";
     return `<div class="prow2" style="align-items:center"><div class="pmain"><div class="pname"><span style="color:var(--muted);font-size:12px;display:inline-block;min-width:78px">${esc(BS26_ROLE[role]||"relief")}</span>${esc(n)} <span style="color:var(--muted)">${l?"LHP":"RHP"}</span></div>
       <div class="psub">${esc(rest)} &middot; ${esc(line)}</div></div><span class="prate">${r}</span></div>` }).join("");
-  return `<div class="grouphead">Bullpen today</div><div class="note">Who's fresh. A reliever who pitched yesterday is a shade slower today; nobody goes a third day running unless there's no one else. Your assistant brings them in by the inning and the score; on game day you can call for one yourself.</div><div class="card" style="padding:6px 12px">${rows}</div>` }
+  return `<div class="grouphead">Bullpen today</div><div class="card" style="padding:6px 12px">${rows}</div>` }
