@@ -20,8 +20,10 @@ const DIST=process.env.DIST||path.join(__dirname,'..','dist');
       const H=live.hold, sc=H.h+H.a;
       // the header's label: one clock and one "at home" / "on the road" (hockey's clock has its own dot; round 101 piled them up)
       { const lb=document.querySelector('.wtop .wlabel'), tx=lb?lb.textContent.replace(/\s+/g,' ').trim():''; if(tx){ o.lab++; const n=(tx.match(/·/g)||[]).length; if(n>(LEAGUE.id==='nhl'?2:1)&&!o.labBad)o.labBad=tx } }
+      /* round 113: hockey's header shows the period and the time left ("1st 2:23" is minute 17); soccer keeps 17' */
+      const evMin=c=>{ c=String(c||""); const k=c.match(/(\d)(?:st|nd|rd|th)\s+(\d+):(\d+)/), ot=/OT\s+(\d+):(\d+)/.exec(c); if(k)return Math.floor((+k[1]-1)*20+20-(+k[2]+(+k[3])/60)); if(ot)return Math.floor(60+5-(+ot[1]+(+ot[2])/60)); return +(c.match(/(\d+)'/)||[])[1] };
       if(prev){ if(sc<prev.sc)o.down++;
-        if(sc>prev.sc){ o.goals++; const mins=(P.d.ev||[]).filter(e=>e.k==="goal").map(e=>e.m), m=+(String(H.clock||"").match(/(\d+)'/)||[])[1];
+        if(sc>prev.sc){ o.goals++; const mins=(P.d.ev||[]).filter(e=>e.k==="goal").map(e=>e.m), m=evMin(H.clock);
           if(mins.includes(m))o.atMinute++; else o.offMinute.push([H.clock,mins]) } }
       prev={sc:sc};
     }catch(e){ clearInterval(t); o.ex.push('error '+e.message); res(o) } },30) }));
