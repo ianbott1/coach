@@ -221,22 +221,32 @@ function ordw(n){ return ["","1st","2nd","3rd","4th","5th","6th","7th","8th","9t
      platoon), the intentional walk. The computer and your assistant manage by the same rules (bsPenRank, penPlan). */
 const BS_V26=26;   // the engine version these arrive with (core 20 ENGINE_NOW)
 function bsV26(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=BS_V26 }
-const BS26_ENV=(k,d)=>{ const v=typeof process!=="undefined"&&process.env&&process.env[k]; return v!=null&&v!==""?+v:d };
+/* round 113: BS26_ENV read `false` as a setting in a browser (no `process`), so every value below read through it was 0
+   on the page: the starter's limit in pitches was 0 and he came out before his first pitch, every game (13-15 pitchers a
+   game: Muse), with no platoon, no tiring and no pace. The tests run in node, where it read right, so none saw it.
+   Engine 27 reads the values as written, in the browser too; an engine 26 season replays on the page as it was played
+   there (BS26_ZERO), and in node as it was measured. test/node-browser.js holds the two together. */
+const BS26_PAGE=typeof process==="undefined";
+const BS26_ENV=(k,d)=>{ const v=typeof process!=="undefined"&&process.env?process.env[k]:undefined; return typeof v==="string"&&v!==""&&isFinite(+v)?+v:d };
+const BS26_ZERO=new Set();
+const BS26_ENVZ=(k,d)=>{ BS26_ZERO.add(k); return BS26_ENV(k,d) };
 const BS26={
   // the platoon gap (advantage less disadvantage) in the engine's log-odds, by the batter's hand; pL: the share of
   // plate appearances against a left-hander
-  platL:BS26_ENV("BS26_PL",0.054), platR:BS26_ENV("BS26_PR",0.028), pL:0.30,
+  platL:BS26_ENVZ("BS26_PL",0.054), platR:BS26_ENVZ("BS26_PR",0.028), pL:0.30,
   // the starter: times through the order (each time from the second), tiring past p0 pitches (by his Stamina), and sp0
   // to hold the league's starters where they were
-  tto:BS26_ENV("BS26_TTO",0.017), p0:BS26_ENV("BS26_P0",80), fat:BS26_ENV("BS26_FAT",0.004), sp0:BS26_ENV("BS26_SP0",-0.002),
-  pPA:BS26_ENV("BS26_PPA",4.12),   // his limit in pitches, from his stamina in batters (set so starters average 86 pitches, AL 2024)
+  tto:BS26_ENVZ("BS26_TTO",0.017), p0:BS26_ENVZ("BS26_P0",80), fat:BS26_ENVZ("BS26_FAT",0.004), sp0:BS26_ENVZ("BS26_SP0",-0.002),
+  pPA:BS26_ENVZ("BS26_PPA",4.12),   // his limit in pitches, from his stamina in batters (set so starters average 86 pitches, AL 2024)
   // a reliever: rp0 at the league's usual reliever rating (BS6_RP), rq a point of rating
-  rp0:BS26_ENV("BS26_RP0",-0.033), rq:BS26_ENV("BS26_RQ",0.008),
+  rp0:BS26_ENVZ("BS26_RP0",-0.033), rq:BS26_ENVZ("BS26_RQ",0.008),
   b2b:0.02, b3:0.08, heavy:25, heavyPen:0.04,   // pitched yesterday; the third day running; a heavy day yesterday (25+ pitches)
-  xPt:BS26_ENV("BS26_XPT",0.012),   // a rating point of hitting, in the platoon's log-odds (for choosing a pinch hitter)
-  phMin:3, ibbGap:6, pace:BS26_ENV("BS26_PACE",0.5), paceK:BS26_ENV("BS26_PACEK",120),
-  rest:BS26_ENV("BS26_REST",7), restC:BS26_ENV("BS26_RESTC",17), platMin:BS26_ENV("BS26_PLATMIN",2)   // the lineup card (bsLineup26)
+  xPt:BS26_ENVZ("BS26_XPT",0.012),   // a rating point of hitting, in the platoon's log-odds (for choosing a pinch hitter)
+  phMin:3, ibbGap:6, pace:BS26_ENVZ("BS26_PACE",0.5), paceK:BS26_ENVZ("BS26_PACEK",120),
+  rest:BS26_ENVZ("BS26_REST",7), restC:BS26_ENVZ("BS26_RESTC",17), platMin:BS26_ENVZ("BS26_PLATMIN",2)   // the lineup card (bsLineup26)
 };
+// the values engine 26 had on the page (0), kept for its seasons there
+const BS26_V={}; ["platL","platR","tto","p0","fat","sp0","pPA","rp0","rq","xPt","pace","paceK","rest","restC","platMin"].forEach(k=>{ BS26_V[k]=BS26[k]; Object.defineProperty(BS26,k,{get(){ return BS26_PAGE&&typeof ENGINE_V!=="undefined"&&ENGINE_V<27?0:BS26_V[k] },enumerable:true}) });
 const BS26_ROLE={cl:"closer",su:"set-up",su2:"set-up",lefty:"lefty specialist",mid:"middle relief",lr:"long relief",mop:"long relief"};
 /* the hands, from the name (a hash, the same all career) */
 // (kept by name: a replayed game asks them every plate appearance)

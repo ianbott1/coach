@@ -390,7 +390,9 @@ function hlFeedTick(get){
   if(typeof live==="undefined"||!live||Date.now()-hlFeedT<250)return; hlFeedT=Date.now();
   let lines=[]; try{ lines=get()||[] }catch(e){ return }
   const F=live.feed=live.feed||[], seen=live.feedK=live.feedK||{}; let added=false;
-  lines.forEach(x=>{ if(seen[x.k])return; seen[x.k]=1; F.push(x); added=true });
+  // round 113 (Muse: hockey's goal and save lines appeared twice): the same words for the same side at the same clock
+  // are one line, whichever path (the touch-by-touch play or its clip) reached it first
+  lines.forEach(x=>{ if(seen[x.k])return; seen[x.k]=1; const t="t|"+x.m+"|"+x.team+"|"+x.text; if(seen[t])return; seen[t]=1; F.push(x); added=true });
   if(added){ try{ const el=document.getElementById("pbp"); if(el)el.innerHTML=hlFeedRows() }catch(e){} } }
 const PBP_SHOW=9;
 function hlFeedRows(){ const F=(typeof live!=="undefined"&&live&&live.feed)||[], my=typeof S!=="undefined"?S.myTeam:null;
