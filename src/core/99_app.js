@@ -167,7 +167,8 @@ function presentAsk(r,floorCall){
    whose start was already shown (a call came inside it) plays on from where it stopped (live.pbSeen). */
 /* round 111: a speed change inside a stretch takes hold at once. A stretch now runs minutes on Slow; the old length ran on
    to its end. The stretch keeps its place: the same point of the same clip, or the same share of the play. */
-function pbRescale(){ const P=live&&live.pb; if(!P||live.done||!P.d||typeof HL_SPORT==="undefined")return;
+function pbRescale(){ if(typeof hlRescale==="function")try{ hlRescale() }catch(e){}
+  const P=live&&live.pb; if(!P||live.done||!P.d||typeof HL_SPORT==="undefined")return;
   const el=P.frozen!=null?P.frozen:Date.now()-P.at, d=P.d; let el2, ms2;
   if(HL_SPORT.evPB&&d._ev&&typeof hlEvPlan==="function"){ const o=d._ev, i0=o.seg.findIndex(q=>el<q.at+q.ms), i=i0<0?o.seg.length-1:i0, q=o.seg[i], t=q.ms?Math.max(0,Math.min(1,(el-q.at)/q.ms)):1;
     delete d._ev; const n=hlEvPlan(live,d), q2=n.seg[i]||n.seg[n.seg.length-1]; el2=q2.at+t*q2.ms; ms2=n.tot }

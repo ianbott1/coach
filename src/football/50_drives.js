@@ -584,7 +584,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     const q=Math.min(4,Math.floor(i/(st.total/4))+1);
     // asks only ever go to the side with the ball, so the score is theirs
     const mine=home?st.h:st.a, theirs=home?st.a:st.h;
-    const side=home?"home":"away";
+    const side=home?"home":"away", sideNow=side;
     const used=home?st.usedH:st.usedA;
     const calls=()=>home?st.callsH:st.callsA, called=()=>{if(home)st.callsH++;else st.callsA++};
     const late = i>=st.total-7;
@@ -633,7 +633,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
         if(res.togo==null&&!res.cv&&res.kind!=="TD")res.togo=P.res.togo||3;   // round 101: the fourth and N it was asked at (the full match's plays end on it; no draw)
         return {drive:push(home,P.q,P.start,res,P.aggr),h:st.h,a:st.a};
       } else if(stage==="fbread"){
-        st.stage=null; const D=st.D[side], dp=P.dp;
+        st.stage=null; const side=P.side||sideNow, D=st.D[side], dp=P.dp;   // round 113: the scouting report can come before their first drive
         const pick=choice==="keep"?st.ans[side]:FB_ANSWERS[choice]?choice:null;
         if(pick&&FB_ANSWERS[pick]){
           const e={side:side,h:dp.h,k:dp.k,pick:pick,truth:D.sch,right:FB_ANSWERS[pick].beats===D.sch};
@@ -700,6 +700,11 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     if(!st.stage&&i>=st.total/2){ ["home","away"].forEach(sd=>{ const D=st.D[sd]; if(!D||D.half)return; D.half=true;
         const behind=(sd==="home"?st.a-st.h:st.h-st.a)<0;   // their side behind
         if(rng.r()<(behind?FB_READ.swBehind:FB_READ.sw)){ const ks=SCHEME_KEYS.filter(k=>k!==D.sch); D.sch=ks[rng.int(ks.length)] } }) }
+    // round 113 (Ian: "your call before the first drive happens into the first quarter... have it before the game starts"):
+    // when they have the ball first, the scouting report still comes before kickoff (the same report, the same draws)
+    if(i===0&&!isUser&&othUser&&!st.stage&&st.D[oth]&&!st.D[oth].asked.prep&&st.D[oth].fav){ const D=st.D[oth]; D.asked.prep=true;
+      const dp=fbPrepCall(fbReport(D.fav,(ctx.seed||0)+(oth==="home"?2:1)));
+      st.stage="fbread"; st.pend={q:q,dp:dp,side:oth}; st.startHold=start; return {ask:dp,mine:theirs,theirs:mine,q:q,side:oth} }
     if(isUser&&!st.stage&&st.D[side]){ const D=st.D[side]; let dp=null;
       if(!D.asked.prep&&D.fav){ D.asked.prep=true; dp=fbPrepCall(fbReport(D.fav,(ctx.seed||0)+(side==="home"?2:1))); if(i>0)dp.h="Before your first drive: the scouting report" }   // round 79: they had the ball first ("Before kickoff" came after their score: Ian)
       else if(!D.asked.r1&&q>=2&&D.T.n>=2){ D.asked.r1=true; dp=fbReadCall(1,D.T,null,D.last,st.ans[side],q) }

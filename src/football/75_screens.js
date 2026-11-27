@@ -25,6 +25,12 @@ function kickerName(team){ if(typeof fbSpecName==="function"){ const n=fbSpecNam
 /* round 79: one game clock for the rewatch's rows, the live header and the late calls' "about N minutes left"
    (Ian: "time left on calls"). Drives come about evenly through the game; overtime has no clock to give. The rows had
    their own: drive 7 at 12:25 in the second quarter whatever had gone before. */
+/* round 113 (Ian: "the game clock is frozen through an entire drive and only updates after the drive"; Muse: it stepped
+   back at a quarter's end): the clock runs on through a drive, play by play, from the drive's start to the next drive's,
+   the drive's own jitter carried smoothly across, and a quarter's last drive runs down to 0:00 */
+function fbClockF(q,x,total){ if(q>=5)return ""; const j=k=>((Math.floor(k)*37)%40), f=x-Math.floor(x), jit=j(x)*(1-f)+j(x+1)*f;
+  const left=3600*(total-x)/total, inQ=Math.max(0,Math.min(900,Math.round(left-(4-q)*900-jit)));
+  return Math.floor(inQ/60)+":"+String(inQ%60).padStart(2,"0") }
 function fbClock(q,idx,total){ if(q>=5)return ""; const left=3600*(total-idx)/total, inQ=Math.max(5,Math.min(900,Math.round(left-(4-q)*900-((idx*37)%40))));
   return Math.floor(inQ/60)+":"+String(inQ%60).padStart(2,"0") }
 /* round 79 (engine 7): the run of play's draw is seeded by the fixture, not the final score. Seeded by the score, a live
@@ -156,7 +162,7 @@ function liveScoreboard(){
   const q=ask&&live.ask.q?live.ask.q:last?last.q:1;
   const kick=!live.drives.length&&!ask;
   return `<div class="wtop">
-    <div class="wlabel"><span class="live"></span>${live.hold&&!ask&&live.hold.clock?esc(live.hold.clock):kick?"KICKOFF":(q>=5?"OT":"Q"+q)+(ENGINE_V>=7&&q<5?" "+fbClock(q,Math.max(0,live.drives.length-(ask?0:1))+(ask&&live.ask.dp&&(live.ask.dp.k==="fourth"||live.ask.dp.k==="two")?0.7:0),DRIVES_PER_TEAM*2):"")+" &middot; drive "+(live.drives.length+(ask?1:0))}
+    <div class="wlabel"><span class="live"></span>${live.hold&&!ask&&live.hold.clock?esc(live.hold.clock):kick?"KICKOFF":(q>=5?"OT":"Q"+q)+(ENGINE_V>=7&&q<5?" "+(ask?fbClock(q,Math.max(0,live.drives.length)+(live.ask.dp&&(live.ask.dp.k==="fourth"||live.ask.dp.k==="two")?0.7:0),DRIVES_PER_TEAM*2):fbClockF(q,live.drives.length,DRIVES_PER_TEAM*2)):"")+" &middot; drive "+(live.drives.length+(ask?1:0))}
       ${fbVenueTag()}</div>
     <div class="wscore">
       <div class="wside ${A>H?'lead':''}"><span class="wt">${esc(g.away)}</span>

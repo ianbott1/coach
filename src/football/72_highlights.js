@@ -25,7 +25,7 @@ const HL_SPORT=(function(){
     // round 110: what's left of a drive after a call goes on from the call's clock (the call reads the drive 0.7 of the way
     // through: 75_screens), not the drive's start (the clock stepped back about two minutes after every call: Muse, 10 of 10)
     const di=n>=0?n:Math.max(0,(L.drives||[]).length-1), ck=typeof fbClock==="function"&&ENGINE_V>=7&&d.q<5?" "+fbClock(d.q,di+(afterCall?0.7:0),DRIVES_PER_TEAM*2):"";
-    out.forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+(di+1); c.scores=d.kind==="TD"||d.kind==="FG" }); return out }
+    out.forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+(di+1); c.scores=d.kind==="TD"||d.kind==="FG"; if(c.kind==="drive"&&d.q<5){ c.ck={q:d.q,x0:di+(afterCall?0.7:0),n:di+1} } }); return out }
   function clips0(L,d,mode){
     const k=d.kind; if(d.q===5&&!d.pts&&k==="TD")return [];
     const close=Math.abs((d.h||0)-(d.a||0))<=8;
@@ -54,7 +54,14 @@ const HL_SPORT=(function(){
   let REST=false;
   function numbers(team,SL,fill){ const R=(SEA.roster&&SEA.roster[team])||[], nums=fill.slice(), list=[], used={}, nm=[], ri=[];
     Object.keys(SL).forEach(k=>{ let i=hlFit(team,SL[k]); if(REST&&team===S.myTeam&&typeof BK==="function"&&R[BK(SL[k])])i=hlFit(team,BK(SL[k])); if(R[i]){ const n=shirtNo(team,i); nums[k]=n; used[n]=1; nm[k]=String(R[i].n).split(" ").slice(-1)[0]; ri[k]=i; list.push([n,nm[k]]) } });
-    nums.forEach((v,k)=>{ if(SL[k]===undefined&&v!=null){ let w=v; while(used[w])w++; nums[k]=w; used[w]=1 } }); return {nums,list,nm,ri} }
+    nums.forEach((v,k)=>{ if(SL[k]===undefined&&v!=null){ let w=v; while(used[w])w++; nums[k]=w; used[w]=1 } });
+    // round 113 (Ian: "intended for receiver 11. Every player always needs to have a name"): the men the roster doesn't
+    // carry (the tight end, the slot, the rest of the line and the defense) get a name of their own, the same for a club
+    // all season, never a surname already on the roster
+    const have=new Set(R.filter(Boolean).map(p=>String(p.n).split(" ").slice(-1)[0]));
+    nums.forEach((v,k)=>{ if(nm[k]||v==null||typeof playerName!=="function")return; const g=new RNG(strHash("fill|"+team+"|"+((SEA&&SEA.year)||0)+"|"+k));
+      let l=""; for(let t=0;t<8;t++){ l=String(playerName(g)).split(" ").slice(-1)[0]; if(!have.has(l))break } have.add(l); nm[k]=l });
+    return {nums,list,nm,ri} }
   /* round 99 (Ian: "still can't see players numbers on field goal kicks"): the kicking unit wears numbers. The roster
      carries no kicker, holder or snapper, so they take numbers no one on the roster wears (the kicker the one named by
      kickerName, a single digit or teens; the holder a backup's number in the teens; the line from the 50s-70s), the same
@@ -312,7 +319,9 @@ const HL_SPORT=(function(){
     const c=Object.assign(B,{kind:"drive",plays:P.plays,start:P.start,end:P.end,left:P.left,forced:P.forced,conv:P.conv,base:Math.min(16500,Math.max(1,P.plays.length)*1100),reveal:0.999});
     fbTimes(c);
     c.rec=record(B,P,next||[]); return c }
-  const who=(c,pl)=>pl.alt?c.rb2nm||"#"+c.rb2n:c.onm&&c.onm[pl.rc]?c.onm[pl.rc]:(pl.rc===4?"tight end #":pl.rc===5?"slot receiver #":"#")+(c.offN?c.offN[pl.rc]:"");
+  // round 113 (Muse: "#undefined runs for 2 yards", a second back's run with no second back named): a name always
+  const who=(c,pl)=>{ if(pl.alt&&c.rb2nm)return c.rb2nm; const r=pl.alt?1:pl.rc; if(c.onm&&c.onm[r])return c.onm[r];
+    const n=c.offN&&c.offN[r]!=null?" #"+c.offN[r]:""; return (r===4?"the tight end":r===5?"the slot receiver":r===1?"the running back":"the receiver")+n };
   function playText(c,pl){ const g=pl.g, y=Math.abs(g)+" yard"+(Math.abs(g)===1?"":"s"), qb=c.onm&&c.onm[0]||"the quarterback";
     if(pl.t==="pen")return `${pl.flag} on ${c.opp}, ${y}, automatic first down`;
     let s=pl.t==="inc"?`Incomplete, intended for ${who(c,pl)}`:pl.t==="sack"?`${qb} sacked, loss of ${y}`:pl.t==="scr"?(g>0?`${qb} scrambles for ${y}`:`${qb} scrambles, no gain`)
@@ -330,6 +339,9 @@ const HL_SPORT=(function(){
     if(!c.plays.length)return;
     let n=c.plays.length, f=Math.min(0.9999,t)*n, i=Math.floor(f), u=f-i;
     if(c.pT){ const T=Math.min(0.9999,t)*c.pTot; i=c.pT.findIndex(q=>T<q.at+q.w); if(i<0)i=n-1; u=Math.max(0,Math.min(1,(T-c.pT[i].at)/c.pT[i].w)); f=i+u }
+    // round 113: the header's clock runs play by play (fbClockF), from where the drive started to where the next one starts
+    if(c.ck&&c._ckI!==i&&typeof fbClockF==="function"&&ENGINE_V>=7){ c._ckI=i; const x=c.ck.x0+(c.ck.x0%1?0.3:1)*(i/n), k="Q"+c.ck.q+" "+fbClockF(c.ck.q,c.ck.x0%1?Math.min(c.ck.n,x):x,DRIVES_PER_TEAM*2)+" \u00b7 drive "+c.ck.n; c.hd=k;
+      try{ if(typeof live!=="undefined"&&live&&!live.done){ const e=document.querySelector(".wlabel"); if(e)headLive(e,k) } }catch(e){} }
     const pl=c.plays[i], r=Math.max(4.5,W/100), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
     const snap=c.pT?c.pT[i].snap:0.18, done=c.pT?c.pT[i].done:0.84, s=Math.max(0,Math.min(1,(u-snap)/(done-snap))), e=hlEase(s), los=pl.from, gain=pl.g, tgt=los+gain, j=pl.rc==null?1:pl.rc, th=0.4;
     { const a=P(W,H,c,los,0.02), b=P(W,H,c,los,0.98), g1=P(W,H,c,Math.min(100,los+pl.togo),0.02), g2=P(W,H,c,Math.min(100,los+pl.togo),0.98); x.save(); x.lineWidth=Math.max(2,W/260);
@@ -374,7 +386,11 @@ const HL_SPORT=(function(){
         if(u>=snap&&(pl.t==="run"||pl.t==="scr"||pl.t==="sack"||(pl.t==="pass"&&s>=0.78))&&off[j]){ bx=off[j][0]; by=off[j][1] } }   // the ball stays in his hands
       driveFrame.st={c,t,off:off.map(p=>p.slice()),def:def.map(p=>p.slice())}; driveFrame.pos={off,def,nCl,lagM,n} }
     def.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",c.defN?{num:c.defN[k]}:null) });
-    off.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); const num=k===j&&pl.alt?c.rb2n:c.offN?c.offN[k]:null; hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)","",num!=null?{num}:null) });
+    // round 113 (Ian: "clearer after the play who ran or caught it, but not during it"): the quarterback and the man the
+    // play goes to carry their names under the dot, as in the other sports
+    off.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); const num=k===j&&pl.alt?c.rb2n:c.offN?c.offN[k]:null;
+      const nm=W>=420?(k===j?(pl.alt?c.rb2nm:c.onm&&c.onm[k]):k===0&&pl.t!=="run"&&c.onm?c.onm[0]:""):"";
+      hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)","",Object.assign(num!=null?{num}:{},nm?{sub:nm}:{})) });
     const [qx,qy]=P(W,H,c,bx,by); hlBall(x,qx,qy,r*0.55,z*W,null,{kind:"oval",fill:"#8A5428",ring:"#2a1406"});
     const ord=["","1st","2nd","3rd","4th"][pl.down], spotTxt=los<50?"own "+Math.round(los):los===50?"midfield":"their "+Math.round(100-los), togo=los+pl.togo>=100?"goal":pl.togo;
     hlCaption(x,W,H,`${c.ot?"OT":"Q"+c.q} · ${c.tm} · ${ord} & ${togo} at ${spotTxt}`,u>=done?playText(c,pl):null,null); fbFeed(c,i,u>=done); c._shownI=u>=done?i+1:i }

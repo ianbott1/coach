@@ -69,6 +69,15 @@ function hlPlayTail(L,drives){
   if(!clips.length)return 0;
   HL.pending={drive:drives[0],clips:clips}; return hlPlay(L,drives[0]) }
 /* this stretch's clips; returns how long they take (ms), for the next stretch to wait */
+/* round 113 (Ian: "switching speeds goes into effect at the beginning of the next drive"): a speed change takes hold in
+   the clip on screen. The clip keeps how far it has got, the rest of it and the clips queued behind it take the new pace,
+   and the next stretch waits for what's left (the wait was set when the stretch began) */
+function hlDurOf(c){ const k=Math.sqrt(1/Math.max(0.2,speedMult())); return c.rtS&&hlMode()==="full"&&typeof fullRT==="function"?Math.round(c.rtS*1000*fullRT()):Math.round(c.base*Math.min(1.6,k)) }
+function hlRescale(){ const c=HL.cur; if(!c||!c.dur||c.dur<=1||(c.base==null&&c.rtS==null))return; if(typeof live!=="undefined"&&live&&live.pb)return;   // a played stretch (pbRescale) keeps its own clock
+  const t=Math.min(1,(Date.now()-HL.t0)/c.dur); if(t>=1)return; const d2=hlDurOf(c); HL.t0=Date.now()-t*d2; c.dur=d2;
+  (HL.clips||[]).forEach(x=>{ x.dur=hlDurOf(x) });
+  const rest=Math.round((1-t)*d2+(HL.clips||[]).reduce((a,x)=>a+x.dur+250,0)+250);
+  if(typeof live!=="undefined"&&live&&live.timer&&!live.paused&&!live.done&&!live.pb&&!live.ask){ clearTimeout(live.timer); live.timer=setTimeout(liveTick,Math.max(typeof liveGap==="function"?liveGap():0,rest)) } }
 function hlPlay(L,drive){
   if(!hlCan()||hlMode()==="off"||!L||L.ff||L.ask||!drive)return 0;
   const box=document.getElementById&&document.getElementById("hlpitch"); if(!box)return 0;
@@ -76,8 +85,7 @@ function hlPlay(L,drive){
   HL.pending=null;
   if(!clips.length)return 0;
   box.style.display=""; HL.cur={dur:1}; hlMount();
-  const k=Math.sqrt(1/Math.max(0.2,speedMult()));   // slower watching, longer clips; never longer than half again
-  clips.forEach(c=>{ c.dur=c.rtS&&hlMode()==="full"&&typeof fullRT==="function"?Math.round(c.rtS*1000*fullRT()):Math.round(c.base*Math.min(1.6,k)) });   // round 111: a clip that knows its real seconds (football's drives) runs them on the full match's pace
+  clips.forEach(c=>{ c.dur=hlDurOf(c) });   // slower watching, longer clips (never longer than half again); a clip that knows its real seconds runs them on the full match's pace   // round 111: a clip that knows its real seconds (football's drives) runs them on the full match's pace
   HL.clips=clips.slice(1); hlStart(clips[0]);
   return clips.reduce((t,c)=>t+c.dur+250,0);
 }
