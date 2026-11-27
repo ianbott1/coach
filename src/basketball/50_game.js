@@ -473,7 +473,12 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       if(m2>=4&&rng.r()<0.6)ev.push({side:sd,k:"inside",n:m2,u:rng.int(100)});
       if(rng.r()<0.3){ const k=rng.r()<BB.cueTrue?X.off:rng.pick(STYLE_KEYS), u=rng.int(100);
         ev.push({side:sd,k:"cue",cue:k,u:u}); if(u%3===0)X.lastCue=k }
-      const tf=Math.max(0,Math.round(rng.gauss(BB.teamFouls/SEGS*crew,1.4)));
+      // engine 27 (round 113; Muse: "fouls run 31-37 a team a game, 1.8 times the real ~19, yet free throws don't track
+      // them"): the fouls a side is called for follow the free throws it gives up (a shooting foul for each two free
+      // throws), and the non-shooting fouls, about 45% of them, with the crew's tightness (NBA 2023-24: 22.1 free throws
+      // and 18.6 fouls a team a game); the same one draw
+      const oL=sd==="home"?st.lines.a:st.lines.h, oL0=sd==="home"?L0a:L0h, oFta=Math.max(0,(oL.fta||0)-(oL0.fta||0));
+      const tf=ENGINE_V>=27?Math.max(0,Math.round(oFta/2+rng.gauss(BB.teamFouls/SEGS*0.45*crew,0.8))):Math.max(0,Math.round(rng.gauss(BB.teamFouls/SEGS*crew,1.4)));
       st.fouls[sd]+=tf; st.lastSeg[sd]=tf });
     // round 93 (engine 16): the stretch's benches, for the names (Instinct: "rests the starters", then a starter's three):
     // decided (both sides) or a side that rested its starters; drawn from nothing, so the game is the same

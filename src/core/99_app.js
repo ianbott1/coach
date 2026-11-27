@@ -265,6 +265,12 @@ function liveTick(){
           // the rare decisions say so when the assistant takes them (round 46: both testers met neither foul trouble nor
           // the back-to-back goalie in a week of play, and couldn't tell rare from missing)
           if(ANNOUNCE_KINDS[r.ask.k]){ const AS={fouls:"sit",gstart:"backup"}, o=(r.ask.opts||[]).find(x=>x[0]===v&&!/assistant/i.test(x[1]))||(r.ask.opts||[]).find(x=>x[0]===AS[r.ask.k]); /* left to him: he sits a star in foul trouble, starts the backup */ live.autoNote={h:r.ask.k==="gstart"?"Second night of a back-to-back":(r.ask.h||""), l:o?o[1]:"", at:live.drives.length, rule:r.ask.k==="fouls"&&typeof foulRule==="function"?foulRule():""} }
+          // round 113 (Muse: "decisions taken on the player's behalf that were never shown to the player"): every call the
+          // assistant takes is a line in the play by play, with what he did and why it was his
+          try{ const o2=(r.ask.opts||[]).find(x=>x[0]===v&&!/assistant/i.test(x[1])), why=p<GATE_LO?"the game's out of reach":p>GATE_HI?"the game's won":neverAsk(r.ask.k)?"his call in this league":"close either way";
+            const F=live.feed=live.feed||[], K=live.feedK=live.feedK||{}, key="au|"+live.drives.length+"|"+j; if(!K[key]){ K[key]=1;
+              F.push({k:key,m:"Staff",team:S.myTeam,text:`Your assistant: ${String(r.ask.h||r.ask.q||"a call").replace(/[.?!:]+$/,"")}: ${o2?o2[1]:"his usual"} (${why})`,big:"asst"});
+              const el=document.getElementById&&document.getElementById("pbp"); if(el&&typeof hlFeedRows==="function")el.innerHTML=hlFeedRows() } }catch(e){}
           live.replay.push(v); live.ri=live.replay.length; live.eng.reply(v); continue } }
       // round 101: a call inside a stretch (baseball's innings) waits while the full match plays the stretch up to it
       if(!live.ff&&pbPartialStart(r,floorCall))return;
