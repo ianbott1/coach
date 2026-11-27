@@ -397,7 +397,9 @@ const STAFF_ROLES={
   soccer:{bears:"Assistant manager",pearl:"Performance analyst",capy:"First-team coach"},
   baseball:{bears:"Third-base coach",pearl:"Analytics coordinator",capy:"Bench coach"}
 };
-function staffReal(){ try{ if(S&&S.staffReal!=null)return !!S.staffReal }catch(e){} return !pplCollege() }
+// round 113 (Ian: "the bears, capybara and Pearl added a lot of personality, put them back"): the characters in every
+// game by default; the real-sounding staff stay a setting
+function staffReal(){ try{ if(S&&S.staffReal!=null)return !!S.staffReal }catch(e){} return false }
 function staffPerson(who){
   const sp=(typeof SPORT!=="undefined"&&SPORT.id)||"football", team=(typeof S!=="undefined"&&S&&S.myTeam)||"", h=strHash("staff|"+who+"|"+team+"|"+sp);
   const F=["Mike","Dave","Chris","Brian","Kevin","Paula","Tom","Matt","Dana","Ryan","Marcus","Andre","Luis","Sean","Pat","Greg","Jen","Wes","Nate","Erin","Rob","Tess","Gary","Lena"];

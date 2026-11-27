@@ -170,9 +170,13 @@ const HL_SPORT=(function(){
     // the punting side: a line of eleven, the gunners wide, all running down the field after the kick
     const off=[...Array(11)].map((_,i)=>{ if(i===0)return t<kick?[pY,0.5]:[pY+(t-kick)*8,0.5];
       const y0=i<=2?(i===1?0.06:0.94):0.3+(i-3)*0.055, y1=c.lane+((i%5)-2)*0.07, s=Math.max(0,Math.min(1,(t-snap)/(landT-snap))), fy=hlLerp(c.los,c.land-3-(i%4)*2,hlEase(s)*(i<=2?1:0.85));
-      const chase=Math.max(0,Math.min(1,(t-landT)/(tEnd-landT))); const q=retAt(chase);
-      return t<=snap?[c.los-0.5,y0]:[hlLerp(fy,q[0]+2+(i%3),chase*0.7),hlLerp(hlLerp(y0,y1,s),q[1]+((i%2)?0.05:-0.05),chase*0.7)] });
-    const def=[...Array(11)].map((_,i)=>{ if(i===0){ return t<landT?[c.land,c.lane]:c.tb?[c.land,c.lane]:retAt(rs) }
+      // round 113 (Ian: "at the tackle it's like seven players from the kicking team"): the two gunners and the nearest
+      // cover man get to him; the rest close in but are held up by blockers, a few yards off and spread across
+      const chase=Math.max(0,Math.min(1,(t-landT)/(tEnd-landT))); const q=retAt(chase), w=i<=2?0.95:i===5||i===6?0.75:0.42, off2=i<=2?1.5:5+(i%4)*2.2, sp=i<=2?0.04:0.09+((i%3)*0.05);
+      return t<=snap?[c.los-0.5,y0]:[hlLerp(fy,q[0]+off2,chase*w),hlLerp(hlLerp(y0,y1,s),q[1]+((i%2)?sp:-sp),chase*w)] });
+    // round 113 (Ian: "my returner was standing in the endzone"): on a touchback he stands at his own 5 and lets it go
+    const rS=c.tb?[96,c.lane]:[c.land,c.lane];
+    const def=[...Array(11)].map((_,i)=>{ if(i===0){ return t<landT?rS:c.tb?rS:retAt(rs) }
       const y=0.2+(i-1)*0.065, d0=i<=6?c.los+1:c.land-12-(i%3)*4, s=Math.max(0,Math.min(1,(t-snap)/(landT-snap)));
       return [hlLerp(d0,c.land-8-(i%4)*3,s*(i<=6?0.7:0.4))-(t>landT?rs*Math.min(ret,10)*0.5:0),hlLerp(y,c.lane+((i%3)-1)*0.12,s*0.5)] });
     def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)",i===0&&t>landT-0.08?"PR":"",c.defN?{num:c.defN[i%c.defN.length]}:null) });
@@ -376,7 +380,11 @@ const HL_SPORT=(function(){
     const def=DEF.map((p,k)=>{ let yd=los+p[0], y=p[1]; if(u>=snap){ const w=k<4?0.2:0.5*s; yd=hlLerp(yd,bx,w*0.7); y=hlLerp(y,by,w) } return [yd,y] });
     if(pl.t==="sack"){ const k=pl.by||0, w=Math.min(1,s/0.7); def[k]=[hlLerp(los+DEF[k][0],carrier[0]+0.6,w),hlLerp(DEF[k][1],0.5+0.02,w)] }
     else if(pl.t==="inc"&&u>=snap){ const k=carrier[1]<0.5?7:8; def[k]=[carrier[0]+0.9,carrier[1]+(carrier[1]<0.5?0.03:-0.03)] }   // the man on him, there when it arrives
-    else if(u>=done){ const k=pl.t==="pass"?(carrier[1]<0.5?7:8):5; def[k]=[carrier[0]+0.6,carrier[1]+0.02] }   // and he's brought down
+    // and he's brought down. Round 113 (Ian, Muse: "a receiver tackled with no one close"): the tackler closes on him
+    // through the play, so he's there when it ends (he was put there at the end and his legs couldn't get him there: 13% of
+    // tackles had nobody within 5 yards); for a pass, from the catch
+    else if(u>=snap&&(pl.t==="run"||pl.t==="pass"||pl.t==="scr")){ const k=pl.t==="pass"?(carrier[1]<0.5?7:8):5, a0=pl.t==="pass"?0.62:0.25, w=u>=done?1:hlEase(Math.max(0,Math.min(1,(s-a0)/(1-a0))));
+      if(w>0)def[k]=[hlLerp(def[k][0],carrier[0]+0.6,w),hlLerp(def[k][1],carrier[1]+0.02,w)] }
     // round 108 (engine 22): between snaps the men walk back to the line and set (they were at the next snap in a frame:
     // the carrier forty yards downfield one frame, in the backfield the next); in a play nobody outruns his legs. The cap
     // is in yards a play of the drive's own clock, so every speed keeps up; seeking starts afresh.
@@ -473,12 +481,15 @@ const HL_SPORT=(function(){
   /* round 111: live player stats from the drives as far as the screen has shown: passing, rushing, receiving */
   const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>({nm:r.nm,line:line(r)})).filter(r=>r.line) }); return T };
   const FB_LS=new WeakMap();
-  function liveStats(L){ const rows={}, add=(tm,nm,k,v)=>{ if(!nm||/#/.test(nm))return; const key=tm+"|"+nm, r=rows[key]=rows[key]||{tm,nm,cmp:0,att:0,py:0,car:0,ry:0,rec:0,cy:0}; r[k]+=v };
+  function liveStats(L){ const rows={}, add=(tm,nm,k,v)=>{ if(!nm||/#|^the /.test(nm))return; const key=tm+"|"+nm, r=rows[key]=rows[key]||{tm,nm,cmp:0,att:0,py:0,car:0,ry:0,rec:0,cy:0}; r[k]+=v };
     const one=(c,upto)=>{ const qb=c.onm&&c.onm[0]; c.plays.slice(0,upto).forEach(pl=>{ const g0=pl.g||0;
       if(pl.t==="pass"){ add(c.tm,qb,"cmp",1); add(c.tm,qb,"att",1); add(c.tm,qb,"py",g0); const w=who(c,pl); add(c.tm,w,"rec",1); add(c.tm,w,"cy",g0) } else if(pl.t==="inc")add(c.tm,qb,"att",1);
       else if(pl.t==="run"){ const w=who(c,pl); add(c.tm,w,"car",1); add(c.tm,w,"ry",g0) } else if(pl.t==="scr"){ add(c.tm,qb,"car",1); add(c.tm,qb,"ry",g0) } }) };
-    const dc=d=>{ if(FB_LS.has(d))return FB_LS.get(d); let c=null; try{ c=(clips(L,d,"full")||[]).find(x=>x.kind==="drive")||null }catch(e){} FB_LS.set(d,c); return c };   // kept off the drive (it is saved with the game)
-    (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>{ const c=dc(d); if(c)one(c,c.plays.length) });
+    const dc=d=>{ if(FB_LS.has(d))return FB_LS.get(d); let c=null, td=null; try{ const cs=clips(L,d,"full")||[]; c=cs.find(x=>x.kind==="drive")||null; td=d.kind==="TD"?cs.find(x=>x.kind==="td")||null:null }catch(e){} const v={c,td}; FB_LS.set(d,v); return v };   // kept off the drive (it is saved with the game)
+    // round 113 (Muse: "a quarterback displayed 17-of-32 for 98 yards despite touchdown passes of 25, 49 and 32"): the
+    // scoring play is its own clip, and it counts too
+    const tdAdd=t=>{ if(!t||!t.len)return; const qb=t.onm&&t.onm[0]; if(t.pass){ add(t.tm,qb,"cmp",1); add(t.tm,qb,"att",1); add(t.tm,qb,"py",t.len); add(t.tm,t.who,"rec",1); add(t.tm,t.who,"cy",t.len) } else { const w=t.qbRun?qb:t.who; add(t.tm,w,"car",1); add(t.tm,w,"ry",t.len) } };
+    (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>{ const v=dc(d); if(v.c)one(v.c,v.c.plays.length); tdAdd(v.td) });
     const cur=typeof HL!=="undefined"&&HL.cur; if(cur&&cur.kind==="drive"&&!L.done&&cur._shownI!=null&&(typeof liveShown!=="function"||liveShown().indexOf(cur.d)<0))one(cur,cur._shownI);
     return lsOut(rows,(a,b)=>(b.py+b.ry+b.cy)-(a.py+a.ry+a.cy),r=>[r.att?`${r.cmp}/${r.att}, ${r.py} yds passing`:"",r.car?`${r.car} car, ${r.ry} yds`:"",r.rec?`${r.rec} rec, ${r.cy} yds`:""].filter(Boolean).join("; ")) }
   return {liveStats, drivePos:()=>driveFrame.pos||null, replaces:".field", collapseIdle:true, ambient:true, fullMs:700, aspect:0.46,   // round 99: Full match offered (each drive played snap by snap); nothing drawn between drives

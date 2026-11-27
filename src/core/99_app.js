@@ -2553,12 +2553,12 @@ function attentionHTML(my){
   const tk=typeof talkHTML==="function"?talkHTML(my):"";   // round 111: one of your players, or the press (core 93_morale)
   if(!out.length)return tk?`<div class="grouphead">Needs a decision</div>`+tk:"";
   return `<div class="grouphead">Needs a decision</div>`+tk+
-    out.slice(0,3).map(x=>`<div class="attn">
+    out.slice(0,3).map((x,xi)=>`<div class="attn">
       <div class="attnmain"><div class="fname">${esc(x.h)}</div>
       <div class="cdesc">${x.b}</div></div>
       ${x.k==="depth"?`<button class="attnbtn" data-promo="${x.i}">Start him</button>`
         :`<div class="attnbtns"><button class="attnbtn flag" data-fire="${x.side}">Make a change</button><button class="attnbtn" data-keepstaff="${x.side}" title="Keep him for the rest of the season: this card won't ask again">Keep him</button></div>`}
-    </div>${(()=>{const s=staffAside(x.k,(SEA.step||0)+(x.i||0));
+    </div>${(()=>{const s=staffAside(x.k,(SEA.step||0)+(x.i||0)+xi);   // round 113: two cards of a kind, two voices (Ian saw the same line twice)
       return s?`<div class="say tight"><span class="facewrap ${s.who}">${staffFaceOf(s.who)}</span>
         <div class="saybody"><span class="sayname">${esc(staffNameOf(s.who))}</span>
         <span class="saytext">${esc(staffLineOf(s.who,s.line))}</span></div></div>`:""})()}`).join("");
