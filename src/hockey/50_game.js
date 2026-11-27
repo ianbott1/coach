@@ -393,8 +393,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     const pH=HK.sh*(1+e*HK.finishEdge)*(kH+finG("home"))+st.S.away.form, pA=HK.sh*(1-e*HK.finishEdge)*(kA+finG("away"))+st.S.home.form;
     const t0=s*5, minute=()=>t0+rng.r()*span;
     const sv=[];   // round 70: every shot stopped, for the highlights (Ian: "more saves"); placed by count, no draws
-    const shoot=(side,n,p,pp,xk,tm,tag)=>{ const G=st.S[other(side)]; let g=0;
-      for(let i=0;i<n;i++){ G.sa++; G.xga+=(pp?HK.ppSh:HK.sh)*(xk||1);
+    let taken=0;   // engine 27: the shots a power play took before its goal ended it
+    const shoot=(side,n,p,pp,xk,tm,tag)=>{ const G=st.S[other(side)]; let g=0; taken=0;
+      for(let i=0;i<n;i++){ G.sa++; taken++; G.xga+=(pp?HK.ppSh:HK.sh)*(xk||1);
         // engine 20 (round 106): a power play's shots inside its two minutes (they were spread over the five, so the full
         // match drew a side short for up to five); no draw
         const pm=pp&&ENGINE_V>=20&&st.penAt?st.penAt[other(side)]:null, at=tm!=null?tm:pm!=null?Math.min(t0+span-0.01,pm+2*(i+0.5)/n):t0+span*(i+0.5)/n;
@@ -403,16 +404,19 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
           // was it soft? A goalie on a bad night lets in more that he should stop
           const bad=G.form>HK.offBy/2, soft=rng.r()<(bad?HK.softBad:HK.softOk);
           if(soft){G.soft++; G.lastSoft=true} else G.lastSoft=false;
-          const gm=tm!=null?tm:minute(); ev.push(Object.assign({m:pm!=null?Math.min(t0+span-0.01,pm+(gm-t0)/span*2):gm,side:side,k:"goal",pp:!!pp,soft:soft,u:rng.int(100)},tag||{})) } }
+          const gm=tm!=null?tm:minute(); ev.push(Object.assign({m:pm!=null?Math.min(t0+span-0.01,pm+(gm-t0)/span*2):gm,side:side,k:"goal",pp:!!pp,soft:soft,u:rng.int(100)},tag||{}));
+          // engine 27 (round 113; Muse: "Anaheim scored twice on a single holding minor"): a minor ends on the first
+          // power-play goal, and the shots it would have had after it aren't taken
+          if(pp&&ENGINE_V>=27)break } }
       return g };
     const sH=shotsIn(rng,lamH), sA=shotsIn(rng,lamA);
     let gH=shoot("home",sH,pH,false,kH), gA=shoot("away",sA,pA,false,kA);
     const Lh=st.lines.h, La=st.lines.a; let ppH=0,ppA=0;
     const penAt=(sd,m)=>{ (st.penAt=st.penAt||{})[sd]=m; return m };
     if(rng.r()<HK.pens/SEGS*span/5){ ppH=shotsIn(rng,HK.ppShots); ev.push({m:penAt("away",minute()),side:"away",k:"pen",u:rng.int(100)});
-      const g=shoot("home",ppH,HK.ppSh*(1+e*HK.finishEdge)*(kH+finG("home",true))+st.S.away.form,true,kH); gH+=g; Lh.ppg+=g; Lh.pp++; La.pim+=2 }
+      const g=shoot("home",ppH,HK.ppSh*(1+e*HK.finishEdge)*(kH+finG("home",true))+st.S.away.form,true,kH); if(ENGINE_V>=27)ppH=taken; gH+=g; Lh.ppg+=g; Lh.pp++; La.pim+=2 }
     if(rng.r()<HK.pens/SEGS*span/5){ ppA=shotsIn(rng,HK.ppShots); ev.push({m:penAt("home",minute()),side:"home",k:"pen",u:rng.int(100)});
-      const g=shoot("away",ppA,HK.ppSh*(1-e*HK.finishEdge)*(kA+finG("away",true))+st.S.home.form,true,kA); gA+=g; La.ppg+=g; La.pp++; Lh.pim+=2 }
+      const g=shoot("away",ppA,HK.ppSh*(1-e*HK.finishEdge)*(kA+finG("away",true))+st.S.home.form,true,kA); if(ENGINE_V>=27)ppA=taken; gA+=g; La.ppg+=g; La.pp++; Lh.pim+=2 }
     Lh.sog+=sH+ppH; La.sog+=sA+ppA;
     st.h+=gH; st.a+=gA;
     // big saves, now and then

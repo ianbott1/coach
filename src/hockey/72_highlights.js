@@ -47,24 +47,44 @@ const HL_SPORT=(function(){
     const ev=(d.ev||[]).filter(e=>e.k==="goal"||e.k==="save").concat(svPick.map(e=>Object.assign({},e,{k:"save"}))).sort((a,b)=>a.m-b.m);
     let rows=[]; try{ rows=rowsOf(L.g,L.drives) }catch(e){}
     const out=[]; let chance=0; let sh=d.sh-(d.h||0), sa=d.sa-(d.a||0);
-    // a shoot-out: the engine keeps only who won it, so the deciding attempt is the clip (round 67)
-    if(d.so){ const win=(d.sh||0)>=(d.sa||0)?"home":"away"; out.push(mk(L,{k:"goal",side:win,m:65,u:((d.sh||0)*7+(d.sa||0)*13+(d.seg||0))%100,so:true},"goal",rows,d)); return out }
+    // a shoot-out: the engine keeps only who won it (round 67: the deciding attempt was the only clip). Round 113 (Ian:
+    // "it showed one team's goal but not the other team's miss: you should see every shot until it is over"; Muse: the
+    // overtime before it wasn't shown at all): the overtime's chances, then every attempt, drawn to end as it did
+    if(d.so){ hkOTChances(L,d,65).forEach(e=>{ const c=mk(L,e,"save",rows,d); c.base=2000; c.otSv=true; out.push(c) });
+      hkSOSeq(L,d).forEach((a,i,A)=>{ const c=mk(L,{k:a.goal?"goal":"save",side:a.goal?a.side:(a.side==="home"?"away":"home"),m:65,u:(a.u+i*17)%100,so:true,sn:i+1,last:i===A.length-1,soN:a.n},a.goal?"goal":"save",rows,d);
+        c.base=a.goal&&i===A.length-1?3200:2400; c.soI=i; c.soT=a.tally; c.soG={away:L.g.away,home:L.g.home}; out.push(c) }); return out }
+    if(hkOT(d)&&!d.so){ const gm=(d.ev||[]).find(e=>e.k==="goal"); hkOTChances(L,d,gm?gm.m:65).forEach(e=>{ const c=mk(L,e,"save",rows,d); c.base=2000; c.otSv=true; out.push(c) }) }
     ev.forEach(e=>{
       if(e.k==="goal"){ const c=mk(L,e,"goal",rows,d); if(e.side==="home")sh++; else sa++; c.after=[sh,sa]; out.push(c); return }
       if((mode==="key"&&chance<2&&Math.abs(sh-sa)<=3||all&&chance<4)&&((e.u||0)%HL_CM===0)){ chance++; out.push(mk(L,e,"save",rows,d)) } });
     return hlTrim(out,mode==="all"||mode==="full"?5:3);
   }
+  /* round 113: overtime's chances, for the screen only (the engine keeps the goal, if one came): two to four saves,
+     each side's, before the goal or the five minutes' end. Drawn from the fixture and the score, the same every time */
+  function hkOTChances(L,d,until){ const g=L.g, r=mulberry32(strHash("ot|"+g.home+"|"+g.away+"|"+(d.sh||0)+"|"+(d.sa||0))>>>0), n=2+Math.floor(r()*3), out=[], end=Math.max(60.5,Math.min(65,until));
+    for(let i=0;i<n;i++){ const m=Math.min(64,60+Math.floor((end-60)*(i+0.3+r()*0.5)/n)); out.push({k:"save",side:r()<0.5?"home":"away",m,u:Math.floor(r()*100)}) }
+    return out.sort((a,b)=>a.m-b.m) }
+  /* round 113: the shoot-out, attempt by attempt: three each, then one each until one scores and the other doesn't, the
+     road side first; about a third of attempts go in (NHL ~31%). Drawn until it ends with the side that won it. */
+  function hkSOSeq(L,d){ const g=L.g, win=(d.sh||0)>(d.sa||0)?"home":"away";
+    for(let tr=0;tr<60;tr++){ const r=mulberry32(strHash("so|"+g.home+"|"+g.away+"|"+(d.sh||0)+"|"+(d.sa||0)+"|"+tr)>>>0), A=[], sc={home:0,away:0}, n={home:0,away:0}; let w=null;
+      for(let k=0;k<20&&!w;k++){ for(const sd of ["away","home"]){ const goal=r()<0.32; n[sd]++; if(goal)sc[sd]++; A.push({side:sd,goal,u:Math.floor(r()*100),n:n[sd],tally:[sc.away,sc.home]});
+          const left=x=>Math.max(0,3-n[x]); if(k<3){ if(sc.home>sc.away+left("away")){w="home";break} if(sc.away>sc.home+left("home")){w="away";break} }
+          else if(sd==="home"&&sc.home!==sc.away){ w=sc.home>sc.away?"home":"away"; break } }
+        if(!w&&k===2&&sc.home!==sc.away)w=sc.home>sc.away?"home":"away" }
+      if(w===win)return A }
+    return [{side:win,goal:true,u:7,n:1,tally:win==="home"?[0,1]:[1,0]}] }
   function mk(L,e,kind,rows,d){ d=d||{};
     const g=L.g, attSide=kind==="goal"?e.side:(e.side==="home"?"away":"home"), tm=attSide==="home"?g.home:g.away, u=e.u||0;
     const r=mulberry32(((e.m||0)*7919+u*131+(attSide==="home"?17:29))>>>0);
-    const GN=kind==="goal"?hkGoalNames(tm,e):null, shooter=GN?GN.n:hkSkater(tm,u);
+    const GN=kind==="goal"&&!(e.so&&e.sn&&!e.last)?hkGoalNames(tm,e):null, shooter=GN?GN.n:hkSkater(tm,e.so&&e.sn?(u*7+e.sn*13)%100:u);
     // round 80: line changes (Ian): the men on the ice are the line and pair the scorer and his assist play on, the
     // first or the second, and in a chance the shift the clock and your ice time give; a fourth-line goal has no names.
     // The scorer is the dot that shoots (it was a slot by draw, wearing the first line's numbers).
     const R0=(SEA.roster&&SEA.roster[tm])||[], ix=n=>{ if(!n)return -1; for(let i=0;i<R0.length;i++)if(R0[i]&&R0[i].n===n)return i; return -1 };
     const si=ix(shooter), ai=GN?ix(GN.a):-1, nP=typeof POS!=="undefined"?POS.length:6, posOf=i=>i<0?-1:i%nP, lineOf=i=>i<0?-1:(i>=nP?1:0);
     let unit=unitOf(u); if(GN&&si>=0&&posOf(si)<5)unit=["C","LW","RW","D","D2"][posOf(si)];
-    const row=rows.find(x=>x.m===e.m+"'"&&(kind==="goal"?/GOAL|EMPTY/.test(x.tag):!x.tag&&/save|robs|denied|gloves|stretches/i.test(x.text)));
+    const row=rows.find(x=>x.m===hkEvClk(e)&&(kind==="goal"?/GOAL|EMPTY/.test(x.tag):!x.tag&&/save|robs|denied|gloves|stretches/i.test(x.text)));
     const text=row?row.text:"", T=text.toLowerCase();
     let plan=e.so?"so":e.en?"en":e.pp?"pp":/tips|point/.test(T)?"point":/two-on-one|walks in alone/.test(T)?"rush":/jams|crease|loose puck|bats|skate/.test(T)?"cycle":/one-times|circle/.test(T)?"pp"
       :["rush","cycle","point","pp"][Math.floor(r()*4)];
@@ -220,7 +240,7 @@ const HL_SPORT=(function(){
     if(s.who>=0){ qy+=Math.sin(now/110)*r*0.45 }   // stickhandling: the puck moves on his blade
     hlBall(x,qx,qy,r*0.5,0,null,{kind:"puck"});
     const Hd=live.hold, hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a, m=Math.min(60,live.drives.length*5);
-    hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||(m<=20?"1st":m<=40?"2nd":"3rd")+" \u00b7 "+m+"'"});   // round 100: the header's clock when it holds one (it read 6', the rink 10')
+    hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||hkClk(m)});   // round 100: the header's clock when it holds one (it read 6', the rink 10')
   }
   function idle(x,W,H){ if(typeof live!=="undefined"&&live&&live.pb&&live.pb.d&&!live.done&&typeof hlEvDraw==="function"){ hlEvDraw(x,W,H); return }
     if(typeof hlAmbOn==="function"?hlAmbOn():typeof hlMode==="function"&&hlMode()==="full")ambient(x,W,H) }   // round 67: nothing until something happens, unless you asked for the full match
@@ -452,7 +472,7 @@ const HL_SPORT=(function(){
     if(Date.now()-(hpDraw.t||0)>500){ hpDraw.t=Date.now(); try{ const els=document.querySelectorAll(".scstats"); if(els.length){ const di=(L.drives||[]).indexOf(d), h=hpTallyHTML(hpTally(L,di,d,f)); els.forEach(el=>el.innerHTML=h) } }catch(e){} }
   }
   /* round 101: the full match on a running clock (core hlEvPlan): five minutes a stretch, about twelve seconds of play */
-  const evPB={mode:"pb", rt:true, t0:d=>d.seg*5, span:d=>5, ms:d=>28000, clock:(d,f)=>{   /* round 104: twenty-eight seconds of play between the shots a stretch at Normal (was twelve): room for the touches */ const m=Math.min(60,Math.max(1,Math.floor(d.seg*5+f*5)+1)); return (m<=20?"1st":m<=40?"2nd":"3rd")+" \u00b7 "+m+"'" }, skip:d=>d.seg>=SEGS};
+  const evPB={mode:"pb", rt:true, t0:d=>d.seg*5, span:d=>5, ms:d=>28000, clock:(d,f)=>{   /* round 104: twenty-eight seconds of play between the shots a stretch at Normal (was twelve): room for the touches */ return hkClk(Math.min(60,d.seg*5+f*5)) }, skip:d=>d.seg>=SEGS};
   function frame(x,W,H,c,t){
     const n=c.W.length, tb=0.72, ts=0.86;
     let bx,by;
@@ -487,12 +507,16 @@ const HL_SPORT=(function(){
       if(tt<ts){ const s=(tt-tb)/(ts-tb), a=c.W[n-1]; return P(W,H,c,hlLerp(a[0],c.end[0],s),hlLerp(a[1],c.end[1],s)) } return P(W,H,c,c.end[0],c.end[1]) };
     const tr=[]; for(let q=8;q>=1;q--)tr.push(pos(t-q*0.012));
     hlBall(x,qx,qy,r*0.55,0,t>0.1?tr:null,{kind:"puck"});
-    const top=c.so?"Shoot-out":`${c.m}'${c.pp?" power play":""}`;   // round 66: whose chance it is waits for the outcome
-    const end=t>=ts?(c.so?`${c.nm} wins the shoot-out!`:c.kind==="goal"?(c.en&&(c.gno||1)<3?`EMPTY NET! ${c.nm}`:hlGoalWord(c.gno||1,c.nm)):"Saved!"):null;
+    const top=c.so?`Shoot-out${c.soT?` \u00b7 ${c.e&&c.e.soN>3?"sudden death":"round "+(c.e?c.e.soN:1)}`:""}`:c.otSv?`Overtime \u00b7 3 on 3`:`${c.m}'${c.pp?" power play":""}`;   // round 66: whose chance it is waits for the outcome
+    const soTxt=c.so&&c.soT?`${c.nm} ${c.kind==="goal"?"scores":"is stopped"} (${c.soG.away} ${c.soT[0]}, ${c.soG.home} ${c.soT[1]})`:"";
+    const end=t>=ts?(c.so?(c.e&&c.e.last?`${c.nm} wins the shoot-out!`:c.kind==="goal"?`${c.nm} scores!`:"Saved!"):c.kind==="goal"?(c.en&&(c.gno||1)<3?`EMPTY NET! ${c.nm}`:hlGoalWord(c.gno||1,c.nm)):"Saved!"):null;
+    // round 113: overtime and the shoot-out in the play by play too (they weren't: it went from the third to the result)
+    if(t>=ts&&(c.so||c.otSv)&&typeof hlFeedTick==="function"&&typeof live!=="undefined"&&live&&!live.done){ const k="so|"+(c.soI!=null?c.soI:"o"+c.m+"|"+c.e.u);
+      hlFeedTick(()=>[{k,m:c.so?"SO":hkClk(c.m+(c.e.u%60)/60),team:c.tm||"",text:c.so?soTxt:`${c.nm||"A shot"}, saved`,big:c.so&&c.kind==="goal"?"goal":null}]) }
     hlCaption(x,W,H,t>=ts&&c.text?`${c.m}' ${c.text}`:top,end,c.kind==="goal"?ink:null);
   }
   // round 72: the header's clock while a clip plays, in its words: the period and the game minute
-  const headClock=c=>c?(c.so?"Shootout":c.m!=null?(c.m<20?"1st":c.m<40?"2nd":c.m<60?"3rd":"OT")+" \u00b7 "+c.m+"'":null):null;
+  const headClock=c=>c?(c.so?"Shootout":c.m!=null?hkClk(c.m+((c.e&&c.e.u!=null?c.e.u:50)%60)/60):null):null;
   /* round 111: live player stats from the log, as far as the screen has shown: goals and shots */
   const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>({nm:r.nm,line:line(r)})).filter(r=>r.line) }); return T };
   function liveStats(L){ const rows={}, sur=n=>n?String(n).split(" ").slice(-1)[0]:"?";

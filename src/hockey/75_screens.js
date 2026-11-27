@@ -146,7 +146,10 @@ function hkEventText(g,e,swapped,used){
 const shown=e=>e.k==="pull"?!e.cont:e.k!=="cue"||((e.u||0)%3===0);   // engine 26: a goalie still out as a stretch starts isn't pulled again
 function segLabel(d){ return d.seg>=SEGS?(d.so?"Shootout":"Overtime"):segClock(d.seg) }
 function rowsOf(g,drives){
-  const b0=(drives[0]&&drives[0].bk)||{}, rows=[], sw={home:!!b0.home,away:!!b0.away}, used={}; let last=null; const said=new Set();
+  // round 113 (Muse: saves credited to one goalie while the rink showed the other): the words name who the rink shows in
+  // net, the backup when the starter is hurt too, as the rink does (72_highlights slots)
+  const hurt5=team=>{ try{ return !!(SEA.talent&&SEA.talent.inj&&SEA.talent.inj[team]&&SEA.talent.active(team).some(x=>x.idx===5)) }catch(e){ return false } };
+  const b0=(drives[0]&&drives[0].bk)||{}, rows=[], sw={home:!!b0.home||hurt5(g.home),away:!!b0.away||hurt5(g.away)}, used={}; let last=null; const said=new Set();
   drives.forEach(d=>{
     let sh=d.sh-(d.h||0), sa=d.sa-(d.a||0);
     if(d.seg>=SEGS){ (d.ev||[]).forEach(e=>{ const t=hkEventText(g,e,sw,used); rows.push({m:d.so?"SO":"OT",team:t.team,tag:"OT GOAL",text:t.text,h:d.sh,a:d.sa,goal:true}) });
@@ -154,7 +157,7 @@ function rowsOf(g,drives){
       return }
     (d.ev||[]).filter(shown).forEach(e=>{
       if(e.k==="goal"){ if(e.side==="home")sh++; else sa++ }
-      if(e.k==="swap"){ const t=hkEventText(g,e,sw); sw[e.side]=true; rows.push({m:e.m+"'",team:t.team,tag:"",text:t.text,h:sh,a:sa}); return }
+      if(e.k==="swap"){ const t=hkEventText(g,e,sw); sw[e.side]=true; rows.push({m:hkEvClk(e),team:t.team,tag:"",text:t.text,h:sh,a:sa}); return }
       let t=hkEventText(g,e,sw,used);
       // two goals by one side in the same minute read as one goal twice (Grokbot: the same scorer at
       // 42', near-identical text): the second gets another scorer and finish (names are words only)
@@ -166,7 +169,7 @@ function rowsOf(g,drives){
           const t2=hkEventText(g,Object.assign({},e,{w:((e.u||0)+37*k)%100}),sw);
           if(!sameAs(t2)){ t=t2; break } }
       if(e.k==="goal"){ last={m:e.m,side:e.side,text:t.text}; said.add(t.text) }
-      rows.push({m:e.m+"'",team:t.team,tag:t.tag,text:t.text,h:sh,a:sa,cue:t.cue,goal:e.k==="goal"}) });
+      rows.push({m:hkEvClk(e),team:t.team,tag:t.tag,text:t.text,h:sh,a:sa,cue:t.cue,goal:e.k==="goal"}) });
   });
   return rows;
 }
@@ -197,6 +200,13 @@ function liveGapFor(L,mult){
   return Math.max(110,Math.round((n?1300+n*350:520)*0.52/mult));
 }
 
+/* round 113 (Ian: "hockey is showing the game clock as 36', shouldn't it be three 20-minute periods that count down?"):
+   the clock as a rink shows it, the period and the time left in it, from the minutes played (a fraction is seconds) */
+function hkClk(m){ m=Math.max(0,+m||0); const mmss=x=>{ const sc=Math.max(0,Math.floor(x*60+1e-6)); return Math.floor(sc/60)+":"+String(sc%60).padStart(2,"0") };
+  if(m>=60)return "OT "+mmss(Math.max(0,5-(m-60)));
+  const p=Math.min(2,Math.floor(m/20)); return ["1st","2nd","3rd"][p]+" "+mmss(20*(p+1)-m) }
+/* an event's minute as the clock read it: its minute and a second drawn from its own number (the same every time) */
+const hkEvClk=e=>e&&e.m!=null?hkClk(e.m+((e.u!=null?e.u:50)%60)/60):"";
 /* ---- the scoreboard: visitors first ---- */
 function scoreTop(g,H,A,label,cls,extra){
   return `<div class="wtop ${cls||""}">
