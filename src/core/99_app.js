@@ -639,7 +639,7 @@ function tapTwice(b,ask,fn){
   if(b.dataset.armed==="1"){ delete b.dataset.armed; fn(); return }
   b.dataset.armed="1"; const was=b.innerHTML, lab=b.getAttribute&&b.getAttribute("aria-label"); b.innerHTML=ask; b.classList.add("armed");
   if(lab)b.setAttribute("aria-label",ask);           // a screen reader hears the question too
-  setTimeout(()=>{ if(b.dataset.armed==="1"){ delete b.dataset.armed; b.innerHTML=was; b.classList.remove("armed"); if(lab)b.setAttribute("aria-label",lab) } },5000);
+  setTimeout(()=>{ if(b.dataset.armed==="1"){ delete b.dataset.armed; b.innerHTML=was; b.classList.remove("armed"); if(lab)b.setAttribute("aria-label",lab) } },12000);   // round 113 (Grokbot: "reverts in about 5 seconds, which is too tight")
 }
 function fireCoord(side){
   if(!SEA.fireCoordinator(S.myTeam,side))return;
@@ -2247,8 +2247,12 @@ function myTeamView(){
   const co=U&&U.coach?U.coach[my]:null;
   h+=`<div class="subtabs">${[["overview","Overview"],["roster","Roster"]].concat(LEAGUE.trade&&SEA.roster?[["trades","Trades"]]:[]).map(([k,l])=>
     `<button class="subtab" data-m="${k}" aria-pressed="${teamTab===k}">${l}</button>`).join("")}</div>`;
-  if(teamTab==="roster")return h+rosterView();
-  if(teamTab==="trades"&&LEAGUE.trade&&SEA.roster)return h+tradesView();
+  // round 113 (Grokbot, baseball on a phone: "there is no pre-game plan card, the screen is the roster" and the game
+  // started on last game's plan): on a narrow screen the next game's card, with its plans, heads the Roster and Trades
+  // tabs too (on a wide one it has its own column)
+  const nextNarrow=()=>!wide&&reveal!=="half"?nextUpHTML(my,rk):"";
+  if(teamTab==="roster")return h+nextNarrow()+rosterView();
+  if(teamTab==="trades"&&LEAGUE.trade&&SEA.roster)return h+nextNarrow()+tradesView();
   if(!wide){h+=teamCardHTML(my,rk,co)+(reveal==="half"?"":attentionHTML(my))+injuryHTML(inj)+
     (reveal==="half"?"":changedHTML(my)+nextUpHTML(my,rk)+objectivesHTML(my)+tallyHTML()+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my))}
   else if(reveal!=="half")h+=objectivesHTML(my)+tallyHTML()+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my);
