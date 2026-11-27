@@ -161,7 +161,9 @@ const HL_SPORT=(function(){
       leg(0,th,PLATE,Ld,q.sf?0.13:0.11); fmove(fi,0.2,th-0.25,F[fi],Ld); G.tEnd=th;
       R.forEach(r=>{ if(r.dest>r.from){ r.tag=1; runFrom(r,th,7.6) } else r.hold=1 });
       const scorer=R.find(r=>r.tag&&r.dest===4);
-      if(scorer){ const tH=th+BASE_M/7.6; leg(th+0.5,tH+0.5,Ld,MITT,0.05); G.tEnd=tH; G.tDur=tH+2 } else { const t2=thr(th+0.6,Ld,B(2)); fmove(4,th-1,t2,F[4],B(2)); G.tDur=Math.max(th+2,t2+0.8) }
+      // round 113 (Ian: "on a fly out the man who catches it doesn't need to throw it away unless there are men on base"):
+      // with nobody on he keeps it; with runners on, it comes in to second
+      if(scorer){ const tH=th+BASE_M/7.6; leg(th+0.5,tH+0.5,Ld,MITT,0.05); G.tEnd=tH; G.tDur=tH+2 } else if(R.length){ const t2=thr(th+0.6,Ld,B(2)); fmove(4,th-1,t2,F[4],B(2)); G.tDur=Math.max(th+2,t2+0.8) } else G.tDur=th+1.6
       G.bat={from:0,dest:1,t0:0,v:V_RUN,out:th+0.4} }
     else { // a ground ball: the man fields it where it comes to him, the throw beats the runner it gets
       const fi=q.dp?(rr()<0.5?4:3):[5,4,3,2][Math.floor(rr()*4)];

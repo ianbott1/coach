@@ -86,7 +86,16 @@ function scXiCtx(h,a,sea,step){ try{ sea=sea||(typeof SEA!=="undefined"?SEA:null
 function scGoalF(h,a){ const f=t=>scTier(t)===1?SC26.topG:1; return Math.round((f(h)+f(a))/2*1000)/1000 }
 /* after a game (core Season._resolve): each man's minutes off his condition, from who started (the first stretch's
    xi0) and the changes (each stretch's sb); and how fresh the club's starters were, for this week's knocks */
-function sportAfterGame(sea,a,b,drives){ if(!scV26()||!sea||!Array.isArray(drives)||!drives.length)return;
+/* engine 27 (round 113; Muse: "the player sent off in match 1 started match 2 with no suspension mentioned"): a red card
+   sits the next match. The man is the one the words name (scRedMan: the centre-back the engine sends off, the one on the
+   pitch); he's out as an injured man is (talent.inj, one match), so his deputy plays and the club is weaker for it. */
+function scRedMan(tm,drives,side,m){ return scPlayer(tm,"CB",5,typeof scOnAt==="function"?scOnAt(drives,side,m):null) }
+function scRedSuspend(sea,a,b,drives){ if(typeof ENGINE_V==="undefined"||ENGINE_V<27||!sea||!sea.talent||!sea.roster)return;
+  drives.forEach(d=>(d&&d.ev||[]).forEach(e=>{ if(e.k!=="red")return; const t=e.side==="home"?a:b, R=sea.roster[t], n=scRedMan(t,drives,e.side,e.m); if(!R||!n)return;
+    const idx=R.findIndex(p=>p&&p.n===n), I=sea.talent.inj[t]; if(idx<0||!I||I.some(x=>x.idx===idx))return;
+    const m=typeof injuryCost==="function"&&idx<POS.length?injuryCost(R,idx):0; I.push({m:m,w:2,k:"suspended",idx:idx,who:n,rating:R[idx].r,susp:true});
+    (sea.talent.log[t]=sea.talent.log[t]||[]).push({wk:sea.step||0,kind:"suspension",what:"red card",who:n,mag:Math.round(m),weeks:1}) })) }
+function sportAfterGame(sea,a,b,drives){ if(Array.isArray(drives))scRedSuspend(sea,a,b,drives); if(!scV26()||!sea||!Array.isArray(drives)||!drives.length)return;
   const d0=drives.find(d=>d&&d.xi0); if(!d0)return;
   const w=scWhen(sea), day=scDayOf(w.step,w.half), et=drives.some(d=>d&&d.seg>=SEGS), C=scCndOf(sea);
   [[a,"home"],[b,"away"]].forEach(([t,sd])=>{ const R=sea.roster&&sea.roster[t], on0=d0.xi0[sd]; if(!R||!on0)return;

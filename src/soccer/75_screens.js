@@ -72,7 +72,7 @@ function cardName(g,e,tm,u,on){
   if(CARD_NAMES&&CARD_NAMES.has(e))return CARD_NAMES.get(e);
   const B=(g.__bk=g.__bk||{}), bk=(B[tm]=B[tm]||{names:[],cb:null});
   let n;
-  if(e.k==="red")n=bk.cb||scPlayer(tm,"CB",1,on);
+  if(e.k==="red")n=typeof ENGINE_V!=="undefined"&&ENGINE_V>=27&&typeof scRedMan==="function"?scPlayer(tm,"CB",5,on):bk.cb||scPlayer(tm,"CB",1,on);   // engine 27: the man who sits the next match
   else{ const order=e.def?["CB","FB","CM","W","ST"]:[pickOf(["CM","FB","W","ST"],u),"CM","FB","W","ST","CB"];
     for(const unit of order){ const c=scPlayer(tm,unit,u,on); if(c&&bk.names.indexOf(c)<0){ n=c; break } }
     if(!n)n=scPlayer(tm,"CM",u,on);
