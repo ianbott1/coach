@@ -21,7 +21,10 @@ function sportBoxPlayers(g,BL){
     const rc=R.filter(x=>(x.pos==="WR"||x.pos==="WR2")&&(x.s.rec||x.s.ctd));
     rc.forEach(x=>out.push({c:[nm(x)+' <span style="color:var(--muted)">receiving</span>',`${x.s.rec} rec`,x.s.cyd,x.s.ctd,""].map(String)}));
     if(q){ const r=q.s.cmp-rc.reduce((t,x)=>t+x.s.rec,0), y=q.s.pyd-rc.reduce((t,x)=>t+x.s.cyd,0); if(r>0)out.push({c:['<span style="color:var(--muted)">Tight ends and backs</span>',`${r} rec`,String(y),"",""]}) }
-    // engine 26: and the leading tacklers
-    R.filter(x=>x.s.ints||x.s.sck||(x.s.tkl||0)>=8).forEach(x=>out.push({c:[nm(x)+` <span style="color:var(--muted)">${esc(x.pos)}</span>`,[x.s.sck?`${x.s.sck} sack${x.s.sck===1?"":"s"}`:"",x.s.tkl?`${x.s.tkl} tkl`:""].filter(Boolean).join(", "),"",x.s.ints?`${x.s.ints} INT`:"",""]}));
-    return boxSide(g,sd,["","","Yds","TD","INT"],out) }).join("");
+    /* round 114 (Ian: defensive stats): every defender who did something, his tackles, sacks, tackles for a loss,
+       passes defended and picks, most tackles first (the leading tacklers alone were listed before) */
+    const DEF={EDGE:1,DT:1,LB:1,CB:1,S:1}, n0=v=>v||0, dl=R.filter(x=>DEF[x.pos]&&(n0(x.s.tkl)+n0(x.s.sck)+n0(x.s.tfl)+n0(x.s.pd)+n0(x.s.ints))>0)
+      .sort((a,b)=>n0(b.s.tkl)-n0(a.s.tkl)||n0(b.s.sck)-n0(a.s.sck)||n0(b.s.ints)-n0(a.s.ints));
+    const drows=dl.map(x=>({c:[nm(x)+` <span style="color:var(--muted)">${esc(x.pos)}</span>`,n0(x.s.tkl),n0(x.s.sck),x.s.tfl==null?"":n0(x.s.tfl),x.s.pd==null?"":n0(x.s.pd),x.s.ints==null?"":n0(x.s.ints)].map(String)}));
+    return boxSide(g,sd,["","","Yds","TD","INT"],out)+(drows.length?`<div class="boxhead boxsub">${esc(g[sd])} defense</div>`+statTable(["","Tkl","Sck","TFL","PD","INT"],drows,1):"") }).join("");
 }
