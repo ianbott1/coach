@@ -141,7 +141,7 @@ const HL_SPORT=(function(){
       if(aSlot!=null&&aSlot!==sIdx)rec[rec.length-2]=aSlot }
     const OD=hpOut(nD), legend=[{team:tm,kit:kits[attSide==="home"?0:1],list:an.filter((x,i)=>x&&!(ot&&OA.has(i)))},{team:opp,kit:kits[attSide==="home"?1:0],list:dn.filter((x,i)=>x&&!(ot&&OD.has(i)))}];
     const gno=kind==="goal"&&!e.so?hlGoalNo(L,e,x=>{ const N=hkGoalNames(x.side==="home"?g.home:g.away,x); return N.depth?null:N.n }):0;
-    return {shortA,shortD:!!penD||!!e.pp,nA,nD,ot,who:shooter,gno,an,dn,legend:e.so?null:legend,kind,so:!!e.so,e,tm,home:attSide==="home",W,rec,end,nm,text:e.so?"":text,plan,m:e.m,base:3200,inks,gk:gks,en:!!e.en,pp:!!e.pp};
+    return {shortA,shortD:!!penD||!!e.pp,nA,nD,ot,who:shooter,gno,an,dn,legend:e.so?null:legend,kind,so:!!e.so,e,tm,home:attSide==="home",W,rec,end,nm,text:e.so?"":text,plan,m:e.m,base:kind==="goal"&&!e.so?HK_CEL_BASE:3200,inks,gk:gks,en:!!e.en,pp:!!e.pp};
   }
   // the home side attacks left: flip the attack frame for it
   const P=(W,H,c,a,y)=>{ const X=c.home?1-a:a, Y=c.home?1-y:y; return [W*PADX+X*W*(1-2*PADX), H*PADY+Y*H*(1-2*PADY)] };
@@ -473,7 +473,11 @@ const HL_SPORT=(function(){
   }
   /* round 101: the full match on a running clock (core hlEvPlan): five minutes a stretch, about twelve seconds of play */
   const evPB={mode:"pb", rt:true, t0:d=>d.seg*5, span:d=>5, ms:d=>28000, clock:(d,f)=>{   /* round 104: twenty-eight seconds of play between the shots a stretch at Normal (was twelve): room for the touches */ return hkClk(Math.min(60,d.seg*5+f*5)) }, skip:d=>d.seg>=SEGS};
-  function frame(x,W,H,c,t){
+  const HK_CEL_BASE=4400;   /* round 114: a goal's clip, 3.2 s of play and 1.2 s of the celebration */
+  function frame(x,W,H,c,tc){
+    /* round 114 (Ian: celebrations): a goal's clip runs 1.2 s longer; the play keeps its old timing (t) and the scorer's
+       team-mates mob him in the rest (cu). Not in the shoot-out. */
+    const CF=c.kind==="goal"&&!c.so&&c.base===HK_CEL_BASE?3200/HK_CEL_BASE:1, t=Math.min(1,tc/CF), cu=CF<1&&tc>0.86*CF?Math.min(1,(tc-0.86*CF)/(1-0.86*CF)):0;
     const n=c.W.length, tb=0.72, ts=0.86;
     let bx,by;
     if(t<tb){ const f=t/tb*(n-1); const k=Math.min(n-2,Math.floor(f)), s=hlEase(f-k), a=c.W[k], b=c.W[k+1]; bx=hlLerp(a[0],b[0],s); by=hlLerp(a[1],b[1],s) }
@@ -499,6 +503,9 @@ const HL_SPORT=(function(){
     frame.dbg={att,def,home:c.home};
     if(HP2()&&c.pbFrom&&!c.so&&hpDraw.st&&typeof live!=="undefined"&&live&&live.pb&&live.pb.d===hpDraw.st.d){ const Q=hpDraw.st;
       att.forEach((p,i)=>{ if(p)Q.pos[sA][i]=flip(p) }); def.forEach((p,i)=>{ if(p)Q.pos[1-sA][i]=flip(p) }); Q.f=Math.max(Q.f,c.f); Q.at=Date.now() }
+    let cheer=-1; if(cu>0){ cheer=c.rec[n-1]; const s0=att[cheer], e=hlEase(cu), sp=[hlLerp(s0[0],Math.min(0.9,s0[0]),e),hlLerp(s0[1],s0[1]<0.5?0.1:0.9,e*0.8)]; att[cheer]=sp;
+      att.map((p,i)=>[p?Math.hypot(p[0]-sp[0],p[1]-sp[1]):9,i]).filter(([d,i])=>i&&i!==cheer&&att[i]).sort((a,b2)=>a[0]-b2[0]).slice(0,3)
+        .forEach(([d,i],q)=>{ const ang=q*2.1+0.4, tg=[sp[0]+Math.cos(ang)*0.035,sp[1]+Math.sin(ang)*0.05]; att[i]=[hlLerp(att[i][0],tg[0],e*0.9),hlLerp(att[i][1],tg[1],e*0.9)] }) }
     const r=Math.max(5,W/80), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
     def.forEach((p,i)=>{ if(!p||c.so&&i)return; const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,i?dink:c.gk[1],"rgba(0,0,0,.6)","",c.dn&&c.dn[i]?{num:c.dn[i][0],sub:c.dn[i][1]}:null) });
     att.forEach((p,i)=>{ if(i===0&&c.en||c.so&&i!==c.rec[n-1]||(c.nA!=null?hpOut(c.nA).has(i):c.shortA&&i===5))return; const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,i?ink:c.gk[0],"rgba(0,0,0,.6)",i===c.rec[n-1]&&t>=ts?c.nm:"",c.an&&c.an[i]?{num:c.an[i][0],sub:c.an[i][1]}:null) });
@@ -507,6 +514,7 @@ const HL_SPORT=(function(){
       if(tt<ts){ const s=(tt-tb)/(ts-tb), a=c.W[n-1]; return P(W,H,c,hlLerp(a[0],c.end[0],s),hlLerp(a[1],c.end[1],s)) } return P(W,H,c,c.end[0],c.end[1]) };
     const tr=[]; for(let q=8;q>=1;q--)tr.push(pos(t-q*0.012));
     hlBall(x,qx,qy,r*0.55,0,t>0.1?tr:null,{kind:"puck"});
+    if(cheer>=0){ const [cx,cy]=P(W,H,c,att[cheer][0],att[cheer][1]); hlCheer(x,cx,cy,r,ink,cu) }
     const top=c.so?`Shoot-out${c.soT?` \u00b7 ${c.e&&c.e.soN>3?"sudden death":"round "+(c.e?c.e.soN:1)}`:""}`:c.otSv?`Overtime \u00b7 3 on 3`:`${c.m}'${c.pp?" power play":""}`;   // round 66: whose chance it is waits for the outcome
     const soTxt=c.so&&c.soT?`${c.nm} ${c.kind==="goal"?"scores":"is stopped"} (${c.soG.away} ${c.soT[0]}, ${c.soG.home} ${c.soT[1]})`:"";
     const end=t>=ts?(c.so?(c.e&&c.e.last?`${c.nm} wins the shoot-out!`:c.kind==="goal"?`${c.nm} scores!`:"Saved!"):c.kind==="goal"?(c.en&&(c.gno||1)<3?`EMPTY NET! ${c.nm}`:hlGoalWord(c.gno||1,c.nm)):"Saved!"):null;

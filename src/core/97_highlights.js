@@ -359,6 +359,14 @@ function hlTicker(x,W,H,text,top){
   let tt=text; while(tt.length>8&&x.measureText(tt).width>W-24)tt=tt.slice(0,-2); if(tt!==text)tt=tt.replace(/\s*\S*$/,"")+"\u2026";
   const y=top||8, h=fs*1.7, tw=x.measureText(tt).width+16, l=top>8?W-tw-8:8; x.fillStyle="rgba(10,12,18,.7)"; hlRound(x,l,y,tw,h,4); x.fill(); x.fillStyle="#E9ECF2"; x.fillText(tt,l+8,y+h/2+1); x.restore() }
 /* shared drawing */
+/* round 114 (Ian: celebrations): a burst around the scorer as his team-mates reach him, in his side's colour, growing and
+   fading over u 0..1. Drawing only. */
+function hlCheer(x,px,py,r,ink,u){ if(!(u>0)||u>=1)return; x.save(); const n=12, R0=r*1.6, R1=r*(1.6+4.2*u);
+  x.globalAlpha=Math.max(0,0.9*(1-u)); x.lineCap="round";
+  [["rgba(0,0,0,.55)",Math.max(3,r*0.6)],["#F2D24B",Math.max(1.5,r*0.32)]].forEach(([st,lw])=>{ x.strokeStyle=st; x.lineWidth=lw;
+    for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+u*0.6, a0=R0+(R1-R0)*0.45; x.beginPath(); x.moveTo(px+Math.cos(a)*a0,py+Math.sin(a)*a0); x.lineTo(px+Math.cos(a)*R1,py+Math.sin(a)*R1); x.stroke() } });
+  x.globalAlpha=Math.max(0,0.95*(1-u)); x.fillStyle=ink||"#F2D24B"; x.strokeStyle="rgba(0,0,0,.6)"; x.lineWidth=1; for(let i=0;i<n;i++){ const a=(i+0.5)/n*Math.PI*2-u*0.9, d=r*(1.2+5.4*u); x.beginPath(); x.arc(px+Math.cos(a)*d,py+Math.sin(a)*d-r*2*u*u,Math.max(1.5,r*0.3),0,Math.PI*2); x.fill(); x.stroke() }
+  x.restore() }
 function hlDot(x,px,py,r,fill,ring,label,o){
   const L=hlLum(fill); hlPlayer(x,px,py,r,{fill:fill,trim:L>0.45?"#14161C":"#F6F4EE",num:L>0.45?"#14161C":"#FFFFFF"},Object.assign({label:label,hot:!!label},o||{})) }
 /* the older sports' words: the top line becomes the ticker, the bottom the sliding banner in the side's colour */

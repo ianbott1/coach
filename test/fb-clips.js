@@ -20,7 +20,7 @@ const DIR=process.env.DIST||path.join(__dirname,'..','dist'); let bad=0; const o
         if(d.converted===true&&/converted on fourth and/.test(d.note||"")){ o.conv++; if(cs.some(c=>c.kind==='conv'))o.convClip++ }
         cs.forEach(c=>{
           if(c.kind==='int'&&c.ret!=null&&nx){ o.picks++; if(c.catchY-c.ret===100-g.drives[i+1].start)o.picksOk++ }
-          if(c.kind==='td'&&c.len>=20){ o.td++; dots=[]; HL_SPORT.frame(x,1000,460,c,0.86);
+          if(c.kind==='td'&&c.len>=20){ o.td++; dots=[]; HL_SPORT.frame(x,1000,460,c,c.reveal||0.86);   /* round 114: the play ends at reveal; a celebration follows */
             const def=dots.slice(0,11), sc=dots[11+(c.pass?c.rcv:(c.qbRun?0:1))], yd=1000*0.8/120;   // a yard in pixels, about
             if(sc&&def.filter(q=>Math.hypot(q[0]-sc[0],q[1]-sc[1])<8*yd).length>=3)o.tdChased++ } }) }) }));
       window.hlDot=real; return o },[team]);
