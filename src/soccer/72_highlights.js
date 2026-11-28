@@ -378,9 +378,13 @@ const HL_SPORT=(function(){
           if(m.end==="clip"&&m.m.c.kind!=="red"){ /* the shot itself: counted once its clip has played */ } }) }
       const EP=d._ev; if(EP)EP.clips.forEach(c=>{ if(c.kind==="red"||c.f>=f)return; const s=c.home?0:1; o[s].sh++; if(c.kind==="goal"||c.kind==="save")o[s].sot++ }) }
     const ta=last&&last.TA, pH=ta&&ta.home&&ta.away?(50+ta.home.pos/Math.max(1,ta.home.n))/((50+ta.home.pos/Math.max(1,ta.home.n))+(50+ta.away.pos/Math.max(1,ta.away.n))):null;
-    return {o,pH} }
+    let kits=null; try{ kits=hlKits(L.g.home,L.g.away).map(k=>k.fill) }catch(e){}
+    return {o,pH,kits} }
   function spTallyHTML(T){ const o=T.o, row=(l,a,b)=>`<span class="sct"><b>${a}</b><i>${l}</i><b>${b}</b></span>`;
-    return (T.pH!=null?row("Possession",Math.round(T.pH*100)+"%",(100-Math.round(T.pH*100))+"%"):"")+row("Shots",o[0].sh,o[1].sh)+row("On target",o[0].sot,o[1].sot)+row("Corners",o[0].corner,o[1].corner)+row("Fouls",o[0].foul,o[1].foul)+row("Offsides",o[0].off,o[1].off) }
+    /* round 114 (Ian: a possession bar): the share drawn as a bar in the two clubs' colours, home on the left */
+    const ph=T.pH!=null?Math.round(T.pH*100):null, K=T.kits||["var(--bone)","var(--muted)"];
+    const pbar=ph!=null?`<span class="sct sctpos"><b>${ph}%</b><i>Possession<span class="posbar"><span style="width:${ph}%;background:${K[0]}"></span><span style="width:${100-ph}%;background:${K[1]}"></span></span></i><b>${100-ph}%</b></span>`:"";
+    return pbar+row("Shots",o[0].sh,o[1].sh)+row("On target",o[0].sot,o[1].sot)+row("Corners",o[0].corner,o[1].corner)+row("Fouls",o[0].foul,o[1].foul)+row("Offsides",o[0].off,o[1].off) }
   function spText(P,mv,k){ const X=P.XI[mv.side], Xo=P.XI[1-mv.side], t=mv.T[k], a=spWho(X,t.s), nx=mv.T[k+1], b=nx?spWho(X,nx.s):"";
     if(k===mv.T.length-1){ const by=mv.m.by!=null?spWho(Xo,mv.m.by):"";
       if(mv.end==="clip")return "";
