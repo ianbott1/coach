@@ -41,7 +41,7 @@ body{background:var(--ink);color:var(--bone);font-family:var(--body);
 .tab:focus-visible,.pick:focus-visible,.advance:focus-visible{outline:2px solid var(--sodium);
  outline-offset:2px}
 .scstats{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:8px;font-family:var(--mono);font-size:11px;color:var(--muted)}
-.scstats .sct{display:inline-flex;align-items:baseline;gap:6px}.scstats .sct b{color:#E9ECF2;font-weight:600;min-width:1.4em;text-align:center}.scstats .sct i{font-style:normal;letter-spacing:.06em;text-transform:uppercase;font-size:10px}
+.scstats .sct{display:inline-flex;align-items:baseline;gap:6px}.scstats .sct b{color:#E9ECF2;font-weight:600;min-width:1.4em;text-align:center}.scstats .sct i{font-style:normal;letter-spacing:.06em;text-transform:uppercase;font-size:10px}.hero .hhead{font:italic 600 15px/1.3 Georgia,'Times New Roman',serif;color:var(--bone);margin:6px auto 2px;max-width:34em;text-align:center;opacity:.95}.scstats .sctpos i{display:inline-flex;flex-direction:column;align-items:center;gap:3px}.scstats .posbar{display:flex;width:84px;height:6px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18)}.scstats .posbar span{display:block;height:100%}
 .actionbar{position:fixed;bottom:0;left:0;right:0;z-index:30;padding:14px 16px 16px;
  background:linear-gradient(180deg,transparent,var(--ink) 14px)}
 /* round 107: the bar's fade and the gaps between its buttons pass a tap through to what shows there (Grokbot: a tap on a
@@ -1037,7 +1037,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 }
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="d116746";
+<script>const BUILD_ID="3d34b6a";
 /* ============ league: college football ============ */
 /* Everything that makes this game college football rather than some other
    league: who plays, how they are grouped, how long the season runs, where
@@ -5970,6 +5970,7 @@ const PLANS={
    In "goals" mode, only touchdowns in the fourth quarter of a one-score game. The home side drives to the left, as
    the drive chart's field has it. */
 const HL_SPORT=(function(){
+  const FB_TD_F=3400/4800;   /* round 114: a touchdown clip's play takes the first 3.4 s as before; the rest is the celebration */
   const PADX=0.02, PADY=0.06, Y=v=>(v+10)/120;   // yards (0 own goal line .. 100 the one attacked) to the field's length with end zones
   // offense at the snap, relative to the line of scrimmage (yards back, across 0..1): QB, RB, WR, WR, TE, slot, then five linemen
   const OFF=[[-5,0.5],[-7,0.5],[-0.5,0.08],[-0.5,0.92],[-0.8,0.66],[-1,0.2],[-0.5,0.4],[-0.5,0.45],[-0.5,0.5],[-0.5,0.55],[-0.5,0.6]];
@@ -6086,7 +6087,7 @@ const HL_SPORT=(function(){
     const tight=pass&&r()<0.7;
     const catchY=pass?Math.min(104,100+Math.round(r()*6)):104, lane=pass?(rcv===2?0.15:0.85)+(r()-0.5)*0.1:0.4+r()*0.2;
     const inks=hlKits(g.home,g.away).map(k=>k.fill);
-    return Object.assign(base(L,d),{kind:"td",pass,len,los,rcv,catchY,lane,who:surname(who),qbRun,tight,base:3400,reveal:0.86});
+    return Object.assign(base(L,d),{kind:"td",pass,len,los,rcv,catchY,lane,who:surname(who),qbRun,tight,base:4800,reveal:0.86*FB_TD_F,f:0.86*FB_TD_F});   // round 114: the play as long as before, then the celebration
   }
   const P=(W,H,c,yd,y)=>{ const f=Y(yd), X=c.home?1-f:f, YY=c.home?1-y:y; return [W*PADX+X*W*(1-2*PADX), H*PADY+YY*H*(1-2*PADY)] };
   function pitch(x,W,H){
@@ -6351,6 +6352,16 @@ const HL_SPORT=(function(){
     // tackles had nobody within 5 yards); for a pass, from the catch
     else if(u>=snap&&(pl.t==="run"||pl.t==="pass"||pl.t==="scr")){ const k=pl.t==="pass"?(carrier[1]<0.5?7:8):5, a0=pl.t==="pass"?0.62:0.25, w=u>=done?1:hlEase(Math.max(0,Math.min(1,(s-a0)/(1-a0))));
       if(w>0)def[k]=[hlLerp(def[k][0],carrier[0]+0.6,w),hlLerp(def[k][1],carrier[1]+0.02,w)] }
+    /* round 114 (Ian: broken tackles): on a long gain (15 yards or more, two plays in three, chosen by the play) a man
+       closes on the carrier, the carrier cuts away from him and he goes down where he missed (marked MISSED). Drawing
+       only: the gain is the engine's. */
+    let missK=-1;
+    if(u>=snap&&(pl.t==="run"||pl.t==="pass")&&gain>=15&&((i*13+Math.round(los))%3)!==0){ const bk=pl.t==="run"?4:6, mT=pl.t==="run"?0.45:0.76, kk=pl.t==="run"?1.5:1.3,
+        mp=[hlLerp(los+st[0],tgt,hlEase(mT)),hlLerp(st[1],lane,Math.min(1,hlEase(mT)*kk))], side=mp[1]<0.5?1:-1;
+      if(s<mT){ const w=hlEase(Math.max(0,Math.min(1,(s-(pl.t==="run"?0.08:0.55))/(mT-(pl.t==="run"?0.08:0.55))))); def[bk]=[hlLerp(def[bk][0],mp[0]+0.5,w),hlLerp(def[bk][1],mp[1]-side*0.012,w)] }
+      else { const w=hlEase(Math.min(1,(s-mT)/0.1)); def[bk]=[hlLerp(mp[0]+0.5,mp[0]-0.5,w),mp[1]-side*0.02]; if(s<mT+0.3)missK=bk }
+      const jk=s>mT-0.06&&s<mT+0.14?Math.sin(Math.PI*(s-mT+0.06)/0.2)*0.035*side:0;
+      if(jk&&off[j]){ off[j]=[off[j][0],off[j][1]+jk]; if(pl.t==="run"||s>=0.78)by+=jk } }
     // round 108 (engine 22): between snaps the men walk back to the line and set (they were at the next snap in a frame:
     // the carrier forty yards downfield one frame, in the backfield the next); in a play nobody outruns his legs. The cap
     // is in yards a play of the drive's own clock, so every speed keeps up; seeking starts afresh.
@@ -6359,7 +6370,7 @@ const HL_SPORT=(function(){
         off.forEach((p,k)=>{ off[k]=cap(Q.off[k],p) }); def.forEach((p,k)=>{ def[k]=cap(Q.def[k],p) });
         if(u>=snap&&(pl.t==="run"||pl.t==="scr"||pl.t==="sack"||(pl.t==="pass"&&s>=0.78))&&off[j]){ bx=off[j][0]; by=off[j][1] } }   // the ball stays in his hands
       driveFrame.st={c,t,off:off.map(p=>p.slice()),def:def.map(p=>p.slice())}; driveFrame.pos={off,def,nCl,lagM,n} }
-    def.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",c.defN?{num:c.defN[k]}:null) });
+    def.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)",k===missK?"MISSED":"",c.defN?{num:c.defN[k]}:null) });
     // round 113 (Ian: "clearer after the play who ran or caught it, but not during it"): the quarterback and the man the
     // play goes to carry their names under the dot, as in the other sports
     off.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); const num=k===j&&pl.alt?c.rb2n:c.offN?c.offN[k]:null;
@@ -6416,12 +6427,20 @@ const HL_SPORT=(function(){
           if(c.retEnd>0&&c.retEnd<100){ const ti=run>12?0:c.rcv, endY=tg[0]+0.8-run, meet=0.82, from=off[ti], v=Math.min(1,u/meet);
             off[ti]=u<meet?[hlLerp(from[0],endY-0.9,hlEase(v)),hlLerp(from[1],cyl,hlEase(v))]:[cy-0.55,cyl+0.01];
             c._tk=u>=meet?ti:-1 } } } }
+    /* round 114 (Ian: celebrations): after a touchdown the scorer runs on to the back of the end zone and the nearest
+       of his team-mates get to him; the ball goes with him. Drawing only (the clip's last seventh). */
+    let cheer=-1, cu=0;
+    if(c.kind==="td"&&t>tEnd){ cu=Math.min(1,(t-tEnd)/(1-tEnd)); cheer=c.pass?c.rcv:c.qbRun?0:1; const s0=off[cheer], e=hlEase(cu), sp=[Math.min(108.5,Math.max(s0[0],101)+3*e),hlLerp(s0[1],0.5,e*0.25)];
+      off[cheer]=sp; bx=sp[0]; by=sp[1]; z=0;
+      off.map((p,i)=>[Math.hypot(p[0]-sp[0],(p[1]-sp[1])*53),i]).filter(([d,i])=>i!==cheer).sort((a,b2)=>a[0]-b2[0]).slice(0,4)
+        .forEach(([d,i],q)=>{ const ang=q*Math.PI/2+0.6, tg=[sp[0]+Math.cos(ang)*1.4,sp[1]+Math.sin(ang)*0.03]; off[i]=[hlLerp(off[i][0],tg[0],e*0.85),hlLerp(off[i][1],tg[1],e*0.85)] }) }
     const r=Math.max(4.5,W/100), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
     const tag=i=>c.kind==="int"&&t>tEnd&&c._tk===i?"TACKLE":!(c.kind==="int"&&t>tEnd)&&t>snap&&((c.pass&&i===c.rcv)||(!c.pass&&i===1)||(c.pass&&i===0&&t<throwT))?["QB","RB","WR","WR"][i]:"";
     const dtag=i=>c.kind==="int"&&t>tEnd&&i===(c.rcv===2?7:8)?"INT":"";   // round 80: the man running it back
     def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)",dtag(i),c.defN?{num:c.defN[i]}:null) });
     off.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)",tag(i),c.offN?{num:c.offN[i]}:null) });
     const [qx,qy]=P(W,H,c,bx,by); hlBall(x,qx,qy,r*0.55,z*W,null,{kind:"oval",fill:"#8A5428",ring:"#2a1406"});
+    if(cheer>=0){ const [cx,cy]=P(W,H,c,off[cheer][0],off[cheer][1]); hlCheer(x,cx,cy,r,ink,cu) }
     const top=`${c.ot?"Overtime":"Q"+c.q} \u00b7 ${c.tm} ball`;   // round 67: no "12 yards out" before it's done
     const te=c.kind==="fum"?c.reveal:tEnd;
     const end=t>=te&&c.kind==="conv"?`FIRST DOWN! ${c.len} yards on fourth and ${c.togo}`:t>=te&&c.kind==="int"&&c.ret!=null&&t>=0.97?`INTERCEPTED!${c.who?" "+c.who+",":""} ${c.ret?"returned "+c.ret+" yard"+(c.ret===1?"":"s"):"no return"}`:t>=te&&c.kind==="downs"?`STOPPED! ${c.len?c.len+" yard"+(c.len===1?"":"s")+",":"No gain,"} ${c.togo} needed`:t>=te?(c.kind==="int"?`INTERCEPTED!${c.who?" "+c.who:""}`:c.kind==="fum"?`FUMBLE!${c.who?" Recovered by "+c.who:""}`:`TOUCHDOWN! ${c.who?c.who+", ":""}${c.len}-yard ${c.pass?"pass":"run"}`):null;
@@ -6500,9 +6519,12 @@ function sportBoxPlayers(g,BL){
     const rc=R.filter(x=>(x.pos==="WR"||x.pos==="WR2")&&(x.s.rec||x.s.ctd));
     rc.forEach(x=>out.push({c:[nm(x)+' <span style="color:var(--muted)">receiving</span>',`${x.s.rec} rec`,x.s.cyd,x.s.ctd,""].map(String)}));
     if(q){ const r=q.s.cmp-rc.reduce((t,x)=>t+x.s.rec,0), y=q.s.pyd-rc.reduce((t,x)=>t+x.s.cyd,0); if(r>0)out.push({c:['<span style="color:var(--muted)">Tight ends and backs</span>',`${r} rec`,String(y),"",""]}) }
-    // engine 26: and the leading tacklers
-    R.filter(x=>x.s.ints||x.s.sck||(x.s.tkl||0)>=8).forEach(x=>out.push({c:[nm(x)+` <span style="color:var(--muted)">${esc(x.pos)}</span>`,[x.s.sck?`${x.s.sck} sack${x.s.sck===1?"":"s"}`:"",x.s.tkl?`${x.s.tkl} tkl`:""].filter(Boolean).join(", "),"",x.s.ints?`${x.s.ints} INT`:"",""]}));
-    return boxSide(g,sd,["","","Yds","TD","INT"],out) }).join("");
+    /* round 114 (Ian: defensive stats): every defender who did something, his tackles, sacks, tackles for a loss,
+       passes defended and picks, most tackles first (the leading tacklers alone were listed before) */
+    const DEF={EDGE:1,DT:1,LB:1,CB:1,S:1}, n0=v=>v||0, dl=R.filter(x=>DEF[x.pos]&&(n0(x.s.tkl)+n0(x.s.sck)+n0(x.s.tfl)+n0(x.s.pd)+n0(x.s.ints))>0)
+      .sort((a,b)=>n0(b.s.tkl)-n0(a.s.tkl)||n0(b.s.sck)-n0(a.s.sck)||n0(b.s.ints)-n0(a.s.ints));
+    const drows=dl.map(x=>({c:[nm(x)+` <span style="color:var(--muted)">${esc(x.pos)}</span>`,n0(x.s.tkl),n0(x.s.sck),x.s.tfl==null?"":n0(x.s.tfl),x.s.pd==null?"":n0(x.s.pd),x.s.ints==null?"":n0(x.s.ints)].map(String)}));
+    return boxSide(g,sd,["","","Yds","TD","INT"],out)+(drows.length?`<div class="boxhead boxsub">${esc(g[sd])} defense</div>`+statTable(["","Tkl","Sck","TFL","PD","INT"],drows,1):"") }).join("");
 }
 /* ============ game screens: football ============ */
 /* How a football game looks while you watch it: the scoreboard, the drive
@@ -11090,6 +11112,32 @@ function boxHTML(g,open,step){
 /* each side's players' lines for one game, from their game logs (round 74): [{n, i (roster place), pos, s (the line)}] */
 // all (round 81): also the men who have moved clubs since (their row for that game is in their log wherever they are
 // now): for a box score drawn when opened; the Scores toggle asks only the club's own roster
+/* round 114 (Ian: headlines): a newspaper line for a finished game, from its own box score: the night's best performance
+   on the winning side (either side in a draw) and how it was won. Every word is the box score's or the score's. */
+function gameHeadline(g,step){ try{
+  if(!g||g.hp===undefined||(!g.winner&&!g.draw))return "";
+  const BL=boxLines(g,step); if(!BL)return "";
+  const sp=typeof SPORT!=="undefined"?SPORT.id:"", W=g.winner, Ls=W?(W===g.home?g.away:g.home):null, ws=W===g.home?g.hp:g.ap, ls=W===g.home?g.ap:g.hp, mg=Math.abs(g.hp-g.ap);
+  const sur=n=>String(n||"").split(" ").slice(-1)[0], wd=n=>["no","one","two","three","four","five","six"][n]||String(n), z=v=>v||0;
+  const cand=[]; const add=(w,t)=>{ if(w>0)cand.push([w,t]) };
+  const sides=W?[W===g.home?"home":"away"]:["home","away"];
+  sides.forEach(sd=>(BL[sd]||[]).forEach(x=>{ const o=x.s||{}, n=sur(x.n);
+    if(sp==="football"){ if(z(o.ptd)>=3)add(50+o.ptd*5,`${n} throws ${wd(o.ptd)} touchdowns`); if(z(o.ryd)>=100)add(40+o.ryd/10,`${n} runs for ${o.ryd}`);
+      if(z(o.cyd)>=100)add(38+o.cyd/10,`${n} has ${o.cyd} receiving yards`); if(z(o.rtd)>=2)add(42+o.rtd*4,`${n} runs in ${wd(o.rtd)}`); if(z(o.ctd)>=2)add(41+o.ctd*4,`${n} catches ${wd(o.ctd)} touchdowns`);
+      if(z(o.ints)>=2)add(45,`${n} picks off ${wd(o.ints)} passes`); if(z(o.sck)>=2)add(36+o.sck*3,`${n} has ${wd(o.sck)} sacks`); if(z(o.pyd)>=250)add(30+o.pyd/25,`${n} throws for ${o.pyd}`) }
+    else if(sp==="basketball"){ if(z(o.pts)>=18)add(o.pts,`${n} scores ${o.pts}`); if(z(o.reb)>=15)add(o.reb*1.4,`${n} pulls down ${o.reb} rebounds`); if(z(o.ast)>=12)add(o.ast*1.8,`${n} hands out ${o.ast} assists`) }
+    else if(sp==="hockey"){ if(z(o.goals)>=3)add(60,`${n} scores a hat trick`); else if(z(o.goals)===2)add(40,`${n} scores twice`); else if(z(o.goals)===1&&mg===1&&z(o.ast)>=1)add(25,`${n} scores and sets one up`);
+      if(z(o.so)>=1&&z(o.sv)>0)add(45,`${n} stops all ${o.sv}`); else if(z(o.sv)>=38)add(30,`${n} makes ${o.sv} saves`) }
+    else if(sp==="soccer"){ if(z(o.goals)>=3)add(60,`${n} scores a hat-trick`); else if(z(o.goals)===2)add(40,`${n} scores twice`); else if(z(o.goals)===1&&ws===1&&ls===0)add(35,`${n} scores the only goal`);
+      if(x.pos==="GK"&&z(o.cs)>=1&&z(o.sv)>=5)add(30,`${n} keeps a clean sheet`) }
+    else if(sp==="baseball"){ if(z(o.hr)>=2)add(45+o.hr*5,`${n} homers ${o.hr===2?"twice":wd(o.hr)+" times"}`); else if(z(o.hr)===1&&z(o.rbi)>=3)add(35+o.rbi,`${n} homers and drives in ${wd(o.rbi)}`);
+      else if(z(o.rbi)>=4)add(30+o.rbi,`${n} drives in ${wd(o.rbi)}`); if(z(o.ip)>=27&&z(o.er)===0)add(55,`${n} throws a shutout`); if(z(o.k)>=10)add(36+o.k,`${n} strikes out ${o.k}`) } }));
+  cand.sort((a,b)=>b[0]-a[0]); const star=cand.length?cand[0][1]:"";
+  const ROUT={football:21,basketball:20,hockey:4,soccer:3,baseball:7}[sp]||99, CLOSE={football:3,basketball:3,hockey:1,soccer:1,baseball:1}[sp]||0;
+  const how=g.pens?" on penalties":g.so?" in a shootout":g.ot?(sp==="soccer"?" after extra time":" in overtime"):"";
+  const sc=W?`${ws}&ndash;${ls}`:`${g.hp}&ndash;${g.ap}`;
+  const body=W?`${esc(W)} ${how?"beat":mg>=ROUT?"rout":mg<=CLOSE?"edge":"beat"} ${esc(Ls)} ${sc}${how}`:`${esc(g.home)} and ${esc(g.away)} draw ${sc}`;
+  return star?`${esc(star)} as ${body}`:body.charAt(0).toUpperCase()+body.slice(1) }catch(e){ return "" } }
 function boxLines(g,step,all){
   if(typeof ENGINE_V==="undefined"||ENGINE_V<4||step===undefined||step===null||typeof SEA==="undefined"||!SEA||!SEA.roster)return null;
   const out={home:[],away:[]}, w=glStride();
@@ -11715,6 +11763,14 @@ function hlTicker(x,W,H,text,top){
   let tt=text; while(tt.length>8&&x.measureText(tt).width>W-24)tt=tt.slice(0,-2); if(tt!==text)tt=tt.replace(/\s*\S*$/,"")+"\u2026";
   const y=top||8, h=fs*1.7, tw=x.measureText(tt).width+16, l=top>8?W-tw-8:8; x.fillStyle="rgba(10,12,18,.7)"; hlRound(x,l,y,tw,h,4); x.fill(); x.fillStyle="#E9ECF2"; x.fillText(tt,l+8,y+h/2+1); x.restore() }
 /* shared drawing */
+/* round 114 (Ian: celebrations): a burst around the scorer as his team-mates reach him, in his side's colour, growing and
+   fading over u 0..1. Drawing only. */
+function hlCheer(x,px,py,r,ink,u){ if(!(u>0)||u>=1)return; x.save(); const n=12, R0=r*1.6, R1=r*(1.6+4.2*u);
+  x.globalAlpha=Math.max(0,0.9*(1-u)); x.lineCap="round";
+  [["rgba(0,0,0,.55)",Math.max(3,r*0.6)],["#F2D24B",Math.max(1.5,r*0.32)]].forEach(([st,lw])=>{ x.strokeStyle=st; x.lineWidth=lw;
+    for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+u*0.6, a0=R0+(R1-R0)*0.45; x.beginPath(); x.moveTo(px+Math.cos(a)*a0,py+Math.sin(a)*a0); x.lineTo(px+Math.cos(a)*R1,py+Math.sin(a)*R1); x.stroke() } });
+  x.globalAlpha=Math.max(0,0.95*(1-u)); x.fillStyle=ink||"#F2D24B"; x.strokeStyle="rgba(0,0,0,.6)"; x.lineWidth=1; for(let i=0;i<n;i++){ const a=(i+0.5)/n*Math.PI*2-u*0.9, d=r*(1.2+5.4*u); x.beginPath(); x.arc(px+Math.cos(a)*d,py+Math.sin(a)*d-r*2*u*u,Math.max(1.5,r*0.3),0,Math.PI*2); x.fill(); x.stroke() }
+  x.restore() }
 function hlDot(x,px,py,r,fill,ring,label,o){
   const L=hlLum(fill); hlPlayer(x,px,py,r,{fill:fill,trim:L>0.45?"#14161C":"#F6F4EE",num:L>0.45?"#14161C":"#FFFFFF"},Object.assign({label:label,hot:!!label},o||{})) }
 /* the older sports' words: the top line becomes the ticker, the bottom the sliding banner in the side's colour */
@@ -14391,7 +14447,7 @@ function heroResult(){
   return `<div class="hero ${won?'win':g.draw?'draw':'loss'}${moment?" moment":""}" style="--tc:${teamInk(my)}">${moment?banner:""}
     <div class="hlabel">FINAL${g.pens?" (PENALTIES)":g.so?" (SHOOTOUT)":g.ot&&!LEAGUE.draws?" (OT)":g.ot?" (EXTRA TIME)":""} &middot; ${won?"WIN":g.draw?"DRAW":"LOSS"}${label?" &middot; "+esc(label):""}</div>
     <div class="hscore">${ms}<span>&ndash;</span>${os}</div>
-    <div class="hopp">${haWord(g,my)} ${esc(opp)}</div>${typeof momentHTML==="function"?momentHTML(g,my,flash&&flash.step):""}${move}${moment?"":banner}${cupG?cupLineHTML(cupG,my):""}${moment&&audit?`<details class="audit"${!won&&/Season over|Out of the|out of the|beaten in the|eliminated/i.test(move||"")?" open":""}><summary>Your calls tonight, graded</summary>${audit}</details>`:audit}${guideNote("result","Each call you made is graded here: a read against what they really did, a situation call against what your assistant would have done, replayed many times from that moment. Calls too close to separate aren't graded either way. Below: the box score, every player's line from this game, and Rewatch, the game again from the start.")}
+    <div class="hopp">${haWord(g,my)} ${esc(opp)}</div>${(()=>{ const hl=typeof gameHeadline==="function"?gameHeadline(g,flash&&flash.step):""; return hl?`<div class="hhead">${hl}</div>`:"" })()}${typeof momentHTML==="function"?momentHTML(g,my,flash&&flash.step):""}${move}${moment?"":banner}${cupG?cupLineHTML(cupG,my):""}${moment&&audit?`<details class="audit"${!won&&/Season over|Out of the|out of the|beaten in the|eliminated/i.test(move||"")?" open":""}><summary>Your calls tonight, graded</summary>${audit}</details>`:audit}${guideNote("result","Each call you made is graded here: a read against what they really did, a situation call against what your assistant would have done, replayed many times from that moment. Calls too close to separate aren't graded either way. Below: the box score, every player's line from this game, and Rewatch, the game again from the start.")}
     ${typeof boxHTML==="function"?boxHTML(g,false,flash&&flash.step):""}
     ${SEA.roster?`<button class="rewatch" data-rewatch="1">Rewatch</button>`:""}</div>`;
 }
