@@ -37,7 +37,11 @@ function hkMen(R,i,H,dep){ const sh=hkSh(i,dep), av=hkSlots(i).filter(j=>R&&R[j]
   if(out.length&&tot<0.999)out.forEach(o=>o.s/=tot);
   return out }
 function hkUnitR(R,i,H,dep){ const M=hkMen(R,i,H,dep); return M.length?M.reduce((t,o)=>t+o.s*o.p.r,0):40 }
-function teamRating28(R,H,dep){ let s=0; POS.forEach((P,i)=>{ s+=P.w*hkUnitR(R,i,H,dep) }); return s }
+/* the depth sits below the men it joins, so a full squad's rating reads lower (a fresh league 38.9 Elo lower than on
+   twelve men, six seeds): put back, so the league's level, its programs (which follow it) and everything read against
+   them (orgEdge, the board's targets) stay where they were */
+const HK28_OFF=+(HK28_ENV("HK28_OFF")||1.60);
+function teamRating28(R,H,dep){ let s=0; POS.forEach((P,i)=>{ s+=P.w*hkUnitR(R,i,H,dep) }); return s+HK28_OFF }
 /* which line a slot is on (0 the first) */
 const hkLineOf=j=>Math.floor(j/POS.length);
 /* a line for a moment of play, by the lines' shares of the ice (x in 0..1) */
@@ -52,12 +56,15 @@ function hkSortSpot(R,i){ const S=hkSlots(i), o=S.map(j=>R[j]).filter(Boolean).s
 function hkDeepRoster(R){ return !!R&&R.length>=HK28_DEPTH*POS.length }
 /* a man gone from a spot: those behind him move up a place */
 function hkUpSpot(R,i){ const S=hkSlots(i), L=S.map(j=>R[j]).filter(Boolean); S.forEach((j,k)=>R[j]=L[k]||null) }
-/* engine 28: the aging curve's shape. Each spot's best is picked from four men, not two, so the summer's luck lifts the
-   starters more and the league's re-centring (core recentre26) takes more back from everyone: the regulars' curve fell
-   about 0.2 a year at every age (test/longrun.js: summer change at 26-28 -0.72 against -0.56 on twelve-man rosters).
-   A shift that is the same at every age is taken back by the re-centring, so it is a shape: a little more at the peak,
-   a little less either side (HK28_PK at 25-29, HK28_SIDE elsewhere). */
-const HK28_PK=+(HK28_ENV("HK28_PK")||0.35), HK28_SIDE=+(HK28_ENV("HK28_SIDE")||-0.1);
+/* who the staff keep on the third and fourth lines (a man on a backup's bar, 54, was let go nearly every summer: 38%
+   of the depth still there a year later) */
+const HK28_RD=+(HK28_ENV("HK28_RD")||47), HK28_RDASK=+(HK28_ENV("HK28_RDASK")||3);
+/* engine 28: the aging curve's shape. With the level put back (HK28_OFF) the regulars still aged a little faster
+   through their peak than on twelve men (summer change at 26-28 -0.63 on eight careers, band from -0.6; twelve men
+   -0.56): each spot's best is picked from four men, so the summer's luck lifts the starters more and the re-centring
+   (core recentre26) takes more back from everyone. A shift the same at every age is taken back by the re-centring, so
+   it is a shape: a little more at the peak, a little less either side. */
+const HK28_PK=+(HK28_ENV("HK28_PK")||0.15), HK28_SIDE=+(HK28_ENV("HK28_SIDE")||-0.04);
 function hk28Age(a){ return a>=25&&a<=29?HK28_PK:HK28_SIDE }
 /* a summer's filler for a depth place sits near the minimum */
 const HK28_FILL=+(HK28_ENV("HK28_FILL")||46);

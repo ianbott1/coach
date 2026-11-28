@@ -75,6 +75,18 @@ const NAT_POOLS={
   au:{f:["Nathan","Jack","Lachlan","Liam","Mitchell","Josh","Brayden","Riley","Cooper","Tom"],
     l:["Walker","Kennedy","Bell","Wilson","Fraser","Doherty","McAllister","Gibson","Murray","Ellis"]},
 };
+/* full names a draw from these pools would share with a real player (or another well-known person), checked from the
+   NHL's players by country and the pools' combinations, Nov 28 2026: a draw that lands on one is read again. Common
+   names make a few such men in any league (a real roster has its own "Ryan Murphy"); this keeps the known ones out. */
+const NAT_REAL=new Set(["Erik Karlsson","William Karlsson","Elias Pettersson","Marcus Pettersson","Filip Forsberg","Rasmus Andersson",
+  "Erik Gustafsson","Filip Gustafsson","Oscar Lindberg","Carl Gunnarsson","Marcus Johansson","Mikko Rantanen","Patrik Laine","Antti Niemi",
+  "Mikko Lehtonen","Mikko Koskinen","Dmitri Orlov","Alexander Romanov","Nikita Zaitsev","Yevgeni Kuznetsov","Sergei Fyodorov",
+  "Alexander Frolov","Nikita Nikitin","Ivan Morozov","Mikhail Vorobyov","Alexander Volkov","Yevgeni Medvedev","Andrei Makarov",
+  "Daniil Tarasov","Frederik Andersen","Radek Dvořák","Jiří Novotný","Filip Novák","Šimon Němec","Timo Meier","Janis Moser","Simon Moser",
+  "Jonas Müller","Moritz Müller","Nathan Walker","Sam Bennett","Ryan Murray","Matt Murray","Mark Fraser","Brady Murray","Jordan Henderson",
+  "Mitch Marsh","Logan Henderson","Jamie Murray","Ryan Murphy","Jack Johnson","Erik Johnson","Ryan Callahan","Chris Kelly","Mike Sullivan",
+  "Tommy Novak","Joey Anderson","Chris Wagner","Kevin Rooney","Mathieu Roy","Samuel Girard","Nicolas Roy","Louis Leblanc","Simon Gagné",
+  "Xavier Ouellet","Raphaël Lavoie","Gabriel Fortier","Émile Poirier","Samuel Poulin","Philippe Boucher","Samuel Morin","Joël Bouchard"]);
 /* a country's pool(s) (two for Switzerland's languages, a French-Canadian share of Canada) */
 const NAT_POOL_OF={CAN:["ca","ca","ca","qc"],USA:["us"],SWE:["sv"],RUS:["ru"],BLR:["by"],FIN:["fi"],CZE:["cs"],SVK:["sk"],
   SUI:["de","de","fr"],GER:["de"],AUT:["de"],DEN:["da"],NOR:["no"],LAT:["lv"],SLO:["sl"],FRA:["fr"],AUS:["au"]};
@@ -83,8 +95,9 @@ function natOn(){ return typeof LEAGUE!=="undefined"&&!!LEAGUE.nat&&((NAT_ENG||(
 function natPickW(list,h){ const T=list.reduce((t,x)=>t+x[1],0); let v=h%T; for(const x of list){ if(v<x[1])return x[0]; v-=x[1] } return list[0][0] }
 /* a new man's name: his country from the league's mix, his name from its pool, all from the two draws by hash */
 function natName(f,l,base){ const h=strHash(f+"/"+l+"/nat"), mix=LEAGUE.nat.mix, c=natPickW(mix,h), P=NAT_POOL_OF[c]||["us"],
-    pool=NAT_POOLS[P[(h>>>3)%P.length]], h2=strHash(l+"|"+f+"|nm");
-  return pool.f[h2%pool.f.length]+" "+pool.l[(h2>>>7)%pool.l.length] }
+    pool=NAT_POOLS[P[(h>>>3)%P.length]];
+  for(let k=0;;k++){ const h2=strHash(l+"|"+f+"|nm"+(k?"|"+k:"")), n=pool.f[h2%pool.f.length]+" "+pool.l[(h2>>>7)%pool.l.length];
+    if(!NAT_REAL.has(n)||k>=20)return n } }
 /* which pools a name is in (first name and surname both), read once */
 let NAT_IDX=null;
 function natIdx(){ if(NAT_IDX)return NAT_IDX; NAT_IDX={f:{},l:{}};
@@ -100,7 +113,7 @@ function natOf(n){ if(typeof LEAGUE==="undefined"||!LEAGUE.nat||!n)return null; 
 function natDistinct(r){ const seen=new Set(), I=natIdx();
   r.forEach((p,i)=>{ if(!p||!p.n)return; const sp=p.n.indexOf(" "), f=p.n.slice(0,sp); let l=p.n.slice(sp+1);
     if(seen.has(l)){ const F=I.f[f], L=I.l[l], both=F&&L?[...F].filter(k=>L.has(k)).sort():[], pool=both.length?NAT_POOLS[both[0]].l:null;
-      if(pool){ const h=strHash(p.n+"|"+i); for(let k=0;k<pool.length&&seen.has(l);k++)l=pool[(h+k)%pool.length]; p.n=f+" "+l } }
+      if(pool){ const h=strHash(p.n+"|"+i); for(let k=0;k<pool.length&&(seen.has(l)||NAT_REAL.has(f+" "+l));k++)l=pool[(h+k)%pool.length]; p.n=f+" "+l } }
     seen.add(l) });
   return r }
 /* a man's country code beside his name (engine 28 seasons, a league with a mix) */

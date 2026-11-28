@@ -58,7 +58,7 @@ if(fs.existsSync(oldF)){
   ok(got===want,'an old career replays as it was played'); ok(f0.engV===27&&f0.len===12&&!f0.deep,'an old career keeps twelve men until its summer');
   n.ev(SIM); n.ev(SUMMER);
   const f1=JSON.parse(n.ev(`JSON.stringify((()=>{ let full=true; NAMES.forEach(t=>{ const R=U.roster[t]; if(R.length!==24||R.some(p=>!p))full=false });
-    const pays=NAMES.map(t=>payroll(U.roster[t])).sort((x,y)=>x-y); return {engV:U.engV, full, med:Math.round(pays[16]), over:pays.filter(x=>x>NFL_CAP+0.05).length} })())`));
+    const pays=NAMES.map(t=>payroll(U.roster[t])).sort((x,y)=>x-y); return {engV:U.engV, full, med:Math.round(pays[16]), over:pays.filter(x=>x>LEAGUE.cap+0.05).length} })())`));
   console.log('old save, after its summer:',JSON.stringify(f1));
   ok(f1.engV===28&&f1.full,'the old career comes onto the full squad and engine 28 at its summer'); ok(f1.over===0,'nobody over the cap after it');
   n.ev(`for(let i=0;i<20;i++)simAdvance();`);
