@@ -543,8 +543,8 @@ Round 113: fixes and cleanup from Ian's notes and the Muse, Instinct and Grokbot
   the browser (getters on BS26: BS26_PAGE&&ENGINE_V<27), so it replays as played. Starters go about five innings, four
   to six pitchers a side. node-browser.js plays all seven games 12 steps in a browser and in node and compares every
   score: 59 of 59 baseball games differed on round 112, none now.
-- Engine 27, your games only (the computer's games in cfb, nfl, ncaab, nba and mlb are identical to round 112 over six
-  seasons): football's kickoff scouting report when the opponent receives first; basketball's team fouls follow free
+- Engine 27 (the computer's games in cfb, nfl, ncaab, nba and mlb are identical to round 112 over six seasons; hockey's
+  power play and soccer's suspension reach the computer's games too): football's kickoff scouting report when the opponent receives first; basketball's team fouls follow free
   throws taken; hockey's minor ends on the first power-play goal, and its unshot attempts aren't taken (Muse: two goals
   on one holding minor); a goal the last stretch can't move out of the other side's penalty is a power-play goal
   (test/hk-pp-goal.js, 54'-56'); soccer's red card sits the next match (scRedSuspend; the card names a defender).
@@ -567,11 +567,16 @@ Round 113: fixes and cleanup from Ian's notes and the Muse, Instinct and Grokbot
   ev-full reads hockey's period clock ("1st 2:23" is minute 17); migrate.js lets the next game on the Roster tab and the
   staff's faces and asides stand; short goldens re-recorded with the full ones (they had been missed). run-all has
   --only RE.
-- Suite (Ian chose a targeted check over a full run, Nov 28): leg 1 and 2 of the full suite (11 and 31 tests) plus the
-  tests for what this round touched, 36 more: all pass but two that fail identically on round 112, nba-fo ("an old
-  career keeps its rules until its summer") and longrun --short's soccer scoring drift (0.92 late/early, round 112
-  0.89; its wins sd 0.72 this run, 0.84 on round 112). Not run this round: the long-run history tests and the full
-  goldens outside hockey (unchanged since re-recorded at 12276d6).
+- Suite (Ian chose a targeted check over a full run, Nov 28): legs 1 and 2 of the full suite (11 and 31 tests, NBA and
+  college history among them) and then the tests for what this round touched (34 more): all pass but nba-fo ("an old
+  career keeps its rules until its summer", identical on round 112) and the long careers. Full goldens, shared-seat
+  baselines and engine-replay re-run on the final build (all seven).
+- Long careers (longrun, 20 seasons, both builds): hockey's goals leader (73.4; 76.4 on round 112) and the 77-homer
+  season fail on both. Soccer fails on round 113 only (scoring 0.94 late/early, wins sd 0.725, payroll 1.2) on the usual
+  two careers. Soccer with the red-card suspension switched off matches round 112 exactly, so the suspension is the one
+  change reaching it; it touches nothing but a club's strength for one match. Four careers: wins sd 0.83 (0.89), best
+  player -4.6 (-2.2, band -4). Six fresh careers (--k0 4): 0.88 (0.93), -1.9 (-1.4), all in band. The suspension flattens
+  a 20-season league by about 5% on these runs; kept, and open. longrun --short's soccer scoring drift fails on both.
 - Calibration, six seasons per league on both builds, then 24 for the two that moved: hockey 6.2 goals a game (6.3),
   OT 22.3%, points sd 17.0 (17.8; target ~14), 12+ goal games 4.4% (5.1%; target ~2%), better seed wins 59.9% of 360
   series (65.5%); soccer 3.1 goals, draws 21.3% (22.0%; target ~27%), shown draws 24.3%. Gaps as before, none widened.
