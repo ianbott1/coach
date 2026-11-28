@@ -1,5 +1,5 @@
 {
- "fp": "cf29a3d74c250d2c",
+ "fp": "054967f8f6df5558",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -675,59 +675,64 @@
    "fp": "cf29a3d74c250d2c",
    "from": "ce19054c2a714213",
    "note": "engine 28 (round 115): hockey's full squad, names by origin; the summer's re-centring reads no man who left your club that summer"
+  },
+  {
+   "fp": "054967f8f6df5558",
+   "from": "cf29a3d74c250d2c",
+   "note": "engine 28 (round 115, final): hockey's full squad, names by origin, the real cap, depth kept, the level put back"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "4eceb63f4ffd913b",
-    "post": "b70052660c6ca57e",
-    "champion": "NY Islanders",
-    "rec": "4e85875141c6cf13",
-    "poll": "3b06bb78f7a156d5",
-    "heis": "6bce74fec896a9fa",
-    "history": "9d596e8470868f96",
-    "universe": "ceb620637e6612be",
-    "screens": "e1e21033435c89fa"
+    "games": "3647cb8ac5f58f61",
+    "post": "2ccf719be9aafe32",
+    "champion": "Edmonton",
+    "rec": "ee23a7009fc829b5",
+    "poll": "f9e1356ed37a07e2",
+    "heis": "e5841936a2fa71a6",
+    "history": "3896dd9ca459acc9",
+    "universe": "5b36e8eece52e8a6",
+    "screens": "e191d923cc86a5b7"
    },
    {
     "year": 2027,
-    "games": "97178333cfd8d92d",
-    "post": "3f1454c24598ad17",
-    "champion": "Dallas",
-    "rec": "3674b89055e62ec3",
-    "poll": "73fcfbdcf9340ff8",
-    "heis": "a33d100be935e0df",
-    "history": "63df74ca386e2062",
-    "universe": "b9067c7d2130d261",
-    "screens": "9afeadd02dbb18d0"
+    "games": "2d874be5432a3847",
+    "post": "075775debd423bfa",
+    "champion": "Winnipeg",
+    "rec": "a9fac03371363825",
+    "poll": "f5712153a8c4dfa7",
+    "heis": "9421770869dca422",
+    "history": "c2768088ba18e953",
+    "universe": "d5f56a798961fcc6",
+    "screens": "79e1151cefe7fc40"
    }
   ],
   "Edmonton#777": [
    {
     "year": 2026,
-    "games": "75770553f2b0f968",
-    "post": "70ce4d4c0d9f60c1",
-    "champion": "Colorado",
-    "rec": "b2cf9b952a11d453",
-    "poll": "0b96ad01436c559f",
-    "heis": "ad82c31e7c99efb3",
-    "history": "97423d8bb4c6012a",
-    "universe": "7fbc3c3153ea391f",
-    "screens": "8643a6b5471e0b46"
+    "games": "12c21be4230985f2",
+    "post": "c4398cd999a7e519",
+    "champion": "Carolina",
+    "rec": "4cb296786a9e37d1",
+    "poll": "fd30f50cac4a371e",
+    "heis": "a5a7f3101c03a089",
+    "history": "95bf016c266b717a",
+    "universe": "e2ccfefd0b244f6b",
+    "screens": "0d32597ce75f5cc8"
    },
    {
     "year": 2027,
-    "games": "d8f8401e332e426f",
-    "post": "5cdf6c882c18d723",
-    "champion": "NY Rangers",
-    "rec": "94459df87c40f243",
-    "poll": "983258c60282fe70",
-    "heis": "e880cf6abb8520a9",
-    "history": "f449b37e04170a82",
-    "universe": "7c54226b52354137",
-    "screens": "3bb4a3340b568d34"
+    "games": "d549e76289c8d1a5",
+    "post": "499e14333ac81ee5",
+    "champion": "Winnipeg",
+    "rec": "10643056b9be1ae8",
+    "poll": "a8b11358887236b2",
+    "heis": "34df153443c8a39f",
+    "history": "1e3534954ce459b3",
+    "universe": "e669b45b0cc5a6e4",
+    "screens": "298475a05c6e33d8"
    }
   ],
   "schedules#60": [

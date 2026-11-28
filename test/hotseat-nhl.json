@@ -1,5 +1,5 @@
 {
- "fp": "1ecf589f2fe1d932",
+ "fp": "e52f49989760d3b0",
  "log": [
   {
    "fp": "53981de08c69aade",
@@ -425,6 +425,11 @@
    "fp": "1ecf589f2fe1d932",
    "from": "1ecf589f2fe1d932",
    "note": "engine 28 (round 115): hockey's full squad, names by origin; the summer's re-centring reads no man who left your club that summer"
+  },
+  {
+   "fp": "e52f49989760d3b0",
+   "from": "1ecf589f2fe1d932",
+   "note": "engine 28 (round 115, final): hockey's full squad, names by origin, the real cap, depth kept, the level put back"
   }
  ],
  "out": [
@@ -434,20 +439,20 @@
     {
      "team": "Boston",
      "last": {
-      "rec": "25-48-11",
+      "rec": "33-42-9",
       "result": "Losing season",
-      "grade": "C"
+      "grade": "C+"
      },
-     "book": "730a7e0148ae9844"
+     "book": "95d42a9ec640a194"
     },
     {
      "team": "Montreal",
      "last": {
-      "rec": "31-42-11",
+      "rec": "37-36-11",
       "result": "Losing season",
-      "grade": "C+"
+      "grade": "B-"
      },
-     "book": "6c4643ee2b025668"
+     "book": "d13f9124935aa213"
     }
    ]
   },
@@ -457,20 +462,20 @@
     {
      "team": "Boston",
      "last": {
-      "rec": "30-39-15",
+      "rec": "38-40-6",
       "result": "Losing season",
-      "grade": "C+"
+      "grade": "B-"
      },
-     "book": "f963d130b6c62f86"
+     "book": "308d6e0d490d31bf"
     },
     {
      "team": "Montreal",
      "last": {
-      "rec": "32-41-11",
+      "rec": "22-49-13",
       "result": "Losing season",
-      "grade": "B"
+      "grade": "C+"
      },
-     "book": "a342cb767cc8dbe1"
+     "book": "854420d64b87c226"
     }
    ]
   },
@@ -480,20 +485,20 @@
     {
      "team": "Boston",
      "last": {
-      "rec": "31-36-17",
+      "rec": "34-36-14",
       "result": "Losing season",
-      "grade": "C+"
+      "grade": "C-"
      },
-     "book": "fab71e0d59e48139"
+     "book": "866f2887a0bc05a7"
     },
     {
      "team": "Montreal",
      "last": {
-      "rec": "35-42-7",
+      "rec": "37-34-13",
       "result": "Losing season",
-      "grade": "C"
+      "grade": "B-"
      },
-     "book": "a5f66f8d49507edf"
+     "book": "e16198c026dc0f0d"
     }
    ]
   }

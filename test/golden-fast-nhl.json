@@ -1,5 +1,5 @@
 {
- "fp": "6933f4723a4e249a",
+ "fp": "b4c18e36efcdc7ad",
  "log": [
   {
    "fp": "8dd825c749242721",
@@ -200,21 +200,26 @@
    "fp": "6933f4723a4e249a",
    "from": "6933f4723a4e249a",
    "note": "engine 28 (round 115): hockey's full squad, names by origin; the summer's re-centring reads no man who left your club that summer"
+  },
+  {
+   "fp": "b4c18e36efcdc7ad",
+   "from": "6933f4723a4e249a",
+   "note": "engine 28 (round 115, final): hockey's full squad, names by origin, the real cap, depth kept, the level put back"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "4eceb63f4ffd913b",
-    "post": "b70052660c6ca57e",
-    "champion": "NY Islanders",
-    "rec": "4e85875141c6cf13",
-    "poll": "3b06bb78f7a156d5",
-    "heis": "6bce74fec896a9fa",
-    "history": "9d596e8470868f96",
-    "universe": "ceb620637e6612be",
-    "screens": "e1e21033435c89fa"
+    "games": "3647cb8ac5f58f61",
+    "post": "2ccf719be9aafe32",
+    "champion": "Edmonton",
+    "rec": "ee23a7009fc829b5",
+    "poll": "f9e1356ed37a07e2",
+    "heis": "e5841936a2fa71a6",
+    "history": "3896dd9ca459acc9",
+    "universe": "5b36e8eece52e8a6",
+    "screens": "e191d923cc86a5b7"
    }
   ]
  }
