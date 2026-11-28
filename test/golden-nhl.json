@@ -1,5 +1,5 @@
 {
- "fp": "19df99100192858e",
+ "fp": "ce19054c2a714213",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -665,59 +665,64 @@
    "fp": "19df99100192858e",
    "from": "fcce034e90e1a6aa",
    "note": "engine 28 (round 115): hockey's full squad (24 men, four lines) and names by origin"
+  },
+  {
+   "fp": "ce19054c2a714213",
+   "from": "19df99100192858e",
+   "note": "engine 28 (round 115): hockey's full squad (24 men, four lines), names by origin, a goal moved into another penalty a power-play goal"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "f6a45e3dd34dfd79",
-    "post": "ab03f9f6838eadf1",
-    "champion": "Los Angeles",
-    "rec": "79d86be1ac972719",
-    "poll": "ccd0d10d8f07bf37",
-    "heis": "0cbe55a949878b95",
-    "history": "0bcaefc50e4d7859",
-    "universe": "a4066ec227d73637",
-    "screens": "c5b15833f8bd11be"
+    "games": "4eceb63f4ffd913b",
+    "post": "b70052660c6ca57e",
+    "champion": "NY Islanders",
+    "rec": "4e85875141c6cf13",
+    "poll": "3b06bb78f7a156d5",
+    "heis": "6bce74fec896a9fa",
+    "history": "9d596e8470868f96",
+    "universe": "ceb620637e6612be",
+    "screens": "e1e21033435c89fa"
    },
    {
     "year": 2027,
-    "games": "eb49a43a59a05547",
-    "post": "233f8b272a948503",
-    "champion": "Winnipeg",
-    "rec": "302cc32b18b1509f",
-    "poll": "36280a7f1966e7e8",
-    "heis": "f6dff75b07f8ea68",
-    "history": "e908cf2214b1263b",
-    "universe": "d7374d2f91b3caea",
-    "screens": "d6917cba26a13919"
+    "games": "97178333cfd8d92d",
+    "post": "3f1454c24598ad17",
+    "champion": "Dallas",
+    "rec": "3674b89055e62ec3",
+    "poll": "73fcfbdcf9340ff8",
+    "heis": "a33d100be935e0df",
+    "history": "63df74ca386e2062",
+    "universe": "b9067c7d2130d261",
+    "screens": "9afeadd02dbb18d0"
    }
   ],
   "Edmonton#777": [
    {
     "year": 2026,
-    "games": "a95ba65ef66a93b3",
-    "post": "52267eb5792c8128",
-    "champion": "Ottawa",
-    "rec": "1528968945a48239",
-    "poll": "89be3ad2b7d82775",
-    "heis": "9cf23c403c1cf234",
-    "history": "2cb8260cab16d0cc",
-    "universe": "cf9ee290aae5e207",
-    "screens": "b14261db3bb4fb09"
+    "games": "75770553f2b0f968",
+    "post": "70ce4d4c0d9f60c1",
+    "champion": "Colorado",
+    "rec": "b2cf9b952a11d453",
+    "poll": "0b96ad01436c559f",
+    "heis": "ad82c31e7c99efb3",
+    "history": "97423d8bb4c6012a",
+    "universe": "fad66e090763909b",
+    "screens": "f88142807121abf8"
    },
    {
     "year": 2027,
-    "games": "2e6d8325a3ba9afd",
-    "post": "1b92509c0241bfd9",
-    "champion": "Pittsburgh",
-    "rec": "62561882a8f2e5c1",
-    "poll": "8b625995c77fcb0b",
-    "heis": "b25cbf0eba23b3e9",
-    "history": "2648a64b67783b62",
-    "universe": "ea2478cd634a6dd9",
-    "screens": "c64684651faa39d5"
+    "games": "5b7a81ad30986d6c",
+    "post": "d43b55220291258c",
+    "champion": "Tampa Bay",
+    "rec": "f4eaa0bc4517afaf",
+    "poll": "93ba8ef01a357d37",
+    "heis": "faf98f43440cceba",
+    "history": "f46f32820280ebb5",
+    "universe": "c65ab5c9d8eac41f",
+    "screens": "b568d5d25f21f406"
    }
   ],
   "schedules#60": [

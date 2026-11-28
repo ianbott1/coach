@@ -1,5 +1,5 @@
 {
- "fp": "0cf7ed20c885ed56",
+ "fp": "6933f4723a4e249a",
  "log": [
   {
    "fp": "8dd825c749242721",
@@ -190,21 +190,26 @@
    "fp": "0cf7ed20c885ed56",
    "from": "72ebc6b25c650b5c",
    "note": "engine 28 (round 115): hockey's full squad (24 men, four lines) and names by origin"
+  },
+  {
+   "fp": "6933f4723a4e249a",
+   "from": "0cf7ed20c885ed56",
+   "note": "engine 28 (round 115): hockey's full squad (24 men, four lines), names by origin, a goal moved into another penalty a power-play goal"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "f6a45e3dd34dfd79",
-    "post": "ab03f9f6838eadf1",
-    "champion": "Los Angeles",
-    "rec": "79d86be1ac972719",
-    "poll": "ccd0d10d8f07bf37",
-    "heis": "0cbe55a949878b95",
-    "history": "0bcaefc50e4d7859",
-    "universe": "a4066ec227d73637",
-    "screens": "c5b15833f8bd11be"
+    "games": "4eceb63f4ffd913b",
+    "post": "b70052660c6ca57e",
+    "champion": "NY Islanders",
+    "rec": "4e85875141c6cf13",
+    "poll": "3b06bb78f7a156d5",
+    "heis": "6bce74fec896a9fa",
+    "history": "9d596e8470868f96",
+    "universe": "ceb620637e6612be",
+    "screens": "e1e21033435c89fa"
    }
   ]
  }

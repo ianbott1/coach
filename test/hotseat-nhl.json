@@ -1,5 +1,5 @@
 {
- "fp": "7f654385e89f64cf",
+ "fp": "1ecf589f2fe1d932",
  "log": [
   {
    "fp": "53981de08c69aade",
@@ -415,6 +415,11 @@
    "fp": "7f654385e89f64cf",
    "from": "61bb8ff824ef2a2f",
    "note": "round 113 (engine 27): a minor ends on the first power-play goal; baseball's engine 26 settings read as written in the browser; a red card sits the next match; basketball's team fouls follow its free throws; the kickoff scouting report"
+  },
+  {
+   "fp": "1ecf589f2fe1d932",
+   "from": "7f654385e89f64cf",
+   "note": "engine 28 (round 115): hockey's full squad (24 men, four lines), names by origin, a goal moved into another penalty a power-play goal"
   }
  ],
  "out": [
@@ -424,20 +429,20 @@
     {
      "team": "Boston",
      "last": {
-      "rec": "24-44-16",
+      "rec": "25-48-11",
       "result": "Losing season",
-      "grade": "C+"
+      "grade": "C"
      },
-     "book": "58ea1d93b87c157e"
+     "book": "730a7e0148ae9844"
     },
     {
      "team": "Montreal",
      "last": {
-      "rec": "33-38-13",
+      "rec": "31-42-11",
       "result": "Losing season",
-      "grade": "C-"
+      "grade": "C+"
      },
-     "book": "5c3089eef156ca39"
+     "book": "6c4643ee2b025668"
     }
    ]
   },
@@ -447,20 +452,20 @@
     {
      "team": "Boston",
      "last": {
-      "rec": "29-42-13",
+      "rec": "30-39-15",
       "result": "Losing season",
       "grade": "C+"
      },
-     "book": "4df54dfc8913a61d"
+     "book": "f963d130b6c62f86"
     },
     {
      "team": "Montreal",
      "last": {
-      "rec": "47-30-7",
-      "result": "Lost in the Stanley Cup Final",
-      "grade": "A+"
+      "rec": "32-41-11",
+      "result": "Losing season",
+      "grade": "B"
      },
-     "book": "0ec78924c0b8480e"
+     "book": "a342cb767cc8dbe1"
     }
    ]
   },
@@ -470,20 +475,20 @@
     {
      "team": "Boston",
      "last": {
-      "rec": "27-46-11",
+      "rec": "31-36-17",
       "result": "Losing season",
-      "grade": "C"
+      "grade": "C+"
      },
-     "book": "d2c3cf5d40d1c513"
+     "book": "fab71e0d59e48139"
     },
     {
      "team": "Montreal",
      "last": {
-      "rec": "32-40-12",
+      "rec": "35-42-7",
       "result": "Losing season",
-      "grade": "B-"
+      "grade": "C"
      },
-     "book": "768e7bc9b3237379"
+     "book": "a5f66f8d49507edf"
     }
    ]
   }
