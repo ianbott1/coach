@@ -45,7 +45,7 @@ add('transfer portal (ncaab)',['bb-portal.js','4']);
 add('the roster economy: revenue sharing, NIL and the transfer portal against the real sport (cfb)',['cfb-portal.js'],{fast:true});
 add('March vs history (ncaab)',['bb-march.js','2','100'],{long:true});
 // pro basketball
-add('playoffs (nba)',['nba-playoffs.js','4']); add('screens (nba)',['nba-screens.js']); add('the front office: cap sheet, fifteen, trades, free agency, an old career (nba)',['nba-fo.js'],{timeout:1200000});
+add('playoffs (nba)',['nba-playoffs.js','4']); add('screens (nba)',['nba-screens.js']); add('the front office: cap sheet, fifteen, trades, free agency, an old career (nba)',['nba-fo.js'],{timeout:1200000}); add('hockey\'s full squad: four lines, three pairs, names by origin, an old career fills at its summer (engine 28)',['hk-squad.js'],{fast:true,timeout:1200000});
 add('NBA history (nba)',['nba-history.js','2','100'],{long:true});
 add('draft labels hold their bands (pro)',['draft-labels.js','16'],{long:true});
 // pro hockey
