@@ -4,12 +4,18 @@
      a reload replays the season the same, the computer's clubs deal before the deadline, the window shuts after it
    - the summer: free agency over its days (players sign on different days, your offers come back signed or with why),
      the tax bill and the floor for every club, fifteen again, the banner draws
-   - an old career (saved by the published build at the repo root) loads and replays as it was played, then comes onto
+   - an old career (saved by the last build before the front office, a2630d7, from git) loads and replays as it was played, then comes onto
      the front office's rules at its next summer
      node test/nba-fo.js [new.html] [old.html]      last line: MATCH or MISMATCH */
 const fs=require('fs'),path=require('path');
 const newF=process.argv[2]||path.join(__dirname,'..','dist','basketball-coach-pro.html');
-const oldF=process.argv[3]||path.join(__dirname,'..','basketball-coach-pro.html');
+/* round 115: the old career is saved by the last published build before the front office (a2630d7, round 110). It
+   was the build at the repo root, which has carried the front office itself since round 112, so its "old" career
+   was already fifteen deep and the check failed on rounds 112-113 with the migration working (measured: MATCH on
+   a2630d7's pages). Taken out of the repository's history, as engine-replay does. */
+const oldF=process.argv[3]||(()=>{ const f=path.join(require('os').tmpdir(),'nba-fo-a2630d7.html');
+  try{ if(!fs.existsSync(f))fs.writeFileSync(f,require('child_process').execSync('git show a2630d7:basketball-coach-pro.html',{cwd:path.join(__dirname,'..'),maxBuffer:64<<20})) }catch(e){}
+  return f })();
 function load(file){
   const js=fs.readFileSync(file,'utf8').split('<script>')[1].split('</script>')[0].replace(/\(async function\(\)\{[\s\S]*?\}\)\(\);\s*$/,'');
   const mem={}; global.setTimeout=()=>0; global.clearTimeout=()=>{};
