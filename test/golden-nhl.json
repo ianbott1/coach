@@ -1,5 +1,5 @@
 {
- "fp": "ce19054c2a714213",
+ "fp": "cf29a3d74c250d2c",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -670,6 +670,11 @@
    "fp": "ce19054c2a714213",
    "from": "19df99100192858e",
    "note": "engine 28 (round 115): hockey's full squad (24 men, four lines), names by origin, a goal moved into another penalty a power-play goal"
+  },
+  {
+   "fp": "cf29a3d74c250d2c",
+   "from": "ce19054c2a714213",
+   "note": "engine 28 (round 115): hockey's full squad, names by origin; the summer's re-centring reads no man who left your club that summer"
   }
  ],
  "result": {
@@ -709,20 +714,20 @@
     "poll": "0b96ad01436c559f",
     "heis": "ad82c31e7c99efb3",
     "history": "97423d8bb4c6012a",
-    "universe": "fad66e090763909b",
-    "screens": "f88142807121abf8"
+    "universe": "7fbc3c3153ea391f",
+    "screens": "8643a6b5471e0b46"
    },
    {
     "year": 2027,
-    "games": "5b7a81ad30986d6c",
-    "post": "d43b55220291258c",
-    "champion": "Tampa Bay",
-    "rec": "f4eaa0bc4517afaf",
-    "poll": "93ba8ef01a357d37",
-    "heis": "faf98f43440cceba",
-    "history": "f46f32820280ebb5",
-    "universe": "c65ab5c9d8eac41f",
-    "screens": "b568d5d25f21f406"
+    "games": "d8f8401e332e426f",
+    "post": "5cdf6c882c18d723",
+    "champion": "NY Rangers",
+    "rec": "94459df87c40f243",
+    "poll": "983258c60282fe70",
+    "heis": "e880cf6abb8520a9",
+    "history": "f449b37e04170a82",
+    "universe": "7c54226b52354137",
+    "screens": "3bb4a3340b568d34"
    }
   ],
   "schedules#60": [

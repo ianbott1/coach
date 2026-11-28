@@ -579,6 +579,18 @@ Round 115: full squads begin, with hockey; names by origin (engine 28; Ian's dec
 - Fixed on the way: nba-fo's old career came from the repo root, which has had the front office since round 112, so it
   was already fifteen deep ("an old career keeps its rules" failed on rounds 112-113 with the migration working); it now
   comes from a2630d7, the last build before the front office (MATCH).
+- Found by the tests and fixed: a goal moved out of one penalty could land inside another and read as even strength
+  (engine 28: a power-play goal); new hockey rosters shared surnames from the countries' pools (natDistinct); a man
+  released by your club for the cap and signed elsewhere moved the summer's re-centring for every club (it now reads
+  without him, hockey only until the other games' squads come). Tests brought to the four lines: lines.js (each choice
+  against the lines it trades ice with; a man leaving your club carries his summer; points per game he played, as one
+  long injury in eight seasons turned the riding order round); nba-fo's old career from a2630d7.
+- Tests as run (targeted): the hockey and screen tests, all seven goldens and shared seats (re-recorded: hockey for
+  its engine, the other six for the engine stamp only), old-season replays (MATCH, run alone: beside other tests it
+  passes its 45-minute cap), players' lines add up (all seven), long careers (four, hockey), realism (hockey, six
+  seasons). Open: call-impact's baseball replay time (4975 ms against a 4000 ms bound; 4250 on round 114's published
+  build, the same failure); a riding top centre's points per game rose about 2% where his ice rose 14% (credit weights
+  +12%: luck in eight seasons, ordering holds).
 
 Round 114: moments and endings (Ian's November 27 notes; built overnight Nov 28 while Ian slept, display only, engine 27 unchanged).
 - Football's box score lists each side's defense: every defender who made a play, his tackles, sacks, tackles for a

@@ -50,7 +50,10 @@ function season(team,seed,dep){
   const B=load({file:D,expose:EXP}); B.newDynasty(team,seed,'T'); const S2=B.SEA; let g=0;
   while(S2.phase==='week'&&g++<400){ S2.userTeam=B.S.myTeam; S2.deploy=dep; S2.advance() }
   const R=S2.roster[team], all=S2.weeks.reduce((s,W)=>s+W.games.reduce((q,x)=>q+(x.home===team?x.hp:x.away===team?x.ap:0),0),0);   // team goals
-  return {pts:2*S2.rec[team][0]+((S2.otl||{})[team]||0), c:(R[0].st2||{}).pts||0, all:all};
+  // round 115: per game he played (riding gets him hurt more: section 4; on the full squad one long injury in eight
+  // seasons turned the order round: 623 games riding against 656, his share per game following his ice time +12%)
+  const gp=(R[0].st2||{}).g||0, games=S2.weeks.reduce((s,W)=>s+W.games.filter(x=>x.home===team||x.away===team).length,0);
+  return {pts:2*S2.rec[team][0]+((S2.otl||{})[team]||0), c:gp?((R[0].st2||{}).pts||0)*games/gp:0, all:all};
 }
 { const t=A.NAMES.slice().sort((a,b)=>A.U.roster[a][0].r-A.U.roster[b][0].r)[Math.floor(A.NAMES.length/2)];   // a mid-rated centre
   const r={}; for(const k of ['bal','ride','roll']){ r[k]={c:0,all:0,pts:0}; for(const sd of [7,19,31,43,55,67,79,91]){ const x=season(t,sd,k==="bal"?null:{f:k}); r[k].c+=x.c; r[k].all+=x.all; r[k].pts+=x.pts/8 } }
