@@ -536,6 +536,49 @@ Round 111: watching (no engine change: engine 24, the sims' files untouched; Ian
   bs-call-hold, sc-subs-taps, runplay-sync, live-stats, pbp-feed, pb-rescale, all pass. runplay-sync now cuts a stretch
   every so often so its samples reach scoring (at the new pace soccer's 45 s saw only 0-0) and needs two scores seen.
 
+Round 113: fixes and cleanup from Ian's notes and the Muse, Instinct and Grokbot reviews (engine 27; Nov 27-28).
+- Baseball in the browser (found by the new test/node-browser.js): BS26_ENV read `+false`, 0, for every engine 26
+  setting on the page (process is undefined there), so starters came out before their first pitch, the pinch-hit card
+  showed NaN and "fatigue past about 0". The page reads the defaults now; a season begun on engine 26 still reads 0 in
+  the browser (getters on BS26: BS26_PAGE&&ENGINE_V<27), so it replays as played. Starters go about five innings, four
+  to six pitchers a side. node-browser.js plays all seven games 12 steps in a browser and in node and compares every
+  score: 59 of 59 baseball games differed on round 112, none now.
+- Engine 27, your games only (the computer's games in cfb, nfl, ncaab, nba and mlb are identical to round 112 over six
+  seasons): football's kickoff scouting report when the opponent receives first; basketball's team fouls follow free
+  throws taken; hockey's minor ends on the first power-play goal, and its unshot attempts aren't taken (Muse: two goals
+  on one holding minor); a goal the last stretch can't move out of the other side's penalty is a power-play goal
+  (test/hk-pp-goal.js, 54'-56'); soccer's red card sits the next match (scRedSuspend; the card names a defender).
+  Old seasons: engine-replay matches from round 112 (d167a0b) in all seven.
+- Ian: the win chance before the game doesn't move with the plan. The hub card and the live bar's "before the game" are
+  the plan-free chance (live.pre0, planFree); the bar's prior moves from it to your plan's as the game is played
+  (testers read 65% on the card and 77% at kickoff). Hockey, three plans: 71 / 71 / 71, after stretch one 57 / 57 / 57.
+- Clocks: hockey shows the period and the time left everywhere (hkClk, hkEvClk); football's clock runs through each
+  play to 0:00 (fbClockF). Hockey overtime shows two to four chances and the shootout every attempt, ending on the real
+  winner. A speed change takes hold in the clip playing (hlRescale).
+- Football clips: tacklers close in step by step (no man within 5 yards at a tackle: 13% of plays, now 0); punts send
+  the gunners and two cover men, a touchback leaves the returner deep; names under the QB and ball carrier; fill men get
+  surnames not on the roster; no "#undefined".
+- Text and screens: the OC/DC and plan-card explainers gone (Ian), the landing page's storage lines gone, scouting
+  rows readable (.scoutrow span was --ink on dark), "Ask about a player" above "Shop", the trade-AI line gone, a deal's
+  value "+1 to +5 in two years, a guess"; the staff drawn as themselves by default, each card's aside its own line, and
+  every call your assistant takes in the feed; the next game heads Roster and Trades on a phone; baseball's throw-in
+  only with men on.
+- Tests brought to round 113: regressions reads the scouting card by its balanced divs (its closing note is gone);
+  ev-full reads hockey's period clock ("1st 2:23" is minute 17); migrate.js lets the next game on the Roster tab and the
+  staff's faces and asides stand; short goldens re-recorded with the full ones (they had been missed). run-all has
+  --only RE.
+- Suite (Ian chose a targeted check over a full run, Nov 28): leg 1 and 2 of the full suite (11 and 31 tests) plus the
+  tests for what this round touched, 36 more: all pass but two that fail identically on round 112, nba-fo ("an old
+  career keeps its rules until its summer") and longrun --short's soccer scoring drift (0.92 late/early, round 112
+  0.89; its wins sd 0.72 this run, 0.84 on round 112). Not run this round: the long-run history tests and the full
+  goldens outside hockey (unchanged since re-recorded at 12276d6).
+- Calibration, six seasons per league on both builds, then 24 for the two that moved: hockey 6.2 goals a game (6.3),
+  OT 22.3%, points sd 17.0 (17.8; target ~14), 12+ goal games 4.4% (5.1%; target ~2%), better seed wins 59.9% of 360
+  series (65.5%); soccer 3.1 goals, draws 21.3% (22.0%; target ~27%), shown draws 24.3%. Gaps as before, none widened.
+- Deferred with evidence: NBA 73+ win seasons (base strength spread, not talent steps); surnames (about 297 for up to
+  1,968 players: names by origin, round 115); recruiting Add buttons, the backup download and soccer scorers off the
+  pitch not reproduced.
+
 Round 112, from the November 26 design review (merged from review-improvements; its branch rv/gameday): game day as coaching (engine 25, BB_GD_V in basketball/50_game.js).
 - Basketball timeouts: BB_GD.timeouts a game (pro 7, college 4: NBA Rule 5 VI; NCAA men's broadcast games). A run (a
   stretch won by BB_GD.runPts, 8) carries BB_GD.momentum (0.012 on each side's make rate) into the next stretch unless
