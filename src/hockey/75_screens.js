@@ -8,6 +8,8 @@ const HK_UNIT={C:0,LW:1,RW:2,D:3,D2:4,G:5};
 function hkPlayer(team,unit,u){
   const R=SEA.roster&&SEA.roster[team]; if(!R)return null;
   const i=HK_UNIT[unit], hurt=new Set(SEA.talent?SEA.talent.active(team).map(x=>x.idx):[]);
+  if(hkDeep(R)){ const M=hkMen(R,i,hurt,typeof deployOf==="function"?deployOf(SEA,team):null); let x=((u%100)+0.5)/100;   // engine 28: by the lines' ice
+    for(const o of M){ if(x<o.s)return o.p.n; x-=o.s } return M.length?M[0].p.n:null }
   const p=hurt.has(i)?null:R[i], b=hurt.has(BK(i))?null:R[BK(i)];   // an injured player is not on the ice (Grokbot: "out 91+ game days" took a penalty)
   const pick=(b&&(u%10)<3)||!p?b:p; return pick?pick.n:null;
 }
@@ -50,6 +52,11 @@ function hkLean(p,k){ if(typeof ENGINE_V==="undefined"||ENGINE_V<12||!k||typeof 
 function hkDressed(tm,W,lk){
   const R=SEA.roster&&SEA.roster[tm]; if(!R)return [];
   const hurt=new Set(SEA.talent?SEA.talent.active(tm).map(x=>x.idx):[]), dep=typeof deployOf==="function"?deployOf(SEA,tm):{}, out=[];
+  if(hkDeep(R)){   // engine 28: every man dressed, by his line's share of the ice, his level and his lean (11_deep)
+    const st28=p=>Math.max(0.25,1+(p.r-60)/20*HK28_PS);
+    ["C","LW","RW","D","D2"].forEach(unit=>{ const i=HK_UNIT[unit], wu=W[unit]*(i>=3&&W===HK_GW?HK28_DW:1);
+      hkMen(R,i,hurt,dep).forEach(o=>out.push({n:o.p.n,w:wu*o.s*st28(o.p)*hkLean(o.p,lk),p:o.p,i:o.j})) });
+    return out }
   const PS=typeof ENGINE_V!=="undefined"&&ENGINE_V>=26?HK26_PS:hkV17()?HK17C.ps:hkV13()?HK13.pstar:HK_PSTAR, DW=hkV13()?HK13.depthw:HK_DEPTHW, star=p=>Math.max(0.3,1+(p.r-60)/20*PS);
   ["C","LW","RW","D","D2"].forEach(unit=>{ const i=HK_UNIT[unit], g=i<3?"f":"d", k=dep[g]||"bal", b=typeof DEPLOY!=="undefined"&&DEPLOY[g].opts[k]?DEPLOY[g].opts[k].b:POS[i].bench;
     const wu=W[unit]*(hkV17()&&i>=3&&W===HK_GW?HK17C.dw:1);   // round 94: defencemen's share of goals (dw)
@@ -67,6 +74,11 @@ function hkGoalNames(tm,e){ if(e.nm)return {n:e.nm, a:e.an||null, a2:e.an2||null
     return {n:n, a:(e.en||e.extra||!a||a===n||a==="a forward")?null:a} }
   const u=e.u||0, D=hkDressed(tm,HK_GW,"sht"), T=D.reduce((t,o)=>t+o.w,0), x=(u+0.5)/100;
   let n, depth=false;
+  if(hkDeep(SEA.roster&&SEA.roster[tm])){   // engine 28: the whole squad is dressed; nobody unnamed
+    n=hkWPick(D,x)||"a forward"; const AW=(e.en||e.extra)?null:hkDressed(tm,HK_AW,"pas"), a=AW?hkWPick(AW,(((u*7+3)%100)+0.5)/100,n):null;
+    let a2=null; if(a&&(((u*13+5)%100)+0.5)/100<HK26_A2){ const me=D.find(o=>o.n===n), ln=me?hkLineOf(me.i):0, L2=AW.filter(o=>o.n!==n&&o.n!==a&&hkLineOf(o.i)===ln);
+      a2=hkWPick(L2,(((u*31+11)%100)+0.5)/100,n) }
+    return {n:n, a:a||null, a2:a2||null, depth:false} }
   const UN=hkV17()?HK17C.un:hkV13()?HK13.un:HK_UNNAMED;
   // round 93 (engine 16): the depth share is named too, from the dressed men behind the starters (both testers: goals to
   // "the fourth line" left the named goals short of the score). The leaders rise with it: the roster carries ten skaters

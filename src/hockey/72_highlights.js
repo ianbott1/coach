@@ -82,7 +82,7 @@ const HL_SPORT=(function(){
     // first or the second, and in a chance the shift the clock and your ice time give; a fourth-line goal has no names.
     // The scorer is the dot that shoots (it was a slot by draw, wearing the first line's numbers).
     const R0=(SEA.roster&&SEA.roster[tm])||[], ix=n=>{ if(!n)return -1; for(let i=0;i<R0.length;i++)if(R0[i]&&R0[i].n===n)return i; return -1 };
-    const si=ix(shooter), ai=GN?ix(GN.a):-1, nP=typeof POS!=="undefined"?POS.length:6, posOf=i=>i<0?-1:i%nP, lineOf=i=>i<0?-1:(i>=nP?1:0);
+    const si=ix(shooter), ai=GN?ix(GN.a):-1, nP=typeof POS!=="undefined"?POS.length:6, posOf=i=>i<0?-1:i%nP, DEEP=hkDeep(SEA.roster&&SEA.roster[tm]), lineOf=i=>i<0?-1:DEEP?hkLineOf(i):(i>=nP?1:0);   // engine 28: four lines
     let unit=unitOf(u); if(GN&&si>=0&&posOf(si)<5)unit=["C","LW","RW","D","D2"][posOf(si)];
     const row=rows.find(x=>x.m===hkEvClk(e)&&(kind==="goal"?/GOAL|EMPTY/.test(x.tag):!x.tag&&/save|robs|denied|gloves|stretches/i.test(x.text)));
     const text=row?row.text:"", T=text.toLowerCase();
@@ -108,7 +108,8 @@ const HL_SPORT=(function(){
     // round 67: numbers on every man and a key under the rink; slots G, D, D, C, LW, RW are roster places 5, 3, 4, 0, 1, 2
     // the goalie in net is the one playing (round 71: the backup once he's in, or when he started)
     const gIn=sd=>!!((d.gIn&&d.gIn[sd])||(L.drives[0]&&L.drives[0].bk&&L.drives[0].bk[sd]));
-    const shift=(team,grp,salt)=>{ const dep=typeof deployOf==="function"?deployOf(SEA,team):{}, k=dep[grp]||"bal", b=typeof DEPLOY!=="undefined"&&DEPLOY[grp]&&DEPLOY[grp].opts[k]?DEPLOY[grp].opts[k].b:0.3;
+    const shift=(team,grp,salt)=>{ if(hkDeep(SEA.roster&&SEA.roster[team]))return hkLineAt(team,grp,(((u*37+(e.m||0)*11+salt)%100)+0.5)/100);   // engine 28: the lines by their ice
+      const dep=typeof deployOf==="function"?deployOf(SEA,team):{}, k=dep[grp]||"bal", b=typeof DEPLOY!=="undefined"&&DEPLOY[grp]&&DEPLOY[grp].opts[k]?DEPLOY[grp].opts[k].b:0.3;
       return (((u*37+(e.m||0)*11+salt)%100)+0.5)/100<(1-b)?0:1 };   // first unit about its share of the ice
     const pickLine=(team,grp,a,b,salt)=>{ const la=lineOf(a), lb=lineOf(b), want=x=>x>=0&&(grp==="f"?posOf(x)<3:posOf(x)>=3&&posOf(x)<5);
       return want(a)?la:want(b)?lb:shift(team,grp,salt) };
@@ -119,7 +120,7 @@ const HL_SPORT=(function(){
     // review round: the scorer and his assist played in this game, so a later injury never takes them off the ice when an old
     // game is watched again (hk-lines: 7 of 240 goals drew a line-mate shooting after the scorer was hurt weeks later)
     const H0=hurtOf(tm), bkOf=i=>typeof BK==="function"?BK(i):i+nP; if(GN){ H0.delete(si); H0.delete(ai) }
-    const pickAt=(R,H,i,l)=>{ const j=l?bkOf(i):i, o=l?i:bkOf(i); return R[j]&&!H.has(j)?j:R[o]&&!H.has(o)?o:R[j]?j:i };
+    const pickAt=(R,H,i,l)=>{ if(hkDeep(R))return hkAt(R,H,i,l); const j=l?bkOf(i):i, o=l?i:bkOf(i); return R[j]&&!H.has(j)?j:R[o]&&!H.has(o)?o:R[j]?j:i };
     const at=(i,l)=>pickAt(R0,H0,i,l);   // a man missing or hurt: the other line's
     const slots=sd=>{ const team=sd==="home"?g.home:g.away, H=hurtOf(team); return [(gIn(sd)||H.has(5))&&typeof BK==="function"?BK(5):5,3,4,0,1,2] };
     const defSide=attSide==="home"?"away":"home", opp=attSide==="home"?g.away:g.home;
@@ -258,7 +259,7 @@ const HL_SPORT=(function(){
   // the six on the ice for a side and a shift (roster places, by slot: G, D, D, C, LW, RW), as the clips pick them
   function hpSix(L,d,sd,fL,dL,off){ const g=L.g, team=sd==="home"?g.home:g.away, R=(SEA.roster&&SEA.roster[team])||[], nP=POS.length, bk=i=>typeof BK==="function"?BK(i):i+nP;
     const H=new Set(SEA.talent&&SEA.talent.inj&&SEA.talent.inj[team]?SEA.talent.active(team).map(x=>x.idx):[]);
-    const pick=(i,l)=>{ const j=l?bk(i):i, o=l?i:bk(i); return R[j]&&!H.has(j)?j:R[o]&&!H.has(o)?o:R[j]?j:i };
+    const pick=(i,l)=>{ if(hkDeep(R))return hkAt(R,H,i,l); const j=l?bk(i):i, o=l?i:bk(i); return R[j]&&!H.has(j)?j:R[o]&&!H.has(o)?o:R[j]?j:i };
     const gIn=!!((d.gIn&&d.gIn[sd])||(L.drives[0]&&L.drives[0].bk&&L.drives[0].bk[sd]));
     const gk=(gIn||H.has(5))&&typeof BK==="function"?BK(5):5, idx=[gk,pick(3,dL),pick(4,dL),pick(0,fL),pick(1,fL),pick(2,fL)];
     if(off!=null&&off>=0){ const j=idx.indexOf(off); if(j>0&&j!==5)[idx[j],idx[5]]=[idx[5],idx[j]] }   // the man in the box takes the empty sixth place
@@ -296,7 +297,8 @@ const HL_SPORT=(function(){
     const pullAt=s=>{ const e=(d.ev||[]).find(q=>q.k==="pull"&&q.side===(s?"away":"home")); return e?Math.max(0,(e.m-t0)/5):2 };   // the goalie comes out for an extra man
     // the shifts: a line change every 45 seconds of play, the first unit its deployment share (the clips' rule)
     const shiftLines=(sd,k)=>{ const team=sd==="home"?g.home:g.away, dep=typeof deployOf==="function"?deployOf(SEA,team):{}, b=grp=>{ const q=dep[grp]||"bal"; return typeof DEPLOY!=="undefined"&&DEPLOY[grp]&&DEPLOY[grp].opts[q]?DEPLOY[grp].opts[q].b:0.3 };
-      const h=strHash(team+"|"+d.seg+"|"+k); return {fL:((h%100)+0.5)/100<(1-b("f"))?0:1, dL:(((h>>>8)%100)+0.5)/100<(1-b("d"))?0:1} };
+      const h=strHash(team+"|"+d.seg+"|"+k); if(hkDeep(SEA.roster&&SEA.roster[team]))return {fL:hkLineAt(team,"f",((h%100)+0.5)/100), dL:hkLineAt(team,"d",(((h>>>8)%100)+0.5)/100)};   // engine 28: four lines, three pairs on their ice
+      return {fL:((h%100)+0.5)/100<(1-b("f"))?0:1, dL:(((h>>>8)%100)+0.5)/100<(1-b("d"))?0:1} };
     const sixAt=(s,f)=>{ const sd=s?"away":"home", k=Math.floor(f*5*60/45), q=shiftLines(sd,k), pe=penAt(s,f); return hpSix(L,d,sd,q.fL,q.dL,pe?hkOffender(sd==="home"?g.home:g.away,pe):null) };
     // the anchors: each shot's move at its clip's minute (on the clip's own men), each penalty at its minute
     const anchors=[]; EP.clips.forEach(c=>{ const s=c.home?0:1, w0=c.W[0]; anchors.push({f:c.f,side:s,end:"clip",c:c,ea:w0[0],ey:w0[1],slot:c.rec[0]}) });

@@ -39,6 +39,7 @@ const eloToRating=e=>(e-R_INT)/R_SLOPE;
 function playerName(rng){ const f=rng.pick(PNAMES_F), l=rng.pick(PNAMES_L); return natOn()?natName(f,l,PNAMES_L):f+" "+wideLast(f,l,PNAMES_L) }   // round 115: on engine 28 his country's name (core 21_nat), from the same two draws   // the same two draws; the surname read through a wider list (core 21_names)
 const BK=i=>i+POS.length;
 function teamRating(roster){
+  if(hkDeep(roster))return teamRating28(roster);   // round 115 (engine 28): every line and pair by its share of the ice (11_deep)
   let s=0;
   POS.forEach((P,i)=>{const st=roster[i], bk=roster[BK(i)]||st;
     s+=P.w*((1-P.bench)*st.r+P.bench*bk.r)});
@@ -46,6 +47,7 @@ function teamRating(roster){
 }
 function rosterElo(roster){return ratingToElo(teamRating(roster))}
 function injuryCost(roster,idx){
+  if(hkDeep(roster)){ const s=idx%POS.length, H=new Set([idx]); return -POS[s].w*Math.max(1,hkUnitR(roster,s)-hkUnitR(roster,s,H))*R_SLOPE }   // engine 28: the next man in, and the lines behind him
   const P=POS[idx];
   if(!roster||!roster[BK(idx)])return -P.w*P.drop*R_SLOPE;
   const gap=Math.max(3,roster[idx].r-roster[BK(idx)].r);

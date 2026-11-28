@@ -114,6 +114,11 @@ function nflRoster(rng,programElo){
     b.r=Math.min(b.r,r[i].r); b.k.sal=nflAsk(b.r,b.p,b.age);
     r.push(b);
   });
+  // round 115 (engine 28): the full squad, the third and fourth lines, the third pair and a spare each side (11_deep)
+  if(hkDeepNext())for(let k=2;k<HK28_DEPTH;k++)POS.forEach((_,i)=>{
+    const lo=(POS[i].p==="G"?HK28_GLO:HK28_LO)[k], d=nflPlayer(rng,target-rng.range(lo[0],lo[1]),rng.pick(HK28_AGES),i);
+    d.k.sal=nflAsk(d.r,d.p,d.age); r.push(d) });
+  if(hkDeepNext())POS.forEach((_,i)=>hkSortSpot(r,i));   // best first at each spot (a backup better than the third man moves up)
   // nobody starts over the cap
   const pay=payroll(r);
   if(pay>NFL_CAP*0.94){const f=NFL_CAP*0.94/pay; r.forEach(p=>p.k.sal=Math.round(p.k.sal*f*10)/10)}

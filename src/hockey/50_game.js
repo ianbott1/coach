@@ -119,12 +119,14 @@ function hkShapeOf(R,H,dep){ const T={}; HK_SHK.forEach(k=>T[k]=0); const G=[{rf
   if(!R||typeof attrOf!=="function")return {sk:T,g:G};
   const add=(p,m)=>{ if(!p||!(m>0))return; const A=attrOf(p); if(!A)return; const W=ATTRS.w[attrGrp(p)]||{}; HK_SHK.forEach(k=>{ if(A[k]!=null&&W[k])T[k]+=m*W[k]*(A[k]-p.r) }) };
   const share=i=>{ const g=Object.keys(DEPLOY).find(x=>DEPLOY[x].idx.indexOf(i)>=0), k=dep&&dep[g]; return k&&k!=="bal"&&DEPLOY[g].opts[k]?DEPLOY[g].opts[k].b:POS[i].bench };
-  for(let i=0;i<5;i++){ const P=POS[i], b=share(i), hs=H&&H.has(i), hb=H&&H.has(BK(i));
+  if(hkDeep(R))for(let i=0;i<5;i++)hkMen(R,i,H,dep).forEach(o=>add(o.p,POS[i].w*o.s));   // engine 28: every line by its ice
+  else for(let i=0;i<5;i++){ const P=POS[i], b=share(i), hs=H&&H.has(i), hb=H&&H.has(BK(i));
     if(hs)add(hb?null:R[BK(i)],P.w); else { add(R[i],P.w*(1-b)); if(!hb)add(R[BK(i)],P.w*b) } }
   // the goalies: [the one who starts, the one behind him]; a hurt starter's backup starts and a walk-on (no lean) backs him up
   const gk=p=>{ const o={rfx:0,gpo:0}; const A=p&&attrOf(p); if(!A)return o; const W=ATTRS.w[attrGrp(p)]||{}; HK_GK.forEach(k=>{ if(A[k]!=null&&W[k])o[k]=POS[5].w*W[k]*(A[k]-p.r) }); return o };
   const s0=H&&H.has(5), b0=H&&H.has(BK(5)), g0=s0?(b0?null:R[BK(5)]):R[5], g1=s0||b0?null:R[BK(5)];
-  G[0]=gk(g0); G[1]=gk(g1);
+  if(hkDeep(R)){ const av=hkSlots(5).filter(j=>R[j]&&!(H&&H.has(j))); G[0]=gk(R[av[0]]); G[1]=gk(av[1]!=null?R[av[1]]:null) }   // engine 28: the next goalies in
+  else { G[0]=gk(g0); G[1]=gk(g1) }
   const r3=v=>Math.round(v*1000)/1000; HK_SHK.forEach(k=>T[k]=r3(T[k])); G.forEach(o=>HK_GK.forEach(k=>o[k]=r3(o[k])));
   return {sk:T,g:G} }
 function hkShapeT(t){ try{ const H=SEA.talent?new Set(SEA.talent.active(t).map(x=>x.idx)):null; return hkShapeOf(SEA.roster[t],H,typeof deployOf==="function"?deployOf(SEA,t):null) }catch(e){ return hkShapeOf(null) } }
@@ -625,6 +627,12 @@ function gameCtx(h,a,year,step){ return {fav:{home:clubStyle(h,year),away:clubSt
    position weight; a hurt man's place taken as his minutes are: the backup up, a walk-on behind him, POS drop down), and
    the depth's share of the minutes as the season's lines set it */
 function hkLnOf(R,H,dep){ const o={gf:0,gd:0,bf:0.3,bd:0.3}; if(!R)return o;
+  // engine 28: the top line's gap over the lines behind it (their share-weighted level), the depth's share of the ice
+  if(hkDeep(R)){ for(let i=0;i<5;i++){ const M=hkMen(R,i,H,null); if(!M.length)continue; const rest=M.slice(1), w=rest.reduce((t,x)=>t+x.s,0);
+      const g=POS[i].w*(w>0?M[0].p.r-rest.reduce((t,x)=>t+x.s*x.p.r,0)/w:POS[i].drop); if(i<3)o.gf+=g; else o.gd+=g }
+    o.gf=Math.round(o.gf*100)/100; o.gd=Math.round(o.gd*100)/100;
+    const f=hkSh(0,dep), d=hkSh(3,dep); o.bf=Math.round((1-f[0])*0.3/0.65*1000)/1000; o.bd=Math.round((1-d[0])*0.3/0.6*1000)/1000;   // on the old scale: Balanced 0.3
+    return o }
   for(let i=0;i<5;i++){ const P=POS[i], st=H&&H.has(i)?R[BK(i)]:R[i], bk=H&&(H.has(i)||H.has(BK(i)))?null:R[BK(i)];
     if(!st)continue; const g=P.w*(bk?st.r-bk.r:P.drop); if(i<3)o.gf+=g; else o.gd+=g }
   o.gf=Math.round(o.gf*100)/100; o.gd=Math.round(o.gd*100)/100;

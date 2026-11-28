@@ -26,6 +26,11 @@ function deployOf(sea,team){ return (sea&&team&&sea.userTeam===team&&sea.deploy)
 function deployEdge(sea,team){
   const D=deployOf(sea,team); if(!sea||!sea.roster||!sea.roster[team])return 0;
   const R=sea.roster[team], hurt=new Set(sea.talent.active(team).map(x=>x.idx)); let e=0;
+  // engine 28: the lines' levels at the chosen shares against Balanced's, less the legs it costs the top unit
+  if(hkDeep(R)){ Object.keys(DEPLOY).forEach(g=>{ const k=D[g]||"bal"; if(k==="bal")return; const G=DEPLOY[g];
+      G.idx.forEach(i=>{ const P=POS[i], dd={[g]:k}, a=hkMen(R,i,hurt,dd), b=hkMen(R,i,hurt,null); if(!a.length||!b.length)return;
+        e+=DEPLOY_K*R_SLOPE*P.w*((hkUnitR(R,i,hurt,dd)-hkUnitR(R,i,hurt,null))-G.fresh*(a[0].s-b[0].s)) }) });
+    return e }
   Object.keys(DEPLOY).forEach(g=>{ const k=D[g]||"bal"; if(k==="bal")return; const G=DEPLOY[g], b1=G.opts[k].b;
     G.idx.forEach(i=>{ const P=POS[i], bk=R[BK(i)], st=hurt.has(i)?bk:R[i]; if(!st||!bk)return;
       e+=DEPLOY_K*R_SLOPE*P.w*(P.bench-b1)*((st.r-bk.r)-G.fresh) }) });
