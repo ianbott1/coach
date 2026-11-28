@@ -1019,7 +1019,7 @@ function newDynasty(team,seed,coachName,roster){
     u.coach[c.myTeam]={id:0,n:c.career.name,q:0,t:0,hired:true,you:true,
                        w:0,l:0,titles:0,confs:0,fired:0,stops:[]};
   });
-  distinctLeague(u); distinctNewcomers(u,new Set());   // college: one first name and one surname a roster (core 21_names)
+  NAT_ENG=u.engV; distinctLeague(u); distinctNewcomers(u,new Set()); NAT_ENG=0;   // college: one first name and one surname a roster (core 21_names); round 115: names by origin on the career's engine
   u.schedV=4;                                            // a schedule drawn the same way every time (schedOrder); 3: round 71's spreads; 4: round 79, no back-to-back sets (baseball)
   u.engV=ENGINE_NOW;                                     // round 71: new careers on the current engine
   attrSync(u);                                           // round 87: every player's attributes (core 93_attrs)

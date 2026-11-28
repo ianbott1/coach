@@ -174,7 +174,7 @@ function nflDraftClass(u,team){
     const rng=new RNG((((u.seed||0)*2654435761)^(u.year*7919)^0x5bd1e995)>>>0);
     const list=nflProspects(rng,Math.round(2*32*DRAFT_K.deep),new RNG((((u.seed||0)*2654435761)^(u.year*7919)^0x7ab1)>>>0)); list.forEach((p,i)=>p.pid=i);
     // no two prospects in one class share a name (two "Tanner Mbeki"s: Grokbot); renamed by hash, so no draw moves
-    { const seen=new Set(); list.forEach(p=>{ let n=p.n, k=0; while(seen.has(n)&&k<LAST.length){ n=n.split(" ")[0]+" "+LAST[(strHash(p.n+"|"+p.pid)+k)%LAST.length]; k++ } p.n=n; seen.add(n) }) }
+    { const seen=new Set(); list.forEach(p=>{ let n=p.n, k=0; while(seen.has(n)&&k<LAST.length){ n=natOn()?natName(p.n,p.pid+"|"+k):n.split(" ")[0]+" "+LAST[(strHash(p.n+"|"+p.pid)+k)%LAST.length]; k++ } p.n=n; seen.add(n) }) }
     u.draftClass={year:u.year,list:list};
   }
   const C=u.draftClass;
@@ -254,7 +254,8 @@ function nflApplyTrade(u,myTeam,T,rep,leave,pool){
   [[mine,get,myTeam],[theirs,give,tt]].forEach(([R,p,t])=>{
     p.yrsHere=0; p.joined=u.year+1; p.keep=true;
     const i=POS.findIndex(P=>P.p===p.p);
-    if(!R[i]){R[i]=p} else if(!R[BK(i)]){ if(p.r>R[i].r){R[BK(i)]=R[i];R[i]=p}else R[BK(i)]=p }
+    if(hkDeepRoster(R)){ hkUpSpot(R,i); const out=nflPlace(R,p); if(out){rep.released[t].push({n:out.n,p:out.p,r:out.r}); if(out.r>=HK_POOL){out.from=t;pool.push(out)} else leave(t,out,"released")} }   // engine 28: in by rating
+    else if(!R[i]){R[i]=p} else if(!R[BK(i)]){ if(p.r>R[i].r){R[BK(i)]=R[i];R[i]=p}else R[BK(i)]=p }
     else { const out=nflPlace(R,p); if(out){rep.released[t].push({n:out.n,p:out.p,r:out.r}); if(out.r>=HK_POOL){out.from=t;pool.push(out)} else leave(t,out,"released")} }
   });
   rep.trade[myTeam]={done:true,gave:give.n,gp:give.p,got:get.n,qp:get.p,r:get.r,with:tt};
@@ -263,6 +264,10 @@ const rookieSal=o=>0.95;                     // entry-level deals, ~$950K
 
 /* what a player adds at his spot: over the backup, or over the starter */
 function nflGain(roster,p){
+  if(hkDeepRoster(roster)){ const i=p.i%POS.length, X=roster.slice(), val=x=>x?x.r+(x.pot-x.r)*0.25:0;   // engine 28: what he adds to the spot's lines at their shares
+    const lv=R=>hkSlots(i).map(j=>R[j]).filter(Boolean).map(val).sort((a,b)=>b-a).slice(0,4).reduce((t,v,k)=>t+v*(hkSh(i)[k]||0),0);
+    const before=lv(X); X.push(Object.assign({},p,{i:i})); const S=hkSlots(i).concat([X.length-1]).map(j=>X[j]).filter(Boolean).sort((a,b)=>val(b)-val(a)).slice(0,4);
+    const after=S.reduce((t,x,k)=>t+val(x)*(hkSh(i)[k]||0),0); return Math.max(0,after-before)*POS[i].w*3 }
   const s=roster[p.i], b=roster[BK(p.i)], w=POS[p.i].w;
   const val=x=>x?x.r+(x.pot-x.r)*0.25:0;
   if(!s)return val(p)*w*3;
@@ -272,6 +277,8 @@ function nflGain(roster,p){
 /* put a player in: he starts or backs up by rating; whoever drops off is returned */
 function nflPlace(roster,p){
   p.i=POS.findIndex(P=>P.p===p.p);
+  if(hkDeepRoster(roster)){ const S=hkSlots(p.i), L=S.map(j=>roster[j]).filter(Boolean).concat([p]).sort((a,b)=>b.r-a.r);   // engine 28: in by rating; the last man at the spot drops off
+    const out=L.length>S.length?L.pop():null; S.forEach((j,k)=>roster[j]=L[k]||null); return out===p?null:out }
   const s=roster[p.i], b=roster[BK(p.i)];
   let out=null;
   if(!s){roster[p.i]=p}
@@ -283,6 +290,9 @@ function nflPlace(roster,p){
 function nflRun(u,rng,healthy,elo,rec,choices){
   const U_CH=choices.users||(choices.userTeam?{[choices.userTeam]:choices}:{});
   // draft night: its own dice, on the rosters as the season ended (core/91_draftnight)
+  // round 115: the full squad from the summer that starts an engine 28 season (an old career fills here; 11_deep)
+  if(hkDeepNext())NAMES.forEach(t=>{ const R=u.roster[t]; while(R.length<HK28_DEPTH*POS.length)R.push(null) });
+  NAT_ENG=hkDeepNext()?ENGINE_NOW:0;   // the men this summer brings in are named for the season they'll play (core 21_nat)
   const DN=draftNight(u,rec,elo,U_CH,2);
   const chFor=t=>U_CH[t]||null, ut=choices.userTeam;
   if(ut&&choices.coach){const c=choices.coach;
@@ -356,6 +366,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       if(rng.r()<odds+(p.r<55&&a>=29?0.3:0)){R[i]=null;rep.retired[t].push({n:p.n,p:p.p,age:p.age,r:p.r});leave(t,p,"retired")}
     });
     // a starter's empty spot goes to his backup first
+    if(hkDeepRoster(R))POS.forEach((_,i)=>hkUpSpot(R,i)); else
     POS.forEach((_,i)=>{if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}});
     const d=u.program[t]-before;
     if(d>30)risers.push([t,Math.round(d)]); if(d<-30)fallers.push([t,Math.round(d)]);
@@ -364,7 +375,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
   // agreed trades go through now: after contracts and aging, before the draft
   rep.trade={};
   Object.keys(U_CH).forEach(t=>{const ch=U_CH[t]; if(ch&&ch.trade)nflApplyTrade(u,t,ch.trade,rep,leave,pool)});
-  NAMES.forEach(t=>POS.forEach((_,i)=>{const R=u.roster[t]; if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}}));
+  NAMES.forEach(t=>POS.forEach((_,i)=>{const R=u.roster[t]; if(hkDeepRoster(R)){ hkUpSpot(R,i); return } if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}}));
 
   // 4. the draft: drawn before the summer began (draft night), placed now
   delete u.draftClass;
@@ -443,10 +454,11 @@ function nflRun(u,rng,healthy,elo,rec,choices){
   NAMES.forEach(t=>{
     const R=u.roster[t];
     for(let i=0;i<R.length;i++)if(!R[i]){
-      const p=nflPlayer(rng,53+rng.range(0,5),24+rng.int(8),i%POS.length);
+      const p=i<2*POS.length?nflPlayer(rng,53+rng.range(0,5),24+rng.int(8),i%POS.length):nflPlayer(rng,HK28_FILL+rng.range(0,5),21+rng.int(12),i%POS.length);   // engine 28: a depth place, a man nearer the minimum
       p.k={sal:0.9,yrs:1}; p.joined=u.year+1; R[i]=p;
       rep.filled[t].push({n:p.n,p:p.p,r:p.r});
     }
+    if(hkDeepRoster(R))POS.forEach((_,i)=>hkSortSpot(R,i)); else
     POS.forEach((_,i)=>{const s=R[i],b=R[BK(i)]; if(b.r>s.r+1){R[i]=b;R[BK(i)]=s}});
     R.forEach((p,i)=>{p.i=i%POS.length});
     const c=u.coach[t];
@@ -457,6 +469,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
   u.year++;
   risers.sort((a,b)=>b[1]-a[1]); fallers.sort((a,b)=>a[1]-b[1]);
   if(typeof S!=="undefined"&&S)S.lastNbaRep={rep:rep,picks:picks};     // for tests (test/nba-turnover.js)
+  NAT_ENG=0;
   return {risers:risers.slice(0,5),fallers:fallers.slice(0,5),
     draft:{picks:picks}, contracts:rep,
     cap:Object.fromEntries(NAMES.map(t=>[t,Math.round(payroll(u.roster[t])*10)/10]))};

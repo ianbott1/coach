@@ -72,13 +72,16 @@ function linesHTML(){
   // two of one surname get their initials ("SISSOKO 54, SISSOKO 42" made you work out who was who: Instinct)
   const last=n=>n.split(" ").slice(-1)[0], dup={}; R.forEach(p=>{ if(p&&p.n)dup[last(p.n)]=(dup[last(p.n)]||0)+1 });
   const nm=i=>R[i]?`${esc(dup[last(R[i].n)]>1?R[i].n.split(" ")[0][0]+". "+last(R[i].n):last(R[i].n))} ${R[i].r}`:"&ndash;";
-  const units={f:[`Top line: ${[0,1,2].map(nm).join(", ")}`,`Depth: ${[0,1,2].map(i=>nm(BK(i))).join(", ")}`],
+  const deep=hkDeep(R), ln=(ids,k)=>ids.map(i=>nm(i+k*POS.length)).join(", ");   // engine 28: every line and pair, with its share of the ice
+  const pc=(g,k)=>Math.round((hkSh(g==="f"?0:g==="d"?3:5,{[g]:(D[g]||"bal")})[k]||0)*100)+"%";
+  const units=deep?{f:[0,1,2,3].map(k=>`Line ${k+1} (${pc("f",k)}): ${ln([0,1,2],k)}`), d:[0,1,2].map(k=>`Pair ${k+1} (${pc("d",k)}): ${ln([3,4],k)}`).concat([`Spares: ${ln([3,4],3)}`]),
+      g:[`Starter (${pc("g",0)}): ${nm(5)}`,`Backup (${pc("g",1)}): ${nm(BK(5))}`]}:{f:[`Top line: ${[0,1,2].map(nm).join(", ")}`,`Depth: ${[0,1,2].map(i=>nm(BK(i))).join(", ")}`],
                d:[`Top pair: ${[3,4].map(nm).join(", ")}`,`Depth: ${[3,4].map(i=>nm(BK(i))).join(", ")}`],
                g:[`Starter: ${nm(5)}`,`Backup: ${nm(BK(5))}`]};
   let h=`<div class="grouphead">Lines and ice time</div>`;
   Object.keys(DEPLOY).forEach(g=>{ const G=DEPLOY[g], cur=D[g]||"bal";
     h+=`<div class="lineset"><div class="divhead">${esc(G.l)}</div>
-      <div class="fnote">${units[g].join(" &middot; ")}</div>
+      <div class="fnote">${units[g].join(deep?"<br>":" &middot; ")}</div>
       <div class="setrow">${Object.keys(G.opts).map(k=>`<button class="setbtn" data-deploy="${g}:${k}" aria-pressed="${cur===k}">${esc(G.opts[k].l)}</button>`).join("")}</div>
       <div class="fnote">${esc(deployRead(g))}</div></div>` });
   return h+`<div class="note">Leaning on your best players gets the team their level more often, and gets more of them hurt. Rolling keeps legs fresh, and the minutes grow your depth over the summer; riding leaves them on the bench. Balanced is how every team plays by default.</div>`;

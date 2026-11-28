@@ -22,7 +22,7 @@ const HK28_LO={2:[7,13],3:[9,16]}, HK28_GLO={2:[12,18],3:[14,20]}, HK28_AGES=[20
 /* goals and assists (75_screens hkDressed): a man's level counts this much (as engine 26's star factor), and a
    defenceman's share of the goals this much more or less (measured against the NHL's leaders: see ARCHITECTURE) */
 const HK28_ENV=k=>(typeof process!=="undefined"&&process.env&&process.env[k]);
-const HK28_PS=+(HK28_ENV("HK28_PS")||0.9), HK28_DW=+(HK28_ENV("HK28_DW")||1);
+const HK28_PS=+(HK28_ENV("HK28_PS")||0.7), HK28_DW=+(HK28_ENV("HK28_DW")||1);
 /* the season plays engine 28 and the roster is the full squad (an old save's roster fills at its summer) */
 function hkDeep(R){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=HK28_V&&!!R&&R.length>=HK28_DEPTH*POS.length }
 /* a new roster, or a summer's: build the full squad (engine 28 on the season it makes) */
@@ -47,5 +47,11 @@ function hkAt(R,H,i,l){ const S=hkSlots(i), av=S.filter(j=>R[j]&&!H.has(j)); if(
   const j=S[Math.min(l,S.length-1)]; if(R[j]&&!H.has(j))return j; return av[Math.min(l,av.length-1)] }
 /* the order at one spot, best first (a summer's end; a hurt man's place) */
 function hkSortSpot(R,i){ const S=hkSlots(i), o=S.map(j=>R[j]).filter(Boolean).sort((a,b)=>b.r-a.r); S.forEach((j,k)=>R[j]=o[k]||null) }
+/* the offseason works on the full squad once it has one (the summer that starts engine 28 pads it: 26_offseason) */
+function hkDeepRoster(R){ return !!R&&R.length>=HK28_DEPTH*POS.length }
+/* a man gone from a spot: those behind him move up a place */
+function hkUpSpot(R,i){ const S=hkSlots(i), L=S.map(j=>R[j]).filter(Boolean); S.forEach((j,k)=>R[j]=L[k]||null) }
+/* a summer's filler for a depth place sits near the minimum */
+const HK28_FILL=+(HK28_ENV("HK28_FILL")||46);
 /* the squad's empty places to fill (a spot's capacity; goalies two) */
 function hkOpen(R){ const out=[]; for(let j=0;j<HK28_DEPTH*POS.length;j++){ const s=j%POS.length; if(hkLineOf(j)<HK28_CAP[s]&&!R[j])out.push(j) } return out }
