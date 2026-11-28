@@ -649,6 +649,7 @@ body{background:var(--ink);color:var(--bone);font-family:var(--body);
 .budgetleft.done{color:var(--turf)}
 .prow2.feat{background:rgba(139,159,232,.12)}
 .feattag{color:var(--vote)}
+.nattag{font:600 10px/1 var(--mono);color:var(--muted);border:1px solid rgba(255,255,255,.18);border-radius:3px;padding:1px 3px;margin-left:6px;vertical-align:1px;letter-spacing:.04em}
 .venue{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:9px;
  padding-top:9px;border-top:1px solid var(--line);line-height:1.5;letter-spacing:.03em}
 .series{font-family:var(--mono);font-size:10.5px;color:var(--flag);margin-top:9px;
@@ -1037,7 +1038,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 }
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="8657cee";
+<script>const BUILD_ID="7017cb1";
 /* ============ league: pro hockey ============ */
 /* Thirty franchises, named by city, in six divisions of five. Players are
    fictional. The structure is the real league's: an 84-game schedule (2026-27),
@@ -1252,9 +1253,10 @@ function pickInjuredPos(rng){
 const R_SLOPE=24.3, R_INT=56;
 const ratingToElo=r=>R_INT+R_SLOPE*r;
 const eloToRating=e=>(e-R_INT)/R_SLOPE;
-function playerName(rng){ const f=rng.pick(PNAMES_F), l=rng.pick(PNAMES_L); return f+" "+wideLast(f,l,PNAMES_L) }   // the same two draws; the surname read through a wider list (core 21_names)
+function playerName(rng){ const f=rng.pick(PNAMES_F), l=rng.pick(PNAMES_L); return natOn()?natName(f,l,PNAMES_L):f+" "+wideLast(f,l,PNAMES_L) }   // round 115: on engine 28 his country's name (core 21_nat), from the same two draws   // the same two draws; the surname read through a wider list (core 21_names)
 const BK=i=>i+POS.length;
 function teamRating(roster){
+  if(hkDeep(roster))return teamRating28(roster);   // round 115 (engine 28): every line and pair by its share of the ice (11_deep)
   let s=0;
   POS.forEach((P,i)=>{const st=roster[i], bk=roster[BK(i)]||st;
     s+=P.w*((1-P.bench)*st.r+P.bench*bk.r)});
@@ -1262,6 +1264,7 @@ function teamRating(roster){
 }
 function rosterElo(roster){return ratingToElo(teamRating(roster))}
 function injuryCost(roster,idx){
+  if(hkDeep(roster)){ const s=idx%POS.length, H=new Set([idx]); return -POS[s].w*Math.max(1,hkUnitR(roster,s)-hkUnitR(roster,s,H))*R_SLOPE }   // engine 28: the next man in, and the lines behind him
   const P=POS[idx];
   if(!roster||!roster[BK(idx)])return -P.w*P.drop*R_SLOPE;
   const gap=Math.max(3,roster[idx].r-roster[BK(idx)].r);
@@ -1373,6 +1376,71 @@ const ATTRS={
   plays:()=>ENGINE_V>=12,   // round 89: the attributes play (engine 12)
   train:{Forwards:{groups:["F"],keys:["sht","pas","skt","chk","def"]}, Defence:{groups:["D"],keys:["def","chk","skt","pas","sht"]}, Goalies:{groups:["G"],keys:["rfx","gpo"]}}
 };
+/* ============ engine 28 (round 115): hockey's full squad ============
+   Ian (Nov 28): real-size squads that play. Until engine 28 a club carried its first line and pair and its starting
+   goalie (slots 0-5) and one man behind each (6-11: the "depth"), and goals the roster didn't carry went to "the fourth
+   line". From engine 28 a club carries four men at each forward spot (four lines), four each side of the pairs (three
+   pairs and a spare), and two goalies: slot i + k x 6 is the (k+1)th man at spot i, so slots 0-11 mean what they always
+   meant (a saved game's slots read the same) and 12-23 are the third and fourth lines, the third pair, the spares.
+   Twenty-four men: twelve forwards, eight defencemen, two goalies and two more who are call-ups (they play only when
+   both ahead of them are hurt). NHL clubs carry 23, usually two goalies and a spare forward.
+
+   Who plays how much: a line's share of its group's ice time, as NHL lines run (first line about 18-20 minutes at even
+   strength and on the power play, the fourth 8-10; first pair 22-24, third 15-17; the starting goalie about 60 of 82
+   starts). The user's Lines and ice time choice moves the shares (ride the top line, roll the lines). A hurt man's place
+   goes to the next man in, a spare defenceman moves up, and a unit short of men plays them more. */
+const HK28_V=28, HK28_DEPTH=4;
+const HK28_CAP=[4,4,4,4,4,4];   // every spot four deep: no empty slot for a loop to trip on (the third and fourth goalies are call-ups who don't play)
+const HK28_SH={f:{ride:[0.40,0.31,0.19,0.10], bal:[0.35,0.30,0.22,0.13], roll:[0.30,0.28,0.24,0.18]},
+               d:{ride:[0.45,0.33,0.22,0],    bal:[0.40,0.33,0.27,0],    roll:[0.36,0.33,0.31,0]},
+               g:{ride:[0.85,0.15,0,0],       bal:[0.78,0.22,0,0],       roll:[0.70,0.30,0,0]}};
+/* a new squad's depth: how far below the club's level its third and fourth men sit, and their ages (young men
+   coming through, veterans hanging on) */
+const HK28_LO={2:[7,13],3:[9,16]}, HK28_GLO={2:[12,18],3:[14,20]}, HK28_AGES=[22,24,25,26,27,28,29,30,31,33];
+/* goals and assists (75_screens hkDressed): a man's level counts this much (as engine 26's star factor), and a
+   defenceman's share of the goals this much more or less (measured against the NHL's leaders: see ARCHITECTURE) */
+const HK28_ENV=k=>(typeof process!=="undefined"&&process.env&&process.env[k]);
+const HK28_PS=+(HK28_ENV("HK28_PS")||0.7), HK28_DW=+(HK28_ENV("HK28_DW")||1);
+/* the season plays engine 28 and the roster is the full squad (an old save's roster fills at its summer) */
+function hkDeep(R){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=HK28_V&&!!R&&R.length>=HK28_DEPTH*POS.length }
+/* a new roster, or a summer's: build the full squad (engine 28 on the season it makes) */
+function hkDeepNext(){ return ENGINE_NOW>=HK28_V }
+const hkGrp=i=>{ const s=i%POS.length; return s<3?"f":s<5?"d":"g" };
+let HK28_SL=null;   // each spot's slots, made once (read on every goal and every strength sum: never changed by a caller)
+function hkSlots(i){ if(!HK28_SL){ const P=POS.length; HK28_SL=POS.map((_,s)=>Object.freeze(Array.from({length:HK28_CAP[s]},(_,k)=>s+k*P))) } return HK28_SL[i%POS.length] }
+function hkSh(i,dep){ const g=hkGrp(i), k=(dep&&dep[g])||"bal"; return HK28_SH[g][k]||HK28_SH[g].bal }
+/* the men who play unit i tonight, in order, with their share of its ice: hurt men out, the next man in */
+function hkMen(R,i,H,dep){ const sh=hkSh(i,dep), av=hkSlots(i).filter(j=>R&&R[j]&&!(H&&H.has(j))), out=[]; let tot=0;
+  sh.forEach((s,k)=>{ if(s>0&&av[k]!=null){ out.push({p:R[av[k]],j:av[k],s:s,k:k}); tot+=s } });
+  if(out.length&&tot<0.999)out.forEach(o=>o.s/=tot);
+  return out }
+function hkUnitR(R,i,H,dep){ const M=hkMen(R,i,H,dep); return M.length?M.reduce((t,o)=>t+o.s*o.p.r,0):40 }
+function teamRating28(R,H,dep){ let s=0; POS.forEach((P,i)=>{ s+=P.w*hkUnitR(R,i,H,dep) }); return s }
+/* which line a slot is on (0 the first) */
+const hkLineOf=j=>Math.floor(j/POS.length);
+/* a line for a moment of play, by the lines' shares of the ice (x in 0..1) */
+function hkLineAt(team,grp,x){ const dep=typeof deployOf==="function"?deployOf(SEA,team):{}, sh=HK28_SH[grp][(dep&&dep[grp])||"bal"]||HK28_SH[grp].bal;
+  let a=0; for(let k=0;k<sh.length;k++){ a+=sh[k]; if(x<a)return k } return 0 }
+/* the man at spot i on line l, or the next man in (hurt or missing): a slot */
+function hkAt(R,H,i,l){ const S=hkSlots(i), av=S.filter(j=>R[j]&&!H.has(j)); if(!av.length)return S[0];
+  const j=S[Math.min(l,S.length-1)]; if(R[j]&&!H.has(j))return j; return av[Math.min(l,av.length-1)] }
+/* the order at one spot, best first (a summer's end; a hurt man's place) */
+function hkSortSpot(R,i){ const S=hkSlots(i), o=S.map(j=>R[j]).filter(Boolean).sort((a,b)=>b.r-a.r); S.forEach((j,k)=>R[j]=o[k]||null) }
+/* the offseason works on the full squad once it has one (the summer that starts engine 28 pads it: 26_offseason) */
+function hkDeepRoster(R){ return !!R&&R.length>=HK28_DEPTH*POS.length }
+/* a man gone from a spot: those behind him move up a place */
+function hkUpSpot(R,i){ const S=hkSlots(i), L=S.map(j=>R[j]).filter(Boolean); S.forEach((j,k)=>R[j]=L[k]||null) }
+/* engine 28: the aging curve's shape. Each spot's best is picked from four men, not two, so the summer's luck lifts the
+   starters more and the league's re-centring (core recentre26) takes more back from everyone: the regulars' curve fell
+   about 0.2 a year at every age (test/longrun.js: summer change at 26-28 -0.72 against -0.56 on twelve-man rosters).
+   A shift that is the same at every age is taken back by the re-centring, so it is a shape: a little more at the peak,
+   a little less either side (HK28_PK at 25-29, HK28_SIDE elsewhere). */
+const HK28_PK=+(HK28_ENV("HK28_PK")||0.35), HK28_SIDE=+(HK28_ENV("HK28_SIDE")||-0.1);
+function hk28Age(a){ return a>=25&&a<=29?HK28_PK:HK28_SIDE }
+/* a summer's filler for a depth place sits near the minimum */
+const HK28_FILL=+(HK28_ENV("HK28_FILL")||46);
+/* the squad's empty places to fill (a spot's capacity; goalies two) */
+function hkOpen(R){ const out=[]; for(let j=0;j<HK28_DEPTH*POS.length;j++){ const s=j%POS.length; if(hkLineOf(j)<HK28_CAP[s]&&!R[j])out.push(j) } return out }
 /* ============ lines and pairings: who plays how much ============ */
 /* Hockey's real deployment call: how to split the ice time between the top
    line and the depth, the top pair and the third, the starter and the
@@ -1401,6 +1469,11 @@ function deployOf(sea,team){ return (sea&&team&&sea.userTeam===team&&sea.deploy)
 function deployEdge(sea,team){
   const D=deployOf(sea,team); if(!sea||!sea.roster||!sea.roster[team])return 0;
   const R=sea.roster[team], hurt=new Set(sea.talent.active(team).map(x=>x.idx)); let e=0;
+  // engine 28: the lines' levels at the chosen shares against Balanced's, less the legs it costs the top unit
+  if(hkDeep(R)){ Object.keys(DEPLOY).forEach(g=>{ const k=D[g]||"bal"; if(k==="bal")return; const G=DEPLOY[g];
+      G.idx.forEach(i=>{ const P=POS[i], dd={[g]:k}, a=hkMen(R,i,hurt,dd), b=hkMen(R,i,hurt,null); if(!a.length||!b.length)return;
+        e+=DEPLOY_K*R_SLOPE*P.w*((hkUnitR(R,i,hurt,dd)-hkUnitR(R,i,hurt,null))-G.fresh*(a[0].s-b[0].s)) }) });
+    return e }
   Object.keys(DEPLOY).forEach(g=>{ const k=D[g]||"bal"; if(k==="bal")return; const G=DEPLOY[g], b1=G.opts[k].b;
     G.idx.forEach(i=>{ const P=POS[i], bk=R[BK(i)], st=hurt.has(i)?bk:R[i]; if(!st||!bk)return;
       e+=DEPLOY_K*R_SLOPE*P.w*(P.bench-b1)*((st.r-bk.r)-G.fresh) }) });
@@ -1442,13 +1515,16 @@ function linesHTML(){
   // two of one surname get their initials ("SISSOKO 54, SISSOKO 42" made you work out who was who: Instinct)
   const last=n=>n.split(" ").slice(-1)[0], dup={}; R.forEach(p=>{ if(p&&p.n)dup[last(p.n)]=(dup[last(p.n)]||0)+1 });
   const nm=i=>R[i]?`${esc(dup[last(R[i].n)]>1?R[i].n.split(" ")[0][0]+". "+last(R[i].n):last(R[i].n))} ${R[i].r}`:"&ndash;";
-  const units={f:[`Top line: ${[0,1,2].map(nm).join(", ")}`,`Depth: ${[0,1,2].map(i=>nm(BK(i))).join(", ")}`],
+  const deep=hkDeep(R), ln=(ids,k)=>ids.map(i=>nm(i+k*POS.length)).join(", ");   // engine 28: every line and pair, with its share of the ice
+  const pc=(g,k)=>Math.round((hkSh(g==="f"?0:g==="d"?3:5,{[g]:(D[g]||"bal")})[k]||0)*100)+"%";
+  const units=deep?{f:[0,1,2,3].map(k=>`Line ${k+1} (${pc("f",k)}): ${ln([0,1,2],k)}`), d:[0,1,2].map(k=>`Pair ${k+1} (${pc("d",k)}): ${ln([3,4],k)}`).concat([`Spares: ${ln([3,4],3)}`]),
+      g:[`Starter (${pc("g",0)}): ${nm(5)}`,`Backup (${pc("g",1)}): ${nm(BK(5))}`]}:{f:[`Top line: ${[0,1,2].map(nm).join(", ")}`,`Depth: ${[0,1,2].map(i=>nm(BK(i))).join(", ")}`],
                d:[`Top pair: ${[3,4].map(nm).join(", ")}`,`Depth: ${[3,4].map(i=>nm(BK(i))).join(", ")}`],
                g:[`Starter: ${nm(5)}`,`Backup: ${nm(BK(5))}`]};
   let h=`<div class="grouphead">Lines and ice time</div>`;
   Object.keys(DEPLOY).forEach(g=>{ const G=DEPLOY[g], cur=D[g]||"bal";
     h+=`<div class="lineset"><div class="divhead">${esc(G.l)}</div>
-      <div class="fnote">${units[g].join(" &middot; ")}</div>
+      <div class="fnote">${units[g].join(deep?"<br>":" &middot; ")}</div>
       <div class="setrow">${Object.keys(G.opts).map(k=>`<button class="setbtn" data-deploy="${g}:${k}" aria-pressed="${cur===k}">${esc(G.opts[k].l)}</button>`).join("")}</div>
       <div class="fnote">${esc(deployRead(g))}</div></div>` });
   return h+`<div class="note">Leaning on your best players gets the team their level more often, and gets more of them hurt. Rolling keeps legs fresh, and the minutes grow your depth over the summer; riding leaves them on the bench. Balanced is how every team plays by default.</div>`;
@@ -1639,7 +1715,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||27);   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||28);   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -1836,7 +1912,10 @@ function recentre26(u){
     // round 112: the level read from the other clubs only, so your own summer (a recruiting board, a signing) moves no
     // other club's ratings (test/recruiting.js); your club is still mapped with the rest
     const own=t=>humanTeams26().has(t);
-    const st=[]; T.forEach(t=>{ if(own(t))return; (u.roster[t]||[]).forEach((p,i)=>{ if(p&&p.r!=null&&i<POS.length)st.push(p.r) }) });
+    // round 115 (hockey's full squad): nor a man who left your club this summer (released for the cap and signed elsewhere
+    // with the summer he had with you: test/lines.js); the other games keep their old reading until their squads come
+    const H26=humanTeams26(), left=p=>LEAGUE.id==="nhl"&&ENGINE_NOW>=28&&p.from&&H26.has(p.from)&&p.joined===u.year;
+    const st=[]; T.forEach(t=>{ if(own(t))return; (u.roster[t]||[]).forEach((p,i)=>{ if(p&&p.r!=null&&i<POS.length&&!left(p))st.push(p.r) }) });
     if(st.length<10)return;
     const m=st.reduce((s,x)=>s+x,0)/st.length, s=Math.sqrt(st.reduce((q,x)=>q+(x-m)*(x-m),0)/st.length); if(!(s>0))return;
     // the level is held both ways; the spread only from above: never wider than it opened (a narrower league is the
@@ -1849,7 +1928,7 @@ function recentre26(u){
       if(p.cl!=null)p.cl=Math.min(99,Math.max(p.pot!=null?p.pot:p.r,map(p.cl,h))) }));
     // the top 1% held too, from above (each man's hidden ceiling made a few more stars than the opening league had: the
     // NBA's top three 74 to 78 in ten summers): what lies past the top tenth is drawn in toward it
-    if(ref.t){ const v=[]; T.forEach(t=>{ if(own(t))return; (u.roster[t]||[]).forEach((p,i)=>{ if(p&&p.r!=null&&i<POS.length)v.push(p.r) }) }); v.sort((a,b)=>b-a);
+    if(ref.t){ const v=[]; T.forEach(t=>{ if(own(t))return; (u.roster[t]||[]).forEach((p,i)=>{ if(p&&p.r!=null&&i<POS.length&&!left(p))v.push(p.r) }) }); v.sort((a,b)=>b-a);
       const n=Math.max(3,Math.round(v.length*0.01)), top=v.slice(0,n).reduce((a,b)=>a+b,0)/n, q=v[Math.floor(v.length*0.10)];
       if(top>ref.t&&top>q+1){ const k2=Math.max(0,(ref.t-q)/(top-q)), tm=(x,h)=>x>q?Math.floor(q+(x-q)*k2+h):x;
         T.forEach(t=>(u.roster[t]||[]).forEach(p=>{ if(!p||p.r==null)return; const h=hash01("rt|"+p.n+"|"+u.year);
@@ -1859,7 +1938,8 @@ function recentre26(u){
   // keepers +2.3 against the field in six summers, its scoring 1.49 to 1.2 a side; pro football's quarterbacks likewise)
   const RP=REFPOS26[LEAGUE.id]||{}, res={}, gm={};
   const own=t=>humanTeams26().has(t);   // round 112: read from the other clubs (above)
-  Object.keys(groups).forEach(g=>{ const st=[]; groups[g].forEach(t=>{ if(own(t))return; (u.roster[t]||[]).forEach((p,i)=>{ if(p&&p.r!=null&&i<POS.length)st.push(p) }) });
+  const H2=humanTeams26(), left2=p=>LEAGUE.id==="nhl"&&ENGINE_NOW>=28&&p.from&&H2.has(p.from)&&p.joined===u.year;   // round 115 (above)
+  Object.keys(groups).forEach(g=>{ const st=[]; groups[g].forEach(t=>{ if(own(t))return; (u.roster[t]||[]).forEach((p,i)=>{ if(p&&p.r!=null&&i<POS.length&&!left2(p))st.push(p) }) });
     if(!st.length)return; const m=st.reduce((a,p)=>a+p.r,0)/st.length;
     st.forEach(p=>{ const P=String(p.p).replace(/\d+$/,""), x=res[P]=res[P]||[0,0]; x[0]+=p.r-m; x[1]++ }) });
   const sh={}; Object.keys(res).forEach(P=>{ if(res[P][1]>=8)sh[P]=(RP[P]||0)-res[P][0]/res[P][1] }); out.pos=sh;
@@ -2096,6 +2176,7 @@ function newUniverse(seed){
   u.coach={}; u.roster={}; u.oc={}; u.dc={}; u.conf={};
   u.nextRealign=2026+4+rng.int(4);
   LEAGUE.teams.forEach(t=>u.conf[t[0]]=t[2]);
+  NAT_ENG=u.engV;   // round 115: names by origin on the engine this career plays (core 21_nat); no draw moves
   LEAGUE.teams.forEach(([n,e])=>{
     u.program[n]=e; u.perceived[n]=e;
     u.roster[n]=LEAGUE.offseason.newRoster(rng,e);
@@ -2105,6 +2186,7 @@ function newUniverse(seed){
     const c=newCoach(rng,e); c.t=u.tenure[n]; c.hired=false;
     u.coach[n]=c;
   });
+  NAT_ENG=0;
   u._rngState=seed*7919+13;
   if(LEAGUE.onNewUniverse)LEAGUE.onNewUniverse(u);   // a league's own setup of a new career, no dice (pro football's front office)
   NAMES.forEach(t=>distinctStaff(u,t));
@@ -2189,7 +2271,8 @@ function distinctLeague(u){
     const vet=x=>ENGINE_V>=4&&x.p.peak!==undefined?1:0;
     list.sort((a,b)=>(vet(b)-vet(a))||((mine.has(b.t)?1:0)-(mine.has(a.t)?1:0))||((b.p.yrsHere||0)-(a.p.yrsHere||0))||((b.p.age||0)-(a.p.age||0)));
     list.slice(1).forEach(x=>{ const p=x.p, sp=p.n.indexOf(" "), last=sp>0?p.n.slice(sp):"", h=strHash(p.n+"|"+x.t+"|"+x.i);
-      for(let k=0;k<F.length;k++){ const n=F[(h+k)%F.length]+last; if(!taken.has(n)){ p.n=n; taken.add(n); break } } });
+      const NF=natOn()&&typeof natFirstPool==="function"?natFirstPool(p.n):null, G=NF||F;   // round 115: a first name from his country's pool
+      for(let k=0;k<G.length;k++){ const n=G[(h+k)%G.length]+last; if(!taken.has(n)){ p.n=n; taken.add(n); break } } });
   });
 }
 function offseasonCoaching(u,rng,rec,elo,users){
@@ -2383,6 +2466,125 @@ function distinctNewcomers(u,known){
       if(ls.has(l))for(let k=0;k<L.length;k++){ const g=L[(h+k)%L.length]; if(!ls.has(g)){ l=g; break } }
       p.n=f+" "+l; fs.add(f); ls.add(l) }) });
 }
+/* Names by origin (round 115; Ian, Nov 28: "mix like the real leagues", a country code on the roster).
+   A league that has its squads on engine 28 (LEAGUE.nat, its mix: country code and weight, from the league's own
+   published counts, cited where the mix is set) draws each new man's country from that mix and his name from his
+   country's pool. playerName still makes its two draws from the old lists, so no dice move: the country and the name
+   are read from them by hash (as wideLast reads a surname). Leagues not yet on it (and any season begun on an older
+   engine) name men exactly as before.
+   The country is never stored: natOf reads it from the name (a first name and a surname both in one pool name that
+   pool's countries, picked by the mix with a hash of the name). A man named before round 115 shows none (his name is
+   from the old lists, which fit no country), and a renamed man (a shared name in the league) keeps his. */
+/* common given names and surnames of each country (not its famous players: a real man's name is never drawn whole) */
+const NAT_POOLS={
+  ca:{f:["Connor","Tyler","Brayden","Cole","Ryan","Dylan","Logan","Evan","Mitch","Brady","Jordan","Matt","Nathan","Cam",
+    "Owen","Liam","Mason","Carter","Jake","Shea","Travis","Zach","Kyle","Brett","Scott","Mark","Colton","Riley","Sam",
+    "Aiden","Jamie","Curtis","Morgan","Nolan","Quinton","Wyatt","Keegan","Garrett","Spencer","Reid"],
+    l:["MacDonald","Campbell","Fraser","MacLeod","Robertson","Henderson","Gillis","Chisholm","Stewart","Ross","Murray",
+    "Grant","McKay","Ferguson","Sinclair","Lockhart","Dunbar","McIntyre","Reid","Wallace","Bennett","Holt","Parsons",
+    "Dawson","Harvey","Kerr","Baird","Cormier","Boyle","Gallant","McNeil","Doucette","Dalton","Pike","Penney","Sheppard",
+    "Whelan","Fitzpatrick","Lowe","Brennan","Hollett","Coady","Marsh","Prowse","Tobin","Kelloway","Hynes","Strickland"]},
+  qc:{f:["Alexis","Mathieu","Philippe","Jonathan","Samuel","Félix","Gabriel","Olivier","Nicolas","Maxime","Antoine",
+    "Zachary","Raphaël","Charles","Thomas","Joël","Louis","Émile","Vincent","Simon","Étienne","Guillaume","Jérémy","Xavier"],
+    l:["Tremblay","Gagnon","Roy","Côté","Bouchard","Gauthier","Morin","Lavoie","Fortin","Gagné","Ouellet","Pelletier",
+    "Bélanger","Lévesque","Bergeron","Leblanc","Paquette","Girard","Simard","Boucher","Caron","Beaulieu","Cloutier",
+    "Dubé","Poirier","Fournier","Lapointe","Leclerc","Lefebvre","Poulin","Thibault","Champagne","Desjardins","Vachon"]},
+  us:{f:["Jack","Matthew","Kyle","Brock","Patrick","Johnny","Charlie","Quinn","Adam","Zach","Trevor","Brady","Seth",
+    "Dylan","Jason","Thomas","Cutter","Jake","Logan","Brandon","Mike","Chris","Clayton","Will","Luke","Noah",
+    "Cole","Erik","Ryan","Kevin","Joey","Max","Jimmy","Drew","Ben","Gavin","Cam","Shane","Tommy","Danny"],
+    l:["Sullivan","Murphy","Walsh","Kelly","Novak","Kowalski","Russo","Mancuso","Carlson","Lyons","Burke","Doyle",
+    "Callahan","Olson","Peterson","Johnson","Anderson","Hanson","Larson","Schultz","Meyer","Becker","Brennan","Gallagher",
+    "Donnelly","Flynn","Keating","Moran","Quinlan","Rooney","Shea","Driscoll","Malone","Costello","Leary","Hogan",
+    "Wisniewski","Zielinski","Nowak","Kaminski","Lombardo","DeLuca","Marino","Ferraro","Bauer","Hartman","Kline","Wagner"]},
+  sv:{f:["Erik","Victor","Gustav","Elias","William","Rasmus","Oliver","Filip","Lucas","Jesper","Adrian","Mattias","Gabriel",
+    "Oscar","Linus","Isak","Anton","Emil","Hampus","Jonathan","Leo","Nils","Axel","Carl","Ludvig","Marcus","Alexander","Joel"],
+    l:["Andersson","Johansson","Karlsson","Nilsson","Eriksson","Larsson","Olsson","Persson","Svensson","Gustafsson",
+    "Pettersson","Jonsson","Jansson","Hansson","Bengtsson","Lindberg","Lindström","Lindqvist","Lindgren","Berg","Axelsson",
+    "Bergström","Lundberg","Lundgren","Mattsson","Berglund","Fredriksson","Sandberg","Henriksson","Forsberg","Sjöberg",
+    "Wallin","Engström","Danielsson","Håkansson","Eklund","Lundin","Gunnarsson","Holm","Samuelsson"]},
+  ru:{f:["Nikita","Artemi","Andrei","Yevgeni","Kirill","Ilya","Vladimir","Pavel","Sergei","Alexander","Dmitri","Mikhail",
+    "Ivan","Vasily","Yegor","Maxim","Denis","Valeri","Igor","Matvei","Arseni","Danila","Fyodor","Daniil"],
+    l:["Ivanov","Smirnov","Kuznetsov","Popov","Vasiliev","Petrov","Sokolov","Mikhailov","Novikov","Fyodorov","Morozov",
+    "Volkov","Alekseev","Lebedev","Semyonov","Yegorov","Pavlov","Kozlov","Stepanov","Nikolaev","Orlov","Andreev","Makarov",
+    "Nikitin","Zakharov","Zaitsev","Solovyov","Borisov","Yakovlev","Grigoriev","Romanov","Vorobyov","Sergeev","Frolov",
+    "Belov","Medvedev","Antonov","Tarasov","Zhukov","Baranov"]},
+  by:{f:["Aliaksei","Yegor","Vladislav","Ilya","Andrei","Dzmitry","Pavel","Mikhail","Artyom","Ivan","Sergei","Nikita"],
+    l:["Kavalenka","Navumenka","Shautsou","Kazlou","Karpovich","Lukashevich","Sidarenka","Klimovich","Savitski","Babenka",
+    "Tsikhanovich","Zhuk","Hrytsevich","Martsinkevich","Yarmolenka","Dubovik"]},
+  fi:{f:["Mikko","Aleksander","Sebastian","Teuvo","Patrik","Juuse","Kaapo","Eeli","Roope","Joel","Miro","Jesse","Esa",
+    "Rasmus","Erik","Ville","Niko","Henri","Kasperi","Urho","Juha","Antti","Otto","Topi","Aatu","Jani","Valtteri","Leevi"],
+    l:["Korhonen","Virtanen","Mäkinen","Nieminen","Mäkelä","Hämäläinen","Laine","Heikkinen","Koskinen","Järvinen",
+    "Lehtonen","Lehtinen","Saarinen","Salminen","Heinonen","Niemi","Heikkilä","Kinnunen","Salonen","Turunen","Salo",
+    "Laitinen","Tuominen","Rantanen","Karjalainen","Jokinen","Mattila","Savolainen","Lahtinen","Ahonen","Hiltunen","Kettunen"]},
+  cs:{f:["David","Ondřej","Jakub","Tomáš","Filip","Martin","Radek","Dominik","Lukáš","Jiří","Pavel","Michal","Roman",
+    "Jan","Matěj","Vojtěch","Adam","Šimon","Josef","Karel","Petr","Libor"],
+    l:["Novák","Svoboda","Novotný","Dvořák","Černý","Procházka","Kučera","Veselý","Horák","Němec","Pokorný","Marek",
+    "Pospíšil","Hájek","Jelínek","Král","Růžička","Beneš","Fiala","Sedláček","Doležal","Zeman","Kolář","Navrátil","Čermák",
+    "Urban","Vaněk","Blažek","Kříž","Kovář","Bartoš","Vlček"]},
+  sk:{f:["Juraj","Martin","Šimon","Tomáš","Marián","Erik","Adam","Dalibor","Richard","Pavol","Samuel","Matej"],
+    l:["Horváth","Kováč","Varga","Tóth","Nagy","Baláž","Molnár","Szabó","Lukáč","Polák","Kollár","Oravec","Šimko",
+    "Blaho","Gajdoš","Hudák","Mikuš","Kráľ"]},
+  de:{f:["Leon","Tim","Moritz","Dominik","Lukas","Nico","Philipp","Tobias","Jonas","Kevin","Marco","Lars","Jan","Fabian",
+    "Nino","Roman","Timo","Janis","Sven","Pius","Denis","Florian","Simon","Andreas"],
+    l:["Müller","Schmidt","Schneider","Fischer","Weber","Meyer","Wagner","Becker","Schulz","Hoffmann","Koch","Richter",
+    "Klein","Wolf","Schröder","Neumann","Schwarz","Zimmermann","Braun","Krüger","Hofmann","Hartmann","Lange","Werner",
+    "Meier","Huber","Keller","Brunner","Baumann","Gerber","Steiner","Moser","Graf","Frei","Gruber","Bauer","Pichler","Hofer"]},
+  da:{f:["Frederik","Oliver","Nikolaj","Mads","Jonas","Lars","Mathias","Rasmus","Jesper","Mikkel"],
+    l:["Jensen","Nielsen","Hansen","Pedersen","Andersen","Christensen","Larsen","Sørensen","Rasmussen","Jørgensen",
+    "Petersen","Madsen","Kristensen","Olsen"]},
+  no:{f:["Mats","Andreas","Patrick","Jonas","Ole","Magnus","Sander","Kristian","Even","Tobias"],
+    l:["Hansen","Johansen","Olsen","Larsen","Andersen","Pedersen","Nilsen","Kristiansen","Jensen","Karlsen","Haugen","Berg"]},
+  lv:{f:["Zemgus","Elvis","Kristians","Uvis","Rihards","Arturs","Kaspars","Rudolfs","Teodors","Janis","Dans","Oskars"],
+    l:["Bērziņš","Kalniņš","Ozoliņš","Jansons","Ozols","Liepiņš","Krūmiņš","Balodis","Eglītis","Zariņš","Pētersons",
+    "Vītols","Kļaviņš","Kārkliņš"]},
+  sl:{f:["Anže","Jan","Žiga","Rok","Luka","Blaž","Tilen","Miha"],l:["Novak","Horvat","Krajnc","Kovačič","Zupančič","Potočnik","Mlakar","Vidmar"]},
+  fr:{f:["Alexandre","Pierre","Stéphane","Yohann","Hugo","Louis","Théo","Valentin","Antoine","Nicolas"],
+    l:["Martin","Bernard","Dubois","Thomas","Robert","Richard","Petit","Durand","Leroy","Moreau","Simon","Laurent"]},
+  au:{f:["Nathan","Jack","Lachlan","Liam","Mitchell","Josh","Brayden","Riley","Cooper","Tom"],
+    l:["Walker","Kennedy","Bell","Wilson","Fraser","Doherty","McAllister","Gibson","Murray","Ellis"]},
+};
+/* a country's pool(s) (two for Switzerland's languages, a French-Canadian share of Canada) */
+const NAT_POOL_OF={CAN:["ca","ca","ca","qc"],USA:["us"],SWE:["sv"],RUS:["ru"],BLR:["by"],FIN:["fi"],CZE:["cs"],SVK:["sk"],
+  SUI:["de","de","fr"],GER:["de"],AUT:["de"],DEN:["da"],NOR:["no"],LAT:["lv"],SLO:["sl"],FRA:["fr"],AUS:["au"]};
+let NAT_ENG=0;   // the engine a new career is being made for (newUniverse), before its season sets ENGINE_V
+function natOn(){ return typeof LEAGUE!=="undefined"&&!!LEAGUE.nat&&((NAT_ENG||(typeof ENGINE_V!=="undefined"?ENGINE_V:0))>=LEAGUE.nat.v) }
+function natPickW(list,h){ const T=list.reduce((t,x)=>t+x[1],0); let v=h%T; for(const x of list){ if(v<x[1])return x[0]; v-=x[1] } return list[0][0] }
+/* a new man's name: his country from the league's mix, his name from its pool, all from the two draws by hash */
+function natName(f,l,base){ const h=strHash(f+"/"+l+"/nat"), mix=LEAGUE.nat.mix, c=natPickW(mix,h), P=NAT_POOL_OF[c]||["us"],
+    pool=NAT_POOLS[P[(h>>>3)%P.length]], h2=strHash(l+"|"+f+"|nm");
+  return pool.f[h2%pool.f.length]+" "+pool.l[(h2>>>7)%pool.l.length] }
+/* which pools a name is in (first name and surname both), read once */
+let NAT_IDX=null;
+function natIdx(){ if(NAT_IDX)return NAT_IDX; NAT_IDX={f:{},l:{}};
+  Object.keys(NAT_POOLS).forEach(k=>{ NAT_POOLS[k].f.forEach(x=>(NAT_IDX.f[x]=NAT_IDX.f[x]||new Set()).add(k)); NAT_POOLS[k].l.forEach(x=>(NAT_IDX.l[x]=NAT_IDX.l[x]||new Set()).add(k)) });
+  return NAT_IDX }
+/* a man's country, from his name (null where the league has no mix) */
+function natOf(n){ if(typeof LEAGUE==="undefined"||!LEAGUE.nat||!n)return null; const sp=n.indexOf(" "); if(sp<0)return null;
+  const I=natIdx(), F=I.f[n.slice(0,sp)], L=I.l[n.slice(sp+1)], mix=LEAGUE.nat.mix, h=strHash(n+"|c");
+  if(F&&L){ const both=[...F].filter(k=>L.has(k)); if(both.length){ const cs=mix.filter(x=>(NAT_POOL_OF[x[0]]||[]).some(k=>both.indexOf(k)>=0)); if(cs.length)return natPickW(cs,h) } }
+  return null }   // a name from before names by origin: no country shown (one guessed from the hash would contradict him)
+/* a new roster on names by origin: no surname twice (as distinctSurnames does for the old lists), a repeat given
+   another surname from his own country's pool, by hash */
+function natDistinct(r){ const seen=new Set(), I=natIdx();
+  r.forEach((p,i)=>{ if(!p||!p.n)return; const sp=p.n.indexOf(" "), f=p.n.slice(0,sp); let l=p.n.slice(sp+1);
+    if(seen.has(l)){ const F=I.f[f], L=I.l[l], both=F&&L?[...F].filter(k=>L.has(k)).sort():[], pool=both.length?NAT_POOLS[both[0]].l:null;
+      if(pool){ const h=strHash(p.n+"|"+i); for(let k=0;k<pool.length&&seen.has(l);k++)l=pool[(h+k)%pool.length]; p.n=f+" "+l } }
+    seen.add(l) });
+  return r }
+/* a man's country code beside his name (engine 28 seasons, a league with a mix) */
+const NAT_NAME={CAN:"Canada",USA:"United States",SWE:"Sweden",RUS:"Russia",BLR:"Belarus",FIN:"Finland",CZE:"Czechia",SVK:"Slovakia",
+  SUI:"Switzerland",GER:"Germany",AUT:"Austria",DEN:"Denmark",NOR:"Norway",LAT:"Latvia",SLO:"Slovenia",FRA:"France",AUS:"Australia"};
+function natTag(n){ if(!natOn())return ""; const c=natOf(n); return c?`<span class="nattag" title="${esc(NAT_NAME[c]||c)}">${c}</span>`:"" }
+/* the first names of the surname's pool (a shared name in the league renamed keeps his country) */
+function natFirstPool(n){ const sp=n.indexOf(" "), L=natIdx().l[n.slice(sp+1)]; if(!L)return null; return NAT_POOLS[[...L].sort()[0]].f }
+/* Names by origin (round 115, engine 28; core 21_nat). The NHL by nationality, 2025-26 season, all players who played:
+   Canada 371, United States 243, Sweden 85, Russia 60, Finland 41, Czechia 25, Switzerland 11, Germany 7, Slovakia 7,
+   Belarus 7, Latvia 6, Denmark 5, Norway 3, Austria 2, Slovenia, Australia and France 1 each (876; QuantHockey,
+   quanthockey.com/nhl/nationality-totals/nhl-players-2025-26-stats.html, read Nov 28 2026; the NHL's opening-night
+   count, 726 men, has Canada 41.9%, the United States 26.9%, Sweden 9.9%). */
+LEAGUE.nat={v:28, home:[["CAN",371],["USA",243]],
+  mix:[["CAN",371],["USA",243],["SWE",85],["RUS",60],["FIN",41],["CZE",25],["SUI",11],["GER",7],["SVK",7],["BLR",7],
+       ["LAT",6],["DEN",5],["NOR",3],["AUT",2],["SLO",1],["AUS",1],["FRA",1]]};
 /* ============ power ranking: pro football ============ */
 /* No poll. Teams are ranked the way people actually rank them in the pros:
    record first, then how good they look. The core asks any ranking for
@@ -2643,10 +2845,15 @@ function nflRoster(rng,programElo){
     b.r=Math.min(b.r,r[i].r); b.k.sal=nflAsk(b.r,b.p,b.age);
     r.push(b);
   });
+  // round 115 (engine 28): the full squad, the third and fourth lines, the third pair and a spare each side (11_deep)
+  if(hkDeepNext())for(let k=2;k<HK28_DEPTH;k++)POS.forEach((_,i)=>{
+    const lo=(POS[i].p==="G"?HK28_GLO:HK28_LO)[k], d=nflPlayer(rng,target-rng.range(lo[0],lo[1]),rng.pick(HK28_AGES),i);
+    d.k.sal=nflAsk(d.r,d.p,d.age); r.push(d) });
+  if(hkDeepNext())POS.forEach((_,i)=>hkSortSpot(r,i));   // best first at each spot (a backup better than the third man moves up)
   // nobody starts over the cap
   const pay=payroll(r);
   if(pay>NFL_CAP*0.94){const f=NFL_CAP*0.94/pay; r.forEach(p=>p.k.sal=Math.round(p.k.sal*f*10)/10)}
-  return distinctSurnames(r);   // round 49: no surname twice on a new roster (core 21_names)
+  return natOn()?natDistinct(r):distinctSurnames(r);   // round 49: no surname twice on a new roster (core 21_names); round 115: from his country's names
 }
 
 /* the draft: worst regular season first; playoff teams after, by the round
@@ -2698,7 +2905,7 @@ function nflDraftClass(u,team){
     const rng=new RNG((((u.seed||0)*2654435761)^(u.year*7919)^0x5bd1e995)>>>0);
     const list=nflProspects(rng,Math.round(2*32*DRAFT_K.deep),new RNG((((u.seed||0)*2654435761)^(u.year*7919)^0x7ab1)>>>0)); list.forEach((p,i)=>p.pid=i);
     // no two prospects in one class share a name (two "Tanner Mbeki"s: Grokbot); renamed by hash, so no draw moves
-    { const seen=new Set(); list.forEach(p=>{ let n=p.n, k=0; while(seen.has(n)&&k<LAST.length){ n=n.split(" ")[0]+" "+LAST[(strHash(p.n+"|"+p.pid)+k)%LAST.length]; k++ } p.n=n; seen.add(n) }) }
+    { const seen=new Set(); list.forEach(p=>{ let n=p.n, k=0; while(seen.has(n)&&k<LAST.length){ n=natOn()?natName(p.n,p.pid+"|"+k):n.split(" ")[0]+" "+LAST[(strHash(p.n+"|"+p.pid)+k)%LAST.length]; k++ } p.n=n; seen.add(n) }) }
     u.draftClass={year:u.year,list:list};
   }
   const C=u.draftClass;
@@ -2778,7 +2985,8 @@ function nflApplyTrade(u,myTeam,T,rep,leave,pool){
   [[mine,get,myTeam],[theirs,give,tt]].forEach(([R,p,t])=>{
     p.yrsHere=0; p.joined=u.year+1; p.keep=true;
     const i=POS.findIndex(P=>P.p===p.p);
-    if(!R[i]){R[i]=p} else if(!R[BK(i)]){ if(p.r>R[i].r){R[BK(i)]=R[i];R[i]=p}else R[BK(i)]=p }
+    if(hkDeepRoster(R)){ hkUpSpot(R,i); const out=nflPlace(R,p); if(out){rep.released[t].push({n:out.n,p:out.p,r:out.r}); if(out.r>=HK_POOL){out.from=t;pool.push(out)} else leave(t,out,"released")} }   // engine 28: in by rating
+    else if(!R[i]){R[i]=p} else if(!R[BK(i)]){ if(p.r>R[i].r){R[BK(i)]=R[i];R[i]=p}else R[BK(i)]=p }
     else { const out=nflPlace(R,p); if(out){rep.released[t].push({n:out.n,p:out.p,r:out.r}); if(out.r>=HK_POOL){out.from=t;pool.push(out)} else leave(t,out,"released")} }
   });
   rep.trade[myTeam]={done:true,gave:give.n,gp:give.p,got:get.n,qp:get.p,r:get.r,with:tt};
@@ -2787,6 +2995,10 @@ const rookieSal=o=>0.95;                     // entry-level deals, ~$950K
 
 /* what a player adds at his spot: over the backup, or over the starter */
 function nflGain(roster,p){
+  if(hkDeepRoster(roster)){ const i=p.i%POS.length, X=roster.slice(), val=x=>x?x.r+(x.pot-x.r)*0.25:0;   // engine 28: what he adds to the spot's lines at their shares
+    const lv=R=>hkSlots(i).map(j=>R[j]).filter(Boolean).map(val).sort((a,b)=>b-a).slice(0,4).reduce((t,v,k)=>t+v*(hkSh(i)[k]||0),0);
+    const before=lv(X); X.push(Object.assign({},p,{i:i})); const S=hkSlots(i).concat([X.length-1]).map(j=>X[j]).filter(Boolean).sort((a,b)=>val(b)-val(a)).slice(0,4);
+    const after=S.reduce((t,x,k)=>t+val(x)*(hkSh(i)[k]||0),0); return Math.max(0,after-before)*POS[i].w*3 }
   const s=roster[p.i], b=roster[BK(p.i)], w=POS[p.i].w;
   const val=x=>x?x.r+(x.pot-x.r)*0.25:0;
   if(!s)return val(p)*w*3;
@@ -2796,6 +3008,8 @@ function nflGain(roster,p){
 /* put a player in: he starts or backs up by rating; whoever drops off is returned */
 function nflPlace(roster,p){
   p.i=POS.findIndex(P=>P.p===p.p);
+  if(hkDeepRoster(roster)){ const S=hkSlots(p.i), L=S.map(j=>roster[j]).filter(Boolean).concat([p]).sort((a,b)=>b.r-a.r);   // engine 28: in by rating; the last man at the spot drops off
+    const out=L.length>S.length?L.pop():null; S.forEach((j,k)=>roster[j]=L[k]||null); return out===p?null:out }
   const s=roster[p.i], b=roster[BK(p.i)];
   let out=null;
   if(!s){roster[p.i]=p}
@@ -2807,6 +3021,9 @@ function nflPlace(roster,p){
 function nflRun(u,rng,healthy,elo,rec,choices){
   const U_CH=choices.users||(choices.userTeam?{[choices.userTeam]:choices}:{});
   // draft night: its own dice, on the rosters as the season ended (core/91_draftnight)
+  // round 115: the full squad from the summer that starts an engine 28 season (an old career fills here; 11_deep)
+  if(hkDeepNext())NAMES.forEach(t=>{ const R=u.roster[t]; while(R.length<HK28_DEPTH*POS.length)R.push(null) });
+  NAT_ENG=hkDeepNext()?ENGINE_NOW:0;   // the men this summer brings in are named for the season they'll play (core 21_nat)
   const DN=draftNight(u,rec,elo,U_CH,2);
   const chFor=t=>U_CH[t]||null, ut=choices.userTeam;
   if(ut&&choices.coach){const c=choices.coach;
@@ -2856,7 +3073,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       const base=E26?ageBase26(a):a<=22?3.4:a<=23?2.7:a<=24?1.9:a<=25?1.1:a<=26?0.4:a<=27?-0.2:a<=28?-0.8:a<=29?-1.5:a<=30?-2.3:a<=31?-3.3:a<=32?-4.3:-5.5;
       const side=(ocq+dcq)*0.01;                      // both ends: both assistants
       const org=a<=29?orgEdge(u,t)*0.75:0;
-      const mu=base+c.q*0.02+devMod+side+org+featDev(ch,i)+(typeof moraleDev==="function"?moraleDev(p):0)+(typeof deployDev==="function"?deployDev(ch,i):0);   // hockey: ice time grows players
+      const mu=base+c.q*0.02+devMod+side+org+featDev(ch,i)+(typeof moraleDev==="function"?moraleDev(p):0)+(typeof deployDev==="function"?deployDev(ch,i):0)+(hkDeepRoster(R)?hk28Age(a):0);   // hockey: ice time grows players; engine 28: the peak held at 26-29 (11_deep)
       const LEAP=+((typeof process!=="undefined"&&process.env&&process.env.NBA_LEAP)||0.07);
       if(E26)develop26(u,p,a,mu,rng,{leap:LEAP,floor:35});   // engine 26: a breakout reveals his ceiling, never past it or 99 (core 20_engine)
       else{
@@ -2880,6 +3097,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       if(rng.r()<odds+(p.r<55&&a>=29?0.3:0)){R[i]=null;rep.retired[t].push({n:p.n,p:p.p,age:p.age,r:p.r});leave(t,p,"retired")}
     });
     // a starter's empty spot goes to his backup first
+    if(hkDeepRoster(R))POS.forEach((_,i)=>hkUpSpot(R,i)); else
     POS.forEach((_,i)=>{if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}});
     const d=u.program[t]-before;
     if(d>30)risers.push([t,Math.round(d)]); if(d<-30)fallers.push([t,Math.round(d)]);
@@ -2888,7 +3106,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
   // agreed trades go through now: after contracts and aging, before the draft
   rep.trade={};
   Object.keys(U_CH).forEach(t=>{const ch=U_CH[t]; if(ch&&ch.trade)nflApplyTrade(u,t,ch.trade,rep,leave,pool)});
-  NAMES.forEach(t=>POS.forEach((_,i)=>{const R=u.roster[t]; if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}}));
+  NAMES.forEach(t=>POS.forEach((_,i)=>{const R=u.roster[t]; if(hkDeepRoster(R)){ hkUpSpot(R,i); return } if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}}));
 
   // 4. the draft: drawn before the summer began (draft night), placed now
   delete u.draftClass;
@@ -2967,10 +3185,11 @@ function nflRun(u,rng,healthy,elo,rec,choices){
   NAMES.forEach(t=>{
     const R=u.roster[t];
     for(let i=0;i<R.length;i++)if(!R[i]){
-      const p=nflPlayer(rng,53+rng.range(0,5),24+rng.int(8),i%POS.length);
+      const p=i<2*POS.length?nflPlayer(rng,53+rng.range(0,5),24+rng.int(8),i%POS.length):nflPlayer(rng,HK28_FILL+rng.range(0,5),24+rng.int(9),i%POS.length);   // engine 28: a depth place, a man nearer the minimum
       p.k={sal:0.9,yrs:1}; p.joined=u.year+1; R[i]=p;
       rep.filled[t].push({n:p.n,p:p.p,r:p.r});
     }
+    if(hkDeepRoster(R))POS.forEach((_,i)=>hkSortSpot(R,i)); else
     POS.forEach((_,i)=>{const s=R[i],b=R[BK(i)]; if(b.r>s.r+1){R[i]=b;R[BK(i)]=s}});
     R.forEach((p,i)=>{p.i=i%POS.length});
     const c=u.coach[t];
@@ -2981,6 +3200,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
   u.year++;
   risers.sort((a,b)=>b[1]-a[1]); fallers.sort((a,b)=>a[1]-b[1]);
   if(typeof S!=="undefined"&&S)S.lastNbaRep={rep:rep,picks:picks};     // for tests (test/nba-turnover.js)
+  NAT_ENG=0;
   return {risers:risers.slice(0,5),fallers:fallers.slice(0,5),
     draft:{picks:picks}, contracts:rep,
     cap:Object.fromEntries(NAMES.map(t=>[t,Math.round(payroll(u.roster[t])*10)/10]))};
@@ -3229,12 +3449,14 @@ function hkShapeOf(R,H,dep){ const T={}; HK_SHK.forEach(k=>T[k]=0); const G=[{rf
   if(!R||typeof attrOf!=="function")return {sk:T,g:G};
   const add=(p,m)=>{ if(!p||!(m>0))return; const A=attrOf(p); if(!A)return; const W=ATTRS.w[attrGrp(p)]||{}; HK_SHK.forEach(k=>{ if(A[k]!=null&&W[k])T[k]+=m*W[k]*(A[k]-p.r) }) };
   const share=i=>{ const g=Object.keys(DEPLOY).find(x=>DEPLOY[x].idx.indexOf(i)>=0), k=dep&&dep[g]; return k&&k!=="bal"&&DEPLOY[g].opts[k]?DEPLOY[g].opts[k].b:POS[i].bench };
-  for(let i=0;i<5;i++){ const P=POS[i], b=share(i), hs=H&&H.has(i), hb=H&&H.has(BK(i));
+  if(hkDeep(R))for(let i=0;i<5;i++)hkMen(R,i,H,dep).forEach(o=>add(o.p,POS[i].w*o.s));   // engine 28: every line by its ice
+  else for(let i=0;i<5;i++){ const P=POS[i], b=share(i), hs=H&&H.has(i), hb=H&&H.has(BK(i));
     if(hs)add(hb?null:R[BK(i)],P.w); else { add(R[i],P.w*(1-b)); if(!hb)add(R[BK(i)],P.w*b) } }
   // the goalies: [the one who starts, the one behind him]; a hurt starter's backup starts and a walk-on (no lean) backs him up
   const gk=p=>{ const o={rfx:0,gpo:0}; const A=p&&attrOf(p); if(!A)return o; const W=ATTRS.w[attrGrp(p)]||{}; HK_GK.forEach(k=>{ if(A[k]!=null&&W[k])o[k]=POS[5].w*W[k]*(A[k]-p.r) }); return o };
   const s0=H&&H.has(5), b0=H&&H.has(BK(5)), g0=s0?(b0?null:R[BK(5)]):R[5], g1=s0||b0?null:R[BK(5)];
-  G[0]=gk(g0); G[1]=gk(g1);
+  if(hkDeep(R)){ const av=hkSlots(5).filter(j=>R[j]&&!(H&&H.has(j))); G[0]=gk(R[av[0]]); G[1]=gk(av[1]!=null?R[av[1]]:null) }   // engine 28: the next goalies in
+  else { G[0]=gk(g0); G[1]=gk(g1) }
   const r3=v=>Math.round(v*1000)/1000; HK_SHK.forEach(k=>T[k]=r3(T[k])); G.forEach(o=>HK_GK.forEach(k=>o[k]=r3(o[k])));
   return {sk:T,g:G} }
 function hkShapeT(t){ try{ const H=SEA.talent?new Set(SEA.talent.active(t).map(x=>x.idx)):null; return hkShapeOf(SEA.roster[t],H,typeof deployOf==="function"?deployOf(SEA,t):null) }catch(e){ return hkShapeOf(null) } }
@@ -3566,7 +3788,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
         const b=F(pn.m)-0.5, a=F(pn.m)+3.5; if(b>=t0)x.m=b; else if(a<t0+(GD&&span<5?span:5))x.m=a;
         /* engine 27 (round 113): in the last stretch only minutes 55-57 are played this way, so a goal inside a penalty from 54' had nowhere to go
            and read as even strength inside it; the side scoring has the extra man, so it is a power-play goal */
-        else if(ENGINE_V>=27){ x.pp=true; (x.side==="home"?Lh:La).ppg++ } });   // engine 26: not past the minutes played the usual way (the tail's own come after)
+        else if(ENGINE_V>=27){ x.pp=true; (x.side==="home"?Lh:La).ppg++; return }
+        /* engine 28 (round 115): a goal moved out of one penalty can land in another (a 3' goal in a 2' penalty went to 5', inside
+           a 4' penalty: test/hk-pp-goal.js): there the side scoring has the extra man, so it is a power-play goal */
+        if(ENGINE_V>=28&&pens.some(q=>q.side!==x.side&&F(x.m)>=F(q.m)&&F(x.m)<=F(q.m)+2)){ x.pp=true; (x.side==="home"?Lh:La).ppg++ } });   // engine 26: not past the minutes played the usual way (the tail's own come after)
       st.penCarry=ev.filter(x=>x.k==="pen"&&x.m+2>t0+5).map(x=>({side:x.side,m:x.m})) }
     ev.sort((x,y)=>x.m-y.m); ev.forEach(x=>x.m=Math.min(59,Math.floor(x.m))); sv.forEach(x=>x.m=Math.min(59,Math.floor(x.m)));
     const prev=st.drives.length?st.drives[st.drives.length-1]:{sh:0,sa:0};
@@ -3735,6 +3960,12 @@ function gameCtx(h,a,year,step){ return {fav:{home:clubStyle(h,year),away:clubSt
    position weight; a hurt man's place taken as his minutes are: the backup up, a walk-on behind him, POS drop down), and
    the depth's share of the minutes as the season's lines set it */
 function hkLnOf(R,H,dep){ const o={gf:0,gd:0,bf:0.3,bd:0.3}; if(!R)return o;
+  // engine 28: the top line's gap over the lines behind it (their share-weighted level), the depth's share of the ice
+  if(hkDeep(R)){ for(let i=0;i<5;i++){ const M=hkMen(R,i,H,null); if(!M.length)continue; const rest=M.slice(1), w=rest.reduce((t,x)=>t+x.s,0);
+      const g=POS[i].w*(w>0?M[0].p.r-rest.reduce((t,x)=>t+x.s*x.p.r,0)/w:POS[i].drop); if(i<3)o.gf+=g; else o.gd+=g }
+    o.gf=Math.round(o.gf*100)/100; o.gd=Math.round(o.gd*100)/100;
+    const f=hkSh(0,dep), d=hkSh(3,dep); o.bf=Math.round((1-f[0])*0.3/0.65*1000)/1000; o.bd=Math.round((1-d[0])*0.3/0.6*1000)/1000;   // on the old scale: Balanced 0.3
+    return o }
   for(let i=0;i<5;i++){ const P=POS[i], st=H&&H.has(i)?R[BK(i)]:R[i], bk=H&&(H.has(i)||H.has(BK(i)))?null:R[BK(i)];
     if(!st)continue; const g=P.w*(bk?st.r-bk.r:P.drop); if(i<3)o.gf+=g; else o.gd+=g }
   o.gf=Math.round(o.gf*100)/100; o.gd=Math.round(o.gd*100)/100;
@@ -4141,7 +4372,7 @@ const HL_SPORT=(function(){
     // first or the second, and in a chance the shift the clock and your ice time give; a fourth-line goal has no names.
     // The scorer is the dot that shoots (it was a slot by draw, wearing the first line's numbers).
     const R0=(SEA.roster&&SEA.roster[tm])||[], ix=n=>{ if(!n)return -1; for(let i=0;i<R0.length;i++)if(R0[i]&&R0[i].n===n)return i; return -1 };
-    const si=ix(shooter), ai=GN?ix(GN.a):-1, nP=typeof POS!=="undefined"?POS.length:6, posOf=i=>i<0?-1:i%nP, lineOf=i=>i<0?-1:(i>=nP?1:0);
+    const si=ix(shooter), ai=GN?ix(GN.a):-1, nP=typeof POS!=="undefined"?POS.length:6, posOf=i=>i<0?-1:i%nP, DEEP=hkDeep(SEA.roster&&SEA.roster[tm]), lineOf=i=>i<0?-1:DEEP?hkLineOf(i):(i>=nP?1:0);   // engine 28: four lines
     let unit=unitOf(u); if(GN&&si>=0&&posOf(si)<5)unit=["C","LW","RW","D","D2"][posOf(si)];
     const row=rows.find(x=>x.m===hkEvClk(e)&&(kind==="goal"?/GOAL|EMPTY/.test(x.tag):!x.tag&&/save|robs|denied|gloves|stretches/i.test(x.text)));
     const text=row?row.text:"", T=text.toLowerCase();
@@ -4167,7 +4398,8 @@ const HL_SPORT=(function(){
     // round 67: numbers on every man and a key under the rink; slots G, D, D, C, LW, RW are roster places 5, 3, 4, 0, 1, 2
     // the goalie in net is the one playing (round 71: the backup once he's in, or when he started)
     const gIn=sd=>!!((d.gIn&&d.gIn[sd])||(L.drives[0]&&L.drives[0].bk&&L.drives[0].bk[sd]));
-    const shift=(team,grp,salt)=>{ const dep=typeof deployOf==="function"?deployOf(SEA,team):{}, k=dep[grp]||"bal", b=typeof DEPLOY!=="undefined"&&DEPLOY[grp]&&DEPLOY[grp].opts[k]?DEPLOY[grp].opts[k].b:0.3;
+    const shift=(team,grp,salt)=>{ if(hkDeep(SEA.roster&&SEA.roster[team]))return hkLineAt(team,grp,(((u*37+(e.m||0)*11+salt)%100)+0.5)/100);   // engine 28: the lines by their ice
+      const dep=typeof deployOf==="function"?deployOf(SEA,team):{}, k=dep[grp]||"bal", b=typeof DEPLOY!=="undefined"&&DEPLOY[grp]&&DEPLOY[grp].opts[k]?DEPLOY[grp].opts[k].b:0.3;
       return (((u*37+(e.m||0)*11+salt)%100)+0.5)/100<(1-b)?0:1 };   // first unit about its share of the ice
     const pickLine=(team,grp,a,b,salt)=>{ const la=lineOf(a), lb=lineOf(b), want=x=>x>=0&&(grp==="f"?posOf(x)<3:posOf(x)>=3&&posOf(x)<5);
       return want(a)?la:want(b)?lb:shift(team,grp,salt) };
@@ -4178,7 +4410,7 @@ const HL_SPORT=(function(){
     // review round: the scorer and his assist played in this game, so a later injury never takes them off the ice when an old
     // game is watched again (hk-lines: 7 of 240 goals drew a line-mate shooting after the scorer was hurt weeks later)
     const H0=hurtOf(tm), bkOf=i=>typeof BK==="function"?BK(i):i+nP; if(GN){ H0.delete(si); H0.delete(ai) }
-    const pickAt=(R,H,i,l)=>{ const j=l?bkOf(i):i, o=l?i:bkOf(i); return R[j]&&!H.has(j)?j:R[o]&&!H.has(o)?o:R[j]?j:i };
+    const pickAt=(R,H,i,l)=>{ if(hkDeep(R))return hkAt(R,H,i,l); const j=l?bkOf(i):i, o=l?i:bkOf(i); return R[j]&&!H.has(j)?j:R[o]&&!H.has(o)?o:R[j]?j:i };
     const at=(i,l)=>pickAt(R0,H0,i,l);   // a man missing or hurt: the other line's
     const slots=sd=>{ const team=sd==="home"?g.home:g.away, H=hurtOf(team); return [(gIn(sd)||H.has(5))&&typeof BK==="function"?BK(5):5,3,4,0,1,2] };
     const defSide=attSide==="home"?"away":"home", opp=attSide==="home"?g.away:g.home;
@@ -4317,7 +4549,7 @@ const HL_SPORT=(function(){
   // the six on the ice for a side and a shift (roster places, by slot: G, D, D, C, LW, RW), as the clips pick them
   function hpSix(L,d,sd,fL,dL,off){ const g=L.g, team=sd==="home"?g.home:g.away, R=(SEA.roster&&SEA.roster[team])||[], nP=POS.length, bk=i=>typeof BK==="function"?BK(i):i+nP;
     const H=new Set(SEA.talent&&SEA.talent.inj&&SEA.talent.inj[team]?SEA.talent.active(team).map(x=>x.idx):[]);
-    const pick=(i,l)=>{ const j=l?bk(i):i, o=l?i:bk(i); return R[j]&&!H.has(j)?j:R[o]&&!H.has(o)?o:R[j]?j:i };
+    const pick=(i,l)=>{ if(hkDeep(R))return hkAt(R,H,i,l); const j=l?bk(i):i, o=l?i:bk(i); return R[j]&&!H.has(j)?j:R[o]&&!H.has(o)?o:R[j]?j:i };
     const gIn=!!((d.gIn&&d.gIn[sd])||(L.drives[0]&&L.drives[0].bk&&L.drives[0].bk[sd]));
     const gk=(gIn||H.has(5))&&typeof BK==="function"?BK(5):5, idx=[gk,pick(3,dL),pick(4,dL),pick(0,fL),pick(1,fL),pick(2,fL)];
     if(off!=null&&off>=0){ const j=idx.indexOf(off); if(j>0&&j!==5)[idx[j],idx[5]]=[idx[5],idx[j]] }   // the man in the box takes the empty sixth place
@@ -4355,7 +4587,8 @@ const HL_SPORT=(function(){
     const pullAt=s=>{ const e=(d.ev||[]).find(q=>q.k==="pull"&&q.side===(s?"away":"home")); return e?Math.max(0,(e.m-t0)/5):2 };   // the goalie comes out for an extra man
     // the shifts: a line change every 45 seconds of play, the first unit its deployment share (the clips' rule)
     const shiftLines=(sd,k)=>{ const team=sd==="home"?g.home:g.away, dep=typeof deployOf==="function"?deployOf(SEA,team):{}, b=grp=>{ const q=dep[grp]||"bal"; return typeof DEPLOY!=="undefined"&&DEPLOY[grp]&&DEPLOY[grp].opts[q]?DEPLOY[grp].opts[q].b:0.3 };
-      const h=strHash(team+"|"+d.seg+"|"+k); return {fL:((h%100)+0.5)/100<(1-b("f"))?0:1, dL:(((h>>>8)%100)+0.5)/100<(1-b("d"))?0:1} };
+      const h=strHash(team+"|"+d.seg+"|"+k); if(hkDeep(SEA.roster&&SEA.roster[team]))return {fL:hkLineAt(team,"f",((h%100)+0.5)/100), dL:hkLineAt(team,"d",(((h>>>8)%100)+0.5)/100)};   // engine 28: four lines, three pairs on their ice
+      return {fL:((h%100)+0.5)/100<(1-b("f"))?0:1, dL:(((h>>>8)%100)+0.5)/100<(1-b("d"))?0:1} };
     const sixAt=(s,f)=>{ const sd=s?"away":"home", k=Math.floor(f*5*60/45), q=shiftLines(sd,k), pe=penAt(s,f); return hpSix(L,d,sd,q.fL,q.dL,pe?hkOffender(sd==="home"?g.home:g.away,pe):null) };
     // the anchors: each shot's move at its clip's minute (on the clip's own men), each penalty at its minute
     const anchors=[]; EP.clips.forEach(c=>{ const s=c.home?0:1, w0=c.W[0]; anchors.push({f:c.f,side:s,end:"clip",c:c,ea:w0[0],ey:w0[1],slot:c.rec[0]}) });
@@ -4647,6 +4880,8 @@ const HK_UNIT={C:0,LW:1,RW:2,D:3,D2:4,G:5};
 function hkPlayer(team,unit,u){
   const R=SEA.roster&&SEA.roster[team]; if(!R)return null;
   const i=HK_UNIT[unit], hurt=new Set(SEA.talent?SEA.talent.active(team).map(x=>x.idx):[]);
+  if(hkDeep(R)){ const M=hkMen(R,i,hurt,typeof deployOf==="function"?deployOf(SEA,team):null); let x=((u%100)+0.5)/100;   // engine 28: by the lines' ice
+    for(const o of M){ if(x<o.s)return o.p.n; x-=o.s } return M.length?M[0].p.n:null }
   const p=hurt.has(i)?null:R[i], b=hurt.has(BK(i))?null:R[BK(i)];   // an injured player is not on the ice (Grokbot: "out 91+ game days" took a penalty)
   const pick=(b&&(u%10)<3)||!p?b:p; return pick?pick.n:null;
 }
@@ -4689,6 +4924,11 @@ function hkLean(p,k){ if(typeof ENGINE_V==="undefined"||ENGINE_V<12||!k||typeof 
 function hkDressed(tm,W,lk){
   const R=SEA.roster&&SEA.roster[tm]; if(!R)return [];
   const hurt=new Set(SEA.talent?SEA.talent.active(tm).map(x=>x.idx):[]), dep=typeof deployOf==="function"?deployOf(SEA,tm):{}, out=[];
+  if(hkDeep(R)){   // engine 28: every man dressed, by his line's share of the ice, his level and his lean (11_deep)
+    const st28=p=>Math.max(0.25,1+(p.r-60)/20*HK28_PS);
+    ["C","LW","RW","D","D2"].forEach(unit=>{ const i=HK_UNIT[unit], wu=W[unit]*(i>=3&&W===HK_GW?HK28_DW:1);
+      hkMen(R,i,hurt,dep).forEach(o=>out.push({n:o.p.n,w:wu*o.s*st28(o.p)*hkLean(o.p,lk),p:o.p,i:o.j})) });
+    return out }
   const PS=typeof ENGINE_V!=="undefined"&&ENGINE_V>=26?HK26_PS:hkV17()?HK17C.ps:hkV13()?HK13.pstar:HK_PSTAR, DW=hkV13()?HK13.depthw:HK_DEPTHW, star=p=>Math.max(0.3,1+(p.r-60)/20*PS);
   ["C","LW","RW","D","D2"].forEach(unit=>{ const i=HK_UNIT[unit], g=i<3?"f":"d", k=dep[g]||"bal", b=typeof DEPLOY!=="undefined"&&DEPLOY[g].opts[k]?DEPLOY[g].opts[k].b:POS[i].bench;
     const wu=W[unit]*(hkV17()&&i>=3&&W===HK_GW?HK17C.dw:1);   // round 94: defencemen's share of goals (dw)
@@ -4706,6 +4946,11 @@ function hkGoalNames(tm,e){ if(e.nm)return {n:e.nm, a:e.an||null, a2:e.an2||null
     return {n:n, a:(e.en||e.extra||!a||a===n||a==="a forward")?null:a} }
   const u=e.u||0, D=hkDressed(tm,HK_GW,"sht"), T=D.reduce((t,o)=>t+o.w,0), x=(u+0.5)/100;
   let n, depth=false;
+  if(hkDeep(SEA.roster&&SEA.roster[tm])){   // engine 28: the whole squad is dressed; nobody unnamed
+    n=hkWPick(D,x)||"a forward"; const AW=(e.en||e.extra)?null:hkDressed(tm,HK_AW,"pas"), a=AW?hkWPick(AW,(((u*7+3)%100)+0.5)/100,n):null;
+    let a2=null; if(a&&(((u*13+5)%100)+0.5)/100<HK26_A2){ const me=D.find(o=>o.n===n), ln=me?hkLineOf(me.i):0, L2=AW.filter(o=>o.n!==n&&o.n!==a&&hkLineOf(o.i)===ln);
+      a2=hkWPick(L2,(((u*31+11)%100)+0.5)/100,n) }
+    return {n:n, a:a||null, a2:a2||null, depth:false} }
   const UN=hkV17()?HK17C.un:hkV13()?HK13.un:HK_UNNAMED;
   // round 93 (engine 16): the depth share is named too, from the dressed men behind the starters (both testers: goals to
   // "the fourth line" left the named goals short of the score). The leaders rise with it: the roster carries ten skaters
@@ -7592,7 +7837,7 @@ function playerView(){
   if(!F)return back+`<div class="fnote">${esc(playerSel?playerSel.name:"")} isn't on a roster now.</div>`;
   const p=F.p, pos=p.p||POS[F.i%POS.length].p, no=shirtNo(F.team,F.i), cols=statCols(pos), heads=["","G"].concat(cols.map(c=>c[0]));
   const line=(lab,st,you)=>({you:you,c:[lab,String(st.g||0)].concat(cols.map(c=>esc(c[1](st))))});
-  let h=back+`<div class="dateline"><h2>${no!=null?"#"+no+" ":""}${esc(p.n)}</h2><span>${esc(F.team)}</span></div>
+  let h=back+`<div class="dateline"><h2>${no!=null?"#"+no+" ":""}${esc(p.n)}${typeof natTag==="function"?" "+natTag(p.n):""}</h2><span>${esc(F.team)}</span></div>
     <div class="fnote" style="margin-bottom:10px">${esc(pos)}${p.c!=null&&typeof classTag==="function"&&classTag(p.c)?" &middot; "+esc(classTag(p.c)):""} &middot; rating ${p.r}${p.pot>p.r?", ceiling "+p.pot:""}${p.k&&p.k.yrs?` &middot; ${p.k.yrs} year${p.k.yrs===1?"":"s"} left${p.k.sal?" at $"+(Math.round(p.k.sal*10)/10)+"M":""}`:""}${F.i>=POS.length?" &middot; backup":""}</div>`;
   if(typeof personHTML==="function")h+=personHTML(p,F.team);   // round 111: his character and morale
   if(typeof attrGridHTML==="function")h+=attrGridHTML(p);   // round 87: his attributes
@@ -9070,6 +9315,20 @@ function replayGame(g,step){
     if(h!==hp||a!==ap)return null;
     if(E.st){ const st=JSON.parse(E.st); (gs.drives||[]).forEach((d,i)=>{ const x=st[i]; if(!x)return; if(x[0])d.by=x[0]; (d.ev||[]).forEach((e,j)=>{ const y=x[1]&&x[1][j]; if(!y)return; if(y[0])e.nm=y[0]; if(y[1])e.an=y[1]; if(y[2])e.dp=y[2]; if(y[3])e.un=y[3] }) }) }
     return Object.assign({},g,{drives:gs.drives,replayed:true}) }catch(e){ return null } }
+/* round 115 (engine 28): the rest of the squad on your roster page: the third and fourth lines, the third pair and the
+   spares, the call-up goalies, each with his season and a button to move him up a place (core promote swaps a man with
+   the one ahead of him at his spot). */
+const HK28_PLACE=(i,k)=>{ const s=i%POS.length; return s===5?(k>=2?"Call-up":k?"Backup":"Starter"):s>=3?["First pair","Second pair","Third pair","Spare"][k]:["First line","Second line","Third line","Fourth line"][k] };
+LEAGUE.reservesHTML=function(my,hurt){
+  const R=SEA.roster[my]; if(!hkDeepRoster(R)||!hkDeep(R))return "";
+  let h=`<div class="grouphead">The rest of the squad</div><div class="note">The third and fourth lines and the third pair play their share of every game (the lines and ice time above set how much). A spare defenceman and the call-up goalies play when a man ahead of them is hurt.</div>`;
+  h+=POS.map((P,i)=>{ const rows=[2,3].map(k=>{ const j=i+k*POS.length, c=R[j], up=R[j-POS.length]; if(!c)return "";
+      return `<div class="prow2 bk"><div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,j)}</span>${plLink(my,c.n)}${natTag(c.n)}${hurt&&hurt[j]?` <span class="outtag">OUT</span>`:""}</div>
+        <div class="psub">${esc(HK28_PLACE(i,k))} &middot; age ${c.age} &middot; ${c.pot>c.r?"ceiling "+c.pot:"at ceiling"}${up?` &middot; ${up.r-c.r>0?(up.r-c.r)+" behind "+esc(up.n):up.r===c.r?"even with "+esc(up.n):"ahead of "+esc(up.n)}`:""}</div></div>
+        ${up?`<button class="promo" data-promo="${j-POS.length}">Move up</button>`:""}<span class="prate sm">${c.r}</span></div>
+        ${c.st2&&c.st2.g?`<div class="sline2 bk">${esc(statLine(P.p,c.st2))}</div>`:""}` }).join("");
+    return `<div class="depth"><div class="dpos">${esc(P.p)}</div><div class="dbody">${rows}</div></div>` }).join("");
+  return h };
 /* ============ feel: sound, touch, motion ============ */
 /* Everything here is a flourish on top of the game: nothing in it changes a
    result, and every part of it fails quietly where it isn't available (no
@@ -11535,7 +11794,7 @@ function newDynasty(team,seed,coachName,roster){
     u.coach[c.myTeam]={id:0,n:c.career.name,q:0,t:0,hired:true,you:true,
                        w:0,l:0,titles:0,confs:0,fired:0,stops:[]};
   });
-  distinctLeague(u); distinctNewcomers(u,new Set());   // college: one first name and one surname a roster (core 21_names)
+  NAT_ENG=u.engV; distinctLeague(u); distinctNewcomers(u,new Set()); NAT_ENG=0;   // college: one first name and one surname a roster (core 21_names); round 115: names by origin on the career's engine
   u.schedV=4;                                            // a schedule drawn the same way every time (schedOrder); 3: round 71's spreads; 4: round 79, no back-to-back sets (baseball)
   u.engV=ENGINE_NOW;                                     // round 71: new careers on the current engine
   attrSync(u);                                           // round 87: every player's attributes (core 93_attrs)
@@ -12655,7 +12914,7 @@ function rosterOf(t){
   const row=(p,i)=>{ if(!p)return ""; const inj=hurt[i];
       return `<div class="prow2 ${inj?'out':''}">
         <span class="ppos">${esc(p.p)}</span>
-        <div class="pmain"><div class="pname">${plLink(t,p.n)}</div>
+        <div class="pmain"><div class="pname">${plLink(t,p.n)}${natTag(p.n)}</div>
           <div class="psub">${classTag(p.c)}${p.pot>p.r?" &middot; ceiling "+p.pot:" &middot; at ceiling"}${
             inj?` &middot; <span class="outtag">out ${inj.w} ${stepWord(inj.w)}</span>`:""}</div></div>
         ${starBar(p.r)}<span class="prate">${p.r}</span></div>
@@ -12703,7 +12962,7 @@ function rosterView(){
       :"Nobody featured. Tap a starter to feature him."}${F&&S.off?` <span class="planwhy">Featuring resets when the new season starts: pick again then.</span>`:""}</div>`;
   if(typeof linesHTML==="function")h+=linesHTML();   // hockey: lines and ice time
   if(typeof staffRolesHTML==="function")h+=staffRolesHTML();   // baseball: the rotation and the bullpen's roles (round 82)
-  h+=`<div class="grouphead">${(LEAGUE.text&&LEAGUE.text.depthHead)||"Two deep"} &middot; starters average ${avg}</div>`;
+  h+=`<div class="grouphead">${typeof hkDeep==="function"&&hkDeep(R)?"First and second at each spot":(LEAGUE.text&&LEAGUE.text.depthHead)||"Two deep"} &middot; starters average ${avg}</div>`;   // round 115: hockey's full squad (the rest below)
   if(typeof attrShapeHTML==="function")h+=attrShapeHTML(my);   // round 87: the team's shape
   h+=POS.map((P,i)=>{
     const s=R[i], b=R[BK(i)], inj=hurt[i];
@@ -12713,7 +12972,7 @@ function rosterView(){
       <div class="dpos">${esc(P.p)}</div>
       <div class="dbody">
         <div class="prow2 ${feat?'feat':''}" data-feat="${i}">
-          <div class="pmain"><div class="pname"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,i)}</span>${plLink(my,s.n)}
+          <div class="pmain"><div class="pname"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,i)}</span>${plLink(my,s.n)}${natTag(s.n)}
             ${inj?`<span class="outtag">OUT ${outFor(inj.w)}</span>`:`<span class="startag">STARTER</span>`}
             ${feat?`<span class="feattag">FEATURED</span>`:""}</div>
             <div class="psub">${tag(s)}${college&&s.c>=3?" &middot; <span class='gradtag'>graduates</span>":
@@ -12721,7 +12980,7 @@ function rosterView(){
           ${starBar(s.r)}<span class="prate">${s.r}</span></div>
         ${s.st2&&s.st2.g?`<div class="sline2">${esc(statLine(P.p,s.st2))}</div>`:""}
         <div class="prow2 bk">
-          <div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,BK(i))}</span>${plLink(my,b.n)}${hurt[BK(i)]?` <span class="outtag">OUT ${outFor(hurt[BK(i)].w)}</span>`:""}</div>
+          <div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,BK(i))}</span>${plLink(my,b.n)}${natTag(b.n)}${hurt[BK(i)]?` <span class="outtag">OUT ${outFor(hurt[BK(i)].w)}</span>`:""}</div>
             <div class="psub">${tag(b)} &middot; ${s.r-b.r>0?(s.r-b.r)+" behind":"even"}</div></div>
           <button class="promo" data-promo="${i}">Start him</button>
           <span class="prate sm">${b.r}</span></div>
