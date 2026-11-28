@@ -18,7 +18,7 @@ const HK28_SH={f:{ride:[0.40,0.31,0.19,0.10], bal:[0.35,0.30,0.22,0.13], roll:[0
                g:{ride:[0.85,0.15,0,0],       bal:[0.78,0.22,0,0],       roll:[0.70,0.30,0,0]}};
 /* a new squad's depth: how far below the club's level its third and fourth men sit, and their ages (young men
    coming through, veterans hanging on) */
-const HK28_LO={2:[7,13],3:[9,16]}, HK28_GLO={2:[12,18],3:[14,20]}, HK28_AGES=[20,21,22,23,24,26,29,31,33,34];
+const HK28_LO={2:[7,13],3:[9,16]}, HK28_GLO={2:[12,18],3:[14,20]}, HK28_AGES=[22,24,25,26,27,28,29,30,31,33];
 /* goals and assists (75_screens hkDressed): a man's level counts this much (as engine 26's star factor), and a
    defenceman's share of the goals this much more or less (measured against the NHL's leaders: see ARCHITECTURE) */
 const HK28_ENV=k=>(typeof process!=="undefined"&&process.env&&process.env[k]);
@@ -51,6 +51,13 @@ function hkSortSpot(R,i){ const S=hkSlots(i), o=S.map(j=>R[j]).filter(Boolean).s
 function hkDeepRoster(R){ return !!R&&R.length>=HK28_DEPTH*POS.length }
 /* a man gone from a spot: those behind him move up a place */
 function hkUpSpot(R,i){ const S=hkSlots(i), L=S.map(j=>R[j]).filter(Boolean); S.forEach((j,k)=>R[j]=L[k]||null) }
+/* engine 28: the aging curve's shape. Each spot's best is picked from four men, not two, so the summer's luck lifts the
+   starters more and the league's re-centring (core recentre26) takes more back from everyone: the regulars' curve fell
+   about 0.2 a year at every age (test/longrun.js: summer change at 26-28 -0.72 against -0.56 on twelve-man rosters).
+   A shift that is the same at every age is taken back by the re-centring, so it is a shape: a little more at the peak,
+   a little less either side (HK28_PK at 25-29, HK28_SIDE elsewhere). */
+const HK28_PK=+(HK28_ENV("HK28_PK")||0.35), HK28_SIDE=+(HK28_ENV("HK28_SIDE")||-0.1);
+function hk28Age(a){ return a>=25&&a<=29?HK28_PK:HK28_SIDE }
 /* a summer's filler for a depth place sits near the minimum */
 const HK28_FILL=+(HK28_ENV("HK28_FILL")||46);
 /* the squad's empty places to fill (a spot's capacity; goalies two) */

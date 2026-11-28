@@ -342,7 +342,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       const base=E26?ageBase26(a):a<=22?3.4:a<=23?2.7:a<=24?1.9:a<=25?1.1:a<=26?0.4:a<=27?-0.2:a<=28?-0.8:a<=29?-1.5:a<=30?-2.3:a<=31?-3.3:a<=32?-4.3:-5.5;
       const side=(ocq+dcq)*0.01;                      // both ends: both assistants
       const org=a<=29?orgEdge(u,t)*0.75:0;
-      const mu=base+c.q*0.02+devMod+side+org+featDev(ch,i)+(typeof moraleDev==="function"?moraleDev(p):0)+(typeof deployDev==="function"?deployDev(ch,i):0);   // hockey: ice time grows players
+      const mu=base+c.q*0.02+devMod+side+org+featDev(ch,i)+(typeof moraleDev==="function"?moraleDev(p):0)+(typeof deployDev==="function"?deployDev(ch,i):0)+(hkDeepRoster(R)?hk28Age(a):0);   // hockey: ice time grows players; engine 28: the peak held at 26-29 (11_deep)
       const LEAP=+((typeof process!=="undefined"&&process.env&&process.env.NBA_LEAP)||0.07);
       if(E26)develop26(u,p,a,mu,rng,{leap:LEAP,floor:35});   // engine 26: a breakout reveals his ceiling, never past it or 99 (core 20_engine)
       else{
@@ -454,7 +454,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
   NAMES.forEach(t=>{
     const R=u.roster[t];
     for(let i=0;i<R.length;i++)if(!R[i]){
-      const p=i<2*POS.length?nflPlayer(rng,53+rng.range(0,5),24+rng.int(8),i%POS.length):nflPlayer(rng,HK28_FILL+rng.range(0,5),21+rng.int(12),i%POS.length);   // engine 28: a depth place, a man nearer the minimum
+      const p=i<2*POS.length?nflPlayer(rng,53+rng.range(0,5),24+rng.int(8),i%POS.length):nflPlayer(rng,HK28_FILL+rng.range(0,5),24+rng.int(9),i%POS.length);   // engine 28: a depth place, a man nearer the minimum
       p.k={sal:0.9,yrs:1}; p.joined=u.year+1; R[i]=p;
       rep.filled[t].push({n:p.n,p:p.p,r:p.r});
     }
