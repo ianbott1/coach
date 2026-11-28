@@ -12,6 +12,7 @@ const quick=process.argv.includes('--quick'), fast=process.argv.includes('--fast
 const G={cfb:'football-coach.html', nfl:'football-coach-pro.html', ncaab:'basketball-coach.html',
          nba:'basketball-coach-pro.html', nhl:'hockey-coach-pro.html', epl:'soccer-coach.html', mlb:'baseball-coach-pro.html'};
 const T=[];
+// --only RE: just the tests whose script matches (round 113: a check of what a round touched)
 // --resume LOG: skip the tests a previous run of the same build logged as ok (a restarted machine lost the rest)
 const resumeLog=(i=>i>=0&&process.argv[i+1])(process.argv.indexOf('--resume')), done0=new Set(resumeLog?require('fs').readFileSync(resumeLog,'utf8').split('\n').map(l=>(l.match(/^  ok   (.*) \(\d+s\)$/)||[])[1]).filter(Boolean):[]);
 const add=(name,args,opt={})=>{ if(!done0.has(name))T.push(Object.assign({name,args,timeout:600000},opt)) };   // one CPU, four at a time
@@ -89,7 +90,7 @@ add('the browser plays what node measures (all seven)',['node-browser.js'],{time
   // last run's times (test/timings.json), so the long ones don't start last
   const TIMES=(()=>{ try{ return JSON.parse(fs.readFileSync(path.join(__dirname,'timings.json'),'utf8')) }catch(e){ return {} } })();
   const isBrowser=t=>t.browser||/browser|layouts|cards name|two-tap|highlights play|one clock|score stays|fixed bar|win chance on every|rewatch|box score opens|roster sorts|game stats while|reload in a real/.test(t.name);
-  const todo=T.filter(t=>!(quick&&t.long)&&(fast?t.fast:t.only!=='fast')).sort((a,b)=>(TIMES[b.name]||300)-(TIMES[a.name]||300)), results=[];
+  const onlyRe=(i=>i>=0&&process.argv[i+1]?new RegExp(process.argv[i+1]):null)(process.argv.indexOf('--only')), todo=T.filter(t=>!(quick&&t.long)&&(fast?t.fast:t.only!=='fast')&&(!onlyRe||onlyRe.test(t.args[0]))).sort((a,b)=>(TIMES[b.name]||300)-(TIMES[a.name]||300)), results=[];
   const W=Math.max(1,Math.min(4,+(process.env.WORKERS||require('os').cpus().length)));
   let browsers=0;
   const run=t=>new Promise(res=>{
