@@ -536,6 +536,32 @@ Round 111: watching (no engine change: engine 24, the sims' files untouched; Ian
   bs-call-hold, sc-subs-taps, runplay-sync, live-stats, pbp-feed, pb-rescale, all pass. runplay-sync now cuts a stretch
   every so often so its samples reach scoring (at the new pace soccer's 45 s saw only 0-0) and needs two scores seen.
 
+Round 114: moments and endings (Ian's November 27 notes; built overnight Nov 28 while Ian slept, display only, engine 27 unchanged).
+- Football's box score lists each side's defense: every defender who made a play, his tackles, sacks, tackles for a
+  loss, passes defended and picks, most tackles first (sportBoxPlayers; the leading tacklers alone were listed before).
+- Celebrations (hlCheer, core 97_highlights): a touchdown, a goal (not the shoot-out) and a made basket in a clip end
+  with the scorer's team-mates getting to him and a burst in gold and his colours. The clip runs on for it (football's
+  touchdown 3.4 s to 4.8 s, hockey's goal 3.2 to 4.4, basketball's basket +1.0) and the play keeps its old timing:
+  football through c.f/c.reveal (FB_TD_F), hockey and basketball by mapping the clip's time (CF). test/fb-clips.js
+  measures the chase at reveal, not at 0.86.
+- Football's broken tackles: on a long gain (15+ yards, run or pass; two plays in three by the play's own index) a man
+  closes on the carrier, the carrier cuts away and the man goes down where he missed, marked MISSED (driveFrame). 15 of
+  30 long gains in a probe. Drawing only: the gain is the engine's.
+- Soccer: possession in the live stats is a bar in the two clubs' colours. Tried and taken out: a wall at free kicks
+  in range. The engine's free kick is taken the instant of the foul, so the wall men can't get there; a wall needs a
+  stoppage in the match clock (a change to evPB's timing and its tests).
+- Baseball: the AT BAT and PITCHING cards in the full match too, while the batter is in the box: his day so far
+  (H-for-AB, homers, walks) and season average; the pitcher's season (bsCards, shared with the highlights).
+- Headlines (gameHeadline, core 96_moments): your result card's newspaper line, from the game's own box score: the best
+  performance on the winning side (either in a draw) and how it was won (rout, edge, overtime, penalties, a draw).
+- Replay from the box score: already there (Watch the game, Watch on every box sheet, Rewatch); nothing new.
+- Tests as run (targeted, not the full suite): 31 of 32 in a first batch of clip, box and full-match tests (golden mlb
+  timed out at 1200 s beside the browser tests; dist was also rebuilt once mid-run, my mistake), then 31 of 31 on the
+  final build: all seven goldens (results and fingerprinted screens identical to round 113), football's clip, full
+  match, motion, header and names tests, highlights, clocks, suspense, baseball's full match and line score, soccer's
+  watch test, live stats, box scores, sheets, wrong-sport, node-browser, regressions, migrate, plan line.
+  Not run this round: the long careers, realism, hotseat, engine-replay (no engine change).
+
 Round 113: fixes and cleanup from Ian's notes and the Muse, Instinct and Grokbot reviews (engine 27; Nov 27-28).
 - Baseball in the browser (found by the new test/node-browser.js): BS26_ENV read `+false`, 0, for every engine 26
   setting on the page (process is undefined there), so starters came out before their first pitch, the pinch-hit card
