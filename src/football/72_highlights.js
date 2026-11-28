@@ -386,6 +386,16 @@ const HL_SPORT=(function(){
     // tackles had nobody within 5 yards); for a pass, from the catch
     else if(u>=snap&&(pl.t==="run"||pl.t==="pass"||pl.t==="scr")){ const k=pl.t==="pass"?(carrier[1]<0.5?7:8):5, a0=pl.t==="pass"?0.62:0.25, w=u>=done?1:hlEase(Math.max(0,Math.min(1,(s-a0)/(1-a0))));
       if(w>0)def[k]=[hlLerp(def[k][0],carrier[0]+0.6,w),hlLerp(def[k][1],carrier[1]+0.02,w)] }
+    /* round 114 (Ian: broken tackles): on a long gain (15 yards or more, two plays in three, chosen by the play) a man
+       closes on the carrier, the carrier cuts away from him and he goes down where he missed (marked MISSED). Drawing
+       only: the gain is the engine's. */
+    let missK=-1;
+    if(u>=snap&&(pl.t==="run"||pl.t==="pass")&&gain>=15&&((i*13+Math.round(los))%3)!==0){ const bk=pl.t==="run"?4:6, mT=pl.t==="run"?0.45:0.76, kk=pl.t==="run"?1.5:1.3,
+        mp=[hlLerp(los+st[0],tgt,hlEase(mT)),hlLerp(st[1],lane,Math.min(1,hlEase(mT)*kk))], side=mp[1]<0.5?1:-1;
+      if(s<mT){ const w=hlEase(Math.max(0,Math.min(1,(s-(pl.t==="run"?0.08:0.55))/(mT-(pl.t==="run"?0.08:0.55))))); def[bk]=[hlLerp(def[bk][0],mp[0]+0.5,w),hlLerp(def[bk][1],mp[1]-side*0.012,w)] }
+      else { const w=hlEase(Math.min(1,(s-mT)/0.1)); def[bk]=[hlLerp(mp[0]+0.5,mp[0]-0.5,w),mp[1]-side*0.02]; if(s<mT+0.3)missK=bk }
+      const jk=s>mT-0.06&&s<mT+0.14?Math.sin(Math.PI*(s-mT+0.06)/0.2)*0.035*side:0;
+      if(jk&&off[j]){ off[j]=[off[j][0],off[j][1]+jk]; if(pl.t==="run"||s>=0.78)by+=jk } }
     // round 108 (engine 22): between snaps the men walk back to the line and set (they were at the next snap in a frame:
     // the carrier forty yards downfield one frame, in the backfield the next); in a play nobody outruns his legs. The cap
     // is in yards a play of the drive's own clock, so every speed keeps up; seeking starts afresh.
@@ -394,7 +404,7 @@ const HL_SPORT=(function(){
         off.forEach((p,k)=>{ off[k]=cap(Q.off[k],p) }); def.forEach((p,k)=>{ def[k]=cap(Q.def[k],p) });
         if(u>=snap&&(pl.t==="run"||pl.t==="scr"||pl.t==="sack"||(pl.t==="pass"&&s>=0.78))&&off[j]){ bx=off[j][0]; by=off[j][1] } }   // the ball stays in his hands
       driveFrame.st={c,t,off:off.map(p=>p.slice()),def:def.map(p=>p.slice())}; driveFrame.pos={off,def,nCl,lagM,n} }
-    def.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",c.defN?{num:c.defN[k]}:null) });
+    def.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)",k===missK?"MISSED":"",c.defN?{num:c.defN[k]}:null) });
     // round 113 (Ian: "clearer after the play who ran or caught it, but not during it"): the quarterback and the man the
     // play goes to carry their names under the dot, as in the other sports
     off.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); const num=k===j&&pl.alt?c.rb2n:c.offN?c.offN[k]:null;
