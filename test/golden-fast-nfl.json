@@ -1,5 +1,5 @@
 {
- "fp": "cff8cc43147de1ef",
+ "fp": "d8f061e8818e197c",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -170,21 +170,26 @@
    "fp": "cff8cc43147de1ef",
    "from": "402d34ff185e18b8",
    "note": "Re-recorded once on the merged engine-26 build (round two: careers, stats, game day, college economy, baseball re-tune)"
+  },
+  {
+   "fp": "d8f061e8818e197c",
+   "from": "cff8cc43147de1ef",
+   "note": "engine 27 (round 113): re-recorded with the full goldens' reasons (football's kickoff report, basketball's team fouls, hockey's power play ending on its goal and a late goal inside a penalty made a power-play goal, soccer's red-card suspension); round 113 had missed the short ones"
   }
  ],
  "result": {
   "Kansas City#1": [
    {
     "year": 2026,
-    "games": "0b33abec688d92c0",
-    "post": "57afa5d25294ffb9",
-    "champion": "Baltimore",
-    "rec": "3b630f26d168d3e8",
-    "poll": "89818df40c08738a",
-    "heis": "08794c02feee4cdd",
-    "history": "479a58c254bfe144",
-    "universe": "87ff791294da7b46",
-    "screens": "5634a68b6c9512ab"
+    "games": "99d079353954438b",
+    "post": "d4c83763afe2df98",
+    "champion": "Buffalo",
+    "rec": "7f37a6b1767f9f5a",
+    "poll": "4ebea848b5761947",
+    "heis": "231e7b9addfc4907",
+    "history": "2b78b1d37b5557b4",
+    "universe": "505c050b1f94e7b8",
+    "screens": "f0b0c206a7f3e5ac"
    }
   ]
  }

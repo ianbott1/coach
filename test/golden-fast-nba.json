@@ -1,5 +1,5 @@
 {
- "fp": "ce3bdb2c0f50bfe2",
+ "fp": "dc2c3588a3834266",
  "log": [
   {
    "fp": "4b280136fbac3641",
@@ -160,6 +160,11 @@
    "fp": "ce3bdb2c0f50bfe2",
    "from": "d97f6654e94abafb",
    "note": "Re-recorded once on the merged engine-26 build (round two: careers, stats, game day, college economy, baseball re-tune)"
+  },
+  {
+   "fp": "dc2c3588a3834266",
+   "from": "ce3bdb2c0f50bfe2",
+   "note": "engine 27 (round 113): re-recorded with the full goldens' reasons (football's kickoff report, basketball's team fouls, hockey's power play ending on its goal and a late goal inside a penalty made a power-play goal, soccer's red-card suspension); round 113 had missed the short ones"
   }
  ],
  "result": {
@@ -173,8 +178,8 @@
     "poll": "41d6363b0bdc54f5",
     "heis": "d2a779e43b634a3c",
     "history": "78d87833f5bff51a",
-    "universe": "634763e7e2119794",
-    "screens": "326dd0b25ddb078f"
+    "universe": "8ef7c3fb1cd4f747",
+    "screens": "e6c6ad10c3e3776b"
    }
   ]
  }

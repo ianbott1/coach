@@ -1,5 +1,5 @@
 {
- "fp": "2f341c78ae4f3c9c",
+ "fp": "72ebc6b25c650b5c",
  "log": [
   {
    "fp": "8dd825c749242721",
@@ -180,21 +180,26 @@
    "fp": "2f341c78ae4f3c9c",
    "from": "24f09140552c641b",
    "note": "Re-recorded once on the merged engine-26 build (round two: careers, stats, game day, college economy, baseball re-tune)"
+  },
+  {
+   "fp": "72ebc6b25c650b5c",
+   "from": "2f341c78ae4f3c9c",
+   "note": "engine 27 (round 113): re-recorded with the full goldens' reasons (football's kickoff report, basketball's team fouls, hockey's power play ending on its goal and a late goal inside a penalty made a power-play goal, soccer's red-card suspension); round 113 had missed the short ones"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "677c3541db7e3248",
-    "post": "7e4deaf3ac246194",
-    "champion": "Washington",
-    "rec": "80e1e43dfb839dd1",
-    "poll": "d67349cf5478543e",
-    "heis": "7d8cf393e386e237",
-    "history": "c3bdaf62442bfd9c",
-    "universe": "985fdb3fc7753f36",
-    "screens": "da734f853cabdc9c"
+    "games": "1782dc4cec97fcf8",
+    "post": "48f60bee99181a47",
+    "champion": "Dallas",
+    "rec": "1aa3fac32a94d64a",
+    "poll": "4b601f6c7ab8c3f8",
+    "heis": "672884af5a48e2da",
+    "history": "d3227f4336a75b8a",
+    "universe": "f3ad2d0e2310415d",
+    "screens": "6106e818b246306f"
    }
   ]
  }
