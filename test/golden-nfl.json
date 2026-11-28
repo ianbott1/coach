@@ -1,5 +1,5 @@
 {
- "fp": "6b240c87883c77ac",
+ "fp": "78cba3cfa3b545f6",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -710,6 +710,11 @@
    "fp": "6b240c87883c77ac",
    "from": "1630e8ea0dd2496e",
    "note": "round 113 (engine 27): the kickoff scouting report, a minor ends on the first power-play goal, baseball's settings read as written in the browser, a red card sits the next match, team fouls follow free throws"
+  },
+  {
+   "fp": "78cba3cfa3b545f6",
+   "from": "6b240c87883c77ac",
+   "note": "engine 28 (round 115): the opening universe's engine stamp only; the same games (identical to engine 27 with engV stripped)"
   }
  ],
  "result": {
@@ -723,7 +728,7 @@
     "poll": "4ebea848b5761947",
     "heis": "231e7b9addfc4907",
     "history": "2b78b1d37b5557b4",
-    "universe": "505c050b1f94e7b8",
+    "universe": "8c34006a366cb7a7",
     "screens": "f0b0c206a7f3e5ac"
    },
    {
@@ -735,7 +740,7 @@
     "poll": "1011392cccaad100",
     "heis": "88a7aee65112da42",
     "history": "216ccc477048f88c",
-    "universe": "e4402e61f226b5a7",
+    "universe": "6a9468669ac513c9",
     "screens": "1dd4c74d2de5a607"
    },
    {
@@ -747,7 +752,7 @@
     "poll": "935f5409b5f6917f",
     "heis": "90cbe0cf86bdc226",
     "history": "1453c7b8a2959612",
-    "universe": "a3daca48aaf0d7fe",
+    "universe": "7da97b685e1e8f91",
     "screens": "3472d824a841d8e0"
    },
    {
@@ -759,7 +764,7 @@
     "poll": "5f0c515b7870602b",
     "heis": "80081cf5d75f0c61",
     "history": "88795435575c2078",
-    "universe": "6abc3f2b8bc18805",
+    "universe": "f32b292a81020a54",
     "screens": "90e6a44a262dbe2a"
    }
   ],
@@ -773,7 +778,7 @@
     "poll": "ca034f3e9dc3fa9a",
     "heis": "a5c705b05694266b",
     "history": "31d64a018b16a753",
-    "universe": "649b0ae339735ed9",
+    "universe": "12ca48564332fa1e",
     "screens": "eaeca7af07814563"
    },
    {
@@ -785,7 +790,7 @@
     "poll": "2592fc86f419d571",
     "heis": "edb7acc6d1b02d5a",
     "history": "28f4bfb632cfe647",
-    "universe": "5749552379170654",
+    "universe": "b5ff5b513385a6d1",
     "screens": "1d8566eb76d1e793"
    },
    {
@@ -797,7 +802,7 @@
     "poll": "5109bff2f743c5dd",
     "heis": "f3b2f36ed9483a29",
     "history": "a2dd338540be1c5d",
-    "universe": "5c170c5627bc3d60",
+    "universe": "821258c6f9a53b55",
     "screens": "c0dd45f1c4979fd6"
    },
    {
@@ -809,7 +814,7 @@
     "poll": "7a2db3b6ea9695f9",
     "heis": "a53366d27423cb00",
     "history": "d53996a6b89b8484",
-    "universe": "7a69a69369bf5b4d",
+    "universe": "4e1f6d4c8f08ac2e",
     "screens": "f81dce420b74135c"
    }
   ],
@@ -823,7 +828,7 @@
     "poll": "10baff66c123f86f",
     "heis": "ac548399edb858c5",
     "history": "74d359d0f3bd4da1",
-    "universe": "cf18efe51e93de97",
+    "universe": "5c7e37cd3e542b8c",
     "screens": "26cb6fdef74ddcab"
    },
    {
@@ -835,7 +840,7 @@
     "poll": "70031c31e4ac96f1",
     "heis": "f43a798ffa4c4ad3",
     "history": "f760857c2c0649bb",
-    "universe": "4479849991fc9215",
+    "universe": "07ebb0751f11b87f",
     "screens": "9cc72709f1aed1d1"
    },
    {
@@ -847,7 +852,7 @@
     "poll": "b3930af7239db42b",
     "heis": "075ca3636843357a",
     "history": "3695a5b4940f68a9",
-    "universe": "ae1317a61374f7cd",
+    "universe": "e1fc42f2412428d0",
     "screens": "109bbfad4020d17e"
    }
   ],
@@ -861,7 +866,7 @@
     "poll": "8572f4a7cd8b4aa7",
     "heis": "d5a33a3b852dc8ca",
     "history": "d40483e7c7f2541d",
-    "universe": "8269c55a38483bca",
+    "universe": "4c9f5043d2957b0b",
     "screens": "c2dea4425bdaeb0a"
    },
    {
@@ -873,7 +878,7 @@
     "poll": "162e3e2b2ec8ab99",
     "heis": "f94cc1ff4baed131",
     "history": "891d4a8e3c77ca8b",
-    "universe": "1c78da35df9bc5cc",
+    "universe": "c52f47998f1e66f6",
     "screens": "1a16aea2c8055169"
    },
    {
@@ -885,7 +890,7 @@
     "poll": "66f4588fd30c771f",
     "heis": "2444d9a5bca2865d",
     "history": "67727f485758465a",
-    "universe": "ecfac5af255871d4",
+    "universe": "6cc70b99c7874356",
     "screens": "a3e831b4c7b754f7"
    }
   ],

@@ -1,5 +1,5 @@
 {
- "fp": "73a14a3805027d14",
+ "fp": "9389848ed6ef4231",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -625,6 +625,11 @@
    "fp": "73a14a3805027d14",
    "from": "cac416f6667d6f35",
    "note": "round 113 (engine 27): a minor ends on the first power-play goal; baseball's engine 26 settings read as written in the browser; a red card sits the next match; basketball's team fouls follow its free throws; the kickoff scouting report"
+  },
+  {
+   "fp": "9389848ed6ef4231",
+   "from": "73a14a3805027d14",
+   "note": "engine 28 (round 115): the opening universe's engine stamp only; the same games (identical to engine 27 with engV stripped)"
   }
  ],
  "result": {
@@ -638,7 +643,7 @@
     "poll": "41d6363b0bdc54f5",
     "heis": "d2a779e43b634a3c",
     "history": "78d87833f5bff51a",
-    "universe": "8ef7c3fb1cd4f747",
+    "universe": "0b39a9d75f8d5ef5",
     "screens": "e6c6ad10c3e3776b"
    },
    {
@@ -650,7 +655,7 @@
     "poll": "65de7c3b6972aed3",
     "heis": "e7de6b0360337ee2",
     "history": "49d120f6e7eb02fb",
-    "universe": "75a720192876770c",
+    "universe": "1466a2a934cf1b68",
     "screens": "67610378e492069d"
    }
   ],
@@ -664,7 +669,7 @@
     "poll": "ebd0109f707c4331",
     "heis": "827255945f877f5b",
     "history": "5c302e87d48138b6",
-    "universe": "ea22f11461ef6828",
+    "universe": "84756401f751eb2e",
     "screens": "b1cce9a7f34be4d4"
    },
    {
@@ -676,7 +681,7 @@
     "poll": "55412e5fd0319721",
     "heis": "0fe562761f57b5f4",
     "history": "54dd51d9e94b910e",
-    "universe": "b1d5e6c2cf42cbc9",
+    "universe": "3235a25b540da007",
     "screens": "09011933f3200273"
    }
   ],

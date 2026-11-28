@@ -1,5 +1,5 @@
 {
- "fp": "f374ad9b91e4c2fd",
+ "fp": "98bddc9780e649df",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -175,6 +175,11 @@
    "fp": "f374ad9b91e4c2fd",
    "from": "1a2a58de5b2e862e",
    "note": "engine 27 (round 113): re-recorded with the full goldens' reasons (football's kickoff report, basketball's team fouls, hockey's power play ending on its goal and a late goal inside a penalty made a power-play goal, soccer's red-card suspension); round 113 had missed the short ones"
+  },
+  {
+   "fp": "98bddc9780e649df",
+   "from": "f374ad9b91e4c2fd",
+   "note": "engine 28 (round 115): the opening universe's engine stamp only; the same games (identical to engine 27 with engV stripped)"
   }
  ],
  "result": {
@@ -188,7 +193,7 @@
     "poll": "7581e943073357a3",
     "heis": "ec904f66bbdd4e4d",
     "history": "d94216b0eeba9573",
-    "universe": "c87ec16c62f2f1a7",
+    "universe": "9d85859961a8111b",
     "screens": "ce01ed9e9023e969"
    }
   ]

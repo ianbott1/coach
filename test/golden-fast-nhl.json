@@ -1,5 +1,5 @@
 {
- "fp": "72ebc6b25c650b5c",
+ "fp": "0cf7ed20c885ed56",
  "log": [
   {
    "fp": "8dd825c749242721",
@@ -185,21 +185,26 @@
    "fp": "72ebc6b25c650b5c",
    "from": "2f341c78ae4f3c9c",
    "note": "engine 27 (round 113): re-recorded with the full goldens' reasons (football's kickoff report, basketball's team fouls, hockey's power play ending on its goal and a late goal inside a penalty made a power-play goal, soccer's red-card suspension); round 113 had missed the short ones"
+  },
+  {
+   "fp": "0cf7ed20c885ed56",
+   "from": "72ebc6b25c650b5c",
+   "note": "engine 28 (round 115): hockey's full squad (24 men, four lines) and names by origin"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "1782dc4cec97fcf8",
-    "post": "48f60bee99181a47",
-    "champion": "Dallas",
-    "rec": "1aa3fac32a94d64a",
-    "poll": "4b601f6c7ab8c3f8",
-    "heis": "672884af5a48e2da",
-    "history": "d3227f4336a75b8a",
-    "universe": "f3ad2d0e2310415d",
-    "screens": "6106e818b246306f"
+    "games": "f6a45e3dd34dfd79",
+    "post": "ab03f9f6838eadf1",
+    "champion": "Los Angeles",
+    "rec": "79d86be1ac972719",
+    "poll": "ccd0d10d8f07bf37",
+    "heis": "0cbe55a949878b95",
+    "history": "0bcaefc50e4d7859",
+    "universe": "a4066ec227d73637",
+    "screens": "c5b15833f8bd11be"
    }
   ]
  }

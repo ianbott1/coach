@@ -1,5 +1,5 @@
 {
- "fp": "fcce034e90e1a6aa",
+ "fp": "19df99100192858e",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -660,59 +660,64 @@
    "fp": "fcce034e90e1a6aa",
    "from": "9d50ff7c27f3c0d1",
    "note": "round 113 (engine 27): a minor ends on the first power-play goal; baseball's engine 26 settings read as written in the browser; a red card sits the next match; basketball's team fouls follow its free throws; the kickoff scouting report"
+  },
+  {
+   "fp": "19df99100192858e",
+   "from": "fcce034e90e1a6aa",
+   "note": "engine 28 (round 115): hockey's full squad (24 men, four lines) and names by origin"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "1782dc4cec97fcf8",
-    "post": "48f60bee99181a47",
-    "champion": "Dallas",
-    "rec": "1aa3fac32a94d64a",
-    "poll": "4b601f6c7ab8c3f8",
-    "heis": "672884af5a48e2da",
-    "history": "d3227f4336a75b8a",
-    "universe": "f3ad2d0e2310415d",
-    "screens": "6106e818b246306f"
+    "games": "f6a45e3dd34dfd79",
+    "post": "ab03f9f6838eadf1",
+    "champion": "Los Angeles",
+    "rec": "79d86be1ac972719",
+    "poll": "ccd0d10d8f07bf37",
+    "heis": "0cbe55a949878b95",
+    "history": "0bcaefc50e4d7859",
+    "universe": "a4066ec227d73637",
+    "screens": "c5b15833f8bd11be"
    },
    {
     "year": 2027,
-    "games": "a073f1ab16636e8f",
-    "post": "508e0f6e544784e2",
-    "champion": "Toronto",
-    "rec": "1334d5aee969b45e",
-    "poll": "d10bbaf5e8254116",
-    "heis": "2536f20953b2f2e3",
-    "history": "5151fa35dc174b8c",
-    "universe": "f3ffad2d54c0bf4e",
-    "screens": "14a263e9868a6ca3"
+    "games": "eb49a43a59a05547",
+    "post": "233f8b272a948503",
+    "champion": "Winnipeg",
+    "rec": "302cc32b18b1509f",
+    "poll": "36280a7f1966e7e8",
+    "heis": "f6dff75b07f8ea68",
+    "history": "e908cf2214b1263b",
+    "universe": "d7374d2f91b3caea",
+    "screens": "d6917cba26a13919"
    }
   ],
   "Edmonton#777": [
    {
     "year": 2026,
-    "games": "18f9a70dd8584b6f",
-    "post": "03c92212d4616a41",
-    "champion": "Los Angeles",
-    "rec": "b6bb259da241af77",
-    "poll": "a653fbfb86661d0b",
-    "heis": "8d57b0e461bf866b",
-    "history": "d87c6bca23e058d2",
-    "universe": "ac80daa5e7eb4a23",
-    "screens": "97b6866ef0382d89"
+    "games": "a95ba65ef66a93b3",
+    "post": "52267eb5792c8128",
+    "champion": "Ottawa",
+    "rec": "1528968945a48239",
+    "poll": "89be3ad2b7d82775",
+    "heis": "9cf23c403c1cf234",
+    "history": "2cb8260cab16d0cc",
+    "universe": "cf9ee290aae5e207",
+    "screens": "b14261db3bb4fb09"
    },
    {
     "year": 2027,
-    "games": "a270ebd68d089957",
-    "post": "6b0516e5701cace4",
+    "games": "2e6d8325a3ba9afd",
+    "post": "1b92509c0241bfd9",
     "champion": "Pittsburgh",
-    "rec": "e2be33a25138a80d",
-    "poll": "8cbb80b0a9714d4b",
-    "heis": "7d4d51ab249651dd",
-    "history": "4d18b68db579e641",
-    "universe": "b2dfc459f7d01c6a",
-    "screens": "250295903c51906b"
+    "rec": "62561882a8f2e5c1",
+    "poll": "8b625995c77fcb0b",
+    "heis": "b25cbf0eba23b3e9",
+    "history": "2648a64b67783b62",
+    "universe": "ea2478cd634a6dd9",
+    "screens": "c64684651faa39d5"
    }
   ],
   "schedules#60": [
