@@ -209,6 +209,12 @@ const HL_SPORT=(function(){
   const sur=n=>n?String(n).split(" ").slice(-1)[0]:"";
   const BOX=[0.473,0.9];   // the right-handed batter's box (the third-base side of the plate)
   let pbKey=""; const BS_VMAX=1.4;
+  function bsCards(x,W,H,bat,pit,ink,dink){ const pw=Math.min(W*0.28,170), fs=Math.max(9,Math.round(pw/12)), ph=fs*3.3, py=H*0.66;
+    const card=(l,cap,o,col)=>{ if(!o||!o.nm)return; x.save(); x.fillStyle="rgba(10,12,18,.84)"; hlRound(x,l,py,pw,ph,5); x.fill(); x.fillStyle=col; x.fillRect(l,py,3,ph);
+      x.textAlign="left"; x.textBaseline="top"; x.fillStyle="rgba(255,255,255,.55)"; x.font=`600 ${Math.round(fs*0.8)}px 'Barlow Condensed',Impact,sans-serif`; x.fillText(cap,l+9,py+fs*0.35);
+      x.fillStyle="#fff"; x.font=`700 ${Math.round(fs*1.15)}px 'Barlow Condensed',Impact,sans-serif`; x.fillText(o.nm,l+9,py+fs*1.15,pw-14);
+      x.fillStyle="rgba(255,226,92,.95)"; x.font=`500 ${Math.round(fs*0.85)}px 'IBM Plex Mono',monospace`; x.fillText(o.line,l+9,py+fs*2.35,pw-14); x.restore() };
+    card(8,"AT BAT",bat,ink); card(W-8-pw,"PITCHING",pit,dink) }
   function pbDraw(x,W,H){
     const PB=live.pb, d=PB.d, it=pbItems(d,PB.from||0,PB.to), el=PB.frozen!=null?PB.frozen:Date.now()-PB.at, f=Math.max(0,Math.min(0.9999,el/Math.max(1,PB.ms))), T=f*it.tot;
     let ci=it.P.findIndex(q=>T<q.at+q.w); if(ci<0)ci=it.P.length-1; const C=it.P[ci], tin=T-C.at;
@@ -297,6 +303,15 @@ const HL_SPORT=(function(){
         x.save(); x.lineCap="round"; x.strokeStyle="rgba(0,0,0,.55)"; x.lineWidth=Math.max(3,r*0.5); x.beginPath(); x.moveTo(hx,hy); x.lineTo(ex,ey); x.stroke();
         x.strokeStyle="#D9B27A"; x.lineWidth=Math.max(2,r*0.34); x.beginPath(); x.moveTo(hx,hy); x.lineTo(ex,ey); x.stroke(); x.restore() }
       if(m.nm)hlDot(x,rx,ry,r,ink,"rgba(0,0,0,.6)","",{num:noOf(m.nm),sub:sur(m.nm)}) });
+    /* round 114 (Ian: batter and pitcher cards): in the full match too, while the batter is in the box: his day so far and
+       his season, and the pitcher's season. The same cards as the highlights' (bsCards). */
+    if(C.k==="pa"&&q&&batOn&&q.nm&&W>=360){ const HIT={s1:1,s2:1,s3:1,hr:1}, NOAB={bb:1,hbp:1,sf:1,sac:1}; let ab=0,h=0,hr=0,bb=0;
+      const di0=live.drives.indexOf(d), cnt=(dd,upto)=>(dd.pl||[]).forEach((qq,ii)=>{ if(ii>=upto||!qq||qq.t!=="pa"||qq.nm!==q.nm||qq.s!==batS)return; if(!NOAB[qq.o])ab++; if(HIT[qq.o])h++; if(qq.o==="hr")hr++; if(qq.o==="bb"||qq.o==="hbp")bb++ });
+      live.drives.slice(0,di0<0?live.drives.length:di0).forEach(dd=>cnt(dd,1e9)); cnt(d,C.i);
+      const bp=bsPlayer(btm,q.nm), bl=bp&&bp.st2, day=ab||bb?`${h}-for-${ab}${hr?`, ${hr} HR`:""}${bb?`, ${bb} BB`:""} today`:"First time up";
+      const pp=pn&&pn!=="bullpen"?bsPlayer(ftm,pn):null, pl2=pp&&pp.st2;
+      bsCards(x,W,H,{nm:sur(q.nm),line:day+(bl&&bl.ab?` \u00b7 ${(bl.h/bl.ab).toFixed(3).replace(/^0/,"")}`:"")},
+        {nm:pn==="bullpen"?"Bullpen":sur(pn),line:pl2&&pl2.ip?`${(pl2.er*27/pl2.ip).toFixed(2)} ERA \u00b7 ${pl2.w||0}-${pl2.l||0} \u00b7 ${pl2.k||0} K`:pp?"No innings yet this season":"In relief"},ink,dink) }
     if(ball){ const [qx,qy]=Pp(ball[0],ball[1]); hlBall(x,qx,qy,r*0.55,lift*H,null,{ring:"#C8102E"}) }
     // the pitcher's count, as a manager watches it (every pitch he has thrown this game as shown)
     let pcTxt=""; if((typeof ENGINE_V==="undefined"||ENGINE_V>=22)&&pn&&pn!=="bullpen"&&q){ const cnt=(dd,upto)=>{ let k=0; (dd.pl||[]).forEach((qq,ii)=>{ if(ii>=upto||!qq||qq.t!=="pa"||qq.ibb||qq.p!==q.p||qq.s!==batS)return; k+=bsPitches(qq,strHash("bs|"+dd.seg+"|"+ii+"|"+(qq.nm||""))).length }); return k };
@@ -385,12 +400,7 @@ const HL_SPORT=(function(){
     const tr=[]; for(let q=8;q>=1;q--){ const b=ballAt(t-q*0.012); const pp=P(b[0],b[1]); tr.push([pp[0],pp[1]-b[2]*H]) }
     const [qx,qy]=P(bx,by); hlBall(x,qx,qy,r*0.55,z*H,t>tp?tr:null,{ring:"#C8102E"});
     // the man at the plate and the man on the mound, low down either side (round 70: Ian)
-    if(c.panels){ const pw=Math.min(W*0.28,170), fs=Math.max(9,Math.round(pw/12)), ph=fs*3.3, py=H*0.66;
-      const card=(l,cap,o,col)=>{ if(!o||!o.nm)return; x.save(); x.fillStyle="rgba(10,12,18,.84)"; hlRound(x,l,py,pw,ph,5); x.fill(); x.fillStyle=col; x.fillRect(l,py,3,ph);
-        x.textAlign="left"; x.textBaseline="top"; x.fillStyle="rgba(255,255,255,.55)"; x.font=`600 ${Math.round(fs*0.8)}px 'Barlow Condensed',Impact,sans-serif`; x.fillText(cap,l+9,py+fs*0.35);
-        x.fillStyle="#fff"; x.font=`700 ${Math.round(fs*1.15)}px 'Barlow Condensed',Impact,sans-serif`; x.fillText(o.nm,l+9,py+fs*1.15,pw-14);
-        x.fillStyle="rgba(255,226,92,.95)"; x.font=`500 ${Math.round(fs*0.85)}px 'IBM Plex Mono',monospace`; x.fillText(o.line,l+9,py+fs*2.35,pw-14); x.restore() };
-      card(8,"AT BAT",c.panels.bat,ink); card(W-8-pw,"PITCHING",c.panels.pit,dink) }
+    if(c.panels)bsCards(x,W,H,c.panels.bat,c.panels.pit,ink,dink);
     // the inning only, until it's done: the result waits for the ball (round 67)
     const onTxt=on?(()=>{ const b=[0,1,2].filter(i=>on[i]).map(i=>["1st","2nd","3rd"][i]); return !b.length?"bases empty":b.length===3?"bases loaded":(b.length===1?"runner on ":"runners on ")+b.join(" and ") })():"";
     const top=c.kind==="end"?`${c.half} ${ordw(c.inn)} · ${c.outs} out · ${onTxt}${c.gap?` · down ${c.gap}`:" · tied"}`
