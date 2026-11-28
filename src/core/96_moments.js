@@ -51,6 +51,32 @@ function boxHTML(g,open,step){
 /* each side's players' lines for one game, from their game logs (round 74): [{n, i (roster place), pos, s (the line)}] */
 // all (round 81): also the men who have moved clubs since (their row for that game is in their log wherever they are
 // now): for a box score drawn when opened; the Scores toggle asks only the club's own roster
+/* round 114 (Ian: headlines): a newspaper line for a finished game, from its own box score: the night's best performance
+   on the winning side (either side in a draw) and how it was won. Every word is the box score's or the score's. */
+function gameHeadline(g,step){ try{
+  if(!g||g.hp===undefined||(!g.winner&&!g.draw))return "";
+  const BL=boxLines(g,step); if(!BL)return "";
+  const sp=typeof SPORT!=="undefined"?SPORT.id:"", W=g.winner, Ls=W?(W===g.home?g.away:g.home):null, ws=W===g.home?g.hp:g.ap, ls=W===g.home?g.ap:g.hp, mg=Math.abs(g.hp-g.ap);
+  const sur=n=>String(n||"").split(" ").slice(-1)[0], wd=n=>["no","one","two","three","four","five","six"][n]||String(n), z=v=>v||0;
+  const cand=[]; const add=(w,t)=>{ if(w>0)cand.push([w,t]) };
+  const sides=W?[W===g.home?"home":"away"]:["home","away"];
+  sides.forEach(sd=>(BL[sd]||[]).forEach(x=>{ const o=x.s||{}, n=sur(x.n);
+    if(sp==="football"){ if(z(o.ptd)>=3)add(50+o.ptd*5,`${n} throws ${wd(o.ptd)} touchdowns`); if(z(o.ryd)>=100)add(40+o.ryd/10,`${n} runs for ${o.ryd}`);
+      if(z(o.cyd)>=100)add(38+o.cyd/10,`${n} has ${o.cyd} receiving yards`); if(z(o.rtd)>=2)add(42+o.rtd*4,`${n} runs in ${wd(o.rtd)}`); if(z(o.ctd)>=2)add(41+o.ctd*4,`${n} catches ${wd(o.ctd)} touchdowns`);
+      if(z(o.ints)>=2)add(45,`${n} picks off ${wd(o.ints)} passes`); if(z(o.sck)>=2)add(36+o.sck*3,`${n} has ${wd(o.sck)} sacks`); if(z(o.pyd)>=250)add(30+o.pyd/25,`${n} throws for ${o.pyd}`) }
+    else if(sp==="basketball"){ if(z(o.pts)>=18)add(o.pts,`${n} scores ${o.pts}`); if(z(o.reb)>=15)add(o.reb*1.4,`${n} pulls down ${o.reb} rebounds`); if(z(o.ast)>=12)add(o.ast*1.8,`${n} hands out ${o.ast} assists`) }
+    else if(sp==="hockey"){ if(z(o.goals)>=3)add(60,`${n} scores a hat trick`); else if(z(o.goals)===2)add(40,`${n} scores twice`); else if(z(o.goals)===1&&mg===1&&z(o.ast)>=1)add(25,`${n} scores and sets one up`);
+      if(z(o.so)>=1&&z(o.sv)>0)add(45,`${n} stops all ${o.sv}`); else if(z(o.sv)>=38)add(30,`${n} makes ${o.sv} saves`) }
+    else if(sp==="soccer"){ if(z(o.goals)>=3)add(60,`${n} scores a hat-trick`); else if(z(o.goals)===2)add(40,`${n} scores twice`); else if(z(o.goals)===1&&ws===1&&ls===0)add(35,`${n} scores the only goal`);
+      if(x.pos==="GK"&&z(o.cs)>=1&&z(o.sv)>=5)add(30,`${n} keeps a clean sheet`) }
+    else if(sp==="baseball"){ if(z(o.hr)>=2)add(45+o.hr*5,`${n} homers ${o.hr===2?"twice":wd(o.hr)+" times"}`); else if(z(o.hr)===1&&z(o.rbi)>=3)add(35+o.rbi,`${n} homers and drives in ${wd(o.rbi)}`);
+      else if(z(o.rbi)>=4)add(30+o.rbi,`${n} drives in ${wd(o.rbi)}`); if(z(o.ip)>=27&&z(o.er)===0)add(55,`${n} throws a shutout`); if(z(o.k)>=10)add(36+o.k,`${n} strikes out ${o.k}`) } }));
+  cand.sort((a,b)=>b[0]-a[0]); const star=cand.length?cand[0][1]:"";
+  const ROUT={football:21,basketball:20,hockey:4,soccer:3,baseball:7}[sp]||99, CLOSE={football:3,basketball:3,hockey:1,soccer:1,baseball:1}[sp]||0;
+  const how=g.pens?" on penalties":g.so?" in a shootout":g.ot?(sp==="soccer"?" after extra time":" in overtime"):"";
+  const sc=W?`${ws}&ndash;${ls}`:`${g.hp}&ndash;${g.ap}`;
+  const body=W?`${esc(W)} ${how?"beat":mg>=ROUT?"rout":mg<=CLOSE?"edge":"beat"} ${esc(Ls)} ${sc}${how}`:`${esc(g.home)} and ${esc(g.away)} draw ${sc}`;
+  return star?`${esc(star)} as ${body}`:body.charAt(0).toUpperCase()+body.slice(1) }catch(e){ return "" } }
 function boxLines(g,step,all){
   if(typeof ENGINE_V==="undefined"||ENGINE_V<4||step===undefined||step===null||typeof SEA==="undefined"||!SEA||!SEA.roster)return null;
   const out={home:[],away:[]}, w=glStride();
