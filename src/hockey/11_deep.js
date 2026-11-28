@@ -28,7 +28,8 @@ function hkDeep(R){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=HK28_V&&!!R&
 /* a new roster, or a summer's: build the full squad (engine 28 on the season it makes) */
 function hkDeepNext(){ return ENGINE_NOW>=HK28_V }
 const hkGrp=i=>{ const s=i%POS.length; return s<3?"f":s<5?"d":"g" };
-function hkSlots(i){ const P=POS.length, s=i%P; return Array.from({length:HK28_CAP[s]},(_,k)=>s+k*P) }
+let HK28_SL=null;   // each spot's slots, made once (read on every goal and every strength sum: never changed by a caller)
+function hkSlots(i){ if(!HK28_SL){ const P=POS.length; HK28_SL=POS.map((_,s)=>Object.freeze(Array.from({length:HK28_CAP[s]},(_,k)=>s+k*P))) } return HK28_SL[i%POS.length] }
 function hkSh(i,dep){ const g=hkGrp(i), k=(dep&&dep[g])||"bal"; return HK28_SH[g][k]||HK28_SH[g].bal }
 /* the men who play unit i tonight, in order, with their share of its ice: hurt men out, the next man in */
 function hkMen(R,i,H,dep){ const sh=hkSh(i,dep), av=hkSlots(i).filter(j=>R&&R[j]&&!(H&&H.has(j))), out=[]; let tot=0;
