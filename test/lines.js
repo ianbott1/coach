@@ -12,7 +12,7 @@
 const path=require('path');const {load}=require('./harness.js');
 const D=path.join(__dirname,'..','dist','hockey-coach-pro.html');
 let bad=0,checks=0; const ok=(c,m)=>{checks++; if(!c){bad++; if(bad<=12)console.log('  FAIL '+m)}};
-const EXP=['S','SEA','U','POS','BK','NAMES','newDynasty','deployEdge','deployHazard','linesHTML','rosterView','DEPLOY','playGame','RNG'];
+const EXP=['S','SEA','U','POS','BK','NAMES','newDynasty','deployEdge','deployHazard','linesHTML','rosterView','DEPLOY','playGame','RNG','HK28_SH','hkMen','hkDeep'];
 const A=load({file:D,expose:EXP}); A.newDynasty('Boston',5,'T'); const E=A.SEA, BK=A.BK;
 const gap=(t,idx)=>idx.reduce((s,i)=>s+(A.U.roster[t][i].r-A.U.roster[t][BK(i)].r),0)/idx.length;
 // 1-2. balanced is nothing; the sign follows the roster
@@ -22,6 +22,13 @@ for(const t of A.NAMES){ E.userTeam=t;
     E.deploy={[g]:'bal'}; ok(A.deployEdge(E,t)===0,`balanced ${g} moves ${t}`);
     E.deploy={[g]:'ride'}; const ride=A.deployEdge(E,t); E.deploy={[g]:'roll'}; const roll=A.deployEdge(E,t);
     sizes.push(Math.abs(ride),Math.abs(roll));
+    // round 115 (engine 28, four lines): what a choice moves is the top unit against the lines whose ice it takes or
+    // gives, weighted by how much each line's share changes, so each choice has its own gap
+    if(A.hkDeep(E.roster[t])){ const H=new Set(E.talent.active(t).map(x=>x.idx));
+      [['ride',ride],['roll',roll]].forEach(([k,e])=>{ let num=0,den=0; G.idx.forEach(i=>{ const M=A.hkMen(E.roster[t],i,H,null), D=A.HK28_SH[g][k], B=A.HK28_SH[g].bal, d0=D[0]-B[0];
+          if(!M.length||!d0)return; M.slice(1).forEach(o=>{ const w=-(D[o.k]-B[o.k])/d0; num+=w*(M[0].p.r-o.p.r); den+=0 }); den+=1 });
+        const gk=den?num/den:0; if(Math.abs(gk-G.fresh)>1)ok((e>0)===((gk-G.fresh)*(k==='ride'?1:-1)>0),`${t} ${g} ${k}: top ${gk.toFixed(1)} above the lines it trades ice with, but ${k} ${e.toFixed(1)}`) });
+      continue }
     if(gp>G.fresh+1)ok(ride>0&&roll<0,`${t} ${g}: top ${gp.toFixed(1)} above depth, but ride ${ride.toFixed(1)}, roll ${roll.toFixed(1)}`);
     if(gp<G.fresh-1)ok(roll>0&&ride<0,`${t} ${g}: top only ${gp.toFixed(1)} above depth, but ride ${ride.toFixed(1)}, roll ${roll.toFixed(1)}`) } }
 E.deploy=null; E.userTeam=A.S.myTeam;
@@ -56,7 +63,9 @@ function season(team,seed,dep){
     const my=B.S.myTeam, before={}; B.U.roster[my].forEach((p,i)=>{ if(p)before[p.n]={r:p.r,depth:i>=B.POS.length,pot:p.pot} });
     B.S.deploy=dep; B.openOffseason(); for(let c=0;c<5&&B.S.off;c++){ if(B.S.off.act&&B.S.off.act.userOpen&&B.S.off.move===null)B.S.off.move=my; B.commitOffseason() }
     const after={}; B.U.roster[my].forEach(p=>{ if(p)after[p.n]=p.r });
-    return {before,after,others:B.NAMES.filter(t=>t!==my).map(t=>B.U.roster[t].map(p=>p?p.n+':'+p.r:'-').join(',')).join('|')} };
+    // round 115: a man who leaves your club this summer (released for the cap, then signed elsewhere) carries the summer
+    // he had with you; everyone else on the other clubs is untouched (the cap bites the full squad, so that now happens)
+    return {before,after,others:B.NAMES.filter(t=>t!==my).map(t=>B.U.roster[t].map(p=>p?(before[p.n]?p.n+':yours':p.n+':'+p.r):'-').join(',')).join('|')} };
   const b=run(null), r=run({f:'roll',d:'roll',g:'roll'}), d=run({f:'ride',d:'ride',g:'ride'});
   ok(r.others===b.others&&d.others===b.others,'a summer\'s ice time changed another team');
   const diff=(x,depth)=>{ const v=[]; Object.keys(b.before).forEach(n=>{ const B0=b.before[n]; if(B0.depth!==depth||b.after[n]===undefined||x.after[n]===undefined)return;

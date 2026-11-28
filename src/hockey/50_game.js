@@ -458,7 +458,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
         const b=F(pn.m)-0.5, a=F(pn.m)+3.5; if(b>=t0)x.m=b; else if(a<t0+(GD&&span<5?span:5))x.m=a;
         /* engine 27 (round 113): in the last stretch only minutes 55-57 are played this way, so a goal inside a penalty from 54' had nowhere to go
            and read as even strength inside it; the side scoring has the extra man, so it is a power-play goal */
-        else if(ENGINE_V>=27){ x.pp=true; (x.side==="home"?Lh:La).ppg++ } });   // engine 26: not past the minutes played the usual way (the tail's own come after)
+        else if(ENGINE_V>=27){ x.pp=true; (x.side==="home"?Lh:La).ppg++; return }
+        /* engine 28 (round 115): a goal moved out of one penalty can land in another (a 3' goal in a 2' penalty went to 5', inside
+           a 4' penalty: test/hk-pp-goal.js): there the side scoring has the extra man, so it is a power-play goal */
+        if(ENGINE_V>=28&&pens.some(q=>q.side!==x.side&&F(x.m)>=F(q.m)&&F(x.m)<=F(q.m)+2)){ x.pp=true; (x.side==="home"?Lh:La).ppg++ } });   // engine 26: not past the minutes played the usual way (the tail's own come after)
       st.penCarry=ev.filter(x=>x.k==="pen"&&x.m+2>t0+5).map(x=>({side:x.side,m:x.m})) }
     ev.sort((x,y)=>x.m-y.m); ev.forEach(x=>x.m=Math.min(59,Math.floor(x.m))); sv.forEach(x=>x.m=Math.min(59,Math.floor(x.m)));
     const prev=st.drives.length?st.drives[st.drives.length-1]:{sh:0,sa:0};

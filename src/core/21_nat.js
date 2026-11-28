@@ -95,6 +95,14 @@ function natOf(n){ if(typeof LEAGUE==="undefined"||!LEAGUE.nat||!n)return null; 
   const I=natIdx(), F=I.f[n.slice(0,sp)], L=I.l[n.slice(sp+1)], mix=LEAGUE.nat.mix, h=strHash(n+"|c");
   if(F&&L){ const both=[...F].filter(k=>L.has(k)); if(both.length){ const cs=mix.filter(x=>(NAT_POOL_OF[x[0]]||[]).some(k=>both.indexOf(k)>=0)); if(cs.length)return natPickW(cs,h) } }
   return null }   // a name from before names by origin: no country shown (one guessed from the hash would contradict him)
+/* a new roster on names by origin: no surname twice (as distinctSurnames does for the old lists), a repeat given
+   another surname from his own country's pool, by hash */
+function natDistinct(r){ const seen=new Set(), I=natIdx();
+  r.forEach((p,i)=>{ if(!p||!p.n)return; const sp=p.n.indexOf(" "), f=p.n.slice(0,sp); let l=p.n.slice(sp+1);
+    if(seen.has(l)){ const F=I.f[f], L=I.l[l], both=F&&L?[...F].filter(k=>L.has(k)).sort():[], pool=both.length?NAT_POOLS[both[0]].l:null;
+      if(pool){ const h=strHash(p.n+"|"+i); for(let k=0;k<pool.length&&seen.has(l);k++)l=pool[(h+k)%pool.length]; p.n=f+" "+l } }
+    seen.add(l) });
+  return r }
 /* a man's country code beside his name (engine 28 seasons, a league with a mix) */
 const NAT_NAME={CAN:"Canada",USA:"United States",SWE:"Sweden",RUS:"Russia",BLR:"Belarus",FIN:"Finland",CZE:"Czechia",SVK:"Slovakia",
   SUI:"Switzerland",GER:"Germany",AUT:"Austria",DEN:"Denmark",NOR:"Norway",LAT:"Latvia",SLO:"Slovenia",FRA:"France",AUS:"Australia"};
