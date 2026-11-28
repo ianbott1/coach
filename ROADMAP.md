@@ -1,3 +1,32 @@
+# Rounds 115 onward: full squads that play (agreed with Ian, Nov 28)
+
+Ian's three decisions (Nov 28):
+- Real-size squads that play: the engine uses the depth (lines, rotation, bullpen, bench), so results change; a new
+  engine (28) with recalibration. Sizes to aim for: NHL 23, Premier League 25, NBA 15, college basketball 13-15,
+  MLB 26, NFL 53, college football to be set from measured save size and sim time.
+- Names follow where players come from, mixed like each real league (the mix looked up and cited, not from memory);
+  a country code on the roster (codes, not emoji flags: Windows and England/Scotland).
+- Saved careers play their current season as before and fill their squads at the next offseason (the rest of the
+  league too).
+
+What the engine is today (read Nov 28): every game is two deep. A roster is POS starters then POS backups (BK(i) =
+i+POS.length); strength, injuries, stats, drafts, trades, contracts, box scores and the full match all assume it
+(BK( about 356 uses, %POS.length 87, <POS.length 74). Saved logs store roster slots. Men on the field the roster
+doesn't carry are drawn unnamed (hockey's "the fourth line" scores about one goal in six). Payrolls cover only the
+tracked men. So this is several rounds, not one.
+
+Staged (Claude's plan, Nov 28):
+- Round 115, foundations and hockey: depth men after the existing slots (0..2P-1 keep their meaning, so old logs
+  read as before), every gated ENGINE_V>=28 with no draw moved for older engines; unique names or ids where stats and
+  condition are keyed by name; save size and sim time measured at real sizes; names by origin for new players; the
+  old-career-keeps-its-rules-until-summer path checked (the NBA front office check fails on rounds 112-113) before
+  migration rides it. Hockey's 23 (four lines, three pairs, two goalies) playing, calibrated against ARCHITECTURE's
+  targets, the cap economy and scoring shares retuned under the gate.
+- Round 116: soccer (25) and basketball (15 and college), depth only.
+- Round 117: baseball (26): a bench and a full bullpen, new jobs not just depth.
+- Round 118: football (53, college by measurement): new units (TE, interior line, K/P and more).
+Each round ships on its own with its sport on engine 28 and the others unchanged.
+
 # Roadmap after the November 25 reviews (agreed with Ian, Nov 25)
 
 Sources: Ian's notes (Nov 25), Instinct (8 across the board but pro football 7.5), Muse (CBB 8, CFB 7, PFB 6, hockey 6,
