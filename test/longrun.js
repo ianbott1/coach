@@ -10,6 +10,7 @@
      node test/longrun.js --short                run-all's fast tier: 6 seasons, 1 career, two at a time, the bands that show early
      node test/longrun.js --dist DIR             another build (DIR/<game>.html), e.g. /home/claude/dist-e25 for before
      node test/longrun.js --json out.json        keep every season's numbers
+     node test/longrun.js epl --careers 4 --k0 4 other careers (seeds) than the usual ones
    The last line is MATCH or MISMATCH.
 
    Real figures (each band says which it uses):
@@ -121,7 +122,7 @@ const DIST=path.resolve(opt('--dist',path.join(__dirname,'..','dist')));
 // college: four careers unless asked (a title share from 40 seasons is mostly one coach's luck: a 68-rated coach at the
 // top program builds a dynasty in one career and not the next)
 const careersOf=lg=>argv.includes('--careers')||SHORT?CAREERS:COLLEGE[lg]?4:CAREERS;
-const jobs=[]; leagues.forEach(lg=>{ for(let k=0;k<careersOf(lg);k++)jobs.push({lg,k}) });
+const jobs=[]; leagues.forEach(lg=>{ const k0=+opt('--k0',0); for(let k=k0;k<k0+careersOf(lg);k++)jobs.push({lg,k}) });
 // the slow ones first, so the last round isn't one long career alone
 jobs.sort((a,b)=>(COLLEGE[b.lg]?1:0)-(COLLEGE[a.lg]?1:0));
 // longest first
