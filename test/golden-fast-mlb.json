@@ -1,5 +1,5 @@
 {
- "fp": "f9c987d9116c1b50",
+ "fp": "f2be8b88a43af3f6",
  "log": [
   {
    "fp": "7796a9d9893f209f",
@@ -185,6 +185,11 @@
    "fp": "f9c987d9116c1b50",
    "from": "7f0ce288711dd436",
    "note": "engine 28 (round 115): the opening universe's engine stamp only; the same games (identical to engine 27 with engV stripped)"
+  },
+  {
+   "fp": "f2be8b88a43af3f6",
+   "from": "f9c987d9116c1b50",
+   "note": "engine 29 (round 116): the opening universe's engine stamp only; the same games (identical to round 115's build with engV stripped)"
   }
  ],
  "result": {
@@ -198,7 +203,7 @@
     "poll": "1fbef619e9248e15",
     "heis": "79b5379ede74e6b1",
     "history": "5b92ecc86380066c",
-    "universe": "948ca8a211db7f6c",
+    "universe": "1d38cdbe4b161e60",
     "screens": "f83f109a2f42aa04"
    }
   ]
