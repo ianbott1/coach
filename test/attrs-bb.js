@@ -24,7 +24,13 @@ for(const [f,team] of [['basketball-coach-pro.html','Boston'],['basketball-coach
   const base=play(shape(R0)), D=2*sd;
   console.log(`  ${f}: margin with no lean ${base.m.toFixed(2)}`);
   const cases=[["the point guard","sht",0],["the centre","sht",4],["the centre","id",4],["the small forward","reb",2],["the shooting guard","ply",1],["the point guard","pd",0],["the power forward","ath",3],["the centre","sta",4]];
+  // round 116: the comp lean's margin is a property of the roster it's measured on (college programs on fifteen-man
+  // universes: Duke +0.36 for the point guard's Shooting, Kansas -0.06, Butler -0.20), so college reads the mean of three
+  const XR=f==='basketball-coach.html'?['Kansas','Butler'].map(t=>{ const B=load({file:path.join(__dirname,'..','dist',f),expose:['playGame','RNG','ENGINE_V','SEA','newDynasty','bbShapeOf'],settable:['ENGINE_V']}); B.newDynasty(t,7,'T'); B.ENGINE_V=11; return B.SEA.roster[t].map(p=>p&&Object.assign({},p,{at:p.at.slice()})) }):[];
+  const lean3=(i,k,comp)=>{ const Rs=[R0].concat(XR); let s=0; Rs.forEach(R=>{ s+=play(shape(leanOn(R,i,k,D,comp))).m-play(shape(R)).m }); return s/Rs.length };
   for(const [who,k,i] of cases){ const r=play(shape(leanOn(R0,i,k,D))), up=play(shape(leanOn(R0,i,k,D,false)));
+    if(XR.length){ const dm=lean3(i,k), du=lean3(i,k,false);
+      ok(Math.abs(dm)<0.3&&Math.abs(du)>2*Math.abs(dm)&&du>0.3,`${f}: ${who} leaning to ${A.ATTRS.name[k]} (+${D.toFixed(1)}), three programs: margin ${(dm>=0?'+':'')+dm.toFixed(3)}; the same with nothing down (a better player) ${(du>=0?'+':'')+du.toFixed(3)}`); continue }
     ok(Math.abs(r.m-base.m)<0.3&&Math.abs(up.m-base.m)>2*Math.abs(r.m-base.m)&&up.m-base.m>0.3,`${f}: ${who} leaning to ${A.ATTRS.name[k]} (+${D.toFixed(1)}): margin ${(r.m-base.m>=0?'+':'')+(r.m-base.m).toFixed(3)}; the same with nothing down (a better player) ${(up.m-base.m>=0?'+':'')+(up.m-base.m).toFixed(3)}`) }
   // a hurt starter: his backup takes his minutes, so the backup's lean counts in full and the starter's not at all
   const H=new Set([0]), Rb=leanOn(R0,A.BK(0),"sht",D,false), Ts=shape(R0,H), Tb=shape(Rb,H), Tn=shape(leanOn(R0,0,"sht",D,false),H);
