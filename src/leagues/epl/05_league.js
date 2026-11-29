@@ -113,7 +113,7 @@ const LEAGUE={
     tagline:"Build a club. Win the league.",
     gameName:"Soccer Coach", eyebrow:"English",
     site:"Soccer Coach: ianbott1.github.io/coach",
-    week:"weekend",
+    week:"weekend", stepWord:"match",
     tiers:[
       {max:4,   l:"Title challenger", d:"Win the league, or at least finish in the top four.",c:"flag"},
       {max:8,   l:"Europe",           d:"A top-seven finish and a European place.",c:"sod"},
