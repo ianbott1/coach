@@ -1,5 +1,5 @@
 {
- "fp": "567768d8b3136b2e",
+ "fp": "beabe21105df338d",
  "log": [
   {
    "fp": "4b280136fbac3641",
@@ -170,21 +170,26 @@
    "fp": "567768d8b3136b2e",
    "from": "dc2c3588a3834266",
    "note": "engine 28 (round 115): the opening universe's engine stamp only; the same games (identical to engine 27 with engV stripped)"
+  },
+  {
+   "fp": "beabe21105df338d",
+   "from": "567768d8b3136b2e",
+   "note": "engine 29 (round 116): basketball's fifteen play, names by origin"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "f4f93325f01e228a",
-    "post": "00e4f34aa4563827",
-    "champion": "Orlando",
-    "rec": "b5dc1a1f90b036d1",
-    "poll": "41d6363b0bdc54f5",
-    "heis": "d2a779e43b634a3c",
-    "history": "78d87833f5bff51a",
-    "universe": "0b39a9d75f8d5ef5",
-    "screens": "e6c6ad10c3e3776b"
+    "games": "ba3145c28776fb96",
+    "post": "efcf7cef6f2b4c8e",
+    "champion": "Minnesota",
+    "rec": "980e1552b33e777e",
+    "poll": "b1e8c5cb5b4cb22d",
+    "heis": "ea47266f7174f703",
+    "history": "fae893341d01a278",
+    "universe": "cfce8dd1876dc4ee",
+    "screens": "5b1ffe27a47abec1"
    }
   ]
  }

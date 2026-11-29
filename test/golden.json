@@ -1,5 +1,5 @@
 {
- "fp": "f5df4f453337f163",
+ "fp": "62513769edb64a17",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -694,6 +694,11 @@
    "fp": "f5df4f453337f163",
    "from": "26f546b85108ec68",
    "note": "engine 28 (round 115): the opening universe's engine stamp only; the same games (identical to engine 27 with engV stripped)"
+  },
+  {
+   "fp": "62513769edb64a17",
+   "from": "f5df4f453337f163",
+   "note": "engine 29 (round 116): the opening universe's engine stamp only; the same games (identical to round 115's build with engV stripped)"
   }
  ],
  "result": {
@@ -707,7 +712,7 @@
     "poll": "7581e943073357a3",
     "heis": "ec904f66bbdd4e4d",
     "history": "d94216b0eeba9573",
-    "universe": "9d85859961a8111b",
+    "universe": "7a19b36b5ae8d417",
     "screens": "ce01ed9e9023e969"
    },
    {
@@ -719,7 +724,7 @@
     "poll": "7c11c0b0e83b1146",
     "heis": "e1ab7da86a48197c",
     "history": "66615f5fda45b413",
-    "universe": "27e1047d57a77a37",
+    "universe": "d984a73e9993a21b",
     "screens": "f9acffc3f833ddf9"
    },
    {
@@ -731,7 +736,7 @@
     "poll": "ea3323861ebd819a",
     "heis": "a360aebdda8ca35b",
     "history": "b1cfb68373fbb3b2",
-    "universe": "e8ca712b81ba7015",
+    "universe": "d1e51b19a6c6ec01",
     "screens": "84524cfd4ff0bc68"
    },
    {
@@ -743,7 +748,7 @@
     "poll": "4624dce9f011c23f",
     "heis": "ae52c9bc0af027e9",
     "history": "71f71f74639e112e",
-    "universe": "6dc2351e93564bfe",
+    "universe": "6af6e9b3f08f1772",
     "screens": "aeac68aac9848980"
    }
   ],
@@ -757,7 +762,7 @@
     "poll": "6e6f635c364ec23f",
     "heis": "625b7d089793a3b1",
     "history": "a389fc4e78bb9c88",
-    "universe": "8a6d72e841438607",
+    "universe": "1fd212a1a1ee1abf",
     "screens": "ae03377aefbecd0f"
    },
    {
@@ -769,7 +774,7 @@
     "poll": "62d09ff73db5fd87",
     "heis": "8ddf72f63a300373",
     "history": "4399eb22d263af1a",
-    "universe": "8118fa2ed122fc54",
+    "universe": "5581f23c4cd162bb",
     "screens": "15d8b87967b0c6de"
    },
    {
@@ -781,7 +786,7 @@
     "poll": "998f3ca649ade1ad",
     "heis": "69d333c0df0d3d64",
     "history": "a5a61a380ac7f8ae",
-    "universe": "8fa81d158eebc49a",
+    "universe": "f86361e2333f541a",
     "screens": "9540134043941364"
    },
    {
@@ -793,7 +798,7 @@
     "poll": "ba5fbbbed7bc5cd6",
     "heis": "5a2346c14a4c0ac4",
     "history": "9999d3ddccefd56f",
-    "universe": "d50f24a5b30baa70",
+    "universe": "23c9734d767e6111",
     "screens": "8ca023b2e63974a3"
    }
   ],
@@ -807,7 +812,7 @@
     "poll": "9b67b5001002ad94",
     "heis": "e0c8f8db05b6f9b7",
     "history": "eca43d79317ebfbd",
-    "universe": "cb17b81af86de160",
+    "universe": "7b2a6bde901affc0",
     "screens": "a7ce6d150761e7b5"
    },
    {
@@ -819,7 +824,7 @@
     "poll": "03f50b47b8715f57",
     "heis": "5add07642a3f802f",
     "history": "4ed3a79f256b11bb",
-    "universe": "37d1176fef6341a7",
+    "universe": "2e5a73d5b732ecd2",
     "screens": "87e5902efa361e65"
    },
    {
@@ -831,7 +836,7 @@
     "poll": "f62f4d2995deed99",
     "heis": "57d1c0ea79b7fc2a",
     "history": "7c1211350bc1691f",
-    "universe": "c5ea23e08a22e233",
+    "universe": "88cc1c7336c179c1",
     "screens": "0b47bfabc1b1df67"
    }
   ],
@@ -845,7 +850,7 @@
     "poll": "5ab164e8b925efcf",
     "heis": "dac881dd6f354eab",
     "history": "2816145d8af5437e",
-    "universe": "2c1deaa8eaa2b467",
+    "universe": "d21333a68884b14e",
     "screens": "da4c14fecbd980d9"
    },
    {
@@ -857,7 +862,7 @@
     "poll": "268d843f64cefac4",
     "heis": "4567d1eee554e7e2",
     "history": "c3ec16e2877c125b",
-    "universe": "17325b507fc9e11c",
+    "universe": "2e609f9419cb4858",
     "screens": "e57dfbb666e48820"
    },
    {
@@ -869,7 +874,7 @@
     "poll": "b5f237f2e67d13da",
     "heis": "67ab21cca3b57ef2",
     "history": "ab268c689ecfbbac",
-    "universe": "ea2884f69d679593",
+    "universe": "730b47239c3283f5",
     "screens": "da6a710add0f97e0"
    }
   ],

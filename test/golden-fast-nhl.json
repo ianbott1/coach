@@ -1,5 +1,5 @@
 {
- "fp": "b4c18e36efcdc7ad",
+ "fp": "4ac14686e3bf12e0",
  "log": [
   {
    "fp": "8dd825c749242721",
@@ -205,21 +205,26 @@
    "fp": "b4c18e36efcdc7ad",
    "from": "6933f4723a4e249a",
    "note": "engine 28 (round 115, final): hockey's full squad, names by origin, the real cap, depth kept, the level put back"
+  },
+  {
+   "fp": "4ac14686e3bf12e0",
+   "from": "b4c18e36efcdc7ad",
+   "note": "engine 28 (round 116): hockey's assists lean harder on the best men"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "3647cb8ac5f58f61",
-    "post": "2ccf719be9aafe32",
-    "champion": "Edmonton",
-    "rec": "ee23a7009fc829b5",
-    "poll": "f9e1356ed37a07e2",
-    "heis": "e5841936a2fa71a6",
-    "history": "3896dd9ca459acc9",
-    "universe": "5b36e8eece52e8a6",
-    "screens": "e191d923cc86a5b7"
+    "games": "3cba7e81e3a4fc5d",
+    "post": "b0f8ffb1bd5a480a",
+    "champion": "Toronto",
+    "rec": "98f5be8fcdda1cef",
+    "poll": "9d56a90f94320a0d",
+    "heis": "2c8d093a9114e400",
+    "history": "ca9484b97e12ae2e",
+    "universe": "914bb88c2399540a",
+    "screens": "6f0e6a7bf6d53e18"
    }
   ]
  }

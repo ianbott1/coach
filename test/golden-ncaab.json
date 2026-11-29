@@ -1,5 +1,5 @@
 {
- "fp": "81eb8d8e82d33e55",
+ "fp": "72d054d927148a37",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -655,85 +655,90 @@
    "fp": "81eb8d8e82d33e55",
    "from": "ca295d54ed7dce84",
    "note": "engine 28 (round 115): the opening universe's engine stamp only; the same games (identical to engine 27 with engV stripped)"
+  },
+  {
+   "fp": "72d054d927148a37",
+   "from": "81eb8d8e82d33e55",
+   "note": "engine 29 (round 116): basketball's fifteen play, names by origin"
   }
  ],
  "result": {
   "Duke#1": [
    {
     "year": 2026,
-    "games": "8b4733819fbcbfda",
-    "post": "cffd73005bd52354",
-    "champion": "Florida",
-    "rec": "07d98ba3b8fb83d5",
-    "poll": "0a0138ce733562c1",
-    "heis": "b947c74f5785b20e",
-    "history": "334ac72f917e315a",
-    "universe": "6e66b3a1fe95a6b4",
-    "screens": "2e4c71d09081775d"
+    "games": "5f4ccb17157038a8",
+    "post": "a590a27b2475a5f3",
+    "champion": "Cincinnati",
+    "rec": "4494982f8729d681",
+    "poll": "4771713ba8fc3745",
+    "heis": "02ea3bfebdc07a62",
+    "history": "fa10bf915b7e6020",
+    "universe": "32e64216ea971886",
+    "screens": "0a9ed974a9fc08d8"
    },
    {
     "year": 2027,
-    "games": "39c79c1624ce745a",
-    "post": "d786dff8e16e9870",
-    "champion": "Houston",
-    "rec": "9f7fe71be61733b2",
-    "poll": "6d28ea3e8a94dd25",
-    "heis": "f722d845d2b69706",
-    "history": "406801937e1acd61",
-    "universe": "cc2725f6203ab922",
-    "screens": "5def8602539f33bd"
+    "games": "f1f8bccb8cab1534",
+    "post": "2bb2473c9a70047c",
+    "champion": "Kansas",
+    "rec": "2e9da712ee0d2d33",
+    "poll": "28168a21b03103c5",
+    "heis": "07748a1b34c3da0c",
+    "history": "fac9b6e8c20a655f",
+    "universe": "7996086f83788e88",
+    "screens": "01c71daa6e3bc271"
    }
   ],
   "Coppin State#2024": [
    {
     "year": 2026,
-    "games": "c6136b4a243757a3",
-    "post": "74d03f13dc28679e",
-    "champion": "Michigan",
-    "rec": "3357d553c1b3fd9a",
-    "poll": "f408dfd729d9dbc9",
-    "heis": "247f06f92cf20b76",
-    "history": "09a7cf06830d6901",
-    "universe": "bb80e4388e0ebb75",
-    "screens": "95aa2f0d68f3fc49"
+    "games": "abd9b1dac1e7192f",
+    "post": "723c9223cfe5ad42",
+    "champion": "Michigan State",
+    "rec": "d9902f8f99ddc93d",
+    "poll": "281a495835560eff",
+    "heis": "83728b11688ffadd",
+    "history": "b0b82ed92eccf867",
+    "universe": "85dcad37cb06dff7",
+    "screens": "d71b8dd3aee3502d"
    },
    {
     "year": 2027,
-    "games": "ccb97b623924c4bc",
-    "post": "0bd9ad14b04ba45e",
-    "champion": "Kentucky",
-    "rec": "5a0e75b57dc8c7bc",
-    "poll": "a3b13dc0be073485",
-    "heis": "86aedfb0cefcb3a5",
-    "history": "9656ad7827b4a1c8",
-    "universe": "89c6cc4659eb0662",
-    "screens": "5add8f9a747a8df6"
+    "games": "19be367d9fd7f7b5",
+    "post": "ba4f31e1f7787770",
+    "champion": "North Carolina",
+    "rec": "73edf940d55291e3",
+    "poll": "b42918cf160453cd",
+    "heis": "c2c9978ac4acc801",
+    "history": "aad840175e715c9e",
+    "universe": "72805a284d93542c",
+    "screens": "fc8a8a1100c766cc"
    }
   ],
   "Gonzaga#777": [
    {
     "year": 2026,
-    "games": "2f1dea53f9f05d04",
-    "post": "151e1ffa31ec1d72",
+    "games": "3c7610cd15356e5f",
+    "post": "9c95a56481453944",
     "champion": "Kentucky",
-    "rec": "8f136addf6f05c0c",
-    "poll": "6da299813247e9bd",
-    "heis": "1da9d6984d7f1d36",
-    "history": "9c6aba426b3c0bc6",
-    "universe": "da948886150900d9",
-    "screens": "cdeda89aa1d63a0e"
+    "rec": "e8af2a50a5884008",
+    "poll": "9fa09561e7ee81ee",
+    "heis": "b900fedc7ebc6a5f",
+    "history": "c145a8bcc8e3b86b",
+    "universe": "c64defbba09e788f",
+    "screens": "1c6f0da60bb2abe8"
    },
    {
     "year": 2027,
-    "games": "fe583f74268225b8",
-    "post": "6831157a91ddcf67",
-    "champion": "Houston",
-    "rec": "ffd359c06fba5120",
-    "poll": "016a6d15403f15b9",
-    "heis": "aca93f310d7d5029",
-    "history": "5283eea7dc4284c4",
-    "universe": "d0b48f78db6220a9",
-    "screens": "7a4b58a89e9a348d"
+    "games": "90d4700c7b88ccf4",
+    "post": "b9fec0505156fd30",
+    "champion": "BYU",
+    "rec": "dfd08abd10f204b0",
+    "poll": "c43ebfc0f818c1ac",
+    "heis": "a094a5b0a4fa063b",
+    "history": "42c2021057afac34",
+    "universe": "6837b0e407a919b3",
+    "screens": "0a69cef94dafc0c8"
    }
   ],
   "schedules#60": [

@@ -1,5 +1,5 @@
 {
- "fp": "9aff7f51ebf15716",
+ "fp": "9bb6e5256a50f036",
  "log": [
   {
    "fp": "50b6ced4602cd001",
@@ -170,21 +170,26 @@
    "fp": "9aff7f51ebf15716",
    "from": "7b886b88e9fcb211",
    "note": "engine 28 (round 115): the opening universe's engine stamp only; the same games (identical to engine 27 with engV stripped)"
+  },
+  {
+   "fp": "9bb6e5256a50f036",
+   "from": "9aff7f51ebf15716",
+   "note": "engine 29 (round 116): basketball's fifteen play, names by origin"
   }
  ],
  "result": {
   "Duke#1": [
    {
     "year": 2026,
-    "games": "8b4733819fbcbfda",
-    "post": "cffd73005bd52354",
-    "champion": "Florida",
-    "rec": "07d98ba3b8fb83d5",
-    "poll": "0a0138ce733562c1",
-    "heis": "b947c74f5785b20e",
-    "history": "334ac72f917e315a",
-    "universe": "6e66b3a1fe95a6b4",
-    "screens": "2e4c71d09081775d"
+    "games": "5f4ccb17157038a8",
+    "post": "a590a27b2475a5f3",
+    "champion": "Cincinnati",
+    "rec": "4494982f8729d681",
+    "poll": "4771713ba8fc3745",
+    "heis": "02ea3bfebdc07a62",
+    "history": "fa10bf915b7e6020",
+    "universe": "32e64216ea971886",
+    "screens": "0a9ed974a9fc08d8"
    }
   ]
  }
