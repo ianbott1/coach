@@ -159,4 +159,6 @@ const NAT_NAME={CAN:"Canada",USA:"United States",SWE:"Sweden",RUS:"Russia",BLR:"
   BEL:"Belgium",NZL:"New Zealand"};
 function natTag(n){ if(!natOn())return ""; const c=natOf(n); return c?`<span class="nattag" title="${esc(NAT_NAME[c]||c)}">${c}</span>`:"" }
 /* the first names of the surname's pool (a shared name in the league renamed keeps his country) */
+/* the first names of every other pool in the league that has the surname (round 117: a rename when the first pool is used up) */
+function natFirstPools(n){ const sp=n.indexOf(" "), MP=natMixPools(), L=natIdx().l[n.slice(sp+1)], K=L?[...L].filter(k=>MP.has(k)).sort():[]; return [].concat(...K.slice(1).map(k=>NAT_POOLS[k].f)) }
 function natFirstPool(n){ const sp=n.indexOf(" "), MP=natMixPools(), L=natIdx().l[n.slice(sp+1)], K=L?[...L].filter(k=>MP.has(k)).sort():[]; if(!K.length)return null; return NAT_POOLS[K[0]].f }

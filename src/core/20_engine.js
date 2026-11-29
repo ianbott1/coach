@@ -572,7 +572,10 @@ function distinctLeague(u){
     list.sort((a,b)=>(vet(b)-vet(a))||((mine.has(b.t)?1:0)-(mine.has(a.t)?1:0))||((b.p.yrsHere||0)-(a.p.yrsHere||0))||((b.p.age||0)-(a.p.age||0)));
     list.slice(1).forEach(x=>{ const p=x.p, sp=p.n.indexOf(" "), last=sp>0?p.n.slice(sp):"", h=strHash(p.n+"|"+x.t+"|"+x.i);
       const NF=(natOn()||(LEAGUE.nat&&(u.engV||0)>=LEAGUE.nat.v))&&typeof natFirstPool==="function"?natFirstPool(p.n):null, G=NF||F;   // round 115: a first name from his country's pool (round 117: a new career's too, before its season sets the engine)
-      for(let k=0;k<G.length;k++){ const n=G[(h+k)%G.length]+last; if(!taken.has(n)&&!(NF&&natReal(n))){ p.n=n; taken.add(n); break } } });
+      let done=false; for(let k=0;k<G.length;k++){ const n=G[(h+k)%G.length]+last; if(!taken.has(n)&&!(NF&&natReal(n))){ p.n=n; taken.add(n); done=true; break } }
+      // round 117: every first name of that pool taken with his surname (soccer's English pyramid: a common surname): the
+      // other pools that have the surname, then the league's own list
+      if(!done&&NF){ const G2=(typeof natFirstPools==="function"?natFirstPools(p.n):[]).concat(F); for(let k=0;k<G2.length;k++){ const n=G2[(h+k)%G2.length]+last; if(!taken.has(n)&&!natReal(n)){ p.n=n; taken.add(n); break } } } });
   });
 }
 function offseasonCoaching(u,rng,rec,elo,users){
