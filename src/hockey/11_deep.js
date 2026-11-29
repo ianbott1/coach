@@ -22,7 +22,7 @@ const HK28_LO={2:[7,13],3:[9,16]}, HK28_GLO={2:[12,18],3:[14,20]}, HK28_AGES=[22
 /* goals and assists (75_screens hkDressed): a man's level counts this much (as engine 26's star factor), and a
    defenceman's share of the goals this much more or less (measured against the NHL's leaders: see ARCHITECTURE) */
 const HK28_ENV=k=>(typeof process!=="undefined"&&process.env&&process.env[k]);
-const HK28_PS=+(HK28_ENV("HK28_PS")||0.7), HK28_DW=+(HK28_ENV("HK28_DW")||1);
+const HK28_PS=+(HK28_ENV("HK28_PS")||0.7), HK28_DW=+(HK28_ENV("HK28_DW")||1), HK28_PSA=+(HK28_ENV("HK28_PSA")||1.6);   // round 116: four seasons, points leader 128 and assists leader 83 (0.7: 102 and 59; NHL 121-153)
 /* the season plays engine 28 and the roster is the full squad (an old save's roster fills at its summer) */
 function hkDeep(R){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=HK28_V&&!!R&&R.length>=HK28_DEPTH*POS.length }
 /* a new roster, or a summer's: build the full squad (engine 28 on the season it makes) */
