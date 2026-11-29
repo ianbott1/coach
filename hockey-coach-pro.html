@@ -1038,7 +1038,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 }
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="7017cb1";
+<script>const BUILD_ID="1874de5";
 /* ============ league: pro hockey ============ */
 /* Thirty franchises, named by city, in six divisions of five. Players are
    fictional. The structure is the real league's: an 84-game schedule (2026-27),
@@ -1415,7 +1415,11 @@ function hkMen(R,i,H,dep){ const sh=hkSh(i,dep), av=hkSlots(i).filter(j=>R&&R[j]
   if(out.length&&tot<0.999)out.forEach(o=>o.s/=tot);
   return out }
 function hkUnitR(R,i,H,dep){ const M=hkMen(R,i,H,dep); return M.length?M.reduce((t,o)=>t+o.s*o.p.r,0):40 }
-function teamRating28(R,H,dep){ let s=0; POS.forEach((P,i)=>{ s+=P.w*hkUnitR(R,i,H,dep) }); return s }
+/* the depth sits below the men it joins, so a full squad's rating reads lower (a fresh league 38.9 Elo lower than on
+   twelve men, six seeds): put back, so the league's level, its programs (which follow it) and everything read against
+   them (orgEdge, the board's targets) stay where they were */
+const HK28_OFF=+(HK28_ENV("HK28_OFF")||1.60);
+function teamRating28(R,H,dep){ let s=0; POS.forEach((P,i)=>{ s+=P.w*hkUnitR(R,i,H,dep) }); return s+HK28_OFF }
 /* which line a slot is on (0 the first) */
 const hkLineOf=j=>Math.floor(j/POS.length);
 /* a line for a moment of play, by the lines' shares of the ice (x in 0..1) */
@@ -1430,12 +1434,15 @@ function hkSortSpot(R,i){ const S=hkSlots(i), o=S.map(j=>R[j]).filter(Boolean).s
 function hkDeepRoster(R){ return !!R&&R.length>=HK28_DEPTH*POS.length }
 /* a man gone from a spot: those behind him move up a place */
 function hkUpSpot(R,i){ const S=hkSlots(i), L=S.map(j=>R[j]).filter(Boolean); S.forEach((j,k)=>R[j]=L[k]||null) }
-/* engine 28: the aging curve's shape. Each spot's best is picked from four men, not two, so the summer's luck lifts the
-   starters more and the league's re-centring (core recentre26) takes more back from everyone: the regulars' curve fell
-   about 0.2 a year at every age (test/longrun.js: summer change at 26-28 -0.72 against -0.56 on twelve-man rosters).
-   A shift that is the same at every age is taken back by the re-centring, so it is a shape: a little more at the peak,
-   a little less either side (HK28_PK at 25-29, HK28_SIDE elsewhere). */
-const HK28_PK=+(HK28_ENV("HK28_PK")||0.35), HK28_SIDE=+(HK28_ENV("HK28_SIDE")||-0.1);
+/* who the staff keep on the third and fourth lines (a man on a backup's bar, 54, was let go nearly every summer: 38%
+   of the depth still there a year later) */
+const HK28_RD=+(HK28_ENV("HK28_RD")||47), HK28_RDASK=+(HK28_ENV("HK28_RDASK")||3);
+/* engine 28: the aging curve's shape. With the level put back (HK28_OFF) the regulars still aged a little faster
+   through their peak than on twelve men (summer change at 26-28 -0.63 on eight careers, band from -0.6; twelve men
+   -0.56): each spot's best is picked from four men, so the summer's luck lifts the starters more and the re-centring
+   (core recentre26) takes more back from everyone. A shift the same at every age is taken back by the re-centring, so
+   it is a shape: a little more at the peak, a little less either side. */
+const HK28_PK=+(HK28_ENV("HK28_PK")||0.15), HK28_SIDE=+(HK28_ENV("HK28_SIDE")||-0.04);
 function hk28Age(a){ return a>=25&&a<=29?HK28_PK:HK28_SIDE }
 /* a summer's filler for a depth place sits near the minimum */
 const HK28_FILL=+(HK28_ENV("HK28_FILL")||46);
@@ -2272,7 +2279,7 @@ function distinctLeague(u){
     list.sort((a,b)=>(vet(b)-vet(a))||((mine.has(b.t)?1:0)-(mine.has(a.t)?1:0))||((b.p.yrsHere||0)-(a.p.yrsHere||0))||((b.p.age||0)-(a.p.age||0)));
     list.slice(1).forEach(x=>{ const p=x.p, sp=p.n.indexOf(" "), last=sp>0?p.n.slice(sp):"", h=strHash(p.n+"|"+x.t+"|"+x.i);
       const NF=natOn()&&typeof natFirstPool==="function"?natFirstPool(p.n):null, G=NF||F;   // round 115: a first name from his country's pool
-      for(let k=0;k<G.length;k++){ const n=G[(h+k)%G.length]+last; if(!taken.has(n)){ p.n=n; taken.add(n); break } } });
+      for(let k=0;k<G.length;k++){ const n=G[(h+k)%G.length]+last; if(!taken.has(n)&&!(NF&&NAT_REAL.has(n))){ p.n=n; taken.add(n); break } } });
   });
 }
 function offseasonCoaching(u,rng,rec,elo,users){
@@ -2543,6 +2550,18 @@ const NAT_POOLS={
   au:{f:["Nathan","Jack","Lachlan","Liam","Mitchell","Josh","Brayden","Riley","Cooper","Tom"],
     l:["Walker","Kennedy","Bell","Wilson","Fraser","Doherty","McAllister","Gibson","Murray","Ellis"]},
 };
+/* full names a draw from these pools would share with a real player (or another well-known person), checked from the
+   NHL's players by country and the pools' combinations, Nov 28 2026: a draw that lands on one is read again. Common
+   names make a few such men in any league (a real roster has its own "Ryan Murphy"); this keeps the known ones out. */
+const NAT_REAL=new Set(["Erik Karlsson","William Karlsson","Elias Pettersson","Marcus Pettersson","Filip Forsberg","Rasmus Andersson",
+  "Erik Gustafsson","Filip Gustafsson","Oscar Lindberg","Carl Gunnarsson","Marcus Johansson","Mikko Rantanen","Patrik Laine","Antti Niemi",
+  "Mikko Lehtonen","Mikko Koskinen","Dmitri Orlov","Alexander Romanov","Nikita Zaitsev","Yevgeni Kuznetsov","Sergei Fyodorov",
+  "Alexander Frolov","Nikita Nikitin","Ivan Morozov","Mikhail Vorobyov","Alexander Volkov","Yevgeni Medvedev","Andrei Makarov",
+  "Daniil Tarasov","Frederik Andersen","Radek Dvořák","Jiří Novotný","Filip Novák","Šimon Němec","Timo Meier","Janis Moser","Simon Moser",
+  "Jonas Müller","Moritz Müller","Nathan Walker","Sam Bennett","Ryan Murray","Matt Murray","Mark Fraser","Brady Murray","Jordan Henderson",
+  "Mitch Marsh","Logan Henderson","Jamie Murray","Ryan Murphy","Jack Johnson","Erik Johnson","Ryan Callahan","Chris Kelly","Mike Sullivan",
+  "Tommy Novak","Joey Anderson","Chris Wagner","Kevin Rooney","Mathieu Roy","Samuel Girard","Nicolas Roy","Louis Leblanc","Simon Gagné",
+  "Xavier Ouellet","Raphaël Lavoie","Gabriel Fortier","Émile Poirier","Samuel Poulin","Philippe Boucher","Samuel Morin","Joël Bouchard"]);
 /* a country's pool(s) (two for Switzerland's languages, a French-Canadian share of Canada) */
 const NAT_POOL_OF={CAN:["ca","ca","ca","qc"],USA:["us"],SWE:["sv"],RUS:["ru"],BLR:["by"],FIN:["fi"],CZE:["cs"],SVK:["sk"],
   SUI:["de","de","fr"],GER:["de"],AUT:["de"],DEN:["da"],NOR:["no"],LAT:["lv"],SLO:["sl"],FRA:["fr"],AUS:["au"]};
@@ -2551,8 +2570,9 @@ function natOn(){ return typeof LEAGUE!=="undefined"&&!!LEAGUE.nat&&((NAT_ENG||(
 function natPickW(list,h){ const T=list.reduce((t,x)=>t+x[1],0); let v=h%T; for(const x of list){ if(v<x[1])return x[0]; v-=x[1] } return list[0][0] }
 /* a new man's name: his country from the league's mix, his name from its pool, all from the two draws by hash */
 function natName(f,l,base){ const h=strHash(f+"/"+l+"/nat"), mix=LEAGUE.nat.mix, c=natPickW(mix,h), P=NAT_POOL_OF[c]||["us"],
-    pool=NAT_POOLS[P[(h>>>3)%P.length]], h2=strHash(l+"|"+f+"|nm");
-  return pool.f[h2%pool.f.length]+" "+pool.l[(h2>>>7)%pool.l.length] }
+    pool=NAT_POOLS[P[(h>>>3)%P.length]];
+  for(let k=0;;k++){ const h2=strHash(l+"|"+f+"|nm"+(k?"|"+k:"")), n=pool.f[h2%pool.f.length]+" "+pool.l[(h2>>>7)%pool.l.length];
+    if(!NAT_REAL.has(n)||k>=20)return n } }
 /* which pools a name is in (first name and surname both), read once */
 let NAT_IDX=null;
 function natIdx(){ if(NAT_IDX)return NAT_IDX; NAT_IDX={f:{},l:{}};
@@ -2568,7 +2588,7 @@ function natOf(n){ if(typeof LEAGUE==="undefined"||!LEAGUE.nat||!n)return null; 
 function natDistinct(r){ const seen=new Set(), I=natIdx();
   r.forEach((p,i)=>{ if(!p||!p.n)return; const sp=p.n.indexOf(" "), f=p.n.slice(0,sp); let l=p.n.slice(sp+1);
     if(seen.has(l)){ const F=I.f[f], L=I.l[l], both=F&&L?[...F].filter(k=>L.has(k)).sort():[], pool=both.length?NAT_POOLS[both[0]].l:null;
-      if(pool){ const h=strHash(p.n+"|"+i); for(let k=0;k<pool.length&&seen.has(l);k++)l=pool[(h+k)%pool.length]; p.n=f+" "+l } }
+      if(pool){ const h=strHash(p.n+"|"+i); for(let k=0;k<pool.length&&(seen.has(l)||NAT_REAL.has(f+" "+l));k++)l=pool[(h+k)%pool.length]; p.n=f+" "+l } }
     seen.add(l) });
   return r }
 /* a man's country code beside his name (engine 28 seasons, a league with a mix) */
@@ -2745,9 +2765,14 @@ LEAGUE.buildSchedule=nbaSchedule;
    Measured over 12 seasons x 2 seeds (test/hk-economy.js): median payroll 73-77% of the limit, top-six kept 83-84%
    (75%), points sd 14.0-14.2 (NHL ~14). */
 const PAY_SCALE=104;                         // the NHL's 2026-27 cap, $104M: what contracts are scaled from
-const NFL_CAP=+((typeof process!=="undefined"&&process.env&&process.env.HK_CAP)||90);    // the hard limit
+const NFL_CAP0=+((typeof process!=="undefined"&&process.env&&process.env.HK_CAP)||90);    // the hard limit
+/* round 115 (engine 28): the full squad is paid for, so the limit is the real one, $104M (at $90M the median payroll was 89%
+   of it, the cap binding everywhere; tuned at 61-77%). A summer that makes an engine 28 season uses it; a season reads its own */
+const HK28_CAPM=+((typeof process!=="undefined"&&process.env&&process.env.HK28_CAP)||104);
+function nhlCap(){ return hkDeepNext()?HK28_CAPM:NFL_CAP0 }
+const NFL_CAP=NFL_CAP0;   // engine 27's, for tests that read it
 /* no exceptions in hockey: re-signing your own players fits under the cap too */
-const TAX_LINE=NFL_CAP;
+
 /* How well run a franchise is, from its slow-moving strength: good
    organisations develop players better, scout better, and free agents take
    a little less to join them. Without it the draft and free agency flatten
@@ -2811,13 +2836,16 @@ function nflResignPlan(R){
   exp.sort((a,b)=>R[b].r-R[a].r).forEach(i=>{
     const p=R[i], ask=nflAsk(p.r,p.p,p.age+1);
     // teams keep their useful players (the pros' bar was 66 for a starter)
-    const worth=(i<POS.length?p.r>=RS_BAR:p.r>=RB_BAR&&ask<=12*PAY)&&vetOK(p);
-    keep[i]=worth&&pay+ask<=TAX_LINE-ROOKIE_ROOM;
+    const deep=i>=2*POS.length&&hkDeepRoster(R);   // engine 28: the third and fourth lines kept at a depth man's bar and price
+    const worth=(i<POS.length?p.r>=RS_BAR:deep?p.r>=HK28_RD&&ask<=HK28_RDASK:p.r>=RB_BAR&&ask<=12*PAY)&&vetOK(p);
+    keep[i]=worth&&pay+ask<=nhlCap()-ROOKIE_ROOM;
     // why, from the same rule (the screen's reason used to be a fixed string)
     RESIGN_WHY[i]=keep[i]?(i<POS.length?"a starter worth what he's asking":"useful depth at a fair price")
       :!vetOK(p)?`his age: ${p.age+1} next season`
       :i<POS.length&&p.r<RS_BAR?`rated ${p.r}: below what the staff want in a starter`
-      :i>=POS.length&&p.r<RB_BAR?`rated ${p.r}: not enough to keep as a backup`
+      :deep&&p.r<HK28_RD?`rated ${p.r}: below what the staff want on the third and fourth lines`
+      :deep&&ask>HK28_RDASK?`asking ${money2(ask)}: too much for a depth man`
+      :i>=POS.length&&!deep&&p.r<RB_BAR?`rated ${p.r}: not enough to keep as a backup`
       :i>=POS.length&&ask>12*PAY?`asking ${money2(ask)}: too much for a backup`
       :`no room under the cap for his ${money2(ask)} ask`;      // your own players: up to the tax line
     if(keep[i])pay+=ask;
@@ -2852,7 +2880,7 @@ function nflRoster(rng,programElo){
   if(hkDeepNext())POS.forEach((_,i)=>hkSortSpot(r,i));   // best first at each spot (a backup better than the third man moves up)
   // nobody starts over the cap
   const pay=payroll(r);
-  if(pay>NFL_CAP*0.94){const f=NFL_CAP*0.94/pay; r.forEach(p=>p.k.sal=Math.round(p.k.sal*f*10)/10)}
+  if(pay>nhlCap()*0.94){const f=nhlCap()*0.94/pay; r.forEach(p=>p.k.sal=Math.round(p.k.sal*f*10)/10)}
   return natOn()?natDistinct(r):distinctSurnames(r);   // round 49: no surname twice on a new roster (core 21_names); round 115: from his country's names
 }
 
@@ -2963,7 +2991,7 @@ function nflTradeOffers(u,myTeam,idx,humans){
       if(!q||q.k.yrs<2||need.indexOf(j%POS.length)<0)return;
       if(j<POS.length&&(!T[BK(j)]||T[BK(j)].r<q.r-8))return;   // they won't gut a spot
       const qv=tradeValue(q); if(qv<gv*0.88||qv>gv*1.08)return;
-      if(myPay-give.k.sal+q.k.sal>TAX_LINE||theirPay-q.k.sal+give.k.sal>TAX_LINE)return;
+      if(myPay-give.k.sal+q.k.sal>nhlCap()||theirPay-q.k.sal+give.k.sal>nhlCap())return;
       const fit=Math.abs(qv-gv)-(R[j%POS.length]?(q.r-R[j%POS.length].r)*0.5:0);
       if(!best||fit<best.fit)best={fit:fit,q:q,j:j};
     });
@@ -3115,7 +3143,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
   // a draft class can tip a team over: release the worst-value backups until it fits
   NAMES.forEach(t=>{
     const R=u.roster[t];
-    while(payroll(R)+R.filter(x=>!x).length*0.9>TAX_LINE){        // the empty spots will cost the minimum: count them now   (TAX_LINE is the cap here)
+    while(payroll(R)+R.filter(x=>!x).length*0.9>nhlCap()){        // the empty spots will cost the minimum: count them now   (nhlCap() is the cap here)
       let wi=-1,wv=-1;
       R.forEach((p,i)=>{if(!p||i<POS.length)return; const v=p.k.sal/Math.max(1,p.r-45); if(v>wv){wv=v;wi=i}});
       if(wi<0){ // only starters left over: the most overpaid starter goes
@@ -3140,7 +3168,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       const cost=Math.round(Math.min(MAX_SAL,p.ask*1.1)*10)/10;
       const bk=R[BK(p.i)];
       if(bk&&bk.keep){rep.targets[t].push({n:n,p:pos,from:team,got:false,why:`no room at ${pos}: it would cut ${bk.n}, whom you just signed`});return}
-      if(payroll(R)+cost+fillReserve(R)>NFL_CAP){rep.targets[t].push({n:n,p:pos,from:team,got:false,why:`wanted $${cost.toFixed(1)}M; you didn't have the room`});return}
+      if(payroll(R)+cost+fillReserve(R)>nhlCap()){rep.targets[t].push({n:n,p:pos,from:team,got:false,why:`wanted $${cost.toFixed(1)}M; you didn't have the room`});return}
       p.signed=true; p.k={sal:cost,yrs:nflYears(p.age,p.p)}; p.yrsHere=0; p.joined=u.year+1;
       p.keep=true;                                  // not to be cut again this offseason
       const out=nflPlace(R,p);
@@ -3162,7 +3190,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     const pull={}; NAMES.forEach(t=>pull[t]=elo[t]+rng.gauss(0,+((typeof process!=="undefined"&&process.env&&process.env.NBA_FAN)||45)));
     const shoppers=NAMES.slice().sort((a,b)=>pull[b]-pull[a]);
     shoppers.forEach(t=>{
-      const R=u.roster[t], st=styleOf(t), room=NFL_CAP*limit[st]-payroll(R)-fillReserve(R);
+      const R=u.roster[t], st=styleOf(t), room=nhlCap()*limit[st]-payroll(R)-fillReserve(R);
       let best=null,bv=0;
       pool.forEach(p=>{if(p.signed||(eng26()?p.age-age26(p):p.age)>maxAge[st]||p.from===t)return;
         const bk=R[BK(p.i)]; if(bk&&bk.keep)return;    // would cut a target you just signed
@@ -3186,15 +3214,16 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     const R=u.roster[t];
     for(let i=0;i<R.length;i++)if(!R[i]){
       const p=i<2*POS.length?nflPlayer(rng,53+rng.range(0,5),24+rng.int(8),i%POS.length):nflPlayer(rng,HK28_FILL+rng.range(0,5),24+rng.int(9),i%POS.length);   // engine 28: a depth place, a man nearer the minimum
-      p.k={sal:0.9,yrs:1}; p.joined=u.year+1; R[i]=p;
+      p.k={sal:0.9,yrs:i>=2*POS.length?1+strHash(p.n+"|yrs")%2:1}; p.joined=u.year+1; R[i]=p;   // engine 28: a depth filler signs for one or two years (by hash: no die)
       rep.filled[t].push({n:p.n,p:p.p,r:p.r});
     }
     if(hkDeepRoster(R))POS.forEach((_,i)=>hkSortSpot(R,i)); else
     POS.forEach((_,i)=>{const s=R[i],b=R[BK(i)]; if(b.r>s.r+1){R[i]=b;R[BK(i)]=s}});
     R.forEach((p,i)=>{p.i=i%POS.length});
     const c=u.coach[t];
-    u.trueBase[t]=rosterElo(R)+(c.t<=1?ROOKIE_DIP:0)+rng.gauss(0,ROSTER_NOISE*0.6);
-    u.perceived[t]=0.55*elo[t]+0.45*rosterElo(R)+rng.gauss(0,PERCEPT_N*0.6);
+    const rE=atEngine(hkDeepNext()?ENGINE_NOW:ENGINE_V,()=>rosterElo(R));   // round 115: on the engine the season will play (the summer that fills an old squad runs on 27)
+    u.trueBase[t]=rE+(c.t<=1?ROOKIE_DIP:0)+rng.gauss(0,ROSTER_NOISE*0.6);
+    u.perceived[t]=0.55*elo[t]+0.45*rE+rng.gauss(0,PERCEPT_N*0.6);
   });
   if(ut&&choices.phil)u.phil=choices.phil;
   u.year++;
@@ -3206,7 +3235,9 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     cap:Object.fromEntries(NAMES.map(t=>[t,Math.round(payroll(u.roster[t])*10)/10]))};
 }
 
-LEAGUE.cap=NFL_CAP; LEAGUE.taxLine=TAX_LINE;
+/* the limit on screen and in the season's trades: a summer's (it makes the next season), else the season's own engine */
+const nhlCapNow=()=>(typeof S!=="undefined"&&S&&S.off)?nhlCap():(typeof ENGINE_V!=="undefined"&&ENGINE_V>=HK28_V?HK28_CAPM:NFL_CAP0);
+Object.defineProperty(LEAGUE,"cap",{get:nhlCapNow,configurable:true}); Object.defineProperty(LEAGUE,"taxLine",{get:nhlCapNow,configurable:true});
 LEAGUE.offseason={
   newRoster:nflRoster,
   run:nflRun,
@@ -3217,7 +3248,7 @@ LEAGUE.offseason={
     const R=u.roster[t], resign=nflResignPlan(R), asks={};
     R.forEach((p,i)=>{if(p&&p.k.yrs<=1)asks[i]={sal:nflAsk(p.r,p.p,p.age+1),yrs:nflYears(p.age+1,p.p)}});
     nflDraftClass(u,t);                              // made now, so the screen can show it
-    return {pool:NFL_CAP, picks:{resign:resign, asks:asks, fa:"balanced", draft:"bpa", board:[], targets:[], block:null, trade:null}};
+    return {pool:nhlCap(), picks:{resign:resign, asks:asks, fa:"balanced", draft:"bpa", board:[], targets:[], block:null, trade:null}};
   },
   choices(P){return {resign:P.resign, fa:P.fa, draft:P.draft, board:P.board||[], targets:P.targets||[], trade:P.trade||null,
                        hand:P.hand||null, handDone:!!P.handDone, workouts:P.workouts||[]}},   // draft night's picks (core/91_draftnight)
