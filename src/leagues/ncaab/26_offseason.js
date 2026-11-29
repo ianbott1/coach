@@ -141,7 +141,10 @@ function developRoster(u,t,rng,focus,devMod,bud,featured,staff,board){
   POS.forEach((_,i)=>{
     const s=roster[i], b=roster[BK(i)];
     if(s&&b&&b.r>s.r+2){roster[i]=b;roster[BK(i)]=s}   // clear upgrade wins the job
-    if(deep){ const b2=roster[BK(i)], e=roster[i+2*POS.length]; if(b2&&e&&e.r>b2.r+2){ roster[BK(i)]=e; roster[i+2*POS.length]=b2 } }   // and the end of the bench
+    // round 116 (fifteen): a newcomer arrives at the end of the bench, and a clear upgrade climbs as far as he's better
+    // (a five-star sat behind two men and left for the pros from there: the starters' best fell 3 points over a career)
+    if(deep){ const j3=i+2*POS.length; const b2=roster[BK(i)], e=roster[j3]; if(b2&&e&&e.r>b2.r+2){ roster[BK(i)]=e; roster[j3]=b2 }
+      const s2=roster[i], b3=roster[BK(i)]; if(s2&&b3&&b3.r>s2.r+2){ roster[i]=b3; roster[BK(i)]=s2 } }
   });
   if(board)rbSettle(roster,arriving);
   return {leaving:leaving,arriving:arriving,board:board?rbReport(board):null};
