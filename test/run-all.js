@@ -22,7 +22,7 @@ for(const [lg,f] of Object.entries(G)){
   add(`hotseat ${lg}`,['hotseat.js',D(f)],{timeout:2400000});   // round 56: baseball's is 4 min alone, past 600s beside the browser tests (round 77: 10 min alone, past 1200s beside them)
   add(`storage ${lg}`,['storage.js',D(f)],{fast:true});
   add(`golden in short ${lg}`,['golden.js',D(f),'--fast'],{fast:true,only:'fast'});   // round 80: one career, one season: the quick tier's fingerprint
-  add(`reload ${lg}`,['reload.js',D(f)]);
+  add(`reload ${lg}`,['reload.js',D(f)],{timeout:1200000});   /* round 116: baseball 727 s alone */
 }
 // across games
 add('saves (all six)',['saves.js'],{fast:true}); add('layouts (all six)',['layouts.js'],{timeout:1800000});   /* round 53: 559s with six games; a seventh passed 600s beside the others */
