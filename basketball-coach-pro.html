@@ -1038,7 +1038,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 }
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="e54bc5d";
+<script>const BUILD_ID="f31b22d";
 /* ============ league: pro basketball ============ */
 /* Thirty franchises, named by city, in six divisions of five. Players are
    fictional. The structure is the real league's: an 82-game schedule,
@@ -1250,10 +1250,11 @@ function pickInjuredPos(rng){
 const R_SLOPE=24.3, R_INT=56;
 const ratingToElo=r=>R_INT+R_SLOPE*r;
 const eloToRating=e=>(e-R_INT)/R_SLOPE;
-function playerName(rng){ const f=rng.pick(PNAMES_F), l=rng.pick(PNAMES_L); return f+" "+wideLast(f,l,PNAMES_L) }   // the same two draws; the surname read through a wider list (core 21_names)
+function playerName(rng){ const f=rng.pick(PNAMES_F), l=rng.pick(PNAMES_L); return natOn()?natName(f,l,PNAMES_L):f+" "+wideLast(f,l,PNAMES_L) }   // round 116: on engine 29 his country's name (core 21_nat), from the same two draws   // the same two draws; the surname read through a wider list (core 21_names)
 /* ten players: 0-4 start, 5-9 back up the same spot */
 const BK=i=>i+POS.length;
 function teamRating(roster){
+  if(bbDeep(roster))return teamRating29(roster);   // round 116 (engine 29): all three at each spot by their minutes (11_deep)
   let s=0;
   POS.forEach((P,i)=>{const st=roster[i], bk=roster[BK(i)]||st;
     s+=P.w*((1-BENCH)*st.r+BENCH*bk.r)});
@@ -1263,6 +1264,8 @@ function rosterElo(roster){return ratingToElo(teamRating(roster))}
 /* Elo cost of losing a starter: his minutes go to the backup, and the
    backup's to whoever is next (a walk-on's worth of drop) */
 function injuryCost(roster,idx){
+  if(bbDeep(roster)){ const s=idx%POS.length, d=bbUnitR(roster,s)-bbUnitR(roster,s,new Set([idx]));   // engine 29: the next man in
+    return -POS[s].w*(idx>=2*POS.length?Math.max(0,d):Math.max(1,d))*R_SLOPE }   // the end of the bench hurt: the backup takes his minutes (no floor)
   const P=POS[idx];
   if(!roster||!roster[BK(idx)])return -P.w*P.drop*R_SLOPE;
   const gap=Math.max(3,roster[idx].r-roster[BK(idx)].r);
@@ -1503,6 +1506,42 @@ const ATTRS={
   plays:()=>ENGINE_V>=11,
   train:{Guards:{groups:["G"],keys:["sht","fin","ply","pd","ath"]}, Wings:{groups:["W"],keys:["sht","fin","ply","reb","pd","ath"]}, Bigs:{groups:["B"],keys:["fin","reb","id","sht","ath"]}}
 };
+/* ============ engine 29 (round 116): basketball's full squad ============
+   Ian (Nov 28): real-size squads that play. The pro game has carried fifteen since its front office (slot i + 2 x 5 the
+   third man at a spot: the end of the bench), and his minutes and box lines came in at engine 26 (bbLines26: a third
+   of the bench's minutes in the bench stretches); but strength, injuries and the team's shape read only the first two
+   at each spot. From engine 29 they read all three by their minutes, and college basketball carries fifteen too
+   (thirteen scholarships and walk-ons; recruiting classes of about four).
+   Minutes by place, a share of a spot's 48 (40): measured from engine 26's box lines on fifteen-man pro rosters (see
+   ARCHITECTURE): the starters keep the engine's 80% (BENCH 0.20), and the third man takes his from the bench's, as his
+   box minutes do (a third of the bench's minutes in the bench stretches: 6% of a spot's minutes over a season). */
+const BB29_V=29, BB29_DEPTH=3;
+const BB29_ENV=k=>(typeof process!=="undefined"&&process.env&&process.env[k]);
+const BB29_SH=BB29_ENV("BB29_SH")?JSON.parse(BB29_ENV("BB29_SH")):[0.80,0.14,0.06];
+/* the depth reads a league's level lower; put back so programs, the board's targets and the chance stay where they were
+   (measured: a fresh league's rosterElo at two and three deep, see ARCHITECTURE) */
+const BB29_OFF=+(BB29_ENV("BB29_OFF")||((typeof LEAGUE!=="undefined"&&LEAGUE.id==="ncaab")?0.15:0.32));   // pros 7.8 Elo, three seeds; college: a fresh league and eight summers on, 1491 and 1525 against ten-man 1491 and 1521
+function bbDeep(R){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=BB29_V&&!!R&&R.length>=BB29_DEPTH*POS.length }
+/* a new roster, or a summer's: build three deep (college; the pros already do) */
+function bbDeepNext(){ return ENGINE_NOW>=BB29_V }
+/* college: a new roster's end of the bench, this far below the program's level (the backups 6-17) */
+const BB29_LO=JSON.parse(BB29_ENV("BB29_LO")||"[9,17]");
+/* college on fifteen signs about half again as many newcomers a year (3.7 against 2.5): each a little lower and the
+   five-star chance in proportion, so a program's class (and its stars) is worth what it was (measured: steady state) */
+const BB29_NC=+(BB29_ENV("BB29_NC")||5), BB29_5S=+(BB29_ENV("BB29_5S")||0.45);   // five-stars 134 in eight seasons (136 on ten); three-deep newcomers otherwise lift the bench
+let BB29_SL=null;
+function bbSlots(i){ if(!BB29_SL){ const P=POS.length; BB29_SL=POS.map((_,s)=>Object.freeze([s,s+P,s+2*P])) } return BB29_SL[i%POS.length] }
+/* the men who play spot i tonight with their share of its minutes: a hurt man out, the next man in; a spot short of
+   men plays them more */
+function bbMen(R,i,H){ const av=bbSlots(i).filter(j=>R&&R[j]&&!(H&&H.has(j))), out=[]; let tot=0;
+  BB29_SH.forEach((s,k)=>{ if(av[k]!=null){ out.push({p:R[av[k]],j:av[k],s:s,k:k}); tot+=s } });
+  if(out.length&&tot<0.999)out.forEach(o=>o.s/=tot);
+  return out }
+function bbUnitR(R,i,H){ const M=bbMen(R,i,H); return M.length?M.reduce((t,o)=>t+o.s*o.p.r,0):35 }
+function teamRating29(R,H){ let s=0; POS.forEach((P,i)=>{ s+=P.w*bbUnitR(R,i,H) }); return s+BB29_OFF }
+
+/* a summer's strength read on the engine the next season plays (an old career's summer runs on its old engine) */
+function rE29(R){ return atEngine(bbDeepNext()?ENGINE_NOW:ENGINE_V,()=>rosterElo(R)) }
 /* ============ storage ============ */
 /* Where saves live. Inside Claude's artifact viewer that is window.storage;
    anywhere else (the published site, a file opened locally) it is the
@@ -1685,7 +1724,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||28);   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||29);   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -2242,7 +2281,7 @@ function distinctLeague(u){
     list.sort((a,b)=>(vet(b)-vet(a))||((mine.has(b.t)?1:0)-(mine.has(a.t)?1:0))||((b.p.yrsHere||0)-(a.p.yrsHere||0))||((b.p.age||0)-(a.p.age||0)));
     list.slice(1).forEach(x=>{ const p=x.p, sp=p.n.indexOf(" "), last=sp>0?p.n.slice(sp):"", h=strHash(p.n+"|"+x.t+"|"+x.i);
       const NF=natOn()&&typeof natFirstPool==="function"?natFirstPool(p.n):null, G=NF||F;   // round 115: a first name from his country's pool
-      for(let k=0;k<G.length;k++){ const n=G[(h+k)%G.length]+last; if(!taken.has(n)&&!(NF&&NAT_REAL.has(n))){ p.n=n; taken.add(n); break } } });
+      for(let k=0;k<G.length;k++){ const n=G[(h+k)%G.length]+last; if(!taken.has(n)&&!(NF&&natReal(n))){ p.n=n; taken.add(n); break } } });
   });
 }
 function offseasonCoaching(u,rng,rec,elo,users){
@@ -2513,6 +2552,29 @@ const NAT_POOLS={
   au:{f:["Nathan","Jack","Lachlan","Liam","Mitchell","Josh","Brayden","Riley","Cooper","Tom"],
     l:["Walker","Kennedy","Bell","Wilson","Fraser","Doherty","McAllister","Gibson","Murray","Ellis"]},
 };
+/* round 116: more countries' common names (basketball first; soccer and baseball later). Hockey's pools above are
+   unchanged, and a league reads only the pools of the countries in its own mix (natPools), so these move nothing there. */
+Object.assign(NAT_POOLS,{
+  es:{f:["Pablo","Sergio","Javier","Alejandro","Daniel","Carlos","Hugo","Mario","Adrián","Álvaro","Diego","Jorge","Iván","Rubén","Víctor","Marcos","Raúl","Alberto","Óscar","Miguel","Luis","Francisco","Ángel","Juan"],
+    l:["García","Fernández","González","Rodríguez","López","Martínez","Sánchez","Pérez","Gómez","Martín","Jiménez","Ruiz","Hernández","Díaz","Moreno","Muñoz","Álvarez","Romero","Alonso","Gutiérrez","Navarro","Torres","Domínguez","Vázquez","Ramos","Gil","Ramírez","Serrano","Blanco","Molina"]},
+  el:{f:["Giorgos","Kostas","Nikos","Dimitris","Vasilis","Panagiotis","Christos","Michalis","Stelios","Alexandros","Ioannis","Lefteris"],
+    l:["Papadopoulos","Georgiou","Nikolaou","Papageorgiou","Vlachos","Oikonomou","Dimitriou","Christodoulou","Konstantinou","Makris","Pappas","Karagiannis","Theodorou","Antoniou","Ioannou"]},
+  lt:{f:["Mantas","Lukas","Matas","Tomas","Mindaugas","Rokas","Paulius","Ignas","Deividas","Gytis","Justas","Dovydas"],
+    l:["Kazlauskas","Jankauskas","Petrauskas","Stankevičius","Vasiliauskas","Žukauskas","Butkus","Paulauskas","Urbonas","Kavaliauskas","Navickas","Ramanauskas"]},
+  sr:{f:["Nikola","Marko","Stefan","Luka","Nemanja","Miloš","Aleksandar","Filip","Vuk","Dušan","Ivan","Petar","Mateo","Ante","Dario","Bojan"],
+    l:["Jovanović","Petrović","Nikolić","Marković","Đorđević","Stojanović","Ilić","Stanković","Pavlović","Milošević","Popović","Janković","Todorović","Kovačević","Lazić","Kovačić","Babić","Marić","Jurić","Knežević","Vuković","Perić","Tomić"]},
+  fa:{f:["Moussa","Mamadou","Ibrahima","Ousmane","Abdoulaye","Cheikh","Boubacar","Aliou","Pape","Serge","Christian","Yves","Patrick","Arnaud","Landry","Hervé","Junior","Jean-Marc"],
+    l:["Diallo","Ndiaye","Diop","Sow","Fall","Traoré","Coulibaly","Camara","Keita","Touré","Konaté","Sy","Faye","Cissé","Kouassi","Tchami","Ngando","Kamga","Fotso","Mvondo","Essomba","Tshibangu","Mukendi","Kabongo","Ilunga","Kalonji","Lukusa"]},
+  ng:{f:["Chukwuemeka","Obinna","Chinedu","Emeka","Ikenna","Tobi","Femi","Tunde","Segun","Kelechi","Uche","Chidi","Ifeanyi","Oluwaseun","Ayodele","Babatunde"],
+    l:["Okafor","Okonkwo","Adeyemi","Okoro","Eze","Nwosu","Okeke","Obi","Ogunleye","Balogun","Ibekwe","Ogbonna","Chukwu","Akinola","Bello","Danjuma","Adeleke","Nwachukwu"]},
+  gb:{f:["Oliver","Harry","George","Jack","Tom","James","Sam","Josh","Daniel","Callum","Kieran","Jordan","Tyler","Marcus","Jamal","Nathan","Ethan","Luke","Ben","Joe"],
+    l:["Smith","Jones","Williams","Taylor","Brown","Davies","Evans","Wilson","Thomas","Roberts","Johnson","Lewis","Walker","Robinson","Wood","Thompson","White","Watson","Jackson","Wright","Green","Harris","Cooper","King","Clarke","Morgan","Hughes","Edwards","Hill","Moore"]},
+  ss:{f:["Majok","Garang","Akec","Mabior","Chol","Makur","Ajak","Mayen","Aguer","Bior"],l:["Deng","Majok","Garang","Chol","Mabior","Kuol","Akot","Mayen","Ajak","Atem"]},
+  fr2:{f:["Mathis","Killian","Bastien","Théo","Enzo","Hugo","Louis","Nathan","Lucas","Maxime","Clément","Antoine","Yanis","Axel","Timothé","Nicolas"],
+    l:["Martin","Bernard","Dubois","Thomas","Robert","Richard","Petit","Durand","Leroy","Moreau","Simon","Laurent","Lefebvre","Michel","David","Bertrand","Roux","Vincent","Fournier","Girard","Bonnet","Lambert","Fontaine","Rousseau","Mercier"]},
+  au2:{f:["Lachlan","Jack","Josh","Mitchell","Cooper","Riley","Liam","Brodie","Harrison","Callum","Jayden","Will"],
+    l:["Smith","Jones","Williams","Brown","Wilson","Taylor","Johnson","White","Martin","Anderson","Thompson","Kelly","Ryan","Walsh","O'Brien","Murphy"]},
+});
 /* full names a draw from these pools would share with a real player (or another well-known person), checked from the
    NHL's players by country and the pools' combinations, Nov 28 2026: a draw that lands on one is read again. Common
    names make a few such men in any league (a real roster has its own "Ryan Murphy"); this keeps the known ones out. */
@@ -2528,14 +2590,24 @@ const NAT_REAL=new Set(["Erik Karlsson","William Karlsson","Elias Pettersson","M
 /* a country's pool(s) (two for Switzerland's languages, a French-Canadian share of Canada) */
 const NAT_POOL_OF={CAN:["ca","ca","ca","qc"],USA:["us"],SWE:["sv"],RUS:["ru"],BLR:["by"],FIN:["fi"],CZE:["cs"],SVK:["sk"],
   SUI:["de","de","fr"],GER:["de"],AUT:["de"],DEN:["da"],NOR:["no"],LAT:["lv"],SLO:["sl"],FRA:["fr"],AUS:["au"]};
+/* the pools a country draws from in this league (a league can map a country its own way: basketball's Canadians and
+   Americans keep the game's own lists, "home") */
+function natPoolsOf(c){ const P=LEAGUE.nat&&LEAGUE.nat.pools; return (P&&P[c])||NAT_POOL_OF[c] }
+/* the pools of the countries in this league's mix (what natOf and a rename read: another league's pools never reach it) */
+function natMixPools(){ const M=LEAGUE.nat; if(!M)return new Set(); if(M._mp)return M._mp; const s=new Set(); M.mix.forEach(x=>(natPoolsOf(x[0])||[]).forEach(k=>s.add(k)));
+  Object.defineProperty(M,"_mp",{value:s,enumerable:false}); return s }
+/* a known real man's full name in this league (hockey's list, and the league's own) */
+function natReal(n){ return NAT_REAL.has(n)||!!(LEAGUE.nat&&LEAGUE.nat.real&&LEAGUE.nat.real.has(n)) }
 let NAT_ENG=0;   // the engine a new career is being made for (newUniverse), before its season sets ENGINE_V
 function natOn(){ return typeof LEAGUE!=="undefined"&&!!LEAGUE.nat&&((NAT_ENG||(typeof ENGINE_V!=="undefined"?ENGINE_V:0))>=LEAGUE.nat.v) }
 function natPickW(list,h){ const T=list.reduce((t,x)=>t+x[1],0); let v=h%T; for(const x of list){ if(v<x[1])return x[0]; v-=x[1] } return list[0][0] }
 /* a new man's name: his country from the league's mix, his name from its pool, all from the two draws by hash */
-function natName(f,l,base){ const h=strHash(f+"/"+l+"/nat"), mix=LEAGUE.nat.mix, c=natPickW(mix,h), P=NAT_POOL_OF[c]||["us"],
-    pool=NAT_POOLS[P[(h>>>3)%P.length]];
+function natName(f,l,base){ const h=strHash(f+"/"+l+"/nat"), mix=LEAGUE.nat.mix, c=natPickW(mix,h), P=natPoolsOf(c)||["us"],
+    pk=P[(h>>>3)%P.length];
+  if(pk==="home")return f+" "+wideLast(f,l,base);   // round 116: the game's own lists (basketball's Americans and Canadians)
+  const pool=NAT_POOLS[pk];
   for(let k=0;;k++){ const h2=strHash(l+"|"+f+"|nm"+(k?"|"+k:"")), n=pool.f[h2%pool.f.length]+" "+pool.l[(h2>>>7)%pool.l.length];
-    if(!NAT_REAL.has(n)||k>=20)return n } }
+    if(!natReal(n)||k>=20)return n } }
 /* which pools a name is in (first name and surname both), read once */
 let NAT_IDX=null;
 function natIdx(){ if(NAT_IDX)return NAT_IDX; NAT_IDX={f:{},l:{}};
@@ -2544,22 +2616,48 @@ function natIdx(){ if(NAT_IDX)return NAT_IDX; NAT_IDX={f:{},l:{}};
 /* a man's country, from his name (null where the league has no mix) */
 function natOf(n){ if(typeof LEAGUE==="undefined"||!LEAGUE.nat||!n)return null; const sp=n.indexOf(" "); if(sp<0)return null;
   const I=natIdx(), F=I.f[n.slice(0,sp)], L=I.l[n.slice(sp+1)], mix=LEAGUE.nat.mix, h=strHash(n+"|c");
-  if(F&&L){ const both=[...F].filter(k=>L.has(k)); if(both.length){ const cs=mix.filter(x=>(NAT_POOL_OF[x[0]]||[]).some(k=>both.indexOf(k)>=0)); if(cs.length)return natPickW(cs,h) } }
+  if(F&&L){ const both=[...F].filter(k=>L.has(k)); if(both.length){ const cs=mix.filter(x=>(natPoolsOf(x[0])||[]).some(k=>both.indexOf(k)>=0)); if(cs.length)return natPickW(cs,h) } }
+  if(LEAGUE.nat.home&&LEAGUE.nat.homeOld)return natPickW(LEAGUE.nat.home,h);   // round 116: a name from the game's own lists is a home name (basketball)
   return null }   // a name from before names by origin: no country shown (one guessed from the hash would contradict him)
 /* a new roster on names by origin: no surname twice (as distinctSurnames does for the old lists), a repeat given
    another surname from his own country's pool, by hash */
 function natDistinct(r){ const seen=new Set(), I=natIdx();
   r.forEach((p,i)=>{ if(!p||!p.n)return; const sp=p.n.indexOf(" "), f=p.n.slice(0,sp); let l=p.n.slice(sp+1);
-    if(seen.has(l)){ const F=I.f[f], L=I.l[l], both=F&&L?[...F].filter(k=>L.has(k)).sort():[], pool=both.length?NAT_POOLS[both[0]].l:null;
-      if(pool){ const h=strHash(p.n+"|"+i); for(let k=0;k<pool.length&&(seen.has(l)||NAT_REAL.has(f+" "+l));k++)l=pool[(h+k)%pool.length]; p.n=f+" "+l } }
+    if(seen.has(l)){ const MP=natMixPools(), F=I.f[f], L=I.l[l], both=F&&L?[...F].filter(k=>L.has(k)&&MP.has(k)).sort():[], pool=both.length?NAT_POOLS[both[0]].l:null;
+      if(pool){ const h=strHash(p.n+"|"+i); for(let k=0;k<pool.length&&(seen.has(l)||natReal(f+" "+l));k++)l=pool[(h+k)%pool.length]; p.n=f+" "+l } }
     seen.add(l) });
   return r }
 /* a man's country code beside his name (engine 28 seasons, a league with a mix) */
 const NAT_NAME={CAN:"Canada",USA:"United States",SWE:"Sweden",RUS:"Russia",BLR:"Belarus",FIN:"Finland",CZE:"Czechia",SVK:"Slovakia",
-  SUI:"Switzerland",GER:"Germany",AUT:"Austria",DEN:"Denmark",NOR:"Norway",LAT:"Latvia",SLO:"Slovenia",FRA:"France",AUS:"Australia"};
+  SUI:"Switzerland",GER:"Germany",AUT:"Austria",DEN:"Denmark",NOR:"Norway",LAT:"Latvia",SLO:"Slovenia",FRA:"France",AUS:"Australia",
+  SRB:"Serbia",CRO:"Croatia",MNE:"Montenegro",BIH:"Bosnia and Herzegovina",CMR:"Cameroon",COD:"DR Congo",SEN:"Senegal",GUI:"Guinea",MLI:"Mali",
+  GBR:"Great Britain",BAH:"Bahamas",JAM:"Jamaica",GRE:"Greece",LTU:"Lithuania",ESP:"Spain",DOM:"Dominican Republic",NGA:"Nigeria",SSD:"South Sudan",
+  BEL:"Belgium",NZL:"New Zealand"};
 function natTag(n){ if(!natOn())return ""; const c=natOf(n); return c?`<span class="nattag" title="${esc(NAT_NAME[c]||c)}">${c}</span>`:"" }
 /* the first names of the surname's pool (a shared name in the league renamed keeps his country) */
-function natFirstPool(n){ const sp=n.indexOf(" "), L=natIdx().l[n.slice(sp+1)]; if(!L)return null; return NAT_POOLS[[...L].sort()[0]].f }
+function natFirstPool(n){ const sp=n.indexOf(" "), MP=natMixPools(), L=natIdx().l[n.slice(sp+1)], K=L?[...L].filter(k=>MP.has(k)).sort():[]; if(!K.length)return null; return NAT_POOLS[K[0]].f }
+/* Names by origin (round 116, engine 29; core 21_nat). The NBA's 2025-26 opening-night rosters: a record 135
+   international players (NBA communications, pr.nba.com/international-players-2025-26-nba-rosters, read Nov 29 2026):
+   Canada 23, France 19, Australia 13, Germany 7, Serbia 6, Cameroon 4, United Kingdom 4, Bahamas, Croatia, DR Congo,
+   Greece, Lithuania and Switzerland 3 each, Belgium, Dominican Republic, Nigeria, Senegal, South Sudan, Spain 2 each and
+   one each from fifteen more. The release gives no roster total: about 530 (30 clubs of 15 plus two-way deals) is our
+   estimate, so the United States about 395. Countries with one man are folded into the nearest pool (Montenegro and
+   Bosnia with Serbia, Guinea and Mali with Senegal, New Zealand with Australia); the rest of the ones are left out.
+   Americans, Canadians, Britons, Bahamians and Jamaicans keep the game's own name lists ("home": an English pool drew real
+   NBA names, George Hill, Joe Johnson, Josh Smith). */
+LEAGUE.nat={v:29, homeOld:true, home:[["USA",395],["CAN",23],["GBR",4],["BAH",3],["JAM",1]],
+  pools:{USA:["home"],CAN:["home"],BAH:["home"],JAM:["home"],FRA:["fr2","fr2","fa"],AUS:["au2"],NZL:["au2"],GER:["de"],SUI:["de","fr2"],
+    SRB:["sr"],CRO:["sr"],MNE:["sr"],BIH:["sr"],CMR:["fa"],COD:["fa"],SEN:["fa"],GUI:["fa"],MLI:["fa"],GBR:["home"],GRE:["el"],LTU:["lt"],
+    ESP:["es"],DOM:["es"],NGA:["ng"],SSD:["ss"],BEL:["fr2"]},
+  mix:[["USA",395],["CAN",23],["FRA",19],["AUS",13],["GER",7],["SRB",6],["CMR",4],["GBR",4],["BAH",3],["CRO",3],["COD",3],["GRE",3],
+       ["LTU",3],["SUI",3],["BEL",2],["DOM",2],["NGA",2],["SEN",2],["SSD",2],["ESP",2],["MNE",1],["BIH",1],["GUI",1],["MLI",1],["NZL",1],["JAM",1]],
+  /* real players' full names these pools can draw (checked against the release's list and well-known names) */
+  real:new Set(["Moritz Wagner","Hugo González","Sergio Rodríguez","Jaime Fernández","Alberto Díaz","Francisco García","Luis Flores",
+    "Moussa Cissé","Pape Sy","Cheikh Diallo","Mamadou Ndiaye","Moussa Sow","Moussa Konaté","Emeka Okafor","Chukwuemeka Okafor","Uche Okafor",
+    "Luka Babić","Aleksandar Petrović","Stefan Marković","Marko Popović","Mateo Kovačić","Ben White","Callum Wilson","Jamal Lewis",
+    "Harry Wilson","Ben Davies","Tom Davies","Jack Harrison","Daniel James","Luke Thomas","Tyler Roberts","Oliver Wood","James Taylor",
+    "Tom Jones","Josh Taylor","Daniel Evans","Joe Wilson","Jordan Henderson","Deng Majok","Garang Deng","Garang Kuol","Majok Deng","Kuol Deng","Evan Fournier","Josh Green",
+    "Jack White","Harry Brown","James Thompson","Lachlan Smith","Will Smith","Jack Smith","Jack Ryan"])};
 /* ============ power ranking: pro football ============ */
 /* No poll. Teams are ranked the way people actually rank them in the pros:
    record first, then how good they look. The core asks any ranking for
@@ -3279,8 +3377,9 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     POS.forEach((_,i)=>{const b=R[BK(i)],c=R[BK(BK(i))]; if(b&&c&&c.r>b.r+1){R[BK(i)]=c;R[BK(BK(i))]=b}});
     R.forEach((p,i)=>{p.i=i%POS.length});
     const c=u.coach[t];
-    u.trueBase[t]=rosterElo(R)+(c.t<=1?ROOKIE_DIP:0)+rng.gauss(0,ROSTER_NOISE*0.6);
-    u.perceived[t]=0.55*elo[t]+0.45*rosterElo(R)+rng.gauss(0,PERCEPT_N*0.6);
+    const rE=rE29(R);   // round 116: on the engine the season will play (the summer that moves an old career to 29 runs on 28)
+    u.trueBase[t]=rE+(c.t<=1?ROOKIE_DIP:0)+rng.gauss(0,ROSTER_NOISE*0.6);
+    u.perceived[t]=0.55*elo[t]+0.45*rE+rng.gauss(0,PERCEPT_N*0.6);
   });
   if(ut&&choices.phil)u.phil=choices.phil;
   NAMES.forEach(t=>u.roster[t].forEach(p=>{ if(p&&p.k&&p.k.dec)p.k.dec=0 }));
@@ -3412,10 +3511,10 @@ LEAGUE.trade={by:"Feb 5"};   // round 83: the deadline, early February
 LEAGUE.text.depthHead="The rotation";
 LEAGUE.reservesHTML=function(my,hurt){
   const R=SEA.roster[my]; if(!R||R.length<=2*POS.length)return "";
-  let h=`<div class="grouphead">The rest of the fifteen</div><div class="note">They play when a man ahead of them at their spot is hurt: the third man takes the backup's minutes. Move one up and he joins the rotation in his place.</div>`;
+  let h=`<div class="grouphead">The rest of the fifteen</div><div class="note">${typeof bbDeep==="function"&&bbDeep(R)?"The end of the bench: a few minutes a night (more when the game's decided), and the backup's minutes when a man ahead of him is hurt. Move one up and he joins the rotation in his place.":"They play when a man ahead of them at their spot is hurt: the third man takes the backup's minutes. Move one up and he joins the rotation in his place."}</div>`;
   h+=POS.map((P,i)=>{ const c=R[BK(BK(i))], b=R[BK(i)]; if(!c)return `<div class="depth"><div class="dpos">${esc(P.p)}</div><div class="dbody"><div class="fnote">Nobody: an injury here goes to a walk-on.</div></div></div>`;
     return `<div class="depth"><div class="dpos">${esc(P.p)}</div><div class="dbody"><div class="prow2 bk">
-      <div class="pmain"><div class="pname sm">${plLink(my,c.n)}${hurt&&hurt[BK(BK(i))]?` <span class="outtag">OUT</span>`:""}</div>
+      <div class="pmain"><div class="pname sm">${plLink(my,c.n)}${natTag(c.n)}${hurt&&hurt[BK(BK(i))]?` <span class="outtag">OUT</span>`:""}</div>
         <div class="psub">${c.p!==P.p?esc(c.p)+" playing "+esc(P.p)+" &middot; ":""}age ${c.age} &middot; ${c.pot>c.r?"ceiling "+c.pot:"at ceiling"} &middot; ${nbaMoney(c.k.sal)}${b?` &middot; ${b.r-c.r>0?(b.r-c.r)+" behind "+esc(b.n):b.r===c.r?"even with "+esc(b.n):"ahead of "+esc(b.n)}`:""}</div></div>
       ${b?`<button class="promo" data-promo="${BK(i)}">Move up</button>`:""}<span class="prate sm">${c.r}</span></div></div></div>` }).join("");
   return h };
@@ -4121,7 +4220,8 @@ const BB_SHK=["sht","fin","ply","reb","pd","id","ath","sta"];
 function bbV11(){ return ENGINE_V>=11 }
 function bbShapeOf(R,H){ const T={}; BB_SHK.forEach(k=>T[k]=0); if(!R||typeof attrOf!=="function")return T;
   const add=(p,m)=>{ if(!p||!(m>0))return; const A=attrOf(p); if(!A)return; const W=ATTRS.w[attrGrp(p)]||{}; BB_SHK.forEach(k=>{ if(A[k]!=null&&W[k])T[k]+=m*W[k]*(A[k]-p.r) }) };
-  POS.forEach((P,i)=>{ const hs=H&&H.has(i), hb=H&&H.has(BK(i));
+  if(bbDeep(R))POS.forEach((P,i)=>bbMen(R,i,H).forEach(o=>add(o.p,P.w*o.s)));   // engine 29: all three by their minutes
+  else POS.forEach((P,i)=>{ const hs=H&&H.has(i), hb=H&&H.has(BK(i));
     if(hs)add(hb?null:R[BK(i)],P.w); else { add(R[i],P.w*(1-BENCH)); if(!hb)add(R[BK(i)],P.w*BENCH) } });
   BB_SHK.forEach(k=>T[k]=Math.round(T[k]*1000)/1000); return T }
 /* the plan's fit (Ian, round 88: the chance moves with it, the plan rows say it): Shooting is realised on threes and
@@ -6723,7 +6823,8 @@ function pxMarket(u,rec,U_CH,dry,nc){
         if(people.has(t)&&paid)push(rep.kept,t,{n:m.pl.n,p:m.pl.p,r:m.pl.r,ask:m.ask}) } });
     // they leave: a starter's backup steps up, and the slots left empty wait for the market
     gone.sort((a,b)=>a.k-b.k).forEach(m=>{ R[m.k]=null });
-    POS.forEach((_,i)=>{ if(!R[i]&&R[BK(i)]){ R[i]=R[BK(i)]; R[BK(i)]=null } });
+    if(R.length>=3*POS.length)POS.forEach((_,i)=>{ const S=[i,BK(i),i+2*POS.length], L=S.map(j=>R[j]).filter(Boolean); S.forEach((j,k)=>R[j]=L[k]||null) });   // round 116 (fifteen): the men behind move up
+    else POS.forEach((_,i)=>{ if(!R[i]&&R[BK(i)]){ R[i]=R[BK(i)]; R[BK(i)]=null } });
     left[t]=Math.round((B[t].two-pay[t])*1000)/1000;
   });
   rep.n=ents.length;
@@ -6764,8 +6865,8 @@ function pxMarket(u,rec,U_CH,dry,nc){
     const w=bids[0], R=RO[w.t];
     bids.filter(b=>b.you&&b!==w).forEach(b=>{ tgt[b.t+"|"+e.key]={n:e.n,p:e.p,got:false,why:`chose ${w.t}`,to:w.t} });
     // he signs: at his position he takes the best spot he beats; seniors (leaving anyway) are passed first
-    const pl=e.pl, i=e.i, C=[R[i],R[BK(i)],pl].filter(Boolean).sort((a,b)=>((a.c||0)>=3)-((b.c||0)>=3)||b.r-a.r);
-    R[i]=C[0]||null; R[BK(i)]=C[1]||null; const out=C[2]||null;
+    const deep=R.length>=3*POS.length, pl=e.pl, i=e.i, C=[R[i],R[BK(i)]].concat(deep?[R[i+2*POS.length]]:[]).concat([pl]).filter(Boolean).sort((a,b)=>((a.c||0)>=3)-((b.c||0)>=3)||b.r-a.r);
+    R[i]=C[0]||null; R[BK(i)]=C[1]||null; if(deep)R[i+2*POS.length]=C[2]||null; const out=C[deep?3:2]||null;   // round 116: fifteen, the end of the bench too
     if(out){ if((out.c||0)>=3)push(rep.grad,w.t,out); else push(rep.out,w.t,{n:out.n,p:out.p,r:out.r,why:"lost his spot to a transfer"}) }
     left[w.t]=Math.round((left[w.t]-w.o)*1000)/1000; nIn[w.t]++; rep.signed++;
     pl.nil=w.o; pl.xf=(pl.xf||0)+1; pl.xfFrom=e.from; pl.xfY=year; delete pl.moC; delete pl.tr;
@@ -6775,9 +6876,10 @@ function pxMarket(u,rec,U_CH,dry,nc){
   });
   // 3. the next man up, from the rest of the roster
   NAMES.forEach(t=>{ const R=RO[t], typ=pxTyp(u,t);
-    POS.forEach((_,i)=>{ if(!R[i]&&R[BK(i)]){ R[i]=R[BK(i)]; R[BK(i)]=null }
-      [i,BK(i)].forEach(k=>{ if(R[k])return; const g=new RNG(strHash(t+"|"+year+"|fill|"+k));
-        const pl=makePlayer(g,typ-g.range(5,13),g.int(3),i); pl.nil=MK().floor; R[k]=pl; push(rep.fills,t,pl.n); if(dry)push(fillP,t,pl) }) });
+    const deep=R.length>=3*POS.length;
+    POS.forEach((_,i)=>{ if(deep){ const S=[i,BK(i),i+2*POS.length], L=S.map(j=>R[j]).filter(Boolean); S.forEach((j,k)=>R[j]=L[k]||null) } else if(!R[i]&&R[BK(i)]){ R[i]=R[BK(i)]; R[BK(i)]=null }
+      (deep?[i,BK(i),i+2*POS.length]:[i,BK(i)]).forEach(k=>{ if(R[k])return; const g=new RNG(strHash(t+"|"+year+"|fill|"+k));
+        const pl=makePlayer(g,typ-g.range(...(k>=2*POS.length?[10,18]:[5,13])),g.int(3),i); pl.nil=MK().floor; R[k]=pl; push(rep.fills,t,pl.n); if(dry)push(fillP,t,pl) }) });   // round 116: the end of the bench filled a step lower
     rep.money[t]={tot:B[t].tot,two:B[t].two,rest:B[t].rest,kept:Math.round(pay[t]*1000)/1000,
       portal:Math.round((B[t].two-pay[t]-left[t])*1000)/1000,left:left[t]};
   });
@@ -13450,7 +13552,7 @@ function rosterView(){
       :"Nobody featured. Tap a starter to feature him."}${F&&S.off?` <span class="planwhy">Featuring resets when the new season starts: pick again then.</span>`:""}</div>`;
   if(typeof linesHTML==="function")h+=linesHTML();   // hockey: lines and ice time
   if(typeof staffRolesHTML==="function")h+=staffRolesHTML();   // baseball: the rotation and the bullpen's roles (round 82)
-  h+=`<div class="grouphead">${typeof hkDeep==="function"&&hkDeep(R)?"First and second at each spot":(LEAGUE.text&&LEAGUE.text.depthHead)||"Two deep"} &middot; starters average ${avg}</div>`;   // round 115: hockey's full squad (the rest below)
+  h+=`<div class="grouphead">${(typeof hkDeep==="function"&&hkDeep(R))||(typeof bbDeep==="function"&&bbDeep(R))?"First and second at each spot":(LEAGUE.text&&LEAGUE.text.depthHead)||"Two deep"} &middot; starters average ${avg}</div>`;   // round 115: hockey's full squad (the rest below)
   if(typeof attrShapeHTML==="function")h+=attrShapeHTML(my);   // round 87: the team's shape
   h+=POS.map((P,i)=>{
     const s=R[i], b=R[BK(i)], inj=hurt[i];
