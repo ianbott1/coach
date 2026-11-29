@@ -30,7 +30,7 @@ g.ev(`newDynasty("Toronto",5,'T'); S.title=false; S.guide=false;`);
 const a=JSON.parse(g.ev(`JSON.stringify((()=>{ const all=[], c={}; let full=true; NAMES.forEach(t=>{ const R=U.roster[t]; if(R.length!==24||R.some(p=>!p))full=false; R.forEach(p=>{ all.push(p.n); const k=natOf(p.n)||"none"; c[k]=(c[k]||0)+1 }) });
   return {engV:U.engV, full, n:all.length, uniq:new Set(all).size, c} })())`));
 console.log('new career:',JSON.stringify(a));
-ok(a.engV===28,'a new career is on engine 28'); ok(a.full,'24 on every roster'); ok(a.uniq===a.n,'no name twice in the league');
+ok(a.engV>=28,'a new career is on engine 28 or later'); ok(a.full,'24 on every roster'); ok(a.uniq===a.n,'no name twice in the league');
 const sh=k=>(a.c[k]||0)/a.n;
 ok(!a.c.none,'every man has a country'); ok(sh('CAN')>0.34&&sh('CAN')<0.50,'Canada about 42% ('+Math.round(sh('CAN')*100)+'%)'); ok(sh('USA')>0.20&&sh('USA')<0.34,'the United States about 28% ('+Math.round(sh('USA')*100)+'%)');
 ok(sh('SWE')>0.05&&sh('SWE')<0.15,'Sweden about 10% ('+Math.round(sh('SWE')*100)+'%)'); ok((a.c.RUS||0)+(a.c.FIN||0)+(a.c.CZE||0)>a.n*0.08,'Russia, Finland and Czechia between them');
@@ -60,7 +60,7 @@ if(fs.existsSync(oldF)){
   const f1=JSON.parse(n.ev(`JSON.stringify((()=>{ let full=true; NAMES.forEach(t=>{ const R=U.roster[t]; if(R.length!==24||R.some(p=>!p))full=false });
     const pays=NAMES.map(t=>payroll(U.roster[t])).sort((x,y)=>x-y); return {engV:U.engV, full, med:Math.round(pays[16]), over:pays.filter(x=>x>LEAGUE.cap+0.05).length} })())`));
   console.log('old save, after its summer:',JSON.stringify(f1));
-  ok(f1.engV===28&&f1.full,'the old career comes onto the full squad and engine 28 at its summer'); ok(f1.over===0,'nobody over the cap after it');
+  ok(f1.engV>=28&&f1.full,'the old career comes onto the full squad and engine 28 at its summer'); ok(f1.over===0,'nobody over the cap after it');
   n.ev(`for(let i=0;i<20;i++)simAdvance();`);
   ok(n.ev(`hkDeep(SEA.roster.Toronto)&&SEA.step>0`),'and plays its next season on the full squad');
 } else console.log('(no old build at',oldF+': the old-save part skipped)');

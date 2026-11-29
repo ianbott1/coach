@@ -92,7 +92,7 @@ Object.assign(NAT_POOLS,{
     l:["Okafor","Okonkwo","Adeyemi","Okoro","Eze","Nwosu","Okeke","Obi","Ogunleye","Balogun","Ibekwe","Ogbonna","Chukwu","Akinola","Bello","Danjuma","Adeleke","Nwachukwu"]},
   gb:{f:["Oliver","Harry","George","Jack","Tom","James","Sam","Josh","Daniel","Callum","Kieran","Jordan","Tyler","Marcus","Jamal","Nathan","Ethan","Luke","Ben","Joe"],
     l:["Smith","Jones","Williams","Taylor","Brown","Davies","Evans","Wilson","Thomas","Roberts","Johnson","Lewis","Walker","Robinson","Wood","Thompson","White","Watson","Jackson","Wright","Green","Harris","Cooper","King","Clarke","Morgan","Hughes","Edwards","Hill","Moore"]},
-  ss:{f:["Deng","Majok","Garang","Akec","Mabior","Chol","Makur","Kuol","Ajak","Mayen"],l:["Deng","Majok","Garang","Chol","Mabior","Kuol","Akot","Mayen","Ajak","Atem"]},
+  ss:{f:["Majok","Garang","Akec","Mabior","Chol","Makur","Ajak","Mayen","Aguer","Bior"],l:["Deng","Majok","Garang","Chol","Mabior","Kuol","Akot","Mayen","Ajak","Atem"]},
   fr2:{f:["Mathis","Killian","Bastien","Théo","Enzo","Hugo","Louis","Nathan","Lucas","Maxime","Clément","Antoine","Yanis","Axel","Timothé","Nicolas"],
     l:["Martin","Bernard","Dubois","Thomas","Robert","Richard","Petit","Durand","Leroy","Moreau","Simon","Laurent","Lefebvre","Michel","David","Bertrand","Roux","Vincent","Fournier","Girard","Bonnet","Lambert","Fontaine","Rousseau","Mercier"]},
   au2:{f:["Lachlan","Jack","Josh","Mitchell","Cooper","Riley","Liam","Brodie","Harrison","Callum","Jayden","Will"],

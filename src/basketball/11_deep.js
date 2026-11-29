@@ -12,12 +12,15 @@ const BB29_ENV=k=>(typeof process!=="undefined"&&process.env&&process.env[k]);
 const BB29_SH=BB29_ENV("BB29_SH")?JSON.parse(BB29_ENV("BB29_SH")):[0.80,0.14,0.06];
 /* the depth reads a league's level lower; put back so programs, the board's targets and the chance stay where they were
    (measured: a fresh league's rosterElo at two and three deep, see ARCHITECTURE) */
-const BB29_OFF=+(BB29_ENV("BB29_OFF")||((typeof LEAGUE!=="undefined"&&LEAGUE.id==="ncaab")?0.37:0.32));   // pros 7.8 Elo, three seeds; college 8.9
+const BB29_OFF=+(BB29_ENV("BB29_OFF")||((typeof LEAGUE!=="undefined"&&LEAGUE.id==="ncaab")?0.15:0.32));   // pros 7.8 Elo, three seeds; college: a fresh league and eight summers on, 1491 and 1525 against ten-man 1491 and 1521
 function bbDeep(R){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=BB29_V&&!!R&&R.length>=BB29_DEPTH*POS.length }
 /* a new roster, or a summer's: build three deep (college; the pros already do) */
 function bbDeepNext(){ return ENGINE_NOW>=BB29_V }
 /* college: a new roster's end of the bench, this far below the program's level (the backups 6-17) */
-const BB29_LO=[12,22];
+const BB29_LO=JSON.parse(BB29_ENV("BB29_LO")||"[9,17]");
+/* college on fifteen signs about half again as many newcomers a year (3.7 against 2.5): each a little lower and the
+   five-star chance in proportion, so a program's class (and its stars) is worth what it was (measured: steady state) */
+const BB29_NC=+(BB29_ENV("BB29_NC")||5), BB29_5S=+(BB29_ENV("BB29_5S")||0.45);   // five-stars 134 in eight seasons (136 on ten); three-deep newcomers otherwise lift the bench
 let BB29_SL=null;
 function bbSlots(i){ if(!BB29_SL){ const P=POS.length; BB29_SL=POS.map((_,s)=>Object.freeze([s,s+P,s+2*P])) } return BB29_SL[i%POS.length] }
 /* the men who play spot i tonight with their share of its minutes: a hurt man out, the next man in; a spot short of
@@ -28,3 +31,6 @@ function bbMen(R,i,H){ const av=bbSlots(i).filter(j=>R&&R[j]&&!(H&&H.has(j))), o
   return out }
 function bbUnitR(R,i,H){ const M=bbMen(R,i,H); return M.length?M.reduce((t,o)=>t+o.s*o.p.r,0):35 }
 function teamRating29(R,H){ let s=0; POS.forEach((P,i)=>{ s+=P.w*bbUnitR(R,i,H) }); return s+BB29_OFF }
+
+/* a summer's strength read on the engine the next season plays (an old career's summer runs on its old engine) */
+function rE29(R){ return atEngine(bbDeepNext()?ENGINE_NOW:ENGINE_V,()=>rosterElo(R)) }

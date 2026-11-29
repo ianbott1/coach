@@ -48,7 +48,8 @@ function rosterElo(roster){return ratingToElo(teamRating(roster))}
 /* Elo cost of losing a starter: his minutes go to the backup, and the
    backup's to whoever is next (a walk-on's worth of drop) */
 function injuryCost(roster,idx){
-  if(bbDeep(roster)){ const s=idx%POS.length; return -POS[s].w*Math.max(1,bbUnitR(roster,s)-bbUnitR(roster,s,new Set([idx])))*R_SLOPE }   // engine 29: the next man in
+  if(bbDeep(roster)){ const s=idx%POS.length, d=bbUnitR(roster,s)-bbUnitR(roster,s,new Set([idx]));   // engine 29: the next man in
+    return -POS[s].w*(idx>=2*POS.length?Math.max(0,d):Math.max(1,d))*R_SLOPE }   // the end of the bench hurt: the backup takes his minutes (no floor)
   const P=POS[idx];
   if(!roster||!roster[BK(idx)])return -P.w*P.drop*R_SLOPE;
   const gap=Math.max(3,roster[idx].r-roster[BK(idx)].r);

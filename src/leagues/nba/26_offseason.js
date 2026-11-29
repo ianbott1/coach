@@ -494,8 +494,9 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     POS.forEach((_,i)=>{const b=R[BK(i)],c=R[BK(BK(i))]; if(b&&c&&c.r>b.r+1){R[BK(i)]=c;R[BK(BK(i))]=b}});
     R.forEach((p,i)=>{p.i=i%POS.length});
     const c=u.coach[t];
-    u.trueBase[t]=rosterElo(R)+(c.t<=1?ROOKIE_DIP:0)+rng.gauss(0,ROSTER_NOISE*0.6);
-    u.perceived[t]=0.55*elo[t]+0.45*rosterElo(R)+rng.gauss(0,PERCEPT_N*0.6);
+    const rE=rE29(R);   // round 116: on the engine the season will play (the summer that moves an old career to 29 runs on 28)
+    u.trueBase[t]=rE+(c.t<=1?ROOKIE_DIP:0)+rng.gauss(0,ROSTER_NOISE*0.6);
+    u.perceived[t]=0.55*elo[t]+0.45*rE+rng.gauss(0,PERCEPT_N*0.6);
   });
   if(ut&&choices.phil)u.phil=choices.phil;
   NAMES.forEach(t=>u.roster[t].forEach(p=>{ if(p&&p.k&&p.k.dec)p.k.dec=0 }));

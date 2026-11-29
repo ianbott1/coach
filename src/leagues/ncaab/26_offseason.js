@@ -50,14 +50,14 @@ function drawNewcomer(rng,C,i){
     const bonus=(!C.focus.pos||C.focus.pos.indexOf(POS[i%POS.length].p)>=0)?C.focus.r:(C.focus.off||0);
     // ten-man rosters: a class has to replace what leaves, so recruits arrive
     // closer to the program's level than in football
-    const np=makePlayer(rng,C.target-rng.range(1,8)+(C.coach.q*0.045)+bonus
+    const np=makePlayer(rng,C.target-rng.range(1,8)-(C.deep?BB29_NC:0)+(C.coach.q*0.045)+bonus
       +(C.coach.rec||0)*0.5+(C.bud?C.bud.recruitBonus:0),cls,i%POS.length);
     if(C.focus.pot)np.pot=Math.min(99,np.pot+C.focus.pot);
     if(C.focus.dev)np.up=C.focus.dev;
     if(cls===0)np.rec=true;
     // a five-star: ready to play now, with a ceiling the NBA will come for.
     // The stronger the program, the likelier it lands one.
-    if(cls===0&&rng.r()<Math.max(0.01,Math.min(0.45,(C.base-66)/40))){
+    if(cls===0&&rng.r()<Math.max(0.01,Math.min(0.45,(C.base-66)/40))*(C.deep?BB29_5S:1)){   // round 116: fifteen bring in about half again as many a year: the class's stars as before
       np.r=Math.round(Math.max(np.r,C.base+rng.gauss(0,3))); np.pot=Math.min(99,Math.round(np.r+16+rng.gauss(0,4)));
       if(typeof eng26==='function'&&eng26())np.r=Math.min(99,np.r);   // engine 26: a five-star at a top program could arrive at 100-101 (test/longrun.js)
       np.star5=true;
@@ -89,7 +89,7 @@ function developRoster(u,t,rng,focus,devMod,bud,featured,staff,board){
   const deep=roster.length>=3*POS.length;
   // a man gone from slot j: the men behind him at his spot move up a place and a newcomer arrives at the end of it
   const upFrom=j=>{ const s=j%POS.length; let k=Math.floor(j/POS.length); for(;k<2;k++)roster[s+k*POS.length]=roster[s+(k+1)*POS.length]; const n=newcomer(s); roster[s+2*POS.length]=n; arriving.push(n) };
-  const C={target:target,coach:coach,focus:focus,bud:bud,base:base};
+  const C={target:target,coach:coach,focus:focus,bud:bud,base:base,deep:deep};
   // the default newcomer is always drawn (the season's own dice); your board may replace him
   const newcomer=(i)=>rbSign(board,t,u.year,i,drawNewcomer(rng,C,i));
   for(let i=0;i<roster.length;i++){
@@ -379,7 +379,7 @@ function offseasonRosters(u,rng,healthy,elo,rec,choices){
       featured:x.featured,starter:x.k<POS.length,car:x.pl.car||null,from:x.pl.from||null,peak:Math.max(x.pl.peak||0,x.r),idx:x.k%POS.length}));
     if(market&&market.grad[t])market.grad[t].forEach(pl=>leavers[t].push({n:pl.n,p:pl.p,r:pl.r,starter:false,
       car:pl.car||null,from:pl.from||null,peak:pl.peak||pl.r,idx:pl.i%POS.length}));
-    u.trueBase[t]=rosterElo(u.roster[t])
+    u.trueBase[t]=rE29(u.roster[t])   // round 116: on the engine the season will play
                  +(c.t<=1?ROOKIE_DIP:0)
                  +rng.gauss(0,ROSTER_NOISE);
     u.perceived[t]=0.58*elo[t]+0.42*u.program[t]+rng.gauss(0,PERCEPT_N);
@@ -390,10 +390,10 @@ function offseasonRosters(u,rng,healthy,elo,rec,choices){
 
   /* The transfer portal: players move between programs. */
   const portalReport={}, preElo={};
-  NAMES.forEach(t=>preElo[t]=rosterElo(u.roster[t]));
+  NAMES.forEach(t=>preElo[t]=rE29(u.roster[t]));
   const touched=market?new Set():runPortal(u,rng,entrants,U_CH,portalReport);
   // strength moves by exactly what the portal changed (the rest, noise included, stays)
-  touched.forEach(t=>{u.trueBase[t]+=rosterElo(u.roster[t])-preElo[t]});
+  touched.forEach(t=>{u.trueBase[t]+=rE29(u.roster[t])-preElo[t]});
 
   /* Draft night: everyone who left the college game gets sorted out. */
   const draftResult=runDraft(u,rng,u.year,leavers);

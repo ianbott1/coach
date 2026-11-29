@@ -5,10 +5,11 @@
    one each from fifteen more. The release gives no roster total: about 530 (30 clubs of 15 plus two-way deals) is our
    estimate, so the United States about 395. Countries with one man are folded into the nearest pool (Montenegro and
    Bosnia with Serbia, Guinea and Mali with Senegal, New Zealand with Australia); the rest of the ones are left out.
-   Americans, Canadians, Bahamians and Jamaicans keep the game's own name lists ("home"). */
-LEAGUE.nat={v:29, homeOld:true, home:[["USA",395],["CAN",23],["BAH",3],["JAM",1]],
+   Americans, Canadians, Britons, Bahamians and Jamaicans keep the game's own name lists ("home": an English pool drew real
+   NBA names, George Hill, Joe Johnson, Josh Smith). */
+LEAGUE.nat={v:29, homeOld:true, home:[["USA",395],["CAN",23],["GBR",4],["BAH",3],["JAM",1]],
   pools:{USA:["home"],CAN:["home"],BAH:["home"],JAM:["home"],FRA:["fr2","fr2","fa"],AUS:["au2"],NZL:["au2"],GER:["de"],SUI:["de","fr2"],
-    SRB:["sr"],CRO:["sr"],MNE:["sr"],BIH:["sr"],CMR:["fa"],COD:["fa"],SEN:["fa"],GUI:["fa"],MLI:["fa"],GBR:["gb"],GRE:["el"],LTU:["lt"],
+    SRB:["sr"],CRO:["sr"],MNE:["sr"],BIH:["sr"],CMR:["fa"],COD:["fa"],SEN:["fa"],GUI:["fa"],MLI:["fa"],GBR:["home"],GRE:["el"],LTU:["lt"],
     ESP:["es"],DOM:["es"],NGA:["ng"],SSD:["ss"],BEL:["fr2"]},
   mix:[["USA",395],["CAN",23],["FRA",19],["AUS",13],["GER",7],["SRB",6],["CMR",4],["GBR",4],["BAH",3],["CRO",3],["COD",3],["GRE",3],
        ["LTU",3],["SUI",3],["BEL",2],["DOM",2],["NGA",2],["SEN",2],["SSD",2],["ESP",2],["MNE",1],["BIH",1],["GUI",1],["MLI",1],["NZL",1],["JAM",1]],
@@ -17,5 +18,5 @@ LEAGUE.nat={v:29, homeOld:true, home:[["USA",395],["CAN",23],["BAH",3],["JAM",1]
     "Moussa Cissé","Pape Sy","Cheikh Diallo","Mamadou Ndiaye","Moussa Sow","Moussa Konaté","Emeka Okafor","Chukwuemeka Okafor","Uche Okafor",
     "Luka Babić","Aleksandar Petrović","Stefan Marković","Marko Popović","Mateo Kovačić","Ben White","Callum Wilson","Jamal Lewis",
     "Harry Wilson","Ben Davies","Tom Davies","Jack Harrison","Daniel James","Luke Thomas","Tyler Roberts","Oliver Wood","James Taylor",
-    "Tom Jones","Josh Taylor","Daniel Evans","Joe Wilson","Jordan Henderson","Deng Majok","Garang Deng","Evan Fournier","Josh Green",
+    "Tom Jones","Josh Taylor","Daniel Evans","Joe Wilson","Jordan Henderson","Deng Majok","Garang Deng","Garang Kuol","Majok Deng","Kuol Deng","Evan Fournier","Josh Green",
     "Jack White","Harry Brown","James Thompson","Lachlan Smith","Will Smith","Jack Smith","Jack Ryan"])};
