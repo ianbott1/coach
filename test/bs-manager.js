@@ -67,6 +67,16 @@ const child=(env,seed)=>new Promise(res=>{ let out=''; const p=spawn(process.exe
     const plain={home:!e.S.home.ans,away:!e.S.away.ans}, seen={};   // starter -> batters faced
     r.drives.forEach(d=>(d.pl||[]).forEach(q=>{ if(q.t!=='pa'||q.ibb)return; const b=A.bsBats(q.nm), t=th[q.p]||A.bsThrows(q.p), c=sp[b+t], w=W[q.o]||0; c.n++; c.w+=w;
       const side=q.s===0?'away':'home', sn=ctx.sp[side]&&ctx.sp[side].n; if(q.p===sn&&plain[side]){ const k=seen[sn]=(seen[sn]||0)+1, j=Math.floor((k-1)/9); if(j<3){ tto[j].n++; tto[j].w+=w } } })) }
+  // round 118: the platoon split pooled over three leagues. A batter's side and a pitcher's hand come from his name, so one
+  // league's split leans on which hand its best men happen to have: right-handed batters' gap read .010 to .029 across six
+  // leagues on round 117's build (seeds 2 to 7), and seed 2 alone went .018 to .007 when baseball's names changed (round 118)
+  for(const sd of (process.env.BSM_PLAT||'3,4').split(',').filter(Boolean).map(Number)){ const B=load({file:FILE,expose:EXPOSE}); B.newDynasty('Seattle',sd,'T');
+    for(let i=0;i<40;i++){ B.SEA.userTeam=null; B.SEA.advance() }
+    for(let gi=0;gi<3000;gi++){ const h=B.NAMES[gi%30], a=B.NAMES[(gi*7+3)%30]; if(a===h)continue; const ctx=B.gameCtx(h,a,B.SEA.year,B.SEA.step);
+      const e=B.makeLiveGame(new B.RNG(5000+gi),1500,1500,'balanced','balanced',{home:false,away:false},false,ctx); e.plog=true;
+      const th={}; ['home','away'].forEach(s2=>(ctx.pen26[s2]||[]).forEach(c=>{ th[c[0]]=c[2]?'L':'R' }));
+      let r; while(!(r=e.next()).done){}
+      r.drives.forEach(d=>(d.pl||[]).forEach(q=>{ if(q.t!=='pa'||q.ibb)return; const c=sp[B.bsBats(q.nm)+(th[q.p]||B.bsThrows(q.p))]; c.n++; c.w+=W[q.o]||0 })) } }
   const wo=c=>c.w/c.n, f3=x=>x.toFixed(3).replace(/^0/,'');
   const gL=wo(sp.LR)-wo(sp.LL), gR=wo(sp.RL)-wo(sp.RR), gS=wo(sp.SR)-wo(sp.SL);
   console.log(`  platoon (${sp.LL.n+sp.LR.n+sp.RL.n+sp.RR.n+sp.SL.n+sp.SR.n} PA): left-handed batters ${f3(wo(sp.LR))} v RHP, ${f3(wo(sp.LL))} v LHP (gap ${f3(gL)}, real .041); right-handed ${f3(wo(sp.RL))} v LHP, ${f3(wo(sp.RR))} v RHP (gap ${f3(gR)}, real .024); switch ${f3(gS)}`);
