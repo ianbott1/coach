@@ -1038,7 +1038,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 }
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="13feb31";
+<script>const BUILD_ID="544c978";
 /* ============ league: college football ============ */
 /* Everything that makes this game college football rather than some other
    league: who plays, how they are grouped, how long the season runs, where
@@ -1872,7 +1872,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||29);   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||30);   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -2147,7 +2147,7 @@ class Talent{
       if(r.r()<INJ_HAZARD*K*rest*IJ.hz*(typeof deployHazard==="function"?deployHazard(t):1)*(typeof sportInjMul==="function"&&typeof SEA!=="undefined"&&SEA&&SEA.talent===this?sportInjMul(t,w):1)){   // soccer (engine 26): a club whose starters were short of condition   // hockey: riding your top players gets more of them hurt
         if(this.roster){
           // pick a starter, weighted toward the positions that take hits
-          const idx=pickInjuredPos(r);
+          let idx=pickInjuredPos(r); if(typeof sportInjSlot==="function")idx=sportInjSlot(this.roster[t],t,idx,w);   // round 117 (soccer, engine 30): which of the unit's starters, by hash (no die)
           const pl=this.roster[t][idx];
           if(!this.inj[t].some(e=>e.idx===idx)){
             const sev=r.r();
@@ -2428,8 +2428,11 @@ function distinctLeague(u){
     const vet=x=>ENGINE_V>=4&&x.p.peak!==undefined?1:0;
     list.sort((a,b)=>(vet(b)-vet(a))||((mine.has(b.t)?1:0)-(mine.has(a.t)?1:0))||((b.p.yrsHere||0)-(a.p.yrsHere||0))||((b.p.age||0)-(a.p.age||0)));
     list.slice(1).forEach(x=>{ const p=x.p, sp=p.n.indexOf(" "), last=sp>0?p.n.slice(sp):"", h=strHash(p.n+"|"+x.t+"|"+x.i);
-      const NF=natOn()&&typeof natFirstPool==="function"?natFirstPool(p.n):null, G=NF||F;   // round 115: a first name from his country's pool
-      for(let k=0;k<G.length;k++){ const n=G[(h+k)%G.length]+last; if(!taken.has(n)&&!(NF&&natReal(n))){ p.n=n; taken.add(n); break } } });
+      const NF=(natOn()||(LEAGUE.nat&&(u.engV||0)>=LEAGUE.nat.v))&&typeof natFirstPool==="function"?natFirstPool(p.n):null, G=NF||F;   // round 115: a first name from his country's pool (round 117: a new career's too, before its season sets the engine)
+      let done=false; for(let k=0;k<G.length;k++){ const n=G[(h+k)%G.length]+last; if(!taken.has(n)&&!(NF&&natReal(n))){ p.n=n; taken.add(n); done=true; break } }
+      // round 117: every first name of that pool taken with his surname (soccer's English pyramid: a common surname): the
+      // other pools that have the surname, then the league's own list
+      if(!done&&NF){ const G2=(typeof natFirstPools==="function"?natFirstPools(p.n):[]).concat(F); for(let k=0;k<G2.length;k++){ const n=G2[(h+k)%G2.length]+last; if(!taken.has(n)&&!natReal(n)){ p.n=n; taken.add(n); break } } } });
   });
 }
 function offseasonCoaching(u,rng,rec,elo,users){
@@ -2754,7 +2757,8 @@ let NAT_ENG=0;   // the engine a new career is being made for (newUniverse), bef
 function natOn(){ return typeof LEAGUE!=="undefined"&&!!LEAGUE.nat&&((NAT_ENG||(typeof ENGINE_V!=="undefined"?ENGINE_V:0))>=LEAGUE.nat.v) }
 function natPickW(list,h){ const T=list.reduce((t,x)=>t+x[1],0); let v=h%T; for(const x of list){ if(v<x[1])return x[0]; v-=x[1] } return list[0][0] }
 /* a new man's name: his country from the league's mix, his name from its pool, all from the two draws by hash */
-function natName(f,l,base){ const h=strHash(f+"/"+l+"/nat"), mix=LEAGUE.nat.mix, c=natPickW(mix,h), P=natPoolsOf(c)||["us"],
+let NAT_LVL=null;   // round 117: the level a new man is made at (soccer: the pyramid's mix by tier, LEAGUE.nat.mixAt)
+function natName(f,l,base){ const h=strHash(f+"/"+l+"/nat"), mix=(LEAGUE.nat.mixAt&&LEAGUE.nat.mixAt())||LEAGUE.nat.mix, c=natPickW(mix,h), P=natPoolsOf(c)||["us"],
     pk=P[(h>>>3)%P.length];
   if(pk==="home")return f+" "+wideLast(f,l,base);   // round 116: the game's own lists (basketball's Americans and Canadians)
   const pool=NAT_POOLS[pk];
@@ -2787,6 +2791,8 @@ const NAT_NAME={CAN:"Canada",USA:"United States",SWE:"Sweden",RUS:"Russia",BLR:"
   BEL:"Belgium",NZL:"New Zealand"};
 function natTag(n){ if(!natOn())return ""; const c=natOf(n); return c?`<span class="nattag" title="${esc(NAT_NAME[c]||c)}">${c}</span>`:"" }
 /* the first names of the surname's pool (a shared name in the league renamed keeps his country) */
+/* the first names of every other pool in the league that has the surname (round 117: a rename when the first pool is used up) */
+function natFirstPools(n){ const sp=n.indexOf(" "), MP=natMixPools(), L=natIdx().l[n.slice(sp+1)], K=L?[...L].filter(k=>MP.has(k)).sort():[]; return [].concat(...K.slice(1).map(k=>NAT_POOLS[k].f)) }
 function natFirstPool(n){ const sp=n.indexOf(" "), MP=natMixPools(), L=natIdx().l[n.slice(sp+1)], K=L?[...L].filter(k=>MP.has(k)).sort():[]; if(!K.length)return null; return NAT_POOLS[K[0]].f }
 /* ============ poll: college football ============ */
 /* The league's ranking. The core asks any ranking for order(), rankMap() and
@@ -13902,7 +13908,7 @@ function WK(){ return LEAGUE.text.week||"week" }
 function injSeason(w){ const left=(SEA&&LEAGUE.weeks)?Math.max(1,LEAGUE.weeks-SEA.step):14; return w>=Math.min(left,LEAGUE.weeks||14) }
 /* an injury's length on a badge: games where a step is a game day (Ian: "Out 10w" in basketball) */
 function outFor(n){ return LEAGUE.daily?`${n} ${n===1?"game":"games"}`:`${n}w` }
-function stepWord(n){ const w=LEAGUE.text.week?"game day":"week"; return n===1?w:w+"s" }
+function stepWord(n){ const w=LEAGUE.text.stepWord||(LEAGUE.text.week?"game day":"week"); return n===1?w:w+(/h$/.test(w)?"es":"s") }   // round 117: soccer's "match" ("game day" is football's: epl-screens)
 /* a career's record: W-D-L where games can be drawn */
 function careerRec(C,team,from,to){ const o=yourOTL(team,from,to); return o!==null?`${C.w}-${C.l-o}-${o}`:LEAGUE.draws?`${C.w}-${C.d||0}-${C.l}`:`${C.w}-${C.l}` }
 /* hockey: your overtime losses, which careers and stops never kept (losses include them; Dynasty
@@ -15051,7 +15057,7 @@ function rosterView(){
       :"Nobody featured. Tap a starter to feature him."}${F&&S.off?` <span class="planwhy">Featuring resets when the new season starts: pick again then.</span>`:""}</div>`;
   if(typeof linesHTML==="function")h+=linesHTML();   // hockey: lines and ice time
   if(typeof staffRolesHTML==="function")h+=staffRolesHTML();   // baseball: the rotation and the bullpen's roles (round 82)
-  h+=`<div class="grouphead">${(typeof hkDeep==="function"&&hkDeep(R))||(typeof bbDeep==="function"&&bbDeep(R))?"First and second at each spot":(LEAGUE.text&&LEAGUE.text.depthHead)||"Two deep"} &middot; starters average ${avg}</div>`;   // round 115: hockey's full squad (the rest below)
+  h+=`<div class="grouphead">${(typeof scDeep==="function"&&scDeep(R))?"First and second in each unit (the team sheet starts the formation's numbers from each)":(typeof hkDeep==="function"&&hkDeep(R))||(typeof bbDeep==="function"&&bbDeep(R))?"First and second at each spot":(LEAGUE.text&&LEAGUE.text.depthHead)||"Two deep"} &middot; starters average ${avg}</div>`;   // round 115: hockey's full squad (the rest below)
   if(typeof attrShapeHTML==="function")h+=attrShapeHTML(my);   // round 87: the team's shape
   h+=POS.map((P,i)=>{
     const s=R[i], b=R[BK(i)], inj=hurt[i];

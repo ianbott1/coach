@@ -1038,7 +1038,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 }
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="e442871";
+<script>const BUILD_ID="8edba2d";
 /* ============ league: English football ============ */
 /* The Premier League (20 clubs, 38 games) and the Championship (24 clubs, 46
    games), with promotion and relegation between them: three down, two up
@@ -1154,7 +1154,7 @@ const LEAGUE={
     tagline:"Build a club. Win the league.",
     gameName:"Soccer Coach", eyebrow:"English",
     site:"Soccer Coach: ianbott1.github.io/coach",
-    week:"weekend",
+    week:"weekend", stepWord:"match",
     tiers:[
       {max:4,   l:"Title challenger", d:"Win the league, or at least finish in the top four.",c:"flag"},
       {max:8,   l:"Europe",           d:"A top-seven finish and a European place.",c:"sod"},
@@ -1275,9 +1275,10 @@ function pickInjuredPos(rng){
 const R_SLOPE=24.3, R_INT=56;
 const ratingToElo=r=>R_INT+R_SLOPE*r;
 const eloToRating=e=>(e-R_INT)/R_SLOPE;
-function playerName(rng){ const f=rng.pick(PNAMES_F), l=rng.pick(PNAMES_L); return f+" "+wideLast(f,l,PNAMES_L) }   // the same two draws; the surname read through a wider list (core 21_names)
+function playerName(rng){ const f=rng.pick(PNAMES_F), l=rng.pick(PNAMES_L); return natOn()?natName(f,l,PNAMES_L):f+" "+wideLast(f,l,PNAMES_L) }   // round 117: names by origin (core 21_nat) once the league has its mix   // the same two draws; the surname read through a wider list (core 21_names)
 const BK=i=>i+POS.length;
 function teamRating(roster){
+  if(scDeep(roster))return teamRating30(roster);   // engine 30: four deep (11_deep)
   let s=0;
   POS.forEach((P,i)=>{const st=roster[i], bk=roster[BK(i)]||st;
     s+=posW(P)*((1-P.bench)*st.r+P.bench*bk.r)});
@@ -1285,6 +1286,7 @@ function teamRating(roster){
 }
 function rosterElo(roster){return ratingToElo(teamRating(roster))}
 function injuryCost(roster,idx){
+  if(scDeep(roster))return injuryCost30(roster,idx);   // engine 30 (11_deep)
   const P=POS[idx];
   if(!roster||!roster[BK(idx)])return -posW(P)*P.drop*R_SLOPE;
   const gap=Math.max(3,roster[idx].r-roster[BK(idx)].r);
@@ -1323,8 +1325,11 @@ const SC_ASSISTED=0.72;
 function scLines26(rng,c,d0){
   const o=c.side==="home"?"away":"home", tm=c.tm, xs=d0.xi0[c.side], star=p=>Math.max(0.5,1+(p.r-60)/20*0.45);
   const len=90+(c.drives.some(d=>d&&d.seg>=SEGS)?30:0), sg={};
-  c.drives.forEach(d=>{ const L=d&&d.sb&&d.sb[c.side]; if(L)L.forEach(u=>{ if(sg[u]==null)sg[u]=d.seg }) });
-  const men=[]; POS.forEach((P,u)=>{ const a=xs[u]?BK(u):u, b=xs[u]?u:BK(u), m1=sg[u]!=null?Math.min(len,sg[u]*5):len;
+  c.drives.forEach(d=>{ const L=d&&d.sb&&d.sb[c.side]; if(L)L.forEach(u=>{ if(!Array.isArray(u)&&sg[u]==null)sg[u]=d.seg }) });
+  const men=[];
+  if(d0.xi0.v===30){ const M=scMinutes30(d0,c.drives,c.side,len);   // engine 30 (round 117): every man on, by his minutes
+    Object.keys(M).map(Number).sort((x,y)=>x-y).forEach(i=>{ const x=M[i], p=c.R[i], m=x.to-x.from; if(p&&m>0)men.push({p:p,i:i,u:x.u,P:POS[x.u].p,min:m,from:x.from,to:x.to}) }) }
+  else POS.forEach((P,u)=>{ const a=xs[u]?BK(u):u, b=xs[u]?u:BK(u), m1=sg[u]!=null?Math.min(len,sg[u]*5):len;
     [[a,m1,0],[b,len-m1,m1]].forEach(([i,m,from])=>{ const p=c.R[i]; if(p&&m>0)men.push({p:p,i:i,u:u,P:P.p,min:m,from:from,to:from+m}) }) });
   const on=men.filter(x=>x.P!=="GK"), L=new Map(); on.forEach(x=>L.set(x.p.n,{goals:0,ast:0,shots:0,min:x.min}));
   const onAt=(x,m)=>x.from<m&&m<=x.to+(x.to>=len?60:0);   // stoppage and a long extra time stay with the man on at the end
@@ -1410,6 +1415,85 @@ const ATTRS={
   plays:()=>ENGINE_V>=12,   // round 89: the attributes play (engine 12)
   train:{Defenders:{groups:["CB","FB"],keys:["tck","pos","hed","pac","pas","sta"]}, Midfield:{groups:["CM","W"],keys:["pas","pac","sta","fin","tck","pos"]}, Attack:{groups:["ST"],keys:["fin","hed","pac","pos","pas"]}, Keepers:{groups:["GK"],keys:["han","pos","pas","sta"]}}
 };
+/* ============ engine 30 (round 117): soccer's full squad ============
+   Ian (Nov 28): real-size squads that play. Until engine 30 a club carried six units (keeper, centre-backs, full-backs,
+   midfield, wide, striker) two deep: a first choice and the man behind him, the engine counting a unit as the first
+   choice for most of the game and the man behind him for the bench share (rotation), and the pitch's eleven filled
+   with "partners" the roster didn't carry. From engine 30 each unit is four deep (slot u + k x 6 is the (k+1)th man in
+   unit u: slots 0-11 keep their meaning, 12-23 are the third and fourth men) and the units are places: a formation
+   starts so many men in each (4-2-3-1: one keeper, two centre-backs, two full-backs, three in midfield, two wide, one
+   striker), the team sheet names all eleven, the men behind them are the bench, and a change brings one of them on for
+   one man. Twenty-four men, two of them call-up keepers (they play only when both ahead of them are hurt); Premier
+   League squads are 25.
+
+   Strength: the unit weights (posW, and the formation's fmW) are as they were; a unit's rating is now the mean of the
+   men it starts, with the bench share (rotation, changes, knocks) on the men behind them. A shape with nobody in a
+   unit (3-5-2's wide men) has its wing-backs there. */
+const SC30_V=30, SC30_DEPTH=4;
+const SC30_ENV=k=>(typeof process!=="undefined"&&process.env&&process.env[k]);
+/* how many each formation starts in each unit (GK, CB, FB, CM, W, ST); the usual (what a rating counts) is 4-2-3-1's,
+   the shape clubs play most (54% of Premier League teams' games in 2024-25: 50_game FORMATIONS) */
+const SC30_N={"4-2-3-1":[1,2,2,3,2,1], "4-3-3":[1,2,2,3,2,1], "4-4-2":[1,2,2,2,2,2], "3-5-2":[1,3,2,3,0,2], "4-1-4-1":[1,2,2,3,2,1]};
+const SC30_NREF=SC30_N["4-2-3-1"];
+const scN=(fm,u)=>((fm&&SC30_N[fm])||SC30_NREF)[u];
+/* the depth reads a league's level a little differently (the second centre-back starts now); put back so the clubs'
+   programs, the board's targets and everything read against them stay where they were (measured: see ARCHITECTURE) */
+const SC30_OFF=+(SC30_ENV("SC30_OFF")||1.73);   /* measured (scratch r117 level.js, steady.js): a fresh league reads 18.0 Elo lower than on twelve
+   men (four seeds), and the summers' fills (a bench place a step below the club's level, where two deep a backup was filled
+   at a starter's) leave it 24 lower again six summers on (twelve men: 1187 fresh, 1209 steady). Put back to the steady
+   state: a fresh league reads about 24 above twelve men's fresh, about where twelve men's first summer takes it. */
+function scDeep(R){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=SC30_V&&!!R&&R.length>=SC30_DEPTH*POS.length }
+/* a new roster, or a summer's: build four deep */
+function scDeepNext(){ return ENGINE_NOW>=SC30_V }
+function scDeepRoster(R){ return !!R&&R.length>=SC30_DEPTH*POS.length }
+let SC30_SL=null;
+function scSlots(u){ if(!SC30_SL){ const P=POS.length; SC30_SL=POS.map((_,s)=>Object.freeze(Array.from({length:SC30_DEPTH},(_,k)=>s+k*P))) } return SC30_SL[u%POS.length] }
+/* the fit men in unit u, in the roster's order (slots) */
+function scFitIn(R,u,H){ return scSlots(u).filter(j=>R&&R[j]&&!(H&&H.has(j))) }
+const scMean=(R,J)=>J.length?J.reduce((t,j)=>t+R[j].r,0)/J.length:null;
+/* a unit's rating as a rating counts it: its first n fit men for most of the game, the next n for the bench share */
+function scUnitR(R,u,H){ const J=scFitIn(R,u,H), n=SC30_NREF[u], P=POS[u]; if(!J.length)return 40;
+  const st=scMean(R,J.slice(0,n)), bn=J.length>n?scMean(R,J.slice(n,2*n)):st;
+  return (1-P.bench)*st+P.bench*bn }
+function teamRating30(R,H){ let s=0; POS.forEach((P,u)=>{ s+=posW(P)*scUnitR(R,u,H) }); return s+SC30_OFF }
+/* a man hurt: what his unit loses (the next man in, the bench behind him); a man on the bench who'd not get a game
+   costs nothing */
+function injuryCost30(R,idx){ const u=idx%POS.length, k=Math.floor(idx/POS.length), d=scUnitR(R,u)-scUnitR(R,u,new Set([idx]));
+  return -posW(POS[u])*(k<SC30_NREF[u]?Math.max(1,d):Math.max(0,d))*R_SLOPE }
+/* the order in a unit, best first (a summer's end) */
+function scSortUnit(R,u){ const S=scSlots(u), o=S.map(j=>R[j]).filter(Boolean).sort((a,b)=>b.r-a.r); S.forEach((j,k)=>R[j]=o[k]||null) }
+/* a man gone from a unit: those behind him move up a place */
+function scUpUnit(R,u){ const S=scSlots(u), L=S.map(j=>R[j]).filter(Boolean); S.forEach((j,k)=>R[j]=L[k]||null) }
+/* a new squad's depth: how far below the club's level the men who start (k < the usual n) and the bench sit, and
+   their ages */
+const SC30_LOST=[0,5], SC30_LOBN=[[6,12],[9,16],[12,19]], SC30_GLO=[[0,0],[8,14],[14,20],[16,22]], SC30_AGES=[19,20,21,22,24,26,28,30,32,33];
+function scLoOf(u,k){ return POS[u].p==="GK"?SC30_GLO[k]:k<SC30_NREF[u]?SC30_LOST:SC30_LOBN[Math.min(2,k-SC30_NREF[u])] }
+/* a summer's filler for a depth place sits near the bottom of the club's level */
+const SC30_FILL=JSON.parse(SC30_ENV("SC30_FILL")||"[6,12]"), SC30_FILL1=JSON.parse(SC30_ENV("SC30_FILL1")||"[3,8]");   // the first man on the bench, then the rest
+/* a summer's strength read on the engine the next season plays (an old career's summer runs on its old engine) */
+function rE30(R){ return atEngine(scDeepNext()?ENGINE_NOW:ENGINE_V,()=>rosterElo(R)) }
+/* the offseason's words for a slot: a starter (in the usual shape) or the bench */
+function scIsStarter(R,j){ return scDeepRoster(R)?Math.floor(j/POS.length)<SC30_NREF[j%POS.length]:j<POS.length }
+/* the man a newcomer at unit u would push off the end (the last of the unit, four deep; the backup, two deep) */
+function scEndOf(R,u){ if(!scDeepRoster(R))return R[BK(u)]; const S=scSlots(u); for(let k=S.length-1;k>=0;k--)if(R[S[k]])return S.filter(j=>R[j]).length>=S.length?R[S[k]]:null; return null }
+/* what a man adds to his unit, by the places he'd take: the starters (the usual shape) for most of the game, the next
+   men for the bench share */
+function scGain30(R,p){ const u=p.i%POS.length, n=SC30_NREF[u], P=POS[u], val=x=>x.r+(x.pot-x.r)*0.25;
+  const lv=L=>{ const v=L.map(val).sort((a,b)=>b-a), st=v.slice(0,n), bn=v.slice(n,2*n), m=a=>a.length?a.reduce((t,x)=>t+x,0)/a.length:0;
+    return (1-P.bench)*m(st)+P.bench*(bn.length?m(bn):m(st)) };
+  const L=scSlots(u).map(j=>R[j]).filter(Boolean), before=L.length?lv(L):0, after=lv(L.concat([p]));
+  // times the unit's starters: a unit's rating is their mean, so a man 10 better than the second centre-back lifts it 5;
+  // counted at his own gap, as two deep counted a new first choice, or clubs valued a star half as much in a unit of two
+  // and let him go unsigned (the league's top 1% fell 4.7 over twenty seasons: test/longrun.js)
+  return Math.max(0,after-before)*POS[u].w*3*n }
+/* in by rating; the last man in the unit drops off (returned; the newcomer himself if he's last) */
+function scPlace30(R,p){ const S=scSlots(p.i), L=S.map(j=>R[j]).filter(Boolean).concat([p]).sort((a,b)=>b.r-a.r);
+  // a man signed or bought this window (keep) isn't pushed out by a later arrival who wasn't: the newcomer goes instead
+  let out=null; if(L.length>S.length){ let k=L.length-1; if(L[k].keep&&!p.keep&&L[k]!==p){ k=L.indexOf(p) } out=L.splice(k,1)[0] }
+  S.forEach((j,k)=>R[j]=L[k]||null); return out===p?p:out }
+/* a knock in unit u (core Talent.advance picks the unit as before): four deep, one of the men the usual shape starts
+   there, by hash (no die moves) */
+function sportInjSlot(R,t,u,w){ if(!scDeep(R))return u; const n=SC30_NREF[u%POS.length]; return u+(strHash(t+"|"+w+"|inj")%n)*POS.length }
 /* ============ storage ============ */
 /* Where saves live. Inside Claude's artifact viewer that is window.storage;
    anywhere else (the published site, a file opened locally) it is the
@@ -1592,7 +1676,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||29);   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||30);   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -1867,7 +1951,7 @@ class Talent{
       if(r.r()<INJ_HAZARD*K*rest*IJ.hz*(typeof deployHazard==="function"?deployHazard(t):1)*(typeof sportInjMul==="function"&&typeof SEA!=="undefined"&&SEA&&SEA.talent===this?sportInjMul(t,w):1)){   // soccer (engine 26): a club whose starters were short of condition   // hockey: riding your top players gets more of them hurt
         if(this.roster){
           // pick a starter, weighted toward the positions that take hits
-          const idx=pickInjuredPos(r);
+          let idx=pickInjuredPos(r); if(typeof sportInjSlot==="function")idx=sportInjSlot(this.roster[t],t,idx,w);   // round 117 (soccer, engine 30): which of the unit's starters, by hash (no die)
           const pl=this.roster[t][idx];
           if(!this.inj[t].some(e=>e.idx===idx)){
             const sev=r.r();
@@ -2148,8 +2232,11 @@ function distinctLeague(u){
     const vet=x=>ENGINE_V>=4&&x.p.peak!==undefined?1:0;
     list.sort((a,b)=>(vet(b)-vet(a))||((mine.has(b.t)?1:0)-(mine.has(a.t)?1:0))||((b.p.yrsHere||0)-(a.p.yrsHere||0))||((b.p.age||0)-(a.p.age||0)));
     list.slice(1).forEach(x=>{ const p=x.p, sp=p.n.indexOf(" "), last=sp>0?p.n.slice(sp):"", h=strHash(p.n+"|"+x.t+"|"+x.i);
-      const NF=natOn()&&typeof natFirstPool==="function"?natFirstPool(p.n):null, G=NF||F;   // round 115: a first name from his country's pool
-      for(let k=0;k<G.length;k++){ const n=G[(h+k)%G.length]+last; if(!taken.has(n)&&!(NF&&natReal(n))){ p.n=n; taken.add(n); break } } });
+      const NF=(natOn()||(LEAGUE.nat&&(u.engV||0)>=LEAGUE.nat.v))&&typeof natFirstPool==="function"?natFirstPool(p.n):null, G=NF||F;   // round 115: a first name from his country's pool (round 117: a new career's too, before its season sets the engine)
+      let done=false; for(let k=0;k<G.length;k++){ const n=G[(h+k)%G.length]+last; if(!taken.has(n)&&!(NF&&natReal(n))){ p.n=n; taken.add(n); done=true; break } }
+      // round 117: every first name of that pool taken with his surname (soccer's English pyramid: a common surname): the
+      // other pools that have the surname, then the league's own list
+      if(!done&&NF){ const G2=(typeof natFirstPools==="function"?natFirstPools(p.n):[]).concat(F); for(let k=0;k<G2.length;k++){ const n=G2[(h+k)%G2.length]+last; if(!taken.has(n)&&!natReal(n)){ p.n=n; taken.add(n); break } } } });
   });
 }
 function offseasonCoaching(u,rng,rec,elo,users){
@@ -2470,7 +2557,8 @@ let NAT_ENG=0;   // the engine a new career is being made for (newUniverse), bef
 function natOn(){ return typeof LEAGUE!=="undefined"&&!!LEAGUE.nat&&((NAT_ENG||(typeof ENGINE_V!=="undefined"?ENGINE_V:0))>=LEAGUE.nat.v) }
 function natPickW(list,h){ const T=list.reduce((t,x)=>t+x[1],0); let v=h%T; for(const x of list){ if(v<x[1])return x[0]; v-=x[1] } return list[0][0] }
 /* a new man's name: his country from the league's mix, his name from its pool, all from the two draws by hash */
-function natName(f,l,base){ const h=strHash(f+"/"+l+"/nat"), mix=LEAGUE.nat.mix, c=natPickW(mix,h), P=natPoolsOf(c)||["us"],
+let NAT_LVL=null;   // round 117: the level a new man is made at (soccer: the pyramid's mix by tier, LEAGUE.nat.mixAt)
+function natName(f,l,base){ const h=strHash(f+"/"+l+"/nat"), mix=(LEAGUE.nat.mixAt&&LEAGUE.nat.mixAt())||LEAGUE.nat.mix, c=natPickW(mix,h), P=natPoolsOf(c)||["us"],
     pk=P[(h>>>3)%P.length];
   if(pk==="home")return f+" "+wideLast(f,l,base);   // round 116: the game's own lists (basketball's Americans and Canadians)
   const pool=NAT_POOLS[pk];
@@ -2503,7 +2591,73 @@ const NAT_NAME={CAN:"Canada",USA:"United States",SWE:"Sweden",RUS:"Russia",BLR:"
   BEL:"Belgium",NZL:"New Zealand"};
 function natTag(n){ if(!natOn())return ""; const c=natOf(n); return c?`<span class="nattag" title="${esc(NAT_NAME[c]||c)}">${c}</span>`:"" }
 /* the first names of the surname's pool (a shared name in the league renamed keeps his country) */
+/* the first names of every other pool in the league that has the surname (round 117: a rename when the first pool is used up) */
+function natFirstPools(n){ const sp=n.indexOf(" "), MP=natMixPools(), L=natIdx().l[n.slice(sp+1)], K=L?[...L].filter(k=>MP.has(k)).sort():[]; return [].concat(...K.slice(1).map(k=>NAT_POOLS[k].f)) }
 function natFirstPool(n){ const sp=n.indexOf(" "), MP=natMixPools(), L=natIdx().l[n.slice(sp+1)], K=L?[...L].filter(k=>MP.has(k)).sort():[]; if(!K.length)return null; return NAT_POOLS[K[0]].f }
+/* Names by origin (round 117, engine 30; core 21_nat). The English pyramid's mix differs by tier: the Premier League's
+   men are about a third English, the National League's nearly all from these islands. So a new man's country is drawn
+   from the mix of the level he's made at (NAT_LVL, his target rating, set by 26_offseason's nflPlayer):
+   - Premier League: English-raised players 35.2% of the minutes in 2025-26 (CIES Football Observatory, "Players origin in
+     the English Premier League", football-observatory.com/Players-origin-in-the-English-Premier-League, read Nov 29
+     2026); the rest in the proportions of every Premier League player since 1992 by nation (premierleague.com/en/news/
+     4353667: France 242, Scotland 218, Ireland 209, Spain 172, Netherlands 155, Wales 135, Brazil 125, Portugal 96, Italy,
+     Denmark and Argentina 87, Germany 82 ...).
+   - Championship, League One, League Two: FBref's 2024-25 nationality tables (fbref.com/en/comps/10, 15, 16 .../nations):
+     the Scots, Welsh, Irish and the rest of the world counted, against squads of about thirty a club. FBref lists only
+     some English players, so England's share is the remainder: an estimate (Championship about 35%, League One 64%,
+     League Two 73%).
+   - The National League and below: no table read; about 80% English, an estimate.
+   Surnames are one word (the game's short name is the last word: "de Boer" read as Boer). Countries with no name pool of their own are folded into the nearest (Uruguay and Colombia with Argentina, Belgium with
+   the Netherlands, the Caribbean-born with England: a country is read back from the name's pools, so two countries on one
+   pool share its names by their weights). Real players' names the pools can draw are kept out (real: the best-known ones, Nov 29 2026). With common English
+   names some men will share a name with a real lower-league player, as in any invented pyramid; the list can't hold them all. */
+Object.assign(NAT_POOLS,{
+  en:{f:["Jack","Harry","Oliver","George","Charlie","James","Thomas","William","Joe","Sam","Ben","Tom","Josh","Daniel","Callum","Ryan","Lewis","Matthew","Luke","Adam",
+      "Jake","Connor","Liam","Alfie","Archie","Freddie","Max","Kieran","Jordan","Tyler","Nathan","Ethan","Owen","Reece","Bradley","Jamie","Ashley","Lee","Craig","Scott",
+      "Dominic","Elliot","Kyle","Dean","Mason","Louie","Theo","Toby","Isaac","Jacob","Zak","Kai","Ollie","Rhys","Aaron","Marcus","Jamal","Tyrese","Kane","Ellis"],
+    l:["Smith","Jones","Taylor","Brown","Williams","Wilson","Johnson","Davies","Robinson","Wright","Thompson","Evans","Walker","White","Roberts","Green","Hall","Wood","Jackson","Clarke",
+      "Harris","Lewis","Turner","Martin","Cooper","Hill","Ward","Hughes","Moore","Clark","King","Harrison","Lee","Baker","Morgan","Allen","Edwards","Mitchell","Anderson","Parker",
+      "Young","Bennett","Watson","Kelly","Carter","Phillips","Shaw","Collins","Bailey","Cook","Richardson","Bell","Marshall","Simpson","Ellis","Chapman","Webb","Mason","Holmes","Barker",
+      "Pearson","Lloyd","Hunt","Fletcher","Gray","Dixon","Mills","Atkinson","Burton","Fox","Lawrence","Butler","Hudson","Pearce","Marsh","Holt","Barnes","Field","Rowe","Hart",
+      "Booth","Fisher","Sutton","Gibson","Spencer","Kirby","Lambert","Saunders","Ashton","Bradley","Dawson","Hammond","Gill","Kemp","Lowe","Moss","Nash","Payne","Pratt","Riley",
+      "Sharp","Slater","Stone","Tucker","Walsh","Whitehead","Wilkinson","Yates","Bolton","Bryant","Dennis","Dodd","Fowler","Gardner","Goodwin","Hargreaves","Haynes","Higgins","Holland","Howard",
+      "Jarvis","Kent","Knowles","Lane","Lucas","Marriott","Mellor","Naylor","Norton","Osborne","Palmer","Parsons","Potter","Randall","Rhodes","Sherwood","Stevens","Swift","Thornton","Tyler",
+      "Vickers","Wade","Wainwright","Warren","Waters","Weston","Wheeler","Whitaker","Wilde","Winter","Brooks","Bishop","Coates","Crossley","Dunn","Farrell","Garner","Hewitt","Hopkins","Ingram"]},
+  sco:{f:["Callum","Ross","Scott","Craig","Lewis","Jamie","Kieran","Fraser","Euan","Lewis","Andrew","Ryan","Liam","Kyle","Greg","Stuart","Calum","Murray","Blair","Grant"],
+    l:["McGregor","McLean","Robertson","Campbell","Stewart","Paterson","Ross","Fraser","Hamilton","Graham","Kerr","Cameron","McKenzie","Murray","Reid","Sinclair","Ferguson","Henderson","MacLeod","Crawford",
+      "Docherty","McAllister","McKay","Gilmour","Dougall","Lindsay","McPhail","Cunningham","Baird","Munro"]},
+  wal:{f:["Rhys","Dylan","Gareth","Owen","Ieuan","Gethin","Cai","Dafydd","Aled","Ryan","Lewis","Joe","Tom","Ben","Jac","Iwan","Tomos","Elis"],
+    l:["Jones","Davies","Williams","Evans","Thomas","Roberts","Hughes","Lewis","Morgan","Griffiths","Owen","Jenkins","Price","Lloyd","Rees","Powell","Morris","Pritchard","Vaughan","Parry",
+      "Howells","Bevan","Prosser","Llewellyn","Probert","Watkins","Gwynne","Pugh","Bowen","Meredith"]},
+  ie:{f:["Sean","Conor","Cian","Darragh","Eoin","Ciaran","Niall","Shane","Padraig","Ronan","Aidan","Dylan","Oisin","Fionn","Killian","Cathal","Declan","Kevin","Mark","Gavin"],
+    l:["Murphy","Kelly","O'Brien","Byrne","Ryan","O'Connor","Doyle","McCarthy","Gallagher","Kennedy","Lynch","Quinn","Brennan","Boyle","Dunne","Nolan","Keane","Hegarty","Flanagan","Cullen",
+      "Moran","Fitzgerald","O'Neill","Kavanagh","Daly","Duffy","Whelan","Sheridan","Mulligan","Corcoran"]},
+  pt:{f:["João","Pedro","Tiago","Rafael","Gonçalo","Diogo","Bruno","Rui","André","Miguel","Lucas","Gabriel","Matheus","Felipe","Vinícius","Thiago","Rodrigo","Gustavo","Caio","Danilo","Igor","Renan"],
+    l:["Silva","Santos","Ferreira","Pereira","Oliveira","Costa","Rodrigues","Martins","Sousa","Carvalho","Almeida","Lopes","Gomes","Ribeiro","Moreira","Teixeira","Barbosa","Cardoso","Rocha","Monteiro","Nunes","Batista","Freitas","Araújo","Correia","Pinto"]},
+  nl:{f:["Daan","Bram","Thijs","Lars","Ruben","Sem","Jesse","Stijn","Niels","Jordy","Bart","Joris","Teun","Wout","Milan","Koen","Sven","Jelle"],
+    l:["Jansen","Bakker","Visser","Smit","Meijer","Mulder","Bos","Vos","Peters","Hendriks","Dekker","Brouwer","Dijkstra","Janssens","Maes","Claes","Wouters","Kuipers","Vermeulen","Willems","Koster","Prins","Huisman","Kok","Veenstra","Postma","Scholten"]},
+  it:{f:["Lorenzo","Matteo","Alessandro","Andrea","Federico","Riccardo","Davide","Simone","Luca","Marco","Giacomo","Tommaso","Nicolò","Pietro","Gabriele","Filippo"],
+    l:["Rossi","Russo","Ferrari","Esposito","Bianchi","Romano","Colombo","Ricci","Marino","Greco","Bruno","Gallo","Conti","Fabbri","Mancini","Costa","Giordano","Rizzo","Lombardi","Moretti","Barbieri","Fontana"]}
+});
+LEAGUE.nat={v:30,
+  pools:{ENG:["en"],SCO:["sco"],WAL:["wal"],IRL:["ie"],NIR:["ie"],FRA:["fr2"],ESP:["es"],ARG:["es"],BRA:["pt"],POR:["pt"],NED:["nl"],
+    GER:["de"],AUT:["de"],SUI:["de","fr2"],DEN:["da"],NOR:["no"],SWE:["sv"],ITA:["it"],NGA:["ng"],GHA:["ng"],SEN:["fa"],CIV:["fa"],CMR:["fa"],COD:["fa"],MLI:["fa"],
+    SRB:["sr"],CRO:["sr"],USA:["us"],AUS:["au2"],NZL:["au2"]},
+  /* by tier (weights a hundred): see above */
+  tiers:{
+    PL:[["ENG",36],["SCO",2],["WAL",2],["IRL",2],["FRA",7],["ESP",6],["BRA",6],["POR",5],["NED",7],["ARG",4],["GER",3],["DEN",3],["NOR",2],["SWE",2],["ITA",2],["NGA",2],["SEN",2],["GHA",1],["CIV",1],["CMR",1],["SRB",1],["CRO",1],["USA",1],["AUS",1]],
+    CH:[["ENG",37],["SCO",6],["WAL",7],["IRL",9],["NIR",3],["NED",6],["FRA",4],["DEN",3],["AUS",3],["NOR",2],["USA",2],["NGA",2],["SWE",2],["BRA",2],["CIV",2],["ESP",2],["ITA",1],["CRO",1],["POR",1],["GHA",1],["SEN",1],["GER",1],["SRB",1],["CMR",1]],
+    L1:[["ENG",66],["SCO",6],["WAL",4],["IRL",5],["NIR",3],["AUS",2],["NGA",2],["USA",1],["SWE",1],["POR",1],["GHA",1],["COD",1],["CIV",1],["FRA",1],["NED",2],["NOR",1],["DEN",1],["SEN",1]],
+    L2:[["ENG",77],["IRL",7],["WAL",6],["SCO",3],["NIR",2],["NGA",1],["GHA",1],["CMR",1],["USA",1],["FRA",1]],
+    NL:[["ENG",82],["IRL",5],["WAL",5],["SCO",3],["NIR",2],["NGA",1],["FRA",1],["SEN",1]]},
+  /* a level (rating) to its tier's mix: the tiers' clubs sit about PL 68, Championship 55, League One 50, League Two 45,
+     National League 39 */
+  mixAt(){ const T=LEAGUE.nat.tiers, r=typeof NAT_LVL==="number"?NAT_LVL:null; if(r==null)return null; return r>=62?T.PL:r>=53?T.CH:r>=48?T.L1:r>=42?T.L2:T.NL },
+  real:new Set(["Kyle Walker", "Ashley Young", "Luke Shaw", "Joe Hart", "Ben White", "Callum Wilson", "Jack Harrison", "Tom Davies", "Harry Wilson", "Joe Allen", "Ben Davies", "Jack Robinson", "Josh King", "Lewis Cook", "Craig Dawson", "Scott Parker", "Ryan Mason", "Dean Smith", "Scott Brown", "Liam Cooper", "Liam Kelly", "Tom Lawrence", "Connor Roberts", "Jamie Ward", "Jordan Rhodes", "Ben Gibson", "Adam Smith", "Callum Robinson", "Lewis Baker", "Jack Hunt", "Liam Moore", "Jack Marriott", "Sam Field", "James Collins", "Tyler Roberts", "Jordan Thompson", "Ben Marshall", "James Wilson", "Kyle Edwards", "Charlie Taylor", "Jack Simpson", "Max Lowe", "Jordan Clark", "Joe Ward", "Ryan Kent", "Jake Cooper", "Ben Thompson", "Tom Holmes", "Liam Walsh", "Ben Pearson", "Harry Chapman", "Jack Payne", "Joe Mason", "Matthew Lowe", "Ryan Taylor", "Jamie Paterson", "Callum McGregor", "Andrew Robertson", "Lewis Ferguson", "Ross Stewart", "Ryan Fraser", "Greg Docherty", "Liam Lindsay", "Calum Paterson", "Liam Henderson", "Euan Henderson", "Scott Robertson", "Grant Hamilton", "Lewis Morgan", "Ryan Kerr", "Gethin Jones", "Rhys Williams", "Ryan Hughes", "Tom Bradshaw", "Lewis Evans", "Dylan Williams", "Rhys Jones", "Shane Duffy", "Kevin Doyle", "Niall Quinn", "Conor Gallagher", "Mark Kennedy", "Kevin Moran", "Eoin Doyle", "Sean Murphy", "Cian Kavanagh", "Mark Byrne", "Gavin Whelan", "André Silva", "Thiago Silva", "Danilo Pereira", "Diogo Costa", "Rui Silva", "André Gomes", "Rafael Silva", "Bruno Costa", "Pedro Santos", "Rafael Santos", "Tiago Gomes", "Miguel Almeida", "João Pereira", "Bruno Alves", "Pedro Martins", "Rui Costa", "Lucas Silva", "Felipe Santos", "Gabriel Silva", "Danilo Barbosa", "Igor Rocha", "Matheus Pereira", "Gustavo Gomes", "Rodrigo Rocha", "Diogo Silva", "João Silva", "Pedro Pereira", "Bruno Moreira", "Rafael Lopes", "Rodrigo Pinto", "Tiago Silva", "Gonçalo Oliveira", "Andrea Conti", "Marco Rossi", "Matteo Ricci", "Lorenzo Colombo", "Andrea Costa", "Luca Rossi", "Andrea Ricci", "Marco Conti", "Federico Ricci", "Davide Moretti", "Alessandro Romano", "Riccardo Marino", "Simone Romano", "Andrea Rossi", "Davide Bianchi", "Sergio Ramos", "Javier Hernández", "Raúl García", "Marcos Alonso", "Víctor Ruiz", "Luis García", "Jorge Molina", "Alberto Moreno", "Javier Martínez", "Diego López", "Sergio Gómez", "Miguel Gutiérrez", "Álvaro Fernández", "Raúl Jiménez", "Pablo Hernández", "Iván Ramos", "Hugo Torres", "Daniel Gómez", "Mario Gil", "Carlos Martínez", "Juan Torres", "Diego Martínez", "Pablo Martín", "Jorge Sánchez", "Álvaro González", "Iván Alonso", "Óscar García", "Javier Fernández", "Luis Hernández", "Ángel Martín", "Ibrahima Konaté", "Ibrahima Diallo", "Aliou Cissé", "Moussa Konaté", "Cheikh Diallo", "Mamadou Diallo", "Moussa Sow", "Pape Cissé", "Moussa Diop", "Ousmane Diallo", "Abdoulaye Diallo", "Pape Sy", "Mamadou Ndiaye", "Moussa Cissé", "Ibrahima Cissé", "Cheikh Ndiaye", "Moussa Traoré", "Mamadou Sow", "Uche Okafor", "Emeka Okafor", "Chidi Okeke", "Tobi Adeyemi", "Obinna Nwosu", "Femi Balogun"])};
+/* the league's mix for natOf (every country any tier draws, at its widest weight) */
+LEAGUE.nat.mix=(()=>{ const m={}; Object.values(LEAGUE.nat.tiers).forEach(L=>L.forEach(([c,w])=>{ m[c]=Math.max(m[c]||0,w) })); return Object.keys(m).map(c=>[c,m[c]]) })();
+Object.assign(NAT_NAME,{ENG:"England",SCO:"Scotland",WAL:"Wales",IRL:"Ireland",NIR:"Northern Ireland",ESP:"Spain",ARG:"Argentina",BRA:"Brazil",POR:"Portugal",NED:"Netherlands",
+  ITA:"Italy",GHA:"Ghana",CIV:"Côte d'Ivoire",JAM:"Jamaica"});
 /* ============ power ranking: pro football ============ */
 /* No poll. Teams are ranked the way people actually rank them in the pros:
    record first, then how good they look. The core asks any ranking for
@@ -2630,14 +2784,15 @@ function nflResignPlan(R,cap){
   exp.sort((a,b)=>R[b].r-R[a].r).forEach(i=>{
     const p=R[i], ask=nflAsk(p.r,p.p,p.age+1);
     // teams keep their useful players (the pros' bar was 66 for a starter)
-    const worth=(i<POS.length?p.r>=62:p.r>=60&&ask<=12)&&vetOK(p);
+    const st=scIsStarter(R,i);   // round 117 (engine 30): a starter in the usual shape (11_deep); two deep, the first choice
+    const worth=(st?p.r>=62:p.r>=60&&ask<=12)&&vetOK(p);
     keep[i]=worth&&pay+ask<=cap-ROOKIE_ROOM;
     // why, from the same rule (the screen's reason used to be a fixed string)
-    RESIGN_WHY[i]=keep[i]?(i<POS.length?"a starter worth what he's asking":"useful depth at a fair price")
+    RESIGN_WHY[i]=keep[i]?(st?"a starter worth what he's asking":"useful depth at a fair price")
       :!vetOK(p)?`his age: ${p.age+1} next season`
-      :i<POS.length&&p.r<62?`rated ${p.r}: below what the staff want in a starter`
-      :i>=POS.length&&p.r<60?`rated ${p.r}: not enough to keep as a backup`
-      :i>=POS.length&&ask>12?`asking ${money2(ask)}: too much for a backup`
+      :st&&p.r<62?`rated ${p.r}: below what the staff want in a starter`
+      :!st&&p.r<60?`rated ${p.r}: not enough to keep as a backup`
+      :!st&&ask>12?`asking ${money2(ask)}: too much for a backup`
       :`no room under the wage budget for his ${money2(ask)} ask`;           // within the club's budget
     if(keep[i])pay+=ask;
   });
@@ -2651,7 +2806,8 @@ function nflPlayer(rng,target,age,posIdx){
   const r=Math.round(Math.max(20,Math.min(97,rng.gauss(target+ageAdj,5))));   // the pyramid runs low
   const room=a<=23?rng.gauss(9,4):a<=25?rng.gauss(5,3):a<=27?rng.gauss(2,1.5):0;
   const pot=Math.round(Math.max(r,Math.min(99,r+room)));
-  return {n:playerName(rng),p:P,i:posIdx,c:age,age:age,r:r,pot:pot,hz:0,prod:0,st:0,
+  NAT_LVL=target; const n=playerName(rng); NAT_LVL=null;   // round 117: his country from the mix of the level he's made at (21_natmix)
+  return {n:n,p:P,i:posIdx,c:age,age:age,r:r,pot:pot,hz:0,prod:0,st:0,
           k:{sal:nflAsk(r,P,age),yrs:1+rng.int(nflYears(age,P))}};
 }
 
@@ -2664,10 +2820,17 @@ function nflRoster(rng,programElo){
     b.r=Math.min(b.r,r[i].r); b.k.sal=nflAsk(b.r,b.p,b.age);
     r.push(b);
   });
+  // round 117 (engine 30): four deep (11_deep). A unit that starts two or three in the usual shape has its second and
+  // third men near the club's level (the old backup is the second centre-back now); the bench below them
+  if(scDeepNext()){
+    POS.forEach((_,i)=>{ if(SC30_NREF[i]>=2){ const lo=scLoOf(i,1); r[BK(i)].r=Math.round(Math.max(20,Math.min(97,rng.gauss(target-rng.range(lo[0],lo[1]),3)))); r[BK(i)].pot=Math.max(r[BK(i)].pot,r[BK(i)].r); r[BK(i)].k.sal=nflAsk(r[BK(i)].r,r[BK(i)].p,r[BK(i)].age) } });
+    for(let k=2;k<SC30_DEPTH;k++)POS.forEach((_,i)=>{ const lo=scLoOf(i,k), d=nflPlayer(rng,target-rng.range(lo[0],lo[1]),rng.pick(SC30_AGES),i);
+      d.k.sal=nflAsk(d.r,d.p,d.age); r.push(d) });
+    POS.forEach((_,i)=>scSortUnit(r,i)) }
   // nobody starts over the cap
   const pay=payroll(r);
   if(pay>NFL_CAP*0.94){const f=NFL_CAP*0.94/pay; r.forEach(p=>p.k.sal=Math.round(p.k.sal*f*10)/10)}
-  return distinctSurnames(r);   // round 49: no surname twice on a new roster (core 21_names)
+  return natOn()?natDistinct(r):distinctSurnames(r);   // round 49: no surname twice on a new roster (core 21_names)
 }
 
 /* the draft: worst regular season first; playoff teams after, by the round
@@ -2801,7 +2964,8 @@ function nflApplyTrade(u,myTeam,T,rep,leave,pool){
   [[mine,get,myTeam],[theirs,give,tt]].forEach(([R,p,t])=>{
     p.yrsHere=0; p.joined=u.year+1; p.keep=true;
     const i=POS.findIndex(P=>P.p===p.p);
-    if(!R[i]){R[i]=p} else if(!R[BK(i)]){ if(p.r>R[i].r){R[BK(i)]=R[i];R[i]=p}else R[BK(i)]=p }
+    if(scDeepRoster(R)){ scUpUnit(R,i); const out=nflPlace(R,p); if(out){rep.released[t].push({n:out.n,p:out.p,r:out.r,sal:(out.k&&out.k.sal)||0}); if(out.r>=58){out.from=t;pool.push(out)} else leave(t,out,"released")} }   // engine 30: in by rating
+    else if(!R[i]){R[i]=p} else if(!R[BK(i)]){ if(p.r>R[i].r){R[BK(i)]=R[i];R[i]=p}else R[BK(i)]=p }
     else { const out=nflPlace(R,p); if(out){rep.released[t].push({n:out.n,p:out.p,r:out.r,sal:(out.k&&out.k.sal)||0}); if(out.r>=58){out.from=t;pool.push(out)} else leave(t,out,"released")} }
   });
   rep.trade[myTeam]={done:true,gave:give.n,gp:give.p,got:get.n,qp:get.p,r:get.r,with:tt};
@@ -2810,6 +2974,7 @@ const rookieSal=o=>0.95;                     // entry-level deals, ~$950K
 
 /* what a player adds at his spot: over the backup, or over the starter */
 function nflGain(roster,p){
+  if(scDeepRoster(roster))return scGain30(roster,p);   // round 117 (engine 30): what he adds to his unit's places
   const s=roster[p.i], b=roster[BK(p.i)], w=POS[p.i].w;
   const val=x=>x?x.r+(x.pot-x.r)*0.25:0;
   if(!s)return val(p)*w*3;
@@ -2819,6 +2984,7 @@ function nflGain(roster,p){
 /* put a player in: he starts or backs up by rating; whoever drops off is returned */
 function nflPlace(roster,p){
   p.i=POS.findIndex(P=>P.p===p.p);
+  if(scDeepRoster(roster)){ const out=scPlace30(roster,p); return out }   // round 117 (engine 30): in by rating, the last in the unit drops off
   const s=roster[p.i], b=roster[BK(p.i)];
   let out=null;
   // a backup signed or bought this window (keep) isn't pushed out by a later arrival who wasn't: the
@@ -2860,6 +3026,9 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     u.moved={year:u.year,moves:move};
     syncConf(u);
   }
+  // round 117: four deep from the summer that starts an engine 30 season (an old career fills here; 11_deep)
+  if(scDeepNext())NAMES.forEach(t=>{ const R=u.roster[t]; if(R)while(R.length<SC30_DEPTH*POS.length)R.push(null) });
+  NAT_ENG=scDeepNext()?ENGINE_NOW:0;   // the men this summer brings in are named for the season they'll play (core 21_nat)
   const prog0=Object.assign({},u.program);             // club standing as the summer began: what players judged you by
   const U_CH=choices.users||(choices.userTeam?{[choices.userTeam]:choices}:{});
   const chFor=t=>U_CH[t]||null, ut=choices.userTeam;
@@ -2935,6 +3104,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       if(rng.r()<odds+(p.r<55&&a>=29?0.3:0)){R[i]=null;rep.retired[t].push({n:p.n,p:p.p,age:p.age,r:p.r,sal:(p.k&&p.k.sal)||0});leave(t,p,"retired")}
     });
     // a starter's empty spot goes to his backup first
+    if(scDeepRoster(R))POS.forEach((_,i)=>scUpUnit(R,i)); else
     POS.forEach((_,i)=>{if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}});
     const d=u.program[t]-before;
     if(d>30)risers.push([t,Math.round(d)]); if(d<-30)fallers.push([t,Math.round(d)]);
@@ -2943,12 +3113,12 @@ function nflRun(u,rng,healthy,elo,rec,choices){
   // agreed trades go through now: after contracts and aging, before the draft
   rep.trade={};
   Object.keys(U_CH).forEach(t=>{const ch=U_CH[t]; if(ch&&ch.trade)nflApplyTrade(u,t,ch.trade,rep,leave,pool)});
-  NAMES.forEach(t=>POS.forEach((_,i)=>{const R=u.roster[t]; if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}}));
+  NAMES.forEach(t=>POS.forEach((_,i)=>{const R=u.roster[t]; if(scDeepRoster(R)){ scUpUnit(R,i); return } if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}}));
 
   // the transfer window: your sales, then your bids (27_transfers.js)
   rep.transfers={};
   Object.keys(U_CH).forEach(t=>{ if(u.roster[t])tWindow(u,t,U_CH[t]||{},rep,pool,leave,prog0) });
-  NAMES.forEach(t=>POS.forEach((_,i)=>{const R=u.roster[t]; if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}}));
+  NAMES.forEach(t=>POS.forEach((_,i)=>{const R=u.roster[t]; if(scDeepRoster(R)){ scUpUnit(R,i); return } if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}}));
 
   // 4. the academy: English football has no draft. Each club brings through
   // one or two youngsters (17-19), better at bigger clubs; they join as
@@ -2959,7 +3129,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     for(let k=0;k<n;k++){
       const i=rng.int(POS.length), p=nflPlayer(rng,base-rng.range(6,12),17+rng.int(3),i);
       p.pot=Math.min(99,Math.round(p.r+rng.range(8,20))); p.k={sal:0.5,yrs:3}; p.joined=u.year+1; p.academy=true;
-      const made=nflGain(R,p)>0.6||!R[p.i]||!R[BK(p.i)];
+      const made=nflGain(R,p)>0.6||(scDeepRoster(R)?scSlots(p.i).some(j=>!R[j]):!R[p.i]||!R[BK(p.i)]);
       if(made){const out=nflPlace(R,p); if(out){rep.released[t].push({n:out.n,p:out.p,r:out.r,why:"academy",sal:(out.k&&out.k.sal)||0});
         if(out.r>=58){out.from=t;pool.push(out)} else leave(t,out,"released")}}
       rep.drafted[t].push({n:p.n,p:p.p,r:p.r,pot:p.pot,from:"the academy",made:made});
@@ -2972,7 +3142,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     const R=u.roster[t];
     while(payroll(R)>budgetOf(u,t)){
       let wi=-1,wv=-1;
-      R.forEach((p,i)=>{if(!p||i<POS.length||p.keep)return; const v=p.k.sal/Math.max(1,p.r-45); if(v>wv){wv=v;wi=i}});   // not one you just signed
+      R.forEach((p,i)=>{if(!p||scIsStarter(R,i)||p.keep)return; const v=p.k.sal/Math.max(1,p.r-45); if(v>wv){wv=v;wi=i}});   // not one you just signed
       if(wi<0){ // only starters left over: the most overpaid starter goes
         R.forEach((p,i)=>{if(!p)return; const v=p.k.sal/Math.max(1,p.r-45); if(v>wv){wv=v;wi=i}})}
       const out=R[wi]; R[wi]=null; rep.released[t].push({n:out.n,p:out.p,r:out.r,cap:true,sal:(out.k&&out.k.sal)||0});
@@ -2993,7 +3163,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       const [team,n,pos]=key.split("|");
       if(!p){rep.targets[t].push({n:n,p:pos,from:team,got:false,why:"wasn't on the market (retired or re-signed)"});return}
       const cost=Math.round(p.ask*1.1*10)/10;
-      const bk=R[BK(p.i)];
+      const bk=scEndOf(R,p.i);   // round 117: the last man in his unit (four deep)
       if(bk&&bk.keep){rep.targets[t].push({n:n,p:pos,from:team,got:false,why:`no room at ${pos}: it would cut ${bk.n}, whom you just signed`});return}
       if(payroll(R)+cost>budgetOf(u,t)){rep.targets[t].push({n:n,p:pos,from:team,got:false,why:`wanted ${money(cost)} a year; the wage budget didn't have room`});return}
       p.signed=true; p.k={sal:cost,yrs:nflYears(p.age,p.p)}; p.yrsHere=0; p.joined=u.year+1;
@@ -3020,7 +3190,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       const R=u.roster[t], st=styleOf(t), room=budgetOf(u,t)*limit[st]-payroll(R);
       let best=null,bv=0;
       pool.forEach(p=>{if(p.signed||(eng26()?p.age-age26(p):p.age)>maxAge[st]||p.from===t)return;
-        const bk=R[BK(p.i)]; if(bk&&bk.keep)return;    // would cut a target you just signed
+        const bk=scEndOf(R,p.i); if(bk&&bk.keep)return;    // would cut a target you just signed
         const cost=Math.round(p.ask*(1+Math.max(0,rng.gauss(0.05,0.08)))*(1-orgEdge(u,t)*0.06)*10)/10;
         if(cost>room)return;
         const v=nflGain(R,p)-cost*0.08;
@@ -3045,14 +3215,17 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       // summers National League payrolls ran six times their budgets and the tiers' ratings had closed up (Muse,
       // round 21: "Payroll £7.8M of £0.8M wage budget")
       const lvl=eloToRating(u.program[t]||1500);
-      const p=nflPlayer(rng,lvl-rng.range(2,7),24+rng.int(8),i%POS.length);
-      p.k={sal:nflAsk(p.r,p.p,p.age),yrs:1}; p.joined=u.year+1; R[i]=p;
+      // round 117 (engine 30): a starter's place (the usual shape) at the club's level, as before; a bench place lower
+      const dk=scDeepRoster(R)?Math.floor(i/POS.length)-SC30_NREF[i%POS.length]:-1, lo=dk<0?[2,7]:dk===0?SC30_FILL1:SC30_FILL;
+      const p=nflPlayer(rng,lvl-rng.range(lo[0],lo[1]),24+rng.int(8),i%POS.length);
+      p.k={sal:nflAsk(p.r,p.p,p.age),yrs:dk>0?1+strHash(p.n+"|yrs")%2:1}; p.joined=u.year+1; R[i]=p;   // a bench filler signs for one or two years (by hash: no die)
       rep.filled[t].push({n:p.n,p:p.p,r:p.r});
     }
+    if(scDeepRoster(R))POS.forEach((_,i)=>scSortUnit(R,i)); else
     POS.forEach((_,i)=>{const s=R[i],b=R[BK(i)]; if(b.r>s.r+1){R[i]=b;R[BK(i)]=s}});
     R.forEach((p,i)=>{p.i=i%POS.length});
     const c=u.coach[t];
-    const rE=atEngine(ENGINE_NOW,()=>rosterElo(R));   // round 109: the coming season's engine (posW)
+    const rE=atEngine(ENGINE_NOW,()=>rosterElo(R));   // round 109: the coming season's engine (posW); round 117: four deep on 30
     u.trueBase[t]=rE+(c.t<=1?ROOKIE_DIP:0)+rng.gauss(0,ROSTER_NOISE*0.6);
     u.perceived[t]=0.55*elo[t]+0.45*rE+rng.gauss(0,PERCEPT_N*0.6);
   });
@@ -3060,6 +3233,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
   u.year++;
   risers.sort((a,b)=>b[1]-a[1]); fallers.sort((a,b)=>a[1]-b[1]);
   if(typeof S!=="undefined"&&S)S.lastNbaRep={rep:rep,picks:picks};     // for tests (test/nba-turnover.js)
+  NAT_ENG=0;
   return {risers:risers.slice(0,5),fallers:fallers.slice(0,5),
     draft:{picks:picks}, contracts:rep,
     cap:Object.fromEntries(NAMES.map(t=>[t,Math.round(payroll(u.roster[t])*10)/10]))};
@@ -3250,11 +3424,14 @@ function tMarket(u,my,humans){
     const T=u.roster[t], W=tWilling(u,my,t);
     T.forEach((p,j)=>{
       if(!p||!p.k||p.k.yrs<=1)return;                          // out of contract: a free transfer instead
-      const i=j%POS.length, s=R[i], b=R[BK(i)];
+      const i=j%POS.length, dp=scDeepRoster(R), F=dp?scSlots(i).filter(k=>R[k]):null, n=dp?SC30_NREF[i]:1;
+      // round 117 (engine 30): four deep, "better than your starter" is better than the unit's last starter in the usual
+      // shape, and the backup is the first man on the bench
+      const s=dp?R[F[Math.min(n,F.length)-1]]:R[i], b=dp?(F.length>n?R[F[n]]:null):R[BK(i)];
       const better=s?p.r>=s.r+2:true, depth=b?p.r>=b.r+6&&p.r>=(s?s.r-3:0):false;
       if(!better&&!depth)return;
       out.push({key:tKey(t,p),n:p.n,p:p.p,i:i,team:t,age:p.age,r:p.r,pot:p.pot,
-        fee:tFee(p,j<POS.length), wage:nflAsk(p.r,p.p,p.age), willing:W.ok, why:W.why||"", starter:better});
+        fee:tFee(p,scIsStarter(T,j)), wage:nflAsk(p.r,p.p,p.age), willing:W.ok, why:W.why||"", starter:better});
     });
   });
   return out.sort((a,b)=>(b.r-a.r)||(a.fee-b.fee));
@@ -3268,11 +3445,12 @@ function tOffers(u,my,humans){
     NAMES.forEach(t=>{
       if(t===my||(humans&&humans.indexOf(t)>=0))return;
       if(!tWilling(u,t,my).ok)return;
-      const T=u.roster[t]; if(!(T[i]&&p.r>=T[i].r+3))return;
+      const T=u.roster[t], ls=scDeepRoster(T)?(F=>T[F[Math.min(SC30_NREF[i],F.length)-1]])(scSlots(i).filter(k=>T[k])):T[i];   // round 117: he'd start (four deep: over the unit's last starter)
+      if(!(ls&&p.r>=ls.r+3))return;
       const wage=nflAsk(p.r,p.p,p.age); if(payroll(T)+wage>budgetOf(u,t))return;
       if(!best||(u.program[t]||0)>(u.program[best]||0))best=t;
     });
-    if(best)offers.push({key:tKey(my,p),n:p.n,p:p.p,r:p.r,age:p.age,team:best,fee:Math.round(tFee(p,j<POS.length)*1.1*10)/10,starter:j<POS.length});
+    if(best)offers.push({key:tKey(my,p),n:p.n,p:p.p,r:p.r,age:p.age,team:best,fee:Math.round(tFee(p,scIsStarter(R,j))*1.1*10)/10,starter:scIsStarter(R,j)});
   });
   return offers.sort((a,b)=>b.fee-a.fee).slice(0,3);
 }
@@ -3293,6 +3471,7 @@ function tWindow(u,t,ch,rep,pool,leave,prog){
     leave(t,p,"sold to "+o.team);
     log.push({out:true,n:p.n,p:p.p,r:p.r,to:o.team,fee:o.fee,done:true});
   });
+  if(scDeepRoster(R))POS.forEach((_,i)=>scUpUnit(R,i)); else
   POS.forEach((_,i)=>{if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}});
   (ch.bids||[]).forEach(key=>{
     const [st,n,pos]=key.split("|"), S2=u.roster[st]; const j=S2?S2.findIndex(p=>p&&tKey(st,p)===key):-1;
@@ -3301,12 +3480,12 @@ function tWindow(u,t,ch,rep,pool,leave,prog){
     if(!W.ok){log.push({n:n,p:pos,from:st,done:false,why:W.why});return}
     // round 90: a newcomer pushes his position's backup out, whatever his rating; if that backup was bought this window,
     // the bid doesn't go through and costs nothing (two strikers bought, the first released the same summer: Brentford)
-    { const i=POS.findIndex(P=>P.p===p.p), s0=R[i], b0=R[BK(i)];
+    { const i=POS.findIndex(P=>P.p===p.p), s0=R[i], b0=scEndOf(R,i);
       if(TW_ROOM&&s0&&b0&&b0.keep){log.push({n:n,p:pos,from:st,done:false,why:`no room at ${pos}: it would cut ${b0.n}, whom you just bought`});return} }
-    const T=(ch.bidTerms||{})[key], fee=T?T.fee:tFee(p,j<POS.length), wage=T?T.wage:nflAsk(p.r,p.p,p.age);
+    const T=(ch.bidTerms||{})[key], fee=T?T.fee:tFee(p,scIsStarter(S2,j)), wage=T?T.wage:nflAsk(p.r,p.p,p.age);
     if(fee>kitty){log.push({n:n,p:pos,from:st,done:false,why:`${money(fee)} was more than you had left (${money(kitty)})`});return}
     if(payroll(R)+wage>budgetOf(u,t)){log.push({n:n,p:pos,from:st,done:false,why:`his ${money(wage)} a year wouldn't fit the wage budget`});return}
-    S2[j]=null; if(j<POS.length&&S2[BK(j)]){S2[j]=S2[BK(j)];S2[BK(j)]=null}
+    S2[j]=null; if(scDeepRoster(S2))scUpUnit(S2,j%POS.length); else if(j<POS.length&&S2[BK(j)]){S2[j]=S2[BK(j)];S2[BK(j)]=null}
     kitty-=fee; p.k={sal:wage,yrs:nflYears(p.age,p.p)}; p.yrsHere=0; p.joined=u.year+1; p.keep=true;
     const out=nflPlace(R,p);
     if(out){ rep.released[t].push({n:out.n,p:out.p,r:out.r}); if(out.r>=58){out.from=t;pool.push(out)} else leave(t,out,"released") }
@@ -3474,6 +3653,10 @@ const SC_SUBS=2;   // round 108: the changes a side makes (your assistant's two 
      and clubs playing midweek in Europe keep their league form (CIES for UEFA: 1.74 points a game within five days of
      a European match, 1.74 without), because they rotate. */
 const SC26_V=26;
+/* engine 30 (round 117): with every unit's bench open the computer's planned four always went in, and the fifth on
+   tired legs made 75% of matches end with all five used by one side or both (real 42.5%). At 80' a side ahead keeps its
+   men on unless their legs are going; level or a goal down it makes one (two on tired legs); two down, two */
+const SC30_LEGS80=+((typeof process!=="undefined"&&process.env&&process.env.SC30_LEGS80)||0.6);
 function scV26(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=SC26_V }
 const SC26_ENV=k=>{ const v=typeof process!=="undefined"&&process.env&&process.env[k]; return typeof v==="string"&&v?+v:null };
 const SC26={subs:5, windows:3, ht:9,
@@ -3717,22 +3900,36 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
   st.S.home.app=pickApp("home"); st.S.away.app=pickApp("away");
   // engine 26: the team sheets (no draws). Each side's men on the pitch, its changes and windows, its legs at kick-off
   const XI=scV26()&&ctx.xi&&ctx.xi.home&&ctx.xi.away?ctx.xi:null;
-  if(XI)["home","away"].forEach(sd=>{ const X=st.S[sd], Q=XI[sd];
+  // engine 30 (round 117; 11_deep): the units are places. Each side's men on in each unit are slots (X.on[u] a list), a
+  // change brings one bench man on for one man (55_squad scSub30), and the legs at kick-off are the starters'
+  const D30=!!(XI&&XI.v===30);
+  if(D30)["home","away"].forEach(sd=>{ const X=st.S[sd], Q=XI[sd];
+    X.on=Q.u.map(q=>q.on.slice()); X.chg=Q.u.map(()=>0); X.off=Q.u.map(()=>[]); X.win={}; X.slog=[]; X.on0=X.on.map(a=>a.slice());
+    X.E=scLegsOn30(Q,X.on) });
+  else if(XI)["home","away"].forEach(sd=>{ const X=st.S[sd], Q=XI[sd];
     X.on=Q.u.map(q=>q.av==="b"?1:q.av==="s"?0:(q.on?1:0)); X.chg=Q.u.map(()=>0); X.win={}; X.slog=[]; X.on0=X.on.slice();
     const g=[[0,0],[0,0],[0,0]]; Q.u.forEach((q,u)=>{ if(u===0)return; const w=posW(POS[u]), G=SC26.grp[u]; g[G][0]+=w*scLegs0(X.on[u]?q.cb:q.cs); g[G][1]+=w });
     X.E=g.map(x=>x[1]?x[0]/x[1]:1) });
   const benchMine=sd=>ENGINE_V>=22&&humans[sd]&&st.bench&&st.bench[sd];   // round 108: once you've made a change yourself the bench is yours
-  const xiE=sd=>XI?scXiElo(XI[sd],st.S[sd].on):0;
+  const xiE=sd=>XI?(D30?scXiElo30(XI[sd],st.S[sd].on):scXiElo(XI[sd],st.S[sd].on)):0;
   const GS=typeof GAP_SCALE!=="undefined"?GAP_SCALE:1;
-  const subAv=(sd,u)=>{ const X=st.S[sd], q=XI&&XI[sd].u[u]; return !!(q&&u>0&&q.av==="both"&&!X.chg[u]&&X.subs<SC26.subs&&!st.done) };
+  const subAv=(sd,u)=>{ const X=st.S[sd], q=XI&&XI[sd].u[u]; if(D30)return !!(q&&u>0&&X.subs<SC26.subs&&!st.done&&X.chg[u]<X.on[u].length&&scSub30(q,X.on[u],X.off[u]));
+    return !!(q&&u>0&&q.av==="both"&&!X.chg[u]&&X.subs<SC26.subs&&!st.done) };
   const winAv=sd=>{ const X=st.S[sd], s=st.seg; return s===SC26.ht||!!X.win[s]||Object.keys(X.win).length<SC26.windows+(s>=SEGS?1:0) };
-  const doSub=(sd,u)=>{ const X=st.S[sd], q=XI[sd].u[u], was=X.on[u]; X.on[u]=1-was; X.chg[u]=1; X.subs++; if(st.seg!==SC26.ht)X.win[st.seg]=1;
+  const doSub=(sd,u)=>{ if(D30)return doSub30(sd,u); const X=st.S[sd], q=XI[sd].u[u], was=X.on[u]; X.on[u]=1-was; X.chg[u]=1; X.subs++; if(st.seg!==SC26.ht)X.win[st.seg]=1;
     const G=SC26.grp[u]; X.E[G]+=(scLegs0(X.on[u]?q.cb:q.cs)-X.E[G])*SC26.sh[u]; if(u===1)X.booked=0;
     X.slog.push([st.seg,u]); subMark(sd,G);
     (st.subEv=st.subEv||[]).push({side:sd,k:"sub",u:u,pin:X.on[u]?q.nb:q.ns,pout:X.on[u]?q.ns:q.nb}) };
+  // engine 30: the man off (the least in his legs at kick-off, the lower rated on a tie) for the best man on the bench;
+  // the change freshens its share of the line's legs, as before
+  const doSub30=(sd,u)=>{ const X=st.S[sd], q=XI[sd].u[u], c=scSub30(q,X.on[u],X.off[u]); if(!c)return;
+    X.on[u]=X.on[u].map(j=>j===c.out?c.in:j); X.off[u].push(c.out); X.chg[u]++; X.subs++; if(st.seg!==SC26.ht)X.win[st.seg]=1;
+    const G=SC26.grp[u]; X.E[G]+=(scLegs0(c.ci)-X.E[G])*SC26.sh[u]; if(u===1)X.booked=0;
+    X.slog.push([st.seg,u,c.out,c.in]); subMark(sd,G);
+    (st.subEv=st.subEv||[]).push({side:sd,k:"sub",u:u,pin:c.nin,pout:c.nout}) };
   // the computer's pick (and your assistant's): the line whose legs are lowest, unless the man behind is much worse
   const subPicks=(sd,n)=>{ const X=st.S[sd], Q=XI[sd];
-    return [1,2,3,4,5].filter(u=>subAv(sd,u)).map(u=>{ const q=Q.u[u], dq=X.on[u]?q.s-q.b:q.b-q.s, legs=1-X.E[SC26.grp[u]];
+    return [1,2,3,4,5].filter(u=>subAv(sd,u)).map(u=>{ const q=Q.u[u], c=D30?scSub30(q,X.on[u],X.off[u]):null, dq=D30?c.rin-c.rout:X.on[u]?q.s-q.b:q.b-q.s, legs=1-X.E[SC26.grp[u]];
       return {u:u,dq:dq,legs:legs,v:legs*40+dq} }).filter(c=>c.dq>-SC26.keep||c.legs>0.5).sort((a,b)=>b.v-a.v||a.u-b.u).slice(0,n).map(c=>c.u) };
   const autoSubs=(sd,n)=>{ if(!winAv(sd))return; subPicks(sd,n).forEach(u=>doSub(sd,u)) };
   const queueCall=(side,dp)=>{ if(!humans[side]||st.asked[dp.k+(dp.stage||"")+side])return;
@@ -3838,8 +4035,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
       TA:{home:H.tellAll?Object.assign({},H.tellAll):null,away:A.tellAll?Object.assign({},A.tellAll):null},
       st:{home:[H.sh,H.sot],away:[A.sh,A.sot]}};
     if(ENGINE_V>=22){ d.ap={home:H.app,away:A.app}; d.md={home:m.home,away:m.away}; if(st.subQ&&(st.subQ.home.length||st.subQ.away.length)){ d.sub=st.subQ; st.subQ=null } }   // round 108: how each side is playing and the mode it played the stretch in (the computer's late push or sit too), for the pitch (no draws)   // round 108: how each side is playing, for the pitch (no draws)
-    if(XI){ if(s===0)d.xi0={home:H.on0.slice(),away:A.on0.slice(),fm:{home:XI.home.fm,away:XI.away.fm}};
-      ["home","away"].forEach(sd=>{ const L=st.S[sd].slog.filter(x=>x[0]===s); if(L.length){ d.sb=d.sb||{home:[],away:[]}; d.sb[sd]=L.map(x=>x[1]) } }) }   // engine 26: who started, and the changes as this stretch began (55_squad's minutes)
+    if(XI){ if(s===0){ d.xi0={home:D30?H.on0.map(a=>a.slice()):H.on0.slice(),away:D30?A.on0.map(a=>a.slice()):A.on0.slice(),fm:{home:XI.home.fm,away:XI.away.fm}}; if(D30)d.xi0.v=30 }
+      ["home","away"].forEach(sd=>{ const L=st.S[sd].slog.filter(x=>x[0]===s); if(L.length){ d.sb=d.sb||{home:[],away:[]}; d.sb[sd]=L.map(x=>D30?x.slice(1):x[1]) } }) }   // engine 30: a change is [unit, the man off, the man on] (slots)   // engine 26: who started, and the changes as this stretch began (55_squad's minutes)
     st.drives.push(d); return d;
   };
   const extraTime=()=>{
@@ -3853,7 +4050,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     if(st.h===st.a){ st.so=true; const p=0.5+Math.tanh(e)*SC.penEdge; st.pens=rng.r()<p?"home":"away" }
     if(st.subEv){ st.subEv.forEach(x=>ev.unshift(Object.assign({m:91},x))); st.subEv=null }
     const dE={seg:SEGS,sh:st.h,sa:st.a,ot:1,so:st.so,pens:st.pens||null,h:gH,a:gA,shots:[0,0],pp:[false,false],ev:ev};
-    if(XI)["home","away"].forEach(sd=>{ const L=st.S[sd].slog.filter(x=>x[0]===SEGS); if(L.length){ dE.sb=dE.sb||{home:[],away:[]}; dE.sb[sd]=L.map(x=>x[1]) } });
+    if(XI)["home","away"].forEach(sd=>{ const L=st.S[sd].slog.filter(x=>x[0]===SEGS); if(L.length){ dE.sb=dE.sb||{home:[],away:[]}; dE.sb[sd]=L.map(x=>D30?x.slice(1):x[1]) } });
     st.drives.push(dE);
   };
   // your assistant makes the other change: the most tired unit
@@ -3919,7 +4116,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     if(s===12&&!st.s1){st.s1=true; ["home","away"].forEach(sd=>{ if(!benchMine(sd))assistantSub(sd) }) }
     if(s===14&&!st.s2){st.s2=true; ["home","away"].forEach(sd=>{ if(!benchMine(sd))assistantSub(sd) }) } }
     else if(SC26.auto[s]&&!(st.sA||{})[s]){ (st.sA=st.sA||{})[s]=true; ["home","away"].forEach(sd=>{ if(benchMine(sd))return;
-      const X=st.S[sd], n=SC26.auto[s]+(s===16&&(lead(sd)<0||Math.min(...X.E)<0.55)?1:0); autoSubs(sd,n) }) }
+      const X=st.S[sd], n=D30&&s===16?((lead(sd)<=0||Math.min(...X.E)<SC30_LEGS80?1:0)+(lead(sd)<=-2||(lead(sd)<0&&Math.min(...X.E)<SC30_LEGS80)?1:0)):SC26.auto[s]+(s===16&&(lead(sd)<0||Math.min(...X.E)<0.55)?1:0); autoSubs(sd,n) }) }
     if(SC_FINAL&&s===16&&!st.fn){st.fn=true; ["home","away"].forEach(sd=>{ if(Math.abs(lead(sd))>1)return;
       if(scV18()&&humans[sd]){ const rd=X=>Math.round(Math.max(5,Math.min(95,65-25*scLegsZ(X)+rng.gauss(0,SC18.noise))));   // the staff's read of each back line's legs, 0-100; drawn only for a person's side
         queueCall(sd,finalCall18(lead(sd),st.playoff,{mine:rd(st.S[sd]),theirs:rd(st.S[other(sd)])})) }
@@ -3942,9 +4139,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
   st.windowsLeft=side=>XI?Math.max(0,SC26.windows-Object.keys(st.S[side].win).length):0;
   st.actsFor=function(side){ if(!XI||!humans[side]||st.done)return [];
     const X=st.S[side], Q=XI[side], left=st.subsLeft(side), wl=st.windowsLeft(side), wOk=winAv(side), sn=n=>String(n||"").split(" ").slice(-1)[0];
-    const pk=st.subPick(side), q0=pk!=null?Q.u[pk]:null, hint=benchMine(side)?"":q0?` Your assistant: ${sn(X.on[pk]?q0.ns:q0.nb)} on for ${sn(X.on[pk]?q0.nb:q0.ns)} (${SC_UNITW[pk]}).`:"";
+    const pk=st.subPick(side), q0=pk!=null?Q.u[pk]:null, c0=D30&&q0?scSub30(q0,X.on[pk],X.off[pk]):null;
+    const hint=benchMine(side)?"":c0?` Your assistant: ${sn(c0.nin)} on for ${sn(c0.nout)} (${SC_UNITW[pk]}).`:q0&&!D30?` Your assistant: ${sn(X.on[pk]?q0.ns:q0.nb)} on for ${sn(X.on[pk]?q0.nb:q0.ns)} (${SC_UNITW[pk]}).`:"";
     const grp=`Changes: ${left} of ${SC26.subs} left, ${wl} window${wl===1?"":"s"} (half-time is free).${hint}`;
-    const can=left>0&&wOk, subs=!can?[]:[1,2,3,4,5].filter(u=>Q.u[u].av==="both"&&!X.chg[u]).map(u=>{ const q=Q.u[u], inN=X.on[u]?q.ns:q.nb, outN=X.on[u]?q.nb:q.ns, lg=Math.round(X.E[SC26.grp[u]]*100);
+    const can=left>0&&wOk, subs=!can?[]:[1,2,3,4,5].filter(u=>D30?subAv(side,u):Q.u[u].av==="both"&&!X.chg[u]).map(u=>{ const q=Q.u[u], c=D30?scSub30(q,X.on[u],X.off[u]):null, inN=c?c.nin:X.on[u]?q.ns:q.nb, outN=c?c.nout:X.on[u]?q.nb:q.ns, lg=Math.round(X.E[SC26.grp[u]]*100);
       return {id:"s"+u, l:`${sn(inN)} for ${sn(outN)} (${SC_UNITW[u]}, legs ${lg})`, grp:grp, pend:"On at the next break"} });
     const ag=(subs.length?"":left>0?`No more changes until half-time or a window (${left} left). `:"No changes left. ")+"How we play from here";
     const apps=APPROACH_KEYS.map(k=>({id:"app:"+k, l:SC_APPL[k], on:X.app===k, grp:ag, pend:"From the next five minutes"}));
@@ -4046,6 +4244,7 @@ function scUserFm(t,idx){ const SV=scSaved(), F=SV&&SV.xiFm&&SV.xiFm[t]; let f=n
 function scUserOn(t,idx){ const SV=scSaved(), L=SV&&SV.xiLog&&SV.xiLog[t+"|"+idx]; return L&&Array.isArray(L.on)?L.on:null }
 /* one side's sheet for a game (ctx.xi): the shape, each unit (with on: who starts), the day */
 function scSheet(sea,t,opp,step,half,asAuto){
+  if(scDeep(sea&&sea.roster&&sea.roster[t]))return scSheet30(sea,t,opp,step,half,asAuto);   // engine 30 (round 117)
   const day=scDayOf(step,half), U=scUnits(sea,t,day); if(!U)return null;
   const idx=scIdx(sea.year,step,half), cupLow=!!half&&scTier(opp)>scTier(t);
   const auto=scAutoOn(U,cupLow), mine=asAuto?null:scUserOn(t,idx);
@@ -4056,8 +4255,10 @@ function scSheet(sea,t,opp,step,half,asAuto){
 function scXiCtx(h,a,sea,step){ try{ sea=sea||(typeof SEA!=="undefined"?SEA:null); if(!scV26()||!sea||!sea.roster)return undefined;
   const st=step==null?sea.step:step, hf=st===sea.step&&sea.half?1:0;
   const H=scSheet(sea,h,a,st,hf), A=scSheet(sea,a,h,st,hf); if(!H||!A)return undefined;
-  const strip=X=>({fm:X.fm,u:X.u.map(q=>({s:q.s,b:q.b,ns:q.ns,nb:q.nb,cs:q.cs,cb:q.cb,av:q.av,on:q.on}))});
-  return {home:strip(H),away:strip(A),gf:scGoalF(h,a)} }catch(e){ return undefined } }
+  const strip=X=>X.v===30?{v:30,fm:X.fm,u:X.u.map(q=>({m:q.m.map(x=>({j:x.j,r:x.r,n:x.n,c:x.c})),usual:q.usual,on:q.on.slice()}))}
+    :{fm:X.fm,u:X.u.map(q=>({s:q.s,b:q.b,ns:q.ns,nb:q.nb,cs:q.cs,cb:q.cb,av:q.av,on:q.on}))};
+  if((H.v===30)!==(A.v===30))return undefined;   // one side four deep and the other not: can't happen within a season (both fill at the summer)
+  const o={home:strip(H),away:strip(A),gf:scGoalF(h,a)}; if(H.v===30)o.v=30; return o }catch(e){ return undefined } }
 /* the division's own scoring: the Premier League scores more than the pyramid below it (2024-25: 2.93 goals a game and
    24.5% draws against the Championship's 2.45 and 28.0%, futbol24.com's season statistics), and the engine's one goal
    rate played every division alike (Premier League games 2.7 goals and 29% draws over eight seasons, the Championship
@@ -4072,11 +4273,17 @@ function scRedMan(tm,drives,side,m){ return scPlayer(tm,"CB",5,typeof scOnAt==="
 function scRedSuspend(sea,a,b,drives){ if(typeof ENGINE_V==="undefined"||ENGINE_V<27||!sea||!sea.talent||!sea.roster)return;
   drives.forEach(d=>(d&&d.ev||[]).forEach(e=>{ if(e.k!=="red")return; const t=e.side==="home"?a:b, R=sea.roster[t], n=scRedMan(t,drives,e.side,e.m); if(!R||!n)return;
     const idx=R.findIndex(p=>p&&p.n===n), I=sea.talent.inj[t]; if(idx<0||!I||I.some(x=>x.idx===idx))return;
-    const m=typeof injuryCost==="function"&&idx<POS.length?injuryCost(R,idx):0; I.push({m:m,w:2,k:"suspended",idx:idx,who:n,rating:R[idx].r,susp:true});
+    const m=typeof injuryCost==="function"&&(idx<POS.length||scDeep(R))?injuryCost(R,idx):0; I.push({m:m,w:2,k:"suspended",idx:idx,who:n,rating:R[idx].r,susp:true});   // engine 30: any man on (a starter in a unit of two or three)
     (sea.talent.log[t]=sea.talent.log[t]||[]).push({wk:sea.step||0,kind:"suspension",what:"red card",who:n,mag:Math.round(m),weeks:1}) })) }
 function sportAfterGame(sea,a,b,drives){ if(Array.isArray(drives))scRedSuspend(sea,a,b,drives); if(!scV26()||!sea||!Array.isArray(drives)||!drives.length)return;
   const d0=drives.find(d=>d&&d.xi0); if(!d0)return;
   const w=scWhen(sea), day=scDayOf(w.step,w.half), et=drives.some(d=>d&&d.seg>=SEGS), C=scCndOf(sea);
+  if(d0.xi0.v===30){ [[a,"home"],[b,"away"]].forEach(([t,sd])=>{ const R=sea.roster&&sea.roster[t]; if(!R||!d0.xi0[sd])return;   // engine 30: man by man
+      const len=90+(et?30:0), M=scMinutes30(d0,drives,sd,len), K=C[t]=C[t]||{c:{},k:null}; let kv=0, kw=0;
+      Object.keys(M).forEach(k=>{ const j=+k, x=M[j], p=R[j], m=x.to-x.from; if(!p||!(m>0))return; const c0=scCond(sea,t,p,day), u=x.u;
+        if(x.start&&u>0){ const wt=posW(POS[u])/Math.max(1,d0.xi0[sd][u].length); kv+=wt*c0; kw+=wt }
+        K.c[p.n]=[Math.max(SC_CND.floor,c0-SC_CND.drop*m/90*(u===0?SC_CND.gk:1)),day] });
+      if(kw)K.k={w:w.step,half:w.half,v:kv/kw} }); return }
   [[a,"home"],[b,"away"]].forEach(([t,sd])=>{ const R=sea.roster&&sea.roster[t], on0=d0.xi0[sd]; if(!R||!on0)return;
     const at={}; drives.forEach(d=>{ const L=d&&d.sb&&d.sb[sd]; if(L)L.forEach(u=>{ if(at[u]==null)at[u]=d.seg }) });
     const K=C[t]=C[t]||{c:{},k:null}; let kv=0, kw=0;
@@ -4097,18 +4304,24 @@ function scNext(t){ const sea=typeof SEA!=="undefined"?SEA:null; if(!sea)return 
   if(g&&g.week>=sea.step&&(g.home===t||g.away===t))return {step:g.week,half:g.cup?1:0,opp:g.home===t?g.away:g.home};
   return {step:sea.step,half:sea.half?1:0,opp:null} }
 /* kick-off legs, as the engine takes them (50_game): each line's men weighted by their share */
-function scLegsKick(Q){ const g=[[0,0],[0,0],[0,0]]; Q.u.forEach((q,u)=>{ if(u===0)return; const w=posW(POS[u]), G=SC26.grp[u];
+function scLegsKick(Q){ if(Q.v===30)return scLegsOn30(Q,Q.u.map(q=>q.on)); const g=[[0,0],[0,0],[0,0]]; Q.u.forEach((q,u)=>{ if(u===0)return; const w=posW(POS[u]), G=SC26.grp[u];
   g[G][0]+=w*scLegs0(q.on?q.cb:q.cs); g[G][1]+=w }); return g.map(x=>x[1]?x[0]/x[1]:1) }
 /* what tonight's sheet is worth in Elo, for the shown chance: who starts (50_game scXiElo) and the legs they start
    with, against the same squad's first choices fresh. The shape's fit is left out, as a plan's is (clicking through the
    shapes mustn't read out the answer); a backup started does move it. */
-function scSheetElo(Q){ const x=SC_CND.xiP*scXiElo({fm:null,u:Q.u},Q.u.map(q=>q.on?1:0));
+/* engine 30: a man started over the usual is put right less often (a change takes off the man with least in his legs,
+   who needn't be the one rested, and a unit of two or three can't bring them all back): the engine against the card on
+   equal sides (test/sc-manager.js part 4, ENGINE_NOW=30: five units' starters 10 worse, -115 Elo played against 158 at
+   the full rate) */
+const SC30_XIP=+((typeof process!=="undefined"&&process.env&&process.env.SC30_XIP)||0.73);
+function scSheetElo(Q){ const x=(Q.v===30?SC30_XIP:SC_CND.xiP)*(Q.v===30?scXiElo30({fm:null,u:Q.u},Q.u.map(q=>q.on)):scXiElo({fm:null,u:Q.u},Q.u.map(q=>q.on?1:0)));
   const L=scLegsKick(Q), own=0.6*(1-L[2])+0.4*(1-L[1]), opp=0.6*(1-L[0])+0.4*(1-L[1]);
   return x-SC_CND.legsP*(SC.tiredOwn*own+SC.tiredOpp*opp)/SC.edge/(typeof GAP_SCALE!=="undefined"?GAP_SCALE:1) }
 function sportTonightEdge(t){ if(!scV26()||typeof SEA==="undefined"||!SEA||!SEA.roster)return 0;
   try{ const n=scNext(t); const Q=scSheet(SEA,t,n.opp,n.step,n.half); if(!Q)return 0;
     // against the same men fresh, first choices wherever they're fit: what a rating already counts
-    const F={u:Q.u.map(q=>Object.assign({},q,{on:q.av==="b"?1:0,cs:100,cb:100}))};
+    const F=Q.v===30?{v:30,u:Q.u.map(q=>{ const m=q.m.map(x=>Object.assign({},x,{c:100})); return Object.assign({},q,{m:m,on:m.slice(0,SC30_NREF[Q.u.indexOf(q)]).map(x=>x.j)}) })}
+      :{u:Q.u.map(q=>Object.assign({},q,{on:q.av==="b"?1:0,cs:100,cb:100}))};
     return scSheetElo(Q)-scSheetElo(F) }catch(e){ return 0 } }
 /* the next game's card: the team sheet. Your shape (the assistant's is the one your squad suits), and in each unit who
    starts, with both men's ratings and condition; a tap starts the other man for this game. Kept in the save. */
@@ -4119,6 +4332,19 @@ function sportNextExtra(ng,my,step){ try{ if(!scV26()||!SEA||!SEA.roster||my!==S
   const opp=ng.home===my?ng.away:ng.home, half=ng.cup?1:0, Q=scSheet(SEA,my,opp,step,half); if(!Q)return "";
   const sn=n=>esc(String(n||"").split(" ").slice(-1)[0]), cnd=c=>`<span class="lgs${c<90?" low":c<97?" mid":""}">${Math.round(c)}%</span>`;
   const fmB=FM_KEYS.map(k=>`<button class="setbtn" data-scfm="${esc(k)}" aria-pressed="${Q.fm===k}">${esc(k)}</button>`).join("");
+  if(Q.v===30){ const man=x=>`${sn(x.n)} ${x.r} ${cnd(x.c)}`;   // engine 30 (round 117): the eleven by name, the bench behind each unit
+    const rows=Q.u.map((q,u)=>{ if(!q.m.length&&!q.n)return "";
+      const on=q.on.map(j=>q.m.find(x=>x.j===j)).filter(Boolean), bench=q.m.filter(x=>q.on.indexOf(x.j)<0);
+      const btn=on.length?bench.map(x=>`<button class="setbtn" data-scxi30="${u}:${x.j}" style="margin-left:6px">Start ${sn(x.n)}</button>`).join(""):"";
+      const said=q.auto.join()!==q.on.join()?` <span style="color:var(--muted)">Your assistant would start ${q.auto.map(j=>sn((q.m.find(x=>x.j===j)||{}).n)).join(", ")}.</span>`:"";
+      const hurt=q.hurt&&q.hurt.length?` (${q.hurt.map(sn).join(", ")} injured)`:"";
+      return `<div class="nrec"><b>${SC_UNITL[u]}</b> ${on.length?on.map(man).join(", "):u===4?`<span style="color:var(--muted)">none in this shape (the wing-backs are wide)</span>`:"nobody fit"}${bench.length?` <span style="color:var(--muted)">&middot; bench</span> ${bench.map(man).join(", ")}`:""}${hurt}${btn}${said}</div>` }).join("");
+    const rest=Q.u.reduce((t,q)=>t+q.auto.filter(j=>q.m.slice(0,q.n).every(x=>x.j!==j)).length,0);
+    return `<div class="teamsheet"><div class="nlabel" style="margin-top:6px">TEAM SHEET</div>
+      <div class="setrow">${fmB}</div>
+      <div class="fnote">${esc(Q.fm)}: ${esc(FORMATIONS[Q.fm].l)}. It asks most of your ${esc(FORMATIONS[Q.fm].lean)}.${Q.afm!==Q.fm?` Your assistant would play ${esc(Q.afm)}.`:" Your assistant's pick too."}</div>
+      ${rows}
+      <div class="fnote">Start a man from the bench and he takes the place of the starter with least in his legs. Condition: what each man has in his legs at kick-off. Ninety minutes take about a quarter of it and a day gives back 7, so a week puts everyone back to full; two games in four days doesn't, and a side whose starters are short of it picks up more knocks.${rest?` Your assistant rests ${rest===1?"one man":rest+" men"} for this one.`:""}</div></div>` }
   const rows=Q.u.map((q,u)=>{ if(q.s==null)return "";
     const a=`${sn(q.ns)} ${q.s} ${cnd(q.cs)}`, b=q.nb?`${sn(q.nb)} ${q.b} ${cnd(q.cb)}`:"";
     const hurt=q.av==="b"?` (${sn(q.ns)} injured)`:q.av==="s"?` (${sn(q.nb)} injured)`:q.av===""?" (both injured)":"";
@@ -4135,10 +4361,76 @@ function sportNextExtra(ng,my,step){ try{ if(!scV26()||!SEA||!SEA.roster||my!==S
 function sportBind(){ if(typeof document==="undefined")return;
   document.querySelectorAll("[data-scfm]").forEach(b=>b.onclick=()=>{ const M=scMine(); if(!M||!FORMATIONS[b.dataset.scfm])return;
     S.xiFm=S.xiFm||{}; const F=(S.xiFm[M.t]||[]).filter(x=>x[0]<M.idx); F.push([M.idx,b.dataset.scfm]); S.xiFm[M.t]=F; save(); render() });
+  document.querySelectorAll("[data-scxi30]").forEach(b=>b.onclick=()=>{ const M=scMine(), [u,j]=b.dataset.scxi30.split(":").map(Number); if(!M)return;   // engine 30: a bench man for the starter with least in his legs
+    const Q=scSheet(SEA,M.t,M.n.opp,M.n.step,M.n.half); if(!Q||Q.v!==30||!Q.u[u])return; const q=Q.u[u]; if(!q.m.some(x=>x.j===j)||q.on.indexOf(j)>=0||!q.on.length)return;
+    const out=q.on.map(k=>q.m.find(x=>x.j===k)).sort((a,b)=>a.c-b.c||a.r-b.r||a.j-b.j)[0];
+    S.xiLog=S.xiLog||{}; Object.keys(S.xiLog).forEach(k=>{ if(+k.split("|").pop()<SEA.year*1000)delete S.xiLog[k] });
+    const x=Q.u.map(q2=>q2.on.slice()); x[u]=x[u].map(k=>k===out.j?j:k); S.xiLog[M.t+"|"+M.idx]={x:x}; save(); render() });
   document.querySelectorAll("[data-scxi]").forEach(b=>b.onclick=()=>{ const M=scMine(), u=+b.dataset.scxi; if(!M)return;
     const Q=scSheet(SEA,M.t,M.n.opp,M.n.step,M.n.half); if(!Q||!(u>=0)||!Q.u[u]||Q.u[u].av!=="both")return;
     S.xiLog=S.xiLog||{}; Object.keys(S.xiLog).forEach(k=>{ if(+k.split("|").pop()<SEA.year*1000)delete S.xiLog[k] });   // last season's sheets: done with
     const on=Q.u.map(q=>q.on?1:0); on[u]=1-on[u]; S.xiLog[M.t+"|"+M.idx]={on:on}; save(); render() }) }
+/* ============ engine 30 (round 117): the team sheet on the full squad (11_deep) ============
+   Each unit is its fit men in the squad's order (m: slot, rating, name, condition); the formation starts so many of
+   them (n, SC30_N); on is the slots who start, auto the computer's (and your assistant's) pick. A tired starter is
+   rested when the next man on the bench is close and fresher (the rules above, man for man); in a cup tie against a
+   lower division any starter whose replacement is close sits. The usual is what a rating counts for the unit (the
+   first n of the usual shape and the bench share behind them), against which the sheet's men are worth more or less. */
+function scUnits30(sea,t,day){ const R=sea.roster&&sea.roster[t]; if(!R)return null;
+  const H=new Set(sea.talent?sea.talent.active(t).map(x=>x.idx):[]);
+  return POS.map((P,u)=>{ const J=scFitIn(R,u,H);
+    return {m:J.map(j=>({j:j,r:R[j].r,n:R[j].n,c:scCond(sea,t,R[j],day)})), usual:scUnitR(R,u,H), hurt:scSlots(u).filter(j=>R[j]&&H.has(j)).map(j=>R[j].n)} }) }
+/* a formation's worth to a squad: its weights on the men it would start (3-5-2's wide unit: its wing-backs) */
+const scOnR30=(U,u,J)=>{ const q=U[u], r=J.map(j=>{ const x=q.m.find(y=>y.j===j); return x?x.r:null }).filter(v=>v!=null); return r.length?r.reduce((a,b)=>a+b,0)/r.length:null };
+function scFmScore30(U,fm){ let v=0; const first=u=>U[u].m.slice(0,scN(fm,u)).map(x=>x.j);
+  U.forEach((q,u)=>{ let r=scOnR30(U,u,first(u)); if(r==null&&u===4)r=scOnR30(U,2,first(2)); if(r!=null)v+=fmW(fm,u)*r }); return v }
+/* the computer's lean to the shapes clubs play, four deep (as FORMATIONS pop): a back three needs a third centre-back
+   and a 4-4-2 a second striker, men from the bench, so they rarely win on the squad alone. Fitted to the Premier League's
+   2024-25 shapes as FORMATIONS reads them (scratch r117 fmpop.js, 240 squads: 4-2-3-1 59%, 4-3-3 15%, 3-5-2 14%, 4-1-4-1
+   10%, 4-4-2 1%; without it 81%, 13%, 1%, 4%, 2%). No effect on a game: only which shape the computer picks */
+const SC30_POP={"4-2-3-1":0,"4-3-3":0.02,"4-4-2":0.1,"3-5-2":0.96,"4-1-4-1":0.06};
+function scBestFm30(U){ const v=k=>scFmScore30(U,k)+(FORMATIONS[k].pop||0)+(SC30_POP[k]||0); return FM_KEYS.reduce((a,k)=>v(k)>v(a)+1e-9?k:a,FM_KEYS[0]) }
+/* the computer's eleven for a shape: the first n fit men in each unit, a tired one (or in a cup tie against a lower
+   division, any one) swapped for the next man on the bench when he's close */
+function scAutoOn30(U,fm,cupLow){ const C=SC_CND;
+  return U.map((q,u)=>{ const n=scN(fm,u), st=q.m.slice(0,n), bn=q.m.slice(n), on=st.map(x=>x.j); let bi=0;
+    for(let k=st.length-1;k>=0&&bi<bn.length;k--){ const s=st[k], b=bn[bi];
+      const go=u===0?cupLow&&b.r>=s.r-C.cupGap:(s.c<C.restC&&b.r>=s.r-C.restGap&&b.c>=s.c)||(cupLow&&b.r>=s.r-C.cupGap);
+      if(go){ on[k]=b.j; bi++ } }
+    return on }) }
+/* your picks for a game (S.xiLog["team|game"].x: each unit's starters, slots), kept while they're fit and the shape's
+   numbers still match */
+function scUserOn30(t,idx,U,fm){ const SV=scSaved(), L=SV&&SV.xiLog&&SV.xiLog[t+"|"+idx]; if(!L||!Array.isArray(L.x))return null;
+  const ok=L.x.length===U.length&&L.x.every((J,u)=>Array.isArray(J)&&J.length===Math.min(scN(fm,u),U[u].m.length)&&J.every(j=>U[u].m.some(x=>x.j===j))&&new Set(J).size===J.length);
+  return ok?L.x.map(J=>J.slice()):null }
+function scSheet30(sea,t,opp,step,half,asAuto){
+  const day=scDayOf(step,half), U=scUnits30(sea,t,day); if(!U)return null;
+  const idx=scIdx(sea.year,step,half), cupLow=!!half&&scTier(opp)>scTier(t), afm=scBestFm30(U), fm=(asAuto?null:scUserFm(t,idx))||afm;
+  const auto=scAutoOn30(U,fm,cupLow), mine=asAuto?null:scUserOn30(t,idx,U,fm);
+  U.forEach((q,u)=>{ q.n=Math.min(scN(fm,u),q.m.length); q.auto=auto[u]; q.on=mine?mine[u]:auto[u] });
+  return {v:30,fm:fm,afm:afm,u:U,day:day,cupLow:cupLow} }
+/* the sheet's men against the unit's usual (Elo, before GAP_SCALE): on[u] the slots on now */
+function scXiElo30(Q,on){ if(!Q||!Q.u)return 0; let v=0;
+  Q.u.forEach((q,u)=>{ const P=POS[u]; if(!q.m.length&&u!==4)return; let r=scOnR30(Q.u,u,on[u]); if(r==null&&u===4)r=scOnR30(Q.u,2,on[2]); if(r==null)r=40;
+    v+=fmW(Q.fm,u)*r-posW(P)*q.usual });
+  return R_SLOPE*v }
+/* each line's legs from its men on (defence, midfield, attack): their condition, weighted by the units' shares */
+function scLegsOn30(Q,on){ const g=[[0,0],[0,0],[0,0]]; Q.u.forEach((q,u)=>{ if(u===0||!on[u].length)return; const w=posW(POS[u]), G=SC26.grp[u];
+  const c=on[u].map(j=>{ const x=q.m.find(y=>y.j===j); return scLegs0(x?x.c:100) }); g[G][0]+=w*c.reduce((a,b)=>a+b,0)/c.length; g[G][1]+=w });
+  return g.map(x=>x[1]?x[0]/x[1]:1) }
+/* a change in unit u: the man on with the least in his legs at kick-off (the lower rated on a tie) off, the best man on
+   the bench who hasn't played on (a man taken off can't come back) */
+function scSub30(q,on,off){ if(!q||!on.length)return null; const bench=q.m.filter(x=>on.indexOf(x.j)<0&&off.indexOf(x.j)<0); if(!bench.length)return null;
+  const men=on.map(j=>q.m.find(x=>x.j===j)).filter(Boolean); if(!men.length)return null;
+  const o=men.slice().sort((a,b)=>a.c-b.c||a.r-b.r||a.j-b.j)[0], i=bench.slice().sort((a,b)=>b.r-a.r||a.j-b.j)[0];
+  return {out:o.j,in:i.j,rout:o.r,rin:i.r,ci:i.c,nout:o.n,nin:i.n} }
+/* after a game: each man's minutes, from the starters (xi0) and the changes ([unit, off, on] at a stretch) */
+function scMinutes30(d0,drives,sd,len){ const on0=d0.xi0[sd], M={}, sg={};
+  drives.forEach(d=>{ const L=d&&d.sb&&d.sb[sd]; if(L)L.forEach(x=>{ if(Array.isArray(x)){ sg[x[1]]=d.seg; (sg["+"+x[2]]=d.seg) } }) });
+  on0.forEach((J,u)=>J.forEach(j=>{ const out=sg[j]; M[j]={u:u,from:0,to:out!=null?Math.min(len,out*5):len,start:1} }));
+  Object.keys(sg).filter(k=>k[0]==="+").forEach(k=>{ const j=+k.slice(1), s=sg[k]; if(M[j])return; const u=j%POS.length, o=sg[j];
+    M[j]={u:u,from:Math.min(len,s*5),to:o!=null&&o>=s?Math.min(len,o*5):len,start:0} });
+  return M }
 /* ============ the staff room ============ */
 /* Three voices who disagree with each other. The capybara is usually right,
    the bears are usually loud, and the doll is usually kind. You learn who to
@@ -4470,6 +4762,7 @@ const HL_SPORT=(function(){
     const before=x=>{ let f=null; (L.drives||[]).forEach(d=>(d.ev||[]).forEach(q=>{ if(!f&&q!==e&&q.k==="red"&&q.side===x&&(q.m||0)<(e.m||0))f=q })); return f };
     const redA=before(aside), redD=before(aside==="home"?"away":"home"), XA0=spXI(L,tm), offA=redA?spSlotOf(XA0.nm,spRedMan(L,redA)):-1;
     let sIdx=(UNIT_IDX[shooter.unit]||[9,10])[Math.floor(r()*2)]; if(offA>=0&&sIdx===offA)sIdx=UNIT_IDX[shooter.unit]?UNIT_IDX[shooter.unit].find(k=>k!==offA)||sIdx:sIdx;
+    if(XA0.v30&&shooter.n){ const sn=String(shooter.n).split(" ").slice(-1)[0], k=XA0.nm.findIndex((n,i)=>i>0&&n===sn); if(k>0&&k!==offA)sIdx=k }   // engine 30: the dot is the man named
     const rec=W.map((w,i)=>{ if(i===W.length-1)return sIdx; let b=1,bd=9; for(let k=1;k<11;k++){ if(k===offA)continue; const p=BASE[k], dd=Math.hypot(p[0]+0.18-w[0],p[1]-w[1])*(SP_NAMED.has(k)?0.7:1); if(dd<bd&&k!==sIdx){bd=dd;b=k} } return b });   // round 103: the squad's man of a pair a little more often (the full match credits the last pass)
     // round 103: a goal's last leg: about 72 in 100 from a team-mate's pass (the engine's assisted share), the rest the
     // scorer carries it himself (the full match credits the pass it shows, so a watched season comes out as an unwatched one)
@@ -4609,6 +4902,16 @@ const HL_SPORT=(function(){
     // engine 26 (stats, follow-up): with a team sheet, each line's man is the one it has on now, and the partners are
     // the men the roster doesn't carry (the man behind is on the bench, or on for the first choice)
     const g0=L.g, sd0=g0?(g0.home===team?"home":g0.away===team?"away":null):null, ON=sd0&&typeof scOnAt==="function"?scOnAt(L.drives,sd0,null):null;
+    // engine 30 (round 117): all eleven are the squad's men. The pitch keeps its one shape (a back four, four across the
+    // middle, two up), so each unit's men stand in its places and a shape's extra men in the places it leaves empty:
+    // 4-2-3-1's third midfielder plays off the striker, 3-5-2's wing-backs take the wide places, its third centre-back the
+    // left-back's and its third midfielder the right-back's
+    if(ON&&Array.isArray(ON[0])){ const name=i=>String(R[i].n).split(" ").slice(-1)[0], put=(s,i)=>{ idx[s]=i; nm[s]=name(i); nums[s]=shirtNo(team,i); used[nums[s]]=s };
+      const wb=!ON[4].length, place={GK:[0],CB:wb?[2,3,1]:[2,3],FB:wb?[5,8]:[1,4],CM:wb?[6,7,4]:[6,7],W:[5,8],ST:[9,10]}, extra=[];
+      ["GK","CB","FB","CM","W","ST"].forEach(un=>{ const J=ON[SC_UNIT[un]].filter(i=>R[i]), S=place[un]; J.forEach((i,k)=>{ if(k<S.length&&idx[S[k]]<0)put(S[k],i); else extra.push(i) }) });
+      extra.forEach(i=>{ const s=[10,9,7,6,4,1,8,5,3,2].find(k=>idx[k]<0); if(s!=null)put(s,i) });
+      let f=2; nums.forEach((v,k)=>{ if(idx[k]>=0)return; if(used[v]!==undefined){ while(used[f]!==undefined||nums.some((w,j)=>j!==k&&idx[j]>=0&&w===f))f++; nums[k]=f } used[nums[k]]=k });
+      return spXI.c[key]={L:L,idx,nm,nums,v30:true} }
     Object.keys(SLOT_N).forEach(u=>{ const s=SLOT_N[u], i=typeof SC_UNIT!=="undefined"?(ON?(ON[SC_UNIT[u]]?BK(SC_UNIT[u]):SC_UNIT[u]):hlFit(team,SC_UNIT[u])):-1; if(i<0||!R[i])return; idx[s]=i; nm[s]=String(R[i].n).split(" ").slice(-1)[0]; nums[s]=shirtNo(team,i); used[nums[s]]=s });
     // the partner in each pair is the line's second man (the engine shares the line's shots, goals and assists between
     // the two all match); none if he's hurt or already standing in for the first
@@ -5146,9 +5449,13 @@ const SC_UNIT={GK:0,CB:1,FB:2,CM:3,W:4,ST:5};
    first stretch's xi0 (1 where the man behind started) and each stretch's sb (the units changed as it began, at its
    first minute). null for a game played without a sheet (before engine 26), which names as it did. */
 function scOnAt(drives,side,m){ if(!Array.isArray(drives))return null; const d0=drives.find(d=>d&&d.xi0); if(!d0||!d0.xi0[side])return null;
+  // engine 30 (round 117): each unit's men on (slots), a change [unit, off, on] swapping one for another
+  if(d0.xi0.v===30){ const on=d0.xi0[side].map(a=>a.slice()); drives.forEach(d=>{ const L=d&&d.sb&&d.sb[side]; if(L&&d.seg*5<(m==null?1e9:m))L.forEach(x=>{ if(Array.isArray(x)&&on[x[0]])on[x[0]]=on[x[0]].map(j=>j===x[1]?x[2]:j) }) }); return on }
   const on=d0.xi0[side].slice(); drives.forEach(d=>{ const L=d&&d.sb&&d.sb[side]; if(L&&d.seg*5<(m==null?1e9:m))L.forEach(u=>{ on[u]=on[u]?0:1 }) }); return on }
 function scPlayer(team,unit,u,on){
   const R=SEA.roster&&SEA.roster[team]; if(!R)return null;
+  if(Array.isArray(on)&&Array.isArray(on[0])){ const i=SC_UNIT[unit]; let J=on[i]; if(!J.length&&i===4)J=on[2];   // engine 30: one of the men on in the unit, by the event's draw (3-5-2's wide play: a wing-back)
+    const L=J.map(j=>R[j]).filter(Boolean); return L.length?L[((u>>1)%L.length+L.length)%L.length].n:null }
   if(Array.isArray(on)){ const i=SC_UNIT[unit], p=on[i]?R[BK(i)]:R[i], q=on[i]?R[i]:R[BK(i)]; return p?p.n:q?q.n:null }   // the man the sheet had on
   const i=SC_UNIT[unit], hurt=new Set(typeof ENGINE_V!=="undefined"&&ENGINE_V<4?[]:SEA.talent?SEA.talent.active(team).map(x=>x.idx):[]);   // (a season begun before round 74: as it was)
   const p=hurt.has(i)?null:R[i], b=hurt.has(BK(i))?null:R[BK(i)];   // round 74: an injured man isn't on the pitch (as in hockey)
@@ -5170,7 +5477,12 @@ function scScorer(team,u,on){
   // who scores: strikers most, then wingers, midfield, defenders off set pieces
   let x=u%100, unit=x<38?"ST":x<64?"W":x<84?"CM":x<92?"CB":"FB";
   if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=12&&SEA&&SEA.roster&&SEA.roster[team]){ const R=SEA.roster[team], B=ENGINE_V>=26?SC_GOAL26:{ST:38,W:26,CM:20,CB:8,FB:8};
-    const w=Object.keys(B).map(k=>[k,B[k]*scLean(R[Array.isArray(on)&&on[SC_UNIT[k]]?BK(SC_UNIT[k]):SC_UNIT[k]]||R[SC_UNIT[k]],"fin")]), T=w.reduce((t,o)=>t+o[1],0); let v=(x+0.5)/100*T;
+    const D30=Array.isArray(on)&&Array.isArray(on[0]);
+    // engine 30: a unit's share by the men it has on against the usual shape's (two strikers score more between them; 3-5-2's
+    // wing-backs take the wide men's), its lean the men's mean
+    const nOn=k=>{ const i=SC_UNIT[k]; return k==="W"?on[i].length:k==="FB"?on[i].length+(on[4].length?0:on[i].length*0.5):on[i].length },
+      lean30=k=>{ const J=on[SC_UNIT[k]].length?on[SC_UNIT[k]]:k==="W"?on[2]:[]; const L=J.map(j=>R[j]).filter(Boolean); return L.length?L.reduce((t,p)=>t+scLean(p,"fin"),0)/L.length:0 };
+    const w=Object.keys(B).map(k=>[k,D30?B[k]*nOn(k)/SC30_NREF[SC_UNIT[k]]*lean30(k):B[k]*scLean(R[Array.isArray(on)&&on[SC_UNIT[k]]?BK(SC_UNIT[k]):SC_UNIT[k]]||R[SC_UNIT[k]],"fin")]), T=w.reduce((t,o)=>t+o[1],0); let v=(x+0.5)/100*T;
     for(const [k,wk] of w){ v-=wk; if(v<0){ unit=k; break } } }
   return {n:scPlayer(team,unit,u,on)||"a forward", unit:unit};
 }
@@ -9596,6 +9908,20 @@ function replayGame(g,step){
     if(h!==hp||a!==ap)return null;
     if(E.st){ const st=JSON.parse(E.st); (gs.drives||[]).forEach((d,i)=>{ const x=st[i]; if(!x)return; if(x[0])d.by=x[0]; (d.ev||[]).forEach((e,j)=>{ const y=x[1]&&x[1][j]; if(!y)return; if(y[0])e.nm=y[0]; if(y[1])e.an=y[1]; if(y[2])e.dp=y[2]; if(y[3])e.un=y[3] }) }) }
     return Object.assign({},g,{drives:gs.drives,replayed:true}) }catch(e){ return null } }
+/* round 117 (engine 30): the rest of the squad on your roster page: the third and fourth men in each unit (the call-up
+   keepers among them), each with his season and a button to move him up a place (core promote swaps a man with the one
+   ahead of him in his unit). */
+const SC30_PLACE=(u,k)=>{ const n=SC30_NREF[u]; return POS[u].p==="GK"?(k>=2?"Call-up":k?"Backup":"First choice"):k<n?"Starts (4-2-3-1)":k===n?"First on the bench":"Squad" };
+LEAGUE.reservesHTML=function(my,hurt){
+  const R=SEA.roster[my]; if(!scDeepRoster(R)||!scDeep(R))return "";
+  let h=`<div class="grouphead">The rest of the squad</div><div class="note">The formation on the team sheet starts so many from each unit, best first: two or three centre-backs, three midfielders in a 4-2-3-1, two strikers in a 4-4-2. The rest are the bench and the changes. The call-up keepers play only when both ahead of them are hurt.</div>`;
+  h+=POS.map((P,i)=>{ const rows=[2,3].map(k=>{ const j=i+k*POS.length, c=R[j], up=R[j-POS.length]; if(!c)return "";
+      return `<div class="prow2 bk"><div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,j)}</span>${plLink(my,c.n)}${natTag(c.n)}${hurt&&hurt[j]?` <span class="outtag">OUT</span>`:""}</div>
+        <div class="psub">${esc(SC30_PLACE(i,k))} &middot; age ${c.age} &middot; ${c.pot>c.r?"ceiling "+c.pot:"at ceiling"}${up?` &middot; ${up.r-c.r>0?(up.r-c.r)+" behind "+esc(up.n):up.r===c.r?"even with "+esc(up.n):"ahead of "+esc(up.n)}`:""}</div></div>
+        ${up?`<button class="promo" data-promo="${j-POS.length}">Move up</button>`:""}<span class="prate sm">${c.r}</span></div>
+        ${c.st2&&c.st2.g?`<div class="sline2 bk">${esc(statLine(P.p,c.st2))}</div>`:""}` }).join("");
+    return `<div class="depth"><div class="dpos">${esc(P.p)}</div><div class="dbody">${rows}</div></div>` }).join("");
+  return h };
 /* ============ feel: sound, touch, motion ============ */
 /* Everything here is a flourish on top of the game: nothing in it changes a
    result, and every part of it fails quietly where it isn't available (no
@@ -12163,7 +12489,7 @@ function WK(){ return LEAGUE.text.week||"week" }
 function injSeason(w){ const left=(SEA&&LEAGUE.weeks)?Math.max(1,LEAGUE.weeks-SEA.step):14; return w>=Math.min(left,LEAGUE.weeks||14) }
 /* an injury's length on a badge: games where a step is a game day (Ian: "Out 10w" in basketball) */
 function outFor(n){ return LEAGUE.daily?`${n} ${n===1?"game":"games"}`:`${n}w` }
-function stepWord(n){ const w=LEAGUE.text.week?"game day":"week"; return n===1?w:w+"s" }
+function stepWord(n){ const w=LEAGUE.text.stepWord||(LEAGUE.text.week?"game day":"week"); return n===1?w:w+(/h$/.test(w)?"es":"s") }   // round 117: soccer's "match" ("game day" is football's: epl-screens)
 /* a career's record: W-D-L where games can be drawn */
 function careerRec(C,team,from,to){ const o=yourOTL(team,from,to); return o!==null?`${C.w}-${C.l-o}-${o}`:LEAGUE.draws?`${C.w}-${C.d||0}-${C.l}`:`${C.w}-${C.l}` }
 /* hockey: your overtime losses, which careers and stops never kept (losses include them; Dynasty
@@ -13312,7 +13638,7 @@ function rosterView(){
       :"Nobody featured. Tap a starter to feature him."}${F&&S.off?` <span class="planwhy">Featuring resets when the new season starts: pick again then.</span>`:""}</div>`;
   if(typeof linesHTML==="function")h+=linesHTML();   // hockey: lines and ice time
   if(typeof staffRolesHTML==="function")h+=staffRolesHTML();   // baseball: the rotation and the bullpen's roles (round 82)
-  h+=`<div class="grouphead">${(typeof hkDeep==="function"&&hkDeep(R))||(typeof bbDeep==="function"&&bbDeep(R))?"First and second at each spot":(LEAGUE.text&&LEAGUE.text.depthHead)||"Two deep"} &middot; starters average ${avg}</div>`;   // round 115: hockey's full squad (the rest below)
+  h+=`<div class="grouphead">${(typeof scDeep==="function"&&scDeep(R))?"First and second in each unit (the team sheet starts the formation's numbers from each)":(typeof hkDeep==="function"&&hkDeep(R))||(typeof bbDeep==="function"&&bbDeep(R))?"First and second at each spot":(LEAGUE.text&&LEAGUE.text.depthHead)||"Two deep"} &middot; starters average ${avg}</div>`;   // round 115: hockey's full squad (the rest below)
   if(typeof attrShapeHTML==="function")h+=attrShapeHTML(my);   // round 87: the team's shape
   h+=POS.map((P,i)=>{
     const s=R[i], b=R[BK(i)], inj=hurt[i];
