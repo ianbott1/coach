@@ -32,6 +32,7 @@ class Season{
     this.elo=Object.assign({},u.perceived);
     this.preseason=Object.assign({},u.perceived);
     this.roster=u.roster?JSON.parse(JSON.stringify(u.roster)):null;
+    if(u.pen)this.pen=JSON.parse(JSON.stringify(u.pen));   // round 117 (baseball, engine 31): the bullpen's six, beside the roster (baseball 11_deep)
     const ph=(u.phil&&PHILOSOPHY[u.phil])?PHILOSOPHY[u.phil].elo:0;
     const tb=Object.assign({},u.trueBase);
     NAMES.forEach(t=>{tb[t]=(tb[t]||0)});   // staff already folded in at the offseason

@@ -289,7 +289,9 @@ function bsPen26(t,step){ try{ if(typeof SEA==="undefined"||!SEA||!SEA.roster||!
     const clOk=R[cl]&&!H.has(cl), suOk=R[su]&&!H.has(su);
     if(clOk){ add(R[cl],"cl"); if(suOk)add(R[su],"su") } else if(suOk)add(R[su],"cl");   // a hurt closer's set-up man closes
     if(R[lr]&&!H.has(lr))add(R[lr],"lr");
-    bsCorps(t,SEA.year,R.filter(Boolean).map(p=>p.n)).forEach(c=>out.push(c));
+    const PEN=bsPenOf(t);   // engine 31 (round 118): the club's own six (11_deep); before, the invented arms
+    if(PEN)PEN.forEach(p=>{ if(p)out.push({n:p.n,r:p.r,th:bsThrows(p.n),role:p.role}) });
+    else bsCorps(t,SEA.year,R.filter(Boolean).map(p=>p.n)).forEach(c=>out.push(c));
     // (and on a busy pace: more than half his club's games so far, where MLB's busiest relievers pitch about 80 of 162)
     const U=bsUse(SEA), Sg=U&&U.s&&U.s[t]||{}, gp=((SEA.rec&&SEA.rec[t])||[0,0]).slice(0,2).reduce((a,b)=>a+(b||0),0);
     return out.map(c=>{ const [py,p2]=bsRestOf(SEA,t,c.n,step), g=Sg[c.n]?Sg[c.n].g:0; return [c.n,c.r,c.th==="L"?1:0,c.role,py,p2,g>=12&&g>BS26.pace*gp?1:0] }) }catch(e){ return null } }

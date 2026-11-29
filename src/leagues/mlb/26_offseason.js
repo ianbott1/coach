@@ -117,7 +117,7 @@ function nflRoster(rng,programElo){
   // nobody starts over the cap
   const pay=payroll(r);
   if(pay>NFL_CAP*0.94){const f=NFL_CAP*0.94/pay; r.forEach(p=>p.k.sal=Math.round(p.k.sal*f*10)/10)}
-  return distinctSurnames(r);   // round 49: no surname twice on a new roster (core 21_names)
+  return natOn()?natDistinct(r):distinctSurnames(r);   // round 49: no surname twice on a new roster (core 21_names); round 118: from his country's names
 }
 
 /* the draft: worst regular season first; playoff teams after, by the round
@@ -282,6 +282,10 @@ function nflPlace(roster,p){
 
 function nflRun(u,rng,healthy,elo,rec,choices){
   const U_CH=choices.users||(choices.userTeam?{[choices.userTeam]:choices}:{});
+  // round 118 (engine 31): the bullpen's six (baseball 11_deep). Last season's lines banked; an old career's six made at the
+  // summer that starts its engine 31 season (from the arms its games named); the men this summer brings in named by origin
+  NAT_ENG=bsPenNext()?ENGINE_NOW:0;
+  if(bsPenNext()){ if(u.pen)bsPenBank(u,typeof SEA!=="undefined"?SEA:null); else { u.pen={}; NAMES.forEach(t=>{ u.pen[t]=bsPenRoles(bsMakePen(u,t,u.year,true)) }) } }
   // draft night: its own dice, on the rosters as the season ended (core/91_draftnight)
   const DN=draftNight(u,rec,elo,U_CH,MLB_ROUNDS);
   const chFor=t=>U_CH[t]||null, ut=choices.userTeam;
@@ -454,7 +458,9 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     u.perceived[t]=0.55*elo[t]+0.45*rosterElo(R)+rng.gauss(0,PERCEPT_N*0.6);
   });
   if(ut&&choices.phil)u.phil=choices.phil;
+  if(u.pen&&bsPenNext()){ rep.penOut={}; rep.penIn={}; NAMES.forEach(t=>bsPenSummer(u,t,rep)) }   // round 118: the bullpen's summer (its own dice)
   u.year++;
+  NAT_ENG=0;
   risers.sort((a,b)=>b[1]-a[1]); fallers.sort((a,b)=>a[1]-b[1]);
   if(typeof S!=="undefined"&&S)S.lastNbaRep={rep:rep,picks:picks};     // for tests (test/nba-turnover.js)
   return {risers:risers.slice(0,5),fallers:fallers.slice(0,5),
@@ -463,6 +469,8 @@ function nflRun(u,rng,healthy,elo,rec,choices){
 }
 
 LEAGUE.cap=NFL_CAP; LEAGUE.taxLine=TAX_LINE;
+/* round 118 (engine 31): a new career's bullpen (no dice: its own, by hash) */
+{ const nu0=LEAGUE.onNewUniverse; LEAGUE.onNewUniverse=function(u){ if(nu0)nu0(u); if((u.engV||0)>=BS31_V){ u.pen={}; NAMES.forEach(t=>{ u.pen[t]=bsPenRoles(bsMakePen(u,t,u.year,false)) }) } } }
 LEAGUE.offseason={
   newRoster:nflRoster,
   run:nflRun,
