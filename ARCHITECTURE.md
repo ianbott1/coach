@@ -536,6 +536,35 @@ Round 111: watching (no engine change: engine 24, the sims' files untouched; Ian
   bs-call-hold, sc-subs-taps, runplay-sync, live-stats, pbp-feed, pb-rescale, all pass. runplay-sync now cuts a stretch
   every so often so its samples reach scoring (at the new pace soccer's 45 s saw only 0-0) and needs two scores seen.
 
+Round 118: baseball's bullpen made real; names by origin for baseball (engine 31; Ian, Nov 29: "Six real relievers").
+- ENGINE_NOW 31; only baseball has anything gated on it. One core change: a season copies the universe's bullpens
+  beside its rosters when there are any (u.pen, SEA.pen); no other game has one.
+- What baseball was: 26 by slots since its first round (the nine and a man behind each; three starters, the fourth and
+  fifth and the long man behind them; the closer and his set-up man), and from engine 26 six more arms in every game
+  (50_game bsCorps: a second set-up man, the lefty specialist, three middle relievers, a mop-up man), invented from the
+  club's name and the year, re-rolled every three years, with no contracts, no ages, on no roster page.
+- Engine 31 (baseball 11_deep): the six are the club's own men, kept beside the roster (u.pen[team]) so the roster's 26
+  slots mean what they always meant and nothing that reads them reads differently. Each has a name by origin, an age, a
+  ceiling, a contract (near the minimum), a role (bsPenRoles: the best the second set-up man, the best left-hander the
+  lefty specialist, the least the mop-up man, the rest in the middle); the lefty specialist throws left (his hand is his
+  name's, bsThrows). They pitch by their own rating and rest as the corps did (pitEdge26), at the corps' level (the
+  league's usual reliever by role, BS6_RP and BS26_CORPS's offsets), so they add nothing to a club on average and aren't
+  in the roster's strength (the engine counts a reliever against the league's usual one, not his club).
+- The summer (bsPenSummer, its own dice, so the rest of the summer is drawn as before): a year older, growing and
+  declining as pitchers do (ageBase26 with the pitchers' shift, develop26), retirements from 34, a contract that ends
+  renewed while he's within 3 of the league's usual reliever (to 35), the places left filled from the club's farm (a
+  young arm, 23-27). The season's relief lines are banked into each man's career; the bullpen card shows his age,
+  contract and career.
+- An old career plays its season with the invented arms (it replays as played) and gets its own six at the summer that
+  starts its engine 31 season.
+- Names by origin (mlb 21_natmix): MLB's 2025 Opening Day (265 internationally born of 954: Dominican Republic 100,
+  Venezuela 63, Cuba 26, Puerto Rico 16, Canada 13, Japan 13, Mexico 11, Curaçao and Aruba 6, Panama 4, South Korea 3,
+  Australia 2, Colombia 2; the ones left with the United States). Americans keep the game's own lists ("home"); the
+  Spanish-speaking countries draw from a Latin American baseball pool (lat), Japan and Korea pools of their own. About 70
+  real players' names the pools can draw are blocked.
+- Not yet: relievers in free agency and trades (a club's farm replaces a man let go), relievers' injuries (a tired arm
+  rests: bsPenOk), their pay inside the payroll's budget (their deals are near the minimum; the screens show them).
+
 Round 117: soccer's full squads; names by origin for soccer (engine 30; the plan in ROADMAP).
 - ENGINE_NOW 30; only soccer has anything gated on it. Two core changes reach every game only where they did nothing
   before: a knock's man within a unit (sportInjSlot, soccer only) and a rename when every first name of a surname's pool
