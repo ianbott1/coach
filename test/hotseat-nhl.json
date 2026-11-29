@@ -1,5 +1,5 @@
 {
- "fp": "e52f49989760d3b0",
+ "fp": "4f3f773c422e8fdd",
  "log": [
   {
    "fp": "53981de08c69aade",
@@ -430,6 +430,11 @@
    "fp": "e52f49989760d3b0",
    "from": "1ecf589f2fe1d932",
    "note": "engine 28 (round 115, final): hockey's full squad, names by origin, the real cap, depth kept, the level put back"
+  },
+  {
+   "fp": "4f3f773c422e8fdd",
+   "from": "e52f49989760d3b0",
+   "note": "engine 28 (round 116): hockey's assists lean harder on the best men (HK28_PSA 1.6)"
   }
  ],
  "out": [
@@ -439,11 +444,11 @@
     {
      "team": "Boston",
      "last": {
-      "rec": "33-42-9",
+      "rec": "34-41-9",
       "result": "Losing season",
       "grade": "C+"
      },
-     "book": "95d42a9ec640a194"
+     "book": "ab6f28dde22437bd"
     },
     {
      "team": "Montreal",
@@ -452,7 +457,7 @@
       "result": "Losing season",
       "grade": "B-"
      },
-     "book": "d13f9124935aa213"
+     "book": "e8b25fa0c0e0bac2"
     }
    ]
   },
@@ -462,20 +467,20 @@
     {
      "team": "Boston",
      "last": {
-      "rec": "38-40-6",
+      "rec": "39-39-6",
       "result": "Losing season",
-      "grade": "B-"
+      "grade": "C-"
      },
-     "book": "308d6e0d490d31bf"
+     "book": "cd4c033af27eae41"
     },
     {
      "team": "Montreal",
      "last": {
-      "rec": "22-49-13",
+      "rec": "23-54-7",
       "result": "Losing season",
-      "grade": "C+"
+      "grade": "B-"
      },
-     "book": "854420d64b87c226"
+     "book": "ac3b341754565dda"
     }
    ]
   },
@@ -485,20 +490,20 @@
     {
      "team": "Boston",
      "last": {
-      "rec": "34-36-14",
+      "rec": "36-35-13",
       "result": "Losing season",
-      "grade": "C-"
+      "grade": "C"
      },
-     "book": "866f2887a0bc05a7"
+     "book": "2362baefaa44b2dc"
     },
     {
      "team": "Montreal",
      "last": {
-      "rec": "37-34-13",
+      "rec": "27-45-12",
       "result": "Losing season",
-      "grade": "B-"
+      "grade": "C+"
      },
-     "book": "e16198c026dc0f0d"
+     "book": "e745739aab538eda"
     }
    ]
   }

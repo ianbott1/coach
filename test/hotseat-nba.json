@@ -1,5 +1,5 @@
 {
- "fp": "eb509cc048c1ace1",
+ "fp": "b19f1209209a66ae",
  "log": [
   {
    "fp": "1357dacd5f6141d6",
@@ -385,6 +385,11 @@
    "fp": "eb509cc048c1ace1",
    "from": "eb509cc048c1ace1",
    "note": "round 113 (engine 27): a minor ends on the first power-play goal; baseball's engine 26 settings read as written in the browser; a red card sits the next match; basketball's team fouls follow its free throws; the kickoff scouting report"
+  },
+  {
+   "fp": "b19f1209209a66ae",
+   "from": "eb509cc048c1ace1",
+   "note": "engine 29 (round 116): basketball's fifteen play, names by origin"
   }
  ],
  "out": [
@@ -394,20 +399,20 @@
     {
      "team": "Boston",
      "last": {
-      "rec": "57-25",
+      "rec": "52-30",
       "result": "Lost in the conference semifinals",
-      "grade": "B+"
+      "grade": "B-"
      },
-     "book": "e56fdad271bf8b47"
+     "book": "aa00cae19504916f"
     },
     {
      "team": "New York",
      "last": {
-      "rec": "16-66",
+      "rec": "26-56",
       "result": "Losing season",
-      "grade": "C"
+      "grade": "C+"
      },
-     "book": "f592afbf244863d2"
+     "book": "14f55902e5c7761b"
     }
    ]
   },
@@ -417,20 +422,20 @@
     {
      "team": "Boston",
      "last": {
-      "rec": "40-42",
+      "rec": "41-41",
       "result": "Lost in the first round",
       "grade": "C"
      },
-     "book": "ab89fec1b663fb2b"
+     "book": "44f24988d93903cd"
     },
     {
      "team": "New York",
      "last": {
-      "rec": "27-55",
+      "rec": "24-58",
       "result": "Losing season",
-      "grade": "B-"
+      "grade": "C+"
      },
-     "book": "faed1b5fc2e81980"
+     "book": "38d938143b51cc79"
     }
    ]
   },
@@ -440,20 +445,20 @@
     {
      "team": "Boston",
      "last": {
-      "rec": "35-47",
-      "result": "Losing season",
-      "grade": "B-"
+      "rec": "51-31",
+      "result": "Lost in the conference semifinals",
+      "grade": "B"
      },
-     "book": "7c0e2380c9a8819f"
+     "book": "d6d78344cfa3f739"
     },
     {
      "team": "New York",
      "last": {
-      "rec": "42-40",
-      "result": "Lost in the play-in",
-      "grade": "B+"
+      "rec": "20-62",
+      "result": "Losing season",
+      "grade": "C"
      },
-     "book": "37aaeba3ae591c4e"
+     "book": "74dd7f9005b4090c"
     }
    ]
   }

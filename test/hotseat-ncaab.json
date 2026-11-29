@@ -1,5 +1,5 @@
 {
- "fp": "a2461ca054beadfa",
+ "fp": "0cea9eab9068dd9d",
  "log": [
   {
    "fp": "2995a68c0033645a",
@@ -395,6 +395,11 @@
    "fp": "a2461ca054beadfa",
    "from": "b917eeb6d6a36d2e",
    "note": "round 113 (engine 27): a minor ends on the first power-play goal; baseball's engine 26 settings read as written in the browser; a red card sits the next match; basketball's team fouls follow its free throws; the kickoff scouting report"
+  },
+  {
+   "fp": "0cea9eab9068dd9d",
+   "from": "a2461ca054beadfa",
+   "note": "engine 29 (round 116): basketball's fifteen play, names by origin"
   }
  ],
  "out": [
@@ -404,20 +409,20 @@
     {
      "team": "Duke",
      "last": {
-      "rec": "31-6",
-      "result": "Lost in the Sweet 16",
-      "grade": "A-"
+      "rec": "25-9",
+      "result": "Lost in the Second Round",
+      "grade": "B+"
      },
-     "book": "e15043179e2a0f65"
+     "book": "9377efcd169dd0f8"
     },
     {
      "team": "North Carolina",
      "last": {
-      "rec": "34-4",
+      "rec": "36-3",
       "result": "Lost in the Final Four",
-      "grade": "A"
+      "grade": "A+"
      },
-     "book": "f6f466326fdadc4d"
+     "book": "0ba2b62b104b452c"
     }
    ]
   },
@@ -427,20 +432,20 @@
     {
      "team": "Duke",
      "last": {
-      "rec": "26-7",
-      "result": "Lost in the Second Round",
-      "grade": "B+"
+      "rec": "23-10",
+      "result": "Lost in the First Round",
+      "grade": "B-"
      },
-     "book": "72465d2031776d30"
+     "book": "d46b065aa19280ba"
     },
     {
      "team": "North Carolina",
      "last": {
-      "rec": "25-10",
-      "result": "Lost in the Second Round",
-      "grade": "B+"
+      "rec": "17-13",
+      "result": "Missed the NCAA tournament",
+      "grade": "F"
      },
-     "book": "667173178a1dd02f"
+     "book": "e6e04e2b7a7df814"
     }
    ]
   },
@@ -450,20 +455,20 @@
     {
      "team": "Duke",
      "last": {
-      "rec": "18-14",
+      "rec": "17-14",
       "result": "Missed the NCAA tournament",
-      "grade": "C-"
+      "grade": "F"
      },
-     "book": "50b53ce885cb7ed3"
+     "book": "f41d19178f629c28"
     },
     {
      "team": "North Carolina",
      "last": {
-      "rec": "31-4",
-      "result": "Lost in the Second Round",
+      "rec": "30-6",
+      "result": "Lost in the Sweet 16",
       "grade": "A-"
      },
-     "book": "22decf1f778286c7"
+     "book": "8a6a3e7ac04b46b7"
     }
    ]
   }
