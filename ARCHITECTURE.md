@@ -540,57 +540,61 @@ Round 115: full squads begin, with hockey; names by origin (engine 28; Ian's dec
 - What the engine was: every game two deep (POS starters, then POS backups at BK(i)=i+POS.length), assumed in some
   356 places, saved logs storing roster slots. So full squads are staged: hockey now (round 115), soccer and basketball
   (116), baseball (117: a bench and a bullpen, new jobs), football (118: new positions). ENGINE_NOW 28; only hockey has
-  anything gated on it, so the other six play as on 27 (their goldens unchanged).
+  anything gated on it, so the other six play as on 27 (their goldens differ by the opening universe's engine stamp
+  alone: identical with engV stripped, 27 against 28, all six).
 - Hockey engine 28 (hockey 11_deep): slot i + k x 6 is the (k+1)th man at spot i; slots 0-11 keep their meaning and
   12-23 are the third and fourth lines, the third pair and a spare each side, and two call-up goalies (every spot four
-  deep so no slot is empty: a loop over a roster never meets a hole). 24 men: 12 forwards, 8 defencemen, 4 goalies
-  (NHL clubs carry 23). Ice time by line: forwards 35/30/22/13% (Ride 40/31/19/10, Roll 30/28/24/18), pairs 40/33/27
-  (spares 0), goalies 78/22 (Ride 85/15, Roll 70/30). A hurt man's place goes to the next man (hkMen), a unit short of
-  men plays them more. Strength (teamRating28), injuries (the next man in and the lines behind him), the attribute
-  shape, the lines' legs (hkLnOf), Lines and ice time (deployEdge on the shares), goals and assists (hkDressed: every
-  man by his line's ice, his level HK28_PS 0.7 and his lean; nobody "the fourth line"), the men on the ice in clips and
-  the full match (four lines by their ice) all read the four lines.
-- The offseason on the full squad: a signing, a trade or a draftee goes in by rating and the last man at the spot drops
-  off; men behind a gone man move up; empty depth places fill near the minimum (HK28_FILL 46-50, ages 24-32); new
-  squads' depth 7-16 below the club's level (goalies 12-20). An old career keeps twelve men and engine 27 through its
-  season (it replays as played) and fills to 24 at the summer that starts its engine 28 season (26_offseason pads the
-  rosters before draft night; the summer's men are named for the season they'll play).
-- The aging curve's shape (hk28Age): each spot's best is picked from four men, so the summer's luck lifts the starters
-  more and the re-centring (recentre26) takes more back from everyone; the regulars' curve fell about 0.2 at every age
-  (summer change at 26-28 -0.72, band from -0.6). A uniform shift is taken back by the re-centring, so it is a shape:
-  +0.35 at 25-29, -0.1 elsewhere. Tried first and wrong: slower growth for the depth (-0.8: -0.69; -1.6: -0.83).
-- Measured (realism, six seasons, engine 28 against 27 on the same build): goals a game 6.2 (6.2), OT 22.8% (21.9),
-  points sd 16.1 (16.4; target ~14), one-goal games 41.2% (40.4), better seed 61.4% of 90 series (50.0), injuries'
-  cost 27 rating points a team-season (54: the next man in is a regular now). Long careers (four of twenty seasons):
-  every band in; top goal scorer 57.7 (73.4 on engine 27, band 45-72), payroll drift 0.99. Goals by line in a season,
-  first to fourth: 45/31/17/7%.
-- Payroll: the cap stays $90M on the same contract curve; the median payroll rose from about 57 to about 80 with the
-  extra men (the depth on near-minimum deals).
+  deep so no slot is empty). 24 men: 12 forwards, 8 defencemen, 4 goalies (NHL clubs carry 23). Ice time by line:
+  forwards 35/30/22/13% (Ride 40/31/19/10, Roll 30/28/24/18), pairs 40/33/27 (spares 0), goalies 78/22 (Ride 85/15,
+  Roll 70/30). A hurt man's place goes to the next man (hkMen); a unit short of men plays them more. Strength
+  (teamRating28, plus HK28_OFF 1.60: the depth reads a fresh league 38.9 Elo lower, and programs, orgEdge and the
+  board's targets follow the league's level), injuries (the next man in), the attribute shape, the lines' legs, Lines and
+  ice time (deployEdge on the shares), goals and assists (hkDressed: every man by his line's ice, his level HK28_PS 0.7,
+  his lean; nobody "the fourth line"), the men on the ice in clips and the full match all read the four lines.
+- The offseason on the full squad: in by rating, the last man at the spot off; the men behind a gone man move up; the
+  third and fourth lines re-signed at their own bar (HK28_RD 47, asking $3M or less: a backup's bar, 54, let 62% go each
+  summer; now 37%); empty depth places filled near the minimum (46-50, ages 24-32) on one- or two-year deals (by hash).
+  The cap is the real $104M for engine 28 seasons and the summers that make them (at $90M the median payroll was 89%; now
+  71%, tuned 61-77%; cap releases 0.21 a club-summer, 0.02 on twelve men). An old career keeps twelve men, $90M and
+  engine 27 through its season (it replays as played) and fills to 24 at the summer that starts its engine 28 season
+  (rosters padded before draft night; the summer's men named, and its strength read, for the season they'll play).
+- The aging curve (hk28Age, 0.15 at 25-29, -0.04 elsewhere): each spot's best is picked from four men, so the summer's
+  luck lifts the starters more and the re-centring (recentre26) takes more back. Without the level put back the
+  regulars fell about 0.2 a year at 21-29 (orgEdge reads program against 1500 to age 29); with HK28_OFF, -0.63 at 26-28
+  on eight careers (band from -0.6); with the shape -0.30 and -0.27 (eight careers, two seed sets). Tried and wrong:
+  slower growth for the depth (-0.69, -0.83).
+- Measured on the release build: realism, six seasons (engine 28, engine 27 on the same build): goals a game 6.2 (6.2),
+  OT 22.3% (21.9), points sd 15.5 (16.4; target ~14), one-goal games 42.0% (40.4), better seed 60.7% of 90 series
+  (50.0), injuries' cost 26 rating points a team-season (54); your club simmed by the computer 3.0 wins under the board's
+  target (1.3 on 27; sd 4.4 over six seasons). Long careers, eight of twenty seasons: every band in; top goal scorer
+  61.1 and 66.5 (73.4 on engine 27, band 45-72), payroll drift 1.1.
+- The summer's re-centring reads no man who left your club that summer (hockey only for now): one released for the cap
+  and signed elsewhere moved every club's ratings a point. Your ice time can still reach other clubs through the market:
+  a man leaving carries the summer he had with you (31 of 1,462 other clubs' men differed in one career), so lines.js
+  checks that strictly on twelve-man rosters only.
 - Names by origin (core 21_nat): a league with a mix (LEAGUE.nat; hockey only this round) draws each new man's country
-  from it and his name from that country's common names, both read by hash from playerName's two draws (no die
-  moves). The NHL mix from QuantHockey's 2025-26 counts (876 men: Canada 371, United States 243, Sweden 85, Russia 60,
-  Finland 41, Czechia 25 ...). The country isn't stored: natOf reads it from the name; a name from before shows none.
-  Pools are common surnames, not famous players (a real man's name is never drawn whole). Measured: a new league 41%
-  Canada, 29% United States, 12% Sweden. Names also feed contracts, morale and recruiting by hash, so each sport gets
-  names by origin with its own engine round, not before.
-- Save size and sim time at real sizes (r115 probes): a save holds the career's opening universe, so it grows with the
-  rosters: hockey 70 -> 127 KB; padded probes CFB 342 KB -> 1.37 MB at 90, NFL 164 -> 459 KB at 60, soccer 371 -> 672
-  KB at 24, college basketball 600 -> 827 KB at 15. Hockey's season sims in about 4.0 s (2.6 on twelve men).
+  from it and his name from that country's common names, both read by hash from playerName's two draws (no die moves).
+  The NHL mix from QuantHockey's 2025-26 counts (876 men: Canada 371, United States 243, Sweden 85, Russia 60, Finland
+  41, Czechia 25 ...). The country isn't stored: natOf reads it from the name; a name from before shows none. Pools are
+  common names; the full names they share with known real players (NAT_REAL, 72 checked: Erik Karlsson, Mikko Rantanen,
+  Samuel Girard...) are read again. A league of common names will still hold the odd real man's name. New rosters keep
+  surnames distinct (natDistinct). Names also feed contracts, morale and recruiting by hash, so each sport gets them with
+  its own engine round. Measured: a new league 41% Canada, 29% United States, 12% Sweden.
+- Save size and sim time (r115 probes): a save holds the career's opening universe, so it grows with the rosters:
+  hockey 70 -> 127 KB; padded probes CFB 342 KB -> 1.37 MB at 90, NFL 164 -> 459 KB at 60, soccer 371 -> 672 KB at 24,
+  college basketball 600 -> 827 KB at 15. Each spot's slots are made once (they were a third of hockey's sim time).
 - Fixed on the way: nba-fo's old career came from the repo root, which has had the front office since round 112, so it
   was already fifteen deep ("an old career keeps its rules" failed on rounds 112-113 with the migration working); it now
-  comes from a2630d7, the last build before the front office (MATCH).
-- Found by the tests and fixed: a goal moved out of one penalty could land inside another and read as even strength
-  (engine 28: a power-play goal); new hockey rosters shared surnames from the countries' pools (natDistinct); a man
-  released by your club for the cap and signed elsewhere moved the summer's re-centring for every club (it now reads
-  without him, hockey only until the other games' squads come). Tests brought to the four lines: lines.js (each choice
-  against the lines it trades ice with; a man leaving your club carries his summer; points per game he played, as one
-  long injury in eight seasons turned the riding order round); nba-fo's old career from a2630d7.
-- Tests as run (targeted): the hockey and screen tests, all seven goldens and shared seats (re-recorded: hockey for
-  its engine, the other six for the engine stamp only), old-season replays (MATCH, run alone: beside other tests it
-  passes its 45-minute cap), players' lines add up (all seven), long careers (four, hockey), realism (hockey, six
-  seasons). Open: call-impact's baseball replay time (4975 ms against a 4000 ms bound; 4250 on round 114's published
-  build, the same failure); a riding top centre's points per game rose about 2% where his ice rose 14% (credit weights
-  +12%: luck in eight seasons, ordering holds).
+  comes from a2630d7 (MATCH). A goal moved out of one penalty into another reads as a power-play goal (engine 28).
+- Tests: new hk-squad.js (squads, names, the lines and the old career's summer, node) and hk-moveup.js (Move up, the
+  lines view, a reload, the summer on 24, browser). Brought to the four lines: lines.js (each choice against the lines
+  it trades ice with; points per game played, as one long injury in eight seasons turned the riding order round; other
+  clubs above). engine-replay adds round 114's build (engine 27). Caps: golden 1500 s, people 1200 s, engine-replay
+  3600 s. As run (targeted, not the full suite): every hockey and screen test, all seven goldens and shared seats,
+  players' lines, reported cases, old saves, reload in a browser, old-season replays. Open: call-impact's baseball
+  replay time (4975 ms against 4000; 4250 on round 114's published build, the same failure); a riding top centre's
+  points per game rose about 2% where the credit weights say 12% (unexplained); hk-lines missed one assist in 234 once
+  (not since).
 
 Round 114: moments and endings (Ian's November 27 notes; built overnight Nov 28 while Ian slept, display only, engine 27 unchanged).
 - Football's box score lists each side's defense: every defender who made a play, his tackles, sacks, tackles for a
