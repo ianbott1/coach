@@ -1,5 +1,5 @@
 {
- "fp": "37aa5ef1694c14e2",
+ "fp": "a763e3a2be212a37",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -645,6 +645,11 @@
    "fp": "37aa5ef1694c14e2",
    "from": "344cf61c3bd9b373",
    "note": "round 117 (engine 30): soccer's full squads, four deep; the formation's eleven by name; names by origin by tier"
+  },
+  {
+   "fp": "a763e3a2be212a37",
+   "from": "37aa5ef1694c14e2",
+   "note": "round 117 (engine 30): soccer's full squads, four deep; the formation's eleven by name; names by origin by tier; an injury is out so many matches"
   }
  ],
  "result": {
@@ -659,7 +664,7 @@
     "heis": "3c87dba0ca44b566",
     "history": "dcf48ad4ab6df963",
     "universe": "8d4c107c60992c6e",
-    "screens": "e03bb05c912ef4a7"
+    "screens": "a0e2205fc0a365d0"
    },
    {
     "year": 2027,
@@ -697,7 +702,7 @@
     "heis": "29d3277d3ca0f74d",
     "history": "e0327b6c2d807d26",
     "universe": "ddcd8ea931d75f82",
-    "screens": "49221cd274a3f592"
+    "screens": "910f1eeb2458b5ad"
    }
   ],
   "schedules#60": [

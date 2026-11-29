@@ -1,5 +1,5 @@
 {
- "fp": "db0ef765a190c5c2",
+ "fp": "60938125ea99926b",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -185,6 +185,11 @@
    "fp": "db0ef765a190c5c2",
    "from": "5d967dcc732a54d4",
    "note": "engine 29 (round 116): the opening universe's engine stamp only; the same games (identical to round 115's build with engV stripped)"
+  },
+  {
+   "fp": "60938125ea99926b",
+   "from": "db0ef765a190c5c2",
+   "note": "round 117: the engine stamp (ENGINE_NOW 30, soccer's round); every season's results, rosters, history and screens identical to round 116's build (field by field)"
   }
  ],
  "result": {
@@ -198,7 +203,7 @@
     "poll": "4ebea848b5761947",
     "heis": "231e7b9addfc4907",
     "history": "2b78b1d37b5557b4",
-    "universe": "dfd030043efc8ee6",
+    "universe": "3faac5e6bedfc852",
     "screens": "f0b0c206a7f3e5ac"
    }
   ]

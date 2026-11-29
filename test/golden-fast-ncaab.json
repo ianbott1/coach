@@ -1,5 +1,5 @@
 {
- "fp": "9bb6e5256a50f036",
+ "fp": "9eed516be85d49b9",
  "log": [
   {
    "fp": "50b6ced4602cd001",
@@ -175,6 +175,11 @@
    "fp": "9bb6e5256a50f036",
    "from": "9aff7f51ebf15716",
    "note": "engine 29 (round 116): basketball's fifteen play, names by origin"
+  },
+  {
+   "fp": "9eed516be85d49b9",
+   "from": "9bb6e5256a50f036",
+   "note": "round 117: the engine stamp (ENGINE_NOW 30, soccer's round); every season's results, rosters, history and screens identical to round 116's build (field by field)"
   }
  ],
  "result": {
@@ -188,7 +193,7 @@
     "poll": "4771713ba8fc3745",
     "heis": "02ea3bfebdc07a62",
     "history": "fa10bf915b7e6020",
-    "universe": "32e64216ea971886",
+    "universe": "ff4bd12d5d696c56",
     "screens": "0a9ed974a9fc08d8"
    }
   ]
