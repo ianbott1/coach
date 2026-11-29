@@ -38,14 +38,14 @@ for(let y=0;y<N;y++){
   api.commitOffseason();
   const M=S.lastMarket; ok(!!M,`${E.year}: the market didn't run`); if(!M)continue;
   ok(JSON.stringify(pre2.ents.map(e=>[e.key,e.to]))===JSON.stringify(M.ents.map(e=>[e.key,e.to])),`${E.year}: the preview isn't the market`);
-  ent+=M.n; signed+=M.signed; slots+=api.NAMES.length*10;
+  ent+=M.n; signed+=M.signed; slots+=api.NAMES.reduce((t,x)=>t+(api.U.roster[x].length>=15?15:10),0);
   // your recap lists each player who left once (Instinct saw two departures twice)
   { const h=api.S.history.slice(-1)[0], Mk=h.league&&h.league.market, O2=(Mk&&Mk.out&&Mk.out[my])||[], seen=new Set();
     ok(!!Mk,`${E.year}: the season's history keeps no market`);
     O2.forEach(o=>{ ok(!seen.has(o.n), `${E.year}: ${o.n} listed twice in your portal-out recap`); seen.add(o.n) }) }
   // the same player (the same record, not just the same name: names repeat across 3,650 players) is never on two rosters
   const U=api.U, where=new Map();
-  api.NAMES.forEach(t=>{const R=U.roster[t]; ok(R.length===10&&R.every(Boolean), `${E.year} ${t}: roster of ${R.filter(Boolean).length}`);
+  api.NAMES.forEach(t=>{const R=U.roster[t]; const N=R.length>=15?15:10; ok(R.length===N&&R.every(Boolean), `${E.year} ${t}: roster of ${R.filter(Boolean).length}`);   // round 116: fifteen on engine 29
     R.forEach(p=>{ if(where.has(p))ok(false, `${E.year}: ${p.n} on ${where.get(p)} and ${t}`); where.set(p,t)});
     const n=(M.in[t]||[]).length; moves+=n; ok(n<=maxIn, `${E.year} ${t}: ${n} transfers in`);
     const m=M.money[t]; ok(m.portal===0||m.kept+m.portal<=m.two+1e-6,`${E.year} ${t}: spent ${m.kept}+${m.portal} of ${m.two}`) });
