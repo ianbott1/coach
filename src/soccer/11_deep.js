@@ -65,7 +65,10 @@ function scGain30(R,p){ const u=p.i%POS.length, n=SC30_NREF[u], P=POS[u], val=x=
   const lv=L=>{ const v=L.map(val).sort((a,b)=>b-a), st=v.slice(0,n), bn=v.slice(n,2*n), m=a=>a.length?a.reduce((t,x)=>t+x,0)/a.length:0;
     return (1-P.bench)*m(st)+P.bench*(bn.length?m(bn):m(st)) };
   const L=scSlots(u).map(j=>R[j]).filter(Boolean), before=L.length?lv(L):0, after=lv(L.concat([p]));
-  return Math.max(0,after-before)*POS[u].w*3*(L.length?1:1) }
+  // times the unit's starters: a unit's rating is their mean, so a man 10 better than the second centre-back lifts it 5;
+  // counted at his own gap, as two deep counted a new first choice, or clubs valued a star half as much in a unit of two
+  // and let him go unsigned (the league's top 1% fell 4.7 over twenty seasons: test/longrun.js)
+  return Math.max(0,after-before)*POS[u].w*3*n }
 /* in by rating; the last man in the unit drops off (returned; the newcomer himself if he's last) */
 function scPlace30(R,p){ const S=scSlots(p.i), L=S.map(j=>R[j]).filter(Boolean).concat([p]).sort((a,b)=>b.r-a.r);
   // a man signed or bought this window (keep) isn't pushed out by a later arrival who wasn't: the newcomer goes instead

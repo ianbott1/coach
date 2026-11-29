@@ -11,7 +11,7 @@
      some English players, so England's share is the remainder: an estimate (Championship about 35%, League One 64%,
      League Two 73%).
    - The National League and below: no table read; about 80% English, an estimate.
-   Countries with no name pool of their own are folded into the nearest (Uruguay and Colombia with Argentina, Belgium with
+   Surnames are one word (the game's short name is the last word: "de Boer" read as Boer). Countries with no name pool of their own are folded into the nearest (Uruguay and Colombia with Argentina, Belgium with
    the Netherlands, the Caribbean-born with England: a country is read back from the name's pools, so two countries on one
    pool share its names by their weights). Real players' names the pools can draw are kept out (real: the best-known ones, Nov 29 2026). With common English
    names some men will share a name with a real lower-league player, as in any invented pyramid; the list can't hold them all. */
@@ -39,9 +39,9 @@ Object.assign(NAT_POOLS,{
   pt:{f:["João","Pedro","Tiago","Rafael","Gonçalo","Diogo","Bruno","Rui","André","Miguel","Lucas","Gabriel","Matheus","Felipe","Vinícius","Thiago","Rodrigo","Gustavo","Caio","Danilo","Igor","Renan"],
     l:["Silva","Santos","Ferreira","Pereira","Oliveira","Costa","Rodrigues","Martins","Sousa","Carvalho","Almeida","Lopes","Gomes","Ribeiro","Moreira","Teixeira","Barbosa","Cardoso","Rocha","Monteiro","Nunes","Batista","Freitas","Araújo","Correia","Pinto"]},
   nl:{f:["Daan","Bram","Thijs","Lars","Ruben","Sem","Jesse","Stijn","Niels","Jordy","Bart","Joris","Teun","Wout","Milan","Koen","Sven","Jelle"],
-    l:["de Jong","Jansen","de Vries","van den Berg","Bakker","Visser","Smit","Meijer","de Boer","Mulder","de Groot","Bos","Vos","Peters","Hendriks","van Leeuwen","Dekker","Brouwer","de Wit","Dijkstra","Janssens","Maes","Claes","Wouters"]},
+    l:["Jansen","Bakker","Visser","Smit","Meijer","Mulder","Bos","Vos","Peters","Hendriks","Dekker","Brouwer","Dijkstra","Janssens","Maes","Claes","Wouters","Kuipers","Vermeulen","Willems","Koster","Prins","Huisman","Kok","Veenstra","Postma","Scholten"]},
   it:{f:["Lorenzo","Matteo","Alessandro","Andrea","Federico","Riccardo","Davide","Simone","Luca","Marco","Giacomo","Tommaso","Nicolò","Pietro","Gabriele","Filippo"],
-    l:["Rossi","Russo","Ferrari","Esposito","Bianchi","Romano","Colombo","Ricci","Marino","Greco","Bruno","Gallo","Conti","De Luca","Mancini","Costa","Giordano","Rizzo","Lombardi","Moretti","Barbieri","Fontana"]}
+    l:["Rossi","Russo","Ferrari","Esposito","Bianchi","Romano","Colombo","Ricci","Marino","Greco","Bruno","Gallo","Conti","Fabbri","Mancini","Costa","Giordano","Rizzo","Lombardi","Moretti","Barbieri","Fontana"]}
 });
 LEAGUE.nat={v:30,
   pools:{ENG:["en"],SCO:["sco"],WAL:["wal"],IRL:["ie"],NIR:["ie"],FRA:["fr2"],ESP:["es"],ARG:["es"],BRA:["pt"],POR:["pt"],NED:["nl"],
