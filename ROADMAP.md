@@ -25,10 +25,11 @@ Staged (Claude's plan, Nov 28):
 - Round 116 (done Nov 29): basketball, both games, fifteen that play and names by origin (engine 29). Soccer turned out
   not to be depth: its pairs are starters the roster doesn't carry, so the team sheet, formations and changes are rebuilt
   together (the design in ARCHITECTURE, round 116): its own round, engine 30.
-- Round 117: soccer (24: each unit four deep, the eleven by formation).
+- Round 117 (done Nov 29): soccer, 24 four deep, the formation's eleven by name, changes man for man, names by origin
+  by tier (engine 30).
 - Round 118: baseball (26): a bench and a full bullpen, new jobs not just depth.
 - Round 119: football (53, college by measurement): new units (TE, interior line, K/P and more).
-Each round ships on its own with its sport on engine 28 and the others unchanged.
+Each round ships on its own with its sport on a new engine and the others unchanged.
 
 # Roadmap after the November 25 reviews (agreed with Ian, Nov 25)
 

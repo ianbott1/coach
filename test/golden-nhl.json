@@ -1,5 +1,5 @@
 {
- "fp": "0e255c1065d61765",
+ "fp": "016ead859169662f",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -685,6 +685,11 @@
    "fp": "0e255c1065d61765",
    "from": "054967f8f6df5558",
    "note": "engine 28 (round 116): hockey's assists lean harder on the best men"
+  },
+  {
+   "fp": "016ead859169662f",
+   "from": "0e255c1065d61765",
+   "note": "round 117: the engine stamp (ENGINE_NOW 30, soccer's round); every season's results, rosters, history and screens identical to round 116's build (field by field)"
   }
  ],
  "result": {
@@ -698,7 +703,7 @@
     "poll": "9d56a90f94320a0d",
     "heis": "2c8d093a9114e400",
     "history": "ca9484b97e12ae2e",
-    "universe": "914bb88c2399540a",
+    "universe": "045fec4b87b8320a",
     "screens": "6f0e6a7bf6d53e18"
    },
    {
@@ -710,7 +715,7 @@
     "poll": "7a98ecb1b0f78a68",
     "heis": "18f2de21c7adcb09",
     "history": "51fc87450f1f9496",
-    "universe": "7b12b575051d4517",
+    "universe": "031bab6fdc884fc4",
     "screens": "a02a0bc19a0d6623"
    }
   ],
@@ -724,7 +729,7 @@
     "poll": "759125eed20b68db",
     "heis": "2e39f5bb50f1e107",
     "history": "59a600d9d307532d",
-    "universe": "a90c559ec94f3313",
+    "universe": "9522e437060ca054",
     "screens": "e295c815fe3f83f0"
    },
    {
@@ -736,7 +741,7 @@
     "poll": "be6ef8c66e1abacc",
     "heis": "b21d746a9b4205db",
     "history": "222e0a5dd611a543",
-    "universe": "5d6a36317677121b",
+    "universe": "01b6b3d7d9f543c0",
     "screens": "b684a9c75df51afe"
    }
   ],

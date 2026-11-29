@@ -536,6 +536,65 @@ Round 111: watching (no engine change: engine 24, the sims' files untouched; Ian
   bs-call-hold, sc-subs-taps, runplay-sync, live-stats, pbp-feed, pb-rescale, all pass. runplay-sync now cuts a stretch
   every so often so its samples reach scoring (at the new pace soccer's 45 s saw only 0-0) and needs two scores seen.
 
+Round 117: soccer's full squads; names by origin for soccer (engine 30; the plan in ROADMAP).
+- ENGINE_NOW 30; only soccer has anything gated on it. Two core changes reach every game only where they did nothing
+  before: a knock's man within a unit (sportInjSlot, soccer only) and a rename when every first name of a surname's pool
+  is taken (it now tries the surname's other pools; before, the duplicate stayed). The other six games' goldens are
+  identical with the engine stamp removed.
+- Soccer engine 30 (soccer 11_deep): each unit four deep, slot u + k x 6 the (k+1)th man in unit u (slots 0-11 keep their
+  meaning; 12-23 the third and fourth men, two of them call-up keepers). Twenty-four men; Premier League squads are 25.
+  The units are places: a formation starts so many from each (SC30_N: 4-2-3-1 and 4-3-3 and 4-1-4-1 one keeper, two
+  centre-backs, two full-backs, three in midfield, two wide, one striker; 4-4-2 two in midfield and two up; 3-5-2 three
+  centre-backs, the full-backs as wing-backs, three in midfield, no wide men, two up). The team sheet (55_squad
+  scSheet30) names all eleven: the first n fit men in each unit, a tired one (or in a cup tie against a lower division,
+  any one) swapped for the next man on the bench when he's close; your picks are kept by slot (S.xiLog x), a bench man
+  started takes the place of the starter with least in his legs. A change (scSub30) takes off the man with least in his
+  legs for the best man on the bench who hasn't played; a man taken off can't come back. Minutes, condition, stat lines,
+  the scorer and booked men, and the eleven on the pitch are by man (xi0 each unit's slots, a change [unit, off, on]).
+- Strength: the unit weights (posW, fmW) as they were; a unit is the mean of the men it starts in the usual shape
+  (4-2-3-1) for most of the game and the next men for the bench share (scUnitR). 3-5-2's wide unit is its wing-backs.
+  A shape the squad lacks the men for starts men from the bench (3-5-2: a third centre-back and a second striker), so
+  it costs more than the weights alone did: a squad strong out wide in 3-5-2 against itself in 4-3-3, 68 Elo (two deep
+  10). Injuries: a knock in a unit falls on one of the men the usual shape starts there (by hash); its cost is the next
+  man in and the bench behind him (a man who'd not get a game costs nothing). Injuries' cost a team-season 29 rating
+  points (two deep 61: the man who comes in is a starter-level second centre-back now).
+- The level: a fresh league reads 18 Elo lower than on twelve men, and the summers' fills (a bench place a step below
+  the club's level, where two deep a backup was filled at a starter's) leave it lower again. SC30_OFF 1.73 puts back
+  the steady state (a fresh league reads about 24 above twelve men's fresh, where twelve men's first summer takes it):
+  six summers on 1207-1210 against twelve men's 1209; by tier Premier League 1753 (1732-1746), Championship 1428 (1427),
+  League One 1280 (1289-1299), League Two 1168 (1172-1179), National League 1030 (1025-1028), North 930 (928-933), South
+  954 (959-963).
+- The computer's shapes (SC30_POP, which shape it picks only): a back three and a 4-4-2 need bench men, so they rarely
+  won on the squad alone (4-2-3-1 81%, 3-5-2 1%); fitted to the Premier League's 2024-25 shapes: 4-2-3-1 57%, 4-3-3 20%,
+  3-5-2 11%, 4-1-4-1 10%, 4-4-2 2% (real about 54%, 15%, 15% back three, 4%, 3%). Changes: with every unit's bench open
+  the planned four always went in and the fifth made 75% of matches end with all five used; at 80' a side ahead keeps
+  its men unless their legs are going, level or a goal down makes one (two on tired legs), two down two: 3.89 a side,
+  all five in 41% of matches (real about four, 42.5%). The card's worth of a man started over the usual (SC30_XIP 0.73,
+  two deep 0.45: a change needn't bring him back): five units' starters 10 worse, -130 Elo played, the card -116.
+- The offseason four deep (26_offseason, 27_transfers): a signing, a trade, an academy graduate or a fill goes in by
+  rating and the last man in the unit drops off; men behind a gone man move up; a starter in the usual shape is kept at
+  a starter's bar; fills for a starter's place at the club's level as before, the first bench place 3-8 below, the rest
+  6-12 (one or two years); what a man adds is his unit's gain times its starters (a star in a unit of two counted at
+  half and left unsigned: the league's top 1% fell 4.7 over twenty seasons). An old career keeps twelve men and engine
+  29 through its season (it replays as played) and fills to 24 at the summer that starts its engine 30 season.
+- Names by origin (epl 21_natmix): the mix by tier, a new man's from the level he's made at (NAT_LVL, his target
+  rating): the Premier League from CIES (English-raised 35.2% of minutes, 2025-26) and the Premier League's all-time
+  nations; the Championship, League One and League Two from FBref's 2024-25 nationality tables (England the remainder:
+  an estimate); the National League and below about 80% English, an estimate. New pools: England, Scotland, Wales,
+  Ireland, Portugal and Brazil, the Netherlands, Italy. A new league: the Premier League 42-48% English, the Championship
+  59%, League One 71%, League Two 77%, the National League and below 78-83%. About 250 real players' names the pools can
+  draw are blocked; with common English names some men will share a name with a real lower-league player.
+- Measured (realism, six seasons, Premier League games, engine 30 against round 116's 29): goals 3.0 (3.3; target 2.75),
+  draws 21.5% (19.2%; ~27%), home wins 46% (48%; ~41%), the shown chance's Brier 0.171 (0.178). sc-manager on engine 30
+  (three seasons, 1,140 games): goals 2.90, draws 26.0%, home wins 42.1%, champions 86 points.
+- Long careers (test/longrun.js epl, four careers of twenty seasons, the same seeds): engine 30 MATCH, every band in
+  (starters' 99th percentile -2.8, best player -2.3, median payroll 1.0, goals a game 2.9, the aging curve in its bands);
+  round 116's build on the same seeds fails three (99th percentile -3.1, best player -4.6, payroll 1.3: the long-open
+  soccer drift). Found by it and fixed first: what a man adds to his unit (scGain30) was its mean's gain, so a star in a
+  unit of two counted at half his gap, clubs let him go unsigned and the league's top 1% fell 4.7 over twenty seasons.
+- Found on the way: an edit's comment had swallowed the red card's suspension (sc-squad's old-career replay caught it);
+  Dutch and Italian surnames of two words ("de Boer") read as their last word in the feed: the pools are one word.
+
 Round 116: basketball's full squads; names by origin for basketball (engine 29; the plan in ROADMAP).
 - ENGINE_NOW 29; only basketball has anything gated on it. Names by origin reach both basketball games; hockey's pools
   and mix are unchanged, and a league now reads only its own mix's pools (natPools, natMixPools), so new pools move

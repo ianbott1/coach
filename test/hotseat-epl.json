@@ -1,5 +1,5 @@
 {
- "fp": "aa177dccf14effcd",
+ "fp": "46c6334a86484c63",
  "log": [
   {
    "fp": "c1107982fbe7a3e2",
@@ -390,6 +390,11 @@
    "fp": "aa177dccf14effcd",
    "from": "292a01da63f4503c",
    "note": "round 113 (engine 27): a minor ends on the first power-play goal; baseball's engine 26 settings read as written in the browser; a red card sits the next match; basketball's team fouls follow its free throws; the kickoff scouting report"
+  },
+  {
+   "fp": "46c6334a86484c63",
+   "from": "aa177dccf14effcd",
+   "note": "round 117 (engine 30): soccer's full squads, four deep; the formation's eleven by name; names by origin by tier"
   }
  ],
  "out": [
@@ -399,20 +404,20 @@
     {
      "team": "Arsenal",
      "last": {
-      "rec": "18-10-10",
-      "result": "Finished 6th in the Premier League",
-      "grade": "C+"
+      "rec": "14-9-15",
+      "result": "Finished 10th in the Premier League",
+      "grade": "C"
      },
-     "book": "acc57ea83b257a38"
+     "book": "367d7920014208fe"
     },
     {
      "team": "Tottenham Hotspur",
      "last": {
-      "rec": "12-6-20",
-      "result": "Finished 17th in the Premier League",
-      "grade": "C-"
+      "rec": "7-9-22",
+      "result": "Relegated (20th)",
+      "grade": "D"
      },
-     "book": "e0862319c05ae182"
+     "book": "54c5ab8a081ac4f4"
     }
    ]
   },
@@ -422,20 +427,20 @@
     {
      "team": "Arsenal",
      "last": {
-      "rec": "18-9-11",
-      "result": "Finished 5th in the Premier League",
-      "grade": "B-"
+      "rec": "11-12-15",
+      "result": "Finished 13th in the Premier League",
+      "grade": "D"
      },
-     "book": "1965b937741cf8c5"
+     "book": "622f76c817827644"
     },
     {
      "team": "Tottenham Hotspur",
      "last": {
-      "rec": "17-9-12",
-      "result": "Finished 7th in the Premier League",
-      "grade": "B+"
+      "rec": "19-13-14",
+      "result": "Finished 9th in the Championship",
+      "grade": "C-"
      },
-     "book": "6bcb276e52148904"
+     "book": "a06f418814e98dcc"
     }
    ]
   },
@@ -445,20 +450,20 @@
     {
      "team": "Arsenal",
      "last": {
-      "rec": "12-13-13",
+      "rec": "13-12-13",
       "result": "Finished 11th in the Premier League",
       "grade": "C-"
      },
-     "book": "cd865a02cb458fcf"
+     "book": "d7f2cacc43456070"
     },
     {
      "team": "Tottenham Hotspur",
      "last": {
-      "rec": "14-5-19",
-      "result": "Finished 13th in the Premier League",
-      "grade": "C+"
+      "rec": "18-12-16",
+      "result": "Lost the Championship play-off final",
+      "grade": "B-"
      },
-     "book": "81535e128ef12f57"
+     "book": "642944247f2b41db"
     }
    ]
   }

@@ -1,5 +1,5 @@
 {
- "fp": "ba1bb100f984d9ac",
+ "fp": "d83de222c41da938",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -190,21 +190,26 @@
    "fp": "ba1bb100f984d9ac",
    "from": "a1ba5fa3ed476804",
    "note": "engine 29 (round 116): the opening universe's engine stamp only; the same games (identical to round 115's build with engV stripped)"
+  },
+  {
+   "fp": "d83de222c41da938",
+   "from": "ba1bb100f984d9ac",
+   "note": "round 117 (engine 30): soccer's full squads, four deep; the formation's eleven by name; names by origin by tier"
   }
  ],
  "result": {
   "Arsenal#1": [
    {
     "year": 2026,
-    "games": "a6a4ab25771b9b4b",
-    "post": "8ad06c9d064f5e91",
-    "champion": "Manchester United",
-    "rec": "b9bfa39c1ab51589",
-    "poll": "5ba0b0462de5ecc8",
-    "heis": "8467c9225ac265ec",
-    "history": "ce4923a6234f74fa",
-    "universe": "f6733433c4ae686f",
-    "screens": "f64535a252566fdf"
+    "games": "d922632049372038",
+    "post": "af10c8ba2b6b4c5c",
+    "champion": "Manchester City",
+    "rec": "13155478b40c65c9",
+    "poll": "3daa05969d61c43a",
+    "heis": "3c87dba0ca44b566",
+    "history": "dcf48ad4ab6df963",
+    "universe": "8d4c107c60992c6e",
+    "screens": "e03bb05c912ef4a7"
    }
   ]
  }
