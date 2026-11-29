@@ -17,6 +17,8 @@
    5. Your matchday: your sheet starts the man you picked, your changes come in the windows the law allows (a sixth
       and a fourth window refused, half-time free), a change of approach is made and said, and a reload plays it all the
       same; the assistant's changes as before when you leave the bench to him.
+   Round 117: ENGINE_NOW=30 runs it on the full squad (four deep: each unit's men on are slots, a change [unit, off, on];
+   "rested" counts the bench men a sheet starts, as it counted the deputies).
      node test/sc-manager.js [dist] [seasons=3]     last line: MATCH or MISMATCH */
 process.env.ENGINE_NOW=process.env.ENGINE_NOW||'26';
 const path=require('path'); const {load}=require('./harness.js');
@@ -27,7 +29,8 @@ const f2=x=>x.toFixed(2), pc=x=>(100*x).toFixed(1)+'%', mean=a=>a.length?a.reduc
 const t0=Date.now();
 
 /* 1-3: whole seasons, the computer coaching every club */
-const EXP=['S','SEA','NAMES','CONF','newDynasty','ENGINE_V','Season','sportInjMul','scCndOf','scDayOf','FORMATIONS','SEGS','scTier'];
+const EXP=['S','SEA','NAMES','CONF','newDynasty','ENGINE_V','Season','sportInjMul','scCndOf','scDayOf','FORMATIONS','SEGS','scTier','SC30_N'];
+const V30=+process.env.ENGINE_NOW>=30;
 const A=load({file:FILE,expose:EXP});
 const G=[], five={}, subs=[], firsts=[], rot={lg:[],cupLow:[],cupEq:[]}, cnd={short:[],long:[]}, inj={short:[],long:[]}, fm={}, champ=[];
 let wrongWin=0, over=0, keeperRested=0, keeperCup=0;
@@ -40,9 +43,9 @@ proto._resolve=function(a,b,neutral,extra){ const st=this.step, hf=this.half?1:0
     ['home','away'].forEach((sd,i)=>{ const t=i?b:a, o=i?a:b, W=new Set(); let n=0, f=null;
       D.forEach(d=>{ const L=d.sb&&d.sb[sd]; if(!L||!L.length)return; n+=L.length; if(d.seg!==9&&d.seg<A.SEGS)W.add(d.seg); if(f==null)f=d.seg*5 });
       if(n>5+(et?1:0)||W.size>3)over++;
-      if(d0.xi0[sd][0]&&!gkHurt[i]){ if(cup&&A.scTier(o)>A.scTier(t))keeperCup++; else keeperRested++ }
+      if((V30?d0.xi0[sd][0][0]!==0:d0.xi0[sd][0])&&!gkHurt[i]){ if(cup&&A.scTier(o)>A.scTier(t))keeperCup++; else keeperRested++ }
       if(pl){ subs.push(n); if(n>=5)five[G.length-1]=1; if(f!=null)firsts.push(f); fm[d0.xi0.fm[sd]]=(fm[d0.xi0.fm[sd]]||0)+1 }
-      const k=d0.xi0[sd].reduce((s,x)=>s+x,0), tier=A.scTier;
+      const k=V30?d0.xi0[sd].reduce((s,J,u)=>s+J.filter(j=>Math.floor(j/6)>=A.SC30_N[d0.xi0.fm[sd]][u]).length,0):d0.xi0[sd].reduce((s,x)=>s+x,0), tier=A.scTier;
       if(pl)rot.lg.push(k); else if(cup)(tier(o)>tier(t)?rot.cupLow:rot.cupEq).push(k) }) }
   return r };
 for(let s=0;s<NS;s++){ A.newDynasty(A.NAMES[(s*37+5)%A.NAMES.length],3000+s*11,'T'); const E=A.SEA; let g=0;
@@ -59,7 +62,7 @@ for(let s=0;s<NS;s++){ A.newDynasty(A.NAMES[(s*37+5)%A.NAMES.length],3000+s*11,'
 proto._resolve=_rs;
 const goals=mean(G.map(x=>x.h+x.a)), draws=mean(G.map(x=>x.h===x.a?1:0)), homeW=mean(G.map(x=>x.h>x.a?1:0));
 console.log(`  ${NS} seasons, ${G.length} Premier League games (${Math.round((Date.now()-t0)/1000)}s, engine ${A.ENGINE_V})`);
-chk(A.ENGINE_V===26,'a new season plays on engine 26');
+chk(A.ENGINE_V===(V30?30:26),'a new season plays on engine '+(V30?30:26));
 chk(goals>=2.7&&goals<=3.3, `goals a game ${f2(goals)} (real 2.85, 3.28, 2.93)`);
 chk(draws>=0.19&&draws<=0.28, `draws ${pc(draws)} (real 22.9%, 21.6%, 24.5%)`);
 chk(homeW>=0.40&&homeW<=0.50, `home wins ${pc(homeW)} (real 48.4%, 46.1%, 40.8%)`);
@@ -78,25 +81,34 @@ const iS=mean(inj.short), iL=mean(inj.long);
 chk(iS>iL&&iS<=1.32&&iL<1.03, `knocks: ${f2(iS)} times as many after four days or fewer, ${f2(iL)} after a week (study: 1.09 overall, 1.32 muscle)`);
 
 /* 4: the engine against the shown chance, on equal sides (gd per Elo from the Elo runs) */
-const B=load({file:FILE,expose:['RNG','playGame','scSheetElo','ENGINE_V','FORMATIONS'],settable:['ENGINE_V']}); B.ENGINE_V=26;
+const B=load({file:FILE,expose:['RNG','playGame','scSheetElo','ENGINE_V','FORMATIONS','SC30_N','POS'],settable:['ENGINE_V']}); B.ENGINE_V=V30?30:26;
 const NG=+(process.env.SC_MGR_N||12000);
-const sideQ=(c,on,f,ratings)=>({fm:f===undefined?'4-3-3':f,u:[0,1,2,3,4,5].map(u=>({s:ratings?ratings[u]:60,b:ratings?ratings[u]-10:50,ns:'A B',nb:'C D',cs:c,cb:100,av:'both',on:on?(on[u]||0):0}))});
-const gdOf=(H,Aw,dh,seed)=>{ const rng=new B.RNG(seed||4242); let gd=0; for(let i=0;i<NG;i++){ const r=B.playGame(rng,1500+dh,1500,'balanced','balanced',{ctx:{xi:{home:H,away:Aw}}}); gd+=r.h-r.a } return gd/NG };
+const sideQ=V30?(c,on,f,ratings)=>{ const fm=f===undefined?'4-3-3':f; return {v:30,fm:fm,u:[0,1,2,3,4,5].map(u=>{ const r=ratings?ratings[u]:60, n=B.SC30_N['4-2-3-1'][u], nf=B.SC30_N[fm][u], bn=B.POS[u].bench;
+      // four men a unit: the usual shape's n at r, the rest 10 worse; this shape starts nf of them (or, asked, the bench)
+      const m=[0,1,2,3].map(k=>({j:u+6*k,r:k<n?r:r-10,n:'M'+u+k,c:k<n?c:100})); const st=m.slice(0,nf).map(x=>x.j), bench=m.slice(nf).map(x=>x.j);
+      const onJ=on&&on[u]?st.map((j,i)=>bench[i]!=null?bench[i]:j):st;
+      return {m:m,usual:(1-bn)*r+bn*(r-10),on:onJ} })} }
+  :(c,on,f,ratings)=>({fm:f===undefined?'4-3-3':f,u:[0,1,2,3,4,5].map(u=>({s:ratings?ratings[u]:60,b:ratings?ratings[u]-10:50,ns:'A B',nb:'C D',cs:c,cb:100,av:'both',on:on?(on[u]||0):0}))});
+const gdOf=(H,Aw,dh,seed)=>{ const rng=new B.RNG(seed||4242); let gd=0; for(let i=0;i<NG;i++){ const r=B.playGame(rng,1500+dh,1500,'balanced','balanced',{ctx:{xi:V30?{home:H,away:Aw,v:30}:{home:H,away:Aw}}}); gd+=r.h-r.a } return gd/NG };
 const F=sideQ(100), base=gdOf(F,F,0), perElo=(gdOf(F,F,80,99)-gdOf(F,F,-80,98))/160;
 const worth=(H)=>(gdOf(H,F,0,4243)-base)/perElo, shown=H=>B.scSheetElo(H)-B.scSheetElo(F);
-const T1=sideQ(80), T2=sideQ(100,[0,1,1,1,1,1]);
+const T1=sideQ(80), T2=sideQ(100,[0,1,1,1,1,1]);   // engine 30: every starter in five units swapped for a man 10 worse
 const w1=worth(T1), w2=worth(T2), s1=shown(T1), s2=shown(T2);
 chk(Math.abs(w1-s1)<=Math.max(15,0.4*Math.abs(s1)), `starters at 80% condition: worth ${w1.toFixed(0)} Elo in the engine, the card says ${s1.toFixed(0)}`);
 chk(Math.abs(w2-s2)<=Math.max(15,0.4*Math.abs(s2)), `five deputies started (10 points worse): worth ${w2.toFixed(0)} Elo, the card says ${s2.toFixed(0)}`);
 // a squad strong out wide: its shape against the one that suits it least
 const R=[60,58,58,58,68,58], best='4-3-3', worst='3-5-2', fw=(gdOf(sideQ(100,0,best,R),sideQ(100,0,worst,R),0,555)-0)/perElo;
-chk(fw>0&&fw<45, `a squad strong out wide, in 4-3-3 against itself in 3-5-2: worth ${fw.toFixed(0)} Elo (a little)`);
+// engine 30: four deep, a shape the squad lacks the men for starts men from the bench (3-5-2: a third centre-back and a
+// second striker, the wing-backs out wide), so it costs more than the weights alone did (bound 90 Elo there)
+chk(fw>0&&fw<(V30?90:45), `a squad strong out wide, in 4-3-3 against itself in 3-5-2: worth ${fw.toFixed(0)} Elo (${V30?'the bench men it starts':'a little'})`);
 
 /* 5: your matchday */
-const UX=['S','SEA','newDynasty','doAdvance','live','liveTick','answerLive','setActMidGame','scIdx','cardGame','winProb','rebuild'];
+const UX=['S','SEA','newDynasty','doAdvance','live','liveTick','answerLive','setActMidGame','scIdx','cardGame','winProb','rebuild','scSheet','scNext'];
 function play(acts,sheet,carry){ const U=load({file:FILE,expose:UX,settable:['S']}); U.newDynasty('Southampton',5,'T');
   const my=U.S.myTeam, ng=U.cardGame(my), opp=ng.home===my?ng.away:ng.home, idx=U.scIdx(U.SEA.year,ng.week,ng.cup?1:0); let wp0=U.winProb(my,opp,ng.home===my,!!ng.neutral), wp1=wp0;
-  if(sheet){ U.S.xiLog={[my+'|'+idx]:{on:sheet}}; wp1=U.winProb(my,opp,ng.home===my,!!ng.neutral) }
+  if(sheet&&V30){ const n=U.scNext(my), Q=U.scSheet(U.SEA,my,n.opp,n.step,n.half), x=Q.u.map(q=>q.on.slice()); sheet.forEach((v,u)=>{ if(!v)return; const q=Q.u[u], b=q.m.find(y=>q.on.indexOf(y.j)<0); if(b)x[u][x[u].length-1]=b.j });
+    U.S.xiLog={[my+'|'+idx]:{x:x}}; U.__want=x; wp1=U.winProb(my,opp,ng.home===my,!!ng.neutral) }
+  else if(sheet){ U.S.xiLog={[my+'|'+idx]:{on:sheet}}; wp1=U.winProb(my,opp,ng.home===my,!!ng.neutral) }
   if(carry)U.S.planMid=JSON.parse(carry);
   for(let k=0;k<3&&!U.live;k++)U.doAdvance(); const L=U.live, side=L.userIsHome?'home':'away'; const log=[];
   let m=0; while(U.live&&!U.live.done&&m++<5000){ if(U.live.ask){U.answerLive(U.live.ask.dp.opts[U.live.ask.dp.opts.length-1][0]);continue}
@@ -115,7 +127,7 @@ chk(w4.length===3&&!w4.includes(8), `a fourth window is refused (${w4.map(s=>s*5
 const again=play({},null,mine.saved);
 chk(JSON.stringify(again.ev)===JSON.stringify(mine.ev)&&again.score.join()===mine.score.join(), `begun again from the save, the same changes at the same moments (${again.score.join('-')} as ${mine.score.join('-')})`);
 const sheet=play({},[0,0,0,1,0,0]);
-chk(sheet.xi0[3]===1&&sheet.xi0.filter(x=>x).length===1, `your sheet starts the man you picked in midfield (${JSON.stringify(sheet.xi0)})`);
+chk(V30?JSON.stringify(sheet.xi0)===JSON.stringify(sheet.U.__want):sheet.xi0[3]===1&&sheet.xi0.filter(x=>x).length===1, `your sheet starts the man you picked in midfield (${JSON.stringify(sheet.xi0)})`);
 chk(sheet.wp1<sheet.wp0, `starting the weaker man moves the shown chance (${pc(sheet.wp0)} to ${pc(sheet.wp1)})`);
 // a reload replays your sheet: the season so far, the same
 { const U=sheet.U; for(let k=0;k<4;k++){ U.doAdvance(); let m=0; while(U.live&&!U.live.done&&m++<5000){ if(U.live.ask)U.answerLive(U.live.ask.dp.opts[0][0]); else U.liveTick() } }

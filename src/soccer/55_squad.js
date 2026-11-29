@@ -132,7 +132,12 @@ function scLegsKick(Q){ if(Q.v===30)return scLegsOn30(Q,Q.u.map(q=>q.on)); const
 /* what tonight's sheet is worth in Elo, for the shown chance: who starts (50_game scXiElo) and the legs they start
    with, against the same squad's first choices fresh. The shape's fit is left out, as a plan's is (clicking through the
    shapes mustn't read out the answer); a backup started does move it. */
-function scSheetElo(Q){ const x=SC_CND.xiP*(Q.v===30?scXiElo30({fm:null,u:Q.u},Q.u.map(q=>q.on)):scXiElo({fm:null,u:Q.u},Q.u.map(q=>q.on?1:0)));
+/* engine 30: a man started over the usual is put right less often (a change takes off the man with least in his legs,
+   who needn't be the one rested, and a unit of two or three can't bring them all back): the engine against the card on
+   equal sides (test/sc-manager.js part 4, ENGINE_NOW=30: five units' starters 10 worse, -115 Elo played against 158 at
+   the full rate) */
+const SC30_XIP=+((typeof process!=="undefined"&&process.env&&process.env.SC30_XIP)||0.73);
+function scSheetElo(Q){ const x=(Q.v===30?SC30_XIP:SC_CND.xiP)*(Q.v===30?scXiElo30({fm:null,u:Q.u},Q.u.map(q=>q.on)):scXiElo({fm:null,u:Q.u},Q.u.map(q=>q.on?1:0)));
   const L=scLegsKick(Q), own=0.6*(1-L[2])+0.4*(1-L[1]), opp=0.6*(1-L[0])+0.4*(1-L[1]);
   return x-SC_CND.legsP*(SC.tiredOwn*own+SC.tiredOpp*opp)/SC.edge/(typeof GAP_SCALE!=="undefined"?GAP_SCALE:1) }
 function sportTonightEdge(t){ if(!scV26()||typeof SEA==="undefined"||!SEA||!SEA.roster)return 0;
@@ -202,7 +207,12 @@ function scUnits30(sea,t,day){ const R=sea.roster&&sea.roster[t]; if(!R)return n
 const scOnR30=(U,u,J)=>{ const q=U[u], r=J.map(j=>{ const x=q.m.find(y=>y.j===j); return x?x.r:null }).filter(v=>v!=null); return r.length?r.reduce((a,b)=>a+b,0)/r.length:null };
 function scFmScore30(U,fm){ let v=0; const first=u=>U[u].m.slice(0,scN(fm,u)).map(x=>x.j);
   U.forEach((q,u)=>{ let r=scOnR30(U,u,first(u)); if(r==null&&u===4)r=scOnR30(U,2,first(2)); if(r!=null)v+=fmW(fm,u)*r }); return v }
-function scBestFm30(U){ const v=k=>scFmScore30(U,k)+(FORMATIONS[k].pop||0); return FM_KEYS.reduce((a,k)=>v(k)>v(a)+1e-9?k:a,FM_KEYS[0]) }
+/* the computer's lean to the shapes clubs play, four deep (as FORMATIONS pop): a back three needs a third centre-back
+   and a 4-4-2 a second striker, men from the bench, so they rarely win on the squad alone. Fitted to the Premier League's
+   2024-25 shapes as FORMATIONS reads them (scratch r117 fmpop.js, 240 squads: 4-2-3-1 59%, 4-3-3 15%, 3-5-2 14%, 4-1-4-1
+   10%, 4-4-2 1%; without it 81%, 13%, 1%, 4%, 2%). No effect on a game: only which shape the computer picks */
+const SC30_POP={"4-2-3-1":0,"4-3-3":0.02,"4-4-2":0.1,"3-5-2":0.96,"4-1-4-1":0.06};
+function scBestFm30(U){ const v=k=>scFmScore30(U,k)+(FORMATIONS[k].pop||0)+(SC30_POP[k]||0); return FM_KEYS.reduce((a,k)=>v(k)>v(a)+1e-9?k:a,FM_KEYS[0]) }
 /* the computer's eleven for a shape: the first n fit men in each unit, a tired one (or in a cup tie against a lower
    division, any one) swapped for the next man on the bench when he's close */
 function scAutoOn30(U,fm,cupLow){ const C=SC_CND;

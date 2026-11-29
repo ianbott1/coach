@@ -136,6 +136,12 @@ run('soccer-coach.html',A=>{
     const step=A.SEA.step-1, W=A.SEA.weeks[step]; if(!W)continue;
     W.games.forEach(g=>{ if(!g.drives||g.__seen)return; g.__seen=1; const BL=A.boxLines(g,step,true); if(!BL)return; games++;
       ['home','away'].forEach(sd=>{ const tm=sd==='home'?g.home:g.away, R=A.SEA.roster[tm], x0=g.drives[0].xi0&&g.drives[0].xi0[sd]; if(!x0)return;
+        if(Array.isArray(x0[0])){   // engine 30 (round 117): each unit's men on (slots), a change [unit, off, on]
+          if(x0[0][0]!==0)gkB++; const nm=j=>R[j]&&R[j].n, played=new Set([].concat(...x0).map(nm));
+          g.drives.forEach(d=>{ const L=d.sb&&d.sb[sd]; if(L)L.forEach(x=>{ subs++; played.add(nm(x[2])) }) });
+          BL[sd].forEach(x=>{ if(!played.has(x.n))off++ });
+          g.drives.forEach(d=>(d.ev||[]).forEach(e=>{ if(e.k!=='goal'||e.side!==sd||!e.nm)return; const on=A.scOnAt(g.drives,sd,e.m); if(![].concat(...on).some(j=>nm(j)===e.nm))offG++ }));
+          return }
         if(x0[0])gkB++; const man=(u,b)=>{ const p=R[b?A.BK(u):u]; return p&&p.n }, played=new Set(A.POS.map((P,u)=>man(u,x0[u])));
         g.drives.forEach(d=>{ const L=d.sb&&d.sb[sd]; if(L)L.forEach(u=>{ subs++; played.add(man(u,!x0[u])) }) });
         BL[sd].forEach(x=>{ if(!played.has(x.n))off++ });

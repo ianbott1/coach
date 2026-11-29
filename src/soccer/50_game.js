@@ -120,6 +120,10 @@ const SC_SUBS=2;   // round 108: the changes a side makes (your assistant's two 
      and clubs playing midweek in Europe keep their league form (CIES for UEFA: 1.74 points a game within five days of
      a European match, 1.74 without), because they rotate. */
 const SC26_V=26;
+/* engine 30 (round 117): with every unit's bench open the computer's planned four always went in, and the fifth on
+   tired legs made 75% of matches end with all five used by one side or both (real 42.5%). At 80' a side ahead keeps its
+   men on unless their legs are going; level or a goal down it makes one (two on tired legs); two down, two */
+const SC30_LEGS80=+((typeof process!=="undefined"&&process.env&&process.env.SC30_LEGS80)||0.6);
 function scV26(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=SC26_V }
 const SC26_ENV=k=>{ const v=typeof process!=="undefined"&&process.env&&process.env[k]; return typeof v==="string"&&v?+v:null };
 const SC26={subs:5, windows:3, ht:9,
@@ -579,7 +583,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     if(s===12&&!st.s1){st.s1=true; ["home","away"].forEach(sd=>{ if(!benchMine(sd))assistantSub(sd) }) }
     if(s===14&&!st.s2){st.s2=true; ["home","away"].forEach(sd=>{ if(!benchMine(sd))assistantSub(sd) }) } }
     else if(SC26.auto[s]&&!(st.sA||{})[s]){ (st.sA=st.sA||{})[s]=true; ["home","away"].forEach(sd=>{ if(benchMine(sd))return;
-      const X=st.S[sd], n=SC26.auto[s]+(s===16&&(lead(sd)<0||Math.min(...X.E)<0.55)?1:0); autoSubs(sd,n) }) }
+      const X=st.S[sd], n=D30&&s===16?((lead(sd)<=0||Math.min(...X.E)<SC30_LEGS80?1:0)+(lead(sd)<=-2||(lead(sd)<0&&Math.min(...X.E)<SC30_LEGS80)?1:0)):SC26.auto[s]+(s===16&&(lead(sd)<0||Math.min(...X.E)<0.55)?1:0); autoSubs(sd,n) }) }
     if(SC_FINAL&&s===16&&!st.fn){st.fn=true; ["home","away"].forEach(sd=>{ if(Math.abs(lead(sd))>1)return;
       if(scV18()&&humans[sd]){ const rd=X=>Math.round(Math.max(5,Math.min(95,65-25*scLegsZ(X)+rng.gauss(0,SC18.noise))));   // the staff's read of each back line's legs, 0-100; drawn only for a person's side
         queueCall(sd,finalCall18(lead(sd),st.playoff,{mine:rd(st.S[sd]),theirs:rd(st.S[other(sd)])})) }
