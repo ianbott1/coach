@@ -569,12 +569,19 @@ Round 116: basketball's full squads; names by origin for basketball (engine 29; 
   and fills at its summer), bb-moveup.js (browser: Move up, a reload, the summer). bb-longrun counts seasons (a wall
   clock pooled fewer tournaments on a busy machine). engine-replay adds round 115's build. hk-squad reads engine 28 or
   later.
+- Tests as run (targeted, two suite legs and reruns alone): every basketball and hockey test, all seven goldens and shared
+  seats (re-recorded: basketball and hockey for results; football, soccer and baseball for the engine stamp, identical to
+  round 115's build with engV stripped), players' lines (all seven), reported cases, old saves, reloads, screens in every
+  sport, recruiting, the portal, objectives, firing, old-season replays (all seven, thirteen old builds: MATCH). Open:
+  March's 8 v 9 (54.9% against 48.8 within 5.4) fails the same on engine 28 (54.8%), seen now that bb-longrun counts
+  seasons; hk-ot drew one five-on-five frame in 350 overtime frames once under load (three runs alone: none).
 - Not built: soccer (below). Open: hockey's spare defencemen and call-up goalies hurt cost a floor of 1 rating point (a
   fix would move hockey: its own engine gate).
 - Hockey, found by boxscores.js (not in round 115's targeted run; round 115 isn't on the site yet): a season's points
   leader 104 (NHL 121-153). Assists now lean harder on the best men (HK28_PSA 1.6; goals keep HK28_PS 0.7): four seasons'
-  points leader 128, assists leader 83 (were 102 and 59); the goals leader 50-56. Engine 28, so hockey's goldens are
-  re-recorded and round 115's bundle is superseded by this one.
+  points leader 128, assists leader 83 (were 102 and 59); the goals leader 50-56. Gated at engine 29, so a season begun
+  on round 115's build (engine 28) replays as played (engine-replay from dc4c993 failed with it on 28: MATCH now); new
+  careers have it. Hockey's goldens and shared seats re-recorded for it.
 - Tests brought to fifteen: recruiting.js (a program with no senior leaving has nothing to recruit for: two of sixteen
   college programs; cap 1800 s), suite caps (wrong-sport 2400 s: 1317 s beside another test).
   bb-portal.js (fifteen; entrants 31% of a roster a spring, real about 35%). attrs-bb.js: college's comp-lean check on the

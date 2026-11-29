@@ -53,7 +53,7 @@ function hkDressed(tm,W,lk){
   const R=SEA.roster&&SEA.roster[tm]; if(!R)return [];
   const hurt=new Set(SEA.talent?SEA.talent.active(tm).map(x=>x.idx):[]), dep=typeof deployOf==="function"?deployOf(SEA,tm):{}, out=[];
   if(hkDeep(R)){   // engine 28: every man dressed, by his line's share of the ice, his level and his lean (11_deep)
-    const ps=W===HK_AW?HK28_PSA:HK28_PS, st28=p=>Math.max(0.25,1+(p.r-60)/20*ps);   // round 116: assists lean harder on the best (the points leader read 104 in a season, NHL 121-153)
+    const ps=W===HK_AW&&ENGINE_V>=29?HK28_PSA:HK28_PS, st28=p=>Math.max(0.25,1+(p.r-60)/20*ps);   // round 116 (engine 29, so an engine 28 season replays as played): assists lean harder on the best (the points leader read 104 in a season, NHL 121-153)
     ["C","LW","RW","D","D2"].forEach(unit=>{ const i=HK_UNIT[unit], wu=W[unit]*(i>=3&&W===HK_GW?HK28_DW:1);
       hkMen(R,i,hurt,dep).forEach(o=>out.push({n:o.p.n,w:wu*o.s*st28(o.p)*hkLean(o.p,lk),p:o.p,i:o.j})) });
     return out }
