@@ -5,7 +5,7 @@ const fs=require('fs');const src=fs.readFileSync('test/golden.js','utf8');const 
 const [seed,Y,out]=process.argv.slice(2); const api=m.exports.load('dist/basketball-coach.html');
 api.newDynasty(api.NAMES[(+seed*61)%api.NAMES.length],+seed,'T');
 const rec=[]; const t0=Date.now();
-for(let y=1;y<=+Y&&Date.now()-t0<270000;y++){
+for(let y=1;y<=+Y&&(!process.env.BB_LR_WALL||Date.now()-t0<+process.env.BB_LR_WALL);y++){   // round 116: counts seasons (a wall clock pooled fewer tournaments on a busy machine, or on fifteen-man rosters)
   const E=api.SEA; let g=0; while(E.phase!=='done'&&g++<80)E.advance();
   if(y>=4)rec.push({champ:E.seeds[E.champion], ff:(E.rounds.f4||[]).flatMap(x=>[E.seeds[x.home],E.seeds[x.away]]),
     r64:(E.rounds.r64||[]).map(x=>[Math.min(x.hseed,x.aseed),Math.max(x.hseed,x.aseed),E.seeds[x.winner]===Math.min(x.hseed,x.aseed)?1:0])});

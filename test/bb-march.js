@@ -2,7 +2,7 @@
    of long careers, against real NCAA history (1985 onward, approximate).
    Tolerances about three standard errors wide for the default sample.
      node test/bb-march.js [careers=2] [seasons=100]   last line: MATCH or MISMATCH
-   (each career about a minute; runs test/bb-longrun.js) */
+   (each career ten to fifteen minutes at 100 seasons; runs test/bb-longrun.js, which counts seasons) */
 const {execFileSync}=require('child_process'), fs=require('fs'), path=require('path');
 const args=process.argv.slice(2).filter(a=>/^\d+$/.test(a)), C=+(args[0]||2), Y=+(args[1]||100);
 const R=[];
