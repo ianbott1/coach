@@ -5,7 +5,7 @@
 const {chromium}=require('playwright'); const path=require('path');
 const DIST=process.env.DIST||path.join(__dirname,'..','dist');
 (async()=>{ const b=await chromium.launch(); let bad=0;
- for(const [f,team] of [['soccer-coach.html','Arsenal'],['hockey-coach-pro.html','Vegas']]){
+ for(const [f,team] of (process.env.EVONLY?[['soccer-coach.html',process.env.EVONLY]]:[['soccer-coach.html','Arsenal'],['hockey-coach-pro.html','Vegas']])){
   const pg=await b.newPage({viewport:{width:1280,height:800}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto('file://'+path.join(DIST,f)); await pg.waitForTimeout(300);
   await pg.evaluate(t=>{ try{localStorage.setItem('coach-guide-seen','{"__off":1}')}catch(e){} newDynasty(t,5,'T'); S.title=false; S.guide=false; S.highlights='full'; S.watchSpeed='rapid'; render() },team);
@@ -28,6 +28,7 @@ const DIST=process.env.DIST||path.join(__dirname,'..','dist');
       prev={sc:sc};
     }catch(e){ clearInterval(t); o.ex.push('error '+e.message); res(o) } },30) }));
   await pg.waitForTimeout(800);
+  // round 117: soccer's engine shoots about 14 times a game, both sides (13.6 on engine 30, 14.1 on 29: one game of 4 goals showed 12, round 116's game of 6 showed 23), so ten shown is the floor there
   // the box score: each shot the screen showed is its shooter's (the shots kept with the game, d.pn)
   const cr=await pg.evaluate(()=>{ const arr=Object.values(S.played||{}).pop()||[], P=arr[arr.length-1], drives=(P&&P.drives)||[], g=live.g, shown={}; let n=0;
     drives.forEach(d=>(d.pn||[]).forEach(q=>{ if(q[1]!=="s")return; const tm=q[0]===0?g.home:g.away, p=SEA.roster[tm][q[2]]; if(!p)return; n++; shown[tm+'|'+p.n]=(shown[tm+'|'+p.n]||0)+1 }));
@@ -42,7 +43,7 @@ const DIST=process.env.DIST||path.join(__dirname,'..','dist');
       if(sum>T[j]){ short++; ex.push(`${tm}: shooters ${sum}, team ${T[j]}`) } }) }
     return {n:n,players:players,short:short,ex:ex,kept:drives.filter(d=>Array.isArray(d.pn)).length} });
   r.cr=cr;
-  const ok=r.played>=12&&r.down===0&&r.jump===0&&r.goals>=2&&r.offMinute.length===0&&!errs.length&&!r.ex.some(x=>/^error/.test(x))&&cr.n>=20&&cr.short===0&&r.lab>20&&!r.labBad;
+  const ok=r.played>=12&&r.down===0&&r.jump===0&&r.goals>=2&&r.offMinute.length===0&&!errs.length&&!r.ex.some(x=>/^error/.test(x))&&cr.n>=(f.startsWith('soccer')?10:20)&&cr.short===0&&r.lab>20&&!r.labBad;
   if(!ok)bad++;
   console.log(`${ok?'  ok  ':'  FAIL'} ${f}: ${r.played} stretches played back, ${r.goals} goals seen, ${r.atMinute} at their minute${r.offMinute.length?', off: '+JSON.stringify(r.offMinute.slice(0,3)):''}, score went down ${r.down}, jumps ${r.jump}, final ${JSON.stringify(r.final)}; box score: ${r.cr.n} shots shown (${r.cr.players} shooters), ${r.cr.short} short ${r.cr.ex.join('; ')}; header label read ${r.lab} times${r.labBad?', MISMATCH: '+r.labBad.slice(0,80):', one clock'}${r.ex.length?' | '+r.ex.join('; '):''}${errs.length?' | '+errs[0]:''}`);
   await pg.close() }
