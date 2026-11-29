@@ -64,6 +64,7 @@ const HL_SPORT=(function(){
     const before=x=>{ let f=null; (L.drives||[]).forEach(d=>(d.ev||[]).forEach(q=>{ if(!f&&q!==e&&q.k==="red"&&q.side===x&&(q.m||0)<(e.m||0))f=q })); return f };
     const redA=before(aside), redD=before(aside==="home"?"away":"home"), XA0=spXI(L,tm), offA=redA?spSlotOf(XA0.nm,spRedMan(L,redA)):-1;
     let sIdx=(UNIT_IDX[shooter.unit]||[9,10])[Math.floor(r()*2)]; if(offA>=0&&sIdx===offA)sIdx=UNIT_IDX[shooter.unit]?UNIT_IDX[shooter.unit].find(k=>k!==offA)||sIdx:sIdx;
+    if(XA0.v30&&shooter.n){ const sn=String(shooter.n).split(" ").slice(-1)[0], k=XA0.nm.findIndex((n,i)=>i>0&&n===sn); if(k>0&&k!==offA)sIdx=k }   // engine 30: the dot is the man named
     const rec=W.map((w,i)=>{ if(i===W.length-1)return sIdx; let b=1,bd=9; for(let k=1;k<11;k++){ if(k===offA)continue; const p=BASE[k], dd=Math.hypot(p[0]+0.18-w[0],p[1]-w[1])*(SP_NAMED.has(k)?0.7:1); if(dd<bd&&k!==sIdx){bd=dd;b=k} } return b });   // round 103: the squad's man of a pair a little more often (the full match credits the last pass)
     // round 103: a goal's last leg: about 72 in 100 from a team-mate's pass (the engine's assisted share), the rest the
     // scorer carries it himself (the full match credits the pass it shows, so a watched season comes out as an unwatched one)
@@ -203,6 +204,16 @@ const HL_SPORT=(function(){
     // engine 26 (stats, follow-up): with a team sheet, each line's man is the one it has on now, and the partners are
     // the men the roster doesn't carry (the man behind is on the bench, or on for the first choice)
     const g0=L.g, sd0=g0?(g0.home===team?"home":g0.away===team?"away":null):null, ON=sd0&&typeof scOnAt==="function"?scOnAt(L.drives,sd0,null):null;
+    // engine 30 (round 117): all eleven are the squad's men. The pitch keeps its one shape (a back four, four across the
+    // middle, two up), so each unit's men stand in its places and a shape's extra men in the places it leaves empty:
+    // 4-2-3-1's third midfielder plays off the striker, 3-5-2's wing-backs take the wide places, its third centre-back the
+    // left-back's and its third midfielder the right-back's
+    if(ON&&Array.isArray(ON[0])){ const name=i=>String(R[i].n).split(" ").slice(-1)[0], put=(s,i)=>{ idx[s]=i; nm[s]=name(i); nums[s]=shirtNo(team,i); used[nums[s]]=s };
+      const wb=!ON[4].length, place={GK:[0],CB:wb?[2,3,1]:[2,3],FB:wb?[5,8]:[1,4],CM:wb?[6,7,4]:[6,7],W:[5,8],ST:[9,10]}, extra=[];
+      ["GK","CB","FB","CM","W","ST"].forEach(un=>{ const J=ON[SC_UNIT[un]].filter(i=>R[i]), S=place[un]; J.forEach((i,k)=>{ if(k<S.length&&idx[S[k]]<0)put(S[k],i); else extra.push(i) }) });
+      extra.forEach(i=>{ const s=[10,9,7,6,4,1,8,5,3,2].find(k=>idx[k]<0); if(s!=null)put(s,i) });
+      let f=2; nums.forEach((v,k)=>{ if(idx[k]>=0)return; if(used[v]!==undefined){ while(used[f]!==undefined||nums.some((w,j)=>j!==k&&idx[j]>=0&&w===f))f++; nums[k]=f } used[nums[k]]=k });
+      return spXI.c[key]={L:L,idx,nm,nums,v30:true} }
     Object.keys(SLOT_N).forEach(u=>{ const s=SLOT_N[u], i=typeof SC_UNIT!=="undefined"?(ON?(ON[SC_UNIT[u]]?BK(SC_UNIT[u]):SC_UNIT[u]):hlFit(team,SC_UNIT[u])):-1; if(i<0||!R[i])return; idx[s]=i; nm[s]=String(R[i].n).split(" ").slice(-1)[0]; nums[s]=shirtNo(team,i); used[nums[s]]=s });
     // the partner in each pair is the line's second man (the engine shares the line's shots, goals and assists between
     // the two all match); none if he's hurt or already standing in for the first

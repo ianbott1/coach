@@ -67,6 +67,7 @@ function scUserFm(t,idx){ const SV=scSaved(), F=SV&&SV.xiFm&&SV.xiFm[t]; let f=n
 function scUserOn(t,idx){ const SV=scSaved(), L=SV&&SV.xiLog&&SV.xiLog[t+"|"+idx]; return L&&Array.isArray(L.on)?L.on:null }
 /* one side's sheet for a game (ctx.xi): the shape, each unit (with on: who starts), the day */
 function scSheet(sea,t,opp,step,half,asAuto){
+  if(scDeep(sea&&sea.roster&&sea.roster[t]))return scSheet30(sea,t,opp,step,half,asAuto);   // engine 30 (round 117)
   const day=scDayOf(step,half), U=scUnits(sea,t,day); if(!U)return null;
   const idx=scIdx(sea.year,step,half), cupLow=!!half&&scTier(opp)>scTier(t);
   const auto=scAutoOn(U,cupLow), mine=asAuto?null:scUserOn(t,idx);
@@ -77,8 +78,10 @@ function scSheet(sea,t,opp,step,half,asAuto){
 function scXiCtx(h,a,sea,step){ try{ sea=sea||(typeof SEA!=="undefined"?SEA:null); if(!scV26()||!sea||!sea.roster)return undefined;
   const st=step==null?sea.step:step, hf=st===sea.step&&sea.half?1:0;
   const H=scSheet(sea,h,a,st,hf), A=scSheet(sea,a,h,st,hf); if(!H||!A)return undefined;
-  const strip=X=>({fm:X.fm,u:X.u.map(q=>({s:q.s,b:q.b,ns:q.ns,nb:q.nb,cs:q.cs,cb:q.cb,av:q.av,on:q.on}))});
-  return {home:strip(H),away:strip(A),gf:scGoalF(h,a)} }catch(e){ return undefined } }
+  const strip=X=>X.v===30?{v:30,fm:X.fm,u:X.u.map(q=>({m:q.m.map(x=>({j:x.j,r:x.r,n:x.n,c:x.c})),usual:q.usual,on:q.on.slice()}))}
+    :{fm:X.fm,u:X.u.map(q=>({s:q.s,b:q.b,ns:q.ns,nb:q.nb,cs:q.cs,cb:q.cb,av:q.av,on:q.on}))};
+  if((H.v===30)!==(A.v===30))return undefined;   // one side four deep and the other not: can't happen within a season (both fill at the summer)
+  const o={home:strip(H),away:strip(A),gf:scGoalF(h,a)}; if(H.v===30)o.v=30; return o }catch(e){ return undefined } }
 /* the division's own scoring: the Premier League scores more than the pyramid below it (2024-25: 2.93 goals a game and
    24.5% draws against the Championship's 2.45 and 28.0%, futbol24.com's season statistics), and the engine's one goal
    rate played every division alike (Premier League games 2.7 goals and 29% draws over eight seasons, the Championship
@@ -93,11 +96,17 @@ function scRedMan(tm,drives,side,m){ return scPlayer(tm,"CB",5,typeof scOnAt==="
 function scRedSuspend(sea,a,b,drives){ if(typeof ENGINE_V==="undefined"||ENGINE_V<27||!sea||!sea.talent||!sea.roster)return;
   drives.forEach(d=>(d&&d.ev||[]).forEach(e=>{ if(e.k!=="red")return; const t=e.side==="home"?a:b, R=sea.roster[t], n=scRedMan(t,drives,e.side,e.m); if(!R||!n)return;
     const idx=R.findIndex(p=>p&&p.n===n), I=sea.talent.inj[t]; if(idx<0||!I||I.some(x=>x.idx===idx))return;
-    const m=typeof injuryCost==="function"&&idx<POS.length?injuryCost(R,idx):0; I.push({m:m,w:2,k:"suspended",idx:idx,who:n,rating:R[idx].r,susp:true});
+    const m=typeof injuryCost==="function"&&(idx<POS.length||scDeep(R))?injuryCost(R,idx):0;   // engine 30: any man on (a starter in a unit of two or three) I.push({m:m,w:2,k:"suspended",idx:idx,who:n,rating:R[idx].r,susp:true});
     (sea.talent.log[t]=sea.talent.log[t]||[]).push({wk:sea.step||0,kind:"suspension",what:"red card",who:n,mag:Math.round(m),weeks:1}) })) }
 function sportAfterGame(sea,a,b,drives){ if(Array.isArray(drives))scRedSuspend(sea,a,b,drives); if(!scV26()||!sea||!Array.isArray(drives)||!drives.length)return;
   const d0=drives.find(d=>d&&d.xi0); if(!d0)return;
   const w=scWhen(sea), day=scDayOf(w.step,w.half), et=drives.some(d=>d&&d.seg>=SEGS), C=scCndOf(sea);
+  if(d0.xi0.v===30){ [[a,"home"],[b,"away"]].forEach(([t,sd])=>{ const R=sea.roster&&sea.roster[t]; if(!R||!d0.xi0[sd])return;   // engine 30: man by man
+      const len=90+(et?30:0), M=scMinutes30(d0,drives,sd,len), K=C[t]=C[t]||{c:{},k:null}; let kv=0, kw=0;
+      Object.keys(M).forEach(k=>{ const j=+k, x=M[j], p=R[j], m=x.to-x.from; if(!p||!(m>0))return; const c0=scCond(sea,t,p,day), u=x.u;
+        if(x.start&&u>0){ const wt=posW(POS[u])/Math.max(1,d0.xi0[sd][u].length); kv+=wt*c0; kw+=wt }
+        K.c[p.n]=[Math.max(SC_CND.floor,c0-SC_CND.drop*m/90*(u===0?SC_CND.gk:1)),day] });
+      if(kw)K.k={w:w.step,half:w.half,v:kv/kw} }); return }
   [[a,"home"],[b,"away"]].forEach(([t,sd])=>{ const R=sea.roster&&sea.roster[t], on0=d0.xi0[sd]; if(!R||!on0)return;
     const at={}; drives.forEach(d=>{ const L=d&&d.sb&&d.sb[sd]; if(L)L.forEach(u=>{ if(at[u]==null)at[u]=d.seg }) });
     const K=C[t]=C[t]||{c:{},k:null}; let kv=0, kw=0;
@@ -118,18 +127,19 @@ function scNext(t){ const sea=typeof SEA!=="undefined"?SEA:null; if(!sea)return 
   if(g&&g.week>=sea.step&&(g.home===t||g.away===t))return {step:g.week,half:g.cup?1:0,opp:g.home===t?g.away:g.home};
   return {step:sea.step,half:sea.half?1:0,opp:null} }
 /* kick-off legs, as the engine takes them (50_game): each line's men weighted by their share */
-function scLegsKick(Q){ const g=[[0,0],[0,0],[0,0]]; Q.u.forEach((q,u)=>{ if(u===0)return; const w=posW(POS[u]), G=SC26.grp[u];
+function scLegsKick(Q){ if(Q.v===30)return scLegsOn30(Q,Q.u.map(q=>q.on)); const g=[[0,0],[0,0],[0,0]]; Q.u.forEach((q,u)=>{ if(u===0)return; const w=posW(POS[u]), G=SC26.grp[u];
   g[G][0]+=w*scLegs0(q.on?q.cb:q.cs); g[G][1]+=w }); return g.map(x=>x[1]?x[0]/x[1]:1) }
 /* what tonight's sheet is worth in Elo, for the shown chance: who starts (50_game scXiElo) and the legs they start
    with, against the same squad's first choices fresh. The shape's fit is left out, as a plan's is (clicking through the
    shapes mustn't read out the answer); a backup started does move it. */
-function scSheetElo(Q){ const x=SC_CND.xiP*scXiElo({fm:null,u:Q.u},Q.u.map(q=>q.on?1:0));
+function scSheetElo(Q){ const x=SC_CND.xiP*(Q.v===30?scXiElo30({fm:null,u:Q.u},Q.u.map(q=>q.on)):scXiElo({fm:null,u:Q.u},Q.u.map(q=>q.on?1:0)));
   const L=scLegsKick(Q), own=0.6*(1-L[2])+0.4*(1-L[1]), opp=0.6*(1-L[0])+0.4*(1-L[1]);
   return x-SC_CND.legsP*(SC.tiredOwn*own+SC.tiredOpp*opp)/SC.edge/(typeof GAP_SCALE!=="undefined"?GAP_SCALE:1) }
 function sportTonightEdge(t){ if(!scV26()||typeof SEA==="undefined"||!SEA||!SEA.roster)return 0;
   try{ const n=scNext(t); const Q=scSheet(SEA,t,n.opp,n.step,n.half); if(!Q)return 0;
     // against the same men fresh, first choices wherever they're fit: what a rating already counts
-    const F={u:Q.u.map(q=>Object.assign({},q,{on:q.av==="b"?1:0,cs:100,cb:100}))};
+    const F=Q.v===30?{v:30,u:Q.u.map(q=>{ const m=q.m.map(x=>Object.assign({},x,{c:100})); return Object.assign({},q,{m:m,on:m.slice(0,SC30_NREF[Q.u.indexOf(q)]).map(x=>x.j)}) })}
+      :{u:Q.u.map(q=>Object.assign({},q,{on:q.av==="b"?1:0,cs:100,cb:100}))};
     return scSheetElo(Q)-scSheetElo(F) }catch(e){ return 0 } }
 /* the next game's card: the team sheet. Your shape (the assistant's is the one your squad suits), and in each unit who
    starts, with both men's ratings and condition; a tap starts the other man for this game. Kept in the save. */
@@ -140,6 +150,19 @@ function sportNextExtra(ng,my,step){ try{ if(!scV26()||!SEA||!SEA.roster||my!==S
   const opp=ng.home===my?ng.away:ng.home, half=ng.cup?1:0, Q=scSheet(SEA,my,opp,step,half); if(!Q)return "";
   const sn=n=>esc(String(n||"").split(" ").slice(-1)[0]), cnd=c=>`<span class="lgs${c<90?" low":c<97?" mid":""}">${Math.round(c)}%</span>`;
   const fmB=FM_KEYS.map(k=>`<button class="setbtn" data-scfm="${esc(k)}" aria-pressed="${Q.fm===k}">${esc(k)}</button>`).join("");
+  if(Q.v===30){ const man=x=>`${sn(x.n)} ${x.r} ${cnd(x.c)}`;   // engine 30 (round 117): the eleven by name, the bench behind each unit
+    const rows=Q.u.map((q,u)=>{ if(!q.m.length&&!q.n)return "";
+      const on=q.on.map(j=>q.m.find(x=>x.j===j)).filter(Boolean), bench=q.m.filter(x=>q.on.indexOf(x.j)<0);
+      const btn=on.length?bench.map(x=>`<button class="setbtn" data-scxi30="${u}:${x.j}" style="margin-left:6px">Start ${sn(x.n)}</button>`).join(""):"";
+      const said=q.auto.join()!==q.on.join()?` <span style="color:var(--muted)">Your assistant would start ${q.auto.map(j=>sn((q.m.find(x=>x.j===j)||{}).n)).join(", ")}.</span>`:"";
+      const hurt=q.hurt&&q.hurt.length?` (${q.hurt.map(sn).join(", ")} injured)`:"";
+      return `<div class="nrec"><b>${SC_UNITL[u]}</b> ${on.length?on.map(man).join(", "):u===4?`<span style="color:var(--muted)">none in this shape (the wing-backs are wide)</span>`:"nobody fit"}${bench.length?` <span style="color:var(--muted)">&middot; bench</span> ${bench.map(man).join(", ")}`:""}${hurt}${btn}${said}</div>` }).join("");
+    const rest=Q.u.reduce((t,q)=>t+q.auto.filter(j=>q.m.slice(0,q.n).every(x=>x.j!==j)).length,0);
+    return `<div class="teamsheet"><div class="nlabel" style="margin-top:6px">TEAM SHEET</div>
+      <div class="setrow">${fmB}</div>
+      <div class="fnote">${esc(Q.fm)}: ${esc(FORMATIONS[Q.fm].l)}. It asks most of your ${esc(FORMATIONS[Q.fm].lean)}.${Q.afm!==Q.fm?` Your assistant would play ${esc(Q.afm)}.`:" Your assistant's pick too."}</div>
+      ${rows}
+      <div class="fnote">Start a man from the bench and he takes the place of the starter with least in his legs. Condition: what each man has in his legs at kick-off. Ninety minutes take about a quarter of it and a day gives back 7, so a week puts everyone back to full; two games in four days doesn't, and a side whose starters are short of it picks up more knocks.${rest?` Your assistant rests ${rest===1?"one man":rest+" men"} for this one.`:""}</div></div>` }
   const rows=Q.u.map((q,u)=>{ if(q.s==null)return "";
     const a=`${sn(q.ns)} ${q.s} ${cnd(q.cs)}`, b=q.nb?`${sn(q.nb)} ${q.b} ${cnd(q.cb)}`:"";
     const hurt=q.av==="b"?` (${sn(q.ns)} injured)`:q.av==="s"?` (${sn(q.nb)} injured)`:q.av===""?" (both injured)":"";
@@ -156,7 +179,68 @@ function sportNextExtra(ng,my,step){ try{ if(!scV26()||!SEA||!SEA.roster||my!==S
 function sportBind(){ if(typeof document==="undefined")return;
   document.querySelectorAll("[data-scfm]").forEach(b=>b.onclick=()=>{ const M=scMine(); if(!M||!FORMATIONS[b.dataset.scfm])return;
     S.xiFm=S.xiFm||{}; const F=(S.xiFm[M.t]||[]).filter(x=>x[0]<M.idx); F.push([M.idx,b.dataset.scfm]); S.xiFm[M.t]=F; save(); render() });
+  document.querySelectorAll("[data-scxi30]").forEach(b=>b.onclick=()=>{ const M=scMine(), [u,j]=b.dataset.scxi30.split(":").map(Number); if(!M)return;   // engine 30: a bench man for the starter with least in his legs
+    const Q=scSheet(SEA,M.t,M.n.opp,M.n.step,M.n.half); if(!Q||Q.v!==30||!Q.u[u])return; const q=Q.u[u]; if(!q.m.some(x=>x.j===j)||q.on.indexOf(j)>=0||!q.on.length)return;
+    const out=q.on.map(k=>q.m.find(x=>x.j===k)).sort((a,b)=>a.c-b.c||a.r-b.r||a.j-b.j)[0];
+    S.xiLog=S.xiLog||{}; Object.keys(S.xiLog).forEach(k=>{ if(+k.split("|").pop()<SEA.year*1000)delete S.xiLog[k] });
+    const x=Q.u.map(q2=>q2.on.slice()); x[u]=x[u].map(k=>k===out.j?j:k); S.xiLog[M.t+"|"+M.idx]={x:x}; save(); render() });
   document.querySelectorAll("[data-scxi]").forEach(b=>b.onclick=()=>{ const M=scMine(), u=+b.dataset.scxi; if(!M)return;
     const Q=scSheet(SEA,M.t,M.n.opp,M.n.step,M.n.half); if(!Q||!(u>=0)||!Q.u[u]||Q.u[u].av!=="both")return;
     S.xiLog=S.xiLog||{}; Object.keys(S.xiLog).forEach(k=>{ if(+k.split("|").pop()<SEA.year*1000)delete S.xiLog[k] });   // last season's sheets: done with
     const on=Q.u.map(q=>q.on?1:0); on[u]=1-on[u]; S.xiLog[M.t+"|"+M.idx]={on:on}; save(); render() }) }
+/* ============ engine 30 (round 117): the team sheet on the full squad (11_deep) ============
+   Each unit is its fit men in the squad's order (m: slot, rating, name, condition); the formation starts so many of
+   them (n, SC30_N); on is the slots who start, auto the computer's (and your assistant's) pick. A tired starter is
+   rested when the next man on the bench is close and fresher (the rules above, man for man); in a cup tie against a
+   lower division any starter whose replacement is close sits. The usual is what a rating counts for the unit (the
+   first n of the usual shape and the bench share behind them), against which the sheet's men are worth more or less. */
+function scUnits30(sea,t,day){ const R=sea.roster&&sea.roster[t]; if(!R)return null;
+  const H=new Set(sea.talent?sea.talent.active(t).map(x=>x.idx):[]);
+  return POS.map((P,u)=>{ const J=scFitIn(R,u,H);
+    return {m:J.map(j=>({j:j,r:R[j].r,n:R[j].n,c:scCond(sea,t,R[j],day)})), usual:scUnitR(R,u,H), hurt:scSlots(u).filter(j=>R[j]&&H.has(j)).map(j=>R[j].n)} }) }
+/* a formation's worth to a squad: its weights on the men it would start (3-5-2's wide unit: its wing-backs) */
+const scOnR30=(U,u,J)=>{ const q=U[u], r=J.map(j=>{ const x=q.m.find(y=>y.j===j); return x?x.r:null }).filter(v=>v!=null); return r.length?r.reduce((a,b)=>a+b,0)/r.length:null };
+function scFmScore30(U,fm){ let v=0; const first=u=>U[u].m.slice(0,scN(fm,u)).map(x=>x.j);
+  U.forEach((q,u)=>{ let r=scOnR30(U,u,first(u)); if(r==null&&u===4)r=scOnR30(U,2,first(2)); if(r!=null)v+=fmW(fm,u)*r }); return v }
+function scBestFm30(U){ const v=k=>scFmScore30(U,k)+(FORMATIONS[k].pop||0); return FM_KEYS.reduce((a,k)=>v(k)>v(a)+1e-9?k:a,FM_KEYS[0]) }
+/* the computer's eleven for a shape: the first n fit men in each unit, a tired one (or in a cup tie against a lower
+   division, any one) swapped for the next man on the bench when he's close */
+function scAutoOn30(U,fm,cupLow){ const C=SC_CND;
+  return U.map((q,u)=>{ const n=scN(fm,u), st=q.m.slice(0,n), bn=q.m.slice(n), on=st.map(x=>x.j); let bi=0;
+    for(let k=st.length-1;k>=0&&bi<bn.length;k--){ const s=st[k], b=bn[bi];
+      const go=u===0?cupLow&&b.r>=s.r-C.cupGap:(s.c<C.restC&&b.r>=s.r-C.restGap&&b.c>=s.c)||(cupLow&&b.r>=s.r-C.cupGap);
+      if(go){ on[k]=b.j; bi++ } }
+    return on }) }
+/* your picks for a game (S.xiLog["team|game"].x: each unit's starters, slots), kept while they're fit and the shape's
+   numbers still match */
+function scUserOn30(t,idx,U,fm){ const SV=scSaved(), L=SV&&SV.xiLog&&SV.xiLog[t+"|"+idx]; if(!L||!Array.isArray(L.x))return null;
+  const ok=L.x.length===U.length&&L.x.every((J,u)=>Array.isArray(J)&&J.length===Math.min(scN(fm,u),U[u].m.length)&&J.every(j=>U[u].m.some(x=>x.j===j))&&new Set(J).size===J.length);
+  return ok?L.x.map(J=>J.slice()):null }
+function scSheet30(sea,t,opp,step,half,asAuto){
+  const day=scDayOf(step,half), U=scUnits30(sea,t,day); if(!U)return null;
+  const idx=scIdx(sea.year,step,half), cupLow=!!half&&scTier(opp)>scTier(t), afm=scBestFm30(U), fm=(asAuto?null:scUserFm(t,idx))||afm;
+  const auto=scAutoOn30(U,fm,cupLow), mine=asAuto?null:scUserOn30(t,idx,U,fm);
+  U.forEach((q,u)=>{ q.n=Math.min(scN(fm,u),q.m.length); q.auto=auto[u]; q.on=mine?mine[u]:auto[u] });
+  return {v:30,fm:fm,afm:afm,u:U,day:day,cupLow:cupLow} }
+/* the sheet's men against the unit's usual (Elo, before GAP_SCALE): on[u] the slots on now */
+function scXiElo30(Q,on){ if(!Q||!Q.u)return 0; let v=0;
+  Q.u.forEach((q,u)=>{ const P=POS[u]; if(!q.m.length&&u!==4)return; let r=scOnR30(Q.u,u,on[u]); if(r==null&&u===4)r=scOnR30(Q.u,2,on[2]); if(r==null)r=40;
+    v+=fmW(Q.fm,u)*r-posW(P)*q.usual });
+  return R_SLOPE*v }
+/* each line's legs from its men on (defence, midfield, attack): their condition, weighted by the units' shares */
+function scLegsOn30(Q,on){ const g=[[0,0],[0,0],[0,0]]; Q.u.forEach((q,u)=>{ if(u===0||!on[u].length)return; const w=posW(POS[u]), G=SC26.grp[u];
+  const c=on[u].map(j=>{ const x=q.m.find(y=>y.j===j); return scLegs0(x?x.c:100) }); g[G][0]+=w*c.reduce((a,b)=>a+b,0)/c.length; g[G][1]+=w });
+  return g.map(x=>x[1]?x[0]/x[1]:1) }
+/* a change in unit u: the man on with the least in his legs at kick-off (the lower rated on a tie) off, the best man on
+   the bench who hasn't played on (a man taken off can't come back) */
+function scSub30(q,on,off){ if(!q||!on.length)return null; const bench=q.m.filter(x=>on.indexOf(x.j)<0&&off.indexOf(x.j)<0); if(!bench.length)return null;
+  const men=on.map(j=>q.m.find(x=>x.j===j)).filter(Boolean); if(!men.length)return null;
+  const o=men.slice().sort((a,b)=>a.c-b.c||a.r-b.r||a.j-b.j)[0], i=bench.slice().sort((a,b)=>b.r-a.r||a.j-b.j)[0];
+  return {out:o.j,in:i.j,rout:o.r,rin:i.r,ci:i.c,nout:o.n,nin:i.n} }
+/* after a game: each man's minutes, from the starters (xi0) and the changes ([unit, off, on] at a stretch) */
+function scMinutes30(d0,drives,sd,len){ const on0=d0.xi0[sd], M={}, sg={};
+  drives.forEach(d=>{ const L=d&&d.sb&&d.sb[sd]; if(L)L.forEach(x=>{ if(Array.isArray(x)){ sg[x[1]]=d.seg; (sg["+"+x[2]]=d.seg) } }) });
+  on0.forEach((J,u)=>J.forEach(j=>{ const out=sg[j]; M[j]={u:u,from:0,to:out!=null?Math.min(len,out*5):len,start:1} }));
+  Object.keys(sg).filter(k=>k[0]==="+").forEach(k=>{ const j=+k.slice(1), s=sg[k]; if(M[j])return; const u=j%POS.length, o=sg[j];
+    M[j]={u:u,from:Math.min(len,s*5),to:o!=null&&o>=s?Math.min(len,o*5):len,start:0} });
+  return M }

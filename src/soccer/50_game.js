@@ -363,22 +363,36 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
   st.S.home.app=pickApp("home"); st.S.away.app=pickApp("away");
   // engine 26: the team sheets (no draws). Each side's men on the pitch, its changes and windows, its legs at kick-off
   const XI=scV26()&&ctx.xi&&ctx.xi.home&&ctx.xi.away?ctx.xi:null;
-  if(XI)["home","away"].forEach(sd=>{ const X=st.S[sd], Q=XI[sd];
+  // engine 30 (round 117; 11_deep): the units are places. Each side's men on in each unit are slots (X.on[u] a list), a
+  // change brings one bench man on for one man (55_squad scSub30), and the legs at kick-off are the starters'
+  const D30=!!(XI&&XI.v===30);
+  if(D30)["home","away"].forEach(sd=>{ const X=st.S[sd], Q=XI[sd];
+    X.on=Q.u.map(q=>q.on.slice()); X.chg=Q.u.map(()=>0); X.off=Q.u.map(()=>[]); X.win={}; X.slog=[]; X.on0=X.on.map(a=>a.slice());
+    X.E=scLegsOn30(Q,X.on) });
+  else if(XI)["home","away"].forEach(sd=>{ const X=st.S[sd], Q=XI[sd];
     X.on=Q.u.map(q=>q.av==="b"?1:q.av==="s"?0:(q.on?1:0)); X.chg=Q.u.map(()=>0); X.win={}; X.slog=[]; X.on0=X.on.slice();
     const g=[[0,0],[0,0],[0,0]]; Q.u.forEach((q,u)=>{ if(u===0)return; const w=posW(POS[u]), G=SC26.grp[u]; g[G][0]+=w*scLegs0(X.on[u]?q.cb:q.cs); g[G][1]+=w });
     X.E=g.map(x=>x[1]?x[0]/x[1]:1) });
   const benchMine=sd=>ENGINE_V>=22&&humans[sd]&&st.bench&&st.bench[sd];   // round 108: once you've made a change yourself the bench is yours
-  const xiE=sd=>XI?scXiElo(XI[sd],st.S[sd].on):0;
+  const xiE=sd=>XI?(D30?scXiElo30(XI[sd],st.S[sd].on):scXiElo(XI[sd],st.S[sd].on)):0;
   const GS=typeof GAP_SCALE!=="undefined"?GAP_SCALE:1;
-  const subAv=(sd,u)=>{ const X=st.S[sd], q=XI&&XI[sd].u[u]; return !!(q&&u>0&&q.av==="both"&&!X.chg[u]&&X.subs<SC26.subs&&!st.done) };
+  const subAv=(sd,u)=>{ const X=st.S[sd], q=XI&&XI[sd].u[u]; if(D30)return !!(q&&u>0&&X.subs<SC26.subs&&!st.done&&X.chg[u]<X.on[u].length&&scSub30(q,X.on[u],X.off[u]));
+    return !!(q&&u>0&&q.av==="both"&&!X.chg[u]&&X.subs<SC26.subs&&!st.done) };
   const winAv=sd=>{ const X=st.S[sd], s=st.seg; return s===SC26.ht||!!X.win[s]||Object.keys(X.win).length<SC26.windows+(s>=SEGS?1:0) };
-  const doSub=(sd,u)=>{ const X=st.S[sd], q=XI[sd].u[u], was=X.on[u]; X.on[u]=1-was; X.chg[u]=1; X.subs++; if(st.seg!==SC26.ht)X.win[st.seg]=1;
+  const doSub=(sd,u)=>{ if(D30)return doSub30(sd,u); const X=st.S[sd], q=XI[sd].u[u], was=X.on[u]; X.on[u]=1-was; X.chg[u]=1; X.subs++; if(st.seg!==SC26.ht)X.win[st.seg]=1;
     const G=SC26.grp[u]; X.E[G]+=(scLegs0(X.on[u]?q.cb:q.cs)-X.E[G])*SC26.sh[u]; if(u===1)X.booked=0;
     X.slog.push([st.seg,u]); subMark(sd,G);
     (st.subEv=st.subEv||[]).push({side:sd,k:"sub",u:u,pin:X.on[u]?q.nb:q.ns,pout:X.on[u]?q.ns:q.nb}) };
+  // engine 30: the man off (the least in his legs at kick-off, the lower rated on a tie) for the best man on the bench;
+  // the change freshens its share of the line's legs, as before
+  const doSub30=(sd,u)=>{ const X=st.S[sd], q=XI[sd].u[u], c=scSub30(q,X.on[u],X.off[u]); if(!c)return;
+    X.on[u]=X.on[u].map(j=>j===c.out?c.in:j); X.off[u].push(c.out); X.chg[u]++; X.subs++; if(st.seg!==SC26.ht)X.win[st.seg]=1;
+    const G=SC26.grp[u]; X.E[G]+=(scLegs0(c.ci)-X.E[G])*SC26.sh[u]; if(u===1)X.booked=0;
+    X.slog.push([st.seg,u,c.out,c.in]); subMark(sd,G);
+    (st.subEv=st.subEv||[]).push({side:sd,k:"sub",u:u,pin:c.nin,pout:c.nout}) };
   // the computer's pick (and your assistant's): the line whose legs are lowest, unless the man behind is much worse
   const subPicks=(sd,n)=>{ const X=st.S[sd], Q=XI[sd];
-    return [1,2,3,4,5].filter(u=>subAv(sd,u)).map(u=>{ const q=Q.u[u], dq=X.on[u]?q.s-q.b:q.b-q.s, legs=1-X.E[SC26.grp[u]];
+    return [1,2,3,4,5].filter(u=>subAv(sd,u)).map(u=>{ const q=Q.u[u], c=D30?scSub30(q,X.on[u],X.off[u]):null, dq=D30?c.rin-c.rout:X.on[u]?q.s-q.b:q.b-q.s, legs=1-X.E[SC26.grp[u]];
       return {u:u,dq:dq,legs:legs,v:legs*40+dq} }).filter(c=>c.dq>-SC26.keep||c.legs>0.5).sort((a,b)=>b.v-a.v||a.u-b.u).slice(0,n).map(c=>c.u) };
   const autoSubs=(sd,n)=>{ if(!winAv(sd))return; subPicks(sd,n).forEach(u=>doSub(sd,u)) };
   const queueCall=(side,dp)=>{ if(!humans[side]||st.asked[dp.k+(dp.stage||"")+side])return;
@@ -484,8 +498,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
       TA:{home:H.tellAll?Object.assign({},H.tellAll):null,away:A.tellAll?Object.assign({},A.tellAll):null},
       st:{home:[H.sh,H.sot],away:[A.sh,A.sot]}};
     if(ENGINE_V>=22){ d.ap={home:H.app,away:A.app}; d.md={home:m.home,away:m.away}; if(st.subQ&&(st.subQ.home.length||st.subQ.away.length)){ d.sub=st.subQ; st.subQ=null } }   // round 108: how each side is playing and the mode it played the stretch in (the computer's late push or sit too), for the pitch (no draws)   // round 108: how each side is playing, for the pitch (no draws)
-    if(XI){ if(s===0)d.xi0={home:H.on0.slice(),away:A.on0.slice(),fm:{home:XI.home.fm,away:XI.away.fm}};
-      ["home","away"].forEach(sd=>{ const L=st.S[sd].slog.filter(x=>x[0]===s); if(L.length){ d.sb=d.sb||{home:[],away:[]}; d.sb[sd]=L.map(x=>x[1]) } }) }   // engine 26: who started, and the changes as this stretch began (55_squad's minutes)
+    if(XI){ if(s===0){ d.xi0={home:D30?H.on0.map(a=>a.slice()):H.on0.slice(),away:D30?A.on0.map(a=>a.slice()):A.on0.slice(),fm:{home:XI.home.fm,away:XI.away.fm}}; if(D30)d.xi0.v=30 }
+      ["home","away"].forEach(sd=>{ const L=st.S[sd].slog.filter(x=>x[0]===s); if(L.length){ d.sb=d.sb||{home:[],away:[]}; d.sb[sd]=L.map(x=>D30?x.slice(1):x[1]) } }) }   // engine 30: a change is [unit, the man off, the man on] (slots)   // engine 26: who started, and the changes as this stretch began (55_squad's minutes)
     st.drives.push(d); return d;
   };
   const extraTime=()=>{
@@ -499,7 +513,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     if(st.h===st.a){ st.so=true; const p=0.5+Math.tanh(e)*SC.penEdge; st.pens=rng.r()<p?"home":"away" }
     if(st.subEv){ st.subEv.forEach(x=>ev.unshift(Object.assign({m:91},x))); st.subEv=null }
     const dE={seg:SEGS,sh:st.h,sa:st.a,ot:1,so:st.so,pens:st.pens||null,h:gH,a:gA,shots:[0,0],pp:[false,false],ev:ev};
-    if(XI)["home","away"].forEach(sd=>{ const L=st.S[sd].slog.filter(x=>x[0]===SEGS); if(L.length){ dE.sb=dE.sb||{home:[],away:[]}; dE.sb[sd]=L.map(x=>x[1]) } });
+    if(XI)["home","away"].forEach(sd=>{ const L=st.S[sd].slog.filter(x=>x[0]===SEGS); if(L.length){ dE.sb=dE.sb||{home:[],away:[]}; dE.sb[sd]=L.map(x=>D30?x.slice(1):x[1]) } });
     st.drives.push(dE);
   };
   // your assistant makes the other change: the most tired unit
@@ -588,9 +602,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
   st.windowsLeft=side=>XI?Math.max(0,SC26.windows-Object.keys(st.S[side].win).length):0;
   st.actsFor=function(side){ if(!XI||!humans[side]||st.done)return [];
     const X=st.S[side], Q=XI[side], left=st.subsLeft(side), wl=st.windowsLeft(side), wOk=winAv(side), sn=n=>String(n||"").split(" ").slice(-1)[0];
-    const pk=st.subPick(side), q0=pk!=null?Q.u[pk]:null, hint=benchMine(side)?"":q0?` Your assistant: ${sn(X.on[pk]?q0.ns:q0.nb)} on for ${sn(X.on[pk]?q0.nb:q0.ns)} (${SC_UNITW[pk]}).`:"";
+    const pk=st.subPick(side), q0=pk!=null?Q.u[pk]:null, c0=D30&&q0?scSub30(q0,X.on[pk],X.off[pk]):null;
+    const hint=benchMine(side)?"":c0?` Your assistant: ${sn(c0.nin)} on for ${sn(c0.nout)} (${SC_UNITW[pk]}).`:q0&&!D30?` Your assistant: ${sn(X.on[pk]?q0.ns:q0.nb)} on for ${sn(X.on[pk]?q0.nb:q0.ns)} (${SC_UNITW[pk]}).`:"";
     const grp=`Changes: ${left} of ${SC26.subs} left, ${wl} window${wl===1?"":"s"} (half-time is free).${hint}`;
-    const can=left>0&&wOk, subs=!can?[]:[1,2,3,4,5].filter(u=>Q.u[u].av==="both"&&!X.chg[u]).map(u=>{ const q=Q.u[u], inN=X.on[u]?q.ns:q.nb, outN=X.on[u]?q.nb:q.ns, lg=Math.round(X.E[SC26.grp[u]]*100);
+    const can=left>0&&wOk, subs=!can?[]:[1,2,3,4,5].filter(u=>D30?subAv(side,u):Q.u[u].av==="both"&&!X.chg[u]).map(u=>{ const q=Q.u[u], c=D30?scSub30(q,X.on[u],X.off[u]):null, inN=c?c.nin:X.on[u]?q.ns:q.nb, outN=c?c.nout:X.on[u]?q.nb:q.ns, lg=Math.round(X.E[SC26.grp[u]]*100);
       return {id:"s"+u, l:`${sn(inN)} for ${sn(outN)} (${SC_UNITW[u]}, legs ${lg})`, grp:grp, pend:"On at the next break"} });
     const ag=(subs.length?"":left>0?`No more changes until half-time or a window (${left} left). `:"No changes left. ")+"How we play from here";
     const apps=APPROACH_KEYS.map(k=>({id:"app:"+k, l:SC_APPL[k], on:X.app===k, grp:ag, pend:"From the next five minutes"}));

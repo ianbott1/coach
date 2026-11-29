@@ -9,9 +9,13 @@ const SC_UNIT={GK:0,CB:1,FB:2,CM:3,W:4,ST:5};
    first stretch's xi0 (1 where the man behind started) and each stretch's sb (the units changed as it began, at its
    first minute). null for a game played without a sheet (before engine 26), which names as it did. */
 function scOnAt(drives,side,m){ if(!Array.isArray(drives))return null; const d0=drives.find(d=>d&&d.xi0); if(!d0||!d0.xi0[side])return null;
+  // engine 30 (round 117): each unit's men on (slots), a change [unit, off, on] swapping one for another
+  if(d0.xi0.v===30){ const on=d0.xi0[side].map(a=>a.slice()); drives.forEach(d=>{ const L=d&&d.sb&&d.sb[side]; if(L&&d.seg*5<(m==null?1e9:m))L.forEach(x=>{ if(Array.isArray(x)&&on[x[0]])on[x[0]]=on[x[0]].map(j=>j===x[1]?x[2]:j) }) }); return on }
   const on=d0.xi0[side].slice(); drives.forEach(d=>{ const L=d&&d.sb&&d.sb[side]; if(L&&d.seg*5<(m==null?1e9:m))L.forEach(u=>{ on[u]=on[u]?0:1 }) }); return on }
 function scPlayer(team,unit,u,on){
   const R=SEA.roster&&SEA.roster[team]; if(!R)return null;
+  if(Array.isArray(on)&&Array.isArray(on[0])){ const i=SC_UNIT[unit]; let J=on[i]; if(!J.length&&i===4)J=on[2];   // engine 30: one of the men on in the unit, by the event's draw (3-5-2's wide play: a wing-back)
+    const L=J.map(j=>R[j]).filter(Boolean); return L.length?L[((u>>1)%L.length+L.length)%L.length].n:null }
   if(Array.isArray(on)){ const i=SC_UNIT[unit], p=on[i]?R[BK(i)]:R[i], q=on[i]?R[i]:R[BK(i)]; return p?p.n:q?q.n:null }   // the man the sheet had on
   const i=SC_UNIT[unit], hurt=new Set(typeof ENGINE_V!=="undefined"&&ENGINE_V<4?[]:SEA.talent?SEA.talent.active(team).map(x=>x.idx):[]);   // (a season begun before round 74: as it was)
   const p=hurt.has(i)?null:R[i], b=hurt.has(BK(i))?null:R[BK(i)];   // round 74: an injured man isn't on the pitch (as in hockey)
@@ -33,7 +37,12 @@ function scScorer(team,u,on){
   // who scores: strikers most, then wingers, midfield, defenders off set pieces
   let x=u%100, unit=x<38?"ST":x<64?"W":x<84?"CM":x<92?"CB":"FB";
   if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=12&&SEA&&SEA.roster&&SEA.roster[team]){ const R=SEA.roster[team], B=ENGINE_V>=26?SC_GOAL26:{ST:38,W:26,CM:20,CB:8,FB:8};
-    const w=Object.keys(B).map(k=>[k,B[k]*scLean(R[Array.isArray(on)&&on[SC_UNIT[k]]?BK(SC_UNIT[k]):SC_UNIT[k]]||R[SC_UNIT[k]],"fin")]), T=w.reduce((t,o)=>t+o[1],0); let v=(x+0.5)/100*T;
+    const D30=Array.isArray(on)&&Array.isArray(on[0]);
+    // engine 30: a unit's share by the men it has on against the usual shape's (two strikers score more between them; 3-5-2's
+    // wing-backs take the wide men's), its lean the men's mean
+    const nOn=k=>{ const i=SC_UNIT[k]; return k==="W"?on[i].length:k==="FB"?on[i].length+(on[4].length?0:on[i].length*0.5):on[i].length },
+      lean30=k=>{ const J=on[SC_UNIT[k]].length?on[SC_UNIT[k]]:k==="W"?on[2]:[]; const L=J.map(j=>R[j]).filter(Boolean); return L.length?L.reduce((t,p)=>t+scLean(p,"fin"),0)/L.length:0 };
+    const w=Object.keys(B).map(k=>[k,D30?B[k]*nOn(k)/SC30_NREF[SC_UNIT[k]]*lean30(k):B[k]*scLean(R[Array.isArray(on)&&on[SC_UNIT[k]]?BK(SC_UNIT[k]):SC_UNIT[k]]||R[SC_UNIT[k]],"fin")]), T=w.reduce((t,o)=>t+o[1],0); let v=(x+0.5)/100*T;
     for(const [k,wk] of w){ v-=wk; if(v<0){ unit=k; break } } }
   return {n:scPlayer(team,unit,u,on)||"a forward", unit:unit};
 }

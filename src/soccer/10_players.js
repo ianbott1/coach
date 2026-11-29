@@ -38,9 +38,10 @@ function pickInjuredPos(rng){
 const R_SLOPE=24.3, R_INT=56;
 const ratingToElo=r=>R_INT+R_SLOPE*r;
 const eloToRating=e=>(e-R_INT)/R_SLOPE;
-function playerName(rng){ const f=rng.pick(PNAMES_F), l=rng.pick(PNAMES_L); return f+" "+wideLast(f,l,PNAMES_L) }   // the same two draws; the surname read through a wider list (core 21_names)
+function playerName(rng){ const f=rng.pick(PNAMES_F), l=rng.pick(PNAMES_L); return natOn()?natName(f,l,PNAMES_L):f+" "+wideLast(f,l,PNAMES_L) }   // round 117: names by origin (core 21_nat) once the league has its mix   // the same two draws; the surname read through a wider list (core 21_names)
 const BK=i=>i+POS.length;
 function teamRating(roster){
+  if(scDeep(roster))return teamRating30(roster);   // engine 30: four deep (11_deep)
   let s=0;
   POS.forEach((P,i)=>{const st=roster[i], bk=roster[BK(i)]||st;
     s+=posW(P)*((1-P.bench)*st.r+P.bench*bk.r)});
@@ -48,6 +49,7 @@ function teamRating(roster){
 }
 function rosterElo(roster){return ratingToElo(teamRating(roster))}
 function injuryCost(roster,idx){
+  if(scDeep(roster))return injuryCost30(roster,idx);   // engine 30 (11_deep)
   const P=POS[idx];
   if(!roster||!roster[BK(idx)])return -posW(P)*P.drop*R_SLOPE;
   const gap=Math.max(3,roster[idx].r-roster[BK(idx)].r);
@@ -86,8 +88,11 @@ const SC_ASSISTED=0.72;
 function scLines26(rng,c,d0){
   const o=c.side==="home"?"away":"home", tm=c.tm, xs=d0.xi0[c.side], star=p=>Math.max(0.5,1+(p.r-60)/20*0.45);
   const len=90+(c.drives.some(d=>d&&d.seg>=SEGS)?30:0), sg={};
-  c.drives.forEach(d=>{ const L=d&&d.sb&&d.sb[c.side]; if(L)L.forEach(u=>{ if(sg[u]==null)sg[u]=d.seg }) });
-  const men=[]; POS.forEach((P,u)=>{ const a=xs[u]?BK(u):u, b=xs[u]?u:BK(u), m1=sg[u]!=null?Math.min(len,sg[u]*5):len;
+  c.drives.forEach(d=>{ const L=d&&d.sb&&d.sb[c.side]; if(L)L.forEach(u=>{ if(!Array.isArray(u)&&sg[u]==null)sg[u]=d.seg }) });
+  const men=[];
+  if(d0.xi0.v===30){ const M=scMinutes30(d0,c.drives,c.side,len);   // engine 30 (round 117): every man on, by his minutes
+    Object.keys(M).map(Number).sort((x,y)=>x-y).forEach(i=>{ const x=M[i], p=c.R[i], m=x.to-x.from; if(p&&m>0)men.push({p:p,i:i,u:x.u,P:POS[x.u].p,min:m,from:x.from,to:x.to}) }) }
+  else POS.forEach((P,u)=>{ const a=xs[u]?BK(u):u, b=xs[u]?u:BK(u), m1=sg[u]!=null?Math.min(len,sg[u]*5):len;
     [[a,m1,0],[b,len-m1,m1]].forEach(([i,m,from])=>{ const p=c.R[i]; if(p&&m>0)men.push({p:p,i:i,u:u,P:P.p,min:m,from:from,to:from+m}) }) });
   const on=men.filter(x=>x.P!=="GK"), L=new Map(); on.forEach(x=>L.set(x.p.n,{goals:0,ast:0,shots:0,min:x.min}));
   const onAt=(x,m)=>x.from<m&&m<=x.to+(x.to>=len?60:0);   // stoppage and a long extra time stay with the man on at the end

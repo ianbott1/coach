@@ -58,11 +58,14 @@ function tMarket(u,my,humans){
     const T=u.roster[t], W=tWilling(u,my,t);
     T.forEach((p,j)=>{
       if(!p||!p.k||p.k.yrs<=1)return;                          // out of contract: a free transfer instead
-      const i=j%POS.length, s=R[i], b=R[BK(i)];
+      const i=j%POS.length, dp=scDeepRoster(R), F=dp?scSlots(i).filter(k=>R[k]):null, n=dp?SC30_NREF[i]:1;
+      // round 117 (engine 30): four deep, "better than your starter" is better than the unit's last starter in the usual
+      // shape, and the backup is the first man on the bench
+      const s=dp?R[F[Math.min(n,F.length)-1]]:R[i], b=dp?(F.length>n?R[F[n]]:null):R[BK(i)];
       const better=s?p.r>=s.r+2:true, depth=b?p.r>=b.r+6&&p.r>=(s?s.r-3:0):false;
       if(!better&&!depth)return;
       out.push({key:tKey(t,p),n:p.n,p:p.p,i:i,team:t,age:p.age,r:p.r,pot:p.pot,
-        fee:tFee(p,j<POS.length), wage:nflAsk(p.r,p.p,p.age), willing:W.ok, why:W.why||"", starter:better});
+        fee:tFee(p,scIsStarter(T,j)), wage:nflAsk(p.r,p.p,p.age), willing:W.ok, why:W.why||"", starter:better});
     });
   });
   return out.sort((a,b)=>(b.r-a.r)||(a.fee-b.fee));
@@ -76,11 +79,12 @@ function tOffers(u,my,humans){
     NAMES.forEach(t=>{
       if(t===my||(humans&&humans.indexOf(t)>=0))return;
       if(!tWilling(u,t,my).ok)return;
-      const T=u.roster[t]; if(!(T[i]&&p.r>=T[i].r+3))return;
+      const T=u.roster[t], ls=scDeepRoster(T)?(F=>T[F[Math.min(SC30_NREF[i],F.length)-1]])(scSlots(i).filter(k=>T[k])):T[i];   // round 117: he'd start (four deep: over the unit's last starter)
+      if(!(ls&&p.r>=ls.r+3))return;
       const wage=nflAsk(p.r,p.p,p.age); if(payroll(T)+wage>budgetOf(u,t))return;
       if(!best||(u.program[t]||0)>(u.program[best]||0))best=t;
     });
-    if(best)offers.push({key:tKey(my,p),n:p.n,p:p.p,r:p.r,age:p.age,team:best,fee:Math.round(tFee(p,j<POS.length)*1.1*10)/10,starter:j<POS.length});
+    if(best)offers.push({key:tKey(my,p),n:p.n,p:p.p,r:p.r,age:p.age,team:best,fee:Math.round(tFee(p,scIsStarter(R,j))*1.1*10)/10,starter:scIsStarter(R,j)});
   });
   return offers.sort((a,b)=>b.fee-a.fee).slice(0,3);
 }
@@ -101,6 +105,7 @@ function tWindow(u,t,ch,rep,pool,leave,prog){
     leave(t,p,"sold to "+o.team);
     log.push({out:true,n:p.n,p:p.p,r:p.r,to:o.team,fee:o.fee,done:true});
   });
+  if(scDeepRoster(R))POS.forEach((_,i)=>scUpUnit(R,i)); else
   POS.forEach((_,i)=>{if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}});
   (ch.bids||[]).forEach(key=>{
     const [st,n,pos]=key.split("|"), S2=u.roster[st]; const j=S2?S2.findIndex(p=>p&&tKey(st,p)===key):-1;
@@ -109,12 +114,12 @@ function tWindow(u,t,ch,rep,pool,leave,prog){
     if(!W.ok){log.push({n:n,p:pos,from:st,done:false,why:W.why});return}
     // round 90: a newcomer pushes his position's backup out, whatever his rating; if that backup was bought this window,
     // the bid doesn't go through and costs nothing (two strikers bought, the first released the same summer: Brentford)
-    { const i=POS.findIndex(P=>P.p===p.p), s0=R[i], b0=R[BK(i)];
+    { const i=POS.findIndex(P=>P.p===p.p), s0=R[i], b0=scEndOf(R,i);
       if(TW_ROOM&&s0&&b0&&b0.keep){log.push({n:n,p:pos,from:st,done:false,why:`no room at ${pos}: it would cut ${b0.n}, whom you just bought`});return} }
-    const T=(ch.bidTerms||{})[key], fee=T?T.fee:tFee(p,j<POS.length), wage=T?T.wage:nflAsk(p.r,p.p,p.age);
+    const T=(ch.bidTerms||{})[key], fee=T?T.fee:tFee(p,scIsStarter(S2,j)), wage=T?T.wage:nflAsk(p.r,p.p,p.age);
     if(fee>kitty){log.push({n:n,p:pos,from:st,done:false,why:`${money(fee)} was more than you had left (${money(kitty)})`});return}
     if(payroll(R)+wage>budgetOf(u,t)){log.push({n:n,p:pos,from:st,done:false,why:`his ${money(wage)} a year wouldn't fit the wage budget`});return}
-    S2[j]=null; if(j<POS.length&&S2[BK(j)]){S2[j]=S2[BK(j)];S2[BK(j)]=null}
+    S2[j]=null; if(scDeepRoster(S2))scUpUnit(S2,j%POS.length); else if(j<POS.length&&S2[BK(j)]){S2[j]=S2[BK(j)];S2[BK(j)]=null}
     kitty-=fee; p.k={sal:wage,yrs:nflYears(p.age,p.p)}; p.yrsHere=0; p.joined=u.year+1; p.keep=true;
     const out=nflPlace(R,p);
     if(out){ rep.released[t].push({n:out.n,p:out.p,r:out.r}); if(out.r>=58){out.from=t;pool.push(out)} else leave(t,out,"released") }
