@@ -21,7 +21,7 @@ function offseason(f,team,seed,strategy){
   for(let c=0;c<5&&A.S.off;c++){ if(A.S.off.act&&A.S.off.act.userOpen&&A.S.off.move===null)A.S.off.move=my; A.commitOffseason() }
   const L=A.S.history[A.S.history.length-1].league, cls=(L.classes&&L.classes[my])||{}, B=cls.board||[];
   const out=((L.portal&&L.portal.out&&L.portal.out[my])||[]).map(x=>x.n);
-  return {A,my,html,B,out,
+  return {A,my,html,B,out,poolN:pool.length,
     others:A.NAMES.filter(t=>t!==my).map(t=>A.U.roster[t].map(p=>p?p.n+':'+p.r:'-').join(',')).join('|'),
     banner:String(A.offseasonBanner?A.offseasonBanner():"")};
 }
@@ -32,7 +32,11 @@ for(const [f,teams] of [['football-coach.html',['Iowa State','Alabama','Toledo',
   const gain={best:[0,0],smart:[0,0],likely:[0,0]};
   for(const team of teams)for(const seed of [3,11]){
     const base=offseason(f,team,seed,'none');
-    ok(/Recruiting board/.test(base.html)&&/data-rbadd/.test(base.html)&&!/undefined|NaN/.test(base.html),`${f} ${team}: the board section doesn't draw`);
+    // round 116: a program with no seniors leaving has no open spot to recruit for (Duke, seed 11, on fifteen: its
+    // starters' classes drew no senior), so its board draws with nothing to add
+    const none=base.poolN===0&&!/data-rbadd/.test(base.html);
+    ok(/Recruiting board/.test(base.html)&&(/data-rbadd/.test(base.html)||none)&&!/undefined|NaN/.test(base.html),`${f} ${team}: the board section doesn't draw`);
+    if(none){ console.log(`  (${f} ${team} seed ${seed}: no senior leaving, nothing to recruit for)`); continue }
     for(const st of ['best','smart','likely']){
       const r=offseason(f,team,seed,st);
       ok(r.others===base.others,`${f} ${team} ${st}: your board changed another program's roster`);
