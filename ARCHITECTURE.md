@@ -536,6 +536,68 @@ Round 111: watching (no engine change: engine 24, the sims' files untouched; Ian
   bs-call-hold, sc-subs-taps, runplay-sync, live-stats, pbp-feed, pb-rescale, all pass. runplay-sync now cuts a stretch
   every so often so its samples reach scoring (at the new pace soccer's 45 s saw only 0-0) and needs two scores seen.
 
+Round 116: basketball's full squads; names by origin for basketball (engine 29; the plan in ROADMAP).
+- ENGINE_NOW 29; only basketball has anything gated on it. Names by origin reach both basketball games; hockey's pools
+  and mix are unchanged, and a league now reads only its own mix's pools (natPools, natMixPools), so new pools move
+  nothing in hockey (its goldens identical with the engine stamp removed).
+- The pros have carried fifteen since the front office (slot i + 2 x 5 the end of the bench at spot i), with his box
+  minutes since engine 26 (bbLines26: a third of the bench's minutes in the bench stretches). Engine 29 (basketball
+  11_deep): strength, injuries and the team's shape read all three by minutes: the starters keep the engine's 80%, the
+  backup 14%, the end of the bench 6% (his box share: 5.8-6.0% of a spot's minutes, both games). A hurt man's minutes go
+  to the next man; the end of the bench hurt costs nothing (the backup takes his minutes). The level put back: BB29_OFF
+  0.32 for the pros (a fresh league 7.8 Elo lower, three seeds).
+- College carries fifteen: new rosters (the end of the bench 9-17 below the program's level), the summer (a man gone,
+  the men behind move up and a newcomer arrives at the end of the bench; a clear upgrade climbs as far as he's better),
+  the transfer portal and the spring market (core 92_market: the men behind move up, signings and fills reach the end of
+  the bench), an old career padded at the summer that starts its engine 29 season (the summer's strength read on 29).
+  Fifteen bring in half again as many newcomers a year (3.7 against 2.5), so each arrives 5 lower and the five-star
+  chance is 0.45 of what it was: five-stars 133 in eight seasons (136 on ten), the league's level at a fresh start and
+  eight summers on 1491 and 1519 (ten: 1491 and 1521) with BB29_OFF 0.15, backups 55 (54). Found and fixed by the long
+  careers: a five-star sat behind two men and left for the pros from there (starters' 99th percentile fell 3.3 over a
+  career, band from -3): now +0.7 (ten-man +0.3). The portal: 1,796 entrants a spring against 1,140, 777 unsigned
+  against 315 (the end of the bench wants minutes); programs' money about the same (kept 0.47 against 0.40, left 1.76
+  against 1.85, of 2.66).
+- Names: the NBA's 2025-26 opening-night internationals (135; the NBA's release gives no roster total, about 530 our
+  estimate), Division I's 2024-25 (888 international of about 5,400, our estimate; the countries past the NCAA's top
+  five spread by our estimate, marked). Americans, Canadians, Britons, Bahamians and Jamaicans keep the game's own lists
+  (an English pool drew real NBA names: George Hill, Joe Johnson, Josh Smith); a home-list name shows a home country.
+  New pools: Spanish, Greek, Lithuanian, Serbo-Croatian, francophone West and Central African, Nigerian, South Sudanese,
+  French, Australian. Every full name the foreign pools can draw checked by program against the release's 135: three
+  real (Moritz Wagner, Moussa Cissé, Hugo González), blocked with others known. Measured: a new NBA league 76% American,
+  23 countries; Division I 85%, 19.
+- Tests: bb-squad.js (both: fifteen, names, the end of the bench plays, an old career from round 115's build replays
+  and fills at its summer), bb-moveup.js (browser: Move up, a reload, the summer). bb-longrun counts seasons (a wall
+  clock pooled fewer tournaments on a busy machine). engine-replay adds round 115's build. hk-squad reads engine 28 or
+  later.
+- Not built: soccer (below). Open: hockey's spare defencemen and call-up goalies hurt cost a floor of 1 rating point (a
+  fix would move hockey: its own engine gate).
+- Hockey, found by boxscores.js (not in round 115's targeted run; round 115 isn't on the site yet): a season's points
+  leader 104 (NHL 121-153). Assists now lean harder on the best men (HK28_PSA 1.6; goals keep HK28_PS 0.7): four seasons'
+  points leader 128, assists leader 83 (were 102 and 59); the goals leader 50-56. Engine 28, so hockey's goldens are
+  re-recorded and round 115's bundle is superseded by this one.
+- Tests brought to fifteen: recruiting.js (a program with no senior leaving has nothing to recruit for: two of sixteen
+  college programs; cap 1800 s), suite caps (wrong-sport 2400 s: 1317 s beside another test).
+  bb-portal.js (fifteen; entrants 31% of a roster a spring, real about 35%). attrs-bb.js: college's comp-lean check on the
+  mean of three programs (the margin is a property of the roster it's measured on: Duke +0.36, Kansas -0.06, Butler
+  -0.20; the mean of three +0.19 against the 0.3 bound).
+Soccer's full squad: the design (round 116, measured, not built). Soccer is not a depth tail like hockey and basketball:
+- Six units (GK, CB, FB, CM, W, ST), two men each (slots 0-5 first choices, 6-11 the men behind). The pitch has eleven,
+  so most units have two men on it at once: the full match's eleven (72_highlights spXI) puts the first choice in his
+  slot and the man behind him beside him as "the partner" (SP_PART: FB 4, CB 3, W 8, CM 7, ST 10), and engine 26's team
+  sheet (55_squad: each unit "on" 0 or 1) and named changes then mean the partner is often "a man the roster doesn't
+  carry". The engine counts a unit as (1-bench) x first choice + bench x the man behind (bench 0.10-0.32), which is a
+  unit's rotation, not two starters side by side.
+- So soccer needs the units to be real places: a formation's eleven (4-2-3-1: GK 1, CB 2, FB 2, CM 3, W 2, ST 1; 4-4-2:
+  CM 2, W 2, ST 2; 3-5-2: CB 3, FB 2 wing-backs, CM 3, W 0, ST 2), each unit four deep (slot u + k x 6, k 0-3: 24, two
+  of them call-up keepers), the team sheet picking the eleven by formation from each unit's order (the first n at a
+  unit start, the rest are the bench), the engine's unit strength the starters' mean plus the bench's share through the
+  three named changes, condition and rotation by man (they already key by name), the full match's eleven from the
+  sheet (no partner the roster doesn't carry), cup ties against lower divisions resting by man.
+- Measured first, before building: units' strength at four deep against today's (the league level, as hockey's and
+  basketball's offsets); the English pyramid's mix by tier (the Premier League about 23% English by players who played,
+  2025-26, per the reports read in round 115; the lower divisions need a source, or are marked as estimates).
+- Its own round (engine 30): the team sheet, formations, changes, condition and the eleven all change together.
+
 Round 115: full squads begin, with hockey; names by origin (engine 28; Ian's decisions Nov 28, the plan in ROADMAP).
 - What the engine was: every game two deep (POS starters, then POS backups at BK(i)=i+POS.length), assumed in some
   356 places, saved logs storing roster slots. So full squads are staged: hockey now (round 115), soccer and basketball
