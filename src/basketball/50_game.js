@@ -663,7 +663,8 @@ const BB_SHK=["sht","fin","ply","reb","pd","id","ath","sta"];
 function bbV11(){ return ENGINE_V>=11 }
 function bbShapeOf(R,H){ const T={}; BB_SHK.forEach(k=>T[k]=0); if(!R||typeof attrOf!=="function")return T;
   const add=(p,m)=>{ if(!p||!(m>0))return; const A=attrOf(p); if(!A)return; const W=ATTRS.w[attrGrp(p)]||{}; BB_SHK.forEach(k=>{ if(A[k]!=null&&W[k])T[k]+=m*W[k]*(A[k]-p.r) }) };
-  POS.forEach((P,i)=>{ const hs=H&&H.has(i), hb=H&&H.has(BK(i));
+  if(bbDeep(R))POS.forEach((P,i)=>bbMen(R,i,H).forEach(o=>add(o.p,P.w*o.s)));   // engine 29: all three by their minutes
+  else POS.forEach((P,i)=>{ const hs=H&&H.has(i), hb=H&&H.has(BK(i));
     if(hs)add(hb?null:R[BK(i)],P.w); else { add(R[i],P.w*(1-BENCH)); if(!hb)add(R[BK(i)],P.w*BENCH) } });
   BB_SHK.forEach(k=>T[k]=Math.round(T[k]*1000)/1000); return T }
 /* the plan's fit (Ian, round 88: the chance moves with it, the plan rows say it): Shooting is realised on threes and

@@ -34,10 +34,11 @@ function pickInjuredPos(rng){
 const R_SLOPE=24.3, R_INT=56;
 const ratingToElo=r=>R_INT+R_SLOPE*r;
 const eloToRating=e=>(e-R_INT)/R_SLOPE;
-function playerName(rng){ const f=rng.pick(PNAMES_F), l=rng.pick(PNAMES_L); return f+" "+wideLast(f,l,PNAMES_L) }   // the same two draws; the surname read through a wider list (core 21_names)
+function playerName(rng){ const f=rng.pick(PNAMES_F), l=rng.pick(PNAMES_L); return natOn()?natName(f,l,PNAMES_L):f+" "+wideLast(f,l,PNAMES_L) }   // round 116: on engine 29 his country's name (core 21_nat), from the same two draws   // the same two draws; the surname read through a wider list (core 21_names)
 /* ten players: 0-4 start, 5-9 back up the same spot */
 const BK=i=>i+POS.length;
 function teamRating(roster){
+  if(bbDeep(roster))return teamRating29(roster);   // round 116 (engine 29): all three at each spot by their minutes (11_deep)
   let s=0;
   POS.forEach((P,i)=>{const st=roster[i], bk=roster[BK(i)]||st;
     s+=P.w*((1-BENCH)*st.r+BENCH*bk.r)});
@@ -47,6 +48,7 @@ function rosterElo(roster){return ratingToElo(teamRating(roster))}
 /* Elo cost of losing a starter: his minutes go to the backup, and the
    backup's to whoever is next (a walk-on's worth of drop) */
 function injuryCost(roster,idx){
+  if(bbDeep(roster)){ const s=idx%POS.length; return -POS[s].w*Math.max(1,bbUnitR(roster,s)-bbUnitR(roster,s,new Set([idx])))*R_SLOPE }   // engine 29: the next man in
   const P=POS[idx];
   if(!roster||!roster[BK(idx)])return -P.w*P.drop*R_SLOPE;
   const gap=Math.max(3,roster[idx].r-roster[BK(idx)].r);

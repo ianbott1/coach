@@ -26,7 +26,10 @@ function makeRoster(rng,programElo){
     b.r=Math.min(b.r,r[i].r);            // never better than the starter on day one
     r.push(b);
   });
-  return distinctSurnames(r);   // round 49: no surname twice on a new roster (core 21_names)
+  // round 116 (engine 29): fifteen, the end of the bench a further step down and young (11_deep)
+  if(bbDeepNext()){ const tbag=[]; [2,2,1,0].forEach((n,k)=>{for(let i=0;i<n;i++)tbag.push(k)}); rng.shuffle(tbag);
+    POS.forEach((_,i)=>{ const e=makePlayer(rng,target-rng.range(BB29_LO[0],BB29_LO[1]),tbag[i],i); e.r=Math.min(e.r,r[BK(i)].r); r.push(e) }) }
+  return natOn()?natDistinct(r):distinctSurnames(r);   // round 49: no surname twice on a new roster (core 21_names); round 116: from his country's names
 }
 
 const ANCHOR=0.10;
@@ -79,6 +82,13 @@ function developRoster(u,t,rng,focus,devMod,bud,featured,staff,board){
       }
     });
   }
+  // round 116: fifteen from the summer that starts an engine 29 season (an old career fills here: three walk-ons and
+  // young men a further step down at each spot)
+  if(bbDeepNext()&&roster.length<3*POS.length){ while(roster.length<2*POS.length)roster.push(null);
+    POS.forEach((_,i)=>{ const b=roster[BK(i)]; const e=makePlayer(rng,target-rng.range(BB29_LO[0],BB29_LO[1]),rng.int(2),i); if(b)e.r=Math.min(e.r,b.r); roster[i+2*POS.length]=e }) }
+  const deep=roster.length>=3*POS.length;
+  // a man gone from slot j: the men behind him at his spot move up a place and a newcomer arrives at the end of it
+  const upFrom=j=>{ const s=j%POS.length; let k=Math.floor(j/POS.length); for(;k<2;k++)roster[s+k*POS.length]=roster[s+(k+1)*POS.length]; const n=newcomer(s); roster[s+2*POS.length]=n; arriving.push(n) };
   const C={target:target,coach:coach,focus:focus,bud:bud,base:base};
   // the default newcomer is always drawn (the season's own dice); your board may replace him
   const newcomer=(i)=>rbSign(board,t,u.year,i,drawNewcomer(rng,C,i));
@@ -89,7 +99,8 @@ function developRoster(u,t,rng,focus,devMod,bud,featured,staff,board){
       leaving.push({n:pl.n,p:pl.p,r:pl.r,c:pl.c,pot:pl.pot,starter:i<POS.length,
                     car:pl.car||null, from:pl.from||null, peak:pl.peak||pl.r,
                     idx:i%POS.length});
-      if(i<POS.length){
+      if(deep)upFrom(i);   // engine 29: the men behind move up, the newcomer at the end of the bench
+      else if(i<POS.length){
         // the backup steps up, and a new man arrives behind him
         roster[i]=roster[BK(i)];
         roster[BK(i)]=newcomer(i);
@@ -118,7 +129,8 @@ function developRoster(u,t,rng,focus,devMod,bud,featured,staff,board){
                       starter:i<POS.length, car:pl.car||null, from:pl.from||null,
                       peak:pl.peak||pl.r, idx:i%POS.length});
         if(wasFeatured)u.pipeline=(u.pipeline||0)+1;
-        if(i<POS.length){
+        if(deep)upFrom(i);
+        else if(i<POS.length){
           roster[i]=roster[BK(i)];
           roster[BK(i)]=newcomer(i);
           arriving.push(roster[BK(i)]);
@@ -129,6 +141,7 @@ function developRoster(u,t,rng,focus,devMod,bud,featured,staff,board){
   POS.forEach((_,i)=>{
     const s=roster[i], b=roster[BK(i)];
     if(s&&b&&b.r>s.r+2){roster[i]=b;roster[BK(i)]=s}   // clear upgrade wins the job
+    if(deep){ const b2=roster[BK(i)], e=roster[i+2*POS.length]; if(b2&&e&&e.r>b2.r+2){ roster[BK(i)]=e; roster[i+2*POS.length]=b2 } }   // and the end of the bench
   });
   if(board)rbSettle(roster,arriving);
   return {leaving:leaving,arriving:arriving,board:board?rbReport(board):null};
@@ -254,6 +267,8 @@ function portalChance(u,t,e){
 function portalChanceWord(c){ return c>=0.7?"likely":c>=0.4?"a battle":"a long shot" }
 function portalPlace(R,pl){
   const i=POS.findIndex(P=>P.p===pl.p); if(i<0)return {ok:false};
+  if(R.length>=3*POS.length){ const S=[i,i+POS.length,i+2*POS.length], k=S.findIndex(j=>!R[j]||pl.r>R[j].r); if(k<0)return {ok:false};   // round 116 (fifteen): in by rating, the end of the bench out
+    const out=R[S[2]]; for(let m=2;m>k;m--)R[S[m]]=R[S[m-1]]; R[S[k]]=pl; return {ok:true,out:out,start:k===0} }
   if(!R[i]||pl.r>R[i].r){const out=R[BK(i)]; R[BK(i)]=R[i]; R[i]=pl; return {ok:true,out:out,start:true}}
   if(!R[BK(i)]||pl.r>R[BK(i)].r){const out=R[BK(i)]; R[BK(i)]=pl; return {ok:true,out:out,start:false}}
   return {ok:false};
