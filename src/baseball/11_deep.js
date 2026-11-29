@@ -17,6 +17,10 @@
    Not yet: relievers in free agency and trades (a club's own farm replaces a man let go), injuries (a tired arm rests,
    50_game bsPenOk), and their pay in the payroll's budget (their deals are near the minimum; the screens show them). */
 const BS31_V=31;
+/* a new reliever's spread about his role's level: the corps' own (its three draws, sd 2), which the dugout was measured
+   with (round 112). At 4 the starters' share of wins went 62.9% to 63.9% (six leagues of 1,500 games; MLB 52-64%):
+   a club's best arms, picked for the close games, were better than the corps' */
+const BS31_SD=+((typeof process!=="undefined"&&process.env&&process.env.BS31_SD)||2);
 const BS31_ROLES=["su2","lefty","mid","mid","mop","mid"];
 const BS31_OFF={su2:3,lefty:1,mid:0,mop:-5};   // as BS26_CORPS: a role's level about the league's usual reliever
 function bsPenOn(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=BS31_V }
@@ -31,7 +35,7 @@ function bsPenMan(rng,role,age,taken,lvl){
   let n=null; for(let k=0;k<30&&(!n||taken.has(n)||(role==="lefty"&&bsThrows(n)!=="L"));k++)n=playerName(rng);   // the lefty specialist throws left (his hand is his name's: bsThrows)
   taken.add(n);
   const a=age, ageAdj=a<=24?-3:a<=27?-1:a<=31?1:a<=33?0:-2;
-  const r=Math.round(Math.max(40,Math.min(90,(lvl!=null?lvl:BS6_RP)+(BS31_OFF[role]||0)+ageAdj+rng.gauss(0,4))));
+  const r=Math.round(Math.max(40,Math.min(90,(lvl!=null?lvl:BS6_RP)+(BS31_OFF[role]||0)+ageAdj+rng.gauss(0,BS31_SD))));
   const room=a<=23?rng.gauss(8,3):a<=25?rng.gauss(5,2.5):a<=27?rng.gauss(2,1.5):0, pot=Math.round(Math.max(r,Math.min(95,r+room)));
   return {n:n,p:"RP",role:role,c:a,age:a,r:r,pot:pot,hz:0,prod:0,st:0,k:{sal:bsPenAsk(r,a),yrs:1+rng.int(a<=27?3:2)}} }
 /* a club's six, new (a new career; or an old career's summer, from the arms it had: bsCorps's names and ratings, so the
