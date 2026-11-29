@@ -561,7 +561,18 @@ Round 118: baseball's bullpen made real; names by origin for baseball (engine 31
   Venezuela 63, Cuba 26, Puerto Rico 16, Canada 13, Japan 13, Mexico 11, Curaçao and Aruba 6, Panama 4, South Korea 3,
   Australia 2, Colombia 2; the ones left with the United States). Americans keep the game's own lists ("home"); the
   Spanish-speaking countries draw from a Latin American baseball pool (lat), Japan and Korea pools of their own. About 70
-  real players' names the pools can draw are blocked.
+  real players' names the pools can draw are blocked. A new roster's shared surname: a man from a pool takes another
+  from his country's surnames (core natDistinct); an American takes one from the game's own lists, as before
+  (bsNatDistinct; without it 29 of 60 new rosters shared a surname, names.js).
+- Measured (round 118): long careers MATCH (4 careers of 20; starters' mean +0.07, 99th percentile -0.02, runs a side
+  4.2, the HR leader 54, the batting title .338); bs-calibrate, bs-squad, bs-manager, boxscores, storage, shirts MATCH.
+  bs-manager's platoon split is pooled over three leagues: a batter's side and a pitcher's hand come from his name, so
+  one league's split leans on which hand its best men have (right-handed batters' gap .010 to .029 across six leagues
+  on round 117's build; seed 2 alone read .018, then .007 with baseball's names changed). Pooled: round 117 .040/.022,
+  round 118 .040/.017 (real .041/.024).
+- Known, not fixed: reported case 28 (an old soccer save from before draws, taken in an offseason, loads with no draw
+  count). It fails the same on round 116's build: the save has no season's draws to recount from (seasonNow.d), and
+  migrateSave leaves the counts. Round 117's test career began to end in an offseason, which is how it showed.
 - Not yet: relievers in free agency and trades (a club's farm replaces a man let go), relievers' injuries (a tired arm
   rests: bsPenOk), their pay inside the payroll's budget (their deals are near the minimum; the screens show them).
 
