@@ -125,7 +125,8 @@ let NAT_ENG=0;   // the engine a new career is being made for (newUniverse), bef
 function natOn(){ return typeof LEAGUE!=="undefined"&&!!LEAGUE.nat&&((NAT_ENG||(typeof ENGINE_V!=="undefined"?ENGINE_V:0))>=LEAGUE.nat.v) }
 function natPickW(list,h){ const T=list.reduce((t,x)=>t+x[1],0); let v=h%T; for(const x of list){ if(v<x[1])return x[0]; v-=x[1] } return list[0][0] }
 /* a new man's name: his country from the league's mix, his name from its pool, all from the two draws by hash */
-function natName(f,l,base){ const h=strHash(f+"/"+l+"/nat"), mix=LEAGUE.nat.mix, c=natPickW(mix,h), P=natPoolsOf(c)||["us"],
+let NAT_LVL=null;   // round 117: the level a new man is made at (soccer: the pyramid's mix by tier, LEAGUE.nat.mixAt)
+function natName(f,l,base){ const h=strHash(f+"/"+l+"/nat"), mix=(LEAGUE.nat.mixAt&&LEAGUE.nat.mixAt())||LEAGUE.nat.mix, c=natPickW(mix,h), P=natPoolsOf(c)||["us"],
     pk=P[(h>>>3)%P.length];
   if(pk==="home")return f+" "+wideLast(f,l,base);   // round 116: the game's own lists (basketball's Americans and Canadians)
   const pool=NAT_POOLS[pk];

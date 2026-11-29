@@ -86,7 +86,8 @@ function nflPlayer(rng,target,age,posIdx){
   const r=Math.round(Math.max(20,Math.min(97,rng.gauss(target+ageAdj,5))));   // the pyramid runs low
   const room=a<=23?rng.gauss(9,4):a<=25?rng.gauss(5,3):a<=27?rng.gauss(2,1.5):0;
   const pot=Math.round(Math.max(r,Math.min(99,r+room)));
-  return {n:playerName(rng),p:P,i:posIdx,c:age,age:age,r:r,pot:pot,hz:0,prod:0,st:0,
+  NAT_LVL=target; const n=playerName(rng); NAT_LVL=null;   // round 117: his country from the mix of the level he's made at (21_natmix)
+  return {n:n,p:P,i:posIdx,c:age,age:age,r:r,pot:pot,hz:0,prod:0,st:0,
           k:{sal:nflAsk(r,P,age),yrs:1+rng.int(nflYears(age,P))}};
 }
 
@@ -495,7 +496,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       // round 21: "Payroll £7.8M of £0.8M wage budget")
       const lvl=eloToRating(u.program[t]||1500);
       // round 117 (engine 30): a starter's place (the usual shape) at the club's level, as before; a bench place lower
-      const dk=scDeepRoster(R)?Math.floor(i/POS.length)-SC30_NREF[i%POS.length]:-1, lo=dk<0?[2,7]:dk===0?[6,12]:SC30_FILL;
+      const dk=scDeepRoster(R)?Math.floor(i/POS.length)-SC30_NREF[i%POS.length]:-1, lo=dk<0?[2,7]:dk===0?SC30_FILL1:SC30_FILL;
       const p=nflPlayer(rng,lvl-rng.range(lo[0],lo[1]),24+rng.int(8),i%POS.length);
       p.k={sal:nflAsk(p.r,p.p,p.age),yrs:dk>0?1+strHash(p.n+"|yrs")%2:1}; p.joined=u.year+1; R[i]=p;   // a bench filler signs for one or two years (by hash: no die)
       rep.filled[t].push({n:p.n,p:p.p,r:p.r});

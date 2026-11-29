@@ -21,7 +21,10 @@ const SC30_NREF=SC30_N["4-2-3-1"];
 const scN=(fm,u)=>((fm&&SC30_N[fm])||SC30_NREF)[u];
 /* the depth reads a league's level a little differently (the second centre-back starts now); put back so the clubs'
    programs, the board's targets and everything read against them stay where they were (measured: see ARCHITECTURE) */
-const SC30_OFF=+(SC30_ENV("SC30_OFF")||0.74);   // a fresh league 18.0 Elo lower than on twelve men (four seeds: -93.3 against -75.4 from the clubs' programs)
+const SC30_OFF=+(SC30_ENV("SC30_OFF")||1.73);   /* measured (scratch r117 level.js, steady.js): a fresh league reads 18.0 Elo lower than on twelve
+   men (four seeds), and the summers' fills (a bench place a step below the club's level, where two deep a backup was filled
+   at a starter's) leave it 24 lower again six summers on (twelve men: 1187 fresh, 1209 steady). Put back to the steady
+   state: a fresh league reads about 24 above twelve men's fresh, about where twelve men's first summer takes it. */
 function scDeep(R){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=SC30_V&&!!R&&R.length>=SC30_DEPTH*POS.length }
 /* a new roster, or a summer's: build four deep */
 function scDeepNext(){ return ENGINE_NOW>=SC30_V }
@@ -49,7 +52,7 @@ function scUpUnit(R,u){ const S=scSlots(u), L=S.map(j=>R[j]).filter(Boolean); S.
 const SC30_LOST=[0,5], SC30_LOBN=[[6,12],[9,16],[12,19]], SC30_GLO=[[0,0],[8,14],[14,20],[16,22]], SC30_AGES=[19,20,21,22,24,26,28,30,32,33];
 function scLoOf(u,k){ return POS[u].p==="GK"?SC30_GLO[k]:k<SC30_NREF[u]?SC30_LOST:SC30_LOBN[Math.min(2,k-SC30_NREF[u])] }
 /* a summer's filler for a depth place sits near the bottom of the club's level */
-const SC30_FILL=JSON.parse(SC30_ENV("SC30_FILL")||"[10,18]");
+const SC30_FILL=JSON.parse(SC30_ENV("SC30_FILL")||"[6,12]"), SC30_FILL1=JSON.parse(SC30_ENV("SC30_FILL1")||"[3,8]");   // the first man on the bench, then the rest
 /* a summer's strength read on the engine the next season plays (an old career's summer runs on its old engine) */
 function rE30(R){ return atEngine(scDeepNext()?ENGINE_NOW:ENGINE_V,()=>rosterElo(R)) }
 /* the offseason's words for a slot: a starter (in the usual shape) or the bench */
