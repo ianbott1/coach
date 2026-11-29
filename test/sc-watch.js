@@ -6,7 +6,7 @@
 const {chromium}=require('playwright'); const path=require('path');
 const DIST=process.env.DIST||path.join(__dirname,'..','dist');
 (async()=>{ const b=await chromium.launch(); let bad=0;
- for(const team of ['Arsenal','Liverpool']){
+ for(const team of (process.env.TEAMS||'Arsenal,Liverpool').split(',')){
   const pg=await b.newPage({viewport:{width:1280,height:800}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto('file://'+path.join(DIST,'soccer-coach.html')); await pg.waitForTimeout(300);
   await pg.evaluate(t=>{ try{localStorage.setItem('coach-guide-seen','{"__off":1}')}catch(e){} newDynasty(t,5,'T'); S.title=false; S.guide=false; S.highlights='full'; S.watchSpeed='rapid'; render() },team);
@@ -29,7 +29,7 @@ const DIST=process.env.DIST||path.join(__dirname,'..','dist');
   const cr=await pg.evaluate(()=>{ const arr=Object.values(S.played||{}).pop()||[], P=arr[arr.length-1], drives=(P&&P.drives)||[], g=live.g, out={goals:0,shownA:0,named:0,mism:0,ex:[],kept:0};
     drives.forEach(d=>{ if(Array.isArray(d.pn))out.kept++; (d.ev||[]).forEach(e=>{ if(e.k==='goal')out.goals++ }) });
     [[0,g.home],[1,g.away]].forEach(([sd,tm])=>{ const R=SEA.roster[tm], want={};
-      drives.forEach(d=>(d.pn||[]).forEach(q=>{ if(q[0]===sd&&q[1]==='a'){ out.shownA++; const e=(d.ev||[]).find(x=>x.k==='goal'&&x.m===q[3]&&x.side===(sd?'away':'home')), sc=e?scGoalBy(tm,e).n:null;
+      drives.forEach(d=>(d.pn||[]).forEach(q=>{ if(q[0]===sd&&q[1]==='a'){ out.shownA++; const e=(d.ev||[]).find(x=>x.k==='goal'&&x.m===q[3]&&x.side===(sd?'away':'home')), sc=e?scGoalBy(tm,e,scOnAt(drives,sd?'away':'home',e.m)).n:null;   // round 117: the scorer as the box has him, from the men on then (four deep, a striker of two)
         if(q[2]>=0&&R[q[2]]&&R[q[2]].n!==sc){ out.named++; const n=R[q[2]].n; want[n]=(want[n]||0)+1 } } }));   // a scorer who carried it himself: no assist
       // the scorer can't assist himself: a pass from the scorer's own dot isn't counted (the box drops it too)
       const w=glStride(); R.forEach(p=>{ if(!p)return; const gl=p.gl||[]; if(gl.length<w)return; const o=gl.length-w, pos=POS[gl[o+5]].p, keys=STAT_KEYS[pos]||[], st={}; keys.forEach((k,i)=>st[k]=gl[o+6+i]); if(!('ast' in st))return;
