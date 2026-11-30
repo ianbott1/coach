@@ -1,5 +1,5 @@
 {
- "fp": "be000045aa5a67d3",
+ "fp": "81bdce902d0686f1",
  "log": [
   {
    "fp": "7f1e7a94492ca973",
@@ -200,6 +200,11 @@
    "fp": "be000045aa5a67d3",
    "from": "be000045aa5a67d3",
    "note": "round 113 (engine 27): a minor ends on the first power-play goal; baseball's engine 26 settings read as written in the browser; a red card sits the next match; basketball's team fouls follow its free throws; the kickoff scouting report"
+  },
+  {
+   "fp": "81bdce902d0686f1",
+   "from": "be000045aa5a67d3",
+   "note": "engine 31 (round 118): baseball's bullpen made real, names by origin"
   }
  ],
  "out": [
@@ -209,20 +214,20 @@
     {
      "team": "NY Yankees",
      "last": {
-      "rec": "58-104",
+      "rec": "55-107",
       "result": "Losing season",
       "grade": "C-"
      },
-     "book": "842d158a8e283294"
+     "book": "1325c40a5805359a"
     },
     {
      "team": "Boston",
      "last": {
       "rec": "64-98",
       "result": "Losing season",
-      "grade": "F"
+      "grade": "C"
      },
-     "book": "7e30e0cc4b170f6d"
+     "book": "deffa4ae99f65a8a"
     }
    ]
   },
@@ -232,20 +237,20 @@
     {
      "team": "NY Yankees",
      "last": {
-      "rec": "83-79",
-      "result": "Missed the postseason",
-      "grade": "B"
+      "rec": "59-103",
+      "result": "Losing season",
+      "grade": "C-"
      },
-     "book": "a941005748747c39"
+     "book": "97d955184a465fb2"
     },
     {
      "team": "Boston",
      "last": {
-      "rec": "72-90",
+      "rec": "63-99",
       "result": "Losing season",
-      "grade": "C+"
+      "grade": "C"
      },
-     "book": "440d1bfd777745e9"
+     "book": "69bcc84d374b8c88"
     }
    ]
   }
