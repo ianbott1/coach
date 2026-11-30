@@ -1,5 +1,5 @@
 {
- "fp": "809b727e31224331",
+ "fp": "db4ce6d9c2b59a27",
  "log": [
   {
    "fp": "f9076522cf8ba9ce",
@@ -440,6 +440,11 @@
    "fp": "809b727e31224331",
    "from": "809b727e31224331",
    "note": "round 113 (engine 27): the kickoff scouting report, a minor ends on the first power-play goal, baseball's settings read as written in the browser, a red card sits the next match, team fouls follow free throws"
+  },
+  {
+   "fp": "db4ce6d9c2b59a27",
+   "from": "809b727e31224331",
+   "note": "engine 32/33 (round 119): football four deep"
   }
  ],
  "out": [
@@ -449,20 +454,20 @@
     {
      "team": "Alabama",
      "last": {
-      "rec": "11-3",
-      "result": "Eliminated in the quarterfinals",
-      "grade": "A+"
+      "rec": "9-5",
+      "result": "Lost the Duke's Mayo Bowl",
+      "grade": "A-"
      },
-     "book": "6f1b734bdf8dc584"
+     "book": "b696f06b9eeb419c"
     },
     {
      "team": "Rice",
      "last": {
-      "rec": "5-7",
+      "rec": "4-8",
       "result": "No bowl game",
       "grade": "B"
      },
-     "book": "2c638003152bb981"
+     "book": "f8ba4640dc03567b"
     }
    ]
   },
@@ -472,20 +477,20 @@
     {
      "team": "Alabama",
      "last": {
-      "rec": "5-7",
-      "result": "No bowl game",
-      "grade": "C-"
+      "rec": "7-6",
+      "result": "Won the Rate Bowl",
+      "grade": "B"
      },
-     "book": "c9e0e2678dee1b11"
+     "book": "c8ed780ca51c7297"
     },
     {
      "team": "Rice",
      "last": {
-      "rec": "3-9",
+      "rec": "2-10",
       "result": "No bowl game",
-      "grade": "B-"
+      "grade": "C+"
      },
-     "book": "50983ccf249a6035"
+     "book": "c7fd43913428b1df"
     }
    ]
   },
@@ -496,19 +501,19 @@
      "team": "Alabama",
      "last": {
       "rec": "7-6",
-      "result": "Lost the Las Vegas Bowl",
-      "grade": "C+"
+      "result": "Won the Independence Bowl",
+      "grade": "A-"
      },
-     "book": "b2677a1e7adcb3ef"
+     "book": "7b60af338e4abdcd"
     },
     {
      "team": "Rice",
      "last": {
-      "rec": "4-8",
-      "result": "No bowl game",
-      "grade": "B"
+      "rec": "7-6",
+      "result": "Won the Myrtle Beach Bowl",
+      "grade": "A"
      },
-     "book": "8ea38b1e867b5ec5"
+     "book": "aba2e731c26266f2"
     }
    ]
   }

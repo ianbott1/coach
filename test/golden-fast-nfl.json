@@ -1,5 +1,5 @@
 {
- "fp": "18d55111fd75602d",
+ "fp": "3517d75312dba8ff",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -195,21 +195,26 @@
    "fp": "18d55111fd75602d",
    "from": "60938125ea99926b",
    "note": "engine 31 (round 118): the engine stamp only; every season's results, rosters, history and screens identical to round 117's build, field by field"
+  },
+  {
+   "fp": "3517d75312dba8ff",
+   "from": "18d55111fd75602d",
+   "note": "engine 32/33 (round 119): football four deep"
   }
  ],
  "result": {
   "Kansas City#1": [
    {
     "year": 2026,
-    "games": "99d079353954438b",
-    "post": "d4c83763afe2df98",
-    "champion": "Buffalo",
-    "rec": "7f37a6b1767f9f5a",
-    "poll": "4ebea848b5761947",
-    "heis": "231e7b9addfc4907",
-    "history": "2b78b1d37b5557b4",
-    "universe": "bfa95f9aba2c1558",
-    "screens": "f0b0c206a7f3e5ac"
+    "games": "9753a129f34b0847",
+    "post": "da12ee68bf1e2a5a",
+    "champion": "Tampa Bay",
+    "rec": "1c80513c51fd593c",
+    "poll": "55157a37f7523978",
+    "heis": "fdb769d01f2f02e8",
+    "history": "a25043d69ac965d7",
+    "universe": "219f5abe8af2e981",
+    "screens": "c5ecd65870418c49"
    }
   ]
  }
