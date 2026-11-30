@@ -91,7 +91,7 @@ const FB_VIS={QB:"acc",RB:"spd",WR:"hnd",OL:"blk",LB:"cov",DB:"cov"};
 function fbV14(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=14 }
 function fbShapeOf(R,H){ const O={}, D={}; FB_OK.forEach(k=>O[k]=0); FB_DK.forEach(k=>D[k]=0);
   if(!R||typeof attrOf!=="function")return {o:O,d:D};
-  POS.forEach((P,i)=>{ const p=H&&H.has(i)?(H.has(BK(i))?null:R[BK(i)]):R[i]; if(!p)return; const A=attrOf(p); if(!A)return;
+  POS.forEach((P,i)=>{ const j=fbOn(R,i,H,0), p=j!=null?R[j]:null; if(!p)return;   // round 119: the first fit man (two deep as before; four deep the next one in) const A=attrOf(p); if(!A)return;
     const g=attrGrp(p), W=ATTRS.w[g]||{}, T=/^(DL|LB|DB)$/.test(g)?D:O;
     Object.keys(W).forEach(k=>{ if(A[k]==null)return; const kk=k==="vis"?FB_VIS[g]:k; if(kk&&kk in T)T[kk]+=P.w*W[k]*(A[k]-p.r) }) });
   const r3=v=>Math.round(v*1000)/1000; FB_OK.forEach(k=>O[k]=r3(O[k])); FB_DK.forEach(k=>D[k]=r3(D[k]));

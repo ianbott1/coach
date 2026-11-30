@@ -55,7 +55,8 @@ function teamRating(roster){
 function rosterElo(roster){return ratingToElo(teamRating(roster))}
 
 /* Elo cost of losing a starter: the actual drop-off to his backup. */
-function injuryCost(roster,idx){
+function injuryCost(roster,idx,H){
+  if(typeof fbDeep==="function"&&fbDeep(roster))return injuryCost32(roster,idx,H);   // round 119 (engine 32): four deep, the next fit man (11_deep)
   const P=POS[idx];
   if(!roster||!roster[BK(idx)])return -P.w*P.drop*R_SLOPE;
   const gap=Math.max(3,roster[idx].r-roster[BK(idx)].r);
@@ -157,12 +158,15 @@ function gameStats(rng,pl,posIdx,forPts,oppPts,won){
    of the quarterback's completions and yards (the rest to receivers the roster doesn't carry), so they never come to
    more. The rest of a line (attempts, carries, tackles) is drawn as before, from the player's rating. */
 function teamLines(rng,c){
+  // round 119 (engine 32): four deep, the lines read a twenty-man view of tonight's roles: the first fit man at each spot
+  // in the starter's place, the next in the backup's (football 11_deep); nobody in it is hurt
+  if(typeof fbDeep==="function"&&fbDeep(c.R))c=Object.assign({},c,fbView(c.R,c.sea&&c.sea.talent?new Set(c.sea.talent.active(c.tm).map(x=>x.idx)):new Set()));
   const home=c.side==="home", g={home:c.home,away:c.away,hp:home?c.pf:c.pa,ap:home?c.pa:c.pf};
   const slot={}; c.act.forEach(x=>slot[x.i]=x);
   // the names the log will use: whoever played (an injured starter's backup)
   // engine 26 (stats): the second back too (he shares the carries and some of the touchdown runs), and a hurt backup
   // isn't named (he caught touchdowns while out)
-  const v26=ENGINE_V>=26, hurt26=v26&&c.sea&&c.sea.talent?new Set(c.sea.talent.active(c.tm).map(x=>x.idx)):new Set();
+  const v26=ENGINE_V>=26, hurt26=v26&&c.sea&&c.sea.talent?(c.hurtV||new Set(c.sea.talent.active(c.tm).map(x=>x.idx))):new Set();
   const bkOk=i=>{ const p=c.R[i]; return p&&!c.act.some(x=>x.pl===p)&&!hurt26.has(i) };
   c.drives.forEach(d=>{ d.by=d.by||{}; if(d.home===home){ [0,1,2,3].forEach(i=>{ if(slot[i])d.by[i]=slot[i].pl.n }); (v26?[BK(1),BK(2),BK(3)]:[BK(2),BK(3)]).forEach(i=>{ const p=c.R[i]; if(bkOk(i))d.by[i]=p.n }) } else { [7,8,9].forEach(i=>{ if(slot[i])d.by["d"+i]=slot[i].pl.n }); [BK(8),BK(9)].forEach(i=>{ const p=c.R[i]; if(bkOk(i))d.by["d"+i]=p.n }) } });
   const rows=typeof driveScript==="function"?driveScript(g,c.drives,[c.sea.roster[c.home],c.sea.roster[c.away]]):[];
@@ -242,7 +246,7 @@ function teamLines(rng,c){
    game, a pass broken up now and then. Each line is for a game he was healthy and dressed, so his games are the team's.
    Lines only: these draws come after every other on the game's own line generator, so no result moves. */
 function fbBenchLines(rng,c,L,X){
-  const hurt=new Set(c.sea&&c.sea.talent?c.sea.talent.active(c.tm).map(x=>x.idx):[]), onF=new Set(c.act.map(x=>x.pl));
+  const hurt=c.hurtV||new Set(c.sea&&c.sea.talent?c.sea.talent.active(c.tm).map(x=>x.idx):[]), onF=new Set(c.act.map(x=>x.pl));
   const bk=i=>{ const p=c.R[BK(i)]; return p&&p.n&&!hurt.has(BK(i))&&!onF.has(p)&&c.R[i]&&onF.has(c.R[i])?p:null };
   const ent=(i,keys)=>{ const j=BK(i), p=c.R[j]; const e=X[j]=X[j]||{pl:p,pos:POS[i].p,line:{}}; keys.forEach(k=>{ if(e.line[k]==null)e.line[k]=0 }); return e.line };
   const Q=L[0];

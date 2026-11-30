@@ -39,6 +39,7 @@ class Season{
     if(u.userTeam&&ph)tb[u.userTeam]=(tb[u.userTeam]||0)+ph;
     this.featCost=0;
     this.talent=new Talent(this.rng,tb,this.roster);
+    Object.defineProperty(this.talent,"_y",{value:this.year,writable:true,enumerable:false});   // round 119 (pro football, engine 32): the backups' knocks are keyed by the season (football 11_deep)
     this.poll=new LEAGUE.Ranking(Object.assign({},u.perceived));
     SCHED_V=u.schedV||1;                    // see schedOrder
     ENGINE_V=u.engV||1;                     // round 71 (core 20_engine)
@@ -123,7 +124,7 @@ class Season{
       const R=this.roster[tm]; if(!R)return;
       const hurt=new Set(this.talent.active(tm).map(x=>x.idx));
       if(typeof statDeploy==="function")statDeploy(this,tm);
-      const act=POS.map((P,i)=>({pl:hurt.has(i)?R[BK(i)]:R[i], i:i, P:P.p})).filter(x=>x.pl);
+      const act=(typeof sportActOf==="function"&&sportActOf(R,hurt))||POS.map((P,i)=>({pl:hurt.has(i)?R[BK(i)]:R[i], i:i, P:P.p})).filter(x=>x.pl);   // round 119: pro football four deep, the first fit man (football 11_deep)
       const rng=new RNG(strHash(this.year+"|"+this.step+"|"+a+"|"+b+"|"+side));
       let out=[]; try{ out=teamLines(rng,{tm:tm,side:side,pf:pf,pa:pa,drives:drives||[],R:R,act:act,home:a,away:b,sea:this})||[] }catch(e){ out=statLinesOld(rng,{pf:pf,pa:pa,act:act}) }
       out.forEach(o=>{ const pl=o.pl, pos=o.pos; if(!pl||!pos)return; if(!pl.st2)pl.st2=blankStats(pos);

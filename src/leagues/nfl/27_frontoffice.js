@@ -51,6 +51,11 @@ LEAGUE.offseason.draftBoard=function(u){
    four years with a $38.11M bonus, #32 $16.78M with $8.69M); first-rounders carry a fifth-year option; one franchise tag
    a club a year, at the position's 2026 tender. Old careers convert when their next offseason opens (foMigrate). */
 const FO_CAP=301.2, FO_MIN=0.885, FO_DEPTH=62, FO_MAX=60;
+/* engine 32 (round 119, football 11_deep): forty tracked, so the depth line is what the other thirteen, the kicker, the
+   punter and the practice squad take: the line less what the twenty new men are paid on average, so a club's room under
+   the cap stays where it was (measured: scratch r119) */
+const FO_DEPTH32=FO_ENV("FO_DEPTH32",40);
+function foDepthOf(R){ return typeof fbDeepRoster==="function"&&fbDeepRoster(R)?FO_DEPTH32:FO_DEPTH }
 // the market's top at each spot, a little above the franchise tender (the five highest cap hits' average): ESPN gives
 // the 2026 tenders for QB (43.9) and WR (27.3); the rest are SI's 2026 projections. FO_TAG is the tender itself.
 const FO_TAG={QB:43.9,RB:14.5,WR:27.3,WR2:27.3,OT:27.9,EDGE:27.3,DT:26.3,LB:28.2,CB:21.4,S:20.9,K:6.9,P:6.9};
@@ -108,7 +113,7 @@ function foSettleEnd(u){ if(FO_SNAP)FO_SNAP.forEach((t,p)=>{ delete p._dc; delet
 /* the computer's franchise tag: its best expiring player it isn't keeping, if he's a real starter and the tender fits */
 function foCpuTag(u,t,R,plan){ let bi=null;
   R.forEach((p,i)=>{ if(!p||p.k.yrs>1||plan[i]||i>=POS.length||p.age>=31||p.r<73)return; if(bi===null||p.r>R[bi].r)bi=i });
-  if(bi===null)return null; const pay=R.reduce((s,p,i)=>s+(p&&(p.k.yrs>1||plan[i])?p.k.sal:0),0)+FO_DEPTH;
+  if(bi===null)return null; const pay=R.reduce((s,p,i)=>s+(p&&(p.k.yrs>1||plan[i])?p.k.sal:0),0)+foDepthOf(R);
   return pay+foTagVal(R[bi])<=FO_CAP-FO_ROOKIE_ROOM?bi:null }
 function foAddDead(u,t,amt){ if(!(amt>0))return; if(!u.dead||u.dead.y!==u.year+1)u.dead={y:u.year+1,t:{}}; u.dead.t[t]=Math.round(((u.dead.t[t]||0)+amt)*10)/10 }
 /* convert a career's contracts (no dice: a player's deal from his rating, age and years left), then fit every club */
@@ -118,8 +123,8 @@ function foMigrate(u){
     R.forEach(p=>{ if(!p||!p.k)return; const yrs=Math.max(1,p.k.yrs||1);
       const o=p.draft&&p.draft.overall, rook=o&&p.draft.year!=null&&u.year-p.draft.year<4;
       p.k=rook?Object.assign(foRookie(o,p.draft.year+1),{yrs:yrs}):foContract(foAsk(p.r,p.p,p.age),yrs,p.r,"ask",u.year) });
-    const pay=R.reduce((s,p)=>s+(p&&p.k?p.k.sal:0),0)+FO_DEPTH, lim=FO_CAP*0.97;
-    if(pay>lim){ const f=(lim-FO_DEPTH)/(pay-FO_DEPTH); R.forEach(p=>{ if(!p||!p.k)return; const k=p.k, s=x=>Math.round(x*f*100)/100;
+    const DL=foDepthOf(R), pay=R.reduce((s,p)=>s+(p&&p.k?p.k.sal:0),0)+DL, lim=FO_CAP*0.97;
+    if(pay>lim){ const f=(lim-DL)/(pay-DL); R.forEach(p=>{ if(!p||!p.k)return; const k=p.k, s=x=>Math.round(x*f*100)/100;
       k.sal=k.aav=Math.max(FO_MIN,Math.round(k.sal*f*10)/10); k.pb=s(k.pb); k.g=s(k.g); k.sb=s(k.sb); k.gt=s(k.gt); k.tot=s(k.tot) }) } });
 }
 { const nu0=LEAGUE.onNewUniverse; LEAGUE.onNewUniverse=function(u){ nu0(u); foMigrate(u) } }

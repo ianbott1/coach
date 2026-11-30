@@ -49,7 +49,7 @@ function nflAsk(r,pos,age){
   return Math.round(Math.max(0.8,Math.min(MAX_SAL,s*PAY))*10)/10;   // veterans' pay, scaled to the cap; the minimum is real
 }
 function nflYears(age,pos){const a=age-(AGE_SHIFT[pos]||0); return a<=26?4:a<=29?3:a<=31?2:1}
-function payroll(roster){return roster.reduce((s,p)=>s+(p&&p.k?p.k.sal:0),0)+(foNew()?FO_DEPTH:0)}   // the twenty, and on the real scale the rest of the 53
+function payroll(roster){return roster.reduce((s,p)=>s+(p&&p.k?p.k.sal:0),0)+(foNew()?foDepthOf(roster):0)}   // the twenty, and on the real scale the rest of the 53
 /* a hard cap: the empty spots left after a signing are filled at the minimum,
    so free agency keeps that much back (fill-ins tipped teams to 102%) */
 const fillReserve=R=>Math.max(0,R.filter(x=>!x).length-1)*nflMin();
@@ -60,7 +60,7 @@ const nflRookieRoom=()=>foNew()?FO_ROOKIE_ROOM:ROOKIE_ROOM;
    not past 32 (round 63: the bar was 66 and kept about a quarter of expiring deals). */
 const RS_BAR=+((typeof process!=="undefined"&&process.env&&process.env.FB_RS)||65), RB_BAR=+((typeof process!=="undefined"&&process.env&&process.env.FB_RB)||59);
 function nflResignPlan(R){
-  const exp=[], keep={}; let pay=foNew()?FO_DEPTH:0; RESIGN_WHY={};
+  const exp=[], keep={}; let pay=foNew()?foDepthOf(R):0; RESIGN_WHY={};
   R.forEach((p,i)=>{if(!p)return;
     if(p.k.yrs<=1)exp.push(i); else pay+=p.k.sal});
   exp.sort((a,b)=>R[b].r-R[a].r).forEach(i=>{
@@ -99,6 +99,9 @@ function nflRoster(rng,programElo){
     b.r=Math.min(b.r,r[i].r); b.k.sal=nflAsk(b.r,b.p,b.age);
     r.push(b);
   });
+  // engine 32 (round 119; football 11_deep): the third and fourth men at each spot, below the backup
+  if(fbDeepNext())[2,3].forEach(k=>POS.forEach((_,i)=>{ const lo=FB32_LO[k-2], d=nflPlayer(rng,target-rng.range(lo[0],lo[1]),rng.pick(FB32_AGES),i);
+    d.r=Math.min(d.r,r[i+(k-1)*POS.length].r); d.pot=Math.max(d.pot,d.r); d.k.sal=nflAsk(d.r,d.p,d.age); r.push(d) }));
   // nobody starts over the cap
   const pay=payroll(r);
   if(pay>NFL_CAP*0.94){const f=NFL_CAP*0.94/pay; r.forEach(p=>p.k.sal=Math.round(p.k.sal*f*10)/10)}
@@ -225,7 +228,8 @@ function nflApplyTrade(u,myTeam,T,rep,leave,pool){
   [[mine,get,myTeam],[theirs,give,tt]].forEach(([R,p,t])=>{
     p.yrsHere=0; p.joined=u.year+1; p.keep=true;
     const i=POS.findIndex(P=>P.p===p.p);
-    if(!R[i]){R[i]=p} else if(!R[BK(i)]){ if(p.r>R[i].r){R[BK(i)]=R[i];R[i]=p}else R[BK(i)]=p }
+    if(fbDeepRoster(R)){ p.i=i; const out=fbPlace32(R,p); if(out){rep.released[t].push({n:out.n,p:out.p,r:out.r}); if(out.r>=58){out.from=t;pool.push(out)} else leave(t,out,"released")} }   // engine 32: four deep, by rating
+    else if(!R[i]){R[i]=p} else if(!R[BK(i)]){ if(p.r>R[i].r){R[BK(i)]=R[i];R[i]=p}else R[BK(i)]=p }
     else { const out=nflPlace(R,p); if(out){rep.released[t].push({n:out.n,p:out.p,r:out.r}); if(out.r>=58){out.from=t;pool.push(out)} else leave(t,out,"released")} }
   });
   rep.trade[myTeam]={done:true,gave:give.n,gp:give.p,got:get.n,qp:get.p,r:get.r,with:tt};
@@ -243,6 +247,7 @@ function nflGain(roster,p){
 /* put a player in: he starts or backs up by rating; whoever drops off is returned */
 function nflPlace(roster,p){
   p.i=POS.findIndex(P=>P.p===p.p);
+  if(fbDeepRoster(roster))return fbPlace32(roster,p);   // engine 32 (round 119): four deep, by rating; the last at the spot drops off
   const s=roster[p.i], b=roster[BK(p.i)];
   let out=null;
   if(!s){roster[p.i]=p}
@@ -274,6 +279,9 @@ function nflRun(u,rng,healthy,elo,rec,choices){
   };
 
   const FN=foNew(u); if(FN)foSnapStart(u);
+  // engine 32 (round 119): a career's first summer four deep: the third and fourth places, filled at step 6 from the
+  // league's replacement level, as an empty place always was
+  if(fbDeepNext())NAMES.forEach(t=>{ const R=u.roster[t]; if(R&&!fbDeepRoster(R))while(R.length<FB32_DEPTH*POS.length)R.push(null) });
   NAMES.forEach(t=>{
     const before=u.program[t], c=u.coach[t], R=u.roster[t], ch=chFor(t);
     const plan=(ch&&ch.resign)?ch.resign:nflResignPlan(R);
@@ -325,8 +333,8 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       const odds=a>=36?0.9:a>=35?0.6:a>=34?0.35:a>=33?0.18:a>=32?0.08:0;
       if(rng.r()<odds+(p.r<55&&a>=29?0.3:0)){R[i]=null;p._ret=1;rep.retired[t].push({n:p.n,p:p.p,age:p.age,r:p.r});leave(t,p,"retired")}
     });
-    // a starter's empty spot goes to his backup first
-    POS.forEach((_,i)=>{if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}});
+    // a starter's empty spot goes to his backup first (four deep: the men behind move up)
+    if(fbDeepRoster(R))POS.forEach((_,i)=>fbUpUnit(R,i)); else POS.forEach((_,i)=>{if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}});
     const d=u.program[t]-before;
     if(d>30)risers.push([t,Math.round(d)]); if(d<-30)fallers.push([t,Math.round(d)]);
   });
@@ -334,7 +342,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
   // agreed trades go through now: after contracts and aging, before the draft
   rep.trade={};
   Object.keys(U_CH).forEach(t=>{const ch=U_CH[t]; if(ch&&ch.trade)nflApplyTrade(u,t,ch.trade,rep,leave,pool)});
-  NAMES.forEach(t=>POS.forEach((_,i)=>{const R=u.roster[t]; if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}}));
+  NAMES.forEach(t=>POS.forEach((_,i)=>{const R=u.roster[t]; if(fbDeepRoster(R)){ fbUpUnit(R,i); return } if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}}));
 
   // 4. the draft: drawn before the summer began (draft night), placed now
   delete u.draftClass;
@@ -372,7 +380,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       const [team,n,pos]=key.split("|");
       if(!p){rep.targets[t].push({n:n,p:pos,from:team,got:false,why:"wasn't on the market (retired or re-signed)"});return}
       const cost=Math.round(Math.min(nflMax(),p.ask*1.1)*10)/10;
-      const bk=R[BK(p.i)];
+      const bk=fbEndOf(R,p.i);   // engine 32: four deep, the last at his spot
       if(bk&&bk.keep){rep.targets[t].push({n:n,p:pos,from:team,got:false,why:`no room at ${pos}: it would cut ${bk.n}, whom you just signed`});return}
       if(payroll(R)+cost+fillReserve(R)>nflCapRoom(u,t)){rep.targets[t].push({n:n,p:pos,from:team,got:false,why:`wanted $${cost.toFixed(1)}M; you didn't have the room`});return}
       p.signed=true; p.k=FN?foContract(cost,nflYears(p.age,p.p),p.r,"ask",u.year+1):{sal:cost,yrs:nflYears(p.age,p.p)}; p.yrsHere=0; p.joined=u.year+1;
@@ -395,7 +403,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       const R=u.roster[t], st=styleOf(t), room=nflCapRoom(u,t)*limit[st]-payroll(R)-fillReserve(R);
       let best=null,bv=0;
       pool.forEach(p=>{if(p.signed||(eng26()?p.age-age26(p):p.age)>maxAge[st]||p.from===t)return;
-        const bk=R[BK(p.i)]; if(bk&&bk.keep)return;    // would cut a target you just signed
+        const bk=fbEndOf(R,p.i); if(bk&&bk.keep)return;    // would cut a target you just signed (four deep: the last at his spot)
         const cost=Math.round(p.ask*(1+Math.max(0,rng.gauss(0.05,0.08)))*(1-orgEdge(u,t)*0.06)*10)/10;
         if(cost>room)return;
         const v=nflGain(R,p)-cost/(PAY*foK())*0.08;
@@ -420,7 +428,8 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       p.k=FN?foMinDeal(u.year+1):{sal:0.9,yrs:1}; p.joined=u.year+1; R[i]=p;
       rep.filled[t].push({n:p.n,p:p.p,r:p.r});
     }
-    POS.forEach((_,i)=>{const s=R[i],b=R[BK(i)]; if(b.r>s.r+1){R[i]=b;R[BK(i)]=s}});
+    if(fbDeepRoster(R))POS.forEach((_,i)=>fbSortUnit(R,i));   // engine 32: four deep, best first
+    else POS.forEach((_,i)=>{const s=R[i],b=R[BK(i)]; if(b.r>s.r+1){R[i]=b;R[BK(i)]=s}});
     R.forEach((p,i)=>{p.i=i%POS.length});
     const c=u.coach[t];
     u.trueBase[t]=rosterElo(R)+(c.t<=1?ROOKIE_DIP:0)+rng.gauss(0,ROSTER_NOISE*0.6);

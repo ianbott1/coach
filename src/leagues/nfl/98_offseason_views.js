@@ -9,7 +9,7 @@ function nflPlannedPay(){
   let pay=R.reduce((s,p,i)=>{if(!p)return s;
     if(P.asks&&P.asks[i]){ if(foNew()&&P.fo&&P.tag===i)return s+foTagVal(p); return s+(P.resign[i]?foPlannedSal(P,i):0) }
     if(foNew()&&P.opt&&P.opt[i]&&foOptAble(p))return s+p.k.sal;   // the option year is next year's; this year's hit stands
-    return s+p.k.sal},0)+(foNew()?FO_DEPTH:0);
+    return s+p.k.sal},0)+(foNew()?foDepthOf(R):0);
   if(P.trade)pay+=P.trade.sal-P.trade.giveSal;          // an agreed trade counts now
   return pay;
 }
@@ -40,7 +40,7 @@ function nflTradeHTML(P){
   const can=R.map((p,i)=>({p:p,i:i})).filter(x=>x.p&&x.p.k.yrs>=2);
   h+=`<div class="note">Put one player under contract on the block and see what teams offer: a player at one of your weakest spots, worth about the same.</div>`;
   h+=can.map(x=>`<div class="drow"><div class="fmain"><div class="fname">${esc(x.p.n)} <span class="dpos">${esc(x.p.p)}</span></div>
-      <div class="fnote">${x.i<POS.length?"Starter":"Backup"} &middot; rated ${x.p.r} &middot; age ${x.p.age} &middot; $${x.p.k.sal.toFixed(1)}M</div></div>
+      <div class="fnote">${fbRole(U.roster[S.myTeam],x.i)} &middot; rated ${x.p.r} &middot; age ${x.p.age} &middot; $${x.p.k.sal.toFixed(1)}M</div></div>
       <button class="skip small" data-tblock="${x.i}">Shop him</button></div>`).join("");
   return h;
 }
@@ -263,7 +263,7 @@ function offseasonScreen(){
     if(foNew()&&P.fo)return foResignHTML(P,i,p,a);
     return `<div class="cand ${on?'on':''}">
       <div class="candtop"><div><div class="fname">${esc(p.n)} <span class="dpos">${esc(p.p)}</span></div>
-      <div class="fnote">${i<POS.length?"Starter":"Backup"} &middot; age ${p.age+1} next season &middot; rated ${p.r}</div></div>
+      <div class="fnote">${fbRole(U.roster[S.myTeam],i)} &middot; age ${p.age+1} next season &middot; rated ${p.r}</div></div>
       <button class="promo" data-resign="${i}" aria-pressed="${on}" title="${on?"Tap to let him go":"Tap to re-sign him"}">${on?"Re-signing":"Letting go"}</button></div>
       <div class="cdesc">Asking $${a.sal.toFixed(1)}M a year for ${a.yrs} year${a.yrs===1?"":"s"}${
         p.age>=31?" &middot; on the wrong side of thirty":""}.</div>${staffTag(i)}</div>`}).join("");

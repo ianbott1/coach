@@ -1,0 +1,79 @@
+/* ============ engine 32 (round 119): pro football four deep ============
+   Ian (Nov 28, Nov 29: "we should really have all games done"): real squads that play. Football has carried twenty
+   since its first round: ten spots (QB, RB, two receivers, the line, the edge, the interior, linebacker, corner,
+   safety) and a man behind each (slot i + 10). The starter is the spot in the engine (teamRating counts starters only,
+   and the drive engine reads their shape); the man behind him plays his share in the box and the plays (the second back's
+   carries, the third and fourth receivers, the second corner and safety) and starts when the starter is hurt. Injuries
+   fell only on the starters.
+
+   From engine 32, pro football only (college is a round of its own), each spot is four deep: slot i + k x 10 is the
+   (k+1)th man at spot i, so slots 0-19 keep their meaning and saved logs read as they did. Forty men, plus the kicker
+   and punter (28_specialists); NFL clubs carry 53. The strength of a spot is still its first fit man (no level moves:
+   a fresh league's rosterElo is the same on forty as on twenty), and depth plays where football's does: the backups
+   get hurt too (their own dice, so no starter's injury moves), and when a man is out the next fit man takes his place,
+   in the engine's strength, the drive's shape, the box, the plays and the clips. A spot with its starter and backup both
+   out starts its third man; a backup hurt gives his share to the third.
+
+   Not built: wear within a game (a new engine effect: its own calibration), more spots (tight end, guards and centre),
+   college football. */
+const FB32_V=32, FB32_DEPTH=4;
+const FB32_ENV=k=>(typeof process!=="undefined"&&process.env&&process.env[k]);
+function fbDeepOn(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=FB32_V&&typeof LEAGUE!=="undefined"&&LEAGUE.id==="nfl" }
+function fbDeepRoster(R){ return !!R&&R.length>=FB32_DEPTH*POS.length }
+function fbDeep(R){ return fbDeepOn()&&fbDeepRoster(R) }
+/* a new roster, or a summer's: build four deep (the engine the next season plays) */
+function fbDeepNext(){ return ENGINE_NOW>=FB32_V&&typeof LEAGUE!=="undefined"&&LEAGUE.id==="nfl" }
+let FB32_SL=null;
+function fbSlots(i){ if(!FB32_SL){ const P=POS.length; FB32_SL=POS.map((_,s)=>Object.freeze(Array.from({length:FB32_DEPTH},(_,k)=>s+k*P))) } return FB32_SL[i%POS.length] }
+/* the fit men at spot i, in the roster's order (slots); two deep, the starter and his backup */
+function fbFit(R,i,H){ const S=fbDeep(R)?fbSlots(i):[i%POS.length,BK(i%POS.length)]; return S.filter(j=>R&&R[j]&&!(H&&H.has(j))) }
+/* the slot that plays spot i's starting role tonight (k 0) or the backup's (k 1): the (k+1)th fit man. Two deep it
+   reads as it always did: the backup starts for a hurt starter, and plays his own share only while the starter does */
+function fbOn(R,i,H,k){ k=k||0; i=i%POS.length;
+  if(!fbDeep(R)){ const s=!(H&&H.has(i))&&R&&R[i]?i:null, b=!(H&&H.has(BK(i)))&&R&&R[BK(i)]?BK(i):null;
+    return k===0?(s!=null?s:b):(s!=null?b:null) }
+  const F=fbFit(R,i,H); return F[k]!=null?F[k]:null }
+/* a spot's strength as a rating counts it: its first fit man (none fit: the replacement level, as two deep) */
+function fbSpotR(R,i,H){ const j=fbOn(R,i,H,0); return j!=null?R[j].r:null }
+/* a man hurt: what his spot loses. The man playing the starter's role costs the gap to the next fit man (at least 3, as
+   two deep); a man behind him costs nothing in the engine (his share goes to the next man). H: who's hurt already */
+function injuryCost32(R,idx,H){ const i=idx%POS.length, P=POS[i], h=new Set((H||[]).filter(e=>e&&e.w>0).map(e=>e.idx));
+  if(fbOn(R,i,h,0)!==idx)return 0;
+  const h2=new Set(h); h2.add(idx); const nx=fbOn(R,i,h2,0);
+  if(nx==null)return -P.w*P.drop*R_SLOPE;
+  return -P.w*Math.max(3,R[idx].r-R[nx].r)*R_SLOPE }
+/* the backups' knocks: a club's men behind the starters get hurt about a third as often as its starters, by the snaps
+   they play (an estimate: a backup's share of a spot's snaps; the starters' rate is the engine's own). Their own dice (a
+   hash of the club, the season and the week), so every draw the season made before still falls where it did. */
+const FB32_BKHZ=+(FB32_ENV("FB32_BKHZ")||0.35);
+function sportInjExtra(T,t,w,haz){ const R=T.roster&&T.roster[t]; if(!fbDeep(R))return;
+  const y=(typeof SEA!=="undefined"&&SEA&&SEA.talent===T)?SEA.year:(T._y||0), r=new RNG(strHash("fb32|"+t+"|"+y+"|"+w)>>>0);
+  if(r.r()>=haz*FB32_BKHZ)return;
+  const i=pickInjuredPos(r), idx=BK(i), pl=R[idx]; if(!pl||T.inj[t].some(e=>e.idx===idx))return;
+  const wk=Math.max(1,r.pick([1,2,2,3,4,5,6])), m=injuryCost32(R,idx,T.inj[t]);
+  T.inj[t].push({m:m,w:wk,k:pl.p,idx:idx,who:pl.n,rating:pl.r});
+  T.log[t].push({wk:w,kind:"injury",what:pl.p,who:pl.n,mag:Math.round(m),weeks:wk}) }
+/* tonight's men in the season's credit (core _creditV4): each spot's first fit man in the starter's place */
+function sportActOf(R,H){ if(!fbDeep(R))return null; return POS.map((P,i)=>{ const j=fbOn(R,i,H,0); return {pl:j!=null?R[j]:null,i:i,P:P.p} }).filter(x=>x.pl) }
+/* a twenty-man view of tonight's roles for the lines (teamLines): slot i the starter's place, BK(i) the backup's */
+function fbView(R,H){ const V=new Array(2*POS.length).fill(null); POS.forEach((_,i)=>{ const a=fbOn(R,i,H,0), b=fbOn(R,i,H,1); V[i]=a!=null?R[a]:null; V[BK(i)]=b!=null?R[b]:null }); return {R:V,hurtV:new Set()} }
+/* a clip's man for a role (core hlFit): slot i the starter's place, BK(i) the backup's, each the fit man in it now */
+function sportHlFit(R,i,H){ if(!fbDeep(R)||i>=2*POS.length)return undefined; const k=i<POS.length?0:1, j=fbOn(R,i%POS.length,H,k); return j!=null?j:(k?fbOn(R,i%POS.length,H,0)!=null?fbOn(R,i%POS.length,H,0):i:i) }
+/* the order at a spot, best first (a summer's end) */
+function fbSortUnit(R,i){ const S=fbSlots(i), o=S.map(j=>R[j]).filter(Boolean).sort((a,b)=>b.r-a.r); S.forEach((j,k)=>R[j]=o[k]||null) }
+/* a man gone from a spot: those behind him move up a place */
+function fbUpUnit(R,i){ const S=fbSlots(i), L=S.map(j=>R[j]).filter(Boolean); S.forEach((j,k)=>R[j]=L[k]||null) }
+/* in by rating; the last man at the spot drops off (returned; the newcomer himself if he's last). A man signed this
+   summer (keep) isn't pushed out by a later arrival who wasn't: the newcomer goes instead */
+function fbPlace32(R,p){ const S=fbSlots(p.i), L=S.map(j=>R[j]).filter(Boolean).concat([p]).sort((a,b)=>b.r-a.r);
+  let out=null; if(L.length>S.length){ let k=L.length-1; if(L[k].keep&&!p.keep&&L[k]!==p)k=L.indexOf(p); out=L.splice(k,1)[0] }
+  S.forEach((j,k)=>R[j]=L[k]||null); return out===p?p:out }
+/* the man a newcomer at spot i would push off the end (four deep: the last, when the spot is full; two deep: the backup) */
+function fbEndOf(R,i){ if(!fbDeepRoster(R))return R[BK(i)]; const S=fbSlots(i), L=S.filter(j=>R[j]); return L.length>=S.length?R[L[L.length-1]]:null }
+/* a new roster's third and fourth men: this far below the club's level, and their ages */
+const FB32_LO=JSON.parse(FB32_ENV("FB32_LO")||"[[10,17],[14,22]]"), FB32_AGES=[22,22,23,23,24,25,26,28,30];
+/* a summer's filler for a depth place: near the bottom of the league (the old filler, 53-58) */
+/* the offseason's word for a slot */
+function fbRole(R,j){ const k=Math.floor(j/POS.length); return k===0?"Starter":k===1?"Backup":"Depth" }
+/* a summer's strength read on the engine the next season plays (an old career's summer runs on its old engine) */
+function rE32(R){ return atEngine(fbDeepNext()?ENGINE_NOW:ENGINE_V,()=>rosterElo(R)) }

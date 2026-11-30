@@ -7,9 +7,9 @@
 function foPlannedSal(P,i){ const a=P.asks&&P.asks[i]; if(!a)return 0; const R=U.roster[S.myTeam], p=R[i];
   return foContract(a.sal,a.yrs,p?p.r:60,(P.deal&&P.deal[i])||"ask",U.year+1).sal }
 /* where the cap goes: the twenty you track, the rest of the roster, dead money */
-function foCapNote(pay){ const my=S.myTeam, dead=foDeadNext(U,my);
-  return `<div class="note">The ${U.year+1} cap is $${FO_CAP}M. Your twenty main players take $${(pay-FO_DEPTH).toFixed(1)}M of it; the rest of the
-    53 and the practice squad about $${FO_DEPTH}M${dead>0?`; dead money from players you've let go $${dead.toFixed(1)}M`:""}. About $${nflRookieRoom()}M goes to
+function foCapNote(pay){ const my=S.myTeam, dead=foDeadNext(U,my), R=U.roster[my], DL=foDepthOf(R), n=fbDeepRoster(R)?"forty":"twenty";   // engine 32: forty tracked
+  return `<div class="note">The ${U.year+1} cap is $${FO_CAP}M. Your ${n} main players take $${(pay-DL).toFixed(1)}M of it; the rest of the
+    53 and the practice squad about $${DL}M${dead>0?`; dead money from players you've let go $${dead.toFixed(1)}M`:""}. About $${nflRookieRoom()}M goes to
     the draft class, on the rookie scale by where you pick.</div>`+foSpecLine(my) }
 /* one expiring player: let him go, re-sign him on a deal you shape, or tag him */
 function foResignHTML(P,i,p,a){
@@ -19,7 +19,7 @@ function foResignHTML(P,i,p,a){
   const state=tag?"Tagged":on?"Re-signing":"Letting go";
   return `<div class="cand ${on||tag?'on':''}">
     <div class="candtop"><div><div class="fname">${esc(p.n)} <span class="dpos">${esc(p.p)}</span></div>
-    <div class="fnote">${i<POS.length?"Starter":"Backup"} &middot; age ${p.age+1} next season &middot; rated ${p.r}${p.pot>p.r?", ceiling "+p.pot:""}</div></div>
+    <div class="fnote">${fbRole(U.roster[S.myTeam],i)} &middot; age ${p.age+1} next season &middot; rated ${p.r}${p.pot>p.r?", ceiling "+p.pot:""}</div></div>
     <button class="promo" data-resign="${i}" aria-pressed="${on}" title="${on?"Tap to let him go":"Tap to re-sign him"}">${state}</button></div>
     <div class="cdesc">${tag?`On the franchise tag: one year at $${tv.toFixed(1)}M, all of it guaranteed. He hits the market again next year.`
       :on?`${k.yrs} year${k.yrs===1?"":"s"}, $${k.tot.toFixed(1)}M in all ($${k.sal.toFixed(1)}M a year on the cap); $${k.gt.toFixed(1)}M guaranteed, $${k.sb.toFixed(1)}M of it as a signing bonus paid now and spread over the deal. Cut him later and what's guaranteed and unspread stays on your cap as dead money.`
