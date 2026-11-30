@@ -577,6 +577,19 @@ Round 119: football four deep, pro and college (engines 32 and 33; Ian, Nov 29: 
   61.1/61.1, scoring 26.6/26.8 against 26.7/26.7, wins sd 3.2 both).
 - Not built: wear within a game; more spots (tight end, guards and centre); names by origin for football (the NFL's
   internationals are a few percent; both games keep their lists); 53 and 85.
+- Measured (round 119): fb-squad and cfb-squad MATCH; pro (on the pro branch, whose pro football this build matches
+  field by field): rules, clinch, verdicts, draft board, free-agent targets, trades, reads, attributes, storage, reload
+  (18 of 18), statsum, names, shirts, migrate, old seasons replayed (football, fifteen old builds), the full match,
+  lead-ups, motion, header, clips, picks, careers moved, screens' words; college: portal (but below), recruiting (+0.8
+  a spot chasing the best: the newcomer a signing replaces now sits fourth), h2h, moves, firing, plans, rest, reads,
+  storage, migrate, reload, old seasons replayed. Long careers: pro (4 of 20) wins sd 2.7-3.0, points 22.6/22.9 against
+  round 118's 22.5/22.9; college (2 of 12) as above. All seven goldens and football's shared seats re-recorded.
+- Open, seen tonight: pro football's passing leader runs low: the median of 32 seasons' leaders 4,244 on this build and
+  4,267 on round 118's (NFL 4,624-5,250; boxscores.js read one season's leader before, which hid it). College's portal:
+  31% of the roster enters a winter (real 21-29%: the third and fourth men want minutes) and 49.9% of them sign (band
+  50-85, real under two-thirds). Baseball's shown chance against the engine on tonight's starters and lineups (reported
+  case 37) fails on three of five leagues on round 117's build and four of five on round 118's (6-10 points): the chance
+  doesn't carry the night's starters, a known gap since round 112, not new.
 - Found on the way: a comment had swallowed a line of the drive shape's code (every football game read a flat attribute
   shape, at any engine), caught by measuring engine 31 on this build against round 118's (a season's games differed
   from week 1); fixed before anything shipped.
