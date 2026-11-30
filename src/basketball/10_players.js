@@ -188,13 +188,13 @@ function bbLines26(rng,c,M,O,L,sl,extra,at,line,t3,t2,t1){
   // minutes and plus-minus, stretch by stretch: each spot's minutes come to the stretch's length
   const sgn=side==="home"?1:-1; let prev=null;
   P.forEach(x=>{ x.min=0; x.pm=0 });
-  const play=(len,bench,starOff,delta)=>{ POS.forEach((Q,i)=>{ const at=P.filter(x=>x.i===i), s=at.find(x=>x.t===0), b=at.find(x=>x.t===1), e=at.find(x=>x.t===2);
-      let fs=bench?0.2:(s?Math.max(0.6,Math.min(0.82,BB_START26+0.012*(s.pl.r-avgR))):BB_START26), fb=1-fs, fe=0; if(bench&&e){ fe=fb*0.35; fb-=fe }
+  const play=(len,bench,starOff,delta,deep)=>{ POS.forEach((Q,i)=>{ const at=P.filter(x=>x.i===i), s=at.find(x=>x.t===0), b=at.find(x=>x.t===1), e=at.find(x=>x.t===2);
+      let fs=bench?0.2:(s?Math.max(0.6,Math.min(0.82,BB_START26+0.012*(s.pl.r-avgR))):BB_START26), fb=1-fs, fe=0; if(bench&&e){ fe=fb*0.35; fb-=fe } else if(deep&&e){ fe=fb*0.35; fb-=fe }   // round 120: Go deep plays the end of the bench in every stretch it's on (testers: no minutes in close games)
       if(s&&starOff&&s.pl.n===starN){ fb+=fs; fs=0 }
       if(!b){ if(e){ fe+=fb; fb=0 } else { fs+=fb; fb=0 } } if(!e&&fe){ fb+=fe; fe=0 }
       [[s,fs],[b,fb],[e,fe]].forEach(([x,f])=>{ if(x){ x.min+=len*f; x.pm+=delta*f } }) }) };
   segs.forEach(d=>{ const len=d.seg<SEGS?G0/SEGS:5, bn=!!(d.bn&&d.bn[side]), so=!!(d.star&&d.star[side]&&(d.star[side][1]===false||d.star[side][2]));
-    play(len,bn,so,sgn*((d.h||0)-(d.a||0))); prev=d });
+    play(len,bn,so,sgn*((d.h||0)-(d.a||0)),!!(d.rot&&d.rot[side]==="deep")); prev=d });
   c.drives.forEach((d,k)=>{ if(d.seg!=="last")return; const before=c.drives.slice(0,k).reverse().find(x=>x.sh!==undefined); if(!before)return;
     const del=sgn*((d.sh-before.sh)-(d.sa-before.sa)); if(del)play(0,false,false,del) });
   const pw=BB_STAR26[LEAGUE.id]||2.4, starOf=pl=>Math.max(0.55,1+(pl.r-60)/20*BB_SLOPE26+rng.gauss(0,0.22));

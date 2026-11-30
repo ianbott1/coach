@@ -286,7 +286,7 @@ function draftNightHTML(){
   h+=`<button class="skip" data-dnback="1">Back to the offseason</button>`;
   return h;
 }
-let dnArmed=null; const DN_ARM=15000;
+let dnArmed=null; const DN_ARM=1e12;   // round 120: the second tap's ask doesn't expire
 function bindDraftNight(){
   const P=S.off.picks, go=()=>{ save(); render(); window.scrollTo({top:0,behavior:"auto"}) };
   // the pick you've tapped once lives in the game, not on the button: the board redraws as picks land, and a redraw

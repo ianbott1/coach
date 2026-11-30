@@ -121,8 +121,13 @@ function startLive(g,step,slot){
   // round 100: the game starts on the plan its card shows. A change of your own made before the first possession of
   // a game begun again (a reload, a quit) is a pregame choice, and the card has the say now (Grokbot: the card
   // showed Work it inside at 55%, the game played Shorten the game at 32%, and it was lost)
-  if(!h2h&&pm.length){ const side=userIsHome?"home":"away", kept=pm.filter(x=>!(x[0]===0&&x[1]===side));
+  const fresh=!(S.planMid&&S.planMid[ckey0]);
+  if(!h2h&&pm.length){ const side=userIsHome?"home":"away", kept=pm.filter(x=>!(x[0]===0&&x[1]===side&&x[3]!=="pref"));
     if(kept.length!==pm.length){ pm=kept; S.planMid=S.planMid||{}; S.planMid[ckey0]=pm.map(x=>x.slice()) } }
+  // round 120 (testers: Go deep "resets every game"): the rotation you last chose carries into your next game, from its
+  // first possession, kept with the game's own changes (so a reload plays it the same)
+  if(!h2h&&fresh&&ENGINE_V>=34&&S.rotPref&&S.rotPref!=="normal"&&typeof LEAGUE!=="undefined"&&/^(nba|ncaab)$/.test(LEAGUE.id)){ const side=userIsHome?"home":"away";
+    pm.push([0,side,"act:rot:"+S.rotPref,"pref"]); S.planMid=S.planMid||{}; S.planMid[ckey0]=pm.map(x=>x.slice()) }
   live={pm:pm,g:g, step:step, slot:slot||0, ckey:callKey(step)+(slot?"#"+slot:""),
         eng:makeLiveGame(rng,e.h,e.a,
               userIsHome?plan:oppPlan, userIsHome?oppPlan:plan,
@@ -331,13 +336,15 @@ let PLAN_ARM=null; const PLAN_ARM_MS=4000;
 function liveExtra(){ return typeof LIVE_EXTRA!=="undefined"&&(typeof ENGINE_V==="undefined"||ENGINE_V>=22)?LIVE_EXTRA:{} }
 function livePlanOk(p){ return !!(PLANS[p]||liveExtra()[p]) }
 function livePlanLabel(p){ return (PLANS[p]||liveExtra()[p]||{}).l||p }
-function planArmed(p){ return !!(PLAN_ARM&&PLAN_ARM.p===p&&live&&PLAN_ARM.ck===live.ckey&&Date.now()-PLAN_ARM.at<PLAN_ARM_MS) }
+// round 120 (every tester: "a confirm that expires in seconds"): the second tap's ask stays until you answer it, tap
+// something else, or the game ends
+function planArmed(p){ return !!(PLAN_ARM&&PLAN_ARM.p===p&&live&&PLAN_ARM.ck===live.ckey) }
 function pressPlanMidGame(p){
   if(!live||live.done||!livePlanOk(p)||live.h2h)return; if(livePlanNow()===p){ PLAN_ARM=null; render(); return }
   if(planArmed(p)&&Date.now()-PLAN_ARM.at>=250){ PLAN_ARM=null; setPlanMidGame(p); return }
   if(planArmed(p))return;
   PLAN_ARM={p:p,at:Date.now(),ck:live.ckey}; render();
-  setTimeout(()=>{ if(PLAN_ARM&&PLAN_ARM.p===p&&Date.now()-PLAN_ARM.at>=PLAN_ARM_MS){ PLAN_ARM=null; if(live&&!live.done&&!live.ask)render() } },PLAN_ARM_MS+50) }
+  }
 /* round 108 (engine 22): a change of your own on the bench, any time: fresh legs in one unit from the next stretch.
    The engine says what's left (soccer: two, as your assistant makes; once you make one he leaves the bench to you).
    Two taps, as a plan change; recorded with the plan changes so a reload makes it at the same moment. */
@@ -347,7 +354,7 @@ function liveSubsLeft(){ const side=live.userIsHome?"home":"away"; return live.e
 function pressSubMidGame(u){ if(!liveSubsOn()||liveSubsLeft()<=0||live.ask)return; const p="sub:"+u;
   if(planArmed(p)&&Date.now()-PLAN_ARM.at>=250){ PLAN_ARM=null; setSubMidGame(u); return } if(planArmed(p))return;
   PLAN_ARM={p:p,at:Date.now(),ck:live.ckey}; render();
-  setTimeout(()=>{ if(PLAN_ARM&&PLAN_ARM.p===p&&Date.now()-PLAN_ARM.at>=PLAN_ARM_MS){ PLAN_ARM=null; if(live&&!live.done&&!live.ask)render() } },PLAN_ARM_MS+50) }
+  }
 /* round 111: a sport's own buttons in a live game (basketball: Call a timeout), from the engine's actsFor(side):
    [{id, l, left}]. Two taps, as a plan change; made as the next stretch starts (the pm wrapper), once */
 function liveActsOn(){ return !!(live&&!live.done&&!live.h2h&&live.eng&&typeof live.eng.actsFor==="function") }
@@ -356,10 +363,11 @@ function pressActMidGame(id){ if(!liveActsOn()||live.ask||liveActPend(id))return
   { const side=live.userIsHome?"home":"away", A=live.eng.actsFor(side).find(a=>a.id===id); if(!A||A.on||(A.left!=null&&!(A.left>0)))return }
   if(planArmed(p)&&Date.now()-PLAN_ARM.at>=250){ PLAN_ARM=null; setActMidGame(id); return } if(planArmed(p))return;
   PLAN_ARM={p:p,at:Date.now(),ck:live.ckey}; render();
-  setTimeout(()=>{ if(PLAN_ARM&&PLAN_ARM.p===p&&Date.now()-PLAN_ARM.at>=PLAN_ARM_MS){ PLAN_ARM=null; if(live&&!live.done&&!live.ask)render() } },PLAN_ARM_MS+50) }
+  }
 function setActMidGame(id){ if(!liveActsOn())return; const side=live.userIsHome?"home":"away", n=live.drives.length, A=live.eng.actsFor(side).find(a=>a.id===id);
   if(!A||(A.left!=null&&!(A.left>0))||A.on||liveActPend(id))return;
-  live.pm.push([n,side,"act:"+id]); S.planMid=S.planMid||{}; S.planMid[live.ckey]=live.pm.map(x=>x.slice()); save(); render() }
+  live.pm.push([n,side,"act:"+id]); if(id.indexOf("rot:")===0)S.rotPref=id.slice(4);   // round 120: remembered for your next game
+  S.planMid=S.planMid||{}; S.planMid[live.ckey]=live.pm.map(x=>x.slice()); save(); render() }
 function liveActsHTML(){ if(!liveActsOn())return ""; const side=live.userIsHome?"home":"away", A=live.eng.actsFor(side); if(!A.length)return "";
   // grouped by a.grp (a line above the group's buttons); a.on: the one in force; a.left: how many are left
   const G=[]; A.forEach(a=>{ const g=G.find(x=>x.k===(a.grp||"")); if(g)g.a.push(a); else G.push({k:a.grp||"",a:[a]}) });
@@ -378,6 +386,7 @@ function setPlanMidGame(p){
   if(!live||live.done||!livePlanOk(p)||live.h2h)return; const side=live.userIsHome?"home":"away"; if(livePlanNow()===p)return;
   const n=live.drives.length; for(let i=live.pm.length-1;i>=0;i--)if(live.pm[i][0]===n&&live.pm[i][1]===side&&!isSubPm(live.pm[i]))live.pm.splice(i,1);
   live.pm.push([n,side,p]); setLivePlan(live.eng,side,p);
+  if(typeof p==="string"&&p.indexOf("act:rot:")===0)S.rotPref=p.slice(8);   // round 120: remembered for your next game
   S.planMid=S.planMid||{}; S.planMid[live.ckey]=live.pm.map(x=>x.slice()); save(); render() }
 /* the bar under the live game: your plan from here, and how much of the game to watch */
 function livePlanBarHTML(){
@@ -628,9 +637,9 @@ function planCarried(){ try{ if(isHotSeat()||!SEA||!PLANS[plan]||plan==="balance
   // end" (a postseason round without you: the coordinator, after an eliminated pro basketball team's last game)
   if(SEA.phase==="done"||spectating())return false; const g=SEA.phase==="week"?cardGame(S.myTeam):null; if(SEA.phase==="week"&&!g)return false;
   const st=g?g.week:SEA.step; return !(S.planStep!=null&&S.planStep>=st)&&S.planOk!==SEA.year+":"+st }catch(e){ return false } }
-function planConfirm(b,go){ if(!b||!planCarried())return go();
-  const g=SEA.phase==="week"?cardGame(S.myTeam):null, st=g?g.week:SEA.step;
-  tapTwice(b,`Keep ${esc(PLANS[plan].l)} from your last game? Tap again`,()=>{ S.planOk=SEA.year+":"+st; go() }) }
+// round 120 (testers in all seven: the "Keep ... Tap again" banner covered Play, expired, and stuck): no second tap. The
+// Play button names the plan it starts on (round 100), and the card shows it; that is the check
+function planConfirm(b,go){ return go() }
 /* a confirm on the page itself: the first tap turns the button into the
    question, the second does it. Browser dialogs (confirm) can be blocked or
    dismissed without a word, and then the button just does nothing (Muse: "Make a
@@ -639,7 +648,7 @@ function tapTwice(b,ask,fn){
   if(b.dataset.armed==="1"){ delete b.dataset.armed; fn(); return }
   b.dataset.armed="1"; const was=b.innerHTML, lab=b.getAttribute&&b.getAttribute("aria-label"); b.innerHTML=ask; b.classList.add("armed");
   if(lab)b.setAttribute("aria-label",ask);           // a screen reader hears the question too
-  setTimeout(()=>{ if(b.dataset.armed==="1"){ delete b.dataset.armed; b.innerHTML=was; b.classList.remove("armed"); if(lab)b.setAttribute("aria-label",lab) } },12000);   // round 113 (Grokbot: "reverts in about 5 seconds, which is too tight")
+  // round 120: no timer (the ask stays until you answer it or the page moves on)   // round 113 (Grokbot: "reverts in about 5 seconds, which is too tight")
 }
 function fireCoord(side){
   if(!SEA.fireCoordinator(S.myTeam,side))return;
