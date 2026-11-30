@@ -19,7 +19,7 @@ function foResignHTML(P,i,p,a){
   const state=tag?"Tagged":on?"Re-signing":"Letting go";
   return `<div class="cand ${on||tag?'on':''}">
     <div class="candtop"><div><div class="fname">${esc(p.n)} <span class="dpos">${esc(p.p)}</span></div>
-    <div class="fnote">${fbRole(U.roster[S.myTeam],i)} &middot; age ${p.age+1} next season &middot; rated ${p.r}${p.pot>p.r?", ceiling "+p.pot:""}</div></div>
+    <div class="fnote">${fbRole(U.roster[S.myTeam],i)} &middot; age ${p.age+1} next season &middot; rated ${p.r}${p.pot>p.r?", ceiling "+p.pot:""}${retireRiskNote(p)}</div></div>
     <button class="promo" data-resign="${i}" aria-pressed="${on}" title="${on?"Tap to let him go":"Tap to re-sign him"}">${state}</button></div>
     <div class="cdesc">${tag?`On the franchise tag: one year at $${tv.toFixed(1)}M, all of it guaranteed. He hits the market again next year.`
       :on?`${k.yrs} year${k.yrs===1?"":"s"}, $${k.tot.toFixed(1)}M in all ($${k.sal.toFixed(1)}M a year on the cap); $${k.gt.toFixed(1)}M guaranteed, $${k.sb.toFixed(1)}M of it as a signing bonus paid now and spread over the deal. Cut him later and what's guaranteed and unspread stays on your cap as dead money.`

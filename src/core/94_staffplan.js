@@ -327,6 +327,12 @@ function ledgerLine(){
 }
 /* the season's calls, in the offseason review: the tally, and the call that helped most and the
    one that cost most, in words (Instinct: a season-end summary of your decisions) */
+// the match's verdict on the read behind a call, when it wasn't counted wrong (the post-game lines' "Fair read")
+function callFairWhy(x){ const r=((x.p&&x.p.reads)||[]).find(y=>y.h===x.c.h); if(!r||r.right||r.waited)return "";
+  if(r.k==="prep"&&r.followed)return "The match called it a fair read: you followed the report, the better bet over a season, and that night it was wrong. A defensible choice that lost.";
+  if(r.fe)return "The match called it a fair read: the numbers shown pointed there, and they surprised you. A defensible choice that lost.";
+  if(r.unclear)return "The match didn't count it wrong: what they were doing hadn't shown itself when you chose. A defensible choice that lost.";
+  return "" }
 function seasonCallsHTML(){
   const yr=SEA.year, me=S.myTeam, P=[];
   Object.keys(S.played||{}).forEach(k=>{ if(k.split(":")[0]!==String(yr))return;
@@ -341,7 +347,11 @@ function seasonCallsHTML(){
     ${(w=>w>=1?` Why: from that moment, your choice won about ${w} more games in 100 than ${x.c.dd?"leaving it to him (replayed, he doesn't always make the same call)":"his"}${x.p.mine>x.p.theirs?"":", though the game went the other way"}.`:w<=-1?` Why: from that moment, your choice won about ${-w} fewer games in 100 than ${x.c.dd?"leaving it to him (replayed, he doesn't always make the same call)":"his"}${x.p.mine>x.p.theirs?", though you won anyway":""}.`:"")(Math.round(x.c.worth*100))}</div></div>`;
   const best=P.length&&P[0].c.worth>=0.03?P[0]:null, worst=P.length&&P[P.length-1].c.worth<=-0.03?P[P.length-1]:null;
   if(!t&&!best&&!worst)return "";
-  return t+(best||worst?`<div class="grouphead">The season's big calls</div>`+(best?one(best,"Your best call"):"")+(worst&&worst!==best?one(worst,"Your costliest call"):""):"");
+  // round 120 (Grokbot, basketball and baseball: the match called a read fair, or didn't count it, and the winter called
+  // the same choice "your costliest" without that): the match's own verdict comes with it, and a defensible choice is
+  // named for what it is, a loss in hindsight, not bad judgment
+  const fw=worst&&callFairWhy(worst), oneW=x=>one(x,fw?"Cost the most in hindsight":"Your costliest call").replace(/<\/div>\s*$/,fw?`<div class="fnote" style="margin-top:6px"><b>${fw}</b></div></div>`:"</div>");
+  return t+(best||worst?`<div class="grouphead">The season's big calls</div>`+(best?one(best,"Your best call"):"")+(worst&&worst!==best?oneW(worst):""):"");
 }
 
 /* ============ live win probability (round 46, a trial: Ian wanted to try it) ============ */
@@ -456,3 +466,13 @@ if(typeof makeLiveGame==="function"){ const _mlg=makeLiveGame;
     e.next=function(){ for(let i=0;i<pm.length;i++)if(pm[i][0]===n&&!on.has(pm[i])){ on.add(pm[i]); setLivePlan(e,pm[i][1],pm[i][2]) }
       const r=nx.apply(e,arguments); if(r&&!r.done&&!r.ask&&r.drive)n++; return r };
     return e } }
+
+/* round 120 (testers: a man re-signed in the summer retired before he played a game, with no warning): the re-sign
+   row says how likely he is to retire this summer, kept or not. The same odds as the summer's step 3 (each pro game's
+   26_offseason), at next season's age; his rating after the summer isn't known yet, so it reads "about" */
+function retireRiskP(p){
+  if(!p||typeof age26==="undefined"||typeof AGE_SHIFT==="undefined")return 0;
+  const q=Object.assign({},p,{age:p.age+1}), E26=typeof eng26==="function"&&eng26(), a=q.age-(E26?age26(q):(AGE_SHIFT[q.p]||0));
+  const odds=a>=36?0.9:a>=35?0.6:a>=34?0.35:a>=33?0.18:a>=32?0.08:0;
+  return Math.min(1,odds+(p.r<55&&a>=29?0.3:0)) }
+function retireRiskNote(p){ const r=retireRiskP(p); return r>=0.05?` &middot; <b>about ${Math.round(r*100)}% likely to retire this summer</b>, re-signed or not`:"" }

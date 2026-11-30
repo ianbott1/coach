@@ -204,7 +204,9 @@ function nflFreeAgentPreview(u,myTeam,users){
     if(t===myTeam)return;
     const R=u.roster[t], plan=(users&&users[t]&&users[t].resign)||nflResignPlan(R);
     R.forEach((p,i)=>{ if(!p||p.k.yrs>1||plan[i])return;
-      if(p.r<HK_POOL||(eng26()?!vetOK(Object.assign({},p,{age:p.age+1})):p.age>=33))return;             // likely to retire or go unsigned (from 52: the market has depth, round 39)
+      // round 120 (testers: targets "weren't on the market"): the list is who the summer puts on it. A deal that ends
+      // goes to market at 58 and up (step 1 below); 52 is the bar for a man released later in the summer, not on the list
+      if(p.r<58||(eng26()?!vetOK(p):p.age>=33))return;
       out.push({key:faKey(t,p),n:p.n,p:p.p,team:t,age:p.age+1,r:p.r,pot:p.pot,
                 ask:Math.round(Math.min(MAX_SAL,nflAsk(p.r,p.p,p.age+1)*1.1)*10)/10});   // a signing's markup never passes the maximum contract (Instinct: a $22.9M ask over a $20.8M max)
     });
