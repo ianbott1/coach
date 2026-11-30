@@ -1038,7 +1038,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 }
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="3754594";
+<script>const BUILD_ID="4c2fc6b";
 /* ============ league: pro baseball ============ */
 /* Thirty clubs, named by city (two cities have two), in two leagues of three divisions. Players are fictional. The
    structure is the real league's: the balanced 162-game schedule, a twelve-team postseason (three division winners
@@ -1267,7 +1267,7 @@ function pickInjuredPos(rng){
 const R_SLOPE=24.3, R_INT=56;
 const ratingToElo=r=>R_INT+R_SLOPE*r;
 const eloToRating=e=>(e-R_INT)/R_SLOPE;
-function playerName(rng){ const f=rng.pick(PNAMES_F), l=rng.pick(PNAMES_L); return f+" "+wideLast(f,l,PNAMES_L) }   // the same two draws; the surname read through a wider list (core 21_names)
+function playerName(rng){ const f=rng.pick(PNAMES_F), l=rng.pick(PNAMES_L); return natOn()?natName(f,l,PNAMES_L):f+" "+wideLast(f,l,PNAMES_L) }   // round 118: on engine 31 his country's name (core 21_nat), from the same two draws   // the same two draws; the surname read through a wider list (core 21_names)
 const BK=i=>i+POS.length;
 function teamRating(roster){
   let s=0;
@@ -1387,6 +1387,84 @@ const ATTRS={
   plays:()=>ENGINE_V>=10,
   train:{Hitters:{groups:["C","IF","OF","DH"],keys:["con","pow","eye","spd","fld"]}, Pitchers:{groups:["P"],keys:["stf","ctl","sta"]}}
 };
+/* ============ engine 31 (round 118): baseball's bullpen made real ============
+   Ian (Nov 28, Nov 29: "Six real relievers"): real squads that play. Baseball has carried 26 by slots since its first
+   round (the nine and a man behind each, three starters with the fourth and fifth and the long man behind them, the
+   closer and his set-up man), and since engine 26 six more arms have pitched every game: a second set-up man, the
+   lefty specialist, three middle relievers and the mop-up man (50_game bsCorps), invented from the club's name and the
+   year, re-rolled every three years, with no contracts, no ages and nowhere on the roster page. From engine 31 they are
+   the club's own men: named by origin, with an age, a ceiling and a contract, growing and declining over the summer as
+   pitchers do, re-signed or let go, retiring, replaced from the club's farm, their season and career lines kept. They
+   are kept beside the roster (u.pen[team], SEA.pen), not in it: the roster's 26 slots mean what they always meant, so
+   every line that reads them reads the same, and a saved game's slots are untouched.
+
+   Their level is the corps': about the league's usual reliever (BS6_RP), by role (BS26_CORPS's offsets), so the six
+   add nothing to a club on average and the league's run level stays where it is; each man pitches by his own rating
+   and rest, as the corps did (50_game pitEdge26). They are not in the roster's strength (teamRating) for that reason:
+   the engine counts a reliever against the league's usual one, not against his club.
+
+   Not yet: relievers in free agency and trades (a club's own farm replaces a man let go), injuries (a tired arm rests,
+   50_game bsPenOk), and their pay in the payroll's budget (their deals are near the minimum; the screens show them). */
+const BS31_V=31;
+/* a new reliever's spread about his role's level: the corps' own (its three draws, sd 2), which the dugout was measured
+   with (round 112). At 4 the starters' share of wins went 62.9% to 63.9% (six leagues of 1,500 games; MLB 52-64%):
+   a club's best arms, picked for the close games, were better than the corps' */
+const BS31_SD=+((typeof process!=="undefined"&&process.env&&process.env.BS31_SD)||2);
+const BS31_ROLES=["su2","lefty","mid","mid","mop","mid"];
+const BS31_OFF={su2:3,lefty:1,mid:0,mop:-5};   // as BS26_CORPS: a role's level about the league's usual reliever
+function bsPenOn(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=BS31_V }
+function bsPenNext(){ return ENGINE_NOW>=BS31_V }
+/* a club's six this season (the season's copy), or null (a season before engine 31) */
+function bsPenOf(t){ const s=typeof SEA!=="undefined"&&SEA&&SEA.pen; return bsPenOn()&&s&&s[t]||null }
+/* a deterministic draw for the pen (its own dice: the summer's and the new career's are never moved by it) */
+function bsPenRng(key){ return new RNG(strHash("pen31|"+key)>>>0) }
+const bsPenAsk=(r,age)=>{ const a=Math.max(0.74,Math.min(9,0.74+Math.exp((r-62)/5)*1.6)); return Math.round(a*(age>=33?0.85:1)*100)/100 };
+/* a new reliever for a club's role: his name by origin (the league's mix), his age, his rating about the role's level */
+function bsPenMan(rng,role,age,taken,lvl){
+  let n=null; for(let k=0;k<30&&(!n||taken.has(n)||(role==="lefty"&&bsThrows(n)!=="L"));k++)n=playerName(rng);   // the lefty specialist throws left (his hand is his name's: bsThrows)
+  taken.add(n);
+  const a=age, ageAdj=a<=24?-3:a<=27?-1:a<=31?1:a<=33?0:-2;
+  const r=Math.round(Math.max(40,Math.min(90,(lvl!=null?lvl:BS6_RP)+(BS31_OFF[role]||0)+ageAdj+rng.gauss(0,BS31_SD))));
+  const room=a<=23?rng.gauss(8,3):a<=25?rng.gauss(5,2.5):a<=27?rng.gauss(2,1.5):0, pot=Math.round(Math.max(r,Math.min(95,r+room)));
+  return {n:n,p:"RP",role:role,c:a,age:a,r:r,pot:pot,hz:0,prod:0,st:0,k:{sal:bsPenAsk(r,a),yrs:1+rng.int(a<=27?3:2)}} }
+/* a club's six, new (a new career; or an old career's summer, from the arms it had: bsCorps's names and ratings, so the
+   men a club's games named last season are the men it keeps) */
+function bsMakePen(u,t,year,fromCorps){ const rng=bsPenRng(t+"|"+year), taken=new Set();
+  NAMES.forEach(x=>(u.roster[x]||[]).forEach(p=>{ if(p&&p.n)taken.add(p.n) })); if(u.pen)Object.values(u.pen).forEach(L=>(L||[]).forEach(p=>p&&taken.add(p.n)));
+  const C=fromCorps?bsCorps(t,year,[...taken]):null;
+  return BS31_ROLES.map((role,k)=>{ const age=[27,29,26,30,31,25][(k+strHash(t))%6]+rng.int(3)-1, m=bsPenMan(rng,role,age,taken,null);
+    if(C&&C[k]&&!natOn()){ m.n=C[k].n; m.r=C[k].r; m.pot=Math.max(m.pot,m.r) }   // (on the old names a club's arms keep theirs)
+    return m }) }
+/* the six in their roles: the best the second set-up man, the best left-hander the lefty specialist, the least the
+   mop-up man, the rest in the middle */
+function bsPenRoles(L){ const o=L.filter(Boolean).slice().sort((a,b)=>b.r-a.r||(a.n<b.n?-1:1)), out=[]; if(!o.length)return L;
+  const su2=o.shift(); su2.role="su2"; out.push(su2);
+  const li=o.findIndex(p=>bsThrows(p.n)==="L"), lefty=o.splice(li>=0?li:0,1)[0]; if(lefty){ lefty.role="lefty"; out.push(lefty) }
+  const mop=o.length?o.pop():null; o.forEach(p=>{ p.role="mid"; out.push(p) }); if(mop){ mop.role="mop"; out.push(mop) }
+  return out }
+/* the summer for a club's six (26_offseason's run, after the roster's; its own dice): a year older, growing or declining
+   as pitchers do, contracts that end re-signed when he's still worth a place, retirements, and the places left filled
+   from the club's farm (a young arm about the role's level) */
+const BS31_KEEP=+((typeof process!=="undefined"&&process.env&&process.env.BS31_KEEP)||-3);   // kept if he's within this of the league's usual reliever
+function bsPenSummer(u,t,rep){ const L=u.pen&&u.pen[t]; if(!L)return; const rng=bsPenRng([t,"summer",u.year].join("|")), taken=new Set();
+  NAMES.forEach(x=>{ (u.roster[x]||[]).forEach(p=>{ if(p&&p.n)taken.add(p.n) }); ((u.pen&&u.pen[x])||[]).forEach(p=>{ if(p&&p.n)taken.add(p.n) }) });
+  const out=[];
+  L.forEach(p=>{ if(!p)return; p.yrsHere=(p.yrsHere||0)+1; p.age++; p.c=p.age;
+    const a=p.age-3;   // relievers age as pitchers (core ageBase26 with the pitchers' shift)
+    const mu=typeof ageBase26==="function"?ageBase26(a):0;
+    if(typeof develop26==="function")develop26(u,p,a,mu,rng,{leap:0.05,floor:40});
+    p.peak=Math.max(p.peak||0,p.r);
+    const odds=p.age>=38?0.8:p.age>=36?0.45:p.age>=34?0.2:0;
+    if(rng.r()<odds){ if(rep)(rep.penOut[t]=rep.penOut[t]||[]).push({n:p.n,why:"retired",age:p.age,r:p.r}); return }
+    if(p.k.yrs>1){ p.k.yrs--; out.push(p); return }
+    if(p.r>=BS6_RP+BS31_KEEP&&p.age<=35){ p.k={sal:bsPenAsk(p.r,p.age),yrs:p.age<=29?2:1}; out.push(p); return }
+    if(rep)(rep.penOut[t]=rep.penOut[t]||[]).push({n:p.n,why:"let go",age:p.age,r:p.r}) });
+  while(out.length<BS31_ROLES.length){ const m=bsPenMan(rng,"mid",23+rng.int(5),taken,null); m.joined=u.year+1; out.push(m); if(rep)(rep.penIn[t]=rep.penIn[t]||[]).push({n:m.n,age:m.age,r:m.r}) }
+  u.pen[t]=bsPenRoles(out) }
+/* the season's relief lines banked into each man's career (the offseason's opening: the season's log is its own) */
+function bsPenBank(u,sea){ if(!u.pen||!sea)return; NAMES.forEach(t=>{ const S0=(typeof bsUse==="function"&&bsUse(sea)&&bsUse(sea).s&&bsUse(sea).s[t])||{};
+  (u.pen[t]||[]).forEach(p=>{ const s=S0[p.n]; if(!s||p._banked===sea.year)return; const c=p.car=p.car||{yrs:0,g:0,outs:0,er:0,k:0,bb:0,sv:0,hld:0};
+    c.yrs++; ["g","outs","er","k","bb","sv","hld"].forEach(k=>c[k]=(c[k]||0)+(s[k]||0)); p.last={g:s.g,outs:s.outs,er:s.er,sv:s.sv,hld:s.hld}; p._banked=sea.year }) }) }
 /* ============ storage ============ */
 /* Where saves live. Inside Claude's artifact viewer that is window.storage;
    anywhere else (the published site, a file opened locally) it is the
@@ -1569,7 +1647,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||30);   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||31);   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -2487,6 +2565,37 @@ function natTag(n){ if(!natOn())return ""; const c=natOf(n); return c?`<span cla
 /* the first names of every other pool in the league that has the surname (round 117: a rename when the first pool is used up) */
 function natFirstPools(n){ const sp=n.indexOf(" "), MP=natMixPools(), L=natIdx().l[n.slice(sp+1)], K=L?[...L].filter(k=>MP.has(k)).sort():[]; return [].concat(...K.slice(1).map(k=>NAT_POOLS[k].f)) }
 function natFirstPool(n){ const sp=n.indexOf(" "), MP=natMixPools(), L=natIdx().l[n.slice(sp+1)], K=L?[...L].filter(k=>MP.has(k)).sort():[]; if(!K.length)return null; return NAT_POOLS[K[0]].f }
+/* Names by origin (round 118, engine 31; core 21_nat). MLB's 2025 Opening Day: 265 internationally born players of 954
+   on the rosters and injured lists, 27.8% (MLB, "Opening Day Rosters Feature 265 Internationally Born Players",
+   mlb.com/press-release/press-release-opening-day-rosters-feature-265-internationally-born-players, read Nov 29 2026):
+   Dominican Republic 100, Venezuela 63, Cuba 26, Puerto Rico 16, Canada 13, Japan 13, Mexico 11, Curaçao 4, Panama 4,
+   South Korea 3, Aruba 2, Australia 2, Colombia 2, and one each from the Bahamas, Germany, Honduras, Nicaragua, Peru and
+   South Africa. The ones are left with the United States (689 and those six); Aruba is folded into Curaçao. Americans keep
+   the game's own name lists ("home", as basketball's); the Spanish-speaking countries, Curaçao among them, draw from a
+   Latin American baseball pool (lat), so their names are alike and a man's flag is read from his name by the countries'
+   weights. Real players' names the pools can draw are kept out (real: the best-known, Nov 29 2026). */
+Object.assign(NAT_POOLS,{
+  lat:{f:["José","Luis","Juan","Carlos","Miguel","Pedro","Rafael","Ramón","Francisco","Manuel","Jorge","Héctor","Ronald","Wilmer","Freddy","Eduardo",
+      "Andrés","Jesús","Víctor","Ángel","Julio","Edwin","Elvis","Yoan","Yordan","Wander","Starling","Jeimer","Deivi","Yonny","Odalis","Raúl"],
+    l:["Rodríguez","Pérez","Martínez","García","Hernández","González","Díaz","Ramírez","Sánchez","Reyes","Cruz","Gómez","Torres","Rivera","Castillo","Peña",
+      "Jiménez","Mejía","Santana","Suárez","Guerrero","Rosario","Tejada","Vargas","Ortiz","Méndez","Polanco","Encarnación","Batista","Abreu","Arias","Familia",
+      "Valdez","Féliz","Marte","Almonte","Paulino","Lugo","Frías","Contreras"]},
+  jp:{f:["Haruto","Yuto","Sota","Ren","Daiki","Kenta","Shota","Yuki","Ryo","Kazuki","Takumi","Kaito","Hiroto","Sho","Tatsuya"],
+    l:["Sato","Takahashi","Tanaka","Watanabe","Ito","Nakamura","Kobayashi","Kato","Yamada","Sasaki","Matsumoto","Inoue","Kimura","Hayashi","Shimizu"]},
+  ko:{f:["Min-jun","Seo-jun","Ji-hoon","Hyun-woo","Jae-won","Dong-hyun","Sung-min","Joon-ho","Woo-jin","Tae-yang"],
+    l:["Kim","Lee","Park","Choi","Jung","Kang","Cho","Yoon","Jang","Lim"]}
+});
+LEAGUE.nat={v:31, homeOld:true, home:[["USA",695]],
+  pools:{USA:["home"],DOM:["lat"],VEN:["lat"],CUB:["lat"],PUR:["lat"],MEX:["lat"],CUW:["lat"],PAN:["lat"],COL:["lat"],CAN:["ca"],JPN:["jp"],KOR:["ko"],AUS:["au2"]},
+  mix:[["USA",695],["DOM",100],["VEN",63],["CUB",26],["PUR",16],["CAN",13],["JPN",13],["MEX",11],["CUW",6],["PAN",4],["KOR",3],["AUS",2],["COL",2]],
+  real:new Set(["José Ramírez","Luis García","Carlos Martínez","Pedro Martínez","José Abreu","Carlos Santana","Eduardo Rodríguez","Julio Rodríguez","Luis Castillo",
+    "Jorge Polanco","José Reyes","Edwin Díaz","Víctor Martínez","Pedro Guerrero","Ángel Hernández","Francisco Rodríguez","Rafael Palmeiro","Raúl Ibáñez","Juan Gómez",
+    "Jesús Sánchez","Ronald Torres","Freddy García","Miguel Rojas","Andrés Torres","Ramón Hernández","Héctor Rodríguez","José Valdez","Raúl Mondesí","Starling Marte",
+    "Jeurys Familia","Odalis Pérez","Wander Franco","Juan Soto","José Castillo","Elvis Andrus","Luis Rodríguez","Manuel Rodríguez","José Contreras","Jesús Castillo",
+    "Carlos Pérez","Rafael Montero","José Cruz","Jorge Mejía","Miguel Sánchez","José Peña","Luis Valdez","Jesús Lugo","Raúl Valdez","Pedro Féliz","Francisco Liriano",
+    "Juan Encarnación","Edwin Encarnación","Miguel Batista","Yordan Álvarez","Luis Ortiz","Héctor Pérez","Jesús Tejada","Víctor Reyes","Ángel Pérez","Ramón Ramírez",
+    "Kenta Tanaka","Yuki Kimura","Kazuki Kato","Daiki Ito","Shota Sato","Hyun-woo Kim","Ji-hoon Park","Jae-won Lee"])};
+Object.assign(NAT_NAME,{DOM:"Dominican Republic",VEN:"Venezuela",CUB:"Cuba",PUR:"Puerto Rico",MEX:"Mexico",CUW:"Curaçao",PAN:"Panama",COL:"Colombia",JPN:"Japan",KOR:"South Korea"});
 /* ============ power ranking: pro football ============ */
 /* No poll. Teams are ranked the way people actually rank them in the pros:
    record first, then how good they look. The core asks any ranking for
@@ -2740,8 +2849,17 @@ function nflRoster(rng,programElo){
   // nobody starts over the cap
   const pay=payroll(r);
   if(pay>NFL_CAP*0.94){const f=NFL_CAP*0.94/pay; r.forEach(p=>p.k.sal=Math.round(p.k.sal*f*10)/10)}
-  return distinctSurnames(r);   // round 49: no surname twice on a new roster (core 21_names)
+  return natOn()?bsNatDistinct(r):distinctSurnames(r);   // round 49: no surname twice on a new roster (core 21_names); round 118: from his country's names
 }
+/* round 118: a new roster's shared surnames under names by origin. natDistinct renames a man from his country's pool;
+   an American's name is from the game's own lists ("home"), which natDistinct leaves, so a shared one takes a surname
+   from those lists as before (core distinctSurnames). 29 of 60 new rosters shared a surname without it (test/names.js). */
+function bsNatDistinct(r){ natDistinct(r); const pool=wideLast.pool||[], I=natIdx(), MP=natMixPools(), seen=new Set();
+  r.forEach((p,i)=>{ if(!p||!p.n)return; const sp=p.n.indexOf(" "), f=p.n.slice(0,sp); let l=p.n.slice(sp+1);
+    if(seen.has(l)&&pool.length){ const F=I.f[f], L=I.l[l], nat=F&&L&&[...F].some(k=>L.has(k)&&MP.has(k));
+      if(!nat){ const h=strHash(p.n+"|"+i); for(let k=0;k<pool.length&&(seen.has(l)||natReal(f+" "+l));k++)l=pool[(h+k)%pool.length]; p.n=f+" "+l } }
+    seen.add(l) });
+  return r }
 
 /* the draft: worst regular season first; playoff teams after, by the round
    they went out in; the champion picks last */
@@ -2905,6 +3023,10 @@ function nflPlace(roster,p){
 
 function nflRun(u,rng,healthy,elo,rec,choices){
   const U_CH=choices.users||(choices.userTeam?{[choices.userTeam]:choices}:{});
+  // round 118 (engine 31): the bullpen's six (baseball 11_deep). Last season's lines banked; an old career's six made at the
+  // summer that starts its engine 31 season (from the arms its games named); the men this summer brings in named by origin
+  NAT_ENG=bsPenNext()?ENGINE_NOW:0;
+  if(bsPenNext()){ if(u.pen)bsPenBank(u,typeof SEA!=="undefined"?SEA:null); else { u.pen={}; NAMES.forEach(t=>{ u.pen[t]=bsPenRoles(bsMakePen(u,t,u.year,true)) }) } }
   // draft night: its own dice, on the rosters as the season ended (core/91_draftnight)
   const DN=draftNight(u,rec,elo,U_CH,MLB_ROUNDS);
   const chFor=t=>U_CH[t]||null, ut=choices.userTeam;
@@ -3077,7 +3199,9 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     u.perceived[t]=0.55*elo[t]+0.45*rosterElo(R)+rng.gauss(0,PERCEPT_N*0.6);
   });
   if(ut&&choices.phil)u.phil=choices.phil;
+  if(u.pen&&bsPenNext()){ rep.penOut={}; rep.penIn={}; NAMES.forEach(t=>bsPenSummer(u,t,rep)) }   // round 118: the bullpen's summer (its own dice)
   u.year++;
+  NAT_ENG=0;
   risers.sort((a,b)=>b[1]-a[1]); fallers.sort((a,b)=>a[1]-b[1]);
   if(typeof S!=="undefined"&&S)S.lastNbaRep={rep:rep,picks:picks};     // for tests (test/nba-turnover.js)
   return {risers:risers.slice(0,5),fallers:fallers.slice(0,5),
@@ -3086,6 +3210,8 @@ function nflRun(u,rng,healthy,elo,rec,choices){
 }
 
 LEAGUE.cap=NFL_CAP; LEAGUE.taxLine=TAX_LINE;
+/* round 118 (engine 31): a new career's bullpen (no dice: its own, by hash) */
+{ const nu0=LEAGUE.onNewUniverse; LEAGUE.onNewUniverse=function(u){ if(nu0)nu0(u); if((u.engV||0)>=BS31_V){ u.pen={}; NAMES.forEach(t=>{ u.pen[t]=bsPenRoles(bsMakePen(u,t,u.year,false)) }) } } }
 LEAGUE.offseason={
   newRoster:nflRoster,
   run:nflRun,
@@ -3519,7 +3645,9 @@ function bsPen26(t,step){ try{ if(typeof SEA==="undefined"||!SEA||!SEA.roster||!
     const clOk=R[cl]&&!H.has(cl), suOk=R[su]&&!H.has(su);
     if(clOk){ add(R[cl],"cl"); if(suOk)add(R[su],"su") } else if(suOk)add(R[su],"cl");   // a hurt closer's set-up man closes
     if(R[lr]&&!H.has(lr))add(R[lr],"lr");
-    bsCorps(t,SEA.year,R.filter(Boolean).map(p=>p.n)).forEach(c=>out.push(c));
+    const PEN=bsPenOf(t);   // engine 31 (round 118): the club's own six (11_deep); before, the invented arms
+    if(PEN)PEN.forEach(p=>{ if(p)out.push({n:p.n,r:p.r,th:bsThrows(p.n),role:p.role}) });
+    else bsCorps(t,SEA.year,R.filter(Boolean).map(p=>p.n)).forEach(c=>out.push(c));
     // (and on a busy pace: more than half his club's games so far, where MLB's busiest relievers pitch about 80 of 162)
     const U=bsUse(SEA), Sg=U&&U.s&&U.s[t]||{}, gp=((SEA.rec&&SEA.rec[t])||[0,0]).slice(0,2).reduce((a,b)=>a+(b||0),0);
     return out.map(c=>{ const [py,p2]=bsRestOf(SEA,t,c.n,step), g=Sg[c.n]?Sg[c.n].g:0; return [c.n,c.r,c.th==="L"?1:0,c.role,py,p2,g>=12&&g>BS26.pace*gp?1:0] }) }catch(e){ return null } }
@@ -5183,11 +5311,11 @@ function staffRolesHTML(){
   return `<div class="grouphead">Pitching staff</div><div class="note">${ROLE_SEL!==null?`Now tap the job to give ${esc((R[ROLE_SEL]||{}).n||"")}: the two trade places.`:"Five starters take a game each; the closer has the 9th, the set-up man the 8th, the long man comes in early. Tap Move, then another pitcher, to trade their jobs; Feature gives a top-four arm more innings and faster development."}</div><div class="card" style="padding:6px 12px">${rows}</div>${bsPenCardHTML(my)}` }
 /* engine 26: today's bullpen, all nine by name: the job, the hand, the rating, yesterday's work and the season so far.
    The three from the roster are the jobs above; the other six are the club's own arms, named by the club's season */
-function bsPenCardHTML(my){ if(typeof bsV26!=="function"||!bsV26())return ""; const P=bsPen26(my,SEA.step); if(!P||!P.length)return ""; const S0=bsRelief(my);
+function bsPenCardHTML(my){ if(typeof bsV26!=="function"||!bsV26())return ""; const P=bsPen26(my,SEA.step); if(!P||!P.length)return ""; const S0=bsRelief(my), OWN={}; (bsPenOf(my)||[]).forEach(p=>{ if(p)OWN[p.n]=p });   // engine 31: the six are the club's own men (age, contract)
   const rows=P.map(([n,r,l,role,py,p2])=>{ const s=S0[n], rest=py>0&&p2>0?"third day running: only in a pinch":py>=BS26.heavy?`${py} pitches yesterday: resting`:py>0?`pitched yesterday (${py})`:p2>0?"pitched the day before":"rested";
     const line=s&&s.g?`${s.g} G, ${(s.er*27/Math.max(1,s.outs)).toFixed(2)} ERA${s.sv?`, ${s.sv} SV`:""}${s.hld?`, ${s.hld} HLD`:""}`:"no outings yet";
     return `<div class="prow2" style="align-items:center"><div class="pmain"><div class="pname"><span style="color:var(--muted);font-size:12px;display:inline-block;min-width:78px">${esc(BS26_ROLE[role]||"relief")}</span>${esc(n)} <span style="color:var(--muted)">${l?"LHP":"RHP"}</span></div>
-      <div class="psub">${esc(rest)} &middot; ${esc(line)}</div></div><span class="prate">${r}</span></div>` }).join("");
+      <div class="psub">${esc(rest)} &middot; ${esc(line)}${OWN[n]?` &middot; age ${OWN[n].age} &middot; ${money2(OWN[n].k.sal)} a year, ${OWN[n].k.yrs} year${OWN[n].k.yrs===1?"":"s"} left${OWN[n].car&&OWN[n].car.g?` &middot; career ${OWN[n].car.g} G, ${(OWN[n].car.er*27/Math.max(1,OWN[n].car.outs)).toFixed(2)} ERA`:""}`:""}</div></div><span class="prate">${r}</span></div>` }).join("");
   return `<div class="grouphead">Bullpen today</div><div class="card" style="padding:6px 12px">${rows}</div>` }
 /* ============ Season state machine ============ */
 /* featuring's edge scales with the player: your best starter is worth more than your weakest
@@ -5223,6 +5351,7 @@ class Season{
     this.elo=Object.assign({},u.perceived);
     this.preseason=Object.assign({},u.perceived);
     this.roster=u.roster?JSON.parse(JSON.stringify(u.roster)):null;
+    if(u.pen)this.pen=JSON.parse(JSON.stringify(u.pen));   // round 117 (baseball, engine 31): the bullpen's six, beside the roster (baseball 11_deep)
     const ph=(u.phil&&PHILOSOPHY[u.phil])?PHILOSOPHY[u.phil].elo:0;
     const tb=Object.assign({},u.trueBase);
     NAMES.forEach(t=>{tb[t]=(tb[t]||0)});   // staff already folded in at the offseason
