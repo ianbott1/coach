@@ -1,5 +1,5 @@
 {
- "fp": "a763e3a2be212a37",
+ "fp": "c070740021f44ae3",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -650,6 +650,11 @@
    "fp": "a763e3a2be212a37",
    "from": "37aa5ef1694c14e2",
    "note": "round 117 (engine 30): soccer's full squads, four deep; the formation's eleven by name; names by origin by tier; an injury is out so many matches"
+  },
+  {
+   "fp": "c070740021f44ae3",
+   "from": "a763e3a2be212a37",
+   "note": "engine 31 (round 118): the engine stamp only; every season's results, rosters, history and screens identical to round 117's build, field by field"
   }
  ],
  "result": {
@@ -663,7 +668,7 @@
     "poll": "3daa05969d61c43a",
     "heis": "3c87dba0ca44b566",
     "history": "dcf48ad4ab6df963",
-    "universe": "8d4c107c60992c6e",
+    "universe": "e32fe066404520d3",
     "screens": "a0e2205fc0a365d0"
    },
    {
@@ -675,7 +680,7 @@
     "poll": "7846a3c7b22bd1dc",
     "heis": "bca15ea9f1dc093b",
     "history": "612c1cee9eef61d4",
-    "universe": "a88eec793c98c306",
+    "universe": "ec4db971afb80dd8",
     "screens": "8479480656cb2895"
    }
   ],
@@ -689,7 +694,7 @@
     "poll": "5124072149bdcfc1",
     "heis": "4b7d2ce3c1be1cdb",
     "history": "0267c3535e5122a2",
-    "universe": "5f3c30114081a50f",
+    "universe": "b29518295cd9707f",
     "screens": "d6c94d0fce551512"
    },
    {
@@ -701,7 +706,7 @@
     "poll": "1eb0f339af718a17",
     "heis": "29d3277d3ca0f74d",
     "history": "e0327b6c2d807d26",
-    "universe": "ddcd8ea931d75f82",
+    "universe": "fb9bc88c37ed5a65",
     "screens": "910f1eeb2458b5ad"
    }
   ],
