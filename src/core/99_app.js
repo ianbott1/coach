@@ -2208,7 +2208,7 @@ function rosterView(){
       <div class="dbody">
         <div class="prow2 ${feat?'feat':''}" data-feat="${i}">
           <div class="pmain"><div class="pname"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,i)}</span>${plLink(my,s.n)}${natTag(s.n)}
-            ${inj?`<span class="outtag">OUT ${outFor(inj.w)}</span>`:`<span class="startag">STARTER</span>`}
+            ${inj?`<span class="outtag">OUT ${outFor(inj.w)}</span>${typeof sportFillInNote==="function"?sportFillInNote(my,i,hurt):""}`:`<span class="startag">STARTER</span>`}
             ${feat?`<span class="feattag">FEATURED</span>`:""}</div>
             <div class="psub">${tag(s)}${college&&s.c>=3?" &middot; <span class='gradtag'>graduates</span>":
               (college&&s.c>=2&&s.r>=76?" &middot; <span class='draftag'>draft risk</span>":"")}</div></div>

@@ -21,7 +21,9 @@ function sportBox(g){
    goals the roster's depth scored are listed above as the fourth line's */
 function sportBoxPlayers(g,BL){
   return ["away","home"].map(sd=>{ const R=BL[sd], sk=R.filter(x=>x.pos!=="G"), gk=R.filter(x=>x.pos==="G");
-    const rows=sk.map(x=>({c:[esc(boxName(x.n))+` <span style="color:var(--muted)">${esc(x.pos==="D2"?"D":x.pos)}</span>`,x.s.goals,x.s.ast,x.s.pts,x.s.sog].map(String)}))
-      .concat(gk.map(x=>({c:[esc(boxName(x.n))+' <span style="color:var(--muted)">G</span>',`${x.s.sv} sv`,`${x.s.ga} ga`,x.s.sv+x.s.ga?(x.s.sv/(x.s.sv+x.s.ga)).toFixed(3).replace(/^0/,""):"",""]})));
-    return boxSide(g,sd,["","G","A","Pts","SOG"],rows) }).join("");
+    const TM=(g.drives&&g.drives[0]&&g.drives[0].toi)||{}; sk.forEach(x=>{ if(TM[x.n]>0)x.s=Object.assign({},x.s,{toi:TM[x.n]}) });
+    const T=sk.some(x=>x.s.toi>0);   // round 120: ice time, when the game kept it (engine 34)
+    const rows=sk.map(x=>({c:[esc(boxName(x.n))+` <span style="color:var(--muted)">${esc(x.pos==="D2"?"D":x.pos)}</span>`,x.s.goals,x.s.ast,x.s.pts,x.s.sog].concat(T?[x.s.toi>0?hkTOI(x.s.toi):"-"]:[]).map(String)}))
+      .concat(gk.map(x=>({c:[esc(boxName(x.n))+' <span style="color:var(--muted)">G</span>',`${x.s.sv} sv`,`${x.s.ga} ga`,x.s.sv+x.s.ga?(x.s.sv/(x.s.sv+x.s.ga)).toFixed(3).replace(/^0/,""):"",""].concat(T?[""]:[])})));
+    return boxSide(g,sd,["","G","A","Pts","SOG"].concat(T?["TOI"]:[]),rows) }).join("");
 }

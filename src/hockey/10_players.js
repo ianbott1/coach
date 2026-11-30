@@ -82,6 +82,12 @@ function teamLines(rng,c){
      this took them from the shown shots, and a man shown taking 8 had 5 in the box: test/ev-full.js). No draws. */
   if(ENGINE_V>=21){ let over=dressed.reduce((t,d)=>t+L[d.n].sog,0)-sog; const floor=d=>L[d.n].goals+(shown[d.n]||0);
     while(over>0){ const x=dressed.filter(d=>L[d.n].sog>floor(d)).sort((a,b)=>(L[b.n].sog-floor(b))-(L[a.n].sog-floor(a)))[0]; if(!x)break; L[x.n].sog--; over-- } }
+  // round 120 (Instinct: "no ice time anywhere"; the brief asks whether four lines play): from engine 34 each skater's
+  // minutes, his line's share of his spot's ice (hkMen, what the game plays from) of a 60-minute game (overtime not counted)
+  if(ENGINE_V>=34&&typeof hkMen==="function"&&hkDeep(c.R)){ const H=new Set(SEA.talent?SEA.talent.active(tm).map(x=>x.idx):[]), dep=typeof deployOf==="function"?deployOf(SEA,tm):{}, mins=60;
+    ["C","LW","RW","D","D2"].forEach(u=>hkMen(c.R,HK_UNIT[u],H,dep).forEach(o=>{ if(L[o.p.n])L[o.p.n].toi=Math.round(o.s*mins*10)/10 }));
+    // the box score reads it from the game's own record (a played game keeps its drives; the logs keep STAT_KEYS only)
+    const d0=c.drives[0]; if(d0){ d0.toi=d0.toi||{}; Object.keys(L).forEach(n=>{ if(L[n].toi)d0.toi[n]=L[n].toi }) } }
   const out=dressed.map(d=>({pl:d.p,pos:POS[d.i%POS.length].p,line:L[d.n]}));
   // the goalies: the man in net for each spell (the backup once he's in, or when he started) gets its saves and goals
   // against; an empty-net goal is nobody's
@@ -142,7 +148,9 @@ const LEADERS=[
   {l:"Points by a defenceman",pos:["D","D2"],v:s=>s.pts||0},
   {l:"Save percentage",pos:["G"],v:s=>(s.sv+s.ga)?s.sv/(s.sv+s.ga):0,f:v=>v.toFixed(3).replace(/^0/,""),min:(s,G)=>s.g>=Math.max(1,G/3)},
   {l:"Goals against average",pos:["G"],v:s=>s.g?s.ga/s.g:0,f:v=>v.toFixed(2),low:true,min:(s,G)=>s.g>=Math.max(1,G/3)},{l:"Shutouts",pos:["G"],v:s=>s.so||0}];
-function STAT_EXTRA(pos){ return pos==="G"?[["SV%",s=>(s.sv+s.ga)?(s.sv/(s.sv+s.ga)).toFixed(3).replace(/^0/,""):"-"]]:[] }
+const hkTOI=m=>{ const t=Math.round(m*60); return Math.floor(t/60)+":"+String(t%60).padStart(2,"0") };   // minutes as m:ss
+function STAT_EXTRA(pos){ return pos==="G"?[["SV%",s=>(s.sv+s.ga)?(s.sv/(s.sv+s.ga)).toFixed(3).replace(/^0/,""):"-"]]
+  :[["TOI",s=>s.toi&&s.g?hkTOI(s.toi/s.g):"-"]] }   // round 120: ice time a game (engine 34 seasons)
 
 /* round 87: attributes (core 93_attrs): forwards, defencemen, goalies. They make up the
    rating and grow with age; round 89 (engine 12) plays them: 50_game HK12. */

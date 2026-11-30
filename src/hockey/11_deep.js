@@ -70,3 +70,9 @@ function hk28Age(a){ return a>=25&&a<=29?HK28_PK:HK28_SIDE }
 const HK28_FILL=+(HK28_ENV("HK28_FILL")||46);
 /* the squad's empty places to fill (a spot's capacity; goalies two) */
 function hkOpen(R){ const out=[]; for(let j=0;j<HK28_DEPTH*POS.length;j++){ const s=j%POS.length; if(hkLineOf(j)<HK28_CAP[s]&&!R[j])out.push(j) } return out }
+/* round 120 (Instinct: the hurt Pair 1 defenceman stayed on Pair 1 all spring and nobody was named in his place): beside
+   OUT, who plays his place tonight, from the same rule the game uses (hkAt: the men behind him move up a place) */
+function sportFillInNote(team,j,hurt){ const R=SEA&&SEA.roster&&SEA.roster[team]; if(!R||!hkDeepRoster(R)||!hurt||!hurt[j])return "";
+  const H=new Set(Object.keys(hurt).map(Number)), i=j%POS.length, k=hkAt(R,H,i,hkLineOf(j)), p=R[k];
+  if(!p||k===j||H.has(k))return "";
+  return ` <span class="planwhy">${esc(p.n)} moves up into his place, and those behind him a place each</span>` }

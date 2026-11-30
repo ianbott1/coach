@@ -132,6 +132,9 @@ class Season{
         addStats(pl.st2,o.line); pl.last={line:o.line,pos:pos,week:this.step,team:tm}; logGame(pl,pos,o.line,this.step,tm,a,b,hp,ap) });
     });
   }
+  _postInj(a,b,cup){ if(ENGINE_V>=34&&!cup&&this.step>=LEAGUE.weeks&&this.talent&&this.talent.inj)[a,b].forEach(t=>{ const I=this.talent.inj[t]; if(!I)return;
+      I.forEach(e=>e.w--); I.filter(e=>e.w<=0).forEach(e=>this.talent.log[t].push({wk:this.step,kind:"back",what:e.k,mag:0}));
+      this.talent.inj[t]=I.filter(e=>e.w>0) }) }
   _resolve(a,b,neutral,extra){
     let sd=1, edge=0;
     // a cup tie: a knockout, and nothing to do with anyone's league record
@@ -232,6 +235,7 @@ class Season{
         });
       }
       const hf=(x,o)=>Math.max(0,Math.min(x,Math.round(x*(0.38+((x*7+o*3+fh+fa)%11)/34))));
+      this._postInj(a,b,cup);
       return this._noted(Object.assign({home:a,away:b,hp:fh,ap:fa,hh:hf(fh,fa),ah:hf(fa,fh),
         neutral:neutral,winner:win,loser:lose,margin:Math.abs(fm),
         shift:Math.round(fsh),drives:F.drives},LEAGUE.tracksOT?{ot:F.ot||0,so:!!F.so}:{},
@@ -288,6 +292,9 @@ class Season{
         });
       });
     }
+    // round 120 (Instinct, hockey: "OUT 8 games" froze through thirteen playoff games): from engine 34 a postseason game
+    // counts down both sides' injuries, a game (or a week) each, and a man whose time is up plays the next one
+    this._postInj(a,b,cup);
     const hf=(x,o)=>Math.max(0,Math.min(x,Math.round(x*(0.38+((x*7+o*3+hp+ap)%11)/34))));
     return this._noted(Object.assign({home:a,away:b,hp:hp,ap:ap,
       hh:hf(hp,ap),ah:hf(ap,hp),neutral:neutral,
