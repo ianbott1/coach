@@ -21,6 +21,8 @@
    the year, so the offseason screen's preview is the market that runs at the commit, and every other draw of the
    offseason is as it was. The league switches it on with LEAGUE.market; only seasons on engine MARKET_V or later use
    it (an older season's offseason runs as it was played). */
+/* round 119: a spot's slots however deep the roster is (two, basketball's three, football's four): i + k x POS.length */
+function pxSlots(R,i){ const D=R&&R.length>=3*POS.length?Math.floor(R.length/POS.length):2; return Array.from({length:D},(_,k)=>i+k*POS.length) }
 const MARKET_V=26;
 function pxOn(){ return !!(typeof LEAGUE!=="undefined"&&LEAGUE.market)&&typeof ENGINE_V!=="undefined"&&ENGINE_V>=MARKET_V }
 const MKT_DEF={
@@ -170,7 +172,7 @@ function pxMarket(u,rec,U_CH,dry,nc){
         if(people.has(t)&&paid)push(rep.kept,t,{n:m.pl.n,p:m.pl.p,r:m.pl.r,ask:m.ask}) } });
     // they leave: a starter's backup steps up, and the slots left empty wait for the market
     gone.sort((a,b)=>a.k-b.k).forEach(m=>{ R[m.k]=null });
-    if(R.length>=3*POS.length)POS.forEach((_,i)=>{ const S=[i,BK(i),i+2*POS.length], L=S.map(j=>R[j]).filter(Boolean); S.forEach((j,k)=>R[j]=L[k]||null) });   // round 116 (fifteen): the men behind move up
+    if(R.length>=3*POS.length)POS.forEach((_,i)=>{ const S=pxSlots(R,i), L=S.map(j=>R[j]).filter(Boolean); S.forEach((j,k)=>R[j]=L[k]||null) });   // round 116 (fifteen): the men behind move up (round 119: however deep)
     else POS.forEach((_,i)=>{ if(!R[i]&&R[BK(i)]){ R[i]=R[BK(i)]; R[BK(i)]=null } });
     left[t]=Math.round((B[t].two-pay[t])*1000)/1000;
   });
@@ -212,8 +214,8 @@ function pxMarket(u,rec,U_CH,dry,nc){
     const w=bids[0], R=RO[w.t];
     bids.filter(b=>b.you&&b!==w).forEach(b=>{ tgt[b.t+"|"+e.key]={n:e.n,p:e.p,got:false,why:`chose ${w.t}`,to:w.t} });
     // he signs: at his position he takes the best spot he beats; seniors (leaving anyway) are passed first
-    const deep=R.length>=3*POS.length, pl=e.pl, i=e.i, C=[R[i],R[BK(i)]].concat(deep?[R[i+2*POS.length]]:[]).concat([pl]).filter(Boolean).sort((a,b)=>((a.c||0)>=3)-((b.c||0)>=3)||b.r-a.r);
-    R[i]=C[0]||null; R[BK(i)]=C[1]||null; if(deep)R[i+2*POS.length]=C[2]||null; const out=C[deep?3:2]||null;   // round 116: fifteen, the end of the bench too
+    const pl=e.pl, i=e.i, SL=pxSlots(R,i), C=SL.map(j=>R[j]).concat([pl]).filter(Boolean).sort((a,b)=>((a.c||0)>=3)-((b.c||0)>=3)||b.r-a.r);
+    SL.forEach((j,k)=>R[j]=C[k]||null); const out=C[SL.length]||null;   // round 119: however deep (football four)   // round 116: fifteen, the end of the bench too
     if(out){ if((out.c||0)>=3)push(rep.grad,w.t,out); else push(rep.out,w.t,{n:out.n,p:out.p,r:out.r,why:"lost his spot to a transfer"}) }
     left[w.t]=Math.round((left[w.t]-w.o)*1000)/1000; nIn[w.t]++; rep.signed++;
     pl.nil=w.o; pl.xf=(pl.xf||0)+1; pl.xfFrom=e.from; pl.xfY=year; delete pl.moC; delete pl.tr;
@@ -224,9 +226,10 @@ function pxMarket(u,rec,U_CH,dry,nc){
   // 3. the next man up, from the rest of the roster
   NAMES.forEach(t=>{ const R=RO[t], typ=pxTyp(u,t);
     const deep=R.length>=3*POS.length;
-    POS.forEach((_,i)=>{ if(deep){ const S=[i,BK(i),i+2*POS.length], L=S.map(j=>R[j]).filter(Boolean); S.forEach((j,k)=>R[j]=L[k]||null) } else if(!R[i]&&R[BK(i)]){ R[i]=R[BK(i)]; R[BK(i)]=null }
-      (deep?[i,BK(i),i+2*POS.length]:[i,BK(i)]).forEach(k=>{ if(R[k])return; const g=new RNG(strHash(t+"|"+year+"|fill|"+k));
-        const pl=makePlayer(g,typ-g.range(...(k>=2*POS.length?[10,18]:[5,13])),g.int(3),i); pl.nil=MK().floor; R[k]=pl; push(rep.fills,t,pl.n); if(dry)push(fillP,t,pl) }) });   // round 116: the end of the bench filled a step lower
+    POS.forEach((_,i)=>{ if(deep){ const S=pxSlots(R,i), L=S.map(j=>R[j]).filter(Boolean); S.forEach((j,k)=>R[j]=L[k]||null) } else if(!R[i]&&R[BK(i)]){ R[i]=R[BK(i)]; R[BK(i)]=null }
+      pxSlots(R,i).forEach(k=>{ if(R[k])return; const g=new RNG(strHash(t+"|"+year+"|fill|"+k));
+        const pl=makePlayer(g,typ-g.range(...(k>=2*POS.length?[10,18]:[5,13])),g.int(3),i); pl.nil=MK().floor; R[k]=pl; push(rep.fills,t,pl.n); if(dry)push(fillP,t,pl) });
+      if(typeof fbClimb==="function"&&R.length>=4*POS.length)fbClimb(R,i) });   // round 119 (college football four deep): a clear upgrade climbs past the men ahead   // round 116: the end of the bench filled a step lower
     rep.money[t]={tot:B[t].tot,two:B[t].two,rest:B[t].rest,kept:Math.round(pay[t]*1000)/1000,
       portal:Math.round((B[t].two-pay[t]-left[t])*1000)/1000,left:left[t]};
   });

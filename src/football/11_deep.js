@@ -18,11 +18,15 @@
    college football. */
 const FB32_V=32, FB32_DEPTH=4;
 const FB32_ENV=k=>(typeof process!=="undefined"&&process.env&&process.env[k]);
-function fbDeepOn(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=FB32_V&&typeof LEAGUE!=="undefined"&&LEAGUE.id==="nfl" }
+/* engine 33 (round 119): college football four deep too (forty: about half an FBS program's 85 scholarships, the men
+   who play; classes sized to fill it: leagues/cfb 26_offseason) */
+const FB33_V=33;
+const fbVOf=()=>typeof LEAGUE!=="undefined"?(LEAGUE.id==="nfl"?FB32_V:LEAGUE.id==="cfb"?FB33_V:99):99;
+function fbDeepOn(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=fbVOf() }
 function fbDeepRoster(R){ return !!R&&R.length>=FB32_DEPTH*POS.length }
 function fbDeep(R){ return fbDeepOn()&&fbDeepRoster(R) }
 /* a new roster, or a summer's: build four deep (the engine the next season plays) */
-function fbDeepNext(){ return ENGINE_NOW>=FB32_V&&typeof LEAGUE!=="undefined"&&LEAGUE.id==="nfl" }
+function fbDeepNext(){ return ENGINE_NOW>=fbVOf() }
 let FB32_SL=null;
 function fbSlots(i){ if(!FB32_SL){ const P=POS.length; FB32_SL=POS.map((_,s)=>Object.freeze(Array.from({length:FB32_DEPTH},(_,k)=>s+k*P))) } return FB32_SL[i%POS.length] }
 /* the fit men at spot i, in the roster's order (slots); two deep, the starter and his backup */
@@ -54,7 +58,7 @@ const FB32_INJ=+(FB32_ENV("FB32_INJ")||3);
 /* the injuries' cost put back: a club's men out cost it 42.8 Elo a week on average against 14.5 on the engine's rate
    (four seeds, a season each: scratch r119 inj.js), so a league's strength and scoring would fall; a rating counts it
    back (28.3 Elo, 1.17 rating points), and the injuries still move each club's week as they happen */
-const FB32_OFF=+(FB32_ENV("FB32_OFF")||1.17);
+const FB32_OFF=+(FB32_ENV("FB32_OFF")||((typeof LEAGUE!=="undefined"&&LEAGUE.id==="cfb")?1.30:1.17));   // college: 48.1 against 16.5 a week, 31.5 Elo
 function sportInjMul(t,w){ return typeof SEA!=="undefined"&&SEA&&SEA.roster&&fbDeep(SEA.roster[t])?FB32_INJ:1 }
 function sportInjExtra(T,t,w,haz){ const R=T.roster&&T.roster[t]; if(!fbDeep(R))return; haz*=FB32_INJ;
   const y=(typeof SEA!=="undefined"&&SEA&&SEA.talent===T)?SEA.year:(T._y||0), r=new RNG(strHash("fb32|"+t+"|"+y+"|"+w)>>>0);
@@ -69,6 +73,9 @@ function sportActOf(R,H){ if(!fbDeep(R))return null; return POS.map((P,i)=>{ con
 function fbView(R,H){ const V=new Array(2*POS.length).fill(null); POS.forEach((_,i)=>{ const a=fbOn(R,i,H,0), b=fbOn(R,i,H,1); V[i]=a!=null?R[a]:null; V[BK(i)]=b!=null?R[b]:null }); return {R:V,hurtV:new Set()} }
 /* a clip's man for a role (core hlFit): slot i the starter's place, BK(i) the backup's, each the fit man in it now */
 function sportHlFit(R,i,H){ if(!fbDeep(R)||i>=2*POS.length)return undefined; const k=i<POS.length?0:1, j=fbOn(R,i%POS.length,H,k); return j!=null?j:(k?fbOn(R,i%POS.length,H,0)!=null?fbOn(R,i%POS.length,H,0):i:i) }
+/* college: a clear upgrade (more than 2 better) climbs past the men ahead of him, as far as he's better (the summer's
+   newcomers, your board's signings and the portal's arrive at the end of a spot) */
+function fbClimb(R,i){ const S=fbSlots(i); for(let k=1;k<S.length;k++){ let j=k; while(j>0&&R[S[j]]&&R[S[j-1]]&&R[S[j]].r>R[S[j-1]].r+2){ const t=R[S[j]]; R[S[j]]=R[S[j-1]]; R[S[j-1]]=t; j-- } } }
 /* the order at a spot, best first (a summer's end) */
 function fbSortUnit(R,i){ const S=fbSlots(i), o=S.map(j=>R[j]).filter(Boolean).sort((a,b)=>b.r-a.r); S.forEach((j,k)=>R[j]=o[k]||null) }
 /* a man gone from a spot: those behind him move up a place */
@@ -85,6 +92,9 @@ function fbRoomFor(R,p){ if(!fbDeep(R)&&!(fbDeepNext()&&fbDeepRoster(R)))return 
 /* a new roster's third and fourth men: this far below the club's level, and their ages */
 const FB32_LO=JSON.parse(FB32_ENV("FB32_LO")||"[[10,17],[14,22]]"), FB32_AGES=[22,22,23,23,24,25,26,28,30];
 /* a summer's filler for a depth place: near the bottom of the league (the old filler, 53-58) */
+/* college on forty brings in about twice as many newcomers a year (one a spot where twenty brought one every other year),
+   so each arrives this much lower and a program's class (and its stars) is worth what it was (measured: scratch r119c) */
+const FB33_NC=+(FB32_ENV("FB33_NC")||0);
 /* the offseason's word for a slot */
 function fbRole(R,j){ const k=Math.floor(j/POS.length); return k===0?"Starter":k===1?"Backup":"Depth" }
 /* a summer's strength read on the engine the next season plays (an old career's summer runs on its old engine) */

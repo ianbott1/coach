@@ -26,6 +26,9 @@ function makeRoster(rng,programElo){
     b.r=Math.min(b.r,r[i].r);            // never better than the starter on day one
     r.push(b);
   });
+  // engine 33 (round 119; football 11_deep): the third and fourth men at each spot, young and a further step down
+  if(fbDeepNext())[2,3].forEach(k=>{ const tb=[]; [0,1,3,6].forEach((n,c)=>{ for(let i=0;i<n;i++)tb.push(3-c) }); while(tb.length<POS.length)tb.push(0); rng.shuffle(tb);
+    POS.forEach((_,i)=>{ const lo=FB32_LO[k-2], e=makePlayer(rng,target-rng.range(lo[0],lo[1]),tb[i],i); e.r=Math.min(e.r,r[i+(k-1)*POS.length].r); r.push(e) }) });
   return distinctSurnames(r);   // round 49: no surname twice on a new roster (core 21_names)
 }
 
@@ -35,7 +38,7 @@ function drawNewcomer(rng,C,i){
     const cls=rng.r()<0.62?0:1;
     // a focus concentrates the class: better where you aim, thinner elsewhere
     const bonus=(!C.focus.pos||C.focus.pos.indexOf(POS[i%POS.length].p)>=0)?C.focus.r:(C.focus.off||0);
-    const np=makePlayer(rng,C.target-rng.range(4,14)+(C.coach.q*0.045)+bonus
+    const np=makePlayer(rng,C.target-rng.range(4,14)-(C.deep?FB33_NC:0)+(C.coach.q*0.045)+bonus
       +(C.coach.rec||0)*0.5+(C.bud?C.bud.recruitBonus:0),cls,i%POS.length);
     if(C.focus.pot)np.pot=Math.min(99,np.pot+C.focus.pot);
     if(C.focus.dev)np.up=C.focus.dev;
@@ -60,7 +63,14 @@ function developRoster(u,t,rng,focus,devMod,bud,featured,staff,board){
       }
     });
   }
-  const C={target:target,coach:coach,focus:focus,bud:bud,base:base};
+  // engine 33 (round 119): forty from the summer that starts an engine 33 season (an old career fills here: young men a
+  // further step down at the third and fourth places of each spot)
+  if(fbDeepNext()&&roster.length<FB32_DEPTH*POS.length){ while(roster.length<2*POS.length)roster.push(null);
+    [2,3].forEach(k=>POS.forEach((_,i)=>{ const up=roster[i+(k-1)*POS.length], lo=FB32_LO[k-2], e=makePlayer(rng,target-rng.range(lo[0],lo[1]),rng.int(2),i); if(up)e.r=Math.min(e.r,up.r); roster[i+k*POS.length]=e })) }
+  const deep=fbDeepRoster(roster);
+  // a man gone from slot j: the men behind him at his spot move up a place and a newcomer arrives at the end of it
+  const upFrom=j=>{ const s=j%POS.length, D=FB32_DEPTH; let k=Math.floor(j/POS.length); for(;k<D-1;k++)roster[s+k*POS.length]=roster[s+(k+1)*POS.length]; const n=newcomer(s); roster[s+(D-1)*POS.length]=n; arriving.push(n) };
+  const C={target:target,coach:coach,focus:focus,bud:bud,base:base,deep:deep};
   // the default newcomer is always drawn (the season's own dice); your board may replace him
   const newcomer=(i)=>rbSign(board,t,u.year,i,drawNewcomer(rng,C,i));
   for(let i=0;i<roster.length;i++){
@@ -70,7 +80,8 @@ function developRoster(u,t,rng,focus,devMod,bud,featured,staff,board){
       leaving.push({n:pl.n,p:pl.p,r:pl.r,starter:i<POS.length,
                     car:pl.car||null, from:pl.from||null, peak:pl.peak||pl.r,
                     idx:i%POS.length});
-      if(i<POS.length){
+      if(deep)upFrom(i);   // engine 33: the men behind move up, the newcomer at the end of the spot
+      else if(i<POS.length){
         // the backup steps up, and a new man arrives behind him
         roster[i]=roster[BK(i)];
         roster[BK(i)]=newcomer(i);
@@ -96,7 +107,8 @@ function developRoster(u,t,rng,focus,devMod,bud,featured,staff,board){
                       starter:i<POS.length, car:pl.car||null, from:pl.from||null,
                       peak:pl.peak||pl.r, idx:i%POS.length});
         if(wasFeatured)u.pipeline=(u.pipeline||0)+1;
-        if(i<POS.length){
+        if(deep)upFrom(i);
+        else if(i<POS.length){
           roster[i]=roster[BK(i)];
           roster[BK(i)]=newcomer(i);
           arriving.push(roster[BK(i)]);
@@ -104,11 +116,12 @@ function developRoster(u,t,rng,focus,devMod,bud,featured,staff,board){
       }
     }
   }
-  POS.forEach((_,i)=>{
+  if(!deep)POS.forEach((_,i)=>{
     const s=roster[i], b=roster[BK(i)];
     if(s&&b&&b.r>s.r+2){roster[i]=b;roster[BK(i)]=s}   // clear upgrade wins the job
   });
   if(board)rbSettle(roster,arriving);
+  if(deep)POS.forEach((_,i)=>fbClimb(roster,i));   // engine 33: a clear upgrade climbs as far as he's better (after your board's signings take their places)
   return {leaving:leaving,arriving:arriving,board:board?rbReport(board):null};
 }
 
@@ -274,7 +287,7 @@ function offseasonRosters(u,rng,healthy,elo,rec,choices){
            +((ch2&&ch2.budget&&!market)?applyBudgetRead(ch2.budget).recruitBonus*0.6:0)
            +((ch2&&u.pipeline)?Math.min(4.5,u.pipeline*1.5):0)
            +rng.gauss(0,2.6);
-    const signed=6+Math.round(rng.range(0,3));
+    const signed=6+Math.round(rng.range(0,3))+(fbDeepNext()?6:0);   // engine 33: forty sign about twice as many a year (FBS classes run 20-25 of 85)
     incoming.push([t,q,signed]);
     // classes compound: what you sign now shapes who is available later
     const prev=u.classAvg[t]!==undefined?u.classAvg[t]:q;
