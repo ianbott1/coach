@@ -31,7 +31,24 @@ Staged (Claude's plan, Nov 28):
   men (names by origin, ages, contracts, development, careers); not yet in free agency, trades or the payroll's budget.
 - Round 119 (done Nov 30; engines 32 and 33, Ian Nov 29: "all games done"): football four deep, pro and college:
   forty, injuries as often as the NFL's (the backups too), the next fit man plays, the summer four deep.
-- Round 120: football's new units (tight end, guards and centre), toward 53 and college's 85; then testers' reports.
+- Round 120 (done Nov 30; engine 34; Ian Nov 30: "Yes let's focus on trust now"): from the round 119 reviews (Muse,
+  Instinct, Grokbot) and Ian's football notes. A paid college player mostly stays; baseball's six relievers are players
+  (stats, page, keep or let go); about 1,250 surnames; no confirm expires and no "Keep X? Tap again" over Play; Go deep
+  plays the end of the bench and is remembered; free-agent lists hold only men who reach the market, and a signed target
+  stays signed; retirement risk on the re-sign row; the costliest call keeps the match's fair-read verdict; hockey's goalie
+  graded on what was shown, one cap figure, two goalies kept, who plays a hurt man's place, ice time; injuries count down
+  in the postseason; soccer's final call names no change it doesn't make; Ian's football notes (roster headings, the
+  card paragraph, drops and break-ups, kept fumbles, no early ring on the receiver). See ARCHITECTURE.
+- Round 121 (proposed): football presentation, from Ian's Nov 30 notes. A game page for every result in place of the
+  dropdown box score, with the game's highlights in it and opened from The Week That Was; live stats for both sides,
+  defence included, and team stats; tap a man on the field or in the stats for his card and come back; blocking shown
+  (returns first). A written design for football attributes well past four, aiming beyond Football Manager's depth, agreed
+  before any engine work. Scouting tonight reviewed: keep it only if it changes a decision.
+- Open from round 120's lists, not built: soccer's assistant changes announced and choosing who comes off; morale and
+  role words that ignore actual minutes (soccer's Ashton); baseball relievers' Move up and Feature; hockey ice time on the
+  power play and penalty kill; Grokbot's ask for each plan's win chance on the pre-game card (Ian's round 110 choice
+  stands unless Ian reverses it; the card and the in-game "before the game" number both show Balanced's chance).
+- Then: football's new units (tight end, guards and centre), toward 53 and college's 85.
 Each round ships on its own with its sport on a new engine and the others unchanged.
 
 # Roadmap after the November 25 reviews (agreed with Ian, Nov 25)

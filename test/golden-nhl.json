@@ -1,5 +1,5 @@
 {
- "fp": "88d7f19d0a6034d6",
+ "fp": "1865677ad91829c1",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -700,6 +700,11 @@
    "fp": "88d7f19d0a6034d6",
    "from": "91ab9b4656b3d4e3",
    "note": "engine 33 (round 119): the engine stamp only; every season's results, rosters, history and screens identical to round 118's build, field by field"
+  },
+  {
+   "fp": "1865677ad91829c1",
+   "from": "88d7f19d0a6034d6",
+   "note": "round 120: engine 34 (college retention, wider surnames, hockey goalies/postseason injuries/TOI, soccer and football signed targets kept)"
   }
  ],
  "result": {
@@ -707,52 +712,52 @@
    {
     "year": 2026,
     "games": "3cba7e81e3a4fc5d",
-    "post": "b0f8ffb1bd5a480a",
+    "post": "14f00a5280d0c79b",
     "champion": "Toronto",
     "rec": "98f5be8fcdda1cef",
-    "poll": "9d56a90f94320a0d",
+    "poll": "4c9e112d3d371075",
     "heis": "2c8d093a9114e400",
-    "history": "ca9484b97e12ae2e",
-    "universe": "33b255186420c63e",
-    "screens": "6f0e6a7bf6d53e18"
+    "history": "61ccb1ea903cfb4e",
+    "universe": "55eba6443cac1fe5",
+    "screens": "c8c8267a21d70f54"
    },
    {
     "year": 2027,
-    "games": "fcd89891207d64da",
-    "post": "7f65e68b92226f74",
-    "champion": "Edmonton",
-    "rec": "fb831cc70fbef595",
-    "poll": "7a98ecb1b0f78a68",
-    "heis": "18f2de21c7adcb09",
-    "history": "51fc87450f1f9496",
-    "universe": "9f79819fbaf1a69b",
-    "screens": "a02a0bc19a0d6623"
+    "games": "f14db3130928c863",
+    "post": "2399b9f513496fa7",
+    "champion": "Toronto",
+    "rec": "0d236c4403ba9ea1",
+    "poll": "74d2904f1da9a0f9",
+    "heis": "0ce7207b86f01e2c",
+    "history": "b6d636e913a162dd",
+    "universe": "763c665ad16cae3d",
+    "screens": "7f21054a2826bea9"
    }
   ],
   "Edmonton#777": [
    {
     "year": 2026,
     "games": "19c86050393f68d9",
-    "post": "ac3ae2237fd35aa4",
-    "champion": "Dallas",
+    "post": "ec36ee14fd418f63",
+    "champion": "Tampa Bay",
     "rec": "ddd094a880cef7b1",
-    "poll": "759125eed20b68db",
+    "poll": "a41cbfc67ef4cc36",
     "heis": "2e39f5bb50f1e107",
-    "history": "59a600d9d307532d",
-    "universe": "b4c90a6ec0eb6f5c",
-    "screens": "e295c815fe3f83f0"
+    "history": "bdf2f430dcfdaee9",
+    "universe": "4225330e04a35357",
+    "screens": "518cbbc446e6d13c"
    },
    {
     "year": 2027,
-    "games": "16d6373f7ab4b4d9",
-    "post": "a4db269cb5b08354",
-    "champion": "New Jersey",
-    "rec": "3c257ca82712d94a",
-    "poll": "be6ef8c66e1abacc",
-    "heis": "b21d746a9b4205db",
-    "history": "222e0a5dd611a543",
-    "universe": "01f099e0b05f5d98",
-    "screens": "b684a9c75df51afe"
+    "games": "ba40edace3bdee3f",
+    "post": "b40f17b72f0cd1d3",
+    "champion": "Carolina",
+    "rec": "222dc645923a3e63",
+    "poll": "b4f98c6728c67d50",
+    "heis": "ace0ec31c7204678",
+    "history": "dbbb41ae483284f6",
+    "universe": "bfb8e2bd73e1f043",
+    "screens": "56653b04251dd51d"
    }
   ],
   "schedules#60": [

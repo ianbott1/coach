@@ -1,5 +1,5 @@
 {
- "fp": "98636eaf61f44e31",
+ "fp": "54deaefe0fc829ef",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -675,85 +675,90 @@
    "fp": "98636eaf61f44e31",
    "from": "fdb255727d4dbafc",
    "note": "engine 33 (round 119): the engine stamp only; every season's results, rosters, history and screens identical to round 118's build, field by field"
+  },
+  {
+   "fp": "54deaefe0fc829ef",
+   "from": "98636eaf61f44e31",
+   "note": "round 120: engine 34 (college retention, wider surnames, hockey goalies/postseason injuries/TOI, soccer and football signed targets kept)"
   }
  ],
  "result": {
   "Duke#1": [
    {
     "year": 2026,
-    "games": "5f4ccb17157038a8",
-    "post": "a590a27b2475a5f3",
-    "champion": "Cincinnati",
-    "rec": "4494982f8729d681",
-    "poll": "4771713ba8fc3745",
-    "heis": "02ea3bfebdc07a62",
-    "history": "fa10bf915b7e6020",
-    "universe": "9fc80db9d9d19529",
-    "screens": "0a9ed974a9fc08d8"
+    "games": "15fd7f7ef46cd74e",
+    "post": "32d6249f669921ee",
+    "champion": "North Carolina",
+    "rec": "b1d4d8eb2f3b7ecc",
+    "poll": "4c59e5a2e6591ef3",
+    "heis": "1de6157ee70021a9",
+    "history": "a843ae915c834fe4",
+    "universe": "9eb4b34b7f649e3e",
+    "screens": "bf650a4477ec2b97"
    },
    {
     "year": 2027,
-    "games": "f1f8bccb8cab1534",
-    "post": "2bb2473c9a70047c",
-    "champion": "Kansas",
-    "rec": "2e9da712ee0d2d33",
-    "poll": "28168a21b03103c5",
-    "heis": "07748a1b34c3da0c",
-    "history": "fac9b6e8c20a655f",
-    "universe": "d8ebba72f24924d3",
-    "screens": "01c71daa6e3bc271"
+    "games": "022a433d5c863957",
+    "post": "07972195b0d7c5c8",
+    "champion": "Cincinnati",
+    "rec": "0d0fa15a9e9db3a8",
+    "poll": "871b188fa07c7b32",
+    "heis": "481c36096561bc56",
+    "history": "8a93c483d8055206",
+    "universe": "b3fd82da709c1d74",
+    "screens": "55fe2ae8533a96bb"
    }
   ],
   "Coppin State#2024": [
    {
     "year": 2026,
-    "games": "abd9b1dac1e7192f",
-    "post": "723c9223cfe5ad42",
-    "champion": "Michigan State",
-    "rec": "d9902f8f99ddc93d",
-    "poll": "281a495835560eff",
-    "heis": "83728b11688ffadd",
-    "history": "b0b82ed92eccf867",
-    "universe": "358c3b98e1ffbd0f",
-    "screens": "d71b8dd3aee3502d"
+    "games": "0c6e543a8ce9338f",
+    "post": "53e7ebf12ac303f1",
+    "champion": "Kansas",
+    "rec": "222eb4adc327e54f",
+    "poll": "f54f12db54216016",
+    "heis": "842a0c655276dc4c",
+    "history": "60419315f015cf2f",
+    "universe": "55494cfdbad4dba0",
+    "screens": "91bda8723bc0a7f2"
    },
    {
     "year": 2027,
-    "games": "19be367d9fd7f7b5",
-    "post": "ba4f31e1f7787770",
-    "champion": "North Carolina",
-    "rec": "73edf940d55291e3",
-    "poll": "b42918cf160453cd",
-    "heis": "c2c9978ac4acc801",
-    "history": "aad840175e715c9e",
-    "universe": "0781fc46bfcfa6e3",
-    "screens": "fc8a8a1100c766cc"
+    "games": "ff5fc5f5ff1d46dd",
+    "post": "c489ad677498ff75",
+    "champion": "Villanova",
+    "rec": "d7cd4e90cc52b1c7",
+    "poll": "5d71d0bc4104ea45",
+    "heis": "ecb2ee1454e6c6f7",
+    "history": "5d9279802b627570",
+    "universe": "51593d96deb54fd3",
+    "screens": "2b64b2a0ca971f94"
    }
   ],
   "Gonzaga#777": [
    {
     "year": 2026,
-    "games": "3c7610cd15356e5f",
-    "post": "9c95a56481453944",
-    "champion": "Kentucky",
-    "rec": "e8af2a50a5884008",
-    "poll": "9fa09561e7ee81ee",
-    "heis": "b900fedc7ebc6a5f",
-    "history": "c145a8bcc8e3b86b",
-    "universe": "0c22118689ba17a0",
-    "screens": "1c6f0da60bb2abe8"
+    "games": "26a064429b782d9d",
+    "post": "a4da5e76998100cd",
+    "champion": "Kansas",
+    "rec": "e64f4b9bd6a7cf42",
+    "poll": "937130a0f0b8ca5d",
+    "heis": "bef587b7545067e7",
+    "history": "7b6583d7f6b170a1",
+    "universe": "aaa1eafa3353436a",
+    "screens": "78636c8079f8ee3f"
    },
    {
     "year": 2027,
-    "games": "90d4700c7b88ccf4",
-    "post": "b9fec0505156fd30",
-    "champion": "BYU",
-    "rec": "dfd08abd10f204b0",
-    "poll": "c43ebfc0f818c1ac",
-    "heis": "a094a5b0a4fa063b",
-    "history": "42c2021057afac34",
-    "universe": "4f7ce9608483063f",
-    "screens": "0a69cef94dafc0c8"
+    "games": "06b6afdd47233b7b",
+    "post": "615103bcc65622a7",
+    "champion": "Illinois",
+    "rec": "4a6456bddf15a603",
+    "poll": "1e547574929fca3e",
+    "heis": "dc7eb46dff8970ec",
+    "history": "d378612657364d57",
+    "universe": "fe1c347c6038e394",
+    "screens": "b43076c646cb876d"
    }
   ],
   "schedules#60": [
