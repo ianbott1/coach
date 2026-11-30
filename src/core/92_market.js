@@ -86,7 +86,18 @@ function pxMind(u,t,R,k,ctx){
   return {k:k,i:i,pl:pl,V:V,ask:ask,push:Math.max(0,push),up:up,money:money,why:why,st:st};
 }
 /* the chance he enters, paid or not: paying him meets the money, but a bigger program's pull only a little */
-function pxEnterP(m,paid){ return Math.max(0.01,Math.min(0.95,paid?m.push-m.up*0.2:m.push+m.money)) }
+/* round 120 (engine 34; Ian: "trust"; three testers: paid men left): paid his ask, a man mostly stays. Measured on round
+   119: a starter a bigger program wanted left 90% of the time paid (95% unpaid); other starters 23-30%, the men behind
+   26-35%, while the screen said "pay him and most stay". From 34 his ask (already a third more where a bigger program
+   wants him) answers most of it: the bigger program's pull counts a third (PX_UPPAID), the rest of what moves him
+   (homesick, the noise of a winter) 60% (PX_PAID); wanting to start, an unhappy man and a new coach count in full
+   (money doesn't buy minutes). Unpaid as before. */
+const PX_UPPAID=0.33, PX_PAID=0.6;
+function px34(){ return typeof ENGINE_NOW!=="undefined"&&ENGINE_NOW>=34 }
+function pxEnterP(m,paid){
+  if(paid&&px34()){ const fixed=(m.why||[]).filter(w=>w[0]==="start"||w[0]==="unhappy"||w[0]==="coach"||w[0]==="losing").reduce((s,w)=>s+w[1],0);
+    return Math.max(0.01,Math.min(0.95,Math.max(0,m.push-m.up-fixed)*PX_PAID+fixed+m.up*PX_UPPAID)) }
+  return Math.max(0.01,Math.min(0.95,paid?m.push-m.up*0.2:m.push+m.money)) }
 const PX_WHY={start:"wants to start",coach:"new head coach",up:"moving up",losing:"tired of losing",unhappy:"unhappy",money:"wants a bigger deal"};
 function pxWhyOf(m,paid){
   const w=m.why.slice(); if(!paid)w.push(["money",m.money]);
@@ -300,8 +311,10 @@ function pxTeam(){ return S.off&&S.off.move&&S.off.move!=="retire"?S.off.move:S.
 function pxLedger(t,P){
   const nc=S.off&&S.off.move&&S.off.move!=="retire"&&S.off.move!==S.myTeam?new Set([S.myTeam,S.off.move]):null;
   const u=pxU(), B=pxBudget(u,t,SEA.rec), minds=pxMinds(u,t,SEA.rec,pxBanked(u,t),nc,pxFeatUI(t)), keep=pxKeepOf(u,t,SEA.rec,null,minds,{keep:P.keep||{}});
-  const kept=minds.filter(m=>keep[pxKey(t,m.pl)]).reduce((s,m)=>s+m.ask,0);
   const rep=pxPreview(t,P), ents={}; rep.ents.forEach(e=>ents[e.key]=e);
+  // round 120: a man paid who leaves anyway isn't charged (the commit bills only the men who stay), so the money you're
+  // keeping is the stayers' (testers: "$2.3M committed, $685K spent")
+  const goes=new Set((rep.out[t]||[]).map(o=>o.n)), kept=minds.filter(m=>keep[pxKey(t,m.pl)]&&!(px34()&&goes.has(m.pl.n))).reduce((s,m)=>s+m.ask,0);
   const offers=(P.offers||[]).filter(o=>ents[o[0]]).reduce((s,o)=>s+ents[o[0]].V*o[1],0);
   return {B:B,minds:minds,keep:keep,kept:kept,offers:offers,rep:rep,ents:ents};
 }
@@ -329,12 +342,13 @@ function pxScreenHTML(num){
   const outN=new Set((rep.out[t]||[]).filter(o=>o.why!=="lost his spot to a transfer").map(o=>o.n));
   const rows=L.minds.slice().sort((a,b)=>b.ask-a.ask), staff=pxStaffKeep(pxU(),t,SEA.rec,null,L.minds);
   h+=`<div class="grouphead">${num+1}. Your players: what they ask</div>`;
-  h+=`<div class="note">Each returning player asks to be paid what the market would pay him; seniors graduate. Pay him and most stay; let him go and the good ones test the portal. Money doesn't buy minutes: a player stuck behind a better starter may go anyway. ${outN.size?`<b>As it stands, ${nOf(outN.size,"player")} would enter the portal.</b>`:"As it stands, nobody would leave."}</div>`;
+  h+=`<div class="note">Each returning player asks to be paid what the market would pay him; seniors graduate. Pay him and most stay; let him go and the good ones test the portal. Money doesn't buy minutes: a player stuck behind a better starter may go anyway.${px34()?" Each line gives his chance of leaving paid and not; a man you pay who leaves anyway isn't charged.":""} ${outN.size?`<b>As it stands, ${nOf(outN.size,"player")} would enter the portal.</b>`:"As it stands, nobody would leave."}</div>`;
   const prow=m=>{ const key=pxKey(t,m.pl), paid=!!L.keep[key], go=outN.has(m.pl.n);
     const why=pxWhyOf(m,paid), p=pxEnterP(m,paid), word=go?"<b>would enter the portal</b>":p>=0.3?"might go":"staying";
+    const odds=px34()?` &middot; leaves ${Math.round(100*pxEnterP(m,true))}% if paid, ${Math.round(100*pxEnterP(m,false))}% if not`:"";   // round 120: the odds in numbers
     return `<div class="drow dnrow"><div class="fmain"><div class="fname">${esc(m.pl.n)} <span class="dpos">${esc(m.pl.p)}</span>${m.st?"":` <span class="planwhy">backup</span>`}</div>
-      <div class="fnote">rated ${m.pl.r} &middot; ${yr(m.pl.c)} next season &middot; asks ${pxMoney(m.ask)} &middot; ${word}${go||p>=0.3?" &middot; "+esc(PX_LINE[why]||why):""}${!!staff[key]!==paid?' <span class="planyou">your change</span>':""}</div></div>
-      <button class="skip small ${paid?'dnpick':''}" data-pxkeep="${esc(key)}" data-v="${paid?0:1}">${paid?"Paying "+pxMoney(m.ask):"Pay "+pxMoney(m.ask)}</button></div>` };
+      <div class="fnote">rated ${m.pl.r} &middot; ${yr(m.pl.c)} next season &middot; asks ${pxMoney(m.ask)}${odds} &middot; ${word}${go||p>=0.3?" &middot; "+esc(PX_LINE[why]||why):""}${!!staff[key]!==paid?' <span class="planyou">your change</span>':""}</div></div>
+      <button class="skip small ${paid?'dnpick':''}" data-pxkeep="${esc(key)}" data-v="${paid?0:1}">${paid?(px34()&&go?"Paid "+pxMoney(m.ask)+": leaving anyway, not charged":"Paying "+pxMoney(m.ask)):"Pay "+pxMoney(m.ask)}</button></div>` };
   const open=pxOpen.mine, show=open?rows:rows.slice(0,8);
   const pros=(rep.pro[t]||[]);
   if(pros.length)h+=`<div class="note"><b>Declaring for the ${esc(M.draft||"draft")}:</b> ${pros.map(x=>`${esc(x.pl.n)} (${esc(x.pl.p)}, ${x.r})`).join(", ")}. ${pros.length===1?"He doesn't":"They don't"} ask to be paid.</div>`;
