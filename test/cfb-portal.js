@@ -82,7 +82,7 @@ for(let c=0;c<CAREERS;c++){
     A.ent+=M.n; A.signed+=M.signed; A.unsigned+=M.unsigned; A.slots+=api.NAMES.length*api.POS.length*2;
     // invariants
     const where=new Map(), seen=new Map(), U2=api.U;
-    api.NAMES.forEach(t=>{ const R=U2.roster[t]; ok(R.length===api.POS.length*2&&R.every(Boolean),`${E.year} ${t}: roster of ${R.filter(Boolean).length}`);
+    api.NAMES.forEach(t=>{ const R=U2.roster[t]; ok(R.length===api.POS.length*((U2.engV||0)>=33?4:2)&&R.every(Boolean),`${E.year} ${t}: roster of ${R.filter(Boolean).length}`);
       R.forEach(p=>{ if(seen.has(p))ok(false,`${E.year}: ${p.n} on ${seen.get(p)} and ${t}`); seen.set(p,t); where.set(p.n+'|'+p.p+'|'+p.from,t) }) });
     const unsigned=M.ents.filter(e=>!e.to); unsigned.forEach(e=>{ const on=api.NAMES.find(t=>U2.roster[t].some(p=>p&&p.n===e.n&&p.p===e.p&&p.xfFrom===e.from&&p.xfY===E.year)); ok(!on,`${E.year}: ${e.n} went unsigned but is on ${on}`) });
     api.NAMES.forEach(t=>{ const m=M.money[t]; ok(m.portal===0||m.kept+m.portal<=m.two+1e-6,`${E.year} ${t}: spent ${m.kept}+${m.portal} of ${m.two}`);

@@ -29,7 +29,9 @@ Staged (Claude's plan, Nov 28):
   by tier (engine 30).
 - Round 118 (done Nov 30; engine 31, Ian Nov 29: "Six real relievers"): baseball's six invented relief arms become the club's own
   men (names by origin, ages, contracts, development, careers); not yet in free agency, trades or the payroll's budget.
-- Round 119: football (53, college by measurement): new units (TE, interior line, K/P and more).
+- Round 119 (done Nov 30; engines 32 and 33, Ian Nov 29: "all games done"): football four deep, pro and college:
+  forty, injuries as often as the NFL's (the backups too), the next fit man plays, the summer four deep.
+- Round 120: football's new units (tight end, guards and centre), toward 53 and college's 85; then testers' reports.
 Each round ships on its own with its sport on a new engine and the others unchanged.
 
 # Roadmap after the November 25 reviews (agreed with Ian, Nov 25)
