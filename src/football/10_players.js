@@ -50,6 +50,7 @@ const BK=i=>i+POS.length;
 
 function teamRating(roster){
   let s=0; POS.forEach((P,i)=>{s+=P.w*roster[i].r});
+  if(typeof fbDeep==="function"&&fbDeep(roster))s+=FB32_OFF;   // round 119 (engine 32): three times the injuries cost a league 28 Elo a week; put back (11_deep)
   return s;                                 // starters only
 }
 function rosterElo(roster){return ratingToElo(teamRating(roster))}

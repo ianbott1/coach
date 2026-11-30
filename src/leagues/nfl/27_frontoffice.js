@@ -51,10 +51,10 @@ LEAGUE.offseason.draftBoard=function(u){
    four years with a $38.11M bonus, #32 $16.78M with $8.69M); first-rounders carry a fifth-year option; one franchise tag
    a club a year, at the position's 2026 tender. Old careers convert when their next offseason opens (foMigrate). */
 const FO_CAP=301.2, FO_MIN=0.885, FO_DEPTH=62, FO_MAX=60;
-/* engine 32 (round 119, football 11_deep): forty tracked, so the depth line is what the other thirteen, the kicker, the
-   punter and the practice squad take: the line less what the twenty new men are paid on average, so a club's room under
-   the cap stays where it was (measured: scratch r119) */
-const FO_DEPTH32=FO_ENV("FO_DEPTH32",40);
+/* engine 32 (round 119, football 11_deep): forty tracked, so the depth line is what the rest take: thirteen men near the
+   minimum (13 x $0.885M), the kicker and punter (about $6M between them) and the practice squad (16 at about $0.25M):
+   about $22M (our estimate from the 2026 minimum) */
+const FO_DEPTH32=FO_ENV("FO_DEPTH32",22);
 function foDepthOf(R){ return typeof fbDeepRoster==="function"&&fbDeepRoster(R)?FO_DEPTH32:FO_DEPTH }
 // the market's top at each spot, a little above the franchise tender (the five highest cap hits' average): ESPN gives
 // the 2026 tenders for QB (43.9) and WR (27.3); the rest are SI's 2026 projections. FO_TAG is the tender itself.

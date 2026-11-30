@@ -46,7 +46,17 @@ function injuryCost32(R,idx,H){ const i=idx%POS.length, P=POS[i], h=new Set((H||
    they play (an estimate: a backup's share of a spot's snaps; the starters' rate is the engine's own). Their own dice (a
    hash of the club, the season and the week), so every draw the season made before still falls where it did. */
 const FB32_BKHZ=+(FB32_ENV("FB32_BKHZ")||0.35);
-function sportInjExtra(T,t,w,haz){ const R=T.roster&&T.roster[t]; if(!fbDeep(R))return;
+/* engine 32: injuries as often as the NFL's. The engine's rate gave a club about two a season (a starter missed about 3.5%
+   of his games); NFL clubs put 15 to 20 men a season on injured reserve and a starter misses about 12% (an estimate).
+   Three times as often, each costing what it always did (the next fit man's gap), so depth plays where it does in the
+   real game; the league's spread checked against the NFL's (test/longrun.js: wins sd 2.4-3.9) */
+const FB32_INJ=+(FB32_ENV("FB32_INJ")||3);
+/* the injuries' cost put back: a club's men out cost it 42.8 Elo a week on average against 14.5 on the engine's rate
+   (four seeds, a season each: scratch r119 inj.js), so a league's strength and scoring would fall; a rating counts it
+   back (28.3 Elo, 1.17 rating points), and the injuries still move each club's week as they happen */
+const FB32_OFF=+(FB32_ENV("FB32_OFF")||1.17);
+function sportInjMul(t,w){ return typeof SEA!=="undefined"&&SEA&&SEA.roster&&fbDeep(SEA.roster[t])?FB32_INJ:1 }
+function sportInjExtra(T,t,w,haz){ const R=T.roster&&T.roster[t]; if(!fbDeep(R))return; haz*=FB32_INJ;
   const y=(typeof SEA!=="undefined"&&SEA&&SEA.talent===T)?SEA.year:(T._y||0), r=new RNG(strHash("fb32|"+t+"|"+y+"|"+w)>>>0);
   if(r.r()>=haz*FB32_BKHZ)return;
   const i=pickInjuredPos(r), idx=BK(i), pl=R[idx]; if(!pl||T.inj[t].some(e=>e.idx===idx))return;
