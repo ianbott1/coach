@@ -57,7 +57,7 @@ function bsPenRoles(L){ const o=L.filter(Boolean).slice().sort((a,b)=>b.r-a.r||(
    as pitchers do, contracts that end re-signed when he's still worth a place, retirements, and the places left filled
    from the club's farm (a young arm about the role's level) */
 const BS31_KEEP=+((typeof process!=="undefined"&&process.env&&process.env.BS31_KEEP)||-3);   // kept if he's within this of the league's usual reliever
-function bsPenSummer(u,t,rep){ const L=u.pen&&u.pen[t]; if(!L)return; const rng=bsPenRng(t+"|summer|"+u.year), taken=new Set();
+function bsPenSummer(u,t,rep){ const L=u.pen&&u.pen[t]; if(!L)return; const rng=bsPenRng([t,"summer",u.year].join("|")), taken=new Set();
   NAMES.forEach(x=>{ (u.roster[x]||[]).forEach(p=>{ if(p&&p.n)taken.add(p.n) }); ((u.pen&&u.pen[x])||[]).forEach(p=>{ if(p&&p.n)taken.add(p.n) }) });
   const out=[];
   L.forEach(p=>{ if(!p)return; p.yrsHere=(p.yrsHere||0)+1; p.age++; p.c=p.age;
