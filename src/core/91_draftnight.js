@@ -118,7 +118,7 @@ function draftNight(u,rec,elo,users,rounds,stopFor){
                       next:nextOf(t,overall)},order:order,picks:picks,prospects:prospects,rounds:rounds,boardGone:boardGone};
     }
     const p=prospects[bi]; p.taken=true;
-    { const q=Object.assign({},p); if(nflGain(R,q)>0.6||!R[q.i]||!R[BK(q.i)])nflPlace(R,q) }
+    { const q=Object.assign({},p); if(nflGain(R,q)>0.6||!R[q.i]||!R[BK(q.i)]||(typeof fbRoomFor==="function"&&fbRoomFor(R,q)))nflPlace(R,q) }   // round 119: four deep, a place at the end of the spot too
     // a player on someone's board taken before their turn: say so, or the board looks ignored
     Object.keys(users).forEach(ut2=>{ const B=(users[ut2]&&users[ut2].board)||[];
       if(ut2!==t&&B.indexOf(p.pid)>=0){ boardGone=boardGone||{}; (boardGone[ut2]=boardGone[ut2]||[]).push({n:p.n,p:p.p,to:t,overall:overall,yours:nextOf(ut2,overall)}) } });
@@ -135,7 +135,7 @@ function placeDraftNight(u,DN,rep,pool,leave,why){
     p.draft={round:d.round,pick:d.pick,overall:d.overall,team:t,year:u.year};
     p.k={sal:rookieSal(d.overall),yrs:4}; p.joined=u.year+1; p.drafted=true;
     const g=nflGain(R,p);
-    const made=g>0.6||!R[p.i]||!R[BK(p.i)];
+    const made=g>0.6||!R[p.i]||!R[BK(p.i)]||(typeof fbRoomFor==="function"&&fbRoomFor(R,p));   // round 119 (pro football four deep): a rookie makes the forty at the end of his spot when he's better than the last man there
     if(made){const o=nflPlace(R,p); if(o){rep.released[t].push(why?{n:o.n,p:o.p,r:o.r,why:why}:{n:o.n,p:o.p,r:o.r});
       if(o.r>=58){o.from=t;pool.push(o)} else leave(t,o,"released")}}
     rep.drafted[t].push({n:p.n,p:p.p,r:p.r,pot:p.pot,from:p.from,d:p.draft,made:made});

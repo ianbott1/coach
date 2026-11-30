@@ -80,6 +80,8 @@ function fbPlace32(R,p){ const S=fbSlots(p.i), L=S.map(j=>R[j]).filter(Boolean).
   S.forEach((j,k)=>R[j]=L[k]||null); return out===p?p:out }
 /* the man a newcomer at spot i would push off the end (four deep: the last, when the spot is full; two deep: the backup) */
 function fbEndOf(R,i){ if(!fbDeepRoster(R))return R[BK(i)]; const S=fbSlots(i), L=S.filter(j=>R[j]); return L.length>=S.length?R[L[L.length-1]]:null }
+/* a draft pick makes the forty (core 91_draftnight): four deep, a place at the end of his spot, empty or a worse man */
+function fbRoomFor(R,p){ if(!fbDeep(R)&&!(fbDeepNext()&&fbDeepRoster(R)))return false; const e=fbEndOf(R,p.i); return !e||p.r>e.r }
 /* a new roster's third and fourth men: this far below the club's level, and their ages */
 const FB32_LO=JSON.parse(FB32_ENV("FB32_LO")||"[[10,17],[14,22]]"), FB32_AGES=[22,22,23,23,24,25,26,28,30];
 /* a summer's filler for a depth place: near the bottom of the league (the old filler, 53-58) */
