@@ -126,17 +126,17 @@ function nbaTargetsHTML(P){
     if(!on)return `<div class="drow"><div class="fmain"><div class="fname">${esc(x.n)} <span class="dpos">${esc(x.p)}</span></div>
       <div class="fnote">${esc(x.team)} &middot; age ${x.age} &middot; rated ${x.r} &middot; market about ${nbaMoney(x.ask/1.1)} &middot; ${role(x)}</div></div>
       <button class="skip small" data-fatadd="${esc(x.key)}">Make an offer</button></div>`;
-    const b=nbaBidOf(P,x), min=b.sal<=nbaMin(x.age)+0.05; let fit;
+    const b=nbaBidOf(P,x), min=b.sal<=nbaMin(x.age)+0.05, lb=left; let fit;
     if(min)fit="a minimum deal: anyone can offer one";
     else if(b.sal<=left+0.05){ fit=sp.how==="room"?`fits your room (${nbaMoney(left-b.sal)} left after it)`:"fits the mid-level exception"; if(sp.how==="room")left-=b.sal; else left=0 }
-    else fit=`<span class="dn">more than you can offer now (${nbaMoney(left)})</span>`;
+    else fit=`<span class="dn">more than you can offer now (${nbaMoney(left)}): as it stands this offer can't be made, so lower it or withdraw it</span>`;   // round 120 (designer: a $29.5M offer with $6.1M of room failed only in the recap)
     const hold=x.r>=63?"will wait for the market":x.r>=57?"takes a day or two":"signs early";
     const pull=b.sal>=x.ask*1.05?"a strong offer":b.sal>=x.ask*0.95?"about his market":b.sal>=x.ask*0.8?"under his market":"well under his market";
     return `<div class="drow"><span class="dpick">${i+1}.</span>
       <div class="fmain"><div class="fname">${esc(x.n)} <span class="dpos">${esc(x.p)}</span></div>
         <div class="fnote">${esc(x.team)} &middot; age ${x.age} &middot; rated ${x.r} &middot; market about ${nbaMoney(x.ask/1.1)} for ${nOf(nbaYears(x.age,x.r),"year")} &middot; ${hold} &middot; ${role(x)}${x.age>=29?" &middot; winning matters to him":""}</div>
         <div class="fnote"><b>Your offer: ${nbaMoney(b.sal)} a year for ${nOf(b.yrs,"year")}</b> (${pull}) &middot; ${fit}</div>
-        <div><button class="skip small" data-bid="${esc(x.key)}|-1|0">&minus; $1M</button> <button class="skip small" data-bid="${esc(x.key)}|1|0">+ $1M</button>
+        <div><button class="skip small" data-bid="${esc(x.key)}|-1|0">&minus; $1M</button> <button class="skip small" data-bid="${esc(x.key)}|1|0"${sp.how!=="min"&&b.sal+1>lb+0.05?` disabled title="Over what you can offer (${nbaMoney(lb)})"`:""}>+ $1M</button>
           <button class="skip small" data-bid="${esc(x.key)}|0|-1">&minus; a year</button> <button class="skip small" data-bid="${esc(x.key)}|0|1">+ a year</button></div></div>
       <button class="skip small" data-fatrm="${esc(x.key)}">Withdraw</button></div>` };
   h+=mine.length?mine.map((k,i)=>row(byKey[k],true,i)).join("")
