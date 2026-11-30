@@ -564,12 +564,19 @@ Round 118: baseball's bullpen made real; names by origin for baseball (engine 31
   real players' names the pools can draw are blocked. A new roster's shared surname: a man from a pool takes another
   from his country's surnames (core natDistinct); an American takes one from the game's own lists, as before
   (bsNatDistinct; without it 29 of 60 new rosters shared a surname, names.js).
-- Measured (round 118): long careers MATCH (4 careers of 20; starters' mean +0.07, 99th percentile -0.02, runs a side
-  4.2, the HR leader 54, the batting title .338); bs-calibrate, bs-squad, bs-manager, boxscores, storage, shirts MATCH.
+- A new reliever's rating about his role's level has the corps' spread (BS31_SD 2: the corps' three draws, which the
+  dugout was measured with in round 112). At 4 a club's best arms, picked for the close games, were better than the
+  corps': the starters' share of wins went 62.9% to 63.9% over six leagues of 1,500 games (bs-players' three: 64.3%,
+  MLB 52-64%). At 2: 61.4%, the bullpen's ERA unchanged (4.1).
+- Measured (round 118, final build): bs-squad, bs-manager, bs-calibrate, bs-players, boxscores, storage, names, reload
+  (18 of 18), engine-replay baseball MATCH. Long careers (4 of 20): starters' mean +0.10, 99th percentile +0.22, runs a
+  side 4.2, the HR leader 55.6, the batting title .335; one band out, the best HR season 71 against 70 (MLB record 73),
+  and round 117's build on the same four careers reads 77 (HR leader 57.3): a max over 20 late seasons, no worse.
   bs-manager's platoon split is pooled over three leagues: a batter's side and a pitcher's hand come from his name, so
   one league's split leans on which hand its best men have (right-handed batters' gap .010 to .029 across six leagues
   on round 117's build; seed 2 alone read .018, then .007 with baseball's names changed). Pooled: round 117 .040/.022,
-  round 118 .040/.017 (real .041/.024).
+  round 118 .040/.017 (real .041/.024). The other six games' goldens differ from round 117's only by the opening
+  universe's engine stamp (STRIP=engV: identical; every season's results, rosters, history and screens identical).
 - Known, not fixed: reported case 28 (an old soccer save from before draws, taken in an offseason, loads with no draw
   count). It fails the same on round 116's build: the save has no season's draws to recount from (seasonNow.d), and
   migrateSave leaves the counts. Round 117's test career began to end in an offseason, which is how it showed.

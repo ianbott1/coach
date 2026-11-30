@@ -1,5 +1,5 @@
 {
- "fp": "b8ecd4d6e9aa074d",
+ "fp": "1c28b0e516ab0e38",
  "log": [
   {
    "fp": "7796a9d9893f209f",
@@ -195,21 +195,26 @@
    "fp": "b8ecd4d6e9aa074d",
    "from": "f2be8b88a43af3f6",
    "note": "round 117: the engine stamp (ENGINE_NOW 30, soccer's round); every season's results, rosters, history and screens identical to round 116's build (field by field)"
+  },
+  {
+   "fp": "1c28b0e516ab0e38",
+   "from": "b8ecd4d6e9aa074d",
+   "note": "engine 31 (round 118): baseball's bullpen made real, names by origin"
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "dd170032864f09b7",
-    "post": "561d257d51b6f90b",
-    "champion": "NY Yankees",
-    "rec": "c66819d525412c7b",
-    "poll": "1fbef619e9248e15",
-    "heis": "79b5379ede74e6b1",
-    "history": "5b92ecc86380066c",
-    "universe": "b34708de1dafa6c2",
-    "screens": "f83f109a2f42aa04"
+    "games": "b687d49402dcfaa6",
+    "post": "5dc12dbd43c12cf5",
+    "champion": "Philadelphia",
+    "rec": "864110453b5658de",
+    "poll": "7f8217c6633337af",
+    "heis": "4ef7e110409933c2",
+    "history": "47b63363fbb80790",
+    "universe": "13ec2904be9f55ab",
+    "screens": "32a3feb7563d72d5"
    }
   ]
  }
