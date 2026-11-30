@@ -329,11 +329,21 @@ const HL_SPORT=(function(){
   // round 113 (Muse: "#undefined runs for 2 yards", a second back's run with no second back named): a name always
   const who=(c,pl)=>{ if(pl.alt&&c.rb2nm)return c.rb2nm; const r=pl.alt?1:pl.rc; if(c.onm&&c.onm[r])return c.onm[r];
     const n=c.offN&&c.offN[r]!=null?" #"+c.offN[r]:""; return (r===4?"the tight end":r===5?"the slot receiver":r===1?"the running back":"the receiver")+n };
+  // round 120 (Ian: "passes should at some frequency be dropped or deflected"): an incompletion's kind, by hash (no draw,
+  // so the play and the box are unchanged): about one in eight dropped and three in ten broken up, as the NFL's are (drops
+  // ~4% of targets, passes defensed about a third of incompletions); the rest off target
+  const incKind=(c,pl)=>{ const h=strHash(String(c.tm)+"|"+c.start+"|"+(c.plays||[]).indexOf(pl)+"|"+(pl.down||0)+"|inc")%100; return h<13?"drop":h<43?"pbu":"off" };
+  const incBy=(c,pl)=>{ const k=(pl.rc===4||pl.rc===1)?7:8, n=c.dnm&&c.dnm[k]; return n||"" };
   function playText(c,pl){ const g=pl.g, y=Math.abs(g)+" yard"+(Math.abs(g)===1?"":"s"), qb=c.onm&&c.onm[0]||"the quarterback";
     if(pl.t==="pen")return `${pl.flag} on ${c.opp}, ${y}, automatic first down`;
-    let s=pl.t==="inc"?`Incomplete, intended for ${who(c,pl)}`:pl.t==="sack"?`${qb} sacked, loss of ${y}`:pl.t==="scr"?(g>0?`${qb} scrambles for ${y}`:`${qb} scrambles, no gain`)
+    let s=pl.t==="inc"?(incKind(c,pl)==="drop"?`Dropped! ${who(c,pl)} can't hold on`:incKind(c,pl)==="pbu"?`Broken up${incBy(c,pl)?" by "+incBy(c,pl):""}, intended for ${who(c,pl)}`:`Incomplete, intended for ${who(c,pl)}`):pl.t==="sack"?`${qb} sacked, loss of ${y}`:pl.t==="scr"?(g>0?`${qb} scrambles for ${y}`:`${qb} scrambles, no gain`)
       :pl.t==="pass"?(g>0?`${qb} to ${who(c,pl)}, ${y}`:g<0?`${qb} to ${who(c,pl)}, loss of ${y}`:`${qb} to ${who(c,pl)}, no gain`)
       :(g>0?`${who(c,pl)} runs for ${y}`:g<0?`${who(c,pl)} stopped for a loss of ${y}`:`${who(c,pl)}, no gain`);
+    // round 120 (Ian: "are fumbles ever recovered by the team that fumbled?"): the engine's fumbles are the lost ones (a
+    // turnover ends the drive). The NFL's other half, the ball coming loose and his own side falling on it, about one
+    // run or catch in 80 (≈0.7 a team a game), shown in the play's line by hash: nothing in the play or the box changes
+    if((pl.t==="run"||pl.t==="pass")&&!pl.fourth&&strHash(String(c.tm)+"|"+c.start+"|"+(c.plays||[]).indexOf(pl)+"|fum")%80===0)
+      s+=` · FUMBLE! ${pl.t==="run"?who(c,pl):who(c,pl)} loses it, and ${c.onm&&c.onm[2]&&pl.rc!==2?c.onm[2]:"a team-mate"} falls on it`;
     if(pl.fourth)s=`FOURTH DOWN, MADE! ${s}`; else if(pl.fd)s+=" · FIRST DOWN"; return s }
   /* round 111 (Ian: "Slow should be real time"): each snap on real seconds: the men set and the snap (FB_PRE; the 25 to
      40 seconds of a real huddle are the one thing not in real time), the play at real speed (a run about 2.5 s and a
@@ -376,8 +386,12 @@ const HL_SPORT=(function(){
     else if(pl.t==="pass")carrier=[hlLerp(los+st[0],tgt,e),hlLerp(st[1],lane,Math.min(1,e*1.3))];
     else carrier=[hlLerp(los+st[0],los+deep,e),hlLerp(st[1],st[1]<0.5?0.22:0.78,Math.min(1,e*1.2))];
     if(u<snap){ bx=los; by=0.5 }
-    else if(pl.t==="pass"||pl.t==="inc"){ if(s<th){ bx=qbAt[0]; by=0.5 } else { const k=Math.min(1,(s-th)/(0.78-th)); const aim=pl.t==="inc"?[los+deep+1.5,carrier[1]+(carrier[1]<0.5?-0.03:0.03)]:carrier;
-        bx=hlLerp(qbAt[0],aim[0],k); by=hlLerp(0.5,aim[1],k); z=k<1?Math.sin(k*Math.PI)*0.05:0; if(pl.t==="inc"&&k>=1){ bx=aim[0]+Math.min(1.5,(s-0.78)*8); by=aim[1] } } }
+    else if(pl.t==="pass"||pl.t==="inc"){ if(s<th){ bx=qbAt[0]; by=0.5 } else { const k=Math.min(1,(s-th)/(0.78-th)); const ik=pl.t==="inc"?incKind(c,pl):null, aim=ik==="drop"?carrier:ik==="pbu"?[carrier[0]+0.7,carrier[1]]:pl.t==="inc"?[los+deep+1.5,carrier[1]+(carrier[1]<0.5?-0.03:0.03)]:carrier;
+        bx=hlLerp(qbAt[0],aim[0],k); by=hlLerp(0.5,aim[1],k); z=k<1?Math.sin(k*Math.PI)*0.05:0;
+        if(pl.t==="inc"&&k>=1){ const a=Math.min(1,(s-0.78)*5);
+          if(ik==="drop"){ bx=aim[0]+0.3*a; by=aim[1]; z=Math.max(0,0.012*(1-a)) }   // it reaches him, and goes down at his feet
+          else if(ik==="pbu"){ bx=aim[0]+0.8*a; by=aim[1]+(aim[1]<0.5?-0.04:0.04)*a; z=Math.sin(Math.min(1,a)*Math.PI)*0.03 }   // the hand gets there first: up and away
+          else { bx=aim[0]+Math.min(1.5,(s-0.78)*8); by=aim[1] } } } }
     else { bx=carrier[0]; by=carrier[1] }
     const off=OFF.map((p,k)=>{ let yd=los+p[0], y=p[1]; if(u>=snap){ if(k===j)return carrier; if(k===0&&(pl.t==="pass"||pl.t==="inc"))return qbAt; if(k>=6)yd+=s*1.2; else if(k>=1)yd+=s*Math.min(8,Math.max(2,gain)*0.6) } return [yd,y] });
     const def=DEF.map((p,k)=>{ let yd=los+p[0], y=p[1]; if(u>=snap){ const w=k<4?0.2:0.5*s; yd=hlLerp(yd,bx,w*0.7); y=hlLerp(y,by,w) } return [yd,y] });
@@ -471,7 +485,7 @@ const HL_SPORT=(function(){
       off.map((p,i)=>[Math.hypot(p[0]-sp[0],(p[1]-sp[1])*53),i]).filter(([d,i])=>i!==cheer).sort((a,b2)=>a[0]-b2[0]).slice(0,4)
         .forEach(([d,i],q)=>{ const ang=q*Math.PI/2+0.6, tg=[sp[0]+Math.cos(ang)*1.4,sp[1]+Math.sin(ang)*0.03]; off[i]=[hlLerp(off[i][0],tg[0],e*0.85),hlLerp(off[i][1],tg[1],e*0.85)] }) }
     const r=Math.max(4.5,W/100), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
-    const tag=i=>c.kind==="int"&&t>tEnd&&c._tk===i?"TACKLE":!(c.kind==="int"&&t>tEnd)&&t>snap&&((c.pass&&i===c.rcv)||(!c.pass&&i===1)||(c.pass&&i===0&&t<throwT))?["QB","RB","WR","WR"][i]:"";
+    const tag=i=>c.kind==="int"&&t>tEnd&&c._tk===i?"TACKLE":!(c.kind==="int"&&t>tEnd)&&t>snap&&((c.pass&&i===c.rcv&&t>=throwT)||(!c.pass&&i===1)||(c.pass&&i===0&&t<throwT))?["QB","RB","WR","WR"][i]:"";   // round 120 (Ian: the scorer was ringed from the snap, so you knew): the receiver lights up when the ball is thrown to him
     const dtag=i=>c.kind==="int"&&t>tEnd&&i===(c.rcv===2?7:8)?"INT":"";   // round 80: the man running it back
     def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)",dtag(i),c.defN?{num:c.defN[i]}:null) });
     off.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)",tag(i),c.offN?{num:c.offN[i]}:null) });

@@ -124,11 +124,11 @@ function attrGridHTML(p){
   const rows=ATTR_BANDS.map(([b,l])=>{ const ks=K.map((k,j)=>[k,j]).filter(([k])=>(ATTRS.band[k]||"t")===b).sort((x,y)=>W[y[0]]-W[x[0]]); if(!ks.length)return "";
     return `<div class="attrband">${l}</div>${ks.map(([k,j])=>cell(k,j)).join("")}` }).join("");
   const role=attrRole(p), nm=k=>esc(ATTRS.name[k]);
-  const most=byW.filter(k=>attrPips(W[k],mx)===3), least=byW[byW.length-1];
-  const how=`Weighted for his position: ${most.map(nm).join(" and ")} count${most.length>1?"":"s"} most${byW.length>most.length+1?`, ${nm(least)} least`:byW.length>most.length?`, then ${nm(least)}`:""}.`;
   return `<div class="grouphead">Attributes${role?` &middot; <span style="text-transform:none;letter-spacing:0">${esc(role)}</span>`:""}</div>
     <div class="attrgrid">${rows}</div>
-    <div class="fnote" style="margin:4px 0 10px">${how} His rating (${p.r}) is that weighted mix, so the 1-20s won't average to it: they show where he leans, against every player in the league${attrPlays()?", and each plays in the game as it says":"; this season began on an older version of the game, so they shape how he develops but not how he plays until next season"}.${was?" Arrows: last summer.":""}</div>` }
+    ${(()=>{ const t=(attrPlays()?"":"This season began on an older version of the game: these shape how he develops, not yet how he plays. ")+(was?"Arrows: since last summer.":"");
+      // round 120 (Ian: the weighting paragraph under every card was filler): the pips say what counts most; only what changes a decision stays
+      return t?`<div class="fnote" style="margin:4px 0 10px">${t}</div>`:"" })()}` }
 /* the roster's shape: each attribute's average among your starters who have it, ranked in the league (soccer: your
    division), the two best and the worst (Ian's design: "you can see what your team is and what it lacks") */
 function attrTeamShape(t){
