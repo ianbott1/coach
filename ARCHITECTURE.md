@@ -536,6 +536,51 @@ Round 111: watching (no engine change: engine 24, the sims' files untouched; Ian
   bs-call-hold, sc-subs-taps, runplay-sync, live-stats, pbp-feed, pb-rescale, all pass. runplay-sync now cuts a stretch
   every so often so its samples reach scoring (at the new pace soccer's 45 s saw only 0-0) and needs two scores seen.
 
+Round 119: football four deep, pro and college (engines 32 and 33; Ian, Nov 29: "we should really have all games done").
+- ENGINE_NOW 33. Pro football's changes are gated at 32, college football's at 33 (football 11_deep: fbDeepOn reads the
+  league), so the pro game could ship alone; the other five games play as on 31 (goldens identical with engV stripped).
+  Core changes reach the others only where they did nothing before: injuryCost is passed who's hurt already (only
+  football reads it), a sport hook for extra knocks (sportInjExtra), for the season credit's men (sportActOf) and a
+  clip's man (sportHlFit), the season's year on its Talent (_y), and the college market's slots however deep a roster
+  is (pxSlots: two, basketball's three, football's four; basketball identical).
+- What football was: twenty since its first round, ten spots (QB, RB, two receivers, the line, the edge, the interior,
+  linebacker, corner, safety) and a man behind each (slot i + 10). The starter is the spot in the engine (teamRating counts
+  starters only); the backup plays his share in the box and the plays (the second back, the third and fourth receivers,
+  the nickel and dime backs) and starts when the starter is hurt. Injuries fell only on starters, about two a club a
+  season (a starter missed about 3.5% of his games).
+- Engines 32/33: each spot four deep (slot i + k x 10; 0-19 keep their meaning, so saved logs read as they did). Forty
+  men (pro: plus the kicker and punter; NFL clubs carry 53; college: about half an FBS program's 85, the men who play).
+  A spot's strength is still its first fit man, so a fresh league reads the same on forty as on twenty. Depth plays where
+  football's does: the backups get hurt too (their own dice, a hash of club, season and week, so no starter's injury
+  moves: sportInjExtra, about a third as often as starters by the snaps they play, an estimate), and the next fit man
+  takes a hurt man's place in the strength, the drive's shape, the box (teamLines reads a twenty-man view of tonight's
+  roles: fbView), the plays and the clips. A backup hurt gives his share to the third man; starter and backup both out
+  starts the third.
+- Injuries as often as the NFL's (FB32_INJ 3): a starter misses about 10-11% of his games (measured: fb-squad 9.5%,
+  cfb-squad 10.7%; NFL about 12%, our estimate), four or five a club a season. Each costs what it always did (the gap to
+  the next fit man), so a league's men out cost it 42.8 Elo a week against 14.5 (pro; college 48.1 against 16.5); a
+  rating counts the difference back (FB32_OFF 1.17 pro, 1.30 college) so scoring stays where it was. Third men play
+  about 8 games a club a season (pro), 6 (college); fourth men a handful.
+- Pro summer (nfl 26_offseason): new rosters four deep (the third and fourth 10-17 and 14-22 below the club's level),
+  places by rating at each spot (fbPlace32: the last at the spot drops off; a man signed this summer is never pushed
+  out by a later arrival), the men behind move up when a man leaves, best first at the summer's end, a draft pick makes
+  the forty at the end of his spot when he's better than the last man there (fbRoomFor), an old career padded to forty
+  at the summer that starts its engine 32 season (the places filled from the league's replacement level, as an empty
+  place always was). The cap: forty tracked, so the depth line (FO_DEPTH, the rest of the 53) is FO_DEPTH32 $22M (13 men
+  near the 2026 minimum, the kicker and punter, the practice squad: our estimate); median payroll about $191M at a fresh
+  start and $217-238M twenty summers on against round 118's $204-208M (the cap $301.2M).
+- College summer (cfb 26_offseason): new rosters four deep, classes about twice the size (one newcomer a spot where
+  twenty brought one every other year; the class label's count with them), a man gone moves the men behind him up and
+  his spot's newcomer arrives at the end, a clear upgrade (more than 2 better) climbs past the men ahead after the
+  board's signings and the portal's (fbClimb), an old career filled at its engine 33 summer. The level holds without a
+  newcomer offset (FB33_NC 0: the summer re-centres; twelve-season careers, two each: starters 61.2/61.1 against
+  61.1/61.1, scoring 26.6/26.8 against 26.7/26.7, wins sd 3.2 both).
+- Not built: wear within a game; more spots (tight end, guards and centre); names by origin for football (the NFL's
+  internationals are a few percent; both games keep their lists); 53 and 85.
+- Found on the way: a comment had swallowed a line of the drive shape's code (every football game read a flat attribute
+  shape, at any engine), caught by measuring engine 31 on this build against round 118's (a season's games differed
+  from week 1); fixed before anything shipped.
+
 Round 118: baseball's bullpen made real; names by origin for baseball (engine 31; Ian, Nov 29: "Six real relievers").
 - ENGINE_NOW 31; only baseball has anything gated on it. One core change: a season copies the universe's bullpens
   beside its rosters when there are any (u.pen, SEA.pen); no other game has one.
