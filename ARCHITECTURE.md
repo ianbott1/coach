@@ -579,7 +579,7 @@ Round 119: football four deep, pro and college (engines 32 and 33; Ian, Nov 29: 
   internationals are a few percent; both games keep their lists); 53 and 85.
 - Measured (round 119): fb-squad and cfb-squad MATCH; pro (on the pro branch, whose pro football this build matches
   field by field): rules, clinch, verdicts, draft board, free-agent targets, trades, reads, attributes, storage, reload
-  (18 of 18), statsum, names, shirts, migrate, old seasons replayed (football, fifteen old builds), the full match,
+  (18 of 18), statsum, names, shirts, migrate, old seasons replayed (football, every old build engine-replay keeps), the full match,
   lead-ups, motion, header, clips, picks, careers moved, screens' words; college: portal (but below), recruiting (+0.8
   a spot chasing the best: the newcomer a signing replaces now sits fourth), h2h, moves, firing, plans, rest, reads,
   storage, migrate, reload, old seasons replayed. Long careers: pro (4 of 20) wins sd 2.7-3.0, points 22.6/22.9 against
