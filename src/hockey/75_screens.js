@@ -424,6 +424,7 @@ function readTextBase(e){
     :`You prepared for the wrong system: they came out playing ${SYSTEM[e.truth].l}.`;
   if(e.k==="third")return e.right?`Right in the third: they were playing ${SYSTEM[e.truth].l}.`
     :`In the third they were playing ${SYSTEM[e.truth].l}: the answer was "${ANSWERS[SYSTEM[e.truth].counter].l}".`;
+  if(e.k==="goalie"&&e.unclear)return `One soft goal is the card's split, so it isn't counted either way: ${e.truth==="off"?"he really was off tonight":"he'd just been unlucky"}.`;
   if(e.k==="goalie")return e.truth==="off"?(e.right?"Right call: your goalie really was having a bad night.":"Your goalie really was off tonight: pulling him was right.")
     :(e.right?"Right call: he'd been unlucky, not bad.":"He'd just been unlucky: the backup was a step down.");
   return "";

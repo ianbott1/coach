@@ -6,7 +6,7 @@ const SPREAD=+((typeof process!=="undefined"&&process.env&&process.env.BB_SPREAD
 const NCAAB_ELO=t=>Math.round(1450+(t.lvl+t.ped*0.8)*SPREAD);      // starting strength: a prior, calibrated
 const LEAGUE={
   postRecord:true,                 // bowls and the playoff (college: the tournament) count in the season record
-  id:"ncaab",
+  id:"ncaab", postPerStep:2,   // round 120: the tournament plays two games a week; an injury counts down a week per two (core 80_season _postInj)
   name:"College Basketball",
   /* [program, starting Elo, conference] */
   teams:NCAAB_TEAMS.map(t=>[t.n,NCAAB_ELO(t),t.conf]),

@@ -648,7 +648,9 @@ function tapTwice(b,ask,fn){
   if(b.dataset.armed==="1"){ delete b.dataset.armed; fn(); return }
   b.dataset.armed="1"; const was=b.innerHTML, lab=b.getAttribute&&b.getAttribute("aria-label"); b.innerHTML=ask; b.classList.add("armed");
   if(lab)b.setAttribute("aria-label",ask);           // a screen reader hears the question too
-  // round 120: no timer (the ask stays until you answer it or the page moves on)   // round 113 (Grokbot: "reverts in about 5 seconds, which is too tight")
+  // a destructive ask (erase, abandon, a trade) disarms itself after 12 s, as a safety; the gameplay asks that testers saw
+  // expire (the plan's second tap, Keep the plan) no longer use this (round 120)
+  setTimeout(()=>{ if(b.dataset.armed==="1"){ delete b.dataset.armed; b.innerHTML=was; b.classList.remove("armed"); if(lab)b.setAttribute("aria-label",lab) } },12000);   // round 113 (Grokbot: "reverts in about 5 seconds, which is too tight")
 }
 function fireCoord(side){
   if(!SEA.fireCoordinator(S.myTeam,side))return;

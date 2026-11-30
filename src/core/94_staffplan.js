@@ -328,7 +328,7 @@ function ledgerLine(){
 /* the season's calls, in the offseason review: the tally, and the call that helped most and the
    one that cost most, in words (Instinct: a season-end summary of your decisions) */
 // the match's verdict on the read behind a call, when it wasn't counted wrong (the post-game lines' "Fair read")
-function callFairWhy(x){ const r=((x.p&&x.p.reads)||[]).find(y=>y.h===x.c.h); if(!r||r.right||r.waited)return "";
+function callFairWhy(x){ if(!x.c||!x.c.h)return ""; const r=((x.p&&x.p.reads)||[]).find(y=>y.h===x.c.h&&(y.k==="read"||y.k==="prep"||y.k==="goalie")); if(!r||r.right||r.waited)return "";
   if(r.k==="prep"&&r.followed)return "The match called it a fair read: you followed the report, the better bet over a season, and that night it was wrong. A defensible choice that lost.";
   if(r.fe)return "The match called it a fair read: the numbers shown pointed there, and they surprised you. A defensible choice that lost.";
   if(r.unclear)return "The match didn't count it wrong: what they were doing hadn't shown itself when you chose. A defensible choice that lost.";

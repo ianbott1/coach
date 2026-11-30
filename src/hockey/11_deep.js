@@ -73,6 +73,8 @@ function hkOpen(R){ const out=[]; for(let j=0;j<HK28_DEPTH*POS.length;j++){ cons
 /* round 120 (Instinct: the hurt Pair 1 defenceman stayed on Pair 1 all spring and nobody was named in his place): beside
    OUT, who plays his place tonight, from the same rule the game uses (hkAt: the men behind him move up a place) */
 function sportFillInNote(team,j,hurt){ const R=SEA&&SEA.roster&&SEA.roster[team]; if(!R||!hkDeepRoster(R)||!hurt||!hurt[j])return "";
-  const H=new Set(Object.keys(hurt).map(Number)), i=j%POS.length, k=hkAt(R,H,i,hkLineOf(j)), p=R[k];
-  if(!p||k===j||H.has(k))return "";
-  return ` <span class="planwhy">${esc(p.n)} moves up into his place, and those behind him a place each</span>` }
+  const H=new Set(Object.keys(hurt).map(Number)), H0=new Set(H); H0.delete(j); const i=j%POS.length, dep=typeof deployOf==="function"?deployOf(SEA,team):{};
+  const was=hkMen(R,i,H0,dep), now=hkMen(R,i,H,dep), seen=new Set(was.map(o=>o.j)), inn=now.filter(o=>!seen.has(o.j)), up=now.filter(o=>{ const w=was.find(x=>x.j===o.j); return w&&w.k>o.k });
+  const nm=o=>esc(o.p.n);
+  if(!up.length&&!inn.length)return ` <span class="planwhy">his line plays a man short at ${esc(POS[i].p)}: the others take its ice</span>`;
+  return ` <span class="planwhy">${up.length?up.map(nm).join(", ")+" move"+(up.length===1?"s":"")+" up a place":""}${up.length&&inn.length?"; ":""}${inn.length?inn.map(nm).join(", ")+" comes in":""}</span>` }

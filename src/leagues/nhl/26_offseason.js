@@ -103,9 +103,9 @@ function nflResignPlan(R){
   // summer with none): from engine 34 the staff keep the crease two deep. If fewer than two goalies stay, the best
   // expiring ones are kept, as the cap allows, whatever the depth bar says
   if(typeof ENGINE_NOW!=="undefined"&&ENGINE_NOW>=34){
-    const isG=p=>p&&String(p.p).replace(/\d+$/,"")==="G";
-    let have=R.filter((p,i)=>isG(p)&&(p.k.yrs>1||keep[i])).length;
-    exp.filter(i=>isG(R[i])&&!keep[i]&&vetOK(R[i])).sort((a,b)=>R[b].r-R[a].r).forEach(i=>{ if(have>=2)return;
+    const isG=(p,i)=>p&&String(p.p).replace(/\d+$/,"")==="G"&&i%POS.length===5&&Math.floor(i/POS.length)<2;   // the starter's and backup's places (the call-ups don't count: measured, they hid 4 strippings in 66)
+    let have=R.filter((p,i)=>isG(p,i)&&(p.k.yrs>1||keep[i])).length;
+    exp.filter(i=>isG(R[i],i)&&!keep[i]&&vetOK(R[i])).sort((a,b)=>R[b].r-R[a].r).forEach(i=>{ if(have>=2)return;
       const ask=nflAsk(R[i].r,R[i].p,R[i].age+1); if(pay+ask>nhlCap())return;
       keep[i]=true; pay+=ask; have++; RESIGN_WHY[i]="a goalie: the staff keep two in the crease" });
   }

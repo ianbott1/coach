@@ -136,7 +136,7 @@ function nbaTargetsHTML(P){
       <div class="fmain"><div class="fname">${esc(x.n)} <span class="dpos">${esc(x.p)}</span></div>
         <div class="fnote">${esc(x.team)} &middot; age ${x.age} &middot; rated ${x.r} &middot; market about ${nbaMoney(x.ask/1.1)} for ${nOf(nbaYears(x.age,x.r),"year")} &middot; ${hold} &middot; ${role(x)}${x.age>=29?" &middot; winning matters to him":""}</div>
         <div class="fnote"><b>Your offer: ${nbaMoney(b.sal)} a year for ${nOf(b.yrs,"year")}</b> (${pull}) &middot; ${fit}</div>
-        <div><button class="skip small" data-bid="${esc(x.key)}|-1|0">&minus; $1M</button> <button class="skip small" data-bid="${esc(x.key)}|1|0"${sp.how!=="min"&&b.sal+1>lb+0.05?` disabled title="Over what you can offer (${nbaMoney(lb)})"`:""}>+ $1M</button>
+        <div><button class="skip small" data-bid="${esc(x.key)}|-1|0">&minus; $1M</button> <button class="skip small" data-bid="${esc(x.key)}|1|0"${(sp.how==="min"?b.sal+1>nbaMin(x.age)+0.05:b.sal+1>lb+0.05)?` disabled title="${sp.how==="min"?"Only a minimum deal is open to you":`Over what you can offer (${nbaMoney(lb)})`}"`:""}>+ $1M</button>
           <button class="skip small" data-bid="${esc(x.key)}|0|-1">&minus; a year</button> <button class="skip small" data-bid="${esc(x.key)}|0|1">+ a year</button></div></div>
       <button class="skip small" data-fatrm="${esc(x.key)}">Withdraw</button></div>` };
   h+=mine.length?mine.map((k,i)=>row(byKey[k],true,i)).join("")

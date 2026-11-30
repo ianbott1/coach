@@ -333,7 +333,7 @@ const HL_SPORT=(function(){
   // so the play and the box are unchanged): about one in eight dropped and three in ten broken up, as the NFL's are (drops
   // ~4% of targets, passes defensed about a third of incompletions); the rest off target
   const incKind=(c,pl)=>{ const h=strHash(String(c.tm)+"|"+c.start+"|"+(c.plays||[]).indexOf(pl)+"|"+(pl.down||0)+"|inc")%100; return h<13?"drop":h<43?"pbu":"off" };
-  const incBy=(c,pl)=>{ const k=(pl.rc===4||pl.rc===1)?7:8, n=c.dnm&&c.dnm[k]; return n||"" };
+  const incBy=(c,pl)=>{ const st=OFF[pl.rc==null?1:pl.rc]||OFF[1], k=st[1]<0.5?7:8, n=c.dnm&&c.dnm[k]; return n||"" };   // the man the drawing puts on him (his side of the field)
   function playText(c,pl){ const g=pl.g, y=Math.abs(g)+" yard"+(Math.abs(g)===1?"":"s"), qb=c.onm&&c.onm[0]||"the quarterback";
     if(pl.t==="pen")return `${pl.flag} on ${c.opp}, ${y}, automatic first down`;
     let s=pl.t==="inc"?(incKind(c,pl)==="drop"?`Dropped! ${who(c,pl)} can't hold on`:incKind(c,pl)==="pbu"?`Broken up${incBy(c,pl)?" by "+incBy(c,pl):""}, intended for ${who(c,pl)}`:`Incomplete, intended for ${who(c,pl)}`):pl.t==="sack"?`${qb} sacked, loss of ${y}`:pl.t==="scr"?(g>0?`${qb} scrambles for ${y}`:`${qb} scrambles, no gain`)
