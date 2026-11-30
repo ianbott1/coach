@@ -43,8 +43,10 @@ for(const [f,teams] of [['football-coach.html',['Iowa State','Alabama','Toledo',
       r.B.forEach(b=>{ gain[st][1]++;
         if(!b.got)return;
         ok(typeof b.was==='number',`${f} ${team}: ${b.n} signed with no newcomer recorded as replaced`);
-        ok(r.A.U.roster[r.my].some(p=>p&&p.n===b.n&&p.board)||r.out.indexOf(b.n)>=0,`${f} ${team}: ${b.n} signed but isn't on the roster`);
+        const ln=n=>String(n).slice(String(n).indexOf(' ')+1);   // round 119: on forty a signed recruit can share his full name with a man already there (a sophomore safety, Oregon seed 11); the roster's rule renames one, by first name
+        ok(r.A.U.roster[r.my].some(p=>p&&p.board&&(p.n===b.n||(p.p===b.p&&ln(p.n)===ln(b.n)&&r.A.U.roster[r.my].some(q=>q&&q.n===b.n))))||r.out.indexOf(b.n)>=0,`${f} ${team}: ${b.n} signed but isn't on the roster`);
         gain[st][0]+=b.r-b.was });
+      r.A=null;   // round 119: forty-man college rosters ran the test out of memory at 4 GB holding every page
       if(r.B.length)ok(/Your board:/.test(r.banner)&&!/undefined|null|NaN/.test(r.banner.replace(/<[^>]+>/g,'')),`${f}: the banner's board line is missing or broken`);
     } }
   const per=st=>gain[st][0]/Math.max(1,gain[st][1]), sg=x=>(x>=0?'+':'')+x.toFixed(1);
