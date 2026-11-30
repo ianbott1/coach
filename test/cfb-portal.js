@@ -79,7 +79,7 @@ for(let c=0;c<CAREERS;c++){
     // the preview was the market
     A.preview[1]++; if(pre2.n===M.n&&pre2.signed===M.signed&&JSON.stringify(pre2.ents.map(e=>[e.key,e.to]))===JSON.stringify(M.ents.map(e=>[e.key,e.to])))A.preview[0]++;
     else ok(false,`${E.year}: the preview (${pre2.n} in, ${pre2.signed} signed) isn't the market (${M.n}, ${M.signed})`);
-    A.ent+=M.n; A.signed+=M.signed; A.unsigned+=M.unsigned; A.slots+=api.NAMES.length*api.POS.length*2;
+    A.ent+=M.n; A.signed+=M.signed; A.unsigned+=M.unsigned; A.slots+=api.NAMES.reduce((t,x)=>t+api.U.roster[x].length,0);   // round 119: the roster carried (forty on engine 33; the real figure is of rosters)
     // invariants
     const where=new Map(), seen=new Map(), U2=api.U;
     api.NAMES.forEach(t=>{ const R=U2.roster[t]; ok(R.length===api.POS.length*((U2.engV||0)>=33?4:2)&&R.every(Boolean),`${E.year} ${t}: roster of ${R.filter(Boolean).length}`);
@@ -106,7 +106,7 @@ for(let c=0;c<CAREERS;c++){
 const pc=(a,b)=>b?(100*a/b).toFixed(1)+'%':'-';
 const champs=Object.entries(A.champs).sort((a,b)=>b[1]-a[1]);
 console.log(`${CAREERS} careers x ${SEASONS} seasons (${Math.round((Date.now()-t0)/1000)}s)`);
-console.log(`  entrants a winter: ${(A.ent/A.seasons).toFixed(0)} = ${pc(A.ent,A.slots)} of the two-deep (real 21-29% of rosters); signed ${pc(A.signed,A.ent)} (real under two-thirds by the window's close)`);
+console.log(`  entrants a winter: ${(A.ent/A.seasons).toFixed(0)} = ${pc(A.ent,A.slots)} of the roster (real 21-29% of rosters); signed ${pc(A.signed,A.ent)} (real under two-thirds by the window's close)`);
 console.log(`  transfers in a program a winter: mean ${(A.inSum/A.teams).toFixed(1)}, most ${A.inMax} (of twenty)`);
 console.log(`  all-conference who moved: Group of Six ${pc(A.ac.g6[0],A.ac.g6[1])} (real 70.5%), ${pc(A.ac.g6toP4,A.ac.g6[0])} of them to the Power Four (real 90%); Power Four ${pc(A.ac.p4[0],A.ac.p4[1])} (real 25.4%)`);
 console.log(`  transfers (seasons 4+): ${pc(A.acX,A.acN)} of all-conference players (real 42% Power Four, 47% Group of Six), ${pc(A.stX,A.st)} of starters; ${pc(A.qbX,A.qb)} of quarterbacks (real 64%)`);
@@ -122,7 +122,7 @@ console.log(`  the screen's preview was the market in ${A.preview[0]} of ${A.pre
   checks+=5; if(m){ bad+=+m[1] } }
 // the bands the league must hold
 const share=A.ent/A.slots, st=A.stX/Math.max(1,A.st), signed=A.signed/Math.max(1,A.ent), g6=A.ac.g6[0]/Math.max(1,A.ac.g6[1]), p4=A.ac.p4[0]/Math.max(1,A.ac.p4[1]);
-ok(share>=0.16&&share<=0.32,`entrants ${pc(A.ent,A.slots)} of the two-deep: outside 16-32%`);
+ok(share>=0.16&&share<=0.32,`entrants ${pc(A.ent,A.slots)} of the roster: outside 16-32%`);
 ok(signed>=0.5&&signed<=0.85,`signed ${pc(A.signed,A.ent)}: outside 50-85%`);
 ok(g6>=0.5&&g6<=0.85,`Group of Six all-conference moved ${pc(A.ac.g6[0],A.ac.g6[1])}: outside 50-85%`);
 ok(p4>=0.1&&p4<=0.4,`Power Four all-conference moved ${pc(A.ac.p4[0],A.ac.p4[1])}: outside 10-40%`);
