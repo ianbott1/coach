@@ -227,7 +227,7 @@ const scLegsZ=X=>Math.max(-1,Math.min(1,((X.F[0]*0.7+X.F[1]*0.3)-1.05)/0.4));   
 function finalCall18(lead,ko,legs){
   const A=["normal","Leave it to your assistant"], P=["press","Go at them: fresh legs on, press high"], Q=["probe","Keep the ball: make them chase it"];
   if(lead<0)return {k:"final",legs:legs,h:`Down ${-lead}, ten minutes left`,q:"How do you chase it?",opts:[P,Q,A]};
-  if(lead>0)return {k:"final",legs:legs,h:`Up ${lead}, ten minutes left`,q:"How do you see it out?",opts:[Q,["sit","Park the bus: a defender on"],A]};
+  if(lead>0)return {k:"final",legs:legs,h:`Up ${lead}, ten minutes left`,q:"How do you see it out?",opts:[Q,["sit",ENGINE_V>=34?"Park the bus: sit deep and see it out":"Park the bus: a defender on"],A]};
   if(ko)return {k:"final",ko:true,legs:legs,h:"Level, ten minutes left",q:"Go for it, keep the ball, or keep it tight for extra time?",opts:[P,Q,["point","Keep it tight: extra time if it comes"],A]};
   return {k:"final",legs:legs,h:"Level, ten minutes left",q:"Go for the win, keep the ball, or take the point?",opts:[P,Q,["point","Take the point"],A]};
 }
@@ -239,7 +239,7 @@ function finalCall(lead,ko){
   if(lead<0)return {k:"final",spread:true,h:`Down ${-lead}, ten minutes left`,q:"Everyone forward?",
     opts:[["push","Everyone forward: a striker on for a defender"],["keep","Stay patient"],A]};
   if(lead>0)return {k:"final",spread:true,h:`Up ${lead}, ten minutes left`,q:"Close it out?",
-    opts:[["sit","Park the bus: a defender on"],["keep","Keep the ball, keep playing"],A]};
+    opts:[["sit",ENGINE_V>=34?"Park the bus: sit deep and see it out":"Park the bus: a defender on"],["keep","Keep the ball, keep playing"],A]};
   // round 79: a knockout has no point to take; level goes to extra time (Ian: "take the point" in a cup tie)
   if(ko)return {k:"final",ko:true,h:"Level, ten minutes left",q:"Go for the win, or keep it tight and take it to extra time?",
     opts:[["win","Go for the win: fresh legs up front"],["point","Keep it tight: extra time if it comes"],A]};

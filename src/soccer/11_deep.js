@@ -72,7 +72,11 @@ function scGain30(R,p){ const u=p.i%POS.length, n=SC30_NREF[u], P=POS[u], val=x=
 /* in by rating; the last man in the unit drops off (returned; the newcomer himself if he's last) */
 function scPlace30(R,p){ const S=scSlots(p.i), L=S.map(j=>R[j]).filter(Boolean).concat([p]).sort((a,b)=>b.r-a.r);
   // a man signed or bought this window (keep) isn't pushed out by a later arrival who wasn't: the newcomer goes instead
-  let out=null; if(L.length>S.length){ let k=L.length-1; if(L[k].keep&&!p.keep&&L[k]!==p){ k=L.indexOf(p) } out=L.splice(k,1)[0] }
+  let out=null; if(L.length>S.length){ let k=L.length-1; if(L[k].keep&&!p.keep&&L[k]!==p){ k=L.indexOf(p) }
+    // round 120 (Instinct: a target "signed" went straight back out, the lowest-rated in his unit, and joined Chesham): from
+    // engine 34 a man you sign (keep) pushes out the last man who isn't one, never himself while there is one
+    else if(L[k]===p&&p.keep&&typeof ENGINE_NOW!=="undefined"&&ENGINE_NOW>=34){ for(let x=L.length-1;x>=0;x--)if(!L[x].keep){ k=x; break } }
+    out=L.splice(k,1)[0] }
   S.forEach((j,k)=>R[j]=L[k]||null); return out===p?p:out }
 /* a knock in unit u (core Talent.advance picks the unit as before): four deep, one of the men the usual shape starts
    there, by hash (no die moves) */

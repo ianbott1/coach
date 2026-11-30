@@ -236,6 +236,10 @@ function evidenceHTML(g,my,d,kind){
 /* the change behind a final-ten-minutes call, by name (round 44): who comes on, who comes off */
 function finalSub(my,o){
   const R=SEA&&SEA.roster&&SEA.roster[my]; if(!R)return "";
+  // round 120 (Grokbot: "Park the bus: a defender on" offered Roux, already taken off, on for Ashton): the call sets how
+  // you play the last ten minutes and makes no change, so on the full squad (engine 30 on) it names none. Changes are
+  // the change buttons, built from who is on, on the bench and already off
+  if(typeof live!=="undefined"&&live&&live.eng&&live.eng.XI)return "";
   const nm=i=>R[i]&&R[i].n?surname(R[i].n):null, P=p=>POS.findIndex(x=>x.p===p);
   const sw={push:[BK(P("ST")),P("CB")], sit:[BK(P("CB")),P("ST")], win:[BK(P("W")),P("CM")], press:[BK(P("W")),P("CM")], probe:[BK(P("CM")),P("W")]}[o]; if(!sw)return "";
   // round 107: only a man on the bench comes on, and only a man on the pitch goes off (Muse: "Dimitrov on, Odom off" with

@@ -83,7 +83,9 @@ function fbUpUnit(R,i){ const S=fbSlots(i), L=S.map(j=>R[j]).filter(Boolean); S.
 /* in by rating; the last man at the spot drops off (returned; the newcomer himself if he's last). A man signed this
    summer (keep) isn't pushed out by a later arrival who wasn't: the newcomer goes instead */
 function fbPlace32(R,p){ const S=fbSlots(p.i), L=S.map(j=>R[j]).filter(Boolean).concat([p]).sort((a,b)=>b.r-a.r);
-  let out=null; if(L.length>S.length){ let k=L.length-1; if(L[k].keep&&!p.keep&&L[k]!==p)k=L.indexOf(p); out=L.splice(k,1)[0] }
+  let out=null; if(L.length>S.length){ let k=L.length-1; if(L[k].keep&&!p.keep&&L[k]!==p)k=L.indexOf(p);
+    else if(L[k]===p&&p.keep&&typeof ENGINE_NOW!=="undefined"&&ENGINE_NOW>=34){ for(let x=L.length-1;x>=0;x--)if(!L[x].keep){ k=x; break } }   // round 120: a man you sign never pushes himself out (soccer's twin did)
+    out=L.splice(k,1)[0] }
   S.forEach((j,k)=>R[j]=L[k]||null); return out===p?p:out }
 /* the man a newcomer at spot i would push off the end (four deep: the last, when the spot is full; two deep: the backup) */
 function fbEndOf(R,i){ if(!fbDeepRoster(R))return R[BK(i)]; const S=fbSlots(i), L=S.filter(j=>R[j]); return L.length>=S.length?R[L[L.length-1]]:null }

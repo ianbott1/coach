@@ -386,6 +386,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       p.signed=true; p.k=FN?foContract(cost,nflYears(p.age,p.p),p.r,"ask",u.year+1):{sal:cost,yrs:nflYears(p.age,p.p)}; p.yrsHere=0; p.joined=u.year+1;
       p.keep=true;                                  // not to be cut again this offseason
       const out=nflPlace(R,p);
+      if(out===p&&typeof ENGINE_NOW!=="undefined"&&ENGINE_NOW>=34){ p.signed=false; p.keep=false; delete p.joined; rep.targets[t].push({n:n,p:pos,from:team,got:false,why:`no room at ${pos}: everyone there is a man you've just signed or kept`}); return }   // round 120: never reported signed when he isn't
       rep.signed[t].push({n:p.n,p:p.p,r:p.r,age:p.age,sal:cost,yrs:p.k.yrs,from:p.from,target:true});
       rep.targets[t].push({n:n,p:pos,from:team,got:true,sal:cost});
       if(out){rep.released[t].push({n:out.n,p:out.p,r:out.r}); if(out.r>=58){out.from=t;out.ask=nflAsk(out.r,out.p,out.age);pool.push(out)} else leave(t,out,"released")}

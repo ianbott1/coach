@@ -22,6 +22,17 @@ function budgetOf(u,t){
   if(d!=="PL"&&u&&u.chute&&u.chute[t])b=Math.max(b,u.chute[t]);
   return Math.round(b*100)/100;
 }
+/* round 120 (Instinct: two of soccer's three free-agent targets were never on the market): the list is made before the
+   summer moves clubs up and down, and a club going up re-signs on its new budget. The tier and budget a club will have
+   when the summer runs (nflRun's moves, from the season's promotions and relegations; the parachute for a club leaving
+   the top flight), for the list only */
+function scNextConf(t){ const P=typeof SEA!=="undefined"&&SEA&&SEA.po; if(!P||!P.PL)return CONF[t]; let m=CONF[t];
+  [["PL","CH"],["CH","L1"],["L1","L2"],["L2","NL"]].forEach(([hi,lo])=>{ if((P[hi].down||[]).indexOf(t)>=0)m=lo; if((P[lo].up||[]).indexOf(t)>=0)m=hi });
+  if(((P.NN&&P.NN.up)||[]).concat((P.NS&&P.NS.up)||[]).indexOf(t)>=0)m="NL"; if(((P.NL&&P.NL.down)||[]).indexOf(t)>=0)m=LEAGUE.region[t]==="S"?"NS":"NN";
+  return m }
+function budgetNext(u,t){ const nc=scNextConf(t), was=CONF[t]; if(nc===was)return budgetOf(u,t);
+  const ch=u.chute=u.chute||{}, had=t in ch, c0=ch[t]; if(was==="PL")ch[t]=Math.round(budgetOf(u,t)*0.55);
+  CONF[t]=nc; const b=budgetOf(u,t); CONF[t]=was; if(had)ch[t]=c0; else delete ch[t]; return b }
 /* no exceptions in hockey: re-signing your own players fits under the cap too */
 const TAX_LINE=NFL_CAP;
 /* How well run a franchise is, from its slow-moving strength: good
@@ -183,7 +194,7 @@ function nflFreeAgentPreview(u,myTeam,users){
   const out=[];
   NAMES.forEach(t=>{
     if(t===myTeam)return;
-    const R=u.roster[t], plan=(users&&users[t]&&users[t].resign)||nflResignPlan(R,budgetOf(u,t));
+    const R=u.roster[t], plan=(users&&users[t]&&users[t].resign)||nflResignPlan(R,budgetNext(u,t));
     R.forEach((p,i)=>{ if(!p||p.k.yrs>1||plan[i])return;
       if(p.r<58||(eng26()?!vetOK(Object.assign({},p,{age:p.age+1})):p.age>=33))return;                  // likely to retire or go unsigned
       out.push({key:faKey(t,p),n:p.n,p:p.p,team:t,age:p.age+1,r:p.r,pot:p.pot,
@@ -449,6 +460,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       p.signed=true; p.k={sal:cost,yrs:nflYears(p.age,p.p)}; p.yrsHere=0; p.joined=u.year+1;
       p.keep=true;                                  // not to be cut again this offseason
       const out=nflPlace(R,p);
+      if(out===p){ p.signed=false; p.keep=false; delete p.joined; rep.targets[t].push({n:n,p:pos,from:team,got:false,why:`no room at ${pos}: everyone in the unit is a man you've just signed or kept`}); return }   // round 120: never reported signed when he isn't
       rep.signed[t].push({n:p.n,p:p.p,r:p.r,age:p.age,sal:cost,yrs:p.k.yrs,from:p.from,target:true});
       rep.targets[t].push({n:n,p:pos,from:team,got:true,sal:cost});
       if(out){rep.released[t].push({n:out.n,p:out.p,r:out.r,sal:(out.k&&out.k.sal)||0}); if(out.r>=58){out.from=t;out.ask=nflAsk(out.r,out.p,out.age);pool.push(out)} else leave(t,out,"released")}
