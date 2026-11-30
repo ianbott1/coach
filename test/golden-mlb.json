@@ -1,5 +1,5 @@
 {
- "fp": "2660748ba7f40344",
+ "fp": "39a5539ec8b33e74",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -330,6 +330,11 @@
    "fp": "2660748ba7f40344",
    "from": "a062c5d6614b1912",
    "note": "engine 31 (round 118): baseball's bullpen made real, names by origin"
+  },
+  {
+   "fp": "39a5539ec8b33e74",
+   "from": "2660748ba7f40344",
+   "note": "engine 33 (round 119): the engine stamp only; every season's results, rosters, history and screens identical to round 118's build, field by field"
   }
  ],
  "result": {
@@ -343,7 +348,7 @@
     "poll": "7f8217c6633337af",
     "heis": "4ef7e110409933c2",
     "history": "47b63363fbb80790",
-    "universe": "13ec2904be9f55ab",
+    "universe": "ca8e6fb7de1d7e19",
     "screens": "32a3feb7563d72d5"
    },
    {
@@ -355,7 +360,7 @@
     "poll": "46eff8383e3ee65e",
     "heis": "6e47559c7e13f2e3",
     "history": "6cdf6f02c96de3a2",
-    "universe": "bcc18dc0be9445db",
+    "universe": "7efe9613f62c3205",
     "screens": "5ecab68bda815e44"
    }
   ],
@@ -369,7 +374,7 @@
     "poll": "91f975f6f59287fc",
     "heis": "e8af87bad41f2aa7",
     "history": "5b5699c76270b27d",
-    "universe": "643d19033f827f64",
+    "universe": "fde21914132f0508",
     "screens": "33a0e90d1b7424d7"
    },
    {
@@ -381,7 +386,7 @@
     "poll": "bcec6f8a2ea164f5",
     "heis": "0fc59cbdf41abbec",
     "history": "d3f80d708b438ce0",
-    "universe": "1119fe49bcd54136",
+    "universe": "6dabec9492c4efd6",
     "screens": "29b5ec4a091f0247"
    }
   ],
