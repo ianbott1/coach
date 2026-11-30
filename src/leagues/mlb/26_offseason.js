@@ -122,7 +122,7 @@ function nflRoster(rng,programElo){
 /* round 118: a new roster's shared surnames under names by origin. natDistinct renames a man from his country's pool;
    an American's name is from the game's own lists ("home"), which natDistinct leaves, so a shared one takes a surname
    from those lists as before (core distinctSurnames). 29 of 60 new rosters shared a surname without it (test/names.js). */
-function bsNatDistinct(r){ natDistinct(r); const pool=wideLast.pool||[], I=natIdx(), MP=natMixPools(), seen=new Set();
+function bsNatDistinct(r){ natDistinct(r); const pool=widePool()||[], I=natIdx(), MP=natMixPools(), seen=new Set();
   r.forEach((p,i)=>{ if(!p||!p.n)return; const sp=p.n.indexOf(" "), f=p.n.slice(0,sp); let l=p.n.slice(sp+1);
     if(seen.has(l)&&pool.length){ const F=I.f[f], L=I.l[l], nat=F&&L&&[...F].some(k=>L.has(k)&&MP.has(k));
       if(!nat){ const h=strHash(p.n+"|"+i); for(let k=0;k<pool.length&&(seen.has(l)||natReal(f+" "+l));k++)l=pool[(h+k)%pool.length]; p.n=f+" "+l } }

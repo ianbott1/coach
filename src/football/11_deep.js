@@ -99,3 +99,9 @@ const FB33_NC=+(FB32_ENV("FB33_NC")||0);
 function fbRole(R,j){ const k=Math.floor(j/POS.length); return k===0?"Starter":k===1?"Backup":"Depth" }
 /* a summer's strength read on the engine the next season plays (an old career's summer runs on its old engine) */
 function rE32(R){ return atEngine(fbDeepNext()?ENGINE_NOW:ENGINE_V,()=>rosterElo(R)) }
+
+/* round 120: every surname on a roster in the league this season (the clips' unrostered men take none of them) */
+let FB_SUR=null;
+function fbLeagueSurnames(){ const k=(typeof SEA!=="undefined"&&SEA)?SEA.year+"|"+SEA.step:"";
+  if(FB_SUR&&FB_SUR.k===k)return FB_SUR.s; const s=[]; if(typeof SEA!=="undefined"&&SEA&&SEA.roster)NAMES.forEach(t=>(SEA.roster[t]||[]).forEach(p=>{ if(p&&p.n)s.push(String(p.n).split(" ").slice(-1)[0]) }));
+  FB_SUR={k:k,s:s}; return s }

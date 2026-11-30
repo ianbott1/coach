@@ -59,9 +59,11 @@ const HL_SPORT=(function(){
     // round 113 (Ian: "intended for receiver 11. Every player always needs to have a name"): the men the roster doesn't
     // carry (the tight end, the slot, the rest of the line and the defense) get a name of their own, the same for a club
     // all season, never a surname already on the roster
-    const have=new Set(R.filter(Boolean).map(p=>String(p.n).split(" ").slice(-1)[0]));
+    // round 120 (testers: "Chicago's quarterback was named after my backup"): never a surname anyone in the league carries
+    const lg=new Set(fbLeagueSurnames()), have=new Set(R.filter(Boolean).map(p=>String(p.n).split(" ").slice(-1)[0]));
     nums.forEach((v,k)=>{ if(nm[k]||v==null||typeof playerName!=="function")return; const g=new RNG(strHash("fill|"+team+"|"+((SEA&&SEA.year)||0)+"|"+k));
-      let l=""; for(let t=0;t<8;t++){ l=String(playerName(g)).split(" ").slice(-1)[0]; if(!have.has(l))break } have.add(l); nm[k]=l });
+      let l="", alt=""; for(let t=0;t<40;t++){ l=String(playerName(g)).split(" ").slice(-1)[0]; if(have.has(l))continue; if(!alt)alt=l; if(!lg.has(l))break; l="" }   // free of the league if it can be (college carries ~5,000 men: free of your own roster at least)
+      if(!l)l=alt||l; have.add(l); nm[k]=l });
     return {nums,list,nm,ri} }
   /* round 99 (Ian: "still can't see players numbers on field goal kicks"): the kicking unit wears numbers. The roster
      carries no kicker, holder or snapper, so they take numbers no one on the roster wears (the kicker the one named by
