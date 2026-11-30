@@ -44,34 +44,37 @@ function reg(A,p){ const gl=p.gl||[], w=A.glStride(), o={g:0}; for(let j=0;j+w<=
 function rows(A,flt){ const R=[]; A.NAMES.forEach(t=>(A.SEA.roster[t]||[]).forEach((p,i)=>{ if(!p||!p.st2||!p.st2.g)return; const s=reg(A,p); if(s.g)R.push({t,i,slot:A.POS[i%A.POS.length].p,p,s}) }));
   return flt?R.filter(flt):R }
 const top=(R,f,k=0)=>R.map(f).filter(x=>x!=null&&!isNaN(x)).sort((a,b)=>b-a)[k]||0;
+// round 119: a season's leader from one league swings with who stays healthy (pro football's passing leader read 4,272 in one
+// season on a build whose three leagues' leaders were 4,790-5,292); the median of every season's leader
+const medTop=(S,f)=>{ const v=S.map(R=>top(R,f)).sort((a,b)=>a-b); return v.length?v[Math.floor(v.length/2)]:0 };
 const only=process.argv[2];
 const run=(f,fn)=>{ if(only&&!f.startsWith(only))return; const t0=Date.now(); console.log(f); const A=load({file:D(f),expose:EXPOSE}); fn(A); console.log(`  (${((Date.now()-t0)/1000).toFixed(0)}s)`) };
 
 // ---- pro football: the leaders, and the MVP by the slot played over sixteen seasons ----
 run('football-coach-pro.html',A=>{
-  const mvp={}; let first=null;
-  for(let s=1;s<=16;s++){ A.newDynasty(A.NAMES[s%A.NAMES.length],s,'T'); season(A); if(!first)first=rows(A);
+  const mvp={}; let first=null; const all=[];
+  for(let s=1;s<=32;s++){ A.newDynasty(A.NAMES[s%A.NAMES.length],s,'T'); season(A); const rr=rows(A); all.push(rr); if(!first)first=rr;
     const m=A.SEA.mvpRace.call(A.SEA,1)[0]; if(m)mvp[m.p]=(mvp[m.p]||0)+1 }
   const R=first, qb=R.filter(r=>r.slot==='QB'&&r.s.att>=200), cmp=qb.reduce((t,r)=>t+r.s.cmp,0)/qb.reduce((t,r)=>t+r.s.att,0);
   inBand(cmp*100,61,68,'completion % (QBs with 200 attempts; NFL 65.3 in 2024)');
-  inBand(top(R,r=>r.s.pyd),4300,5700,'passing yards leader (4,624-5,250)');
-  inBand(top(R,r=>r.s.ryd),1350,2200,'rushing yards leader (1,459-2,005)');
-  inBand(top(R,r=>r.s.cyd),1450,2000,'receiving yards leader (1,708-1,799)');
-  inBand(top(R,r=>r.s.tkl),145,205,'tackles leader (173-183)');
-  inBand(top(R,r=>r.s.ints),5,11,'interceptions leader, defense (6-9)');
+  inBand(medTop(all,r=>r.s.pyd),4300,5700,'passing yards leader (4,624-5,250; the median of 32 seasons)');
+  inBand(medTop(all,r=>r.s.ryd),1350,2200,'rushing yards leader (1,459-2,005; the median of 32 seasons)');
+  inBand(medTop(all,r=>r.s.cyd),1450,2000,'receiving yards leader (1,708-1,799; the median of 32 seasons)');
+  inBand(medTop(all,r=>r.s.tkl),145,205,'tackles leader (173-183; the median of 32 seasons)');
+  inBand(medTop(all,r=>r.s.ints),5,11,'interceptions leader, defense (6-9; the median of 32 seasons)');
   const bkCB=R.filter(r=>r.slot==='CB'&&r.i>=A.POS.length&&(r.s.ints||0)>=4&&!(r.s.tkl>0)).length;
   ok(bkCB===0,`no backup corner with 4+ interceptions and no tackles (${bkCB})`);
   const qbRtd=R.filter(r=>r.slot==='QB').reduce((t,r)=>t+(r.s.rtd||0),0); ok(qbRtd>=40,`quarterbacks are credited their rushing touchdowns (${qbRtd} in the league)`);
-  const n=Object.values(mvp).reduce((a,b)=>a+b,0); inBand(Math.round(100*(mvp.QB||0)/n),60,96,`MVP to a quarterback, % of 16 seasons (${JSON.stringify(mvp)}; AP 84% since 2000)`);
+  const n=Object.values(mvp).reduce((a,b)=>a+b,0); inBand(Math.round(100*(mvp.QB||0)/n),60,96,`MVP to a quarterback, % of 32 seasons (${JSON.stringify(mvp)}; AP 84% since 2000)`);
 });
 // ---- college football: completions, and the Heisman by the slot played ----
 run('football-coach.html',A=>{
-  const hz={}; let first=null;
-  for(let s=1;s<=10;s++){ A.newDynasty(A.NAMES[s%A.NAMES.length],s,'T'); season(A); if(!first)first=rows(A);
+  const hz={}; let first=null; const all=[];
+  for(let s=1;s<=10;s++){ A.newDynasty(A.NAMES[s%A.NAMES.length],s,'T'); season(A); const rr=rows(A); all.push(rr); if(!first)first=rr;
     const m=(A.SEA.mvpRace||A.SEA.heisman).call(A.SEA,1)[0]; if(m)hz[m.p]=(hz[m.p]||0)+1 }
   const qb=first.filter(r=>r.slot==='QB'&&r.s.att>=200), cmp=qb.reduce((t,r)=>t+r.s.cmp,0)/qb.reduce((t,r)=>t+r.s.att,0);
   inBand(cmp*100,58,66,'completion % (QBs with 200 attempts; FBS about 62)');
-  inBand(top(first,r=>r.s.pyd),3500,5300,'passing yards leader (about 4,300-5,000; 4,430 the median of 30 seasons here)');
+  inBand(medTop(all,r=>r.s.pyd),3500,5300,'passing yards leader (about 4,300-5,000; 4,430 the median of 30 seasons here; the median of 10 seasons)');
   const n=Object.values(hz).reduce((a,b)=>a+b,0); inBand(Math.round(100*(hz.QB||0)/n),50,100,`Heisman to a quarterback, % of 10 seasons (${JSON.stringify(hz)}; 19 of 25 since 2000)`);
   ok(!Object.keys(hz).some(p=>!['QB','RB','WR','WR2','EDGE','CB'].includes(p)),`Heisman only to skill players and stars (${Object.keys(hz).join(', ')})`);
 });

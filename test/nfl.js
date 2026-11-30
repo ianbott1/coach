@@ -60,7 +60,8 @@ for(let c=0;c<CAREERS;c++){
     try{api.view('team')}catch(e){broke(`${yr} offseason banner throws: ${e.message}`)}
     const U2=api.U; let yrR=0;
     NAMES.forEach(t=>{const R=U2.roster[t];
-      if(!R||R.length!==20||R.some(p=>!p))broke(`${yr+1} ${t} roster has ${R?R.filter(Boolean).length:0} players`);
+      const want=(U2.engV||0)>=32?40:20;   // round 119 (engine 32): forty, four at each spot
+      if(!R||R.length!==want||R.some(p=>!p))broke(`${yr+1} ${t} roster has ${R?R.filter(Boolean).length:0} players (want ${want})`);
       const pay=R.reduce((s,p)=>s+(p&&p.k?p.k.sal:0),0); M.payroll.push(pay); if(pay>api.LEAGUE_CAP()+0.05){M.overCap++;broke(`${yr+1} ${t} payroll ${pay.toFixed(1)} over the cap`)}
       R.forEach((p,i)=>{if(!p)return; M.ageSum+=p.age; M.ageN++; if(i<10){M.rSum+=p.r; M.rN++; yrR+=p.r}
         if(p.age<20||p.age>40)broke(`${t} has a ${p.age}-year-old`); if(!(p.k&&p.k.yrs>=1))broke(`${t} ${p.n} has no contract`)});

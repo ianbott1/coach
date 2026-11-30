@@ -132,7 +132,7 @@ LEAGUE.afterRebuild=function(u){ if(foOn(u))foMigrate(u) };   // an older career
 /* the cap the core reads (the team card, in-season trades); in-season trades check the twenty against the room the rest
    of the roster leaves (taxLine) */
 Object.defineProperty(LEAGUE,"cap",{configurable:true,enumerable:true,get(){ return foNew()?FO_CAP:NFL_CAP }});
-Object.defineProperty(LEAGUE,"taxLine",{configurable:true,enumerable:true,get(){ return foNew()?FO_CAP-FO_DEPTH:undefined }});
+Object.defineProperty(LEAGUE,"taxLine",{configurable:true,enumerable:true,get(){ const R=typeof U!=="undefined"&&U&&U.roster?U.roster[NAMES[0]]:null; return foNew()?FO_CAP-foDepthOf(R):undefined }});   // round 119: forty tracked, the smaller depth line
 /* the money line on a contract, in words */
 function foDealLine(k){ if(!k)return ""; if(k.v!==2)return "$"+(+k.sal).toFixed(1)+"M, "+k.yrs+" yr"+(k.yrs===1?"":"s")+" left";
   const bits=["$"+k.sal.toFixed(1)+"M cap hit", k.yrs+" yr"+(k.yrs===1?"":"s")+" left"];

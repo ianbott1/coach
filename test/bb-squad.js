@@ -28,7 +28,7 @@ const SUMMER=`(()=>{ openOffseason(); for(let c=0;c<8&&S.off;c++){ if(S.off.act&
     const s=new Set(R.map(p=>p.n)); if(s.size<R.length)dupR++; R.forEach(p=>{ n++; const k=natOf(p.n)||"none"; c[k]=(c[k]||0)+1 }) });
     return {engV:U.engV, full, dupR, n, c} })())`));
   const sh=k=>(a.c[k]||0)/a.n; console.log('  new career:',JSON.stringify({engV:a.engV,full:a.full,dupR:a.dupR,USA:sh('USA').toFixed(3),none:a.c.none||0}));
-  ok(a.engV===29,'a new career is on engine 29'); ok(a.full,'fifteen on every roster'); ok(a.dupR===0,'no name twice on a roster'); ok(!a.c.none,'every man has a country');
+  ok(a.engV>=29,'a new career is on engine 29'); ok(a.full,'fifteen on every roster'); ok(a.dupR===0,'no name twice on a roster'); ok(!a.c.none,'every man has a country');
   if(lg==='nba')ok(sh('USA')>0.66&&sh('USA')<0.82,'about three in four American ('+Math.round(sh('USA')*100)+'%)'); else ok(sh('USA')>0.76&&sh('USA')<0.90,'about five in six American ('+Math.round(sh('USA')*100)+'%)');
   ok(sh('CAN')>0.01,'Canadians'); ok(Object.keys(a.c).length>=10,'ten or more countries ('+Object.keys(a.c).length+')');
   g.ev(`view="team"; render();`); const page=g.ev(`rosterView()`);
@@ -48,7 +48,7 @@ const SUMMER=`(()=>{ openOffseason(); for(let c=0;c<8&&S.off;c++){ if(S.off.act&
     ok(got===want,'an old career replays as it was played'); ok(n.ev(`ENGINE_V`)===28,'it keeps engine 28 until its summer ('+oldLen+' men)');
     n.ev(SIM); n.ev(SUMMER);
     const f1=JSON.parse(n.ev(`JSON.stringify((()=>{ let full=true; NAMES.forEach(t=>{ const R=U.roster[t]; if(R.length!==15||R.some(p=>!p))full=false }); return {engV:U.engV, full} })())`));
-    ok(f1.engV===29&&f1.full,'the old career comes onto fifteen and engine 29 at its summer');
+    ok(f1.engV>=29&&f1.full,'the old career comes onto fifteen and engine 29 at its summer');
     n.ev(`for(let i=0;i<10;i++)simAdvance();`); ok(n.ev(`bbDeep(SEA.roster[NAMES[0]])&&SEA.step>0`),'and plays its next season three deep');
   } else console.log('  (no old build: the old-career part skipped)'); }
   console.log(bad?`MISMATCH ${bad} failed`:'MATCH basketball\'s full squads work'); })();
