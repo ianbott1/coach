@@ -467,7 +467,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     u.perceived[t]=0.55*elo[t]+0.45*rosterElo(R)+rng.gauss(0,PERCEPT_N*0.6);
   });
   if(ut&&choices.phil)u.phil=choices.phil;
-  if(u.pen&&bsPenNext()){ rep.penOut={}; rep.penIn={}; NAMES.forEach(t=>bsPenSummer(u,t,rep)) }   // round 118: the bullpen's summer (its own dice)
+  if(u.pen&&bsPenNext()){ rep.penOut={}; rep.penIn={}; NAMES.forEach(t=>bsPenSummer(u,t,rep,chFor(t))) }   // round 118: the bullpen's summer (its own dice)
   u.year++;
   NAT_ENG=0;
   risers.sort((a,b)=>b[1]-a[1]); fallers.sort((a,b)=>a[1]-b[1]);
@@ -492,7 +492,7 @@ LEAGUE.offseason={
     nflDraftClass(u,t);                              // made now, so the screen can show it
     return {pool:NFL_CAP, picks:{resign:resign, asks:asks, fa:"balanced", draft:"bpa", board:[], targets:[], block:null, trade:null}};
   },
-  choices(P){return {resign:P.resign, fa:P.fa, draft:P.draft, board:P.board||[], targets:P.targets||[], trade:P.trade||null,
+  choices(P){return {pen:P.pen||{}, resign:P.resign, fa:P.fa, draft:P.draft, board:P.board||[], targets:P.targets||[], trade:P.trade||null,
                        hand:P.hand||null, handDone:!!P.handDone, workouts:P.workouts||[]}},   // draft night's picks (core/91_draftnight)
   faStyles:{contend:{l:"Spend to contend",d:"Chase the best players available, whatever their age. Uses nearly every dollar."},
             balanced:{l:"Balanced",d:"Fill real holes with players in their prime. Leaves a little room."},

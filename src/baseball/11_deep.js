@@ -57,7 +57,12 @@ function bsPenRoles(L){ const o=L.filter(Boolean).slice().sort((a,b)=>b.r-a.r||(
    as pitchers do, contracts that end re-signed when he's still worth a place, retirements, and the places left filled
    from the club's farm (a young arm about the role's level) */
 const BS31_KEEP=+((typeof process!=="undefined"&&process.env&&process.env.BS31_KEEP)||-3);   // kept if he's within this of the league's usual reliever
-function bsPenSummer(u,t,rep){ const L=u.pen&&u.pen[t]; if(!L)return; const rng=bsPenRng([t,"summer",u.year].join("|")), taken=new Set();
+/* round 120 (Ian: "trust"; testers: the six couldn't be kept or let go): your call on a man whose deal ends (ch.pen, by
+   name: 1 keep, 0 let go); the staff's otherwise (kept when he's still worth a place). His chance of retiring first, by age,
+   shown when you decide */
+function bsPenRetireP(age){ return age>=38?0.8:age>=36?0.45:age>=34?0.2:0 }
+function bsPenStaffKeep(p){ return p.r>=BS6_RP+BS31_KEEP&&p.age+1<=35 }
+function bsPenSummer(u,t,rep,ch){ const L=u.pen&&u.pen[t]; if(!L)return; const mine=ch&&ch.pen||null; const rng=bsPenRng([t,"summer",u.year].join("|")), taken=new Set();
   NAMES.forEach(x=>{ (u.roster[x]||[]).forEach(p=>{ if(p&&p.n)taken.add(p.n) }); ((u.pen&&u.pen[x])||[]).forEach(p=>{ if(p&&p.n)taken.add(p.n) }) });
   const out=[];
   L.forEach(p=>{ if(!p)return; p.yrsHere=(p.yrsHere||0)+1; p.age++; p.c=p.age;
@@ -65,10 +70,11 @@ function bsPenSummer(u,t,rep){ const L=u.pen&&u.pen[t]; if(!L)return; const rng=
     const mu=typeof ageBase26==="function"?ageBase26(a):0;
     if(typeof develop26==="function")develop26(u,p,a,mu,rng,{leap:0.05,floor:40});
     p.peak=Math.max(p.peak||0,p.r);
-    const odds=p.age>=38?0.8:p.age>=36?0.45:p.age>=34?0.2:0;
+    const odds=bsPenRetireP(p.age);
     if(rng.r()<odds){ if(rep)(rep.penOut[t]=rep.penOut[t]||[]).push({n:p.n,why:"retired",age:p.age,r:p.r}); return }
     if(p.k.yrs>1){ p.k.yrs--; out.push(p); return }
-    if(p.r>=BS6_RP+BS31_KEEP&&p.age<=35){ p.k={sal:bsPenAsk(p.r,p.age),yrs:p.age<=29?2:1}; out.push(p); return }
+    const keep=mine&&(p.n in mine)?!!mine[p.n]:(p.r>=BS6_RP+BS31_KEEP&&p.age<=35);   // round 120: your call, else the staff's
+    if(keep){ p.k={sal:bsPenAsk(p.r,p.age),yrs:p.age<=29?2:1}; out.push(p); return }
     if(rep)(rep.penOut[t]=rep.penOut[t]||[]).push({n:p.n,why:"let go",age:p.age,r:p.r}) });
   while(out.length<BS31_ROLES.length){ const m=bsPenMan(rng,"mid",23+rng.int(5),taken,null); m.joined=u.year+1; out.push(m); if(rep)(rep.penIn[t]=rep.penIn[t]||[]).push({n:m.n,age:m.age,r:m.r}) }
   u.pen[t]=bsPenRoles(out) }
@@ -76,3 +82,12 @@ function bsPenSummer(u,t,rep){ const L=u.pen&&u.pen[t]; if(!L)return; const rng=
 function bsPenBank(u,sea){ if(!u.pen||!sea)return; NAMES.forEach(t=>{ const S0=(typeof bsUse==="function"&&bsUse(sea)&&bsUse(sea).s&&bsUse(sea).s[t])||{};
   (u.pen[t]||[]).forEach(p=>{ const s=S0[p.n]; if(!s||p._banked===sea.year)return; const c=p.car=p.car||{yrs:0,g:0,outs:0,er:0,k:0,bb:0,sv:0,hld:0};
     c.yrs++; ["g","outs","er","k","bb","sv","hld"].forEach(k=>c[k]=(c[k]||0)+(s[k]||0)); p.last={g:s.g,outs:s.outs,er:s.er,sv:s.sv,hld:s.hld}; p._banked=sea.year }) }) }
+
+/* round 120 (testers: the six had no page and no row in the season's stats): a pen man as the screens read a player:
+   this season's line (his relief line, in the pitchers' columns), his career the same way, never written back */
+function bsPenLine(s){ s=s||{}; return {g:s.g||0,gs:0,ip:s.outs||0,er:s.er||0,k:s.k||0,bb:s.bb||0,w:s.w||0,l:s.l||0,sv:s.sv||0} }
+function bsPenView(t,p){ const s=(typeof bsRelief==="function"?bsRelief(t):{})[p.n], c=p.car||{};
+  return Object.assign({},p,{p:"RP",st2:bsPenLine(s),car:c.yrs?Object.assign(bsPenLine(c),{yrs:c.yrs}):null,hist:[]}) }
+function sportFindPl(team,name){ const at=t=>{ const L=bsPenOf(t)||[], p=L.find(x=>x&&x.n===name); return p?{p:bsPenView(t,p),team:t,i:-1,pen:true}:null };
+  return at(team)||NAMES.map(at).find(Boolean)||null }
+function sportExtraStatRows(t){ return (bsPenOf(t)||[]).filter(Boolean).map(p=>{ const v=bsPenView(t,p); return {p:v,i:-1,pos:"RP",st:v.st2} }) }

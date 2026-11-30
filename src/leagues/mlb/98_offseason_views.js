@@ -273,6 +273,15 @@ function offseasonScreen(){
       <button class="promo" data-resign="${i}" aria-pressed="${on}" title="${on?"Tap to let him go":"Tap to re-sign him"}">${on?"Re-signing":"Letting go"}</button></div>
       <div class="cdesc">Asking $${a.sal.toFixed(1)}M a year for ${a.yrs} year${a.yrs===1?"":"s"}${
         p.age>=31?" &middot; on the wrong side of thirty":""}.</div>${staffTag(i)}</div>`}).join("");
+  // round 120 (testers: the six behind the closer couldn't be kept or let go): the bullpen's deals that end
+  const PEN=(U.pen&&U.pen[S.myTeam]||[]).filter(p=>p&&p.k&&p.k.yrs<=1);
+  if(PEN.length){ P.pen=P.pen||{};
+    h+=`<div class="divhead">The bullpen's deals that end</div><div class="note">The six behind your closer and set-up man. Keep a man and he signs again at his ask; let him go and a young arm from your farm takes his place. Their pay is near the minimum.</div>`;
+    h+=PEN.map(p=>{ const on=p.n in P.pen?!!P.pen[p.n]:bsPenStaffKeep(p), rp=bsPenRetireP(p.age+1), ask=bsPenAsk(p.r,p.age+1);
+      return `<div class="cand ${on?'on':''}"><div class="candtop"><div><div class="fname">${plLink(S.myTeam,p.n)} <span class="dpos">RP</span></div>
+        <div class="fnote">${esc(BS26_ROLE[p.role]||p.role)} &middot; age ${p.age+1} next season &middot; rated ${p.r}</div></div>
+        <button class="promo" data-penkeep="${esc(p.n)}" data-v="${on?0:1}" aria-pressed="${on}">${on?"Keeping":"Letting go"}</button></div>
+        <div class="cdesc">Asking $${ask.toFixed(2)}M${rp?` &middot; <b>${Math.round(rp*100)}% likely to retire this summer</b> whatever you decide`:""}.</div></div>` }).join("") }
   h+=`<div class="grouphead">${n(2)}. Free agency</div>`;
   const FA=LEAGUE.offseason.faStyles;
   h+=Object.keys(FA).map(k=>`<div class="opt ${P.fa===k?'on':''}" data-fa="${k}">
@@ -305,6 +314,7 @@ Object.assign(LEAGUE.ui,{
   bindOffseason(){
     if(S.off&&S.off.dn&&dnOn()){ bindDraftNight(); return }
     bindDraftSection();
+    document.querySelectorAll("[data-penkeep]").forEach(b=>b.onclick=()=>{ const P=S.off.picks; P.pen=Object.assign({},P.pen||{},{[b.dataset.penkeep]:+b.dataset.v}); save(); render() });   // round 120
     document.querySelectorAll("[data-resign]").forEach(b=>b.onclick=()=>{
       const i=+b.dataset.resign; S.off.picks.resign[i]=!S.off.picks.resign[i]; save(); render();});
     document.querySelectorAll("[data-fa]").forEach(b=>b.onclick=()=>{

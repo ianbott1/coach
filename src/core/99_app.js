@@ -2114,7 +2114,8 @@ let teamTab="overview", rosterSort={g:null,c:-1,dir:-1};
    (the columns a hitter and a pitcher keep differ); tap a heading to sort by it, again to flip the order. */
 function rosterStatsHTML(t){
   const R=(SEA.roster&&SEA.roster[t])||[], groups=[];
-  R.forEach((p,i)=>{ if(!p)return; const pos=p.p||POS[i%POS.length].p, cols=statCols(pos), key=cols.map(c=>c[0]).join("|")||"none";
+  // round 120: baseball's bullpen six as rows too (testers: a third of the innings missing from the table)
+  R.concat(typeof sportExtraStatRows==="function"?sportExtraStatRows(t).map(x=>x.p):[]).forEach((p,i0)=>{ const i=i0<R.length?i0:-1; if(!p)return; const pos=p.p||POS[i%POS.length].p, cols=statCols(pos), key=cols.map(c=>c[0]).join("|")||"none";
     let G=groups.find(x=>x.key===key); if(!G){ G={key:key,cols:cols,rows:[]}; groups.push(G) }
     const st=p.st2||blankStats(pos); G.rows.push({p:p,i:i,pos:pos,st:st,v:[p.r,st.g||0].concat(cols.map(c=>{ const x=c[1](Object.assign({g:0},st)); const n=parseFloat(String(x).replace(/^\./,"0.")); return isNaN(n)?x:n })),txt:[String(p.r),String(st.g||0)].concat(cols.map(c=>String(c[1](Object.assign({g:0},st)))))}) });
   return `<div class="grouphead">Season stats &middot; tap a heading to sort</div>`+groups.map(G=>{

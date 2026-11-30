@@ -63,7 +63,7 @@ function blankTeamLine(){return {h:0,hr:0,bb:0,k:0,lob:0,e:0}}
 /* ============ box scores ============ */
 const HIT_KEYS=["ab","h","hr","rbi","r","bb","sb"], PIT_KEYS=["gs","ip","er","k","bb","w","l","sv"];
 const STAT_KEYS={C:HIT_KEYS,"1B":HIT_KEYS,"2B":HIT_KEYS,"3B":HIT_KEYS,SS:HIT_KEYS,LF:HIT_KEYS,CF:HIT_KEYS,RF:HIT_KEYS,DH:HIT_KEYS,
-  SP:PIT_KEYS,SP2:PIT_KEYS,SP3:PIT_KEYS,CL:PIT_KEYS};
+  SP:PIT_KEYS,SP2:PIT_KEYS,SP3:PIT_KEYS,CL:PIT_KEYS,RP:PIT_KEYS};   // RP: the bullpen's six (round 120)
 function blankStats(pos){const o={g:0}; (STAT_KEYS[pos]||[]).forEach(k=>o[k]=0); return o}
 const isPitcher=p=>p==="SP"||p==="SP2"||p==="SP3"||p==="CL";
 /* one game's line, consistent with his rating and the score: a hitter's at-bats and hits; a starter's line on the days
@@ -145,7 +145,7 @@ const ATTRS={
   desc:{con:"singles, and fewer strikeouts",pow:"home runs and doubles",eye:"walks, and fewer strikeouts",spd:"steals and taking the extra base",
     fld:"outs on balls in play",arm:"throwing out base stealers",stf:"strikeouts",ctl:"fewer walks",sta:"batters faced before he tires"},
   band:{con:"t",pow:"t",eye:"m",spd:"p",fld:"t",arm:"p",stf:"p",ctl:"m",sta:"p"},
-  group:p=>/^(SP|CL)/.test(p)?"P":p==="C"?"C":p==="DH"?"DH":/^(LF|CF|RF)$/.test(p)?"OF":"IF",
+  group:p=>/^(SP|CL|RP)/.test(p)?"P":p==="C"?"C":p==="DH"?"DH":/^(LF|CF|RF)$/.test(p)?"OF":"IF",
   /* weights by run value (round 87), measured on the engine's own dice (one attribute up three points, nothing taken
      away, nine hitters or one starter, 10,000 games: scratch marg.js): a point of Power is worth 0.42 of a hitter's
      edge, Contact 0.28, Eye 0.25, Fielding 0.045, Speed next to nothing (a steal is a step: few points cross one); a
