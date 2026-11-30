@@ -27,7 +27,7 @@ Staged (Claude's plan, Nov 28):
   together (the design in ARCHITECTURE, round 116): its own round, engine 30.
 - Round 117 (done Nov 29): soccer, 24 four deep, the formation's eleven by name, changes man for man, names by origin
   by tier (engine 30).
-- Round 118 (engine 31, Ian Nov 29: "Six real relievers"): baseball's six invented relief arms become the club's own
+- Round 118 (done Nov 30; engine 31, Ian Nov 29: "Six real relievers"): baseball's six invented relief arms become the club's own
   men (names by origin, ages, contracts, development, careers); not yet in free agency, trades or the payroll's budget.
 - Round 119: football (53, college by measurement): new units (TE, interior line, K/P and more).
 Each round ships on its own with its sport on a new engine and the others unchanged.
