@@ -28,7 +28,14 @@ function offseason(f,team,seed,strategy){
 // eight basketball programs (round 49): with three, chasing the best read +4.8 a spot by luck after surnames changed the
 // commit dice; eight read +2.3 (the round-48 build +1.8)
 // six football programs: with three, a sensible board's edge (~+1.5 a spot over nine) read -0.9 or +0.1 by luck (Nov 2026)
-for(const [f,teams] of [['football-coach.html',['Iowa State','Alabama','Toledo','Rice','Oregon','Kansas']],['basketball-coach.html',['Butler','Duke','Drake','Kansas','Vermont','Iowa State','Creighton','Villanova']]]){
+// round 119: each game in its own process (the pages a run loads aren't all given back: forty-man college football then
+// college basketball ran out of memory at 4 GB in one process)
+const ONLY=process.argv[2];
+if(!ONLY){ const cp=require('child_process'); let fails=0;
+  for(const g of ['football-coach.html','basketball-coach.html']){ const r=cp.spawnSync(process.execPath,[__filename,g],{encoding:'utf8',maxBuffer:64<<20});
+    process.stdout.write((r.stdout||'').split('\n').filter(l=>!/^(MATCH|MISMATCH)/.test(l)).join('\n')+'\n'); if(r.status!==0)fails++; if(r.stderr&&/heap|Error/.test(r.stderr))console.log('  FAIL '+g+': '+r.stderr.split('\n').find(l=>/heap|Error/.test(l))) }
+  console.log(fails?`MISMATCH ${fails} of 2 games failed`:'MATCH the recruiting board works and is fair (both games)'); process.exit(fails?1:0) }
+for(const [f,teams] of [['football-coach.html',['Iowa State','Alabama','Toledo','Rice','Oregon','Kansas']],['basketball-coach.html',['Butler','Duke','Drake','Kansas','Vermont','Iowa State','Creighton','Villanova']]].filter(x=>x[0]===ONLY)){
   const gain={best:[0,0],smart:[0,0],likely:[0,0]};
   for(const team of teams)for(const seed of [3,11]){
     const base=offseason(f,team,seed,'none');
