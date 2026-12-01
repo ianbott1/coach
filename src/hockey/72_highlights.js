@@ -256,7 +256,11 @@ const HL_SPORT=(function(){
      No game dice. */
   const HP_RATE={icing:0.35,off:0.3,hit:1.8,freeze:0.4,blk:1.15,wide:0.95};   // round 121: blocked and wide shot attempts a side in five minutes (NHL: about 14 and 11.5 a team a game)
   // a side's icings, offsides and hits in five minutes (NHL: about 4, 3.5, 22 a game); share of saves the goalie freezes
-  const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
+  /* round 122 (Ian: "do whatever is most realistic to view"): the skaters' shapes follow the puck over its last 1.6 s,
+   about 0.8 s behind it on average (10 samples, 0.72 s, before): a change of possession turns them round as skaters
+   turn, not in a snap they couldn't skate (sc-motion hockey 12.2% held back to 10.9%, band 12%) */
+const HP_WIN=Array.from({length:20},(_,q)=>q);
+const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
   const HP_POS=["the goalie","the defenceman","the defenceman","the centre","the left wing","the right wing"];
   // the six on the ice for a side and a shift (roster places, by slot: G, D, D, C, LW, RW), as the clips pick them
   function hpSix(L,d,sd,fL,dL,off){ const g=L.g, team=sd==="home"?g.home:g.away, R=(SEA.roster&&SEA.roster[team])||[], nP=POS.length, bk=i=>typeof BK==="function"?BK(i):i+nP;
@@ -442,7 +446,7 @@ const HL_SPORT=(function(){
       if(rt){ const fly=HP34()&&(TT[kk].k==="shot"||TT[kk].k==="ice"&&mm.end==="wide"), q=fly?TT[kk]:hpPuck(TT,kk,fq,msF), sh=hpShape(q.a,q.ay); /* round 121: nobody chases a shot in flight */ return {s:mm.side,A:sh.A.map(p=>toR(mm.side,p[0],p[1])),D:sh.D.map(p=>toR(mm.side,p[0],p[1]))} }
       const A=TT[kk], B=TT[Math.min(TT.length-1,kk+1)], uu=B.f>A.f?Math.max(0,Math.min(1,(fq-A.f)/(B.f-A.f))):1, tt=hlEase(Math.min(1,uu/0.6));
       const sh=hpShape(hlLerp(A.a,B.a,tt),hlLerp(A.ay,B.ay,tt)); return {s:mm.side,A:sh.A.map(p=>toR(mm.side,p[0],p[1])),D:sh.D.map(p=>toR(mm.side,p[0],p[1]))} };
-    const acc=[[],[]]; (rt?[0,1,2,3,4,5,6,7,8,9].map(q=>q*80/msF):HP2()?[0,0.0025,0.005,0.0075,0.01,0.0125,0.015,0.0175,0.02,0.0225]:[0,0.005,0.01,0.015]).forEach((dt,q)=>{ const w=HP2()?1:4-q, S=shapeAt(Math.max(0,f-dt)); [[S.s,S.A],[1-S.s,S.D]].forEach(([si,arr])=>arr.forEach((p,i)=>{ if(!acc[si][i])acc[si][i]=[0,0,0]; acc[si][i][0]+=p[0]*w; acc[si][i][1]+=p[1]*w; acc[si][i][2]+=w })) });
+    const acc=[[],[]]; (rt?(HP34()?HP_WIN:[0,1,2,3,4,5,6,7,8,9]).map(q=>q*80/msF):HP2()?[0,0.0025,0.005,0.0075,0.01,0.0125,0.015,0.0175,0.02,0.0225]:[0,0.005,0.01,0.015]).forEach((dt,q)=>{ const w=HP2()?1:4-q, S=shapeAt(Math.max(0,f-dt)); [[S.s,S.A],[1-S.s,S.D]].forEach(([si,arr])=>arr.forEach((p,i)=>{ if(!acc[si][i])acc[si][i]=[0,0,0]; acc[si][i][0]+=p[0]*w; acc[si][i][1]+=p[1]*w; acc[si][i][2]+=w })) });
     let pos=[0,1].map(si=>acc[si].map(o=>[o[0]/o[2],o[1]/o[2]]));
     // round 111: skaters never stand still: each loops round his spot on the game's clock (about 2 m/s; a frozen frame is still)
     // round 121 (Ian: "they aren't really using the perimeter or edges of the rink"; no repeating loops): engine 34 and on,
