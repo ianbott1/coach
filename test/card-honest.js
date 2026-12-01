@@ -12,6 +12,7 @@ const {chromium}=require('playwright');
         if(!s.on)break; if(s.k){ await p.waitForTimeout(760); const bs=await p.$$('[data-call]'); const pick=bs[(k++)%bs.length]; chosen.push((await pick.innerText()).split('\n')[0].trim().toLowerCase()); await pick.click(); await p.waitForTimeout(120); continue }
         await p.waitForTimeout(60) }
       await p.waitForTimeout(400);
+      await p.evaluate(()=>document.querySelectorAll('details.readmore').forEach(d=>d.open=true));   // round 120: the reasons sit behind Why
       const m=[...(await p.evaluate(()=>document.body.innerText)).matchAll(/[Yy]ou chose "([^"]+)"/g)].map(x=>x[1].toLowerCase()); said+=m.length;
       m.forEach(x=>{ if(!chosen.some(c=>c.indexOf(x)>=0||x.indexOf(c.replace(/^keep (your setup|it): /,''))>=0)){ bad++; console.log(`  FAIL ${F} game ${g+1}: the card says "${x}", tapped ${JSON.stringify(chosen)}`) } });
       await p.evaluate(()=>{flash=null; render()}); await p.waitForTimeout(150) }
