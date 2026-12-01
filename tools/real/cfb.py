@@ -15,6 +15,7 @@ he plays for and his class (seniors start). There is no recruiting data here: a 
   python3 tools/real/cfb.py DATA_DIR
 """
 import csv, sys, json, re, collections, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from common import avoid, LEGENDS
 
 D = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/data/cfb'
 HERE = os.path.dirname(__file__)
@@ -152,9 +153,12 @@ rank = {}
 for P in POS:
     L = sorted([m for t in TEAMS for m in slots[t][P]], key=lambda m: -m['q'])
     for i, m in enumerate(L): rank[(P, m['id'])] = i
+# round 126: real players' names, so no invented name is one (core 21_real realTaken)
+nm_all = {x['first_name'] + ' ' + x['last_name'] for x in csv.DictReader(open(os.path.join(D, 'rosters_2026.csv')))}
 data = {'eng': 38, 'v': 1, 'season': 2026, 'college': 1, 'tier': 1,
         'src': 'cfbfastR-data: 2026 rosters; play-by-play player stats 2023-2025, and 2026 so far for how good he is now',
         'n': {P: sum(len(slots[t][P]) for t in TEAMS) for P in POS}, 'clubs': {}}
+data['avoid'] = avoid(nm_all | set(LEGENDS['football']))
 for t in TEAMS:
     C = []
     for P in POS:

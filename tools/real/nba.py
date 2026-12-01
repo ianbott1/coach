@@ -10,6 +10,7 @@ and writes src/leagues/nba/15_real.js in the shape core 21_real reads.
   python3 tools/real/nba.py DATA_DIR
 """
 import csv, sys, json, math, collections, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from common import avoid, LEGENDS
 
 D = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/data/nba'
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'leagues', 'nba', '15_real.js')
@@ -109,8 +110,14 @@ rank = {}
 for P in POS:
     L = sorted([m for t in TEAMS for m in slots[t][P]], key=lambda m: -m['q'])
     for i, m in enumerate(L): rank[(P, m['id'])] = i
+# round 126: real players' names, so no invented name is one (core 21_real realTaken)
+nm_all = {x['display_name'] for x in csv.DictReader(open(os.path.join(D, 'rosters_2027.csv')))} | {n for m in [] for n in m}
+for S in range(2021, NOW + 1):
+    fn = os.path.join(D, 'pss_%d.csv' % S)
+    if os.path.exists(fn): nm_all |= {r['athlete_display_name'] for r in csv.DictReader(open(fn))}
 data = {'eng': 36, 'v': 1, 'season': 2026, 'src': 'sportsdataverse-data (ESPN): 2026-27 rosters; seasons 2020-21 to 2025-26, and 2026-27 so far for how good he is now',
         'n': {P: sum(len(slots[t][P]) for t in TEAMS) for P in POS}, 'clubs': {}}
+data['avoid'] = avoid(nm_all | set(LEGENDS['basketball']))
 for t in TEAMS:
     C = []
     for P in POS:

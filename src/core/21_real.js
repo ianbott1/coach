@@ -14,7 +14,15 @@ const REAL_V=36;
 function realOn(u){ return typeof REAL_DATA!=="undefined"&&!!REAL_DATA&&!!u&&u.engV>=Math.max(REAL_V,REAL_DATA.eng||REAL_V) }   // a league's own first engine (REAL_DATA.eng): one added later never changes a career made before it
 /* his invented name: from his birth country's names where the league has names by origin and the data knows the
    country (e[5]), otherwise the league's own lists; seeded by his id, so the same in every career */
-function realManName(rg,e){ const c=e[5];
+/* round 126: never a real man's name. REAL_DATA.avoid holds the league's real players' names (every man in the data,
+   past and present, and a short list of the sport's greats), hashed (strHash after realFold); an invented name that is
+   one of them is drawn again */
+const realFold=n=>String(n||"").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/\s+/).filter(Boolean).join(" ");
+let REAL_AV=null;
+function realTaken(n){ if(typeof REAL_DATA==="undefined"||!REAL_DATA||!REAL_DATA.avoid)return false;
+  if(!REAL_AV)REAL_AV=new Set(REAL_DATA.avoid.split(",")); return REAL_AV.has(strHash(realFold(n)).toString(36)) }
+function realManName(rg,e){ for(let k=0;k<30;k++){ const n=realManName1(rg,e); if(!realTaken(n)&&!(typeof natReal==="function"&&natReal(n)))return n } return realManName1(rg,e) }
+function realManName1(rg,e){ const c=e[5];
   if(c&&typeof natOn==="function"&&natOn()&&typeof natPoolsOf==="function"){ const P=natPoolsOf(c);
     if(P&&P.length){ const pk=P[rg.int(P.length)];
       if(pk==="home"){ const f=rg.pick(PNAMES_F), l=rg.pick(PNAMES_L); return f+" "+wideLast(f,l,PNAMES_L) }   // the game's own lists (basketball's Americans)
@@ -27,7 +35,8 @@ function realRosters(u){ if(!realOn(u))return false;
   // by depth, starters' ratings to the real starters and so on: without numbers for the line or the front seven, a
   // school's four men there read alike, and pooled they'd lose the gap between a starter and his backup
   const tier=!!D.tier, key=(P,d)=>tier?P*16+d:P, pool={};
-  teams.forEach(t=>(u.roster[t]||[]).forEach((p,i)=>{ if(p){ const k=key(i%PL,Math.floor(i/PL)); (pool[k]=pool[k]||[]).push(p.r) } }));
+  // only the clubs the data covers (soccer: the Premier League's twenty; the pyramid below keeps its generated men)
+  teams.forEach(t=>{ if(!D.clubs[t])return; (u.roster[t]||[]).forEach((p,i)=>{ if(p){ const k=key(i%PL,Math.floor(i/PL)); (pool[k]=pool[k]||[]).push(p.r) } }) });
   Object.values(pool).forEach(a=>a.sort((x,y)=>y-x));
   // the real men at each spot (and depth), best first by the data's rank: the k-th takes the k-th rating
   const rk={}; teams.forEach(t=>{ const per=POS.map(()=>[]); (D.clubs[t]||[]).forEach(e=>per[e[0]].push(e)); per.forEach((L,P)=>L.forEach((e,d)=>{ (rk[key(P,d)]=rk[key(P,d)]||[]).push(e) })) });
@@ -46,18 +55,22 @@ function realRosters(u){ if(!realOn(u))return false;
       if(p.k&&typeof REAL_K==="function")p.k=REAL_K(p,pos,age);   // the league's contract for him at his real rating
       // his real seasons, in the game's stat keys
       const keys=STAT_KEYS[pos]||[], car=blankStats(pos); car.yrs=0;
-      p.hist=(e[4]||[]).map(h=>{ const s={g:h[2]||0}; keys.forEach((k,j)=>{ if(h[3+j]!=null)s[k]=h[3+j] }); Object.keys(s).forEach(k=>{ car[k]=(car[k]||0)+s[k] }); car.yrs++; return {y:h[0],t:teams[h[1]]||t,p:pos,s:s} });
+      p.hist=(e[4]||[]).map(h=>{ const s={g:h[2]||0}; keys.forEach((k,j)=>{ if(h[3+j]!=null)s[k]=h[3+j] }); Object.keys(s).forEach(k=>{ car[k]=(car[k]||0)+s[k] }); car.yrs++; return {y:h[0],t:h[1]>=0?(D.names?D.names[h[1]]:teams[h[1]])||t:"elsewhere",p:pos,s:s} });
       if(car.yrs)p.car=car; else { delete p.car; p.hist=[] }
       R[slot]=p }) });
     // no surname twice: the real men first, so a generated man is the one renamed (a real man's name is the same in every
     // career); a repeat renamed from his own country's names where the league has them
     const ord=R.filter(p=>p&&p.rid).sort((a,b)=>a.rid<b.rid?-1:a.rid>b.rid?1:0).concat(R.filter(p=>p&&!p.rid));   // real men in id order: a clash between two resolves the same way in every career
-    if(typeof natOn==='function'&&natOn()&&typeof natDistinct==='function')natDistinct(ord); distinctSurnames(ord) });
+    if(typeof natOn==='function'&&natOn()&&typeof natDistinct==='function')natDistinct(ord); distinctSurnames(ord);
+    // a surname changed there can land on a real man's name: another surname from the wide list, by hash, kept distinct
+    const pool=(typeof widePool==="function"&&widePool())||[], seen=new Set(R.filter(Boolean).map(p=>p.n.slice(p.n.indexOf(" ")+1)));
+    ord.forEach(p=>{ if(!p.rid||!realTaken(p.n)||!pool.length)return; const f=p.n.slice(0,p.n.indexOf(" ")+1), h=strHash(p.rid);
+      for(let k=0;k<pool.length;k++){ const l=pool[(h+k)%pool.length]; if(!seen.has(l)&&!realTaken(f+l)){ seen.add(l); p.n=f+l; break } } }) });
   // the generated men left at each spot (a club without enough real men there) take the ratings left over, in their own
   // order, so each spot carries exactly the generated league's ratings
   Object.keys(pool).forEach(k=>{ const a=pool[k], used=Math.min((rk[k]||[]).length,a.length), rest=a.slice(used), G=[], P=tier?Math.floor(k/16):+k, d=tier?k%16:-1;
-    teams.forEach(t=>(u.roster[t]||[]).forEach((p,i)=>{ if(p&&i%PL===P&&!p.rid&&(d<0||Math.floor(i/PL)===d))G.push(p) }));
+    teams.forEach(t=>{ if(!D.clubs[t])return; (u.roster[t]||[]).forEach((p,i)=>{ if(p&&i%PL===P&&!p.rid&&(d<0||Math.floor(i/PL)===d))G.push(p) }) });
     G.sort((a,b)=>b.r-a.r).forEach((p,j)=>{ if(j<rest.length){ p.r=rest[j]; p.pot=Math.max(p.pot,p.r); if(p.k&&typeof REAL_K==="function")p.k=REAL_K(p,p.p,p.age) } }) });
-  if(typeof REAL_FIT==="function")teams.forEach(t=>REAL_FIT(u.roster[t]));   // a league's own after-step (pro football: nobody over the cap)
+  if(typeof REAL_FIT==="function")teams.forEach(t=>{ if(D.clubs[t])REAL_FIT(u.roster[t]) });   // a league's own after-step (pro football: nobody over the cap)
   u.real=D.season;   // the real season the league was modelled on
   return true }

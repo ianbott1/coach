@@ -14,6 +14,7 @@ read from the program he chose.
   python3 tools/real/ncaab.py DATA_DIR
 """
 import csv, sys, json, re, collections, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from common import avoid, LEGENDS
 
 D = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/data/mbb'
 HERE = os.path.dirname(__file__)
@@ -119,9 +120,12 @@ rank = {}
 for P in POS:
     L = sorted([m for t in TEAMS for m in slots[t][P]], key=lambda m: -m['q'])
     for i, m in enumerate(L): rank[(P, m['id'])] = i
+# round 126: real players' names, so no invented name is one (core 21_real realTaken)
+nm_all = {x['display_name'] for x in csv.DictReader(open(os.path.join(D, 'rosters_2027.csv')))}
 data = {'eng': 38, 'v': 1, 'season': 2026, 'college': 1, 'tier': 1,
         'src': 'sportsdataverse-data (ESPN): 2026-27 rosters; seasons 2023-24 to 2025-26, and 2026-27 so far for how good he is now',
         'n': {P: sum(len(slots[t][P]) for t in TEAMS) for P in POS}, 'clubs': {}}
+data['avoid'] = avoid(nm_all | set(LEGENDS['basketball']))
 for t in TEAMS:
     C = []
     for P in POS:

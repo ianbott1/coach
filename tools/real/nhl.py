@@ -14,6 +14,7 @@ and writes src/leagues/nhl/15_real.js.
   python3 tools/real/nhl.py DATA_DIR
 """
 import csv, sys, json, math, collections, os, datetime
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from common import avoid, LEGENDS
 
 D = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/data/nhl'
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'leagues', 'nhl', '15_real.js')
@@ -133,9 +134,12 @@ rank = {}
 for P in POS:
     L = sorted([m for t in TEAMS for m in slots[t][P]], key=lambda m: -m['q'])
     for i, m in enumerate(L): rank[(P, m['id'])] = i
+# round 126: real players' names, so no invented name is one (core 21_real realTaken)
+nm_all = {x['full_name'] for x in last.values()} | {b['first_name'] + ' ' + b['last_name'] for b in births.values()}
 data = {'eng': 37, 'v': 1, 'season': 2026,
         'src': 'sportsdataverse-data (NHL game rosters 2026-27; box scores 2021-22 to 2025-26, and 2026-27 so far for how good he is now); tidytuesday 2024-01-09 (birth dates, countries)',
         'n': {P: sum(len(slots[t][P]) for t in TEAMS) for P in POS}, 'clubs': {}}
+data['avoid'] = avoid(nm_all | set(LEGENDS['hockey']))
 for t in TEAMS:
     C = []
     for P in POS:

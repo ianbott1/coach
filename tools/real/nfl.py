@@ -18,6 +18,7 @@ ranks (core 21_real), so the league's spread is the calibrated one and who is go
   python3 tools/real/nfl.py DATA_DIR      (DATA_DIR holds the four csv files)
 """
 import csv, sys, json, math, collections, datetime, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from common import avoid, LEGENDS
 
 D = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/data/nfl'
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'leagues', 'nfl', '15_real.js')
@@ -182,7 +183,10 @@ for P in POS:
     L = [m for t in TEAMS for m in slots[t][P]]
     L.sort(key=lambda m: -m['q'])
     for i, m in enumerate(L): rank[(P, m['id'])] = i
+# round 126: real players' names, so no invented name is one (core 21_real realTaken)
+nm_all = {x['full_name'] for x in csv.DictReader(open(os.path.join(D, 'roster_2026.csv')))} | {r['player_display_name'] for r in csv.DictReader(open(os.path.join(D, 'pss.csv')))}
 data = {'eng': 36, 'v': 2, 'season': 2026, 'src': 'nflverse-data (rosters 2026 to week 12; player stats 2020-2025, and 2026 so far for how good he is now)', 'n': {}, 'clubs': {}}
+data['avoid'] = avoid(nm_all | set(LEGENDS['football']))
 for P in POS: data['n'][P] = sum(len(slots[t][P]) for t in TEAMS)
 for t in TEAMS:
     C = []

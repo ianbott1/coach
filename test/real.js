@@ -9,9 +9,9 @@
 const path=require('path'), {load}=require('./harness.js');
 const file=process.argv[2]||path.join(__dirname,'..','dist','football-coach-pro.html');
 let bad=0; const ok=(c,m)=>{ console.log((c?'  ok   ':'  FAIL ')+m); if(!c)bad++ };
-const ex=['newUniverse','POS','LEAGUE','REAL_DATA','STAT_KEYS','ENGINE_V','natPoolsOf','NAT_POOLS','PNAMES_L'];
+const ex=['newUniverse','POS','LEAGUE','REAL_DATA','STAT_KEYS','ENGINE_V','natPoolsOf','NAT_POOLS','PNAMES_L','strHash','realFold'];
 const g=load({file,expose:ex});
-const T=g.LEAGUE.teams.map(t=>t[0]), PL=g.POS.length, D=g.REAL_DATA;
+const D=g.REAL_DATA, T=g.LEAGUE.teams.map(t=>t[0]).filter(t=>D.clubs[t]), PL=g.POS.length;   // the clubs the data covers
 const u=g.newUniverse(4242), u2=g.newUniverse(77);
 ok(u.engV>=36&&u.real===D.season&&D.season>=2025,`a new career is on engine ${u.engV}, modelled on the ${u.real} season`);
 // the real men, by spot
@@ -40,11 +40,14 @@ ok(!spBad,`each spot carries the generated league's ratings, every depth togethe
 const ids=U=>{ const o={}; T.forEach(t=>U.roster[t].forEach(p=>{ if(p&&p.rid)o[p.rid]=p.n })); return o }, I1=ids(u), I2=ids(u2), both=Object.keys(I1).filter(k=>k in I2);
 const same=both.filter(k=>I1[k]===I2[k]).length;
 ok(both.length>=n*0.9&&same===both.length,`each real man has the same invented name in another career (${same} of ${both.length}; ${T.slice(0,3).map(t=>t+': '+(u.roster[t][0]||{}).n).join(', ')})`);
+// no invented name is a real man's (REAL_DATA.avoid: the league's real players and the sport's greats)
+if(D.avoid){ const AV=new Set(D.avoid.split(',')), hit=[]; T.forEach(t=>u.roster[t].forEach(p=>{ if(p&&p.rid&&AV.has(g.realFold?'' :'')){} if(p&&p.rid&&AV.has(g.strHash(g.realFold(p.n)).toString(36)))hit.push(p.n) }));
+  ok(!hit.length,`no invented name is a real player's (${AV.size} real names avoided; ${hit.length} hit${hit.length?': '+hit.slice(0,4).join(', '):''})`) }
 const dup=T.filter(t=>{ const L=u.roster[t].filter(Boolean).map(p=>p.n.split(' ').slice(1).join(' ')); return new Set(L).size!==L.length });
 ok(!dup.length,`no surname twice on a roster (${dup.length} clubs with one)`);
 // history against the data
 let hBad=0, hN=0, cBad=0; T.forEach(t=>(D.clubs[t]||[]).forEach(e=>{ const P=g.POS[e[0]].p, keys=g.STAT_KEYS[P]; const p=u.roster[t].find(x=>x&&x.rid===e[3]); if(!p)return;
-  (e[4]||[]).forEach((h,j)=>{ hN++; const H=p.hist[j]; if(!H||H.y!==h[0]||H.t!==T[h[1]]||H.s.g!==h[2]||keys.some((k,q)=>h[3+q]!=null&&H.s[k]!==h[3+q]))hBad++ });
+  (e[4]||[]).forEach((h,j)=>{ hN++; const H=p.hist[j]; if(!H||H.y!==h[0]||H.t!==(h[1]>=0?g.LEAGUE.teams.map(x=>x[0]).filter(x=>D.clubs[x])[h[1]]:'elsewhere')||H.s.g!==h[2]||keys.some((k,q)=>h[3+q]!=null&&H.s[k]!==h[3+q]))hBad++ });
   if(p.car){ const sum=k=>p.hist.reduce((s,H)=>s+(H.s[k]||0),0); if(p.car.yrs!==p.hist.length||p.car.g!==sum('g')||keys.some(k=>(p.car[k]||0)!==sum(k)))cBad++ } }));
 ok(hN>0&&hBad===0&&cBad===0,`his history is his real seasons (${hN} seasons, ${hBad} differ from the data; ${cBad} careers not their seasons' sum)`);
 // names by origin, where the league has them: a man born abroad is named from his country (natOf reads it back)
