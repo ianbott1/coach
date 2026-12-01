@@ -266,7 +266,7 @@ const HL_SPORT=(function(){
     return {idx,an:hlNamed(team,idx)} }
   const hpWho=(S,s)=>S&&S.an&&S.an[s]?S.an[s][1]:HP_POS[s];
   // where the six stand for a puck at (a,y) in the frame of the side with it (0 its own end), the other side between it and its net
-  function hpShape(a,y,short){ const lane=v=>0.5+(v-0.5)*0.92;
+  function hpShape(a,y,short){ const lane=v=>0.5+(v-0.5)*(typeof ENGINE_V!=="undefined"&&ENGINE_V>=34?1.06:0.92);   // round 121: the wide men nearer the boards
     let A=[[0.08,0.5+(y-0.5)*0.1],[Math.max(0.06,a-0.2),lane(0.32)],[Math.max(0.06,a-0.18),lane(0.68)],[Math.min(0.9,a+0.03),0.5+(y-0.5)*0.45],[Math.min(0.92,a+0.07),lane(0.18+(y-0.5)*0.25)],[Math.min(0.92,a+0.07),lane(0.82+(y-0.5)*0.25)]];
     if(a>0.66){ A[1]=[0.67,lane(0.3)]; A[2]=[0.67,lane(0.7)]; A[3]=[0.8,0.5+(y-0.5)*0.35]; A[4]=[0.86,lane(0.22+(y-0.5)*0.4)]; A[5]=[0.86,lane(0.78+(y-0.5)*0.4)] }
     const d=Math.min(1,Math.max(0,(a-0.3)/0.5)), back=hlLerp(0.55,0.9,d);
@@ -433,7 +433,14 @@ const HL_SPORT=(function(){
     const acc=[[],[]]; (rt?[0,1,2,3,4,5,6,7,8,9].map(q=>q*80/msF):HP2()?[0,0.0025,0.005,0.0075,0.01,0.0125,0.015,0.0175,0.02,0.0225]:[0,0.005,0.01,0.015]).forEach((dt,q)=>{ const w=HP2()?1:4-q, S=shapeAt(Math.max(0,f-dt)); [[S.s,S.A],[1-S.s,S.D]].forEach(([si,arr])=>arr.forEach((p,i)=>{ if(!acc[si][i])acc[si][i]=[0,0,0]; acc[si][i][0]+=p[0]*w; acc[si][i][1]+=p[1]*w; acc[si][i][2]+=w })) });
     let pos=[0,1].map(si=>acc[si].map(o=>[o[0]/o[2],o[1]/o[2]]));
     // round 111: skaters never stand still: each loops round his spot on the game's clock (about 2 m/s; a frozen frame is still)
-    if(rt){ const gs=(d.seg*5+f*5)*60; pos=pos.map((A,si)=>A.map((q,i)=>i===0?q:[q[0]+Math.sin(gs*0.75+i*2.1+si*1.3)*0.04,q[1]+Math.sin(gs*1.1+i*1.7+si*0.7)*0.075])) }
+    // round 121 (Ian: "they aren't really using the perimeter or edges of the rink"; no repeating loops): engine 34 and on,
+    // each skater moves between points of his own, a new one every second or two (hockey's pace), and the wingers' and
+    // the D's points lean out to the boards; eased, seeded by the man and the moment, never the same figure twice
+    if(rt&&typeof ENGINE_V!=="undefined"&&ENGINE_V>=34){ const gs=(d.seg*5+f*5)*60, hz=(k,a,b)=>((strHash("hkw|"+a+"|"+b+"|"+k)>>>0)%2001)/1000-1;
+      pos=pos.map((A,si)=>A.map((q,i)=>{ if(i===0)return q; const per=1.1+((strHash("hkp|"+si+"|"+i)>>>0)%1400)/1000, t=gs/per+i*0.41+si*0.73, k=Math.floor(t), e=t-k, sm=e*e*(3-2*e);
+        const wx=hlLerp(hz(k,si,i),hz(k+1,si,i),sm)*0.05, wy0=hlLerp(hz(k+5003,si,i),hz(k+5004,si,i),sm)*0.08, out=q[1]<0.5?-1:1, board=(i===4||i===5||i===1||i===2)?Math.max(0,hz(k+911,si,i))*0.07*out:0;
+        return [q[0]+wx,Math.max(0.03,Math.min(0.97,q[1]+wy0+board))] })) }
+    else if(rt){ const gs=(d.seg*5+f*5)*60; pos=pos.map((A,si)=>A.map((q,i)=>i===0?q:[q[0]+Math.sin(gs*0.75+i*2.1+si*1.3)*0.04,q[1]+Math.sin(gs*1.1+i*1.7+si*0.7)*0.075])) }
     const [bx,by]=toR(s,pa,py);
     // a faceoff: both lines set at the dot, centres over the puck, wings on the hash marks, the D behind, until it's won
     if(k===0&&a.k==="faceoff"&&u<0.45){ const w=1-hlEase(u/0.45), a0=a.a, y0=a.ay, o=1-s;
