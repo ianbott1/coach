@@ -240,10 +240,13 @@ const HL_SPORT=(function(){
     // he runs, stops, reads, runs again, each man to his own timing, never the same loop twice. Speed is held by the
     // legs clamp below. Older seasons keep the drift they had.
     const R34=typeof ENGINE_V!=="undefined"&&ENGINE_V>=34, SPOTS=[[0.92,0.06],[0.92,0.94],[0.79,0.12],[0.79,0.88],[0.69,0.28],[0.69,0.72],[0.66,0.5],[0.83,0.37],[0.83,0.63],[0.91,0.4],[0.91,0.6],[0.75,0.5],[0.87,0.2],[0.87,0.8]];
-    const route=i=>{ const rq=mulberry32((seed^Math.imul(i+1,0x9E3779B1))>>>0), n=2+Math.floor(rq()*2), W=[SET[i]];
-      for(let k=0;k<n;k++){ const c=W[W.length-1], near=SPOTS.map((q,z)=>[Math.hypot((q[0]-c[0])*28,(q[1]-c[1])*15),z]).filter(x=>x[0]>2).sort((a,b)=>a[0]-b[0]).slice(0,5); W.push(SPOTS[near[Math.floor(rq()*near.length)][1]]) }   // the next spot one of the five nearest: a cut, not a sprint across the floor
-      return {W,off:rq()*0.5,mv:0.55+rq()*0.25} };
-    const RT=R34?(pbDraw._rt&&pbDraw._rt.k===seed?pbDraw._rt.r:(pbDraw._rt={k:seed,r:[0,1,2,3,4].map(route)}).r):null;
+    // the five routes made together: at each step a man's next spot is one of the five nearest to him (a cut, not a sprint
+    // across the floor) that no team-mate is heading for at that step (they kept arriving on top of each other)
+    const routes=()=>{ const R=[0,1,2,3,4].map(i=>{ const rq=mulberry32((seed^Math.imul(i+1,0x9E3779B1))>>>0); return {rq,W:[SET[i]],n:2+Math.floor(rq()*2),off:rq()*0.5,mv:0.55+rq()*0.25} });
+      for(let k=0;k<3;k++){ const used=new Set(); R.forEach(r=>{ if(k>=r.n)return; const c=r.W[r.W.length-1], near=SPOTS.map((q,z)=>[Math.hypot((q[0]-c[0])*28,(q[1]-c[1])*15),z]).filter(x=>x[0]>2&&!used.has(x[1])).sort((a,b)=>a[0]-b[0]).slice(0,5);
+        const z=near.length?near[Math.floor(r.rq()*near.length)][1]:null; if(z==null)return; used.add(z); r.W.push(SPOTS[z]) }) }
+      return R.map(r=>({W:r.W,off:r.off,mv:r.mv})) };
+    const RT=R34?(pbDraw._rt&&pbDraw._rt.k===seed?pbDraw._rt.r:(pbDraw._rt={k:seed,r:routes()}).r):null;
     const along=(i,uu)=>{ const r=RT[i], n=r.W.length-1, s0=Math.max(0,Math.min(0.9999,(uu-tb)/(1-tb)*(1+r.off)-r.off*0.5)); if(s0<=0)return r.W[0];
       const k=Math.min(n-1,Math.floor(s0*n)), ph=s0*n-k, e=ph<r.mv?hlEase(ph/r.mv):1, a=r.W[k], b=r.W[k+1]; return [hlLerp(a[0],b[0],e),hlLerp(a[1],b[1],e)] };
     let att=SET.map((p,i)=>{ const s=sway(i); if(R34){ const q=along(i,u); return [Math.min(0.95,q[0]+s[0]*0.4),Math.max(0.03,Math.min(0.97,q[1]+s[1]*0.4))] }
