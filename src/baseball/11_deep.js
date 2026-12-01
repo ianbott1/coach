@@ -49,7 +49,10 @@ function bsMakePen(u,t,year,fromCorps){ const rng=bsPenRng(t+"|"+year), taken=ne
 /* the six in their roles: the best the second set-up man, the best left-hander the lefty specialist, the least the
    mop-up man, the rest in the middle */
 function bsPenRoles(L){ const o=L.filter(Boolean).slice().sort((a,b)=>b.r-a.r||(a.n<b.n?-1:1)), out=[]; if(!o.length)return L;
-  const su2=o.shift(); su2.role="su2"; out.push(su2);
+  // round 120 (bs-squad: two lefties throwing right on the wider names): the best arm is the set-up man unless he's the
+  // only left-hander, who is kept for the lefty's job (engine 34)
+  const L1=o.filter(p=>bsThrows(p.n)==="L"), keepL=typeof ENGINE_NOW!=="undefined"&&ENGINE_NOW>=34&&L1.length===1&&o.length>1&&L1[0]===o[0];
+  const su2=keepL?o.splice(1,1)[0]:o.shift(); su2.role="su2"; out.push(su2);
   const li=o.findIndex(p=>bsThrows(p.n)==="L"), lefty=o.splice(li>=0?li:0,1)[0]; if(lefty){ lefty.role="lefty"; out.push(lefty) }
   const mop=o.length?o.pop():null; o.forEach(p=>{ p.role="mid"; out.push(p) }); if(mop){ mop.role="mop"; out.push(mop) }
   return out }

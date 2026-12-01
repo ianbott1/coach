@@ -1,5 +1,5 @@
 {
- "fp": "f8cf3965edc70816",
+ "fp": "135a1c5498b59e27",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -345,59 +345,64 @@
    "fp": "f8cf3965edc70816",
    "from": "6e71e42201dc38f9",
    "note": "round 120 final: engine 34"
+  },
+  {
+   "fp": "135a1c5498b59e27",
+   "from": "f8cf3965edc70816",
+   "note": "round 120 final: engine 34, the only lefty kept for the lefty's job"
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "ff8a87fb1479cb79",
-    "post": "e8f367770fc28f07",
-    "champion": "Sacramento",
-    "rec": "84262e2294935335",
-    "poll": "c1f61c87fc8b31a2",
-    "heis": "6240a7ca283936dd",
-    "history": "958f4ad6c9bba926",
-    "universe": "16be45174f9c02ff",
-    "screens": "a7fb48a9204e6dd8"
+    "games": "e0ea328e0fed220b",
+    "post": "cc318e2110abd868",
+    "champion": "Boston",
+    "rec": "d3d313dfe85b22c6",
+    "poll": "69a69905d0780ee3",
+    "heis": "486e4fbd1d2d35d8",
+    "history": "7e97edad1e4048b5",
+    "universe": "a79583c70861948f",
+    "screens": "9515e82c33b05cf9"
    },
    {
     "year": 2027,
-    "games": "88c995cbd860fbe1",
-    "post": "7f874e7fd344836f",
-    "champion": "Philadelphia",
-    "rec": "ea46c923d13b6ca1",
-    "poll": "a995f05f546a9279",
-    "heis": "6a98c746b675542d",
-    "history": "fc43de284383485f",
-    "universe": "2d27af54e6aca07f",
-    "screens": "90d26b02dfb439c6"
+    "games": "541dcf768001166e",
+    "post": "5fd4aba806ad9fb4",
+    "champion": "LA Dodgers",
+    "rec": "cb4edff6d67cfc77",
+    "poll": "15bd919684bd7071",
+    "heis": "2a56fb72517054f8",
+    "history": "377f5465825fdc2d",
+    "universe": "b0b252f05fd681cf",
+    "screens": "7e4c61ef30a8c4b4"
    }
   ],
   "Colorado#777": [
    {
     "year": 2026,
-    "games": "dac3d8e533ecbef8",
-    "post": "9ad6047d15da0581",
-    "champion": "Boston",
-    "rec": "dcb290f91cde0f6c",
-    "poll": "d2f8d9abf7fd7755",
-    "heis": "4e1280cd57f18675",
-    "history": "00619ff1e3214fca",
-    "universe": "4b1e64ee8b99c837",
-    "screens": "25baa0b6047d12af"
+    "games": "b2897422d54f6019",
+    "post": "edf119544653589e",
+    "champion": "Atlanta",
+    "rec": "e94559da214b3f65",
+    "poll": "758ccd01fcba59c5",
+    "heis": "765e9e23b8edf2e3",
+    "history": "a592dbfd18db690f",
+    "universe": "1305fc8158a41735",
+    "screens": "a7dcf2e9ffecaf94"
    },
    {
     "year": 2027,
-    "games": "9591529a6884ded0",
-    "post": "7280e3bb53b6125b",
-    "champion": "Kansas City",
-    "rec": "56c8c3a6a807e0b1",
-    "poll": "c15e334554592d4e",
-    "heis": "0accf09e0a2c3e93",
-    "history": "5fe42330496688c3",
-    "universe": "31c2a3d5bd1c4866",
-    "screens": "cd7dc0890aa6b238"
+    "games": "28ebda182f982e51",
+    "post": "4813a95eaca8931f",
+    "champion": "Seattle",
+    "rec": "878050f29f66b331",
+    "poll": "60129a25a312a3dd",
+    "heis": "a8a8ac9c45398e90",
+    "history": "84ecce8dc5d5fe5f",
+    "universe": "8ea5d7c7fa7e7771",
+    "screens": "302dec0e9a48948d"
    }
   ],
   "schedules#60": [
