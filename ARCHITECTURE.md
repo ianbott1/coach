@@ -604,6 +604,19 @@ Round 120: trust (Ian, Nov 30: "Yes let's focus on trust now"; from the round 11
   fumble the offence falls on shows in the play line (0.63 a team a game; the engine's fumbles are the lost ones); the
   receiver lights up only when the ball is thrown to him.
 - The roster's default heading is "First team and backups" (football, baseball, and older careers elsewhere).
+- Baseball: the best arm is the set-up man unless he's the club's only left-hander, kept for the lefty's job (engine 34;
+  on the wider names 2 of 30 clubs had a right-handed lefty specialist, bs-squad).
+- Suite (fast tier, run on this head; the run stopped at its two-hour limit after 54 passes): fixed on the way,
+  read-marks.js (it matched reads by order; a run's read took another's place: now by the call and the answer),
+  fb-squad.js (the new heading), the short goldens. Failing and not from this round: cfb-portal's signed 49.2% (band
+  50-85, 49.9% on round 119); polish.js (college basketball's 11th men with no rebound, college football's selection
+  show: both fail the same on round 119's pages); hl-hurt.js baseball (fails on round 119's pages). Failing on this
+  round's draws, measured not to be its changes: boxscores.js NBA assists leader 13.9 on two seasons (ten seasons: 11.6
+  on engine 34, 11.4 on 33; one season 15.4) and pro football's passing leader 4,139 (open since round 119: 4,244);
+  longrun --short soccer scoring late/early 1.1 (1.1 on engine 33 too, 0.92 on another seed); hl-hurt.js and
+  fb-live-names.js pro football (a clip drawn after the week turned uses that day's injuries: a man back from injury
+  named in the game he missed; pass at engine 33 by the draws, not by the code); fb-full.js college's go-for-it case
+  (no fourth down converted in this career's sample, so the "carried on after the call" check has nothing to read).
 - Tests: kept-plan-play.js (new, all seven: one press of PLAY with a kept plan starts the game, 14 of 14). engine-replay
   from round 119's build (3ee1819) added; the repository had been a shallow clone (14 of the old builds missing), now
   fetched whole: every old build MATCH.
