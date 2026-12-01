@@ -394,6 +394,15 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     const G=SC26.grp[u]; X.E[G]+=(scLegs0(c.ci)-X.E[G])*SC26.sh[u]; if(u===1)X.booked=0;
     X.slog.push([st.seg,u,c.out,c.in]); subMark(sd,G);
     (st.subEv=st.subEv||[]).push({side:sd,k:"sub",u:u,pin:c.nin,pout:c.nout}) };
+  // round 121 (Ian: "you can substitute anyone for anyone"; choose who comes off): your change by name, the man coming off
+  // and the man going on, both of the unit; the same bookkeeping as doSub30
+  const doSub30x=(sd,u,jin,jout)=>{ const X=st.S[sd], q=XI[sd].u[u], mi=q.m.find(x=>x.j===jin), mo=q.m.find(x=>x.j===jout); if(!mi||!mo)return;
+    X.on[u]=X.on[u].map(j=>j===jout?jin:j); X.off[u].push(jout); X.chg[u]++; X.subs++; if(st.seg!==SC26.ht)X.win[st.seg]=1;
+    const G=SC26.grp[u]; X.E[G]+=(scLegs0(mi.c)-X.E[G])*SC26.sh[u]; if(u===1)X.booked=0;
+    X.slog.push([st.seg,u,jout,jin]); subMark(sd,G);
+    (st.subEv=st.subEv||[]).push({side:sd,k:"sub",u:u,pin:mi.n,pout:mo.n}) };
+  st.actOk=(side,id)=>{ if(!XI||!D30||!humans[side]||st.done)return false; const [u,jin,jout]=String(id).slice(1).split(":").map(Number), X=st.S[side], q=XI[side].u[u];
+    return !!(q&&u>0&&X.subs<SC26.subs&&winAv(side)&&X.on[u].indexOf(jout)>=0&&X.on[u].indexOf(jin)<0&&X.off[u].indexOf(jin)<0&&q.m.some(x=>x.j===jin)) };
   // the computer's pick (and your assistant's): the line whose legs are lowest, unless the man behind is much worse
   const subPicks=(sd,n)=>{ const X=st.S[sd], Q=XI[sd];
     return [1,2,3,4,5].filter(u=>subAv(sd,u)).map(u=>{ const q=Q.u[u], c=D30?scSub30(q,X.on[u],X.off[u]):null, dq=D30?c.rin-c.rout:X.on[u]?q.s-q.b:q.b-q.s, legs=1-X.E[SC26.grp[u]];
@@ -616,6 +625,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     return subs.concat(apps) };
   st.act=function(side,id){ if(!XI||!humans[side]||st.done)return false; const X=st.S[side];
     if(id.indexOf("app:")===0){ const k=id.slice(4); if(!APPROACH[k]||X.app===k)return false; X.app=k; (st.subEv=st.subEv||[]).push({side:side,k:"shift",app:k}); return true }
+    if(id[0]==="s"&&id.indexOf(":")>0&&D30){ const [u,jin,jout]=id.slice(1).split(":").map(Number); if(!st.actOk(side,id))return false; st.bench=st.bench||{}; st.bench[side]=true; doSub30x(side,u,jin,jout); return true }   // round 121: a change by name, the man off chosen
     if(id[0]==="s"){ const u=+id.slice(1); if(!subAv(side,u)||!winAv(side))return false; st.bench=st.bench||{}; st.bench[side]=true; doSub(side,u); return true }
     return false };
   if(!XI)st.subNow=function(side,u){ if(ENGINE_V<22||!humans[side]||!(u>=0&&u<=2)||st.done)return false; const X=st.S[side];

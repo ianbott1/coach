@@ -1,5 +1,5 @@
 {
- "fp": "135a1c5498b59e27",
+ "fp": "2ec1bb5d3a6e4814",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -350,6 +350,16 @@
    "fp": "135a1c5498b59e27",
    "from": "f8cf3965edc70816",
    "note": "round 120 final: engine 34, the only lefty kept for the lefty's job"
+  },
+  {
+   "fp": "2ec1bb5d3a6e4814",
+   "from": "135a1c5498b59e27",
+   "note": "round 121: screens only (reads, standings, news, game page links); results identical"
+  },
+  {
+   "fp": "2ec1bb5d3a6e4814",
+   "from": "2ec1bb5d3a6e4814",
+   "note": "round 121: screens only"
   }
  ],
  "result": {
@@ -364,7 +374,7 @@
     "heis": "486e4fbd1d2d35d8",
     "history": "7e97edad1e4048b5",
     "universe": "a79583c70861948f",
-    "screens": "9515e82c33b05cf9"
+    "screens": "eafb607bdbaf67cc"
    },
    {
     "year": 2027,
@@ -376,7 +386,7 @@
     "heis": "2a56fb72517054f8",
     "history": "377f5465825fdc2d",
     "universe": "b0b252f05fd681cf",
-    "screens": "7e4c61ef30a8c4b4"
+    "screens": "91617f134a57cf38"
    }
   ],
   "Colorado#777": [
@@ -390,7 +400,7 @@
     "heis": "765e9e23b8edf2e3",
     "history": "a592dbfd18db690f",
     "universe": "1305fc8158a41735",
-    "screens": "a7dcf2e9ffecaf94"
+    "screens": "dc41844521705d9c"
    },
    {
     "year": 2027,
@@ -402,7 +412,7 @@
     "heis": "a8a8ac9c45398e90",
     "history": "84ecce8dc5d5fe5f",
     "universe": "8ea5d7c7fa7e7771",
-    "screens": "302dec0e9a48948d"
+    "screens": "d5c868bb958c90c8"
    }
   ],
   "schedules#60": [

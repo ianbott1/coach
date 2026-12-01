@@ -1,5 +1,5 @@
 {
- "fp": "c57824958d9ddaa3",
+ "fp": "d6c1e20cb5b82ab7",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -710,6 +710,11 @@
    "fp": "c57824958d9ddaa3",
    "from": "1865677ad91829c1",
    "note": "round 120 final: engine 34"
+  },
+  {
+   "fp": "d6c1e20cb5b82ab7",
+   "from": "c57824958d9ddaa3",
+   "note": "round 121: screens only (reads, standings, news, game page links); results identical"
   }
  ],
  "result": {
@@ -724,7 +729,7 @@
     "heis": "2c8d093a9114e400",
     "history": "61ccb1ea903cfb4e",
     "universe": "1ac8fbb8a2f5d2f4",
-    "screens": "7cf979e032bb4887"
+    "screens": "14176420f052cda1"
    },
    {
     "year": 2027,
@@ -736,7 +741,7 @@
     "heis": "736300436f1aaa34",
     "history": "bac51ca8f74eaeff",
     "universe": "c27dbb5d38a71004",
-    "screens": "6c0ff1620b891062"
+    "screens": "72c0e772299ddd71"
    }
   ],
   "Edmonton#777": [
@@ -750,7 +755,7 @@
     "heis": "2e39f5bb50f1e107",
     "history": "7b8c993f1e4451cb",
     "universe": "876e333da2912c85",
-    "screens": "da295d425bb34ef0"
+    "screens": "b34cfdb4f88ca0d6"
    },
    {
     "year": 2027,
@@ -762,7 +767,7 @@
     "heis": "c845311d7840eccc",
     "history": "46246e97c817595b",
     "universe": "cbb1bfc7094c9f89",
-    "screens": "32089fca72daa06b"
+    "screens": "0d8351df9c6b63b4"
    }
   ],
   "schedules#60": [

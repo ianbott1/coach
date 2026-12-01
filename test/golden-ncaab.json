@@ -1,5 +1,5 @@
 {
- "fp": "42e61aafd540c713",
+ "fp": "6925fc5cd485fdfa",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -685,6 +685,11 @@
    "fp": "42e61aafd540c713",
    "from": "54deaefe0fc829ef",
    "note": "round 120 final: engine 34"
+  },
+  {
+   "fp": "6925fc5cd485fdfa",
+   "from": "42e61aafd540c713",
+   "note": "round 121: screens only (reads, standings, news, game page links); results identical"
   }
  ],
  "result": {
@@ -699,7 +704,7 @@
     "heis": "1de6157ee70021a9",
     "history": "0444de4775663134",
     "universe": "4f15b3bba8d25254",
-    "screens": "5c92405305565135"
+    "screens": "c600e5c0d44bf250"
    },
    {
     "year": 2027,
@@ -711,7 +716,7 @@
     "heis": "ec4bf144b90226f8",
     "history": "7cc271b257d8c17e",
     "universe": "903db68b0ecb6c2f",
-    "screens": "b61f96ffda1217bf"
+    "screens": "52395d648084414b"
    }
   ],
   "Coppin State#2024": [
@@ -725,7 +730,7 @@
     "heis": "842a0c655276dc4c",
     "history": "a0012a26978a8f29",
     "universe": "2d45a4950d8ebec6",
-    "screens": "c6b6aa38043baf8e"
+    "screens": "71f8ef2c251ad5ba"
    },
    {
     "year": 2027,
@@ -737,7 +742,7 @@
     "heis": "c2083cf4510dd30b",
     "history": "f7820dff1cd80404",
     "universe": "d07479279e62f20c",
-    "screens": "b330c2d5a50dbd3b"
+    "screens": "37a0d55db34da748"
    }
   ],
   "Gonzaga#777": [
@@ -751,7 +756,7 @@
     "heis": "bef587b7545067e7",
     "history": "c725c1ad17e7d2c6",
     "universe": "4a11c2f6bcc70560",
-    "screens": "6cb6417e8b94af2b"
+    "screens": "2b672f0c58b1ec83"
    },
    {
     "year": 2027,
@@ -763,7 +768,7 @@
     "heis": "4bfcee001aa3fbfa",
     "history": "8a943e76c7ccbf39",
     "universe": "ba71cbd845ff4264",
-    "screens": "fee59099fdb60f5c"
+    "screens": "9782a015091c795b"
    }
   ],
   "schedules#60": [

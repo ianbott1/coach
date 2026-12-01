@@ -163,6 +163,10 @@ function sportNextExtra(ng,my,step){ try{ if(!scV26()||!SEA||!SEA.roster||my!==S
       const hurt=q.hurt&&q.hurt.length?` (${q.hurt.map(sn).join(", ")} injured)`:"";
       return `<div class="nrec"><b>${SC_UNITL[u]}</b> ${on.length?on.map(man).join(", "):u===4?`<span style="color:var(--muted)">none in this shape (the wing-backs are wide)</span>`:"nobody fit"}${bench.length?` <span style="color:var(--muted)">&middot; bench</span> ${bench.map(man).join(", ")}`:""}${hurt}${btn}${said}</div>` }).join("");
     const rest=Q.u.reduce((t,q)=>t+q.auto.filter(j=>q.m.slice(0,q.n).every(x=>x.j!==j)).length,0);
+    // round 121 (Ian: "way too long to show before playing a game"): the card says the shape and anything to look at;
+    // the eleven, the bench and the changes are on the team page
+    if(typeof sportTacticsView==="function"){ const tired=Q.u.reduce((t,q)=>t+q.on.map(j=>q.m.find(x=>x.j===j)).filter(x=>x&&x.c!=null&&x.c<90).length,0), hurt=Q.u.reduce((t,q)=>t+((q.hurt&&q.hurt.length)||0),0);
+      return `<div class="teamsheet"><div class="nlabel" style="margin-top:6px">TEAM SHEET</div><div class="fnote">${esc(Q.fm)}${Q.afm!==Q.fm?` (your assistant would play ${esc(Q.afm)})`:""}${tired?` &middot; ${tired} starting short of legs`:""}${hurt?` &middot; ${hurt} injured`:""}</div><button class="setbtn" data-tactics="1">Team and tactics</button></div>` }
     return `<div class="teamsheet"><div class="nlabel" style="margin-top:6px">TEAM SHEET</div>
       <div class="setrow">${fmB}</div>
       <div class="fnote">${esc(Q.fm)}: ${esc(FORMATIONS[Q.fm].l)}. It asks most of your ${esc(FORMATIONS[Q.fm].lean)}.${Q.afm!==Q.fm?` Your assistant would play ${esc(Q.afm)}.`:" Your assistant's pick too."}</div>
@@ -254,3 +258,40 @@ function scMinutes30(d0,drives,sd,len){ const on0=d0.xi0[sd], M={}, sg={};
   Object.keys(sg).filter(k=>k[0]==="+").forEach(k=>{ const j=+k.slice(1), s=sg[k]; if(M[j])return; const u=j%POS.length, o=sg[j];
     M[j]={u:u,from:Math.min(len,s*5),to:o!=null&&o>=s?Math.min(len,o*5):len,start:0} });
   return M }
+/* ---- round 121: the team page, as Football Manager has it (Ian: "a beautiful team page where you can adjust all these
+   things and set tactics; you can pause in game to go to it") ----
+   The formation, the eleven on a pitch in their places with their faces, condition and rating, and the bench by unit.
+   Tap a man on the pitch, then a man on the bench, and he starts in that man's place (you choose who comes out; the
+   old buttons took out the starter with least in his legs). Before a game it sets that game's sheet (S.xiLog, as the
+   card did); with your game paused it shows who is on and makes a change by name (st.act "s<u>:<in>:<out>"). */
+let scPick=null;   // {u, j}: the man on the pitch you tapped
+const SC_ROWY=[91,77,69,48,30,13], SC_SIDE={2:[11,89],4:[13,87]};
+function scTacticsLive(){ return typeof live!=="undefined"&&live&&!live.done&&live.eng&&live.eng.XI&&typeof liveAway!=="undefined"&&liveAway }
+function sportTacticsView(){ const my=S.myTeam, back=`<button class="skip small" data-tacback="1">&larr; Back</button>`;
+  const L=scTacticsLive(); let Q=null, on=null;
+  if(L){ const side=live.userIsHome?"home":"away", X=live.eng.S[side]; Q={v:30,fm:X.fm||null,u:live.eng.XI[side].u.map((q,u)=>({m:q.m,on:X.on[u].slice(),off:(X.off&&X.off[u])||[]}))}; }
+  else { const M=scMine(); if(!M)return back+`<p class="fnote">No game coming up.</p>`; Q=scSheet(SEA,my,M.n.opp,M.n.step,M.n.half); if(!Q||Q.v!==30)return back+`<p class="fnote">This season's squad is the older two-deep one: the team sheet is on the card.</p>` }
+  const ink=teamColor(my), sn=n=>esc(String(n||"").split(" ").slice(-1)[0]), C=x=>x.c==null?100:Math.round(x.c);
+  const R=SEA.roster[my]||[];
+  const dot=(x,u,k,n,sel)=>{ const xs=SC_SIDE[u]&&n===2?SC_SIDE[u][k]:n===1?50:u===1?(n===2?[34,66][k]:30+40*(k/(n-1))):20+60*(k/(n-1)), y=SC_ROWY[u];
+    return `<button class="tacman${sel?" sel":""}" data-tacon="${u}:${x.j}" style="left:${xs}%;top:${y}%">${typeof faceSVG==="function"?faceSVG(x.n,ink,40,(R[x.j]||{}).age):""}<span class="tacnm">${sn(x.n)}</span><span class="tacsub">${x.r} &middot; ${C(x)}%</span></button>` };
+  const pitch=Q.u.map((q,u)=>{ const M=q.on.map(j=>q.m.find(x=>x.j===j)).filter(Boolean); return M.map((x,k)=>dot(x,u,k,M.length,scPick&&scPick.j===x.j)).join("") }).join("");
+  const benchFor=u=>{ const q=Q.u[u]; return q.m.filter(x=>q.on.indexOf(x.j)<0&&!(q.off||[]).includes(x.j)) };
+  const pu=scPick?scPick.u:null;
+  const bench=Q.u.map((q,u)=>{ const B=benchFor(u); if(!B.length)return ""; return `<div class="nrec"><b>${SC_UNITL[u]}</b> ${B.map(x=>`<button class="setbtn${pu===u?" armed":""}" data-tacin="${u}:${x.j}"${pu!==null&&pu!==u?" disabled":""}>${typeof faceSVG==="function"?faceSVG(x.n,ink,22,(R[x.j]||{}).age):""} ${sn(x.n)} ${x.r} &middot; ${C(x)}%</button>`).join(" ")}</div>` }).join("");
+  const fmB=L?"":`<div class="setrow">${FM_KEYS.map(k=>`<button class="setbtn" data-scfm="${esc(k)}" aria-pressed="${Q.fm===k}">${esc(k)}</button>`).join("")}</div><div class="fnote">${esc(Q.fm)}: ${esc(FORMATIONS[Q.fm].l)}. It asks most of your ${esc(FORMATIONS[Q.fm].lean)}.${Q.afm&&Q.afm!==Q.fm?` Your assistant would play ${esc(Q.afm)}.`:""}</div>`;
+  const left=L?(()=>{ const side=live.userIsHome?"home":"away"; return `<div class="fnote">Changes left: ${live.eng.subsLeft(side)}${typeof live.eng.windowsLeft==="function"?`, windows ${live.eng.windowsLeft(side)} (half-time is free)`:""}. A change is made at the next stoppage.</div>` })():"";
+  return `${back}<div class="dateline"><h2>Team and tactics</h2><span>${L?"your game is paused":"next game"}</span></div>${fmB}${left}
+    <div class="tacpitch">${pitch}</div>
+    <div class="fnote">${scPick?`Now pick who comes on for ${sn((Q.u[scPick.u].m.find(x=>x.j===scPick.j)||{}).n)}.`:"Tap a man on the pitch, then a man on the bench to bring on in his place. Each shows his rating and his legs."}</div>
+    <div class="grouphead">Bench</div>${bench||`<p class="fnote">Nobody on the bench.</p>`}
+    ${L?`<button class="advance" data-tacgame="1" style="margin-top:10px">Back to the game</button>`:""}` }
+function sportTacticsBind(){ if(typeof document==="undefined")return;
+  document.querySelectorAll("[data-tacback]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; scPick=null; render() });
+  document.querySelectorAll("[data-tacgame]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; scPick=null; backToLive() });
+  document.querySelectorAll("[data-tacon]").forEach(b=>b.onclick=()=>{ const [u,j]=b.dataset.tacon.split(":").map(Number); scPick=scPick&&scPick.j===j?null:{u,j}; render() });
+  document.querySelectorAll("[data-tacin]").forEach(b=>b.onclick=()=>{ if(!scPick)return; const [u,j]=b.dataset.tacin.split(":").map(Number); if(u!==scPick.u)return; const out=scPick.j; scPick=null;
+    if(scTacticsLive()){ setActMidGame("s"+u+":"+j+":"+out); render(); return }
+    const M=scMine(); if(!M)return; const Q=scSheet(SEA,M.t,M.n.opp,M.n.step,M.n.half); if(!Q||Q.v!==30)return;
+    S.xiLog=S.xiLog||{}; const x=Q.u.map(q2=>q2.on.slice()); x[u]=x[u].map(k=>k===out?j:k); S.xiLog[M.t+"|"+M.idx]={x:x}; save(); render() });
+  if(typeof sportBind==="function")sportBind() }

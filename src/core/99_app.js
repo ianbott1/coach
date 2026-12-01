@@ -364,7 +364,7 @@ function pressActMidGame(id){ if(!liveActsOn()||live.ask||liveActPend(id))return
   if(planArmed(p)&&Date.now()-PLAN_ARM.at>=250){ PLAN_ARM=null; setActMidGame(id); return } if(planArmed(p))return;
   PLAN_ARM={p:p,at:Date.now(),ck:live.ckey}; render();
   }
-function setActMidGame(id){ if(!liveActsOn())return; const side=live.userIsHome?"home":"away", n=live.drives.length, A=live.eng.actsFor(side).find(a=>a.id===id);
+function setActMidGame(id){ if(!liveActsOn())return; const side=live.userIsHome?"home":"away", n=live.drives.length, A=live.eng.actsFor(side).find(a=>a.id===id)||(typeof live.eng.actOk==="function"&&live.eng.actOk(side,id)?{}:null);   // round 121: a named change from the team page
   if(!A||(A.left!=null&&!(A.left>0))||A.on||liveActPend(id))return;
   live.pm.push([n,side,"act:"+id]); if(id.indexOf("rot:")===0)S.rotPref=id.slice(4);   // round 120: remembered for your next game
   S.planMid=S.planMid||{}; S.planMid[live.ckey]=live.pm.map(x=>x.slice()); save(); render() }
@@ -1148,10 +1148,10 @@ function spectating(){
 }
 /* round 120 (Ian: "not clear how you get out of the game to check your team or standings, and then resume"): leave a
    live game paused and use the rest of the app; a bar on every page brings you back, and Play takes you back to it */
-let liveAway=false;
+let liveAway=false, tacticsOpen=false;   // round 121: the team page (sportTacticsView)
 function leaveLive(){ if(!live||live.done)return; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at;
   liveAway=true; if(view!=="team"&&view!=="stand"&&view!=="scores")view="team"; render(); try{ window.scrollTo(0,0) }catch(e){} }
-function backToLive(){ if(!live||live.done){ liveAway=false; render(); return } liveAway=false; gameSel=null; playerSel=null; render(); try{ window.scrollTo(0,0) }catch(e){} }
+function backToLive(){ if(!live||live.done){ liveAway=false; render(); return } liveAway=false; tacticsOpen=false; gameSel=null; playerSel=null; render(); try{ window.scrollTo(0,0) }catch(e){} }
 function liveAwayBar(){ if(!liveAway||!live||live.done)return ""; const g=live.g, h=live.eng?live.eng.h:0, a=live.eng?live.eng.a:0;
   return `<div class="cand on" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0"><div><b>Your game is paused</b> &middot; ${esc(g.away)} ${a}&ndash;${h} ${esc(g.home)}</div><button class="advance" id="wback" style="flex:0 0 auto">Back to the game</button></div>` }
 function advLabel(){
@@ -1576,7 +1576,7 @@ function gpRecap(g,w){ let h=""; try{
       return isPitcher(r.pos)?((L.ip||0)>=9?(L.ip||0)/3*1.5+(L.k||0)-(L.er||0)*2:0):(L.h||0)*2+(L.hr||0)*4+(L.rbi||0)*2+(L.bb||0)+(L.r||0) };
     const bsTxt=r=>{ const L=r.s||{}; return isPitcher(r.pos)?`${ip(L.ip||0)} IP, ${L.k||0} K, ${L.er||0} ER`:`${L.h||0} for ${L.ab||0}${L.hr?", "+(L.hr>1?L.hr+" HR":"HR"):""}${L.rbi?", "+L.rbi+" RBI":""}${L.bb?", "+L.bb+" BB":""}` };
     const top=sd=>(BL[sd]||[]).map(r=>({r,v:gs(r)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,2);
-    const row=(sd,x)=>`<div class="fnote"><b>${esc(x.r.n)}</b> <span class="dpos">${esc(String(x.r.pos).replace(/\d+$/,""))}</span> ${esc(g[sd])}: ${esc(String(BS?bsTxt(x.r):statLine(x.r.pos,Object.assign({g:1},x.r.s))).replace(/ in 1 games?$/,"").replace(/,? (\d+ games?|1 game)$/,"").replace(/(\d+)(?:\.0)? (PPG|RPG|APG|BPG|SPG)/g,(m,n,k)=>n+" "+({PPG:"pts",RPG:"reb",APG:"ast",BPG:"blk",SPG:"stl"}[k])))}</div>`;   // one game's line, not a season's averages
+    const row=(sd,x)=>`<div class="fnote" style="display:flex;align-items:center;gap:8px;margin:3px 0">${typeof faceSVG==="function"?faceSVG(x.r.n,teamColor(g[sd]),30):""}<span><b>${esc(x.r.n)}</b> <span class="dpos">${esc(String(x.r.pos).replace(/\d+$/,""))}</span> ${esc(g[sd])}: ${esc(String(BS?bsTxt(x.r):statLine(x.r.pos,Object.assign({g:1},x.r.s))).replace(/ in 1 games?$/,"").replace(/,? (\d+ games?|1 game)$/,"").replace(/(\d+)(?:\.0)? (PPG|RPG|APG|BPG|SPG)/g,(m,n,k)=>n+" "+({PPG:"pts",RPG:"reb",APG:"ast",BPG:"blk",SPG:"stl"}[k])))}</span></div>`;   // one game's line, not a season's averages
     const T=["away","home"].map(sd=>top(sd).map(x=>row(sd,x)).join("")).join("");
     if(T)h+=`<div class="grouphead">Top performers</div>${T}` }
   }catch(e){} return h }
@@ -2247,7 +2247,7 @@ function rosterView(){
       <div class="dpos">${esc(P.p)}</div>
       <div class="dbody">
         <div class="prow2 ${feat?'feat':''}" data-feat="${i}">
-          <div class="pmain"><div class="pname"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,i)}</span>${plLink(my,s.n)}${natTag(s.n)}
+          ${typeof faceSVG==="function"?faceSVG(s.n,teamColor(my),34,s.age):""}<div class="pmain"><div class="pname"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,i)}</span>${plLink(my,s.n)}${natTag(s.n)}
             ${inj?`<span class="outtag">OUT ${outFor(inj.w)}</span>${typeof sportFillInNote==="function"?sportFillInNote(my,i,hurt):""}`:`<span class="startag">STARTER</span>`}
             ${feat?`<span class="feattag">FEATURED</span>`:""}</div>
             <div class="psub">${tag(s)}${college&&s.c>=3?" &middot; <span class='gradtag'>graduates</span>":
@@ -3929,7 +3929,7 @@ function render0(){
     try{
     el("app").innerHTML=live.ask?liveCallView().replace('<div class="callbox">',(typeof liveWPHTML==="function"?liveWPHTML(true):"")+guideForCall(live.ask.dp)+(typeof filmMemoryHTML==="function"?filmMemoryHTML(live.ask.dp):"")+'<div class="callbox">'):autoNoteIn(liveView()).replace('<div class="actionbar">',livePlanBarHTML()+'<div class="actionbar">');
       el("app").innerHTML+=liveStatsHTML();
-      if(!live.ask&&!live.h2h){ const A=el("app"), bar=`<div class="leavebar" style="display:flex;justify-content:flex-end;margin:4px 0"><button class="spbtn" id="wleave" title="The game waits, paused, until you come back">Leave the game for now</button></div>`; if(A.insertAdjacentHTML)A.insertAdjacentHTML("afterbegin",bar); else A.innerHTML=bar+A.innerHTML }
+      if(!live.ask&&!live.h2h){ const A=el("app"), bar=`<div class="leavebar" style="display:flex;justify-content:flex-end;margin:4px 0">${typeof sportTacticsView==="function"&&live.eng&&live.eng.XI?`<button class="spbtn" id="wtactics" style="margin-right:6px">Team and tactics</button>`:""}<button class="spbtn" id="wleave" title="The game waits, paused, until you come back">Leave the game for now</button></div>`; if(A.insertAdjacentHTML)A.insertAdjacentHTML("afterbegin",bar); else A.innerHTML=bar+A.innerHTML }
     }finally{ if(sv){ live.drives=sv[0]; live.eng.h=sv[1]; live.eng.a=sv[2] } }
     { const d=document.querySelector("details.livestats"); if(d)d.ontoggle=()=>{ liveStatsOpen=d.open } }
     bindGuide();
@@ -3954,6 +3954,7 @@ function render0(){
         const go=()=>{ if(!b.dataset.midplan&&!b.dataset.midsub&&!b.dataset.midact)PLAN_ARM=null; fn() };
         b.onpointerdown=e=>{ if(e.button>0)return; PRESS_AT[k]=Date.now(); go() }; b.onclick=()=>{ if(Date.now()-(PRESS_AT[k]||0)>600)go() } };
       if(el("wleave"))onPress(el("wleave"),()=>leaveLive());
+      if(el("wtactics"))onPress(el("wtactics"),()=>{ leaveLive(); tacticsOpen=true; render() });
       onPress(el("wpause"),()=>{live.paused=!live.paused;S.watchStep=live.paused;save();
         if(live.paused){ if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at; render() }else liveTick()});   // pausing stops on the play shown; it used to play one more first
       onPress(el("wstep"),()=>{live.paused=true;S.watchStep=true;liveTick()});
@@ -4073,7 +4074,7 @@ function render0(){
     <main id="view">${liveAwayBar()}${staleTabHTML()}${(checkAchievements(),achToastHTML())}${inOff?backupNagHTML()+guideNote("offseason",GUIDE_OFF)+(typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen():
       (flash&&flash.type==="offseason"?LEAGUE.ui.offseasonBanner():
        flash&&flash.type==="digest"?digestBlock():"")+
-      (gameSel?gamePageView():playerSel?playerView():view==="team"?(teamTab==="overview"&&SEA.phase==="week"&&!(S.history&&S.history.length)&&!(SEA.rec[S.myTeam]||[]).some(x=>x>0)?guideNote("welcome",guideWelcome()):"")+myTeamView():view==="scores"?guideNote("scores",GUIDE_TABS.scores)+scoresView():
+      (tacticsOpen&&typeof sportTacticsView==="function"?sportTacticsView():gameSel?gamePageView():playerSel?playerView():view==="team"?(teamTab==="overview"&&SEA.phase==="week"&&!(S.history&&S.history.length)&&!(SEA.rec[S.myTeam]||[]).some(x=>x>0)?guideNote("welcome",guideWelcome()):"")+myTeamView():view==="scores"?guideNote("scores",GUIDE_TABS.scores)+scoresView():
        view==="poll"?LEAGUE.ui.rankingView():view==="stand"?guideNote("stand",GUIDE_TABS.stand)+standingsView():guideNote("dyn",GUIDE_TABS.dyn)+dynastyView())}</main>
     </div>
     <div class="actionbar${wide&&!inOff?" hideWide":""}">
@@ -4089,7 +4090,7 @@ function render0(){
               :S.off.move&&S.off.move!==S.myTeam?"Take the "+S.off.move+" job"
               :"Begin "+(SEA.year+1)+" season"):advLabel()+advPlanTag()}</button>
     </div>`;
-  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{view=t.dataset.v;flash=null;playerSel=null;gameSel=null;render()});
+  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{view=t.dataset.v;flash=null;playerSel=null;gameSel=null;tacticsOpen=false;render()});
   // round 69: players' pages, the leaders
   document.querySelectorAll("[data-player]").forEach(x=>x.onclick=e=>{ e.stopPropagation(); const k=x.dataset.player.split("|"); openPlayer(k[0],k.slice(1).join("|")) });
   document.querySelectorAll("[data-plback]").forEach(x=>x.onclick=()=>{ playerSel=null; render() });
@@ -4213,6 +4214,8 @@ function render0(){
     if(ROLE_SEL===null){ ROLE_SEL=i; render() } else if(ROLE_SEL===i){ ROLE_SEL=null; render() } else { const a=ROLE_SEL; ROLE_SEL=null; swapRoles(a,i) } });
   document.querySelectorAll("[data-talk]").forEach(b=>b.onclick=()=>{ if(typeof answerTalk==="function")answerTalk(b.dataset.talk) });   // round 111
   if(el("wback"))el("wback").onclick=()=>backToLive();
+  document.querySelectorAll("[data-tactics]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation(); tacticsOpen=true; gameSel=null; playerSel=null; render(); try{ window.scrollTo(0,0) }catch(e){} });
+  if(tacticsOpen&&typeof sportTacticsBind==="function")sportTacticsBind();
   document.querySelectorAll("[data-newsx]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation(); S.newsHide=S.newsHide||{}; S.newsHide[b.dataset.newsx]=b.dataset.newssig; save(); render() });   // round 120: squad news dismissed
   document.querySelectorAll("[data-promo]").forEach(b=>b.onclick=(ev)=>{
     ev.stopPropagation(); promote(+b.dataset.promo);});

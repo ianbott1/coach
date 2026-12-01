@@ -1036,5 +1036,13 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
   body{padding-bottom:60px}
   .stick{position:static}
 }
+.tacpitch{position:relative;width:100%;max-width:520px;aspect-ratio:68/90;margin:8px auto;border-radius:10px;background:repeating-linear-gradient(0deg,#2f6b3a 0 10%,#2a6334 10% 20%);border:2px solid rgba(255,255,255,.5);overflow:hidden}
+.tacpitch:before{content:"";position:absolute;left:20%;right:20%;bottom:0;height:16%;border:2px solid rgba(255,255,255,.45);border-bottom:0}
+.tacpitch:after{content:"";position:absolute;left:0;right:0;top:0;height:0;border-top:2px solid rgba(255,255,255,.45);top:0}
+.tacman{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:2px;cursor:pointer;color:#fff;min-width:64px}
+.tacman .tacnm{font:600 11px/1.1 var(--sans,sans-serif);text-shadow:0 1px 2px rgba(0,0,0,.8);white-space:nowrap}
+.tacman .tacsub{font:10px/1.1 var(--mono,monospace);opacity:.85;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.tacman.sel .face{outline:3px solid var(--accent,#F4C95D);outline-offset:1px}
+.setbtn .face{vertical-align:middle}
 </style></head>
 <body><div id="app"></div>

@@ -429,6 +429,8 @@ const HL_SPORT=(function(){
     (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>(d.pl||[]).forEach(add));
     const P=L.pb; if(P&&P.d&&!L.done&&Array.isArray(P.d.pl)){ const d=P.d, it=pbItems(d,P.from||0,P.to), el=P.frozen!=null?P.frozen:Date.now()-P.at, T=Math.min(1,el/Math.max(1,P.ms))*it.tot;
       d.pl.forEach((q,i)=>{ if(i<(P.from||0))add(q) }); it.P.forEach(C=>{ if(C.G&&C.at+C.tc+C.G.tEnd<=T)add(C.q) }) }
-    return lsOut(rows,(a,b)=>(b.pit||0)-(a.pit||0)||(a.pit?b.outs-a.outs:b.h-a.h||b.rbi-a.rbi||b.bb-a.bb),r=>r.pit?`P: ${Math.floor(r.outs/3)}.${r.outs%3} IP, ${r.k} K, ${r.h} H, ${r.r} R${r.bb?", "+r.bb+" BB":""}`:r.ab+r.bb?`${r.h} for ${r.ab}${r.hr?", "+(r.hr>1?r.hr+" HR":"HR"):""}${r.rbi?", "+r.rbi+" RBI":""}${r.bb?", "+r.bb+" BB":""}${r.k?", "+r.k+" K":""}`:"") }
+    const TT={}; [g.home,g.away].forEach(tm=>{ const R=Object.values(rows).filter(r=>r.tm===tm&&!r.pit), P=Object.values(rows).filter(r=>r.tm===tm&&r.pit), s=(A,k)=>A.reduce((t,r)=>t+(r[k]||0),0);
+      TT[tm]=[["Hits",s(R,"h")],["Home runs",s(R,"hr")],["Walks",s(R,"bb")],["Strikeouts (pitchers)",s(P,"k")]] });   // round 121: team totals
+    const T=lsOut(rows,(a,b)=>(b.pit||0)-(a.pit||0)||(a.pit?b.outs-a.outs:b.h-a.h||b.rbi-a.rbi||b.bb-a.bb),r=>r.pit?`P: ${Math.floor(r.outs/3)}.${r.outs%3} IP, ${r.k} K, ${r.h} H, ${r.r} R${r.bb?", "+r.bb+" BB":""}`:r.ab+r.bb?`${r.h} for ${r.ab}${r.hr?", "+(r.hr>1?r.hr+" HR":"HR"):""}${r.rbi?", "+r.rbi+" RBI":""}${r.bb?", "+r.bb+" BB":""}${r.k?", "+r.k+" K":""}`:""); T.__team=TT; return T }
   return {liveStats, drawPos:()=>pbDraw.pos||null, reveal:0.72, collapseIdle:true, ambient:true, aspect:0.62, clips, pitch, idle, frame, sound, headClock, playback, allLabel:"Every big hit", fullLabel:"Full game", goalsLabel:"Big home runs", bsPitches, bsCount};
 })();

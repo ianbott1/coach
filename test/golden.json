@@ -1,5 +1,5 @@
 {
- "fp": "8f8001b6ba07deb0",
+ "fp": "a44e50230e2982bb",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -724,6 +724,11 @@
    "fp": "8f8001b6ba07deb0",
    "from": "370a66abd13b3c7f",
    "note": "round 120 final: engine 34"
+  },
+  {
+   "fp": "a44e50230e2982bb",
+   "from": "8f8001b6ba07deb0",
+   "note": "round 121: screens only (reads, standings, news, game page links); results identical"
   }
  ],
  "result": {
@@ -738,7 +743,7 @@
     "heis": "de11c727253a2ab2",
     "history": "8b672dd144e8bc04",
     "universe": "5c4385a8352575c1",
-    "screens": "20762d5cbc2456c1"
+    "screens": "1173f221f719c6e9"
    },
    {
     "year": 2027,
@@ -750,7 +755,7 @@
     "heis": "e7010035228128be",
     "history": "40d6166b04dc3f8d",
     "universe": "d15a701bde6608ff",
-    "screens": "df6921526f01578f"
+    "screens": "3d6fa2761f89a02e"
    },
    {
     "year": 2028,
@@ -762,7 +767,7 @@
     "heis": "fa0c60c5fca82212",
     "history": "81c18f41faaf25df",
     "universe": "60bd799695362f56",
-    "screens": "66c2d4f4ccf75d02"
+    "screens": "ea4a40569a033373"
    },
    {
     "year": 2029,
@@ -774,7 +779,7 @@
     "heis": "980a58748e55d7f6",
     "history": "8b2b663885bb55a0",
     "universe": "ec3f449650912a13",
-    "screens": "d5a24b79ab94c2a1"
+    "screens": "f79e5d082b75e9fc"
    }
   ],
   "Rice#2024": [
@@ -788,7 +793,7 @@
     "heis": "1e0275bc69c2b79f",
     "history": "3fda03b4a4b7773f",
     "universe": "240b73f2f02208a4",
-    "screens": "dd1209cc6f22df4a"
+    "screens": "ea0f886c40e391c8"
    },
    {
     "year": 2027,
@@ -800,7 +805,7 @@
     "heis": "811c3c99257c0a96",
     "history": "8492b45c1b7d846c",
     "universe": "292df4335c30f395",
-    "screens": "bb696639fcf21887"
+    "screens": "dd3236ef8abae3bb"
    },
    {
     "year": 2028,
@@ -812,7 +817,7 @@
     "heis": "2c41fb672dba296b",
     "history": "f31dfe2ef72a3095",
     "universe": "3b0fb3ac24de98ce",
-    "screens": "9af707143e423a70"
+    "screens": "4f58d4d78355b69d"
    },
    {
     "year": 2029,
@@ -824,7 +829,7 @@
     "heis": "e98821b754b6c6d8",
     "history": "c9dcbff6e12b6345",
     "universe": "7c80bc54b8fe19f6",
-    "screens": "e0a5d18a4fca9911"
+    "screens": "ad19459a205fba4d"
    }
   ],
   "Oregon#777": [
@@ -838,7 +843,7 @@
     "heis": "9f50bbf3acb3d99d",
     "history": "12291b0b1ac69b79",
     "universe": "797b5abbe78c1471",
-    "screens": "be4c70ee7ceabaf0"
+    "screens": "954bd936db522156"
    },
    {
     "year": 2027,
@@ -850,7 +855,7 @@
     "heis": "83505387489c778a",
     "history": "f7a6e6daa1848f13",
     "universe": "e422a4adb27152eb",
-    "screens": "ab54c0c3132478d1"
+    "screens": "59984714d03ca264"
    },
    {
     "year": 2028,
@@ -862,7 +867,7 @@
     "heis": "2cf455145854ec2b",
     "history": "c82cf760a8726feb",
     "universe": "7e249dcb0f38017a",
-    "screens": "f2abf0ec85ba2854"
+    "screens": "da32aa5a86119422"
    }
   ],
   "Kent State#31337": [
@@ -876,7 +881,7 @@
     "heis": "90c31c4d491bab08",
     "history": "e5692e8945eb1507",
     "universe": "2b74be92c9518044",
-    "screens": "1017ebefcdbe5df5"
+    "screens": "d69fc2e992410e5b"
    },
    {
     "year": 2027,
@@ -888,7 +893,7 @@
     "heis": "ab095d7a4b3b274f",
     "history": "2da62ff7a8835d6b",
     "universe": "cc968974816bfeb6",
-    "screens": "3e0f7f06bb2e382a"
+    "screens": "5cd46114c148c5eb"
    },
    {
     "year": 2028,
@@ -900,7 +905,7 @@
     "heis": "a06e5166fabbcf55",
     "history": "3836b8198a163436",
     "universe": "fd10d223a89fe057",
-    "screens": "c4f7115f64979262"
+    "screens": "f58b3c0905b45c6c"
    }
   ],
   "schedules#60": [

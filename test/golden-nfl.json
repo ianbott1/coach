@@ -1,5 +1,5 @@
 {
- "fp": "7d38d52b9f4d5183",
+ "fp": "99a1e37a180b637b",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -745,6 +745,11 @@
    "fp": "7d38d52b9f4d5183",
    "from": "c314639f2c140f62",
    "note": "round 120 final: engine 34"
+  },
+  {
+   "fp": "99a1e37a180b637b",
+   "from": "7d38d52b9f4d5183",
+   "note": "round 121: screens only (reads, standings, news, game page links); results identical"
   }
  ],
  "result": {
@@ -759,7 +764,7 @@
     "heis": "a6a96f444ddda4f6",
     "history": "2afed073fb3ba749",
     "universe": "7260b061a3a90480",
-    "screens": "86daf78c84989c17"
+    "screens": "8c3ab741986bcda7"
    },
    {
     "year": 2027,
@@ -771,7 +776,7 @@
     "heis": "a4c16e4151e541ff",
     "history": "4dcf956c444b0451",
     "universe": "7cef95b461641dc8",
-    "screens": "0bca09dfc383d40d"
+    "screens": "dec9748ae0b58788"
    },
    {
     "year": 2028,
@@ -783,7 +788,7 @@
     "heis": "67e60b231d82650b",
     "history": "e505c25670bec511",
     "universe": "8c64ea4f4d47049f",
-    "screens": "09dc42763fa544f8"
+    "screens": "bd9d2dc9bf07166d"
    },
    {
     "year": 2029,
@@ -795,7 +800,7 @@
     "heis": "631e92ede458f253",
     "history": "cfcae2704ffb1d0f",
     "universe": "5d9a6481f8a7e769",
-    "screens": "b7bcb05d0ee24b76"
+    "screens": "a21bf20c31e49501"
    }
   ],
   "Tennessee#2024": [
@@ -809,7 +814,7 @@
     "heis": "b75d8fa30ae606b8",
     "history": "d8032ece30bd98df",
     "universe": "b50a3096bd068a1a",
-    "screens": "5bcb8d6eb72125ba"
+    "screens": "84edd9b588b34439"
    },
    {
     "year": 2027,
@@ -821,7 +826,7 @@
     "heis": "b871ab2fd9beaaef",
     "history": "1b47169202e4e5a7",
     "universe": "af8bd928011331cd",
-    "screens": "8fcc92893c98f22c"
+    "screens": "fbcf1a2f7d06eb32"
    },
    {
     "year": 2028,
@@ -833,7 +838,7 @@
     "heis": "9e02dd2de9067c93",
     "history": "cdca1ce1d74fee8e",
     "universe": "c455c9076040aaaa",
-    "screens": "6a0bff611ca4773f"
+    "screens": "4864df563f909295"
    },
    {
     "year": 2029,
@@ -845,7 +850,7 @@
     "heis": "2c888e5a343f6367",
     "history": "7449c9d884e9df81",
     "universe": "93a03792f7011b46",
-    "screens": "030462c886beccdb"
+    "screens": "5b01d4d591037bf3"
    }
   ],
   "Detroit#777": [
@@ -859,7 +864,7 @@
     "heis": "3acba47126575e2d",
     "history": "4e09ca9c3987872f",
     "universe": "780f1cf976913069",
-    "screens": "96d9e61d14190f04"
+    "screens": "645a9e188a1224eb"
    },
    {
     "year": 2027,
@@ -871,7 +876,7 @@
     "heis": "baae800a56e720c7",
     "history": "2b3d2527f449241f",
     "universe": "e96f283b0d7cc7f9",
-    "screens": "81eaf5015e28ceef"
+    "screens": "b57e67b9bb571f75"
    },
    {
     "year": 2028,
@@ -883,7 +888,7 @@
     "heis": "8f5924b37d0b78cf",
     "history": "5b954db0ed9f23cd",
     "universe": "8b06851851aae63c",
-    "screens": "2e21a0b19148c4c3"
+    "screens": "c2812b5d838b9370"
    }
   ],
   "NY Giants#31337": [
@@ -897,7 +902,7 @@
     "heis": "32215f17dfcd70b7",
     "history": "505c1d53795b6aea",
     "universe": "d7117d3107281832",
-    "screens": "32680098cf6ece1c"
+    "screens": "4bde68ba007f1d84"
    },
    {
     "year": 2027,
@@ -909,7 +914,7 @@
     "heis": "f7976f3daf5d53a1",
     "history": "0039c3dd3b6a1d60",
     "universe": "f0c8a947eedeb360",
-    "screens": "94c47e9466964d3e"
+    "screens": "06773f7bc8de6804"
    },
    {
     "year": 2028,
@@ -921,7 +926,7 @@
     "heis": "33e345ccd36c5358",
     "history": "88fb9460145003e3",
     "universe": "15f16ec9e84808a2",
-    "screens": "58acb8a60881f4d6"
+    "screens": "712b2a8ff27038ac"
    }
   ],
   "schedules#60": [
