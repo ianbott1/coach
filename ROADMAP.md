@@ -45,15 +45,16 @@ Staged (Claude's plan, Nov 28):
   come back; the game page everywhere (recap, top performers, no dropdown box score), games of the week; drawn faces;
   soccer's team page (formation, the eleven on a pitch, anyone on the bench for the man you pick, before or during a
   game); motion: basketball routes, drives and blocks, soccer and hockey without loops, hockey to the boards, faceoffs held;
-  football: kickoffs shown, club playbooks and defensive looks named, the return team blocks. The football attributes
-  design is in docs/FOOTBALL-ATTRIBUTES.md for Ian to agree. See ARCHITECTURE.
+  football: kickoffs shown, club playbooks and defensive looks named, the return team blocks, the lines block on every
+  snap; a team page in all seven (the other six: starters where they play, tap for the backup and Start); hockey's
+  blocked and wide shots counted on the scoreboard, sticks; soccer's fouls, offsides and take-ons, the change named and
+  walking on. The football attributes design is in docs/FOOTBALL-ATTRIBUTES.md for Ian to agree. See ARCHITECTURE.
 - Ian's decisions (Nov 30): drawn faces unique to each player (from his name: skin, hair, build, kit); invented names
   with ratings and career stats modelled on real players (a player page shows the history that says who he's based on),
   a research round per sport.
-- Next: the team page for the other six sports (lines, rotation, depth chart, lineup and bullpen on one page); soccer's
-  engine events (fouls, free kicks, offside, more wide play and long balls) and the change walking on; hockey's blocked and
-  wide shots, sticks; football's attributes (once the design is agreed) and blocking on every play; real-player modelling,
-  a research round per sport.
+- Next (a new engine, 35): baseball's free-agent market (every club keeps every expiring starter rated 58+, so nobody
+  good reaches it); the box crediting a man who joined the roster after the game began (fb-live-names, 1 line in 644);
+  football's attributes once the design is agreed; real-player modelling, a research round per sport.
 - Open from round 120's lists, not built: soccer's assistant changes announced and choosing who comes off; morale and
   role words that ignore actual minutes (soccer's Ashton); baseball relievers' Move up and Feature; hockey ice time on the
   power play and penalty kill; Grokbot's ask for each plan's win chance on the pre-game card (Ian's round 110 choice
