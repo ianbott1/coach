@@ -170,7 +170,7 @@ const HL_SPORT=(function(){
   // a punt: the snap back to the punter, the ball up and away, the coverage team down the field, the returner under it and
   // back to where they take over (or a fair catch, or a touchback)
   function puntFrame(x,W,H,c,t){
-    const snap=0.12, kick=0.24, landT=0.58, tEnd=0.92, pY=Math.max(-9.5,c.los-13), r=Math.max(4.5,W/100), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
+    const snap=0.12, kick=0.24, landT=0.58, tEnd=0.92, pY=c.ko?c.los-4:Math.max(-9.5,c.los-13), r=Math.max(4.5,W/100), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
     let bx,by,z=0; const ret=c.ret, rs=Math.max(0,Math.min(1,(t-landT)/(tEnd-landT)));
     const retAt=s=>[hlLerp(c.land,c.end,hlEase(s)),hlLerp(c.lane,0.5,hlEase(s)*0.4)];
     if(t<snap){ bx=c.los; by=0.5 } else if(t<kick){ const s=(t-snap)/(kick-snap); bx=hlLerp(c.los,pY,s); by=0.5 }
@@ -181,13 +181,19 @@ const HL_SPORT=(function(){
       const y0=i<=2?(i===1?0.06:0.94):0.3+(i-3)*0.055, y1=c.lane+((i%5)-2)*0.07, s=Math.max(0,Math.min(1,(t-snap)/(landT-snap))), fy=hlLerp(c.los,c.land-3-(i%4)*2,hlEase(s)*(i<=2?1:0.85));
       // round 113 (Ian: "at the tackle it's like seven players from the kicking team"): the two gunners and the nearest
       // cover man get to him; the rest close in but are held up by blockers, a few yards off and spread across
-      const chase=Math.max(0,Math.min(1,(t-landT)/(tEnd-landT))); const q=retAt(chase), w=i<=2?0.95:i===5||i===6?0.75:0.42, off2=i<=2?1.5:5+(i%4)*2.2, sp=i<=2?0.04:0.09+((i%3)*0.05);
-      return t<=snap?[c.los-0.5,y0]:[hlLerp(fy,q[0]+off2,chase*w),hlLerp(hlLerp(y0,y1,s),q[1]+((i%2)?sp:-sp),chase*w)] });
+      const chase=Math.max(0,Math.min(1,(t-landT)/(tEnd-landT))); const q=retAt(chase), w=i<=2?0.95:i===5||i===6?0.75:(ENGINE_V>=34&&!c.fair&&!c.tb&&c.ret>0&&i>=2&&i<=9?0.25:0.42), off2=i<=2?1.5:5+(i%4)*2.2, sp=i<=2?0.04:0.09+((i%3)*0.05);
+      return t<=snap?[c.los-0.5,y0]:[hlLerp(fy,q[0]+(ENGINE_V>=34?-off2:off2),chase*w),hlLerp(hlLerp(y0,y1,s),q[1]+((i%2)?sp:-sp),chase*w)] });   // round 121: the cover men in front of him (they came at him from behind)
     // round 113 (Ian: "my returner was standing in the endzone"): on a touchback he stands at his own 5 and lets it go
     const rS=c.tb?[96,c.lane]:[c.land,c.lane];
     const def=[...Array(11)].map((_,i)=>{ if(i===0){ return t<landT?rS:c.tb?rS:retAt(rs) }
       const y=0.2+(i-1)*0.065, d0=i<=6?c.los+1:c.land-12-(i%3)*4, s=Math.max(0,Math.min(1,(t-snap)/(landT-snap)));
-      return [hlLerp(d0,c.land-8-(i%4)*3,s*(i<=6?0.7:0.4))-(t>landT?rs*Math.min(ret,10)*0.5:0),hlLerp(y,c.lane+((i%3)-1)*0.12,s*0.5)] });
+      const p0=[hlLerp(d0,c.land-8-(i%4)*3,s*(i<=6?0.7:0.4))-(t>landT?rs*Math.min(ret,10)*0.5:0),hlLerp(y,c.lane+((i%3)-1)*0.12,s*0.5)];
+      // round 121 (Ian: "on punt returns it doesn't look like anyone on the receiving team is trying to block"): from engine
+      // 34, as the ball comes down most of the return team pick up a man in coverage and stay on him, between him and the
+      // returner (the gunners' men too); the two or three free cover men are the ones who get to him
+      if(ENGINE_V>=34&&!c.fair&&!c.tb&&ret>0&&i>=2&&i<=9&&off[i]&&t>landT-0.12){ const e=hlEase(Math.min(1,(t-(landT-0.12))/0.18)), R0=retAt(rs), o=off[i], dx=R0[0]-o[0], dy=(R0[1]-o[1])*53, m=Math.hypot(dx,dy)||1;
+        const blk=[o[0]+dx/m*1.1,o[1]+dy/m*1.1/53]; return [hlLerp(p0[0],blk[0],e),hlLerp(p0[1],blk[1],e)] }
+      return p0 });
     def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)",i===0&&t>landT-0.08?"PR":"",c.defN?{num:c.defN[i%c.defN.length]}:null) });
     off.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)",i===0&&t<landT?"P":"",c.offN?{num:c.offN[i%c.offN.length]}:null) });
     const [qx,qy]=P(W,H,c,bx,by); hlBall(x,qx,qy,r*0.55,z*W,null,{kind:"oval",fill:"#8A5428",ring:"#2a1406"});
