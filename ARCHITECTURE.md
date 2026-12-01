@@ -562,6 +562,13 @@ Round 125: the real game under invented names, college basketball and college fo
   football 0.702 (0.698), 15.3 (15.4), unbeaten 0.90 (0.93), 58.2% (57.4%). test/real.js MATCH in all five; nfl rules;
   nba playoffs, front office, history (194 seasons); nhl playoffs, history (114), full squad; ncaab bracket, portal, March
   (114 tournaments): MATCH. cfb-portal: one check at 48.9% (band 50-85; 49.1% on round 120: as before).
+- Hockey's shapes now follow the puck over 2.1 s (HP_WIN 26): with the real NHL rosters sc-motion's game read 12.1% held
+  back at 20 (band 12%); 11.1% at 26, lag 0.77 m. hk-ot looks for a career whose first game goes to overtime (seed 6's
+  stopped doing so) and allows the one hand-over frame (the label turns to OT a frame before the rink).
+- Fast tier on the final build: every failure is one that fails on round 120 too, checked line by line (cfb-portal 48.9%,
+  long-run drift, polish's college rebounds, box scores' NFL passing leader, hurt-man clips' baseball, fb-full's Clemson
+  case, the NBA overtime chance, trades' crash, the two-tap plan change). Goldens re-recorded on engine 38: soccer and
+  baseball identical in every result.
 - Core: real men are renamed last and in id order on a clash (a real man's name is the same in every career); the name
   function is realManName (college football's schedule has its own realName).
 

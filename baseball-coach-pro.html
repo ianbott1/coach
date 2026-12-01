@@ -1059,7 +1059,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .setbtn .pface{vertical-align:middle}
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="253d416";
+<script>const BUILD_ID="a423f37";
 /* ============ league: pro baseball ============ */
 /* Thirty clubs, named by city (two cities have two), in two leagues of three divisions. Players are fictional. The
    structure is the real league's: the balanced 162-game schedule, a twelve-team postseason (three division winners
@@ -1686,7 +1686,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||34);   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||38);   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -2148,16 +2148,28 @@ function newUniverse(seed){
   u.coach={}; u.roster={}; u.oc={}; u.dc={}; u.conf={};
   u.nextRealign=2026+4+rng.int(4);
   LEAGUE.teams.forEach(t=>u.conf[t[0]]=t[2]);
+  const TB_NOISE={};
   NAT_ENG=u.engV;   // round 115: names by origin on the engine this career plays (core 21_nat); no draw moves
   LEAGUE.teams.forEach(([n,e])=>{
     u.program[n]=e; u.perceived[n]=e;
     u.roster[n]=LEAGUE.offseason.newRoster(rng,e);
     u.oc[n]=newCoordinator(rng,e,"oc"); u.dc[n]=newCoordinator(rng,e,"dc");
-    u.trueBase[n]=atEngine(u.engV,()=>rosterElo(u.roster[n]))+rng.gauss(0,26);   // round 109: on the engine its first season plays (soccer's keeper weight)
+    u.trueBase[n]=atEngine(u.engV,()=>rosterElo(u.roster[n]))+(TB_NOISE[n]=rng.gauss(0,26));   // round 109: on the engine its first season plays (soccer's keeper weight)
     u.tenure[n]=1+rng.int(6); u.bad[n]=0;
     const c=newCoach(rng,e); c.t=u.tenure[n]; c.hired=false;
     u.coach[n]=c;
   });
+  // round 123 (engine 36): the real league under invented names (core 21_real), where the league carries it; a club's
+  // strength then comes from its real men (the same noise, no draw moved)
+  // real talent is spread more evenly than the generated clubs' (each generated man is drawn about his club's level), so
+  // the clubs' strengths keep their real order and take the generated league's spread (measured: favourites won 0.596
+  // against 0.620 in pro football, 0.628 against 0.659 in pro basketball, without it)
+  if(typeof realRosters==="function"){ const was=LEAGUE.teams.map(([n])=>u.trueBase[n]);
+    if(realRosters(u)){ const now=LEAGUE.teams.map(([n])=>atEngine(u.engV,()=>rosterElo(u.roster[n]))+TB_NOISE[n]);
+      // by rank: the strongest real club takes the generated league's strongest figure, and so on, so the top of the
+      // league is as top-heavy as calibrated (a mean and spread alone left college basketball's 1 seeds 45% of titles)
+      const gen=was.slice().sort((a,b)=>b-a), ord=now.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);
+      ord.forEach(([v,i],k)=>{ u.trueBase[LEAGUE.teams[i][0]]=gen[k] }) } }
   NAT_ENG=0;
   u._rngState=seed*7919+13;
   if(LEAGUE.onNewUniverse)LEAGUE.onNewUniverse(u);   // a league's own setup of a new career, no dice (pro football's front office)
@@ -2646,6 +2658,69 @@ LEAGUE.nat={v:31, homeOld:true, home:[["USA",695]],
     "Juan Encarnación","Edwin Encarnación","Miguel Batista","Yordan Álvarez","Luis Ortiz","Héctor Pérez","Jesús Tejada","Víctor Reyes","Ángel Pérez","Ramón Ramírez",
     "Kenta Tanaka","Yuki Kimura","Kazuki Kato","Daiki Ito","Shota Sato","Hyun-woo Kim","Ji-hoon Park","Jae-won Lee"])};
 Object.assign(NAT_NAME,{DOM:"Dominican Republic",VEN:"Venezuela",CUB:"Cuba",PUR:"Puerto Rico",MEX:"Mexico",CUW:"Curaçao",PAN:"Panama",COL:"Colombia",JPN:"Japan",KOR:"South Korea"});
+/* round 123 (Ian, Nov 30 and Dec 1: "invented names with ratings and career stats modelled on real players", "95%
+   accuracy on player stats and do it fast"): a new career's league is the real one, under invented names.
+
+   A league that carries REAL_DATA (generated from public data by tools/real/<league>.py: each club's real men at the
+   game's spots, deepest last, with each man's rank at his spot across the league, his age and his real seasons) has its
+   new careers built in two steps. The league is generated as always (same dice); then at each spot the generated
+   ratings, pooled across the league and sorted, are handed to the real men in the order of their ranks (the best real
+   man the best rating; a spot with fewer real men than places leaves its lowest to the generated men who fill it). The league's spread is the calibrated one; who is good is who
+   is good. Each real man keeps one invented name (seeded by his id, the same in every career), his age, a ceiling by age
+   and his real seasons as his history. A spot a club has no real man for keeps the generated one.
+
+   On REAL_V and after (a new career), with REAL_DATA present; older careers and other leagues are untouched. */
+const REAL_V=36;
+function realOn(u){ return typeof REAL_DATA!=="undefined"&&!!REAL_DATA&&!!u&&u.engV>=Math.max(REAL_V,REAL_DATA.eng||REAL_V) }   // a league's own first engine (REAL_DATA.eng): one added later never changes a career made before it
+/* his invented name: from his birth country's names where the league has names by origin and the data knows the
+   country (e[5]), otherwise the league's own lists; seeded by his id, so the same in every career */
+function realManName(rg,e){ const c=e[5];
+  if(c&&typeof natOn==="function"&&natOn()&&typeof natPoolsOf==="function"){ const P=natPoolsOf(c);
+    if(P&&P.length){ const pk=P[rg.int(P.length)];
+      if(pk==="home"){ const f=rg.pick(PNAMES_F), l=rg.pick(PNAMES_L); return f+" "+wideLast(f,l,PNAMES_L) }   // the game's own lists (basketball's Americans)
+      const pool=NAT_POOLS[pk];
+      if(pool&&pool.f&&pool.l)for(let k=0;;k++){ const n=pool.f[rg.int(pool.f.length)]+" "+pool.l[rg.int(pool.l.length)]; if(!natReal(n)||k>=20)return n } } }   // never a real player's name
+  return playerName(rg) }
+function realRosters(u){ if(!realOn(u))return false;
+  const D=REAL_DATA, PL=POS.length, teams=LEAGUE.teams.map(t=>t[0]);
+  // each spot's generated ratings across the league, best first: pooled over every depth, or (REAL_DATA.tier, college)
+  // by depth, starters' ratings to the real starters and so on: without numbers for the line or the front seven, a
+  // school's four men there read alike, and pooled they'd lose the gap between a starter and his backup
+  const tier=!!D.tier, key=(P,d)=>tier?P*16+d:P, pool={};
+  teams.forEach(t=>(u.roster[t]||[]).forEach((p,i)=>{ if(p){ const k=key(i%PL,Math.floor(i/PL)); (pool[k]=pool[k]||[]).push(p.r) } }));
+  Object.values(pool).forEach(a=>a.sort((x,y)=>y-x));
+  // the real men at each spot (and depth), best first by the data's rank: the k-th takes the k-th rating
+  const rk={}; teams.forEach(t=>{ const per=POS.map(()=>[]); (D.clubs[t]||[]).forEach(e=>per[e[0]].push(e)); per.forEach((L,P)=>L.forEach((e,d)=>{ (rk[key(P,d)]=rk[key(P,d)]||[]).push(e) })) });
+  const at={}; Object.keys(rk).forEach(k=>rk[k].sort((a,b)=>a[1]-b[1]).forEach((e,j)=>{ at[e[3]]=(pool[k]||[])[Math.min(j,(pool[k]||[1]).length-1)] }));
+  // a spot with fewer real men than places (pro clubs carry two or three quarterbacks, the game four) leaves its lowest
+  // ratings to the generated men who fill it
+  const rateOf=e=>at[e[3]]!=null?at[e[3]]:60;
+  teams.forEach(t=>{ const C=D.clubs[t]; if(!C)return; const R=u.roster[t];
+    const byP=POS.map(()=>[]); C.forEach(e=>byP[e[0]].push(e));
+    byP.forEach((L,P)=>{ L.map(e=>({e:e,r:rateOf(e)})).sort((a,b)=>b.r-a.r||a.e[1]-b.e[1]).forEach((x,d)=>{ const slot=P+d*PL; if(slot>=R.length)return;
+      const g=R[slot], e=x.e, rg=new RNG(strHash("real|"+e[3])>>>0), age=e[2], pos=POS[P].p;
+      const ym=age-(typeof AGE_SHIFT!=="undefined"&&AGE_SHIFT[pos]||0), room=ym<=23?rg.gauss(9,4):ym<=25?rg.gauss(5,3):ym<=27?rg.gauss(2,1.5):0;
+      const p=Object.assign({},g,{n:realManName(rg,e),rid:e[3],age:age,c:age,r:x.r,pot:Math.round(Math.max(x.r,Math.min(99,x.r+room)))});
+      // college (REAL_DATA.college): a class, 0 freshman to 3 senior, not an age; a ceiling by class as a generated man's
+      if(D.college){ const cl=Math.max(0,Math.min(3,e[2]|0)); delete p.age; p.c=cl; p.pot=Math.round(Math.max(x.r,Math.min(99,x.r+rg.gauss(10-cl*2.5,5)))) }
+      if(p.k&&typeof REAL_K==="function")p.k=REAL_K(p,pos,age);   // the league's contract for him at his real rating
+      // his real seasons, in the game's stat keys
+      const keys=STAT_KEYS[pos]||[], car=blankStats(pos); car.yrs=0;
+      p.hist=(e[4]||[]).map(h=>{ const s={g:h[2]||0}; keys.forEach((k,j)=>{ if(h[3+j]!=null)s[k]=h[3+j] }); Object.keys(s).forEach(k=>{ car[k]=(car[k]||0)+s[k] }); car.yrs++; return {y:h[0],t:teams[h[1]]||t,p:pos,s:s} });
+      if(car.yrs)p.car=car; else { delete p.car; p.hist=[] }
+      R[slot]=p }) });
+    // no surname twice: the real men first, so a generated man is the one renamed (a real man's name is the same in every
+    // career); a repeat renamed from his own country's names where the league has them
+    const ord=R.filter(p=>p&&p.rid).sort((a,b)=>a.rid<b.rid?-1:a.rid>b.rid?1:0).concat(R.filter(p=>p&&!p.rid));   // real men in id order: a clash between two resolves the same way in every career
+    if(typeof natOn==='function'&&natOn()&&typeof natDistinct==='function')natDistinct(ord); distinctSurnames(ord) });
+  // the generated men left at each spot (a club without enough real men there) take the ratings left over, in their own
+  // order, so each spot carries exactly the generated league's ratings
+  Object.keys(pool).forEach(k=>{ const a=pool[k], used=Math.min((rk[k]||[]).length,a.length), rest=a.slice(used), G=[], P=tier?Math.floor(k/16):+k, d=tier?k%16:-1;
+    teams.forEach(t=>(u.roster[t]||[]).forEach((p,i)=>{ if(p&&i%PL===P&&!p.rid&&(d<0||Math.floor(i/PL)===d))G.push(p) }));
+    G.sort((a,b)=>b.r-a.r).forEach((p,j)=>{ if(j<rest.length){ p.r=rest[j]; p.pot=Math.max(p.pot,p.r); if(p.k&&typeof REAL_K==="function")p.k=REAL_K(p,p.p,p.age) } }) });
+  if(typeof REAL_FIT==="function")teams.forEach(t=>REAL_FIT(u.roster[t]));   // a league's own after-step (pro football: nobody over the cap)
+  u.real=D.season;   // the real season the league was modelled on
+  return true }
 /* ============ power ranking: pro football ============ */
 /* No poll. Teams are ranked the way people actually rank them in the pros:
    record first, then how good they look. The core asks any ranking for
@@ -11194,6 +11269,9 @@ function startLive(g,step,slot){
   // first possession, kept with the game's own changes (so a reload plays it the same)
   if(!h2h&&fresh&&ENGINE_V>=34&&S.rotPref&&S.rotPref!=="normal"&&typeof LEAGUE!=="undefined"&&/^(nba|ncaab)$/.test(LEAGUE.id)){ const side=userIsHome?"home":"away";
     pm.push([0,side,"act:rot:"+S.rotPref,"pref"]); S.planMid=S.planMid||{}; S.planMid[ckey0]=pm.map(x=>x.slice()) }
+  // round 122 (engine 35): soccer, who makes your changes, from the first stretch and kept with the game's own moves
+  if(!h2h&&fresh&&ENGINE_V>=35&&S.subMode&&S.subMode!=="asst"&&typeof SC_CM!=="undefined"&&SC_CM[S.subMode]){ const side=userIsHome?"home":"away";
+    pm.push([0,side,"act:cm:"+S.subMode,"pref"]); S.planMid=S.planMid||{}; S.planMid[ckey0]=pm.map(x=>x.slice()) }
   live={pm:pm,g:g, step:step, slot:slot||0, ckey:callKey(step)+(slot?"#"+slot:""), hurt0:(()=>{ const o={}; try{ [g.home,g.away].forEach(t=>{ o[t]=new Set(SEA.talent.active(t).map(x=>x.idx)) }) }catch(e){} return o })(),   // round 121: who was hurt for this game (a clip drawn after the week turns names that day's men)
         eng:makeLiveGame(rng,e.h,e.a,
               userIsHome?plan:oppPlan, userIsHome?oppPlan:plan,
@@ -11432,7 +11510,7 @@ function pressActMidGame(id){ if(!liveActsOn()||live.ask||liveActPend(id))return
   }
 function setActMidGame(id){ if(!liveActsOn())return; const side=live.userIsHome?"home":"away", n=live.drives.length, A=live.eng.actsFor(side).find(a=>a.id===id)||(typeof live.eng.actOk==="function"&&live.eng.actOk(side,id)?{}:null);   // round 121: a named change from the team page
   if(!A||(A.left!=null&&!(A.left>0))||A.on||liveActPend(id))return;
-  live.pm.push([n,side,"act:"+id]); if(id.indexOf("rot:")===0)S.rotPref=id.slice(4);   // round 120: remembered for your next game
+  live.pm.push([n,side,"act:"+id]); if(id.indexOf("rot:")===0)S.rotPref=id.slice(4); if(id.indexOf("cm:")===0)S.subMode=id.slice(3);   // round 120: remembered for your next game
   S.planMid=S.planMid||{}; S.planMid[live.ckey]=live.pm.map(x=>x.slice()); save(); render() }
 function liveActsHTML(){ if(!liveActsOn())return ""; const side=live.userIsHome?"home":"away", A=live.eng.actsFor(side); if(!A.length)return "";
   // grouped by a.grp (a line above the group's buttons); a.on: the one in force; a.left: how many are left
