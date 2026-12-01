@@ -536,6 +536,42 @@ Round 111: watching (no engine change: engine 24, the sims' files untouched; Ian
   bs-call-hold, sc-subs-taps, runplay-sync, live-stats, pbp-feed, pb-rescale, all pass. runplay-sync now cuts a stretch
   every so often so its samples reach scoring (at the new pace soccer's 45 s saw only 0-0) and needs two scores seen.
 
+Round 121: Ian's November 30 notes, all seven games (built overnight Nov 30 - Dec 1; ENGINE_NOW stays 34: what's new is
+display, or gated at 34 where it draws, so a season made on 34 earlier in round 120 plays the same and an older one replays).
+- The post-game reads: one line each (the call, your answer, right / fair / wrong), the reasons behind Why.
+- Football's drive chart names the man on a score or a turnover (driveScript, the box score's own script).
+- Live stats: Every player on a tap (it was four a side); team totals above the players in every sport (football yards
+  passing and rushing, basketball points, boards, steals and threes, hockey and soccer goals, shots and saves, baseball hits,
+  homers, walks and strikeouts); goalies' saves; baseball's pitchers with innings, strikeouts, hits and runs; a name taps
+  through to his page, the game paused, and back.
+- 0.00 ERA where a pitcher has no innings. Each pitch's type and speed with the call: every pitcher three or four pitches of
+  his own from his name, his rating a little faster (BS_PT, bsArsenal), by hash.
+- Standings sort by any column (division or conference record, overall, points for and against a game, streak, goal
+  difference; soccer's W-D-L by points a game); # brings the table back.
+- Squad news: Dismiss (gone until the story changes), Start him over X for a backup who wants to start, Feature him.
+- Leave a live game paused (Leave the game for now) and use the rest of the app; a bar on every page and Play bring you
+  back; Sim and Play can't start another game meanwhile.
+- The game page from Scores, the result card and the week's news (no dropdown box score): the line score, a recap (the
+  headline, your game's big moments, each side's two best performers; baseball by its own game score), the win chance
+  through the game, Watch, team stats and the box. Games of the week top the week's news, each with Watch.
+- Drawn faces for every player (93_faces: skin tone from where he comes from and, for a home player, his sport's real
+  league; hair, features and facial hair from his name; age greys and thins; his club's collar). On the player page, the
+  roster, squad news, the game page and the team page.
+- Soccer's team page (sportTacticsView): the formation, the eleven on a pitch with faces, ratings and legs, the bench; tap
+  a man then a bench man to bring him on in his place, before a game (the sheet) or with your game paused (st.act
+  "s<unit>:<in>:<out>", made at the next stoppage by name). The card's sheet is one line and a button.
+- Motion (engine 34): basketball's men run their own routes through the half-court (cuts, relocations, pops), the
+  ball-handler drives and kicks out, about one missed two in eight is blocked (the court used 44% more, a man's spread
+  5.8 m to 6.9 m; bb-motion passes); soccer's and hockey's men move between points of their own at their sport's pace
+  instead of looping, hockey's wide men out to the boards (sc-motion passes, both).
+- Football: kickoffs shown after a score (the kick from the 35 and the return to the next drive's start, or the touchback;
+  14 of 14 at the spot); every club's playbook (formations and plays at its own frequencies) and every defence's looks
+  named in the play-by-play; a live game's clips name who played that day (hurt0).
+- Not built: football's attributes past four, blocking shown; hockey's blocked and wide shots, faceoffs made more visible,
+  sticks; soccer's fouls, free kicks and offside (engine events), the change walking on; real-player modelling.
+- Couldn't reproduce: soccer's slot replace (works; the setup's Contender card picks a club at random), the two-goal
+  hat-trick (151 three-goal lines all match their box scores).
+
 Round 120: trust (Ian, Nov 30: "Yes let's focus on trust now"; from the round 119 reviews by Muse, Instinct and Grokbot, and Ian's football notes).
 - ENGINE_NOW 34. What is gated at 34 (a season or summer made on 34 plays it; an older season replays as it was): the
   college market's retention (core 92_market pxEnterP), the wider surname pool (core 21_names wide34), basketball's Go
