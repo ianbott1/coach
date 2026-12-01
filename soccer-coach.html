@@ -1036,9 +1036,30 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
   body{padding-bottom:60px}
   .stick{position:static}
 }
+.tacpitch{position:relative;width:100%;max-width:520px;aspect-ratio:68/90;margin:8px auto;border-radius:10px;background:repeating-linear-gradient(0deg,#2f6b3a 0 10%,#2a6334 10% 20%);border:2px solid rgba(255,255,255,.5);overflow:hidden}
+.tacpitch:before{content:"";position:absolute;left:20%;right:20%;bottom:0;height:16%;border:2px solid rgba(255,255,255,.45);border-bottom:0}
+.tacpitch:after{content:"";position:absolute;left:0;right:0;top:0;height:0;border-top:2px solid rgba(255,255,255,.45);top:0}
+.tacman{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:2px;cursor:pointer;color:#fff;min-width:64px}
+.tacman .tacnm{font:600 11px/1.1 var(--sans,sans-serif);text-shadow:0 1px 2px rgba(0,0,0,.8);white-space:nowrap}
+.tacman .tacsub{font:10px/1.1 var(--mono,monospace);opacity:.85;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+.tppitch{position:relative;width:100%;max-width:520px;aspect-ratio:68/90;margin:8px auto;border-radius:10px;overflow:hidden;border:2px solid rgba(255,255,255,.45)}
+.tp-fb{background:repeating-linear-gradient(0deg,#2f6b3a 0 9.09%,#2a6334 9.09% 18.18%)}
+.tp-fb:after{content:"";position:absolute;left:0;right:0;top:45%;border-top:2px dashed rgba(255,255,255,.7)}
+.tp-bb{background:#c99a62;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 6%,rgba(255,255,255,.04) 6% 12%)}
+.tp-bb:before{content:"";position:absolute;left:32%;right:32%;top:0;height:38%;background:rgba(150,40,40,.35);border:2px solid rgba(255,255,255,.75);border-top:0}
+.tp-bb:after{content:"";position:absolute;left:6%;right:6%;top:-40%;height:110%;border:2px solid rgba(255,255,255,.75);border-radius:50%}
+.tp-hk{background:#eef2f6}
+.tp-hk:before{content:"";position:absolute;left:0;right:0;top:48%;border-top:4px solid rgba(40,90,200,.7)}
+.tp-hk:after{content:"";position:absolute;left:38%;right:38%;bottom:4%;height:8%;background:rgba(80,160,230,.35);border:2px solid rgba(200,40,40,.7);border-radius:50% 50% 0 0}
+.tp-hk .tacman{color:#14161C}.tp-hk .tacman .tacnm,.tp-hk .tacman .tacsub{text-shadow:none}
+.tp-bs{background:#2f6b3a}
+.tp-bs:before{content:"";position:absolute;left:30%;width:40%;top:46%;aspect-ratio:1;background:#b98a55;transform:rotate(45deg);border:2px solid rgba(255,255,255,.6)}
+.tacman.tpout{opacity:.55}
+.tacman.sel .pface{outline:3px solid var(--accent,#F4C95D);outline-offset:1px}
+.setbtn .pface{vertical-align:middle}
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="2fb2e3a";
+<script>const BUILD_ID="b962f50";
 /* ============ league: English football ============ */
 /* The Premier League (20 clubs, 38 games) and the Championship (24 clubs, 46
    games), with promotion and relegation between them: three down, two up
@@ -3954,6 +3975,15 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     const G=SC26.grp[u]; X.E[G]+=(scLegs0(c.ci)-X.E[G])*SC26.sh[u]; if(u===1)X.booked=0;
     X.slog.push([st.seg,u,c.out,c.in]); subMark(sd,G);
     (st.subEv=st.subEv||[]).push({side:sd,k:"sub",u:u,pin:c.nin,pout:c.nout}) };
+  // round 121 (Ian: "you can substitute anyone for anyone"; choose who comes off): your change by name, the man coming off
+  // and the man going on, both of the unit; the same bookkeeping as doSub30
+  const doSub30x=(sd,u,jin,jout)=>{ const X=st.S[sd], q=XI[sd].u[u], mi=q.m.find(x=>x.j===jin), mo=q.m.find(x=>x.j===jout); if(!mi||!mo)return;
+    X.on[u]=X.on[u].map(j=>j===jout?jin:j); X.off[u].push(jout); X.chg[u]++; X.subs++; if(st.seg!==SC26.ht)X.win[st.seg]=1;
+    const G=SC26.grp[u]; X.E[G]+=(scLegs0(mi.c)-X.E[G])*SC26.sh[u]; if(u===1)X.booked=0;
+    X.slog.push([st.seg,u,jout,jin]); subMark(sd,G);
+    (st.subEv=st.subEv||[]).push({side:sd,k:"sub",u:u,pin:mi.n,pout:mo.n}) };
+  st.actOk=(side,id)=>{ if(!XI||!D30||!humans[side]||st.done)return false; const [u,jin,jout]=String(id).slice(1).split(":").map(Number), X=st.S[side], q=XI[side].u[u];
+    return !!(q&&u>0&&X.subs<SC26.subs&&winAv(side)&&X.on[u].indexOf(jout)>=0&&X.on[u].indexOf(jin)<0&&X.off[u].indexOf(jin)<0&&q.m.some(x=>x.j===jin)) };
   // the computer's pick (and your assistant's): the line whose legs are lowest, unless the man behind is much worse
   const subPicks=(sd,n)=>{ const X=st.S[sd], Q=XI[sd];
     return [1,2,3,4,5].filter(u=>subAv(sd,u)).map(u=>{ const q=Q.u[u], c=D30?scSub30(q,X.on[u],X.off[u]):null, dq=D30?c.rin-c.rout:X.on[u]?q.s-q.b:q.b-q.s, legs=1-X.E[SC26.grp[u]];
@@ -4176,6 +4206,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     return subs.concat(apps) };
   st.act=function(side,id){ if(!XI||!humans[side]||st.done)return false; const X=st.S[side];
     if(id.indexOf("app:")===0){ const k=id.slice(4); if(!APPROACH[k]||X.app===k)return false; X.app=k; (st.subEv=st.subEv||[]).push({side:side,k:"shift",app:k}); return true }
+    if(id[0]==="s"&&id.indexOf(":")>0&&D30){ const [u,jin,jout]=id.slice(1).split(":").map(Number); if(!st.actOk(side,id))return false; st.bench=st.bench||{}; st.bench[side]=true; doSub30x(side,u,jin,jout); return true }   // round 121: a change by name, the man off chosen
     if(id[0]==="s"){ const u=+id.slice(1); if(!subAv(side,u)||!winAv(side))return false; st.bench=st.bench||{}; st.bench[side]=true; doSub(side,u); return true }
     return false };
   if(!XI)st.subNow=function(side,u){ if(ENGINE_V<22||!humans[side]||!(u>=0&&u<=2)||st.done)return false; const X=st.S[side];
@@ -4367,6 +4398,10 @@ function sportNextExtra(ng,my,step){ try{ if(!scV26()||!SEA||!SEA.roster||my!==S
       const hurt=q.hurt&&q.hurt.length?` (${q.hurt.map(sn).join(", ")} injured)`:"";
       return `<div class="nrec"><b>${SC_UNITL[u]}</b> ${on.length?on.map(man).join(", "):u===4?`<span style="color:var(--muted)">none in this shape (the wing-backs are wide)</span>`:"nobody fit"}${bench.length?` <span style="color:var(--muted)">&middot; bench</span> ${bench.map(man).join(", ")}`:""}${hurt}${btn}${said}</div>` }).join("");
     const rest=Q.u.reduce((t,q)=>t+q.auto.filter(j=>q.m.slice(0,q.n).every(x=>x.j!==j)).length,0);
+    // round 121 (Ian: "way too long to show before playing a game"): the card says the shape and anything to look at;
+    // the eleven, the bench and the changes are on the team page
+    if(typeof sportTacticsView==="function"){ const tired=Q.u.reduce((t,q)=>t+q.on.map(j=>q.m.find(x=>x.j===j)).filter(x=>x&&x.c!=null&&x.c<90).length,0), hurt=Q.u.reduce((t,q)=>t+((q.hurt&&q.hurt.length)||0),0);
+      return `<div class="teamsheet"><div class="nlabel" style="margin-top:6px">TEAM SHEET</div><div class="fnote">${esc(Q.fm)}${Q.afm!==Q.fm?` (your assistant would play ${esc(Q.afm)})`:""}${tired?` &middot; ${tired} starting short of legs`:""}${hurt?` &middot; ${hurt} injured`:""}</div><button class="setbtn" data-tactics="1">Team and tactics</button></div>` }
     return `<div class="teamsheet"><div class="nlabel" style="margin-top:6px">TEAM SHEET</div>
       <div class="setrow">${fmB}</div>
       <div class="fnote">${esc(Q.fm)}: ${esc(FORMATIONS[Q.fm].l)}. It asks most of your ${esc(FORMATIONS[Q.fm].lean)}.${Q.afm!==Q.fm?` Your assistant would play ${esc(Q.afm)}.`:" Your assistant's pick too."}</div>
@@ -4458,6 +4493,43 @@ function scMinutes30(d0,drives,sd,len){ const on0=d0.xi0[sd], M={}, sg={};
   Object.keys(sg).filter(k=>k[0]==="+").forEach(k=>{ const j=+k.slice(1), s=sg[k]; if(M[j])return; const u=j%POS.length, o=sg[j];
     M[j]={u:u,from:Math.min(len,s*5),to:o!=null&&o>=s?Math.min(len,o*5):len,start:0} });
   return M }
+/* ---- round 121: the team page, as Football Manager has it (Ian: "a beautiful team page where you can adjust all these
+   things and set tactics; you can pause in game to go to it") ----
+   The formation, the eleven on a pitch in their places with their faces, condition and rating, and the bench by unit.
+   Tap a man on the pitch, then a man on the bench, and he starts in that man's place (you choose who comes out; the
+   old buttons took out the starter with least in his legs). Before a game it sets that game's sheet (S.xiLog, as the
+   card did); with your game paused it shows who is on and makes a change by name (st.act "s<u>:<in>:<out>"). */
+let scPick=null;   // {u, j}: the man on the pitch you tapped
+const SC_ROWY=[91,77,69,48,30,13], SC_SIDE={2:[11,89],4:[13,87]};
+function scTacticsLive(){ return typeof live!=="undefined"&&live&&!live.done&&live.eng&&live.eng.XI&&typeof liveAway!=="undefined"&&liveAway }
+function sportTacticsView(){ const my=S.myTeam, back=`<button class="skip small" data-tacback="1">&larr; Back</button>`;
+  const L=scTacticsLive(); let Q=null, on=null;
+  if(L){ const side=live.userIsHome?"home":"away", X=live.eng.S[side]; Q={v:30,fm:X.fm||null,u:live.eng.XI[side].u.map((q,u)=>({m:q.m,on:X.on[u].slice(),off:(X.off&&X.off[u])||[]}))}; }
+  else { const M=scMine(); if(!M)return back+`<p class="fnote">No game coming up.</p>`; Q=scSheet(SEA,my,M.n.opp,M.n.step,M.n.half); if(!Q||Q.v!==30)return back+`<p class="fnote">This season's squad is the older two-deep one: the team sheet is on the card.</p>` }
+  const ink=teamColor(my), sn=n=>esc(String(n||"").split(" ").slice(-1)[0]), C=x=>x.c==null?100:Math.round(x.c);
+  const R=SEA.roster[my]||[];
+  const dot=(x,u,k,n,sel)=>{ const xs=SC_SIDE[u]&&n===2?SC_SIDE[u][k]:n===1?50:u===1?(n===2?[34,66][k]:30+40*(k/(n-1))):20+60*(k/(n-1)), y=SC_ROWY[u];
+    return `<button class="tacman${sel?" sel":""}" data-tacon="${u}:${x.j}" style="left:${xs}%;top:${y}%">${typeof faceSVG==="function"?faceSVG(x.n,ink,40,(R[x.j]||{}).age):""}<span class="tacnm">${sn(x.n)}</span><span class="tacsub">${x.r} &middot; ${C(x)}%</span></button>` };
+  const pitch=Q.u.map((q,u)=>{ const M=q.on.map(j=>q.m.find(x=>x.j===j)).filter(Boolean); return M.map((x,k)=>dot(x,u,k,M.length,scPick&&scPick.j===x.j)).join("") }).join("");
+  const benchFor=u=>{ const q=Q.u[u]; return q.m.filter(x=>q.on.indexOf(x.j)<0&&!(q.off||[]).includes(x.j)) };
+  const pu=scPick?scPick.u:null;
+  const bench=Q.u.map((q,u)=>{ const B=benchFor(u); if(!B.length)return ""; return `<div class="nrec"><b>${SC_UNITL[u]}</b> ${B.map(x=>`<button class="setbtn${pu===u?" armed":""}" data-tacin="${u}:${x.j}"${pu!==null&&pu!==u?" disabled":""}>${typeof faceSVG==="function"?faceSVG(x.n,ink,22,(R[x.j]||{}).age):""} ${sn(x.n)} ${x.r} &middot; ${C(x)}%</button>`).join(" ")}</div>` }).join("");
+  const fmB=L?"":`<div class="setrow">${FM_KEYS.map(k=>`<button class="setbtn" data-scfm="${esc(k)}" aria-pressed="${Q.fm===k}">${esc(k)}</button>`).join("")}</div><div class="fnote">${esc(Q.fm)}: ${esc(FORMATIONS[Q.fm].l)}. It asks most of your ${esc(FORMATIONS[Q.fm].lean)}.${Q.afm&&Q.afm!==Q.fm?` Your assistant would play ${esc(Q.afm)}.`:""}</div>`;
+  const left=L?(()=>{ const side=live.userIsHome?"home":"away"; return `<div class="fnote">Changes left: ${live.eng.subsLeft(side)}${typeof live.eng.windowsLeft==="function"?`, windows ${live.eng.windowsLeft(side)} (half-time is free)`:""}. A change is made at the next stoppage.</div>` })():"";
+  return `${back}<div class="dateline"><h2>Team and tactics</h2><span>${L?"your game is paused":"next game"}</span></div>${fmB}${left}
+    <div class="tacpitch">${pitch}</div>
+    <div class="fnote">${scPick?`Now pick who comes on for ${sn((Q.u[scPick.u].m.find(x=>x.j===scPick.j)||{}).n)}.`:"Tap a man on the pitch, then a man on the bench to bring on in his place. Each shows his rating and his legs."}</div>
+    <div class="grouphead">Bench</div>${bench||`<p class="fnote">Nobody on the bench.</p>`}
+    ${L?`<button class="advance" data-tacgame="1" style="margin-top:10px">Back to the game</button>`:""}` }
+function sportTacticsBind(){ if(typeof document==="undefined")return;
+  document.querySelectorAll("[data-tacback]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; scPick=null; render() });
+  document.querySelectorAll("[data-tacgame]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; scPick=null; backToLive() });
+  document.querySelectorAll("[data-tacon]").forEach(b=>b.onclick=()=>{ const [u,j]=b.dataset.tacon.split(":").map(Number); scPick=scPick&&scPick.j===j?null:{u,j}; render() });
+  document.querySelectorAll("[data-tacin]").forEach(b=>b.onclick=()=>{ if(!scPick)return; const [u,j]=b.dataset.tacin.split(":").map(Number); if(u!==scPick.u)return; const out=scPick.j; scPick=null;
+    if(scTacticsLive()){ setActMidGame("s"+u+":"+j+":"+out); render(); return }
+    const M=scMine(); if(!M)return; const Q=scSheet(SEA,M.t,M.n.opp,M.n.step,M.n.half); if(!Q||Q.v!==30)return;
+    S.xiLog=S.xiLog||{}; const x=Q.u.map(q2=>q2.on.slice()); x[u]=x[u].map(k=>k===out?j:k); S.xiLog[M.t+"|"+M.idx]={x:x}; save(); render() });
+  if(typeof sportBind==="function")sportBind() }
 /* ============ the staff room ============ */
 /* Three voices who disagree with each other. The capybara is usually right,
    the bears are usually loud, and the doll is usually kind. You learn who to
@@ -4918,6 +4990,7 @@ const HL_SPORT=(function(){
   const SP_RATE={foul:0.58,corner:0.28,off:0.1};
   /* round 108: the match engine's football (more passes, shorter, timed as they take); engine 22 seasons */
   const SP2=()=>typeof ENGINE_V==='undefined'||ENGINE_V>=22;
+  const SP34=()=>typeof ENGINE_V==='undefined'||ENGINE_V>=34;
   const SP_PART={FB:4,CB:3,W:8,CM:7,ST:10};   // each line's second man in the eleven   // a side's fouls, corners and offsides in five minutes (EPL: about 10.5, 5, 1.8 a match)
   const SP_POS=["the keeper","the full back","the centre back","the centre back","the full back","the winger","the midfielder","the midfielder","the winger","the striker","the striker"];
   const SP_UNIT=["GK","FB","CB","CB","FB","W","CM","CM","W","ST","ST"];
@@ -5075,7 +5148,11 @@ const HL_SPORT=(function(){
             const rec=((k*31+j*7+n0*13)%100)<34, want=rec?[c0[0]-0.06,c0[1]+(c0[1]<0.5?0.18:-0.18)]:[hlLerp(c0[0],tgt[0],1/Math.max(1,mid-k)),hlLerp(c0[1],tgt[1],1/Math.max(1,mid-k))], dw=Math.hypot((q[0]-want[0])*105,(q[1]-want[1])*68);
             const sc=-Math.abs(dm-15)*0.12-dw*0.06+(r()-0.5)*2.2; if(sc>bs){ bs=sc; best=[q[0],q[1],j] } }
           if(!best)best=[cl(hlLerp(c0[0],tgt[0],t)+(r()-0.5)*0.05),cl(hlLerp(c0[1],tgt[1],t)+(r()-0.5)*0.2),-1];
-          const nx=[cl(best[0]+(r()-0.5)*0.03),cl(best[1]+(r()-0.5)*0.04)]; pts.push({x:nx[0],y:nx[1],k:"pass"}); prev=best[2]; c0=nx }
+          const nx=[cl(best[0]+(r()-0.5)*0.03),cl(best[1]+(r()-0.5)*0.04)]; pts.push({x:nx[0],y:nx[1],k:"pass"}); prev=best[2]; c0=nx;
+          // round 121 (Ian: dribbles): now and then the man it reaches takes his man on, running at him with it 10-18 m
+          // toward the move's end before he passes (own dice, so the counted touches don't move; about 9 a side a match, near the Premier League's completed take-ons)
+          if(SP34()&&k<mid-1&&c0[0]>0.3&&c0[0]<0.8){ const rd=mulberry32(strHash("drib|"+s+"|"+fA+"|"+k)>>>0); if(rd()<0.085){ const dm=(10+rd()*8)/105, ang=Math.atan2((tgt[1]-c0[1])*68,(tgt[0]-c0[0])*105)*0.5;
+            const q=[cl(c0[0]+Math.cos(ang)*dm),cl(c0[1]+Math.sin(ang)*dm*105/68)]; pts[pts.length-1].k="drib"; pts.push({x:q[0],y:q[1],k:"pass",same:1}); c0=q } } }
         cur=c0 }
       else for(let k=pts.length;k<mid;k++){ const t=(k-pts.length+1)/(mid-pts.length+1); pts.push({x:cl(hlLerp(cur[0],tgt[0],t)+(r()-0.5)*0.06),y:cl(hlLerp(cur[1],tgt[1],t)+(r()-0.5)*0.24),k:"pass"}) }
       if(m.cr){ pts.push({x:tgt[0],y:tgt[1],k:"cross"}) }
@@ -5086,7 +5163,7 @@ const HL_SPORT=(function(){
       if(SP2()&&pts.length>1){ const DEAD={throw:6,gk:9,free:12,corner:15,kickoff:20}, dt=[DEAD[pts[0].k]||0.5]; for(let k=1;k<pts.length;k++){ const a=pts[k-1], b=pts[k], dm=Math.hypot((b.x-a.x)*105,(b.y-a.y)*68); dt.push(dm/15+0.9+((k*7+pts.length*13)%10)/10*1.2+(a.k==="long"||a.k==="cross"?0.8:0)) }
         const tot=dt.reduce((x,y)=>x+y,0); let acc=0; fr=dt.map((v,k)=>{ acc+=v; return k===0?(dt[0]/tot):acc/tot }); fr[pts.length-1]=1 }
       const T=pts.map((p,k)=>({x:A(p.x),y:A(p.y),f:hlLerp(fA,fB,fr[k]),k:p.lk&&(p.k==="pass"||p.k==="won")?"long":p.k,lk:p.lk?1:0}));
-      T.forEach((t,k)=>{ if(k===0&&t.k==="gk"){ t.s=0; return } if(k===0&&ball.by!=null){ t.s=ball.by; return } const S=spShape(t.x,t.y,s===0)[s]; t.s=k===T.length-1&&m.slot!=null?m.slot:spNear(S,t.x,t.y,k>0?T[k-1].s:-1,offK(s,t.f)) });
+      T.forEach((t,k)=>{ if(k===0&&t.k==="gk"){ t.s=0; return } if(k>0&&pts[k].same&&T[k-1].s!=null){ t.s=T[k-1].s; return } if(k===0&&ball.by!=null){ t.s=ball.by; return } const S=spShape(t.x,t.y,s===0)[s]; t.s=k===T.length-1&&m.slot!=null?m.slot:spNear(S,t.x,t.y,k>0?T[k-1].s:-1,offK(s,t.f)) });
       // the man who won it or fouled
       const e=T[T.length-1], o=1-s; if(m.end!=="clip"&&m.end!=="out"&&m.end!=="off"){ const S=spShape(e.x,e.y,s===0)[o]; m.by=m.byFixed!=null?m.byFixed:spNear(S,e.x,cl(e.y),-1,offK(o,e.f)) }
       moves.push({side:s,end:m.end,m:m,T:T,f0:fA,f1:fB});
@@ -5133,7 +5210,7 @@ const HL_SPORT=(function(){
       return `${by} wins it off ${a}` }
     if(t.k==="kickoff")return `${a} kicks off`; if(t.k==="gk")return `Goal kick, ${a}`; if(t.k==="corner")return `${a} swings in the corner`;
     if(t.k==="free")return `${a} takes the free kick`; if(t.k==="throw")return `${a} takes the throw`;
-    if(t.k==="cross")return `${a} crosses`; if(t.k==="long")return `${a} goes long for ${b}`; if(t.k==="won")return `${a} on the ball`;
+    if(t.k==="cross")return `${a} crosses`; if(t.k==="drib"){ const Xo2=P.XI[1-mv.side], o=1-mv.side, S2=spShape(t.x,t.y,o===0)[o], j=spNear(S2,t.x,t.y,-1,0); return `${a} takes on ${spWho(Xo2,j)} and goes past him` } if(t.k==="long")return `${a} goes long for ${b}`; if(t.k==="won")return `${a} on the ball`;
     return `${a} to ${b}` }
   /* round 108: the play by play. Every move of the stretch as a line once it has been played: who moved it, the touch
      that mattered (a cross, a ball over the top, a set piece), how it ended. A shot or goal is the clip's own line. */
@@ -5156,7 +5233,11 @@ const HL_SPORT=(function(){
     return out }
   const SP_UNITW=["at the back","in midfield","up front"];
   const SP_SAYS={push:"%s throw men forward",sit:"%s drop deep to hold on",safe:"%s go for it",aggressive:"%s sit deep"};
-  function spBench(g,pv,d){ if(!pv||!d||pv===d||pv.seg!==d.seg-1||!pv.E||!d.E)return null; const teams=[g.home,g.away], up=s=>String(teams[s]).toUpperCase();
+  function spBench(g,pv,d){ const teams=[g.home,g.away], up=s=>String(teams[s]).toUpperCase(), sur=n=>String(n||"").split(" ").slice(-1)[0].toUpperCase();
+    // round 121 (Ian: substitutions shown on the pitch): the change by name, who comes on and who goes off
+    if(d&&(typeof ENGINE_V==="undefined"||ENGINE_V>=34)){ const sb=(d.ev||[]).filter(e=>e.k==="sub"&&e.pin&&e.pout); if(sb.length){ const e=sb[0], s=e.side==="away"?1:0, more=sb.filter(x=>x.side===e.side).length-1;
+      return {t:`SUBSTITUTION, ${up(s)}: ${sur(e.pin)} ON, ${sur(e.pout)} OFF${more>0?` (+${more})`:""}`,side:s} } }
+    if(!pv||!d||pv===d||pv.seg!==d.seg-1||!pv.E||!d.E)return null;
     for(let s=0;s<2;s++){ const sd=s?"away":"home"; for(let u=0;u<3;u++)if(d.sub?d.sub[sd].indexOf(u)>=0:d.E[sd][u]-pv.E[sd][u]>12)return {t:"CHANGE: "+up(s)+", FRESH LEGS "+SP_UNITW[u].toUpperCase(),side:s} }
     if(pv.md&&d.md)for(let s=0;s<2;s++){ const sd=s?"away":"home", a=spMode(pv.md[sd]), b=spMode(d.md[sd]); if(a!==b&&SP_SAYS[b])return {t:SP_SAYS[b].replace("%s",up(s)).toUpperCase(),side:s} }
     return null }
@@ -5170,7 +5251,7 @@ const HL_SPORT=(function(){
   const SP_V={pass:15,long:21,cross:18,corner:18,gk:22}, SP_DRIB=4.6;
   function spMsF(d){ return evPB.span(d)*60000 }   // game time, a stretch's minutes: the speed setting only compresses the playback
   function spDist(a,b){ return Math.hypot((b.x-a.x)*105,(b.y-a.y)*68) }
-  function spTravel(a,b,segMs){ const v=SP_V[a.k]||(a.lk?SP_V.long:SP_V.pass); return Math.max(150,Math.min(0.8*segMs,spDist(a,b)/v*1000+120)) }
+  function spTravel(a,b,segMs){ if(a.k==="drib")return Math.max(150,0.92*segMs); const v=SP_V[a.k]||(a.lk?SP_V.long:SP_V.pass); return Math.max(150,Math.min(0.8*segMs,spDist(a,b)/v*1000+120)) }
   // where the man who took touch i has carried it to when he plays it on (touch i's own spot for a move's first and last)
   function spCarry(T,i,msF){ if(i<=0||i>=T.length-1)return {x:T[i].x,y:T[i].y}; const P=T[i], N=T[i+1], A=T[i-1], dd=spDist(P,N); if(dd<1)return {x:P.x,y:P.y};
     const rem=Math.max(0,(P.f-A.f)*msF-spTravel(A,P,(P.f-A.f)*msF)), cd=Math.min(0.45*dd,SP_DRIB*rem/1000*0.8), w=cd/dd; return {x:hlLerp(P.x,N.x,w),y:hlLerp(P.y,N.y,w)} }
@@ -5196,7 +5277,15 @@ const HL_SPORT=(function(){
     const sh=[[],[]]; const dq=rt?[0,1,2,3,4,5,6,7,8,9].map(q=>q*110/msF):SP2()?[0,0.003,0.006,0.009,0.012,0.015,0.018,0.021,0.024,0.027]:[0,0.006,0.012,0.018]; dq.forEach((dt,q)=>{ const w=SP2()?1:4-q, S=lagS(Math.max(0,f-dt)); [0,1].forEach(s=>S[s].forEach((p,i)=>{ if(!sh[s][i])sh[s][i]=[0,0,0]; sh[s][i][0]+=p[0]*w; sh[s][i][1]+=p[1]*w; sh[s][i][2]+=w })) });
     let pos=[0,1].map(s=>sh[s].map(o=>[o[0]/o[2],o[1]/o[2]]));
     // round 111: in real time nobody stands still: each outfield man drifts round his place on the game's clock (about 1 m/s; a frozen frame is still)
-    if(rt){ const gs=(d.seg*5+f*5)*60; pos=pos.map((A,s)=>A.map((q,i)=>i===0?q:[q[0]+Math.sin(gs*0.5+i*2.3+s*1.1)*0.016,q[1]+Math.sin(gs*0.65+i*1.9+s*0.6)*0.026])) }
+    // round 121 (Ian: "hovering around in circles ... motion should not be predictable"): engine 34 and on, no loop. Each man
+    // moves between points of his own round his place, a new one every few seconds at his own rhythm (seeded by the man and
+    // the moment, eased from one to the next): he checks back, drifts wide, steps up, never the same figure twice. Wider
+    // than the old drift; the legs and the shape still hold him. Older seasons keep the drift they had.
+    if(rt&&typeof ENGINE_V!=="undefined"&&ENGINE_V>=34){ const gs=(d.seg*5+f*5)*60, hz=(k,a,b)=>((strHash("scw|"+a+"|"+b+"|"+k)>>>0)%2001)/1000-1;
+      const wan=(s,i)=>{ const per=3.2+((strHash("scp|"+s+"|"+i)>>>0)%2800)/1000, t=gs/per+(i*0.37+s*0.61), k=Math.floor(t), e=t-k, sm=e*e*(3-2*e);
+        return [hlLerp(hz(k,s,i),hz(k+1,s,i),sm)*0.032,hlLerp(hz(k+7919,s,i),hz(k+7920,s,i),sm)*0.05] };
+      pos=pos.map((A,s)=>A.map((q,i)=>{ if(i===0)return q; const w=wan(s,i); return [q[0]+w[0],q[1]+w[1]] })) }
+    else if(rt){ const gs=(d.seg*5+f*5)*60; pos=pos.map((A,s)=>A.map((q,i)=>i===0?q:[q[0]+Math.sin(gs*0.5+i*2.3+s*1.1)*0.016,q[1]+Math.sin(gs*0.65+i*1.9+s*0.6)*0.026])) }
     // round 108: tired legs are slow to get back into shape: a tired unit's men follow the play from further behind
     if(SP2()&&P.ctx&&P.ctx.E){ const tq=[0,1].map(s=>[0,1,2].map(u=>spTired(P.ctx,s,u)));
       if(tq.some(a=>a.some(v=>v>0.05))){ const sl=[[],[]]; [0.02,0.026,0.032,0.038,0.044,0.05,0.056].forEach((dt,q)=>{ const w=1, S=lagS(Math.max(0,f-dt)); [0,1].forEach(s=>S[s].forEach((p,i)=>{ if(!sl[s][i])sl[s][i]=[0,0,0]; sl[s][i][0]+=p[0]*w; sl[s][i][1]+=p[1]*w; sl[s][i][2]+=w })) });
@@ -5231,7 +5320,11 @@ const HL_SPORT=(function(){
     const kits=hlKits(g.home,g.away), r=Math.max(5,W/80), gks=hlFar(["#E8F56B","#C9A0FF","#F2F2F2","#FF9F43","#7CF2D0","#111318"],[kits[0].fill,kits[1].fill]);
     const [qx,qy]=toS(bx,by);
     [0,1].forEach(si=>{ const X=P.XI[si], kt=kits[si], gk=hlKit("",gks[si]);
-      pos[si].forEach((p,i)=>{ if(i===P.offSlot[si]&&P.offAt(si,f))return; const [px,py]=toS(p[0],p[1]), on=si===s&&(i===b.s&&tr>=1||i===a.s&&tr<1);
+      // round 121 (Ian: substitutions shown on the pitch): as the stretch opens, the man coming on walks from the halfway
+      // touchline to his place and the man he replaces walks off at the nearest touchline (drawn only: the play's own positions don't move)
+      const SW=SP34()&&f<0.14?(d.ev||[]).filter(e=>e.k==="sub"&&e.pin&&(e.side==="away"?1:0)===si):[], sur=n=>String(n||"").split(" ").slice(-1)[0], wk=hlEase(Math.min(1,f/0.14)), [tx,ty]=toS(0.5,h2?-0.02:1.02);
+      pos[si].forEach((p,i)=>{ if(i===P.offSlot[si]&&P.offAt(si,f))return; let [px,py]=toS(p[0],p[1]); const on=si===s&&(i===b.s&&tr>=1||i===a.s&&tr<1);
+        const sw=SW.find(e=>X.nm[i]&&sur(X.nm[i])===sur(e.pin)); if(sw){ const [gx,gy]=toS(p[0],p[1]<0.5?-0.02:1.02); hlPlayer(x,hlLerp(px,gx,wk),hlLerp(py,gy,wk),r,kt,{alpha:0.55*(1-wk*0.6),sub:sur(sw.pout)}); px=hlLerp(tx,px,wk); py=hlLerp(ty,py,wk) }
         hlPlayer(x,px,py,r,i?kt:gk,Object.assign({num:X.nums[i],dir:Math.atan2(qy-py,qx-px)},X.nm[i]&&(W>=520||on)?{sub:X.nm[i]}:{},on?{hot:true}:{}));
         // round 108: legs you can see. Under each of your men a bar of his unit's legs once they start to go (amber, then red)
         if(SP2()&&i&&P.ctx&&P.ctx.E&&W>=420&&si===(L.userIsHome?0:1)){ const u=SP_UNIT[i]==="ST"?2:SP_UNIT[i]==="W"||SP_UNIT[i]==="CM"?1:0, v=P.ctx.E[si][u];
@@ -5244,6 +5337,9 @@ const HL_SPORT=(function(){
     const txt=spText(P,mv,k===T.length-2&&u>0.62?T.length-1:k);
     if(txt)hlTicker(x,W,H,txt.charAt(0).toUpperCase()+txt.slice(1),8+Math.max(10,Math.round(W/44))*1.7+6);
     if(mv.end==="card"&&k===T.length-2&&u>0.7)hlBanner(x,W,H,"YELLOW CARD",{fill:"#F2C14E"},(u-0.7)/0.3);
+    // round 121 (Ian: "not really seeing fouls or free kicks ... offsides"): they were in the play by play (about twenty fouls
+    // and three or four offsides a match, the Premier League's); now the whistle is on the pitch too
+    else if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=34&&(mv.end==="foul"||mv.end==="off")&&k===T.length-2&&u>0.7)hlBanner(x,W,H,mv.end==="foul"?"FOUL: FREE KICK":"OFFSIDE",null,(u-0.7)/0.3);
     // round 108: the benches and the touchline. A change (a unit's legs back up) and a side changing how it plays (the
     // computer chasing or sitting on it late, your assistant's late call) show as the stretch begins
     else if(SP2()&&f<0.16){ const di=(L.drives||[]).indexOf(d), pv=di>0?L.drives[di-1]:(L.hold&&L.drives.length?L.drives[L.drives.length-1]:null), msg=spBench(g,pv,d);
@@ -5420,8 +5516,12 @@ const HL_SPORT=(function(){
     const one=(d,fl)=>{ if(!d||typeof d.seg!=="number"||d.so)return; let E=null; try{ E=hlEvPlan(L,d) }catch(e){ return } (E.clips||[]).forEach(c=>{ if(c.f>=fl||!c.who||!c.tm||c.kind==="red"||c.so)return; const key=c.tm+"|"+c.who, r=rows[key]=rows[key]||{tm:c.tm,nm:sur(c.who),g:0,s:0}; r.s++; if(c.kind==="goal")r.g++ }) };
     (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>one(d,9));
     const P=L.pb; if(P&&P.d&&!L.done)one(P.d,hlEvCurF(P.d));
-    return lsOut(rows,(a,b)=>b.g-a.g||b.s-a.s,r=>`${r.g?(r.g>1?r.g+" goals, ":"goal, "):""}${r.s} shot${r.s>1?"s":""}`) }
-  return {liveStats, reveal:0.85, ambient:true, aspect:0.62, clips, pitch, idle, frame, headClock, evPB, amb:(x,W,H,d,f)=>d&&f!=null&&d.seg!=null&&!d.ot?spDraw(x,W,H,d,f):ambient(x,W,H), playback:(L,d)=>hlEvPlayback(L,d), spPlan, spCounts, spShape, spCtxSet:c=>{ spCtx=c }, spDrawPos:()=>spDraw.pos||null, frameDbg:()=>frame.dbg||null, spDrawDbg:()=>spDraw.dbg, spXI, spTally, spTallyHTML};
+    // round 121 (Ian: team stats; goalies' saves): each side's goals and shots from the same clips, and its goalie's saves
+    const TT={}, tms=[L.g.home,L.g.away], tot=tm=>{ const R=Object.values(rows).filter(r=>r.tm===tm); return {g:R.reduce((t,r)=>t+r.g,0),s:R.reduce((t,r)=>t+r.s,0)} };
+    tms.forEach((tm,i)=>{ const me=tot(tm), op=tot(tms[1-i]), sv=Math.max(0,op.s-op.g), R=(SEA.roster&&SEA.roster[tm])||[], gi=POS.findIndex(P=>/^(G|GK)$/.test(P.p)), gk=gi>=0&&R[gi]?sur(R[gi].n):null;
+      TT[tm]=[["Goals",me.g],["Shots",me.s],["Saves",sv]]; if(gk)rows[tm+"|GK|"+gk]={tm,nm:gk,g:0,s:0,gk:1,sv,ga:op.g} });
+    const T=lsOut(rows,(a,b)=>(a.gk||0)-(b.gk||0)||b.g-a.g||b.s-a.s,r=>r.gk?`${r.sv} saves, ${r.ga} against`:`${r.g?(r.g>1?r.g+" goals, ":"goal, "):""}${r.s} shot${r.s>1?"s":""}`); T.__team=TT; return T }
+  return {liveStats, spText, reveal:0.85, ambient:true, aspect:0.62, clips, pitch, idle, frame, headClock, evPB, amb:(x,W,H,d,f)=>d&&f!=null&&d.seg!=null&&!d.ot?spDraw(x,W,H,d,f):ambient(x,W,H), playback:(L,d)=>hlEvPlayback(L,d), spPlan, spCounts, spShape, spCtxSet:c=>{ spCtx=c }, spDrawPos:()=>spDraw.pos||null, frameDbg:()=>frame.dbg||null, spDrawDbg:()=>spDraw.dbg, spXI, spTally, spTallyHTML};
 })();
 /* Soccer's big moments (round 73, core 96_moments): a hat-trick, and a late winner. From the game's own events, the
    same ones the run of play and the box score name. */
@@ -7850,6 +7950,71 @@ function styleRosterLine(t){ try{ const X=typeof SEA!=="undefined"&&SEA&&SEA._st
     Object.keys(R).forEach(k=>{ rk[k]=1+P.filter(o=>X.rank[o][k]<R[k]).length }) }
   const K=Object.keys(sportStyleAttrs).filter(k=>rk[k]).sort((a,b)=>rk[a]-rk[b]||R[a]-R[b]);
   return `<div class="evn"><b>Their roster</b>, as the season opened: ${K.map(k=>`${esc(sportStyleAttrs[k])} ${ordinal(rk[k])}`).join(", ")} of ${n}${n<X.n?" in their division":""}. Clubs play to their rosters.</div>` }catch(e){ return "" } }
+/* ---- round 121: a face for every player (Ian, Nov 30: "drawn faces unique to each player") ----
+   Drawn, not photographs: an SVG made from the player's name, so the same man has the same face on every screen,
+   every season, on every device, and nothing is stored. Skin tone follows where he comes from (core 21_nat) and, for a
+   home player, the make-up of his sport's real league; hair, brows, eyes, nose, mouth, ears, facial hair and build are
+   the name's own hash. Age greys and thins the hair. His collar is his club's colour. Nothing here moves a game. */
+const FACE_TONES=["#F6D7C3","#EBC0A0","#D9A27E","#C08460","#9A6340","#6F4429","#4E2E1C"];
+// a home player's tone, by the sport's real league (light .. dark weights over the seven tones; NBA about seven in ten
+// Black players, the NFL about half and more, MLB and the NHL mostly white, English football about a quarter Black)
+const FACE_HOME={basketball:[6,6,5,8,18,30,27],football:[10,10,6,10,18,26,20],baseball:[22,20,14,16,12,9,7],
+  hockey:[38,32,14,9,4,2,1],soccer:[24,20,12,12,12,12,8]};
+const FACE_BY_NAT={NGA:[0,0,0,0,10,45,45],GHA:[0,0,0,0,10,45,45],CIV:[0,0,0,0,10,45,45],CMR:[0,0,0,0,10,45,45],COD:[0,0,0,0,10,45,45],
+  SEN:[0,0,0,0,10,40,50],MLI:[0,0,0,0,10,40,50],GUI:[0,0,0,0,10,45,45],SSD:[0,0,0,0,5,35,60],JAM:[0,0,0,5,20,45,30],BAH:[0,0,0,5,20,45,30],
+  DOM:[0,4,10,26,30,20,10],CUB:[4,8,14,24,24,16,10],PUR:[6,10,18,28,22,10,6],PAN:[2,6,14,26,26,16,10],CUW:[0,2,8,20,30,26,14],
+  VEN:[4,10,24,32,18,8,4],COL:[4,10,24,32,18,8,4],MEX:[4,10,26,34,18,6,2],ARG:[22,28,24,16,6,3,1],BRA:[10,14,18,22,16,12,8],
+  JPN:[30,40,20,10,0,0,0],KOR:[34,40,18,8,0,0,0],AUS:[40,30,14,8,4,2,2],NZL:[34,28,16,12,6,2,2],
+  FRA:[22,18,12,12,12,14,10],BEL:[28,22,12,10,10,10,8],NED:[32,24,12,10,8,8,6],ENG:[26,22,12,12,10,10,8],GBR:[26,22,12,12,10,10,8],
+  POR:[18,24,22,16,10,6,4],ESP:[18,26,26,18,8,3,1],ITA:[20,28,26,18,6,1,1],GRE:[18,28,28,20,6,0,0]};
+const FACE_LIGHT=[46,34,12,6,2,0,0];   // the rest of Europe and North America's hockey countries
+function faceW(w,h){ let t=w.reduce((a,b)=>a+b,0)||1, x=h%1000/1000*t; for(let i=0;i<w.length;i++){ if(x<w[i])return i; x-=w[i] } return w.length-1 }
+function faceOf(n,age){ const H=k=>strHash(n+"|face|"+k)>>>0, nat=typeof natOf==="function"?natOf(n):null;
+  const sp=typeof SPORT!=="undefined"?SPORT.id:"football";
+  const home=!nat||nat==="USA"||nat==="CAN"&&sp!=="hockey";
+  const tw=nat&&FACE_BY_NAT[nat]?FACE_BY_NAT[nat]:home?(FACE_HOME[sp]||FACE_HOME.football):FACE_LIGHT;
+  const tone=faceW(tw,H("tone")), dark=tone>=4;
+  // hair: colour by tone (blond and red only on lighter skin), greying from the early thirties, thinning a little
+  const hcW=dark?[0,0,0,2,98]:tone<=1?[18,6,30,22,24]:[3,1,20,30,46];   // blond, red, light brown, brown, black
+  const grey=age!=null?Math.max(0,Math.min(0.9,(age-31)/14)):0, gr=(H("grey")%100)/100<grey;
+  const HC=["#D8B56A","#A4532B","#7A5434","#4B3322","#1E1712"][faceW(hcW,H("hc"))], hairC=gr?"#9C9A96":HC;
+  const styles=dark?["buzz","fade","afro","twists","bald","short","cornrows"]:["short","side","buzz","curly","long","bald","fade","quiff"];
+  const bald=age!=null&&age>=32&&(H("bald")%100)<(age-30)*3;
+  const style=bald?"bald":styles[H("style")%styles.length];
+  const beardW=age!=null&&age<22?[70,22,6,2]:[46,24,20,10];   // none, stubble, beard, moustache
+  const beard=faceW(beardW,H("beard"));
+  return {tone:FACE_TONES[tone],hair:hairC,style,beard,eye:H("eye")%3,brow:H("brow")%3,nose:H("nose")%3,mouth:H("mouth")%3,jaw:H("jaw")%3,ear:H("ear")%2,
+    eyeC:dark||tone>=3?"#2B1C12":["#2B1C12","#3E6E8E","#5A7A3A","#6B4A2A"][H("eyec")%4]} }
+/* the face as SVG, size in px; ink: his club's colour for the collar */
+function faceSVG(n,ink,size,age){ if(!n)return ""; const f=faceOf(n,age), s=size||48, sh="rgba(0,0,0,.18)";
+  const jw=[[30,58],[28,60],[32,56]][f.jaw];   // jaw width at the chin, the head's widest
+  const head=`<path d="M20 34 C20 18 30 12 40 12 C50 12 60 18 60 34 C60 44 ${jw[1]} 54 48 59 C44 62 36 62 32 59 C${jw[0]-2} 54 20 44 20 34 Z" fill="${f.tone}"/>`;
+  const ears=f.ear?`<ellipse cx="19.5" cy="37" rx="3.2" ry="5" fill="${f.tone}"/><ellipse cx="60.5" cy="37" rx="3.2" ry="5" fill="${f.tone}"/>`
+    :`<ellipse cx="20" cy="37" rx="2.6" ry="4.4" fill="${f.tone}"/><ellipse cx="60" cy="37" rx="2.6" ry="4.4" fill="${f.tone}"/>`;
+  const neck=`<rect x="33" y="56" width="14" height="10" fill="${f.tone}"/><path d="M33 61 L47 61 L47 64 L33 64 Z" fill="${sh}"/>`;
+  const shirt=`<path d="M8 80 C10 68 22 63 33 62 L40 70 L47 62 C58 63 70 68 72 80 Z" fill="${ink||"#556"}"/><path d="M33 62 L40 70 L47 62" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/>`;
+  const hc=f.hair;
+  const hair={short:`<path d="M20 31 C19 17 30 10 40 10 C51 10 61 17 60 31 C56 23 50 19 40 19 C30 19 24 23 20 31 Z" fill="${hc}"/>`,
+    side:`<path d="M20 32 C18 16 31 9 42 10 C53 11 62 18 60 31 C55 22 46 17 34 21 C27 23 22 27 20 32 Z" fill="${hc}"/><path d="M34 21 L44 14" stroke="rgba(0,0,0,.2)" stroke-width="1"/>`,
+    buzz:`<path d="M21 30 C21 17 31 12 40 12 C49 12 59 17 59 30 C55 24 48 21 40 21 C32 21 25 24 21 30 Z" fill="${hc}" opacity=".7"/>`,
+    fade:`<path d="M22 27 C22 15 31 10 40 10 C49 10 58 15 58 27 C54 21 47 18 40 18 C33 18 26 21 22 27 Z" fill="${hc}"/><path d="M21 31 C21 27 22 25 23 24 L23 33 Z M59 31 C59 27 58 25 57 24 L57 33 Z" fill="${hc}" opacity=".45"/>`,
+    curly:`<g fill="${hc}">${[[24,24],[30,17],[38,14],[46,15],[53,19],[57,26],[27,30],[52,27],[34,19],[44,18]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5.4"/>`).join("")}</g>`,
+    afro:`<path d="M15 34 C11 14 26 3 40 3 C54 3 69 14 65 34 C62 26 56 21 40 21 C24 21 18 26 15 34 Z" fill="${hc}"/>`,
+    twists:`<path d="M20 30 C20 15 30 9 40 9 C50 9 60 15 60 30 C55 22 48 19 40 19 C32 19 25 22 20 30 Z" fill="${hc}"/><g stroke="${hc}" stroke-width="2.4" stroke-linecap="round">${[24,29,34,40,46,51,56].map(x=>`<line x1="${x}" y1="12" x2="${x+(x<40?-1:1)}" y2="6"/>`).join("")}</g>`,
+    cornrows:`<path d="M21 30 C21 16 31 11 40 11 C49 11 59 16 59 30 C55 23 48 20 40 20 C32 20 25 23 21 30 Z" fill="${hc}"/><g stroke="rgba(255,255,255,.18)" stroke-width=".8">${[28,34,40,46,52].map(x=>`<line x1="${x}" y1="12" x2="${x}" y2="21"/>`).join("")}</g>`,
+    long:`<path d="M18 40 C14 16 29 8 40 8 C51 8 66 16 62 40 C60 30 58 24 52 21 C46 18 34 18 28 21 C22 24 20 30 18 40 Z" fill="${hc}"/>`,
+    quiff:`<path d="M20 31 C19 18 28 8 42 7 C54 8 61 17 60 31 C55 22 49 18 40 19 C31 19 24 23 20 31 Z" fill="${hc}"/><path d="M34 12 C40 4 52 6 54 13 C48 10 41 11 34 12 Z" fill="${hc}"/>`,
+    bald:`<path d="M21 34 C20 30 21 27 22 26 L22 36 Z M59 34 C60 30 59 27 58 26 L58 36 Z" fill="${hc}" opacity=".5"/>`}[f.style]||"";
+  const ey=[36,37,35.5][f.eye], br=[[30,31.5],[29.5,30.5],[31,32.5]][f.brow];
+  const eyes=`<ellipse cx="32.5" cy="${ey}" rx="3.1" ry="2.1" fill="#fff"/><ellipse cx="47.5" cy="${ey}" rx="3.1" ry="2.1" fill="#fff"/><circle cx="32.8" cy="${ey}" r="1.5" fill="${f.eyeC}"/><circle cx="47.8" cy="${ey}" r="1.5" fill="${f.eyeC}"/>`;
+  const brows=`<path d="M28 ${br[1]} Q32.5 ${br[0]-1.5} 37 ${br[1]}" stroke="${f.style==="bald"&&f.hair==="#9C9A96"?"#777":f.hair==="#9C9A96"?"#8a8884":f.hair}" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M43 ${br[1]} Q47.5 ${br[0]-1.5} 52 ${br[1]}" stroke="${f.hair==="#9C9A96"?"#8a8884":f.hair}" stroke-width="1.7" fill="none" stroke-linecap="round"/>`;
+  const nose=[`<path d="M40 38 L38 46 Q40 47.5 42 46" stroke="${sh}" stroke-width="1.4" fill="none"/>`,`<path d="M40 38 Q37 45 38 47 Q40 48.5 43 47" stroke="${sh}" stroke-width="1.5" fill="none"/>`,`<path d="M39.5 39 L39 46 M37 47 Q40 49 43 47" stroke="${sh}" stroke-width="1.4" fill="none"/>`][f.nose];
+  const mouth=[`<path d="M35 52 Q40 55 45 52" stroke="#7a3b2e" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,`<path d="M35.5 52.5 L44.5 52.5" stroke="#7a3b2e" stroke-width="1.6" stroke-linecap="round"/>`,`<path d="M35 51.5 Q40 56 45 51.5 Q40 53.5 35 51.5 Z" fill="#7a3b2e"/>`][f.mouth];
+  const bc=f.hair==="#9C9A96"?"#9C9A96":f.hair;
+  const beard=[``,`<path d="M27 48 C29 56 34 60 40 60 C46 60 51 56 53 48 C51 54 46 57 40 57 C34 57 29 54 27 48 Z" fill="${bc}" opacity=".35"/>`,
+    `<path d="M24 44 C25 56 33 62 40 62 C47 62 55 56 56 44 C53 50 48 55 40 55 C32 55 27 50 24 44 Z" fill="${bc}"/><path d="M35 50 Q40 48 45 50 L45 52 Q40 50 35 52 Z" fill="${bc}"/>`,
+    `<path d="M34 50 Q40 47.5 46 50 L46 51.8 Q40 49.8 34 51.8 Z" fill="${bc}"/>`][f.beard];
+  return `<svg class="pface" width="${s}" height="${s}" viewBox="0 0 80 80" role="img" aria-label="${esc(n)}" style="width:${s}px;height:${s}px;flex:0 0 auto;border-radius:50%;background:rgba(255,255,255,.06)">${shirt}${neck}${ears}${head}${hair}${beard}${brows}${eyes}${nose}${mouth}</svg>` }
 /* ============ the people (round 111): who they are, how they feel, and what they ask of you ============
    Ian: the human layer that makes Football Manager and OOTP addictive. Every player in the league has a few durable
    traits (ambition, loyalty, temperament, professionalism, leadership), fixed by his name so they never need a draw
@@ -8414,7 +8579,10 @@ function starsHTML(team){
   // Instinct). A player whose only news is his last year is kept once, the best of them
   const only=i=>{ const p=R[i], P=POS[i%POS.length].p, nm=nextMilestone(p,P); return !!lastYear(p)&&!formOf(p,P)&&moodOf(p,i,team).t==="settled"&&!(nm&&nm.left<=Math.max(3,nm.at*0.15)) };
   let lyOnly=0;
-  const idx=R.map((p,i)=>i).filter(i=>R[i]&&!hurt[i]&&news(i)).sort((a,b)=>R[b].r-R[a].r).filter(i=>!only(i)||lyOnly++<1).slice(0,4);
+  // round 120 (Ian: "you should be able to take action at times or ignore"): a story you dismiss stays gone until it changes
+  const sig=i=>{ const p=R[i], P=POS[i%POS.length].p, nm=nextMilestone(p,P); return p.n+"|"+(formOf(p,P)||"")+"|"+moodOf(p,i,team).t+"|"+(lastYear(p)||"")+"|"+(nm&&nm.left<=Math.max(3,nm.at*0.15)?nm.at:"") };
+  const H=(S.newsHide=S.newsHide||{});
+  const idx=R.map((p,i)=>i).filter(i=>R[i]&&!hurt[i]&&news(i)&&H[R[i].n]!==sig(i)).sort((a,b)=>R[b].r-R[a].r).filter(i=>!only(i)||lyOnly++<1).slice(0,4);
   if(!idx.length)return "";
   const tag=(t,c)=>`<span class="ptag ${c||""}">${esc(t)}</span>`;
   return `<div class="grouphead">Squad news</div>`+idx.map(i=>{
@@ -8423,8 +8591,10 @@ function starsHTML(team){
     const tags=[f==="hot"?tag("in form","ok"):f==="cold"?tag("out of form","no"):"",
       ly==="contract"?tag("final year of his contract"):ly==="senior"?tag("senior"):"",
       hurt[i]?tag("injured","no"):""].join("");
-    return `<div class="prow2 feat"><div class="pmain"><div class="pname">${esc(p.n)} <span class="dpos">${esc(P)}</span> <span class="pr">${p.r}</span></div>
-      <div class="fnote">${line?esc(line)+" &middot; ":""}${esc(m.t)}${nm&&nm.left<=Math.max(3,nm.at*0.15)?` &middot; ${nm.left} from ${nm.at} career ${esc(nm.label)}`:""}</div>${tags?`<div class="ptags">${tags}</div>`:""}</div></div>`;
+    const mine=team===S.myTeam, up=mine&&m.t==="wants to start"&&i>=POS.length&&R[i-POS.length];
+    const acts=mine?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${up?`<button class="skip small" data-promo="${i-POS.length}">Start him over ${esc(R[i-POS.length].n)}</button>`:""}${f==="hot"&&i<POS.length&&S.featured!==i?`<button class="skip small" data-feat="${i}">Feature him</button>`:""}<button class="skip small" data-newsx="${esc(p.n)}" data-newssig="${esc(sig(i))}">Dismiss</button></div>`:"";
+    return `<div class="prow2 feat" style="display:flex;gap:10px;align-items:flex-start">${typeof faceSVG==="function"?faceSVG(p.n,teamColor(team),40,p.age):""}<div class="pmain"><div class="pname">${esc(p.n)} <span class="dpos">${esc(P)}</span> <span class="pr">${p.r}</span></div>
+      <div class="fnote">${line?esc(line)+" &middot; ":""}${esc(m.t)}${nm&&nm.left<=Math.max(3,nm.at*0.15)?` &middot; ${nm.left} from ${nm.at} career ${esc(nm.label)}`:""}</div>${tags?`<div class="ptags">${tags}</div>`:""}${acts}</div></div>`;
   }).join("");
 }
 /* the news desk: milestones this week, yours first */
@@ -8495,8 +8665,8 @@ function playerView(){
   if(!F)return back+`<div class="fnote">${esc(playerSel?playerSel.name:"")} isn't on a roster now.</div>`;
   const p=F.p, pos=p.p||POS[F.i%POS.length].p, no=shirtNo(F.team,F.i), cols=statCols(pos), heads=["","G"].concat(cols.map(c=>c[0]));
   const line=(lab,st,you)=>({you:you,c:[lab,String(st.g||0)].concat(cols.map(c=>esc(c[1](st))))});
-  let h=back+`<div class="dateline"><h2>${no!=null?"#"+no+" ":""}${esc(p.n)}${typeof natTag==="function"?" "+natTag(p.n):""}</h2><span>${esc(F.team)}</span></div>
-    <div class="fnote" style="margin-bottom:10px">${esc(pos)}${p.c!=null&&typeof classTag==="function"&&classTag(p.c)?" &middot; "+esc(classTag(p.c)):""} &middot; rating ${p.r}${p.pot>p.r?", ceiling "+p.pot:""}${p.k&&p.k.yrs?` &middot; ${p.k.yrs} year${p.k.yrs===1?"":"s"} left${p.k.sal?" at $"+(Math.round(p.k.sal*10)/10)+"M":""}`:""}${F.i>=POS.length?" &middot; backup":""}</div>`;
+  let h=back+`${typeof faceSVG==="function"?`<div style="display:flex;align-items:center;gap:14px;margin:4px 0">${faceSVG(p.n,teamColor(F.team),76,p.age)}<div style="flex:1">`:""}<div class="dateline"><h2>${no!=null?"#"+no+" ":""}${esc(p.n)}${typeof natTag==="function"?" "+natTag(p.n):""}</h2><span>${esc(F.team)}</span></div>
+    <div class="fnote" style="margin-bottom:10px">${esc(pos)}${p.c!=null&&typeof classTag==="function"&&classTag(p.c)?" &middot; "+esc(classTag(p.c)):""} &middot; rating ${p.r}${p.pot>p.r?", ceiling "+p.pot:""}${p.k&&p.k.yrs?` &middot; ${p.k.yrs} year${p.k.yrs===1?"":"s"} left${p.k.sal?" at $"+(Math.round(p.k.sal*10)/10)+"M":""}`:""}${F.i>=POS.length?" &middot; backup":""}</div>${typeof faceSVG==="function"?"</div></div>":""}`;
   if(typeof personHTML==="function")h+=personHTML(p,F.team);   // round 111: his character and morale
   if(typeof attrGridHTML==="function")h+=attrGridHTML(p);   // round 87: his attributes
   // this season, and per game where a sport counts that way
@@ -8533,6 +8703,37 @@ function leadersView(){
   LEADERS.forEach(L=>{ h+=`<div class="grouphead">${esc(L.l)}</div>`+statTable(["","Player","Team",""],board(L,5),3) });
   if(typeof sportLeadersExtra==="function")h=sportLeadersExtra()+h;   // round 81: soccer's monthly awards
   return `<div style="padding:0 12px">${h}${LEAGUE.groupFilter?`<div class="fnote">Your division.</div>`:""}</div>` }
+/* round 121 (Ian, Nov 30: "a team page like Football Manager", soccer's first): the other six get one too. Your starters
+   where they play (the field, the court, the rink, the diamond), each with his face, his rating and whether he's hurt;
+   tap one to see him against the man behind him and hand the job over (the roster's own Start him, promote). Display
+   only: it changes nothing the roster page couldn't. Soccer keeps its own (sportTacticsView, 55_squad). */
+let tpPick=null;
+function tpKind(){ const p=POS.map(x=>x.p); return p.includes("QB")?"fb":p.includes("PG")?"bb":p.includes("LW")?"hk":p.includes("SS")?"bs":null }
+const TP_AT={
+  fb:{S:[50,9],CB:[14,20],LB:[50,25],EDGE:[30,37],DT:[62,37],OT:[38,55],WR:[9,52],WR2:[91,52],QB:[50,67],RB:[50,82]},
+  bb:{C:[50,18],PF:[24,32],SF:[80,38],SG:[20,64],PG:[56,80]},
+  hk:{C:[50,36],LW:[20,28],RW:[80,28],D:[30,62],D2:[70,62],G:[50,87]},
+  bs:{C:[50,91],"1B":[75,58],"2B":[63,42],SS:[37,42],"3B":[25,58],LF:[17,20],CF:[50,9],RF:[83,20],SP:[50,61]}
+};
+const TP_NOTE={fb:"Offence below the line, defence above it.",bb:"Your five, attacking the basket at the top.",hk:"The first line and the top pair, the goalie behind them.",bs:"The nine in the field, tonight's starter on the mound."};
+function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], kind=tpKind(), back=`<button class="skip small" data-tpback="1">&larr; Back</button>`;
+  if(!kind||!R.length)return back+`<p class="fnote">No team page for this game.</p>`;
+  const hurt={}; try{ SEA.talent.active(my).forEach(e=>hurt[e.idx]=e) }catch(e){}
+  const ink=teamColor(my), sn=n=>esc(String(n||"").split(" ").slice(-1)[0]), AT=TP_AT[kind], playing=typeof live!=="undefined"&&live&&!live.done;
+  const man=(i,x,y)=>{ const p=R[i]; if(!p)return ""; const h=hurt[i];
+    return `<button class="tacman${tpPick===i?" sel":""}${h?" tpout":""}" data-tpon="${i}" style="left:${x}%;top:${y}%">${typeof faceSVG==="function"?faceSVG(p.n,ink,40,p.age):""}<span class="tacnm">${sn(p.n)}</span><span class="tacsub">${esc(POS[i].p.replace(/2$/,""))} &middot; ${p.r}${h?` &middot; OUT`:""}</span></button>` };
+  const on=[], off=[]; POS.forEach((P,i)=>{ const a=AT[P.p]; if(a)on.push(man(i,a[0],a[1])); else off.push(i) });
+  const offRow=off.length?`<div class="grouphead">${kind==="bs"?"Also in the lineup, the rotation and the closer":"Also starting"}</div><div class="setrow">${off.map(i=>{ const p=R[i]; return p?`<button class="setbtn" data-tpon="${i}" aria-pressed="${tpPick===i}">${typeof faceSVG==="function"?faceSVG(p.n,ink,24,p.age):""} ${esc(POS[i].p)} ${sn(p.n)} ${p.r}${hurt[i]?" OUT":""}</button>`:"" }).join("")}</div>`:"";
+  let det=`<div class="fnote">Tap a man to see him against the man behind him.</div>`;
+  if(tpPick!=null&&R[tpPick]){ const i=tpPick, s=R[i], b=typeof BK==="function"?R[BK(i)]:null, line=(p)=>p&&p.st2&&p.st2.g&&typeof statLine==="function"?`<div class="sline2">${esc(statLine(POS[i].p,p.st2))}</div>`:"";
+    const row=(p,lab,bi)=>p?`<div class="prow2">${typeof faceSVG==="function"?faceSVG(p.n,ink,34,p.age):""}<div class="pmain"><div class="pname">${plLink(my,p.n)}${hurt[bi]?` <span class="outtag">OUT ${typeof outFor==="function"?outFor(hurt[bi].w):""}</span>`:` <span class="${lab==="STARTER"?"startag":"psub"}">${lab}</span>`}</div><div class="psub">${p.age} &middot; ${p.pot>p.r?"ceiling "+p.pot:"at ceiling"}</div></div><span class="prate">${p.r}</span></div>${line(p)}`:"";
+    det=`<div class="depth"><div class="dpos">${esc(POS[i].p)}</div><div class="dbody">${row(s,"STARTER",i)}${row(b,b&&s?(s.r-b.r>0?(s.r-b.r)+" behind":"even"):"",typeof BK==="function"?BK(i):-1)}
+      ${b?(playing?`<div class="fnote">Changes wait until your game is over.</div>`:`<button class="promo" data-promo="${i}">Start ${esc(b.n)} over ${esc(s.n)}</button>`):""}</div></div>` }
+  return `${back}<div class="dateline"><h2>Team page</h2><span>${esc(my)}</span></div><div class="fnote">${TP_NOTE[kind]}</div>
+    <div class="tppitch tp-${kind}">${on.join("")}</div>${det}${offRow}` }
+function teamPageBind(){ if(typeof document==="undefined")return;
+  document.querySelectorAll("[data-tpback]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; tpPick=null; render() });
+  document.querySelectorAll("[data-tpon]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.tpon; tpPick=tpPick===i?null:i; render() }) }
 /* ============ the staff's voices, varied across games (round 47) ============ */
 /* Muse (round 20): Pearl's pre-kickoff line and the capybara's half-time line were word for word the same in all
    four matches. Within a game staffFresh (94_staffplan) already stops a voice repeating itself; across games the fixed
@@ -10400,7 +10601,7 @@ function hlDraw(c,t){
 const FULL_RT={slow:1,normal:0.5,fast:0.25,rapid:0.1};
 function fullRT(){ return FULL_RT[(typeof S!=="undefined"&&S&&S.watchSpeed)||"normal"]||0.5 }
 function hlEvAmb(d){ const E=HL_SPORT.evPB, sp=typeof speedMult==="function"?speedMult():1; return E.rt?E.span(d)*60000*fullRT():E.ms(d)/Math.pow(Math.max(0.25,sp),0.75) }
-function hlEvPlan(L,d){ if(d._ev)return d._ev; const S=HL_SPORT.evPB; let clips=[]; try{ clips=HL_SPORT.clips(L,d,S.mode||"all")||[] }catch(e){}
+function hlEvPlan(L,d){ if(d._ev)return d._ev; HL_CUR_L=L; const S=HL_SPORT.evPB; let clips=[]; try{ clips=HL_SPORT.clips(L,d,S.mode||"all")||[] }catch(e){}
   const sp=typeof speedMult==="function"?speedMult():1, k=Math.sqrt(1/Math.max(0.2,sp)), t0=S.t0(d), span=S.span(d);
   clips.forEach(c=>{ c.dur=Math.round(c.base*Math.min(1.6,k)); const m=c.e&&c.e.m; c.f=m!=null&&!(c.e&&c.e.so)?Math.max(0.03,Math.min(0.97,(m-t0-0.5)/span)):0.9 });
   clips.sort((a,b)=>a.f-b.f);
@@ -10503,6 +10704,11 @@ function hlPlayer(x,px,py,r,kit,o){
     x.beginPath(); x.ellipse(0,0,r*k,r*wd,0,0,Math.PI*2); x.fillStyle=g; x.fill(); x.lineWidth=Math.max(1,r*0.2); x.strokeStyle=kit.trim; x.stroke();
     x.restore(); return }
   x.beginPath(); x.ellipse(px+r*0.28,py+r*0.38,r*1.02,r*0.82,0,0,Math.PI*2); x.fillStyle="rgba(0,0,0,.28)"; x.fill();
+  // round 121 (Ian: hockey players need sticks): a stick toward the puck, the blade on it when it's his, drawn under him
+  if(o.stick){ const dx=o.stick[0]-px, dy=o.stick[1]-py, dd=Math.hypot(dx,dy), a=Math.atan2(dy,dx)+(dd<r*2.6?0:o.hand||0.45), len=dd<r*2.6?Math.max(r*1.3,dd):r*2.5;
+    const ex=px+Math.cos(a)*len, ey=py+Math.sin(a)*len, ba=a+(o.hand<0?-1.35:1.35);
+    x.lineCap="round"; x.strokeStyle="#2B2620"; x.lineWidth=Math.max(1.2,r*0.26); x.beginPath(); x.moveTo(px+Math.cos(a)*r*0.5,py+Math.sin(a)*r*0.5); x.lineTo(ex,ey); x.stroke();
+    x.strokeStyle="#111"; x.lineWidth=Math.max(1.8,r*0.38); x.beginPath(); x.moveTo(ex,ey); x.lineTo(ex+Math.cos(ba)*r*0.75,ey+Math.sin(ba)*r*0.75); x.stroke(); x.lineCap="butt" }
   if(o.hot){ const ph=(HLK.now%900)/900, rr=r*(1.55+0.35*Math.sin(ph*Math.PI*2));
     x.beginPath(); x.arc(px,py,rr,0,Math.PI*2); x.strokeStyle="rgba(255,226,92,.9)"; x.lineWidth=Math.max(1.5,r*0.22); x.stroke() }
   if(o.dir!=null){ x.beginPath(); const a=o.dir; x.moveTo(px+Math.cos(a)*r*1.45,py+Math.sin(a)*r*1.45);
@@ -10562,8 +10768,9 @@ function hlLegendHTML(L){ return L.filter(x=>x&&x.list&&x.list.length).map(x=>`<
 /* a side's players by roster slots: [[shirt no, surname]] for the given roster indices */
 /* round 97: a roster place as it plays tonight: a hurt starter's backup, a hurt backup's starter (Grokbot: an injured man
    on the ice; measured in clips: hockey 144 of 900, soccer 65 of 237, football 80 of 343 named a hurt man) */
+let HL_CUR_L=null;   // round 121: the game whose clips are being made (a live game keeps who was hurt for it: hurt0)
 function hlFit(team,i){ const R=SEA&&SEA.roster&&SEA.roster[team]; if(!R||i==null||i<0||!SEA.talent||!SEA.talent.inj||!SEA.talent.inj[team])return i;
-  const H=new Set(SEA.talent.active(team).map(x=>x.idx));
+  const H=HL_CUR_L&&HL_CUR_L.hurt0&&HL_CUR_L.hurt0[team]?HL_CUR_L.hurt0[team]:new Set(SEA.talent.active(team).map(x=>x.idx));
   if(typeof sportHlFit==="function"){ const v=sportHlFit(R,i,H); if(v!==undefined)return v }   // round 119 (pro football four deep: football 11_deep)
   if(!H.has(i))return i; const n=typeof POS!=="undefined"?POS.length:0, o=i<n?i+n:i-n;
   return R[o]&&!H.has(o)?o:i }
@@ -10640,9 +10847,11 @@ function hlEvCurF(d){ try{ const P=live.pb; if(!P||P.d!==d)return 1; const E=hlE
   return q.k==="clip"?q.f-0.0001:q.f0+(q.f1-q.f0)*Math.min(1,(el-q.at)/Math.max(1,q.ms)) }catch(e){ return 1 } }
 function hlStatRows(){ if(typeof live==="undefined"||!live||typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveStats!=="function")return "";
   let T=null; try{ T=HL_SPORT.liveStats(live) }catch(e){ return "" } if(!T)return "";
-  const g=live.g, my=typeof S!=="undefined"?S.myTeam:null, n=typeof S!=="undefined"&&S.pbpOpen?8:4;
-  return [g.away,g.home].map(tm=>{ const R=(T[tm]||[]).slice(0,n); return `<div class="lsteam ${tm===my?"mine":""}"><b>${esc(tm)}</b>${R.length?R.map(r=>`<span class="lsrow"><i>${esc(r.nm)}</i> ${esc(r.line)}</span>`).join(""):`<span class="lsrow">&mdash;</span>`}</div>` }).join("") }
-function hlStatHTML(){ if(typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveStats!=="function")return ""; return `<div class="grouphead">Player stats, so far</div><div class="lstats" id="lstats">${hlStatRows()}</div>` }
+  const g=live.g, my=typeof S!=="undefined"?S.myTeam:null, n=typeof S!=="undefined"&&S.lsAll?99:typeof S!=="undefined"&&S.pbpOpen?8:4;   // round 120 (Ian: only four a side): every man, on a tap
+  // round 121: the two sides' totals first, side by side
+  const TT=T.__team, team=TT&&TT[g.home]&&TT[g.away]?`<div class="lsteam" style="flex-basis:100%"><table style="width:100%;border-collapse:collapse;font:12px/1.4 var(--mono)"><tr><th></th><th style="text-align:right">${esc(g.away)}</th><th style="text-align:right">${esc(g.home)}</th></tr>${TT[g.home].map((r,i)=>`<tr><td style="color:var(--muted)">${esc(r[0])}</td><td style="text-align:right">${esc(String(TT[g.away][i][1]))}</td><td style="text-align:right">${esc(String(r[1]))}</td></tr>`).join("")}</table></div>`:"";
+  return team+[g.away,g.home].map(tm=>{ const R=(T[tm]||[]).slice(0,n); return `<div class="lsteam ${tm===my?"mine":""}"><b>${esc(tm)}</b>${R.length?R.map(r=>`<span class="lsrow"><i data-lsp="${esc(tm)}|${esc(r.nm)}" role="button" tabindex="0" style="cursor:pointer;text-decoration:underline dotted">${esc(r.nm)}</i> ${esc(r.line)}</span>`).join(""):`<span class="lsrow">&mdash;</span>`}</div>` }).join("") }
+function hlStatHTML(){ if(typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveStats!=="function")return ""; return `<div class="grouphead" style="display:flex;justify-content:space-between;align-items:center">Stats, so far<button class="spbtn" data-lsall="1" style="flex:0 0 auto;padding:2px 10px">${S.lsAll?"The leaders":"Every player"}</button></div><div class="lstats" id="lstats">${hlStatRows()}</div>` }
 function hlFeedHTML(){ if(typeof live==="undefined"||!live||!((typeof pbOn==="function"&&pbOn())||(typeof hlMode==="function"&&hlMode()==="full"&&typeof hlCan==="function"&&hlCan())))return "";   // round 111: every sport's full match (football's drives aren't a playback)
   // round 108: the pitch tells it; the feed is one line, the latest, unless you open it (Ian: "I'm not sure how necessary the text is")
   return `<div class="grouphead" style="display:flex;justify-content:space-between;align-items:center">Play by play<button class="spbtn" data-pbp="1" style="flex:0 0 auto;padding:2px 10px">${S.pbpOpen?"Just the latest":"Show more"}</button></div><div class="pbp" id="pbp" aria-live="polite">${hlFeedRows()}</div>${hlStatHTML()}` }
@@ -11666,7 +11875,7 @@ function startLive(g,step,slot){
   // first possession, kept with the game's own changes (so a reload plays it the same)
   if(!h2h&&fresh&&ENGINE_V>=34&&S.rotPref&&S.rotPref!=="normal"&&typeof LEAGUE!=="undefined"&&/^(nba|ncaab)$/.test(LEAGUE.id)){ const side=userIsHome?"home":"away";
     pm.push([0,side,"act:rot:"+S.rotPref,"pref"]); S.planMid=S.planMid||{}; S.planMid[ckey0]=pm.map(x=>x.slice()) }
-  live={pm:pm,g:g, step:step, slot:slot||0, ckey:callKey(step)+(slot?"#"+slot:""),
+  live={pm:pm,g:g, step:step, slot:slot||0, ckey:callKey(step)+(slot?"#"+slot:""), hurt0:(()=>{ const o={}; try{ [g.home,g.away].forEach(t=>{ o[t]=new Set(SEA.talent.active(t).map(x=>x.idx)) }) }catch(e){} return o })(),   // round 121: who was hurt for this game (a clip drawn after the week turns names that day's men)
         eng:makeLiveGame(rng,e.h,e.a,
               userIsHome?plan:oppPlan, userIsHome?oppPlan:plan,
               h2h?{home:true,away:true}:userIsHome,
@@ -11902,7 +12111,7 @@ function pressActMidGame(id){ if(!liveActsOn()||live.ask||liveActPend(id))return
   if(planArmed(p)&&Date.now()-PLAN_ARM.at>=250){ PLAN_ARM=null; setActMidGame(id); return } if(planArmed(p))return;
   PLAN_ARM={p:p,at:Date.now(),ck:live.ckey}; render();
   }
-function setActMidGame(id){ if(!liveActsOn())return; const side=live.userIsHome?"home":"away", n=live.drives.length, A=live.eng.actsFor(side).find(a=>a.id===id);
+function setActMidGame(id){ if(!liveActsOn())return; const side=live.userIsHome?"home":"away", n=live.drives.length, A=live.eng.actsFor(side).find(a=>a.id===id)||(typeof live.eng.actOk==="function"&&live.eng.actOk(side,id)?{}:null);   // round 121: a named change from the team page
   if(!A||(A.left!=null&&!(A.left>0))||A.on||liveActPend(id))return;
   live.pm.push([n,side,"act:"+id]); if(id.indexOf("rot:")===0)S.rotPref=id.slice(4);   // round 120: remembered for your next game
   S.planMid=S.planMid||{}; S.planMid[live.ckey]=live.pm.map(x=>x.slice()); save(); render() }
@@ -11964,7 +12173,7 @@ let liveEndedAt=0;
 let LAST_PD={at:0,id:""};
 if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("pointerdown",e=>{ const b=e.target&&e.target.closest?e.target.closest("button"):null; LAST_PD={at:Date.now(),id:b?b.id:""} },true);
 function strayTap(e){ return !!(e&&e.detail>0&&LAST_PD.at&&LAST_PD.at<=liveEndedAt&&Date.now()>=liveEndedAt) }
-function finishLive(){ liveEndedAt=Date.now();
+function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".goalflash").forEach(d=>d.remove()) }catch(e){}   // round 121 (Instinct: a GOAL banner over the post-game screen)
   if(view!=="team"&&view!=="scores")view="team";   // the result card lives on the team page: a game started from Dynasty ended there, with no card (Grokbot)
   if(live.finished)return;                  // once per game, however it's reached
   // round 93: a game is recorded only once its engine has finished. Muse saw college basketball's season-end card at
@@ -12684,7 +12893,22 @@ function skipOffDaysNow(){
 function spectating(){
   return SEA&&SEA.phase!=="week"&&SEA.phase!=="done"&&!isHotSeat()&&SEA.postMatchup&&!SEA.postMatchup(S.myTeam);
 }
+/* round 120 (Ian: "not clear how you get out of the game to check your team or standings, and then resume"): leave a
+   live game paused and use the rest of the app; a bar on every page brings you back, and Play takes you back to it */
+let liveAway=false, tacticsOpen=false;
+/* round 121 (Ian: "click on the players to see their player card and then go back to the game"): a name in the live
+   stats pauses the game and opens his page; the bar on every page brings you back. Delegated (the stats are redrawn
+   in place about once a second) */
+if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("click",e=>{ const x=e.target&&e.target.closest?e.target.closest("[data-lsp]"):null; if(!x||!live||live.done)return;
+  const [tm,sn]=x.dataset.lsp.split("|"), R=(SEA.roster&&SEA.roster[tm])||[], p=R.find(q=>q&&String(q.n).split(" ").slice(-1)[0]===sn); if(!p)return;
+  leaveLive(); playerSel={team:tm,name:p.n}; render(); try{ window.scrollTo(0,0) }catch(e2){} });   // round 121: the team page (sportTacticsView)
+function leaveLive(){ if(!live||live.done)return; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at;
+  liveAway=true; if(view!=="team"&&view!=="stand"&&view!=="scores")view="team"; render(); try{ window.scrollTo(0,0) }catch(e){} }
+function backToLive(){ if(!live||live.done){ liveAway=false; render(); return } liveAway=false; tacticsOpen=false; gameSel=null; playerSel=null; render(); try{ window.scrollTo(0,0) }catch(e){} }
+function liveAwayBar(){ if(!liveAway||!live||live.done)return ""; const g=live.g, h=live.eng?live.eng.h:0, a=live.eng?live.eng.a:0;
+  return `<div class="cand on" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0"><div><b>Your game is paused</b> &middot; ${esc(g.away)} ${a}&ndash;${h} ${esc(g.home)}</div><button class="advance" id="wback" style="flex:0 0 auto">Back to the game</button></div>` }
 function advLabel(){
+  if(liveAway&&live&&!live.done)return "Back to the game";
   if(spectating())return "Sim to your next game, or the end";
   // a daily league skips your days off: name the date of the game it takes you to (Instinct: "PLAY OCT 16" under "NEXT UP OCT 17")
   if(LEAGUE.skipIdle&&LEAGUE.dates&&SEA.phase==="week"&&!isHotSeat()&&!SEA.nextGame(S.myTeam)){
@@ -12718,6 +12942,7 @@ function newerHTML(){ return window.__newer?`<div class="savefail"><b>A newer ve
 /* soccer: a title, promotion or relegation settled by the week just played (95_story clinchCheck) */
 function clinchAfter(){ if(typeof clinchCheck==="function"&&S.myTeam)try{ clinchCheck(S.myTeam) }catch(e){} }
 function doAdvance(){
+  if(liveAway&&live&&!live.done){ backToLive(); return }   // round 120: a paused game comes first
   scoreWk=null;                                   // Scores follows the new week
   skipIdleDays();
   if(SEA.phase==="done"){ openOffseason(); return; }
@@ -13090,6 +13315,24 @@ function gpWinChart(g,w){ const D=g.drives||[]; if(!D.length||typeof liveChance!
   return `<div class="gpwin"><div class="gpwinlab"><span>${esc(g.home)}</span><span>win chance through the game</span></div>
     <svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" class="gpwinsvg" role="img" aria-label="${esc(g.home)}'s chance to win through the game"><line x1="0" y1="${Hh/2}" x2="${W}" y2="${Hh/2}" class="gpmid"/><path d="${path}" class="gpline1" vector-effect="non-scaling-stroke"/></svg>
     <div class="gpwinlab"><span>${esc(g.away)}</span><span>start ${Math.round(pts[0][1]*100)}% ${esc(tAb(g.home))}${kept?"":" (about: from the rosters now)"}</span></div></div>` }
+/* round 121: the recap at the top of the game page: the newspaper line, your game's big moments, and each side's best
+   performers from the box (statProd, the awards' own measure, on the game's line) */
+function gpRecap(g,w){ let h=""; try{
+  const hl=typeof gameHeadline==="function"?gameHeadline(g,w):""; if(hl)h+=`<div class="hhead" style="margin:8px 0 4px">${hl}</div>`;
+  const my=S.myTeam, mine=g.home===my||g.away===my;
+  if(mine&&typeof momentsOf==="function"){ const M=momentsOf(g,my); if(M.length)h+=`<div class="momentcard">${M.map(x=>`<div class="mline"><b>${esc(x.h)}.</b> ${x.l}</div>`).join("")}</div>` }
+  const BL=typeof boxLines==="function"?boxLines(g,w,true):null;
+  if(BL&&typeof statProd==="function"&&typeof statLine==="function"){
+    // baseball's season measure ranks a closer's one inning over a home run: its own game score (the night's line)
+    const BS=typeof isPitcher==="function", ip=o=>Math.floor(o/3)+"."+(o%3);
+    const gs=r=>{ const L=r.s||{}; if(!BS)return statProd(r.pos,Object.assign({g:1},L));
+      return isPitcher(r.pos)?((L.ip||0)>=9?(L.ip||0)/3*1.5+(L.k||0)-(L.er||0)*2:0):(L.h||0)*2+(L.hr||0)*4+(L.rbi||0)*2+(L.bb||0)+(L.r||0) };
+    const bsTxt=r=>{ const L=r.s||{}; return isPitcher(r.pos)?`${ip(L.ip||0)} IP, ${L.k||0} K, ${L.er||0} ER`:`${L.h||0} for ${L.ab||0}${L.hr?", "+(L.hr>1?L.hr+" HR":"HR"):""}${L.rbi?", "+L.rbi+" RBI":""}${L.bb?", "+L.bb+" BB":""}` };
+    const top=sd=>(BL[sd]||[]).map(r=>({r,v:gs(r)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,2);
+    const row=(sd,x)=>`<div class="fnote" style="display:flex;align-items:center;gap:8px;margin:3px 0">${typeof faceSVG==="function"?faceSVG(x.r.n,teamColor(g[sd]),30):""}<span><b>${esc(x.r.n)}</b> <span class="dpos">${esc(String(x.r.pos).replace(/\d+$/,""))}</span> ${esc(g[sd])}: ${esc(String(BS?bsTxt(x.r):statLine(x.r.pos,Object.assign({g:1},x.r.s))).replace(/ in 1 games?$/,"").replace(/,? (\d+ games?|1 game)$/,"").replace(/(\d+)(?:\.0)? (PPG|RPG|APG|BPG|SPG)/g,(m,n,k)=>n+" "+({PPG:"pts",RPG:"reb",APG:"ast",BPG:"blk",SPG:"stl"}[k])))}</span></div>`;   // one game's line, not a season's averages
+    const T=["away","home"].map(sd=>top(sd).map(x=>row(sd,x)).join("")).join("");
+    if(T)h+=`<div class="grouphead">Top performers</div>${T}` }
+  }catch(e){} return h }
 function gamePageView(){ const G=gamePageGame(); if(!G)return `<button class="skip small" data-gameback>&larr; Back</button><p>That game isn't in this season's record.</p>`;
   const g0=G.g, g=g0.drives?g0:(replayGame(g0,G.w)||g0), when=LEAGUE.dates&&LEAGUE.dates[G.w]||"";
   const tail=g0.pens?" (pens)":g0.ot?(g0.so?" (SO)":" (OT)"):"";
@@ -13097,7 +13340,7 @@ function gamePageView(){ const G=gamePageGame(); if(!G)return `<button class="sk
   const canWatch=!!(g0.drives||(SEA._rp&&SEA._rp.has([G.w,g0.home,g0.away,g0.cup?1:0].join("|"))));
   return `<div class="gpage"><button class="skip small" data-gameback>&larr; Back</button>
     <div class="gphead"><div class="gpteam"><span>${esc(g0.away)}</span><b>${g0.ap}</b></div><div class="gpmeta">FINAL${esc(tail)}<br><span>${esc(when)}${g0.title?" &middot; "+esc(g0.title):""}</span></div><div class="gpteam"><b>${g0.hp}</b><span>${esc(g0.home)}</span></div></div>
-    ${gpLineScore(g)}${gpWinChart(g,G.w)}
+    ${gpLineScore(g)}${gpRecap(g,G.w)}${gpWinChart(g,G.w)}
     ${canWatch?`<button class="rewatch" data-gpwatch="1">Watch the game</button>`:""}
     ${box||`<p class="fnote">No box score was kept for this game.</p>`}</div>` }
 /* round 81: watch any game in the league: a computer game this season is played again from its own dice on the tap
@@ -13108,7 +13351,13 @@ function watchBtnHTML(g,step){ if(step===undefined||step===null||g.drives||g.hp=
 let WATCHG={};
 /* round 79: tap a played game for its box score: yours with the full box (the play-by-play is kept), any other from
    the players' logs */
+/* round 121 (Ian, three times: "these dropdown box scores are not good: you should be able to click into the game"):
+   a played game opens its own page (gamePageView: the line score, the win chance through the game, the recap, the key
+   moments, team stats and the box score), not a dropdown */
+function gpButton(g,step,lab){ if(step===undefined||step===null||g.hp===undefined)return "";
+  return `<button class="rewatch gplink" data-gamepage="${step}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}">${esc(lab||"Box score and game page")}</button>` }
 function gameSheetHTML(g,mine,step){ if(step===undefined||step===null||g.hp===undefined||typeof boxHTML!=="function")return "";
+  return gpButton(g,step);
   let b=""; try{ b=g.drives&&g.drives.length?boxHTML(g,false,step):"" }catch(e){ b="" }
   if(b)return b;
   // round 79: drawn when it's opened, not with the page (a busy day's Scores came to 1.6 MB with every sheet drawn)
@@ -13304,8 +13553,7 @@ function heroResult(){
     <div class="hlabel">FINAL${g.pens?" (PENALTIES)":g.so?" (SHOOTOUT)":g.ot&&!LEAGUE.draws?" (OT)":g.ot?" (EXTRA TIME)":""} &middot; ${won?"WIN":g.draw?"DRAW":"LOSS"}${label?" &middot; "+esc(label):""}</div>
     <div class="hscore">${ms}<span>&ndash;</span>${os}</div>
     <div class="hopp">${haWord(g,my)} ${esc(opp)}</div>${(()=>{ const hl=typeof gameHeadline==="function"?gameHeadline(g,flash&&flash.step):""; return hl?`<div class="hhead">${hl}</div>`:"" })()}${typeof momentHTML==="function"?momentHTML(g,my,flash&&flash.step):""}${move}${moment?"":banner}${cupG?cupLineHTML(cupG,my):""}${moment&&audit?`<details class="audit"${!won&&/Season over|Out of the|out of the|beaten in the|eliminated/i.test(move||"")?" open":""}><summary>Your calls tonight, graded</summary>${audit}</details>`:audit}${guideNote("result","Each call you made is graded here: a read against what they really did, a situation call against what your assistant would have done, replayed many times from that moment. Calls too close to separate aren't graded either way. Below: the box score, every player's line from this game, and Rewatch, the game again from the start.")}
-    ${typeof boxHTML==="function"?boxHTML(g,false,flash&&flash.step):""}
-    ${SEA.roster?`<button class="rewatch" data-rewatch="1">Rewatch</button>`:""}</div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${flash&&flash.step!=null?gpButton(g,flash.step,"The game page: box score, team stats, recap"):""}${SEA.roster?`<button class="rewatch" data-rewatch="1">Rewatch</button>`:""}</div></div>`;
 }
 /* the first few reads: how to read the panel */
 function firstReadTip(){
@@ -13393,21 +13641,26 @@ function readsHTML(step){
   // graded as yours (Instinct: "You chose 'Wait and see' ... it cost you" on a call left to him; Ian: never blame me for
   // an assistant's decision)
   const lines=[]; R.forEach(x=>{ const pk=typeof readPickLabel==="function"?readPickLabel(x):"", lb=label(x);
-    if(x.waited){ lines.push({t:"Left to your assistant. "+String(readText(x)).replace(/^\s*You waited/,"He waited"),right:x.right,un:true,n:1,lb:lb?[lb]:[]}); return }
+    if(x.waited){ lines.push({t:"Left to your assistant. "+String(readText(x)).replace(/^\s*You waited/,"He waited"),right:x.right,un:true,n:1,lb:lb?[lb]:[],pk:pk}); return }
     // round 71 (Muse: "No verdict blames the player for following the shown report"): set up for what the report said most,
     // it's the better bet over a season (measured: +2.6 to +4.5 points a game), right or wrong on the night. Said so, and
     // not counted either way.
-    if(x.k==="prep"&&x.followed){ lines.push({t:(pk?`You chose "${pk}", as the report said. `:"")+(x.right?"Right read.":"Fair read: following the report is the better bet over a season, and tonight it was wrong.")+" "+String(readText(x)).replace(/^(Your [^:]*right|You [^:]*wrong[^:]*):\s*they/,"They"),right:x.right,fair:!x.right,un:false,n:1,lb:lb?[lb]:[]}); return }
+    if(x.k==="prep"&&x.followed){ lines.push({t:(pk?`You chose "${pk}", as the report said. `:"")+(x.right?"Right read.":"Fair read: following the report is the better bet over a season, and tonight it was wrong.")+" "+String(readText(x)).replace(/^(Your [^:]*right|You [^:]*wrong[^:]*):\s*they/,"They"),right:x.right,fair:!x.right,un:false,n:1,lb:lb?[lb]:[],pk:pk}); return }
     // round 93: an in-game read that answered the style tonight's numbers fit best (dp.best, from the same counts the call
     // shows) is never marked wrong (testers: graded wrong for reading the evidence as it stood); said as a surprise, not counted
-    if((x.k==="read"||x.k==="goalie")&&x.fe&&!x.right&&!x.unclear){ lines.push({t:(pk?`You chose "${pk}", ${ENGINE_V>=21?"an answer to what tonight's numbers showed":"the answer to what tonight's numbers fit best"}. `:"")+"Fair read: the numbers pointed there, and they surprised you. "+readText(x),right:false,fair:true,un:false,n:1,lb:lb?[lb]:[]}); return }
-    lines.push({t:(pk?`You chose "${pk}". `:"")+readText(x),right:x.right,un:!!x.unclear,n:1,lb:lb?[lb]:[]}) });
+    if((x.k==="read"||x.k==="goalie")&&x.fe&&!x.right&&!x.unclear){ lines.push({t:(pk?`You chose "${pk}", ${ENGINE_V>=21?"an answer to what tonight's numbers showed":"the answer to what tonight's numbers fit best"}. `:"")+"Fair read: the numbers pointed there, and they surprised you. "+readText(x),right:false,fair:true,un:false,n:1,lb:lb?[lb]:[],pk:pk}); return }
+    lines.push({t:(pk?`You chose "${pk}". `:"")+readText(x),right:x.right,un:!!x.unclear,n:1,lb:lb?[lb]:[],pk:pk}) });
   // round 72: every graded read wrong in a win says so plainly (Instinct: "both calls graded wrong and the team still won
   // 124-109"); what a wrong read cost isn't measured, so the line claims no more than the result
   const gr=lines.filter(x=>!x.un&&!x.fair), last=P[P.length-1], won=last&&last.mine>last.theirs;
   const anyway=won&&gr.length&&gr.every(x=>!x.right)?`<div class="readnone">${gr.length===1?"That read was":"Those reads were"} wrong, and you won anyway.</div>`:"";
-  return `<div class="reads">${closeLines}${lines.map(x=>`<div class="read ${x.un?'na':x.right?'ok':x.fair?'fair':'no'}"><span>${x.un?"&ndash;":x.right?"&#10003;":x.fair?"~":"&#10007;"}</span><div>${x.lb.length?`<b class="readlab">${esc(x.lb.join(" and "))}:</b> `:""}${esc(x.t)}</div></div>`).join("")}
-    ${anyway}${auLine}${Y&&Y.n>=3?`<div class="readtally">${typeof TALLY_LABEL!=="undefined"?TALLY_LABEL:"Reading the game this season"}: ${tallyWords(Y)}</div>`:""}</div>`;
+  // round 120 (Ian: "too long, people won't read it all"): one short line a read (the call, your answer, the mark); the
+  // reasons behind a tap
+  const mk=x=>`<span>${x.un?"&ndash;":x.right?"&#10003;":x.fair?"~":"&#10007;"}</span>`, cls=x=>x.un?'na':x.right?'ok':x.fair?'fair':'no';
+  const word=x=>x.un?(x.n&&/assistant/i.test(x.t)?"left to your assistant":"not graded"):x.right?"right":x.fair?"fair read":"wrong";
+  const short=lines.map(x=>`<div class="read ${cls(x)}">${mk(x)}<div>${x.lb.length?`<b class="readlab">${esc(x.lb.join(" and "))}:</b> `:""}${x.pk?`"${esc(x.pk)}", `:""}${word(x)}</div></div>`).join("");
+  const full=closeLines+lines.map(x=>`<div class="read ${cls(x)}">${mk(x)}<div>${x.lb.length?`<b class="readlab">${esc(x.lb.join(" and "))}:</b> `:""}${esc(x.t)}</div></div>`).join("")+anyway+auLine;
+  return `<div class="reads">${short}${full?`<details class="readmore"><summary>Why</summary>${full}</details>`:""}${Y&&Y.n>=3?`<div class="readtally">${typeof TALLY_LABEL!=="undefined"?TALLY_LABEL:"Reading the game this season"}: ${tallyWords(Y)}</div>`:""}</div>`;
 }
 /* a cup tie in the same week as the headline game: one line under it */
 function cupLineHTML(g,my){
@@ -13725,6 +13978,7 @@ function rosterView(){
   const college=!!(LEAGUE.classes&&LEAGUE.classes.length), more=SPORT.featureMore||"gives a player the ball more";
   // what featuring does, in words: the sizes stay under the hood (Ian, Nov 2026)
   let h=coachMark("roster",`Each position shows your starter and the man behind him. Featuring ${more}: the team plays a little better while he's healthy (more so the better he is), and he develops faster over the offseason. You can also hand the job to a backup \u2014 costly now if he isn't ready, but he develops far faster once he's playing.`);
+  if(typeof sportTacticsView!=="function"&&typeof teamPageView==="function")h+=`<div style="margin:6px 0"><button class="skip small" data-tactics="1">Team page: your starters where they play</button></div>`;   // round 121
   const F=(S.featured!==null&&S.featured!==undefined)?R[S.featured]:null;
   // college players are seniors and declare early; pros are just older or younger
   h+=`<div class="note">${F?`Featuring <b>${esc(F.n)}</b>${college&&F.c>=3
@@ -13747,7 +14001,7 @@ function rosterView(){
       <div class="dpos">${esc(P.p)}</div>
       <div class="dbody">
         <div class="prow2 ${feat?'feat':''}" data-feat="${i}">
-          <div class="pmain"><div class="pname"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,i)}</span>${plLink(my,s.n)}${natTag(s.n)}
+          ${typeof faceSVG==="function"?faceSVG(s.n,teamColor(my),34,s.age):""}<div class="pmain"><div class="pname"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,i)}</span>${plLink(my,s.n)}${natTag(s.n)}
             ${inj?`<span class="outtag">OUT ${outFor(inj.w)}</span>${typeof sportFillInNote==="function"?sportFillInNote(my,i,hurt):""}`:`<span class="startag">STARTER</span>`}
             ${feat?`<span class="feattag">FEATURED</span>`:""}</div>
             <div class="psub">${tag(s)}${college&&s.c>=3?" &middot; <span class='gradtag'>graduates</span>":
@@ -14484,10 +14738,15 @@ function newsBlock(){
   if(!W||!W.games.length)return "";
   const items=weekNews(W).slice(0,6);
   if(!items.length)return "";
-  return `<div class="grouphead">${LEAGUE.text.week?"The "+LEAGUE.text.week+" that was":"The week that was"}</div>`+
-    items.map(x=>`<div class="news ${x.tone}">
-      <div class="nh">${esc(x.h)}</div>${x.b?`<div class="nb">${esc(x.b)}</div>`:""}
-    </div>`).join("");
+  // round 121 (Ian: "click the highlight to see the game, box score and highlights"; "plays of the week at the top"):
+  // a story about a game opens its game page and can be watched; the week's best games first, each one tap from playing
+  const wi=SEA.weeks.length-1, gOf=x=>{ const h=String(x.h||""); return W.games.find(g=>g.hp!==undefined&&(h.indexOf(g.home)>=0||h.indexOf(g.away)>=0))||null };
+  const close=g=>Math.abs(g.hp-g.ap), best=W.games.filter(g=>g.hp!==undefined).map(g=>({g,v:(g.ot?3:0)+(close(g)<=(LEAGUE.draws?1:typeof SPORT!=="undefined"&&SPORT.id==="basketball"?5:typeof SPORT!=="undefined"&&SPORT.id==="football"?7:1)?4:0)+(g.home===S.myTeam||g.away===S.myTeam?2:0)+(g.hp+g.ap)/((typeof SPORT!=="undefined"&&SPORT.id==="basketball")?60:(typeof SPORT!=="undefined"&&SPORT.id==="football")?20:3)})).sort((a,b)=>b.v-a.v).slice(0,3);
+  const games=best.length?`<div class="grouphead">Games of the ${LEAGUE.text.week||"week"}</div><div style="display:flex;flex-direction:column;gap:6px">${best.map(({g})=>`<div class="news" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="nh">${esc(g.away)} ${g.ap}&ndash;${g.hp} ${esc(g.home)}${g.ot?(LEAGUE.draws?" (ET)":" (OT)"):""}</div><div style="display:flex;gap:6px;flex:0 0 auto">${watchBtnHTML(g,wi)}${gpButton(g,wi,"Game page")}</div></div>`).join("")}</div>`:"";
+  return games+`<div class="grouphead">${LEAGUE.text.week?"The "+LEAGUE.text.week+" that was":"The week that was"}</div>`+
+    items.map(x=>{ const g=gOf(x); return `<div class="news ${x.tone}">
+      <div class="nh">${esc(x.h)}</div>${x.b?`<div class="nb">${esc(x.b)}</div>`:""}${g?`<div style="display:flex;gap:6px;margin-top:6px">${watchBtnHTML(g,wi)}${gpButton(g,wi,"Game page")}</div>`:""}
+    </div>` }).join("");
 }
 
 /* ============ playoff picture ============ */
@@ -14599,12 +14858,20 @@ function standingsView(){
   if(wide)h+=`<div class="standgrid">`;
   const XC=LEAGUE.ui.standingsCols||[];
   order.forEach(c=>{
-    const head=`<div class="srow shead"><span class="spos">#</span>
+    // round 120 (Ian: "sort standings by divisional record, points per game, win streak"): tap a heading to sort by it
+    // (again to reverse); the table's own order and its marks come back on "#"
+    const sh=(k,lab,cls)=>`<span class="${cls}" data-ssort="${k}" role="button" tabindex="0" style="cursor:pointer${standSort&&standSort.k===k?";color:var(--accent,#F4C95D)":""}">${lab}${standSort&&standSort.k===k?(standSort.dir>0?" &#9650;":" &#9660;"):""}</span>`;
+    const head=`<div class="srow shead">${sh("pos","#","spos")}
       <span class="dot" style="opacity:0"></span>
-      <span class="steam">Team</span><span class="sconf">${LEAGUE.standingsCol?LEAGUE.standingsCol.label:(LEAGUE.text.groupShort||"Conf")}</span>
-      <span class="sall">Overall</span>${XC.map(x=>`<span class="sx${x.opt?" sxo":""}">${x.label}</span>`).join("")}</div>`;
+      <span class="steam">Team</span>${sh("cr",LEAGUE.standingsCol?LEAGUE.standingsCol.label:(LEAGUE.text.groupShort||"Conf"),"sconf")}
+      ${sh("rec","Overall","sall")}${XC.map((x,j)=>sh("x"+j,x.label,"sx"+(x.opt?" sxo":""))).join("")}</div>`;
+    const sv=(r,k)=>{ const raw=k==="cr"?r.cr:k==="rec"?r.rec:XC[+k.slice(1)]?String(XC[+k.slice(1)].val(r.team)):"", t=String(raw).replace(/<[^>]*>/g,"").replace(/&minus;/g,"-").trim();
+      let m=t.match(/^([WLD])(\d+)/); if(m)return (m[1]==="W"?1:-1)*+m[2];
+      m=t.match(/^(\d+)-(\d+)(?:-(\d+))?/); if(m){ const w=+m[1], l=LEAGUE.draws&&m[3]!=null?+m[3]:+m[2], d=LEAGUE.draws&&m[3]!=null?+m[2]:+(m[3]||0), n=w+l+d; return n?(LEAGUE.draws?(3*w+d)/(3*n):(w+d*0.5)/n)+n*1e-6:0 }   // soccer's W-D-L: by points a game
+      const v=parseFloat(t); return isNaN(v)?-1e9:v };
+    const sorted=L=>!standSort||standSort.k==="pos"?L:L.slice().sort((a,b)=>(sv(b,standSort.k)-sv(a,standSort.k))*standSort.dir);
     // a league's own columns (soccer's goal difference; basketball's streak and last ten) and zones (soccer)
-    const zone=i=>LEAGUE.ui.standingsZone?LEAGUE.ui.standingsZone(c,i+1):"";
+    const zone=i=>!standSort&&LEAGUE.ui.standingsZone?LEAGUE.ui.standingsZone(c,i+1):"";
     const row=(r,i,mark)=>`<div class="srow ${r.team===S.myTeam?'mine':''}${zone(i)?" zone-"+zone(i):""}">
       <span class="spos ${mark?'qual':''}">${i+1}</span>
       <span class="dot" style="background:${teamColor(r.team)}"></span>
@@ -14616,14 +14883,14 @@ function standingsView(){
       st[c].forEach(r=>{const d=divisionOf(U,r.team)||"East";(div[d]=div[d]||[]).push(r)});
       Object.keys(div).sort().forEach(dn=>{
         h+=`<div class="divhead">${esc(dn)} Division</div>`+head;
-        h+=div[dn].map((r,i)=>row(r,i,i===0)).join("");
+        h+=sorted(div[dn]).map((r,i)=>row(r,i,!standSort&&i===0)).join("");
       });
     }else{
       const q=LEAGUE.ui.standingsQualify!==undefined?LEAGUE.ui.standingsQualify:2;
       // the line falls where a season ends: after the top two in college football; after twelve in college
       // basketball, where twelve play the conference tournament (a line after two made no sense there: Ian)
       const cut=LEAGUE.ui.standingsCut!==undefined?LEAGUE.ui.standingsCut:q;
-      h+=head+st[c].map((r,i)=>row(r,i,i<q)+(cut&&i===cut-1&&i<st[c].length-1?`<div class="divider"></div>`:"")).join("");
+      h+=head+sorted(st[c]).map((r,i)=>row(r,i,!standSort&&i<q)+(!standSort&&cut&&i===cut-1&&i<st[c].length-1?`<div class="divider"></div>`:"")).join("");
     }
     h+=`</div>`;
   });
@@ -14634,6 +14901,7 @@ function standingsView(){
   return h;
 }
 
+let standSort=null;   // round 120: {k, dir}
 let dynTab="program", dynTeam=null, dynQ="", league=null, leagueMsg="";
 let dynCoach=null, coachQ="";
 
@@ -15138,6 +15406,7 @@ function canSkip(){
 }
 
 function simAhead(){
+  if(liveAway&&live&&!live.done){ backToLive(); return }
   const sk=canSkip(); if(!sk)return;
   const from=SEA.step, snap=digestSnap();
   S.plans=S.plans||{};
@@ -15407,13 +15676,14 @@ function render0(){
     return;
   }
   { const old=document.getElementById("tocall"); if(old&&old.remove)old.remove() }
-  if(live&&S.myTeam&&!live.done){
+  if(live&&S.myTeam&&!live.done&&!liveAway){
     // a highlight still playing: the page as it stood before its stretch (round 66)
     const Hd=live.hold&&!live.ask?live.hold:null, sv=Hd?[live.drives,live.eng.h,live.eng.a]:null;
     if(Hd){ live.drives=sv[0].slice(0,Hd.n); live.eng.h=Hd.h; live.eng.a=Hd.a }
     try{
     el("app").innerHTML=live.ask?liveCallView().replace('<div class="callbox">',(typeof liveWPHTML==="function"?liveWPHTML(true):"")+guideForCall(live.ask.dp)+(typeof filmMemoryHTML==="function"?filmMemoryHTML(live.ask.dp):"")+'<div class="callbox">'):autoNoteIn(liveView()).replace('<div class="actionbar">',livePlanBarHTML()+'<div class="actionbar">');
       el("app").innerHTML+=liveStatsHTML();
+      if(!live.ask&&!live.h2h){ const A=el("app"), bar=`<div class="leavebar" style="display:flex;justify-content:flex-end;margin:4px 0">${typeof sportTacticsView==="function"&&live.eng&&live.eng.XI?`<button class="spbtn" id="wtactics" style="margin-right:6px">Team and tactics</button>`:""}<button class="spbtn" id="wleave" title="The game waits, paused, until you come back">Leave the game for now</button></div>`; if(A.insertAdjacentHTML)A.insertAdjacentHTML("afterbegin",bar); else A.innerHTML=bar+A.innerHTML }
     }finally{ if(sv){ live.drives=sv[0]; live.eng.h=sv[1]; live.eng.a=sv[2] } }
     { const d=document.querySelector("details.livestats"); if(d)d.ontoggle=()=>{ liveStatsOpen=d.open } }
     bindGuide();
@@ -15437,6 +15707,9 @@ function render0(){
       const onPress=(b,fn)=>{ if(!b)return; const k=b.id||("sp"+(b.dataset.speed||""));
         const go=()=>{ if(!b.dataset.midplan&&!b.dataset.midsub&&!b.dataset.midact)PLAN_ARM=null; fn() };
         b.onpointerdown=e=>{ if(e.button>0)return; PRESS_AT[k]=Date.now(); go() }; b.onclick=()=>{ if(Date.now()-(PRESS_AT[k]||0)>600)go() } };
+      if(el("wleave"))onPress(el("wleave"),()=>leaveLive());
+
+      if(el("wtactics"))onPress(el("wtactics"),()=>{ leaveLive(); tacticsOpen=true; render() });
       onPress(el("wpause"),()=>{live.paused=!live.paused;S.watchStep=live.paused;save();
         if(live.paused){ if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at; render() }else liveTick()});   // pausing stops on the play shown; it used to play one more first
       onPress(el("wstep"),()=>{live.paused=true;S.watchStep=true;liveTick()});
@@ -15445,6 +15718,7 @@ function render0(){
       document.querySelectorAll("[data-midsub]").forEach(x=>onPress(x,()=>pressSubMidGame(x.dataset.midsub)));
       document.querySelectorAll("[data-midact]").forEach(x=>onPress(x,()=>pressActMidGame(x.dataset.midact)));
       document.querySelectorAll("[data-pbp]").forEach(x=>onPress(x,()=>{ S.pbpOpen=!S.pbpOpen; save(); render() }));
+      document.querySelectorAll("[data-lsall]").forEach(x=>onPress(x,()=>{ S.lsAll=!S.lsAll; save(); render() }));
       document.querySelectorAll("[data-hlm]").forEach(x=>onPress(x,()=>{ PLAN_ARM=null; S.highlights=x.dataset.hlm; save(); render(); if(typeof hlMount==="function")hlMount() }));
       document.querySelectorAll("[data-speed]").forEach(x=>onPress(x,()=>{
         S.watchSpeed=x.dataset.speed;pbRescale();save();render()}));
@@ -15552,10 +15826,10 @@ function render0(){
       <div class="sidebtn"><button class="advance ${done?'gold':''}" id="adv2">${
         advLabel()}${advPlanTag()}</button>${simGameButton("simone2")}${simTargets().length>1?`<button class="skip" id="skip2">Sim ahead&hellip;</button>`:""}
       </div></aside>`:""}
-    <main id="view">${staleTabHTML()}${(checkAchievements(),achToastHTML())}${inOff?backupNagHTML()+guideNote("offseason",GUIDE_OFF)+(typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen():
+    <main id="view">${liveAwayBar()}${staleTabHTML()}${(checkAchievements(),achToastHTML())}${inOff?backupNagHTML()+guideNote("offseason",GUIDE_OFF)+(typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen():
       (flash&&flash.type==="offseason"?LEAGUE.ui.offseasonBanner():
        flash&&flash.type==="digest"?digestBlock():"")+
-      (gameSel?gamePageView():playerSel?playerView():view==="team"?(teamTab==="overview"&&SEA.phase==="week"&&!(S.history&&S.history.length)&&!(SEA.rec[S.myTeam]||[]).some(x=>x>0)?guideNote("welcome",guideWelcome()):"")+myTeamView():view==="scores"?guideNote("scores",GUIDE_TABS.scores)+scoresView():
+      (tacticsOpen?(typeof sportTacticsView==="function"?sportTacticsView():teamPageView()):gameSel?gamePageView():playerSel?playerView():view==="team"?(teamTab==="overview"&&SEA.phase==="week"&&!(S.history&&S.history.length)&&!(SEA.rec[S.myTeam]||[]).some(x=>x>0)?guideNote("welcome",guideWelcome()):"")+myTeamView():view==="scores"?guideNote("scores",GUIDE_TABS.scores)+scoresView():
        view==="poll"?LEAGUE.ui.rankingView():view==="stand"?guideNote("stand",GUIDE_TABS.stand)+standingsView():guideNote("dyn",GUIDE_TABS.dyn)+dynastyView())}</main>
     </div>
     <div class="actionbar${wide&&!inOff?" hideWide":""}">
@@ -15571,7 +15845,7 @@ function render0(){
               :S.off.move&&S.off.move!==S.myTeam?"Take the "+S.off.move+" job"
               :"Begin "+(SEA.year+1)+" season"):advLabel()+advPlanTag()}</button>
     </div>`;
-  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{view=t.dataset.v;flash=null;playerSel=null;gameSel=null;render()});
+  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{view=t.dataset.v;flash=null;playerSel=null;gameSel=null;tacticsOpen=false;render()});
   // round 69: players' pages, the leaders
   document.querySelectorAll("[data-player]").forEach(x=>x.onclick=e=>{ e.stopPropagation(); const k=x.dataset.player.split("|"); openPlayer(k[0],k.slice(1).join("|")) });
   document.querySelectorAll("[data-plback]").forEach(x=>x.onclick=()=>{ playerSel=null; render() });
@@ -15579,6 +15853,7 @@ function render0(){
   document.querySelectorAll("[data-gameback]").forEach(x=>x.onclick=()=>{ gameSel=null; render() });
   document.querySelectorAll("[data-gpwatch]").forEach(x=>x.onclick=()=>{ const G=gamePageGame(); if(!G)return; const g=G.g.drives?G.g:replayGame(G.g,G.w); if(!g)return; gameSel=null; startWatch(g); if(watch)watch.step=G.w });
   document.querySelectorAll("[data-sttab]").forEach(x=>x.onclick=()=>{ standTab=x.dataset.sttab; render() });
+  document.querySelectorAll("[data-ssort]").forEach(x=>x.onclick=()=>{ const k=x.dataset.ssort; standSort=k==="pos"?null:standSort&&standSort.k===k?{k:k,dir:-standSort.dir}:{k:k,dir:1}; render() });
   document.querySelectorAll("[data-lead]").forEach(x=>x.onclick=()=>{ leadCat=+x.dataset.lead; render() });
   document.querySelectorAll(".subtab").forEach(b=>b.onclick=()=>{
     if(b.dataset.d){dynTab=b.dataset.d; dynTeam=null; dynCoach=null}
@@ -15641,7 +15916,7 @@ function render0(){
     if(!wide)window.scrollTo({top:0,behavior:"auto"});
   };
   const a2=el("adv2"); if(a2)a2.onclick=e=>{ if(Date.now()-(liveEndedAt||0)<1200||strayTap(e))return; planConfirm((e&&e.currentTarget)||el("adv2"),advance) };   // round 100: the side column's Play waits too
-  ["skip","skip2"].forEach(id=>{ const b=el(id); if(b)b.onclick=e=>{ if(strayTap(e))return; simSheet=true;render()} });
+  ["skip","skip2"].forEach(id=>{ const b=el(id); if(b)b.onclick=e=>{ if(strayTap(e))return; if(liveAway&&live&&!live.done){ backToLive(); return } simSheet=true;render()} });
   if(simSheet){
     el("app").insertAdjacentHTML&&el("app").insertAdjacentHTML("beforeend",simSheetHTML());
     const c=el("simclose"); if(c)c.onclick=()=>{simSheet=false;render()};
@@ -15651,7 +15926,7 @@ function render0(){
   // a tap that was meant for the game screen's controls lands here when the game ends under the finger:
   // the bar's buttons wait a moment after a game (Grokbot: one tap simmed a week on a phone)
   const settling=()=>Date.now()-(liveEndedAt||0)<1200;   // round 100: 1.2s (Grokbot, baseball: one Skip after a ninth-inning call ended the game and simmed the next; its result card never showed)
-  ["simone","simone2"].forEach(id=>{ if(el(id))el(id).onclick=e=>{ if(settling()||strayTap(e))return;
+  ["simone","simone2"].forEach(id=>{ if(el(id))el(id).onclick=e=>{ if(settling()||strayTap(e))return; if(liveAway&&live&&!live.done){ backToLive(); return }
     planConfirm((e&&e.currentTarget)||el(id),()=>{ if(SEA.phase!=="week"&&view==="team")view="scores";
     simAdvance(); window.scrollTo({top:0,behavior:"auto"}) });
   }});
@@ -15660,6 +15935,7 @@ function render0(){
     simAdvance(); window.scrollTo({top:0,behavior:"auto"});
   };
   el("adv").onclick=e=>{ if(settling()||strayTap(e))return;
+    if(liveAway&&live&&!live.done){ backToLive(); return }
     if(S.off&&S.off.dn&&dnOn()){S.off.dn=false;save();render();window.scrollTo({top:0});return}
     if(S.off){commitOffseason();window.scrollTo({top:0});return}
     planConfirm((e&&e.currentTarget)||el("adv"),()=>{ if(SEA.phase!=="week"&&view==="team")view="scores";
@@ -15692,6 +15968,10 @@ function render0(){
   document.querySelectorAll("[data-role]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation(); const i=+b.dataset.role;
     if(ROLE_SEL===null){ ROLE_SEL=i; render() } else if(ROLE_SEL===i){ ROLE_SEL=null; render() } else { const a=ROLE_SEL; ROLE_SEL=null; swapRoles(a,i) } });
   document.querySelectorAll("[data-talk]").forEach(b=>b.onclick=()=>{ if(typeof answerTalk==="function")answerTalk(b.dataset.talk) });   // round 111
+  if(el("wback"))el("wback").onclick=()=>backToLive();
+  document.querySelectorAll("[data-tactics]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation(); tacticsOpen=true; gameSel=null; playerSel=null; render(); try{ window.scrollTo(0,0) }catch(e){} });
+  if(tacticsOpen&&typeof sportTacticsBind==="function")sportTacticsBind(); else if(tacticsOpen&&typeof teamPageBind==="function")teamPageBind();
+  document.querySelectorAll("[data-newsx]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation(); S.newsHide=S.newsHide||{}; S.newsHide[b.dataset.newsx]=b.dataset.newssig; save(); render() });   // round 120: squad news dismissed
   document.querySelectorAll("[data-promo]").forEach(b=>b.onclick=(ev)=>{
     ev.stopPropagation(); promote(+b.dataset.promo);});
   document.querySelectorAll("[data-train]").forEach(b=>b.onclick=()=>{ const [g,k]=b.dataset.train.split("|"); attrTrainSet(g,k); save(); render() });   // round 87: training focus
