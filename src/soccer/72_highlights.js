@@ -527,6 +527,9 @@ const HL_SPORT=(function(){
     const txt=spText(P,mv,k===T.length-2&&u>0.62?T.length-1:k);
     if(txt)hlTicker(x,W,H,txt.charAt(0).toUpperCase()+txt.slice(1),8+Math.max(10,Math.round(W/44))*1.7+6);
     if(mv.end==="card"&&k===T.length-2&&u>0.7)hlBanner(x,W,H,"YELLOW CARD",{fill:"#F2C14E"},(u-0.7)/0.3);
+    // round 121 (Ian: "not really seeing fouls or free kicks ... offsides"): they were in the play by play (about twenty fouls
+    // and three or four offsides a match, the Premier League's); now the whistle is on the pitch too
+    else if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=34&&(mv.end==="foul"||mv.end==="off")&&k===T.length-2&&u>0.7)hlBanner(x,W,H,mv.end==="foul"?"FOUL: FREE KICK":"OFFSIDE",null,(u-0.7)/0.3);
     // round 108: the benches and the touchline. A change (a unit's legs back up) and a side changing how it plays (the
     // computer chasing or sitting on it late, your assistant's late call) show as the stretch begins
     else if(SP2()&&f<0.16){ const di=(L.drives||[]).indexOf(d), pv=di>0?L.drives[di-1]:(L.hold&&L.drives.length?L.drives[L.drives.length-1]:null), msg=spBench(g,pv,d);
