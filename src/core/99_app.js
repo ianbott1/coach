@@ -2984,10 +2984,15 @@ function newsBlock(){
   if(!W||!W.games.length)return "";
   const items=weekNews(W).slice(0,6);
   if(!items.length)return "";
-  return `<div class="grouphead">${LEAGUE.text.week?"The "+LEAGUE.text.week+" that was":"The week that was"}</div>`+
-    items.map(x=>`<div class="news ${x.tone}">
-      <div class="nh">${esc(x.h)}</div>${x.b?`<div class="nb">${esc(x.b)}</div>`:""}
-    </div>`).join("");
+  // round 121 (Ian: "click the highlight to see the game, box score and highlights"; "plays of the week at the top"):
+  // a story about a game opens its game page and can be watched; the week's best games first, each one tap from playing
+  const wi=SEA.weeks.length-1, gOf=x=>{ const h=String(x.h||""); return W.games.find(g=>g.hp!==undefined&&(h.indexOf(g.home)>=0||h.indexOf(g.away)>=0))||null };
+  const close=g=>Math.abs(g.hp-g.ap), best=W.games.filter(g=>g.hp!==undefined).map(g=>({g,v:(g.ot?3:0)+(close(g)<=(LEAGUE.draws?1:typeof SPORT!=="undefined"&&SPORT.id==="basketball"?5:typeof SPORT!=="undefined"&&SPORT.id==="football"?7:1)?4:0)+(g.home===S.myTeam||g.away===S.myTeam?2:0)+(g.hp+g.ap)/((typeof SPORT!=="undefined"&&SPORT.id==="basketball")?60:(typeof SPORT!=="undefined"&&SPORT.id==="football")?20:3)})).sort((a,b)=>b.v-a.v).slice(0,3);
+  const games=best.length?`<div class="grouphead">Games of the ${LEAGUE.text.week||"week"}</div><div style="display:flex;flex-direction:column;gap:6px">${best.map(({g})=>`<div class="news" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="nh">${esc(g.away)} ${g.ap}&ndash;${g.hp} ${esc(g.home)}${g.ot?(LEAGUE.draws?" (ET)":" (OT)"):""}</div><div style="display:flex;gap:6px;flex:0 0 auto">${watchBtnHTML(g,wi)}${gpButton(g,wi,"Game page")}</div></div>`).join("")}</div>`:"";
+  return games+`<div class="grouphead">${LEAGUE.text.week?"The "+LEAGUE.text.week+" that was":"The week that was"}</div>`+
+    items.map(x=>{ const g=gOf(x); return `<div class="news ${x.tone}">
+      <div class="nh">${esc(x.h)}</div>${x.b?`<div class="nb">${esc(x.b)}</div>`:""}${g?`<div style="display:flex;gap:6px;margin-top:6px">${watchBtnHTML(g,wi)}${gpButton(g,wi,"Game page")}</div>`:""}
+    </div>` }).join("");
 }
 
 /* ============ playoff picture ============ */
