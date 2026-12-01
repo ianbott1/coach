@@ -554,6 +554,14 @@ Round 125: the real game under invented names, college basketball and college fo
   a team-game in the data against about 1.6 each in the real season; yards 205 against about 230), so college football
   histories read about 90% on yards and about 60% on touchdowns. Defenders' tackles and the line's numbers are left out
   of their seasons (null), not written as 0.
+- Club strength by rank (20_engine newUniverse, every real league): the strongest real club takes the generated league's
+  strongest figure, and so on (a mean and spread alone left college basketball's 1 seeds 45% of titles against ~64).
+- Measured on the final build (40 seasons; engine before in brackets): pro football favourites 0.600 (0.620), margin
+  11.7 (11.7), home 53.6% (53.7%); pro basketball 0.658 (0.659), 13.1 (13.0), 59.5% (59.4%); hockey 0.573 (0.578), 2.2
+  (2.2), 54.9% (54.6%); college basketball 0.679 (0.683), 13.2 (13.2), unbeaten 0.13 (0.17), 61.3% (61.3%); college
+  football 0.702 (0.698), 15.3 (15.4), unbeaten 0.90 (0.93), 58.2% (57.4%). test/real.js MATCH in all five; nfl rules;
+  nba playoffs, front office, history (194 seasons); nhl playoffs, history (114), full squad; ncaab bracket, portal, March
+  (114 tournaments): MATCH. cfb-portal: one check at 48.9% (band 50-85; 49.1% on round 120: as before).
 - Core: real men are renamed last and in id order on a clash (a real man's name is the same in every career); the name
   function is realManName (college football's schedule has its own realName).
 
