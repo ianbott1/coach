@@ -39,11 +39,21 @@ Staged (Claude's plan, Nov 28):
   graded on what was shown, one cap figure, two goalies kept, who plays a hurt man's place, ice time; injuries count down
   in the postseason; soccer's final call names no change it doesn't make; Ian's football notes (roster headings, the
   card paragraph, drops and break-ups, kept fumbles, no early ring on the receiver). See ARCHITECTURE.
-- Round 121 (proposed): football presentation, from Ian's Nov 30 notes. A game page for every result in place of the
-  dropdown box score, with the game's highlights in it and opened from The Week That Was; live stats for both sides,
-  defence included, and team stats; tap a man on the field or in the stats for his card and come back; blocking shown
-  (returns first). A written design for football attributes well past four, aiming beyond Football Manager's depth, agreed
-  before any engine work. Scouting tonight reviewed: keep it only if it changes a decision.
+- Round 121 (Ian's Nov 30 notes, all seven games; in progress): done so far: post-game reads one line each (reasons behind
+  Why); football's drive chart names the scorer; every player's live line on a tap, baseball's pitchers with strikeouts,
+  0.00 ERA; sortable standings; squad news with Dismiss and actions; leave a game paused and come back; the game page
+  from Scores and the result card (no dropdown box score), with a recap and top performers; games of the week, and
+  stories that open their game.
+- Ian's decisions (Nov 30): drawn faces unique to each player (from his name: skin, hair, build, kit); invented names
+  with ratings and career stats modelled on real players (a player page shows the history that says who he's based on),
+  a research round per sport.
+- Next rounds, in this order unless Ian changes it: a Football Manager style team page for tactics, formation and the
+  line-up (open it paused mid-game; soccer's pre-match block moves there; anyone on for anyone, the change shown on the
+  pitch); full live stats for both sides with team stats, and tap a man for his card; motion rebuilds judged by watching
+  (basketball: the whole court, dribble drives, blocks and steals; soccer: no circling, wide play and crosses, long balls,
+  dribbles, fouls, free kicks, offside; hockey: the boards, hits, faceoffs, blocked and wide shots, sticks, no jerks);
+  football: kickoffs as plays, team playbooks with formations and frequencies, blocking (returns first), attributes well
+  past four (a design first); baseball: pitch type and speed; drawn faces; real-player modelling.
 - Open from round 120's lists, not built: soccer's assistant changes announced and choosing who comes off; morale and
   role words that ignore actual minutes (soccer's Ashton); baseball relievers' Move up and Feature; hockey ice time on the
   power play and penalty kill; Grokbot's ask for each plan's win chance on the pre-game card (Ian's round 110 choice
