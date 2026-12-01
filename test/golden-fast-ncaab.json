@@ -1,5 +1,5 @@
 {
- "fp": "5fa590a95037e78e",
+ "fp": "8f6d4dff639950b5",
  "log": [
   {
    "fp": "50b6ced4602cd001",
@@ -190,21 +190,26 @@
    "fp": "5fa590a95037e78e",
    "from": "5cdb5e51b8319691",
    "note": "engine 33 (round 119): the engine stamp only; every season's results, rosters, history and screens identical to round 118's build, field by field"
+  },
+  {
+   "fp": "8f6d4dff639950b5",
+   "from": "5fa590a95037e78e",
+   "note": "round 120: engine 34"
   }
  ],
  "result": {
   "Duke#1": [
    {
     "year": 2026,
-    "games": "5f4ccb17157038a8",
-    "post": "a590a27b2475a5f3",
-    "champion": "Cincinnati",
-    "rec": "4494982f8729d681",
-    "poll": "4771713ba8fc3745",
-    "heis": "02ea3bfebdc07a62",
-    "history": "fa10bf915b7e6020",
-    "universe": "9fc80db9d9d19529",
-    "screens": "0a9ed974a9fc08d8"
+    "games": "d43953e23e29aefb",
+    "post": "b692289631d3598b",
+    "champion": "North Carolina",
+    "rec": "a1c679b862f2c2ac",
+    "poll": "198232179115ef2b",
+    "heis": "1de6157ee70021a9",
+    "history": "0444de4775663134",
+    "universe": "4f15b3bba8d25254",
+    "screens": "5c92405305565135"
    }
   ]
  }

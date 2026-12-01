@@ -1,5 +1,5 @@
 {
- "fp": "be691cb7cdfc54ff",
+ "fp": "d5ff248b49f04e0b",
  "log": [
   {
    "fp": "7796a9d9893f209f",
@@ -205,21 +205,26 @@
    "fp": "be691cb7cdfc54ff",
    "from": "1c28b0e516ab0e38",
    "note": "engine 33 (round 119): the engine stamp only; every season's results, rosters, history and screens identical to round 118's build, field by field"
+  },
+  {
+   "fp": "d5ff248b49f04e0b",
+   "from": "be691cb7cdfc54ff",
+   "note": "round 120: engine 34"
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "b687d49402dcfaa6",
-    "post": "5dc12dbd43c12cf5",
-    "champion": "Philadelphia",
-    "rec": "864110453b5658de",
-    "poll": "7f8217c6633337af",
-    "heis": "4ef7e110409933c2",
-    "history": "47b63363fbb80790",
-    "universe": "ca8e6fb7de1d7e19",
-    "screens": "32a3feb7563d72d5"
+    "games": "e0ea328e0fed220b",
+    "post": "cc318e2110abd868",
+    "champion": "Boston",
+    "rec": "d3d313dfe85b22c6",
+    "poll": "69a69905d0780ee3",
+    "heis": "486e4fbd1d2d35d8",
+    "history": "7e97edad1e4048b5",
+    "universe": "a79583c70861948f",
+    "screens": "9515e82c33b05cf9"
    }
   ]
  }

@@ -1,5 +1,5 @@
 {
- "fp": "e200dc1b5df323da",
+ "fp": "b3ebfc820cd4ab65",
  "log": [
   {
    "fp": "4b280136fbac3641",
@@ -190,21 +190,26 @@
    "fp": "e200dc1b5df323da",
    "from": "e216eb5088023ab9",
    "note": "engine 33 (round 119): the engine stamp only; every season's results, rosters, history and screens identical to round 118's build, field by field"
+  },
+  {
+   "fp": "b3ebfc820cd4ab65",
+   "from": "e200dc1b5df323da",
+   "note": "round 120: engine 34"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "ba3145c28776fb96",
-    "post": "efcf7cef6f2b4c8e",
-    "champion": "Minnesota",
-    "rec": "980e1552b33e777e",
-    "poll": "b1e8c5cb5b4cb22d",
-    "heis": "ea47266f7174f703",
-    "history": "fae893341d01a278",
-    "universe": "9efec5224f8a90d8",
-    "screens": "5b1ffe27a47abec1"
+    "games": "2c69afa1d4acc15d",
+    "post": "d5d91827c9d70fb6",
+    "champion": "Orlando",
+    "rec": "b0906023bfbaf89a",
+    "poll": "b6838ea29011d390",
+    "heis": "b76c724fd069c8ff",
+    "history": "ea3a018b1ac4245f",
+    "universe": "503f72a4cb3787d2",
+    "screens": "c88821e32ca20062"
    }
   ]
  }
