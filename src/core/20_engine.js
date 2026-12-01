@@ -495,8 +495,10 @@ function newUniverse(seed){
   // against 0.620 in pro football, 0.628 against 0.659 in pro basketball, without it)
   if(typeof realRosters==="function"){ const was=LEAGUE.teams.map(([n])=>u.trueBase[n]);
     if(realRosters(u)){ const now=LEAGUE.teams.map(([n])=>atEngine(u.engV,()=>rosterElo(u.roster[n]))+TB_NOISE[n]);
-      const ms=a=>{ const m=a.reduce((x,y)=>x+y,0)/a.length; return [m,Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/a.length)||1] }, [m0,s0]=ms(was), [m1,s1]=ms(now);
-      LEAGUE.teams.forEach(([n],i)=>{ u.trueBase[n]=m0+(now[i]-m1)*s0/s1 }) } }
+      // by rank: the strongest real club takes the generated league's strongest figure, and so on, so the top of the
+      // league is as top-heavy as calibrated (a mean and spread alone left college basketball's 1 seeds 45% of titles)
+      const gen=was.slice().sort((a,b)=>b-a), ord=now.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);
+      ord.forEach(([v,i],k)=>{ u.trueBase[LEAGUE.teams[i][0]]=gen[k] }) } }
   NAT_ENG=0;
   u._rngState=seed*7919+13;
   if(LEAGUE.onNewUniverse)LEAGUE.onNewUniverse(u);   // a league's own setup of a new career, no dice (pro football's front office)
