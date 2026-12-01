@@ -1148,7 +1148,13 @@ function spectating(){
 }
 /* round 120 (Ian: "not clear how you get out of the game to check your team or standings, and then resume"): leave a
    live game paused and use the rest of the app; a bar on every page brings you back, and Play takes you back to it */
-let liveAway=false, tacticsOpen=false;   // round 121: the team page (sportTacticsView)
+let liveAway=false, tacticsOpen=false;
+/* round 121 (Ian: "click on the players to see their player card and then go back to the game"): a name in the live
+   stats pauses the game and opens his page; the bar on every page brings you back. Delegated (the stats are redrawn
+   in place about once a second) */
+if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("click",e=>{ const x=e.target&&e.target.closest?e.target.closest("[data-lsp]"):null; if(!x||!live||live.done)return;
+  const [tm,sn]=x.dataset.lsp.split("|"), R=(SEA.roster&&SEA.roster[tm])||[], p=R.find(q=>q&&String(q.n).split(" ").slice(-1)[0]===sn); if(!p)return;
+  leaveLive(); playerSel={team:tm,name:p.n}; render(); try{ window.scrollTo(0,0) }catch(e2){} });   // round 121: the team page (sportTacticsView)
 function leaveLive(){ if(!live||live.done)return; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at;
   liveAway=true; if(view!=="team"&&view!=="stand"&&view!=="scores")view="team"; render(); try{ window.scrollTo(0,0) }catch(e){} }
 function backToLive(){ if(!live||live.done){ liveAway=false; render(); return } liveAway=false; tacticsOpen=false; gameSel=null; playerSel=null; render(); try{ window.scrollTo(0,0) }catch(e){} }
@@ -3954,6 +3960,7 @@ function render0(){
         const go=()=>{ if(!b.dataset.midplan&&!b.dataset.midsub&&!b.dataset.midact)PLAN_ARM=null; fn() };
         b.onpointerdown=e=>{ if(e.button>0)return; PRESS_AT[k]=Date.now(); go() }; b.onclick=()=>{ if(Date.now()-(PRESS_AT[k]||0)>600)go() } };
       if(el("wleave"))onPress(el("wleave"),()=>leaveLive());
+
       if(el("wtactics"))onPress(el("wtactics"),()=>{ leaveLive(); tacticsOpen=true; render() });
       onPress(el("wpause"),()=>{live.paused=!live.paused;S.watchStep=live.paused;save();
         if(live.paused){ if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at; render() }else liveTick()});   // pausing stops on the play shown; it used to play one more first
