@@ -567,8 +567,31 @@ display, or gated at 34 where it draws, so a season made on 34 earlier in round 
 - Football: kickoffs shown after a score (the kick from the 35 and the return to the next drive's start, or the touchback;
   14 of 14 at the spot); every club's playbook (formations and plays at its own frequencies) and every defence's looks
   named in the play-by-play; a live game's clips name who played that day (hurt0).
-- Not built: football's attributes past four, blocking shown; hockey's blocked and wide shots, faceoffs made more visible,
-  sticks; soccer's fouls, free kicks and offside (engine events), the change walking on; real-player modelling.
+- A team page in the other six (core 93_teampage, teamPageView; from the roster's "Team page"): the starters where they
+  play (football's ten each side of the line, basketball's five on the half-court, hockey's first line, top pair and
+  goalie, baseball's nine in the field and the night's starter on the mound, the DH, rotation and closer under it), each
+  with his face, rating and OUT; tap one for him against his backup and Start (the roster's promote; not while your game
+  is on). test/team-page.js: every starter once in all six, Start swaps the two, soccer keeps its own.
+- Player faces carry their own class (pface, a fixed size): the staff's "face" class is 100% wide and blew a face up to
+  the page's width outside a sized box.
+- Football (engine 34, display): the lines block on every snap (fbTrench): the four a man's width across from the five
+  (they were drawn inside them), meeting at the snap, the five driving forward on a run and giving ground on a pass, the
+  four coming off their blocks once the runner is through; the backers a step off. fb-motion, fb-clips, fb-leadup pass.
+- Hockey (engine 34, display): blocked and wide shot attempts in the full game (HP_RATE blk 1.15, wide 0.95 a side a
+  stretch; measured 12.9 blocked and 11.2 missed a team a game against the NHL's ~14 and ~11.5): the shot from the point
+  or the slot into a man in front ("X blocks the shot from Y"), or wide and round the end boards to whoever gets there
+  (55% the defence); both counted on the live scoreboard. Sticks on every man (hlPlayer o.stick: toward the puck, the
+  blade on it when it's his). hk-pb and sc-motion pass.
+- Soccer (engine 34, display): the change named as it happens ("SUBSTITUTION, <club>: <on> ON, <off> OFF", measured with
+  a change made mid-match); fouls and offsides bannered (FREE KICK, OFFSIDE); take-ons (the man on the ball runs 10-18 m
+  at his man and past him, own dice, 9.6 a side a match; "X takes on Y and goes past him"). sc-pb and sc-motion pass.
+- Basketball: team-mates' routes no longer head for the same spot at the same step (bb-motion passes).
+- Not built: football's attributes past four (docs/FOOTBALL-ATTRIBUTES.md, for Ian to agree); the change walking on to
+  the pitch (named, not drawn); real-player modelling; baseball's free-agent market (below).
+- Found, not fixed (each needs a new engine): baseball's market is empty of good players: every club keeps every expiring
+  starter rated 58+ under its room (RS_BAR 58, mlb nflResignPlan), so the market's 58+ list is 0 (hockey's 5). A live
+  football line named the man playing (Rhett Aldana) and the box credited the man who replaced him on the roster before
+  the game's lines were credited (Silas Romero): 1 line of 644 (fb-live-names).
 - Couldn't reproduce: soccer's slot replace (works; the setup's Contender card picks a club at random), the two-goal
   hat-trick (151 three-goal lines all match their box scores).
 
