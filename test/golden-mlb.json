@@ -1,5 +1,5 @@
 {
- "fp": "6e71e42201dc38f9",
+ "fp": "f8cf3965edc70816",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -340,6 +340,11 @@
    "fp": "6e71e42201dc38f9",
    "from": "39a5539ec8b33e74",
    "note": "round 120: engine 34 (college retention, wider surnames, hockey goalies/postseason injuries/TOI, soccer and football signed targets kept)"
+  },
+  {
+   "fp": "f8cf3965edc70816",
+   "from": "6e71e42201dc38f9",
+   "note": "round 120 final: engine 34"
   }
  ],
  "result": {
@@ -373,26 +378,26 @@
    {
     "year": 2026,
     "games": "dac3d8e533ecbef8",
-    "post": "af4b16cf9d12ba04",
+    "post": "9ad6047d15da0581",
     "champion": "Boston",
     "rec": "dcb290f91cde0f6c",
-    "poll": "5a238ee388a33bc5",
+    "poll": "d2f8d9abf7fd7755",
     "heis": "4e1280cd57f18675",
-    "history": "ad2ef6167d1f692a",
-    "universe": "d3a23deef3f5e70b",
-    "screens": "faab1167fa699c3d"
+    "history": "00619ff1e3214fca",
+    "universe": "4b1e64ee8b99c837",
+    "screens": "25baa0b6047d12af"
    },
    {
     "year": 2027,
-    "games": "1fb48298aca9e67e",
-    "post": "280218eab906e893",
-    "champion": "Milwaukee",
-    "rec": "5acdd328ecc87666",
-    "poll": "cb2371a9a2ce11a7",
-    "heis": "b9ab8b7d7e85c003",
-    "history": "6350a2b581a216e7",
-    "universe": "f9667db19fd0d7a0",
-    "screens": "30b35bfd6bb442a0"
+    "games": "9591529a6884ded0",
+    "post": "7280e3bb53b6125b",
+    "champion": "Kansas City",
+    "rec": "56c8c3a6a807e0b1",
+    "poll": "c15e334554592d4e",
+    "heis": "0accf09e0a2c3e93",
+    "history": "5fe42330496688c3",
+    "universe": "31c2a3d5bd1c4866",
+    "screens": "cd7dc0890aa6b238"
    }
   ],
   "schedules#60": [

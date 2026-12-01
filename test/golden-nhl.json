@@ -1,5 +1,5 @@
 {
- "fp": "1865677ad91829c1",
+ "fp": "c57824958d9ddaa3",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -705,6 +705,11 @@
    "fp": "1865677ad91829c1",
    "from": "88d7f19d0a6034d6",
    "note": "round 120: engine 34 (college retention, wider surnames, hockey goalies/postseason injuries/TOI, soccer and football signed targets kept)"
+  },
+  {
+   "fp": "c57824958d9ddaa3",
+   "from": "1865677ad91829c1",
+   "note": "round 120 final: engine 34"
   }
  ],
  "result": {
@@ -718,46 +723,46 @@
     "poll": "4c9e112d3d371075",
     "heis": "2c8d093a9114e400",
     "history": "61ccb1ea903cfb4e",
-    "universe": "55eba6443cac1fe5",
-    "screens": "c8c8267a21d70f54"
+    "universe": "1ac8fbb8a2f5d2f4",
+    "screens": "7cf979e032bb4887"
    },
    {
     "year": 2027,
-    "games": "f14db3130928c863",
-    "post": "2399b9f513496fa7",
+    "games": "bf379fe7987232d0",
+    "post": "07d96b305f2075bf",
     "champion": "Toronto",
-    "rec": "0d236c4403ba9ea1",
-    "poll": "74d2904f1da9a0f9",
-    "heis": "0ce7207b86f01e2c",
-    "history": "b6d636e913a162dd",
-    "universe": "763c665ad16cae3d",
-    "screens": "7f21054a2826bea9"
+    "rec": "c50af828b67493d6",
+    "poll": "9926a5ca9953f01c",
+    "heis": "736300436f1aaa34",
+    "history": "bac51ca8f74eaeff",
+    "universe": "c27dbb5d38a71004",
+    "screens": "6c0ff1620b891062"
    }
   ],
   "Edmonton#777": [
    {
     "year": 2026,
     "games": "19c86050393f68d9",
-    "post": "ec36ee14fd418f63",
-    "champion": "Tampa Bay",
+    "post": "4a50af2ea6da52a7",
+    "champion": "Colorado",
     "rec": "ddd094a880cef7b1",
-    "poll": "a41cbfc67ef4cc36",
+    "poll": "f9af724318c9b669",
     "heis": "2e39f5bb50f1e107",
-    "history": "bdf2f430dcfdaee9",
-    "universe": "4225330e04a35357",
-    "screens": "518cbbc446e6d13c"
+    "history": "7b8c993f1e4451cb",
+    "universe": "876e333da2912c85",
+    "screens": "da295d425bb34ef0"
    },
    {
     "year": 2027,
-    "games": "ba40edace3bdee3f",
-    "post": "b40f17b72f0cd1d3",
-    "champion": "Carolina",
-    "rec": "222dc645923a3e63",
-    "poll": "b4f98c6728c67d50",
-    "heis": "ace0ec31c7204678",
-    "history": "dbbb41ae483284f6",
-    "universe": "bfb8e2bd73e1f043",
-    "screens": "56653b04251dd51d"
+    "games": "d26df5cfce1cb568",
+    "post": "ff46e11a98dbea40",
+    "champion": "Detroit",
+    "rec": "987f0f4a565ae1ac",
+    "poll": "4a76a660b9e8d927",
+    "heis": "c845311d7840eccc",
+    "history": "46246e97c817595b",
+    "universe": "cbb1bfc7094c9f89",
+    "screens": "32089fca72daa06b"
    }
   ],
   "schedules#60": [

@@ -536,6 +536,78 @@ Round 111: watching (no engine change: engine 24, the sims' files untouched; Ian
   bs-call-hold, sc-subs-taps, runplay-sync, live-stats, pbp-feed, pb-rescale, all pass. runplay-sync now cuts a stretch
   every so often so its samples reach scoring (at the new pace soccer's 45 s saw only 0-0) and needs two scores seen.
 
+Round 120: trust (Ian, Nov 30: "Yes let's focus on trust now"; from the round 119 reviews by Muse, Instinct and Grokbot, and Ian's football notes).
+- ENGINE_NOW 34. What is gated at 34 (a season or summer made on 34 plays it; an older season replays as it was): the
+  college market's retention (core 92_market pxEnterP), the wider surname pool (core 21_names wide34), basketball's Go
+  deep minutes (basketball 10_players bbLines26), hockey's staff keeping two goalies (nhl 26_offseason nflResignPlan),
+  postseason injuries counting down (core 80_season _postInj, all seven), hockey ice time on the game's lines (hockey
+  10_players teamLines), a signed target never pushing himself out (soccer scPlace30, football fbPlace32; summer-level,
+  ENGINE_NOW), the soccer final call's label. Everything else this round is display, and changes no result.
+- College retention (engine 34): a player paid his ask mostly stays. pxEnterP for a paid man: the push that money can
+  answer is cut to PX_PAID 0.6 of itself; the reasons money can't answer (no start, unhappy, the coach, losing) stay in
+  full; a G6 star's pull up keeps PX_UPPAID 0.33 (0.2 put G6 all-conference movement at 42% against the real 70.5%).
+  Measured: paid G6 up-stars about 44% leave (was 90%), paid starters 18-21% (23-30%). Each row shows "leaves X% if paid,
+  Y% if not"; a paid man who leaves anyway reads "leaving anyway, not charged" and the ledger counts only paid men who
+  stay. bb-portal MATCH (entrants 23.9% of the ten, 61.3% signed); cfb-portal signed 49.2% (band 50-85; 49.9% on round
+  119, open since).
+- Baseball's six relievers are players: rows in the season's stats (sportExtraStatRows), a player page as RP with pitcher
+  attributes (bsPenView, sportFindPl), "The bullpen" on the roster page, keep or let go in the offseason with the ask and
+  the chance he retires (bsPenSummer honours ch.pen). Not built: Move up or Feature for a reliever.
+- Names: about 1,250 surnames from engine 34 (WIDE_LAST34: US, British Isles, Hispanic, German, Italian, French and a
+  few more). A pro league used 287 different surnames; now 728. Football clips' unrostered men take names free of the
+  whole league (fbLeagueSurnames). Pro football's kicker and punter on the roster page ("Specialists").
+- Confirms that expired: gone from play. PLAN_ARM keeps its ask until you answer it, tap something else or the game
+  ends; draft night's DN_ARM never lapses; tapTwice keeps its 12 s disarm, now only on destructive asks (erase, abandon,
+  a trade); the "Keep X from your last game? Tap again" banner over
+  Play is removed (Play names the plan it starts on, round 100). test/kept-plan-play.js: one press of PLAY with a kept
+  plan starts the game in all seven (14 of 14), the kept plan is the one played.
+- Basketball's Go deep (engine 34): the end of the bench plays 35% of the bench's share in every stretch Go deep is on,
+  and the choice is remembered from game to game (S.rotPref; a "pref" entry at the start of a live game). Measured over
+  six games: men 11-15 from 2.7 to 4.8-7.5 minutes a game (pro), 3.3 to 4.5-6.8 (college).
+- Free-agent targets are men the summer puts on the market. Hockey and baseball listed expiring men rated 52-57, and a
+  deal that ends goes to market only at 58 (52 is the bar for a man released later): 8 of 20 hockey targets "weren't on
+  the market"; now 18 of 20 signed and the two misses say why (room, cap). Soccer's list read this season's tier: a club
+  going up re-signed on its new budget (budgetNext, scNextConf). A signed target in a full unit pushed himself out
+  (soccer, the lowest-rated of the four; he joined Chesham United while the report said signed): now the last man who
+  isn't one of your signings goes, and a target is never reported signed when he isn't (soccer, football).
+- The re-sign row says how likely he is to retire this summer, kept or not (retireRiskP: the summer's own odds at next
+  season's age). Hockey, shown against what the summer did (players under contract, two careers, three summers): 32%
+  shown against 26% (n 448), 8% against 15% (n 34); it reads "about" since his rating after the summer isn't known.
+- The costliest call keeps the match's verdict: where the read behind it was called fair (the report followed, the
+  numbers pointing there) or not counted (the style hadn't shown), it is "Cost the most in hindsight" with that verdict
+  beside it (callFairWhy).
+- Hockey's goalie call is graded on what the card showed: soft goals are its sign (engine 34). Kept with none soft, or
+  pulled with two or more, is a fair read when it goes wrong (fe on the log; readFair); one soft goal is the card's split
+  and isn't counted either way (Instinct: the same one-soft profile graded right three times and wrong once). A season
+  keeping him every time: the two wrong keeps with no soft goal are now fair.
+- Hockey: one cap figure ($104M on the summer recap, as the contracts bar; the glossary says so); the staff keep the
+  starter's and backup's places in goal (engine 34; the staff's plan let both go in 8 of 63 club-summers with one
+  expiring on engine 33, 0 of 61 now; counting the call-ups too hid 4); the roster names who moves up and who comes in for a hurt man, or that his line plays a man short (sportFillInNote,
+  from hkMen with and without him); ice time (TOI) a
+  game in the season table and each box score (engine 34; first line 21:00, fourth 7:48, pairs 24:00/19:48/16:12, the
+  skaters' minutes sum to 300). Not counted: power play and penalty kill, overtime.
+- Injuries count down through the postseason (engine 34, all seven): at each playoff game both sides' injuries lose the
+  steps since they last counted (a bye week heals too; college basketball's tournament counts a week per two games,
+  postPerStep), and a man whose time is up plays the next one (it froze: "OUT 8 games" through thirteen playoff games).
+  Measured: hockey OUT 6 at the season's end, back for game 5 of the first round; pro football OUT 4 at the wild card
+  (a bye), 2 at the conference final.
+- Soccer: the final ten minutes' call named a change it never made ("Park the bus: a defender on", the man named from
+  fixed slots, once a man already taken off). The call sets how you play; on the full squad it names no change, and from
+  engine 34 it says "Park the bus: sit deep and see it out". Not built: the assistant's changes announced, choosing the
+  man who comes off.
+- NBA: an offer can't be raised past what you can offer (or past the minimum, over the cap with no exception), and an
+  offer over it says it can't be made as it stands.
+- Football (Ian's notes): the roster reads "First team and backups" and "The rest of the squad"; the weighting paragraph
+  under every player card is gone; the draft's fit note reads the four-deep roster ("third at S, behind ...: plays when
+  the men ahead are hurt", or "may not make the forty: S's four are rated ..."); incompletions are dropped or broken up
+  as the NFL's are (by hash: 17% of incompletions dropped, 5.7% of targets; 33% broken up, by the man covering) and a
+  fumble the offence falls on shows in the play line (0.63 a team a game; the engine's fumbles are the lost ones); the
+  receiver lights up only when the ball is thrown to him.
+- The roster's default heading is "First team and backups" (football, baseball, and older careers elsewhere).
+- Tests: kept-plan-play.js (new, all seven: one press of PLAY with a kept plan starts the game, 14 of 14). engine-replay
+  from round 119's build (3ee1819) added; the repository had been a shallow clone (14 of the old builds missing), now
+  fetched whole: every old build MATCH.
+
 Round 119: football four deep, pro and college (engines 32 and 33; Ian, Nov 29: "we should really have all games done").
 - ENGINE_NOW 33. Pro football's changes are gated at 32, college football's at 33 (football 11_deep: fbDeepOn reads the
   league), so the pro game could ship alone; the other five games play as on 31 (goldens identical with engV stripped).
