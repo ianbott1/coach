@@ -128,7 +128,7 @@ function startLive(g,step,slot){
   // first possession, kept with the game's own changes (so a reload plays it the same)
   if(!h2h&&fresh&&ENGINE_V>=34&&S.rotPref&&S.rotPref!=="normal"&&typeof LEAGUE!=="undefined"&&/^(nba|ncaab)$/.test(LEAGUE.id)){ const side=userIsHome?"home":"away";
     pm.push([0,side,"act:rot:"+S.rotPref,"pref"]); S.planMid=S.planMid||{}; S.planMid[ckey0]=pm.map(x=>x.slice()) }
-  live={pm:pm,g:g, step:step, slot:slot||0, ckey:callKey(step)+(slot?"#"+slot:""),
+  live={pm:pm,g:g, step:step, slot:slot||0, ckey:callKey(step)+(slot?"#"+slot:""), hurt0:(()=>{ const o={}; try{ [g.home,g.away].forEach(t=>{ o[t]=new Set(SEA.talent.active(t).map(x=>x.idx)) }) }catch(e){} return o })(),   // round 121: who was hurt for this game (a clip drawn after the week turns names that day's men)
         eng:makeLiveGame(rng,e.h,e.a,
               userIsHome?plan:oppPlan, userIsHome?oppPlan:plan,
               h2h?{home:true,away:true}:userIsHome,
