@@ -46,7 +46,10 @@ ok(Object.values(sh).every(x=>x.v===30&&x.tot===11),'every formation starts elev
 ok(sh["4-2-3-1"].on.join()==="1,2,2,3,2,1"&&sh["4-4-2"].on.join()==="1,2,2,2,2,2"&&sh["3-5-2"].on.join()==="1,3,2,3,0,2",'each shape its own numbers (4-2-3-1, 4-4-2, 3-5-2)');
 g.ev(`for(let i=0;i<2;i++)simAdvance();`);
 const html=g.ev(`(()=>{ const ng=cardGame("Brighton")||SEA.sched.find(x=>x.week>=SEA.step&&(x.home==="Brighton"||x.away==="Brighton")); return ng?sportNextExtra(ng,"Brighton",ng.week):"" })()`);
-ok(/TEAM SHEET/.test(html)&&/data-scxi30=/.test(html),'the card\'s team sheet names the eleven and the bench, with Start buttons');
+// round 121: the card is short (the shape and what to look at) and opens the team page, where the eleven and the bench are and the changes are made
+ok(/TEAM SHEET/.test(html)&&/data-tactics=/.test(html),'the card\'s team sheet says the shape and opens the team page');
+const tp=g.ev(`(()=>{ tacticsOpen=true; const h=sportTacticsView(); tacticsOpen=false; return h })()`);
+ok((tp.match(/data-tacon=/g)||[]).length===11&&/data-tacin=/.test(tp),'the team page names the eleven and the bench, ready to change');
 g.ev(SIM);
 const s=JSON.parse(g.ev(`JSON.stringify((()=>{ const byK={0:[0,0,0],1:[0,0,0],2:[0,0,0],3:[0,0,0]}; let cb2=0, cm3=0, st2g=0, gl=0, named=0;
   NAMES.filter(t=>CONF[t]==="PL").forEach(t=>SEA.roster[t].forEach((p,j)=>{ if(!p||!p.st2)return; const k=Math.floor(j/POS.length), u=j%POS.length; byK[k][0]+=p.st2.g?1:0; byK[k][1]+=p.st2.min||0; byK[k][2]+=p.st2.goals||0;
