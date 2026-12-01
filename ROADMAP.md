@@ -39,21 +39,21 @@ Staged (Claude's plan, Nov 28):
   graded on what was shown, one cap figure, two goalies kept, who plays a hurt man's place, ice time; injuries count down
   in the postseason; soccer's final call names no change it doesn't make; Ian's football notes (roster headings, the
   card paragraph, drops and break-ups, kept fumbles, no early ring on the receiver). See ARCHITECTURE.
-- Round 121 (Ian's Nov 30 notes, all seven games; in progress): done so far: post-game reads one line each (reasons behind
-  Why); football's drive chart names the scorer; every player's live line on a tap, baseball's pitchers with strikeouts,
-  0.00 ERA; sortable standings; squad news with Dismiss and actions; leave a game paused and come back; the game page
-  from Scores and the result card (no dropdown box score), with a recap and top performers; games of the week, and
-  stories that open their game.
+- Round 121 (Ian's Nov 30 notes, all seven games; built overnight Nov 30 - Dec 1): post-game reads one line each;
+  football's drive chart names the scorer; live stats with every player, team totals, goalies' saves, baseball's pitchers,
+  tap a name for his page; 0.00 ERA, pitch type and speed; sortable standings; squad news with actions; leave a game and
+  come back; the game page everywhere (recap, top performers, no dropdown box score), games of the week; drawn faces;
+  soccer's team page (formation, the eleven on a pitch, anyone on the bench for the man you pick, before or during a
+  game); motion: basketball routes, drives and blocks, soccer and hockey without loops, hockey to the boards, faceoffs held;
+  football: kickoffs shown, club playbooks and defensive looks named, the return team blocks. The football attributes
+  design is in docs/FOOTBALL-ATTRIBUTES.md for Ian to agree. See ARCHITECTURE.
 - Ian's decisions (Nov 30): drawn faces unique to each player (from his name: skin, hair, build, kit); invented names
   with ratings and career stats modelled on real players (a player page shows the history that says who he's based on),
   a research round per sport.
-- Next rounds, in this order unless Ian changes it: a Football Manager style team page for tactics, formation and the
-  line-up (open it paused mid-game; soccer's pre-match block moves there; anyone on for anyone, the change shown on the
-  pitch); full live stats for both sides with team stats, and tap a man for his card; motion rebuilds judged by watching
-  (basketball: the whole court, dribble drives, blocks and steals; soccer: no circling, wide play and crosses, long balls,
-  dribbles, fouls, free kicks, offside; hockey: the boards, hits, faceoffs, blocked and wide shots, sticks, no jerks);
-  football: kickoffs as plays, team playbooks with formations and frequencies, blocking (returns first), attributes well
-  past four (a design first); baseball: pitch type and speed; drawn faces; real-player modelling.
+- Next: the team page for the other six sports (lines, rotation, depth chart, lineup and bullpen on one page); soccer's
+  engine events (fouls, free kicks, offside, more wide play and long balls) and the change walking on; hockey's blocked and
+  wide shots, sticks; football's attributes (once the design is agreed) and blocking on every play; real-player modelling,
+  a research round per sport.
 - Open from round 120's lists, not built: soccer's assistant changes announced and choosing who comes off; morale and
   role words that ignore actual minutes (soccer's Ashton); baseball relievers' Move up and Feature; hockey ice time on the
   power play and penalty kill; Grokbot's ask for each plan's win chance on the pre-game card (Ian's round 110 choice
