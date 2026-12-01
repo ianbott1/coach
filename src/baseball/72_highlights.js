@@ -46,7 +46,7 @@ const HL_SPORT=(function(){
     const sur=n=>n?String(n).split(" ").slice(-1)[0]:"", on=(e.r||[]).map(sur), fteam=bat==="home"?g.away:g.home;
     const FR=(SEA.roster&&SEA.roster[fteam])||[], pn=e.p==="closer"?(FR[BS_CL]&&FR[BS_CL].n):e.p, pit=pn&&pn!=="bullpen"?bsPlayer(fteam,pn):null, bp=nm?bsPlayer(tm,nm):null, bl=bp&&bp.st2, pl=pit&&pit.st2;
     const panels={bat:{nm:sur(nm),team:tm,line:bl&&bl.ab?`${(bl.h/bl.ab).toFixed(3).replace(/^0/,"")} \u00b7 ${bl.hr||0} HR \u00b7 ${bl.rbi||0} RBI`:"No at-bats yet this season"},
-      pit:{nm:pit?sur(pit.n):e.p==="bullpen"?"Bullpen":"",team:fteam,line:pl&&pl.ip?(e.p==="closer"?`${pl.sv||0} SV \u00b7 ${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 ${pl.k||0} K`:`${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 ${pl.w||0}-${pl.l||0} \u00b7 ${pl.k||0} K`):pit?"No innings yet this season":"In relief"}};
+      pit:{nm:pit?sur(pit.n):e.p==="bullpen"?"Bullpen":"",team:fteam,line:pl&&pl.ip?(e.p==="closer"?`${pl.sv||0} SV \u00b7 ${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 ${pl.k||0} K`:`${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 ${pl.w||0}-${pl.l||0} \u00b7 ${pl.k||0} K`):pit?"0.00 ERA \u00b7 0-0 \u00b7 0 K":"In relief"}};
     // round 61: each one its own flight (a high fly or a line drive) and its distance (Instinct). A deep fly that's
     // caught climbs like a home run: you find out at the wall (round 67)
     const arc=hr||kind==="sf"?0.07+r()*0.11:0.03+r()*0.04, ft=hr&&typeof hrFeet==="function"?hrFeet(e):0;
@@ -311,7 +311,7 @@ const HL_SPORT=(function(){
       const bp=bsPlayer(btm,q.nm), bl=bp&&bp.st2, day=ab||bb?`${h}-for-${ab}${hr?`, ${hr} HR`:""}${bb?`, ${bb} BB`:""} today`:"First time up";
       const pp=pn&&pn!=="bullpen"?bsPlayer(ftm,pn):null, pl2=pp&&pp.st2;
       bsCards(x,W,H,{nm:sur(q.nm),line:day+(bl&&bl.ab?` \u00b7 ${(bl.h/bl.ab).toFixed(3).replace(/^0/,"")}`:"")},
-        {nm:pn==="bullpen"?"Bullpen":sur(pn),line:pl2&&pl2.ip?`${(pl2.er*27/pl2.ip).toFixed(2)} ERA \u00b7 ${pl2.w||0}-${pl2.l||0} \u00b7 ${pl2.k||0} K`:pp?"No innings yet this season":"In relief"},ink,dink) }
+        {nm:pn==="bullpen"?"Bullpen":sur(pn),line:pl2&&pl2.ip?`${(pl2.er*27/pl2.ip).toFixed(2)} ERA \u00b7 ${pl2.w||0}-${pl2.l||0} \u00b7 ${pl2.k||0} K`:pp?"0.00 ERA \u00b7 0-0 \u00b7 0 K":"In relief"},ink,dink) }
     if(ball){ const [qx,qy]=Pp(ball[0],ball[1]); hlBall(x,qx,qy,r*0.55,lift*H,null,{ring:"#C8102E"}) }
     // the pitcher's count, as a manager watches it (every pitch he has thrown this game as shown)
     let pcTxt=""; if((typeof ENGINE_V==="undefined"||ENGINE_V>=22)&&pn&&pn!=="bullpen"&&q){ const cnt=(dd,upto)=>{ let k=0; (dd.pl||[]).forEach((qq,ii)=>{ if(ii>=upto||!qq||qq.t!=="pa"||qq.ibb||qq.p!==q.p||qq.s!==batS)return; k+=bsPitches(qq,strHash("bs|"+dd.seg+"|"+ii+"|"+(qq.nm||""))).length }); return k };
@@ -422,10 +422,13 @@ const HL_SPORT=(function(){
   const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>({nm:r.nm,line:line(r)})).filter(r=>r.line) }); return T };
   function liveStats(L){ const g=L.g, rows={};
     const add=q=>{ if(!q||q.t!=="pa")return; const tm=q.s===0?g.home:g.away, key=tm+"|"+q.nm, r=rows[key]=rows[key]||{tm,nm:sur(q.nm),ab:0,h:0,hr:0,rbi:0,bb:0,k:0}, o=q.o;
-      if(o==="bb"||o==="hbp")r.bb++; else if(!q.sf)r.ab++; if(o==="s1"||o==="s2"||o==="s3"||o==="hr")r.h++; if(o==="hr")r.hr++; if(o==="k")r.k++; r.rbi+=q.runs||0 };
+      if(o==="bb"||o==="hbp")r.bb++; else if(!q.sf)r.ab++; if(o==="s1"||o==="s2"||o==="s3"||o==="hr")r.h++; if(o==="hr")r.hr++; if(o==="k")r.k++; r.rbi+=q.runs||0
+      // round 120 (Ian: "you should also see the pitchers' strikeouts"): the man on the mound, from the same log
+      if(q.p&&q.p!=="bullpen"){ const pt=q.s===0?g.away:g.home, pk=pt+"|P|"+q.p, P=rows[pk]=rows[pk]||{tm:pt,nm:sur(q.p),pit:1,outs:0,k:0,h:0,r:0,bb:0};
+        P.outs+=Math.max(0,(q.outs||0)-(q.out0||0)); if(o==="k")P.k++; if(o==="s1"||o==="s2"||o==="s3"||o==="hr")P.h++; if(o==="bb"||o==="hbp")P.bb++; P.r+=q.runs||0 } };
     (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>(d.pl||[]).forEach(add));
     const P=L.pb; if(P&&P.d&&!L.done&&Array.isArray(P.d.pl)){ const d=P.d, it=pbItems(d,P.from||0,P.to), el=P.frozen!=null?P.frozen:Date.now()-P.at, T=Math.min(1,el/Math.max(1,P.ms))*it.tot;
       d.pl.forEach((q,i)=>{ if(i<(P.from||0))add(q) }); it.P.forEach(C=>{ if(C.G&&C.at+C.tc+C.G.tEnd<=T)add(C.q) }) }
-    return lsOut(rows,(a,b)=>b.h-a.h||b.rbi-a.rbi||b.bb-a.bb,r=>r.ab+r.bb?`${r.h} for ${r.ab}${r.hr?", "+(r.hr>1?r.hr+" HR":"HR"):""}${r.rbi?", "+r.rbi+" RBI":""}${r.bb?", "+r.bb+" BB":""}${r.k?", "+r.k+" K":""}`:"") }
+    return lsOut(rows,(a,b)=>(b.pit||0)-(a.pit||0)||(a.pit?b.outs-a.outs:b.h-a.h||b.rbi-a.rbi||b.bb-a.bb),r=>r.pit?`P: ${Math.floor(r.outs/3)}.${r.outs%3} IP, ${r.k} K, ${r.h} H, ${r.r} R${r.bb?", "+r.bb+" BB":""}`:r.ab+r.bb?`${r.h} for ${r.ab}${r.hr?", "+(r.hr>1?r.hr+" HR":"HR"):""}${r.rbi?", "+r.rbi+" RBI":""}${r.bb?", "+r.bb+" BB":""}${r.k?", "+r.k+" K":""}`:"") }
   return {liveStats, drawPos:()=>pbDraw.pos||null, reveal:0.72, collapseIdle:true, ambient:true, aspect:0.62, clips, pitch, idle, frame, sound, headClock, playback, allLabel:"Every big hit", fullLabel:"Full game", goalsLabel:"Big home runs", bsPitches, bsCount};
 })();

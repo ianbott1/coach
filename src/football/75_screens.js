@@ -174,6 +174,13 @@ function liveScoreboard(){
     </div></div>`;
 }
 
+/* round 120 (Ian: "in actual football it says who got the touchdown, the interception, the field goal"): a scoring drive
+   or a turnover names the man, from the same script the box score and the watched game use (driveScript over the drives
+   so far: its draws run in order, so a drive's line never changes as later drives come in) */
+function fbChartLine(g,d){ if(!/^(TD|FG|MISS|INT|FUM)$/.test(d.kind))return driveWord(d);
+  try{ const D=live&&live.drives&&live.drives.indexOf(d)>=0?live.drives:null; if(!D)return driveWord(d); const k=D.indexOf(d);
+    const c=fbChartLine.c&&fbChartLine.c.g===g&&fbChartLine.c.n>=k+1?fbChartLine.c:(fbChartLine.c={g:g,n:D.length,R:driveScript(g,D)}); const t=c.R[k]&&c.R[k].text;
+    return t?t:driveWord(d) }catch(e){ return driveWord(d) } }
 function liveView(){
   const g=live.g, my=S.myTeam;
   const shown=liveShown(), last=shown[shown.length-1]||null;   // round 111: the drives the screen has shown
@@ -192,7 +199,7 @@ function liveView(){
       const tm=d.home?g.home:g.away;
       return `<div class="play ${tm===my?'mine':''}">
         <span class="pq">Q${d.q} &middot; ${d.n}</span>
-        <div class="ptxt"><b>${esc(tm)}</b> ${esc(driveWord(d))}
+        <div class="ptxt"><b>${esc(tm)}</b> ${esc(fbChartLine(g,d))}
           <span class="dtag ${d.pts?'sc':''}">${OUT[d.kind]||d.kind}</span></div>
         <span class="pscore">${d.a}&ndash;${d.h}</span></div>`}).join("")
       ||`<div class="empty">${owlMark(40)}<span>Waiting for the opening drive&hellip;</span></div>`}</div>
@@ -265,7 +272,7 @@ function liveCallView(){
       const tm=d.home?g.home:g.away;
       return `<div class="play ${tm===my?'mine':''}">
         <span class="pq">Q${d.q} &middot; ${d.n}</span>
-        <div class="ptxt"><b>${esc(tm)}</b> ${esc(driveWord(d))}</div>
+        <div class="ptxt"><b>${esc(tm)}</b> ${esc(fbChartLine(g,d))}</div>
         <span class="pscore">${d.a}&ndash;${d.h}</span></div>`}).join("")}</div>
   </div>`;
 }

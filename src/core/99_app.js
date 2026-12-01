@@ -1146,7 +1146,16 @@ function skipOffDaysNow(){
 function spectating(){
   return SEA&&SEA.phase!=="week"&&SEA.phase!=="done"&&!isHotSeat()&&SEA.postMatchup&&!SEA.postMatchup(S.myTeam);
 }
+/* round 120 (Ian: "not clear how you get out of the game to check your team or standings, and then resume"): leave a
+   live game paused and use the rest of the app; a bar on every page brings you back, and Play takes you back to it */
+let liveAway=false;
+function leaveLive(){ if(!live||live.done)return; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at;
+  liveAway=true; if(view!=="team"&&view!=="stand"&&view!=="scores")view="team"; render(); try{ window.scrollTo(0,0) }catch(e){} }
+function backToLive(){ if(!live||live.done){ liveAway=false; render(); return } liveAway=false; gameSel=null; playerSel=null; render(); try{ window.scrollTo(0,0) }catch(e){} }
+function liveAwayBar(){ if(!liveAway||!live||live.done)return ""; const g=live.g, h=live.eng?live.eng.h:0, a=live.eng?live.eng.a:0;
+  return `<div class="cand on" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0"><div><b>Your game is paused</b> &middot; ${esc(g.away)} ${a}&ndash;${h} ${esc(g.home)}</div><button class="advance" id="wback" style="flex:0 0 auto">Back to the game</button></div>` }
 function advLabel(){
+  if(liveAway&&live&&!live.done)return "Back to the game";
   if(spectating())return "Sim to your next game, or the end";
   // a daily league skips your days off: name the date of the game it takes you to (Instinct: "PLAY OCT 16" under "NEXT UP OCT 17")
   if(LEAGUE.skipIdle&&LEAGUE.dates&&SEA.phase==="week"&&!isHotSeat()&&!SEA.nextGame(S.myTeam)){
@@ -1180,6 +1189,7 @@ function newerHTML(){ return window.__newer?`<div class="savefail"><b>A newer ve
 /* soccer: a title, promotion or relegation settled by the week just played (95_story clinchCheck) */
 function clinchAfter(){ if(typeof clinchCheck==="function"&&S.myTeam)try{ clinchCheck(S.myTeam) }catch(e){} }
 function doAdvance(){
+  if(liveAway&&live&&!live.done){ backToLive(); return }   // round 120: a paused game comes first
   scoreWk=null;                                   // Scores follows the new week
   skipIdleDays();
   if(SEA.phase==="done"){ openOffseason(); return; }
@@ -1855,21 +1865,26 @@ function readsHTML(step){
   // graded as yours (Instinct: "You chose 'Wait and see' ... it cost you" on a call left to him; Ian: never blame me for
   // an assistant's decision)
   const lines=[]; R.forEach(x=>{ const pk=typeof readPickLabel==="function"?readPickLabel(x):"", lb=label(x);
-    if(x.waited){ lines.push({t:"Left to your assistant. "+String(readText(x)).replace(/^\s*You waited/,"He waited"),right:x.right,un:true,n:1,lb:lb?[lb]:[]}); return }
+    if(x.waited){ lines.push({t:"Left to your assistant. "+String(readText(x)).replace(/^\s*You waited/,"He waited"),right:x.right,un:true,n:1,lb:lb?[lb]:[],pk:pk}); return }
     // round 71 (Muse: "No verdict blames the player for following the shown report"): set up for what the report said most,
     // it's the better bet over a season (measured: +2.6 to +4.5 points a game), right or wrong on the night. Said so, and
     // not counted either way.
-    if(x.k==="prep"&&x.followed){ lines.push({t:(pk?`You chose "${pk}", as the report said. `:"")+(x.right?"Right read.":"Fair read: following the report is the better bet over a season, and tonight it was wrong.")+" "+String(readText(x)).replace(/^(Your [^:]*right|You [^:]*wrong[^:]*):\s*they/,"They"),right:x.right,fair:!x.right,un:false,n:1,lb:lb?[lb]:[]}); return }
+    if(x.k==="prep"&&x.followed){ lines.push({t:(pk?`You chose "${pk}", as the report said. `:"")+(x.right?"Right read.":"Fair read: following the report is the better bet over a season, and tonight it was wrong.")+" "+String(readText(x)).replace(/^(Your [^:]*right|You [^:]*wrong[^:]*):\s*they/,"They"),right:x.right,fair:!x.right,un:false,n:1,lb:lb?[lb]:[],pk:pk}); return }
     // round 93: an in-game read that answered the style tonight's numbers fit best (dp.best, from the same counts the call
     // shows) is never marked wrong (testers: graded wrong for reading the evidence as it stood); said as a surprise, not counted
-    if((x.k==="read"||x.k==="goalie")&&x.fe&&!x.right&&!x.unclear){ lines.push({t:(pk?`You chose "${pk}", ${ENGINE_V>=21?"an answer to what tonight's numbers showed":"the answer to what tonight's numbers fit best"}. `:"")+"Fair read: the numbers pointed there, and they surprised you. "+readText(x),right:false,fair:true,un:false,n:1,lb:lb?[lb]:[]}); return }
-    lines.push({t:(pk?`You chose "${pk}". `:"")+readText(x),right:x.right,un:!!x.unclear,n:1,lb:lb?[lb]:[]}) });
+    if((x.k==="read"||x.k==="goalie")&&x.fe&&!x.right&&!x.unclear){ lines.push({t:(pk?`You chose "${pk}", ${ENGINE_V>=21?"an answer to what tonight's numbers showed":"the answer to what tonight's numbers fit best"}. `:"")+"Fair read: the numbers pointed there, and they surprised you. "+readText(x),right:false,fair:true,un:false,n:1,lb:lb?[lb]:[],pk:pk}); return }
+    lines.push({t:(pk?`You chose "${pk}". `:"")+readText(x),right:x.right,un:!!x.unclear,n:1,lb:lb?[lb]:[],pk:pk}) });
   // round 72: every graded read wrong in a win says so plainly (Instinct: "both calls graded wrong and the team still won
   // 124-109"); what a wrong read cost isn't measured, so the line claims no more than the result
   const gr=lines.filter(x=>!x.un&&!x.fair), last=P[P.length-1], won=last&&last.mine>last.theirs;
   const anyway=won&&gr.length&&gr.every(x=>!x.right)?`<div class="readnone">${gr.length===1?"That read was":"Those reads were"} wrong, and you won anyway.</div>`:"";
-  return `<div class="reads">${closeLines}${lines.map(x=>`<div class="read ${x.un?'na':x.right?'ok':x.fair?'fair':'no'}"><span>${x.un?"&ndash;":x.right?"&#10003;":x.fair?"~":"&#10007;"}</span><div>${x.lb.length?`<b class="readlab">${esc(x.lb.join(" and "))}:</b> `:""}${esc(x.t)}</div></div>`).join("")}
-    ${anyway}${auLine}${Y&&Y.n>=3?`<div class="readtally">${typeof TALLY_LABEL!=="undefined"?TALLY_LABEL:"Reading the game this season"}: ${tallyWords(Y)}</div>`:""}</div>`;
+  // round 120 (Ian: "too long, people won't read it all"): one short line a read (the call, your answer, the mark); the
+  // reasons behind a tap
+  const mk=x=>`<span>${x.un?"&ndash;":x.right?"&#10003;":x.fair?"~":"&#10007;"}</span>`, cls=x=>x.un?'na':x.right?'ok':x.fair?'fair':'no';
+  const word=x=>x.un?(x.n&&/assistant/i.test(x.t)?"left to your assistant":"not graded"):x.right?"right":x.fair?"fair read":"wrong";
+  const short=lines.map(x=>`<div class="read ${cls(x)}">${mk(x)}<div>${x.lb.length?`<b class="readlab">${esc(x.lb.join(" and "))}:</b> `:""}${x.pk?`"${esc(x.pk)}", `:""}${word(x)}</div></div>`).join("");
+  const full=closeLines+lines.map(x=>`<div class="read ${cls(x)}">${mk(x)}<div>${x.lb.length?`<b class="readlab">${esc(x.lb.join(" and "))}:</b> `:""}${esc(x.t)}</div></div>`).join("")+anyway+auLine;
+  return `<div class="reads">${short}${full?`<details class="readmore"><summary>Why</summary>${full}</details>`:""}${Y&&Y.n>=3?`<div class="readtally">${typeof TALLY_LABEL!=="undefined"?TALLY_LABEL:"Reading the game this season"}: ${tallyWords(Y)}</div>`:""}</div>`;
 }
 /* a cup tie in the same week as the headline game: one line under it */
 function cupLineHTML(g,my){
@@ -3061,12 +3076,20 @@ function standingsView(){
   if(wide)h+=`<div class="standgrid">`;
   const XC=LEAGUE.ui.standingsCols||[];
   order.forEach(c=>{
-    const head=`<div class="srow shead"><span class="spos">#</span>
+    // round 120 (Ian: "sort standings by divisional record, points per game, win streak"): tap a heading to sort by it
+    // (again to reverse); the table's own order and its marks come back on "#"
+    const sh=(k,lab,cls)=>`<span class="${cls}" data-ssort="${k}" role="button" tabindex="0" style="cursor:pointer${standSort&&standSort.k===k?";color:var(--accent,#F4C95D)":""}">${lab}${standSort&&standSort.k===k?(standSort.dir>0?" &#9650;":" &#9660;"):""}</span>`;
+    const head=`<div class="srow shead">${sh("pos","#","spos")}
       <span class="dot" style="opacity:0"></span>
-      <span class="steam">Team</span><span class="sconf">${LEAGUE.standingsCol?LEAGUE.standingsCol.label:(LEAGUE.text.groupShort||"Conf")}</span>
-      <span class="sall">Overall</span>${XC.map(x=>`<span class="sx${x.opt?" sxo":""}">${x.label}</span>`).join("")}</div>`;
+      <span class="steam">Team</span>${sh("cr",LEAGUE.standingsCol?LEAGUE.standingsCol.label:(LEAGUE.text.groupShort||"Conf"),"sconf")}
+      ${sh("rec","Overall","sall")}${XC.map((x,j)=>sh("x"+j,x.label,"sx"+(x.opt?" sxo":""))).join("")}</div>`;
+    const sv=(r,k)=>{ const raw=k==="cr"?r.cr:k==="rec"?r.rec:XC[+k.slice(1)]?String(XC[+k.slice(1)].val(r.team)):"", t=String(raw).replace(/<[^>]*>/g,"").replace(/&minus;/g,"-").trim();
+      let m=t.match(/^([WLD])(\d+)/); if(m)return (m[1]==="W"?1:-1)*+m[2];
+      m=t.match(/^(\d+)-(\d+)(?:-(\d+))?/); if(m){ const w=+m[1], l=LEAGUE.draws&&m[3]!=null?+m[3]:+m[2], d=LEAGUE.draws&&m[3]!=null?+m[2]:+(m[3]||0), n=w+l+d; return n?(LEAGUE.draws?(3*w+d)/(3*n):(w+d*0.5)/n)+n*1e-6:0 }   // soccer's W-D-L: by points a game
+      const v=parseFloat(t); return isNaN(v)?-1e9:v };
+    const sorted=L=>!standSort||standSort.k==="pos"?L:L.slice().sort((a,b)=>(sv(b,standSort.k)-sv(a,standSort.k))*standSort.dir);
     // a league's own columns (soccer's goal difference; basketball's streak and last ten) and zones (soccer)
-    const zone=i=>LEAGUE.ui.standingsZone?LEAGUE.ui.standingsZone(c,i+1):"";
+    const zone=i=>!standSort&&LEAGUE.ui.standingsZone?LEAGUE.ui.standingsZone(c,i+1):"";
     const row=(r,i,mark)=>`<div class="srow ${r.team===S.myTeam?'mine':''}${zone(i)?" zone-"+zone(i):""}">
       <span class="spos ${mark?'qual':''}">${i+1}</span>
       <span class="dot" style="background:${teamColor(r.team)}"></span>
@@ -3078,14 +3101,14 @@ function standingsView(){
       st[c].forEach(r=>{const d=divisionOf(U,r.team)||"East";(div[d]=div[d]||[]).push(r)});
       Object.keys(div).sort().forEach(dn=>{
         h+=`<div class="divhead">${esc(dn)} Division</div>`+head;
-        h+=div[dn].map((r,i)=>row(r,i,i===0)).join("");
+        h+=sorted(div[dn]).map((r,i)=>row(r,i,!standSort&&i===0)).join("");
       });
     }else{
       const q=LEAGUE.ui.standingsQualify!==undefined?LEAGUE.ui.standingsQualify:2;
       // the line falls where a season ends: after the top two in college football; after twelve in college
       // basketball, where twelve play the conference tournament (a line after two made no sense there: Ian)
       const cut=LEAGUE.ui.standingsCut!==undefined?LEAGUE.ui.standingsCut:q;
-      h+=head+st[c].map((r,i)=>row(r,i,i<q)+(cut&&i===cut-1&&i<st[c].length-1?`<div class="divider"></div>`:"")).join("");
+      h+=head+sorted(st[c]).map((r,i)=>row(r,i,!standSort&&i<q)+(!standSort&&cut&&i===cut-1&&i<st[c].length-1?`<div class="divider"></div>`:"")).join("");
     }
     h+=`</div>`;
   });
@@ -3096,6 +3119,7 @@ function standingsView(){
   return h;
 }
 
+let standSort=null;   // round 120: {k, dir}
 let dynTab="program", dynTeam=null, dynQ="", league=null, leagueMsg="";
 let dynCoach=null, coachQ="";
 
@@ -3600,6 +3624,7 @@ function canSkip(){
 }
 
 function simAhead(){
+  if(liveAway&&live&&!live.done){ backToLive(); return }
   const sk=canSkip(); if(!sk)return;
   const from=SEA.step, snap=digestSnap();
   S.plans=S.plans||{};
@@ -3869,13 +3894,14 @@ function render0(){
     return;
   }
   { const old=document.getElementById("tocall"); if(old&&old.remove)old.remove() }
-  if(live&&S.myTeam&&!live.done){
+  if(live&&S.myTeam&&!live.done&&!liveAway){
     // a highlight still playing: the page as it stood before its stretch (round 66)
     const Hd=live.hold&&!live.ask?live.hold:null, sv=Hd?[live.drives,live.eng.h,live.eng.a]:null;
     if(Hd){ live.drives=sv[0].slice(0,Hd.n); live.eng.h=Hd.h; live.eng.a=Hd.a }
     try{
     el("app").innerHTML=live.ask?liveCallView().replace('<div class="callbox">',(typeof liveWPHTML==="function"?liveWPHTML(true):"")+guideForCall(live.ask.dp)+(typeof filmMemoryHTML==="function"?filmMemoryHTML(live.ask.dp):"")+'<div class="callbox">'):autoNoteIn(liveView()).replace('<div class="actionbar">',livePlanBarHTML()+'<div class="actionbar">');
       el("app").innerHTML+=liveStatsHTML();
+      if(!live.ask&&!live.h2h)el("app").insertAdjacentHTML("afterbegin",`<div class="leavebar" style="display:flex;justify-content:flex-end;margin:4px 0"><button class="spbtn" id="wleave" title="The game waits, paused, until you come back">Leave the game for now</button></div>`);
     }finally{ if(sv){ live.drives=sv[0]; live.eng.h=sv[1]; live.eng.a=sv[2] } }
     { const d=document.querySelector("details.livestats"); if(d)d.ontoggle=()=>{ liveStatsOpen=d.open } }
     bindGuide();
@@ -3899,6 +3925,7 @@ function render0(){
       const onPress=(b,fn)=>{ if(!b)return; const k=b.id||("sp"+(b.dataset.speed||""));
         const go=()=>{ if(!b.dataset.midplan&&!b.dataset.midsub&&!b.dataset.midact)PLAN_ARM=null; fn() };
         b.onpointerdown=e=>{ if(e.button>0)return; PRESS_AT[k]=Date.now(); go() }; b.onclick=()=>{ if(Date.now()-(PRESS_AT[k]||0)>600)go() } };
+      if(el("wleave"))onPress(el("wleave"),()=>leaveLive());
       onPress(el("wpause"),()=>{live.paused=!live.paused;S.watchStep=live.paused;save();
         if(live.paused){ if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at; render() }else liveTick()});   // pausing stops on the play shown; it used to play one more first
       onPress(el("wstep"),()=>{live.paused=true;S.watchStep=true;liveTick()});
@@ -3907,6 +3934,7 @@ function render0(){
       document.querySelectorAll("[data-midsub]").forEach(x=>onPress(x,()=>pressSubMidGame(x.dataset.midsub)));
       document.querySelectorAll("[data-midact]").forEach(x=>onPress(x,()=>pressActMidGame(x.dataset.midact)));
       document.querySelectorAll("[data-pbp]").forEach(x=>onPress(x,()=>{ S.pbpOpen=!S.pbpOpen; save(); render() }));
+      document.querySelectorAll("[data-lsall]").forEach(x=>onPress(x,()=>{ S.lsAll=!S.lsAll; save(); render() }));
       document.querySelectorAll("[data-hlm]").forEach(x=>onPress(x,()=>{ PLAN_ARM=null; S.highlights=x.dataset.hlm; save(); render(); if(typeof hlMount==="function")hlMount() }));
       document.querySelectorAll("[data-speed]").forEach(x=>onPress(x,()=>{
         S.watchSpeed=x.dataset.speed;pbRescale();save();render()}));
@@ -4014,7 +4042,7 @@ function render0(){
       <div class="sidebtn"><button class="advance ${done?'gold':''}" id="adv2">${
         advLabel()}${advPlanTag()}</button>${simGameButton("simone2")}${simTargets().length>1?`<button class="skip" id="skip2">Sim ahead&hellip;</button>`:""}
       </div></aside>`:""}
-    <main id="view">${staleTabHTML()}${(checkAchievements(),achToastHTML())}${inOff?backupNagHTML()+guideNote("offseason",GUIDE_OFF)+(typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen():
+    <main id="view">${liveAwayBar()}${staleTabHTML()}${(checkAchievements(),achToastHTML())}${inOff?backupNagHTML()+guideNote("offseason",GUIDE_OFF)+(typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen():
       (flash&&flash.type==="offseason"?LEAGUE.ui.offseasonBanner():
        flash&&flash.type==="digest"?digestBlock():"")+
       (gameSel?gamePageView():playerSel?playerView():view==="team"?(teamTab==="overview"&&SEA.phase==="week"&&!(S.history&&S.history.length)&&!(SEA.rec[S.myTeam]||[]).some(x=>x>0)?guideNote("welcome",guideWelcome()):"")+myTeamView():view==="scores"?guideNote("scores",GUIDE_TABS.scores)+scoresView():
@@ -4041,6 +4069,7 @@ function render0(){
   document.querySelectorAll("[data-gameback]").forEach(x=>x.onclick=()=>{ gameSel=null; render() });
   document.querySelectorAll("[data-gpwatch]").forEach(x=>x.onclick=()=>{ const G=gamePageGame(); if(!G)return; const g=G.g.drives?G.g:replayGame(G.g,G.w); if(!g)return; gameSel=null; startWatch(g); if(watch)watch.step=G.w });
   document.querySelectorAll("[data-sttab]").forEach(x=>x.onclick=()=>{ standTab=x.dataset.sttab; render() });
+  document.querySelectorAll("[data-ssort]").forEach(x=>x.onclick=()=>{ const k=x.dataset.ssort; standSort=k==="pos"?null:standSort&&standSort.k===k?{k:k,dir:-standSort.dir}:{k:k,dir:1}; render() });
   document.querySelectorAll("[data-lead]").forEach(x=>x.onclick=()=>{ leadCat=+x.dataset.lead; render() });
   document.querySelectorAll(".subtab").forEach(b=>b.onclick=()=>{
     if(b.dataset.d){dynTab=b.dataset.d; dynTeam=null; dynCoach=null}
@@ -4103,7 +4132,7 @@ function render0(){
     if(!wide)window.scrollTo({top:0,behavior:"auto"});
   };
   const a2=el("adv2"); if(a2)a2.onclick=e=>{ if(Date.now()-(liveEndedAt||0)<1200||strayTap(e))return; planConfirm((e&&e.currentTarget)||el("adv2"),advance) };   // round 100: the side column's Play waits too
-  ["skip","skip2"].forEach(id=>{ const b=el(id); if(b)b.onclick=e=>{ if(strayTap(e))return; simSheet=true;render()} });
+  ["skip","skip2"].forEach(id=>{ const b=el(id); if(b)b.onclick=e=>{ if(strayTap(e))return; if(liveAway&&live&&!live.done){ backToLive(); return } simSheet=true;render()} });
   if(simSheet){
     el("app").insertAdjacentHTML&&el("app").insertAdjacentHTML("beforeend",simSheetHTML());
     const c=el("simclose"); if(c)c.onclick=()=>{simSheet=false;render()};
@@ -4113,7 +4142,7 @@ function render0(){
   // a tap that was meant for the game screen's controls lands here when the game ends under the finger:
   // the bar's buttons wait a moment after a game (Grokbot: one tap simmed a week on a phone)
   const settling=()=>Date.now()-(liveEndedAt||0)<1200;   // round 100: 1.2s (Grokbot, baseball: one Skip after a ninth-inning call ended the game and simmed the next; its result card never showed)
-  ["simone","simone2"].forEach(id=>{ if(el(id))el(id).onclick=e=>{ if(settling()||strayTap(e))return;
+  ["simone","simone2"].forEach(id=>{ if(el(id))el(id).onclick=e=>{ if(settling()||strayTap(e))return; if(liveAway&&live&&!live.done){ backToLive(); return }
     planConfirm((e&&e.currentTarget)||el(id),()=>{ if(SEA.phase!=="week"&&view==="team")view="scores";
     simAdvance(); window.scrollTo({top:0,behavior:"auto"}) });
   }});
@@ -4122,6 +4151,7 @@ function render0(){
     simAdvance(); window.scrollTo({top:0,behavior:"auto"});
   };
   el("adv").onclick=e=>{ if(settling()||strayTap(e))return;
+    if(liveAway&&live&&!live.done){ backToLive(); return }
     if(S.off&&S.off.dn&&dnOn()){S.off.dn=false;save();render();window.scrollTo({top:0});return}
     if(S.off){commitOffseason();window.scrollTo({top:0});return}
     planConfirm((e&&e.currentTarget)||el("adv"),()=>{ if(SEA.phase!=="week"&&view==="team")view="scores";
@@ -4154,6 +4184,8 @@ function render0(){
   document.querySelectorAll("[data-role]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation(); const i=+b.dataset.role;
     if(ROLE_SEL===null){ ROLE_SEL=i; render() } else if(ROLE_SEL===i){ ROLE_SEL=null; render() } else { const a=ROLE_SEL; ROLE_SEL=null; swapRoles(a,i) } });
   document.querySelectorAll("[data-talk]").forEach(b=>b.onclick=()=>{ if(typeof answerTalk==="function")answerTalk(b.dataset.talk) });   // round 111
+  if(el("wback"))el("wback").onclick=()=>backToLive();
+  document.querySelectorAll("[data-newsx]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation(); S.newsHide=S.newsHide||{}; S.newsHide[b.dataset.newsx]=b.dataset.newssig; save(); render() });   // round 120: squad news dismissed
   document.querySelectorAll("[data-promo]").forEach(b=>b.onclick=(ev)=>{
     ev.stopPropagation(); promote(+b.dataset.promo);});
   document.querySelectorAll("[data-train]").forEach(b=>b.onclick=()=>{ const [g,k]=b.dataset.train.split("|"); attrTrainSet(g,k); save(); render() });   // round 87: training focus
