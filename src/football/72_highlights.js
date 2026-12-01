@@ -26,6 +26,12 @@ const HL_SPORT=(function(){
     // round 110: what's left of a drive after a call goes on from the call's clock (the call reads the drive 0.7 of the way
     // through: 75_screens), not the drive's start (the clock stepped back about two minutes after every call: Muse, 10 of 10)
     const di=n>=0?n:Math.max(0,(L.drives||[]).length-1), ck=typeof fbClock==="function"&&ENGINE_V>=7&&d.q<5?" "+fbClock(d.q,di+(afterCall?0.7:0),DRIVES_PER_TEAM*2):"";
+    // round 121 (Ian: "I don't think kickoffs are built in"): the engine has them (a scoring drive's next drive starts where
+    // the kickoff left it: nextStart), and now they're shown: after a touchdown or a field goal in Every chance and the Full
+    // game, the kick from the 35 and the return to where the next drive starts, or the touchback
+    if((mode==="full"||mode==="all")&&(d.kind==="TD"||d.kind==="FG")&&ENGINE_V>=34){ const i=(L.drives||[]).indexOf(d), nx=i>=0?L.drives[i+1]:null;
+      if(nx&&nx.start!=null&&!(nx.q===5&&d.q<5)){ const r=mulberry32(((d.n||1)*7919+nx.start*131+(d.home?61:67))>>>0), end=100-nx.start, tb=Math.abs(nx.start-25)<=1, land=tb?104:Math.min(100,96+Math.floor(r()*5));
+        out.push(Object.assign(base(L,d),{kind:"punt",ko:true,los:35,land:land,end:end,ret:tb?0:Math.max(0,land-end),tb:tb,fair:false,lane:0.35+r()*0.3,who:"",base:3600+Math.max(0,land-end)*35,reveal:0.95})) } }
     out.forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+(di+1); c.scores=d.kind==="TD"||d.kind==="FG"; if(c.kind==="drive"&&d.q<5){ c.ck={q:d.q,x0:di+(afterCall?0.7:0),n:di+1} } }); return out }
   function clips0(L,d,mode){
     const k=d.kind; if(d.q===5&&!d.pts&&k==="TD")return [];
@@ -185,8 +191,9 @@ const HL_SPORT=(function(){
     def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)",i===0&&t>landT-0.08?"PR":"",c.defN?{num:c.defN[i%c.defN.length]}:null) });
     off.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)",i===0&&t<landT?"P":"",c.offN?{num:c.offN[i%c.offN.length]}:null) });
     const [qx,qy]=P(W,H,c,bx,by); hlBall(x,qx,qy,r*0.55,z*W,null,{kind:"oval",fill:"#8A5428",ring:"#2a1406"});
-    const top=`${c.ot?"Overtime":"Q"+c.q} \u00b7 ${c.tm} punt`, yds=Math.min(100,c.land)-c.los;
-    const end=t>=tEnd?(c.tb?`PUNT, ${Math.min(99,yds)} yards: touchback`:c.fair?`PUNT, ${yds} yards: fair catch`:`PUNT, ${yds} yards: returned ${ret} yard${ret===1?"":"s"}`):null;
+    const top=`${c.ot?"Overtime":"Q"+c.q} \u00b7 ${c.tm} ${c.ko?"kick off":"punt"}`, yds=Math.min(100,c.land)-c.los;
+    const end=t>=tEnd?(c.ko?(c.tb?`KICKOFF: touchback, ${c.opp} start at their 25`:`KICKOFF returned ${ret} yard${ret===1?"":"s"} to the ${100-c.end<50?c.opp+" "+(100-c.end):100-c.end===50?"50":c.tm+" "+c.end}`)
+      :c.tb?`PUNT, ${Math.min(99,yds)} yards: touchback`:c.fair?`PUNT, ${yds} yards: fair catch`:`PUNT, ${yds} yards: returned ${ret} yard${ret===1?"":"s"}`):null;
     hlCaption(x,W,H,top,end,null); fbFeedEnd(c,end) }
   function kickFrame(x,W,H,c,t){
     const snap=0.15, kick=0.3, tEnd=c.reveal, r=Math.max(4.5,W/100), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
