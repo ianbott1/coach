@@ -536,6 +536,27 @@ Round 111: watching (no engine change: engine 24, the sims' files untouched; Ian
   bs-call-hold, sc-subs-taps, runplay-sync, live-stats, pbp-feed, pb-rescale, all pass. runplay-sync now cuts a stretch
   every so often so its samples reach scoring (at the new pace soccer's 45 s saw only 0-0) and needs two scores seen.
 
+Round 125: the real game under invented names, college basketball and college football (ENGINE_NOW 38; REAL_DATA.eng 38).
+- Data. College basketball: sportsdataverse-data (ESPN) 2026-27 rosters and season stats 2023-24 to 2026-27 (all 365
+  schools matched: by name and nickname, 27 by alias). College football: cfbfastR-data 2026 rosters and play-by-play
+  player stats 2023-2026, summed by season (passer, rusher, receiver; sacks, picks, break-ups, forced fumbles for the
+  defence; a passing touchdown names the passer, so his and the receiver's). tools/real/{ncaab,cfb}.py.
+- College men carry a class (0 freshman to 3 senior; REAL_DATA.college), a ceiling by class as a generated man's.
+- How good. Basketball: a game score per game plus the school's level (two points of game score per standard deviation:
+  a mid-major's numbers come against weaker teams); a freshman without games is read from his program. Football: the
+  skill men and the defence on their numbers per game plus the school's level; the public data has no tackles and
+  nothing for the line, so linemen (and anyone without numbers) are read from the program and their class; no recruiting
+  data, so a freshman star reads as his program.
+- Ratings by depth (REAL_DATA.tier, core 21_real): the starters' generated ratings go to the real starters in rank
+  order, the backups' to the backups, so the gap between a starter and the man behind him stays the calibrated one
+  (pooled, a school's four linemen read alike and its starters fell to 47.5 against 61.1). Pro leagues stay pooled.
+- Known short of 95%: college football's play-by-play loses touchdowns (2025: 0.98 passing and 0.96 rushing touchdowns
+  a team-game in the data against about 1.6 each in the real season; yards 205 against about 230), so college football
+  histories read about 90% on yards and about 60% on touchdowns. Defenders' tackles and the line's numbers are left out
+  of their seasons (null), not written as 0.
+- Core: real men are renamed last and in id order on a clash (a real man's name is the same in every career); the name
+  function is realManName (college football's schedule has its own realName).
+
 Round 124: the real league under invented names, pro hockey (ENGINE_NOW 37; REAL_DATA.eng 37).
 - Data: sportsdataverse-data NHL game rosters 2026-27 (a man's club is his latest game) and box scores 2021-22 to 2025-26,
   summed by season (his club that season: where he played most), 2026-27 so far for current form; birth dates and

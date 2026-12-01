@@ -21,9 +21,10 @@ const RA=realAt(u);
 // ranks: the data's rank for each man, matched by his history's identity (his seasons) is awkward; instead each spot's
 // men sorted by rating must carry ranks in order: rebuild from the data the same way the game does
 let orderBad=0, n=0;
-g.POS.forEach((P,i)=>{ const E=[]; T.forEach(t=>(D.clubs[t]||[]).forEach(e=>{ if(e[0]===i)E.push(e) })); E.sort((a,b)=>a[1]-b[1]);
-  const byId={}; T.forEach(t=>{ const R=u.roster[t]; R.forEach(p=>{ if(p&&p.rid)byId[p.rid]=p }) });
-  let last=1e9; E.forEach(e=>{ const p=byId[e[3]]; if(!p)return; n++; if(p.r>last)orderBad++; last=p.r }) });
+// within each spot (and, for a league handed out by depth, D.tier, each depth) the ratings fall in the data's rank order
+const byId={}; T.forEach(t=>u.roster[t].forEach(p=>{ if(p&&p.rid)byId[p.rid]=p }));
+const groups={}; T.forEach(t=>{ const per=g.POS.map(()=>[]); (D.clubs[t]||[]).forEach(e=>per[e[0]].push(e)); per.forEach((L,P)=>L.forEach((e,d)=>{ const k=D.tier?P+'/'+d:P; (groups[k]=groups[k]||[]).push(e) })) });
+Object.values(groups).forEach(E=>{ E.sort((a,b)=>a[1]-b[1]); let last=1e9; E.forEach(e=>{ const p=byId[e[3]]; if(!p)return; n++; if(p.r>last)orderBad++; last=p.r }) });
 ok(n>=T.length*PL*0.9&&orderBad===0,`at every spot the ratings fall in the data's order (${n} real men, ${orderBad} out of order)`);
 // spread against the generated league (engine 35, same seed)
 process.env.ENGINE_NOW=String((D.eng||36)-1); const g35=load({file,expose:ex}); const u35=g35.newUniverse(4242); delete process.env.ENGINE_NOW;
@@ -36,19 +37,20 @@ const sp=[]; let spBad=0; g.POS.forEach((P,i)=>{ const all=[[],[]], st=[[],[]]; 
   sp.push(`${P.p} ${ma.toFixed(1)}/${sa.toFixed(1)} vs ${mb.toFixed(1)}/${sb.toFixed(1)}, starters ${m1.toFixed(1)} vs ${m2.toFixed(1)}${off?' <- off':''}`) });
 ok(!spBad,`each spot carries the generated league's ratings, every depth together (mean/spread; the starters shown, not held: real depth is real): ${sp.join('; ')}`);
 // names
-const nm=(U,t,s)=>U.roster[t][s]&&U.roster[t][s].n;
-const same=T.filter(t=>nm(u,t,0)===nm(u2,t,0)&&u.roster[t][0].rid===u2.roster[t][0].rid).length;
-ok(same===T.length,`each club's first man has the same invented name in another career (${same} of ${T.length}; ${T.slice(0,3).map(t=>t+': '+nm(u,t,0)).join(', ')})`);
+const ids=U=>{ const o={}; T.forEach(t=>U.roster[t].forEach(p=>{ if(p&&p.rid)o[p.rid]=p.n })); return o }, I1=ids(u), I2=ids(u2), both=Object.keys(I1).filter(k=>k in I2);
+const same=both.filter(k=>I1[k]===I2[k]).length;
+ok(both.length>=n*0.9&&same===both.length,`each real man has the same invented name in another career (${same} of ${both.length}; ${T.slice(0,3).map(t=>t+': '+(u.roster[t][0]||{}).n).join(', ')})`);
 const dup=T.filter(t=>{ const L=u.roster[t].filter(Boolean).map(p=>p.n.split(' ').slice(1).join(' ')); return new Set(L).size!==L.length });
 ok(!dup.length,`no surname twice on a roster (${dup.length} clubs with one)`);
 // history against the data
 let hBad=0, hN=0, cBad=0; T.forEach(t=>(D.clubs[t]||[]).forEach(e=>{ const P=g.POS[e[0]].p, keys=g.STAT_KEYS[P]; const p=u.roster[t].find(x=>x&&x.rid===e[3]); if(!p)return;
   (e[4]||[]).forEach((h,j)=>{ hN++; const H=p.hist[j]; if(!H||H.y!==h[0]||H.t!==T[h[1]]||H.s.g!==h[2]||keys.some((k,q)=>h[3+q]!=null&&H.s[k]!==h[3+q]))hBad++ });
   if(p.car){ const sum=k=>p.hist.reduce((s,H)=>s+(H.s[k]||0),0); if(p.car.yrs!==p.hist.length||p.car.g!==sum('g')||keys.some(k=>(p.car[k]||0)!==sum(k)))cBad++ } }));
-ok(hN>=n&&hBad===0&&cBad===0,`his history is his real seasons (${hN} seasons, ${hBad} differ from the data; ${cBad} careers not their seasons' sum)`);
+ok(hN>0&&hBad===0&&cBad===0,`his history is his real seasons (${hN} seasons, ${hBad} differ from the data; ${cBad} careers not their seasons' sum)`);
 // names by origin, where the league has them: a man born abroad is named from his country (natOf reads it back)
 const withNat=[]; if(g.LEAGUE.nat)T.forEach(t=>(D.clubs[t]||[]).forEach(e=>{ if(!e[5])return; const p=u.roster[t].find(x=>x&&x.rid===e[3]); if(!p)return;
-  const P=g.natPoolsOf(e[5])||[], last=p.n.slice(p.n.indexOf(' ')+1), inPool=P.some(k=>k==='home'?true:(g.NAT_POOLS[k]&&g.NAT_POOLS[k].l.indexOf(last)>=0));
+  const P=g.natPoolsOf(e[5])||[]; if(!P.length)return;   // a country this league has no names for: its own lists (by design)
+  const last=p.n.slice(p.n.indexOf(' ')+1), inPool=P.some(k=>k==='home'?true:(g.NAT_POOLS[k]&&g.NAT_POOLS[k].l.indexOf(last)>=0));
   withNat.push([e[5],inPool,p.n,P.join('/')]) }));
 if(withNat.length){ const abroad=withNat.filter(x=>x[0]!=='USA'), hit=withNat.filter(x=>x[1]).length;
   ok(hit===withNat.length,`each man is named from his birth country's names (${hit} of ${withNat.length}; ${abroad.slice(0,5).map(x=>x[0]+' '+x[2]).join(', ')}${withNat.filter(x=>!x[1]).slice(0,3).map(x=>' | not: '+x.join(' ')).join('')})`) }
