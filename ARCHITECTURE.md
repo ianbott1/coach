@@ -581,7 +581,15 @@ display, or gated at 34 where it draws, so a season made on 34 earlier in round 
   stretch; measured 12.9 blocked and 11.2 missed a team a game against the NHL's ~14 and ~11.5): the shot from the point
   or the slot into a man in front ("X blocks the shot from Y"), or wide and round the end boards to whoever gets there
   (55% the defence); both counted on the live scoreboard. Sticks on every man (hlPlayer o.stick: toward the puck, the
-  blade on it when it's his). hk-pb and sc-motion pass.
+  blade on it when it's his). hk-pb passes.
+  sc-motion (hockey) does NOT pass, and the c6cabd0 commit message saying it did was wrong (not measured at that commit).
+  Held back by the cap: round 120 9.5%, the commit before blocked and wide 9.9%, c6cabd0 14.1%, now 12.2% against a
+  band of 12% (average lag 0.95 m, band 1.0; no jumps, nobody off the rink). The cause is more moves a stretch: each
+  possession change swaps the shapes, and the first leg after one is held back 30-55% of man-frames. Done to bring it
+  down: a cycle that would have lost the puck low ends in the blocked or wide shot instead of adding a move (14.1 to
+  12.5), a shot attempt gets one more step of the stretch (to 12.1), passes on the way to the shot, and nobody chases a
+  shot in flight. Measured with the same dice and no blocked or wide moves: 10.8%. The rest is a decision for Ian:
+  fewer attempts (away from the NHL's numbers) or a wider band for a busier game. The band is unchanged.
 - Soccer (engine 34, display): the change named as it happens ("SUBSTITUTION, <club>: <on> ON, <off> OFF", measured with
   a change made mid-match); fouls and offsides bannered (FREE KICK, OFFSIDE); take-ons (the man on the ball runs 10-18 m
   at his man and past him, own dice, 9.6 a side a match; "X takes on Y and goes past him"). sc-pb and sc-motion pass.
