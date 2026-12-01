@@ -254,7 +254,8 @@ const HL_SPORT=(function(){
      the last ended and the one before a shot ends where the shot's own move begins, on the shot's first man in his own
      number. Drawn from the stretch and how far through it the clock is (d, f): the same frame however it's reached.
      No game dice. */
-  const HP_RATE={icing:0.35,off:0.3,hit:1.8,freeze:0.4};   // a side's icings, offsides and hits in five minutes (NHL: about 4, 3.5, 22 a game); share of saves the goalie freezes
+  const HP_RATE={icing:0.35,off:0.3,hit:1.8,freeze:0.4,blk:1.15,wide:0.95};   // round 121: blocked and wide shot attempts a side in five minutes (NHL: about 14 and 11.5 a team a game)
+  const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;   // a side's icings, offsides and hits in five minutes (NHL: about 4, 3.5, 22 a game); share of saves the goalie freezes
   const HP_POS=["the goalie","the defenceman","the defenceman","the centre","the left wing","the right wing"];
   // the six on the ice for a side and a shift (roster places, by slot: G, D, D, C, LW, RW), as the clips pick them
   function hpSix(L,d,sd,fL,dL,off){ const g=L.g, team=sd==="home"?g.home:g.away, R=(SEA.roster&&SEA.roster[team])||[], nP=POS.length, bk=i=>typeof BK==="function"?BK(i):i+nP;
@@ -283,6 +284,7 @@ const HL_SPORT=(function(){
     if(m.end==="clip")return c.kind==="goal"?{side:null,kind:"faceoff",zone:"centre"}:((c.e.u||0)%100)<HP_RATE.freeze*100?{side:null,kind:"faceoff",zone:"d",def:o}:{side:o,kind:"won"};
     if(m.end==="icing")return {side:null,kind:"faceoff",zone:"d",def:s}; if(m.end==="off")return {side:null,kind:"faceoff",zone:"n"};
     if(m.end==="pen")return {side:null,kind:"faceoff",zone:"d",def:m.pen};   // the side short a man defends the draw
+    if(m.end==="wide")return {side:m.wo?o:s,kind:"won"};   // round 121: wide, round the boards to whoever gets there
     return {side:o,kind:"won"} }
   function hpPlan(L,d){
     const nD=(L.drives||[]).length; if(d._hp&&d._hp.L===L&&d._hp.n===nD)return d._hp;
@@ -290,7 +292,7 @@ const HL_SPORT=(function(){
     const r=mulberry32(strHash("hp|"+g.home+"|"+g.away+"|"+d.seg+"|"+d.sh+"|"+d.sa)), ri=n=>Math.floor(r()*n), cl=v=>Math.max(0.02,Math.min(0.98,v));
     const pois=lam=>{ const Lx=Math.exp(-lam); let k=0,p=1; do{ k++; p*=r() }while(p>Lx&&k<9); return k-1 };
     const dl=(sd,k)=>{ const a=d.T&&d.T[sd], b=pv&&pv.T&&pv.T[sd]; return a?Math.max(0,Math.round((a[k]||0)-(b?b[k]||0:0))):pois(0.7) };
-    const N={}; ["home","away"].forEach(sd=>{ N[sd]={to:dl(sd,"to"),fe:dl(sd,"fe"),cy:dl(sd,"cy"),icing:pois(HP_RATE.icing),off:pois(HP_RATE.off),hit:pois(HP_RATE.hit)} });
+    const N={}; ["home","away"].forEach(sd=>{ N[sd]={to:dl(sd,"to"),fe:dl(sd,"fe"),cy:dl(sd,"cy"),icing:pois(HP_RATE.icing),off:pois(HP_RATE.off),hit:pois(HP_RATE.hit)}; if(HP34()){ N[sd].blk=pois(HP_RATE.blk); N[sd].wide=pois(HP_RATE.wide) } });
     // the penalties: this stretch's at their minutes; a side is short for two minutes (one from the stretch before can run on)
     const pens=(d.ev||[]).filter(e=>e.k==="pen").map(e=>{ const w=hkPPWin(d,e); return {side:e.side==="home"?0:1,f:Math.max(0.02,(w[0]-t0-0.5)/5-0.012),e:e} });   // called just before the window opens
     const minAt=f=>Math.floor(t0+f*5+0.5), penAt=(s,f)=>hkShort(L,s?"away":"home",minAt(f)), OT=hkOT(d), shortAt=(s,f)=>OT?(penAt(s,f)?2:penAt(1-s,f)?1:2):penAt(s,f)?1:0;
@@ -309,6 +311,8 @@ const HL_SPORT=(function(){
       for(let k=0;k<o.fe;k++)fl.push({side:s,end:"killed"});   // they killed our entry
       for(let k=0;k<n.icing;k++)fl.push({side:s,end:"icing"});
       for(let k=0;k<n.off;k++)fl.push({side:s,end:"off"});
+      for(let k=0;k<(n.blk||0);k++)fl.push({side:s,end:"blk"});   // round 121: a shot that a man in front blocks
+      for(let k=0;k<(n.wide||0);k++)fl.push({side:s,end:"wide",wo:r()<0.55?1:0});   // and one that misses the net
       const mine=fl.filter(m=>m.side===s), cyc=mine.filter(m=>m.end==="lost"||m.end==="off");
       let c=n.cy; for(let k=0;k<c;k++){ fl.push({side:s,end:r()<0.6?"lost":"icing",cy:1}) }
       const tgt=2; for(let k=fl.filter(m=>m.side===s).length+anchors.filter(a=>a.side===s).length;k<tgt;k++)fl.push({side:s,end:"lost"}) });
@@ -342,24 +346,28 @@ const HL_SPORT=(function(){
       else if(m.end==="icing")sp=[0.3+r()*0.1,0.3+r()*0.4];
       else if(m.end==="off")sp=[0.67,0.3+r()*0.4];
       else if(m.end==="pen")sp=[0.3+r()*0.5,0.2+r()*0.6];
+      else if(m.end==="blk")sp=[0.68+r()*0.12,0.25+r()*0.5];   // from the point or the high slot, into a man in front
+      else if(m.end==="wide")sp=[0.7+r()*0.16,0.2+r()*0.6];
       else sp=m.cy?[0.9,r()<0.5?0.15:0.85]:[0.35+r()*0.45,0.15+r()*0.7];
       const pts=[{x:sa,y:sy,k:ball.fo?"faceoff":ball.kind==="won"?"won":"carry"}];
       const mid=m.nT-1; let cur=[sa,sy];
       if(m.cy){ const sd=sp[1]<0.5?0.12:0.88; pts.push({x:0.94,y:sd,k:"cycle"}); pts.push({x:0.95,y:sd<0.5?0.3:0.7,k:"cycle"}); cur=[0.95,sd<0.5?0.3:0.7] }
       for(let k=pts.length;k<mid;k++){ const t=(k-pts.length+1)/(mid-pts.length+1); pts.push({x:cl(hlLerp(cur[0],sp[0],t)+(r()-0.5)*0.06),y:cl(hlLerp(cur[1],sp[1],t)+(r()-0.5)*0.3),k:"pass"}) }
       if(m.end==="icing"){ pts.push({x:sp[0],y:sp[1],k:"ice"}); sp=[0.97,0.5+(r()-0.5)*0.6] }
+      if(m.end==="wide"){ pts.push({x:sp[0],y:sp[1],k:"ice"}); sp=[0.985,sp[1]<0.5?0.78:0.22] }   // the shot, then off the end boards to the far side
+      if(m.end==="blk"){ const b=[sp[0]+0.035,sp[1]+(0.5-sp[1])*0.15]; pts.push({x:sp[0],y:sp[1],k:"shot"}); sp=b }   // the shot travels a stride into the blocker
       pts.push({x:sp[0],y:sp[1],k:"end"});
       const T=pts.map((p,k)=>{ const [x,y]=toRink(s,p.x,p.y); return {x,y,a:p.x,ay:p.y,f:hlLerp(fA,fB,k/(pts.length-1)),k:p.k} });
       const six=m.end==="clip"?{an:m.c.an,clip:1}:sixAt(s,fA), oSix=m.end==="clip"?{an:m.c.dn,clip:1}:sixAt(1-s,fA);
       T.forEach((t,k)=>{ if(k===0&&ball.by!=null&&!hpOut(shortAt(s,t.f)).has(ball.by)){ t.s=ball.by; return } const S=hpShape(t.a,t.ay).A; t.s=k===T.length-1&&m.slot!=null?m.slot:hpNear(S,t.a,t.ay,k>0?T[k-1].s:-1,shortAt(s,t.f)) });
-      const e=T[T.length-1]; if(m.end==="forced"||m.end==="killed"||m.end==="lost"||m.end==="pen"){ const S=hpShape(e.a,e.ay).D; m.by=hpNear(S,e.a,e.ay,-1,shortAt(1-s,e.f)) }
+      const e=T[T.length-1]; if(m.end==="forced"||m.end==="killed"||m.end==="lost"||m.end==="pen"||m.end==="blk"||m.end==="wide"&&m.wo){ const S=hpShape(e.a,e.ay).D; m.by=hpNear(S,e.a,e.ay,-1,shortAt(1-s,e.f)) }
       if(m.end==="pen"){ const o=hkOffender(m.pen?g.away:g.home,m.e), j=oSix.idx?oSix.idx.indexOf(o):-1; if(j>0)m.by=j }
       // a hit on our man along the way
       if(hits[s].length&&T.length>2&&m.end!=="clip"){ hits[s].pop(); const k=1+ri(T.length-2), S=hpShape(T[k].a,T[k].ay).D; T[k].hit=hpNear(S,T[k].a,T[k].ay,-1,shortAt(1-s,T[k].f)) }
       /* round 111: in real time a leg of five or six seconds left the man on the puck crawling; the puck moves on every three
          seconds or so (passes in between, on their own dice so the counted events don't move) */
       if(HP2()&&evPB.rt){ const rf=mulberry32(strHash("hpf|"+g.home+"|"+d.seg+"|"+fA)>>>0);
-        for(let k=T.length-2;k>=0;k--){ const A=T[k], B=T[k+1]; if(A.k==="ice"||B.k==="ice"||A.k==="faceoff")continue; const Ls=(B.f-A.f)*300, n=Math.min(3,Math.floor(Ls/3.2)); if(n<1)continue;
+        for(let k=T.length-2;k>=0;k--){ const A=T[k], B=T[k+1]; if(A.k==="ice"||B.k==="ice"||A.k==="shot"||B.k==="shot"||A.k==="faceoff")continue; const Ls=(B.f-A.f)*300, n=Math.min(3,Math.floor(Ls/3.2)); if(n<1)continue;
           const add=[]; for(let j=1;j<=n;j++){ const t=j/(n+1), a=cl(hlLerp(A.a,B.a,t)+(rf()-0.5)*0.08), ay=cl(hlLerp(A.ay,B.ay,t)+(rf()-0.5)*0.36); add.push({a,ay,f:hlLerp(A.f,B.f,t),k:"pass"}) }
           let prv=A.s; add.forEach(q=>{ const [x,y]=toRink(s,q.a,q.ay); q.x=x; q.y=y; q.s=hpNear(hpShape(q.a,q.ay).A,q.a,q.ay,prv,shortAt(s,q.f)); prv=q.s });
           T.splice(k+1,0,...add) } }
@@ -372,31 +380,31 @@ const HL_SPORT=(function(){
     const out={L:L,n:nD,moves,N,pens,shortAt,pullAt,last:Object.assign({},ball,{fo:0})};
     Object.defineProperty(d,"_hp",{value:out,writable:true,configurable:true,enumerable:false});
     return out }
-  function hpCounts(L,d){ const P=hpPlan(L,d), o=[{to:0,fe:0,cy:0,icing:0,off:0,hit:0,pen:0},{to:0,fe:0,cy:0,icing:0,off:0,hit:0,pen:0}];
-    P.moves.forEach(m=>{ const s=m.side; if(m.end==="forced")o[1-s].to++; if(m.end==="killed")o[1-s].fe++; if(m.m.cy)o[s].cy++; if(m.end==="icing")o[s].icing++; if(m.end==="off")o[s].off++; if(m.end==="pen")o[m.m.pen].pen++;
+  function hpCounts(L,d){ const P=hpPlan(L,d), o=[{to:0,fe:0,cy:0,icing:0,off:0,hit:0,pen:0,blk:0,wide:0},{to:0,fe:0,cy:0,icing:0,off:0,hit:0,pen:0,blk:0,wide:0}];
+    P.moves.forEach(m=>{ const s=m.side; if(m.end==="forced")o[1-s].to++; if(m.end==="killed")o[1-s].fe++; if(m.m.cy)o[s].cy++; if(m.end==="icing")o[s].icing++; if(m.end==="off")o[s].off++; if(m.end==="pen")o[m.m.pen].pen++; if(m.end==="blk")o[1-s].blk++; if(m.end==="wide")o[s].wide++;
       m.T.forEach(t=>{ if(t.hit!=null)o[1-s].hit++ }) });
     return o }
   // round 104: the game's numbers so far, as the screen has shown them (shots on goal the engine's; power plays, the
   // penalties drawn and the goals scored on them; hits as shown)
   function hpTally(L,upto,d,f){ if(!(upto>=0))upto=(L.drives||[]).length;   /* round 107: a stretch still being played (a partial, not yet among the drives) counts every stretch before it: it read 0-0 for that stretch (measured, 37 times in two soccer matches) */
-    const o=[{sog:0,pp:0,ppg:0,pim:0,hit:0},{sog:0,pp:0,ppg:0,pim:0,hit:0}], D=(L.drives||[]).filter(x=>x&&typeof x.seg==="number"&&x.seg<SEGS);
+    const o=[{sog:0,pp:0,ppg:0,pim:0,hit:0,blk:0,wide:0},{sog:0,pp:0,ppg:0,pim:0,hit:0,blk:0,wide:0}], D=(L.drives||[]).filter(x=>x&&typeof x.seg==="number"&&x.seg<SEGS);
     let last=null; D.forEach(x=>{ const di=L.drives.indexOf(x); if(di>=upto)return; last=x;
       (x.ev||[]).forEach(e=>{ const s=e.side==="home"?0:1; if(e.k==="pen"){ o[s].pim+=2; o[1-s].pp++ } if(e.k==="goal"&&e.pp)o[s].ppg++ });
-      let c=null; try{ c=hpCounts(L,x) }catch(e){} if(c)[0,1].forEach(s=>o[s].hit+=c[s].hit) });
+      let c=null; try{ c=hpCounts(L,x) }catch(e){} if(c)[0,1].forEach(s=>{ o[s].hit+=c[s].hit; o[s].blk+=c[s].blk||0; o[s].wide+=c[s].wide||0 }) });
     if(last&&last.sog){ o[0].sog=last.sog[0]; o[1].sog=last.sog[1] }
     if(d&&f!=null){ let PP=null; try{ PP=hpPlan(L,d) }catch(e){} (PP?PP.pens:[]).forEach(p=>{ if(p.f>f)return; o[p.side].pim+=2; o[1-p.side].pp++ });   // the penalty as the play calls it
       const EP=d._ev; if(EP)EP.clips.forEach(c=>{ if(c.f>=f)return; const s=c.home?0:1; o[s].sog++; if(c.kind==="goal"&&c.pp)o[s].ppg++ });
-      let P=null; try{ P=hpPlan(L,d) }catch(e){} if(P)P.moves.forEach(m=>m.T.forEach(t=>{ if(t.hit!=null&&t.f<=f)o[1-m.side].hit++ })) }
+      let P=null; try{ P=hpPlan(L,d) }catch(e){} if(P)P.moves.forEach(m=>{ m.T.forEach(t=>{ if(t.hit!=null&&t.f<=f)o[1-m.side].hit++ }); const z=m.T[m.T.length-1]; if(z.f<=f){ if(m.end==="blk")o[1-m.side].blk++; if(m.end==="wide")o[m.side].wide++ } }) }
     return {o} }
   function hpTallyHTML(T){ const o=T.o, row=(l,a,b)=>`<span class="sct"><b>${a}</b><i>${l}</i><b>${b}</b></span>`;
-    return row("Shots",o[1].sog,o[0].sog)+row("Power play",o[1].ppg+"/"+o[1].pp,o[0].ppg+"/"+o[0].pp)+row("PIM",o[1].pim,o[0].pim)+row("Hits",o[1].hit,o[0].hit) }   // the away side on the left, as hockey's scoreboard has it
+    return row("Shots",o[1].sog,o[0].sog)+row("Power play",o[1].ppg+"/"+o[1].pp,o[0].ppg+"/"+o[0].pp)+row("PIM",o[1].pim,o[0].pim)+row("Hits",o[1].hit,o[0].hit)+(HP34()?row("Blocked shots",o[1].blk,o[0].blk)+row("Missed the net",o[1].wide,o[0].wide):"") }   // the away side on the left, as hockey's scoreboard has it
   function hpText(P,mv,k){ const S=mv.six, O=mv.oSix, t=mv.T[k], a=hpWho(S,t.s), nx=mv.T[k+1], b=nx?hpWho(S,nx.s):"";
     if(k===mv.T.length-1){ const by=mv.m.by!=null?hpWho(O,mv.m.by):"";
-      if(mv.end==="clip")return ""; if(mv.end==="forced")return `${by} forces a giveaway from ${a}`; if(mv.end==="killed")return `${by} stands up ${a} at the line`;
+      if(mv.end==="clip")return ""; if(mv.end==="blk")return `${by} blocks the shot from ${hpWho(S,mv.T[mv.T.length-2].s)}`; if(mv.end==="wide"){ const sh=hpWho(S,mv.T[mv.T.length-2].s); return mv.m.wo?`${sh} shoots wide, ${by} gathers it behind the net`:`${sh} shoots wide, ${a} wins it back behind the net` } if(mv.end==="forced")return `${by} forces a giveaway from ${a}`; if(mv.end==="killed")return `${by} stands up ${a} at the line`;
       if(mv.end==="icing")return `Icing`; if(mv.end==="off")return `${a} is offside`; if(mv.end==="pen")return mv.m.text||`Penalty: ${by}, two minutes`;
       return `${by} picks it off ${a}` }
     if(t.hit!=null)return `Big hit on ${a} by ${hpWho(O,t.hit)}`;
-    if(t.k==="faceoff")return `${a} wins the faceoff`; if(t.k==="cycle")return `${a} cycles it low`; if(t.k==="ice")return `${a} fires it down the ice`;
+    if(t.k==="faceoff")return `${a} wins the faceoff`; if(t.k==="cycle")return `${a} cycles it low`; if(t.k==="ice")return mv.end==="wide"?`${a} shoots: wide of the net`:`${a} fires it down the ice`; if(t.k==="shot")return `${a} shoots`;
     if(t.k==="won")return `${a} has it`; return `${a} to ${b}` }
   // round 108 (engine 22): the rink moves like hockey (sc-motion's rules): a longer, even lag behind the puck, the man
   // it goes to skating onto it, and nobody faster than his legs frame to frame (metres a stretch; the rink 60 by 26)
@@ -407,7 +415,7 @@ const HL_SPORT=(function(){
   const HP_V=15, HP_SKATE=6.5, HP_VRUN=8;
   function hpMsF(d){ return evPB.span(d)*60000 }
   function hpDist(a,b){ return Math.hypot((b.a-a.a)*60,(b.ay-a.ay)*26) }
-  function hpTravel(a,b,segMs){ return Math.max(120,Math.min(0.8*segMs,hpDist(a,b)/(a.k==="ice"?22:HP_V)*1000+100)) }
+  function hpTravel(a,b,segMs){ return Math.max(120,Math.min(0.8*segMs,hpDist(a,b)/(a.k==="ice"||a.k==="shot"?22:HP_V)*1000+100)) }
   function hpCarry(T,i,msF){ if(i<=0||i>=T.length-1)return {a:T[i].a,ay:T[i].ay}; const P=T[i], N=T[i+1], A=T[i-1], dd=hpDist(P,N); if(dd<1)return {a:P.a,ay:P.ay};
     const rem=Math.max(0,(P.f-A.f)*msF-hpTravel(A,P,(P.f-A.f)*msF)), cd=Math.min(0.5*dd,HP_SKATE*rem/1000*0.8), w=cd/dd; return {a:hlLerp(P.a,N.a,w),ay:hlLerp(P.ay,N.ay,w)} }
   function hpPuck(T,k,f,msF){ const a=T[k], b=T[Math.min(T.length-1,k+1)], segMs=Math.max(1,(b.f-a.f)*msF), u=b.f>a.f?Math.max(0,Math.min(1,(f-a.f)/(b.f-a.f))):1;
@@ -423,7 +431,7 @@ const HL_SPORT=(function(){
     const L=live, P=hpPlan(L,d); let mv=P.moves.find(m=>f>=m.f0&&f<=m.f1)||P.moves.filter(m=>m.f0<=f).pop()||P.moves[0]; if(!mv){ ambient(x,W,H); return }
     const T=mv.T; let k=0; while(k<T.length-2&&f>T[k+1].f)k++;
     const a=T[k], b=T[Math.min(T.length-1,k+1)], u=b.f>a.f?Math.max(0,Math.min(1,(f-a.f)/(b.f-a.f))):1, rt=HP2()&&evPB.rt, msF=hpMsF(d), PK=rt?hpPuck(T,k,f,msF):null;
-    const tr=rt?PK.tr:Math.min(1,u/0.6), e=a.k==="ice"?tr:hlEase(tr), pa=rt?PK.a:hlLerp(a.a,b.a,e), py=rt?PK.ay:hlLerp(a.ay,b.ay,e);
+    const tr=rt?PK.tr:Math.min(1,u/0.6), e=a.k==="ice"||a.k==="shot"?tr:hlEase(tr), pa=rt?PK.a:hlLerp(a.a,b.a,e), py=rt?PK.ay:hlLerp(a.ay,b.ay,e);
     const s=mv.side, toS=(X,Y)=>[W*PADX+X*W*(1-2*PADX), H*PADY+Y*H*(1-2*PADY)], toR=(sd,aa,yy)=>sd===0?[1-aa,1-yy]:[aa,yy];
     // the shapes a moment behind the puck
     const shapeAt=fq=>{ const mm=P.moves.find(q=>fq>=q.f0&&fq<=q.f1)||mv, TT=mm.T; let kk=0; while(kk<TT.length-2&&fq>TT[kk+1].f)kk++;
@@ -473,7 +481,7 @@ const HL_SPORT=(function(){
     if(txt)hlTicker(x,W,H,txt.charAt(0).toUpperCase()+txt.slice(1),8+Math.max(10,Math.round(W/44))*1.7+6);
     // round 111 (Ian: a play by play in every sport, synced): each move's end as it is shown, by name
     if(typeof hlFeedTick==="function")hlFeedTick(()=>{ const out=[]; P.moves.forEach((m2,i)=>{ const z=m2.T[m2.T.length-1]; if(z.f>f||m2.end==="clip")return; const tx=hpText(P,m2,m2.T.length-1); if(!tx)return;
-      const sd=m2.end==="pen"?m2.m.pen:m2.end==="icing"||m2.end==="off"?m2.side:1-m2.side; out.push({k:d.seg+"|h"+i,m:evPB.clock(d,z.f),team:sd?g.away:g.home,text:tx.charAt(0).toUpperCase()+tx.slice(1),big:m2.end==="pen"?"pen":null}) }); return out });
+      const sd=m2.end==="pen"?m2.m.pen:m2.end==="icing"||m2.end==="off"||m2.end==="wide"?m2.side:1-m2.side; out.push({k:d.seg+"|h"+i,m:evPB.clock(d,z.f),team:sd?g.away:g.home,text:tx.charAt(0).toUpperCase()+tx.slice(1),big:m2.end==="pen"?"pen":null}) }); return out });
     if(mv.end==="pen"&&k===T.length-2&&u>0.7)hlBanner(x,W,H,"PENALTY",{fill:"#F2C14E"},(u-0.7)/0.3);
     // round 108: the bench changes how it plays (the computer pushing in the third or locking it down, your call)
     else if(HP2()&&f<0.16&&d.md){ const di=(L.drives||[]).indexOf(d), pv=di>0?L.drives[di-1]:null;
@@ -546,5 +554,5 @@ const HL_SPORT=(function(){
     tms.forEach((tm,i)=>{ const me=tot(tm), op=tot(tms[1-i]), sv=Math.max(0,op.s-op.g), R=(SEA.roster&&SEA.roster[tm])||[], gi=POS.findIndex(P=>/^(G|GK)$/.test(P.p)), gk=gi>=0&&R[gi]?sur(R[gi].n):null;
       TT[tm]=[["Goals",me.g],["Shots on goal",me.s],["Saves",sv]]; if(gk)rows[tm+"|GK|"+gk]={tm,nm:gk,g:0,s:0,gk:1,sv,ga:op.g} });
     const T=lsOut(rows,(a,b)=>(a.gk||0)-(b.gk||0)||b.g-a.g||b.s-a.s,r=>r.gk?`${r.sv} saves, ${r.ga} against`:`${r.g?(r.g>1?r.g+" goals, ":"goal, "):""}${r.s} shot${r.s>1?"s":""}`); T.__team=TT; return T }
-  return {liveStats, feedClips:true, frameDbg:()=>frame.dbg||null, drawPos:()=>hpDraw.pos||null, drawDbg:()=>hpDraw.dbg||null, allLabel:"Goals and saves", fullLabel:"Full game", reveal:0.86, ambient:true, fullMs:10000, aspect:0.5, clips, pitch, idle, frame, headClock, evPB, amb:(x,W,H,d,f)=>d&&f!=null&&typeof d.seg==="number"&&d.seg<SEGS?hpDraw(x,W,H,d,f):ambient(x,W,H), playback:(L,d)=>hlEvPlayback(L,d), hpPlan, hpCounts, hpTally, hpTallyHTML, hkShort, hkOffender};
+  return {liveStats, hpText, feedClips:true, frameDbg:()=>frame.dbg||null, drawPos:()=>hpDraw.pos||null, drawDbg:()=>hpDraw.dbg||null, allLabel:"Goals and saves", fullLabel:"Full game", reveal:0.86, ambient:true, fullMs:10000, aspect:0.5, clips, pitch, idle, frame, headClock, evPB, amb:(x,W,H,d,f)=>d&&f!=null&&typeof d.seg==="number"&&d.seg<SEGS?hpDraw(x,W,H,d,f):ambient(x,W,H), playback:(L,d)=>hlEvPlayback(L,d), hpPlan, hpCounts, hpTally, hpTallyHTML, hkShort, hkOffender};
 })();
