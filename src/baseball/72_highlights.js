@@ -3,6 +3,15 @@
    runners coming round. The man the commentary names hits it. Shown only while a clip plays (the line score is the
    live screen's own picture). */
 const HL_SPORT=(function(){
+  const BS_PT={FF:["four-seamer",92,98],SI:["sinker",91,96],SL:["slider",82,88],CH:["change-up",83,89],CU:["curveball",76,82],FC:["cutter",87,92],ST:["sweeper",80,86],FS:["splitter",84,89]};
+  const BS_ARS=new Map();
+  function bsArsenal(pn){ if(BS_ARS.has(pn))return BS_ARS.get(pn); const v=bsArsenal0(pn); BS_ARS.set(pn,v); return v }
+  function bsArsenal0(pn){ const h=k=>strHash("ars|"+pn+"|"+k)>>>0, fb=h(0)%3?"FF":"SI", sec=["SL","CH","CU","FC","ST","FS"], A=[fb], W=[50+h(9)%15];
+    let k=1; while(A.length<3+(h(1)%2)){ const t=sec[h(k+1)%sec.length]; if(A.indexOf(t)<0){ A.push(t); W.push(10+h(k+20)%25) } k++ }
+    const R=SEA&&SEA.roster?Object.values(SEA.roster).flat().concat(SEA.pen?Object.values(SEA.pen).flat():[]).find(p=>p&&p.n===pn):null, plus=R?Math.max(-2,Math.min(3,(R.r-60)*0.12)):0;
+    return {A,W,plus} }
+  function bsPitchOf(pn,key,j){ const a=bsArsenal(pn), h=strHash("pt|"+pn+"|"+key+"|"+j)>>>0, tot=a.W.reduce((x,y)=>x+y,0); let z=h%tot, i=0; while(z>=a.W[i]){ z-=a.W[i]; i++ }
+    const P=BS_PT[a.A[i]], lo=P[1]+a.plus, hi=P[2]+a.plus, mph=Math.round(lo+((h>>>8)%1000)/1000*(hi-lo)); return {t:P[0],mph} }
   const HOME=[0.5,0.9];
   /* round 67: not only home runs (Ian: "it shouldn't say home run first"; show doubles, triples, balls caught at the
      wall, double plays, the big moments). From what the engine logs: home runs; hits that score runs (singles,
@@ -283,7 +292,11 @@ const HL_SPORT=(function(){
       // the count and the call
       let call=""; if(c.phase==="in"&&pj!=null)call=code==="B"?"Ball":code==="C"?"Called strike":code==="W"?"Swinging strike":"Foul";
       const thrown=pj!=null?(c.phase==="in"?pj+1:pj):(c.phase==="in"||t>=0?C.ps.length:C.ps.length-1), [cb,cs]=bsCount(C.ps,Math.min(thrown,C.nPre));
-      if(pj!=null||!done)top=top+` · ${cb}-${cs}`+(call?` · ${call}`:"");
+      // round 121 (Ian: "for pitches you should see the type of pitch and the speed"): each pitcher throws his own three or
+      // four pitches (from his name: a four-seamer or a sinker, then a slider, change-up, curve or cutter), each at his own
+      // speed (his rating adds a little), and which one comes, by hash. Shown with the call; nothing in the at-bat changes
+      const pinfo=(pj!=null&&c.phase==="in"&&q.p&&q.p!=="bullpen")?bsPitchOf(q.p,(q.nm||"")+"|"+(q.out0||0)+"|"+(q.h||0)+"|"+(q.a||0)+"|"+d.seg,pj):null;
+      if(pj!=null||!done)top=top+` · ${cb}-${cs}`+(call?` · ${call}`:"")+(pinfo?` · ${pinfo.mph} mph ${pinfo.t}`:"");
       if(pj==null&&!done&&t>=0){ const lastP=C.ps[C.ps.length-1]; const lc=lastP==="KC"?"Called strike three":lastP==="KS"?"Swinging strike three":lastP==="B4"?(C.q&&C.q.ibb?"Intentional walk":"Ball four"):""; if(lc)top=top+` · ${lc}` }
       if(done&&q.h!=null){ hs=q.h; as=q.a }
       pbDraw._thrown=thrown }
