@@ -9,6 +9,15 @@ const HL_SPORT=(function(){
   // offense at the snap, relative to the line of scrimmage (yards back, across 0..1): QB, RB, WR, WR, TE, slot, then five linemen
   const OFF=[[-5,0.5],[-7,0.5],[-0.5,0.08],[-0.5,0.92],[-0.8,0.66],[-1,0.2],[-0.5,0.4],[-0.5,0.45],[-0.5,0.5],[-0.5,0.55],[-0.5,0.6]];
   const DEF=[[1,0.42],[1,0.47],[1,0.53],[1,0.58],[4.5,0.35],[4.5,0.5],[4.5,0.65],[6,0.1],[6,0.9],[12,0.32],[12,0.68]];
+  /* round 121 (Ian: blocking on every play): the two lines a man's width apart across the ball, not drawn on top of each
+     other (1.5 yards apart, the dots 2.4 across: the front four hid inside the five), and at the snap they meet and hold:
+     on a run the five drive their men back a yard or two, on a pass they give ground as the four push, each lineman
+     locked on the man across from him; once the runner is through, the four come off their blocks and chase */
+  function fbTrench(off,def,los,pre,s,run,bx,by){ if(!(typeof ENGINE_V==="undefined"||ENGINE_V>=34))return;
+    const olX=los-0.9+(pre?0:run?Math.min(1.6,s*2.6):-Math.min(1.4,s*2.2)), peel=run&&!pre?Math.max(0,Math.min(1,(bx-(olX+3))/4)):0;
+    for(let k=6;k<11;k++)off[k]=[olX,OFF[k][1]];
+    for(let k=0;k<4;k++){ const q=pre?[los+1.6,DEF[k][1]]:[olX+2.3,DEF[k][1]]; def[k]=peel?[hlLerp(q[0],bx-1.4,peel*0.8),hlLerp(q[1],by,peel*0.7)]:q }
+    for(let k=4;k<7;k++)def[k]=[def[k][0]+(pre?0.9:0.9*Math.max(0,1-s*2)),def[k][1]] }   // the backers a step off the four
   /* round 67: field goals (made and missed) and interceptions too, so a clip isn't always a touchdown (Ian) */
   // round 72: the header names the drive a clip shows (it named the drive before it until the clip was over)
   function clips(L,d,mode){ let out=clips0(L,d,mode), afterCall=false; const n=(L.drives||[]).indexOf(d);
@@ -423,6 +432,7 @@ const HL_SPORT=(function(){
     else { bx=carrier[0]; by=carrier[1] }
     const off=OFF.map((p,k)=>{ let yd=los+p[0], y=p[1]; if(u>=snap){ if(k===j)return carrier; if(k===0&&(pl.t==="pass"||pl.t==="inc"))return qbAt; if(k>=6)yd+=s*1.2; else if(k>=1)yd+=s*Math.min(8,Math.max(2,gain)*0.6) } return [yd,y] });
     const def=DEF.map((p,k)=>{ let yd=los+p[0], y=p[1]; if(u>=snap){ const w=k<4?0.2:0.5*s; yd=hlLerp(yd,bx,w*0.7); y=hlLerp(y,by,w) } return [yd,y] });
+    fbTrench(off,def,los,u<snap,s,pl.t==="run",bx,by);
     if(pl.t==="sack"){ const k=pl.by||0, w=Math.min(1,s/0.7); def[k]=[hlLerp(los+DEF[k][0],carrier[0]+0.6,w),hlLerp(DEF[k][1],0.5+0.02,w)] }
     else if(pl.t==="inc"&&u>=snap){ const k=carrier[1]<0.5?7:8; def[k]=[carrier[0]+0.9,carrier[1]+(carrier[1]<0.5?0.03:-0.03)] }   // the man on him, there when it arrives
     // and he's brought down. Round 113 (Ian, Muse: "a receiver tackled with no one close"): the tackler closes on him
@@ -483,6 +493,7 @@ const HL_SPORT=(function(){
         if(i>=6){ yd+=runS*1.5 } else if(i>=2){ yd+=runS*Math.min(18,c.len*0.7); y=hlLerp(y,0.5,runS*0.2) } }
       return [yd,y] });
     const def=DEF.map((p,i)=>{ let yd=c.los+p[0], y=p[1]; if(t>snap){ const k=i<4?0.15:0.45*runS; yd=hlLerp(yd,bx,k*0.6); y=hlLerp(y,by,k) } return [yd,y] });
+    fbTrench(off,def,c.los,t<=snap,runS,!c.pass,bx,by);
     // round 80: pursuit (Ian: nobody chased a breakaway): once the ball is in the runner's hands the back seven take
     // angles on him and end a few yards behind, the deep men closest
     if((c.kind==="td"||c.kind==="conv")&&t>(c.pass?throwT:snap)){ const q=carrierAt(runS), w=hlEase(Math.min(1,(t-(c.pass?throwT:snap))/(tEnd-(c.pass?throwT:snap))))*0.9;
