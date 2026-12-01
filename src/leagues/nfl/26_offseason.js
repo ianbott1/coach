@@ -108,6 +108,10 @@ function nflRoster(rng,programElo){
   return distinctSurnames(r);   // round 49: no surname twice on a new roster (core 21_names)
 }
 
+/* round 123: the real league's men (core 21_real): his ask at his real rating, and nobody over the cap */
+function REAL_K(p,pos,age){ return Object.assign({},p.k,{sal:nflAsk(p.r,pos,age)}) }
+function REAL_FIT(r){ const pay=payroll(r); if(pay>NFL_CAP*0.94){ const f=NFL_CAP*0.94/pay; r.forEach(p=>{ if(p&&p.k)p.k.sal=Math.round(p.k.sal*f*10)/10 }) } }
+
 /* the draft: worst regular season first; playoff teams after, by the round
    they went out in; the champion picks last */
 function nflDraftOrder(rec,elo){
@@ -331,7 +335,9 @@ function nflRun(u,rng,healthy,elo,rec,choices){
       if(!p)return;
       const a=p.age-(E26?age26(p):(AGE_SHIFT[p.p]||0));
       const odds=a>=36?0.9:a>=35?0.6:a>=34?0.35:a>=33?0.18:a>=32?0.08:0;
-      if(rng.r()<odds+(p.r<55&&a>=29?0.3:0)){R[i]=null;p._ret=1;rep.retired[t].push({n:p.n,p:p.p,age:p.age,r:p.r});leave(t,p,"retired")}
+      // round 123 (engine 36): the real league brings men to 41 (Flacco); nobody plays past 40 (the same draw)
+      const old41=u.engV>=REAL_V&&p.age>40;
+      if(rng.r()<odds+(p.r<55&&a>=29?0.3:0)||old41){R[i]=null;p._ret=1;rep.retired[t].push({n:p.n,p:p.p,age:p.age,r:p.r});leave(t,p,"retired")}
     });
     // a starter's empty spot goes to his backup first (four deep: the men behind move up)
     if(fbDeepRoster(R))POS.forEach((_,i)=>fbUpUnit(R,i)); else POS.forEach((_,i)=>{if(!R[i]&&R[BK(i)]){R[i]=R[BK(i)];R[BK(i)]=null}});

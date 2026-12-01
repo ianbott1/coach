@@ -536,6 +536,48 @@ Round 111: watching (no engine change: engine 24, the sims' files untouched; Ian
   bs-call-hold, sc-subs-taps, runplay-sync, live-stats, pbp-feed, pb-rescale, all pass. runplay-sync now cuts a stretch
   every so often so its samples reach scoring (at the new pace soccer's 45 s saw only 0-0) and needs two scores seen.
 
+Round 123: the real league under invented names, pro football and pro basketball (Ian, Nov 30 and Dec 1: "invented names
+with ratings and career stats modelled on real players", "95% accuracy on player stats and do it fast"; ENGINE_NOW 36).
+- Data: public, from GitHub releases the session can download. Pro football: nflverse-data (rosters 2026 to week 12; season
+  stats 2020-2025 offence and defence; 2026 so far; snap counts 2025-26). Pro basketball: sportsdataverse-data (ESPN):
+  2026-27 rosters, season stats 2020-21 to 2025-26 and 2026-27 so far. tools/real/<league>.py writes leagues/<lg>/15_real.js
+  (REAL_DATA: each club's real men at the game's spots, deepest last, each with his rank at his spot across the league, his
+  age, an id, his real seasons in the game's stat keys and, where the game has names for it, his birth country).
+- How good: his own numbers per game, steadied by games played, over this season so far, last season and half the one
+  before. Football: quarterbacks EPA and passing yards; backs and receivers yards and touchdowns (tight ends pool with the
+  receivers: the game has no tight end yet); the front seven sacks, hits, tackles for loss; the secondary break-ups,
+  picks, tackles; a fifth of every man's measure is snaps played. The line has no public measure of how well it plays:
+  snaps and where he was drafted (starters right; a late-round star such as Creed Humphrey reads low). Basketball: a game
+  score per game (points, boards, assists, steals, blocks, less misses and turnovers).
+- In the game (core 21_real, engine 36, or the league's REAL_DATA.eng): the league is generated as always, then at each
+  spot the generated ratings, pooled across the league and sorted, go to the real men in rank order (the best man the best
+  rating; spots with fewer real men than places leave their lowest to the generated men who fill them). The spread at each
+  spot is the calibrated one (test/real.js: starters and first backups within 1 of the generated league's mean and 1.5 of
+  its spread at every spot). A club's strength then comes from its real men (trueBase recomputed, the same noise). Each man
+  keeps one invented name in every career (seeded by his id; from his birth country's names where the league has names by
+  origin, never a real player's name), his real age, a ceiling by age, and his real seasons as his history (hist and car;
+  every season checked against the data). Contracts are the league's own reading of his rating (REAL_K); the cap after
+  (REAL_FIT). Pro football: nobody plays past 40 (Flacco); a man past 41 at the start is left out.
+- Old careers and the other five games: untouched (results identical to engine 35; the universe holds the engine number).
+- A club's strength keeps its real order and takes the generated league's spread (20_engine newUniverse): real talent is
+  spread more evenly than generated clubs' (favourites won 0.596 against 0.620 in pro football and 0.628 against 0.659 in
+  pro basketball before it).
+- Measured (calibrate, 60 seasons, engine 36 against 35): pro basketball favourites 0.654 (0.659), margin 13.0 (13.0),
+  home 59.4% (59.4%); pro football favourites 0.606 (0.620; noise about 0.004: real NFL talent is more even, and the
+  season reads part of a club's strength from its roster), margin 11.7 (11.7), home 53.8% (53.7%). Pro football's rules
+  (3 careers, 8 years), pro basketball's playoffs, front office and history (193 seasons): MATCH on 36.
+
+Round 122: soccer, who makes your changes; hockey's shapes (Ian, Dec 1; ENGINE_NOW 35).
+- Soccer (engine 35, SC_CM): "Assistant, and me on top" (the default: your assistant makes his changes when they're due,
+  yours are extra), "Assistant until I make one" (engine 34's rule), "Only me". Set on the team page; before a game it's the
+  next game's, paused in one it applies from the next stoppage. Carried in the game's own moves ("act:cm:<mode>", a "pref"
+  entry at stretch 0, as basketball's rotation is), so a reload or a replay plays the same. test/sc-cm.js: the default
+  makes 4 changes with one of yours at 10 (3 his after it), until makes 1, only me 0 without yours; the same moves play the
+  same game; engine 34 plays as before.
+- Hockey (display): the shapes follow the puck over its last 1.6 s (0.72 s before, HP_WIN), so a change of possession turns
+  the skaters round as skaters turn. sc-motion hockey: held back 12.2% to 10.9% (band 12%), lag 0.95 to 0.76 m. The round
+  121 regression is closed without fewer blocked or wide shots (Ian: "do whatever is most realistic to view").
+
 Round 121: Ian's November 30 notes, all seven games (built overnight Nov 30 - Dec 1; ENGINE_NOW stays 34: what's new is
 display, or gated at 34 where it draws, so a season made on 34 earlier in round 120 plays the same and an older one replays).
 - The post-game reads: one line each (the call, your answer, right / fair / wrong), the reasons behind Why.
