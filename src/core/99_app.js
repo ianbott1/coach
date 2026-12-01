@@ -128,6 +128,9 @@ function startLive(g,step,slot){
   // first possession, kept with the game's own changes (so a reload plays it the same)
   if(!h2h&&fresh&&ENGINE_V>=34&&S.rotPref&&S.rotPref!=="normal"&&typeof LEAGUE!=="undefined"&&/^(nba|ncaab)$/.test(LEAGUE.id)){ const side=userIsHome?"home":"away";
     pm.push([0,side,"act:rot:"+S.rotPref,"pref"]); S.planMid=S.planMid||{}; S.planMid[ckey0]=pm.map(x=>x.slice()) }
+  // round 122 (engine 35): soccer, who makes your changes, from the first stretch and kept with the game's own moves
+  if(!h2h&&fresh&&ENGINE_V>=35&&S.subMode&&S.subMode!=="asst"&&typeof SC_CM!=="undefined"&&SC_CM[S.subMode]){ const side=userIsHome?"home":"away";
+    pm.push([0,side,"act:cm:"+S.subMode,"pref"]); S.planMid=S.planMid||{}; S.planMid[ckey0]=pm.map(x=>x.slice()) }
   live={pm:pm,g:g, step:step, slot:slot||0, ckey:callKey(step)+(slot?"#"+slot:""), hurt0:(()=>{ const o={}; try{ [g.home,g.away].forEach(t=>{ o[t]=new Set(SEA.talent.active(t).map(x=>x.idx)) }) }catch(e){} return o })(),   // round 121: who was hurt for this game (a clip drawn after the week turns names that day's men)
         eng:makeLiveGame(rng,e.h,e.a,
               userIsHome?plan:oppPlan, userIsHome?oppPlan:plan,
@@ -366,7 +369,7 @@ function pressActMidGame(id){ if(!liveActsOn()||live.ask||liveActPend(id))return
   }
 function setActMidGame(id){ if(!liveActsOn())return; const side=live.userIsHome?"home":"away", n=live.drives.length, A=live.eng.actsFor(side).find(a=>a.id===id)||(typeof live.eng.actOk==="function"&&live.eng.actOk(side,id)?{}:null);   // round 121: a named change from the team page
   if(!A||(A.left!=null&&!(A.left>0))||A.on||liveActPend(id))return;
-  live.pm.push([n,side,"act:"+id]); if(id.indexOf("rot:")===0)S.rotPref=id.slice(4);   // round 120: remembered for your next game
+  live.pm.push([n,side,"act:"+id]); if(id.indexOf("rot:")===0)S.rotPref=id.slice(4); if(id.indexOf("cm:")===0)S.subMode=id.slice(3);   // round 120: remembered for your next game
   S.planMid=S.planMid||{}; S.planMid[live.ckey]=live.pm.map(x=>x.slice()); save(); render() }
 function liveActsHTML(){ if(!liveActsOn())return ""; const side=live.userIsHome?"home":"away", A=live.eng.actsFor(side); if(!A.length)return "";
   // grouped by a.grp (a line above the group's buttons); a.on: the one in force; a.left: how many are left

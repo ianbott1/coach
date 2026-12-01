@@ -120,6 +120,11 @@ const SC_SUBS=2;   // round 108: the changes a side makes (your assistant's two 
      and clubs playing midweek in Europe keep their league form (CIES for UEFA: 1.74 points a game within five days of
      a European match, 1.74 without), because they rotate. */
 const SC26_V=26;
+/* engine 35 (round 122): who makes your changes. The assistant's are the computer's own rule (the most tired line, unless
+   the man behind is much worse) */
+const SC_CM={asst:{l:"Assistant, and me on top",d:"Your assistant makes his changes when they're due; any you make are extra."},
+  until:{l:"Assistant until I make one",d:"Once you make a change, the bench is yours for the rest of the game."},
+  me:{l:"Only me",d:"Your assistant makes no changes. Every change is yours."}};
 /* engine 30 (round 117): with every unit's bench open the computer's planned four always went in, and the fifth on
    tired legs made 75% of matches end with all five used by one side or both (real 42.5%). At 80' a side ahead keeps its
    men on unless their legs are going; level or a goal down it makes one (two on tired legs); two down, two */
@@ -377,7 +382,13 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     X.on=Q.u.map(q=>q.av==="b"?1:q.av==="s"?0:(q.on?1:0)); X.chg=Q.u.map(()=>0); X.win={}; X.slog=[]; X.on0=X.on.slice();
     const g=[[0,0],[0,0],[0,0]]; Q.u.forEach((q,u)=>{ if(u===0)return; const w=posW(POS[u]), G=SC26.grp[u]; g[G][0]+=w*scLegs0(X.on[u]?q.cb:q.cs); g[G][1]+=w });
     X.E=g.map(x=>x[1]?x[0]/x[1]:1) });
-  const benchMine=sd=>ENGINE_V>=22&&humans[sd]&&st.bench&&st.bench[sd];   // round 108: once you've made a change yourself the bench is yours
+  const benchMine=sd=>{ if(!(ENGINE_V>=22&&humans[sd]))return false;   // round 108: once you've made a change yourself the bench is yours
+    /* engine 35 (round 122, Ian Dec 1: "the assistant should be able to choose who comes off but the player can make
+       additional substitutions. Maybe this is a setting"): who makes the changes, "cm:" in the game's own moves (so a
+       reload or a replay plays it the same). asst: your assistant makes his changes and yours are on top (the default);
+       until: his until you make one (as before); me: only yours */
+    if(ENGINE_V>=35){ const m=(st.cm&&st.cm[sd])||"asst"; if(m==="asst")return false; if(m==="me")return true }
+    return !!(st.bench&&st.bench[sd]) };
   const xiE=sd=>XI?(D30?scXiElo30(XI[sd],st.S[sd].on):scXiElo(XI[sd],st.S[sd].on)):0;
   const GS=typeof GAP_SCALE!=="undefined"?GAP_SCALE:1;
   const subAv=(sd,u)=>{ const X=st.S[sd], q=XI&&XI[sd].u[u]; if(D30)return !!(q&&u>0&&X.subs<SC26.subs&&!st.done&&X.chg[u]<X.on[u].length&&scSub30(q,X.on[u],X.off[u]));
@@ -401,7 +412,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     const G=SC26.grp[u]; X.E[G]+=(scLegs0(mi.c)-X.E[G])*SC26.sh[u]; if(u===1)X.booked=0;
     X.slog.push([st.seg,u,jout,jin]); subMark(sd,G);
     (st.subEv=st.subEv||[]).push({side:sd,k:"sub",u:u,pin:mi.n,pout:mo.n}) };
-  st.actOk=(side,id)=>{ if(!XI||!D30||!humans[side]||st.done)return false; const [u,jin,jout]=String(id).slice(1).split(":").map(Number), X=st.S[side], q=XI[side].u[u];
+  st.actOk=(side,id)=>{ if(String(id).indexOf("cm:")===0)return !!(XI&&ENGINE_V>=35&&humans[side]&&!st.done&&SC_CM[String(id).slice(3)]&&((st.cm&&st.cm[side])||"asst")!==String(id).slice(3));
+    if(!XI||!D30||!humans[side]||st.done)return false; const [u,jin,jout]=String(id).slice(1).split(":").map(Number), X=st.S[side], q=XI[side].u[u];
     return !!(q&&u>0&&X.subs<SC26.subs&&winAv(side)&&X.on[u].indexOf(jout)>=0&&X.on[u].indexOf(jin)<0&&X.off[u].indexOf(jin)<0&&q.m.some(x=>x.j===jin)) };
   // the computer's pick (and your assistant's): the line whose legs are lowest, unless the man behind is much worse
   const subPicks=(sd,n)=>{ const X=st.S[sd], Q=XI[sd];
@@ -624,6 +636,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     const apps=APPROACH_KEYS.map(k=>({id:"app:"+k, l:SC_APPL[k], on:X.app===k, grp:ag, pend:"From the next five minutes"}));
     return subs.concat(apps) };
   st.act=function(side,id){ if(!XI||!humans[side]||st.done)return false; const X=st.S[side];
+    if(id.indexOf("cm:")===0){ if(!(ENGINE_V>=35)||!SC_CM[id.slice(3)])return false; st.cm=st.cm||{}; st.cm[side]=id.slice(3); return true }   // engine 35: who makes the changes
     if(id.indexOf("app:")===0){ const k=id.slice(4); if(!APPROACH[k]||X.app===k)return false; X.app=k; (st.subEv=st.subEv||[]).push({side:side,k:"shift",app:k}); return true }
     if(id[0]==="s"&&id.indexOf(":")>0&&D30){ const [u,jin,jout]=id.slice(1).split(":").map(Number); if(!st.actOk(side,id))return false; st.bench=st.bench||{}; st.bench[side]=true; doSub30x(side,u,jin,jout); return true }   // round 121: a change by name, the man off chosen
     if(id[0]==="s"){ const u=+id.slice(1); if(!subAv(side,u)||!winAv(side))return false; st.bench=st.bench||{}; st.bench[side]=true; doSub(side,u); return true }

@@ -285,8 +285,16 @@ function sportTacticsView(){ const my=S.myTeam, back=`<button class="skip small"
     <div class="tacpitch">${pitch}</div>
     <div class="fnote">${scPick?`Now pick who comes on for ${sn((Q.u[scPick.u].m.find(x=>x.j===scPick.j)||{}).n)}.`:"Tap a man on the pitch, then a man on the bench to bring on in his place. Each shows his rating and his legs."}</div>
     <div class="grouphead">Bench</div>${bench||`<p class="fnote">Nobody on the bench.</p>`}
+    ${scCmHTML(L)}
     ${L?`<button class="advance" data-tacgame="1" style="margin-top:10px">Back to the game</button>`:""}` }
+/* round 122: who makes your changes (engine 35). Before a game it's your setting for the next; paused in one, it applies
+   from the next stretch and becomes your setting */
+function scCmNow(L){ if(L&&live&&live.pm){ const side=live.userIsHome?"home":"away", c=live.pm.filter(x=>x[1]===side&&String(x[2]).indexOf("act:cm:")===0); if(c.length)return c[c.length-1][2].slice(7) } return S.subMode||"asst" }
+function scCmHTML(L){ if(typeof SC_CM==="undefined"||!(ENGINE_V>=35))return ""; const cur=scCmNow(L);
+  return `<div class="grouphead">Who makes your changes</div><div class="setrow">${Object.keys(SC_CM).map(k=>`<button class="setbtn" data-tacm="${k}" aria-pressed="${k===cur}">${esc(SC_CM[k].l)}</button>`).join("")}</div><div class="fnote">${esc(SC_CM[cur].d)}${L?" From the next stoppage.":""}</div>` }
 function sportTacticsBind(){ if(typeof document==="undefined")return;
+  document.querySelectorAll("[data-tacm]").forEach(b=>b.onclick=()=>{ const k=b.dataset.tacm; if(!SC_CM[k])return;
+    if(scTacticsLive()){ setActMidGame("cm:"+k); render(); return } S.subMode=k; save(); render() });
   document.querySelectorAll("[data-tacback]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; scPick=null; render() });
   document.querySelectorAll("[data-tacgame]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; scPick=null; backToLive() });
   document.querySelectorAll("[data-tacon]").forEach(b=>b.onclick=()=>{ const [u,j]=b.dataset.tacon.split(":").map(Number); scPick=scPick&&scPick.j===j?null:{u,j}; render() });
