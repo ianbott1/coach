@@ -341,6 +341,20 @@ const HL_SPORT=(function(){
   // ~4% of targets, passes defensed about a third of incompletions); the rest off target
   const incKind=(c,pl)=>{ const h=strHash(String(c.tm)+"|"+c.start+"|"+(c.plays||[]).indexOf(pl)+"|"+(pl.down||0)+"|inc")%100; return h<13?"drop":h<43?"pbu":"off" };
   const incBy=(c,pl)=>{ const st=OFF[pl.rc==null?1:pl.rc]||OFF[1], k=st[1]<0.5?7:8, n=c.dnm&&c.dnm[k]; return n||"" };   // the man the drawing puts on him (his side of the field)
+  // round 121 (Ian: "offenses have a playbook they run and defenses different formations ... different teams ran different
+  // plays at different frequencies"): each club's own playbook, from its name: the formations it lines up in and the
+  // plays it calls, each at its own frequency (one club lives in shotgun spread and RPOs, another under centre with
+  // power and play-action). Named in the play's line; the play's result is the drive's own, nothing changes
+  const FB_FORM=[["Shotgun",["Spread","Trips right","Trips left","Empty","Bunch"]],["Under centre",["I-form","Pro set","Singleback","Ace"]],["Pistol",["Pistol","Pistol wing"]]];
+  const FB_RUNS=["inside zone","outside zone","power","counter","duo","trap","toss","draw","QB sneak"], FB_PASS=["slant-flat","four verticals","mesh","smash","curl-flat","dagger","Y-cross","screen","play-action boot","stick","post-wheel","sail"];
+  const FB_BOOK=new Map();
+  function fbBook(tm){ if(FB_BOOK.has(tm))return FB_BOOK.get(tm); const h=k=>strHash("book|"+tm+"|"+k)>>>0, fw=[10+h(1)%60,8+h(2)%45,h(3)%25];
+    const rw=FB_RUNS.map((x,i)=>1+h(10+i)%9), pw=FB_PASS.map((x,i)=>1+h(30+i)%9); const B={fw,rw,pw,sub:FB_FORM.map((f,i)=>f[1].map((x,j)=>1+h(60+i*9+j)%7))}; FB_BOOK.set(tm,B); return B }
+  const fbPick=(w,h)=>{ let t=w.reduce((a,b)=>a+b,0), z=h%t, i=0; while(z>=w[i]){ z-=w[i]; i++ } return i };
+  function fbCall(c,pl){ if(ENGINE_V<34||!c.tm||pl.t==="pen"||pl.t==="kneel")return ""; const B=fbBook(c.tm), h=strHash("call|"+c.tm+"|"+c.start+"|"+(c.plays||[]).indexOf(pl))>>>0;
+    const fi=fbPick(B.fw,h), f=FB_FORM[fi], sub=f[1][fbPick(B.sub[fi],h>>>5)], run=pl.t==="run", pass=pl.t==="pass"||pl.t==="inc"||pl.t==="sack"||pl.t==="scr";
+    const play=run?FB_RUNS[fbPick(B.rw,h>>>11)]:pass?FB_PASS[fbPick(B.pw,h>>>11)]:""; const DF=["4-3","3-4","nickel","dime","bear front","cover 2 shell","single-high"], dh=k=>strHash("dbook|"+(c.opp||"")+"|"+k)>>>0, dw=DF.map((x,i)=>1+dh(i)%9), dfn=DF[fbPick(dw,h>>>17)];
+    return play?`${f[0]==="Pistol"?sub:f[0]+", "+sub}, ${play} against the ${dfn}: `:"" }
   function playText(c,pl){ const g=pl.g, y=Math.abs(g)+" yard"+(Math.abs(g)===1?"":"s"), qb=c.onm&&c.onm[0]||"the quarterback";
     if(pl.t==="pen")return `${pl.flag} on ${c.opp}, ${y}, automatic first down`;
     let s=pl.t==="inc"?(incKind(c,pl)==="drop"?`Dropped! ${who(c,pl)} can't hold on`:incKind(c,pl)==="pbu"?`Broken up${incBy(c,pl)?" by "+incBy(c,pl):""}, intended for ${who(c,pl)}`:`Incomplete, intended for ${who(c,pl)}`):pl.t==="sack"?`${qb} sacked, loss of ${y}`:pl.t==="scr"?(g>0?`${qb} scrambles for ${y}`:`${qb} scrambles, no gain`)
@@ -351,6 +365,7 @@ const HL_SPORT=(function(){
     // run or catch in 80 (≈0.7 a team a game), shown in the play's line by hash: nothing in the play or the box changes
     if((pl.t==="run"||pl.t==="pass")&&!pl.fourth&&strHash(String(c.tm)+"|"+c.start+"|"+(c.plays||[]).indexOf(pl)+"|fum")%80===0)
       s+=` · FUMBLE! ${pl.t==="run"?who(c,pl):who(c,pl)} loses it, and ${c.onm&&c.onm[2]&&pl.rc!==2?c.onm[2]:"a team-mate"} falls on it`;
+    s=fbCall(c,pl)+s;
     if(pl.fourth)s=`FOURTH DOWN, MADE! ${s}`; else if(pl.fd)s+=" · FIRST DOWN"; return s }
   /* round 111 (Ian: "Slow should be real time"): each snap on real seconds: the men set and the snap (FB_PRE; the 25 to
      40 seconds of a real huddle are the one thing not in real time), the play at real speed (a run about 2.5 s and a
