@@ -43,6 +43,11 @@ function realRosters(u){ if(!realOn(u))return false;
       if(car.yrs)p.car=car; else { delete p.car; p.hist=[] }
       R[slot]=p }) });
     if(typeof natOn==='function'&&natOn()&&typeof natDistinct==='function')natDistinct(R); distinctSurnames(R) });   // a repeat surname renamed from his own country's names
+  // the generated men left at each spot (a club without enough real men there) take the ratings left over, in their own
+  // order, so each spot carries exactly the generated league's ratings
+  POS.forEach((_,P)=>{ const used=Math.min(D.n[POS[P].p]||0,pool[P].length), rest=pool[P].slice(used), G=[];
+    teams.forEach(t=>(u.roster[t]||[]).forEach((p,i)=>{ if(p&&i%PL===P&&!p.rid)G.push(p) }));
+    G.sort((a,b)=>b.r-a.r).forEach((p,k)=>{ if(k<rest.length){ p.r=rest[k]; p.pot=Math.max(p.pot,p.r); if(p.k&&typeof REAL_K==="function")p.k=REAL_K(p,p.p,p.age) } }) });
   if(typeof REAL_FIT==="function")teams.forEach(t=>REAL_FIT(u.roster[t]));   // a league's own after-step (pro football: nobody over the cap)
   u.real=D.season;   // the real season the league was modelled on
   return true }

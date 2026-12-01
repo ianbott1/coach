@@ -536,6 +536,20 @@ Round 111: watching (no engine change: engine 24, the sims' files untouched; Ian
   bs-call-hold, sc-subs-taps, runplay-sync, live-stats, pbp-feed, pb-rescale, all pass. runplay-sync now cuts a stretch
   every so often so its samples reach scoring (at the new pace soccer's 45 s saw only 0-0) and needs two scores seen.
 
+Round 124: the real league under invented names, pro hockey (ENGINE_NOW 37; REAL_DATA.eng 37).
+- Data: sportsdataverse-data NHL game rosters 2026-27 (a man's club is his latest game) and box scores 2021-22 to 2025-26,
+  summed by season (his club that season: where he played most), 2026-27 so far for current form; birth dates and
+  countries from rfordatascience/tidytuesday 2024-01-09 (every man who had played by early 2024: 634 of 886; a man who
+  came in later is given 18 or 19 at his first season, so a few rookies read a year old). tools/real/nhl.py.
+- How good: forwards points (goals and 0.7 of assists) per game and ice time per game (0.6 and 0.4), defencemen 0.4 and
+  0.6, goalies saves above the league's rate (0.8985) over the root of shots faced, and games. Defencemen split across D
+  and D2 by rank (as receivers across WR and WR2); goalies three deep (the fourth is a call-up).
+- Core 21_real, for every league: the generated men left at a spot take the ratings left over in their own order, so each
+  spot carries exactly the generated league's ratings (test/real.js: every depth's mean and spread within 0.3; the
+  starters are shown, not held: real clubs are flatter or steeper than generated ones, and the calibration decides).
+- Measured (40 seasons, engine 37 against 36): favourites 0.574 (0.578), margin 2.2 (2.2), goals 6.2 (6.2), home 54.8%
+  (54.6%); playoffs, NHL history (114 seasons), lines and the full squad: MATCH.
+
 Round 123: the real league under invented names, pro football and pro basketball (Ian, Nov 30 and Dec 1: "invented names
 with ratings and career stats modelled on real players", "95% accuracy on player stats and do it fast"; ENGINE_NOW 36).
 - Data: public, from GitHub releases the session can download. Pro football: nflverse-data (rosters 2026 to week 12; season

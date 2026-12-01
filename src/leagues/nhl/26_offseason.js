@@ -143,6 +143,10 @@ function nflRoster(rng,programElo){
   return natOn()?natDistinct(r):distinctSurnames(r);   // round 49: no surname twice on a new roster (core 21_names); round 115: from his country's names
 }
 
+/* round 124: the real league's men (core 21_real): his ask at his real rating, and nobody over the cap */
+function REAL_K(p,pos,age){ return Object.assign({},p.k,{sal:nflAsk(p.r,pos,age)}) }
+function REAL_FIT(r){ if(hkDeepNext())POS.forEach((_,i)=>hkSortSpot(r,i)); const pay=payroll(r); if(pay>nhlCap()*0.94){ const f=nhlCap()*0.94/pay; r.forEach(p=>{ if(p&&p.k)p.k.sal=Math.round(p.k.sal*f*10)/10 }) } }
+
 /* the draft: worst regular season first; playoff teams after, by the round
    they went out in; the champion picks last */
 /* The draft order: the sixteen teams that missed the playoffs draw for the
