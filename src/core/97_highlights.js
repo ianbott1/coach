@@ -279,6 +279,11 @@ function hlPlayer(x,px,py,r,kit,o){
     x.beginPath(); x.ellipse(0,0,r*k,r*wd,0,0,Math.PI*2); x.fillStyle=g; x.fill(); x.lineWidth=Math.max(1,r*0.2); x.strokeStyle=kit.trim; x.stroke();
     x.restore(); return }
   x.beginPath(); x.ellipse(px+r*0.28,py+r*0.38,r*1.02,r*0.82,0,0,Math.PI*2); x.fillStyle="rgba(0,0,0,.28)"; x.fill();
+  // round 121 (Ian: hockey players need sticks): a stick toward the puck, the blade on it when it's his, drawn under him
+  if(o.stick){ const dx=o.stick[0]-px, dy=o.stick[1]-py, dd=Math.hypot(dx,dy), a=Math.atan2(dy,dx)+(dd<r*2.6?0:o.hand||0.45), len=dd<r*2.6?Math.max(r*1.3,dd):r*2.5;
+    const ex=px+Math.cos(a)*len, ey=py+Math.sin(a)*len, ba=a+(o.hand<0?-1.35:1.35);
+    x.lineCap="round"; x.strokeStyle="#2B2620"; x.lineWidth=Math.max(1.2,r*0.26); x.beginPath(); x.moveTo(px+Math.cos(a)*r*0.5,py+Math.sin(a)*r*0.5); x.lineTo(ex,ey); x.stroke();
+    x.strokeStyle="#111"; x.lineWidth=Math.max(1.8,r*0.38); x.beginPath(); x.moveTo(ex,ey); x.lineTo(ex+Math.cos(ba)*r*0.75,ey+Math.sin(ba)*r*0.75); x.stroke(); x.lineCap="butt" }
   if(o.hot){ const ph=(HLK.now%900)/900, rr=r*(1.55+0.35*Math.sin(ph*Math.PI*2));
     x.beginPath(); x.arc(px,py,rr,0,Math.PI*2); x.strokeStyle="rgba(255,226,92,.9)"; x.lineWidth=Math.max(1.5,r*0.22); x.stroke() }
   if(o.dir!=null){ x.beginPath(); const a=o.dir; x.moveTo(px+Math.cos(a)*r*1.45,py+Math.sin(a)*r*1.45);
