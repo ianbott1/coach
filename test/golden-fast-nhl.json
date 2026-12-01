@@ -1,5 +1,5 @@
 {
- "fp": "850b82ac23d5cc6e",
+ "fp": "c3904a8cdc69e84b",
  "log": [
   {
    "fp": "8dd825c749242721",
@@ -250,21 +250,26 @@
    "fp": "850b82ac23d5cc6e",
    "from": "02d85b6c69dff1e0",
    "note": "round 122: engine 35 (results identical to 34; the universe holds the engine number)"
+  },
+  {
+   "fp": "c3904a8cdc69e84b",
+   "from": "850b82ac23d5cc6e",
+   "note": "rounds 123-125: engine 38, the real leagues under invented names (nfl, nba, nhl, ncaab, cfb); soccer and baseball results as on 35"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "3cba7e81e3a4fc5d",
-    "post": "14f00a5280d0c79b",
-    "champion": "Toronto",
-    "rec": "98f5be8fcdda1cef",
-    "poll": "4c9e112d3d371075",
-    "heis": "2c8d093a9114e400",
-    "history": "61ccb1ea903cfb4e",
-    "universe": "3bd1b00e7f9f032b",
-    "screens": "d3ca5a2a20dbee9e"
+    "games": "20f42fa1ce27d84d",
+    "post": "acb94a9a70fd6bd1",
+    "champion": "Dallas",
+    "rec": "b5d1224e9dc47525",
+    "poll": "778d21739c8b68c4",
+    "heis": "406bb7498ab0e815",
+    "history": "76d79df0e5528933",
+    "universe": "358414b8daa35bcd",
+    "screens": "35e20bf9225c8480"
    }
   ]
  }

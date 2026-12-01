@@ -1,5 +1,5 @@
 {
- "fp": "6b801b8b1218ac56",
+ "fp": "8bc69aeece6e2239",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -730,59 +730,64 @@
    "fp": "6b801b8b1218ac56",
    "from": "4b8e1142d9fd423a",
    "note": "round 122: engine 35 (results identical to 34; the universe holds the engine number)"
+  },
+  {
+   "fp": "8bc69aeece6e2239",
+   "from": "6b801b8b1218ac56",
+   "note": "rounds 123-125: engine 38, the real leagues under invented names (nfl, nba, nhl, ncaab, cfb); soccer and baseball results as on 35"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "3cba7e81e3a4fc5d",
-    "post": "14f00a5280d0c79b",
-    "champion": "Toronto",
-    "rec": "98f5be8fcdda1cef",
-    "poll": "4c9e112d3d371075",
-    "heis": "2c8d093a9114e400",
-    "history": "61ccb1ea903cfb4e",
-    "universe": "3bd1b00e7f9f032b",
-    "screens": "d3ca5a2a20dbee9e"
+    "games": "20f42fa1ce27d84d",
+    "post": "acb94a9a70fd6bd1",
+    "champion": "Dallas",
+    "rec": "b5d1224e9dc47525",
+    "poll": "778d21739c8b68c4",
+    "heis": "406bb7498ab0e815",
+    "history": "76d79df0e5528933",
+    "universe": "358414b8daa35bcd",
+    "screens": "35e20bf9225c8480"
    },
    {
     "year": 2027,
-    "games": "bf379fe7987232d0",
-    "post": "07d96b305f2075bf",
-    "champion": "Toronto",
-    "rec": "c50af828b67493d6",
-    "poll": "9926a5ca9953f01c",
-    "heis": "736300436f1aaa34",
-    "history": "bac51ca8f74eaeff",
-    "universe": "09ca351c22fe8c7f",
-    "screens": "a8d1639d08bd810e"
+    "games": "c0c3861e22da5985",
+    "post": "adffafd22a2039a7",
+    "champion": "NY Islanders",
+    "rec": "b32af9529f49a50f",
+    "poll": "884cfa1149e14fdb",
+    "heis": "a22d7d72ae3c8098",
+    "history": "62077b64156272f1",
+    "universe": "3f0bccd2785b84a9",
+    "screens": "0b9f2f25f7181092"
    }
   ],
   "Edmonton#777": [
    {
     "year": 2026,
-    "games": "19c86050393f68d9",
-    "post": "4a50af2ea6da52a7",
-    "champion": "Colorado",
-    "rec": "ddd094a880cef7b1",
-    "poll": "f9af724318c9b669",
-    "heis": "2e39f5bb50f1e107",
-    "history": "7b8c993f1e4451cb",
-    "universe": "6e67b928d4386a6e",
-    "screens": "43bbe03e6a3c4e67"
+    "games": "564a676d397d408c",
+    "post": "1b1972820edba7f8",
+    "champion": "Buffalo",
+    "rec": "258e3cd9bdc8d05e",
+    "poll": "016c296d6182923b",
+    "heis": "2b16a004951699f6",
+    "history": "b179caaf768e8190",
+    "universe": "23b3eca517fb1c0c",
+    "screens": "f9a638b87e1cf5c1"
    },
    {
     "year": 2027,
-    "games": "d26df5cfce1cb568",
-    "post": "ff46e11a98dbea40",
-    "champion": "Detroit",
-    "rec": "987f0f4a565ae1ac",
-    "poll": "4a76a660b9e8d927",
-    "heis": "c845311d7840eccc",
-    "history": "46246e97c817595b",
-    "universe": "ff7ed83cc010b146",
-    "screens": "84dd8e6352dba644"
+    "games": "649a2c47d0716a10",
+    "post": "64f5964f30bbdcb7",
+    "champion": "New Jersey",
+    "rec": "6bf5b5e9d0c48d30",
+    "poll": "cc9bcac271fd7f13",
+    "heis": "6b49aabfad07505a",
+    "history": "c46825c4828b6d3d",
+    "universe": "83c2e2ad168cea8a",
+    "screens": "40fed15d3df6266a"
    }
   ],
   "schedules#60": [

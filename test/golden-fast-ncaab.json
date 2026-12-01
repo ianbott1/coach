@@ -1,5 +1,5 @@
 {
- "fp": "4ff21f2cf307e7d1",
+ "fp": "baaff17bec0e2dfc",
  "log": [
   {
    "fp": "50b6ced4602cd001",
@@ -215,21 +215,26 @@
    "fp": "4ff21f2cf307e7d1",
    "from": "82679fc5361fe24d",
    "note": "round 122: engine 35 (results identical to 34; the universe holds the engine number)"
+  },
+  {
+   "fp": "baaff17bec0e2dfc",
+   "from": "4ff21f2cf307e7d1",
+   "note": "rounds 123-125: engine 38, the real leagues under invented names (nfl, nba, nhl, ncaab, cfb); soccer and baseball results as on 35"
   }
  ],
  "result": {
   "Duke#1": [
    {
     "year": 2026,
-    "games": "d43953e23e29aefb",
-    "post": "b692289631d3598b",
-    "champion": "North Carolina",
-    "rec": "a1c679b862f2c2ac",
-    "poll": "198232179115ef2b",
-    "heis": "1de6157ee70021a9",
-    "history": "0444de4775663134",
-    "universe": "7c04ae76cd8ac1df",
-    "screens": "04a2368a839ef2cb"
+    "games": "976519adf7fa609c",
+    "post": "5854a08331235ca8",
+    "champion": "USC",
+    "rec": "dd80e4b11195d04d",
+    "poll": "ce65f61628e9474a",
+    "heis": "1f5856684883576b",
+    "history": "2eed643c13686f18",
+    "universe": "3dd16a56d5144361",
+    "screens": "513eb83605581528"
    }
   ]
  }

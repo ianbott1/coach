@@ -1,5 +1,5 @@
 {
- "fp": "e413ba77b20ac140",
+ "fp": "30c28ddff6c9cf9e",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -225,21 +225,26 @@
    "fp": "e413ba77b20ac140",
    "from": "61ea559e0b20096e",
    "note": "round 122: engine 35 (results identical to 34; the universe holds the engine number)"
+  },
+  {
+   "fp": "30c28ddff6c9cf9e",
+   "from": "e413ba77b20ac140",
+   "note": "rounds 123-125: engine 38, the real leagues under invented names (nfl, nba, nhl, ncaab, cfb); soccer and baseball results as on 35"
   }
  ],
  "result": {
   "Alabama#1": [
    {
     "year": 2026,
-    "games": "fe796475c50d5937",
-    "post": "4e07f37144ed9bf3",
-    "champion": "Georgia",
-    "rec": "902cbab8496aa03b",
-    "poll": "c0c1a644f68b7e1c",
-    "heis": "de11c727253a2ab2",
-    "history": "8b672dd144e8bc04",
-    "universe": "a42889080a6b1e97",
-    "screens": "f1747e233ed298b3"
+    "games": "76c0306fdbc377db",
+    "post": "58f407c4d2e71837",
+    "champion": "Ohio State",
+    "rec": "475b95cfa9f7301c",
+    "poll": "203dd0dfc57405ce",
+    "heis": "48390c34c09ea9a1",
+    "history": "3b4f45eeee879251",
+    "universe": "32d00fbb0ee21189",
+    "screens": "87d5afb42ba01960"
    }
   ]
  }

@@ -1,5 +1,5 @@
 {
- "fp": "f9f191ccc2b5dc49",
+ "fp": "c598315272003592",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -225,21 +225,26 @@
    "fp": "f9f191ccc2b5dc49",
    "from": "ecb0761cfc30b0ce",
    "note": "round 122: engine 35 (results identical to 34; the universe holds the engine number)"
+  },
+  {
+   "fp": "c598315272003592",
+   "from": "f9f191ccc2b5dc49",
+   "note": "rounds 123-125: engine 38, the real leagues under invented names (nfl, nba, nhl, ncaab, cfb); soccer and baseball results as on 35"
   }
  ],
  "result": {
   "Kansas City#1": [
    {
     "year": 2026,
-    "games": "6f5b50d29da1f587",
-    "post": "b04c94c517b52f19",
-    "champion": "Green Bay",
-    "rec": "2663c3230605facd",
-    "poll": "3fdec7993682e6a0",
-    "heis": "a6a96f444ddda4f6",
-    "history": "2afed073fb3ba749",
-    "universe": "b39a521e660c5edb",
-    "screens": "899f7e71a209a499"
+    "games": "8894d46051de8840",
+    "post": "a61925a4c4c90481",
+    "champion": "LA Rams",
+    "rec": "d38cc3da21a88bae",
+    "poll": "5bbfb1cb78aa08dd",
+    "heis": "eb9dbb110cf22ad8",
+    "history": "b75eccd7d55ceba9",
+    "universe": "d31fa1817b870162",
+    "screens": "84982dca436a3fc6"
    }
   ]
  }
