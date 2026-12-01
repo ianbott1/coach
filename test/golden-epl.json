@@ -1,5 +1,5 @@
 {
- "fp": "a3cb5344e501c7de",
+ "fp": "5cc38290b18363c7",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -675,6 +675,11 @@
    "fp": "a3cb5344e501c7de",
    "from": "8039126e97aa58a8",
    "note": "round 121: screens only (reads, standings, news, game page links); results identical"
+  },
+  {
+   "fp": "5cc38290b18363c7",
+   "from": "a3cb5344e501c7de",
+   "note": "round 121 (engine 34): faces, team page, motion, kickoffs, playbooks, pitch types"
   }
  ],
  "result": {
@@ -689,7 +694,7 @@
     "heis": "3c87dba0ca44b566",
     "history": "dcf48ad4ab6df963",
     "universe": "e65b9421ac2a382e",
-    "screens": "c3e205decaaa227d"
+    "screens": "28f1d8d822edb72d"
    },
    {
     "year": 2027,
@@ -701,7 +706,7 @@
     "heis": "bca15ea9f1dc093b",
     "history": "612c1cee9eef61d4",
     "universe": "7bb2d2e6ca6134a9",
-    "screens": "e9d0cd37af331644"
+    "screens": "d778e46e28b71629"
    }
   ],
   "Wrexham#777": [
@@ -715,7 +720,7 @@
     "heis": "4b7d2ce3c1be1cdb",
     "history": "0267c3535e5122a2",
     "universe": "e3187f63f7c16f67",
-    "screens": "a58799e050e53f6e"
+    "screens": "136f63af870e89f1"
    },
    {
     "year": 2027,
@@ -727,7 +732,7 @@
     "heis": "29d3277d3ca0f74d",
     "history": "e0327b6c2d807d26",
     "universe": "471dbee5550e2d67",
-    "screens": "c61a2d882a54d50c"
+    "screens": "5df370191121fba2"
    }
   ],
   "schedules#60": [
