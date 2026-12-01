@@ -256,10 +256,11 @@ const HL_SPORT=(function(){
      No game dice. */
   const HP_RATE={icing:0.35,off:0.3,hit:1.8,freeze:0.4,blk:1.15,wide:0.95};   // round 121: blocked and wide shot attempts a side in five minutes (NHL: about 14 and 11.5 a team a game)
   // a side's icings, offsides and hits in five minutes (NHL: about 4, 3.5, 22 a game); share of saves the goalie freezes
-  /* round 122 (Ian: "do whatever is most realistic to view"): the skaters' shapes follow the puck over its last 1.6 s,
-   about 0.8 s behind it on average (10 samples, 0.72 s, before): a change of possession turns them round as skaters
+  /* round 122 (Ian: "do whatever is most realistic to view"): the skaters' shapes follow the puck over its last 2.1 s,
+   about a second behind it on average (10 samples, 0.72 s, before; 20 in round 122, 26 in round 125: the real NHL's
+   rosters, engine 37, read 12.1% held back at 20 on sc-motion's game, 11.1% at 26): a change of possession turns them round as skaters
    turn, not in a snap they couldn't skate (sc-motion hockey 12.2% held back to 10.9%, band 12%) */
-const HP_WIN=Array.from({length:20},(_,q)=>q);
+const HP_WIN=Array.from({length:26},(_,q)=>q);
 const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
   const HP_POS=["the goalie","the defenceman","the defenceman","the centre","the left wing","the right wing"];
   // the six on the ice for a side and a shift (roster places, by slot: G, D, D, C, LW, RW), as the clips pick them
