@@ -431,7 +431,11 @@ const HL_SPORT=(function(){
     return out }
   const SP_UNITW=["at the back","in midfield","up front"];
   const SP_SAYS={push:"%s throw men forward",sit:"%s drop deep to hold on",safe:"%s go for it",aggressive:"%s sit deep"};
-  function spBench(g,pv,d){ if(!pv||!d||pv===d||pv.seg!==d.seg-1||!pv.E||!d.E)return null; const teams=[g.home,g.away], up=s=>String(teams[s]).toUpperCase();
+  function spBench(g,pv,d){ const teams=[g.home,g.away], up=s=>String(teams[s]).toUpperCase(), sur=n=>String(n||"").split(" ").slice(-1)[0].toUpperCase();
+    // round 121 (Ian: substitutions shown on the pitch): the change by name, who comes on and who goes off
+    if(d&&(typeof ENGINE_V==="undefined"||ENGINE_V>=34)){ const sb=(d.ev||[]).filter(e=>e.k==="sub"&&e.pin&&e.pout); if(sb.length){ const e=sb[0], s=e.side==="away"?1:0, more=sb.filter(x=>x.side===e.side).length-1;
+      return {t:`SUBSTITUTION, ${up(s)}: ${sur(e.pin)} ON, ${sur(e.pout)} OFF${more>0?` (+${more})`:""}`,side:s} } }
+    if(!pv||!d||pv===d||pv.seg!==d.seg-1||!pv.E||!d.E)return null;
     for(let s=0;s<2;s++){ const sd=s?"away":"home"; for(let u=0;u<3;u++)if(d.sub?d.sub[sd].indexOf(u)>=0:d.E[sd][u]-pv.E[sd][u]>12)return {t:"CHANGE: "+up(s)+", FRESH LEGS "+SP_UNITW[u].toUpperCase(),side:s} }
     if(pv.md&&d.md)for(let s=0;s<2;s++){ const sd=s?"away":"home", a=spMode(pv.md[sd]), b=spMode(d.md[sd]); if(a!==b&&SP_SAYS[b])return {t:SP_SAYS[b].replace("%s",up(s)).toUpperCase(),side:s} }
     return null }
