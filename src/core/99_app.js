@@ -426,7 +426,7 @@ let liveEndedAt=0;
 let LAST_PD={at:0,id:""};
 if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("pointerdown",e=>{ const b=e.target&&e.target.closest?e.target.closest("button"):null; LAST_PD={at:Date.now(),id:b?b.id:""} },true);
 function strayTap(e){ return !!(e&&e.detail>0&&LAST_PD.at&&LAST_PD.at<=liveEndedAt&&Date.now()>=liveEndedAt) }
-function finishLive(){ liveEndedAt=Date.now();
+function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".goalflash").forEach(d=>d.remove()) }catch(e){}   // round 121 (Instinct: a GOAL banner over the post-game screen)
   if(view!=="team"&&view!=="scores")view="team";   // the result card lives on the team page: a game started from Dynasty ended there, with no card (Grokbot)
   if(live.finished)return;                  // once per game, however it's reached
   // round 93: a game is recorded only once its engine has finished. Muse saw college basketball's season-end card at
@@ -1562,6 +1562,24 @@ function gpWinChart(g,w){ const D=g.drives||[]; if(!D.length||typeof liveChance!
   return `<div class="gpwin"><div class="gpwinlab"><span>${esc(g.home)}</span><span>win chance through the game</span></div>
     <svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" class="gpwinsvg" role="img" aria-label="${esc(g.home)}'s chance to win through the game"><line x1="0" y1="${Hh/2}" x2="${W}" y2="${Hh/2}" class="gpmid"/><path d="${path}" class="gpline1" vector-effect="non-scaling-stroke"/></svg>
     <div class="gpwinlab"><span>${esc(g.away)}</span><span>start ${Math.round(pts[0][1]*100)}% ${esc(tAb(g.home))}${kept?"":" (about: from the rosters now)"}</span></div></div>` }
+/* round 121: the recap at the top of the game page: the newspaper line, your game's big moments, and each side's best
+   performers from the box (statProd, the awards' own measure, on the game's line) */
+function gpRecap(g,w){ let h=""; try{
+  const hl=typeof gameHeadline==="function"?gameHeadline(g,w):""; if(hl)h+=`<div class="hhead" style="margin:8px 0 4px">${hl}</div>`;
+  const my=S.myTeam, mine=g.home===my||g.away===my;
+  if(mine&&typeof momentsOf==="function"){ const M=momentsOf(g,my); if(M.length)h+=`<div class="momentcard">${M.map(x=>`<div class="mline"><b>${esc(x.h)}.</b> ${x.l}</div>`).join("")}</div>` }
+  const BL=typeof boxLines==="function"?boxLines(g,w,true):null;
+  if(BL&&typeof statProd==="function"&&typeof statLine==="function"){
+    // baseball's season measure ranks a closer's one inning over a home run: its own game score (the night's line)
+    const BS=typeof isPitcher==="function", ip=o=>Math.floor(o/3)+"."+(o%3);
+    const gs=r=>{ const L=r.s||{}; if(!BS)return statProd(r.pos,Object.assign({g:1},L));
+      return isPitcher(r.pos)?((L.ip||0)>=9?(L.ip||0)/3*1.5+(L.k||0)-(L.er||0)*2:0):(L.h||0)*2+(L.hr||0)*4+(L.rbi||0)*2+(L.bb||0)+(L.r||0) };
+    const bsTxt=r=>{ const L=r.s||{}; return isPitcher(r.pos)?`${ip(L.ip||0)} IP, ${L.k||0} K, ${L.er||0} ER`:`${L.h||0} for ${L.ab||0}${L.hr?", "+(L.hr>1?L.hr+" HR":"HR"):""}${L.rbi?", "+L.rbi+" RBI":""}${L.bb?", "+L.bb+" BB":""}` };
+    const top=sd=>(BL[sd]||[]).map(r=>({r,v:gs(r)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,2);
+    const row=(sd,x)=>`<div class="fnote"><b>${esc(x.r.n)}</b> <span class="dpos">${esc(String(x.r.pos).replace(/\d+$/,""))}</span> ${esc(g[sd])}: ${esc(String(BS?bsTxt(x.r):statLine(x.r.pos,Object.assign({g:1},x.r.s))).replace(/ in 1 games?$/,"").replace(/,? (\d+ games?|1 game)$/,"").replace(/(\d+)(?:\.0)? (PPG|RPG|APG|BPG|SPG)/g,(m,n,k)=>n+" "+({PPG:"pts",RPG:"reb",APG:"ast",BPG:"blk",SPG:"stl"}[k])))}</div>`;   // one game's line, not a season's averages
+    const T=["away","home"].map(sd=>top(sd).map(x=>row(sd,x)).join("")).join("");
+    if(T)h+=`<div class="grouphead">Top performers</div>${T}` }
+  }catch(e){} return h }
 function gamePageView(){ const G=gamePageGame(); if(!G)return `<button class="skip small" data-gameback>&larr; Back</button><p>That game isn't in this season's record.</p>`;
   const g0=G.g, g=g0.drives?g0:(replayGame(g0,G.w)||g0), when=LEAGUE.dates&&LEAGUE.dates[G.w]||"";
   const tail=g0.pens?" (pens)":g0.ot?(g0.so?" (SO)":" (OT)"):"";
@@ -1569,7 +1587,7 @@ function gamePageView(){ const G=gamePageGame(); if(!G)return `<button class="sk
   const canWatch=!!(g0.drives||(SEA._rp&&SEA._rp.has([G.w,g0.home,g0.away,g0.cup?1:0].join("|"))));
   return `<div class="gpage"><button class="skip small" data-gameback>&larr; Back</button>
     <div class="gphead"><div class="gpteam"><span>${esc(g0.away)}</span><b>${g0.ap}</b></div><div class="gpmeta">FINAL${esc(tail)}<br><span>${esc(when)}${g0.title?" &middot; "+esc(g0.title):""}</span></div><div class="gpteam"><b>${g0.hp}</b><span>${esc(g0.home)}</span></div></div>
-    ${gpLineScore(g)}${gpWinChart(g,G.w)}
+    ${gpLineScore(g)}${gpRecap(g,G.w)}${gpWinChart(g,G.w)}
     ${canWatch?`<button class="rewatch" data-gpwatch="1">Watch the game</button>`:""}
     ${box||`<p class="fnote">No box score was kept for this game.</p>`}</div>` }
 /* round 81: watch any game in the league: a computer game this season is played again from its own dice on the tap
@@ -1580,7 +1598,13 @@ function watchBtnHTML(g,step){ if(step===undefined||step===null||g.drives||g.hp=
 let WATCHG={};
 /* round 79: tap a played game for its box score: yours with the full box (the play-by-play is kept), any other from
    the players' logs */
+/* round 121 (Ian, three times: "these dropdown box scores are not good: you should be able to click into the game"):
+   a played game opens its own page (gamePageView: the line score, the win chance through the game, the recap, the key
+   moments, team stats and the box score), not a dropdown */
+function gpButton(g,step,lab){ if(step===undefined||step===null||g.hp===undefined)return "";
+  return `<button class="rewatch gplink" data-gamepage="${step}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}">${esc(lab||"Box score and game page")}</button>` }
 function gameSheetHTML(g,mine,step){ if(step===undefined||step===null||g.hp===undefined||typeof boxHTML!=="function")return "";
+  return gpButton(g,step);
   let b=""; try{ b=g.drives&&g.drives.length?boxHTML(g,false,step):"" }catch(e){ b="" }
   if(b)return b;
   // round 79: drawn when it's opened, not with the page (a busy day's Scores came to 1.6 MB with every sheet drawn)
@@ -1776,8 +1800,7 @@ function heroResult(){
     <div class="hlabel">FINAL${g.pens?" (PENALTIES)":g.so?" (SHOOTOUT)":g.ot&&!LEAGUE.draws?" (OT)":g.ot?" (EXTRA TIME)":""} &middot; ${won?"WIN":g.draw?"DRAW":"LOSS"}${label?" &middot; "+esc(label):""}</div>
     <div class="hscore">${ms}<span>&ndash;</span>${os}</div>
     <div class="hopp">${haWord(g,my)} ${esc(opp)}</div>${(()=>{ const hl=typeof gameHeadline==="function"?gameHeadline(g,flash&&flash.step):""; return hl?`<div class="hhead">${hl}</div>`:"" })()}${typeof momentHTML==="function"?momentHTML(g,my,flash&&flash.step):""}${move}${moment?"":banner}${cupG?cupLineHTML(cupG,my):""}${moment&&audit?`<details class="audit"${!won&&/Season over|Out of the|out of the|beaten in the|eliminated/i.test(move||"")?" open":""}><summary>Your calls tonight, graded</summary>${audit}</details>`:audit}${guideNote("result","Each call you made is graded here: a read against what they really did, a situation call against what your assistant would have done, replayed many times from that moment. Calls too close to separate aren't graded either way. Below: the box score, every player's line from this game, and Rewatch, the game again from the start.")}
-    ${typeof boxHTML==="function"?boxHTML(g,false,flash&&flash.step):""}
-    ${SEA.roster?`<button class="rewatch" data-rewatch="1">Rewatch</button>`:""}</div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${flash&&flash.step!=null?gpButton(g,flash.step,"The game page: box score, team stats, recap"):""}${SEA.roster?`<button class="rewatch" data-rewatch="1">Rewatch</button>`:""}</div></div>`;
 }
 /* the first few reads: how to read the panel */
 function firstReadTip(){
