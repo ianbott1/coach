@@ -1042,7 +1042,20 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .tacman{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:2px;cursor:pointer;color:#fff;min-width:64px}
 .tacman .tacnm{font:600 11px/1.1 var(--sans,sans-serif);text-shadow:0 1px 2px rgba(0,0,0,.8);white-space:nowrap}
 .tacman .tacsub{font:10px/1.1 var(--mono,monospace);opacity:.85;text-shadow:0 1px 2px rgba(0,0,0,.8)}
-.tacman.sel .face{outline:3px solid var(--accent,#F4C95D);outline-offset:1px}
-.setbtn .face{vertical-align:middle}
+.tppitch{position:relative;width:100%;max-width:520px;aspect-ratio:68/90;margin:8px auto;border-radius:10px;overflow:hidden;border:2px solid rgba(255,255,255,.45)}
+.tp-fb{background:repeating-linear-gradient(0deg,#2f6b3a 0 9.09%,#2a6334 9.09% 18.18%)}
+.tp-fb:after{content:"";position:absolute;left:0;right:0;top:45%;border-top:2px dashed rgba(255,255,255,.7)}
+.tp-bb{background:#c99a62;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 6%,rgba(255,255,255,.04) 6% 12%)}
+.tp-bb:before{content:"";position:absolute;left:32%;right:32%;top:0;height:38%;background:rgba(150,40,40,.35);border:2px solid rgba(255,255,255,.75);border-top:0}
+.tp-bb:after{content:"";position:absolute;left:6%;right:6%;top:-40%;height:110%;border:2px solid rgba(255,255,255,.75);border-radius:50%}
+.tp-hk{background:#eef2f6}
+.tp-hk:before{content:"";position:absolute;left:0;right:0;top:48%;border-top:4px solid rgba(40,90,200,.7)}
+.tp-hk:after{content:"";position:absolute;left:38%;right:38%;bottom:4%;height:8%;background:rgba(80,160,230,.35);border:2px solid rgba(200,40,40,.7);border-radius:50% 50% 0 0}
+.tp-hk .tacman{color:#14161C}.tp-hk .tacman .tacnm,.tp-hk .tacman .tacsub{text-shadow:none}
+.tp-bs{background:#2f6b3a}
+.tp-bs:before{content:"";position:absolute;left:30%;width:40%;top:46%;aspect-ratio:1;background:#b98a55;transform:rotate(45deg);border:2px solid rgba(255,255,255,.6)}
+.tacman.tpout{opacity:.55}
+.tacman.sel .pface{outline:3px solid var(--accent,#F4C95D);outline-offset:1px}
+.setbtn .pface{vertical-align:middle}
 </style></head>
 <body><div id="app"></div>

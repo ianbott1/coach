@@ -62,4 +62,4 @@ function faceSVG(n,ink,size,age){ if(!n)return ""; const f=faceOf(n,age), s=size
   const beard=[``,`<path d="M27 48 C29 56 34 60 40 60 C46 60 51 56 53 48 C51 54 46 57 40 57 C34 57 29 54 27 48 Z" fill="${bc}" opacity=".35"/>`,
     `<path d="M24 44 C25 56 33 62 40 62 C47 62 55 56 56 44 C53 50 48 55 40 55 C32 55 27 50 24 44 Z" fill="${bc}"/><path d="M35 50 Q40 48 45 50 L45 52 Q40 50 35 52 Z" fill="${bc}"/>`,
     `<path d="M34 50 Q40 47.5 46 50 L46 51.8 Q40 49.8 34 51.8 Z" fill="${bc}"/>`][f.beard];
-  return `<svg class="face" width="${s}" height="${s}" viewBox="0 0 80 80" role="img" aria-label="${esc(n)}" style="flex:0 0 auto;border-radius:50%;background:rgba(255,255,255,.06)">${shirt}${neck}${ears}${head}${hair}${beard}${brows}${eyes}${nose}${mouth}</svg>` }
+  return `<svg class="pface" width="${s}" height="${s}" viewBox="0 0 80 80" role="img" aria-label="${esc(n)}" style="width:${s}px;height:${s}px;flex:0 0 auto;border-radius:50%;background:rgba(255,255,255,.06)">${shirt}${neck}${ears}${head}${hair}${beard}${brows}${eyes}${nose}${mouth}</svg>` }

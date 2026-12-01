@@ -1,0 +1,31 @@
+/* round 121 (Ian, Nov 30: "a team page like Football Manager", soccer's first): the other six get one too. Your starters
+   where they play (the field, the court, the rink, the diamond), each with his face, his rating and whether he's hurt;
+   tap one to see him against the man behind him and hand the job over (the roster's own Start him, promote). Display
+   only: it changes nothing the roster page couldn't. Soccer keeps its own (sportTacticsView, 55_squad). */
+let tpPick=null;
+function tpKind(){ const p=POS.map(x=>x.p); return p.includes("QB")?"fb":p.includes("PG")?"bb":p.includes("LW")?"hk":p.includes("SS")?"bs":null }
+const TP_AT={
+  fb:{S:[50,9],CB:[14,20],LB:[50,25],EDGE:[30,37],DT:[62,37],OT:[38,55],WR:[9,52],WR2:[91,52],QB:[50,67],RB:[50,82]},
+  bb:{C:[50,18],PF:[24,32],SF:[80,38],SG:[20,64],PG:[56,80]},
+  hk:{C:[50,36],LW:[20,28],RW:[80,28],D:[30,62],D2:[70,62],G:[50,87]},
+  bs:{C:[50,91],"1B":[75,58],"2B":[63,42],SS:[37,42],"3B":[25,58],LF:[17,20],CF:[50,9],RF:[83,20],SP:[50,61]}
+};
+const TP_NOTE={fb:"Offence below the line, defence above it.",bb:"Your five, attacking the basket at the top.",hk:"The first line and the top pair, the goalie behind them.",bs:"The nine in the field, tonight's starter on the mound."};
+function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], kind=tpKind(), back=`<button class="skip small" data-tpback="1">&larr; Back</button>`;
+  if(!kind||!R.length)return back+`<p class="fnote">No team page for this game.</p>`;
+  const hurt={}; try{ SEA.talent.active(my).forEach(e=>hurt[e.idx]=e) }catch(e){}
+  const ink=teamColor(my), sn=n=>esc(String(n||"").split(" ").slice(-1)[0]), AT=TP_AT[kind], playing=typeof live!=="undefined"&&live&&!live.done;
+  const man=(i,x,y)=>{ const p=R[i]; if(!p)return ""; const h=hurt[i];
+    return `<button class="tacman${tpPick===i?" sel":""}${h?" tpout":""}" data-tpon="${i}" style="left:${x}%;top:${y}%">${typeof faceSVG==="function"?faceSVG(p.n,ink,40,p.age):""}<span class="tacnm">${sn(p.n)}</span><span class="tacsub">${esc(POS[i].p.replace(/2$/,""))} &middot; ${p.r}${h?` &middot; OUT`:""}</span></button>` };
+  const on=[], off=[]; POS.forEach((P,i)=>{ const a=AT[P.p]; if(a)on.push(man(i,a[0],a[1])); else off.push(i) });
+  const offRow=off.length?`<div class="grouphead">${kind==="bs"?"Also in the lineup, the rotation and the closer":"Also starting"}</div><div class="setrow">${off.map(i=>{ const p=R[i]; return p?`<button class="setbtn" data-tpon="${i}" aria-pressed="${tpPick===i}">${typeof faceSVG==="function"?faceSVG(p.n,ink,24,p.age):""} ${esc(POS[i].p)} ${sn(p.n)} ${p.r}${hurt[i]?" OUT":""}</button>`:"" }).join("")}</div>`:"";
+  let det=`<div class="fnote">Tap a man to see him against the man behind him.</div>`;
+  if(tpPick!=null&&R[tpPick]){ const i=tpPick, s=R[i], b=typeof BK==="function"?R[BK(i)]:null, line=(p)=>p&&p.st2&&p.st2.g&&typeof statLine==="function"?`<div class="sline2">${esc(statLine(POS[i].p,p.st2))}</div>`:"";
+    const row=(p,lab,bi)=>p?`<div class="prow2">${typeof faceSVG==="function"?faceSVG(p.n,ink,34,p.age):""}<div class="pmain"><div class="pname">${plLink(my,p.n)}${hurt[bi]?` <span class="outtag">OUT ${typeof outFor==="function"?outFor(hurt[bi].w):""}</span>`:` <span class="${lab==="STARTER"?"startag":"psub"}">${lab}</span>`}</div><div class="psub">${p.age} &middot; ${p.pot>p.r?"ceiling "+p.pot:"at ceiling"}</div></div><span class="prate">${p.r}</span></div>${line(p)}`:"";
+    det=`<div class="depth"><div class="dpos">${esc(POS[i].p)}</div><div class="dbody">${row(s,"STARTER",i)}${row(b,b&&s?(s.r-b.r>0?(s.r-b.r)+" behind":"even"):"",typeof BK==="function"?BK(i):-1)}
+      ${b?(playing?`<div class="fnote">Changes wait until your game is over.</div>`:`<button class="promo" data-promo="${i}">Start ${esc(b.n)} over ${esc(s.n)}</button>`):""}</div></div>` }
+  return `${back}<div class="dateline"><h2>Team page</h2><span>${esc(my)}</span></div><div class="fnote">${TP_NOTE[kind]}</div>
+    <div class="tppitch tp-${kind}">${on.join("")}</div>${det}${offRow}` }
+function teamPageBind(){ if(typeof document==="undefined")return;
+  document.querySelectorAll("[data-tpback]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; tpPick=null; render() });
+  document.querySelectorAll("[data-tpon]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.tpon; tpPick=tpPick===i?null:i; render() }) }
