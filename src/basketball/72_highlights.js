@@ -234,7 +234,20 @@ const HL_SPORT=(function(){
     const SET=SETS[pickBy(setW,seed)];
     // off the ball: men cut and relocate through the half-court (a slow figure of eight round their spot)
     const cutT=clkS;
-    let att=SET.map((p,i)=>{ const s=sway(i), cx=Math.sin(cutT*0.9+i*2.1+seed%7)*0.035, cy=Math.sin(cutT*1.8+i*1.3)*0.05; return [Math.min(0.95,p[0]+s[0]+cx),Math.max(0.03,Math.min(0.97,p[1]+s[1]+cy))] }), ball, held=true, lift=0, top="", end="", endInk=null;
+    // round 121 (Ian: "people are just moving around in circles in the same area of the court ... real players move all
+    // over the court"): engine 34 and on, each man off the ball runs a route of his own through the half-court for the
+    // possession (cuts to the rim, relocations to a corner or a wing, a pop to the elbow), from the possession's hash:
+    // he runs, stops, reads, runs again, each man to his own timing, never the same loop twice. Speed is held by the
+    // legs clamp below. Older seasons keep the drift they had.
+    const R34=typeof ENGINE_V!=="undefined"&&ENGINE_V>=34, SPOTS=[[0.92,0.06],[0.92,0.94],[0.79,0.12],[0.79,0.88],[0.69,0.28],[0.69,0.72],[0.66,0.5],[0.83,0.37],[0.83,0.63],[0.91,0.4],[0.91,0.6],[0.75,0.5],[0.87,0.2],[0.87,0.8]];
+    const route=i=>{ const rq=mulberry32((seed^Math.imul(i+1,0x9E3779B1))>>>0), n=2+Math.floor(rq()*2), W=[SET[i]];
+      for(let k=0;k<n;k++){ const c=W[W.length-1], near=SPOTS.map((q,z)=>[Math.hypot((q[0]-c[0])*28,(q[1]-c[1])*15),z]).filter(x=>x[0]>2).sort((a,b)=>a[0]-b[0]).slice(0,5); W.push(SPOTS[near[Math.floor(rq()*near.length)][1]]) }   // the next spot one of the five nearest: a cut, not a sprint across the floor
+      return {W,off:rq()*0.5,mv:0.55+rq()*0.25} };
+    const RT=R34?(pbDraw._rt&&pbDraw._rt.k===seed?pbDraw._rt.r:(pbDraw._rt={k:seed,r:[0,1,2,3,4].map(route)}).r):null;
+    const along=(i,uu)=>{ const r=RT[i], n=r.W.length-1, s0=Math.max(0,Math.min(0.9999,(uu-tb)/(1-tb)*(1+r.off)-r.off*0.5)); if(s0<=0)return r.W[0];
+      const k=Math.min(n-1,Math.floor(s0*n)), ph=s0*n-k, e=ph<r.mv?hlEase(ph/r.mv):1, a=r.W[k], b=r.W[k+1]; return [hlLerp(a[0],b[0],e),hlLerp(a[1],b[1],e)] };
+    let att=SET.map((p,i)=>{ const s=sway(i); if(R34){ const q=along(i,u); return [Math.min(0.95,q[0]+s[0]*0.4),Math.max(0.03,Math.min(0.97,q[1]+s[1]*0.4))] }
+      const cx=Math.sin(cutT*0.9+i*2.1+seed%7)*0.035, cy=Math.sin(cutT*1.8+i*1.3)*0.05; return [Math.min(0.95,p[0]+s[0]+cx),Math.max(0.03,Math.min(0.97,p[1]+s[1]+cy))] }), ball, held=true, lift=0, top="", end="", endInk=null;
     const defOf=(A,bi)=>A.map(([a,y],i)=>{ const dd=i===bi?0.3:0.22; return [hlLerp(a,RIM[0],dd),hlLerp(y,RIM[1],dd)] });
     const SH3=[[0.92,0.035],[0.77,0.14],[0.69,0.5],[0.77,0.86],[0.92,0.965]];
     const spotOf=(a,k)=>{ const z=pbSeed(d,pi,"sp"+k); return a.three?SH3[z%5]:z%5<3?[0.925,0.5+((z>>3)%7-3)*0.02]:[0.84,0.36+((z>>4)%5)*0.07] };
@@ -251,7 +264,9 @@ const HL_SPORT=(function(){
       const v=(u-tb)/(tw-tb)*passes.length, k=Math.min(passes.length-1,Math.floor(v)), ph=v-k, from=k?passes[k-1]:0, to=passes[k];
       const pS=PT?(tw-tb)*G/passes.length:1, fl=PT?Math.min(0.6,Math.max(0.35,Math.hypot((att[to][0]-att[from][0])*28,(att[to][1]-att[from][1])*15)/11+0.1)/pS):0.35;
       if(ph<fl){ const e=PT?ph/fl:hlEase(ph/fl), a=att[from], b=att[to]; ball=[hlLerp(a[0],b[0],e),hlLerp(a[1],b[1],e)]; held=false; holder=-1 }
-      else { holder=to; ball=[att[to][0]-0.012,att[to][1]] }
+      else { holder=to; if(R34){ const hp=(ph-fl)/Math.max(0.01,1-fl), dv=pbSeed(d,pi,"dr"+k)%3, depth=dv===0?0.13:dv===1?0.07:0.03, side=(pbSeed(d,pi,"ds"+k)%2?1:-1)*0.06;   // he puts it on the floor: a drive at the rim and a kick out, a probe, or a jab
+          const o=Math.sin(Math.min(1,hp)*Math.PI); att=att.slice(); att[to]=[Math.min(0.94,att[to][0]+depth*o),Math.max(0.05,Math.min(0.95,att[to][1]+side*o+(RIM[1]-att[to][1])*0.25*o))] }
+        ball=[att[to][0]-0.012,att[to][1]] }
       def=defOf(att,holder); top=`${clk} · ${aT} ball`;
     }else{ // the acts: shots, boards, the turnover, free throws
       const v=(u-tw)/(1-tw)*na, k=Math.min(na-1,Math.floor(v)), ph=v-k, a=acts[k], q=an[a.who], nm=surname(q);
@@ -269,6 +284,12 @@ const HL_SPORT=(function(){
         att[me]=[hlLerp(att[me][0],sp[0],e1),hlLerp(att[me][1],sp[1],e1)];
         def=defOf(att,me);
         if(ph<0.45){ holder=me; ball=[att[me][0]-0.012,att[me][1]] }
+        // round 121 (Ian: "I'm not sure we have blocks"): about one missed two in eight is blocked (the NBA's blocks, about
+        // five a side a game, against about forty missed twos), drawn by hash: the man guarding him gets a hand to it at the
+        // release and it goes away from the rim. The box score shares blocks out its own way, so the banner names the side
+        else if(ph<0.75&&R34&&a.t==="miss"&&!a.three&&pbSeed(d,pi,"blk"+k)%8===0){ const fl=(ph-0.45)/0.3; held=false; def=def.slice(); def[me]=[hlLerp(def[me][0],sp[0]+0.015,Math.min(1,fl*3)),hlLerp(def[me][1],sp[1],Math.min(1,fl*3))];
+          const out=[sp[0]-0.12,sp[1]+(sp[1]<0.5?-0.14:0.14)]; ball=fl<0.15?[sp[0]+0.01,sp[1]]:[hlLerp(sp[0],out[0],hlEase((fl-0.15)/0.85)),hlLerp(sp[1],out[1],hlEase((fl-0.15)/0.85))]; lift=(fl<0.15?fl/0.15:1-(fl-0.15)/0.85)*0.04*W;
+          end=fl>0.15?`Blocked! ${dT} get a hand to it`:""; endInk=kits[home?1:0].fill }
         else if(ph<0.75){ const fl=(ph-0.45)/0.3; held=false; const to=a.t==="make"?RIM:[RIM[0]-0.01,RIM[1]+0.03]; ball=[hlLerp(sp[0],to[0],hlEase(fl)),hlLerp(sp[1],to[1],hlEase(fl))]; lift=Math.sin(fl*Math.PI)*(a.three?0.09:0.06)*W }
         else if(a.t==="make"){ held=false; ball=RIM.slice(); if(home)hs+=a.pts; else as+=a.pts; if(a.and1&&ph>0.9){ if(a.ftm){ if(home)hs+=1; else as+=1 } } }
         else { const rbSide=a.reb==="off", rb=rbSide?att[a.rb]:def[a.rb], e2=hlEase((ph-0.75)/0.25);
