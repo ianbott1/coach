@@ -61,3 +61,32 @@ pattern.
      MLB play-by-play), and draw the rest.
    - Your call.
 3. **After soccer:** basketball next? It's the other sport built from possessions.
+
+## Progress (round 129, overnight; branch e42, not released)
+- **Engine 42 built.** Each five-minute stretch is now about 11 possessions, each a chain by named men: how it starts,
+  the passes up the pitch, and its end (a goal, a save, a miss, a ball won by a named man, or out). The stretch's rate
+  still sets the chance a chain ends in a goal, so results land where engine 41's did (measured: favourite 0.519 against
+  0.512, home 45.0% against 44.6%, goals 2.7 on both, 0.64 ms a match).
+- Shots and on target are now the real game's: 12.6 and 4.4 a side in the Premier League (engine 41 drew 7.0 and 2.4).
+- The box score comes from the chains: every shot is its shooter's and every assist the chain's last ball. The
+  commentary names the chain's shooter and keeper.
+- The read's crosses, long balls and balls won high are counted off the chains, so what the read says is what happened.
+- The full match plays the chains: each pass goes to the man the chain names, standing where he stands; a lost ball goes
+  to the man who won it. A goal's clip shows the chain's assist. Kept games carry the chains packed, so Rewatch plays the
+  same ones.
+- Not yet: attributes per man in each contest (engine 44); extra time and red cards in the chains.
+
+## Basketball, next (plan)
+Basketball already plays possessions (about 100 a side), but they're anonymous: each one is a team shooting, and the box
+score is shared out afterwards.
+1. **Names on every possession.** The five on the floor come in with the game (as soccer's team sheet does). Each
+   possession's shooter by usage, its pass by assist share, its rebound by the floor's rebounders, its turnover and steal
+   by who has the ball and who guards him. The expected numbers stay exactly where they are; the box score comes from
+   the possessions.
+2. **The watch view plays them.** Basketball's full match already shows every possession; it switches to the men the
+   engine named.
+3. **About 24 attributes, each tied to an action:** inside finishing, mid-range, three, free throws, passing, ball
+   handling, off-ball movement, offensive and defensive rebounding, perimeter and interior defence, steals, blocks, help
+   defence, speed, strength, vertical, stamina, and decision-making. Real players are shaped from their own seasons in
+   the data the game already carries (points, rebounds, assists, steals, blocks, threes, shots, free throws, turnovers
+   and fouls per minute, 2020-21 on). Generated players are drawn.
