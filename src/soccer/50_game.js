@@ -60,8 +60,18 @@ const SC12=Object.assign({a:+(SC12_ENV("SC12_A")||2.5), g:+(SC12_ENV("SC12_G")||
     SC12_ENV("SC12_PW")?JSON.parse(SC12_ENV("SC12_PW")):{})});
 const SC_SHK=["fin","pas","pac","tck","hed","sta","pos","han"];
 function scV12(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=12 }
-function scShapeOf(R,H){ const T={}; SC_SHK.forEach(k=>T[k]=0); if(!R||typeof attrOf!=="function")return T;
-  const add=(p,m)=>{ if(!p||!(m>0))return; const A=attrOf(p); if(!A)return; const W=ATTRS.w[attrGrp(p)]||{}; SC_SHK.forEach(k=>{ if(A[k]!=null&&W[k])T[k]+=m*W[k]*(A[k]-p.r) }) };
+/* engine 43: the 24 fold into the eight team terms (each term's worth per point as measured on engine 12), so a point of
+   any attribute is worth what a point of its term is, and the plan tables (SC12_FIT) hold: making chances (Passing:
+   passing, vision, first touch, crossing, set pieces, the keeper's distribution; Pace: pace, dribbling, part of
+   strength), stopping them (Tackling: tackling, marking, work rate, part of strength; Positioning: positioning,
+   anticipation), Heading, Finishing (finishing, long shots, composure), the keeper's Handling (handling, reflexes,
+   one-on-ones, command, his composure), Stamina. The chains' contests then decide who, inside those totals. */
+const SC43_FOLD={pas:"pas",vis:"pas",fto:"pas",crs:"pas",set:"pas",dis:"pas",pac:"pac",dri:"pac",str:["pac",0.4,"tck",0.6],tck:"tck",mrk:"tck",wrk:"tck",
+  pos:"pos",ant:"pos",hed:"hed",fin:"fin",lsh:"fin",cmp:"fin",han:"han",ref:"han",ooo:"han",cmd:"han",sta:"sta"};
+function scShapeOf(R,H){ const T={}; SC_SHK.forEach(k=>T[k]=0); if(!R||typeof attrOf!=="function")return T; const F43=typeof scV43==="function"&&scV43();
+  const add=(p,m)=>{ if(!p||!(m>0))return; const A=attrOf(p); if(!A)return; const g=attrGrp(p), W=ATTRS.w[g]||{};
+    if(F43){ for(const k in W){ if(A[k]==null||!W[k])continue; let to=SC43_FOLD[k]; if(g==="GK"&&k==="cmp")to="han"; if(!to)continue; const v=m*W[k]*(A[k]-p.r); if(Array.isArray(to)){ T[to[0]]+=v*to[1]; T[to[2]]+=v*to[3] } else T[to]+=v } return }
+    SC_SHK.forEach(k=>{ if(A[k]!=null&&W[k])T[k]+=m*W[k]*(A[k]-p.r) }) };
   POS.forEach((P,i)=>{ const hs=H&&H.has(i), hb=H&&H.has(BK(i));
     const w=posW(P); if(hs)add(hb?null:R[BK(i)],w); else { add(R[i],w*(1-P.bench)); if(!hb)add(R[BK(i)],w*P.bench) } });
   SC_SHK.forEach(k=>T[k]=Math.round(T[k]*1000)/1000); return T }
@@ -337,6 +347,60 @@ function scV42(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=SC42_V }
    those fouls, its man named (e.nm), and a red the booked man's second yellow. */
 const SC43_V=43, SC43={foul:0.64, corner:0.25, off:0.125, fouler:{GK:0,CB:26,FB:20,CM:36,W:11,ST:7}};
 function scV43(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=SC43_V }
+/* engine 43, the contests. Each man's attributes against his rating, each weighed by its weight in his rating (so a
+   man's weighted leans sum to nothing: a lean changes what he is good at, not how good he is), are shared out among
+   the chains' contests, and a point of the team's term for any attribute is worth about the same (measured: worth.js):
+   - make: a move's chance of a shot, its men's passing, vision, first touch, dribbling, pace, crossing, strength and
+     composure (the first man's set pieces on a free kick, the keeper's distribution on his own restart) against the
+     men who mark them (the opposite unit): tackling, marking, positioning, anticipation, pace, strength, heading,
+     work rate (the keeper's command);
+   - shot: the shooter's finishing (in the box), long shots (from distance) or heading (a header), and composure,
+     against the keeper's reflexes, handling, one-on-ones, command and positioning.
+   Stamina stays the legs' (team-wide, as before); Aggression weighs nothing in a rating and makes fouls and cards.
+   The plan still decides how much each kind counts (SC12.pw: keeping it, passing; sitting deep, pace and shape). */
+const SC43K={make:{pas:1,vis:1,fto:1,dri:1,pac:0.6,crs:1,str:0.4,cmp:0.4,set:1,dis:1},
+  mark:{tck:1,mrk:1,pos:1,ant:1,pac:0.4,str:0.6,hed:0.5,wrk:1,cmd:0.5},
+  shot:{fin:1,lsh:1,hed:0.5,cmp:0.6}, keep:{ref:1,han:1,ooo:1,cmd:0.5,pos:1},
+  pw:{pas:"pas",vis:"pas",fto:"pas",dri:"pac",pac:"pac",tck:"tck",mrk:"tck",str:"tck",pos:"pos",ant:"pos"}};
+const SC43_E=k=>(typeof process!=="undefined"&&process.env&&process.env[k]);
+const SC43C=Object.assign({make:0.25,mark:0.25,shot:0.3,keep:0.3,agg:0.035,g:1}, SC43_E("SC43C")?JSON.parse(SC43_E("SC43C")):{});
+// what a side's men score on average this stretch (the contests are against it, so the team terms keep the totals):
+// the make and mark scores of the men on (outfield), the shooters' (as chosen: by unit share and finishing lean, the
+// kinds of shot mixed), the keeper's over the kinds of shot. Kept on the side until its men change
+function sc43Exp(st,XI,sd,od,md,mo){ const X=st.S[sd], O=st.S[od], Q=XI[sd], QO=XI[od], F=SC43F;
+  // the men a chain would pick in unit u (as sc42Man: a 3-5-2's wide play through its wing-backs, else midfield)
+  const uMen=(Y,u)=>{ let J=sc43On(Y,u); if((!J||!J.length)&&u===4)J=sc43On(Y,2); if(!J||!J.length)J=sc43On(Y,3); return J||[] };
+  const avg=(Y,QQ,u,f)=>{ const J=uMen(Y,u); return J.length?J.reduce((t,j)=>t+f(sc43L(QQ,u,j)),0)/J.length:0 };
+  let a=0, d=0; for(let u=0;u<6;u++){ a+=SC43_UA[u]*avg(X,Q,u,L=>sc43Score(L,SC43K.make,md)-((L&&L.set)||0)-((L&&L.dis)||0)); d+=SC43_UA[u]*avg(O,QO,SC43_MARK[u],L=>sc43Score(L,SC43K.mark,mo)) }
+  // the first man's set pieces on a free kick (one move in eight, a defender, midfielder or wide man) and the keeper's distribution on his restarts (one in four), a touch in three
+  a+=(0.12*(avg(X,Q,2,L=>(L&&L.set)||0)+avg(X,Q,3,L=>(L&&L.set)||0)+avg(X,Q,4,L=>(L&&L.set)||0))/3+0.25*avg(X,Q,0,L=>(L&&L.dis)||0))*0.391;   // (the first man's share of a move's average)
+  // the shot as it is taken (sc42Stretch): a centre-back's a header; anyone else's a header off a wide man's cross two
+  // times in five, else from distance about one in three for a full back, midfielder or wide man, else in the box;
+  // a header carries the crosser's crossing
+  const AW=SC42.ast, at=Object.keys(AW).reduce((t,k)=>t+AW[k],0), pw=((AW.FB||0)+(AW.W||0))/at;
+  const crsOf=uu=>avg(X,Q,uu,L=>(L&&L.crs)||0), cAny=Object.keys(AW).reduce((t,k)=>t+AW[k]/at*crsOf(SC_UNIT[k]),0), cWide=pw?((AW.FB||0)*crsOf(2)+(AW.W||0)*crsOf(4))/at/pw:0;
+  const sc=(L,u)=>{ if(!L)return 0; const ph=u===1?1:pw*0.4, pd=u>=2&&u<=4?(1-ph)*0.35:0, pb=1-ph-pd;
+    return F.cmp*(L.cmp||0)*SC43K.shot.cmp+pb*F.fin*(L.fin||0)+pd*F.lsh*(L.lsh||0)+ph*F.hed*(L.hed||0)*SC43K.shot.hed+F.crs*(u===1?cAny:pw*0.4*cWide) };
+  const Wu=sc42ShotW(X,Q); let tw=0, ts=0; for(const k in Wu){ const u=SC_UNIT[k], J=(sc43On(X,u)||[]).map(j=>Q.u[u].m.find(m=>m.j===j)).filter(Boolean), tf=J.reduce((t,m)=>t+(m.f||1),0); if(!tf)continue;
+    J.forEach(m=>{ const w=Wu[k]*(m.f||1)/tf; tw+=w; ts+=w*sc(sc43L(Q,u,m.j),u) }) }
+  let ph=0, pd=0; for(const k in Wu){ const u=SC_UNIT[k]; if(!(sc43On(X,u)||[]).length)continue; const w=Wu[k]/Object.values(Wu).reduce((x,y)=>x+y,0), h=u===1?1:pw*0.4; ph+=w*h; pd+=w*(u>=2&&u<=4?(1-h)*0.35:0) }
+  const K=(sc43On(O,0)||[])[0], G=K!=null?sc43L(QO,0,K):null, pb=1-ph-pd, g=G?F.gpos*(G.pos||0)+pb*(F.ref*(G.ref||0)+0.5*F.ooo*(G.ooo||0))+pd*(F.han*(G.han||0)+0.3*F.ref*(G.ref||0))+ph*(F.cmd*(G.cmd||0)+0.5*F.ref*(G.ref||0)):0;
+  return {a:a,d:d,s:tw?ts/tw:0,g:g} }
+// a man's weighted leans (rating points x his rating's weight for each); a keeper's positioning is a keeper's
+function sc43LeanOf(p){ const A=typeof attrOf==="function"?attrOf(p):null; if(!A)return null; const g=attrGrp(p), W=ATTRS.w[g]||{}, o={};
+  for(const k in W){ if(A[k]==null)continue; o[k]=Math.round(W[k]*(A[k]-p.r)*1000)/1000 } o.agg=A.agg!=null?Math.round((A.agg-p.r)*10)/10:0; if(g==="GK")o.gk=1; return o }
+// a contest's score for one man: his weighted leans in the contest's keys (the plan's weight on each)
+const SC43_CO={};   // each contest's keys and weights for a plan, worked out once
+function sc43Co(K,mode,nm){ const M=SC43_CO[mode]||(SC43_CO[mode]={}); let c=M[nm]; if(c)return c; c=[]; for(const k in K){ const pk=SC43K.pw[k]; c.push(k,K[k]*(SC43F[k]||1)*(pk&&SC12.pw[mode]&&SC12.pw[mode][pk]||1)) } return M[nm]=c }
+function sc43Score(L,K,mode){ if(!L)return 0; const mk=K===SC43K.mark, c=sc43Co(K,mode,mk?"mark":"make"); let z=0;
+  for(let i=0;i<c.length;i+=2){ const k=c[i], v=L[k]; if(!v||k==="pos"&&mk===!!L.gk)continue; z+=v*c[i+1] } return z }
+function sc43Agg(Q,j){ const L=sc43L(Q,0,j); return L&&L.agg||0 }
+// a side's mean Aggression (rating points over the men's ratings): its fouls and bookings go up by SC43C.agg a point
+function sc43AggF(Y,Q){ if(!Q||!Q.u)return 1; let t=0, n=0; for(let u=0;u<6;u++)(sc43On(Y,u)||[]).forEach(j=>{ t+=sc43Agg(Q,j); n++ }); return n?Math.exp(SC43C.agg*t/n):1 }
+function sc43L(Q,u,j){ let C=Q.__L; if(!C){ C={}; Q.u.forEach(U=>U.m.forEach(x=>{ if(x.L)C[x.j]=x.L })); Object.defineProperty(Q,"__L",{value:C,enumerable:false,configurable:true}) } return C[j]||null }   // (a man's leans by his roster index, kept on the sheet)
+const SC43_DBG=!!SC43_E("SC43DBG"), SC43_MARK=[5,5,4,3,2,1], SC43_UA=[0.097,0.035,0.202,0.524,0.113,0.029];   // each unit's share of a move's average (measured, 300 matches): the averages the contests are against
+// each attribute's own factor in its contests, measured so a point of each team term is worth the same (worth.js)
+const SC43F=Object.assign({fin:1,lsh:1,hed:1,cmp:1,crs:1,ref:1,han:1,ooo:1,cmd:1,gpos:1,pas:1,vis:1,fto:1,dri:1,pac:1,str:1,set:1,dis:1,tck:1,mrk:1,pos:1,ant:1,wrk:1}, SC43_E("SC43F")?JSON.parse(SC43_E("SC43F")):{});   // who marks a man of unit u: GK, CB -> their strikers; FB -> wide men; CM -> CM; W -> FB; ST -> CB
 // the men of unit u a chain can use: not the man sent off (engine 43)
 function sc43On(X,u){ const J=X.on[u]; return J&&X.offJ!=null&&scV43()?J.filter(j=>j!==X.offJ):J }
 const SC42={poss:+((typeof process!=="undefined"&&process.env&&process.env.SC42_POSS)||11.2),   // possessions a stretch (~200 a match)
@@ -372,7 +436,9 @@ const SC42_O={g:"g",v:"v",x:"x",t:"t",out:"o"}, SC42_OI={g:"g",v:"v",x:"x",t:"t"
 function sc42Pack(ch){ return ch.map(c=>(c.sd==="home"?0:1)+SC42_O[c.o]+(c.cr?"c":"")+(c.lb?"l":"")+(c.hi?"h":"")+(c.fo?"f":"")+(c.co?"n":"")+(c.of?"s":"")+(c.bk?"y":"")+":"+c.m+":"+c.a.map(z=>z[0]+"."+z[1]+"."+z[2]).join(",")).join(";") }
 function sc42Unpack(s){ if(!s)return null; return String(s).split(";").map(t=>{ const [h,m,a]=t.split(":"); return {sd:h[0]==="0"?"home":"away",o:SC42_OI[h[1]],cr:h.indexOf("c",2)>0?1:0,lb:h.indexOf("l",2)>0?1:0,hi:h.indexOf("h",2)>0?1:0,fo:h.indexOf("f",2)>0?1:0,co:h.indexOf("n",2)>0?1:0,of:h.indexOf("s",2)>0?1:0,bk:h.indexOf("y",2)>0?1:0,m:+m,
   a:a?a.split(",").map(z=>{ const q=z.split("."); return [+q[0],+q[1],q[2]] }):[]} }) }
-function sc42Stretch(rng,s,st,XI,lam,fin,ev){
+function sc42Stretch(rng,s,st,XI,lam,fin,ev){ const C43=scV43()&&XI&&XI.home&&XI.home.u&&XI.home.u[0].m[0]&&XI.home.u[0].m[0].L!==undefined;
+  // engine 43: each side's averages, once a stretch (again after a man is sent off)
+  const md43=sd=>(st.m43&&st.m43[sd])||"balanced", E43={}; if(C43){ E43.home=sc43Exp(st,XI,"home","away",md43("home"),md43("away")); E43.away=sc43Exp(st,XI,"away","home",md43("away"),md43("home")); st.__E43=()=>{ E43.home=sc43Exp(st,XI,"home","away",md43("home"),md43("away")); E43.away=sc43Exp(st,XI,"away","home",md43("away"),md43("home")) } }
   const L=lam.home+lam.away, shH=Math.max(0.2,Math.min(0.8,0.5+SC42.tilt*(L>0?(lam.home-lam.away)/L:0)));
   const n=Math.floor(SC42.poss)+(rng.r()<SC42.poss%1?1:0), t0=s*5, out={home:0,away:0}, pos={home:0,away:0}, ch=[];
   for(let i=0;i<n;i++){
@@ -386,14 +452,30 @@ function sc42Stretch(rng,s,st,XI,lam,fin,ev){
     if(first)a.push([first.u,first.j,"p",first.n]);
     const nP=1+Math.floor(-Math.log(1-rng.r()*0.999)*1.6);   // passes: one, often three or four
     for(let k=0;k<nP;k++){ const mm=sc42Man(rng,X,Q,[1,2,3,3,4,4,5][Math.min(6,1+k+rng.int(3))]); if(mm)a.push([mm.u,mm.j,"p",mm.n]) }
+    // engine 43: the move's men against the men who mark them: its chance of a shot (goals with it, the rest the shot's own)
+    let M43=1; if(C43){ const md=(st.m43&&st.m43[sd])||"balanced", mo=(st.m43&&st.m43[od])||"balanced"; let za=0, zd=0, n=0;
+      for(let q=0;q<a.length;q++){ const z=a[q], L=sc43L(Q,z[0],z[1]); let v=sc43Score(L,SC43K.make,md);   // (set pieces and distribution: only the first man's, on his own restart)
+        if(L&&q>0)v-=(L.set||0)+(L.dis||0); else if(L&&q===0){ if(st0!=="fk")v-=(L.set||0); if(st0!=="gk"&&st0!=="keeper")v-=(L.dis||0) }
+        za+=v; n++; const dm=sc42Man(rng,O,QO,SC43_MARK[z[0]]); if(dm)zd+=sc43Score(sc43L(QO,dm.u,dm.j),SC43K.mark,mo) }
+      if(n){ za/=n; zd/=n } const E=E43[sd]; M43=Math.max(0.3,Math.min(3,1+SC43C.make*(za-E.a)-SC43C.mark*(zd-E.d)));   // against what the side's men make on average: who, not how many
+    }
     const x=rng.r(); let o;
-    if(x<pS){ o=x<pG?"g":x<pT?"v":"x";
+    if(x<(C43?Math.min(0.95,pS*M43):pS)){ o=C43?"s":x<pG?"g":x<pT?"v":"x";
       const su=SC_UNIT[sc42Unit(rng,sc42ShotW(X,Q))], sh=sc42Shooter(rng,X,Q,su);
       // the last ball: a man of another unit's (or the same unit's other man), an assist on a goal three times in four
       let as=null; if(o!=="g"||rng.r()<SC42.assisted){ for(let t=0;t<4&&!as;t++){ const am=sc42Man(rng,X,Q,SC_UNIT[sc42Unit(rng,SC42.ast)]); if(am&&sh&&am.j!==sh.j)as=am } }
       if(as)a.push([as.u,as.j,"a",as.n]);
       if(sh)a.push([sh.u,sh.j,"s",sh.n]);
       const keeper=sc42Man(rng,O,QO,0);
+      // engine 43: the shot, his finishing (or long shots, or heading off a cross) and composure against their keeper
+      if(C43){ const L=sh?sc43L(Q,sh.u,sh.j):null, G=keeper?sc43L(QO,0,keeper.j):null, wide=as&&(as.u===2||as.u===4);
+        const ty=sh&&sh.u===1||wide&&rng.r()<0.4?"head":sh&&sh.u>=2&&sh.u<=4&&rng.r()<0.35?"dist":"box", F=SC43F;
+        let za=0, zg=0; if(L){ za=F.cmp*(L.cmp||0)*SC43K.shot.cmp+(ty==="box"?F.fin*(L.fin||0):ty==="dist"?F.lsh*(L.lsh||0):F.hed*(L.hed||0)*SC43K.shot.hed); if(ty==="head"&&as){ const AL=sc43L(Q,as.u,as.j); if(AL)za+=F.crs*(AL.crs||0) } }
+        if(G){ zg=F.gpos*(G.pos||0)+(ty==="box"?F.ref*(G.ref||0)+0.5*F.ooo*(G.ooo||0):ty==="dist"?F.han*(G.han||0)+0.3*F.ref*(G.ref||0):F.cmd*(G.cmd||0)+0.5*F.ref*(G.ref||0)) }
+        const E=E43[sd], pg=Math.min(0.95,pG/pS*Math.max(0.3,Math.min(3,1+SC43C.shot*(za-E.s)-SC43C.keep*(zg-E.g)))*SC43C.g);
+        if(SC43_DBG){ const D=globalThis.__s43=globalThis.__s43||{}, k=sd+(sh?sh.u:"x"), d=D[k]=D[k]||{n:0,za:0,es:0,q:0}; d.n++; d.za+=za; d.es+=E.s; d.q+=Math.max(0.3,Math.min(3,1+SC43C.shot*(za-E.s)-SC43C.keep*(zg-E.g))) }
+        o=rng.r()<pg?"g":rng.r()<(pT-pG)/Math.max(1e-9,pS-pG)?"v":"x";
+        if(o==="g"&&as&&!(rng.r()<SC42.assisted)){ a.splice(a.findIndex(z=>z[2]==="a"),1); as=null } }   // a goal's last ball three times in four, as before
       if(o==="g"){ out[sd]++; ev.push({m:m,side:sd,k:"goal",u:rng.int(100),nm:sh?sh.n:undefined,un:sh?POS[sh.u].p:undefined,as:as&&o==="g"?as.n:undefined}) }
       else if(keeper&&o==="v")a.push([keeper.u,keeper.j,"v",keeper.n]);
     } else { o=rng.r()<0.62?"t":"out";   // lost: a tackle or an interception, or the ball out
@@ -417,19 +499,23 @@ function sc42Stretch(rng,s,st,XI,lam,fin,ev){
   // engine 43: fouls won and offsides on a side's lost moves (not one won high), corners on its moves out, each foul by a
   // named man of theirs
   if(scV43())["home","away"].forEach(sd=>{ const od=sd==="home"?"away":"home", lost=ch.filter(c=>c.sd===sd&&c.o==="t"&&!c.hi&&!c.bk), outs=ch.filter(c=>c.sd===sd&&c.o==="out");
-    const pf=Math.min(0.95,SC43.foul/Math.max(1,lost.length)), po=Math.min(0.95,SC43.off/Math.max(1,lost.length)), pk=Math.min(0.95,SC43.corner/Math.max(1,outs.length));
+    const pf=Math.min(0.95,SC43.foul*(C43?sc43AggF(st.S[od],XI[od]):1)/Math.max(1,lost.length)), po=Math.min(0.95,SC43.off/Math.max(1,lost.length)), pk=Math.min(0.95,SC43.corner/Math.max(1,outs.length));
     lost.forEach(c=>{ const x=rng.r(); if(x<pf){ c.fo=1; sc43Foul(rng,st.S[od],XI[od],c) } else if(x<pf+po)c.of=1 });
     outs.forEach(c=>{ if(rng.r()<pk)c.co=1 }) });
   return {h:out.home,a:out.away,ch:ch,share:pos.home/Math.max(1,pos.home+pos.away),T:T} }
 // the man who fouls on a chain: one of theirs on, by unit (a defence's and midfield's most); the ball winner's entry
 // gives way to the foul
 function sc43Foul(rng,O,QO,c,notJ){ let f=null; for(let t=0;t<8&&!f;t++){ const x=sc42Man(rng,O,QO,SC_UNIT[sc42Unit(rng,SC43.fouler)]); if(x&&!(notJ&&notJ.has(x.j)))f=x }
+  // engine 43: Aggression. Of him and another man who might have gone in, the harder man more often
+  if(f&&scV43()&&QO&&QO.u){ const y=sc42Man(rng,O,QO,SC_UNIT[sc42Unit(rng,SC43.fouler)]), af=sc43Agg(QO,f.j), ay=y?sc43Agg(QO,y.j):0;
+    if(y&&y.j!==f.j&&!(notJ&&notJ.has(y.j))&&rng.r()<1/(1+Math.exp(-SC43C.agg*2*(ay-af))))f=y }
   if(c){ const w=c.a.findIndex(z=>z[2]==="w"); if(w>=0)c.a.splice(w,1); if(f)c.a.push([f.u,f.j,"f",f.n]) } return f }
 // a booking (engine 43) for side cd on chain c (one of the other side's moves it ended): a yellow to the man who fouled,
 // a red to the booked man, who leaves the chains from here
 function sc43Card(rng,st,XI,cd,c,K,ev,mEnd){ K.done=1; const X=st.S[cd], t0=c?c.m:mEnd!=null?mEnd:null;
   if(K.red){ const j=X.bookedJ, U=XI[cd].u[K.bu], mm=U?U.m.find(x=>x.j===j):null; X.red=true; X.booked=0; X.offJ=j; X.bookedJ=null;
     if(X.on[K.bu])X.on[K.bu]=X.on[K.bu].filter(q=>q!==j);   // off the pitch: no chain, and no change can take him off
+    if(st.__E43)st.__E43();
     if(c){ c.fo=1; c.bk=1; c.of=0; const w=c.a.findIndex(z=>z[2]==="w"); if(w>=0)c.a.splice(w,1); c.a.push([K.bu,j,"f",mm?mm.n:undefined]) }
     ev.push({m:t0!=null?t0:st.seg*5+1,side:cd,k:"red",nm:mm?mm.n:undefined,j:j}); return }
   // a yellow: a man not booked yet (one with no move to hang it on is still named)
@@ -585,9 +671,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     let gH,gA,ch42=null;
     // engine 43: this stretch's bookings, decided first (as before, a press and a chase make more; a booked defender can
     // see a second) and made inside the stretch on a move of theirs that we lose, so a man sent off plays no chain after
-    if(C42&&scV43()){ const K={}; ["home","away"].forEach(sd=>{ const X=st.S[sd], md=m[sd], p=SC.yellow*(X.app==="press"?1.35:1)*(md==="push"?1.3:1)*(lead(sd)<0?1.1:1);
+    if(C42&&scV43()){ const K={}; ["home","away"].forEach(sd=>{ const X=st.S[sd], md=m[sd], p=SC.yellow*(X.app==="press"?1.35:1)*(md==="push"?1.3:1)*(lead(sd)<0?1.1:1)*(XI[sd]&&XI[sd].u[0].m[0]&&XI[sd].u[0].m[0].L?sc43AggF(X,XI[sd]):1);
         if(rng.r()<p){ const bu=X.bookedJ==null?-1:X.on.findIndex(J=>J&&J.indexOf(X.bookedJ)>=0);   // (a booked man taken off sees no second)
           const red=!!(X.booked&&!X.red&&bu>=0&&rng.r()<0.42); K[sd]={red:red,bu:bu,at:rng.r()*(red?0.6:1)} } }); st.c43=K }
+    if(C42)st.m43=m;
     if(C42){ const r=sc42Stretch(rng,s,st,XI,{home:lamH,away:lamA},{home:fH,away:fA},ev); gH=r.h; gA=r.a; ch42=r; st.h+=gH; st.a+=gA;
       // shots and the chances the commentary calls, from the chains: every shot a shot, every save on target
       ["home","away"].forEach(sd=>{ const X=st.S[sd], C=r.ch.filter(c=>c.sd===sd), shots=C.filter(c=>c.o!=="t"&&c.o!=="out").length, sot=C.filter(c=>c.o==="g"||c.o==="v").length;
