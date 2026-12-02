@@ -536,6 +536,40 @@ Round 111: watching (no engine change: engine 24, the sims' files untouched; Ian
   bs-call-hold, sc-subs-taps, runplay-sync, live-stats, pbp-feed, pb-rescale, all pass. runplay-sync now cuts a stretch
   every so often so its samples reach scoring (at the new pace soccer's 45 s saw only 0-0) and needs two scores seen.
 
+Round 127: the real league under invented names, baseball (ENGINE_NOW 40; REAL_DATA.eng 40).
+- Data: sportsdataverse/baseballr-data, MLB's own feed: every regular-season plate appearance and runner's move 2021-2026
+  (mlb/pbp, mlb/schedule), summed into seasons (AB, H, HR, RBI, R, BB, SB; GS, IP, ER, K, BB, W, L, SV). Wins, losses and
+  saves are worked out from the score in the order of play: the pitchers in when the winners took the lead they kept (a
+  starter needs five innings, else the reliever who went longest), and the man who finished a win from a lead of three or
+  less (or three innings). Checked against 2025: home runs Raleigh 60, Schwarber 56, Ohtani 55; steals Caballero 49;
+  strikeouts Crochet 255, Skubal 241, Webb 224; wins Fried 19, Crochet 18, Rodon 18 (all as real); saves Estevez 41 (42),
+  Suarez 38 (40), Munoz 37 (38). Fielding positions from baseballr's 2025-2026 fielding files (outs above average by
+  position, catcher framing) and Retrosheet's 2024-2025 starts; birth dates and countries from Retrosheet's biofile; ids
+  across MLBAM and Retrosheet from the Chadwick register. tools/real/mlb.py.
+- A man's club is the club of his last 2026 game (moves since the season ended are not in). A two-way man bats (Ohtani:
+  a slot is one job). How good: hitters OPS against each season's league by plate appearances; pitchers runs allowed and
+  strikeouts less walks per batter against the league, by innings; this season, last, half the one before. The rotation:
+  the best three starters in the starters' slots, the fourth and fifth and the long man behind them; the closer (most
+  saves) and the best reliever left behind him. The six relievers kept beside the roster (u.pen) stay generated.
+- Measured: see below (calibration and baseball's own tests, engine 40 against 39).
+
+Round 126: the real league under invented names, soccer's Premier League (ENGINE_NOW 39; REAL_DATA.eng 39).
+- Data: vaastav/Fantasy-Premier-League (every Premier League man by season 2021-22 to 2026-27, his FPL code the same every
+  season: birth date, price, minutes, goals, assists, clean sheets, saves, conceded, creativity, threat, clearances and
+  blocks from 2025-26). FPL gives nationality as a region number with no table: matched by name and birth date to
+  Transfermarkt's squads (worldfootballR_data, to 2022), each region takes the country most of its men have (44 placed).
+  The twenty are real; the pyramid below stays generated (no public current squads for it here).
+- Units: a defender who creates a lot for the clearing he does is a full-back (Robertson 24.6 creativity to 3.3 clearances
+  a game; van Dijk 5.7 to 8.7), otherwise a centre-back; a midfielder who threatens and defends little is a wide man; a
+  forward who creates more than he shoots plays wide. How good: his price (the market's read) 0.55, points per 90
+  steadied by minutes 0.25, minutes 0.2.
+- Core: ratings and club strengths are reassigned only among the clubs the data covers (no change for leagues the data
+  covers whole). No invented name is a real player's: each league's data carries its real names past and present and a
+  short list of the sport's greats, hashed (REAL_DATA.avoid, strHash after realFold; tools/real/common.py); a hit is drawn
+  again, and a surname changed to keep a roster distinct is checked too, from the man's own country's surnames.
+  ("Hugo Sanchez" came out as Arsenal's keeper before it.)
+- Measured: epl-rules (the whole pyramid, 4 seasons) identical on 38 and 39.
+
 Round 125: the real game under invented names, college basketball and college football (ENGINE_NOW 38; REAL_DATA.eng 38).
 - Data. College basketball: sportsdataverse-data (ESPN) 2026-27 rosters and season stats 2023-24 to 2026-27 (all 365
   schools matched: by name and nickname, 27 by alias). College football: cfbfastR-data 2026 rosters and play-by-play

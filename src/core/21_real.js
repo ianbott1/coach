@@ -61,11 +61,20 @@ function realRosters(u){ if(!realOn(u))return false;
     // no surname twice: the real men first, so a generated man is the one renamed (a real man's name is the same in every
     // career); a repeat renamed from his own country's names where the league has them
     const ord=R.filter(p=>p&&p.rid).sort((a,b)=>a.rid<b.rid?-1:a.rid>b.rid?1:0).concat(R.filter(p=>p&&!p.rid));   // real men in id order: a clash between two resolves the same way in every career
-    if(typeof natOn==='function'&&natOn()&&typeof natDistinct==='function')natDistinct(ord); distinctSurnames(ord);
-    // a surname changed there can land on a real man's name: another surname from the wide list, by hash, kept distinct
-    const pool=(typeof widePool==="function"&&widePool())||[], seen=new Set(R.filter(Boolean).map(p=>p.n.slice(p.n.indexOf(" ")+1)));
-    ord.forEach(p=>{ if(!p.rid||!realTaken(p.n)||!pool.length)return; const f=p.n.slice(0,p.n.indexOf(" ")+1), h=strHash(p.rid);
-      for(let k=0;k<pool.length;k++){ const l=pool[(h+k)%pool.length]; if(!seen.has(l)&&!realTaken(f+l)){ seen.add(l); p.n=f+l; break } } }) });
+    // his surnames to choose from: his country's (the first name's pool, where the league has names by origin), else
+    // the wide list
+    const NO=typeof natOn==='function'&&natOn(), wide=(typeof widePool==="function"&&widePool())||[];
+    const surOf=p=>{ if(NO&&p.rid){ const f=p.n.slice(0,p.n.indexOf(" ")), F=natIdx().f[f], MP=natMixPools(), K=F?[...F].filter(k=>MP.has(k)&&NAT_POOLS[k]).sort():[]; if(K.length)return NAT_POOLS[K[0]].l } return wide };
+    if(NO&&typeof natDistinct==='function')natDistinct(ord);
+    // no surname twice: a real man's repeat from his own country's surnames, by hash (the generated men as before)
+    { const seen=new Set(); ord.forEach(p=>{ let l=p.n.slice(p.n.indexOf(" ")+1);
+        if(seen.has(l)&&p.rid){ const S=surOf(p), f=p.n.slice(0,p.n.indexOf(" ")+1), h=strHash(p.rid); for(let k=0;k<S.length&&(seen.has(l)||realTaken(f+l));k++)l=S[(h+k)%S.length]; p.n=f+l }
+        seen.add(l) }) }
+    distinctSurnames(ord);
+    // a surname changed there can land on a real man's name: another of his surnames, by hash, kept distinct
+    const seen=new Set(R.filter(Boolean).map(p=>p.n.slice(p.n.indexOf(" ")+1)));
+    ord.forEach(p=>{ if(!p.rid||!realTaken(p.n))return; const S=surOf(p); if(!S.length)return; const f=p.n.slice(0,p.n.indexOf(" ")+1), h=strHash(p.rid);
+      for(let k=0;k<S.length;k++){ const l=S[(h+k)%S.length]; if(!seen.has(l)&&!realTaken(f+l)){ seen.add(l); p.n=f+l; break } } }) });
   // the generated men left at each spot (a club without enough real men there) take the ratings left over, in their own
   // order, so each spot carries exactly the generated league's ratings
   Object.keys(pool).forEach(k=>{ const a=pool[k], used=Math.min((rk[k]||[]).length,a.length), rest=a.slice(used), G=[], P=tier?Math.floor(k/16):+k, d=tier?k%16:-1;

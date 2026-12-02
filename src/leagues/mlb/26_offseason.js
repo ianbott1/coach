@@ -119,6 +119,9 @@ function nflRoster(rng,programElo){
   if(pay>NFL_CAP*0.94){const f=NFL_CAP*0.94/pay; r.forEach(p=>p.k.sal=Math.round(p.k.sal*f*10)/10)}
   return natOn()?bsNatDistinct(r):distinctSurnames(r);   // round 49: no surname twice on a new roster (core 21_names); round 118: from his country's names
 }
+/* round 127: the real league's men (core 21_real): his ask at his real rating, and nobody over the cap */
+function REAL_K(p,pos,age){ return Object.assign({},p.k,{sal:nflAsk(p.r,pos,age)}) }
+function REAL_FIT(r){ const pay=payroll(r); if(pay>NFL_CAP*0.94){ const f=NFL_CAP*0.94/pay; r.forEach(p=>{ if(p&&p.k)p.k.sal=Math.round(p.k.sal*f*10)/10 }) } }
 /* round 118: a new roster's shared surnames under names by origin. natDistinct renames a man from his country's pool;
    an American's name is from the game's own lists ("home"), which natDistinct leaves, so a shared one takes a surname
    from those lists as before (core distinctSurnames). 29 of 60 new rosters shared a surname without it (test/names.js). */
