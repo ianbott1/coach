@@ -17,6 +17,12 @@ let bad=0;
   await p.evaluate(()=>{ S.highlights='off'; live.ff=true });
   for(let i=0;i<4000;i++){ const d=await p.evaluate(()=>{ if(!live||live.done)return 1; if(live.ask)answerLive(live.ask.dp.opts[0][0]); else liveTick(); return 0 }); if(d)break }
   await p.evaluate(()=>{ if(live&&live.done&&typeof finishLive==="function")finishLive(); S.highlights='key'; render() }); await p.waitForTimeout(300);
+  // round 130: a goalless game has nothing to rewatch (soccer's 0-0 checked nothing): play on to the next, three at most
+  for(let g=0;g<3&&/soccer|hockey/.test(f);g++){ const nil=await p.evaluate(()=>{ const L=Object.values(S.played||{}).pop()||[], P=L[L.length-1], d=P&&P.drives&&P.drives[P.drives.length-1]; return !!d&&(d.sh||0)+(d.sa||0)===0 }); if(!nil)break;
+    for(let k=0;k<6;k++){ await p.evaluate(()=>doAdvance()); await p.waitForTimeout(300); if(await p.evaluate(()=>!!live))break }
+    await p.evaluate(()=>{ if(live){ S.highlights='off'; live.ff=true } });
+    for(let i=0;i<4000;i++){ const d=await p.evaluate(()=>{ if(!live||live.done)return 1; if(live.ask)answerLive(live.ask.dp.opts[0][0]); else liveTick(); return 0 }); if(d)break }
+    await p.evaluate(()=>{ if(live&&live.done&&typeof finishLive==="function")finishLive(); S.highlights='key'; render() }); await p.waitForTimeout(300) }
   const has=await p.evaluate(()=>!!document.querySelector('[data-rewatch]'));
   if(!has){ console.log(`  FAIL ${f}: no Rewatch button after the game`); bad++; await p.close(); continue }
   await p.evaluate(()=>{ window.__clips=0; const hs=hlStart; hlStart=function(c){ window.__clips++; if(c.kind==='goal')window.__goalClips=(window.__goalClips||0)+1; return hs(c) }; document.querySelector('[data-rewatch]').click() });
