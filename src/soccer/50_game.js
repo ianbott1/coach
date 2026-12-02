@@ -369,21 +369,21 @@ function sc42Stretch(rng,s,st,XI,lam,fin,ev){
     // how it starts, and the passes that carry it up the pitch
     let v=rng.r()*SC42_ST_T, st0="won"; for(const x of SC42.start){ v-=x[1]; if(v<0){ st0=x[0]; break } }
     const a=[], first=st0==="gk"||st0==="keeper"?sc42Man(rng,X,Q,0):sc42Man(rng,X,Q,st0==="won"?[1,2,3,3,3][rng.int(5)]:[2,3,4][rng.int(3)]);
-    if(first)a.push([first.u,first.j,"p"]);
+    if(first)a.push([first.u,first.j,"p",first.n]);
     const nP=1+Math.floor(-Math.log(1-rng.r()*0.999)*1.6);   // passes: one, often three or four
-    for(let k=0;k<nP;k++){ const mm=sc42Man(rng,X,Q,[1,2,3,3,4,4,5][Math.min(6,1+k+rng.int(3))]); if(mm)a.push([mm.u,mm.j,"p"]) }
+    for(let k=0;k<nP;k++){ const mm=sc42Man(rng,X,Q,[1,2,3,3,4,4,5][Math.min(6,1+k+rng.int(3))]); if(mm)a.push([mm.u,mm.j,"p",mm.n]) }
     const x=rng.r(); let o;
     if(x<pS){ o=x<pG?"g":x<pT?"v":"x";
       const su=SC_UNIT[sc42Unit(rng,sc42ShotW(X,Q))], sh=sc42Shooter(rng,X,Q,su);
       // the last ball: a man of another unit's (or the same unit's other man), an assist on a goal three times in four
       let as=null; if(o!=="g"||rng.r()<SC42.assisted){ for(let t=0;t<4&&!as;t++){ const am=sc42Man(rng,X,Q,SC_UNIT[sc42Unit(rng,SC42.ast)]); if(am&&sh&&am.j!==sh.j)as=am } }
-      if(as)a.push([as.u,as.j,"a"]);
-      if(sh)a.push([sh.u,sh.j,"s"]);
+      if(as)a.push([as.u,as.j,"a",as.n]);
+      if(sh)a.push([sh.u,sh.j,"s",sh.n]);
       const keeper=sc42Man(rng,O,QO,0);
       if(o==="g"){ out[sd]++; ev.push({m:m,side:sd,k:"goal",u:rng.int(100),nm:sh?sh.n:undefined,un:sh?POS[sh.u].p:undefined,as:as&&o==="g"?as.n:undefined}) }
-      else if(keeper&&o==="v")a.push([keeper.u,keeper.j,"v"]);
+      else if(keeper&&o==="v")a.push([keeper.u,keeper.j,"v",keeper.n]);
     } else { o=rng.r()<0.62?"t":"out";   // lost: a tackle or an interception, or the ball out
-      if(o==="t"){ const w=sc42Man(rng,O,QO,SC_UNIT[sc42Unit(rng,SC42.win)]); if(w)a.push([w.u,w.j,"w"]) } }
+      if(o==="t"){ const w=sc42Man(rng,O,QO,SC_UNIT[sc42Unit(rng,SC42.win)]); if(w)a.push([w.u,w.j,"w",w.n]) } }
     ch.push({sd:sd,m:m,st:st0,a:a,o:o});
   }
   return {h:out.home,a:out.away,ch:ch,share:pos.home/Math.max(1,pos.home+pos.away)} }
@@ -541,7 +541,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
         // the big chances read out: engine 41 called one in a stretch with Poisson(0.9 lam/f) > 0; here one of the
         // stretch's saves or misses, at that same chance
         const lam=(sd==="home"?lamH/fH:lamA/fA), miss=C.filter(c=>c.o==="v"||c.o==="x");
-        if(miss.length&&rng.r()<1-Math.exp(-0.9*lam)){ const c=miss[rng.int(miss.length)], shm=c.a.find(z=>z[2]==="s"); ev.push({m:c.m,side:sd,k:c.o==="v"?"save":"miss",u:rng.int(100),ch:1}) } }) }
+        if(miss.length&&rng.r()<1-Math.exp(-0.9*lam)){ const c=miss[rng.int(miss.length)], shm=c.a.find(z=>z[2]==="s"); const gk=c.a.find(z=>z[2]==="v"); ev.push({m:c.m,side:sd,k:c.o==="v"?"save":"miss",u:rng.int(100),nm:shm?shm[3]:undefined,un:shm?POS[shm[0]].p:undefined,gk:gk?gk[3]:undefined}) } }) }
     else{ gH=poisson(rng,lamH); gA=poisson(rng,lamA);
     for(let i=0;i<gH;i++)ev.push({m:minute(),side:"home",k:"goal",u:rng.int(100)});
     for(let i=0;i<gA;i++)ev.push({m:minute(),side:"away",k:"goal",u:rng.int(100)});

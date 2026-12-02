@@ -102,11 +102,11 @@ function scEventText(g,e,used){
   // engine 26: the men the team sheet had on at that minute (the match's drives: the caller's, else the game's)
   const D=(used&&used.__D)||(g&&g.drives)||(typeof live!=="undefined"&&live&&live.g===g?live.drives:null), on=scOnAt(D,e.side,e.m), onO=scOnAt(D,e.side==="home"?"away":"home",e.m);
   if(e.k==="goal"){ const s=scGoalBy(tm,e,on); return {team:tm,tag:"GOAL",text:`${s.n} ${scFinish(s,u,used)}`} }
-  if(e.k==="save"){ const s=scScorer(tm,u,on), gk=scPlayer(opp,"GK",u,onO)||"the keeper";
+  if(e.k==="save"){ const s=e.nm?{n:e.nm,unit:e.un||"ST"}:scScorer(tm,u,on), gk=e.gk||scPlayer(opp,"GK",u,onO)||"the keeper";   // engine 42: the chain's shooter and keeper
     // round 72: the row is the keeper's, as its sentence is: "Fulham Orozco gets down to keep out Faulkner" put
     // Sunderland's keeper under Fulham (Instinct); every other row names the team of the man it starts with, as hockey's saves do
     return {team:opp,tag:"",text:`${surname(gk)} ${pickOf(SAVE,u>>3)} ${surname(s.n)}`} }
-  if(e.k==="miss"){ const s=scScorer(tm,u,on); return {team:tm,tag:"",text:`${s.n} ${pickOf(MISS,u>>3)}`} }
+  if(e.k==="miss"){ const s=e.nm?{n:e.nm,unit:e.un||"ST"}:scScorer(tm,u,on); return {team:tm,tag:"",text:`${s.n} ${pickOf(MISS,u>>3)}`} }
   if(e.k==="yellow"){ const n=cardName(g,e,tm,u,on);
     return {team:tm,tag:"YELLOW",text:`${n||"a defender"} booked${e.def&&n===scPlayer(tm,"CB",u,on)?" (centre-back)":""}`} }
   if(e.k==="red"){ const n=cardName(g,e,tm,u,on); return {team:tm,tag:"RED",text:`${n||"The centre-back"} sees a second yellow. Down to ten.`} }
