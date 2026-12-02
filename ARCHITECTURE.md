@@ -536,6 +536,31 @@ Round 111: watching (no engine change: engine 24, the sims' files untouched; Ian
   bs-call-hold, sc-subs-taps, runplay-sync, live-stats, pbp-feed, pb-rescale, all pass. runplay-sync now cuts a stretch
   every so often so its samples reach scoring (at the new pace soccer's 45 s saw only 0-0) and needs two scores seen.
 
+Round 130: soccer bottom-up, engine 43 (branch e42; Ian, Dec 2: hold 42, keep going; "world class quality and world
+class speed": targeted tests while building, the full list once a piece is done).
+- 43a: the man sent off leaves the chains and the pitch list (no change can take him off); a side's fouls won, corners
+  and offsides are flags on its own chains, each foul by a named man; a booking is one of those fouls (never a man
+  already booked), a red the booked defender's second. Measured, 377 matches through the full match: 9.8 fouls, 5.0
+  corners, 1.8 offsides a side (real about 10.5, 5, 1.8); no man booked twice; no stretch with eleven after a red.
+  Fixed on the way: a comment had swallowed the full match's chain-loop declarations (it threw for engine 42 too; the
+  set-piece counts read 0), caught by measuring spTally.
+- 43b: the 24 attributes for engine 43 careers (ATTRS.w43; older careers keep their eight, ATTRS.w a getter on the
+  career's engine; newDynasty and the reload sync on it). They fold into the eight team terms (SC43_FOLD), so a point of
+  each is worth what its term's is and the plan tables hold (worth.js, rosters through team sheets: 42's eight read
+  0.92-1.00; 43, contests off, 1.01). The chains' contests decide who inside those totals: a move's men against their
+  markers, the shot (by kind: box, distance, header off a cross) against the keeper, each centred on the side's own
+  average (sc43Exp, the units' measured share of a move), so they move goals between men, not between sides (finishing
+  side: goals for 1.594 against 1.606 with the shot contest off). Aggression: fouls and bookings by a side's mean, the
+  fouler of two candidates the harder one (55% of fouls by men above their rating in it, 44% of men on).
+- 43c: real Premier League men's shapes from their FPL numbers (tools/real/epl.py e[6]; per 90 over three seasons,
+  against the men at their unit, shrunk by minutes): finishing, vision, passing, crossing, set pieces (the club's
+  takers), tackling, marking, anticipation, positioning, aggression, stamina, work rate, composure; keepers' reflexes,
+  handling. Pace, strength, first touch, dribbling, heading, long shots, command and distribution are drawn. The tool
+  reproduces the shipped data before the change; engine 41 and 42 soccer goldens unchanged.
+- Open: worth per point inside the contests reads 0.76-1.06 on a few keys (noise is about 0.1 at 8,000 games); the
+  Premier League scores 3.4 a game on 43 (its men's leans fold differently from 42's: 2.8); a match takes about 1.2 ms
+  on a quiet machine.
+
 Round 129: soccer bottom-up, slice one: the stretches played as possessions by named men (ENGINE_NOW 42; branch e42,
 not released). docs/MATCH-ENGINE.md has the plan; Ian, Dec 1: go ahead (results may move inside the targets, fun first),
 shapes from real men's own stats, basketball next.
