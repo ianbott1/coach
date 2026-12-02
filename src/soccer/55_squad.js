@@ -89,7 +89,9 @@ function scXiCtx(h,a,sea,step){ try{ sea=sea||(typeof SEA!=="undefined"?SEA:null
    24.5% draws against the Championship's 2.45 and 28.0%, futbol24.com's season statistics), and the engine's one goal
    rate played every division alike (Premier League games 2.7 goals and 29% draws over eight seasons, the Championship
    2.5 and 31%). A top-flight club's games score SC26.topG times as many (a cup tie with one, halfway) */
-function scGoalF(h,a){ const f=t=>scTier(t)===1?SC26.topG:1; return Math.round((f(h)+f(a))/2*1000)/1000 }
+// engine 43: the top flight's own rate (its men's shapes, folded into the team terms, no longer hold its scoring down:
+// 3.31 a game against the real 2.8-3.3, measured)
+function scGoalF(h,a){ const tg=typeof scV43==="function"&&scV43()?SC43.topG:SC26.topG, f=t=>scTier(t)===1?tg:1; return Math.round((f(h)+f(a))/2*1000)/1000 }
 /* after a game (core Season._resolve): each man's minutes off his condition, from who started (the first stretch's
    xi0) and the changes (each stretch's sb); and how fresh the club's starters were, for this week's knocks */
 /* engine 27 (round 113; Muse: "the player sent off in match 1 started match 2 with no suspension mentioned"): a red card
@@ -311,8 +313,11 @@ function sportTacticsBind(){ if(typeof document==="undefined")return;
    attribute:standard deviations against the men at his unit). Each attribute is drawn as any man's is (his seed, the same
    draws whatever the data holds), the ones his numbers show replaced by them, then the whole centred so his rating holds
    (attrFix: the weighted sum is his rating, exactly). Older engines: nothing (their eight as before). */
+// how far his numbers move him (his rating already carries how good he is: goals a game are mostly that), measured on
+// the Golden Boot (real 27-36: at full strength the top scorer ran to 42-54 a season)
+const REAL_SHAPE_K=+((typeof process!=="undefined"&&process.env&&process.env.REAL_SHAPE_K)||0.6);
 function REAL_SHAPE(u,p,str){ if(typeof scV43!=="function"||!scV43()||typeof attrGrp!=="function")return; const g=attrGrp(p), K=attrKeys(g), W=ATTRS.w[g]; if(!K.length)return;
   const Z={}; String(str).split(",").forEach(t=>{ const i=t.indexOf(":"); if(i>0)Z[t.slice(0,i)]=+t.slice(i+1) });
-  const sd=attrScale().s*ATTR_SPREAD, R=attrRng(u,p,g); let d=K.map(k=>{ const x=R.gauss(0,sd); return Z[k]!=null&&isFinite(Z[k])?Z[k]*sd:x });
+  const sd=attrScale().s*ATTR_SPREAD, R=attrRng(u,p,g); let d=K.map(k=>{ const x=R.gauss(0,sd); return Z[k]!=null&&isFinite(Z[k])?Z[k]*sd*REAL_SHAPE_K:x });
   const mean=K.reduce((t,k,j)=>t+W[k]*d[j],0); d=d.map(x=>x-mean);
   p.at=attrFix(K.map((k,j)=>Math.max(1,Math.round(p.r+d[j]))),W,K,p.r); p.ar=p.r }

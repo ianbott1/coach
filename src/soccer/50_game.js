@@ -345,7 +345,8 @@ function scV42(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=SC42_V }
    more chains (X.offJ); a side's fouls won, corners and offsides are flags on its own chains at the league's rates (the
    full match's targets, about 10.5 fouls, 5 corners and 1.8 offsides a side a match: the rates a little above, as some stretches have no move to carry one; corners less, as a save makes some too), each foul with the man who made it ('f'); a booking is one of
    those fouls, its man named (e.nm), and a red the booked man's second yellow. */
-const SC43_V=43, SC43={foul:0.64, corner:0.25, off:0.125, fouler:{GK:0,CB:26,FB:20,CM:36,W:11,ST:7}};
+const SC43_ENV0=k=>(typeof process!=="undefined"&&process.env&&process.env[k]);
+const SC43_V=43, SC43={topG:+(SC43_ENV0("SC43_TOPG")||0.96), foul:0.64, corner:0.25, off:0.125, fouler:{GK:0,CB:26,FB:20,CM:36,W:11,ST:7}};
 function scV43(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=SC43_V }
 /* engine 43, the contests. Each man's attributes against his rating, each weighed by its weight in his rating (so a
    man's weighted leans sum to nothing: a lean changes what he is good at, not how good he is), are shared out among
@@ -363,7 +364,7 @@ const SC43K={make:{pas:1,vis:1,fto:1,dri:1,pac:0.6,crs:1,str:0.4,cmp:0.4,set:1,d
   shot:{fin:1,lsh:1,hed:0.5,cmp:0.6}, keep:{ref:1,han:1,ooo:1,cmd:0.5,pos:1},
   pw:{pas:"pas",vis:"pas",fto:"pas",dri:"pac",pac:"pac",tck:"tck",mrk:"tck",str:"tck",pos:"pos",ant:"pos"}};
 const SC43_E=k=>(typeof process!=="undefined"&&process.env&&process.env[k]);
-const SC43C=Object.assign({make:0.25,mark:0.25,shot:0.3,keep:0.3,agg:0.035,g:1}, SC43_E("SC43C")?JSON.parse(SC43_E("SC43C")):{});
+const SC43C=Object.assign({make:0.25,mark:0.25,shot:0.15,keep:0.15,agg:0.035,g:1}, SC43_E("SC43C")?JSON.parse(SC43_E("SC43C")):{});
 // what a side's men score on average this stretch (the contests are against it, so the team terms keep the totals):
 // the make and mark scores of the men on (outfield), the shooters' (as chosen: by unit share and finishing lean, the
 // kinds of shot mixed), the keeper's over the kinds of shot. Kept on the side until its men change

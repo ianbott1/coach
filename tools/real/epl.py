@@ -305,7 +305,7 @@ for P in POS:
         if P == 'GK':
             put('ref', (1, 'sv')); put('han', (1, 'stop')); put('cmp', (1, 'stop'))
         else:
-            put('fin', (0.6, 'goals'), (0.4, 'fx')); put('vis', (0.6, 'xa'), (0.4, 'cre')); put('pas', (0.4, 'ast'), (0.6, 'cre'))
+            put('fin', (0.35, 'goals'), (0.65, 'fx')); put('vis', (0.6, 'xa'), (0.4, 'cre')); put('pas', (0.4, 'ast'), (0.6, 'cre'))
             if P in ('FB', 'W'): put('crs', (1, 'cre'))
             put('tck', (1, 'tck')) if 'tck' in r else put('tck', (0.5, 'cbi')); put('mrk', (1, 'cbi')); put('ant', (1, 'rec')) if 'rec' in r else None
             put('pos', (1, 'dc')) if 'dc' in r else put('pos', (0.5, 'cbi')); put('agg', (1, 'card')); put('sta', (1, 'per'))

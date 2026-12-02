@@ -114,7 +114,12 @@ const HL_SPORT=(function(){
       return {nums,list,idx} };
     const SA=sideNums(tm,true), SD=sideNums(opp,false);
     // engine 42: the last ball is the chain's (e.as), or the scorer's own when the chain had none
-    if(kind==="goal"&&e&&("as" in e)&&plan!=="pen"&&!red&&W.length>=2){ const R=(SEA.roster&&SEA.roster[tm])||[], j=e.as?R.findIndex(p=>p&&p.n===e.as):-1, k=j>=0?SA.idx.indexOf(j):-1;
+    if(kind==="goal"&&e&&("as" in e)&&plan!=="pen"&&!red&&W.length>=2){ const R=(SEA.roster&&SEA.roster[tm])||[], j=e.as?R.findIndex(p=>p&&p.n===e.as):-1; let k=j>=0?SA.idx.indexOf(j):-1;
+      // engine 43: the assist from a man the eleven at the end doesn't carry (taken off later): he plays the last pass
+      // from the slot the move gives it, in his own number
+      if(j>=0&&k<0){ let k0=rec[W.length-2]; if(!(k0>0&&k0!==sIdx&&k0!==offA))for(let q=1;q<11;q++)if(q!==sIdx&&q!==offA){ k0=q; break }
+        SA.idx[k0]=j; SA.nums[k0]=shirtNo(tm,j); const d=SA.nums.findIndex((v,q)=>q!==k0&&v===SA.nums[k0]); if(d>=0)SA.nums[d]=SA.nums[d]+20;
+        SA.list.length=0; SA.idx.forEach((i,q)=>{ if(i>=0&&R[i])SA.list.push([SA.nums[q],String(R[i].n).split(" ").slice(-1)[0]]) }); k=k0 }
       if(k>0&&k!==sIdx){ rec[W.length-2]=k; if(W.length>=3){ const b=BASE[k], w=W[W.length-2]; W[W.length-2]=[Math.max(w[0],Math.min(0.86,b[0]+0.36)),hlLerp(w[1],b[1],0.6)] } }
       else if(!e.as)rec[W.length-2]=sIdx }
     // each shot its own flight (round 70, Ian: "all of the shots have a curve"): a low drive, a rising strike, a chip,
