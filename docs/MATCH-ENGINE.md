@@ -49,7 +49,9 @@ pattern.
    roughly the same, and a measured change follows from each one (a better crosser's side scores more headers). Real
    players get shapes.
 
-## Your calls
+## Your calls (answered 1 December)
+**Decisions:** go ahead, results and plan values may move inside the targets (fun matters more than exact numbers); real men's shapes from their own stats wherever we have them, generated men drawn; basketball next after soccer.
+
 1. **Results and plan values will move.** They'll stay inside the calibration targets, but a plan's worth will change.
    OK to go ahead?
 2. **Shapes for real players.** The EA FC 27 file I used for the Football League also has EA's per-attribute numbers.
