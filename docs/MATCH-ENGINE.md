@@ -76,6 +76,39 @@ pattern.
   same ones.
 - Not yet: attributes per man in each contest (engine 44); extra time and red cards in the chains.
 
+## 2 December: hold engine 42, keep going (Ian)
+Engine 42 is finished and stays on its branch; testers get the soccer work in one release when the attributes play.
+Tagged e42-base (0bdf01e) as the baseline every step below is measured against. The new work runs as engine 43 (one
+build plays 42 or 43, so each step is measured against the step before); the release can renumber.
+
+**Plan, in order (each step committed and bundled):**
+1. **Engine 43a, the chains carry what the contests need, results unchanged.** A defender named on every action (the
+   man nearest the ball who loses it or wins it); the man sent off gone from every chain after his card; fouls, cards,
+   corners and offsides drawn from the chains instead of the stretch's numbers. Acceptance: calibrate, goals, draws,
+   shots, corners and cards match engine 42 inside its own seed noise.
+2. **A lean test first.** Two sides of equal rating, one leaning on one attribute, the other on another, win about half
+   each; a point of each attribute is worth about the same. Run on 42 before any contest goes in, so it measures the
+   change.
+3. **The 24 attributes, for engine 43 careers only.** The eight today keep their names (finishing, passing, pace,
+   tackling, heading, stamina, positioning, handling) and 16 join them: long shots, first touch, dribbling, vision,
+   crossing, set pieces, marking, anticipation, composure, work rate, aggression, strength (outfield); reflexes,
+   one-on-ones, command of area, distribution (keepers). A rating stays their weighted sum. An engine 41 or 42 career
+   keeps its eight exactly (checked: its save loads with the same attributes, every other game's goldens unchanged).
+4. **The contests, one at a time, each zero-sum across the league:** the shot (finishing or long shots or heading
+   against the keeper's reflexes, one-on-ones, command), the pass that breaks a line (vision and passing against
+   anticipation and marking), the run (pace and dribbling against pace and tackling), the cross (crossing against
+   heading and command), the duel (strength and aggression against strength), set pieces, fouls and cards
+   (aggression). Each one replaces the team-wide multiplier that covered it, in the same step, so nothing counts
+   twice. Each is measured: a side of average shapes plays as on 42; a better crosser's side scores more headers.
+5. **Real Premier League men shaped from their own numbers** (FPL, 2021-22 to 2025-26, per 90 and shrunk toward their
+   position by minutes): goals and expected goals (finishing), threat from distance (long shots), expected assists and
+   creativity (vision, passing, crossing by position), set-piece and penalty orders (set pieces), tackles, recoveries,
+   clearances, blocks and interceptions (tackling, marking, anticipation), cards (aggression), minutes and starts
+   (stamina, work rate), saves, penalties saved and goals against expected (reflexes, one-on-ones). Pace, strength,
+   composure, first touch and dribbling have no column there: drawn, as are the Football League's and National
+   League's men (the EA file is used for its overall rating only, as agreed).
+6. The full soccer list, the fast tier, calibrate; then the release.
+
 ## Basketball, next (plan)
 Basketball already plays possessions (about 100 a side), but they're anonymous: each one is a team shooting, and the box
 score is shared out afterwards.
