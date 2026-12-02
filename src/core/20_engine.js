@@ -499,8 +499,10 @@ function newUniverse(seed){
       // league is as top-heavy as calibrated (a mean and spread alone left college basketball's 1 seeds 45% of titles)
       // among the clubs the data covers (soccer: the Premier League's twenty; the pyramid below as generated)
       const has=i=>!!REAL_DATA.clubs[LEAGUE.teams[i][0]], idx=LEAGUE.teams.map((_,i)=>i).filter(has);
-      const gen=idx.map(i=>was[i]).sort((a,b)=>b-a), ord=idx.map(i=>[now[i],i]).sort((a,b)=>b[0]-a[0]);
-      ord.forEach(([v,i],k)=>{ u.trueBase[LEAGUE.teams[i][0]]=gen[k] }) } }
+      // REAL_DATA.div (soccer, round 128): within each division (core 21_real realRosters)
+      const grp=i=>REAL_DATA.div?LEAGUE.teams[i][2]||"":"", G={}; idx.forEach(i=>{ (G[grp(i)]=G[grp(i)]||[]).push(i) });
+      Object.values(G).forEach(ix=>{ const gen=ix.map(i=>was[i]).sort((a,b)=>b-a), ord=ix.map(i=>[now[i],i]).sort((a,b)=>b[0]-a[0]);
+        ord.forEach(([v,i],k)=>{ u.trueBase[LEAGUE.teams[i][0]]=gen[k] }) }) } }
   NAT_ENG=0;
   u._rngState=seed*7919+13;
   if(LEAGUE.onNewUniverse)LEAGUE.onNewUniverse(u);   // a league's own setup of a new career, no dice (pro football's front office)

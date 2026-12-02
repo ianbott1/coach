@@ -34,12 +34,16 @@ function realRosters(u){ if(!realOn(u))return false; const CN=new Map();   // ea
   // each spot's generated ratings across the league, best first: pooled over every depth, or (REAL_DATA.tier, college)
   // by depth, starters' ratings to the real starters and so on: without numbers for the line or the front seven, a
   // school's four men there read alike, and pooled they'd lose the gap between a starter and his backup
-  const tier=!!D.tier, key=(P,d)=>tier?P*16+d:P, pool={};
+  // REAL_DATA.div (soccer, round 128): pooled within each division, so each keeps its generated level and the real men
+  // their order inside it (pooled over all 92 clubs, League Two's best eleven fell from 47.5 to 41.8, the generated
+  // National League's 41.2, and each division's strengths bunched: League One 1221..1398 against 1022..1672)
+  const DV=D.div?Object.fromEntries(LEAGUE.teams.map(x=>[x[0],x[2]])):{};
+  const tier=!!D.tier, key=(P,d,t)=>(tier?P*16+d:P)+"|"+(DV[t]||""), pool={};
   // only the clubs the data covers (soccer: the Premier League's twenty; the pyramid below keeps its generated men)
-  teams.forEach(t=>{ if(!D.clubs[t])return; (u.roster[t]||[]).forEach((p,i)=>{ if(p){ const k=key(i%PL,Math.floor(i/PL)); (pool[k]=pool[k]||[]).push(p.r) } }) });
+  teams.forEach(t=>{ if(!D.clubs[t])return; (u.roster[t]||[]).forEach((p,i)=>{ if(p){ const k=key(i%PL,Math.floor(i/PL),t); (pool[k]=pool[k]||[]).push(p.r) } }) });
   Object.values(pool).forEach(a=>a.sort((x,y)=>y-x));
   // the real men at each spot (and depth), best first by the data's rank: the k-th takes the k-th rating
-  const rk={}; teams.forEach(t=>{ const per=POS.map(()=>[]); (D.clubs[t]||[]).forEach(e=>per[e[0]].push(e)); per.forEach((L,P)=>L.forEach((e,d)=>{ (rk[key(P,d)]=rk[key(P,d)]||[]).push(e) })) });
+  const rk={}; teams.forEach(t=>{ const per=POS.map(()=>[]); (D.clubs[t]||[]).forEach(e=>per[e[0]].push(e)); per.forEach((L,P)=>L.forEach((e,d)=>{ const k=key(P,d,t); (rk[k]=rk[k]||[]).push(e) })) });
   const at={}; Object.keys(rk).forEach(k=>rk[k].sort((a,b)=>a[1]-b[1]).forEach((e,j)=>{ at[e[3]]=(pool[k]||[])[Math.min(j,(pool[k]||[1]).length-1)] }));
   // a spot with fewer real men than places (pro clubs carry two or three quarterbacks, the game four) leaves its lowest
   // ratings to the generated men who fill it
@@ -83,8 +87,8 @@ function realRosters(u){ if(!realOn(u))return false; const CN=new Map();   // ea
       for(let k=0;k<S.length;k++){ const l=S[(h+k)%S.length]; if(!seen.has(l)&&!realTaken(f+l)){ seen.add(l); p.n=f+l; break } } }) });
   // the generated men left at each spot (a club without enough real men there) take the ratings left over, in their own
   // order, so each spot carries exactly the generated league's ratings
-  Object.keys(pool).forEach(k=>{ const a=pool[k], used=Math.min((rk[k]||[]).length,a.length), rest=a.slice(used), G=[], P=tier?Math.floor(k/16):+k, d=tier?k%16:-1;
-    teams.forEach(t=>{ if(!D.clubs[t])return; (u.roster[t]||[]).forEach((p,i)=>{ if(p&&i%PL===P&&!p.rid&&(d<0||Math.floor(i/PL)===d))G.push(p) }) });
+  Object.keys(pool).forEach(k=>{ const a=pool[k], used=Math.min((rk[k]||[]).length,a.length), rest=a.slice(used), G=[], [kn,dv]=k.split("|"), n=+kn, P=tier?Math.floor(n/16):n, d=tier?n%16:-1;
+    teams.forEach(t=>{ if(!D.clubs[t]||(DV[t]||"")!==dv)return; (u.roster[t]||[]).forEach((p,i)=>{ if(p&&i%PL===P&&!p.rid&&(d<0||Math.floor(i/PL)===d))G.push(p) }) });
     G.sort((a,b)=>b.r-a.r).forEach((p,j)=>{ if(j<rest.length){ p.r=rest[j]; p.pot=Math.max(p.pot,p.r); if(p.k&&typeof REAL_K==="function")p.k=REAL_K(p,p.p,p.age) } }) });
   if(typeof REAL_FIT==="function")teams.forEach(t=>{ if(D.clubs[t])REAL_FIT(u.roster[t]) });   // a league's own after-step (pro football: nobody over the cap)
   u.real=D.season;   // the real season the league was modelled on

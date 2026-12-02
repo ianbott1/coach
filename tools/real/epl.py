@@ -135,7 +135,7 @@ EA_ALIAS = {'Man Utd': 'Manchester United', 'Man City': 'Manchester City', 'Wolv
             'Nott\'m Forest': 'Nottingham Forest', 'Newcastle Utd': 'Newcastle United', 'Leeds': 'Leeds United', 'West Ham': 'West Ham United',
             'Bolton': 'Bolton Wanderers', 'Norwich': 'Norwich City', 'Preston': 'Preston North End', 'Cambridge Utd': 'Cambridge United',
             'Doncaster': 'Doncaster Rovers', 'Huddersfield': 'Huddersfield Town', 'Peterborough': 'Peterborough United', 'Wycombe': 'Wycombe Wanderers',
-            'Colchester': 'Colchester United', 'Northampton': 'Northampton Town', 'Rotherham': 'Rotherham United', 'Rotherham Utd': 'Rotherham United', 'Shrewsbury': 'Shrewsbury Town'}
+            'Colchester': 'Colchester United', 'Northampton': 'Northampton Town', 'Rotherham': 'Rotherham United', 'Rotherham Utd': 'Rotherham United', 'Shrewsbury': 'Shrewsbury Town', 'Charlton Ath': 'Charlton Athletic'}
 EA_POS = {'GK': 'GK', 'CB': 'CB', 'LB': 'FB', 'RB': 'FB', 'LWB': 'FB', 'RWB': 'FB', 'CDM': 'CM', 'CM': 'CM', 'CAM': 'CM',
           'LM': 'W', 'RM': 'W', 'LW': 'W', 'RW': 'W', 'ST': 'ST', 'CF': 'ST'}
 EA_NAT = dict(TMC, **{'Republic of Ireland': 'IRL', 'Holland': 'NED', 'Korea Republic': None})
@@ -156,14 +156,31 @@ ea_by = {}
 for x in ea:
     y = ea_year(x['birthdate']); ea_by[(norm(x['common_name'] or (x['first_name'] + ' ' + x['last_name'])), y)] = x
     ea_by[(norm(x['first_name'] + ' ' + x['last_name']), y)] = x
+def ea_iso(b):
+    try: d, mo, y = b.split('-'); return '%s-%s-%s' % (y, mo, d)
+    except Exception: return None
+ea_day = collections.defaultdict(list)
+for x in ea:
+    if 'women' not in x.get('gender', '').lower(): ea_day[ea_iso(x['birthdate'])].append(x)
+def toks(n): return set(t for t in norm(n).replace('.', ' ').replace('-', ' ').split() if len(t) > 2)
+def ea_by_day(r, club):
+    # a second match: the same birth day, and the same club or a shared name (web names like "B.Fernandes", "Rúben")
+    C = ea_day.get((r.get('birth_date') or '')[:10]) or []
+    T = toks(r['first_name'] + ' ' + r['second_name'] + ' ' + r['web_name'])
+    hit = [x for x in C if toks(x['common_name'] + ' ' + x['first_name'] + ' ' + x['last_name']) & T]
+    if len(hit) != 1: hit = [x for x in C if x['_club'] == club]
+    return hit[0] if len(hit) == 1 else None
 for m in men.values():
     r = m['r']; y = int(r['birth_date'][:4]) if (r.get('birth_date') or '')[:4].isdigit() else None
-    e = ea_by.get((norm(r['first_name'] + ' ' + r['second_name']), y)) or ea_by.get((norm(r['web_name']), y))
+    e = ea_by.get((norm(r['first_name'] + ' ' + r['second_name']), y)) or ea_by.get((norm(r['web_name']), y)) or ea_by_day(r, m['team'])
     m['ovr'] = float(e['overall_rating']) if e else None
     m['q'] = (m['ovr'] + 3 * m['q']) if e else (72 + 4 * m['q'])
+_un = sorted([m for m in men.values() if m['ovr'] is None], key=lambda m: -(m.get('mins') or 0))
+print('Premier League men matched to EA:', len(men) - len(_un), 'of', len(men), '| unmatched, most minutes:',
+      [(m['r']['web_name'], m['team'][:8], int(m.get('mins') or 0)) for m in _un[:25]])
 efl_men = {}
 for x in ea:
-    if x['_club'] not in TEAMS_EFL or x.get('gender', 'M').lower().startswith('f'): continue
+    if x['_club'] not in TEAMS_EFL or 'women' in x.get('gender', '').lower(): continue     # "Women's Football" (Birmingham's and Charlton's women were in)
     P0 = EA_POS.get(x['position'])
     if not P0: continue
     y = ea_year(x['birthdate'])
@@ -220,6 +237,8 @@ for t in TEAMS_PL:
                 if not left: break
                 slots[t][P].append(left[0]); used.add(left[0]['id'])
 ALL_T = TEAMS_PL + TEAMS_EFL
+GAME_N = [t[0] for t in GAME_T]     # a season's club as the game lists them (Leicester's, Burnley's, Southampton's seasons aren't 'elsewhere')
+assert GAME_N[:len(TEAMS_PL)] == TEAMS_PL
 for t in TEAMS_EFL:
     slots[t] = {P: [] for P in POS}
     L = sorted([m for m in efl_men.values() if m['team'] == t], key=lambda m: -m['q'])
@@ -244,7 +263,7 @@ try:
 except Exception: pass
 data = {'eng': 41, 'v': 1, 'season': 2026,
         'src': 'vaastav/Fantasy-Premier-League (2021-22 to 2026-27 so far); Transfermarkt squads via worldfootballR_data for nationalities; EA SPORTS FC 27 players (LakshmiKanth11/EA_FC_ANALYSIS) for the Football League and one scale across divisions',
-        'n': {P: sum(len(slots[t][P]) for t in ALL_T) for P in POS}, 'clubs': {}}
+        'n': {P: sum(len(slots[t][P]) for t in ALL_T) for P in POS}, 'clubs': {}, 'div': 1}
 data['avoid'] = avoid(nm_all | set(LEGENDS['soccer']))
 for t in ALL_T:
     C = []
@@ -253,7 +272,7 @@ for t in ALL_T:
             H = []
             for S in sorted(x for x in m['lines'] if x != NOWS):
                 tt, s = m['lines'][S]; y = int(S[:4])
-                H.append([y, TEAMS_PL.index(tt) if tt in TEAMS_PL else -1, s['g']] + [None if k == 'shots' else round(s.get(k, 0)) for k in KEYS[P]])
+                H.append([y, GAME_N.index(tt) if tt in GAME_N else -1, s['g']] + [None if k == 'shots' else round(s.get(k, 0)) for k in KEYS[P]])
             C.append([POS.index(P), rank[(P, m['id'])], m['age'], 'e' + m['id'], H] + ([m['nat']] if m['nat'] else []))
     data['clubs'][t] = C
 open(OUT, 'w').write('/* round 126 (generated by tools/real/epl.py from public data; do not edit by hand): each Premier League club\'s\n'

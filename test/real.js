@@ -21,9 +21,9 @@ const RA=realAt(u);
 // ranks: the data's rank for each man, matched by his history's identity (his seasons) is awkward; instead each spot's
 // men sorted by rating must carry ranks in order: rebuild from the data the same way the game does
 let orderBad=0, n=0;
-// within each spot (and, for a league handed out by depth, D.tier, each depth) the ratings fall in the data's rank order
+// within each spot (and, for a league handed out by depth, D.tier, each depth; by division, D.div, each division) the ratings fall in the data's rank order
 const byId={}; T.forEach(t=>u.roster[t].forEach(p=>{ if(p&&p.rid)byId[p.rid]=p }));
-const groups={}; T.forEach(t=>{ const per=g.POS.map(()=>[]); (D.clubs[t]||[]).forEach(e=>per[e[0]].push(e)); per.forEach((L,P)=>L.forEach((e,d)=>{ const k=D.tier?P+'/'+d:P; (groups[k]=groups[k]||[]).push(e) })) });
+const groups={}; T.forEach(t=>{ const per=g.POS.map(()=>[]); (D.clubs[t]||[]).forEach(e=>per[e[0]].push(e)); per.forEach((L,P)=>L.forEach((e,d)=>{ const k=(D.tier?P+'/'+d:P)+'|'+(D.div?(g.LEAGUE.teams.find(x=>x[0]===t)||[])[2]:''); (groups[k]=groups[k]||[]).push(e) })) });
 Object.values(groups).forEach(E=>{ E.sort((a,b)=>a[1]-b[1]); let last=1e9; E.forEach(e=>{ const p=byId[e[3]]; if(!p)return; n++; if(p.r>last)orderBad++; last=p.r }) });
 ok(n>=T.length*PL*0.9&&orderBad===0,`at every spot the ratings fall in the data's order (${n} real men, ${orderBad} out of order)`);
 // spread against the generated league (engine 35, same seed)
