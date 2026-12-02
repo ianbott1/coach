@@ -1,5 +1,5 @@
 {
- "fp": "5c77ace5e720daf7",
+ "fp": "68081cdc041a0766",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -730,85 +730,90 @@
    "fp": "5c77ace5e720daf7",
    "from": "9224b3be39ce7af9",
    "note": "engine 43 (round 131): basketball names every possession in the game; the box tallies them; results unchanged"
+  },
+  {
+   "fp": "68081cdc041a0766",
+   "from": "5c77ace5e720daf7",
+   "note": "engine 43 (round 131): basketball's 24 attributes and real shapes from their seasons"
   }
  ],
  "result": {
   "Duke#1": [
    {
     "year": 2026,
-    "games": "0fdb97d275162ab6",
-    "post": "92b7e1eae9bbe912",
-    "champion": "Penn State",
-    "rec": "4730c619442edb5d",
-    "poll": "3f4375ff5bc6d365",
-    "heis": "e5b0f6b2ce935720",
-    "history": "8e83204c668d8f1a",
-    "universe": "350f5873704769c4",
-    "screens": "75b9711f95eb3896"
+    "games": "7abfe682a484931c",
+    "post": "6388d99d01e18ca1",
+    "champion": "St. John's",
+    "rec": "b6465ed8a1be07ae",
+    "poll": "80e49d45a66c28a3",
+    "heis": "bbbea4738e077492",
+    "history": "709496cf60818476",
+    "universe": "89f1a115619a5f3b",
+    "screens": "55843905d2580581"
    },
    {
     "year": 2027,
-    "games": "81ac7ae359a4c2eb",
-    "post": "74e36bc06320833a",
-    "champion": "SMU",
-    "rec": "bac6e6d9be7d70ca",
-    "poll": "d1cc4d208ed5be1b",
-    "heis": "c125fb3fa401fbd9",
-    "history": "d39abbd825b6c192",
-    "universe": "5d1d7b6e155e9c94",
-    "screens": "9aed7a9af7573c8a"
+    "games": "5369f50a133054c2",
+    "post": "ccd48d8739bfa425",
+    "champion": "Iowa State",
+    "rec": "5736c752a21ce1df",
+    "poll": "83983f417d1ec2d7",
+    "heis": "87f48ffe9007444f",
+    "history": "d28d91911dd3e1d9",
+    "universe": "12b40f844cb56be0",
+    "screens": "6d1059bdcd9fc04b"
    }
   ],
   "Coppin State#2024": [
    {
     "year": 2026,
-    "games": "7f0bd75842ff2b94",
-    "post": "fa81e10bbf2f2eb4",
+    "games": "ab2efe013a3f04de",
+    "post": "43874fac229a9134",
     "champion": "Kansas",
-    "rec": "ef0c3fe6603cbedb",
-    "poll": "b6e7521f7485873f",
-    "heis": "7404f881fcbd5d6e",
-    "history": "ce815fa4d90cc1d4",
-    "universe": "d7e29f92b396cc52",
-    "screens": "a1a354f44316090d"
+    "rec": "49118ef646d47d07",
+    "poll": "1ee2b79efba1fad6",
+    "heis": "80ba73ff7dad613c",
+    "history": "b2e536d0aee53673",
+    "universe": "51da0cb8252cd709",
+    "screens": "dd9f4fabd2ce450f"
    },
    {
     "year": 2027,
-    "games": "95dfbf4bff062ce0",
-    "post": "e510305c0bc0129b",
-    "champion": "Michigan",
-    "rec": "bc6b9cdf73d3f14f",
-    "poll": "55eefa0d57a5feab",
-    "heis": "45854dcb993a6e78",
-    "history": "64543d3ac3c6e837",
-    "universe": "40c14c6acde7b3cc",
-    "screens": "ba32bd202712afc0"
+    "games": "b42717e54b899fc3",
+    "post": "47bd84071aa06074",
+    "champion": "Louisville",
+    "rec": "74bfd1ee64332479",
+    "poll": "919b514e2448acca",
+    "heis": "32ae0653b78231e6",
+    "history": "7f33e10f6dfbea0d",
+    "universe": "75a7be6991957f63",
+    "screens": "e9ec6853a8013858"
    }
   ],
   "Gonzaga#777": [
    {
     "year": 2026,
-    "games": "ae628780674d3736",
-    "post": "94c97139b83d3bd7",
+    "games": "43f023f4e3b4250c",
+    "post": "6faf656dd5988d7e",
     "champion": "Oklahoma",
-    "rec": "05039d1d8311e259",
-    "poll": "d5c80ebc0e5e31ee",
-    "heis": "3b764e8b6faa10a4",
-    "history": "ea2c5b6a286e8276",
-    "universe": "177251710121b655",
-    "screens": "42ceeccd9fc91c5e"
+    "rec": "7d5494fd4af943ea",
+    "poll": "bfe087f0c09b91e4",
+    "heis": "70ebe03b7762ebf9",
+    "history": "8846636d60eda3e7",
+    "universe": "36773ed9ba94bcf8",
+    "screens": "58517a7995ca5bb8"
    },
    {
     "year": 2027,
-    "games": "81695bd59108d85b",
-    "post": "ed3b570e45d43562",
-    "champion": "Michigan",
-    "rec": "6287a64a3a0392bb",
-    "poll": "f0efccfca2e248cc",
-    "heis": "88ddf863664cdd51",
-    "history": "4de7558a7b3a9a4a",
-    "universe": "fc46422e3abb01db",
-    "screens": "8f0769074eecca14"
+    "games": "f7bdd8eb4b0cc40a",
+    "post": "32f7d26ca22fdfb9",
+    "champion": "Florida",
+    "rec": "99cba56fa69ef2c8",
+    "poll": "4e722f3b59ec753f",
+    "heis": "bec9d6ed87a0b79f",
+    "history": "1b4837c2b7cc2214",
+    "universe": "bbb17841c7352e9f",
+    "screens": "329806840fb35f46"
    }
   ],
   "schedules#60": [

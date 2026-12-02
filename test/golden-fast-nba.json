@@ -1,5 +1,5 @@
 {
- "fp": "9f3b975f129b6ed7",
+ "fp": "e49cecafd23b1ac9",
  "log": [
   {
    "fp": "4b280136fbac3641",
@@ -240,21 +240,26 @@
    "fp": "9f3b975f129b6ed7",
    "from": "5db280e14209a0e2",
    "note": "engine 43 (round 131): basketball names every possession in the game; the box tallies them; results unchanged"
+  },
+  {
+   "fp": "e49cecafd23b1ac9",
+   "from": "9f3b975f129b6ed7",
+   "note": "engine 43 (round 131): basketball's 24 attributes and real shapes from their seasons"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "545e722706a5c977",
-    "post": "9e42d8d0a5d91d10",
-    "champion": "Houston",
-    "rec": "522e57c8120e5396",
-    "poll": "eecd097208451ef6",
-    "heis": "91b35c1d7039eb00",
-    "history": "a69d09449c9d70e2",
-    "universe": "ed0d657e305c5ba7",
-    "screens": "0cf1b8c0f291bfd0"
+    "games": "ac1d6dea4f730294",
+    "post": "0bca59bbb56ee1f3",
+    "champion": "Philadelphia",
+    "rec": "66933c2e0d963393",
+    "poll": "92fcd23e51f5c51e",
+    "heis": "518d1b18f940a574",
+    "history": "38a69dc250e62bb8",
+    "universe": "aba62460e0390045",
+    "screens": "cf13e5f6a621ecb7"
    }
   ]
  }

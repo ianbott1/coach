@@ -1,5 +1,5 @@
 {
- "fp": "63731c44c56d8951",
+ "fp": "89b805d94f1721c6",
  "log": [
   {
    "fp": "50b6ced4602cd001",
@@ -240,21 +240,26 @@
    "fp": "63731c44c56d8951",
    "from": "b6cccc29638a6061",
    "note": "engine 43 (round 131): basketball names every possession in the game; the box tallies them; results unchanged"
+  },
+  {
+   "fp": "89b805d94f1721c6",
+   "from": "63731c44c56d8951",
+   "note": "engine 43 (round 131): basketball's 24 attributes and real shapes from their seasons"
   }
  ],
  "result": {
   "Duke#1": [
    {
     "year": 2026,
-    "games": "0fdb97d275162ab6",
-    "post": "92b7e1eae9bbe912",
-    "champion": "Penn State",
-    "rec": "4730c619442edb5d",
-    "poll": "3f4375ff5bc6d365",
-    "heis": "e5b0f6b2ce935720",
-    "history": "8e83204c668d8f1a",
-    "universe": "350f5873704769c4",
-    "screens": "75b9711f95eb3896"
+    "games": "7abfe682a484931c",
+    "post": "6388d99d01e18ca1",
+    "champion": "St. John's",
+    "rec": "b6465ed8a1be07ae",
+    "poll": "80e49d45a66c28a3",
+    "heis": "bbbea4738e077492",
+    "history": "709496cf60818476",
+    "universe": "89f1a115619a5f3b",
+    "screens": "55843905d2580581"
    }
   ]
  }
