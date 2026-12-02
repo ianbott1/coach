@@ -13,7 +13,7 @@ function scOnAt(drives,side,m){ if(!Array.isArray(drives))return null; const d0=
   if(d0.xi0.v===30){ const on=d0.xi0[side].map(a=>a.slice()); drives.forEach(d=>{ const L=d&&d.sb&&d.sb[side]; if(L&&d.seg*5<(m==null?1e9:m))L.forEach(x=>{ if(Array.isArray(x)&&on[x[0]])on[x[0]]=on[x[0]].map(j=>j===x[1]?x[2]:j) }) }); return on }
   const on=d0.xi0[side].slice(); drives.forEach(d=>{ const L=d&&d.sb&&d.sb[side]; if(L&&d.seg*5<(m==null?1e9:m))L.forEach(u=>{ on[u]=on[u]?0:1 }) }); return on }
 function scPlayer(team,unit,u,on){
-  const R=SEA.roster&&SEA.roster[team]; if(!R)return null;
+  const R=typeof SEA!=="undefined"&&SEA&&SEA.roster&&SEA.roster[team]; if(!R)return null;   // round 128: no season (test/calibrate.js) is no man, not a crash
   if(Array.isArray(on)&&Array.isArray(on[0])){ const i=SC_UNIT[unit]; let J=on[i]; if(!J.length&&i===4)J=on[2];   // engine 30: one of the men on in the unit, by the event's draw (3-5-2's wide play: a wing-back)
     const L=J.map(j=>R[j]).filter(Boolean); return L.length?L[((u>>1)%L.length+L.length)%L.length].n:null }
   if(Array.isArray(on)){ const i=SC_UNIT[unit], p=on[i]?R[BK(i)]:R[i], q=on[i]?R[i]:R[BK(i)]; return p?p.n:q?q.n:null }   // the man the sheet had on

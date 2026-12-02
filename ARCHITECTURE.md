@@ -555,7 +555,12 @@ Round 128: the real league under invented names, soccer's Football League (ENGIN
   from its seed): a renamed real man takes a surname from his birth country's pool (natDistinct, which renamed by the
   first name's pool, made a Welshman's "Ryan Davies" "Ryan Cooper"); a generated man's repeat from the league's own
   pools; no rename lands on a real name. test/real.js MATCH in all seven.
-- Measured: see below.
+- Measured (30 seasons, 116,430 games, the whole pyramid): favourite 0.515 (0.525 on 40; by true ratings 0.554, 0.552),
+  home 44.7% (44.8%), goals 2.7 a match (2.7), talent swing 80 Elo (82). epl-rules MATCH (15,648 checks, 4 seasons,
+  draws 29.4%); sc-squad MATCH. epl-predict: PL 0.83, CH 0.64, L1 0.72, L2 0.61, NL 0.53, NN 0.50, NS 0.63; it fails on
+  National League North (generated) as on the published 3ee1819 (NN 0.51; PL 0.81, CH 0.70, L1 0.70, L2 0.59).
+- test/calibrate.js crashed on soccer after any red card since round 113 (scPlayer read the app's SEA, null in the test):
+  a missing season is no man now. In the app nothing changes.
 
 Round 127: the real league under invented names, baseball (ENGINE_NOW 40; REAL_DATA.eng 40).
 - Data: sportsdataverse/baseballr-data, MLB's own feed: every regular-season plate appearance and runner's move 2021-2026
@@ -572,7 +577,10 @@ Round 127: the real league under invented names, baseball (ENGINE_NOW 40; REAL_D
   strikeouts less walks per batter against the league, by innings; this season, last, half the one before. The rotation:
   the best three starters in the starters' slots, the fourth and fifth and the long man behind them; the closer (most
   saves) and the best reliever left behind him. The six relievers kept beside the roster (u.pen) stay generated.
-- Measured: see below (calibration and baseball's own tests, engine 40 against 39).
+- Measured (round 128, a worktree nothing else wrote to; 30 seasons, 74,000 games each): favourite 0.521 (0.526 on 39;
+  by true ratings 0.544, 0.547), home 53.1% (53.4%), runs 8.8 a game (8.8), talent swing 93 Elo (97). bs-calibrate MATCH
+  on both (home 53.9%, the best record 108 wins). bs-players on 40: all in MLB's range but one season's RBI leader, 148
+  (MLB to 145; 120 and 124 on 39); the home-run leader 62.0 on average, at the top of the range (51.5 on 39).
 
 Round 126: the real league under invented names, soccer's Premier League (ENGINE_NOW 39; REAL_DATA.eng 39).
 - Data: vaastav/Fantasy-Premier-League (every Premier League man by season 2021-22 to 2026-27, his FPL code the same every
