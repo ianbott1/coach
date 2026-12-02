@@ -331,6 +331,14 @@ function prepCall(rep){
    The chains are kept on the stretch as d.ch, not enumerable (saves stay their size; a replay re-runs them). */
 const SC42_V=42;
 function scV42(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=SC42_V }
+/* engine 43 (Dec 2, Ian: hold 42, keep going): the chains carry what the contests need. The man sent off plays no
+   more chains (X.offJ); a side's fouls won, corners and offsides are flags on its own chains at the league's rates (the
+   full match's targets, about 10.5 fouls, 5 corners and 1.8 offsides a side a match: the rates a little above, as some stretches have no move to carry one; corners less, as a save makes some too), each foul with the man who made it ('f'); a booking is one of
+   those fouls, its man named (e.nm), and a red the booked man's second yellow. */
+const SC43_V=43, SC43={foul:0.64, corner:0.25, off:0.125, fouler:{GK:0,CB:26,FB:20,CM:36,W:11,ST:7}};
+function scV43(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=SC43_V }
+// the men of unit u a chain can use: not the man sent off (engine 43)
+function sc43On(X,u){ const J=X.on[u]; return J&&X.offJ!=null&&scV43()?J.filter(j=>j!==X.offJ):J }
 const SC42={poss:+((typeof process!=="undefined"&&process.env&&process.env.SC42_POSS)||11.2),   // possessions a stretch (~200 a match)
   tilt:0.35,          // possession share: 0.5 + tilt x the rates' difference over their sum
   // shots and on target per unit of chance (lam over finishing). Engine 41 drew 3.4 and 1.1 (about 7 shots and 2.5 on
@@ -347,7 +355,7 @@ const SC42={poss:+((typeof process!=="undefined"&&process.env&&process.env.SC42_
   start:[["won",46],["gk",9],["throw",17],["fk",12],["kick",0],["corner",0],["keeper",16]]};
 const SC42_ST_T=SC42.start.reduce((t,x)=>t+x[1],0);
 // one of the men on in unit u for side X (engine 30 slots); a 3-5-2's empty wide unit plays through its wing-backs
-function sc42Man(rng,X,Q,u){ let J=X.on[u]; if((!J||!J.length)&&u===4)J=X.on[2]; if(!J||!J.length){ u=3; J=X.on[3] } if(!J||!J.length)return null;
+function sc42Man(rng,X,Q,u){ let J=sc43On(X,u); if((!J||!J.length)&&u===4)J=sc43On(X,2); if(!J||!J.length){ u=3; J=sc43On(X,3) } if(!J||!J.length)return null;
   const j=J[rng.int(J.length)], m=Q.u[u].m.find(x=>x.j===j); return m?{u:u,j:j,n:m.n}:null }
 function sc42Unit(rng,W){ let T=0; for(const k in W)T+=W[k]; let v=rng.r()*T; for(const k in W){ v-=W[k]; if(v<0)return k } return Object.keys(W)[0] }
 // the shooter's unit: engine 26's shares by the men each unit has on against the usual shape's (as scScorer)
@@ -355,14 +363,14 @@ function sc42Unit(rng,W){ let T=0; for(const k in W)T+=W[k]; let v=rng.r()*T; fo
 function sc42Lean(X,Q,i){ let J=X.on[i]; if(!J.length&&i===4)J=X.on[2]; const L=J.map(j=>{ const m=Q.u[i===4&&!X.on[4].length?2:i].m.find(x=>x.j===j); return m&&m.f!=null?m.f:1 }); return L.length?L.reduce((a,b)=>a+b,0)/L.length:1 }
 function sc42ShotW(X,Q){ const W={}; for(const k in SC_GOAL26){ const i=SC_UNIT[k], n=k==="FB"?X.on[i].length+(X.on[4].length?0:X.on[i].length*0.5):X.on[i].length; W[k]=SC_GOAL26[k]*n/SC30_NREF[i]*sc42Lean(X,Q,i) } return W }
 // the shooter within his unit: by his finishing lean
-function sc42Shooter(rng,X,Q,u){ let J=X.on[u], uu=u; if((!J||!J.length)&&u===4){ J=X.on[2]; uu=2 } if(!J||!J.length)return sc42Man(rng,X,Q,u);
+function sc42Shooter(rng,X,Q,u){ let J=sc43On(X,u), uu=u; if((!J||!J.length)&&u===4){ J=sc43On(X,2); uu=2 } if(!J||!J.length)return sc42Man(rng,X,Q,u);
   const M=J.map(j=>Q.u[uu].m.find(x=>x.j===j)).filter(Boolean); if(!M.length)return null; const T=M.reduce((t,m)=>t+(m.f||1),0); let v=rng.r()*T;
   for(const m of M){ v-=(m.f||1); if(v<0)return {u:uu,j:m.j,n:m.n} } const m=M[M.length-1]; return {u:uu,j:m.j,n:m.n} }
 /* the chains, packed small for a game that is kept (your games keep their stretches, and Rewatch replays them): a chain
    is side, outcome, flags and start, its minute, then each touch as unit.man.act; ";" between chains */
 const SC42_O={g:"g",v:"v",x:"x",t:"t",out:"o"}, SC42_OI={g:"g",v:"v",x:"x",t:"t",o:"out"};
-function sc42Pack(ch){ return ch.map(c=>(c.sd==="home"?0:1)+SC42_O[c.o]+(c.cr?"c":"")+(c.lb?"l":"")+(c.hi?"h":"")+":"+c.m+":"+c.a.map(z=>z[0]+"."+z[1]+"."+z[2]).join(",")).join(";") }
-function sc42Unpack(s){ if(!s)return null; return String(s).split(";").map(t=>{ const [h,m,a]=t.split(":"); return {sd:h[0]==="0"?"home":"away",o:SC42_OI[h[1]],cr:h.indexOf("c",2)>0?1:0,lb:h.indexOf("l",2)>0?1:0,hi:h.indexOf("h",2)>0?1:0,m:+m,
+function sc42Pack(ch){ return ch.map(c=>(c.sd==="home"?0:1)+SC42_O[c.o]+(c.cr?"c":"")+(c.lb?"l":"")+(c.hi?"h":"")+(c.fo?"f":"")+(c.co?"n":"")+(c.of?"s":"")+(c.bk?"y":"")+":"+c.m+":"+c.a.map(z=>z[0]+"."+z[1]+"."+z[2]).join(",")).join(";") }
+function sc42Unpack(s){ if(!s)return null; return String(s).split(";").map(t=>{ const [h,m,a]=t.split(":"); return {sd:h[0]==="0"?"home":"away",o:SC42_OI[h[1]],cr:h.indexOf("c",2)>0?1:0,lb:h.indexOf("l",2)>0?1:0,hi:h.indexOf("h",2)>0?1:0,fo:h.indexOf("f",2)>0?1:0,co:h.indexOf("n",2)>0?1:0,of:h.indexOf("s",2)>0?1:0,bk:h.indexOf("y",2)>0?1:0,m:+m,
   a:a?a.split(",").map(z=>{ const q=z.split("."); return [+q[0],+q[1],q[2]] }):[]} }) }
 function sc42Stretch(rng,s,st,XI,lam,fin,ev){
   const L=lam.home+lam.away, shH=Math.max(0.2,Math.min(0.8,0.5+SC42.tilt*(L>0?(lam.home-lam.away)/L:0)));
@@ -390,19 +398,41 @@ function sc42Stretch(rng,s,st,XI,lam,fin,ev){
       else if(keeper&&o==="v")a.push([keeper.u,keeper.j,"v",keeper.n]);
     } else { o=rng.r()<0.62?"t":"out";   // lost: a tackle or an interception, or the ball out
       if(o==="t"){ const w=sc42Man(rng,O,QO,SC_UNIT[sc42Unit(rng,SC42.win)]); if(w)a.push([w.u,w.j,"w",w.n]) } }
-    ch.push({sd:sd,m:m,st:st0,a:a,o:o});
+    const cc={sd:sd,m:m,st:st0,a:a,o:o}; ch.push(cc);
+    const K=st.c43&&st.c43[od]; if(K&&!K.done&&o==="t"&&i>=K.at*n)sc43Card(rng,st,XI,od,cc,K,ev);
   }
+  // a booking still to make: on the last move of theirs we lost, else none to hang it on
+  if(st.c43){ ["home","away"].forEach(cd=>{ const K=st.c43[cd]; if(!K||K.done)return; let L=ch.filter(c=>c.sd!==cd&&c.o==="t"); if(!L.length){ L=ch.filter(c=>c.sd!==cd&&c.o==="out"); if(L.length&&!K.red)L[L.length-1].o="t" }   // (none lost: one that went out was the foul)
+    sc43Card(rng,st,XI,cd,L.length&&!K.red?L[L.length-1]:null,K,ev,s*5+5) }); st.c43=null }   // (a red with no move after its moment: at the stretch's end, so he played every chain before it)
   // engine 43 (round 129): what each side's approach puts in the numbers is what its chains did. A side's crosses and long
   // balls ride on its moves that didn't end in a shot, its balls won high on the other side's moves it won back, each at
   // the approach's own rate (TELL, a stretch's counts), so the read's numbers are the play's
   const T={home:{to:0,cr:0,lb:0},away:{to:0,cr:0,lb:0}};
   // (balls won high first: a move that dies in its own third carries no cross or long ball)
-  ["home","away"].forEach(sd=>{ const od=sd==="home"?"away":"home", t=TELL[st.S[sd].app], won=ch.filter(c=>c.sd===od&&c.o==="t"), ph=Math.min(0.95,t[0]/Math.max(1,won.length));
+  ["home","away"].forEach(sd=>{ const od=sd==="home"?"away":"home", t=TELL[st.S[sd].app], won=ch.filter(c=>c.sd===od&&c.o==="t"&&!c.bk), ph=Math.min(0.95,t[0]/Math.max(1,won.length));
     won.forEach(c=>{ if(rng.r()<ph){ c.hi=1; T[sd].to++ } }) });
   ["home","away"].forEach(sd=>{ const t=TELL[st.S[sd].app], mine=ch.filter(c=>c.sd===sd&&(c.o==="t"||c.o==="out")&&!c.hi);
     const pc=Math.min(0.95,t[1]/Math.max(1,mine.length)), pl=Math.min(0.95,t[2]/Math.max(1,mine.length));
     mine.forEach(c=>{ if(rng.r()<pc){ c.cr=1; T[sd].cr++ } if(rng.r()<pl){ c.lb=1; T[sd].lb++ } }) });
+  // engine 43: fouls won and offsides on a side's lost moves (not one won high), corners on its moves out, each foul by a
+  // named man of theirs
+  if(scV43())["home","away"].forEach(sd=>{ const od=sd==="home"?"away":"home", lost=ch.filter(c=>c.sd===sd&&c.o==="t"&&!c.hi&&!c.bk), outs=ch.filter(c=>c.sd===sd&&c.o==="out");
+    const pf=Math.min(0.95,SC43.foul/Math.max(1,lost.length)), po=Math.min(0.95,SC43.off/Math.max(1,lost.length)), pk=Math.min(0.95,SC43.corner/Math.max(1,outs.length));
+    lost.forEach(c=>{ const x=rng.r(); if(x<pf){ c.fo=1; sc43Foul(rng,st.S[od],XI[od],c) } else if(x<pf+po)c.of=1 });
+    outs.forEach(c=>{ if(rng.r()<pk)c.co=1 }) });
   return {h:out.home,a:out.away,ch:ch,share:pos.home/Math.max(1,pos.home+pos.away),T:T} }
+// the man who fouls on a chain: one of theirs on, by unit (a defence's and midfield's most); the ball winner's entry
+// gives way to the foul
+function sc43Foul(rng,O,QO,c){ const w=c.a.findIndex(z=>z[2]==="w"); if(w>=0)c.a.splice(w,1); const f=sc42Man(rng,O,QO,SC_UNIT[sc42Unit(rng,SC43.fouler)]); if(f)c.a.push([f.u,f.j,"f",f.n]); return f }
+// a booking (engine 43) for side cd on chain c (one of the other side's moves it ended): a yellow to the man who fouled,
+// a red to the booked man, who leaves the chains from here
+function sc43Card(rng,st,XI,cd,c,K,ev,mEnd){ K.done=1; const X=st.S[cd], t0=c?c.m:mEnd!=null?mEnd:null;
+  if(K.red){ const j=X.bookedJ, U=XI[cd].u[K.bu], mm=U?U.m.find(x=>x.j===j):null; X.red=true; X.booked=0; X.offJ=j; X.bookedJ=null;
+    if(c){ c.fo=1; c.bk=1; c.of=0; const w=c.a.findIndex(z=>z[2]==="w"); if(w>=0)c.a.splice(w,1); c.a.push([K.bu,j,"f",mm?mm.n:undefined]) }
+    ev.push({m:t0!=null?t0:st.seg*5+1,side:cd,k:"red",nm:mm?mm.n:undefined,j:j}); return }
+  const f=c?sc43Foul(rng,X,XI[cd],c):null; if(c){ c.fo=1; c.bk=1; c.of=0 }
+  const def=!!f&&(f.u===1||f.u===2); if(def&&!X.booked){ X.booked=1; X.bookedJ=f.j }
+  ev.push(f?{m:t0,side:cd,k:"yellow",def:def,u:rng.int(100),nm:f.n,j:f.j}:{m:st.seg*5+1,side:cd,k:"yellow",def:false,u:rng.int(100)}) }
 function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
   ctx=ctx||{};
   const fav=ctx.fav||{};
@@ -550,6 +580,11 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     const t0=s*5;
     const minute=()=>t0+1+rng.int(5);
     let gH,gA,ch42=null;
+    // engine 43: this stretch's bookings, decided first (as before, a press and a chase make more; a booked defender can
+    // see a second) and made inside the stretch on a move of theirs that we lose, so a man sent off plays no chain after
+    if(C42&&scV43()){ const K={}; ["home","away"].forEach(sd=>{ const X=st.S[sd], md=m[sd], p=SC.yellow*(X.app==="press"?1.35:1)*(md==="push"?1.3:1)*(lead(sd)<0?1.1:1);
+        if(rng.r()<p){ const bu=X.bookedJ==null?-1:X.on.findIndex(J=>J&&J.indexOf(X.bookedJ)>=0);   // (a booked man taken off sees no second)
+          const red=!!(X.booked&&!X.red&&bu>=0&&rng.r()<0.42); K[sd]={red:red,bu:bu,at:rng.r()*(red?0.6:1)} } }); st.c43=K }
     if(C42){ const r=sc42Stretch(rng,s,st,XI,{home:lamH,away:lamA},{home:fH,away:fA},ev); gH=r.h; gA=r.a; ch42=r; st.h+=gH; st.a+=gA;
       // shots and the chances the commentary calls, from the chains: every shot a shot, every save on target
       ["home","away"].forEach(sd=>{ const X=st.S[sd], C=r.ch.filter(c=>c.sd===sd), shots=C.filter(c=>c.o!=="t"&&c.o!=="out").length, sot=C.filter(c=>c.o==="g"||c.o==="v").length;
@@ -598,6 +633,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     // bookings: a press and a chase make more; a booked centre-back can see red
     ["home","away"].forEach(sd=>{ const X=st.S[sd], md=m[sd];
       const p=SC.yellow*(X.app==="press"?1.35:1)*(md==="push"?1.3:1)*(lead(sd)<0?1.1:1);
+      if(C42&&scV43())return;   // engine 43: the bookings were made inside the stretch (sc43Card)
       if(rng.r()<p){
         if(X.booked&&!X.red&&rng.r()<0.42){ X.red=true; X.booked=0; ev.push({m:minute(),side:sd,k:"red"}) }
         else{ const def=rng.r()<0.45; if(def)X.booked=1; ev.push({m:minute(),side:sd,k:"yellow",def:def,u:rng.int(100)}) }

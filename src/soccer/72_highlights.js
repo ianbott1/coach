@@ -314,12 +314,16 @@ const HL_SPORT=(function(){
     const CHN=SP2()&&CH0&&CH0.length?CH0.slice():null, slotOf=(X,j)=>j==null||j<0?-1:X.idx.indexOf(j);
     if(CHN)EP.clips.forEach(c=>{ const sd=c.home?"home":"away", want=c.kind==="goal"?["g"]:["v","x"]; let bi=-1, bd=1e9;
       CHN.forEach((h,i)=>{ if(!h||h.sd!==sd||want.indexOf(h.o)<0)return; const dd=Math.abs((h.m-d.seg*5-0.5)/5-c.f); if(dd<bd){ bd=dd; bi=i } }); if(bi>=0)CHN[bi]=null });
-    const flcPre=[]; if(CHN)CHN.forEach((h,i)=>{ if(!h)return; const s=h.sd==="home"?0:1, men=h.a.filter(z=>z[2]==="p"||z[2]==="a"||z[2]==="s").map(z=>z[1]), w=h.a.find(z=>z[2]==="w");
+    const SP43=CHN&&CH0.some(h=>h.fo||h.co||h.of||h.bk)||(CHN&&typeof scV43==="function"&&scV43());   // engine 43: the set pieces are the chains' own
+    const flcPre=[]; if(CHN)CHN.forEach((h,i)=>{ if(!h||SP43&&h.bk)return;   // (a booking's foul is its card's anchor) const s=h.sd==="home"?0:1, men=h.a.filter(z=>z[2]==="p"||z[2]==="a"||z[2]==="s").map(z=>z[1]), w=h.a.find(z=>z[2]==="w");
       const end=h.o==="t"?(h.hi?"high":"lost"):"out";   // a shot the clips don't show goes wide
-      const m={side:s,end:end,men:men,fq:(i+0.5)/CHN.length,ch:1}; if(h.cr)m.cr=1; if(h.lb)m.lb=1; if(w){ const b=slotOf(XI[1-s],w[1]); if(b>0&&b!==offK(1-s,m.fq))m.byFixed=b } flcPre.push(m) });
+      const m={side:s,end:end,men:men,fq:(i+0.5)/CHN.length,ch:1}; if(h.cr)m.cr=1; if(h.lb)m.lb=1; if(w){ const b=slotOf(XI[1-s],w[1]); if(b>0&&b!==offK(1-s,m.fq))m.byFixed=b }
+      if(SP43){ const fz=h.a.find(z=>z[2]==="f"); if(h.fo){ m.end="foul"; m.sp=1; delete m.byFixed; const b=fz?slotOf(XI[1-s],fz[1]):-1; if(b>0&&b!==offK(1-s,m.fq))m.byFixed=b } else if(h.of){ m.end="off"; m.sp=1; delete m.byFixed } else if(h.co){ m.end="corner"; m.sp=1 } }
+      flcPre.push(m) });
     const fl=[]; [0,1].forEach(s=>{ const n=N[s?"away":"home"], o=N[s?"home":"away"];
       // engine 42: a set piece ends one of the side's own chains where it can (a chain lost becomes the foul won or the
       // offside, one out the corner), so the stretch keeps the chains' count of moves and the play its pace
+      if(SP43)return;   // engine 43: none drawn here
       const take=(end,pref)=>{ if(!CHN)return false; const c=flcPre.find(m=>m.side===s&&!m.sp&&pref.indexOf(m.end)>=0); if(!c)return false; c.end=end; c.sp=1; delete c.byFixed; return true };
       for(let k=anchors.filter(a=>a.end==="card"&&a.side===s).length;k<n.fouled;k++)if(!take("foul",["lost"]))fl.push({side:s,end:"foul"});
       for(let k=0;k<n.corner;k++)if(!take("corner",["out"]))fl.push({side:s,end:"corner"});

@@ -79,6 +79,7 @@ function pickOf(a,u){return a[u%a.length]}
 const CARD_NAMES=typeof WeakMap!=="undefined"?new WeakMap():null;
 function cardName(g,e,tm,u,on){
   if(CARD_NAMES&&CARD_NAMES.has(e))return CARD_NAMES.get(e);
+  if(e.nm)return e.nm;   // engine 43: the chains name the man (the foul's, the booked man's second)
   const B=(g.__bk=g.__bk||{}), bk=(B[tm]=B[tm]||{names:[],cb:null});
   let n;
   if(e.k==="red")n=typeof ENGINE_V!=="undefined"&&ENGINE_V>=27&&typeof scRedMan==="function"?scPlayer(tm,"CB",5,on):bk.cb||scPlayer(tm,"CB",1,on);   // engine 27: the man who sits the next match
