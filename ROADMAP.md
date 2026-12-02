@@ -1,3 +1,24 @@
+# Rounds 122 onward: real players, then bottom-up match engines (Dec 1-2)
+
+Ian's direction (Dec 1): about 24 attributes a sport, each moving play or a career bottom up ("exceed Football Manager
+on everything"); real-player modelling in all sports, 95% accuracy fast over 100%; watching should feel like a real game
+(dots on the pitch, faces around it: Claude's recommendation, not objected to).
+
+- Round 122 (engine 35): soccer, who makes your changes (assistant and you on top by default; until yours; only you).
+- Rounds 123-125 (engines 36-38): NFL, NBA, NHL, college basketball and college football are the real leagues under
+  invented names (public data; ratings by rank onto the generated spread; club strengths by rank).
+- Round 126 (engine 39): the Premier League real (FPL 2021-27, Transfermarkt nationalities); the avoid list (no invented
+  name is a real player's).
+- Round 127 (engine 40): MLB real (baseballr-data 2021-26, Retrosheet, Chadwick).
+- Round 128 (engine 41): the Championship, League One and League Two real from EA FC 27's overall ratings (a third-party
+  scrape; only the overall used), pooled within each division; the National League tiers stay generated (no source
+  reached). Renamed real men take surnames from their birth country. Goldens re-recorded on 41.
+- Next, round 129 on: the bottom-up soccer engine (claude/MATCH-ENGINE.md), waiting on Ian's three calls: results and
+  plan values move; real players' shapes from their own stats or EA's breakdowns; basketball next. Slices: engine 42
+  possession chains with neutral attributes; 43 watching the chains; 44 the 24 attributes. Then the other six.
+- Open: epl-predict fails on National League North (generated; as on the published round 119); baseball's RBI leader one
+  season at 148 (MLB to 145); the fast-tier failures shared with round 120 (see ARCHITECTURE).
+
 # Rounds 115 onward: full squads that play (agreed with Ian, Nov 28)
 
 Ian's three decisions (Nov 28):
