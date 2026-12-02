@@ -581,7 +581,7 @@ shapes from real men's own stats, basketball next.
   over after the named ones, its shooter by roster index (a kept game's packed chains carry no names): 0 short. sc-motion,
   sc-clipjoin, sc-keeper, highlights, rewatch, sc-pb and sc-watch MATCH after it.
 - Fast tier on engine 42: the failures are the release's own (cfb-portal, longrun, polish, boxscores, fb-full, NBA
-  overtime). longrun's soccer drift bands fail on 41 too (short: scoring late/early 1.1 and starters' 99th -3.7 on both;
+  overtime, trades, plan-confirm); the other 87 of 95 ok. longrun's soccer drift bands fail on 41 too (short: scoring late/early 1.1 and starters' 99th -3.7 on both;
   four careers: 41 misses the 99th, 42 the scoring); polish fails the same two lines on both engines.
 - Soccer tests on engine 42 (last build): epl-rules (15,648), epl-predict, epl-cup, epl-screens, sc-squad,
   sc-decisions, sc-final, sc-keeper, sc-manager, sc-pb, sc-watch (assists shown = box; a reload changes 0 lines),
