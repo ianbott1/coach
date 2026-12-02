@@ -294,26 +294,41 @@ const HL_SPORT=(function(){
       anchors.push({f:f,side:1-bs,end:"card",e:e,text:text,byFixed:by>0?by:null}) });
     anchors.sort((a,b)=>a.f-b.f);
     // the rest float: what each side's moves end in
+    // engine 43 (round 129): with the engine's chains (d.ch: the game just played, or replayed) the open-play moves are
+    // the chains themselves, in their order: each pass to the man the chain names, the ball lost to the man who won it.
+    // The set pieces (fouls, corners, offsides) still come from the stretch's numbers. The shots the clips show are
+    // the chains that end in them (one chain taken out for each clip)
+    const CHN=SP2()&&Array.isArray(d.ch)&&d.ch.length?d.ch.slice():null, slotOf=(X,n)=>{ if(!n)return -1; const sn=String(n).split(" ").slice(-1)[0]; return X.nm.indexOf(sn) };
+    if(CHN)EP.clips.forEach(c=>{ const sd=c.home?"home":"away", want=c.kind==="goal"?["g"]:["v","x"]; let bi=-1, bd=1e9;
+      CHN.forEach((h,i)=>{ if(!h||h.sd!==sd||want.indexOf(h.o)<0)return; const dd=Math.abs((h.m-d.seg*5-0.5)/5-c.f); if(dd<bd){ bd=dd; bi=i } }); if(bi>=0)CHN[bi]=null });
     const fl=[]; [0,1].forEach(s=>{ const n=N[s?"away":"home"], o=N[s?"home":"away"];
       for(let k=anchors.filter(a=>a.end==="card"&&a.side===s).length;k<n.fouled;k++)fl.push({side:s,end:"foul"});
       for(let k=0;k<n.corner;k++)fl.push({side:s,end:"corner"});
       for(let k=0;k<n.off;k++)fl.push({side:s,end:"off"});
-      for(let k=0;k<o.to;k++)fl.push({side:s,end:"high"});   // they won it high: our move ends in our own third
+      if(!CHN)for(let k=0;k<o.to;k++)fl.push({side:s,end:"high"});   // they won it high: our move ends in our own third
     });
+    const flc=[]; if(CHN)CHN.forEach((h,i)=>{ if(!h)return; const s=h.sd==="home"?0:1, men=h.a.filter(z=>z[2]==="p"||z[2]==="a"||z[2]==="s").map(z=>z[3]), w=h.a.find(z=>z[2]==="w");
+      const end=h.o==="t"?(h.hi?"high":"lost"):"out";   // a shot the clips don't show goes wide
+      const m={side:s,end:end,men:men,fq:(i+0.5)/CHN.length,ch:1}; if(h.cr)m.cr=1; if(h.lb)m.lb=1; if(w){ const b=slotOf(XI[1-s],w[3]); if(b>0&&b!==offK(1-s,m.fq))m.byFixed=b } flc.push(m) });   // (never the man sent off)
+    // engine 43: the chains join the floats before the crosses and long balls are shared (they carry them as before)
+    if(CHN)flc.forEach(m=>fl.push(m));
     // the crosses and long balls each side plays, one of each at most to a move: a cross on a move that ends in their
     // half (cleared, a corner, out), a long ball on any but one lost in our own third
     [0,1].forEach(s=>{ const n=N[s?"away":"home"]; let c=n.cr, l=n.lb;
-      fl.filter(m=>m.side===s&&(m.end==="corner"||m.end==="foul")).forEach(m=>{ if(c>0){ m.cr=1; c-- } });
-      fl.filter(m=>m.side===s&&m.end!=="high").forEach(m=>{ if(l>0){ m.lb=1; l-- } });
-      while(c>0||l>0){ const m={side:s,end:r()<0.75?"lost":"out"}; if(c>0){ m.cr=1; c-- } if(l>0){ m.lb=1; l-- } fl.push(m) }
+      if(!CHN){ fl.filter(m=>m.side===s&&(m.end==="corner"||m.end==="foul")).forEach(m=>{ if(c>0){ m.cr=1; c-- } });
+      fl.filter(m=>m.side===s&&m.end!=="high").forEach(m=>{ if(l>0){ m.lb=1; l-- } }) }
+      while(!CHN&&(c>0||l>0)){ const m={side:s,end:r()<0.75?"lost":"out"}; if(c>0){ m.cr=1; c-- } if(l>0){ m.lb=1; l-- } fl.push(m) }
+      // (engine 43: the chains carry their own crosses and long balls)
       // enough moves to share the ball as the read has it: about seven a side in an even five minutes
       const mine=fl.filter(m=>m.side===s).length+anchors.filter(a=>a.side===s).length, tgt=Math.round((SP2()?11:6)*(s?1-pH:pH));
-      for(let k=mine;k<tgt;k++)fl.push({side:s,end:r()<0.65?"lost":"out"}) });
+      if(!CHN)for(let k=mine;k<tgt;k++)fl.push({side:s,end:r()<0.65?"lost":"out"}) });
     for(let i=fl.length-1;i>0;i--){ const j=ri(i+1); [fl[i],fl[j]]=[fl[j],fl[i]] }
     // the floats share out between the anchors by the room each gap has
     const gaps=[]; let f0=0; anchors.forEach(a=>{ gaps.push({f0:f0,f1:a.f,a:a,m:[]}); f0=a.f }); gaps.push({f0:f0,f1:1,a:null,m:[]});
     const room=gaps.map(q=>Math.max(0.0001,q.f1-q.f0)), tot=room.reduce((s,x)=>s+x,0);
-    fl.forEach(m=>{ let x=r()*tot, j=0; while(j<gaps.length-1&&x>room[j]){ x-=room[j]; j++ } gaps[j].m.push(m) });
+    fl.forEach(m=>{ if(m.ch){ let j=gaps.findIndex(q=>m.fq<q.f1); if(j<0)j=gaps.length-1; gaps[j].m.push(m); return }   // engine 43: a chain in its place in the stretch
+      let x=r()*tot, j=0; while(j<gaps.length-1&&x>room[j]){ x-=room[j]; j++ } gaps[j].m.push(m) });
+    if(CHN)gaps.forEach(q=>q.m.sort((a,b)=>(a.ch?a.fq:2)-(b.ch?b.fq:2)));
     // a gap holds the moves it has room for (about a fortieth of the stretch each); the rest go on to the next with room
     for(let j=0;j<gaps.length;j++){ const q=gaps[j], cap=Math.max(0,Math.floor(room[j]/(SP2()?0.02:0.026))-(q.a?1:0));
       while(q.m.length>cap){ const m=q.m.pop(); let k=-1; for(let z=1;z<gaps.length&&k<0;z++){ for(const jj of [j+z,j-z]){ if(jj>=0&&jj<gaps.length&&gaps[jj].m.length<Math.max(0,Math.floor(room[jj]/(SP2()?0.02:0.026))-(gaps[jj].a?1:0))){ k=jj; break } } } if(k<0){ q.m.push(m); break } gaps[k].m.push(m) } }
@@ -326,7 +341,7 @@ const HL_SPORT=(function(){
     seqs.forEach(G=>{ const pool=G.q.m.slice();   // the side on the ball plays its next move if it has one (fewer balls lost just to hand it over)
       while(pool.length){ let j=pool.findIndex(m=>m.side===side); if(j<0){ j=0; G.seq.push({side:side,end:"lost"}); side=1-side } const m=pool.splice(j,1)[0]; G.seq.push(m); side=spAfter(m).side }
       if(G.q.a){ if(G.q.a.side!==side){ G.seq.push({side:side,end:"lost"}); side=1-side } G.seq.push(G.q.a); side=spAfter(G.q.a).side }
-      G.seq.forEach(m=>{ m.nT=m.end==="clip"?2+ri(2):SP2()?Math.min(16,2+Math.floor(-Math.log(1-r()*0.999)*(m.end==="lost"||m.end==="high"?2.3:3.4))+(m.cr?1:0)+(m.lb?1:0)):2+(m.cr?1:0)+(m.lb?1:0)+(r()<0.45?1:0);
+      G.seq.forEach(m=>{ m.nT=m.men?Math.max(2,Math.min(16,m.men.length+1+(m.cr?1:0)+(m.lb?1:0))):m.end==="clip"?2+ri(2):SP2()?Math.min(16,2+Math.floor(-Math.log(1-r()*0.999)*(m.end==="lost"||m.end==="high"?2.3:3.4))+(m.cr?1:0)+(m.lb?1:0)):2+(m.cr?1:0)+(m.lb?1:0)+(r()<0.45?1:0);
         m.wt=SP2()?6+m.nT*2:m.nT }) });
     const moves=[];
     const push=(m,fA,fB)=>{ const s=m.side, A=x=>s?1-x:x;   // A: our attacking frame <-> the home frame (y too: x and y both flip)
@@ -347,11 +362,13 @@ const HL_SPORT=(function(){
       if(SP2()){ // round 108: each pass to a team-mate where the shape has him (in our attacking frame), mostly 8-25 m, drifting on toward the move's end
         let c0=cur.slice(), prev=-1; const n0=pts.length;
         for(let k=n0;k<mid;k++){ const t=(k-n0+1)/(mid-n0+1), H=s?[1-c0[0],1-c0[1]]:c0, Sh=spShape(H[0],H[1],s===0)[s].map(q=>s?[1-q[0],1-q[1]]:q);
-          let best=null, bs=-1e9; for(let j=1;j<11;j++){ if(j===prev)continue; const q=Sh[j], dm=Math.hypot((q[0]-c0[0])*105,(q[1]-c0[1])*68); if(dm<5||dm>40)continue;
+          let best=null, bs=-1e9; const wj=m.men?slotOf(XI[s],m.men[Math.min(m.men.length-1,k)]):-1;
+          if(wj>0&&wj!==prev&&wj!==offK(s,hlLerp(fA,fB,(k+1)/(m.nT+1)))){ const q=Sh[wj]; best=[q[0],q[1],wj]; bs=1e9 }   // engine 43: the man the chain passes to, where he stands
+          if(bs<1e9)for(let j=1;j<11;j++){ if(j===prev)continue; const q=Sh[j], dm=Math.hypot((q[0]-c0[0])*105,(q[1]-c0[1])*68); if(dm<5||dm>40)continue;
             const rec=((k*31+j*7+n0*13)%100)<34, want=rec?[c0[0]-0.06,c0[1]+(c0[1]<0.5?0.18:-0.18)]:[hlLerp(c0[0],tgt[0],1/Math.max(1,mid-k)),hlLerp(c0[1],tgt[1],1/Math.max(1,mid-k))], dw=Math.hypot((q[0]-want[0])*105,(q[1]-want[1])*68);
             const sc=-Math.abs(dm-15)*0.12-dw*0.06+(r()-0.5)*2.2; if(sc>bs){ bs=sc; best=[q[0],q[1],j] } }
           if(!best)best=[cl(hlLerp(c0[0],tgt[0],t)+(r()-0.5)*0.05),cl(hlLerp(c0[1],tgt[1],t)+(r()-0.5)*0.2),-1];
-          const nx=[cl(best[0]+(r()-0.5)*0.03),cl(best[1]+(r()-0.5)*0.04)]; pts.push({x:nx[0],y:nx[1],k:"pass"}); prev=best[2]; c0=nx;
+          const nx=[cl(best[0]+(r()-0.5)*0.03),cl(best[1]+(r()-0.5)*0.04)]; pts.push({x:nx[0],y:nx[1],k:"pass",s:bs>=1e9?best[2]:undefined}); prev=best[2]; c0=nx;
           // round 121 (Ian: dribbles): now and then the man it reaches takes his man on, running at him with it 10-18 m
           // toward the move's end before he passes (own dice, so the counted touches don't move; about 9 a side a match, near the Premier League's completed take-ons)
           if(SP34()&&k<mid-1&&c0[0]>0.3&&c0[0]<0.8){ const rd=mulberry32(strHash("drib|"+s+"|"+fA+"|"+k)>>>0); if(rd()<0.085){ const dm=(10+rd()*8)/105, ang=Math.atan2((tgt[1]-c0[1])*68,(tgt[0]-c0[0])*105)*0.5;
@@ -366,7 +383,7 @@ const HL_SPORT=(function(){
       if(SP2()&&pts.length>1){ const DEAD={throw:6,gk:9,free:12,corner:15,kickoff:20}, dt=[DEAD[pts[0].k]||0.5]; for(let k=1;k<pts.length;k++){ const a=pts[k-1], b=pts[k], dm=Math.hypot((b.x-a.x)*105,(b.y-a.y)*68); dt.push(dm/15+0.9+((k*7+pts.length*13)%10)/10*1.2+(a.k==="long"||a.k==="cross"?0.8:0)) }
         const tot=dt.reduce((x,y)=>x+y,0); let acc=0; fr=dt.map((v,k)=>{ acc+=v; return k===0?(dt[0]/tot):acc/tot }); fr[pts.length-1]=1 }
       const T=pts.map((p,k)=>({x:A(p.x),y:A(p.y),f:hlLerp(fA,fB,fr[k]),k:p.lk&&(p.k==="pass"||p.k==="won")?"long":p.k,lk:p.lk?1:0}));
-      T.forEach((t,k)=>{ if(k===0&&t.k==="gk"){ t.s=0; return } if(k>0&&pts[k].same&&T[k-1].s!=null){ t.s=T[k-1].s; return } if(k===0&&ball.by!=null){ t.s=ball.by; return } const S=spShape(t.x,t.y,s===0)[s]; t.s=k===T.length-1&&m.slot!=null?m.slot:spNear(S,t.x,t.y,k>0?T[k-1].s:-1,offK(s,t.f)) });
+      T.forEach((t,k)=>{ if(k===0&&t.k==="gk"){ t.s=0; return } if(k>0&&pts[k].same&&T[k-1].s!=null){ t.s=T[k-1].s; return } if(k===0&&ball.by!=null){ t.s=ball.by; return } if(pts[k].s!=null&&pts[k].s!==(k>0?T[k-1].s:-1)){ t.s=pts[k].s; return } const S=spShape(t.x,t.y,s===0)[s]; t.s=k===T.length-1&&m.slot!=null?m.slot:spNear(S,t.x,t.y,k>0?T[k-1].s:-1,offK(s,t.f)) });
       // the man who won it or fouled
       const e=T[T.length-1], o=1-s; if(m.end!=="clip"&&m.end!=="out"&&m.end!=="off"){ const S=spShape(e.x,e.y,s===0)[o]; m.by=m.byFixed!=null?m.byFixed:spNear(S,e.x,cl(e.y),-1,offK(o,e.f)) }
       moves.push({side:s,end:m.end,m:m,T:T,f0:fA,f1:fB});

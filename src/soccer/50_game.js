@@ -386,7 +386,17 @@ function sc42Stretch(rng,s,st,XI,lam,fin,ev){
       if(o==="t"){ const w=sc42Man(rng,O,QO,SC_UNIT[sc42Unit(rng,SC42.win)]); if(w)a.push([w.u,w.j,"w",w.n]) } }
     ch.push({sd:sd,m:m,st:st0,a:a,o:o});
   }
-  return {h:out.home,a:out.away,ch:ch,share:pos.home/Math.max(1,pos.home+pos.away)} }
+  // engine 43 (round 129): what each side's approach puts in the numbers is what its chains did. A side's crosses and long
+  // balls ride on its moves that didn't end in a shot, its balls won high on the other side's moves it won back, each at
+  // the approach's own rate (TELL, a stretch's counts), so the read's numbers are the play's
+  const T={home:{to:0,cr:0,lb:0},away:{to:0,cr:0,lb:0}};
+  // (balls won high first: a move that dies in its own third carries no cross or long ball)
+  ["home","away"].forEach(sd=>{ const od=sd==="home"?"away":"home", t=TELL[st.S[sd].app], won=ch.filter(c=>c.sd===od&&c.o==="t"), ph=Math.min(0.95,t[0]/Math.max(1,won.length));
+    won.forEach(c=>{ if(rng.r()<ph){ c.hi=1; T[sd].to++ } }) });
+  ["home","away"].forEach(sd=>{ const t=TELL[st.S[sd].app], mine=ch.filter(c=>c.sd===sd&&(c.o==="t"||c.o==="out")&&!c.hi);
+    const pc=Math.min(0.95,t[1]/Math.max(1,mine.length)), pl=Math.min(0.95,t[2]/Math.max(1,mine.length));
+    mine.forEach(c=>{ if(rng.r()<pc){ c.cr=1; T[sd].cr++ } if(rng.r()<pl){ c.lb=1; T[sd].lb++ } }) });
+  return {h:out.home,a:out.away,ch:ch,share:pos.home/Math.max(1,pos.home+pos.away),T:T} }
 function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
   ctx=ctx||{};
   const fav=ctx.fav||{};
@@ -560,7 +570,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
       const l=poisson(rng,0.55*(O.weak==="left"?SC.flankTell:1)), r=poisson(rng,0.55*(O.weak==="right"?SC.flankTell:1));
       X.fl[0]+=l; X.fl[1]+=r; if(l!==r)X.flLast=l>r?"left":"right"; });
     ["home","away"].forEach(sd=>{ const X=st.S[sd], t=TELL[X.app], T=X.tell;
-      T.to+=poisson(rng,t[0]); T.cr+=poisson(rng,t[1]); T.lb+=poisson(rng,t[2]);
+      if(ch42){ const c=ch42.T[sd]; T.to+=c.to; T.cr+=c.cr; T.lb+=c.lb }   // engine 43: counted off the chains
+      else{ T.to+=poisson(rng,t[0]); T.cr+=poisson(rng,t[1]); T.lb+=poisson(rng,t[2]) }
       T.pos+=t[3]+rng.gauss(0,6); T.n++;
       // the same numbers since half-time, for the second-half read: the whole-match ones mostly
       // describe the first half (Instinct: they lagged the change). No dice of their own.
