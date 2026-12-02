@@ -17,7 +17,7 @@ const f2=x=>(x>=0?'+':'')+x.toFixed(3);
 for(const [f,team,sport] of [['hockey-coach-pro.html','Boston','hk'],['soccer-coach.html','Arsenal','sc']]){
   const HK=sport==='hk', C=HK?'HK12':'SC12', SHP=HK?'hkShapeOf':'scShapeOf';
   const A=load({file:path.join(__dirname,'..','dist',f),expose:['playGame','RNG','ENGINE_V','SEA','newDynasty',SHP,C,'ATTRS','attrGrp','attrKeys','attrScale','ATTR_SPREAD','POS','BK','R_SLOPE'],settable:['ENGINE_V']});
-  A.newDynasty(team,7,'T'); A.ENGINE_V=12; const P=A[C];
+  A.newDynasty(team,7,'T'); if(!(A.ENGINE_V>=12))A.ENGINE_V=12; const P=A[C];   // round 131: the career's own engine from 12 on (soccer's 43 carries 24 attributes; forcing 12 read its men on eight)
   const R0=A.SEA.roster[team].map(p=>p&&Object.assign({},p,{at:p.at.slice()})), sd=A.attrScale().s*A.ATTR_SPREAD, D=2*sd;
   const leanOn=(R,i,k,d,comp)=>{ const p=Object.assign({},R[i],{at:R[i].at.slice()}), g=A.attrGrp(p), K=A.attrKeys(g), W=A.ATTRS.w[g], j=K.indexOf(k);
     const down=comp===false?0:d*W[k]/(1-W[k]); p.at=p.at.map((v,q)=>q===j?v+d:v-down); const R2=R.slice(); R2[i]=p; return R2 };
@@ -29,7 +29,8 @@ for(const [f,team,sport] of [['hockey-coach-pro.html','Boston','hk'],['soccer-co
   let worst=0, wmsg='', gainMin=1e9;
   for(const g of Object.keys(groups)){ const i=groups[g]; for(const k of A.attrKeys(g)){
     const dz=sum(shape(leanOn(R0,i,k,D)))-sum(shape(R0)), du=sum(shape(leanOn(R0,i,k,D,false)))-sum(shape(R0));
-    if(Math.abs(dz)>Math.abs(worst)){ worst=dz; wmsg=`${A.POS[i].p} ${k}` } gainMin=Math.min(gainMin,du) } }
+    // round 131: the gain per unit of the attribute's weight (soccer's 43 has 24, some weighing 0.005, Aggression none)
+    const wk=(A.ATTRS.w[g]||{})[k]||0; if(Math.abs(dz)>Math.abs(worst)){ worst=dz; wmsg=`${A.POS[i].p} ${k}` } if(wk>0)gainMin=Math.min(gainMin,du/wk*0.1) } }
   ok(Math.abs(worst)<0.004&&gainMin>0.03,`${f}: a man leaning two spreads to any attribute, the rest down: the team's terms move by ${f2(worst)} in all (worst: ${wmsg}); the same lean with nothing down at least ${f2(gainMin)}`);
   // 2. the engine: each term's goal margin per point against a rating point's
   const Z=()=>{ if(HK)return {sk:{sht:0,pas:0,skt:0,chk:0,def:0},g:[{rfx:0,gpo:0},{rfx:0,gpo:0}]}; const o={}; ['fin','pas','pac','tck','hed','sta','pos','han'].forEach(k=>o[k]=0); return o };

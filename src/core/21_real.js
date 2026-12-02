@@ -92,6 +92,9 @@ function realRosters(u){ if(!realOn(u))return false; const CN=new Map();   // ea
   Object.keys(pool).forEach(k=>{ const a=pool[k], used=Math.min((rk[k]||[]).length,a.length), rest=a.slice(used), G=[], [kn,dv]=k.split("|"), n=+kn, P=tier?Math.floor(n/16):n, d=tier?n%16:-1;
     teams.forEach(t=>{ if(!D.clubs[t]||(DV[t]||"")!==dv)return; (u.roster[t]||[]).forEach((p,i)=>{ if(p&&i%PL===P&&!p.rid&&(d<0||Math.floor(i/PL)===d))G.push(p) }) });
     G.sort((a,b)=>b.r-a.r).forEach((p,j)=>{ if(j<rest.length){ p.r=rest[j]; p.pot=Math.max(p.pot,p.r); if(p.k&&typeof REAL_K==="function")p.k=REAL_K(p,p.p,p.age) } }) });
+  // round 131: a league's shapes read from its real men's own seasons, all at once (basketball's engine 43: each against
+  // the league's men at his spot)
+  if(typeof REAL_SHAPES==="function")atEngine(u.engV,()=>REAL_SHAPES(u));
   if(typeof REAL_FIT==="function")teams.forEach(t=>{ if(D.clubs[t])REAL_FIT(u.roster[t]) });   // a league's own after-step (pro football: nobody over the cap)
   u.real=D.season;   // the real season the league was modelled on
   return true }

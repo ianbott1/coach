@@ -670,8 +670,17 @@ function bbRotT(t){ try{ const H=SEA.talent?new Set(SEA.talent.active(t).map(x=>
    in the engine (BB11), a lean changes how a team plays and not what it's worth. */
 const BB_SHK=["sht","fin","ply","reb","pd","id","ath","sta"];
 function bbV11(){ return ENGINE_V>=11 }
-function bbShapeOf(R,H){ const T={}; BB_SHK.forEach(k=>T[k]=0); if(!R||typeof attrOf!=="function")return T;
-  const add=(p,m)=>{ if(!p||!(m>0))return; const A=attrOf(p); if(!A)return; const W=ATTRS.w[attrGrp(p)]||{}; BB_SHK.forEach(k=>{ if(A[k]!=null&&W[k])T[k]+=m*W[k]*(A[k]-p.r) }) };
+/* engine 43 (round 131): the 24 fold into the eight team terms (each term's worth per point as measured), so a point of
+   any attribute is worth what a point of its term is and the plan tables hold: Shooting (threes, mid-range, free
+   throws), Finishing (at the rim, the post, drawing fouls, moving off the ball), Playmaking (passing, handling,
+   decisions), Rebounding (both glasses), Perimeter D (guarding, steals, contesting), Interior D (the rim, blocks, help),
+   Athleticism (speed, lift, strength), Stamina. The possessions' names (10_players) lean on each action's own. */
+const BB_FOLD43={sht:"sht",mid:"sht",ft:"sht",fin:"fin",pst:"fin",drw:"fin",obm:"fin",ply:"ply",hdl:"ply",dec:"ply",reb:"reb",orb:"reb",
+  pd:"pd",stl:"pd",cnt:"pd",id:"id",blk:"id",hlp:"id",ath:"ath",spd:"ath",vrt:"ath",str:"ath",sta:"sta"};
+function bbShapeOf(R,H){ const T={}; BB_SHK.forEach(k=>T[k]=0); if(!R||typeof attrOf!=="function")return T; const F43=typeof bbV43==="function"&&bbV43();
+  const add=(p,m)=>{ if(!p||!(m>0))return; const A=attrOf(p); if(!A)return; const W=ATTRS.w[attrGrp(p)]||{};
+    if(F43){ for(const k in W){ const to=BB_FOLD43[k]; if(to&&A[k]!=null&&W[k])T[to]+=m*W[k]*(A[k]-p.r) } return }
+    BB_SHK.forEach(k=>{ if(A[k]!=null&&W[k])T[k]+=m*W[k]*(A[k]-p.r) }) };
   if(bbDeep(R))POS.forEach((P,i)=>bbMen(R,i,H).forEach(o=>add(o.p,P.w*o.s)));   // engine 29: all three by their minutes
   else POS.forEach((P,i)=>{ const hs=H&&H.has(i), hb=H&&H.has(BK(i));
     if(hs)add(hb?null:R[BK(i)],P.w); else { add(R[i],P.w*(1-BENCH)); if(!hb)add(R[BK(i)],P.w*BENCH) } });

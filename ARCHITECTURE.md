@@ -556,6 +556,21 @@ Round 131: the full match's pace; basketball names on every possession (engine 4
   basket assisted 0.65 of the time, the passer not the scorer; 10.3 at the shares' 0.60); blocks 4.0, 4.0 (a rim
   protector's lean 2.5 times, not 4: 4.5 at 4); boards 12.9, 12.7; threes 374, 345; college scoring 24.3, 23.2.
 - Cost: a pro game 0.17 ms before, about 0.9 after (the naming's arrays; context 0.1 to 0.35 ms).
+- My mistake, fixed in the next commit: the naming commit (7f13a33) changed older careers' box scores. bbLines26 shared
+  the whole game's baskets where it had shared only what the play-by-play hadn't named (t3, t2, t1); results were
+  untouched, the names moved. Found by comparing ENGINE_NOW=41 and 42 with main's and e42-base's goldens: now equal
+  (pro a3541291, fea3ceca; college cdb15aba, c06e9a90).
+- Basketball's 24 attributes (engine 43 careers; ATTRS.w a getter like soccer's): the eight keep their names
+  (Shooting, Finishing, Playmaking, Rebounding, Perimeter D, Interior D, Athleticism, Stamina) and 16 join them
+  (Mid-range, Free throws, Ball handling, Decisions, Off-ball movement, Drawing fouls, Post scoring, Offensive boards,
+  Steals, Contesting, Blocks, Help defence, Speed, Strength, Vertical; Foul discipline weighs nothing). They fold into
+  the eight team terms (BB_FOLD43), so the plan tables hold (bb-plans: the same table). Each named action leans on its
+  own (BB_LEANK43: threes on Shooting; twos on Finishing, Mid-range, Post scoring; who's fouled on Drawing fouls; free
+  throws made on Free throws; offensive boards on Offensive boards; turnovers on Ball handling and Decisions; personal
+  fouls on Foul discipline). Real men shaped from their own seasons, per 36 over three, against the league's men at
+  their spot (REAL_SHAPES; the rest drawn). Leaders over eight seasons: scoring 32.1 (real 32.7-33.9), assists 12.0,
+  blocks 3.3 (real 3.0-3.8; 4.0 before), threes made 301 (real 301-357), college scoring 22.7. bb-calibrate, attrs,
+  bb-squad match.
 
 Round 130: soccer bottom-up, engine 43 (branch e42; Ian, Dec 2: hold 42, keep going; "world class quality and world
 class speed": targeted tests while building, the full list once a piece is done).
