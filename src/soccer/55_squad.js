@@ -78,10 +78,11 @@ function scSheet(sea,t,opp,step,half,asAuto){
 function scXiCtx(h,a,sea,step){ try{ sea=sea||(typeof SEA!=="undefined"?SEA:null); if(!scV26()||!sea||!sea.roster)return undefined;
   const st=step==null?sea.step:step, hf=st===sea.step&&sea.half?1:0;
   const H=scSheet(sea,h,a,st,hf), A=scSheet(sea,a,h,st,hf); if(!H||!A)return undefined;
-  const strip=X=>X.v===30?{v:30,fm:X.fm,u:X.u.map(q=>({m:q.m.map(x=>({j:x.j,r:x.r,n:x.n,c:x.c})),usual:q.usual,on:q.on.slice()}))}
+  // engine 42: each man's finishing lean rides along (f, scLean), so the chains pick a shooter as scScorer picked a scorer
+  const strip=(X,t)=>X.v===30?{v:30,fm:X.fm,u:X.u.map(q=>({m:q.m.map(x=>{ const o={j:x.j,r:x.r,n:x.n,c:x.c}; if(typeof scV42==="function"&&scV42())o.f=Math.round(scLean(sea.roster[t]&&sea.roster[t][x.j],"fin")*1000)/1000; return o }),usual:q.usual,on:q.on.slice()}))}
     :{fm:X.fm,u:X.u.map(q=>({s:q.s,b:q.b,ns:q.ns,nb:q.nb,cs:q.cs,cb:q.cb,av:q.av,on:q.on}))};
   if((H.v===30)!==(A.v===30))return undefined;   // one side four deep and the other not: can't happen within a season (both fill at the summer)
-  const o={home:strip(H),away:strip(A),gf:scGoalF(h,a)}; if(H.v===30)o.v=30; return o }catch(e){ return undefined } }
+  const o={home:strip(H,h),away:strip(A,a),gf:scGoalF(h,a)}; if(H.v===30)o.v=30; return o }catch(e){ return undefined } }
 /* the division's own scoring: the Premier League scores more than the pyramid below it (2024-25: 2.93 goals a game and
    24.5% draws against the Championship's 2.45 and 28.0%, futbol24.com's season statistics), and the engine's one goal
    rate played every division alike (Premier League games 2.7 goals and 29% draws over eight seasons, the Championship

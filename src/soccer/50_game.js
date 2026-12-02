@@ -323,6 +323,70 @@ function prepCall(rep){
   return {k:"prep",h:"Before kick-off: the scouting report",q:"Set up for how they usually play, or wait and see?",
     opts:opts, report:Object.assign({},rep), n:SC.scouted, pearl:top};
 }
+/* engine 42 (round 129; docs/MATCH-ENGINE.md, Ian Dec 1: "go ahead ... attributes from their own stats wherever
+   possible"): the stretch is played as possessions, each a short chain by named men. Slice one: the chains carry the
+   same expected goals as the stretch's rate (goals lam; shots and on target at the real game's rates, SC42), so every
+   calibrated result is the old one's; what changes is that each goal, shot and turnover
+   is one man's, with the pass before it another's. Attributes stay neutral here (engine 44 turns them on one at a time).
+   The chains are kept on the stretch as d.ch, not enumerable (saves stay their size; a replay re-runs them). */
+const SC42_V=42;
+function scV42(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=SC42_V }
+const SC42={poss:+((typeof process!=="undefined"&&process.env&&process.env.SC42_POSS)||11.2),   // possessions a stretch (~200 a match)
+  tilt:0.35,          // possession share: 0.5 + tilt x the rates' difference over their sum
+  // shots and on target per unit of chance (lam over finishing). Engine 41 drew 3.4 and 1.1 (about 7 shots and 2.5 on
+  // target a side, half the real game's); here the real ones: the Premier League 25.3-27.2 shots a match in 2021-24 at
+  // 2.8-3.2 goals (theanalyst.com/2024/03/numbers-behind-premier-league-goal-explosion), about one shot in nine a goal,
+  // a third on target. Goals are the stretch's rate as before: more shots, the same goals
+  shotK:+((typeof process!=="undefined"&&process.env&&process.env.SC42_SHOTK)||8.0), sotK:+((typeof process!=="undefined"&&process.env&&process.env.SC42_SOTK)||2.1),
+  assisted:0.74,      // goals with an assist (Premier League 2023-24: about three in four)
+  // the unit that plays the last ball before a shot: midfield and the wide men most
+  ast:{CB:4, FB:14, CM:32, W:30, ST:20},
+  // the unit that wins the ball back
+  win:{GK:3, CB:34, FB:22, CM:30, W:6, ST:5},
+  // how a possession starts
+  start:[["won",46],["gk",9],["throw",17],["fk",12],["kick",0],["corner",0],["keeper",16]]};
+const SC42_ST_T=SC42.start.reduce((t,x)=>t+x[1],0);
+// one of the men on in unit u for side X (engine 30 slots); a 3-5-2's empty wide unit plays through its wing-backs
+function sc42Man(rng,X,Q,u){ let J=X.on[u]; if((!J||!J.length)&&u===4)J=X.on[2]; if(!J||!J.length){ u=3; J=X.on[3] } if(!J||!J.length)return null;
+  const j=J[rng.int(J.length)], m=Q.u[u].m.find(x=>x.j===j); return m?{u:u,j:j,n:m.n}:null }
+function sc42Unit(rng,W){ let T=0; for(const k in W)T+=W[k]; let v=rng.r()*T; for(const k in W){ v-=W[k]; if(v<0)return k } return Object.keys(W)[0] }
+// the shooter's unit: engine 26's shares by the men each unit has on against the usual shape's (as scScorer)
+// and its lean (the mean finishing lean of the men it has on, 1 when the sheet carries none)
+function sc42Lean(X,Q,i){ let J=X.on[i]; if(!J.length&&i===4)J=X.on[2]; const L=J.map(j=>{ const m=Q.u[i===4&&!X.on[4].length?2:i].m.find(x=>x.j===j); return m&&m.f!=null?m.f:1 }); return L.length?L.reduce((a,b)=>a+b,0)/L.length:1 }
+function sc42ShotW(X,Q){ const W={}; for(const k in SC_GOAL26){ const i=SC_UNIT[k], n=k==="FB"?X.on[i].length+(X.on[4].length?0:X.on[i].length*0.5):X.on[i].length; W[k]=SC_GOAL26[k]*n/SC30_NREF[i]*sc42Lean(X,Q,i) } return W }
+// the shooter within his unit: by his finishing lean
+function sc42Shooter(rng,X,Q,u){ let J=X.on[u], uu=u; if((!J||!J.length)&&u===4){ J=X.on[2]; uu=2 } if(!J||!J.length)return sc42Man(rng,X,Q,u);
+  const M=J.map(j=>Q.u[uu].m.find(x=>x.j===j)).filter(Boolean); if(!M.length)return null; const T=M.reduce((t,m)=>t+(m.f||1),0); let v=rng.r()*T;
+  for(const m of M){ v-=(m.f||1); if(v<0)return {u:uu,j:m.j,n:m.n} } const m=M[M.length-1]; return {u:uu,j:m.j,n:m.n} }
+function sc42Stretch(rng,s,st,XI,lam,fin,ev){
+  const L=lam.home+lam.away, shH=Math.max(0.2,Math.min(0.8,0.5+SC42.tilt*(L>0?(lam.home-lam.away)/L:0)));
+  const n=Math.floor(SC42.poss)+(rng.r()<SC42.poss%1?1:0), t0=s*5, out={home:0,away:0}, pos={home:0,away:0}, ch=[];
+  for(let i=0;i<n;i++){
+    const sd=rng.r()<shH?"home":"away", od=sd==="home"?"away":"home", X=st.S[sd], O=st.S[od], Q=XI[sd], QO=XI[od];
+    const m=Math.min(t0+5,t0+1+Math.floor((i+rng.r())*5/n)), E=n*(sd==="home"?shH:1-shH), c=lam[sd]/fin[sd];
+    const pG=lam[sd]/E, pT=Math.min(0.9,(lam[sd]+SC42.sotK*c)/E), pS=Math.min(0.95,Math.max(pT,(lam[sd]+SC42.shotK*c)/E));
+    pos[sd]++;
+    // how it starts, and the passes that carry it up the pitch
+    let v=rng.r()*SC42_ST_T, st0="won"; for(const x of SC42.start){ v-=x[1]; if(v<0){ st0=x[0]; break } }
+    const a=[], first=st0==="gk"||st0==="keeper"?sc42Man(rng,X,Q,0):sc42Man(rng,X,Q,st0==="won"?[1,2,3,3,3][rng.int(5)]:[2,3,4][rng.int(3)]);
+    if(first)a.push([first.u,first.j,"p"]);
+    const nP=1+Math.floor(-Math.log(1-rng.r()*0.999)*1.6);   // passes: one, often three or four
+    for(let k=0;k<nP;k++){ const mm=sc42Man(rng,X,Q,[1,2,3,3,4,4,5][Math.min(6,1+k+rng.int(3))]); if(mm)a.push([mm.u,mm.j,"p"]) }
+    const x=rng.r(); let o;
+    if(x<pS){ o=x<pG?"g":x<pT?"v":"x";
+      const su=SC_UNIT[sc42Unit(rng,sc42ShotW(X,Q))], sh=sc42Shooter(rng,X,Q,su);
+      // the last ball: a man of another unit's (or the same unit's other man), an assist on a goal three times in four
+      let as=null; if(o!=="g"||rng.r()<SC42.assisted){ for(let t=0;t<4&&!as;t++){ const am=sc42Man(rng,X,Q,SC_UNIT[sc42Unit(rng,SC42.ast)]); if(am&&sh&&am.j!==sh.j)as=am } }
+      if(as)a.push([as.u,as.j,"a"]);
+      if(sh)a.push([sh.u,sh.j,"s"]);
+      const keeper=sc42Man(rng,O,QO,0);
+      if(o==="g"){ out[sd]++; ev.push({m:m,side:sd,k:"goal",u:rng.int(100),nm:sh?sh.n:undefined,un:sh?POS[sh.u].p:undefined,as:as&&o==="g"?as.n:undefined}) }
+      else if(keeper&&o==="v")a.push([keeper.u,keeper.j,"v"]);
+    } else { o=rng.r()<0.62?"t":"out";   // lost: a tackle or an interception, or the ball out
+      if(o==="t"){ const w=sc42Man(rng,O,QO,SC_UNIT[sc42Unit(rng,SC42.win)]); if(w)a.push([w.u,w.j,"w"]) } }
+    ch.push({sd:sd,m:m,st:st0,a:a,o:o});
+  }
+  return {h:out.home,a:out.away,ch:ch,share:pos.home/Math.max(1,pos.home+pos.away)} }
 function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
   ctx=ctx||{};
   const fav=ctx.fav||{};
@@ -466,14 +530,24 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     let lamH=G0/SEGS*Math.exp(e/2)*rateOf("home")*fH;
     let lamA=G0/SEGS*Math.exp(-e/2)*rateOf("away")*fA;
     if(s>=12&&st.h!==st.a){ if(st.h<st.a){lamH*=1+SC.chase;lamA*=1+SC.exposed} else {lamA*=1+SC.chase;lamH*=1+SC.exposed} }
-    const gH=poisson(rng,lamH), gA=poisson(rng,lamA);
+    const C42=scV42()&&D30;   // engine 42: the stretch as possessions by named men (sc42Stretch)
     const t0=s*5;
     const minute=()=>t0+1+rng.int(5);
+    let gH,gA,ch42=null;
+    if(C42){ const r=sc42Stretch(rng,s,st,XI,{home:lamH,away:lamA},{home:fH,away:fA},ev); gH=r.h; gA=r.a; ch42=r; st.h+=gH; st.a+=gA;
+      // shots and the chances the commentary calls, from the chains: every shot a shot, every save on target
+      ["home","away"].forEach(sd=>{ const X=st.S[sd], C=r.ch.filter(c=>c.sd===sd), shots=C.filter(c=>c.o!=="t"&&c.o!=="out").length, sot=C.filter(c=>c.o==="g"||c.o==="v").length;
+        X.sh+=shots; X.sot+=sot; st.lines[sd==="home"?"h":"a"].sog+=sot;
+        // the big chances read out: engine 41 called one in a stretch with Poisson(0.9 lam/f) > 0; here one of the
+        // stretch's saves or misses, at that same chance
+        const lam=(sd==="home"?lamH/fH:lamA/fA), miss=C.filter(c=>c.o==="v"||c.o==="x");
+        if(miss.length&&rng.r()<1-Math.exp(-0.9*lam)){ const c=miss[rng.int(miss.length)], shm=c.a.find(z=>z[2]==="s"); ev.push({m:c.m,side:sd,k:c.o==="v"?"save":"miss",u:rng.int(100),ch:1}) } }) }
+    else{ gH=poisson(rng,lamH); gA=poisson(rng,lamA);
     for(let i=0;i<gH;i++)ev.push({m:minute(),side:"home",k:"goal",u:rng.int(100)});
     for(let i=0;i<gA;i++)ev.push({m:minute(),side:"away",k:"goal",u:rng.int(100)});
-    st.h+=gH; st.a+=gA;
+    st.h+=gH; st.a+=gA; }
     // shots, big chances that didn't go in
-    [["home",lamH/fH,gH],["away",lamA/fA,gA]].forEach(([sd,lam,g])=>{   // the chances: Finishing turns more into goals, not more into shots
+    if(!C42)[["home",lamH/fH,gH],["away",lamA/fA,gA]].forEach(([sd,lam,g])=>{   // the chances: Finishing turns more into goals, not more into shots
       const X=st.S[sd]; let shots=g+poisson(rng,lam*3.4), sot=g+Math.min(shots-g,poisson(rng,lam*1.1));
       // a chance the commentary calls (a save, a miss) is a shot in the numbers too:
       // a match once showed 0 shots and two great saves (same draws, same order)
@@ -515,7 +589,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     });
     ev.sort((x,y)=>x.m-y.m);
     // momentum: the home side's share of the play in this spell
-    const mom=Math.max(0.12,Math.min(0.88,lamH/(lamH+lamA)+rng.gauss(0,0.07)));
+    const mom=ch42?Math.max(0.12,Math.min(0.88,ch42.share)):Math.max(0.12,Math.min(0.88,lamH/(lamH+lamA)+rng.gauss(0,0.07)));   // engine 42: the share of the possessions
     const d={seg:s,h:gH,a:gA,sh:st.h,sa:st.a,shots:[0,0],pp:[false,false],en:null,ot:0,mom:mom,ev:ev,
       E:{home:H.E.map(x=>Math.round(x*100)),away:A.E.map(x=>Math.round(x*100))},
       T:{home:Object.assign({},H.tell),away:Object.assign({},A.tell)},
@@ -525,6 +599,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     if(ENGINE_V>=22){ d.ap={home:H.app,away:A.app}; d.md={home:m.home,away:m.away}; if(st.subQ&&(st.subQ.home.length||st.subQ.away.length)){ d.sub=st.subQ; st.subQ=null } }   // round 108: how each side is playing and the mode it played the stretch in (the computer's late push or sit too), for the pitch (no draws)   // round 108: how each side is playing, for the pitch (no draws)
     if(XI){ if(s===0){ d.xi0={home:D30?H.on0.map(a=>a.slice()):H.on0.slice(),away:D30?A.on0.map(a=>a.slice()):A.on0.slice(),fm:{home:XI.home.fm,away:XI.away.fm}}; if(D30)d.xi0.v=30 }
       ["home","away"].forEach(sd=>{ const L=st.S[sd].slog.filter(x=>x[0]===s); if(L.length){ d.sb=d.sb||{home:[],away:[]}; d.sb[sd]=L.map(x=>D30?x.slice(1):x[1]) } }) }   // engine 30: a change is [unit, the man off, the man on] (slots)   // engine 26: who started, and the changes as this stretch began (55_squad's minutes)
+    if(ch42)Object.defineProperty(d,"ch",{value:ch42.ch,enumerable:false,writable:true});   // engine 42: the chains (not saved)
     st.drives.push(d); return d;
   };
   const extraTime=()=>{
