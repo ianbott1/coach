@@ -102,7 +102,12 @@ for code, r in cur.items():
         men[code]['lines'][S] = (x['_club'], {'g': g, 'min': f(x['minutes']), 'goals': f(x['goals_scored']), 'ast': f(x['assists']),
             'cs': f(x['clean_sheets']), 'sv': f(x['saves']), 'ga': f(x['goals_conceded']), 'pts': f(x['total_points']),
             'cre': f(x['creativity']), 'thr': f(x['threat']), 'inf': f(x['influence']),
-            'cbi': f(x.get('clearances_blocks_interceptions')), 'has_cbi': 'clearances_blocks_interceptions' in x})
+            'cbi': f(x.get('clearances_blocks_interceptions')), 'has_cbi': 'clearances_blocks_interceptions' in x,
+            # round 130 (engine 43's attributes): the numbers a shape is read from
+            'xg': f(x.get('expected_goals')), 'xa': f(x.get('expected_assists')), 'xgc': f(x.get('expected_goals_conceded')),
+            'tck': f(x.get('tackles')), 'rec': f(x.get('recoveries')), 'dc': f(x.get('defensive_contribution')),
+            'yc': f(x.get('yellow_cards')), 'rc': f(x.get('red_cards')), 'ps': f(x.get('penalties_saved')),
+            'has_x': 'expected_goals' in x, 'has_t': 'tackles' in x, 'apps': max(1, int(f(x.get('starts'))) or round(f(x['minutes']) / 70))})
 
 # ---- how good: price, points per 90 (steadied), how much he plays; last season and this one
 def season_val(m):
@@ -261,10 +266,54 @@ nm_all = {r['first_name'] + ' ' + r['second_name'] for M in seasons.values() for
 try:
     nm_all |= set(str(x) for x in tm['player_name'])
 except Exception: pass
-data = {'eng': 41, 'v': 1, 'season': 2026,
+data = {'eng': 41, 'v': 2, 'season': 2026,
         'src': 'vaastav/Fantasy-Premier-League (2021-22 to 2026-27 so far); Transfermarkt squads via worldfootballR_data for nationalities; EA SPORTS FC 27 players (LakshmiKanth11/EA_FC_ANALYSIS) for the Football League and one scale across divisions',
         'n': {P: sum(len(slots[t][P]) for t in ALL_T) for P in POS}, 'clubs': {}, 'div': 1}
 data['avoid'] = avoid(nm_all | set(LEGENDS['soccer']))
+# ---- round 130 (engine 43): each Premier League man's shape from his own numbers, per 90 over his seasons (the last
+# three, the latest heaviest), each against the others at his unit (standard deviations), shrunk by minutes (full at
+# 1,800), held to 2.5 either way. Only what the data shows: pace, strength, first touch, dribbling, heading, long
+# shots, command and distribution have no column and stay drawn (core 21_real REAL_SHAPE).
+def shape_raw(m):
+    acc = collections.Counter(); mins = 0.0; xmin = tmin = 0.0
+    for w, S in ((1.0, NOWS), (1.0, '2025-26'), (0.6, '2024-25'), (0.3, '2023-24')):
+        if S not in m['lines']: continue
+        s = m['lines'][S][1]; mins += w * s['min']
+        for k in ('goals', 'ast', 'cre', 'thr', 'cbi', 'yc', 'rc', 'sv', 'ga', 'ps'): acc[k] += w * s.get(k, 0)
+        acc['apps'] += w * s.get('apps', 1)
+        if s.get('has_x'): xmin += w * s['min']; acc['xg'] += w * s['xg']; acc['xa'] += w * s['xa']; acc['xgc'] += w * s['xgc']
+        if s.get('has_t'): tmin += w * s['min']; acc['tck'] += w * s['tck']; acc['rec'] += w * s['rec']; acc['dc'] += w * s['dc']
+    if mins < 90: return None
+    p = lambda k, mm=None: acc[k] / (mm or mins) * 90
+    r = {'mins': mins, 'goals': p('goals'), 'ast': p('ast'), 'cre': p('cre'), 'thr': p('thr'), 'cbi': p('cbi'), 'card': (acc['yc'] + 3 * acc['rc']) / mins * 90,
+         'sv': p('sv'), 'per': mins / max(1, acc['apps'])}
+    if xmin >= 90: r['fx'] = (acc['goals'] * xmin / mins - acc['xg']) / xmin * 90; r['xa'] = acc['xa'] / xmin * 90; r['stop'] = (acc['xgc'] - acc['ga'] * xmin / mins) / xmin * 90
+    if tmin >= 90: r['tck'] = acc['tck'] / tmin * 90; r['rec'] = acc['rec'] / tmin * 90; r['dc'] = acc['dc'] / tmin * 90
+    o = m['r']; r['set'] = (2.0 if o.get('corners_and_indirect_freekicks_order') == '1' else 1.0 if o.get('corners_and_indirect_freekicks_order') == '2' else 0) + (1.0 if o.get('direct_freekicks_order') == '1' else 0)
+    r['pen'] = 1.0 if o.get('penalties_order') == '1' else 0.5 if o.get('penalties_order') == '2' else 0
+    return r
+SHAPE_OF = {}
+for P in POS:
+    L = [(m, shape_raw(m)) for t in ALL_T for m in slots[t][P]]; L = [(m, r) for m, r in L if r]
+    Z = {k: zf([r.get(k) for m, r in L]) for k in ('goals', 'ast', 'cre', 'thr', 'cbi', 'card', 'sv', 'per', 'fx', 'xa', 'stop', 'tck', 'rec', 'dc')}
+    z = lambda r, k: Z[k](r[k]) if k in r else None
+    for m, r in L:
+        sh = {}
+        def put(key, *parts):
+            v = [(w, z(r, k)) for w, k in parts]; v = [(w, x) for w, x in v if x is not None]
+            if v: sh[key] = sum(w * x for w, x in v) / sum(w for w, x in v)
+        if P == 'GK':
+            put('ref', (1, 'sv')); put('han', (1, 'stop')); put('cmp', (1, 'stop'))
+        else:
+            put('fin', (0.6, 'goals'), (0.4, 'fx')); put('vis', (0.6, 'xa'), (0.4, 'cre')); put('pas', (0.4, 'ast'), (0.6, 'cre'))
+            if P in ('FB', 'W'): put('crs', (1, 'cre'))
+            put('tck', (1, 'tck')) if 'tck' in r else put('tck', (0.5, 'cbi')); put('mrk', (1, 'cbi')); put('ant', (1, 'rec')) if 'rec' in r else None
+            put('pos', (1, 'dc')) if 'dc' in r else put('pos', (0.5, 'cbi')); put('agg', (1, 'card')); put('sta', (1, 'per'))
+            if P in ('W', 'ST', 'CM') and 'rec' in r: put('wrk', (1, 'rec'))
+            if r['set']: sh['set'] = r['set']
+            if 'fx' in r: sh['cmp'] = 0.5 * Z['fx'](r['fx']) + r['pen']
+        k = min(1.0, r['mins'] / 1800.0)
+        SHAPE_OF[m['id']] = ','.join('%s:%.1f' % (key, max(-2.5, min(2.5, v * k))) for key, v in sorted(sh.items()) if abs(v * k) >= 0.05)
 for t in ALL_T:
     C = []
     for P in POS:
@@ -273,12 +322,13 @@ for t in ALL_T:
             for S in sorted(x for x in m['lines'] if x != NOWS):
                 tt, s = m['lines'][S]; y = int(S[:4])
                 H.append([y, GAME_N.index(tt) if tt in GAME_N else -1, s['g']] + [None if k == 'shots' else round(s.get(k, 0)) for k in KEYS[P]])
-            C.append([POS.index(P), rank[(P, m['id'])], m['age'], 'e' + m['id'], H] + ([m['nat']] if m['nat'] else []))
+            C.append([POS.index(P), rank[(P, m['id'])], m['age'], 'e' + m['id'], H] + ([m['nat'] or None, SHAPE_OF[m['id']]] if SHAPE_OF.get(m['id']) else [m['nat']] if m['nat'] else []))
     data['clubs'][t] = C
 open(OUT, 'w').write('/* round 126 (generated by tools/real/epl.py from public data; do not edit by hand): each Premier League club\'s\n'
     '   real men at the six units, four deep: [unit, rank at the unit across the league (0 best), age, id, seasons [year,\n'
     '   club (-1: a club outside the twenty), games (starts), the unit\'s stat keys; shots null: not in the data], birth\n'
-    '   country if the game has names for it]. The pyramid below the twenty stays generated. core 21_real (engine 39). */\n'
+    '   country if the game has names for it (null: none), his shape (engine 43: attribute:standard deviations, from his own\n'
+    '   numbers)]. The pyramid below the twenty stays generated. core 21_real (engine 39). */\n'
     'const REAL_DATA=' + json.dumps(data, separators=(',', ':')) + ';\n')
 print('wrote', OUT, os.path.getsize(OUT), 'bytes;', sum(len(c) for c in data['clubs'].values()), 'men;', data['n'],
       '; with a country', sum(1 for t in ALL_T for e in data['clubs'][t] if len(e) > 5))

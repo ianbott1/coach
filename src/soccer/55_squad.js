@@ -306,3 +306,13 @@ function sportTacticsBind(){ if(typeof document==="undefined")return;
     const M=scMine(); if(!M)return; const Q=scSheet(SEA,M.t,M.n.opp,M.n.step,M.n.half); if(!Q||Q.v!==30)return;
     S.xiLog=S.xiLog||{}; const x=Q.u.map(q2=>q2.on.slice()); x[u]=x[u].map(k=>k===out?j:k); S.xiLog[M.t+"|"+M.idx]={x:x}; save(); render() });
   if(typeof sportBind==="function")sportBind() }
+
+/* round 130 (engine 43): a real Premier League man's shape from his own numbers (REAL_DATA e[6], tools/real/epl.py:
+   attribute:standard deviations against the men at his unit). Each attribute is drawn as any man's is (his seed, the same
+   draws whatever the data holds), the ones his numbers show replaced by them, then the whole centred so his rating holds
+   (attrFix: the weighted sum is his rating, exactly). Older engines: nothing (their eight as before). */
+function REAL_SHAPE(u,p,str){ if(typeof scV43!=="function"||!scV43()||typeof attrGrp!=="function")return; const g=attrGrp(p), K=attrKeys(g), W=ATTRS.w[g]; if(!K.length)return;
+  const Z={}; String(str).split(",").forEach(t=>{ const i=t.indexOf(":"); if(i>0)Z[t.slice(0,i)]=+t.slice(i+1) });
+  const sd=attrScale().s*ATTR_SPREAD, R=attrRng(u,p,g); let d=K.map(k=>{ const x=R.gauss(0,sd); return Z[k]!=null&&isFinite(Z[k])?Z[k]*sd:x });
+  const mean=K.reduce((t,k,j)=>t+W[k]*d[j],0); d=d.map(x=>x-mean);
+  p.at=attrFix(K.map((k,j)=>Math.max(1,Math.round(p.r+d[j]))),W,K,p.r); p.ar=p.r }
