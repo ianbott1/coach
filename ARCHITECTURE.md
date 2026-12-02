@@ -536,6 +536,27 @@ Round 111: watching (no engine change: engine 24, the sims' files untouched; Ian
   bs-call-hold, sc-subs-taps, runplay-sync, live-stats, pbp-feed, pb-rescale, all pass. runplay-sync now cuts a stretch
   every so often so its samples reach scoring (at the new pace soccer's 45 s saw only 0-0) and needs two scores seen.
 
+Round 131: the full match's pace; basketball names on every possession (engine 43, branch e42).
+- Soccer's full match held men back in 13-17% of frames on most clubs' matches (engine 42 too). Broken down by kind
+  (Arsenal's six-goal match): 93% shape men, not the ball's; a turnover swung every man from one shape to the other
+  inside the one-second reaction window. The side in possession is now felt over four seconds (the two shapes blended
+  by how much of them each side had it; the ball's place still over one): Southampton 10.7%, Burnley 10.1, Wrexham 9.9,
+  Arsenal 14.1. sc-motion now plays three clubs (median under 12%, none past 15%); one match's figure swung 11.9-16.6
+  with its seed. Not measured: whether a four-second switch reads sluggish (round 111's stutter count isn't a test).
+- Basketball (engine 43): every game keeps its possessions (d.pl, as live games did) and the engine names each one as
+  the stretch ends (bbNameStretch: its own dice, the game's seed and the stretch): the basket, the miss, the free throws,
+  the boards, the assist, the steal, the block and the turnover, each to a man on the floor, by the box's own weights
+  (bbLines26: role, rating, shot appetite, lean; the scorers' caps over the game; each man by his share of the stretch's
+  minutes). d.nm holds them ("<side><kind><roster index>" a possession). The box tallies them (bbName43); only the
+  last shot is shared as before. The full match shows the same men (pbNamed, pbFive: the five carries the men named).
+  Scores don't move (the possessions' dice are untouched: a season's results identical for 40 weeks; after that the
+  box's numbers feed the season's own choices). The named men are kept off the context's text (a computer game's
+  replay keeps it as text) and made again on a replay.
+- Leaders over eight seasons (before, after): NBA scoring 32.9, 31.1 a game (real 32.7-33.9); assists 11.9, 10.9 (a
+  basket assisted 0.65 of the time, the passer not the scorer; 10.3 at the shares' 0.60); blocks 4.0, 4.0 (a rim
+  protector's lean 2.5 times, not 4: 4.5 at 4); boards 12.9, 12.7; threes 374, 345; college scoring 24.3, 23.2.
+- Cost: a pro game 0.17 ms before, about 0.9 after (the naming's arrays; context 0.1 to 0.35 ms).
+
 Round 130: soccer bottom-up, engine 43 (branch e42; Ian, Dec 2: hold 42, keep going; "world class quality and world
 class speed": targeted tests while building, the full list once a piece is done).
 - 43a: the man sent off leaves the chains and the pitch list (no change can take him off); a side's fouls won, corners

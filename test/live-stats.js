@@ -14,12 +14,12 @@ const ONLY=process.argv[3]; const G0=[['soccer-coach.html','Arsenal','g'],['bask
     const r=await p.evaluate((k)=>{ if(!live||live.done)return null; if(live.ask){ answerLive(live.ask.dp.opts[0][0]); return {skip:1} }
       const el=document.getElementById('lstats'); const wn=[...document.querySelectorAll('.wtop .wn')].map(e=>+e.textContent);
       let T=null; try{ T=HL_SPORT.liveStats(live) }catch(e){ return {err:String(e)} }
-      let sum=0; if(k==='pts'||k==='g'){ Object.values(T).forEach(R=>R.forEach(r=>{ const m=k==='pts'?/^(\d+) pts/.exec(r.line):/^(\d+) goals|^goal/.exec(r.line); if(m)sum+=k==='pts'?+m[1]:(m[1]?+m[1]:1) })) }
+      let sum=0; if(k==='pts'||k==='g'){ Object.keys(T).filter(x=>x.indexOf('__')!==0).map(x=>T[x]).forEach(R=>R.forEach(r=>{   /* round 131: T.__team (round 121's team totals) is no side's list */ const m=k==='pts'?/^(\d+) pts/.exec(r.line):/^(\d+) goals|^goal/.exec(r.line); if(m)sum+=k==='pts'?+m[1]:(m[1]?+m[1]:1) })) }
       return {panel:!!el,filled:el?el.textContent.replace(/—/g,'').length>40:false,sum,hdr:wn.length===2?wn[0]+wn[1]:null} },k);
     if(!r)break; if(r.skip)continue; if(r.err){ ex.push(r.err); break } n++; panel=panel||r.panel; if(r.filled)filled++; if(r.hdr!=null&&(k==='pts'||k==='g')&&r.sum>r.hdr){ over++; if(ex.length<2)ex.push(`stats ${r.sum} over header ${r.hdr}`) } }
   // the whole game: skip to the end, then the totals against the final
   await p.evaluate(()=>{ let n=0; while(live&&!live.done&&n++<5000){ if(live.ask){ answerLive(live.ask.dp.opts[0][0]); continue } if(live.timer){clearTimeout(live.timer);live.timer=null} live.pb=null; liveTick() } });
-  const fin=await p.evaluate((k)=>{ if(!live)return {err:'no game'}; const g=live.g, T=HL_SPORT.liveStats(live), tot={}; Object.keys(T).forEach(tm=>{ tot[tm]=0; T[tm].forEach(r=>{ let m;
+  const fin=await p.evaluate((k)=>{ if(!live)return {err:'no game'}; const g=live.g, T=HL_SPORT.liveStats(live), tot={}; Object.keys(T).filter(x=>x.indexOf('__')!==0).forEach(tm=>{ tot[tm]=0; T[tm].forEach(r=>{ let m;
       if(k==='pts'&&(m=/^(\d+) pts/.exec(r.line)))tot[tm]+=+m[1]; else if(k==='g'&&(m=/^(\d+) goals|^goal/.exec(r.line)))tot[tm]+=m[1]?+m[1]:1; else if(k==='h'&&(m=/^(\d+) for/.exec(r.line)))tot[tm]+=+m[1] }) });
     const L=live.drives[live.drives.length-1]||{}; let want=null;
     if(k==='pts'||k==='g'){ const last=live.drives.filter(d=>d.sh!=null||d.h!=null).pop()||{}; want={[g.home]:live.eng&&live.eng.h!=null?live.eng.h:last.sh, [g.away]:live.eng&&live.eng.a!=null?live.eng.a:last.sa} }

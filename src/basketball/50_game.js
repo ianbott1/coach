@@ -302,6 +302,7 @@ function prepCall(rep){
 }
 function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   ctx=ctx||{}; const fav=ctx.fav||{};
+  const NM43=ctx.nm43||(ctx.tm&&typeof bbV43==="function"&&bbV43()&&typeof SEA!=="undefined"&&SEA&&SEA.roster?bbNm43(ctx.tm[0],ctx.tm[1],ctx.tm[2],ctx.tm[3],SEA):null);
   if(typeof humans!=="object"||humans===null)humans={home:!!humans, away:!humans};
   const tempo=(bbAggr(planH).tempo+bbAggr(planA).tempo)/2;
   const poss=Math.max(50,Math.round(rng.gauss(BB.pace*tempo,BB.paceSd)));
@@ -428,7 +429,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     // round 101: the full match's possession log (live games only): what each possession did, read off the box-score
     // lines before and after it (no draws, so no game moves): [side 0 home / 1 away, turnovers, free throws tried, made,
     // threes tried, made, twos tried, made, offensive boards, late foul (1)]
-    const pl=st.plog?[]:null, snapL=L=>[L.to,L.fta,L.ftm,L.tpa,L.tpm,L.fga2,L.fgm2,L.oreb];
+    const pl=st.plog||(typeof bbV43==="function"&&bbV43())?[]:null, snapL=L=>[L.to,L.fta,L.ftm,L.tpa,L.tpm,L.fga2,L.fgm2,L.oreb];
     const plRec=(sd,L,b,f)=>{ const a=snapL(L); pl.push([sd].concat(a.map((v,i)=>v-b[i]),[f?1:0])) };
     for(let i=0;i<Math.max(nn,nA);i++){
       let b0=pl?snapL(st.lines.h):null;
@@ -492,6 +493,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(bn)d.bn=bn;
     if(GD&&ENGINE_V>=34&&(st.rot.home!=="normal"||st.rot.away!=="normal"))d.rot={home:st.rot.home,away:st.rot.away};   // round 120: the rotation each stretch was played on (no draws), for the box's minutes
     if(pl)d.pl=pl;
+    if(pl&&NM43&&typeof bbNameStretch==="function")bbNameStretch(d,NM43,ctx.seed||0);   // engine 43: every possession named (10_players)
     st.drives.push(d); return d;
     };
     const lh=GD&&lastSeg&&!st.lpAsked?(trail<0&&trail>=-8&&humans.home?"home":trail>0&&trail<=8&&humans.away?"away":null):null;
@@ -646,7 +648,13 @@ function clubStyle(t,year){ return rosterStyle(t,year)||STYLE_KEYS[strHash(t+"|"
 const sportStyleAttrs={threes:"Shooting",paint:"Finishing and Rebounding",pnr:"Playmaking"};
 function sportStyleScores(R){ const T=bbShapeOf(R,null); return {threes:T.sht, paint:T.fin+T.reb, pnr:T.ply} }
 function clubClose(t,year){ return STYLE_KEYS[strHash(t+"|close|"+year)%STYLE_KEYS.length] }   // what they go to in a close finish
-function gameCtx(h,a,year,step){ return {fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, close:{home:clubClose(h,year),away:clubClose(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
+// engine 43: the men each side can name (bbNameMen), made with the context but kept off its text (a computer game's
+// context is kept as text for its replay: 30 men's objects a game); a replay makes them again from the two clubs
+function bbNm43(h,a,year,step,sea){ const sd=strHash(h+"|"+a+"|"+year+"|"+step); return {home:bbNameMen(h,sea,strHash(sd+"|h")),away:bbNameMen(a,sea,strHash(sd+"|a"))} }
+function gameCtx(h,a,year,step,sea){ sea=sea||(typeof SEA!=="undefined"?SEA:null);
+  const on43=typeof bbV43==="function"&&bbV43()&&sea&&sea.roster, C=gameCtx0(h,a,year,step); if(on43){ C.tm=[h,a,year,step]; Object.defineProperty(C,"nm43",{value:bbNm43(h,a,year,step,sea),enumerable:false}) } return C }
+function gameCtx0(h,a,year,step){
+  return {fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, close:{home:clubClose(h,year),away:clubClose(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
   sh:bbV11()?{home:bbShapeT(h),away:bbShapeT(a)}:undefined, rot:bbGdV()?{home:bbRotT(h),away:bbRotT(a)}:undefined} }
 /* round 111: what the rotation works with: the starters' gap over the bench (rating points, by position weight; a hurt
    man's place taken as his minutes are: backup up, walk-on in) and the team's Stamina lean */

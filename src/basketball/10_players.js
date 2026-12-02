@@ -109,9 +109,11 @@ function teamLines(rng,c){
   let t3=M.tpm||0, t2=M.fgm2||0, t1=M.ftm||0;
   // round 101: a stretch played back in the full match names every man it showed scoring (d.pn, roster slots): he has it
   const sd=c.side==="home"?0:1;
-  c.drives.forEach(d=>{ if(!Array.isArray(d.pn))return; d.pn.forEach(q=>{ if(q[0]!==sd)return; const p=c.R[q[2]]; if(!p)return;
+  // engine 43: the possessions name every man (bbName43); the screen shows the same men, so nothing is credited first
+  const all43=typeof bbV43==="function"&&bbV43()&&c.drives.some(d=>typeof d.seg==="number")&&c.drives.filter(d=>typeof d.seg==="number").every(d=>Array.isArray(d.nm));
+  if(!all43)c.drives.forEach(d=>{ if(!Array.isArray(d.pn))return; d.pn.forEach(q=>{ if(q[0]!==sd)return; const p=c.R[q[2]]; if(!p)return;
     if(q[1]===3&&t3>0){ named(p.n,"tpm"); t3-- } else if(q[1]===2&&t2>0){ named(p.n,"f2"); t2-- } else if(q[1]===1&&t1>0){ named(p.n,"ft"); t1-- } }) });
-  c.drives.forEach(d=>!Array.isArray(d.pn)&&(d.ev||[]).forEach(e=>{ if(e.side!==c.side)return; const u=e.u||0, bn=!!(d.bn&&d.bn[c.side]);
+  if(!all43)c.drives.forEach(d=>!Array.isArray(d.pn)&&(d.ev||[]).forEach(e=>{ if(e.side!==c.side)return; const u=e.u||0, bn=!!(d.bn&&d.bn[c.side]);
     const off=typeof bbOff==="function"?bbOff(d,c.side,tm):null;   // review round: not the star while he sits
     if(e.k==="three"&&t3>0&&typeof bbPlayer==="function"){ named(bbPlayer(tm,typeof bbSlot==="function"?bbSlot(tm,"three",u):[1,2,0,1,2][u%5],u,bn,off),"tpm"); t3-- }
     if(e.k==="inside"&&t2>0&&typeof bbPlayer==="function"){ const nm=bbPlayer(tm,typeof bbSlot==="function"?bbSlot(tm,"inside",u):[4,3,4,2][u%4],u,bn,off); named(nm,"f2"); t2--; if(t1>0){ named(nm,"ft"); t1-- } } }));
@@ -192,9 +194,9 @@ function bbLines26(rng,c,M,O,L,sl,extra,at,line,t3,t2,t1){
       let fs=bench?0.2:(s?Math.max(0.6,Math.min(0.82,BB_START26+0.012*(s.pl.r-avgR))):BB_START26), fb=1-fs, fe=0; if(bench&&e){ fe=fb*0.35; fb-=fe } else if(deep&&e){ fe=fb*0.35; fb-=fe }   // round 120: Go deep plays the end of the bench in every stretch it's on (testers: no minutes in close games)
       if(s&&starOff&&s.pl.n===starN){ fb+=fs; fs=0 }
       if(!b){ if(e){ fe+=fb; fb=0 } else { fs+=fb; fb=0 } } if(!e&&fe){ fb+=fe; fe=0 }
-      [[s,fs],[b,fb],[e,fe]].forEach(([x,f])=>{ if(x){ x.min+=len*f; x.pm+=delta*f } }) }) };
-  segs.forEach(d=>{ const len=d.seg<SEGS?G0/SEGS:5, bn=!!(d.bn&&d.bn[side]), so=!!(d.star&&d.star[side]&&(d.star[side][1]===false||d.star[side][2]));
-    play(len,bn,so,sgn*((d.h||0)-(d.a||0)),!!(d.rot&&d.rot[side]==="deep")); prev=d });
+      [[s,fs],[b,fb],[e,fe]].forEach(([x,f])=>{ if(x){ x.min+=len*f; x.pm+=delta*f; if(curSeg!=null)(x.on=x.on||{})[curSeg]=f } }) }) };
+  let curSeg=null; segs.forEach(d=>{ curSeg=d.seg; const len=d.seg<SEGS?G0/SEGS:5, bn=!!(d.bn&&d.bn[side]), so=!!(d.star&&d.star[side]&&(d.star[side][1]===false||d.star[side][2]));
+    play(len,bn,so,sgn*((d.h||0)-(d.a||0)),!!(d.rot&&d.rot[side]==="deep")); prev=d }); curSeg=null;
   c.drives.forEach((d,k)=>{ if(d.seg!=="last")return; const before=c.drives.slice(0,k).reverse().find(x=>x.sh!==undefined); if(!before)return;
     const del=sgn*((d.sh-before.sh)-(d.sa-before.sa)); if(del)play(0,false,false,del) });
   const pw=BB_STAR26[LEAGUE.id]||2.4, starOf=pl=>Math.max(0.55,1+(pl.r-60)/20*BB_SLOPE26+rng.gauss(0,0.22));
@@ -214,19 +216,25 @@ function bbLines26(rng,c,M,O,L,sl,extra,at,line,t3,t2,t1){
     while(need>0){ const ex=out.map((v,j)=>Math.max(0,v-fl[j])), T=ex.reduce((a,b)=>a+b,0); if(!(T>0))break; let u=rng.r()*T, j=0; while(j<ex.length-1&&u>=ex[j]){ u-=ex[j]; j++ } out[j]--; need-- }
     P.forEach((x,j)=>{ x.L[k]=out[j] }) };
   ROLE_FT(P);
-  share("tpm",t3,"tpm",1); share("f2",t2,"pts2",1); share("ft",t1,"pts1",1);
+  // engine 43: every possession named (bbName43): each basket, miss, free throw, board, assist, steal, block and turnover
+  // to a man on the floor that stretch, by the same weights the shares below use; what's left (the last shot) shared
+  const N43=bbV43()&&segs.length&&segs.every(d=>Array.isArray(d.nm))?bbName43(rng,c,P,segs):null;
+  // the last shot (no possession log): to the man the feed names taking it (75_screens: bbPlayer(team,0,7))
+  if(N43)c.drives.forEach(d=>{ if(d.seg!=="last"||d.side!==c.side||!d.made||typeof bbPlayer!=="function")return; const nm=bbPlayer(c.tm,0,7), x=P.find(z=>z.pl.n===nm); if(x){ if(d.choice==="three")x.L.tpm++; else x.L.f2++ } });
+  const left=(k,n)=>Math.max(0,n-(N43?P.reduce((t,x)=>t+(x.L[k]||0),0):0));
+  share("tpm",left("tpm",M.tpm||0),"tpm",1); share("f2",left("f2",M.fgm2||0),"pts2",1); share("ft",left("ft",M.ftm||0),"pts1",1);
   const oMiss=(O.fga2-O.fgm2)+(O.tpa-O.tpm);
-  share("reb",Math.round(BB_REB*((M.oreb||0)+Math.max(0,oMiss-(O.oreb||0)))),"reb"); share("ast",Math.round(BB_AST*(M.fgm2+M.tpm)),"ast");
-  share("stl",Math.round(BB_STL*(O.to||0)),"stl"); share("blk",Math.round(BB_BLK26*(O.fga2-O.fgm2)),"blk");
+  share("reb",left("reb",Math.round(BB_REB*((M.oreb||0)+Math.max(0,oMiss-(O.oreb||0))))),"reb"); share("ast",left("ast",Math.round(BB_AST*(M.fgm2+M.tpm))),"ast");
+  share("stl",left("stl",Math.round(BB_STL*(O.to||0))),"stl"); share("blk",left("blk",Math.round(BB_BLK26*(O.fga2-O.fgm2))),"blk");
   // the misses: to the men who shot, by how well they shoot (a man with no make still takes a shot or two)
-  const miss=(mk,n,pT,ek,f)=>{ if(!(n>0))return; const w=P.map(x=>{ const p=Math.max(0.05,Math.min(0.97,pT*bbEff(x.pl,ek)*(f?f(x):1)));
+  const miss=(mk,n,pT,ek,f)=>{ if(N43){ const had=P.reduce((t,x)=>t+(x["m"+mk]||0),0); n=Math.max(0,n-had) } if(!(n>0))return; const w=P.map(x=>{ const p=Math.max(0.05,Math.min(0.97,pT*bbEff(x.pl,ek)*(f?f(x):1)));
       return (x.L[mk]+0.25*x.min/tot*5*(mk==="tpm"?x.R.tpm/0.25:1))*(1-p)/p });
-    const d=splitDraw(rng,n,w); P.forEach((x,j)=>{ x["m"+mk]=d[j] }) };
+    const d=splitDraw(rng,n,w); P.forEach((x,j)=>{ x["m"+mk]=(N43?(x["m"+mk]||0):0)+d[j] }) };
   const pr=(m,a)=>a>0?m/a:0.5;
   miss("tpm",(M.tpa||0)-(M.tpm||0),pr(M.tpm,M.tpa),"tpm"); miss("f2",(M.fga2||0)-(M.fgm2||0),pr(M.fgm2,M.fga2),"pts2"); miss("ft",(M.fta||0)-(M.ftm||0),pr(M.ftm,M.fta),"pts1",x=>BB_FT26[x.pos]||1);
   // turnovers to the ball handlers; fouls to the bigs, the star's own as counted
   const tw=P.map(x=>x.min/tot*(0.55*x.R.ast+0.45*x.R.pts)*x.st/Math.sqrt(bbLean(x.pl,"ast")));
-  const td=splitDraw(rng,Math.max(0,M.to||0),tw); P.forEach((x,j)=>{ x.to=td[j] });
+  const td=splitDraw(rng,Math.max(0,(M.to||0)-(N43?P.reduce((t,x)=>t+(x.to||0),0):0)),tw); P.forEach((x,j)=>{ x.to=(N43?(x.to||0):0)+td[j] });
   const fl=c.drives.filter(d=>d.fouls).slice(-1)[0], F=fl?fl.fouls[side]||0:0, ss=segs.slice(-1)[0], sF=ss&&ss.star&&ss.star[side]?ss.star[side][0]||0:0;
   const sx=P.find(x=>x.pl.n===starN), fw=P.map(x=>x===sx?0:x.min/tot*(BB_PFW[x.pos]||1)), fd=splitDraw(rng,Math.max(0,F-(sx?sF:0)),fw);
   const out=BB.foulOut||6; P.forEach((x,j)=>{ x.pf=x===sx?Math.min(out,sF):Math.min(out,fd[j]) });
@@ -243,6 +251,77 @@ function bbLines26(rng,c,M,O,L,sl,extra,at,line,t3,t2,t1){
     res.push({pl:x.pl,pos:POS[x.i%POS.length].p,line:{pts:2*l.f2+3*l.tpm+l.ft,reb:l.reb,ast:l.ast,stl:l.stl,blk:l.blk,tpm:l.tpm,min:0,fgm:fgm,fga:fgm,tpa:l.tpm,ftm:l.ft,fta:l.ft,to:0,pf:0,pm:0}}) });
   return res;
 }
+/* engine 43 (round 131): names on every possession. The engine keeps each stretch's possessions (d.pl: what each did,
+   read off the team lines, no draws), so the box names each one to a man on the floor in that stretch, by the weights
+   bbLines26 shares by (role, rating, his shot appetite, his lean; the scorers held to BB_USE of the kind, BB_USE3 of
+   the threes), each man's weight times his share of that stretch's minutes. The team lines are the engine's; nothing
+   here moves a result. The men are drawn on their own dice (this side's box rng), so a replay names the same men. */
+function bbV43(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=43 }
+// a basket assisted (the passer can't be the scorer, so the point guards' share comes up short at the shares' 0.60: the
+// assists leader 10.3 a game against the real 10.7-11.6); a rim protector's lean in blocks counts two and a half times, not four
+// (named on each miss, the leader ran to 4.5 a game against the real 3.0-3.8)
+const BB_AST43=_bbE("BB_AST43")||0.65, BB_BLKX43=_bbE("BB_BLKX43")||2.5;
+// the men a side can name in a game and their weights (the box's own: role, rating, shot appetite, lean, on dice of the
+// game's), as the context is made (gameCtx)
+function bbNameMen(t,sea,seed){ const R=(sea&&sea.roster&&sea.roster[t])||[], hurt=new Set(sea&&sea.talent?sea.talent.active(t).map(x=>x.idx):[]);
+  const act=POS.map((Q,i)=>({pl:hurt.has(i)?R[BK(i)]:R[i],i:i,P:Q.p})).filter(x=>x.pl&&x.pl.n), onF=new Set(act.map(x=>x.pl));
+  const P=act.map(x=>({pl:x.pl,pos:x.P,i:x.i,t:0}));
+  POS.forEach((Q,i)=>{ [BK(i),BK(BK(i))].filter(k=>R[k]&&R[k].n&&!hurt.has(k)&&!onF.has(R[k])).forEach((k,n)=>P.push({pl:R[k],pos:Q.p,i:i,t:n+1})) });
+  const rg=new RNG(seed>>>0), ex=_bbE("BB_EXP")||BB_EXP26[LEAGUE.id]||1.9, avgR=act.reduce((a,x)=>a+x.pl.r,0)/Math.max(1,act.length);
+  const star=act.reduce((b,x)=>!b||x.pl.r>b.pl.r?x:b,null);
+  P.forEach(x=>{ x.j=R.indexOf(x.pl); x.R=ROLE26[x.pos]; if(x.R.pts2===undefined)x.R=Object.assign({},x.R,{pts2:x.R.pts,pts1:x.R.pts});
+    x.st=Math.max(0.55,1+(x.pl.r-60)/20*BB_SLOPE26+rg.gauss(0,0.22)); x.sc=Math.exp(ex*(x.pl.r-60)/20+bbScorer(x.pl)+rg.gauss(0,0.3));
+    // his leans and shooting (attrOf is the cost): kept with the man while his attributes and rating stand
+    let C=BB_NLC.get(x.pl); if(!C||C.at!==x.pl.at||C.r!==x.pl.r||C.pos!==x.pos){ const nl={}; ["tpm","pts2","pts1","reb","ast","stl","blk"].forEach(rk=>{ nl[rk]=Math.pow(bbLean(x.pl,rk),rk==="blk"?BB_BLKX43:rk==="ast"?2:1)*(rk==="blk"&&x.pos==="C"?BB_BLKC:1) });
+      C={at:x.pl.at,r:x.pl.r,pos:x.pos,nl:nl,ef:{tpm:bbEff(x.pl,"tpm"),pts2:bbEff(x.pl,"pts2")},la:Math.sqrt(bbLean(x.pl,"ast"))}; BB_NLC.set(x.pl,C) }
+    x.nl=C.nl; x.ef=C.ef; x.la=C.la });
+  const M={P:P,avgR:avgR,starN:star?star.pl.n:null};
+  // the scorers' caps over a usual night's minutes (each man's factor; the shares cap the same way over the game)
+  const fr=bbOnFr(M,false,false,false), tot=fr.reduce((a,b)=>a+b,0)||1, lean=(x,rk)=>bbNmLean(x,rk);
+  const cap=(w,U)=>{ for(let it=0;it<4;it++){ const T=w.reduce((a,b)=>a+b,0); if(!(T>0))break; const over=w.map(v=>v>U*T); if(!over.some(Boolean))break;
+      const fixed=w.reduce((t,v,j)=>t+(over[j]?0:v),0), cp=U*fixed/(1-U*over.filter(Boolean).length); if(!(cp>0))break; w=w.map((v,j)=>over[j]?cp:v) } return w };
+  const cf=(rk,U)=>{ const w=P.map((x,j)=>fr[j]/tot*x.R[rk]*x.sc*lean(x,rk)), c2=cap(w.slice(),U); return w.map((v,j)=>v>0?c2[j]/v:1) };
+  M.f3=cf("tpm",BB_USE3); M.f2=cf("pts2",BB_USE); M.f1=cf("pts1",BB_USE); return M }
+const BB_NLC=new WeakMap();
+function bbNmLean(x,rk){ if(x.nl&&x.nl[rk]!=null)return x.nl[rk]; return Math.pow(bbLean(x.pl,rk),rk==="blk"?BB_BLKX43:rk==="ast"?2:1)*(rk==="blk"&&x.pos==="C"?BB_BLKC:1) }
+// each man's share of a stretch's minutes at his spot (as the box's minutes: the better starters more, the bench's
+// stretches, the star sitting with fouls, Go deep)
+function bbOnFr(M,bench,starOff,deep){ const P=M.P, out=P.map(()=>0);
+  POS.forEach((Q,i)=>{ const at=P.map((x,j)=>[x,j]).filter(z=>z[0].i===i), s=at.find(z=>z[0].t===0), b=at.find(z=>z[0].t===1), e=at.find(z=>z[0].t===2);
+    let fs=bench?0.2:(s?Math.max(0.6,Math.min(0.82,BB_START26+0.012*(s[0].pl.r-M.avgR))):BB_START26), fb=1-fs, fe=0; if((bench||deep)&&e){ fe=fb*0.35; fb-=fe }
+    if(s&&starOff&&s[0].pl.n===M.starN){ fb+=fs; fs=0 }
+    if(!b){ if(e){ fe+=fb; fb=0 } else { fs+=fb; fb=0 } } if(!e&&fe){ fb+=fe; fe=0 }
+    [[s,fs],[b,fb],[e,fe]].forEach(([z,f])=>{ if(z)out[z[1]]=f }) }); return out }
+// a stretch's possessions named (engine 43): d.nm, one string a possession, "<side h/a><kind><roster index>" tokens:
+// 3 a three made, 2 a two made, F a free throw made, f missed, x a three missed, y a two missed, r a board, a an
+// assist, s a steal, b a block, t a turnover. Its own dice (the game's seed, the stretch, the side), so a replay names
+// the same men
+function bbNameStretch(d,NM,seed){ if(!NM||!Array.isArray(d.pl))return; const rng=new RNG(strHash(seed+"|nm|"+d.seg)>>>0), SD=["home","away"], ch=["h","a"];
+  const pick=(w,ex)=>{ let T=0; for(let k=0;k<w.length;k++)if(k!==ex)T+=w[k]; if(!(T>0))return -1; let u=rng.r()*T, j=0; for(;j<w.length-1;j++){ if(j===ex)continue; if(u<w[j])break; u-=w[j] } if(j===ex)j=j>0?j-1:j+1; return j };
+  const W=SD.map((sd,si)=>{ const M=NM[sd]; if(!M)return null; const so=!!(d.star&&d.star[sd]&&(d.star[sd][1]===false||d.star[sd][2])), on=bbOnFr(M,!!(d.bn&&d.bn[sd]),so,!!(d.rot&&d.rot[sd]==="deep"));
+    const w=(rk,sc,F)=>M.P.map((x,j)=>on[j]*x.R[rk]*(sc?x.sc:x.st)*bbNmLean(x,rk)*(F?F[j]:1));
+    const L=d.ln&&d.ln[sd]||{}, pr=(m,a)=>a>0?m/a:0.5, mw=(v,p,ek,f)=>v.map((q,j)=>{ const z=Math.max(0.05,Math.min(0.97,p*(M.P[j].ef?M.P[j].ef[ek]:bbEff(M.P[j].pl,ek))*(f?f(M.P[j]):1))); return q*(1-z)/z });
+    const w3=w("tpm",1,M.f3), w2=w("pts2",1,M.f2), w1=w("pts1",1,M.f1);
+    return {M:M,w3:w3,w2:w2,w1:w1,m3:mw(w3,pr(L.tpm,L.tpa),"tpm"),m2:mw(w2,pr(L.fgm2,L.fga2),"pts2"),wr:w("reb"),wa:w("ast"),ws:w("stl"),wb:w("blk"),
+      wt:M.P.map((x,j)=>on[j]*(0.55*x.R.ast+0.45*x.R.pts)*x.st/(x.la||Math.sqrt(bbLean(x.pl,"ast"))))} });
+  d.nm=d.pl.map(q=>{ const o=q[0], df=1-o, A=W[o], D=W[df], tk=[]; if(!A)return ""; const [, to, fta, ftm, tpa, tpm, fga2, fgm2, ob]=q;
+    const put=(si,k,X,j)=>{ if(j>=0)tk.push(ch[si]+k+X.M.P[j].j); return j };
+    const ast=j=>{ if(rng.r()<BB_AST43)put(o,"a",A,pick(A.wa,j)) };
+    for(let i=0;i<tpm;i++)ast(put(o,"3",A,pick(A.w3)));
+    let j2=-1; for(let i=0;i<fgm2;i++){ j2=put(o,"2",A,pick(A.w2)); ast(j2) }
+    if(fta){ const j=fgm2&&fta===1&&j2>=0?j2:pick(A.w1); for(let i=0;i<ftm;i++)put(o,"F",A,j); for(let i=0;i<fta-ftm;i++)put(o,"f",A,j) }   // (an and-one's free throw is the scorer's)
+    for(let i=0;i<tpa-tpm;i++){ put(o,"x",A,pick(A.m3)); if(D&&fga2-fgm2===0&&i>=ob&&rng.r()<BB_REB)put(df,"r",D,pick(D.wr)) }
+    for(let i=0;i<fga2-fgm2;i++){ put(o,"y",A,pick(A.m2)); if(D&&rng.r()<BB_BLK26)put(df,"b",D,pick(D.wb)) }
+    for(let i=0;i<ob;i++)put(o,"r",A,pick(A.wr));
+    if(D&&fga2-fgm2>0){ const dr=Math.max(0,(tpa-tpm)+(fga2-fgm2)-ob); for(let i=0;i<dr;i++)if(rng.r()<BB_REB)put(df,"r",D,pick(D.wr)) }
+    for(let i=0;i<to;i++){ put(o,"t",A,pick(A.wt)); if(D&&rng.r()<BB_STL)put(df,"s",D,pick(D.ws)) }
+    return tk.join(" ") }) }
+// the box's tally of a side's named possessions (P: bbLines26's men, by roster index)
+function bbName43(rng,c,P,segs){ const me=c.side==="home"?"h":"a", R=c.R, byJ={};
+  P.forEach(x=>{ const j=R.indexOf(x.pl); if(j>=0)byJ[j]=x; ["tpm","f2","ft","reb","ast","stl","blk"].forEach(k=>{ x.L[k]=x.L[k]||0 }); x.mtpm=0; x.mf2=0; x.mft=0; x.to=0 });
+  const K={"3":["L","tpm"],"2":["L","f2"],"F":["L","ft"],"f":["","mft"],"x":["","mtpm"],"y":["","mf2"],"r":["L","reb"],"a":["L","ast"],"s":["L","stl"],"b":["L","blk"],"t":["","to"]};
+  segs.forEach(d=>(d.nm||[]).forEach(str=>{ if(!str)return; str.split(" ").forEach(tok=>{ if(tok[0]!==me)return; const k=K[tok[1]], x=byJ[+tok.slice(2)]; if(!k||!x)return; if(k[0])x.L[k[1]]++; else x[k[1]]++ }) }));
+  return true }
 /* the shares of made twos and free throws: the scorers' share of points (pts2, pts1 read ROLE.pts) */
 function ROLE_FT(sl){ sl.forEach(s=>{ if(s.R.pts2===undefined){ s.R=Object.assign({},s.R,{pts2:s.R.pts,pts1:s.R.pts}) } }) }
 function addStats(dst,src){dst.g=(dst.g||0)+1; Object.keys(src).forEach(k=>dst[k]=(dst[k]||0)+src[k])}

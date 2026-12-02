@@ -152,7 +152,8 @@ const HL_SPORT=(function(){
   const pbSeed=(d,i,k)=>strHash((live&&live.step||0)+"|"+d.seg+"|"+i+"|"+k);
   const pickBy=(w,u)=>{ let t=w.reduce((a,b)=>a+b,0), x=(u%1000)/1000*t; for(let i=0;i<w.length;i++){ x-=w[i]; if(x<0)return i } return w.length-1 };
   const W3=[25,30,25,12,8], W2=[14,14,20,26,26], WTO=[40,25,15,12,8], WRB=[6,8,14,32,40], WST=[30,26,20,14,10];
-  function pbActs(d,i,p){   // [side, to, fta, ftm, tpa, tpm, fga2, fgm2, oreb, late]
+  function pbActs(d,i,p){ const A=pbActs0(d,i,p); if(Array.isArray(d.nm)&&d.nm[i]!=null)pbNamed(A,d.nm[i],p[0]); return A }   // engine 43: the engine's men
+  function pbActs0(d,i,p){   // [side, to, fta, ftm, tpa, tpm, fga2, fgm2, oreb, late]
     const sd=p[0], to=p[1], fta=p[2], ftm=p[3], tpa=p[4], tpm=p[5], fga2=p[6], fgm2=p[7], ob=p[8], late=p[9];
     const A=[], u=k=>pbSeed(d,i,k);
     let x3=tpa-tpm, x2=fga2-fgm2, k=0;
@@ -164,6 +165,25 @@ const HL_SPORT=(function(){
     if(x3>0||x2>0)miss(false);
     if(to)A.push({t:"to",who:pickBy(WTO,u("t")),st:pickBy(WST,u("st"))});
     return A }
+  /* engine 43 (round 131): the engine named every man of the possession (d.nm, 10_players bbNameStretch); the acts take
+     them: "who" and the rest are spots on the floor (a man's spot: his roster index mod five), and the five on the floor
+     at each possession carries the men named so far (pbFive). A board or a turnover with no one named (a team board, a
+     turnover with no steal) says so (tr, ns). */
+  function pbNamed(A,str,sd){ const me=sd?"a":"h", T={}; String(str).split(" ").forEach(t=>{ if(!t)return; const k=(t[0]===me?"o":"d")+t[1]; (T[k]=T[k]||[]).push(+t.slice(2)) });
+    const take=k=>{ const L=T[k]; return L&&L.length?L.shift():null }, sp=j=>j%5;
+    A.forEach(a=>{ if(a.t==="make"){ const j=take(a.three?"o3":"o2"); if(j!=null){ a.who=sp(j); a.j=j } }
+      else if(a.t==="ft"){ const L=(T.oF&&T.oF[0])!=null?T.oF[0]:(T.of&&T.of[0]); if(L!=null){ a.who=sp(L); a.j=L } }
+      else if(a.t==="miss"){ const j=take(a.three?"ox":"oy"); if(j!=null){ a.who=sp(j); a.j=j } const r=take(a.reb==="off"?"or":"dr"); if(r!=null){ a.rb=sp(r); a.rj=r } else a.tr=1 }
+      else if(a.t==="to"){ const j=take("ot"); if(j!=null){ a.who=sp(j); a.j=j } const st=take("ds"); if(st!=null){ a.st=sp(st); a.sj=st } else a.ns=1 } });
+    // a make's free throw (an and-one) is his own
+    return A }
+  // the five on the floor at possession pi (roster indices by spot): the stretch's five, each spot taking the man the
+  // engine named there, from his possession on
+  function pbFive(team,d,side,pi){ const C=d._five=d._five||{}, key=side; if(!C[key]){ const base=onFloor(team,"f",d.seg,!!(d.bn&&d.bn[side?"away":"home"]),-1,"",bbOff(d,side?"away":"home",team)), out=[];
+      let cur=base.slice(); const plan=pbPlan(d); plan.P.forEach(q=>{ q.acts.forEach(a=>{ const set=j=>{ if(j!=null)cur[j%5]=j }; if(q.side===side){ set(a.j); if(a.reb==="off")set(a.rj) } else { if(a.reb==="def")set(a.rj); set(a.sj) } }); out.push(cur.slice()) });
+      // before his first named possession a spot shows the man it will name next
+      for(let k=out.length-2;k>=0;k--)for(let z=0;z<5;z++)if(out[k][z]===base[z]&&out[k+1][z]!==base[z]&&!plan.P.slice(0,k+1).some(q=>q.acts.some(a=>[a.j,a.rj,a.sj].indexOf(base[z])>=0)))out[k][z]=out[k+1][z];
+      C[key]={base:base,at:out} } const F=C[key]; return F.at[Math.max(0,Math.min(F.at.length-1,pi))]||F.base }
   function pbPlan(d){
     if(d._pb)return d._pb; const out=[]; let tot=0;
     (d.pl||[]).forEach((p,i)=>{ const acts=pbActs(d,i,p); let w=PB_W.base; acts.forEach(a=>{ w+=a.t==="to"?PB_W.to:a.t==="ft"?PB_W.ft:PB_W.att });
@@ -176,8 +196,7 @@ const HL_SPORT=(function(){
   /* the men the screen showed scoring in a stretch it played back: [side 0/1, kind 3 / 2 / 1 (a free throw), roster slot],
      kept with the game so the box score credits them (teamLines) */
   function namesOf(L,d){ if(!d||!Array.isArray(d.pl))return null; const g=L.g, plan=pbPlan(d), out=[];
-    const five={0:onFloor(g.home,"f",d.seg,!!(d.bn&&d.bn.home),-1,"",bbOff(d,"home",g.home)),1:onFloor(g.away,"f",d.seg,!!(d.bn&&d.bn.away),-1,"",bbOff(d,"away",g.away))};
-    plan.P.forEach(q=>q.acts.forEach(a=>{ const sl=five[q.side][a.who]; if(sl==null)return;
+    plan.P.forEach((q,pi)=>q.acts.forEach(a=>{ const sl=pbFive(q.side?g.away:g.home,d,q.side,pi)[a.who]; if(sl==null)return;
       if(a.t==="make"){ out.push([q.side,a.three?3:2,sl]); if(a.and1&&a.ftm)out.push([q.side,1,sl]) }
       else if(a.t==="ft"){ for(let z=0;z<a.m;z++)out.push([q.side,1,sl]) } }));
     return out }
@@ -218,7 +237,7 @@ const HL_SPORT=(function(){
     let hs=PB.h0, as=PB.a0; for(let j=0;j<pi;j++){ if(plan.P[j].side===0)hs+=plan.P[j].pts; else as+=plan.P[j].pts }
     const home=cur.side===0, aT=home?g.home:g.away, dT=home?g.away:g.home, c={home:home};
     const bnA=!!(d.bn&&d.bn[home?"home":"away"]), bnD=!!(d.bn&&d.bn[home?"away":"home"]);
-    const NM=pbDraw._n=pbDraw._n&&pbDraw._n.d===d?pbDraw._n:{d:d,home:hlNamed(g.home,onFloor(g.home,"f",d.seg,!!(d.bn&&d.bn.home),-1,"",bbOff(d,"home",g.home))),away:hlNamed(g.away,onFloor(g.away,"f",d.seg,!!(d.bn&&d.bn.away),-1,"",bbOff(d,"away",g.away)))};
+    const NM=pbDraw._n=pbDraw._n&&pbDraw._n.d===d&&pbDraw._n.pi===pi?pbDraw._n:{d:d,pi:pi,home:hlNamed(g.home,pbFive(g.home,d,0,pi)),away:hlNamed(g.away,pbFive(g.away,d,1,pi))};
     const an=home?NM.home:NM.away, dn=home?NM.away:NM.home;
     // phases: bring it up (to tb), work it round (to tw), then the possession's acts share the rest
     const acts=cur.acts, na=acts.length, G=cur.w/plan.tot*spanOf(d)*60, gs=(d.seg*spanOf(d)+f*spanOf(d))*60, PT=BB_RT?pbTimes(G,acts,cur.trans):null, tb=PT?PT.tb:0.22, tw=PT?PT.tw:0.42;
@@ -328,8 +347,8 @@ const HL_SPORT=(function(){
     pbPatch(hs,as,clk);
     // round 111 (Ian: a play by play in every sport, synced): each trip once it's over, by name
     if(typeof hlFeedTick==="function")hlFeedTick(()=>{ const out=[]; plan.P.forEach((q2,j)=>{ if(q2.at+q2.w>T)return; const hm=q2.side===0, A=hm?NM.home:NM.away, Dn=hm?NM.away:NM.home, tm=hm?g.home:g.away, ot=hm?g.away:g.home, nm=k=>surname(A[k])||tm, dm=k=>surname(Dn[k])||ot;
-      const bits=q2.acts.map(a=>a.t==="to"?`${nm(a.who)} turns it over, ${dm(a.st)} with the steal`:a.t==="ft"?`${nm(a.who)} ${a.m} of ${a.n} at the line`:a.t==="make"?(a.three?`${nm(a.who)} from three`:a.and1?`${nm(a.who)} scores and one`:`${nm(a.who)} scores`)
-        :`${nm(a.who)} misses${a.three?" from three":""}, ${a.reb==="off"?nm(a.rb)+" offensive board":dm(a.rb)+" rebound"}`);
+      const bits=q2.acts.map(a=>a.t==="to"?(a.ns?`${nm(a.who)} turns it over`:`${nm(a.who)} turns it over, ${dm(a.st)} with the steal`):a.t==="ft"?`${nm(a.who)} ${a.m} of ${a.n} at the line`:a.t==="make"?(a.three?`${nm(a.who)} from three`:a.and1?`${nm(a.who)} scores and one`:`${nm(a.who)} scores`)
+        :`${nm(a.who)} misses${a.three?" from three":""}, ${a.tr?(a.reb==="off"?"they keep it":"their ball"):a.reb==="off"?nm(a.rb)+" offensive board":dm(a.rb)+" rebound"}`);
       if(!bits.length)return; out.push({k:d.seg+"|b"+j,m:clockAt(d.seg,(q2.at+q2.w)/plan.tot),team:tm,text:(q2.trans?"On the break: ":"")+bits.join("; "),big:q2.acts.some(a=>a.t==="make"&&a.three)?"three":null}) }); return out });
     // the crowd, once a basket: your side's three, or a basket that takes the lead
     { const L0=pbDraw._sc; pbDraw._sc={d:d,h:hs,a:as};
@@ -372,10 +391,10 @@ const HL_SPORT=(function(){
   const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>({nm:r.nm,line:line(r)})).filter(r=>r.line) }); return T };
   function liveStats(L){ const g=L.g, rows={}, sur=n=>n?String(n).split(" ").slice(-1)[0]:"?";
     const add=(tm,sl,k,v)=>{ if(sl==null||sl<0)return; const key=tm+"|"+sl, R=(SEA.roster&&SEA.roster[tm])||[]; (rows[key]=rows[key]||{tm,nm:sur(R[sl]&&R[sl].n),pts:0,reb:0,stl:0,tpm:0})[k]+=v };
-    const one=(d,Tl)=>{ if(!d||!Array.isArray(d.pl)||!d.pl.length)return; const plan=pbPlan(d), five={0:onFloor(g.home,"f",d.seg,!!(d.bn&&d.bn.home),-1,"",bbOff(d,"home",g.home)),1:onFloor(g.away,"f",d.seg,!!(d.bn&&d.bn.away),-1,"",bbOff(d,"away",g.away))};
-      plan.P.forEach(q=>{ if(Tl!=null&&q.at+q.w>Tl)return; const A=q.side, tA=A?g.away:g.home, tD=A?g.home:g.away, fa=five[A], fd=five[1-A];
+    const one=(d,Tl)=>{ if(!d||!Array.isArray(d.pl)||!d.pl.length)return; const plan=pbPlan(d);
+      plan.P.forEach((q,pi)=>{ if(Tl!=null&&q.at+q.w>Tl)return; const A=q.side, tA=A?g.away:g.home, tD=A?g.home:g.away, fa=pbFive(tA,d,A,pi), fd=pbFive(tD,d,1-A,pi);
         q.acts.forEach(a=>{ if(a.t==="make"){ add(tA,fa[a.who],"pts",a.pts+(a.and1&&a.ftm?1:0)); if(a.three)add(tA,fa[a.who],"tpm",1) } else if(a.t==="ft")add(tA,fa[a.who],"pts",a.m);
-          else if(a.t==="miss"){ if(a.reb==="off")add(tA,fa[a.rb],"reb",1); else add(tD,fd[a.rb],"reb",1) } else if(a.t==="to")add(tD,fd[a.st],"stl",1) }) }) };
+          else if(a.t==="miss"){ if(a.tr){} else if(a.reb==="off")add(tA,fa[a.rb],"reb",1); else add(tD,fd[a.rb],"reb",1) } else if(a.t==="to"&&!a.ns)add(tD,fd[a.st],"stl",1) }) }) };
     (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>one(d,null));
     const P=L.pb; if(P&&P.d&&!L.done&&Array.isArray(P.d.pl)){ const el=P.frozen!=null?P.frozen:Date.now()-P.at; one(P.d,Math.min(1,el/Math.max(1,P.ms))*pbPlan(P.d).tot) }
     const TT={}; [g.home,g.away].forEach(tm=>{ const R=Object.values(rows).filter(r=>r.tm===tm), s=k=>R.reduce((t,r)=>t+(r[k]||0),0); TT[tm]=[["Points",s("pts")],["Rebounds",s("reb")],["Steals",s("stl")],["Threes made",s("tpm")]] });   // round 121: team totals
