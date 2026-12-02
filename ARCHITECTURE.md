@@ -576,6 +576,13 @@ shapes from real men's own stats, basketball next.
   side's chains instead of adding a move, a chain shows its last four touches, a chain's pass within 22 m else the
   nearest man: 11.9%); a goal's clip shows the chain's assist (or the scorer carrying it); the box from packed chains
   too (a reload re-credited 1,980 of 2,551 lines from other draws; now 0).
+- Fixed after the fast tier: the full match's unnamed shots (the ones the feed doesn't read out) drew a random shooter,
+  while the box counts each chain's own (ev-full: 22 shots shown, 5 short against the box). Each now takes a chain left
+  over after the named ones, its shooter by roster index (a kept game's packed chains carry no names): 0 short. sc-motion,
+  sc-clipjoin, sc-keeper, highlights, rewatch, sc-pb and sc-watch MATCH after it.
+- Fast tier on engine 42: the failures are the release's own (cfb-portal, longrun, polish, boxscores, fb-full, NBA
+  overtime). longrun's soccer drift bands fail on 41 too (short: scoring late/early 1.1 and starters' 99th -3.7 on both;
+  four careers: 41 misses the 99th, 42 the scoring); polish fails the same two lines on both engines.
 - Soccer tests on engine 42 (last build): epl-rules (15,648), epl-predict, epl-cup, epl-screens, sc-squad,
   sc-decisions, sc-final, sc-keeper, sc-manager, sc-pb, sc-watch (assists shown = box; a reload changes 0 lines),
   sc-motion, sc-clipjoin, sc-subs-taps, sc-cm (now checks engine 34 against 41: 42 plays other dice), sc-subs,

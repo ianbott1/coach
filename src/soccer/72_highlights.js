@@ -32,6 +32,12 @@ const HL_SPORT=(function(){
     ["home","away"].forEach(sd=>{ const c1=d.st&&d.st[sd], c0=pv&&pv.st&&pv.st[sd]||[0,0]; if(!c1)return;
       const shots=c1[0]-c0[0], sot=c1[1]-c0[1], g=ev.filter(e=>e.k==="goal"&&e.side===sd).length, sv=ev.filter(e=>e.k==="save"&&e.side===sd).length, ms=ev.filter(e=>e.k==="miss"&&e.side===sd).length;
       const xs=Math.max(0,sot-g-sv), xm=Math.max(0,shots-sot-ms);
+      // engine 42: the shots the feed didn't read out are the chains' own, each with its shooter (the box counts the same men)
+      const CC=Array.isArray(d.ch)&&d.ch.length?d.ch:(d.cz&&typeof sc42Unpack==="function"?sc42Unpack(d.cz):null);
+      if(CC){ const R=(SEA.roster&&SEA.roster[sd==="home"?L.g.home:L.g.away])||[], nmOf=c=>{ const z=c.a.find(q=>q[2]==="s"), p=z?R[z[1]]:null; return p&&p.n?[p.n,POS[z[0]].p]:null };   // by roster index: a kept game's packed chains carry no names
+        const left=CC.filter(c=>c.sd===sd&&(c.o==="v"||c.o==="x"));
+        ev.filter(e=>e.side===sd&&(e.k==="save"||e.k==="miss")&&e.nm).forEach(e=>{ const o=e.k==="save"?"v":"x", i=left.findIndex(c=>{ const q=nmOf(c); return c.o===o&&c.m===e.m&&q&&q[0]===e.nm }); if(i>=0)left.splice(i,1) });
+        left.forEach((c,j)=>{ const h=strHash((L.step||0)+"|"+d.seg+"|"+sd+"|"+j), q=nmOf(c); ev.push({m:c.m,side:sd,k:c.o==="v"?"save":"miss",u:(h>>>8)%100,pbx:1,nm:q?q[0]:undefined,un:q?q[1]:undefined}) }); return }
       for(let j=0;j<xs+xm;j++){ const h=strHash((L.step||0)+"|"+d.seg+"|"+sd+"|"+j); ev.push({m:t0+1+h%5,side:sd,k:j<xs?"save":"miss",u:(h>>>8)%100,pbx:1}) } });
     ev.sort((a,b)=>a.m-b.m||(a.u||0)-(b.u||0));
     const out=[]; let sh=d.sh-(d.h||0), sa=d.sa-(d.a||0);
@@ -42,7 +48,7 @@ const HL_SPORT=(function(){
   function mk(L,e,kind,sh,sa){
     const g=L.g, red=kind==="red", aside=red?(e.side==="home"?"away":"home"):e.side, tm=aside==="home"?g.home:g.away, opp=aside==="home"?g.away:g.home, u=e.u||((e.m||0)*37)%100;
     const r=mulberry32(((e.m||0)*7919+u*131+(e.side==="home"?17:29))>>>0);
-    const onA=typeof scOnAt==="function"?scOnAt(L.drives,aside,e.m):null, shooter=kind==="goal"?scGoalBy(tm,e,onA):scScorer(tm,u,onA);   // engine 26: the men on the pitch then
+    const onA=typeof scOnAt==="function"?scOnAt(L.drives,aside,e.m):null, shooter=kind==="goal"?scGoalBy(tm,e,onA):e.nm&&(kind==="save"||kind==="miss")?{n:e.nm,unit:e.un}:scScorer(tm,u,onA);   // engine 42: a chain's shot is its own shooter's   // engine 26: the men on the pitch then
     let text=""; try{ text=scEventTextIn(g,L.drives,e).text }catch(er){}
     // the move follows the commentary's words where they say how ("heads in at the near post", "from the penalty spot",
     // "blazes over"), else the event's draw
