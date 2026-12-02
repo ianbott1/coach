@@ -557,9 +557,13 @@ class speed": targeted tests while building, the full list once a piece is done)
   takers), tackling, marking, anticipation, positioning, aggression, stamina, work rate, composure; keepers' reflexes,
   handling. Pace, strength, first touch, dribbling, heading, long shots, command and distribution are drawn. The tool
   reproduces the shipped data before the change; engine 41 and 42 soccer goldens unchanged.
-- Open: worth per point inside the contests reads 0.76-1.06 on a few keys (noise is about 0.1 at 8,000 games); the
-  Premier League scores 3.4 a game on 43 (its men's leans fold differently from 42's: 2.8); a match takes about 1.2 ms
-  on a quiet machine.
+- Tuned on measurements: the Golden Boot ran to a median of 49 over eight seasons (real 27-36): real shapes now at 0.6
+  of their numbers (REAL_SHAPE_K), finishing read 65% from goals over expected goals, the shot contest 0.15: median 32
+  (29 21 35 37 33 26 32 29). The Premier League scored 3.31 a game (its shapes no longer hold it down as 42's did); on 43
+  the top flight's own rate is 0.96 (SC43.topG; 1.08 before): 2.87. A goal's assister taken off later (the clip's
+  eleven is the one at the end) now plays the last pass in his own number (sc-watch had one goal's pass not shown).
+- Open: worth per point inside the contests reads 0.76-1.06 on the keys measured (noise about 0.1 at 8,000 games); a
+  match takes about 1.2 ms on a quiet machine (42: 0.64).
 
 Round 129: soccer bottom-up, slice one: the stretches played as possessions by named men (ENGINE_NOW 42; branch e42,
 not released). docs/MATCH-ENGINE.md has the plan; Ian, Dec 1: go ahead (results may move inside the targets, fun first),
