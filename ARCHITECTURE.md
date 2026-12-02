@@ -585,7 +585,11 @@ shapes from real men's own stats, basketball next.
   TypeError on the released build. Every golden moves with the engine number (basketball's at 42 too; it matches at
   ENGINE_NOW=41 on this branch): to be re-recorded at release.
 - calibrate, last build, 12 seasons: favourite 0.520 (by true ratings 0.557), home 44.8%, goals 2.7, talent swing 80 Elo.
-- Open: extra time has no chains (its goals are drawn as before); a red card takes no man out of the chains (the
+- Extra time is six more stretches of chains at the same expected goals (400 ties: 0.85 goals against 0.84 on 41, 52%
+  to penalties against 54%); its shots go in the box, the keeper's saves stay regulation's as before.
+- Goldens re-recorded on engine 42 (all seven, full and short); the other six move with the engine number alone (each
+  short golden matches at ENGINE_NOW=41 on the same build).
+- Open: a red card takes no man out of the chains (the
   full match keeps him off the ball); the attributes are still team-wide (engine 44's work); the full match's pace
   sits just under its bar (11.9% against 12%).
 
