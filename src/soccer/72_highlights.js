@@ -524,7 +524,16 @@ const HL_SPORT=(function(){
       const A=TT[kk], B=TT[Math.min(TT.length-1,kk+1)], uu=B.f>A.f?Math.max(0,Math.min(1,(fq-A.f)/(B.f-A.f))):1, tt=hlEase(Math.min(1,uu/0.62));
       return spShape(hlLerp(A.x,B.x,tt),hlLerp(A.y,B.y,tt),mm.side===0) };
     // round 111: on real time, the shape a moment behind the ball by time (the last second; two seconds read 0.61 m behind on average but 8.3 stutters a man-minute against 5.9), not by a share of the stretch
-    const sh=[[],[]]; const dq=rt?[0,1,2,3,4,5,6,7,8,9].map(q=>q*110/msF):SP2()?[0,0.003,0.006,0.009,0.012,0.015,0.018,0.021,0.024,0.027]:[0,0.006,0.012,0.018]; dq.forEach((dt,q)=>{ const w=SP2()?1:4-q, S=lagS(Math.max(0,f-dt)); [0,1].forEach(s=>S[s].forEach((p,i)=>{ if(!sh[s][i])sh[s][i]=[0,0,0]; sh[s][i][0]+=p[0]*w; sh[s][i][1]+=p[1]*w; sh[s][i][2]+=w })) });
+    // round 131: on real time the side in possession is felt over the last four seconds, not the last one: a turnover
+    // (eleven a stretch with engine 42's chains) swings every man from one shape to the other, and in one second the full
+    // backs and wide men would have to run 10-20 m (the cap held men back in 13-17% of frames); the ball's place still
+    // over the last second, the two shapes blended by how much of the four seconds each side had it
+    const sh=[[],[]];
+    if(rt&&SP2()){ const ballAt=fq=>{ const mm=P.moves.find(m=>fq>=m.f0&&fq<=m.f1)||mv, TT=mm.T; let kk=0; while(kk<TT.length-2&&fq>TT[kk+1].f)kk++; const q=spBall(TT,kk,fq,msF); return [q.x,q.y,mm.side] };
+      let bx2=0, by2=0, hn=0; for(let q=0;q<10;q++){ const B=ballAt(Math.max(0,f-q*110/msF)); bx2+=B[0]; by2+=B[1] } bx2/=10; by2/=10;
+      for(let q=0;q<40;q++){ if(ballAt(Math.max(0,f-q*100/msF))[2]===0)hn++ } const h=hn/40, A1=spShape(bx2,by2,true), A0=spShape(bx2,by2,false);
+      [0,1].forEach(s=>A1[s].forEach((p,i)=>{ const p0=A0[s][i]; sh[s][i]=[h*p[0]+(1-h)*p0[0],h*p[1]+(1-h)*p0[1],1] })) }
+    else { const dq=rt?[0,1,2,3,4,5,6,7,8,9].map(q=>q*110/msF):SP2()?[0,0.003,0.006,0.009,0.012,0.015,0.018,0.021,0.024,0.027]:[0,0.006,0.012,0.018]; dq.forEach((dt,q)=>{ const w=SP2()?1:4-q, S=lagS(Math.max(0,f-dt)); [0,1].forEach(s=>S[s].forEach((p,i)=>{ if(!sh[s][i])sh[s][i]=[0,0,0]; sh[s][i][0]+=p[0]*w; sh[s][i][1]+=p[1]*w; sh[s][i][2]+=w })) }) }
     let pos=[0,1].map(s=>sh[s].map(o=>[o[0]/o[2],o[1]/o[2]]));
     // round 111: in real time nobody stands still: each outfield man drifts round his place on the game's clock (about 1 m/s; a frozen frame is still)
     // round 121 (Ian: "hovering around in circles ... motion should not be predictable"): engine 34 and on, no loop. Each man
