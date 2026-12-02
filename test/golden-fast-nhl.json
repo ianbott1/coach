@@ -1,5 +1,5 @@
 {
- "fp": "0e713e0301ccb8b7",
+ "fp": "43bdaac2d00a0808",
  "log": [
   {
    "fp": "8dd825c749242721",
@@ -265,6 +265,11 @@
    "fp": "0e713e0301ccb8b7",
    "from": "18c3963b64878892",
    "note": "round 128 fix: renamed real men take surnames from a pool of their country that has their first name (four hockey names had no country)"
+  },
+  {
+   "fp": "43bdaac2d00a0808",
+   "from": "0e713e0301ccb8b7",
+   "note": "engine 42 (soccer's chains): this game moves with the engine number only (its short golden matches at ENGINE_NOW=41 on the same build)"
   }
  ],
  "result": {
@@ -278,7 +283,7 @@
     "poll": "fe10ae0accb3a5c3",
     "heis": "b9f6a7e13ec5f006",
     "history": "51531415086a8088",
-    "universe": "15ee79f40944659c",
+    "universe": "9bfb72ecf3ce8dfd",
     "screens": "72dd4c4eba5dfdc9"
    }
   ]

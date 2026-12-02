@@ -1,5 +1,5 @@
 {
- "fp": "1bdd8db443008609",
+ "fp": "fab14e3a7154bb6c",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -754,6 +754,11 @@
    "fp": "1bdd8db443008609",
    "from": "40f0f507dbe16d62",
    "note": "engine 41 (round 128): soccer Football League real from EA FC 27, pooled by division; baseball real (engine 40); renamed real men take surnames from their birth country, generated repeats from the league pools"
+  },
+  {
+   "fp": "fab14e3a7154bb6c",
+   "from": "1bdd8db443008609",
+   "note": "engine 42 (soccer's chains): this game moves with the engine number only (its short golden matches at ENGINE_NOW=41 on the same build)"
   }
  ],
  "result": {
@@ -767,7 +772,7 @@
     "poll": "8d8155bc49fcdb3e",
     "heis": "acc352e206156e16",
     "history": "1305d4606b907fa6",
-    "universe": "ef2ffe3e3ca0fcd5",
+    "universe": "ef19c32f360377ec",
     "screens": "018e4e8eb8198764"
    },
    {
@@ -779,7 +784,7 @@
     "poll": "eba0631bd2d977a1",
     "heis": "7b58a3055c69f831",
     "history": "e4f789720c14f9e0",
-    "universe": "2113fd6592e73899",
+    "universe": "db92cdc821bf4fc0",
     "screens": "014cabcb5319317d"
    },
    {
@@ -791,7 +796,7 @@
     "poll": "6e4a60cf896b83b3",
     "heis": "7652b6a069a1ec45",
     "history": "2b991e862ad078a1",
-    "universe": "42e171327291b046",
+    "universe": "5c75396cbd44dfba",
     "screens": "4756e6b76123bd44"
    },
    {
@@ -803,7 +808,7 @@
     "poll": "7d134d96e6d68105",
     "heis": "cefc0e259ba2bc4d",
     "history": "ee39396fb4b8be22",
-    "universe": "a955043977822900",
+    "universe": "f6dbdc09315dfd41",
     "screens": "4de4ec451fad9646"
    }
   ],
@@ -817,7 +822,7 @@
     "poll": "94fb0c4e452e7dc9",
     "heis": "259404f0d53fea28",
     "history": "8b3c2d6c9a7a6d81",
-    "universe": "820035bceff87311",
+    "universe": "8a952bb6e6e6bc57",
     "screens": "306ceeefdf941478"
    },
    {
@@ -829,7 +834,7 @@
     "poll": "4e549a53606e0f0e",
     "heis": "c91bc0d11f8420e0",
     "history": "bf3c695167f49922",
-    "universe": "b6b9218bfb9b6deb",
+    "universe": "235b73138cd88d4f",
     "screens": "4322e2c71b16a418"
    },
    {
@@ -841,7 +846,7 @@
     "poll": "39beb49e347cf306",
     "heis": "3daa882303633ac3",
     "history": "e74fc9328b85bf16",
-    "universe": "fb013e60dc490a02",
+    "universe": "626c0093c95ee355",
     "screens": "3b21d0e89ab55338"
    },
    {
@@ -853,7 +858,7 @@
     "poll": "960255f5a71892e9",
     "heis": "42fe94a5ec28dc9c",
     "history": "b0d73c1d195c2db6",
-    "universe": "b59a3953051832cb",
+    "universe": "7c982014593a1865",
     "screens": "d11018fc81b48602"
    }
   ],
@@ -867,7 +872,7 @@
     "poll": "f5d704ab4074dfff",
     "heis": "96ba87f422942e71",
     "history": "59872f0b1a648911",
-    "universe": "08b0b87f6b4255db",
+    "universe": "dbb7c7ab5991c382",
     "screens": "995e22005ea6a403"
    },
    {
@@ -879,7 +884,7 @@
     "poll": "c02ab07bd20d38ad",
     "heis": "f13872974e95195c",
     "history": "349148cdef9657be",
-    "universe": "ff1ded4739ead977",
+    "universe": "36652c19a096faa0",
     "screens": "7ebcdf0e107eba82"
    },
    {
@@ -891,7 +896,7 @@
     "poll": "7d52259f8c7c658b",
     "heis": "e1bb7b3c938b264d",
     "history": "52602517e962691e",
-    "universe": "57b316cc56306a56",
+    "universe": "010da1eb0acda9a4",
     "screens": "96853dae793ad956"
    }
   ],
@@ -905,7 +910,7 @@
     "poll": "329934856c07f034",
     "heis": "f8ce61eca20f3ea4",
     "history": "c4d4b12ab55a53fb",
-    "universe": "7dc8ea7708a2fffa",
+    "universe": "39fb7f763035cfde",
     "screens": "e9b384acb806dee5"
    },
    {
@@ -917,7 +922,7 @@
     "poll": "a39d9a1e2ce1bbe8",
     "heis": "610b92153f44aeac",
     "history": "d9e62f8c728eddd5",
-    "universe": "37b7aaf439e1903a",
+    "universe": "2cc9ec9f3f8b859e",
     "screens": "b48c749a0d788641"
    },
    {
@@ -929,7 +934,7 @@
     "poll": "3803c285a79e60b2",
     "heis": "cac9252a337ecbab",
     "history": "345fd1ae55f45ddb",
-    "universe": "e7cf5419fd1e43f1",
+    "universe": "f1cbaec24ec09b67",
     "screens": "be77d2856f685569"
    }
   ],

@@ -1,5 +1,5 @@
 {
- "fp": "3b4ad0cc1c95b4a9",
+ "fp": "9c7fb4e7a51447e8",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -690,6 +690,11 @@
    "fp": "3b4ad0cc1c95b4a9",
    "from": "fdbfe726f75e6a51",
    "note": "engine 41 (round 128): soccer Football League real from EA FC 27, pooled by division; baseball real (engine 40); renamed real men take surnames from their birth country, generated repeats from the league pools"
+  },
+  {
+   "fp": "9c7fb4e7a51447e8",
+   "from": "3b4ad0cc1c95b4a9",
+   "note": "engine 42 (soccer's chains): this game moves with the engine number only (its short golden matches at ENGINE_NOW=41 on the same build)"
   }
  ],
  "result": {
@@ -703,7 +708,7 @@
     "poll": "a838fe83ee9af689",
     "heis": "e87528f36c411d25",
     "history": "ced8710440e8cb0c",
-    "universe": "91140276635f5285",
+    "universe": "b0d1d81da5cdf024",
     "screens": "c3f39d8e04289e57"
    },
    {
@@ -715,7 +720,7 @@
     "poll": "dd66fc977a56c7a0",
     "heis": "0f24f0b35a5a2eec",
     "history": "b236b6bac8fd2690",
-    "universe": "c4562eced8396c6b",
+    "universe": "2d7fe9428b490279",
     "screens": "7103f1ca84dafd13"
    }
   ],
@@ -729,7 +734,7 @@
     "poll": "995b8febed42f03d",
     "heis": "837bc410c130139b",
     "history": "17e3581bb7d3c1ca",
-    "universe": "97cc4822da171a69",
+    "universe": "e14b321973b2d87b",
     "screens": "9b752e9aec8bd21d"
    },
    {
@@ -741,7 +746,7 @@
     "poll": "007f361f3494e4e4",
     "heis": "66618ba7174424dc",
     "history": "4bc9c5c7c0a4a163",
-    "universe": "d882f244c8b16c68",
+    "universe": "57bfa21751f5994b",
     "screens": "5e0dd24ac54799a3"
    }
   ],

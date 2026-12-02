@@ -1,5 +1,5 @@
 {
- "fp": "ee8011471f8b37ff",
+ "fp": "7f8a9d7dd3ae90b3",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -715,6 +715,11 @@
    "fp": "ee8011471f8b37ff",
    "from": "da05c2bc97e29a8a",
    "note": "engine 41 (round 128): soccer Football League real from EA FC 27, pooled by division; baseball real (engine 40); renamed real men take surnames from their birth country, generated repeats from the league pools"
+  },
+  {
+   "fp": "7f8a9d7dd3ae90b3",
+   "from": "ee8011471f8b37ff",
+   "note": "engine 42 (soccer's chains): this game moves with the engine number only (its short golden matches at ENGINE_NOW=41 on the same build)"
   }
  ],
  "result": {
@@ -728,7 +733,7 @@
     "poll": "ee241b5822681146",
     "heis": "ae0207536ee8556b",
     "history": "dda949bf04f1cd44",
-    "universe": "a02631ebd6ec1aaf",
+    "universe": "0959ef3907fd6f2e",
     "screens": "01ffd9a450c1775d"
    },
    {
@@ -740,7 +745,7 @@
     "poll": "f329423de1805b97",
     "heis": "5ec4d9da17e695cf",
     "history": "af3c0c0fac2d76ac",
-    "universe": "f676e15e4fe340c3",
+    "universe": "cf74781608a2bd50",
     "screens": "2d8c50e4f7f82eb1"
    }
   ],
@@ -754,7 +759,7 @@
     "poll": "a085e09ef309617a",
     "heis": "3592496a8aa431e5",
     "history": "545e72ee7813db23",
-    "universe": "bb9cca3247bc9299",
+    "universe": "a24b2cd2f199a12c",
     "screens": "a8354019fdd47926"
    },
    {
@@ -766,7 +771,7 @@
     "poll": "7b09f8eee854cb06",
     "heis": "1d88a9a9687ddab8",
     "history": "d0ef2807698916ec",
-    "universe": "dbbeba04f351cd95",
+    "universe": "69468eb82c0184ab",
     "screens": "44f66c1deb3d24c2"
    }
   ],
@@ -780,7 +785,7 @@
     "poll": "8e8bd2c8766287b6",
     "heis": "6e4bc278a29e59f6",
     "history": "15b6a2606da4af2a",
-    "universe": "05247cabb8ebb2d8",
+    "universe": "59d5721673a11715",
     "screens": "721f4f1c58064894"
    },
    {
@@ -792,7 +797,7 @@
     "poll": "b08a424469d12c8c",
     "heis": "3facf5939a4497f3",
     "history": "221629194bfd1a38",
-    "universe": "011af111d07d3d54",
+    "universe": "e25aabd0c4a5ae5f",
     "screens": "59e6280114b03a53"
    }
   ],
