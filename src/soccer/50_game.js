@@ -358,6 +358,12 @@ function sc42ShotW(X,Q){ const W={}; for(const k in SC_GOAL26){ const i=SC_UNIT[
 function sc42Shooter(rng,X,Q,u){ let J=X.on[u], uu=u; if((!J||!J.length)&&u===4){ J=X.on[2]; uu=2 } if(!J||!J.length)return sc42Man(rng,X,Q,u);
   const M=J.map(j=>Q.u[uu].m.find(x=>x.j===j)).filter(Boolean); if(!M.length)return null; const T=M.reduce((t,m)=>t+(m.f||1),0); let v=rng.r()*T;
   for(const m of M){ v-=(m.f||1); if(v<0)return {u:uu,j:m.j,n:m.n} } const m=M[M.length-1]; return {u:uu,j:m.j,n:m.n} }
+/* the chains, packed small for a game that is kept (your games keep their stretches, and Rewatch replays them): a chain
+   is side, outcome, flags and start, its minute, then each touch as unit.man.act; ";" between chains */
+const SC42_O={g:"g",v:"v",x:"x",t:"t",out:"o"}, SC42_OI={g:"g",v:"v",x:"x",t:"t",o:"out"};
+function sc42Pack(ch){ return ch.map(c=>(c.sd==="home"?0:1)+SC42_O[c.o]+(c.cr?"c":"")+(c.lb?"l":"")+(c.hi?"h":"")+":"+c.m+":"+c.a.map(z=>z[0]+"."+z[1]+"."+z[2]).join(",")).join(";") }
+function sc42Unpack(s){ if(!s)return null; return String(s).split(";").map(t=>{ const [h,m,a]=t.split(":"); return {sd:h[0]==="0"?"home":"away",o:SC42_OI[h[1]],cr:h.indexOf("c",2)>0?1:0,lb:h.indexOf("l",2)>0?1:0,hi:h.indexOf("h",2)>0?1:0,m:+m,
+  a:a?a.split(",").map(z=>{ const q=z.split("."); return [+q[0],+q[1],q[2]] }):[]} }) }
 function sc42Stretch(rng,s,st,XI,lam,fin,ev){
   const L=lam.home+lam.away, shH=Math.max(0.2,Math.min(0.8,0.5+SC42.tilt*(L>0?(lam.home-lam.away)/L:0)));
   const n=Math.floor(SC42.poss)+(rng.r()<SC42.poss%1?1:0), t0=s*5, out={home:0,away:0}, pos={home:0,away:0}, ch=[];
@@ -610,7 +616,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     if(ENGINE_V>=22){ d.ap={home:H.app,away:A.app}; d.md={home:m.home,away:m.away}; if(st.subQ&&(st.subQ.home.length||st.subQ.away.length)){ d.sub=st.subQ; st.subQ=null } }   // round 108: how each side is playing and the mode it played the stretch in (the computer's late push or sit too), for the pitch (no draws)   // round 108: how each side is playing, for the pitch (no draws)
     if(XI){ if(s===0){ d.xi0={home:D30?H.on0.map(a=>a.slice()):H.on0.slice(),away:D30?A.on0.map(a=>a.slice()):A.on0.slice(),fm:{home:XI.home.fm,away:XI.away.fm}}; if(D30)d.xi0.v=30 }
       ["home","away"].forEach(sd=>{ const L=st.S[sd].slog.filter(x=>x[0]===s); if(L.length){ d.sb=d.sb||{home:[],away:[]}; d.sb[sd]=L.map(x=>D30?x.slice(1):x[1]) } }) }   // engine 30: a change is [unit, the man off, the man on] (slots)   // engine 26: who started, and the changes as this stretch began (55_squad's minutes)
-    if(ch42)Object.defineProperty(d,"ch",{value:ch42.ch,enumerable:false,writable:true});   // engine 42: the chains (not saved)
+    if(ch42){ Object.defineProperty(d,"ch",{value:ch42.ch,enumerable:false,writable:true}); d.cz=sc42Pack(ch42.ch) }   // engine 42: the chains, and packed (kept with your games)
     st.drives.push(d); return d;
   };
   const extraTime=()=>{

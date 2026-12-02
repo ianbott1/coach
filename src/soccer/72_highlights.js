@@ -298,7 +298,8 @@ const HL_SPORT=(function(){
     // the chains themselves, in their order: each pass to the man the chain names, the ball lost to the man who won it.
     // The set pieces (fouls, corners, offsides) still come from the stretch's numbers. The shots the clips show are
     // the chains that end in them (one chain taken out for each clip)
-    const CHN=SP2()&&Array.isArray(d.ch)&&d.ch.length?d.ch.slice():null, slotOf=(X,n)=>{ if(!n)return -1; const sn=String(n).split(" ").slice(-1)[0]; return X.nm.indexOf(sn) };
+    const CH0=Array.isArray(d.ch)&&d.ch.length?d.ch:(d.cz&&typeof sc42Unpack==="function"?sc42Unpack(d.cz):null);   // a kept game: its packed chains
+    const CHN=SP2()&&CH0&&CH0.length?CH0.slice():null, slotOf=(X,j)=>j==null||j<0?-1:X.idx.indexOf(j);
     if(CHN)EP.clips.forEach(c=>{ const sd=c.home?"home":"away", want=c.kind==="goal"?["g"]:["v","x"]; let bi=-1, bd=1e9;
       CHN.forEach((h,i)=>{ if(!h||h.sd!==sd||want.indexOf(h.o)<0)return; const dd=Math.abs((h.m-d.seg*5-0.5)/5-c.f); if(dd<bd){ bd=dd; bi=i } }); if(bi>=0)CHN[bi]=null });
     const fl=[]; [0,1].forEach(s=>{ const n=N[s?"away":"home"], o=N[s?"home":"away"];
@@ -307,9 +308,9 @@ const HL_SPORT=(function(){
       for(let k=0;k<n.off;k++)fl.push({side:s,end:"off"});
       if(!CHN)for(let k=0;k<o.to;k++)fl.push({side:s,end:"high"});   // they won it high: our move ends in our own third
     });
-    const flc=[]; if(CHN)CHN.forEach((h,i)=>{ if(!h)return; const s=h.sd==="home"?0:1, men=h.a.filter(z=>z[2]==="p"||z[2]==="a"||z[2]==="s").map(z=>z[3]), w=h.a.find(z=>z[2]==="w");
+    const flc=[]; if(CHN)CHN.forEach((h,i)=>{ if(!h)return; const s=h.sd==="home"?0:1, men=h.a.filter(z=>z[2]==="p"||z[2]==="a"||z[2]==="s").map(z=>z[1]), w=h.a.find(z=>z[2]==="w");
       const end=h.o==="t"?(h.hi?"high":"lost"):"out";   // a shot the clips don't show goes wide
-      const m={side:s,end:end,men:men,fq:(i+0.5)/CHN.length,ch:1}; if(h.cr)m.cr=1; if(h.lb)m.lb=1; if(w){ const b=slotOf(XI[1-s],w[3]); if(b>0&&b!==offK(1-s,m.fq))m.byFixed=b } flc.push(m) });   // (never the man sent off)
+      const m={side:s,end:end,men:men,fq:(i+0.5)/CHN.length,ch:1}; if(h.cr)m.cr=1; if(h.lb)m.lb=1; if(w){ const b=slotOf(XI[1-s],w[1]); if(b>0&&b!==offK(1-s,m.fq))m.byFixed=b } flc.push(m) });   // (never the man sent off)
     // engine 43: the chains join the floats before the crosses and long balls are shared (they carry them as before)
     if(CHN)flc.forEach(m=>fl.push(m));
     // the crosses and long balls each side plays, one of each at most to a move: a cross on a move that ends in their
