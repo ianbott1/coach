@@ -28,7 +28,7 @@ const DIST=process.argv[2]||path.join(__dirname,'..','dist');
     const mine=u=>[[10,sd,'act:s'+u]];
     let u0=null; for(const u of [3,2,4,5,1]){ const t=run(mine(u)); if(t.log.split(' ').some(x=>x.startsWith('10/'))){ u0=u; break } }
     const cm=k=>[[0,sd,'act:cm:'+k]];
-    return { u0, none:run([]), me:run(cm('me')), asst:run(mine(u0)), asst2:run(mine(u0)), until:run(cm('until').concat(mine(u0))), meMine:run(cm('me').concat(mine(u0))), old:run(mine(u0),34), oldNone:run([],34), noneAsst:run(cm('asst')) } });
+    return { u0, none:run([]), me:run(cm('me')), asst:run(mine(u0)), asst2:run(mine(u0)), until:run(cm('until').concat(mine(u0))), meMine:run(cm('me').concat(mine(u0))), old:run(mine(u0),34), oldNone:run([],34), noneAsst:run(cm('asst')), until41:run(cm('until').concat(mine(u0)),41), none41:run([],41) } });   /* round 129: engine 42 plays other dice (the chains), so engine 34 is checked against 41's */
   console.log('  '+JSON.stringify(R));
   ok(R.u0!=null,`a change of yours can be made at stretch 10 (line ${R.u0})`);
   ok(R.none.subs>0&&R.none.subs===R.noneAsst.subs&&R.none.log===R.noneAsst.log,`Assistant (the default): he makes his changes when you make none (${R.none.subs}: ${R.none.log}); naming it plays the same`);
@@ -36,6 +36,6 @@ const DIST=process.argv[2]||path.join(__dirname,'..','dist');
   ok(R.until.after===0&&R.until.log.split(' ').some(x=>x.startsWith('10/')),`Until I make one: after yours at 10, none of his (${R.until.subs}: ${R.until.log})`);
   ok(R.me.subs===0&&R.meMine.subs===1,`Only me: no changes unless you make them (${R.me.subs} with none of yours, ${R.meMine.subs} with one: ${R.meMine.log})`);
   ok(R.asst.log===R.asst2.log&&R.asst.sc===R.asst2.sc,`the same moves play the same game twice (${R.asst.sc}, ${R.asst2.sc})`);
-  ok(R.old.log===R.until.log&&R.old.sc===R.until.sc&&R.oldNone.log===R.none.log,`engine 34: a change of yours plays as before (the bench is yours after it: ${R.old.log}; ${R.old.sc} against ${R.until.sc})`);
+  ok(R.old.log===R.until41.log&&R.old.sc===R.until41.sc&&R.oldNone.log===R.none41.log,`engine 34: a change of yours plays as before (the bench is yours after it: ${R.old.log}; ${R.old.sc} against engine 41's ${R.until41.sc})`);
   ok(!errs.length,'no page errors '+errs.slice(0,2).join(' | '));
   await b.close(); console.log(bad?`MISMATCH ${bad} failed`:'MATCH who makes your changes: the assistant, the assistant until yours, or only you'); process.exit(bad?1:0) })();

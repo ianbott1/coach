@@ -99,7 +99,9 @@ function scLines26(rng,c,d0){
   const ev=[]; c.drives.forEach(d=>(d.ev||[]).forEach(e=>{ if(e.k==="goal")ev.push(e) }));
   // engine 42: the chains (d.ch, there when the game was just played or replayed): every shot is its shooter's, every
   // assist the chain's; without them (a saved game read back) the lines are drawn as before
-  const CH42=c.drives.some(d=>d&&d.seg<SEGS&&d.ch)&&c.drives.filter(d=>d&&d.seg<SEGS).every(d=>d.ch);
+  // (a game read back has them packed: d.cz; the same lines then, so a reload credits as the first play did)
+  const chOf=d=>d&&(d.ch||(d.cz&&typeof sc42Unpack==="function"?sc42Unpack(d.cz):null));
+  const CH42=c.drives.some(d=>d&&d.seg<SEGS&&chOf(d))&&c.drives.filter(d=>d&&d.seg<SEGS).every(d=>chOf(d));
   const sdA=c.side==="home"?0:1, shownA=[]; c.drives.forEach(d=>(Array.isArray(d.pn)?d.pn:[]).forEach(q=>{ if(q[0]===sdA&&q[1]==="a")shownA.push({i:q[2],m:q[3]}) }));
   ev.filter(e=>e.side===c.side).forEach(e=>{ const S=scGoalBy(tm,e,scOnAt(c.drives,c.side,e.m)), l=L.get(S.n); e.nm=S.n; e.un=S.unit; if(!l)return; l.goals++;
     // engine 42: the chain names the last ball (e.as, or none: a goal with no assist)
@@ -112,7 +114,7 @@ function scLines26(rng,c,d0){
   const sd=c.side==="home"?0:1, shown={}; let nShown=0;
   c.drives.forEach(d=>(Array.isArray(d.pn)?d.pn:[]).forEach(q=>{ if(q[0]!==sd||q[1]!=="s")return; const p=c.R[q[2]]; if(p&&L.has(p.n)){ shown[p.n]=(shown[p.n]||0)+1; nShown++ } }));
   const shots=st?st[c.side][0]:0, given=on.reduce((t,x)=>t+L.get(x.p.n).goals,0);
-  if(CH42){ const S={}; c.drives.forEach(d=>(d.ch||[]).forEach(ch=>{ if(ch.sd!==c.side||ch.o==="g")return; const z=ch.a.find(q=>q[2]==="s"); if(z&&z[3])S[z[3]]=(S[z[3]]||0)+1 }));
+  if(CH42){ const S={}; c.drives.forEach(d=>(chOf(d)||[]).forEach(ch=>{ if(ch.sd!==c.side||ch.o==="g")return; const z=ch.a.find(q=>q[2]==="s"), p=z?c.R[z[1]]:null; if(p&&p.n)S[p.n]=(S[p.n]||0)+1 }));
     on.forEach(x=>{ const l=L.get(x.p.n); l.shots=l.goals+(S[x.p.n]||0) }) }   // (a goal in extra time is a shot too; extra time has no chains yet)
   else{ const n=splitDraw(rng,Math.max(0,shots-given-nShown),on.map(x=>ROLE[x.P].shots*x.min/len*star(x.p)));
   on.forEach((x,j)=>{ const l=L.get(x.p.n); l.shots=l.goals+n[j]+(shown[x.p.n]||0) }) }
