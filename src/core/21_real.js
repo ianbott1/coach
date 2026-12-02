@@ -69,10 +69,10 @@ function realRosters(u){ if(!realOn(u))return false; const CN=new Map();   // ea
     // his surnames to choose from: his country's (the first name's pool, where the league has names by origin), else
     // the wide list
     const NO=typeof natOn==='function'&&natOn(), wide=(typeof widePool==="function"&&widePool())||[];
-    const surOf=p=>{ if(NO&&p.rid){ const c=CN.get(p.rid), P=c&&natPoolsOf(c), pk=P&&P.find(k=>NAT_POOLS[k]);
-        if(pk)return NAT_POOLS[pk].l;   // his country's surnames
+    const surOf=p=>{ if(NO&&p.rid){ const c=CN.get(p.rid), P=c&&natPoolsOf(c), f=p.n.slice(0,p.n.indexOf(" ")), F=natIdx().f[f], pk=P&&F&&P.find(k=>NAT_POOLS[k]&&F.has(k));
+        if(pk)return NAT_POOLS[pk].l;   // his country's surnames, from a pool that has his first name too (round 129: a Quebecer's 'Félix' took English-Canadian surnames, and no country fitted 'Félix Harvey')
         if(P&&P.indexOf("home")>=0)return wide;   // a country on the league's own lists
-        const f=p.n.slice(0,p.n.indexOf(" ")), F=natIdx().f[f], MP=natMixPools(), K=F?[...F].filter(k=>MP.has(k)&&NAT_POOLS[k]).sort():[]; if(K.length)return NAT_POOLS[K[0]].l } return wide };
+        const MP=natMixPools(), K=F?[...F].filter(k=>MP.has(k)&&NAT_POOLS[k]).sort():[]; if(K.length)return NAT_POOLS[K[0]].l } return wide };
     // (not natDistinct: it renames by the first name's pool, and a Welshman's 'Ryan Davies' came out 'Ryan Cooper')
     // no surname twice: a real man's repeat from his own country's surnames, by hash (the generated men as before)
     // a generated man's repeat from his first name's pool (where the league has names by origin) or the wide list

@@ -59,7 +59,7 @@ const child=(env,seed)=>new Promise(res=>{ let out=''; const p=spawn(process.exe
   const W={bb:0.69,hbp:0.72,s1:0.88,s2:1.25,s3:1.59,hr:2.04};   // wOBA weights (FanGraphs' guts, about 2024)
   const cell=()=>({n:0,w:0}), sp={LL:cell(),LR:cell(),RL:cell(),RR:cell(),SL:cell(),SR:cell()}, tto=[cell(),cell(),cell()];
   const ctxOf=gi=>{ const h=A.NAMES[gi%30], a=A.NAMES[(gi*7+3)%30]; return a===h?null:A.gameCtx(h,a,S.year,S.step) };
-  for(let gi=0;gi<3000;gi++){ const ctx=ctxOf(gi); if(!ctx)continue; const e=A.makeLiveGame(new A.RNG(5000+gi),1500,1500,'balanced','balanced',{home:false,away:false},false,ctx); e.plog=true;
+  for(let gi=0;gi<9000;gi++){ const ctx=ctxOf(gi)   /* round 129: 9,000 games, not 3,000; on 3,000 the second-time step swung x1.010 to x1.067 by seed on one engine, against a band of 1.01-1.10 */; if(!ctx)continue; const e=A.makeLiveGame(new A.RNG(5000+gi),1500,1500,'balanced','balanced',{home:false,away:false},false,ctx); e.plog=true;
     const th={}; ['home','away'].forEach(sd=>(ctx.pen26[sd]||[]).forEach(c=>{ th[c[0]]=c[2]?'L':'R' }));
     let r; while(!(r=e.next()).done){}
     // (times through the order only where the fielding side never set a plan: a right read after three innings makes
