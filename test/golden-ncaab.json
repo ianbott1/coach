@@ -1,5 +1,5 @@
 {
- "fp": "9224b3be39ce7af9",
+ "fp": "5c77ace5e720daf7",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -725,85 +725,90 @@
    "fp": "9224b3be39ce7af9",
    "from": "7f8a9d7dd3ae90b3",
    "note": "engine 43 (round 130): soccer chains carry the man sent off, fouls, corners, offsides and named bookings; 24 attributes folded into the team terms, contests decide who; real Premier League shapes from FPL; the other six move with the engine number only (short goldens match at ENGINE_NOW=42)"
+  },
+  {
+   "fp": "5c77ace5e720daf7",
+   "from": "9224b3be39ce7af9",
+   "note": "engine 43 (round 131): basketball names every possession in the game; the box tallies them; results unchanged"
   }
  ],
  "result": {
   "Duke#1": [
    {
     "year": 2026,
-    "games": "ff40d77bb6107ccb",
-    "post": "be37091784183f54",
-    "champion": "Louisville",
-    "rec": "09ccfc11b457393d",
-    "poll": "ee241b5822681146",
-    "heis": "ae0207536ee8556b",
-    "history": "dda949bf04f1cd44",
-    "universe": "ab625b237e3d210b",
-    "screens": "01ffd9a450c1775d"
+    "games": "0fdb97d275162ab6",
+    "post": "92b7e1eae9bbe912",
+    "champion": "Penn State",
+    "rec": "4730c619442edb5d",
+    "poll": "3f4375ff5bc6d365",
+    "heis": "e5b0f6b2ce935720",
+    "history": "8e83204c668d8f1a",
+    "universe": "350f5873704769c4",
+    "screens": "75b9711f95eb3896"
    },
    {
     "year": 2027,
-    "games": "94e0fbe1026e9632",
-    "post": "cb31ba9f543506f8",
-    "champion": "Clemson",
-    "rec": "7e5f3297b2942dd5",
-    "poll": "f329423de1805b97",
-    "heis": "5ec4d9da17e695cf",
-    "history": "af3c0c0fac2d76ac",
-    "universe": "d20c993ed289834d",
-    "screens": "2d8c50e4f7f82eb1"
+    "games": "81ac7ae359a4c2eb",
+    "post": "74e36bc06320833a",
+    "champion": "SMU",
+    "rec": "bac6e6d9be7d70ca",
+    "poll": "d1cc4d208ed5be1b",
+    "heis": "c125fb3fa401fbd9",
+    "history": "d39abbd825b6c192",
+    "universe": "5d1d7b6e155e9c94",
+    "screens": "9aed7a9af7573c8a"
    }
   ],
   "Coppin State#2024": [
    {
     "year": 2026,
-    "games": "95483090ee3c17f5",
-    "post": "843aa69023e0f4e9",
+    "games": "7f0bd75842ff2b94",
+    "post": "fa81e10bbf2f2eb4",
     "champion": "Kansas",
-    "rec": "bdd8db1fa272f10e",
-    "poll": "a085e09ef309617a",
-    "heis": "3592496a8aa431e5",
-    "history": "545e72ee7813db23",
-    "universe": "ff9fee36a56ce5bb",
-    "screens": "a8354019fdd47926"
+    "rec": "ef0c3fe6603cbedb",
+    "poll": "b6e7521f7485873f",
+    "heis": "7404f881fcbd5d6e",
+    "history": "ce815fa4d90cc1d4",
+    "universe": "d7e29f92b396cc52",
+    "screens": "a1a354f44316090d"
    },
    {
     "year": 2027,
-    "games": "c63e90fb473827d6",
-    "post": "84b391b3ca61fd5b",
-    "champion": "North Carolina",
-    "rec": "c1933a90c3dab842",
-    "poll": "7b09f8eee854cb06",
-    "heis": "1d88a9a9687ddab8",
-    "history": "d0ef2807698916ec",
-    "universe": "eebc2974f13250d9",
-    "screens": "44f66c1deb3d24c2"
+    "games": "95dfbf4bff062ce0",
+    "post": "e510305c0bc0129b",
+    "champion": "Michigan",
+    "rec": "bc6b9cdf73d3f14f",
+    "poll": "55eefa0d57a5feab",
+    "heis": "45854dcb993a6e78",
+    "history": "64543d3ac3c6e837",
+    "universe": "40c14c6acde7b3cc",
+    "screens": "ba32bd202712afc0"
    }
   ],
   "Gonzaga#777": [
    {
     "year": 2026,
-    "games": "8b6572a662b70230",
-    "post": "b8a03f26cea975f1",
+    "games": "ae628780674d3736",
+    "post": "94c97139b83d3bd7",
     "champion": "Oklahoma",
-    "rec": "95839a10ce655f04",
-    "poll": "8e8bd2c8766287b6",
-    "heis": "6e4bc278a29e59f6",
-    "history": "15b6a2606da4af2a",
-    "universe": "53ac47ae742504ca",
-    "screens": "721f4f1c58064894"
+    "rec": "05039d1d8311e259",
+    "poll": "d5c80ebc0e5e31ee",
+    "heis": "3b764e8b6faa10a4",
+    "history": "ea2c5b6a286e8276",
+    "universe": "177251710121b655",
+    "screens": "42ceeccd9fc91c5e"
    },
    {
     "year": 2027,
-    "games": "e42f090d5973b2fd",
-    "post": "7abb425606c6cb4b",
-    "champion": "Arizona",
-    "rec": "d31ef6fb3cdc3bb3",
-    "poll": "b08a424469d12c8c",
-    "heis": "3facf5939a4497f3",
-    "history": "221629194bfd1a38",
-    "universe": "914fcf0b7066b486",
-    "screens": "59e6280114b03a53"
+    "games": "81695bd59108d85b",
+    "post": "ed3b570e45d43562",
+    "champion": "Michigan",
+    "rec": "6287a64a3a0392bb",
+    "poll": "f0efccfca2e248cc",
+    "heis": "88ddf863664cdd51",
+    "history": "4de7558a7b3a9a4a",
+    "universe": "fc46422e3abb01db",
+    "screens": "8f0769074eecca14"
    }
   ],
   "schedules#60": [

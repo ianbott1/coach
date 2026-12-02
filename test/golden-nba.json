@@ -1,5 +1,5 @@
 {
- "fp": "76e29932ae63db64",
+ "fp": "c7f8343d4467dffb",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -700,59 +700,64 @@
    "fp": "76e29932ae63db64",
    "from": "9c7fb4e7a51447e8",
    "note": "engine 43 (round 130): soccer chains carry the man sent off, fouls, corners, offsides and named bookings; 24 attributes folded into the team terms, contests decide who; real Premier League shapes from FPL; the other six move with the engine number only (short goldens match at ENGINE_NOW=42)"
+  },
+  {
+   "fp": "c7f8343d4467dffb",
+   "from": "76e29932ae63db64",
+   "note": "engine 43 (round 131): basketball names every possession in the game; the box tallies them; results unchanged"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "f1d7a0cc1be1dd51",
-    "post": "7a6d57eed7ff7809",
-    "champion": "Philadelphia",
-    "rec": "3e0b2cda3784888f",
-    "poll": "a838fe83ee9af689",
-    "heis": "e87528f36c411d25",
-    "history": "ced8710440e8cb0c",
-    "universe": "43ad1b2ce339f485",
-    "screens": "c3f39d8e04289e57"
+    "games": "545e722706a5c977",
+    "post": "9e42d8d0a5d91d10",
+    "champion": "Houston",
+    "rec": "522e57c8120e5396",
+    "poll": "eecd097208451ef6",
+    "heis": "91b35c1d7039eb00",
+    "history": "a69d09449c9d70e2",
+    "universe": "ed0d657e305c5ba7",
+    "screens": "0cf1b8c0f291bfd0"
    },
    {
     "year": 2027,
-    "games": "1df101f6223de919",
-    "post": "f18b37f167ec7672",
-    "champion": "Atlanta",
-    "rec": "e735f0e298b0246f",
-    "poll": "dd66fc977a56c7a0",
-    "heis": "0f24f0b35a5a2eec",
-    "history": "b236b6bac8fd2690",
-    "universe": "6be02e9ab25fc3ff",
-    "screens": "7103f1ca84dafd13"
+    "games": "d05af3b2f5f56fd4",
+    "post": "6480e7e3f1bbb448",
+    "champion": "Oklahoma City",
+    "rec": "2ef35359e89dcd5e",
+    "poll": "6bfd4d0db8d057fa",
+    "heis": "5878ba3bea5ed757",
+    "history": "65eb89b95d0f8361",
+    "universe": "735b0a3e8617e0c4",
+    "screens": "f1a25f8a444ef4fe"
    }
   ],
   "Detroit#777": [
    {
     "year": 2026,
-    "games": "6d8c325aa595208b",
-    "post": "0d3babc3f6b37058",
-    "champion": "Philadelphia",
-    "rec": "6202701ed9339a34",
-    "poll": "995b8febed42f03d",
-    "heis": "837bc410c130139b",
-    "history": "17e3581bb7d3c1ca",
-    "universe": "f36eb3b36fc09e3c",
-    "screens": "9b752e9aec8bd21d"
+    "games": "097c35612c11227b",
+    "post": "0c58ec2157144df8",
+    "champion": "Denver",
+    "rec": "997000e3d98e6b32",
+    "poll": "de854e9f48221143",
+    "heis": "593effbecd5143e8",
+    "history": "fbb8898f7e2dacc1",
+    "universe": "095648718608dbc8",
+    "screens": "9ac07a008de981eb"
    },
    {
     "year": 2027,
-    "games": "383daba0d2e38281",
-    "post": "c5773163c7668f7a",
-    "champion": "New Orleans",
-    "rec": "648332b0016cbb6c",
-    "poll": "007f361f3494e4e4",
-    "heis": "66618ba7174424dc",
-    "history": "4bc9c5c7c0a4a163",
-    "universe": "3db519e0cb404802",
-    "screens": "5e0dd24ac54799a3"
+    "games": "6f361bd284cf3a75",
+    "post": "82e4bf8d76fd306f",
+    "champion": "Oklahoma City",
+    "rec": "2ffba0d7be6fed21",
+    "poll": "3369b0b7bf686c50",
+    "heis": "158819d2570f53d5",
+    "history": "d0606ef8ab7cdbdc",
+    "universe": "41b83a8bf54b4fd9",
+    "screens": "120336f43281e6c7"
    }
   ],
   "schedules#60": [

@@ -1,5 +1,5 @@
 {
- "fp": "b6cccc29638a6061",
+ "fp": "63731c44c56d8951",
  "log": [
   {
    "fp": "50b6ced4602cd001",
@@ -235,21 +235,26 @@
    "fp": "b6cccc29638a6061",
    "from": "c06e9a90bf1a2a01",
    "note": "engine 43 (round 130): soccer chains carry the man sent off, fouls, corners, offsides and named bookings; 24 attributes folded into the team terms, contests decide who; real Premier League shapes from FPL; the other six move with the engine number only (short goldens match at ENGINE_NOW=42)"
+  },
+  {
+   "fp": "63731c44c56d8951",
+   "from": "b6cccc29638a6061",
+   "note": "engine 43 (round 131): basketball names every possession in the game; the box tallies them; results unchanged"
   }
  ],
  "result": {
   "Duke#1": [
    {
     "year": 2026,
-    "games": "ff40d77bb6107ccb",
-    "post": "be37091784183f54",
-    "champion": "Louisville",
-    "rec": "09ccfc11b457393d",
-    "poll": "ee241b5822681146",
-    "heis": "ae0207536ee8556b",
-    "history": "dda949bf04f1cd44",
-    "universe": "ab625b237e3d210b",
-    "screens": "01ffd9a450c1775d"
+    "games": "0fdb97d275162ab6",
+    "post": "92b7e1eae9bbe912",
+    "champion": "Penn State",
+    "rec": "4730c619442edb5d",
+    "poll": "3f4375ff5bc6d365",
+    "heis": "e5b0f6b2ce935720",
+    "history": "8e83204c668d8f1a",
+    "universe": "350f5873704769c4",
+    "screens": "75b9711f95eb3896"
    }
   ]
  }
