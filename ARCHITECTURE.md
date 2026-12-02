@@ -561,6 +561,17 @@ Round 128: the real league under invented names, soccer's Football League (ENGIN
   National League North (generated) as on the published 3ee1819 (NN 0.51; PL 0.81, CH 0.70, L1 0.70, L2 0.59).
 - test/calibrate.js crashed on soccer after any red card since round 113 (scPlayer read the app's SEA, null in the test):
   a missing season is no man now. In the app nothing changes.
+- Fixed after the fast tier: round 128's rename gave a real man his country's first surname pool, whether or not his
+  first name was in it (a Quebecer's 'Félix' with English-Canadian surnames: 'Félix Harvey', and natOf found no country
+  for four hockey men; hk-squad failed, passing on 3ee1819 and on 753406d~1). Now a pool of his country that has his
+  first name, else the first name's pool as before. Hockey's goldens re-recorded (names only; the other six MATCH).
+  bs-manager's times-through-the-order step read on 9,000 games, not 3,000: on 3,000 one engine's second-time step ran
+  x1.010 to x1.067 by seed against a 1.01-1.10 band (9,000: x1.046 on 39, x1.026 on 41, both pass).
+- Suite (fast tier): failing, all on round 120's list: cfb-portal (G6 all-conference 47.3%), longrun --short, fb-full's
+  Clemson (no call in the sample), polish, boxscores, the NBA overtime chance, trades' two-for-two next season,
+  plan-confirm. boxscores' failure is new in its detail: baseball's home-run leader 75 in its one season (band 40-64),
+  from engine 40's real men (bs-players: 64 and 60 on 41, 49 and 54 on 39). Open: real hitters' shapes are still drawn
+  from the name, so a top-rated man can draw a slugger's shape; shapes from real stats (engine 44's plan) are the fix.
 
 Round 127: the real league under invented names, baseball (ENGINE_NOW 40; REAL_DATA.eng 40).
 - Data: sportsdataverse/baseballr-data, MLB's own feed: every regular-season plate appearance and runner's move 2021-2026

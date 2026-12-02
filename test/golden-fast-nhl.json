@@ -1,5 +1,5 @@
 {
- "fp": "18c3963b64878892",
+ "fp": "0e713e0301ccb8b7",
  "log": [
   {
    "fp": "8dd825c749242721",
@@ -260,21 +260,26 @@
    "fp": "18c3963b64878892",
    "from": "c3904a8cdc69e84b",
    "note": "engine 41 (round 128): soccer Football League real from EA FC 27, pooled by division; baseball real (engine 40); renamed real men take surnames from their birth country, generated repeats from the league pools"
+  },
+  {
+   "fp": "0e713e0301ccb8b7",
+   "from": "18c3963b64878892",
+   "note": "round 128 fix: renamed real men take surnames from a pool of their country that has their first name (four hockey names had no country)"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "4a4146a2909c78ea",
-    "post": "7a432f6551d99d4a",
-    "champion": "NY Rangers",
-    "rec": "0200d8c356d977fb",
-    "poll": "4b8d87c6506822df",
-    "heis": "6dd6834ed959b99b",
-    "history": "299efaeb7c978483",
-    "universe": "8880ca9c6e199c8c",
-    "screens": "485c9dcb5f42d9bd"
+    "games": "3dee74829c4ea682",
+    "post": "fde97f301c628375",
+    "champion": "Dallas",
+    "rec": "83cf888b151dbd78",
+    "poll": "fe10ae0accb3a5c3",
+    "heis": "b9f6a7e13ec5f006",
+    "history": "51531415086a8088",
+    "universe": "15ee79f40944659c",
+    "screens": "72dd4c4eba5dfdc9"
    }
   ]
  }
