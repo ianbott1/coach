@@ -315,7 +315,7 @@ const HL_SPORT=(function(){
     if(CHN)EP.clips.forEach(c=>{ const sd=c.home?"home":"away", want=c.kind==="goal"?["g"]:["v","x"]; let bi=-1, bd=1e9;
       CHN.forEach((h,i)=>{ if(!h||h.sd!==sd||want.indexOf(h.o)<0)return; const dd=Math.abs((h.m-d.seg*5-0.5)/5-c.f); if(dd<bd){ bd=dd; bi=i } }); if(bi>=0)CHN[bi]=null });
     const SP43=CHN&&CH0.some(h=>h.fo||h.co||h.of||h.bk)||(CHN&&typeof scV43==="function"&&scV43());   // engine 43: the set pieces are the chains' own
-    const flcPre=[]; if(CHN)CHN.forEach((h,i)=>{ if(!h||SP43&&h.bk)return;   // (a booking's foul is its card's anchor) const s=h.sd==="home"?0:1, men=h.a.filter(z=>z[2]==="p"||z[2]==="a"||z[2]==="s").map(z=>z[1]), w=h.a.find(z=>z[2]==="w");
+    const flcPre=[]; if(CHN)CHN.forEach((h,i)=>{ if(!h||SP43&&h.bk)return; const s=h.sd==="home"?0:1, men=h.a.filter(z=>z[2]==="p"||z[2]==="a"||z[2]==="s").map(z=>z[1]), w=h.a.find(z=>z[2]==="w");   // (a booking's foul is its card's anchor)
       const end=h.o==="t"?(h.hi?"high":"lost"):"out";   // a shot the clips don't show goes wide
       const m={side:s,end:end,men:men,fq:(i+0.5)/CHN.length,ch:1}; if(h.cr)m.cr=1; if(h.lb)m.lb=1; if(w){ const b=slotOf(XI[1-s],w[1]); if(b>0&&b!==offK(1-s,m.fq))m.byFixed=b }
       if(SP43){ const fz=h.a.find(z=>z[2]==="f"); if(h.fo){ m.end="foul"; m.sp=1; delete m.byFixed; const b=fz?slotOf(XI[1-s],fz[1]):-1; if(b>0&&b!==offK(1-s,m.fq))m.byFixed=b } else if(h.of){ m.end="off"; m.sp=1; delete m.byFixed } else if(h.co){ m.end="corner"; m.sp=1 } }

@@ -423,16 +423,19 @@ function sc42Stretch(rng,s,st,XI,lam,fin,ev){
   return {h:out.home,a:out.away,ch:ch,share:pos.home/Math.max(1,pos.home+pos.away),T:T} }
 // the man who fouls on a chain: one of theirs on, by unit (a defence's and midfield's most); the ball winner's entry
 // gives way to the foul
-function sc43Foul(rng,O,QO,c){ const w=c.a.findIndex(z=>z[2]==="w"); if(w>=0)c.a.splice(w,1); const f=sc42Man(rng,O,QO,SC_UNIT[sc42Unit(rng,SC43.fouler)]); if(f)c.a.push([f.u,f.j,"f",f.n]); return f }
+function sc43Foul(rng,O,QO,c,notJ){ let f=null; for(let t=0;t<8&&!f;t++){ const x=sc42Man(rng,O,QO,SC_UNIT[sc42Unit(rng,SC43.fouler)]); if(x&&!(notJ&&notJ.has(x.j)))f=x }
+  if(c){ const w=c.a.findIndex(z=>z[2]==="w"); if(w>=0)c.a.splice(w,1); if(f)c.a.push([f.u,f.j,"f",f.n]) } return f }
 // a booking (engine 43) for side cd on chain c (one of the other side's moves it ended): a yellow to the man who fouled,
 // a red to the booked man, who leaves the chains from here
 function sc43Card(rng,st,XI,cd,c,K,ev,mEnd){ K.done=1; const X=st.S[cd], t0=c?c.m:mEnd!=null?mEnd:null;
   if(K.red){ const j=X.bookedJ, U=XI[cd].u[K.bu], mm=U?U.m.find(x=>x.j===j):null; X.red=true; X.booked=0; X.offJ=j; X.bookedJ=null;
+    if(X.on[K.bu])X.on[K.bu]=X.on[K.bu].filter(q=>q!==j);   // off the pitch: no chain, and no change can take him off
     if(c){ c.fo=1; c.bk=1; c.of=0; const w=c.a.findIndex(z=>z[2]==="w"); if(w>=0)c.a.splice(w,1); c.a.push([K.bu,j,"f",mm?mm.n:undefined]) }
     ev.push({m:t0!=null?t0:st.seg*5+1,side:cd,k:"red",nm:mm?mm.n:undefined,j:j}); return }
-  const f=c?sc43Foul(rng,X,XI[cd],c):null; if(c){ c.fo=1; c.bk=1; c.of=0 }
+  // a yellow: a man not booked yet (one with no move to hang it on is still named)
+  const B=X.bkd=X.bkd||new Set(), f=sc43Foul(rng,X,XI[cd],c,B); if(c){ c.fo=1; c.bk=1; c.of=0 } if(f)B.add(f.j);
   const def=!!f&&(f.u===1||f.u===2); if(def&&!X.booked){ X.booked=1; X.bookedJ=f.j }
-  ev.push(f?{m:t0,side:cd,k:"yellow",def:def,u:rng.int(100),nm:f.n,j:f.j}:{m:st.seg*5+1,side:cd,k:"yellow",def:false,u:rng.int(100)}) }
+  ev.push(f?{m:t0!=null?t0:st.seg*5+1,side:cd,k:"yellow",def:def,u:rng.int(100),nm:f.n,j:f.j}:{m:st.seg*5+1,side:cd,k:"yellow",def:false,u:rng.int(100)}) }
 function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
   ctx=ctx||{};
   const fav=ctx.fav||{};
