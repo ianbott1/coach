@@ -107,6 +107,10 @@ const HL_SPORT=(function(){
       const R=(SEA.roster&&SEA.roster[team])||[]; idx.forEach((i,k)=>{ if(i>=0&&R[i])list.push([nums[k],String(R[i].n).split(" ").slice(-1)[0]]) });
       return {nums,list,idx} };
     const SA=sideNums(tm,true), SD=sideNums(opp,false);
+    // engine 42: the last ball is the chain's (e.as), or the scorer's own when the chain had none
+    if(kind==="goal"&&e&&("as" in e)&&plan!=="pen"&&!red&&W.length>=2){ const R=(SEA.roster&&SEA.roster[tm])||[], j=e.as?R.findIndex(p=>p&&p.n===e.as):-1, k=j>=0?SA.idx.indexOf(j):-1;
+      if(k>0&&k!==sIdx){ rec[W.length-2]=k; if(W.length>=3){ const b=BASE[k], w=W[W.length-2]; W[W.length-2]=[Math.max(w[0],Math.min(0.86,b[0]+0.36)),hlLerp(w[1],b[1],0.6)] } }
+      else if(!e.as)rec[W.length-2]=sIdx }
     // each shot its own flight (round 70, Ian: "all of the shots have a curve"): a low drive, a rising strike, a chip,
     // or one bent in from the side
     const shot=r(), lift=how==="over"?0.05:shot<0.35?0.003:shot<0.65?0.012:shot<0.82?0.028:0.008, bend=shot>=0.82?(r()<0.5?-1:1)*(0.03+r()*0.03):0;
