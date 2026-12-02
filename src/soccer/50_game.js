@@ -554,10 +554,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
       // shots and the chances the commentary calls, from the chains: every shot a shot, every save on target
       ["home","away"].forEach(sd=>{ const X=st.S[sd], C=r.ch.filter(c=>c.sd===sd), shots=C.filter(c=>c.o!=="t"&&c.o!=="out").length, sot=C.filter(c=>c.o==="g"||c.o==="v").length;
         X.sh+=shots; X.sot+=sot; st.lines[sd==="home"?"h":"a"].sog+=sot;
-        // the big chances read out: engine 41 called one in a stretch with Poisson(0.9 lam/f) > 0; here one of the
-        // stretch's saves or misses, at that same chance
-        const lam=(sd==="home"?lamH/fH:lamA/fA), miss=C.filter(c=>c.o==="v"||c.o==="x");
-        if(miss.length&&rng.r()<1-Math.exp(-0.9*lam)){ const c=miss[rng.int(miss.length)], shm=c.a.find(z=>z[2]==="s"); const gk=c.a.find(z=>z[2]==="v"); ev.push({m:c.m,side:sd,k:c.o==="v"?"save":"miss",u:rng.int(100),nm:shm?shm[3]:undefined,un:shm?POS[shm[0]].p:undefined,gk:gk?gk[3]:undefined}) } }) }
+        // the big chances read out: engine 41 called about 0.9 a unit of chance, 55% saves; here each save the chains made
+        // is read out at 0.9 x 0.55 / sotK and each miss at 0.9 x 0.45 / (shotK - sotK), the same counts
+        C.filter(c=>c.o==="v"||c.o==="x").forEach(c=>{ if(!(rng.r()<(c.o==="v"?0.9*0.55/SC42.sotK:0.9*0.45/(SC42.shotK-SC42.sotK))))return; const shm=c.a.find(z=>z[2]==="s"); const gk=c.a.find(z=>z[2]==="v"); ev.push({m:c.m,side:sd,k:c.o==="v"?"save":"miss",u:rng.int(100),nm:shm?shm[3]:undefined,un:shm?POS[shm[0]].p:undefined,gk:gk?gk[3]:undefined}) }) }) }
     else{ gH=poisson(rng,lamH); gA=poisson(rng,lamA);
     for(let i=0;i<gH;i++)ev.push({m:minute(),side:"home",k:"goal",u:rng.int(100)});
     for(let i=0;i<gA;i++)ev.push({m:minute(),side:"away",k:"goal",u:rng.int(100)});
