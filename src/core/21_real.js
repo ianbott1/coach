@@ -29,7 +29,7 @@ function realManName1(rg,e){ const c=e[5];
       const pool=NAT_POOLS[pk];
       if(pool&&pool.f&&pool.l)for(let k=0;;k++){ const n=pool.f[rg.int(pool.f.length)]+" "+pool.l[rg.int(pool.l.length)]; if(!natReal(n)||k>=20)return n } } }   // never a real player's name
   return playerName(rg) }
-function realRosters(u){ if(!realOn(u))return false;
+function realRosters(u){ if(!realOn(u))return false; const CN=new Map();   // each real man's birth country, for renaming
   const D=REAL_DATA, PL=POS.length, teams=LEAGUE.teams.map(t=>t[0]);
   // each spot's generated ratings across the league, best first: pooled over every depth, or (REAL_DATA.tier, college)
   // by depth, starters' ratings to the real starters and so on: without numbers for the line or the front seven, a
@@ -49,6 +49,7 @@ function realRosters(u){ if(!realOn(u))return false;
     byP.forEach((L,P)=>{ L.map(e=>({e:e,r:rateOf(e)})).sort((a,b)=>b.r-a.r||a.e[1]-b.e[1]).forEach((x,d)=>{ const slot=P+d*PL; if(slot>=R.length)return;
       const g=R[slot], e=x.e, rg=new RNG(strHash("real|"+e[3])>>>0), age=e[2], pos=POS[P].p;
       const ym=age-(typeof AGE_SHIFT!=="undefined"&&AGE_SHIFT[pos]||0), room=ym<=23?rg.gauss(9,4):ym<=25?rg.gauss(5,3):ym<=27?rg.gauss(2,1.5):0;
+      CN.set(e[3],e[5]);
       const p=Object.assign({},g,{n:realManName(rg,e),rid:e[3],age:age,c:age,r:x.r,pot:Math.round(Math.max(x.r,Math.min(99,x.r+room)))});
       // college (REAL_DATA.college): a class, 0 freshman to 3 senior, not an age; a ceiling by class as a generated man's
       if(D.college){ const cl=Math.max(0,Math.min(3,e[2]|0)); delete p.age; p.c=cl; p.pot=Math.round(Math.max(x.r,Math.min(99,x.r+rg.gauss(10-cl*2.5,5)))) }
@@ -64,11 +65,16 @@ function realRosters(u){ if(!realOn(u))return false;
     // his surnames to choose from: his country's (the first name's pool, where the league has names by origin), else
     // the wide list
     const NO=typeof natOn==='function'&&natOn(), wide=(typeof widePool==="function"&&widePool())||[];
-    const surOf=p=>{ if(NO&&p.rid){ const f=p.n.slice(0,p.n.indexOf(" ")), F=natIdx().f[f], MP=natMixPools(), K=F?[...F].filter(k=>MP.has(k)&&NAT_POOLS[k]).sort():[]; if(K.length)return NAT_POOLS[K[0]].l } return wide };
-    if(NO&&typeof natDistinct==='function')natDistinct(ord);
+    const surOf=p=>{ if(NO&&p.rid){ const c=CN.get(p.rid), P=c&&natPoolsOf(c), pk=P&&P.find(k=>NAT_POOLS[k]);
+        if(pk)return NAT_POOLS[pk].l;   // his country's surnames
+        if(P&&P.indexOf("home")>=0)return wide;   // a country on the league's own lists
+        const f=p.n.slice(0,p.n.indexOf(" ")), F=natIdx().f[f], MP=natMixPools(), K=F?[...F].filter(k=>MP.has(k)&&NAT_POOLS[k]).sort():[]; if(K.length)return NAT_POOLS[K[0]].l } return wide };
+    // (not natDistinct: it renames by the first name's pool, and a Welshman's 'Ryan Davies' came out 'Ryan Cooper')
     // no surname twice: a real man's repeat from his own country's surnames, by hash (the generated men as before)
-    { const seen=new Set(); ord.forEach(p=>{ let l=p.n.slice(p.n.indexOf(" ")+1);
-        if(seen.has(l)&&p.rid){ const S=surOf(p), f=p.n.slice(0,p.n.indexOf(" ")+1), h=strHash(p.rid); for(let k=0;k<S.length&&(seen.has(l)||realTaken(f+l));k++)l=S[(h+k)%S.length]; p.n=f+l }
+    // a generated man's repeat from his first name's pool (where the league has names by origin) or the wide list
+    const surGen=p=>{ if(NO){ const f=p.n.slice(0,p.n.indexOf(" ")), F=natIdx().f[f], MP=natMixPools(), K=F?[...F].filter(k=>MP.has(k)&&NAT_POOLS[k]).sort():[]; if(K.length)return NAT_POOLS[K[0]].l } return wide };
+    { const seen=new Set(); ord.forEach((p,i)=>{ let l=p.n.slice(p.n.indexOf(" ")+1);
+        if(seen.has(l)){ const S=p.rid?surOf(p):surGen(p), f=p.n.slice(0,p.n.indexOf(" ")+1), h=strHash(p.rid||(p.n+"|"+i)); for(let k=0;k<S.length&&(seen.has(l)||realTaken(f+l));k++)l=S[(h+k)%S.length]; p.n=f+l }
         seen.add(l) }) }
     distinctSurnames(ord);
     // a surname changed there can land on a real man's name: another of his surnames, by hash, kept distinct

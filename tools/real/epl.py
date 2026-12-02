@@ -124,6 +124,54 @@ for et, L in by.items():
         k = min(1.0, m['mins'] / 1500.0)
         m['q'] = 0.55 * zp(m['price']) + 0.25 * (k * zr(m['p90']) + (1 - k) * -0.5) + 0.2 * zm(m['mins'])
 
+# ---- round 128: the Football League's 72 from EA SPORTS FC 27's player file (github.com/LakshmiKanth11/EA_FC_ANALYSIS,
+# data/players.csv: 19,789 men with club, position, birth date, nationality and EA's overall rating). EA's overall is one
+# scale across the divisions, so every man's q is read on it: a Premier League man's is his overall nudged by how his
+# FPL numbers stand (3 points a standard deviation; a man EA lacks is put at 72 + 4 a standard deviation); a Football
+# League man's is his overall. EA has no season numbers, so a Football League man's history starts with the game.
+EA_ALIAS = {'Man Utd': 'Manchester United', 'Man City': 'Manchester City', 'Wolves': 'Wolverhampton Wanderers', 'Sheffield Utd': 'Sheffield United',
+            'West Brom': 'West Bromwich Albion', 'QPR': 'Queens Park Rangers', 'Sheffield Wed': 'Sheffield Wednesday', 'MK Dons': 'Milton Keynes Dons',
+            'Stockport': 'Stockport County', 'Bromley FC': 'Bromley', 'Accrington': 'Accrington Stanley', 'Spurs': 'Tottenham Hotspur',
+            'Nott\'m Forest': 'Nottingham Forest', 'Newcastle Utd': 'Newcastle United', 'Leeds': 'Leeds United', 'West Ham': 'West Ham United',
+            'Bolton': 'Bolton Wanderers', 'Norwich': 'Norwich City', 'Preston': 'Preston North End', 'Cambridge Utd': 'Cambridge United',
+            'Doncaster': 'Doncaster Rovers', 'Huddersfield': 'Huddersfield Town', 'Peterborough': 'Peterborough United', 'Wycombe': 'Wycombe Wanderers',
+            'Colchester': 'Colchester United', 'Northampton': 'Northampton Town', 'Rotherham': 'Rotherham United', 'Rotherham Utd': 'Rotherham United', 'Shrewsbury': 'Shrewsbury Town'}
+EA_POS = {'GK': 'GK', 'CB': 'CB', 'LB': 'FB', 'RB': 'FB', 'LWB': 'FB', 'RWB': 'FB', 'CDM': 'CM', 'CM': 'CM', 'CAM': 'CM',
+          'LM': 'W', 'RM': 'W', 'LW': 'W', 'RW': 'W', 'ST': 'ST', 'CF': 'ST'}
+EA_NAT = dict(TMC, **{'Republic of Ireland': 'IRL', 'Holland': 'NED', 'Korea Republic': None})
+src5 = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'leagues', 'epl', '05_league.js')).read()
+import re as _re
+_seg = src5[src5.index('teams:'):]; GAME_T = _re.findall(r'\["([^"]+)",(\d+),"([^"]*)"\]', _seg[:_seg.index(']],') + 2])
+TEAMS_EFL = [t[0] for t in GAME_T if t[2] in ('CH', 'L1', 'L2')]
+ea = []
+fn = os.path.join(D, 'fc27', 'lk.csv')
+if os.path.exists(fn):
+    for x in csv.DictReader(open(fn, encoding='utf-8-sig')):
+        c = EA_ALIAS.get(x['club'], x['club'])
+        x['_club'] = c; ea.append(x)
+def ea_year(b):
+    try: return int(b.split('-')[2])
+    except Exception: return None
+ea_by = {}
+for x in ea:
+    y = ea_year(x['birthdate']); ea_by[(norm(x['common_name'] or (x['first_name'] + ' ' + x['last_name'])), y)] = x
+    ea_by[(norm(x['first_name'] + ' ' + x['last_name']), y)] = x
+for m in men.values():
+    r = m['r']; y = int(r['birth_date'][:4]) if (r.get('birth_date') or '')[:4].isdigit() else None
+    e = ea_by.get((norm(r['first_name'] + ' ' + r['second_name']), y)) or ea_by.get((norm(r['web_name']), y))
+    m['ovr'] = float(e['overall_rating']) if e else None
+    m['q'] = (m['ovr'] + 3 * m['q']) if e else (72 + 4 * m['q'])
+efl_men = {}
+for x in ea:
+    if x['_club'] not in TEAMS_EFL or x.get('gender', 'M').lower().startswith('f'): continue
+    P0 = EA_POS.get(x['position'])
+    if not P0: continue
+    y = ea_year(x['birthdate'])
+    efl_men['x' + x['player_id']] = {'id': 'x' + x['player_id'], 'team': x['_club'], 'unit': P0, 'age': (2026 - y) if y else 25,
+                                     'nat': EA_NAT.get(x['nationality']), 'q': float(x['overall_rating'] or 50), 'lines': {},
+                                     'name': x['common_name'] or (x['first_name'] + ' ' + x['last_name'])}
+print('Football League men from EA:', len(efl_men), 'at', len({m['team'] for m in efl_men.values()}), 'of', len(TEAMS_EFL), 'clubs')
+
 # ---- units: centre-backs and full-backs, central and wide; then four deep at each, best first
 def per90(m):
     # his per-90 creativity, threat and defensive actions (clearances, blocks, interceptions: in the data from 2025-26),
@@ -171,20 +219,34 @@ for t in TEAMS_PL:
                 left = [m for m in sorted(pool[Q], key=lambda m: -m['q']) if m['id'] not in used]
                 if not left: break
                 slots[t][P].append(left[0]); used.add(left[0]['id'])
+ALL_T = TEAMS_PL + TEAMS_EFL
+for t in TEAMS_EFL:
+    slots[t] = {P: [] for P in POS}
+    L = sorted([m for m in efl_men.values() if m['team'] == t], key=lambda m: -m['q'])
+    used = set()
+    for P in POS:
+        slots[t][P] = [m for m in L if m['unit'] == P][:DEPTH]; used |= {m['id'] for m in slots[t][P]}
+    near = {'ST': ('W', 'CM'), 'W': ('CM', 'ST', 'FB'), 'CM': ('W', 'CB'), 'FB': ('CB', 'W'), 'CB': ('FB', 'CM'), 'GK': ()}
+    for P in POS:
+        for Q in near[P]:
+            while len(slots[t][P]) < DEPTH:
+                left = [m for m in L if m['unit'] == Q and m['id'] not in used]
+                if not left: break
+                slots[t][P].append(left[0]); used.add(left[0]['id'])
 rank = {}
 for P in POS:
-    L = sorted([m for t in TEAMS_PL for m in slots[t][P]], key=lambda m: -m['q'])
+    L = sorted([m for t in ALL_T for m in slots[t][P]], key=lambda m: -m['q'])
     for i, m in enumerate(L): rank[(P, m['id'])] = i
 # round 126: real players' names, so no invented name is one (core 21_real realTaken)
-nm_all = {r['first_name'] + ' ' + r['second_name'] for M in seasons.values() for r in M.values()}
+nm_all = {r['first_name'] + ' ' + r['second_name'] for M in seasons.values() for r in M.values()} | {x['first_name'] + ' ' + x['last_name'] for x in ea if x['_club'] in TEAMS_PL + TEAMS_EFL} | {x['common_name'] for x in ea if x['_club'] in TEAMS_PL + TEAMS_EFL and ' ' in (x['common_name'] or '')}
 try:
     nm_all |= set(str(x) for x in tm['player_name'])
 except Exception: pass
-data = {'eng': 39, 'v': 1, 'season': 2026,
-        'src': 'vaastav/Fantasy-Premier-League (2021-22 to 2026-27 so far); Transfermarkt squads via worldfootballR_data for nationalities',
-        'n': {P: sum(len(slots[t][P]) for t in TEAMS_PL) for P in POS}, 'clubs': {}}
+data = {'eng': 41, 'v': 1, 'season': 2026,
+        'src': 'vaastav/Fantasy-Premier-League (2021-22 to 2026-27 so far); Transfermarkt squads via worldfootballR_data for nationalities; EA SPORTS FC 27 players (LakshmiKanth11/EA_FC_ANALYSIS) for the Football League and one scale across divisions',
+        'n': {P: sum(len(slots[t][P]) for t in ALL_T) for P in POS}, 'clubs': {}}
 data['avoid'] = avoid(nm_all | set(LEGENDS['soccer']))
-for t in TEAMS_PL:
+for t in ALL_T:
     C = []
     for P in POS:
         for m in slots[t][P]:
@@ -200,7 +262,7 @@ open(OUT, 'w').write('/* round 126 (generated by tools/real/epl.py from public d
     '   country if the game has names for it]. The pyramid below the twenty stays generated. core 21_real (engine 39). */\n'
     'const REAL_DATA=' + json.dumps(data, separators=(',', ':')) + ';\n')
 print('wrote', OUT, os.path.getsize(OUT), 'bytes;', sum(len(c) for c in data['clubs'].values()), 'men;', data['n'],
-      '; with a country', sum(1 for t in TEAMS_PL for e in data['clubs'][t] if len(e) > 5))
+      '; with a country', sum(1 for t in ALL_T for e in data['clubs'][t] if len(e) > 5))
 for P in POS:
-    L = sorted([(rank[(P, m['id'])], t, m['r']['web_name'], m['age']) for t in TEAMS_PL for m in slots[t][P]])[:8]
+    L = sorted([(rank[(P, m['id'])], t, m['r']['web_name'] if 'r' in m else m['name'], m['age']) for t in ALL_T for m in slots[t][P]])[:8]
     print(P, [f"{n} ({t[:9]},{a})" for r, t, n, a in L])
