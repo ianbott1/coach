@@ -621,15 +621,22 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
   const extraTime=()=>{
     if(XI)["home","away"].forEach(sd=>{ if(humans[sd]&&benchMine(sd))return; st.seg=SEGS; autoSubs(sd,1) });   // engine 26: one more change, in its own window
     const e=(gap+(XI?(xiE("home")-xiE("away"))*GS:0))*SC.edge; st.ot=1;
-    const G0=(scV12()?SC.goals*SC12.g:SC.goals)*(XI&&XI.gf||1); const gH=poisson(rng,G0*SC.etGoals*Math.exp(e/2)*makeF("home","balanced","balanced")*finF("home")), gA=poisson(rng,G0*SC.etGoals*Math.exp(-e/2)*makeF("away","balanced","balanced")*finF("away"));
+    const G0=(scV12()?SC.goals*SC12.g:SC.goals)*(XI&&XI.gf||1);
+    let gH, gA, chE=null; const ev=[];
+    if(scV42()&&D30){   // engine 42: extra time as six more stretches of chains, the same expected goals
+      const LH=G0*SC.etGoals*Math.exp(e/2)*makeF("home","balanced","balanced")*finF("home"), LA=G0*SC.etGoals*Math.exp(-e/2)*makeF("away","balanced","balanced")*finF("away");
+      gH=0; gA=0; chE=[]; for(let k=0;k<6;k++){ const r=sc42Stretch(rng,SEGS+k,st,XI,{home:LH/6,away:LA/6},{home:finF("home"),away:finF("away")},ev); gH+=r.h; gA+=r.a; chE=chE.concat(r.ch) }
+      ["home","away"].forEach(sd=>{ const X=st.S[sd], C=chE.filter(c=>c.sd===sd); X.sh+=C.filter(c=>c.o!=="t"&&c.o!=="out").length; X.sot+=C.filter(c=>c.o==="g"||c.o==="v").length }) }
+    else{ gH=poisson(rng,G0*SC.etGoals*Math.exp(e/2)*makeF("home","balanced","balanced")*finF("home")); gA=poisson(rng,G0*SC.etGoals*Math.exp(-e/2)*makeF("away","balanced","balanced")*finF("away"));
+      for(let i=0;i<gH;i++)ev.push({m:91+rng.int(30),side:"home",k:"goal",u:rng.int(100)});
+      for(let i=0;i<gA;i++)ev.push({m:91+rng.int(30),side:"away",k:"goal",u:rng.int(100)}) }
     st.h+=gH; st.a+=gA;
-    const ev=[]; for(let i=0;i<gH;i++)ev.push({m:91+rng.int(30),side:"home",k:"goal",u:rng.int(100)});
-    for(let i=0;i<gA;i++)ev.push({m:91+rng.int(30),side:"away",k:"goal",u:rng.int(100)});
     ev.sort((x,y)=>x.m-y.m);
     if(st.h===st.a){ st.so=true; const p=0.5+Math.tanh(e)*SC.penEdge; st.pens=rng.r()<p?"home":"away" }
     if(st.subEv){ st.subEv.forEach(x=>ev.unshift(Object.assign({m:91},x))); st.subEv=null }
     const dE={seg:SEGS,sh:st.h,sa:st.a,ot:1,so:st.so,pens:st.pens||null,h:gH,a:gA,shots:[0,0],pp:[false,false],ev:ev};
     if(XI)["home","away"].forEach(sd=>{ const L=st.S[sd].slog.filter(x=>x[0]===SEGS); if(L.length){ dE.sb=dE.sb||{home:[],away:[]}; dE.sb[sd]=L.map(x=>D30?x.slice(1):x[1]) } });
+    if(chE){ Object.defineProperty(dE,"ch",{value:chE,enumerable:false,writable:true}); dE.cz=sc42Pack(chE) }   // (no d.st here: the keeper's saves stay regulation's, as before)
     st.drives.push(dE);
   };
   // your assistant makes the other change: the most tired unit
