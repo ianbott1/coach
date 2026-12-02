@@ -536,6 +536,27 @@ Round 111: watching (no engine change: engine 24, the sims' files untouched; Ian
   bs-call-hold, sc-subs-taps, runplay-sync, live-stats, pbp-feed, pb-rescale, all pass. runplay-sync now cuts a stretch
   every so often so its samples reach scoring (at the new pace soccer's 45 s saw only 0-0) and needs two scores seen.
 
+Round 128: the real league under invented names, soccer's Football League (ENGINE_NOW 41; REAL_DATA.eng 41).
+- Data: EA SPORTS FC 27's player file (a public scrape, 19,789 men with club, position, birth date, nationality and EA's
+  overall rating). The Championship, League One and League Two (72 clubs, 1,886 men) are real from it; a Premier League
+  man's rating is EA's overall nudged by his FPL numbers (612 of 648 matched by name and birth year, or birth day and
+  club or a shared name; the 36 unmatched are fringe men, at most 193 minutes). EA has no season numbers: a Football
+  League man's history starts with the game. The National League, North and South (72 clubs) stay generated: EA does not
+  carry them and no other current squads were reachable. tools/real/epl.py.
+- Within each division (REAL_DATA.div): each spot's ratings are pooled, and club strengths mapped by rank, among a
+  division's clubs, so a division keeps its generated level and the real men their order inside it. Pooled across all
+  92 clubs, League Two's best eleven fell from 47.5 to 41.8 (the generated National League's 41.2) and each division's
+  strengths bunched (League One 1221..1398 against 1022..1672). Measured after (3 seeds): every division's strengths
+  exactly engine 40's; best eleven PL 70.3 (70.3), CH 56.7 (57.9), L1 52.1 (52.5), L2 47.5 (47.5).
+- Found on the way: Charlton's men were missing (EA spells it "Charlton Ath") and Birmingham's and Charlton's women stood
+  in (EA's gender is "Women's Football", the filter looked for "f"). Premier League seasons at clubs now below it
+  (Leicester, Burnley, Southampton) read "elsewhere"; they're indexed into the whole pyramid now.
+- Core naming (all leagues, new careers only: a save keeps its own starting league, S.uStart, and nothing rebuilds one
+  from its seed): a renamed real man takes a surname from his birth country's pool (natDistinct, which renamed by the
+  first name's pool, made a Welshman's "Ryan Davies" "Ryan Cooper"); a generated man's repeat from the league's own
+  pools; no rename lands on a real name. test/real.js MATCH in all seven.
+- Measured: see below.
+
 Round 127: the real league under invented names, baseball (ENGINE_NOW 40; REAL_DATA.eng 40).
 - Data: sportsdataverse/baseballr-data, MLB's own feed: every regular-season plate appearance and runner's move 2021-2026
   (mlb/pbp, mlb/schedule), summed into seasons (AB, H, HR, RBI, R, BB, SB; GS, IP, ER, K, BB, W, L, SV). Wins, losses and
@@ -558,7 +579,8 @@ Round 126: the real league under invented names, soccer's Premier League (ENGINE
   season: birth date, price, minutes, goals, assists, clean sheets, saves, conceded, creativity, threat, clearances and
   blocks from 2025-26). FPL gives nationality as a region number with no table: matched by name and birth date to
   Transfermarkt's squads (worldfootballR_data, to 2022), each region takes the country most of its men have (44 placed).
-  The twenty are real; the pyramid below stays generated (no public current squads for it here).
+  The twenty are real; the pyramid below stays generated (no public current squads for it here; round 128 made the
+  Football League real from EA FC 27).
 - Units: a defender who creates a lot for the clearing he does is a full-back (Robertson 24.6 creativity to 3.3 clearances
   a game; van Dijk 5.7 to 8.7), otherwise a centre-back; a midfielder who threatens and defends little is a wide man; a
   forward who creates more than he shoots plays wide. How good: his price (the market's read) 0.55, points per 90
