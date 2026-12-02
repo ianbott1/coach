@@ -536,6 +536,43 @@ Round 111: watching (no engine change: engine 24, the sims' files untouched; Ian
   bs-call-hold, sc-subs-taps, runplay-sync, live-stats, pbp-feed, pb-rescale, all pass. runplay-sync now cuts a stretch
   every so often so its samples reach scoring (at the new pace soccer's 45 s saw only 0-0) and needs two scores seen.
 
+Round 129: soccer bottom-up, slice one: the stretches played as possessions by named men (ENGINE_NOW 42; branch e42,
+not released). docs/MATCH-ENGINE.md has the plan; Ian, Dec 1: go ahead (results may move inside the targets, fun first),
+shapes from real men's own stats, basketball next.
+- 50_game sc42Stretch (engine 42, with an engine-30 team sheet): about 11 possessions a stretch (202 a match), each a
+  chain: how it starts (won, goal kick, throw, free kick, the keeper's), passes carried up through the units (3.0 a
+  possession), and an end: a goal, a save, a miss, the ball won by a named man of theirs, or out. The stretch's rate
+  (lam, every multiplier engine 41 had) sets the chance a possession ends in a goal, so the expected goals are the old
+  ones. Shots and on target are the real game's (SC42.shotK 8.0, sotK 2.1 a unit of chance: 12.6 and 4.4 a side in the
+  Premier League, 11.7-12.0 and 4.1 below; engine 41 drew 7.0 and 2.4). The Premier League's 25.3-27.2 shots a match in
+  2021-24 at 2.8-3.2 goals: theanalyst.com/2024/03/numbers-behind-premier-league-goal-explosion.
+- Who: the shooter's unit by engine 26's shares (SC_GOAL26) over the men it has on, each man by his finishing lean (as
+  scScorer: the sheet carries f per man, 55_squad scXiCtx); the last ball another man's (an assist on 74% of goals);
+  a lost ball won by a man of theirs (the back line and midfield mostly). The goal event names both (e.nm, e.as); a
+  save or a miss read out names the chain's shooter and keeper.
+- The box score from the chains (10_players scLines26): each shot its shooter's, each assist the chain's. A season:
+  8.6 shots a goal (5.3 on 41), 0.76 assists a goal (0.72); every goal credited on both (credited = the results').
+- The read's numbers are the play's: each side's crosses and long balls ride on its moves that didn't end in a shot,
+  its balls won high on the other side's moves it won back, at its approach's rate (TELL), counted into the tells.
+- The full match (72_highlights spPlan) plays the chains: each open-play move is a chain in its order, each pass to the
+  man the chain names where he stands, a lost ball to the man who won it (never the man sent off). Set pieces (fouls,
+  corners, offsides) still come from the stretch's numbers. The chains ride on the stretch twice: d.ch (not saved) and
+  d.cz packed (5.7k characters a game), so a kept game's Rewatch plays the same chains.
+- Measured (scratch /tmp/s/e42.js and calibrate.js, same build, engines 41 and 42):
+  - calibrate 12 seasons, 46,572 games: favourite 0.519 (0.512 on 41; by true ratings 0.556 both), home 45.0% (44.6%),
+    goals 2.7 (2.7), talent swing 78 Elo (81).
+  - full seasons, two seeds: 2.656 and 2.682 goals a game (2.704, 2.630 on 41); draws 28.7% and 28.7% (29.0, 30.5).
+  - 6,753 games by division: goals PL 2.91 (2.71 on 41, the same games' pairings), CH 2.60 (2.57), L1 2.54 (2.52),
+    L2 2.64 (2.61), NL 2.63 (2.56), NN 2.69 (2.75), NS 2.60 (2.52); yellows 1.30-1.41 (1.34-1.41).
+  - 0.64 ms a match (0.38 on 41), inside the 2 ms budget.
+  - epl-predict: PL 0.87, CH 0.64, L1 0.66, L2 0.65, NL 0.65, NN 0.57, NS 0.59 (MATCH; one earlier build 0.53 at the
+    lowest, as 41's 0.50 and the published 0.51: the test is near its edge on the generated tiers).
+  - sc-pb with team sheets (the app always has them; the test plays without): only the classes it fails on engine 41
+    with sheets too: a booking's name not the man drawn fouling, and the man a red card names not the one who leaves
+    (spXI takes the lineup at the end of the drives it has, so a Rewatch's early stretches can show later men).
+- Open: extra time has no chains (its goals are drawn as before); a red card takes no man out of the chains (the
+  full match keeps him off the ball); the attributes are still team-wide (engine 44's work).
+
 Round 128: the real league under invented names, soccer's Football League (ENGINE_NOW 41; REAL_DATA.eng 41).
 - Data: EA SPORTS FC 27's player file (a public scrape, 19,789 men with club, position, birth date, nationality and EA's
   overall rating). The Championship, League One and League Two (72 clubs, 1,886 men) are real from it; a Premier League
