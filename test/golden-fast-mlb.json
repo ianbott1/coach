@@ -1,5 +1,5 @@
 {
- "fp": "ce0835e1fbf764f4",
+ "fp": "3b4136c6e5897e81",
  "log": [
   {
    "fp": "7796a9d9893f209f",
@@ -240,21 +240,26 @@
    "fp": "ce0835e1fbf764f4",
    "from": "1b1eb63766afdf30",
    "note": "rounds 123-125: engine 38, the real leagues under invented names (nfl, nba, nhl, ncaab, cfb); soccer and baseball results as on 35"
+  },
+  {
+   "fp": "3b4136c6e5897e81",
+   "from": "ce0835e1fbf764f4",
+   "note": "engine 41 (round 128): soccer Football League real from EA FC 27, pooled by division; baseball real (engine 40); renamed real men take surnames from their birth country, generated repeats from the league pools"
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "e0ea328e0fed220b",
-    "post": "cc318e2110abd868",
-    "champion": "Boston",
-    "rec": "d3d313dfe85b22c6",
-    "poll": "69a69905d0780ee3",
-    "heis": "486e4fbd1d2d35d8",
-    "history": "7e97edad1e4048b5",
-    "universe": "aefae4729bbac1f4",
-    "screens": "d15d6f04e5f807c1"
+    "games": "fd5b1494614b5d3b",
+    "post": "f450d28c24b39a85",
+    "champion": "Atlanta",
+    "rec": "ca67f3be77beeb01",
+    "poll": "40908df9d171236a",
+    "heis": "91f67abd20e4b352",
+    "history": "f95c64a7773f2e20",
+    "universe": "21d2731b1d0936e0",
+    "screens": "80f8e60a1fd51b50"
    }
   ]
  }

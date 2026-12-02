@@ -1,5 +1,5 @@
 {
- "fp": "7bffc0857ec3204d",
+ "fp": "493ff8a2f8f104c8",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -695,59 +695,64 @@
    "fp": "7bffc0857ec3204d",
    "from": "4777b80ed3168bc7",
    "note": "rounds 123-125: engine 38, the real leagues under invented names (nfl, nba, nhl, ncaab, cfb); soccer and baseball results as on 35"
+  },
+  {
+   "fp": "493ff8a2f8f104c8",
+   "from": "7bffc0857ec3204d",
+   "note": "engine 41 (round 128): soccer Football League real from EA FC 27, pooled by division; baseball real (engine 40); renamed real men take surnames from their birth country, generated repeats from the league pools"
   }
  ],
  "result": {
   "Arsenal#1": [
    {
     "year": 2026,
-    "games": "d922632049372038",
-    "post": "af10c8ba2b6b4c5c",
-    "champion": "Manchester City",
-    "rec": "13155478b40c65c9",
-    "poll": "3daa05969d61c43a",
-    "heis": "3c87dba0ca44b566",
-    "history": "dcf48ad4ab6df963",
-    "universe": "6839ae1299f663a2",
-    "screens": "7cc35ba536d4fb07"
+    "games": "c65a7f33e90d5a70",
+    "post": "e0671d63dfd8a8af",
+    "champion": "Manchester United",
+    "rec": "a0cb51d9500581aa",
+    "poll": "ab6e0995cc4d02e7",
+    "heis": "c4d10b5dc9710cf5",
+    "history": "05b76ce0cedbfee4",
+    "universe": "d062c0f354aa9e0f",
+    "screens": "f0c65632e8308c04"
    },
    {
     "year": 2027,
-    "games": "5fe63e2cbcd49535",
-    "post": "dfeb6e7d0b1fa4f0",
+    "games": "6dfcec59e3e6ec65",
+    "post": "f13ae11a40a52a07",
     "champion": "Arsenal",
-    "rec": "2efaedd144c9287c",
-    "poll": "7846a3c7b22bd1dc",
-    "heis": "bca15ea9f1dc093b",
-    "history": "612c1cee9eef61d4",
-    "universe": "90620b311d7b70ac",
-    "screens": "1b6d673237c704f7"
+    "rec": "7147f3a57832aa44",
+    "poll": "a22d89cc05a5ae6f",
+    "heis": "12086dde18fb119e",
+    "history": "7dfe84c6234769a7",
+    "universe": "bef7e40cc675c20d",
+    "screens": "32a9cde8fbf30f45"
    }
   ],
   "Wrexham#777": [
    {
     "year": 2026,
-    "games": "ac08e9555440b598",
-    "post": "6fe1bea6c6ccf120",
-    "champion": "Manchester City",
-    "rec": "9be2adb01ec1d453",
-    "poll": "5124072149bdcfc1",
-    "heis": "4b7d2ce3c1be1cdb",
-    "history": "0267c3535e5122a2",
-    "universe": "31b156cde16597ec",
-    "screens": "9a33c335e5bb23aa"
+    "games": "c444b91ab85b8fcc",
+    "post": "d78ef29bf8e17d33",
+    "champion": "Arsenal",
+    "rec": "b839a6144cb15e3e",
+    "poll": "9700b13ab631e094",
+    "heis": "93c4738933d3e003",
+    "history": "dfefd02992f2ed00",
+    "universe": "93513eccc1e0ed8b",
+    "screens": "a91a7bd0b1948d88"
    },
    {
     "year": 2027,
-    "games": "ed51d84d18cecfaa",
-    "post": "46574210adb8a92b",
-    "champion": "Chelsea",
-    "rec": "fb439ee50ce4918e",
-    "poll": "1eb0f339af718a17",
-    "heis": "29d3277d3ca0f74d",
-    "history": "e0327b6c2d807d26",
-    "universe": "61f19a9c1336f1c4",
-    "screens": "6a9b96cd83a07a05"
+    "games": "4985fcf83e63423e",
+    "post": "41d49a7d38dad11f",
+    "champion": "Manchester City",
+    "rec": "ed67d07efe090c33",
+    "poll": "b3db5d231b08f68a",
+    "heis": "a488f466c06616fc",
+    "history": "a221ada57b6221dc",
+    "universe": "aeb9e0a4f48e2b9e",
+    "screens": "e0e404e13eb38918"
    }
   ],
   "schedules#60": [

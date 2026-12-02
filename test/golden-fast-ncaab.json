@@ -1,5 +1,5 @@
 {
- "fp": "baaff17bec0e2dfc",
+ "fp": "cdb15abaeb5c7f9a",
  "log": [
   {
    "fp": "50b6ced4602cd001",
@@ -220,21 +220,26 @@
    "fp": "baaff17bec0e2dfc",
    "from": "4ff21f2cf307e7d1",
    "note": "rounds 123-125: engine 38, the real leagues under invented names (nfl, nba, nhl, ncaab, cfb); soccer and baseball results as on 35"
+  },
+  {
+   "fp": "cdb15abaeb5c7f9a",
+   "from": "baaff17bec0e2dfc",
+   "note": "engine 41 (round 128): soccer Football League real from EA FC 27, pooled by division; baseball real (engine 40); renamed real men take surnames from their birth country, generated repeats from the league pools"
   }
  ],
  "result": {
   "Duke#1": [
    {
     "year": 2026,
-    "games": "976519adf7fa609c",
-    "post": "5854a08331235ca8",
-    "champion": "USC",
-    "rec": "dd80e4b11195d04d",
-    "poll": "ce65f61628e9474a",
-    "heis": "1f5856684883576b",
-    "history": "2eed643c13686f18",
-    "universe": "3dd16a56d5144361",
-    "screens": "513eb83605581528"
+    "games": "ff40d77bb6107ccb",
+    "post": "be37091784183f54",
+    "champion": "Louisville",
+    "rec": "09ccfc11b457393d",
+    "poll": "ee241b5822681146",
+    "heis": "ae0207536ee8556b",
+    "history": "dda949bf04f1cd44",
+    "universe": "a02631ebd6ec1aaf",
+    "screens": "01ffd9a450c1775d"
    }
   ]
  }

@@ -1,5 +1,5 @@
 {
- "fp": "30c28ddff6c9cf9e",
+ "fp": "191e529ef0ebd65a",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -230,21 +230,26 @@
    "fp": "30c28ddff6c9cf9e",
    "from": "e413ba77b20ac140",
    "note": "rounds 123-125: engine 38, the real leagues under invented names (nfl, nba, nhl, ncaab, cfb); soccer and baseball results as on 35"
+  },
+  {
+   "fp": "191e529ef0ebd65a",
+   "from": "30c28ddff6c9cf9e",
+   "note": "engine 41 (round 128): soccer Football League real from EA FC 27, pooled by division; baseball real (engine 40); renamed real men take surnames from their birth country, generated repeats from the league pools"
   }
  ],
  "result": {
   "Alabama#1": [
    {
     "year": 2026,
-    "games": "76c0306fdbc377db",
-    "post": "58f407c4d2e71837",
-    "champion": "Ohio State",
-    "rec": "475b95cfa9f7301c",
-    "poll": "203dd0dfc57405ce",
-    "heis": "48390c34c09ea9a1",
-    "history": "3b4f45eeee879251",
-    "universe": "32d00fbb0ee21189",
-    "screens": "87d5afb42ba01960"
+    "games": "c8fd93ed1cebaa38",
+    "post": "4f0b18aa92aa5656",
+    "champion": "Miami",
+    "rec": "346ae58fe359ade2",
+    "poll": "8d8155bc49fcdb3e",
+    "heis": "acc352e206156e16",
+    "history": "1305d4606b907fa6",
+    "universe": "ef2ffe3e3ca0fcd5",
+    "screens": "018e4e8eb8198764"
    }
   ]
  }

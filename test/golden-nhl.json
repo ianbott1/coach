@@ -1,5 +1,5 @@
 {
- "fp": "8bc69aeece6e2239",
+ "fp": "4687bdcfa7b23551",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -735,59 +735,64 @@
    "fp": "8bc69aeece6e2239",
    "from": "6b801b8b1218ac56",
    "note": "rounds 123-125: engine 38, the real leagues under invented names (nfl, nba, nhl, ncaab, cfb); soccer and baseball results as on 35"
+  },
+  {
+   "fp": "4687bdcfa7b23551",
+   "from": "8bc69aeece6e2239",
+   "note": "engine 41 (round 128): soccer Football League real from EA FC 27, pooled by division; baseball real (engine 40); renamed real men take surnames from their birth country, generated repeats from the league pools"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "20f42fa1ce27d84d",
-    "post": "acb94a9a70fd6bd1",
-    "champion": "Dallas",
-    "rec": "b5d1224e9dc47525",
-    "poll": "778d21739c8b68c4",
-    "heis": "406bb7498ab0e815",
-    "history": "76d79df0e5528933",
-    "universe": "358414b8daa35bcd",
-    "screens": "35e20bf9225c8480"
+    "games": "4a4146a2909c78ea",
+    "post": "7a432f6551d99d4a",
+    "champion": "NY Rangers",
+    "rec": "0200d8c356d977fb",
+    "poll": "4b8d87c6506822df",
+    "heis": "6dd6834ed959b99b",
+    "history": "299efaeb7c978483",
+    "universe": "8880ca9c6e199c8c",
+    "screens": "485c9dcb5f42d9bd"
    },
    {
     "year": 2027,
-    "games": "c0c3861e22da5985",
-    "post": "adffafd22a2039a7",
-    "champion": "NY Islanders",
-    "rec": "b32af9529f49a50f",
-    "poll": "884cfa1149e14fdb",
-    "heis": "a22d7d72ae3c8098",
-    "history": "62077b64156272f1",
-    "universe": "3f0bccd2785b84a9",
-    "screens": "0b9f2f25f7181092"
+    "games": "da1cac318418a2c2",
+    "post": "83f7bafa618df0dc",
+    "champion": "Seattle",
+    "rec": "92d1166ca6ac1747",
+    "poll": "36826759e5b2b471",
+    "heis": "8bf5bef3cae07098",
+    "history": "56a2d3cb24a524de",
+    "universe": "bf632bf74612de5f",
+    "screens": "25e43c205c2830b0"
    }
   ],
   "Edmonton#777": [
    {
     "year": 2026,
-    "games": "564a676d397d408c",
-    "post": "1b1972820edba7f8",
-    "champion": "Buffalo",
-    "rec": "258e3cd9bdc8d05e",
-    "poll": "016c296d6182923b",
-    "heis": "2b16a004951699f6",
-    "history": "b179caaf768e8190",
-    "universe": "23b3eca517fb1c0c",
-    "screens": "f9a638b87e1cf5c1"
+    "games": "92f1696ec808ab0f",
+    "post": "840f090368bcb23d",
+    "champion": "St. Louis",
+    "rec": "c3edf56f4be5f0ec",
+    "poll": "e57c621d19e95b12",
+    "heis": "e779fd83a2a26111",
+    "history": "424a00df9afdece2",
+    "universe": "67261d716081790d",
+    "screens": "324f487d9f7e458a"
    },
    {
     "year": 2027,
-    "games": "649a2c47d0716a10",
-    "post": "64f5964f30bbdcb7",
-    "champion": "New Jersey",
-    "rec": "6bf5b5e9d0c48d30",
-    "poll": "cc9bcac271fd7f13",
-    "heis": "6b49aabfad07505a",
-    "history": "c46825c4828b6d3d",
-    "universe": "83c2e2ad168cea8a",
-    "screens": "40fed15d3df6266a"
+    "games": "00f771c441b6d5f2",
+    "post": "f31f3f6ec948fc2c",
+    "champion": "Minnesota",
+    "rec": "1340844aa1615b1e",
+    "poll": "fb5bf7ecec991ff8",
+    "heis": "0a0e93d719a67a52",
+    "history": "b968cc26c45c95f0",
+    "universe": "8f6f185e3e0ebcee",
+    "screens": "627cb3cdccb62e76"
    }
   ],
   "schedules#60": [

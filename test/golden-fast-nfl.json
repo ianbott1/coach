@@ -1,5 +1,5 @@
 {
- "fp": "c598315272003592",
+ "fp": "9fc5f5c1b79c7192",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -230,21 +230,26 @@
    "fp": "c598315272003592",
    "from": "f9f191ccc2b5dc49",
    "note": "rounds 123-125: engine 38, the real leagues under invented names (nfl, nba, nhl, ncaab, cfb); soccer and baseball results as on 35"
+  },
+  {
+   "fp": "9fc5f5c1b79c7192",
+   "from": "c598315272003592",
+   "note": "engine 41 (round 128): soccer Football League real from EA FC 27, pooled by division; baseball real (engine 40); renamed real men take surnames from their birth country, generated repeats from the league pools"
   }
  ],
  "result": {
   "Kansas City#1": [
    {
     "year": 2026,
-    "games": "8894d46051de8840",
-    "post": "a61925a4c4c90481",
-    "champion": "LA Rams",
-    "rec": "d38cc3da21a88bae",
-    "poll": "5bbfb1cb78aa08dd",
-    "heis": "eb9dbb110cf22ad8",
-    "history": "b75eccd7d55ceba9",
-    "universe": "d31fa1817b870162",
-    "screens": "84982dca436a3fc6"
+    "games": "57de0113ae1f4c09",
+    "post": "ba41a62cf83bfcd7",
+    "champion": "Detroit",
+    "rec": "3b4f4f5836934d30",
+    "poll": "4865f717c955a2f1",
+    "heis": "84d6493206290577",
+    "history": "b29d5a52c19b7dc1",
+    "universe": "dd672a4063f029b9",
+    "screens": "0655bb64a643c91e"
    }
   ]
  }

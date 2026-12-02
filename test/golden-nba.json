@@ -1,5 +1,5 @@
 {
- "fp": "fdbfe726f75e6a51",
+ "fp": "3b4ad0cc1c95b4a9",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -685,59 +685,64 @@
    "fp": "fdbfe726f75e6a51",
    "from": "dc2d2562948c7a38",
    "note": "rounds 123-125: engine 38, the real leagues under invented names (nfl, nba, nhl, ncaab, cfb); soccer and baseball results as on 35"
+  },
+  {
+   "fp": "3b4ad0cc1c95b4a9",
+   "from": "fdbfe726f75e6a51",
+   "note": "engine 41 (round 128): soccer Football League real from EA FC 27, pooled by division; baseball real (engine 40); renamed real men take surnames from their birth country, generated repeats from the league pools"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "423f9435e90c54d8",
-    "post": "a4811a263c45d0ab",
-    "champion": "Toronto",
-    "rec": "0557585ad1f59cc2",
-    "poll": "618fadfba68201db",
-    "heis": "4c50f97fedb4eb00",
-    "history": "c55b3dd6c5031074",
-    "universe": "c21880df3873401f",
-    "screens": "5e36e6b037765e90"
+    "games": "f1d7a0cc1be1dd51",
+    "post": "7a6d57eed7ff7809",
+    "champion": "Philadelphia",
+    "rec": "3e0b2cda3784888f",
+    "poll": "a838fe83ee9af689",
+    "heis": "e87528f36c411d25",
+    "history": "ced8710440e8cb0c",
+    "universe": "91140276635f5285",
+    "screens": "c3f39d8e04289e57"
    },
    {
     "year": 2027,
-    "games": "4ceaca2145447d18",
-    "post": "4d61ebdd089e4a07",
-    "champion": "Oklahoma City",
-    "rec": "82f429a86c985462",
-    "poll": "f8e1db8958aa791a",
-    "heis": "98bc7755ebc4dafd",
-    "history": "ab033604e7c406a5",
-    "universe": "433239f0be87bf0b",
-    "screens": "b63360140ed15674"
+    "games": "1df101f6223de919",
+    "post": "f18b37f167ec7672",
+    "champion": "Atlanta",
+    "rec": "e735f0e298b0246f",
+    "poll": "dd66fc977a56c7a0",
+    "heis": "0f24f0b35a5a2eec",
+    "history": "b236b6bac8fd2690",
+    "universe": "c4562eced8396c6b",
+    "screens": "7103f1ca84dafd13"
    }
   ],
   "Detroit#777": [
    {
     "year": 2026,
-    "games": "d7f935b47fa859ca",
-    "post": "50da0ff1e7693b1a",
-    "champion": "Golden State",
-    "rec": "893cc14a5d8670fc",
-    "poll": "648a0bd95364babe",
-    "heis": "0d6c6baff071c247",
-    "history": "9ee528036ebac931",
-    "universe": "1875aaa4c9712846",
-    "screens": "79951ad5bfd73213"
+    "games": "6d8c325aa595208b",
+    "post": "0d3babc3f6b37058",
+    "champion": "Philadelphia",
+    "rec": "6202701ed9339a34",
+    "poll": "995b8febed42f03d",
+    "heis": "837bc410c130139b",
+    "history": "17e3581bb7d3c1ca",
+    "universe": "97cc4822da171a69",
+    "screens": "9b752e9aec8bd21d"
    },
    {
     "year": 2027,
-    "games": "256ba6321eb59314",
-    "post": "3d2e5274cb55e4bc",
-    "champion": "New York",
-    "rec": "c864f40fa4788037",
-    "poll": "51c8bf1af411008e",
-    "heis": "1168aa3d50bce505",
-    "history": "971901e131d6cd2f",
-    "universe": "86b5b9a3b19c8ce9",
-    "screens": "0eb1ecff20eb09ef"
+    "games": "383daba0d2e38281",
+    "post": "c5773163c7668f7a",
+    "champion": "New Orleans",
+    "rec": "648332b0016cbb6c",
+    "poll": "007f361f3494e4e4",
+    "heis": "66618ba7174424dc",
+    "history": "4bc9c5c7c0a4a163",
+    "universe": "d882f244c8b16c68",
+    "screens": "5e0dd24ac54799a3"
    }
   ],
   "schedules#60": [

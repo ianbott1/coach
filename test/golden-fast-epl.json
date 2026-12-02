@@ -1,5 +1,5 @@
 {
- "fp": "b9aa009f81f82f03",
+ "fp": "ebaf9db811de2fa8",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -240,21 +240,26 @@
    "fp": "b9aa009f81f82f03",
    "from": "2ec84a70e827c2ef",
    "note": "rounds 123-125: engine 38, the real leagues under invented names (nfl, nba, nhl, ncaab, cfb); soccer and baseball results as on 35"
+  },
+  {
+   "fp": "ebaf9db811de2fa8",
+   "from": "b9aa009f81f82f03",
+   "note": "engine 41 (round 128): soccer Football League real from EA FC 27, pooled by division; baseball real (engine 40); renamed real men take surnames from their birth country, generated repeats from the league pools"
   }
  ],
  "result": {
   "Arsenal#1": [
    {
     "year": 2026,
-    "games": "d922632049372038",
-    "post": "af10c8ba2b6b4c5c",
-    "champion": "Manchester City",
-    "rec": "13155478b40c65c9",
-    "poll": "3daa05969d61c43a",
-    "heis": "3c87dba0ca44b566",
-    "history": "dcf48ad4ab6df963",
-    "universe": "6839ae1299f663a2",
-    "screens": "7cc35ba536d4fb07"
+    "games": "c65a7f33e90d5a70",
+    "post": "e0671d63dfd8a8af",
+    "champion": "Manchester United",
+    "rec": "a0cb51d9500581aa",
+    "poll": "ab6e0995cc4d02e7",
+    "heis": "c4d10b5dc9710cf5",
+    "history": "05b76ce0cedbfee4",
+    "universe": "d062c0f354aa9e0f",
+    "screens": "f0c65632e8308c04"
    }
   ]
  }
