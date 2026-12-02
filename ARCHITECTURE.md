@@ -570,8 +570,24 @@ shapes from real men's own stats, basketball next.
   - sc-pb with team sheets (the app always has them; the test plays without): only the classes it fails on engine 41
     with sheets too: a booking's name not the man drawn fouling, and the man a red card names not the one who leaves
     (spXI takes the lineup at the end of the drives it has, so a Rewatch's early stretches can show later men).
+- Fixed on the way: the saves and misses read out (one a stretch at most cut the saves to a fifth: sc-keeper 7 in 30
+  weeks; now each chain's save at 0.9x0.55/sotK and miss at 0.9x0.45/(shotK-sotK), engine 41's counts: 44); the full
+  match's pace (sc-motion held back 14.6% of man-frames against a 12% bar, 9.8% on 41: a set piece now ends one of the
+  side's chains instead of adding a move, a chain shows its last four touches, a chain's pass within 22 m else the
+  nearest man: 11.9%); a goal's clip shows the chain's assist (or the scorer carrying it); the box from packed chains
+  too (a reload re-credited 1,980 of 2,551 lines from other draws; now 0).
+- Soccer tests on engine 42 (last build): epl-rules (15,648), epl-predict, epl-cup, epl-screens, sc-squad,
+  sc-decisions, sc-final, sc-keeper, sc-manager, sc-pb, sc-watch (assists shown = box; a reload changes 0 lines),
+  sc-motion, sc-clipjoin, sc-subs-taps, sc-cm (now checks engine 34 against 41: 42 plays other dice), sc-subs,
+  real.js, storage, highlights, boxscore, rewatch, plan-line all MATCH. boxscores: the two failures the release has
+  (pro football's passing leader, baseball's home-run leader) and soccer's deputy keeper, which starts in one of three
+  seeds' seasons on both engines (41: seeds 5, 6, 7 gave 3, 0, 0 starts; 42: 0, 1, 0). live-stats fails with the same
+  TypeError on the released build. Every golden moves with the engine number (basketball's at 42 too; it matches at
+  ENGINE_NOW=41 on this branch): to be re-recorded at release.
+- calibrate, last build, 12 seasons: favourite 0.520 (by true ratings 0.557), home 44.8%, goals 2.7, talent swing 80 Elo.
 - Open: extra time has no chains (its goals are drawn as before); a red card takes no man out of the chains (the
-  full match keeps him off the ball); the attributes are still team-wide (engine 44's work).
+  full match keeps him off the ball); the attributes are still team-wide (engine 44's work); the full match's pace
+  sits just under its bar (11.9% against 12%).
 
 Round 128: the real league under invented names, soccer's Football League (ENGINE_NOW 41; REAL_DATA.eng 41).
 - Data: EA SPORTS FC 27's player file (a public scrape, 19,789 men with club, position, birth date, nationality and EA's
