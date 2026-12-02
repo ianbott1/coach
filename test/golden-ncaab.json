@@ -1,5 +1,5 @@
 {
- "fp": "7f8a9d7dd3ae90b3",
+ "fp": "9224b3be39ce7af9",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -720,6 +720,11 @@
    "fp": "7f8a9d7dd3ae90b3",
    "from": "ee8011471f8b37ff",
    "note": "engine 42 (soccer's chains): this game moves with the engine number only (its short golden matches at ENGINE_NOW=41 on the same build)"
+  },
+  {
+   "fp": "9224b3be39ce7af9",
+   "from": "7f8a9d7dd3ae90b3",
+   "note": "engine 43 (round 130): soccer chains carry the man sent off, fouls, corners, offsides and named bookings; 24 attributes folded into the team terms, contests decide who; real Premier League shapes from FPL; the other six move with the engine number only (short goldens match at ENGINE_NOW=42)"
   }
  ],
  "result": {
@@ -733,7 +738,7 @@
     "poll": "ee241b5822681146",
     "heis": "ae0207536ee8556b",
     "history": "dda949bf04f1cd44",
-    "universe": "0959ef3907fd6f2e",
+    "universe": "ab625b237e3d210b",
     "screens": "01ffd9a450c1775d"
    },
    {
@@ -745,7 +750,7 @@
     "poll": "f329423de1805b97",
     "heis": "5ec4d9da17e695cf",
     "history": "af3c0c0fac2d76ac",
-    "universe": "cf74781608a2bd50",
+    "universe": "d20c993ed289834d",
     "screens": "2d8c50e4f7f82eb1"
    }
   ],
@@ -759,7 +764,7 @@
     "poll": "a085e09ef309617a",
     "heis": "3592496a8aa431e5",
     "history": "545e72ee7813db23",
-    "universe": "a24b2cd2f199a12c",
+    "universe": "ff9fee36a56ce5bb",
     "screens": "a8354019fdd47926"
    },
    {
@@ -771,7 +776,7 @@
     "poll": "7b09f8eee854cb06",
     "heis": "1d88a9a9687ddab8",
     "history": "d0ef2807698916ec",
-    "universe": "69468eb82c0184ab",
+    "universe": "eebc2974f13250d9",
     "screens": "44f66c1deb3d24c2"
    }
   ],
@@ -785,7 +790,7 @@
     "poll": "8e8bd2c8766287b6",
     "heis": "6e4bc278a29e59f6",
     "history": "15b6a2606da4af2a",
-    "universe": "59d5721673a11715",
+    "universe": "53ac47ae742504ca",
     "screens": "721f4f1c58064894"
    },
    {
@@ -797,7 +802,7 @@
     "poll": "b08a424469d12c8c",
     "heis": "3facf5939a4497f3",
     "history": "221629194bfd1a38",
-    "universe": "e25aabd0c4a5ae5f",
+    "universe": "914fcf0b7066b486",
     "screens": "59e6280114b03a53"
    }
   ],

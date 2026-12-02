@@ -1,5 +1,5 @@
 {
- "fp": "b3d30b8f1a1cb2a7",
+ "fp": "ddb8b295457210f7",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -240,6 +240,11 @@
    "fp": "b3d30b8f1a1cb2a7",
    "from": "9fc5f5c1b79c7192",
    "note": "engine 42 (soccer's chains): this game moves with the engine number only (its short golden matches at ENGINE_NOW=41 on the same build)"
+  },
+  {
+   "fp": "ddb8b295457210f7",
+   "from": "b3d30b8f1a1cb2a7",
+   "note": "engine 43 (round 130): soccer chains carry the man sent off, fouls, corners, offsides and named bookings; 24 attributes folded into the team terms, contests decide who; real Premier League shapes from FPL; the other six move with the engine number only (short goldens match at ENGINE_NOW=42)"
   }
  ],
  "result": {
@@ -253,7 +258,7 @@
     "poll": "4865f717c955a2f1",
     "heis": "84d6493206290577",
     "history": "b29d5a52c19b7dc1",
-    "universe": "254d0258f159f407",
+    "universe": "79b47614af9f3ae7",
     "screens": "0655bb64a643c91e"
    }
   ]

@@ -109,6 +109,18 @@ build plays 42 or 43, so each step is measured against the step before); the rel
    League's men (the EA file is used for its overall rating only, as agreed).
 6. The full soccer list, the fast tier, calibrate; then the release.
 
+## Engine 43, built (2 December, later)
+- Ian: "world class quality and world class speed combined". Targeted tests while building, the full soccer list once a
+  piece is done. The design changed for speed: the attributes keep setting a side's totals through the eight team terms
+  (already tuned, so the plan advice stays true), and the man-against-man contests decide who inside them.
+- Done: the man sent off out of every chain; fouls, corners, offsides and named bookings from the chains; the 24
+  attributes for engine 43 careers; contests for the move (its men against their markers) and the shot (by kind,
+  against the keeper); Aggression makes fouls and cards; real Premier League men shaped from their FPL numbers.
+- Measured: favourite 0.516, home 44.6%, 2.6 goals; Premier League 2.87 a game; Golden Boot median 32 over eight
+  seasons (real 27-36); 9.8 fouls, 5 corners, 1.8 offsides a side.
+- Open: the full match holds men back in 13-17% of frames against a 12% bar on 42 and 43 alike (the test's one match
+  passed on 42 by luck); a match takes about twice 42's time (1.2 ms, inside the 2 ms budget).
+
 ## Basketball, next (plan)
 Basketball already plays possessions (about 100 a side), but they're anonymous: each one is a team shooting, and the box
 score is shared out afterwards.

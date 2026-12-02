@@ -1,5 +1,5 @@
 {
- "fp": "d34f7027a3c90a1b",
+ "fp": "089c9ed9bdd4b152",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -250,21 +250,26 @@
    "fp": "d34f7027a3c90a1b",
    "from": "ebaf9db811de2fa8",
    "note": "engine 42: soccer's stretches played as possessions by named men (chains), the box and the full match from them"
+  },
+  {
+   "fp": "089c9ed9bdd4b152",
+   "from": "d34f7027a3c90a1b",
+   "note": "engine 43 (round 130): soccer chains carry the man sent off, fouls, corners, offsides and named bookings; 24 attributes folded into the team terms, contests decide who; real Premier League shapes from FPL; the other six move with the engine number only (short goldens match at ENGINE_NOW=42)"
   }
  ],
  "result": {
   "Arsenal#1": [
    {
     "year": 2026,
-    "games": "391dbed7b2bb4e4c",
-    "post": "b31519c86001db0a",
+    "games": "9241983b3f614083",
+    "post": "7750a843a911f08c",
     "champion": "Manchester City",
-    "rec": "9e2a5b75c44a2478",
-    "poll": "9c64a92f5482f44a",
-    "heis": "7f08032a110e0565",
-    "history": "f89ad45631a86570",
-    "universe": "73079c75f5d35d78",
-    "screens": "f6d8071f1ff145de"
+    "rec": "be957b98fb08603c",
+    "poll": "5ee3d0a5271bebce",
+    "heis": "195573834a5da14c",
+    "history": "00a921a6c68e15b0",
+    "universe": "e5235762687e0f03",
+    "screens": "c95f29271d890540"
    }
   ]
  }

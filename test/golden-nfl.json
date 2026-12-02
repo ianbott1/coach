@@ -1,5 +1,5 @@
 {
- "fp": "07342d6b34289660",
+ "fp": "59dbed8c5dc6d351",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -780,6 +780,11 @@
    "fp": "07342d6b34289660",
    "from": "edd6bdb2f755df8f",
    "note": "engine 42 (soccer's chains): this game moves with the engine number only (its short golden matches at ENGINE_NOW=41 on the same build)"
+  },
+  {
+   "fp": "59dbed8c5dc6d351",
+   "from": "07342d6b34289660",
+   "note": "engine 43 (round 130): soccer chains carry the man sent off, fouls, corners, offsides and named bookings; 24 attributes folded into the team terms, contests decide who; real Premier League shapes from FPL; the other six move with the engine number only (short goldens match at ENGINE_NOW=42)"
   }
  ],
  "result": {
@@ -793,7 +798,7 @@
     "poll": "4865f717c955a2f1",
     "heis": "84d6493206290577",
     "history": "b29d5a52c19b7dc1",
-    "universe": "254d0258f159f407",
+    "universe": "79b47614af9f3ae7",
     "screens": "0655bb64a643c91e"
    },
    {
@@ -805,7 +810,7 @@
     "poll": "58c35c5f24487007",
     "heis": "0ca117e51bd34420",
     "history": "6b6217ed5fddae0e",
-    "universe": "4575dc67299a5463",
+    "universe": "bb2c568f595389e9",
     "screens": "785aad13610768d0"
    },
    {
@@ -817,7 +822,7 @@
     "poll": "174a8b79950d5b6c",
     "heis": "839b67bd80d3b2f9",
     "history": "6eb406c0030e1fa5",
-    "universe": "a970f840da57a809",
+    "universe": "0238cd97004ada4e",
     "screens": "75d528975f10683f"
    },
    {
@@ -829,7 +834,7 @@
     "poll": "27feee6b8b5c5188",
     "heis": "95f457a1cf4d7f32",
     "history": "0e495d5e130c7176",
-    "universe": "8a230ad1e2a6e235",
+    "universe": "9e2f7ede48032566",
     "screens": "6ffd43b2f8ee6364"
    }
   ],
@@ -843,7 +848,7 @@
     "poll": "65540a99f31215be",
     "heis": "e7c3cf091240c39a",
     "history": "3af5e60b90388b37",
-    "universe": "2771f5a6d5b20ca3",
+    "universe": "1bbef21dc0bc3726",
     "screens": "3c502c2682080be8"
    },
    {
@@ -855,7 +860,7 @@
     "poll": "42edbb6752a38d59",
     "heis": "a42a7dda262bc1dd",
     "history": "36f254422bcde2d1",
-    "universe": "3981a6feea094db1",
+    "universe": "2c38de81f0cc3203",
     "screens": "123f1e256ef4c1e0"
    },
    {
@@ -867,7 +872,7 @@
     "poll": "3bf0f699a04f5a8d",
     "heis": "1dc5350d103da5cf",
     "history": "4030ce1375f4d812",
-    "universe": "f59d33bc1eb00f0a",
+    "universe": "259f5a5ef96f9e8e",
     "screens": "8c4c4b985c0d18db"
    },
    {
@@ -879,7 +884,7 @@
     "poll": "c23f5ad9afba2729",
     "heis": "cdc4cca759bcf560",
     "history": "7c4df5009ba738c0",
-    "universe": "0dace802e7294652",
+    "universe": "b3e0dbcaa1e3ef80",
     "screens": "85036d567bdf9325"
    }
   ],
@@ -893,7 +898,7 @@
     "poll": "ed8a137d8b6276aa",
     "heis": "67452abdfe473dea",
     "history": "70d1835c629657bf",
-    "universe": "f8ee8eb38358be83",
+    "universe": "8ee07727e4f5fbc4",
     "screens": "9047105ac109982b"
    },
    {
@@ -905,7 +910,7 @@
     "poll": "b5bf1f3b022de420",
     "heis": "70289f8c36841adb",
     "history": "e63b4e29bc4a8f43",
-    "universe": "d2c81480596ffaf0",
+    "universe": "7b3037249f51da55",
     "screens": "e0d7f1043aaf7586"
    },
    {
@@ -917,7 +922,7 @@
     "poll": "dedd5b674bc64f51",
     "heis": "d39a9848d3ecb7f8",
     "history": "e3bdb549a3d68760",
-    "universe": "43bb60a64db317be",
+    "universe": "c98539ea0ab927ba",
     "screens": "0afa9f50642150fe"
    }
   ],
@@ -931,7 +936,7 @@
     "poll": "e7e6f44802b82708",
     "heis": "5135b5c336ddd400",
     "history": "8c95c8fe5982733e",
-    "universe": "9e0ab68285a04ab5",
+    "universe": "a5202a08fe44502a",
     "screens": "f382170e3713fa4b"
    },
    {
@@ -943,7 +948,7 @@
     "poll": "12ff0a7cb40ea4dd",
     "heis": "e6f9e0666071f494",
     "history": "60f686e6d9abfc82",
-    "universe": "ccd2e930a5b56374",
+    "universe": "5b6dbdb46ebdf991",
     "screens": "c4573fee7706ab1e"
    },
    {
@@ -955,7 +960,7 @@
     "poll": "a0a2305bc434216c",
     "heis": "ad9707a00a77075a",
     "history": "6ca3cab7cc2f5405",
-    "universe": "a80083a21bfeee52",
+    "universe": "fe4ae8b38bbed184",
     "screens": "440135397e867813"
    }
   ],

@@ -562,6 +562,15 @@ class speed": targeted tests while building, the full list once a piece is done)
   (29 21 35 37 33 26 32 29). The Premier League scored 3.31 a game (its shapes no longer hold it down as 42's did); on 43
   the top flight's own rate is 0.96 (SC43.topG; 1.08 before): 2.87. A goal's assister taken off later (the clip's
   eleven is the one at the end) now plays the last pass in his own number (sc-watch had one goal's pass not shown).
+- The soccer list on 43: every test matches but these. boxscores fails the release's own two (pro football's passing
+  leader, baseball's home-run leader) and soccer's deputy keeper (seed luck on both engines); live-stats the release's
+  TypeError; epl-screens flagged "Dribbling", now a soccer attribute (its word list allows it). rewatch's match was 0-0
+  and checked nothing: the test now plays on to a game with goals (it passes). sc-motion holds men back in 13.2% of
+  man-frames against its 12% bar, and that is not new: on engine 42 four of five clubs' matches fail it too
+  (Southampton, the test's own, 11.9%; Burnley 14.2, Arsenal 16.6, Wrexham 14.1; 43: 13.2, 12.5, 17.1, 12.6, Leeds no
+  line). A longer reaction window for the shape (1.9 s against 1 s) brings most under the bar, but Arsenal's
+  direct six-goal match stays at 14.7%, and round 111 measured more stutters at two seconds; a shorter pass reach and a
+  longer kick-off pause changed nothing. Left for the watching work (the full match's pace at eleven moves a stretch).
 - Open: worth per point inside the contests reads 0.76-1.06 on the keys measured (noise about 0.1 at 8,000 games); a
   match takes about 1.2 ms on a quiet machine (42: 0.64).
 
