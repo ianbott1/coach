@@ -113,17 +113,28 @@ const HK12=Object.assign({a:+(HK12_ENV("HK12_A")||2.5),
   pw:Object.assign({safe:{skt:1.5,pas:1.25,chk:0.7,def:0.75}, aggressive:{chk:1.5,def:1.4,skt:0.6,pas:0.8}},
     HK12_ENV("HK12_PW")?JSON.parse(HK12_ENV("HK12_PW")):{})});
 const HK_SHK=["sht","pas","skt","chk","def"], HK_GK=["rfx","gpo"];
+/* engine 43 (round 132): the 24 fold into the seven terms (each term's worth per point as measured), so the plan tables
+   hold: Shooting (the shot, the one-timer, the point shot, the tip), Passing (the pass, handling, vision, finding ice,
+   the draw), Skating (speed, agility, stamina), Checking (the check, the hit, strength), Defence (reading it, blocking,
+   the stick); a goalie's Reflexes (and his glove), Positioning (and rebounds, his stickhandling) */
+const HK_FOLD43={sht:"sht",one:"sht",pnt:"sht",dfl:"sht",pas:"pas",hnd:"pas",vis:"pas",off:"pas",fac:"pas",skt:"skt",agi:"skt",stm:"skt",chk:"chk",hit:"chk",str:"chk",
+  def:"def",blk:"def",stk:"def",rfx:"rfx",glv:"rfx",gpo:"gpo",rbc:"gpo",gph:"gpo"};
 function hkV12(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=12 }
 /* R a roster, H the set of hurt slots, dep the user's ice time ({f,d,g}: ride/bal/roll) or null */
 function hkShapeOf(R,H,dep){ const T={}; HK_SHK.forEach(k=>T[k]=0); const G=[{rfx:0,gpo:0},{rfx:0,gpo:0}];
   if(!R||typeof attrOf!=="function")return {sk:T,g:G};
-  const add=(p,m)=>{ if(!p||!(m>0))return; const A=attrOf(p); if(!A)return; const W=ATTRS.w[attrGrp(p)]||{}; HK_SHK.forEach(k=>{ if(A[k]!=null&&W[k])T[k]+=m*W[k]*(A[k]-p.r) }) };
+  const F43=typeof hkV43==="function"&&hkV43();   // engine 43: the 24 fold into the team terms (HK_FOLD43)
+  const add=(p,m)=>{ if(!p||!(m>0))return; const A=attrOf(p); if(!A)return; const W=ATTRS.w[attrGrp(p)]||{};
+    if(F43){ for(const k in W){ const to=HK_FOLD43[k]; if(to&&HK_SHK.indexOf(to)>=0&&A[k]!=null&&W[k])T[to]+=m*W[k]*(A[k]-p.r) } return }
+    HK_SHK.forEach(k=>{ if(A[k]!=null&&W[k])T[k]+=m*W[k]*(A[k]-p.r) }) };
   const share=i=>{ const g=Object.keys(DEPLOY).find(x=>DEPLOY[x].idx.indexOf(i)>=0), k=dep&&dep[g]; return k&&k!=="bal"&&DEPLOY[g].opts[k]?DEPLOY[g].opts[k].b:POS[i].bench };
   if(hkDeep(R))for(let i=0;i<5;i++)hkMen(R,i,H,dep).forEach(o=>add(o.p,POS[i].w*o.s));   // engine 28: every line by its ice
   else for(let i=0;i<5;i++){ const P=POS[i], b=share(i), hs=H&&H.has(i), hb=H&&H.has(BK(i));
     if(hs)add(hb?null:R[BK(i)],P.w); else { add(R[i],P.w*(1-b)); if(!hb)add(R[BK(i)],P.w*b) } }
   // the goalies: [the one who starts, the one behind him]; a hurt starter's backup starts and a walk-on (no lean) backs him up
-  const gk=p=>{ const o={rfx:0,gpo:0}; const A=p&&attrOf(p); if(!A)return o; const W=ATTRS.w[attrGrp(p)]||{}; HK_GK.forEach(k=>{ if(A[k]!=null&&W[k])o[k]=POS[5].w*W[k]*(A[k]-p.r) }); return o };
+  const gk=p=>{ const o={rfx:0,gpo:0}; const A=p&&attrOf(p); if(!A)return o; const W=ATTRS.w[attrGrp(p)]||{};
+    if(F43){ for(const k in W){ const to=HK_FOLD43[k]; if((to==="rfx"||to==="gpo")&&A[k]!=null&&W[k])o[to]+=POS[5].w*W[k]*(A[k]-p.r) } return o }
+    HK_GK.forEach(k=>{ if(A[k]!=null&&W[k])o[k]=POS[5].w*W[k]*(A[k]-p.r) }); return o };
   const s0=H&&H.has(5), b0=H&&H.has(BK(5)), g0=s0?(b0?null:R[BK(5)]):R[5], g1=s0||b0?null:R[BK(5)];
   if(hkDeep(R)){ const av=hkSlots(5).filter(j=>R[j]&&!(H&&H.has(j))); G[0]=gk(R[av[0]]); G[1]=gk(av[1]!=null?R[av[1]]:null) }   // engine 28: the next goalies in
   else { G[0]=gk(g0); G[1]=gk(g1) }

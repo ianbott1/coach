@@ -15,6 +15,14 @@ function hkPlayer(team,unit,u){
 }
 // a surname shared on the ice or pitch gets its initial ("Sissoko scored on Sissoko": Instinct)
 const surname=n=>{ if(!n)return ""; const L=n.split(" ").slice(-1)[0]; try{ const g=typeof live!=="undefined"&&live&&live.g; if(g&&typeof surnameIn==="function")return surnameIn(n,g) }catch(e){} return L };
+/* engine 43 (round 132): every shot on goal named, as goals are: a saved shot's shooter from the dressed men by his
+   line's ice, his level and his Shooting (HK_SW, the box's own weights), from the save's own number, so the full match
+   and the box score name the same man (the season stamps it on the save, e.nm, as it does a goal's scorer) */
+function hkV43(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=43 }
+// (shots are less bunched than goals: each man's weight to the HK43_SP power, 0.6: the leader 330-420 at 0.5-0.7; at the goals' own weights the shots leader
+// took 488 a season against the NHL's 330-405)
+const HK43_SP=+((typeof process!=="undefined"&&process.env&&process.env.HK43_SP)||0.6);
+function hkShotName(tm,e){ if(e.nm)return e.nm; const D=hkDressed(tm,HK_SW,"sht").map(o=>Object.assign({},o,{w:Math.pow(o.w,HK43_SP)})); return hkWPick(D,((strHash(tm+"|sv|"+(e.m||0)+"|"+(e.u||0)+"|"+(e.pp?1:0))>>>0)%1000+0.5)/1000)||"a forward" }   // (a hash of the save: its minute and number alone bunched on a few men)
 function hkSkater(team,u){
   const x=u%100, unit=x<30?"C":x<52?"LW":x<74?"RW":x<88?"D":"D2";
   return hkPlayer(team,unit,u)||"a forward";
@@ -46,7 +54,11 @@ const hkV17=()=>typeof ENGINE_V!=="undefined"&&ENGINE_V>=17;
 const HK26_S=+(HK13_ENV("HK26_S")||0.35), HK26_R=+(HK13_ENV("HK26_R")||0.7), HK26_PS=+(HK13_ENV("HK26_PS")||0.2), HK26_A2=+(HK13_ENV("HK26_A2")||0.35);
 /* round 89 (engine 12): who scores leans with Shooting, who assists with Passing (1.25x a spread, held to 0.6-1.6: at
    basketball's 1.4x, uncapped, a depth winger leaning hard to Shooting scored 103 goals; scratch r89, statsum) */
-function hkLean(p,k){ if(typeof ENGINE_V==="undefined"||ENGINE_V<12||!k||typeof attrOf!=="function"||!p)return 1; const A=attrOf(p); if(!A||A[k]==null)return 1;
+const HK_LEANK43={sht:{sht:0.6,one:0.2,dfl:0.1,pnt:0.1},pas:{pas:0.5,vis:0.25,hnd:0.15,off:0.1}};
+function hkLean(p,k){ if(typeof ENGINE_V==="undefined"||ENGINE_V<12||!k||typeof attrOf!=="function"||!p)return 1; const A=attrOf(p); if(!A)return 1;
+  if(hkV43()&&HK_LEANK43[k]){ const M=HK_LEANK43[k]; let d=0, w=0; for(const q in M)if(A[q]!=null){ d+=M[q]*(A[q]-p.r); w+=M[q] } if(!w)return 1;
+    return Math.max(HK13.lmin,Math.min(HK17C.lmax,Math.exp(HK17C.lk*(d/w)/(attrScale().s*ATTR_SPREAD)))) }
+  if(A[k]==null)return 1;
   const v=hkV17()?{lk:HK17C.lk,lmin:HK13.lmin,lmax:HK17C.lmax}:hkV13()?HK13:{lk:0.22,lmin:0.6,lmax:1.6};
   return Math.max(v.lmin,Math.min(v.lmax,Math.exp(v.lk*(A[k]-p.r)/(attrScale().s*ATTR_SPREAD)))) }
 function hkDressed(tm,W,lk){
