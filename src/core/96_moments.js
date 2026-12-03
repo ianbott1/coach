@@ -42,6 +42,13 @@ function liveStatsHTML(){
   const H=typeof liveH==="function"?liveH():0, A=typeof liveA==="function"?liveA():0;
   let b=""; try{ b=sportBox(Object.assign({},live.g,{drives:live.drives.slice(),h:H,a:A,hp:H,ap:A,live:true}))||"" }catch(e){ b="" } if(!b)return "";
   return `<details class="boxscore livestats"${liveStatsOpen?" open":""}><summary>Game stats so far</summary>${b}</details>` }
+/* round 136 (Muse: "stats a stretch behind"): the live box score patched in place as the court plays (a sport that
+   counts what the court has shown: HL_SPORT.liveLines; the page drew it once a stretch, at the stretch's start) */
+let liveBoxK="";
+function liveBoxPatch(){ try{ if(typeof document==="undefined"||typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveLines!=="function"||typeof live==="undefined"||!live||live.done||typeof sportBox!=="function")return;
+  const d=document.querySelector("details.livestats"); if(!d||!d.querySelector)return; const Hd=live.hold&&!live.ask?live.hold:null, H=Hd?Hd.h:liveH(), A=Hd?Hd.a:liveA();
+  const b=sportBox(Object.assign({},live.g,{drives:typeof liveShown==="function"?liveShown():live.drives.slice(),h:H,a:A,hp:H,ap:A,live:true}))||""; if(!b||(b===liveBoxK&&d.querySelector("table")))return; liveBoxK=b;
+  const sm=d.querySelector("summary"); d.innerHTML=(sm?sm.outerHTML:"<summary>Game stats so far</summary>")+b }catch(e){} }
 function boxHTML(g,open,step){
   if(!MOMENTS_ON||!g||!g.drives||!g.drives.length||typeof sportBox!=="function")return "";
   let b=""; try{ b=sportBox(g)||"" }catch(e){ b="" } if(!b)return "";

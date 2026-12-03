@@ -229,8 +229,11 @@ function bbLines26(rng,c,M,O,L,sl,extra,at,line,t3,t2,t1){
   const left=(k,n)=>Math.max(0,n-(N43?P.reduce((t,x)=>t+(x.L[k]||0),0):0));
   share("tpm",N43?left("tpm",M.tpm||0):t3,"tpm",1); share("f2",N43?left("f2",M.fgm2||0):t2,"pts2",1); share("ft",N43?left("ft",M.ftm||0):t1,"pts1",1);   // (before 43: what the play-by-play didn't name, as before)
   const oMiss=(O.fga2-O.fgm2)+(O.tpa-O.tpm);
-  share("reb",left("reb",Math.round(BB_REB*((M.oreb||0)+Math.max(0,oMiss-(O.oreb||0))))),"reb"); share("ast",left("ast",Math.round(BB_AST*(M.fgm2+M.tpm))),"ast");
-  share("stl",left("stl",Math.round(BB_STL*(O.to||0))),"stl"); share("blk",left("blk",Math.round(BB_BLK26*(O.fga2-O.fgm2))),"blk");
+  // engine 44 (round 136, one ledger): the named boards, assists, steals and blocks are the count; none shared on top (the
+  // shares made a side's count up to an expected number, so a man's box line ran one or two past what the live panel and
+  // the court had shown him do)
+  if(!(N43&&bbV44())){ share("reb",left("reb",Math.round(BB_REB*((M.oreb||0)+Math.max(0,oMiss-(O.oreb||0))))),"reb"); share("ast",left("ast",Math.round(BB_AST*(M.fgm2+M.tpm))),"ast");
+  share("stl",left("stl",Math.round(BB_STL*(O.to||0))),"stl"); share("blk",left("blk",Math.round(BB_BLK26*(O.fga2-O.fgm2))),"blk"); }
   // the misses: to the men who shot, by how well they shoot (a man with no make still takes a shot or two)
   const miss=(mk,n,pT,ek,f)=>{ if(N43){ const had=P.reduce((t,x)=>t+(x["m"+mk]||0),0); n=Math.max(0,n-had) } if(!(n>0))return; const w=P.map(x=>{ const p=Math.max(0.05,Math.min(0.97,pT*bbEff(x.pl,ek)*(f?f(x):1)));
       return (x.L[mk]+0.25*x.min/tot*5*(mk==="tpm"?x.R.tpm/0.25:1))*(1-p)/p });
@@ -243,6 +246,9 @@ function bbLines26(rng,c,M,O,L,sl,extra,at,line,t3,t2,t1){
   const fl=c.drives.filter(d=>d.fouls).slice(-1)[0], F=fl?fl.fouls[side]||0:0, ss=segs.slice(-1)[0], sF=ss&&ss.star&&ss.star[side]?ss.star[side][0]||0:0;
   const sx=P.find(x=>x.pl.n===starN), fw=P.map(x=>x===sx?0:x.min/tot*(BB_PFW[x.pos]||1)/(bbV43()?bbLean(x.pl,"pf"):1)), fd=splitDraw(rng,Math.max(0,F-(sx?sF:0)),fw);
   const out=BB.foulOut||6; P.forEach((x,j)=>{ x.pf=x===sx?Math.min(out,sF):Math.min(out,fd[j]) });
+  // engine 44 (round 136; Muse, college: a box with the team's fouls 17 and its men's 20 apart): a man's fouls past the
+  // limit go to the men still under it, so the men's fouls are the team's
+  if(bbV44()){ let ex=F-P.reduce((t,x)=>t+x.pf,0); while(ex>0){ const w=fw.map((v,j)=>P[j]!==sx&&P[j].pf<out?v:0), T=w.reduce((a,b)=>a+b,0); if(!(T>0))break; let u=rng.r()*T, j=0; while(j<w.length-1&&u>=w[j]){ u-=w[j]; j++ } if(!(w[j]>0))j=w.findIndex(v=>v>0); P[j].pf++; ex-- } }
   // whole minutes that come to the game's 240 (a man rounded on his own left a side at 237 or 243): the largest remainders
   // take the spare minutes
   P.forEach(x=>{ x.mi=Math.floor(x.min) }); let spare=Math.round(tot)-P.reduce((t,x)=>t+x.mi,0);
@@ -262,10 +268,14 @@ function bbLines26(rng,c,M,O,L,sl,extra,at,line,t3,t2,t1){
    the threes), each man's weight times his share of that stretch's minutes. The team lines are the engine's; nothing
    here moves a result. The men are drawn on their own dice (this side's box rng), so a replay names the same men. */
 function bbV43(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=43 }
+function bbV44(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=44 }   // round 136: one ledger (the box is the named possessions; the men's fouls are the team's)
 // a basket assisted (the passer can't be the scorer, so the point guards' share comes up short at the shares' 0.60: the
 // assists leader 10.3 a game against the real 10.7-11.6); a rim protector's lean in blocks counts two and a half times, not four
 // (named on each miss, the leader ran to 4.5 a game against the real 3.0-3.8)
 const BB_AST43=_bbE("BB_AST43")||0.65, BB_BLKX43=_bbE("BB_BLKX43")||2.5;
+// engine 44 (round 136): the named blocks are the count (no share on top, which made a side's blocks up to 0.21 of its
+// misses whenever the names fell short), so a missed two is blocked a little more often: the leader 2.9 a game at 0.21, 3.3 on 43
+const BB_BLK44=_bbE("BB_BLK44")||0.235;
 // the men a side can name in a game and their weights (the box's own: role, rating, shot appetite, lean, on dice of the
 // game's), as the context is made (gameCtx)
 function bbNameMen(t,sea,seed){ const R=(sea&&sea.roster&&sea.roster[t])||[], hurt=new Set(sea&&sea.talent?sea.talent.active(t).map(x=>x.idx):[]);
@@ -316,7 +326,7 @@ function bbNameStretch(d,NM,seed){ if(!NM||!Array.isArray(d.pl))return; const rn
     let j2=-1; for(let i=0;i<fgm2;i++){ j2=put(o,"2",A,pick(A.w2)); ast(j2) }
     if(fta){ const j=fgm2&&fta===1&&j2>=0?j2:pick(A.w1); for(let i=0;i<ftm;i++)put(o,"F",A,j); for(let i=0;i<fta-ftm;i++)put(o,"f",A,j) }   // (an and-one's free throw is the scorer's)
     for(let i=0;i<tpa-tpm;i++){ put(o,"x",A,pick(A.m3)); if(D&&fga2-fgm2===0&&i>=ob&&rng.r()<BB_REB)put(df,"r",D,pick(D.wr)) }
-    for(let i=0;i<fga2-fgm2;i++){ put(o,"y",A,pick(A.m2)); if(D&&rng.r()<BB_BLK26)put(df,"b",D,pick(D.wb)) }
+    for(let i=0;i<fga2-fgm2;i++){ put(o,"y",A,pick(A.m2)); if(D&&rng.r()<(bbV44()?BB_BLK44:BB_BLK26))put(df,"b",D,pick(D.wb)) }
     for(let i=0;i<ob;i++)put(o,"r",A,pick(A.wo));
     if(D&&fga2-fgm2>0){ const dr=Math.max(0,(tpa-tpm)+(fga2-fgm2)-ob); for(let i=0;i<dr;i++)if(rng.r()<BB_REB)put(df,"r",D,pick(D.wr)) }
     for(let i=0;i<to;i++){ put(o,"t",A,pick(A.wt)); if(D&&rng.r()<BB_STL)put(df,"s",D,pick(D.ws)) }
