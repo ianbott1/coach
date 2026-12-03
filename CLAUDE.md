@@ -30,8 +30,11 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
 
 ## Build and check
 - `python3 build.py <lg>` (lg: nfl, cfb, nba, ncaab, nhl, epl, mlb); no argument builds all seven.
-- After every build, parse-check the output: a comment has swallowed code twice. (Extract each page's `<script>` and
-  run `node --check` on it.)
+- After every build, parse-check the output: a comment has swallowed code three times (much of the code sits on long
+  single lines, so a `//` comment added mid-line comments out the rest; use `/* */` there). Extract each page's
+  `<script>` and run `node --check` on it; `node --check` any test you edit.
+- Tests that force an older engine (`A.ENGINE_V=11` and the like) read engine 43's 24 attributes wrongly; keep the
+  career's own engine when it is newer (attrs-hs, attrs-bb, attrs-fb do).
 - Measuring scripts in `tools/measure/` (sc-*, bb-leaders, hk-leaders, bs-leaders); each takes `DIST=<dir>`.
 - Test tiers: `node test/run-all.js --fast` (about two hours; `--resume <log>` continues from a log). The targeted tests
   for a sport are its own `test/<sport-prefix>-*.js` plus boxscores, statsum, attrs, real, storage, live-stats,

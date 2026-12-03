@@ -1059,7 +1059,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .setbtn .pface{vertical-align:middle}
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="295721b";
+<script>const BUILD_ID="972832f";
 /* ============ league: pro basketball ============ */
 /* Thirty franchises, named by city, in six divisions of five. Players are
    fictional. The structure is the real league's: an 82-game schedule,
@@ -1346,9 +1346,11 @@ function teamLines(rng,c){
   let t3=M.tpm||0, t2=M.fgm2||0, t1=M.ftm||0;
   // round 101: a stretch played back in the full match names every man it showed scoring (d.pn, roster slots): he has it
   const sd=c.side==="home"?0:1;
-  c.drives.forEach(d=>{ if(!Array.isArray(d.pn))return; d.pn.forEach(q=>{ if(q[0]!==sd)return; const p=c.R[q[2]]; if(!p)return;
+  // engine 43: the possessions name every man (bbName43); the screen shows the same men, so nothing is credited first
+  const all43=typeof bbV43==="function"&&bbV43()&&c.drives.some(d=>typeof d.seg==="number")&&c.drives.filter(d=>typeof d.seg==="number").every(d=>Array.isArray(d.nm));
+  if(!all43)c.drives.forEach(d=>{ if(!Array.isArray(d.pn))return; d.pn.forEach(q=>{ if(q[0]!==sd)return; const p=c.R[q[2]]; if(!p)return;
     if(q[1]===3&&t3>0){ named(p.n,"tpm"); t3-- } else if(q[1]===2&&t2>0){ named(p.n,"f2"); t2-- } else if(q[1]===1&&t1>0){ named(p.n,"ft"); t1-- } }) });
-  c.drives.forEach(d=>!Array.isArray(d.pn)&&(d.ev||[]).forEach(e=>{ if(e.side!==c.side)return; const u=e.u||0, bn=!!(d.bn&&d.bn[c.side]);
+  if(!all43)c.drives.forEach(d=>!Array.isArray(d.pn)&&(d.ev||[]).forEach(e=>{ if(e.side!==c.side)return; const u=e.u||0, bn=!!(d.bn&&d.bn[c.side]);
     const off=typeof bbOff==="function"?bbOff(d,c.side,tm):null;   // review round: not the star while he sits
     if(e.k==="three"&&t3>0&&typeof bbPlayer==="function"){ named(bbPlayer(tm,typeof bbSlot==="function"?bbSlot(tm,"three",u):[1,2,0,1,2][u%5],u,bn,off),"tpm"); t3-- }
     if(e.k==="inside"&&t2>0&&typeof bbPlayer==="function"){ const nm=bbPlayer(tm,typeof bbSlot==="function"?bbSlot(tm,"inside",u):[4,3,4,2][u%4],u,bn,off); named(nm,"f2"); t2--; if(t1>0){ named(nm,"ft"); t1-- } } }));
@@ -1383,7 +1385,12 @@ function benchLines(rng,c,bD,at,extra,line){
    steals, the rim protectors the blocks. A lean of one league spread is BB_ATK more of the share (e^0.35, 1.4x). The
    team's totals are the engine's, so nothing here moves a result. */
 const BB_ATK=0.35, BB_LEANK={tpm:"sht",pts2:"fin",pts1:"fin",reb:"reb",ast:"ply",stl:"pd",blk:"id"};
-function bbLean(p,k){ if(ENGINE_V<11||typeof attrOf!=="function"||!p)return 1; const a=BB_LEANK[k], A=a&&attrOf(p); if(!A||A[a]==null)return 1;
+// engine 43: each action leans on its own attributes (a mix, by these weights)
+const BB_LEANK43={tpm:{sht:1},pts2:{fin:0.5,mid:0.25,pst:0.25},pts1:{drw:1},ftm:{ft:1},reb:{reb:1},orb:{orb:1},ast:{ply:1},stl:{stl:1},blk:{blk:0.7,vrt:0.3},to:{hdl:0.6,dec:0.4},pf:{fou:1}};
+function bbLean(p,k){ if(ENGINE_V<11||typeof attrOf!=="function"||!p)return 1;
+  if(bbV43()){ const M=BB_LEANK43[k], A=M&&attrOf(p); if(!A)return 1; let d=0, w=0; for(const q in M){ if(A[q]!=null){ d+=M[q]*(A[q]-p.r); w+=M[q] } } if(!w)return 1;
+    const x=Math.exp(BB_ATK*(d/w)/(attrScale().s*ATTR_SPREAD)); return Math.max(1/BB_LEANMAX,Math.min(BB_LEANMAX,x)) }
+  const a=BB_LEANK[k], A=a&&attrOf(p); if(!A||A[a]==null)return 1;
   const x=Math.exp(BB_ATK*(A[a]-p.r)/(attrScale().s*ATTR_SPREAD));
   return ENGINE_V>=26?Math.max(1/BB_LEANMAX,Math.min(BB_LEANMAX,x)):x }   // engine 26: held to 1.4x either way (a 64-rated wing with Finishing 78 scored 45.9 a game)
 /* engine 26: how well he shoots, from the same attribute (a tenth of the lean: a shooter makes more of his threes) */
@@ -1429,9 +1436,9 @@ function bbLines26(rng,c,M,O,L,sl,extra,at,line,t3,t2,t1){
       let fs=bench?0.2:(s?Math.max(0.6,Math.min(0.82,BB_START26+0.012*(s.pl.r-avgR))):BB_START26), fb=1-fs, fe=0; if(bench&&e){ fe=fb*0.35; fb-=fe } else if(deep&&e){ fe=fb*0.35; fb-=fe }   // round 120: Go deep plays the end of the bench in every stretch it's on (testers: no minutes in close games)
       if(s&&starOff&&s.pl.n===starN){ fb+=fs; fs=0 }
       if(!b){ if(e){ fe+=fb; fb=0 } else { fs+=fb; fb=0 } } if(!e&&fe){ fb+=fe; fe=0 }
-      [[s,fs],[b,fb],[e,fe]].forEach(([x,f])=>{ if(x){ x.min+=len*f; x.pm+=delta*f } }) }) };
-  segs.forEach(d=>{ const len=d.seg<SEGS?G0/SEGS:5, bn=!!(d.bn&&d.bn[side]), so=!!(d.star&&d.star[side]&&(d.star[side][1]===false||d.star[side][2]));
-    play(len,bn,so,sgn*((d.h||0)-(d.a||0)),!!(d.rot&&d.rot[side]==="deep")); prev=d });
+      [[s,fs],[b,fb],[e,fe]].forEach(([x,f])=>{ if(x){ x.min+=len*f; x.pm+=delta*f; if(curSeg!=null)(x.on=x.on||{})[curSeg]=f } }) }) };
+  let curSeg=null; segs.forEach(d=>{ curSeg=d.seg; const len=d.seg<SEGS?G0/SEGS:5, bn=!!(d.bn&&d.bn[side]), so=!!(d.star&&d.star[side]&&(d.star[side][1]===false||d.star[side][2]));
+    play(len,bn,so,sgn*((d.h||0)-(d.a||0)),!!(d.rot&&d.rot[side]==="deep")); prev=d }); curSeg=null;
   c.drives.forEach((d,k)=>{ if(d.seg!=="last")return; const before=c.drives.slice(0,k).reverse().find(x=>x.sh!==undefined); if(!before)return;
     const del=sgn*((d.sh-before.sh)-(d.sa-before.sa)); if(del)play(0,false,false,del) });
   const pw=BB_STAR26[LEAGUE.id]||2.4, starOf=pl=>Math.max(0.55,1+(pl.r-60)/20*BB_SLOPE26+rng.gauss(0,0.22));
@@ -1451,21 +1458,27 @@ function bbLines26(rng,c,M,O,L,sl,extra,at,line,t3,t2,t1){
     while(need>0){ const ex=out.map((v,j)=>Math.max(0,v-fl[j])), T=ex.reduce((a,b)=>a+b,0); if(!(T>0))break; let u=rng.r()*T, j=0; while(j<ex.length-1&&u>=ex[j]){ u-=ex[j]; j++ } out[j]--; need-- }
     P.forEach((x,j)=>{ x.L[k]=out[j] }) };
   ROLE_FT(P);
-  share("tpm",t3,"tpm",1); share("f2",t2,"pts2",1); share("ft",t1,"pts1",1);
+  // engine 43: every possession named (bbName43): each basket, miss, free throw, board, assist, steal, block and turnover
+  // to a man on the floor that stretch, by the same weights the shares below use; what's left (the last shot) shared
+  const N43=bbV43()&&segs.length&&segs.every(d=>Array.isArray(d.nm))?bbName43(rng,c,P,segs):null;
+  // the last shot (no possession log): to the man the feed names taking it (75_screens: bbPlayer(team,0,7))
+  if(N43)c.drives.forEach(d=>{ if(d.seg!=="last"||d.side!==c.side||!d.made||typeof bbPlayer!=="function")return; const nm=bbPlayer(c.tm,0,7), x=P.find(z=>z.pl.n===nm); if(x){ if(d.choice==="three")x.L.tpm++; else x.L.f2++ } });
+  const left=(k,n)=>Math.max(0,n-(N43?P.reduce((t,x)=>t+(x.L[k]||0),0):0));
+  share("tpm",N43?left("tpm",M.tpm||0):t3,"tpm",1); share("f2",N43?left("f2",M.fgm2||0):t2,"pts2",1); share("ft",N43?left("ft",M.ftm||0):t1,"pts1",1);   // (before 43: what the play-by-play didn't name, as before)
   const oMiss=(O.fga2-O.fgm2)+(O.tpa-O.tpm);
-  share("reb",Math.round(BB_REB*((M.oreb||0)+Math.max(0,oMiss-(O.oreb||0)))),"reb"); share("ast",Math.round(BB_AST*(M.fgm2+M.tpm)),"ast");
-  share("stl",Math.round(BB_STL*(O.to||0)),"stl"); share("blk",Math.round(BB_BLK26*(O.fga2-O.fgm2)),"blk");
+  share("reb",left("reb",Math.round(BB_REB*((M.oreb||0)+Math.max(0,oMiss-(O.oreb||0))))),"reb"); share("ast",left("ast",Math.round(BB_AST*(M.fgm2+M.tpm))),"ast");
+  share("stl",left("stl",Math.round(BB_STL*(O.to||0))),"stl"); share("blk",left("blk",Math.round(BB_BLK26*(O.fga2-O.fgm2))),"blk");
   // the misses: to the men who shot, by how well they shoot (a man with no make still takes a shot or two)
-  const miss=(mk,n,pT,ek,f)=>{ if(!(n>0))return; const w=P.map(x=>{ const p=Math.max(0.05,Math.min(0.97,pT*bbEff(x.pl,ek)*(f?f(x):1)));
+  const miss=(mk,n,pT,ek,f)=>{ if(N43){ const had=P.reduce((t,x)=>t+(x["m"+mk]||0),0); n=Math.max(0,n-had) } if(!(n>0))return; const w=P.map(x=>{ const p=Math.max(0.05,Math.min(0.97,pT*bbEff(x.pl,ek)*(f?f(x):1)));
       return (x.L[mk]+0.25*x.min/tot*5*(mk==="tpm"?x.R.tpm/0.25:1))*(1-p)/p });
-    const d=splitDraw(rng,n,w); P.forEach((x,j)=>{ x["m"+mk]=d[j] }) };
+    const d=splitDraw(rng,n,w); P.forEach((x,j)=>{ x["m"+mk]=(N43?(x["m"+mk]||0):0)+d[j] }) };
   const pr=(m,a)=>a>0?m/a:0.5;
-  miss("tpm",(M.tpa||0)-(M.tpm||0),pr(M.tpm,M.tpa),"tpm"); miss("f2",(M.fga2||0)-(M.fgm2||0),pr(M.fgm2,M.fga2),"pts2"); miss("ft",(M.fta||0)-(M.ftm||0),pr(M.ftm,M.fta),"pts1",x=>BB_FT26[x.pos]||1);
+  miss("tpm",(M.tpa||0)-(M.tpm||0),pr(M.tpm,M.tpa),"tpm"); miss("f2",(M.fga2||0)-(M.fgm2||0),pr(M.fgm2,M.fga2),"pts2"); miss("ft",(M.fta||0)-(M.ftm||0),pr(M.ftm,M.fta),bbV43()?"ftm":"pts1",x=>BB_FT26[x.pos]||1);   // engine 43: his Free throws
   // turnovers to the ball handlers; fouls to the bigs, the star's own as counted
   const tw=P.map(x=>x.min/tot*(0.55*x.R.ast+0.45*x.R.pts)*x.st/Math.sqrt(bbLean(x.pl,"ast")));
-  const td=splitDraw(rng,Math.max(0,M.to||0),tw); P.forEach((x,j)=>{ x.to=td[j] });
+  const td=splitDraw(rng,Math.max(0,(M.to||0)-(N43?P.reduce((t,x)=>t+(x.to||0),0):0)),tw); P.forEach((x,j)=>{ x.to=(N43?(x.to||0):0)+td[j] });
   const fl=c.drives.filter(d=>d.fouls).slice(-1)[0], F=fl?fl.fouls[side]||0:0, ss=segs.slice(-1)[0], sF=ss&&ss.star&&ss.star[side]?ss.star[side][0]||0:0;
-  const sx=P.find(x=>x.pl.n===starN), fw=P.map(x=>x===sx?0:x.min/tot*(BB_PFW[x.pos]||1)), fd=splitDraw(rng,Math.max(0,F-(sx?sF:0)),fw);
+  const sx=P.find(x=>x.pl.n===starN), fw=P.map(x=>x===sx?0:x.min/tot*(BB_PFW[x.pos]||1)/(bbV43()?bbLean(x.pl,"pf"):1)), fd=splitDraw(rng,Math.max(0,F-(sx?sF:0)),fw);
   const out=BB.foulOut||6; P.forEach((x,j)=>{ x.pf=x===sx?Math.min(out,sF):Math.min(out,fd[j]) });
   // whole minutes that come to the game's 240 (a man rounded on his own left a side at 237 or 243): the largest remainders
   // take the spare minutes
@@ -1480,6 +1493,77 @@ function bbLines26(rng,c,M,O,L,sl,extra,at,line,t3,t2,t1){
     res.push({pl:x.pl,pos:POS[x.i%POS.length].p,line:{pts:2*l.f2+3*l.tpm+l.ft,reb:l.reb,ast:l.ast,stl:l.stl,blk:l.blk,tpm:l.tpm,min:0,fgm:fgm,fga:fgm,tpa:l.tpm,ftm:l.ft,fta:l.ft,to:0,pf:0,pm:0}}) });
   return res;
 }
+/* engine 43 (round 131): names on every possession. The engine keeps each stretch's possessions (d.pl: what each did,
+   read off the team lines, no draws), so the box names each one to a man on the floor in that stretch, by the weights
+   bbLines26 shares by (role, rating, his shot appetite, his lean; the scorers held to BB_USE of the kind, BB_USE3 of
+   the threes), each man's weight times his share of that stretch's minutes. The team lines are the engine's; nothing
+   here moves a result. The men are drawn on their own dice (this side's box rng), so a replay names the same men. */
+function bbV43(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=43 }
+// a basket assisted (the passer can't be the scorer, so the point guards' share comes up short at the shares' 0.60: the
+// assists leader 10.3 a game against the real 10.7-11.6); a rim protector's lean in blocks counts two and a half times, not four
+// (named on each miss, the leader ran to 4.5 a game against the real 3.0-3.8)
+const BB_AST43=_bbE("BB_AST43")||0.65, BB_BLKX43=_bbE("BB_BLKX43")||2.5;
+// the men a side can name in a game and their weights (the box's own: role, rating, shot appetite, lean, on dice of the
+// game's), as the context is made (gameCtx)
+function bbNameMen(t,sea,seed){ const R=(sea&&sea.roster&&sea.roster[t])||[], hurt=new Set(sea&&sea.talent?sea.talent.active(t).map(x=>x.idx):[]);
+  const act=POS.map((Q,i)=>({pl:hurt.has(i)?R[BK(i)]:R[i],i:i,P:Q.p})).filter(x=>x.pl&&x.pl.n), onF=new Set(act.map(x=>x.pl));
+  const P=act.map(x=>({pl:x.pl,pos:x.P,i:x.i,t:0}));
+  POS.forEach((Q,i)=>{ [BK(i),BK(BK(i))].filter(k=>R[k]&&R[k].n&&!hurt.has(k)&&!onF.has(R[k])).forEach((k,n)=>P.push({pl:R[k],pos:Q.p,i:i,t:n+1})) });
+  const rg=new RNG(seed>>>0), ex=_bbE("BB_EXP")||BB_EXP26[LEAGUE.id]||1.9, avgR=act.reduce((a,x)=>a+x.pl.r,0)/Math.max(1,act.length);
+  const star=act.reduce((b,x)=>!b||x.pl.r>b.pl.r?x:b,null);
+  P.forEach(x=>{ x.j=R.indexOf(x.pl); x.R=ROLE26[x.pos]; if(x.R.pts2===undefined)x.R=Object.assign({},x.R,{pts2:x.R.pts,pts1:x.R.pts});
+    x.st=Math.max(0.55,1+(x.pl.r-60)/20*BB_SLOPE26+rg.gauss(0,0.22)); x.sc=Math.exp(ex*(x.pl.r-60)/20+bbScorer(x.pl)+rg.gauss(0,0.3));
+    // his leans and shooting (attrOf is the cost): kept with the man while his attributes and rating stand
+    let C=BB_NLC.get(x.pl); if(!C||C.at!==x.pl.at||C.r!==x.pl.r||C.pos!==x.pos){ const nl={}; ["tpm","pts2","pts1","reb","orb","ast","stl","blk"].forEach(rk=>{ nl[rk]=Math.pow(bbLean(x.pl,rk),rk==="blk"?BB_BLKX43:rk==="ast"?2:1)*(rk==="blk"&&x.pos==="C"?BB_BLKC:1) });
+      C={at:x.pl.at,r:x.pl.r,pos:x.pos,nl:nl,ef:{tpm:bbEff(x.pl,"tpm"),pts2:bbEff(x.pl,"pts2")},la:bbV43()?bbLean(x.pl,"to"):Math.sqrt(bbLean(x.pl,"ast"))}; BB_NLC.set(x.pl,C) }
+    x.nl=C.nl; x.ef=C.ef; x.la=C.la });
+  const M={P:P,avgR:avgR,starN:star?star.pl.n:null};
+  // the scorers' caps over a usual night's minutes (each man's factor; the shares cap the same way over the game)
+  const fr=bbOnFr(M,false,false,false), tot=fr.reduce((a,b)=>a+b,0)||1, lean=(x,rk)=>bbNmLean(x,rk);
+  const cap=(w,U)=>{ for(let it=0;it<4;it++){ const T=w.reduce((a,b)=>a+b,0); if(!(T>0))break; const over=w.map(v=>v>U*T); if(!over.some(Boolean))break;
+      const fixed=w.reduce((t,v,j)=>t+(over[j]?0:v),0), cp=U*fixed/(1-U*over.filter(Boolean).length); if(!(cp>0))break; w=w.map((v,j)=>over[j]?cp:v) } return w };
+  const cf=(rk,U)=>{ const w=P.map((x,j)=>fr[j]/tot*x.R[rk]*x.sc*lean(x,rk)), c2=cap(w.slice(),U); return w.map((v,j)=>v>0?c2[j]/v:1) };
+  M.f3=cf("tpm",BB_USE3); M.f2=cf("pts2",BB_USE); M.f1=cf("pts1",BB_USE); return M }
+const BB_NLC=new WeakMap();
+function bbNmLean(x,rk){ if(x.nl&&x.nl[rk]!=null)return x.nl[rk]; return Math.pow(bbLean(x.pl,rk),rk==="blk"?BB_BLKX43:rk==="ast"?2:1)*(rk==="blk"&&x.pos==="C"?BB_BLKC:1) }
+// each man's share of a stretch's minutes at his spot (as the box's minutes: the better starters more, the bench's
+// stretches, the star sitting with fouls, Go deep)
+function bbOnFr(M,bench,starOff,deep){ const P=M.P, out=P.map(()=>0);
+  POS.forEach((Q,i)=>{ const at=P.map((x,j)=>[x,j]).filter(z=>z[0].i===i), s=at.find(z=>z[0].t===0), b=at.find(z=>z[0].t===1), e=at.find(z=>z[0].t===2);
+    let fs=bench?0.2:(s?Math.max(0.6,Math.min(0.82,BB_START26+0.012*(s[0].pl.r-M.avgR))):BB_START26), fb=1-fs, fe=0; if((bench||deep)&&e){ fe=fb*0.35; fb-=fe }
+    if(s&&starOff&&s[0].pl.n===M.starN){ fb+=fs; fs=0 }
+    if(!b){ if(e){ fe+=fb; fb=0 } else { fs+=fb; fb=0 } } if(!e&&fe){ fb+=fe; fe=0 }
+    [[s,fs],[b,fb],[e,fe]].forEach(([z,f])=>{ if(z)out[z[1]]=f }) }); return out }
+// a stretch's possessions named (engine 43): d.nm, one string a possession, "<side h/a><kind><roster index>" tokens:
+// 3 a three made, 2 a two made, F a free throw made, f missed, x a three missed, y a two missed, r a board, a an
+// assist, s a steal, b a block, t a turnover. Its own dice (the game's seed, the stretch, the side), so a replay names
+// the same men
+function bbNameStretch(d,NM,seed){ if(!NM||!Array.isArray(d.pl))return; const rng=new RNG(strHash(seed+"|nm|"+d.seg)>>>0), SD=["home","away"], ch=["h","a"];
+  const pick=(w,ex)=>{ let T=0; for(let k=0;k<w.length;k++)if(k!==ex)T+=w[k]; if(!(T>0))return -1; let u=rng.r()*T, j=0; for(;j<w.length-1;j++){ if(j===ex)continue; if(u<w[j])break; u-=w[j] } if(j===ex)j=j>0?j-1:j+1; return j };
+  const W=SD.map((sd,si)=>{ const M=NM[sd]; if(!M)return null; const so=!!(d.star&&d.star[sd]&&(d.star[sd][1]===false||d.star[sd][2])), on=bbOnFr(M,!!(d.bn&&d.bn[sd]),so,!!(d.rot&&d.rot[sd]==="deep"));
+    const w=(rk,sc,F)=>M.P.map((x,j)=>on[j]*x.R[rk==="orb"?"reb":rk]*(sc?x.sc:x.st)*bbNmLean(x,rk)*(F?F[j]:1));
+    const L=d.ln&&d.ln[sd]||{}, pr=(m,a)=>a>0?m/a:0.5, mw=(v,p,ek,f)=>v.map((q,j)=>{ const z=Math.max(0.05,Math.min(0.97,p*(M.P[j].ef?M.P[j].ef[ek]:bbEff(M.P[j].pl,ek))*(f?f(M.P[j]):1))); return q*(1-z)/z });
+    const w3=w("tpm",1,M.f3), w2=w("pts2",1,M.f2), w1=w("pts1",1,M.f1);
+    return {M:M,w3:w3,w2:w2,w1:w1,m3:mw(w3,pr(L.tpm,L.tpa),"tpm"),m2:mw(w2,pr(L.fgm2,L.fga2),"pts2"),wr:w("reb"),wo:bbV43()?w("orb"):w("reb"),wa:w("ast"),ws:w("stl"),wb:w("blk"),
+      wt:M.P.map((x,j)=>on[j]*(0.55*x.R.ast+0.45*x.R.pts)*x.st/(x.la||Math.sqrt(bbLean(x.pl,"ast"))))} });
+  d.nm=d.pl.map(q=>{ const o=q[0], df=1-o, A=W[o], D=W[df], tk=[]; if(!A)return ""; const [, to, fta, ftm, tpa, tpm, fga2, fgm2, ob]=q;
+    const put=(si,k,X,j)=>{ if(j>=0)tk.push(ch[si]+k+X.M.P[j].j); return j };
+    const ast=j=>{ if(rng.r()<BB_AST43)put(o,"a",A,pick(A.wa,j)) };
+    for(let i=0;i<tpm;i++)ast(put(o,"3",A,pick(A.w3)));
+    let j2=-1; for(let i=0;i<fgm2;i++){ j2=put(o,"2",A,pick(A.w2)); ast(j2) }
+    if(fta){ const j=fgm2&&fta===1&&j2>=0?j2:pick(A.w1); for(let i=0;i<ftm;i++)put(o,"F",A,j); for(let i=0;i<fta-ftm;i++)put(o,"f",A,j) }   // (an and-one's free throw is the scorer's)
+    for(let i=0;i<tpa-tpm;i++){ put(o,"x",A,pick(A.m3)); if(D&&fga2-fgm2===0&&i>=ob&&rng.r()<BB_REB)put(df,"r",D,pick(D.wr)) }
+    for(let i=0;i<fga2-fgm2;i++){ put(o,"y",A,pick(A.m2)); if(D&&rng.r()<BB_BLK26)put(df,"b",D,pick(D.wb)) }
+    for(let i=0;i<ob;i++)put(o,"r",A,pick(A.wo));
+    if(D&&fga2-fgm2>0){ const dr=Math.max(0,(tpa-tpm)+(fga2-fgm2)-ob); for(let i=0;i<dr;i++)if(rng.r()<BB_REB)put(df,"r",D,pick(D.wr)) }
+    for(let i=0;i<to;i++){ put(o,"t",A,pick(A.wt)); if(D&&rng.r()<BB_STL)put(df,"s",D,pick(D.ws)) }
+    return tk.join(" ") }) }
+// the box's tally of a side's named possessions (P: bbLines26's men, by roster index)
+function bbName43(rng,c,P,segs){ const me=c.side==="home"?"h":"a", R=c.R, byJ={};
+  P.forEach(x=>{ const j=R.indexOf(x.pl); if(j>=0)byJ[j]=x; ["tpm","f2","ft","reb","ast","stl","blk"].forEach(k=>{ x.L[k]=x.L[k]||0 }); x.mtpm=0; x.mf2=0; x.mft=0; x.to=0 });
+  const K={"3":["L","tpm"],"2":["L","f2"],"F":["L","ft"],"f":["","mft"],"x":["","mtpm"],"y":["","mf2"],"r":["L","reb"],"a":["L","ast"],"s":["L","stl"],"b":["L","blk"],"t":["","to"]};
+  segs.forEach(d=>(d.nm||[]).forEach(str=>{ if(!str)return; str.split(" ").forEach(tok=>{ if(tok[0]!==me)return; const k=K[tok[1]], x=byJ[+tok.slice(2)]; if(!k||!x)return; if(k[0])x.L[k[1]]++; else x[k[1]]++ }) }));
+  return true }
 /* the shares of made twos and free throws: the scorers' share of points (pts2, pts1 read ROLE.pts) */
 function ROLE_FT(sl){ sl.forEach(s=>{ if(s.R.pts2===undefined){ s.R=Object.assign({},s.R,{pts2:s.R.pts,pts1:s.R.pts}) } }) }
 function addStats(dst,src){dst.g=(dst.g||0)+1; Object.keys(src).forEach(k=>dst[k]=(dst[k]||0)+src[k])}
@@ -1514,19 +1598,62 @@ const LEADERS=[Object.assign({l:"Points per game"},PERG("pts")),Object.assign({l
 /* round 87: attributes (core 93_attrs): guards, wings and bigs weigh them differently. Round 88 (engine 11) plays
    them: the team's shape on the floor in each possession (50_game BB11), and who takes the shares in the box. */
 const ATTRS={
-  name:{sht:"Shooting",fin:"Finishing",ply:"Playmaking",reb:"Rebounding",pd:"Perimeter D",id:"Interior D",ath:"Athleticism",sta:"Stamina"},
+  name:{sht:"Shooting",fin:"Finishing",ply:"Playmaking",reb:"Rebounding",pd:"Perimeter D",id:"Interior D",ath:"Athleticism",sta:"Stamina",
+    mid:"Mid-range",ft:"Free throws",hdl:"Ball handling",dec:"Decisions",obm:"Off-ball movement",drw:"Drawing fouls",pst:"Post scoring",orb:"Offensive boards",
+    stl:"Steals",cnt:"Contesting",blk:"Blocks",hlp:"Help defence",spd:"Speed",str:"Strength",vrt:"Vertical",fou:"Foul discipline"},
   desc:{sht:"threes and mid-range",fin:"at the rim",ply:"assists, fewer turnovers",reb:"both glasses",pd:"guarding the ball",id:"protecting the rim",
-    ath:"speed and lift",sta:"minutes before he tires"},
-  band:{sht:"t",fin:"t",ply:"m",reb:"t",pd:"m",id:"m",ath:"p",sta:"p"},
+    ath:"speed and lift",sta:"minutes before he tires",
+    mid:"the pull-up and the elbow jumper",ft:"making them at the line",hdl:"keeping the ball under pressure",dec:"the right read, fewer turnovers",obm:"getting open without the ball",
+    drw:"getting to the line",pst:"scoring with his back to the basket",orb:"second chances",stl:"taking it off them",cnt:"a hand in the shooter's face",blk:"sending it back",
+    hlp:"rotating to the man who's beaten",spd:"end to end",str:"holding his ground",vrt:"getting off the floor",fou:"staying out of foul trouble"},
+  band:{sht:"t",fin:"t",ply:"m",reb:"t",pd:"m",id:"m",ath:"p",sta:"p",mid:"t",ft:"t",hdl:"t",dec:"m",obm:"m",drw:"m",pst:"t",orb:"t",stl:"m",cnt:"m",blk:"t",hlp:"m",spd:"p",str:"p",vrt:"p",fou:"m"},
   group:p=>/^(PG|SG)$/.test(p)?"G":p==="SF"?"W":"B",
-  w:{G:{sht:.22,fin:.12,ply:.22,reb:.04,pd:.16,id:.02,ath:.14,sta:.08}, W:{sht:.18,fin:.15,ply:.12,reb:.1,pd:.14,id:.07,ath:.16,sta:.08},
+  w8:{G:{sht:.22,fin:.12,ply:.22,reb:.04,pd:.16,id:.02,ath:.14,sta:.08}, W:{sht:.18,fin:.15,ply:.12,reb:.1,pd:.14,id:.07,ath:.16,sta:.08},
      B:{sht:.08,fin:.2,ply:.06,reb:.22,pd:.05,id:.2,ath:.13,sta:.06}},
   lean:{},
-  role:{sht:"Shooter",fin:"Slasher",ply:"Playmaker",reb:"Glass cleaner",pd:"Perimeter stopper",id:"Rim protector",ath:"Athlete",sta:"Motor"},
+  role:{sht:"Shooter",fin:"Slasher",ply:"Playmaker",reb:"Glass cleaner",pd:"Perimeter stopper",id:"Rim protector",ath:"Athlete",sta:"Motor",
+    mid:"Mid-range artist",ft:"Sure thing at the line",hdl:"Ball handler",dec:"Steady hand",obm:"Cutter",drw:"Foul magnet",pst:"Post scorer",orb:"Putback man",
+    stl:"Pickpocket",cnt:"Shot contester",blk:"Shot blocker",hlp:"Help defender",spd:"Jet",str:"Bruiser",vrt:"High flyer",fou:"Clean defender"},
   roleBy:{B:{sht:"Stretch big",ply:"Playmaking big"}, G:{ply:"Floor general"}},
   plays:()=>ENGINE_V>=11,
-  train:{Guards:{groups:["G"],keys:["sht","fin","ply","pd","ath"]}, Wings:{groups:["W"],keys:["sht","fin","ply","reb","pd","ath"]}, Bigs:{groups:["B"],keys:["fin","reb","id","sht","ath"]}}
-};
+  w43:{   // engine 43 (round 131): about 24, each tied to an action; a rating is their weighted sum (Foul discipline weighs nothing: it decides who fouls)
+    G:{sht:.12,mid:.06,fin:.07,ft:.03,ply:.11,hdl:.09,dec:.05,obm:.04,drw:.03,pst:.01,reb:.02,orb:.01,pd:.09,stl:.04,cnt:.02,id:.01,blk:.01,hlp:.02,ath:.05,spd:.05,str:.01,vrt:.02,sta:.04,fou:0},
+    W:{sht:.10,mid:.06,fin:.08,ft:.03,ply:.07,hdl:.05,dec:.03,obm:.05,drw:.03,pst:.02,reb:.06,orb:.03,pd:.08,stl:.04,cnt:.03,id:.03,blk:.02,hlp:.03,ath:.04,spd:.03,str:.03,vrt:.03,sta:.03,fou:0},
+    B:{sht:.03,mid:.04,fin:.12,ft:.02,ply:.03,hdl:.01,dec:.02,obm:.03,drw:.03,pst:.07,reb:.11,orb:.06,pd:.02,stl:.01,cnt:.03,id:.10,blk:.07,hlp:.04,ath:.03,spd:.01,str:.05,vrt:.04,sta:.03,fou:0}},
+  train43:{Guards:{groups:["G"],keys:["sht","mid","ply","hdl","dec","pd","stl","spd"]}, Wings:{groups:["W"],keys:["sht","mid","fin","obm","pd","cnt","reb","ath"]}, Bigs:{groups:["B"],keys:["fin","pst","reb","orb","id","blk","str","vrt"]}},
+  train8:{Guards:{groups:["G"],keys:["sht","fin","ply","pd","ath"]}, Wings:{groups:["W"],keys:["sht","fin","ply","reb","pd","ath"]}, Bigs:{groups:["B"],keys:["fin","reb","id","sht","ath"]}}
+};// engine 43 careers carry the 24 (w43), older ones their eight exactly
+Object.defineProperty(ATTRS,"w",{get(){ return typeof bbV43==="function"&&bbV43()?ATTRS.w43:ATTRS.w8 }});
+Object.defineProperty(ATTRS,"train",{get(){ return typeof bbV43==="function"&&bbV43()?ATTRS.train43:ATTRS.train8 }});
+
+
+/* round 131 (engine 43): real men's shapes from their own seasons (REAL_DATA's: points, boards, assists, steals,
+   blocks, threes, minutes, shots, free throws, turnovers, fouls). Per 36 minutes over his last three seasons (the
+   latest heaviest), each against the league's real men at his spot (standard deviations), shrunk by minutes (full at
+   1,500), held to 2.5 either way, at REAL_SHAPE_K of their size: threes and their accuracy (Shooting), twos' accuracy
+   (Mid-range, Finishing), free-throw accuracy, trips to the line (Drawing fouls), assists (Playmaking), assists for
+   each turnover (Ball handling, Decisions), boards (Rebounding, part Offensive boards), steals (Steals, part Perimeter
+   D), blocks (Blocks, part Interior D), fouls (Foul discipline), minutes a game (Stamina). The rest drawn, as any man's;
+   the whole centred so his rating holds. Older engines: nothing. */
+const BB_SHAPE_K=+((typeof process!=="undefined"&&process.env&&process.env.REAL_SHAPE_K)||0.6);
+function REAL_SHAPES(u){ if(!bbV43()||typeof attrGrp!=="function")return; const men=[];
+  Object.keys(u.roster).forEach(t=>(u.roster[t]||[]).forEach((p,i)=>{ if(!p||!p.rid||!Array.isArray(p.hist)||!p.hist.length)return;
+    const H=p.hist.slice().sort((a,b)=>b.y-a.y).slice(0,3), W=[1,0.6,0.3], A={}; let mins=0;
+    H.forEach((h,k)=>{ const s=h.s||{}; for(const q in s)A[q]=(A[q]||0)+W[k]*(s[q]||0); mins+=W[k]*(s.min||0) });
+    if(mins<200)return; const per=q=>(A[q]||0)/mins*36, pr=(m,a)=>(A[a]||0)>=20?(A[m]||0)/A[a]:null;
+    men.push({p:p,spot:i%POS.length,mins:mins,v:{t3:per("tpm"),p3:pr("tpm","tpa"),p2:(A.fga-A.tpa)>=30?(A.fgm-A.tpm)/(A.fga-A.tpa):null,pft:pr("ftm","fta"),fta:per("fta"),
+      ast:per("ast"),ato:(A.to||0)>5?(A.ast||0)/A.to:null,to:per("to"),reb:per("reb"),stl:per("stl"),blk:per("blk"),pf:per("pf"),pts:per("pts"),mpg:(A.g||0)>0?mins/A.g:null}}) }));
+  const Z={}; POS.forEach((Q,s)=>{ const L=men.filter(m=>m.spot===s); Z[s]={}; Object.keys((L[0]||{v:{}}).v).forEach(k=>{ const a=L.map(m=>m.v[k]).filter(x=>x!=null&&isFinite(x));
+      const mu=a.reduce((t,x)=>t+x,0)/Math.max(1,a.length), sd=Math.sqrt(a.reduce((t,x)=>t+(x-mu)*(x-mu),0)/Math.max(1,a.length))||1; Z[s][k]=x=>x==null||!isFinite(x)?null:(x-mu)/sd }) });
+  const sdA=attrScale().s*ATTR_SPREAD;
+  men.forEach(m=>{ const z=k=>Z[m.spot][k](m.v[k]), mix=(...P)=>{ const v=P.map(([w,k])=>[w,z(k)]).filter(q=>q[1]!=null); return v.length?v.reduce((t,q)=>t+q[0]*q[1],0)/v.reduce((t,q)=>t+q[0],0):null };
+    const sh={sht:mix([0.6,"t3"],[0.4,"p3"]),mid:mix([1,"p2"]),fin:mix([0.5,"p2"],[0.5,"pts"]),ft:mix([1,"pft"]),drw:mix([1,"fta"]),ply:mix([1,"ast"]),hdl:mix([1,"ato"]),
+      dec:mix([0.5,"ato"],[0.5,"to"])!=null?((z("ato")||0)*0.5-(z("to")||0)*0.5):null,reb:mix([1,"reb"]),orb:mix([0.5,"reb"]),stl:mix([1,"stl"]),pd:mix([0.4,"stl"]),blk:mix([1,"blk"]),
+      id:mix([0.6,"blk"],[0.4,"reb"]),fou:z("pf")!=null?-z("pf"):null,sta:mix([1,"mpg"])};
+    const p=m.p, g=attrGrp(p), K=attrKeys(g), Wt=ATTRS.w[g], R=attrRng(u,p,g), kk=Math.min(1,m.mins/1500);
+    let d=K.map(k=>{ const x=R.gauss(0,sdA), v=sh[k]; return v!=null&&isFinite(v)?Math.max(-2.5,Math.min(2.5,v*kk))*sdA*BB_SHAPE_K:x });
+    const mean=K.reduce((t,k,j)=>t+(Wt[k]||0)*d[j],0); d=d.map(x=>x-mean);
+    p.at=attrFix(K.map((k,j)=>Math.max(1,Math.round(p.r+d[j]))),Wt,K,p.r); p.ar=p.r }) }
 /* ============ engine 29 (round 116): basketball's full squad ============
    Ian (Nov 28): real-size squads that play. The pro game has carried fifteen since its front office (slot i + 2 x 5 the
    third man at a spot: the end of the bench), and his minutes and box lines came in at engine 26 (bbLines26: a third
@@ -1750,7 +1877,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||41);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||43);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -2777,6 +2904,8 @@ function realRosters(u){ if(!realOn(u))return false; const CN=new Map();   // ea
       // college (REAL_DATA.college): a class, 0 freshman to 3 senior, not an age; a ceiling by class as a generated man's
       if(D.college){ const cl=Math.max(0,Math.min(3,e[2]|0)); delete p.age; p.c=cl; p.pot=Math.round(Math.max(x.r,Math.min(99,x.r+rg.gauss(10-cl*2.5,5)))) }
       if(p.k&&typeof REAL_K==="function")p.k=REAL_K(p,pos,age);   // the league's contract for him at his real rating
+      // round 130: his shape from his own numbers (e[6]: soccer's engine 43), on the career's engine
+      if(e[6]&&typeof REAL_SHAPE==="function")atEngine(u.engV,()=>REAL_SHAPE(u,p,e[6]));
       // his real seasons, in the game's stat keys
       const keys=STAT_KEYS[pos]||[], car=blankStats(pos); car.yrs=0;
       p.hist=(e[4]||[]).map(h=>{ const s={g:h[2]||0}; keys.forEach((k,j)=>{ if(h[3+j]!=null)s[k]=h[3+j] }); Object.keys(s).forEach(k=>{ car[k]=(car[k]||0)+s[k] }); car.yrs++; return {y:h[0],t:h[1]>=0?(D.names?D.names[h[1]]:teams[h[1]])||t:"elsewhere",p:pos,s:s} });
@@ -2809,6 +2938,9 @@ function realRosters(u){ if(!realOn(u))return false; const CN=new Map();   // ea
   Object.keys(pool).forEach(k=>{ const a=pool[k], used=Math.min((rk[k]||[]).length,a.length), rest=a.slice(used), G=[], [kn,dv]=k.split("|"), n=+kn, P=tier?Math.floor(n/16):n, d=tier?n%16:-1;
     teams.forEach(t=>{ if(!D.clubs[t]||(DV[t]||"")!==dv)return; (u.roster[t]||[]).forEach((p,i)=>{ if(p&&i%PL===P&&!p.rid&&(d<0||Math.floor(i/PL)===d))G.push(p) }) });
     G.sort((a,b)=>b.r-a.r).forEach((p,j)=>{ if(j<rest.length){ p.r=rest[j]; p.pot=Math.max(p.pot,p.r); if(p.k&&typeof REAL_K==="function")p.k=REAL_K(p,p.p,p.age) } }) });
+  // round 131: a league's shapes read from its real men's own seasons, all at once (basketball's engine 43: each against
+  // the league's men at his spot)
+  if(typeof REAL_SHAPES==="function")atEngine(u.engV,()=>REAL_SHAPES(u));
   if(typeof REAL_FIT==="function")teams.forEach(t=>{ if(D.clubs[t])REAL_FIT(u.roster[t]) });   // a league's own after-step (pro football: nobody over the cap)
   u.real=D.season;   // the real season the league was modelled on
   return true }
@@ -4020,6 +4152,7 @@ function prepCall(rep){
 }
 function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   ctx=ctx||{}; const fav=ctx.fav||{};
+  const NM43=ctx.nm43||(ctx.tm&&typeof bbV43==="function"&&bbV43()&&typeof SEA!=="undefined"&&SEA&&SEA.roster?bbNm43(ctx.tm[0],ctx.tm[1],ctx.tm[2],ctx.tm[3],SEA):null);
   if(typeof humans!=="object"||humans===null)humans={home:!!humans, away:!humans};
   const tempo=(bbAggr(planH).tempo+bbAggr(planA).tempo)/2;
   const poss=Math.max(50,Math.round(rng.gauss(BB.pace*tempo,BB.paceSd)));
@@ -4146,7 +4279,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     // round 101: the full match's possession log (live games only): what each possession did, read off the box-score
     // lines before and after it (no draws, so no game moves): [side 0 home / 1 away, turnovers, free throws tried, made,
     // threes tried, made, twos tried, made, offensive boards, late foul (1)]
-    const pl=st.plog?[]:null, snapL=L=>[L.to,L.fta,L.ftm,L.tpa,L.tpm,L.fga2,L.fgm2,L.oreb];
+    const pl=st.plog||(typeof bbV43==="function"&&bbV43())?[]:null, snapL=L=>[L.to,L.fta,L.ftm,L.tpa,L.tpm,L.fga2,L.fgm2,L.oreb];
     const plRec=(sd,L,b,f)=>{ const a=snapL(L); pl.push([sd].concat(a.map((v,i)=>v-b[i]),[f?1:0])) };
     for(let i=0;i<Math.max(nn,nA);i++){
       let b0=pl?snapL(st.lines.h):null;
@@ -4210,6 +4343,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(bn)d.bn=bn;
     if(GD&&ENGINE_V>=34&&(st.rot.home!=="normal"||st.rot.away!=="normal"))d.rot={home:st.rot.home,away:st.rot.away};   // round 120: the rotation each stretch was played on (no draws), for the box's minutes
     if(pl)d.pl=pl;
+    if(pl&&NM43&&typeof bbNameStretch==="function")bbNameStretch(d,NM43,ctx.seed||0);   // engine 43: every possession named (10_players)
     st.drives.push(d); return d;
     };
     const lh=GD&&lastSeg&&!st.lpAsked?(trail<0&&trail>=-8&&humans.home?"home":trail>0&&trail<=8&&humans.away?"away":null):null;
@@ -4364,7 +4498,13 @@ function clubStyle(t,year){ return rosterStyle(t,year)||STYLE_KEYS[strHash(t+"|"
 const sportStyleAttrs={threes:"Shooting",paint:"Finishing and Rebounding",pnr:"Playmaking"};
 function sportStyleScores(R){ const T=bbShapeOf(R,null); return {threes:T.sht, paint:T.fin+T.reb, pnr:T.ply} }
 function clubClose(t,year){ return STYLE_KEYS[strHash(t+"|close|"+year)%STYLE_KEYS.length] }   // what they go to in a close finish
-function gameCtx(h,a,year,step){ return {fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, close:{home:clubClose(h,year),away:clubClose(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
+// engine 43: the men each side can name (bbNameMen), made with the context but kept off its text (a computer game's
+// context is kept as text for its replay: 30 men's objects a game); a replay makes them again from the two clubs
+function bbNm43(h,a,year,step,sea){ const sd=strHash(h+"|"+a+"|"+year+"|"+step); return {home:bbNameMen(h,sea,strHash(sd+"|h")),away:bbNameMen(a,sea,strHash(sd+"|a"))} }
+function gameCtx(h,a,year,step,sea){ sea=sea||(typeof SEA!=="undefined"?SEA:null);
+  const on43=typeof bbV43==="function"&&bbV43()&&sea&&sea.roster, C=gameCtx0(h,a,year,step); if(on43){ C.tm=[h,a,year,step]; Object.defineProperty(C,"nm43",{value:bbNm43(h,a,year,step,sea),enumerable:false}) } return C }
+function gameCtx0(h,a,year,step){
+  return {fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, close:{home:clubClose(h,year),away:clubClose(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
   sh:bbV11()?{home:bbShapeT(h),away:bbShapeT(a)}:undefined, rot:bbGdV()?{home:bbRotT(h),away:bbRotT(a)}:undefined} }
 /* round 111: what the rotation works with: the starters' gap over the bench (rating points, by position weight; a hurt
    man's place taken as his minutes are: backup up, walk-on in) and the team's Stamina lean */
@@ -4380,8 +4520,17 @@ function bbRotT(t){ try{ const H=SEA.talent?new Set(SEA.talent.active(t).map(x=>
    in the engine (BB11), a lean changes how a team plays and not what it's worth. */
 const BB_SHK=["sht","fin","ply","reb","pd","id","ath","sta"];
 function bbV11(){ return ENGINE_V>=11 }
-function bbShapeOf(R,H){ const T={}; BB_SHK.forEach(k=>T[k]=0); if(!R||typeof attrOf!=="function")return T;
-  const add=(p,m)=>{ if(!p||!(m>0))return; const A=attrOf(p); if(!A)return; const W=ATTRS.w[attrGrp(p)]||{}; BB_SHK.forEach(k=>{ if(A[k]!=null&&W[k])T[k]+=m*W[k]*(A[k]-p.r) }) };
+/* engine 43 (round 131): the 24 fold into the eight team terms (each term's worth per point as measured), so a point of
+   any attribute is worth what a point of its term is and the plan tables hold: Shooting (threes, mid-range, free
+   throws), Finishing (at the rim, the post, drawing fouls, moving off the ball), Playmaking (passing, handling,
+   decisions), Rebounding (both glasses), Perimeter D (guarding, steals, contesting), Interior D (the rim, blocks, help),
+   Athleticism (speed, lift, strength), Stamina. The possessions' names (10_players) lean on each action's own. */
+const BB_FOLD43={sht:"sht",mid:"sht",ft:"sht",fin:"fin",pst:"fin",drw:"fin",obm:"fin",ply:"ply",hdl:"ply",dec:"ply",reb:"reb",orb:"reb",
+  pd:"pd",stl:"pd",cnt:"pd",id:"id",blk:"id",hlp:"id",ath:"ath",spd:"ath",vrt:"ath",str:"ath",sta:"sta"};
+function bbShapeOf(R,H){ const T={}; BB_SHK.forEach(k=>T[k]=0); if(!R||typeof attrOf!=="function")return T; const F43=typeof bbV43==="function"&&bbV43();
+  const add=(p,m)=>{ if(!p||!(m>0))return; const A=attrOf(p); if(!A)return; const W=ATTRS.w[attrGrp(p)]||{};
+    if(F43){ for(const k in W){ const to=BB_FOLD43[k]; if(to&&A[k]!=null&&W[k])T[to]+=m*W[k]*(A[k]-p.r) } return }
+    BB_SHK.forEach(k=>{ if(A[k]!=null&&W[k])T[k]+=m*W[k]*(A[k]-p.r) }) };
   if(bbDeep(R))POS.forEach((P,i)=>bbMen(R,i,H).forEach(o=>add(o.p,P.w*o.s)));   // engine 29: all three by their minutes
   else POS.forEach((P,i)=>{ const hs=H&&H.has(i), hb=H&&H.has(BK(i));
     if(hs)add(hb?null:R[BK(i)],P.w); else { add(R[i],P.w*(1-BENCH)); if(!hb)add(R[BK(i)],P.w*BENCH) } });
@@ -4940,7 +5089,8 @@ const HL_SPORT=(function(){
   const pbSeed=(d,i,k)=>strHash((live&&live.step||0)+"|"+d.seg+"|"+i+"|"+k);
   const pickBy=(w,u)=>{ let t=w.reduce((a,b)=>a+b,0), x=(u%1000)/1000*t; for(let i=0;i<w.length;i++){ x-=w[i]; if(x<0)return i } return w.length-1 };
   const W3=[25,30,25,12,8], W2=[14,14,20,26,26], WTO=[40,25,15,12,8], WRB=[6,8,14,32,40], WST=[30,26,20,14,10];
-  function pbActs(d,i,p){   // [side, to, fta, ftm, tpa, tpm, fga2, fgm2, oreb, late]
+  function pbActs(d,i,p){ const A=pbActs0(d,i,p); if(Array.isArray(d.nm)&&d.nm[i]!=null)pbNamed(A,d.nm[i],p[0]); return A }   // engine 43: the engine's men
+  function pbActs0(d,i,p){   // [side, to, fta, ftm, tpa, tpm, fga2, fgm2, oreb, late]
     const sd=p[0], to=p[1], fta=p[2], ftm=p[3], tpa=p[4], tpm=p[5], fga2=p[6], fgm2=p[7], ob=p[8], late=p[9];
     const A=[], u=k=>pbSeed(d,i,k);
     let x3=tpa-tpm, x2=fga2-fgm2, k=0;
@@ -4952,6 +5102,25 @@ const HL_SPORT=(function(){
     if(x3>0||x2>0)miss(false);
     if(to)A.push({t:"to",who:pickBy(WTO,u("t")),st:pickBy(WST,u("st"))});
     return A }
+  /* engine 43 (round 131): the engine named every man of the possession (d.nm, 10_players bbNameStretch); the acts take
+     them: "who" and the rest are spots on the floor (a man's spot: his roster index mod five), and the five on the floor
+     at each possession carries the men named so far (pbFive). A board or a turnover with no one named (a team board, a
+     turnover with no steal) says so (tr, ns). */
+  function pbNamed(A,str,sd){ const me=sd?"a":"h", T={}; String(str).split(" ").forEach(t=>{ if(!t)return; const k=(t[0]===me?"o":"d")+t[1]; (T[k]=T[k]||[]).push(+t.slice(2)) });
+    const take=k=>{ const L=T[k]; return L&&L.length?L.shift():null }, sp=j=>j%5;
+    A.forEach(a=>{ if(a.t==="make"){ const j=take(a.three?"o3":"o2"); if(j!=null){ a.who=sp(j); a.j=j } }
+      else if(a.t==="ft"){ const L=(T.oF&&T.oF[0])!=null?T.oF[0]:(T.of&&T.of[0]); if(L!=null){ a.who=sp(L); a.j=L } }
+      else if(a.t==="miss"){ const j=take(a.three?"ox":"oy"); if(j!=null){ a.who=sp(j); a.j=j } const r=take(a.reb==="off"?"or":"dr"); if(r!=null){ a.rb=sp(r); a.rj=r } else a.tr=1 }
+      else if(a.t==="to"){ const j=take("ot"); if(j!=null){ a.who=sp(j); a.j=j } const st=take("ds"); if(st!=null){ a.st=sp(st); a.sj=st } else a.ns=1 } });
+    // a make's free throw (an and-one) is his own
+    return A }
+  // the five on the floor at possession pi (roster indices by spot): the stretch's five, each spot taking the man the
+  // engine named there, from his possession on
+  function pbFive(team,d,side,pi){ const C=d._five=d._five||{}, key=side; if(!C[key]){ const base=onFloor(team,"f",d.seg,!!(d.bn&&d.bn[side?"away":"home"]),-1,"",bbOff(d,side?"away":"home",team)), out=[];
+      let cur=base.slice(); const plan=pbPlan(d); plan.P.forEach(q=>{ q.acts.forEach(a=>{ const set=j=>{ if(j!=null)cur[j%5]=j }; if(q.side===side){ set(a.j); if(a.reb==="off")set(a.rj) } else { if(a.reb==="def")set(a.rj); set(a.sj) } }); out.push(cur.slice()) });
+      // before his first named possession a spot shows the man it will name next
+      for(let k=out.length-2;k>=0;k--)for(let z=0;z<5;z++)if(out[k][z]===base[z]&&out[k+1][z]!==base[z]&&!plan.P.slice(0,k+1).some(q=>q.acts.some(a=>[a.j,a.rj,a.sj].indexOf(base[z])>=0)))out[k][z]=out[k+1][z];
+      C[key]={base:base,at:out} } const F=C[key]; return F.at[Math.max(0,Math.min(F.at.length-1,pi))]||F.base }
   function pbPlan(d){
     if(d._pb)return d._pb; const out=[]; let tot=0;
     (d.pl||[]).forEach((p,i)=>{ const acts=pbActs(d,i,p); let w=PB_W.base; acts.forEach(a=>{ w+=a.t==="to"?PB_W.to:a.t==="ft"?PB_W.ft:PB_W.att });
@@ -4964,15 +5133,15 @@ const HL_SPORT=(function(){
   /* the men the screen showed scoring in a stretch it played back: [side 0/1, kind 3 / 2 / 1 (a free throw), roster slot],
      kept with the game so the box score credits them (teamLines) */
   function namesOf(L,d){ if(!d||!Array.isArray(d.pl))return null; const g=L.g, plan=pbPlan(d), out=[];
-    const five={0:onFloor(g.home,"f",d.seg,!!(d.bn&&d.bn.home),-1,"",bbOff(d,"home",g.home)),1:onFloor(g.away,"f",d.seg,!!(d.bn&&d.bn.away),-1,"",bbOff(d,"away",g.away))};
-    plan.P.forEach(q=>q.acts.forEach(a=>{ const sl=five[q.side][a.who]; if(sl==null)return;
+    plan.P.forEach((q,pi)=>q.acts.forEach(a=>{ const sl=pbFive(q.side?g.away:g.home,d,q.side,pi)[a.who]; if(sl==null)return;
       if(a.t==="make"){ out.push([q.side,a.three?3:2,sl]); if(a.and1&&a.ftm)out.push([q.side,1,sl]) }
       else if(a.t==="ft"){ for(let z=0;z<a.m;z++)out.push([q.side,1,sl]) } }));
     return out }
   /* how long the stretch takes on screen (ms), or 0 where there's nothing to play back */
   /* round 111 (Ian: "basketball is very fast ... Slow should be real time"): the full match in real time on Slow, half
      of it on Normal (fullRT); a possession takes its share of the stretch's minutes, in game seconds (pbTimes) */
-  const BB_RT=true, BB_VRUN=7.5;
+  const BB_RT=true, BB_VRUN0=7.5, BB_VRUN43=8.5;   // round 133 (engine 43): 8.5 m/s; see 72_highlights notes
+  const bbVrun=()=>typeof ENGINE_V!=="undefined"&&ENGINE_V>=43?BB_VRUN43:BB_VRUN0;
   function spanOf(d){ return d.seg>=8?5:BB.quarters?6:5 }
   function playback(L,d){ if(!d||!Array.isArray(d.pl)||!d.pl.length)return 0;
     if(BB_RT&&typeof fullRT==="function")return Math.round(spanOf(d)*60000*fullRT());
@@ -5006,7 +5175,7 @@ const HL_SPORT=(function(){
     let hs=PB.h0, as=PB.a0; for(let j=0;j<pi;j++){ if(plan.P[j].side===0)hs+=plan.P[j].pts; else as+=plan.P[j].pts }
     const home=cur.side===0, aT=home?g.home:g.away, dT=home?g.away:g.home, c={home:home};
     const bnA=!!(d.bn&&d.bn[home?"home":"away"]), bnD=!!(d.bn&&d.bn[home?"away":"home"]);
-    const NM=pbDraw._n=pbDraw._n&&pbDraw._n.d===d?pbDraw._n:{d:d,home:hlNamed(g.home,onFloor(g.home,"f",d.seg,!!(d.bn&&d.bn.home),-1,"",bbOff(d,"home",g.home))),away:hlNamed(g.away,onFloor(g.away,"f",d.seg,!!(d.bn&&d.bn.away),-1,"",bbOff(d,"away",g.away)))};
+    const NM=pbDraw._n=pbDraw._n&&pbDraw._n.d===d&&pbDraw._n.pi===pi?pbDraw._n:{d:d,pi:pi,home:hlNamed(g.home,pbFive(g.home,d,0,pi)),away:hlNamed(g.away,pbFive(g.away,d,1,pi))};
     const an=home?NM.home:NM.away, dn=home?NM.away:NM.home;
     // phases: bring it up (to tb), work it round (to tw), then the possession's acts share the rest
     const acts=cur.acts, na=acts.length, G=cur.w/plan.tot*spanOf(d)*60, gs=(d.seg*spanOf(d)+f*spanOf(d))*60, PT=BB_RT?pbTimes(G,acts,cur.trans):null, tb=PT?PT.tb:0.22, tw=PT?PT.tw:0.42;
@@ -5098,11 +5267,11 @@ const HL_SPORT=(function(){
     if(typeof ENGINE_V==="undefined"||ENGINE_V>=22){ const Q=pbDraw.st, ab=p=>home?p:[1-p[0],1-p[1]], sA=home?0:1, sD=1-sA;
       const cur={}; att.forEach((p,i)=>cur[sA+"|"+i]=ab(p)); def.forEach((p,i)=>cur[sD+"|"+i]=ab(p));
       const dt=Q&&Q.d===d?el-Q.el:-1;
-      let lagM=0, nCl=0; if(dt>=0&&dt<400){ const lim=BB_RT?BB_VRUN*dt/Math.max(1,PB.ms)*spanOf(d)*60/28:BB_VMAX*dt/Math.max(1,PB.ms)*plan.tot; Object.keys(cur).forEach(k=>{ const o=Q.pos[k]; if(!o)return; const q=cur[k], dx=(q[0]-o[0])*28, dy=(q[1]-o[1])*15, m=Math.hypot(dx,dy), L2=lim*28;
+      let lagM=0, nCl=0; if(dt>=0&&dt<400){ const lim=BB_RT?bbVrun()*dt/Math.max(1,PB.ms)*spanOf(d)*60/28:BB_VMAX*dt/Math.max(1,PB.ms)*plan.tot; Object.keys(cur).forEach(k=>{ const o=Q.pos[k]; if(!o)return; const q=cur[k], dx=(q[0]-o[0])*28, dy=(q[1]-o[1])*15, m=Math.hypot(dx,dy), L2=lim*28;
         if(m>L2&&m>0){ cur[k]=[o[0]+dx*L2/m/28,o[1]+dy*L2/m/15]; nCl++; lagM+=m-L2 } });
         const back=p=>home?p:[1-p[0],1-p[1]]; att=att.map((p,i)=>back(cur[sA+"|"+i])); def=def.map((p,i)=>back(cur[sD+"|"+i]));
         if(held&&holder>=0&&att[holder])ball=[att[holder][0]-0.012,att[holder][1]] }
-      pbDraw.st={d,el,pos:cur}; pbDraw.pos={att:att.map(ab),def:def.map(ab),sA,ball:ab(ball),held,holder,nCl:typeof nCl==='number'?nCl:0,lagM:typeof lagM==='number'?lagM:0,upf:BB_RT?BB_VRUN*spanOf(d)*60/Math.max(1,PB.ms)/(BB_VMAX*28):plan.tot/Math.max(1,PB.ms)} }
+      pbDraw.st={d,el,pos:cur}; pbDraw.pos={att:att.map(ab),def:def.map(ab),sA,ball:ab(ball),held,holder,nCl:typeof nCl==='number'?nCl:0,lagM:typeof lagM==='number'?lagM:0,upf:BB_RT?bbVrun()*spanOf(d)*60/Math.max(1,PB.ms)/(BB_VMAX*28):plan.tot/Math.max(1,PB.ms)} }
     const ink=kits[home?0:1].fill, dink=kits[home?1:0].fill;
     const scr=att.map(p=>P(W,H,c,p[0],p[1])), crowd=(px,py)=>scr.some(q=>Math.abs(q[0]-px)<r*5&&Math.abs(q[1]-py)<r*2.6);
     def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]), q=dn[i]; hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",q?{num:q[0],sub:crowd(px,py)?"":q[1]}:null) });
@@ -5116,8 +5285,8 @@ const HL_SPORT=(function(){
     pbPatch(hs,as,clk);
     // round 111 (Ian: a play by play in every sport, synced): each trip once it's over, by name
     if(typeof hlFeedTick==="function")hlFeedTick(()=>{ const out=[]; plan.P.forEach((q2,j)=>{ if(q2.at+q2.w>T)return; const hm=q2.side===0, A=hm?NM.home:NM.away, Dn=hm?NM.away:NM.home, tm=hm?g.home:g.away, ot=hm?g.away:g.home, nm=k=>surname(A[k])||tm, dm=k=>surname(Dn[k])||ot;
-      const bits=q2.acts.map(a=>a.t==="to"?`${nm(a.who)} turns it over, ${dm(a.st)} with the steal`:a.t==="ft"?`${nm(a.who)} ${a.m} of ${a.n} at the line`:a.t==="make"?(a.three?`${nm(a.who)} from three`:a.and1?`${nm(a.who)} scores and one`:`${nm(a.who)} scores`)
-        :`${nm(a.who)} misses${a.three?" from three":""}, ${a.reb==="off"?nm(a.rb)+" offensive board":dm(a.rb)+" rebound"}`);
+      const bits=q2.acts.map(a=>a.t==="to"?(a.ns?`${nm(a.who)} turns it over`:`${nm(a.who)} turns it over, ${dm(a.st)} with the steal`):a.t==="ft"?`${nm(a.who)} ${a.m} of ${a.n} at the line`:a.t==="make"?(a.three?`${nm(a.who)} from three`:a.and1?`${nm(a.who)} scores and one`:`${nm(a.who)} scores`)
+        :`${nm(a.who)} misses${a.three?" from three":""}, ${a.tr?(a.reb==="off"?"they keep it":"their ball"):a.reb==="off"?nm(a.rb)+" offensive board":dm(a.rb)+" rebound"}`);
       if(!bits.length)return; out.push({k:d.seg+"|b"+j,m:clockAt(d.seg,(q2.at+q2.w)/plan.tot),team:tm,text:(q2.trans?"On the break: ":"")+bits.join("; "),big:q2.acts.some(a=>a.t==="make"&&a.three)?"three":null}) }); return out });
     // the crowd, once a basket: your side's three, or a basket that takes the lead
     { const L0=pbDraw._sc; pbDraw._sc={d:d,h:hs,a:as};
@@ -5160,10 +5329,10 @@ const HL_SPORT=(function(){
   const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>({nm:r.nm,line:line(r)})).filter(r=>r.line) }); return T };
   function liveStats(L){ const g=L.g, rows={}, sur=n=>n?String(n).split(" ").slice(-1)[0]:"?";
     const add=(tm,sl,k,v)=>{ if(sl==null||sl<0)return; const key=tm+"|"+sl, R=(SEA.roster&&SEA.roster[tm])||[]; (rows[key]=rows[key]||{tm,nm:sur(R[sl]&&R[sl].n),pts:0,reb:0,stl:0,tpm:0})[k]+=v };
-    const one=(d,Tl)=>{ if(!d||!Array.isArray(d.pl)||!d.pl.length)return; const plan=pbPlan(d), five={0:onFloor(g.home,"f",d.seg,!!(d.bn&&d.bn.home),-1,"",bbOff(d,"home",g.home)),1:onFloor(g.away,"f",d.seg,!!(d.bn&&d.bn.away),-1,"",bbOff(d,"away",g.away))};
-      plan.P.forEach(q=>{ if(Tl!=null&&q.at+q.w>Tl)return; const A=q.side, tA=A?g.away:g.home, tD=A?g.home:g.away, fa=five[A], fd=five[1-A];
+    const one=(d,Tl)=>{ if(!d||!Array.isArray(d.pl)||!d.pl.length)return; const plan=pbPlan(d);
+      plan.P.forEach((q,pi)=>{ if(Tl!=null&&q.at+q.w>Tl)return; const A=q.side, tA=A?g.away:g.home, tD=A?g.home:g.away, fa=pbFive(tA,d,A,pi), fd=pbFive(tD,d,1-A,pi);
         q.acts.forEach(a=>{ if(a.t==="make"){ add(tA,fa[a.who],"pts",a.pts+(a.and1&&a.ftm?1:0)); if(a.three)add(tA,fa[a.who],"tpm",1) } else if(a.t==="ft")add(tA,fa[a.who],"pts",a.m);
-          else if(a.t==="miss"){ if(a.reb==="off")add(tA,fa[a.rb],"reb",1); else add(tD,fd[a.rb],"reb",1) } else if(a.t==="to")add(tD,fd[a.st],"stl",1) }) }) };
+          else if(a.t==="miss"){ if(a.tr){} else if(a.reb==="off")add(tA,fa[a.rb],"reb",1); else add(tD,fd[a.rb],"reb",1) } else if(a.t==="to"&&!a.ns)add(tD,fd[a.st],"stl",1) }) }) };
     (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>one(d,null));
     const P=L.pb; if(P&&P.d&&!L.done&&Array.isArray(P.d.pl)){ const el=P.frozen!=null?P.frozen:Date.now()-P.at; one(P.d,Math.min(1,el/Math.max(1,P.ms))*pbPlan(P.d).tot) }
     const TT={}; [g.home,g.away].forEach(tm=>{ const R=Object.values(rows).filter(r=>r.tm===tm), s=k=>R.reduce((t,r)=>t+(r[k]||0),0); TT[tm]=[["Points",s("pts")],["Rebounds",s("reb")],["Steals",s("stl")],["Threes made",s("tpm")]] });   // round 121: team totals
@@ -7404,7 +7573,12 @@ function attrFix(v,W,K,r){
 function attrGen(u,p){
   const g=attrGrp(p), K=attrKeys(g); if(!K.length)return null;
   const W=ATTRS.w[g], M=(ATTRS.lean&&ATTRS.lean[g])||{}, sd=attrScale().s*ATTR_SPREAD, R=attrRng(u,p,g);
-  let d=K.map(k=>R.gauss(M[k]||0,sd)); const mean=K.reduce((s,k,j)=>s+W[k]*d[j],0);
+  // round 134: a sport whose 24 fold into families (ATTRS.fam, football's engine 43) draws each family's members
+  // together (a shared part, ATTRS.famR of the variance): a deep passer is mostly an accurate one, and a team leans as
+  // much as it did on its ten (drawn alone, three members weighed to 0.6 of the old spread). No sport else draws so.
+  const FM=ATTRS.fam||null, rho=FM?(ATTRS.famR||0.75):0, fz={};
+  let d=FM?K.map(k=>{ const f=FM[k]||k; if(fz[f]==null)fz[f]=R.gauss(0,1); return (M[k]||0)+sd*(Math.sqrt(rho)*fz[f]+Math.sqrt(1-rho)*R.gauss(0,1)) })
+    :K.map(k=>R.gauss(M[k]||0,sd)); const mean=K.reduce((s,k,j)=>s+W[k]*d[j],0);
   d=d.map(x=>x-mean);                            // a shape leans; it doesn't add to the rating
   return attrFix(K.map((k,j)=>Math.max(1,Math.round(p.r+d[j]))),W,K,p.r) }
 /* how a summer's change lands, by age: share of a gain, share of a loss */
@@ -7464,6 +7638,15 @@ const ATTR_SHOW={cfb:{m:54.2,s:15.1}, nfl:{m:61.4,s:9.2}, ncaab:{m:54.8,s:15.5},
 function attrShow(v){ const A=ATTR_SHOW[LEAGUE.id];
   if(!ATTR_SHOW_ON||!A){ const S=attrScale(); return Math.max(1,Math.min(20,Math.round(11+(v-S.m)/S.s*3))) }
   return Math.max(1,Math.min(20,Math.round(10.5+9.5*Math.tanh((v-A.m)/(A.s*ATTR_TAIL))))) }
+/* round 135 (engine 43, 24 attributes): a star's grid read 19-20 in everything (a Premier League full-back of 94: Finishing 19,
+   Long shots 19), the scale's tail flat at the top and every attribute drawn about his rating. Shown now as the man's level
+   (his rating on the league's scale, to 18.5), his lean on each (an ATTR_SPREAD is 3.2 points) and how much it is his
+   position's job (the pips: up to 4 lower for one that counts least), so an elite full-back reads Tackling 18, Finishing 12.
+   Display only: every engine reads the rating scale. Older careers as before. */
+function attrShowP(p,k,v){ if(!(typeof ENGINE_V!=="undefined"&&ENGINE_V>=43)||!p||v==null)return attrShow(v);
+  const A=ATTR_SHOW[LEAGUE.id]||attrScale(), g=attrGrp(p), W=(ATTRS.w&&ATTRS.w[g])||{}, ws=Object.keys(W).map(x=>W[x]), mx=ws.length?Math.max(...ws):0;
+  const B=10.5+8*Math.tanh((p.r-A.m)/(A.s*ATTR_TAIL)), z=(v-p.r)/(attrScale().s*ATTR_SPREAD), rel=mx>0?Math.min(1,(W[k]||0)/mx):1;
+  return Math.max(1,Math.min(20,Math.round(B+3.2*z-4*(1-Math.sqrt(rel))))) }
 /* the role: the attribute he leans on most against his own rating (a label of his shape, not a mechanic) */
 function attrRole(p){ return attrRoleOf(p,attrOf(p)) }
 function attrRoleOf(p,A){ if(!A)return ""; const g=attrGrp(p), K=attrKeys(g);
@@ -7488,7 +7671,7 @@ function attrGridHTML(p){
   const A=attrOf(p); if(!A)return ""; const g=attrGrp(p), K=attrKeys(g), W=ATTRS.w[g], was=Array.isArray(p.ap)&&p.ap.length===K.length?p.ap:null;
   const mx=Math.max(...K.map(k=>W[k])), byW=K.slice().sort((x,y)=>W[y]-W[x]);
   const pipWord=["","counts less toward his rating","counts more toward his rating","counts most toward his rating"];
-  const cell=(k,j)=>{ const v=attrShow(A[k]), d=was?v-attrShow(was[j]):0, n=attrPips(W[k],mx);
+  const cell=(k,j)=>{ const v=attrShowP(p,k,A[k]), d=was?v-attrShowP(p,k,was[j]):0, n=attrPips(W[k],mx);
     return `<div class="attr" title="${esc(ATTRS.desc[k]||"")}"><div class="attrn"><span class="attrw" title="${pipWord[n]}" aria-label="${pipWord[n]}">${"<i class=on></i>".repeat(n)}${"<i></i>".repeat(3-n)}</span>${n===3?`<b>${esc(ATTRS.name[k])}</b>`:esc(ATTRS.name[k])}<small>${esc(ATTRS.desc[k]||"")}</small></div>
       <div class="attrbar" aria-hidden="true"><i style="width:${v*5}%;background:${attrColor(v)}"></i></div>
       <div class="attrv">${d>0?`<span style="color:var(--turf)">&#9650;${d}</span>`:d<0?`<span style="color:var(--flag)">&#9660;${-d}</span>`:""}<b style="color:${attrColor(v)}">${v}</b></div></div>` };
@@ -9005,8 +9188,11 @@ const LWHIDE=`<button class="lwtog" data-livewp="false" aria-label="Hide the win
    basketball); the gap between the teams is what makes it high, so the line says so. */
 /* round 107: the bar follows the score as the page patches it in place during a stretch (Grokbot: OT 2:16, down 107-114,
    "Orlando: 53% to win": the bar was drawn at the start of the stretch, level, and the score moved under it) */
-let lwLast=0;
-function lwRefresh(){ try{ if(typeof document==="undefined"||Date.now()-lwLast<250)return; lwLast=Date.now(); const e=document.querySelector(".livewp"); if(!e)return;
+let lwLast=0, lwKey="";
+// round 135: at once when the score shown moves (held to four a second otherwise, it read 47% down four in overtime for a
+// quarter of a second at Very fast: test/ot-wp.js)
+function lwRefresh(){ try{ if(typeof document==="undefined")return; const d=live&&live.drives&&live.drives[live.drives.length-1], k=live?JSON.stringify([live.hold&&[live.hold.h,live.hold.a,live.hold.n],d?liveScore(d):null,live.drives.length]):"";
+  if(Date.now()-lwLast<250&&k===lwKey)return; lwLast=Date.now(); lwKey=k; const e=document.querySelector(".livewp"); if(!e)return;
   const h=liveWPHTML(false); if(!h)return; const t=document.createElement("div"); t.innerHTML=h; const n=t.firstElementChild; if(n&&n.outerHTML!==e.outerHTML)e.replaceWith(n) }catch(x){} }
 function liveWPHTML(onCall){
   if(!LIVE_WP_ON||!live||(live.ask&&!onCall)||live.done||live.h2h||!live.drives||!live.drives.length)return "";
@@ -10129,10 +10315,10 @@ function hlMount(){
   // round 102: the whole surface above the action bar on a laptop (at 1280x800 the bar hid a quarter of baseball's field,
   // home plate and the batter, and soccer's near touchline): a surface too tall for the room left is drawn narrower, centred
   let W=Math.max(240,Math.round(box.clientWidth||320)); const dpr=Math.min(2,window.devicePixelRatio||1);
-  try{ const bar=document.querySelector(".actionbar"), big=box.classList&&box.classList.contains("big"), top=box.getBoundingClientRect().top+(window.scrollY||0), room=(window.innerHeight||0)-(bar?bar.offsetHeight:0)-(big?10:top)-6;
+  try{ const bar=document.querySelector(".actionbar"), big=box.classList&&box.classList.contains("big"), top=box.getBoundingClientRect().top+(window.scrollY||0), mbH=big?(()=>{ const m=document.getElementById("minibar"); return m&&m.offsetHeight>0?m.offsetHeight:30 })():0, room=(window.innerHeight||0)-(bar?bar.offsetHeight:0)-(big?10+mbH:top)-6;   // round 135: and the score strip that shows once the page has scrolled (it covered the field's top 30 px, its own score bug with it)
     if(room>0&&W*HL_SPORT.aspect>room)W=Math.max(Math.round(W*0.4),Math.floor(room/HL_SPORT.aspect));
     // round 111: the full match's surface as big as the window allows (its own bug carries the score and the clock); the page scrolls to it once a game, and again after each call (the call screen reflows the page: the field sat 34 px under the bar after one)
-    if(big&&HL.bigFor!==live&&top>8&&(live.pb||HL.cur)){ HL.bigFor=live; try{ window.scrollTo(0,Math.max(0,top-6)) }catch(e){} } }catch(e){}
+    if(big&&HL.bigFor!==live&&top>8&&(live.pb||HL.cur)){ HL.bigFor=live; try{ window.scrollTo(0,Math.max(0,top-6-mbH)) }catch(e){} } }catch(e){}
   const H=Math.round(W*HL_SPORT.aspect);
   if(HL.cv.width!==W*dpr||HL.cv.height!==H*dpr){ HL.cv.width=W*dpr; HL.cv.height=H*dpr; HL.cv.style.width=W+"px"; HL.cv.style.height=H+"px"; HL.cv.style.display="block"; HL.cv.style.margin="0 auto" }
   if(!HL.cur)hlDraw(null,0);
@@ -12404,7 +12590,7 @@ function rebuild(){
   plan=(!S.coaches||S.coaches.length<2)&&S.planNow?S.planNow:"balanced";   // the gameplan you last chose
   carFix(S.uStart); U=snap(S.uStart);
   syncConf(U);
-  attrSync(U);   // round 87: a career from before attributes gets them now, from its players as they are (no draws)
+  atEngine(U.engV,()=>attrSync(U));   // round 87: a career from before attributes gets them now, from its players as they are (no draws)
   NAMES.forEach(t=>distinctStaff(U,t)); distinctLeague(U);   // saves from before names were kept distinct
   U.userTeam=S.myTeam;
   if(S.schedLock&&S.schedLock.year===U.year)U.schedLock=S.schedLock;
@@ -12753,7 +12939,7 @@ function newDynasty(team,seed,coachName,roster){
   NAT_ENG=u.engV; distinctLeague(u); distinctNewcomers(u,new Set()); NAT_ENG=0;   // college: one first name and one surname a roster (core 21_names); round 115: names by origin on the career's engine
   u.schedV=4;                                            // a schedule drawn the same way every time (schedOrder); 3: round 71's spreads; 4: round 79, no back-to-back sets (baseball)
   u.engV=ENGINE_NOW;                                     // round 71: new careers on the current engine
-  attrSync(u);                                           // round 87: every player's attributes (core 93_attrs)
+  atEngine(u.engV,()=>attrSync(u));                      // round 87: every player's attributes (core 93_attrs); round 130: on the career's engine (soccer's engine 43 carries its own set)
   S.uStart=snap(u); S.origProgram=snap(u.program);
   S.seasonSeed=(seed*2654435761)>>>0 % 2147483647;
   rebuild(); S.expNow=expectations(); skipOffDaysNow(); save(); view="team"; render();
