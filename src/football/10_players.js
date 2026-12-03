@@ -320,7 +320,7 @@ function teamLines44(rng,c){
       const base=[12.8,11.6,10.8,11.0,7.8], wy=M.map((p,j)=>p&&rec[j]?rec[j]*Math.max(4,(base[j]+(p.r-58)/22*2.2+rng.gauss(0,1.5))*fbLean(p,fbK("spd",["sep","spd"]))):0), T=wy.reduce((t,x)=>t+x,0);
       const yd=wy.map(v=>T>0?Math.floor(Q0.pyd*v/T):0); let top=wy.indexOf(Math.max(...wy)); if(top>=0&&T>0)yd[top]+=Q0.pyd-yd.reduce((t,x)=>t+x,0);
       // a man's touchdowns are inside his yards (round 107), and 2 a catch for the rest; the passer's then come to theirs
-      M.forEach((p,j)=>{ if(!p||!rec[j])return; const o=ln(p), need=(tdY.get(p)||0)+2*Math.max(0,rec[j]-(o.ctd||0)); o.rec=rec[j]; o.cyd=Math.max(yd[j],need) });
+      M.forEach((p,j)=>{ if(!p)return; const o=ln(p); if(!rec[j]){ if(o.rec!=null){ o.rec=0; o.cyd=0 } return } const need=(tdY.get(p)||0)+2*Math.max(0,rec[j]-(o.ctd||0)); o.rec=rec[j]; o.cyd=Math.max(yd[j],need) });   // (a starter's drawn catches are the split's)
       const all=M.reduce((t,p,j)=>t+(p&&rec[j]?ln(p).cyd:0),0); if(all>Q0.pyd)Q0.pyd=all }
     else fbTgtMen(V).forEach(p=>{ if(p&&ln(p).ctd){ const o=ln(p); o.rec=o.ctd; o.cyd=tdY.get(p)||0 } });
     [V[1],bkOf(1),slot[0]&&slot[0].pl].forEach(p=>{ if(!p||!tdR.has(p))return; const o=ln(p); if(o.ryd<tdR.get(p))o.ryd=tdR.get(p) }) }
