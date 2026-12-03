@@ -21,7 +21,9 @@ const HL_SPORT=(function(){
      three-on-three, Instinct: "announced three-on-three while still drawing five skaters") a defenceman and the sixth */
   const HK_OUT=[new Set(),new Set([5]),new Set([2,5])], hpOut=n=>HK_OUT[Math.max(0,Math.min(2,+n||0))];
   // overtime: three a side (four on a power play, as the NHL plays it); engine 21
-  const hkOT=d=>!!(d&&!d.so&&typeof SEGS!=="undefined"&&d.seg>=SEGS&&(typeof ENGINE_V==="undefined"||ENGINE_V>=21));
+  // round 135: a game that went to a shootout too (its overtime stretch carries the shootout, d.so: its five minutes were
+  // drawn five a side; hk-ot's seed 7)
+  const hkOT=d=>!!(d&&typeof SEGS!=="undefined"&&d.seg>=SEGS&&(typeof ENGINE_V==="undefined"||ENGINE_V>=21));
   function hkShort(L,side,m){ for(const x of (L.drives||[]))for(const e of (x.ev||[])){ if(e.k!=="pen"||e.side!==side)continue; const w=hkPPWin(x,e); if(m>=w[0]&&m<w[1])return e } return null }
   function hkOffender(team,e){ const n=hkSkater(team,e.u||0), R=(SEA.roster&&SEA.roster[team])||[]; return R.findIndex(p=>p&&p.n===n) }
   function clips(L,d,mode){
