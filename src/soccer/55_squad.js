@@ -262,6 +262,8 @@ function scMinutes30(d0,drives,sd,len){ const on0=d0.xi0[sd], M={}, sg={};
   on0.forEach((J,u)=>J.forEach(j=>{ const out=sg[j]; M[j]={u:u,from:0,to:out!=null?Math.min(len,out*5):len,start:1} }));
   Object.keys(sg).filter(k=>k[0]==="+").forEach(k=>{ const j=+k.slice(1), s=sg[k]; if(M[j])return; const u=j%POS.length, o=sg[j];
     M[j]={u:u,from:Math.min(len,s*5),to:o!=null&&o>=s?Math.min(len,o*5):len,start:0} });
+  // engine 44 (round 136): a man sent off plays to his card, not the whistle
+  if(typeof scV44==="function"&&scV44())drives.forEach(d=>((d&&d.ev)||[]).forEach(e=>{ const x=e.k==="red"&&e.side===sd&&e.j!=null?M[e.j]:null; if(x)x.to=Math.max(x.from,Math.min(x.to,e.m)) }));
   return M }
 /* ---- round 121: the team page, as Football Manager has it (Ian: "a beautiful team page where you can adjust all these
    things and set tactics; you can pause in game to go to it") ----

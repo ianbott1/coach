@@ -121,7 +121,8 @@ function scLines26(rng,c,d0){
   const ga=ev.filter(e=>e.side===o).length, reg=ev.filter(e=>e.side===o&&e.m<=90).length, cs=ga===0?1:0;
   // a clean sheet to a defender who played an hour of it (the fantasy games' rule); the keeper's whole
   const out=on.map(x=>{ const l=L.get(x.p.n); if(x.P==="CB"||x.P==="FB")l.cs=cs&&x.min>=60?1:0; return {pl:x.p,pos:POS[x.i%POS.length].p,line:l} });
-  const gk=men.find(x=>x.P==="GK"); if(gk)out.push({pl:gk.p,pos:"GK",line:{sv:st?Math.max(0,st[o][1]-reg):0,ga:ga,cs:cs,min:gk.min}});
+  // engine 44: his saves the shots on target he faced less the goals he let in, extra time's too (its stretch keeps them now)
+  const gk=men.find(x=>x.P==="GK"); if(gk)out.push({pl:gk.p,pos:"GK",line:{sv:st?Math.max(0,st[o][1]-(typeof scV44==="function"&&scV44()?ga:reg)):0,ga:ga,cs:cs,min:gk.min}});
   return out;
 }
 function teamLines(rng,c){

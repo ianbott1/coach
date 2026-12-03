@@ -364,6 +364,13 @@ const SC43K={make:{pas:1,vis:1,fto:1,dri:1,pac:0.6,crs:1,str:0.4,cmp:0.4,set:1,d
   shot:{fin:1,lsh:1,hed:0.5,cmp:0.6}, keep:{ref:1,han:1,ooo:1,cmd:0.5,pos:1},
   pw:{pas:"pas",vis:"pas",fto:"pas",dri:"pac",pac:"pac",tck:"tck",mrk:"tck",str:"tck",pos:"pos",ant:"pos"}};
 const SC43_E=k=>(typeof process!=="undefined"&&process.env&&process.env[k]);
+/* engine 44 (round 136): one ledger (Muse: the live panel counted every shot a keeper faced as a save; a man sent off came
+   back on as a change and kept his ninety minutes). The man sent off goes on his unit's list of men gone off (no change
+   brings him back, the team page lists him nowhere), his minutes stop at the card (55_squad scMinutes30), extra time keeps
+   its shots and saves on its stretch (d.st), and a keeper's saves are the shots on target he faced less the goals he let
+   in, the same in the live panel, the box and the season. And keepers carry about 20 attributes (10_players ATTRS.w44). */
+const SC44_V=44;
+function scV44(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=SC44_V }
 const SC43C=Object.assign({make:0.25,mark:0.25,shot:0.15,keep:0.15,agg:0.035,g:1}, SC43_E("SC43C")?JSON.parse(SC43_E("SC43C")):{});
 // what a side's men score on average this stretch (the contests are against it, so the team terms keep the totals):
 // the make and mark scores of the men on (outfield), the shooters' (as chosen: by unit share and finishing lean, the
@@ -536,6 +543,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     S:{home:side0(), away:side0()}};
   st.gap=gap;
   const other=s=>s==="home"?"away":"home";
+    if(scV44()&&X.off&&X.off[K.bu]&&X.off[K.bu].indexOf(j)<0)X.off[K.bu].push(j);   // engine 44: and none brings him back on (he had stayed on the bench list)
   const lead=side=>side==="home"?st.h-st.a:st.a-st.h;
   // engine 12 (round 89): the shapes. Chances made and allowed; goals from them; legs
   const SH=scV12()&&ctx.sh&&ctx.sh.home&&ctx.sh.away?ctx.sh:null;
@@ -784,6 +792,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     if(dp.k==="flank"&&(v==="left"||v==="right")){ const t=st.S[other(side)].weak, F=dp.flank||[0,0], near=Math.abs(F[0]-F[1])<=Math.max(1,0.12*(F[0]+F[1]));
       st.log.push({side:side,h:dp.h,k:"flank",pick:v,truth:t,right:v===t,unclear:near}) }
     if(dp.k==="flank"){ if(v==="left"||v==="right")X.aim=v; else aimIt(side); return }
+    if(chE&&scV44())dE.st={home:[st.S.home.sh,st.S.home.sot],away:[st.S.away.sh,st.S.away.sot]};   // engine 44: extra time's shots and saves in the box, as its goals and the men's shots are
     if(dp.k==="read"){ if(v&&COUNTERS[v]){ if(v!==X.ctr)X.prepd=false; X.ctr=v; X.ctrMine=true } else { const was=X.ctr; assistantRead(side,dp.stage); st.autoDid=X.ctr!==was&&COUNTERS[X.ctr]?"read them himself and switched to "+COUNTERS[X.ctr].l.split(":")[0].toLowerCase():"read them himself and left the setup as it was" } return }
     if(dp.k==="subs"){
       if(v==="wait"){ st.waitSub=st.waitSub||{}; st.waitSub[side]=true; return }
