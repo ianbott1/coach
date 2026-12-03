@@ -58,5 +58,5 @@ async function browserPart(){ const {chromium}=require('playwright'); const b=aw
     console.log(`  ${ok?'ok  ':'FAIL'} ${f} in a browser: ${C.n} samples, ${seen.size} scores; off the header: score bug ${C.bug}, live panel ${C.panel}, live box score ${C.box}, live stats ${C.calc}${ex.length?' ('+ex.join('; ')+')':''}${errs.length?' page error: '+errs[0]:''}`);
     if(!ok)bad++; await p.close() }
   await b.close() }
-(async()=>{ if(ONLY!=='browser')CASES.forEach(([f,t])=>nodePart(f,t)); if(ONLY!=='node')await browserPart();
+(async()=>{ const sT=global.setTimeout, cT=global.clearTimeout; if(ONLY!=='browser')CASES.forEach(([f,t])=>nodePart(f,t)); global.setTimeout=sT; global.clearTimeout=cT;   /* the harness stubs the timers (the browser's waits never ended) */ if(ONLY!=='node')await browserPart();
   console.log(bad?`MISMATCH ${bad}`:'MATCH basketball keeps one ledger: the live panel, the box score and the season line, and every score on the page'); process.exit(bad?1:0) })();
