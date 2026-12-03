@@ -608,6 +608,31 @@ Round 134: football bottom-up (engine 43, branch e42), college and pro.
   leader (4,147 here, band 4,300-5,700), pro live-stats (NaN men listed at the end), cfb-squad (Move up on the roster
   page), fb-full, fb-verdicts (needs a file argument).
 
+Round 135 (overnight Dec 2-3, before the testers' build): what a tester would see, and the fast tier's own failures.
+- Pro football's passing on 43: the NFL's volume (two more attempts a game, 0.4 more yards a completion: 33.6 and 10.7 in
+  2024); boxscores' passing leader 4,147 to 4,548 (band 4,300-5,700). Credit only (lines), no result moves.
+- Soccer's cup keeper on 43: the deputy plays a cup tie against a lower division within 22 of the first choice (cupGapK; at
+  10 the real Premier League's deputies never did): one start a season, boxscores passes.
+- The win chance redraws as soon as the score shown moves (it was held to four a second: down four in overtime it read 47%
+  for a quarter second at Very fast). ot-wp now finds an overtime game itself (it watched seed 31's, which no longer goes
+  to overtime) and passes.
+- Hockey's overtime drawn three-on-three in a game that goes on to a shootout too (its overtime stretch carries the
+  shootout, d.so, and hkOT skipped it: five minutes drawn five a side). hk-ot: 8 men in overtime frames.
+- Player pages (43): the 24 shown by the man's level (his rating on the league's scale, to 18.5), his lean on each (an
+  ATTR_SPREAD is 3.2 points) and how much it is his position's job (up to 4 lower for the least): a 94 Premier League
+  full-back read 19-20 in all 24, now Tackling 18, Pace 20, Finishing 14, Strength 11; a 60-homer catcher Power 19,
+  Framing 8. Display only (attrShowP); older careers as before. Baseball's starter line reads the same.
+- The full match scrolls the field below the score strip (it covered the field's top 30 px and its own score bug).
+- Tests brought up to the game they check: live-stats (T.__team counted as a side: NaN), cfb-squad (college's heading
+  reads "the squad"), plan-confirm (round 120's ask stays until answered; the test still expected it to lapse), trades (the
+  injury case traded a man from the two-for-two on; a man who played no games has no season to bank), attrs-bb (round
+  131's 24 attributes read as eight under a forced engine 11, every lean 0: my miss in round 131; at the career's engine,
+  the gain by weight, a centre's Finishing), hl-hurt (a kick's kicker shared a hurt tackle's surname).
+- Engine 41 and 42 fingerprints unchanged; 43's re-recorded for pro football (lines), soccer (the cup keeper) and baseball
+  (the screens' Stuff and Control).
+- Still failing, as on the published build: cfb-portal (Group of Six all-conference moved 47%, band 50-85%), polish's two
+  lines, fb-full, fb-verdicts (needs a file argument).
+
 Round 131: the full match's pace; basketball names on every possession (engine 43, branch e42).
 - Soccer's full match held men back in 13-17% of frames on most clubs' matches (engine 42 too). Broken down by kind
   (Arsenal's six-goal match): 93% shape men, not the ball's; a turnover swung every man from one shape to the other

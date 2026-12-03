@@ -1,5 +1,5 @@
 {
- "fp": "256c60ed0148dad4",
+ "fp": "ac5e9e114b7444c3",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -790,6 +790,11 @@
    "fp": "256c60ed0148dad4",
    "from": "59dbed8c5dc6d351",
    "note": "round 134: football's 24 attributes on engine 43 (families, leans, real shapes; scoring held, FB43G/FB43BR); engines 41 and 42 unchanged"
+  },
+  {
+   "fp": "ac5e9e114b7444c3",
+   "from": "256c60ed0148dad4",
+   "note": "round 135: pro football's passing volume on 43 (lines), soccer's cup keeper on 43, the screens' attributes shown by level, lean and job; engines 41 and 42 unchanged"
   }
  ],
  "result": {
@@ -801,10 +806,10 @@
     "champion": "Detroit",
     "rec": "3bcd91f2ac6d35b6",
     "poll": "5b0178acdfe62446",
-    "heis": "9ed3a9c55007f73f",
-    "history": "d220e7e530ae1378",
-    "universe": "33148256bb26a3e5",
-    "screens": "e53484596309861c"
+    "heis": "1892893fcb7db033",
+    "history": "3268f8c8a02c45d3",
+    "universe": "09ff09f6acdd2712",
+    "screens": "346a6c89e01352d6"
    },
    {
     "year": 2027,
@@ -813,10 +818,10 @@
     "champion": "Cincinnati",
     "rec": "b86acc48374444cd",
     "poll": "2a8fb6d582b351cd",
-    "heis": "e164f7edc47c16ec",
-    "history": "63f98a813365670e",
-    "universe": "dca5427357031f81",
-    "screens": "03b8ea822d24e8d1"
+    "heis": "7854e10ccc9753cd",
+    "history": "bd8b0e16238b6ddb",
+    "universe": "17d16c01b3d0b4e8",
+    "screens": "c0e2a68519947298"
    },
    {
     "year": 2028,
@@ -826,9 +831,9 @@
     "rec": "ddbbd809b94090de",
     "poll": "4e8ec0d173e51692",
     "heis": "7b2aa79f843b41dd",
-    "history": "f1672e8e9e837891",
-    "universe": "20e586adcee4a3b9",
-    "screens": "e9362cefa530f8e9"
+    "history": "2c52999e87744cc5",
+    "universe": "f3151ae9ace45e7f",
+    "screens": "5a7ab6d97be4125d"
    },
    {
     "year": 2029,
@@ -838,59 +843,59 @@
     "rec": "c1a821b150c1768b",
     "poll": "29106f90bfda6232",
     "heis": "b41e9c6d45712e63",
-    "history": "ae9b191a93153c48",
-    "universe": "c615d9ff11e90805",
-    "screens": "406daea2e4422437"
+    "history": "b27ed01beca67bb0",
+    "universe": "e4b1bf7602bf3048",
+    "screens": "7d926858753bf156"
    }
   ],
   "Tennessee#2024": [
    {
     "year": 2026,
-    "games": "b1ef0ecd35b8e779",
+    "games": "65cf192f847854de",
     "post": "6b9728a776127417",
     "champion": "San Francisco",
     "rec": "f863df814eb5951c",
     "poll": "c420a3091ea7cee8",
-    "heis": "9324a57749077cef",
-    "history": "1761334ee12ced62",
-    "universe": "bd641b53ea8188b7",
-    "screens": "78b378c5de451ec4"
+    "heis": "7d580df3e83fed6a",
+    "history": "39f1c5e913e00c51",
+    "universe": "95d183bdce68bfa9",
+    "screens": "3933025f684187a4"
    },
    {
     "year": 2027,
-    "games": "c10c3da4c1be69c4",
-    "post": "0e145834d378efa7",
-    "champion": "Cincinnati",
-    "rec": "7b76a076ef5d994b",
-    "poll": "c156210b7ac1333e",
-    "heis": "cea6c6b05ace837e",
-    "history": "fd565bb0fed2e79b",
-    "universe": "a4cb4da51d904d43",
-    "screens": "8b037ded87c22fdd"
+    "games": "14ed4c811e1433ca",
+    "post": "f4a4b634b1a4e7aa",
+    "champion": "Detroit",
+    "rec": "a6a19cfd396bb933",
+    "poll": "ea2db6e065b6cff8",
+    "heis": "7a6f4e66ae3ceaf2",
+    "history": "af8fcf07c1702e52",
+    "universe": "c40f9ae3ac23c334",
+    "screens": "2ee18f5c5aad44ec"
    },
    {
     "year": 2028,
-    "games": "38277a052f22367c",
-    "post": "b86f38cdfc8654a1",
-    "champion": "Houston",
-    "rec": "dc012876b5cd0ada",
-    "poll": "21022f11ee92c774",
-    "heis": "3f2f92c1f727b72b",
-    "history": "b7532f8f32050b81",
-    "universe": "b8e133ae24597d88",
-    "screens": "1f5259e26e1d322d"
+    "games": "a2fea2470dfe82e4",
+    "post": "3bd5e0d0fbdfbdb9",
+    "champion": "San Francisco",
+    "rec": "e1bb2ed7824c98f6",
+    "poll": "e5daa72cf801a082",
+    "heis": "19029e2d071a1567",
+    "history": "1e52a7e5f31e99cf",
+    "universe": "787d2acfae6b4d72",
+    "screens": "c0e75a25b9f16ae1"
    },
    {
     "year": 2029,
-    "games": "58f97998ad49a297",
-    "post": "bf8d05ddd8fd23c2",
-    "champion": "Arizona",
-    "rec": "ceb2f8a19b5e034f",
-    "poll": "fef8570d4e8d221e",
-    "heis": "b8a0b452d07b1934",
-    "history": "265a4ab663d636a0",
-    "universe": "dda0d1b678a0a123",
-    "screens": "98aef6aec2982e08"
+    "games": "29d395aa30276cc5",
+    "post": "b6ad3ffbf297b9d1",
+    "champion": "Philadelphia",
+    "rec": "33e37d9dcf5aebd2",
+    "poll": "dac052f6bac117fb",
+    "heis": "9ac5a367935232e6",
+    "history": "d71a005b8005d02c",
+    "universe": "88a531afc20e25eb",
+    "screens": "2c5debde1bb5d784"
    }
   ],
   "Detroit#777": [
@@ -901,10 +906,10 @@
     "champion": "Houston",
     "rec": "b5ac113b0937a412",
     "poll": "99f938fdb726f355",
-    "heis": "7bb12c670457ae12",
-    "history": "6d35fef43c071ec7",
-    "universe": "06567fe88555b086",
-    "screens": "b193bd985c90e857"
+    "heis": "9e0a81c418e04679",
+    "history": "674575d9a615c0ac",
+    "universe": "d154a6dbb2e156c6",
+    "screens": "f61738aed5b4c354"
    },
    {
     "year": 2027,
@@ -913,22 +918,22 @@
     "champion": "Seattle",
     "rec": "8dc3f9befc58423b",
     "poll": "8e5b50142d34543c",
-    "heis": "e41388865e9aa0e0",
-    "history": "3472593cbbb333be",
-    "universe": "e044b0eb7ad5c9ad",
-    "screens": "30a523539a6af10c"
+    "heis": "07aacbdf3917b593",
+    "history": "df9975babbc052a6",
+    "universe": "8ee0c043642e3551",
+    "screens": "18969cd58bd27338"
    },
    {
     "year": 2028,
-    "games": "2d114fbd29c88bdd",
-    "post": "b405f813bdb7266e",
-    "champion": "LA Chargers",
-    "rec": "07c3ef2d2de9a5a6",
-    "poll": "82727d5c5bfd1a49",
-    "heis": "cfac40c410bb8c8f",
-    "history": "c3c5c2276c2dfe1e",
-    "universe": "1c6a9e86f1dcc1d0",
-    "screens": "a781870e35c367e9"
+    "games": "b2f73eabee09d299",
+    "post": "655d7e5e291bad82",
+    "champion": "San Francisco",
+    "rec": "8303ca44102f8b10",
+    "poll": "6f7c489849cc9680",
+    "heis": "d9584021e862d84f",
+    "history": "188b86b3050b8385",
+    "universe": "832b350a72cbb229",
+    "screens": "0f991ac2440c3b91"
    }
   ],
   "NY Giants#31337": [
@@ -939,10 +944,10 @@
     "champion": "Cincinnati",
     "rec": "393ced3ff6b7361e",
     "poll": "265341286ac9b29a",
-    "heis": "4ac7b4d6824b3f1c",
-    "history": "210275fc82e28c13",
-    "universe": "fdd4d9b3aab8f618",
-    "screens": "d08937a719f58304"
+    "heis": "8799a90327728c47",
+    "history": "d4307320cb9a7b89",
+    "universe": "3985c71ffe9afe5e",
+    "screens": "a43beec10da0957a"
    },
    {
     "year": 2027,
@@ -952,9 +957,9 @@
     "rec": "cc38f5c4ceb58b17",
     "poll": "8f181c2928d28db3",
     "heis": "0eccd9834f04d2c9",
-    "history": "feca7c557e1b7822",
-    "universe": "4702f73989a2b7d1",
-    "screens": "90d494d538b2b561"
+    "history": "df1f879a1e1165bc",
+    "universe": "5852b55d925cfe01",
+    "screens": "42b1283ed0d1c8ef"
    },
    {
     "year": 2028,
@@ -963,10 +968,10 @@
     "champion": "Miami",
     "rec": "7161e074c41e0771",
     "poll": "f8951036826c9837",
-    "heis": "a9e03d04507d72a6",
-    "history": "f419d98fdf103f15",
-    "universe": "7ccf20de0d95c718",
-    "screens": "a3a9767264fdabd1"
+    "heis": "cfca6e3fff084100",
+    "history": "a59fe475c8828e9a",
+    "universe": "0c3c6bf5c45c79e6",
+    "screens": "b0dacd2a1825efa5"
    }
   ],
   "schedules#60": [

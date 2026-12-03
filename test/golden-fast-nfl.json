@@ -1,5 +1,5 @@
 {
- "fp": "f4365c82cf2a9d37",
+ "fp": "a8ba45bd338821e0",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -250,6 +250,11 @@
    "fp": "f4365c82cf2a9d37",
    "from": "ddb8b295457210f7",
    "note": "round 134: football's 24 attributes on engine 43 (families, leans, real shapes; scoring held, FB43G/FB43BR); engines 41 and 42 unchanged"
+  },
+  {
+   "fp": "a8ba45bd338821e0",
+   "from": "f4365c82cf2a9d37",
+   "note": "round 135: pro football's passing volume on 43 (lines), soccer's cup keeper on 43, the screens' attributes shown by level, lean and job; engines 41 and 42 unchanged"
   }
  ],
  "result": {
@@ -261,10 +266,10 @@
     "champion": "Detroit",
     "rec": "3bcd91f2ac6d35b6",
     "poll": "5b0178acdfe62446",
-    "heis": "9ed3a9c55007f73f",
-    "history": "d220e7e530ae1378",
-    "universe": "33148256bb26a3e5",
-    "screens": "e53484596309861c"
+    "heis": "1892893fcb7db033",
+    "history": "3268f8c8a02c45d3",
+    "universe": "09ff09f6acdd2712",
+    "screens": "346a6c89e01352d6"
    }
   ]
  }

@@ -1,5 +1,5 @@
 {
- "fp": "05c28b908db1d50c",
+ "fp": "7d8753f5b7e5c22d",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -400,6 +400,11 @@
    "fp": "05c28b908db1d50c",
    "from": "b0c7c5c957067f53",
    "note": "round 133: baseball's 24 attributes on engine 43 (families, real shapes, third time through 0.015); engines 41 and 42 unchanged"
+  },
+  {
+   "fp": "7d8753f5b7e5c22d",
+   "from": "05c28b908db1d50c",
+   "note": "round 135: pro football's passing volume on 43 (lines), soccer's cup keeper on 43, the screens' attributes shown by level, lean and job; engines 41 and 42 unchanged"
   }
  ],
  "result": {
@@ -414,7 +419,7 @@
     "heis": "789e6222e45c923a",
     "history": "7b0dfaf8611360c7",
     "universe": "2c8650a066f86bba",
-    "screens": "cec37d17682fb4f6"
+    "screens": "ef75a524cea52635"
    },
    {
     "year": 2027,
@@ -426,7 +431,7 @@
     "heis": "c99e80ddbf138195",
     "history": "45fe59f301aa61a1",
     "universe": "f9670f7bb048aac4",
-    "screens": "a123862b8ef47624"
+    "screens": "95c8b389a9744756"
    }
   ],
   "Colorado#777": [
@@ -440,7 +445,7 @@
     "heis": "764d48c1aab9596a",
     "history": "bcf7ddb5ba94c476",
     "universe": "2a21ad40d486e50a",
-    "screens": "7b3da229fcc2fd30"
+    "screens": "aa164baa4177d3ce"
    },
    {
     "year": 2027,
@@ -452,7 +457,7 @@
     "heis": "9931d8a897423c11",
     "history": "55c6121849132778",
     "universe": "d44dc9d38d182a87",
-    "screens": "ef73773765ed28d5"
+    "screens": "5e0b0cfa073327cd"
    }
   ],
   "schedules#60": [

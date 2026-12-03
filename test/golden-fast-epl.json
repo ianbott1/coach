@@ -1,5 +1,5 @@
 {
- "fp": "089c9ed9bdd4b152",
+ "fp": "e775a04e0438851d",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -255,21 +255,26 @@
    "fp": "089c9ed9bdd4b152",
    "from": "d34f7027a3c90a1b",
    "note": "engine 43 (round 130): soccer chains carry the man sent off, fouls, corners, offsides and named bookings; 24 attributes folded into the team terms, contests decide who; real Premier League shapes from FPL; the other six move with the engine number only (short goldens match at ENGINE_NOW=42)"
+  },
+  {
+   "fp": "e775a04e0438851d",
+   "from": "089c9ed9bdd4b152",
+   "note": "round 135: pro football's passing volume on 43 (lines), soccer's cup keeper on 43, the screens' attributes shown by level, lean and job; engines 41 and 42 unchanged"
   }
  ],
  "result": {
   "Arsenal#1": [
    {
     "year": 2026,
-    "games": "9241983b3f614083",
-    "post": "7750a843a911f08c",
+    "games": "7a74a594a86f42a3",
+    "post": "a4525ac42bb47c44",
     "champion": "Manchester City",
-    "rec": "be957b98fb08603c",
-    "poll": "5ee3d0a5271bebce",
-    "heis": "195573834a5da14c",
-    "history": "00a921a6c68e15b0",
-    "universe": "e5235762687e0f03",
-    "screens": "c95f29271d890540"
+    "rec": "9961a1129c42a775",
+    "poll": "b4d4f2ffe4c97efd",
+    "heis": "d155cb3fd481a402",
+    "history": "a89a67b01d8849b4",
+    "universe": "59c0417b975db5ca",
+    "screens": "773894c7cb435166"
    }
   ]
  }
