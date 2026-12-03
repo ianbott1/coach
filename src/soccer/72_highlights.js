@@ -435,6 +435,8 @@ const HL_SPORT=(function(){
     const o=[{sh:0,sot:0,corner:0,foul:0,off:0},{sh:0,sot:0,corner:0,foul:0,off:0}], D=(L.drives||[]).filter(x=>x&&typeof x.seg==="number"&&!x.ot);
     let last=null; D.forEach((x,k)=>{ const di=L.drives.indexOf(x); if(di>=upto)return; last=x; let c=null; try{ c=spCounts(L,x) }catch(e){} if(c)[0,1].forEach(s=>{ o[s].corner+=c[s].corner; o[s].foul+=c[s].foul; o[s].off+=c[s].off }) });
     if(last&&last.st)[["home",0],["away",1]].forEach(([sd,s])=>{ o[s].sh=last.st[sd][0]; o[s].sot=last.st[sd][1] });
+    // engine 44: extra time played keeps its shots on its stretch (d.st), so the strip counts them as the box does
+    if(typeof scV44==="function"&&scV44()){ const E=(L.drives||[]).find((x,di)=>x&&x.ot&&x.st&&di<upto); if(E)[["home",0],["away",1]].forEach(([sd,s])=>{ o[s].sh=E.st[sd][0]; o[s].sot=E.st[sd][1] }) }
     if(d&&f!=null){ let P=null; try{ P=spPlan(L,d) }catch(e){}
       if(P){ P.moves.forEach(m=>{ const z=m.T[m.T.length-1]; if(z.f>f)return; const s=m.side;
           if(m.end==="corner"||m.end==="clip"&&spAfter(m.m).kind==="corner"&&(!d._ev||d._ev.clips.indexOf(m.m.c)<0||m.m.c.f<f))o[s].corner++; if(m.end==="off")o[s].off++; if(m.end==="foul"||m.end==="card"||m.end==="clip"&&m.m.c.kind==="red")o[1-s].foul++;
@@ -772,10 +774,11 @@ const HL_SPORT=(function(){
   /* round 111: live player stats from the log, as far as the screen has shown: goals and shots */
   const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>({nm:r.nm,line:line(r)})).filter(r=>r.line) }); return T };
   function liveStats(L){ const rows={}, sur=n=>n?String(n).split(" ").slice(-1)[0]:"?";
-    // engine 44 (round 136, Muse: a keeper's saves read as every shot he faced): his saves are the shots on target he faced
-    // that didn't go in (each side's saved shots counted here), extra time's too (a tie settled on penalties dropped its
-    // extra time from the panel), and the keeper is the one the sheet had on, as in the box
-    const V44=typeof scV44==="function"&&scV44(), SV={};
+    // round 136 (Muse: a keeper's saves read as every shot he faced): his saves are the shots on target he faced that didn't
+    // go in (each side's saved shots counted here), extra time's too (a tie settled on penalties dropped its extra time from
+    // the panel), and the keeper is the one the sheet had on, as in the box. Display only, so every engine (engine 43's box
+    // counts regulation's saves, and its extra time shows none)
+    const V44=true, SV={};
     const one=(d,fl)=>{ if(!d||typeof d.seg!=="number"||d.so&&!V44)return; let E=null; try{ E=hlEvPlan(L,d) }catch(e){ return } (E.clips||[]).forEach(c=>{ if(c.f>=fl||!c.tm||c.kind==="red"||c.so)return; if(V44&&c.kind==="save")SV[c.tm]=(SV[c.tm]||0)+1; if(!c.who)return; const key=c.tm+"|"+c.who, r=rows[key]=rows[key]||{tm:c.tm,nm:sur(c.who),g:0,s:0}; r.s++; if(c.kind==="goal")r.g++ }) };
     (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>one(d,9));
     const P=L.pb; if(P&&P.d&&!L.done)one(P.d,hlEvCurF(P.d));
@@ -783,7 +786,7 @@ const HL_SPORT=(function(){
     const TT={}, tms=[L.g.home,L.g.away], tot=tm=>{ const R=Object.values(rows).filter(r=>r.tm===tm); return {g:R.reduce((t,r)=>t+r.g,0),s:R.reduce((t,r)=>t+r.s,0)} };
     tms.forEach((tm,i)=>{ const me=tot(tm), op=tot(tms[1-i]), sv=V44?SV[tms[1-i]]||0:Math.max(0,op.s-op.g), R=(SEA.roster&&SEA.roster[tm])||[], gi=POS.findIndex(P=>/^(G|GK)$/.test(P.p)),
         ON=V44&&typeof scOnAt==="function"?scOnAt(L.drives,i?"away":"home",null):null, kj=ON&&Array.isArray(ON[0])&&ON[0].length?ON[0][0]:gi, gk=kj>=0&&R[kj]?sur(R[kj].n):null;
-      TT[tm]=[["Goals",me.g],["Shots",me.s],["Saves",sv]]; if(gk)rows[tm+"|GK|"+gk]={tm,nm:gk,g:0,s:0,gk:1,sv,ga:op.g} });
+      TT[tm]=[["Saves",sv]];   /* round 136 (Ian: shots and on target shown once): the strip above shows the shots and the score bug the goals, so the panel's team line is the saves */ if(gk)rows[tm+"|GK|"+gk]={tm,nm:gk,g:0,s:0,gk:1,sv,ga:op.g} });
     const T=lsOut(rows,(a,b)=>(a.gk||0)-(b.gk||0)||b.g-a.g||b.s-a.s,r=>r.gk?`${r.sv} saves, ${r.ga} against`:`${r.g?(r.g>1?r.g+" goals, ":"goal, "):""}${r.s} shot${r.s>1?"s":""}`); T.__team=TT; return T }
   return {liveStats, spText, reveal:0.85, ambient:true, aspect:0.62, clips, pitch, idle, frame, headClock, evPB, amb:(x,W,H,d,f)=>d&&f!=null&&d.seg!=null&&!d.ot?spDraw(x,W,H,d,f):ambient(x,W,H), playback:(L,d)=>hlEvPlayback(L,d), spPlan, spCounts, spShape, spCtxSet:c=>{ spCtx=c }, spDrawPos:()=>spDraw.pos||null, frameDbg:()=>frame.dbg||null, spDrawDbg:()=>spDraw.dbg, spXI, spTally, spTallyHTML};
 })();

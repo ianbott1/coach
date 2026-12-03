@@ -3,6 +3,7 @@
    the cup ties between them too), each game's live panel (HL_SPORT.liveStats, as the full match shows it at the final
    whistle) against its box score (the lines teamLines credits, read back from the game logs for your games, and the
    team box, sportBox) against what is added to each man's season (pl.st2, summed over the season):
+     - the live page's strip (spTally: shots, on target) and the panel's team line (saves only: each figure once) = the box
      - each man's goals and shots: live = box; each keeper's saves and goals against: live = box, his saves = shots on
        target he faced less goals he let in; the team box's shots, on target and saves = the men's and the keeper's
      - every line added to a man's season adds up to his season line (goals, assists, shots, saves, against, minutes)
@@ -31,7 +32,7 @@ A.teamLines=function(rng,c){ const out=orig(rng,c);
     if(A.scTier&&(A.scTier(c.home)!==div()||A.scTier(c.away)!==div()))return out;   // the live panel and box: your division's games
     let G=seen.get(c.drives); if(!G){ G={c:c,lines:{},step:A.SEA.step,cup:!!A.LOG_CUP}; seen.set(c.drives,G);
       const sv=A.live, L={g:{home:c.home,away:c.away},drives:c.drives,done:true,step:0}; A.live=L;
-      const had=c.drives.map(d=>d&&'_ev' in d); try{ G.live=A.HL_SPORT.liveStats(L) }catch(e){ G.err=String(e) }
+      const had=c.drives.map(d=>d&&'_ev' in d); try{ G.live=A.HL_SPORT.liveStats(L); G.strip=A.HL_SPORT.spTally(L,c.drives.length,null,null) }catch(e){ G.err=String(e) }
       c.drives.forEach((d,i)=>{ if(d&&!had[i])delete d._ev }); A.live=sv; pend.push(G) }
     G.lines[c.side]={out:out.map(o=>({n:o.pl.n,pos:o.pos,line:Object.assign({},o.line)})),pf:c.pf,pa:c.pa,R:c.R} }catch(e){ ok(false,'harness',String(e.stack).slice(0,300)) }
   return out };
@@ -55,7 +56,9 @@ function check(G){ const c=G.c, g={home:c.home,away:c.away,drives:c.drives}; N.g
     gk.forEach(o=>{ N.keepers++; const l=live[sur(o.n)]; const want=BO.sot-BO.g;
       ok(!!l&&l.sv===o.line.sv&&l.ga===o.line.ga,'keeper live vs box',`${tag} ${o.n}: live ${l?l.sv+' saves '+l.ga+' against':'no line'}, box ${o.line.sv} saves ${o.line.ga} against`);
       ok(o.line.sv===want&&B.sv===o.line.sv&&o.line.ga===BO.g,'keeper box = on target less goals',`${tag} ${o.n}: box ${o.line.sv} saves ${o.line.ga} against; the team box ${B.sv} saves, their ${BO.sot} on target and ${BO.g} goals`) });
-    const tt=TT[tm]; if(tt){ const m=Object.fromEntries(tt); ok(m.Shots===B.sh&&m.Saves===B.sv&&m.Goals===B.g,'team live vs box',`${tag}: live shots ${m.Shots} saves ${m.Saves} goals ${m.Goals}; box ${B.sh}, ${B.sv}, ${B.g}`) }
+    // the live page shows each team figure once (round 136): the strip its shots and on target, the panel its saves
+    const tt=TT[tm]; if(tt){ const m=Object.fromEntries(tt); ok(m.Saves===B.sv&&m.Shots===undefined&&m.Goals===undefined,'team live vs box',`${tag}: the panel's team line ${JSON.stringify(tt)}; box saves ${B.sv}`) }
+    const so=G.strip&&G.strip.o[sd==='home'?0:1]; ok(!!so&&so.sh===B.sh&&so.sot===B.sot,'strip vs box',`${tag}: the strip ${so?so.sh+' shots '+so.sot+' on target':'none'}; box ${B.sh}, ${B.sot}`)
     const ms=outf.reduce((t,o)=>t+o.line.shots,0); ok(ms===B.sh,'men vs team box',`${tag}: the men's shots ${ms}, the team box ${B.sh}`);
     // a man sent off
     const D=c.drives, reds=[]; D.forEach(d=>(d.ev||[]).forEach(e=>{ if(e.k==='red'&&e.side===sd&&e.j!=null)reds.push(e) }));
@@ -71,7 +74,7 @@ function check(G){ const c=G.c, g={home:c.home,away:c.away,drives:c.drives}; N.g
       L.out.forEach(o=>{ const b=BL&&BL[sd].find(x=>x.n===o.n); ok(!!b&&Object.keys(o.line).every(k=>b.s[k]===o.line[k]),'box vs game log',`${c[sd]} ${o.n}: credited ${JSON.stringify(o.line)}, box ${b?JSON.stringify(b.s):'none'}`) }) }) } }
 for(let s=0;s<SEASONS;s++){ let guard=0;
   while(A.SEA&&A.SEA.phase!=='done'&&guard++<(WEEKS||120)){ A.doAdvance(); let k=0; while(A.live&&!A.live.done&&k++<6000){ if(A.live.ask){ A.answerLive(A.live.ask.dp.opts[0][0]); continue } A.liveTick(); offered(A.live) }
-    while(pend.length)check(pend.shift()) }
+    while(pend.length)check(pend.shift()); if(guard%10===0)console.log(`  week ${guard}: ${N.games} games, ${bad} failed so far`) }
   // every line added to a man's season adds up to his season line
   let men=0; seasonSum.forEach((S,pl)=>{ if(!pl.st2)return; men++; const ks=Object.keys(S).filter(k=>k!=='g');
     const off=ks.concat(['g']).filter(k=>(pl.st2[k]||0)!==S[k]); ok(!off.length,'season',`${pl.n}: season ${JSON.stringify(pl.st2)}, the games' lines ${JSON.stringify(S)}`) });
