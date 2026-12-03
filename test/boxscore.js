@@ -37,7 +37,13 @@ for(const [f,team] of CASES.filter(c=>!process.argv[2]||c[0].startsWith(process.
               if(mp)tdY['c|'+mp[2]]=(tdY['c|'+mp[2]]||0)+(+mp[1]); else if(mr)tdY['r|'+mr[1]]=(tdY['r|'+mr[1]]||0)+(+mr[2]) });
             BL[sd].forEach(x=>{ const c=tdY['c|'+x.n], r=tdY['r|'+x.n];
               if(c&&(x.pos==='WR'||x.pos==='WR2'))ok((x.s.cyd||0)>=c,`${tag} ${sd}: ${x.n}'s touchdown catches come to ${c} yards, his line ${x.s.cyd}`);
-              if(r&&x.pos==='RB')ok((x.s.ryd||0)>=r,`${tag} ${sd}: ${x.n}'s touchdown runs come to ${r} yards, his line ${x.s.ryd}`) }) } }
+              /* round 136 (engine 44): a watched game credits play by play, so a back's line is his carries' sum, and a loss on
+                 another carry can leave it under his touchdown runs (Rams seed 5: 0, 0, -2, 4, -3, a 54-yard touchdown, -2: 51), as
+                 in the real game; checked exactly instead */
+              const pn=A.ENGINE_V>=44&&own.length&&own.every(d=>Array.isArray(d.pn)), R0=A.SEA.roster[g[sd]]||[];
+              if(r&&x.pos==='RB'&&pn){ const ix=R0.findIndex(p=>p&&p.n===x.n); let y=0; own.forEach(d=>d.pn.forEach(q=>{ if(q[1]===ix&&(q[0]===0||q[0]===4||q[0]===6))y+=q[2]||0 }));
+                ok((x.s.ryd||0)===y,`${tag} ${sd}: ${x.n}'s rushing line ${x.s.ryd} against his carries' ${y}`) }
+              else if(r&&x.pos==='RB')ok((x.s.ryd||0)>=r,`${tag} ${sd}: ${x.n}'s touchdown runs come to ${r} yards, his line ${x.s.ryd}`) }) } }
         if(sp==='hockey'){ const G=goals.filter(e=>e.side===sd), named=G.filter(e=>!A.hkGoalNames(sd==='home'?g.home:g.away,e).depth).length;
           ok(S2(sd,'goals',x=>x.pos!=='G')===named,`${tag} ${sd}: ${S2(sd,'goals',x=>x.pos!=='G')} goals credited, ${named} named`);
           if(A.ENGINE_V>=16)ok(named===G.length,`${tag} ${sd}: every goal has a scorer's name (round 93): ${named} of ${G.length}`);
