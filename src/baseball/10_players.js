@@ -178,6 +178,7 @@ const ATTRS={
   train8:{Hitters:{groups:["C","IF","OF","DH"],keys:["con","pow","eye","spd","fld"]}, Pitchers:{groups:["P"],keys:["stf","ctl","sta"]}}
 };// engine 43 careers carry the 24 (w43), older ones their nine exactly
 function bsV43(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=43 }
+function bsV44(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=44 }   // round 136
 Object.defineProperty(ATTRS,"w",{get(){ return bsV43()?ATTRS.w43:ATTRS.w8 }});
 Object.defineProperty(ATTRS,"train",{get(){ return bsV43()?ATTRS.train43:ATTRS.train8 }});
 const BS43_FAM={con:"con",avk:"con",bnt:"con",pow:"pow",gap:"pow",eye:"eye",spd:"spd",bsr:"spd",stl:"spd",fld:"fld",rng:"fld",err:"fld",dp:"fld",frm:"fld",blk:"fld",arm:"arm",
@@ -191,11 +192,18 @@ function bsFam43(p,A,g){ const W=ATTRS.w43[g]||{}, t={}, w={}; for(const k in W)
    way, at 0.6 of their size: batting average (Contact), home runs an at-bat (Power), walks a plate appearance (Eye),
    steals a game (Stealing, part Speed); strikeouts an inning (Stuff, part Velocity), walks an inning (Control), innings
    a start (Stamina). The rest drawn; the whole centred so his rating holds. Older engines: nothing. */
+/* round 136 (engine 44): a real man's past season as the game keeps its own. REAL_DATA's games were an estimate (a hitter's
+   plate appearances / 4.1: 116 of 1,609 seasons over 162, the most 184) and a pitcher's ip its innings where the game
+   keeps outs (every past ERA read three times too high, the innings a third: a 3.23 season showed 9.70 in 60.1). From
+   MLB's feed (16_realg REAL_G, tools/real/mlb_games.py): his games, and a pitcher's outs. Older careers as they were. */
+function REAL_HIST(u,e,j,s,pos){ if(!u||!(u.engV>=44))return; const G=typeof REAL_G!=="undefined"&&REAL_G&&REAL_G[e[3]], x=G&&G[j];
+  if(isPitcher(pos)){ if(Array.isArray(x)){ s.g=x[0]; s.ip=x[1] } else if(s.ip!=null)s.ip=Math.round(s.ip*3) }
+  else if(x!=null)s.g=Math.min(162,x) }
 function REAL_SHAPES(u){ if(!bsV43()||typeof attrGrp!=="function")return; const men=[];
   Object.keys(u.roster).forEach(t=>(u.roster[t]||[]).forEach((p,i)=>{ if(!p||!p.rid||!Array.isArray(p.hist)||!p.hist.length)return;
     const H=p.hist.slice().sort((a,b)=>b.y-a.y).slice(0,3), W=[1,0.6,0.3], A={}; H.forEach((h,k)=>{ const s=h.s||{}; for(const q in s)A[q]=(A[q]||0)+W[k]*(s[q]||0) });
     const P=attrGrp(p)==="P";
-    if(P){ const ip=A.ip||0; if(ip<20)return; men.push({p:p,grp:"P",amt:ip/400,v:{k9:(A.k||0)/ip,bb9:(A.bb||0)/ip,ipgs:(A.gs||0)>=3?ip/A.gs:null}}) }
+    if(P){ const ip=(A.ip||0)/(bsV44()?3:1); if(ip<20)return; men.push({p:p,grp:"P",amt:ip/400,v:{k9:(A.k||0)/ip,bb9:(A.bb||0)/ip,ipgs:(A.gs||0)>=3?ip/A.gs:null}}) }
     else { const ab=A.ab||0; if(ab<60)return; men.push({p:p,grp:"H",amt:ab/1200,v:{avg:(A.h||0)/ab,hr:(A.hr||0)/ab,bb:(A.bb||0)/(ab+(A.bb||0)),sb:(A.g||0)>0?(A.sb||0)/A.g:null}}) } }));
   const Z={}; ["H","P"].forEach(G=>{ const L=men.filter(m=>m.grp===G); Z[G]={}; Object.keys((L[0]||{v:{}}).v).forEach(k=>{ const a=L.map(m=>m.v[k]).filter(x=>x!=null&&isFinite(x));
       const mu=a.reduce((t,x)=>t+x,0)/Math.max(1,a.length), sd=Math.sqrt(a.reduce((t,x)=>t+(x-mu)*(x-mu),0)/Math.max(1,a.length))||1; Z[G][k]=x=>x==null||!isFinite(x)?null:(x-mu)/sd }) });
