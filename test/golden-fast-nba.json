@@ -1,5 +1,5 @@
 {
- "fp": "e49cecafd23b1ac9",
+ "fp": "1072179a13d097d4",
  "log": [
   {
    "fp": "4b280136fbac3641",
@@ -245,21 +245,26 @@
    "fp": "e49cecafd23b1ac9",
    "from": "9f3b975f129b6ed7",
    "note": "engine 43 (round 131): basketball's 24 attributes and real shapes from their seasons"
+  },
+  {
+   "fp": "1072179a13d097d4",
+   "from": "e49cecafd23b1ac9",
+   "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "ac1d6dea4f730294",
-    "post": "0bca59bbb56ee1f3",
+    "games": "5357b22b6702a79f",
+    "post": "49993fa0568c2454",
     "champion": "Philadelphia",
-    "rec": "66933c2e0d963393",
-    "poll": "92fcd23e51f5c51e",
+    "rec": "c45932947744eea7",
+    "poll": "b29d73a01235ee21",
     "heis": "518d1b18f940a574",
-    "history": "38a69dc250e62bb8",
-    "universe": "aba62460e0390045",
-    "screens": "cf13e5f6a621ecb7"
+    "history": "60e1b716d1343705",
+    "universe": "f509f9ab6bd99ac9",
+    "screens": "8ff19fc5d1ac9f02"
    }
   ]
  }

@@ -1,5 +1,5 @@
 {
- "fp": "cad526569d612c44",
+ "fp": "5742e43ce161bd23",
  "log": [
   {
    "fp": "7796a9d9893f209f",
@@ -270,21 +270,26 @@
    "fp": "cad526569d612c44",
    "from": "9179dc3fe4a81685",
    "note": "round 135: the screens' attributes shown by level, lean and job (soft ends); engines 41 and 42 unchanged"
+  },
+  {
+   "fp": "5742e43ce161bd23",
+   "from": "cad526569d612c44",
+   "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "5ac26385375a8e0b",
-    "post": "8a29307487b19dc8",
-    "champion": "Cincinnati",
-    "rec": "ff59469f3ab4cbb3",
-    "poll": "859d5962cfe1b81d",
-    "heis": "789e6222e45c923a",
-    "history": "7b0dfaf8611360c7",
-    "universe": "2c8650a066f86bba",
-    "screens": "4cce5e6065f6d404"
+    "games": "f5c443abb0a7c118",
+    "post": "2f12ca9aefddee33",
+    "champion": "NY Mets",
+    "rec": "6d45379791046774",
+    "poll": "e8b13d9c04768df5",
+    "heis": "6c27f298531415b4",
+    "history": "939ea98248785ad7",
+    "universe": "f440374f081345d6",
+    "screens": "80525310aa5d827d"
    }
   ]
  }

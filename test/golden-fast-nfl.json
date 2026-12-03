@@ -1,5 +1,5 @@
 {
- "fp": "a8ba45bd338821e0",
+ "fp": "c501449014777cb3",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -255,21 +255,26 @@
    "fp": "a8ba45bd338821e0",
    "from": "f4365c82cf2a9d37",
    "note": "round 135: pro football's passing volume on 43 (lines), soccer's cup keeper on 43, the screens' attributes shown by level, lean and job; engines 41 and 42 unchanged"
+  },
+  {
+   "fp": "c501449014777cb3",
+   "from": "a8ba45bd338821e0",
+   "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
   }
  ],
  "result": {
   "Kansas City#1": [
    {
     "year": 2026,
-    "games": "630bc4f0b5e7232a",
-    "post": "2de44fabdf6eee04",
+    "games": "0e7a8c752dc4ddc6",
+    "post": "41cc1b4f55c0de6b",
     "champion": "Detroit",
-    "rec": "3bcd91f2ac6d35b6",
-    "poll": "5b0178acdfe62446",
-    "heis": "1892893fcb7db033",
-    "history": "3268f8c8a02c45d3",
-    "universe": "09ff09f6acdd2712",
-    "screens": "346a6c89e01352d6"
+    "rec": "1a3ff8859f8368a8",
+    "poll": "ba9e3899b85863f9",
+    "heis": "062af502c87fd1fb",
+    "history": "5b8a0dfcd1f48076",
+    "universe": "6ee713ec543aca58",
+    "screens": "adaac23f62247f0f"
    }
   ]
  }

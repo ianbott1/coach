@@ -1,5 +1,5 @@
 {
- "fp": "ba5ed87f499f74bf",
+ "fp": "d7f8dd2a889602a5",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -250,21 +250,26 @@
    "fp": "ba5ed87f499f74bf",
    "from": "cc0fd8118b7a4f00",
    "note": "round 134: football's 24 attributes on engine 43 (families, leans, real shapes; scoring held, FB43G/FB43BR); engines 41 and 42 unchanged"
+  },
+  {
+   "fp": "d7f8dd2a889602a5",
+   "from": "ba5ed87f499f74bf",
+   "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
   }
  ],
  "result": {
   "Alabama#1": [
    {
     "year": 2026,
-    "games": "2876c41d473dcf39",
-    "post": "abbb9beb20330708",
-    "champion": "Indiana",
-    "rec": "e7210d74b4bdfe0e",
-    "poll": "e9669cbb706f10fa",
-    "heis": "102de5fd222478ae",
-    "history": "bae1639df3ebe499",
-    "universe": "ca22699cda1f364f",
-    "screens": "992d2bd08f3bfc60"
+    "games": "c0f509943bf33408",
+    "post": "36d53f22687aaa1d",
+    "champion": "Ohio State",
+    "rec": "a5ea692eea29de9a",
+    "poll": "230fb67eb133f3c4",
+    "heis": "730b5a62dc96c65a",
+    "history": "a1d46fd4f4020c9d",
+    "universe": "7b49601d19fb48c4",
+    "screens": "8c4fb2fab3e5850f"
    }
   ]
  }

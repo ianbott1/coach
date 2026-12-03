@@ -1,5 +1,5 @@
 {
- "fp": "06fae33bf60af93d",
+ "fp": "64d7a0194b30789f",
  "log": [
   {
    "fp": "8dd825c749242721",
@@ -280,21 +280,26 @@
    "fp": "06fae33bf60af93d",
    "from": "7422cecd982c1efe",
    "note": "engine 43 (round 132): hockey names every shot on goal; its 24 attributes and real shapes"
+  },
+  {
+   "fp": "64d7a0194b30789f",
+   "from": "06fae33bf60af93d",
+   "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "275e183bc91a24d8",
-    "post": "d3344c3b289a8a23",
-    "champion": "Vegas",
-    "rec": "650858736f625f11",
-    "poll": "8dd4c5a1be1a8bd6",
-    "heis": "552f3b7684a4d7e2",
-    "history": "d0de741c16aa4bde",
-    "universe": "ffd688ee192d2d2c",
-    "screens": "865b55c9c42f74be"
+    "games": "eff2a2551521ca17",
+    "post": "ad41b3d2ef510a00",
+    "champion": "St. Louis",
+    "rec": "93ec6a2e73e997e3",
+    "poll": "ca5a509f9dff74e0",
+    "heis": "3dc0750b4ab31def",
+    "history": "ee8938dd59e441d6",
+    "universe": "24c3a683c84cad22",
+    "screens": "653bcc3739057b3f"
    }
   ]
  }
