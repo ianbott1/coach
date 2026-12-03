@@ -24,3 +24,5 @@ for(const t in A.U.roster)(A.U.roster[t]||[]).forEach(p=>{ const at=A.attrOf(p);
 console.log(`${file.split('/').pop()} engine ${A.U.engV}: ${n} tagged men; tag's attributes below his average ${bad} (${(100*bad/n).toFixed(1)}%); one of them a point or more under his average ${low} (${(100*low/n).toFixed(1)}%)`);
 ex.forEach(x=>console.log('  '+x));
 console.log('tags: '+Object.entries(tags).sort((a,b)=>b[1]-a[1]).slice(0,14).map(([k,v])=>k+' '+v).join(', '));
+// a verdict at engine 44 (older careers keep the one-attribute role and are reported only)
+if(A.U.engV>=44){ const v=bad===0&&low===0&&n>0; console.log(v?'MATCH every tag reads from the grid':'MISMATCH '+(bad+low)+' tags contradict the grid'); process.exit(v?0:1) }

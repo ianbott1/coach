@@ -30,6 +30,12 @@ add('sim and skip (all six)',['sim-and-skip.js'],{fast:true}); add('sim ahead (a
 add('migrate old saves (college football)',['migrate.js']);
 // round 111: watchability (real-time pacing, the play by play, live stats, the race the log decided)
 add('a speed change takes hold mid-stretch',['pb-rescale.js'],{timeout:900000}); add('the play by play in every sport',['pbp-feed.js'],{timeout:1200000});
+// round 136 (engine 44): one ledger and the attributes, each sport's own check
+add("football's one ledger (both)",['fb-ledger.js'],{fast:true,timeout:2400000}); add("football's twenty a group",['fb-attrs44.js'],{fast:true,timeout:1200000});
+add("hockey's one ledger",['hk-ledger.js',D(G.nhl)],{fast:true,timeout:2400000}); add("soccer's one ledger",['sc-ledger.js'],{fast:true,timeout:3000000}); add('the chosen reliever pitches (mlb)',['bs-reliever.js',D(G.mlb)],{fast:true,timeout:2400000});
+for(const lg of ['nhl','mlb','cfb'])add(`a career is its seasons' sum (${lg})`,['ledger-career.js',D(G[lg])],{fast:true,timeout:2400000});
+for(const lg of Object.keys(G))add(`archetype tags from the grid (${lg})`,['arch-tags.js',D(G[lg])],{fast:true});
+add('a game opens its page however you press it (all seven, browser)',['gamepage-click.js'],{fast:true,timeout:1800000});
 add('live player stats add up',['live-stats.js'],{timeout:1800000}); add('run of play never ahead of the field',['runplay-sync.js'],{timeout:1500000}); add("basketball's one ledger: live panel, box score and season line, and every score on the page (both, browser)",['bb-ledger.js'],{fast:true,timeout:2400000});   /* round 136 */
 add('baseball shows the race the log decided',['bs-plays.js'],{timeout:1500000});
 // college football
