@@ -23,8 +23,10 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
 - Every save carries its engine (`u.engV`); `ENGINE_NOW` (core `20_engine.js`) is what new careers get. New behaviour is
   gated on the engine (e.g. `scV43()`, `bbV43()`, `hkV43()`, `bsV43()`; `ENGINE_V>=43` in drawing code).
 - After any change, prove the older engines are identical: `ENGINE_NOW=<n> node test/golden.js dist/<file>.html --fast
-  --check` and compare the fingerprint with the build of the commit that engine shipped on (engine 41: main; engine 42:
-  tag `e42-base`). The MISMATCH it prints is against the current golden file; the hash is what to compare.
+  --check` and compare the fingerprint with the build of the commit that engine shipped on (engine 41: tag or commit
+  before e42; engine 42: tag `e42-base`; engine 43: main, 743e47c, the published build). The MISMATCH it prints is against
+  the current golden file; the hash is what to compare. Field by field: `tools/fp-dump.sh` on both builds, then
+  `tools/fp-compare.py` (round 136; this machine's engine-43 `universe` differs from the recorded goldens, cause open).
 - Re-record a sport's goldens (`--write --note "why behaviour changed"`, fast and full) only after its change is
   measured and meant.
 

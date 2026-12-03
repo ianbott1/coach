@@ -646,6 +646,77 @@ Round 135 (overnight Dec 2-3, before the testers' build): what a tester would se
   the season onto other games.
 - Published pages: dist/site to the root (each page the build the tests ran), version.json and the landing page.
 
+Round 136 (Dec 3; branch e43-ledger-ui off e42): Tier 1 (one ledger) and Tier 3 (Ian's UI list) of
+docs/FEEDBACK-2026-12-03.md, and about 20 attributes for every position group (Ian's decision 1). ENGINE_NOW 44 (eng44()).
+- Setup: Playwright and Chromium installed (node_modules, ignored). The build was byte-identical to the published pages and
+  the live site's version.json. Open, not caused here: on this machine engine 43's `universe` field differs from the
+  recorded fast goldens in five games (all other fields match), deterministically, under Node 22 and 26, at the very
+  commit that recorded them; not the timezone. Old engines were therefore proved against this machine's dump of the
+  published build (tools/fp-dump.sh, tools/fp-compare.py: field by field), not against the golden files.
+- Old careers: engines 41-43 on the final build differ from the published build in `screens` only, all seven games; the
+  engine-43 screen text diff is the Tier 3 wording (key hints gone, the season's reading moved to Dynasty, ratings beside
+  "wants to start", "team" for "club"). Everything that simulates or is stored is identical.
+- Careers that sum their seasons (all seven): round 93's carFix ran on every new career's first load and took a game a
+  season off every real man (hockey 403 against seasons of 408; every real man in every game). Engine 44 universes are born
+  with carFix set. test/ledger-career.js: 0 off as the career opens, reloaded, after a season banked and reloaded again.
+- Football (college and pro; test/fb-ledger.js). Live lines differing from the box: pro 439 of 565 men, college 310 of 383,
+  now 0. Causes: the panel counted drawn plays (designed QB runs and scrambles to the passer) while the box drew the QB's
+  rushing from his rating; no play kept its passer, so every pass went to the starter (a rested backup's too); invented men
+  in the tight-end and slot spots ("Tight ends and backs", the #85), on the line and in the front; a word "holder"; college
+  kickers invented. Now every drive keeps its plays [kind, man, yards, passer] (skipped drives drawn at the final whistle),
+  teamLines44 credits from them and the panel counts the same; the eleven are the club's own (slot = WR1's backup,
+  tight-end spot = WR2's backup); backs catch passes (STAT_KEYS getter); college gets a kicker and a punter per program
+  (leagues/cfb 97_zspec). fb-live-names' failure (round 135) was deadline day: the computer's deadline trades ran between
+  your live game and its crediting; football now runs cpuDeadline before the live game (as baseball did). The plays tuned
+  (FBT44) to the drawn lines' level, since a watched game now feeds the table. Not reproduced: "the squad shown before week
+  1 is not the one that played" (0 in the check; the invented men were the likely cause).
+- Football's twenty (engine 44): QB 20, RB 20, WR 19, OL 19, DL 20, LB 20, DB 20, each folded into the drive engine's ten
+  families at engine 43's totals (FB44_FAM), family members drawn together (famR 0.8), named actions leaning on their own
+  (fbK's third list), real men carried from their 43 shape (fbReal44: terms within a quarter point for 99.6-100%).
+  test/fb-attrs44.js. Leaders (boxscores, 32 seasons): pro passing 5,069 (band 4,300-5,700), rushing 1,556, receiving
+  1,861, tackles 155, picks 9; college passing 4,299; calibrate unchanged (college favourite 0.703, 50.2 points a game).
+- Hockey (test/hk-ledger.js, a season of 168 team-games: engine 43 had 13-38 off in each check; 44 has 0): extra-attacker
+  and empty-net goals left out of shots, overtime's drawn chances not saves, the starter credited after the backup came in.
+  Every goal is a shot on goal; the box adds Empty-net goals (saves + goals against + empty-net goals = shots against). Feed
+  lines under the wrong club: 220 of 697, now 0 (a stop's words from the stop itself). "Colorado's goalie with a skater's
+  page": the panel's surname tap opened the first man of that surname; it carries the full name now. Real past seasons held
+  playoff games (674 over 82, the most 107): tools/real/nhl_po.py re-sums sportsdataverse's boxes (2,727 of 2,727 seasons
+  equal 15_real.js) and writes the playoff part (16_real_po.js), taken off at 44: 10 over 82 left, traded men's real totals.
+  Banked seasons held playoffs too (173 over 84): the regular season is banked (sportBankStats). "Missing 2024" not found
+  (7 men with no 2024 had no NHL game that season). Goalies' twenty (two families at 43's 0.5 each); leans on off nights,
+  soft goals, back-to-backs, shootouts (judgement constants, not measured one by one). Leaders: goals 59, points 138, best
+  save percentage .921; points sd 15.6 (43: 14.4, inside one run's noise: re-measure).
+- Soccer (test/sc-ledger.js, a season of 391 games, 25,040 checks; 43: 1,620 failed): the panel's saves were every shot
+  faced and from slot 0's keeper; extra time's shots off the team box; 15 of 19 men sent off brought back on, 9 kept 90
+  minutes. Now saves are the saved shots (display: every engine), extra time on its stretch, a red leaves the bench, the
+  buttons and the team page and his minutes stop. 2021 seasons over 38: FPL's file had no starts (games were minutes/80);
+  tools/real/epl_starts44.py from vaastav's 2021-22 data (checked exact on 2022-23), 16_real44.js, at 44. Keepers' twenty
+  (SC44_GK at 43's totals; each leans the shot by kind). Goals 2.79 to 2.83, clean sheets 25.0 to 24.7%: inside noise.
+  Shots and on target shown once (the strip; the panel's team line is saves).
+- Baseball (test/bs-reliever.js, 400 live games): 125 of 891 chosen relievers never faced a batter (the computer's rule
+  swapped him at the half-inning), now 0 of 888, and no announced change without a batter. The postseason diagnosis was
+  wrong: 15_real.js equals MLB's regular season. Games were plate appearances / 4.1 and a pitcher's innings were stored where
+  the game keeps outs, so every past ERA read three times too high (the testers' 14.07 and 9.61): tools/real/mlb_games.py
+  (statsapi) writes REAL_G (16_realg.js), applied at 44 (REAL_SEASON): 0 seasons over 162, past ERA 3.68. Baseball's
+  twenty (C, IF, OF, P 20, DH 18), families at 43's totals, leans on the at-bat (splits net to zero). Runs 4.41 (43 4.43,
+  real 4.39); third time through x1.147 (bar 1.15). Open: 4th/5th starters keep a fat ERA tail (nobody pulls them).
+- Basketball (test/bb-ledger.js): "two scoreboards": the live box score ("Game stats so far") was drawn once a stretch:
+  off the header in 1,902 of 2,333 samples (pro), 6+ points behind 71% of them; the panel off in 582. Now the stretch is
+  counted act by act as the court shows it: 0 off. Each man's live line against his box: 39 of 280 (pro), 83 of 481
+  (college) off, now 0 (two men at one spot took each other's credit; the box added unnamed shares). Fouls past the limit
+  dropped (team 24, men 21): given to men under it at 44. Blocks a little more often at 44 (BB_BLK44) without the shares.
+- Archetype tags from the grid shown (engine 44; core attrArchOf, src/<sport>/13_arch.js): the old one-attribute tags named
+  an attribute a point or more under the man's average for 8-21% of men ("Power forward" with Strength 7); now none, in all
+  seven (test/arch-tags.js); all-rounders 2-20%.
+- Tier 3: the rest call says the time left; Team Page; "team" outside soccer (clubWord); the trade deadline a reminder in
+  its last three weeks (tdReminder), not a paragraph; captains from starters (44); no right/wrong rows after a game (the
+  dropdown stays), the season's reading on Dynasty > You, keys under "?" only; the scores grid's empty slot; a played game
+  opens its page by any press, "Game page" styled as Watch, Watch game highlights plays the key moments, your own game
+  watchable from the week; squad news two stories in pro football, ratings beside "wants to start"; box scores in the teams'
+  colours with even team columns (core boxHead, boxInk, boxTeams); soccer's shots shown once. test/gamepage-click.js.
+- Fast goldens re-recorded on 44 (all seven). Tests fixed on the way: live-stats.js had not parsed since round 135 (a `//`
+  comment swallowed its return: round 135's "passes" can't have been true).
+
 Round 131: the full match's pace; basketball names on every possession (engine 43, branch e42).
 - Soccer's full match held men back in 13-17% of frames on most clubs' matches (engine 42 too). Broken down by kind
   (Arsenal's six-goal match): 93% shape men, not the ball's; a turnover swung every man from one shape to the other
