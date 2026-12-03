@@ -17,6 +17,7 @@
    formation from a game on, are kept in the save (S.xiLog, S.xiFm) so a reload plays them the same. */
 const SC_CND={drop:26, rec:7, gk:0.35, floor:30,
   restC:97, restGap:8,         // the computer rests a man under 97 when the man behind him is within 8 and fresher
+  cupGapK:22,                  // round 135 (engine 43): the cup keeper plays a cup tie against a lower division within 22 (clubs play theirs; at 10 the real Premier League's deputies never did)
   cupGap:10,                   // and in a cup tie against a lower division, any man whose deputy is within 10
   injK:1.5,                    // knocks: 1 + injK x the starters' shortfall
   legsP:0.8,                   // what a side's kick-off legs are worth over a game, against the engine's legs at kick-off
@@ -227,7 +228,7 @@ function scBestFm30(U){ const v=k=>scFmScore30(U,k)+(FORMATIONS[k].pop||0)+(SC30
 function scAutoOn30(U,fm,cupLow){ const C=SC_CND;
   return U.map((q,u)=>{ const n=scN(fm,u), st=q.m.slice(0,n), bn=q.m.slice(n), on=st.map(x=>x.j); let bi=0;
     for(let k=st.length-1;k>=0&&bi<bn.length;k--){ const s=st[k], b=bn[bi];
-      const go=u===0?cupLow&&b.r>=s.r-C.cupGap:(s.c<C.restC&&b.r>=s.r-C.restGap&&b.c>=s.c)||(cupLow&&b.r>=s.r-C.cupGap);
+      const go=u===0?cupLow&&b.r>=s.r-(typeof scV43==='function'&&scV43()?C.cupGapK:C.cupGap):(s.c<C.restC&&b.r>=s.r-C.restGap&&b.c>=s.c)||(cupLow&&b.r>=s.r-C.cupGap);
       if(go){ on[k]=b.j; bi++ } }
     return on }) }
 /* your picks for a game (S.xiLog["team|game"].x: each unit's starters, slots), kept while they're fit and the shape's

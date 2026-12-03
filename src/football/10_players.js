@@ -112,10 +112,11 @@ function gameStats(rng,pl,posIdx,forPts,oppPts,won){
 
   const V=fb26();
   if(pos==="QB"){
-    s.att=Math.max(8,Math.round(R(24,38)+(won?-2:4)));
+    const P43=fbV43()&&LEAGUE.id==="nfl";   // round 135 (engine 43): the NFL's volume (33.6 attempts a game, 10.7 yards a completion in 2024); the leader read 4,150 against 4,624-5,250
+    s.att=Math.max(8,Math.round(R(24,38)+(won?-2:4)+(P43?2:0)));
     const pct=Math.max(0.38,Math.min(0.78,(V?V.pct+0.012*(Lr(fbK("acc",["acc","rel"]))-1)*4:0.545)+q*0.055+rng.gauss(0,0.05)));
     s.cmp=Math.round(s.att*pct);
-    s.pyd=Math.max(0,Math.round(s.cmp*((V?V.ypc:10.4)+q*1.5+rng.gauss(0,1.4))));
+    s.pyd=Math.max(0,Math.round(s.cmp*((V?V.ypc:10.4)+(P43?0.4:0)+q*1.5+rng.gauss(0,1.4))));
     s.ptd=Math.max(0,Math.round(pass/7*R(0.55,1.0)+ (q>1?rng.r():0)));
     s.int=Math.max(0,Math.round(R(0,1.9)-q*0.55+(won?-0.2:0.35)));
     if(V){ const sp=fbLean(pl,fbK("spd",["spd","agl"])); s.car=Math.max(0,Math.round(R(V.qcar[0],V.qcar[1])*sp*sp)); s.ryd=Math.round(s.car*(V.ycar+rng.gauss(0,1.6))*sp); s.rtd=0 }

@@ -1,6 +1,6 @@
 /* A change of plan in a live game takes two taps on the same button (round 107, Grokbot: a click meant for Full
    match landed on Shorten the game as the screen moved, and the plan changed with nothing said). One tap arms it
-   and says so; a second tap changes it; the arming lapses after a few seconds or on a tap on anything else.
+   and says so; a second tap changes it; the ask stays until it's answered or something else is tapped (round 120).
      node test/plan-confirm.js [distDir]      last line: MATCH or MISMATCH */
 const {chromium}=require('playwright'), path=require('path');
 const DIST=process.argv[2]||path.join(__dirname,'..','dist');
@@ -33,11 +33,13 @@ let bad=0; const ok=(c,m)=>{ if(!c){bad++; console.log('  FAIL '+m)} };
     ok(!/Tap again/.test(await (await bb()).textContent()),`${tag}: still armed after a tap on the highlights`);
     await (await bb()).click(); await p.waitForTimeout(300);
     ok((await st()).cur===other,`${tag}: a tap after a tap elsewhere changed the plan`) }
-  // and by itself after a few seconds
+  // round 120 (every tester: "a confirm that expires in seconds"): the ask stays until it's answered or something else is
+  // tapped, so four seconds on the second tap still changes it (round 135: this check still expected it to lapse)
+  if(!hl){ await (await bb()).click(); await p.waitForTimeout(300) }   // armed (with the highlights, the tap after them armed it)
   await p.waitForTimeout(4400); await p.evaluate(()=>render());
-  ok(!/Tap again/.test(await (await bb()).textContent()),`${tag}: still armed after 4 seconds`);
+  ok(/Tap again/.test(await (await bb()).textContent()),`${tag}: the ask went after 4 seconds`);
   await (await bb()).click(); await p.waitForTimeout(300);
-  ok((await st()).cur===other,`${tag}: one tap after the arming lapsed changed the plan`);
+  ok((await st()).cur===back,`${tag}: the second tap four seconds on didn't change the plan`);
   ok(!errs.length,`${tag}: page error ${errs[0]}`);
   console.log(`  ok   ${tag}: plan ${s0.cur} -> ${other} on the second tap`);
   await p.close() }

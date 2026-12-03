@@ -394,8 +394,11 @@ const LWHIDE=`<button class="lwtog" data-livewp="false" aria-label="Hide the win
    basketball); the gap between the teams is what makes it high, so the line says so. */
 /* round 107: the bar follows the score as the page patches it in place during a stretch (Grokbot: OT 2:16, down 107-114,
    "Orlando: 53% to win": the bar was drawn at the start of the stretch, level, and the score moved under it) */
-let lwLast=0;
-function lwRefresh(){ try{ if(typeof document==="undefined"||Date.now()-lwLast<250)return; lwLast=Date.now(); const e=document.querySelector(".livewp"); if(!e)return;
+let lwLast=0, lwKey="";
+// round 135: at once when the score shown moves (held to four a second otherwise, it read 47% down four in overtime for a
+// quarter of a second at Very fast: test/ot-wp.js)
+function lwRefresh(){ try{ if(typeof document==="undefined")return; const d=live&&live.drives&&live.drives[live.drives.length-1], k=live?JSON.stringify([live.hold&&[live.hold.h,live.hold.a,live.hold.n],d?liveScore(d):null,live.drives.length]):"";
+  if(Date.now()-lwLast<250&&k===lwKey)return; lwLast=Date.now(); lwKey=k; const e=document.querySelector(".livewp"); if(!e)return;
   const h=liveWPHTML(false); if(!h)return; const t=document.createElement("div"); t.innerHTML=h; const n=t.firstElementChild; if(n&&n.outerHTML!==e.outerHTML)e.replaceWith(n) }catch(x){} }
 function liveWPHTML(onCall){
   if(!LIVE_WP_ON||!live||(live.ask&&!onCall)||live.done||live.h2h||!live.drives||!live.drives.length)return "";
