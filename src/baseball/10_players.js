@@ -143,13 +143,23 @@ function STAT_EXTRA(pos){ return isPitcher(pos)?[["ERA",s=>s.ip?(s.er*27/s.ip).t
 const ATTRS={
   name:{con:"Contact",pow:"Power",eye:"Eye",spd:"Speed",fld:"Fielding",arm:"Arm",stf:"Stuff",ctl:"Control",sta:"Stamina",
     gap:"Gap power",avk:"Avoiding strikeouts",bnt:"Bunting",bsr:"Baserunning",stl:"Stealing",rng:"Range",err:"Sure hands",dp:"Turning two",frm:"Framing",blk:"Blocking",
-    vel:"Velocity",mov:"Movement",gbr:"Ground balls",hld:"Holding runners",rec:"Recovery"},
+    vel:"Velocity",mov:"Movement",gbr:"Ground balls",hld:"Holding runners",rec:"Recovery",
+    ld:"Line drives",opp:"Opposite field",vsl:"Vs left-handers",vsr:"Vs right-handers",clu:"Clutch",pul:"Pull power",bsp:"Bat speed",dis:"Plate discipline",prc:"Pitch recognition",
+    tha:"Throwing arm",rte:"Routes",cal:"Game calling",fbl:"Fastball",brk:"Breaking ball",chg:"Changeup",put:"Putaway pitch",dec:"Deception",mix:"Pitch mix",spn:"Spin",
+    cmd:"Command",pko:"Pickoff move",cmp:"Composure",fdp:"Fielding his position",eff:"Efficiency"},
   desc:{con:"singles, and fewer strikeouts",pow:"home runs and doubles",eye:"walks, and fewer strikeouts",spd:"steals and taking the extra base",
     fld:"outs on balls in play",arm:"throwing out base stealers",stf:"strikeouts",ctl:"fewer walks",sta:"batters faced before he tires",
     gap:"doubles into the gaps",avk:"putting the ball in play with two strikes",bnt:"moving the runner over",bsr:"first to third on a single",stl:"the jump on the pitcher",
     rng:"getting to the ball",err:"no errors",dp:"the double play",frm:"stealing strikes",blk:"keeping it in front",vel:"the fastball's speed",mov:"keeping it off the barrel",
-    gbr:"keeping it on the ground",hld:"keeping runners close",rec:"ready again the next day"},
-  band:{con:"t",pow:"t",eye:"m",spd:"p",fld:"t",arm:"p",stf:"p",ctl:"m",sta:"p",gap:"t",avk:"m",bnt:"t",bsr:"m",stl:"p",rng:"p",err:"t",dp:"t",frm:"t",blk:"t",vel:"p",mov:"t",gbr:"t",hld:"m",rec:"p"},
+    gbr:"keeping it on the ground",hld:"keeping runners close",rec:"ready again the next day",
+    ld:"hard contact: singles and doubles on a line",opp:"going the other way for singles",vsl:"hitting left-handed pitching",vsr:"hitting right-handed pitching",clu:"late and close, men in scoring position",
+    pul:"home runs to his pull side",bsp:"catching up to the fastball: home runs",dis:"laying off balls out of the zone: walks",prc:"picking up the spin early: fewer strikeouts",
+    tha:"the long throw: fewer infield and outfield singles",rte:"the path to a fly ball",cal:"calling the game for his pitchers",fbl:"life on the fastball: swings and misses",brk:"the curve and the slider: strikeouts",
+    chg:"the changeup: getting out hitters from the other side",put:"finishing a hitter with two strikes",dec:"a hidden ball: weaker contact, fewer doubles",mix:"holding up the third time through the order",
+    spn:"spin on the ball: missed bats, fewer home runs",cmd:"hitting his spots: fewer walks and fewer mistakes over the plate",pko:"a quick move to first: fewer steals",cmp:"pitching out of trouble late and close",
+    fdp:"bunts and comebackers turned into outs",eff:"few pitches a batter: deeper into games"},
+  band:{con:"t",pow:"t",eye:"m",spd:"p",fld:"t",arm:"p",stf:"p",ctl:"m",sta:"p",gap:"t",avk:"m",bnt:"t",bsr:"m",stl:"p",rng:"p",err:"t",dp:"t",frm:"t",blk:"t",vel:"p",mov:"t",gbr:"t",hld:"m",rec:"p",
+    ld:"t",opp:"t",vsl:"t",vsr:"t",clu:"m",pul:"t",bsp:"p",dis:"m",prc:"m",tha:"p",rte:"m",cal:"m",fbl:"p",brk:"t",chg:"t",put:"t",dec:"t",mix:"m",spn:"p",cmd:"m",pko:"t",cmp:"m",fdp:"t",eff:"m"},
   group:p=>/^(SP|CL|RP)/.test(p)?"P":p==="C"?"C":p==="DH"?"DH":/^(LF|CF|RF)$/.test(p)?"OF":"IF",
   /* weights by run value (round 87), measured on the engine's own dice (one attribute up three points, nothing taken
      away, nine hitters or one starter, 10,000 games: scratch marg.js): a point of Power is worth 0.42 of a hitter's
@@ -163,8 +173,11 @@ const ATTRS={
   lean:{C:{spd:-6}, IF:{}, OF:{spd:3}, DH:{}, P:{}},
   role:{gap:"Gap hitter",avk:"Tough out",bnt:"Small-ball man",bsr:"Smart runner",stl:"Base stealer",rng:"Range",err:"Sure hands",dp:"Double-play man",frm:"Framer",blk:"Wall behind the plate",
     vel:"Flamethrower",mov:"Sinkerballer",gbr:"Groundballer",hld:"Quick to the plate",rec:"Rubber arm",con:"Contact hitter",pow:"Power bat",eye:"Patient hitter",spd:"Speedster",fld:"Glove first",arm:"Cannon arm",
-    stf:"Power arm",ctl:"Control artist",sta:"Workhorse"},
-  roleBy:{C:{fld:"Defensive catcher",arm:"Defensive catcher"}},
+    stf:"Power arm",ctl:"Control artist",sta:"Workhorse",
+    ld:"Line-drive hitter",opp:"Spray hitter",vsl:"Lefty masher",vsr:"Hits righties",clu:"Clutch hitter",pul:"Pull hitter",bsp:"Quick bat",dis:"Disciplined hitter",prc:"Sees it early",
+    tha:"Rifle arm",rte:"Ballhawk",cal:"Field general",fbl:"Fastball pitcher",brk:"Breaking-ball artist",chg:"Changeup artist",put:"Strikeout artist",dec:"Funky delivery",mix:"Craftsman",spn:"Spin artist",
+    cmd:"Painter",pko:"Pickoff artist",cmp:"Ice in his veins",fdp:"Fifth infielder",eff:"Efficient"},
+  roleBy:{C:{fld:"Defensive catcher",arm:"Defensive catcher"}, DH:{bsr:"Smart runner"}},
   allRound:{P:"Steady arm"},
   plays:()=>ENGINE_V>=10,
   /* engine 43 (round 133): about 24, each tied to an action. Each family sums to the weight its old attribute had (the
@@ -175,14 +188,42 @@ const ATTRS={
     OF:{con:.207,avk:.05,bnt:.02,pow:.311,gap:.105,eye:.252,spd:.004,bsr:.003,stl:.003,fld:.025,rng:.015,err:.005},
     DH:{con:.21,avk:.06,bnt:.02,pow:.33,gap:.11,eye:.27}, P:{stf:.32,vel:.09,mov:.06,ctl:.32,gbr:.07,hld:.03,sta:.08,rec:.03}},
   train43:{Hitters:{groups:["C","IF","OF","DH"],keys:["con","avk","pow","gap","eye","spd","stl","fld","rng"]}, Pitchers:{groups:["P"],keys:["stf","vel","mov","ctl","gbr","sta"]}},
-  train8:{Hitters:{groups:["C","IF","OF","DH"],keys:["con","pow","eye","spd","fld"]}, Pitchers:{groups:["P"],keys:["stf","ctl","sta"]}}
+  train8:{Hitters:{groups:["C","IF","OF","DH"],keys:["con","pow","eye","spd","fld"]}, Pitchers:{groups:["P"],keys:["stf","ctl","sta"]}},
+  /* engine 44 (round 136, Ian, Dec 3: "about 20 for every position group"): 20 a fielder, 18 the DH (hitting and running
+     only), 20 a pitcher. Each family sums to its engine-43 weight (the DH's 0.01 of running from his contact, so his speed
+     is his own and no longer his name's), so the engine reads a man's families as on 43 (bsFam44), and each new one leans
+     its own action (50_game BS44): a hitter's line drives his singles and doubles, gap power his doubles, pull power and
+     bat speed his home runs, discipline his walks, pitch recognition and two-strike contact his strikeouts, his split by
+     the pitcher's hand, his clutch late and close; a pitcher's velocity, fastball, breaking ball, putaway pitch and spin
+     his strikeouts, movement, spin, deception and command the hard contact, command his walks, the changeup against the
+     other side, composure late and close, the mix the third time through, efficiency his pitch limit, pickoff move and
+     holding runners the steal; a catcher's framing the strikes; the infield's double plays and the pitcher's ground
+     balls the double play; the throwing arms the singles; a runner's baserunning the extra base and stealing the steal */
+  w44:{C:{con:.14,avk:.035,bnt:.01,ld:.035,opp:.01,vsl:.015,vsr:.01,clu:.015,pow:.23,gap:.095,pul:.075,eye:.15,dis:.09,spd:.01,fld:.012,frm:.012,blk:.006,cal:.005,err:.005,arm:.04},
+    IF:{con:.15,avk:.035,ld:.035,opp:.015,vsl:.015,vsr:.017,clu:.01,pow:.24,gap:.10,pul:.076,eye:.16,dis:.092,spd:.004,bsr:.003,stl:.003,fld:.014,rng:.01,err:.007,dp:.007,tha:.007},
+    OF:{con:.15,avk:.035,ld:.035,opp:.015,vsl:.015,vsr:.017,clu:.01,pow:.24,gap:.10,pul:.076,eye:.16,dis:.092,spd:.004,bsr:.003,stl:.003,fld:.013,rng:.012,err:.005,tha:.008,rte:.007},
+    DH:{con:.14,avk:.035,bnt:.01,ld:.035,opp:.015,vsl:.015,vsr:.015,clu:.015,pow:.23,gap:.10,pul:.07,bsp:.04,eye:.15,dis:.07,prc:.05,spd:.004,bsr:.003,stl:.003},
+    P:{stf:.16,vel:.065,fbl:.045,brk:.05,chg:.035,mov:.035,put:.025,dec:.02,mix:.015,spn:.02,ctl:.19,cmd:.09,gbr:.05,hld:.02,pko:.01,cmp:.04,fdp:.02,sta:.07,rec:.02,eff:.02}},
+  /* drawn by family (core attrGen, ATTRS.fam): each family's shared part set so its spread is as on engine 43 (a family
+     of several members drawn alone averages out: Stuff's read 0.58 of its spread); the rest each member's own */
+  famR:{con:0.4,pow:0.35,eye:0.85,fld:0.2,spd:0,arm:0,stf:0.4,ctl:0.45,sta:0.25},
+  train44:{Hitters:{groups:["C","IF","OF","DH"],keys:["con","ld","avk","pow","gap","pul","eye","dis","spd","stl","fld","rng"]}, Pitchers:{groups:["P"],keys:["stf","vel","brk","chg","ctl","cmd","gbr","sta"]}}
 };// engine 43 careers carry the 24 (w43), older ones their nine exactly
 function bsV43(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=43 }
-Object.defineProperty(ATTRS,"w",{get(){ return bsV43()?ATTRS.w43:ATTRS.w8 }});
-Object.defineProperty(ATTRS,"train",{get(){ return bsV43()?ATTRS.train43:ATTRS.train8 }});
+function bsV44(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=44 }   // round 136
+Object.defineProperty(ATTRS,"w",{get(){ return bsV44()?ATTRS.w44:bsV43()?ATTRS.w43:ATTRS.w8 }});
+Object.defineProperty(ATTRS,"train",{get(){ return bsV44()?ATTRS.train44:bsV43()?ATTRS.train43:ATTRS.train8 }});
+Object.defineProperty(ATTRS,"fam",{get(){ return bsV44()?BS43_FAM:null }});   // round 136: engine 44 draws each family's members together (core attrGen)
 const BS43_FAM={con:"con",avk:"con",bnt:"con",pow:"pow",gap:"pow",eye:"eye",spd:"spd",bsr:"spd",stl:"spd",fld:"fld",rng:"fld",err:"fld",dp:"fld",frm:"fld",blk:"fld",arm:"arm",
-  stf:"stf",vel:"stf",mov:"stf",ctl:"ctl",gbr:"ctl",hld:"ctl",sta:"sta",rec:"sta"};
+  stf:"stf",vel:"stf",mov:"stf",ctl:"ctl",gbr:"ctl",hld:"ctl",sta:"sta",rec:"sta",
+  /* engine 44's */ ld:"con",opp:"con",vsl:"con",vsr:"con",clu:"con",pul:"pow",bsp:"pow",dis:"eye",prc:"eye",tha:"fld",rte:"fld",cal:"fld",
+  fbl:"stf",brk:"stf",chg:"stf",put:"stf",dec:"stf",mix:"stf",spn:"stf",cmd:"ctl",pko:"ctl",cmp:"ctl",fdp:"ctl",eff:"sta"};
 // a man's families as the engine reads them (rating points): each his rating plus his members' leans, by weight
+/* engine 44: the families as on 43 (from ATTRS.w44's members), and each member's lean against his family's read (d), for
+   the actions the members lean (50_game BS44) */
+function bsFam44(p,A,g){ const W=ATTRS.w44[g]||{}, t={}, w={}; for(const k in W){ const f=BS43_FAM[k]; if(!f||A[k]==null)continue; t[f]=(t[f]||0)+W[k]*(A[k]-p.r); w[f]=(w[f]||0)+W[k] }
+  const o={}, d={}; Object.keys(t).forEach(f=>{ o[f]=w[f]>0?Math.round((p.r+t[f]/w[f])*10)/10:p.r }); for(const k in W){ const f=BS43_FAM[k]; if(f&&A[k]!=null&&o[f]!=null)d[k]=Math.round((A[k]-o[f])*10)/10 }
+  o.d=d; return o }
 function bsFam43(p,A,g){ const W=ATTRS.w43[g]||{}, t={}, w={}; for(const k in W){ const f=BS43_FAM[k]; if(!f||A[k]==null)continue; t[f]=(t[f]||0)+W[k]*(A[k]-p.r); w[f]=(w[f]||0)+W[k] }
   const o={}; Object.keys(t).forEach(f=>{ o[f]=w[f]>0?Math.round((p.r+t[f]/w[f])*10)/10:p.r }); return o }
 /* round 133 (engine 43): real men's shapes from their own seasons (REAL_DATA's: at-bats, hits, home runs, walks,
@@ -191,17 +232,30 @@ function bsFam43(p,A,g){ const W=ATTRS.w43[g]||{}, t={}, w={}; for(const k in W)
    way, at 0.6 of their size: batting average (Contact), home runs an at-bat (Power), walks a plate appearance (Eye),
    steals a game (Stealing, part Speed); strikeouts an inning (Stuff, part Velocity), walks an inning (Control), innings
    a start (Stamina). The rest drawn; the whole centred so his rating holds. Older engines: nothing. */
+/* round 136 (engine 44): a real man's past season as the game keeps its own. REAL_DATA's games were an estimate (a hitter's
+   plate appearances / 4.1: 116 of 1,609 seasons over 162, the most 184) and a pitcher's ip its innings where the game
+   keeps outs (every past ERA read three times too high, the innings a third: a 3.23 season showed 9.70 in 60.1). From
+   MLB's feed (16_realg REAL_G, tools/real/mlb_games.py): his games, and a pitcher's outs. Older careers as they were. */
+function REAL_SEASON(u,e,j,s,pos){ if(!u||!(u.engV>=44))return; const G=typeof REAL_G!=="undefined"&&REAL_G&&REAL_G[e[3]], x=G&&G[j];
+  if(isPitcher(pos)){ if(Array.isArray(x)){ s.g=x[0]; s.ip=x[1] } else if(s.ip!=null)s.ip=Math.round(s.ip*3) }
+  else if(x!=null)s.g=Math.min(162,x) }
 function REAL_SHAPES(u){ if(!bsV43()||typeof attrGrp!=="function")return; const men=[];
   Object.keys(u.roster).forEach(t=>(u.roster[t]||[]).forEach((p,i)=>{ if(!p||!p.rid||!Array.isArray(p.hist)||!p.hist.length)return;
     const H=p.hist.slice().sort((a,b)=>b.y-a.y).slice(0,3), W=[1,0.6,0.3], A={}; H.forEach((h,k)=>{ const s=h.s||{}; for(const q in s)A[q]=(A[q]||0)+W[k]*(s[q]||0) });
     const P=attrGrp(p)==="P";
-    if(P){ const ip=A.ip||0; if(ip<20)return; men.push({p:p,grp:"P",amt:ip/400,v:{k9:(A.k||0)/ip,bb9:(A.bb||0)/ip,ipgs:(A.gs||0)>=3?ip/A.gs:null}}) }
+    if(P){ const ip=(A.ip||0)/(bsV44()?3:1); if(ip<20)return; men.push({p:p,grp:"P",amt:ip/400,v:{k9:(A.k||0)/ip,bb9:(A.bb||0)/ip,ipgs:(A.gs||0)>=3?ip/A.gs:null}}) }
     else { const ab=A.ab||0; if(ab<60)return; men.push({p:p,grp:"H",amt:ab/1200,v:{avg:(A.h||0)/ab,hr:(A.hr||0)/ab,bb:(A.bb||0)/(ab+(A.bb||0)),sb:(A.g||0)>0?(A.sb||0)/A.g:null}}) } }));
   const Z={}; ["H","P"].forEach(G=>{ const L=men.filter(m=>m.grp===G); Z[G]={}; Object.keys((L[0]||{v:{}}).v).forEach(k=>{ const a=L.map(m=>m.v[k]).filter(x=>x!=null&&isFinite(x));
       const mu=a.reduce((t,x)=>t+x,0)/Math.max(1,a.length), sd=Math.sqrt(a.reduce((t,x)=>t+(x-mu)*(x-mu),0)/Math.max(1,a.length))||1; Z[G][k]=x=>x==null||!isFinite(x)?null:(x-mu)/sd }) });
   const sdA=attrScale().s*ATTR_SPREAD, KS=+((typeof process!=="undefined"&&process.env&&process.env.REAL_SHAPE_K)||0.6);
   men.forEach(m=>{ const z=k=>Z[m.grp][k]?Z[m.grp][k](m.v[k]):null;
-    const sh=m.grp==="P"?{stf:z("k9"),vel:z("k9")!=null?0.5*z("k9"):null,ctl:z("bb9")!=null?-z("bb9"):null,sta:z("ipgs")}:{con:z("avg"),pow:z("hr"),eye:z("bb"),stl:z("sb"),spd:z("sb")!=null?0.5*z("sb"):null};
+    const zs=(k,f)=>z(k)!=null?f*z(k):null;
+    // engine 44: the same numbers onto the 20 (a strikeout pitcher's velocity, putaway pitch, breaking ball and fastball too;
+    // a walk-light one's command; a long starter's efficiency; a .300 hitter's line drives, a slugger's pull power and bat
+    // speed, a walker's discipline, a base stealer's baserunning)
+    const sh=bsV44()?(m.grp==="P"?{stf:z("k9"),vel:zs("k9",0.5),put:zs("k9",0.5),brk:zs("k9",0.4),fbl:zs("k9",0.3),ctl:zs("bb9",-1),cmd:zs("bb9",-0.7),sta:z("ipgs"),eff:zs("ipgs",0.5)}
+        :{con:z("avg"),ld:zs("avg",0.6),pow:z("hr"),pul:zs("hr",0.7),bsp:zs("hr",0.5),eye:z("bb"),dis:zs("bb",0.7),stl:z("sb"),spd:zs("sb",0.5),bsr:zs("sb",0.3)})
+      :m.grp==="P"?{stf:z("k9"),vel:z("k9")!=null?0.5*z("k9"):null,ctl:z("bb9")!=null?-z("bb9"):null,sta:z("ipgs")}:{con:z("avg"),pow:z("hr"),eye:z("bb"),stl:z("sb"),spd:z("sb")!=null?0.5*z("sb"):null};
     const p=m.p, g=attrGrp(p), K=attrKeys(g), Wt=ATTRS.w[g], R=attrRng(u,p,g), kk=Math.min(1,m.amt);
     let d=K.map(k=>{ const x=R.gauss(0,sdA), v=sh[k]; return v!=null&&isFinite(v)?Math.max(-2.5,Math.min(2.5,v*kk))*sdA*KS:x });
     const mean=K.reduce((t,k,j)=>t+(Wt[k]||0)*d[j],0); d=d.map(x=>x-mean);
