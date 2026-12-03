@@ -147,4 +147,7 @@ engine 41 and 42 careers are unchanged (goldens checked against main and e42-bas
   points 133, shots 372, best save percentage .921.
 - **Baseball (133):** the engine reads nine families of the 24 (contact, power, eye, speed, fielding, arm, stuff,
   control, stamina). Leaders: home runs 49, average .345, steals 52, strikeouts 209, best ERA 2.52; runs a side 4.43.
-- **Next:** college and pro football.
+- **Football (134, college and pro):** the 24 fold into the drive engine's ten terms by family; the box score's
+  named actions (completions, carries, catches, the touchdown catch, picks, tackles) lean on their own attributes; real
+  men shaped from their seasons. Pro leaders: passing yards 4,210, rushing 1,609, receiving 1,515; 22.4 points a side.
+- **Next:** all seven built on engine 43; the full list, the fast tier and a release.

@@ -1,5 +1,5 @@
 {
- "fp": "cc0fd8118b7a4f00",
+ "fp": "ba5ed87f499f74bf",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -245,21 +245,26 @@
    "fp": "cc0fd8118b7a4f00",
    "from": "5d000475ea5aae99",
    "note": "engine 43 (round 130): soccer chains carry the man sent off, fouls, corners, offsides and named bookings; 24 attributes folded into the team terms, contests decide who; real Premier League shapes from FPL; the other six move with the engine number only (short goldens match at ENGINE_NOW=42)"
+  },
+  {
+   "fp": "ba5ed87f499f74bf",
+   "from": "cc0fd8118b7a4f00",
+   "note": "round 134: football's 24 attributes on engine 43 (families, leans, real shapes; scoring held, FB43G/FB43BR); engines 41 and 42 unchanged"
   }
  ],
  "result": {
   "Alabama#1": [
    {
     "year": 2026,
-    "games": "c8fd93ed1cebaa38",
-    "post": "4f0b18aa92aa5656",
-    "champion": "Miami",
-    "rec": "346ae58fe359ade2",
-    "poll": "8d8155bc49fcdb3e",
-    "heis": "acc352e206156e16",
-    "history": "1305d4606b907fa6",
-    "universe": "a413fae11c81f3a0",
-    "screens": "018e4e8eb8198764"
+    "games": "2876c41d473dcf39",
+    "post": "abbb9beb20330708",
+    "champion": "Indiana",
+    "rec": "e7210d74b4bdfe0e",
+    "poll": "e9669cbb706f10fa",
+    "heis": "102de5fd222478ae",
+    "history": "bae1639df3ebe499",
+    "universe": "ca22699cda1f364f",
+    "screens": "992d2bd08f3bfc60"
    }
   ]
  }

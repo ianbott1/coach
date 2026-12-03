@@ -580,6 +580,34 @@ Round 133: baseball bottom-up (engine 43, branch e42), and basketball's run cap.
   engine 43 (BB_VRUN43; real NBA sprints reach 8-9 m/s): five clubs 6.1-8.6%, bb-motion passes; engine 42 as it was.
 - CLAUDE.md: the working rules and how-to for Claude sessions in the repo.
 
+Round 134: football bottom-up (engine 43, branch e42), college and pro.
+- Football's 24 attributes (engine 43 careers): the ten keep their names; Deep accuracy, Release, Decisions,
+  Acceleration, Agility, Elusiveness, Separation, Route running, Ball security, Run blocking, Run defence, Pursuit, Zone
+  coverage, Ball skills. Weights by group, each family summing to its old attribute's weight (FB43_FAM); the drive
+  engine's terms read the families (50_drives fbShapeOf), so the plan tables stay true. The box score's named actions
+  lean on their own (fbK): completions on Accuracy and Release, a quarterback's runs on Speed and Agility, a back's yards
+  on Elusiveness, Vision and Strength, the catches on Route running and Hands, a catch's yards on Separation, the
+  touchdown catch on Separation, Route running and Hands, the pick on Ball skills and coverage, tackles on Tackling with
+  Pursuit or Run defence. Real men (pro and college) from their own seasons (REAL_SHAPES: completion rate, yards an
+  attempt, picks an attempt, rushing yards; yards a carry, touchdowns a carry; yards a catch, catches a game; sacks
+  allowed and pancakes; sacks, tackles for a loss, tackles; passes defended, picks). Core attrGen draws a family's
+  members together when a sport asks (ATTRS.fam: football 43 only). Engines 41 and 42 fast goldens equal main's and
+  e42-base's (pro 9fc5f5c1, b3d30b8f; college 191e529e, 5d000475).
+- Real men's shapes lean less than drawn ones (their numbers are shrunk to their playing time), so a team's terms spread
+  about half as far and computer clubs' suited plans scored less: points a side 22.8 to 22.2 (pro), 26.6 to 25.8
+  (college). Held to the league's level on 43 (FB43G: touchdowns and field goals x1.03 pro, x1.035 college), and Blocking
+  and Pass rush brought back to the other terms' worth after it (FB43BR x1.04, x1.15; attrs-fb at 43: college 0.80 to
+  0.94). Pro football's terms at engine 43 read about 0.84 of a rating point before and after this round (measured on
+  e401129 too); attrs-fb measures the terms at engine 14, where FB14.c was set.
+- Leaders over eight seasons (before, after; tools/measure/fb-leaders.js): pro points a side 22.8, 22.4; passing yards
+  4,119, 4,210; passing touchdowns 37, 33; rushing yards 1,819, 1,609; receiving yards 1,508, 1,515; catches 129, 121;
+  sacks 14, 14; picks 9, 9. College 26.6, 26.7; 3,895, 3,768; 37, 36; 1,415, 1,336; 1,347, 1,355; 95, 92; 12, 12; 8, 9.
+  calibrate (no shapes) unchanged: college favourite 0.70, 48.7 points a game.
+- Targeted tests: attrs, attrs-fb, real, storage, statsum, highlights, rewatch, fb-clips, fb-header, fb-leadup,
+  fb-live-names, fb-motion, fb-reads, fb-rest, fb-squad, cfb-conf, nfl pass. Fail on e401129 as well: boxscores' passing
+  leader (4,147 here, band 4,300-5,700), pro live-stats (NaN men listed at the end), cfb-squad (Move up on the roster
+  page), fb-full, fb-verdicts (needs a file argument).
+
 Round 131: the full match's pace; basketball names on every possession (engine 43, branch e42).
 - Soccer's full match held men back in 13-17% of frames on most clubs' matches (engine 42 too). Broken down by kind
   (Arsenal's six-goal match): 93% shape men, not the ball's; a turnover swung every man from one shape to the other

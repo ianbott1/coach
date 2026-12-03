@@ -1,5 +1,5 @@
 {
- "fp": "ddb8b295457210f7",
+ "fp": "f4365c82cf2a9d37",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -245,21 +245,26 @@
    "fp": "ddb8b295457210f7",
    "from": "b3d30b8f1a1cb2a7",
    "note": "engine 43 (round 130): soccer chains carry the man sent off, fouls, corners, offsides and named bookings; 24 attributes folded into the team terms, contests decide who; real Premier League shapes from FPL; the other six move with the engine number only (short goldens match at ENGINE_NOW=42)"
+  },
+  {
+   "fp": "f4365c82cf2a9d37",
+   "from": "ddb8b295457210f7",
+   "note": "round 134: football's 24 attributes on engine 43 (families, leans, real shapes; scoring held, FB43G/FB43BR); engines 41 and 42 unchanged"
   }
  ],
  "result": {
   "Kansas City#1": [
    {
     "year": 2026,
-    "games": "57de0113ae1f4c09",
-    "post": "ba41a62cf83bfcd7",
+    "games": "630bc4f0b5e7232a",
+    "post": "2de44fabdf6eee04",
     "champion": "Detroit",
-    "rec": "3b4f4f5836934d30",
-    "poll": "4865f717c955a2f1",
-    "heis": "84d6493206290577",
-    "history": "b29d5a52c19b7dc1",
-    "universe": "79b47614af9f3ae7",
-    "screens": "0655bb64a643c91e"
+    "rec": "3bcd91f2ac6d35b6",
+    "poll": "5b0178acdfe62446",
+    "heis": "9ed3a9c55007f73f",
+    "history": "d220e7e530ae1378",
+    "universe": "33148256bb26a3e5",
+    "screens": "e53484596309861c"
    }
   ]
  }

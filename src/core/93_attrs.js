@@ -33,7 +33,12 @@ function attrFix(v,W,K,r){
 function attrGen(u,p){
   const g=attrGrp(p), K=attrKeys(g); if(!K.length)return null;
   const W=ATTRS.w[g], M=(ATTRS.lean&&ATTRS.lean[g])||{}, sd=attrScale().s*ATTR_SPREAD, R=attrRng(u,p,g);
-  let d=K.map(k=>R.gauss(M[k]||0,sd)); const mean=K.reduce((s,k,j)=>s+W[k]*d[j],0);
+  // round 134: a sport whose 24 fold into families (ATTRS.fam, football's engine 43) draws each family's members
+  // together (a shared part, ATTRS.famR of the variance): a deep passer is mostly an accurate one, and a team leans as
+  // much as it did on its ten (drawn alone, three members weighed to 0.6 of the old spread). No sport else draws so.
+  const FM=ATTRS.fam||null, rho=FM?(ATTRS.famR||0.75):0, fz={};
+  let d=FM?K.map(k=>{ const f=FM[k]||k; if(fz[f]==null)fz[f]=R.gauss(0,1); return (M[k]||0)+sd*(Math.sqrt(rho)*fz[f]+Math.sqrt(1-rho)*R.gauss(0,1)) })
+    :K.map(k=>R.gauss(M[k]||0,sd)); const mean=K.reduce((s,k,j)=>s+W[k]*d[j],0);
   d=d.map(x=>x-mean);                            // a shape leans; it doesn't add to the rating
   return attrFix(K.map((k,j)=>Math.max(1,Math.round(p.r+d[j]))),W,K,p.r) }
 /* how a summer's change lands, by age: share of a gain, share of a loss */

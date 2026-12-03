@@ -88,13 +88,18 @@ const FB14=Object.assign({a:+(FB14_ENV("FB14_A")||2.5),
   pw:Object.assign({safe:{acc:1.5,hnd:1.5,blk:1.5,arm:0.6,spd:0.6}, aggressive:{arm:1.5,spd:1.5,acc:0.6,hnd:0.6,blk:0.6}}, FB14_ENV("FB14_PW")?JSON.parse(FB14_ENV("FB14_PW")):{})});
 const FB_OK=["arm","acc","spd","hnd","blk","str"], FB_DK=["cov","tkl","rsh","str","spd"];
 const FB_VIS={QB:"acc",RB:"spd",WR:"hnd",OL:"blk",LB:"cov",DB:"cov"};
+const FB43G=()=>+((typeof process!=="undefined"&&process.env&&process.env.FB43_G)||({nfl:1.03,cfb:1.035}[LEAGUE.id]||1));
+// engine 43 (round 134): with scoring held up (FB43G) a field goal's range is worth a little less a point, so Blocking and
+// Pass rush come up to stay worth what the other terms are (test/attrs-fb.js at engine 43: college 0.80 to 0.93)
+const FB43BR=()=>typeof fbV43==="function"&&fbV43()?+((typeof process!=="undefined"&&process.env&&process.env.FB43_BR)||({nfl:1.04,cfb:1.15}[LEAGUE.id]||1)):1;
 function fbV14(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=14 }
 function fbShapeOf(R,H){ const O={}, D={}; FB_OK.forEach(k=>O[k]=0); FB_DK.forEach(k=>D[k]=0);
   if(!R||typeof attrOf!=="function")return {o:O,d:D};
   // round 119: the first fit man (two deep as before; four deep the next one in)
   POS.forEach((P,i)=>{ const j=fbOn(R,i,H,0), p=j!=null?R[j]:null; if(!p)return; const A=attrOf(p); if(!A)return;
     const g=attrGrp(p), W=ATTRS.w[g]||{}, T=/^(DL|LB|DB)$/.test(g)?D:O;
-    Object.keys(W).forEach(k=>{ if(A[k]==null)return; const kk=k==="vis"?FB_VIS[g]:k; if(kk&&kk in T)T[kk]+=P.w*W[k]*(A[k]-p.r) }) });
+    const F43=typeof fbV43==="function"&&fbV43()?FB43_FAM:null;   // engine 43 (round 134): the 24 fold into the families' terms
+    Object.keys(W).forEach(k=>{ if(A[k]==null)return; const f=F43?F43[k]:k, kk=f==="vis"?FB_VIS[g]:f; if(kk&&kk in T)T[kk]+=P.w*W[k]*(A[k]-p.r) }) });
   const r3=v=>Math.round(v*1000)/1000; FB_OK.forEach(k=>O[k]=r3(O[k])); FB_DK.forEach(k=>D[k]=r3(D[k]));
   return {o:O,d:D} }
 function fbShapeT(t){ try{ const H=SEA.talent?new Set(SEA.talent.active(t).map(x=>x.idx)):null; return fbShapeOf(SEA.roster[t],H) }catch(e){ return fbShapeOf(null) } }
@@ -103,7 +108,7 @@ function fbShapeT(t){ try{ const H=SEA.talent?new Set(SEA.talent.active(t).map(x
    on a stalled drive). The plan realises some terms more than others (FB14.pw). */
 function fbDriveMod(O,D,plan){ if(!O||!D)return null; const c=FB14.c, w=FB14.pw[plan]||{}, m=k=>w[k]!=null?w[k]:1;
   return {td:c.arm*m("arm")*O.arm-c.covT*D.cov, to:-c.acc*m("acc")*O.acc-c.hnd*m("hnd")*O.hnd+c.covI*D.cov+c.tklF*D.tkl,
-    brk:c.spd*m("spd")*O.spd-c.tklB*D.tkl-c.spdD*D.spd, gain:c.blk*m("blk")*O.blk-c.rsh*D.rsh,
+    brk:c.spd*m("spd")*O.spd-c.tklB*D.tkl-c.spdD*D.spd, gain:(c.blk*m("blk")*O.blk-c.rsh*D.rsh)*FB43BR(),
     sus:c.str*m("str")*O.str+c.accS*m("acc")*O.acc+c.hndS*m("hnd")*O.hnd-c.strD*D.str} }
 function fbSideMods(ctx,planH,planA,hum){ const S=ctx&&ctx.sh; if(!fbV14()||!S||!S.home||!S.away)return {home:null,away:null};
   const M={home:fbDriveMod(S.home.o,S.away.d,planH), away:fbDriveMod(S.away.o,S.home.d,planA)};
@@ -168,7 +173,8 @@ function driveOdds(offElo, defElo, startYd, aggr, dmode, sm){
   if(ENGINE_V>=2)fg*=(KICK2[LEAGUE.id]||KICK2.cfb).fg;   // round 71: kicks now miss at their odds; held to the same points
   let to = 0.135 - x * 0.0339 + A.to;
   if(sm){ td+=sm.td+sm.brk*(100-startYd)/73; to+=sm.to; td*=1+sm.sus; fg*=1+sm.sus }
-  if(sm||fbV14()){ td*=FB14.g; fg*=FB14.g; if(planAmpV()){ td*=FB17.g; fg*=FB17.g } }   // engine 17: suited plans everywhere score more; held to the league's level   // engine 14: the computer's clubs now pick plans, and taking risks scores more; held to the league's level
+  if(sm||fbV14()){ td*=FB14.g; fg*=FB14.g; if(planAmpV()){ td*=FB17.g; fg*=FB17.g } }
+  if(sm&&typeof fbV43==="function"&&fbV43()){ const g43=FB43G(); td*=g43; fg*=g43 }   // engine 43 (round 134): real men's shapes lean less than the drawn ones did, so suited plans score a little less; held to the league's level   // engine 17: suited plans everywhere score more; held to the league's level   // engine 14: the computer's clubs now pick plans, and taking risks scores more; held to the league's level
   td = Math.max(0.02, Math.min(0.62, td));
   fg = Math.max(0.03, Math.min(0.30, fg));
   to = Math.max(0.03, Math.min(0.30, to));
