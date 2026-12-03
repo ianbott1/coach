@@ -176,15 +176,21 @@ const LEADERS=[{l:"Goals",v:s=>s.goals||0},{l:"Assists",v:s=>s.ast||0},{l:"Goals
 const ATTRS={
   name:{fin:"Finishing",pas:"Passing",pac:"Pace",tck:"Tackling",hed:"Heading",sta:"Stamina",pos:"Positioning",han:"Handling",
     lsh:"Long shots",fto:"First touch",dri:"Dribbling",vis:"Vision",crs:"Crossing",set:"Set pieces",mrk:"Marking",ant:"Anticipation",
-    cmp:"Composure",wrk:"Work rate",agg:"Aggression",str:"Strength",ref:"Reflexes",ooo:"One-on-ones",cmd:"Command of area",dis:"Distribution"},
+    cmp:"Composure",wrk:"Work rate",agg:"Aggression",str:"Strength",ref:"Reflexes",ooo:"One-on-ones",cmd:"Command of area",dis:"Distribution",
+    div:"Diving",air:"Aerial reach",pun:"Punching",kck:"Kicking",thr:"Throwing",fwk:"Footwork",rsh:"Rushing out",com:"Communication",
+    cnc:"Concentration",dec:"Decisions",bra:"Bravery",agi:"Agility"},
   desc:{fin:"turning chances into goals",pas:"creating chances",pac:"getting in behind",tck:"winning the ball",hed:"in the air, both boxes",
     sta:"running for ninety minutes",pos:"being in the right place",han:"catching, not parrying (keepers)",
     lsh:"scoring from outside the box",fto:"controlling the ball under pressure",dri:"beating a man with the ball",vis:"seeing the pass that opens them up",
     crs:"putting the ball into the box from wide",set:"corners, free kicks and penalties",mrk:"staying with a runner",ant:"reading the pass before it's played",
     cmp:"keeping a cool head in front of goal and under pressure",wrk:"pressing and getting back",agg:"going in hard (more fouls and cards)",str:"winning a shoulder-to-shoulder duel",
-    ref:"the save from close range",ooo:"winning the one-on-one",cmd:"claiming crosses and corners",dis:"starting moves with his feet and throws"},
+    ref:"the save from close range",ooo:"winning the one-on-one",cmd:"claiming crosses and corners",dis:"starting moves with his feet and throws",
+    div:"getting across to a shot from distance",air:"how high he takes a cross",pun:"punching clear when he can't hold it",kck:"the length and aim of his goal kicks",
+    thr:"starting a move quickly with his hands",fwk:"playing it out with his feet under pressure",rsh:"coming off his line to sweep up a ball in behind",
+    com:"organising the men in front of him at a cross",cnc:"staying switched on through a quiet ninety minutes",dec:"choosing to come or stay, catch or punch",
+    bra:"going in at a man's feet and into a crowd",agi:"getting down and up again quickly"},
   band:{fin:"t",pas:"t",pac:"p",tck:"t",hed:"t",sta:"p",pos:"m",han:"t",lsh:"t",fto:"t",dri:"t",vis:"m",crs:"t",set:"t",mrk:"t",ant:"m",cmp:"m",wrk:"m",agg:"m",str:"p",
-    ref:"t",ooo:"t",cmd:"m",dis:"t"},
+    ref:"t",ooo:"t",cmd:"m",dis:"t",div:"t",air:"t",pun:"t",kck:"t",thr:"t",fwk:"t",rsh:"t",com:"m",cnc:"m",dec:"m",bra:"m",agi:"p"},
   group:p=>p,
   w8:{GK:{han:.45,pos:.35,pas:.1,sta:.1}, CB:{tck:.3,hed:.22,pos:.22,pac:.1,pas:.08,sta:.08}, FB:{pac:.2,tck:.24,sta:.16,pas:.16,pos:.16,hed:.08},
      CM:{pas:.3,sta:.16,pos:.14,tck:.12,fin:.12,pac:.16}, W:{pac:.26,fin:.18,pas:.2,sta:.14,pos:.1,tck:.06,hed:.06},
@@ -193,7 +199,10 @@ const ATTRS={
   role:{fin:"Finisher",pas:"Playmaker",pac:"Speedster",tck:"Ball winner",hed:"Aerial threat",sta:"Engine",pos:"Reader of the game",han:"Safe hands",
     lsh:"Long-range shooter",fto:"Technician",dri:"Dribbler",vis:"Creator",crs:"Crosser",set:"Set-piece specialist",mrk:"Man-marker",ant:"Interceptor",
     cmp:"Ice in his veins",wrk:"Workhorse",agg:"Enforcer",str:"Powerhouse",ref:"Shot-stopper",ooo:"Sweeper keeper",cmd:"Commanding keeper",dis:"Distributor"},
-  roleBy:{ST:{fin:"Poacher",hed:"Target man",pac:"Runner in behind"}, CB:{hed:"Stopper",pas:"Ball-playing defender"}, GK:{pos:"Sweeper keeper",pas:"Sweeper keeper"}},
+  roleBy:{ST:{fin:"Poacher",hed:"Target man",pac:"Runner in behind"}, CB:{hed:"Stopper",pas:"Ball-playing defender"}, GK:{pos:"Sweeper keeper",pas:"Sweeper keeper",
+    // engine 44's keepers (keys a keeper of 43 doesn't carry, so its roles read as before)
+    div:"Shot-stopper",agi:"Shot-stopper",air:"Commanding keeper",pun:"Commanding keeper",com:"Organiser",dec:"Organiser",rsh:"Sweeper keeper",ant:"Sweeper keeper",
+    fwk:"Ball-playing keeper",kck:"Distributor",thr:"Distributor",cnc:"Steady hand",bra:"Brave keeper",str:"Commanding keeper"}},
   w43:{   // engine 43 (round 130): about 24, each tied to an action in the chains; a rating is still their weighted sum (Aggression weighs nothing: it costs fouls and cards)
     GK:{ref:.26,han:.2,ooo:.14,cmd:.14,pos:.14,dis:.08,cmp:.04},
     CB:{tck:.15,mrk:.14,hed:.13,pos:.12,ant:.09,str:.09,pac:.07,pas:.05,cmp:.04,fto:.03,wrk:.02,sta:.02,vis:.01,dri:.01,crs:.01,set:.01,fin:.005,lsh:.005,agg:0},
@@ -201,10 +210,17 @@ const ATTRS={
     CM:{pas:.15,vis:.12,fto:.09,tck:.08,sta:.08,wrk:.07,pos:.06,ant:.06,cmp:.06,dri:.05,lsh:.04,pac:.04,str:.03,fin:.03,set:.02,mrk:.01,crs:.005,hed:.005,agg:0},
     W:{pac:.145,dri:.14,crs:.11,fin:.09,pas:.08,fto:.08,vis:.07,sta:.06,wrk:.05,lsh:.04,cmp:.04,ant:.03,set:.02,pos:.02,str:.01,tck:.005,mrk:.005,hed:.005,agg:0},
     ST:{fin:.195,hed:.1,pac:.1,fto:.09,cmp:.08,pos:.08,dri:.07,str:.07,lsh:.05,ant:.04,pas:.03,vis:.03,wrk:.02,sta:.02,set:.01,crs:.005,tck:.005,mrk:.005,agg:0}},
+  // engine 44 (round 136, Ian's decision 1: about 20 for every group): a keeper's seven become twenty, as Football Manager
+  // has them (Eccentricity left out: it would be noise). Each folds into the keeper's engine-43 terms (50_game SC44_GK:
+  // shot-stopping .78, positioning .14, distribution .08, the same totals, so the team terms and goals hold) and leans
+  // the shot he faces by kind (box, distance, a header off a cross) or his restarts (goal kicks, throws). Outfield as 43.
+  w44:{get CB(){ return ATTRS.w43.CB }, get FB(){ return ATTRS.w43.FB }, get CM(){ return ATTRS.w43.CM }, get W(){ return ATTRS.w43.W }, get ST(){ return ATTRS.w43.ST },
+    GK:{ref:.12,han:.1,pos:.1,div:.08,ooo:.08,cmd:.07,air:.06,agi:.06,ant:.04,cnc:.04,kck:.04,pun:.03,rsh:.03,bra:.03,cmp:.03,com:.02,dec:.02,thr:.02,fwk:.02,str:.01}},
+  train44:{Defenders:{groups:["CB","FB"],keys:["tck","mrk","pos","ant","hed","str","pac"]}, Midfield:{groups:["CM","W"],keys:["pas","vis","fto","dri","crs","sta","wrk"]}, Attack:{groups:["ST"],keys:["fin","lsh","hed","cmp","dri","pac"]}, Keepers:{groups:["GK"],keys:["ref","han","div","ooo","air","cmd","pos","kck","fwk"]}},
   train43:{Defenders:{groups:["CB","FB"],keys:["tck","mrk","pos","ant","hed","str","pac"]}, Midfield:{groups:["CM","W"],keys:["pas","vis","fto","dri","crs","sta","wrk"]}, Attack:{groups:["ST"],keys:["fin","lsh","hed","cmp","dri","pac"]}, Keepers:{groups:["GK"],keys:["ref","han","ooo","cmd","dis","pos"]}},
   plays:()=>ENGINE_V>=12,   // round 89: the attributes play (engine 12)
   train8:{Defenders:{groups:["CB","FB"],keys:["tck","pos","hed","pac","pas","sta"]}, Midfield:{groups:["CM","W"],keys:["pas","pac","sta","fin","tck","pos"]}, Attack:{groups:["ST"],keys:["fin","hed","pac","pos","pas"]}, Keepers:{groups:["GK"],keys:["han","pos","pas","sta"]}}
 };// engine 43 careers carry the 24 (w43), older ones their eight exactly (an old save keeps every man's attributes)
-Object.defineProperty(ATTRS,"w",{get(){ return typeof scV43==="function"&&scV43()?ATTRS.w43:ATTRS.w8 }});
-Object.defineProperty(ATTRS,"train",{get(){ return typeof scV43==="function"&&scV43()?ATTRS.train43:ATTRS.train8 }});
+Object.defineProperty(ATTRS,"w",{get(){ return typeof scV44==="function"&&scV44()?ATTRS.w44:typeof scV43==="function"&&scV43()?ATTRS.w43:ATTRS.w8 }});
+Object.defineProperty(ATTRS,"train",{get(){ return typeof scV44==="function"&&scV44()?ATTRS.train44:typeof scV43==="function"&&scV43()?ATTRS.train43:ATTRS.train8 }});
 
