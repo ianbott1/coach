@@ -716,6 +716,20 @@ docs/FEEDBACK-2026-12-03.md, and about 20 attributes for every position group (I
   colours with even team columns (core boxHead, boxInk, boxTeams); soccer's shots shown once. test/gamepage-click.js.
 - Fast goldens re-recorded on 44 (all seven). Tests fixed on the way: live-stats.js had not parsed since round 135 (a `//`
   comment swallowed its return: round 135's "passes" can't have been true).
+- Fast tier on the final build (WORKERS=4 BROWSERS=2, Ian's cap: eight processes, two browsers): 9 failed of the tier;
+  four were tests encoding the old behaviour, brought up to the game they check: boxscore (a back's rushing line is his
+  carries' sum at 44; 51 yards with a 54-yard touchdown run is real), watchany (your own game has a Watch), polish (no
+  "Tight ends and backs" at 44), sc-motion (hockey over eight clubs: three sat on the bar by their games, the published
+  build 11.7%, engine 44's games 12.1%; over eight, engine 43 11.3%, 44 11.4%; the new code at engine 43 equals the
+  published build exactly). As on the published build: cfb-portal (Group of Six 47.2%; 46.9%), longrun short (soccer's
+  scoring late/early 0.943; 0.90), polish (16 college bench men with no rebound; 19), boxscores' deputy keeper, fb-full
+  (Clemson). New and open: boxscores' college threes leader 3.2 at the band's edge (seed 1; over 12 seeds 3.22 on 43,
+  3.20 on 44: noise), hk-clipjoin (one step over 5 m in 16,359 frames of a clip's opening, engine 44's games).
+- regressions.js: the published build 20 of 11,112 checks failed, this build 3 of 11,177 (it needs
+  --max-old-space-size=8192 on this machine; the heap per season barely moves at 44: pro football 22 to 23 MB). As on
+  the published build: college basketball's promoted backup, baseball's shown chance. New in this career: a pro
+  basketball payroll past the second apron (224.3); engine 43 does it too (seed 4, 225.2): the apron holds only as a
+  roster is made, re-signings can pass it. Open (not this round's).
 
 Round 131: the full match's pace; basketball names on every possession (engine 43, branch e42).
 - Soccer's full match held men back in 13-17% of frames on most clubs' matches (engine 42 too). Broken down by kind
