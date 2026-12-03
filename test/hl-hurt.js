@@ -16,7 +16,7 @@ for(const [f,team,N] of GAMES){ if(only&&!f.startsWith(only))continue;
     let m=0,seen=0; while(A.live&&!A.live.done&&m++<4000){ if(A.live.ask){ A.answerLive(A.live.ask.dp.opts[A.live.ask.dp.opts.length-1][0]); continue }
       A.liveTick(); const L=A.live; if(!L||!L.drives)continue;
       for(;seen<L.drives.length;seen++){ let cs=[]; try{ cs=A.HL_SPORT.clips(L,L.drives[seen],'all')||[] }catch(e){}
-        cs.forEach(c=>{ clips++; (c.legend||[]).forEach(l=>(l.list||[]).forEach(x=>{ const n=Array.isArray(x)?x[1]:x; if(n&&hurt[l.team]&&hurt[l.team].has(n)){ hit++; if(ex.length<3)ex.push(l.team+' '+n) } })) }) } } }
+        cs.forEach(c=>{ clips++; (c.legend||[]).forEach((l,li)=>(c.st&&li===0?[]:l.list||[]).forEach(x=>{   /* round 135: a kick's unit is the kicker and holder, off the roster (Kansas City's kicker shares a hurt tackle's surname) */ const n=Array.isArray(x)?x[1]:x; if(n&&hurt[l.team]&&hurt[l.team].has(n)){ hit++; if(ex.length<3)ex.push(l.team+' '+n) } })) }) } } }
   const ok=hit===0&&hurtG>0&&clips>50; if(!ok)bad++;
   console.log(`${ok?'  ok  ':'  FAIL'} ${f}: ${games} games (${hurtG} with someone hurt), ${clips} clips, ${hit} naming a hurt man${ex.length?' | '+ex.join(', '):''}`) }
 console.log(bad?'MISMATCH':'MATCH');
