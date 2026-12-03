@@ -8,7 +8,7 @@
 const {chromium}=require('playwright'), path=require('path');
 const SP=process.argv.find(a=>a==='hockey'||a==='soccer')||'soccer', DIST=process.argv.slice(2).find(a=>a!==SP)||path.join(__dirname,'..','dist');
 const CFG={soccer:{file:'soccer-coach.html',team:'Southampton',W:105,H:68,n:11,near:1.2,carry:4},hockey:{file:'hockey-coach-pro.html',team:'Florida',W:60,H:26,n:6,near:0.8,carry:2.5}}[SP];
-const TEAMS=SP==='soccer'?['Southampton','Burnley','Arsenal']:['Florida','Vegas','Boston'];   // (hockey too, round 132: one match read 11.1% on 42, 12.1% on 43's names)
+const TEAMS=SP==='soccer'?['Southampton','Burnley','Arsenal']:['Florida','Vegas','Boston','Toronto','Edmonton','Colorado','Dallas','NY Rangers'];   /* round 136: eight hockey clubs (three sat on the bar by their games: the published build 11.7%, engine 44's games 12.1%; over eight, engine 43 11.3%, 44 11.4%) */   // (hockey too, round 132: one match read 11.1% on 42, 12.1% on 43's names)
 (async()=>{ const b=await chromium.launch(); const held=[]; let okAll=true;
  for(const team of TEAMS){ CFG.team=team; const p=await (await b.newContext({viewport:{width:900,height:700}})).newPage();
   await p.goto('file://'+path.join(DIST,CFG.file)); await p.waitForTimeout(300);
