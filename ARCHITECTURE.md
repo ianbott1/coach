@@ -611,8 +611,10 @@ Round 134: football bottom-up (engine 43, branch e42), college and pro.
 Round 135 (overnight Dec 2-3, before the testers' build): what a tester would see, and the fast tier's own failures.
 - Pro football's passing on 43: the NFL's volume (two more attempts a game, 0.4 more yards a completion: 33.6 and 10.7 in
   2024); boxscores' passing leader 4,147 to 4,548 (band 4,300-5,700). Credit only (lines), no result moves.
-- Soccer's cup keeper on 43: the deputy plays a cup tie against a lower division within 22 of the first choice (cupGapK; at
-  10 the real Premier League's deputies never did): one start a season, boxscores passes.
+- Soccer's cup keeper on 43 (the deputy to play a cup tie against a lower division within 22, not 10): built, then taken
+  out. It gave the deputy one start a season (boxscores' check), but long careers drifted: over three careers of six
+  seasons, wins sd late 5.1 against 6.0 without it, scoring a game 1.3 against 1.5 (longrun --short failed scoring
+  0.91). Soccer plays as at 171888b; boxscores' deputy-keeper check fails as on the published build.
 - The win chance redraws as soon as the score shown moves (it was held to four a second: down four in overtime it read 47%
   for a quarter second at Very fast). ot-wp now finds an overtime game itself (it watched seed 31's, which no longer goes
   to overtime) and passes.
@@ -621,23 +623,27 @@ Round 135 (overnight Dec 2-3, before the testers' build): what a tester would se
 - Player pages (43): the 24 shown by the man's level (his rating on the league's scale, to 18.5), his lean on each (an
   ATTR_SPREAD is 3.2 points) and how much it is his position's job (up to 4 lower for the least): a 94 Premier League
   full-back read 19-20 in all 24, now Tackling 18, Pace 20, Finishing 14, Strength 11; a 60-homer catcher Power 19,
-  Framing 8. Display only (attrShowP); older careers as before. Baseball's starter line reads the same.
+  Framing 8. With hard ends 10% of every rostered man's attributes read 1 (the round 96 complaint); the lean and the
+  job's part now scale with the man's level and the ends are soft: under 1% read 1 in every league (0.1-0.6%; the old
+  scale 0.0-1.0%). Display only (attrShowP); older careers as before. Baseball's starter line reads the same.
 - The full match scrolls the field below the score strip (it covered the field's top 30 px and its own score bug).
 - Tests brought up to the game they check: live-stats (T.__team counted as a side: NaN), cfb-squad (college's heading
   reads "the squad"), plan-confirm (round 120's ask stays until answered; the test still expected it to lapse), trades (the
   injury case traded a man from the two-for-two on; a man who played no games has no season to bank), attrs-bb (round
   131's 24 attributes read as eight under a forced engine 11, every lean 0: my miss in round 131; at the career's engine,
   the gain by weight, a centre's Finishing), hl-hurt (a kick's kicker shared a hurt tackle's surname).
-- Engine 41 and 42 fingerprints unchanged; 43's re-recorded for pro football (lines), soccer (the cup keeper) and baseball
-  (the screens' Stuff and Control).
+- Engine 41 and 42 fingerprints unchanged; 43's re-recorded for pro football (lines) and baseball (the screens' Stuff
+  and Control); soccer's back to 171888b's. The full fingerprints of the other four games weren't re-run tonight (their
+  fast ones match).
 - Fast tier on the release build (e7cdfc3 plus soccer's full fingerprint): 105 of 110 pass. As on the published build:
-  cfb-portal (Group of Six all-conference moved 46.9%, band 50-85%), polish (one check), fb-full (Clemson: no call shown
+  cfb-portal (Group of Six all-conference moved 46.9%, band 50-85%), polish (one check: 19 college basketball bench men
+  with 10+ games and no rebound; whether that line is new since round 131's named possessions isn't established), fb-full (Clemson: no call shown
   with its drive), longrun in short (soccer's drift: the 99th percentile -3.3, scoring 0.90, and now wins sd 0.76 of
-  early; the first two failed on 41 too). New: fb-live-names, 1 of 641 lines: on the day the computer's clubs traded at
-  the deadline, the live line named the receiver New England had at kickoff (Anwar Lehtonen, traded to Buffalo that day)
-  and the finished game credits the man in his place (the season credits the roster at the game's end); tonight's
-  passing change moved the season onto that day. Not fixed: crediting the kickoff roster is a change to how a day's
-  trades and games are ordered.
+  early). That passed on 171888b and failed with the cup keeper above: taken out. New: fb-live-names, 1 of 641 lines
+  (passed on 171888b): Green Bay seed 11, game 8, a touchdown live "to Anwar Lehtonen", afterwards "to Braxton Stein"
+  (New England's WR2 after the game; no Anwar Lehtonen on their roster then). Cause not established. Not tonight's passing
+  change (fails the same with it off); it passed in round 134's targeted run, before FB43G and FB43BR went in, which move
+  the season onto other games.
 - Published pages: dist/site to the root (each page the build the tests ran), version.json and the landing page.
 
 Round 131: the full match's pace; basketball names on every possession (engine 43, branch e42).

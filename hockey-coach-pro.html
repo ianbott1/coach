@@ -1059,7 +1059,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .setbtn .pface{vertical-align:middle}
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="6ded7fd";
+<script>const BUILD_ID="d87873a";
 /* ============ league: pro hockey ============ */
 /* Thirty franchises, named by city, in six divisions of five. Players are
    fictional. The structure is the real league's: an 84-game schedule (2026-27),
@@ -7437,7 +7437,10 @@ function attrShow(v){ const A=ATTR_SHOW[LEAGUE.id];
 function attrShowP(p,k,v){ if(!(typeof ENGINE_V!=="undefined"&&ENGINE_V>=43)||!p||v==null)return attrShow(v);
   const A=ATTR_SHOW[LEAGUE.id]||attrScale(), g=attrGrp(p), W=(ATTRS.w&&ATTRS.w[g])||{}, ws=Object.keys(W).map(x=>W[x]), mx=ws.length?Math.max(...ws):0;
   const B=10.5+8*Math.tanh((p.r-A.m)/(A.s*ATTR_TAIL)), z=(v-p.r)/(attrScale().s*ATTR_SPREAD), rel=mx>0?Math.min(1,(W[k]||0)/mx):1;
-  return Math.max(1,Math.min(20,Math.round(B+3.2*z-4*(1-Math.sqrt(rel))))) }
+  // the lean and the job's part by his level (a low man's grid isn't pushed down to 1s, as the old scale's tail kept it), soft ends: 1s and 20s
+  // as rare as on the old scale (10% of every rostered man's grid read 1 with hard ends)
+  const lv=Math.max(0.25,Math.min(1,(B-1.5)/6)), x=B+3.2*lv*z-4*(1-Math.sqrt(rel))*Math.max(0,(B-2.5)/16), y=x<3?1+2*Math.exp((x-3)/2):x>18?20-2*Math.exp((18-x)/2):x;
+  return Math.max(1,Math.min(20,Math.round(y))) }
 /* the role: the attribute he leans on most against his own rating (a label of his shape, not a mechanic) */
 function attrRole(p){ return attrRoleOf(p,attrOf(p)) }
 function attrRoleOf(p,A){ if(!A)return ""; const g=attrGrp(p), K=attrKeys(g);

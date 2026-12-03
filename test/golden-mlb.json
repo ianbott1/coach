@@ -1,5 +1,5 @@
 {
- "fp": "7d8753f5b7e5c22d",
+ "fp": "9495380fcd20ef19",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -405,6 +405,11 @@
    "fp": "7d8753f5b7e5c22d",
    "from": "05c28b908db1d50c",
    "note": "round 135: pro football's passing volume on 43 (lines), soccer's cup keeper on 43, the screens' attributes shown by level, lean and job; engines 41 and 42 unchanged"
+  },
+  {
+   "fp": "9495380fcd20ef19",
+   "from": "7d8753f5b7e5c22d",
+   "note": "round 135: the screens' attributes shown by level, lean and job (soft ends); engines 41 and 42 unchanged"
   }
  ],
  "result": {
@@ -419,7 +424,7 @@
     "heis": "789e6222e45c923a",
     "history": "7b0dfaf8611360c7",
     "universe": "2c8650a066f86bba",
-    "screens": "ef75a524cea52635"
+    "screens": "4cce5e6065f6d404"
    },
    {
     "year": 2027,
