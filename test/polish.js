@@ -62,7 +62,9 @@ check('football backups have whole lines; no "Other receivers" row (pro)',()=>{
     [18,19].forEach(i=>{ const s=R[i]&&R[i].st2; if(!s||!s.g)return; dbs++; if((s.ints||0)>0&&!(s.tkl>0))bad.push(`${t} ${R[i].n}: ${s.ints} INT, no tackle`) }) }
   const g=[].concat(...api.SEA.weeks.map(w=>w.games))[0]; const step=api.SEA.weeks.findIndex(w=>w.games.includes(g));
   const box=ev('sportBoxPlayers')(g,ev('boxLines')(g,g.week!=null?g.week:step,true)).replace(/<[^>]+>/g,' ');
-  ok(!bad.length&&rec>3*td&&dbs>=50&&!/Other receivers/.test(box)&&/Tight ends and backs/.test(box),`backup receivers ${rec} catches for ${td} touchdowns; ${dbs} nickel and dime backs with lines${bad.length?'; '+bad.slice(0,2).join('; '):''}; box: ${/Other receivers/.test(box)?'Other receivers':'tight ends and backs'}`);
+  /* round 136 (engine 44; Muse: a "Tight ends and backs" bucket): every catch is a named man of the club's, no bucket at all */
+  const v44=ev('ENGINE_V')>=44, bucket=/Tight ends and backs/.test(box);
+  ok(!bad.length&&rec>3*td&&dbs>=50&&!/Other receivers/.test(box)&&(v44?!bucket:bucket),`backup receivers ${rec} catches for ${td} touchdowns; ${dbs} nickel and dime backs with lines${bad.length?'; '+bad.slice(0,2).join('; '):''}; box: ${/Other receivers/.test(box)?'Other receivers':bucket?'tight ends and backs':'every receiver by name'}`);
 });
 
 // Playtest: soccer's words in other sports: the live Highlights buttons "Every chance" and "Full match" (basketball,
