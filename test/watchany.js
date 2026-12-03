@@ -1,5 +1,5 @@
 /* Watch any game in the league, in a real browser (round 81). All seven: a few weeks in, Scores shows Watch on the
-   computer games (not on yours); tapping one plays it with clips at Every chance and no page errors, ends on the
+   computer games (round 136: and on yours); tapping one plays it with clips at Every chance and no page errors, ends on the
    recorded score with who won (not WIN or LOSS), the box score under it; Back returns to Scores; the career is exactly
    as it was (nothing recorded, nothing changed), and the depth buttons change what plays.
      node test/watchany.js [file-prefix]          last line: MATCH or MISMATCH */
@@ -13,10 +13,11 @@ const GAMES=[['football-coach.html','Alabama'],['football-coach-pro.html','Kansa
     const pre=await p.evaluate(([t])=>{ newDynasty(t,5,'T'); S.title=false; S.guide=false; S.highlights='all';
       for(let w=0;w<3;w++){ doAdvance(); let n=0; while(live&&!live.done&&n++<6000){ live.ask?answerLive(live.ask.dp.opts[0][0]):liveTick() } if(live&&live.done&&typeof finishLive==='function')finishLive() }
       view='scores'; scoreWk=null; render();
-      const btns=[...document.querySelectorAll('[data-watchg]')], mineBtn=[...document.querySelectorAll('article.mine [data-watchg]')].length;
-      return {n:btns.length,mineBtn,h:JSON.stringify([S.calls,S.played&&S.played.length,SEA.rec,SEA.rng.a,SEA.step])} },[team]);
-    ok(pre.n>0&&pre.mineBtn===0,`${f}: Watch on ${pre.n} computer games, none on yours`);
-    await p.click('[data-watchg]'); await p.waitForTimeout(300);
+      const btns=[...document.querySelectorAll('[data-watchg]')], mineBtn=[...document.querySelectorAll('article.mine [data-watchg]')].length, mineArt=document.querySelectorAll('article.mine').length;
+      return {n:btns.length,mineBtn,mineArt,h:JSON.stringify([S.calls,S.played&&S.played.length,SEA.rec,SEA.rng.a,SEA.step])} },[team]);
+    /* round 136 (Ian: "Watch offered for my own game in the week that was"): yours has a Watch too; the computer's game is played here */
+    ok(pre.n>pre.mineBtn&&pre.mineBtn===pre.mineArt,`${f}: Watch on ${pre.n-pre.mineBtn} computer games and on yours (${pre.mineBtn} of ${pre.mineArt} shown)`);
+    await p.click('article.game:not(.mine) [data-watchg]'); await p.waitForTimeout(300);
     const r=await p.evaluate(async()=>{ if(!watch)return {err:'no watch'}; const g=watch.g; const want=[g.hp,g.ap]; let clips=0;
       const real=hlWatchAt; window.hlWatchAt=function(i){ const ms=real.apply(this,arguments); if(ms)clips++; return ms };
       for(let k=0;k<400&&watch&&watch.i<watch.script.length;k++){ stepWatch() } window.hlWatchAt=real;
