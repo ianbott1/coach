@@ -1815,7 +1815,7 @@ function heroResult(){
     <div class="hlabel">FINAL${g.pens?" (PENALTIES)":g.so?" (SHOOTOUT)":g.ot&&!LEAGUE.draws?" (OT)":g.ot?" (EXTRA TIME)":""} &middot; ${won?"WIN":g.draw?"DRAW":"LOSS"}${label?" &middot; "+esc(label):""}</div>
     <div class="hscore">${ms}<span>&ndash;</span>${os}</div>
     <div class="hopp">${haWord(g,my)} ${esc(opp)}</div>${(()=>{ const hl=typeof gameHeadline==="function"?gameHeadline(g,flash&&flash.step):""; return hl?`<div class="hhead">${hl}</div>`:"" })()}${typeof momentHTML==="function"?momentHTML(g,my,flash&&flash.step):""}${move}${moment?"":banner}${cupG?cupLineHTML(cupG,my):""}${moment&&audit?`<details class="audit"${!won&&/Season over|Out of the|out of the|beaten in the|eliminated/i.test(move||"")?" open":""}><summary>Your calls tonight, graded</summary>${audit}</details>`:audit}${guideNote("result","Each call you made is graded here: a read against what they really did, a situation call against what your assistant would have done, replayed many times from that moment. Calls too close to separate aren't graded either way. Below: the box score, every player's line from this game, and Rewatch, the game again from the start.")}
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${flash&&flash.step!=null?gpButton(g,flash.step,"The game page: box score, team stats, recap"):""}${SEA.roster?`<button class="rewatch" data-rewatch="1">Rewatch</button>`:""}</div></div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${flash&&flash.step!=null?gpButton(g,flash.step,"Game page"):""}${SEA.roster?`<button class="rewatch" data-rewatch="1">Rewatch</button>`:""}</div></div>`;
 }
 /* the first few reads: how to read the panel */
 function firstReadTip(){
