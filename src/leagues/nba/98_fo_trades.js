@@ -236,8 +236,8 @@ function ntCapSheet(){ const my=S.myTeam, R=SEA.roster[my], pay=ntPay(R), tier=n
     <div class="fnote" style="margin-top:4px">${tier==="room"?"Under the cap, salary you take in fits inside your room.":tier==="cap"||tier==="tax"?"Over the cap: what you take back is matched to what you send (about twice a small contract, a big one plus $9.1M or a quarter more).":tier==="ap1"?"Over the first apron: you can't take back more salary than you send.":"Over the second apron: no more salary back than out, and no adding contracts together to match a bigger one."}</div></div>` }
 function ntBuilder(){
   const my=S.myTeam, C=tdClubs(), t=NT_UI.club&&C.indexOf(NT_UI.club)>=0?NT_UI.club:null;
-  let h=`<div class="grouphead">Build a trade</div><div class="card" style="padding:8px 12px"><div class="confpick"><select data-ntclub><option value="">Choose a club</option>${C.map(c=>`<option${c===t?" selected":""}>${esc(c)}</option>`).join("")}</select></div>`;
-  if(!t)return h+`<div class="fnote">Pick a club, then the players and picks on each side: up to ${NT.MAXP} players a side.</div></div>`;
+  let h=`<div class="grouphead">Build a trade</div><div class="card" style="padding:8px 12px"><div class="confpick"><select data-ntclub><option value="">Choose a team</option>${C.map(c=>`<option${c===t?" selected":""}>${esc(c)}</option>`).join("")}</select></div>`;
+  if(!t)return h+`<div class="fnote">Pick a team, then the players and picks on each side: up to ${NT.MAXP} players a side.</div></div>`;
   const B=NT_UI.b||(NT_UI.b={a:[],b:[],pa:[],pb:[]}), L=ntLedger(), T=SEA.roster[t], M=SEA.roster[my];
   const w=tdWin(t), mood=w>0.7?"contending: they want help now":w<0.4?"out of it: they want young players, picks and room":"in the middle: now and later both count";
   h+=`<div class="fnote" style="margin:6px 0">${esc(t)} are ${esc(mood)}. Payroll ${nbaMoney(ntPay(T))}, ${esc(NBA_TIERW[nbaTier(ntPay(T))])}.${tdRecent(t)?` They've traded with you in the last ${TD_GAP} days: not yet.`:""}</div>`;
@@ -262,7 +262,7 @@ function ntBuilder(){
   return h+`</div>` }
 function ntView(){
   const my=S.myTeam, st=ntState(), R=SEA.roster[my];
-  let h=`<div class="note">${esc(st.why)} Any positions, up to ${NT.MAXP} players a side, and picks in the next ${NT.YRS} drafts (a first can be protected). Salaries must match by where each payroll lands. A club weighs now against later by where it stands, and what the deal does to its tax bill.</div>`;
+  let h=`<div class="note">${esc(st.why)} Any positions, up to ${NT.MAXP} players a side, and picks in the next ${NT.YRS} drafts (a first can be protected). Salaries must match by where each payroll lands. A team weighs now against later by where it stands, and what the deal does to its tax bill.</div>`;
   if(NT_UI.done){ const x=NT_UI.done; h+=`<div class="card" style="padding:10px 12px;margin:8px 0"><b>Done.</b> ${x.gn.map(esc).join(", ")||"Picks"}${x.pk.filter(q=>q.to===x.t).length?` and ${x.pk.filter(q=>q.to===x.t).map(ntPickName).join(", ")}`:""} to ${esc(x.t)}; ${x.qn.map(esc).join(", ")||"picks"}${x.pk.filter(q=>q.to===my).length?` and ${x.pk.filter(q=>q.to===my).map(ntPickName).join(", ")}`:""} to you.${x.w&&x.w[0].length?` Waived: ${x.w[0].map(esc).join(", ")}.`:""}${x.f&&x.f[0].length?` Signed to fill the roster: ${x.f[0].map(esc).join(", ")}.`:""}</div>` }
   h+=ntCapSheet();
   h+=ntNewsHTML();
@@ -274,8 +274,8 @@ function ntView(){
   h+=`<div class="grouphead">Shop a player</div>`;
   if(NT_UI.shop!=null&&R[NT_UI.shop]){ const i=NT_UI.shop, O=ntShop(i);
     h+=`<div class="card" style="padding:8px 12px"><div style="margin-bottom:6px">Offers for ${ntPl(my,R[i])} <button class="promo" data-ntshop="-1">Back</button></div>`+
-      (O.length?O.map(d=>ntDealHTML(d)).join(""):`<div class="fnote">No club would give you something you'd want for him today.</div>`)+`</div>` }
-  else h+=`<div class="card" style="padding:6px 12px"><details><summary class="fnote">Pick a man to see what clubs would give for him</summary>${R.map((p,i)=>p&&!SEA.talent.active(my).some(e=>e.idx===i)&&!ntLocked(p)?`<div class="prow2" style="align-items:center"><div class="pmain"><div class="pname">${ntPl(my,p)}</div></div><button class="promo" data-ntshop="${i}">Shop</button></div>`:"").join("")}</details></div>`;
+      (O.length?O.map(d=>ntDealHTML(d)).join(""):`<div class="fnote">No team would give you something you'd want for him today.</div>`)+`</div>` }
+  else h+=`<div class="card" style="padding:6px 12px"><details><summary class="fnote">Pick a man to see what teams would give for him</summary>${R.map((p,i)=>p&&!SEA.talent.active(my).some(e=>e.idx===i)&&!ntLocked(p)?`<div class="prow2" style="align-items:center"><div class="pmain"><div class="pname">${ntPl(my,p)}</div></div><button class="promo" data-ntshop="${i}">Shop</button></div>`:"").join("")}</details></div>`;
   // ask what they'd want
   if(NT_UI.club&&NT_UI.askFor!=null){ const t=NT_UI.club, T=SEA.roster[t], j=NT_UI.askFor;
     if(T[j]){ const O=tdRecent(t)?[]:ntAskFor(t,j);

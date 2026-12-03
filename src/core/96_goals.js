@@ -181,7 +181,7 @@ const ACH=[
   {id:"promoted", l:"Going up",              d:"Win promotion", soccer:true},
   {id:"cup",      l:"Cup winners",           d:"Win the FA Cup", soccer:true},
   {id:"century",  l:"Century",               d:"Win 100 games", dyn:()=>ACH_CENT()!==100?`Win ${ACH_CENT().toLocaleString("en-US")} games`:null},
-  {id:"furniture",l:"Part of the furniture", d:"Ten seasons at one club"}
+  {id:"furniture",l:"Part of the furniture", d:"Ten seasons at one "+clubWord()}
 ];
 /* (round 60) the numbers were football's: 100 wins came inside one baseball season and took football nine; "unbeaten"
    can't happen over 82 or 162 games; a giant was 150 rating points, which each engine's own scale makes a long shot

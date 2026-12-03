@@ -112,7 +112,18 @@ function attrShowP(p,k,v){ if(!(typeof ENGINE_V!=="undefined"&&ENGINE_V>=43)||!p
   return Math.max(1,Math.min(20,Math.round(y))) }
 /* the role: the attribute he leans on most against his own rating (a label of his shape, not a mechanic) */
 function attrRole(p){ return attrRoleOf(p,attrOf(p)) }
-function attrRoleOf(p,A){ if(!A)return ""; const g=attrGrp(p), K=attrKeys(g);
+/* round 136 (engine 44): the tag from the grid he shows (Muse: a "shutdown" defenceman with elite offence, a "rim protector"
+   with Blocks 8). Each sport names its archetypes by group (ATTRS.arch: a label and the attributes it means, src/<sport>/13_arch.js);
+   his is the one whose attributes stand furthest above his own shown average (by half a point or more), none of them more than 0.75 under it (old tags: 8-21% named an attribute a point or more under his average, measured on test/arch-tags.js; now none, all-rounders 8-16%).
+   Otherwise he's an all-rounder. Display only; older careers keep the one-attribute role. */
+const ARCH_LIFT=+((typeof process!=="undefined"&&process.env&&process.env.ARCH_LIFT)||0.5), ARCH_FLOOR=+((typeof process!=="undefined"&&process.env&&process.env.ARCH_FLOOR)||0.75);   // a test's override
+function attrArchOf(p,A){ if(!A||!(typeof ENGINE_V!=="undefined"&&ENGINE_V>=44)||!ATTRS.arch)return null; const g=attrGrp(p), L=ATTRS.arch[g]; if(!L)return null;
+  const K=attrKeys(g); if(!K.length)return null; const sh={}; K.forEach(k=>{ if(A[k]!=null)sh[k]=attrShowP(p,k,A[k]) });
+  const ks=Object.keys(sh), avg=ks.reduce((s,k)=>s+sh[k],0)/Math.max(1,ks.length); let best=null, bs=ARCH_LIFT;
+  L.forEach(a=>{ if(!a.k.every(k=>sh[k]!=null))return; const m=a.k.reduce((s,k)=>s+sh[k],0)/a.k.length, mn=Math.min(...a.k.map(k=>sh[k]));
+    if(mn<avg-ARCH_FLOOR)return; if(m-avg>bs){ bs=m-avg; best=a } });
+  return best||{l:(ATTRS.allRound&&ATTRS.allRound[g])||"All-rounder",k:[]} }
+function attrRoleOf(p,A){ if(!A)return ""; const X=attrArchOf(p,A); if(X)return X.l; const g=attrGrp(p), K=attrKeys(g);
   let best=null, bd=-1e9; K.forEach(k=>{ const d=A[k]-p.r-((ATTRS.lean&&ATTRS.lean[g]&&ATTRS.lean[g][k])||0); if(d>bd){ bd=d; best=k } });
   if(bd<attrScale().s*0.35)return ATTRS.allRound&&ATTRS.allRound[g]||"All-rounder";
   const O=ATTRS.roleBy&&ATTRS.roleBy[g]; return (O&&O[best])||ATTRS.role[best]||"" }
@@ -284,4 +295,4 @@ function styleRosterLine(t){ try{ const X=typeof SEA!=="undefined"&&SEA&&SEA._st
   let rk=R, n=X.n; if(typeof LEAGUE!=="undefined"&&LEAGUE.id==="epl"&&typeof CONF!=="undefined"&&CONF[t]!==undefined){ const P=Object.keys(X.rank).filter(o=>CONF[o]===CONF[t]); n=P.length; rk={};
     Object.keys(R).forEach(k=>{ rk[k]=1+P.filter(o=>X.rank[o][k]<R[k]).length }) }
   const K=Object.keys(sportStyleAttrs).filter(k=>rk[k]).sort((a,b)=>rk[a]-rk[b]||R[a]-R[b]);
-  return `<div class="evn"><b>Their roster</b>, as the season opened: ${K.map(k=>`${esc(sportStyleAttrs[k])} ${ordinal(rk[k])}`).join(", ")} of ${n}${n<X.n?" in their division":""}. Clubs play to their rosters.</div>` }catch(e){ return "" } }
+  return `<div class="evn"><b>Their roster</b>, as the season opened: ${K.map(k=>`${esc(sportStyleAttrs[k])} ${ordinal(rk[k])}`).join(", ")} of ${n}${n<X.n?" in their division":""}. ${clubWord()==="club"?"Clubs":"Teams"} play to their rosters.</div>` }catch(e){ return "" } }

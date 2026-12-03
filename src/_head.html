@@ -261,6 +261,7 @@ body{background:var(--ink);color:var(--bone);font-family:var(--body);
  font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
  padding:7px 11px;cursor:pointer}
 .rewatch:hover{border-color:var(--sodium);color:var(--sodium)}
+article.game[data-gamepage]:hover,article.game[data-gamepage]:focus-visible{outline:1px solid var(--sodium);outline-offset:-1px}   /* round 136: a played game opens its page */
 .hmove{font-family:var(--mono);font-size:11px;margin-top:9px;padding-top:9px;
  border-top:1px solid var(--line);letter-spacing:.06em}
 .hmove.up{color:var(--turf)}.hmove.dn{color:var(--flag)}.hmove.flat{color:var(--muted)}
@@ -802,6 +803,7 @@ body{background:var(--ink);color:var(--bone);font-family:var(--body);
   /* two-up game and standings grids */
   .gamegrid{display:grid;grid-template-columns:1fr 1fr;gap:0 1px;background:var(--line)}
   .gamegrid .game{background:var(--panel2)}
+  .gamegrid::after{content:"";background:var(--panel2)}   /* round 136 (Ian): an odd week's empty slot reads as the games do, not the grid's line colour */
   .standgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
   .pickgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));padding:6px 24px 16px}
   .cand,.opt{cursor:pointer}

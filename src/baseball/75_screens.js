@@ -191,7 +191,6 @@ function liveView(){
         <button class="wbtn ${live.paused?'hot':''}" id="wstep">Next inning &rarr;</button>
         <button class="wbtn" id="wskip" title="Plays on at once and stops at your next call">Skip to next call</button>
       </div>
-      <div class="whint">Space to pause &middot; arrows to step &middot; 1&ndash;4 sets speed</div>
     </div></div>`;
 }
 function liveCallView(){
@@ -256,8 +255,7 @@ function watchView(){
           <button class="wbtn" id="wpause">${watch.paused?"&#9654; Play":"&#10073;&#10073; Pause"}</button>
           <button class="wbtn ${watch.paused?'hot':''}" id="wstep">Next &rarr;</button>
           <button class="wbtn" id="wskip">Skip</button>
-        </div>
-        <div class="whint">Space to pause &middot; arrows to step &middot; 1&ndash;4 sets speed</div>`}
+        </div>`}
     </div></div>`;
 }
 

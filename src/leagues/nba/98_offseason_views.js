@@ -106,7 +106,7 @@ function nflTargetsHTML(P,room){
   return h;
 }
 /* The front office (Nov 2026): free agency is days of bidding, and a target is an offer you make: the money and the
-   years. What you can offer other clubs' free agents: your cap room, else the mid-level exception your payroll allows,
+   years. What you can offer other teams' free agents: your cap room, else the mid-level exception your payroll allows,
    else the minimum. */
 function nbaRookiesDue(){ return dnPicksOf(dnTeam()).reduce((s,o)=>s+(o<=dnOrder().length?nbaRookieSal(o):nbaMin(20)),0) }
 function nbaCanSpend(){ const my=S.myTeam, pay=nflPlannedPay()+nbaRookiesDue(), lim=nbaBudget(U,my);
@@ -119,7 +119,7 @@ function nbaTargetsHTML(P){
   const mine=(P.targets||[]).filter(k=>byKey[k]), sp=nbaCanSpend(), R=U.roster[S.myTeam];
   const canW=sp.how==="room"?`about ${nbaMoney(sp.amt)} of cap room`:sp.how==="mle"?`the ${nbaMoney(sp.amt)} mid-level exception (one player, or split)`:`only minimum deals (over the cap with no exception your payroll or owner allows)`;
   let h=`<div class="grouphead">Free agents you want: your offers</div>
-    <div class="note">Free agency runs ${NBA_FAD} days. Clubs bid; each player weighs the money against his market, the years he wants, winning, the role he'd have, and his old club. Stars wait for the market, role players sign early. With your payroll after re-signings and your draft picks (${nbaMoney(sp.pay)}), you can offer ${canW}. Your own players you re-sign above (Bird rights), up to your owner's limit of ${nbaMoney(nbaBudget(U,S.myTeam))}.</div>`;
+    <div class="note">Free agency runs ${NBA_FAD} days. Teams bid; each player weighs the money against his market, the years he wants, winning, the role he'd have, and his old team. Stars wait for the market, role players sign early. With your payroll after re-signings and your draft picks (${nbaMoney(sp.pay)}), you can offer ${canW}. Your own players you re-sign above (Bird rights), up to your owner's limit of ${nbaMoney(nbaBudget(U,S.myTeam))}.</div>`;
   let left=sp.how==="min"?0:sp.amt;
   const role=x=>{ const i=POS.findIndex(Q=>Q.p===x.p), s=R[i], b=R[BK(i)]; return !s||x.r>s.r?"would start for you":!b||x.r>b.r?"would back up "+s.n:"would be your third man" };
   const row=(x,on,i)=>{
@@ -309,7 +309,7 @@ function offseasonScreen(){
   const tax=LEAGUE.taxLine||LEAGUE.cap;
   if(nbaFO()){ const lim=nbaBudget(U,my), tb=nbaTaxBill(pay);
     h+=`<div class="budgetleft ${pay<=lim?'done':''}">Payroll ${nbaMoney(pay)} &middot; ${esc(NBA_TIERW[nbaTier(pay)])} &middot; cap ${nbaMoney(NBA$.cap)}, tax ${nbaMoney(NBA$.tax)}, aprons ${nbaMoney(NBA$.ap1)} / ${nbaMoney(NBA$.ap2)} &middot; owner's limit ${nbaMoney(lim)}${tb>0?` &middot; tax bill ${nbaMoney(tb)}`:""}</div>`;
-    h+=`<div class="note">Over the cap you can still re-sign your own (Bird rights), up to your owner's limit. Room under the cap is what you can offer other clubs' free agents; over it, the mid-level exception (${nbaMoney(NBA$.mleNT)}, ${nbaMoney(NBA$.mleT)} once you're past the first apron) or the minimum.</div>`;
+    h+=`<div class="note">Over the cap you can still re-sign your own (Bird rights), up to your owner's limit. Room under the cap is what you can offer other teams' free agents; over it, the mid-level exception (${nbaMoney(NBA$.mleNT)}, ${nbaMoney(NBA$.mleT)} once you're past the first apron) or the minimum.</div>`;
     h+=nbaOptionsHTML(P) }
   else{ h+=`<div class="budgetleft ${pay<=tax?'done':''}">Payroll $${pay.toFixed(1)}M &middot; cap $${LEAGUE.cap}M &middot; ${
     room>=0?"$"+room.toFixed(1)+"M room":"$"+(-room).toFixed(1)+"M over the cap"}</div>`;

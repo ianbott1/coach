@@ -482,7 +482,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     if(o.broke)why=`your ${money2(o.sal)} offer didn't fit: ${(()=>{ const sp=nbaSpend(u,t,u.roster[t],mleUsed); return sp.how==="room"?"only "+money2(sp.amt)+" of cap room left":sp.how==="mle"?"over the cap, only the "+money2(sp.amt)+" mid-level exception":"over the cap with the exception used, only a minimum deal" })()}`;
     else if(o.lost){ const w=o.lost, a=nbaFaPref(u,p,o,elo,1), b=nbaFaPref(u,p,w,elo,1), r=[];
       if(b.money>a.money+0.04)r.push("more money"); if(b.yrs>a.yrs+0.02)r.push(w.yrs>o.yrs?"more years":"the years he wanted"); if(b.win>a.win+0.02)r.push("a better team");
-      if(b.role>a.role+0.02)r.push(b.role>0?"a starting job":"a bigger role"); if(b.home>a.home)r.push("his old club");
+      if(b.role>a.role+0.02)r.push(b.role>0?"a starting job":"a bigger role"); if(b.home>a.home)r.push("his old team");
       why=`signed with ${w.t} (${money2(w.sal)} for ${nOf(w.yrs,"year")}${r.length?": "+r.join(", "):""})` }
     else why=p.signed?"signed elsewhere":"didn't sign with anyone";
     rep.targets[t].push(Object.assign(e,{got:false,why:why,bid:o.sal})) }));
