@@ -407,11 +407,14 @@ class Season{
         // round 111: how he ended the season (where he starts the next from), his trust in you, a mentor this year
         if(src&&this.ppl&&src.mo!=null){ pl.moC=Math.round(src.mo); if(src.tr)pl.tr=src.tr; else delete pl.tr; if(src.mentor)pl.mentor=1; else delete pl.mentor }
         if(!src||!src.st2)return;
+        // round 136: a sport may bank the regular season only (sportBankStats: hockey's engine 44; its seasons ran to 109 games
+        // with the playoffs in them, the schedule 84); a man with playoff games only banks nothing
+        const SS=typeof sportBankStats==="function"&&sportBankStats(src)||src.st2; if(SS!==src.st2&&!SS.g)return;
         if(!pl.car){pl.car=blankStats(POS[li%POS.length].p); pl.car.yrs=0}
-        Object.keys(src.st2).forEach(k=>{ if(typeof src.st2[k]==="number")pl.car[k]=(pl.car[k]||0)+src.st2[k] });   // round 93: a season's totals (addStats adds one game per call: every banked season counted one game too many, all seven)
+        Object.keys(SS).forEach(k=>{ if(typeof SS[k]==="number")pl.car[k]=(pl.car[k]||0)+SS[k] });   // round 93: a season's totals (addStats adds one game per call: every banked season counted one game too many, all seven)
         pl.car.yrs=(pl.car.yrs||0)+1;
         // round 69: the season kept as its own line, for the player's page (careers before this have only the total)
-        (pl.hist=pl.hist||[]).push({y:this.year,t:t,p:POS[li%POS.length].p,r:src.r,s:Object.assign({},src.st2)});
+        (pl.hist=pl.hist||[]).push({y:this.year,t:t,p:POS[li%POS.length].p,r:src.r,s:Object.assign({},SS)});
       });
     });
   }
