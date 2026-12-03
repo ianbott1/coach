@@ -1,5 +1,5 @@
 {
- "fp": "b361b2a29621ba5e",
+ "fp": "e38385bd6b6ea3cf",
  "log": [
   {
    "fp": "7796a9d9893f209f",
@@ -255,21 +255,26 @@
    "fp": "b361b2a29621ba5e",
    "from": "32a67e31da1d6cc2",
    "note": "engine 43 (round 130): soccer chains carry the man sent off, fouls, corners, offsides and named bookings; 24 attributes folded into the team terms, contests decide who; real Premier League shapes from FPL; the other six move with the engine number only (short goldens match at ENGINE_NOW=42)"
+  },
+  {
+   "fp": "e38385bd6b6ea3cf",
+   "from": "b361b2a29621ba5e",
+   "note": "round 133: baseball's 24 attributes on engine 43 (families, real shapes, third time through 0.015); engines 41 and 42 unchanged"
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "fd5b1494614b5d3b",
-    "post": "f450d28c24b39a85",
-    "champion": "Atlanta",
-    "rec": "ca67f3be77beeb01",
-    "poll": "40908df9d171236a",
-    "heis": "91f67abd20e4b352",
-    "history": "f95c64a7773f2e20",
-    "universe": "30c13f2ed519187c",
-    "screens": "80f8e60a1fd51b50"
+    "games": "5ac26385375a8e0b",
+    "post": "8a29307487b19dc8",
+    "champion": "Cincinnati",
+    "rec": "ff59469f3ab4cbb3",
+    "poll": "859d5962cfe1b81d",
+    "heis": "789e6222e45c923a",
+    "history": "7b0dfaf8611360c7",
+    "universe": "2c8650a066f86bba",
+    "screens": "cec37d17682fb4f6"
    }
   ]
  }

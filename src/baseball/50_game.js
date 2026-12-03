@@ -246,7 +246,10 @@ const BS26={
   rest:BS26_ENVZ("BS26_REST",7), restC:BS26_ENVZ("BS26_RESTC",17), platMin:BS26_ENVZ("BS26_PLATMIN",2)   // the lineup card (bsLineup26)
 };
 // the values engine 26 had on the page (0), kept for its seasons there
-const BS26_V={}; ["platL","platR","tto","p0","fat","sp0","pPA","rp0","rq","xPt","pace","paceK","rest","restC","platMin"].forEach(k=>{ BS26_V[k]=BS26[k]; Object.defineProperty(BS26,k,{get(){ return BS26_PAGE&&typeof ENGINE_V!=="undefined"&&ENGINE_V<27?0:BS26_V[k] },enumerable:true}) });
+// engine 43 (round 133): the step each time through the order a little smaller (0.017 to 0.015): with the families
+// (10_players bsFam43) the third time read x1.154 against the real x1.094 (test/bs-manager.js)
+const BS43_TTO=0.015;
+const BS26_V={}; ["platL","platR","tto","p0","fat","sp0","pPA","rp0","rq","xPt","pace","paceK","rest","restC","platMin"].forEach(k=>{ BS26_V[k]=BS26[k]; Object.defineProperty(BS26,k,{get(){ return BS26_PAGE&&typeof ENGINE_V!=="undefined"&&ENGINE_V<27?0:k==="tto"&&typeof ENGINE_V!=="undefined"&&ENGINE_V>=43?BS43_TTO:BS26_V[k] },enumerable:true}) });
 const BS26_ROLE={cl:"closer",su:"set-up",su2:"set-up",lefty:"lefty specialist",mid:"middle relief",lr:"long relief",mop:"long relief"};
 /* the hands, from the name (a hash, the same all career) */
 // (kept by name: a replayed game asks them every plate appearance)
@@ -773,7 +776,7 @@ function gameCtx(h,a,year,step){ const K26=bsV26()?[bsLineup26(h,step,a),bsLineu
 function bsAttrs(t,step,lu,bench,more){ try{ const R=SEA.roster[t]||[], want=new Set((lu||[]).concat([bench]).concat(more||[])); const sp=spCtx(t,step), pc=penCtx(t);
     if(sp)want.add(sp.n); if(pc){ if(pc.long)want.add(pc.long.n); if(pc.setup)want.add(pc.setup.n) }
     if(more&&R[BS_CL])want.add(R[BS_CL].n);   // engine 26: the closer pitches by his own attributes too
-    const o={}; R.forEach(p=>{ if(!p||!p.n||!want.has(p.n)||o[p.n])return; const A=typeof attrOf==="function"?attrOf(p):null; if(!A)return; const g=attrGrp(p); o[p.n]=[g].concat(attrKeys(g).map(k=>A[k])) }); return o }catch(e){ return {} } }
+    const o={}; R.forEach(p=>{ if(!p||!p.n||!want.has(p.n)||o[p.n])return; const A=typeof attrOf==="function"?attrOf(p):null; if(!A)return; const g=attrGrp(p); o[p.n]=typeof bsV43==="function"&&bsV43()?bsFam43(p,A,g):[g].concat(attrKeys(g).map(k=>A[k])) }); return o }catch(e){ return {} } }   // engine 43: the families the engine reads (10_players bsFam43)
 /* engine 6: the named relievers: the long man (the third starter's backup) and the set-up man (the closer's), healthy,
    each with his edge by rating against the rotation's top three, as a starter's is */
 function penCtx(t){ try{ if(typeof SEA==="undefined"||!SEA||!SEA.roster||!SEA.roster[t])return null; const R=SEA.roster[t], H=hurtSet(t), cl=POS.findIndex(P=>P.p==="CL");

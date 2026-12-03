@@ -135,3 +135,16 @@ score is shared out afterwards.
    defence, speed, strength, vertical, stamina, and decision-making. Real players are shaped from their own seasons in
    the data the game already carries (points, rebounds, assists, steals, blocks, threes, shots, free throws, turnovers
    and fouls per minute, 2020-21 on). Generated players are drawn.
+
+## Basketball, hockey and baseball, built (rounds 131-133, branch e42)
+Same pattern in each: the 24 attributes for engine 43 careers fold into the sport's existing team terms (so the plan
+tables stay true), each named action leans on its own attributes, real men are shaped from their own seasons, and
+engine 41 and 42 careers are unchanged (goldens checked against main and e42-base).
+- **Basketball (131):** every possession named by the engine (shooter, assist, rebound, turnover and steal), the box
+  score from the possessions, and the full match plays those men. Leaders: scoring 32.1, assists 12.0, blocks 3.3,
+  threes 301. Full match run cap 8.5 m/s on 43 (round 133).
+- **Hockey (132):** every shot on goal named, not only goals; the full match shows the box's shooter. Leaders: goals 58,
+  points 133, shots 372, best save percentage .921.
+- **Baseball (133):** the engine reads nine families of the 24 (contact, power, eye, speed, fielding, arm, stuff,
+  control, stamina). Leaders: home runs 49, average .345, steals 52, strikeouts 209, best ERA 2.52; runs a side 4.43.
+- **Next:** college and pro football.

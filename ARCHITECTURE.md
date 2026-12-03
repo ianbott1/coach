@@ -558,6 +558,28 @@ Round 132: hockey bottom-up (engine 43, branch e42).
   9.6, 12.9% held back (before 11.1, 11.7, 13.1; on 43's names 12.1, 10.1, 13.1); sc-motion plays three hockey clubs
   too. hk-decisions crashes on main as well (R_SLOPE not exposed): not in the tier.
 
+Round 133: baseball bottom-up (engine 43, branch e42), and basketball's run cap.
+- Baseball's 24 attributes (engine 43 careers): the nine keep their names; Gap power, Avoiding strikeouts, Bunting,
+  Baserunning, Stealing, Range, Errors, Double plays, Framing, Blocking, Velocity, Movement, Groundball rate, Holding
+  runners, Recovery. Weights by group (C, IF, OF, DH, P), each family summing to the old weight. The engine reads the
+  nine families (BS43_FAM, bsFam43: the rating plus the weighted mean of the members' leans; 50_game bsAttrs passes the
+  object, which atOf already takes). Real men from their seasons (REAL_SHAPES: average, home runs an at-bat, walk rate,
+  steals a game; a pitcher's strikeouts and walks an inning and innings a start). Engine 41 and 42 fast goldens equal
+  main's and e42-base's (3b4136c6, 32a67e31).
+- The step each time through the order 0.017 to 0.015 on engine 43 (BS43_TTO): with the families the third time read
+  x1.154 (bar 1.15; engine 42 x1.140; real x1.094); now x1.145. Still above the real step, as it was before.
+- Leaders over four seasons (before, after; tools/measure/bs-leaders.js, the ERA leader now at 162 innings): runs a side
+  4.47, 4.43 (real 4.39); home runs 58, 49 (real 54-60); average .342, .345; steals 53, 52; strikeouts 202, 209; best
+  ERA 2.40, 2.52. boxscores' home run leader 75 on main and engine 42 (band 40-64), now 57: baseball passes.
+  bs-players: engine 42's RBI leader 148 (MLB 110-145) was off; on 43 everything is in range.
+- Targeted tests on the final build: boxscores, statsum, attrs, attrs-bs, real, storage, live-stats, highlights,
+  rewatch and every bs-* test pass.
+- Basketball's full match (bb-motion) failed in the fast tier on 074fb26: Orlando's game held back 13.1% of man-frames
+  (bar 12%). Not the per-possession five (13.1% with it turned off); the attributes commit (f6a7089): the game runs a few
+  more trips (five clubs 7.9-12.0% before, 9.6-13.1% after; engine 42 Boston already 12.0%). The run cap is 8.5 m/s on
+  engine 43 (BB_VRUN43; real NBA sprints reach 8-9 m/s): five clubs 6.1-8.6%, bb-motion passes; engine 42 as it was.
+- CLAUDE.md: the working rules and how-to for Claude sessions in the repo.
+
 Round 131: the full match's pace; basketball names on every possession (engine 43, branch e42).
 - Soccer's full match held men back in 13-17% of frames on most clubs' matches (engine 42 too). Broken down by kind
   (Arsenal's six-goal match): 93% shape men, not the ball's; a turnover swung every man from one shape to the other
