@@ -108,7 +108,9 @@ function startLive(g,step,slot){
   // round 112 (baseball, engine 26): deadline day's computer deals before your game, as the season makes them before
   // its games (80_season _adv). Your opponent took the field with a man he'd traded away that morning, and his line
   // fell out of the box score. Nothing is drawn, so the deals are the same ones a step later; other sports keep theirs
-  if(SEA.phase==="week"&&!SEA.half&&step===SEA.step&&typeof bsV26==="function"&&bsV26()&&typeof cpuDeadline==="function")cpuDeadline(SEA);
+  // round 136 (football, engine 44): the same (Green Bay at New England, deadline day: a touchdown caught live by the receiver New
+  // England traded on that day, afterwards credited to the man who came in for him: test/fb-live-names)
+  if(SEA.phase==="week"&&!SEA.half&&step===SEA.step&&((typeof bsV26==="function"&&bsV26())||(SPORT.id==="football"&&ENGINE_V>=44))&&typeof cpuDeadline==="function")cpuDeadline(SEA);
   const oj=isHotSeat()?coachIndexOf(opponentOf(g)):-1;
   const h2h=oj>=0&&oj<(S.turn||0);                 // an earlier coach waited for this one
   const e=h2h?h2hElo(g,step,oj):SEA.matchupElo(g,plan);
@@ -448,7 +450,12 @@ function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".
   const played={team:S.myTeam, other:(meHome?g.away:g.home),
               mine:(meHome?live.eng.h:live.eng.a),
               theirs:(meHome?live.eng.a:live.eng.h),
-              drives:live.drives.map(d=>{ if(!d||!(d.pl||d.pbShown||d._ev))return d; const {pl,_pb,pbShown,_ev,...r}=d;
+              drives:live.drives.map((d,di)=>{ const all44=ENGINE_V>=44&&typeof HL_SPORT!=="undefined"&&typeof HL_SPORT.recAll==="function"; if(!d||!(d.pl||d.pbShown||d._ev||all44))return d; const {pl,_pb,pbShown,_ev,...r}=d;
+                // round 136 (football, engine 44): one ledger. Every drive keeps its plays, shown or not (the box credits them as
+                // the live panel counted them), and the drives after you rested your starters say so (d.rs: your side)
+                // the live drive reads the record's names (d.by, set when the season credits the copy), not the day's injuries after
+                if(all44){ const pn=HL_SPORT.recAll(live,d); if(pn&&pn.length)r.pn=pn; if(live.restAt!=null&&di>=live.restAt)r.rs=meHome?"h":"a";
+                  if(!d.by)try{ Object.defineProperty(d,"by",{get:()=>r.by,configurable:true,enumerable:false}) }catch(e){} return r }
                 // round 101: the full match's possession log stays with the live game, not the save; a stretch it played
                 // back keeps the men it showed scoring (roster slots), and the box score credits them
                 if(pbShown&&typeof HL_SPORT!=="undefined"&&typeof HL_SPORT.namesOf==="function"){ try{ const pn=HL_SPORT.namesOf(live,d); if(pn&&pn.length)r.pn=pn }catch(e){} }

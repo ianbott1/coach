@@ -15,12 +15,13 @@ function sportBox(g){
    the rest of the catches and yards; review round: named for who they are, not a row that reads like a missing man) and the defenders who made a play */
 function sportBoxPlayers(g,BL){
   return ["away","home"].map(sd=>{ const R=BL[sd], nm=x=>esc(boxName(x.n)), q=R.find(x=>x.pos==="QB"), out=[];
+    if(ENGINE_V>=44)fbBoxOff44(R,nm,out); else {
     if(q)out.push({c:[nm(q)+' <span style="color:var(--muted)">passing</span>',`${q.s.cmp}/${q.s.att}`,q.s.pyd,q.s.ptd,q.s.int].map(String)});
     if(q&&(q.s.car||q.s.rtd))out.push({c:[nm(q)+' <span style="color:var(--muted)">rushing</span>',`${q.s.car} car`,q.s.ryd,q.s.rtd,""].map(String)});   // engine 26: his runs
     R.filter(x=>x.pos==="RB"&&(x.s.car||x.s.rtd)).forEach(x=>out.push({c:[nm(x)+' <span style="color:var(--muted)">rushing</span>',`${x.s.car} car`,x.s.ryd,x.s.rtd,""].map(String)}));
     const rc=R.filter(x=>(x.pos==="WR"||x.pos==="WR2")&&(x.s.rec||x.s.ctd));
     rc.forEach(x=>out.push({c:[nm(x)+' <span style="color:var(--muted)">receiving</span>',`${x.s.rec} rec`,x.s.cyd,x.s.ctd,""].map(String)}));
-    if(q){ const r=q.s.cmp-rc.reduce((t,x)=>t+x.s.rec,0), y=q.s.pyd-rc.reduce((t,x)=>t+x.s.cyd,0); if(r>0)out.push({c:['<span style="color:var(--muted)">Tight ends and backs</span>',`${r} rec`,String(y),"",""]}) }
+    if(q){ const r=q.s.cmp-rc.reduce((t,x)=>t+x.s.rec,0), y=q.s.pyd-rc.reduce((t,x)=>t+x.s.cyd,0); if(r>0)out.push({c:['<span style="color:var(--muted)">Tight ends and backs</span>',`${r} rec`,String(y),"",""]}) } }
     /* round 114 (Ian: defensive stats): every defender who did something, his tackles, sacks, tackles for a loss,
        passes defended and picks, most tackles first (the leading tacklers alone were listed before) */
     const DEF={EDGE:1,DT:1,LB:1,CB:1,S:1}, n0=v=>v||0, dl=R.filter(x=>DEF[x.pos]&&(n0(x.s.tkl)+n0(x.s.sck)+n0(x.s.tfl)+n0(x.s.pd)+n0(x.s.ints))>0)
@@ -28,3 +29,9 @@ function sportBoxPlayers(g,BL){
     const drows=dl.map(x=>({c:[nm(x)+` <span style="color:var(--muted)">${esc(x.pos)}</span>`,n0(x.s.tkl),n0(x.s.sck),x.s.tfl==null?"":n0(x.s.tfl),x.s.pd==null?"":n0(x.s.pd),x.s.ints==null?"":n0(x.s.ints)].map(String)}));
     return boxSide(g,sd,["","","Yds","TD","INT"],out)+(drows.length?`<div class="boxhead boxsub">${esc(g[sd])} defense</div>`+statTable(["","Tkl","Sck","TFL","PD","INT"],drows,1):"") }).join("");
 }
+/* round 136 (engine 44): every man who threw, ran or caught has his own line (a backup who came in his own; the back's
+   catches his): no bucket, every catch is a named man's */
+function fbBoxOff44(R,nm,out){ const sub=t=>` <span style="color:var(--muted)">${t}</span>`, z=v=>v||0, Q=R.filter(x=>x.pos==="QB"&&(z(x.s.att)||z(x.s.car))), q0=R.find(x=>x.pos==="QB");
+  (Q.length?Q:q0?[q0]:[]).forEach(q=>{ if(z(q.s.att)||!Q.length)out.push({c:[nm(q)+sub("passing"),`${z(q.s.cmp)}/${z(q.s.att)}`,z(q.s.pyd),z(q.s.ptd),z(q.s.int)].map(String)}) });
+  Q.concat(R.filter(x=>x.pos==="RB")).filter(x=>z(x.s.car)||z(x.s.rtd)).forEach(x=>out.push({c:[nm(x)+sub("rushing"),`${z(x.s.car)} car`,z(x.s.ryd),z(x.s.rtd),""].map(String)}));
+  R.filter(x=>(x.pos==="WR"||x.pos==="WR2"||x.pos==="RB")&&(z(x.s.rec)||z(x.s.ctd))).sort((a,b)=>z(b.s.cyd)-z(a.s.cyd)).forEach(x=>out.push({c:[nm(x)+sub("receiving"),`${z(x.s.rec)} rec`,z(x.s.cyd),z(x.s.ctd),""].map(String)})) }

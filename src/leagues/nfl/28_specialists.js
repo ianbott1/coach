@@ -29,6 +29,7 @@ function fbKickCtx(h,a){ const sp=typeof U!=="undefined"&&U&&U.spec; if(!sp||!sp
   const f=t=>[Math.round((sp[t].K.r-FO_SPEC_MID)/FO_SPEC_KQ*1000)/1000, Math.round((sp[t].P.r-FO_SPEC_MID)*FO_SPEC_PQ*100)/100];
   return {home:f(h),away:f(a)} }
 function fbSpecName(t){ const sp=typeof U!=="undefined"&&U&&U.spec; return sp&&sp[t]?sp[t].K.n:null }
+function fbSpecP(t){ const sp=typeof U!=="undefined"&&U&&U.spec; return sp&&sp[t]&&sp[t].P?sp[t].P.n:null }   // round 136: the punter holds for the kicks
 /* the line on the offseason screen */
 function foSpecLine(t){ const S=U&&U.spec&&U.spec[t]; if(!S)return "";
   const one=(x,w)=>`${w} ${esc(x.n)} (rated ${x.r}, ${x.age}${x.was?`; replaces ${esc(x.was)}`:""})`;
