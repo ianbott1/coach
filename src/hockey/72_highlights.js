@@ -31,10 +31,11 @@ const HL_SPORT=(function(){
       // round 107: each big save the commentary logged is one of the stretch's stops, the nearest on that side: it takes
       // that one's place (matched within the minute only, a big save a minute or more from any stop was shown as well as
       // all the stops, a save more than the goalie made: Vegas stopped 33, the screen showed 35 stopped)
-      const logged=(d.ev||[]).filter(e=>e.k==="save"), used=new Set();
-      logged.forEach(x=>{ let bi=-1, bd=1e9; (d.sv||[]).forEach((e,i)=>{ if(used.has(i)||e.side!==x.side)return; const dd=Math.abs(e.m-x.m); if(dd<bd){bd=dd;bi=i} }); if(bi>=0)used.add(bi) });
+      const logged=(d.ev||[]).filter(e=>e.k==="save"), used=new Set(), took=new Map();
+      logged.forEach(x=>{ let bi=-1, bd=1e9; (d.sv||[]).forEach((e,i)=>{ if(used.has(i)||e.side!==x.side)return; const dd=Math.abs(e.m-x.m); if(dd<bd){bd=dd;bi=i} }); if(bi>=0){ used.add(bi); took.set(x,d.sv[bi]) } });
       const svAll=(d.sv||[]).filter((e,i)=>!used.has(i));
-      const ev=(d.ev||[]).filter(e=>e.k==="goal"||e.k==="save").concat(svAll.map(e=>Object.assign({},e,{k:"save"}))).sort((a,b)=>a.m-b.m);
+      // engine 43: a stop shows the shooter the box names for it (the logged save's, the stop it takes the place of)
+      const ev=(d.ev||[]).filter(e=>e.k==="goal"||e.k==="save").map(e=>took.has(e)?Object.assign({},e,{_sv:took.get(e)}):e).concat(svAll.map(e=>Object.assign({},e,{k:"save",_sv:e}))).sort((a,b)=>a.m-b.m);
       let rows=[]; try{ rows=rowsOf(L.g,L.drives) }catch(e){}
       const out=[]; let sh=d.sh-(d.h||0), sa=d.sa-(d.a||0);
       if(d.so)return clips(L,d,"all");
@@ -77,13 +78,14 @@ const HL_SPORT=(function(){
   function mk(L,e,kind,rows,d){ d=d||{};
     const g=L.g, attSide=kind==="goal"?e.side:(e.side==="home"?"away":"home"), tm=attSide==="home"?g.home:g.away, u=e.u||0;
     const r=mulberry32(((e.m||0)*7919+u*131+(attSide==="home"?17:29))>>>0);
-    const GN=kind==="goal"&&!(e.so&&e.sn&&!e.last)?hkGoalNames(tm,e):null, shooter=GN?GN.n:(e.k==="sv"&&typeof hkV43==="function"&&hkV43()?hkShotName(tm,e):hkSkater(tm,e.so&&e.sn?(u*7+e.sn*13)%100:u));   // engine 43: a save's shooter is the box's
+    const GN=kind==="goal"&&!(e.so&&e.sn&&!e.last)?hkGoalNames(tm,e):null, shooter=GN?GN.n:(kind==="save"&&e._sv&&typeof hkV43==="function"&&hkV43()?hkShotName(tm,e._sv):hkSkater(tm,e.so&&e.sn?(u*7+e.sn*13)%100:u));   // engine 43: a stop's shooter is the box's
     // round 80: line changes (Ian): the men on the ice are the line and pair the scorer and his assist play on, the
     // first or the second, and in a chance the shift the clock and your ice time give; a fourth-line goal has no names.
     // The scorer is the dot that shoots (it was a slot by draw, wearing the first line's numbers).
     const R0=(SEA.roster&&SEA.roster[tm])||[], ix=n=>{ if(!n)return -1; for(let i=0;i<R0.length;i++)if(R0[i]&&R0[i].n===n)return i; return -1 };
     const si=ix(shooter), ai=GN?ix(GN.a):-1, nP=typeof POS!=="undefined"?POS.length:6, posOf=i=>i<0?-1:i%nP, DEEP=hkDeep(SEA.roster&&SEA.roster[tm]), lineOf=i=>i<0?-1:DEEP?hkLineOf(i):(i>=nP?1:0);   // engine 28: four lines
-    let unit=unitOf(u); if(GN&&si>=0&&posOf(si)<5)unit=["C","LW","RW","D","D2"][posOf(si)];
+    const NS=!!GN||kind==="save"&&!!e._sv&&typeof hkV43==="function"&&hkV43();   // engine 43: a stop's named shooter plays on his own line, as a scorer does
+    let unit=unitOf(u); if(NS&&si>=0&&posOf(si)<5)unit=["C","LW","RW","D","D2"][posOf(si)];
     const row=rows.find(x=>x.m===hkEvClk(e)&&(kind==="goal"?/GOAL|EMPTY/.test(x.tag):!x.tag&&/save|robs|denied|gloves|stretches/i.test(x.text)));
     const text=row?row.text:"", T=text.toLowerCase();
     let plan=e.so?"so":e.en?"en":e.pp?"pp":/tips|point/.test(T)?"point":/two-on-one|walks in alone/.test(T)?"rush":/jams|crease|loose puck|bats|skate/.test(T)?"cycle":/one-times|circle/.test(T)?"pp"
@@ -119,7 +121,7 @@ const HL_SPORT=(function(){
     const hurtOf=team=>new Set(SEA.talent&&SEA.talent.inj&&SEA.talent.inj[team]?SEA.talent.active(team).map(x=>x.idx):[]);
     // review round: the scorer and his assist played in this game, so a later injury never takes them off the ice when an old
     // game is watched again (hk-lines: 7 of 240 goals drew a line-mate shooting after the scorer was hurt weeks later)
-    const H0=hurtOf(tm), bkOf=i=>typeof BK==="function"?BK(i):i+nP; if(GN){ H0.delete(si); H0.delete(ai) }
+    const H0=hurtOf(tm), bkOf=i=>typeof BK==="function"?BK(i):i+nP; if(GN){ H0.delete(si); H0.delete(ai) } else if(NS)H0.delete(si);
     const pickAt=(R,H,i,l)=>{ if(hkDeep(R))return hkAt(R,H,i,l); const j=l?bkOf(i):i, o=l?i:bkOf(i); return R[j]&&!H.has(j)?j:R[o]&&!H.has(o)?o:R[j]?j:i };
     const at=(i,l)=>pickAt(R0,H0,i,l);   // a man missing or hurt: the other line's
     const slots=sd=>{ const team=sd==="home"?g.home:g.away, H=hurtOf(team); return [(gIn(sd)||H.has(5))&&typeof BK==="function"?BK(5):5,3,4,0,1,2] };
@@ -449,6 +451,16 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
       const sh=hpShape(hlLerp(A.a,B.a,tt),hlLerp(A.ay,B.ay,tt)); return {s:mm.side,A:sh.A.map(p=>toR(mm.side,p[0],p[1])),D:sh.D.map(p=>toR(mm.side,p[0],p[1]))} };
     const acc=[[],[]]; (rt?(HP34()?HP_WIN:[0,1,2,3,4,5,6,7,8,9]).map(q=>q*80/msF):HP2()?[0,0.0025,0.005,0.0075,0.01,0.0125,0.015,0.0175,0.02,0.0225]:[0,0.005,0.01,0.015]).forEach((dt,q)=>{ const w=HP2()?1:4-q, S=shapeAt(Math.max(0,f-dt)); [[S.s,S.A],[1-S.s,S.D]].forEach(([si,arr])=>arr.forEach((p,i)=>{ if(!acc[si][i])acc[si][i]=[0,0,0]; acc[si][i][0]+=p[0]*w; acc[si][i][1]+=p[1]*w; acc[si][i][2]+=w })) });
     let pos=[0,1].map(si=>acc[si].map(o=>[o[0]/o[2],o[1]/o[2]]));
+    // round 132 (engine 43, as soccer's round 131): the side with the puck felt over the last three seconds, not the
+    // window above: a change of possession swung all ten skaters from one shape to the other inside it (the cap held men
+    // back in 12-13% of frames); the puck's place still over the window, the two shapes blended by how much of the three
+    // seconds each side had it
+    if(rt&&HP34()&&typeof ENGINE_V!=="undefined"&&ENGINE_V>=43){ const pk=fq=>{ const mm=P.moves.find(q=>fq>=q.f0&&fq<=q.f1)||mv, TT=mm.T; let kk=0; while(kk<TT.length-2&&fq>TT[kk+1].f)kk++;
+        const fly=(TT[kk].k==="shot"||TT[kk].k==="ice"&&mm.end==="wide"), q=fly?TT[kk]:hpPuck(TT,kk,fq,msF), R=toR(mm.side,q.a,q.ay); return [R[0],R[1],mm.side] };
+      const win=(HP_WIN||[0,1,2,3,4,5,6,7,8,9]); let px=0, py2=0; win.forEach(q=>{ const P2=pk(Math.max(0,f-q*80/msF)); px+=P2[0]; py2+=P2[1] }); px/=win.length; py2/=win.length;
+      let h0=0; for(let q=0;q<30;q++)if(pk(Math.max(0,f-q*100/msF))[2]===0)h0++; const hs=[h0/30,1-h0/30];
+      const att=[0,1].map(sd=>{ const c=toR(sd,px,py2), sh=hpShape(c[0],c[1]); return {A:sh.A.map(p=>toR(sd,p[0],p[1])),D:sh.D.map(p=>toR(sd,p[0],p[1]))} });
+      pos=[0,1].map(si=>att[si].A.map((p,i)=>{ const q=att[1-si].D[i]||p, h=hs[si]; return [h*p[0]+(1-h)*q[0],h*p[1]+(1-h)*q[1]] })) }
     // round 111: skaters never stand still: each loops round his spot on the game's clock (about 2 m/s; a frozen frame is still)
     // round 121 (Ian: "they aren't really using the perimeter or edges of the rink"; no repeating loops): engine 34 and on,
     // each skater moves between points of his own, a new one every second or two (hockey's pace), and the wingers' and

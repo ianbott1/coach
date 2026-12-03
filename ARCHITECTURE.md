@@ -536,6 +536,28 @@ Round 111: watching (no engine change: engine 24, the sims' files untouched; Ian
   bs-call-hold, sc-subs-taps, runplay-sync, live-stats, pbp-feed, pb-rescale, all pass. runplay-sync now cuts a stretch
   every so often so its samples reach scoring (at the new pace soccer's 45 s saw only 0-0) and needs two scores seen.
 
+Round 132: hockey bottom-up (engine 43, branch e42).
+- Hockey already named every goal and assist (hkGoalNames, from the event's number). Now every shot on goal is named
+  too: a save's shooter from the dressed men by the box's own weights (HK_SW, ice, level, Shooting), each weight to the
+  0.6 power (shots are less bunched than goals: at full weight the shots leader took 488 a season, the NHL's 330-405),
+  from a hash of the save (its minute and number alone bunched on a few men), stamped on it as a goal's scorer is. The
+  box counts the goals and the named saves: players' shots now add to the team's (about 30 a game; 22.7 before, the
+  share's 8% went to nobody). The full match's stops show the same man, the logged big save taking the stop it stands
+  for, and he plays on his own line and at his own spot (hk-pb: the shooting dot is the shot's man). ev-full: 44 shots
+  shown, 0 short.
+- Hockey's 24 attributes (engine 43 careers): the seven keep their names; One-timer, Point shot, Deflections, Puck
+  handling, Vision, Offensive awareness, Faceoffs, Agility, Stamina, Strength, Hitting, Shot blocking, Stick checking
+  (Discipline weighs nothing); the goalie's Glove, Rebound control, Puck handling. Folded into the seven terms
+  (HK_FOLD43); who scores leans on Shooting, One-timer, Deflections and Point shot, who assists on Passing, Vision,
+  Puck handling and Offensive awareness (HK_LEANK43). Real men from their seasons (REAL_SHAPES: shooting percentage,
+  shots and assists a game; a goalie's save percentage and shutouts). Engine 41 and 42 goldens equal main's and
+  e42-base's.
+- Leaders over eight seasons (before, after): goals 56, 58 (real 52-69); points 116, 133 (real 121-153); assists 73,
+  83; shots 350, 372; best save percentage .921, .921.
+- The full match: the side with the puck felt over three seconds (as soccer's), the shapes blended: three clubs 11.7,
+  9.6, 12.9% held back (before 11.1, 11.7, 13.1; on 43's names 12.1, 10.1, 13.1); sc-motion plays three hockey clubs
+  too. hk-decisions crashes on main as well (R_SLOPE not exposed): not in the tier.
+
 Round 131: the full match's pace; basketball names on every possession (engine 43, branch e42).
 - Soccer's full match held men back in 13-17% of frames on most clubs' matches (engine 42 too). Broken down by kind
   (Arsenal's six-goal match): 93% shape men, not the ball's; a turnover swung every man from one shape to the other

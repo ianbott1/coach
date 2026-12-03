@@ -1,5 +1,5 @@
 {
- "fp": "7422cecd982c1efe",
+ "fp": "06fae33bf60af93d",
  "log": [
   {
    "fp": "8dd825c749242721",
@@ -275,21 +275,26 @@
    "fp": "7422cecd982c1efe",
    "from": "43bdaac2d00a0808",
    "note": "engine 43 (round 130): soccer chains carry the man sent off, fouls, corners, offsides and named bookings; 24 attributes folded into the team terms, contests decide who; real Premier League shapes from FPL; the other six move with the engine number only (short goldens match at ENGINE_NOW=42)"
+  },
+  {
+   "fp": "06fae33bf60af93d",
+   "from": "7422cecd982c1efe",
+   "note": "engine 43 (round 132): hockey names every shot on goal; its 24 attributes and real shapes"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "3dee74829c4ea682",
-    "post": "fde97f301c628375",
-    "champion": "Dallas",
-    "rec": "83cf888b151dbd78",
-    "poll": "fe10ae0accb3a5c3",
-    "heis": "b9f6a7e13ec5f006",
-    "history": "51531415086a8088",
-    "universe": "ce48c9669595b21a",
-    "screens": "72dd4c4eba5dfdc9"
+    "games": "275e183bc91a24d8",
+    "post": "d3344c3b289a8a23",
+    "champion": "Vegas",
+    "rec": "650858736f625f11",
+    "poll": "8dd4c5a1be1a8bd6",
+    "heis": "552f3b7684a4d7e2",
+    "history": "d0de741c16aa4bde",
+    "universe": "ffd688ee192d2d2c",
+    "screens": "865b55c9c42f74be"
    }
   ]
  }

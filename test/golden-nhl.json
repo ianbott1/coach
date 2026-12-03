@@ -1,5 +1,5 @@
 {
- "fp": "7259d0c9b522f86c",
+ "fp": "7e545f8c8ef8303b",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -755,59 +755,64 @@
    "fp": "7259d0c9b522f86c",
    "from": "b0d632b1541d5485",
    "note": "engine 43 (round 130): soccer chains carry the man sent off, fouls, corners, offsides and named bookings; 24 attributes folded into the team terms, contests decide who; real Premier League shapes from FPL; the other six move with the engine number only (short goldens match at ENGINE_NOW=42)"
+  },
+  {
+   "fp": "7e545f8c8ef8303b",
+   "from": "7259d0c9b522f86c",
+   "note": "engine 43 (round 132): hockey names every shot on goal; its 24 attributes and real shapes"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "3dee74829c4ea682",
-    "post": "fde97f301c628375",
-    "champion": "Dallas",
-    "rec": "83cf888b151dbd78",
-    "poll": "fe10ae0accb3a5c3",
-    "heis": "b9f6a7e13ec5f006",
-    "history": "51531415086a8088",
-    "universe": "ce48c9669595b21a",
-    "screens": "72dd4c4eba5dfdc9"
+    "games": "275e183bc91a24d8",
+    "post": "d3344c3b289a8a23",
+    "champion": "Vegas",
+    "rec": "650858736f625f11",
+    "poll": "8dd4c5a1be1a8bd6",
+    "heis": "552f3b7684a4d7e2",
+    "history": "d0de741c16aa4bde",
+    "universe": "ffd688ee192d2d2c",
+    "screens": "865b55c9c42f74be"
    },
    {
     "year": 2027,
-    "games": "6c515b97c34cbe3e",
-    "post": "116d71133b85547c",
-    "champion": "NY Islanders",
-    "rec": "bc2b592e6a61c684",
-    "poll": "26887ad9833aafb4",
-    "heis": "32413866c5cee0e8",
-    "history": "425b19855cac76cc",
-    "universe": "9f1d7d1d45cc0320",
-    "screens": "43aeef0e7d96e8d6"
+    "games": "82660206e4831dac",
+    "post": "df5e7869e4d5d5be",
+    "champion": "Florida",
+    "rec": "1aafaca9f2709781",
+    "poll": "324de1d7b86cfb43",
+    "heis": "1cf157b8582b0911",
+    "history": "28b89df769f24ba8",
+    "universe": "474d2f3c04994988",
+    "screens": "3e02673a966ad402"
    }
   ],
   "Edmonton#777": [
    {
     "year": 2026,
-    "games": "1b6aa9f094eac4d6",
-    "post": "aba5b22135a054da",
-    "champion": "Philadelphia",
-    "rec": "a2d262c5933f2c1e",
-    "poll": "1c6d411b86e104e9",
-    "heis": "a633425eb8bc9666",
-    "history": "d864239512d8142f",
-    "universe": "4dd1367b005bed74",
-    "screens": "79b3b36a4fbc8bd6"
+    "games": "08435ff15f052c18",
+    "post": "6934d8f3411e9bc0",
+    "champion": "Vegas",
+    "rec": "fa469344947f0880",
+    "poll": "3ba8fb8806aa9bf6",
+    "heis": "10e19e19b75a64dc",
+    "history": "3e73ac19929005bc",
+    "universe": "608caab35a44327d",
+    "screens": "45a381ac01ee86b1"
    },
    {
     "year": 2027,
-    "games": "3e8358402a04c1a2",
-    "post": "b0e4a1082ab069e3",
-    "champion": "Washington",
-    "rec": "e3d7387332539cf3",
-    "poll": "31d8c47f09c648b9",
-    "heis": "137aebc27714e985",
-    "history": "e0c2f274b4acfbb4",
-    "universe": "bf23e0c59a155771",
-    "screens": "7c2aa717b8fdba53"
+    "games": "2a7d32082fc801a0",
+    "post": "7ec28946fdd91c79",
+    "champion": "Colorado",
+    "rec": "c9afa9e056308cd0",
+    "poll": "add90d4b5188eeaa",
+    "heis": "9f99fe5f7d330347",
+    "history": "8588e334bee9dec0",
+    "universe": "372998fad9b3a417",
+    "screens": "35409a3a9f8c7bf5"
    }
   ],
   "schedules#60": [
