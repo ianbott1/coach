@@ -143,7 +143,7 @@ function hkShapeOf(R,H,dep){ const T={}; HK_SHK.forEach(k=>T[k]=0); const G=[{rf
   if(hkDeep(R)){ const av=hkSlots(5).filter(j=>R[j]&&!(H&&H.has(j))); G[0]=gk(R[av[0]]); G[1]=gk(av[1]!=null?R[av[1]]:null) }   // engine 28: the next goalies in
   else { G[0]=gk(g0); G[1]=gk(g1) }
   const r3=v=>Math.round(v*1000)/1000; HK_SHK.forEach(k=>T[k]=r3(T[k])); G.forEach(o=>HK_GK.forEach(k=>o[k]=r3(o[k])));
-  if(hkV44()){ const gs=hkDeep(R)?(()=>{ const av=hkSlots(5).filter(j=>R[j]&&!(H&&H.has(j))); return [R[av[0]],av[1]!=null?R[av[1]]:null] })():[g0,g1]; return {sk:T,g:G,gl:gs.map(hkGLeans)} }
+  if(typeof hkV44==='function'&&hkV44()){ const gs=hkDeep(R)?(()=>{ const av=hkSlots(5).filter(j=>R[j]&&!(H&&H.has(j))); return [R[av[0]],av[1]!=null?R[av[1]]:null] })():[g0,g1]; return {sk:T,g:G,gl:gs.map(hkGLeans)} }
   return {sk:T,g:G} }
 /* engine 44 (round 136): a goalie's leans, in spreads (an ATTR_SPREAD of the league's), for what his attributes decide beyond
    the save itself: the shootout (Shootouts, Breakaways), an off night (Consistency, Composure), the soft goal (Composure,
@@ -301,7 +301,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   const gap=(eloH-eloA)*(typeof GAP_SCALE!=="undefined"?GAP_SCALE:1);
   // engine 44 (round 136): the goalie's own leans (hkShapeOf's gl: [the starter, the one behind him]) move thresholds only,
   // never the dice drawn: an off night (Consistency), the soft one (Composure), the second night (Stamina), the shootout
-  const GL=hkV44()&&ctx.sh&&ctx.sh.home&&ctx.sh.away&&ctx.sh.home.gl&&ctx.sh.away.gl?ctx.sh:null, glOf=(sd,bk)=>GL?GL[sd].gl[bk?1:0]:null;
+  const GL=typeof hkV44==="function"&&hkV44()&&ctx.sh&&ctx.sh.home&&ctx.sh.away&&ctx.sh.home.gl&&ctx.sh.away.gl?ctx.sh:null, glOf=(sd,bk)=>GL?GL[sd].gl[bk?1:0]:null;
   const night=(sd,bk)=>{ const z=glOf(sd,bk); return rng.r()<HK.offNight*(z?Math.exp(-HK44.cn*z.cn):1)?HK.offBy+rng.gauss(0,HK.formSd):rng.gauss(0,HK.formSd) };
   const side0=(sd)=>({sys:null, ans:null, form:night(sd,false), backupIn:false, ga:0, xga:0, soft:0, sa:0, lastSoft:null,
     tell:{to:0,fe:0,cy:0,n:0}, lastCue:null});
