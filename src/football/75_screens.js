@@ -51,10 +51,12 @@ function driveScript(g,drives,rosters){
   // starter while the box score named his backup (Grokbot: a receiver out for 14 weeks caught a 64-yard touchdown).
   // Until it's credited, the same rule the season uses (_creditV4, teamLines): a hurt man's backup plays his slot.
   const liveBy=!rosters&&typeof SEA!=="undefined"&&SEA&&SEA.talent&&typeof BK==="function"&&!(typeof ENGINE_V!=="undefined"&&ENGINE_V<4);
-  const byFor=d=>{ if(d.by||!liveBy)return d.by; const o={};
+  // round 136 (engine 44): from the drive after you rest your starters, your side's men are each spot's next (the clips' too)
+  const restI=liveBy&&typeof ENGINE_V!=="undefined"&&ENGINE_V>=44&&typeof live!=="undefined"&&live&&live.g===g&&live.restAt!=null?live.restAt:null;
+  const byFor=(d,di)=>{ if(d.by||!liveBy)return d.by; const o={};
     const v26=typeof ENGINE_V!=="undefined"&&ENGINE_V>=26;
-    const side=(tm,R,keys,bks,pre)=>{ if(!R)return; const hurt=new Set(SEA.talent.active(tm).map(x=>x.idx));
-      if(fbDeep(R)){ keys.forEach(i=>{ const j=fbOn(R,i,hurt,0); if(j!=null)o[pre+i]=R[j].n }); bks.forEach(b=>{ const j=fbOn(R,b%POS.length,hurt,1); if(j!=null)o[pre+b]=R[j].n }); return }   // round 119 (engine 32): four deep, the first fit man in the starter's role, the next in the backup's
+    const side=(tm,R,keys,bks,pre)=>{ if(!R)return; const hurt=new Set(SEA.talent.active(tm).map(x=>x.idx)), k0=restI!=null&&di>=restI&&tm===S.myTeam?1:0;
+      if(fbDeep(R)){ keys.forEach(i=>{ const j=fbOn(R,i,hurt,k0)!=null?fbOn(R,i,hurt,k0):fbOn(R,i,hurt,0); if(j!=null)o[pre+i]=R[j].n }); bks.forEach(b=>{ const j=fbOn(R,b%POS.length,hurt,1+k0); if(j!=null)o[pre+b]=R[j].n }); return }   // round 119 (engine 32): four deep, the first fit man in the starter's role, the next in the backup's
       const act=new Set(POS.map((P,i)=>hurt.has(i)?R[BK(i)]:R[i]).filter(Boolean));
       keys.forEach(i=>{ const p=hurt.has(i)?R[BK(i)]:R[i]; if(p)o[pre+i]=p.n }); bks.forEach(i=>{ const p=R[i]; if(p&&!act.has(p)&&!(v26&&hurt.has(i)))o[pre+i]=p.n }) };
     side(d.home?g.home:g.away,d.home?RH:RA,[0,1,2,3],v26?[BK(1),BK(2),BK(3)]:[BK(2),BK(3)],"");
@@ -62,7 +64,7 @@ function driveScript(g,drives,rosters){
     return o };
   const v26=typeof ENGINE_V!=="undefined"&&ENGINE_V>=26;
   return drives.map((d0,di)=>{
-    const d=d0.by||!liveBy?d0:Object.assign({},d0,{by:byFor(d0)});
+    const d=d0.by||!liveBy?d0:Object.assign({},d0,{by:byFor(d0,di)});
     const off=d.home?RH:RA, def=d.home?RA:RH;
     // round 74: the names the season credited, if it has (d.by: whoever played that day, an injured starter's backup)
     const nm=i=>d.by&&d.by[i]?d.by[i]:off&&off[i]?off[i].n:"the offense";

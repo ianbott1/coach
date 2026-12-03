@@ -68,9 +68,10 @@ function injuryCost(roster,idx,H){
 /* Stat lines are derived from rating, game flow and scoring, so the numbers a
    player puts up are consistent with how good he is and how the game went. */
 
+const FB_RB0=["car","ryd","rtd"], FB_RB44=["car","ryd","rtd","rec","cyd"];
 const STAT_KEYS={
   QB  :["cmp","att","pyd","ptd","int","car","ryd","rtd"],   // engine 26: and his runs (a season begun before keeps the passing five: blankStats)
-  RB  :["car","ryd","rtd"],
+  get RB(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=44?FB_RB44:FB_RB0 },   // round 136 (engine 44): and his catches (the plays throw to him: one ledger)
   WR  :["rec","cyd","ctd"],
   WR2 :["rec","cyd","ctd"],
   OT  :["pan","ska"],
@@ -160,6 +161,7 @@ function gameStats(rng,pl,posIdx,forPts,oppPts,won){
    of the quarterback's completions and yards (the rest to receivers the roster doesn't carry), so they never come to
    more. The rest of a line (attempts, carries, tackles) is drawn as before, from the player's rating. */
 function teamLines(rng,c){
+  if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=44&&typeof fbDeep==="function"&&fbDeep(c.R))return teamLines44(rng,c);   // round 136: one ledger
   // round 119 (engine 32): four deep, the lines read a twenty-man view of tonight's roles: the first fit man at each spot
   // in the starter's place, the next in the backup's (football 11_deep); nobody in it is hurt
   if(typeof fbDeep==="function"&&fbDeep(c.R))c=Object.assign({},c,fbView(c.R,c.sea&&c.sea.talent?new Set(c.sea.talent.active(c.tm).map(x=>x.idx)):new Set()));
@@ -259,6 +261,75 @@ function fbBenchLines(rng,c,L,X){
       B.forEach(([i],j)=>{ const l=ent(i,["rec","cyd","ctd"]); l.rec+=d[j]; l.cyd+=rest>0?Math.floor(restY*d[j]/rest):0 }) } }
   [8,9].forEach(i=>{ if(!bk(i))return; const l=ent(i,["tkl","pd","ints"]); l.tkl+=Math.round(rng.r()*3.4); if(rng.r()<0.18)l.pd++; if(l.ints&&l.tkl<1)l.tkl=1 });
 }
+/* round 136 (engine 44): one ledger (Muse, Dec 3: the live panel read a quarterback 7-121 and the box 1-59; a backup who
+   played was folded into the starter's line; "Tight ends and backs" in the box; receivers on no roster). The men who play
+   are the club's own: the passer, the back and the second back, the two receivers, the third and fourth receivers (the
+   full match's slot and tight-end spots: the first and second receivers' backups) and the back, who catches too.
+   - A game played live: every drive's plays (the full match's, d.pn: [kind, roster place, yards, passer's place]) are
+     its passing, rushing and receiving, man by man; the live panel counts the same plays, so the panel, the box score
+     and the season line are one. The drives the screen didn't show are drawn the same way at the final whistle.
+   - A game nobody watched (yours simmed, the computer's): drawn as before, but every catch goes to a named man, each by
+     his share of the targets (the full match's: first receiver 0.27, second 0.22, the tight-end spot 0.20, the slot
+     0.15, the back 0.16; each by his Route running and Hands, as before) and his own yards a catch; the catches and yards
+     add up to the passer's.
+   - Starters rested (d.rs: the side that rested them, from the drive after) are the backups in the record (d.by), the
+     clips and the run of play.
+   - The scorers and the man who picked it off are credited by name (d.by), not by spot.
+   The defence's and the line's lines are drawn as before (the panel doesn't show them). */
+const FB44_TGT=[0.27,0.22,0.20,0.15,0.16];   // first receiver, second, the tight-end spot (second receiver's backup), the slot (first's backup), the back
+function fbTgtLean(p){ return p?Math.max(0.5,1+(p.r-58)/22*0.25)*fbLean(p,fbK("hnd",["rte","hnd"])):0 }
+function fbTgtMen(V){ return [V[2],V[3],V[BK(3)],V[BK(2)],V[1]] }
+function teamLines44(rng,c){
+  const R0=c.R, tm=c.tm, sea=c.sea, H0=sea&&sea.talent?new Set(sea.talent.active(tm).map(x=>x.idx)):new Set(), V=fbView(R0,H0).R;
+  const home=c.side==="home", g={home:c.home,away:c.away,hp:home?c.pf:c.pa,ap:home?c.pa:c.pf}, me=home?"h":"a";
+  const slot={}; c.act.forEach(x=>slot[x.i]=x); const onF=new Set(c.act.map(x=>x.pl));
+  const kth=(i,k)=>{ const j=fbOn(R0,i,H0,k); return j!=null?R0[j]:null }, bkOf=i=>{ const p=V[BK(i)]; return p&&!onF.has(p)?p:null };
+  // who played: the starters (tonight's first fit men), the second back and the third and fourth receivers; once rested,
+  // each spot's next men
+  c.drives.forEach(d=>{ d.by=d.by||{}; const rs=d.rs===me;
+    if(d.home===home){ [0,1,2,3].forEach(i=>{ const p=rs?(kth(i,1)||slot[i]&&slot[i].pl):slot[i]&&slot[i].pl; if(p)d.by[i]=p.n }); [1,2,3].forEach(i=>{ const p=rs?kth(i,2):bkOf(i); if(p)d.by[BK(i)]=p.n }) }
+    else { [7,8,9].forEach(i=>{ const p=rs?(kth(i,1)||slot[i]&&slot[i].pl):slot[i]&&slot[i].pl; if(p)d.by["d"+i]=p.n }); [8,9].forEach(i=>{ const p=rs?kth(i,2):bkOf(i); if(p)d.by["d"+BK(i)]=p.n }) } });
+  const rows=typeof driveScript==="function"?driveScript(g,c.drives,[sea.roster[c.home],sea.roster[c.away]]):[];
+  const L={}; c.act.forEach(x=>{ L[x.i]=gameStats(rng,x.pl,x.i,c.pf,c.pa,c.pf>c.pa) });
+  const X=new Map(), posOf=p=>POS[Math.max(0,R0.indexOf(p))%POS.length].p;
+  const ln=p=>{ if(!p)return null; const a=c.act.find(x=>x.pl===p); if(a)return L[a.i]; let e=X.get(p); if(!e){ const pos=posOf(p), o={}; (STAT_KEYS[pos]||[]).forEach(k=>o[k]=0); e={pl:p,pos:pos,line:o}; X.set(p,e) } return e.line };
+  const byN=n=>n?R0.find(p=>p&&p.n===n)||null:null, inc=(o,k,v)=>{ if(o)o[k]=(o[k]||0)+(v==null?1:v) };
+  const Q0=slot[0]&&L[0];
+  if(Q0){ Q0.ptd=0; Q0.int=0 } if(L[1])L[1].rtd=0; [2,3].forEach(i=>{ if(L[i])L[i].ctd=0 }); [7,8,9].forEach(i=>{ if(L[i]&&"ints" in L[i])L[i].ints=0 });
+  const own=c.drives.filter(d=>d.home===home&&d.start!=null), played=own.length&&own.every(d=>Array.isArray(d.pn));
+  if(played){
+    // the plays, man by man: 0 run, 1 catch, 2 incomplete, 3 sack, 4 scramble, 5 touchdown pass, 6 touchdown run, 7 pick
+    const OFK=["cmp","att","pyd","car","ryd","rtd","rec","cyd"]; [0,1,2,3].forEach(i=>{ if(L[i])OFK.forEach(k=>{ if(k in L[i])L[i][k]=0 }) });
+    own.forEach(d=>d.pn.forEach(q=>{ const t=q[0], y=q[2]||0, Q=ln(q[3]!=null&&q[3]>=0?R0[q[3]]:null), M=ln(q[1]!=null&&q[1]>=0?R0[q[1]]:null);
+      if(t===1||t===5){ inc(Q,"cmp"); inc(Q,"att"); inc(Q,"pyd",y); inc(M,"rec"); inc(M,"cyd",y); if(t===5){ inc(Q,"ptd"); inc(M,"ctd") } }
+      else if(t===2)inc(Q,"att"); else if(t===7){ inc(Q,"att"); inc(Q,"int") }
+      else if(t===0||t===6||t===4){ inc(M,"car"); inc(M,"ryd",y); if(t===6)inc(M,"rtd") } })) }
+  else {
+    // a game nobody watched: the carries between the two backs (engine 26's split), the scorers by name, the catches
+    // to named men
+    const b=bkOf(1);
+    if(L[1]&&b){ const a=slot[1].pl, T=L[1].car, st=p=>Math.max(0.5,1+(p.r-58)/22*0.3)*fbLean(p,fbK(["spd","str"],["acl","elu","str"])), n=splitDraw(rng,T,[0.65*st(a),0.35*st(b)]);
+      const qb=(b.r-58)/22, yb=Math.max(-3,Math.round(n[1]*(3.9+qb*0.85+rng.gauss(0,0.9))*fbLean(b,fbK(["spd","str"],["elu","vis","str"]))));
+      L[1].ryd=T>0?Math.round(L[1].ryd*n[0]/T):0; L[1].car=n[0]; const o=ln(b); o.car=n[1]; o.ryd=yb }
+    const tdY=new Map(), tdR=new Map(), add=(m,k,v)=>m.set(k,(m.get(k)||0)+v);
+    c.drives.forEach((d,k)=>{ const w=rows[k]&&rows[k].who; if(!w||d.home!==home)return; const p=byN(d.by&&d.by[w.i]); if(!p)return;
+      if(w.k==="pass"){ inc(Q0,"ptd"); inc(ln(p),"ctd"); add(tdY,p,w.y||0) } else if(w.k==="run"){ const o=ln(p); inc(o,"rtd"); o.car=Math.max(o.car||0,o.rtd); if(w.y!=null)add(tdR,p,w.y) } });
+    if(Q0){ c.drives.forEach(d=>{ if(d.home===home&&d.kind==="INT")Q0.int++ }); Q0.cmp=Math.max(Q0.cmp,Q0.ptd); Q0.att=Math.max(Q0.att,Q0.cmp);
+      const M=fbTgtMen(V), w=M.map((p,j)=>p?FB44_TGT[j]*fbTgtLean(p):0), n=splitDraw(rng,Q0.cmp,w);
+      const rec=M.map((p,j)=>p?Math.max(n[j],(ln(p).ctd)||0):0), got=rec.reduce((t,x)=>t+x,0); if(got>Q0.cmp){ Q0.cmp=got; Q0.att=Math.max(Q0.att,Q0.cmp) }
+      const base=[12.8,11.6,10.8,11.0,7.8], wy=M.map((p,j)=>p&&rec[j]?rec[j]*Math.max(4,(base[j]+(p.r-58)/22*2.2+rng.gauss(0,1.5))*fbLean(p,fbK("spd",["sep","spd"]))):0), T=wy.reduce((t,x)=>t+x,0);
+      const yd=wy.map(v=>T>0?Math.floor(Q0.pyd*v/T):0); let top=wy.indexOf(Math.max(...wy)); if(top>=0&&T>0)yd[top]+=Q0.pyd-yd.reduce((t,x)=>t+x,0);
+      // a man's touchdowns are inside his yards (round 107), and 2 a catch for the rest; the passer's then come to theirs
+      M.forEach((p,j)=>{ if(!p)return; const o=ln(p); if(!rec[j]){ if(o.rec!=null){ o.rec=0; o.cyd=0 } return } const need=(tdY.get(p)||0)+2*Math.max(0,rec[j]-(o.ctd||0)); o.rec=rec[j]; o.cyd=Math.max(yd[j],need) });   // (a starter's drawn catches are the split's)
+      const all=M.reduce((t,p,j)=>t+(p&&rec[j]?ln(p).cyd:0),0); if(all>Q0.pyd)Q0.pyd=all }
+    else fbTgtMen(V).forEach(p=>{ if(p&&ln(p).ctd){ const o=ln(p); o.rec=o.ctd; o.cyd=tdY.get(p)||0 } });
+    [V[1],bkOf(1),slot[0]&&slot[0].pl].forEach(p=>{ if(!p||!tdR.has(p))return; const o=ln(p); if(o.ryd<tdR.get(p))o.ryd=tdR.get(p) }) }
+  // the picks: the man the run of play names
+  c.drives.forEach((d,k)=>{ const w=rows[k]&&rows[k].who; if(!w||d.home===home||w.k!=="int")return; const o=ln(byN(d.by&&d.by["d"+w.i])); if(o){ if("ints" in o)o.ints++; else o.pd=(o.pd||0)+1 } });
+  // the nickel and dime backs (review round): a few tackles a game, a pass broken up now and then
+  [8,9].forEach(i=>{ const p=bkOf(i); if(!p||!slot[i])return; const o=ln(p); o.tkl+=Math.round(rng.r()*3.4); if(rng.r()<0.18)o.pd++; if(o.ints&&o.tkl<1)o.tkl=1 });
+  return c.act.map(x=>({pl:x.pl,pos:x.P,line:L[x.i]})).concat([...X.values()]);
+}
 function addStats(dst,src){
   dst.g=(dst.g||0)+1;
   Object.keys(src).forEach(k=>dst[k]=(dst[k]||0)+src[k]);
@@ -269,7 +340,7 @@ function statLine(pos,s){
   if(!s||!s.g)return "";
   const n=x=>x.toLocaleString();
   if(pos==="QB")return `${n(s.pyd)} yds, ${s.ptd} TD, ${s.int} INT (${s.cmp}/${s.att})`+(s.rtd?`, ${s.rtd} rush TD`:"");
-  if(pos==="RB")return `${n(s.ryd)} yds, ${s.rtd} TD (${s.car} car)`;
+  if(pos==="RB")return `${n(s.ryd)} yds, ${s.rtd} TD (${s.car} car)`+(s.rec?`, ${s.rec} rec for ${n(s.cyd||0)}`:"");   // engine 44: his catches
   if(pos==="WR"||pos==="WR2")return `${s.rec} rec, ${n(s.cyd)} yds, ${s.ctd} TD`;
   if(pos==="OT")return `${s.pan} pancake${s.pan===1?"":"s"}, ${s.ska} sack${s.ska===1?"":"s"} allowed`;   // "1 SACKS ALLOWED" (Instinct)
   if(pos==="EDGE"||pos==="DT")return `${s.tkl} tkl, ${s.sck} sack${s.sck===1?"":"s"}, ${s.tfl} TFL`;
@@ -281,7 +352,7 @@ function statLine(pos,s){
 function statProd(pos,s){
   if(!s||!s.g)return 0;
   if(pos==="QB")  return s.pyd*0.042 + s.ptd*4.4 - s.int*3.0 + (s.ryd||0)*0.05 + (s.rtd||0)*4.4;   // engine 26: and his runs
-  if(pos==="RB")  return s.ryd*0.062 + s.rtd*4.6;
+  if(pos==="RB")  return s.ryd*0.062 + s.rtd*4.6 + (s.cyd||0)*0.05;   // engine 44: his catches (none before)
   if(pos==="WR")  return s.cyd*0.060 + s.ctd*4.6 + s.rec*0.32;
   if(pos==="WR2") return s.cyd*0.046 + s.ctd*3.4;
   if(pos==="OT")  return s.pan*0.55 - s.ska*0.9;
