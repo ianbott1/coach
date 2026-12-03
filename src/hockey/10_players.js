@@ -66,6 +66,8 @@ function teamLines(rng,c){
   ev.filter(e=>e.side===c.side).forEach(e=>{ const N=hkGoalNames(tm,e); e.nm=N.n; if(N.a)e.an=N.a; if(N.a2)e.an2=N.a2; if(N.depth)e.dp=1;
     if(L[N.n]){ L[N.n].goals++; if(!e.en&&!e.extra)mine++ } else if(!e.en&&!e.extra)mine++;
     if(N.a&&L[N.a])L[N.a].ast++; if(N.a2&&L[N.a2])L[N.a2].ast++ });
+  // round 136 (engine 44): overtime's chances (drawn for the screen since round 113) are its saves, stamped on the stretch
+  if(hkV44())c.drives.forEach(d=>{ if(d.seg>=SEGS&&!Array.isArray(d.sv))d.sv=hkOTSv({home:c.home,away:c.away},d) });
   const sv=k=>c.drives.reduce((t,d)=>t+(d.sv||[]).filter(x=>x.side===k).length,0);
   // engine 43: every saved shot named (hkShotName) and stamped on the save; the shots are the goals and the named saves
   if(typeof hkV43==="function"&&hkV43()){ c.drives.forEach(d=>(d.sv||[]).forEach(x=>{ if(x.side!==o)return; const n=hkShotName(tm,x); x.nm=n; if(L[n])L[n].sog++ }));
@@ -97,12 +99,20 @@ function teamLines(rng,c){
   // against; an empty-net goal is nobody's
   const d0=c.drives[0]||{}, gi=POS.findIndex(P=>P.p==="G"), gAct=c.act.find(x=>x.i===gi), bkG=c.R[BK(gi)];
   const start=d0.bk&&d0.bk[c.side]&&bkG?bkG:gAct?gAct.pl:null, other=start===bkG?(gAct?gAct.pl:null):bkG, G=new Map();
-  c.drives.forEach(d=>{ const inNet=(d.gIn&&d.gIn[c.side]&&other&&start!==bkG)?other:start; if(!inNet)return;
+  let swp=false;   // engine 44: once the backup is in he stays in (overtime's stretch carries no gIn: its goal went to the starter)
+  c.drives.forEach(d=>{ if(d.gIn&&d.gIn[c.side])swp=true; const inNet=((hkV44()?swp:d.gIn&&d.gIn[c.side])&&other&&start!==bkG)?other:start; if(!inNet)return;
     const l=G.get(inNet)||{sv:0,ga:0,so:0}; l.sv+=(d.sv||[]).filter(x=>x.side===c.side).length; l.ga+=(d.ev||[]).filter(e=>e.k==="goal"&&e.side===o&&!e.en).length; G.set(inNet,l) });
+  if(hkV44()&&c.drives[0]){ const d0=c.drives[0]; d0.gks=d0.gks||{}; d0.gks[c.side]={s:start?start.n:null,o:other&&other!==start&&start!==bkG?other.n:null} }   // engine 44: who the box credits, for the live panel and the rink (hkNetIdx)
   G.forEach((l,p)=>{ if(p!==start&&!l.sv&&!l.ga)return; l.so=p===start&&G.size===1&&l.ga===0&&c.pa===0?1:0; out.push({pl:p,pos:"G",line:l}) });
   return out;
 }
 function blankTeamLine(){return {sog:0,pp:0,ppg:0,pim:0}}
+/* round 136 (engine 44): a season banked (core 80_season) is the regular season: his line less the playoff games in his log
+   (a step past the schedule's), his ice time in proportion. Engine 43 and before bank the season with its playoffs */
+function sportBankStats(p){ if(!hkV44()||!p||!p.st2||!Array.isArray(p.gl))return null; const w=glStride(), gl=p.gl, po={g:0};
+  for(let j=0;j+w<=gl.length;j+=w){ if(gl[j]<LEAGUE.weeks&&!(gl[j+2]&2))continue; const Q=POS[gl[j+5]]; if(!Q)continue; po.g++; (STAT_KEYS[Q.p]||[]).forEach((k,q)=>po[k]=(po[k]||0)+(gl[j+6+q]||0)) }
+  const o=Object.assign({},p.st2); if(!po.g)return o; Object.keys(po).forEach(k=>{ if(typeof o[k]==="number")o[k]=Math.max(0,o[k]-po[k]) });
+  if(o.toi&&p.st2.g)o.toi=Math.round(p.st2.toi*o.g/p.st2.g*10)/10; return o }
 
 /* ============ box scores ============ */
 const SK=["goals","ast","pts","sog"];
@@ -161,29 +171,47 @@ function STAT_EXTRA(pos){ return pos==="G"?[["SV%",s=>(s.sv+s.ga)?(s.sv/(s.sv+s.
 const ATTRS={
   name:{sht:"Shooting",pas:"Passing",skt:"Skating",chk:"Checking",def:"Defence",rfx:"Reflexes",gpo:"Positioning",
     one:"One-timer",pnt:"Point shot",dfl:"Deflections",hnd:"Puck handling",vis:"Vision",off:"Offensive awareness",fac:"Faceoffs",agi:"Agility",stm:"Stamina",
-    str:"Strength",hit:"Hitting",blk:"Shot blocking",stk:"Stick checking",dsc:"Discipline",glv:"Glove",rbc:"Rebound control",gph:"Puck handling (goalie)"},
+    str:"Strength",hit:"Hitting",blk:"Shot blocking",stk:"Stick checking",dsc:"Discipline",glv:"Glove",rbc:"Rebound control",gph:"Puck handling (goalie)",
+    blo:"Blocker",lat:"Lateral movement",bfy:"Butterfly",scr:"Tracking through screens",brk:"Breakaways",sho:"Shootouts",gag:"Agility",ang:"Angles",ant:"Anticipation",
+    pst:"Post play",rcv:"Recovery",cmp:"Composure",con:"Consistency",com:"Communication",gst:"Stamina"},
   desc:{sht:"scoring",pas:"setting up goals",skt:"speed and edges",chk:"winning the boards",def:"reading the play in his own end",
     rfx:"the quick save",gpo:"square to the shooter",
     one:"the shot off the pass",pnt:"the shot from the blue line",dfl:"the tip in front",hnd:"keeping the puck in traffic",vis:"the pass nobody else sees",
     off:"finding the open ice",fac:"winning the draw",agi:"turning on a dime",stm:"the long shift",str:"winning the puck along the wall",hit:"finishing his checks",
-    blk:"getting in front of the shot",stk:"taking the puck off a stick",dsc:"staying out of the box",glv:"the catch high",rbc:"leaving nothing to put back",gph:"stopping it behind the net"},
-  band:{sht:"t",pas:"t",skt:"p",chk:"p",def:"m",rfx:"p",gpo:"m",one:"t",pnt:"t",dfl:"t",hnd:"t",vis:"m",off:"m",fac:"t",agi:"p",stm:"p",str:"p",hit:"p",blk:"m",stk:"t",dsc:"m",glv:"t",rbc:"t",gph:"t"},
+    blk:"getting in front of the shot",stk:"taking the puck off a stick",dsc:"staying out of the box",glv:"the catch high",rbc:"leaving nothing to put back",gph:"stopping it behind the net",
+    blo:"the save on his stick side",lat:"post to post",bfy:"taking away the bottom of the net",scr:"finding the puck through bodies",brk:"one on one with a shooter",
+    sho:"the shootout",gag:"getting there in time",ang:"cutting down the shooter's angle",ant:"reading the pass before it's made",pst:"sealing the post on a wraparound",
+    rcv:"back across for the second save",cmp:"the next save after a bad goal",con:"a good night most nights",com:"directing his defence",gst:"playing night after night"},
+  band:{sht:"t",pas:"t",skt:"p",chk:"p",def:"m",rfx:"p",gpo:"m",one:"t",pnt:"t",dfl:"t",hnd:"t",vis:"m",off:"m",fac:"t",agi:"p",stm:"p",str:"p",hit:"p",blk:"m",stk:"t",dsc:"m",glv:"t",rbc:"t",gph:"t",
+    blo:"t",lat:"p",bfy:"t",scr:"m",brk:"t",sho:"t",gag:"p",ang:"m",ant:"m",pst:"t",rcv:"p",cmp:"m",con:"m",com:"m",gst:"p"},
   group:p=>p==="G"?"G":/^D/.test(p)?"D":"F",
   w8:{F:{sht:.3,pas:.25,skt:.25,chk:.1,def:.1}, D:{def:.32,chk:.2,skt:.2,pas:.18,sht:.1}, G:{rfx:.55,gpo:.45}},
   lean:{},
   role:{one:"One-timer threat",pnt:"Point shooter",dfl:"Net-front presence",hnd:"Dangler",vis:"Set-up man",off:"Goal hanger",fac:"Faceoff man",agi:"Shifty",stm:"Workhorse",
-    str:"Grinder",hit:"Enforcer",blk:"Shot blocker",stk:"Pickpocket",dsc:"Clean player",glv:"Quick glove",rbc:"Calm in the crease",gph:"Puck-moving goalie",sht:"Sniper",pas:"Playmaker",skt:"Speedster",chk:"Power forward",def:"Two-way forward",rfx:"Athletic goalie",gpo:"Positional goalie"},
+    str:"Grinder",hit:"Enforcer",blk:"Shot blocker",stk:"Pickpocket",dsc:"Clean player",glv:"Quick glove",rbc:"Calm in the crease",gph:"Puck-moving goalie",sht:"Sniper",pas:"Playmaker",skt:"Speedster",chk:"Power forward",def:"Two-way forward",rfx:"Athletic goalie",gpo:"Positional goalie",
+    blo:"Big blocker",lat:"Post-to-post",bfy:"Butterfly goalie",scr:"Sees through traffic",brk:"Breakaway stopper",sho:"Shootout specialist",gag:"Acrobat",ang:"Angle player",
+    ant:"Reads the play",pst:"Seals the post",rcv:"Scrambler",cmp:"Unflappable",con:"Mr. Steady",com:"Talker",gst:"Workhorse"},
   roleBy:{D:{sht:"Offensive defenceman",pas:"Puck mover",chk:"Shutdown defenceman",def:"Shutdown defenceman",skt:"Puck mover"}},
   plays:()=>ENGINE_V>=12,   // round 89: the attributes play (engine 12)
   w43:{   // engine 43 (round 132): about 24, each tied to an action; a rating is their weighted sum (Discipline weighs nothing: it decides who sits)
     F:{sht:.14,one:.05,pnt:.02,dfl:.04,pas:.11,hnd:.08,vis:.07,off:.07,fac:.04,skt:.1,agi:.05,stm:.04,str:.03,chk:.03,hit:.02,def:.05,blk:.02,stk:.04,dsc:0},
     D:{sht:.04,one:.02,pnt:.05,dfl:.01,pas:.08,hnd:.05,vis:.04,off:.03,fac:.01,skt:.1,agi:.04,stm:.05,str:.06,chk:.1,hit:.05,def:.14,blk:.08,stk:.05,dsc:0},
     G:{rfx:.3,gpo:.25,glv:.2,rbc:.15,gph:.1}},
+  /* engine 44 (round 136; Ian, Dec 3: about 20 for every position group): a goalie's 20, each in his Reflexes family (the
+     quick save, at even strength) or his Positioning one (more on the penalty kill), each family weighing what it did on 43
+     (0.5 and 0.5), so the team terms and the league's save percentage hold; skaters as on 43 */
+  w44:{G:{rfx:.09,glv:.07,blo:.05,lat:.06,bfy:.06,scr:.06,gag:.05,brk:.04,sho:.02, gpo:.09,ang:.06,ant:.05,rbc:.07,pst:.04,gph:.03,rcv:.05,cmp:.05,con:.03,com:.02,gst:.01}},
+  train44:{Goalies:{groups:["G"],keys:["rfx","glv","blo","lat","gpo","ang","rbc","cmp"]}},
   train43:{Forwards:{groups:["F"],keys:["sht","one","pas","vis","hnd","skt","fac","stk"]}, Defence:{groups:["D"],keys:["def","blk","chk","pnt","pas","skt","str","stm"]}, Goalies:{groups:["G"],keys:["rfx","glv","gpo","rbc"]}},
   train8:{Forwards:{groups:["F"],keys:["sht","pas","skt","chk","def"]}, Defence:{groups:["D"],keys:["def","chk","skt","pas","sht"]}, Goalies:{groups:["G"],keys:["rfx","gpo"]}}
 };// engine 43 careers carry the 24 (w43), older ones their seven exactly
-Object.defineProperty(ATTRS,"w",{get(){ return typeof hkV43==="function"&&hkV43()?ATTRS.w43:ATTRS.w8 }});
-Object.defineProperty(ATTRS,"train",{get(){ return typeof hkV43==="function"&&hkV43()?ATTRS.train43:ATTRS.train8 }});
+ATTRS.w44.F=ATTRS.w43.F; ATTRS.w44.D=ATTRS.w43.D; ATTRS.train44=Object.assign({},ATTRS.train43,ATTRS.train44);
+Object.defineProperty(ATTRS,"w",{get(){ return typeof hkV44==="function"&&hkV44()?ATTRS.w44:typeof hkV43==="function"&&hkV43()?ATTRS.w43:ATTRS.w8 }});
+Object.defineProperty(ATTRS,"train",{get(){ return typeof hkV44==="function"&&hkV44()?ATTRS.train44:typeof hkV43==="function"&&hkV43()?ATTRS.train43:ATTRS.train8 }});
+/* engine 44: a goalie's 20 drawn by family (core attrGen, ATTRS.famBy): each member shares part of his family's lean, so a
+   family leans about as far as on 43's two or three (drawn alone, nine or eleven members weighed to a third of it) */
+const HK44_FAM={rfx:"r",glv:"r",blo:"r",lat:"r",bfy:"r",scr:"r",gag:"r",brk:"r",sho:"r",gpo:"p",ang:"p",ant:"p",rbc:"p",pst:"p",gph:"p",rcv:"p",cmp:"p",con:"p",com:"p",gst:"p"};
+Object.defineProperty(ATTRS,"famBy",{get(){ return typeof hkV44==="function"&&hkV44()?{G:{m:HK44_FAM,r:+((typeof process!=="undefined"&&process.env&&process.env.HK44_FR)||0.4)}}:null }});
 /* round 132 (engine 43): real men's shapes from their own seasons (REAL_DATA's: games, goals, assists, points, shots;
    goalies' saves, goals against, shutouts). Over his last three seasons (the latest heaviest), each against the league's
    real men at his spot, shrunk by games (full at 160), held to 2.5 either way, at 0.6 of their size: shooting
@@ -193,13 +221,19 @@ Object.defineProperty(ATTRS,"train",{get(){ return typeof hkV43==="function"&&hk
 function REAL_SHAPES(u){ if(!hkV43()||typeof attrGrp!=="function")return; const men=[];
   Object.keys(u.roster).forEach(t=>(u.roster[t]||[]).forEach((p,i)=>{ if(!p||!p.rid||!Array.isArray(p.hist)||!p.hist.length)return;
     const H=p.hist.slice().sort((a,b)=>b.y-a.y).slice(0,3), W=[1,0.6,0.3], A={}; H.forEach((h,k)=>{ const s=h.s||{}; for(const q in s)A[q]=(A[q]||0)+W[k]*(s[q]||0) });
-    const g=A.g||0; if(g<10)return; const G=attrGrp(p)==="G";
-    men.push({p:p,spot:i%POS.length,g:g,v:G?{svp:(A.sv+A.ga)>50?A.sv/(A.sv+A.ga):null,so:A.so/g}:{shp:(A.sog||0)>=30?(A.goals||0)/A.sog:null,sog:(A.sog||0)/g,ast:(A.ast||0)/g}}) }));
+    const g=A.g||0; if(g<10)return; const G=attrGrp(p)==="G", wy=H.reduce((t,h,k)=>t+W[k],0);
+    men.push({p:p,spot:i%POS.length,g:g,v:G?Object.assign({svp:(A.sv+A.ga)>50?A.sv/(A.sv+A.ga):null,so:A.so/g},hkV44()?{gp:g/wy}:{}):{shp:(A.sog||0)>=30?(A.goals||0)/A.sog:null,sog:(A.sog||0)/g,ast:(A.ast||0)/g}}) }));
   const Z={}; POS.forEach((Q,s)=>{ const L=men.filter(m=>m.spot===s); Z[s]={}; Object.keys((L[0]||{v:{}}).v).forEach(k=>{ const a=L.map(m=>m.v[k]).filter(x=>x!=null&&isFinite(x));
       const mu=a.reduce((t,x)=>t+x,0)/Math.max(1,a.length), sd=Math.sqrt(a.reduce((t,x)=>t+(x-mu)*(x-mu),0)/Math.max(1,a.length))||1; Z[s][k]=x=>x==null||!isFinite(x)?null:(x-mu)/sd }) });
   const sdA=attrScale().s*ATTR_SPREAD, KS=+((typeof process!=="undefined"&&process.env&&process.env.REAL_SHAPE_K)||0.6);
   men.forEach(m=>{ const z=k=>Z[m.spot][k]?Z[m.spot][k](m.v[k]):null, G=attrGrp(m.p)==="G";
-    const sh=G?{rfx:z("svp"),glv:z("svp")!=null?0.7*z("svp"):null,gpo:z("so")}:{sht:z("shp"),off:z("sog"),one:z("sog")!=null?0.5*z("sog"):null,pas:z("ast"),vis:z("ast")!=null?0.7*z("ast"):null};
+    // engine 44 (round 136): a goalie's 20 from the same seasons: save percentage through the quick save's family (the
+    // family about as far as on 43), shutouts a start through Positioning's, games a season (the starter's load) Stamina and
+    // Consistency; the rest drawn
+    const zk=(k,f)=>z(k)!=null?f*z(k):null;
+    const sh=G&&hkV44()?{rfx:zk("svp",1),glv:zk("svp",1),lat:zk("svp",0.9),bfy:zk("svp",0.9),blo:zk("svp",0.8),scr:zk("svp",0.8),gag:zk("svp",0.7),brk:zk("svp",0.6),sho:zk("svp",0.5),
+      cmp:zk("svp",0.5),rcv:zk("svp",0.5),gpo:zk("so",1),ang:zk("so",0.8),pst:zk("so",0.5),ant:zk("so",0.5),con:zk("gp",0.7),gst:zk("gp",1)}
+      :G?{rfx:z("svp"),glv:z("svp")!=null?0.7*z("svp"):null,gpo:z("so")}:{sht:z("shp"),off:z("sog"),one:z("sog")!=null?0.5*z("sog"):null,pas:z("ast"),vis:z("ast")!=null?0.7*z("ast"):null};
     const p=m.p, g=attrGrp(p), K=attrKeys(g), Wt=ATTRS.w[g], R=attrRng(u,p,g), kk=Math.min(1,m.g/160);
     let d=K.map(k=>{ const x=R.gauss(0,sdA), v=sh[k]; return v!=null&&isFinite(v)?Math.max(-2.5,Math.min(2.5,v*kk))*sdA*KS:x });
     const mean=K.reduce((t,k,j)=>t+(Wt[k]||0)*d[j],0); d=d.map(x=>x-mean);
