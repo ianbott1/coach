@@ -277,7 +277,7 @@ function fbBenchLines(rng,c,L,X){
    - The scorers and the man who picked it off are credited by name (d.by), not by spot.
    The defence's and the line's lines are drawn as before (the panel doesn't show them). */
 const FB44_TGT=[0.27,0.22,0.20,0.15,0.16];   // first receiver, second, the tight-end spot (second receiver's backup), the slot (first's backup), the back
-function fbTgtLean(p){ return p?Math.max(0.5,1+(p.r-58)/22*0.25)*fbLean(p,fbK("hnd",["rte","hnd"])):0 }
+function fbTgtLean(p){ return p?Math.max(0.5,1+(p.r-58)/22*0.25)*fbLean(p,fbK("hnd",["rte","hnd"],["rte","hnd","cth","rls"])):0 }
 function fbTgtMen(V){ return [V[2],V[3],V[BK(3)],V[BK(2)],V[1]] }
 function teamLines44(rng,c){
   const R0=c.R, tm=c.tm, sea=c.sea, H0=sea&&sea.talent?new Set(sea.talent.active(tm).map(x=>x.idx)):new Set(), V=fbView(R0,H0).R;
@@ -308,8 +308,8 @@ function teamLines44(rng,c){
     // a game nobody watched: the carries between the two backs (engine 26's split), the scorers by name, the catches
     // to named men
     const b=bkOf(1);
-    if(L[1]&&b){ const a=slot[1].pl, T=L[1].car, st=p=>Math.max(0.5,1+(p.r-58)/22*0.3)*fbLean(p,fbK(["spd","str"],["acl","elu","str"])), n=splitDraw(rng,T,[0.65*st(a),0.35*st(b)]);
-      const qb=(b.r-58)/22, yb=Math.max(-3,Math.round(n[1]*(3.9+qb*0.85+rng.gauss(0,0.9))*fbLean(b,fbK(["spd","str"],["elu","vis","str"]))));
+    if(L[1]&&b){ const a=slot[1].pl, T=L[1].car, st=p=>Math.max(0.5,1+(p.r-58)/22*0.3)*fbLean(p,fbK(["spd","str"],["acl","elu","str"],["acl","elu","stm"])), n=splitDraw(rng,T,[0.65*st(a),0.35*st(b)]);
+      const qb=(b.r-58)/22, yb=Math.max(-3,Math.round(n[1]*(3.9+qb*0.85+rng.gauss(0,0.9))*fbLean(b,fbK(["spd","str"],["elu","vis","str"],["elu","vis","pat","brk","jkm"]))));
       L[1].ryd=T>0?Math.round(L[1].ryd*n[0]/T):0; L[1].car=n[0]; const o=ln(b); o.car=n[1]; o.ryd=yb }
     const tdY=new Map(), tdR=new Map(), add=(m,k,v)=>m.set(k,(m.get(k)||0)+v);
     c.drives.forEach((d,k)=>{ const w=rows[k]&&rows[k].who; if(!w||d.home!==home)return; const p=byN(d.by&&d.by[w.i]); if(!p)return;
@@ -317,7 +317,7 @@ function teamLines44(rng,c){
     if(Q0){ c.drives.forEach(d=>{ if(d.home===home&&d.kind==="INT")Q0.int++ }); Q0.cmp=Math.max(Q0.cmp,Q0.ptd); Q0.att=Math.max(Q0.att,Q0.cmp);
       const M=fbTgtMen(V), w=M.map((p,j)=>p?FB44_TGT[j]*fbTgtLean(p):0), n=splitDraw(rng,Q0.cmp,w);
       const rec=M.map((p,j)=>p?Math.max(n[j],(ln(p).ctd)||0):0), got=rec.reduce((t,x)=>t+x,0); if(got>Q0.cmp){ Q0.cmp=got; Q0.att=Math.max(Q0.att,Q0.cmp) }
-      const base=[12.8,11.6,10.8,11.0,7.8], wy=M.map((p,j)=>p&&rec[j]?rec[j]*Math.max(4,(base[j]+(p.r-58)/22*2.2+rng.gauss(0,1.5))*fbLean(p,fbK("spd",["sep","spd"]))):0), T=wy.reduce((t,x)=>t+x,0);
+      const base=[12.8,11.6,10.8,11.0,7.8], wy=M.map((p,j)=>p&&rec[j]?rec[j]*Math.max(4,(base[j]+(p.r-58)/22*2.2+rng.gauss(0,1.5))*fbLean(p,fbK("spd",["sep","spd"],["sep","spd","drt","elu"]))):0), T=wy.reduce((t,x)=>t+x,0);
       const yd=wy.map(v=>T>0?Math.floor(Q0.pyd*v/T):0); let top=wy.indexOf(Math.max(...wy)); if(top>=0&&T>0)yd[top]+=Q0.pyd-yd.reduce((t,x)=>t+x,0);
       // a man's touchdowns are inside his yards (round 107), and 2 a catch for the rest; the passer's then come to theirs
       M.forEach((p,j)=>{ if(!p)return; const o=ln(p); if(!rec[j]){ if(o.rec!=null){ o.rec=0; o.cyd=0 } return } const need=(tdY.get(p)||0)+2*Math.max(0,rec[j]-(o.ctd||0)); o.rec=rec[j]; o.cyd=Math.max(yd[j],need) });   // (a starter's drawn catches are the split's)
