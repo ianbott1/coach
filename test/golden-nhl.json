@@ -1,5 +1,5 @@
 {
- "fp": "7e545f8c8ef8303b",
+ "fp": "8e7bd9028215ac4e",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -760,64 +760,69 @@
    "fp": "7e545f8c8ef8303b",
    "from": "7259d0c9b522f86c",
    "note": "engine 43 (round 132): hockey names every shot on goal; its 24 attributes and real shapes"
+  },
+  {
+   "fp": "8e7bd9028215ac4e",
+   "from": "7e545f8c8ef8303b",
+   "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "275e183bc91a24d8",
-    "post": "d3344c3b289a8a23",
-    "champion": "Vegas",
-    "rec": "650858736f625f11",
-    "poll": "8dd4c5a1be1a8bd6",
-    "heis": "552f3b7684a4d7e2",
-    "history": "d0de741c16aa4bde",
-    "universe": "ffd688ee192d2d2c",
-    "screens": "865b55c9c42f74be"
+    "games": "eff2a2551521ca17",
+    "post": "ad41b3d2ef510a00",
+    "champion": "St. Louis",
+    "rec": "93ec6a2e73e997e3",
+    "poll": "ca5a509f9dff74e0",
+    "heis": "3dc0750b4ab31def",
+    "history": "ee8938dd59e441d6",
+    "universe": "24c3a683c84cad22",
+    "screens": "653bcc3739057b3f"
    },
    {
     "year": 2027,
-    "games": "82660206e4831dac",
-    "post": "df5e7869e4d5d5be",
-    "champion": "Florida",
-    "rec": "1aafaca9f2709781",
-    "poll": "324de1d7b86cfb43",
-    "heis": "1cf157b8582b0911",
-    "history": "28b89df769f24ba8",
-    "universe": "474d2f3c04994988",
-    "screens": "3e02673a966ad402"
+    "games": "a7abe67e93bda1ae",
+    "post": "ff5f56c94d29bbe3",
+    "champion": "Colorado",
+    "rec": "19165b2260f9e703",
+    "poll": "063b17a4b5b6b958",
+    "heis": "cd839f7b90beb34b",
+    "history": "b237279241f7204c",
+    "universe": "ba7617a3546f7f06",
+    "screens": "53cd08b975dc54aa"
    }
   ],
   "Edmonton#777": [
    {
     "year": 2026,
-    "games": "08435ff15f052c18",
-    "post": "6934d8f3411e9bc0",
-    "champion": "Vegas",
-    "rec": "fa469344947f0880",
-    "poll": "3ba8fb8806aa9bf6",
-    "heis": "10e19e19b75a64dc",
-    "history": "3e73ac19929005bc",
-    "universe": "608caab35a44327d",
-    "screens": "45a381ac01ee86b1"
+    "games": "673fbd323e80e751",
+    "post": "41b2633ff561402d",
+    "champion": "Colorado",
+    "rec": "aa4b445dcadc73cc",
+    "poll": "7e96a06c0713a53f",
+    "heis": "472f75d66a9679ae",
+    "history": "0cf8089053bee851",
+    "universe": "a6d630074a12ddd2",
+    "screens": "2ee50d19a90b258c"
    },
    {
     "year": 2027,
-    "games": "2a7d32082fc801a0",
-    "post": "7ec28946fdd91c79",
-    "champion": "Colorado",
-    "rec": "c9afa9e056308cd0",
-    "poll": "add90d4b5188eeaa",
-    "heis": "9f99fe5f7d330347",
-    "history": "8588e334bee9dec0",
-    "universe": "372998fad9b3a417",
-    "screens": "35409a3a9f8c7bf5"
+    "games": "67f9d2c869fe167c",
+    "post": "21552123adf8dba2",
+    "champion": "Minnesota",
+    "rec": "11519ee4364dbcbf",
+    "poll": "727895fbcc0f40dd",
+    "heis": "04629d5023b75736",
+    "history": "7c9783bf31975ce7",
+    "universe": "7f435ddcb2cdca2b",
+    "screens": "a917adc97a1332a5"
    }
   ],
   "schedules#60": [
    {
-    "all": "7fc0507fa118960c"
+    "all": "392e44af0ee8a9a6"
    }
   ]
  }

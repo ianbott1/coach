@@ -1,5 +1,5 @@
 {
- "fp": "9495380fcd20ef19",
+ "fp": "c6d5e48da2f30a28",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -410,59 +410,64 @@
    "fp": "9495380fcd20ef19",
    "from": "7d8753f5b7e5c22d",
    "note": "round 135: the screens' attributes shown by level, lean and job (soft ends); engines 41 and 42 unchanged"
+  },
+  {
+   "fp": "c6d5e48da2f30a28",
+   "from": "9495380fcd20ef19",
+   "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "5ac26385375a8e0b",
-    "post": "8a29307487b19dc8",
-    "champion": "Cincinnati",
-    "rec": "ff59469f3ab4cbb3",
-    "poll": "859d5962cfe1b81d",
-    "heis": "789e6222e45c923a",
-    "history": "7b0dfaf8611360c7",
-    "universe": "2c8650a066f86bba",
-    "screens": "4cce5e6065f6d404"
+    "games": "f5c443abb0a7c118",
+    "post": "2f12ca9aefddee33",
+    "champion": "NY Mets",
+    "rec": "6d45379791046774",
+    "poll": "e8b13d9c04768df5",
+    "heis": "6c27f298531415b4",
+    "history": "939ea98248785ad7",
+    "universe": "f440374f081345d6",
+    "screens": "80525310aa5d827d"
    },
    {
     "year": 2027,
-    "games": "ac1647f8dbbb78a2",
-    "post": "222b3f48a2375d3b",
-    "champion": "Detroit",
-    "rec": "629bbd78219020a9",
-    "poll": "3e616763c660c8ac",
-    "heis": "c99e80ddbf138195",
-    "history": "45fe59f301aa61a1",
-    "universe": "f9670f7bb048aac4",
-    "screens": "95c8b389a9744756"
+    "games": "8d2f2189b5d910a5",
+    "post": "461fb774e8cdca49",
+    "champion": "Tampa Bay",
+    "rec": "ef96de53e27f686c",
+    "poll": "9c2641587d3ab154",
+    "heis": "177297313c4a04f7",
+    "history": "8917e80ded4f268c",
+    "universe": "ad358e5f96824335",
+    "screens": "17d9081238d53faf"
    }
   ],
   "Colorado#777": [
    {
     "year": 2026,
-    "games": "4257b213cc209247",
-    "post": "dc1ddbeb59e605f3",
-    "champion": "Kansas City",
-    "rec": "3fc898a9ff5da303",
-    "poll": "1f1161c429400e49",
-    "heis": "764d48c1aab9596a",
-    "history": "bcf7ddb5ba94c476",
-    "universe": "2a21ad40d486e50a",
-    "screens": "aa164baa4177d3ce"
+    "games": "99de069e08842232",
+    "post": "920e000e5baca104",
+    "champion": "Cleveland",
+    "rec": "56a0a277c0ae2a0f",
+    "poll": "6df44458dcb8c8c6",
+    "heis": "77d5767c1aa104ee",
+    "history": "420ab2961ea0efba",
+    "universe": "0f07e436d6df36df",
+    "screens": "55357090ce92a97c"
    },
    {
     "year": 2027,
-    "games": "55511f7adc1068de",
-    "post": "df0f4471b463bd6e",
-    "champion": "Baltimore",
-    "rec": "cefbad6261b32d3d",
-    "poll": "5d0a1bea41305ae1",
-    "heis": "9931d8a897423c11",
-    "history": "55c6121849132778",
-    "universe": "d44dc9d38d182a87",
-    "screens": "5e0b0cfa073327cd"
+    "games": "89bc3e5f691c65cb",
+    "post": "192ed31888f94532",
+    "champion": "Cincinnati",
+    "rec": "f38c59fc83e7614e",
+    "poll": "0c006ed82cfabb8b",
+    "heis": "5345a41575029350",
+    "history": "d89ffa4236aaedad",
+    "universe": "250f9d8e12f32401",
+    "screens": "fe4913e4e3b0f1a5"
    }
   ],
   "schedules#60": [

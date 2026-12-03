@@ -1,5 +1,5 @@
 {
- "fp": "68081cdc041a0766",
+ "fp": "8f068cd2bff299b4",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -735,85 +735,90 @@
    "fp": "68081cdc041a0766",
    "from": "5c77ace5e720daf7",
    "note": "engine 43 (round 131): basketball's 24 attributes and real shapes from their seasons"
+  },
+  {
+   "fp": "8f068cd2bff299b4",
+   "from": "68081cdc041a0766",
+   "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
   }
  ],
  "result": {
   "Duke#1": [
    {
     "year": 2026,
-    "games": "7abfe682a484931c",
-    "post": "6388d99d01e18ca1",
-    "champion": "St. John's",
-    "rec": "b6465ed8a1be07ae",
-    "poll": "80e49d45a66c28a3",
-    "heis": "bbbea4738e077492",
-    "history": "709496cf60818476",
-    "universe": "89f1a115619a5f3b",
-    "screens": "55843905d2580581"
+    "games": "65a991bf728c6225",
+    "post": "9add907f66cec7b3",
+    "champion": "Texas Tech",
+    "rec": "ed2d640404eaa7d8",
+    "poll": "f4079b3d7926b4ea",
+    "heis": "f893f22fc4107a7a",
+    "history": "71c362e832211997",
+    "universe": "9deba7fc13783750",
+    "screens": "456cc557fe9a21e6"
    },
    {
     "year": 2027,
-    "games": "5369f50a133054c2",
-    "post": "ccd48d8739bfa425",
-    "champion": "Iowa State",
-    "rec": "5736c752a21ce1df",
-    "poll": "83983f417d1ec2d7",
-    "heis": "87f48ffe9007444f",
-    "history": "d28d91911dd3e1d9",
-    "universe": "12b40f844cb56be0",
-    "screens": "6d1059bdcd9fc04b"
+    "games": "677654936dbc9f99",
+    "post": "8a76cebdb152da87",
+    "champion": "Clemson",
+    "rec": "2c6cfd576c98c56e",
+    "poll": "5e5f42f18754474f",
+    "heis": "2f220416e83d2a43",
+    "history": "01c5a87309b19679",
+    "universe": "5690b14114059ced",
+    "screens": "f3adced1a98a9b64"
    }
   ],
   "Coppin State#2024": [
    {
     "year": 2026,
-    "games": "ab2efe013a3f04de",
-    "post": "43874fac229a9134",
-    "champion": "Kansas",
-    "rec": "49118ef646d47d07",
-    "poll": "1ee2b79efba1fad6",
-    "heis": "80ba73ff7dad613c",
-    "history": "b2e536d0aee53673",
-    "universe": "51da0cb8252cd709",
-    "screens": "dd9f4fabd2ce450f"
+    "games": "8b584a46b2bfad16",
+    "post": "54eae4ca4cd8d97c",
+    "champion": "Grand Canyon",
+    "rec": "822e9a2ec1b49647",
+    "poll": "d34ee007aa2a776d",
+    "heis": "749d438ac26015d9",
+    "history": "6f85fb2e714d2bd2",
+    "universe": "8512c4d628671bc0",
+    "screens": "2679157687855d68"
    },
    {
     "year": 2027,
-    "games": "b42717e54b899fc3",
-    "post": "47bd84071aa06074",
-    "champion": "Louisville",
-    "rec": "74bfd1ee64332479",
-    "poll": "919b514e2448acca",
-    "heis": "32ae0653b78231e6",
-    "history": "7f33e10f6dfbea0d",
-    "universe": "75a7be6991957f63",
-    "screens": "e9ec6853a8013858"
+    "games": "581a939627d1eb47",
+    "post": "108657cdfc932d67",
+    "champion": "TCU",
+    "rec": "357659f8f2986e52",
+    "poll": "26eb772d33d0440a",
+    "heis": "4f16265f639e336a",
+    "history": "7930dd0ed2723d44",
+    "universe": "5d737bb584adcd51",
+    "screens": "27fb06bb2baedc9f"
    }
   ],
   "Gonzaga#777": [
    {
     "year": 2026,
-    "games": "43f023f4e3b4250c",
-    "post": "6faf656dd5988d7e",
-    "champion": "Oklahoma",
-    "rec": "7d5494fd4af943ea",
-    "poll": "bfe087f0c09b91e4",
-    "heis": "70ebe03b7762ebf9",
-    "history": "8846636d60eda3e7",
-    "universe": "36773ed9ba94bcf8",
-    "screens": "58517a7995ca5bb8"
+    "games": "20f19bd95d44211b",
+    "post": "b779c8b6ac843888",
+    "champion": "Kansas",
+    "rec": "8338d090b6149179",
+    "poll": "ff039326591cface",
+    "heis": "3bbc2bb7f552d4db",
+    "history": "04aec285fd384c1a",
+    "universe": "64f2657e996eab16",
+    "screens": "0b04b83bd47ca3f3"
    },
    {
     "year": 2027,
-    "games": "f7bdd8eb4b0cc40a",
-    "post": "32f7d26ca22fdfb9",
-    "champion": "Florida",
-    "rec": "99cba56fa69ef2c8",
-    "poll": "4e722f3b59ec753f",
-    "heis": "bec9d6ed87a0b79f",
-    "history": "1b4837c2b7cc2214",
-    "universe": "bbb17841c7352e9f",
-    "screens": "329806840fb35f46"
+    "games": "7878fc8df934ebfa",
+    "post": "138bd860567c2221",
+    "champion": "Utah",
+    "rec": "688290a1bfc2f33f",
+    "poll": "c8b4629c18de3a82",
+    "heis": "37a7a78dbdd72509",
+    "history": "3f7443bcadd1b7d3",
+    "universe": "95200dfa08ee4da4",
+    "screens": "b5495d4edd859cd5"
    }
   ],
   "schedules#60": [

@@ -1,5 +1,5 @@
 {
- "fp": "e3c8d575684f1b1c",
+ "fp": "240804e3b665a430",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -710,64 +710,69 @@
    "fp": "e3c8d575684f1b1c",
    "from": "c7f8343d4467dffb",
    "note": "engine 43 (round 131): basketball's 24 attributes and real shapes from their seasons"
+  },
+  {
+   "fp": "240804e3b665a430",
+   "from": "e3c8d575684f1b1c",
+   "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "ac1d6dea4f730294",
-    "post": "0bca59bbb56ee1f3",
+    "games": "5357b22b6702a79f",
+    "post": "49993fa0568c2454",
     "champion": "Philadelphia",
-    "rec": "66933c2e0d963393",
-    "poll": "92fcd23e51f5c51e",
+    "rec": "c45932947744eea7",
+    "poll": "b29d73a01235ee21",
     "heis": "518d1b18f940a574",
-    "history": "38a69dc250e62bb8",
-    "universe": "aba62460e0390045",
-    "screens": "cf13e5f6a621ecb7"
+    "history": "60e1b716d1343705",
+    "universe": "f509f9ab6bd99ac9",
+    "screens": "8ff19fc5d1ac9f02"
    },
    {
     "year": 2027,
-    "games": "357a4e4ea545f154",
-    "post": "a4ea8dd14837f339",
-    "champion": "San Antonio",
-    "rec": "b67e1faa486167e1",
-    "poll": "898af9b21cf210c8",
-    "heis": "bb9a9a75d8fe2793",
-    "history": "6abe50ce404bce93",
-    "universe": "d2dceb126cf7b403",
-    "screens": "1ca69aebd058524d"
+    "games": "4dea5c8e86940cbd",
+    "post": "2c668818d23a0a5f",
+    "champion": "Cleveland",
+    "rec": "cdc8a072c8b49b3a",
+    "poll": "d0b98423bb444c3e",
+    "heis": "7d3b9cad2000ab73",
+    "history": "74c5ddacd1bf6296",
+    "universe": "947fa9b995754ed2",
+    "screens": "e81f2159cf407986"
    }
   ],
   "Detroit#777": [
    {
     "year": 2026,
-    "games": "6761cb8e28e1fff0",
-    "post": "0292791d00418e5e",
-    "champion": "Indiana",
-    "rec": "68860c01d53a1c84",
-    "poll": "0fa52f58f0a92e51",
-    "heis": "2307835eaeebd29c",
-    "history": "3e6d84b8a9eb0612",
-    "universe": "ebc5eec9ec8fb210",
-    "screens": "609c55d1b0c13b19"
+    "games": "bc941a95700383d1",
+    "post": "39bd1bfee20f0233",
+    "champion": "Denver",
+    "rec": "1d6e49e26c60b53b",
+    "poll": "dc434da5e7886ed2",
+    "heis": "607a5b3f4f977d3b",
+    "history": "ef9ea743b8f9fa15",
+    "universe": "d42346f76feae962",
+    "screens": "18ab15a9f9e29cfa"
    },
    {
     "year": 2027,
-    "games": "224ee05875452273",
-    "post": "22b5f072de8f1830",
-    "champion": "Houston",
-    "rec": "66c4b8a874c67bc4",
-    "poll": "5c5c7798d3a41ce2",
-    "heis": "a8bea2a8e75462f5",
-    "history": "36ceb36d16c24805",
-    "universe": "57baa72ae30f14ea",
-    "screens": "5d69314dbdef2cd4"
+    "games": "8df183b177c9fdfe",
+    "post": "86aca56b29f17ee6",
+    "champion": "Oklahoma City",
+    "rec": "6fa51db2c6ff87c2",
+    "poll": "b8d0b26c10d8865f",
+    "heis": "62473e6c8ce221e3",
+    "history": "dcbad3bc08f79d54",
+    "universe": "4edb9e070f2e8ee6",
+    "screens": "4071b70a4858b4d7"
    }
   ],
   "schedules#60": [
    {
-    "all": "404a34c074560375"
+    "all": "20b11817b043fcee"
    }
   ]
  }

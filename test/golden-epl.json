@@ -1,5 +1,5 @@
 {
- "fp": "152ed85026431df7",
+ "fp": "5277e27030f4c3b5",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -710,59 +710,64 @@
    "fp": "152ed85026431df7",
    "from": "9dc5c53f22ce8e6f",
    "note": "engine 43 (round 130): soccer chains carry the man sent off, fouls, corners, offsides and named bookings; 24 attributes folded into the team terms, contests decide who; real Premier League shapes from FPL; the other six move with the engine number only (short goldens match at ENGINE_NOW=42)"
+  },
+  {
+   "fp": "5277e27030f4c3b5",
+   "from": "152ed85026431df7",
+   "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
   }
  ],
  "result": {
   "Arsenal#1": [
    {
     "year": 2026,
-    "games": "9241983b3f614083",
-    "post": "7750a843a911f08c",
+    "games": "55d99da8c08ac7b4",
+    "post": "a27a804c5e9def72",
     "champion": "Manchester City",
-    "rec": "be957b98fb08603c",
-    "poll": "5ee3d0a5271bebce",
-    "heis": "195573834a5da14c",
-    "history": "00a921a6c68e15b0",
-    "universe": "e5235762687e0f03",
-    "screens": "c95f29271d890540"
+    "rec": "9166132ee19123a8",
+    "poll": "a4d8b508911d08ef",
+    "heis": "0f3233f6b5e8b3a3",
+    "history": "32d94afa479f4cca",
+    "universe": "5afd40f5f372f843",
+    "screens": "c9252702545ead33"
    },
    {
     "year": 2027,
-    "games": "dc17151b12d44594",
-    "post": "5d021838f9608b3f",
+    "games": "56c40dc99314f1d2",
+    "post": "3f229e614fdbeaef",
     "champion": "Manchester City",
-    "rec": "71b0fa1f34393974",
-    "poll": "f6d8988b123a8613",
-    "heis": "f3442c10d3712a5d",
-    "history": "b3e82fcde702b5bd",
-    "universe": "67d4030bec71ac83",
-    "screens": "d67d8ae89ac1387e"
+    "rec": "4c1f089e33079aed",
+    "poll": "ea8028478f6235cd",
+    "heis": "58ff0762f8a1b2c5",
+    "history": "056cf0aebf3af34a",
+    "universe": "16bcf6ea4932f7d0",
+    "screens": "35a7a89e6dc6e6bf"
    }
   ],
   "Wrexham#777": [
    {
     "year": 2026,
-    "games": "1abdb5c9e69a8d0f",
-    "post": "1ce5a5dee0d8fd8c",
+    "games": "b1346eb7e1338ab8",
+    "post": "ea0ca81bac54e533",
     "champion": "Arsenal",
-    "rec": "0facc7e9fc9d9626",
-    "poll": "1072c5bb8849d1a9",
-    "heis": "01580d168fe3d558",
-    "history": "2df899e4ab799a6b",
-    "universe": "ad46dceafe06f35c",
-    "screens": "ebb7f081396e88ff"
+    "rec": "201e8b87c58af4fb",
+    "poll": "6fde129f09af3694",
+    "heis": "98a67646125722f7",
+    "history": "b847a3017c847d45",
+    "universe": "bf63a4a8429ffa75",
+    "screens": "e479f3621f3c7b21"
    },
    {
     "year": 2027,
-    "games": "d7f43b7b412f91dd",
-    "post": "004e2518f56d27c6",
+    "games": "44dd7ffba4097be6",
+    "post": "43264ca08120b806",
     "champion": "Arsenal",
-    "rec": "72abeee2effb82a8",
-    "poll": "b6c1ccc63f87fa88",
-    "heis": "55bcf562f90d1aa5",
-    "history": "8c8415ded406dca3",
-    "universe": "54ebecd1a5064152",
-    "screens": "78fa6622a669ccaa"
+    "rec": "6a25462c9538b993",
+    "poll": "4edee4ad38612cd0",
+    "heis": "f86d20a481d32c49",
+    "history": "1014fcf052dc3fbe",
+    "universe": "de77e6c68f2d2254",
+    "screens": "2740d030768f0878"
    }
   ],
   "schedules#60": [
