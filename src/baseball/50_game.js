@@ -492,6 +492,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       return go?top():null }
     const C=X.cur, long=C.role==="lr"||C.role==="mop", sit=sit26(fs);
     if(C.bf<3&&!hs)return null;   // the three-batter rule: three batters, or the end of an inning
+    if(C.bf<1&&eng44())return null;   // round 136 (engine 44): a man brought in faces a batter (Muse: the reliever you chose was announced, then taken out at the inning's start before a pitch: 64 of 439 chosen men never pitched)
     let go=false;
     if(hs){ if(C.outs>=(long?(sit==="blow"?9:6):3)||C.np>=(long?45:22))go=true;
       else if(sit==="save"&&C.role!=="cl"||sit==="eighth"&&!/^(su|su2|cl)$/.test(C.role)||long&&i>=7&&Math.abs(L)<=3)go=true }
