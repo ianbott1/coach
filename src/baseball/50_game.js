@@ -760,7 +760,7 @@ const PLAN_LEAN={safe:"contact and eye",aggressive:"power"};
    a power arm punishes Swing for the fences, a control pitcher Small ball), with his season so far */
 function sportPlanEvidence(o){ try{ const sp=spCtx(o,cardStepFor(o)), R=SEA.roster[o], p=sp&&R.find(x=>x&&x.n===sp.n), A=p&&attrOf(p); if(!A)return null;
   const z=bsSpZ(o,cardStepFor(o)), lean=z>0.25?"leans to Stuff: misses bats, which hurts Swing for the fences":z<-0.25?"leans to Control: walks few, which hurts Small ball":"no strong lean";
-  return `${esc(sp.n)} starts for ${esc(o)}: Stuff ${attrShow(A.stf)}, Control ${attrShow(A.ctl)}, ${lean} (${esc(bsSeasonLine(o,sp.n))})` }catch(e){ return null } }   // round 94: the reason line
+  return `${esc(sp.n)} starts for ${esc(o)}: Stuff ${attrShowP(p,'stf',A.stf)}, Control ${attrShowP(p,'ctl',A.ctl)}, ${lean} (${esc(bsSeasonLine(o,sp.n))})` }catch(e){ return null } }   // round 94: the reason line
 function sportPlanFitLine(t,pl){ return planAmpV()?planFitWords(t,pl,{safe:"contact and eye",aggressive:"power"}):"" }
 function gameCtx(h,a,year,step){ const K26=bsV26()?[bsLineup26(h,step,a),bsLineup26(a,step,h)]:null;   // engine 26: the lineup card
   const LH=K26&&K26[0]?K26[0].lu:lineupOf(h), LA=K26&&K26[1]?K26[1].lu:lineupOf(a), BH=benchBat(h), BA=benchBat(a);

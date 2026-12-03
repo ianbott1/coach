@@ -98,6 +98,15 @@ const ATTR_SHOW={cfb:{m:54.2,s:15.1}, nfl:{m:61.4,s:9.2}, ncaab:{m:54.8,s:15.5},
 function attrShow(v){ const A=ATTR_SHOW[LEAGUE.id];
   if(!ATTR_SHOW_ON||!A){ const S=attrScale(); return Math.max(1,Math.min(20,Math.round(11+(v-S.m)/S.s*3))) }
   return Math.max(1,Math.min(20,Math.round(10.5+9.5*Math.tanh((v-A.m)/(A.s*ATTR_TAIL))))) }
+/* round 135 (engine 43, 24 attributes): a star's grid read 19-20 in everything (a Premier League full-back of 94: Finishing 19,
+   Long shots 19), the scale's tail flat at the top and every attribute drawn about his rating. Shown now as the man's level
+   (his rating on the league's scale, to 18.5), his lean on each (an ATTR_SPREAD is 3.2 points) and how much it is his
+   position's job (the pips: up to 4 lower for one that counts least), so an elite full-back reads Tackling 18, Finishing 12.
+   Display only: every engine reads the rating scale. Older careers as before. */
+function attrShowP(p,k,v){ if(!(typeof ENGINE_V!=="undefined"&&ENGINE_V>=43)||!p||v==null)return attrShow(v);
+  const A=ATTR_SHOW[LEAGUE.id]||attrScale(), g=attrGrp(p), W=(ATTRS.w&&ATTRS.w[g])||{}, ws=Object.keys(W).map(x=>W[x]), mx=ws.length?Math.max(...ws):0;
+  const B=10.5+8*Math.tanh((p.r-A.m)/(A.s*ATTR_TAIL)), z=(v-p.r)/(attrScale().s*ATTR_SPREAD), rel=mx>0?Math.min(1,(W[k]||0)/mx):1;
+  return Math.max(1,Math.min(20,Math.round(B+3.2*z-4*(1-Math.sqrt(rel))))) }
 /* the role: the attribute he leans on most against his own rating (a label of his shape, not a mechanic) */
 function attrRole(p){ return attrRoleOf(p,attrOf(p)) }
 function attrRoleOf(p,A){ if(!A)return ""; const g=attrGrp(p), K=attrKeys(g);
@@ -122,7 +131,7 @@ function attrGridHTML(p){
   const A=attrOf(p); if(!A)return ""; const g=attrGrp(p), K=attrKeys(g), W=ATTRS.w[g], was=Array.isArray(p.ap)&&p.ap.length===K.length?p.ap:null;
   const mx=Math.max(...K.map(k=>W[k])), byW=K.slice().sort((x,y)=>W[y]-W[x]);
   const pipWord=["","counts less toward his rating","counts more toward his rating","counts most toward his rating"];
-  const cell=(k,j)=>{ const v=attrShow(A[k]), d=was?v-attrShow(was[j]):0, n=attrPips(W[k],mx);
+  const cell=(k,j)=>{ const v=attrShowP(p,k,A[k]), d=was?v-attrShowP(p,k,was[j]):0, n=attrPips(W[k],mx);
     return `<div class="attr" title="${esc(ATTRS.desc[k]||"")}"><div class="attrn"><span class="attrw" title="${pipWord[n]}" aria-label="${pipWord[n]}">${"<i class=on></i>".repeat(n)}${"<i></i>".repeat(3-n)}</span>${n===3?`<b>${esc(ATTRS.name[k])}</b>`:esc(ATTRS.name[k])}<small>${esc(ATTRS.desc[k]||"")}</small></div>
       <div class="attrbar" aria-hidden="true"><i style="width:${v*5}%;background:${attrColor(v)}"></i></div>
       <div class="attrv">${d>0?`<span style="color:var(--turf)">&#9650;${d}</span>`:d<0?`<span style="color:var(--flag)">&#9660;${-d}</span>`:""}<b style="color:${attrColor(v)}">${v}</b></div></div>` };
