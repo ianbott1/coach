@@ -118,7 +118,11 @@ const HK_SHK=["sht","pas","skt","chk","def"], HK_GK=["rfx","gpo"];
    the draw), Skating (speed, agility, stamina), Checking (the check, the hit, strength), Defence (reading it, blocking,
    the stick); a goalie's Reflexes (and his glove), Positioning (and rebounds, his stickhandling) */
 const HK_FOLD43={sht:"sht",one:"sht",pnt:"sht",dfl:"sht",pas:"pas",hnd:"pas",vis:"pas",off:"pas",fac:"pas",skt:"skt",agi:"skt",stm:"skt",chk:"chk",hit:"chk",str:"chk",
-  def:"def",blk:"def",stk:"def",rfx:"rfx",glv:"rfx",gpo:"gpo",rbc:"gpo",gph:"gpo"};
+  def:"def",blk:"def",stk:"def",rfx:"rfx",glv:"rfx",gpo:"gpo",rbc:"gpo",gph:"gpo",
+  /* engine 44 (round 136): a goalie's 20 (w44.G only carries these; 43's weights never reach them): the quick save's family
+     (Blocker, Lateral movement, Butterfly, Tracking through screens, Agility, Breakaways, Shootouts) and Positioning's (Angles,
+     Anticipation, Post play, Recovery, Composure, Consistency, Communication, Stamina) */
+  blo:"rfx",lat:"rfx",bfy:"rfx",scr:"rfx",gag:"rfx",brk:"rfx",sho:"rfx",ang:"gpo",ant:"gpo",pst:"gpo",rcv:"gpo",cmp:"gpo",con:"gpo",com:"gpo",gst:"gpo"};
 function hkV12(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=12 }
 /* R a roster, H the set of hurt slots, dep the user's ice time ({f,d,g}: ride/bal/roll) or null */
 function hkShapeOf(R,H,dep){ const T={}; HK_SHK.forEach(k=>T[k]=0); const G=[{rfx:0,gpo:0},{rfx:0,gpo:0}];
@@ -139,7 +143,15 @@ function hkShapeOf(R,H,dep){ const T={}; HK_SHK.forEach(k=>T[k]=0); const G=[{rf
   if(hkDeep(R)){ const av=hkSlots(5).filter(j=>R[j]&&!(H&&H.has(j))); G[0]=gk(R[av[0]]); G[1]=gk(av[1]!=null?R[av[1]]:null) }   // engine 28: the next goalies in
   else { G[0]=gk(g0); G[1]=gk(g1) }
   const r3=v=>Math.round(v*1000)/1000; HK_SHK.forEach(k=>T[k]=r3(T[k])); G.forEach(o=>HK_GK.forEach(k=>o[k]=r3(o[k])));
+  if(hkV44()){ const gs=hkDeep(R)?(()=>{ const av=hkSlots(5).filter(j=>R[j]&&!(H&&H.has(j))); return [R[av[0]],av[1]!=null?R[av[1]]:null] })():[g0,g1]; return {sk:T,g:G,gl:gs.map(hkGLeans)} }
   return {sk:T,g:G} }
+/* engine 44 (round 136): a goalie's leans, in spreads (an ATTR_SPREAD of the league's), for what his attributes decide beyond
+   the save itself: the shootout (Shootouts, Breakaways), an off night (Consistency, Composure), the soft goal (Composure,
+   Consistency), the second night of a back-to-back (Stamina), the rebound (Rebound control: the words of the goals he gives up) */
+const HK44=Object.assign({cn:0.25,cm:0.3,so:0.03,st:0.3},HK12_ENV("HK44")?JSON.parse(HK12_ENV("HK44")):{});
+const HK44_GL={so:{sho:0.7,brk:0.3},cn:{con:0.7,cmp:0.3},cm:{cmp:0.7,con:0.3},st:{gst:1},rb:{rbc:1},ln:{lat:1},bf:{bfy:1},bl:{blo:1},gv:{glv:1},sc:{scr:1},ps:{pst:1},rf:{rfx:1},ag:{gag:1}};
+function hkGLeans(p){ const o={}; Object.keys(HK44_GL).forEach(k=>o[k]=0); const A=p&&typeof attrOf==="function"?attrOf(p):null; if(!A||A.sho==null)return o;
+  const sd=attrScale().s*ATTR_SPREAD; Object.keys(HK44_GL).forEach(k=>{ const M=HK44_GL[k]; let d=0, w=0; for(const q in M)if(A[q]!=null){ d+=M[q]*(A[q]-p.r); w+=M[q] } o[k]=w?Math.round(1000*d/w/sd)/1000:0 }); return o }
 function hkShapeT(t){ try{ const H=SEA.talent?new Set(SEA.talent.active(t).map(x=>x.idx)):null; return hkShapeOf(SEA.roster[t],H,typeof deployOf==="function"?deployOf(SEA,t):null) }catch(e){ return hkShapeOf(null) } }
 /* the plan's fit (round 89): skating with them is a skating game, clogging it up a checking one (HK12.pw). Measured
    (scratch r89 fit-hk.js, 150,000 games a cell): per point of lean, in rating points per point of HK12.a, on top of
@@ -287,15 +299,18 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   ctx=ctx||{}; const fav=ctx.fav||{};
   if(typeof humans!=="object"||humans===null)humans={home:!!humans, away:!humans};
   const gap=(eloH-eloA)*(typeof GAP_SCALE!=="undefined"?GAP_SCALE:1);
-  const night=()=>rng.r()<HK.offNight?HK.offBy+rng.gauss(0,HK.formSd):rng.gauss(0,HK.formSd);
-  const side0=()=>({sys:null, ans:null, form:night(), backupIn:false, ga:0, xga:0, soft:0, sa:0, lastSoft:null,
+  // engine 44 (round 136): the goalie's own leans (hkShapeOf's gl: [the starter, the one behind him]) move thresholds only,
+  // never the dice drawn: an off night (Consistency), the soft one (Composure), the second night (Stamina), the shootout
+  const GL=hkV44()&&ctx.sh&&ctx.sh.home&&ctx.sh.away&&ctx.sh.home.gl&&ctx.sh.away.gl?ctx.sh:null, glOf=(sd,bk)=>GL?GL[sd].gl[bk?1:0]:null;
+  const night=(sd,bk)=>{ const z=glOf(sd,bk); return rng.r()<HK.offNight*(z?Math.exp(-HK44.cn*z.cn):1)?HK.offBy+rng.gauss(0,HK.formSd):rng.gauss(0,HK.formSd) };
+  const side0=(sd)=>({sys:null, ans:null, form:night(sd,false), backupIn:false, ga:0, xga:0, soft:0, sa:0, lastSoft:null,
     tell:{to:0,fe:0,cy:0,n:0}, lastCue:null});
   /* who's in goal (round 44): on the second night of a back-to-back the computer (and your assistant) starts the
      backup, as most benches do; the starter, if he plays, is tired. The backup's cost is his rating gap. */
   const GK=(ctx&&ctx.gk)||{}, bkCost=sd=>GK[sd]&&GK[sd].gap!==undefined?HK.backupPer*Math.max(0,GK[sd].gap):HK.backup;
   const st={h:0,a:0,drives:[],seg:0,humans:humans,lines:{h:blankTeamLine(),a:blankTeamLine()},
     mode:{home:planH,away:planA}, late:{home:null,away:null}, asked:{}, queue:[], ask:null,
-    ot:0, so:false, done:false, playoff:!!playoff, S:{home:side0(),away:side0()}};
+    ot:0, so:false, done:false, playoff:!!playoff, S:{home:side0("home"),away:side0("away")}};
   st.gap=gap;
   const GD=hkGdV(); st.pullOn={home:false,away:false}; st.out={home:false,away:false};
   st.ln={home:"set",away:"set"}; st.lnX={home:0,away:0}; st.TO={home:1,away:1}; st.toAt={home:-9,away:-9}; st.toSet={home:-1,away:-1};
@@ -305,7 +320,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   const lnD=sd=>{ const L=LN[sd], k=st.ln[sd], b=LN_B[k]; return b===undefined?{f:0,d:0,a:0}:{f:L.bf-b,d:L.bd-b,a:((L.bf-b)*0.43+(L.bd-b)*0.27)/0.70} };
   const lnAdj=sd=>{ if(!GD)return 0; const L=LN[sd], D=lnD(sd); return R_SLOPE_HK()*(L.gf*D.f+L.gd*D.d)-HK_GD.tire*st.lnX[sd] };
   // tonight's form was drawn above; who starts only shifts it (no new dice)
-  const startGoalie=(sd,who)=>{ const X=st.S[sd]; if(who==="starter")X.form+=HK.tired; else { X.backupIn=true; X.startedBk=true; X.form+=bkCost(sd) } };
+  const startGoalie=(sd,who)=>{ const X=st.S[sd], z=glOf(sd,false); if(who==="starter")X.form+=HK.tired*(z?Math.exp(-HK44.st*z.st):1); else { X.backupIn=true; X.startedBk=true; X.form+=bkCost(sd) } };
   if(HK_GSTART)["home","away"].forEach(sd=>{ if(GK[sd]&&GK[sd].b2b&&!humans[sd])startGoalie(sd,"backup") });
   const other=s=>s==="home"?"away":"home";
   // engine 12: the teams' shapes (round 89). Factors on a side's shots and on its shots' chance; the goalie in net's own
@@ -348,7 +363,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   const readIt=(side,p)=>{ if(rng.r()<p){st.S[side].ans=SYSTEM[st.S[other(side)].sys].counter; st.S[side].prepd=false} };
   // the computer's goalie rule: four in, he's out (once)
   const cpuGoalie=(side)=>{ const X=st.S[side]; if(!X.backupIn&&X.ga>=4)swapGoalie(side) };
-  const swapGoalie=(side)=>{ const X=st.S[side]; X.backupIn=true; X.form=night()+bkCost(side); X.ga=0; X.xga=0; X.soft=0; X.sa=0;
+  const swapGoalie=(side)=>{ const X=st.S[side]; X.backupIn=true; X.form=night(side,true)+bkCost(side); X.ga=0; X.xga=0; X.soft=0; X.sa=0;
     (st.pendEv=st.pendEv||[]).push({m:st.seg*5,side:side,k:"swap"}) };
   // engine 26: minutes left when a side pulls its goalie, behind by d (the person's call or the league's habit)
   const pullT=(sd,d)=>{ if(d<1||d>2)return 0; const c=HK_GD.pullT[d], h=humans[sd]&&st.late[sd+"pullT"]; return h?Math.max(h,c):c };
@@ -415,7 +430,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
         if(!(rng.r()<Math.max(0.01,p))){ sv.push(Object.assign({m:at,side:other(side),k:"sv",pp:!!pp,u:(s*31+i*13+sv.length*7+(side==="home"?3:5))%100},tag||{})); continue }
         { g++; G.ga++;
           // was it soft? A goalie on a bad night lets in more that he should stop
-          const bad=G.form>HK.offBy/2, soft=rng.r()<(bad?HK.softBad:HK.softOk);
+          const bad=G.form>HK.offBy/2, zg=glOf(other(side),G.backupIn), soft=rng.r()<(bad?HK.softBad:HK.softOk)*(zg?Math.exp(-HK44.cm*zg.cm):1);
           if(soft){G.soft++; G.lastSoft=true} else G.lastSoft=false;
           const gm=tm!=null?tm:minute(); ev.push(Object.assign({m:pm!=null?Math.min(t0+span-0.01,pm+(gm-t0)/span*2):gm,side:side,k:"goal",pp:!!pp,soft:soft,u:rng.int(100)},tag||{}));
           // engine 27 (round 113; Muse: "Anaheim scored twice on a single holding minor"): a minor ends on the first
@@ -505,7 +520,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       let og=HK.otGoal, ph=pH; ["home","away"].forEach(sd=>{ const m=st.late[sd+"ot"]; if(!m)return;
         if(m==="attack"){ og=Math.min(0.92,og+0.14); ph=0.5+(ph-0.5)*1.5 } else if(m==="hold"){ og=Math.max(0.3,og-0.2); ph=0.5+(ph-0.5)*0.6 } });
       if(rng.r()<og){ const w=rng.r()<ph?"home":"away"; if(w==="home")st.h++; else st.a++; ev.push({m:60+rng.int(5),side:w,k:"goal",u:rng.int(100)}) }
-      else { st.so=true; if(rng.r()<0.5+(pH-0.5)*HK.soEdge)st.h++; else st.a++ }
+      else { st.so=true; const zh=glOf("home",st.S.home.backupIn), za=glOf("away",st.S.away.backupIn); if(rng.r()<0.5+(pH-0.5)*HK.soEdge+(zh&&za?HK44.so*(zh.so-za.so):0))st.h++; else st.a++ }
     }
     st.drives.push({seg:SEGS,sh:st.h,sa:st.a,ot:st.ot,so:st.so,h:0,a:0,shots:[0,0],pp:[false,false],ev:ev});
   };

@@ -12,7 +12,7 @@ const CASES=[['soccer-coach.html','Arsenal'],['hockey-coach-pro.html','Boston'],
   ['football-coach-pro.html','Kansas City'],['football-coach.html','Alabama'],['baseball-coach-pro.html','Seattle']];
 let bad=0,checks=0; const ok=(c,m)=>{checks++; if(!c){bad++; if(bad<=20)console.log('  FAIL '+m)}};
 for(const [f,team] of CASES.filter(c=>!process.argv[2]||c[0].startsWith(process.argv[2]))){
-  const A=load({file:D(f),expose:['S','SEA','newDynasty','doAdvance','live','liveTick','answerLive','momentsOf','momentHTML','boxHTML','sportBox','scScorer','hkGoalNames','glStride','NAMES','POS','STAT_KEYS','SPORT','SEGS','HL_SPORT','boxLines','driveScript','ENGINE_V','scGoalBy']});
+  const A=load({file:D(f),expose:['S','SEA','newDynasty','doAdvance','live','liveTick','answerLive','momentsOf','momentHTML','boxHTML','sportBox','scScorer','hkGoalNames','glStride','NAMES','POS','STAT_KEYS','SPORT','SEGS','HL_SPORT','boxLines','driveScript','ENGINE_V','scGoalBy','hkOTSv']});
   A.newDynasty(team,5,'T'); let guard=0, games=0; const cnt={};
   while(A.SEA.phase!=='done'&&guard++<400){ A.doAdvance(); let n=0; while(A.live&&!A.live.done&&n++<4000){A.live.ask?A.answerLive(A.live.ask.dp.opts[A.live.ask.dp.opts.length-1][0]):A.liveTick()}
     const step=A.SEA.step-1, W=A.SEA.weeks[step]; if(!W)continue; const my=A.S.myTeam;
@@ -53,8 +53,9 @@ for(const [f,team] of CASES.filter(c=>!process.argv[2]||c[0].startsWith(process.
       const st=Dr.filter(d=>d.st).slice(-1)[0].st; ['home','away'].forEach(sd=>ok(st[sd][1]>=goals.filter(e=>e.side===sd&&e.m<=90).length&&st[sd][0]>=st[sd][1],`${tag}: ${sd} shots ${st[sd]} short of its goals`)) }
     if(sp==='hockey'){ const so=g.so?1:0, hg=goals.filter(e=>e.side==='home').length, ag=goals.filter(e=>e.side==='away').length;
       ok(hg+ag+so===g.hp+g.ap&&hg<=g.hp&&ag<=g.ap,`${tag}: the goals listed (${ag}-${hg}) aren't the score`);
-      const sv={home:0,away:0}, sh={home:0,away:0}; Dr.forEach(d=>{ (d.sv||[]).forEach(x=>sv[x.side]++); if(d.shots){ sh.home+=d.shots[0]||0; sh.away+=d.shots[1]||0 } });
-      const gl=sd=>goals.filter(e=>e.side===sd&&!e.en&&!e.extra).length;
+      const sv={home:0,away:0}, sh={home:0,away:0}; Dr.forEach(d=>{ (A.ENGINE_V>=44?A.hkOTSv(g,d).concat(d.seg<A.SEGS?d.sv||[]:[]):d.sv||[]).forEach(x=>sv[x.side]++); if(d.shots){ sh.home+=d.shots[0]||0; sh.away+=d.shots[1]||0 } });
+      // round 136 (engine 44): every goal is a shot (the extra attacker's and the empty net's), overtime's saves too
+      const gl=sd=>goals.filter(e=>e.side===sd&&(A.ENGINE_V>=44||!e.en&&!e.extra)).length;
       const bs=(box.match(/Shots on goal<\/td><td[^>]*>(\d+)<\/td><td[^>]*>(\d+)/)||[]).slice(1).map(Number);
       ok(bs.length===2&&bs[0]===gl('away')+sv.home&&bs[1]===gl('home')+sv.away,`${tag}: the box's shots ${bs} aren't goals and saves`);
       ['home','away'].forEach(sd=>{ const o=sd==='home'?'away':'home'; ok(Math.abs(sh[sd]-(gl(sd)+sv[o]))<=3,`${tag}: ${sd} ${sh[sd]} shots in the spells but ${gl(sd)} goals and ${sv[o]} saves against`) }) }

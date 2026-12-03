@@ -19,6 +19,24 @@ const surname=n=>{ if(!n)return ""; const L=n.split(" ").slice(-1)[0]; try{ cons
    line's ice, his level and his Shooting (HK_SW, the box's own weights), from the save's own number, so the full match
    and the box score name the same man (the season stamps it on the save, e.nm, as it does a goal's scorer) */
 function hkV43(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=43 }
+/* round 136 (engine 44): one ledger (Muse: "saves plus goals against equal shots plus one, every game"). A side's shots on
+   goal are its goals (into an empty net too, as the NHL counts them) and the other goalie's saves; a goalie's saves and
+   goals against are his shots against, the empty-net goals left out (the box says how many). Overtime's chances (round
+   113, drawn for the screen) are shots too: stamped on the overtime stretch as its saves (hkOTSv), so the box, the lines
+   and the live panel count what the rink shows. No dice. */
+function hkV44(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=44 }
+/* engine 44: the goalie in net for a stretch, by roster place: the men the box credits (teamLines stamps who started and who
+   came in on the first stretch, d0.gks, once the game is played), the backup from the stretch he came in on to the end
+   (overtime too); before it's stamped (a game still on), the starter unless he was hurt for the game (live.hurt0: a man hurt in it
+   isn't, till it's over) or the backup started */
+function hkNetIdx(g,drives,d,sd,L){ const team=sd==="home"?g.home:g.away, R=(SEA.roster&&SEA.roster[team])||[], d0=drives[0]||{}, G=d0.gks&&d0.gks[sd]; let sw=false;
+  for(const x of drives){ if(x.gIn&&x.gIn[sd])sw=true; if(x===d)break }
+  if(G){ const nm=sw&&G.o?G.o:G.s, i=R.findIndex(p=>p&&p.n===nm); if(i>=0)return i }
+  const H=L&&L.hurt0&&L.hurt0[team]||new Set(SEA.talent&&SEA.talent.inj&&SEA.talent.inj[team]?SEA.talent.active(team).map(x=>x.idx):[]); return sw||(d0.bk&&d0.bk[sd])||H.has(5)||!R[5]?BK(5):5 }
+function hkOTSv(g,d){ if(!d||typeof SEGS==="undefined"||d.seg<SEGS)return []; if(Array.isArray(d.sv))return d.sv;
+  const gm=(d.ev||[]).find(e=>e.k==="goal"), until=d.so?65:gm?gm.m:65, r=mulberry32(strHash("ot|"+g.home+"|"+g.away+"|"+(d.sh||0)+"|"+(d.sa||0))>>>0), n=2+Math.floor(r()*3), out=[], end=Math.max(60.5,Math.min(65,until));
+  for(let i=0;i<n;i++){ const m=Math.min(64,60+Math.floor((end-60)*(i+0.3+r()*0.5)/n)); out.push({m,side:r()<0.5?"home":"away",k:"sv",u:Math.floor(r()*100),ot:1}) }
+  return out.sort((a,b)=>a.m-b.m) }
 // (shots are less bunched than goals: each man's weight to the HK43_SP power, 0.6: the leader 330-420 at 0.5-0.7; at the goals' own weights the shots leader
 // took 488 a season against the NHL's 330-405)
 const HK43_SP=+((typeof process!=="undefined"&&process.env&&process.env.HK43_SP)||0.6);
@@ -128,6 +146,16 @@ const HK_FINISH=["snaps one in off the post","jams a loose puck home at the crea
    same phrases over and over; 5.4 repeats a game, measured Nov 2026) */
 const HK_AFTER=["No chance for {g}.","Nothing {g} could do.","{g} never saw it.","{g} was screened on it.","",""];
 const HK_SOFT=["A soft one: {g} should have had it.","That one squeezed through {g}.","Soft goal. {g} looked lost.","{g} will want that one back."];
+/* round 136 (engine 44): a stop in the full match's feed, written from the stop itself: the shot's man first (the line sits
+   under his club), the goalie in net after; which save it was leans on that goalie's own (his glove, blocker, pads, the slide
+   across, the screen, the post, the breakaway, the rebound he leaves or doesn't), from the stop's own number */
+const HK_SAVE44=[["rf","{s} robbed by {g}"],["gv","{s}'s shot gloved down by {g}"],["bl","{s} turned aside by {g}'s blocker"],["bf","{s} denied by {g}'s pad"],
+  ["ln","{s} stopped by {g} sliding across"],["sc","{s} fires through a screen; {g} finds it"],["rb","{s} stopped by {g}, and no rebound"],["ps","{s} tries the wraparound; {g} seals the post"],
+  ["so","{s} in alone, stopped by {g}"],["ag","{s} stoned by {g} at full stretch"]];
+function hkSaveText44(gp,shooter,u,g){ const L=gp?hkGLeans(gp):{}, W=HK_SAVE44.map(t=>Math.exp(0.8*(L[t[0]]||0))), T=W.reduce((a,b)=>a+b,0);
+  let x=(((strHash(String(shooter)+"|"+u+"|"+g.home+"|"+g.away)>>>0)%1000)+0.5)/1000*T, i=0; while(i<W.length-1&&x>W[i]){ x-=W[i]; i++ }
+  return HK_SAVE44[i][1].replace("{s}",surnameIn(shooter,g)).replace("{g}",gp?surnameIn(gp.n,g):"the goalie") }
+const HK_REB=[1,6,9];   // engine 44: the rebound goals among HK_FINISH (the loose puck at the crease, pounced on, batted in)
 const HK_SAVE=["Big save by {g} on {s}","{g} robs {s}","{s} denied by {g}'s pad","{g} gloves down a {s} shot","{g} stretches across to stop {s}"];
 function pickFresh(a,u,key,used){
   if(!used)return a[u%a.length];
@@ -153,7 +181,10 @@ function hkEventText(g,e,swapped,used){
     const N=hkGoalNames(tm,e), n=N.n, a1=N.a, gk=hkGoalie(opp,swapped&&swapped[e.side==="home"?"away":"home"]);
     if(e.en)return {team:tm,tag:"EMPTY NET",text:`${n} into the empty net`};
     if(e.extra)return {team:tm,tag:"GOAL",text:`${n} scores with the extra attacker`};
-    const how=pickFresh(HK_FINISH,w>>2,"fin",used), ast=a1?` (from ${surname(a1)})`:"";
+    let how=pickFresh(HK_FINISH,w>>2,"fin",used); const ast=a1?` (from ${surname(a1)})`:"";
+    // engine 44: a goalie who leaves rebounds gives up more goals off them (his Rebound control; the words only)
+    if(hkV44()){ const gp=((SEA.roster&&SEA.roster[opp])||[]).find(p=>p&&p.n===gk), z=gp?hkGLeans(gp).rb:0, reb=((w*37+11)%100)/100<0.25*Math.exp(-0.8*z), P=HK_FINISH.filter((x,i)=>HK_REB.indexOf(i)>=0===reb);
+      how=pickFresh(P,w>>2,reb?"finR":"finN",used) }
     const after=(e.soft?pickFresh(HK_SOFT,w,"soft",used):pickFresh(HK_AFTER,w,"after",used)).replace("{g}",surname(gk));
     return {team:tm,tag:e.pp?"PP GOAL":"GOAL",text:`${n} ${how}${ast}.${after?" "+after:""}`};
   }

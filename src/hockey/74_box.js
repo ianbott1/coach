@@ -3,12 +3,16 @@
 function sportBox(g){
   const D=g.drives||[], goals=[], pen={home:0,away:0}, sv={home:0,away:0}, shots={home:0,away:0};
   D.forEach(d=>{ (d.ev||[]).forEach(e=>{ if(e.k==="goal")goals.push(e); else if(e.k==="pen")pen[e.side]++ });
-    (d.sv||[]).forEach(x=>sv[x.side]++) });
+    (hkV44()?hkOTSv(g,d).concat(d.seg<SEGS?d.sv||[]:[]):d.sv||[]).forEach(x=>sv[x.side]++) });   // engine 44: overtime's saves too (hkOTSv)
   // shots on goal: the goals that came from a shot and the saves against, shot by shot as the engine played them (the
   // spell totals miss overtime's shots and count a few more; round 73 measured them one or two apart)
-  ["home","away"].forEach(sd=>{ const o=sd==="home"?"away":"home"; shots[sd]=goals.filter(e=>e.side===sd&&!e.en&&!e.extra).length+sv[o] });
+  ["home","away"].forEach(sd=>{ const o=sd==="home"?"away":"home"; shots[sd]=goals.filter(e=>e.side===sd&&(hkV44()||!e.en&&!e.extra)).length+sv[o] });
+  // round 136 (engine 44): every goal is a shot (the extra attacker's was left out, so the goalie's saves and goals against
+  // came to a shot more than the box's: Muse), and the empty-net goals are named, so a side's saves and goals against are
+  // its shots against less them
+  const enG=sd=>goals.filter(e=>e.side===sd&&e.en).length, EN=hkV44()&&(enG("home")||enG("away"));
   const tot=sd=>goals.filter(e=>e.side===sd).length, ppg=sd=>goals.filter(e=>e.side===sd&&e.pp).length, other=sd=>sd==="home"?"away":"home";
-  const rows=[["Goals",tot("away"),tot("home")],["Shots on goal",shots.away,shots.home],["Saves",sv.away,sv.home],
+  const rows=[["Goals",tot("away"),tot("home")],["Shots on goal",shots.away,shots.home],["Saves",sv.away,sv.home],EN?["Empty-net goals",enG("away"),enG("home")]:null,
     ["Power plays",`${ppg("away")} of ${pen.home}`,`${ppg("home")} of ${pen.away}`]];
   const per=m=>m<20?"1st":m<40?"2nd":m<60?"3rd":"OT";
   const list=goals.slice().sort((a,b)=>a.m-b.m).map(e=>{ const tm=e.side==="home"?g.home:g.away, N=hkGoalNames(tm,e);

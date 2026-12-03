@@ -24,7 +24,7 @@ const ONLY=process.argv[3]; const G0=[['soccer-coach.html','Arsenal','g'],['bask
     const L=live.drives[live.drives.length-1]||{}; let want=null;
     if(k==='pts'||k==='g'){ const last=live.drives.filter(d=>d.sh!=null||d.h!=null).pop()||{}; want={[g.home]:live.eng&&live.eng.h!=null?live.eng.h:last.sh, [g.away]:live.eng&&live.eng.a!=null?live.eng.a:last.sa} }
     if(k==='h'){ const hh=[0,0]; live.drives.forEach(d=>(d.pl||[]).forEach(q=>{ if(q.t==='pa'&&['s1','s2','s3','hr'].includes(q.o))hh[q.s]++ })); want={[g.home]:hh[0],[g.away]:hh[1]} }
-    const rows=Object.keys(T).filter(x=>x.indexOf('__')!==0).reduce((s,tm)=>s+T[tm].length,0);   // round 135: T.__team is no side's list (it read NaN) return {tot,want,rows,so:live.drives.some(d=>d.so)} },k);
+    const rows=Object.keys(T).filter(x=>x.indexOf('__')!==0).reduce((s,tm)=>s+T[tm].length,0);   /* round 135: T.__team is no side's list (it read NaN) */ return {tot,want,rows,so:live.drives.some(d=>d.so)} },k);
   let okFin=true, finTxt='';
   if(fin.err){ okFin=false; finTxt=fin.err } else if(fin.want){ const ks=Object.keys(fin.want); okFin=fin.so||ks.every(tm=>fin.tot[tm]===fin.want[tm]); finTxt=ks.map(tm=>`${tm} ${fin.tot[tm]} of ${fin.want[tm]}`).join(', ')+(fin.so?' (shootout: skipped)':'') } else { okFin=fin.rows>4; finTxt=`${fin.rows} men listed` }
   const ok=panel&&filled>0&&over===0&&okFin&&!errs.length&&!ex.some(e=>/Error/.test(e));
