@@ -87,7 +87,7 @@ const FB14=Object.assign({a:+(FB14_ENV("FB14_A")||2.5),
   gap:+(FB14_ENV("FB14_GAP")||((LEAGUE.tuning&&LEAGUE.tuning.fb14gap)||1)),
   pw:Object.assign({safe:{acc:1.5,hnd:1.5,blk:1.5,arm:0.6,spd:0.6}, aggressive:{arm:1.5,spd:1.5,acc:0.6,hnd:0.6,blk:0.6}}, FB14_ENV("FB14_PW")?JSON.parse(FB14_ENV("FB14_PW")):{})});
 const FB_OK=["arm","acc","spd","hnd","blk","str"], FB_DK=["cov","tkl","rsh","str","spd"];
-const FB_VIS={QB:"acc",RB:"spd",WR:"hnd",OL:"blk",LB:"cov",DB:"cov"};
+const FB_VIS={QB:"acc",RB:"spd",WR:"hnd",OL:"blk",LB:"cov",DB:"cov",DL:"str"};   // DL: engine 44 only (round 136: a lineman's Awareness reads the run; no older group of his has vis)
 const FB43G=()=>+((typeof process!=="undefined"&&process.env&&process.env.FB43_G)||({nfl:1.03,cfb:1.035}[LEAGUE.id]||1));
 // engine 43 (round 134): with scoring held up (FB43G) a field goal's range is worth a little less a point, so Blocking and
 // Pass rush come up to stay worth what the other terms are (test/attrs-fb.js at engine 43: college 0.80 to 0.93)
@@ -98,7 +98,7 @@ function fbShapeOf(R,H){ const O={}, D={}; FB_OK.forEach(k=>O[k]=0); FB_DK.forEa
   // round 119: the first fit man (two deep as before; four deep the next one in)
   POS.forEach((P,i)=>{ const j=fbOn(R,i,H,0), p=j!=null?R[j]:null; if(!p)return; const A=attrOf(p); if(!A)return;
     const g=attrGrp(p), W=ATTRS.w[g]||{}, T=/^(DL|LB|DB)$/.test(g)?D:O;
-    const F43=typeof fbV43==="function"&&fbV43()?FB43_FAM:null;   // engine 43 (round 134): the 24 fold into the families' terms
+    const F43=typeof fbV43==="function"&&fbV43()?ATTRS.fam:null;   // engine 43 (round 134): the 24 fold into the families' terms (44: FB44_FAM)
     Object.keys(W).forEach(k=>{ if(A[k]==null)return; const f=F43?F43[k]:k, kk=f==="vis"?FB_VIS[g]:f; if(kk&&kk in T)T[kk]+=P.w*W[k]*(A[k]-p.r) }) });
   const r3=v=>Math.round(v*1000)/1000; FB_OK.forEach(k=>O[k]=r3(O[k])); FB_DK.forEach(k=>D[k]=r3(D[k]));
   return {o:O,d:D} }
