@@ -65,7 +65,7 @@ function starsHTML(team){
   // round 120 (Ian: "you should be able to take action at times or ignore"): a story you dismiss stays gone until it changes
   const sig=i=>{ const p=R[i], P=POS[i%POS.length].p, nm=nextMilestone(p,P); return p.n+"|"+(formOf(p,P)||"")+"|"+moodOf(p,i,team).t+"|"+(lastYear(p)||"")+"|"+(nm&&nm.left<=Math.max(3,nm.at*0.15)?nm.at:"") };
   const H=(S.newsHide=S.newsHide||{});
-  const idx=R.map((p,i)=>i).filter(i=>R[i]&&!hurt[i]&&news(i)&&H[R[i].n]!==sig(i)).sort((a,b)=>R[b].r-R[a].r).filter(i=>!only(i)||lyOnly++<1).slice(0,4);
+  const idx=R.map((p,i)=>i).filter(i=>R[i]&&!hurt[i]&&news(i)&&H[R[i].n]!==sig(i)).sort((a,b)=>R[b].r-R[a].r).filter(i=>!only(i)||lyOnly++<1).slice(0,LEAGUE.id==="nfl"?2:4);   // round 136 (Ian): pro football's forty-man roster filled it every week: two there
   if(!idx.length)return "";
   const tag=(t,c)=>`<span class="ptag ${c||""}">${esc(t)}</span>`;
   return `<div class="grouphead">Squad news</div>`+idx.map(i=>{
@@ -75,9 +75,9 @@ function starsHTML(team){
       ly==="contract"?tag("final year of his contract"):ly==="senior"?tag("senior"):"",
       hurt[i]?tag("injured","no"):""].join("");
     const mine=team===S.myTeam, up=mine&&m.t==="wants to start"&&i>=POS.length&&R[i-POS.length];
-    const acts=mine?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${up?`<button class="skip small" data-promo="${i-POS.length}">Start him over ${esc(R[i-POS.length].n)}</button>`:""}${f==="hot"&&i<POS.length&&S.featured!==i?`<button class="skip small" data-feat="${i}">Feature him</button>`:""}<button class="skip small" data-newsx="${esc(p.n)}" data-newssig="${esc(sig(i))}">Dismiss</button></div>`:"";
+    const acts=mine?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${up?`<button class="skip small" data-promo="${i-POS.length}">Start him over ${esc(R[i-POS.length].n)} (${R[i-POS.length].r})</button>`:""}${f==="hot"&&i<POS.length&&S.featured!==i?`<button class="skip small" data-feat="${i}">Feature him</button>`:""}<button class="skip small" data-newsx="${esc(p.n)}" data-newssig="${esc(sig(i))}">Dismiss</button></div>`:"";
     return `<div class="prow2 feat" style="display:flex;gap:10px;align-items:flex-start">${typeof faceSVG==="function"?faceSVG(p.n,teamColor(team),40,p.age):""}<div class="pmain"><div class="pname">${esc(p.n)} <span class="dpos">${esc(P)}</span> <span class="pr">${p.r}</span></div>
-      <div class="fnote">${line?esc(line)+" &middot; ":""}${esc(m.t)}${nm&&nm.left<=Math.max(3,nm.at*0.15)?` &middot; ${nm.left} from ${nm.at} career ${esc(nm.label)}`:""}</div>${tags?`<div class="ptags">${tags}</div>`:""}${acts}</div></div>`;
+      <div class="fnote">${line?esc(line)+" &middot; ":""}${esc(m.t)}${m.t==="wants to start"&&i>=POS.length&&R[i-POS.length]?` (${p.r}, behind ${esc(R[i-POS.length].n)} at ${R[i-POS.length].r})`:""}${nm&&nm.left<=Math.max(3,nm.at*0.15)?` &middot; ${nm.left} from ${nm.at} career ${esc(nm.label)}`:""}</div>${tags?`<div class="ptags">${tags}</div>`:""}${acts}</div></div>`;
   }).join("");
 }
 /* the news desk: milestones this week, yours first */
