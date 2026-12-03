@@ -126,6 +126,10 @@ function nflRoster(rng,programElo){
 
 /* round 126: the real league's men (core 21_real): his ask at his real rating; each unit best first; nobody over the cap */
 function REAL_K(p,pos,age){ return Object.assign({},p.k,{sal:nflAsk(p.r,pos,age)}) }
+/* round 136 (engine 44): a real man's 2021-22 games are his starts that season (16_real44, from FPL's gameweeks): REAL_DATA
+   read them as minutes / 80 (FPL had no starts column then), 15 men over the 38 a season has. The career line follows. */
+function REAL_HIST(e,p){ if(typeof scV44!=="function"||!scV44()||typeof REAL_G44==="undefined"||!p.hist)return;
+  p.hist.forEach(h=>{ const G=REAL_G44[h.y], g=G&&G[e[3]]; if(g==null||!h.s)return; if(p.car)p.car.g+=g-h.s.g; h.s.g=g }) }
 function REAL_FIT(r){ if(scDeepNext())POS.forEach((_,i)=>scSortUnit(r,i)); const pay=payroll(r); if(pay>NFL_CAP*0.94){ const f=NFL_CAP*0.94/pay; r.forEach(p=>{ if(p&&p.k)p.k.sal=Math.round(p.k.sal*f*10)/10 }) } }
 
 /* the draft: worst regular season first; playoff teams after, by the round
