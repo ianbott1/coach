@@ -630,7 +630,7 @@ Round 135 (overnight Dec 2-3, before the testers' build): what a tester would se
   the gain by weight, a centre's Finishing), hl-hurt (a kick's kicker shared a hurt tackle's surname).
 - Engine 41 and 42 fingerprints unchanged; 43's re-recorded for pro football (lines), soccer (the cup keeper) and baseball
   (the screens' Stuff and Control).
-- Fast tier on the release build (e7cdfc3 plus soccer's full fingerprint): 109 of 114 pass. As on the published build:
+- Fast tier on the release build (e7cdfc3 plus soccer's full fingerprint): 105 of 110 pass. As on the published build:
   cfb-portal (Group of Six all-conference moved 46.9%, band 50-85%), polish (one check), fb-full (Clemson: no call shown
   with its drive), longrun in short (soccer's drift: the 99th percentile -3.3, scoring 0.90, and now wins sd 0.76 of
   early; the first two failed on 41 too). New: fb-live-names, 1 of 641 lines: on the day the computer's clubs traded at
