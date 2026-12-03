@@ -114,16 +114,16 @@ function gameStats(rng,pl,posIdx,forPts,oppPts,won){
   if(pos==="QB"){
     const P43=fbV43()&&LEAGUE.id==="nfl";   // round 135 (engine 43): the NFL's volume (33.6 attempts a game, 10.7 yards a completion in 2024); the leader read 4,150 against 4,624-5,250
     s.att=Math.max(8,Math.round(R(24,38)+(won?-2:4)+(P43?2:0)));
-    const pct=Math.max(0.38,Math.min(0.78,(V?V.pct+0.012*(Lr(fbK("acc",["acc","rel"]))-1)*4:0.545)+q*0.055+rng.gauss(0,0.05)));
+    const pct=Math.max(0.38,Math.min(0.78,(V?V.pct+0.012*(Lr(fbK("acc",["acc","rel"],["sac","mac","ant","rel"]))-1)*4:0.545)+q*0.055+rng.gauss(0,0.05)));
     s.cmp=Math.round(s.att*pct);
-    s.pyd=Math.max(0,Math.round(s.cmp*((V?V.ypc:10.4)+(P43?0.4:0)+q*1.5+rng.gauss(0,1.4))));
+    s.pyd=Math.max(0,Math.round(s.cmp*((V?V.ypc:10.4)+(P43?0.4:0)+q*1.5+rng.gauss(0,1.4))*Lr(fbK(null,null,["dac","arm","tou"]))));
     s.ptd=Math.max(0,Math.round(pass/7*R(0.55,1.0)+ (q>1?rng.r():0)));
     s.int=Math.max(0,Math.round(R(0,1.9)-q*0.55+(won?-0.2:0.35)));
-    if(V){ const sp=fbLean(pl,fbK("spd",["spd","agl"])); s.car=Math.max(0,Math.round(R(V.qcar[0],V.qcar[1])*sp*sp)); s.ryd=Math.round(s.car*(V.ycar+rng.gauss(0,1.6))*sp); s.rtd=0 }
+    if(V){ const sp=fbLean(pl,fbK("spd",["spd","agl"],["spd","agl","elu"])); s.car=Math.max(0,Math.round(R(V.qcar[0],V.qcar[1])*sp*sp)); s.ryd=Math.round(s.car*(V.ycar+rng.gauss(0,1.6))*sp); s.rtd=0 }
   } else if(pos==="RB"){
     // engine 26: the backs' carries (the lead back's share is drawn in teamLines)
     s.car=Math.max(4,Math.round(V?R(19,29)+(won?3:-3):R(13,23)+(won?4:-3)));
-    s.ryd=Math.max(-5,Math.round(s.car*(3.9+q*0.85+rng.gauss(0,0.9))*Lr(fbK(["spd","str"],["elu","vis","str"]))));
+    s.ryd=Math.max(-5,Math.round(s.car*(3.9+q*0.85+rng.gauss(0,0.9))*Lr(fbK(["spd","str"],["elu","vis","str"],["elu","vis","pat","brk","jkm"]))));
     s.rtd=Math.max(0,Math.round(run/7*R(0.45,0.95)));
   } else if(pos==="WR"||pos==="WR2"){
     const share=pos==="WR"?R(0.26,0.38):R(0.15,0.24);
@@ -131,24 +131,24 @@ function gameStats(rng,pl,posIdx,forPts,oppPts,won){
     s.cyd=Math.max(0,Math.round(s.rec*(12.8+q*2.4+rng.gauss(0,2))));
     s.ctd=Math.max(0,Math.round(pass/7*share*R(0.8,1.6)));
   } else if(pos==="OT"){
-    s.pan=Math.max(0,Math.round(R(2,7)+q*2));
-    s.ska=Math.max(0,Math.round(R(0,2.2)-q*0.6));
+    s.pan=Math.max(0,Math.round((R(2,7)+q*2)*Lr(fbK(null,null,["rbk","dri","fns"]))));   // engine 44: pancakes and sacks allowed lean too
+    s.ska=Math.max(0,Math.round((R(0,2.2)-q*0.6)/Lr(fbK(null,null,["pbk","anc","pst"]))));
   } else if(pos==="EDGE"){
-    s.tkl=Math.max(0,Math.round((R(2,5.5)+q*0.7)*Lr(fbK("tkl",["tkl","rdf"]))));
-    s.sck=(rng.r()<(0.34+q*0.15)*Lr("rsh")?1:0)+(rng.r()<(0.09+q*0.06)*Lr("rsh")?1:0);
-    s.tfl=s.sck+(rng.r()<0.30+q*0.12?1:0);
+    s.tkl=Math.max(0,Math.round((R(2,5.5)+q*0.7)*Lr(fbK("tkl",["tkl","rdf"],["tkl","shd","rdf"]))));
+    const ER=fbK("rsh","rsh",["rsh","bul","fin","fst","bnd"]); s.sck=(rng.r()<(0.34+q*0.15)*Lr(ER)?1:0)+(rng.r()<(0.09+q*0.06)*Lr(ER)?1:0);
+    s.tfl=s.sck+(rng.r()<(0.30+q*0.12)*Lr(fbK(null,null,["fst","gap","rdf"]))?1:0);
   } else if(pos==="DT"){
-    s.tkl=Math.max(0,Math.round((R(2,5)+q*0.6)*Lr(fbK("tkl",["tkl","rdf"]))));
-    s.sck=(rng.r()<(0.20+q*0.09)*Lr("rsh")?1:0);
-    s.tfl=s.sck+(rng.r()<0.24+q*0.10?1:0);
+    s.tkl=Math.max(0,Math.round((R(2,5)+q*0.6)*Lr(fbK("tkl",["tkl","rdf"],["tkl","shd","rdf"]))));
+    s.sck=(rng.r()<(0.20+q*0.09)*Lr(fbK("rsh","rsh",["rsh","bul","hus","fst"]))?1:0);
+    s.tfl=s.sck+(rng.r()<(0.24+q*0.10)*Lr(fbK(null,null,["fst","gap","rdf"]))?1:0);
   } else if(pos==="LB"){
-    s.tkl=Math.max(1,Math.round(V?(R(4,9.5)+q*1.0)*Math.min(1.3,Lr(fbK("tkl",["tkl","pur"]))):(R(5,11)+q*1.3)*Lr("tkl")));
+    s.tkl=Math.max(1,Math.round(V?(R(4,9.5)+q*1.0)*Math.min(1.3,Lr(fbK("tkl",["tkl","pur"],["tkl","pur","fil","shd"]))):(R(5,11)+q*1.3)*Lr("tkl")));
     if(V)s.ints=0;
-    s.tfl=(rng.r()<0.42+q*0.15?1:0)+(rng.r()<0.10+q*0.05?1:0);
-    s.pd=(rng.r()<(0.28+q*0.09)*Lr(fbK("cov",["zcv","cov"]))?1:0);
+    s.tfl=(rng.r()<(0.42+q*0.15)*Lr(fbK(null,null,["fil","blz"]))?1:0)+(rng.r()<0.10+q*0.05?1:0);
+    s.pd=(rng.r()<(0.28+q*0.09)*Lr(fbK("cov",["zcv","cov"],["zcv","mcv","cls","prc"]))?1:0);
   } else {                                   // CB, S
-    s.tkl=Math.max(0,Math.round(V&&pos==="S"?(R(3,7.5)+q*0.6)*Math.min(1.3,Lr("tkl")):(R(2,6)+q*0.6)*Lr("tkl")));
-    s.pd=(rng.r()<(0.42+q*0.14)*Lr(fbK("cov",["cov","bsk"]))?1:0)+(rng.r()<(0.14+q*0.07)*Lr(fbK("cov",["cov","bsk"]))?1:0);
+    s.tkl=Math.max(0,Math.round(V&&pos==="S"?(R(3,7.5)+q*0.6)*Math.min(1.3,Lr(fbK("tkl","tkl",["tkl","fil","pur"]))):(R(2,6)+q*0.6)*Lr(fbK("tkl","tkl",["tkl","fil","pur"]))));
+    s.pd=(rng.r()<(0.42+q*0.14)*Lr(fbK("cov",["cov","bsk"],["mcv","prs","cls","bsk"]))?1:0)+(rng.r()<(0.14+q*0.07)*Lr(fbK("cov",["cov","bsk"],["mcv","prs","cls","bsk"]))?1:0);
     s.ints=(rng.r()<0.155+q*0.055?1:0);
   }
   return s;
@@ -178,8 +178,8 @@ function teamLines(rng,c){
   // engine 26: the carries split between the backs, about 65/35 (by their ratings and the lead back's Speed and
   // Strength), each at his own yards a carry
   if(v26&&has(1)&&slot[1].i===1&&bkOk(BK(1))&&c.R[1]&&slot[1].pl===c.R[1]){ const b=c.R[BK(1)], a=slot[1].pl, T=L[1].car;
-    const st=p=>Math.max(0.5,1+(p.r-58)/22*0.3)*fbLean(p,fbK(["spd","str"],["acl","elu","str"])), n=splitDraw(rng,T,[0.65*st(a),0.35*st(b)]);
-    const qb=(b.r-58)/22, yb=Math.max(-3,Math.round(n[1]*(3.9+qb*0.85+rng.gauss(0,0.9))*fbLean(b,fbK(["spd","str"],["elu","vis","str"]))));
+    const st=p=>Math.max(0.5,1+(p.r-58)/22*0.3)*fbLean(p,fbK(["spd","str"],["acl","elu","str"],["acl","elu","stm"])), n=splitDraw(rng,T,[0.65*st(a),0.35*st(b)]);
+    const qb=(b.r-58)/22, yb=Math.max(-3,Math.round(n[1]*(3.9+qb*0.85+rng.gauss(0,0.9))*fbLean(b,fbK(["spd","str"],["elu","vis","str"],["elu","vis","pat","brk","jkm"]))));
     L[1].ryd=T>0?Math.round(L[1].ryd*n[0]/T):0; L[1].car=n[0];
     X[BK(1)]={pl:b,pos:POS[1].p,line:{car:n[1],ryd:yb,rtd:0}} }
   if(has(0)){ L[0].ptd=0; L[0].int=0 } if(has(1))L[1].rtd=0; [2,3].forEach(i=>{ if(has(i))L[i].ctd=0 }); [8,9].forEach(i=>{ if(has(i))L[i].ints=0 });
@@ -195,13 +195,13 @@ function teamLines(rng,c){
   // the catches and yards: a split of the passer's
   const bkRec=Object.values(X).reduce((t,e)=>t+(e.line.rec||0),0), bkYd=Object.values(X).reduce((t,e)=>t+(e.line.cyd||0),0);
   if(has(0)){ const Q=L[0]; Q.cmp=Math.max(Q.cmp,Q.ptd); Q.att=Math.max(Q.att,Q.cmp); Q.pyd=Math.max(Q.pyd,bkYd);
-    const rc=[2,3].filter(has), q=i=>(slot[i].pl.r-58)/22, star=i=>Math.max(0.5,1+q(i)*0.25)*fbLean(slot[i].pl,fbK("hnd",["rte","hnd"]));
+    const rc=[2,3].filter(has), q=i=>(slot[i].pl.r-58)/22, star=i=>Math.max(0.5,1+q(i)*0.25)*fbLean(slot[i].pl,fbK("hnd",["rte","hnd"],["rte","hnd","cth","rls"]));
     const ws=i=>i===2?(v26?0.27:0.30):(v26?0.18:0.20);   // engine 26: the completions are more, the top two's share a little less
     const w=rc.map(i=>ws(i)*star(i)).concat([1-rc.reduce((t,i)=>t+ws(i),0)]);
     const n=splitDraw(rng,Math.max(0,Q.cmp-bkRec),w);
     rc.forEach((i,j)=>{ L[i].rec=Math.max(n[j],L[i].ctd) });
     let over=rc.reduce((t,i)=>t+L[i].rec,0)+bkRec-Q.cmp; if(over>0)Q.cmp+=over, Q.att=Math.max(Q.att,Q.cmp);
-    const ypc=rc.map(i=>((i===2?12.8:11.6)+q(i)*2.2+rng.gauss(0,1.5))*fbLean(slot[i].pl,fbK("spd",["sep","spd"]))), rest=Q.cmp-bkRec-rc.reduce((t,i)=>t+L[i].rec,0);
+    const ypc=rc.map(i=>((i===2?12.8:11.6)+q(i)*2.2+rng.gauss(0,1.5))*fbLean(slot[i].pl,fbK("spd",["sep","spd"],["sep","spd","drt","elu"]))), rest=Q.cmp-bkRec-rc.reduce((t,i)=>t+L[i].rec,0);
     const wy=rc.map((i,j)=>L[i].rec*Math.max(6,ypc[j])), T=wy.reduce((t,x)=>t+x,0)+rest*9.5;
     rc.forEach((i,j)=>{ L[i].cyd=T>0?Math.floor((Q.pyd-bkYd)*wy[j]/T):0 }) }
   else [2,3].forEach(i=>{ if(has(i)){ L[i].rec=L[i].ctd; L[i].cyd=0 } });
@@ -332,16 +332,71 @@ const ATTRS={
      WR:{spd:.2,sep:.12,acl:.08,hnd:.25,rte:.2,vis:.15}, OL:{blk:.55,str:.15,rbk:.2,vis:.1}, DL:{rsh:.5,str:.15,rdf:.15,tkl:.15,spd:.05},
      LB:{tkl:.25,pur:.15,cov:.1,zcv:.1,vis:.2,rsh:.1,spd:.1}, DB:{cov:.25,zcv:.15,bsk:.1,spd:.2,acl:.1,tkl:.1,vis:.1}},
   train43:{"Passing game":{groups:["QB","WR"],keys:["arm","dac","acc","rel","dcs","hnd","rte","sep","spd","vis"]}, "Run game":{groups:["RB","OL"],keys:["blk","rbk","str","spd","acl","elu","vis","hnd","bsc"]},
-         "Front seven":{groups:["DL","LB"],keys:["rsh","rdf","str","tkl","pur","cov","zcv","spd"]}, "Secondary":{groups:["DB"],keys:["cov","zcv","bsk","spd","acl","tkl","vis"]}}
-};// engine 43 careers carry the 24 (w43), older ones their ten exactly
+         "Front seven":{groups:["DL","LB"],keys:["rsh","rdf","str","tkl","pur","cov","zcv","spd"]}, "Secondary":{groups:["DB"],keys:["cov","zcv","bsk","spd","acl","tkl","vis"]}},
+  /* engine 44 (round 136; Ian, Dec 3: about 20 for every position group): each group carries 19-20, the ones a fan would
+     name for the position. Each still folds into one of the drive engine's families (FB44_FAM) with the family's engine-43
+     weight, so fbShapeOf reads a team as before; the box score's named actions lean on their own (fbK's third list). */
+  w44:{QB:{arm:.10,dac:.09,otr:.04,pac:.04,tou:.03, sac:.08,mac:.08,rel:.05,dcs:.07,poc:.05,cps:.03,ant:.04, vis:.08,awr:.05,ftw:.04,ldr:.03, spd:.03,agl:.03,acl:.02,elu:.02},
+     RB:{spd:.09,acl:.07,agl:.07,elu:.09,jkm:.03,spn:.02,stm:.03, vis:.12,pat:.06,awr:.04,ctb:.03, hnd:.06,bsc:.05,rte:.04, pbk:.06,pkp:.04, str:.03,brk:.03,stf:.02,bal:.02},
+     WR:{spd:.10,acl:.07,agl:.05,sep:.08,rls:.04,elu:.03,jkm:.02,stm:.01, hnd:.10,rte:.09,drt:.05,cth:.06,cct:.05,jmp:.03,bsc:.03,bdy:.04, vis:.06,awr:.05,ftw:.04},
+     OL:{pbk:.15,hnt:.09,anc:.09,pst:.07,pkp:.05,lat:.05,rcv:.05, rbk:.09,str:.07,dri:.05,pul:.04,rch:.03,lbk:.03,cmb:.02,bal:.01,fns:.01, awr:.04,ftw:.04,vis:.02},
+     DL:{rsh:.11,bul:.08,fin:.08,hus:.06,fst:.07,bnd:.05,pmv:.03,mtr:.02, str:.08,rdf:.08,hpt:.05,gap:.04, awr:.05, tkl:.06,shd:.05,pur:.02,hit:.02, spd:.02,acl:.02,agl:.01},
+     LB:{tkl:.13,pur:.09,hit:.05,shd:.08,fil:.05, zcv:.08,mcv:.05,bsk:.04,cls:.03, prc:.08,awr:.06,ldr:.03,ins:.03, blz:.05,rsh:.03,mtr:.02, spd:.04,acl:.03,agl:.02,stm:.01},
+     DB:{mcv:.13,zcv:.10,prs:.06,bsk:.07,cls:.05,rrc:.04,trn:.03,rge:.02, spd:.13,acl:.07,agl:.07,stm:.03, tkl:.04,pur:.02,hit:.02,fil:.02, awr:.03,ftw:.03,prc:.02,ins:.02}},
+  train44:{"Passing game":{groups:["QB","WR"],keys:["sac","mac","dac","arm","poc","dcs","rte","hnd","sep","cth","spd"]}, "Run game":{groups:["RB","OL"],keys:["vis","elu","spd","brk","bsc","pbk","rbk","anc","dri","str"]},
+         "Front seven":{groups:["DL","LB"],keys:["rsh","bul","fin","shd","rdf","tkl","pur","zcv","prc","spd"]}, "Secondary":{groups:["DB"],keys:["mcv","zcv","prs","bsk","cls","spd","tkl","awr"]}}
+};// engine 44 careers carry about 20 a group (w44), engine 43 the 24 (w43), older ones their ten exactly
+/* round 136 (engine 44): the new attributes' names, what each does, band and role (older engines never carry them) */
+Object.assign(ATTRS.name,{sac:"Short accuracy",mac:"Medium accuracy",otr:"Throwing on the run",pac:"Play action",tou:"Touch",poc:"Pocket presence",cps:"Composure",ant:"Anticipation",
+  awr:"Awareness",ftw:"Footwork",ldr:"Leadership",pat:"Patience",ctb:"Cutbacks",jkm:"Juke move",spn:"Spin move",stm:"Stamina",pkp:"Blitz pickup",pbk:"Pass blocking",brk:"Breaking tackles",
+  stf:"Stiff arm",bal:"Balance",rls:"Release off the line",drt:"Deep routes",cth:"Catching in traffic",cct:"Contested catches",jmp:"Jumping",bdy:"Body control",hnt:"Hand technique",
+  anc:"Anchor",pst:"Pass set",lat:"Lateral quickness",rcv:"Recovery",pul:"Pulling",rch:"Reach blocks",dri:"Drive blocking",lbk:"Second level",cmb:"Combo blocks",fns:"Finishing blocks",
+  bul:"Bull rush",fin:"Finesse moves",hus:"Hand use",fst:"First step",bnd:"Bend",pmv:"Counter moves",mtr:"Motor",hpt:"Holding the point",gap:"Gap discipline",shd:"Block shedding",
+  hit:"Hit power",fil:"Run fits",mcv:"Man coverage",cls:"Closing speed",prc:"Play recognition",ins:"Instincts",blz:"Blitzing",prs:"Press",rrc:"Route recognition",trn:"Hip fluidity",rge:"Range"});
+Object.assign(ATTRS.desc,{sac:"short throws on target: completions, drives that keep going",mac:"throws over the middle on target: completions, drives that keep going",
+  otr:"on target on the move: deep shots off a scramble",pac:"sells the fake: deep shots open up",tou:"drops it over coverage: long touchdowns",poc:"feels the rush and steps up: drives that keep going",
+  cps:"calm under pressure: fewer picks, drives that keep going",ant:"throws before the break: completions",awr:"knows where everyone is (with each position's main job)",
+  ftw:"sound feet (with each position's main job)",ldr:"sets the others right (with each position's main job)",pat:"lets the blocks form: longer runs",ctb:"finds the cutback lane: longer runs",
+  jkm:"makes men miss in space: breakaways",spn:"spins out of tackles: breakaways",stm:"as quick late in the game: more carries, breakaways",pkp:"picks up the blitz: drives that stall get further",
+  pbk:"keeps the rusher off the passer: drives that stall get further",brk:"runs through arm tackles: short yardage",stf:"keeps tacklers off: short yardage",bal:"stays up through contact: short yardage",
+  rls:"beats the jam at the line: open deep",drt:"wins downfield: catches, drives that keep going",cth:"holds on through contact: fewer drops",cct:"wins the jump ball: catches and touchdowns",
+  jmp:"high-points the ball: catches",bdy:"adjusts to the throw, feet in: catches",hnt:"hands inside first: protection",anc:"holds against power: fewer sacks",pst:"quick to his spot: protection",
+  lat:"mirrors the rusher: protection",rcv:"saves a lost rep: fewer sacks",pul:"pulls and leads the run: short yardage",rch:"seals the edge on the move: short yardage",
+  dri:"moves men off the ball: short yardage, pancakes",lbk:"climbs to the linebackers: short yardage",cmb:"double teams that move the line: short yardage",fns:"finishes his blocks: pancakes",
+  bul:"power through the blocker: sacks",fin:"swim, rip and spin: sacks",hus:"wins the hand fight: sacks",fst:"off the ball first: sacks, tackles for a loss",bnd:"turns the corner: sacks",
+  pmv:"a plan and a counter: sacks",mtr:"never stops: sacks late in the play",hpt:"holds the point of attack: stops short yardage",gap:"fills his gap: stops short yardage, tackles for a loss",
+  shd:"gets off blocks: tackles",hit:"hits that jar the ball loose: forces fumbles",fil:"fits the run: tackles, stops breakaways",mcv:"sticks to his man: fewer touchdowns allowed, more picks",
+  cls:"closes on the throw: break-ups",prc:"diagnoses the play (with each position's main job)",ins:"a step early (with each position's main job)",blz:"times the blitz: sacks",
+  prs:"jams at the line: fewer touchdowns allowed",rrc:"reads the route: break-ups and picks",trn:"turns and runs with the deep ball: fewer touchdowns allowed",rge:"covers ground deep: fewer touchdowns allowed"});
+Object.assign(ATTRS.band,{sac:"t",mac:"t",otr:"t",pac:"t",tou:"t",poc:"m",cps:"m",ant:"m",awr:"m",ftw:"t",ldr:"m",pat:"m",ctb:"m",jkm:"t",spn:"t",stm:"p",pkp:"m",pbk:"t",brk:"p",stf:"t",bal:"p",
+  rls:"t",drt:"t",cth:"t",cct:"t",jmp:"p",bdy:"p",hnt:"t",anc:"p",pst:"t",lat:"p",rcv:"t",pul:"t",rch:"t",dri:"p",lbk:"t",cmb:"t",fns:"m",bul:"p",fin:"t",hus:"t",fst:"p",bnd:"p",pmv:"m",mtr:"m",
+  hpt:"p",gap:"m",shd:"t",hit:"p",fil:"m",mcv:"t",cls:"p",prc:"m",ins:"m",blz:"t",prs:"t",rrc:"m",trn:"p",rge:"p"});
+Object.assign(ATTRS.role,{sac:"Rhythm passer",mac:"Precision passer",otr:"Playmaker",pac:"Play-action passer",tou:"Touch passer",poc:"Pocket passer",cps:"Cool head",ant:"Timing passer",
+  awr:"Heady",ftw:"Technician",ldr:"Leader",pat:"Patient runner",ctb:"Cutback runner",jkm:"Juke artist",spn:"Spin artist",stm:"Workhorse",pkp:"Pass protector",pbk:"Pass protector",
+  brk:"Tackle breaker",stf:"Bruiser",bal:"Balanced runner",rls:"Press beater",drt:"Deep threat",cth:"Possession receiver",cct:"Jump-ball receiver",jmp:"Jump-ball receiver",bdy:"Sideline specialist",
+  hnt:"Technician",anc:"Anchor",pst:"Pass protector",lat:"Mirror blocker",rcv:"Technician",pul:"Puller",rch:"Zone blocker",dri:"Road grader",lbk:"Zone blocker",cmb:"Road grader",fns:"Mauler",
+  bul:"Bull rusher",fin:"Finesse rusher",hus:"Technician",fst:"Speed rusher",bnd:"Edge bender",pmv:"Pass rush artist",mtr:"High motor",hpt:"Run stuffer",gap:"Gap plugger",shd:"Block shedder",
+  hit:"Big hitter",fil:"Downhill defender",mcv:"Lockdown corner",cls:"Closer",prc:"Instinctive",ins:"Instinctive",blz:"Blitzer",prs:"Press corner",rrc:"Route reader",trn:"Smooth cover man",rge:"Deep safety"});
+["QB","RB","WR","OL","DL","LB","DB"].forEach(g=>Object.assign(ATTRS.roleBy[g]=ATTRS.roleBy[g]||{},{QB:{ldr:"Field general",awr:"Field general",elu:"Scrambler",otr:"Scrambler"},RB:{awr:"Third-down back",rte:"Third-down back"},
+  WR:{awr:"Route runner",ftw:"Route runner",elu:"Run-after-catch threat",jkm:"Run-after-catch threat"},OL:{awr:"Technician",ftw:"Technician",str:"Mauler"},DL:{awr:"Run stuffer",shd:"Run stuffer",tkl:"Run stuffer",acl:"Speed rusher"},
+  LB:{prc:"Field general",ldr:"Field general",mcv:"Coverage backer",cls:"Coverage backer",fil:"Downhill backer",shd:"Thumper",hit:"Thumper"},DB:{fil:"Box safety",hit:"Enforcer",tkl:"Enforcer",pur:"Enforcer",zcv:"Zone defender",rge:"Deep safety",awr:"Instinctive"}}[g]));
 function fbV43(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=43 }
-Object.defineProperty(ATTRS,"w",{get(){ return fbV43()?ATTRS.w43:ATTRS.w8 }});
-Object.defineProperty(ATTRS,"train",{get(){ return fbV43()?ATTRS.train43:ATTRS.train8 }});
-Object.defineProperty(ATTRS,"fam",{get(){ return fbV43()?FB43_FAM:null }});   // core attrGen: each family's members drawn together
+function fbV44(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=44 }
+Object.defineProperty(ATTRS,"w",{get(){ return fbV44()?ATTRS.w44:fbV43()?ATTRS.w43:ATTRS.w8 }});
+Object.defineProperty(ATTRS,"train",{get(){ return fbV44()?ATTRS.train44:fbV43()?ATTRS.train43:ATTRS.train8 }});
+Object.defineProperty(ATTRS,"fam",{get(){ return fbV44()?FB44_FAM:fbV43()?FB43_FAM:null }});   // core attrGen: each family's members drawn together
+Object.defineProperty(ATTRS,"famR",{get(){ return fbV44()?+((typeof process!=="undefined"&&process.env&&process.env.FB44_FAMR)||0.8):undefined }});   // engine 44: more members a family, a little more shared
 const FB43_FAM={arm:"arm",dac:"arm",acc:"acc",rel:"acc",dcs:"acc",spd:"spd",acl:"spd",agl:"spd",elu:"spd",sep:"spd",hnd:"hnd",rte:"hnd",bsc:"hnd",
   blk:"blk",str:"str",rbk:"str",rdf:"str",rsh:"rsh",tkl:"tkl",pur:"tkl",cov:"cov",zcv:"cov",bsk:"cov",vis:"vis"};
-// the attributes a named action leans on: engine 43's own, older engines' as they were
-function fbK(old,k43){ return fbV43()?k43:old }
+/* engine 44 (round 136): every new attribute in the family whose term it plays in (the vis family is each position's main
+   job, FB_VIS: a defensive lineman's Awareness reads the run, his Strength's term) */
+const FB44_FAM=Object.assign({},FB43_FAM,{otr:"arm",pac:"arm",tou:"arm", sac:"acc",mac:"acc",poc:"acc",cps:"acc",ant:"acc",
+  jkm:"spd",spn:"spd",stm:"spd",rls:"spd", drt:"hnd",cth:"hnd",cct:"hnd",jmp:"hnd",bdy:"hnd", pbk:"blk",pkp:"blk",hnt:"blk",anc:"blk",pst:"blk",lat:"blk",rcv:"blk",
+  pul:"str",rch:"str",dri:"str",lbk:"str",cmb:"str",bal:"str",fns:"str",brk:"str",stf:"str",hpt:"str",gap:"str",
+  bul:"rsh",fin:"rsh",hus:"rsh",fst:"rsh",bnd:"rsh",pmv:"rsh",mtr:"rsh",blz:"rsh", shd:"tkl",hit:"tkl",fil:"tkl",
+  mcv:"cov",prs:"cov",cls:"cov",rrc:"cov",trn:"cov",rge:"cov", awr:"vis",ftw:"vis",ldr:"vis",pat:"vis",ctb:"vis",prc:"vis",ins:"vis"});
+// the attributes a named action leans on: engine 44's own (k44, else 43's), engine 43's, older engines' as they were
+function fbK(old,k43,k44){ return fbV44()&&k44?k44:fbV43()?k43:old }
 /* round 134 (engine 43): real men's shapes from their own seasons (REAL_DATA's, in the stat keys: pro and college).
    Over his last three seasons (the latest heaviest), against the real men at his position, shrunk by playing time
    (full at 30 weighted games), held to 2.5 either way, at 0.6 of their size: a quarterback's completion rate (Accuracy),
@@ -352,7 +407,8 @@ function fbK(old,k43){ return fbV43()?k43:old }
    (Run defence) and tackles (Tackling); a linebacker's tackles (Tackling, part Pursuit), passes defended (Zone coverage,
    part Coverage) and picks (Ball skills); a defensive back's passes defended (Coverage), picks (Ball skills) and
    tackles (Tackling). Columns the data lacks (college has no tackles or line numbers) are drawn, as is the rest; the
-   whole centred so his rating holds. Older engines: nothing. */
+   whole centred so his rating holds. Engine 44 (round 136): drawn so, then carried onto the twenty (fbReal44). Older
+   engines: nothing. */
 function REAL_SHAPES(u){ if(!fbV43()||typeof attrGrp!=="function")return; const men=[], PL=POS.length;
   Object.keys(u.roster).forEach(t=>(u.roster[t]||[]).forEach((p,i)=>{ if(!p||!p.rid||!Array.isArray(p.hist)||!p.hist.length)return;
     const H=p.hist.slice().sort((a,b)=>b.y-a.y).slice(0,3), Wy=[1,0.6,0.3], A={}, nn={}; H.forEach((h,k)=>{ const s=h.s||{}; for(const q in s){ if(s[q]==null)continue; A[q]=(A[q]||0)+Wy[k]*s[q]; nn[q]=1 } });
@@ -376,7 +432,21 @@ function REAL_SHAPES(u){ if(!fbV43()||typeof attrGrp!=="function")return; const 
       :G==="EDGE"||G==="DT"?{rsh:z("sck"),rdf:z("tfl"),tkl:z("tkl")}
       :G==="LB"?{tkl:z("tkl"),pur:half(z("tkl")),zcv:z("pd"),cov:half(z("pd")),bsk:z("ints")}
       :{cov:z("pd"),bsk:z("ints"),tkl:z("tkl")};
-    const p=m.p, g=attrGrp(p), K=attrKeys(g), Wt=ATTRS.w[g], R=attrRng(u,p,g), kk=Math.min(1,m.amt);
+    const p=m.p, g=attrGrp(p), K=fbV44()?Object.keys(ATTRS.w43[g]):attrKeys(g), Wt=fbV44()?ATTRS.w43[g]:ATTRS.w[g], R=attrRng(u,p,g), kk=Math.min(1,m.amt);
     let d=K.map(k=>{ const x=R.gauss(0,sdA), v=sh[k]; return v!=null&&isFinite(v)?Math.max(-2.5,Math.min(2.5,v*kk))*sdA*KS:x });
     const mean=K.reduce((t,k,j)=>t+(Wt[k]||0)*d[j],0); d=d.map(x=>x-mean);
+    if(fbV44()){ p.at=fbReal44(p,g,K,d,R,sdA); p.ar=p.r; return }
     p.at=attrFix(K.map((k,j)=>Math.max(1,Math.round(p.r+d[j]))),Wt,K,p.r); p.ar=p.r }) }
+/* round 136 (engine 44): a real man's shape drawn as engine 43 draws it (d on w43's keys, centred), carried onto the
+   twenty: a key engine 43 had keeps its number (Short accuracy takes Accuracy's, Pass blocking Blocking's, Man coverage
+   Coverage's), and each term's new members share what keeps the term's weighted sum his engine-43 one (a spread of half
+   a lean about it, summing to nothing), so his team's terms in the drive engine (fbShapeOf) are engine 43's and the
+   plan tables and scoring hold (FB43G). */
+const FB44_OLD={sac:"acc",pbk:"blk",mcv:"cov"};
+function fbReal44(p,g,K3,d3,R,sdA){ const W3=ATTRS.w43[g], W4=ATTRS.w44[g], K4=Object.keys(W4), F3=FB43_FAM, F4=FB44_FAM;
+  const tm=(F,k)=>{ const f=F[k]||k; return f==="vis"&&typeof FB_VIS!=="undefined"&&FB_VIS[g]?FB_VIS[g]:f }, D3={}; K3.forEach((k,j)=>D3[k]=d3[j]);
+  const need={}, have={}, nw={}, d4={}; K3.forEach(k=>{ const t=tm(F3,k); need[t]=(need[t]||0)+W3[k]*D3[k] });
+  K4.forEach(k=>{ const t=tm(F4,k), o=FB44_OLD[k]||k; if(o in W3){ d4[k]=D3[o]; have[t]=(have[t]||0)+W4[k]*d4[k] } else nw[t]=(nw[t]||0)+W4[k] });
+  const e={}, eb={}; K4.forEach(k=>{ if(k in d4)return; const t=tm(F4,k); e[k]=R.gauss(0,sdA*0.5); eb[t]=(eb[t]||0)+W4[k]*e[k] });
+  K4.forEach(k=>{ if(k in d4)return; const t=tm(F4,k); d4[k]=((need[t]||0)-(have[t]||0))/nw[t]+e[k]-eb[t]/nw[t] });
+  return attrFix(K4.map(k=>Math.max(1,Math.round(p.r+d4[k]))),W4,K4,p.r) }
