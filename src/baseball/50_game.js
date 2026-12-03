@@ -696,7 +696,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       cpuCloser(fs) }
     // the computer's steal: a chance like any other, taken only when the runner should make it (round 58)
     // (yours too, wherever you weren't asked: your assistant plays the computer's rule)
-    if((!humans[bat]||!st.asked["steal"+inn()+bat])&&H.b[0]&&!H.b[1]&&H.outs<2&&(bsV6()?rng.r()<bsTryRate(onFirst[bat],atOf(bat,onFirst[bat]))&&bsStealP(onFirst[bat],catcherOf(fs),atOf(bat,onFirst[bat]),atOf(fs,catcherOf(fs)),atOf(fs,pitN(fs)))>=BS6.send:rng.r()<BS.stealTry&&bsStealP(onFirst[bat],catcherOf(fs))>=BS_SEND))steal(bat);
+    if((!humans[bat]||!st.asked["steal"+inn()+bat])&&H.b[0]&&!H.b[1]&&H.outs<2&&(bsV6()?rng.r()<bsTryRate(onFirst[bat],atOf(bat,onFirst[bat]))&&bsStealP(onFirst[bat],catcherOf(fs),atOf(bat,onFirst[bat]),atOf(fs,catcherOf(fs)),false)>=BS6.send:rng.r()<BS.stealTry&&bsStealP(onFirst[bat],catcherOf(fs))>=BS_SEND))steal(bat);
     // and its pinch hitter, in the spots you're asked about (round 58: it never pinch-hit, while your assistant did)
     if(inn()>=7&&Math.abs(lead(bat))<=2&&(H.b[1]||H.b[2])&&(st.S[bat].bat%9)>=(st.S[bat].v26?5:6)&&!st.asked["pinch"+inn()+bat]){ st.asked["pinch"+inn()+bat]=true;
       if(st.S[bat].v26&&ctx.bench26){ const p=phPick(bat,st.S[bat].bat%9); if(p)st.late[bat+"ph"]=p }   // engine 26: the best bat on the bench against this pitcher
@@ -843,9 +843,12 @@ const BS_SPEED=[["fast",0.08],["fast",0.08],["fast",0.08],["average",0],["averag
 const BS_ARM=[["a strong arm",-0.08],["a strong arm",-0.08],["a strong arm",-0.08],["an average arm",0],["an average arm",0],["an average arm",0],["an average arm",0],["an average arm",0],["a weak arm",0.06],["a weak arm",0.06]];
 function bsSpeed(nm,a){ if(a&&a.spd!=null)return bsSpeedAt(a.spd); return bsV6()?BS_SPEED6[strHash("spd|"+(nm||""))%20]:BS_SPEED[strHash("spd|"+(nm||""))%10] }
 /* engine 6: how often the computer sends him, a chance (runner on first, second open, under two out) */
-function bsTryRate(nm,a){ const k=bsSpeed(nm,a)[2]; return k==="burn"?BS6.burn:k==="fast"?BS6.fast:k==="avg"?BS6.avg:0 }
+function bsTryRate(nm,a){ const k=bsSpeed(nm,a)[2]; return (k==="burn"?BS6.burn:k==="fast"?BS6.fast:k==="avg"?BS6.avg:0)*(bsV44()?BS44_TRY:1) }
+/* engine 44: real men's running read from their steals alone (Baserunning from them too, where 43 drew it), so fewer read fast:
+   steal attempts 0.74 a side to 0.69 (bs-players, MLB 2024 about 0.95); the computer sends a little more often */
+const BS44_TRY=1.1;
 function bsArm(nm,a){ if(a&&a.arm!=null)return bsArmAt(a.arm); return BS_ARM[strHash("arm|"+(nm||""))%10] }
-function bsStealP(runner,catcher,ar,ac,ap){ const v=BS.steal+bsSpeed(runner,ar)[1]+bsArm(catcher,ac)[1]; if(!bsV44())return v;   // engine 44: his Stealing, the pitcher's move and hold (ap)
+function bsStealP(runner,catcher,ar,ac,ap){ const v=BS.steal+bsSpeed(runner,ar)[1]+bsArm(catcher,ac)[1]; if(!bsV44()||ap===false)return v;   // engine 44: his Stealing, the pitcher's move and hold (ap; false: the send, read on speed and arm as before: on the leans a threshold sent fewer, 0.72 attempts a side against 0.76)
   const d=ar&&ar.d||{}, q=ap&&ap.d||{}; return v+BS44.stl*(d.stl||0)-BS44.hld*((q.hld||0)+(q.pko||0)) }
 const BS_SEND=0.80;   // the computer (and your assistant) send a runner only this likely to make it
 function bsPlayer(t,nm){ try{ return (SEA.roster[t]||[]).find(p=>p&&p.n===nm)||null }catch(e){ return null } }
