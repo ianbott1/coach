@@ -4784,7 +4784,86 @@ seasons, 2 pro and 4 college careers): see CHANGELOG-review/integrity.md.
     soccer            2.75 goals/game, ~27% draws, ~41% home wins (league
                       mix); strength predicts the tables (rank corr 0.6-0.9)
 
+Round 137 (Dec 4; branch e43-ledger-ui, after round 136 shipped): the two calibration gaps round 136 inherited,
+chased while the testers were on the round 136 build. ENGINE_NOW stays 44: engine 45's one change is gated and
+unreachable from any live build, so nothing a tester is playing moved.
+- College football's Group of Six all-conference figure, which failed its band at 48.9% against the real 70.5%
+  (the real sport's programs kept 29.5% of theirs: CBS Sports 2026, cited in test/cfb-portal.js). The cause is
+  entry alone, measured, not the market: of that cohort (test/cfb-portal.js:66, the best two non-seniors at each
+  position in each conference, 1401 men over 2 careers x 6 seasons) 49.0% enter the portal and **100% of the
+  entrants sign somewhere**, so the mean chance of entry (0.497) is the whole figure (49.2% moved). That ratio
+  held at every value tried, so the mean chance of entry predicts the measured figure to within a point, which
+  is what made a cheap sweep possible.
+- Two levers died on measurement, both for the same structural reason:
+  - Widening who gets a "moving up" pull is worth +0.02. Only 105 of the 476 men with no pull are starters at
+    all; the rest are second at their position, and the pull has always required a starter. (This was the lever
+    the round's first guess favoured, from a cohort that was not the one the test measures.)
+  - Pricing the programs out (raising the wanted man's ask so a Group of Six program cannot keep him) reaches
+    59-66% but breaks the `signed` floor at every value: 2.5x reads 49.4%, 4x 48.1%, 6x 47.2%, against a floor
+    of 50. core/92_market.js pxStaffKeep sorts the best men to the front and keeps greedily, so raising their
+    ask squeezes out the men behind them instead, flooding the portal with men nobody signs. Any lever that
+    works by pushing more men in hits that floor; the one that works moves the men who are certain to be signed.
+- So the only lever that moves the figure without breaking another band is round 120's paid-man discount
+  (PX_UPPAID, a third), and it trades against round 120 directly. At 6 careers x 6 seasons, with what paying a
+  wanted starter then buys the coach (unpaid he leaves 95% whatever the value):
+      0.33 (round 120)  48.9% moved, FAILS the band; paid he leaves 46%, so paying is worth 49 points
+      0.50 (set)        58.5% moved, MATCH;          paid he leaves 62%, worth 33 points
+      0.60              63.4% moved, MATCH;          paid he leaves 71%, worth 24 points
+      0.75              69.9% moved, on the real 70.5%; paid he leaves 84%, worth 11 points
+  Round 119's complaint, which round 120 answered, was a paid starter leaving 90% of the time. 0.50 is set as the
+  conservative end: it clears the band and keeps paying him a real decision. Reversing round 120 further is Ian's
+  call, so the value is one league knob (upPaid45 in leagues/cfb/26_offseason.js) and he can pick any row.
+- Gated on the career's own engine (`ENGINE_V>=45`, px45), as the market itself is (pxOn), not on the build's: a
+  px34-style `ENGINE_NOW` gate would switch on for every career opened on the new page.
+- Proved, four ways: the control (ENGINE_NOW=45 with the knob null) reads 48.9% with every figure identical to the
+  baseline, so the engine bump alone changes nothing; the fix reads 58.5% and MATCH 30347 checks with every band
+  reread (entrants 22.6% of 16-32, signed 51.8% above its 50 floor, Power Four 22.7% of 10-40, 93.8% going up a
+  level, transfers 41.2% of 30-60); at engine 44 the same 48.9% and the same failure as before, with the cfb and
+  ncaab fast goldens MATCH (d7f8dd2a889602a5, 43833ecc64543ce7); and on a real save (tools/_engmarket.js, new) a
+  career made on 44 runs its next winter byte-identical on a 44 and a 45 build (cd23f4c690 both) and only the
+  winter after that differs (1839f96c06 against 87ee349fa8).
+- College basketball shares core/92_market.js and is deliberately left alone: bb-portal reads 23.6% entrants and
+  MATCH 4472 checks both at 44 and forced to 45, because its knob stays null. It has no all-conference figure to
+  check, so a change there could not be called measured and meant. Its entrants sit at 23.6% against a real ~35%
+  and a 22-45% band, so it is a candidate for the same knob once there is a figure to check it against.
+- Measure engine 45 by baking it into a copy of the build, not with `ENGINE_NOW` in the environment. The variable
+  is read by every page the process loads, including an old build a test loads on purpose for comparison:
+  cfb-squad failed two checks under `ENGINE_NOW=45` because the round 118 build it loads made its "old career" on
+  45 too (engV 45 where engine 44 gives 31). Against a build with 45 baked in, cfb-squad MATCHes. cfb-portal reads
+  the same 58.5% and MATCH either way. cfb-conf, fb-ledger, fb-reads, fb-rest MATCH on 45; fb-verdicts MATCHes at
+  its own default of 120 games (it wants a file argument and 30 games is too few to judge, which is not a failure).
+
+
 ## Known calibration gaps (measured)
+- Soccer's "scoring a game, late / early" (longrun's drift band 0.95-1.05), the round's second inherited gap. Not a
+  soccer bug, and not noise: it is a deliberate one-sided clamp in the shared engine, and soccer's scoring is the
+  most sensitive symptom of it.
+  - The short run (1 career, 3 seasons each side) reads 0.943, and the figure has read 1.1, 0.92 and 0.94 across
+    seeds and engines in earlier rounds, a swing of 0.18 against a band 0.10 wide. That made it look like seed
+    noise, and the first read of this round said so. **It is not.** At 6 careers x 20 seasons the drift is bigger,
+    not smaller: scoring late/early 0.859, and `wins sd, late / early` 0.786 fails with it (band 0.8-1.2). The
+    short run understates a real drift because it stops at season 6, before most of it has happened.
+  - Both failing bands are one cause: the league's spread compresses while its mean holds. Per-season means over
+    6 careers x 20 seasons (season 1 -> seasons 17-20): scoring 1.430 -> ~1.22, wins sd 6.07 -> ~4.8, points sd
+    17.0 -> ~13.9, starters' 99th percentile 93.8 -> ~88.5, best player 94.8 -> ~90.2, and **starters' mean flat**
+    (72.19 -> 70.82, almost all of it in season 1-2). Across the 20 season-means scoring tracks the spread, not
+    the level: points sd r=+0.750, wins sd r=+0.725, 99th percentile r=+0.624, best player r=+0.429, league-mean
+    lean r=+0.430, starters' mean r=+0.325. Soccer's goals come from mismatches and elite finishers, so a flatter
+    league with a thinner top scores less. (`lean` is not a driver: it falls 1.079 -> 0.09 between seasons 1 and 2
+    and is flat after, which is a fresh league's artifact.)
+  - The mechanism is in core/20_engine.js recentre26, where it is deliberate and commented. The level is held both
+    ways, but line 224 `const k=Math.min(1,ref.s/s)` holds the spread **only from above** ("never wider than it
+    opened... stretching it back would move every man each summer"), and line 234 `if(top>ref.t&&top>q+1)` holds
+    the top 1% only from above. Both clamps can compress and never restore, so over twenty summers the spread and
+    the elite tail ratchet down and stay down. That is why the mean is held perfectly and the top is not.
+  - Absolute realism still holds at both ends, which is why this is a judgement call and not a fault: late goals a
+    game 2.4 and early about 2.8, both inside the real Premier League's 2.5-3.3 (2015-25). Only the internal drift
+    band fails. Three ways to settle it, for Ian: leave it and judge soccer against the real band instead of
+    against its own first three seasons; make the spread clamp two-sided, accepting that every man moves a little
+    each summer (what the comment set out to avoid); or hold only the top 1% two-sided, which is where the measured
+    erosion actually is and touches only men above the 90th percentile. Not done here: it is shared-engine work
+    that would move all seven games' long careers and re-record every golden, which belongs in one engine bump.
+
 
 - Played vs simmed scoring (Nov 2026, one season x3 per game, calls cycled):
   your live games against the league's simmed games, points per team:
