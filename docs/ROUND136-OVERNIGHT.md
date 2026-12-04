@@ -416,3 +416,30 @@ So for hockey the open note appears to be mistaken, and what was probably seen w
 `universe`. I have not changed the note in CLAUDE.md, because this is one sport. Proving it for the other six needs
 fingerprint dumps of all seven at engine 43 against their engine-43-era goldens, which needs a browser, so it is
 queued behind the fast tier with the other two.
+
+## 13. The fast tier: five failures so far, three of them not on the known list
+
+At 26 tests in, five failures:
+
+| test | known? |
+|---|---|
+| long careers hold the league's shape, in short (all seven) | **yes**, listed as failing on the published build too (longrun short) |
+| the roster economy: revenue sharing, NIL and the transfer portal (cfb) | **yes**, listed as failing on the published build too (cfb-portal) |
+| a career is its seasons' sum (nhl) | **no** |
+| a career is its seasons' sum (cfb) | **no** |
+| a career is its seasons' sum (mlb) | **no** |
+
+The three unknown ones are all `test/ledger-career.js`, which is round 136's own Tier 1 work, and the round 136 entry
+records it as passing: "0 off as the career opens, reloaded, after a season banked and reloaded again". So either it
+regressed after that run, or that line was written from a run that did not cover this.
+
+**It is not tonight's change.** The only source file touched tonight is `src/hockey/72_highlights.js`
+(`git diff --name-only 6117318..HEAD`), so the cfb and mlb pages are built from untouched source, and the build is
+deterministic (dist and dist/site came out byte-identical for all seven). A hockey drawing change cannot alter whether
+a baseball career sums its seasons. For hockey specifically the change is drawing-only and already proved identical at
+engine 43 and attacker-identical at engine 44.
+
+I will still prove it rather than argue it: once the tier is done, `test/ledger-career.js` runs against the saved
+pre-change build for nhl. If it fails there too, the change is cleared by measurement.
+
+The tier prints each failure's output only in its final summary, so the causes wait for it to finish.
