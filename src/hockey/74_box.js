@@ -15,8 +15,22 @@ function sportBox(g){
   const rows=[["Goals",tot("away"),tot("home")],["Shots on goal",shots.away,shots.home],["Saves",sv.away,sv.home],EN?["Empty-net goals",enG("away"),enG("home")]:null,
     ["Power plays",`${ppg("away")} of ${pen.home}`,`${ppg("home")} of ${pen.away}`]];
   const per=m=>m<20?"1st":m<40?"2nd":m<60?"3rd":"OT";
-  const list=goals.slice().sort((a,b)=>a.m-b.m).map(e=>{ const tm=e.side==="home"?g.home:g.away, N=hkGoalNames(tm,e);
-    return {c:[`${typeof hkEvClk==="function"?hkEvClk(e):per(e.m)+" "+e.m+"'"}`,esc(tAb(tm)),esc(N.n)+(N.a?` <span style="color:var(--muted)">(${esc(N.a)}${N.a2?", "+esc(N.a2):""})</span>`:"")+(e.pp?" PP":e.en?" EN":"")]} });
+  /* round 137: the list keeps the engine's order, which is the order the goals were scored. Their minutes are whole
+     numbers (measured: 498 of 498), so a shared minute leaves two goals in the order the engine put them and a sort
+     by minute is stable. What was wrong was the clock beside them: hkEvClk draws each goal's seconds from its own
+     number, and within a shared minute those seconds did not ascend, so a row could show more time left than the row
+     above it ("Vegas 17:39 listed after Chicago 17:10": Instinct, round 136). The seconds of each shared minute are
+     put in ascending order here, which leaves every goal where the engine had it. Sorting the list by those seconds
+     instead reorders real goals: measured, it moved 11 of 81 games away from the engine's order, so the log would
+     have named the wrong scorer first. */
+  const sorted=goals.slice().sort((a,b)=>a.m-b.m);
+  const secOf=e=>((e.u!=null?e.u:50)%60), clk=[];
+  for(let i=0;i<sorted.length;){ let j=i; while(j<sorted.length&&sorted[j].m===sorted[i].m)j++;
+    const run=sorted.slice(i,j), ss=run.map(secOf).sort((a,b)=>a-b);
+    run.forEach((e,k)=>clk.push(typeof hkClk==="function"?hkClk(e.m+ss[k]/60):per(e.m)+" "+e.m+"'"));
+    i=j }
+  const list=sorted.map((e,ix)=>{ const tm=e.side==="home"?g.home:g.away, N=hkGoalNames(tm,e);
+    return {c:[clk[ix],esc(tAb(tm)),esc(N.n)+(N.a?` <span style="color:var(--muted)">(${esc(N.a)}${N.a2?", "+esc(N.a2):""})</span>`:"")+(e.pp?" PP":e.en?" EN":"")]} });
   return boxTeams(g,rows,false)+(list.length?`<div class="boxhead">Goals</div>`+statTable(["","",""],list,3):"")
     +(g.so?`<div class="fnote">Level after overtime: ${esc(g.winner)} won the shootout.</div>`:"");
 }

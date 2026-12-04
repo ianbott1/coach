@@ -119,6 +119,10 @@ extendSeason({
     if(this.champion===my)return "STANLEY CUP CHAMPIONS";
     for(const [r,l] of [["r4","Lost in the Stanley Cup Final"],["r3","Lost in the conference final"],["r2","Lost in the second round"],["r1","Lost in the first round"]])
       if((this.series[r]||[]).some(x=>x.loser===my))return l;
+    /* round 137: as in football, the field is not drawn until the first playoff step is over. A 48-36 team whose
+       objective was to make the playoffs read "missed the playoffs" in the board's verdict, graded B- instead of
+       B+, for the first game of round one (Muse, round 136). */
+    if(!this.field||!this.field.length)return "";
     if(this.seeds[my])return "Made the playoffs";
     return this.rec[my][0]>this.rec[my][1]?"Missed the playoffs":"Losing season";
   },

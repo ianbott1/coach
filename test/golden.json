@@ -1,5 +1,5 @@
 {
- "fp": "b2c592f283b8b7f2",
+ "fp": "c2f4cede4e49f011",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -774,6 +774,11 @@
    "fp": "b2c592f283b8b7f2",
    "from": "4fdf67f8e4d013fa",
    "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
+  },
+  {
+   "fp": "c2f4cede4e49f011",
+   "from": "b2c592f283b8b7f2",
+   "note": "round 137 Tier 1: the injury line reads \"out for the season\" wherever an absence runs past the season's end, the objective sentence names the target itself rather than a stretch figure, and the board names no result while the field is undrawn. Screens only: universe, games, post, champion, rec, poll and history identical to the published build at engines 41 to 44"
   }
  ],
  "result": {
@@ -788,7 +793,7 @@
     "heis": "730b5a62dc96c65a",
     "history": "a1d46fd4f4020c9d",
     "universe": "7b49601d19fb48c4",
-    "screens": "8c4fb2fab3e5850f"
+    "screens": "e553d9e85f016b70"
    },
    {
     "year": 2027,
@@ -800,7 +805,7 @@
     "heis": "b482aab1ff860d43",
     "history": "f51a4387520f295b",
     "universe": "2028b9aca65389bd",
-    "screens": "6567620bc5af2a37"
+    "screens": "613de4ac686419e1"
    },
    {
     "year": 2028,
@@ -812,7 +817,7 @@
     "heis": "803c311296cb02c6",
     "history": "353762c72f20f9ea",
     "universe": "3b6132d27b8dc97b",
-    "screens": "ac9660c8a99c6afc"
+    "screens": "1ca1e80bcba58bf3"
    },
    {
     "year": 2029,
@@ -862,7 +867,7 @@
     "heis": "f22b29def195ea31",
     "history": "5c4fd6bf6d6b2462",
     "universe": "b90d4cb879dbe157",
-    "screens": "64058314cba1767a"
+    "screens": "46855a33cbe10588"
    },
    {
     "year": 2029,
@@ -874,7 +879,7 @@
     "heis": "bc1a0b51d8d605c7",
     "history": "ec9918e9b453e056",
     "universe": "918931ae4418eba9",
-    "screens": "03f54d10f122ec9b"
+    "screens": "4998e4962961c840"
    }
   ],
   "Oregon#777": [
@@ -888,7 +893,7 @@
     "heis": "593ba7a5e634f848",
     "history": "724bb01d10caa918",
     "universe": "7ea514e44f33441e",
-    "screens": "1612461d5226e09b"
+    "screens": "3fe417ff40378034"
    },
    {
     "year": 2027,
@@ -912,7 +917,7 @@
     "heis": "de712a481379bdd2",
     "history": "4f11193db588b8c5",
     "universe": "01a460d52ea04117",
-    "screens": "091e97d2cb72313c"
+    "screens": "617f13b580449ac5"
    }
   ],
   "Kent State#31337": [
@@ -926,7 +931,7 @@
     "heis": "ce7c66fb77a43064",
     "history": "bc8267310889f46b",
     "universe": "e1e9dd4642ea95fb",
-    "screens": "c436159ed159658d"
+    "screens": "943b53c177508674"
    },
    {
     "year": 2027,
@@ -938,7 +943,7 @@
     "heis": "d8b6f308e92f57ec",
     "history": "619a29c68bf407cf",
     "universe": "7e83140be583e4a9",
-    "screens": "4c568a21fcc61c72"
+    "screens": "02d405683625f807"
    },
    {
     "year": 2028,
@@ -950,7 +955,7 @@
     "heis": "6913aa2fe68828c5",
     "history": "57ef0abca7293595",
     "universe": "63762fe26bc77483",
-    "screens": "38a323e4426f8cc2"
+    "screens": "9d9822cb8795e05c"
    }
   ],
   "schedules#60": [

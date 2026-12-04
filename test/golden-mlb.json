@@ -1,5 +1,5 @@
 {
- "fp": "c6d5e48da2f30a28",
+ "fp": "4b993b43533a659f",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -415,6 +415,11 @@
    "fp": "c6d5e48da2f30a28",
    "from": "9495380fcd20ef19",
    "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
+  },
+  {
+   "fp": "4b993b43533a659f",
+   "from": "c6d5e48da2f30a28",
+   "note": "round 137 Tier 1: the injury line reads \"out for the season\" wherever an absence runs past the season's end, the objective sentence names the target itself rather than a stretch figure, and the board names no result while the field is undrawn. Screens only: universe, games, post, champion, rec, poll and history identical to the published build at engines 41 to 44"
   }
  ],
  "result": {
@@ -429,7 +434,7 @@
     "heis": "6c27f298531415b4",
     "history": "939ea98248785ad7",
     "universe": "f440374f081345d6",
-    "screens": "80525310aa5d827d"
+    "screens": "4c156c0a97866533"
    },
    {
     "year": 2027,
@@ -441,7 +446,7 @@
     "heis": "177297313c4a04f7",
     "history": "8917e80ded4f268c",
     "universe": "ad358e5f96824335",
-    "screens": "17d9081238d53faf"
+    "screens": "d65f511259e4294d"
    }
   ],
   "Colorado#777": [
@@ -455,7 +460,7 @@
     "heis": "77d5767c1aa104ee",
     "history": "420ab2961ea0efba",
     "universe": "0f07e436d6df36df",
-    "screens": "55357090ce92a97c"
+    "screens": "d9cc30bd843d81df"
    },
    {
     "year": 2027,
@@ -467,7 +472,7 @@
     "heis": "5345a41575029350",
     "history": "d89ffa4236aaedad",
     "universe": "250f9d8e12f32401",
-    "screens": "fe4913e4e3b0f1a5"
+    "screens": "eb080224455a7d73"
    }
   ],
   "schedules#60": [

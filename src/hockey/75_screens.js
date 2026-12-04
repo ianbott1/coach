@@ -261,7 +261,12 @@ function hkClk(m){ m=Math.max(0,+m||0); const mmss=x=>{ const sc=Math.max(0,Math
   if(m>=60)return "OT "+mmss(Math.max(0,5-(m-60)));
   const p=Math.min(2,Math.floor(m/20)); return ["1st","2nd","3rd"][p]+" "+mmss(20*(p+1)-m) }
 /* an event's minute as the clock read it: its minute and a second drawn from its own number (the same every time) */
-const hkEvClk=e=>e&&e.m!=null?hkClk(e.m+((e.u!=null?e.u:50)%60)/60):"";
+/* round 137: the minute the clock is drawn from, seconds and all. A list of events has to be ordered by this and
+   not by e.m: the seconds above are drawn per event and run to 59, so two goals less than a minute apart could be
+   listed in one order and show times in the other ("Vegas 17:39 listed after Chicago 17:10": Instinct, round 136;
+   measured at 69 of 3079 goals over 503 games, and none of them crossed a period). */
+const hkEvT=e=>e&&e.m!=null?e.m+((e.u!=null?e.u:50)%60)/60:0;
+const hkEvClk=e=>e&&e.m!=null?hkClk(hkEvT(e)):"";
 /* ---- the scoreboard: visitors first ---- */
 function scoreTop(g,H,A,label,cls,extra){
   return `<div class="wtop ${cls||""}">

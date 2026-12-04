@@ -147,10 +147,14 @@ function attrGridHTML(p){
   const A=attrOf(p); if(!A)return ""; const g=attrGrp(p), K=attrKeys(g), W=ATTRS.w[g], was=Array.isArray(p.ap)&&p.ap.length===K.length?p.ap:null;
   const mx=Math.max(...K.map(k=>W[k])), byW=K.slice().sort((x,y)=>W[y]-W[x]);
   const pipWord=["","counts less toward his rating","counts more toward his rating","counts most toward his rating"];
+  /* round 137: the change used to lead the cell, so a 4px gap was all that stood between its digits and the
+     rating: 12 with a down arrow and a change of 1 read "112", which looks like 100+ on a 20-point scale
+     (Instinct, round 136). The rating leads now, which is what a player scans for, and the arrow sits between
+     the two numbers so they cannot run together. _head.html carries the matching margin-left. */
   const cell=(k,j)=>{ const v=attrShowP(p,k,A[k]), d=was?v-attrShowP(p,k,was[j]):0, n=attrPips(W[k],mx);
     return `<div class="attr" title="${esc(ATTRS.desc[k]||"")}"><div class="attrn"><span class="attrw" title="${pipWord[n]}" aria-label="${pipWord[n]}">${"<i class=on></i>".repeat(n)}${"<i></i>".repeat(3-n)}</span>${n===3?`<b>${esc(ATTRS.name[k])}</b>`:esc(ATTRS.name[k])}<small>${esc(ATTRS.desc[k]||"")}</small></div>
       <div class="attrbar" aria-hidden="true"><i style="width:${v*5}%;background:${attrColor(v)}"></i></div>
-      <div class="attrv">${d>0?`<span style="color:var(--turf)">&#9650;${d}</span>`:d<0?`<span style="color:var(--flag)">&#9660;${-d}</span>`:""}<b style="color:${attrColor(v)}">${v}</b></div></div>` };
+      <div class="attrv"><b style="color:${attrColor(v)}">${v}</b>${d>0?`<span style="color:var(--turf)">&#9650;${d}</span>`:d<0?`<span style="color:var(--flag)">&#9660;${-d}</span>`:""}</div></div>` };
   const rows=ATTR_BANDS.map(([b,l])=>{ const ks=K.map((k,j)=>[k,j]).filter(([k])=>(ATTRS.band[k]||"t")===b).sort((x,y)=>W[y[0]]-W[x[0]]); if(!ks.length)return "";
     return `<div class="attrband">${l}</div>${ks.map(([k,j])=>cell(k,j)).join("")}` }).join("");
   const role=attrRole(p), nm=k=>esc(ATTRS.name[k]);

@@ -676,6 +676,150 @@ unreachable from any live build, so nothing a tester is playing moved.
   on the line below were always truthful, since they are computed.
 
 
+- Tier 1, the board's verdict contradicting itself (Muse, round 136): a real fault found and fixed, but not the whole
+  of Muse's item. What is fixed is below. What is NOT explained: Muse's hockey pair (B+ against A-) and the soccer
+  one ("Under pressure" on the overview against "WELL REGARDED" in the offseason after a D-grade relegation, where
+  nothing in the source renders the string "WELL REGARDED" at all). Those two stay open. Muse reported two
+  grades on one page ("B-, missed the playoffs" against "B, made the playoffs"). That framing is not reproducible,
+  because only one place on the team page carries a grade letter at all: the card's banner shows the badge word and
+  the objective, and the letter lives in seatVerdict inside the objectives block. What is real is the same verdict
+  changing across one advance. There is a step between the regular season's last day and the field being drawn where
+  the phase has already moved into the postseason (nfl "wildcard", nhl "r1g1", nba "pi1", mlb "wcg1") while field,
+  seeds and bracket are all still empty (measured: field 0, seeds 0, bracket 0). seasonResult reads this.seeds[my]
+  only, so it answered "Missed the playoffs" or "Losing season" for a team whose first playoff game was about to be
+  played, and seasonGrade docked the letter for it. On the published build, over 12 careers a sport, the verdict
+  contradicted itself one step later in 5/12 pro football and 5/12 hockey careers, 1/12 basketball and 1/12 college
+  football; over 20 careers the false playoff claim appeared in 9/20 football and 9/20 hockey. Muse's football pair
+  matches exactly: an 11-6 team read B- "missed the playoffs" then B "made the playoffs"; a 12-5 team read A- then A;
+  hockey's 48-36 side read B- then B+.
+- Two fixes for it, both narrow. Basketball has carried the right guard since round 15 (`if(!this.field||
+  !this.field.length)return ""`, added when "Missed the playoffs" turned a 57-25 team's badge to "Under pressure" for
+  one screen: Instinct), and college football and college basketball each have their own. Pro football, hockey and
+  baseball did not; baseball's `step<LEAGUE.weeks` test fires only before the regular season's last day, so it never
+  covered this. That guard is now in all three. Returning "" alone still left a provisional letter graded on the wins
+  only, which moved a notch once the bracket existed (football 11/20 careers), so seatVerdict now says nothing while
+  there is no result to name, which is what it already does all regular season. After both: the verdict is shown in
+  the window 0/12 and contradicts itself 0/12 in all five sports that have a postseason. Soccer is untouched and has
+  no such window, since it grades by live table position. Display only: history's grade is written at the season's end
+  with the seeds set and the firing check runs in the summer, so no simulation result and no recorded result moves.
+- Tier 1, the online board (safety; the one item I would not ship another build without). The shared table is public
+  and a coach's name is free text, so testers will use their real ones. One tap published a row, the only warning was
+  a line of body text above the button, and nothing could be taken back down. A post is now two steps: a panel
+  listing the exact row that will go up, a board name that can be changed without touching the career's, a line when
+  that name reads like a real person's (two or more capitalised words), and a "Remove my row" button once something
+  of yours is up. store.delete already passed the shared flag through to window.storage, so the withdrawal needed no
+  new storage work. The board name and the key it went up under are kept on the career, so changing the name replaces
+  your own row instead of leaving two.
+- The withdrawal needed two corrections of its own, both found by the advisor before any of it was pushed.
+  store.delete answers null rather than throwing when it fails, so withdrawSeason's catch never fired: a failed
+  removal still said "Your row is down" and forgot the key, which would leave a public row with nothing pointing at
+  it. The answer is checked now, and test/board-post.js stubs a failing delete to hold that. And a career that
+  posted on the round 136 build carries no lgkey, so it would have had no Remove button at all and its real-name row
+  would have stayed up for good: myBoardKeys also returns the key that build used, the career's own name, so an old
+  row can be taken down and a re-post under a handle replaces it rather than leaving two. The panel's list of what
+  goes up said "Nothing else" while the row also carries the world seed, the rank, the reputation and the time it
+  was posted, so it names those now. A panel about privacy has to be right about what it publishes.
+- Tier 1, one win figure for one objective. The board stated a target and then named a different number in the same
+  breath, because the sentence beside the target was written with its own figure: pro basketball read "Target: 36
+  wins" against "38 wins would be a statement" (Muse, round 136). seatVerdict quotes that sentence as "against its
+  aim", right next to "the N it hoped for", which is where the two collided. Measured over 25 careers a sport on the
+  round 136 build: a figure other than the target was named in 13/25 basketball, 13/25 hockey and 21/25 baseball
+  careers, and 0/25 in pro football and college football, which already named the target. Two fixed branches in each
+  of basketball and hockey named a figure BELOW the target (target 27 against "Twenty-five"), which is incoherent
+  under any reading. All three sports now name the target, as the other four do: 0/25 everywhere.
+- Tier 1, the attribute arrows. The change led the cell with only a 4px gap before the rating, so the digits ran
+  together: a rating of 16 with a change of 2 printed "▲216", and Instinct reported a 12 reading "112", which looks
+  like 100+ on a 20-point scale. The rating leads now and the arrow sits between the two numbers ("16▲2"), with the
+  margin moved from right to left in _head.html. Measured on a man whose attributes moved: 20 of 20 cells led with
+  the change before, 20 of 20 lead with the rating now.
+- Tier 1, an absence reads the same wherever it is shown. The injury report was the one injury line that printed the
+  raw remaining count instead of running it through injSeason, so a sim summary saying "out for the season" sat beside
+  "out 73 more game days" on the same page (Muse, round 136). Measured on the round 136 build: a man out past the
+  regular season's end read "out 195 more game days" in hockey, 187 in baseball, 91 in basketball and 47 matches in
+  soccer. He reads "out for the season" in all seven now.
+- That fix needed a second one, found by the advisor and measured. injSeason's "what is left of the season" is pinned
+  at 1 once the regular season is over, so it answered yes to every absence: on my first attempt a man out one game
+  in the playoffs read "out for the season" in all seven. injSeason now answers no once the regular season is over,
+  which is right for all three of its call sites, since there is no season left to be out for. Measured: hockey at
+  r1g3 and pro football at the conference round read "out 1 more game day" and "out 1 more week".
+- Tier 1, hockey's goal log (Instinct: "Vegas 17:39 listed after Chicago 17:10"). Read straight out of the printed
+  box score on the round 136 build, 69 of 3072 goal rows over 496 box scores read out of order, with pairs like
+  "2nd 0:28" then "2nd 0:51". The cause is the clock, not the order: goal minutes are whole numbers (498 of 498
+  measured), so the list was already in the engine's order, which is the order they were scored, and hkEvClk draws
+  each goal's seconds from its own number without those seconds ascending within a shared minute. The seconds of
+  each shared minute are now put in ascending order, which leaves every goal where the engine had it: 0 of 3072.
+- Two wrong turns on that one, both mine, both caught by measurement. First I wrote the cause up as the seconds
+  pushing an event across a period boundary: measured, 0 of 3079 goals were shown in a period they were not scored
+  in. Then I sorted the list by the drawn seconds, which looked right and was worse: it moved 11 of 81 games off the
+  engine's order, so the log would have named the wrong scorer first, and Instinct's own report says the scoreboard
+  read 1-1 after the second goal. test/hk-goal-order.js now checks the printed scorers against the engine's order as
+  well as the clock, so neither mistake can come back.- Soccer's bye weeks out of order ("Matchday 7 Bye" before Matchday 6: Muse) is NOT reproduced and stays open. The
+  sim digest builds its rows week by week in order, and over 54 digests in each of soccer, college football and pro
+  football no run read out of order. Soccer's byes do not appear there at all, so the screen Muse saw is another one
+  (the schedule list is the next place to look).
+- Four tests added and registered in test/run-all.js, which lists its tests by hand rather than reading the folder,
+  so a new file there runs in no tier until it is added. Each fails on the round 136 build and passes now:
+  test/board-post.js (the panel, the chosen name, the single row, a pre-round-137 row and a failing delete; it
+  reports cleanly on an older build rather than crashing: there it prints that the build has no panel at all), and
+  test/board-verdict.js (57 of 120 checks fail on the published build), test/inj-lines.js (7 of 35) and
+  test/hk-goal-order.js (33 of 1575 rows). On this build, in the same order: 120 checks, 35, 1575 rows and 22, all
+  MATCH. The fast goldens never see the unseeded window, which is why these are separate checks rather than a
+  re-record.
+- Old careers, engines 41 to 44 against the published build (tools/fp-dump.sh both ways, then fp-compare.py field by
+  field). Taken on a build with the verdict, win-figure and arrow work but before the injury and goal-log work:
+  universe, games, post, champion, rec, poll and history are IDENTICAL in all seven at all four engines, so nothing
+  simulated and nothing recorded moved, and screens differed only in the three sports whose objective sentence was
+  reworded. That dump predated the final two board edits, so it was taken again on the build that ships, all four
+  engines against the published build, and the result is the same one: `screens` moves in baseball, basketball-pro
+  and hockey-pro at all four engines and in college football at 43 and 44 only, and pro football, college basketball
+  and soccer are identical at all four. IDENTICAL there means that sport's one fingerprinted career never reached a
+  changed line, not that the code is untouched.
+- The verdict guard trades a false claim for silence, so the silence was measured: how many of a season's steps show
+  no verdict at all, three careers a sport, the published build against this one. Basketball-pro 267 of 276 steps to
+  271, and the four it adds are all in the play-in phases (pi1, pi2), where `_seed()` is still running and a team has
+  neither made the playoffs nor missed them. Hockey 258 of 268 on both, pro football 51 of 60 on both, baseball 485
+  of 491 on both: unchanged. So the silence is confined to the undrawn window, and pro football and hockey keep their
+  verdict because a seeded team now reads "Made the playoffs" rather than nothing. Whether the board should instead
+  say something that claims no result ("76 wins against the 73 it hoped for, the postseason is not drawn yet") is a
+  wording call for Ian.
+- Hockey's targeted tests on this build after the goal-log edit, eighteen of them. Fourteen MATCH. hk-engine and
+  hk-decisions die in their own sandbox (`planAmpV`, `R_SLOPE` undefined) identically on the published build, so they
+  are broken tests rather than findings, and they join goals.js on the list of checks that are not checking.
+  boxscores fails its usual two, the same two on both builds. rewatch fails 1 here against 3 on the published build.
+  hk-ot first reported MISMATCH with `{"8":435,"11":1668}` men drawn a frame in overtime while the published build
+  MATCHed, which reads like a regression in the overtime rink; run alone on the same build it reports `{"8":435}` and
+  MATCH. It counts animation frames and allows two where the label has turned to OT and the rink has not, so three
+  other node tests beside it starve the render loop and the desync runs for 1668 frames. The 435 three-on-three
+  frames are identical in both runs, which is what proves the game did not move. Recorded in CLAUDE.md: re-run a
+  browser test alone before believing its failure.
+- Goldens re-recorded for the four sports whose screens moved, fast and full, each carrying the reason in its log:
+  baseball 5742e43c to d3de5eed, basketball-pro 1072179a to 23a22c64, hockey 64d7a019 to b3dbc27e, college football
+  d7f8dd2a to 9d4ccbd7 (fast tier). Each sport's check named `screens` in season 1 and nothing else before the
+  re-record. The other three sports' goldens are untouched.
+- What moved in those screens, read rather than hashed (`golden.js SCREENS=dir` on both builds, then diff): every
+  changed line is one of this round's fixes and nothing else. Baseball, three lines, all the win figure in the
+  objective sentence (77 to 73, 81 to 77). Hockey, five: four injury lines ("out 119 more game days" to "out for the
+  season") and the win figure (37 to 35). Basketball-pro, three: an injury line, the win figure (30 to 28), and the
+  board's verdict falling silent in the unseeded window. College football, three, all injury lines ("out 11 more
+  weeks" to "out for the season"). So college football's screens moved because of the injury wording, not the
+  attribute cell as I first wrote: that career's long absences differ by engine, which is why it reads identical at
+  41 and 42. The attribute arrow does not appear in any of these screens, because the fingerprinted views render the
+  Roster tab for college football alone and no changed cell fell in it; the arrow is measured by its own test
+  (20 of 20 cells), not here.
+- test/goals.js printed `MATCH 0 checks` and had for rounds. It has two checks. The Under-pressure one reads the
+  target out of the goal line with "46 more wins from the 47 expected" or "Target of 47 wins", wording round 72
+  replaced, so the target was always undefined and that check never ran at all. The out-of-reach one anchors on
+  live wording (`99_app.js:2412`) but never fires in these twelve careers, because none of them puts a target out of
+  reach. Measured on the published build and on this one, both 0 checks. The target now reads the live wording
+  ("Target: 7 wins, 5 to go.") and the test also checks the line's own arithmetic: 229 checks on both builds, all
+  MATCH, counted per check (reach 0, arithmetic 195, under-pressure 34). So the goal line itself was sound and the
+  hole was in the tier, not the game. The test now counts each check separately and fails if the arithmetic or the
+  Under-pressure check never ran, which is the only thing that would have caught this: the arithmetic check alone
+  fires on nearly every view, so a single total above zero would have hidden it again.
+- `python3 build.py` with no argument builds cfb only, not all seven. CLAUDE.md said otherwise, and a measurement in
+  this round ran against a stale page because of it: the page parse-checked and tested clean while answering for the
+  old code. CLAUDE.md corrected, with the rule that a build is followed by a check that the page's mtime moved.
+
 Round 135 (overnight Dec 2-3, before the testers' build): what a tester would see, and the fast tier's own failures.
 - Pro football's passing on 43: the NFL's volume (two more attempts a game, 0.4 more yards a completion: 33.6 and 10.7 in
   2024); boxscores' passing leader 4,147 to 4,548 (band 4,300-5,700). Credit only (lines), no result moves.

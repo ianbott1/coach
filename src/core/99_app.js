@@ -1058,10 +1058,18 @@ function newDynasty(team,seed,coachName,roster){
 function WK(){ return LEAGUE.text.week||"week" }
 /* "for the season" only when it is: the rest of the regular season (14 was a football season's weeks, and in basketball
    "out for the season" sat beside "out 10 more game days" on one screen: Muse, round 50) */
-function injSeason(w){ const left=(SEA&&LEAGUE.weeks)?Math.max(1,LEAGUE.weeks-SEA.step):14; return w>=Math.min(left,LEAGUE.weeks||14) }
+/* round 137: once the regular season is over there is no season left to be out for, and left below is pinned at 1,
+   so this answered yes to every absence: a man out one game in the playoffs read "out for the season". */
+function injSeason(w){ if(SEA&&LEAGUE.weeks&&SEA.step>=LEAGUE.weeks)return false;
+  const left=(SEA&&LEAGUE.weeks)?Math.max(1,LEAGUE.weeks-SEA.step):14; return w>=Math.min(left,LEAGUE.weeks||14) }
 /* an injury's length on a badge: games where a step is a game day (Ian: "Out 10w" in basketball) */
 function outFor(n){ return LEAGUE.daily?`${n} ${n===1?"game":"games"}`:`${n}w` }
 function stepWord(n){ const w=LEAGUE.text.stepWord||(LEAGUE.text.week?"game day":"week"); return n===1?w:w+(/h$/.test(w)?"es":"s") }   // round 117: soccer's "match" ("game day" is football's: epl-screens)
+/* round 137: Muse asked for "out 105 more game days" to read in games. Relabelling it is wrong: the number is steps,
+   and a step is a calendar day in the four daily leagues. Hockey's season is 194 steps and 84 games, so "out 195
+   more games" would be false where "195 game days" is merely clumsy. The real fix counts the team's own games in the
+   next n steps; outFor has the same bug already, printing a raw step count as games. Both left for Tier 3 with this
+   note rather than shipped as a relabel. */
 /* a career's record: W-D-L where games can be drawn */
 function careerRec(C,team,from,to){ const o=yourOTL(team,from,to); return o!==null?`${C.w}-${C.l-o}-${o}`:LEAGUE.draws?`${C.w}-${C.d||0}-${C.l}`:`${C.w}-${C.l}` }
 /* hockey: your overtime losses, which careers and stops never kept (losses include them; Dynasty
@@ -2139,6 +2147,11 @@ function seatWhy(prev){
 function seatVerdict(my){
   try{ my=my||S.myTeam; if(!SEA||SEA.phase==="week"||typeof SEA.seasonResult!=="function")return "";
     const r=SEA.seasonResult(my)||"", w=SEA.rec[my][0], l=SEA.rec[my][1], exp=S.expNow||expectations(); if(!exp)return "";
+    /* round 137: an empty result means nothing is settled yet, either the step between the regular season and the
+       field being drawn or college football before the selection show. A verdict there grades on the wins alone and
+       then moves a notch once the bracket exists, which is what Muse read as the board contradicting itself about the
+       same finished season. Say nothing until there is something to say, which is what it does all season. */
+    if(!r)return "";
     const g=seasonGrade(w,l,r,exp); if(!g||!g.g)return "";
     const aim=exp.l?String(exp.l).replace(/\.$/,""):"";
     return `The board's verdict so far: ${g.g}, ${String(g.l||"").replace(/\.$/,"").toLowerCase()}. It weighs the season together: ${w} wins${exp.w?` against the ${exp.w} it hoped for`:""}${r?`, and ${r.replace(/\.$/,"").replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())}`:""}${aim?` against its aim (${aim})`:""}. ${g.miss?"That's short, and the job is under pressure.":"Taken together, the job is safe."}` }catch(e){ return "" } }
@@ -2430,13 +2443,17 @@ function posGoalLine(e,my){
 const INJ_MED={cfb:28,nfl:21,ncaab:60,nba:42,nhl:34,epl:39,mlb:60};
 function injHurt(m){ const x=Math.abs(m||0)/(INJ_MED[LEAGUE.id]||30);
   return x>=1.7?{l:"Big loss",c:"big"}:x>=0.7?{l:"Real loss",c:"mid"}:{l:"Minor",c:"low"} }
+/* round 137: the report used to print the raw count while every other injury line ran it through injSeason, so
+   a sim summary saying "out for the season" sat beside "out 73 more game days" on the same page (Muse, round
+   136). One rule, in one place. The remaining count is the right thing to hand injSeason, which measures what
+   is left of the regular season; the two older call sites hand it the length at the time of the injury. */
 function injuryHTML(inj){
   let h="";
   if(inj.length){
     h+=`<div class="grouphead">Injury report</div>`;
     h+=inj.map(e=>`<div class="injrow"><span class="ipos">${esc(e.k)}</span>
       <div class="iwho"><div class="pname">${esc(e.who||e.k)}</div>
-      <div class="psub">out ${e.w} more ${stepWord(e.w)}${
+      <div class="psub">out ${injSeason(e.w)?"for the season":e.w+" more "+stepWord(e.w)}${
         e.rating?" &middot; rated "+e.rating:""}</div></div>
       <span class="imag ${injHurt(e.m).c}">${injHurt(e.m).l}</span></div>`).join("")
       +`<div class="stkey">How much each absence hurts depends on how good he is and how good the man replacing him is.</div>`;
@@ -3175,6 +3192,7 @@ function standingsView(){
 
 let standSort=null;   // round 120: {k, dir}
 let dynTab="program", dynTeam=null, dynQ="", league=null, leagueMsg="";
+let lgConfirm=false, lgNameDraft=null;   /* round 137: the public-post panel, and the name being typed on it */
 let dynCoach=null, coachQ="";
 
 function coachRows(){
@@ -3260,19 +3278,69 @@ const TL=t=>`<span class="tlink" data-team="${esc(t)}">${esc(t)}</span>`;
 
 function sanitizeKey(s){return String(s).replace(/[^A-Za-z0-9_-]/g,"").slice(0,24)||"coach"}
 
-async function postSeason(){
+/* round 137 (Tier 1, safety): the table is public and a coach's name is free text, so people use their real one.
+   Until now one tap published it, with the only warning a line of body text above the button, and nothing could be
+   taken back down. A post is now two steps: a panel showing the exact row that will be published, a board name that
+   can be changed without touching the career's, a word when that name reads like a real person's, and a way to
+   remove the row afterwards. The board name and the key it was posted under are kept on the career, so a later post
+   replaces your own row instead of leaving two. */
+function looksLikeRealName(s){ return /^[A-Z][a-z'\u2019-]+(?: [A-Z][a-z'\u2019-]+)+$/.test(String(s||"").trim()) }
+function boardName(){ const C=S.career||{}; return C.lgname||C.name||"coach" }
+
+async function postSeason(go){
   const C=S.career, last=S.history[S.history.length-1];
   if(!last){leagueMsg="Finish a season first.";render();return}
-  const key="lg-"+S.seed+"-"+sanitizeKey(C.name);
-  const row={coach:C.name,team:S.myTeam,seed:S.seed,year:last.year,rec:last.rec,
+  if(store.kind()!=="claude"){leagueMsg="The shared table only works when the game runs inside Claude.";render();return}
+  if(!go){ lgConfirm=true; lgNameDraft=boardName(); leagueMsg=""; render(); return }
+  const nm=String(lgNameDraft==null?boardName():lgNameDraft).trim().slice(0,24)||"coach";
+  const key="lg-"+S.seed+"-"+sanitizeKey(nm);
+  const row={coach:nm,team:S.myTeam,seed:S.seed,year:last.year,rec:last.rec,
     rank:last.rank,result:last.result,grade:last.grade,
     titles:C.titles,cw:C.w,cl:C.l,rep:Math.round(C.rep),at:Date.now()};
-  if(store.kind()!=="claude"){leagueMsg="The shared table only works when the game runs inside Claude.";render();return}
+  lgConfirm=false;
   try{
     if(!(await store.set(key,JSON.stringify(row),true)))throw new Error("not stored");
-    leagueMsg="Posted "+last.year+".";
+    /* the old row goes when the name changed, so one career is never two rows. A row from before round 137 sits
+       under the career's own name, so that one goes too. */
+    for(const old of myBoardKeys()) if(old!==key){ try{ await store.delete(old,true) }catch(e){} }
+    C.lgname=nm; C.lgkey=key;
+    leagueMsg="Posted "+last.year+" as "+nm+".";
+    try{ save() }catch(e){}
     await loadLeague();
   }catch(e){leagueMsg="Couldn't post right now.";render()}
+}
+
+/* round 137: the keys a row of this career could be under. lgkey is the one this build posted; the second is what a
+   build before round 137 used, the career's own name, so a row put up then can still be taken down. */
+/* round 137: is a row of this career on the table as loaded? A career that posted on a build before round 137 has
+   no lgkey, so the button could not be offered from that alone and its row, under the career's real name, would
+   have stayed up for good. */
+function boardRowMine(){
+  const C=S.career||{};
+  return (league||[]).some(r=>r&&r.seed===S.seed&&(r.coach===C.lgname||r.coach===C.name));
+}
+function myBoardKeys(){
+  const C=S.career||{}, ks=[];
+  if(C.lgkey)ks.push(C.lgkey);
+  const legacy="lg-"+S.seed+"-"+sanitizeKey(C.name||"");
+  if(ks.indexOf(legacy)<0)ks.push(legacy);
+  return ks;
+}
+/* round 137: taking your row back down. store.delete answers null rather than throwing when it fails, so the catch
+   here never fired: a failed removal still said "Your row is down" and forgot the key, leaving a public row with
+   nothing pointing at it. The answer is checked now. */
+async function withdrawSeason(){
+  if(store.kind()!=="claude"){leagueMsg="The shared table only works when the game runs inside Claude.";render();return}
+  const C=S.career||{};
+  let gone=0;
+  for(const k of myBoardKeys()){
+    let r=null; try{ r=await store.delete(k,true) }catch(e){ r=null }
+    if(r)gone++;
+  }
+  if(!gone){ leagueMsg="Couldn't remove it right now."; render(); return }
+  C.lgkey=null; leagueMsg="Your row is down.";
+  try{ save() }catch(e){}
+  await loadLeague();
 }
 
 async function loadLeague(){
@@ -3295,9 +3363,28 @@ function leagueView(){
   let h=`<div class="note">Post your season to a table everyone using this game can see.
     Friends on the <b>same world seed</b> are playing the identical universe, so those rows
     are directly comparable. <b>Anything you post is public.</b></div>`;
+  if(lgConfirm){
+    const nm=lgNameDraft==null?boardName():lgNameDraft, last=S.history[S.history.length-1];
+    h+=`<div class="note"><b>This goes on a table anyone playing this game can read.</b> It stays there until you
+      take it down.</div>
+      <div class="note">What goes up: the name below, ${esc(S.myTeam)}${last?", "+last.year:""}${
+        last&&last.rec?", "+esc(String(last.rec)):""}${last&&last.result?", "+esc(last.result):""}${
+        last&&last.grade?", graded "+esc(last.grade):""}, your titles, your career record, your reputation and the world
+      seed, with the time you posted. Nothing about you.</div>
+      <div class="note"><label for="lgnm">The name on the table</label><br>
+      <input id="lgnm" class="seedbox namebox" maxlength="24" autocomplete="off" spellcheck="false"
+        value="${esc(nm)}"></div>`;
+    if(looksLikeRealName(nm))h+=`<div class="note"><b>That reads like a real name.</b> Put anything you like here
+      instead: the table never needs yours.</div>`;
+    h+=`<div class="lgbtns"><button class="advance" id="lgdo">Post it</button>
+      <button class="introskip wide" id="lgcancel">Cancel</button></div>`;
+    if(leagueMsg)h+=`<div class="lgmsg">${esc(leagueMsg)}</div>`;
+    return h;
+  }
   h+=`<div class="lgbtns"><button class="advance" id="lgpost">Post ${
     S.history.length?S.history[S.history.length-1].year:"season"}</button>
-    <button class="introskip wide" id="lgload">Refresh table</button></div>`;
+    <button class="introskip wide" id="lgload">Refresh table</button>${
+    (S.career&&S.career.lgkey)||boardRowMine()?`<button class="introskip wide" id="lgwd">Remove my row</button>`:""}</div>`;
   if(leagueMsg)h+=`<div class="lgmsg">${esc(leagueMsg)}</div>`;
   if(league===null)return h+`<div class="note">Tap refresh to load.</div>`;
   if(!league.length)return h+`<div class="note">Nothing posted yet.</div>`;
@@ -4158,6 +4245,14 @@ function render0(){
     const n=el("cfind"); if(n){n.focus();n.setSelectionRange(p,p)}};
   const lp=el("lgpost"); if(lp)lp.onclick=()=>{postSeason()};
   const ll=el("lgload"); if(ll)ll.onclick=()=>{leagueMsg="";loadLeague()};
+  /* round 137: the public-post panel. The field keeps what is typed without a redraw, so the caret stays put and,
+     more to the point, the Post button is not rebuilt underneath a click: leaving the field to press it would fire
+     onchange first, and a render() there can replace the button mid-click. The real-name word is drawn from the
+     name the panel opened with, which is the career's own and the one worth warning about. */
+  const lnm=el("lgnm"); if(lnm)lnm.oninput=()=>{ lgNameDraft=lnm.value };
+  const ldo=el("lgdo"); if(ldo)ldo.onclick=()=>{ const i=el("lgnm"); if(i)lgNameDraft=i.value; postSeason(true) };
+  const lcx=el("lgcancel"); if(lcx)lcx.onclick=()=>{ lgConfirm=false; lgNameDraft=null; leagueMsg=""; render() };
+  const lwd=el("lgwd"); if(lwd)lwd.onclick=()=>{ withdrawSeason() };
   const df=el("dfind"); if(df)df.oninput=()=>{dynQ=df.value;
     const p=df.selectionStart; render();
     const n=el("dfind"); if(n){n.focus();n.setSelectionRange(p,p)}};

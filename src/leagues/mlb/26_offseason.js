@@ -521,13 +521,18 @@ LEAGUE.goals={
       if(xw>=90)return {w:w,par:1.8,l:"Built to win now. Anything short of the championship series is a disappointment.",t:"CONTEND"};
       if(xw>=86)return {w:w,par:1.1,l:"Make the postseason and win a series.",t:"WIN A SERIES"};
       if(xw>=80)return {w:w,par:0,l:"Stay in the wild-card race into September. A postseason berth would be a good year.",t:"WILD-CARD RACE"};
-      if(xw>=73)return {w:w,par:0,l:`Develop the young players and show progress. ${w+4} wins would be a statement.`,t:"REBUILD"};
-      return {w:w,par:0,l:`The bottom of the league. ${w+5} wins would be real movement.`,t:"START OVER"} }
+      /* round 137: the sentence named a different number from the target it sits beside, so the board stated two
+         win figures at once: seatVerdict quotes this as "against its aim", next to "the N it hoped for". Pro
+         basketball read "Target: 36 wins" against "38 wins would be a statement" (Muse, round 136), and the two
+         fixed fallbacks below named a figure BELOW the target (27 against "Twenty-five"). One objective, one
+         number, which is what college football and pro football already do. */
+      if(xw>=73)return {w:w,par:0,l:`Develop the young players and show progress. ${w} wins would be a statement.`,t:"REBUILD"};
+      return {w:w,par:0,l:`The bottom of the league. ${w} wins would be real movement.`,t:"START OVER"} }
     if(p>=1555)return {w:89,par:1.8,l:"Built to win now. Anything short of the championship series is a disappointment.",t:"CONTEND"};
     if(p>=1530)return {w:86,par:1.1,l:"Make the postseason and win a series.",t:"WIN A SERIES"};
     if(p>=1490)return {w:81,par:0,l:"Stay in the wild-card race into September. A postseason berth would be a good year.",t:"WILD-CARD RACE"};
-    if(p>=1450)return {w:75,par:0,l:"Develop the young players and show progress. Eighty wins would be a statement.",t:"REBUILD"};
-    return {w:68,par:0,l:"The bottom of the league. Seventy-five wins would be real movement.",t:"START OVER"};
+    if(p>=1450)return {w:75,par:0,l:"Develop the young players and show progress. Seventy-five wins would be a statement.",t:"REBUILD"};
+    return {w:68,par:0,l:"The bottom of the league. Sixty-eight wins would be real movement.",t:"START OVER"};
   },
   isTitle(result){ return /WORLD SERIES CHAMPIONS/i.test(result) },
   /* the postseason part, as it stands (round 56: "Still to do: stay in the wild-card race into September" after the

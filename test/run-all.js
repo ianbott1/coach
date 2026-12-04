@@ -27,6 +27,11 @@ for(const [lg,f] of Object.entries(G)){
 // across games
 add('saves (all six)',['saves.js'],{fast:true}); add('layouts (all six)',['layouts.js'],{timeout:1800000});   /* round 53: 559s with six games; a seventh passed 600s beside the others */
 add('sim and skip (all six)',['sim-and-skip.js'],{fast:true}); add('sim ahead (all six)',['sim-ahead.js'],{fast:true}); add('objectives (all six)',['objectives.js','3']); add('goals and seat badge',['goals.js']);
+/* round 137, the Tier 1 trust and safety checks; each one fails on the round 136 build */
+add('the board names one grade and one win target',['board-verdict.js'],{fast:true,timeout:1500000});
+add('an absence reads the same wherever it is shown',['inj-lines.js'],{fast:true,timeout:900000});
+add('a public post is deliberate, named by the player and reversible',['board-post.js'],{fast:true,timeout:600000});
+add("hockey's goal log is the engine's order on a clock that counts down",['hk-goal-order.js'],{fast:true,timeout:900000});
 add('migrate old saves (college football)',['migrate.js']);
 // round 111: watchability (real-time pacing, the play by play, live stats, the race the log decided)
 add('a speed change takes hold mid-stretch',['pb-rescale.js'],{timeout:900000}); add('the play by play in every sport',['pbp-feed.js'],{timeout:1200000});

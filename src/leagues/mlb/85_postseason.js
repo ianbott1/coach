@@ -95,6 +95,9 @@ extendSeason({
     if(this.champion===my)return "WORLD SERIES CHAMPIONS";
     for(const [r,l] of [["ws","Lost the World Series"],["cs","Lost in the championship series"],["ds","Lost in the division series"],["wc","Lost in the wild-card series"]])
       if((this.series[r]||[]).some(x=>x.loser===my))return l;
+    /* round 137: the step test below fires only before the regular season's last day, so it never covered the step
+       between that day and the field being drawn, where "Missed the postseason" is a false claim (Muse, round 136). */
+    if(!this.field||!this.field.length)return "";
     if(this.seeds[my])return "Made the postseason";
     if(this.step<LEAGUE.weeks)return "";
     return this.rec[my][0]>this.rec[my][1]?"Missed the postseason":"Losing season";

@@ -1,5 +1,5 @@
 {
- "fp": "d7f8dd2a889602a5",
+ "fp": "9d4ccbd7de9a3218",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -255,6 +255,11 @@
    "fp": "d7f8dd2a889602a5",
    "from": "ba5ed87f499f74bf",
    "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
+  },
+  {
+   "fp": "9d4ccbd7de9a3218",
+   "from": "d7f8dd2a889602a5",
+   "note": "round 137 Tier 1: the injury line reads \"out for the season\" wherever an absence runs past the season's end, the objective sentence names the target itself rather than a stretch figure, and the board names no result while the field is undrawn. Screens only: universe, games, post, champion, rec, poll and history identical to the published build at engines 41 to 44"
   }
  ],
  "result": {
@@ -269,7 +274,7 @@
     "heis": "730b5a62dc96c65a",
     "history": "a1d46fd4f4020c9d",
     "universe": "7b49601d19fb48c4",
-    "screens": "8c4fb2fab3e5850f"
+    "screens": "e553d9e85f016b70"
    }
   ]
  }

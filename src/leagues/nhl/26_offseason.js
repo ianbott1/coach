@@ -538,13 +538,18 @@ LEAGUE.goals={
       if(xw>=49)return {w:w,par:2.2,l:"Built to win now. A conference final is the floor.",t:"CONTEND"};
       if(xw>=45)return {w:w,par:1.3,l:"Make the playoffs and win a round.",t:"WIN A ROUND"};
       if(xw>=40)return {w:w,par:0.4,l:"Get into the playoffs, a wild card if that's what it takes.",t:"MAKE THE PLAYOFFS"};
-      if(xw>=34)return {w:w,par:0,l:`Draft well and show progress. ${w+2} wins would be a statement.`,t:"REBUILD"};
-      return {w:w,par:0,l:`The bottom of the league. ${w+2} wins would be real movement.`,t:"START OVER"} }
+      /* round 137: the sentence named a different number from the target it sits beside, so the board stated two
+         win figures at once: seatVerdict quotes this as "against its aim", next to "the N it hoped for". Pro
+         basketball read "Target: 36 wins" against "38 wins would be a statement" (Muse, round 136), and the two
+         fixed fallbacks below named a figure BELOW the target (27 against "Twenty-five"). One objective, one
+         number, which is what college football and pro football already do. */
+      if(xw>=34)return {w:w,par:0,l:`Draft well and show progress. ${w} wins would be a statement.`,t:"REBUILD"};
+      return {w:w,par:0,l:`The bottom of the league. ${w} wins would be real movement.`,t:"START OVER"} }
     if(p>=1600)return {w:50,par:2.2,l:"Built to win now. A conference final is the floor.",t:"CONTEND"};
     if(p>=1540)return {w:45,par:1.3,l:"Make the playoffs and win a round.",t:"WIN A ROUND"};
     if(p>=1480)return {w:41,par:0.4,l:"Get into the playoffs, a wild card if that's what it takes.",t:"MAKE THE PLAYOFFS"};
-    if(p>=1420)return {w:34,par:0,l:"Draft well and show progress. Thirty-five wins would be a statement.",t:"REBUILD"};
-    return {w:27,par:0,l:"The bottom of the league. Twenty-five wins would be real movement.",t:"START OVER"};
+    if(p>=1420)return {w:34,par:0,l:"Draft well and show progress. Thirty-four wins would be a statement.",t:"REBUILD"};
+    return {w:27,par:0,l:"The bottom of the league. Twenty-seven wins would be real movement.",t:"START OVER"};
   },
   isTitle(result){ return /STANLEY CUP CHAMPIONS/i.test(result) },
   firstTitle:"First championship of your tenure.",

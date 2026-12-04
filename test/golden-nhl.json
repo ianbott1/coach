@@ -1,5 +1,5 @@
 {
- "fp": "8e7bd9028215ac4e",
+ "fp": "16749474a76f76fe",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -765,6 +765,11 @@
    "fp": "8e7bd9028215ac4e",
    "from": "7e545f8c8ef8303b",
    "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
+  },
+  {
+   "fp": "16749474a76f76fe",
+   "from": "8e7bd9028215ac4e",
+   "note": "round 137 Tier 1: the injury line reads \"out for the season\" wherever an absence runs past the season's end, the objective sentence names the target itself rather than a stretch figure, and the board names no result while the field is undrawn. Screens only: universe, games, post, champion, rec, poll and history identical to the published build at engines 41 to 44"
   }
  ],
  "result": {
@@ -779,7 +784,7 @@
     "heis": "3dc0750b4ab31def",
     "history": "ee8938dd59e441d6",
     "universe": "24c3a683c84cad22",
-    "screens": "653bcc3739057b3f"
+    "screens": "6c662da3c67b67a7"
    },
    {
     "year": 2027,
@@ -791,7 +796,7 @@
     "heis": "cd839f7b90beb34b",
     "history": "b237279241f7204c",
     "universe": "ba7617a3546f7f06",
-    "screens": "53cd08b975dc54aa"
+    "screens": "086ba0953382db29"
    }
   ],
   "Edmonton#777": [
@@ -805,7 +810,7 @@
     "heis": "472f75d66a9679ae",
     "history": "0cf8089053bee851",
     "universe": "a6d630074a12ddd2",
-    "screens": "2ee50d19a90b258c"
+    "screens": "2bacefadad71f0fb"
    },
    {
     "year": 2027,
@@ -817,7 +822,7 @@
     "heis": "04629d5023b75736",
     "history": "7c9783bf31975ce7",
     "universe": "7f435ddcb2cdca2b",
-    "screens": "a917adc97a1332a5"
+    "screens": "308658705f78fd7b"
    }
   ],
   "schedules#60": [

@@ -21,6 +21,15 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   never publish, without his go-ahead.
 - Test runs are capped at eight processes and two browser tests: `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`,
   unless Ian says otherwise. Targeted runs in parallel stay inside the same cap (xargs -P 6 or fewer).
+  Frame-counting browser tests must run alone, not inside a parallel batch. `test/hk-ot.js` counts the men drawn in
+  each animation frame and allows two frames where the label has turned to OT and the rink has not. Run beside three
+  other node tests it reported `{"8":435,"11":1668}` and MISMATCH, which reads exactly like a regression in the
+  overtime drawing; run alone on the same build it reports `{"8":435}` and MATCH. The 435 three-on-three frames are
+  identical both times, so the extra 1668 were a starved render loop, not the game. A false finding of this shape
+  cost half an hour in round 137. Check a browser test's failure by re-running it alone before believing it.
+  Count the processes a parallel flag really starts: `tools/fp-dump.sh` with `JOBS=n` runs n shells each with a
+  node child, about 2n processes, so `JOBS=4` is the cap and JOBS=6 (round 137) ran 13. The same goes for an
+  `xargs -P n` over `sh -c`.
 - Tester reports and feedback live in docs/, one file per round, and get triaged into docs/FEEDBACK-<date>.md: ordered
   by what to build first, in tiers, each item naming who raised it.
 - One line to Ian after each piece, saying what landed. When he asks for status, give a plain one: done, in progress,
@@ -54,7 +63,10 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   measured and meant.
 
 ## Build and check
-- `python3 build.py <lg>` (lg: nfl, cfb, nba, ncaab, nhl, epl, mlb); no argument builds all seven.
+- `python3 build.py <lg>` (lg: nfl, cfb, nba, ncaab, nhl, epl, mlb). No argument builds **cfb only**, not all
+  seven: this note said otherwise until round 137, and a measurement ran against a stale page because of it.
+  Build each sport you touched, or `build.py site` for all seven. After a build, check the page's mtime moved
+  before measuring: a stale page parse-checks and tests clean, and silently answers for the old code.
 - After every build, parse-check the output: a comment has swallowed code three times (much of the code sits on long
   single lines, so a `//` comment added mid-line comments out the rest; use `/* */` there). Extract each page's
   `<script>` and run `node --check` on it; `node --check` any test you edit.

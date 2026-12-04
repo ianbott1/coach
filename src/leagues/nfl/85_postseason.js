@@ -114,6 +114,12 @@ extendSeason({
       ["div","Lost in the divisional round"],["wc","Lost in the wild card round"]]
       .find(([r])=>this.rounds[r].some(g=>g.loser===my));
     if(lost)return lost[1];
+    /* round 137: the field is not drawn until the first playoff step is over, so "Missed the playoffs" here is a
+       false claim about a settled thing. A 12-5 team read it for the whole wild card round and the board graded it
+       A- instead of A; an 11-6 team read B- instead of B (Muse, round 136). Nothing is settled yet, so say nothing,
+       which is what basketball has done since round 15. seasonGrade adds no result term for "", so the grade is the
+       wins alone until the bracket exists. */
+    if(!this.field||!this.field.length)return "";
     if(this.seeds[my])return "Made the playoffs";
     return this.rec[my][0]>this.rec[my][1]?"Missed the playoffs":"Losing season";
   },
