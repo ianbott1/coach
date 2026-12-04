@@ -30,6 +30,12 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   that, stop and tell Ian to switch the main model to Fable.
 
 ## Engines: old careers never change
+- What that rule does and does not mean, measured (`tools/_engmove.js`): a season already in progress plays on the
+  career's own engine, and then `src/core/99_app.js:1503` sets `U.engV=ENGINE_NOW` when the summer is committed, so
+  the career adopts the build's engine from its next season on. A career made on 44 and opened by a 45 build reads
+  engV 44, and engV 45 after its summer. So the rule protects a season, not a career: a replay of a past season is
+  identical, and a career that keeps playing moves forward. A season's history entry does not record the engine it
+  was played on, so a save tells you the engine of the season in progress and nothing about the ones behind it.
 - Every save carries its engine (`u.engV`); `ENGINE_NOW` (core `20_engine.js`) is what new careers get. New behaviour is
   gated on the engine (e.g. `scV43()`, `bbV43()`, `hkV43()`, `bsV43()`; `ENGINE_V>=43` in drawing code).
 - After any change, prove the older engines are identical: `ENGINE_NOW=<n> node test/golden.js dist/<file>.html --fast

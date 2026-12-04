@@ -18,8 +18,21 @@ Merged to main and live from 2026-12-04. Pages built `fd1a083`; the seven pages 
 | Soccer Coach | soccer-coach.html | 58272b6 |
 | Pro Baseball Coach | baseball-coach-pro.html | c78f988 |
 
-**Their careers are engine 44.** `ENGINE_NOW` was 44 for this release, and a save carries the engine it was created
-on, so a career started during this test round stays on 44 whatever ships afterwards.
+**Their careers start on engine 44, and they do not stay there.** `ENGINE_NOW` was 44 for this release. A save does
+carry an engine, but `src/core/99_app.js:1503` sets `U.engV=ENGINE_NOW` every time a summer is committed, so a career
+adopts whatever engine the build has from its next season on. Measured, not read (`tools/_engmove.js`):
+
+    made on a 44 build:                  engV 44
+    after playing that season:           engV 44
+    opened by a 45 build:                engV 44   (the season in progress keeps its engine)
+    after its summer on the 45 build:    engV 45
+    the same save, summer on a 44 build: engV 44
+
+So the only thing insulated is the season a tester is currently in. Nothing we ship can be kept out of their career
+past its next summer, whether it is gated on an engine or not. A gate buys one season, not the round.
+
+A second gap worth knowing: a season's history entry does not record the engine it was played on, so a save tells
+you the career's engine now and not what any past season ran under.
 
 ## What that means when the feedback comes in
 
@@ -36,8 +49,8 @@ the published one in every fingerprint field, `screens` included, plus the drawi
 
 For each report:
 
-1. Ask which career, and get the `.coach` backup if anything is unclear. The engine in it decides what they were
-   playing, whatever stamp the page showed.
+1. Ask which career, when they started it, and how many seasons they have played. The `.coach` backup gives the
+   career's engine now, which is the engine of the season they are in, not of the seasons behind them.
 2. If the report is about something fixed behind an engine gate above 44, it is expected: their career cannot have
    the fix. Confirm it is fixed for new careers rather than treating it as live.
 3. Do not close a report by reproducing it on a fresh career. A fresh career runs on whatever `ENGINE_NOW` has
