@@ -4,7 +4,7 @@
 const {chromium}=require('playwright'), path=require('path');
 let bad=0; (async()=>{ const b=await chromium.launch();
  for(const [f,t] of [['football-coach-pro.html','Green Bay'],['basketball-coach-pro.html','Orlando'],['soccer-coach.html','Southampton']]){
- const ctx=await b.newContext(); const p=await ctx.newPage(); const url='file://'+path.join(process.argv[2]||path.join(__dirname,'..','dist'),f);
+ const ctx=await b.newContext(); const p=await ctx.newPage(); const url='file://'+path.resolve(process.argv[2]||path.join(__dirname,'..','dist'),f);
  await p.goto(url); await p.waitForTimeout(400); await p.click('#qstart'); await p.waitForTimeout(900);
  const nums=()=>p.evaluate(()=>{ const t=S.myTeam,o={}; SEA.roster[t].forEach((q,i)=>{ if(q)o[q.n]=shirtNo(t,i) }); return o });
  const ord=()=>p.evaluate(()=>SEA.roster[S.myTeam].slice(0,POS.length).map(q=>q&&q.n).join(','));const n0=await nums();

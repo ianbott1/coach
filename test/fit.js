@@ -9,7 +9,7 @@ const DIST=process.env.DIST||path.join(__dirname,'..','dist');
   const row=[]; let ok=true;
   for(const vp of [{width:1280,height:800},{width:1366,height:650},{width:1280,height:680},{width:1440,height:900},{width:1920,height:1080},'iPhone 13']){
    const ctx=await b.newContext(typeof vp==='string'?devices[vp]:{viewport:vp}); const pg=await ctx.newPage(); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
-   await pg.goto('file://'+path.join(DIST,f)); await pg.waitForTimeout(200);
+   await pg.goto('file://'+path.resolve(DIST,f)); await pg.waitForTimeout(200);
    await pg.evaluate(t=>{ try{localStorage.setItem('coach-guide-seen','{"__off":1}')}catch(e){} newDynasty(t,5,'T'); S.title=false; S.guide=false; S.highlights='full'; S.watchSpeed='fast'; render() },team);
    for(let k=0;k<6;k++){ await pg.evaluate(()=>doAdvance()); await pg.waitForTimeout(200); if(await pg.evaluate(()=>!!live&&!live.done))break }
    // through the first stretches and the calls between them (the win-chance bar arrives after the first and pushes the field down)

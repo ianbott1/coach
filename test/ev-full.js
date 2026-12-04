@@ -7,7 +7,7 @@ const DIST=process.env.DIST||path.join(__dirname,'..','dist');
 (async()=>{ const b=await chromium.launch(); let bad=0;
  for(const [f,team] of (process.env.EVONLY?[[process.env.EVFILE||'soccer-coach.html',process.env.EVONLY]]:[['soccer-coach.html','Arsenal'],['hockey-coach-pro.html','Vegas']])){
   const pg=await b.newPage({viewport:{width:1280,height:800}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
-  await pg.goto('file://'+path.join(DIST,f)); await pg.waitForTimeout(300);
+  await pg.goto('file://'+path.resolve(DIST,f)); await pg.waitForTimeout(300);
   await pg.evaluate(t=>{ try{localStorage.setItem('coach-guide-seen','{"__off":1}')}catch(e){} newDynasty(t,5,'T'); S.title=false; S.guide=false; S.highlights='full'; S.watchSpeed='rapid'; render() },team);
   for(let k=0;k<6;k++){ await pg.evaluate(()=>doAdvance()); await pg.waitForTimeout(200); if(await pg.evaluate(()=>!!live&&!live.done))break }
   const r=await pg.evaluate(()=>new Promise(res=>{ const o={played:0,down:0,jump:0,goals:0,atMinute:0,offMinute:[],ex:[],lab:0,labBad:null}; let lastPb=null, prev=null, endOf=null;

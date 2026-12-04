@@ -7,7 +7,7 @@ const {chromium}=require('playwright'), path=require('path');
 const DIST=process.argv[2]||path.join(__dirname,'..','dist');
 const G=[['soccer-coach.html','Arsenal'],['hockey-coach-pro.html','Winnipeg'],['basketball-coach-pro.html','Orlando'],['basketball-coach.html','Duke'],['baseball-coach-pro.html','Houston'],['football-coach-pro.html','San Francisco']];
 (async()=>{ const b=await chromium.launch(); let bad=0;
- for(const [f,t] of G){ const p=await (await b.newContext({viewport:{width:1280,height:800}})).newPage(); await p.goto('file://'+path.join(DIST,f)); await p.waitForTimeout(300);
+ for(const [f,t] of G){ const p=await (await b.newContext({viewport:{width:1280,height:800}})).newPage(); await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(300);
   await p.evaluate(t=>{ newDynasty(t,7,'T'); S.title=false; S.guide=false; S.highlights='full'; S.watchSpeed='rapid'; render() },t);
   for(let k=0;k<6;k++){ if(await p.evaluate(()=>!!live))break; await p.evaluate(()=>doAdvance()); await p.waitForTimeout(300) }
   let n=0, ahead=0, off=0; const ex=[]; const seen=new Set();

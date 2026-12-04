@@ -6,7 +6,7 @@
 const {chromium}=require('playwright'), path=require('path');
 const DIST=process.argv[2]||path.join(__dirname,'..','dist');
 (async()=>{ const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1000,height:700}});
-  await p.goto('file://'+path.join(DIST,'hockey-coach-pro.html')); await p.waitForTimeout(300);
+  await p.goto('file://'+path.resolve(DIST,'hockey-coach-pro.html')); await p.waitForTimeout(300);
   const R=await p.evaluate(()=>{ newDynasty('Florida',7,'T'); S.title=false; S.guide=false; S.highlights='full'; render(); for(let k=0;k<3&&!live;k++)doAdvance();
     let n=0; while(live&&!live.done&&n++<5000){ if(live.ask){ answerLive(live.ask.dp.opts[0][0]); continue } liveTick() }
     const c=document.createElement('canvas'); c.width=1000; c.height=620; const x=c.getContext('2d'); live.done=false; const out={joins:0,far:0,max:0,open:0,big:0,backs:0,bfar:0,bmax:0};

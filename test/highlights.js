@@ -7,7 +7,7 @@ const GAMES=[['soccer-coach.html','Wrexham'],['hockey-coach-pro.html','Winnipeg'
 (async()=>{ const b=await chromium.launch();
  const only=process.argv[2]; for(const [f,team] of GAMES.filter(x=>!only||x[0].indexOf(only)===0)){ const res={};
   for(const mode of ['key','off']){ const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-    await p.goto('file://'+path.join(__dirname,'..','dist',f)); await p.waitForTimeout(400);
+    await p.goto('file://'+path.resolve(__dirname,'..','dist',f)); await p.waitForTimeout(400);
     await p.evaluate(([t,m])=>{ newDynasty(t,7,'T'); S.title=false; S.guide=false; S.watchSpeed='rapid'; S.highlights=m; window.__clips=0; window.__waits=[];
       const hs=hlStart; hlStart=function(c){ window.__clips++; return hs(c) };
       const st=window.setTimeout; window.setTimeout=function(fn,ms){ if(fn===liveTick)window.__waits.push(ms); return st(fn,ms) }; render() },[team,mode]);

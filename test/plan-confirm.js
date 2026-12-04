@@ -8,7 +8,7 @@ let bad=0; const ok=(c,m)=>{ if(!c){bad++; console.log('  FAIL '+m)} };
 (async()=>{ const b=await chromium.launch();
  for(const [w,h] of [[1280,800],[390,844]]) for(const [f,t] of [['basketball-coach.html','Minnesota'],['hockey-coach-pro.html','Florida'],['soccer-coach.html','Southampton'],['football-coach-pro.html','Green Bay']]){
   const p=await (await b.newContext({viewport:{width:w,height:h},hasTouch:w<500})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('file://'+path.join(DIST,f)); await p.waitForTimeout(300);
+  await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(300);
   await p.evaluate(t=>{ newDynasty(t,7,'T'); S.title=false; S.guide=false; S.watchSpeed='slow'; render() },t);
   for(let k=0;k<8;k++){ if(await p.evaluate(()=>!!live))break; await p.evaluate(()=>doAdvance()); await p.waitForTimeout(300) }
   const pause=()=>p.evaluate(()=>{ if(live.ask)answerLive(live.ask.dp.opts[0][0]); live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} render() });

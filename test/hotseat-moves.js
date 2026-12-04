@@ -4,7 +4,7 @@
    lost (his strength came back 19 elo off) and trades were off in a shared seat.
      node test/hotseat-moves.js     last line: MATCH or MISMATCH */
 const {chromium}=require('playwright'),path=require('path');(async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+path.join(process.env.DIST||path.join(__dirname,'..','dist'),'basketball-coach-pro.html'));await p.waitForTimeout(300);
+await p.goto('file://'+path.resolve(process.env.DIST||path.join(__dirname,'..','dist'),'basketball-coach-pro.html'));await p.waitForTimeout(300);
 const r=await p.evaluate(()=>{const A='Boston',B='New York';newDynasty(A,99,'A',[{team:A,name:'A'},{team:B,name:'B'}]);S.title=false;S.guide=false;
   const step=()=>{doAdvance();let g=0;while(live&&!live.done&&g++<8000){live.ask?answerLive(live.ask.dp.opts[0][0]):liveTick()}};
   const did={}, log=[]; let n=0; const FO=()=>!!(LEAGUE.trade.on&&LEAGUE.trade.on());

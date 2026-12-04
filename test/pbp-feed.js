@@ -6,7 +6,7 @@ const {chromium}=require('playwright'), path=require('path');
 const DIST=process.argv[2]||path.join(__dirname,'..','dist');
 const G=[['soccer-coach.html','Arsenal'],['hockey-coach-pro.html','Boston'],['basketball-coach-pro.html','Orlando'],['basketball-coach.html','Duke'],['baseball-coach-pro.html','Seattle'],['football-coach-pro.html','Kansas City'],['football-coach.html','Alabama']];
 (async()=>{ const b=await chromium.launch(); let bad=0;
- for(const [f,team] of G){ const p=await b.newPage({viewport:{width:1100,height:800}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); await p.goto('file://'+path.join(DIST,f)); await p.waitForTimeout(300);
+ for(const [f,team] of G){ const p=await b.newPage({viewport:{width:1100,height:800}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(300);
   const R=await p.evaluate(async(t)=>{ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     try{ newDynasty(t,5,'T') }catch(e){ return {err:'newDynasty '+e.message} } S.title=false; S.guide=false; S.highlights='full'; S.watchSpeed='normal'; render();
     for(let k=0;k<8&&!live;k++)doAdvance(); if(!live)return {err:'no live game'};

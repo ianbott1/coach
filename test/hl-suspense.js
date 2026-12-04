@@ -4,7 +4,7 @@
      node test/hl-suspense.js      last line: MATCH or MISMATCH */
 const {chromium}=require('playwright'), path=require('path');
 (async()=>{ const b=await chromium.launch(), p=await b.newPage({viewport:{width:420,height:900}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('file://'+path.join(__dirname,'..','dist','soccer-coach.html')); await p.waitForTimeout(500);
+  await p.goto('file://'+path.resolve(__dirname,'..','dist','soccer-coach.html')); await p.waitForTimeout(500);
   await p.evaluate(()=>{ newDynasty('Arsenal',3,'T'); S.watchMode='always'; S.watchSpeed='fast'; S.highlights='key'; S.guide=false; for(let i=0;i<8&&!live;i++)doAdvance(); render() });
   const read=()=>p.evaluate(()=>{ if(!live)return {nolive:1}; if(live.ask){ answerLive(live.ask.dp.opts[0][0]); return {ask:1} }
     const txt=(document.getElementById('app')||{}).innerText||'', g=live.g, m=txt.indexOf(g.home), h=txt.slice(m).match(/\n\s*(\d+)\s*\n[\s\S]*?\n\s*(\d+)\s*\n/);

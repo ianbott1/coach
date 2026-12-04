@@ -12,7 +12,7 @@ const DIST=process.env.DIST||path.join(__dirname,'..','dist');
  // the last game goes for it on every fourth down it's asked about, for the calls' lead-ups and the made fourth downs
  for(const [f,team,skipAt,goAll] of [['football-coach-pro.html','Denver',0],['football-coach.html','Alabama',0],['football-coach-pro.html','Seattle',6],['football-coach.html','Clemson',0,1]]){
   const pg=await b.newPage({viewport:{width:1280,height:800}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
-  await pg.goto('file://'+path.join(DIST,f)); await pg.waitForTimeout(300);
+  await pg.goto('file://'+path.resolve(DIST,f)); await pg.waitForTimeout(300);
   await pg.evaluate(t=>{ try{localStorage.setItem('coach-guide-seen','{"__off":1}')}catch(e){} newDynasty(t,5,'T'); S.title=false; S.guide=false; S.highlights='full'; S.watchSpeed='rapid'; render() },team);
   for(let k=0;k<5;k++){ await pg.evaluate(()=>doAdvance()); await pg.waitForTimeout(200); if(await pg.evaluate(()=>!!live))break }
   const r=await pg.evaluate(([skipAt,goAll])=>new Promise(res=>{ const out={drivesClips:0,down:0,skipped:null,samples:0,started:[],clipsOf:{}}; let prev=null, skipN=null;

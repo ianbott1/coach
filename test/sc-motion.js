@@ -11,7 +11,7 @@ const CFG={soccer:{file:'soccer-coach.html',team:'Southampton',W:105,H:68,n:11,n
 const TEAMS=SP==='soccer'?['Southampton','Burnley','Arsenal']:['Florida','Vegas','Boston','Toronto','Edmonton','Colorado','Dallas','NY Rangers'];   /* round 136: eight hockey clubs (three sat on the bar by their games: the published build 11.7%, engine 44's games 12.1%; over eight, engine 43 11.3%, 44 11.4%) */   // (hockey too, round 132: one match read 11.1% on 42, 12.1% on 43's names)
 (async()=>{ const b=await chromium.launch(); const held=[]; let okAll=true;
  for(const team of TEAMS){ CFG.team=team; const p=await (await b.newContext({viewport:{width:900,height:700}})).newPage();
-  await p.goto('file://'+path.join(DIST,CFG.file)); await p.waitForTimeout(300);
+  await p.goto('file://'+path.resolve(DIST,CFG.file)); await p.waitForTimeout(300);
   const R=await p.evaluate((C)=>{ newDynasty(C.team,7,'T'); S.title=false; S.guide=false; render(); for(let k=0;k<3&&!live;k++)doAdvance();
     let n=0; while(live&&!live.done&&n++<5000){ if(live.ask){ answerLive(live.ask.dp.opts[0][0]); continue } liveTick() }
     if(!live)return null; const c=document.createElement('canvas'); c.width=900; c.height=560; const x=c.getContext('2d');

@@ -4,7 +4,7 @@
    runs add up to it.   node test/bs-call-hold.js    last line: MATCH or MISMATCH */
 const {chromium}=require('playwright'); const path=require('path');
 (async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:390,height:844}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
- await pg.goto('file://'+path.join(process.env.DIST||path.join(__dirname,'..','dist'),'baseball-coach-pro.html')); await pg.waitForTimeout(300);
+ await pg.goto('file://'+path.resolve(process.env.DIST||path.join(__dirname,'..','dist'),'baseball-coach-pro.html')); await pg.waitForTimeout(300);
  await pg.evaluate(()=>{ try{localStorage.setItem('coach-guide-seen','{"__off":1}')}catch(e){} newDynasty('Seattle',5,'T'); S.title=false; S.guide=false; S.highlights='key'; S.watchSpeed='rapid'; render() });
  let calls=0, mid=0, back=0, held=0; const ex=[];
  const shown=()=>pg.evaluate(()=>{ const r=[...document.querySelectorAll('.linescore tr')].slice(1).map(tr=>+((tr.querySelector('td.b')||{}).textContent||0)); return {a:r[0],h:r[1],hold:!!live.hold} });   // what the page shows: the line score's R

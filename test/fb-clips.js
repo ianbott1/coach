@@ -7,7 +7,7 @@ const {chromium}=require('playwright'), path=require('path');
 const DIR=process.env.DIST||path.join(__dirname,'..','dist'); let bad=0; const ok=(c,m)=>{ console.log((c?'  ok   ':'  FAIL ')+m); if(!c)bad++ };
 (async()=>{ const b=await chromium.launch();
   for(const [f,team] of [['football-coach.html','Alabama'],['football-coach-pro.html','Kansas City']]){
-    const p=await b.newPage(), errs=[]; p.on('pageerror',e=>errs.push(e.message)); await p.goto('file://'+path.join(DIR,f)); await p.waitForTimeout(400);
+    const p=await b.newPage(), errs=[]; p.on('pageerror',e=>errs.push(e.message)); await p.goto('file://'+path.resolve(DIR,f)); await p.waitForTimeout(400);
     const r=await p.evaluate(([team])=>{ newDynasty(team,5,'T'); S.title=false; S.guide=false;
       for(let w=0;w<8;w++){ doAdvance(); let n=0; while(live&&!live.done&&n++<6000){ live.ask?answerLive(live.ask.dp.opts[n%2?0:1][0]):liveTick() } if(live&&live.done&&typeof finishLive==='function')finishLive() }
       const o={picks:0,picksOk:0,conv:0,convClip:0,td:0,tdChased:0,punts:0,puntsOk:0,puntClips:0};

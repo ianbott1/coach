@@ -11,7 +11,7 @@ const pick=process.argv.slice(2).map(f=>f.endsWith('.html')?f:f+'.html').filter(
 (async()=>{ const b=await chromium.launch(); let bad=0, n=0;
   for(const [f,days] of Object.entries(GAMES)){ if(pick.length&&pick.indexOf(f)<0)continue;
     const ctx=await b.newContext(), p=await ctx.newPage(), errs=[]; p.on('pageerror',e=>errs.push(e.message));
-    await p.goto('file://'+path.join(__dirname,'..','dist',f)); await p.waitForTimeout(500);
+    await p.goto('file://'+path.resolve(__dirname,'..','dist',f)); await p.waitForTimeout(500);
     if(process.env.RB_TEAM){ await p.evaluate(([t,sd])=>{ newDynasty(t,+sd,'T'); save(); render() },[process.env.RB_TEAM,process.env.RB_SEED||1]) }   // a fixed career, to chase one down
     else await p.click('#qstart');
     await p.waitForTimeout(800);

@@ -789,6 +789,17 @@ docs/FEEDBACK-2026-12-03.md, and about 20 attributes for every position group (I
   DIST made file:// an invalid URL so phone-shots died on its first page while 28 shots from an earlier run sat in the
   folder and counted like a pass (paths are resolved now, and the release procedure says to clear the folder and read
   the run's last line).
+- The same hole, swept: `file://` plus a relative path is an invalid URL, so a browser test given a relative dist died
+  on its first `goto`. Measured before the fix by running each one the way its own dist gets in (env DIST or argv) with
+  `dist`: 48 of 48 died with net::ERR_INVALID_URL. Every `file://` in test/ and tools/ now resolves the path
+  (`path.resolve` for `path.join`, 76 sites in 62 files, nothing else in the diff), and the same run after reads 0 of
+  48 dying. Not "about 60": 62 files hold a `file://`, and the hole was in 48 of them. The invariant to keep is
+  `grep -rn "'file://'+path.join(" test/ tools/` returning nothing.
+- Still open, the other half of that hole. Twelve browser tests build their path from `__dirname` and ignore DIST
+  altogether, so they always test dist/ whatever you pass, and a release-time hand-run against the root build reads
+  the wrong build without saying so: backup-reach, bb-moveup, card-honest, fb-header, highlights, hk-moveup,
+  hl-suspense, kept-plan-play, reload-browser, storage-full, team-page, probes/r111-pace. A crash is honest; this is
+  not. Left alone because making them honour DIST changes which build they test, which is Ian's call.
 
 Round 131: the full match's pace; basketball names on every possession (engine 43, branch e42).
 - Soccer's full match held men back in 13-17% of frames on most clubs' matches (engine 42 too). Broken down by kind

@@ -7,7 +7,7 @@ const {chromium}=require('playwright'), path=require('path');
 const files=process.argv[2]?[process.argv[2]]:['football-coach.html','football-coach-pro.html'];
 (async()=>{ const b=await chromium.launch(); let bad=0;
   for(const f of files){ const p=await b.newPage({viewport:{width:1600,height:1000}}), errs=[]; p.on('pageerror',e=>errs.push(e.message));
-    await p.goto('file://'+path.join(__dirname,'..','dist',f)); await p.waitForTimeout(500);
+    await p.goto('file://'+path.resolve(__dirname,'..','dist',f)); await p.waitForTimeout(500);
     await p.evaluate(()=>{ newDynasty(LEAGUE.id==='cfb'?'Pittsburgh':'Denver',189324,'T'); S.title=false; S.watchMode='always'; S.highlights='full'; S.watchSpeed='veryfast'; save(); render(); doAdvance() });
     let n=0,bh=0,nc=0,bf=0,past=0; const ex=[];
     for(let i=0;i<150;i++){ await p.waitForTimeout(700);

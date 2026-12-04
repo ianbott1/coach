@@ -5,7 +5,7 @@
 const {chromium}=require('playwright'), path=require('path'); const LG=process.argv[2]||'nba', FILE=LG==='ncaab'?'basketball-coach.html':'basketball-coach-pro.html';
 let bad=0; const ok=(c,m)=>{ console.log((c?'  ok   ':'  FAIL ')+m); if(!c)bad++ };
 (async()=>{ const b=await chromium.launch(), ctx=await b.newContext(), p=await ctx.newPage(), errs=[]; p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('file://'+path.join(__dirname,'..','dist',FILE)); await p.waitForTimeout(600);
+  await p.goto('file://'+path.resolve(__dirname,'..','dist',FILE)); await p.waitForTimeout(600);
   await p.evaluate(()=>{ newDynasty(NAMES[3],5,'T'); S.title=false; S.guide=false; save(); view="team"; render() }); await p.waitForTimeout(500);
   await p.click('text=ROSTER'); await p.waitForTimeout(400);
   const before=await p.evaluate(()=>({c2:SEA.roster[S.myTeam][5].n, c3:SEA.roster[S.myTeam][10].n}));

@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),path=require('path');
 const G=[['football-coach.html','Alabama'],['football-coach-pro.html','Kansas City'],['basketball-coach.html','Duke'],['basketball-coach-pro.html','Boston'],['hockey-coach-pro.html','Boston'],['soccer-coach.html','Arsenal'],['baseball-coach-pro.html','Seattle']];
 (async()=>{const b=await chromium.launch();let bad=0;
 for(const [f,t] of G){const p=await b.newPage({viewport:{width:1265,height:900}}),errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+path.join(process.env.DIST||path.join(__dirname,'..','dist'),f));await p.waitForTimeout(400);
+await p.goto('file://'+path.resolve(process.env.DIST||path.join(__dirname,'..','dist'),f));await p.waitForTimeout(400);
 await p.evaluate(([t])=>{newDynasty(t,5,'T');S.title=false;S.guide=false;for(let i=0;i<6;i++)SEA.advance();view='team';teamTab='roster';render()},[t]);
 const ths=await p.$$('[data-rsort]'); if(!ths.length){console.log(f,'NO TABLE',errs);bad++;await p.close();continue}
 // sort by the 3rd column of the first table (first stat), by click; then flip with Enter

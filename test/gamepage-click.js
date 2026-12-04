@@ -11,7 +11,7 @@ const only=process.argv[2]; let bad=0; const ok=(c,m)=>{ console.log((c?'  ok   
 async function played(b,f,team,phone){
   const p=await (await b.newContext(phone?{viewport:{width:390,height:844},hasTouch:true,isMobile:true}:{viewport:{width:1265,height:900}})).newPage(), errs=[];
   p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('file://'+path.join(DIR,f)); await p.waitForTimeout(400);
+  await p.goto('file://'+path.resolve(DIR,f)); await p.waitForTimeout(400);
   await p.evaluate(([t])=>{ newDynasty(t,5,'T'); S.title=false; S.guide=false; S.highlights='full'; render() },[team]);
   // two of your games played (sim), so the week's round-up and Scores hold played games
   await p.evaluate(()=>{ let n=0; while(n++<40&&SEA.weeks.length<2){ doAdvance(); let g=0; while(live&&!live.done&&g++<6000){ if(live.ask)answerLive(live.ask.dp.opts[0][0]); else liveTick() } if(live&&live.done&&typeof finishLive==='function')finishLive() } view='scores'; scoreWk=null; gameSel=null; render() });

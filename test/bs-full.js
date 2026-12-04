@@ -6,7 +6,7 @@ const {chromium}=require('playwright'); const path=require('path');
 const DIST=process.env.DIST||path.join(__dirname,'..','dist');
 (async()=>{ const b=await chromium.launch(); let bad=0, T={inn:0,calls:0,mid:0,resumed:0,down:0,jump:0,callOff:0,games:0}; const ex=[]; const errs=[];
  const pg=await b.newPage({viewport:{width:1280,height:800}}); pg.on('pageerror',e=>errs.push(e.message));
- await pg.goto('file://'+path.join(DIST,'baseball-coach-pro.html')); await pg.waitForTimeout(300);
+ await pg.goto('file://'+path.resolve(DIST,'baseball-coach-pro.html')); await pg.waitForTimeout(300);
  await pg.evaluate(()=>{ try{localStorage.setItem('coach-guide-seen','{"__off":1}')}catch(e){} newDynasty('Seattle',5,'T'); S.title=false; S.guide=false; S.highlights='full'; S.watchSpeed='rapid'; render() });
  for(let g=0;g<3;g++){
   for(let k=0;k<5;k++){ await pg.evaluate(()=>doAdvance()); await pg.waitForTimeout(200); if(await pg.evaluate(()=>!!live&&!live.done))break }

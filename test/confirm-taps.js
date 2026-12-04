@@ -21,7 +21,7 @@ const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(
   for(const f of ['hockey-coach-pro.html','football-coach.html','soccer-coach.html']){
     const ctx=await b.newContext({viewport:{width:1280,height:900}}); const p=await ctx.newPage();
     const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.dismiss());
-    const url='file://'+path.join(DIST,f);
+    const url='file://'+path.resolve(DIST,f);
     await p.goto(url); await p.waitForTimeout(600);
     await p.click('#qstart'); await p.waitForTimeout(800);
     const k0=await keys(p); ok(k0.length>0,`${f}: quick start saved nothing`);
@@ -68,7 +68,7 @@ const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(
   }
   // a save that won't open is never shown as empty, and the last career opened can be brought back
   // (Muse: two careers gone from slots that read Empty)
-  { const ctx=await b.newContext({viewport:{width:390,height:844}}); const url='file://'+path.join(DIST,'hockey-coach-pro.html');
+  { const ctx=await b.newContext({viewport:{width:390,height:844}}); const url='file://'+path.resolve(DIST,'hockey-coach-pro.html');
     const p=await ctx.newPage(); p.on('dialog',d=>d.dismiss()); await p.goto(url); await p.waitForTimeout(600); await p.click('#qstart'); await p.waitForTimeout(900);
     await p.goto(url); await p.waitForTimeout(800); await p.click('[data-slot="1"]'); await p.waitForTimeout(1200);   // open it: a copy is kept
     const key=await p.evaluate(()=>KEYFOR(1)), team=await p.evaluate(()=>S.myTeam);
@@ -84,7 +84,7 @@ const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(
     await ctx.close(); }
   // two tabs on one career: the one left behind stops saving instead of wiping the newer progress
   // (it wiped six games: Muse's "ghost" careers and lagging title summaries)
-  for(const db of [false,true]){ const ctx=db?await ncx({viewport:{width:390,height:844}}):await b.newContext({viewport:{width:390,height:844}}); const url='file://'+path.join(DIST,'basketball-coach-pro.html');
+  for(const db of [false,true]){ const ctx=db?await ncx({viewport:{width:390,height:844}}):await b.newContext({viewport:{width:390,height:844}}); const url='file://'+path.resolve(DIST,'basketball-coach-pro.html');
     const A=await ctx.newPage(); A.on('dialog',d=>d.dismiss()); await A.goto(url); await A.waitForTimeout(600); await A.click('#qstart'); await A.waitForTimeout(900);
     const B=await ctx.newPage(); await B.goto(url); await B.waitForTimeout(800); await B.click('[data-slot="1"]'); await B.waitForTimeout(1200);
     for(let i=0;i<6;i++)await B.evaluate(()=>simAdvance()); await B.waitForTimeout(400);
@@ -100,7 +100,7 @@ const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(
   for(const f of ['football-coach.html','football-coach-pro.html','basketball-coach.html','basketball-coach-pro.html','hockey-coach-pro.html','soccer-coach.html']){
     const ctx=await b.newContext({viewport:{width:1280,height:900}}); const p=await ctx.newPage(); p.on('dialog',d=>d.dismiss());
     const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-    const url='file://'+path.join(DIST,f); await p.goto(url); await p.waitForTimeout(600);
+    const url='file://'+path.resolve(DIST,f); await p.goto(url); await p.waitForTimeout(600);
     if(!(await p.$('#qstart'))){ ok(false,`${f}: no quick start (missing build?)`); await ctx.close(); continue }
     await p.click('#qstart'); await p.waitForTimeout(900);
     const key=await p.evaluate(()=>KEYFOR(1)), team=await p.evaluate(()=>S.myTeam);
@@ -124,7 +124,7 @@ const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(
   // and a reload replayed the season on another schedule)
   for(const f of ['basketball-coach-pro.html','hockey-coach-pro.html']){
     const ctx=await b.newContext(); const p=await ctx.newPage(); p.on('dialog',d=>d.dismiss());
-    await p.goto('file://'+path.join(DIST,f)); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
+    await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
     const r=await p.evaluate(async()=>{ S.watchMode="never"; for(let k=0;k<20;k++){ simAdvance(); await new Promise(r=>setTimeout(r,20)) }
       const one=()=>{ const u=snap(S.uStart); syncConf(u); u.userTeam=S.myTeam; u.year=u.year+1;   // a later season: not the real 2026 one
         const rng=new RNG(S.seasonSeed); SCHED_V=u.schedV||1; return JSON.stringify(LEAGUE.buildSchedule(rng,u.perceived,u.year)) };
@@ -145,7 +145,7 @@ const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(
   for(const f of ['football-coach.html','football-coach-pro.html','basketball-coach.html','basketball-coach-pro.html','hockey-coach-pro.html','soccer-coach.html']){
     const ctx=await b.newContext({viewport:{width:1280,height:900}}); const p=await ctx.newPage(); p.on('dialog',d=>d.dismiss());
     const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-    const url='file://'+path.join(DIST,f); await p.goto(url); await p.waitForTimeout(600); await p.click('#qstart'); await p.waitForTimeout(900);
+    const url='file://'+path.resolve(DIST,f); await p.goto(url); await p.waitForTimeout(600); await p.click('#qstart'); await p.waitForTimeout(900);
     await p.click('#ttl',{timeout:3000}).catch(()=>{}); await p.waitForTimeout(400); { const q=await p.$('#quitgo'); if(q)await q.click() } await p.waitForTimeout(600);
     ok(!!(await p.$('[data-slot]')),`${f}: the title button didn't reach the title screen`);
     await p.click('#thow',{timeout:3000}).catch(()=>{}); await p.waitForTimeout(300);
@@ -165,7 +165,7 @@ const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(
   }
   // a trophy the record says wasn't earned is taken back on load (Muse: Century at 64 career wins)
   { const ctx=await b.newContext(); const p=await ctx.newPage(); p.on('dialog',d=>d.dismiss());
-    const url='file://'+path.join(DIST,'hockey-coach-pro.html'); await p.goto(url); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
+    const url='file://'+path.resolve(DIST,'hockey-coach-pro.html'); await p.goto(url); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
     await p.evaluate(async()=>{ S.career.ach=Object.assign({},S.career.ach,{century:2026}); await save() });
     await p.goto(url); await p.waitForTimeout(700); await p.click('[data-slot="1"]'); await p.waitForTimeout(1500);
     ok(await p.evaluate(()=>!(S.career.ach&&S.career.ach.century)),'a Century trophy at '+(await p.evaluate(()=>careerNow(S.career).w))+' career wins survived a reload');
@@ -173,7 +173,7 @@ const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(
   // a season begun before the deterministic draw locks its schedule on the first load, and every
   // load after uses it (Muse: such a season reloaded in the offseason as 58-24, played 53-29)
   { const ctx=await b.newContext(); const p=await ctx.newPage(); p.on('dialog',d=>d.dismiss());
-    const url='file://'+path.join(DIST,'basketball-coach-pro.html'); await p.goto(url); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
+    const url='file://'+path.resolve(DIST,'basketball-coach-pro.html'); await p.goto(url); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
     await p.evaluate(async()=>{ S.watchMode="never"; for(let k=0;k<30;k++)simAdvance(); await new Promise(r=>setTimeout(r,300)); delete S.uStart.schedV; delete S.schedLock; await save() });   // as an older build saved it
     const runs=[];
     for(let k=0;k<3;k++){ await p.goto(url); await p.waitForTimeout(600); await p.click('[data-slot="1"]'); await p.waitForTimeout(1500);
@@ -184,14 +184,14 @@ const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(
   // zoomed to 200% and 300% (a 1280x900 window: 640x450 and 427x300), Play is on screen and the bar
   // takes under a fifth of it (Grokbot: below the whole schedule, or half the view)
   for(const [w,h] of [[640,450],[427,300]]){ const ctx=await b.newContext({viewport:{width:w,height:h}}); const p=await ctx.newPage(); p.on('dialog',d=>d.dismiss());
-    await p.goto('file://'+path.join(DIST,'football-coach.html')); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
+    await p.goto('file://'+path.resolve(DIST,'football-coach.html')); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
     const r=await p.evaluate(()=>{ const a=document.getElementById('adv'), rb=a.closest('.actionbar').getBoundingClientRect(), ra=a.getBoundingClientRect(); return {vis:ra.top>=0&&ra.bottom<=innerHeight+1, share:rb.height/innerHeight} });
     ok(r.vis&&r.share<0.2,`at ${w}x${h}: Play ${r.vis?'on screen':'off screen'}, the bar ${Math.round(100*r.share)}% of the view`);
     await ctx.close() }
   // all three slots full: "Start a new career" asks which to replace; Replace takes two taps and opens
   // the new-career screens in that slot; Cancel leaves everything (Muse: no way in with full slots)
   { const ctx=await b.newContext({viewport:{width:1280,height:900}}); const p=await ctx.newPage(); p.on('dialog',d=>d.dismiss());
-    const url='file://'+path.join(DIST,'hockey-coach-pro.html'); await p.goto(url); await p.waitForTimeout(500);
+    const url='file://'+path.resolve(DIST,'hockey-coach-pro.html'); await p.goto(url); await p.waitForTimeout(500);
     for(const n of [1,2,3]){ await p.evaluate(async n=>{ slot=n; await claimSlot(n); newDynasty(NAMES[n*3],n*7,'T'+n); await save() },n) }
     await p.goto(url); await p.waitForTimeout(800);
     const tn=await p.$('#tnew'); ok(!!tn,'all slots full: no way to start a new career');
@@ -209,7 +209,7 @@ const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(
   // (Grokbot: the final card went 54-28 to 53-29; it moved hockey by 13 wins)
   for(const f of ['basketball-coach-pro.html','hockey-coach-pro.html']){
     const ctx=await b.newContext(); const p=await ctx.newPage(); p.on('dialog',d=>d.dismiss());
-    const url='file://'+path.join(DIST,f); await p.goto(url); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
+    const url='file://'+path.resolve(DIST,f); await p.goto(url); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
     const before=await p.evaluate(async()=>{ S.watchMode="never"; let g=0; while(SEA.phase!=="done"&&g++<400)simAdvance();
       await new Promise(r=>setTimeout(r,300)); const rec=recStr(S.myTeam); openOffseason();
       const was=S.featured; S.featured=(S.featured===3?4:3); noteChoice("f",was,S.featured); SEA.featured=S.featured; await save(); return rec });
@@ -222,7 +222,7 @@ const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(
   // reload comes back to the next pick (Node passed while every browser drew an empty class: settings read as 0)
   for(const [f,R,wk] of [['football-coach-pro.html',7,true],['basketball-coach-pro.html',2,true],['hockey-coach-pro.html',2,false]]){
     const ctx=await b.newContext({viewport:{width:390,height:844}}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.dismiss());
-    const url='file://'+path.join(DIST,f); await p.goto(url); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
+    const url='file://'+path.resolve(DIST,f); await p.goto(url); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
     const n=await p.evaluate(async()=>{ S.watchMode="never"; let g=0; while(SEA.phase!=="done"&&g++<5000)simAdvance(); await new Promise(r=>setTimeout(r,300)); openOffseason(); render(); return nflDraftClass(U,dnTeam()).list.length });
     ok(n>R*30,`${f}: draft class of ${n} in a browser`);
     // selectors, not element handles: each tap re-renders the page, and a held handle can point at the old one
@@ -247,7 +247,7 @@ const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(
   // a call ignores taps for 0.7 s after it appears: at Very fast the 25' call came up under a tap meant for the game
   // and was answered without the player choosing (Grokbot, soccer)
   { const ctx=await b.newContext({viewport:{width:390,height:844}}); const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); p.on('dialog',d=>d.dismiss());
-    const url='file://'+path.join(DIST,'soccer-coach.html'); await p.goto(url); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
+    const url='file://'+path.resolve(DIST,'soccer-coach.html'); await p.goto(url); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
     // force the next game live, then run it at Very fast until a call shows
     await p.evaluate(()=>{ S.watchMode="always"; S.watchSpeed="rapid"; doAdvance() }); let asked=false;
     for(let i=0;i<120&&!asked;i++){ await p.waitForTimeout(100); asked=await p.evaluate(()=>!!(live&&live.ask)) }

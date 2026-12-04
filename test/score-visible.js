@@ -5,7 +5,7 @@ const {chromium}=require('playwright'), path=require('path');
 const dir=process.env.DIST||path.join(__dirname,'..','dist');
 (async()=>{ const b=await chromium.launch(); let bad=0;
  for(const [w,h] of [[390,844],[1265,720]]) for(const [f,t] of [['soccer-coach.html','Arsenal'],['hockey-coach-pro.html','Winnipeg'],['basketball-coach-pro.html','Orlando'],['football-coach-pro.html','San Francisco']]){
-  const p=await (await b.newContext({viewport:{width:w,height:h}})).newPage(); await p.goto('file://'+path.join(dir,f)); await p.waitForTimeout(300);
+  const p=await (await b.newContext({viewport:{width:w,height:h}})).newPage(); await p.goto('file://'+path.resolve(dir,f)); await p.waitForTimeout(300);
   await p.evaluate(t=>{ newDynasty(t,7,'T'); S.title=false; S.guide=false; S.watchSpeed='rapid'; S.highlights='off'; render() },t);
   for(let k=0;k<6;k++){ if(await p.evaluate(()=>!!live))break; await p.evaluate(()=>doAdvance()); await p.waitForTimeout(300) }
   let calls=0, offAtCall=0, offAfter=0, disagree=0;

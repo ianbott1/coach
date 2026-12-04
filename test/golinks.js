@@ -5,7 +5,7 @@ const {chromium}=require('playwright'); const path=require('path');
 const G=[['football-coach.html','Alabama'],['football-coach-pro.html','Denver'],['basketball-coach.html','Duke'],['basketball-coach-pro.html','Orlando'],['hockey-coach-pro.html','Vegas'],['soccer-coach.html','Arsenal'],['baseball-coach-pro.html','Seattle']];
 (async()=>{ const b=await chromium.launch(); let bad=0;
  for(const [f,t] of G) for(const w of [390,1280]){ const pg=await b.newPage({viewport:{width:w,height:900}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
-  await pg.goto('file://'+path.join(process.env.DIST||path.join(__dirname,'..','dist'),f)); await pg.waitForTimeout(200);
+  await pg.goto('file://'+path.resolve(process.env.DIST||path.join(__dirname,'..','dist'),f)); await pg.waitForTimeout(200);
   await pg.evaluate(t=>{ try{localStorage.setItem('coach-guide-seen','1')}catch(e){} newDynasty(t,5,'T'); S.guide=false; render() },t);
   const keys=await pg.evaluate(()=>[...document.querySelectorAll('[data-go]')].map(e=>e.dataset.go));
   const res=[];

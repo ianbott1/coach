@@ -11,7 +11,7 @@ const pick=process.argv.slice(2).map(f=>f.endsWith('.html')?f:f+'.html');
   for(const [f,team] of Object.entries(GAMES)){ if(pick.length&&pick.indexOf(f)<0)continue;
     for(const vp of [{width:1919,height:998},{width:390,height:844}]){ n++;
       const ctx=await b.newContext({viewport:vp,acceptDownloads:true}), p=await ctx.newPage(), errs=[]; p.on('pageerror',e=>errs.push(e.message));
-      await p.goto('file://'+path.join(__dirname,'..','dist',f)); await p.waitForTimeout(500);
+      await p.goto('file://'+path.resolve(__dirname,'..','dist',f)); await p.waitForTimeout(500);
       let why='';
       try{
         await p.evaluate(t=>{ newDynasty(t,189324,'T'); S.title=false; save(); render() },team); await p.waitForTimeout(500);

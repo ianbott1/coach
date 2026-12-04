@@ -675,6 +675,60 @@ Resolved in confirm-taps.js, and it passes: `MATCH 195 checks`.
 The sweep: of the browser tests that build a `file://` URL, about 60 in `test/` still take the path as given. They
 are fine under `run-all.js`, whose default is absolute, and only bite when someone passes a relative DIST by hand,
 which is what the procedure told you to do. The tests that read the file rather than drive a browser (regressions,
-polish, boxscores, golden) are unaffected. I have not touched the 60: it is a one-line mechanical change each, but
-it is 60 test files on a release branch the night before a merge, and proving it would mean another full tier run.
-Ian's call. CLAUDE.md now warns about it and step 8 names `tools/_stampcheck.js` for the stamp.
+polish, boxscores, golden) are unaffected. CLAUDE.md now warns about it and step 8 names `tools/_stampcheck.js` for
+the stamp. The count in this section is wrong and section 24 corrects it: 60 was the number of files holding a
+`file://`, and the hole was in 48 of them. Ian said fix them, and section 24 is that work.
+
+## 24. The relative-path hole swept: 48, not 60
+
+Ian said fix them, so they are fixed. First the number, because I had it wrong. "About 60" was the count of files in
+`test/` containing a `file://` URL. Counting what actually matters, a browser test whose `file://` path comes from a
+dist the caller supplies, the hole was in 48 files. Twelve more build their path from `__dirname` and never had the
+hole. Two (bb-ledger, confirm-taps) already resolved.
+
+### Proved dying first, on all 48
+
+A fix with no failing measurement behind it is a guess. So before touching anything, each of the 48 ran the way its
+own dist gets in, with the relative string `dist`: `DIST=dist node test/<x>.js` for the 27 that read the environment,
+`node test/<x>.js dist` for the 21 that read argv. Wrong form and the test never receives the relative path, which
+reads as a pass and proves nothing. Two at a time, killed after 25s, grepping for `ERR_INVALID_URL`:
+
+    48 of 48 die on a relative dist
+
+### The change
+
+`'file://'+path.join(` became `'file://'+path.resolve(` at every site: 76 sites across 62 files, including the 12
+that never had the hole (`path.resolve` on an absolute `__dirname` is the same string, so it is a no-op there and it
+leaves one clean invariant instead of two rules). Nothing else changed. Measured, not asserted: strip the
+join-or-resolve token from every removed and every added line of the diff and the two sets are identical, 76 lines
+each way. `node --check` passes on all 62.
+
+### Proved fixed, the same run again
+
+    0 of 48 die on a relative dist
+
+Several printed their first `ok` lines inside the 20s window, so they reached the page rather than failing some other
+way. Twenty-one printed nothing in 20s because they sim a whole match before saying anything.
+
+### That the default path is untouched
+
+Three ways, because this is a release branch.
+
+1. The substitution is identity on an absolute dist, measured over every dist and page name these tests actually use:
+   `MATCH all 470 join/resolve pairs`.
+2. `test/fit.js` (environment form) run twice, default and `DIST=dist`: byte-identical output, `MATCH` both times.
+3. `test/hk-ot.js` (argv form) run twice, default and `dist`: byte-identical output,
+   `MATCH overtime is three-on-three` both times.
+
+### Coverage of the 62 edited files
+
+41 are in the fast tier, which ran after the edits. 19 more are in `run-all.js` but not the fast tier, and 2
+(`team-page.js`, `probes/r111-pace.js`) are in neither. Those 21 were run separately on the default path.
+
+### Still open, and it is the worse half
+
+Twelve browser tests ignore DIST altogether: backup-reach, bb-moveup, card-honest, fb-header, highlights, hk-moveup,
+hl-suspense, kept-plan-play, reload-browser, storage-full, team-page, probes/r111-pace. They always test `dist/`
+whatever you pass them. At release time step 8 says to run tests against the root build; these would read `dist/`
+instead and report a pass on the wrong build. A crash is honest, this is not. I left them because making them honour
+DIST changes which build a test tests, and Ian approved the path fix, not that.

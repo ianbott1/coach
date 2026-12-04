@@ -5,7 +5,7 @@ const {chromium}=require('playwright'), path=require('path');
 const DIST=process.argv[2]||path.join(__dirname,'..','dist');
 const G=[['soccer-coach.html','Southampton'],['hockey-coach-pro.html','Boston'],['basketball-coach-pro.html','Orlando'],['baseball-coach-pro.html','Seattle']];
 (async()=>{ const b=await chromium.launch(); let bad=0;
- for(const [f,team] of G){ const p=await b.newPage({viewport:{width:1100,height:800}}); await p.goto('file://'+path.join(DIST,f)); await p.waitForTimeout(300);
+ for(const [f,team] of G){ const p=await b.newPage({viewport:{width:1100,height:800}}); await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(300);
   const R=await p.evaluate(async(t)=>{ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
     newDynasty(t||Object.keys(SEA.roster)[0],5,'T'); S.watchSpeed='normal'; S.title=false; S.guide=false; S.highlights='full'; render();
     for(let k=0;k<8&&!live;k++)doAdvance(); if(!live)return {err:'no live game'};

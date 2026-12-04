@@ -11,7 +11,7 @@ let bad=0;
  for(const [f,team] of GAMES.filter(x=>!only||x[0].indexOf(only)===0)){
   const p=await (await b.newContext({viewport:{width:1265,height:720}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   if(process.argv.includes('--control'))await p.addInitScript(()=>{ window.__control=1 });
-  await p.goto('file://'+path.join(process.env.DIST||path.join(__dirname,'..','dist'),f)); await p.waitForTimeout(400);
+  await p.goto('file://'+path.resolve(process.env.DIST||path.join(__dirname,'..','dist'),f)); await p.waitForTimeout(400);
   await p.evaluate(([t])=>{ newDynasty(t,7,'T'); S.title=false; S.guide=false; S.watchSpeed='rapid'; S.highlights='key'; window.__bug=[]; if(window.__control)hlHeadClock=()=>null;
     const hb=hlBug; hlBug=function(x,W,H,o){ if(o&&o.clock&&window.__bug[window.__bug.length-1]!==o.clock)window.__bug.push(o.clock); return hb(x,W,H,o) }; render() },[team]);
   for(let k=0;k<6;k++){ if(await p.evaluate(()=>!!live))break; await p.evaluate(()=>doAdvance()); await p.waitForTimeout(300) }

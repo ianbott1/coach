@@ -10,7 +10,7 @@
    node test/storage-full.js   last line: MATCH or MISMATCH */
 const {chromium}=require('playwright'), path=require('path'); let bad=0, n=0; const ok=(c,m)=>{n++; if(!c){bad++; console.log('  FAIL '+m)}};
 const GAMES=['football-coach.html','football-coach-pro.html','basketball-coach.html','basketball-coach-pro.html','hockey-coach-pro.html','soccer-coach.html','baseball-coach-pro.html'];
-const url=f=>'file://'+path.join(__dirname,'..','dist',f);
+const url=f=>'file://'+path.resolve(__dirname,'..','dist',f);
 const pad=`(()=>{ let q=7, t=""; for(let i=0;i<1600000;i++){ q=(q*1103515245+12345)&0x7fffffff; t+=String.fromCharCode(33+(q>>16)%90) } return t })()`;
 const fillLS=async p=>p.evaluate(()=>{ for(const s of [50000,5000,500,50,5,1]){ const blk='y'.repeat(s); for(let i=0;i<4000;i++){ try{ localStorage.setItem('__o'+s+'_'+i,blk) }catch(e){ break } } } });
 const slotText=async p=>p.evaluate(()=>{ const e=document.querySelector('[data-slot]'); return e?e.innerText.replace(/\s+/g,' '):'' });

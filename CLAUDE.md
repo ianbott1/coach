@@ -91,11 +91,13 @@ Ian merges and releases. Everything below up to the merge is mine; the last step
    the new one (`node tools/_stampcheck.js .`: the stamp sits below the fold at 390px, so the phone shots cannot show
    it), and run the reported-case tests against the root build (`DIST=. node test/regressions.js`,
    `node test/confirm-taps.js .`; regressions needs `--max-old-space-size=8192` on this machine).
-   A relative DIST is safe for the tests that read the file (regressions, polish, boxscores, golden) and was NOT safe
-   for the ones that drive a browser: `file://` plus a relative path is an invalid URL, so the run dies on its first
-   page. phone-shots.js, confirm-taps.js and the `tools/_*` scripts resolve it now, but about 60 other browser tests
-   in test/ still build `file://` from the path as given. They are fine under run-all.js, whose default is absolute.
-   Pass an absolute DIST when running one by hand, or resolve the path in it first.
+   A relative DIST is safe everywhere now, and was not: `file://` plus a relative path is an invalid URL, so a browser
+   test died on its first page. Round 136 measured 48 of them dying that way and now resolves the path at every
+   `file://` in test/ and tools/ (`path.resolve`, never `path.join`), so a hand-run takes `DIST=dist/site` or a bare
+   `.` as readily as an absolute path. The invariant: `grep -rn "'file://'+path.join(" test/ tools/` returns nothing.
+   Twelve browser tests build their path from `__dirname` and ignore DIST, so they always test dist/ whatever you
+   pass: a release-time hand-run against the root build silently reads the wrong build (named in the round 136 notes).
+   Either run them with dist/ holding the build being released, or fix that separately.
 9. Notes: the round's entry in ARCHITECTURE.md (what changed, what was measured, the fast tier's failures and which of
    them the published build has too, what is open), and the tester-facing summary. Commit on the branch as in rounds
    128 and 135: `Round <n> release: published pages (dist/site to the root, version.json)`.

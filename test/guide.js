@@ -12,7 +12,7 @@ const only=process.argv[2]; let bad=0; const ok=(c,m)=>{ console.log((c?'  ok   
 (async()=>{ const b=await chromium.launch();
   for(const [f,team] of GAMES.filter(g=>!only||g[0].startsWith(only))){
     const ctx=await b.newContext({viewport:{width:390,height:844}}), p=await ctx.newPage(), errs=[]; p.on('pageerror',e=>errs.push(e.message));
-    await p.goto('file://'+path.join(DIR,f)); await p.waitForTimeout(500);
+    await p.goto('file://'+path.resolve(DIR,f)); await p.waitForTimeout(500);
     const notes=()=>p.evaluate(()=>[...document.querySelectorAll('.guide[data-mark]')].map(x=>x.dataset.mark));
     const tab=v=>p.evaluate(v=>{ const t=document.querySelector(`.tab[data-v="${v}"]`); if(t)t.click() },v);
     await p.evaluate(([t])=>{ newDynasty(t,5,'T'); S.title=false; render() },[team]); await p.waitForTimeout(200);
@@ -33,7 +33,7 @@ const only=process.argv[2]; let bad=0; const ok=(c,m)=>{ console.log((c?'  ok   
     ok((await notes()).length===0&&await p.evaluate(()=>S.guide===false),`${f}: Skip the guide clears every note`);
     await p.evaluate(([t])=>{ newDynasty(t,6,'T'); S.title=false; render() },[team]); await p.waitForTimeout(200);
     ok(await p.evaluate(()=>S.guide===false)&&(await notes()).length===0,`${f}: a new career after skipping has no notes`);
-    const other=GAMES.find(g=>g[0]!==f), q=await ctx.newPage(); await q.goto('file://'+path.join(DIR,other[0])); await q.waitForTimeout(600);
+    const other=GAMES.find(g=>g[0]!==f), q=await ctx.newPage(); await q.goto('file://'+path.resolve(DIR,other[0])); await q.waitForTimeout(600);
     await q.evaluate(([t])=>{ newDynasty(t,5,'T'); S.title=false; render() },[other[1]]); await q.waitForTimeout(200);
     ok(await q.evaluate(()=>S.guide===false),`${f}: skipping here turns the notes off in ${other[0]} too`); await q.close();
     // Help turns them back on, and the first offseason has its note

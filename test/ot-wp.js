@@ -3,7 +3,7 @@
      node test/ot-wp.js [distDir]      last line: MATCH or MISMATCH */
 const {chromium}=require('playwright'), path=require('path'); const HLM='full', SEED=+(process.argv[4]||31);
 (async()=>{ const b=await chromium.launch(); const p=await (await b.newContext({viewport:{width:1280,height:800}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
- await p.goto('file://'+path.join(process.argv[2]&&!/^(full|key|all)$/.test(process.argv[2])?process.argv[2]:path.join(__dirname,'..','dist'),'basketball-coach-pro.html')); await p.waitForTimeout(300);
+ await p.goto('file://'+path.resolve(process.argv[2]&&!/^(full|key|all)$/.test(process.argv[2])?process.argv[2]:path.join(__dirname,'..','dist'),'basketball-coach-pro.html')); await p.waitForTimeout(300);
  // round 135: the first seed from SEED on whose first game goes to overtime (the engine's changes move which one does), found by
  // playing it through unwatched; the same seed then plays the same game watched
  const seed=await p.evaluate(([h,s0])=>{ for(let s=s0;s<s0+400;s++){ live=null; newDynasty('Orlando',s,'T'); S.title=false; S.guide=false; S.highlights='off'; for(let k=0;k<3&&!live;k++)doAdvance(); if(!live)continue;

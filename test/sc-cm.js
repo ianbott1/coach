@@ -11,7 +11,7 @@ const {chromium}=require('playwright'), path=require('path');
 const DIST=process.argv[2]||path.join(__dirname,'..','dist');
 (async()=>{ const b=await chromium.launch(); let bad=0; const ok=(c,m)=>{ console.log((c?'  ok   ':'  FAIL ')+m); if(!c)bad++ };
   const p=await (await b.newContext({viewport:{width:430,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('file://'+path.join(DIST,'soccer-coach.html')); await p.waitForTimeout(300);
+  await p.goto('file://'+path.resolve(DIST,'soccer-coach.html')); await p.waitForTimeout(300);
   await p.evaluate(()=>{ try{localStorage.setItem('coach-guide-seen','{"__off":1}')}catch(e){} newDynasty('Southampton',7,'T'); S.title=false; S.guide=false; S.highlights='off'; render() });
   // the team page, before the first game
   const ui=await p.evaluate(()=>{ tacticsOpen=true; render(); const n=document.querySelectorAll('[data-tacm]').length; const me=document.querySelector('[data-tacm="me"]'); if(me)me.click();

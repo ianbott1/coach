@@ -7,7 +7,7 @@ const {chromium}=require('playwright'), path=require('path');
 const DIST=process.argv[2]||path.join(__dirname,'..','dist');
 (async()=>{ const b=await chromium.launch(); let bad=0;
  for(const [f,team,spd] of [['basketball-coach-pro.html','Orlando','normal'],['basketball-coach-pro.html','Orlando','rapid'],['basketball-coach.html','Duke','normal']]){
-  const p=await b.newPage({viewport:{width:1000,height:700}}); await p.goto('file://'+path.join(DIST,f)); await p.waitForTimeout(300);
+  const p=await b.newPage({viewport:{width:1000,height:700}}); await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(300);
   const R=await p.evaluate(([t,spd])=>{ newDynasty(t,5,'T'); S.watchSpeed=spd; S.title=false; S.guide=false; S.highlights='off'; render(); for(let k=0;k<5&&!live;k++)doAdvance();
     let n=0; while(live&&!live.done&&n++<5000){ if(live.ask){ answerLive(live.ask.dp.opts[0][0]); continue } liveTick() }
     const c=document.createElement('canvas'); c.width=1000; c.height=540; const x=c.getContext('2d'), out={big:0,steps:0,max:0,held:0,loose:0,mf:0,cl:0,lag:0};

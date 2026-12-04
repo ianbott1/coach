@@ -11,7 +11,7 @@ const STEPS=+(process.env.NB_STEPS||12);
   // the browser first: test/harness.js changes this process's globals for the page code, and a page opened after it closes
   const b=await chromium.launch();
   for(const [f,team] of G){ if(process.env.NB_DEBUG)console.error('browser',f);
-    const p=await b.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); await p.goto('file://'+path.join(DIST,f)); await p.waitForTimeout(300);
+    const p=await b.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(300);
     const s=await p.evaluate(([team,STEPS])=>{ newDynasty(team,11,'T'); S.myTeam=null; for(let i=0;i<STEPS&&SEA.phase!=='done';i++){ SEA.userTeam=null; SEA.advance() }
       return JSON.stringify((SEA.weeks||[]).flatMap(W=>(W.games||[]).filter(g=>g.hp!=null).map(g=>[g.home,g.away,g.hp,g.ap]))) },[team,STEPS]);
     BR[f]={s,errs}; await p.close() }

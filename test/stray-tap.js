@@ -8,7 +8,7 @@ const DIST=process.argv[2]||path.join(__dirname,'..','dist'); let bad=0;
 (async()=>{ const b=await chromium.launch();
  for(const [f,t] of [['baseball-coach-pro.html','Seattle'],['hockey-coach-pro.html','Florida'],['basketball-coach.html','Minnesota']]) for(const slow of [0,1500]){
   const p=await (await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('file://'+path.join(DIST,f)); await p.waitForTimeout(300);
+  await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(300);
   await p.evaluate(t=>{ newDynasty(t,7,'T'); S.title=false; S.guide=false; S.watchSpeed='fast'; render() },t);
   for(let k=0;k<8;k++){ if(await p.evaluate(()=>!!live))break; await p.evaluate(()=>doAdvance()); await p.waitForTimeout(300) }
   // late in the game, calls answered

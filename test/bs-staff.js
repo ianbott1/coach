@@ -6,7 +6,7 @@
 const {chromium}=require('playwright'),path=require('path');
 (async()=>{const b=await chromium.launch();let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('FAIL',m)}};
 const p=await b.newPage({viewport:{width:1265,height:900}}),errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+path.join(process.env.DIST||path.join(__dirname,'..','dist'),'baseball-coach-pro.html'));await p.waitForTimeout(400);
+await p.goto('file://'+path.resolve(process.env.DIST||path.join(__dirname,'..','dist'),'baseball-coach-pro.html'));await p.waitForTimeout(400);
 await p.evaluate(()=>{newDynasty('Seattle',5,'T');S.title=false;S.guide=false;for(let i=0;i<10;i++)simAdvance();view='team';teamTab='roster';render()});
 const roles=await p.$$eval('[data-role]',a=>a.map(x=>+x.dataset.role));
 ok(roles.length===8,`8 jobs on the card (got ${roles.length})`);

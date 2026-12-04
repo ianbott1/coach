@@ -39,7 +39,7 @@ function nodePart(f,team){
   if(!ok)bad++ }
 async function browserPart(){ const {chromium}=require('playwright'); const b=await chromium.launch();
   for(const [f,team] of CASES){ const p=await (await b.newContext({viewport:{width:1280,height:800}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-    await p.goto('file://'+path.join(DIST,f)); await p.waitForTimeout(300);
+    await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(300);
     await p.evaluate(t=>{ newDynasty(t,7,'T'); S.title=false; S.guide=false; S.highlights='full'; S.watchSpeed='rapid'; render();
       const ob=window.hlBug; window.__bug=null; window.hlBug=function(x,W,H,o){ window.__bug=[o.as,o.hs,Date.now()]; return ob.apply(this,arguments) } },team);
     for(let k=0;k<6;k++){ if(await p.evaluate(()=>!!live))break; await p.evaluate(()=>doAdvance()); await p.waitForTimeout(300) }

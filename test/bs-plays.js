@@ -9,7 +9,7 @@
    node test/bs-plays.js [dist]   last line: MATCH or MISMATCH */
 const {chromium}=require('playwright'), path=require('path');
 const DIST=process.argv[2]||path.join(__dirname,'..','dist');
-(async()=>{ const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1000,height:700}}); await p.goto('file://'+path.join(DIST,'baseball-coach-pro.html')); await p.waitForTimeout(300);
+(async()=>{ const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1000,height:700}}); await p.goto('file://'+path.resolve(DIST,'baseball-coach-pro.html')); await p.waitForTimeout(300);
   const R=await p.evaluate(()=>{ newDynasty('Seattle',5,'T'); S.title=false; S.guide=false; S.highlights='off'; S.watchSpeed='slow'; render();
     const c=document.createElement('canvas'); c.width=1000; c.height=620; const x=c.getContext('2d');
     const out={go:0,goBad:0,goWorst:-9,hit:0,hitBad:0,hitWorst:0,sf:0,sfBad:[],pitches:0,bent:0,leadOn:0,leadN:0,wall:0,err:[]};

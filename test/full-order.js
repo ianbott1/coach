@@ -4,7 +4,7 @@ const {chromium}=require('playwright'); const path=require('path');
 (async()=>{ const b=await chromium.launch(); let bad=0;
  for(const [f,t] of [['soccer-coach.html','Arsenal'],['hockey-coach-pro.html','Vegas'],['basketball-coach-pro.html','Orlando'],['basketball-coach.html','Duke']]) for(const pauses of [false,true]){
   const pg=await b.newPage({viewport:{width:1280,height:900}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
-  await pg.goto('file://'+path.join(process.env.DIST||path.join(__dirname,'..','dist'),f)); await pg.waitForTimeout(200);
+  await pg.goto('file://'+path.resolve(process.env.DIST||path.join(__dirname,'..','dist'),f)); await pg.waitForTimeout(200);
   const r=await pg.evaluate(async([t,pauses])=>{ try{localStorage.setItem('coach-guide-seen','1')}catch(e){} newDynasty(t,5,'T'); S.guide=false; S.highlights='full'; S.watchSpeed='rapid'; render();
     const want=new Set(), got=new Set(); const orig=hlPlay; window.hlPlay=function(L,d){ const v=orig(L,d); if(v>0)got.add(L.drives.indexOf(d)); return v };
     const ow=hlWillPlay; window.hlWillPlay=function(L,d){ const v=ow(L,d); if(v)want.add(L.drives.length-1); return v };

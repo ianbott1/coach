@@ -2,7 +2,7 @@
    "7th inning, tied"). Six games on a phone, calls left to the assistant.   node test/bs-call-head.js [dist]   last line: MATCH or MISMATCH */
 const {chromium}=require('playwright'), path=require('path'); const dir=process.argv[2]||path.join(__dirname,'..','dist');
 (async()=>{ const b=await chromium.launch(); const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();
- await p.goto('file://'+path.join(dir,'baseball-coach-pro.html')); await p.waitForTimeout(300);
+ await p.goto('file://'+path.resolve(dir,'baseball-coach-pro.html')); await p.waitForTimeout(300);
  await p.evaluate(()=>{ newDynasty('Seattle',7,'T'); S.title=false; S.guide=false; S.watchSpeed='rapid'; S.highlights='off'; render() });
  let n=0, bad=[], kinds={};
  for(let gm=0;gm<6;gm++){ for(let k=0;k<8;k++){ if(await p.evaluate(()=>!!live&&!live.done))break; await p.evaluate(()=>doAdvance()); await p.waitForTimeout(200) }

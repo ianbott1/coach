@@ -7,7 +7,7 @@ const {chromium}=require('playwright'), path=require('path');
 const DIST=process.argv[2]||path.join(__dirname,'..','dist');
 const ONLY=process.argv[3]; const G0=[['soccer-coach.html','Arsenal','g'],['basketball-coach-pro.html','Orlando','pts'],['basketball-coach.html','Duke','pts'],['hockey-coach-pro.html','Winnipeg','g'],['baseball-coach-pro.html','Houston','h'],['football-coach-pro.html','San Francisco',null],['football-coach.html','Alabama',null]], G=G0.filter(x=>!ONLY||x[0].startsWith(ONLY));
 (async()=>{ const b=await chromium.launch(); let bad=0;
- for(const [f,t,k] of G){ const p=await (await b.newContext({viewport:{width:1280,height:800}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); await p.goto('file://'+path.join(DIST,f)); await p.waitForTimeout(300);
+ for(const [f,t,k] of G){ const p=await (await b.newContext({viewport:{width:1280,height:800}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message)); await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(300);
   await p.evaluate(t=>{ newDynasty(t,7,'T'); S.title=false; S.guide=false; S.highlights='full'; S.watchSpeed='rapid'; render() },t);
   for(let i=0;i<6;i++){ if(await p.evaluate(()=>!!live))break; await p.evaluate(()=>doAdvance()); await p.waitForTimeout(300) }
   let panel=false, filled=0, over=0, n=0; const ex=[];

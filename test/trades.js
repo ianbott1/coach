@@ -10,7 +10,7 @@ const G=process.env.ONLY?[[process.env.ONLY,process.env.TEAM]]:[['football-coach
 const FLEECE=process.argv.includes('--fleece'), FL=[];
 (async()=>{const b=await chromium.launch();let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('  FAIL',m)}};
 for(const [f,team] of G){const p=await b.newPage({viewport:{width:1265,height:900}}),errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+path.join(process.env.DIST||path.join(__dirname,'..','dist'),f));await p.waitForTimeout(400);
+await p.goto('file://'+path.resolve(process.env.DIST||path.join(__dirname,'..','dist'),f));await p.waitForTimeout(400);
 // to an open day: soccer waits for January
 const r=await p.evaluate(([team])=>{newDynasty(team,5,'T');S.title=false;S.guide=false;if(LEAGUE.trade.on&&LEAGUE.trade.on())return {skip:1};   /* pro basketball's front office: its own trade machine, tested by nba-fo.js */
   let n=0; while(!tdState().open&&SEA.phase==="week"&&n<400){simAdvance();n++} if(!tdState().open)return {err:'never open: '+tdState().why};

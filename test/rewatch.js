@@ -10,7 +10,7 @@ let bad=0;
 (async()=>{ const b=await chromium.launch();
  for(const [f,team] of GAMES.filter(x=>!only||x[0].indexOf(only)===0)){
   const p=await (await b.newContext({viewport:{width:1265,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('file://'+path.join(process.env.DIST||path.join(__dirname,'..','dist'),f)); await p.waitForTimeout(400);
+  await p.goto('file://'+path.resolve(process.env.DIST||path.join(__dirname,'..','dist'),f)); await p.waitForTimeout(400);
   await p.evaluate(([t])=>{ newDynasty(t,7,'T'); S.title=false; S.guide=false; S.watchSpeed='rapid'; S.highlights='key'; render() },[team]);
   for(let k=0;k<6;k++){ if(await p.evaluate(()=>!!live))break; await p.evaluate(()=>doAdvance()); await p.waitForTimeout(300) }
   // the live game, quickly: highlights off for it

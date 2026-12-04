@@ -4,7 +4,7 @@ const {chromium}=require('playwright'), path=require('path');
 const F=['football-coach.html','football-coach-pro.html','basketball-coach.html','basketball-coach-pro.html','hockey-coach-pro.html','soccer-coach.html','baseball-coach-pro.html'];
 (async()=>{ const b=await chromium.launch(); let bad=0, n=0;
   for(const f of F){ const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-    await p.goto('file://'+path.join(__dirname,'..','dist',f)); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
+    await p.goto('file://'+path.resolve(__dirname,'..','dist',f)); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
     await p.evaluate(()=>{S.watchSpeed='rapid'; S.guide=false; save&&save()});
     // a plan that isn't the default, then play the first game through
     const pk=await p.evaluate(()=>{ const k=Object.keys(PLANS).find(x=>x!==plan); if(k){ plan=k; S.plan=k } render(); return k });

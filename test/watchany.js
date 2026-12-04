@@ -9,7 +9,7 @@ const GAMES=[['football-coach.html','Alabama'],['football-coach-pro.html','Kansa
 (async()=>{ const b=await chromium.launch();
   for(const [f,team] of GAMES.filter(g=>!only||g[0].startsWith(only))){
     const p=await b.newPage({viewport:{width:1265,height:900}}), errs=[]; p.on('pageerror',e=>errs.push(e.message));
-    await p.goto('file://'+path.join(DIR,f)); await p.waitForTimeout(400);
+    await p.goto('file://'+path.resolve(DIR,f)); await p.waitForTimeout(400);
     const pre=await p.evaluate(([t])=>{ newDynasty(t,5,'T'); S.title=false; S.guide=false; S.highlights='all';
       for(let w=0;w<3;w++){ doAdvance(); let n=0; while(live&&!live.done&&n++<6000){ live.ask?answerLive(live.ask.dp.opts[0][0]):liveTick() } if(live&&live.done&&typeof finishLive==='function')finishLive() }
       view='scores'; scoreWk=null; render();

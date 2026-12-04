@@ -12,7 +12,7 @@ const only=process.argv[2]; let bad=0; const ok=(c,m)=>{ console.log((c?'  ok   
 async function played(b,f,team,phone){
   const p=await (await b.newContext(phone?{viewport:{width:390,height:844},hasTouch:true,isMobile:true}:{viewport:{width:1265,height:900}})).newPage(), errs=[];
   p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('file://'+path.join(DIR,f)); await p.waitForTimeout(500);
+  await p.goto('file://'+path.resolve(DIR,f)); await p.waitForTimeout(500);
   await p.evaluate(([t])=>{ newDynasty(t,5,'T'); S.title=false; S.guide=false; render() },[team]);
   await p.evaluate(()=>{ for(let k=0;k<8&&!live;k++)doAdvance() });
   for(let i=0;i<6000;i++){ const d=await p.evaluate(()=>{ if(!live||live.done)return 1; if(live.ask)answerLive(live.ask.dp.opts[0][0]); else liveTick(); return 0 }); if(d)break }

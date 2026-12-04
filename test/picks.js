@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),path=require('path');
 (async()=>{const b=await chromium.launch();let bad=0;const ok=(c,m)=>{if(!c){bad++;console.log('  FAIL',m)}};
 for(const [f,team] of [['basketball-coach-pro.html','Boston'],['football-coach-pro.html','Kansas City']])for(const kind of ['theirs','mine']){
   const p=await b.newPage({viewport:{width:1265,height:900}}),errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('file://'+path.join(process.env.DIST||path.join(__dirname,'..','dist'),f));await p.waitForTimeout(300);
+  await p.goto('file://'+path.resolve(process.env.DIST||path.join(__dirname,'..','dist'),f));await p.waitForTimeout(300);
   const r=await p.evaluate(([team,kind])=>{newDynasty(team,kind==='mine'?13:5,'P');S.title=false;S.guide=false;if(LEAGUE.trade.on&&LEAGUE.trade.on())return {skip:1};   /* pro basketball's front office: its own trade machine, tested by nba-fo.js */let n=0;while(!tdState().open&&n++<400)simAdvance();for(let i=0;i<3;i++)simAdvance();
     const my=S.myTeam, R=SEA.roster[my]; let d=null;
     if(kind==='theirs'){ for(let a=0;a<R.length&&!d;a++){ const L=tdShopPick(a); if(L.length)d=L[0] } }
