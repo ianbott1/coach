@@ -261,6 +261,7 @@ body{background:var(--ink);color:var(--bone);font-family:var(--body);
  font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;
  padding:7px 11px;cursor:pointer}
 .rewatch:hover{border-color:var(--sodium);color:var(--sodium)}
+article.game[data-gamepage]:hover,article.game[data-gamepage]:focus-visible{outline:1px solid var(--sodium);outline-offset:-1px}   /* round 136: a played game opens its page */
 .hmove{font-family:var(--mono);font-size:11px;margin-top:9px;padding-top:9px;
  border-top:1px solid var(--line);letter-spacing:.06em}
 .hmove.up{color:var(--turf)}.hmove.dn{color:var(--flag)}.hmove.flat{color:var(--muted)}
@@ -802,6 +803,7 @@ body{background:var(--ink);color:var(--bone);font-family:var(--body);
   /* two-up game and standings grids */
   .gamegrid{display:grid;grid-template-columns:1fr 1fr;gap:0 1px;background:var(--line)}
   .gamegrid .game{background:var(--panel2)}
+  .gamegrid::after{content:"";background:var(--panel2)}   /* round 136 (Ian): an odd week's empty slot reads as the games do, not the grid's line colour */
   .standgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
   .pickgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));padding:6px 24px 16px}
   .cand,.opt{cursor:pointer}
@@ -941,7 +943,7 @@ canvas.confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
 .readx{color:var(--muted);white-space:nowrap}
 .readlab{color:var(--muted);font-weight:600}
 .read{display:flex;gap:8px;font-size:12.5px;line-height:1.4;margin:4px 0;color:var(--bone)}
-.read span{flex:none;font-weight:700}.read.ok span{color:var(--turf)}.read.no span{color:var(--flag)}.read.na span{color:var(--muted)}.read.fair span{color:var(--gold,#e0b04a)}.scout .scouthead{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px;color:var(--muted);margin-bottom:4px}.scoutrow{display:flex;flex-direction:column;margin:3px 0}.scoutrow span{color:var(--bone);opacity:.9}.scoutasst{margin:6px 0 4px}.gpage{display:flex;flex-direction:column;gap:12px}.gphead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:14px;border:1px solid var(--line,#333);border-radius:8px}.gpteam{display:flex;align-items:center;gap:10px;font-size:15px}.gpteam:last-child{justify-content:flex-end}.gpteam b{font-size:34px;font-family:var(--mono,monospace)}.gpmeta{text-align:center;font-size:12px;letter-spacing:.08em;color:var(--muted)}.gpline{border-collapse:collapse;font-family:var(--mono,monospace);font-size:13px;width:100%;max-width:520px}.gpline th,.gpline td{padding:4px 8px;text-align:center;border-bottom:1px solid var(--line,#333)}.gpline .gpt{text-align:left}.gpline .gptot{font-weight:700}.gpwin{border:1px solid var(--line,#333);border-radius:8px;padding:8px 10px}.gpwinsvg{width:100%;height:150px;display:block}.gpwinsvg .gpmid{stroke:var(--muted);stroke-dasharray:4 4;opacity:.5}.gpwinsvg .gpline1{fill:none;stroke:var(--gold,#e0b04a);stroke-width:2.5}.gpwinlab{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);letter-spacing:.04em}.gplink{background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline dotted;padding:0}.gpbox{margin-top:4px}.wexit{position:fixed;top:10px;right:12px;z-index:50;background:var(--card,#1a1d27);color:inherit;border:1px solid var(--line,#444);border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.read span{flex:none;font-weight:700}.read.ok span{color:var(--turf)}.read.no span{color:var(--flag)}.read.na span{color:var(--muted)}.read.fair span{color:var(--gold,#e0b04a)}.scout .scouthead{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11px;color:var(--muted);margin-bottom:4px}.scoutrow{display:flex;flex-direction:column;margin:3px 0}.scoutrow span{color:var(--bone);opacity:.9}.scoutasst{margin:6px 0 4px}.gpage{display:flex;flex-direction:column;gap:12px}.gphead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:14px;border:1px solid var(--line,#333);border-radius:8px}.gpteam{display:flex;align-items:center;gap:10px;font-size:15px}.gpteam:last-child{justify-content:flex-end}.gpteam b{font-size:34px;font-family:var(--mono,monospace)}.gpmeta{text-align:center;font-size:12px;letter-spacing:.08em;color:var(--muted)}.gpline{border-collapse:collapse;font-family:var(--mono,monospace);font-size:13px;width:100%;max-width:520px}.gpline th,.gpline td{padding:4px 8px;text-align:center;border-bottom:1px solid var(--line,#333)}.gpline .gpt{text-align:left}.gpline .gptot{font-weight:700}.gpwin{border:1px solid var(--line,#333);border-radius:8px;padding:8px 10px}.gpwinsvg{width:100%;height:150px;display:block}.gpwinsvg .gpmid{stroke:var(--muted);stroke-dasharray:4 4;opacity:.5}.gpwinsvg .gpline1{fill:none;stroke:var(--gold,#e0b04a);stroke-width:2.5}.gpwinlab{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);letter-spacing:.04em}.gplink{background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline dotted;padding:0}.rewatch.gplink{border:1px solid var(--line);color:var(--muted);font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:7px 11px;text-decoration:none}.rewatch.gplink:hover{border-color:var(--sodium);color:var(--sodium)}/* round 136 (Ian): Game page looks like Watch beside it */.gpbox{margin-top:4px}.wexit{position:fixed;top:10px;right:12px;z-index:50;background:var(--card,#1a1d27);color:inherit;border:1px solid var(--line,#444);border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
 .readtally{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);margin-top:6px;text-transform:uppercase}
 .objs{margin:0 16px 8px}
 .obj{display:flex;align-items:baseline;gap:9px;padding:8px 0;border-bottom:1px solid rgba(42,49,69,.55);font-size:14px}
@@ -1059,7 +1061,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .setbtn .pface{vertical-align:middle}
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="d87873a";
+<script>const BUILD_ID="040e49b";
 /* ============ league: pro hockey ============ */
 /* Thirty franchises, named by city, in six divisions of five. Players are
    fictional. The structure is the real league's: an 84-game schedule (2026-27),
@@ -1304,6 +1306,8 @@ function teamLines(rng,c){
   ev.filter(e=>e.side===c.side).forEach(e=>{ const N=hkGoalNames(tm,e); e.nm=N.n; if(N.a)e.an=N.a; if(N.a2)e.an2=N.a2; if(N.depth)e.dp=1;
     if(L[N.n]){ L[N.n].goals++; if(!e.en&&!e.extra)mine++ } else if(!e.en&&!e.extra)mine++;
     if(N.a&&L[N.a])L[N.a].ast++; if(N.a2&&L[N.a2])L[N.a2].ast++ });
+  // round 136 (engine 44): overtime's chances (drawn for the screen since round 113) are its saves, stamped on the stretch
+  if(hkV44())c.drives.forEach(d=>{ if(d.seg>=SEGS&&!Array.isArray(d.sv))d.sv=hkOTSv({home:c.home,away:c.away},d) });
   const sv=k=>c.drives.reduce((t,d)=>t+(d.sv||[]).filter(x=>x.side===k).length,0);
   // engine 43: every saved shot named (hkShotName) and stamped on the save; the shots are the goals and the named saves
   if(typeof hkV43==="function"&&hkV43()){ c.drives.forEach(d=>(d.sv||[]).forEach(x=>{ if(x.side!==o)return; const n=hkShotName(tm,x); x.nm=n; if(L[n])L[n].sog++ }));
@@ -1335,12 +1339,20 @@ function teamLines(rng,c){
   // against; an empty-net goal is nobody's
   const d0=c.drives[0]||{}, gi=POS.findIndex(P=>P.p==="G"), gAct=c.act.find(x=>x.i===gi), bkG=c.R[BK(gi)];
   const start=d0.bk&&d0.bk[c.side]&&bkG?bkG:gAct?gAct.pl:null, other=start===bkG?(gAct?gAct.pl:null):bkG, G=new Map();
-  c.drives.forEach(d=>{ const inNet=(d.gIn&&d.gIn[c.side]&&other&&start!==bkG)?other:start; if(!inNet)return;
+  let swp=false;   // engine 44: once the backup is in he stays in (overtime's stretch carries no gIn: its goal went to the starter)
+  c.drives.forEach(d=>{ if(d.gIn&&d.gIn[c.side])swp=true; const inNet=((hkV44()?swp:d.gIn&&d.gIn[c.side])&&other&&start!==bkG)?other:start; if(!inNet)return;
     const l=G.get(inNet)||{sv:0,ga:0,so:0}; l.sv+=(d.sv||[]).filter(x=>x.side===c.side).length; l.ga+=(d.ev||[]).filter(e=>e.k==="goal"&&e.side===o&&!e.en).length; G.set(inNet,l) });
+  if(hkV44()&&c.drives[0]){ const d0=c.drives[0]; d0.gks=d0.gks||{}; d0.gks[c.side]={s:start?start.n:null,o:other&&other!==start&&start!==bkG?other.n:null} }   // engine 44: who the box credits, for the live panel and the rink (hkNetIdx)
   G.forEach((l,p)=>{ if(p!==start&&!l.sv&&!l.ga)return; l.so=p===start&&G.size===1&&l.ga===0&&c.pa===0?1:0; out.push({pl:p,pos:"G",line:l}) });
   return out;
 }
 function blankTeamLine(){return {sog:0,pp:0,ppg:0,pim:0}}
+/* round 136 (engine 44): a season banked (core 80_season) is the regular season: his line less the playoff games in his log
+   (a step past the schedule's), his ice time in proportion. Engine 43 and before bank the season with its playoffs */
+function sportBankStats(p){ if(!hkV44()||!p||!p.st2||!Array.isArray(p.gl))return null; const w=glStride(), gl=p.gl, po={g:0};
+  for(let j=0;j+w<=gl.length;j+=w){ if(gl[j]<LEAGUE.weeks&&!(gl[j+2]&2))continue; const Q=POS[gl[j+5]]; if(!Q)continue; po.g++; (STAT_KEYS[Q.p]||[]).forEach((k,q)=>po[k]=(po[k]||0)+(gl[j+6+q]||0)) }
+  const o=Object.assign({},p.st2); if(!po.g)return o; Object.keys(po).forEach(k=>{ if(typeof o[k]==="number")o[k]=Math.max(0,o[k]-po[k]) });
+  if(o.toi&&p.st2.g)o.toi=Math.round(p.st2.toi*o.g/p.st2.g*10)/10; return o }
 
 /* ============ box scores ============ */
 const SK=["goals","ast","pts","sog"];
@@ -1399,29 +1411,47 @@ function STAT_EXTRA(pos){ return pos==="G"?[["SV%",s=>(s.sv+s.ga)?(s.sv/(s.sv+s.
 const ATTRS={
   name:{sht:"Shooting",pas:"Passing",skt:"Skating",chk:"Checking",def:"Defence",rfx:"Reflexes",gpo:"Positioning",
     one:"One-timer",pnt:"Point shot",dfl:"Deflections",hnd:"Puck handling",vis:"Vision",off:"Offensive awareness",fac:"Faceoffs",agi:"Agility",stm:"Stamina",
-    str:"Strength",hit:"Hitting",blk:"Shot blocking",stk:"Stick checking",dsc:"Discipline",glv:"Glove",rbc:"Rebound control",gph:"Puck handling (goalie)"},
+    str:"Strength",hit:"Hitting",blk:"Shot blocking",stk:"Stick checking",dsc:"Discipline",glv:"Glove",rbc:"Rebound control",gph:"Puck handling (goalie)",
+    blo:"Blocker",lat:"Lateral movement",bfy:"Butterfly",scr:"Tracking through screens",brk:"Breakaways",sho:"Shootouts",gag:"Agility",ang:"Angles",ant:"Anticipation",
+    pst:"Post play",rcv:"Recovery",cmp:"Composure",con:"Consistency",com:"Communication",gst:"Stamina"},
   desc:{sht:"scoring",pas:"setting up goals",skt:"speed and edges",chk:"winning the boards",def:"reading the play in his own end",
     rfx:"the quick save",gpo:"square to the shooter",
     one:"the shot off the pass",pnt:"the shot from the blue line",dfl:"the tip in front",hnd:"keeping the puck in traffic",vis:"the pass nobody else sees",
     off:"finding the open ice",fac:"winning the draw",agi:"turning on a dime",stm:"the long shift",str:"winning the puck along the wall",hit:"finishing his checks",
-    blk:"getting in front of the shot",stk:"taking the puck off a stick",dsc:"staying out of the box",glv:"the catch high",rbc:"leaving nothing to put back",gph:"stopping it behind the net"},
-  band:{sht:"t",pas:"t",skt:"p",chk:"p",def:"m",rfx:"p",gpo:"m",one:"t",pnt:"t",dfl:"t",hnd:"t",vis:"m",off:"m",fac:"t",agi:"p",stm:"p",str:"p",hit:"p",blk:"m",stk:"t",dsc:"m",glv:"t",rbc:"t",gph:"t"},
+    blk:"getting in front of the shot",stk:"taking the puck off a stick",dsc:"staying out of the box",glv:"the catch high",rbc:"leaving nothing to put back",gph:"stopping it behind the net",
+    blo:"the save on his stick side",lat:"post to post",bfy:"taking away the bottom of the net",scr:"finding the puck through bodies",brk:"one on one with a shooter",
+    sho:"the shootout",gag:"getting there in time",ang:"cutting down the shooter's angle",ant:"reading the pass before it's made",pst:"sealing the post on a wraparound",
+    rcv:"back across for the second save",cmp:"the next save after a bad goal",con:"a good night most nights",com:"directing his defence",gst:"playing night after night"},
+  band:{sht:"t",pas:"t",skt:"p",chk:"p",def:"m",rfx:"p",gpo:"m",one:"t",pnt:"t",dfl:"t",hnd:"t",vis:"m",off:"m",fac:"t",agi:"p",stm:"p",str:"p",hit:"p",blk:"m",stk:"t",dsc:"m",glv:"t",rbc:"t",gph:"t",
+    blo:"t",lat:"p",bfy:"t",scr:"m",brk:"t",sho:"t",gag:"p",ang:"m",ant:"m",pst:"t",rcv:"p",cmp:"m",con:"m",com:"m",gst:"p"},
   group:p=>p==="G"?"G":/^D/.test(p)?"D":"F",
   w8:{F:{sht:.3,pas:.25,skt:.25,chk:.1,def:.1}, D:{def:.32,chk:.2,skt:.2,pas:.18,sht:.1}, G:{rfx:.55,gpo:.45}},
   lean:{},
   role:{one:"One-timer threat",pnt:"Point shooter",dfl:"Net-front presence",hnd:"Dangler",vis:"Set-up man",off:"Goal hanger",fac:"Faceoff man",agi:"Shifty",stm:"Workhorse",
-    str:"Grinder",hit:"Enforcer",blk:"Shot blocker",stk:"Pickpocket",dsc:"Clean player",glv:"Quick glove",rbc:"Calm in the crease",gph:"Puck-moving goalie",sht:"Sniper",pas:"Playmaker",skt:"Speedster",chk:"Power forward",def:"Two-way forward",rfx:"Athletic goalie",gpo:"Positional goalie"},
+    str:"Grinder",hit:"Enforcer",blk:"Shot blocker",stk:"Pickpocket",dsc:"Clean player",glv:"Quick glove",rbc:"Calm in the crease",gph:"Puck-moving goalie",sht:"Sniper",pas:"Playmaker",skt:"Speedster",chk:"Power forward",def:"Two-way forward",rfx:"Athletic goalie",gpo:"Positional goalie",
+    blo:"Big blocker",lat:"Post-to-post",bfy:"Butterfly goalie",scr:"Sees through traffic",brk:"Breakaway stopper",sho:"Shootout specialist",gag:"Acrobat",ang:"Angle player",
+    ant:"Reads the play",pst:"Seals the post",rcv:"Scrambler",cmp:"Unflappable",con:"Mr. Steady",com:"Talker",gst:"Workhorse"},
   roleBy:{D:{sht:"Offensive defenceman",pas:"Puck mover",chk:"Shutdown defenceman",def:"Shutdown defenceman",skt:"Puck mover"}},
   plays:()=>ENGINE_V>=12,   // round 89: the attributes play (engine 12)
   w43:{   // engine 43 (round 132): about 24, each tied to an action; a rating is their weighted sum (Discipline weighs nothing: it decides who sits)
     F:{sht:.14,one:.05,pnt:.02,dfl:.04,pas:.11,hnd:.08,vis:.07,off:.07,fac:.04,skt:.1,agi:.05,stm:.04,str:.03,chk:.03,hit:.02,def:.05,blk:.02,stk:.04,dsc:0},
     D:{sht:.04,one:.02,pnt:.05,dfl:.01,pas:.08,hnd:.05,vis:.04,off:.03,fac:.01,skt:.1,agi:.04,stm:.05,str:.06,chk:.1,hit:.05,def:.14,blk:.08,stk:.05,dsc:0},
     G:{rfx:.3,gpo:.25,glv:.2,rbc:.15,gph:.1}},
+  /* engine 44 (round 136; Ian, Dec 3: about 20 for every position group): a goalie's 20, each in his Reflexes family (the
+     quick save, at even strength) or his Positioning one (more on the penalty kill), each family weighing what it did on 43
+     (0.5 and 0.5), so the team terms and the league's save percentage hold; skaters as on 43 */
+  w44:{G:{rfx:.09,glv:.07,blo:.05,lat:.06,bfy:.06,scr:.06,gag:.05,brk:.04,sho:.02, gpo:.09,ang:.06,ant:.05,rbc:.07,pst:.04,gph:.03,rcv:.05,cmp:.05,con:.03,com:.02,gst:.01}},
+  train44:{Goalies:{groups:["G"],keys:["rfx","glv","blo","lat","gpo","ang","rbc","cmp"]}},
   train43:{Forwards:{groups:["F"],keys:["sht","one","pas","vis","hnd","skt","fac","stk"]}, Defence:{groups:["D"],keys:["def","blk","chk","pnt","pas","skt","str","stm"]}, Goalies:{groups:["G"],keys:["rfx","glv","gpo","rbc"]}},
   train8:{Forwards:{groups:["F"],keys:["sht","pas","skt","chk","def"]}, Defence:{groups:["D"],keys:["def","chk","skt","pas","sht"]}, Goalies:{groups:["G"],keys:["rfx","gpo"]}}
 };// engine 43 careers carry the 24 (w43), older ones their seven exactly
-Object.defineProperty(ATTRS,"w",{get(){ return typeof hkV43==="function"&&hkV43()?ATTRS.w43:ATTRS.w8 }});
-Object.defineProperty(ATTRS,"train",{get(){ return typeof hkV43==="function"&&hkV43()?ATTRS.train43:ATTRS.train8 }});
+ATTRS.w44.F=ATTRS.w43.F; ATTRS.w44.D=ATTRS.w43.D; ATTRS.train44=Object.assign({},ATTRS.train43,ATTRS.train44);
+Object.defineProperty(ATTRS,"w",{get(){ return typeof hkV44==="function"&&hkV44()?ATTRS.w44:typeof hkV43==="function"&&hkV43()?ATTRS.w43:ATTRS.w8 }});
+Object.defineProperty(ATTRS,"train",{get(){ return typeof hkV44==="function"&&hkV44()?ATTRS.train44:typeof hkV43==="function"&&hkV43()?ATTRS.train43:ATTRS.train8 }});
+/* engine 44: a goalie's 20 drawn by family (core attrGen, ATTRS.famBy): each member shares part of his family's lean, so a
+   family leans about as far as on 43's two or three (drawn alone, nine or eleven members weighed to a third of it) */
+const HK44_FAM={rfx:"r",glv:"r",blo:"r",lat:"r",bfy:"r",scr:"r",gag:"r",brk:"r",sho:"r",gpo:"p",ang:"p",ant:"p",rbc:"p",pst:"p",gph:"p",rcv:"p",cmp:"p",con:"p",com:"p",gst:"p"};
+Object.defineProperty(ATTRS,"famBy",{get(){ return typeof hkV44==="function"&&hkV44()?{G:{m:HK44_FAM,r:+((typeof process!=="undefined"&&process.env&&process.env.HK44_FR)||0.4)}}:null }});
 /* round 132 (engine 43): real men's shapes from their own seasons (REAL_DATA's: games, goals, assists, points, shots;
    goalies' saves, goals against, shutouts). Over his last three seasons (the latest heaviest), each against the league's
    real men at his spot, shrunk by games (full at 160), held to 2.5 either way, at 0.6 of their size: shooting
@@ -1431,13 +1461,19 @@ Object.defineProperty(ATTRS,"train",{get(){ return typeof hkV43==="function"&&hk
 function REAL_SHAPES(u){ if(!hkV43()||typeof attrGrp!=="function")return; const men=[];
   Object.keys(u.roster).forEach(t=>(u.roster[t]||[]).forEach((p,i)=>{ if(!p||!p.rid||!Array.isArray(p.hist)||!p.hist.length)return;
     const H=p.hist.slice().sort((a,b)=>b.y-a.y).slice(0,3), W=[1,0.6,0.3], A={}; H.forEach((h,k)=>{ const s=h.s||{}; for(const q in s)A[q]=(A[q]||0)+W[k]*(s[q]||0) });
-    const g=A.g||0; if(g<10)return; const G=attrGrp(p)==="G";
-    men.push({p:p,spot:i%POS.length,g:g,v:G?{svp:(A.sv+A.ga)>50?A.sv/(A.sv+A.ga):null,so:A.so/g}:{shp:(A.sog||0)>=30?(A.goals||0)/A.sog:null,sog:(A.sog||0)/g,ast:(A.ast||0)/g}}) }));
+    const g=A.g||0; if(g<10)return; const G=attrGrp(p)==="G", wy=H.reduce((t,h,k)=>t+W[k],0);
+    men.push({p:p,spot:i%POS.length,g:g,v:G?Object.assign({svp:(A.sv+A.ga)>50?A.sv/(A.sv+A.ga):null,so:A.so/g},hkV44()?{gp:g/wy}:{}):{shp:(A.sog||0)>=30?(A.goals||0)/A.sog:null,sog:(A.sog||0)/g,ast:(A.ast||0)/g}}) }));
   const Z={}; POS.forEach((Q,s)=>{ const L=men.filter(m=>m.spot===s); Z[s]={}; Object.keys((L[0]||{v:{}}).v).forEach(k=>{ const a=L.map(m=>m.v[k]).filter(x=>x!=null&&isFinite(x));
       const mu=a.reduce((t,x)=>t+x,0)/Math.max(1,a.length), sd=Math.sqrt(a.reduce((t,x)=>t+(x-mu)*(x-mu),0)/Math.max(1,a.length))||1; Z[s][k]=x=>x==null||!isFinite(x)?null:(x-mu)/sd }) });
   const sdA=attrScale().s*ATTR_SPREAD, KS=+((typeof process!=="undefined"&&process.env&&process.env.REAL_SHAPE_K)||0.6);
   men.forEach(m=>{ const z=k=>Z[m.spot][k]?Z[m.spot][k](m.v[k]):null, G=attrGrp(m.p)==="G";
-    const sh=G?{rfx:z("svp"),glv:z("svp")!=null?0.7*z("svp"):null,gpo:z("so")}:{sht:z("shp"),off:z("sog"),one:z("sog")!=null?0.5*z("sog"):null,pas:z("ast"),vis:z("ast")!=null?0.7*z("ast"):null};
+    // engine 44 (round 136): a goalie's 20 from the same seasons: save percentage through the quick save's family (the
+    // family about as far as on 43), shutouts a start through Positioning's, games a season (the starter's load) Stamina and
+    // Consistency; the rest drawn
+    const zk=(k,f)=>z(k)!=null?f*z(k):null;
+    const sh=G&&hkV44()?{rfx:zk("svp",1),glv:zk("svp",1),lat:zk("svp",0.9),bfy:zk("svp",0.9),blo:zk("svp",0.8),scr:zk("svp",0.8),gag:zk("svp",0.7),brk:zk("svp",0.6),sho:zk("svp",0.5),
+      cmp:zk("svp",0.5),rcv:zk("svp",0.5),gpo:zk("so",1),ang:zk("so",0.8),pst:zk("so",0.5),ant:zk("so",0.5),con:zk("gp",0.7),gst:zk("gp",1)}
+      :G?{rfx:z("svp"),glv:z("svp")!=null?0.7*z("svp"):null,gpo:z("so")}:{sht:z("shp"),off:z("sog"),one:z("sog")!=null?0.5*z("sog"):null,pas:z("ast"),vis:z("ast")!=null?0.7*z("ast"):null};
     const p=m.p, g=attrGrp(p), K=attrKeys(g), Wt=ATTRS.w[g], R=attrRng(u,p,g), kk=Math.min(1,m.g/160);
     let d=K.map(k=>{ const x=R.gauss(0,sdA), v=sh[k]; return v!=null&&isFinite(v)?Math.max(-2.5,Math.min(2.5,v*kk))*sdA*KS:x });
     const mean=K.reduce((t,k,j)=>t+(Wt[k]||0)*d[j],0); d=d.map(x=>x-mean);
@@ -1615,6 +1651,18 @@ function bindLines(){
   document.querySelectorAll("[data-deploy]").forEach(b=>b.onclick=()=>{ const [g,k]=b.dataset.deploy.split(":");
     const was=S.deploy; S.deploy=Object.assign({},S.deploy||{},{[g]:k}); noteChoice("d",was,S.deploy); if(SEA)SEA.deploy=S.deploy; save(); render() });
 }
+/* round 136 (engine 44): archetypes by what the grid shows (core attrArchOf): a label and the attributes it means */
+ATTRS.arch={
+  F:[{l:"Sniper",k:["sht","one"]},{l:"Playmaker",k:["pas","vis","hnd"]},{l:"Power forward",k:["str","chk","sht"]},{l:"Two-way forward",k:["def","stk","blk"]},
+     {l:"Speedster",k:["skt","agi"]},{l:"Faceoff specialist",k:["fac","def"]},{l:"Net-front presence",k:["dfl","str"]},{l:"Grinder",k:["hit","chk","stm"]},{l:"Dangler",k:["hnd","agi"]}],
+  D:[{l:"Offensive defenceman",k:["pnt","pas","off"]},{l:"Puck mover",k:["pas","skt","hnd"]},{l:"Shutdown defenceman",k:["def","blk","stk"]},
+     {l:"Physical defenceman",k:["hit","chk","str"]},{l:"Shot blocker",k:["blk","def"]},{l:"Point shooter",k:["pnt","sht"]}],
+  G43:[{l:"Athletic goalie",k:["rfx","glv"]},{l:"Positional goalie",k:["gpo","rbc"]},{l:"Puck-moving goalie",k:["gph","gpo"]}],
+  /* engine 44: the goalie's twenty */
+  G44:[{l:"Athletic goalie",k:["rfx","lat","gag"]},{l:"Positional goalie",k:["gpo","ang","rbc"]},{l:"Butterfly goalie",k:["bfy","pst","blo"]},{l:"Quick glove",k:["glv","rfx"]},
+     {l:"Big-game goalie",k:["cmp","con"]},{l:"Breakaway specialist",k:["brk","sho"]},{l:"Puck-moving goalie",k:["gph","com"]},{l:"Workhorse",k:["gst","rcv"]},{l:"Sees through traffic",k:["scr","ant"]}]};
+/* the goalie's list by his engine's attributes (a 43 goalie has five) */
+Object.defineProperty(ATTRS.arch,"G",{get(){ return typeof hkV44==="function"&&hkV44()?ATTRS.arch.G44:ATTRS.arch.G43 },configurable:true});
 /* round 124 (generated by tools/real/nhl.py from public data; do not edit by hand): each club's real men at
    the six spots, four deep (goalies three): [spot, rank at the spot across the league (0 best), age, id, seasons
    [year, club, games, goals ast pts sog | sv ga so], birth country if the game has names for it]. core 21_real
@@ -1785,6 +1833,10 @@ function lzwUnpack(s){
   }
   return decodeURIComponent(escape(out.join("")));
 }
+/* round 136 (engine 44; generated by tools/real/nhl_po.py from the same public box scores as 15_real.js; do not edit
+   by hand): the playoff games inside each real man's past seasons in REAL_DATA, by id: [year, games, goals ast pts
+   sog | sv ga so]. Engine 44 takes them off (core 21_real realPO), so a past season is the regular season. */
+const REAL_PO={"h8479987":[[2022,13,2,2,4,14],[2023,13,4,1,5,19],[2025,6,2,2,4,12]],"h8478401":[[2022,7,0,6,6,15],[2023,13,1,5,6,19],[2025,6,1,2,3,11]],"h8477496":[[2021,12,5,4,9,34],[2023,13,5,5,10,25],[2025,6,2,0,2,10]],"h8479999":[[2023,11,3,6,9,24],[2025,6,0,2,2,8]],"h8479661":[[2021,4,0,1,1,5],[2022,3,0,0,0,3],[2023,4,0,1,1,3],[2025,6,1,0,1,9]],"h8477956":[[2021,7,3,3,6,39],[2022,7,5,0,5,34],[2023,13,4,4,8,41],[2025,6,3,4,7,22]],"h8482175":[[2025,6,0,0,0,5]],"h8479325":[[2021,6,0,5,5,11],[2022,7,0,5,5,15],[2023,13,1,5,6,23],[2025,6,0,2,2,13]],"h8477507":[[2021,12,0,3,3,21],[2023,13,4,4,8,21],[2025,6,0,1,1,6]],"h8478840":[[2022,14,1,2,3,10]],"h8481219":[[2025,6,0,2,2,5]],"h8476854":[[2021,4,0,0,0,3],[2022,7,0,0,0,8],[2023,13,1,3,4,17],[2025,6,0,2,2,6]],"h8482511":[[2023,11,1,3,4,14],[2025,3,0,0,0,0]],"h8477365":[[2021,7,1,1,2,10],[2022,3,0,0,0,5],[2025,3,0,0,0,1]],"h8480280":[[2021,5,133,13,0],[2022,2,28,4,0],[2023,12,348,25,0],[2025,6,164,17,0]],"h8479420":[[2025,13,5,10,15,46]],"h8480064":[[2025,10,1,2,3,16]],"h8480802":[[2021,16,3,1,4,30],[2022,12,0,5,5,9],[2023,24,4,0,4,26],[2025,13,1,4,5,17]],"h8484145":[[2025,13,5,4,9,26]],"h8475722":[[2021,5,0,2,2,9],[2023,6,1,2,3,17],[2025,13,2,2,4,18]],"h8477839":[[2021,6,0,1,1,12]],"h8479359":[[2023,4,0,0,0,4],[2025,13,1,2,3,8]],"h8482097":[[2025,13,2,5,7,25]],"h8482659":[[2025,13,3,7,10,32]],"h8480839":[[2025,13,4,10,14,46]],"h8482671":[[2025,13,0,6,6,8]],"h8482803":[[2025,3,1,1,2,3]],"h8480807":[[2025,13,3,4,7,19]],"h8476891":[[2021,5,0,0,0,3],[2022,4,0,0,0,6],[2023,3,0,0,0,3]],"h8479982":[[2025,13,0,2,2,13]],"h8484305":[[2025,2,1,0,1,1]],"h8479312":[[2022,4,95,12,0],[2025,10,189,20,0]],"h8480045":[[2025,6,120,17,0]],"h8477429":[[2021,20,6,8,14,41]],"h8481523":[[2025,19,4,1,5,19]],"h8478042":[[2022,6,1,6,7,22],[2023,5,0,3,3,11],[2024,15,2,5,7,24],[2025,4,2,0,2,11]],"h8477456":[[2021,20,5,3,8,26],[2022,7,1,1,2,15]],"h8478434":[[2022,22,2,3,5,10],[2023,6,0,0,0,5],[2024,11,0,1,1,7],[2025,21,1,0,1,13]],"h8475279":[[2021,10,0,1,1,17]],"h8475753":[[2021,12,1,7,8,29],[2024,7,1,2,3,12]],"h8477933":[[2021,10,3,1,4,30],[2022,21,8,5,13,45],[2023,24,10,6,16,78],[2024,21,11,12,23,63]],"h8477493":[[2021,10,2,5,7,38],[2022,21,5,11,16,55],[2023,24,8,14,22,61],[2024,23,6,16,22,45]],"h8477935":[[2021,10,1,2,3,29],[2022,20,5,10,15,73],[2023,19,7,7,14,38],[2024,23,15,7,22,69]],"h8477409":[[2021,10,6,6,12,22],[2022,21,7,10,17,59],[2023,24,11,10,21,79],[2024,23,7,16,23,52]],"h8479314":[[2021,12,4,6,10,35],[2022,20,11,13,24,61],[2023,24,6,16,22,83],[2024,23,8,15,23,41]],"h8473419":[[2021,7,4,7,11,21],[2022,7,4,6,10,25],[2023,11,3,7,10,20],[2024,23,10,10,20,47]],"h8480801":[[2024,6,4,3,7,22],[2025,4,0,0,0,11]],"h8477903":[[2021,6,1,1,2,8],[2022,7,0,1,1,7],[2025,8,1,1,2,11]],"h8481655":[[2024,1,0,0,0,0]],"h8477495":[[2024,23,4,5,9,29]],"h8478055":[[2021,10,0,3,3,21],[2022,21,2,6,8,36],[2023,24,4,9,13,51],[2024,23,1,4,5,31]],"h8475462":[[2021,10,0,2,2,11],[2022,21,0,3,3,17],[2025,1,0,0,0,1]],"h8484304":[[2024,5,1,0,1,4]],"h8477932":[[2021,10,1,4,5,23],[2022,20,2,6,8,26],[2023,24,1,5,6,33],[2024,19,4,9,13,36]],"h8478859":[[2021,12,0,1,1,7],[2022,7,0,2,2,6],[2023,24,2,2,4,23],[2024,22,3,3,6,18]],"h8475179":[[2021,2,0,1,1,1],[2023,24,0,2,2,15],[2024,23,2,3,5,21]],"h8481033":[[2022,9,211,18,2],[2024,1,9,0,0]],"h8474593":[[2021,12,319,35,1],[2024,5,164,16,0]],"h8480018":[[2024,5,2,0,2,14],[2025,19,4,12,16,40]],"h8481618":[[2021,12,0,4,4,7],[2022,7,0,1,1,4],[2024,5,1,1,2,8],[2025,19,7,3,10,33]],"h8478133":[[2024,5,0,1,1,4],[2025,19,2,8,10,21]],"h8483515":[[2024,5,2,0,2,15],[2025,19,6,6,12,48]],"h8475184":[[2021,20,10,6,16,49],[2022,7,6,3,9,14],[2023,16,8,4,12,39],[2025,12,2,5,7,13]],"h8480074":[[2024,3,0,1,1,2],[2025,19,4,4,8,19]],"h8481540":[[2024,5,3,1,4,24],[2025,19,6,7,13,43]],"h8484984":[[2024,5,0,2,2,2],[2025,19,3,6,9,35]],"h8476981":[[2024,5,0,1,1,11],[2025,19,5,2,7,30]],"h8482737":[[2024,7,0,1,1,7],[2025,19,3,4,7,18]],"h8483457":[[2024,5,0,5,5,5],[2025,19,3,13,16,30]],"h8480865":[[2022,6,0,2,2,12],[2023,5,0,1,1,6],[2025,13,0,1,1,21]],"h8478851":[[2021,4,0,3,3,4],[2023,6,1,2,3,8],[2024,5,1,1,2,8],[2025,19,1,6,7,7]],"h8476875":[[2021,7,1,5,6,17],[2024,5,0,1,1,11],[2025,19,2,2,4,24]],"h8482087":[[2024,5,0,0,0,6],[2025,19,0,8,8,12]],"h8482964":[[2024,3,0,0,0,2],[2025,13,1,1,2,8]],"h8484170":[[2025,1,1,1,0]],"h8482487":[[2024,3,52,7,0],[2025,19,512,52,0]],"h8478470":[[2024,3,69,7,0]],"h8482116":[[2024,6,2,3,5,14],[2025,4,0,1,1,8]],"h8481596":[[2024,6,1,1,2,7],[2025,4,0,0,0,7]],"h8481528":[[2024,6,1,1,2,13],[2025,4,2,0,2,11]],"h8482092":[[2024,6,1,0,1,9],[2025,4,0,1,1,8]],"h8477444":[[2021,12,3,5,8,13]],"h8480188":[[2024,6,0,0,0,9],[2025,4,0,0,0,6]],"h8477998":[[2021,13,0,1,1,14],[2022,12,2,1,3,27],[2023,22,3,5,8,36],[2024,6,1,2,3,25],[2025,4,0,0,0,5]],"h8480208":[[2024,6,1,1,2,9],[2025,4,3,1,4,9]],"h8473512":[[2021,10,3,5,8,25],[2024,6,1,4,5,7],[2025,4,0,0,0,11]],"h8478020":[[2022,16,5,5,10,19],[2023,4,1,1,2,4],[2024,6,0,1,1,5],[2025,4,0,0,0,4]],"h8481577":[[2021,3,0,0,0,0]],"h8482105":[[2024,6,1,2,3,9],[2025,3,0,2,2,5]],"h8482245":[[2024,6,0,1,1,3],[2025,1,0,0,0,0]],"h8484759":[[2025,1,0,2,2,3]],"h8478469":[[2024,6,1,3,4,11],[2025,4,0,0,0,8]],"h8481606":[[2021,3,0,0,0,3],[2023,5,0,1,1,5],[2024,5,1,0,1,2],[2025,4,0,0,0,4]],"h8482095":[[2024,6,0,2,2,4],[2025,2,0,0,0,1]],"h8476999":[[2021,2,49,8,0],[2022,6,172,20,0],[2023,2,39,5,0],[2024,6,132,18,1],[2025,4,124,9,0]],"h8477404":[[2021,7,8,2,10,39],[2023,11,4,5,9,28],[2024,5,3,3,6,16],[2025,7,2,6,8,21]],"h8478010":[[2021,9,2,3,5,22],[2022,6,2,2,4,20],[2023,5,2,3,5,12],[2024,5,2,0,2,12],[2025,7,1,0,1,12]],"h8478519":[[2021,23,3,5,8,44],[2022,6,3,3,6,12],[2023,5,0,2,2,5],[2024,5,1,0,1,5],[2025,7,0,2,2,5]],"h8476826":[[2022,14,4,9,13,25],[2024,5,0,1,1,2],[2025,7,0,1,1,6]],"h8479542":[[2021,23,2,4,6,41],[2022,6,1,4,5,15],[2023,5,3,2,5,8],[2024,3,0,0,0,3],[2025,7,6,2,8,20]],"h8479705":[[2025,12,2,2,4,17]],"h8476453":[[2021,23,8,19,27,77],[2022,6,1,5,6,21],[2023,5,0,7,7,9],[2024,5,0,4,4,7],[2025,7,1,5,6,31]],"h8481624":[[2021,7,2,2,4,16],[2023,11,0,0,0,11]],"h8480995":[[2023,7,0,0,0,6],[2024,12,0,1,1,11]],"h8474590":[[2021,6,1,4,5,12],[2023,4,1,1,2,14],[2024,10,1,2,3,13],[2025,12,0,6,6,25]],"h8482655":[[2024,5,0,0,0,3],[2025,7,1,2,3,9]],"h8474151":[[2021,23,1,4,5,28],[2023,6,0,1,1,7],[2024,5,0,3,3,8],[2025,7,0,1,1,4]],"h8481719":[[2023,3,0,0,0,4],[2025,2,0,0,0,3]],"h8475167":[[2021,23,3,16,19,77],[2022,5,0,3,3,8],[2023,5,1,6,7,15],[2024,5,0,3,3,10]],"h8480426":[[2025,3,0,1,1,5]],"h8478416":[[2021,23,1,1,2,22],[2022,1,0,0,0,1],[2023,5,0,1,1,2],[2024,5,1,0,1,14],[2025,7,0,1,1,6]],"h8482929":[[2023,5,0,0,0,5],[2024,5,0,1,1,1],[2025,7,0,0,0,3]],"h8476883":[[2021,23,693,59,1],[2022,6,161,23,0],[2023,5,140,16,0],[2024,5,109,16,0],[2025,7,140,16,1]],"h8479318":[[2021,7,4,5,9,29],[2022,11,5,6,11,49],[2023,5,1,3,4,20],[2024,13,3,8,11,47]],"h8475166":[[2021,7,3,3,6,14],[2022,11,4,4,8,44],[2023,7,1,1,2,22],[2024,13,5,2,7,40]],"h8478458":[[2023,16,2,6,8,21],[2024,9,1,3,4,16],[2025,6,0,1,1,9]],"h8476927":[[2021,7,0,1,1,8],[2022,6,1,1,2,6],[2023,13,0,2,2,4]],"h8477426":[[2021,23,5,4,9,44],[2022,6,1,0,1,8],[2023,5,2,0,2,14],[2024,5,2,0,2,12],[2025,6,0,0,0,7]],"h8479520":[[2021,6,0,0,0,6],[2022,6,0,0,0,6],[2023,11,1,0,1,6],[2024,10,3,1,4,11]],"h8477939":[[2021,7,3,4,7,23],[2022,11,4,6,10,47],[2023,4,3,0,3,18],[2024,13,6,9,15,37]],"h8479772":[[2022,1,0,0,0,0]],"h8478178":[[2022,6,1,1,2,14],[2023,3,0,0,0,4],[2024,4,0,0,0,4],[2025,7,1,1,2,28]],"h8476931":[[2022,11,0,2,2,16],[2023,7,1,0,1,5],[2024,13,0,4,4,10]],"h8475690":[[2021,8,0,1,1,8],[2023,19,0,2,2,13],[2024,13,1,2,3,3]],"h8479442":[[2021,4,2,2,4,9],[2024,8,0,0,0,7]],"h8476853":[[2021,7,3,3,6,16],[2022,11,4,8,12,24],[2023,7,0,3,3,17],[2024,13,4,3,7,18]],"h8475171":[[2023,24,2,4,6,27],[2024,13,2,2,4,12]],"h8483565":[[2025,5,1,0,1,2]],"h8476932":[[2023,1,16,3,0],[2024,7,136,15,0]],"h8475683":[[2021,10,276,27,0],[2022,19,585,54,1],[2023,24,528,55,2],[2024,23,565,53,3]],"h8478427":[[2021,14,4,7,11,32],[2022,15,5,7,12,42],[2023,11,4,8,12,30],[2024,15,7,8,15,41],[2025,19,5,7,12,37]],"h8482702":[[2023,19,3,5,8,36],[2024,15,5,3,8,24],[2025,19,11,5,16,55]],"h8473533":[[2021,14,1,5,6,19],[2022,15,2,6,8,30],[2023,11,1,1,2,28],[2024,15,2,1,3,18],[2025,19,8,4,12,36]],"h8480829":[[2021,14,0,2,2,18],[2022,15,3,4,7,24],[2023,11,0,1,1,15],[2024,14,0,4,4,19]],"h8477940":[[2022,1,0,0,0,0],[2023,5,0,2,2,14],[2024,8,5,2,7,31],[2025,18,8,10,18,39]],"h8475791":[[2021,7,2,2,4,14],[2022,7,5,3,8,12],[2024,15,2,4,6,30],[2025,19,7,12,19,55]],"h8476921":[[2021,6,0,1,1,9],[2022,15,3,9,12,42],[2023,11,2,2,4,20],[2024,15,1,5,6,15],[2025,19,2,3,5,39]],"h8476873":[[2023,6,1,1,2,5],[2024,7,0,1,1,6],[2025,19,1,4,5,14]],"h8482093":[[2021,14,3,5,8,32],[2022,15,5,5,10,37],[2023,11,5,4,9,25],[2024,15,6,10,16,36],[2025,19,4,7,11,47]],"h8480830":[[2021,14,4,1,5,36],[2023,11,2,9,11,28],[2024,15,8,4,12,40],[2025,19,6,5,11,53]],"h8482809":[[2024,15,3,3,6,26],[2025,19,7,13,20,43]],"h8476906":[[2022,15,0,3,3,24],[2024,15,3,6,9,24],[2025,19,3,9,12,26]],"h8476958":[[2021,14,2,6,8,27],[2022,15,2,4,6,24],[2023,11,1,2,3,23],[2024,15,2,2,4,31],[2025,19,0,5,5,24]],"h8478970":[[2022,15,1,3,4,16],[2023,11,0,2,2,15],[2024,9,1,0,1,8],[2025,19,1,7,8,30]],"h8480817":[[2021,20,2,5,7,20],[2022,7,0,1,1,4],[2023,16,1,3,4,13],[2025,19,0,9,9,19]],"h8480336":[[2022,2,0,0,0,1],[2023,11,0,0,0,16],[2024,12,1,2,3,24],[2025,19,0,3,3,27]],"h8482100":[[2024,4,0,1,1,3],[2025,17,0,1,1,13]],"h8481611":[[2021,4,73,11,0],[2022,1,18,4,0],[2023,1,22,3,0],[2024,4,71,12,0]],"h8483548":[[2025,4,81,6,1]],"h8475745":[[2021,7,2,4,6,10],[2022,7,1,1,2,15],[2023,13,1,4,5,20],[2024,7,1,0,1,7]],"h8477497":[[2023,5,0,1,1,13]],"h8482720":[[2022,7,1,3,4,7],[2023,7,2,1,3,14],[2024,13,5,2,7,29]],"h8478046":[[2021,7,3,0,3,18],[2023,8,0,1,1,10]],"h8477501":[[2021,20,9,6,15,72],[2022,2,1,0,1,6],[2023,8,9,1,10,24],[2024,7,3,1,4,13],[2025,12,2,2,4,19]],"h8478856":[[2023,13,3,2,5,24]],"h8479671":[[2021,3,0,0,0,2]],"h8476923":[[2022,12,1,2,3,12]],"h8479371":[[2021,4,0,0,0,4],[2023,3,0,0,0,1]],"h8475790":[[2021,12,0,1,1,22]],"h8477369":[[2022,14,1,1,2,17],[2023,12,1,4,5,3]],"h8482126":[[2025,4,0,1,1,1]],"h8475660":[[2021,1,22,4,0],[2023,3,99,16,0]],"h8481559":[[2022,12,6,5,11,45]],"h8480002":[[2022,12,1,6,7,33],[2024,5,4,0,4,16]],"h8478542":[[2021,7,3,2,5,27],[2022,7,1,4,5,18],[2023,24,7,8,15,44],[2024,21,2,13,15,33]],"h8479996":[[2021,2,0,0,0,1],[2024,5,0,0,0,6]],"h8479407":[[2022,12,1,5,6,25],[2024,5,1,2,3,20]],"h8478414":[[2022,11,2,2,4,37],[2024,5,2,2,4,18]],"h8477511":[[2021,6,0,4,4,16],[2023,3,0,0,0,5],[2025,6,0,1,1,8]],"h8482146":[[2023,6,1,0,1,14]],"h8477015":[[2023,19,2,4,6,14],[2024,20,5,4,9,27]],"h8482684":[[2022,3,0,2,2,4],[2024,1,0,0,0,2]],"h8477488":[[2021,14,1,2,3,28],[2022,15,2,4,6,35],[2023,2,0,1,1,1],[2024,5,0,3,3,8]],"h8480192":[[2024,3,0,0,0,2]],"h8476462":[[2022,12,1,3,4,23],[2024,5,0,2,2,10]],"h8478399":[[2022,11,1,2,3,8],[2024,3,0,0,0,3]],"h8475455":[[2022,5,0,1,1,7],[2023,3,0,3,3,1],[2024,1,0,0,0,0]],"h8476945":[[2022,5,140,18,0],[2023,5,154,24,0],[2024,13,251,39,2]],"h8479496":[[2021,1,8,5,0],[2023,2,34,5,0]],"h8477500":[[2022,6,1,1,2,8],[2023,5,1,2,3,20]],"h8478445":[[2022,6,2,0,2,14],[2023,5,2,3,5,15]],"h8475151":[[2022,6,2,3,5,14],[2023,5,1,2,3,16]],"h8475170":[[2021,12,0,8,8,16],[2024,7,2,1,3,10]],"h8482476":[[2024,5,1,0,1,4]],"h8477407":[[2021,8,1,2,3,6],[2022,20,4,7,11,40],[2023,5,0,2,2,5]],"h8476292":[[2021,23,11,10,21,49],[2022,12,3,4,7,16],[2024,5,0,2,2,5]],"h8481601":[[2023,3,0,0,0,1]],"h8482070":[[2023,5,0,0,0,4],[2024,4,1,0,1,1]],"h8477506":[[2022,6,1,3,4,12],[2023,5,0,3,3,2]],"h8476917":[[2022,6,1,1,2,9],[2023,5,0,2,2,4]],"h8476429":[[2022,6,1,2,3,10]],"h8477950":[[2021,14,1,9,10,28],[2023,9,0,2,2,16]],"h8481014":[[2022,4,0,0,0,2],[2023,5,0,1,1,6]],"h8479378":[[2022,1,0,0,0,0],[2023,3,0,1,1,2],[2024,5,0,0,0,1],[2025,8,0,0,0,6]],"h8477018":[[2022,2,0,0,0,1],[2023,1,0,0,0,1],[2025,7,0,1,1,8]],"h8478009":[[2022,6,195,16,0],[2023,1,11,3,0]],"h8473575":[[2023,5,139,13,0]],"h8476459":[[2021,20,10,14,24,63],[2022,7,1,3,4,16],[2023,16,3,13,16,40]],"h8476468":[[2023,13,3,9,12,29]],"h8482109":[[2021,20,2,7,9,30],[2022,7,0,0,0,9],[2023,16,8,6,14,43]],"h8482157":[[2023,16,1,1,2,18]],"h8481789":[[2022,10,3,2,5,13]],"h8481604":[[2023,1,0,0,0,0],[2024,8,1,1,2,27],[2025,22,12,4,16,58]],"h8480009":[[2021,3,1,0,1,4],[2022,14,3,5,8,28]],"h8477416":[[2022,14,4,4,8,36],[2025,4,0,0,0,5]],"h8479323":[[2021,20,5,18,23,42],[2022,7,0,8,8,10],[2023,16,0,8,8,25]],"h8477969":[[2021,7,0,2,2,6]],"h8482073":[[2021,20,0,3,3,11],[2022,7,1,0,1,6],[2023,16,0,2,2,15]],"h8482666":[[2024,5,0,0,0,4]],"h8478882":[[2022,6,0,1,1,10],[2023,5,0,2,2,2],[2024,6,0,2,2,5]],"h8480434":[[2021,7,1,2,3,16],[2022,6,1,0,1,5],[2025,6,0,2,2,5]],"h8478048":[[2021,20,669,51,0],[2022,7,189,14,0],[2023,16,486,39,0]],"h8476914":[[2022,6,181,22,0],[2025,1,6,0,0]],"h8481533":[[2025,10,2,4,6,12]],"h8477989":[[2024,5,2,0,2,7],[2025,10,0,4,4,16]],"h8476461":[[2025,10,1,3,4,22]],"h8484142":[[2025,10,1,1,2,9]],"h8480220":[[2025,8,1,3,4,11]],"h8478047":[[2021,6,1,2,3,6],[2022,7,1,1,2,9],[2025,1,0,1,1,1]],"h8483731":[[2025,6,2,0,2,10]],"h8478439":[[2025,10,1,4,5,13]],"h8484387":[[2025,8,0,1,1,13]],"h8480015":[[2025,6,1,1,2,9]],"h8482159":[[2025,10,1,0,1,15]],"h8477948":[[2025,10,2,1,3,13]],"h8481546":[[2025,10,1,1,2,18]],"h8484148":[[2025,1,0,0,0,0]],"h8482142":[[2025,10,2,2,4,16]],"h8477499":[[2025,10,1,4,5,18]],"h8476372":[[2025,10,1,0,1,6]],"h8478435":[[2021,1,7,0,0],[2025,10,271,23,2]],"h8479361":[[2022,4,86,8,0],[2023,3,54,2,0],[2024,7,178,23,1]],"h8471675":[[2021,6,2,8,10,22],[2025,6,1,4,5,19]],"h8471215":[[2021,7,3,3,6,22],[2025,6,2,1,3,8]],"h8485414":[[2025,6,0,0,0,9]],"h8478438":[[2023,6,0,0,0,5],[2025,6,0,2,2,7]],"h8483808":[[2024,6,3,3,6,17],[2025,1,0,0,0,0]],"h8481582":[[2023,6,0,0,0,11],[2024,3,1,1,2,2]],"h8481725":[[2025,5,1,0,1,10]],"h8475810":[[2021,7,2,6,8,25],[2025,6,1,1,2,15]],"h8476483":[[2021,2,0,0,0,6],[2025,6,1,3,4,16]],"h8482475":[[2025,6,0,0,0,8]],"h8479638":[[2023,9,1,1,2,11],[2024,6,0,2,2,2],[2025,1,0,0,0,0]],"h8474578":[[2025,6,1,2,3,13]],"h8479398":[[2021,7,1,2,3,14],[2022,7,0,2,2,9],[2023,9,0,3,3,9],[2024,7,1,2,3,7],[2025,6,0,0,0,5]],"h8481527":[[2024,1,0,0,0,1],[2025,13,0,3,3,3]],"h8481056":[[2023,3,0,0,0,1]],"h8471724":[[2021,7,1,3,4,19],[2025,6,2,0,2,11]],"h8477845":[[2021,6,1,1,2,4],[2023,3,0,0,0,2],[2024,10,0,2,2,3]],"h8483398":[[2025,2,0,0,0,1]],"h8482470":[[2025,3,0,0,0,0]],"h8481668":[[2023,10,254,29,1],[2025,3,77,5,0]],"h8478440":[[2023,4,1,1,2,10],[2024,10,2,9,11,15]],"h8479400":[[2022,5,2,2,4,13],[2023,5,1,0,1,4],[2024,10,0,3,3,13]],"h8471214":[[2021,6,1,5,6,19],[2023,4,0,0,0,5],[2024,10,5,1,6,33]],"h8481656":[[2023,4,0,2,2,8],[2024,6,1,1,2,3]],"h8483491":[[2023,1,0,0,0,2]],"h8477949":[[2025,13,4,3,7,46]],"h8476880":[[2021,1,1,0,1,2],[2023,4,1,2,3,10],[2024,10,3,4,7,19]],"h8479385":[[2021,12,7,2,9,32],[2024,7,3,0,3,18]],"h8484186":[[2024,8,0,1,1,12]],"h8479345":[[2024,10,3,2,5,18]],"h8478911":[[2021,7,0,1,1,14],[2022,6,1,2,3,8],[2023,5,0,2,2,5],[2024,10,0,2,2,7]],"h8480043":[[2021,2,0,0,0,1],[2022,5,0,0,0,2],[2023,6,0,1,1,0]],"h8479576":[[2022,12,0,2,2,6],[2023,16,0,1,1,7]],"h8480796":[[2021,6,0,0,0,1],[2023,4,2,1,3,8]],"h8475718":[[2021,5,0,1,1,3],[2022,8,0,1,1,6]],"h8480313":[[2023,4,117,10,0],[2024,10,266,24,0]],"h8476882":[[2021,14,4,7,11,34],[2022,6,1,0,1,9],[2023,11,2,4,6,18]],"h8477479":[[2022,7,5,5,10,21],[2023,7,1,3,4,21]],"h8478233":[[2021,12,3,3,6,27],[2024,10,1,1,2,12]],"h8478413":[[2021,6,1,1,2,5],[2025,13,2,1,3,7]],"h8474141":[[2022,7,1,5,6,23]],"h8482062":[[2023,5,0,0,0,5],[2025,22,3,3,6,14]],"h8481524":[[2021,20,0,9,9,44],[2022,7,0,3,3,22],[2025,13,4,3,7,29]],"h8474013":[[2021,14,1,1,2,9],[2022,6,1,2,3,1],[2023,13,0,2,2,4],[2025,6,1,1,2,5]],"h8477492":[[2021,20,13,11,24,117],[2022,7,3,4,7,40],[2023,11,4,10,14,46],[2024,7,7,4,11,39],[2025,13,7,8,15,47]],"h8480039":[[2021,14,0,5,5,22],[2022,15,4,3,7,42],[2023,11,4,5,9,24],[2024,7,1,4,5,15],[2025,13,1,12,13,32]],"h8475754":[[2022,6,2,3,5,15],[2023,5,2,2,4,7],[2024,7,0,4,4,13],[2025,13,2,1,3,24]],"h8475172":[[2021,16,7,8,15,58],[2025,13,3,6,9,35]],"h8477476":[[2021,20,8,6,14,43],[2022,7,3,3,6,13],[2023,11,6,5,11,34],[2024,7,3,1,4,21],[2025,11,3,3,6,18]],"h8476455":[[2021,20,11,11,22,56],[2024,5,1,3,4,10],[2025,13,6,5,11,37]],"h8475768":[[2022,14,5,5,10,41]],"h8481186":[[2021,17,1,3,4,22],[2022,7,0,0,0,7],[2024,7,2,4,6,11],[2025,13,1,1,2,15]],"h8480069":[[2021,20,8,21,29,71],[2022,6,1,4,5,20],[2023,11,5,10,15,36],[2024,7,1,4,5,26],[2025,11,4,1,5,29]],"h8470613":[[2022,15,2,7,9,56],[2023,11,1,3,4,24],[2024,15,1,4,5,26],[2025,13,0,4,4,23]],"h8484258":[[2024,5,0,1,1,9],[2025,11,1,2,3,22]],"h8478038":[[2021,20,5,10,15,44],[2022,7,1,8,9,12],[2023,10,1,5,6,18],[2024,7,1,3,4,5],[2025,13,2,9,11,18]],"h8476967":[[2021,16,0,5,5,18],[2022,12,1,1,2,19],[2023,25,1,7,8,21],[2024,22,1,4,5,25],[2025,13,1,4,5,12]],"h8476312":[[2021,20,3,5,8,39],[2022,5,0,0,0,4],[2023,11,2,5,7,25],[2024,7,2,1,3,18],[2025,9,0,3,3,12]],"h8476422":[[2021,5,0,0,0,7],[2023,5,1,1,2,12],[2025,2,0,2,2,2]],"h8475809":[[2022,3,25,4,0],[2024,1,8,0,0],[2025,11,235,25,0]],"h8478406":[[2024,7,157,19,1],[2025,4,65,8,0]],"h8482740":[[2022,19,4,2,6,55],[2023,19,10,6,16,57],[2024,18,4,6,10,36],[2025,6,4,2,6,20]],"h8478449":[[2021,6,2,2,4,16],[2022,19,10,14,24,59],[2023,15,2,6,8,17],[2024,17,6,6,12,37]],"h8475794":[[2021,7,2,2,4,17],[2022,19,5,4,9,54],[2023,19,5,8,13,59],[2024,18,4,4,8,28]],"h8479351":[[2022,5,1,1,2,6],[2023,19,1,4,5,19],[2024,18,1,6,7,13],[2025,6,0,0,0,6]],"h8480027":[[2021,7,1,3,4,16],[2022,19,7,11,18,57],[2023,19,6,10,16,46],[2024,11,4,2,6,22],[2025,6,5,3,8,30]],"h8473994":[[2021,7,1,1,2,14],[2022,17,3,8,11,37],[2023,19,4,11,15,36],[2024,18,1,2,3,25],[2025,6,0,0,0,8]],"h8474102":[[2021,12,9,4,13,42],[2024,6,2,1,3,9]],"h8481641":[[2021,7,0,1,1,5],[2022,15,1,4,5,12],[2023,8,1,1,2,7],[2024,7,0,0,0,9],[2025,5,0,0,0,5]],"h8478420":[[2021,20,5,20,25,53],[2022,7,7,3,10,27],[2023,11,4,10,14,32],[2024,18,9,13,22,50],[2025,6,1,6,7,14]],"h8484938":[[2025,4,0,0,0,3]],"h8480036":[[2021,7,1,2,3,20],[2022,19,1,11,12,35],[2023,19,6,10,16,44],[2024,8,1,3,4,14],[2025,6,2,4,6,21]],"h8476902":[[2021,7,0,2,2,17],[2022,19,0,3,3,28],[2023,19,3,2,5,23],[2024,18,1,1,2,18],[2025,6,0,1,1,9]],"h8480878":[[2023,12,0,1,1,4],[2025,4,0,2,2,2]],"h8481581":[[2022,19,1,8,9,23],[2023,19,0,4,4,28],[2024,18,4,10,14,31],[2025,6,0,0,0,15]],"h8474574":[[2023,12,0,1,1,7],[2025,5,0,0,0,9]],"h8483425":[[2024,18,0,1,1,12],[2025,6,0,0,0,4]],"h8478476":[[2022,1,0,0,0,1]],"h8479979":[[2021,7,272,13,1],[2022,19,470,55,1],[2023,19,472,45,0],[2024,18,455,48,0],[2025,6,159,19,0]],"h8479193":[[2021,1,48,3,0],[2023,2,41,4,0],[2024,2,30,4,0]],"h8478493":[[2021,6,3,2,5,20],[2022,1,0,0,0,0],[2024,6,0,3,3,19],[2025,6,3,2,5,24]],"h8477446":[[2021,2,0,0,0,5],[2023,6,0,0,0,7],[2025,11,2,2,4,14]],"h8478508":[[2021,4,3,0,3,10],[2023,10,1,0,1,8],[2024,6,0,2,2,3],[2025,9,0,2,2,4]],"h8481477":[[2021,13,0,2,2,9],[2024,8,0,0,0,3],[2025,8,1,4,5,10]],"h8478864":[[2021,6,7,1,8,27],[2022,6,1,0,1,17],[2024,6,5,4,9,22],[2025,11,4,11,15,25]],"h8481557":[[2021,6,1,0,1,13],[2022,6,0,3,3,24],[2024,6,5,2,7,20],[2025,11,7,6,13,48]],"h8476399":[[2021,12,2,3,5,33]],"h8473422":[[2021,7,0,1,1,6],[2022,6,1,2,3,7],[2025,11,2,1,3,10]],"h8477451":[[2021,6,0,5,5,10],[2022,5,2,3,5,14],[2024,6,2,4,6,18],[2025,11,3,4,7,35]],"h8481553":[[2025,4,0,1,1,2]],"h8483525":[[2025,9,1,2,3,9]],"h8480800":[[2023,13,0,10,10,21],[2025,11,4,11,15,20]],"h8476463":[[2021,6,1,2,3,11],[2022,6,0,0,0,9],[2024,6,0,1,1,4],[2025,5,0,1,1,6]],"h8476874":[[2021,7,0,0,0,6]],"h8482122":[[2022,6,0,0,0,2],[2024,6,0,0,0,4],[2025,11,4,6,10,29]],"h8474716":[[2021,6,0,3,3,9],[2022,6,0,2,2,7],[2024,6,1,0,1,12],[2025,11,0,1,1,11]],"h8474567":[[2021,22,0,3,3,20],[2022,5,0,1,1,6],[2024,6,0,1,1,2],[2025,9,0,0,0,3]],"h8482661":[[2025,10,299,30,0]],"h8479406":[[2022,5,139,12,0],[2024,6,169,16,0],[2025,1,18,4,0]],"h8475717":[[2023,3,54,5,0],[2024,10,194,25,0]],"h8475158":[[2021,12,7,5,12,34],[2022,11,3,6,9,21],[2023,6,1,1,2,12]],"h8474564":[[2021,23,11,8,19,68],[2022,6,2,2,4,19],[2023,5,5,1,6,15]],"h8482145":[[2023,1,0,0,0,2],[2024,3,0,0,0,8],[2025,6,1,0,1,14]],"h8476887":[[2021,4,1,0,1,13],[2023,6,2,4,6,17]],"h8481535":[[2023,11,1,1,2,8]],"h8476539":[[2022,22,13,12,25,80],[2023,7,2,2,4,25]],"h8474600":[[2021,4,1,1,2,21],[2023,6,1,2,3,13]],"h8480246":[[2022,6,0,3,3,7],[2023,2,0,0,0,4],[2024,5,0,1,1,3]],"h8480950":[[2021,7,0,1,1,3],[2023,7,0,3,3,3],[2024,14,0,3,3,12],[2025,2,0,1,1,1]],"h8476869":[[2021,14,1,2,3,32],[2022,15,1,3,4,28],[2023,11,1,8,9,24]],"h8479980":[[2022,22,2,4,6,25],[2023,1,0,0,0,1],[2024,11,0,2,2,11]],"h8477424":[[2023,6,108,12,0]],"h8480023":[[2021,12,2,4,6,20],[2024,7,2,6,8,8]],"h8482745":[[2025,10,1,5,6,25]],"h8480459":[[2023,13,2,1,3,23]],"h8482077":[[2021,1,0,0,0,0],[2023,25,5,2,7,29]],"h8477402":[[2021,12,1,10,11,22],[2024,7,3,5,8,14]],"h8481580":[[2021,4,0,1,1,1],[2023,4,1,0,1,13],[2024,10,4,2,6,18]],"h8482089":[[2024,7,1,5,6,8]],"h8483516":[[2024,7,2,2,4,12]],"h8480281":[[2021,12,0,2,2,9],[2024,7,2,2,4,8]],"h8481598":[[2021,1,0,0,0,0],[2022,9,0,0,0,3],[2023,10,2,1,3,6],[2024,7,1,1,2,8]],"h8475764":[[2024,7,2,8,10,12]],"h8478443":[[2021,7,0,1,1,4],[2022,7,0,4,4,16],[2023,13,3,1,4,20],[2024,13,0,0,0,14]],"h8476892":[[2021,12,2,3,5,24],[2024,7,1,5,6,15]],"h8476412":[[2021,6,167,9,0],[2024,7,173,19,0]],"h8477951":[[2025,6,1,3,4,12]],"h8483431":[[2025,6,2,1,3,17]],"h8476389":[[2021,14,6,4,10,31],[2022,7,1,0,1,10],[2023,16,8,12,20,43]],"h8480849":[[2025,1,0,0,0,2]],"h8475314":[[2022,6,1,0,1,16],[2023,5,1,3,4,15]],"h8478474":[[2025,6,3,2,5,11]],"h8479619":[[2025,6,2,0,2,10]],"h8479343":[[2025,6,1,4,5,21]],"h8482699":[[2025,6,3,2,5,27]],"h8479977":[[2021,14,2,5,7,16],[2022,12,1,3,4,12],[2025,6,1,4,5,4]],"h8479410":[[2021,23,2,8,10,26],[2022,6,1,2,3,11],[2023,2,0,1,1,2],[2025,6,0,5,5,7]],"h8478507":[[2021,7,0,1,1,8],[2022,12,0,4,4,8],[2025,6,1,0,1,4]],"h8477220":[[2022,5,0,2,2,10],[2023,3,1,0,1,4],[2024,23,3,9,12,26],[2025,6,0,1,1,8]],"h8477346":[[2021,10,0,1,1,26],[2025,6,2,3,5,9]],"h8479369":[[2023,6,0,0,0,2],[2025,6,0,1,1,6]],"h8478872":[[2025,6,161,21,0]],"h8476460":[[2022,4,1,0,1,10],[2023,5,2,4,6,10],[2024,11,5,6,11,22]],"h8480014":[[2021,2,0,0,0,3],[2022,5,2,2,4,10],[2023,5,0,4,4,9],[2024,9,1,3,4,21]],"h8482110":[[2022,12,3,4,7,16],[2024,5,2,0,2,8]],"h8482149":[[2023,1,0,0,0,3],[2024,13,3,3,6,28]],"h8478398":[[2022,5,3,1,4,26],[2023,5,3,2,5,19],[2024,13,5,12,17,45]],"h8480113":[[2021,7,1,3,4,23],[2022,6,3,1,4,13],[2023,5,0,1,1,1],[2024,13,1,1,2,17]],"h8475799":[[2021,14,4,1,5,27],[2022,5,1,3,4,10],[2023,5,0,2,2,9],[2024,13,4,2,6,25]],"h8477504":[[2022,3,0,1,1,5],[2023,5,3,1,4,12],[2024,12,0,6,6,19]],"h8480049":[[2022,5,0,0,0,5],[2023,5,0,0,0,3],[2024,13,0,3,3,15]],"h8480145":[[2022,5,0,7,7,9],[2023,5,0,1,1,5],[2024,13,1,6,7,23]],"h8476331":[[2022,5,0,2,2,4],[2023,5,0,1,1,5],[2024,12,1,3,4,18]],"h8477938":[[2022,1,0,0,0,1],[2024,8,0,2,2,3]],"h8479973":[[2022,12,287,38,0],[2023,23,508,56,1],[2024,15,354,44,3],[2025,3,62,9,0]],"h8484153":[[2025,12,4,7,11,41]],"h8475798":[[2021,4,0,3,3,10],[2024,18,5,5,10,29],[2025,12,5,5,10,20]],"h8480068":[[2025,11,4,1,5,17]],"h8483445":[[2025,12,4,8,12,39]],"h8473986":[[2021,23,0,4,4,44],[2022,6,3,2,5,16],[2025,12,4,5,9,25]],"h8478421":[[2024,16,2,1,3,12]],"h8484762":[[2025,12,5,1,6,34]],"h8478873":[[2025,12,3,8,11,25]],"h8478366":[[2021,20,5,8,13,41]],"h8481605":[[2025,12,1,9,10,21]],"h8483490":[[2025,12,0,0,0,16]],"h8475324":[[2021,6,0,0,0,6],[2023,1,0,0,0,1],[2024,6,0,0,0,3]],"h8481563":[[2025,8,0,1,1,5]],"h8482178":[[2025,10,1,0,1,13]],"h8480843":[[2025,12,247,37,0]],"h8476316":[[2022,8,193,23,0],[2023,1,4,0,0]],"h8478024":[[2021,7,203,25,1],[2025,2,27,3,0]],"h8474150":[[2021,12,5,3,8,33]],"h8481068":[[2022,3,0,0,0,2]],"h8476458":[[2021,19,2,7,9,49]],"h8480860":[[2022,11,0,1,1,9]],"h8480727":[[2022,22,2,6,8,19],[2023,6,0,0,0,4],[2024,11,0,2,2,8]],"h8477810":[[2021,7,0,0,0,5],[2022,13,0,1,1,5]],"h8483495":[[2024,4,1,1,2,6]],"h8478136":[[2021,6,0,1,1,9],[2022,6,0,2,2,7],[2024,6,0,2,2,7],[2025,11,0,1,1,5]],"h8478402":[[2021,16,10,23,33,61],[2022,12,8,12,20,51],[2023,25,8,34,42,75],[2024,22,7,26,33,80],[2025,6,1,5,6,20]],"h8477934":[[2021,16,7,25,32,44],[2022,12,13,5,18,45],[2023,25,10,21,31,73],[2024,22,11,22,33,56],[2025,6,3,7,10,13]],"h8476454":[[2021,16,6,8,14,35],[2022,12,1,10,11,23],[2023,25,7,15,22,37],[2024,22,6,14,20,48],[2025,6,2,3,5,7]],"h8477450":[[2025,4,2,1,3,5]],"h8475786":[[2021,16,11,5,16,67],[2022,12,3,8,11,46],[2023,25,16,6,22,90],[2024,15,5,6,11,30],[2025,6,2,0,2,13]],"h8481617":[[2023,2,0,0,0,2],[2024,22,3,7,10,18],[2025,6,3,3,6,12]],"h8477953":[[2021,7,0,3,3,19],[2024,12,3,3,6,27],[2025,6,4,2,6,15]],"h8478472":[[2024,3,1,0,1,6],[2025,2,0,0,0,2]],"h8480803":[[2021,16,3,6,9,39],[2022,12,4,13,17,29],[2023,25,6,26,32,74],[2024,22,7,16,23,70],[2025,6,1,6,7,8]],"h8478013":[[2024,22,2,8,10,38],[2025,6,0,4,4,9]],"h8476473":[[2025,6,2,1,3,11]],"h8480834":[[2024,9,0,0,0,5],[2025,6,0,1,1,3]],"h8475218":[[2021,4,0,2,2,8],[2022,12,1,6,7,20],[2023,25,5,5,10,45],[2024,7,1,5,6,13],[2025,6,0,2,2,6]],"h8478854":[[2025,6,0,1,1,5]],"h8477465":[[2021,1,26,4,0],[2025,1,34,4,0]],"h8476872":[[2024,13,0,2,2,6],[2025,4,0,0,0,12]],"h8481532":[[2024,3,0,0,0,0],[2025,1,0,0,0,0]],"h8482726":[[2024,6,0,1,1,1],[2025,4,0,0,0,4]],"h8478550":[[2021,20,6,10,16,50],[2022,7,0,2,2,15],[2023,16,5,10,15,44],[2025,4,2,1,3,4]],"h8477942":[[2021,6,0,3,3,15],[2022,3,1,5,6,8],[2023,5,1,1,2,16],[2024,6,3,4,7,25]],"h8479675":[[2021,7,2,3,5,19],[2022,6,1,2,3,22],[2023,5,1,0,1,15],[2024,6,2,2,4,14],[2025,4,1,1,2,11]],"h8475287":[[2021,7,1,2,3,9],[2022,12,4,2,6,23],[2024,5,0,1,1,9]],"h8477960":[[2021,7,2,4,6,33],[2022,6,5,3,8,31],[2023,5,4,1,5,21],[2024,6,4,6,10,21],[2025,4,1,1,2,5]],"h8475692":[[2021,6,1,3,4,9],[2022,6,2,3,5,15],[2024,6,1,2,3,8],[2025,8,2,7,9,15]],"h8482124":[[2021,2,0,0,0,1],[2022,6,1,3,4,8],[2023,5,0,4,4,8],[2024,6,3,1,4,18],[2025,4,0,2,2,17]],"h8482155":[[2023,5,1,1,2,10],[2024,6,0,3,3,10],[2025,4,0,4,4,15]],"h8474563":[[2022,6,0,3,3,6],[2023,5,2,1,3,6],[2024,6,1,3,4,10],[2025,4,0,0,0,1]],"h8479998":[[2021,7,0,1,1,7],[2022,6,0,1,1,6],[2023,5,1,2,3,9],[2024,6,0,1,1,4],[2025,4,0,0,0,2]],"h8476979":[[2022,2,1,0,1,3],[2023,16,0,3,3,13]],"h8476879":[[2021,16,1,6,7,23],[2022,12,0,1,1,14],[2023,24,2,3,5,24],[2024,18,0,3,3,19],[2025,4,0,0,0,3]],"h8482730":[[2024,6,2,0,2,6],[2025,4,0,1,1,5]],"h8476441":[[2023,7,0,1,1,7],[2024,6,0,1,1,2],[2025,4,1,0,1,7]],"h8475208":[[2021,1,0,0,0,2],[2024,5,0,0,0,4],[2025,4,0,0,0,2]],"h8476341":[[2025,4,110,11,0]],"h8475311":[[2021,16,348,38,1],[2024,6,184,23,0]],"h8477505":[[2022,14,2,5,7,13],[2023,16,1,1,2,13]],"h8475726":[[2021,12,2,3,5,33],[2023,5,2,0,2,8]],"h8478975":[[2021,4,1,0,1,9],[2022,18,4,2,6,16],[2023,13,3,2,5,24],[2024,18,1,4,5,34]],"h8480748":[[2023,6,1,0,1,4]],"h8478874":[[2024,6,1,2,3,4]],"h8481517":[[2021,1,0,0,0,0]],"h8476885":[[2021,20,1,4,5,55],[2022,7,0,0,0,17],[2023,16,1,6,7,18],[2025,12,1,0,1,24]],"h8477498":[[2021,15,2,4,6,28],[2022,11,0,4,4,21],[2023,25,2,4,6,43],[2024,22,3,5,8,43],[2025,6,0,0,0,15]],"h8480891":[[2025,1,0,0,0,0]],"h8475200":[[2021,6,0,1,1,3],[2022,7,0,8,8,11],[2023,11,2,4,6,22],[2024,15,0,4,4,21]],"h8476905":[[2022,22,10,10,20,35],[2023,7,0,1,1,7]],"h8482665":[[2022,14,3,4,7,22]],"h8482259":[[2024,13,0,3,3,18]],"h8477919":[[2021,6,1,0,1,11],[2022,6,3,0,3,17],[2024,6,0,0,0,2]],"h8477955":[[2022,8,1,2,3,22]],"h8474586":[[2022,14,6,5,11,31]],"h8481554":[[2021,19,2,3,5,27],[2022,7,1,1,2,8],[2023,15,1,1,2,19]],"h8482713":[[2024,4,0,1,1,6]],"h8477986":[[2021,10,0,3,3,19],[2022,21,8,5,13,72],[2023,24,3,8,11,48]],"h8476457":[[2022,14,2,2,4,26]],"h8479324":[[2021,17,2,3,5,24],[2022,7,1,1,2,6],[2023,16,0,3,3,9],[2024,7,0,3,3,8]],"h8478407":[[2022,14,1,6,7,27]],"h8479372":[[2022,21,0,3,3,22]],"h8475831":[[2022,14,381,41,0]],"h8480012":[[2023,13,1,5,6,22]],"h8482079":[[2024,6,2,1,3,9]],"h8480078":[[2021,20,7,2,9,45],[2022,7,1,3,4,13],[2023,6,0,0,0,8]],"h8481024":[[2023,2,0,0,0,0]],"h8478498":[[2021,7,2,2,4,14],[2022,7,4,2,6,11],[2023,13,5,6,11,26]],"h8482055":[[2021,2,0,0,0,0]],"h8481032":[[2024,5,0,1,1,5]],"h8478444":[[2023,12,7,5,12,27]],"h8475848":[[2024,5,0,2,2,13],[2025,3,1,0,1,1]],"h8479425":[[2023,13,1,1,2,13]],"h8484798":[[2024,4,0,1,1,2]],"h8476467":[[2022,14,1,2,3,11]],"h8474568":[[2022,11,0,1,1,14],[2023,5,0,0,0,5],[2024,11,0,1,1,11],[2025,2,0,0,0,0]],"h8478403":[[2022,22,6,20,26,71],[2023,7,3,4,7,23],[2024,11,1,9,10,30],[2025,22,2,20,22,52]],"h8476881":[[2023,7,1,0,1,14],[2024,11,3,2,5,28],[2025,22,5,9,14,39]],"h8476448":[[2022,22,11,6,17,45],[2023,7,0,2,2,9],[2024,11,3,3,6,17],[2025,15,3,6,9,24]],"h8479353":[[2022,22,5,5,10,30],[2023,7,1,1,2,7],[2024,11,3,0,3,15],[2025,22,14,4,18,41]],"h8477964":[[2021,12,0,2,2,13],[2022,22,7,11,18,32],[2023,7,0,4,4,8],[2024,11,1,1,2,14],[2025,22,6,8,14,38]],"h8478109":[[2024,9,2,2,4,14]],"h8478483":[[2021,7,2,6,8,21],[2022,11,3,11,14,33],[2023,7,1,2,3,12],[2024,13,2,11,13,16],[2025,22,10,19,29,57]],"h8475913":[[2022,22,11,13,24,49],[2023,7,3,0,3,10],[2024,10,4,4,8,21],[2025,17,7,5,12,37]],"h8483890":[[2025,1,0,0,0,0]],"h8477447":[[2022,21,1,12,13,41],[2023,7,0,0,0,14],[2024,11,2,3,5,24],[2025,22,6,12,18,42]],"h8478396":[[2021,12,0,3,3,38],[2023,7,2,3,5,12],[2024,11,1,4,5,26],[2025,22,0,7,7,25]],"h8478450":[[2023,10,0,2,2,9],[2025,6,0,1,1,4]],"h8479639":[[2025,13,1,2,3,13]],"h8478397":[[2021,12,3,3,6,23],[2025,22,0,6,6,34]],"h8475188":[[2022,21,0,4,4,12],[2023,7,2,3,5,14],[2024,11,0,4,4,10],[2025,21,1,9,10,19]],"h8478468":[[2021,3,0,0,0,2],[2023,6,0,1,1,4],[2025,12,0,0,0,6]],"h8479394":[[2025,22,579,59,0]],"h8478499":[[2022,16,455,33,2],[2023,3,67,5,1],[2024,11,259,33,0]]};
 /* ============ RNG ============ */
 /* a string to a 32-bit number (FNV-1a): names to stable seeds */
 function strHash(x){ let h=2166136261; x=String(x); for(let i=0;i<x.length;i++)h=Math.imul(h^x.charCodeAt(i),16777619)>>>0; return h }
@@ -1802,7 +1854,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||43);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||44);   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -1952,6 +2004,7 @@ function gapScale25(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=25&&LEAGU
      (recentre26); the attributes' average lean likewise (attrRecentre26, core 93_attrs)
    - the summer's dice are the career's own (core 99_app offseasonRng). */
 function eng26(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=26 }
+function eng44(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=44 }   // round 136: one ledger, about 20 attributes for every position group
 /* the mean summer change before the cap at potential, by effective age (age less the position's shift) */
 function ageBase26(a){ return a<=21?2.8:a<=22?2.4:a<=23?1.9:a<=24?1.5:a<=25?1.2:a<=26?1.0:a<=27?0.9:a<=28?0.8:a<=29?0.5
   :a<=30?-0.2:a<=31?-1.0:a<=32?-2.0:a<=33?-3.0:a<=34?-4.0:-5.4 }
@@ -2261,6 +2314,9 @@ function newUniverse(seed){
   const rng=new RNG(seed);
   const u={seed:seed,year:2026,program:{},perceived:{},trueBase:{},
            tenure:{},bad:{},history:[],rng:seed,engV:ENGINE_NOW};   // round 71: on the current engine
+  // round 136 (engine 44): nothing banked yet, so nothing for round 93's repair (core 99_app carFix) to give back; it ran on every new
+  // career's first load and took a game a season off every real man's career (Hockey: 403 games against seasons of 408)
+  if(u.engV>=44)u.carFix=1;
   u.coach={}; u.roster={}; u.oc={}; u.dc={}; u.conf={};
   u.nextRealign=2026+4+rng.int(4);
   LEAGUE.teams.forEach(t=>u.conf[t[0]]=t[2]);
@@ -2817,10 +2873,14 @@ function realRosters(u){ if(!realOn(u))return false; const CN=new Map();   // ea
       if(p.k&&typeof REAL_K==="function")p.k=REAL_K(p,pos,age);   // the league's contract for him at his real rating
       // round 130: his shape from his own numbers (e[6]: soccer's engine 43), on the career's engine
       if(e[6]&&typeof REAL_SHAPE==="function")atEngine(u.engV,()=>REAL_SHAPE(u,p,e[6]));
-      // his real seasons, in the game's stat keys
+      // his real seasons, in the game's stat keys (round 136: REAL_SEASON, a league's own corrections to a season, on its engine)
       const keys=STAT_KEYS[pos]||[], car=blankStats(pos); car.yrs=0;
-      p.hist=(e[4]||[]).map(h=>{ const s={g:h[2]||0}; keys.forEach((k,j)=>{ if(h[3+j]!=null)s[k]=h[3+j] }); Object.keys(s).forEach(k=>{ car[k]=(car[k]||0)+s[k] }); car.yrs++; return {y:h[0],t:h[1]>=0?(D.names?D.names[h[1]]:teams[h[1]])||t:"elsewhere",p:pos,s:s} });
+      // round 136 (engine 44): a past season is the regular season (REAL_PO, the playoff games inside REAL_DATA's seasons:
+      // 674 hockey seasons ran past 82 games, the most 107); a season of playoff games only goes. Older careers as they were
+      const PO=u.engV>=44&&typeof REAL_PO!=="undefined"&&REAL_PO?REAL_PO[e[3]]:null, reg=h=>{ const q=PO&&PO.find(x=>x[0]===h[0]); return q?h.slice(0,2).concat(h.slice(2).map((v,j)=>v==null?v:Math.max(0,v-(q[1+j]||0)))):h };
+      p.hist=(e[4]||[]).map(reg).filter(h=>!PO||h[2]>0).map((h,hj)=>{ const s={g:h[2]||0}; keys.forEach((k,j)=>{ if(h[3+j]!=null)s[k]=h[3+j] }); if(typeof REAL_SEASON==='function')REAL_SEASON(u,e,hj,s,pos);   /* round 136: a league's fix to one season (baseball 44: MLB's games, a pitcher's outs) */ Object.keys(s).forEach(k=>{ car[k]=(car[k]||0)+s[k] }); car.yrs++; return {y:h[0],t:h[1]>=0?(D.names?D.names[h[1]]:teams[h[1]])||t:"elsewhere",p:pos,s:s} });
       if(car.yrs)p.car=car; else { delete p.car; p.hist=[] }
+      if(car.yrs&&typeof REAL_HIST==="function")atEngine(u.engV,()=>REAL_HIST(e,p));   // round 136: a league's own fix to a season of the data, on the career's engine (soccer's 2021 games)
       R[slot]=p }) });
     // no surname twice: the real men first, so a generated man is the one renamed (a real man's name is the same in every
     // career); a repeat renamed from his own country's names where the league has them
@@ -3745,7 +3805,11 @@ const HK_SHK=["sht","pas","skt","chk","def"], HK_GK=["rfx","gpo"];
    the draw), Skating (speed, agility, stamina), Checking (the check, the hit, strength), Defence (reading it, blocking,
    the stick); a goalie's Reflexes (and his glove), Positioning (and rebounds, his stickhandling) */
 const HK_FOLD43={sht:"sht",one:"sht",pnt:"sht",dfl:"sht",pas:"pas",hnd:"pas",vis:"pas",off:"pas",fac:"pas",skt:"skt",agi:"skt",stm:"skt",chk:"chk",hit:"chk",str:"chk",
-  def:"def",blk:"def",stk:"def",rfx:"rfx",glv:"rfx",gpo:"gpo",rbc:"gpo",gph:"gpo"};
+  def:"def",blk:"def",stk:"def",rfx:"rfx",glv:"rfx",gpo:"gpo",rbc:"gpo",gph:"gpo",
+  /* engine 44 (round 136): a goalie's 20 (w44.G only carries these; 43's weights never reach them): the quick save's family
+     (Blocker, Lateral movement, Butterfly, Tracking through screens, Agility, Breakaways, Shootouts) and Positioning's (Angles,
+     Anticipation, Post play, Recovery, Composure, Consistency, Communication, Stamina) */
+  blo:"rfx",lat:"rfx",bfy:"rfx",scr:"rfx",gag:"rfx",brk:"rfx",sho:"rfx",ang:"gpo",ant:"gpo",pst:"gpo",rcv:"gpo",cmp:"gpo",con:"gpo",com:"gpo",gst:"gpo"};
 function hkV12(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=12 }
 /* R a roster, H the set of hurt slots, dep the user's ice time ({f,d,g}: ride/bal/roll) or null */
 function hkShapeOf(R,H,dep){ const T={}; HK_SHK.forEach(k=>T[k]=0); const G=[{rfx:0,gpo:0},{rfx:0,gpo:0}];
@@ -3766,7 +3830,15 @@ function hkShapeOf(R,H,dep){ const T={}; HK_SHK.forEach(k=>T[k]=0); const G=[{rf
   if(hkDeep(R)){ const av=hkSlots(5).filter(j=>R[j]&&!(H&&H.has(j))); G[0]=gk(R[av[0]]); G[1]=gk(av[1]!=null?R[av[1]]:null) }   // engine 28: the next goalies in
   else { G[0]=gk(g0); G[1]=gk(g1) }
   const r3=v=>Math.round(v*1000)/1000; HK_SHK.forEach(k=>T[k]=r3(T[k])); G.forEach(o=>HK_GK.forEach(k=>o[k]=r3(o[k])));
+  if(typeof hkV44==='function'&&hkV44()){ const gs=hkDeep(R)?(()=>{ const av=hkSlots(5).filter(j=>R[j]&&!(H&&H.has(j))); return [R[av[0]],av[1]!=null?R[av[1]]:null] })():[g0,g1]; return {sk:T,g:G,gl:gs.map(hkGLeans)} }
   return {sk:T,g:G} }
+/* engine 44 (round 136): a goalie's leans, in spreads (an ATTR_SPREAD of the league's), for what his attributes decide beyond
+   the save itself: the shootout (Shootouts, Breakaways), an off night (Consistency, Composure), the soft goal (Composure,
+   Consistency), the second night of a back-to-back (Stamina), the rebound (Rebound control: the words of the goals he gives up) */
+const HK44=Object.assign({cn:0.25,cm:0.3,so:0.03,st:0.3},HK12_ENV("HK44")?JSON.parse(HK12_ENV("HK44")):{});
+const HK44_GL={so:{sho:0.7,brk:0.3},cn:{con:0.7,cmp:0.3},cm:{cmp:0.7,con:0.3},st:{gst:1},rb:{rbc:1},ln:{lat:1},bf:{bfy:1},bl:{blo:1},gv:{glv:1},sc:{scr:1},ps:{pst:1},rf:{rfx:1},ag:{gag:1}};
+function hkGLeans(p){ const o={}; Object.keys(HK44_GL).forEach(k=>o[k]=0); const A=p&&typeof attrOf==="function"?attrOf(p):null; if(!A||A.sho==null)return o;
+  const sd=attrScale().s*ATTR_SPREAD; Object.keys(HK44_GL).forEach(k=>{ const M=HK44_GL[k]; let d=0, w=0; for(const q in M)if(A[q]!=null){ d+=M[q]*(A[q]-p.r); w+=M[q] } o[k]=w?Math.round(1000*d/w/sd)/1000:0 }); return o }
 function hkShapeT(t){ try{ const H=SEA.talent?new Set(SEA.talent.active(t).map(x=>x.idx)):null; return hkShapeOf(SEA.roster[t],H,typeof deployOf==="function"?deployOf(SEA,t):null) }catch(e){ return hkShapeOf(null) } }
 /* the plan's fit (round 89): skating with them is a skating game, clogging it up a checking one (HK12.pw). Measured
    (scratch r89 fit-hk.js, 150,000 games a cell): per point of lean, in rating points per point of HK12.a, on top of
@@ -3914,15 +3986,18 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   ctx=ctx||{}; const fav=ctx.fav||{};
   if(typeof humans!=="object"||humans===null)humans={home:!!humans, away:!humans};
   const gap=(eloH-eloA)*(typeof GAP_SCALE!=="undefined"?GAP_SCALE:1);
-  const night=()=>rng.r()<HK.offNight?HK.offBy+rng.gauss(0,HK.formSd):rng.gauss(0,HK.formSd);
-  const side0=()=>({sys:null, ans:null, form:night(), backupIn:false, ga:0, xga:0, soft:0, sa:0, lastSoft:null,
+  // engine 44 (round 136): the goalie's own leans (hkShapeOf's gl: [the starter, the one behind him]) move thresholds only,
+  // never the dice drawn: an off night (Consistency), the soft one (Composure), the second night (Stamina), the shootout
+  const GL=typeof hkV44==="function"&&hkV44()&&ctx.sh&&ctx.sh.home&&ctx.sh.away&&ctx.sh.home.gl&&ctx.sh.away.gl?ctx.sh:null, glOf=(sd,bk)=>GL?GL[sd].gl[bk?1:0]:null;
+  const night=(sd,bk)=>{ const z=glOf(sd,bk); return rng.r()<HK.offNight*(z?Math.exp(-HK44.cn*z.cn):1)?HK.offBy+rng.gauss(0,HK.formSd):rng.gauss(0,HK.formSd) };
+  const side0=(sd)=>({sys:null, ans:null, form:night(sd,false), backupIn:false, ga:0, xga:0, soft:0, sa:0, lastSoft:null,
     tell:{to:0,fe:0,cy:0,n:0}, lastCue:null});
   /* who's in goal (round 44): on the second night of a back-to-back the computer (and your assistant) starts the
      backup, as most benches do; the starter, if he plays, is tired. The backup's cost is his rating gap. */
   const GK=(ctx&&ctx.gk)||{}, bkCost=sd=>GK[sd]&&GK[sd].gap!==undefined?HK.backupPer*Math.max(0,GK[sd].gap):HK.backup;
   const st={h:0,a:0,drives:[],seg:0,humans:humans,lines:{h:blankTeamLine(),a:blankTeamLine()},
     mode:{home:planH,away:planA}, late:{home:null,away:null}, asked:{}, queue:[], ask:null,
-    ot:0, so:false, done:false, playoff:!!playoff, S:{home:side0(),away:side0()}};
+    ot:0, so:false, done:false, playoff:!!playoff, S:{home:side0("home"),away:side0("away")}};
   st.gap=gap;
   const GD=hkGdV(); st.pullOn={home:false,away:false}; st.out={home:false,away:false};
   st.ln={home:"set",away:"set"}; st.lnX={home:0,away:0}; st.TO={home:1,away:1}; st.toAt={home:-9,away:-9}; st.toSet={home:-1,away:-1};
@@ -3932,7 +4007,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   const lnD=sd=>{ const L=LN[sd], k=st.ln[sd], b=LN_B[k]; return b===undefined?{f:0,d:0,a:0}:{f:L.bf-b,d:L.bd-b,a:((L.bf-b)*0.43+(L.bd-b)*0.27)/0.70} };
   const lnAdj=sd=>{ if(!GD)return 0; const L=LN[sd], D=lnD(sd); return R_SLOPE_HK()*(L.gf*D.f+L.gd*D.d)-HK_GD.tire*st.lnX[sd] };
   // tonight's form was drawn above; who starts only shifts it (no new dice)
-  const startGoalie=(sd,who)=>{ const X=st.S[sd]; if(who==="starter")X.form+=HK.tired; else { X.backupIn=true; X.startedBk=true; X.form+=bkCost(sd) } };
+  const startGoalie=(sd,who)=>{ const X=st.S[sd], z=glOf(sd,false); if(who==="starter")X.form+=HK.tired*(z?Math.exp(-HK44.st*z.st):1); else { X.backupIn=true; X.startedBk=true; X.form+=bkCost(sd) } };
   if(HK_GSTART)["home","away"].forEach(sd=>{ if(GK[sd]&&GK[sd].b2b&&!humans[sd])startGoalie(sd,"backup") });
   const other=s=>s==="home"?"away":"home";
   // engine 12: the teams' shapes (round 89). Factors on a side's shots and on its shots' chance; the goalie in net's own
@@ -3975,7 +4050,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   const readIt=(side,p)=>{ if(rng.r()<p){st.S[side].ans=SYSTEM[st.S[other(side)].sys].counter; st.S[side].prepd=false} };
   // the computer's goalie rule: four in, he's out (once)
   const cpuGoalie=(side)=>{ const X=st.S[side]; if(!X.backupIn&&X.ga>=4)swapGoalie(side) };
-  const swapGoalie=(side)=>{ const X=st.S[side]; X.backupIn=true; X.form=night()+bkCost(side); X.ga=0; X.xga=0; X.soft=0; X.sa=0;
+  const swapGoalie=(side)=>{ const X=st.S[side]; X.backupIn=true; X.form=night(side,true)+bkCost(side); X.ga=0; X.xga=0; X.soft=0; X.sa=0;
     (st.pendEv=st.pendEv||[]).push({m:st.seg*5,side:side,k:"swap"}) };
   // engine 26: minutes left when a side pulls its goalie, behind by d (the person's call or the league's habit)
   const pullT=(sd,d)=>{ if(d<1||d>2)return 0; const c=HK_GD.pullT[d], h=humans[sd]&&st.late[sd+"pullT"]; return h?Math.max(h,c):c };
@@ -4042,7 +4117,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
         if(!(rng.r()<Math.max(0.01,p))){ sv.push(Object.assign({m:at,side:other(side),k:"sv",pp:!!pp,u:(s*31+i*13+sv.length*7+(side==="home"?3:5))%100},tag||{})); continue }
         { g++; G.ga++;
           // was it soft? A goalie on a bad night lets in more that he should stop
-          const bad=G.form>HK.offBy/2, soft=rng.r()<(bad?HK.softBad:HK.softOk);
+          const bad=G.form>HK.offBy/2, zg=glOf(other(side),G.backupIn), soft=rng.r()<(bad?HK.softBad:HK.softOk)*(zg?Math.exp(-HK44.cm*zg.cm):1);
           if(soft){G.soft++; G.lastSoft=true} else G.lastSoft=false;
           const gm=tm!=null?tm:minute(); ev.push(Object.assign({m:pm!=null?Math.min(t0+span-0.01,pm+(gm-t0)/span*2):gm,side:side,k:"goal",pp:!!pp,soft:soft,u:rng.int(100)},tag||{}));
           // engine 27 (round 113; Muse: "Anaheim scored twice on a single holding minor"): a minor ends on the first
@@ -4132,7 +4207,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       let og=HK.otGoal, ph=pH; ["home","away"].forEach(sd=>{ const m=st.late[sd+"ot"]; if(!m)return;
         if(m==="attack"){ og=Math.min(0.92,og+0.14); ph=0.5+(ph-0.5)*1.5 } else if(m==="hold"){ og=Math.max(0.3,og-0.2); ph=0.5+(ph-0.5)*0.6 } });
       if(rng.r()<og){ const w=rng.r()<ph?"home":"away"; if(w==="home")st.h++; else st.a++; ev.push({m:60+rng.int(5),side:w,k:"goal",u:rng.int(100)}) }
-      else { st.so=true; if(rng.r()<0.5+(pH-0.5)*HK.soEdge)st.h++; else st.a++ }
+      else { st.so=true; const zh=glOf("home",st.S.home.backupIn), za=glOf("away",st.S.away.backupIn); if(rng.r()<0.5+(pH-0.5)*HK.soEdge+(zh&&za?HK44.so*(zh.so-za.so):0))st.h++; else st.a++ }
     }
     st.drives.push({seg:SEGS,sh:st.h,sa:st.a,ot:st.ot,so:st.so,h:0,a:0,shots:[0,0],pp:[false,false],ev:ev});
   };
@@ -4636,9 +4711,9 @@ const HL_SPORT=(function(){
       // round 107: each big save the commentary logged is one of the stretch's stops, the nearest on that side: it takes
       // that one's place (matched within the minute only, a big save a minute or more from any stop was shown as well as
       // all the stops, a save more than the goalie made: Vegas stopped 33, the screen showed 35 stopped)
-      const logged=(d.ev||[]).filter(e=>e.k==="save"), used=new Set(), took=new Map();
-      logged.forEach(x=>{ let bi=-1, bd=1e9; (d.sv||[]).forEach((e,i)=>{ if(used.has(i)||e.side!==x.side)return; const dd=Math.abs(e.m-x.m); if(dd<bd){bd=dd;bi=i} }); if(bi>=0){ used.add(bi); took.set(x,d.sv[bi]) } });
-      const svAll=(d.sv||[]).filter((e,i)=>!used.has(i));
+      const logged=(d.ev||[]).filter(e=>e.k==="save"), used=new Set(), took=new Map(), dsv=hkV44()&&hkOT(d)?hkOTSv(L.g,d):(d.sv||[]);   // engine 44: overtime's saves are its stops (hkOTSv)
+      logged.forEach(x=>{ let bi=-1, bd=1e9; dsv.forEach((e,i)=>{ if(used.has(i)||e.side!==x.side)return; const dd=Math.abs(e.m-x.m); if(dd<bd){bd=dd;bi=i} }); if(bi>=0){ used.add(bi); took.set(x,dsv[bi]) } });
+      const svAll=dsv.filter((e,i)=>!used.has(i));
       // engine 43: a stop shows the shooter the box names for it (the logged save's, the stop it takes the place of)
       const ev=(d.ev||[]).filter(e=>e.k==="goal"||e.k==="save").map(e=>took.has(e)?Object.assign({},e,{_sv:took.get(e)}):e).concat(svAll.map(e=>Object.assign({},e,{k:"save",_sv:e}))).sort((a,b)=>a.m-b.m);
       let rows=[]; try{ rows=rowsOf(L.g,L.drives) }catch(e){}
@@ -4667,7 +4742,8 @@ const HL_SPORT=(function(){
   }
   /* round 113: overtime's chances, for the screen only (the engine keeps the goal, if one came): two to four saves,
      each side's, before the goal or the five minutes' end. Drawn from the fixture and the score, the same every time */
-  function hkOTChances(L,d,until){ const g=L.g, r=mulberry32(strHash("ot|"+g.home+"|"+g.away+"|"+(d.sh||0)+"|"+(d.sa||0))>>>0), n=2+Math.floor(r()*3), out=[], end=Math.max(60.5,Math.min(65,until));
+  function hkOTChances(L,d,until){ if(hkV44())return hkOTSv(L.g,d).map(x=>({k:"save",side:x.side,m:x.m,u:x.u,_sv:x}));   /* engine 44: the stretch's own saves (hkOTSv), shots in the box too */
+    const g=L.g, r=mulberry32(strHash("ot|"+g.home+"|"+g.away+"|"+(d.sh||0)+"|"+(d.sa||0))>>>0), n=2+Math.floor(r()*3), out=[], end=Math.max(60.5,Math.min(65,until));
     for(let i=0;i<n;i++){ const m=Math.min(64,60+Math.floor((end-60)*(i+0.3+r()*0.5)/n)); out.push({k:"save",side:r()<0.5?"home":"away",m,u:Math.floor(r()*100)}) }
     return out.sort((a,b)=>a.m-b.m) }
   /* round 113: the shoot-out, attempt by attempt: three each, then one each until one scores and the other doesn't, the
@@ -4691,8 +4767,11 @@ const HL_SPORT=(function(){
     const si=ix(shooter), ai=GN?ix(GN.a):-1, nP=typeof POS!=="undefined"?POS.length:6, posOf=i=>i<0?-1:i%nP, DEEP=hkDeep(SEA.roster&&SEA.roster[tm]), lineOf=i=>i<0?-1:DEEP?hkLineOf(i):(i>=nP?1:0);   // engine 28: four lines
     const NS=!!GN||kind==="save"&&!!e._sv&&typeof hkV43==="function"&&hkV43();   // engine 43: a stop's named shooter plays on his own line, as a scorer does
     let unit=unitOf(u); if(NS&&si>=0&&posOf(si)<5)unit=["C","LW","RW","D","D2"][posOf(si)];
-    const row=rows.find(x=>x.m===hkEvClk(e)&&(kind==="goal"?/GOAL|EMPTY/.test(x.tag):!x.tag&&/save|robs|denied|gloves|stretches/i.test(x.text)));
-    const text=row?row.text:"", T=text.toLowerCase();
+    // round 136 (engine 44): a goal's words are its own side's (a goal at the same minute by the other side gave its words), and
+    // a stop's are written from the stop itself (below: the shot's man first, the goalie in net), under the shooter's club as the
+    // feed shows it (Muse: names under the wrong club; a stop took any big save's words at its minute, either side's)
+    const V44=hkV44(), row=V44&&kind!=="goal"?null:rows.find(x=>x.m===hkEvClk(e)&&(!V44||x.team===tm)&&(kind==="goal"?/GOAL|EMPTY/.test(x.tag):!x.tag&&/save|robs|denied|gloves|stretches/i.test(x.text)));
+    let text=row?row.text:""; const T=text.toLowerCase();
     let plan=e.so?"so":e.en?"en":e.pp?"pp":/tips|point/.test(T)?"point":/two-on-one|walks in alone/.test(T)?"rush":/jams|crease|loose puck|bats|skate/.test(T)?"cycle":/one-times|circle/.test(T)?"pp"
       :["rush","cycle","point","pp"][Math.floor(r()*4)];
     const s=r()<0.5?0:1, sy=s?0.72:0.28;
@@ -4729,7 +4808,7 @@ const HL_SPORT=(function(){
     const H0=hurtOf(tm), bkOf=i=>typeof BK==="function"?BK(i):i+nP; if(GN){ H0.delete(si); H0.delete(ai) } else if(NS)H0.delete(si);
     const pickAt=(R,H,i,l)=>{ if(hkDeep(R))return hkAt(R,H,i,l); const j=l?bkOf(i):i, o=l?i:bkOf(i); return R[j]&&!H.has(j)?j:R[o]&&!H.has(o)?o:R[j]?j:i };
     const at=(i,l)=>pickAt(R0,H0,i,l);   // a man missing or hurt: the other line's
-    const slots=sd=>{ const team=sd==="home"?g.home:g.away, H=hurtOf(team); return [(gIn(sd)||H.has(5))&&typeof BK==="function"?BK(5):5,3,4,0,1,2] };
+    const slots=sd=>{ const team=sd==="home"?g.home:g.away, H=hurtOf(team); return [V44?hkNetIdx(g,L.drives,d,sd,L):(gIn(sd)||H.has(5))&&typeof BK==="function"?BK(5):5,3,4,0,1,2] };   // engine 44: the man the box credits
     const defSide=attSide==="home"?"away":"home", opp=attSide==="home"?g.away:g.home;
     const SL=[slots(attSide)[0],at(3,dL),at(4,dL),at(0,fL),at(1,fL),at(2,fL)];
     if(sWas!==sIdx){ [SL[sIdx],SL[sWas]]=[SL[sWas],SL[sIdx]] }   // the shooter's dot is his: short a man, the right wing shoots from the left wing's place
@@ -4742,6 +4821,7 @@ const HL_SPORT=(function(){
     const DL=[slots(defSide)[0],atO(3,oD),atO(4,oD),atO(0,oF),atO(1,oF),atO(2,oF)];
     if(penD){ const o=hkOffender(opp,penD), j=DL.indexOf(o); if(j>0&&j!==5){ [DL[j],DL[5]]=[DL[5],DL[j]] } }
     const an=hlNamed(tm,SL), dn=hlNamed(opp,DL), kits=hlKits(g.home,g.away);
+    if(V44&&kind==="save"&&!e.so)text=hkSaveText44(Ro[DL[0]],shooter,u,g);
     if(GN&&GN.depth){ an[3]=an[4]=an[5]=null }   // the fourth line: the roster doesn't carry them
     // the assist is the pass before the shot, when he's out there
     if(GN&&ai>=0&&rec.length>=2&&plan!=="so"){ let aSlot=SL.indexOf(ai)>0?SL.indexOf(ai):[3,4,5,1,2][posOf(ai)];   // round 104: where he is (the slots can swap)
@@ -4875,7 +4955,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const H=new Set(SEA.talent&&SEA.talent.inj&&SEA.talent.inj[team]?SEA.talent.active(team).map(x=>x.idx):[]);
     const pick=(i,l)=>{ if(hkDeep(R))return hkAt(R,H,i,l); const j=l?bk(i):i, o=l?i:bk(i); return R[j]&&!H.has(j)?j:R[o]&&!H.has(o)?o:R[j]?j:i };
     const gIn=!!((d.gIn&&d.gIn[sd])||(L.drives[0]&&L.drives[0].bk&&L.drives[0].bk[sd]));
-    const gk=(gIn||H.has(5))&&typeof BK==="function"?BK(5):5, idx=[gk,pick(3,dL),pick(4,dL),pick(0,fL),pick(1,fL),pick(2,fL)];
+    const gk=hkV44()?hkNetIdx(g,L.drives,d,sd,L):(gIn||H.has(5))&&typeof BK==="function"?BK(5):5, idx=[gk,pick(3,dL),pick(4,dL),pick(0,fL),pick(1,fL),pick(2,fL)];
     if(off!=null&&off>=0){ const j=idx.indexOf(off); if(j>0&&j!==5)[idx[j],idx[5]]=[idx[5],idx[j]] }   // the man in the box takes the empty sixth place
     return {idx,an:hlNamed(team,idx)} }
   const hpWho=(S,s)=>S&&S.an&&S.an[s]?S.an[s][1]:HP_POS[s];
@@ -5142,9 +5222,18 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     if(HP2()&&c.pbFrom&&t<0.05&&!c._from&&!c.so){ const Q=hpDraw.st; if(Q&&Date.now()-Q.at<800&&Math.abs(Q.f-c.f)<0.06)Object.defineProperty(c,"_from",{value:{A:Q.pos[sA].map(flip),D:Q.pos[1-sA].map(flip)},writable:true,configurable:true,enumerable:false}) }
     if(c.pbFrom&&t<0.16&&!c.so){ const w=1-hlEase(t/0.16), S=HP2()&&c._from?c._from:hpShape(c.W[0][0],c.W[0][1]);
       att.forEach((p,i)=>{ if(p&&S.A[i])att[i]=[hlLerp(p[0],S.A[i][0],w),hlLerp(p[1],S.A[i][1],w)] }); def.forEach((p,i)=>{ if(p&&S.D[i])def[i]=[hlLerp(p[0],S.D[i][0],w),hlLerp(p[1],S.D[i][1],w)] }) }
-    let nr=[]; def.forEach((p,i)=>{ if(p&&i)nr.push([Math.hypot(p[0]-bx,p[1]-by),i]) }); nr.sort((a,b)=>a[0]-b[0]);
-    nr.slice(0,1).forEach(([d,i])=>{ const p=def[i]; def[i]=[hlLerp(p[0],bx,0.5),hlLerp(p[1],by,0.5)] });
-    frame.dbg={att,def,home:c.home};
+    /* round 136 (engine 44): the man pulled halfway to the puck is chosen once for the clip, from the play's own opening
+       shape, and held. Choosing him afresh every frame let two defenders swap the role mid-clip, and the man taking it
+       jumped (hk-clipjoin, seed 7 drive 3 clip 0 frame 10: def2 moved 5.06 m in one 16 ms frame while def3 sprang back).
+       The pick is a pure function of the clip, so a live watch and a rewatch hold the same man. Engines 43 and below keep
+       the per-frame pick, so old careers draw exactly as they did. */
+    let hold=-1;
+    if(typeof hkV44==="function"&&hkV44()){ const S0=hpShape(c.W[0][0],c.W[0][1]).D, b0=c.W[0]; let best=Infinity;
+      def.forEach((p,i)=>{ if(!p||!i||!S0[i])return; const q=Math.hypot(S0[i][0]-b0[0],S0[i][1]-b0[1]); if(q<best){ best=q; hold=i } }) }
+    else { let nr=[]; def.forEach((p,i)=>{ if(p&&i)nr.push([Math.hypot(p[0]-bx,p[1]-by),i]) }); nr.sort((a,b)=>a[0]-b[0]); if(nr.length)hold=nr[0][1] }
+    const preHold=hold>0&&def[hold]?def[hold].slice():null;   /* where the held man sits before the pull, for the tests */
+    if(hold>0&&def[hold]){ const p=def[hold]; def[hold]=[hlLerp(p[0],bx,0.5),hlLerp(p[1],by,0.5)] }
+    frame.dbg={att,def,home:c.home,hold,pre:preHold};
     if(HP2()&&c.pbFrom&&!c.so&&hpDraw.st&&typeof live!=="undefined"&&live&&live.pb&&live.pb.d===hpDraw.st.d){ const Q=hpDraw.st;
       att.forEach((p,i)=>{ if(p)Q.pos[sA][i]=flip(p) }); def.forEach((p,i)=>{ if(p)Q.pos[1-sA][i]=flip(p) }); Q.f=Math.max(Q.f,c.f); Q.at=Date.now() }
     let cheer=-1; if(cu>0){ cheer=c.rec[n-1]; const s0=att[cheer], e=hlEase(cu), sp=[hlLerp(s0[0],Math.min(0.9,s0[0]),e),hlLerp(s0[1],s0[1]<0.5?0.1:0.9,e*0.8)]; att[cheer]=sp;
@@ -5170,8 +5259,23 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
   // round 72: the header's clock while a clip plays, in its words: the period and the game minute
   const headClock=c=>c?(c.so?"Shootout":c.m!=null?hkClk(c.m+((c.e&&c.e.u!=null?c.e.u:50)%60)/60):null):null;
   /* round 111: live player stats from the log, as far as the screen has shown: goals and shots */
-  const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>({nm:r.nm,line:line(r)})).filter(r=>r.line) }); return T };
-  function liveStats(L){ const rows={}, sur=n=>n?String(n).split(" ").slice(-1)[0]:"?";
+  const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>({nm:r.nm,line:line(r),full:r.full})).filter(r=>r.line) }); return T };
+  /* round 136 (engine 44): one ledger. The panel counts what the box counts, from the same shots: every goal and every stop
+     the rink has shown (overtime's too, the shootout not), each stop and each goal against (not into an empty net) the
+     goalie in net's (the backup once he's in), the empty-net goals named; each man by his full name, so a tap opens his
+     page (Muse: a goalie's surname opened a skater's who shared it) and two of one surname read apart (surnameIn) */
+  function liveStats44(L){ const rows={}, g=L.g, sides=["home","away"], tmOf=sd=>sd==="home"?g.home:g.away, G={home:{},away:{}}, en={home:0,away:0}, sh={home:0,away:0}, gl={home:0,away:0}, svN={home:0,away:0};
+    let cur=null; const keeper=sd=>{ const R=(SEA.roster&&SEA.roster[tmOf(sd)])||[]; return R[hkNetIdx(g,L.drives,cur||L.drives[L.drives.length-1],sd,L)] };
+    const one=(d,fl)=>{ if(!d||typeof d.seg!=="number")return; cur=d; let E=null; try{ E=hlEvPlan(L,d) }catch(e){ return }
+      (E.clips||[]).forEach(c=>{ if(c.f>=fl||!c.who||!c.tm||c.kind==="red"||c.so)return; const at=c.home?"home":"away", df=at==="home"?"away":"home", key=c.tm+"|"+c.who;
+        const r=rows[key]=rows[key]||{tm:c.tm,nm:surnameIn(c.who,g),full:c.who,g:0,s:0}; r.s++; sh[at]++; if(c.kind==="goal"){ r.g++; gl[at]++ } else svN[df]++;
+        if(c.kind==="goal"&&c.en){ en[at]++; return } const k=keeper(df); if(!k)return; const q=G[df][k.n]=G[df][k.n]||{tm:tmOf(df),nm:surnameIn(k.n,g),full:k.n,g:0,s:0,gk:1,sv:0,ga:0}; if(c.kind==="goal")q.ga++; else q.sv++ }) };
+    (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>one(d,9));
+    const P=L.pb; if(P&&P.d&&!L.done)one(P.d,hlEvCurF(P.d));
+    const TT={}, EN=en.home||en.away; sides.forEach(sd=>{ const o=sd==="home"?"away":"home"; TT[tmOf(sd)]=[["Goals",gl[sd]],["Shots on goal",sh[sd]],["Saves",svN[sd]]].concat(EN?[["Empty-net goals",en[sd]]]:[]);
+      const ks=Object.values(G[sd]); if(!ks.length){ const k=keeper(sd); if(k)ks.push({tm:tmOf(sd),nm:surnameIn(k.n,g),full:k.n,g:0,s:0,gk:1,sv:0,ga:0}) } ks.forEach((q,i)=>rows[tmOf(sd)+"|GK|"+q.full]=q) });
+    const T=lsOut(rows,(a,b)=>(a.gk||0)-(b.gk||0)||b.g-a.g||b.s-a.s,r=>r.gk?`${r.sv} saves, ${r.ga} against`:`${r.g?(r.g>1?r.g+" goals, ":"goal, "):""}${r.s} shot${r.s>1?"s":""}`); T.__team=TT; return T }
+  function liveStats(L){ if(hkV44())return liveStats44(L); const rows={}, sur=n=>n?String(n).split(" ").slice(-1)[0]:"?";
     const one=(d,fl)=>{ if(!d||typeof d.seg!=="number"||d.so)return; let E=null; try{ E=hlEvPlan(L,d) }catch(e){ return } (E.clips||[]).forEach(c=>{ if(c.f>=fl||!c.who||!c.tm||c.kind==="red"||c.so)return; const key=c.tm+"|"+c.who, r=rows[key]=rows[key]||{tm:c.tm,nm:sur(c.who),g:0,s:0}; r.s++; if(c.kind==="goal")r.g++ }) };
     (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>one(d,9));
     const P=L.pb; if(P&&P.d&&!L.done)one(P.d,hlEvCurF(P.d));
@@ -5204,12 +5308,16 @@ function sportMoments(g,my,meHome){
 function sportBox(g){
   const D=g.drives||[], goals=[], pen={home:0,away:0}, sv={home:0,away:0}, shots={home:0,away:0};
   D.forEach(d=>{ (d.ev||[]).forEach(e=>{ if(e.k==="goal")goals.push(e); else if(e.k==="pen")pen[e.side]++ });
-    (d.sv||[]).forEach(x=>sv[x.side]++) });
+    (hkV44()?hkOTSv(g,d).concat(d.seg<SEGS?d.sv||[]:[]):d.sv||[]).forEach(x=>sv[x.side]++) });   // engine 44: overtime's saves too (hkOTSv)
   // shots on goal: the goals that came from a shot and the saves against, shot by shot as the engine played them (the
   // spell totals miss overtime's shots and count a few more; round 73 measured them one or two apart)
-  ["home","away"].forEach(sd=>{ const o=sd==="home"?"away":"home"; shots[sd]=goals.filter(e=>e.side===sd&&!e.en&&!e.extra).length+sv[o] });
+  ["home","away"].forEach(sd=>{ const o=sd==="home"?"away":"home"; shots[sd]=goals.filter(e=>e.side===sd&&(hkV44()||!e.en&&!e.extra)).length+sv[o] });
+  // round 136 (engine 44): every goal is a shot (the extra attacker's was left out, so the goalie's saves and goals against
+  // came to a shot more than the box's: Muse), and the empty-net goals are named, so a side's saves and goals against are
+  // its shots against less them
+  const enG=sd=>goals.filter(e=>e.side===sd&&e.en).length, EN=hkV44()&&(enG("home")||enG("away"));
   const tot=sd=>goals.filter(e=>e.side===sd).length, ppg=sd=>goals.filter(e=>e.side===sd&&e.pp).length, other=sd=>sd==="home"?"away":"home";
-  const rows=[["Goals",tot("away"),tot("home")],["Shots on goal",shots.away,shots.home],["Saves",sv.away,sv.home],
+  const rows=[["Goals",tot("away"),tot("home")],["Shots on goal",shots.away,shots.home],["Saves",sv.away,sv.home],EN?["Empty-net goals",enG("away"),enG("home")]:null,
     ["Power plays",`${ppg("away")} of ${pen.home}`,`${ppg("home")} of ${pen.away}`]];
   const per=m=>m<20?"1st":m<40?"2nd":m<60?"3rd":"OT";
   const list=goals.slice().sort((a,b)=>a.m-b.m).map(e=>{ const tm=e.side==="home"?g.home:g.away, N=hkGoalNames(tm,e);
@@ -5249,6 +5357,24 @@ const surname=n=>{ if(!n)return ""; const L=n.split(" ").slice(-1)[0]; try{ cons
    line's ice, his level and his Shooting (HK_SW, the box's own weights), from the save's own number, so the full match
    and the box score name the same man (the season stamps it on the save, e.nm, as it does a goal's scorer) */
 function hkV43(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=43 }
+/* round 136 (engine 44): one ledger (Muse: "saves plus goals against equal shots plus one, every game"). A side's shots on
+   goal are its goals (into an empty net too, as the NHL counts them) and the other goalie's saves; a goalie's saves and
+   goals against are his shots against, the empty-net goals left out (the box says how many). Overtime's chances (round
+   113, drawn for the screen) are shots too: stamped on the overtime stretch as its saves (hkOTSv), so the box, the lines
+   and the live panel count what the rink shows. No dice. */
+function hkV44(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=44 }
+/* engine 44: the goalie in net for a stretch, by roster place: the men the box credits (teamLines stamps who started and who
+   came in on the first stretch, d0.gks, once the game is played), the backup from the stretch he came in on to the end
+   (overtime too); before it's stamped (a game still on), the starter unless he was hurt for the game (live.hurt0: a man hurt in it
+   isn't, till it's over) or the backup started */
+function hkNetIdx(g,drives,d,sd,L){ const team=sd==="home"?g.home:g.away, R=(SEA.roster&&SEA.roster[team])||[], d0=drives[0]||{}, G=d0.gks&&d0.gks[sd]; let sw=false;
+  for(const x of drives){ if(x.gIn&&x.gIn[sd])sw=true; if(x===d)break }
+  if(G){ const nm=sw&&G.o?G.o:G.s, i=R.findIndex(p=>p&&p.n===nm); if(i>=0)return i }
+  const H=L&&L.hurt0&&L.hurt0[team]||new Set(SEA.talent&&SEA.talent.inj&&SEA.talent.inj[team]?SEA.talent.active(team).map(x=>x.idx):[]); return sw||(d0.bk&&d0.bk[sd])||H.has(5)||!R[5]?BK(5):5 }
+function hkOTSv(g,d){ if(!d||typeof SEGS==="undefined"||d.seg<SEGS)return []; if(Array.isArray(d.sv))return d.sv;
+  const gm=(d.ev||[]).find(e=>e.k==="goal"), until=d.so?65:gm?gm.m:65, r=mulberry32(strHash("ot|"+g.home+"|"+g.away+"|"+(d.sh||0)+"|"+(d.sa||0))>>>0), n=2+Math.floor(r()*3), out=[], end=Math.max(60.5,Math.min(65,until));
+  for(let i=0;i<n;i++){ const m=Math.min(64,60+Math.floor((end-60)*(i+0.3+r()*0.5)/n)); out.push({m,side:r()<0.5?"home":"away",k:"sv",u:Math.floor(r()*100),ot:1}) }
+  return out.sort((a,b)=>a.m-b.m) }
 // (shots are less bunched than goals: each man's weight to the HK43_SP power, 0.6: the leader 330-420 at 0.5-0.7; at the goals' own weights the shots leader
 // took 488 a season against the NHL's 330-405)
 const HK43_SP=+((typeof process!=="undefined"&&process.env&&process.env.HK43_SP)||0.6);
@@ -5358,6 +5484,16 @@ const HK_FINISH=["snaps one in off the post","jams a loose puck home at the crea
    same phrases over and over; 5.4 repeats a game, measured Nov 2026) */
 const HK_AFTER=["No chance for {g}.","Nothing {g} could do.","{g} never saw it.","{g} was screened on it.","",""];
 const HK_SOFT=["A soft one: {g} should have had it.","That one squeezed through {g}.","Soft goal. {g} looked lost.","{g} will want that one back."];
+/* round 136 (engine 44): a stop in the full match's feed, written from the stop itself: the shot's man first (the line sits
+   under his club), the goalie in net after; which save it was leans on that goalie's own (his glove, blocker, pads, the slide
+   across, the screen, the post, the breakaway, the rebound he leaves or doesn't), from the stop's own number */
+const HK_SAVE44=[["rf","{s} robbed by {g}"],["gv","{s}'s shot gloved down by {g}"],["bl","{s} turned aside by {g}'s blocker"],["bf","{s} denied by {g}'s pad"],
+  ["ln","{s} stopped by {g} sliding across"],["sc","{s} fires through a screen; {g} finds it"],["rb","{s} stopped by {g}, and no rebound"],["ps","{s} tries the wraparound; {g} seals the post"],
+  ["so","{s} in alone, stopped by {g}"],["ag","{s} stoned by {g} at full stretch"]];
+function hkSaveText44(gp,shooter,u,g){ const L=gp?hkGLeans(gp):{}, W=HK_SAVE44.map(t=>Math.exp(0.8*(L[t[0]]||0))), T=W.reduce((a,b)=>a+b,0);
+  let x=(((strHash(String(shooter)+"|"+u+"|"+g.home+"|"+g.away)>>>0)%1000)+0.5)/1000*T, i=0; while(i<W.length-1&&x>W[i]){ x-=W[i]; i++ }
+  return HK_SAVE44[i][1].replace("{s}",surnameIn(shooter,g)).replace("{g}",gp?surnameIn(gp.n,g):"the goalie") }
+const HK_REB=[1,6,9];   // engine 44: the rebound goals among HK_FINISH (the loose puck at the crease, pounced on, batted in)
 const HK_SAVE=["Big save by {g} on {s}","{g} robs {s}","{s} denied by {g}'s pad","{g} gloves down a {s} shot","{g} stretches across to stop {s}"];
 function pickFresh(a,u,key,used){
   if(!used)return a[u%a.length];
@@ -5383,7 +5519,10 @@ function hkEventText(g,e,swapped,used){
     const N=hkGoalNames(tm,e), n=N.n, a1=N.a, gk=hkGoalie(opp,swapped&&swapped[e.side==="home"?"away":"home"]);
     if(e.en)return {team:tm,tag:"EMPTY NET",text:`${n} into the empty net`};
     if(e.extra)return {team:tm,tag:"GOAL",text:`${n} scores with the extra attacker`};
-    const how=pickFresh(HK_FINISH,w>>2,"fin",used), ast=a1?` (from ${surname(a1)})`:"";
+    let how=pickFresh(HK_FINISH,w>>2,"fin",used); const ast=a1?` (from ${surname(a1)})`:"";
+    // engine 44: a goalie who leaves rebounds gives up more goals off them (his Rebound control; the words only)
+    if(hkV44()){ const gp=((SEA.roster&&SEA.roster[opp])||[]).find(p=>p&&p.n===gk), z=gp?hkGLeans(gp).rb:0, reb=((w*37+11)%100)/100<0.25*Math.exp(-0.8*z), P=HK_FINISH.filter((x,i)=>HK_REB.indexOf(i)>=0===reb);
+      how=pickFresh(P,w>>2,reb?"finR":"finN",used) }
     const after=(e.soft?pickFresh(HK_SOFT,w,"soft",used):pickFresh(HK_AFTER,w,"after",used)).replace("{g}",surname(gk));
     return {team:tm,tag:e.pp?"PP GOAL":"GOAL",text:`${n} ${how}${ast}.${after?" "+after:""}`};
   }
@@ -5524,7 +5663,7 @@ function evidenceHTML(g,my,d,dp){
     const rows=[["Giveaways they force in our zone","to"],["Our zone entries they kill","fe"],["Shifts they cycle below our goal line","cy"]];
     return `<div class="evid"><div class="evh">How ${esc(g[opp])} are playing us <span>per period | last ${D.n*5} min</span></div>
       ${rows.map(r=>`<div class="evr ${D.n&&D[r[1]]/D.n>=1.4?'hi':''}"><span class="evk">${r[0]}</span><span class="evv">${per(T[r[1]])} | ${D[r[1]]}</span></div>`).join("")}
-      <div class="evn">Left: the whole game, per period. Right: counts since the second intermission. League average: 2.8 of each a period, about 1.4 in ten minutes. Some clubs change system for the third, more often when they're behind. Ten minutes is a small sample: a hint, not proof.</div></div>`; }
+      <div class="evn">Left: the whole game, per period. Right: counts since the second intermission. League average: 2.8 of each a period, about 1.4 in ten minutes. Some teams change system for the third, more often when they're behind. Ten minutes is a small sample: a hint, not proof.</div></div>`; }
   // the pull: who's in goal and how his night has gone (round 47, Muse: "put his night on the pull card")
   if(dp.k==="pull"&&dp.gn){ const N=dp.gn, sv=N.sa?((N.sa-N.ga)/N.sa).toFixed(3).replace(/^0/,""):"-";
     const R=SEA&&SEA.roster&&SEA.roster[my], G=R&&R.filter(p=>p&&p.p==="G")[N.bk?1:0];
@@ -5573,7 +5712,6 @@ function liveView(){
         <button class="wbtn ${live.paused?'hot':''}" id="wstep">Next five minutes &rarr;</button>
         <button class="wbtn" id="wskip" title="Plays on at once and stops at your next call">Skip to next call</button>
       </div>
-      <div class="whint">Space to pause &middot; arrows to step &middot; 1&ndash;4 sets speed</div>
     </div></div>`;
 }
 function liveCallView(){
@@ -5638,8 +5776,7 @@ function watchView(){
           <button class="wbtn" id="wpause">${watch.paused?"&#9654; Play":"&#10073;&#10073; Pause"}</button>
           <button class="wbtn ${watch.paused?'hot':''}" id="wstep">Next &rarr;</button>
           <button class="wbtn" id="wskip">Skip</button>
-        </div>
-        <div class="whint">Space to pause &middot; arrows to step &middot; 1&ndash;4 sets speed</div>`}
+        </div>`}
     </div></div>`;
 }
 
@@ -6080,11 +6217,14 @@ class Season{
         // round 111: how he ended the season (where he starts the next from), his trust in you, a mentor this year
         if(src&&this.ppl&&src.mo!=null){ pl.moC=Math.round(src.mo); if(src.tr)pl.tr=src.tr; else delete pl.tr; if(src.mentor)pl.mentor=1; else delete pl.mentor }
         if(!src||!src.st2)return;
+        // round 136: a sport may bank the regular season only (sportBankStats: hockey's engine 44; its seasons ran to 109 games
+        // with the playoffs in them, the schedule 84); a man with playoff games only banks nothing
+        const SS=typeof sportBankStats==="function"&&sportBankStats(src)||src.st2; if(SS!==src.st2&&!SS.g)return;
         if(!pl.car){pl.car=blankStats(POS[li%POS.length].p); pl.car.yrs=0}
-        Object.keys(src.st2).forEach(k=>{ if(typeof src.st2[k]==="number")pl.car[k]=(pl.car[k]||0)+src.st2[k] });   // round 93: a season's totals (addStats adds one game per call: every banked season counted one game too many, all seven)
+        Object.keys(SS).forEach(k=>{ if(typeof SS[k]==="number")pl.car[k]=(pl.car[k]||0)+SS[k] });   // round 93: a season's totals (addStats adds one game per call: every banked season counted one game too many, all seven)
         pl.car.yrs=(pl.car.yrs||0)+1;
         // round 69: the season kept as its own line, for the player's page (careers before this have only the total)
-        (pl.hist=pl.hist||[]).push({y:this.year,t:t,p:POS[li%POS.length].p,r:src.r,s:Object.assign({},src.st2)});
+        (pl.hist=pl.hist||[]).push({y:this.year,t:t,p:POS[li%POS.length].p,r:src.r,s:Object.assign({},SS)});
       });
     });
   }
@@ -7367,8 +7507,10 @@ function attrGen(u,p){
   // round 134: a sport whose 24 fold into families (ATTRS.fam, football's engine 43) draws each family's members
   // together (a shared part, ATTRS.famR of the variance): a deep passer is mostly an accurate one, and a team leans as
   // much as it did on its ten (drawn alone, three members weighed to 0.6 of the old spread). No sport else draws so.
-  const FM=ATTRS.fam||null, rho=FM?(ATTRS.famR||0.75):0, fz={};
-  let d=FM?K.map(k=>{ const f=FM[k]||k; if(fz[f]==null)fz[f]=R.gauss(0,1); return (M[k]||0)+sd*(Math.sqrt(rho)*fz[f]+Math.sqrt(1-rho)*R.gauss(0,1)) })
+  // round 136: or one group's families only (ATTRS.famBy[group]: {m, r}; hockey's goalies on 44), the other groups drawn as ever;
+  // and ATTRS.famR may be by family, {family: share} (baseball's engine 44, each family's spread as on its 24)
+  const FB=ATTRS.famBy&&ATTRS.famBy[g], FM=FB?FB.m:(ATTRS.fam||null), R0=FB?FB.r:FM?(ATTRS.famR||0.75):0, fz={};
+  let d=FM?K.map(k=>{ const f=FM[k]||k, rho=typeof R0==="object"?(R0[f]||0):R0; if(fz[f]==null)fz[f]=R.gauss(0,1); return (M[k]||0)+sd*(Math.sqrt(rho)*fz[f]+Math.sqrt(1-rho)*R.gauss(0,1)) })
     :K.map(k=>R.gauss(M[k]||0,sd)); const mean=K.reduce((s,k,j)=>s+W[k]*d[j],0);
   d=d.map(x=>x-mean);                            // a shape leans; it doesn't add to the rating
   return attrFix(K.map((k,j)=>Math.max(1,Math.round(p.r+d[j]))),W,K,p.r) }
@@ -7443,7 +7585,18 @@ function attrShowP(p,k,v){ if(!(typeof ENGINE_V!=="undefined"&&ENGINE_V>=43)||!p
   return Math.max(1,Math.min(20,Math.round(y))) }
 /* the role: the attribute he leans on most against his own rating (a label of his shape, not a mechanic) */
 function attrRole(p){ return attrRoleOf(p,attrOf(p)) }
-function attrRoleOf(p,A){ if(!A)return ""; const g=attrGrp(p), K=attrKeys(g);
+/* round 136 (engine 44): the tag from the grid he shows (Muse: a "shutdown" defenceman with elite offence, a "rim protector"
+   with Blocks 8). Each sport names its archetypes by group (ATTRS.arch: a label and the attributes it means, src/<sport>/13_arch.js);
+   his is the one whose attributes stand furthest above his own shown average (by half a point or more), none of them more than 0.75 under it (old tags: 8-21% named an attribute a point or more under his average, measured on test/arch-tags.js; now none, all-rounders 8-16%).
+   Otherwise he's an all-rounder. Display only; older careers keep the one-attribute role. */
+const ARCH_LIFT=+((typeof process!=="undefined"&&process.env&&process.env.ARCH_LIFT)||0.5), ARCH_FLOOR=+((typeof process!=="undefined"&&process.env&&process.env.ARCH_FLOOR)||0.75);   // a test's override
+function attrArchOf(p,A){ if(!A||!(typeof ENGINE_V!=="undefined"&&ENGINE_V>=44)||!ATTRS.arch)return null; const g=attrGrp(p), L=ATTRS.arch[g]; if(!L)return null;
+  const K=attrKeys(g); if(!K.length)return null; const sh={}; K.forEach(k=>{ if(A[k]!=null)sh[k]=attrShowP(p,k,A[k]) });
+  const ks=Object.keys(sh), avg=ks.reduce((s,k)=>s+sh[k],0)/Math.max(1,ks.length); let best=null, bs=ARCH_LIFT;
+  L.forEach(a=>{ if(!a.k.every(k=>sh[k]!=null))return; const m=a.k.reduce((s,k)=>s+sh[k],0)/a.k.length, mn=Math.min(...a.k.map(k=>sh[k]));
+    if(mn<avg-ARCH_FLOOR)return; if(m-avg>bs){ bs=m-avg; best=a } });
+  return best||{l:(ATTRS.allRound&&ATTRS.allRound[g])||"All-rounder",k:[]} }
+function attrRoleOf(p,A){ if(!A)return ""; const X=attrArchOf(p,A); if(X)return X.l; const g=attrGrp(p), K=attrKeys(g);
   let best=null, bd=-1e9; K.forEach(k=>{ const d=A[k]-p.r-((ATTRS.lean&&ATTRS.lean[g]&&ATTRS.lean[g][k])||0); if(d>bd){ bd=d; best=k } });
   if(bd<attrScale().s*0.35)return ATTRS.allRound&&ATTRS.allRound[g]||"All-rounder";
   const O=ATTRS.roleBy&&ATTRS.roleBy[g]; return (O&&O[best])||ATTRS.role[best]||"" }
@@ -7615,7 +7768,7 @@ function styleRosterLine(t){ try{ const X=typeof SEA!=="undefined"&&SEA&&SEA._st
   let rk=R, n=X.n; if(typeof LEAGUE!=="undefined"&&LEAGUE.id==="epl"&&typeof CONF!=="undefined"&&CONF[t]!==undefined){ const P=Object.keys(X.rank).filter(o=>CONF[o]===CONF[t]); n=P.length; rk={};
     Object.keys(R).forEach(k=>{ rk[k]=1+P.filter(o=>X.rank[o][k]<R[k]).length }) }
   const K=Object.keys(sportStyleAttrs).filter(k=>rk[k]).sort((a,b)=>rk[a]-rk[b]||R[a]-R[b]);
-  return `<div class="evn"><b>Their roster</b>, as the season opened: ${K.map(k=>`${esc(sportStyleAttrs[k])} ${ordinal(rk[k])}`).join(", ")} of ${n}${n<X.n?" in their division":""}. Clubs play to their rosters.</div>` }catch(e){ return "" } }
+  return `<div class="evn"><b>Their roster</b>, as the season opened: ${K.map(k=>`${esc(sportStyleAttrs[k])} ${ordinal(rk[k])}`).join(", ")} of ${n}${n<X.n?" in their division":""}. ${clubWord()==="club"?"Clubs":"Teams"} play to their rosters.</div>` }catch(e){ return "" } }
 /* ---- round 121: a face for every player (Ian, Nov 30: "drawn faces unique to each player") ----
    Drawn, not photographs: an SVG made from the player's name, so the same man has the same face on every screen,
    every season, on every device, and nothing is stored. Skin tone follows where he comes from (core 21_nat) and, for a
@@ -7730,7 +7883,7 @@ function isYoung(p){ return pplCollege()?(p.c||0)===0:ageOf(p)<=22 }
 /* his personality in a few words, the strongest traits first (the evidence a conversation is answered on) */
 function traitWords(p){
   const t=traitsOf(p), out=[];
-  const W={am:["driven","content with his lot"],lo:["loyal to the club","a mercenary streak"],te:["unflappable","a short fuse"],
+  const W={am:["driven","content with his lot"],lo:["loyal to the "+clubWord(),"a mercenary streak"],te:["unflappable","a short fuse"],
     pr:["a model professional","cuts corners"],le:["a leader in the room","keeps to himself"]};
   TRAIT_KEYS.map(([k])=>[k,t[k]]).sort((a,b)=>Math.abs(b[1]-10.5)-Math.abs(a[1]-10.5)).forEach(([k,v])=>{
     if(v>=14)out.push(W[k][0]); else if(v<=6)out.push(W[k][1]) });
@@ -7902,7 +8055,8 @@ function talkNext(sea,games,phase){
   const vet=R.filter(p=>p&&isVet(p)).sort((a,b)=>traitsOf(b).le-traitsOf(a).le)[0];
   if(rk&&vet&&(P.mentors||0)<2&&talkGate(sea,"mentor",rk.p.n,25)){ P.mentors=(P.mentors||0)+1; mk("mentor",{n:rk.p.n,n2:vet.n}); return }
   // a captain: a room with nobody leading it, and a man it listens to
-  if(!P.cap[my]&&once("captain","")){ const L=R.filter(p=>p&&traitsOf(p).le>=14&&p.mo>=55).sort((a,b)=>traitsOf(b).le-traitsOf(a).le||b.r-a.r)[0];
+  /* round 136 (engine 44; both testers): a captain from the starters only */
+  if(!P.cap[my]&&once("captain","")){ const L=(eng44()?R.slice(0,POS.length):R).filter(p=>p&&traitsOf(p).le>=14&&p.mo>=55).sort((a,b)=>traitsOf(b).le-traitsOf(a).le||b.r-a.r)[0];
     if(L&&talkGate(sea,"captain",L.n,45)){ mk("captain",{n:L.n}); return } }
 }
 /* the answers each kind offers; def is your assistant's (it changes nothing) */
@@ -8162,7 +8316,7 @@ function peopleNextLine(opp){
   const G=S.saga, my=S.myTeam, a=starOf(SEA,my), b=starOf(SEA,opp), out=[];
   if(a&&b){ const d=G.duels[a.n+"|"+b.n], c=SEA.ppl.duel[a.n+"|"+b.n], g=(d?d.g:0)+(c?c.g:0), w=(d?d.w:0)+(c?c.w:0), l=(d?d.l:0)+(c?c.l:0);
     if(g>=3)out.push(`The two stars meet again, ${esc(a.n)} and ${esc(b.n)}: ${w}-${l} in their meetings`) }   // round 113 (Instinct: "Dimitrov against Rutherford" read as a pitching matchup with another man starting)
-  (SEA.roster[opp]||[]).forEach(p=>{ const x=p&&G.gone[p.n]; if(x&&x.from===my)out.push(`${esc(p.n)} faces the club he left${x.bitter?", and he hasn't forgotten how it ended":""}`) });
+  (SEA.roster[opp]||[]).forEach(p=>{ const x=p&&G.gone[p.n]; if(x&&x.from===my)out.push(`${esc(p.n)} faces the ${clubWord()} he left${x.bitter?", and he hasn't forgotten how it ended":""}`) });
   return out.length?`<div class="nrec pplnext">${out.slice(0,2).join(" &middot; ")}</div>`:"" }
 /* after a game against a man who left you: kept for the season's story (the season's own, rebuilt by replay) */
 function peopleMet(sea,r){
@@ -8248,7 +8402,7 @@ function starsHTML(team){
   // round 120 (Ian: "you should be able to take action at times or ignore"): a story you dismiss stays gone until it changes
   const sig=i=>{ const p=R[i], P=POS[i%POS.length].p, nm=nextMilestone(p,P); return p.n+"|"+(formOf(p,P)||"")+"|"+moodOf(p,i,team).t+"|"+(lastYear(p)||"")+"|"+(nm&&nm.left<=Math.max(3,nm.at*0.15)?nm.at:"") };
   const H=(S.newsHide=S.newsHide||{});
-  const idx=R.map((p,i)=>i).filter(i=>R[i]&&!hurt[i]&&news(i)&&H[R[i].n]!==sig(i)).sort((a,b)=>R[b].r-R[a].r).filter(i=>!only(i)||lyOnly++<1).slice(0,4);
+  const idx=R.map((p,i)=>i).filter(i=>R[i]&&!hurt[i]&&news(i)&&H[R[i].n]!==sig(i)).sort((a,b)=>R[b].r-R[a].r).filter(i=>!only(i)||lyOnly++<1).slice(0,LEAGUE.id==="nfl"?2:4);   // round 136 (Ian): pro football's forty-man roster filled it every week: two there
   if(!idx.length)return "";
   const tag=(t,c)=>`<span class="ptag ${c||""}">${esc(t)}</span>`;
   return `<div class="grouphead">Squad news</div>`+idx.map(i=>{
@@ -8258,9 +8412,9 @@ function starsHTML(team){
       ly==="contract"?tag("final year of his contract"):ly==="senior"?tag("senior"):"",
       hurt[i]?tag("injured","no"):""].join("");
     const mine=team===S.myTeam, up=mine&&m.t==="wants to start"&&i>=POS.length&&R[i-POS.length];
-    const acts=mine?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${up?`<button class="skip small" data-promo="${i-POS.length}">Start him over ${esc(R[i-POS.length].n)}</button>`:""}${f==="hot"&&i<POS.length&&S.featured!==i?`<button class="skip small" data-feat="${i}">Feature him</button>`:""}<button class="skip small" data-newsx="${esc(p.n)}" data-newssig="${esc(sig(i))}">Dismiss</button></div>`:"";
+    const acts=mine?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${up?`<button class="skip small" data-promo="${i-POS.length}">Start him over ${esc(R[i-POS.length].n)} (${R[i-POS.length].r})</button>`:""}${f==="hot"&&i<POS.length&&S.featured!==i?`<button class="skip small" data-feat="${i}">Feature him</button>`:""}<button class="skip small" data-newsx="${esc(p.n)}" data-newssig="${esc(sig(i))}">Dismiss</button></div>`:"";
     return `<div class="prow2 feat" style="display:flex;gap:10px;align-items:flex-start">${typeof faceSVG==="function"?faceSVG(p.n,teamColor(team),40,p.age):""}<div class="pmain"><div class="pname">${esc(p.n)} <span class="dpos">${esc(P)}</span> <span class="pr">${p.r}</span></div>
-      <div class="fnote">${line?esc(line)+" &middot; ":""}${esc(m.t)}${nm&&nm.left<=Math.max(3,nm.at*0.15)?` &middot; ${nm.left} from ${nm.at} career ${esc(nm.label)}`:""}</div>${tags?`<div class="ptags">${tags}</div>`:""}${acts}</div></div>`;
+      <div class="fnote">${line?esc(line)+" &middot; ":""}${esc(m.t)}${m.t==="wants to start"&&i>=POS.length&&R[i-POS.length]?` (${p.r}, behind ${esc(R[i-POS.length].n)} at ${R[i-POS.length].r})`:""}${nm&&nm.left<=Math.max(3,nm.at*0.15)?` &middot; ${nm.left} from ${nm.at} career ${esc(nm.label)}`:""}</div>${tags?`<div class="ptags">${tags}</div>`:""}${acts}</div></div>`;
   }).join("");
 }
 /* the news desk: milestones this week, yours first */
@@ -8269,7 +8423,7 @@ function milestoneNews(my){
   const mine=M.filter(x=>x.team===my), other=M.filter(x=>x.team!==my).sort((a,b)=>b.at-a.at||b.r-a.r);
   const out=[];
   mine.forEach(x=>out.push({p:87,k:"mile",tone:"gold",h:`${x.n} reaches ${x.at} career ${x.label}`,
-    b:vary([`Your ${x.pos}. A number to remember.`,`A milestone for your ${x.pos}, and for the club.`,`${x.at}. Your ${x.pos} gets the game ball.`],"mi"+x.n)}));
+    b:vary([`Your ${x.pos}. A number to remember.`,`A milestone for your ${x.pos}, and for the ${clubWord()}.`,`${x.at}. Your ${x.pos} gets the game ball.`],"mi"+x.n)}));
   if(other.length&&other[0].at>=(milestoneSpec(other[0].pos)||[0,0,[0]])[2][1])out.push({p:44,k:"mile",tone:"muted",
     h:`${other[0].n} of ${other[0].team} reaches ${other[0].at} career ${other[0].label}`,b:""});
   return out;
@@ -8342,8 +8496,12 @@ function playerView(){
   const rows=[], H=p.hist||[], car=p.car;
   if(car&&car.yrs>H.length){ const e=Object.assign({},car); H.forEach(x=>Object.keys(x.s).forEach(k=>{ if(typeof e[k]==="number")e[k]-=x.s[k]||0 })); rows.push(line(`Before ${H.length?H[0].y:SEA.year}`,e)) }
   H.forEach(x=>rows.push(line(`${x.y} ${tAb(x.t)}`,x.s)));
-  if(st.g)rows.push(line(`${SEA.year} ${tAb(F.team)}`,st,true));
-  if(rows.length){ const tot=Object.assign({},car||blankStats(pos)); if(st.g)Object.keys(st).forEach(k=>{ if(typeof st[k]==="number")tot[k]=(tot[k]||0)+st[k] }); rows.push({c:["<b>Career</b>"].concat(line("",tot).c.slice(1).map(v=>"<b>"+v+"</b>"))});
+  // round 136: where a sport banks the regular season only (sportBankStats), this season's row is its regular season, and
+  // the playoffs a row of their own, out of the career line
+  const SR=st.g&&typeof sportBankStats==="function"&&sportBankStats(p)||null, cs=SR||st;
+  if(cs.g)rows.push(line(`${SEA.year} ${tAb(F.team)}`,cs,true));
+  if(SR&&st.g>SR.g){ const po={}; Object.keys(st).forEach(k=>{ if(typeof st[k]==="number")po[k]=st[k]-(SR[k]||0) }); rows.push(line(`${SEA.year} playoffs`,po,true)) }
+  if(rows.length){ const tot=Object.assign({},car||blankStats(pos)); if(cs.g)Object.keys(cs).forEach(k=>{ if(typeof cs[k]==="number")tot[k]=(tot[k]||0)+cs[k] }); rows.push({c:["<b>Career</b>"].concat(line("",tot).c.slice(1).map(v=>"<b>"+v+"</b>"))});
     h+=`<div class="grouphead">Season by season</div>`+statTable(heads,rows) }
   // this season's games, the latest first
   const gl=[], G0=p.gl||[], w=typeof glStride==="function"?glStride():0;
@@ -9678,7 +9836,7 @@ const ACH=[
   {id:"promoted", l:"Going up",              d:"Win promotion", soccer:true},
   {id:"cup",      l:"Cup winners",           d:"Win the FA Cup", soccer:true},
   {id:"century",  l:"Century",               d:"Win 100 games", dyn:()=>ACH_CENT()!==100?`Win ${ACH_CENT().toLocaleString("en-US")} games`:null},
-  {id:"furniture",l:"Part of the furniture", d:"Ten seasons at one club"}
+  {id:"furniture",l:"Part of the furniture", d:"Ten seasons at one "+clubWord()}
 ];
 /* (round 60) the numbers were football's: 100 wins came inside one baseball season and took football nine; "unbeaten"
    can't happen over 82 or 162 games; a giant was 150 rating points, which each engine's own scale makes a long shot
@@ -9779,6 +9937,13 @@ function liveStatsHTML(){
   const H=typeof liveH==="function"?liveH():0, A=typeof liveA==="function"?liveA():0;
   let b=""; try{ b=sportBox(Object.assign({},live.g,{drives:live.drives.slice(),h:H,a:A,hp:H,ap:A,live:true}))||"" }catch(e){ b="" } if(!b)return "";
   return `<details class="boxscore livestats"${liveStatsOpen?" open":""}><summary>Game stats so far</summary>${b}</details>` }
+/* round 136 (Muse: "stats a stretch behind"): the live box score patched in place as the court plays (a sport that
+   counts what the court has shown: HL_SPORT.liveLines; the page drew it once a stretch, at the stretch's start) */
+let liveBoxK="";
+function liveBoxPatch(){ try{ if(typeof document==="undefined"||typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveLines!=="function"||typeof live==="undefined"||!live||live.done||typeof sportBox!=="function")return;
+  const d=document.querySelector("details.livestats"); if(!d||!d.querySelector)return; const Hd=live.hold&&!live.ask?live.hold:null, H=Hd?Hd.h:liveH(), A=Hd?Hd.a:liveA();
+  const b=sportBox(Object.assign({},live.g,{drives:typeof liveShown==="function"?liveShown():live.drives.slice(),h:H,a:A,hp:H,ap:A,live:true}))||""; if(!b||(b===liveBoxK&&d.querySelector("table")))return; liveBoxK=b;
+  const sm=d.querySelector("summary"); d.innerHTML=(sm?sm.outerHTML:"<summary>Game stats so far</summary>")+b }catch(e){} }
 function boxHTML(g,open,step){
   if(!MOMENTS_ON||!g||!g.drives||!g.drives.length||typeof sportBox!=="function")return "";
   let b=""; try{ b=sportBox(g)||"" }catch(e){ b="" } if(!b)return "";
@@ -9832,10 +9997,15 @@ function boxLines(g,step,all){
 /* "J. Smith": a name short enough for a box score's column */
 function boxName(n){ const w=String(n||"").split(" "); return w.length>1?w[0][0]+". "+w.slice(1).join(" "):String(n||"") }
 /* one side's table under its name */
-function boxSide(g,sd,head,rows){ return rows.length?`<div class="boxhead">${esc(g[sd])}</div>`+statTable(head,rows,1):"" }
+/* round 136 (Ian): box scores in the teams' colours: each side's heading carries its colour, its players' names its ink */
+function boxHead(g,sd,cls){ const t=g[sd]; return `<div class="boxhead${cls?" "+cls:""}" style="color:${teamInk(t)};border-left:3px solid ${teamColor(t)};padding-left:6px">${esc(t)}</div>` }
+function boxInk(g,sd,rows){ const k=teamInk(g[sd]); return rows.map(r=>Object.assign({},r,{c:r.c.map((c,i)=>i?c:`<span style="color:${k}">${c}</span>`)})) }
+function boxSide(g,sd,head,rows){ return rows.length?boxHead(g,sd)+statTable(head,boxInk(g,sd,rows),1):"" }
 /* a team table: first column the label, then a column per side */
-function boxTeams(g,rows,homeFirst){ const A=tAb(g.away), H=tAb(g.home);
-  return statTable(["",homeFirst?H:A,homeFirst?A:H],rows.filter(Boolean).map(r=>({c:[esc(r[0]),homeFirst?r[2]:r[1],homeFirst?r[1]:r[2]].map(String)}))) }
+/* round 136 (Ian: "team stats layout even"): the label and the two sides in even columns, each side's under its colour */
+function boxTeams(g,rows,homeFirst){ const L=homeFirst?["home","away"]:["away","home"], hd=sd=>`<th style="width:28%;text-align:center;padding:4px 6px;color:${teamInk(g[sd])};font-weight:700;border-bottom:2px solid ${teamColor(g[sd])}">${esc(tAb(g[sd]))}</th>`;
+  const R=rows.filter(Boolean).map(r=>`<tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="text-align:left;padding:4px 6px">${esc(r[0])}</td>${(homeFirst?[r[2],r[1]]:[r[1],r[2]]).map(v=>`<td style="text-align:center;padding:4px 6px">${String(v)}</td>`).join("")}</tr>`).join("");
+  return `<div style="overflow-x:auto;margin:4px 0 12px"><table style="border-collapse:collapse;font:12px/1.3 var(--mono);width:100%;table-layout:fixed"><tr><th style="width:44%"></th>${L.map(hd).join("")}</tr>${R}</table></div>` }
 
 /* ---- round 79: any game's sheet, from the players' game logs (Ian: "When you go to scores ... you should be able to
    click on a game to see the box scores and team and player stats"). The computer's games keep no play-by-play, but
@@ -9847,7 +10017,7 @@ function gameSheet(g,step){
       const o=Object.assign({g:1},x.s); if(!Object.keys(x.s).some(k=>x.s[k]))return;
       let G=groups.find(y=>y.key===key); if(!G){ G={key:key,cols:cols,rows:[]}; groups.push(G) }
       G.rows.push({c:[esc(boxName(x.n))+` <span style="color:var(--muted)">${esc(x.pos)}</span>`].concat(cols.map(c=>esc(String(c[1](o)))))}) });
-    return groups.length?`<div class="boxhead">${esc(g[sd])}</div>`+groups.map(G=>statTable([""].concat(G.cols.map(c=>c[0])),G.rows,1)).join(""):"" };
+    return groups.length?boxHead(g,sd)+groups.map(G=>statTable([""].concat(G.cols.map(c=>c[0])),boxInk(g,sd,G.rows),1)).join(""):"" };   // round 136: in the team's colours
   const note=typeof sportSheetNote==="function"?sportSheetNote(g,BL):"";
   return note+side("away")+side("home");
 }
@@ -10099,7 +10269,7 @@ try{ if(typeof document!=="undefined"&&document.addEventListener)
    Tap the pitch to skip. Off, goals only, or goals and big chances, in the ? panel (S.highlights). Without a canvas
    (tests, a reduced-motion setting) nothing plays and nothing waits. */
 const HL={cv:null, x:null, clips:[], cur:null, t0:0, raf:0, done:null, idle:null};
-function hlMode(){ return (S&&S.highlights)||"key" }
+function hlMode(){ return (typeof watch!=="undefined"&&watch&&watch.hlm)||(S&&S.highlights)||"key" }   // round 136: a watch from the game page has its own (the big moments)
 function hlCan(){
   if(typeof HL_SPORT==="undefined"||!HL_SPORT)return false;
   if(typeof requestAnimationFrame!=="function"||typeof document==="undefined"||!document.createElement)return false;
@@ -10496,7 +10666,7 @@ function hlInks(home,away){
    second. Kept with the game on screen (live.feed). */
 let hlFeedT=0;
 function hlFeedTick(get){
-  if(typeof live!=="undefined"&&live&&Date.now()-hlStatT>1000){ hlStatT=Date.now(); try{ const el=document.getElementById("lstats"); if(el){ const h=hlStatRows(); if(h!==el.innerHTML)el.innerHTML=h } }catch(e){} }
+  if(typeof live!=="undefined"&&live&&Date.now()-hlStatT>1000)hlStatNow();
   if(typeof live==="undefined"||!live||Date.now()-hlFeedT<250)return; hlFeedT=Date.now();
   let lines=[]; try{ lines=get()||[] }catch(e){ return }
   const F=live.feed=live.feed||[], seen=live.feedK=live.feedK||{}; let added=false;
@@ -10512,6 +10682,9 @@ function hlFeedRows(){ const F=(typeof live!=="undefined"&&live&&live.feed)||[],
    The game's own men, counted from the engine's log up to the point the screen has shown (HL_SPORT.liveStats: per
    side, its men's lines, best first); patched in place with the play by play, about once a second. */
 let hlStatT=0;
+/* round 136: the panel and the live box score's team table patched now (basketball calls it as a basket drops, a board
+   is taken, a free throw goes in: the stats moved a second after the score) */
+function hlStatNow(){ if(typeof live==="undefined"||!live)return; hlStatT=Date.now(); try{ const el=document.getElementById("lstats"); if(el){ const h=hlStatRows(); if(h!==el.innerHTML)el.innerHTML=h } }catch(e){} if(typeof liveBoxPatch==="function")liveBoxPatch() }
 function hlEvCurF(d){ try{ const P=live.pb; if(!P||P.d!==d)return 1; const E=hlEvPlan(live,d), el=P.frozen!=null?P.frozen:Date.now()-P.at; let i=E.seg.findIndex(q=>el<q.at+q.ms+(q.k==="clip"?250:0)); if(i<0)return 1; const q=E.seg[i];
   return q.k==="clip"?q.f-0.0001:q.f0+(q.f1-q.f0)*Math.min(1,(el-q.at)/Math.max(1,q.ms)) }catch(e){ return 1 } }
 function hlStatRows(){ if(typeof live==="undefined"||!live||typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveStats!=="function")return "";
@@ -10519,7 +10692,7 @@ function hlStatRows(){ if(typeof live==="undefined"||!live||typeof HL_SPORT==="u
   const g=live.g, my=typeof S!=="undefined"?S.myTeam:null, n=typeof S!=="undefined"&&S.lsAll?99:typeof S!=="undefined"&&S.pbpOpen?8:4;   // round 120 (Ian: only four a side): every man, on a tap
   // round 121: the two sides' totals first, side by side
   const TT=T.__team, team=TT&&TT[g.home]&&TT[g.away]?`<div class="lsteam" style="flex-basis:100%"><table style="width:100%;border-collapse:collapse;font:12px/1.4 var(--mono)"><tr><th></th><th style="text-align:right">${esc(g.away)}</th><th style="text-align:right">${esc(g.home)}</th></tr>${TT[g.home].map((r,i)=>`<tr><td style="color:var(--muted)">${esc(r[0])}</td><td style="text-align:right">${esc(String(TT[g.away][i][1]))}</td><td style="text-align:right">${esc(String(r[1]))}</td></tr>`).join("")}</table></div>`:"";
-  return team+[g.away,g.home].map(tm=>{ const R=(T[tm]||[]).slice(0,n); return `<div class="lsteam ${tm===my?"mine":""}"><b>${esc(tm)}</b>${R.length?R.map(r=>`<span class="lsrow"><i data-lsp="${esc(tm)}|${esc(r.nm)}" role="button" tabindex="0" style="cursor:pointer;text-decoration:underline dotted">${esc(r.nm)}</i> ${esc(r.line)}</span>`).join(""):`<span class="lsrow">&mdash;</span>`}</div>` }).join("") }
+  return team+[g.away,g.home].map(tm=>{ const R=(T[tm]||[]).slice(0,n); return `<div class="lsteam ${tm===my?"mine":""}"><b>${esc(tm)}</b>${R.length?R.map(r=>`<span class="lsrow"><i data-lsp="${esc(tm)}|${esc(r.nm)}"${r.full?` data-lsn="${esc(r.full)}"`:""} role="button" tabindex="0" style="cursor:pointer;text-decoration:underline dotted">${esc(r.nm)}</i> ${esc(r.line)}</span>`).join(""):`<span class="lsrow">&mdash;</span>`}</div>` }).join("") }
 function hlStatHTML(){ if(typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveStats!=="function")return ""; return `<div class="grouphead" style="display:flex;justify-content:space-between;align-items:center">Stats, so far<button class="spbtn" data-lsall="1" style="flex:0 0 auto;padding:2px 10px">${S.lsAll?"The leaders":"Every player"}</button></div><div class="lstats" id="lstats">${hlStatRows()}</div>` }
 function hlFeedHTML(){ if(typeof live==="undefined"||!live||!((typeof pbOn==="function"&&pbOn())||(typeof hlMode==="function"&&hlMode()==="full"&&typeof hlCan==="function"&&hlCan())))return "";   // round 111: every sport's full match (football's drives aren't a playback)
   // round 108: the pitch tells it; the feed is one line, the latest, unless you open it (Ian: "I'm not sure how necessary the text is")
@@ -11022,10 +11195,10 @@ function tdState(){
   if(SEA.phase!=="week")return {open:false,why:"Trades are closed until next season."};
   if(SEA.half)return {open:false,why:"Not in the middle of a cup week: after its second game."};
   const today=(LEAGUE.dates||[])[SEA.step]||"";
-  if(T.window){ const m=today.split(" ")[0]; if(T.window.indexOf(m)>=0)return tdTrades().length>=TD_MAX?{open:false,why:`You've made ${TD_MAX} deals this window, the most a club makes.`}:{open:true,why:`The January window: open until ${T.shut}.`};
+  if(T.window){ const m=today.split(" ")[0]; if(T.window.indexOf(m)>=0)return tdTrades().length>=TD_MAX?{open:false,why:`You've made ${TD_MAX} deals this window, the most a ${clubWord()} makes.`}:{open:true,why:`The January window: open until ${T.shut}.`};
     return {open:false,why:tdDay(today)<tdDay(T.window[0]+" 1")?"The transfer window opens in January.":"The January window has shut."} }
   if(tdDay(today)>tdDay(T.by))return {open:false,why:`The trade deadline (${T.by}) has passed.`};
-  if(tdTrades().length>=TD_MAX)return {open:false,why:`You've made ${TD_MAX} trades this season, the most a club makes.`};
+  if(tdTrades().length>=TD_MAX)return {open:false,why:`You've made ${TD_MAX} trades this season, the most a ${clubWord()} makes.`};
   return {open:true,why:`The trade deadline is ${T.by}.`};
 }
 const tdGrp=i=>POS[i%POS.length].p.replace(/\d+$/,"");      // baseball's SP, SP2 and SP3 are all starters
@@ -11107,7 +11280,7 @@ function tdAskWhy(t,b){ try{ const my=S.myTeam, M=SEA.roster[my];
     if(fit.length){ const d=fit.sort((x,y)=>y.score-x.score)[0];
       return ` Closest: ${tdPl(my,d.give,d.a)}, and it isn't enough: ${want}. A second player or a first-round pick can sometimes bridge it.` }
     if(unfair.length){ const d=unfair.sort((x,y)=>(x.now+x.fut)-(y.now+y.fut))[0];
-      return ` They'd take ${tdPl(my,d.give,d.a)}, but no club gives more than it gets: that swap would leave you better off now and in two years together.` }
+      return ` They'd take ${tdPl(my,d.give,d.a)}, but no ${clubWord()} gives more than it gets: that swap would leave you better off now and in two years together.` }
     if(cap.length)return ` Every swap would put one of you over the ${LEAGUE.taxLine?"tax line":"cap"}.`;
     return "" }catch(e){ return "" } }
 // carry a trade out: on the season's rosters (also as a reload replays it)
@@ -11180,7 +11353,8 @@ function tdTwoRows(L,my){ if(!L.length)return "";
 function tradesView(){
   if(LEAGUE.trade.on&&LEAGUE.trade.on())return LEAGUE.trade.view();   // a league's own trade machine (pro basketball's front office)
   const my=S.myTeam, st=tdState(), R=SEA.roster[my];
-  let h=`<div class="note">${esc(st.why)} Up to ${TD_MAX} trades a season: one for one at the same position, or two for two (a pair at each of two positions).</div>`;
+  // round 136 (Ian): the deadline is a reminder on the week's page as it nears (tdReminder), not a paragraph here every visit; the tab says why it's shut
+  let h=st.open?`<div class="fnote" style="margin:6px 0">One for one at the same position, or two for two (a pair at each of two positions).</div>`:`<div class="note">${esc(st.why)}</div>`;
   const nm2=(a,b)=>esc(a)+(b?" and "+esc(b):"");
   if(TD_UI.done){ const x=TD_UI.done; h+=`<div class="card" style="padding:10px 12px;margin:8px 0"><b>Done.</b> ${nm2(x.gn,x.gn2)}${x.pk==="mine"?" and your first-round pick":""} to ${esc(x.t)}, ${nm2(x.qn,x.qn2)}${x.pk==="theirs"?" and their first-round pick":""} to you.</div>` }
   if(typeof cpuTradesHTML==="function")h+=cpuTradesHTML();   // round 85: the computer's clubs' deadline deals
@@ -11190,7 +11364,7 @@ function tradesView(){
   // round 113 (Ian): ask about one of theirs first, then shop one of mine
   // ask about one of theirs
   const C=tdClubs(), t=TD_UI.club&&C.indexOf(TD_UI.club)>=0?TD_UI.club:null;
-  h+=`<div class="grouphead">Ask about a player</div><div class="card" style="padding:8px 12px"><div class="confpick"><select data-tdclub><option value="">Choose a club</option>${C.map(c=>`<option${c===t?" selected":""}>${esc(c)}</option>`).join("")}</select></div>`;
+  h+=`<div class="grouphead">Ask about a player</div><div class="card" style="padding:8px 12px"><div class="confpick"><select data-tdclub><option value="">Choose a ${clubWord()}</option>${C.map(c=>`<option${c===t?" selected":""}>${esc(c)}</option>`).join("")}</select></div>`;
   if(t){ const T=SEA.roster[t];
     if(TD_UI.ask!=null&&T[TD_UI.ask]){ const b=TD_UI.ask, A=tdAsk(t,b);
       h+=`<div style="margin:8px 0">${t} on ${tdPl(t,T[b],b)} <button class="promo" data-tdask="-1">Back</button></div>`+
@@ -11204,7 +11378,7 @@ function tradesView(){
   if(TD_UI.shop!=null&&R[TD_UI.shop]){ const a=TD_UI.shop, O=tdOffers(a);
     h+=`<div class="card" style="padding:8px 12px"><div style="margin-bottom:6px">Offers for ${tdPl(my,R[a],a)} <button class="promo" data-tdshop="-1">Back</button></div>`+
       (O.length?O.map((d,k)=>`<div class="prow2" style="align-items:center"><div class="pmain"><div class="pname">${esc(d.t)}: ${tdPl(d.t,d.get,d.b)}</div><div class="psub">Your team: ${tdLine(d)}</div></div><button class="promo" data-tdgo="${tdGo(d)}">Trade</button></div>`).join(""):
-        `<div class="fnote">No club would give you a better man at his spot, now or in two years, for him.</div>`)+tdTwoRows(tdShopTwo(a),my)+tdPickRows(tdShopPick(a),my,"With their first-round pick")+`</div>` }
+        `<div class="fnote">No ${clubWord()} would give you a better man at his spot, now or in two years, for him.</div>`)+tdTwoRows(tdShopTwo(a),my)+tdPickRows(tdShopPick(a),my,"With their first-round pick")+`</div>` }
   else h+=`<div class="card" style="padding:6px 12px">${R.map((p,i)=>p&&!tdHurt(my,i)?`<div class="prow2" style="align-items:center"><div class="pmain"><div class="pname">${tdPl(my,p,i)}</div></div><button class="promo" data-tdshop="${i}">Shop</button></div>`:"").join("")}</div>`;
   return h }
 function bindTrades(){
@@ -11241,6 +11415,13 @@ function tdIncoming(){
 // an offer shown is remembered for the season (only what's offered: it changes nothing a reload plays)
 function tdMark(d){ if(!S.tdShown||S.tdShown.y!==SEA.year)S.tdShown={y:SEA.year,s:{},k:[]};
   const key=d.t+"|"+d.give.n; if(S.tdShown.s[SEA.step]===undefined){ S.tdShown.s[SEA.step]=key; if(S.tdShown.k.indexOf(key)<0)S.tdShown.k.push(key) } }
+/* round 136 (Ian: "a reminder near Nov 5 instead of the standing paragraph"): the deadline on the week's page in its last three
+   weeks (the daily leagues: three weeks out, then each week), when no offer is showing; soccer's window and pro basketball's
+   front office keep their own */
+function tdReminder(){ const T=LEAGUE.trade; if(!T||T.window||(T.on&&T.on())||!SEA||SEA.phase!=="week")return ""; const st=tdState(); if(!st.open)return "";
+  const left=tdLastOpen()-SEA.step, span=LEAGUE.daily?21:3; if(left<0||left>=span||(LEAGUE.daily&&left%7))return "";
+  const u=LEAGUE.daily?"day":"week", n=TD_MAX-tdTrades().length;
+  return `<div class="card" style="padding:10px 12px;margin:8px 0"><div class="olab">Trade deadline &middot; ${esc(T.by)}</div><div style="margin:6px 0">${left===0?`This is the last ${u} to make a deal.`:LEAGUE.daily?`${left} days to go.`:left===1?"One more week after this one.":"Two weeks to go."} You can make ${n===TD_MAX?"up to ":""}${n} more trade${n===1?"":"s"} this season, on your team page's Trades tab.</div></div>` }
 function tdOfferCard(){
   if(LEAGUE.trade&&LEAGUE.trade.on&&LEAGUE.trade.on())return LEAGUE.trade.offerCard?LEAGUE.trade.offerCard():"";
   if(!LEAGUE.trade||!SEA.roster)return ""; const k=SEA.year+"|"+SEA.step; if(TD_UI.no===k)return "";
@@ -11429,6 +11610,8 @@ function hlGoalsLabel(){ return (typeof HL_SPORT!=="undefined"&&HL_SPORT.goalsLa
    screens): each sport names its own modes; soccer keeps these */
 /* soccer's "side", everyone else's "team" (review round: "a top side" in pro basketball) */
 function sideWord(){ return typeof LEAGUE!=="undefined"&&LEAGUE.text&&LEAGUE.text.unit==="club"?"side":"team" }
+/* round 136 (Ian): "club" is soccer's word; the other six say "team" */
+function clubWord(){ return typeof LEAGUE!=="undefined"&&LEAGUE.text&&LEAGUE.text.unit==="club"?"club":"team" }
 function hlAllLabel(){ return (typeof HL_SPORT!=="undefined"&&HL_SPORT.allLabel)||"Every chance" }
 function hlFullLabel(){ return (typeof HL_SPORT!=="undefined"&&HL_SPORT.fullLabel)||"Full match" }
 function planFor(step,half){ const P=S.plans||{}; return (half&&P[step+"#1"]!==undefined?P[step+"#1"]:P[step])||"balanced" }
@@ -11441,7 +11624,9 @@ function startLive(g,step,slot){
   // round 112 (baseball, engine 26): deadline day's computer deals before your game, as the season makes them before
   // its games (80_season _adv). Your opponent took the field with a man he'd traded away that morning, and his line
   // fell out of the box score. Nothing is drawn, so the deals are the same ones a step later; other sports keep theirs
-  if(SEA.phase==="week"&&!SEA.half&&step===SEA.step&&typeof bsV26==="function"&&bsV26()&&typeof cpuDeadline==="function")cpuDeadline(SEA);
+  // round 136 (football, engine 44): the same (Green Bay at New England, deadline day: a touchdown caught live by the receiver New
+  // England traded on that day, afterwards credited to the man who came in for him: test/fb-live-names)
+  if(SEA.phase==="week"&&!SEA.half&&step===SEA.step&&((typeof bsV26==="function"&&bsV26())||(SPORT.id==="football"&&ENGINE_V>=44))&&typeof cpuDeadline==="function")cpuDeadline(SEA);
   const oj=isHotSeat()?coachIndexOf(opponentOf(g)):-1;
   const h2h=oj>=0&&oj<(S.turn||0);                 // an earlier coach waited for this one
   const e=h2h?h2hElo(g,step,oj):SEA.matchupElo(g,plan);
@@ -11781,7 +11966,12 @@ function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".
   const played={team:S.myTeam, other:(meHome?g.away:g.home),
               mine:(meHome?live.eng.h:live.eng.a),
               theirs:(meHome?live.eng.a:live.eng.h),
-              drives:live.drives.map(d=>{ if(!d||!(d.pl||d.pbShown||d._ev))return d; const {pl,_pb,pbShown,_ev,...r}=d;
+              drives:live.drives.map((d,di)=>{ const all44=ENGINE_V>=44&&typeof HL_SPORT!=="undefined"&&typeof HL_SPORT.recAll==="function"; if(!d||!(d.pl||d.pbShown||d._ev||all44))return d; const {pl,_pb,pbShown,_ev,...r}=d;
+                // round 136 (football, engine 44): one ledger. Every drive keeps its plays, shown or not (the box credits them as
+                // the live panel counted them), and the drives after you rested your starters say so (d.rs: your side)
+                // the live drive reads the record's names (d.by, set when the season credits the copy), not the day's injuries after
+                if(all44){ const pn=HL_SPORT.recAll(live,d); if(pn&&pn.length)r.pn=pn; if(live.restAt!=null&&di>=live.restAt)r.rs=meHome?"h":"a";
+                  if(!d.by)try{ Object.defineProperty(d,"by",{get:()=>r.by,configurable:true,enumerable:false}) }catch(e){} return r }
                 // round 101: the full match's possession log stays with the live game, not the save; a stretch it played
                 // back keeps the men it showed scoring (roster slots), and the box score credits them
                 if(pbShown&&typeof HL_SPORT!=="undefined"&&typeof HL_SPORT.namesOf==="function"){ try{ const pn=HL_SPORT.namesOf(live,d); if(pn&&pn.length)r.pn=pn }catch(e){} }
@@ -12489,7 +12679,7 @@ let liveAway=false, tacticsOpen=false;
    stats pauses the game and opens his page; the bar on every page brings you back. Delegated (the stats are redrawn
    in place about once a second) */
 if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("click",e=>{ const x=e.target&&e.target.closest?e.target.closest("[data-lsp]"):null; if(!x||!live||live.done)return;
-  const [tm,sn]=x.dataset.lsp.split("|"), R=(SEA.roster&&SEA.roster[tm])||[], p=R.find(q=>q&&String(q.n).split(" ").slice(-1)[0]===sn); if(!p)return;
+  const [tm,sn]=x.dataset.lsp.split("|"), R=(SEA.roster&&SEA.roster[tm])||[], p=x.dataset.lsn?R.find(q=>q&&q.n===x.dataset.lsn):R.find(q=>q&&String(q.n).split(" ").slice(-1)[0]===sn); if(!p)return;   /* round 136: by his full name where the panel gives it (hockey 44: a goalie's surname opened a skater's page) */
   leaveLive(); playerSel={team:tm,name:p.n}; render(); try{ window.scrollTo(0,0) }catch(e2){} });   // round 121: the team page (sportTacticsView)
 function leaveLive(){ if(!live||live.done)return; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at;
   liveAway=true; if(view!=="team"&&view!=="stand"&&view!=="scores")view="team"; render(); try{ window.scrollTo(0,0) }catch(e){} }
@@ -12866,10 +13056,12 @@ function gameLine(g,mine,step){
   else if(g.margin<=((typeof SPORT!=="undefined"&&SPORT.closeMargin)||3))chips.push(`<span class="chip">${(typeof SPORT!=="undefined"&&SPORT.closeLabel)||"One score"}</span>`);   // baseball: one run (round 56: "ONE SCORE" on 4-1 and 7-4: Instinct)
   const rv=LEAGUE.rivals.name(g.home,g.away);
   if(rv)chips.push(`<span class="chip riv">${esc(rv)}</span>`);
-  return `<article class="${cls}"><div class="edge" style="${mine?`background:${teamInk(g.winner)}`:""}"></div><div class="gbody">
+  // round 136 (Ian): tap a played game to open its page
+  const gp=step!==undefined&&step!==null&&g.hp!==undefined?` data-gamepage="${step}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}" role="button" tabindex="0" style="cursor:pointer"`:"";
+  return `<article class="${cls}"${gp}><div class="edge" style="${mine?`background:${teamInk(g.winner)}`:""}"></div><div class="gbody">
     ${LEAGUE.homeFirst?side(g.home,g.hp,g.hrank,hw&&!g.draw,g.hseed,g.hrec)+side(g.away,g.ap,g.arank,!hw&&!g.draw,g.aseed,g.arec)
       :side(g.away,g.ap,g.arank,!hw,g.aseed,g.arec)+side(g.home,g.hp,g.hrank,hw,g.hseed,g.hrec)}
-    ${chips.length?`<div class="meta">${chips.join("")}</div>`:""}${gameSheetHTML(g,mine,step)}${watchBtnHTML(g,step)}</div></article>`;
+    ${chips.length?`<div class="meta">${chips.join("")}</div>`:""}${gp?"":gameSheetHTML(g,mine,step)}${watchBtnHTML(g,step)}</div></article>`;
 }
 /* round 110 (Ian: "Box scores are still drop down ... a page to see a box score in a more engaging form like the ones I
    check on ESPN"; "it would be cool to see one of those graphs that shows teams probability of winning over time"): a
@@ -12930,11 +13122,13 @@ function gamePageView(){ const G=gamePageGame(); if(!G)return `<button class="sk
   return `<div class="gpage"><button class="skip small" data-gameback>&larr; Back</button>
     <div class="gphead"><div class="gpteam"><span>${esc(g0.away)}</span><b>${g0.ap}</b></div><div class="gpmeta">FINAL${esc(tail)}<br><span>${esc(when)}${g0.title?" &middot; "+esc(g0.title):""}</span></div><div class="gpteam"><b>${g0.hp}</b><span>${esc(g0.home)}</span></div></div>
     ${gpLineScore(g)}${gpRecap(g,G.w)}${gpWinChart(g,G.w)}
-    ${canWatch?`<button class="rewatch" data-gpwatch="1">Watch the game</button>`:""}
+    ${canWatch?`<button class="rewatch" data-gpwatch="1">Watch game highlights</button>`:""}
     ${box||`<p class="fnote">No box score was kept for this game.</p>`}</div>` }
 /* round 81: watch any game in the league: a computer game this season is played again from its own dice on the tap
    (replayGame) and shown as a rewatch; nothing is kept */
-function watchBtnHTML(g,step){ if(step===undefined||step===null||g.drives||g.hp===undefined||!SEA||!SEA._rp||!SEA.roster)return "";
+function watchBtnHTML(g,step){ if(step===undefined||step===null||g.hp===undefined||!SEA||!SEA.roster)return "";
+  if(g.drives&&g.drives.length){ const id=++sheetN; WATCHG[id]=[g,step,1]; return `<button class="rewatch wgame" data-watchg="${id}">Watch</button>` }   // round 136 (Ian): your own game too, as it was played
+  if(g.drives||!SEA._rp)return "";
   if(!SEA._rp.has([step,g.home,g.away,g.cup?1:0].join("|")))return "";
   const id=++sheetN; WATCHG[id]=[g,step]; return `<button class="rewatch wgame" data-watchg="${id}">Watch</button>` }
 let WATCHG={};
@@ -12944,7 +13138,7 @@ let WATCHG={};
    a played game opens its own page (gamePageView: the line score, the win chance through the game, the recap, the key
    moments, team stats and the box score), not a dropdown */
 function gpButton(g,step,lab){ if(step===undefined||step===null||g.hp===undefined)return "";
-  return `<button class="rewatch gplink" data-gamepage="${step}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}">${esc(lab||"Box score and game page")}</button>` }
+  return `<button class="rewatch gplink" data-gamepage="${step}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}">${esc(lab||"Game page")}</button>` }
 function gameSheetHTML(g,mine,step){ if(step===undefined||step===null||g.hp===undefined||typeof boxHTML!=="function")return "";
   return gpButton(g,step);
   let b=""; try{ b=g.drives&&g.drives.length?boxHTML(g,false,step):"" }catch(e){ b="" }
@@ -13142,7 +13336,7 @@ function heroResult(){
     <div class="hlabel">FINAL${g.pens?" (PENALTIES)":g.so?" (SHOOTOUT)":g.ot&&!LEAGUE.draws?" (OT)":g.ot?" (EXTRA TIME)":""} &middot; ${won?"WIN":g.draw?"DRAW":"LOSS"}${label?" &middot; "+esc(label):""}</div>
     <div class="hscore">${ms}<span>&ndash;</span>${os}</div>
     <div class="hopp">${haWord(g,my)} ${esc(opp)}</div>${(()=>{ const hl=typeof gameHeadline==="function"?gameHeadline(g,flash&&flash.step):""; return hl?`<div class="hhead">${hl}</div>`:"" })()}${typeof momentHTML==="function"?momentHTML(g,my,flash&&flash.step):""}${move}${moment?"":banner}${cupG?cupLineHTML(cupG,my):""}${moment&&audit?`<details class="audit"${!won&&/Season over|Out of the|out of the|beaten in the|eliminated/i.test(move||"")?" open":""}><summary>Your calls tonight, graded</summary>${audit}</details>`:audit}${guideNote("result","Each call you made is graded here: a read against what they really did, a situation call against what your assistant would have done, replayed many times from that moment. Calls too close to separate aren't graded either way. Below: the box score, every player's line from this game, and Rewatch, the game again from the start.")}
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${flash&&flash.step!=null?gpButton(g,flash.step,"The game page: box score, team stats, recap"):""}${SEA.roster?`<button class="rewatch" data-rewatch="1">Rewatch</button>`:""}</div></div>`;
+    <div style="display:flex;gap:8px;flex-wrap:wrap">${flash&&flash.step!=null?gpButton(g,flash.step,"Game page"):""}${SEA.roster?`<button class="rewatch" data-rewatch="1">Rewatch</button>`:""}</div></div>`;
 }
 /* the first few reads: how to read the panel */
 function firstReadTip(){
@@ -13151,6 +13345,7 @@ function firstReadTip(){
   return `<div class="evtip">First reads: look for the number marked &#9650; or &#9660;, well away from the league average. That's how they're playing. Pick the answer that beats it, then see if you were right after the game.</div>`;
 }
 /* round 110: right, fair and wrong, every read you made (a season counted before round 110 has no fair: said as it was) */
+const SHORT_READS=false;   // round 136: the old rows, kept for a test that wants them
 function tallyWords(Y){ if(!Y||!Y.n)return "none yet"; if(!Y.v&&Y.fair==null)return `${Y.right} of ${Y.n} right (reads graded before this version)`;
   const f=Y.fair||0, w=Math.max(0,Y.n-Y.right-f); return `${Y.right} right, ${f} fair, ${w} wrong, of ${Y.n} reads you made (your assistant's aren't counted)` }
 /* the season's tally of your reads and calls, kept on the team page all year */
@@ -13249,7 +13444,9 @@ function readsHTML(step){
   const word=x=>x.un?(x.n&&/assistant/i.test(x.t)?"left to your assistant":"not graded"):x.right?"right":x.fair?"fair read":"wrong";
   const short=lines.map(x=>`<div class="read ${cls(x)}">${mk(x)}<div>${x.lb.length?`<b class="readlab">${esc(x.lb.join(" and "))}:</b> `:""}${x.pk?`"${esc(x.pk)}", `:""}${word(x)}</div></div>`).join("");
   const full=closeLines+lines.map(x=>`<div class="read ${cls(x)}">${mk(x)}<div>${x.lb.length?`<b class="readlab">${esc(x.lb.join(" and "))}:</b> `:""}${esc(x.t)}</div></div>`).join("")+anyway+auLine;
-  return `<div class="reads">${short}${full?`<details class="readmore"><summary>Why</summary>${full}</details>`:""}${Y&&Y.n>=3?`<div class="readtally">${typeof TALLY_LABEL!=="undefined"?TALLY_LABEL:"Reading the game this season"}: ${tallyWords(Y)}</div>`:""}</div>`;
+  // round 136 (Ian): no right/wrong rows after a game, only the dropdown; the season's reading is on the Dynasty page (tallyHTML)
+  return SHORT_READS?`<div class="reads">${short}${full?`<details class="readmore"><summary>Why</summary>${full}</details>`:""}${Y&&Y.n>=3?`<div class="readtally">${typeof TALLY_LABEL!=="undefined"?TALLY_LABEL:"Reading the game this season"}: ${tallyWords(Y)}</div>`:""}</div>`
+    :full?`<div class="reads"><details class="readmore"><summary>Your calls this game</summary>${full}</details></div>`:"";
 }
 /* a cup tie in the same week as the headline game: one line under it */
 function cupLineHTML(g,my){
@@ -13567,7 +13764,7 @@ function rosterView(){
   const college=!!(LEAGUE.classes&&LEAGUE.classes.length), more=SPORT.featureMore||"gives a player the ball more";
   // what featuring does, in words: the sizes stay under the hood (Ian, Nov 2026)
   let h=coachMark("roster",`Each position shows your starter and the man behind him. Featuring ${more}: the team plays a little better while he's healthy (more so the better he is), and he develops faster over the offseason. You can also hand the job to a backup \u2014 costly now if he isn't ready, but he develops far faster once he's playing.`);
-  if(typeof sportTacticsView!=="function"&&typeof teamPageView==="function")h+=`<div style="margin:6px 0"><button class="skip small" data-tactics="1">Team page: your starters where they play</button></div>`;   // round 121
+  if(typeof sportTacticsView!=="function"&&typeof teamPageView==="function")h+=`<div style="margin:6px 0"><button class="skip small" data-tactics="1">Team Page</button></div>`;   // round 121
   const F=(S.featured!==null&&S.featured!==undefined)?R[S.featured]:null;
   // college players are seniors and declare early; pros are just older or younger
   h+=`<div class="note">${F?`Featuring <b>${esc(F.n)}</b>${college&&F.c>=3
@@ -13647,8 +13844,8 @@ function myTeamView(){
   if(teamTab==="roster")return h+nextNarrow()+rosterView();
   if(teamTab==="trades"&&LEAGUE.trade&&SEA.roster)return h+nextNarrow()+tradesView();
   if(!wide){h+=teamCardHTML(my,rk,co)+(reveal==="half"?"":attentionHTML(my))+injuryHTML(inj)+
-    (reveal==="half"?"":changedHTML(my)+nextUpHTML(my,rk)+objectivesHTML(my)+tallyHTML()+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my))}
-  else if(reveal!=="half")h+=objectivesHTML(my)+tallyHTML()+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my);
+    (reveal==="half"?"":changedHTML(my)+nextUpHTML(my,rk)+objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my))}
+  else if(reveal!=="half")h+=objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my);
   h+=(reveal==="half"?"":seasonLogHTML(my));
   return h;
 }
@@ -13665,7 +13862,7 @@ function goTo(k){ const my=S.myTeam; flash=null; playerSel=null; gameSel=null;
   save(); render(); window.scrollTo({top:0}) }
 function teamCardHTML(my,rk,co){
   let h=`<div class="idcard" style="--tc:${teamInk(my)};border-left:4px solid ${teamInk(my)}">
-    <div class="iname" style="color:${teamInk(my)}">${GO("team",esc(my),"Your club's page")}</div>
+    <div class="iname" style="color:${teamInk(my)}">${GO("team",esc(my),"Your "+clubWord()+"'s page")}</div>
     <div class="imeta">${esc(LEAGUE.conf.names[CONF[my]])} &middot; ${SEA.year} season</div>
     <div class="stats">
       <div>${GO("record",`<b>${recFmt(my,liveRec(my))}</b><span>Record</span>`,"Your schedule and results")}</div>
@@ -13995,7 +14192,7 @@ function nextUpHTML(my,rk){
   }
   // the race, late in the season (round 57, baseball: magic numbers and the scoreboard; both testers lost interest by September)
   if(LEAGUE.ui.raceCard&&SEA.phase==="week")try{ h+=LEAGUE.ui.raceCard(my)||"" }catch(e){}
-  if(typeof tdOfferCard==="function"&&SEA.phase==="week")try{ h+=tdOfferCard() }catch(e){}   // round 84: a trade offer near the deadline
+  if(typeof tdOfferCard==="function"&&SEA.phase==="week")try{ h+=tdOfferCard()||(typeof tdReminder==="function"?tdReminder():"") }catch(e){}   // round 84: a trade offer near the deadline; round 136: else a reminder of it
   if(typeof cpuNewsCard==="function")try{ h+=cpuNewsCard() }catch(e){}   // round 85: deadline deals around the league
   let ng=SEA.nextGame(my), ngStep=SEA.step;
   // a league with a game most days (LEAGUE.skipIdle): the button plays through
@@ -14844,6 +15041,7 @@ function dynastyView(){
         <span class="stopyr">${s.from}${s.to&&s.to>s.from?"\u2013"+s.to:s.to?"":"\u2013"}</span>
         <span class="stoprec">${careerRec(s,s.team,s.from,s.to)}${s.titles?" \u00b7 "+s.titles+"\u00d7":""}</span>
       </div>`}).join("")}</div>`;
+    if(SEA)h+=tallyHTML();   // round 136 (Ian): the season's reading of the game, here, not on the team page
     h+=yourSeasonsHTML();
     h+=filmRoomHTML();
     h+=cabinetHTML();
@@ -15238,8 +15436,8 @@ function miniBarShow(){ try{ const m=document.getElementById("minibar"), top=doc
 function finalIntoView(){ try{ if(typeof live==="undefined"||!live||!live.done||live._seen)return; live._seen=true;
   const t=document.querySelector(".wtop"); if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:"start",behavior:"auto"}) }catch(e){} }
 function render(){ SHEETS={}; WATCHG={}; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); finalIntoView() } }
-function bindWatchG(){ try{ document.querySelectorAll("[data-watchg]").forEach(b=>b.onclick=()=>{ const x=WATCHG[b.dataset.watchg]; if(!x)return;
-  const g=replayGame(x[0],x[1]); if(!g){ b.textContent="Can't replay this one"; b.disabled=true; return } startWatch(g); if(watch){ watch.step=x[1]; watch.other=true; try{ window.scrollTo(0,0) }catch(e){} } }) }catch(e){} }   // (the game opens at its top, not where Scores was scrolled)
+function bindWatchG(){ try{ document.querySelectorAll("[data-watchg]").forEach(b=>b.onclick=(ev)=>{ if(ev&&ev.stopPropagation)ev.stopPropagation(); const x=WATCHG[b.dataset.watchg]; if(!x)return;
+  const g=x[2]?x[0]:replayGame(x[0],x[1]); if(!g){ b.textContent="Can't replay this one"; b.disabled=true; return } startWatch(g); if(watch){ watch.step=x[1]; if(!x[2])watch.other=true; try{ window.scrollTo(0,0) }catch(e){} } }) }catch(e){} }   // (the game opens at its top, not where Scores was scrolled)
 function render0(){
   if(handoff&&S.myTeam){
     el("app").innerHTML=handoffView();
@@ -15325,7 +15523,7 @@ function render0(){
     const wexit=`<button class="wexit" id="wexit" aria-label="Exit the replay">&times; Exit replay</button>`;
     el("app").innerHTML=wexit+watchView()+depth+(wbox?`<div class="wbox" style="max-width:760px;margin:10px auto 120px;padding:0 16px">${wbox}</div>`:"");
     if(typeof hlMount==="function")hlMount();
-    document.querySelectorAll("[data-whl]").forEach(x=>x.onclick=()=>{ S.highlights=x.dataset.whl; save(); if(typeof hlSkip==="function"&&HL.cur)hlSkip(); watch.hl=undefined; watch.hlWait=false; tickWatch() });
+    document.querySelectorAll("[data-whl]").forEach(x=>x.onclick=()=>{ S.highlights=x.dataset.whl; if(watch)watch.hlm=null; save(); if(typeof hlSkip==="function"&&HL.cur)hlSkip(); watch.hl=undefined; watch.hlWait=false; tickWatch() });
     const b=el("wdone"); if(b)b.onclick=()=>stopWatch(false);
     const wx=el("wexit"); if(wx)wx.onclick=()=>stopWatch(false);
     const pz=el("wpause"); if(pz)pz.onclick=()=>togglePause();
@@ -15409,7 +15607,6 @@ function render0(){
       ${inOff?"":`<div class="tabs">${TABS.map(([k,l])=>
         `<button class="tab" data-v="${k}" aria-selected="${view===k}">${l}</button>`).join("")}</div>`}
     </div>
-    ${inOff?"":`<div class="hint">Space or Enter advances &middot; keys 1&ndash;5 switch views</div>`}
     <div class="cols">
     ${wide&&!inOff?`<aside id="side">${teamPanel()}
       <div class="sidebtn"><button class="advance ${done?'gold':''}" id="adv2">${
@@ -15439,8 +15636,9 @@ function render0(){
   document.querySelectorAll("[data-player]").forEach(x=>x.onclick=e=>{ e.stopPropagation(); const k=x.dataset.player.split("|"); openPlayer(k[0],k.slice(1).join("|")) });
   document.querySelectorAll("[data-plback]").forEach(x=>x.onclick=()=>{ playerSel=null; render() });
   document.querySelectorAll("[data-gamepage]").forEach(x=>x.onclick=(ev)=>{ ev.stopPropagation(); const [w,h,a,c]=x.dataset.gamepage.split("|"); gameSel={w:+w,home:h,away:a,cup:c==="1"}; window.scrollTo({top:0}); render() });
+  document.querySelectorAll("article[data-gamepage]").forEach(x=>x.onkeydown=(ev)=>{ if(ev.target===x&&(ev.key==="Enter"||ev.key===" ")){ ev.preventDefault(); x.onclick(ev) } });   // round 136: the card is the button
   document.querySelectorAll("[data-gameback]").forEach(x=>x.onclick=()=>{ gameSel=null; render() });
-  document.querySelectorAll("[data-gpwatch]").forEach(x=>x.onclick=()=>{ const G=gamePageGame(); if(!G)return; const g=G.g.drives?G.g:replayGame(G.g,G.w); if(!g)return; gameSel=null; startWatch(g); if(watch)watch.step=G.w });
+  document.querySelectorAll("[data-gpwatch]").forEach(x=>x.onclick=()=>{ const G=gamePageGame(); if(!G)return; const g=G.g.drives?G.g:replayGame(G.g,G.w); if(!g)return; gameSel=null; startWatch(g); if(watch){ watch.step=G.w; watch.hlm=["goals","key","all"].indexOf(S.highlights)>=0?S.highlights:"key"; if(!G.g.drives)watch.other=true } });   // round 136: the big moments unless you watch highlights another way
   document.querySelectorAll("[data-sttab]").forEach(x=>x.onclick=()=>{ standTab=x.dataset.sttab; render() });
   document.querySelectorAll("[data-ssort]").forEach(x=>x.onclick=()=>{ const k=x.dataset.ssort; standSort=k==="pos"?null:standSort&&standSort.k===k?{k:k,dir:-standSort.dir}:{k:k,dir:1}; render() });
   document.querySelectorAll("[data-lead]").forEach(x=>x.onclick=()=>{ leadCat=+x.dataset.lead; render() });
@@ -15941,7 +16139,7 @@ function helpPanel(){
     <div class="setrow">${SPEEDS.map(s=>`<button class="setbtn" data-speed="${s[0]}"
       aria-pressed="${(S.watchSpeed||"normal")===s[0]}">${s[2]}</button>`).join("")}</div>
     <div class="grouphead">Controls</div>
-    <div class="helpcard"><div class="cdesc">Space or Enter advances. Keys 1&ndash;5 switch views.
+    <div class="helpcard"><div class="cdesc">Space or Enter advances. Keys 1&ndash;5 switch views. In a game: Space pauses, the arrows step, keys 1&ndash;4 set the speed, Enter skips to the end.
       The circular button in the header abandons the current career.</div></div>
     <div style="height:30px"></div></div>`;
 }
