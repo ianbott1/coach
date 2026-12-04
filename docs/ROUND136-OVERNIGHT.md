@@ -507,3 +507,14 @@ game, hashed, which is the only thing that can prove a drawing change leaves old
 `tools/_phoneover.js` (what runs past a 390px screen and whether it scrolls).
 
 Nothing was pushed to main, nothing published, nothing sent to testers, and no goldens re-recorded.
+
+## 17. The clipped scoreboard is pre-existing
+
+Shot the published root build's hockey and baseball live screens the same way (`DIST=. OUT=... node
+tools/phone-shots.js hockey`, then `baseball`). Both clip their in-canvas scoreboard in half at the top of the canvas
+at 390px, exactly as the new build does, and baseball loses the catcher's label at the bottom on both. So it is not a
+round 136 regression and it does not block this release.
+
+It is also not costing the player anything: the page's own sticky header sits right above the canvas and already
+carries the score and the clock ("Seattle 1-6 San Francisco, TOP OF THE 9TH, 0 OUT"). The clipped strip is a second
+copy of what is already readable. Worth tidying one day, not now.

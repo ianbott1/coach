@@ -764,8 +764,10 @@ docs/FEEDBACK-2026-12-03.md, and about 20 attributes for every position group (I
   banked and after a reload. Worth checking any new test's last line against that rule before trusting the tier.
 - Phone check (round 136's new step, all 28 shots read by eye): titles and team pages clean on all seven; five of seven
   live screens clean, but hockey and baseball cut their in-canvas scoreboard in half at the top of a 390px screen
-  (baseball also loses the catcher's label at the bottom). Not yet established whether that is this round's doing: it
-  needs the same shots off the published root build. Box scores at 390px (tools/_phoneover.js): pro basketball's
+  (baseball also loses the catcher's label at the bottom). Not this round's doing: the same two shots off the published
+  root build (DIST=. tools/phone-shots.js) clip in exactly the same way, so it is pre-existing. The page's own sticky
+  header carries the score and the clock above it, so nothing is actually lost, which is presumably why no tester has
+  raised it. Box scores at 390px (tools/_phoneover.js): pro basketball's
   thirteen-column table runs 162 px past the screen, college basketball 126, pro football 97; hockey, soccer and
   baseball none. Every one of those tables sits in statTable's own overflow-x:auto wrapper and a swipe does reach the
   hidden columns, so it is a usability wrinkle, not a bug, and no CSS was changed for it. Two gaps in the check itself:
