@@ -36,10 +36,11 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   --check` and compare the fingerprint with the build of the commit that engine shipped on (engine 41: tag or commit
   before e42; engine 42: tag `e42-base`; engine 43: main, 743e47c, the published build). The MISMATCH it prints is against
   the current golden file; the hash is what to compare. Field by field: `tools/fp-dump.sh` on both builds, then
-  `tools/fp-compare.py`. Compare against the golden as it stood when that engine shipped, not today's file: round
-  136's "engine-43 universe differs" was the current goldens having been re-recorded on 44. Against
-  `git show 743e47c:test/golden-fast-nhl.json` hockey at engine 43 matches every simulation field, `universe` included,
-  and differs in `screens` only (the UI work is not engine-gated). The other six sports are not checked that way yet.
+  `tools/fp-compare.py`. Compare against the golden as it stood when that engine shipped
+  (`git show 743e47c:test/golden-fast-<lg>.json`), not today's file, which round 136 re-recorded on 44. Done that
+  way, hockey at engine 43 matches every simulation field, `universe` included, and differs in `screens` only (the
+  UI work is not engine-gated). Round 136's "engine-43 universe differs in five games" is therefore not true of
+  hockey; the other six are checked below and the cause of whatever remains is open.
 - Re-record a sport's goldens (`--write --note "why behaviour changed"`, fast and full) only after its change is
   measured and meant.
 

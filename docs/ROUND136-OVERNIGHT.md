@@ -491,7 +491,12 @@ cfb:      MATCH every career is its seasons' sum
 baseball: MATCH every career is its seasons' sum   (680 men, then 491 after a season banked, 0 off in all four checks)
 ```
 
-So the tier stands at 119 of 127 passing with five known failures, all five of which the published build has too.
+So the tier stands at 119 of 127 passing with five failing tests, all five on the known list. Four of them the
+published build fails too (cfb-portal's Group of Six, longrun's soccer late/early, polish's college bench rebounds,
+boxscores' deputy keeper, fb-full's Clemson). The fifth check, boxscores' college three-pointers leader at 3.2
+against a band starting at 3.2, is round 136's own and sits at the edge, not past it: over 12 seeds it reads 3.22 on
+engine 43 and 3.20 on 44, which is noise, so it is open rather than a regression. That makes five failing tests but
+six failing checks, and only five of the six are the published build's.
 
 The lesson worth keeping: a new test's last line has to match that rule or the tier lies about it in the quiet
 direction. Written into ARCHITECTURE.md.

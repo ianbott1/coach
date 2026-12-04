@@ -5,6 +5,10 @@ check them against the title screens after the release.
 
 ---
 
+**Start a new career before you test any of this.** Almost everything below is engine 44 and applies to universes
+born on this build. An existing save keeps the engine it was created on, by design, so old careers will still show
+the old numbers and you will be reporting bugs that are already fixed. The interface changes show up everywhere.
+
 Round 136 is the trust round. Almost everything you reported about numbers that did not agree with each other has
 been fixed, and the fixes are measured rather than asserted.
 
@@ -51,12 +55,14 @@ watchable from the week; box scores in the teams' colours.
    clip now and held. The jump is gone, but the held man can drift further from his own position than he used to.
    Tell me if a clip looks wrong.
 2. Phones. Three box scores run past a 390px screen (pro basketball by about 160px, college basketball 126, football
-   97). They scroll sideways and a swipe reaches the hidden columns, but you have to know to swipe. Say whether that
+   97, both football games the same). They scroll sideways and a swipe reaches the hidden columns, but you have to know to swipe. Say whether that
    is annoying enough to change.
 
-**Still open, known, not fixed this round.** Baseball's 4th and 5th starters keep a fat ERA tail, because nobody
-pulls them; college football's Group of Six win rate sits at 47.2% against its band; soccer's late scoring is a
-shade outside its band. All three are in the published build too.
+**Still open, known, not fixed this round.** College football's Group of Six all-conference rate sits at 47.2%
+against a band starting at 50, and soccer's late scoring is at 0.943 against a band starting at 0.95. The published
+build is outside both bands too (46.9% and 0.90), so neither is new. Baseball's 4th and 5th starters still keep a
+fat ERA tail, because nobody pulls them; that one I have not measured against the published build, so treat it as
+open rather than as old.
 
 Build stamps: football-coach e305541, football-coach-pro d59b025, basketball-coach 6ef50be, basketball-coach-pro
 d0f66fd, hockey-coach-pro 040e49b, soccer-coach 58272b6, baseball-coach-pro c78f988.

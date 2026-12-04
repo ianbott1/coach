@@ -774,7 +774,7 @@ docs/FEEDBACK-2026-12-03.md, and about 20 attributes for every position group (I
   root build (DIST=. tools/phone-shots.js) clip in exactly the same way, so it is pre-existing. The page's own sticky
   header carries the score and the clock above it, so nothing is actually lost, which is presumably why no tester has
   raised it. Box scores at 390px (tools/_phoneover.js): pro basketball's
-  thirteen-column table runs 162 px past the screen, college basketball 126, pro football 97; hockey, soccer and
+  thirteen-column table runs 162 px past the screen, college basketball 126, both football games 97; hockey, soccer and
   baseball none. Every one of those tables sits in statTable's own overflow-x:auto wrapper and a swipe does reach the
   hidden columns, so it is a usability wrinkle, not a bug, and no CSS was changed for it. Two gaps in the check itself:
   the title screen's build stamp sits below the fold, so no shot captures it, and college basketball's live shot caught
