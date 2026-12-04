@@ -518,3 +518,24 @@ round 136 regression and it does not block this release.
 It is also not costing the player anything: the page's own sticky header sits right above the canvas and already
 carries the score and the clock ("Seattle 1-6 San Francisco, TOP OF THE 9TH, 0 OUT"). The clipped strip is a second
 copy of what is already readable. Worth tidying one day, not now.
+
+## 18. The five known failures, reread check by check
+
+Matching a failure by test name is not proof it is the same failure, so I reran the cheap ones and read the lines.
+
+```
+polish      FAIL ncaab: no one with 10+ games is without a rebound (16: ... ); backup centers 2.9 rpg
+boxscores   FAIL three-pointers made leader, a game (3.7-4.5): 3.2 (band 3.2-5)
+boxscores   FAIL soccer: the deputy keeper starts now and then (0 starts)
+longrun     FAIL scoring a game, late / early: 0.943 (want 0.95..1.05; drift)
+cfb-portal  FAIL Group of Six all-conference moved 47.2%: outside 50-85%   (from the tier log itself)
+```
+
+Every one is the same check the known list names, with the same number.
+
+fb-full's Clemson case is the fifth and it is worth naming precisely, because its printed line looks like a pass:
+24 of 24 drives kept their plays, plays off the engine's spot 0, score went down 0, 42 box figures checked, 0 differ,
+kept plays exactly where a clip started: true. The Clemson case is the one run with `goAll`, so its `ok` also needs
+`cr.conv>=1`, at least one drive carrying on after a call. The line says 0 calls were shown with the drive up to
+them, so that game never faced a fourth-down question and the "goes for it every time" case had nothing to exercise.
+It is the test's own condition meeting a seed, not the game failing.

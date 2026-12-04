@@ -755,8 +755,14 @@ docs/FEEDBACK-2026-12-03.md, and about 20 attributes for every position group (I
   basketball payroll past the second apron (224.3); engine 43 does it too (seed 4, 225.2): the apron holds only as a
   roster is made, re-signings can pass it. Open (not this round's).
 - Fast tier rerun overnight on the engine 44 build with the clipjoin fix in (WORKERS=4 BROWSERS=2, 3949 s): 119 of 127
-  passed, 8 failed. Five are the known ones above (cfb-portal's Group of Six 47.2%, longrun short one band out,
-  playtest/polish one check, fb-full's Clemson, boxscores 2 of 51). The other three were the same test on three sports
+  passed, 8 failed. Five are the known ones above, and each was reread check by check rather than matched by test
+  name: cfb-portal's Group of Six all-conference 47.2% (band 50-85); longrun short, soccer's scoring late/early 0.943
+  (band 0.95-1.05); polish, 16 college bench men with 10+ games and no rebound (published build 19); boxscores, the
+  college three-pointers leader at 3.2 against a band starting at 3.2 and soccer's deputy keeper at 0 starts;
+  fb-full's Clemson, where every printed figure is clean (24 of 24 drives kept their plays, 42 box figures, 0 differ)
+  and the only unmet term is `goAll` wanting `cr.conv>=1`: that game was never asked about a fourth down, so the
+  "goes for it every time" case had nothing to exercise. That one is the test's own condition meeting a seed, not the
+  game. The other three were the same test on three sports
   and were not real: test/ledger-career.js printed PASS, and run-all.js (line 108) reads a test as passing only when its
   last line starts with MATCH or AGREE, so the test for this round's headline feature had reported FAIL from the day it
   was added, whatever it measured. Its last line now says MATCH or MISMATCH, and it passes on all three: hockey, college
