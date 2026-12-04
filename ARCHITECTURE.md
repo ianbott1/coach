@@ -795,11 +795,16 @@ docs/FEEDBACK-2026-12-03.md, and about 20 attributes for every position group (I
   (`path.resolve` for `path.join`, 76 sites in 62 files, nothing else in the diff), and the same run after reads 0 of
   48 dying. Not "about 60": 62 files hold a `file://`, and the hole was in 48 of them. The invariant to keep is
   `grep -rn "'file://'+path.join(" test/ tools/` returning nothing.
-- Still open, the other half of that hole. Twelve browser tests build their path from `__dirname` and ignore DIST
-  altogether, so they always test dist/ whatever you pass, and a release-time hand-run against the root build reads
-  the wrong build without saying so: backup-reach, bb-moveup, card-honest, fb-header, highlights, hk-moveup,
-  hl-suspense, kept-plan-play, reload-browser, storage-full, team-page, probes/r111-pace. A crash is honest; this is
-  not. Left alone because making them honour DIST changes which build they test, which is Ian's call.
+- The other half of that hole, closed the same day. Thirteen browser tests built their path from `__dirname` and
+  ignored DIST altogether, so they always read dist/ whatever you passed, and a release-time hand-run against the
+  root build passed on the wrong build without saying so: backup-reach, bb-moveup, card-honest, fb-header,
+  highlights, hk-moveup, hl-suspense, idb-close, kept-plan-play, reload-browser, storage-full, team-page,
+  probes/r111-pace. Not twelve: `idb-close.js` serves over http from DIST rather than building a `file://` url, so
+  the file:// grep never found it. A crash is honest; a silent pass on the wrong build is not. Each now reads
+  `process.env.DIST` and falls back to its own `__dirname` path. Measured both ways on `bb-moveup.js` with DIST
+  pointed at an empty directory: the old code printed `MATCH fifteen plays in a browser` from dist/, the new code
+  exits 1 with ERR_FILE_NOT_FOUND in the directory it was given. With DIST unset, bb-moveup, team-page and hk-moveup
+  all still MATCH.
 - The tier after that sweep: 119 of 127, 6052s against the midnight run's 3949s. The five known failures' check lines
   are byte-identical to that run (diffed line by line, not matched by name), and the three `ledger-career` failures
   are gone. Three others are new: `fit.js` and `boxclick.js` were killed at their timeouts (634s and 96s at

@@ -5,7 +5,7 @@ const {chromium}=require('playwright');
 (async()=>{ const b=await chromium.launch(); let bad=0, said=0;
   for(const F of ['basketball-coach.html','basketball-coach-pro.html']){
     const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-    await p.goto('file://'+require('path').resolve(__dirname,'..','dist',F)); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
+    await p.goto('file://'+require('path').resolve(process.env.DIST||require('path').join(__dirname,'..','dist'),F)); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(900);
     await p.evaluate(()=>{S.watchSpeed='rapid'; S.guide=false}); let k=0;
     for(let g=0;g<6;g++){ await p.click('#adv').catch(()=>{}); await p.waitForTimeout(200); const chosen=[];
       for(let i=0;i<400;i++){ const s=await p.evaluate(()=>({on:!!(live&&!live.done),k:live&&live.ask?live.ask.dp.k:null}));

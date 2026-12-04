@@ -47,7 +47,8 @@ If a banner says a newer version is out, reload the page before reporting anythi
   football games).
 - College basketball has some bench players finishing a season with no rebounds, and the three-point leader averages
   a little low.
-- In soccer the backup keeper never gets a start.
+- In soccer the backup keeper rarely starts: about one start in forty games, and in most seasons none at all. That
+  may be too rare, but it is not nothing.
 - College football's Group of Six players win a few too few all-conference places.
 - Baseball's fourth and fifth starters keep a fat ERA tail.
 

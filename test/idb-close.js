@@ -5,7 +5,7 @@
    opens: a career saves, an older copy sits in localStorage, the connection is closed, and the career must still save
    and load as it is now. */
 const {chromium}=require('playwright'), http=require('http'), fs=require('fs'), path=require('path');
-const DIST=path.join(__dirname,'..','dist');
+const DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','dist'));
 const G=[['basketball-coach-pro.html','Boston'],['football-coach.html','Auburn'],['football-coach-pro.html','Green Bay'],['basketball-coach.html','Kentucky'],
   ['hockey-coach-pro.html','Winnipeg'],['soccer-coach.html','Arsenal'],['baseball-coach-pro.html','Houston']];
 const srv=http.createServer((q,r)=>{ fs.readFile(path.join(DIST,path.basename(decodeURIComponent(q.url.split('?')[0]))),(e,d)=>{ if(e){r.writeHead(404);r.end();return} r.writeHead(200,{'content-type':'text/html'}); r.end(d) }) });

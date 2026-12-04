@@ -98,9 +98,11 @@ Ian merges and releases. Everything below up to the merge is mine; the last step
    `.` as readily as an absolute path. The invariant: `grep -rn "'file://'+path.join(" test/ tools/` returns nothing.
    Written before it was true: the first sweep ran over test/ only, and the grep still found six in tools/, one of
    which (`_cliphold.js`) was a real seventh instance of the hole and died on `file://dist/hockey-coach-pro.html`.
-   Twelve browser tests build their path from `__dirname` and ignore DIST, so they always test dist/ whatever you
-   pass: a release-time hand-run against the root build silently reads the wrong build (named in the round 136 notes).
-   Either run them with dist/ holding the build being released, or fix that separately.
+   Every browser test honours DIST now. Thirteen of them used to ignore it and always read dist/ whatever you
+   passed, which made a release-time hand-run against the root build pass on the wrong build in silence. Measured
+   before and after on `bb-moveup.js` with DIST pointed at an empty directory: the old code printed MATCH from dist/,
+   the new code fails in the directory it was given. Twelve of the thirteen built a `file://` url; the thirteenth,
+   `idb-close.js`, serves over http from DIST, which is why the file:// grep never found it.
 9. Notes: the round's entry in ARCHITECTURE.md (what changed, what was measured, the fast tier's failures and which of
    them the published build has too, what is open), and the tester-facing summary. Commit on the branch as in rounds
    128 and 135: `Round <n> release: published pages (dist/site to the root, version.json)`.

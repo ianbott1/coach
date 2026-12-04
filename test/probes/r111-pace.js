@@ -2,7 +2,7 @@
    (median, 95th, max) from 60 fps playback; stutters (a man moving over 1.5 m/s who stops, under 0.3 m/s, for at most
    12 frames, then moves again) per man-minute of playback. node r111-pace.js [sport] [speed] */
 const {chromium}=require('playwright'), path=require('path');
-const DIST=path.join(__dirname,'..','..','dist');
+const DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','..','dist'));
 const SP={soccer:['soccer-coach.html','Southampton',105,68,'sc',5],hockey:['hockey-coach-pro.html','Boston',60,26,'hk',5],nba:['basketball-coach-pro.html','Orlando',28,15,'bb',null],ncaab:['basketball-coach.html','Duke',28,15,'bb',null]};
 const only=process.argv[2], speeds=process.argv[3]?[process.argv[3]]:['slow','normal'];
 (async()=>{ const b=await chromium.launch();

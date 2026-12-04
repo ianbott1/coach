@@ -6,7 +6,7 @@ const {chromium}=require('playwright'), path=require('path');
 const GAMES=['football-coach','football-coach-pro','basketball-coach','basketball-coach-pro','hockey-coach-pro','baseball-coach-pro'];
 (async()=>{ const b=await chromium.launch(); let bad=0; const ok=(c,m)=>{ console.log((c?'  ok   ':'  FAIL ')+m); if(!c)bad++ };
   for(const f of GAMES){ const p=await (await b.newContext({viewport:{width:430,height:900}})).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-    await p.goto('file://'+path.resolve(__dirname,'..','dist',f+'.html')); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(700);
+    await p.goto('file://'+path.resolve(process.env.DIST||path.join(__dirname,'..','dist'),f+'.html')); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(700);
     await p.evaluate(()=>{ S.guide=false; view='team'; teamTab='roster'; render() }); await p.waitForTimeout(200);
     const btn=await p.$('[data-tactics]'); ok(!!btn,`${f}: the roster offers the team page`); if(!btn)continue; await btn.click(); await p.waitForTimeout(200);
     const ids=await p.$$eval('[data-tpon]',a=>a.map(x=>+x.dataset.tpon)), nPos=await p.evaluate(()=>POS.length);
@@ -18,6 +18,6 @@ const GAMES=['football-coach','football-coach-pro','basketball-coach','basketbal
     ok(after[0]===before[1]&&after[1]===before[0],`${f}: Start swaps them (${before[0]} / ${before[1]} to ${after[0]} / ${after[1]})`);
     ok(await p.$('.tppitch')!==null,`${f}: still on the team page after the change`);
     ok(!errs.length,`${f}: no page errors ${errs.slice(0,2).join(' | ')}`) }
-  { const p=await (await b.newContext({viewport:{width:430,height:900}})).newPage(); await p.goto('file://'+path.resolve(__dirname,'..','dist','soccer-coach.html')); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(700);
+  { const p=await (await b.newContext({viewport:{width:430,height:900}})).newPage(); await p.goto('file://'+path.resolve(process.env.DIST||path.join(__dirname,'..','dist'),'soccer-coach.html')); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(700);
     const r=await p.evaluate(()=>{ S.guide=false; tacticsOpen=true; render(); return !!document.querySelector('.tacpitch')&&!document.querySelector('.tppitch') }); ok(r,'soccer: its own team and tactics page') }
   await b.close(); console.log(bad?'MISMATCH':'MATCH every starter, the swap the roster makes') })();

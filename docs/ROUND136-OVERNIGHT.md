@@ -774,10 +774,22 @@ What to carry forward, neither of it this commit's doing: `boxclick.js` went fro
 which is a hang rather than slowness, and `ot-wp.js` can drop a win-probability sample. Treat a failure from either
 as unsettled until a standalone rerun agrees with it.
 
-### Still open, and it is the worse half
+### The worse half, closed the same day: thirteen, not twelve
 
-Twelve browser tests ignore DIST altogether: backup-reach, bb-moveup, card-honest, fb-header, highlights, hk-moveup,
-hl-suspense, kept-plan-play, reload-browser, storage-full, team-page, probes/r111-pace. They always test `dist/`
-whatever you pass them. At release time step 8 says to run tests against the root build; these would read `dist/`
-instead and report a pass on the wrong build. A crash is honest, this is not. I left them because making them honour
-DIST changes which build a test tests, and Ian approved the path fix, not that.
+Thirteen browser tests ignored DIST altogether and always read `dist/` whatever you passed: backup-reach, bb-moveup,
+card-honest, fb-header, highlights, hk-moveup, hl-suspense, idb-close, kept-plan-play, reload-browser, storage-full,
+team-page, probes/r111-pace. I said twelve, and the thirteenth is `idb-close.js`, which serves over http from DIST
+instead of building a `file://` url, so the grep that found the others never saw it. At release time step 8 says to
+run tests against the root build; these read `dist/` instead and reported a pass on the wrong build. A crash is
+honest, this is not.
+
+Ian first said leave them, then said ship anything, so they are fixed. Each now reads `process.env.DIST` and falls
+back to its own `__dirname` path. Proved both ways on `bb-moveup.js` with DIST pointed at an empty directory, which
+is the failure mode that matters:
+
+- old code: `MATCH fifteen plays in a browser`, exit 0. It ignored DIST and passed from `dist/`.
+- new code: exit 1, `net::ERR_FILE_NOT_FOUND` at `<emptydir>/basketball-coach-pro.html`.
+
+With DIST unset, bb-moveup, team-page and hk-moveup all still MATCH, and with `DIST=dist/site` bb-moveup MATCHes.
+One snag worth recording: the first attempt at the old-code control put the old copy at the repo root, which moved
+`__dirname` and made both runs fail for an unrelated reason. The old copy has to sit in `test/`.
