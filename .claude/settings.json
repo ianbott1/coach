@@ -1,0 +1,53 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 build.py)",
+      "Bash(python3 build.py:*)",
+      "Bash(node test/:*)",
+      "Bash(WORKERS=4 BROWSERS=2 node test/:*)",
+      "Bash(node --check test/:*)",
+      "Bash(node --max-old-space-size=8192 test/:*)",
+      "Bash(node tools/:*)",
+      "Bash(node --check tools/:*)",
+      "Bash(bash tools/:*)",
+      "Bash(tools/:*)",
+      "Bash(python3 tools/:*)",
+      "Bash(npx playwright:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git branch:*)",
+      "Bash(git checkout:*)",
+      "Bash(git switch:*)",
+      "Bash(git push origin e4:*)",
+      "Bash(git push -u origin e4:*)",
+      "Bash(git push --set-upstream origin e4:*)",
+      "Bash(git push origin HEAD:refs/heads/e4:*)"
+    ],
+    "ask": [
+      "Bash(git push origin main:*)",
+      "Bash(git push -u origin main:*)",
+      "Bash(git push --set-upstream origin main:*)",
+      "Bash(git push origin master:*)",
+      "Bash(git push origin HEAD:main)",
+      "Bash(git push origin HEAD:refs/heads/main)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push --all:*)",
+      "Bash(git push --mirror:*)",
+      "Bash(rm:*)",
+      "Bash(rmdir:*)",
+      "Bash(git clean:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git branch -D:*)",
+      "Bash(git branch -d:*)",
+      "Bash(git push origin --delete:*)",
+      "Bash(find:* -delete)",
+      "Bash(find:* -exec rm:*)"
+    ]
+  },
+  "advisorModel": "fable"
+}

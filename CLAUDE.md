@@ -17,7 +17,17 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   before anything ships. Skipping marginal checks is fine; real QA compromises are not.
 - Keep going between steps while work remains; don't stop to ask what's already been decided.
 - No em dashes in messages drafted for Ian or the testers.
-- Commit on a branch; Ian merges and releases. Don't push to main.
+- Commit on a branch, and push the branch when a piece is done. Ian merges and releases: never push to main, and
+  never publish, without his go-ahead.
+- Test runs are capped at eight processes and two browser tests: `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`,
+  unless Ian says otherwise. Targeted runs in parallel stay inside the same cap (xargs -P 6 or fewer).
+- Tester reports and feedback live in docs/, one file per round, and get triaged into docs/FEEDBACK-<date>.md: ordered
+  by what to build first, in tiers, each item naming who raised it.
+- One line to Ian after each piece, saying what landed. When he asks for status, give a plain one: done, in progress,
+  what's left, rough time.
+- Main model Opus, advisor Fable (/advisor fable). Consult the advisor before committing to an approach on engine or
+  ledger work, whenever the same failure comes back twice, and before declaring a piece done. If still stuck after
+  that, stop and tell Ian to switch the main model to Fable.
 
 ## Engines: old careers never change
 - Every save carries its engine (`u.engV`); `ENGINE_NOW` (core `20_engine.js`) is what new careers get. New behaviour is
@@ -43,6 +53,43 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   highlights, rewatch and the motion test, run in parallel (xargs -P 6).
 - Known failures in the fast tier that also fail on the published build are listed in the latest round notes in
   ARCHITECTURE.md; anything not on that list is new and gets investigated.
+
+## Releasing (the procedure of rounds 128 and 135)
+
+Ian merges and releases. Everything below up to the merge is mine; the last step is his.
+
+1. Build the whole site from the tested source: `python3 build.py site` (all seven plus the landing page as
+   index.html and version.json, into dist/site/). Wait for the summary line in a fresh output file.
+2. Parse-check every page: `tools/parse-check.sh dist/site` (ok for each of the seven).
+3. Tests: the fast tier on the build being released, `WORKERS=4 BROWSERS=2 node test/run-all.js --fast` (about two
+   hours), which is what rounds 135 and 136 ran. Known failures are the ones listed in the latest round notes in
+   ARCHITECTURE.md, with the ones the published build fails too named as such; anything not on that list is new and
+   gets investigated before the release. `--quick` (round 80's pre-release rule) only when Ian asks for the longer
+   tier.
+4. Old careers: prove engines 41 to 43 identical to the published build (`tools/fp-dump.sh` on both builds, then
+   `tools/fp-compare.py`, field by field). Re-record a sport's goldens only where the change is measured and meant.
+5. Phone check (round 136): `node tools/phone-shots.js` (DIST=dist/site, shots in dist/phone) writes four screens for
+   each of the seven games at 390px under Playwright's iPhone emulation: the title, the team page, a live match and a
+   box score, each as the phone shows it. Read all 28 by eye before the release: nothing cut off, nothing hidden under
+   the action bar, no text overflowing its row, the box score readable without zooming. A MISSING line means a screen
+   never came up, which is itself a bug.
+6. Copy to the repo root, which is what GitHub Pages serves:
+   `cp dist/site/*.html dist/site/version.json .`
+7. Check each root page is the build the tests ran, byte for byte: `for f in dist/site/*.html; do cmp "$f" "$(basename $f)"; done`
+   and `for f in dist/*.html; do cmp "$f" "dist/site/$(basename $f)"; done` (nothing printed means equal). version.json's
+   stamps must match each page's own BUILD_ID.
+8. Smoke test the released pages: open each one, start a career, play a game, check the title screen's build stamp is
+   the new one, and run the reported-case tests against the root build (`DIST=. node test/regressions.js`,
+   `node test/confirm-taps.js .`; regressions needs `--max-old-space-size=8192` on this machine).
+9. Notes: the round's entry in ARCHITECTURE.md (what changed, what was measured, the fast tier's failures and which of
+   them the published build has too, what is open), and the tester-facing summary. Commit on the branch as in rounds
+   128 and 135: `Round <n> release: published pages (dist/site to the root, version.json)`.
+10. Ian's part, after he has the phone shots and the test results. Rounds 128 and 135 went onto main as a
+    fast-forward, not a merge commit (main's first-parent history is the round's own commits; the last merge commit is
+    round 112):
+    `git checkout main && git merge --ff-only <branch> && git push origin main`
+    A push to main is the release: Pages deploys within minutes, so say "live once Pages deploys". Give the testers the
+    build stamps with the release.
 
 ## Design principles (Ian's decisions)
 - The aim is to beat Football Manager: bottom-up play where about 24 attributes per sport drive what happens, and full
