@@ -544,9 +544,18 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     if(HP2()&&c.pbFrom&&t<0.05&&!c._from&&!c.so){ const Q=hpDraw.st; if(Q&&Date.now()-Q.at<800&&Math.abs(Q.f-c.f)<0.06)Object.defineProperty(c,"_from",{value:{A:Q.pos[sA].map(flip),D:Q.pos[1-sA].map(flip)},writable:true,configurable:true,enumerable:false}) }
     if(c.pbFrom&&t<0.16&&!c.so){ const w=1-hlEase(t/0.16), S=HP2()&&c._from?c._from:hpShape(c.W[0][0],c.W[0][1]);
       att.forEach((p,i)=>{ if(p&&S.A[i])att[i]=[hlLerp(p[0],S.A[i][0],w),hlLerp(p[1],S.A[i][1],w)] }); def.forEach((p,i)=>{ if(p&&S.D[i])def[i]=[hlLerp(p[0],S.D[i][0],w),hlLerp(p[1],S.D[i][1],w)] }) }
-    let nr=[]; def.forEach((p,i)=>{ if(p&&i)nr.push([Math.hypot(p[0]-bx,p[1]-by),i]) }); nr.sort((a,b)=>a[0]-b[0]);
-    nr.slice(0,1).forEach(([d,i])=>{ const p=def[i]; def[i]=[hlLerp(p[0],bx,0.5),hlLerp(p[1],by,0.5)] });
-    frame.dbg={att,def,home:c.home};
+    /* round 136 (engine 44): the man pulled halfway to the puck is chosen once for the clip, from the play's own opening
+       shape, and held. Choosing him afresh every frame let two defenders swap the role mid-clip, and the man taking it
+       jumped (hk-clipjoin, seed 7 drive 3 clip 0 frame 10: def2 moved 5.06 m in one 16 ms frame while def3 sprang back).
+       The pick is a pure function of the clip, so a live watch and a rewatch hold the same man. Engines 43 and below keep
+       the per-frame pick, so old careers draw exactly as they did. */
+    let hold=-1;
+    if(typeof hkV44==="function"&&hkV44()){ const S0=hpShape(c.W[0][0],c.W[0][1]).D, b0=c.W[0]; let best=Infinity;
+      def.forEach((p,i)=>{ if(!p||!i||!S0[i])return; const q=Math.hypot(S0[i][0]-b0[0],S0[i][1]-b0[1]); if(q<best){ best=q; hold=i } }) }
+    else { let nr=[]; def.forEach((p,i)=>{ if(p&&i)nr.push([Math.hypot(p[0]-bx,p[1]-by),i]) }); nr.sort((a,b)=>a[0]-b[0]); if(nr.length)hold=nr[0][1] }
+    const preHold=hold>0&&def[hold]?def[hold].slice():null;   /* where the held man sits before the pull, for the tests */
+    if(hold>0&&def[hold]){ const p=def[hold]; def[hold]=[hlLerp(p[0],bx,0.5),hlLerp(p[1],by,0.5)] }
+    frame.dbg={att,def,home:c.home,hold,pre:preHold};
     if(HP2()&&c.pbFrom&&!c.so&&hpDraw.st&&typeof live!=="undefined"&&live&&live.pb&&live.pb.d===hpDraw.st.d){ const Q=hpDraw.st;
       att.forEach((p,i)=>{ if(p)Q.pos[sA][i]=flip(p) }); def.forEach((p,i)=>{ if(p)Q.pos[1-sA][i]=flip(p) }); Q.f=Math.max(Q.f,c.f); Q.at=Date.now() }
     let cheer=-1; if(cu>0){ cheer=c.rec[n-1]; const s0=att[cheer], e=hlEase(cu), sp=[hlLerp(s0[0],Math.min(0.9,s0[0]),e),hlLerp(s0[1],s0[1]<0.5?0.1:0.9,e*0.8)]; att[cheer]=sp;
