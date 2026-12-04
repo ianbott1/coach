@@ -664,9 +664,16 @@ unreachable from any live build, so nothing a tester is playing moved.
   its own default of 120 games (it wants a file argument and 30 games is too few to judge, which is not a failure).
 - Not through the fast tier, and not through a 20-season `longrun cfb`: engine 45 has had targeted runs only. Both
   belong to the release that bumps ENGINE_NOW.
-- core/92_market.js:345 ("Pay him and most stay") is ungated prose and goes false on engine 45 at any value that
-  clears the band: at 0.50 a paid, wanted starter leaves 62% of the time. It needs rewording at the bump. Round
-  120's own per-man odds on the line below it stay truthful either way, since they are computed.
+- Ian chose 0.50 (Dec 4), so the knob ships as set. With the value fixed, the offseason screen's promise was
+  reworded: "Pay him and most stay" is true of most men but false of the one the rule is about (paid, a bigger
+  program wants him, he leaves 62% of the time), so engine 45 adds one sentence after it, in words and with no
+  engine numbers: "A star a bigger program wants is the exception: your money answers your own level, not the one
+  above, so he may go whatever you pay." Gated on `pxUpPaid()>PX_UPPAID`, which is the rule being on at all, so
+  it is college football on engine 45 and nowhere else. Measured on the rendered screen: shown at engine 45,
+  absent at 44, and absent in college basketball even forced to 45 (its knob is null). The fast goldens still
+  MATCH the same hashes (d7f8dd2a889602a5, 43833ecc64543ce7), which proves the gating at the fingerprint level,
+  since the screens are part of it. cfb-portal still reads 59.7% and MATCH 10053 checks. Round 120's per-man odds
+  on the line below were always truthful, since they are computed.
 
 
 Round 135 (overnight Dec 2-3, before the testers' build): what a tester would see, and the fast tier's own failures.
