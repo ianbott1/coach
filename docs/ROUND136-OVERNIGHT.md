@@ -385,3 +385,34 @@ Two gaps in the check itself, worth fixing in the tool rather than leaving as fo
    renders correctly, but it is not the screen the check intends.
 
 Nothing in the 28 is a release blocker on its own. The basketball box score is the one I would want a decision on.
+
+## 12. The universe fingerprint: the note in CLAUDE.md looks wrong, at least for hockey
+
+CLAUDE.md records, as cause open, that "this machine's engine-43 `universe` differs from the recorded goldens".
+
+Taking the golden as it stood when engine 43 shipped (`git show 743e47c:test/golden-fast-nhl.json`, round 135's
+commit, the published build) and comparing it against round 136's build run with engine 43 forced:
+
+| field | golden, engine 43 era | round 136 at engine 43 | same |
+|---|---|---|---|
+| games | 275e183bc91a24d8 | 275e183bc91a24d8 | yes |
+| post | d3344c3b289a8a23 | d3344c3b289a8a23 | yes |
+| champion | Vegas | Vegas | yes |
+| rec | 650858736f625f11 | 650858736f625f11 | yes |
+| poll | 8dd4c5a1be1a8bd6 | 8dd4c5a1be1a8bd6 | yes |
+| heis | 552f3b7684a4d7e2 | 552f3b7684a4d7e2 | yes |
+| history | d0de741c16aa4bde | d0de741c16aa4bde | yes |
+| **universe** | **ffd688ee192d2d2c** | **ffd688ee192d2d2c** | **yes** |
+| screens | 865b55c9c42f74be | 479b3c8e7ca6669f | **no** |
+
+`universe` matches exactly. Every simulation field matches exactly. The only field that moved is `screens`.
+
+That has a plain explanation: round 136's interface work (box scores in the clubs' colours, even team columns, the
+game page) is not gated on the engine, so an old career simulates identically and draws differently. That is almost
+certainly what is wanted, since a player opening an old save should get the better screens, but it does mean `screens`
+is not a field that can ever prove "old careers never change" and should not be read as one.
+
+So for hockey the open note appears to be mistaken, and what was probably seen was `screens` moving rather than
+`universe`. I have not changed the note in CLAUDE.md, because this is one sport. Proving it for the other six needs
+fingerprint dumps of all seven at engine 43 against their engine-43-era goldens, which needs a browser, so it is
+queued behind the fast tier with the other two.
