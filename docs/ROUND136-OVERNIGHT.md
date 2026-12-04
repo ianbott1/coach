@@ -589,3 +589,59 @@ DIFFER hockey-coach-pro.html     DIFFER index.html (the landing page's build sta
 
 So six games cannot have moved at all, and hockey was proved twice: fingerprints IDENTICAL at 41, 42 and 43 against
 the pre-change build, and every man's drawn position in a whole game hashed identical at engine 43 on both builds.
+
+## 20. The drawing hash at engines 41 and 42 as well
+
+The claim is "engines 43 and below draw identically", and I had only hashed engine 43. Two more runs close it.
+`tools/_drawhash.js` had the same relative-path hole phone-shots.js had (a relative dist makes `file://` an invalid
+URL and the run dies on the first page); fixed before use, which is the second time that hole has cost a run
+tonight.
+
+```
+=== engine 41
+site-before seed 7 engine 41: 122852 frames  att ff2e853f  def 5bed5448
+site-before seed 4 engine 41: 124269 frames  att 9dabe6c   def 482dbc24
+site        seed 7 engine 41: 122852 frames  att ff2e853f  def 5bed5448
+site        seed 4 engine 41: 124269 frames  att 9dabe6c   def 482dbc24
+=== engine 42
+site-before seed 7 engine 42: 122852 frames  att ff2e853f  def 5bed5448
+site-before seed 4 engine 42: 124269 frames  att 9dabe6c   def 482dbc24
+site        seed 7 engine 42: 122852 frames  att ff2e853f  def 5bed5448
+site        seed 4 engine 42: 124269 frames  att 9dabe6c   def 482dbc24
+```
+
+Every man's position in every drawn frame of a whole game, hashed, is identical between the pre-change build and the
+final build at engines 41, 42 and 43, on both seeds. That is about 247,000 frames a run. At engine 44 `att` is
+identical and only `def` differs, which is the intended scope of the change exactly.
+
+## 21. The build stamp gap in the phone check, closed
+
+Reading the 28 phone shots left one gap I named: the title screen's build stamp sits below the fold at 390px, so no
+shot captures it, which means the phone check cannot do the release procedure's "check the title screen's build
+stamp is the new one". `tools/_stampcheck.js` does it directly: open each page and look for its own version.json
+stamp in the title screen's text.
+
+```
+ok  football-coach e305541   ok  football-coach-pro d59b025   ok  basketball-coach 6ef50be
+ok  basketball-coach-pro d0f66fd   ok  hockey-coach-pro 040e49b   ok  soccer-coach 58272b6
+ok  baseball-coach-pro c78f988
+MATCH every title screen shows its own build stamp
+```
+
+(The screen uppercases it, so the check is case-insensitive. My first version compared exactly and reported all
+seven missing, which is a reminder that a check reporting everything broken is usually the check.)
+
+Also confirmed for the release: `dist/` and `dist/site/` are byte-identical page for page, and each page's own
+BUILD_ID equals its version.json entry. So the stamps in the tester draft are the build the tests ran on.
+
+The other gap stands: college basketball's live shot caught a timeout decision screen rather than the court, so the
+court has not been read at 390px for that one game.
+
+## 22. The reported-case tests reran after the fix
+
+`confirm-taps.js` and `regressions.js` had last run before the clipjoin fix went in, so their figures were stale.
+Both reran against `dist/site`.
+
+```
+confirm-taps   MATCH 195 checks: two-tap confirms work in a browser
+```
