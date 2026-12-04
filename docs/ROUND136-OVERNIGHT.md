@@ -316,3 +316,72 @@ when the tier finishes. Until then, the phone box score is an open question for 
 
 The lesson for the second time tonight: a measurement that reports a clean result because it never reached the thing
 it was measuring. The pgrep waiters, the phone shots, and now this.
+
+## 11. Reading the 28 shots: what the phone actually shows
+
+### The box score on a phone, game by game
+
+| game | what is cut at 390 px |
+|---|---|
+| pro basketball | **Stl cut mid-word; Blk, TO, PF and +/- entirely off screen** (5 of 13 columns) |
+| college basketball | the same |
+| pro football | INT column flush against the edge, values readable |
+| college football | the same |
+| pro baseball | the pitching decision letter (the `L` after NP) is cut |
+| soccer | the Shots column flush against the edge |
+| pro hockey | nothing, it fits |
+
+Basketball is much the worst and is the case worth acting on. Whether a swipe reaches those five columns is the open
+question in section 10.
+
+One thing that is NOT a defect, which I nearly reported as one: the blank cells in the football defensive tables.
+Tackles and sacks show for everyone, but TFL is blank for backs and PD and INT are blank for linemen, while a
+linebacker gets all five. That is deliberate suppression by position group and it is consistent across both football
+games.
+
+### Two games crop their canvas and cut the scoreboard
+
+Pro hockey and pro baseball both draw a scoreboard inside the canvas (`hlBug`) and at 390 px it is **cut in half by
+the top edge of the canvas**:
+
+- hockey: `BOS 1  NR 0  3RD 19:57` sliced horizontally through the middle
+- baseball: `SF 0  SEA 1  9 · 0 out · Whitaker 24p` and the `Top 9th` tag, both sliced the same way; the catcher's
+  label `Contreras` is also cut off at the bottom edge
+
+Soccer, both football games and both basketball games draw the same bug and show it in full, so this is not how the
+bug is drawn, it is those two canvases being cropped vertically at a phone's width. Baseball losing a player's name at
+the bottom as well points the same way.
+
+It is cosmetic rather than broken, and the page header directly above already shows the score, so nothing is actually
+unreadable. But it looks unfinished, it is the first thing on screen in a live match, and testers on a phone will see
+it in two of the seven games.
+
+Whether either is a round 136 regression is not established: it needs the same shots from the published build, which
+needs a browser, so it is queued behind the fast tier with the overflow re-measurement.
+
+### Smaller things
+
+- Player labels collide when men converge: `Pike`/`Russo` in hockey, and six names overlapping at centre court in pro
+  basketball. Inherent to crowding at 390 px rather than a bug.
+- The `<TEAM> DEFENSE` and `GOALS` section headings sit flush at x=0 with no left padding, while the table rows are
+  padded, so they look slightly clipped against the edge.
+
+### All 28 read: the verdict
+
+| screen | result |
+|---|---|
+| 7 title screens | clean, nothing cut, the longest word (BASKETBALL) fits |
+| 7 team pages | clean, the same template across all seven, no overflow |
+| 7 live matches | 5 clean; hockey and baseball clip the in-canvas scoreboard |
+| 7 box scores | basketball loses 5 of 13 columns; football, baseball and soccer clip their last column at the edge; hockey fits |
+
+Two gaps in the check itself, worth fixing in the tool rather than leaving as folklore:
+
+1. **The build stamp is not in any shot.** Step 8 of the release procedure says to check the title screen's build
+   stamp, but the stamp sits below the fold at 390 px and the shot is a viewport capture, so the phone check cannot
+   confirm it. Either the shot should scroll to it or step 8 should say to check it another way.
+2. **College basketball's live shot caught a timeout decision screen, not the court.** A coaching call came up at the
+   moment the shot was taken, so the court itself went unchecked for that game. The shot is of a real screen and it
+   renders correctly, but it is not the screen the check intends.
+
+Nothing in the 28 is a release blocker on its own. The basketball box score is the one I would want a decision on.
