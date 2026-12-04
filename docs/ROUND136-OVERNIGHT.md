@@ -662,3 +662,19 @@ The same three, with the same numbers, as the run before the clipjoin fix, and t
 written up: the second-apron payroll (engine 43 does it too, so it is open rather than new), college basketball's
 promoted backup and baseball's shown chance (both on the published build). The published build fails 20 of 11,112.
 So the fix changed nothing here, which is what the hockey-only byte diff predicted.
+
+## 23. The release procedure's own smoke test could not have passed
+
+Step 8 of the release procedure says to run `node test/confirm-taps.js .` against the root build. That command dies
+on its first page: `file://` plus a relative path is an invalid URL. Third time tonight the same hole has cost a
+run (phone-shots.js, _drawhash.js, now confirm-taps.js), and this one is in the written procedure, so step 8's
+reported-case test has never actually run against the root build as documented.
+
+Resolved in confirm-taps.js, and it passes: `MATCH 195 checks`.
+
+The sweep: of the browser tests that build a `file://` URL, about 60 in `test/` still take the path as given. They
+are fine under `run-all.js`, whose default is absolute, and only bite when someone passes a relative DIST by hand,
+which is what the procedure told you to do. The tests that read the file rather than drive a browser (regressions,
+polish, boxscores, golden) are unaffected. I have not touched the 60: it is a one-line mechanical change each, but
+it is 60 test files on a release branch the night before a merge, and proving it would mean another full tier run.
+Ian's call. CLAUDE.md now warns about it and step 8 names `tools/_stampcheck.js` for the stamp.

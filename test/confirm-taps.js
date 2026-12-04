@@ -6,7 +6,10 @@
    slot's button; now its own button, checked here by role and name).
      node test/confirm-taps.js [distDir]      last line: MATCH or MISMATCH */
 const {chromium}=require('playwright'); const path=require('path');
-const DIST=process.argv[2]||path.join(__dirname,'..','dist');
+/* resolved, not taken as given: the release procedure's own `node test/confirm-taps.js .` made file:// an invalid
+   URL and the run died on the first page, so step 8's smoke test could never have passed as written (round 136;
+   the same hole phone-shots.js and _drawhash.js had) */
+const DIST=path.resolve(process.argv[2]||path.join(__dirname,'..','dist'));
 let bad=0,checks=0; const ok=(c,m)=>{checks++; if(!c){bad++; console.log('  FAIL '+m)}};
 const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(k)).sort().join(','));
 (async()=>{

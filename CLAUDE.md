@@ -88,8 +88,14 @@ Ian merges and releases. Everything below up to the merge is mine; the last step
    and `for f in dist/*.html; do cmp "$f" "dist/site/$(basename $f)"; done` (nothing printed means equal). version.json's
    stamps must match each page's own BUILD_ID.
 8. Smoke test the released pages: open each one, start a career, play a game, check the title screen's build stamp is
-   the new one, and run the reported-case tests against the root build (`DIST=. node test/regressions.js`,
+   the new one (`node tools/_stampcheck.js .`: the stamp sits below the fold at 390px, so the phone shots cannot show
+   it), and run the reported-case tests against the root build (`DIST=. node test/regressions.js`,
    `node test/confirm-taps.js .`; regressions needs `--max-old-space-size=8192` on this machine).
+   A relative DIST is safe for the tests that read the file (regressions, polish, boxscores, golden) and was NOT safe
+   for the ones that drive a browser: `file://` plus a relative path is an invalid URL, so the run dies on its first
+   page. phone-shots.js, confirm-taps.js and the `tools/_*` scripts resolve it now, but about 60 other browser tests
+   in test/ still build `file://` from the path as given. They are fine under run-all.js, whose default is absolute.
+   Pass an absolute DIST when running one by hand, or resolve the path in it first.
 9. Notes: the round's entry in ARCHITECTURE.md (what changed, what was measured, the fast tier's failures and which of
    them the published build has too, what is open), and the tester-facing summary. Commit on the branch as in rounds
    128 and 135: `Round <n> release: published pages (dist/site to the root, version.json)`.
