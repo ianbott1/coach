@@ -4,7 +4,9 @@
    match for engines 43 and below. att and def are hashed separately, so an engine-44 run shows whether only the
    defenders moved.    node tools/_drawhash.js <dist> <engine|now> <seeds...>   */
 const {chromium}=require('playwright'), path=require('path');
-const DIST=process.argv[2], ENG=process.argv[3], SEEDS=process.argv.slice(4).map(Number);
+/* resolved, not taken as given: a relative dist makes file:// an invalid URL and the run dies on the first page
+   (the same hole phone-shots.js had) */
+const DIST=path.resolve(process.argv[2]), TAG=path.basename(DIST), ENG=process.argv[3], SEEDS=process.argv.slice(4).map(Number);
 (async()=>{ const b=await chromium.launch();
  for(const seed of SEEDS){
   const p=await b.newPage({viewport:{width:1000,height:700}});
