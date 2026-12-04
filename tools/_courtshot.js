@@ -6,7 +6,7 @@ const {chromium,devices}=require('playwright'), path=require('path');
 const DIR=path.resolve(process.argv[2]), F=process.argv[3], TEAM=process.argv[4];
 const OUT=path.resolve(process.argv[5]||path.join(__dirname,'..','dist','phone',F.replace('.html','')+'-3-live-court.png'));
 (async()=>{ const b=await chromium.launch(), ctx=await b.newContext({...devices['iPhone 13']}), p=await ctx.newPage();
- await p.goto('file://'+path.join(DIR,F)); await p.waitForTimeout(600);
+ await p.goto('file://'+path.resolve(DIR,F)); await p.waitForTimeout(600);
  await p.evaluate(t=>{ try{localStorage.setItem('coach-guide-seen','{"__off":1}')}catch(e){} newDynasty(t,5,'T'); S.title=false; S.guide=false; view='team'; render() },TEAM);
  await p.evaluate(()=>{ S.highlights='full'; S.watchSpeed='fast' });
  for(let k=0;k<8;k++){ await p.evaluate(()=>doAdvance()); await p.waitForTimeout(300); if(await p.evaluate(()=>!!live&&!live.done))break }

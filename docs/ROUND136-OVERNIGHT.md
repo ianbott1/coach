@@ -703,6 +703,17 @@ leaves one clean invariant instead of two rules). Nothing else changed. Measured
 join-or-resolve token from every removed and every added line of the diff and the two sets are identical, 76 lines
 each way. `node --check` passes on all 62.
 
+### The sweep missed tools/, and the invariant I wrote was false
+
+I wrote into CLAUDE.md and the round notes that `grep -rn "'file://'+path.join(" test/ tools/` returns nothing. It
+did not. My perl ran over `test/*.js` and `test/probes/*.js`, so the zero I measured was for test/ alone, and the
+grep as written still found six in `tools/`. Five of those resolve their dist upstream and so were harmless. The
+sixth, `tools/_cliphold.js`, took `process.argv[2]` raw and was a real seventh instance of the hole: run with a
+relative dist it dies on `file://dist/hockey-coach-pro.html`, measured by running the committed copy. All six now
+resolve at the goto, `node --check` passes on all six, `tools/_stampcheck.js .` still reads all seven stamps, and
+`_cliphold.js` with a relative dist no longer dies. The lesson is narrow and worth having: when you write an
+invariant down, run it exactly as written, not the command you happened to run.
+
 ### Proved fixed, the same run again
 
     0 of 48 die on a relative dist
@@ -738,10 +749,11 @@ time, 64s against 74s. The three `ledger-career` failures are gone, which is the
 
 Three are new, and all three are files this commit edited, so they needed settling rather than explaining away:
 
-- `fit.js` TIMEOUT at exactly its 900s limit, with four of seven games checked and every check `ok`. 634s at
-  midnight. Standalone after the edit it does all seven and prints MATCH.
+- `fit.js` TIMEOUT at exactly its 900s limit, with at least four of seven games checked and every check `ok` (the
+  tail holds six lines, so four is a floor). 634s at midnight. Standalone after the edit it does all seven and
+  prints MATCH.
 - `boxclick.js` TIMEOUT past its 1500s limit, with hockey's four checks `ok`. 96s at midnight. Standalone after the
-  edit: MATCH, 35 checks, 88s.
+  edit: MATCH, 35 checks, 87.6s of CPU (wall not captured separately for that run).
 - `ot-wp.js` a real check failure, one sample of 901: at OT 0:41 the bar read 35% while the score shown was 135-144
   and the bar's held pair was `[135,139]`. Standalone after the edit: MATCH, 899 samples, 0 bad.
 
@@ -753,9 +765,14 @@ byte-identical before and after, because run-all invokes all three with no argum
 `__dirname` path. The tier itself ran 1.53x slower than at midnight (6052s against 3949s) with Ian awake and on the
 Mac.
 
-So the cause is contention, not the edit. Worth keeping even so, and neither is this commit's: `boxclick.js` under
-load does not merely run slow, it hangs from 96s to past 1500s; and `ot-wp.js` can drop a win-probability sample.
-Either can fail a future tier run on a busy machine.
+So the edit is cleared. The cause is not established, and I am not going to write one down I did not measure: the
+run was slower throughout (6052s against 3949s) and the Mac was in use, which fits, but that is a correlation. One
+observation that does not obviously fit generic load is that `fit.js` and `boxclick.js` both stopped right after
+hockey's page.
+
+What to carry forward, neither of it this commit's doing: `boxclick.js` went from 96s to past its 1500s timeout,
+which is a hang rather than slowness, and `ot-wp.js` can drop a win-probability sample. Treat a failure from either
+as unsettled until a standalone rerun agrees with it.
 
 ### Still open, and it is the worse half
 

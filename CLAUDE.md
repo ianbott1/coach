@@ -34,7 +34,8 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   gated on the engine (e.g. `scV43()`, `bbV43()`, `hkV43()`, `bsV43()`; `ENGINE_V>=43` in drawing code).
 - After any change, prove the older engines are identical: `ENGINE_NOW=<n> node test/golden.js dist/<file>.html --fast
   --check` and compare the fingerprint with the build of the commit that engine shipped on (engine 41: tag or commit
-  before e42; engine 42: tag `e42-base`; engine 43: main, 743e47c, the published build). The MISMATCH it prints is against
+  before e42; engine 42: tag `e42-base`; engine 43: 743e47c, round 135's release, which was main until round 136
+  merged; engine 44: 54c908d, main, the published build). The MISMATCH it prints is against
   the current golden file; the hash is what to compare. Field by field: `tools/fp-dump.sh` on both builds, then
   `tools/fp-compare.py`. Compare against the golden as it stood when that engine shipped
   (`git show 743e47c:test/golden-fast-<lg>.json`), not today's file, which round 136 re-recorded on 44. Done that
@@ -72,7 +73,7 @@ Ian merges and releases. Everything below up to the merge is mine; the last step
    ARCHITECTURE.md, with the ones the published build fails too named as such; anything not on that list is new and
    gets investigated before the release. `--quick` (round 80's pre-release rule) only when Ian asks for the longer
    tier.
-4. Old careers: prove engines 41 to 43 identical to the published build (`tools/fp-dump.sh` on both builds, then
+4. Old careers: prove engines 41 to 44 identical to the published build (`tools/fp-dump.sh` on both builds, then
    `tools/fp-compare.py`, field by field). Re-record a sport's goldens only where the change is measured and meant.
 5. Phone check (round 136): `node tools/phone-shots.js` (DIST=dist/site, shots in dist/phone) writes four screens for
    each of the seven games at 390px under Playwright's iPhone emulation: the title, the team page, a live match and a
@@ -95,6 +96,8 @@ Ian merges and releases. Everything below up to the merge is mine; the last step
    test died on its first page. Round 136 measured 48 of them dying that way and now resolves the path at every
    `file://` in test/ and tools/ (`path.resolve`, never `path.join`), so a hand-run takes `DIST=dist/site` or a bare
    `.` as readily as an absolute path. The invariant: `grep -rn "'file://'+path.join(" test/ tools/` returns nothing.
+   Written before it was true: the first sweep ran over test/ only, and the grep still found six in tools/, one of
+   which (`_cliphold.js`) was a real seventh instance of the hole and died on `file://dist/hockey-coach-pro.html`.
    Twelve browser tests build their path from `__dirname` and ignore DIST, so they always test dist/ whatever you
    pass: a release-time hand-run against the root build silently reads the wrong build (named in the round 136 notes).
    Either run them with dist/ holding the build being released, or fix that separately.

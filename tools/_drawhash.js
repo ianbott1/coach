@@ -10,7 +10,7 @@ const DIST=path.resolve(process.argv[2]), TAG=path.basename(DIST), ENG=process.a
 (async()=>{ const b=await chromium.launch();
  for(const seed of SEEDS){
   const p=await b.newPage({viewport:{width:1000,height:700}});
-  await p.goto('file://'+path.join(DIST,'hockey-coach-pro.html')); await p.waitForTimeout(300);
+  await p.goto('file://'+path.resolve(DIST,'hockey-coach-pro.html')); await p.waitForTimeout(300);
   const R=await p.evaluate(([sd,eng])=>{ newDynasty('Florida',sd,'T');
     if(eng!=='now'){ U.engV=+eng; ENGINE_V=+eng }
     S.title=false; S.guide=false; S.highlights='full'; render(); for(let k=0;k<3&&!live;k++)doAdvance();

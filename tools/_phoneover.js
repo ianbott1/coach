@@ -12,7 +12,7 @@ const GAMES=[['football-coach.html','Alabama'],['football-coach-pro.html','Kansa
  for(const [file,team] of GAMES){
   const ctx=await b.newContext({...devices['iPhone 13']}); const p=await ctx.newPage();
   try{
-    await p.goto('file://'+path.join(DIST,file)); await p.waitForTimeout(500);
+    await p.goto('file://'+path.resolve(DIST,file)); await p.waitForTimeout(500);
     await p.evaluate(t=>{ try{localStorage.setItem('coach-guide-seen','{"__off":1}')}catch(e){} newDynasty(t,5,'T'); S.title=false; S.guide=false; view='team'; render() },team);
     await p.waitForTimeout(300);
     await p.evaluate(()=>{ S.highlights='full'; S.watchSpeed='fast' });

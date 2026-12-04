@@ -19,7 +19,7 @@ const say=(ok,m)=>{ console.log((ok?'  ok   ':'  MISS ')+m); if(!ok)missing++ };
   const ctx=await b.newContext({...devices['iPhone 13']}), p=await ctx.newPage();
   p.on('pageerror',e=>errs.push(e.message));
   const shot=async(name,what,again)=>{ const file=path.join(OUT,`${tag}-${name}.png`); await p.screenshot({path:file}); if(again)return; shots++; say(true,`${tag}: ${what} -> ${path.basename(file)}`) };
-  await p.goto('file://'+path.join(DIR,f)); await p.waitForTimeout(600);
+  await p.goto('file://'+path.resolve(DIR,f)); await p.waitForTimeout(600);
   /* the title screen is what a tester opens on: no career, the guide unseen */
   if(await p.evaluate(()=>!!S.title))await shot('1-title','the title screen'); else say(false,`${tag}: no title screen`);
   await p.evaluate(t=>{ try{localStorage.setItem('coach-guide-seen','{"__off":1}')}catch(e){} newDynasty(t,5,'T'); S.title=false; S.guide=false; view='team'; render() },team);
