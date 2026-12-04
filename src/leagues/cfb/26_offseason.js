@@ -347,6 +347,16 @@ LEAGUE.market={
   v0:1.2, r0:82, k:9.5, floor:0.02,
   pos:{QB:2.2,OT:1.25,EDGE:1.25,DT:1.1,WR:1.0,CB:1.0,WR2:0.8,RB:0.75,LB:0.75,S:0.7},
   rosterLimit:105, window:"Jan 4-13", maxIn:8, posPush:{QB:0.3}, draft:"NFL draft",
+  /* round 137 (engine 45): what a paid man's pull up a level still counts for. Round 120's third left the Group of Six
+     keeping about half its all-conference players where the real sport kept 29.5%. Measured at 6 careers x 6 seasons,
+     the figure that moved and what paying a wanted starter then buys the coach (he leaves 95% unpaid either way):
+       0.33 (round 120): 48.9% moved, FAILS the 50-85% band; paid he leaves 46%, so paying is worth 49 points
+       0.50 (here):      58.5% moved; paid he leaves 62%, worth 33 points
+       0.60:             63.4% moved; paid he leaves 71%, worth 24 points
+       0.75:             69.9% moved, on the real 70.5%; paid he leaves 84%, worth 11 points
+     Round 119's complaint, which round 120 answered, was a paid starter leaving 90% of the time. 0.50 clears the band
+     and keeps paying him a real decision; 0.75 buys the last 11 points of realism by making it nearly worthless. */
+  upPaid45:0.50,
   before:u=>cfbPreWindow(u),          // what the offseason does to the league before the window
   // underclassmen declare in January, beside the window: the early-entry rule developRoster used, on the rating he'd
   // reach this spring

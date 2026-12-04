@@ -36,7 +36,7 @@ const MKT_DEF={
   buried:0.50, coach:0.12, losing:0.15, unpaid:0.45, noise:0.6, reserve:0.5, p4Pull:0.35, posPush:{},
   // the pull up a level: a Group of Six player good enough to start at a Power Four program (upRef: a low Power Four
   // program's level), or a star at a Power Four program below the contenders (upTop), worth more to the ones above
-  up:0.75, upAbove:6, upRef:1560, upTop:1850, upP4:0.5,
+  up:0.75, upAbove:6, upRef:1560, upTop:1850, upP4:0.5, upPaid45:null,
   p4Base:15, p4Top:23, p4lo:1550, p4span:450, g6Base:1.5, g6Top:4.5, g6lo:1250, g6span:400
 };
 function MK(){ return Object.assign({},MKT_DEF,(typeof LEAGUE!=="undefined"&&LEAGUE.market)||{}) }
@@ -94,9 +94,18 @@ function pxMind(u,t,R,k,ctx){
    (money doesn't buy minutes). Unpaid as before. */
 const PX_UPPAID=0.33, PX_PAID=0.6;
 function px34(){ return typeof ENGINE_NOW!=="undefined"&&ENGINE_NOW>=34 }
+/* round 137 (engine 45): the pull counts for more where the money that answers it isn't there. Round 120 set it at a
+   third for every program, and measured on round 136 that left the Group of Six keeping about half its all-conference
+   players (the real sport's programs kept 29.5%, so 70.5% moved: CBS Sports, 2026, cited in test/cfb-portal.js). A
+   Group of Six program's whole roster is $1.5-6M against a Power Four program's $14-38M, so paying a star what his own
+   level would pay him doesn't answer what the level above offers. The league sets the value (upPaid45) and the default
+   leaves round 120 as it was, so a league with no all-conference figure to check isn't moved on a guess. Gated on the
+   career's own engine, as the market itself is (pxOn), not on the build's. */
+function px45(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=45 }
+function pxUpPaid(){ const M=MK(); return px45()&&M.upPaid45!=null?M.upPaid45:PX_UPPAID }
 function pxEnterP(m,paid){
   if(paid&&px34()){ const fixed=(m.why||[]).filter(w=>w[0]==="start"||w[0]==="unhappy"||w[0]==="coach"||w[0]==="losing").reduce((s,w)=>s+w[1],0);
-    return Math.max(0.01,Math.min(0.95,Math.max(0,m.push-m.up-fixed)*PX_PAID+fixed+m.up*PX_UPPAID)) }
+    return Math.max(0.01,Math.min(0.95,Math.max(0,m.push-m.up-fixed)*PX_PAID+fixed+m.up*pxUpPaid())) }
   return Math.max(0.01,Math.min(0.95,paid?m.push-m.up*0.2:m.push+m.money)) }
 const PX_WHY={start:"wants to start",coach:"new head coach",up:"moving up",losing:"tired of losing",unhappy:"unhappy",money:"wants a bigger deal"};
 function pxWhyOf(m,paid){
