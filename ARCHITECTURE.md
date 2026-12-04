@@ -724,7 +724,31 @@ docs/FEEDBACK-2026-12-03.md, and about 20 attributes for every position group (I
   published build exactly). As on the published build: cfb-portal (Group of Six 47.2%; 46.9%), longrun short (soccer's
   scoring late/early 0.943; 0.90), polish (16 college bench men with no rebound; 19), boxscores' deputy keeper, fb-full
   (Clemson). New and open: boxscores' college threes leader 3.2 at the band's edge (seed 1; over 12 seeds 3.22 on 43,
-  3.20 on 44: noise), hk-clipjoin (one step over 5 m in 16,359 frames of a clip's opening, engine 44's games).
+  3.20 on 44: noise). hk-clipjoin found and fixed, below.
+- hk-clipjoin, found and fixed (hockey 72_highlights frame()). The man drawn halfway to the puck was picked afresh every
+  frame, so when the two nearest defenders swapped, the new pick snapped toward the puck and the old pick sprang back:
+  both moved in one 16 ms frame. The per-man dump at the failing frame (seed 7, drive 3, clip 0, frame 10) shows def2
+  moving 5.06 m and def3 2.51 m while every other man moved under 0.7 m. The rule is pre-existing and the published
+  build draws it the same way; engine 44's games simply produce a frame where the swap lands. Under hkV44() the pulled
+  man is now chosen once from the play's own opening shape (hpShape at c.W[0], the shape the men are blended from until
+  t=0.16, so the pick is the man actually on screen) and held for the clip; a pure function of the clip, so a live watch
+  and a rewatch hold the same man. Engines 43 and below keep the per-frame pick.
+  Measured on the pre-change build against the new one, same seeds and engine (tools/_cliphold.js): the opening 20
+  frames' largest step falls on every one of six seeds, 5.06 to 1.28 m (seed 7), 5.39 to 1.25 (4), 4.63 to 1.13 (3),
+  3.39 to 1.13 (2), 3.20 to 1.13 (1), 3.34 to 1.10 (5), with no step over 5 m anywhere and 1.28 m the worst; seed 3 had
+  been sitting at 4.63 m just under the bar, so the swap was inflating steps on every seed and engine 44's games crossed
+  the bar on two of them; one man holds the pull in every clip (73 and 74 of 73 and 74);
+  the whole clip is not made worse (28 to 24, 29 to 28 steps over 5 m, max 12.18 m on both builds, which is pre-existing
+  and sits outside the opening). Cost: the held man strays up to 10.41 m from his own slot, since a held man keeps
+  following the puck at half distance where the per-frame pick always landed on whoever was already nearest. Ian's call,
+  written up in docs/ROUND136-OVERNIGHT.md.
+  hk-clipjoin now passes on the engine 44 build: 0 of 16359 steps over 5 m (was 1), "MATCH the shot grows out of the
+  play", and line 1 a little better too (3.6 to 3.5 m), so the shape pick cost nothing at a clip's first frame. Line 3
+  (men more than 8 m from where a clip left them) reads 13 over 73 against the published build's 6 over 76; it read 13
+  before this fix as well, so it is engine 44's games, not the hold, and the test counts it ok. Worth a later look.
+  golden.js hashes the simulation, not the rink, so it cannot see a change inside frame() and is not evidence about it.
+  The proof for older careers is tools/_drawhash.js: every man's position in every drawn frame of a whole game, hashed,
+  the same engine forced on both builds.
 - regressions.js: the published build 20 of 11,112 checks failed, this build 3 of 11,177 (it needs
   --max-old-space-size=8192 on this machine; the heap per season barely moves at 44: pro football 22 to 23 MB). As on
   the published build: college basketball's promoted backup, baseball's shown chance. New in this career: a pro

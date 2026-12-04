@@ -87,7 +87,27 @@ far past the edge it runs, its own overflow-x, and whether any ancestor can actu
 cause or change any CSS. The honest position until that run: the overflow numbers are real, the explanation I gave for
 them was not established.
 
-## 4. What the fix measured (seeds 7 and 4, the two that failed)
+## 4. What the fix measured (all six seeds, both builds)
+
+Largest step a man takes in one 16 ms frame, inside a clip's opening 20 frames, which is the bar hk-clipjoin sets at
+5 m. `tools/_cliphold.js`, the saved pre-change build against the new one, same seeds, same engine:
+
+| seed | old build | new build |
+|---|---|---|
+| 7 | **5.06 m, 1 over the bar** | 1.28 m, none |
+| 4 | **5.39 m, 1 over the bar** | 1.25 m, none |
+| 3 | 4.63 m, none | 1.13 m, none |
+| 2 | 3.39 m, none | 1.13 m, none |
+| 1 | 3.20 m, none | 1.13 m, none |
+| 5 | 3.34 m, none | 1.10 m, none |
+
+Every seed improves, not just the two that failed, and seed 3 was sitting at 4.63 m, just under the bar. That is the
+clearest evidence that the swap was inflating steps on every seed all along and engine 44's games simply crossed it on
+two of them. The new build's worst step anywhere is 1.28 m.
+
+The held man's stray from his own slot is 9.15 to 10.41 m across the six seeds.
+
+## 4a. The first measurement (seeds 7 and 4), kept for the record
 
 `tools/_cliphold.js` on the saved pre-change build and the new build, same seeds, same engine:
 
@@ -112,3 +132,21 @@ whoever was already nearest, so it was always small.
 This is what Ian asked for and it is what shipped. It is recorded here rather than redesigned around, as his call.
 If he wants the stray bounded, the smallest change that keeps the hold is to clamp the pull so the held man never
 draws more than a set distance from his slot, which would need its own measurement.
+
+## 5. hk-clipjoin itself, on the new build
+
+```
+  ok   at a clip's first frame, men more than 8 m from where the play had them: 0 over 73 clips (largest 3.5 m)
+  ok   steps over 5 m a frame in a clip's opening: 0 of 16359
+  ok   after a clip, men more than 8 m from where it left them: 13 over 73 (largest 18.3 m)
+MATCH the shot grows out of the play (hockey)
+```
+
+It was `FAIL ... 1 of 16359` and `MISMATCH the shot cuts in` before the change. Line 1 also improved a little, 3.6 m to
+3.5 m, so holding one man from the opening shape did not cost anything at the first frame, which was the risk worth
+watching.
+
+One observation that is not mine and not new tonight: line 3, men more than 8 m from where a clip left them, reads 13
+over 73 clips on engine 44 against 6 over 76 on the published build. It was 13 before this fix as well, so the hold did
+not cause it and did not change it. The test counts it as ok. It is engine 44's games landing differently, and it is
+worth a look in a later round rather than tonight.
