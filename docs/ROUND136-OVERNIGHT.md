@@ -150,3 +150,138 @@ One observation that is not mine and not new tonight: line 3, men more than 8 m 
 over 73 clips on engine 44 against 6 over 76 on the published build. It was 13 before this fix as well, so the hold did
 not cause it and did not change it. The test counts it as ok. It is engine 44's games landing differently, and it is
 worth a look in a later round rather than tonight.
+
+## 6. The phone box score: I was wrong, and there is nothing to fix
+
+`tools/_phoneover.js` at 390 px under Playwright's iPhone emulation, on the engine 44 build, naming every element that
+runs past the edge and whether anything can actually scroll it:
+
+| game | elements past the edge | widest table | how far past | can an ancestor scroll it |
+|---|---|---|---|---|
+| college football | 13 | 480 px | 90 px | yes |
+| pro football | 13 | 480 px | 90 px | yes |
+| pro hockey | 7 | 490 px | 100 px | yes |
+| college basketball | 0 | - | - | - |
+| pro basketball | 0 | - | - | - |
+| soccer | 0 | - | - | - |
+| pro baseball | 0 | - | - | - |
+
+Both claims I made earlier were wrong:
+
+1. **The columns are not unreachable.** Every overflowing table sits inside `statTable`'s
+   `<div style="overflow-x:auto">`, and the measurement confirms that div's `scrollWidth` exceeds its `clientWidth`, so
+   it really does scroll. A swipe reaches the right-hand columns, which is the same pattern `.linescore` has always
+   used.
+2. **Basketball is not the worst case, it has no overflow at all.** I reported 162 px in pro basketball and 126 in
+   college basketball. Both now measure zero. Round 136's own "team stats layout even" change set
+   `table-layout:fixed` on the team table, which is very likely why, but I did not measure the old behaviour, so I am
+   not claiming that as the cause.
+
+Whatever my earlier script was measuring, it was not the element I attributed it to. The three tables that do overflow
+run 90 to 100 px past a 390 px screen and scroll, so this is a usability wrinkle at most: a tester might not realise
+there is more to the right. It is not a bug, not a regression, and not a blocker for round 136.
+
+**So I did not change any CSS.** The 45 minutes budgeted for this went back into the schedule. If Ian wants the wrinkle
+softened later, the honest options are a fade or arrow on the scrollable edge, or fewer columns on a narrow screen;
+both are design calls, not fixes.
+
+### The published build measures the same
+
+Running the same tool against the published root build:
+
+| game | published | engine 44 build |
+|---|---|---|
+| college football | 76 px past, scrollable | 90 px past, scrollable |
+| pro football | 90 px past, scrollable | 90 px past, scrollable |
+| pro hockey | 100 px past, scrollable | 100 px past, scrollable |
+| college and pro basketball | 0 | 0 |
+| soccer | 0 | 0 |
+
+Basketball measures zero on the published build too, which settles it: my earlier figure of 162 px in pro basketball
+was not measuring the box score. The one real difference is college football, 76 px to 90 px, so round 136 widened that
+table by about 14 px. It still scrolls, and it is the narrowest of the three that overflow.
+
+## 7. Engines 43 and below are unchanged, proved two ways
+
+**The fingerprint check Ian asked for.** `tools/fp-dump.sh` on the saved pre-change build and the new build, hockey at
+engines 41, 42 and 43, compared field by field with `tools/fp-compare.py`:
+
+```
+hockey-coach-pro-41.json IDENTICAL
+hockey-coach-pro-42.json IDENTICAL
+hockey-coach-pro-43.json IDENTICAL
+```
+
+**The drawing check, which is the one that can actually see this change.** `tools/_drawhash.js` hashes every man's
+position in every drawn frame of a whole game. Same engine forced on both builds:
+
+| | frames | att | def |
+|---|---|---|---|
+| seed 7, engine 43, old build | 127772 | f0fe2534 | a87772cc |
+| seed 7, engine 43, new build | 127772 | f0fe2534 | a87772cc |
+| seed 4, engine 43, old build | 129810 | fa63443c | 8fad7d5c |
+| seed 4, engine 43, new build | 129810 | fa63443c | 8fad7d5c |
+
+Identical on both seeds, attackers and defenders, across a quarter of a million drawn frames. An old career draws
+exactly as it did.
+
+Worth being clear about why both runs are here. The fingerprint hashes the simulation, so it would have come back
+IDENTICAL even if the gate were broken and engine 43 had started holding a defender: it cannot see inside `frame()`.
+The drawing hash is the real evidence, and the fingerprint's value is the complement, that a drawing change did not
+disturb the simulation.
+
+### Engine 44: only the defenders moved
+
+The same hash with no engine forced, so engine 44's own drawing, seed 7:
+
+| | att | def |
+|---|---|---|
+| old build | 2863344f | 8f168120 |
+| new build | 2863344f | **62f805d8** |
+
+The attackers' hash is identical and only the defenders' differs, which is exactly the scope the change should have.
+
+## 8. The site build and a false alarm in the release checklist
+
+`python3 build.py site` built all seven plus the landing page and version.json. `tools/parse-check.sh dist/site` then
+reported `FAIL dist/site/index.html`.
+
+That is not a bad page. The landing page carries no inline `<script>` at all (zero on the new build and zero on the
+published root build), and parse-check assumed every page has one, so it crashed on `undefined.split`. Round 135's
+release would have shown the same line, which is presumably why the procedure in CLAUDE.md says "ok for each of the
+seven" rather than for every file.
+
+A false FAIL in a release checklist is worth removing, because it trains you to ignore the line that might one day be
+real. `tools/parse-check.sh` now skips a page with no inline script and says so. All seven games are ok and the script
+exits 0:
+
+```
+ok baseball-coach-pro.html   ok basketball-coach-pro.html   ok basketball-coach.html
+ok football-coach-pro.html   ok football-coach.html         ok hockey-coach-pro.html
+skip index.html (no inline script)                          ok soccer-coach.html
+```
+
+## 9. The phone check nearly passed while doing nothing
+
+First run of `DIST=dist/site node tools/phone-shots.js` crashed on the very first page:
+
+```
+page.goto: net::ERR_INVALID_URL at file://dist/site/football-coach.html
+```
+
+`DIST` was taken as given, and a relative path makes `file://` + path an invalid URL. The tool's own default is
+absolute, so this only bites when the variable is set, which is exactly how the release procedure invokes it.
+
+The part worth recording is the failure mode, not the bug. `dist/phone` still held the 28 shots from the earlier run
+tonight, so the directory listing said 28 files and `grep MISSING` said none. Checked the way the procedure describes,
+"28 shots, no MISSING lines", it looked like a pass, and the shots were of a build from before the fix. I only caught
+it because the log ended in a Node stack trace.
+
+Two changes:
+
+- `tools/phone-shots.js` now resolves `DIST` and `OUT` with `path.resolve`, so a relative path works.
+- The stale shots were deleted before the rerun, so the directory cannot hold a previous run's output.
+
+The same shape of mistake as my pgrep wait loops earlier tonight: a check that reports success because it never ran.
+Step 5 of the release procedure in CLAUDE.md should say to clear `dist/phone` first and to read the run's last line,
+not just count files. I will make that edit with the other notes.

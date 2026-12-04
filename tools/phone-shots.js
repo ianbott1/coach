@@ -5,8 +5,10 @@
      node tools/phone-shots.js [file-prefix]      DIST=<dir> (default dist/site), OUT=<dir> (default dist/phone)
    last line: SHOTS <n> in <dir>, or MISSING when a screen never came up */
 const {chromium,devices}=require('playwright'), path=require('path'), fs=require('fs');
-const DIR=process.env.DIST||path.join(__dirname,'..','dist','site');
-const OUT=process.env.OUT||path.join(__dirname,'..','dist','phone');
+/* resolved, not taken as given: a relative DIST made file:// an invalid URL and the run died on the first page with
+   the shots from a previous run still sitting in OUT, which reads as a pass (round 136) */
+const DIR=path.resolve(process.env.DIST||path.join(__dirname,'..','dist','site'));
+const OUT=path.resolve(process.env.OUT||path.join(__dirname,'..','dist','phone'));
 const GAMES=[['football-coach.html','Alabama'],['football-coach-pro.html','Kansas City'],['basketball-coach.html','Duke'],
   ['basketball-coach-pro.html','Boston'],['hockey-coach-pro.html','Boston'],['soccer-coach.html','Arsenal'],['baseball-coach-pro.html','Seattle']];
 const only=process.argv[2]; let shots=0, missing=0;

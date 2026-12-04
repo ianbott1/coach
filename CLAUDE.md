@@ -70,9 +70,12 @@ Ian merges and releases. Everything below up to the merge is mine; the last step
    `tools/fp-compare.py`, field by field). Re-record a sport's goldens only where the change is measured and meant.
 5. Phone check (round 136): `node tools/phone-shots.js` (DIST=dist/site, shots in dist/phone) writes four screens for
    each of the seven games at 390px under Playwright's iPhone emulation: the title, the team page, a live match and a
-   box score, each as the phone shows it. Read all 28 by eye before the release: nothing cut off, nothing hidden under
-   the action bar, no text overflowing its row, the box score readable without zooming. A MISSING line means a screen
-   never came up, which is itself a bug.
+   box score, each as the phone shows it. Clear dist/phone first (`rm -f dist/phone/*.png`): the shots of a previous
+   run sitting there read as a pass. Then read the run's last line, not the file count: it says `SHOTS 28 in <dir>`
+   when every screen came up. Round 136 had this run die on its first page (a relative DIST makes file:// an invalid
+   URL, since fixed) while 28 old shots sat in the folder, which counted and grepped like a pass. Read all 28 by eye
+   before the release: nothing cut off, nothing hidden under the action bar, no text overflowing its row, the box score
+   readable without zooming. A MISSING line means a screen never came up, which is itself a bug.
 6. Copy to the repo root, which is what GitHub Pages serves:
    `cp dist/site/*.html dist/site/version.json .`
 7. Check each root page is the build the tests ran, byte for byte: `for f in dist/site/*.html; do cmp "$f" "$(basename $f)"; done`
