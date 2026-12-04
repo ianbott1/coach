@@ -544,3 +544,48 @@ kept plays exactly where a clip started: true. The Clemson case is the one run w
 `cr.conv>=1`, at least one drive carrying on after a call. The line says 0 calls were shown with the drive up to
 them, so that game never faced a fourth-down question and the "goes for it every time" case had nothing to exercise.
 It is the test's own condition meeting a seed, not the game failing.
+
+## 19. The universe fingerprint, all seven: I was wrong in section 12
+
+Section 12 guessed that the "engine-43 universe differs" note was the goldens having been re-recorded on 44. That
+guess does not survive. Re-recorded goldens would move every simulation field, not `universe` alone, and the
+original observation was made at the very commit that recorded them. I should not have rewritten the note in
+CLAUDE.md off one sport; the advisor caught it and I have put it back.
+
+Dumped all seven at engine 43 off the final build and compared each against its own engine-43-era golden
+(`git show 743e47c:test/golden-fast-<lg>.json`):
+
+| page | universe, 43 era | universe, round 136 at 43 | same | other fields differing |
+|---|---|---|---|---|
+| football-coach (cfb) | ca22699cda1f364f | 2415f1fbfd385e56 | no | screens |
+| football-coach-pro (nfl) | 09ff09f6acdd2712 | 09ff09f6acdd2712 | yes | screens |
+| basketball-coach (ncaab) | 89f1a115619a5f3b | 46e938dd0b961d55 | no | screens |
+| basketball-coach-pro (nba) | aba62460e0390045 | 36b3347d22ae47d8 | no | screens |
+| hockey-coach-pro (nhl) | ffd688ee192d2d2c | ffd688ee192d2d2c | yes | screens |
+| soccer-coach (epl) | e5235762687e0f03 | 3963e011b615345b | no | screens |
+| baseball-coach-pro (mlb) | 2c8650a066f86bba | 2c436caaa2d30e2f | no | screens |
+
+Five differ, two match. That is exactly the five the note has described since round 136 opened, so the note was
+right and hockey is simply one of the two that never differed. Cause still open.
+
+What the table does say, and is worth keeping: in all seven, `games`, `post`, `champion`, `rec`, `poll`, `heis` and
+`history` match exactly. Whatever moves inside `universe` on this machine does not change a single thing the
+universe goes on to simulate. That narrows the hunt to the universe's stored shape rather than the engine.
+
+`screens` differs in all seven because round 136's interface work is not engine-gated, which is wanted: an old save
+simulates identically and draws better. It does mean `screens` can never prove "old careers never change".
+
+### Old careers are still proved, by a different route
+
+Round 136 proved engines 41 to 43 identical to the published build by dumping both builds on this machine
+(ARCHITECTURE line 656: `screens` only, all seven). Tonight's change does not weaken that, and the cheapest proof
+is bytes: six of the seven pages in the final build are byte-identical to the build saved before the clipjoin fix.
+
+```
+same   baseball-coach-pro.html   same   basketball-coach-pro.html   same   basketball-coach.html
+same   football-coach-pro.html   same   football-coach.html         same   soccer-coach.html
+DIFFER hockey-coach-pro.html     DIFFER index.html (the landing page's build stamp line, hockey's only)
+```
+
+So six games cannot have moved at all, and hockey was proved twice: fingerprints IDENTICAL at 41, 42 and 43 against
+the pre-change build, and every man's drawn position in a whole game hashed identical at engine 43 on both builds.

@@ -38,9 +38,11 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   the current golden file; the hash is what to compare. Field by field: `tools/fp-dump.sh` on both builds, then
   `tools/fp-compare.py`. Compare against the golden as it stood when that engine shipped
   (`git show 743e47c:test/golden-fast-<lg>.json`), not today's file, which round 136 re-recorded on 44. Done that
-  way, hockey at engine 43 matches every simulation field, `universe` included, and differs in `screens` only (the
-  UI work is not engine-gated). Round 136's "engine-43 universe differs in five games" is therefore not true of
-  hockey; the other six are checked below and the cause of whatever remains is open.
+  way for all seven: `universe` differs in five (cfb, ncaab, nba, epl, mlb) and matches in two (nfl, nhl), which is
+  the same five the note has said since round 136 opened, so the cause is still open. Everything the universe feeds
+  matches in all seven (games, post, champion, rec, poll, heis, history), and `screens` differs in all seven because
+  round 136's UI work is not engine-gated. So prove old engines against a dump of the published build on this
+  machine, not against the golden files.
 - Re-record a sport's goldens (`--write --note "why behaviour changed"`, fast and full) only after its change is
   measured and meant.
 

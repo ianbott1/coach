@@ -651,7 +651,11 @@ docs/FEEDBACK-2026-12-03.md, and about 20 attributes for every position group (I
 - Setup: Playwright and Chromium installed (node_modules, ignored). The build was byte-identical to the published pages and
   the live site's version.json. Open, not caused here: on this machine engine 43's `universe` field differs from the
   recorded fast goldens in five games (all other fields match), deterministically, under Node 22 and 26, at the very
-  commit that recorded them; not the timezone. Old engines were therefore proved against this machine's dump of the
+  commit that recorded them; not the timezone. Rechecked at the end of the round against the engine-43-era goldens
+  (`git show 743e47c:test/golden-fast-<lg>.json`), all seven at engine 43: the same five differ (cfb, ncaab, nba,
+  epl, mlb) and nfl and nhl match, so the note stands and the cause is still open. In all seven, everything the
+  universe feeds matches exactly (games, post, champion, rec, poll, heis, history), so whatever moves does not
+  change what gets simulated: the hunt is the universe's stored shape, not the engine. Old engines were therefore proved against this machine's dump of the
   published build (tools/fp-dump.sh, tools/fp-compare.py: field by field), not against the golden files.
 - Old careers: engines 41-43 on the final build differ from the published build in `screens` only, all seven games; the
   engine-43 screen text diff is the Tier 3 wording (key hints gone, the season's reading moved to Dynasty, ratings beside
