@@ -22,5 +22,7 @@ let guard=0; while(A.SEA.phase!=='done'&&guard++<600){ A.doAdvance(); let g=0; w
 A.openOffseason(); const S=A.S; if(S.off&&S.off.act&&S.off.act.userOpen&&S.off.move===null)S.off.move=(S.off.jobs[0]&&S.off.jobs[0].team)||S.myTeam; A.commitOffseason();
 check('a season banked');
 A.rebuild(); check('reloaded after');
-console.log(bad?'FAIL':'PASS');
+/* MATCH/MISMATCH, not PASS/FAIL: run-all.js reads a test as passing only when its last line starts with MATCH or
+   AGREE, so while this printed PASS the tier recorded it as failed whatever the result (round 136) */
+console.log(bad?'MISMATCH '+bad+' of the four checks failed':'MATCH every career is its seasons\' sum');
 process.exit(bad?1:0);

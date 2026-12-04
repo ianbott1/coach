@@ -754,6 +754,28 @@ docs/FEEDBACK-2026-12-03.md, and about 20 attributes for every position group (I
   the published build: college basketball's promoted backup, baseball's shown chance. New in this career: a pro
   basketball payroll past the second apron (224.3); engine 43 does it too (seed 4, 225.2): the apron holds only as a
   roster is made, re-signings can pass it. Open (not this round's).
+- Fast tier rerun overnight on the engine 44 build with the clipjoin fix in (WORKERS=4 BROWSERS=2, 3949 s): 119 of 127
+  passed, 8 failed. Five are the known ones above (cfb-portal's Group of Six 47.2%, longrun short one band out,
+  playtest/polish one check, fb-full's Clemson, boxscores 2 of 51). The other three were the same test on three sports
+  and were not real: test/ledger-career.js printed PASS, and run-all.js (line 108) reads a test as passing only when its
+  last line starts with MATCH or AGREE, so the test for this round's headline feature had reported FAIL from the day it
+  was added, whatever it measured. Its last line now says MATCH or MISMATCH, and it passes on all three: hockey, college
+  football and baseball, every rostered man's career equal to his seasons' sum as the career opens, after a season is
+  banked and after a reload. Worth checking any new test's last line against that rule before trusting the tier.
+- Phone check (round 136's new step, all 28 shots read by eye): titles and team pages clean on all seven; five of seven
+  live screens clean, but hockey and baseball cut their in-canvas scoreboard in half at the top of a 390px screen
+  (baseball also loses the catcher's label at the bottom). Not yet established whether that is this round's doing: it
+  needs the same shots off the published root build. Box scores at 390px (tools/_phoneover.js): pro basketball's
+  thirteen-column table runs 162 px past the screen, college basketball 126, pro football 97; hockey, soccer and
+  baseball none. Every one of those tables sits in statTable's own overflow-x:auto wrapper and a swipe does reach the
+  hidden columns, so it is a usability wrinkle, not a bug, and no CSS was changed for it. Two gaps in the check itself:
+  the title screen's build stamp sits below the fold, so no shot captures it, and college basketball's live shot caught
+  a timeout decision screen rather than the court.
+- parse-check.sh and phone-shots.js both had holes that made a failure read as a pass, found by running them: the
+  landing page has no inline script at all, so parse-check's extraction was undefined (it now says skip), and a relative
+  DIST made file:// an invalid URL so phone-shots died on its first page while 28 shots from an earlier run sat in the
+  folder and counted like a pass (paths are resolved now, and the release procedure says to clear the folder and read
+  the run's last line).
 
 Round 131: the full match's pace; basketball names on every possession (engine 43, branch e42).
 - Soccer's full match held men back in 13-17% of frames on most clubs' matches (engine 42 too). Broken down by kind

@@ -443,3 +443,67 @@ I will still prove it rather than argue it: once the tier is done, `test/ledger-
 pre-change build for nhl. If it fails there too, the change is cleared by measurement.
 
 The tier prints each failure's output only in its final summary, so the causes wait for it to finish.
+
+## 14. The phone box score, settled
+
+`tools/_phoneover.js`, rewritten to reach the box the way `phone-shots.js` does (play the game right out, then click
+the result card's game-page link) and to try scrolling each overflowing table rather than infer it:
+
+| game | widest table | past a 390 px screen | has a scroller | a swipe reaches the hidden columns |
+|---|---|---|---|---|
+| pro basketball | 13 columns, 552 px | **162 px** | yes | **yes** |
+| college basketball | 13 columns, 516 px | 126 px | yes | yes |
+| pro football | 4 columns, 487 px | 97 px | yes | yes |
+| college football | 4 columns, 487 px | 97 px | yes | yes |
+| pro hockey | 6 columns | nothing over | - | - |
+| soccer | 4 columns | nothing over | - | - |
+| pro baseball | 12 columns | nothing over | - | - |
+
+**Both of my earlier positions were partly wrong, and this is the measurement that settles it.**
+
+- My original figures were right: 162 px in pro basketball, 126 in college basketball, 97 in football. Those numbers
+  come back identical.
+- My original conclusion was wrong: the columns are not unreachable. Every overflowing table sits in a scroller, and
+  scrolling it actually moves, so a swipe reaches them.
+- My overnight correction was wrong in the other direction: there is real overflow, and saying there was none came
+  from a tool that measured a fallback table and then no table at all.
+
+**Verdict: not a bug and not a release blocker.** What remains is a usability wrinkle, strongest in pro basketball
+where five of thirteen columns sit off screen with nothing on the edge to say they are there. Whether to soften it (a
+fade on the scrollable edge, or fewer columns on a narrow screen) is a design call for Ian, not a defect to fix.
+
+It took three attempts to measure this correctly. The first two both reported a clean result by never reaching the
+thing they were measuring, which is the same failure as the pgrep waiters and the phone shots.
+
+## 15. The three "new" tier failures were the harness, not the game
+
+All three were `test/ledger-career.js`, on hockey, college football and baseball. The test measured correctly and
+printed `PASS`. `test/run-all.js` line 108 reads a test as passing only when its **last line** starts with `MATCH` or
+`AGREE`. So the test for this round's headline feature, one ledger, had reported FAIL from the day it was added,
+whatever it found. Nothing to do with the clipjoin fix: `git diff --name-only 6117318..HEAD` shows the only source
+file tonight's work touched is `src/hockey/72_highlights.js`.
+
+Fixed the last line and reran all three:
+
+```
+hockey:   MATCH every career is its seasons' sum
+cfb:      MATCH every career is its seasons' sum
+baseball: MATCH every career is its seasons' sum   (680 men, then 491 after a season banked, 0 off in all four checks)
+```
+
+So the tier stands at 119 of 127 passing with five known failures, all five of which the published build has too.
+
+The lesson worth keeping: a new test's last line has to match that rule or the tier lies about it in the quiet
+direction. Written into ARCHITECTURE.md.
+
+## 16. Where the branch stands
+
+Engine 44, branch `e43-ledger-ui`. Committed and pushed tonight: the clipjoin fix and its measurements, the
+parse-check and phone-shots repairs, the phone shots read by eye, the universe-fingerprint finding, the fast tier, the
+ledger-career harness fix, and these notes. The four scratch diagnostics (`_clipdbg.js`, `_clipdbg43.js`,
+`_clipdbg_d43.js`, `_clipwho.js`) are deleted as Ian asked. Three measuring scripts are kept because they earned it:
+`tools/_cliphold.js` (clip motion per seed, both builds), `tools/_drawhash.js` (every man's drawn position in a whole
+game, hashed, which is the only thing that can prove a drawing change leaves old engines alone) and
+`tools/_phoneover.js` (what runs past a 390px screen and whether it scrolls).
+
+Nothing was pushed to main, nothing published, nothing sent to testers, and no goldens re-recorded.
