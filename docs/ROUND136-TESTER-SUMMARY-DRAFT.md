@@ -54,9 +54,9 @@ watchable from the week; box scores in the teams' colours.
    swapped the role the new man snapped forward and the old one sprang back inside one frame. He is chosen once per
    clip now and held. The jump is gone, but the held man can drift further from his own position than he used to.
    Tell me if a clip looks wrong.
-2. Phones. Three box scores run past a 390px screen (pro basketball by about 160px, college basketball 126, football
-   97, both football games the same). They scroll sideways and a swipe reaches the hidden columns, but you have to know to swipe. Say whether that
-   is annoying enough to change.
+2. Phones. Four box scores run past a 390px screen: pro basketball by 162px, college basketball by 126, and both
+   football games by 97. They sit in a sideways scroller and a swipe does reach the hidden columns, but you have to
+   know to swipe. Say whether that is annoying enough to change.
 
 **Still open, known, not fixed this round.** College football's Group of Six all-conference rate sits at 47.2%
 against a band starting at 50, and soccer's late scoring is at 0.943 against a band starting at 0.95. The published
