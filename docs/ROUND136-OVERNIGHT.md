@@ -285,3 +285,34 @@ Two changes:
 The same shape of mistake as my pgrep wait loops earlier tonight: a check that reports success because it never ran.
 Step 5 of the release procedure in CLAUDE.md should say to clear `dist/phone` first and to read the run's last line,
 not just count files. I will make that edit with the other notes.
+
+## 10. My correction in section 6 was itself wrong
+
+Reading the 28 shots by eye turned up what the measurement missed. The pro basketball box score at 390 px shows
+`Min Pts FG 3PT FT Reb Ast St` and stops: **Stl is cut mid-word, and Blk, TO, PF and +/- are entirely off the screen.**
+Five of the thirteen columns are not visible. The same happens on the Washington table below it.
+
+So `tools/_phoneover.js` reporting "0 elements past the edge" for both basketball games was wrong, and I now know why.
+`sportBoxPlayers` (`src/basketball/74_box.js:17`) renders a thirteen-column table only when some player has minutes,
+and otherwise falls back to a seven-column one. My tool advanced the game just fourteen ticks, so no player had
+minutes, so it measured the narrow fallback table and found nothing past the edge. `tools/phone-shots.js` plays much
+further, so its shots show the real thing.
+
+Where this leaves the three claims, honestly:
+
+| claim | status |
+|---|---|
+| Columns run past a 390 px screen in pro basketball | **true**, and my overnight denial was wrong |
+| My original figure of 162 px | plausible again, but still not re-measured in this state |
+| The columns are unreachable | **still unproven either way** |
+
+The reachability question is the one that matters and it is open. `statTable` does wrap its table in
+`overflow-x:auto`, so the columns should scroll, but the only run that confirmed a scrollable ancestor was the run
+that measured the wrong table, so that evidence does not cover this case.
+
+What I am doing about it: `tools/_phoneover.js` needs to play a full game the way `phone-shots.js` does before it
+measures, then be run again on both builds. That needs a browser and the fast tier owns the cap, so it is queued for
+when the tier finishes. Until then, the phone box score is an open question for round 136, not a settled one.
+
+The lesson for the second time tonight: a measurement that reports a clean result because it never reached the thing
+it was measuring. The pgrep waiters, the phone shots, and now this.
