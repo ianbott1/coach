@@ -800,6 +800,17 @@ docs/FEEDBACK-2026-12-03.md, and about 20 attributes for every position group (I
   the wrong build without saying so: backup-reach, bb-moveup, card-honest, fb-header, highlights, hk-moveup,
   hl-suspense, kept-plan-play, reload-browser, storage-full, team-page, probes/r111-pace. A crash is honest; this is
   not. Left alone because making them honour DIST changes which build they test, which is Ian's call.
+- The tier after that sweep: 119 of 127, 6052s. The five known failures' check lines are byte-identical to the
+  midnight run (diffed line by line, not matched by name), and the three `ledger-career` failures are gone. Three
+  others are new and all three are load, not the edit: `fit.js` and `boxclick.js` were killed at their timeouts with
+  every check so far `ok` (634s and 96s at midnight), and `ot-wp.js` dropped one win-probability sample of 901. All
+  three pass standalone on the edited code, and the control at `2bf45b1` with `dist` symlinked gives identical
+  verdicts and check counts with the old `path.join` code (`boxclick` MATCH 35 checks 99.5s, `ot-wp` MATCH 900
+  samples 0 bad 334.1s). The run was 1.53x slower than the midnight one because the Mac was in use.
+- Two tests to distrust on a busy machine, neither caused by round 136: `boxclick.js` does not just run slow under
+  load, it hangs (96s to past its 1500s timeout), and `ot-wp.js` can drop a win-probability sample (1 of 901). Read a
+  failure from either against a standalone rerun before believing it. `probes/r111-pace.js` has no verdict line at
+  all, so any pass rule that reads the last line for MATCH will call the probe failed; it is a probe, not a test.
 
 Round 131: the full match's pace; basketball names on every possession (engine 43, branch e42).
 - Soccer's full match held men back in 13-17% of frames on most clubs' matches (engine 42 too). Broken down by kind

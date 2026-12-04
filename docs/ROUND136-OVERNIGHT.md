@@ -723,7 +723,39 @@ Three ways, because this is a release branch.
 ### Coverage of the 62 edited files
 
 41 are in the fast tier, which ran after the edits. 19 more are in `run-all.js` but not the fast tier, and 2
-(`team-page.js`, `probes/r111-pace.js`) are in neither. Those 21 were run separately on the default path.
+(`team-page.js`, `probes/r111-pace.js`) are in neither. Those 21 ran separately on the default path, two at a time,
+each with run-all's own timeout and run-all's own pass rule: **20 ok, and the 21st was my rule, not a failure.**
+`probes/r111-pace.js` is a measuring probe with no verdict line anywhere in it, so a rule that reads the last line for
+MATCH can only ever call it failed. It ran all eight sport-and-speed combinations clean. Second time in two days that
+a check reporting a failure was the check.
+
+### The fast tier after the edits: 119 of 127, and three of the eight are contention
+
+Five failures are the known ones, and their check lines are byte-identical to the midnight run, diffed line by line
+rather than matched by test name: `Group of Six all-conference moved 47.2%`, `MISMATCH 1 of 10083`, `(1 band out)`,
+`1 check(s) failed`, `2 of 51`, and Clemson's line word for word. The only difference in all five is one elapsed
+time, 64s against 74s. The three `ledger-career` failures are gone, which is the harness fix landing.
+
+Three are new, and all three are files this commit edited, so they needed settling rather than explaining away:
+
+- `fit.js` TIMEOUT at exactly its 900s limit, with four of seven games checked and every check `ok`. 634s at
+  midnight. Standalone after the edit it does all seven and prints MATCH.
+- `boxclick.js` TIMEOUT past its 1500s limit, with hockey's four checks `ok`. 96s at midnight. Standalone after the
+  edit: MATCH, 35 checks, 88s.
+- `ot-wp.js` a real check failure, one sample of 901: at OT 0:41 the bar read 35% while the score shown was 135-144
+  and the bar's held pair was `[135,139]`. Standalone after the edit: MATCH, 899 samples, 0 bad.
+
+Then the control, because "it passes alone" is not the same as "my change did nothing". A detached worktree at
+`2bf45b1`, the commit before the edit, with `dist` symlinked so it is the same build byte for byte, running those two
+with the old `path.join` code: `boxclick.js` MATCH, 35 checks, 99.5s; `ot-wp.js` MATCH, 900 samples, 0 bad, 334.1s.
+Identical verdicts and identical check counts either side of the edit. And the url each of the three opens is
+byte-identical before and after, because run-all invokes all three with no arguments so each takes the absolute
+`__dirname` path. The tier itself ran 1.53x slower than at midnight (6052s against 3949s) with Ian awake and on the
+Mac.
+
+So the cause is contention, not the edit. Worth keeping even so, and neither is this commit's: `boxclick.js` under
+load does not merely run slow, it hangs from 96s to past 1500s; and `ot-wp.js` can drop a win-probability sample.
+Either can fail a future tier run on a busy machine.
 
 ### Still open, and it is the worse half
 
