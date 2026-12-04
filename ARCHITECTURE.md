@@ -4880,13 +4880,30 @@ seasons, 2 pro and 4 college careers): see CHANGELOG-review/integrity.md.
     and sits exactly on the test's own 2.4 floor; early is about 2.8, inside it. An earlier version of this note
     said 2.4 was inside the real band, which was wrong, and it makes "just leave it" weaker than that note
     claimed: the late league is at the edge on the real benchmark too, not only on the internal one.
-  - Where to look next, and the one experiment started: the candidate fix is to hold soccer's spread and top 1%
-    two-sided, since REF26 already records what the opening league had (s 10.15, t 93.8) and the clamps are
-    merely idle below it. That tests the causal link (does restoring the spread restore the scoring?) rather than
-    the mechanism. What has not been established is why soccer alone fails to hold its own spread when nba and
-    nhl do: the things soccer has that they do not are the seven-division pyramid with promotion and relegation
-    (recentre runs per division, so the population under each reference changes every year) and its own transfer
-    window (leagues/epl/27_transfers.js). That is the next thing to measure.
+  - **The counterfactual, run: the clamp causes two of the three failures and not the third.** A copy of the built
+    soccer page with the spread held two-sided (`const k=ref.s/s`, both sites: the ratings hold in recentre26 and
+    the attribute hold in attrRecentre26), 6 careers x 20 seasons:
+        99th percentile late-early  +0.356  (it had been eroding 93.8 -> 88.5)
+        best player                 +0.856, 94.4 -> 95.3  (it had been -2.9)
+        wins sd late / early         0.872  PASSES  (0.786 before)
+        late goals a game            2.5, inside the real 2.5-3.3  (2.4 before, below it)
+        scoring late / early         0.877  STILL FAILS  (0.859 before)
+      and starters' mean -0.323, lean 0.098, payroll 1.0 all ok: MISMATCH 2 bands out, from 3.
+    So the one-sided spread hold **is** the cause of the wins-sd failure and of the top-end erosion, proved by
+    restoring it, and it is **not** the cause of the scoring drift, which barely moved. The r=+0.75 that scoring
+    showed against points sd was confounded: everything trends down over the same seasons, so any two series
+    correlate. Holding the spread two-sided is worth having on its own (it fixes a band and puts late scoring
+    back inside the real league's range), but it does not close this gap.
+  - **The open lead, for next round: the striker premium, not the spread.** Soccer's goals come from finishing
+    against handling, and the positional leans the JSON records (`rc.pos`) move apart from each other. The
+    striker lean falls +1.784 (season 1) -> +0.628 -> +0.515 -> about +0.26 to +0.40 from season 6 on, while the
+    keeper's falls +0.809 -> about +0.14, so the striker-over-keeper gap closes from +0.974 to about +0.15 and
+    holds. Scoring tracks that gap at r=+0.631. That is the same confounded shape as before, so it is a candidate
+    and not a cause: it needs its own counterfactual, holding the positional leans two-sided (REF26's `pos` /
+    REFPOS26, and attrRecentre26, which the notes above say holds "each position's place"). Also still unknown is
+    why soccer alone needs any of this when nba and nhl hold their shape unaided; what it has that they do not is
+    the seven-division pyramid with promotion and relegation (recentre runs per division, so the population under
+    each reference changes every year) and its own transfer window (leagues/epl/27_transfers.js).
 
 - Played vs simmed scoring (Nov 2026, one season x3 per game, calls cycled):
   your live games against the league's simmed games, points per team:
