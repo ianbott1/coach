@@ -651,4 +651,14 @@ Both reran against `dist/site`.
 
 ```
 confirm-taps   MATCH 195 checks: two-tap confirms work in a browser
+regressions    MISMATCH 3 of 11177 checks failed
+  FAIL basketball-coach-pro.html: a payroll of 224.3 past 221.686
+  FAIL college basketball: promoting the healthy backup cost strength (1703 to 1675)
+  FAIL baseball-coach-pro.html: the chance shown against the engine over 5 opponents: mean 6.1 points,
+       worst Cincinnati (gap 31): shows 46%, wins 35%
 ```
+
+The same three, with the same numbers, as the run before the clipjoin fix, and the same three the round already has
+written up: the second-apron payroll (engine 43 does it too, so it is open rather than new), college basketball's
+promoted backup and baseball's shown chance (both on the published build). The published build fails 20 of 11,112.
+So the fix changed nothing here, which is what the hockey-only byte diff predicted.

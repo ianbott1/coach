@@ -753,7 +753,8 @@ docs/FEEDBACK-2026-12-03.md, and about 20 attributes for every position group (I
   golden.js hashes the simulation, not the rink, so it cannot see a change inside frame() and is not evidence about it.
   The proof for older careers is tools/_drawhash.js: every man's position in every drawn frame of a whole game, hashed,
   the same engine forced on both builds.
-- regressions.js: the published build 20 of 11,112 checks failed, this build 3 of 11,177 (it needs
+- regressions.js, rerun on the final build after the clipjoin fix: the same 3 of 11,177 with the same numbers, and
+  confirm-taps MATCH on 195 checks. Original run: the published build 20 of 11,112 checks failed, this build 3 of 11,177 (it needs
   --max-old-space-size=8192 on this machine; the heap per season barely moves at 44: pro football 22 to 23 MB). As on
   the published build: college basketball's promoted backup, baseball's shown chance. New in this career: a pro
   basketball payroll past the second apron (224.3); engine 43 does it too (seed 4, 225.2): the apron holds only as a
