@@ -634,8 +634,15 @@ seven missing, which is a reminder that a check reporting everything broken is u
 Also confirmed for the release: `dist/` and `dist/site/` are byte-identical page for page, and each page's own
 BUILD_ID equals its version.json entry. So the stamps in the tester draft are the build the tests ran on.
 
-The other gap stands: college basketball's live shot caught a timeout decision screen rather than the court, so the
-court has not been read at 390px for that one game.
+The other gap is closed too. The phone run is deterministic, so rerunning it gives the same timeout decision screen;
+`tools/_courtshot.js` answers every call and shoots only on a tick with no decision up. College basketball's court at
+390px is clean: the in-canvas scoreboard is whole (unlike hockey's and baseball's), the court is fully in frame and
+the stats read. The one thing worth noting is that at an inbound all ten men stand at centre court and their name
+labels overlap each other ("Okoro" over "Corriveau", "Ford" over "Novak"). That is the men being in one place, not a
+layout fault, and it clears as the play spreads out.
+
+That makes all seven live screens read at 390px: five clean, hockey and baseball clipping a scoreboard they already
+duplicate in the page header, and that clipping pre-existing.
 
 ## 22. The reported-case tests reran after the fix
 
