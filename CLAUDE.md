@@ -108,6 +108,19 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   round 137's sweep, but only because it was checked).
 - `injuryHTML` takes the injury list, not the team. Passed a team name it throws on `.some`, which looks like a bug
   in the panel.
+- A geometry probe that compares rects must drop anything off screen first. The first run of the call-card probe
+  counted ten collisions between a control and a call option whose coordinates overlapped a thousand pixels below
+  the fold, where no thumb can reach. On-screen rects only, or the number is fiction.
+- `elementFromPoint` returns null outside the viewport, so a probe that uses it is honest about this by accident
+  while a rect-intersection probe is not. When the two disagree, the rect probe is the one that is wrong.
+- A probe that reaches a game state by a shortcut can skip the state it is looking for. Using `skipLive()` to hop
+  between calls suppressed the app's own scroll-the-card-into-view, which is the thing that moves an option onto a
+  control's pixel: the probe reported zero and the fault was real.
+- A loop that waits for a qualifying case must dispose of the cases that do not qualify. Mine hit the first call,
+  found nothing, and spun on it for the rest of its budget, reporting "none found" seven times over.
+- Check which way a boolean reads before trusting a FAIL. Two assertions in the new test were inverted (`!r1.ask`
+  where the pass case is `r1.ask`), so a correct fix reported failure, and a per-sport line printed FAIL in front of
+  a note that described a pass.
 
 ## Build and check
 - `python3 build.py <lg>` (lg: nfl, cfb, nba, ncaab, nhl, epl, mlb). No argument builds **cfb only**, not all

@@ -779,6 +779,37 @@ unreachable from any live build, so nothing a tester is playing moved.
   one that answers every card with "go"): that game finished 20-0 with 0 calls shown at all, so no drive could carry
   on after a call. A premise the seed did not produce. Rerun alone on the published build as well: the two logs are
   byte-identical, the Clemson line included, so nothing in this round touches it.
+- Tier 1, call cards over the controls at 390px (Grokbot, round 18: "Call cards land on top of the speed and
+  Highlights controls, and the misclick is graded as a real call"). Two separate faults under one report, and the
+  first thing measured was that the headline is not literally true: liveCallView in all five screen files renders no
+  action bar at all, so nothing overlaps on screen at once. What happens is a swap. The probes are
+  tools/measure/call-card-taps.js (what sits at a control's pixel once the call is up), call-tap-graded.js (whether
+  tapping there is graded) and plan-row-reach.js (whether the plan row can be tapped where it is drawn).
+  1. THE TRUST HALF, fixed. A call option can come to rest on the pixel a live control held a moment earlier. The
+     700 ms deadline on the call buttons (added for an earlier report of Grokbot's, soccer, five matches) covers the
+     swap itself, but a mid-game
+     plan change needs a second tap on the same pixel and is given PLAN_ARM_MS (4 s) to make it, so a player's two
+     deliberate taps can straddle the call. Measured on the published build, soccer: the pixel of "Take the game to
+     them" came to hold "Overload the right", and tapping it was graded at +900 ms, +2 s and +3.5 s; only +150 ms
+     was blocked. The fix remembers, as the call opens, the rects of every on-screen control (callHotZones, read
+     before render() replaces them) and makes a call option tapped inside one of them ask for a second tap, armed in
+     place with no re-render, the way a plan change already does. Window 4 s, floor 250 ms, lapse 12 s.
+     test/call-pixel.js: on this build MATCH, five of seven sports reaching the case; on the published build
+     MISMATCH 10, every blocked and label check failing. The controls hit are the ones Grokbot named: pro
+     basketball's speed button "Slow", pro football's Highlights button "Late touchdowns".
+     An option clear of every control still answers on one tap in all seven, so no call became two-tap.
+  2. THE LAYOUT HALF, measured and NOT fixed, because it is a judgement about where a row belongs. At 390px the
+     mid-game plan row is in flow immediately above the fixed bar, and at the page's own starting position it lies
+     behind it: 12 of 28 on-screen plan buttons cannot be tapped where they are drawn. College and pro football put
+     all three of "Play it safe", "Balanced" and "Take risks" behind the bar, where a tap reaches Pause, Next drive
+     and Skip to next call; both basketballs put the rotation row there, where a tap reaches the speed row. The bar
+     is opaque on a phone, so the row is hidden rather than visibly covered, and .watchwrap does reserve
+     var(--barh) + 24px, so 287 to 390px of scroll remains and the row can be reached by scrolling down. It is
+     awkward, not broken, and where that row should live is Ian's eye.
+  Also recorded: the call options themselves open about 900 to 1300px down a 664px window, which is what the pinned
+  "Your N options" button exists for, and the app scrolls the card into view itself (soccer moved the page under the
+  call in 4 of 5 calls). The first version of the probe counted collisions off screen as well and reported ten that
+  no thumb could have made; only on-screen rects count, and callHotZones keeps that rule.
 - Fast tier rerun on the final build, after the card fix and with both new test groups registered (WORKERS=4
   BROWSERS=2): 133 of 138 passed, 3957s. run-all.js rebuilds all seven games from src before it starts (line 103),
   so the tested build is the one the run itself wrote at 04:40:20 and no earlier build can have been read: nothing

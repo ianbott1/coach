@@ -170,6 +170,7 @@ function presentAsk(r,floorCall){
       if(typeof HL!=="undefined")HL.bigFor=null;   /* round 111: the call screen reflows the page; the full match scrolls back to its field after it */
       live.ask={dp:r.ask, mine:r.mine, theirs:r.theirs, q:r.q,
                 team:r.side?(r.side==="home"?live.g.home:live.g.away):S.myTeam, at:Date.now(), floor:!!floorCall};
+      live.ask.hot=callHotZones();   // read from the screen that is still up: render() is about to replace it
       render();
       // round 100 (Grokbot, soccer on a phone: "call screens land scrolled to the bottom, so the read is off-screen"): a
       // new call opens at its top when the page was scrolled away from it
@@ -339,6 +340,44 @@ function livePlanNow(){ if(!live)return plan; const side=live.userIsHome?"home":
    arming lapses after a few seconds or on a tap anywhere else (Grokbot: a click meant for Full match landed on
    Shorten the game as the screen moved, and the plan changed with nothing said) */
 let PLAN_ARM=null; const PLAN_ARM_MS=4000;
+/* round 137 (Grokbot: "a tap meant for Very Fast became a graded Trap the ball handler", reported in four sports and
+   measured in five of the seven): when a
+   call comes up the live screen's own controls go with it, and a call option can land on the very pixel the thumb was
+   already travelling to. The 700 ms deadline on the call buttons covers the swap itself, but a mid-game plan change
+   needs a second tap on the same pixel and is given PLAN_ARM_MS to make it, so a player's two deliberate taps can
+   straddle the call and the second one is graded as an answer. Measured on the published build, soccer: the pixel of
+   "Take the game to them" came to hold "Overload the right", and tapping it was graded at +900 ms, +2 s and +3.5 s.
+   Only +150 ms was blocked.
+   So the pixels those controls held are remembered as the call opens, and a call option tapped inside one of them,
+   while the reach could still be in flight, asks for a second tap instead of being graded. */
+const CALL_HOT_SEL="[data-speed],[data-whl],[data-hlm],.wbtn,[data-midplan],[data-midsub],[data-midact],#wleave,#wtactics";
+const CALL_HOT_MS=PLAN_ARM_MS;        // as long as a plan change has to make its own second tap
+const CALL_ARM_FLOOR=250;             // and the same floor, so one quick double tap of the same reach cannot confirm
+function callHotZones(){ const out=[]; try{ if(!document.querySelectorAll)return out;
+  document.querySelectorAll(CALL_HOT_SEL).forEach(e=>{ if(!e.getBoundingClientRect)return; const r=e.getBoundingClientRect();
+    /* only what the window shows: a thumb cannot be on its way to a pixel that is off screen, and counting those made
+       the first version of the probe report ten collisions a player could never have made */
+    if(r.width&&r.height&&r.bottom>0&&r.top<(window.innerHeight||0))out.push([r.left,r.top,r.right,r.bottom]) }) }catch(e){}
+  return out }
+function callInHot(x,y){ const h=live&&live.ask&&live.ask.hot; if(!h||x==null||y==null)return false;
+  for(let i=0;i<h.length;i++){ const z=h[i]; if(x>=z[0]&&x<=z[2]&&y>=z[1]&&y<=z[3])return true } return false }
+/* armed in place, with no re-render: redrawing would move the page under the thumb once more, which is the fault itself */
+function callArmInPlace(b,lab){ if(b.dataset.callarm)return;
+  const was=b.innerHTML, al=b.getAttribute&&b.getAttribute("aria-label");
+  b.dataset.callarm=String(Date.now()); b.innerHTML="Tap again: "+esc(lab); b.classList.add("armed");
+  if(al)b.setAttribute("aria-label","Tap again: "+lab);
+  setTimeout(()=>{ if(b.dataset.callarm){ delete b.dataset.callarm; b.innerHTML=was; b.classList.remove("armed");
+    if(al)b.setAttribute("aria-label",al) } },12000) }
+function callNeedsSecond(b,ev){
+  if(!live||!live.ask||!b||!b.dataset)return false;
+  const t=Date.now();
+  if(b.dataset.callarm){ if(t-(+b.dataset.callarm||0)<CALL_ARM_FLOOR)return true; delete b.dataset.callarm; return false }
+  if(t-(live.ask.at||0)>CALL_HOT_MS)return false;          // the reach is over; this is the player reading the card
+  const x=ev&&ev.clientX!=null?ev.clientX:null, y=ev&&ev.clientY!=null?ev.clientY:null;
+  if(x==null||y==null||(!x&&!y))return false;              // a keyboard answer, or a scripted click with no point
+  if(!callInHot(x,y))return false;
+  const o=((live.ask.dp&&live.ask.dp.opts)||[]).filter(q=>String(q[0])===String(b.dataset.call))[0];
+  callArmInPlace(b,o?String(o[1]):"this call"); return true }
 // round 108: a sport's extra live instructions (soccer: all-out attack, park the bus), engine 22
 function liveExtra(){ return typeof LIVE_EXTRA!=="undefined"&&(typeof ENGINE_V==="undefined"||ENGINE_V>=22)?LIVE_EXTRA:{} }
 function livePlanOk(p){ return !!(PLANS[p]||liveExtra()[p]) }
@@ -4120,7 +4159,9 @@ function render0(){
     if(live.ask){
       // a call ignores taps for 0.7 s after it appears: at Very fast the 25' call came up under a tap meant for the
       // game, took it as an answer, and graded a call the player never made (Grokbot, soccer: five matches)
-      document.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>{ if(live&&live.ask&&Date.now()-(live.ask.at||0)<700)return; answerLive(b.dataset.call) });
+      document.querySelectorAll("[data-call]").forEach(b=>b.onclick=ev=>{ if(live&&live.ask&&Date.now()-(live.ask.at||0)<700)return;
+        if(callNeedsSecond(b,ev))return;   // it landed where a control was: a second tap, not a graded call
+        answerLive(b.dataset.call) });
       // on a phone the answers can sit below the evidence: a pinned button says how many and jumps to them,
       // and goes once they're on screen (Grokbot: decision buttons below the fold at 390px)
       const co=document.querySelector(".callopts");
