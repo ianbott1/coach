@@ -674,6 +674,27 @@ unreachable from any live build, so nothing a tester is playing moved.
   MATCH the same hashes (d7f8dd2a889602a5, 43833ecc64543ce7), which proves the gating at the fingerprint level,
   since the screens are part of it. cfb-portal still reads 59.7% and MATCH 10053 checks. Round 120's per-man odds
   on the line below were always truthful, since they are computed.
+- Overnight into Dec 5, five more Tier 1 items, each measured against the published build before and after. One
+  number before the game (one-number.js, 102 of 112 fail published); a suspension is not an injury (susp-row.js,
+  8 of 15); a postseason promises only the games it can give (bowl-gate.js, 11 of 29); every played game opens its
+  own page (game-page.js, 818 of 828); the objective card keeps up (objective-card.js, 5 of 13). All five tests are
+  registered in the fast tier. Hockey's goldens moved and were re-recorded (fast b3dbc27e1f66823d to
+  17d646b5a16fc331, full 16749474a76f76fe to 610ce4139baa6cee); the other six fast goldens MATCH untouched.
+- The game page's lookup, which is the largest of the five: SEA.weeks is the regular season's own record and no
+  postseason writes to it. Each sport keeps its postseason in SEA.rounds, college football its bowls as well, both
+  colleges their conference titles (ctGames, titles), so a lookup that searched weeks alone could not find a single
+  one of the 739 postseason games the seven sports play. Resolved at read time rather than by stamping a step on
+  each game when it is played: a stamp would miss every save made on the published build, and `post` is a
+  fingerprinted field that has to stay identical on engines 41 to 44. A best-of-seven plays the same two teams in
+  the same building up to four times, so the button's key now carries the series and the game number where the game
+  has them, and keeps its four fields everywhere else, which is why no regular-season screen moved.
+- Two Tier 1 items were measured and deliberately not built, because each turns on a design decision: the picker's
+  billing against the board's objective (they disagree in all seven sports; the objective is right by design since
+  round 25 put it on the roster's expected wins, and the billing has only the pre-season rank to go on), and the
+  power rank's volatility (the pro rankings are already quiet, hockey's worst single move all season is 7 with no
+  move of 8 or more anywhere; what does reproduce is a defeat leaving a team better ranked about one time in ten,
+  and the rank moving eight to ten places across a summer with no games played). Both are written up with their
+  numbers in docs/FEEDBACK-2026-12-04.md as questions 9 and 10. tools/measure/power-rank.js is the measurement.
 
 
 - Tier 1, the board's verdict contradicting itself (Muse, round 136): a real fault found and fixed, but not the whole

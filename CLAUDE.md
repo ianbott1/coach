@@ -62,6 +62,24 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
 - Re-record a sport's goldens (`--write --note "why behaviour changed"`, fast and full) only after its change is
   measured and meant.
 
+## Traps when writing a test (each one cost real time)
+- A group that might not reach its case must FAIL, not pass. Round 137's first bowl-gate had an `else ok(true)` for
+  the case it could not construct; it reported MATCH 16 while three of its claims had never run, and the check count
+  (`field drawn 2` where three were written) was the only sign. Count the checks per group, print the counts, and
+  exit non-zero if a group is empty, the way goals.js and bowl-gate.js do now.
+- A record set after the fact is not the season that was played. The bowl pool is built by `_select` from the real
+  record, so a team whose wins are set with `SEA.rec[my]=[6,6]` after selection is in no pool and every assertion
+  about its bowl passes vacuously. Play a team that really earns the state (Duke at 2 stars finishes 6-6, in the
+  pool and outside the twelve-team field; Purdue at 3 stars finishes 5-7, in no pool).
+- `flash` carries only `{type,step,cup}` in the postseason: no `g`. A test that reads `flash.g` there judges nothing
+  and says so only in its counts. Find the game the way the screen does, from `SEA.series` or the round's container.
+- Seed 0 throws "could not fit the baseball schedule" for every baseball team; 1, 5 and 123456 are fine. It is not
+  reachable from the UI (the seed box does `parseInt(v,10)||123456`, and every seed the box can produce was measured
+  working in all seven), so it is a test-time hazard only: never seed a baseball dynasty with 0.
+- `node test/run-all.js --fast --list` is not a listing. There is no `--list`, so it starts the whole two-hour tier.
+- `SCREENS=<dir>` on golden.js writes nothing if the directory does not exist: make it first, or the grep that
+  follows reads an empty folder and looks like a clean result.
+
 ## Build and check
 - `python3 build.py <lg>` (lg: nfl, cfb, nba, ncaab, nhl, epl, mlb). No argument builds **cfb only**, not all
   seven: this note said otherwise until round 137, and a measurement ran against a stale page because of it.
