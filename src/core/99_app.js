@@ -2395,7 +2395,15 @@ function teamCardHTML(my,rk,co){
       const left=SEA.sched.filter(g=>g.week>=SEA.step&&(g.home===my||g.away===my)).length;
       // only where play-off games count in the record (college); the pros count the regular season, so "it will take
       // a postseason run" promised wins that never arrive (Instinct, round 16: "6 to go" after a series win)
-      const postMax=LEAGUE.postRecord?LEAGUE.post.phases.filter(p=>p!=="selection").length:0;
+      /* round 137: the postseason games THIS team can still play, not every phase the league has. During the step
+         before the field is drawn every team counted as selectable, so a 5-7 college team with no games left was told
+         its eight-win target "will take a postseason run" (Muse), and so was a 3-9 one. A league that declares
+         nothing keeps the old count, so only college football changes. */
+      const postMax=(()=>{ if(!LEAGUE.postRecord)return 0;
+        const all=LEAGUE.post.phases.filter(p=>p!=="selection").length, P=LEAGUE.post;
+        if(P.minWins!=null&&w+left<P.minWins)return 0;                                                    // cannot be selected at all
+        if(P.bowlMax!=null&&SEA.field&&SEA.field.length&&SEA.field.indexOf(my)<0)return P.bowlMax;        // selected, but not into the bracket
+        return all })();
       const need=Math.max(0,e.w-w);
       // after the regular season, only a team still playing can add wins (it said "it will take a
       // postseason run" to a 36-46 team that had missed the playoffs)
@@ -2419,7 +2427,11 @@ function teamCardHTML(my,rk,co){
               return c?`${e.w} wins reached. ${esc(c)}`:SEA.phase==="done"?`${e.w} wins reached. ${esc(e.l)}`:`${e.w} wins reached. Still to do: ${esc(e.l)}` })()   // "WIN A SERIES · Target of 47 wins already met" read as done (Grokbot)
           :need>left+postMax||!alive?(SEA.phase==="week"?`${e.w} wins is out of reach now.`:`Target of ${e.w} wins missed: ${w} this season.`)   // after the season it's a result, not a forecast (Grokbot)
           // plainly: the target, then what's left of it ("46 more wins from the 47 expected" read oddly: Grokbot, Ian)
-          :need>left?`${lead}${e.w} wins, ${need} to go: it will take a postseason run.`
+          /* round 137: and a run is a run only if there is more than one game in it. A 6-6 college team one win short
+             of its target has exactly one bowl, and the line read "1 to go: it will take a postseason run", which
+             promises a bracket it was never in (measured in test/bowl-gate.js on a real 6-6 bowl team, not a set
+             record). Where the whole postseason is one game, the line names that game. */
+          :need>left?`${lead}${e.w} wins, ${need} to go: it will take ${(need-left)===1&&postMax===1?`a ${(LEAGUE.post&&LEAGUE.post.oneGame)||"postseason"} win`:"a postseason run"}.`
           :`${lead}${e.w} wins, ${need} to go.`}</span></div>`})()}
     </div>`;
   return h;

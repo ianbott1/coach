@@ -4,6 +4,12 @@
    every later step to the phase named here. */
 LEAGUE.post={
   phases:["titles","selection","bowls","r1","qf","sf","final"],
+  /* round 137 (Muse: "at 5-7 the page still said the bowl target will take a postseason run"): what this postseason
+     can actually add to a team's record. A bowl needs six wins (the pool at _bowls below, and 97_views:292), so a
+     team that cannot reach six cannot play a postseason game at all; and a team that is selected but not into the
+     twelve-team bracket plays exactly one bowl, not a run through it. Measured at 5-7, 0 games left: the card said
+     "Target: 8 wins, 3 to go: it will take a postseason run", and so did 3-9. */
+  minWins:6, bowlMax:1, oneGame:"bowl",
   run:{titles:"_titles",selection:"_select",bowls:"_bowls",
        r1:"_r1",qf:"_qf",sf:"_sf",final:"_final"},
   init(sea){
