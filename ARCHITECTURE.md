@@ -734,6 +734,16 @@ unreachable from any live build, so nothing a tester is playing moved.
   And the buttons rendered past the weeks record are cfb 1, nfl 3, nba 4 and nhl 12, with ncaab, epl and mlb at 0,
   so in those three the postseason button itself is covered only by keys the test builds; the lookup is proved for
   all 739 games either way.
+- Old careers, engines 41 to 44 against the published build, on the overnight build (tools/fp-dump.sh both ways then
+  fp-compare.py, 28 of 28 files a side and none empty): `screens` and nothing else, in baseball-coach-pro,
+  basketball-coach-pro and hockey-coach-pro on all four engines and in football-coach on 43 and 44. games, post,
+  champion, rec, poll, heis, history and universe are identical in all 28 pairs. Same shape of result as round 136.
+- Looked for and not found: gameLine (the card itself, round 136) and scheduleHTML (the score button) write a
+  four-field key with no series, so a key for game 4 of a best-of-seven could open game 2. Measured on every key the
+  screens write in all seven games (tools/measure is not needed; the probe is in the scratchpad): not one is
+  ambiguous, because every such key's step holds that game in SEA.weeks and the lookup reads the weeks entry first.
+  The first run of that probe said AMBIGUOUS in pro basketball and hockey, which was the probe forgetting the weeks
+  entry, not the game.
 - Still measured but not built: the Edmonton billing and the power-rank items (questions 9 and 10), and the injured
   starter (question 12).
 - Fast tier on the overnight build (WORKERS=4 BROWSERS=2): 132 of 137 passed, 3961s. All five failures are the five
