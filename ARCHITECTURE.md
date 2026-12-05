@@ -755,7 +755,8 @@ unreachable from any live build, so nothing a tester is playing moved.
   recording because it prints nothing wrong: 24 of 24 drives kept their plays, sumBad 0, score never down, box 42
   figures 0 differ. The failing term is `cr.conv>=1`, which only the Clemson row asks for (it is the goAll row, the
   one that answers every card with "go"): that game finished 20-0 with 0 calls shown at all, so no drive could carry
-  on after a call. A premise the seed did not produce, not a product fault, and identical on the published build.
+  on after a call. A premise the seed did not produce. Rerun alone on the published build as well: the two logs are
+  byte-identical, the Clemson line included, so nothing in this round touches it.
 
 
 - Tier 1, the board's verdict contradicting itself (Muse, round 136): a real fault found and fixed, but not the whole
