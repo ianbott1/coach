@@ -130,6 +130,14 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
 - Before relabelling a button, measure what pressing it does. In a shared seat a press by a coach who is not last
   leaves `SEA.step` where it was; only the last coach's press moves the calendar. Naming that coach's next game,
   which is what the solo branch does, would have described a jump that never happens.
+- `SCREENS=dir` names its files `<team>#<seed>-<year>.txt`, with no league in the name, and two leagues share a
+  first case: pro basketball and hockey both open on Boston. Dumping both into one directory silently leaves one
+  league's screens unread, and the diff looks complete. One directory per league, or the comparison is a third
+  shorter than it appears.
+- A screens diff against the published build answers the wrong question on a branch with commits in it. Mine showed
+  an injury line changing from "out 119 more game days" to "out for the season", which belongs to an earlier commit
+  and not to the change in hand. Diff against `git archive HEAD`, built into its own directory: the golden was
+  recorded on the branch, so the branch head is what the move is measured from.
 
 ## Build and check
 - `python3 build.py <lg>` (lg: nfl, cfb, nba, ncaab, nhl, epl, mlb). No argument builds **cfb only**, not all

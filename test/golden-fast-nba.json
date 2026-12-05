@@ -1,5 +1,5 @@
 {
- "fp": "23a22c6474bbeffc",
+ "fp": "6590e6d257621eb8",
  "log": [
   {
    "fp": "4b280136fbac3641",
@@ -255,6 +255,11 @@
    "fp": "23a22c6474bbeffc",
    "from": "1072179a13d097d4",
    "note": "round 137 Tier 1: the injury line reads \"out for the season\" wherever an absence runs past the season's end, the objective sentence names the target itself rather than a stretch figure, and the board names no result while the field is undrawn. Screens only: universe, games, post, champion, rec, poll and history identical to the published build at engines 41 to 44"
+  },
+  {
+   "fp": "6590e6d257621eb8",
+   "from": "23a22c6474bbeffc",
+   "note": "round 137: a daily league slate draws one dated row for a run of days the club does not play, and names baseball four cleared days the All-Star break; pro basketball stops drawing week-numbered \"No game today\" rows, five of them past its last game. Markup only: of the golden fields only screens differs, and the screen text differs only in those rows (measured against 1fe9a9d, mlb 216 lines, nba 145, nhl 36)."
   }
  ],
  "result": {
@@ -269,7 +274,7 @@
     "heis": "518d1b18f940a574",
     "history": "60e1b716d1343705",
     "universe": "f509f9ab6bd99ac9",
-    "screens": "668536e7d8314548"
+    "screens": "2d9480015b0011f5"
    }
   ]
  }

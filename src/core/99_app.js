@@ -2886,6 +2886,17 @@ function nextUpHTML(my,rk){
 /* Whole slate: results where played, fixtures where not. */
 function scheduleHTML(team,compact){
   const rows=[];
+  // a daily league's run of days this club does not play, and how many of them nobody in the league plays
+  let gapFrom=null, gapDead=0;
+  const flushGap=w=>{
+    const from=gapFrom, to=w-1, n=w-from, dead=gapDead; gapFrom=null; gapDead=0;
+    if(!dead&&!LEAGUE.showRest)return;                 // hockey's own rest days: the rhythm, not a skipped date
+    const lab=dead>=3?"All-Star break":dead>=n?"No games across the league"
+      :n===1?"Off day":`${n} days off`;
+    const when=n===1?(LEAGUE.dates[from]||""):`${LEAGUE.dates[from]||""} to ${LEAGUE.dates[to]||""}`;
+    rows.push(`<div class="srow byerow"><span class="spos">&ndash;</span>
+      <span class="steam">${esc(lab)}</span><span class="sconf byelbl">${esc(when)}</span></div>`);
+  };
   for(let w=0;w<LEAGUE.weeks;w++){
     const W=SEA.weeks[w];
     const played=!!W;
@@ -2893,7 +2904,26 @@ function scheduleHTML(team,compact){
     const all=(played?W.games:SEA.sched.filter(x=>x.week===w)).filter(x=>x.home===team||x.away===team)
       .sort((x,y)=>(x.cup?1:0)-(y.cup?1:0));
     const label=`Wk ${w+1}`;
-    if(!all.length&&LEAGUE.skipIdle)continue;           // a day off in a daily league is no row
+    /* round 137 (Muse, baseball: "the schedule silently skips dates (Apr 11, Jul 6-11, Sep 5-6) with no off-day or
+       All-Star break label"). A daily league's slate lists only the club's own games, so the dates jump and nothing
+       says why. Measured: baseball's 162 fixtures are broken by 15 gaps of 24 days (10 of one day, 3 of two, 2 of
+       four), one of which is the four days packSeries keeps clear across the league in the middle of the season.
+       A row for every gap is right there and wrong in hockey, where 84 fixtures are broken by 63 gaps of 108 days:
+       a game every second or third day is the rhythm, not a skipped date, and 63 extra rows would nearly double the
+       list. So a gap gets a row when it holds days nobody in the league plays, which is what Muse asked to see
+       named, and otherwise only where the league plays most days and a missing date is conspicuous
+       (LEAGUE.showRest, the two that play more than six days in seven). The run is collapsed into one row, not one
+       per day, and only between two games of the club's, so the empty days a season is padded out with never draw
+       one.
+       This is keyed on LEAGUE.daily and not LEAGUE.skipIdle, which pro basketball does not set, because that league
+       was falling through to the bye row below and printing "No game today" against a week number ("Wk 44") in a
+       league where a step is a date, five of those eight rows for days after its last game. */
+    if(!all.length&&LEAGUE.daily){
+      if(gapFrom==null)gapFrom=w;
+      if(!(played?W.games.length:SEA.sched.some(x=>x.week===w)))gapDead++;
+      continue;
+    }
+    if(gapFrom!=null)flushGap(w);
     if(!all.length){rows.push(`<div class="srow byerow"><span class="spos">&ndash;</span>
       <span class="steam">${esc(LEAGUE.text.bye||"Bye week")}</span><span class="sconf byelbl">${label}</span></div>`);continue}
     all.forEach(g=>{

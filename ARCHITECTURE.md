@@ -809,6 +809,23 @@ unreachable from any live build, so nothing a tester is playing moved.
   "then Pass it over to coach it yourself". test/hotseat-day.js is in the fast tier; on the published build it fails
   39 of 39 label checks while every outcome check in it passes, which is what pins the behaviour. The probe is
   tools/measure/hotseat-day.js.
+- Tier 1, a daily league's slate skipping dates (Muse, baseball: "silently skips dates (Apr 11, Jul 6-11, Sep 5-6)
+  with no off-day or All-Star break label"). scheduleHTML walks every step and drops the ones the club does not play,
+  so in a league whose step is a calendar day the dates jump and nothing accounts for them. Measured: baseball's 162
+  fixtures are broken by 15 gaps totalling 24 days (10 of one day, three of two, two of four), three of those gaps
+  holding days nobody in the league plays, one of which is the four-day All-Star break packSeries lays in at
+  round(DAYS*0.56). The obvious fix, a row per gap, was measured before it was written and is wrong in hockey: 84
+  fixtures broken by 63 gaps of 108 days, where a game every second or third day is the rhythm and not a skipped
+  date, so it would have added 63 rows to 84. The rule instead is LEAGUE.showRest, set on the two leagues that play
+  more than six days in seven (baseball 162 of 186, pro basketball 82 of 90): there every gap draws one dated row,
+  collapsed over the run; elsewhere a gap draws one only when it holds a day nobody in the league plays. A run of
+  three or more such days is named the All-Star break. A gap exists only between two of the club's games, so the
+  empty days a season is padded out with draw nothing. Rows drawn: baseball 15, pro basketball 3, hockey 2.
+  The branch is keyed on LEAGUE.daily, not LEAGUE.skipIdle, because pro basketball sets the first and not the second
+  and so was falling through to the week-numbered bye row below: eight rows reading "No game today" against "Wk 44"
+  in a league whose step is a date, five of them for days after the club's last game. That was not in any report and
+  the test holds it: groups dated and trailing fail 8 of 8 each on the published build. test/slate-gaps.js is in the
+  fast tier (published build MISMATCH 18, changed build MATCH). The probe is tools/measure/mlb-gaps.js.
 
 - Tier 1, call cards over the controls at 390px (Grokbot, round 18: "Call cards land on top of the speed and
   Highlights controls, and the misclick is graded as a real call"). Two separate faults under one report, and the

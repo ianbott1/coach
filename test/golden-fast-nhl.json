@@ -1,5 +1,5 @@
 {
- "fp": "17d646b5a16fc331",
+ "fp": "47fb9957fef93dbd",
  "log": [
   {
    "fp": "8dd825c749242721",
@@ -295,6 +295,11 @@
    "fp": "17d646b5a16fc331",
    "from": "b3dbc27e1f66823d",
    "note": "Round 137: hockey's objective card now writes its playoff clause (LEAGUE.goals.clauseLine), which hockey was the one league never to write, so its October words stood unchanged through the playoffs (Instinct: still Make the playoffs and win a round after two rounds won). The screens move only there: 37 wins of the 45 asked. gains Missed the playoffs. Proved to be the only cause by building hockey with the clause line off, which returns the fast fingerprint to b3dbc27e1f66823d exactly."
+  },
+  {
+   "fp": "47fb9957fef93dbd",
+   "from": "17d646b5a16fc331",
+   "note": "round 137: a daily league slate draws one dated row for a run of days the club does not play, and names baseball four cleared days the All-Star break; pro basketball stops drawing week-numbered \"No game today\" rows, five of them past its last game. Markup only: of the golden fields only screens differs, and the screen text differs only in those rows (measured against 1fe9a9d, mlb 216 lines, nba 145, nhl 36)."
   }
  ],
  "result": {
@@ -309,7 +314,7 @@
     "heis": "3dc0750b4ab31def",
     "history": "ee8938dd59e441d6",
     "universe": "24c3a683c84cad22",
-    "screens": "c99d6837da0a0a6e"
+    "screens": "f0892adda3f2f92e"
    }
   ]
  }

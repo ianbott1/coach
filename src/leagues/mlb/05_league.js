@@ -39,6 +39,9 @@ const LEAGUE={
   },
   weeks:186,                                 // every calendar day, March 26 to September 27 (162 games each)
   skipIdle:true,
+  // a club plays 162 of 186 days, so a date missing from its slate needs a row saying why (Muse, round 137): the
+  // other daily leagues play every second or third day, where a gap is the rhythm and not a skipped date
+  showRest:true,
   dates:MLB_DATES,
   classes:[],
   classTag:c=>"Age "+c,

@@ -60,6 +60,8 @@ const LEAGUE={
   schedule:{games:82},
   stepLabel:w=>`Day ${w+1}`,                  // a calendar day, not your game number
   daily:true,                                 // a step is a day: Scores is headed by the date
+  // 82 games in 90 dates, so a date missing from a club's slate needs a row saying why (round 137)
+  showRest:true,
   myGameLabel:n=>`Game ${n}`,                  // the hero names your game, not the calendar day
   bigTop:5,                                   // a big game in an 82-game season: a top-five side
   rankTop:10,                                 // a number on the ten best, not twenty-five of thirty
