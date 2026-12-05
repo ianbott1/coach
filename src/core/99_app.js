@@ -1580,11 +1580,19 @@ function gpLineScore(g){ const D=g.drives||[]; if(!D.length)return "";
   return `<table class="gpline"><tr><th></th>${cols.map(c=>`<th>${c}</th>`).join("")}<th>T</th></tr>${row(g.away,A,g.ap)}${row(g.home,H,g.hp)}</table>` }
 function gpWinChart(g,w){ const D=g.drives||[]; if(!D.length||typeof liveChance!=="function")return "";
   let pre; try{ pre=LEAGUE.wdl?withPlan("balanced",()=>LEAGUE.wdl(g.home,g.away,true,!!g.neutral)):[withPlan("balanced",()=>winProb(g.home,g.away,true,!!g.neutral)),0] }catch(e){ return "" }
-  const kept=S.planPre&&S.planPre[planPreKey(w,g.cup?1:0)];   // your game: the chance the card showed before it
-  if(kept&&kept.c!=null&&(g.home===S.myTeam||g.away===S.myTeam)){ const c=kept.c/100; pre=[g.home===S.myTeam?c:1-c,0] }
-  const sig=LIVE_SIG[LEAGUE.id]||10, pts=[[0,pre[0]+(pre[1]||0)/2]];
+  /* round 137: the chart used the plan's own chance as the prior behind every point, so its "start N%" contradicted
+     both the card and the live bar's "before the game" figure. The bar already does this right (94_staffplan.js:425):
+     the prior moves from the card's figure at kickoff to the plan's as the game is played, so the first reading gives
+     nothing away and the late points, where the prior counts, are the plan's. The chart now blends the same way, so
+     all four surfaces agree. A game that is not yours has one prior and is drawn exactly as before. */
+  const kept=S.planPre&&S.planPre[planPreKey(w,g.cup?1:0)];
+  let pre0=pre;
+  if(kept&&kept.c!=null&&(g.home===S.myTeam||g.away===S.myTeam)){ const mine=g.home===S.myTeam, c=kept.c/100, k=planCardPct(kept)/100;
+    pre=[mine?c:1-c,0]; pre0=[mine?k:1-k,0] }
+  const blend=t=>{ const q=Math.max(0,Math.min(1,t)); return pre0.map((x,i)=>q*x+(1-q)*(pre[i]!=null?pre[i]:x)) };
+  const sig=LIVE_SIG[LEAGUE.id]||10, pts=[[0,pre0[0]+(pre0[1]||0)/2]];
   D.forEach((d,i)=>{ const sc=liveScore(d); if(sc[0]==null)return; const tau=liveTau(d), poss=d.q!==undefined?(d.home?1:-1):0;
-    const c=i===D.length-1?(g.hp>g.ap?1:g.hp<g.ap?0:0.5):liveChance(sc[0]-sc[1],tau,pre,sig,poss); const p=Array.isArray(c)?c[0]+(c[1]||0)/2:c;
+    const c=i===D.length-1?(g.hp>g.ap?1:g.hp<g.ap?0:0.5):liveChance(sc[0]-sc[1],tau,blend(tau),sig,poss); const p=Array.isArray(c)?c[0]+(c[1]||0)/2:c;
     pts.push([Math.min(1,1-tau),p]) });
   const W=600,Hh=150,x=t=>(t*W).toFixed(1),y=p=>((1-p)*Hh).toFixed(1), path=pts.map((q,i)=>(i?"L":"M")+x(q[0])+","+y(q[1])).join(" ");
   return `<div class="gpwin"><div class="gpwinlab"><span>${esc(g.home)}</span><span>win chance through the game</span></div>
@@ -2604,15 +2612,27 @@ function planPreKeep(step,half,ug){ if(!PLANLINE_ON||!planAmpV()||typeof PLAN_LE
   let q=null; try{ q=planPreNow(ug) }catch(e){ q=null } if(!q)return;
   const K=S.planPre=S.planPre||{}, y=SEA.year+":"; Object.keys(K).forEach(k=>{ if(k.indexOf(y)!==0)delete K[k] });   // this season only
   K[planPreKey(step,half)]=q }
+/* round 137 (Grokbot, every game on a non-balanced plan): this line used to quote the plan's own chance as "N% to
+   win, before the game" beside a card that showed the chance before any plan, because oddsHTML takes its figure under
+   planFree so the card cannot move as the player clicks plans (round 110's rule, and the flat card stays). Two
+   answers to one question, both labelled "before the game", 40 of 40 games measured. The line now says what the plan
+   was worth in words, which is what the design rule asks for anyway ("describe effects in words; live win
+   probability is the agreed exception", and the card and the live bar are that exception). The margin is in points of
+   win chance; it ran 2 to 17 over the measured games, median 8. */
+function planMag(v){ const a=Math.abs(+v||0);
+  return a>=12?"by a long way":a>=7?"by a lot":a>=4?"by a fair bit":a>=2?"by a little":"by a shade" }
+/* the figure the card showed, out of a kept planPre: the plan's chance less what the plan was worth. Old saves carry
+   no separate field for it, and c-v is exactly R(P.balanced), so it is derived rather than stored. */
+function planCardPct(q){ return q&&q.c!=null?q.c-(q.v||0):null }
 function planLineHTML(step,half){ if(!PLANLINE_ON||step===undefined||step===null||!S.planPre)return "";
   const q=S.planPre[planPreKey(step,half)]; if(!q||!PLANS[q.p]||planFor(step,half)!==q.p)return "";   // simmed ahead on your assistant's plan: no line
-  const sg=v=>(v>0?"+":v<0?"&minus;":"")+Math.abs(v), nm=k=>esc(livePlanLabel(k)), jw=w=>/^as /.test(w)?" "+w:": "+w;
+  const nm=k=>esc(livePlanLabel(k)), jw=w=>/^as /.test(w)?" "+w:": "+w;
   let t;
-  if(q.p==="balanced")t=q.vb>=2?`You started on <b>${nm("balanced")}</b>. <b>${nm(q.b)}</b> would have added <b>${q.vb}</b> before the game${jw(q.wb)}.`
+  if(q.p==="balanced")t=q.vb>=2?`You started on <b>${nm("balanced")}</b>. <b>${nm(q.b)}</b> would have been the stronger plan before the game, <b>${planMag(q.vb)}</b>${jw(q.wb)}.`
     :`You started on <b>${nm("balanced")}</b>, and neither other plan added anything tonight.`;
-  else if(q.v===0)t=`You started on <b>${nm(q.p)}</b>: no better than <b>${nm("balanced")}</b> before the game.`+(q.b!==q.p&&q.vb>0?` <b>${nm(q.b)}</b> would have added ${q.vb}${jw(q.wb)}.`:"");
-  else { t=`You started on <b>${nm(q.p)}</b>: <b>${sg(q.v)}</b> before the game (${q.c}% to win, against ${q.c-q.v}% on ${nm("balanced")}), ${q.w}.`;
-    if(q.v<0&&q.b!==q.p&&q.vb>0)t+=` <b>${nm(q.b)}</b> would have been ${sg(q.vb)}.`; else if(q.v<0)t+=` <b>${nm("balanced")}</b> was the better plan.` }
+  else if(q.v===0)t=`You started on <b>${nm(q.p)}</b>: no better than <b>${nm("balanced")}</b> before the game.`+(q.b!==q.p&&q.vb>0?` <b>${nm(q.b)}</b> would have been stronger, <b>${planMag(q.vb)}</b>${jw(q.wb)}.`:"");
+  else { t=`You started on <b>${nm(q.p)}</b>, the <b>${q.v>0?"stronger":"weaker"}</b> plan before the game, <b>${planMag(q.v)}</b>, ${q.w}.`;
+    if(q.v<0&&q.b!==q.p&&q.vb>0)t+=` <b>${nm(q.b)}</b> would have been the stronger one, ${planMag(q.vb)}.`; else if(q.v<0)t+=` <b>${nm("balanced")}</b> was the better plan.` }
   const mid=(S.planMid&&S.planMid[callKey(step)+(half?"#1":"")])||[], mine=mid.filter(x=>x&&livePlanOk(x[2]));
   if(mine.length)t+=` You changed to <b>${nm(mine[mine.length-1][2])}</b> during the game.`;
   return `<div class="planpost">${t}</div>` }

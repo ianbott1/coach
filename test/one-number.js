@@ -26,30 +26,46 @@ const cardPct=h=>{ const m=String(h||'').match(/class="opct">([\s\S]*?)<\/span>/
 const postLine=h=>{ const m=String(h||'').match(/class="planpost">([\s\S]*?)<\/div>/); if(!m)return null;
   const t=txt(m[1]); return {t, pct:(t.match(/\d+(?=%)/g)||[]).map(Number)} };
 
-let bad=0, checks=0, seen=0, lines=[];
-const ok=(c,m)=>{checks++; if(!c){bad++; if(bad<=10)console.log('  FAIL '+m)}};
+let bad=0, seen=0, lines=[]; const ran={post:0,chart:0};
+const ok=(k,c,m)=>{ran[k]++; if(!c){bad++; if(bad<=10)console.log('  FAIL '+m)}};
+/* the chart's start, out of the rendered game page: "start N% <team>" */
+const chartPct=h=>{ const m=String(h||'').match(/start (\d+)%/); return m?+m[1]:null };
+
 for(const [page,lg] of PAGES){
   const A=load({file:path.join(DIST,page),
-    expose:['S','SEA','NAMES','newDynasty','doAdvance','live','liveTick','answerLive','myTeamView','heroResult','plan','flash','render','__nodes'],
+    expose:['S','SEA','NAMES','newDynasty','doAdvance','live','liveTick','answerLive','myTeamView','heroResult','plan','flash','gpWinChart'],
     settable:['plan']});
   A.newDynasty(A.NAMES[0],7,'T');
-  let g=0, got=0;
-  while(A.SEA.phase==='week'&&g++<30&&got<6){
+  let g=0, got=0, post=0;
+  /* played past the regular season where the sport has a postseason, because Grokbot's third value came from a
+     play-off (card 17, live bar 20, postgame 31) and the cup and postseason cards are a different call site */
+  while(A.SEA.phase!=='summer'&&A.SEA.phase!=='done'&&g++<60&&got<8){
     /* a plan that is not balanced, alternated so a sport suited to one still gets the other */
     A.plan=g%2?'aggressive':'safe';
     const card=cardPct(A.myTeamView());
     A.doAdvance(); let n=0; while(A.live&&!A.live.done&&n++<900){A.live.ask?A.answerLive(A.live.ask.dp.opts[0][0]):A.liveTick()}
-    const post=postLine(A.heroResult());
-    if(card==null||!post)continue;
+    const pl=postLine(A.heroResult());
+    if(card==null||!pl)continue;
     got++; seen++;
-    if(!post.pct.length)continue;   /* nothing quoted: nothing to contradict */
-    const off=post.pct.filter(p=>p!==card);
-    ok(off.length===0, `${lg} game ${g}: the card says ${card}%, the postgame quotes ${post.pct.join('% and ')}% ("${post.t.slice(0,110)}")`);
-    if(off.length&&lines.length<7)lines.push(`${lg} ${card} against ${off.join(' and ')}`);
+    /* every game read is judged, whether or not it quotes anything: a test that only checks the games with a number
+       in them passes on nothing the moment the number goes (round 137, the goals.js lesson) */
+    const sgn=pl.t.match(/[+-]\s?\d+|\b(?:added|been)\s+\d+/);
+    ok('post', !pl.pct.length && !sgn,
+      `${lg} game ${g}: the card says ${card}%, the postgame says "${pl.t.slice(0,118)}"`);
+    if((pl.pct.length||sgn)&&lines.length<7)lines.push(`${lg} ${card} against ${(pl.pct.join(' and ')||sgn[0])}`);
+    /* the chart's start, drawn off the same kept figure, must be the card's number too */
+    const st=A.flash&&A.flash.step, W=st!=null&&A.SEA.weeks?A.SEA.weeks[st]:null;
+    const gm=W&&W.games?W.games.find(x=>(x.home===A.S.myTeam||x.away===A.S.myTeam)&&(x.drives||[]).length):null;
+    if(gm){ const cp=chartPct(A.gpWinChart(gm,st));
+      if(cp!=null){ const home=gm.home===A.S.myTeam, want=home?card:100-card;
+        ok('chart', Math.abs(cp-want)<=1, `${lg} game ${g}: the card says ${card}% for ${A.S.myTeam}, the chart starts at ${cp}% ${gm.home} (wanted ${want})`) } }
+    post++;
   }
-  console.log(`  ${lg.padEnd(6)} ${got} games read on a non-balanced plan`);
+  console.log(`  ${lg.padEnd(6)} ${got} games on a non-balanced plan`);
 }
-if(seen<14){console.log(`MISMATCH only ${seen} games could be read: the card or the postgame line did not render`);process.exit(1)}
-console.log(bad?`MISMATCH ${bad} of ${checks} games quote a second number before the game (${lines.join(' | ')})`
-  :`MATCH ${checks} games across ${PAGES.length} sports: one number before the game, on a non-balanced plan`);
+const counts=`postgame ${ran.post}, chart ${ran.chart}`;
+if(seen<14){console.log(`MISMATCH only ${seen} games could be read (${counts}): the card or the postgame line did not render`);process.exit(1)}
+for(const k of ['post','chart'])if(!ran[k]){console.log(`MISMATCH the ${k} check never ran (${counts}): the screen it reads has moved`);process.exit(1)}
+console.log(bad?`MISMATCH ${bad} of ${ran.post+ran.chart} checks quote a second number before the game (${counts}) (${lines.join(' | ')})`
+  :`MATCH ${ran.post+ran.chart} checks across ${PAGES.length} sports (${counts}): one number before the game`);
 process.exit(bad?1:0);
