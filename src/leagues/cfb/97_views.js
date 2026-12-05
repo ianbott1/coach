@@ -98,9 +98,12 @@ function bracketView(){
       return h+o;
     }
     const mine=SEA.bowls.find(g=>g.home===my||g.away===my);
-    if(mine){h+=`<div class="grouphead">Your bowl</div>`+gameLine(mine,true)}
+    /* round 137: a played card opens its page only where gameLine is handed a step, and the bowls and the bracket
+       handed it none. Past the weeks record on purpose: the lookup falls through to SEA.bowls and SEA.rounds. */
+    const bstep=g=>g.hp!==undefined?SEA.weeks.length:undefined;
+    if(mine){h+=`<div class="grouphead">Your bowl</div>`+gameLine(mine,true,bstep(mine))}
     h+=`<div class="grouphead">${SEA.bowls.length} bowl games &middot; six wins to qualify</div>`;
-    h+=SEA.bowls.filter(g=>g!==mine).map(g=>gameLine(g,false)).join("");
+    h+=SEA.bowls.filter(g=>g!==mine).map(g=>gameLine(g,false,bstep(g))).join("");
     if(SEA.snubbed&&SEA.snubbed.length)
       h+=`<div class="note">Eligible but left without a slot:
         ${SEA.snubbed.map(esc).join(", ")}.</div>`;
@@ -159,8 +162,9 @@ function bracketView(){
     const mine=gs.find(g=>g.home===my||g.away===my);
     h+=`<div class="rnd">${n}<small>${sub}</small></div>`;
     if(latest){
-      if(mine)h+=gameLine(mine,true);
-      h+=gs.filter(g=>g!==mine).map(g=>gameLine(g,false)).join("");
+      const rstep=g=>g.hp!==undefined?SEA.weeks.length:undefined;
+      if(mine)h+=gameLine(mine,true,rstep(mine));
+      h+=gs.filter(g=>g!==mine).map(g=>gameLine(g,false,rstep(g))).join("");
     }else{
       h+=`<div class="collapsed">${gs.map(g=>{
         const w=g.winner,l=g.loser;

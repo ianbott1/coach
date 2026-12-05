@@ -1,5 +1,5 @@
 {
- "fp": "d5fdbfb45f65c6f9",
+ "fp": "ccaa1a0b02f25e6f",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -800,6 +800,11 @@
    "fp": "d5fdbfb45f65c6f9",
    "from": "ac5e9e114b7444c3",
    "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
+  },
+  {
+   "fp": "ccaa1a0b02f25e6f",
+   "from": "d5fdbfb45f65c6f9",
+   "note": "round 137: a played postseason card on the Scores screen carries a game-page key, so the 31 college bowl cards and the 27 pro playoff cards open their own page; screens only, proved field by field against the pre-change build on engines 41 to 44"
   }
  ],
  "result": {
@@ -814,7 +819,7 @@
     "heis": "062af502c87fd1fb",
     "history": "5b8a0dfcd1f48076",
     "universe": "6ee713ec543aca58",
-    "screens": "adaac23f62247f0f"
+    "screens": "a75269db84cda1b8"
    },
    {
     "year": 2027,
@@ -826,7 +831,7 @@
     "heis": "4b68b067b32bd15a",
     "history": "0f1c46576c70ab94",
     "universe": "37e6e950cea0988c",
-    "screens": "1b59a4950bd2e05d"
+    "screens": "e35dd1adfbde7258"
    },
    {
     "year": 2028,
@@ -838,7 +843,7 @@
     "heis": "637e14adb6e913d4",
     "history": "5be2d14c1c1a0529",
     "universe": "18ee9e9f03753941",
-    "screens": "02aab97ecd3684b0"
+    "screens": "85a719119cbbdbc6"
    },
    {
     "year": 2029,
@@ -850,7 +855,7 @@
     "heis": "f78ba1031a8730f9",
     "history": "7d526f2939320129",
     "universe": "d3b9f764cca69a24",
-    "screens": "5179dbdb500b2cfd"
+    "screens": "c5550032295735df"
    }
   ],
   "Tennessee#2024": [
@@ -864,7 +869,7 @@
     "heis": "eb6e2a04db4695d4",
     "history": "5236603b8f5e0d8c",
     "universe": "82feb599423eee30",
-    "screens": "d5d79c59547ea3c3"
+    "screens": "833a86e491b3c9a9"
    },
    {
     "year": 2027,
@@ -876,7 +881,7 @@
     "heis": "210222b4fb5412cd",
     "history": "f3edc745f2cdc888",
     "universe": "275a644cf8d3e0a2",
-    "screens": "6ac2937736df5a15"
+    "screens": "c4edbd5dcad75cd6"
    },
    {
     "year": 2028,
@@ -888,7 +893,7 @@
     "heis": "4c3e07c0defb039a",
     "history": "dd6076adea8bb289",
     "universe": "c082e9bd27e51805",
-    "screens": "86e15c1e95e5d12e"
+    "screens": "461d21b7441f963d"
    },
    {
     "year": 2029,
@@ -900,7 +905,7 @@
     "heis": "252b0c240c0f5a52",
     "history": "bb387c2d6ee46b31",
     "universe": "33c6a30c000fb370",
-    "screens": "94cacc592afad84d"
+    "screens": "a7aa69170743604a"
    }
   ],
   "Detroit#777": [
@@ -914,7 +919,7 @@
     "heis": "43018e792e496189",
     "history": "9898886c9c82474d",
     "universe": "16e675f70913aed7",
-    "screens": "70bef564713d06ce"
+    "screens": "427a08694ebe9fef"
    },
    {
     "year": 2027,
@@ -926,7 +931,7 @@
     "heis": "9957f8cdae2f146f",
     "history": "f9fab70804b7445e",
     "universe": "b95f85e3df5753de",
-    "screens": "d9c4fc5d6f09903f"
+    "screens": "b3fc3f9af58d05cf"
    },
    {
     "year": 2028,
@@ -938,7 +943,7 @@
     "heis": "46a460609139d1d7",
     "history": "dcf66555b50064da",
     "universe": "bf90aac38cea9989",
-    "screens": "9a522e0877eb88bc"
+    "screens": "c3b324baa3d0a6b8"
    }
   ],
   "NY Giants#31337": [
@@ -952,7 +957,7 @@
     "heis": "ba5b958c4e361e74",
     "history": "8b479cd457c51935",
     "universe": "91becaafe1e14ea8",
-    "screens": "c8dc6757f1816cef"
+    "screens": "4c224769f8f5ee73"
    },
    {
     "year": 2027,
@@ -964,7 +969,7 @@
     "heis": "ca065e9fa0f7f96b",
     "history": "a2a3c2a42109f679",
     "universe": "1a9fe96506b68ab3",
-    "screens": "4d263643e54f4cd0"
+    "screens": "ca32715b055bef04"
    },
    {
     "year": 2028,
@@ -976,7 +981,7 @@
     "heis": "14c85e37b212a7c3",
     "history": "e2ac8438531c429c",
     "universe": "64166c5605a18672",
-    "screens": "37fe0dddd6a11cb6"
+    "screens": "bf58e55d10535997"
    }
   ],
   "schedules#60": [

@@ -47,7 +47,11 @@ function nflBracket(){
   SEA._seed();
   const R=[["Super Bowl",SEA.rounds.sb],["Conference championships",SEA.rounds.conf],
            ["Divisional round",SEA.rounds.div],["Wild card round",SEA.rounds.wc]];
-  R.forEach(([nm,gs])=>{if(gs.length){h+=`<div class="grouphead">${nm}</div>`+gs.map(g=>gameLine(g,g.home===my||g.away===my)).join("")}});
+  /* round 137: gameLine only makes the card a button when it is handed a step, and this screen handed it none, so
+     all 28 played playoff cards were rows that did nothing. The step is past the weeks record on purpose: the
+     lookup misses the weeks entry and falls through to the postseason containers, which is where these games are. */
+  const gstep=SEA.weeks.length;
+  R.forEach(([nm,gs])=>{if(gs.length){h+=`<div class="grouphead">${nm}</div>`+gs.map(g=>gameLine(g,g.home===my||g.away===my,g.hp!==undefined?gstep:undefined)).join("")}});
   const nx=SEA.phase!=="done"?SEA._pairs(SEA.roundOfPhase(SEA.phase)):[];
   if(nx.length)h+=`<div class="grouphead">Next &middot; ${esc(SEA.buttonLabel().replace(/^Play (the )?/,""))}</div>`+
     nx.map(([hm,aw,n,l])=>`<div class="frow ${hm===my||aw===my?'mine':''}"><div class="fmain">

@@ -1563,7 +1563,7 @@ function gameLine(g,mine,step){
   const rv=LEAGUE.rivals.name(g.home,g.away);
   if(rv)chips.push(`<span class="chip riv">${esc(rv)}</span>`);
   // round 136 (Ian): tap a played game to open its page
-  const gp=step!==undefined&&step!==null&&g.hp!==undefined?` data-gamepage="${step}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}" role="button" tabindex="0" style="cursor:pointer"`:"";
+  const gp=step!==undefined&&step!==null&&g.hp!==undefined?` data-gamepage="${gpKey(g,step)}" role="button" tabindex="0" style="cursor:pointer"`:"";
   return `<article class="${cls}"${gp}><div class="edge" style="${mine?`background:${teamInk(g.winner)}`:""}"></div><div class="gbody">
     ${LEAGUE.homeFirst?side(g.home,g.hp,g.hrank,hw&&!g.draw,g.hseed,g.hrec)+side(g.away,g.ap,g.arank,!hw&&!g.draw,g.aseed,g.arec)
       :side(g.away,g.ap,g.arank,!hw,g.aseed,g.arec)+side(g.home,g.hp,g.hrank,hw,g.hseed,g.hrec)}
@@ -1667,10 +1667,13 @@ let WATCHG={};
 /* round 121 (Ian, three times: "these dropdown box scores are not good: you should be able to click into the game"):
    a played game opens its own page (gamePageView: the line score, the win chance through the game, the recap, the key
    moments, team stats and the box score), not a dropdown */
+/* round 137: one key builder for every screen that writes one, so a card, a score button and a Game page button all
+   name the same game. The series and game number go in only where the game has them, so every other key keeps its
+   four fields and no regular-season screen moves. */
+function gpKey(g,step){ const ser=g.series!=null&&g.gameNo!=null?`|${esc(String(g.series))}|${g.gameNo}`:"";
+  return `${step}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}${ser}` }
 function gpButton(g,step,lab){ if(step===undefined||step===null||g.hp===undefined)return "";
-  // the series and game number only where the game has them, so every other key keeps its four fields
-  const ser=g.series!=null&&g.gameNo!=null?`|${esc(String(g.series))}|${g.gameNo}`:"";
-  return `<button class="rewatch gplink" data-gamepage="${step}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}${ser}">${esc(lab||"Game page")}</button>` }
+  return `<button class="rewatch gplink" data-gamepage="${gpKey(g,step)}">${esc(lab||"Game page")}</button>` }
 function gameSheetHTML(g,mine,step){ if(step===undefined||step===null||g.hp===undefined||typeof boxHTML!=="function")return "";
   return gpButton(g,step);
   let b=""; try{ b=g.drives&&g.drives.length?boxHTML(g,false,step):"" }catch(e){ b="" }
@@ -2851,7 +2854,7 @@ function scheduleHTML(team,compact){
       rows.push(`<div class="srow"><span class="spos ${won?'wl-w':drew||otl?'wl-o':'wl-l'}">${won?"W":drew?"D":otl?"OTL":"L"}</span>
         <span class="steam">${haWord(g,team)} ${rkTag(g.home===team?g.arank:g.hrank)}${TL(opp)}${
           g.cup?` <em class="rivmark sod">${esc(g.title.replace(/^(FA|NBA) Cup /,"Cup "))}</em>`:riv?` <em class="rivmark">${esc(riv)}</em>`:""}</span>
-        <button class="sconf gplink" data-gamepage="${w}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}" title="Box score">${ms}-${os}${g.pens?" p":g.ot?(g.so?" SO":" OT"):""}</button></div>`);
+        <button class="sconf gplink" data-gamepage="${gpKey(g,w)}" title="Box score">${ms}-${os}${g.pens?" p":g.ot?(g.so?" SO":" OT"):""}</button></div>`);
     }else{
       rows.push(`<div class="srow up"><span class="spos">${LEAGUE.skipIdle?"":label.replace("Wk ","")}</span>
         <span class="steam">${haWord(g,team)} ${rkTag(rk)}${TL(opp)}${ranksMean()||!SEA.rec[opp]?"":` <span class="srec" style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:4px">${recStr(opp)}</span>`}${

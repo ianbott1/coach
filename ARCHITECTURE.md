@@ -738,6 +738,28 @@ unreachable from any live build, so nothing a tester is playing moved.
   fp-compare.py, 28 of 28 files a side and none empty): `screens` and nothing else, in baseball-coach-pro,
   basketball-coach-pro and hockey-coach-pro on all four engines and in football-coach on 43 and 44. games, post,
   champion, rec, poll, heis, history and universe are identical in all 28 pairs. Same shape of result as round 136.
+- The dead rows, found last and the plainest fault of the night. core gameLine makes the whole card the button, but
+  only where it is handed a step (`gp` is empty otherwise), and two postseason screens handed it none: cfb
+  97_views bowls (31 played bowl cards, the Liberty Bowl among them) and nfl 97_views nflBracket (27 playoff cards).
+  Counting the cards a screen draws against the cards that carry a key is what found it; asking whether a key opens
+  anything never could, because there was no key. Both now pass the step past the weeks record, so the lookup misses
+  the weeks entry and falls through to SEA.bowls and SEA.rounds. One key builder now serves every screen that writes
+  one (core gpKey, used by gpButton, gameLine and scheduleHTML), so a card, a score button and a Game page button
+  name the same game and the series and game number go in wherever a game has them.
+  test/post-cards.js, registered in the fast tier: every played postseason card the Scores screen draws, at every
+  postseason step and through each sub-tab pressed by the league's own subtab handler, must carry a key, that key
+  must open a game, and the page must show the same score the card shows. This build MATCH 269 checks (card 85,
+  open 85, shows 85, zero 14); the published build MISMATCH 58 of 153. ncaab draws 24 such cards and they were keyed
+  on both builds; nba, nhl, epl and mlb draw series boxes rather than game cards, so they are asserted at zero and a
+  change that starts drawing cards there has to come back through the test. Two traps paid for again: setting the
+  module's postTab does nothing because bracketView overwrites it (press the league's subtab handler instead), and
+  the first write of the test expected zero cards from ncaab while its own count said 24.
+  cfb and nfl goldens re-recorded, fast (9d4ccbd7de9a3218 to 8cac578b486218f1, c501449014777cb3 to 92b6b985bfd97628)
+  and full (c2f4cede4e49f011 to 54672fc3f07fc7b5, d5fdbfb45f65c6f9 to ccaa1a0b02f25e6f). The move is the markup and
+  nothing else: dumped field by field against the pre-change build on engines 41 to 44, screens differs and games,
+  post, champion, rec, poll, heis, history and universe are identical; and the same holds against the published
+  build, so the engines 41 to 44 proof stands on the final build. game-page (5081 checks), gamepage-click, golinks
+  and boxclick all MATCH on the rebuilt pages.
 - Looked for and not found: gameLine (the card itself, round 136) and scheduleHTML (the score button) write a
   four-field key with no series, so a key for game 4 of a best-of-seven could open game 2. Measured on every key the
   screens write in all seven games (tools/measure is not needed; the probe is in the scratchpad): not one is

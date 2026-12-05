@@ -1,5 +1,5 @@
 {
- "fp": "9d4ccbd7de9a3218",
+ "fp": "8cac578b486218f1",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -260,6 +260,11 @@
    "fp": "9d4ccbd7de9a3218",
    "from": "d7f8dd2a889602a5",
    "note": "round 137 Tier 1: the injury line reads \"out for the season\" wherever an absence runs past the season's end, the objective sentence names the target itself rather than a stretch figure, and the board names no result while the field is undrawn. Screens only: universe, games, post, champion, rec, poll and history identical to the published build at engines 41 to 44"
+  },
+  {
+   "fp": "8cac578b486218f1",
+   "from": "9d4ccbd7de9a3218",
+   "note": "round 137: a played postseason card on the Scores screen carries a game-page key, so the 31 college bowl cards and the 27 pro playoff cards open their own page; screens only, proved field by field against the pre-change build on engines 41 to 44"
   }
  ],
  "result": {
@@ -274,7 +279,7 @@
     "heis": "730b5a62dc96c65a",
     "history": "a1d46fd4f4020c9d",
     "universe": "7b49601d19fb48c4",
-    "screens": "e553d9e85f016b70"
+    "screens": "8d6d8202ca429459"
    }
   ]
  }

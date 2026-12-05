@@ -1,5 +1,5 @@
 {
- "fp": "c501449014777cb3",
+ "fp": "92b6b985bfd97628",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -260,6 +260,11 @@
    "fp": "c501449014777cb3",
    "from": "a8ba45bd338821e0",
    "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
+  },
+  {
+   "fp": "92b6b985bfd97628",
+   "from": "c501449014777cb3",
+   "note": "round 137: a played postseason card on the Scores screen carries a game-page key, so the 31 college bowl cards and the 27 pro playoff cards open their own page; screens only, proved field by field against the pre-change build on engines 41 to 44"
   }
  ],
  "result": {
@@ -274,7 +279,7 @@
     "heis": "062af502c87fd1fb",
     "history": "5b8a0dfcd1f48076",
     "universe": "6ee713ec543aca58",
-    "screens": "adaac23f62247f0f"
+    "screens": "a75269db84cda1b8"
    }
   ]
  }
