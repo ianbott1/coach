@@ -806,6 +806,9 @@ unreachable from any live build, so nothing a tester is playing moved.
      is opaque on a phone, so the row is hidden rather than visibly covered, and .watchwrap does reserve
      var(--barh) + 24px, so 287 to 390px of scroll remains and the row can be reached by scrolling down. It is
      awkward, not broken, and where that row should live is Ian's eye.
+  Nothing else moved: all seven fast goldens MATCH untouched, and fit.js (7 of 7, which queries .actionbar),
+  card-honest (35 choices tapped), stray-tap and confirm-taps (195 checks) all MATCH on the rebuilt pages. The live
+  game is never serialised, so live.ask.hot reaches no save.
   Also recorded: the call options themselves open about 900 to 1300px down a 664px window, which is what the pinned
   "Your N options" button exists for, and the app scrolls the card into view itself (soccer moved the page under the
   call in 4 of 5 calls). The first version of the probe counted collisions off screen as well and reported ten that
