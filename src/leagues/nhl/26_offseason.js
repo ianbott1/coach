@@ -551,6 +551,24 @@ LEAGUE.goals={
     if(p>=1420)return {w:34,par:0,l:"Draft well and show progress. Thirty-four wins would be a statement.",t:"REBUILD"};
     return {w:27,par:0,l:"The bottom of the league. Twenty-seven wins would be real movement.",t:"START OVER"};
   },
+  /* round 137 (Instinct: hockey "still said Make the playoffs and win a round after two rounds had been won"): the
+     objective card is rewritten by this, and hockey was the one league that never wrote it, so its words stood
+     unchanged from October to elimination. Pro basketball's clause, in hockey's words and over hockey's eight seeds
+     a side: no play-in to be in. */
+  clauseLine(e,my){
+    if(!e.par)return null;
+    const sea=SEA, all=[].concat(...Object.values(sea.series||{}))
+      .filter(x=>x&&x.w&&(x.w[my]!==undefined||x.hi===my||x.lo===my));
+    const won=all.filter(x=>x.winner===my).length, out=all.some(x=>x.winner&&x.winner!==my);
+    // between the last day and the seeding the seeds aren't set: read the table as it stands (Instinct, round 42)
+    const unseeded=sea.phase!=="week"&&!(sea.seeds&&sea.seeds[my])&&typeof sea.seedsNow==="function", sn=unseeded?sea.seedsNow():null;
+    const inP=!!(sea.seeds&&sea.seeds[my])||!!(sn&&Object.values(sn).some(a=>a.slice(0,8).indexOf(my)>=0));
+    const want=e.par>=2.2?2:e.par>=1.3?1:0, what=want===2?"reach the conference final":want===1?"win a round":"";
+    if(sea.phase==="week")return want?`Still to do: make the playoffs and ${what}.`:"Still to do: make the playoffs.";
+    if(!inP&&!all.length)return "Missed the playoffs.";
+    if(won>=want)return want?`${won} ${won===1?"round":"rounds"} won: done.`:"Into the playoffs: done.";
+    return out?`In the playoffs, but out before you could ${what}.`:`In the playoffs. Still to do: ${what}.`;
+  },
   isTitle(result){ return /STANLEY CUP CHAMPIONS/i.test(result) },
   firstTitle:"First championship of your tenure.",
   grade(wins,losses,result,exp){

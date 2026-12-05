@@ -831,6 +831,13 @@ function serLine(ng,my){
 function ngWeek(ng){ return ng.week!==undefined?ng.week:SEA.step }
 /* the postseason's last round (round 56: "beaten in the final" asked whether the team that beat you went on to win it all, so a
    Division Series loss to the eventual champion read as a final: Instinct) */
+/* round 137 (Instinct: a conference-final defeat read "Season over: out of the playoffs, 2-4 in the series"): a team
+   that went out in the conference final was in the playoffs, and deep in them. The round is in the game's own title
+   ("East \u00b7 Conference Final, game 3"), which every series sport writes the same way, so the line names where the
+   season ended without each league having to declare it twice. */
+function seriesRoundName(g){ const t=String((g&&g.title)||""); if(!t)return null;
+  const s=t.replace(/^[^\u00b7]*\u00b7\s*/,"").replace(/,\s*game\s*\d+\s*$/i,"").trim();
+  return s&&s.length<40?s:null }
 function finalRound(){ const P=LEAGUE.post&&LEAGUE.post.phases; return P&&P.length?String(P[P.length-1]).replace(/g\d+$/,""):null }
 /* what the browser said when it refused (round 56): the error's name, and the storage in use against the allowance */
 function saveWhy(){ const F=store.lastFail; if(!F)return " (the disk may be nearly full)";
@@ -1523,6 +1530,11 @@ function endSeason(rng,choices,act,seasonTeam){
     S.coaches.forEach(c=>{c.expNow=expectations(c.myTeam); c.plans={}; c.promos={}; c.fires={}});
     loadCoach(0);
   }
+  /* round 137 (Grokbot: "the same stale line then sits under the Season 2 hub", in four of its seven games): render
+     draws gamePageView before it looks at the view, so a game page left open was still open after the summer was
+     committed, and last season's game is not in the new season's record. Whatever was being looked at belonged to
+     the season that just ended. */
+  gameSel=null; playerSel=null;
   flash={type:"offseason"}; view="team"; save(); render();
 }
 
@@ -1563,8 +1575,24 @@ function gameLine(g,mine,step){
    chance's own model, liveChance, read after each stretch or drive), both sides' team stats and players, and Watch. A
    computer game keeps no play-by-play: it's played again from its own dice (replayGame), as Watch does; nothing kept. */
 let gameSel=null;
-function gamePageGame(){ if(!gameSel||!SEA||!SEA.weeks)return null; const W=SEA.weeks[gameSel.w]; if(!W)return null;
-  const g=W.games.find(x=>x.home===gameSel.home&&x.away===gameSel.away&&!!x.cup===!!gameSel.cup); return g?{g,w:gameSel.w}:null }
+/* round 137 (Grokbot, in the top three fixes of five of its seven games): every postseason game opened "That game
+   isn't in this season's record". SEA.weeks is the regular season's own record and the postseason never writes to it:
+   each sport keeps its games in SEA.rounds (and college football its bowls, both colleges their conference titles),
+   so looking in weeks alone could not find the Liberty Bowl, the play-in, a play-off leg or a Wild Card game. The
+   game is found at read time rather than stamped with its step when it is played, so a tester's save made on the
+   published build opens its games too. */
+function postGames(){ const out=[]; if(!SEA)return out;
+  const add=a=>{ if(Array.isArray(a))for(const g of a)if(g&&g.home&&g.hp!==undefined)out.push(g) };
+  const bag=v=>{ if(!v||typeof v!=="object")return; if(Array.isArray(v))add(v); else for(const k of Object.keys(v))add(v[k]) };
+  bag(SEA.rounds); bag(SEA.bowls); bag(SEA.titles); bag(SEA.ctGames); return out }
+function gamePageGame(){ if(!gameSel||!SEA)return null;
+  // a series plays the same two teams in the same building up to four times, so the key carries which game it was
+  const match=x=>x&&x.home===gameSel.home&&x.away===gameSel.away&&!!x.cup===!!gameSel.cup
+    &&(gameSel.series==null||(String(x.series)===gameSel.series&&x.gameNo===gameSel.no));
+  const W=SEA.weeks&&SEA.weeks[gameSel.w];
+  if(W&&W.games){ const g=W.games.find(match); if(g)return {g,w:gameSel.w} }
+  for(const g of postGames())if(match(g))return {g,w:gameSel.w};
+  return null }
 const GP_PER={nba:[4,"Q"],ncaab:[2,"H"],nhl:[3,"P"],epl:[2,"H"],mlb:[9,""]};
 function gpLineScore(g){ const D=g.drives||[]; if(!D.length)return "";
   let cols=[], H=[], A=[];
@@ -1640,7 +1668,9 @@ let WATCHG={};
    a played game opens its own page (gamePageView: the line score, the win chance through the game, the recap, the key
    moments, team stats and the box score), not a dropdown */
 function gpButton(g,step,lab){ if(step===undefined||step===null||g.hp===undefined)return "";
-  return `<button class="rewatch gplink" data-gamepage="${step}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}">${esc(lab||"Game page")}</button>` }
+  // the series and game number only where the game has them, so every other key keeps its four fields
+  const ser=g.series!=null&&g.gameNo!=null?`|${esc(String(g.series))}|${g.gameNo}`:"";
+  return `<button class="rewatch gplink" data-gamepage="${step}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}${ser}">${esc(lab||"Game page")}</button>` }
 function gameSheetHTML(g,mine,step){ if(step===undefined||step===null||g.hp===undefined||typeof boxHTML!=="function")return "";
   return gpButton(g,step);
   let b=""; try{ b=g.drives&&g.drives.length?boxHTML(g,false,step):"" }catch(e){ b="" }
@@ -1798,7 +1828,7 @@ function heroResult(){
     const X=SEA.series&&g.series&&(SEA.series[g.series]||[]).find(x=>x.games&&x.games.indexOf(g)>=0);
     if(X){ const a=X.w[my]||0, b=X.w[opp]||0;
       move=X.winner===my?(SEA.champion===my?`<div class="hmove up">Champions: won the series ${a}&ndash;${b}</div>`:`<div class="hmove up">Series won ${a}&ndash;${b}: through to the next round</div>`)
-        :X.winner?`<div class="hmove dn">Season over: ${g.series===finalRound()?(LEAGUE.text.lostFinal||"beaten in the final"):(LEAGUE.text.outOf||"out of the playoffs")}, ${a}&ndash;${b} in the series</div>`   // a Finals defeat isn't "out of the playoffs" (Grokbot)
+        :X.winner?`<div class="hmove dn">Season over: ${g.series===finalRound()?(LEAGUE.text.lostFinal||"beaten in the final"):seriesRoundName(g)?`out in the ${esc(seriesRoundName(g))}`:(LEAGUE.text.outOf||"out of the playoffs")}, ${a}&ndash;${b} in the series</div>`   // a Finals defeat isn't "out of the playoffs" (Grokbot), and nor is a conference final one (Instinct)
         :`<div class="hmove flat">Series ${a}&ndash;${b}${a>b?": you lead":a<b?": they lead":": level"}</div>` }
     // a one-game knockout (football's playoffs and bowls) has no next game to look for: a defeat ends it there and then,
     // and says where (Grokbot, Instinct: the Wild Card loss read "Down 2 to #13" until the playoffs were simmed)
@@ -4244,7 +4274,7 @@ function render0(){
   // round 69: players' pages, the leaders
   document.querySelectorAll("[data-player]").forEach(x=>x.onclick=e=>{ e.stopPropagation(); const k=x.dataset.player.split("|"); openPlayer(k[0],k.slice(1).join("|")) });
   document.querySelectorAll("[data-plback]").forEach(x=>x.onclick=()=>{ playerSel=null; render() });
-  document.querySelectorAll("[data-gamepage]").forEach(x=>x.onclick=(ev)=>{ ev.stopPropagation(); const [w,h,a,c]=x.dataset.gamepage.split("|"); gameSel={w:+w,home:h,away:a,cup:c==="1"}; window.scrollTo({top:0}); render() });
+  document.querySelectorAll("[data-gamepage]").forEach(x=>x.onclick=(ev)=>{ ev.stopPropagation(); const [w,h,a,c,ser,no]=x.dataset.gamepage.split("|"); gameSel={w:+w,home:h,away:a,cup:c==="1",series:ser==null?null:ser,no:no==null?null:+no}; window.scrollTo({top:0}); render() });
   document.querySelectorAll("article[data-gamepage]").forEach(x=>x.onkeydown=(ev)=>{ if(ev.target===x&&(ev.key==="Enter"||ev.key===" ")){ ev.preventDefault(); x.onclick(ev) } });   // round 136: the card is the button
   document.querySelectorAll("[data-gameback]").forEach(x=>x.onclick=()=>{ gameSel=null; render() });
   document.querySelectorAll("[data-gpwatch]").forEach(x=>x.onclick=()=>{ const G=gamePageGame(); if(!G)return; const g=G.g.drives?G.g:replayGame(G.g,G.w); if(!g)return; gameSel=null; startWatch(g); if(watch){ watch.step=G.w; watch.hlm=["goals","key","all"].indexOf(S.highlights)>=0?S.highlights:"key"; if(!G.g.drives)watch.other=true } });   // round 136: the big moments unless you watch highlights another way

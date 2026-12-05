@@ -1,5 +1,5 @@
 {
- "fp": "16749474a76f76fe",
+ "fp": "610ce4139baa6cee",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -770,6 +770,11 @@
    "fp": "16749474a76f76fe",
    "from": "8e7bd9028215ac4e",
    "note": "round 137 Tier 1: the injury line reads \"out for the season\" wherever an absence runs past the season's end, the objective sentence names the target itself rather than a stretch figure, and the board names no result while the field is undrawn. Screens only: universe, games, post, champion, rec, poll and history identical to the published build at engines 41 to 44"
+  },
+  {
+   "fp": "610ce4139baa6cee",
+   "from": "16749474a76f76fe",
+   "note": "Round 137: hockey's objective card now writes its playoff clause (LEAGUE.goals.clauseLine), which hockey was the one league never to write, so its October words stood unchanged through the playoffs (Instinct: still Make the playoffs and win a round after two rounds won). The screens move only there: 37 wins of the 45 asked. gains Missed the playoffs. Proved to be the only cause by building hockey with the clause line off, which returns the fast fingerprint to b3dbc27e1f66823d exactly."
   }
  ],
  "result": {
@@ -784,7 +789,7 @@
     "heis": "3dc0750b4ab31def",
     "history": "ee8938dd59e441d6",
     "universe": "24c3a683c84cad22",
-    "screens": "6c662da3c67b67a7"
+    "screens": "c99d6837da0a0a6e"
    },
    {
     "year": 2027,
@@ -796,7 +801,7 @@
     "heis": "cd839f7b90beb34b",
     "history": "b237279241f7204c",
     "universe": "ba7617a3546f7f06",
-    "screens": "086ba0953382db29"
+    "screens": "ba7aa152eb8f744b"
    }
   ],
   "Edmonton#777": [
@@ -822,7 +827,7 @@
     "heis": "04629d5023b75736",
     "history": "7c9783bf31975ce7",
     "universe": "7f435ddcb2cdca2b",
-    "screens": "308658705f78fd7b"
+    "screens": "fe77a9d80f674ad5"
    }
   ],
   "schedules#60": [
