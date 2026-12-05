@@ -1241,8 +1241,12 @@ function advLabel(){
      buttons across the three daily leagues named a day their coach was not playing (nhl 35 of 60, mlb 4 of 60, nba 0
      of 60). The press cannot jump to their next game the way a solo seat does, because the other coaches play the days
      in between, so the label names what the press actually does: hand the device on, or sim the day where this coach is
-     the last to act. Measured, not assumed: a press by a coach who is not last leaves SEA.step where it was. */
-  if(LEAGUE.skipIdle&&LEAGUE.dates&&SEA.phase==="week"&&isHotSeat()&&!SEA.nextGame(S.myTeam)){
+     the last to act. Measured, not assumed: a press by a coach who is not last leaves SEA.step where it was.
+     Keyed on LEAGUE.daily and not LEAGUE.skipIdle: pro basketball sets the first and not the second, so keyed on
+     skipIdle it was left out of the fix altogether, and its 0 of 60 in the measurement means the case was never
+     reached in 60 steps and not that the label was right. The two presses do the same thing there (the hand-over
+     branch and SEA.advance are not skipIdle's), so the same two labels are true of it. */
+  if(LEAGUE.daily&&LEAGUE.dates&&SEA.phase==="week"&&isHotSeat()&&!SEA.nextGame(S.myTeam)){
     if((S.turn||0)<coachCount()-1)return "Pass it over";          // the same words as the screen it brings up
     if(LEAGUE.dates[SEA.step])return `Sim ${LEAGUE.dates[SEA.step]}`;
   }
@@ -2887,15 +2891,27 @@ function nextUpHTML(my,rk){
 function scheduleHTML(team,compact){
   const rows=[];
   // a daily league's run of days this club does not play, and how many of them nobody in the league plays
-  let gapFrom=null, gapDead=0;
+  let gapFrom=null, gapDead=0, gapDeadFrom=null, gapDeadTo=null, gapSeen=false;
+  const span=(a,b)=>a===b?(LEAGUE.dates[a]||""):`${LEAGUE.dates[a]||""} to ${LEAGUE.dates[b]||""}`;
   const flushGap=w=>{
-    const from=gapFrom, to=w-1, n=w-from, dead=gapDead; gapFrom=null; gapDead=0;
-    if(!dead&&!LEAGUE.showRest)return;                 // hockey's own rest days: the rhythm, not a skipped date
-    const lab=dead>=3?"All-Star break":dead>=n?"No games across the league"
+    const from=gapFrom, to=w-1, n=w-from, dead=gapDead, df=gapDeadFrom, dt=gapDeadTo;
+    gapFrom=null; gapDead=0; gapDeadFrom=gapDeadTo=null;
+    /* a league that plays every second or third day keeps its own rhythm out of the list: only the days nobody in
+       the league plays get a row, and the row names those days and not the whole gap. Hockey read "2 days off,
+       Nov 25 to Nov 26" for a gap whose only league-wide date was Nov 26, three rows above a six-day gap with no row
+       at all, which is the kind of thing a tester reports. */
+    if(!LEAGUE.showRest){
+      if(!dead)return;
+      rows.push(`<div class="srow byerow"><span class="spos">&ndash;</span>
+        <span class="steam">${esc(dead>=3&&LEAGUE.midBreak?LEAGUE.midBreak:"No games across the league")}</span>
+        <span class="sconf byelbl">${esc(span(df,dt))}</span></div>`);
+      return;
+    }
+    // the break is named only where the league has one to name: three idle days in a row are not one by themselves
+    const lab=dead>=3&&LEAGUE.midBreak?LEAGUE.midBreak:dead>=n?"No games across the league"
       :n===1?"Off day":`${n} days off`;
-    const when=n===1?(LEAGUE.dates[from]||""):`${LEAGUE.dates[from]||""} to ${LEAGUE.dates[to]||""}`;
     rows.push(`<div class="srow byerow"><span class="spos">&ndash;</span>
-      <span class="steam">${esc(lab)}</span><span class="sconf byelbl">${esc(when)}</span></div>`);
+      <span class="steam">${esc(lab)}</span><span class="sconf byelbl">${esc(span(from,to))}</span></div>`);
   };
   for(let w=0;w<LEAGUE.weeks;w++){
     const W=SEA.weeks[w];
@@ -2919,10 +2935,12 @@ function scheduleHTML(team,compact){
        was falling through to the bye row below and printing "No game today" against a week number ("Wk 44") in a
        league where a step is a date, five of those eight rows for days after its last game. */
     if(!all.length&&LEAGUE.daily){
-      if(gapFrom==null)gapFrom=w;
-      if(!(played?W.games.length:SEA.sched.some(x=>x.week===w)))gapDead++;
+      // a gap runs between two games of the club's: the days before its opener are not a gap, they are the wait
+      if(gapSeen){ if(gapFrom==null)gapFrom=w;
+        if(!(played?W.games.length:SEA.sched.some(x=>x.week===w))){ gapDead++; if(gapDeadFrom==null)gapDeadFrom=w; gapDeadTo=w } }
       continue;
     }
+    gapSeen=true;
     if(gapFrom!=null)flushGap(w);
     if(!all.length){rows.push(`<div class="srow byerow"><span class="spos">&ndash;</span>
       <span class="steam">${esc(LEAGUE.text.bye||"Bye week")}</span><span class="sconf byelbl">${label}</span></div>`);continue}

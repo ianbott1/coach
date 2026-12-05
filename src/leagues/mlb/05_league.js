@@ -42,6 +42,8 @@ const LEAGUE={
   // a club plays 162 of 186 days, so a date missing from its slate needs a row saying why (Muse, round 137): the
   // other daily leagues play every second or third day, where a gap is the rhythm and not a skipped date
   showRest:true,
+  midBreak:"All-Star break",                 // what the days packSeries keeps clear in mid-season are called
+
   dates:MLB_DATES,
   classes:[],
   classTag:c=>"Age "+c,

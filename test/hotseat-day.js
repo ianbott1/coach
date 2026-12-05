@@ -36,6 +36,7 @@ for(const [id,f,TA,TB] of GAMES){
     else if(!last){ passes++; ok('pass',lab==='Pass it over',`${id}: coach ${who+1} (${team}) has no game on ${day} and is not last, so the button should hand over, not say "${lab}"`) }
     else { sims++; ok('sim',lab==='Sim '+day,`${id}: coach ${who+1} (${team}) has no game on ${day} and is last, so the button should read "Sim ${day}", not "${lab}"`) }
     try{ A.doAdvance() }catch(e){ break }
+    const liveRan=!!A.live, liveMine=!!(A.live&&(A.live.g&&(A.live.g.home===wasTeam||A.live.g.away===wasTeam)));
     let g=0; while(A.live&&!A.live.done&&g++<6000){ A.live.ask?A.answerLive(A.live.ask.dp.opts[0][0]):A.liveTick() }
     /* what the press did: the half the first version of this test left out */
     if(!has&&!last){
@@ -43,6 +44,15 @@ for(const [id,f,TA,TB] of GAMES){
       ok('pass',A.S.myTeam!==wasTeam,`${id}: "${lab}" by coach ${who+1} left ${wasTeam} in the seat, so nothing was handed over`);
     }
     if(!has&&last)ok('sim',A.SEA.step>was,`${id}: "${lab}" by the last coach left the day on ${day}, so nothing was simmed`);
+    /* the Play class had no outcome check at all, which CLAUDE.md and ARCHITECTURE claimed it did: a press offered
+       as Play has to do one of the three things a press can do, and where it starts a game that game is this
+       coach's. A coach whose game a later coach hosts (laterRival) hands over instead of playing, so the three are
+       a disjunction and not one expected outcome. */
+    if(has){
+      ok('play',liveRan||A.S.myTeam!==wasTeam||A.SEA.step>was,
+        `${id}: "${lab}" by coach ${who+1} started no game, handed over to nobody and left the day on ${day}`);
+      if(liveRan)ok('play',liveMine,`${id}: "${lab}" by coach ${who+1} (${wasTeam}) started a game ${wasTeam} is not in`);
+    }
   }
   /* baseball and hockey are where the fault was measured; pro basketball's two-coach schedule never met it, so
      requiring it there would fail for the wrong reason */

@@ -16,7 +16,8 @@ const path=require('path'); const {load}=require('./harness.js');
 const DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','dist'));
 const GAMES=[['mlb','baseball-coach-pro.html','Seattle'],['nba','basketball-coach-pro.html','Orlando'],
   ['nhl','hockey-coach-pro.html','Vegas']];
-const ran={explained:0,named:0,dated:0,trailing:0,lean:0,reach:0}, hurt={explained:0,named:0,dated:0,trailing:0,lean:0,reach:0};
+const ran={explained:0,named:0,dated:0,trailing:0,leading:0,break:0,lean:0,reach:0};
+const hurt={explained:0,named:0,dated:0,trailing:0,leading:0,break:0,lean:0,reach:0};
 let bad=0; const ok=(k,c,m)=>{ran[k]++; if(!c){bad++; hurt[k]++; if(bad<=14)console.log('  FAIL '+m)}};
 for(const [id,f,team] of GAMES){
   const A=load({file:path.join(DIST,f),expose:['S','SEA','LEAGUE','newDynasty','scheduleHTML']});
@@ -30,14 +31,20 @@ for(const [id,f,team] of GAMES){
   ok('reach',gaps.length>0,`${id}: the club's slate has no gap in it at all, so this test reached nothing`);
   /* the rows in order: a fixture carries its date in .sall, a gap row its date or range in .byelbl */
   const h=A.scheduleHTML(my);
-  const seq=[...String(h).matchAll(/<span class="sall">([^<]*)<\/span>|<span class="steam">([^<]*)<\/span><span class="sconf byelbl">([^<]*)<\/span>/g)]
+  /* \s* between the spans: the row the fix pushes has a newline there, and without it this extraction found no
+     rows at all in hockey and reported 0 drawn, which every group then passed */
+  const seq=[...String(h).matchAll(/<span class="sall">([^<]*)<\/span>|<span class="steam">([^<]*)<\/span>\s*<span class="sconf byelbl">([^<]*)<\/span>/g)]
     .map(m=>m[1]!==undefined?{kind:'game',date:m[1].trim()}:{kind:'gap',lab:m[2].trim(),when:m[3].trim()});
   const rows=seq.filter(x=>x.kind!=='game'||x.date);
   /* a week number has no place in a league whose step is a date, and no row belongs to a day after the last game */
   rows.filter(x=>x.kind==='gap').forEach(g=>{
     ok('dated',!/^Wk\s/.test(g.when),`${id}: a gap row is labelled "${g.when}", a week number in a league whose step is a date`);
-    const first=g.when.split(' to ')[0];
-    ok('trailing',D.indexOf(first)>=0&&D.indexOf(first)<=last,`${id}: a gap row is dated ${g.when}, after the club's last game on ${D[last]}`);
+    /* trailing is about dates and only dates: a row carrying a week number fails `dated` already, and counting it
+       here too reported mid-season rows as sitting after the last game, which they do not */
+    const first=g.when.split(' to ')[0], fi=D.indexOf(first);
+    if(fi>=0)ok('trailing',fi<=last,`${id}: a gap row is dated ${g.when}, after the club's last game on ${D[last]}`);
+    // the break has a name only where the league declares one: three idle days in a row do not make one
+    if(/All-Star break/.test(g.lab))ok('break',!!A.LEAGUE.midBreak,`${id}: a gap row is named "${g.lab}" in a league that declares no mid-season break`);
   });
   /* every jump between two printed fixtures is accounted for by a row, where the league shows rest days */
   let unexplained=0, covered=0;
@@ -60,7 +67,23 @@ for(const [id,f,team] of GAMES){
     if(big)ok('named',rows.some(x=>x.kind==='gap'&&/All-Star break/.test(x.lab)&&x.when.indexOf(D[big.from])>=0),
       `mlb: the ${big.n} cleared days from ${D[big.from]} are not named as the All-Star break`);
   }
-  console.log(`  ${bad>hurtWas?'FAIL':'ok  '} ${id}: ${days.length} fixtures, ${gaps.length} gaps (${gaps.filter(g=>g.d>0).length} holding a league-wide idle day), ${covered} rows drawn, ${unexplained} jumps unaccounted for`);
+  /* every club in the league, not just the one the career was started with: a gap row above a club's opener would
+     only show up on a club idle on opening day, and the loop sets its run before the first game is drawn */
+  const clubs=[...new Set(A.SEA.sched.flatMap(x=>[x.home,x.away]))].sort();
+  let swept=0, leadBad=0, breakBad=0;
+  clubs.forEach(t=>{
+    let hh=''; try{ hh=A.scheduleHTML(t) }catch(e){ return }
+    swept++;
+    const first=A.SEA.sched.filter(x=>x.home===t||x.away===t).map(x=>x.week).sort((a,b)=>a-b)[0];
+    const rs=[...String(hh).matchAll(/<span class="steam">([^<]*)<\/span>\s*<span class="sconf byelbl">([^<]*)<\/span>/g)];
+    rs.forEach(m=>{ const lab=m[1].trim(), when=m[2].trim(), fi=D.indexOf(when.split(' to ')[0]);
+      if(fi>=0&&fi<first)leadBad++;
+      if(/All-Star break/.test(lab)&&!A.LEAGUE.midBreak)breakBad++ });
+  });
+  ok('leading',leadBad===0,`${id}: ${leadBad} gap rows across ${swept} clubs sit above the club's own opening fixture`);
+  ok('break',breakBad===0,`${id}: ${breakBad} rows name an All-Star break in a league that declares none`);
+  ok('reach',swept>=20,`${id}: only ${swept} clubs' slates were drawn, so the sweep covered almost nothing`);
+  console.log(`  ${bad>hurtWas?'FAIL':'ok  '} ${id}: ${days.length} fixtures, ${gaps.length} gaps (${gaps.filter(g=>g.d>0).length} holding a league-wide idle day), ${covered} rows drawn, ${unexplained} jumps unaccounted for, ${swept} clubs swept`);
 }
 console.log(Object.keys(ran).map(k=>`${k} ${hurt[k]?hurt[k]+' of ':''}${ran[k]}`).join(', '));
 console.log(bad?'MISMATCH '+bad+' failed':'MATCH');

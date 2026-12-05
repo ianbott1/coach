@@ -1,5 +1,5 @@
 {
- "fp": "47fb9957fef93dbd",
+ "fp": "cbf642715ecb0c54",
  "log": [
   {
    "fp": "8dd825c749242721",
@@ -300,6 +300,11 @@
    "fp": "47fb9957fef93dbd",
    "from": "17d646b5a16fc331",
    "note": "round 137: a daily league slate draws one dated row for a run of days the club does not play, and names baseball four cleared days the All-Star break; pro basketball stops drawing week-numbered \"No game today\" rows, five of them past its last game. Markup only: of the golden fields only screens differs, and the screen text differs only in those rows (measured against 1fe9a9d, mlb 216 lines, nba 145, nhl 36)."
+  },
+  {
+   "fp": "cbf642715ecb0c54",
+   "from": "47fb9957fef93dbd",
+   "note": "round 137 review: in a league that does not show rest days the slate row names the league-wide idle days and not the whole gap (\"No games across the league, Nov 26\" for what read \"2 days off, Nov 25 to Nov 26\"). Markup only: of the golden fields only screens differs, and of 48 changed screen lines 0 are anything but a gap row or the dash the insertion splits off."
   }
  ],
  "result": {
@@ -314,7 +319,7 @@
     "heis": "3dc0750b4ab31def",
     "history": "ee8938dd59e441d6",
     "universe": "24c3a683c84cad22",
-    "screens": "f0892adda3f2f92e"
+    "screens": "353591cae89dff75"
    }
   ]
  }

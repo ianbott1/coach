@@ -124,9 +124,12 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
 - A test on a label must assert the label against what the press does, measured in the same loop, not against the
   value you think is right. The first version of the pass-and-play test compared the button's date with the date of
   that coach's next game, and it would have passed a label that still promised a game the coach does not play. The
-  version that is in the tier asserts three classes against the outcome (a live game for this coach, the device
-  handed on with the day unmoved, the day simmed), so the published build fails all 39 label checks while every
-  outcome check passes, and those passing checks are the proof that the new labels are true.
+  version that is in the tier asserts three classes against the outcome, so the published build fails all 39 label
+  checks while every outcome check passes, and those passing checks are the proof that the new labels are true. Two
+  of the three have one expected outcome (the device handed on with the day unmoved, the day simmed); the Play class
+  is a disjunction, because a coach whose game a later coach hosts hands over instead of playing. Say which it is,
+  or the doc claims a check the test does not make: this one said for a while that the Play class was checked
+  against a live game for that coach, and it was checked against nothing at all.
 - Before relabelling a button, measure what pressing it does. In a shared seat a press by a coach who is not last
   leaves `SEA.step` where it was; only the last coach's press moves the calendar. Naming that coach's next game,
   which is what the solo branch does, would have described a jump that never happens.
@@ -138,6 +141,20 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   an injury line changing from "out 119 more game days" to "out for the season", which belongs to an earlier commit
   and not to the change in hand. Diff against `git archive HEAD`, built into its own directory: the golden was
   recorded on the branch, so the branch head is what the move is measured from.
+- "Every changed line is the thing I changed" is a claim about all of them, so filter all of them and count what is
+  left. Reading the top of a `uniq -c` showed 14 shapes out of 216 and I wrote the claim off that. Filtering the
+  whole diff left 34 lines in baseball alone, every one a date line gaining or losing the dash the inserted row
+  splits off when the markup is flattened. The claim turned out right and the evidence for it was not, and the gap
+  between those two is where a real difference would have hidden.
+- A flattened-markup diff moves punctuation onto neighbouring lines. A row inserted between two others takes the
+  previous line's trailing dash and can pick up the next result's W or L, so a residue filter needs those shapes or
+  it reports changes that are nothing but the insertion.
+- An extraction regex over the app's own markup must allow whitespace between tags. A row pushed across two source
+  lines went unseen by a test's own regex, which then reported a league drawing no rows at all, and every group in
+  that league passed.
+- A flag is a bad gate for a group in a test that has to fail on the old build: keyed on `LEAGUE.showRest`, the
+  slate test's main group did not run at all on the build that lacks the flag, so the fault it exists for went
+  unmeasured. Key a group on the sport.
 
 ## Build and check
 - `python3 build.py <lg>` (lg: nfl, cfb, nba, ncaab, nhl, epl, mlb). No argument builds **cfb only**, not all

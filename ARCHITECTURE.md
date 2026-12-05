@@ -796,7 +796,8 @@ unreachable from any live build, so nothing a tester is playing moved.
   to a shared seat: the days in between belong to the other coaches, so skipIdleDays returns on isHotSeat and the
   step can sit on a day this coach does not play, while cardGame still shows the card their real next game. The
   button went on naming the step's date with the word "Play". Measured on the published build: 39 of 180 buttons
-  across the three daily leagues named a day their coach was not playing (nhl 35 of 60, mlb 4 of 60, nba 0 of 60).
+  across the three daily leagues named a day their coach was not playing (nhl 35 of 60, mlb 4 of 60, nba 0 of 60;
+  that nought means the case was never reached in 60 steps, not that the label was right there).
   The first fix I reached for, naming that coach's next game the way the solo branch does, would have described
   something the press does not do. What a press actually does in a shared seat was then measured, and the test
   asserts it on both builds, so the labels rest on a measurement and not on a reading of doAdvance: a coach who is
@@ -804,11 +805,19 @@ unreachable from any live build, so nothing a tester is playing moved.
   coach, loads the next and sets handoff), and the last coach's press runs SEA.advance and the calendar moves. So the
   label names that: "Pass it over" (the hand-over screen's own heading) for a coach who is not last, "Sim Oct 1" for
   the last coach, and "Play <date>" unchanged for a coach who has a game, including one whose game a later coach
-  will host (laterRival), since that game is still played on this press. guideWelcome puts the button's name into a
+  will host (laterRival), since that game is still played on this press. The branch is keyed on LEAGUE.daily and not
+  LEAGUE.skipIdle: pro basketball sets the first and not the second, so keyed on skipIdle it was left out of the fix
+  altogether. Nothing in the hand-over branch or in SEA.advance is skipIdle's, so the same two labels are true there.
+  The Play class's own outcome check is a disjunction, not one expected result: a press offered as Play starts a live
+  game, or hands over (laterRival), or moves the day, and where it starts a game the test asserts the game is this
+  coach's. guideWelcome puts the button's name into a
   sentence about coaching a game, so it now keeps a "Play" label and falls back to the bare word rather than reading
   "then Pass it over to coach it yourself". test/hotseat-day.js is in the fast tier; on the published build it fails
-  39 of 39 label checks while every outcome check in it passes, which is what pins the behaviour. The probe is
-  tools/measure/hotseat-day.js.
+  39 of 39 label checks while all 422 outcome checks in it pass, which is what pins the behaviour. The probe is
+  tools/measure/hotseat-day.js. guideWelcome's fallback was measured rather than reasoned about afterwards: a fresh
+  solo career in all seven leagues opens with a label beginning "Play", and the note the two builds produce is
+  identical line for line (tools/measure/welcome-label.js), so the fallback changes nothing anybody sees today and
+  is there for the case advLabel can now return.
 - Tier 1, a daily league's slate skipping dates (Muse, baseball: "silently skips dates (Apr 11, Jul 6-11, Sep 5-6)
   with no off-day or All-Star break label"). scheduleHTML walks every step and drops the ones the club does not play,
   so in a league whose step is a calendar day the dates jump and nothing accounts for them. Measured: baseball's 162
@@ -819,13 +828,25 @@ unreachable from any live build, so nothing a tester is playing moved.
   date, so it would have added 63 rows to 84. The rule instead is LEAGUE.showRest, set on the two leagues that play
   more than six days in seven (baseball 162 of 186, pro basketball 82 of 90): there every gap draws one dated row,
   collapsed over the run; elsewhere a gap draws one only when it holds a day nobody in the league plays. A run of
-  three or more such days is named the All-Star break. A gap exists only between two of the club's games, so the
-  empty days a season is padded out with draw nothing. Rows drawn: baseball 15, pro basketball 3, hockey 2.
+  three or more such days is named by LEAGUE.midBreak, which baseball alone declares ("All-Star break"), since three
+  idle days in a row do not make a break by themselves. Where the league does not show rest days the row names the
+  league-wide days and not the whole gap: hockey first read "2 days off, Nov 25 to Nov 26" for a gap whose only
+  league-wide date was Nov 26, three rows above a six-day gap with no row at all, and now reads "No games across the
+  league, Nov 26". A gap exists only between two games of the club's: the loop starts its run only after a game has
+  been drawn, so neither the wait before a club's opener nor the days a season is padded out with draws a row, which
+  the first version got wrong in a way no seed here reached. Rows drawn: baseball 15, pro basketball 3, hockey 2.
   The branch is keyed on LEAGUE.daily, not LEAGUE.skipIdle, because pro basketball sets the first and not the second
   and so was falling through to the week-numbered bye row below: eight rows reading "No game today" against "Wk 44"
   in a league whose step is a date, five of them for days after the club's last game. That was not in any report and
-  the test holds it: groups dated and trailing fail 8 of 8 each on the published build. test/slate-gaps.js is in the
-  fast tier (published build MISMATCH 18, changed build MATCH). The probe is tools/measure/mlb-gaps.js.
+  the test holds it: the dated group fails 8 of 8 on the published build. The trailing group asserts nothing there,
+  because those eight rows carry week numbers rather than dates and a week number cannot be placed against the last
+  game; the first version counted them in both groups and so reported five mid-season rows as sitting after the last
+  game. test/slate-gaps.js is in the fast tier (published build MISMATCH 10, changed build MATCH) and sweeps every
+  club in each league for the leading-gap and break-name rules, 92 slates in all, not just the one the career was
+  started with. Its extraction allows whitespace between the two spans of a row: without it the hockey rows went
+  unseen and every group passed on a league drawing none. The probe is tools/measure/mlb-gaps.js.
+  Noticed and not changed: scheduleHTML takes a second parameter, compact, that the body never reads and that
+  neither caller passes.
 
 - Tier 1, call cards over the controls at 390px (Grokbot, round 18: "Call cards land on top of the speed and
   Highlights controls, and the misclick is graded as a real call"). Two separate faults under one report, and the

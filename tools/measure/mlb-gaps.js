@@ -43,7 +43,7 @@ console.log(`  a row for every gap: +${gaps.length} rows on ${dates.length}`);
 console.log(`  a row for gaps of 2 days or more: +${gaps.filter(g=>g.n>=2).length}`);
 console.log(`  a row for the league's own dead days only: +${runs.length} (${runs.map(x=>x.from===x.to?D[x.from]:D[x.from]+' to '+D[x.to]).join(', ')})`);
 // what the slate draws now
-const drawn=[...String(h).matchAll(/<div class="srow byerow">[\s\S]*?<span class="steam">([^<]*)<\/span><span class="sconf byelbl">([^<]*)<\/span>/g)]
+const drawn=[...String(h).matchAll(/<div class="srow byerow">[\s\S]*?<span class="steam">([^<]*)<\/span>\s*<span class="sconf byelbl">([^<]*)<\/span>/g)]
   .map(m=>[m[1].trim(),m[2].trim()]);
 console.log(`  the slate now draws ${drawn.length} gap rows`);
 drawn.slice(0,8).forEach(([a,b])=>console.log(`     ${a}  (${b})`));
