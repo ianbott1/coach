@@ -29,6 +29,7 @@ add('saves (all six)',['saves.js'],{fast:true}); add('layouts (all six)',['layou
 add('sim and skip (all six)',['sim-and-skip.js'],{fast:true}); add('sim ahead (all six)',['sim-ahead.js'],{fast:true}); add('objectives (all six)',['objectives.js','3']); add('goals and seat badge',['goals.js']);
 /* round 137, the Tier 1 trust and safety checks; each one fails on the round 136 build */
 add('one number before the game',['one-number.js'],{fast:true,timeout:1800000});
+add('a suspension is not an injury',['susp-row.js'],{fast:true,timeout:300000});
 add('the board names one grade and one win target',['board-verdict.js'],{fast:true,timeout:1500000});
 add('an absence reads the same wherever it is shown',['inj-lines.js'],{fast:true,timeout:900000});
 add('a public post is deliberate, named by the player and reversible',['board-post.js'],{fast:true,timeout:600000});

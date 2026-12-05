@@ -101,7 +101,10 @@ function scRedMan(tm,drives,side,m){ return scPlayer(tm,"CB",5,typeof scOnAt==="
 function scRedSuspend(sea,a,b,drives){ if(typeof ENGINE_V==="undefined"||ENGINE_V<27||!sea||!sea.talent||!sea.roster)return;
   drives.forEach(d=>(d&&d.ev||[]).forEach(e=>{ if(e.k!=="red")return; const t=e.side==="home"?a:b, R=sea.roster[t], n=e.nm||scRedMan(t,drives,e.side,e.m);   // engine 43: the man the chains sent off if(!R||!n)return;
     const idx=R.findIndex(p=>p&&p.n===n), I=sea.talent.inj[t]; if(idx<0||!I||I.some(x=>x.idx===idx))return;
-    const m=typeof injuryCost==="function"&&(idx<POS.length||scDeep(R))?injuryCost(R,idx):0; I.push({m:m,w:2,k:"suspended",idx:idx,who:n,rating:R[idx].r,susp:true});   // engine 30: any man on (a starter in a unit of two or three)
+    const m=typeof injuryCost==="function"&&(idx<POS.length||scDeep(R))?injuryCost(R,idx):0; /* round 137 (Grokbot: "the injured player was labelled suspended"): k is the position chip, as the engine sets it
+       (20_engine.js:300, k:pl.p), so putting the word "suspended" there replaced the man's position and left the row
+       reading like an injury. The reason is carried by susp, which injuryHTML now reads. */
+    I.push({m:m,w:2,k:(R[idx]&&R[idx].p)||"SUSP",idx:idx,who:n,rating:R[idx].r,susp:true});   // engine 30: any man on (a starter in a unit of two or three)
     (sea.talent.log[t]=sea.talent.log[t]||[]).push({wk:sea.step||0,kind:"suspension",what:"red card",who:n,mag:Math.round(m),weeks:1}) })) }
 function sportAfterGame(sea,a,b,drives){ if(Array.isArray(drives))scRedSuspend(sea,a,b,drives); if(!scV26()||!sea||!Array.isArray(drives)||!drives.length)return;
   const d0=drives.find(d=>d&&d.xi0); if(!d0)return;

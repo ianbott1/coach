@@ -2458,12 +2458,16 @@ function injHurt(m){ const x=Math.abs(m||0)/(INJ_MED[LEAGUE.id]||30);
 function injuryHTML(inj){
   let h="";
   if(inj.length){
-    h+=`<div class="grouphead">Injury report</div>`;
+    /* round 137: a suspended man is fit, so he gets neither "out" nor an injury severity, and the heading says so
+       when one is in the list (Grokbot, soccer: a red card read as an injury called "suspended") */
+    const anySusp=inj.some(e=>e&&e.susp);
+    h+=`<div class="grouphead">${anySusp?"Injuries and suspensions":"Injury report"}</div>`;
     h+=inj.map(e=>`<div class="injrow"><span class="ipos">${esc(e.k)}</span>
       <div class="iwho"><div class="pname">${esc(e.who||e.k)}</div>
-      <div class="psub">out ${injSeason(e.w)?"for the season":e.w+" more "+stepWord(e.w)}${
+      <div class="psub">${e.susp?"suspended for "+e.w+" more "+stepWord(e.w)
+        :"out "+(injSeason(e.w)?"for the season":e.w+" more "+stepWord(e.w))}${
         e.rating?" &middot; rated "+e.rating:""}</div></div>
-      <span class="imag ${injHurt(e.m).c}">${injHurt(e.m).l}</span></div>`).join("")
+      <span class="imag ${e.susp?"susp":injHurt(e.m).c}">${e.susp?"Suspended":injHurt(e.m).l}</span></div>`).join("")
       +`<div class="stkey">How much each absence hurts depends on how good he is and how good the man replacing him is.</div>`;
   }
   return h;
