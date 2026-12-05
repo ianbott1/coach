@@ -715,16 +715,25 @@ unreachable from any live build, so nothing a tester is playing moved.
 - Four numbers were wrong before they were right, all from the same shape of error: a walk that re-read
   `weeks[length-1]` once per postseason step. The traps are in CLAUDE.md under "Traps when writing a test", including
   the vacuous group pass that reported MATCH 16 while three claims never ran.
-- That gap is now closed. test/game-page.js gained a screens group: at every postseason step (up to six) and again
-  two steps into season 2, each of myTeamView, scoresView, standingsView and dynastyView is rendered and every
-  data-gamepage key it writes is set as gameSel and read back as the click handler reads it. All seven games, both
-  builds: this build MATCH 5039 checks (lookup 1485, clicked 7, body 48, season2 7, screens 3492); the published
-  build MISMATCH 831 of 4320 (lookup 739 of 746, clicked 24 of 27, body 48 of 48, season2 7 of 7, screens 13 of
-  3492). So the dead sim-summary row was real and is one of those thirteen: newsBlock builds its buttons from
-  weeks[weeks.length-1] and uses that index as the step, which in the postseason is no longer the step the key
-  names (college football, myTeamView in the r1 phase, 16|Alabama|Clemson|0). The season-2 half is a negative
-  result, now measured rather than assumed: no screen in season 2 writes a key from the season before, on either
-  build. The counts line now carries each group's own failures.
+- test/game-page.js gained a screens group: at every postseason step (up to six) and again two steps into season 2,
+  each of myTeamView, scoresView, standingsView and dynastyView is rendered and every data-gamepage key it writes is
+  set as gameSel and read back as the click handler reads it. A view that throws fails, and a sport or a season 2
+  that judged no key fails, since counting scans instead of keys is the bowl-gate trap. All seven games, both
+  builds: this build MATCH 5053 checks (lookup 1485, clicked 7, body 48, season2 7, screens 3506); the published
+  build MISMATCH 831 of 4334 (lookup 739 of 746, clicked 24 of 27, body 48 of 48, season2 7 of 7, screens 13 of
+  3506). The counts line now carries each group's own failures.
+  What the group is worth, said exactly, because the first write of this note overclaimed it: all twenty keys that
+  do not open on the published build (the probe runs every postseason step, not six) come through myTeamView and
+  every one is already in `clicked`, so they are the postgame block's own buttons rendered through the screen. The
+  keys the other screens write all open on the published build too, newsBlock's 166 across the seven games
+  included, even though newsBlock stamps its buttons with weeks[weeks.length-1] while taking its games from that
+  same entry, so the step it writes is the step the lookup reads. So this group found nothing new: it is a guard
+  over screens that nothing had ever asked, and the dead sim-summary row Grokbot reported is still not identified.
+  Season 2 is a measured negative on both builds: no screen there writes a key from the season before, and the
+  zero-key guards prove a key was judged in every sport and in every season 2.
+  And the buttons rendered past the weeks record are cfb 1, nfl 3, nba 4 and nhl 12, with ncaab, epl and mlb at 0,
+  so in those three the postseason button itself is covered only by keys the test builds; the lookup is proved for
+  all 739 games either way.
 - Still measured but not built: the Edmonton billing and the power-rank items (questions 9 and 10), and the injured
   starter (question 12).
 - Fast tier on the overnight build (WORKERS=4 BROWSERS=2): 132 of 137 passed, 3961s. All five failures are the five
