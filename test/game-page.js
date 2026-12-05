@@ -17,25 +17,40 @@ const ROWS=[['football-coach.html','Alabama',5],['football-coach-pro.html','Denv
   ['baseball-coach-pro.html','Seattle',5]];
 const dec=s=>String(s).replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>');
 const strip=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/&[a-z#0-9]+;/g,' ').replace(/\s+/g,' ').trim();
-let bad=0; const ran={lookup:0,clicked:0,body:0,season2:0};
-const ok=(k,c,m)=>{ran[k]++; if(!c){bad++; if(bad<=12)console.log('  FAIL '+m)}};
+let bad=0; const ran={lookup:0,clicked:0,body:0,season2:0,screens:0};
+const hurt={lookup:0,clicked:0,body:0,season2:0,screens:0};
+const ok=(k,c,m)=>{ran[k]++; if(!c){bad++; hurt[k]++; if(bad<=12)console.log('  FAIL '+m)}};
 const only=process.argv[2]; const perSport=[];
 
 for(const [f,t,st] of ROWS){ if(only&&!f.startsWith(only))continue;
   const A=load({file:path.join(DIST,f),settable:['gameSel','flash','live','view'],
     expose:['S','SEA','NAMES','newDynasty','doAdvance','live','liveTick','answerLive','flash','gameSel',
-            'gamePageGame','gamePageView','postGames','heroResult','LEAGUE','openOffseason','commitOffseason']});
+            'gamePageGame','gamePageView','postGames','heroResult','LEAGUE','openOffseason','commitOffseason',
+            'myTeamView','scoresView','standingsView','dynastyView']});
   A.newDynasty(t,st,'T');
   /* the key the button writes, and the gameSel the click handler builds from it: both sides of the wire, so a change
      to one that the other does not follow shows up here */
   const keyOf=(g,step)=>`${step}|${g.home}|${g.away}|${g.cup?1:0}`+(g.series!=null&&g.gameNo!=null?`|${g.series}|${g.gameNo}`:'');
   const sel=key=>{ const [w,h,a,c,ser,no]=key.split('|');
     return {w:+w,home:h,away:a,cup:c==='1',series:ser==null?null:ser,no:no==null?null:+no} };
-  const clicked=[];
+  const clicked=[]; const yr0=A.SEA.year;
+  /* screens: the postgame screen is the one Grokbot pressed, but it is not the only screen that writes these keys.
+     newsBlock builds its buttons from weeks[weeks.length-1] with that index as the step, so every screen that holds
+     it is asked too, at every postseason step and again in the season after the summer. Each key is set as gameSel
+     and read back, exactly as the click handler does. */
+  const scan=where=>{ for(const fn of ['myTeamView','scoresView','standingsView','dynastyView']){
+      if(typeof A[fn]!=='function')continue; let h='';
+      try{ h=String(A[fn]()||'') }catch(e){ continue }
+      for(const m of h.matchAll(/data-gamepage="([^"]+)"/g)){ const key=dec(m[1]);
+        const keep=A.gameSel; A.gameSel=sel(key); let R=null; try{ R=A.gamePageGame() }catch(e){ R=null } A.gameSel=keep;
+        ok('screens',!!R,`${f}: ${fn} ${where} renders a Game page button (${key}) that opens nothing`) } } };
+  let scanned=0;
   for(let k=0;k<400&&A.SEA.phase!=='done';k++){
     A.doAdvance(); let m=0; while(A.live&&!A.live.done&&m++<6000){ A.live.ask?A.answerLive(A.live.ask.dp.opts[A.live.ask.dp.opts.length-1][0]):A.liveTick() }
     if(A.flash&&A.flash.step!=null){ const h=String(A.heroResult()||'');
-      for(const key of [...h.matchAll(/data-gamepage="([^"]+)"/g)].map(x=>dec(x[1])))clicked.push(key) } }
+      for(const key of [...h.matchAll(/data-gamepage="([^"]+)"/g)].map(x=>dec(x[1])))clicked.push(key) }
+    if(A.SEA.phase!=='week'&&A.SEA.phase!=='done'&&scanned<6){ scanned++; scan('in the '+A.SEA.phase+' phase') } }
+  ok('screens',scanned>0,`${f}: no postseason step was scanned, so no screen was asked`);
   // lookup: every postseason game this season played
   /* the published build has no postGames, so the test gathers the same containers itself and both builds are asked
      the same question */
@@ -79,10 +94,19 @@ for(const [f,t,st] of ROWS){ if(only&&!f.startsWith(only))continue;
     ok('season2',A.gameSel==null,`${f}: a game page left open is still open in the next season, where its game is not in the record`);
   }catch(e){ ok('season2',false,`${f}: the summer could not be committed to judge the stale page (${e.message})`) }
   A.gameSel=null;
+  /* and the season after the summer: play two steps so the news block has games of its own, then ask every screen
+     again. A key written with last season's step would survive here and open nothing. */
+  let s2=0;
+  if(A.SEA.phase==='week'&&A.SEA.year>yr0){ for(let k=0;k<2&&A.SEA.phase==='week';k++){
+      A.doAdvance(); let m=0; while(A.live&&!A.live.done&&m++<6000){ A.live.ask?A.answerLive(A.live.ask.dp.opts[A.live.ask.dp.opts.length-1][0]):A.liveTick() } s2++ }
+    scan('in season 2') }
+  ok('screens',s2>0,`${f}: season 2 never started, so no screen was asked after the summer`);
   perSport.push(`${f.replace('.html','').padEnd(22)} ${post.length} postseason games, ${clicked.length} buttons rendered (${postC} past the weeks record)`);
 }
 perSport.forEach(x=>console.log('  '+x));
-const counts=`lookup ${ran.lookup}, page body ${ran.body}, buttons ${ran.clicked}, into season 2 ${ran.season2}`;
+/* each group's own failures, because a group that fails one check of 239 and a group that fails all of them read the
+   same in a single total */
+const counts=Object.keys(ran).map(k=>`${k} ${hurt[k]?hurt[k]+' of ':''}${ran[k]}`).join(', ');
 for(const k of Object.keys(ran))if(!ran[k]){console.log(`MISMATCH the ${k} check never ran (${counts})`);process.exit(1)}
 const n=Object.values(ran).reduce((a,b)=>a+b,0);
 console.log(bad?`MISMATCH ${bad} of ${n} checks (${counts})`:`MATCH ${n} checks (${counts}): every played game opens its own page`);
