@@ -1234,6 +1234,18 @@ function advLabel(){
     const nx=SEA.sched.filter(x=>x.week>SEA.step&&(x.home===S.myTeam||x.away===S.myTeam)).sort((x,y)=>x.week-y.week)[0];
     if(nx&&LEAGUE.dates[nx.week])return `Play ${LEAGUE.dates[nx.week]}`;
   }
+  /* round 137 (Instinct: a coach's button read "PLAY OCT 16" under a card headed "NEXT UP OCT 17"): in a shared seat
+     the day belongs to the league and not to one coach, so skipIdleDays stands aside (it returns on isHotSeat) and the
+     step can sit on a day this coach does not play. The button went on naming that date with "Play" while the card
+     beside it named their real next game, which cardGame finds for them. Measured on the published build: 39 of 180
+     buttons across the three daily leagues named a day their coach was not playing (nhl 35 of 60, mlb 4 of 60, nba 0
+     of 60). The press cannot jump to their next game the way a solo seat does, because the other coaches play the days
+     in between, so the label names what the press actually does: hand the device on, or sim the day where this coach is
+     the last to act. Measured, not assumed: a press by a coach who is not last leaves SEA.step where it was. */
+  if(LEAGUE.skipIdle&&LEAGUE.dates&&SEA.phase==="week"&&isHotSeat()&&!SEA.nextGame(S.myTeam)){
+    if((S.turn||0)<coachCount()-1)return "Pass it over";          // the same words as the screen it brings up
+    if(LEAGUE.dates[SEA.step])return `Sim ${LEAGUE.dates[SEA.step]}`;
+  }
   return SEA.buttonLabel();
 }
 function simPostOn(ph){
@@ -2589,7 +2601,9 @@ const GUIDE_CALL={
 };
 /* round 76: the rest of a first season's screens (Ian: a tutorial an experienced player can drop at once; "Skip the
    guide" on any note turns every note off, in all seven games, and Help's "Coach's notes" turns them back on) */
-function guideWelcome(){ const nx=typeof advLabel==="function"?String(advLabel()).replace(/<[^>]+>/g,"").trim():"Play";
+function guideWelcome(){ const lab=typeof advLabel==="function"?String(advLabel()).replace(/<[^>]+>/g,"").trim():"Play";
+  // the note names the button that coaches a game, so it keeps a Play label and not "Pass it over" on a shared day off
+  const nx=/^Play\b/.test(lab)?lab:"Play";
   return `Welcome, Coach. Each game: choose a gameplan on its card below, then <b>${esc(nx)}</b> to coach it yourself (it stops for your calls) or <b>Sim game</b> to leave the calls to your assistant, who makes them the way the computer's coaches do. <b>Sim ahead</b> runs several at once. These notes walk you through your first games, one per screen, each gone when you tap Got it. Know the game? <b>Skip the guide</b> turns them all off, here and in the other games; Help (the ? at the top) turns them back on.` }
 const GUIDE_LIVE="The game plays out a piece at a time. Change your game plan from here at any moment; Highlights sets how much of it you watch play out. Pause, step on, or skip to your next call: when a decision is yours, the game stops and asks.";
 const GUIDE_OFF="The offseason, all on one page. Your staff has a plan for every section, and each says what it's doing; change what you like, or nothing, and begin the new season when you're ready.";

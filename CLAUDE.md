@@ -121,6 +121,15 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
 - Check which way a boolean reads before trusting a FAIL. Two assertions in the new test were inverted (`!r1.ask`
   where the pass case is `r1.ask`), so a correct fix reported failure, and a per-sport line printed FAIL in front of
   a note that described a pass.
+- A test on a label must assert the label against what the press does, measured in the same loop, not against the
+  value you think is right. The first version of the pass-and-play test compared the button's date with the date of
+  that coach's next game, and it would have passed a label that still promised a game the coach does not play. The
+  version that is in the tier asserts three classes against the outcome (a live game for this coach, the device
+  handed on with the day unmoved, the day simmed), so the published build fails all 39 label checks while every
+  outcome check passes, and those passing checks are the proof that the new labels are true.
+- Before relabelling a button, measure what pressing it does. In a shared seat a press by a coach who is not last
+  leaves `SEA.step` where it was; only the last coach's press moves the calendar. Naming that coach's next game,
+  which is what the solo branch does, would have described a jump that never happens.
 
 ## Build and check
 - `python3 build.py <lg>` (lg: nfl, cfb, nba, ncaab, nhl, epl, mlb). No argument builds **cfb only**, not all

@@ -790,6 +790,25 @@ unreachable from any live build, so nothing a tester is playing moved.
   no number at all and keeps its place in the list, so soccer reads 1 to 30 in order. test/digest-order.js is in the
   fast tier and fails on the published build; soccer's fast golden MATCHes untouched. The probe is
   tools/measure/bye-order.js.
+- Tier 1, the pass-and-play day (Instinct: "Coach 2's button said Play Sep 29 when their first game was Sep 30", and
+  a card headed "NEXT UP OCT 17" over a button reading "PLAY OCT 16"). In a daily league skipIdleDays walks a solo
+  coach past the days their team is off, and advLabel names the date of the game that walk lands on. Neither applies
+  to a shared seat: the days in between belong to the other coaches, so skipIdleDays returns on isHotSeat and the
+  step can sit on a day this coach does not play, while cardGame still shows the card their real next game. The
+  button went on naming the step's date with the word "Play". Measured on the published build: 39 of 180 buttons
+  across the three daily leagues named a day their coach was not playing (nhl 35 of 60, mlb 4 of 60, nba 0 of 60).
+  The first fix I reached for, naming that coach's next game the way the solo branch does, would have described
+  something the press does not do. What a press actually does in a shared seat was then measured, and the test
+  asserts it on both builds, so the labels rest on a measurement and not on a reading of doAdvance: a coach who is
+  not last hands the device on and SEA.step does not move (the isHotSeat branch at the end of doAdvance stashes the
+  coach, loads the next and sets handoff), and the last coach's press runs SEA.advance and the calendar moves. So the
+  label names that: "Pass it over" (the hand-over screen's own heading) for a coach who is not last, "Sim Oct 1" for
+  the last coach, and "Play <date>" unchanged for a coach who has a game, including one whose game a later coach
+  will host (laterRival), since that game is still played on this press. guideWelcome puts the button's name into a
+  sentence about coaching a game, so it now keeps a "Play" label and falls back to the bare word rather than reading
+  "then Pass it over to coach it yourself". test/hotseat-day.js is in the fast tier; on the published build it fails
+  39 of 39 label checks while every outcome check in it passes, which is what pins the behaviour. The probe is
+  tools/measure/hotseat-day.js.
 
 - Tier 1, call cards over the controls at 390px (Grokbot, round 18: "Call cards land on top of the speed and
   Highlights controls, and the misclick is graded as a real call"). Two separate faults under one report, and the
