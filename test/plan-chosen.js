@@ -18,7 +18,10 @@ const GAMES=[['football-coach.html','Alabama'],['football-coach-pro.html','Denve
   ['basketball-coach-pro.html','Orlando'],['hockey-coach-pro.html','Vegas'],['soccer-coach.html','Arsenal'],
   ['baseball-coach-pro.html','Seattle']];
 const strip=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/&[a-z#0-9]+;/g,' ').replace(/\s+/g,' ').trim();
-const spin=ms=>{ const t=Date.now(); while(Date.now()-t<ms); };
+/* round 137: this waited out the 250ms floor with a busy loop, which is the trap test/hk-ot.js records: under the
+   tier's eight processes a wall-clock wait is not the wait you asked for. The arm's own timestamp is set instead, so
+   the rule is measured and the clock is not. */
+const armAt = (A,ms)=>{ if(A.PLAN_ARM)A.PLAN_ARM={p:A.PLAN_ARM.p,ck:A.PLAN_ARM.ck,at:Date.now()-ms} };
 let bad=0; const ran={chosen:0,covered:0,confirm:0};
 const ok=(k,c,m)=>{ran[k]++; if(!c){bad++; if(bad<=12)console.log('  FAIL '+m)}};
 const only=process.argv[2];
@@ -69,10 +72,10 @@ for(const [f,t] of GAMES){ if(only&&!f.startsWith(only))continue;
           A.pressPlanMidGame(tg);
           ok('confirm',A.planArmed(tg),`${f}: one tap on ${tg} does not arm it, so the confirm can never be given`);
           ok('confirm',A.livePlanNow()===was,`${f}: one tap on ${tg} changed the plan with no confirm`);
-          spin(60); A.pressPlanMidGame(tg);
-          ok('confirm',A.livePlanNow()===was,`${f}: a second tap 60ms later confirmed ${tg}, which is the double-tap round 120 rejects`);
+          armAt(A,60); A.pressPlanMidGame(tg);
+          ok('confirm',A.livePlanNow()===was,`${f}: a second tap 60ms after the first confirmed ${tg}, which is the double-tap round 120 rejects`);
           ok('confirm',A.planArmed(tg),`${f}: a rejected double-tap disarmed ${tg}, so the screen stops asking`);
-          spin(300); A.pressPlanMidGame(tg);
+          armAt(A,300); A.pressPlanMidGame(tg);
           ok('confirm',A.livePlanNow()===tg,`${f}: a tap after the gap did not take: the plan is still ${A.livePlanNow()}`);
           ok('confirm',!A.planArmed(tg),`${f}: ${tg} is still armed after it was confirmed`) } } }
     while(A.live&&!A.live.done){ A.live.ask?A.answerLive(A.live.ask.dp.opts[A.live.ask.dp.opts.length-1][0]):A.liveTick() } }

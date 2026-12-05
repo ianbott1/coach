@@ -45,7 +45,14 @@ if(wonSeen>0){ const [n,c]=clauseAfterWin[clauseAfterWin.length-1];
   ok('clause',c.indexOf(words)<0,`after ${n} round(s) won the card still reads its October words: "${words}"`);
   ok('clause',/round[s]? won: done|Still to do|but out before|Into the playoffs/.test(c),
     `after ${n} round(s) won the card says nothing about the playoffs: "${c.slice(0,160)}"`);
-  if(n>=want&&want>0)ok('clause',/won: done/.test(c),`${n} rounds won meets a par of ${exp0.par} and the card does not say done: "${c.slice(0,160)}"`) }
+  if(n>=want&&want>0)ok('clause',/won: done/.test(c),`${n} rounds won meets a par of ${exp0.par} and the card does not say done: "${c.slice(0,160)}"`);
+  /* and Instinct's own case, which this test did not reach on its own: the board that asks for a round won. Vegas is
+     given a par of 0.4 (make the playoffs), so the "done" wording was skipped by want>0 and the complaint went
+     unmeasured. The par is set to each tier in turn on the finished season, which is what the card reads. */
+  for(const [par,re,what] of [[1.3,/won: done/,'a round won'],[2.2,/out before you could reach the conference final|reach the conference final/,'a conference final']]){
+    A.S.expNow=Object.assign({},A.expectations(),{par:par,w:(A.SEA.rec[my]||[0])[0]});
+    const c2=card();
+    ok('clause',re.test(c2),`asked for ${what} (par ${par}) after ${n} round(s) won, the card reads: "${c2.slice(0,200)}"`) } }
 /* the defeat that ended it */
 ok('round',!!seriesLoss,'the season ended without a series defeat, so the round wording was not judged');
 if(seriesLoss){ const fin=seriesLoss.round==='r4';
