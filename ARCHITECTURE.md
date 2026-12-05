@@ -762,7 +762,7 @@ unreachable from any live build, so nothing a tester is playing moved.
   and boxclick all MATCH on the rebuilt pages.
 - Looked for and not found: gameLine (the card itself, round 136) and scheduleHTML (the score button) write a
   four-field key with no series, so a key for game 4 of a best-of-seven could open game 2. Measured on every key the
-  screens write in all seven games (tools/measure is not needed; the probe is in the scratchpad): not one is
+  screens write in all seven games (the probe is tools/measure/series-keys.js): not one is
   ambiguous, because every such key's step holds that game in SEA.weeks and the lookup reads the weeks entry first.
   The first run of that probe said AMBIGUOUS in pro basketball and hockey, which was the probe forgetting the weeks
   entry, not the game.
@@ -779,6 +779,17 @@ unreachable from any live build, so nothing a tester is playing moved.
   one that answers every card with "go"): that game finished 20-0 with 0 calls shown at all, so no drive could carry
   on after a call. A premise the seed did not produce. Rerun alone on the published build as well: the two logs are
   byte-identical, the Clemson line included, so nothing in this round touches it.
+- Fast tier rerun on the final build, after the card fix and with both new test groups registered (WORKERS=4
+  BROWSERS=2): 133 of 138 passed, 3957s. run-all.js rebuilds all seven games from src before it starts (line 103),
+  so the tested build is the one the run itself wrote at 04:40:20 and no earlier build can have been read: nothing
+  in src is newer than dist afterwards. Both new groups are green inside it, game-page 126s and post-cards 119s.
+  The same five failures, each reread again rather than matched by name: cfb-portal's Group of Six 47.2%
+  (band 50-85), longrun short's soccer scoring late/early 0.943 (band 0.95-1.05), boxscores' college
+  three-point leader 3.2 (band starts 3.2) and soccer deputy keeper 0 starts, polish's sixteen college bench men
+  with 10+ games and no rebound, fb-full's Clemson. fb-full was also rerun alone on the final build (623 s in the
+  tier, so it is cheap enough to confirm rather than assume) and its log is byte-identical to the published-build
+  log of the same test: same 20-0, same 0 calls shown, same 42 box figures 0 differ. No new failure anywhere, so
+  the card fix and the two new groups cost the tier nothing.
 
 
 - Tier 1, the board's verdict contradicting itself (Muse, round 136): a real fault found and fixed, but not the whole
