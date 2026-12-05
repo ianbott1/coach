@@ -695,6 +695,28 @@ unreachable from any live build, so nothing a tester is playing moved.
   move of 8 or more anywhere; what does reproduce is a defeat leaving a team better ranked about one time in ten,
   and the rank moving eight to ten places across a summer with no games played). Both are written up with their
   numbers in docs/FEEDBACK-2026-12-04.md as questions 9 and 10. tools/measure/power-rank.js is the measurement.
+- The plan slip, Grokbot's own first item, was chased and does not reproduce. Driven through the pregame button's own
+  code path, 84 games across the seven sports on a rotating plan: the step's record (S.plans), the kept figures
+  (S.planPre), the live bar during the game and the postgame line agree in all 84, and all 116 games the user played
+  have a postgame line. test/plan-chosen.js, 449 checks, MATCH on the published build too, so the recorded plan was
+  not wrong on the build Grokbot played. What does explain its pro basketball case is the mid-game confirm: round
+  120 made those buttons two-tap and a second tap inside 250ms is ignored on purpose, so a quick double-tap changes
+  nothing while the button still reads "Tap again:". Measured in all seven. Question 11.
+- A man listed out really does take the field, in baseball only, and it is one function. Every club's every box score
+  checked against that club's own out-list before the step was played, each step's games counted once
+  (tools/measure/injured-played.js): college football 0 of 1,076, pro football 0 of 388, pro basketball 0 of 624,
+  soccer 0 of 1,657, college basketball 8 of 2,421 and hockey 4 of 340 (all twelve men on their last out-day, the
+  day they return), baseball 57 of 740, every one a starting pitcher and 38 with more than forty game days still to
+  serve. Baseball consults the list almost everywhere (lineupOf, bsLineup26, bsBench26, bsPen26 all build hurtSet and
+  play the next man); `spCtx`, which picks the day's starter, takes the rotation slot by arithmetic and returns
+  whoever is in it, in the postseason through the same function, which is why Grokbot saw it start a Wild Card game.
+  Not built: who starts changes what happens, so it needs the engine 45 gate and a calibration run. Question 12.
+- Four numbers were wrong before they were right, all from the same shape of error: a walk that re-read
+  `weeks[length-1]` once per postseason step. The traps are in CLAUDE.md under "Traps when writing a test", including
+  the vacuous group pass that reported MATCH 16 while three claims never ran.
+- Not closed, and said so in the triage: opening a 2026 game from Season 2 and the dead sim-summary rows are
+  unmeasured (the game-page work fixed the lookup and the stale page, and its body checks used a constructed step
+  rather than a clicked key), and the Edmonton billing and power-rank items are measured but not built.
 
 
 - Tier 1, the board's verdict contradicting itself (Muse, round 136): a real fault found and fixed, but not the whole

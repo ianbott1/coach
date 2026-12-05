@@ -79,6 +79,23 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
 - `node test/run-all.js --fast --list` is not a listing. There is no `--list`, so it starts the whole two-hour tier.
 - `SCREENS=<dir>` on golden.js writes nothing if the directory does not exist: make it first, or the grep that
   follows reads an empty folder and looks like a clean result.
+- Walking a season step by step: take the games the step actually added, never `weeks[weeks.length-1]`. `weeks` stops
+  growing when the postseason starts, so that expression re-reads the last week of the regular season once per
+  postseason step. In round 137 it made a measurement report 28 cases in pro football (every one at its step 17, four
+  per club: the same games four times) and 42 in soccer, where the true answer in both is 0. `SEA.step-1` is wrong
+  for the same job, because an advance skips off days and byes. The postseason's own games are in `SEA.rounds` and
+  friends; take what those containers gained.
+- Soccer plays two games at one step (a league match and a cup tie), so `games.find(g=>g.home===my||g.away===my)`
+  returns the first of them whichever one the screen is showing. Pick by `!!g.cup===!!flash.cup`. Reading the wrong
+  one made a correctly served two-match ban look like a man playing while suspended.
+- Never wait out a timing rule with a busy loop. `plan-chosen.js` tested the 250ms confirm floor with a spin, which
+  is the trap `hk-ot.js` records: under the tier's eight processes a wall-clock wait is not the wait you asked for.
+  Set the timestamp the rule reads (`PLAN_ARM.at`) instead, so the rule is measured and the clock is not.
+- Match a man by his roster slot, not his name. A club can carry two men of one name, and then a fit namesake in a
+  box score reads as the injured man. Resolve the name to slots and require the one you mean (0 ambiguous cases in
+  round 137's sweep, but only because it was checked).
+- `injuryHTML` takes the injury list, not the team. Passed a team name it throws on `.some`, which looks like a bug
+  in the panel.
 
 ## Build and check
 - `python3 build.py <lg>` (lg: nfl, cfb, nba, ncaab, nhl, epl, mlb). No argument builds **cfb only**, not all
