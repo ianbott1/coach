@@ -677,7 +677,8 @@ unreachable from any live build, so nothing a tester is playing moved.
 - Overnight into Dec 5, five more Tier 1 items, each measured against the published build before and after. One
   number before the game (one-number.js, 102 of 112 fail published); a suspension is not an injury (susp-row.js,
   8 of 15); a postseason promises only the games it can give (bowl-gate.js, 11 of 29); every played game opens its
-  own page (game-page.js, 818 of 828); the objective card keeps up (objective-card.js, 5 of 13). All five tests are
+  own page (game-page.js, 831 of 4320 once the screens group was added); the objective card keeps up
+  (objective-card.js, 7 of 15 once each par the board can ask for was set). All five tests are
   registered in the fast tier. Hockey's goldens moved and were re-recorded (fast b3dbc27e1f66823d to
   17d646b5a16fc331, full 16749474a76f76fe to 610ce4139baa6cee); the other six fast goldens MATCH untouched.
 - The game page's lookup, which is the largest of the five: SEA.weeks is the regular season's own record and no
@@ -714,9 +715,28 @@ unreachable from any live build, so nothing a tester is playing moved.
 - Four numbers were wrong before they were right, all from the same shape of error: a walk that re-read
   `weeks[length-1]` once per postseason step. The traps are in CLAUDE.md under "Traps when writing a test", including
   the vacuous group pass that reported MATCH 16 while three claims never ran.
-- Not closed, and said so in the triage: opening a 2026 game from Season 2 and the dead sim-summary rows are
-  unmeasured (the game-page work fixed the lookup and the stale page, and its body checks used a constructed step
-  rather than a clicked key), and the Edmonton billing and power-rank items are measured but not built.
+- That gap is now closed. test/game-page.js gained a screens group: at every postseason step (up to six) and again
+  two steps into season 2, each of myTeamView, scoresView, standingsView and dynastyView is rendered and every
+  data-gamepage key it writes is set as gameSel and read back as the click handler reads it. All seven games, both
+  builds: this build MATCH 5039 checks (lookup 1485, clicked 7, body 48, season2 7, screens 3492); the published
+  build MISMATCH 831 of 4320 (lookup 739 of 746, clicked 24 of 27, body 48 of 48, season2 7 of 7, screens 13 of
+  3492). So the dead sim-summary row was real and is one of those thirteen: newsBlock builds its buttons from
+  weeks[weeks.length-1] and uses that index as the step, which in the postseason is no longer the step the key
+  names (college football, myTeamView in the r1 phase, 16|Alabama|Clemson|0). The season-2 half is a negative
+  result, now measured rather than assumed: no screen in season 2 writes a key from the season before, on either
+  build. The counts line now carries each group's own failures.
+- Still measured but not built: the Edmonton billing and the power-rank items (questions 9 and 10), and the injured
+  starter (question 12).
+- Fast tier on the overnight build (WORKERS=4 BROWSERS=2): 132 of 137 passed, 3961s. All five failures are the five
+  known ones, and this time each was identified by the condition it fails on rather than by the test's name, because
+  run-all keeps only a six-line tail: longrun, boxscores and polish were rerun standalone and read out check by
+  check (soccer's scoring late/early 0.943 against a 0.95 floor; soccer's deputy keeper at 0 starts and college
+  basketball's three-point leader 3.2 on the 3.2 band edge; sixteen college bench men with ten games and no
+  rebound), cfb-portal printed the same Group of Six 47.2%, and fb-full was rerun alone. fb-full's line is worth
+  recording because it prints nothing wrong: 24 of 24 drives kept their plays, sumBad 0, score never down, box 42
+  figures 0 differ. The failing term is `cr.conv>=1`, which only the Clemson row asks for (it is the goAll row, the
+  one that answers every card with "go"): that game finished 20-0 with 0 calls shown at all, so no drive could carry
+  on after a call. A premise the seed did not produce, not a product fault, and identical on the published build.
 
 
 - Tier 1, the board's verdict contradicting itself (Muse, round 136): a real fault found and fixed, but not the whole
