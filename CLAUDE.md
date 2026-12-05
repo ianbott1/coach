@@ -85,6 +85,18 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   per club: the same games four times) and 42 in soccer, where the true answer in both is 0. `SEA.step-1` is wrong
   for the same job, because an advance skips off days and byes. The postseason's own games are in `SEA.rounds` and
   friends; take what those containers gained.
+- A missing control is invisible to a test that asks whether a control works. Round 137 asked twice whether every
+  game-page button opens a game, got a clean answer both times, and missed that college football's 31 bowl cards and
+  pro football's 27 playoff cards carry no button at all. The question that found it in one run was: how many played
+  cards does this screen draw, and how many of them carry a key? Count what should be there against what is, not
+  only whether what is there works.
+- Setting a view's module state does not press its tab. `bracketView` resets `postTab` to a tab in its own list, so
+  a test that assigns `postTab='bowls'` renders whatever tab the view prefers and reports the same numbers for every
+  tab, which is how a screen can look measured and never be rendered. Press the league's own handler
+  (`LEAGUE.ui.subtab({dataset:{p:'bowls'}})`) and check that it returned true.
+- An expectation of zero is a claim that needs its own evidence. post-cards.js first expected college basketball to
+  draw no postseason card, and its own count said 24. Print the count beside the assertion so the two disagree out
+  loud.
 - Soccer plays two games at one step (a league match and a cup tie), so `games.find(g=>g.home===my||g.away===my)`
   returns the first of them whichever one the screen is showing. Pick by `!!g.cup===!!flash.cup`. Reading the wrong
   one made a correctly served two-match ban look like a man playing while suspended.
