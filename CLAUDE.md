@@ -154,7 +154,14 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   that league passed.
 - A flag is a bad gate for a group in a test that has to fail on the old build: keyed on `LEAGUE.showRest`, the
   slate test's main group did not run at all on the build that lacks the flag, so the fault it exists for went
-  unmeasured. Key a group on the sport.
+  unmeasured. Key a group on the sport. **Written here and then done again within the hour**, with
+  `LEAGUE.outInGames` in the injury test, which reported MATCH on the build it exists to fail. Reading this list is
+  not the same as checking against it: before calling a test done, run it on the old build and look at whether the
+  group you care about ran at all, not just at the verdict.
+- Do not run a probe, a golden or anything else beside a tier. A tier at four workers and two browsers is already at
+  Ian's cap, and the measurement probes I ran next to one made "pro basketball: the win chance follows the score in
+  overtime" fail in it; alone on the same build it MATCHes over 900 samples. The tier is cheap to wait for and a
+  contaminated tier costs an hour to disbelieve.
 
 ## Build and check
 - `python3 build.py <lg>` (lg: nfl, cfb, nba, ncaab, nhl, epl, mlb). No argument builds **cfb only**, not all

@@ -59,6 +59,9 @@ const LEAGUE={
   venues:{"Denver":6,"Utah":5,"Golden State":3,"Boston":3,"Oklahoma City":3,"Brooklyn":-3,"LA Clippers":-2,"Washington":-2},
   schedule:{games:82},
   stepLabel:w=>`Day ${w+1}`,                  // a calendar day, not your game number
+  // round 137 (Muse): an absence is counted in the club's own games, not in steps, because a step here is
+  // not one game of theirs (a calendar day, or a matchday a cup tie makes two of)
+  outInGames:true,
   daily:true,                                 // a step is a day: Scores is headed by the date
   // 82 games in 90 dates, so a date missing from a club's slate needs a row saying why (round 137)
   showRest:true,

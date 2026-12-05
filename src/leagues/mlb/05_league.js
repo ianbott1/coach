@@ -65,6 +65,9 @@ const LEAGUE={
   seatSpread:30,
   recText(t,sea,r){ const [w,l]=r||(sea.regRec||sea.rec)[t]; return `${w}-${l}` },   // the regular season's record: postseason games don't count
   stepLabel:w=>`Day ${w+1}`,                  // a calendar day, not your game number
+  // round 137 (Muse): an absence is counted in the club's own games, not in steps, because a step here is
+  // not one game of theirs (a calendar day, or a matchday a cup tie makes two of)
+  outInGames:true,
   daily:true,                                 // a step is a day: Scores is headed by the date
   myGameLabel:n=>`Game ${n}`,
   bigTop:5,

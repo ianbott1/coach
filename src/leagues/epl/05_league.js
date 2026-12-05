@@ -55,6 +55,9 @@ const LEAGUE={
     sides:{"Premier League":["PL"],"Championship":["CH"],"League One":["L1"],"League Two":["L2"],
       "National League":["NL"],"National League North":["NN"],"National League South":["NS"]}
   },
+  // round 137 (Muse): an absence is counted in the club's own games, not in steps, because a step here is
+  // not one game of theirs (a calendar day, or a matchday a cup tie makes two of)
+  outInGames:true,
   weeks:46, dates:EPL_DATES,
   classes:[], classTag:c=>"Age "+c, bowls:[],
   draftTeams:["the academy"],

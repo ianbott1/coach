@@ -1,5 +1,5 @@
 {
- "fp": "2def03d5e29c95a5",
+ "fp": "547f89fa4f69000d",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -785,6 +785,11 @@
    "fp": "2def03d5e29c95a5",
    "from": "5b22fec6ab5cc6ec",
    "note": "round 137 review: in a league that does not show rest days the slate row names the league-wide idle days and not the whole gap (\"No games across the league, Nov 26\" for what read \"2 days off, Nov 25 to Nov 26\"). Markup only: of the golden fields only screens differs, and of 48 changed screen lines 0 are anything but a gap row or the dash the insertion splits off."
+  },
+  {
+   "fp": "547f89fa4f69000d",
+   "from": "2def03d5e29c95a5",
+   "note": "round 137: an absence is counted in the club own games rather than in steps (Muse). Hockey screens: 6 changed lines, every one the injury line, \"out 46 more game days\" becoming \"out 21 more games\"; the whole diff, not a sample."
   }
  ],
  "result": {
@@ -799,7 +804,7 @@
     "heis": "3dc0750b4ab31def",
     "history": "ee8938dd59e441d6",
     "universe": "24c3a683c84cad22",
-    "screens": "353591cae89dff75"
+    "screens": "6a744e9598092856"
    },
    {
     "year": 2027,
@@ -811,7 +816,7 @@
     "heis": "cd839f7b90beb34b",
     "history": "b237279241f7204c",
     "universe": "ba7617a3546f7f06",
-    "screens": "ba7aa152eb8f744b"
+    "screens": "be0ba81d9e088b66"
    }
   ],
   "Edmonton#777": [
@@ -837,7 +842,7 @@
     "heis": "04629d5023b75736",
     "history": "7c9783bf31975ce7",
     "universe": "7f435ddcb2cdca2b",
-    "screens": "fe77a9d80f674ad5"
+    "screens": "83995f7175b1723d"
    }
   ],
   "schedules#60": [

@@ -1111,11 +1111,36 @@ function injSeason(w){ if(SEA&&LEAGUE.weeks&&SEA.step>=LEAGUE.weeks)return false
 /* an injury's length on a badge: games where a step is a game day (Ian: "Out 10w" in basketball) */
 function outFor(n){ return LEAGUE.daily?`${n} ${n===1?"game":"games"}`:`${n}w` }
 function stepWord(n){ const w=LEAGUE.text.stepWord||(LEAGUE.text.week?"game day":"week"); return n===1?w:w+(/h$/.test(w)?"es":"s") }   // round 117: soccer's "match" ("game day" is football's: epl-screens)
-/* round 137: Muse asked for "out 105 more game days" to read in games. Relabelling it is wrong: the number is steps,
-   and a step is a calendar day in the four daily leagues. Hockey's season is 194 steps and 84 games, so "out 195
-   more games" would be false where "195 game days" is merely clumsy. The real fix counts the team's own games in the
-   next n steps; outFor has the same bug already, printing a raw step count as games. Both left for Tier 3 with this
-   note rather than shipped as a relabel. */
+/* round 137 (Muse: "Injuries are counted in game days. Out 105 more game days should be games"). The number an
+   injury carries is steps, and a step is a calendar day in the daily leagues, so relabelling it "games" makes a
+   true statement false: hockey's regular season is 194 steps and 84 games. An earlier pass built that relabel and
+   reverted it for exactly that reason, and left this note. The fix the note asked for is here: count the club's own
+   games inside those steps, which is the number a coach wants, and say "games" only of that count. Where the
+   schedule cannot answer, which is a league whose step is already a game or a spell running past the last fixture,
+   the step count and its own word stand. The team matters, so every caller passes one; injuryHTML took the injury
+   list and no team, and now takes both.
+   Measured across every club, 40 steps: pro basketball reads "out 105 more game days" where the club has 73 games,
+   which is Muse's own figure (383 absences, mean 16.5 steps too many, worst 75); baseball 321, mean 14.2, worst
+   109; hockey 333, mean 34.9, worst 194, and "out 31 more game days" for 12 games is the worst ratio of the seven.
+   Soccer is in this too, where the word is not clumsy but false: it says "matches" and counts matchdays, which a
+   cup tie makes two of ("out 54 more matches" for 40 games; 2129 absences, mean 7.9, worst 50).
+   The two football leagues are left alone on purpose. They say "weeks" and a step is a week, so the statement is
+   true, and a week is the unit a football coach thinks in. Their gap is bye weeks alone (716 absences, mean 0.9
+   steps, worst 13), and switching them to games would be a change of idiom rather than a correction. LEAGUE.outInGames
+   is set on the four leagues where the number misleads, so which leagues those are is greppable and not inferred
+   from a flag that means something else. */
+function outGamesIn(n,team){
+  if(!LEAGUE.outInGames||!SEA||!SEA.sched||!n||!team)return null;
+  const to=SEA.step+n; let g=0;
+  for(let i=0;i<SEA.sched.length;i++){ const x=SEA.sched[i];
+    if(x.week>=SEA.step&&x.week<to&&(x.home===team||x.away===team))g++ }
+  return g||null;                                   // 0 left is no answer, not "out 0 more games"
+}
+/* the number and its unit apart, so each caller keeps its own word order: "out 12 games", "suspended for 3 more
+   matches", "about 12 games". Returning the pair already joined gave "out 12 games more", which is why this is a
+   pair and not a string */
+function outUnit(n,team){ const g=outGamesIn(n,team);
+  return g!=null?{n:g,w:g===1?"game":"games"}:{n:n,w:stepWord(n)} }
 /* a career's record: W-D-L where games can be drawn */
 function careerRec(C,team,from,to){ const o=yourOTL(team,from,to); return o!==null?`${C.w}-${C.l-o}-${o}`:LEAGUE.draws?`${C.w}-${C.d||0}-${C.l}`:`${C.w}-${C.l}` }
 /* hockey: your overtime losses, which careers and stops never kept (losses include them; Dynasty
@@ -2325,7 +2350,7 @@ function rosterOf(t){
         <span class="ppos">${esc(p.p)}</span>
         <div class="pmain"><div class="pname">${plLink(t,p.n)}${natTag(p.n)}</div>
           <div class="psub">${classTag(p.c)}${p.pot>p.r?" &middot; ceiling "+p.pot:" &middot; at ceiling"}${
-            inj?` &middot; <span class="outtag">out ${inj.w} ${stepWord(inj.w)}</span>`:""}</div></div>
+            inj?` &middot; <span class="outtag">out ${((u)=>u.n+" "+u.w)(outUnit(inj.w,t))}</span>`:""}</div></div>
         ${starBar(p.r)}<span class="prate">${p.r}</span></div>
         ${p.st2&&p.st2.g?`<div class="sline2">${esc(statLine(p.p,p.st2))}</div>`:""}`};
   return `<div class="grouphead">Starters &middot; average rating ${avg}</div>`+R.slice(0,POS.length).map((p,i)=>row(p,i)).join("")
@@ -2346,7 +2371,7 @@ function teamPanel(){
   // plan and its scouting (Muse: "covered by the yellow PLAY button"; Grokbot: sticky bars over the reason)
   h+=nextUpHTML(my,rk);
   h+=teamCardHTML(my,rk,co);
-  h+=injuryHTML(inj);
+  h+=injuryHTML(inj,my);
   return h;
 }
 
@@ -2438,7 +2463,7 @@ function myTeamView(){
   const nextNarrow=()=>!wide&&reveal!=="half"?nextUpHTML(my,rk):"";
   if(teamTab==="roster")return h+nextNarrow()+rosterView();
   if(teamTab==="trades"&&LEAGUE.trade&&SEA.roster)return h+nextNarrow()+tradesView();
-  if(!wide){h+=teamCardHTML(my,rk,co)+(reveal==="half"?"":attentionHTML(my))+injuryHTML(inj)+
+  if(!wide){h+=teamCardHTML(my,rk,co)+(reveal==="half"?"":attentionHTML(my))+injuryHTML(inj,my)+
     (reveal==="half"?"":changedHTML(my)+nextUpHTML(my,rk)+objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my))}
   else if(reveal!=="half")h+=objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my);
   h+=(reveal==="half"?"":seasonLogHTML(my));
@@ -2555,7 +2580,7 @@ function injHurt(m){ const x=Math.abs(m||0)/(INJ_MED[LEAGUE.id]||30);
    a sim summary saying "out for the season" sat beside "out 73 more game days" on the same page (Muse, round
    136). One rule, in one place. The remaining count is the right thing to hand injSeason, which measures what
    is left of the regular season; the two older call sites hand it the length at the time of the injury. */
-function injuryHTML(inj){
+function injuryHTML(inj,team){
   let h="";
   if(inj.length){
     /* round 137: a suspended man is fit, so he gets neither "out" nor an injury severity, and the heading says so
@@ -2564,8 +2589,8 @@ function injuryHTML(inj){
     h+=`<div class="grouphead">${anySusp?"Injuries and suspensions":"Injury report"}</div>`;
     h+=inj.map(e=>`<div class="injrow"><span class="ipos">${esc(e.k)}</span>
       <div class="iwho"><div class="pname">${esc(e.who||e.k)}</div>
-      <div class="psub">${e.susp?"suspended for "+e.w+" more "+stepWord(e.w)
-        :"out "+(injSeason(e.w)?"for the season":e.w+" more "+stepWord(e.w))}${
+      <div class="psub">${((u)=>e.susp?"suspended for "+u.n+" more "+u.w
+        :"out "+(injSeason(e.w)?"for the season":u.n+" more "+u.w))(outUnit(e.w,team))}${
         e.rating?" &middot; rated "+e.rating:""}</div></div>
       <span class="imag ${e.susp?"susp":injHurt(e.m).c}">${e.susp?"Suspended":injHurt(e.m).l}</span></div>`).join("")
       +`<div class="stkey">How much each absence hurts depends on how good he is and how good the man replacing him is.</div>`;
@@ -3174,7 +3199,7 @@ function weekNews(W){
     if(hurt.length){const x=hurt[0];
       items.push({p:70,k:"inj",tone:"flag",
         h:`${rankTxt(x.rk)}${x.t} loses ${x.who} (${x.p})`,
-        b:`Out ${injSeason(x.w)?"for the season":"about "+x.w+" "+stepWord(x.w)}.`+
+        b:`Out ${injSeason(x.w)?"for the season":((u)=>"about "+u.n+" "+u.w)(outUnit(x.w,x.t))}.`+
           (hurt.length>1?` ${hurt.length-1} other ranked team${hurt.length>2?"s":""} took a hit too.`:"")});
     }
   }
@@ -4041,7 +4066,7 @@ function digestIncidents(){
   const my=S.myTeam, F=flash, out=[];
   // your injuries
   (SEA.talent.log[my]||[]).filter(x=>x.kind==="injury"&&x.who&&x.wk>F.from&&x.wk<=F.to).forEach(x=>
-    out.push(`<b>${esc(x.who)}</b> (${esc(x.what)}) got hurt: out ${injSeason(x.weeks)?"for the season":"about "+x.weeks+" "+stepWord(x.weeks)}.`));
+    out.push(`<b>${esc(x.who)}</b> (${esc(x.what)}) got hurt: out ${injSeason(x.weeks)?"for the season":((u)=>"about "+u.n+" "+u.w)(outUnit(x.weeks,my))}.`));
   // the games that stood out: the biggest win, the worst defeat, a rival met
   const G=[]; for(let i=F.from;i<Math.min(SEA.weeks.length,F.to+1);i++)(SEA.weeks[i]&&SEA.weeks[i].games||[]).forEach(g=>{ if(g.home===my||g.away===my)G.push(g) });
   const mg=g=>(g.home===my?g.hp-g.ap:g.ap-g.hp), opp=g=>g.home===my?g.away:g.home, sc=g=>g.home===my?`${g.hp}-${g.ap}`:`${g.ap}-${g.hp}`;
