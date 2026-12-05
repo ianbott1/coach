@@ -793,19 +793,37 @@ unreachable from any live build, so nothing a tester is playing moved.
      them" came to hold "Overload the right", and tapping it was graded at +900 ms, +2 s and +3.5 s; only +150 ms
      was blocked. The fix remembers, as the call opens, the rects of every on-screen control (callHotZones, read
      before render() replaces them) and makes a call option tapped inside one of them ask for a second tap, armed in
-     place with no re-render, the way a plan change already does. Window 4 s, floor 250 ms, lapse 12 s.
+     place with no re-render, the way a plan change already does. The zone stays hot for as long as the call is up,
+     with a 250 ms floor and a 12 s lapse on the arm. It first expired after PLAN_ARM_MS, which was wrong twice:
+     PLAN_ARM_MS is referenced nowhere (planArmed has no clock, round 120 took the expiry out), so a plan stays
+     armed until the next press, and no measurement says when a reach is safely over. The cost is one extra tap on
+     an option that sits where a control was, paid only there.
      test/call-pixel.js: on this build MATCH, five of seven sports reaching the case; on the published build
      MISMATCH 10, every blocked and label check failing. The controls hit are the ones Grokbot named: pro
      basketball's speed button "Slow", pro football's Highlights button "Late touchdowns".
-     An option clear of every control still answers on one tap in all seven, so no call became two-tap.
-  2. THE LAYOUT HALF, measured and NOT fixed, because it is a judgement about where a row belongs. At 390px the
-     mid-game plan row is in flow immediately above the fixed bar, and at the page's own starting position it lies
-     behind it: 12 of 28 on-screen plan buttons cannot be tapped where they are drawn. College and pro football put
-     all three of "Play it safe", "Balanced" and "Take risks" behind the bar, where a tap reaches Pause, Next drive
-     and Skip to next call; both basketballs put the rotation row there, where a tap reaches the speed row. The bar
-     is opaque on a phone, so the row is hidden rather than visibly covered, and .watchwrap does reserve
-     var(--barh) + 24px, so 287 to 390px of scroll remains and the row can be reached by scrolling down. It is
-     awkward, not broken, and where that row should live is Ian's eye.
+     An option clear of every control still answers on one tap in all seven, so no call became two-tap, and the
+     second tap is recorded as the option that was tapped (checked against live.replay).
+     Not reproduced: college basketball and hockey never put an option on a control's pixel in these runs, and they
+     are the two sports Grokbot's own examples name, so the guard reaches them generically rather than by
+     reproduction. Pro basketball's "the pre-tip card covers every control, so Full game can never be set" is
+     untouched: the call view carries no Highlights control at all, in any sport, which is a separate question.
+  2. THE LAYOUT HALF, measured and NOT fixed, because where a row belongs is a judgement. At 390px the mid-game
+     plan row is drawn in flow immediately above the fixed bar and keeps ending up behind it: 28 of the 47 plan
+     buttons seen on screen through a played game have their own centre taken by another control at some point, in
+     six of seven sports. Soccer is the worst at 14 of 14, nine at once, its five substitutions reaching Slow,
+     Normal, Fast and Very fast; college and pro football put all three game plans behind Pause, Next drive and
+     Skip to next call; both basketballs put the rotation row behind the speed row; baseball one button. Hockey's
+     five are only ever drawn with their centre below the window, which is a different fault and is not counted.
+     The bar is NOT opaque: its background is a gradient from transparent to --ink over its top 14px, and the
+     opaque rule at _head.html:1036 is inside @media (max-height:640px), which a 664px window never matches. So the
+     row shows through, clipped mid-word, looking tappable (shot: row-behind-bar-epl.png). Round 107 met part of
+     this with pointer-events:none on the bar and auto on its children, so a tap in the fade or in the gaps passes
+     through; what that cannot cover is the row sitting behind one of the bar's own buttons, which is every case
+     counted here. Question 13.
+     Three earlier numbers for this were wrong and are withdrawn: "12 of 28" came from a probe that gave up after
+     five samples because it never answered the call and so only ever saw the first five seconds; "hockey and
+     soccer show no plan row" came from the same; and "the bar is opaque, so the row is hidden" was never checked
+     against the media query it came from.
   Nothing else moved: all seven fast goldens MATCH untouched, and fit.js (7 of 7, which queries .actionbar),
   card-honest (35 choices tapped), stray-tap and confirm-taps (195 checks) all MATCH on the rebuilt pages. The live
   game is never serialised, so live.ask.hot reaches no save.

@@ -18,7 +18,7 @@ const GAMES=[['cfb','football-coach.html','Alabama'],['nfl','football-coach-pro.
   ['ncaab','basketball-coach.html','Duke'],['nba','basketball-coach-pro.html','Orlando'],
   ['nhl','hockey-coach-pro.html','Vegas'],['epl','soccer-coach.html','Arsenal'],['mlb','baseball-coach-pro.html','Seattle']];
 const SEL="[data-speed],[data-whl],[data-hlm],.wbtn,[data-midplan],[data-midsub],[data-midact]";
-const ran={blocked:0,label:0,second:0,plain:0}, hurt={blocked:0,label:0,second:0,plain:0};
+const ran={blocked:0,label:0,second:0,right:0,plain:0}, hurt={blocked:0,label:0,second:0,right:0,plain:0};
 let bad=0; const ok=(k,c,m)=>{ran[k]++; if(!c){bad++; hurt[k]++; if(bad<=14)console.log('  FAIL '+m)}};
 (async()=>{ const b=await chromium.launch(); let hot=0, plain=0;
  for(const [id,f,team] of GAMES){
@@ -57,9 +57,14 @@ let bad=0; const ok=(k,c,m)=>{ran[k]++; if(!c){bad++; hurt[k]++; if(bad<=14)cons
       if(!r1.ask){ await pg.waitForTimeout(150); mem=[]; continue }
       await pg.waitForTimeout(320);        // past the 250 ms floor
       await pg.mouse.click(h.p.x,h.p.y); await pg.waitForTimeout(260);
+      /* answerLive records the answer in two places: live.replay, and S.calls under the game's key */
       const r2=await pg.evaluate(()=>({ask:!!(live&&live.ask),
-        last:(live&&live.calls&&live.calls.length)?String(live.calls[live.calls.length-1].pick||live.calls[live.calls.length-1].o||''):''}));
+        last:(live&&live.replay&&live.replay.length)?String(live.replay[live.replay.length-1]):''}));
       ok('second',!r2.ask,`${id}: a second tap on the armed "${h.call}" still did not answer the call`);
+      /* and it answered with the option that was tapped, not a neighbour: the whole point is that the game records
+         what the player pressed */
+      ok('right',!r2.ask&&r2.last===h.call,
+        `${id}: the second tap answered, but the game recorded "${r2.last}" where "${h.call}" was tapped`);
       notes.push(`the pixel of "${h.p.t}" held the call "${h.call}": one tap armed it, the second answered`);
     } else if(pick.cold.length&&!didPlain){
       /* at 390px the options sit below the fold, so bring one up the way the player does (the pinned "Your N options"

@@ -341,18 +341,19 @@ function livePlanNow(){ if(!live)return plan; const side=live.userIsHome?"home":
    Shorten the game as the screen moved, and the plan changed with nothing said) */
 let PLAN_ARM=null; const PLAN_ARM_MS=4000;
 /* round 137 (Grokbot: "a tap meant for Very Fast became a graded Trap the ball handler", reported in four sports and
-   measured in five of the seven): when a
-   call comes up the live screen's own controls go with it, and a call option can land on the very pixel the thumb was
-   already travelling to. The 700 ms deadline on the call buttons covers the swap itself, but a mid-game plan change
-   needs a second tap on the same pixel and is given PLAN_ARM_MS to make it, so a player's two deliberate taps can
-   straddle the call and the second one is graded as an answer. Measured on the published build, soccer: the pixel of
-   "Take the game to them" came to hold "Overload the right", and tapping it was graded at +900 ms, +2 s and +3.5 s.
-   Only +150 ms was blocked.
-   So the pixels those controls held are remembered as the call opens, and a call option tapped inside one of them,
-   while the reach could still be in flight, asks for a second tap instead of being graded. */
+   measured in five of the seven): when a call comes up the live screen's own controls go with it, and a call option
+   can land on the very pixel the thumb was already travelling to. The 700 ms deadline on the call buttons covers the
+   swap itself and nothing after it. Measured on the published build, soccer: the pixel of "Take the game to them"
+   came to hold "Overload the right", and tapping it was graded at +900 ms, +2 s and +3.5 s. Only +150 ms was blocked.
+   So the pixels those controls held are remembered as the call opens, and a call option tapped inside one of them
+   asks for a second tap instead of being graded.
+   The zone stays hot for as long as the call is up, rather than for a few seconds. The first version expired after
+   PLAN_ARM_MS on the reasoning that a plan change has that long to make its second tap, which was wrong twice over:
+   PLAN_ARM_MS is referenced nowhere (planArmed has no clock at all, since round 120 took the expiry out), so a plan
+   stays armed until the next press, and there is no measured moment at which a reach is safely over. The cost is one
+   extra tap on an option that happens to sit where a control was, and it is paid only there. */
 const CALL_HOT_SEL="[data-speed],[data-whl],[data-hlm],.wbtn,[data-midplan],[data-midsub],[data-midact],#wleave,#wtactics";
-const CALL_HOT_MS=PLAN_ARM_MS;        // as long as a plan change has to make its own second tap
-const CALL_ARM_FLOOR=250;             // and the same floor, so one quick double tap of the same reach cannot confirm
+const CALL_ARM_FLOOR=250;             // a floor, as a plan change has, so one quick double tap of the same reach cannot confirm
 function callHotZones(){ const out=[]; try{ if(!document.querySelectorAll)return out;
   document.querySelectorAll(CALL_HOT_SEL).forEach(e=>{ if(!e.getBoundingClientRect)return; const r=e.getBoundingClientRect();
     /* only what the window shows: a thumb cannot be on its way to a pixel that is off screen, and counting those made
@@ -372,7 +373,6 @@ function callNeedsSecond(b,ev){
   if(!live||!live.ask||!b||!b.dataset)return false;
   const t=Date.now();
   if(b.dataset.callarm){ if(t-(+b.dataset.callarm||0)<CALL_ARM_FLOOR)return true; delete b.dataset.callarm; return false }
-  if(t-(live.ask.at||0)>CALL_HOT_MS)return false;          // the reach is over; this is the player reading the card
   const x=ev&&ev.clientX!=null?ev.clientX:null, y=ev&&ev.clientY!=null?ev.clientY:null;
   if(x==null||y==null||(!x&&!y))return false;              // a keyboard answer, or a scripted click with no point
   if(!callInHot(x,y))return false;
