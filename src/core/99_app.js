@@ -4009,7 +4009,12 @@ function digestBlock(){
   for(let i=flash.from;i<=last;i++){
     const W=SEA.weeks[i]; if(!W)continue;
     const gs=W.games.filter(x=>x.home===my||x.away===my).sort((x,y)=>(x.cup?1:0)-(y.cup?1:0));
-    if(!gs.length){ if(!LEAGUE.skipIdle&&!LEAGUE.daily)rows.push(`<div class="drow"><span class="dwk">${W.label}</span>
+    /* round 137 (Muse: "Matchday 7 Bye listed before Matchday 6, Matchday 13 Bye before 11"): a played row is
+       numbered by the club's OWN league games (myGameLabel) and this row used to borrow the league's week label, so
+       the two numbers counted different things and the list read as though it stepped back. Measured in soccer, the
+       only league with both: 5 of 40 rows went backwards, cfb and nfl 0 of 33. Where the rows beside it count the
+       club's games, the bye carries no number; it still sits in its place in the list. */
+    if(!gs.length){ if(!LEAGUE.skipIdle&&!LEAGUE.daily)rows.push(`<div class="drow"><span class="dwk">${LEAGUE.myGameLabel?"":W.label}</span>
       <span class="dres bye">Bye</span></div>`);continue}
     gs.forEach(g=>{ n++;
     const won=g.winner===my, opp=g.home===my?g.away:g.home;

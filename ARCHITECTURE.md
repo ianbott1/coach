@@ -779,6 +779,18 @@ unreachable from any live build, so nothing a tester is playing moved.
   one that answers every card with "go"): that game finished 20-0 with 0 calls shown at all, so no drive could carry
   on after a call. A premise the seed did not produce. Rerun alone on the published build as well: the two logs are
   byte-identical, the Clemson line included, so nothing in this round touches it.
+- Tier 1, soccer's bye weeks out of order (Muse: "Matchday 7 Bye listed before Matchday 6, Matchday 13 Bye before
+  11"). Reproduced word for word. digestBlock numbers a played row with LEAGUE.myGameLabel, which counts the club's
+  OWN league games, and numbered a bye row with the week's own label, which counts the league's weeks. Soccer is the
+  only league that has both: college and pro football draw bye rows but declare no myGameLabel, so both numbers are
+  the same week count, and the daily leagues skip idle days entirely. After the club's first bye the two counts
+  drift apart by one, so every later bye row reads ahead of the games either side of it. Measured on the published
+  build: 5 of 40 soccer rows step backwards ("Matchday 6" after "Matchday 7", "Matchday 11" after "Matchday 13",
+  and three more), cfb 0 of 15, nfl 0 of 18. Where the rows beside it count the club's own games the bye now carries
+  no number at all and keeps its place in the list, so soccer reads 1 to 30 in order. test/digest-order.js is in the
+  fast tier and fails on the published build; soccer's fast golden MATCHes untouched. The probe is
+  tools/measure/bye-order.js.
+
 - Tier 1, call cards over the controls at 390px (Grokbot, round 18: "Call cards land on top of the speed and
   Highlights controls, and the misclick is graded as a real call"). Two separate faults under one report, and the
   first thing measured was that the headline is not literally true: liveCallView in all five screen files renders no
