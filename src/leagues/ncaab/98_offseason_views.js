@@ -30,12 +30,12 @@ function offseasonBanner(){
     ranked ${cls.rank} of ${cls.of} nationally.</div>`;
   if(cls&&cls.board&&cls.board.length)rec+=rbBannerHTML(cls.board);
   if(last.league.market)rec+=pxBannerHTML(last.league.market,my);
-  if(pin&&pin.length)rec+=`<div class="bnews"><b>Transfer portal, in:</b> ${pin.map(p=>esc(p.n)+" ("+esc(p.p)+", "+p.r+", from "+esc(p.from)+(p.start?", starting":"")+")").join(", ")}.</div>`;
-  if(pout&&pout.length)rec+=`<div class="bnews small"><b>Transfer portal, out:</b> ${pout.map(p=>esc(p.n)+" ("+esc(p.p)+", "+p.r+"): "+esc(p.why)).join("; ")}.</div>`;
+  if(pin&&pin.length)rec+=`<div class="bnews"><b>Transfer portal, in:</b> ${pin.map(p=>plSafe(my,p.n)+" ("+esc(p.p)+", "+p.r+", from "+esc(p.from)+(p.start?", starting":"")+")").join(", ")}.</div>`;
+  if(pout&&pout.length)rec+=`<div class="bnews small"><b>Transfer portal, out:</b> ${pout.map(p=>plSafe(my,p.n)+" ("+esc(p.p)+", "+p.r+"): "+esc(p.why)).join("; ")}.</div>`;
   const missed=(ptg||[]).filter(x=>!x.got);
   if(missed.length)rec+=`<div class="bnews small"><b>Transfer targets you missed:</b> ${missed.map(x=>esc(x.n)+" "+esc(x.why)).join("; ")}.</div>`;
   if(early){
-    rec+=`<div class="bnews small">${early.map(p=>esc(p.n)+" ("+esc(p.p)+")").join(", ")}
+    rec+=`<div class="bnews small">${early.map(p=>plSafe(my,p.n)+" ("+esc(p.p)+")").join(", ")}
       declared early for the draft.</div>`;
     if(early.some(p=>p.featured))
       rec+=`<div class="bnews"><b>NBA pipeline.</b> Sending a player you built to the draft
@@ -44,11 +44,11 @@ function offseasonBanner(){
   const ra=(last.league.realigned||[]).length?`<div class="bnews"><b>Realignment.</b> ${
     last.league.realigned.map(m=>esc(m.team)+" leaves the "+esc(LEAGUE.conf.names[m.from]||m.from)+
       " for the "+esc(LEAGUE.conf.names[m.to]||m.to)).join("; ")}.</div>`:"";
-  const hz=last.awards.mvp[0]?`<div class="bnews small">${esc(last.awards.mvp[0].n)}
+  const hz=last.awards.mvp[0]?`<div class="bnews small">${plSafe(last.awards.mvp[0].t,last.awards.mvp[0].n)}
     (${esc(last.awards.mvp[0].p)}, ${esc(last.awards.mvp[0].t)}) won the ${LEAGUE.awards.mvp}.</div>`:"";
   const mine=(last.awards.team&&last.awards.team.list||[]).filter(x=>x.team===my);
   const acn=mine.length?`<div class="bnews"><b>All-conference.</b> ${
-    mine.map(x=>esc(x.n)+" ("+esc(x.pos)+")").join(", ")} made the
+    mine.map(x=>plSafe(my,x.n)+" ("+esc(x.pos)+")").join(", ")} made the
     All-${esc(LEAGUE.conf.names[last.awards.team.group]||"")} team.</div>`:"";
   const cm=(last.coaching.coordMoves||[]).filter(m=>m.from===my);
   const cmn=cm.length?`<div class="bnews flag"><b>Staff loss.</b> ${
@@ -69,7 +69,7 @@ function offseasonBanner(){
       return `<div class="grouphead">Your players in the NBA draft &mdash; ${last.year}</div>`+
         mine.map(d=>`<div class="drow">
           <span class="dpick">${d.d.round}.${String(d.d.pick).padStart(2,"0")}</span>
-          <div class="fmain"><div class="fname">${esc(d.n)}
+          <div class="fmain"><div class="fname">${plSafe(S.myTeam,d.n)}
             <span class="dpos">${esc(d.p)}</span></div>
           <div class="fnote">Drafted by ${esc(d.d.nfl)}${d.early?" &middot; "+(d.c===0?"one-and-done":"turned pro after his "+(["freshman","sophomore","junior"][d.c]||"junior")+" year"):""}${
             d.d.overall===1?" &middot; No. 1 overall":""}</div></div>

@@ -19,7 +19,7 @@ function nflTradeHTML(P){
   let h=`<div class="grouphead">Swap deals</div>`;
   if(P.trade){
     const T=P.trade;
-    return h+`<div class="cand on"><div class="candtop"><div><div class="fname">${esc(T.giveName)} for ${esc(T.n)} <span class="dpos">${esc(T.p)}</span></div>
+    return h+`<div class="cand on"><div class="candtop"><div><div class="fname">${plSafe(S.myTeam,T.giveName)} for ${plSafe(T.team,T.n)} <span class="dpos">${esc(T.p)}</span></div>
       <div class="fnote">With ${esc(T.team)} &middot; he's rated ${T.r}, age ${T.age}, ${money(T.sal)} a year for ${T.yrs} more year${T.yrs===1?"":"s"}</div></div>
       <span class="cgrade">agreed</span></div>
       <div class="cdesc">Goes through when the offseason runs.</div>
@@ -27,10 +27,10 @@ function nflTradeHTML(P){
   }
   if(P.block!==null&&P.block!==undefined&&R[P.block]){
     const g=R[P.block], offers=nflTradeOffers(U,S.myTeam,P.block,nflHumans());
-    h+=`<div class="note">${esc(g.n)} (${esc(g.p)}, rated ${g.r}, age ${g.age}, ${money(g.k.sal)}) is on the block.
+    h+=`<div class="note">${plSafe(S.myTeam,g.n)} (${esc(g.p)}, rated ${g.r}, age ${g.age}, ${money(g.k.sal)}) is on the block.
       <button class="skip small" data-tunblock="1">Take him off</button></div>`;
     h+=offers.length?offers.map((o,k)=>`<div class="drow">
-        <div class="fmain"><div class="fname">${esc(o.team)} offer ${esc(o.n)} <span class="dpos">${esc(o.p)}</span></div>
+        <div class="fmain"><div class="fname">${esc(o.team)} offer ${plSafe(o.team,o.n)} <span class="dpos">${esc(o.p)}</span></div>
         <div class="fnote">Rated ${o.r}, ceiling ${o.pot}, age ${o.age} &middot; ${money(o.sal)} a year for ${o.yrs} more year${o.yrs===1?"":"s"}</div></div>
         <button class="skip small" data-taccept="${k}">Accept</button></div>`).join("")
       :`<div class="note">Nobody is offering anything you need for him.</div>`;
@@ -38,7 +38,7 @@ function nflTradeHTML(P){
   }
   const can=R.map((p,i)=>({p:p,i:i})).filter(x=>x.p&&x.p.k.yrs>=2);
   h+=`<div class="note">Offer one player in a straight swap and see what clubs come back with: a player at one of your weakest spots, worth about the same.</div>`;
-  h+=can.map(x=>`<div class="drow"><div class="fmain"><div class="fname">${esc(x.p.n)} <span class="dpos">${esc(x.p.p)}</span></div>
+  h+=can.map(x=>`<div class="drow"><div class="fmain"><div class="fname">${plSafe(S.myTeam,x.p.n)} <span class="dpos">${esc(x.p.p)}</span></div>
       <div class="fnote">${x.i<POS.length?"Starter":"Backup"} &middot; rated ${x.p.r} &middot; age ${x.p.age} &middot; ${money(x.p.k.sal)} a year</div></div>
       <button class="skip small" data-tblock="${x.i}">Shop him</button></div>`).join("");
   return h;
@@ -51,7 +51,7 @@ function nflBoardHTML(P){
   const val=p=>p.sr+(p.spot-p.sr)*0.45;
   const row=(p,i,on)=>`<div class="drow">
       <span class="dpick">${on?(i+1)+".":""}</span>
-      <div class="fmain"><div class="fname">${esc(p.n)} <span class="dpos">${esc(p.p)}</span></div>
+      <div class="fmain"><div class="fname">${plSafe(S.myTeam,p.n)} <span class="dpos">${esc(p.p)}</span></div>
         <div class="fnote">${esc(p.from)} &middot; age ${p.age} &middot; scouts say ~${p.sr}, ceiling ~${p.spot}</div></div>
       <button class="skip small" ${on?`data-bdrm="${p.pid}"`:`data-bdadd="${p.pid}"`}>${on?"Remove":"Add"}</button></div>`;
   let h=`<div class="grouphead">Your draft board</div>`;
@@ -87,7 +87,7 @@ function nflTargetsHTML(P,room){
         if(seenPos[x.p])fit="you already want a "+x.p+": the second signs only if there is still room at "+x.p+" after the first"; seenPos[x.p]=1}
       return `<div class="drow">
       <span class="dpick">${on?(i+1)+".":""}</span>
-      <div class="fmain"><div class="fname">${esc(x.n)} <span class="dpos">${esc(x.p)}</span> <span class="ptag">${place(x)}</span></div>
+      <div class="fmain"><div class="fname">${plSafe(x.team,x.n)} <span class="dpos">${esc(x.p)}</span> <span class="ptag">${place(x)}</span></div>
         <div class="fnote">${esc(x.team)} &middot; age ${x.age} &middot; rated ${x.r} &middot; about ${money(x.ask)} a year${on?" &middot; "+fit:""}</div></div>
       <button class="skip small" ${on?`data-fatrm="${esc(x.key)}"`:`data-fatadd="${esc(x.key)}"`}>${on?"Remove":"Add"}</button></div>`};
   let h=`<div class="grouphead">Free transfers you want</div>`;
@@ -115,7 +115,7 @@ function tWindowHTML(P){
   h+=`<div class="grouphead">Bids for your players</div>`;
   h+=offers.length?offers.map(o=>{ const on=sales.some(x=>x.key===o.key);
     return `<div class="cand ${on?'on':''}" data-sell="${esc(o.key)}"><div class="candtop"><div>
-      <div class="fname">${esc(o.team)} bid ${money(o.fee)} for ${esc(o.n)} <span class="dpos">${esc(o.p)}</span></div>
+      <div class="fname">${esc(o.team)} bid ${money(o.fee)} for ${plSafe(S.myTeam,o.n)} <span class="dpos">${esc(o.p)}</span></div>
       <div class="fnote">${o.starter?"Your starter":"A backup"} &middot; rated ${o.r} &middot; age ${o.age} &middot; ${esc(LEAGUE.conf.names[CONF[o.team]])}</div></div>
       <span class="cgrade">${on?"sell":"keep him"}</span></div></div>` }).join("")
     :`<div class="note">Nobody bigger is bidding for anyone of yours this summer.</div>`;
@@ -133,7 +133,7 @@ function tWindowHTML(P){
         if(pr){ const nw={r:x.r,n:x.n,keep:true}; pr.cond=null;
           if(!pr.s)pr.s=nw; else if(x.r>pr.s.r){ if(!pr.s.keep)pr.cond={n:x.n,over:pr.s.n}; pr.b=pr.s;pr.s=nw } else pr.b=nw } } }
     return `<div class="drow"><span class="dpick">${on?(i+1)+".":""}</span>
-      <div class="fmain"><div class="fname">${esc(x.n)} <span class="dpos">${esc(x.p)}</span> <span class="ptag">${x.starter?"would start":"depth: better than your backup"}</span></div>
+      <div class="fmain"><div class="fname">${plSafe(x.team,x.n)} <span class="dpos">${esc(x.p)}</span> <span class="ptag">${x.starter?"would start":"depth: better than your backup"}</span></div>
       <div class="fnote">${esc(x.team)} (${esc(LEAGUE.groupShort?LEAGUE.groupShort(CONF[x.team]):LEAGUE.conf.names[CONF[x.team]])}) &middot; age ${x.age}${x.age>=33?" (may retire)":""} &middot; rated ${x.r}${x.pot>x.r+2?", ceiling "+x.pot:""} &middot; ${money(x.fee)} + ${money(x.wage)} a year${on?" &middot; <b>"+esc(fit)+"</b>":!x.willing?" &middot; "+esc(x.why):""}</div></div>
       ${on?`<button class="skip small" data-bidrm="${esc(x.key)}">Remove</button>`:x.willing?`<button class="skip small" data-bidadd="${esc(x.key)}">Bid</button>`:`<span class="nogo">won't come</span>`}</div>` };
   h+=`<div class="grouphead">Your bids</div>`;
@@ -145,7 +145,7 @@ function tWindowHTML(P){
     const list=mkt.filter(x=>x.i===i&&bids.indexOf(x.key)<0);
     const can=x=>x.fee<=kitty?1:0;   // what the kitty can pay for first, best first; then the best beyond it
     const will=list.filter(x=>x.willing).sort((a,b)=>(can(b)-can(a))||(b.r-a.r)).slice(0,3), no=list.filter(x=>!x.willing).length;
-    h+=`<div class="divhead">${esc(P2.p)} &middot; your starter ${st?esc(st.n)+", "+st.r:"none"}</div>`;
+    h+=`<div class="divhead">${esc(P2.p)} &middot; your starter ${st?plSafe(S.myTeam,st.n)+", "+st.r:"none"}</div>`;
     h+=will.length?will.map(x=>brow(x,false)).join(""):`<div class="note">Nobody who'd come is better than what you have.</div>`;
     if(no)h+=`<div class="note">${no} better player${no===1?"":"s"} at ${esc(P2.p)} won't come: bigger clubs, or higher divisions.</div>`;
   });
@@ -187,26 +187,26 @@ function offseasonBanner(){
     return ` Last season's was ${money2(X.payBefore)}${parts.length?`; since then, ${parts.join(", ")}`:""}.` })():"";
   if(X.payroll!=null)rec+=`<div class="bnews small"><b>Payroll after the summer:</b> ${money2(X.payroll)} of ${money2(LEAGUE.budgetOf?LEAGUE.budgetOf(U,my):NFL_CAP)}${LEAGUE.budgetOf?" (the wage budget)":" (the cap)"}.${why}</div>`;
   if((X.grew||[]).length){ const G=X.grew.slice().sort((a,b)=>(b.to-b.from)-(a.to-a.from));
-    rec+=`<div class="bnews small"><b>Big summers:</b> ${list(G,p=>esc(p.n)+" ("+esc(p.p)+", "+p.age+") "+p.from+" to "+p.to+(p.leap?" &middot; breakout":""))}.${G.some(p=>p.leap)?` <span class="planwhy">A breakout: now and then a young player takes a big step in a summer.</span>`:""}</div>` }
-  if((X.retired||[]).length)rec+=`<div class="bnews small"><b>Retired:</b> ${list(X.retired,p=>esc(p.n)+" ("+esc(p.p)+", "+p.age+")")}.</div>`;
+    rec+=`<div class="bnews small"><b>Big summers:</b> ${list(G,p=>plSafe(my,p.n)+" ("+esc(p.p)+", "+p.age+") "+p.from+" to "+p.to+(p.leap?" &middot; breakout":""))}.${G.some(p=>p.leap)?` <span class="planwhy">A breakout: now and then a young player takes a big step in a summer.</span>`:""}</div>` }
+  if((X.retired||[]).length)rec+=`<div class="bnews small"><b>Retired:</b> ${list(X.retired,p=>plSafe(my,p.n)+" ("+esc(p.p)+", "+p.age+")")}.</div>`;
   const tin=(X.transfers||[]).filter(x=>x.done&&!x.out), tout=(X.transfers||[]).filter(x=>x.done&&x.out), tmiss=(X.transfers||[]).filter(x=>!x.done);
-  if(tin.length)rec+=`<div class="bnews"><b>Signed:</b> ${list(tin,x=>esc(x.n)+" ("+esc(x.p)+", "+x.r+") from "+esc(x.from)+", "+money(x.fee))}.</div>`;
-  if(tout.length)rec+=`<div class="bnews"><b>Sold:</b> ${list(tout,x=>esc(x.n)+" to "+esc(x.to)+", "+money(x.fee))}.</div>`;
+  if(tin.length)rec+=`<div class="bnews"><b>Signed:</b> ${list(tin,x=>plSafe(S.myTeam,x.n)+" ("+esc(x.p)+", "+x.r+") from "+esc(x.from)+", "+money(x.fee))}.</div>`;
+  if(tout.length)rec+=`<div class="bnews"><b>Sold:</b> ${list(tout,x=>plSafe(x.to,x.n)+" to "+esc(x.to)+", "+money(x.fee))}.</div>`;
   if(tmiss.length)rec+=`<div class="bnews small"><b>Deals that didn't happen:</b> ${list(tmiss,x=>esc(x.n)+" ("+esc(x.p)+"): "+esc(x.why))}.</div>`;
   if(X.kittyLeft)rec+=`<div class="bnews small">${money(X.kittyLeft)} left in the kitty: half of it carries over.</div>`;
-  if((X.signed||[]).length)rec+=`<div class="bnews"><b>Free transfers:</b> ${list(X.signed,p=>esc(p.n)+" ("+esc(p.p)+", "+p.r+") "+money(p.sal)+" a year")}.</div>`;
-  if(X.trade)rec+=X.trade.done?`<div class="bnews"><b>Trade:</b> ${esc(X.trade.gave)} (${esc(X.trade.gp)}) to ${esc(X.trade.with)} for ${esc(X.trade.got)} (${esc(X.trade.qp)}).</div>`
+  if((X.signed||[]).length)rec+=`<div class="bnews"><b>Free transfers:</b> ${list(X.signed,p=>plSafe(my,p.n)+" ("+esc(p.p)+", "+p.r+") "+money(p.sal)+" a year")}.</div>`;
+  if(X.trade)rec+=X.trade.done?`<div class="bnews"><b>Trade:</b> ${plSafe("",X.trade.gave)} (${esc(X.trade.gp)}) to ${esc(X.trade.with)} for ${plSafe(my,X.trade.got)} (${esc(X.trade.qp)}).</div>`
     :`<div class="bnews small"><b>Trade called off:</b> ${esc(X.trade.why)}.</div>`;
   const missed=(X.targets||[]).filter(x=>!x.got);
-  if(missed.length)rec+=`<div class="bnews small"><b>Targets you missed:</b> ${list(missed,x=>esc(x.n)+" ("+esc(x.p)+") "+esc(x.why))}.</div>`;
+  if(missed.length)rec+=`<div class="bnews small"><b>Targets you missed:</b> ${list(missed,x=>plSafe("",x.n)+" ("+esc(x.p)+") "+esc(x.why))}.</div>`;
   const gone=(X.released||[]).filter(p=>p.r>=66);
-  if(gone.length)rec+=`<div class="bnews small">Moved on: ${list(gone,p=>esc(p.n)+" ("+esc(p.p)+")")}.</div>`;
+  if(gone.length)rec+=`<div class="bnews small">Moved on: ${list(gone,p=>plSafe(my,p.n)+" ("+esc(p.p)+")")}.</div>`;
   const ra="";
-  const hz=last.awards.mvp[0]?`<div class="bnews small">${esc(last.awards.mvp[0].n)}
+  const hz=last.awards.mvp[0]?`<div class="bnews small">${plSafe(last.awards.mvp[0].t,last.awards.mvp[0].n)}
     (${esc(last.awards.mvp[0].p)}, ${esc(last.awards.mvp[0].t)}) won the ${LEAGUE.awards.mvp}.</div>`:"";
   const mine=(last.awards.team&&last.awards.team.list||[]).filter(x=>x.team===my);
   const acn=mine.length?`<div class="bnews"><b>Team of the Season.</b> ${
-    mine.map(x=>esc(x.n)+" ("+esc(x.pos)+")").join(", ")} made it.</div>`:"";
+    mine.map(x=>plSafe(my,x.n)+" ("+esc(x.pos)+")").join(", ")} made it.</div>`:"";
   const cm=(last.coaching.coordMoves||[]).filter(m=>m.from===my);
   const cmn=cm.length?`<div class="bnews flag"><b>Staff loss.</b> ${
     cm.map(m=>esc(m.name)+" ("+((typeof SPORT!=="undefined"&&SPORT.staff&&SPORT.staff[m.side])?SPORT.staff[m.side].short:m.side.toUpperCase())+") takes the head job at "+esc(m.to)).join("; ")}.</div>`:"";
@@ -225,7 +225,7 @@ function offseasonBanner(){
       if(!mine.length)return "";
       return `<div class="grouphead">Academy graduates &mdash; ${last.year+1}</div>`+
         mine.map(d=>`<div class="drow">
-          <div class="fmain"><div class="fname">${esc(d.n)}
+          <div class="fmain"><div class="fname">${plSafe(S.myTeam,d.n)}
             <span class="dpos">${esc(d.p)}</span></div>
           <div class="fnote">rated ${d.r}, ceiling ${d.pot} &middot; ${d.made?"into the squad":"not ready: let go"}</div></div></div>`).join("");
     })()}
@@ -327,7 +327,7 @@ function offseasonScreen(){
   if(!expiring.length)h+=`<div class="note">Nobody's contract is up this year.</div>`;
   h+=expiring.map(i=>{const p=R[i], a=P.asks[i], on=!!P.resign[i];
     return `<div class="cand ${on?'on':''}">
-      <div class="candtop"><div><div class="fname">${esc(p.n)} <span class="dpos">${esc(p.p)}</span></div>
+      <div class="candtop"><div><div class="fname">${plSafe(S.myTeam,p.n)} <span class="dpos">${esc(p.p)}</span></div>
       <div class="fnote">${i<POS.length?"Starter":"Backup"} &middot; age ${p.age+1} next season &middot; rated ${p.r}${retireRiskNote(p)}</div></div>
       <button class="promo" data-resign="${i}" aria-pressed="${on}" title="${on?"Tap to let him go":"Tap to re-sign him"}">${on?"Re-signing":"Letting go"}</button></div>
       <div class="cdesc">Asking ${money(a.sal)} a year for ${a.yrs} year${a.yrs===1?"":"s"}${

@@ -35,7 +35,10 @@ add('every played game opens its own page',['game-page.js'],{fast:true,timeout:2
 add('baseball: the batting order with on deck and in the hole, and today on both cards (browser)',['bs-order.js'],{fast:true,timeout:1800000});
 add('team names in their club colour on the scores, the ranking tab and the leaders (seven games, browser)',['team-ink.js'],{fast:true,timeout:1800000});
 add('column and stat-line labels say what they mean (all seven)',['labels.js'],{fast:true,timeout:1800000});
-add('a club or a man whose name ends in s takes the apostrophe alone (four sports)',['poss.js'],{fast:true,timeout:900000});   /* round 137 (Grokbot: a log line read "Rangers's") */
+add('a club or a man whose name ends in s takes the apostrophe alone (four sports)',['poss.js'],{fast:true,timeout:900000});
+/* round 137: split in two so they run beside each other; each plays a full season a sport to reach the screens */
+add('names on the offseason screens open their man (cfb, nfl, ncaab, nba)',['deadnames.js','cfb','nfl','ncaab','nba'],{fast:true,timeout:2400000});
+add('names on the offseason screens open their man (nhl, epl, mlb)',['deadnames.js','nhl','epl','mlb'],{fast:true,timeout:2400000});   /* round 137 (Grokbot: a log line read "Rangers's") */
 add('the objective card keeps up',['objective-card.js'],{fast:true,timeout:900000});
 add('the plan played is the plan chosen',['plan-chosen.js'],{fast:true,timeout:1800000});
 add('the board names one grade and one win target',['board-verdict.js'],{fast:true,timeout:1500000});

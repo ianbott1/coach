@@ -792,14 +792,14 @@ function sportPlanCap(){ return BS17.cap }
    starter's q is worth 853 Elo a unit, so ten rating points over his rotation's mean about 43 Elo, 4 points of chance */
 const BS23_SPQ=853;
 function sportTonightEdge(t){ if(!planVsV()||typeof SEA==="undefined"||!SEA)return 0; const sp=spCtx(t,cardStepFor(t)); return sp&&sp.q?BS23_SPQ*sp.q:0 }
-function sportPlanVsWhy(o,k,v){ const sp=spCtx(o,cardStepFor(o)), nm=sp?esc(sp.n):"their starter", z=bsSpZ(o,cardStepFor(o));   // round 110: his lean, as the card says it (the old "doesn't miss many bats" read as his strikeouts: Muse, 7 in 5.2 innings)
+function sportPlanVsWhy(o,k,v){ const sp=spCtx(o,cardStepFor(o)), nm=sp?plSafe(o,sp.n):"their starter", z=bsSpZ(o,cardStepFor(o));   // round 110: his lean, as the card says it (the old "doesn't miss many bats" read as his strikeouts: Muse, 7 in 5.2 innings)
   return `${nm} starts for ${esc(o)}, leaning to ${z>=0?"Stuff over Control":"Control over Stuff"}` }
 const PLAN_LEAN={safe:"contact and eye",aggressive:"power"};
 /* round 110: the scouting card's line on tonight's starter (his Stuff and Control as shown, 1-20, and which way he leans:
    a power arm punishes Swing for the fences, a control pitcher Small ball), with his season so far */
 function sportPlanEvidence(o){ try{ const sp=spCtx(o,cardStepFor(o)), R=SEA.roster[o], p=sp&&R.find(x=>x&&x.n===sp.n), A=p&&attrOf(p); if(!A)return null;
   const z=bsSpZ(o,cardStepFor(o)), lean=z>0.25?"leans to Stuff: misses bats, which hurts Swing for the fences":z<-0.25?"leans to Control: walks few, which hurts Small ball":"no strong lean";
-  return `${esc(sp.n)} starts for ${esc(o)}: Stuff ${attrShowP(p,'stf',A.stf)}, Control ${attrShowP(p,'ctl',A.ctl)}, ${lean} (${esc(bsSeasonLine(o,sp.n))})` }catch(e){ return null } }   // round 94: the reason line
+  return `${plSafe(o,sp.n)} starts for ${esc(o)}: Stuff ${attrShowP(p,'stf',A.stf)}, Control ${attrShowP(p,'ctl',A.ctl)}, ${lean} (${esc(bsSeasonLine(o,sp.n))})` }catch(e){ return null } }   // round 94: the reason line
 function sportPlanFitLine(t,pl){ return planAmpV()?planFitWords(t,pl,{safe:"contact and eye",aggressive:"power"}):"" }
 function gameCtx(h,a,year,step){ const K26=bsV26()?[bsLineup26(h,step,a),bsLineup26(a,step,h)]:null;   // engine 26: the lineup card
   const LH=K26&&K26[0]?K26[0].lu:lineupOf(h), LA=K26&&K26[1]?K26[1].lu:lineupOf(a), BH=benchBat(h), BA=benchBat(a);

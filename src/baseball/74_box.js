@@ -36,7 +36,7 @@ function bsSeasonLine(team,nm){ const R=(SEA&&SEA.roster&&SEA.roster[team])||[],
 /* the next game's card: both probable starters */
 function sportNextExtra(ng,my,step){ try{ if(typeof spCtx!=="function")return "";
   const opp=ng.home===my?ng.away:ng.home, a=spCtx(my,step), b=spCtx(opp,step); if(!a||!b)return "";
-  const row=(t,p)=>`<div class="nrec"><b>${esc(tAb(t))}</b> ${esc(p.n)} <span style="color:var(--muted)">(${esc(bsSeasonLine(t,p.n))})</span></div>`;
+  const row=(t,p)=>`<div class="nrec"><b>${esc(tAb(t))}</b> ${plSafe(t,p.n)} <span style="color:var(--muted)">(${esc(bsSeasonLine(t,p.n))})</span></div>`;
   return `<div class="probable"><div class="nlabel" style="margin-top:6px">PROBABLE STARTERS</div>${row(my,a)}${row(opp,b)}</div>${bsLineupNote(my,opp,step)}` }catch(e){ return "" } }
 /* engine 26: the lineup card's changes for your next game: who rests, who starts in the platoon */
 function bsLineupNote(my,opp,step){ if(typeof bsV26!=="function"||!bsV26())return ""; const K=bsLineup26(my,step,opp); if(!K||!K.why.length)return "";

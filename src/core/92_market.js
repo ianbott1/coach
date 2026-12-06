@@ -355,27 +355,27 @@ function pxScreenHTML(num){
   const prow=m=>{ const key=pxKey(t,m.pl), paid=!!L.keep[key], go=outN.has(m.pl.n);
     const why=pxWhyOf(m,paid), p=pxEnterP(m,paid), word=go?"<b>would enter the portal</b>":p>=0.3?"might go":"staying";
     const odds=px34()?` &middot; leaves ${Math.round(100*pxEnterP(m,true))}% if paid, ${Math.round(100*pxEnterP(m,false))}% if not`:"";   // round 120: the odds in numbers
-    return `<div class="drow dnrow"><div class="fmain"><div class="fname">${esc(m.pl.n)} <span class="dpos">${esc(m.pl.p)}</span>${m.st?"":` <span class="planwhy">backup</span>`}</div>
+    return `<div class="drow dnrow"><div class="fmain"><div class="fname">${plSafe(t,m.pl.n)} <span class="dpos">${esc(m.pl.p)}</span>${m.st?"":` <span class="planwhy">backup</span>`}</div>
       <div class="fnote">rated ${m.pl.r} &middot; ${yr(m.pl.c)} next season &middot; asks ${pxMoney(m.ask)}${odds} &middot; ${word}${go||p>=0.3?" &middot; "+esc(PX_LINE[why]||why):""}${!!staff[key]!==paid?' <span class="planyou">your change</span>':""}</div></div>
       <button class="skip small ${paid?'dnpick':''}" data-pxkeep="${esc(key)}" data-v="${paid?0:1}">${paid?(px34()&&go?"Paid "+pxMoney(m.ask)+": leaving anyway, not charged":"Paying "+pxMoney(m.ask)):"Pay "+pxMoney(m.ask)}</button></div>` };
   const open=pxOpen.mine, show=open?rows:rows.slice(0,8);
   const pros=(rep.pro[t]||[]);
-  if(pros.length)h+=`<div class="note"><b>Declaring for the ${esc(M.draft||"draft")}:</b> ${pros.map(x=>`${esc(x.pl.n)} (${esc(x.pl.p)}, ${x.r})`).join(", ")}. ${pros.length===1?"He doesn't":"They don't"} ask to be paid.</div>`;
+  if(pros.length)h+=`<div class="note"><b>Declaring for the ${esc(M.draft||"draft")}:</b> ${pros.map(x=>`${plSafe(t,x.pl.n)} (${esc(x.pl.p)}, ${x.r})`).join(", ")}. ${pros.length===1?"He doesn't":"They don't"} ask to be paid.</div>`;
   h+=show.map(prow).join("")+(rows.length>8?`<button class="skip small" data-pxmore="mine">${open?"Show the first eight":"Show all "+rows.length}</button>`:"");
   // the portal
   const ents=rep.ents.filter(e=>e.from!==t), mineK=new Set((P.offers||[]).map(o=>o[0]));
   h+=`<div class="grouphead">${num+2}. Transfer portal &mdash; window ${esc(M.window)}</div>`;
   h+=`<div class="note">${nOf(rep.n,"player")} would enter this ${esc(M.when)}. Every program with a need and the money bids; each player signs where the deal is best for him: the money against his value, playing time, the program and its season. Nobody gets a first look, and the money is your only limit. An offer is charged only if he signs. <b>Likely</b>: most like him would pick you. <b>A battle</b>: about half. <b>A long shot</b>: most go elsewhere.</div>`;
   const depthWord=e=>{ const D=(rep.rosters[t]||[]).filter(p=>p&&p.p===e.p&&(p.c||0)<3&&p.n!==e.n).sort((a,b)=>b.r-a.r);
-    return !D[0]||e.r>D[0].r+1?`he'd start${D[0]?" over "+esc(D[0].n):""}`:!D[1]||e.r>D[1].r?`he'd back up ${esc(D[0].n)}`:`he wouldn't make your top two at ${esc(e.p)}` };
+    return !D[0]||e.r>D[0].r+1?`he'd start${D[0]?" over "+plSafe(t,D[0].n):""}`:!D[1]||e.r>D[1].r?`he'd back up ${plSafe(t,D[0].n)}`:`he wouldn't make your top two at ${esc(e.p)}` };
   const erow=(e,lvl)=>{ const on=!!lvl, c=pxChance(t,e,lvl||1,P), nxt=PX_LV.find(x=>x[0]>(lvl||0));
-    return `<div class="drow dnrow"><div class="fmain"><div class="fname">${esc(e.n)} <span class="dpos">${esc(e.p)}</span></div>
+    return `<div class="drow dnrow"><div class="fmain"><div class="fname">${plSafe(e.from,e.n)} <span class="dpos">${esc(e.p)}</span></div>
       <div class="fnote">${esc(e.from)} &middot; rated ${e.r} &middot; ${yr(e.c)} next season &middot; ${esc(e.why)} &middot; worth ${pxMoney(e.V)} &middot; ${depthWord(e)} &middot; ${on?`your offer ${pxMoney(e.V*lvl)}: `:""}<b>${pxChanceWord(c)}</b></div></div>
       ${nxt?`<button class="skip small" data-pxoff="${esc(e.key)}" data-lv="${nxt[0]}">${on?"Raise to":esc(nxt[1])} ${pxMoney(e.V*nxt[0])}</button>`:""}${on?`<button class="skip small" data-pxoff="${esc(e.key)}" data-lv="0">Withdraw</button>`:""}</div>` };
   const mine=(P.offers||[]).map(o=>[L.ents[o[0]],o[1]]).filter(x=>x[0]&&x[0].from!==t);
   h+=`<div class="divhead">Your offers</div>`+(mine.length?mine.map(x=>erow(x[0],x[1])).join(""):`<div class="note">None yet: the staff sign nobody unless you do.</div>`);
   const leaving=(rep.out[t]||[]);
-  if(leaving.length)h+=`<div class="note">Leaving you: ${leaving.map(o=>`${esc(o.n)} (${esc(o.p)}, ${o.r}), ${esc(o.why)}`).join("; ")}.</div>`;
+  if(leaving.length)h+=`<div class="note">Leaving you: ${leaving.map(o=>`${plSafe(t,o.n)} (${esc(o.p)}, ${o.r}), ${esc(o.why)}`).join("; ")}.</div>`;
   const rest=ents.filter(e=>!mineK.has(e.key)), reach=rest.filter(e=>pxChance(t,e,1,P)>=0.35&&e.r>=pxTyp(pxU(),t)-10).slice(0,30), far=rest.filter(e=>reach.indexOf(e)<0&&pxChance(t,e,1,P)>0).slice(0,12);
   const list=(Ls,k)=>{ if(!Ls.length)return ""; const o=pxOpen[k], sh=o?Ls:Ls.slice(0,6);
     return sh.map(e=>erow(e,0)).join("")+(Ls.length>6?`<button class="skip small" data-pxmore="${k}">${o?"Show the first six":"Show all "+Ls.length}</button>`:"") };
@@ -394,11 +394,11 @@ function pxBind(){
 function pxBannerHTML(Mk,t){
   if(!Mk)return ""; const I=(Mk.in||{})[t]||[], O=(Mk.out||{})[t]||[], K=(Mk.kept||{})[t]||[], T=(Mk.targets||{})[t]||[], $=(Mk.money||{})[t];
   let h=`<div class="bnews"><b>Transfer portal:</b> ${nOf(Mk.n,"player")} entered nationally, ${Mk.signed} signed with new programs.${$?` You spent ${pxMoney($.kept+$.portal)} of ${pxMoney($.two)} on your ${esc(MK().depth)}.`:""}</div>`;
-  if(I.length)h+=`<div class="bnews"><b>In:</b> ${I.map(p=>`${esc(p.n)} (${esc(p.p)}, ${p.r}, from ${esc(p.from)}, ${pxMoney(p.o)}${p.start?", starting":""})`).join(", ")}.</div>`;
-  if(O.length)h+=`<div class="bnews small"><b>Out:</b> ${O.map(p=>`${esc(p.n)} (${esc(p.p)}, ${p.r}): ${esc(p.why)}`).join("; ")}.</div>`;
+  if(I.length)h+=`<div class="bnews"><b>In:</b> ${I.map(p=>`${plSafe(t,p.n)} (${esc(p.p)}, ${p.r}, from ${esc(p.from)}, ${pxMoney(p.o)}${p.start?", starting":""})`).join(", ")}.</div>`;
+  if(O.length)h+=`<div class="bnews small"><b>Out:</b> ${O.map(p=>`${plSafe("",p.n)} (${esc(p.p)}, ${p.r}): ${esc(p.why)}`).join("; ")}.</div>`;
   const miss=T.filter(x=>!x.got);
-  if(miss.length)h+=`<div class="bnews small"><b>Targets you missed:</b> ${miss.map(x=>`${esc(x.n)} ${esc(x.why)}`).join("; ")}.</div>`;
-  if(K.length)h+=`<div class="bnews small"><b>Paid to stay:</b> ${K.slice(0,6).map(p=>`${esc(p.n)} (${pxMoney(p.ask)})`).join(", ")}${K.length>6?` and ${K.length-6} more`:""}.</div>`;
+  if(miss.length)h+=`<div class="bnews small"><b>Targets you missed:</b> ${miss.map(x=>`${plSafe("",x.n)} ${esc(x.why)}`).join("; ")}.</div>`;
+  if(K.length)h+=`<div class="bnews small"><b>Paid to stay:</b> ${K.slice(0,6).map(p=>`${plSafe(t,p.n)} (${pxMoney(p.ask)})`).join(", ")}${K.length>6?` and ${K.length-6} more`:""}.</div>`;
   return h;
 }
 /* the staff's plan card's lines */

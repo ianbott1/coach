@@ -2474,7 +2474,7 @@ function rosterView(){
   const hz=SEA.mvpRace(30).filter(x=>x.t===my);
   if(hz.length){
     h+=`<div class="grouphead">In the ${LEAGUE.awards.mvp} conversation</div>`;
-    h+=hz.map(x=>`<div class="frow"><div class="fmain"><div class="fname">${esc(x.n)}</div>
+    h+=hz.map(x=>`<div class="frow"><div class="fmain"><div class="fname">${plSafe(my,x.n)}</div>
       <div class="fnote">${esc(x.p)} &middot; ${esc(x.line||"")}</div></div></div>`).join("");
   }
   return h;
@@ -2494,7 +2494,7 @@ function changedHTML(my){
   const drN=new Set((X.draft||[]).filter(d=>d.team===my).map(d=>d.n));
   const out=top(gone.map(p=>arrN.has(p.n)?Object.assign({},p,{brief:drN.has(p.n)?"drafted":"signed"}):p),3), inn=top(arr.filter(p=>!goneN.has(p.n)),3);
   if(!out.length&&!inn.length)return "";
-  const nm=p=>`${esc(p.n)} (${esc(p.p)}, ${p.r}${p.brief?`, ${p.brief} and let go this ${OFFW()}`:""})`;
+  const nm=p=>`${plSafe(my,p.n)} (${esc(p.p)}, ${p.r}${p.brief?`, ${p.brief} and let go this ${OFFW()}`:""})`;
   return `<div class="note"><b>Since last season:</b> ${out.length?`gone, ${out.map(nm).join(", ")}`:"nobody important left"}${inn.length?`; in, ${inn.map(nm).join(", ")}`:""}. Players also age and develop over the ${OFFW()}: the roster tab shows where you stand now.</div>`;
 }
 function myTeamView(){
@@ -2635,7 +2635,7 @@ function injuryHTML(inj,team){
     const anySusp=inj.some(e=>e&&e.susp);
     h+=`<div class="grouphead">${anySusp?"Injuries and suspensions":"Injury report"}</div>`;
     h+=inj.map(e=>`<div class="injrow"><span class="ipos">${esc(e.k)}</span>
-      <div class="iwho"><div class="pname">${esc(e.who||e.k)}</div>
+      <div class="iwho"><div class="pname">${plSafe(team,e.who||e.k)}</div>
       <div class="psub">${((u)=>e.susp?"suspended for "+u.n+" more "+u.w
         :"out "+(injSeason(e.w)?"for the season":u.n+" more "+u.w))(outUnit(e.w,team))}${
         e.rating?" &middot; rated "+e.rating:""}</div></div>
@@ -3915,7 +3915,7 @@ function dynastyView(){
       h+=hz.map((x,i)=>`<div class="frow ${x.t===my?'mine':''}">
         <span class="sd">${i+1}</span>
         <span class="dot" style="background:${teamColor(x.t)}"></span>
-        <div class="fmain"><div class="fname">${esc(x.n)}</div>
+        <div class="fmain"><div class="fname">${plSafe(x.t,x.n)}</div>
         <div class="fnote">${classTag(x.c)} ${esc(x.p)} &middot; ${esc(x.t)} ${x.rec}</div>
         ${x.line?`<div class="sline2 inrow">${esc(x.line)}</div>`:""}</div>
         <span class="fcfp">${x.r}</span></div>`).join("");
@@ -3928,7 +3928,7 @@ function dynastyView(){
       return `<div class="frow ${w.t===my?'mine':''}">
         <span class="sd">${x.year}</span>
         <span class="dot" style="background:${teamColor(w.t)}"></span>
-        <div class="fmain"><div class="fname">${esc(w.n)}</div>
+        <div class="fmain"><div class="fname">${plSafe(w.t,w.n)}</div>
         <div class="fnote">${classTag(w.c)} ${esc(w.p)} &middot; ${esc(w.t)}</div>
         ${w.line?`<div class="sline2 inrow">${esc(w.line)}</div>`:""}</div>
         <span class="fcfp">${w.r}</span></div>`}).join("");
@@ -3941,7 +3941,7 @@ function dynastyView(){
     h+=ac.list.map(x=>`<div class="frow ${x.team===my?'mine':''}">
       <span class="sd">${esc(x.pos)}</span>
       <span class="dot" style="background:${teamColor(x.team)}"></span>
-      <div class="fmain"><div class="fname">${esc(x.n)}</div>
+      <div class="fmain"><div class="fname">${plSafe(x.team,x.n)}</div>
       <div class="fnote">${classTag(x.c)} &middot; ${esc(x.team)}</div></div>
       <span class="fcfp">${x.r}</span></div>`).join("");
   }

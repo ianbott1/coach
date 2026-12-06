@@ -18,7 +18,7 @@ function foResignHTML(P,i,p,a){
     return `<button class="skip small${kind===d&&on?" armed":""}" data-fodeal="${i}:${d}" title="${esc(FO_DEALS[d].l)}">${esc(FO_DEALS[d].l)}: ${x.yrs} yr${x.yrs===1?"":"s"}, $${x.sal.toFixed(1)}M a year, $${x.gt.toFixed(1)}M guaranteed</button>` }).join(" ");
   const state=tag?"Tagged":on?"Re-signing":"Letting go";
   return `<div class="cand ${on||tag?'on':''}">
-    <div class="candtop"><div><div class="fname">${esc(p.n)} <span class="dpos">${esc(p.p)}</span></div>
+    <div class="candtop"><div><div class="fname">${plSafe(S.myTeam,p.n)} <span class="dpos">${esc(p.p)}</span></div>
     <div class="fnote">${fbRole(U.roster[S.myTeam],i)} &middot; age ${p.age+1} next season &middot; rated ${p.r}${p.pot>p.r?", ceiling "+p.pot:""}${retireRiskNote(p)}</div></div>
     <button class="promo" data-resign="${i}" aria-pressed="${on}" title="${on?"Tap to let him go":"Tap to re-sign him"}">${state}</button></div>
     <div class="cdesc">${tag?`On the franchise tag: one year at $${tv.toFixed(1)}M, all of it guaranteed. He hits the market again next year.`
@@ -32,7 +32,7 @@ function foResignHTML(P,i,p,a){
 function foOptHTML(P){ const R=U.roster[S.myTeam], L=R.map((p,i)=>({p:p,i:i})).filter(x=>foOptAble(x.p));
   if(!L.length)return "";
   return `<div class="grouphead">Fifth-year options</div><div class="note">First-round picks after their third season. Picking up the option adds a fifth year at a set salary, all of it guaranteed; declined, he's a free agent after next season.</div>`+
-    L.map(x=>{ const on=!!(P.opt&&P.opt[x.i]); return `<div class="cand ${on?'on':''}"><div class="candtop"><div><div class="fname">${esc(x.p.n)} <span class="dpos">${esc(x.p.p)}</span></div>
+    L.map(x=>{ const on=!!(P.opt&&P.opt[x.i]); return `<div class="cand ${on?'on':''}"><div class="candtop"><div><div class="fname">${plSafe(S.myTeam,x.p.n)} <span class="dpos">${esc(x.p.p)}</span></div>
       <div class="fnote">Rated ${x.p.r}${x.p.pot>x.p.r?", ceiling "+x.p.pot:""} &middot; age ${x.p.age} &middot; the option year: $${foOptSal(x.p).toFixed(1)}M</div></div>
       <button class="promo" data-foopt="${x.i}" aria-pressed="${on}">${on?"Picking it up":"Declining"}</button></div></div>` }).join("");
 }

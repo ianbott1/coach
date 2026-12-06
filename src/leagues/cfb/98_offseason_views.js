@@ -30,7 +30,7 @@ function offseasonBanner(){
   if(cls&&cls.board&&cls.board.length)rec+=rbBannerHTML(cls.board);
   if(last.league.market)rec+=pxBannerHTML(last.league.market,my);
   if(early){
-    rec+=`<div class="bnews small">${early.map(p=>esc(p.n)+" ("+esc(p.p)+")").join(", ")}
+    rec+=`<div class="bnews small">${early.map(p=>plSafe(my,p.n)+" ("+esc(p.p)+")").join(", ")}
       declared early for the draft.</div>`;
     if(early.some(p=>p.featured))
       rec+=`<div class="bnews"><b>NFL pipeline.</b> Sending a player you built to the draft
@@ -39,11 +39,11 @@ function offseasonBanner(){
   const ra=(last.league.realigned||[]).length?`<div class="bnews"><b>Realignment.</b> ${
     last.league.realigned.map(m=>esc(m.team)+" leaves the "+esc(LEAGUE.conf.names[m.from]||m.from)+
       " for the "+esc(LEAGUE.conf.names[m.to]||m.to)).join("; ")}.</div>`:"";
-  const hz=last.awards.mvp[0]?`<div class="bnews small">${esc(last.awards.mvp[0].n)}
+  const hz=last.awards.mvp[0]?`<div class="bnews small">${plSafe(last.awards.mvp[0].t,last.awards.mvp[0].n)}
     (${esc(last.awards.mvp[0].p)}, ${esc(last.awards.mvp[0].t)}) won the ${LEAGUE.awards.mvp}.</div>`:"";
   const mine=(last.awards.team&&last.awards.team.list||[]).filter(x=>x.team===my);
   const acn=mine.length?`<div class="bnews"><b>All-conference.</b> ${
-    mine.map(x=>esc(x.n)+" ("+esc(x.pos)+")").join(", ")} made the
+    mine.map(x=>plSafe(my,x.n)+" ("+esc(x.pos)+")").join(", ")} made the
     All-${esc(LEAGUE.conf.names[last.awards.team.group]||"")} team.</div>`:"";
   const cm=(last.coaching.coordMoves||[]).filter(m=>m.from===my);
   const cmn=cm.length?`<div class="bnews flag"><b>Staff loss.</b> ${
@@ -64,7 +64,7 @@ function offseasonBanner(){
       return `<div class="grouphead">Draft night &mdash; ${last.year}</div>`+
         mine.map(d=>`<div class="drow">
           <span class="dpick">${d.d.round}.${String(d.d.pick).padStart(2,"0")}</span>
-          <div class="fmain"><div class="fname">${esc(d.n)}
+          <div class="fmain"><div class="fname">${plSafe(S.myTeam,d.n)}
             <span class="dpos">${esc(d.p)}</span></div>
           <div class="fnote">${esc(d.d.nfl)}${d.early?" &middot; left early":""}${
             d.d.overall===1?" &middot; No. 1 overall":""}</div></div>
