@@ -1191,6 +1191,25 @@ unreachable from any live build, so nothing a tester is playing moved.
   heading and the two poll lines the ORV block was appended to.
   College basketball's reserves heading does not reach its goldens: the written hash after the change is the same
   one the pre-change check reported, so that view is not in its captured screens.
+- Tier 3, second batch: team names in their club colour, which Ian raised three separate times and is the most
+  repeated item in his list. `TL`, the helper every screen already used to write a clickable club name, now carries
+  the club's ink (`teamInk`: the brand colour lightened until legible on the dark page), and a new `tNm` does the
+  same for a name that is not a link (a leader board's abbreviation, the club on a top-performer line). One helper,
+  so the scores, the ranking tab, the leaders and the team page all came at once in all seven games. The one place
+  it had to be careful is the score row, where the loser's name was muted and the winner's bone: dropping that
+  would have lost a real cue, so the ink is dimmed there instead (.side .tnm at .62, the winner's at 1) and both
+  cues survive.
+  test/team-ink.js, registered in the fast tier: seven games, four screens each, every `.tnm` element read off the
+  rendered page. 1,546 coloured names, all of them their own club's ink (matched by the name on the element where it
+  carries one, and against the league's whole set of inks where it does not), and none below the contrast floor
+  taken with the dimming applied: 4.5 at full strength, 3.0 for a dimmed one, worst reading 3.06. The published
+  build draws none at all, so it fails 21 of 28 with the seen, ink and legible groups empty in every game.
+  All seven goldens re-recorded, fast and full. Display only, proved two ways without building the previous commit
+  for all seven: the golden files themselves hold the per-field hashes, so the new full dumps were compared field by
+  field against the goldens recorded one commit earlier, and `screens` is the only field that moves in all 57
+  seasons across the seven; and the whole raw markup diff for hockey, 664 changed lines, is byte-identical to the
+  old side once the new class and the `--tc` property are stripped out, 0 residue. Comparing a dump against the
+  committed golden's own `result` is much cheaper than building the previous commit and worth remembering.
 
 Round 135 (overnight Dec 2-3, before the testers' build): what a tester would see, and the fast tier's own failures.
 - Pro football's passing on 43: the NFL's volume (two more attempts a game, 0.4 more yards a completion: 33.6 and 10.7 in

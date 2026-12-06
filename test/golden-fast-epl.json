@@ -1,5 +1,5 @@
 {
- "fp": "7ae83df6fcad403b",
+ "fp": "636867c15a1e4f64",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -260,6 +260,11 @@
    "fp": "7ae83df6fcad403b",
    "from": "089c9ed9bdd4b152",
    "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
+  },
+  {
+   "fp": "636867c15a1e4f64",
+   "from": "7ae83df6fcad403b",
+   "note": "round 137: team names carry their club colour (Ian, three times over). Display only: every full fingerprint moves in screens alone against the goldens recorded one commit earlier, 57 seasons across the seven, games/post/champion/rec/poll/heis/history/universe identical; and the whole raw markup diff in hockey, 664 lines, is byte-identical to the old once the new class and --tc are stripped, 0 residue."
   }
  ],
  "result": {
@@ -274,7 +279,7 @@
     "heis": "0f3233f6b5e8b3a3",
     "history": "32d94afa479f4cca",
     "universe": "5afd40f5f372f843",
-    "screens": "c9252702545ead33"
+    "screens": "1bf81e1b756dd68a"
    }
   ]
  }

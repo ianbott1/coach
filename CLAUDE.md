@@ -92,6 +92,10 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   inside the app's own markup, in core above all, and none for a style rule. `RAW=1` on golden.js dumps the markup
   instead of the stripped text, which is how a markup-only move is read rather than guessed at: the batting order
   came out as 170 inserted lines and 0 removed, every one the new block.
+- A golden file holds the per-field hashes of the run that recorded it (`result`), so to prove a change is display
+  only there is no need to build the previous commit and dump it: dump the new build and compare field by field
+  against the committed golden's own `result`. Round 137 built the previous commit twice before noticing. Build the
+  old commit only for a RAW markup diff, which the golden file does not carry.
 - A sport's short golden matching says nothing about its full one. Two full goldens were found stale within an hour
   of each other in round 137: baseball's, which the injury change moved while its short career did not, and college
   basketball's, which had been stale since `b1d0147` that morning for a reason nothing to do with the change in hand.

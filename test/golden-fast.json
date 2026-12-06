@@ -1,5 +1,5 @@
 {
- "fp": "1bbb3a06c71ad7d2",
+ "fp": "c97583ded36840b5",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -270,6 +270,11 @@
    "fp": "1bbb3a06c71ad7d2",
    "from": "8cac578b486218f1",
    "note": "round 137: the standings sub-tab says Standings instead of Table (soccer keeps Table), the two poll screens carry Others receiving votes, and the reserves heading is Bench. Display only: full fingerprints dumped field by field against a build of the branch head move in screens alone, every other field identical in every season of every career; the raw markup diff is appends and the Bench heading, nothing else."
+  },
+  {
+   "fp": "c97583ded36840b5",
+   "from": "1bbb3a06c71ad7d2",
+   "note": "round 137: team names carry their club colour (Ian, three times over). Display only: every full fingerprint moves in screens alone against the goldens recorded one commit earlier, 57 seasons across the seven, games/post/champion/rec/poll/heis/history/universe identical; and the whole raw markup diff in hockey, 664 lines, is byte-identical to the old once the new class and --tc are stripped, 0 residue."
   }
  ],
  "result": {
@@ -284,7 +289,7 @@
     "heis": "730b5a62dc96c65a",
     "history": "a1d46fd4f4020c9d",
     "universe": "7b49601d19fb48c4",
-    "screens": "2710b5156c7943c4"
+    "screens": "a3fcacf2c2ac5e71"
    }
   ]
  }

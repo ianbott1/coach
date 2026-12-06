@@ -1,5 +1,5 @@
 {
- "fp": "b06f91ac796a675a",
+ "fp": "cfea7d755bce2185",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -750,6 +750,11 @@
    "fp": "b06f91ac796a675a",
    "from": "11ef144816efc4f6",
    "note": "round 137: the standings sub-tab says Standings instead of Table (soccer keeps Table), the two poll screens carry Others receiving votes, and the reserves heading is Bench. Display only: dumped field by field against a build of the branch head, screens moves and games, post, champion, rec, poll, heis, history and universe are identical in every season of every career."
+  },
+  {
+   "fp": "cfea7d755bce2185",
+   "from": "b06f91ac796a675a",
+   "note": "round 137: team names carry their club colour (Ian, three times over). Display only: every full fingerprint moves in screens alone against the goldens recorded one commit earlier, 57 seasons across the seven, every other field identical."
   }
  ],
  "result": {
@@ -764,7 +769,7 @@
     "heis": "f893f22fc4107a7a",
     "history": "71c362e832211997",
     "universe": "9deba7fc13783750",
-    "screens": "9e7df6ebb2f7edad"
+    "screens": "969ec83616de9a29"
    },
    {
     "year": 2027,
@@ -776,7 +781,7 @@
     "heis": "2f220416e83d2a43",
     "history": "01c5a87309b19679",
     "universe": "5690b14114059ced",
-    "screens": "123ac1c7acd3a21f"
+    "screens": "c41ff794fcd0d8cf"
    }
   ],
   "Coppin State#2024": [
@@ -790,7 +795,7 @@
     "heis": "749d438ac26015d9",
     "history": "6f85fb2e714d2bd2",
     "universe": "8512c4d628671bc0",
-    "screens": "29aafe2d773e0f5c"
+    "screens": "3874e586a2479a98"
    },
    {
     "year": 2027,
@@ -802,7 +807,7 @@
     "heis": "4f16265f639e336a",
     "history": "7930dd0ed2723d44",
     "universe": "5d737bb584adcd51",
-    "screens": "136a5c352ef149c4"
+    "screens": "30654a64c826521b"
    }
   ],
   "Gonzaga#777": [
@@ -816,7 +821,7 @@
     "heis": "3bbc2bb7f552d4db",
     "history": "04aec285fd384c1a",
     "universe": "64f2657e996eab16",
-    "screens": "5ed20620733d211c"
+    "screens": "5d6554dede31ecf1"
    },
    {
     "year": 2027,
@@ -828,7 +833,7 @@
     "heis": "37a7a78dbdd72509",
     "history": "3f7443bcadd1b7d3",
     "universe": "95200dfa08ee4da4",
-    "screens": "1f67d47b2c7a7afd"
+    "screens": "16276aa768f53611"
    }
   ],
   "schedules#60": [

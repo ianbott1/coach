@@ -1,5 +1,5 @@
 {
- "fp": "5277e27030f4c3b5",
+ "fp": "384722f4550c8177",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -715,6 +715,11 @@
    "fp": "5277e27030f4c3b5",
    "from": "152ed85026431df7",
    "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
+  },
+  {
+   "fp": "384722f4550c8177",
+   "from": "5277e27030f4c3b5",
+   "note": "round 137: team names carry their club colour (Ian, three times over). Display only: every full fingerprint moves in screens alone against the goldens recorded one commit earlier, 57 seasons across the seven, every other field identical."
   }
  ],
  "result": {
@@ -729,7 +734,7 @@
     "heis": "0f3233f6b5e8b3a3",
     "history": "32d94afa479f4cca",
     "universe": "5afd40f5f372f843",
-    "screens": "c9252702545ead33"
+    "screens": "1bf81e1b756dd68a"
    },
    {
     "year": 2027,
@@ -741,7 +746,7 @@
     "heis": "58ff0762f8a1b2c5",
     "history": "056cf0aebf3af34a",
     "universe": "16bcf6ea4932f7d0",
-    "screens": "35a7a89e6dc6e6bf"
+    "screens": "edc798fb416b3f41"
    }
   ],
   "Wrexham#777": [
@@ -755,7 +760,7 @@
     "heis": "98a67646125722f7",
     "history": "b847a3017c847d45",
     "universe": "bf63a4a8429ffa75",
-    "screens": "e479f3621f3c7b21"
+    "screens": "b4eea9005f811ac7"
    },
    {
     "year": 2027,
@@ -767,7 +772,7 @@
     "heis": "f86d20a481d32c49",
     "history": "1014fcf052dc3fbe",
     "universe": "de77e6c68f2d2254",
-    "screens": "2740d030768f0878"
+    "screens": "fca9b4124f6bb820"
    }
   ],
   "schedules#60": [

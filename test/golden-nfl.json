@@ -1,5 +1,5 @@
 {
- "fp": "df4f6675cf2ca40b",
+ "fp": "dea43c5e4a77d0fe",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -810,6 +810,11 @@
    "fp": "df4f6675cf2ca40b",
    "from": "ccaa1a0b02f25e6f",
    "note": "round 137: the standings sub-tab says Standings instead of Table (soccer keeps Table), the two poll screens carry Others receiving votes, and the reserves heading is Bench. Display only: dumped field by field against a build of the branch head, screens moves and games, post, champion, rec, poll, heis, history and universe are identical in every season of every career."
+  },
+  {
+   "fp": "dea43c5e4a77d0fe",
+   "from": "df4f6675cf2ca40b",
+   "note": "round 137: team names carry their club colour (Ian, three times over). Display only: every full fingerprint moves in screens alone against the goldens recorded one commit earlier, 57 seasons across the seven, every other field identical."
   }
  ],
  "result": {
@@ -824,7 +829,7 @@
     "heis": "062af502c87fd1fb",
     "history": "5b8a0dfcd1f48076",
     "universe": "6ee713ec543aca58",
-    "screens": "3f603149717571f0"
+    "screens": "01ec38fcc1f08f68"
    },
    {
     "year": 2027,
@@ -836,7 +841,7 @@
     "heis": "4b68b067b32bd15a",
     "history": "0f1c46576c70ab94",
     "universe": "37e6e950cea0988c",
-    "screens": "a22a2604f388dc93"
+    "screens": "fe239b4a5ec5aaf3"
    },
    {
     "year": 2028,
@@ -848,7 +853,7 @@
     "heis": "637e14adb6e913d4",
     "history": "5be2d14c1c1a0529",
     "universe": "18ee9e9f03753941",
-    "screens": "35cb27f7f71d0f94"
+    "screens": "064b76a1527d5c53"
    },
    {
     "year": 2029,
@@ -860,7 +865,7 @@
     "heis": "f78ba1031a8730f9",
     "history": "7d526f2939320129",
     "universe": "d3b9f764cca69a24",
-    "screens": "eafc7334ef63ab3e"
+    "screens": "693d83aff7d9d6e5"
    }
   ],
   "Tennessee#2024": [
@@ -874,7 +879,7 @@
     "heis": "eb6e2a04db4695d4",
     "history": "5236603b8f5e0d8c",
     "universe": "82feb599423eee30",
-    "screens": "63bff8502783e495"
+    "screens": "5cf7c12397b511a9"
    },
    {
     "year": 2027,
@@ -886,7 +891,7 @@
     "heis": "210222b4fb5412cd",
     "history": "f3edc745f2cdc888",
     "universe": "275a644cf8d3e0a2",
-    "screens": "3de0f8b2c8bf14fc"
+    "screens": "3434bbf77281bf5b"
    },
    {
     "year": 2028,
@@ -898,7 +903,7 @@
     "heis": "4c3e07c0defb039a",
     "history": "dd6076adea8bb289",
     "universe": "c082e9bd27e51805",
-    "screens": "73a9fa3c4104dc69"
+    "screens": "c520324446824e5b"
    },
    {
     "year": 2029,
@@ -910,7 +915,7 @@
     "heis": "252b0c240c0f5a52",
     "history": "bb387c2d6ee46b31",
     "universe": "33c6a30c000fb370",
-    "screens": "8397b842cef3aa2c"
+    "screens": "348f966d0b62bff3"
    }
   ],
   "Detroit#777": [
@@ -924,7 +929,7 @@
     "heis": "43018e792e496189",
     "history": "9898886c9c82474d",
     "universe": "16e675f70913aed7",
-    "screens": "1892234656666de8"
+    "screens": "131a54960ab25606"
    },
    {
     "year": 2027,
@@ -936,7 +941,7 @@
     "heis": "9957f8cdae2f146f",
     "history": "f9fab70804b7445e",
     "universe": "b95f85e3df5753de",
-    "screens": "84f02a4356ecb029"
+    "screens": "9ce3153b1730807f"
    },
    {
     "year": 2028,
@@ -948,7 +953,7 @@
     "heis": "46a460609139d1d7",
     "history": "dcf66555b50064da",
     "universe": "bf90aac38cea9989",
-    "screens": "66dbb17f6ccf8b8c"
+    "screens": "68b2e48d90e0d1c5"
    }
   ],
   "NY Giants#31337": [
@@ -962,7 +967,7 @@
     "heis": "ba5b958c4e361e74",
     "history": "8b479cd457c51935",
     "universe": "91becaafe1e14ea8",
-    "screens": "b42697da897bd77b"
+    "screens": "1cc414c44918d642"
    },
    {
     "year": 2027,
@@ -974,7 +979,7 @@
     "heis": "ca065e9fa0f7f96b",
     "history": "a2a3c2a42109f679",
     "universe": "1a9fe96506b68ab3",
-    "screens": "c1b4ee6403321421"
+    "screens": "621fa268a3415494"
    },
    {
     "year": 2028,
@@ -986,7 +991,7 @@
     "heis": "14c85e37b212a7c3",
     "history": "e2ac8438531c429c",
     "universe": "64166c5605a18672",
-    "screens": "2410ad24b9e933d8"
+    "screens": "6e1db8953ae6372d"
    }
   ],
   "schedules#60": [

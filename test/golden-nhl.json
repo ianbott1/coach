@@ -1,5 +1,5 @@
 {
- "fp": "f966c034fe52f48f",
+ "fp": "37ddb1090e1e3ceb",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -800,6 +800,11 @@
    "fp": "f966c034fe52f48f",
    "from": "da19aadd502e5b40",
    "note": "round 137: the standings sub-tab says Standings instead of Table (soccer keeps Table), the two poll screens carry Others receiving votes, and the reserves heading is Bench. Display only: dumped field by field against a build of the branch head, screens moves and games, post, champion, rec, poll, heis, history and universe are identical in every season of every career."
+  },
+  {
+   "fp": "37ddb1090e1e3ceb",
+   "from": "f966c034fe52f48f",
+   "note": "round 137: team names carry their club colour (Ian, three times over). Display only: every full fingerprint moves in screens alone against the goldens recorded one commit earlier, 57 seasons across the seven, every other field identical."
   }
  ],
  "result": {
@@ -814,7 +819,7 @@
     "heis": "3dc0750b4ab31def",
     "history": "ee8938dd59e441d6",
     "universe": "24c3a683c84cad22",
-    "screens": "02b8cf21834afbbc"
+    "screens": "0a329fd73a9113d8"
    },
    {
     "year": 2027,
@@ -826,7 +831,7 @@
     "heis": "cd839f7b90beb34b",
     "history": "b237279241f7204c",
     "universe": "ba7617a3546f7f06",
-    "screens": "59dde43842b833ec"
+    "screens": "1658e848c5219ae9"
    }
   ],
   "Edmonton#777": [
@@ -840,7 +845,7 @@
     "heis": "472f75d66a9679ae",
     "history": "0cf8089053bee851",
     "universe": "a6d630074a12ddd2",
-    "screens": "09cddd3ead5d8fbd"
+    "screens": "68f9523686dbe5bd"
    },
    {
     "year": 2027,
@@ -852,7 +857,7 @@
     "heis": "04629d5023b75736",
     "history": "7c9783bf31975ce7",
     "universe": "7f435ddcb2cdca2b",
-    "screens": "5af46ec1af0a2532"
+    "screens": "8e65f8de4dc33a6b"
    }
   ],
   "schedules#60": [
