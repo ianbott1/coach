@@ -136,7 +136,24 @@ function plLink(team,name,label){ return `<span class="plink" data-player="${esc
    record book from twelve seasons ago) stays plain text rather than opening "X isn't on a roster now."
    Pass the team where the screen knows it: two men can share a name, and findPl falls through to a scan. */
 function plSafe(team,name,label){ return name&&findPl(team||"",name)?plLink(team||"",name,label):esc(label==null?(name||""):label) }
+/* round 137: a man who is not on any roster, named by the pool he is in rather than by a club, because a recruit
+   and a rostered man can carry the same name and be different men. The key rides in the link's team slot:
+   "#draft:<pid>" or "#rec:<i>:<j>" (the recruiting key's own | would split the link).
+   Read-only on purpose: the class and the board are only read, never built, so opening a page cannot create or
+   move a draw. A screen that shows a pool man has already built his pool, so there is nothing to build here. */
+function findPool(key,name){
+  const m=/^#(draft|rec):(.*)$/.exec(String(key||"")); if(!m)return null;
+  try{
+    if(m[1]==="draft"){ const C=typeof U!=="undefined"&&U&&U.draftClass;
+      if(!C||C.year!==U.year)return null; const p=C.list[+m[2]];
+      return p&&p.n===name?{p:p,team:null,i:-1,pool:"draft"}:null }
+    if(typeof rbPool!=="function")return null;
+    const x=rbPool(S.myTeam,(S.off&&S.off.picks)||{}).find(y=>y&&y.key===m[2].replace(":","|"));
+    return x&&x.n===name?{p:x,team:null,i:-1,pool:"rec"}:null
+  }catch(e){ return null }
+}
 function findPl(team,name){
+  if(String(team||"").charAt(0)==="#")return findPool(team,name);
   const at=t=>{ const R=SEA.roster&&SEA.roster[t]; const i=R?R.findIndex(p=>p&&p.n===name):-1; return i>=0?{p:R[i],team:t,i:i}:null };
   return at(team)||NAMES.map(at).find(Boolean)||(typeof sportFindPl==="function"?sportFindPl(team,name):null) }   // round 120: baseball's bullpen six
 function tAb(t){ return (LEAGUE.abbr&&LEAGUE.abbr[t])||String(t) }
@@ -147,10 +164,28 @@ function statTable(head,rows,left){ left=left||1;
   return `<div style="overflow-x:auto;margin:4px 0 12px"><table style="border-collapse:collapse;font:12px/1.3 var(--mono);width:100%">
     <tr style="border-bottom:1px solid var(--line)">${head.map((h,i)=>`<th ${i>=left?th:tl.replace("white-space","color:var(--muted);font-weight:600;white-space")}>${esc(h)}</th>`).join("")}</tr>
     ${rows.map(r=>`<tr style="border-bottom:1px solid rgba(255,255,255,.05)${r.you?";background:rgba(244,201,93,.08)":""}">${r.c.map((c,i)=>`<td ${i>=left?td:tl}>${c}</td>`).join("")}</tr>`).join("")}</table></div>` }
+/* a prospect's or a recruit's page. It says only what his own row says: a draft prospect shows his scouts' read
+   (~rating, ~ceiling), never the true rating the draft hides, and no attribute grid for the same reason; a recruit
+   shows the board's figures, which are public there (stars, rated, ceiling, how likely he is). He has no seasons in
+   this league, and the page says so rather than drawing empty tables. */
+function poolPlayerHTML(F){
+  const p=F.p, draft=F.pool==="draft";
+  const where=draft?`Draft class ${SEA.year}`:`Recruiting board, ${SEA.year}`;
+  const face=typeof faceSVG==="function"?faceSVG(p.n,"#888",76,p.age):"";
+  const read=draft
+    ?`${p.from?esc(p.from)+" &middot; ":""}age ${p.age}${p.sr!=null?` &middot; scouts say ~${p.sr}, ceiling ~${p.spot}`:""}`
+    :`${p.c>=1?"a transfer":"a freshman"}${typeof rbStarsHTML==="function"?" &middot; "+rbStarsHTML(p.stars):""} &middot; rated ${p.r}${p.pot>p.r?", ceiling "+p.pot:""}${typeof rbChanceWord==="function"?" &middot; "+esc(rbChanceWord(p)):""}`;
+  return `${face?`<div style="display:flex;align-items:center;gap:14px;margin:4px 0">${face}<div style="flex:1">`:""}
+    <div class="dateline"><h2>${esc(p.n)}${typeof natTag==="function"?" "+natTag(p.n):""}</h2><span>${where}</span></div>
+    <div class="fnote" style="margin-bottom:10px">${esc(p.p||"")} &middot; ${read}</div>${face?"</div></div>":""}
+    <div class="fnote">${draft?"He has not played in this league yet: his page fills out once he is drafted and on a roster. The numbers above are your scouts' read, not his true rating."
+      :"He has not played in this league yet: his page fills out once he signs and is on your roster."}</div>`;
+}
 function playerView(){
   const back=`<button class="skip" data-plback="1" style="margin-bottom:8px">&larr; Back</button>`;
   const F=playerSel&&findPl(playerSel.team,playerSel.name);
   if(!F)return back+`<div class="fnote">${esc(playerSel?playerSel.name:"")} isn't on a roster now.</div>`;
+  if(F.pool)return back+poolPlayerHTML(F);
   const p=F.p, pos=p.p||POS[F.i%POS.length].p, no=shirtNo(F.team,F.i), cols=statCols(pos), heads=["","GP"].concat(cols.map(c=>c[0]));   /* round 137 (Grokbot: "Hockey's GP column is headed G"): hockey heads its goals column "G" too, so the games column had the same letter beside it in every row */
   const line=(lab,st,you)=>({you:you,c:[lab,String(st.g||0)].concat(cols.map(c=>esc(c[1](st))))});
   let h=back+`${typeof faceSVG==="function"?`<div style="display:flex;align-items:center;gap:14px;margin:4px 0">${faceSVG(p.n,teamColor(F.team),76,p.age)}<div style="flex:1">`:""}<div class="dateline"><h2>${no!=null?"#"+no+" ":""}${esc(p.n)}${typeof natTag==="function"?" "+natTag(p.n):""}</h2><span>${esc(F.team)}</span></div>

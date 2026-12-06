@@ -23,13 +23,16 @@ const DIST=process.env.DIST||path.join(__dirname,'..','dist');
 const FILE={cfb:'football-coach.html',nfl:'football-coach-pro.html',ncaab:'basketball-coach.html',nba:'basketball-coach-pro.html',nhl:'hockey-coach-pro.html',epl:'soccer-coach.html',mlb:'baseball-coach-pro.html'};
 const only=process.argv.slice(2).filter(a=>FILE[a]);
 let bad=0; const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m); if(!c)bad++};
-const FLOOR={cfb:25,nfl:25,ncaab:12,nba:3,nhl:3,epl:8,mlb:3};   /* the screens each sport actually draws; a run that
-   finds fewer names than this has not reached the screen, and must not pass by finding nothing */
+const FLOOR={cfb:60,nfl:85,ncaab:25,nba:65,nhl:50,epl:55,mlb:50};   /* about three quarters of what each sport's screens draw today (cfb 74, nfl 107, ncaab 33, nba 86, nhl 66, mlb 68,
+   epl 71 on 6 December 2026): a run that finds fewer than this has not reached the screens, and must not be allowed
+   to pass by finding nothing. An 80-advance cap did exactly that in pro basketball: 4 names instead of 86. */
 (async()=>{
 for(const lg of (only.length?only:Object.keys(FILE))){
   const api=load(lg), ev=api.ev;
   api.newDynasty(api.NAMES[0],5,'T');
-  let g=0; while(api.SEA.phase!=='done'&&g++<80){api.doAdvance();let n=0;while(api.live&&!api.live.done&&n++<800){api.live.ask?api.answerLive(api.live.ask.dp.opts[0][0]):api.liveTick()}await new Promise(r=>setImmediate(r))}
+  /* 400, not 80: a pro basketball or baseball season takes far more advances than a college football one, and a
+     run that stops short never reaches the offseason screen at all (it read 4 names instead of 90) */
+  let g=0; while(api.SEA.phase!=='done'&&g++<400){api.doAdvance();let n=0;while(api.live&&!api.live.done&&n++<800){api.live.ask?api.answerLive(api.live.ask.dp.opts[0][0]):api.liveTick()}await new Promise(r=>setImmediate(r))}
   api.openOffseason(); ev('render()');
   const where=ev('(S.off&&S.off.year===SEA.year?"the offseason screen":"the screen the season ends on (this sport opens its offseason elsewhere)")');
   const raw=global.__nodes.app.innerHTML;
@@ -56,17 +59,30 @@ for(const lg of (only.length?only:Object.keys(FILE))){
   const poolSeen=[...inPool].filter(n=>n&&n.indexOf(' ')>0&&text.indexOf(n)>=0);
   ok(links.length+seen.length>=FLOOR[lg],`${lg}: ${links.length+seen.length} names on ${where} (floor ${FLOOR[lg]}): ${links.length} linked, ${seen.length} plain`);
   ok(!seen.length,`${lg}: no man on a roster is left as plain text${seen.length?` (${seen.length}: ${seen.slice(0,3).join(', ')})`:''}`);
-  console.log(`  --   ${lg}: ${poolSeen.length} pool names on the screen (draft class, recruiting board), not linked yet`);
+  console.log(`  --   ${lg}: ${poolSeen.length} pool names on the screen (draft class, recruiting board, football's specialists) with no link`);
   /* every link opens a page that names that man, and leaves the offseason where it was */
-  const off0=JSON.stringify(api.S.off||null); const brokeN=[]; let opened=0;
+  const off0=JSON.stringify(api.S.off||null); const brokeN=[], leak=[], wrongMan=[]; let opened=0, drafts=0, recs=0;
   for(const k of new Set(links)){
     const t=k.split('|')[0], nm=k.split('|').slice(1).join('|');
     ev(`openPlayer(${JSON.stringify(t)},${JSON.stringify(nm)})`); const pv=global.__nodes.app.innerHTML;
     const named=pv.indexOf(nm)>=0, dead=/isn't on a roster now/.test(pv);
     if(!named||dead)brokeN.push(nm+(dead?' (no roster)':' (not named)')); else opened++;
+    /* a draft prospect's page must say no more than his row says: the scouts' read, never the true rating the
+       draft hides, and no attribute grid, which is the same truth by another route */
+    /* a recruit and a rostered man can share a name: his link must open HIM, which the page shows by saying where
+       he is (the recruiting board), and it must carry the board's own figures rather than being an empty shell */
+    if(t.indexOf('#rec:')===0){ recs++;
+      if(!/Recruiting board/.test(pv))wrongMan.push(nm+': the page does not say he is on the board'+(onRoster.has(nm)?' (a man of that name is on a roster: the wrong page)':''));
+      if(!/rated \d/.test(pv)||!/[\u2605]/.test(pv))wrongMan.push(nm+": the board's figures are not on his page") }
+    if(t.indexOf('#draft:')===0){ drafts++;
+      if(/attrgrid/.test(pv))leak.push(nm+': the attribute grid');
+      if(/rating \d/.test(pv))leak.push(nm+': a rating in figures');
+      if(!/scouts say ~\d/.test(pv))leak.push(nm+": no scouts' read on the page") }
     ev('playerSel=null; render()');
   }
   ok(!brokeN.length,`${lg}: ${opened} of ${new Set(links).size} links open a page that names the man${brokeN.length?`; broken ${brokeN.length}: ${brokeN.slice(0,3).join('; ')}`:''}`);
+  ok(!wrongMan.length,`${lg}: ${recs} recruit pages open the man on the board, with the board's figures${wrongMan.length?`; wrong ${wrongMan.length}: ${wrongMan.slice(0,2).join('; ')}`:''}`);
+  ok(!leak.length,`${lg}: ${drafts} prospect pages show the scouts' read and no true rating${leak.length?`; leaking ${leak.length}: ${leak.slice(0,2).join('; ')}`:''}`);
   ok(JSON.stringify(api.S.off||null)===off0,`${lg}: the offseason is untouched by opening a page`);
 }
 console.log(bad?`MISMATCH ${bad} check(s) failed`:'MATCH every placeable name on the offseason screens opens its man');
