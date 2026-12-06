@@ -1,5 +1,5 @@
 {
- "fp": "8f068cd2bff299b4",
+ "fp": "11ef144816efc4f6",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -740,6 +740,11 @@
    "fp": "8f068cd2bff299b4",
    "from": "68081cdc041a0766",
    "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
+  },
+  {
+   "fp": "11ef144816efc4f6",
+   "from": "8f068cd2bff299b4",
+   "note": "round 137: the board says nothing until the season's result is settled, and the injury panel says out for the season where injSeason does (both b1d0147); ncaab's full golden was not re-recorded then"
   }
  ],
  "result": {
@@ -780,7 +785,7 @@
     "heis": "749d438ac26015d9",
     "history": "6f85fb2e714d2bd2",
     "universe": "8512c4d628671bc0",
-    "screens": "2679157687855d68"
+    "screens": "5a4cfa3575bf9902"
    },
    {
     "year": 2027,
@@ -792,7 +797,7 @@
     "heis": "4f16265f639e336a",
     "history": "7930dd0ed2723d44",
     "universe": "5d737bb584adcd51",
-    "screens": "27fb06bb2baedc9f"
+    "screens": "31fdee223701957b"
    }
   ],
   "Gonzaga#777": [
@@ -806,7 +811,7 @@
     "heis": "3bbc2bb7f552d4db",
     "history": "04aec285fd384c1a",
     "universe": "64f2657e996eab16",
-    "screens": "0b04b83bd47ca3f3"
+    "screens": "1ac6fa847eaf054b"
    },
    {
     "year": 2027,
@@ -818,7 +823,7 @@
     "heis": "37a7a78dbdd72509",
     "history": "3f7443bcadd1b7d3",
     "universe": "95200dfa08ee4da4",
-    "screens": "b5495d4edd859cd5"
+    "screens": "2452c53c76b7992d"
    }
   ],
   "schedules#60": [

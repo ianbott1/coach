@@ -79,11 +79,23 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   arithmetic done in steps is wrong for soccer alone. This is why soccer says "matches" and is not in
   `LEAGUE.outInGames`, and the afternoon I put it in that list cost a revert.
 - A grep over the call sites is not a run. Round 137's badge fix changed `outFor` to take the club and I checked the
-  callers by grep, which found three of four and could not see that baseball's staff card was passing no club at
-  all, so that one screen printed days where the roster screen beside it counted games. Draw the thing on the real
-  screen in the test and read the string out of the markup: it found the fourth site in a minute. Beware too that
-  `rosterView` includes `staffRolesHTML`, so a staff row carries `data-feat` and reads as a depth row unless the
+  callers by grep, which found three of five: baseball's staff card and hockey's rest of the squad were both passing
+  no club, and the staff card printed days where the roster screen beside it counted games. Draw the thing on the
+  real screen in the test and read the string out of the markup: it found the fourth site in a minute. Grep `src/`
+  recursively, not `src/core/*.js src/*/*.js`, which misses `src/leagues/`. Beware too that `rosterView` includes
+  `staffRolesHTML` and `LEAGUE.reservesHTML`, so a staff row carries `data-feat` and reads as a depth row unless the
   parser skips `data-role`.
+- A sport's short golden matching says nothing about its full one. Two full goldens were found stale within an hour
+  of each other in round 137: baseball's, which the injury change moved while its short career did not, and college
+  basketball's, which had been stale since `b1d0147` that morning for a reason nothing to do with the change in hand.
+  Both short goldens MATCHed throughout. A change in core display code touches every sport's long careers, so check
+  all seven full goldens (`node test/golden.js dist/<file> --check`, no `--fast`, about 5 minutes each and they run
+  four at a time inside the cap) before saying a change is clean, and diff the screens against a build of the commit
+  before it rather than re-recording on the strength of the hash.
+- Only starters are ever injured, except in soccer and pro football. `pickInjuredPos` returns a slot in
+  0..POS.length-1; soccer's `sportInjSlot` spreads it over the unit's four men and pro football's `sportInjExtra`
+  adds a backup. So any test that waits for a hurt backup or reserve in hockey, basketball or baseball waits
+  forever, and a screen that only draws a badge for those men cannot be measured at all.
 - Two columns measured on runs of different lengths are not a comparison. The published column of the injury table
   came from a 150-advance run and the fixed column from a longer one, which made its zeros inferred and understated
   its worst case ("out 81 game days" for 35 against the real "out 97 game days" for 42). Same seed, same length,

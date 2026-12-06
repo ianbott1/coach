@@ -1111,11 +1111,14 @@ function injSeason(w){ if(SEA&&LEAGUE.weeks&&SEA.step>=LEAGUE.weeks)return false
 /* an injury's length on a badge, short (Ian: "Out 10w" in basketball). Round 137: this printed raw steps with the
    word "games" on it in the three daily leagues, which is the round 50 complaint in two characters less: "OUT 45
    games" on a man who misses 37 of them. It counts the club's games now, like every other site, and falls back to
-   days, which a step in a daily league is. Four screens draw this badge and all four pass the club now: the starter
-   and backup rows here, the team page (core 93_teampage) and baseball's pitching staff card (baseball 75_screens).
-   That last one was passing no club at all and fell through to days while the roster screen beside it counted games.
-   It went in grep-verified and a run found it at once, which is the whole argument for drawing the badge in a test
-   (test/injury-games.js, group screen). */
+   days, which a step in a daily league is. FIVE screens draw this badge and all five pass the club now: the starter
+   and backup rows here, the team page (core 93_teampage), baseball's pitching staff card (baseball 75_screens) and
+   hockey's rest of the squad (leagues/nhl 97_deepviews). The last two were passing no club at all, so the staff
+   card printed "OUT 31d" where the roster screen beside it said 28 games. Hockey's deep rows cannot show it at all
+   (pickInjuredPos only ever picks a starter, and only soccer and pro football go deeper: 1,367 absence-days over
+   200 hockey steps, every one a starter), so that one is consistency and not a fault anyone could see. The first
+   three went in grep-verified and a run found the fourth at once, which is the whole argument for drawing the badge
+   in a test (test/injury-games.js, group screen). */
 function outFor(n,team){ const g=outGamesIn(n,team);
   if(g!=null)return `${g} ${g===1?"game":"games"}`;
   return LEAGUE.daily?`${n}d`:`${n}w` }
