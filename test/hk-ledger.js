@@ -22,7 +22,10 @@ function pageCheck(L,LS){ const g=L.g, tag=`${A.SEA.year} ${g.away} at ${g.home}
     chk('live: every man listed opens his own page, a goalie a goalie\'s',!!p&&(/against/.test(r.line)===(p.p==='G')),`${tag} ${tm}: ${r.full||r.nm} (${p?p.p:'not on the roster'}) "${r.line}"`) }) }) }
 function feedCheck(L){ const g=L.g, tag=`${A.SEA.year} ${g.away} at ${g.home}`;
   const sur={}; [g.home,g.away].forEach(t=>(A.SEA.roster[t]||[]).forEach(p=>{ if(!p)return; const l=p.n.split(' ').slice(-1)[0]; (sur[l]=sur[l]||new Set()).add(t) }));
-  const first=txt=>{ for(const w of String(txt).split(/[\s,.;:()!?]+/)){ const w2=w.replace(/'s$/,''); if(sur[w2])return sur[w2] } return null };
+  /* round 137: a surname that ends in s takes the apostrophe alone ("Lyons' shot"), so strip either possessive form.
+     Before this line knew that, 14 of 5331 shot lines read as naming the goalie first and the check failed on a
+     correct feed. */
+  const first=txt=>{ for(const w of String(txt).split(/[\s,.;:()!?]+/)){ const w2=w.replace(/['\u2019]s$/,'').replace(/['\u2019]$/,''); if(sur[w2])return sur[w2] } return null };
     L.drives.forEach(d=>{ if(typeof d.seg!=='number')return; let E=null; try{ E=A.hlEvPlan(L,d) }catch(e){} (E&&E.clips||[]).forEach(c=>{ if(!c.text||c.so)return; const S=first(c.text); if(!S||S.size>1)return;
       chk('feed: a shot\'s line names its club\'s man first',S.has(c.tm),`${tag} under ${c.tm}: "${c.text}"`) });
     if(d.seg<12){ let P=null; try{ P=A.HL_SPORT.hpPlan(L,d) }catch(e){} (P&&P.moves||[]).forEach(m2=>{ if(m2.end==='clip')return; const tx=A.HL_SPORT.hpText(P,m2,m2.T.length-1); if(!tx)return;

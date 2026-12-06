@@ -96,6 +96,12 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   only there is no need to build the previous commit and dump it: dump the new build and compare field by field
   against the committed golden's own `result`. Round 137 built the previous commit twice before noticing. Build the
   old commit only for a RAW markup diff, which the golden file does not carry.
+- A free staleness check on the goldens, worth running before trusting any of them: the full record's FIRST season
+  is the same club, seed and walk as the fast record's only season (`CASES[0]`, one season), so every per-field hash
+  of the two has to match. Round 137: six of the seven full records differed from their fast one in `screens` before
+  the dead-names batch, hockey alone agreed, and hockey is the only sport whose full golden then moved 0 seasons. So
+  the 46 moved seasons I attributed to that batch were six stale records catching up, and the batch had in fact
+  moved nothing the walk draws. Compare the two files before reading a re-record as a measurement of your change.
 - A sport's short golden matching says nothing about its full one. Two full goldens were found stale within an hour
   of each other in round 137: baseball's, which the injury change moved while its short career did not, and college
   basketball's, which had been stale since `b1d0147` that morning for a reason nothing to do with the change in hand.
@@ -209,6 +215,13 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   `LEAGUE.outInGames` in the injury test, which reported MATCH on the build it exists to fail. Reading this list is
   not the same as checking against it: before calling a test done, run it on the old build and look at whether the
   group you care about ran at all, not just at the verdict.
+- A test that reads text next to a name goes stale the moment the name becomes a link. Two broke this way in round
+  137, both of them tests that had passed on the same build an hour earlier. Stripping tags with a space leaves two
+  spaces where one was, so `polish.js`'s `/(start over|back up) ([A-Z]...)/` stopped matching and the check it exists
+  for fell from 19 cases to 1 (its floor of 5 is the only reason it failed rather than passing on nothing): collapse
+  `\s+` after stripping tags. And a name finder must strip both possessive forms, not just `'s`: once a surname
+  ending in s took the apostrophe alone, `hk-ledger.js` read "Lyons' shot gloved down by Chisholm" as naming the
+  goalie first and reported 14 of 5331 feed lines under the wrong club on a feed that was right.
 - Do not run a probe, a golden or anything else beside a tier. A tier at four workers and two browsers is already at
   Ian's cap, and the measurement probes I ran next to one made "pro basketball: the win chance follows the score in
   overtime" fail in it; alone on the same build it MATCHes over 900 samples. The tier is cheap to wait for and a

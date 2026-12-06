@@ -819,6 +819,30 @@ unreachable from any live build, so nothing a tester is playing moved.
   - Harness trap: a season loop capped at 80 advances never reaches a pro offseason (pro basketball read 4 names
     where it has 86). `test/deadnames.js` runs to 400 and carries per-sport floors at about three quarters of
     today's counts, so a run that does not reach the screens cannot pass by finding nothing.
+  - The transfer portal's own depth line was the one place `plSafe` printed plain text on a screen it was meant to
+    link, and it was a fault worth having found: `pxPreview` invents a man to fill a hole it leaves in next
+    season's roster (`rep.fillP`), `pxChance` drops those men before it works out a transfer's chance, and
+    `depthWord` did not, so a card read "he'd start over <a man who is on no roster in the save>" beside a chance
+    worked out as though the spot were empty. It drops the same fillers now (not pxChance's own count: that weighs
+    the slot pair `R[e.i]`, `R[BK(e.i)]`, while this reads everyone at the position). 106 of 106 depth names across
+    both colleges, four clubs each and two seeds are links now; the sweep gave 18 and 1 plain before. The check in
+    `polish.js` reads the raw markup as well as the text and requires `class="plink"` on every name the card points
+    at: 19 of 19 fail on the published build. Goldens: `screens` only, cfb 12 of 14 full seasons and the fast one,
+    ncaab 5 and the fast one. Why `deadnames.js` could not see it: that test builds its names from the rosters and
+    the pools (`onRoster`, `inPool`), so a name no roster and no pool carries is invisible to it. It measures men
+    the game knows; a man the screen invents needs a check that reads the screen's own words, which is what the
+    portal check in `polish.js` does.
+  - Two tests broke on this batch, both of them a parser left a round behind by a name becoming a link, and both
+    are in the trap list in `CLAUDE.md` now. `hk-ledger` stripped `'s` only, so the possessive fix of `fe26af6`
+    made "Lyons' shot gloved down by Chisholm" read as naming the goalie first (14 of 5331 lines, on a feed that
+    was right). `polish`'s portal check stripped tags with a space, which leaves two where one was, so its regex
+    stopped matching and the check fell from 19 cases to 1; its floor of five is the only reason it failed rather
+    than passing on nothing.
+  - The goldens' own staleness check, free and worth running first: the full record's first season is the same
+    club, seed and walk as the fast record's only season, so their per-field hashes must match. Six of the seven
+    full records differed in `screens` before this batch (hockey alone agreed, and hockey moved 0 seasons), so the
+    46 seasons the re-record moved were stale records catching up and not this batch's work: every fast fingerprint
+    was unchanged across it. All seven agree on season one now.
   - `test/migrate.js` compares an old fixture build's markup with the current build's for the same save, so it
     needs a normaliser for every deliberate display change. It was failing 2169 of 2253 checks before this batch
     (round 136 moved the keys hint out of the page); with normalisers for the hint, round 137's team ink and these
@@ -836,6 +860,13 @@ unreachable from any live build, so nothing a tester is playing moved.
   one that answers every card with "go"): that game finished 20-0 with 0 calls shown at all, so no drive could carry
   on after a call. A premise the seed did not produce. Rerun alone on the published build as well: the two logs are
   byte-identical, the Clemson line included, so nothing in this round touches it.
+- Fast tier on the last build of the round (`e4a382c`, WORKERS=4 BROWSERS=2, alone): 145 of 151 passed, 4120s. Four
+  failures are the four known ones above, each reread by the line it fails on (two of them showed nothing but ok
+  lines in run-all's six-line tail). The other two were `hk-ledger` and `polish`, both tests a round behind the
+  links, both MATCH after a test-side fix, and one of them turned up the portal fault recorded above. The portal fix
+  landed after this tier, so it is covered by targeted runs (`polish`, `deadnames cfb ncaab`, `bb-portal`,
+  `bb-screens`, `cfb-portal`, `migrate`, `plclick`, `pbp-feed`) and four goldens, not by a tier. `live-stats`,
+  `runplay-sync`, `nba-fo` and the nba/nhl/epl screen tests have not been rerun since the possessive commit.
 - Tier 1, soccer's bye weeks out of order (Muse: "Matchday 7 Bye listed before Matchday 6, Matchday 13 Bye before
   11"). Reproduced word for word. digestBlock numbers a played row with LEAGUE.myGameLabel, which counts the club's
   OWN league games, and numbered a bye row with the week's own label, which counts the league's weeks. Soccer is the

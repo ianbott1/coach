@@ -183,15 +183,25 @@ check('asking about a player says what stands in the way (pro hockey; pro basket
 // Playtest (college basketball, the offseason): the portal card said a transfer "would back up Bergeron", a graduating
 // senior. The depth chart a transfer would join is next season's: no senior, nobody leaving through the portal.
 check('the portal describes next season\'s depth chart (college basketball)',()=>{
-  const api=load('ncaab'), ev=api.ev; let named=0; const bad=[];
+  const api=load('ncaab'), ev=api.ev; let named=0; const bad=[], plain=[];
   for(const team of ['Duke','Gonzaga','Dayton']){ api.newDynasty(team,7,'T'); let n=0; while(api.SEA.phase!=='done'&&n++<600)ev('simAdvance()');
     api.openOffseason(); const R=api.U.roster[api.S.myTeam]||[]; // engine 26: who leaves is the market's (core 92_market), before it the old portal's
     const leave=new Set(ev('pxOn()')?ev('(pxPreview(S.myTeam,S.off.picks).out[S.myTeam]||[]).concat((pxPreview(S.myTeam,S.off.picks).pro[S.myTeam]||[]).map(x=>({n:x.pl.n})))').map(e=>e.n)
       :ev('LEAGUE.offseason.portalPreview(U)').filter(e=>e.from===api.S.myTeam).map(e=>e.n));
-    const sr=new Set(R.filter(p=>p&&p.c>=3).map(p=>p.n)); const h=api.view('team').replace(/<[^>]+>/g,' ').replace(/&#39;|&apos;/g,"'");
+    const sr=new Set(R.filter(p=>p&&p.c>=3).map(p=>p.n));
+    /* round 137: on the raw markup first, because the name a card points at is a link now. Every name it names has
+       to be one: the preview invents a man to fill a hole it leaves, and a card that named him printed plain text
+       that opened no page (1 of 19 names, Gonzaga at seed 7: "he'd start over Ousmane Rigsby", a man on no roster
+       in the save). */
+    const raw=api.view('team'); const rre=/(start over|back up)\s*(<[^>]*>)?/g; let r;
+    while((r=rre.exec(raw))){ if(!/class="plink"/.test(r[2]||''))plain.push(`${team}: "${raw.slice(r.index,r.index+60).replace(/\s+/g,' ')}"`) }
+    /* and then on the text, which needs its whitespace collapsed for the same reason: a stripped tag leaves two
+       spaces where one was, and this regex stopped matching ("start over  Owen Pike"), which took the check from
+       19 cases to 1. */
+    const h=raw.replace(/<[^>]+>/g,' ').replace(/&#39;|&apos;/g,"'").replace(/\s+/g,' ');
     const re=/(?:start over|back up) ([A-Z][^,;·&]*?)(?=[,;·&]|$)/g; let m;
     while((m=re.exec(h))){ const nm=m[1].trim(); if(nm==='nobody')continue; named++; if(sr.has(nm)||leave.has(nm))bad.push(`${team}: "${m[0]}" (${sr.has(nm)?'a graduating senior':'leaving'})`) } }
-  ok(named>5&&!bad.length,`${named} portal cards name the man a transfer would start over or back up, none of them leaving${bad.length?'; '+[...new Set(bad)].slice(0,3).join('; '):''}`);
+  ok(named>5&&!bad.length&&!plain.length,`${named} portal cards name the man a transfer would start over or back up, none of them leaving, every name a link${bad.length?'; '+[...new Set(bad)].slice(0,3).join('; '):''}${plain.length?'; '+plain.length+' not a link: '+plain.slice(0,2).join('; '):''}`);
 });
 
 // Playtest (college basketball): a hired assistant "Trent Tuiasosopo" joined the staff as "Wes Tuiasosopo" (the staff

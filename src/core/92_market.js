@@ -366,7 +366,13 @@ function pxScreenHTML(num){
   const ents=rep.ents.filter(e=>e.from!==t), mineK=new Set((P.offers||[]).map(o=>o[0]));
   h+=`<div class="grouphead">${num+2}. Transfer portal &mdash; window ${esc(M.window)}</div>`;
   h+=`<div class="note">${nOf(rep.n,"player")} would enter this ${esc(M.when)}. Every program with a need and the money bids; each player signs where the deal is best for him: the money against his value, playing time, the program and its season. Nobody gets a first look, and the money is your only limit. An offer is charged only if he signs. <b>Likely</b>: most like him would pick you. <b>A battle</b>: about half. <b>A long shot</b>: most go elsewhere.</div>`;
-  const depthWord=e=>{ const D=(rep.rosters[t]||[]).filter(p=>p&&p.p===e.p&&(p.c||0)<3&&p.n!==e.n).sort((a,b)=>b.r-a.r);
+  /* round 137: the preview invents a man to fill a hole it leaves (rep.fillP) and pxChance drops those men before it
+     works out his chance, so a card could read "he'd start over <an invented man>" beside a chance worked out as
+     though nobody were there, and that name opened no page because the man is in no save (Gonzaga at seed 7:
+     "he'd start over Ousmane Rigsby", who is on no roster in the universe; it reads "Zaire Sosa" now). Drop the same
+     fillers here. This is not pxChance's own count: it weighs the slot pair R[e.i] and R[BK(e.i)], this reads
+     everyone at the position. */
+  const depthWord=e=>{ const F=(rep.fillP&&rep.fillP[t])||[], D=(rep.rosters[t]||[]).filter(p=>p&&p.p===e.p&&(p.c||0)<3&&p.n!==e.n&&F.indexOf(p)<0).sort((a,b)=>b.r-a.r);
     return !D[0]||e.r>D[0].r+1?`he'd start${D[0]?" over "+plSafe(t,D[0].n):""}`:!D[1]||e.r>D[1].r?`he'd back up ${plSafe(t,D[0].n)}`:`he wouldn't make your top two at ${esc(e.p)}` };
   const erow=(e,lvl)=>{ const on=!!lvl, c=pxChance(t,e,lvl||1,P), nxt=PX_LV.find(x=>x[0]>(lvl||0));
     return `<div class="drow dnrow"><div class="fmain"><div class="fname">${plSafe(e.from,e.n)} <span class="dpos">${esc(e.p)}</span></div>

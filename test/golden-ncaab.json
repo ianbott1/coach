@@ -1,5 +1,5 @@
 {
- "fp": "763751fe755c54c1",
+ "fp": "c291bb238777d39e",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -775,6 +775,11 @@
    "fp": "763751fe755c54c1",
    "from": "763751fe755c54c1",
    "note": "round 137: every name on the offseason and season-end screens opens its man, prospects and recruits included (plSafe, findPool), in all seven"
+  },
+  {
+   "fp": "c291bb238777d39e",
+   "from": "763751fe755c54c1",
+   "note": "round 137: the portal card counts the depth he'd join the way the chance beside it does, so it never names a man the preview invented (cfb, ncaab)"
   }
  ],
  "result": {
@@ -789,7 +794,7 @@
     "heis": "f893f22fc4107a7a",
     "history": "71c362e832211997",
     "universe": "9deba7fc13783750",
-    "screens": "5559f26bad895a49"
+    "screens": "1d1522b3fd966b8e"
    },
    {
     "year": 2027,
@@ -801,7 +806,7 @@
     "heis": "2f220416e83d2a43",
     "history": "01c5a87309b19679",
     "universe": "5690b14114059ced",
-    "screens": "9e6b7822bb826014"
+    "screens": "f2e5327353eed607"
    }
   ],
   "Coppin State#2024": [
@@ -827,7 +832,7 @@
     "heis": "4f16265f639e336a",
     "history": "7930dd0ed2723d44",
     "universe": "5d737bb584adcd51",
-    "screens": "678990d8773472b0"
+    "screens": "9a8d0e2d89ba7254"
    }
   ],
   "Gonzaga#777": [
@@ -841,7 +846,7 @@
     "heis": "3bbc2bb7f552d4db",
     "history": "04aec285fd384c1a",
     "universe": "64f2657e996eab16",
-    "screens": "ce95d23cad9c0839"
+    "screens": "a7e58d72bab4cdee"
    },
    {
     "year": 2027,
@@ -853,7 +858,7 @@
     "heis": "37a7a78dbdd72509",
     "history": "3f7443bcadd1b7d3",
     "universe": "95200dfa08ee4da4",
-    "screens": "e473d60d239579ca"
+    "screens": "bf1f2aeac03d558d"
    }
   ],
   "schedules#60": [

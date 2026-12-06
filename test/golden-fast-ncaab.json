@@ -1,5 +1,5 @@
 {
- "fp": "0f6db26631bee6c2",
+ "fp": "47081a56a9890298",
  "log": [
   {
    "fp": "50b6ced4602cd001",
@@ -280,6 +280,11 @@
    "fp": "0f6db26631bee6c2",
    "from": "0f6db26631bee6c2",
    "note": "round 137: every name on the offseason and season-end screens opens its man, prospects and recruits included (plSafe, findPool), in all seven"
+  },
+  {
+   "fp": "47081a56a9890298",
+   "from": "0f6db26631bee6c2",
+   "note": "round 137: the portal card counts the depth he'd join the way the chance beside it does, so it never names a man the preview invented (cfb, ncaab)"
   }
  ],
  "result": {
@@ -294,7 +299,7 @@
     "heis": "f893f22fc4107a7a",
     "history": "71c362e832211997",
     "universe": "9deba7fc13783750",
-    "screens": "5559f26bad895a49"
+    "screens": "1d1522b3fd966b8e"
    }
   ]
  }

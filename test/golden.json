@@ -1,5 +1,5 @@
 {
- "fp": "28351aeca08fc6b9",
+ "fp": "5c8bb6a39c94f8ec",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -814,6 +814,11 @@
    "fp": "28351aeca08fc6b9",
    "from": "28351aeca08fc6b9",
    "note": "round 137: every name on the offseason and season-end screens opens its man, prospects and recruits included (plSafe, findPool), in all seven"
+  },
+  {
+   "fp": "5c8bb6a39c94f8ec",
+   "from": "28351aeca08fc6b9",
+   "note": "round 137: the portal card counts the depth he'd join the way the chance beside it does, so it never names a man the preview invented (cfb, ncaab)"
   }
  ],
  "result": {
@@ -828,7 +833,7 @@
     "heis": "730b5a62dc96c65a",
     "history": "a1d46fd4f4020c9d",
     "universe": "7b49601d19fb48c4",
-    "screens": "2a57d7e7ed3a86f4"
+    "screens": "313bc6b05a165ad7"
    },
    {
     "year": 2027,
@@ -840,7 +845,7 @@
     "heis": "b482aab1ff860d43",
     "history": "f51a4387520f295b",
     "universe": "2028b9aca65389bd",
-    "screens": "510be31ffba34d1b"
+    "screens": "f5119e31396ea97e"
    },
    {
     "year": 2028,
@@ -852,7 +857,7 @@
     "heis": "803c311296cb02c6",
     "history": "353762c72f20f9ea",
     "universe": "3b6132d27b8dc97b",
-    "screens": "f233ada002661598"
+    "screens": "6bb1332733f2411f"
    },
    {
     "year": 2029,
@@ -878,7 +883,7 @@
     "heis": "ade06936a6996af7",
     "history": "a2453733e6b2e25b",
     "universe": "e047343da2ccbc60",
-    "screens": "1e687cdd15d1f44c"
+    "screens": "ec408c2583602740"
    },
    {
     "year": 2027,
@@ -902,7 +907,7 @@
     "heis": "f22b29def195ea31",
     "history": "5c4fd6bf6d6b2462",
     "universe": "b90d4cb879dbe157",
-    "screens": "6b36d323e1d9e26a"
+    "screens": "92f0d54d79511e66"
    },
    {
     "year": 2029,
@@ -914,7 +919,7 @@
     "heis": "bc1a0b51d8d605c7",
     "history": "ec9918e9b453e056",
     "universe": "918931ae4418eba9",
-    "screens": "c630bc0b269d43de"
+    "screens": "faa7f9b149312ee0"
    }
   ],
   "Oregon#777": [
@@ -928,7 +933,7 @@
     "heis": "593ba7a5e634f848",
     "history": "724bb01d10caa918",
     "universe": "7ea514e44f33441e",
-    "screens": "ea705d00ed8dae85"
+    "screens": "5a569b7d0356ee3e"
    },
    {
     "year": 2027,
@@ -940,7 +945,7 @@
     "heis": "4a61dcfff2b532e2",
     "history": "6ea2ea826098a8e3",
     "universe": "0d308baca0a272a7",
-    "screens": "000d660a8c1ff2ec"
+    "screens": "fd697c3fc0551b80"
    },
    {
     "year": 2028,
@@ -952,7 +957,7 @@
     "heis": "de712a481379bdd2",
     "history": "4f11193db588b8c5",
     "universe": "01a460d52ea04117",
-    "screens": "2181ac21a36a8b88"
+    "screens": "b47686d1c9adcae2"
    }
   ],
   "Kent State#31337": [
@@ -966,7 +971,7 @@
     "heis": "ce7c66fb77a43064",
     "history": "bc8267310889f46b",
     "universe": "e1e9dd4642ea95fb",
-    "screens": "0f1436fe10c3a5a0"
+    "screens": "b8e1363d262a95ed"
    },
    {
     "year": 2027,
@@ -978,7 +983,7 @@
     "heis": "d8b6f308e92f57ec",
     "history": "619a29c68bf407cf",
     "universe": "7e83140be583e4a9",
-    "screens": "916569b2aecaef0d"
+    "screens": "a83909556120b52e"
    },
    {
     "year": 2028,
@@ -990,7 +995,7 @@
     "heis": "6913aa2fe68828c5",
     "history": "57ef0abca7293595",
     "universe": "63762fe26bc77483",
-    "screens": "495a98ff30c93f9b"
+    "screens": "a41635745f794bc8"
    }
   ],
   "schedules#60": [
