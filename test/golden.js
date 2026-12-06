@@ -97,9 +97,13 @@ function career(file, team, seed, seasons) {
     // STRIP=at,ar hashes the universe without those keys (to show a change that only adds fields moved nothing else)
     season.universe = h(process.env.STRIP ? JSON.parse(JSON.stringify(api.S.uStart, (k,v) => process.env.STRIP.split(',').includes(k) ? undefined : v)) : api.S.uStart);
     grab();
-    // SCREENS=dir writes each season's screen text, so a screens-only change can be read, not just hashed
+    /* SCREENS=dir writes each season's screen text, so a screens-only change can be read, not just hashed.
+       RAW=1 with it writes the markup instead of the text: the hash is over the markup, so a change that moves it
+       without moving a word (a class, an attribute, an HTML comment, one blank line) shows up as a hash that moved
+       over a text diff of nothing. That cost half an hour in round 137, twice. */
     if (process.env.SCREENS) require('fs').writeFileSync(require('path').join(process.env.SCREENS, `${team}#${seed}-${SEA.year}.txt`),
-      screens.map(x => x.replace(/<[^>]+>/g,' ').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,'\n')).join('\n=====\n'));
+      process.env.RAW ? screens.join('\n=====\n')
+        : screens.map(x => x.replace(/<[^>]+>/g,' ').replace(/[ \t]+/g,' ').replace(/\s*\n\s*/g,'\n')).join('\n=====\n'));
     season.screens = h(screens.splice(0));
     out.push(season);
   }

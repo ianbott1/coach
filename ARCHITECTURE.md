@@ -974,6 +974,25 @@ unreachable from any live build, so nothing a tester is playing moved.
   like 100+ on a 20-point scale. The rating leads now and the arrow sits between the two numbers ("16▲2"), with the
   margin moved from right to left in _head.html. Measured on a man whose attributes moved: 20 of 20 cells led with
   the change before, 20 of 20 lead with the rating now.
+- Tier 2, the in-game stats panel, from Ian's own screenshot of Notre Dame at Wisconsin. Five of his six points,
+  all on one screen (`hlStatRows` in core 97_highlights, each sport's `liveStats`, the live views in
+  `<sport>/75_screens.js`). The layout fault was a flex property on a grid item: `.lstats` is
+  `grid-template-columns:1fr 1fr` and the team table carried `flex-basis:100%`, which a grid item ignores, so the
+  table took one cell and the home side's men went to the row below. `.lsteam.lsfull{grid-column:1/-1}` spans it,
+  and `.lstable` gives the table the page's font with `tabular-nums` so the panel is one type treatment rather than
+  mono beside proportional. The panel moved under the run of play in all five sports with one. Football's lines
+  carry touchdowns, which the ledger already knew (`record()` codes 5 and 6, the touchdown pass and run, counted as
+  a completion and a carry with the score dropped), and the team rows carry turnovers (the drive's own outcome,
+  `d.kind` INT or FUM, over the drives shown), drives, and a possession share by plays run. Not time of possession:
+  the clock is modelled per drive (`fbClock`), so a minutes-and-seconds figure would be invented, and the row says
+  "by plays" to make that plain. Soccer's possession bar is 170x12 against 84x6 with a second bar under it for the
+  last fifteen minutes, from the difference between this stretch's cumulative tally and the one three back
+  (`tellAll`, soccer 50_game). Measured on the rendered page, geometry and computed styles rather than markup
+  (`test/livepanel.js`, six games in a browser, in the fast tier): MATCH here, 30 failed on the published build with
+  every group failing. Two traps paid for twice: an HTML comment in a live view's template, and one blank line left
+  where it had been, each moved every sport's `screens` golden hash while the stripped text diff was empty, because
+  the hash is over markup. `test/golden.js` now takes `RAW=1` beside `SCREENS=dir` to dump the markup instead of the
+  text. All seven fast goldens MATCH once the panel call hangs off the action bar's own line.
 - Tier 1, an absence is counted in the club's own games (Muse: "Injuries are counted in game days. Out 105 more game
   days should be games"). A step is a calendar day in the three daily leagues, so the number an absence carries is
   not a count of games: hockey's regular season is 194 steps and 84 games. An earlier pass built the relabel and

@@ -41,7 +41,10 @@ body{background:var(--ink);color:var(--bone);font-family:var(--body);
 .tab:focus-visible,.pick:focus-visible,.advance:focus-visible{outline:2px solid var(--sodium);
  outline-offset:2px}
 .scstats{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:8px;font-family:var(--mono);font-size:11px;color:var(--muted)}
-.scstats .sct{display:inline-flex;align-items:baseline;gap:6px}.scstats .sct b{color:#E9ECF2;font-weight:600;min-width:1.4em;text-align:center}.scstats .sct i{font-style:normal;letter-spacing:.06em;text-transform:uppercase;font-size:10px}.hero .hhead{font:italic 600 15px/1.3 Georgia,'Times New Roman',serif;color:var(--bone);margin:6px auto 2px;max-width:34em;text-align:center;opacity:.95}.scstats .sctpos i{display:inline-flex;flex-direction:column;align-items:center;gap:3px}.scstats .posbar{display:flex;width:84px;height:6px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18)}.scstats .posbar span{display:block;height:100%}
+.scstats .sct{display:inline-flex;align-items:baseline;gap:6px}.scstats .sct b{color:#E9ECF2;font-weight:600;min-width:1.4em;text-align:center}.scstats .sct i{font-style:normal;letter-spacing:.06em;text-transform:uppercase;font-size:10px}.hero .hhead{font:italic 600 15px/1.3 Georgia,'Times New Roman',serif;color:var(--bone);margin:6px auto 2px;max-width:34em;text-align:center;opacity:.95}.scstats .sctpos i{display:inline-flex;flex-direction:column;align-items:center;gap:3px}.scstats .posbar{display:flex;width:170px;height:12px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+/* round 137 (Ian: "a bigger possession bar ... Football Manager's, which rises and falls through the match"): the
+   match bar is twice the size it was, and the window bar under it is the last fifteen minutes, so it moves. */
+.posbar.win{height:7px;opacity:.85}.sctpos .poswin{font:500 10px/1.4 'Barlow',system-ui,sans-serif;color:var(--muted);letter-spacing:.04em}.scstats .posbar span{display:block;height:100%}
 .actionbar{position:fixed;bottom:0;left:0;right:0;z-index:30;padding:14px 16px 16px;
  background:linear-gradient(180deg,transparent,var(--ink) 14px)}
 /* round 107: the bar's fade and the gaps between its buttons pass a tap through to what shows there (Grokbot: a tap on a
@@ -558,7 +561,16 @@ article.game[data-gamepage]:hover,article.game[data-gamepage]:focus-visible{outl
 .slotbk{top:auto;bottom:12px}
 .attnbtns{display:flex;flex-direction:column;gap:6px}
 /* round 108: the play by play */
-.lstats{margin:4px 16px 10px;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:13px;color:var(--muted)}.lsteam{display:flex;flex-direction:column;gap:3px}.lsteam b{color:var(--bone);font-weight:600;margin-bottom:2px}.lsteam.mine b{color:var(--sodium)}.lsrow i{font-style:normal;color:#E9ECF2}@media(max-width:480px){.lstats{grid-template-columns:1fr}}
+.lstats{margin:4px 16px 10px;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:13px;color:var(--muted)}.lsteam{display:flex;flex-direction:column;gap:3px}
+/* round 137 (Ian: the two sides are not read side by side): the team table spans both columns, so the two squads sit
+   next to each other under it. It carried flex-basis:100% inline, which does nothing in a grid, so it took one cell
+   and pushed the home side's men onto a second row. */
+.lsteam.lsfull{grid-column:1/-1}
+/* and one type treatment across the panel: the table was mono where the lines beside it are not, so the two halves
+   read as two screens. The page's own font, with figures that line up (Ian) */
+.lstable{width:100%;border-collapse:collapse;font:13px/1.5 'Barlow',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.lstable th{font-weight:600;color:var(--bone);padding:0 0 2px}.lstable td{padding:1px 0}
+.lstable th.n,.lstable td.n{text-align:right;padding-left:10px}.lstable td.k{color:var(--muted)}.lsteam b{color:var(--bone);font-weight:600;margin-bottom:2px}.lsteam.mine b{color:var(--sodium)}.lsrow i{font-style:normal;color:#E9ECF2}@media(max-width:480px){.lstats{grid-template-columns:1fr}}
 .pbp{margin:4px 16px 10px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .pbpl{display:flex;gap:10px;padding:6px 10px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.35;color:var(--muted)}
 .pbpl:first-child{border-top:0}.pbpl b{color:var(--bone);font-weight:600}

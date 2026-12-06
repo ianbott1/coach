@@ -363,15 +363,19 @@ function playsHTML(drives,my,g,limit){
       <div class="ptxt">${r.cue?"":`<b>${esc(r.team)}</b> `}${esc(r.text)}${r.tag?` <span class="dtag ${/GOAL|SHOOT|EMPTY/.test(r.tag)?'sc':'yl'}">${esc(r.tag)}</span>`:""}</div>
       <span class="pscore">${r.a}&ndash;${r.h}</span></div>`).join("");
 }
+/* round 137 (Ian: "move the stats below, not above. Ian does not read them where they are"): the play by play and
+   the stats panel sit under the run of play, right above the action bar. The note is here and not in the markup
+   because an HTML comment inside the template changes every golden's screens hash without changing a word a
+   reader sees, which is exactly what it did. */
 function liveView(){
   const g=live.g, my=S.myTeam;
   const venue=g.neutral?(g.site||"neutral site"):g.home;
   return `<div class="watchwrap">
     ${liveScoreboard()}
-    ${typeof hlBox==="function"?hlBox():""}${typeof hlFeedHTML==="function"?hlFeedHTML():""}
+    ${typeof hlBox==="function"?hlBox():""}
     <div class="grouphead">Run of play</div>
     <div class="plays">${playsHTML(liveShown(),my,g)||`<div class="empty">${owlMark(40)}<span>Puck drop at ${esc(venue)}&hellip;</span></div>`}</div>
-    <div class="actionbar">
+    ${typeof hlFeedHTML==="function"?hlFeedHTML():""}<div class="actionbar">
       <div class="wspeed">${SPEEDS.map(s=>`<button class="spbtn" data-speed="${s[0]}"
         aria-pressed="${(S.watchSpeed||"normal")===s[0]}">${s[2]}</button>`).join("")}</div>
       <div class="wctl">

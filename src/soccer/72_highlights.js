@@ -433,7 +433,7 @@ const HL_SPORT=(function(){
   // to the clock (possession from the engine's lean, the read's own figure)
   function spTally(L,upto,d,f){ if(!(upto>=0))upto=(L.drives||[]).length;   /* round 107: a stretch still being played (a partial, not yet among the drives) counts every stretch before it: it read 0-0 for that stretch (measured, 37 times in two soccer matches) */
     const o=[{sh:0,sot:0,corner:0,foul:0,off:0},{sh:0,sot:0,corner:0,foul:0,off:0}], D=(L.drives||[]).filter(x=>x&&typeof x.seg==="number"&&!x.ot);
-    let last=null; D.forEach((x,k)=>{ const di=L.drives.indexOf(x); if(di>=upto)return; last=x; let c=null; try{ c=spCounts(L,x) }catch(e){} if(c)[0,1].forEach(s=>{ o[s].corner+=c[s].corner; o[s].foul+=c[s].foul; o[s].off+=c[s].off }) });
+    let last=null; const shown=[]; D.forEach((x,k)=>{ const di=L.drives.indexOf(x); if(di>=upto)return; last=x; shown.push(x); let c=null; try{ c=spCounts(L,x) }catch(e){} if(c)[0,1].forEach(s=>{ o[s].corner+=c[s].corner; o[s].foul+=c[s].foul; o[s].off+=c[s].off }) });
     if(last&&last.st)[["home",0],["away",1]].forEach(([sd,s])=>{ o[s].sh=last.st[sd][0]; o[s].sot=last.st[sd][1] });
     // engine 44: extra time played keeps its shots on its stretch (d.st), so the strip counts them as the box does
     if(typeof scV44==="function"&&scV44()){ const E=(L.drives||[]).find((x,di)=>x&&x.ot&&x.st&&di<upto); if(E)[["home",0],["away",1]].forEach(([sd,s])=>{ o[s].sh=E.st[sd][0]; o[s].sot=E.st[sd][1] }) }
@@ -443,12 +443,23 @@ const HL_SPORT=(function(){
           if(m.end==="clip"&&m.m.c.kind!=="red"){ /* the shot itself: counted once its clip has played */ } }) }
       const EP=d._ev; if(EP)EP.clips.forEach(c=>{ if(c.kind==="red"||c.f>=f)return; const s=c.home?0:1; o[s].sh++; if(c.kind==="goal"||c.kind==="save")o[s].sot++ }) }
     const ta=last&&last.TA, pH=ta&&ta.home&&ta.away?(50+ta.home.pos/Math.max(1,ta.home.n))/((50+ta.home.pos/Math.max(1,ta.home.n))+(50+ta.away.pos/Math.max(1,ta.away.n))):null;
+    /* round 137 (Ian: "Football Manager's, which rises and falls through the match"): the share over the last three
+       stretches as well as the match's. TA is cumulative (50_game tellAll), so a window is the difference between
+       this stretch's figures and those three back, which is fifteen minutes of play. The same shape as pH above, so
+       the two numbers are comparable; null until there are three stretches to look back over. */
+    const prev=shown.length>3?shown[shown.length-4]:null, tb=prev&&prev.TA;
+    const win=(a,b)=>{ if(!a||!a.home||!a.away)return null; const f=sd=>{ const n=a[sd].n-(b?b[sd].n:0); return n>0?50+(a[sd].pos-(b?b[sd].pos:0))/n:null };
+      const H=f("home"), A=f("away"); return H!=null&&A!=null&&H+A>0?H/(H+A):null };
+    const pW=tb?win(ta,tb):null;
     let kits=null; try{ kits=hlKits(L.g.home,L.g.away).map(k=>k.fill) }catch(e){}
-    return {o,pH,kits} }
+    return {o,pH,pW,kits} }
   function spTallyHTML(T){ const o=T.o, row=(l,a,b)=>`<span class="sct"><b>${a}</b><i>${l}</i><b>${b}</b></span>`;
     /* round 114 (Ian: a possession bar): the share drawn as a bar in the two clubs' colours, home on the left */
     const ph=T.pH!=null?Math.round(T.pH*100):null, K=T.kits||["var(--bone)","var(--muted)"];
-    const pbar=ph!=null?`<span class="sct sctpos"><b>${ph}%</b><i>Possession<span class="posbar"><span style="width:${ph}%;background:${K[0]}"></span><span style="width:${100-ph}%;background:${K[1]}"></span></span></i><b>${100-ph}%</b></span>`:"";
+    // round 137: and the last fifteen minutes under it, which is what makes the bar move through a match
+    const pw=T.pW!=null?Math.round(T.pW*100):null;
+    const wbar=pw!=null?`<span class="posbar win"><span style="width:${pw}%;background:${K[0]}"></span><span style="width:${100-pw}%;background:${K[1]}"></span></span><span class="poswin">Last 15' ${pw}&ndash;${100-pw}</span>`:"";
+    const pbar=ph!=null?`<span class="sct sctpos"><b>${ph}%</b><i>Possession<span class="posbar"><span style="width:${ph}%;background:${K[0]}"></span><span style="width:${100-ph}%;background:${K[1]}"></span></span>${wbar}</i><b>${100-ph}%</b></span>`:"";
     return pbar+row("Shots",o[0].sh,o[1].sh)+row("On target",o[0].sot,o[1].sot)+row("Corners",o[0].corner,o[1].corner)+row("Fouls",o[0].foul,o[1].foul)+row("Offsides",o[0].off,o[1].off) }
   function spText(P,mv,k){ const X=P.XI[mv.side], Xo=P.XI[1-mv.side], t=mv.T[k], a=spWho(X,t.s), nx=mv.T[k+1], b=nx?spWho(X,nx.s):"";
     if(k===mv.T.length-1){ const by=mv.m.by!=null?spWho(Xo,mv.m.by):"";

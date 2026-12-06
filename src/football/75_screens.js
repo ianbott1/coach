@@ -182,6 +182,10 @@ function fbChartLine(g,d){ if(!/^(TD|FG|MISS|INT|FUM)$/.test(d.kind))return driv
   try{ const D=live&&live.drives&&live.drives.indexOf(d)>=0?live.drives:null; if(!D)return driveWord(d); const k=D.indexOf(d);
     const c=fbChartLine.c&&fbChartLine.c.g===g&&fbChartLine.c.n>=k+1?fbChartLine.c:(fbChartLine.c={g:g,n:D.length,R:driveScript(g,D)}); const t=c.R[k]&&c.R[k].text;
     return t?t:driveWord(d) }catch(e){ return driveWord(d) } }
+/* round 137 (Ian: "move the stats below, not above. Ian does not read them where they are"): the play by play and
+   the stats panel sit under the run of play, right above the action bar. The note is here and not in the markup
+   because an HTML comment inside the template changes every golden's screens hash without changing a word a
+   reader sees, which is exactly what it did. */
 function liveView(){
   const g=live.g, my=S.myTeam;
   const shown=liveShown(), last=shown[shown.length-1]||null;   // round 111: the drives the screen has shown
@@ -191,7 +195,7 @@ function liveView(){
     return d.home?100-end:end};
   return `<div class="watchwrap">
     ${liveScoreboard()}
-    ${typeof hlBox==="function"?hlBox():""}${typeof hlFeedHTML==="function"?hlFeedHTML():""}
+    ${typeof hlBox==="function"?hlBox():""}
     ${fieldSVG(g,last?{ball:ballOf(last)}:null,teamColor(g.home),teamColor(g.away),venue)}
     ${typeof HL!=="undefined"&&HL.foot&&HL.footG===g&&!live.done?`<div class="fpos">${esc(HL.foot)}</div>`:last?`<div class="fpos">${esc(last.home?g.home:g.away)} ball &middot; started ${fbYd(last.start)}</div>`
           :`<div class="fpos">Ready for kickoff at ${esc(venue)}</div>`}
@@ -204,7 +208,7 @@ function liveView(){
           <span class="dtag ${d.pts?'sc':''}">${OUT[d.kind]||d.kind}</span></div>
         <span class="pscore">${d.a}&ndash;${d.h}</span></div>`}).join("")
       ||`<div class="empty">${owlMark(40)}<span>Waiting for the opening drive&hellip;</span></div>`}</div>
-    <div class="actionbar">
+    ${typeof hlFeedHTML==="function"?hlFeedHTML():""}<div class="actionbar">
       <div class="wspeed">${SPEEDS.map(s=>`<button class="spbtn" data-speed="${s[0]}"
         aria-pressed="${(S.watchSpeed||"normal")===s[0]}">${s[2]}</button>`).join("")}</div>
       <div class="wctl">
