@@ -794,6 +794,35 @@ unreachable from any live build, so nothing a tester is playing moved.
   coverage (5 of 7 sports reaching the case, 7 the plain tap), still 10 failed on the published build. The method
   that settled it is worth reusing: build the one sport at the commit before the suspect change, keep the other six
   current, and run the test against the mixed dist. One build, one run, and it names the commit.
+- Round 137, no dead names (Grokbot's third goal, Ian's "make teams and players clickable"). How it is built, and
+  the three things that decide whether it is right:
+  - `plSafe(team,name,label)` in `src/core/93_people.js` links a name only when `findPl` can place the man, and
+    returns escaped text otherwise. That is the rule the batch rests on: a link that opens "X isn't on a roster
+    now" is worse than plain text, and that string was a Grokbot report of its own. Pass the team wherever the
+    screen knows it, because `findPl` falls through to a scan of every roster and two men can share a name.
+  - A man with no roster slot is named by his pool, not by a club: `#draft:<pid>` and `#rec:<i>:<j>` ride in the
+    link's team slot (the recruiting key's own `|` would split `data-player`), and `findPool` resolves them. It
+    only READS `U.draftClass` and `rbPool`; it never calls `nflDraftClass`, which caches a class into the universe.
+    A resolver on a render path must not be able to build a draw.
+  - A prospect's page shows the scouted read (`p.sr`, `p.spot`), never `p.r`, and no `attrGridHTML`, because both
+    hand over the rating the draft deliberately hides. The tier checks that: no `rating <n>` and no `attrgrid` on a
+    `#draft:` page, and the scouts' read present.
+  - The view dispatch in `render0` had `inOff ? <offseason> : (... playerSel ? playerView() ...)`, so while the
+    offseason was open a tap set `playerSel` and the screen never changed. Every name linked on those screens was
+    bound and did nothing. It reads `inOff ? (playerSel?playerView():<offseason>)` now. node could not see this:
+    its check asked whether the name was on the page, and the offseason screen carries the name itself, since that
+    is the link. A page's own marker (here `data-plback`) is what a check should ask for, and one real tap in a
+    browser was what found it.
+  - `innerText` is the rendered text, so CSS `text-transform` reaches it: the player page's heading reads back as
+    "NICO NIXON" where the data says "Nico Nixon". `innerHTML` does not. Compare case-insensitively, or read the
+    markup.
+  - Harness trap: a season loop capped at 80 advances never reaches a pro offseason (pro basketball read 4 names
+    where it has 86). `test/deadnames.js` runs to 400 and carries per-sport floors at about three quarters of
+    today's counts, so a run that does not reach the screens cannot pass by finding nothing.
+  - `test/migrate.js` compares an old fixture build's markup with the current build's for the same save, so it
+    needs a normaliser for every deliberate display change. It was failing 2169 of 2253 checks before this batch
+    (round 136 moved the keys hint out of the page); with normalisers for the hint, round 137's team ink and these
+    links it fails 75, all of them features the v1 fixture has no markup for. The fixture wants refreshing.
 - Still measured but not built: the Edmonton billing and the power-rank items (questions 9 and 10), and the injured
   starter (question 12).
 - Fast tier on the overnight build (WORKERS=4 BROWSERS=2): 132 of 137 passed, 3961s. All five failures are the five

@@ -1,5 +1,5 @@
 {
- "fp": "dea43c5e4a77d0fe",
+ "fp": "3f089914e8758a6d",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -825,6 +825,16 @@
    "fp": "dea43c5e4a77d0fe",
    "from": "dea43c5e4a77d0fe",
    "note": "round 137: the games column is headed GP on the roster table and the player page, football names its passing, rushing and receiving columns, a single game is a total not a per-game average in both basketballs, and soccer player page shows the pound"
+  },
+  {
+   "fp": "3f089914e8758a6d",
+   "from": "dea43c5e4a77d0fe",
+   "note": "round 137: every name on the offseason and season-end screens opens its man, prospects and recruits included (plSafe, findPool), in all seven"
+  },
+  {
+   "fp": "3f089914e8758a6d",
+   "from": "3f089914e8758a6d",
+   "note": "round 137: every name on the offseason and season-end screens opens its man, prospects and recruits included (plSafe, findPool), in all seven"
   }
  ],
  "result": {
@@ -839,7 +849,7 @@
     "heis": "062af502c87fd1fb",
     "history": "5b8a0dfcd1f48076",
     "universe": "6ee713ec543aca58",
-    "screens": "01ec38fcc1f08f68"
+    "screens": "12e0db64f1c906e7"
    },
    {
     "year": 2027,
@@ -851,7 +861,7 @@
     "heis": "4b68b067b32bd15a",
     "history": "0f1c46576c70ab94",
     "universe": "37e6e950cea0988c",
-    "screens": "fe239b4a5ec5aaf3"
+    "screens": "2e3c84df45d08834"
    },
    {
     "year": 2028,
@@ -863,7 +873,7 @@
     "heis": "637e14adb6e913d4",
     "history": "5be2d14c1c1a0529",
     "universe": "18ee9e9f03753941",
-    "screens": "064b76a1527d5c53"
+    "screens": "412e11e869e22973"
    },
    {
     "year": 2029,
@@ -875,7 +885,7 @@
     "heis": "f78ba1031a8730f9",
     "history": "7d526f2939320129",
     "universe": "d3b9f764cca69a24",
-    "screens": "693d83aff7d9d6e5"
+    "screens": "278b14612172a41a"
    }
   ],
   "Tennessee#2024": [
@@ -889,7 +899,7 @@
     "heis": "eb6e2a04db4695d4",
     "history": "5236603b8f5e0d8c",
     "universe": "82feb599423eee30",
-    "screens": "5cf7c12397b511a9"
+    "screens": "59ce33bf34123c2c"
    },
    {
     "year": 2027,
@@ -901,7 +911,7 @@
     "heis": "210222b4fb5412cd",
     "history": "f3edc745f2cdc888",
     "universe": "275a644cf8d3e0a2",
-    "screens": "3434bbf77281bf5b"
+    "screens": "7154797cb3404ee3"
    },
    {
     "year": 2028,
@@ -913,7 +923,7 @@
     "heis": "4c3e07c0defb039a",
     "history": "dd6076adea8bb289",
     "universe": "c082e9bd27e51805",
-    "screens": "c520324446824e5b"
+    "screens": "2d7eb57c8c0be655"
    },
    {
     "year": 2029,
@@ -925,7 +935,7 @@
     "heis": "252b0c240c0f5a52",
     "history": "bb387c2d6ee46b31",
     "universe": "33c6a30c000fb370",
-    "screens": "348f966d0b62bff3"
+    "screens": "5539fdc35437fb7c"
    }
   ],
   "Detroit#777": [
@@ -939,7 +949,7 @@
     "heis": "43018e792e496189",
     "history": "9898886c9c82474d",
     "universe": "16e675f70913aed7",
-    "screens": "131a54960ab25606"
+    "screens": "8e1b06f5c0c615bc"
    },
    {
     "year": 2027,
@@ -951,7 +961,7 @@
     "heis": "9957f8cdae2f146f",
     "history": "f9fab70804b7445e",
     "universe": "b95f85e3df5753de",
-    "screens": "9ce3153b1730807f"
+    "screens": "6d2b0297f8ff5c23"
    },
    {
     "year": 2028,
@@ -963,7 +973,7 @@
     "heis": "46a460609139d1d7",
     "history": "dcf66555b50064da",
     "universe": "bf90aac38cea9989",
-    "screens": "68b2e48d90e0d1c5"
+    "screens": "e9762d92b3b2d3bb"
    }
   ],
   "NY Giants#31337": [
@@ -977,7 +987,7 @@
     "heis": "ba5b958c4e361e74",
     "history": "8b479cd457c51935",
     "universe": "91becaafe1e14ea8",
-    "screens": "1cc414c44918d642"
+    "screens": "2a171b672498f1f9"
    },
    {
     "year": 2027,
@@ -989,7 +999,7 @@
     "heis": "ca065e9fa0f7f96b",
     "history": "a2a3c2a42109f679",
     "universe": "1a9fe96506b68ab3",
-    "screens": "621fa268a3415494"
+    "screens": "ab4354bcaf5aadd6"
    },
    {
     "year": 2028,
@@ -1001,7 +1011,7 @@
     "heis": "14c85e37b212a7c3",
     "history": "e2ac8438531c429c",
     "universe": "64166c5605a18672",
-    "screens": "6e1db8953ae6372d"
+    "screens": "191f9d38ebf03824"
    }
   ],
   "schedules#60": [

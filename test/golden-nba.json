@@ -1,5 +1,5 @@
 {
- "fp": "244c95bf56337f19",
+ "fp": "c0bf1d5400c9daa2",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -750,6 +750,16 @@
    "fp": "244c95bf56337f19",
    "from": "244c95bf56337f19",
    "note": "round 137: the games column is headed GP on the roster table and the player page, football names its passing, rushing and receiving columns, a single game is a total not a per-game average in both basketballs, and soccer player page shows the pound"
+  },
+  {
+   "fp": "c0bf1d5400c9daa2",
+   "from": "244c95bf56337f19",
+   "note": "round 137: every name on the offseason and season-end screens opens its man, prospects and recruits included (plSafe, findPool), in all seven"
+  },
+  {
+   "fp": "c0bf1d5400c9daa2",
+   "from": "c0bf1d5400c9daa2",
+   "note": "round 137: every name on the offseason and season-end screens opens its man, prospects and recruits included (plSafe, findPool), in all seven"
   }
  ],
  "result": {
@@ -764,7 +774,7 @@
     "heis": "518d1b18f940a574",
     "history": "60e1b716d1343705",
     "universe": "f509f9ab6bd99ac9",
-    "screens": "e8b74231277a940c"
+    "screens": "5d8e196a16c61ff7"
    },
    {
     "year": 2027,
@@ -776,7 +786,7 @@
     "heis": "7d3b9cad2000ab73",
     "history": "74c5ddacd1bf6296",
     "universe": "947fa9b995754ed2",
-    "screens": "27911147b86082aa"
+    "screens": "423e36355c814dd4"
    }
   ],
   "Detroit#777": [
@@ -790,7 +800,7 @@
     "heis": "607a5b3f4f977d3b",
     "history": "ef9ea743b8f9fa15",
     "universe": "d42346f76feae962",
-    "screens": "3950be3692f3b765"
+    "screens": "443c51fcaa2fe5bc"
    },
    {
     "year": 2027,
@@ -802,7 +812,7 @@
     "heis": "62473e6c8ce221e3",
     "history": "dcbad3bc08f79d54",
     "universe": "4edb9e070f2e8ee6",
-    "screens": "2fea21315ccaccc5"
+    "screens": "c87f0f4c14909787"
    }
   ],
   "schedules#60": [

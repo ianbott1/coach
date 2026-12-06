@@ -1,5 +1,5 @@
 {
- "fp": "384722f4550c8177",
+ "fp": "6960a92a733418d3",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -730,6 +730,16 @@
    "fp": "384722f4550c8177",
    "from": "384722f4550c8177",
    "note": "round 137: the games column is headed GP on the roster table and the player page, football names its passing, rushing and receiving columns, a single game is a total not a per-game average in both basketballs, and soccer player page shows the pound"
+  },
+  {
+   "fp": "6960a92a733418d3",
+   "from": "384722f4550c8177",
+   "note": "round 137: every name on the offseason and season-end screens opens its man, prospects and recruits included (plSafe, findPool), in all seven"
+  },
+  {
+   "fp": "6960a92a733418d3",
+   "from": "6960a92a733418d3",
+   "note": "round 137: every name on the offseason and season-end screens opens its man, prospects and recruits included (plSafe, findPool), in all seven"
   }
  ],
  "result": {
@@ -744,7 +754,7 @@
     "heis": "0f3233f6b5e8b3a3",
     "history": "32d94afa479f4cca",
     "universe": "5afd40f5f372f843",
-    "screens": "1bf81e1b756dd68a"
+    "screens": "4fadc868ea6bb29d"
    },
    {
     "year": 2027,
@@ -756,7 +766,7 @@
     "heis": "58ff0762f8a1b2c5",
     "history": "056cf0aebf3af34a",
     "universe": "16bcf6ea4932f7d0",
-    "screens": "edc798fb416b3f41"
+    "screens": "8f75e35358737d8b"
    }
   ],
   "Wrexham#777": [
@@ -770,7 +780,7 @@
     "heis": "98a67646125722f7",
     "history": "b847a3017c847d45",
     "universe": "bf63a4a8429ffa75",
-    "screens": "b4eea9005f811ac7"
+    "screens": "a24dd9faaad8eff3"
    },
    {
     "year": 2027,
@@ -782,7 +792,7 @@
     "heis": "f86d20a481d32c49",
     "history": "1014fcf052dc3fbe",
     "universe": "de77e6c68f2d2254",
-    "screens": "fca9b4124f6bb820"
+    "screens": "e3f1e01bf5c349f7"
    }
   ],
   "schedules#60": [

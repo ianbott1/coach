@@ -1,5 +1,5 @@
 {
- "fp": "cfea7d755bce2185",
+ "fp": "763751fe755c54c1",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -765,6 +765,16 @@
    "fp": "cfea7d755bce2185",
    "from": "cfea7d755bce2185",
    "note": "round 137: the games column is headed GP on the roster table and the player page, football names its passing, rushing and receiving columns, a single game is a total not a per-game average in both basketballs, and soccer player page shows the pound"
+  },
+  {
+   "fp": "763751fe755c54c1",
+   "from": "cfea7d755bce2185",
+   "note": "round 137: every name on the offseason and season-end screens opens its man, prospects and recruits included (plSafe, findPool), in all seven"
+  },
+  {
+   "fp": "763751fe755c54c1",
+   "from": "763751fe755c54c1",
+   "note": "round 137: every name on the offseason and season-end screens opens its man, prospects and recruits included (plSafe, findPool), in all seven"
   }
  ],
  "result": {
@@ -779,7 +789,7 @@
     "heis": "f893f22fc4107a7a",
     "history": "71c362e832211997",
     "universe": "9deba7fc13783750",
-    "screens": "969ec83616de9a29"
+    "screens": "5559f26bad895a49"
    },
    {
     "year": 2027,
@@ -791,7 +801,7 @@
     "heis": "2f220416e83d2a43",
     "history": "01c5a87309b19679",
     "universe": "5690b14114059ced",
-    "screens": "c41ff794fcd0d8cf"
+    "screens": "9e6b7822bb826014"
    }
   ],
   "Coppin State#2024": [
@@ -805,7 +815,7 @@
     "heis": "749d438ac26015d9",
     "history": "6f85fb2e714d2bd2",
     "universe": "8512c4d628671bc0",
-    "screens": "3874e586a2479a98"
+    "screens": "5cd8d83091a847b4"
    },
    {
     "year": 2027,
@@ -817,7 +827,7 @@
     "heis": "4f16265f639e336a",
     "history": "7930dd0ed2723d44",
     "universe": "5d737bb584adcd51",
-    "screens": "30654a64c826521b"
+    "screens": "678990d8773472b0"
    }
   ],
   "Gonzaga#777": [
@@ -831,7 +841,7 @@
     "heis": "3bbc2bb7f552d4db",
     "history": "04aec285fd384c1a",
     "universe": "64f2657e996eab16",
-    "screens": "5d6554dede31ecf1"
+    "screens": "ce95d23cad9c0839"
    },
    {
     "year": 2027,
@@ -843,7 +853,7 @@
     "heis": "37a7a78dbdd72509",
     "history": "3f7443bcadd1b7d3",
     "universe": "95200dfa08ee4da4",
-    "screens": "16276aa768f53611"
+    "screens": "e473d60d239579ca"
    }
   ],
   "schedules#60": [

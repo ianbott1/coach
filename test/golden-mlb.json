@@ -1,5 +1,5 @@
 {
- "fp": "cc1f87b59c64a3aa",
+ "fp": "80d14b47d1cb58bd",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -455,6 +455,16 @@
    "fp": "cc1f87b59c64a3aa",
    "from": "cc1f87b59c64a3aa",
    "note": "round 137: the games column is headed GP on the roster table and the player page, football names its passing, rushing and receiving columns, a single game is a total not a per-game average in both basketballs, and soccer player page shows the pound"
+  },
+  {
+   "fp": "80d14b47d1cb58bd",
+   "from": "cc1f87b59c64a3aa",
+   "note": "round 137: every name on the offseason and season-end screens opens its man, prospects and recruits included (plSafe, findPool), in all seven"
+  },
+  {
+   "fp": "80d14b47d1cb58bd",
+   "from": "80d14b47d1cb58bd",
+   "note": "round 137: every name on the offseason and season-end screens opens its man, prospects and recruits included (plSafe, findPool), in all seven"
   }
  ],
  "result": {
@@ -469,7 +479,7 @@
     "heis": "6c27f298531415b4",
     "history": "939ea98248785ad7",
     "universe": "f440374f081345d6",
-    "screens": "71c0c09c701c33a2"
+    "screens": "099e35ec5f3c35b1"
    },
    {
     "year": 2027,
@@ -481,7 +491,7 @@
     "heis": "177297313c4a04f7",
     "history": "8917e80ded4f268c",
     "universe": "ad358e5f96824335",
-    "screens": "d070be13e889823c"
+    "screens": "f98134b81503f9c3"
    }
   ],
   "Colorado#777": [
@@ -495,7 +505,7 @@
     "heis": "77d5767c1aa104ee",
     "history": "420ab2961ea0efba",
     "universe": "0f07e436d6df36df",
-    "screens": "a9d89d1ba14c60e2"
+    "screens": "bca7ce24b498fd08"
    },
    {
     "year": 2027,
@@ -507,7 +517,7 @@
     "heis": "5345a41575029350",
     "history": "d89ffa4236aaedad",
     "universe": "250f9d8e12f32401",
-    "screens": "204b370b6ac1f321"
+    "screens": "5455dde0e54e42dc"
    }
   ],
   "schedules#60": [
