@@ -571,6 +571,14 @@ article.game[data-gamepage]:hover,article.game[data-gamepage]:focus-visible{outl
 .lstable{width:100%;border-collapse:collapse;font:13px/1.5 'Barlow',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .lstable th{font-weight:600;color:var(--bone);padding:0 0 2px}.lstable td{padding:1px 0}
 .lstable th.n,.lstable td.n{text-align:right;padding-left:10px}.lstable td.k{color:var(--muted)}.lsteam b{color:var(--bone);font-weight:600;margin-bottom:2px}.lsteam.mine b{color:var(--sodium)}.lsrow i{font-style:normal;color:#E9ECF2}@media(max-width:480px){.lstats{grid-template-columns:1fr}}
+/* round 137 (Ian: "show the full lineup in batting order so on-deck and in-the-hole are readable") */
+.lineup{margin:2px 16px 8px}
+.lurow{display:flex;align-items:baseline;gap:8px;padding:3px 8px;border-radius:4px;font:13px/1.5 var(--body);color:var(--bone)}
+.lurow.at{background:rgba(244,166,58,.12)}
+.lun{min-width:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.luman{font-weight:600}
+.lutag{color:var(--sodium);font:600 10px/1.4 var(--body);letter-spacing:.08em;text-transform:uppercase}
+.luday{margin-left:auto;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 .pbp{margin:4px 16px 10px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .pbpl{display:flex;gap:10px;padding:6px 10px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.35;color:var(--muted)}
 .pbpl:first-child{border-top:0}.pbpl b{color:var(--bone);font-weight:600}

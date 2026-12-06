@@ -179,12 +179,42 @@ function playsHTML(drives,my,g,limit){
    the stats panel sit under the run of play, right above the action bar. The note is here and not in the markup
    because an HTML comment inside the template changes every golden's screens hash without changing a word a
    reader sees, which is exactly what it did. */
+/* round 137 (Ian: "show the full lineup in batting order so on-deck and in-the-hole are readable"). The nine in
+   order, the man at the plate marked, and the two after him. Each slot's man is read off the game's own at-bat log
+   as far as the screen has shown it, so a pinch hitter shows in the slot he took and the list cannot name a man the
+   play log does not; a slot the log has not reached yet falls back to the card the engine wrote for today
+   (bsLineup26, the same inputs the game used). Whose turn it is comes from the last entry shown: the side that was
+   batting, or the other one if that entry made the third out (a caught stealing ends a half inning too, which is
+   why the side is taken from the last entry of any kind and not from the last at-bat). */
+function bsLineupHTML(){ try{
+  const g=live.g, SH=HL_SPORT.bsShownPA(live)||[];
+  const seen={home:{},away:{}}, lastSlot={home:null,away:null}; let last=null;
+  SH.forEach(q=>{ if(!q)return;
+    if(q.t==="pa"&&q.slot!=null){ const sd=q.s===0?"home":"away", sl=((q.slot%9)+9)%9; seen[sd][sl]=q.nm; lastSlot[sd]=sl }
+    if(q.t==="pa"||q.t==="sb"||q.t==="cs")last=q });
+  const was=last?(last.s===0?"home":"away"):"away", side=last&&(last.outs||0)>=3?(was==="home"?"away":"home"):was;
+  const tm=g[side], opp=g[side==="home"?"away":"home"];
+  const at=lastSlot[side]==null?0:(lastSlot[side]+1)%9;
+  const LU=(()=>{ try{ if(typeof bsV26==="function"&&bsV26()){ const K=bsLineup26(tm,SEA.step,opp); if(K&&K.lu)return K.lu } }catch(e){}
+    try{ return lineupOf(tm)||[] }catch(e){ return [] } })();
+  const RW=(()=>{ try{ return HL_SPORT.bsRows(live) }catch(e){ return {} } })();
+  const rows=[]; for(let i=0;i<9;i++){
+    let nm=seen[side][i]||LU[i]||null; if(!nm)try{ nm=bsBatter(tm,i,0) }catch(e){}
+    if(!nm)continue;
+    const r=RW[tm+"|"+nm], day=r&&(r.ab||r.bb)?HL_SPORT.bsBatDay(r):"";
+    const tag=i===at?"At the plate":i===(at+1)%9?"On deck":i===(at+2)%9?"In the hole":"";
+    rows.push(`<div class="lurow${i===at?" at":""}"><span class="lun">${i+1}</span><span class="luman">${esc(surname(nm))}</span>`
+      +(tag?`<span class="lutag">${tag}</span>`:"")+(day?`<span class="luday">${esc(day)}</span>`:"")+`</div>`) }
+  if(rows.length<9)return "";
+  return `<div class="grouphead">Batting order &middot; ${esc(tm)}</div><div class="lineup">${rows.join("")}</div>`;
+}catch(e){ return "" } }
 function liveView(){
   const g=live.g, my=S.myTeam;
   const venue=g.neutral?(g.site||"neutral site"):g.home;
   return `<div class="watchwrap">
     ${liveScoreboard()}
     ${typeof hlBox==="function"?hlBox():""}
+    ${bsLineupHTML()}
     <div class="grouphead">Run of play</div>
     <div class="plays">${playsHTML(liveShown(),my,g)||`<div class="empty">${owlMark(40)}<span>First pitch at ${esc(venue)}&hellip;</span></div>`}</div>
     ${typeof hlFeedHTML==="function"?hlFeedHTML():""}<div class="actionbar">

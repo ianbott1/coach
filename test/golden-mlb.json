@@ -1,5 +1,5 @@
 {
- "fp": "8fa8738497dbbc8d",
+ "fp": "dd7a1e822e8fac21",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -430,6 +430,11 @@
    "fp": "8fa8738497dbbc8d",
    "from": "af0f18961b97163c",
    "note": "round 137: with no games left to count an absence reads days, never game days (Muse)"
+  },
+  {
+   "fp": "dd7a1e822e8fac21",
+   "from": "8fa8738497dbbc8d",
+   "note": "round 137: the batting order above the run of play on baseball's live page. Display only: screens moved on both careers and both seasons, every other field identical (tools dump compared field by field against a build of the branch head)."
   }
  ],
  "result": {
@@ -444,7 +449,7 @@
     "heis": "6c27f298531415b4",
     "history": "939ea98248785ad7",
     "universe": "f440374f081345d6",
-    "screens": "63b92b2ed1ea47ce"
+    "screens": "1f6c481e5aa2c236"
    },
    {
     "year": 2027,
@@ -456,7 +461,7 @@
     "heis": "177297313c4a04f7",
     "history": "8917e80ded4f268c",
     "universe": "ad358e5f96824335",
-    "screens": "1b4a9d9321d1f5af"
+    "screens": "de8bda36b4b9e2e1"
    }
   ],
   "Colorado#777": [
@@ -470,7 +475,7 @@
     "heis": "77d5767c1aa104ee",
     "history": "420ab2961ea0efba",
     "universe": "0f07e436d6df36df",
-    "screens": "0860dbb1c13551b2"
+    "screens": "8756774860eab637"
    },
    {
     "year": 2027,
@@ -482,7 +487,7 @@
     "heis": "5345a41575029350",
     "history": "d89ffa4236aaedad",
     "universe": "250f9d8e12f32401",
-    "screens": "be86b34adf815219"
+    "screens": "2831fa6aaa8cb086"
    }
   ],
   "schedules#60": [

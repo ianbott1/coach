@@ -85,6 +85,13 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   recursively, not `src/core/*.js src/*/*.js`, which misses `src/leagues/`. Beware too that `rosterView` includes
   `staffRolesHTML` and `LEAGUE.reservesHTML`, so a staff row carries `data-feat` and reads as a depth row unless the
   parser skips `data-role`.
+- The `screens` hash is over `app.innerHTML`, so CSS is invisible to it and markup is not. Round 137 spent an hour
+  twice over a blank line and an HTML comment inside a `liveView` template, each of which moved all seven hashes
+  with an empty text diff; the eight CSS rules added to the shared `src/_head.html` in the same piece moved nothing,
+  and the six sports whose source did not change MATCHed on a rebuild. So budget a re-record for anything you put
+  inside the app's own markup, in core above all, and none for a style rule. `RAW=1` on golden.js dumps the markup
+  instead of the stripped text, which is how a markup-only move is read rather than guessed at: the batting order
+  came out as 170 inserted lines and 0 removed, every one the new block.
 - A sport's short golden matching says nothing about its full one. Two full goldens were found stale within an hour
   of each other in round 137: baseball's, which the injury change moved while its short career did not, and college
   basketball's, which had been stale since `b1d0147` that morning for a reason nothing to do with the change in hand.

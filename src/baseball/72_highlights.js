@@ -42,6 +42,36 @@ const HL_SPORT=(function(){
     const E=d.last; if(E&&mode!=="goals"){ const gap=Math.abs(d.sh-d.sa), on=(E.r||[]).filter(Boolean).length; if(all||gap<=1||on+1>=gap)out.push(mk(L,E,d)) }
     return out;
   }
+  /* round 137 (Ian: "always show both the batter's and the pitcher's stats, today's and the season's. In relief
+     alone is not enough"). One tally for the whole screen: the panel (liveStats), the highlight cards and the full
+     match's cards all read bsRows, so no two of them can disagree, and the cards no longer count the log for
+     themselves (they did it twice, by two different rules). Keyed the way the panel keys them: a batter by
+     "<club>|<full name>", a man on the mound by "<club>|P|<name as the log carries it>". It counts the log as far
+     as the screen has shown it, the at-bat in flight included. */
+  /* the at-bats the screen has shown, in order: the drives behind the one playing, then the ones the playback has
+     reached inside it. Everything that reads the game as shown goes through this, so the panel, the cards and the
+     batting order are all looking at the same moment of the game. liveShown() alone drops the whole inning in
+     flight, which would have left the order a full inning behind all the way through it. */
+  function bsShownPA(L){ const out=[];
+    (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>(d.pl||[]).forEach(q=>out.push(q)));
+    const P=L.pb; if(P&&P.d&&!L.done&&Array.isArray(P.d.pl)){ const d=P.d, it=pbItems(d,P.from||0,P.to), el=P.frozen!=null?P.frozen:Date.now()-P.at, T=Math.min(1,el/Math.max(1,P.ms))*it.tot;
+      d.pl.forEach((q,i)=>{ if(i<(P.from||0))out.push(q) }); it.P.forEach(C=>{ if(C.G&&C.at+C.tc+C.G.tEnd<=T)out.push(C.q) }) }
+    return out }
+  function bsRows(L){ const g=L.g, rows={};
+    const add=q=>{ if(!q||q.t!=="pa")return; const tm=q.s===0?g.home:g.away, key=tm+"|"+q.nm, r=rows[key]=rows[key]||{tm,nm:sur(q.nm),ab:0,h:0,hr:0,rbi:0,bb:0,k:0}, o=q.o;
+      if(o==="bb"||o==="hbp")r.bb++; else if(!q.sf)r.ab++; if(o==="s1"||o==="s2"||o==="s3"||o==="hr")r.h++; if(o==="hr")r.hr++; if(o==="k")r.k++; r.rbi+=q.runs||0
+      // round 120 (Ian: "you should also see the pitchers' strikeouts"): the man on the mound, from the same log
+      if(q.p&&q.p!=="bullpen"){ const pt=q.s===0?g.away:g.home, pk=pt+"|P|"+q.p, P=rows[pk]=rows[pk]||{tm:pt,nm:sur(q.p),pit:1,outs:0,k:0,h:0,r:0,bb:0};
+        P.outs+=Math.max(0,(q.outs||0)-(q.out0||0)); if(o==="k")P.k++; if(o==="s1"||o==="s2"||o==="s3"||o==="hr")P.h++; if(o==="bb"||o==="hbp")P.bb++; P.r+=q.runs||0 } };
+    bsShownPA(L).forEach(add);
+    return rows }
+  /* one formatter too, not two: the panel's line and the card's day are the same string for the same man, so the
+     screen cannot say "1 for 3" in one place and "1 for 2" in the other. The empty case differs because the panel
+     drops a man who has not batted and the card has to say something. */
+  const bsBatLine=r=>`${r.h} for ${r.ab}${r.hr?", "+(r.hr>1?r.hr+" HR":"HR"):""}${r.rbi?", "+r.rbi+" RBI":""}${r.bb?", "+r.bb+" BB":""}${r.k?", "+r.k+" K":""}`;
+  const bsPitLine=r=>`${Math.floor(r.outs/3)}.${r.outs%3} IP, ${r.k} K, ${r.h} H, ${r.r} R${r.bb?", "+r.bb+" BB":""}`;
+  const bsBatDay=r=>r&&(r.ab||r.bb)?bsBatLine(r):"first time up";
+  const bsPitDay=r=>r&&(r.outs||r.h||r.bb)?bsPitLine(r):"just in";
   function mk(L,e,d){
     const g=L.g, fieldEv=e.k==="dp"||e.k==="kk"||e.k==="cs", bat=e.k==="end"?e.bat:fieldEv?(e.side==="home"?"away":"home"):e.side, tm=bat==="home"?g.home:g.away, u=e.u||0;
     const kind=e.k==="end"?"end":e.k==="hr"?"hr":e.k==="rbi"&&e.hit===0?"sf":e.k==="rbi"?"hit":e.k;
@@ -54,8 +84,12 @@ const HL_SPORT=(function(){
     // who was on (round 70: the engine now says, by base), and the men at the plate and on the mound for the panels
     const sur=n=>n?String(n).split(" ").slice(-1)[0]:"", on=(e.r||[]).map(sur), fteam=bat==="home"?g.away:g.home;
     const FR=(SEA.roster&&SEA.roster[fteam])||[], pn=e.p==="closer"?(FR[BS_CL]&&FR[BS_CL].n):e.p, pit=pn&&pn!=="bullpen"?bsPlayer(fteam,pn):null, bp=nm?bsPlayer(tm,nm):null, bl=bp&&bp.st2, pl=pit&&pit.st2;
-    const panels={bat:{nm:sur(nm),team:tm,line:bl&&bl.ab?`${(bl.h/bl.ab).toFixed(3).replace(/^0/,"")} \u00b7 ${bl.hr||0} HR \u00b7 ${bl.rbi||0} RBI`:"No at-bats yet this season"},
-      pit:{nm:pit?sur(pit.n):e.p==="bullpen"?"Bullpen":"",team:fteam,line:pl&&pl.ip?(e.p==="closer"?`${pl.sv||0} SV \u00b7 ${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 ${pl.k||0} K`:`${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 ${pl.w||0}-${pl.l||0} \u00b7 ${pl.k||0} K`):pit?"0.00 ERA \u00b7 0-0 \u00b7 0 K":"In relief"}};
+    // round 137: today's line beside the season's, on both men (Ian). day: the game's own log; line: the season.
+    const DAY=(()=>{ try{ return bsRows(L) }catch(er){ return {} } })();
+    const panels={bat:{nm:sur(nm),team:tm,day:bsBatDay(DAY[tm+"|"+nm]),
+        line:bl&&bl.ab?`${(bl.h/bl.ab).toFixed(3).replace(/^0/,"")} \u00b7 ${bl.hr||0} HR \u00b7 ${bl.rbi||0} RBI`:"No at-bats yet this season"},
+      pit:{nm:pit?sur(pit.n):e.p==="bullpen"?"Bullpen":"",team:fteam,day:bsPitDay(DAY[fteam+"|P|"+e.p]),
+        line:pl&&pl.ip?(e.p==="closer"?`${pl.sv||0} SV \u00b7 ${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 ${pl.k||0} K`:`${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 ${pl.w||0}-${pl.l||0} \u00b7 ${pl.k||0} K`):pit?"0.00 ERA \u00b7 0-0 \u00b7 0 K":"In relief"}};
     // round 61: each one its own flight (a high fly or a line drive) and its distance (Instinct). A deep fly that's
     // caught climbs like a home run: you find out at the wall (round 67)
     const arc=hr||kind==="sf"?0.07+r()*0.11:0.03+r()*0.04, ft=hr&&typeof hrFeet==="function"?hrFeet(e):0;
@@ -218,11 +252,15 @@ const HL_SPORT=(function(){
   const sur=n=>n?String(n).split(" ").slice(-1)[0]:"";
   const BOX=[0.473,0.9];   // the right-handed batter's box (the third-base side of the plate)
   let pbKey=""; const BS_VMAX=1.4;
-  function bsCards(x,W,H,bat,pit,ink,dink){ const pw=Math.min(W*0.28,170), fs=Math.max(9,Math.round(pw/12)), ph=fs*3.3, py=H*0.66;
+  /* round 137 (Ian: "always show both the batter's and the pitcher's stats, today's and the season's"). Four lines
+     now: the role, the man, what he has done today (bsRows, the screen's own tally) and his season. The pitcher's
+     day is the one that was missing: his card said "In relief" and nothing else for a man who had got five men out. */
+  function bsCards(x,W,H,bat,pit,ink,dink){ const pw=Math.min(W*0.28,170), fs=Math.max(9,Math.round(pw/12)), ph=fs*4.45, py=H*0.66;
     const card=(l,cap,o,col)=>{ if(!o||!o.nm)return; x.save(); x.fillStyle="rgba(10,12,18,.84)"; hlRound(x,l,py,pw,ph,5); x.fill(); x.fillStyle=col; x.fillRect(l,py,3,ph);
       x.textAlign="left"; x.textBaseline="top"; x.fillStyle="rgba(255,255,255,.55)"; x.font=`600 ${Math.round(fs*0.8)}px 'Barlow Condensed',Impact,sans-serif`; x.fillText(cap,l+9,py+fs*0.35);
       x.fillStyle="#fff"; x.font=`700 ${Math.round(fs*1.15)}px 'Barlow Condensed',Impact,sans-serif`; x.fillText(o.nm,l+9,py+fs*1.15,pw-14);
-      x.fillStyle="rgba(255,226,92,.95)"; x.font=`500 ${Math.round(fs*0.85)}px 'IBM Plex Mono',monospace`; x.fillText(o.line,l+9,py+fs*2.35,pw-14); x.restore() };
+      if(o.day){ x.fillStyle="rgba(255,255,255,.92)"; x.font=`600 ${Math.round(fs*0.85)}px 'Barlow',system-ui,sans-serif`; x.fillText(o.day,l+9,py+fs*2.35,pw-14) }
+      x.fillStyle="rgba(255,226,92,.95)"; x.font=`500 ${Math.round(fs*0.85)}px 'IBM Plex Mono',monospace`; x.fillText(o.line,l+9,py+fs*(o.day?3.4:2.35),pw-14); x.restore() };
     card(8,"AT BAT",bat,ink); card(W-8-pw,"PITCHING",pit,dink) }
   function pbDraw(x,W,H){
     const PB=live.pb, d=PB.d, it=pbItems(d,PB.from||0,PB.to), el=PB.frozen!=null?PB.frozen:Date.now()-PB.at, f=Math.max(0,Math.min(0.9999,el/Math.max(1,PB.ms))), T=f*it.tot;
@@ -318,13 +356,11 @@ const HL_SPORT=(function(){
       if(m.nm)hlDot(x,rx,ry,r,ink,"rgba(0,0,0,.6)","",{num:noOf(m.nm),sub:sur(m.nm)}) });
     /* round 114 (Ian: batter and pitcher cards): in the full match too, while the batter is in the box: his day so far and
        his season, and the pitcher's season. The same cards as the highlights' (bsCards). */
-    if(C.k==="pa"&&q&&batOn&&q.nm&&W>=360){ const HIT={s1:1,s2:1,s3:1,hr:1}, NOAB={bb:1,hbp:1,sf:1,sac:1}; let ab=0,h=0,hr=0,bb=0;
-      const di0=live.drives.indexOf(d), cnt=(dd,upto)=>(dd.pl||[]).forEach((qq,ii)=>{ if(ii>=upto||!qq||qq.t!=="pa"||qq.nm!==q.nm||qq.s!==batS)return; if(!NOAB[qq.o])ab++; if(HIT[qq.o])h++; if(qq.o==="hr")hr++; if(qq.o==="bb"||qq.o==="hbp")bb++ });
-      live.drives.slice(0,di0<0?live.drives.length:di0).forEach(dd=>cnt(dd,1e9)); cnt(d,C.i);
-      const bp=bsPlayer(btm,q.nm), bl=bp&&bp.st2, day=ab||bb?`${h}-for-${ab}${hr?`, ${hr} HR`:""}${bb?`, ${bb} BB`:""} today`:"First time up";
+    if(C.k==="pa"&&q&&batOn&&q.nm&&W>=360){ const RW=(()=>{ try{ return bsRows(live) }catch(er){ return {} } })();
+      const bp=bsPlayer(btm,q.nm), bl=bp&&bp.st2;
       const pp=pn&&pn!=="bullpen"?bsPlayer(ftm,pn):null, pl2=pp&&pp.st2;
-      bsCards(x,W,H,{nm:sur(q.nm),line:day+(bl&&bl.ab?` \u00b7 ${(bl.h/bl.ab).toFixed(3).replace(/^0/,"")}`:"")},
-        {nm:pn==="bullpen"?"Bullpen":sur(pn),line:pl2&&pl2.ip?`${(pl2.er*27/pl2.ip).toFixed(2)} ERA \u00b7 ${pl2.w||0}-${pl2.l||0} \u00b7 ${pl2.k||0} K`:pp?"0.00 ERA \u00b7 0-0 \u00b7 0 K":"In relief"},ink,dink) }
+      bsCards(x,W,H,{nm:sur(q.nm),day:bsBatDay(RW[btm+"|"+q.nm]),line:bl&&bl.ab?`${(bl.h/bl.ab).toFixed(3).replace(/^0/,"")} \u00b7 ${bl.hr||0} HR \u00b7 ${bl.rbi||0} RBI`:"No at-bats yet this season"},
+        {nm:pn==="bullpen"?"Bullpen":sur(pn),day:bsPitDay(RW[ftm+"|P|"+(q.p||"")]),line:pl2&&pl2.ip?`${(pl2.er*27/pl2.ip).toFixed(2)} ERA \u00b7 ${pl2.w||0}-${pl2.l||0} \u00b7 ${pl2.k||0} K`:pp?"0.00 ERA \u00b7 0-0 \u00b7 0 K":"In relief"},ink,dink) }
     if(ball){ const [qx,qy]=Pp(ball[0],ball[1]); hlBall(x,qx,qy,r*0.55,lift*H,null,{ring:"#C8102E"}) }
     // the pitcher's count, as a manager watches it (every pitch he has thrown this game as shown)
     let pcTxt=""; if((typeof ENGINE_V==="undefined"||ENGINE_V>=22)&&pn&&pn!=="bullpen"&&q){ const cnt=(dd,upto)=>{ let k=0; (dd.pl||[]).forEach((qq,ii)=>{ if(ii>=upto||!qq||qq.t!=="pa"||qq.ibb||qq.p!==q.p||qq.s!==batS)return; k+=bsPitches(qq,strHash("bs|"+dd.seg+"|"+ii+"|"+(qq.nm||""))).length }); return k };
@@ -433,17 +469,9 @@ const HL_SPORT=(function(){
   const headClock=c=>c&&c.inn&&c.half?`${c.half} of the ${ordw(c.inn)}`:null;
   /* round 111: live player stats from the log, as far as the screen has shown: each batter's hits and at-bats, homers, runs batted in, walks */
   const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>({nm:r.nm,line:line(r)})).filter(r=>r.line) }); return T };
-  function liveStats(L){ const g=L.g, rows={};
-    const add=q=>{ if(!q||q.t!=="pa")return; const tm=q.s===0?g.home:g.away, key=tm+"|"+q.nm, r=rows[key]=rows[key]||{tm,nm:sur(q.nm),ab:0,h:0,hr:0,rbi:0,bb:0,k:0}, o=q.o;
-      if(o==="bb"||o==="hbp")r.bb++; else if(!q.sf)r.ab++; if(o==="s1"||o==="s2"||o==="s3"||o==="hr")r.h++; if(o==="hr")r.hr++; if(o==="k")r.k++; r.rbi+=q.runs||0
-      // round 120 (Ian: "you should also see the pitchers' strikeouts"): the man on the mound, from the same log
-      if(q.p&&q.p!=="bullpen"){ const pt=q.s===0?g.away:g.home, pk=pt+"|P|"+q.p, P=rows[pk]=rows[pk]||{tm:pt,nm:sur(q.p),pit:1,outs:0,k:0,h:0,r:0,bb:0};
-        P.outs+=Math.max(0,(q.outs||0)-(q.out0||0)); if(o==="k")P.k++; if(o==="s1"||o==="s2"||o==="s3"||o==="hr")P.h++; if(o==="bb"||o==="hbp")P.bb++; P.r+=q.runs||0 } };
-    (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>(d.pl||[]).forEach(add));
-    const P=L.pb; if(P&&P.d&&!L.done&&Array.isArray(P.d.pl)){ const d=P.d, it=pbItems(d,P.from||0,P.to), el=P.frozen!=null?P.frozen:Date.now()-P.at, T=Math.min(1,el/Math.max(1,P.ms))*it.tot;
-      d.pl.forEach((q,i)=>{ if(i<(P.from||0))add(q) }); it.P.forEach(C=>{ if(C.G&&C.at+C.tc+C.G.tEnd<=T)add(C.q) }) }
+  function liveStats(L){ const g=L.g, rows=bsRows(L);
     const TT={}; [g.home,g.away].forEach(tm=>{ const R=Object.values(rows).filter(r=>r.tm===tm&&!r.pit), P=Object.values(rows).filter(r=>r.tm===tm&&r.pit), s=(A,k)=>A.reduce((t,r)=>t+(r[k]||0),0);
       TT[tm]=[["Hits",s(R,"h")],["Home runs",s(R,"hr")],["Walks",s(R,"bb")],["Strikeouts (pitchers)",s(P,"k")]] });   // round 121: team totals
-    const T=lsOut(rows,(a,b)=>(b.pit||0)-(a.pit||0)||(a.pit?b.outs-a.outs:b.h-a.h||b.rbi-a.rbi||b.bb-a.bb),r=>r.pit?`P: ${Math.floor(r.outs/3)}.${r.outs%3} IP, ${r.k} K, ${r.h} H, ${r.r} R${r.bb?", "+r.bb+" BB":""}`:r.ab+r.bb?`${r.h} for ${r.ab}${r.hr?", "+(r.hr>1?r.hr+" HR":"HR"):""}${r.rbi?", "+r.rbi+" RBI":""}${r.bb?", "+r.bb+" BB":""}${r.k?", "+r.k+" K":""}`:""); T.__team=TT; return T }
-  return {liveStats, drawPos:()=>pbDraw.pos||null, reveal:0.72, collapseIdle:true, ambient:true, aspect:0.62, clips, pitch, idle, frame, sound, headClock, playback, allLabel:"Every big hit", fullLabel:"Full game", goalsLabel:"Big home runs", bsPitches, bsCount};
+    const T=lsOut(rows,(a,b)=>(b.pit||0)-(a.pit||0)||(a.pit?b.outs-a.outs:b.h-a.h||b.rbi-a.rbi||b.bb-a.bb),r=>r.pit?"P: "+bsPitLine(r):r.ab+r.bb?bsBatLine(r):""); T.__team=TT; return T }
+  return {liveStats, bsRows, bsShownPA, bsBatDay, drawPos:()=>pbDraw.pos||null, reveal:0.72, collapseIdle:true, ambient:true, aspect:0.62, clips, pitch, idle, frame, sound, headClock, playback, allLabel:"Every big hit", fullLabel:"Full game", goalsLabel:"Big home runs", bsPitches, bsCount};
 })();

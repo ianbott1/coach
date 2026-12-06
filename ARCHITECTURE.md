@@ -1135,6 +1135,39 @@ unreachable from any live build, so nothing a tester is playing moved.
 - `python3 build.py` with no argument builds cfb only, not all seven. CLAUDE.md said otherwise, and a measurement in
   this round ran against a stale page because of it: the page parse-checked and tested clean while answering for the
   old code. CLAUDE.md corrected, with the rule that a build is followed by a check that the page's mtime moved.
+- Baseball's live page, the last of the Tier 2 items (Ian: both men's stats, today's and the season's; the full
+  lineup in batting order). Three things landed and one did not.
+  One tally for the screen. The day was counted three times by three rules: the stats panel had its own walk of the
+  at-bat log, the full match's cards had their own (round 114), and the highlight cards had none and showed the
+  season alone. There is one now, `bsRows`, over `bsShownPA` (the log as far as the screen has shown it: the drives
+  behind the one playing, then the playback's own items inside it), and one formatter for the line, so the panel's
+  line and a card's day are the same string for the same man.
+  Both cards carry today. Four lines each now: the role, the man, the day, the season. The pitcher's day was missing
+  outright, so a reliever who had got five men out read "In relief" and nothing else.
+  The batting order, above the run of play: the nine in order, the man at the plate marked, "On deck" and "In the
+  hole" on the two after him, each man's day beside his name. Each slot's man is read off the game's own at-bat log
+  (`slot`/`nm`), so a pinch hitter shows in the slot he took and the list cannot name a man the play log does not; a
+  slot the game has not reached falls back to the lineup card the engine wrote for the day (`bsLineup26`, the same
+  inputs the game used). First version used `liveShown()` alone, which drops the whole inning in flight and left the
+  order an inning behind for the length of every inning.
+  test/bs-order.js, registered in the fast tier, two games in a browser: nine rows in all 518 looks, numbered 1 to 9,
+  the three marks always in consecutive slots; 1,524 cards drawn with a day line on both men every time and never a
+  word apart from the panel; and the 13 men marked at the plate walked against the game's own log after the game
+  ended, every one of them the very next at-bat that side actually took, none out of order. The published build
+  fails 10 of its 14 checks with the order and plate groups empty-handed (no rows at all) and 762 of 762 cards a
+  game carrying no day. One trap paid for: the log's names come through the page's own `surname()`, which prints
+  "M. Cruz" where two men share a surname, so the test's own split-on-space reported a man who never batted.
+  The photos Ian asked for in the same item are NOT done and were not faked. There are no player images anywhere in
+  this project; a photo here would have to be a generated portrait, which is a different thing, and it is his call.
+  mlb goldens re-recorded, fast (f200bbe8e920f217 to 5d7444336d45215a) and full (8fa8738497dbbc8d to
+  dd7a1e822e8fac21). Display only, proved two ways: the full fingerprint dumped field by field against a build of
+  the branch head moves in `screens` alone on both careers and both seasons (games, post, champion, rec, poll, heis,
+  history, universe identical), and the raw markup diff is 170 inserted lines with 0 removed, every one the new
+  block. The eight CSS rules that went into the shared src/_head.html moved nothing: the `screens` hash is over
+  `app.innerHTML`, so the other six pages MATCHed their fast goldens on a rebuild. Baseball's own targeted tests on
+  this build: bs-players, bs-squad, bs-manager, bs-reliever, bs-pitch, statsum, bs-plays, bs-watch and live-stats
+  all MATCH; boxscores MISMATCHes 2 of 51 and both are the known ones (college basketball's three-point leader on
+  its band edge, soccer's deputy keeper at 0 starts), neither of them baseball.
 
 Round 135 (overnight Dec 2-3, before the testers' build): what a tester would see, and the fast tier's own failures.
 - Pro football's passing on 43: the NFL's volume (two more attempts a game, 0.4 more yards a completion: 33.6 and 10.7 in

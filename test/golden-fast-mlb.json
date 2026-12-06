@@ -1,5 +1,5 @@
 {
- "fp": "f200bbe8e920f217",
+ "fp": "5d7444336d45215a",
  "log": [
   {
    "fp": "7796a9d9893f209f",
@@ -285,6 +285,11 @@
    "fp": "f200bbe8e920f217",
    "from": "d3de5eed6827323e",
    "note": "round 137: a daily league slate draws one dated row for a run of days the club does not play, and names baseball four cleared days the All-Star break; pro basketball stops drawing week-numbered \"No game today\" rows, five of them past its last game. Markup only: of the golden fields only screens differs, and the screen text differs only in those rows (measured against 1fe9a9d, mlb 216 lines, nba 145, nhl 36)."
+  },
+  {
+   "fp": "5d7444336d45215a",
+   "from": "f200bbe8e920f217",
+   "note": "round 137: the batting order above the run of play on baseball's live page (nine rows, at the plate / on deck / in the hole). Display only: the full fingerprint moved in screens alone, games/post/rec/poll/heis/history/universe identical on both careers and both seasons, and the raw markup diff is 170 inserted lines, every one the new block, nothing removed."
   }
  ],
  "result": {
@@ -299,7 +304,7 @@
     "heis": "6c27f298531415b4",
     "history": "939ea98248785ad7",
     "universe": "f440374f081345d6",
-    "screens": "63b92b2ed1ea47ce"
+    "screens": "1f6c481e5aa2c236"
    }
   ]
  }
