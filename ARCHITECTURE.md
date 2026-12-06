@@ -766,6 +766,24 @@ unreachable from any live build, so nothing a tester is playing moved.
   ambiguous, because every such key's step holds that game in SEA.weeks and the lookup reads the weeks entry first.
   The first run of that probe said AMBIGUOUS in pro basketball and hockey, which was the probe forgetting the weeks
   entry, not the game.
+- Tier 3's third batch, the labels (Grokbot's "wrong or misleading labels"): the games column is headed `GP` in both
+  tables that carry it, `rosterStatsHTML`'s "Season stats" (`heads=["Rtg","GP"]`, 99_app.js) and `playerView`'s
+  season-by-season (`heads=["","GP"]`, 93_people.js). Both read "G", and hockey's `STAT_ABBR.goals` is "G" too, so a
+  hockey roster row read "Rtg G G A Pts". Football's `STAT_ABBR` now names its three families (Pass Yds, Pass TD,
+  Rush Yds, Rush TD, Rec Yds, Rec TD): a quarterback's table had two columns headed "Yds" and two headed "TD", which
+  the new test found rather than a tester. Basketball's `statLine` writes one game as a total in words. The player
+  page's salary uses `LEAGUE.draws?"\u00a3":"$"`, the idiom already in `94_staffplan.js:17`.
+  - `test/labels.js`, fast tier: renders the real tables in all seven, reads their heading rows per `<th>` (splitting
+    on spaces instead reported "Pass" as a duplicate column), checks no two columns in either table share a heading,
+    reads the currency off the salary line, and drives `statLine` at one game and at thirty. MATCH here, 23 failed
+    on the published build.
+  - The goldens moved in **college football only**: `screens`, 1 season fast and 14 full, and nothing else, in
+    either of the two passes this batch needed. Only cfb's golden visits a screen that carries a stat table, so the
+    other six games' fourteen hashes are byte-identical even though their roster heading changed. Worth knowing
+    before trusting a golden to catch a table change: it will not, in six of the seven.
+  - Cheaper re-record, used here: `--dump` beside `--write --note`, with the previous goldens copied aside first.
+    One run per file gives both the new per-field result to compare and the record, instead of a compare run and a
+    write run. Fourteen files, two passes, rather than twenty-eight runs.
 - Trap, paid for once: `document.elementFromPoint(x,y)` and a real click at the same pixel do not always agree at a
   button's edge. The round 137 fast tier's only new failure was `call-pixel` on soccer, and the cause was the panel
   commit making soccer's live screen taller, so a remembered control's centre (50, 613) came to rest 0.8px above an
