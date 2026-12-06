@@ -299,7 +299,7 @@ function staffRolesHTML(){
   if(S.off||!SEA||!SEA.roster)return ""; const my=S.myTeam, R=SEA.roster[my]||[], hurt={}; SEA.talent.active(my).forEach(e=>hurt[e.idx]=e);
   const rows=BS_ROLES().map(([i,lab],k)=>{ const p=R[i]; if(!p)return ""; const sel=ROLE_SEL===i, line=p.st2&&p.st2.g?statLine(p.st2.gs?"SP":"CL",p.st2):"";
     return `${k===5?`<div class="fnote" style="margin:10px 0 2px">Bullpen</div>`:""}<div class="prow2${sel?" feat":""}" style="align-items:center">
-      <div class="pmain"><div class="pname"><span style="color:var(--muted);font-size:12px;display:inline-block;min-width:78px">${esc(lab)}</span>${plLink(my,p.n)}${hurt[i]?` <span class="outtag">OUT ${outFor(hurt[i].w)}</span>`:""}</div>
+      <div class="pmain"><div class="pname"><span style="color:var(--muted);font-size:12px;display:inline-block;min-width:78px">${esc(lab)}</span>${plLink(my,p.n)}${hurt[i]?` <span class="outtag">OUT ${outFor(hurt[i].w,my)}</span>`:""}</div>
         <div class="psub">${p.pot>p.r?"ceiling "+p.pot:"at ceiling"}${line?" &middot; "+esc(line):""}</div></div>
       ${i<POS.length&&ROLE_SEL===null?`<button class="promo" data-feat="${i}" aria-pressed="${S.featured===i}">${S.featured===i?"Featured":"Feature"}</button>`:""}
       <button class="promo" data-role="${i}" aria-pressed="${sel}">${sel?"Cancel":ROLE_SEL!==null?"Swap here":"Move"}</button><span class="prate">${p.r}</span></div>` }).join("");

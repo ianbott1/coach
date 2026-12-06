@@ -13,22 +13,28 @@
    Soccer is deliberately NOT counted in games: a cup week is two advances on one step, so an absence there is
    counted in match-parts and "matches" is close to true (284 of 298 exact, against 263 counting games). The two
    football leagues keep weeks, where a step is a week. This test holds all three lines.
+   Six games and not seven: college basketball is left out because nothing here touches it. It has no LEAGUE.daily,
+   so the badge and the roster screen print the raw step count with the league's own word before this change and
+   after it, and its goldens do not move. The tier line says so rather than "all seven", which it said for an
+   afternoon while loading six.
    Groups: games (a man who came back missed exactly the games the screen promised), endless (a spell the fixture
    list runs out under promises the games left in the season, and they are the games he missed), fallback (with no
    games left to count at all, the words are days and never "game days": Muse's own string), panel (the injury
-   report agrees with the roster screen for the same man on the same day), badge (so does the short badge), weeks
+   report agrees with the roster screen for the same man on the same day), badge (so does the short badge), screen
+   (the badge as a real screen draws it, read out of rosterView, the team page and baseball's staff card), weeks
    (pro and college football untouched), digest (a sim digest counts from the day of the injury, not from today),
    matches (soccer untouched), reach (every group had cases). panel is a
    consistency check between two screens and passes on the published build too, where both were wrong together;
-   the groups that carry the fault are games, endless, fallback and badge.
+   the groups that carry the fault are games, endless, fallback, badge and screen.
      node test/injury-games.js          last line: MATCH or MISMATCH
-     DIST=. node test/injury-games.js   the published build: games, endless, fallback and badge fail */
+     DIST=. node test/injury-games.js   the published build: games 47 of 61, endless 21 of 21, fallback 3 of 3,
+                                        badge 71 of 85, screen 7 of 9 and digest empty, so 150 failed */
 const path=require('path'); const {load}=require('./harness.js');
 const DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','dist'));
 const GAMES=[['nhl','hockey-coach-pro.html','Vegas'],['mlb','baseball-coach-pro.html','Seattle'],
   ['nba','basketball-coach-pro.html','Orlando'],['epl','soccer-coach.html','Arsenal'],
   ['nfl','football-coach-pro.html','Denver'],['cfb','football-coach.html','Alabama']];
-const K=['games','endless','fallback','panel','badge','digest','weeks','matches','reach'];
+const K=['games','endless','fallback','panel','badge','screen','digest','weeks','matches','reach'];
 const ran={}, hurt={}; K.forEach(k=>{ran[k]=0;hurt[k]=0});
 let bad=0; const ok=(k,c,m)=>{ran[k]++; if(!c){bad++; hurt[k]++; if(bad<=24)console.log('  FAIL '+m)}};
 /* the badge's number has no space after it ("105d"), so no trailing \s here */
@@ -112,8 +118,9 @@ for(const [id,f,team] of GAMES){
         `${id}: ${r.t} ${r.who} read "out ${r.screen}" where this league should still read "${r.w} ${w}"`);
     }
   });
-  /* the no-count case, built rather than waited for: it turned up once in 61 absences across the three leagues,
-     on a man hurt at the last step of the regular season, and it is the case that still printed Muse's own string.
+  /* the no-count case, built rather than waited for: it turned up once in the 82 absences a 400-advance run saw
+     across the three leagues (61 ran their course, 21 were still out at the end), on a man hurt at the last step of
+     the regular season, and it is the case that still printed Muse's own string.
      What is set here is exactly the state under test, an absence, and the rule is a display rule over SEA.sched
      and SEA.step; nothing about the season that was played is being faked. */
   if(counts){
@@ -126,6 +133,87 @@ for(const [id,f,team] of GAMES){
     ok('badge',/^105d$/.test(String(A.outFor(105,t))),
       `${id}: past the last fixture the badge reads "OUT ${A.outFor(105,t)}"`);
     A.SEA.talent.inj[t]=[];
+  }
+  /* the badge as a real screen draws it, not outFor's return value. Four sites print it: the starter and backup rows
+     of rosterView, the team page's detail rows, and baseball's pitching staff card. When this went in the callers
+     were checked by grep, which is not a measurement, and the grep missed what a run finds at once: the staff card
+     was passing no club at all, so its badge fell through to days while the roster screen beside it counted games.
+     Its own load, because the seat has to be the club with the hurt man and the sweep above has played the season
+     out. Observed like everything else here: read the badge off the markup, then play on one advance at a time and
+     count the club's played games out of SEA.weeks until he is back. */
+  if(counts){
+    const C=load({file:path.join(DIST,f),expose:['S','SEA','LEAGUE','newDynasty','rosterView','teamPageView','tpPick',
+      'staffRolesHTML','POS','BK','BS_ROLES'],settable:['tpPick']});
+    C.newDynasty(team,5,'T');
+    const NP=(C.POS||[]).length;
+    /* baseball's staff card is the site a grep could not check, so in baseball the seat has to be a club with a
+       hurt man in one of the eight pitching jobs, not just any hurt starter */
+    const STAFF=(id==='mlb'&&typeof C.BS_ROLES==='function')?C.BS_ROLES().map(x=>x[0]):null;
+    /* these screens draw one club, the seat's own, and only its starters and their backups carry a badge */
+    const find=()=>{ for(const t of Object.keys(C.SEA.roster||{})){
+        let act=[]; try{ act=(C.SEA.talent.active(t)||[]).filter(e=>e&&e.w&&e.idx<NP*2) }catch(e){ continue }
+        if(STAFF&&!act.some(e=>STAFF.indexOf(e.idx)>=0))continue;
+        if(act.length)return {t:t,act:act} } return null };
+    let pick=null;
+    for(let k=0;k<420&&C.SEA&&C.SEA.phase==='week';k++){ pick=find(); if(pick)break;
+      C.SEA.userTeam=C.S.myTeam; C.SEA.advance() }
+    if(!pick)ok('screen',false,`${id}: no club had a hurt starter or backup in a whole season, so no badge was drawn`);
+    else{
+      C.S.myTeam=pick.t;
+      const badges=[];                                   // [site, slot, what the screen printed]
+      let rv=''; try{ rv=String(C.rosterView()||'') }catch(e){ ok('screen',false,`${id}: rosterView threw ${e.message}`) }
+      /* rosterView includes baseball's staff card, and a staff row carries data-feat too, so without this the staff
+         card's own badge reads as a depth row and the site named in a failure is the wrong one */
+      rv.split('class="prow2').slice(1).forEach(ch=>{
+        const m=/class="outtag">OUT ([^<]+)</.exec(ch); if(!m||/data-role=/.test(ch))return;
+        const sm=/data-feat="(\d+)"/.exec(ch), bm=/data-promo="(\d+)"/.exec(ch);   // starter row, then the backup's
+        const slot=sm?+sm[1]:bm?C.BK(+bm[1]):null;
+        if(slot!=null)badges.push(['depth row',slot,m[1].trim()]) });
+      pick.act.forEach(e=>{ if(e.idx>=NP)return;                      // the team page is opened on a starter's spot
+        C.tpPick=e.idx;
+        let tv=''; try{ tv=String(C.teamPageView()||'') }catch(err){ ok('screen',false,`${id}: teamPageView threw ${err.message}`); return }
+        const rows=tv.split('class="prow2').slice(1);                 // the starter's row, then the man behind him
+        [[0,e.idx],[1,C.BK(e.idx)]].forEach(([j,slot])=>{
+          const m=/class="outtag">OUT ([^<]+)</.exec(rows[j]||''); if(m)badges.push(['team page',slot,m[1].trim()]) }) });
+      C.tpPick=null;
+      if(id==='mlb'&&typeof C.staffRolesHTML==='function'){
+        let sv=''; try{ sv=String(C.staffRolesHTML()||'') }catch(e){}
+        const R=C.SEA.roster[pick.t]||[];
+        sv.split('class="prow2').slice(1).forEach(ch=>{
+          const m=/class="outtag">OUT ([^<]+)</.exec(ch); if(!m)return;
+          const nm=(/data-player="[^"|]*\|([^"]*)"/.exec(ch)||[])[1];
+          const hits=[]; R.forEach((p,i)=>{ if(p&&p.n===nm)hits.push(i) });   // a club can carry two men of one name
+          if(hits.length===1)badges.push(['staff card',hits[0],m[1].trim()]) });
+      }
+      const want={}; pick.act.forEach(e=>{ want[e.idx]={who:e.who||e.k,w:e.w,games:0,advs:0,back:false} });
+      let seen=C.SEA.weeks.length;
+      for(let k=0;k<420&&C.SEA&&C.SEA.phase==='week';k++){
+        C.SEA.userTeam=C.S.myTeam; try{ C.SEA.advance() }catch(e){ break }
+        let g=0; for(let i=seen;i<C.SEA.weeks.length;i++)((C.SEA.weeks[i]||{}).games||[]).forEach(gm=>{
+          if(gm.home===pick.t||gm.away===pick.t)g++ });
+        seen=C.SEA.weeks.length;
+        let allBack=true;
+        Object.keys(want).forEach(s=>{ const r=want[s]; if(r.back)return;
+          r.games+=g; r.advs++;
+          let still=false; try{ still=(C.SEA.talent.active(pick.t)||[]).some(e=>e.idx===+s) }catch(e){}
+          if(still)allBack=false; else r.back=true });
+        if(allBack)break;
+      }
+      badges.forEach(([site,slot,txt])=>{
+        const r=want[slot]; if(!r)return;
+        const n=num(txt), u=unit(txt)||(/^\d+([a-z]+)$/.exec(txt)||[])[1];
+        if(/^(game|games)$/.test(u||''))
+          ok('screen',n===r.games,
+            `${id}: the ${site} drew "OUT ${txt}" on ${pick.t} ${r.who}, who ${r.back?'came back after':'was still out after'} ${r.games} games in ${r.advs} advances`);
+        else
+          /* the badge's other two words are "d" and "w", which are the step itself: in a daily league that is only
+             true where the club has no game left inside the spell at all */
+          ok('screen',/^[dw]$/.test(u||'')&&r.games===0,
+            `${id}: the ${site} drew "OUT ${txt}" on ${pick.t} ${r.who}, who missed ${r.games} games in ${r.advs} advances, so a step count is not what to print`);
+      });
+      console.log(`       screens: seat ${pick.t}, ${badges.length} badges drawn (${badges.map(b=>b[0]).filter((v,i,a)=>a.indexOf(v)===i).join(', ')||'none'})`);
+      if(!badges.length)ok('screen',false,`${id}: ${pick.t} had ${pick.act.length} hurt men among its starters and backups and no screen drew a badge`);
+    }
   }
   /* the sim digest reports an injury from earlier in the block it has just played, and prints the length that
      injury had on the day it happened. So its window starts on that day and not on today's step: counted from

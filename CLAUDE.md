@@ -78,12 +78,22 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   running in each). So an absence's number there is counted in match-parts and not in steps, and any window
   arithmetic done in steps is wrong for soccer alone. This is why soccer says "matches" and is not in
   `LEAGUE.outInGames`, and the afternoon I put it in that list cost a revert.
+- A grep over the call sites is not a run. Round 137's badge fix changed `outFor` to take the club and I checked the
+  callers by grep, which found three of four and could not see that baseball's staff card was passing no club at
+  all, so that one screen printed days where the roster screen beside it counted games. Draw the thing on the real
+  screen in the test and read the string out of the markup: it found the fourth site in a minute. Beware too that
+  `rosterView` includes `staffRolesHTML`, so a staff row carries `data-feat` and reads as a depth row unless the
+  parser skips `data-role`.
+- Two columns measured on runs of different lengths are not a comparison. The published column of the injury table
+  came from a 150-advance run and the fixed column from a longer one, which made its zeros inferred and understated
+  its worst case ("out 81 game days" for 35 against the real "out 97 game days" for 42). Same seed, same length,
+  one run each side, or say in the note that one side is inferred.
 - A group that might not reach its case must FAIL, not pass. Round 137's first bowl-gate had an `else ok(true)` for
   the case it could not construct; it reported MATCH 16 while three of its claims had never run, and the check count
   (`field drawn 2` where three were written) was the only sign. Count the checks per group, print the counts, and
   exit non-zero if a group is empty, the way goals.js and bowl-gate.js do now. And where the case is rare, build it
   rather than wait: pro basketball has three open dates in 82 fixtures, so 60 presses in a shared seat never met the
-  label case it needed (its "0 of 60" read like a pass), and the no-game-count fallback is 1 absence in 61. Both are
+  label case it needed (its "0 of 60" read like a pass), and the no-game-count fallback is 1 absence in the 82 a 400-advance run saw across the three daily leagues. Both are
   constructed now, from the fixture list, and both fail on the published build.
 - A record set after the fact is not the season that was played. The bowl pool is built by `_select` from the real
   record, so a team whose wins are set with `SEA.rec[my]=[6,6]` after selection is in no pool and every assertion

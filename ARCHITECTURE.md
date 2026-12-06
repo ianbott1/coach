@@ -983,15 +983,24 @@ unreachable from any live build, so nothing a tester is playing moved.
   (`tools/measure/injury-observed.js`: read the number off the screen's own markup, then play one advance at a time
   to the end of the regular season and count the games the club really played, from the gains in SEA.weeks). The
   roster screen's number was right for 0 of 19 absences in hockey, 0 of 19 in baseball and 14 of 23 in pro
-  basketball on the published build, and for all of them on this one; worst cases "out 81 game days" on a man who
-  missed 35 games, "out 93 game days" for 79, "out 45 game days" for 37. The short badge (`outFor`) had the same
-  fault and counts games now. The sim digest counts from the day of the injury, since the length it prints was fixed
+  basketball on the published build, and for all of them on this one; both columns one 400-advance run each on the
+  same seed, worst cases "out 97 game days" on a man who missed 42 games, "out 78 game days" for 62, "out 45 game
+  days" for 37, mean overstatement 28.8 steps, 7.3 and 1.1. The first write of this entry had the published column
+  from a 150-advance run and quoted hockey's worst as 81 for 35: a column measured on a shorter run than the one
+  beside it is not a comparison, and the review was right to say so. The short badge (`outFor`) had the same fault
+  and counts games now, on four screens: the starter and backup rows of `rosterView`, the team page and baseball's
+  pitching staff card. The staff card was passing no club at all, so it printed "OUT 31d" where the roster screen
+  beside it said 28 games. It went in grep-verified, which is not a measurement; the test draws the badge on the
+  real screens now and reads it out of the markup (group `screen`: 9 of 9 here, 7 of 9 wrong on the published
+  build, and exactly 1 of 9 with the club taken back out of that one call). The sim digest counts from the day of the injury, since the length it prints was fixed
   on that day; `weekNews` needed nothing, because it only reports an injury logged on the current step.
   Where the fixture list cannot answer, the step count stands with a word that is true of a step. A spell outliving
   the fixture list prints the games it has left in the regular season, and those are the games the man really missed
   (Edmonton, "out 67 games", 67 missed). A spell with no games left to count at all falls back to days: that is 1
-  absence in 61, on a man hurt on the last day, and it printed "out 105 game days", which is Muse's own string, so
-  his figure was real and I twice said it was not. In the playoffs that fallback is what shows, because playoff
+  absence in the 82 that run saw across the three leagues (61 ran their course, 21 were still out when the regular
+  season ended), on a man hurt on the last day, and it printed "out 105 game days", which is Muse's own string, so
+  his figure was real and I twice said it was not. Two men read that string on the published build and the one it
+  survived on is the one with no games left to count. In the playoffs that fallback is what shows, because playoff
   games are not scheduled in advance; that is open and noted in the code.
   Soccer is not in this and the measurement is why: a cup week is two advances on one step (`_adv` plays the league
   round, then the midweek ties, and `talent.advance` runs in each), so an absence there is counted in match-parts,
@@ -999,10 +1008,17 @@ unreachable from any live build, so nothing a tester is playing moved.
   half. The flag was on soccer for one afternoon on an idiom argument and came off on a measurement. The two
   football leagues keep weeks, where a step is a week: 105 of 130 exact, worst 1, the gap being bye weeks.
   `test/injury-games.js` observes all of it and fails on both older builds with every group running: the published
-  build at games 47 of 61, end-of-season spells 21 of 21, fallback 3 of 3, badge 71 of 85; the unfinished first
-  version at digest 7 of 8 and soccer 350 of 355. Goldens: pro basketball and hockey moved, fast and full, screens
-  hashes only, the whole diff being 8 and 12 lines of the fallback word; soccer's MATCH untouched, which is the
-  proof the revert is complete.
+  build at games 47 of 61, end-of-season spells 21 of 21, fallback 3 of 3, badge 71 of 85, drawn badge 7 of 9; the
+  unfinished first version at digest 7 of 8 and soccer 350 of 355. It loads six games and not seven: college
+  basketball has no `LEAGUE.daily`, so nothing here changes a character there, and the tier line says six now
+  instead of "all seven".
+  Goldens: pro basketball, hockey and baseball moved, screens hashes only. Baseball's full golden was not checked
+  when the first three were written, which the review caught; it had moved (`af0f18961b97163c` to
+  `8fa8738497dbbc8d`, one field, `Colorado#777` season 1) and is re-recorded. The full-career screens diff against a
+  build of `50760d3`, one SCREENS directory per league because the file names carry no league: baseball 4 changed
+  lines in 1 of 4 careers, pro basketball 17 across 4, hockey 19 across 3, every one of the 40 an absence's length
+  and nothing else. The "8 and 12 lines" of the first write was the short career alone. Soccer's MATCH untouched,
+  which is the proof the revert is complete.
 - Tier 1, an absence reads the same wherever it is shown. The injury report was the one injury line that printed the
   raw remaining count instead of running it through injSeason, so a sim summary saying "out for the season" sat beside
   "out 73 more game days" on the same page (Muse, round 136). Measured on the round 136 build: a man out past the

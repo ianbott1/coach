@@ -1111,7 +1111,11 @@ function injSeason(w){ if(SEA&&LEAGUE.weeks&&SEA.step>=LEAGUE.weeks)return false
 /* an injury's length on a badge, short (Ian: "Out 10w" in basketball). Round 137: this printed raw steps with the
    word "games" on it in the three daily leagues, which is the round 50 complaint in two characters less: "OUT 45
    games" on a man who misses 37 of them. It counts the club's games now, like every other site, and falls back to
-   days, which a step in a daily league is. Every caller has the club in scope (core 93_teampage, the depth rows). */
+   days, which a step in a daily league is. Four screens draw this badge and all four pass the club now: the starter
+   and backup rows here, the team page (core 93_teampage) and baseball's pitching staff card (baseball 75_screens).
+   That last one was passing no club at all and fell through to days while the roster screen beside it counted games.
+   It went in grep-verified and a run found it at once, which is the whole argument for drawing the badge in a test
+   (test/injury-games.js, group screen). */
 function outFor(n,team){ const g=outGamesIn(n,team);
   if(g!=null)return `${g} ${g===1?"game":"games"}`;
   return LEAGUE.daily?`${n}d`:`${n}w` }
@@ -1125,9 +1129,12 @@ function stepWord(n){ const w=LEAGUE.text.stepWord||(LEAGUE.text.week?"game day"
    off the roster screen's own markup, then plays one advance at a time to the end of the regular season and counts
    the games the club really played before the man came back. Over every club, the number the screen showed was
    right for this many absences, published build then this one:
-     hockey    0 of 19  ->  19 of 19   (worst was "out 81 game days" on a man who missed 35 games)
-     baseball  0 of 19  ->  19 of 19   (worst "out 93 game days" for 79 games)
-     basketball 14 of 23 -> 23 of 23   (worst "out 45 game days" for 37 games)
+     hockey     0 of 19  ->  19 of 19   (published mean 28.8 steps out, worst "out 97 game days" for 42 games)
+     baseball   0 of 19  ->  19 of 19   (published mean 7.3, worst "out 78 game days" for 62 games)
+     basketball 14 of 23 ->  23 of 23   (published mean 1.1, worst "out 45 game days" for 37 games)
+   Both columns are one run each at ADV=400, the same seed, to the end of the regular season: an earlier version of
+   this note had the published column from a shorter run, which made its zeros partly inferred and understated the
+   worst case ("out 81 game days" for 35).
    The two football leagues are left alone on purpose: a step is a week there, so "weeks" is true, and it is the
    unit a football coach thinks in. Their gap is bye weeks alone (105 of 130 exact, worst 1).
    Soccer is NOT in this, and the measurement is why: a cup week is two advances on one step, so an absence there is
@@ -1137,8 +1144,11 @@ function stepWord(n){ const w=LEAGUE.text.stepWord||(LEAGUE.text.week?"game day"
    Where the fixture list cannot answer, the step count stands with a word that is true of a step. Two cases, both
    measured: a spell outliving the fixture list prints the games it has left in the regular season, and that is the
    number of games the man really missed (Edmonton, "out 67 games", 67 missed); a spell with no games left to count
-   at all falls back, which happens once in 61 absences across the three leagues, on a man hurt at the last step,
-   and printed "out 105 game days" (Muse's own string) until the fallback was given "days".
+   at all falls back, which happened once in the 82 absences that run saw across the three leagues (61 ran their
+   course, 21 were still out when the regular season ended), on a man hurt at the last step, and printed "out 105
+   game days" (Muse's own string) until the fallback was given "days". Muse's number is not a coincidence: two men
+   read "out 105 game days" on the published build, and the one with no games left to count is the one it survived
+   on.
    LEAGUE.outInGames is set on the three leagues where the number misleads, so which they are is greppable and not
    inferred from a flag that means something else. */
 /* from: the day the spell is being counted from, today unless a caller says otherwise. The sim digest reports an
