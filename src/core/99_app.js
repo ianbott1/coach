@@ -1658,6 +1658,17 @@ function endSeason(rng,choices,act,seasonTeam){
 /* a rank beside a name: college's poll and soccer's table position mean something; the pro leagues' 1-25 ranking
    didn't (round 67, Ian: "relevant in college football, not in other sports"), so they show records instead */
 function ranksMean(){ return !!LEAGUE.position||LEAGUE.id==="cfb"||LEAGUE.id==="ncaab" }
+/* round 137 (Ian: "the poll should show others receiving votes"). The teams just outside the top 25, in the poll's
+   own order, with their records. There are no ballots in this model: the ranking is a score, not a count of votes,
+   so no vote totals are invented and none are shown. What the line tells you is what a real poll's line tells you,
+   which teams are next. Only the two poll leagues call it; a pro league's tab is a ranking and has no such line. */
+function orvHTML(n){ try{ if(!SEA.poll||typeof SEA.poll.order!=="function")return "";
+  const o=SEA.poll.order(); if(!o||o.length<=RANK_TOP)return "";
+  const next=o.slice(RANK_TOP,RANK_TOP+(n||10)).filter(Boolean); if(!next.length)return "";
+  const rec=t=>{ const r=SEA.rec&&SEA.rec[t]; return r?` <span class="orvr">${r[0]}&ndash;${r[1]}</span>`:"" };
+  return `<div class="grouphead">Others receiving votes</div><div class="orv">`
+    +next.map(t=>`<span class="orvt${t===S.myTeam?" mine":""}" style="--tc:${teamInk(t)}">${esc(t)}${rec(t)}</span>`).join("")
+    +`</div>` }catch(e){ return "" } }
 function rkTag(r){return ranksMean()&&r&&r<=RANK_TOP?`<span class="rk" title="${LEAGUE.position?"Table position":"Ranked No. "+r}">${LEAGUE.position?"":"#"}${r}</span>`:""}   // "#8", so it reads as a ranking, not part of a code
 
 function gameLine(g,mine,step){
@@ -3362,7 +3373,9 @@ function standingsView(){
   const nowRk=reveal==="half"?null:SEA.poll.rankMap();
   let h=`<div class="dateline"><h2>Standings</h2><span>${SEA.year}</span></div>`;
   // round 69: the league's leaders sit beside the table
-  h+=`<div class="subtabs">${[["table","Table"],["leaders","Leaders"]].map(([k,l])=>`<button class="subtab" data-sttab="${k}" aria-pressed="${standTab===k}">${l}</button>`).join("")}</div>`;
+  // round 137 (Ian: "Table should be soccer's word only"): core said Table for every sport. The screen's own heading
+  // has always said Standings; the sub-tab says it too now, and soccer sets tableTab:"Table" for itself.
+  h+=`<div class="subtabs">${[["table",(LEAGUE.ui&&LEAGUE.ui.tableTab)||"Standings"],["leaders","Leaders"]].map(([k,l])=>`<button class="subtab" data-sttab="${k}" aria-pressed="${standTab===k}">${esc(l)}</button>`).join("")}</div>`;
   if(standTab==="leaders")return h+leadersView();
   const mine=CONF[S.myTeam];
   let order=LEAGUE.conf.order.filter(c=>c===mine).concat(LEAGUE.conf.order.filter(c=>c!==mine));

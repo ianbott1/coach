@@ -1,5 +1,5 @@
 {
- "fp": "92b6b985bfd97628",
+ "fp": "f75703af61269b78",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -265,6 +265,11 @@
    "fp": "92b6b985bfd97628",
    "from": "c501449014777cb3",
    "note": "round 137: a played postseason card on the Scores screen carries a game-page key, so the 31 college bowl cards and the 27 pro playoff cards open their own page; screens only, proved field by field against the pre-change build on engines 41 to 44"
+  },
+  {
+   "fp": "f75703af61269b78",
+   "from": "92b6b985bfd97628",
+   "note": "round 137: the standings sub-tab says Standings instead of Table (soccer keeps Table), the two poll screens carry Others receiving votes, and the reserves heading is Bench. Display only: full fingerprints dumped field by field against a build of the branch head move in screens alone, every other field identical in every season of every career; the raw markup diff is appends and the Bench heading, nothing else."
   }
  ],
  "result": {
@@ -279,7 +284,7 @@
     "heis": "062af502c87fd1fb",
     "history": "5b8a0dfcd1f48076",
     "universe": "6ee713ec543aca58",
-    "screens": "a75269db84cda1b8"
+    "screens": "3f603149717571f0"
    }
   ]
  }

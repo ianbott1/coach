@@ -4,7 +4,7 @@
 const SC30_PLACE=(u,k)=>{ const n=SC30_NREF[u]; return POS[u].p==="GK"?(k>=2?"Call-up":k?"Backup":"First choice"):k<n?"Starts (4-2-3-1)":k===n?"First on the bench":"Squad" };
 LEAGUE.reservesHTML=function(my,hurt){
   const R=SEA.roster[my]; if(!scDeepRoster(R)||!scDeep(R))return "";
-  let h=`<div class="grouphead">The rest of the squad</div><div class="note">The formation on the team sheet starts so many from each unit, best first: two or three centre-backs, three midfielders in a 4-2-3-1, two strikers in a 4-4-2. The rest are the bench and the changes. The call-up keepers play only when both ahead of them are hurt.</div>`;
+  let h=`<div class="grouphead">Bench</div><div class="note">The formation on the team sheet starts so many from each unit, best first: two or three centre-backs, three midfielders in a 4-2-3-1, two strikers in a 4-4-2. The rest are the bench and the changes. The call-up keepers play only when both ahead of them are hurt.</div>`;
   h+=POS.map((P,i)=>{ const rows=[2,3].map(k=>{ const j=i+k*POS.length, c=R[j], up=R[j-POS.length]; if(!c)return "";
       return `<div class="prow2 bk"><div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,j)}</span>${plLink(my,c.n)}${natTag(c.n)}${hurt&&hurt[j]?` <span class="outtag">OUT</span>`:""}</div>
         <div class="psub">${esc(SC30_PLACE(i,k))} &middot; age ${c.age} &middot; ${c.pot>c.r?"ceiling "+c.pot:"at ceiling"}${up?` &middot; ${up.r-c.r>0?(up.r-c.r)+" behind "+esc(up.n):up.r===c.r?"even with "+esc(up.n):"ahead of "+esc(up.n)}`:""}</div></div>

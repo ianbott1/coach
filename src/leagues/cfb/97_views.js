@@ -224,7 +224,7 @@ function pollRows(prev,cur){
       <div class="psub">${SEA.rec[S.myTeam][0]}-${SEA.rec[S.myTeam][1]} &middot; outside the top 25</div>
       </div>${mv(S.myTeam)}</div>`;
   }
-  return h;
+  return h+orvHTML();
 }
 
 /* The stakes lines only college football has: the conference title game, the

@@ -1,5 +1,5 @@
 {
- "fp": "54672fc3f07fc7b5",
+ "fp": "b6ffa887568d98d0",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -784,6 +784,11 @@
    "fp": "54672fc3f07fc7b5",
    "from": "c2f4cede4e49f011",
    "note": "round 137: a played postseason card on the Scores screen carries a game-page key, so the 31 college bowl cards and the 27 pro playoff cards open their own page; screens only, proved field by field against the pre-change build on engines 41 to 44"
+  },
+  {
+   "fp": "b6ffa887568d98d0",
+   "from": "54672fc3f07fc7b5",
+   "note": "round 137: the standings sub-tab says Standings instead of Table (soccer keeps Table), the two poll screens carry Others receiving votes, and the reserves heading is Bench. Display only: dumped field by field against a build of the branch head, screens moves and games, post, champion, rec, poll, heis, history and universe are identical in every season of every career."
   }
  ],
  "result": {
@@ -798,7 +803,7 @@
     "heis": "730b5a62dc96c65a",
     "history": "a1d46fd4f4020c9d",
     "universe": "7b49601d19fb48c4",
-    "screens": "8d6d8202ca429459"
+    "screens": "2710b5156c7943c4"
    },
    {
     "year": 2027,
@@ -810,7 +815,7 @@
     "heis": "b482aab1ff860d43",
     "history": "f51a4387520f295b",
     "universe": "2028b9aca65389bd",
-    "screens": "d2e5be64a4b91202"
+    "screens": "25c336ca69b47f8c"
    },
    {
     "year": 2028,
@@ -822,7 +827,7 @@
     "heis": "803c311296cb02c6",
     "history": "353762c72f20f9ea",
     "universe": "3b6132d27b8dc97b",
-    "screens": "1d2dc9380c9b110e"
+    "screens": "6c12514b45a45965"
    },
    {
     "year": 2029,
@@ -834,7 +839,7 @@
     "heis": "a992b32451a9081e",
     "history": "4593fda9eea63d6e",
     "universe": "750142d2de67c77c",
-    "screens": "cecd65e79b7ec098"
+    "screens": "792400e95f904b40"
    }
   ],
   "Rice#2024": [
@@ -848,7 +853,7 @@
     "heis": "ade06936a6996af7",
     "history": "a2453733e6b2e25b",
     "universe": "e047343da2ccbc60",
-    "screens": "461f71c2e016b064"
+    "screens": "216b44fd086f2360"
    },
    {
     "year": 2027,
@@ -860,7 +865,7 @@
     "heis": "da0b229e55561e94",
     "history": "b1c3045d73c16fcd",
     "universe": "c34fea0578716f82",
-    "screens": "aa412a3275b67348"
+    "screens": "4dde21d993faba37"
    },
    {
     "year": 2028,
@@ -872,7 +877,7 @@
     "heis": "f22b29def195ea31",
     "history": "5c4fd6bf6d6b2462",
     "universe": "b90d4cb879dbe157",
-    "screens": "b6ceba17df81441c"
+    "screens": "3fd586c26996749e"
    },
    {
     "year": 2029,
@@ -884,7 +889,7 @@
     "heis": "bc1a0b51d8d605c7",
     "history": "ec9918e9b453e056",
     "universe": "918931ae4418eba9",
-    "screens": "774f9e9ba3fb27d2"
+    "screens": "02021b01149c13aa"
    }
   ],
   "Oregon#777": [
@@ -898,7 +903,7 @@
     "heis": "593ba7a5e634f848",
     "history": "724bb01d10caa918",
     "universe": "7ea514e44f33441e",
-    "screens": "a7b458a9a28f8bb6"
+    "screens": "147fe81f1d5afcd3"
    },
    {
     "year": 2027,
@@ -910,7 +915,7 @@
     "heis": "4a61dcfff2b532e2",
     "history": "6ea2ea826098a8e3",
     "universe": "0d308baca0a272a7",
-    "screens": "2e70e39e596a8856"
+    "screens": "38330a3192b424ea"
    },
    {
     "year": 2028,
@@ -922,7 +927,7 @@
     "heis": "de712a481379bdd2",
     "history": "4f11193db588b8c5",
     "universe": "01a460d52ea04117",
-    "screens": "806dbad75cce06ed"
+    "screens": "5fe2c1cb15c00729"
    }
   ],
   "Kent State#31337": [
@@ -936,7 +941,7 @@
     "heis": "ce7c66fb77a43064",
     "history": "bc8267310889f46b",
     "universe": "e1e9dd4642ea95fb",
-    "screens": "264d4e5d3406ac95"
+    "screens": "ee6bb5437b8162b5"
    },
    {
     "year": 2027,
@@ -948,7 +953,7 @@
     "heis": "d8b6f308e92f57ec",
     "history": "619a29c68bf407cf",
     "universe": "7e83140be583e4a9",
-    "screens": "4632c7812fb253a8"
+    "screens": "97c2bd50b85c39e1"
    },
    {
     "year": 2028,
@@ -960,7 +965,7 @@
     "heis": "6913aa2fe68828c5",
     "history": "57ef0abca7293595",
     "universe": "63762fe26bc77483",
-    "screens": "bd0fc8e57e68b38b"
+    "screens": "9ba779a1447ed0d2"
    }
   ],
   "schedules#60": [

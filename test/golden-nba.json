@@ -1,5 +1,5 @@
 {
- "fp": "bcc66a7a783a473a",
+ "fp": "15128e5bb80d2d84",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -730,6 +730,11 @@
    "fp": "bcc66a7a783a473a",
    "from": "99b20d9d9d4b0c15",
    "note": "round 137: with no games left to count an absence reads days, never game days (Muse)"
+  },
+  {
+   "fp": "15128e5bb80d2d84",
+   "from": "bcc66a7a783a473a",
+   "note": "round 137: the standings sub-tab says Standings instead of Table (soccer keeps Table), the two poll screens carry Others receiving votes, and the reserves heading is Bench. Display only: dumped field by field against a build of the branch head, screens moves and games, post, champion, rec, poll, heis, history and universe are identical in every season of every career."
   }
  ],
  "result": {
@@ -744,7 +749,7 @@
     "heis": "518d1b18f940a574",
     "history": "60e1b716d1343705",
     "universe": "f509f9ab6bd99ac9",
-    "screens": "4c6d031116da0679"
+    "screens": "382a3bbd98c54ab4"
    },
    {
     "year": 2027,
@@ -756,7 +761,7 @@
     "heis": "7d3b9cad2000ab73",
     "history": "74c5ddacd1bf6296",
     "universe": "947fa9b995754ed2",
-    "screens": "9fdbbfa6bd7caacf"
+    "screens": "6f9b4001bbbf1679"
    }
   ],
   "Detroit#777": [
@@ -770,7 +775,7 @@
     "heis": "607a5b3f4f977d3b",
     "history": "ef9ea743b8f9fa15",
     "universe": "d42346f76feae962",
-    "screens": "32da3cdf74723295"
+    "screens": "65992aef2570de91"
    },
    {
     "year": 2027,
@@ -782,7 +787,7 @@
     "heis": "62473e6c8ce221e3",
     "history": "dcbad3bc08f79d54",
     "universe": "4edb9e070f2e8ee6",
-    "screens": "fd01d03da0cc8890"
+    "screens": "2d695071636bfda4"
    }
   ],
   "schedules#60": [

@@ -161,7 +161,7 @@ for(const [id,f,team] of GAMES){
        without the data-role test it reads as a depth row and a failure names the wrong screen. The slot comes off
        the row's own button: data-feat and data-role are the slot itself, data-promo is the man ahead of him. */
     const readRoster=()=>{ let h=''; try{ h=String(C.rosterView()||'') }catch(e){ return [] }
-      const cut=h.indexOf('The rest of the squad'), out=[];
+      const cut=h.indexOf('<div class="grouphead">Bench</div>'), out=[];   // round 137: the heading was "The rest of the squad" (Ian: no "rest of X" in any sport)
       [[h.slice(0,cut<0?h.length:cut),false],[cut<0?'':h.slice(cut),true]].forEach(([part,deep])=>{
         part.split('class="prow2').slice(1).forEach(ch=>{
           const m=/class="outtag">OUT ([^<]+)</.exec(ch); if(!m)return;

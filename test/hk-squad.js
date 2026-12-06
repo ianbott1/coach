@@ -36,7 +36,7 @@ ok(!a.c.none,'every man has a country'); ok(sh('CAN')>0.34&&sh('CAN')<0.50,'Cana
 ok(sh('SWE')>0.05&&sh('SWE')<0.15,'Sweden about 10% ('+Math.round(sh('SWE')*100)+'%)'); ok((a.c.RUS||0)+(a.c.FIN||0)+(a.c.CZE||0)>a.n*0.08,'Russia, Finland and Czechia between them');
 g.ev(`view="team"; render();`);
 const page=g.ev(`rosterView()`);
-ok(/class="nattag"/.test(page),'the country code on the roster page'); ok(/The rest of the squad/.test(page)&&/Fourth line/.test(page)&&/Third pair/.test(page),'the roster page shows the rest of the squad');
+ok(/class="nattag"/.test(page),'the country code on the roster page'); ok(/class="grouphead">Bench</.test(page)&&/Fourth line/.test(page)&&/Third pair/.test(page),'the roster page shows the rest of the squad');
 ok(/Line 4 \(/.test(page)&&/Pair 3 \(/.test(page),'the lines view shows four lines and three pairs');
 g.ev(SIM);
 const s=JSON.parse(g.ev(`JSON.stringify((()=>{ const by={0:0,1:0,2:0,3:0}, gp={0:0,1:0,2:0,3:0}, dpair3=[0,0];

@@ -1,5 +1,5 @@
 {
- "fp": "da19aadd502e5b40",
+ "fp": "f966c034fe52f48f",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -795,6 +795,11 @@
    "fp": "da19aadd502e5b40",
    "from": "547f89fa4f69000d",
    "note": "round 137: with no games left to count an absence reads days, never game days (Muse)"
+  },
+  {
+   "fp": "f966c034fe52f48f",
+   "from": "da19aadd502e5b40",
+   "note": "round 137: the standings sub-tab says Standings instead of Table (soccer keeps Table), the two poll screens carry Others receiving votes, and the reserves heading is Bench. Display only: dumped field by field against a build of the branch head, screens moves and games, post, champion, rec, poll, heis, history and universe are identical in every season of every career."
   }
  ],
  "result": {
@@ -809,7 +814,7 @@
     "heis": "3dc0750b4ab31def",
     "history": "ee8938dd59e441d6",
     "universe": "24c3a683c84cad22",
-    "screens": "7fdbaa2a8ce51882"
+    "screens": "02b8cf21834afbbc"
    },
    {
     "year": 2027,
@@ -821,7 +826,7 @@
     "heis": "cd839f7b90beb34b",
     "history": "b237279241f7204c",
     "universe": "ba7617a3546f7f06",
-    "screens": "be0ba81d9e088b66"
+    "screens": "59dde43842b833ec"
    }
   ],
   "Edmonton#777": [
@@ -835,7 +840,7 @@
     "heis": "472f75d66a9679ae",
     "history": "0cf8089053bee851",
     "universe": "a6d630074a12ddd2",
-    "screens": "7f72e1ef1d190009"
+    "screens": "09cddd3ead5d8fbd"
    },
    {
     "year": 2027,
@@ -847,7 +852,7 @@
     "heis": "04629d5023b75736",
     "history": "7c9783bf31975ce7",
     "universe": "7f435ddcb2cdca2b",
-    "screens": "19f46e11a0352217"
+    "screens": "5af46ec1af0a2532"
    }
   ],
   "schedules#60": [

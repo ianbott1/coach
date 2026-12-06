@@ -3,7 +3,7 @@
 LEAGUE.reservesHTML=function(my,hurt){
   const R=SEA.roster[my]; if(!R||R.length<3*POS.length||!bbDeep(R))return "";
   const CL=LEAGUE.classes||["Fr","So","Jr","Sr"];
-  let h=`<div class="grouphead">The end of the bench</div><div class="note">A few minutes a night, more when the game's decided, and the backup's minutes when a man ahead of him is hurt. Move one up and he joins the rotation.</div>`;
+  let h=`<div class="grouphead">Bench</div><div class="note">A few minutes a night, more when the game's decided, and the backup's minutes when a man ahead of him is hurt. Move one up and he joins the rotation.</div>`;
   h+=POS.map((P,i)=>{ const j=i+2*POS.length, c=R[j], b=R[BK(i)]; if(!c)return "";
     return `<div class="depth"><div class="dpos">${esc(P.p)}</div><div class="dbody"><div class="prow2 bk">
       <div class="pmain"><div class="pname sm">${plLink(my,c.n)}${natTag(c.n)}${hurt&&hurt[j]?` <span class="outtag">OUT</span>`:""}</div>

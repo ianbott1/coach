@@ -32,7 +32,7 @@ const SUMMER=`(()=>{ openOffseason(); for(let c=0;c<8&&S.off;c++){ if(S.off.act&
   if(lg==='nba')ok(sh('USA')>0.66&&sh('USA')<0.82,'about three in four American ('+Math.round(sh('USA')*100)+'%)'); else ok(sh('USA')>0.76&&sh('USA')<0.90,'about five in six American ('+Math.round(sh('USA')*100)+'%)');
   ok(sh('CAN')>0.01,'Canadians'); ok(Object.keys(a.c).length>=10,'ten or more countries ('+Object.keys(a.c).length+')');
   g.ev(`view="team"; render();`); const page=g.ev(`rosterView()`);
-  ok(/class="nattag"/.test(page),'the country code on the roster page'); ok(/The end of the bench|The rest of the fifteen/.test(page)&&/data-promo="5"/.test(page),'the roster page shows the end of the bench with Move up');
+  ok(/class="nattag"/.test(page),'the country code on the roster page'); ok(/class="grouphead">Bench</.test(page)&&/data-promo="5"/.test(page),'the roster page shows the end of the bench with Move up');
   g.ev(SIM);
   const s=JSON.parse(g.ev(`JSON.stringify((()=>{ const m=[0,0,0], p=[0,0,0], gp=[0,0,0]; NAMES.forEach(t=>SEA.roster[t].forEach((q,j)=>{ if(!q||!q.st2)return; const k=Math.floor(j/POS.length); m[k]+=q.st2.min||0; p[k]+=q.st2.pts||0; gp[k]+=q.st2.g||0 })); return {m,p,gp} })())`));
   const T=s.m[0]+s.m[1]+s.m[2]; console.log('  a season, minutes by place:',s.m.map(x=>(x/T).toFixed(3)).join(' '),'points',s.p.join(' '));

@@ -38,7 +38,7 @@ ok(pl>0.30&&pl<0.52,'the Premier League about a third to a half English ('+Math.
 ok(Object.keys(a.by.PL).filter(k=>k!=="n"&&k!=="ENG").length>=12,'the Premier League draws from a dozen countries and more');
 g.ev(`view="team"; render();`);
 const page=g.ev(`rosterView()`);
-ok(/class="nattag"/.test(page),'the country code on the roster page'); ok(/The rest of the squad/.test(page)&&/Call-up/.test(page),'the roster page shows the rest of the squad');
+ok(/class="nattag"/.test(page),'the country code on the roster page'); ok(/class="grouphead">Bench</.test(page)&&/Call-up/.test(page),'the roster page shows the rest of the squad');
 // the team sheet: the shape's eleven by name
 const sh=JSON.parse(g.ev(`JSON.stringify((()=>{ const out={}; FM_KEYS.forEach(fm=>{ S.xiFm={Brighton:[[0,fm]]}; const n=scNext("Brighton"); const Q=scSheet(SEA,"Brighton",n.opp,n.step,n.half); out[fm]={v:Q.v,fm:Q.fm,on:Q.u.map(q=>q.on.length),tot:Q.u.reduce((t,q)=>t+q.on.length,0)} }); delete S.xiFm; return out })())`));
 console.log('sheets:',JSON.stringify(sh));
@@ -62,7 +62,7 @@ ok(s.byK[2][0]>0&&s.byK[3][0]>0&&s.byK[2][1]>0,'the third and fourth men get gam
 ok(s.byK[1][2]>0&&s.byK[2][2]>0,'goals from the second and third men in their units');
 // every goal in a game goes to a man on the pitch then
 g.ev(`view="team"; render();`);
-ok(/The rest of the squad/.test(g.ev(`rosterView()`)),'the rest of the squad after a season');
+ok(/class="grouphead">Bench</.test(g.ev(`rosterView()`)),'the bench after a season');
 // ---- an old career
 if(fs.existsSync(oldF)){
   const o=load(oldF);

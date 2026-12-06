@@ -1169,6 +1169,29 @@ unreachable from any live build, so nothing a tester is playing moved.
   all MATCH; boxscores MISMATCHes 2 of 51 and both are the known ones (college basketball's three-point leader on
   its band edge, soccer's deputy keeper at 0 starts), neither of them baseball.
 
+- Tier 3, first batch: three wording and display items, done as one piece because all three move goldens.
+  The standings sub-tab said "Table" in every sport, from core, while the screen's own heading said "Standings".
+  The label comes from the league now (`LEAGUE.ui.tableTab`, default Standings) and soccer sets Table for itself.
+  Others receiving votes, on the two poll screens: the teams just outside the top 25, in the poll's own order, with
+  their records and in their club colours (core `orvHTML`, called by cfb's and ncaab's `pollRows`). There are no
+  ballots in this model, so no vote totals are invented and none are shown; the pro leagues' tab is a ranking, not
+  a poll, and gets no such line.
+  The reserves heading is "Bench" in all six sports that have one (pro basketball's "The rest of the fifteen",
+  college basketball's "The end of the bench", and "The rest of the squad" in pro football, college football,
+  hockey and soccer). The string lives in each league's own 97_deepviews.js, pro basketball's in 27_fo_views.js,
+  which is why a grep of the built page for Ian's exact phrase had missed it. Four tests read that heading
+  (fb-squad, hk-squad, sc-squad, bb-squad) and one parses the roster markup by splitting on it (injury-games);
+  all five updated and rerun, all MATCH.
+  Goldens: six fast and six full re-recorded, soccer's two untouched and both still MATCH (its sub-tab keeps Table
+  and its Bench heading is not in any captured screen, which the full check had to prove separately because a
+  short golden says nothing about a long one). Display only, proved field by field against a build of the branch
+  head: `screens` moves and games, post, champion, rec, poll, heis, history and universe are identical in every
+  season of every career, 52 seasons across the six. The raw markup diff is appends plus the Bench heading and
+  nothing else: in college football the eight changed lines are the sub-tab label, the ORV block, the Bench
+  heading and the two poll lines the ORV block was appended to.
+  College basketball's reserves heading does not reach its goldens: the written hash after the change is the same
+  one the pre-change check reported, so that view is not in its captured screens.
+
 Round 135 (overnight Dec 2-3, before the testers' build): what a tester would see, and the fast tier's own failures.
 - Pro football's passing on 43: the NFL's volume (two more attempts a game, 0.4 more yards a completion: 33.6 and 10.7 in
   2024); boxscores' passing leader 4,147 to 4,548 (band 4,300-5,700). Credit only (lines), no result moves.

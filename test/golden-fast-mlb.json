@@ -1,5 +1,5 @@
 {
- "fp": "5d7444336d45215a",
+ "fp": "e1c77feb477a6d5c",
  "log": [
   {
    "fp": "7796a9d9893f209f",
@@ -290,6 +290,11 @@
    "fp": "5d7444336d45215a",
    "from": "f200bbe8e920f217",
    "note": "round 137: the batting order above the run of play on baseball's live page (nine rows, at the plate / on deck / in the hole). Display only: the full fingerprint moved in screens alone, games/post/rec/poll/heis/history/universe identical on both careers and both seasons, and the raw markup diff is 170 inserted lines, every one the new block, nothing removed."
+  },
+  {
+   "fp": "e1c77feb477a6d5c",
+   "from": "5d7444336d45215a",
+   "note": "round 137: the standings sub-tab says Standings instead of Table (soccer keeps Table), the two poll screens carry Others receiving votes, and the reserves heading is Bench. Display only: full fingerprints dumped field by field against a build of the branch head move in screens alone, every other field identical in every season of every career; the raw markup diff is appends and the Bench heading, nothing else."
   }
  ],
  "result": {
@@ -304,7 +309,7 @@
     "heis": "6c27f298531415b4",
     "history": "939ea98248785ad7",
     "universe": "f440374f081345d6",
-    "screens": "1f6c481e5aa2c236"
+    "screens": "b1bec0463b0102fb"
    }
   ]
  }

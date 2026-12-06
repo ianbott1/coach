@@ -123,6 +123,7 @@ function eplStakes(x){
 }
 LEAGUE.ui={
   rankingTab:"Table",
+  tableTab:"Table",                     // round 137: Table is soccer's word; core says Standings
   rankingView:eplRankingView,
   projectedField(){return []},
   postseasonView(){return SEA.phase!=="week"?eplBracket():null},

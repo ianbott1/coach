@@ -1,5 +1,5 @@
 {
- "fp": "43833ecc64543ce7",
+ "fp": "5885286c62ec4c21",
  "log": [
   {
    "fp": "50b6ced4602cd001",
@@ -250,6 +250,11 @@
    "fp": "43833ecc64543ce7",
    "from": "89b805d94f1721c6",
    "note": "Round 136, engine 44: one ledger (live, box and season from one source; each club its own roster), about 20 attributes for every position group, archetypes from the grid, careers that sum their seasons, regular-season histories, Tier 3 screens"
+  },
+  {
+   "fp": "5885286c62ec4c21",
+   "from": "43833ecc64543ce7",
+   "note": "round 137: the standings sub-tab says Standings instead of Table (soccer keeps Table), the two poll screens carry Others receiving votes, and the reserves heading is Bench. Display only: full fingerprints dumped field by field against a build of the branch head move in screens alone, every other field identical in every season of every career; the raw markup diff is appends and the Bench heading, nothing else."
   }
  ],
  "result": {
@@ -264,7 +269,7 @@
     "heis": "f893f22fc4107a7a",
     "history": "71c362e832211997",
     "universe": "9deba7fc13783750",
-    "screens": "456cc557fe9a21e6"
+    "screens": "9e7df6ebb2f7edad"
    }
   ]
  }

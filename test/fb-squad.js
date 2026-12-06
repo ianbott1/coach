@@ -48,7 +48,7 @@ ok(s.gp[2]/32>=4,'the third men play: '+(s.gp[2]/32).toFixed(1)+' games a club, 
 ok(s.pts>20.5&&s.pts<24.5,'points a team a game '+s.pts.toFixed(1)+' (NFL 2015-24: 21-23.5)');
 g.ev(`view="team"; render();`);
 const page=g.ev(`rosterView()`);
-ok(/The rest of the squad/.test(page)&&/Move up/.test(page),'the roster page shows the third and fourth men with Move up');
+ok(/class="grouphead">Bench</.test(page)&&/Move up/.test(page),'the roster page shows the third and fourth men with Move up');
 const sw=JSON.parse(g.ev(`JSON.stringify((()=>{ const R=SEA.roster[S.myTeam], a=R[13]&&R[13].n, b=R[23]&&R[23].n; swapDepth(SEA,13); return {ok:R[13].n===b&&R[23].n===a} })())`));
 ok(sw.ok,'Move up swaps the third man with the backup');
 g.ev(SUMMER);

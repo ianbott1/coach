@@ -1,5 +1,5 @@
 {
- "fp": "11ef144816efc4f6",
+ "fp": "b06f91ac796a675a",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -745,6 +745,11 @@
    "fp": "11ef144816efc4f6",
    "from": "8f068cd2bff299b4",
    "note": "round 137: the board says nothing until the season's result is settled, and the injury panel says out for the season where injSeason does (both b1d0147); ncaab's full golden was not re-recorded then"
+  },
+  {
+   "fp": "b06f91ac796a675a",
+   "from": "11ef144816efc4f6",
+   "note": "round 137: the standings sub-tab says Standings instead of Table (soccer keeps Table), the two poll screens carry Others receiving votes, and the reserves heading is Bench. Display only: dumped field by field against a build of the branch head, screens moves and games, post, champion, rec, poll, heis, history and universe are identical in every season of every career."
   }
  ],
  "result": {
@@ -759,7 +764,7 @@
     "heis": "f893f22fc4107a7a",
     "history": "71c362e832211997",
     "universe": "9deba7fc13783750",
-    "screens": "456cc557fe9a21e6"
+    "screens": "9e7df6ebb2f7edad"
    },
    {
     "year": 2027,
@@ -771,7 +776,7 @@
     "heis": "2f220416e83d2a43",
     "history": "01c5a87309b19679",
     "universe": "5690b14114059ced",
-    "screens": "f3adced1a98a9b64"
+    "screens": "123ac1c7acd3a21f"
    }
   ],
   "Coppin State#2024": [
@@ -785,7 +790,7 @@
     "heis": "749d438ac26015d9",
     "history": "6f85fb2e714d2bd2",
     "universe": "8512c4d628671bc0",
-    "screens": "5a4cfa3575bf9902"
+    "screens": "29aafe2d773e0f5c"
    },
    {
     "year": 2027,
@@ -797,7 +802,7 @@
     "heis": "4f16265f639e336a",
     "history": "7930dd0ed2723d44",
     "universe": "5d737bb584adcd51",
-    "screens": "31fdee223701957b"
+    "screens": "136a5c352ef149c4"
    }
   ],
   "Gonzaga#777": [
@@ -811,7 +816,7 @@
     "heis": "3bbc2bb7f552d4db",
     "history": "04aec285fd384c1a",
     "universe": "64f2657e996eab16",
-    "screens": "1ac6fa847eaf054b"
+    "screens": "5ed20620733d211c"
    },
    {
     "year": 2027,
@@ -823,7 +828,7 @@
     "heis": "37a7a78dbdd72509",
     "history": "3f7443bcadd1b7d3",
     "universe": "95200dfa08ee4da4",
-    "screens": "2452c53c76b7992d"
+    "screens": "1f67d47b2c7a7afd"
    }
   ],
   "schedules#60": [

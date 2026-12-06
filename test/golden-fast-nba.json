@@ -1,5 +1,5 @@
 {
- "fp": "2282faad5b205835",
+ "fp": "0203dbca7ee5761d",
  "log": [
   {
    "fp": "4b280136fbac3641",
@@ -265,6 +265,11 @@
    "fp": "2282faad5b205835",
    "from": "6590e6d257621eb8",
    "note": "round 137: with no games left to count an absence reads days, never game days (Muse)"
+  },
+  {
+   "fp": "0203dbca7ee5761d",
+   "from": "2282faad5b205835",
+   "note": "round 137: the standings sub-tab says Standings instead of Table (soccer keeps Table), the two poll screens carry Others receiving votes, and the reserves heading is Bench. Display only: full fingerprints dumped field by field against a build of the branch head move in screens alone, every other field identical in every season of every career; the raw markup diff is appends and the Bench heading, nothing else."
   }
  ],
  "result": {
@@ -279,7 +284,7 @@
     "heis": "518d1b18f940a574",
     "history": "60e1b716d1343705",
     "universe": "f509f9ab6bd99ac9",
-    "screens": "4c6d031116da0679"
+    "screens": "382a3bbd98c54ab4"
    }
   ]
  }
