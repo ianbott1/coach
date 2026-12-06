@@ -49,7 +49,7 @@ function bbEventText(g,e,d){
   if(e.k==="out"){ return {team:tm,tag:"FOULED OUT",text:`${bbStar(tm)} has fouled out`} }
   if(e.k==="to")return {team:tm,tag:"TIMEOUT",text:`${e.mine?"Timeout":"Timeout to stop the run"}${e.left!=null?` (${e.left} left)`:""}`};
   if(e.k==="rot")return {team:tm,tag:"BENCH",text:e.rot==="tight"?"Tighten the rotation: the starters play heavy minutes":e.rot==="deep"?"Go deep into the bench: fresh legs, more minutes for the second unit":"Back to the usual rotation"};
-  if(e.k==="cue")return {team:tm,tag:"",text:pickOf(BB_CUE[e.cue],u).replace("{t}",tm),cue:true};
+  if(e.k==="cue")return {team:tm,tag:"",text:fillTok(pickOf(BB_CUE[e.cue],u),"t",tm),cue:true};
   return {team:tm,tag:"",text:""};
 }
 const shown=e=>e.k!=="cue"||((e.u||0)%3===0);

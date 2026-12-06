@@ -111,7 +111,7 @@ function scEventText(g,e,used){
   if(e.k==="yellow"){ const n=cardName(g,e,tm,u,on);
     return {team:tm,tag:"YELLOW",text:`${n||"a defender"} booked${e.def&&n===scPlayer(tm,"CB",u,on)?" (centre-back)":""}`} }
   if(e.k==="red"){ const n=cardName(g,e,tm,u,on); return {team:tm,tag:"RED",text:`${n||"The centre-back"} sees a second yellow. Down to ten.`} }
-  if(e.k==="cue"){ const line=pickOf(CUE[e.cue],u).replace("{t}",tm).replace("{o}",opp).replace("{s}",u%2?"left":"right");
+  if(e.k==="cue"){ const line=fillTok(fillTok(fillTok(pickOf(CUE[e.cue],u),"t",tm),"o",opp),"s",u%2?"left":"right");
     return {team:tm,tag:"",text:line,cue:true} }
   // engine 26: a change (the names the engine kept when it was made) and a change of approach
   if(e.k==="sub")return {team:tm,tag:"SUB",text:`${surname(e.pin||"")} on for ${surname(e.pout||"")}${e.u!=null&&SC_UNITW[e.u]?" ("+SC_UNITW[e.u]+")":""}`};

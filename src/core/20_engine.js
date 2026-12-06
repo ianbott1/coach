@@ -564,6 +564,12 @@ function distinctRoster(u,t,seen){
 /* the player you featured last season: a pro develops this much faster (college: 3.8, in developRoster) */
 const FEAT_DEV_PRO=2.5;
 function featDev(ch,i){ return ch&&ch.featured!==null&&ch.featured!==undefined&&ch.featured===i?FEAT_DEV_PRO:0 }
+/* round 137 (Grokbot: a log line read "Rangers's"): a name that already ends in s takes the apostrophe alone, so a
+   commentary template writes {t}'s and this fills it. 99_app.js carries the same rule inline for the plan screens. */
+function possName(n){ n=String(n==null?"":n); return n+(/s$/i.test(n)?"'":"'s") }
+/* fill one token of a commentary template, its possessive form included; every occurrence, so a line can never
+   reach the screen with a {t} still in it */
+function fillTok(s,tok,name){ const t="{"+tok+"}"; return String(s).split(t+"'s").join(possName(name)).split(t).join(name) }
 /* a surname for commentary: with a first initial when someone else in this game
    shares it (Instinct: "my goalie saving my own player's shot") */
 function surnameIn(n,g){
