@@ -1,5 +1,5 @@
 {
- "fp": "37ddb1090e1e3ceb",
+ "fp": "418400c5095b714c",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -815,6 +815,11 @@
    "fp": "37ddb1090e1e3ceb",
    "from": "37ddb1090e1e3ceb",
    "note": "round 137: the games column is headed GP on the roster table and the player page, football names its passing, rushing and receiving columns, a single game is a total not a per-game average in both basketballs, and soccer player page shows the pound"
+  },
+  {
+   "fp": "418400c5095b714c",
+   "from": "37ddb1090e1e3ceb",
+   "note": "round 137: every name on the offseason and season-end screens opens its man, prospects and recruits included (plSafe, findPool), in all seven"
   }
  ],
  "result": {
@@ -829,7 +834,7 @@
     "heis": "3dc0750b4ab31def",
     "history": "ee8938dd59e441d6",
     "universe": "24c3a683c84cad22",
-    "screens": "0a329fd73a9113d8"
+    "screens": "cecb455bee77ef8f"
    },
    {
     "year": 2027,
@@ -841,7 +846,7 @@
     "heis": "cd839f7b90beb34b",
     "history": "b237279241f7204c",
     "universe": "ba7617a3546f7f06",
-    "screens": "1658e848c5219ae9"
+    "screens": "baab2b2dbf527037"
    }
   ],
   "Edmonton#777": [
@@ -855,7 +860,7 @@
     "heis": "472f75d66a9679ae",
     "history": "0cf8089053bee851",
     "universe": "a6d630074a12ddd2",
-    "screens": "68f9523686dbe5bd"
+    "screens": "cf51d9d59760b9e2"
    },
    {
     "year": 2027,
@@ -867,7 +872,7 @@
     "heis": "04629d5023b75736",
     "history": "7c9783bf31975ce7",
     "universe": "7f435ddcb2cdca2b",
-    "screens": "8e65f8de4dc33a6b"
+    "screens": "2c55ed8de5f16b2a"
    }
   ],
   "schedules#60": [

@@ -65,8 +65,12 @@ for(const lg of (only.length?only:Object.keys(FILE))){
   for(const k of new Set(links)){
     const t=k.split('|')[0], nm=k.split('|').slice(1).join('|');
     ev(`openPlayer(${JSON.stringify(t)},${JSON.stringify(nm)})`); const pv=global.__nodes.app.innerHTML;
-    const named=pv.indexOf(nm)>=0, dead=/isn't on a roster now/.test(pv);
-    if(!named||dead)brokeN.push(nm+(dead?' (no roster)':' (not named)')); else opened++;
+    /* the page, not the screen he was listed on: the offseason screen carries his name too (that is the link), so
+       a name alone proved nothing. A real browser showed this: the tap set playerSel while the offseason screen
+       stayed up, because the view dispatch ignored playerSel in the offseason. The Back button is the page's own
+       marker, and it is only on the player's page. */
+    const named=pv.indexOf(nm)>=0, page=/data-plback/.test(pv), dead=/isn't on a roster now/.test(pv);
+    if(!named||!page||dead)brokeN.push(nm+(dead?' (no roster)':!page?' (the page never opened)':' (not named)')); else opened++;
     /* a draft prospect's page must say no more than his row says: the scouts' read, never the true rating the
        draft hides, and no attribute grid, which is the same truth by another route */
     /* a recruit and a rostered man can share a name: his link must open HIM, which the page shows by saying where

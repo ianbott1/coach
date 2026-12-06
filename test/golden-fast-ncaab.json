@@ -1,5 +1,5 @@
 {
- "fp": "09f4c0803165877e",
+ "fp": "0f6db26631bee6c2",
  "log": [
   {
    "fp": "50b6ced4602cd001",
@@ -270,6 +270,11 @@
    "fp": "09f4c0803165877e",
    "from": "09f4c0803165877e",
    "note": "round 137: the games column is headed GP on the roster table and the player page, football names its passing, rushing and receiving columns, a single game is a total not a per-game average in both basketballs, and soccer player page shows the pound"
+  },
+  {
+   "fp": "0f6db26631bee6c2",
+   "from": "09f4c0803165877e",
+   "note": "round 137: every name on the offseason and season-end screens opens its man, prospects and recruits included (plSafe, findPool), in all seven"
   }
  ],
  "result": {
@@ -284,7 +289,7 @@
     "heis": "f893f22fc4107a7a",
     "history": "71c362e832211997",
     "universe": "9deba7fc13783750",
-    "screens": "969ec83616de9a29"
+    "screens": "5559f26bad895a49"
    }
   ]
  }
