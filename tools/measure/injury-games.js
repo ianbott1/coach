@@ -1,4 +1,7 @@
-/* Muse: "Injuries are counted in game days. Out 105 more game days should be games."
+/* SUPERSEDED by injury-observed.js, and kept only as the record of how this went wrong. Every figure this probe
+   prints was computed with the same window outGamesIn uses, so an error in that window passed it, and it did: the
+   sizes it gave went into FEEDBACK twice and were wrong both times. Measure this by observation instead.
+   Muse: "Injuries are counted in game days. Out 105 more game days should be games."
    The number an injury carries is steps, and a step in the daily leagues is a calendar day, so relabelling it
    "games" would make a true statement false: hockey's regular season is 194 steps and 84 games. The fix the code's
    own note calls for is to count the club's own games inside those steps. This measures the distance between the

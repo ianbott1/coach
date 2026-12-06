@@ -1,5 +1,5 @@
 {
- "fp": "6590e6d257621eb8",
+ "fp": "2282faad5b205835",
  "log": [
   {
    "fp": "4b280136fbac3641",
@@ -260,6 +260,11 @@
    "fp": "6590e6d257621eb8",
    "from": "23a22c6474bbeffc",
    "note": "round 137: a daily league slate draws one dated row for a run of days the club does not play, and names baseball four cleared days the All-Star break; pro basketball stops drawing week-numbered \"No game today\" rows, five of them past its last game. Markup only: of the golden fields only screens differs, and the screen text differs only in those rows (measured against 1fe9a9d, mlb 216 lines, nba 145, nhl 36)."
+  },
+  {
+   "fp": "2282faad5b205835",
+   "from": "6590e6d257621eb8",
+   "note": "round 137: with no games left to count an absence reads days, never game days (Muse)"
   }
  ],
  "result": {
@@ -274,7 +279,7 @@
     "heis": "518d1b18f940a574",
     "history": "60e1b716d1343705",
     "universe": "f509f9ab6bd99ac9",
-    "screens": "2d9480015b0011f5"
+    "screens": "4c6d031116da0679"
    }
   ]
  }

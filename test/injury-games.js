@@ -1,68 +1,171 @@
 /* An absence is counted in the club's own games (round 137; Muse: "Injuries are counted in game days. Out 105 more
    game days should be games").
-   The number an injury carries is steps. A step is a calendar day in the three daily leagues and a matchday in
-   soccer, which a cup tie makes two of, so neither is one game of the club's. An earlier pass built the relabel
-   Muse asked for and reverted it, because calling 194 steps "194 games" makes a true statement false; the fix is to
-   count the club's own games inside those steps instead. Measured across every club over 40 steps: pro basketball
-   read "out 105 more game days" where the club had 73 games, which is Muse's own figure (383 absences, mean 16.5
-   steps too many, worst 75); baseball 321, mean 14.2, worst 109; hockey 333, mean 34.9, worst 194; soccer 2129,
-   mean 7.9, worst 50, and there the word was false as well as the number unhelpful.
-   The two football leagues keep weeks: a step is a week there, so the statement is true, their gap is bye weeks
-   alone (716 absences, mean 0.9, worst 13), and changing them would be a change of idiom, not a correction. This
-   test holds that line from both sides.
-   Groups: games (a league with outInGames counts the club's games and says so), word (it says game or games, never
-   a day or a match), weeks (a league without the flag is untouched), reach (absences were there to read).
-     node test/injury-games.js        last line: MATCH or MISMATCH
-     DIST=. node test/injury-games.js   the published build: games and word fail in all four */
+   A step is a calendar day in the three daily leagues, so the number an absence carries is not a count of the
+   club's games: hockey's regular season is 194 steps and 84 games. An earlier pass built the relabel Muse asked for
+   and reverted it, because calling 194 steps "194 games" makes a true statement false. The fix is to count the
+   club's own games inside those steps.
+   THIS TEST OBSERVES. The first version computed what it expected with the same window the code uses, so an error
+   in the window itself would have passed on both sides. Instead it reads the number off the screen's own markup,
+   then plays one advance at a time and counts the games the club really played before the man came back. The games
+   come from the gains in SEA.weeks, never from SEA.sched, so the schedule's arithmetic is not an input to the
+   expectation. One advance at a time and not doAdvance: in a daily league one press skips the days you don't play,
+   so a man can come back in the middle of a press.
+   Soccer is deliberately NOT counted in games: a cup week is two advances on one step, so an absence there is
+   counted in match-parts and "matches" is close to true (284 of 298 exact, against 263 counting games). The two
+   football leagues keep weeks, where a step is a week. This test holds all three lines.
+   Groups: games (a man who came back missed exactly the games the screen promised), endless (a spell the fixture
+   list runs out under promises the games left in the season, and they are the games he missed), fallback (with no
+   games left to count at all, the words are days and never "game days": Muse's own string), panel (the injury
+   report agrees with the roster screen for the same man on the same day), badge (so does the short badge), weeks
+   (pro and college football untouched), digest (a sim digest counts from the day of the injury, not from today),
+   matches (soccer untouched), reach (every group had cases). panel is a
+   consistency check between two screens and passes on the published build too, where both were wrong together;
+   the groups that carry the fault are games, endless, fallback and badge.
+     node test/injury-games.js          last line: MATCH or MISMATCH
+     DIST=. node test/injury-games.js   the published build: games, endless, fallback and badge fail */
 const path=require('path'); const {load}=require('./harness.js');
 const DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','dist'));
-const GAMES=[['nba','basketball-coach-pro.html','Orlando'],['nhl','hockey-coach-pro.html','Vegas'],
-  ['mlb','baseball-coach-pro.html','Seattle'],['epl','soccer-coach.html','Arsenal'],
+const GAMES=[['nhl','hockey-coach-pro.html','Vegas'],['mlb','baseball-coach-pro.html','Seattle'],
+  ['nba','basketball-coach-pro.html','Orlando'],['epl','soccer-coach.html','Arsenal'],
   ['nfl','football-coach-pro.html','Denver'],['cfb','football-coach.html','Alabama']];
-const ran={games:0,word:0,weeks:0,reach:0}, hurt={games:0,word:0,weeks:0,reach:0};
-let bad=0; const ok=(k,c,m)=>{ran[k]++; if(!c){bad++; hurt[k]++; if(bad<=14)console.log('  FAIL '+m)}};
+const K=['games','endless','fallback','panel','badge','digest','weeks','matches','reach'];
+const ran={}, hurt={}; K.forEach(k=>{ran[k]=0;hurt[k]=0});
+let bad=0; const ok=(k,c,m)=>{ran[k]++; if(!c){bad++; hurt[k]++; if(bad<=24)console.log('  FAIL '+m)}};
+/* the badge's number has no space after it ("105d"), so no trailing \s here */
+const num=s=>{ const m=/^(\d+)/.exec(s||''); return m?+m[1]:null };
+const unit=s=>{ const m=/^\d+\s+(\S+)/.exec(s||''); return m?m[1]:null };
+
 for(const [id,f,team] of GAMES){
-  const A=load({file:path.join(DIST,f),expose:['S','SEA','LEAGUE','newDynasty','doAdvance','injuryHTML','stepWord',
-    'live','liveTick','answerLive']});
-  A.newDynasty(team,5,'T');
   /* which leagues owe a game count is a decision about the sport, never LEAGUE.outInGames: keyed on the flag, the
-     games and word groups did not run at all on the build that lacks it, so this test said MATCH on the build it
-     exists to fail. That is the same mistake the slate test made, and it is in CLAUDE.md. */
-  const flag=['nba','nhl','mlb','epl'].indexOf(id)>=0, hurtWas=bad;
-  let read=0;
-  for(let k=0;k<26&&A.SEA&&A.SEA.phase==='week';k++){
-    Object.keys(A.SEA.rec||{}).forEach(t=>{
-      let act=[]; try{ act=(A.SEA.talent.active(t)||[]).filter(e=>e&&e.w&&!e.susp) }catch(e){ return }
+     groups that matter did not run at all on the build that lacks it, and this test said MATCH on the build it
+     exists to fail. CLAUDE.md records that, in my own words, from an hour before I did it. */
+  const counts=['nhl','mlb','nba'].indexOf(id)>=0;
+  const A=load({file:path.join(DIST,f),expose:['S','SEA','LEAGUE','newDynasty','rosterOf','injuryHTML','outFor',
+    'injSeason','stepWord']});
+  A.newDynasty(team,5,'T');
+  const hurtWas=bad;
+  /* what the roster screen prints for each hurt man, by slot. rosterOf draws one row per non-empty slot, starters
+     then depth, in slot order, so the nth row is the nth non-empty slot. Matched by slot and not by name: a club
+     can carry two men of one name, and then a fit namesake reads as the injured one. */
+  const screenBySlot=t=>{ let h=''; try{ h=String(A.rosterOf(t)||'') }catch(e){ return {} }
+    const R=(A.SEA.roster&&A.SEA.roster[t])||[], slots=[]; R.forEach((p,i)=>{ if(p)slots.push(i) });
+    const o={}; h.split('class="prow2').slice(1).forEach((r,j)=>{
+      const m=/class="outtag">out ([^<]+)</.exec(r); if(m&&slots[j]!=null)o[slots[j]]=m[1].trim() });
+    return o };
+  /* and what the injury report prints, by slot: one row per entry, in the order injuryHTML was handed them */
+  const panelBySlot=(t,act)=>{ let h=''; try{ h=String(A.injuryHTML(act,t)||'') }catch(e){ return {} }
+    const o={}; [...h.matchAll(/<div class="psub">([\s\S]*?)<\/div>/g)].forEach((m,i)=>{ const e=act[i]; if(!e)return;
+      o[e.idx]=m[1].replace(/<[^>]+>/g,'').replace(/&[a-z#0-9]+;/g,' ').replace(/\s+/g,' ').trim() });
+    return o };
+  const track={}, done=[];
+  let wkSeen=A.SEA.weeks.length, read=0;
+  for(let k=0;k<420&&A.SEA&&A.SEA.phase==='week';k++){
+    Object.keys(A.SEA.roster||{}).forEach(t=>{
+      let act=[]; try{ act=(A.SEA.talent.active(t)||[]).filter(e=>e&&e.w) }catch(e){ return }
       if(!act.length)return;
-      let h=''; try{ h=String(A.injuryHTML(act,t)) }catch(e){ return }
-      const subs=[...h.matchAll(/<div class="psub">([\s\S]*?)<\/div>/g)]
-        .map(m=>m[1].replace(/<[^>]+>/g,'').replace(/&[a-z#0-9]+;/g,' ').replace(/\s+/g,' ').trim());
-      // one row per entry, in the order injuryHTML was handed them
-      subs.forEach((txt,i)=>{
-        const e=act[i]; if(!e)return;
-        const m=/^out (\d+) more (.+?)(?: rated|$)/.exec(txt);
-        if(!m)return;                                     // "out for the season" says no number: nothing to check
-        read++;
-        const said=+m[1], unit=m[2].trim();
-        const g=A.SEA.sched.filter(x=>x.week>=A.SEA.step&&x.week<A.SEA.step+e.w&&(x.home===t||x.away===t)).length;
-        if(flag){
-          /* where the club has no game left in the spell there is nothing to count, and the step count stands */
-          if(g>0){
-            ok('games',said===g,`${id}: ${t} reads "out ${said} more ${unit}" and the club has ${g} games in the ${e.w} steps`);
-            ok('word',/^games?$/.test(unit),`${id}: ${t} reads "out ${said} more ${unit}", which is not the club's games`);
-          }
-        }else{
-          ok('weeks',said===e.w&&unit===A.stepWord(e.w),
-            `${id}: ${t} reads "out ${said} more ${unit}" where this league should still read "${e.w} more ${A.stepWord(e.w)}"`);
-        }
-      });
-    });
-    try{ A.doAdvance() }catch(e){ break }
-    let n=0; while(A.live&&!A.live.done&&n++<6000){ A.live.ask?A.answerLive(A.live.ask.dp.opts[0][0]):A.liveTick() }
+      const fresh=act.filter(e=>!track[t+'#'+e.idx]); if(!fresh.length)return;
+      const sc=screenBySlot(t), pn=panelBySlot(t,act);
+      fresh.forEach(e=>{ read++;
+        track[t+'#'+e.idx]={t:t,idx:e.idx,who:e.who||e.k,w:e.w,susp:!!e.susp,
+          screen:sc[e.idx]||'(no row)',panel:pn[e.idx]||'(no row)',
+          badge:(()=>{ try{ return String(A.outFor(e.w,t)) }catch(err){ return '(threw)' } })(),
+          season:(()=>{ try{ return !!A.injSeason(e.w) }catch(err){ return false } })(),
+          games:0,advs:0} }) });
+    A.SEA.userTeam=A.S.myTeam;
+    try{ A.SEA.advance() }catch(e){ break }
+    const gained={};
+    for(let i=wkSeen;i<A.SEA.weeks.length;i++)((A.SEA.weeks[i]||{}).games||[]).forEach(g=>{
+      gained[g.home]=(gained[g.home]||0)+1; gained[g.away]=(gained[g.away]||0)+1 });
+    wkSeen=A.SEA.weeks.length;
+    Object.keys(track).forEach(key=>{ const r=track[key]; r.games+=(gained[r.t]||0); r.advs++;
+      let still=false; try{ still=(A.SEA.talent.active(r.t)||[]).some(e=>e.idx===r.idx) }catch(e){}
+      if(!still){ r.back=true; done.push(r); delete track[key] } });
   }
-  ok('reach',read>0,`${id}: no absence printed a number at all in 26 steps, so nothing here was tested`);
-  console.log(`  ${bad>hurtWas?'FAIL':'ok  '} ${id}: counts in games ${flag}, ${read} numbered absences read`);
+  const left=Object.keys(track).map(k=>track[k]);
+  const all=done.concat(left);
+  all.forEach(r=>{
+    const n=num(r.screen), u=unit(r.screen);
+    if(counts){
+      /* the screen's own promise against the games the club really played while he was out. A man still out when
+         the regular season ended has the games left in it, and those are the games he missed. */
+      if(n!=null&&/^games?$/.test(u||''))
+        ok(r.back?'games':'endless',n===r.games,
+          `${id}: ${r.t} ${r.who} read "out ${r.screen}" and missed ${r.games} games over ${r.advs} advances`);
+      else
+        ok('fallback',/^days?$/.test(u||''),
+          `${id}: ${r.t} ${r.who} read "out ${r.screen}" where no game count was to be had, and days is the only true word`);
+      /* the short badge: it must agree with the roster screen about the same man on the same day, and where that is
+         a game count, with the games he really missed. Against the screen alone it would pass on the old build,
+         where both printed the same wrong number. */
+      ok('badge',num(r.badge)===n&&(!/^games?$/.test(u||'')||num(r.badge)===r.games),
+        `${id}: ${r.t} ${r.who} badge "OUT ${r.badge}", roster screen "out ${r.screen}", games really missed ${r.games}`);
+      // the panel's own wording is "out 7 more games rated 66": its own word order, the same number and unit
+      if(!r.susp&&!r.season&&/^out \d/.test(r.panel)){
+        const pt=r.panel.replace(/^out /,'').replace(/^(\d+) more /,'$1 ');
+        ok('panel',num(pt)===n&&unit(pt)===u,
+          `${id}: ${r.t} ${r.who} panel "${r.panel}" against roster screen "out ${r.screen}"`);
+      }
+    }else{
+      // untouched: the raw step count and the league's own word for a step
+      const w=A.stepWord(r.w);
+      ok(id==='epl'?'matches':'weeks',n===r.w&&u===w.split(' ')[0]&&(u!=='game'||w==='game'),
+        `${id}: ${r.t} ${r.who} read "out ${r.screen}" where this league should still read "${r.w} ${w}"`);
+    }
+  });
+  /* the no-count case, built rather than waited for: it turned up once in 61 absences across the three leagues,
+     on a man hurt at the last step of the regular season, and it is the case that still printed Muse's own string.
+     What is set here is exactly the state under test, an absence, and the rule is a display rule over SEA.sched
+     and SEA.step; nothing about the season that was played is being faked. */
+  if(counts){
+    const t=Object.keys(A.SEA.roster)[0], R=A.SEA.roster[t];
+    let slot=0; while(slot<R.length&&!R[slot])slot++;
+    A.SEA.talent.inj[t]=[{m:0,w:105,k:(R[slot]&&R[slot].p)||'C',idx:slot,who:(R[slot]&&R[slot].n)||'X',rating:70}];
+    const txt=(screenBySlot(t)||{})[slot]||'(no row)';
+    ok('fallback',/^105 days$/.test(txt),
+      `${id}: past the last fixture a 105-step absence reads "out ${txt}", and "game days" is the string Muse reported`);
+    ok('badge',/^105d$/.test(String(A.outFor(105,t))),
+      `${id}: past the last fixture the badge reads "OUT ${A.outFor(105,t)}"`);
+    A.SEA.talent.inj[t]=[];
+  }
+  /* the sim digest reports an injury from earlier in the block it has just played, and prints the length that
+     injury had on the day it happened. So its window starts on that day and not on today's step: counted from
+     today it is two errors deep, the wrong start and a length already part served. Its own load, because the sweep
+     above has played the season out. */
+  if(counts){
+    const B=load({file:path.join(DIST,f),expose:['S','SEA','LEAGUE','newDynasty','digestIncidents','injSeason','flash'],
+      settable:['flash']});
+    B.newDynasty(team,5,'T');
+    /* play the regular season out, then sit in the seat of the club that has injuries to report. My own club gets
+       about one a season in hockey, and waiting for it left this group empty on two of the three leagues: the same
+       one-club blind spot that made an earlier probe read zero absences while seven men were out across the league.
+       The digest is drawn for whoever's seat you are in, so the seat is the input, not the subject. */
+    for(let i=0;i<420&&B.SEA.phase==='week';i++){ B.SEA.userTeam=B.S.myTeam; B.SEA.advance() }
+    const byClub={}; Object.keys(B.SEA.talent.log||{}).forEach(t=>{
+      byClub[t]=(B.SEA.talent.log[t]||[]).filter(x=>x.kind==='injury'&&x.who&&x.wk>0) });
+    const pick=Object.keys(byClub).sort((a,b)=>byClub[b].length-byClub[a].length)[0];
+    const logged=byClub[pick]||[];
+    B.S.myTeam=pick;
+    B.flash={type:'digest',from:0,to:B.SEA.step,snap:{obj:{}}};
+    // digestIncidents returns the panel's markup, and only its first eight rows
+    let html=''; try{ html=String(B.digestIncidents()||'') }catch(e){ console.log('  FAIL '+id+': digestIncidents threw '+e.message) }
+    const rows=html.split('<div class="dincl">').slice(1).map(x=>x.split('</div>')[0]);
+    const said=rows.filter(r=>/got hurt: out /.test(r)).map(r=>({
+      who:(/<b>([^<]*)<\/b>/.exec(r)||[])[1], txt:(/got hurt: out ([^.]+)\./.exec(r)||[])[1]}));
+    said.forEach(x=>{
+      // a club can carry two men of one name, and the digest prints only the name: a row it cannot resolve is skipped
+      const m=logged.filter(y=>y.who===x.who); if(m.length!==1)return;
+      if(/for the season/.test(x.txt||''))return;                 // that row shows no number
+      let g=0; for(let i=m[0].wk;i<Math.min(B.SEA.weeks.length,m[0].wk+m[0].weeks);i++)
+        ((B.SEA.weeks[i]||{}).games||[]).forEach(gm=>{ if(gm.home===pick||gm.away===pick)g++ });
+      ok('digest',num((x.txt||'').replace(/^about /,''))===g,
+        `${id}: the digest reads "${x.who} got hurt: out ${x.txt}" of a day ${m[0].wk} injury, and ${pick} played ${g} games in the ${m[0].weeks} days from there`);
+    });
+    console.log(`       digest: ${pick}, ${logged.length} injuries logged, ${said.length} rows read`);
+  }
+  ok('reach',read>0&&all.length>0,`${id}: no absence was read at all, so nothing here was tested`);
+  console.log(`  ${bad>hurtWas?'FAIL':'ok  '} ${id}: counts in games ${counts}, ${all.length} absences observed (${done.length} came back, ${left.length} still out at the end), ${A.SEA.step} steps`);
 }
-console.log(Object.keys(ran).map(k=>`${k} ${hurt[k]?hurt[k]+' of ':''}${ran[k]}`).join(', '));
+console.log(K.map(k=>`${k} ${hurt[k]?hurt[k]+' of ':''}${ran[k]}`).join(', '));
+K.forEach(k=>{ if(!ran[k]){ bad++; console.log(`  FAIL group ${k} ran no checks at all`) } });
 console.log(bad?'MISMATCH '+bad+' failed':'MATCH');
 process.exit(0);

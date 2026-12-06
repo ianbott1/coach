@@ -63,10 +63,28 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   measured and meant.
 
 ## Traps when writing a test (each one cost real time)
+- An expectation computed with the code's own formula is not a measurement. Three times in round 137 I sized the
+  injury wording by recomputing the same window `outGamesIn` uses, and an error in the window itself passed every
+  time: the first set of figures in FEEDBACK was wrong, the correction to it was wrong, and the test said MATCH on
+  a build that had the fault. What found it was observation: read the number off the screen's own markup, then play
+  one advance at a time and count what actually happened (`tools/measure/injury-observed.js` counts the games a club
+  really played from the gains in `SEA.weeks`, never from `SEA.sched`). One advance at a time, not one press: a
+  press in a daily league skips the days you do not play, so a man can come back in the middle of one.
+- Two screens do not show the same thing, so a measurement has to say which one it is reading. `rosterOf` prints a
+  number for every absence; `injuryHTML` prints "out for the season" instead where `injSeason` says so. Excluding
+  the season-long ones, which is right for the panel, understated the roster screen by 145 absences of 383 in pro
+  basketball and produced a "correction" that was itself wrong.
+- A soccer cup week is two advances on one step (`_adv`: the league round, then the midweek ties, with `talent.advance`
+  running in each). So an absence's number there is counted in match-parts and not in steps, and any window
+  arithmetic done in steps is wrong for soccer alone. This is why soccer says "matches" and is not in
+  `LEAGUE.outInGames`, and the afternoon I put it in that list cost a revert.
 - A group that might not reach its case must FAIL, not pass. Round 137's first bowl-gate had an `else ok(true)` for
   the case it could not construct; it reported MATCH 16 while three of its claims had never run, and the check count
   (`field drawn 2` where three were written) was the only sign. Count the checks per group, print the counts, and
-  exit non-zero if a group is empty, the way goals.js and bowl-gate.js do now.
+  exit non-zero if a group is empty, the way goals.js and bowl-gate.js do now. And where the case is rare, build it
+  rather than wait: pro basketball has three open dates in 82 fixtures, so 60 presses in a shared seat never met the
+  label case it needed (its "0 of 60" read like a pass), and the no-game-count fallback is 1 absence in 61. Both are
+  constructed now, from the fixture list, and both fail on the published build.
 - A record set after the fact is not the season that was played. The bowl pool is built by `_select` from the real
   record, so a team whose wins are set with `SEA.rec[my]=[6,6]` after selection is in no pool and every assertion
   about its bowl passes vacuously. Play a team that really earns the state (Duke at 2 stars finishes 6-6, in the

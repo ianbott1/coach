@@ -797,7 +797,12 @@ unreachable from any live build, so nothing a tester is playing moved.
   step can sit on a day this coach does not play, while cardGame still shows the card their real next game. The
   button went on naming the step's date with the word "Play". Measured on the published build: 39 of 180 buttons
   across the three daily leagues named a day their coach was not playing (nhl 35 of 60, mlb 4 of 60, nba 0 of 60;
-  that nought means the case was never reached in 60 steps, not that the label was right there).
+  that nought means the case was never reached in 60 presses, not that the label was right there). Pro basketball is
+  covered by construction now rather than by an exemption: a club has three open dates in 82 fixtures, and in a
+  shared seat 60 presses is about 30 days, so the test reads the first open date out of the fixture list (step 46 for
+  Boston, 42 for New York), plays up to it with SEA.advance, which is what the last coach's press calls anyway, and
+  presses from there. The published build fails both labels there, the hand-over and the sim, and the reach guard
+  covers all three leagues.
   The first fix I reached for, naming that coach's next game the way the solo branch does, would have described
   something the press does not do. What a press actually does in a shared seat was then measured, and the test
   asserts it on both builds, so the labels rest on a measurement and not on a reading of doAdvance: a coach who is
@@ -969,6 +974,35 @@ unreachable from any live build, so nothing a tester is playing moved.
   like 100+ on a 20-point scale. The rating leads now and the arrow sits between the two numbers ("16▲2"), with the
   margin moved from right to left in _head.html. Measured on a man whose attributes moved: 20 of 20 cells led with
   the change before, 20 of 20 lead with the rating now.
+- Tier 1, an absence is counted in the club's own games (Muse: "Injuries are counted in game days. Out 105 more game
+  days should be games"). A step is a calendar day in the three daily leagues, so the number an absence carries is
+  not a count of games: hockey's regular season is 194 steps and 84 games. An earlier pass built the relabel and
+  reverted it for that reason, leaving a note asking for the real fix, which is to count the club's own games inside
+  those steps (`outGamesIn`, `outUnit`, `LEAGUE.outInGames` on mlb, nba and nhl).
+  Measured by observation and not by recomputing that window, which is the mistake that sized this wrong twice
+  (`tools/measure/injury-observed.js`: read the number off the screen's own markup, then play one advance at a time
+  to the end of the regular season and count the games the club really played, from the gains in SEA.weeks). The
+  roster screen's number was right for 0 of 19 absences in hockey, 0 of 19 in baseball and 14 of 23 in pro
+  basketball on the published build, and for all of them on this one; worst cases "out 81 game days" on a man who
+  missed 35 games, "out 93 game days" for 79, "out 45 game days" for 37. The short badge (`outFor`) had the same
+  fault and counts games now. The sim digest counts from the day of the injury, since the length it prints was fixed
+  on that day; `weekNews` needed nothing, because it only reports an injury logged on the current step.
+  Where the fixture list cannot answer, the step count stands with a word that is true of a step. A spell outliving
+  the fixture list prints the games it has left in the regular season, and those are the games the man really missed
+  (Edmonton, "out 67 games", 67 missed). A spell with no games left to count at all falls back to days: that is 1
+  absence in 61, on a man hurt on the last day, and it printed "out 105 game days", which is Muse's own string, so
+  his figure was real and I twice said it was not. In the playoffs that fallback is what shows, because playoff
+  games are not scheduled in advance; that is open and noted in the code.
+  Soccer is not in this and the measurement is why: a cup week is two advances on one step (`_adv` plays the league
+  round, then the midweek ties, and `talent.advance` runs in each), so an absence there is counted in match-parts,
+  and "matches" was right for 284 of 298 absences where counting games was right for 263 and wrong around a cup
+  half. The flag was on soccer for one afternoon on an idiom argument and came off on a measurement. The two
+  football leagues keep weeks, where a step is a week: 105 of 130 exact, worst 1, the gap being bye weeks.
+  `test/injury-games.js` observes all of it and fails on both older builds with every group running: the published
+  build at games 47 of 61, end-of-season spells 21 of 21, fallback 3 of 3, badge 71 of 85; the unfinished first
+  version at digest 7 of 8 and soccer 350 of 355. Goldens: pro basketball and hockey moved, fast and full, screens
+  hashes only, the whole diff being 8 and 12 lines of the fallback word; soccer's MATCH untouched, which is the
+  proof the revert is complete.
 - Tier 1, an absence reads the same wherever it is shown. The injury report was the one injury line that printed the
   raw remaining count instead of running it through injSeason, so a sim summary saying "out for the season" sat beside
   "out 73 more game days" on the same page (Muse, round 136). Measured on the round 136 build: a man out past the

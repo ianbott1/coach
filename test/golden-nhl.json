@@ -1,5 +1,5 @@
 {
- "fp": "547f89fa4f69000d",
+ "fp": "da19aadd502e5b40",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -790,6 +790,11 @@
    "fp": "547f89fa4f69000d",
    "from": "2def03d5e29c95a5",
    "note": "round 137: an absence is counted in the club own games rather than in steps (Muse). Hockey screens: 6 changed lines, every one the injury line, \"out 46 more game days\" becoming \"out 21 more games\"; the whole diff, not a sample."
+  },
+  {
+   "fp": "da19aadd502e5b40",
+   "from": "547f89fa4f69000d",
+   "note": "round 137: with no games left to count an absence reads days, never game days (Muse)"
   }
  ],
  "result": {
@@ -804,7 +809,7 @@
     "heis": "3dc0750b4ab31def",
     "history": "ee8938dd59e441d6",
     "universe": "24c3a683c84cad22",
-    "screens": "6a744e9598092856"
+    "screens": "7fdbaa2a8ce51882"
    },
    {
     "year": 2027,
@@ -842,7 +847,7 @@
     "heis": "04629d5023b75736",
     "history": "7c9783bf31975ce7",
     "universe": "7f435ddcb2cdca2b",
-    "screens": "83995f7175b1723d"
+    "screens": "19f46e11a0352217"
    }
   ],
   "schedules#60": [

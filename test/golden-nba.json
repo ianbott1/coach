@@ -1,5 +1,5 @@
 {
- "fp": "99b20d9d9d4b0c15",
+ "fp": "bcc66a7a783a473a",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -725,6 +725,11 @@
    "fp": "99b20d9d9d4b0c15",
    "from": "6e9fb51b59041667",
    "note": "round 137: a daily league slate draws one dated row for a run of days the club does not play, names baseball four cleared days the All-Star break, and pro basketball stops drawing week-numbered rows past its last game. Markup only: of the golden fields only screens differs, and the screen text differs only in those rows (measured against 1fe9a9d)."
+  },
+  {
+   "fp": "bcc66a7a783a473a",
+   "from": "99b20d9d9d4b0c15",
+   "note": "round 137: with no games left to count an absence reads days, never game days (Muse)"
   }
  ],
  "result": {
@@ -739,7 +744,7 @@
     "heis": "518d1b18f940a574",
     "history": "60e1b716d1343705",
     "universe": "f509f9ab6bd99ac9",
-    "screens": "2d9480015b0011f5"
+    "screens": "4c6d031116da0679"
    },
    {
     "year": 2027,
@@ -751,7 +756,7 @@
     "heis": "7d3b9cad2000ab73",
     "history": "74c5ddacd1bf6296",
     "universe": "947fa9b995754ed2",
-    "screens": "45e0788eb5802829"
+    "screens": "9fdbbfa6bd7caacf"
    }
   ],
   "Detroit#777": [
@@ -765,7 +770,7 @@
     "heis": "607a5b3f4f977d3b",
     "history": "ef9ea743b8f9fa15",
     "universe": "d42346f76feae962",
-    "screens": "c9893d7bfefe5553"
+    "screens": "32da3cdf74723295"
    },
    {
     "year": 2027,
@@ -777,7 +782,7 @@
     "heis": "62473e6c8ce221e3",
     "history": "dcbad3bc08f79d54",
     "universe": "4edb9e070f2e8ee6",
-    "screens": "f17c94178693b91b"
+    "screens": "fd01d03da0cc8890"
    }
   ],
   "schedules#60": [

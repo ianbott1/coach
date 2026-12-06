@@ -1108,39 +1108,59 @@ function WK(){ return LEAGUE.text.week||"week" }
    so this answered yes to every absence: a man out one game in the playoffs read "out for the season". */
 function injSeason(w){ if(SEA&&LEAGUE.weeks&&SEA.step>=LEAGUE.weeks)return false;
   const left=(SEA&&LEAGUE.weeks)?Math.max(1,LEAGUE.weeks-SEA.step):14; return w>=Math.min(left,LEAGUE.weeks||14) }
-/* an injury's length on a badge: games where a step is a game day (Ian: "Out 10w" in basketball) */
-function outFor(n){ return LEAGUE.daily?`${n} ${n===1?"game":"games"}`:`${n}w` }
+/* an injury's length on a badge, short (Ian: "Out 10w" in basketball). Round 137: this printed raw steps with the
+   word "games" on it in the three daily leagues, which is the round 50 complaint in two characters less: "OUT 45
+   games" on a man who misses 37 of them. It counts the club's games now, like every other site, and falls back to
+   days, which a step in a daily league is. Every caller has the club in scope (core 93_teampage, the depth rows). */
+function outFor(n,team){ const g=outGamesIn(n,team);
+  if(g!=null)return `${g} ${g===1?"game":"games"}`;
+  return LEAGUE.daily?`${n}d`:`${n}w` }
 function stepWord(n){ const w=LEAGUE.text.stepWord||(LEAGUE.text.week?"game day":"week"); return n===1?w:w+(/h$/.test(w)?"es":"s") }   // round 117: soccer's "match" ("game day" is football's: epl-screens)
 /* round 137 (Muse: "Injuries are counted in game days. Out 105 more game days should be games"). The number an
-   injury carries is steps, and a step is a calendar day in the daily leagues, so relabelling it "games" makes a
-   true statement false: hockey's regular season is 194 steps and 84 games. An earlier pass built that relabel and
-   reverted it for exactly that reason, and left this note. The fix the note asked for is here: count the club's own
-   games inside those steps, which is the number a coach wants, and say "games" only of that count. Where the
-   schedule cannot answer, which is a league whose step is already a game or a spell running past the last fixture,
-   the step count and its own word stand. The team matters, so every caller passes one; injuryHTML took the injury
-   list and no team, and now takes both.
-   Measured across every club, 40 steps: pro basketball reads "out 105 more game days" where the club has 73 games,
-   which is Muse's own figure (383 absences, mean 16.5 steps too many, worst 75); baseball 321, mean 14.2, worst
-   109; hockey 333, mean 34.9, worst 194, and "out 31 more game days" for 12 games is the worst ratio of the seven.
-   Soccer is in this too, where the word is not clumsy but false: it says "matches" and counts matchdays, which a
-   cup tie makes two of ("out 54 more matches" for 40 games; 2129 absences, mean 7.9, worst 50).
-   The two football leagues are left alone on purpose. They say "weeks" and a step is a week, so the statement is
-   true, and a week is the unit a football coach thinks in. Their gap is bye weeks alone (716 absences, mean 0.9
-   steps, worst 13), and switching them to games would be a change of idiom rather than a correction. LEAGUE.outInGames
-   is set on the four leagues where the number misleads, so which leagues those are is greppable and not inferred
-   from a flag that means something else. */
-function outGamesIn(n,team){
+   absence carries is steps, and a step is a calendar day in the three daily leagues, so relabelling it "games"
+   makes a true statement false: hockey's regular season is 194 steps and 84 games. An earlier pass built that
+   relabel, reverted it for that reason, and left a note asking for the real fix: count the club's own games inside
+   those steps, and say "games" only of that count.
+   MEASURED BY OBSERVATION, not by recomputing this window (tools/measure/injury-observed.js): it reads the number
+   off the roster screen's own markup, then plays one advance at a time to the end of the regular season and counts
+   the games the club really played before the man came back. Over every club, the number the screen showed was
+   right for this many absences, published build then this one:
+     hockey    0 of 19  ->  19 of 19   (worst was "out 81 game days" on a man who missed 35 games)
+     baseball  0 of 19  ->  19 of 19   (worst "out 93 game days" for 79 games)
+     basketball 14 of 23 -> 23 of 23   (worst "out 45 game days" for 37 games)
+   The two football leagues are left alone on purpose: a step is a week there, so "weeks" is true, and it is the
+   unit a football coach thinks in. Their gap is bye weeks alone (105 of 130 exact, worst 1).
+   Soccer is NOT in this, and the measurement is why: a cup week is two advances on one step, so an absence there is
+   counted in match-parts and "matches" is close to true (284 of 298 exact). Counting games made it worse, 263 of
+   298, and wrong around a cup half. The flag went on there for an afternoon on an idiom argument and came off on a
+   measurement; src/leagues/epl/05_league.js carries that note.
+   Where the fixture list cannot answer, the step count stands with a word that is true of a step. Two cases, both
+   measured: a spell outliving the fixture list prints the games it has left in the regular season, and that is the
+   number of games the man really missed (Edmonton, "out 67 games", 67 missed); a spell with no games left to count
+   at all falls back, which happens once in 61 absences across the three leagues, on a man hurt at the last step,
+   and printed "out 105 game days" (Muse's own string) until the fallback was given "days".
+   LEAGUE.outInGames is set on the three leagues where the number misleads, so which they are is greppable and not
+   inferred from a flag that means something else. */
+/* from: the day the spell is being counted from, today unless a caller says otherwise. The sim digest reports an
+   injury that happened earlier in the block it just played, and prints the length it had on that day, so its window
+   starts on that day and not on today's step. */
+function outGamesIn(n,team,from){
   if(!LEAGUE.outInGames||!SEA||!SEA.sched||!n||!team)return null;
-  const to=SEA.step+n; let g=0;
+  const s0=(from==null?SEA.step:from), to=s0+n; let g=0;
   for(let i=0;i<SEA.sched.length;i++){ const x=SEA.sched[i];
-    if(x.week>=SEA.step&&x.week<to&&(x.home===team||x.away===team))g++ }
+    if(x.week>=s0&&x.week<to&&(x.home===team||x.away===team))g++ }
   return g||null;                                   // 0 left is no answer, not "out 0 more games"
 }
 /* the number and its unit apart, so each caller keeps its own word order: "out 12 games", "suspended for 3 more
    matches", "about 12 games". Returning the pair already joined gave "out 12 games more", which is why this is a
    pair and not a string */
-function outUnit(n,team){ const g=outGamesIn(n,team);
-  return g!=null?{n:g,w:g===1?"game":"games"}:{n:n,w:stepWord(n)} }
+function outUnit(n,team,from){ const g=outGamesIn(n,team,from);
+  if(g!=null)return {n:g,w:g===1?"game":"games"};
+  /* no games to count: the playoffs, or a spell the fixture list runs out under. stepWord says "game day" in a
+     daily league, and a step there is a calendar day whether a game falls on it or not, so the fallback says "day".
+     This is the one place Muse's "out 105 more game days" survived the fix. */
+  if(LEAGUE.outInGames&&LEAGUE.daily)return {n:n,w:n===1?"day":"days"};
+  return {n:n,w:stepWord(n)} }
 /* a career's record: W-D-L where games can be drawn */
 function careerRec(C,team,from,to){ const o=yourOTL(team,from,to); return o!==null?`${C.w}-${C.l-o}-${o}`:LEAGUE.draws?`${C.w}-${C.d||0}-${C.l}`:`${C.w}-${C.l}` }
 /* hockey: your overtime losses, which careers and stops never kept (losses include them; Dynasty
@@ -1268,9 +1288,12 @@ function advLabel(){
      in between, so the label names what the press actually does: hand the device on, or sim the day where this coach is
      the last to act. Measured, not assumed: a press by a coach who is not last leaves SEA.step where it was.
      Keyed on LEAGUE.daily and not LEAGUE.skipIdle: pro basketball sets the first and not the second, so keyed on
-     skipIdle it was left out of the fix altogether, and its 0 of 60 in the measurement means the case was never
-     reached in 60 steps and not that the label was right. The two presses do the same thing there (the hand-over
-     branch and SEA.advance are not skipIdle's), so the same two labels are true of it. */
+     skipIdle it was left out of the fix altogether, and its 0 of 60 in the measurement meant the case was never
+     reached in 60 presses and not that the label was right. A club there has three open dates in 82 fixtures, and
+     in a shared seat 60 presses is about 30 days, so the case has to be built rather than waited for: its first
+     open date is step 46 for Boston and 42 for New York, and played up to one of those the published build fails
+     both labels, the hand-over and the sim. test/hotseat-day.js builds it that way and no longer exempts pro
+     basketball from its reach guard. */
   if(LEAGUE.daily&&LEAGUE.dates&&SEA.phase==="week"&&isHotSeat()&&!SEA.nextGame(S.myTeam)){
     if((S.turn||0)<coachCount()-1)return "Pass it over";          // the same words as the screen it brings up
     if(LEAGUE.dates[SEA.step])return `Sim ${LEAGUE.dates[SEA.step]}`;
@@ -2408,14 +2431,14 @@ function rosterView(){
       <div class="dbody">
         <div class="prow2 ${feat?'feat':''}" data-feat="${i}">
           ${typeof faceSVG==="function"?faceSVG(s.n,teamColor(my),34,s.age):""}<div class="pmain"><div class="pname"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,i)}</span>${plLink(my,s.n)}${natTag(s.n)}
-            ${inj?`<span class="outtag">OUT ${outFor(inj.w)}</span>${typeof sportFillInNote==="function"?sportFillInNote(my,i,hurt):""}`:`<span class="startag">STARTER</span>`}
+            ${inj?`<span class="outtag">OUT ${outFor(inj.w,my)}</span>${typeof sportFillInNote==="function"?sportFillInNote(my,i,hurt):""}`:`<span class="startag">STARTER</span>`}
             ${feat?`<span class="feattag">FEATURED</span>`:""}</div>
             <div class="psub">${tag(s)}${college&&s.c>=3?" &middot; <span class='gradtag'>graduates</span>":
               (college&&s.c>=2&&s.r>=76?" &middot; <span class='draftag'>draft risk</span>":"")}</div></div>
           ${starBar(s.r)}<span class="prate">${s.r}</span></div>
         ${s.st2&&s.st2.g?`<div class="sline2">${esc(statLine(P.p,s.st2))}</div>`:""}
         <div class="prow2 bk">
-          <div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,BK(i))}</span>${plLink(my,b.n)}${natTag(b.n)}${hurt[BK(i)]?` <span class="outtag">OUT ${outFor(hurt[BK(i)].w)}</span>`:""}</div>
+          <div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,BK(i))}</span>${plLink(my,b.n)}${natTag(b.n)}${hurt[BK(i)]?` <span class="outtag">OUT ${outFor(hurt[BK(i)].w,my)}</span>`:""}</div>
             <div class="psub">${tag(b)} &middot; ${s.r-b.r>0?(s.r-b.r)+" behind":"even"}</div></div>
           <button class="promo" data-promo="${i}">Start him</button>
           <span class="prate sm">${b.r}</span></div>
@@ -4066,7 +4089,7 @@ function digestIncidents(){
   const my=S.myTeam, F=flash, out=[];
   // your injuries
   (SEA.talent.log[my]||[]).filter(x=>x.kind==="injury"&&x.who&&x.wk>F.from&&x.wk<=F.to).forEach(x=>
-    out.push(`<b>${esc(x.who)}</b> (${esc(x.what)}) got hurt: out ${injSeason(x.weeks)?"for the season":((u)=>"about "+u.n+" "+u.w)(outUnit(x.weeks,my))}.`));
+    out.push(`<b>${esc(x.who)}</b> (${esc(x.what)}) got hurt: out ${injSeason(x.weeks)?"for the season":((u)=>"about "+u.n+" "+u.w)(outUnit(x.weeks,my,x.wk))}.`));
   // the games that stood out: the biggest win, the worst defeat, a rival met
   const G=[]; for(let i=F.from;i<Math.min(SEA.weeks.length,F.to+1);i++)(SEA.weeks[i]&&SEA.weeks[i].games||[]).forEach(g=>{ if(g.home===my||g.away===my)G.push(g) });
   const mg=g=>(g.home===my?g.hp-g.ap:g.ap-g.hp), opp=g=>g.home===my?g.away:g.home, sc=g=>g.home===my?`${g.hp}-${g.ap}`:`${g.ap}-${g.hp}`;

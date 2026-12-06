@@ -55,9 +55,12 @@ const LEAGUE={
     sides:{"Premier League":["PL"],"Championship":["CH"],"League One":["L1"],"League Two":["L2"],
       "National League":["NL"],"National League North":["NN"],"National League South":["NS"]}
   },
-  // round 137 (Muse): an absence is counted in the club's own games, not in steps, because a step here is
-  // not one game of theirs (a calendar day, or a matchday a cup tie makes two of)
-  outInGames:true,
+  /* round 137: soccer is NOT in LEAGUE.outInGames, and the measurement is why. A cup week is two advances on one
+     step (season _adv: the league round, then the midweek ties), so an absence here is counted in match-parts, and
+     "matches" is close to true: observed over 150 advances across every club, the number on the roster screen was
+     right for 284 of 298 absences and worst by 4. Counting the club's games instead made it right for 263 and
+     wrong around a cup half ("out 2 games" where the man missed 1). The flag went on here for an afternoon on an
+     idiom argument, with no measurement behind it, and came off on one. */
   weeks:46, dates:EPL_DATES,
   classes:[], classTag:c=>"Age "+c, bowls:[],
   draftTeams:["the academy"],
