@@ -766,6 +766,16 @@ unreachable from any live build, so nothing a tester is playing moved.
   ambiguous, because every such key's step holds that game in SEA.weeks and the lookup reads the weeks entry first.
   The first run of that probe said AMBIGUOUS in pro basketball and hockey, which was the probe forgetting the weeks
   entry, not the game.
+- Trap, paid for once: `document.elementFromPoint(x,y)` and a real click at the same pixel do not always agree at a
+  button's edge. The round 137 fast tier's only new failure was `call-pixel` on soccer, and the cause was the panel
+  commit making soccer's live screen taller, so a remembered control's centre (50, 613) came to rest 0.8px above an
+  option whose rect top was 613.8. elementFromPoint answered with the button; the click landed in the 8px gap
+  between options and reached no button, so the guard never ran and the test then read the previous call's answer
+  out of `live.replay` as a wrong grading. A tap in that gap being graded as nothing is correct, so the test was
+  wrong, not the game: it now requires the pixel to be 2px inside the option. Still MATCH here with the same
+  coverage (5 of 7 sports reaching the case, 7 the plain tap), still 10 failed on the published build. The method
+  that settled it is worth reusing: build the one sport at the commit before the suspect change, keep the other six
+  current, and run the test against the mixed dist. One build, one run, and it names the commit.
 - Still measured but not built: the Edmonton billing and the power-rank items (questions 9 and 10), and the injured
   starter (question 12).
 - Fast tier on the overnight build (WORKERS=4 BROWSERS=2): 132 of 137 passed, 3961s. All five failures are the five

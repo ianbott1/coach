@@ -39,9 +39,15 @@ let bad=0; const ok=(k,c,m)=>{ran[k]++; if(!c){bad++; hurt[k]++; if(bad<=14)cons
       return {ctl:es} },SEL);
     if(s.done)break;
     if(!s.ask){ if(s.ctl.length)mem=s.ctl; await pg.waitForTimeout(60); continue }
-    // which remembered pixel now holds a call option, and which option holds none of them
+    /* which remembered pixel now holds a call option, and which option holds none of them.
+       round 137: the pixel must be 2px inside the option, not merely what elementFromPoint returns for it. Soccer's
+       collision came to rest 0.8px above a button's top edge (rect top 613.8, the control's centre y 613), where
+       elementFromPoint still answered with the button but a real click landed in the 8px gap between options and
+       reached no button at all. A tap in that gap is graded as nothing, which is right; the test read it as the
+       guard failing, and then read the previous call's answer out of live.replay as a wrong grading. */
     const pick=await pg.evaluate(ps=>{ const hit=[]; for(const p of ps){ const e=document.elementFromPoint(p.x,p.y);
-        const b=e&&e.closest&&e.closest('button'); if(b&&b.dataset&&b.dataset.call)hit.push({p:p,call:String(b.dataset.call)}) }
+        const b=e&&e.closest&&e.closest('button'); if(b&&b.dataset&&b.dataset.call){ const r=b.getBoundingClientRect();
+          if(p.x>=r.left+2&&p.x<=r.right-2&&p.y>=r.top+2&&p.y<=r.bottom-2)hit.push({p:p,call:String(b.dataset.call)}) } }
       const cold=[...document.querySelectorAll('.callbtn')].map((b,i)=>({i:i,call:String(b.dataset.call||'')}));
       return {hit:hit,cold:cold} },mem);
     await pg.waitForTimeout(900);          // past the 700 ms deadline: this is the tap that used to be graded
