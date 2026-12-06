@@ -867,6 +867,26 @@ unreachable from any live build, so nothing a tester is playing moved.
   landed after this tier, so it is covered by targeted runs (`polish`, `deadnames cfb ncaab`, `bb-portal`,
   `bb-screens`, `cfb-portal`, `migrate`, `plclick`, `pbp-feed`) and four goldens, not by a tier. `live-stats`,
   `runplay-sync`, `nba-fo` and the nba/nhl/epl screen tests have not been rerun since the possessive commit.
+  Swept afterwards, on a build of `2f81fb5` with all five non-college pages rebuilt (the commit's file is core and
+  only cfb and ncaab had been rebuilt, so those five pages were a commit behind when the tier ran): all six MATCH,
+  `nba-fo`, `nba-screens` (884 screens), `nhl-screens` (720), `epl-screens` (533) three at a time, `live-stats` and
+  `runplay-sync` alone.
+- Tier 3, the pane going stale after a game (Grokbot, in both his reports: "the right-hand panel keeps the game 1
+  box score, or the last player page opened, while the left side shows the new result"). Three pages outrank `view`
+  in the render chain (the `<main>` expression in `99_app.js`): the game page (`gameSel`), the player page
+  (`playerSel`) and the team page (`tacticsOpen`). Nothing cleared them when a result arrived, so the page you had
+  open when you pressed Play stayed up. `paneToResult()` clears all three and is called from every site that sets
+  `flash`: `resolveWeek` (your own game played out, the path he played), `doAdvance`, `simAhead`, `simRun`,
+  `simPostOn` and the shared seat's handover. The keyboard shortcuts 1 to 5 set `view` and `playerSel` only, so with
+  a game page up a press changed nothing visible, which is his "first clicks are sometimes ignored"; they call it
+  too. Cleared rather than repointed at the game just played, which is what he asked for: the result card comes
+  first by design (round 42) and a box score gives away a score the half reveal is still holding (question for Ian).
+  Measured in all seven, on every arrival path, as counted groups that fail if they reach no case
+  (`test/stalepane.js`: MATCH 158 checks, and 158 of 158 fail on the build before it; your own game 21 cases, a
+  plain advance 21, sim ahead 21, the postseason 16). The layout he reported it in is 1280px, which the node
+  harness cannot be (390px), so `test/stalepane-wide.js` presses the real buttons and the real keys in a browser:
+  MATCH 27 checks, and 12 of 26 fail on the build before it. Both are in the fast tier. All seven fast goldens
+  MATCH untouched, as they must: the golden walk never opens one of those pages.
 - Tier 1, soccer's bye weeks out of order (Muse: "Matchday 7 Bye listed before Matchday 6, Matchday 13 Bye before
   11"). Reproduced word for word. digestBlock numbers a played row with LEAGUE.myGameLabel, which counts the club's
   OWN league games, and numbered a bye row with the week's own label, which counts the league's weeks. Soccer is the

@@ -589,6 +589,7 @@ function resolveWeek(step){
   skipCupNight();
   skipOffDaysNow();
   if(isHotSeat())plan="balanced";               // one coach: your gameplan stays as you set it
+  paneToResult();
   flash={type:wasPost?"post":"week",step:step,cup:wasCup};     // a live playoff game gets its result card too
   // on a phone the result card is on the Team view: a game finished from Scores showed only the bracket (Instinct,
   // round 42: "a playoff win without an ending")
@@ -1282,6 +1283,15 @@ if(typeof document!=="undefined"&&document.addEventListener)document.addEventLis
 function leaveLive(){ if(!live||live.done)return; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at;
   liveAway=true; if(view!=="team"&&view!=="stand"&&view!=="scores")view="team"; render(); try{ window.scrollTo(0,0) }catch(e){} }
 function backToLive(){ if(!live||live.done){ liveAway=false; render(); return } liveAway=false; tacticsOpen=false; gameSel=null; playerSel=null; render(); try{ window.scrollTo(0,0) }catch(e){} }
+/* round 137: when a result arrives, the pane it lands in has to be the result's, not whatever page was open when you
+   pressed Play. The game page, the player page and the team page all outrank `view` in the render chain, so a box
+   score opened before an advance stayed up with the new result beside it in the side panel. Grokbot reported it in
+   every sport he checked ("it keeps the game 1 box score, or the last player page opened, while the left side shows
+   the new result") and it reproduces on the path he played, his own game run to its end, in all seven. Every site
+   that sets `flash` calls this. He asked for the pane to be repointed at the game just played: it is cleared
+   instead, because your own result comes first by design (round 42) and a box score would give away a score the
+   half reveal is still holding back. */
+function paneToResult(){ gameSel=null; playerSel=null; tacticsOpen=false }
 function liveAwayBar(){ if(!liveAway||!live||live.done)return ""; const g=live.g, h=live.eng?live.eng.h:0, a=live.eng?live.eng.a:0;
   return `<div class="cand on" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0"><div><b>Your game is paused</b> &middot; ${esc(g.away)} ${a}&ndash;${h} ${esc(g.home)}</div><button class="advance" id="wback" style="flex:0 0 auto">Back to the game</button></div>` }
 function advLabel(){
@@ -1323,7 +1333,7 @@ function simPostOn(ph){
     if(SEA.phase!=="done"&&SEA.postMatchup(S.myTeam))break;
   }
   LEAGUE.ui.afterAdvance(was);                  // the views follow the last round played (Selection Sunday's field)
-  flash={type:"post"}; reveal=null; save(); render();
+  paneToResult(); flash={type:"post"}; reveal=null; save(); render();
 }
 /* an old copy (round 48): the site's version.json names every game's current build; a page whose own stamp differs
    was served from the browser's cache, and says so once, with a reload that asks for the new one */
@@ -1370,7 +1380,7 @@ function doAdvance(){
   // no live game to play (a bye, or watching turned off): still hand over
   if(isHotSeat() && (S.turn||0) < coachCount()-1){
     S.plans[before]=plan;
-    stashCoach(); live=null; plan="balanced";
+    paneToResult(); stashCoach(); live=null; plan="balanced";
     loadCoach((S.turn||0)+1);
     handoff=true; save(); render(); return;
   }
@@ -1384,6 +1394,7 @@ function doAdvance(){
   if(isHotSeat())plan="balanced";
   if(isHotSeat()){ stashCoach(); loadCoach(0) }
   LEAGUE.ui.afterAdvance(ph);
+  paneToResult();
   flash={type:SEA.phase==="week"||before<LEAGUE.weeks?"week":"post",step:before,cup:wasCup};
   if(!isWide()&&heroGame())view="team";              // your result first, on a phone too (round 42)
   const g=heroGame();
@@ -4024,7 +4035,7 @@ function simAhead(){
     { const ap=ENGINE_V>=12?"auto":"balanced"; S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap }   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
     SEA.advance(); clinchAfter(); S.steps++;
   }
-  flash={type:"digest",from:from,to:SEA.step,snap:snap};
+  paneToResult(); flash={type:"digest",from:from,to:SEA.step,snap:snap};
   reveal=null; save(); render();
 }
 
@@ -4096,7 +4107,7 @@ function simRun(to){
     if(stops.decide&&newDecision(my)){why="decide";break}
   }
   simSheet=false;
-  flash={type:"digest",from:from,to:SEA.step,why:why,snap:snap};
+  paneToResult(); flash={type:"digest",from:from,to:SEA.step,why:why,snap:snap};
   reveal=null; save(); render();
 }
 function simSheetHTML(){
@@ -5072,7 +5083,7 @@ window.addEventListener("keydown",e=>{
   if(e.key===" "||e.key==="Enter"){e.preventDefault();
     const b=el("adv2")||el("adv"); if(b&&!b.disabled&&Date.now()-(liveEndedAt||0)>=1200)b.click();}   // round 100: Enter is Skip in a game; a second press as it ends doesn't start the next
   const keys={"1":"team","2":"scores","3":"poll","4":"stand","5":"dyn"};
-  if(keys[e.key]&&!S.off){view=keys[e.key];flash=null;playerSel=null;render()}
+  if(keys[e.key]&&!S.off){view=keys[e.key];flash=null;paneToResult();render()}   /* round 137: with a game page up these did nothing: the pane outranks `view` */
 });
 
 /* the staff room never says the same line twice in one game (Instinct: the

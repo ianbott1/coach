@@ -222,6 +222,17 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   `\s+` after stripping tags. And a name finder must strip both possessive forms, not just `'s`: once a surname
   ending in s took the apostrophe alone, `hk-ledger.js` read "Lyons' shot gloved down by Chisholm" as naming the
   goalie first and reported 14 of 5331 feed lines under the wrong club on a feed that was right.
+- Three pages outrank `view` in the render chain (the `<main>` expression in `99_app.js`): the game page
+  (`gameSel`), the player page (`playerSel`) and the team page (`tacticsOpen`). A test that sets `view` and reads
+  the pane is reading whichever of those is still set, so a check can pass or fail on a screen it never meant to
+  draw. It is also why round 137's stale pane was invisible to every test that opens a page and then advances: they
+  all read the page they opened. Set the selections to null before reading a tab, and after an advance read what
+  the user would see, not what you asked for.
+- A browser check that asserts the result card is on the page must first ask the app whether there was a game to
+  show. Asserting `.hero` flatly failed 1 run in 4 of round 137's wide-layout test on a build that was right, in
+  college football, because the advance landed on a bye week. `heroGame()` is the app's own answer. The same test
+  waited 1800ms after a press, which is the boundary of the 1500ms half-reveal timer, so it sometimes read the page
+  between the two renders: wait past the timer, not on it.
 - Do not run a probe, a golden or anything else beside a tier. A tier at four workers and two browsers is already at
   Ian's cap, and the measurement probes I ran next to one made "pro basketball: the win chance follows the score in
   overtime" fail in it; alone on the same build it MATCHes over 900 samples. The tier is cheap to wait for and a
