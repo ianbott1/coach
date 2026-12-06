@@ -344,6 +344,12 @@ function addStats(dst,src){dst.g=(dst.g||0)+1; Object.keys(src).forEach(k=>dst[k
 function statLine(pos,s){
   if(!s||!s.g)return "";
   const pg=k=>((s[k]||0)/s.g).toFixed(1);
+  /* round 137 (Grokbot: "PPG appears on single-game lines in both basketballs"): one game is a total, not an
+     average, and a per-game label on it reads as a season */
+  if(s.g===1){ const t=(k,w)=>{ const v=Math.round(s[k]||0); return `${v} ${v===1?w:w+"s"}` };
+    if(pos==="PG")return `${t("pts","point")}, ${t("ast","assist")}, ${t("reb","rebound")}`;
+    if(pos==="PF"||pos==="C")return `${t("pts","point")}, ${t("reb","rebound")}, ${t("blk","block")}`;
+    return `${t("pts","point")}, ${t("reb","rebound")}, ${t("tpm","three")}` }
   if(pos==="PG")return `${pg("pts")} ppg, ${pg("ast")} apg, ${pg("reb")} rpg`;
   if(pos==="PF"||pos==="C")return `${pg("pts")} ppg, ${pg("reb")} rpg, ${pg("blk")} bpg`;
   return `${pg("pts")} ppg, ${pg("reb")} rpg, ${pg("tpm")} 3pm`;

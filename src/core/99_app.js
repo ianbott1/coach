@@ -2374,7 +2374,7 @@ function rosterStatsHTML(t){
     let G=groups.find(x=>x.key===key); if(!G){ G={key:key,cols:cols,rows:[]}; groups.push(G) }
     const st=p.st2||blankStats(pos); G.rows.push({p:p,i:i,pos:pos,st:st,v:[p.r,st.g||0].concat(cols.map(c=>{ const x=c[1](Object.assign({g:0},st)); const n=parseFloat(String(x).replace(/^\./,"0.")); return isNaN(n)?x:n })),txt:[String(p.r),String(st.g||0)].concat(cols.map(c=>String(c[1](Object.assign({g:0},st)))))}) });
   return `<div class="grouphead">Season stats &middot; tap a heading to sort</div>`+groups.map(G=>{
-    const sorted=rosterSort.g===G.key&&rosterSort.c>=0, heads=["Rtg","G"].concat(G.cols.map(c=>c[0]));
+    const sorted=rosterSort.g===G.key&&rosterSort.c>=0, heads=["Rtg","GP"].concat(G.cols.map(c=>c[0]));   /* round 137: the roster's season stats headed games "G" beside hockey's goals column, also "G" */
     const rows=G.rows.slice(); if(sorted)rows.sort((a,b)=>{ const x=a.v[rosterSort.c], y=b.v[rosterSort.c]; return (typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y)))*rosterSort.dir });
     const th=(h,c)=>`<th data-rsort="${esc(G.key)}" data-rcol="${c}" role="button" tabindex="0" style="text-align:right;padding:4px 6px;color:${sorted&&rosterSort.c===c?"var(--accent,#F4C95D)":"var(--muted)"};font-weight:600;white-space:nowrap;cursor:pointer">${esc(h)}${sorted&&rosterSort.c===c?(rosterSort.dir<0?" &#9660;":" &#9650;"):""}</th>`;
     return `<div style="overflow-x:auto;margin:4px 0 12px"><table style="border-collapse:collapse;font:12px/1.3 var(--mono);width:100%">

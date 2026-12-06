@@ -275,6 +275,16 @@
    "fp": "a0d20eafacf20fba",
    "from": "0203dbca7ee5761d",
    "note": "round 137: team names carry their club colour (Ian, three times over). Display only: every full fingerprint moves in screens alone against the goldens recorded one commit earlier, 57 seasons across the seven, games/post/champion/rec/poll/heis/history/universe identical; and the whole raw markup diff in hockey, 664 lines, is byte-identical to the old once the new class and --tc are stripped, 0 residue."
+  },
+  {
+   "fp": "a0d20eafacf20fba",
+   "from": "a0d20eafacf20fba",
+   "note": "round 137: the games column is headed GP, football names its passing, rushing and receiving columns, a single game is a total not a per-game average in both basketballs, and soccer's player page shows the pound"
+  },
+  {
+   "fp": "a0d20eafacf20fba",
+   "from": "a0d20eafacf20fba",
+   "note": "round 137: the games column is headed GP on the roster table and the player page, football names its passing, rushing and receiving columns, a single game is a total not a per-game average in both basketballs, and soccer player page shows the pound"
   }
  ],
  "result": {

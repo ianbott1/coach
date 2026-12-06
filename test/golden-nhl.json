@@ -805,6 +805,16 @@
    "fp": "37ddb1090e1e3ceb",
    "from": "f966c034fe52f48f",
    "note": "round 137: team names carry their club colour (Ian, three times over). Display only: every full fingerprint moves in screens alone against the goldens recorded one commit earlier, 57 seasons across the seven, every other field identical."
+  },
+  {
+   "fp": "37ddb1090e1e3ceb",
+   "from": "37ddb1090e1e3ceb",
+   "note": "round 137: the games column is headed GP, football names its passing, rushing and receiving columns, a single game is a total not a per-game average in both basketballs, and soccer's player page shows the pound"
+  },
+  {
+   "fp": "37ddb1090e1e3ceb",
+   "from": "37ddb1090e1e3ceb",
+   "note": "round 137: the games column is headed GP on the roster table and the player page, football names its passing, rushing and receiving columns, a single game is a total not a per-game average in both basketballs, and soccer player page shows the pound"
   }
  ],
  "result": {

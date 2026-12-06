@@ -364,7 +364,10 @@ function statProd(pos,s){
 
 
 /* ---- stats pages (round 69): column labels and the league's leader boards ---- */
-const STAT_ABBR={cmp:"Cmp",att:"Att",pyd:"Yds",ptd:"TD",int:"Int",car:"Car",ryd:"Yds",rtd:"TD",rec:"Rec",cyd:"Yds",ctd:"TD",pan:"Pancakes",ska:"Sacks allowed",tkl:"Tkl",sck:"Sacks",tfl:"TFL",pd:"PD",ints:"Int"};
+/* round 137 (Grokbot, "wrong or misleading labels"): a quarterback's table had two columns headed "Yds" and two
+   headed "TD" (passing beside rushing), and a back's had two of each as well (rushing beside receiving), with no
+   column group to tell them apart. Each one now says which. */
+const STAT_ABBR={cmp:"Cmp",att:"Att",pyd:"Pass Yds",ptd:"Pass TD",int:"Int",car:"Car",ryd:"Rush Yds",rtd:"Rush TD",rec:"Rec",cyd:"Rec Yds",ctd:"Rec TD",pan:"Pancakes",ska:"Sacks allowed",tkl:"Tkl",sck:"Sacks",tfl:"TFL",pd:"PD",ints:"Int"};
 const LEADERS=[
   {l:"Passing yards",pos:["QB"],v:s=>s.pyd||0},{l:"Passing touchdowns",pos:["QB"],v:s=>s.ptd||0},
   {l:"Rushing yards",pos:["RB","QB"],v:s=>s.ryd||0},{l:"Rushing touchdowns",pos:["RB","QB"],v:s=>s.rtd||0},
