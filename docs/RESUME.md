@@ -46,9 +46,10 @@ wait gets a `timeout`, so it always exits and always reports, and every piece of
   backup centre with 0 rebounds in 17 games), `longrun.js --short` (1 band out).
 
 ### Running
-- Six re-runs of the tests the tier starved, two browsers at a time, `$SP/re/*.log` (`$SP` is
-  /private/tmp/claude-501/s/085514742691/scratchpad), started 11:59, marker `$SP/re/DONE`: ev-full, sc-watch,
-  bb-full, deadnames (nhl epl mlb), ot-wp, read-marks. Nothing else may run beside them.
+- The SECOND fast tier, on `8dc47d8` with live-mono trimmed, started 12:06, `$SP/tier-8dc47d8.log` (`$SP` is
+  /private/tmp/claude-501/s/085514742691/scratchpad), bounded by `timeout 10800`, writes TIERDONE when it ends.
+  Due about 13:20. Nothing may run beside it. Ian asked for this re-run rather than pushing on the per-test
+  re-runs, and the six separate re-runs were stopped because the tier covers all of them.
 
 ### The fast tier on 5175f04: 146 of 159 passed, 7389s
 Thirteen failures, and the shape of them matters. Five are assertion failures and every one is pre-existing,
@@ -75,7 +76,13 @@ and the mlb short golden (MATCH).
   season matches its fast record field for field.
 
 ### Next action
-1. Read `$SP/tier-5175f04.log` when it ends. Known failures, all measured pre-existing: `cfb-portal.js` (1 of
+1. Read `$SP/tier-8dc47d8.log` when it ends. The eight tests that timed out in the first tier are the ones to
+   look at: if they pass, the load explanation is confirmed and the batch is clean. Anything that fails and is
+   not one of the five pre-existing assertion failures below is new and gets re-run alone before anything else.
+2. Push the branch (`git push origin e43-ledger-ui`). Ian merges and releases; never push to main.
+
+### Superseded: reading the FIRST tier
+1. Read `$SP/tier-5175f04.log`. Known failures, all measured pre-existing: `cfb-portal.js` (1 of
    10083), `polish.js` (a college-basketball backup centre with 0 rebounds in 17 games), `longrun.js --short`
    (1 band out), `fb-full.js`'s Clemson case, `migrate.js` (not in the fast tier). Anything else is new.
 2. Push the branch. Ian merges and releases.
