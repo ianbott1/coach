@@ -233,6 +233,17 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   college football, because the advance landed on a bye week. `heroGame()` is the app's own answer. The same test
   waited 1800ms after a press, which is the boundary of the 1500ms half-reveal timer, so it sometimes read the page
   between the two renders: wait past the timer, not on it.
+- `golden.js`'s loader puts the page's nodes in a global (`__nodes`), so loading a second game in the middle of a
+  league's run retargets every `__ev` read that follows to the other game's screen. In round 137 that made three
+  groups of a new test come out empty, which read exactly like three unreachable cases; the fix was to give the
+  second game its own loop at the end of the file. One game per loop, or re-capture after every load.
+- A group's case count is a claim that the thing happened, not that the code was called. Round 137's sim-ahead
+  group counted 21 cases while only 6 were real: `simAhead` returns at once when `canSkip()` is null, so the other
+  15 cases asserted that a pane which nothing had touched was unchanged, and two of them then failed honestly on a
+  correct build. Have the step that makes the result arrive return false when the path refuses, skip the case, and
+  print why. And where the case needs a particular state (a step that offers Sim ahead, a shared seat that has
+  played two whole steps, `handoff` cleared the way the button clears it), walk to that state BEFORE opening the
+  page you are about to read: the walk is itself an arrival and clears the pane under the case.
 - Do not run a probe, a golden or anything else beside a tier. A tier at four workers and two browsers is already at
   Ian's cap, and the measurement probes I ran next to one made "pro basketball: the win chance follows the score in
   overtime" fail in it; alone on the same build it MATCHes over 900 samples. The tier is cheap to wait for and a

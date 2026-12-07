@@ -25,7 +25,7 @@ function load(lg){
   fs.writeFileSync(tmp,s[0]+'<script>'+js.join('</script>'));
   const api=m.exports.load(tmp); fs.unlinkSync(tmp); api.ev=globalThis.__ev; return api;
 }
-let bad=0, checks=0; const counts={};
+let bad=0, checks=0; const counts={}, per={};
 const ok=(c,msg)=>{ checks++; if(!c){bad++;console.log('  FAIL '+msg)} };
 const BACK=/data-gameback|data-plback|data-tpback|data-tacback/;      /* the Back button of each of the three pages */
 /* open the game page the way the click handler does (99_app.js, data-gamepage) */
@@ -44,11 +44,14 @@ function openTeamPage(ev){ ev('tacticsOpen=true; render()'); return BACK.test(St
 const PAGES=[['the game page',openGame],['the player page',openPlayer],['the team page',openTeamPage]];
 /* one case: open a page, let a result arrive by `arrive`, and read the pane */
 function one(lg,group,label,api,ev,open,arrive){
+  const nm=open===openGame?'the game page':open===openPlayer?'the player page':'the team page';
   ev('gameSel=null; playerSel=null; tacticsOpen=false; render()');
-  if(!open(ev))return;                                  // the page would not open here: not a case
-  arrive();
+  if(!open(ev)){ console.log(`  skip ${lg} ${group}: ${nm} would not open here (phase ${ev('SEA.phase')})`); return }
+  /* and a case is only a case if the result really arrived: `arrive` returns false where the path refused (no skip
+     available, say), and a refusal counted as a case is how a group of 21 passed on 6 real ones. */
+  if(arrive()===false){ console.log(`  skip ${lg} ${group}: ${label} did not happen here (phase ${ev('SEA.phase')})`); return }
   const h=String(ev('__nodes.app.innerHTML'));
-  counts[group]=(counts[group]||0)+1;
+  counts[group]=(counts[group]||0)+1; per[group]=per[group]||{}; per[group][lg]=(per[group][lg]||0)+1;
   ok(!BACK.test(h),`${lg}: after ${label}, ${open===openGame?'the game page':open===openPlayer?'the player page':'the team page'} is still the pane`);
   ok(!ev('gameSel')&&!ev('playerSel')&&!ev('tacticsOpen'),`${lg}: after ${label}, a page is still selected (gameSel=${!!ev('gameSel')} playerSel=${!!ev('playerSel')} tacticsOpen=${!!ev('tacticsOpen')})`);
 }
@@ -68,18 +71,56 @@ for(const lg of Object.keys(FILE)){
   ev('S.watchMode="never"');
   for(const [nm,open] of PAGES)
     one(lg,'a plain advance','an advance',api,ev,open,()=>ev('simAdvance()'));
-  /* 3. sim ahead: the digest */
-  for(const [nm,open] of PAGES)
-    one(lg,'sim ahead','simming ahead',api,ev,open,()=>ev('if(canSkip())simAhead(); else simAdvance()'));
-  /* 4. the postseason: simPostOn, reached by playing the season out */
+  /* 3. a club name clicked on the game page. Both clubs are links there since this round, and the click calls
+        openTeam, which set the Dynasty view behind a game page that kept the screen: a dead click. */
+  { ev('gameSel=null; playerSel=null; tacticsOpen=false; render()');
+    if(openGame(ev)){
+      const t=/data-team="([^"]+)"/.exec(String(ev('__nodes.app.innerHTML')));
+      if(t){ counts['a club link']=(counts['a club link']||0)+1; per['a club link']=per['a club link']||{}; per['a club link'][lg]=1;
+        const after=String(ev(`openTeam(${JSON.stringify(t[1])}); __nodes.app.innerHTML`));
+        ok(!BACK.test(after)&&!ev('gameSel'),`${lg}: the club link on the game page left the game page up (view=${ev('view')})`) } } }
+  /* 4. sim ahead: the digest. Only where the league offers it, and counted as its own group rather than folded in
+        with a fallback, which would let 21 cases of a plain advance pass for 21 cases of simming ahead. */
+  /* Sim ahead is offered only where a bigger week sits at least two steps off (canSkip), so the step the career
+     happens to be on is usually not one of them: asking at one step gave 3 cases in 2 leagues. Walk to a step that
+     offers it before opening the page, since the walk is itself an arrival and would clear the page under the case. */
+  const toSkippable=()=>{ let g=0; while(!ev('!!canSkip()')&&ev('SEA.phase==="week"')&&g++<30)ev('simAdvance()'); return ev('!!canSkip()') };
+  for(const [nm,open] of PAGES){
+    if(!toSkippable()){ console.log(`  skip ${lg} sim ahead: no step in the next 30 offers it (phase ${ev('SEA.phase')})`); continue }
+    one(lg,'sim ahead','simming ahead',api,ev,open,()=>{ if(!ev('!!canSkip()'))return false; ev('simAhead()') });
+  }
+  /* 5. the digest's stop: simRun, which is Sim ahead to a chosen week and stops at news */
+  if(ev('typeof simRun==="function"&&SEA.phase==="week"'))
+    for(const [nm,open] of PAGES)
+      one(lg,"the digest's stop","the digest stopped",api,ev,open,()=>{ if(!ev('SEA.phase==="week"'))return false; ev('simRun(Math.min(SEA.step+3,LEAGUE.weeks))') });
+  /* 6. the postseason: simPostOn, reached by playing the season out */
   let n=0; while(ev('SEA.phase==="week"')&&n++<4000)ev('simAdvance()');
+  if(!ev('SEA.phase!=="week"&&SEA.phase!=="done"'))console.log(`  skip ${lg} the postseason: the season is ${ev('SEA.phase')} after ${n} advances`);
   if(ev('SEA.phase!=="week"&&SEA.phase!=="done"'))
     for(const [nm,open] of PAGES)
       one(lg,'the postseason','the postseason simmed on',api,ev,open,()=>ev('simPostOn(SEA.phase)'));
 }
-for(const g of ['your own game','a plain advance','sim ahead','the postseason']){
+
+/* 7. the shared seat's handover, in a loop of its own. golden.js puts the loaded page's nodes in a global
+   (`__nodes`), so loading a second game in the middle of a league's run made every later read in that run read the
+   other game's screen: three groups came out empty for that reason and not because the case was unreachable. */
+for(const lg of Object.keys(FILE)){
+  const api=load(lg), ev=api.ev;
+  ev('window.scrollTo=()=>{}');
+  api.newDynasty(ev('NAMES[0]'),5,'T',[{team:String(ev('NAMES[0]')),name:'A'},{team:String(ev('NAMES[1]')),name:'B'}]);
+  if(!ev('isHotSeat()')){ console.log(`  skip ${lg} the shared seat's handover: no shared seat`); continue }
+  ev('S.watchMode="never"');
+  /* one press per coach per step, so eight presses are four played steps; `handoff` stays up until the next coach
+     taps "I'm ready" (the #hgo button), which is what ready() does here. */
+  const ready=()=>ev('handoff=false; delete handoffNotes[S.myTeam]; render()');
+  for(let i=0;i<8;i++){ ev('doAdvance()'); ready() }
+  for(const [nm,open] of PAGES)
+    one(lg,"the shared seat's handover",'the device was handed on and the next coach tapped ready',api,ev,open,()=>{ ev('doAdvance()'); ready() });
+}
+
+for(const g of ['your own game','a plain advance','a club link','sim ahead',"the digest's stop",'the postseason',"the shared seat's handover"]){
   const c=counts[g]||0;
-  console.log(`  ${g}: ${c} cases`);
+  console.log(`  ${g}: ${c} cases (${Object.keys(FILE).map(l=>l+' '+((per[g]||{})[l]||0)).join(', ')})`);
   if(!c){ bad++; console.log(`  FAIL the group "${g}" reached no case, so it proved nothing`) }
 }
 console.log(`${bad?'MISMATCH':'MATCH'} the pane follows the result: ${checks} checks, ${bad} failed`);

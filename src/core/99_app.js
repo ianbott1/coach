@@ -3526,6 +3526,11 @@ function coachesView(){
 
 function openTeam(t){
   if(!t||!CONF[t])return;
+  /* round 137: and the page you were on gives way, or the click does nothing. A game page carries both clubs'
+     names (they became links in this round's clickable-names work), and a club name clicked there set the Dynasty
+     view behind a game page that kept the screen: measured in pro basketball, view="dyn" with the game page still
+     drawn. That is the clicked half of Grokbot's "first clicks are sometimes ignored". */
+  paneToResult();
   view="dyn"; dynTab="teams"; dynTeam=t; flash=null; save(); render();
   window.scrollTo({top:0});
 }
@@ -4499,7 +4504,7 @@ function render0(){
     b.onclick=go; b.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.stopPropagation(); go() } } });
   // "See the draw": the cup page (soccer), from wherever it's offered
   document.querySelectorAll("[data-cupview]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation();
-    view="poll"; LEAGUE.ui.subtab({dataset:{et:"CUP"}}); flash=null; window.scrollTo({top:0}); render() });
+    view="poll"; LEAGUE.ui.subtab({dataset:{et:"CUP"}}); flash=null; paneToResult(); window.scrollTo({top:0}); render() });
   const db=el("dback"); if(db)db.onclick=()=>{dynTeam=null;render()};
   document.querySelectorAll("[data-go]").forEach(b=>{ b.onclick=e=>{ e.stopPropagation(); goTo(b.dataset.go) }; b.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.stopPropagation(); goTo(b.dataset.go) } } });
   document.querySelectorAll("[data-coach]").forEach(b=>b.onclick=()=>{

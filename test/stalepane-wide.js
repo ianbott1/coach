@@ -44,6 +44,15 @@ const DIST=process.env.DIST||path.join(__dirname,'..','dist');
       await adv();
       ok(await p.$('[data-plback]')===null,`${f}: the player page is gone after the Play button`); }
     else ok(false,`${f}: no name to open on the page`);
+    /* a club name clicked on the game page: both clubs are links there, and the click calls openTeam, which set the
+       Dynasty view behind a game page that kept the screen. This is the clicked half of "first clicks are sometimes
+       ignored", and it is a real click here, not a call to the handler. */
+    ok(await toGame(),`${f}: the game page opens again for the club link`);
+    const tl=await p.$('[data-gameback] ~ * [data-team]')||await p.$('[data-team]');
+    if(tl){ const club=await tl.evaluate(e=>e.dataset.team); await tl.click(); await p.waitForTimeout(400);
+      ok(await p.$('[data-gameback]')===null&&await p.evaluate(()=>view)==='dyn',
+         `${f}: the club link (${club}) on the game page reaches that club's page`); }
+    else ok(false,`${f}: no club link on the game page`);
     /* the keyboard shortcuts, with a page open */
     ok(await toGame(),`${f}: the game page opens again for the keyboard check`);
     await p.keyboard.press('2'); await p.waitForTimeout(300);
