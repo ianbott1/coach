@@ -17,7 +17,7 @@ wait gets a `timeout`, so it always exits and always reports, and every piece of
 - Long jobs write their own log in the scratchpad and the log's path goes in "Running" below, so a later session
   can read the result without rerunning it.
 
-## State at 2026-12-07 15:55, branch e43-ledger-ui (release prep done to step 5; steps 6 to 10 wait on Ian)
+## State at 2026-12-07 17:05, branch e43-ledger-ui (STEP 8 FAILED 3 CHECKS, NOT YET TRIAGED; nothing committed)
 
 ### Done and committed
 - `4de3edb` Round 137 small-items batch: football shirt numbers, the night's games on every day, soccer's
@@ -67,6 +67,11 @@ wait gets a `timeout`, so it always exits and always reports, and every piece of
   ncaab 126px, nba 162px); hockey, soccer and baseball fit. Measured by the new `tools/measure/box-overflow.js`,
   and its output on the two builds is byte-identical, so round 137 did not cause it. Round 138 candidate.
 - Step 9 part done: the release-prep entry is in ARCHITECTURE.md.
+- **Ian's decision, 7 December: ship round 137 with engine 45 left off.** The bump goes at the head of round 138.
+- Step 6 done: `cp dist/site/*.html dist/site/version.json .`. The root now carries the round 137 pages.
+- Step 7 done and clean: root vs dist/site 0 differences, dist vs dist/site 0 differences, and all seven
+  version.json stamps match each page's own BUILD_ID. `tools/parse-check.sh .` ok for all seven, and
+  `node tools/_stampcheck.js .` MATCH: every title screen shows its own stamp.
 
 ### FOUND IN THE PREP: engine 45 is committed but switched off
 Two commits on the branch, `2099048` and `cde20fe`, add the Group of Six transfer-portal fix that Ian chose the
@@ -81,7 +86,34 @@ Recommended to Ian and awaiting his word: ship round 137 with 45 off and make th
 goldens. A heartbeat must NOT bump it: it is an engine change and Ian's call.
 
 ### Running
-- nothing.
+- `node test/confirm-taps.js .` may still be running; log `.../rel-taps.log`, ends TAPSDONE. Check before rerunning.
+
+### STOP: THE ROOT PAGES ARE COPIED BUT NOT COMMITTED
+This is the dangerous half-state. `cp dist/site/*.html dist/site/version.json .` has been done, so the working
+tree holds the round 137 pages, but there is NO release commit. The branch tip `bdf4e50` still carries the
+4 December pages (football-coach.html BUILD_ID e305541 committed, d13f3af on disk).
+Consequences, both real:
+- If Ian runs the step 10 merge now, main gets the OLD pages. The release would ship nothing.
+- `git checkout main` will likely refuse, because those tracked root pages are modified.
+Do not resolve this by committing until the three failures below are triaged. If the release is abandoned,
+`git checkout -- '*.html' version.json` puts the root back to the published build.
+
+### STEP 8 RESULT: 3 FAILURES, NONE YET CHECKED AGAINST THE PUBLISHED BUILD
+`DIST=. node --max-old-space-size=8192 test/regressions.js` against the ROOT build (log `.../rel-regressions.log`):
+1. `FAIL basketball-coach-pro.html: a payroll of 224.3 past 221.686`
+2. `FAIL college basketball: promoting the healthy backup cost strength (1703 to 1675)`
+3. `FAIL baseball-coach-pro.html: the chance shown against the engine over 5 opponents: mean 6.1 points,
+   worst Cincinnati (gap 31): shows 46%, wins 35%`
+None of these is among the five known pre-existing fast-tier failures (cfb-portal, longrun --short, polish,
+fb-full's Clemson case, boxscores), so by CLAUDE.md each is NEW until measured otherwise, and the release is
+BLOCKED until they are.
+**The triage, and it is one command per build, not a guess:** the published 4 December build is recoverable from
+git at the branch tip, because the root pages there are still the published ones. So:
+    mkdir -p /tmp/pubroot && cd ~/football-coach-new
+    git archive bdf4e50 -- '*.html' version.json | tar -x -C /tmp/pubroot
+    DIST=/tmp/pubroot node --max-old-space-size=8192 test/regressions.js
+Compare FAIL for FAIL. Any that fails identically there is pre-existing and does not block; any that passes there
+is a round 137 regression and the release stops until it is understood.
 
 ### The second fast tier on 8dc47d8: 154 of 159, 4289s, 0 timeouts
 The five failures are the five pre-existing assertion failures and nothing else (`cfb-portal`, `longrun --short`,
@@ -115,20 +147,15 @@ and the mlb short golden (MATCH).
   season matches its fast record field for field.
 
 ### Next action
-1. **Waiting on Ian, and nothing else can move until he answers:** ship round 137 with engine 45 left off
-   (recommended: the clean tier and college football's goldens are both tied to this build, and flipping an engine
-   gate at release time invalidates both), or bump ENGINE_NOW to 45 first and pay for a golden re-record and a
-   fresh tier. His answer decides what gets copied to the repo root, so step 6 must not happen before it.
-2. Then steps 6 to 8, which are mine: `cp dist/site/*.html dist/site/version.json .`, the byte compare both ways,
-   and the smoke tests (`node tools/_stampcheck.js .`, `DIST=. node test/regressions.js` with
-   `--max-old-space-size=8192`, `node test/confirm-taps.js .`). Then the release commit on the branch.
-3. Step 10 is Ian's alone: `cd ~/football-coach-new && git checkout main && git merge --ff-only e43-ledger-ui &&
-   git push origin main`. Never mine.
-4. Also waiting on Ian: the "He's" pronoun decision, and whether to spend an hour on the narrow type slice
-   (per-game tsconfig, node types, `@typedef` for the six shapes that have bitten, `test/` in the check).
-5. For round 138, found by this prep and written up in ARCHITECTURE.md: the game page clips at 390px in four of
-   seven games (both basketballs lose Stl, Blk, TO, PF and +/- off the right edge). Pre-existing, measured
-   identical on the published build. `tools/measure/box-overflow.js` is the probe.
+1. Triage the three step-8 failures with the command in the block above. This is the only thing that matters.
+2. If all three are pre-existing: release commit on the branch,
+   `Round 137 release: published pages (dist/site to the root, version.json)`, push the branch, and tell Ian he
+   can run step 10. Add the three to the round notes as known pre-existing.
+3. If any is new: do NOT commit the pages. Tell Ian plainly which one and hold the release.
+4. Step 10 is Ian's alone, and only after step 2:
+   `cd ~/football-coach-new && git checkout main && git merge --ff-only e43-ledger-ui && git push origin main`
+5. Not blocking: the "He's" pronoun decision, the narrow type slice, and for round 138 the 390px game-page
+   clipping (`tools/measure/box-overflow.js`) and bumping ENGINE_NOW to 45.
 
 ### Superseded: reading the FIRST tier
 1. Read `$SP/tier-5175f04.log`. Known failures, all measured pre-existing: `cfb-portal.js` (1 of
