@@ -17,7 +17,7 @@ wait gets a `timeout`, so it always exits and always reports, and every piece of
 - Long jobs write their own log in the scratchpad and the log's path goes in "Running" below, so a later session
   can read the result without rerunning it.
 
-## State at 2026-12-07 09:10, branch e43-ledger-ui
+## State at 2026-12-07 15:55, branch e43-ledger-ui (release prep done to step 5; steps 6 to 10 wait on Ian)
 
 ### Done and committed
 - `4de3edb` Round 137 small-items batch: football shirt numbers, the night's games on every day, soccer's
@@ -44,6 +44,41 @@ wait gets a `timeout`, so it always exits and always reports, and every piece of
 - The three fast-tier failures the first batch left unexplained are pre-existing, each failing identically on the
   current build and the published root build: `cfb-portal.js` (1 of 10083), `polish.js` (a college-basketball
   backup centre with 0 rebounds in 17 games), `longrun.js --short` (1 band out).
+
+
+### Done in the release prep (2026-12-07, steps 1 to 5 of the procedure in CLAUDE.md)
+- `dd00fe4` is the branch head and the working tree is clean. 62 commits are on the branch and not on main.
+- Step 1, the site built: `python3 build.py site`, all seven plus index.html and version.json into `dist/site/`.
+  Build stamps: cfb d13f3af, nfl cbc34d4, ncaab 20788ef, nba 4544308, nhl e7b91ce, epl a730c77, mlb ef00776, and
+  version.json carries exactly those seven.
+- Step 2, parse-check: `tools/parse-check.sh dist/site` prints ok for all seven (index.html skipped, no inline
+  script). `dist/` and `dist/site/` are byte-identical for all seven.
+- Step 3, the tier: NO re-run needed and this is measured, not assumed. `git diff --stat 8dc47d8 dd00fe4 -- src/
+  build.py` is empty, so the clean tier (154 of 159, 4289s, 0 timeouts) ran on exactly this source. The only
+  changes since are ARCHITECTURE.md, docs/RESUME.md and test/timings.json.
+- The tester-facing summary is drafted at `docs/ROUND137-TESTER-SUMMARY-DRAFT.md`. Nothing sent to anyone.
+- Step 4, old careers: `fp-dump.sh` on both builds, engines 41 to 44, then `fp-compare.py`. 28 of 28 comparisons
+  differ in `screens` and in nothing else; all nine simulation fields identical in every sport on every engine.
+  Verdict file: `/private/tmp/claude-501/s/085514742691/scratchpad/fp-verdict.txt`.
+- Step 5, the phone shots: `SHOTS 28`, no MISSING, on this build (dist/phone) and on the published build
+  (dist/phone-pub), plus a control run of this build (dist/phone-ctl) that proves the shots reproducible
+  (19 of 28 pixel-identical run to run).
+- **Found, pre-existing, not blocking:** the game page clips at 390px in four of seven games (cfb 97px, nfl 97px,
+  ncaab 126px, nba 162px); hockey, soccer and baseball fit. Measured by the new `tools/measure/box-overflow.js`,
+  and its output on the two builds is byte-identical, so round 137 did not cause it. Round 138 candidate.
+- Step 9 part done: the release-prep entry is in ARCHITECTURE.md.
+
+### FOUND IN THE PREP: engine 45 is committed but switched off
+Two commits on the branch, `2099048` and `cde20fe`, add the Group of Six transfer-portal fix that Ian chose the
+value for. It never runs. The gate is `px45()` at `src/core/92_market.js:104`, which needs `ENGINE_V>=45`, and
+`ENGINE_NOW` at `src/core/20_engine.js:18` is still 44. `upPaid45:0.50` is set only in
+`src/leagues/cfb/26_offseason.js:359` and the core default is `null`, so `pxUpPaid()` returns the engine-44 value
+of 0.33 in every career anyone can create. This is why `cfb-portal` still fails in the tier at 47.2% against the
+50-85% band: that failure is the symptom of the gate never opening. Earlier notes called it simply pre-existing,
+which was true but incomplete.
+Recommended to Ian and awaiting his word: ship round 137 with 45 off and make the bump the first piece of round
+138, because flipping an engine gate at release time invalidates both the clean tier and college football's
+goldens. A heartbeat must NOT bump it: it is an engine change and Ian's call.
 
 ### Running
 - nothing.
@@ -80,11 +115,20 @@ and the mlb short golden (MATCH).
   season matches its fast record field for field.
 
 ### Next action
-1. Nothing is in flight and the branch is pushed. Waiting on Ian: the merge and release, the "He's" pronoun
-   decision, and whether to spend a round on type-checking the JavaScript in place.
-2. The type-check measurement is BLOCKED and must not be retried by a heartbeat: there is no TypeScript on this
-   machine and the auto-mode classifier denied the npx download as undermining oversight. The config is written at
-   `$SP/tscheck/tsconfig.json` and Ian has the one command to run it himself. Waiting on him.
+1. **Waiting on Ian, and nothing else can move until he answers:** ship round 137 with engine 45 left off
+   (recommended: the clean tier and college football's goldens are both tied to this build, and flipping an engine
+   gate at release time invalidates both), or bump ENGINE_NOW to 45 first and pay for a golden re-record and a
+   fresh tier. His answer decides what gets copied to the repo root, so step 6 must not happen before it.
+2. Then steps 6 to 8, which are mine: `cp dist/site/*.html dist/site/version.json .`, the byte compare both ways,
+   and the smoke tests (`node tools/_stampcheck.js .`, `DIST=. node test/regressions.js` with
+   `--max-old-space-size=8192`, `node test/confirm-taps.js .`). Then the release commit on the branch.
+3. Step 10 is Ian's alone: `cd ~/football-coach-new && git checkout main && git merge --ff-only e43-ledger-ui &&
+   git push origin main`. Never mine.
+4. Also waiting on Ian: the "He's" pronoun decision, and whether to spend an hour on the narrow type slice
+   (per-game tsconfig, node types, `@typedef` for the six shapes that have bitten, `test/` in the check).
+5. For round 138, found by this prep and written up in ARCHITECTURE.md: the game page clips at 390px in four of
+   seven games (both basketballs lose Stl, Blk, TO, PF and +/- off the right edge). Pre-existing, measured
+   identical on the published build. `tools/measure/box-overflow.js` is the probe.
 
 ### Superseded: reading the FIRST tier
 1. Read `$SP/tier-5175f04.log`. Known failures, all measured pre-existing: `cfb-portal.js` (1 of

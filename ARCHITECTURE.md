@@ -1120,6 +1120,46 @@ unreachable from any live build, so nothing a tester is playing moved.
     checks), `polish.js` (college basketball, a backup centre with 0 rebounds in 17 games) and `longrun.js --short`
     (1 band out). None of them comes from this round's commits.
 
+- **Round 137, the release prep (7 December).** Steps 1 to 5 of the procedure above, done and measured; steps 6 to
+  10 are held, because what they bake in depends on a decision of Ian's (engine 45, below).
+  - The site built from `dd00fe4`: all seven plus the landing page and version.json. `tools/parse-check.sh
+    dist/site` ok for all seven, `dist/` and `dist/site/` byte-identical. Stamps cfb d13f3af, nfl cbc34d4,
+    ncaab 20788ef, nba 4544308, nhl e7b91ce, epl a730c77, mlb ef00776.
+  - **The tier needed no re-run, and that is measured rather than assumed**: `git diff 8dc47d8 dd00fe4 -- src/
+    build.py` is empty, so the clean tier (154 of 159, 4289s, 0 timeouts) ran on exactly this source. The only
+    changes since are ARCHITECTURE.md, docs/RESUME.md and test/timings.json.
+  - **Old careers replay identically.** `tools/fp-dump.sh` on the published root build and on dist/site, engines 41
+    to 44, seven games each, then `fp-compare.py`: 28 of 28 comparisons differ in `screens` and in nothing else.
+    All nine other fields (universe, games, post, champion, rec, poll, heis, history, year) are identical in every
+    sport on every engine. That is the expected shape for a round whose work is display: `screens` is the hash over
+    `app.innerHTML` and is not engine-gated.
+  - **The phone check, and a pre-existing fault it found.** 28 shots at 390px, no MISSING, on this build and on the
+    published build. New: `tools/measure/box-overflow.js`, which measures the game page's horizontal overflow
+    rather than leaving it to the eye. **Four of seven games clip the game page at 390px**: college football 97px,
+    pro football 97px (the scoring-plays table), college basketball 126px and pro basketball 162px (the box score:
+    Min Pts FG 3PT FT Reb Ast Stl Blk TO PF +/-, of which a phone shows eight). Hockey, soccer and baseball fit.
+    The probe's output on the two builds is byte-identical, so **this is pre-existing and not a round 137
+    regression**, and it does not block the release. It is a strong candidate for round 138: the box score is the
+    screen a stats-minded tester lives on, and on a phone it loses its last four columns in both basketballs.
+  - The shots are reproducible, which is what makes the comparison worth anything: the same build shot twice gives
+    19 of 28 pixel-identical, and the rest is the randomised quick-start team on the title screens (about 0.47% of
+    pixels) and 1.3 to 1.8% of timing jitter on three live screens. Against the published build the box score moved
+    in all seven (2.4 to 6.1%) and the live screens in six of seven (12 to 23%), while the team pages moved 0.000
+    to 0.014% and the title screens only by that random team. So this round's visible work lands where it was
+    aimed and nowhere else.
+  - Cosmetic, noted for triage and none of them blocking: the in-canvas mini scoreboard is clipped at the top edge
+    of the rink and of the baseball diamond; player name labels collide in crowded clusters (pro basketball's
+    centre circle, hockey's slot); some run-of-play rows in pro basketball carry no timestamp (cause not
+    determined).
+- **Engine 45 is committed and switched off, and that is why `cfb-portal` still fails.** `2099048` and `cde20fe`
+  add the Group of Six transfer-portal fix. `px45()` at `src/core/92_market.js:104` needs `ENGINE_V>=45`;
+  `ENGINE_NOW` at `src/core/20_engine.js:18` is 44. `upPaid45:0.50` is set only at
+  `src/leagues/cfb/26_offseason.js:359` and the core default is `null`, so `pxUpPaid()` returns the engine-44 value
+  of 0.33 in every career that can be created. The tier's "Group of Six all-conference moved 47.2%: outside 50-85%"
+  is the symptom of the gate never opening. Earlier entries called that failure simply pre-existing, which was true
+  and incomplete. Bumping it is a one-line change that invalidates the clean tier and college football's goldens,
+  so it is Ian's call and belongs at the head of a round, not at a release.
+
 - Tier 1, call cards over the controls at 390px (Grokbot, round 18: "Call cards land on top of the speed and
   Highlights controls, and the misclick is graded as a real call"). Two separate faults under one report, and the
   first thing measured was that the headline is not literally true: liveCallView in all five screen files renders no
