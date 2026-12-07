@@ -26,7 +26,14 @@ const G0=[['soccer-coach.html','Arsenal'],['basketball-coach-pro.html','Orlando'
           ['hockey-coach-pro.html','Winnipeg'],['baseball-coach-pro.html','Houston'],
           ['football-coach-pro.html','San Francisco'],['football-coach.html','Alabama']];
 const G=G0.filter(x=>!ONLY||x[0].startsWith(ONLY));
-const TICKS={'soccer-coach.html':1200,'baseball-coach-pro.html':1000,'football-coach.html':1400,'football-coach-pro.html':1400};
+/* The budget is deliberately small. The first version watched each game for up to 140 seconds and cost 1217s in
+   the fast tier, which starved eight other browser tests into their timeouts (sc-watch 1146s to 2074s, hk-ot 534s
+   to 1448s): a tier has two browser slots and this test held one of them for twenty minutes. It does not need
+   that long. On the published build football's first fall is at sample 56, under six seconds in, and the five
+   other sports had already made thousands of comparisons by 250 ticks. The footballs get longer because the
+   window the round 137 fix lives in is a drive's outcome clip, and the run has to see several of those. */
+const TICKS={'football-coach.html':520,'football-coach-pro.html':520};
+const DEF=260;
 /* yardage and plus-minus may fall for real: a play for a loss, or the other side scoring */
 const SOFT=/^(yds|pm)$/i, SOFTLAB=/yards/i;
 (async()=>{ const b=await chromium.launch(); let bad=0, checks=0;
@@ -78,7 +85,7 @@ const SOFT=/^(yds|pm)$/i, SOFTLAB=/yards/i;
         if(cl){ M.clips[cl.kind]=(M.clips[cl.kind]||0)+1;
           if(cl.kind!=='drive'&&cl.d&&typeof liveShown==='function'&&liveShown().indexOf(cl.d)<0)M.outcome++ }
       } });
-    let n=0; const lim=TICKS[f]||500;
+    let n=0; const lim=TICKS[f]||DEF;
     for(let i=0;i<lim;i++){ await p.waitForTimeout(100);
       const st=await p.evaluate(()=>{ if(!live||live.done)return null;
         window.__sample();                                  /* sample first: a call is where a user sits reading it */
@@ -91,7 +98,7 @@ const SOFT=/^(yds|pm)$/i, SOFTLAB=/yards/i;
     await p.close();
     const seen=[...new Set(M.falls.map(x=>x.f))];
     console.log(`  ${f}: ${M.ticks} samples over ${n} ticks, ${M.men} men, ${M.rows} rows read, ${M.cmp} comparisons, fields: ${M.keys.join(',')}`);
-    ok(M.ticks>20&&M.men>=2&&M.cmp>=200&&!errs.length,
+    ok(M.ticks>20&&M.men>=2&&M.cmp>=500&&!errs.length,
        `${f}: the panel was really sampled (${M.ticks} samples, ${M.men} men, ${M.cmp} comparisons)${errs.length?' errors: '+errs[0]:''}`);
     ok(!M.falls.length,`${f}: ${M.falls.length} counts fell${M.falls.length?' ['+seen.join(', ')+'; e.g. '+M.falls[0].who+' '+M.falls[0].f+' '+M.falls[0].from+'->'+M.falls[0].to+' at sample '+M.falls[0].tick+', line '+JSON.stringify(M.falls[0].line)+']':''}`);
     if(M.soft.length)console.log(`    (${M.soft.length} falls in yardage or plus-minus, which a play for a loss and a goal against really do: e.g. ${M.soft[0].who} ${M.soft[0].f} ${M.soft[0].from}->${M.soft[0].to})`);

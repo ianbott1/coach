@@ -23,7 +23,9 @@ wait gets a `timeout`, so it always exits and always reports, and every piece of
 - `4de3edb` Round 137 small-items batch: football shirt numbers, the night's games on every day, soccer's
   team-sheet label, the player-page scroll hardening. One commit ahead of origin, not pushed.
 
-### Done and measured, not yet committed (the second batch)
+### Done and committed (the second batch)
+- `5175f04` the game summary in words, the offseason jump bar, the keys made findable, football's live stats.
+  Two commits ahead of origin, not pushed.
 - Game summaries as a paragraph (`src/core/96_moments.js` `gameStory`). `test/game-story.js`: MATCH 49 checks
   across all seven; throws on the published build, where the function does not exist.
 - Keyboard hints on the ten Next Drive and five Skip buttons; the right arrow sets `S.watchStep`.
@@ -44,18 +46,39 @@ wait gets a `timeout`, so it always exits and always reports, and every piece of
   backup centre with 0 rebounds in 17 games), `longrun.js --short` (1 band out).
 
 ### Running
-- 14 RAW screen dumps, `$SP/scr-new` and `$SP/scr-head` (`$SP` is
-  /private/tmp/claude-501/s/085514742691/scratchpad), started 09:06, marker file `$SP/SCRDONE`.
+- Six re-runs of the tests the tier starved, two browsers at a time, `$SP/re/*.log` (`$SP` is
+  /private/tmp/claude-501/s/085514742691/scratchpad), started 11:59, marker `$SP/re/DONE`: ev-full, sc-watch,
+  bb-full, deadnames (nhl epl mlb), ot-wp, read-marks. Nothing else may run beside them.
+
+### The fast tier on 5175f04: 146 of 159 passed, 7389s
+Thirteen failures, and the shape of them matters. Five are assertion failures and every one is pre-existing,
+measured on this build, the published root build and a build of 4de3edb:
+- `cfb-portal.js`: Group of Six all-conference moved 47.2%, outside the 50-85% band (1 of 10083 checks).
+- `longrun.js --short`: 1 band out.
+- `polish.js`: a college-basketball backup centre with 0 rebounds in 17 games.
+- `fb-full.js`: the Clemson case, 0 calls shown with the drive up to them.
+- `boxscores.js`: 2 of 51, the three-point leader at 3.2 a game and soccer's deputy keeper never starting.
+The other eight were TIMEOUTs, not failures, and they are my fault. Each took two to ten times its own recorded
+passing time: sc-watch 1146s to 2074s, ev-full 1054s to 2074s, hk-ot 534s to 1448s, read-marks 142s to 1453s,
+deadnames 452s to 2400s, bb-full 536s to 1200s, ot-wp 334s to 934s, the mlb short golden 153s to 610s. Uniform
+slowdown across unrelated tests is load. The load was `live-mono.js`, which I added at 1217s: a tier has two
+browser slots and it held one of them for twenty minutes. It is trimmed to about 290s now (260 ticks a game, 520
+for the two footballs) and still MATCHes with 124 to 136 samples inside the outcome-clip window and 1554 to 19698
+comparisons a sport. Re-run alone and passing so far: hk-ot (MATCH, 437 men a frame in overtime, the clean shape)
+and the mlb short golden (MATCH).
+
+### Done since: the screens proof and the goldens
+- RAW screens of all seven, this build against a build of 4de3edb: `screens` is the only field that moved in any
+  sport, and with the jump bar, the heading ids and the key hints normalised out of BOTH builds, 0 files differ.
+  So the batch is display only, proven line by line rather than by hash.
+- All seven goldens re-recorded, fast and full, 14 of 14 clean, and no stale record: each sport's full first
+  season matches its fast record field for field.
 
 ### Next action
-1. Diff `$SP/scr-new/<league>` against `$SP/scr-head/<league>` per league and filter the whole diff, not its top:
-   only the story paragraph and the jump bar should have moved. The head build is `$SP/head-src/dist` (4de3edb).
-2. Re-record the seven goldens, fast and full, `--write --note`, then check the full record's first season against
-   the fast record field for field.
-3. Commit the batch (one commit).
-4. `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, about two hours, nothing running beside it. Known failures:
-   the three above, plus `fb-full.js`'s Clemson case and `migrate.js`, all pre-existing.
-5. Push the branch. Ian merges and releases.
+1. Read `$SP/tier-5175f04.log` when it ends. Known failures, all measured pre-existing: `cfb-portal.js` (1 of
+   10083), `polish.js` (a college-basketball backup centre with 0 rebounds in 17 games), `longrun.js --short`
+   (1 band out), `fb-full.js`'s Clemson case, `migrate.js` (not in the fast tier). Anything else is new.
+2. Push the branch. Ian merges and releases.
 
 ### Open, not from this work
 - `test/migrate.js`, 60 of 2253 old college-football saves; the round 67 normaliser is missing later deliberate

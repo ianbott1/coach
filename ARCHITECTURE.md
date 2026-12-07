@@ -1089,6 +1089,24 @@ unreachable from any live build, so nothing a tester is playing moved.
     unvisited. Its own first draft is a trap worth remembering: it assumed `{nm,tm,s}` with numeric fields, the
     panel actually returns `{ "<club>":[{nm,line,full}], __team:{...} }` with a man's numbers inside prose, and it
     tracked nothing at all while reporting a clean run over zero fields.
+  - **The fast tier on `5175f04`: 146 of 159, 7389s, and eight of the thirteen failures were my own doing.**
+    Five are assertion failures and every one is pre-existing, measured on this build, on the published root build
+    and on a build of `4de3edb`: `cfb-portal.js` (Group of Six all-conference movement 47.2% against a 50-85%
+    band, 1 of 10083), `longrun.js --short` (1 band out), `polish.js` (a college-basketball backup centre with 0
+    rebounds in 17 games), `fb-full.js` (the Clemson case) and `boxscores.js` (2 of 51: the three-point leader at
+    3.2 a game, soccer's deputy keeper never starting). The other eight were TIMEOUTs, and each had taken two to
+    ten times its own recorded passing time: sc-watch 1146s to 2074s, ev-full 1054s to 2074s, hk-ot 534s to 1448s,
+    read-marks 142s to 1453s, deadnames 452s to 2400s, bb-full 536s to 1200s, ot-wp 334s to 934s, the mlb short
+    golden 153s to 610s. Uniform slowdown over eight unrelated tests is load, not eight faults, and the load was
+    `live-mono.js`, new in this batch at 1217s: the tier has two browser slots and it held one of them for twenty
+    minutes, which is also why the tier itself went from 4120s to 7389s. Two of the eight were then re-run alone
+    and MATCHed (hk-ot at 437 men a frame in overtime, the clean shape this file records; the mlb short golden).
+    `live-mono.js` is trimmed to about 290s, 260 ticks a game and 520 for the two footballs, and nothing the test
+    exists for was lost: it still MATCHes here with 124 to 136 samples inside the drive-outcome-clip window over
+    three and four kinds and 1554 to 19698 comparisons a sport, and it still MISMATCHes on the published build with
+    31 and 35 counts falling. The lesson for the tier, which is Ian's cap in a different form: a browser test that
+    holds one of two slots for twenty minutes is not a test that costs 1217s, it is a test that costs eight other
+    tests their clock. Budget a new browser test against the slot, not against the wall.
   - **The three fast-tier failures left unexplained by the first batch are pre-existing**, each measured on the
     current build and on the published root build and failing identically on both: `cfb-portal.js` (1 of 10083
     checks), `polish.js` (college basketball, a backup centre with 0 rebounds in 17 games) and `longrun.js --short`
