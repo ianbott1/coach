@@ -983,6 +983,65 @@ unreachable from any live build, so nothing a tester is playing moved.
   Noticed and not changed: scheduleHTML takes a second parameter, compact, that the body never reads and that
   neither caller passes.
 
+- Round 137, OPEN and not from this batch: `test/migrate.js` (old college-football saves, in the full suite and not
+  in the fast tier) is MISMATCH 75 of 2253 checks. Measured both ways: a build of the branch head fails the same 75
+  checks, with an identical list, so it belongs to an earlier commit of this round and not to the small-items batch.
+  `DEBUG=1` places the first difference: the current build draws a featured-player row (`div.prow2 feat` with a
+  generated `svg.pface` face, `93_people.js:79`) where the v1 fixture went straight to the schedule, on the team
+  tab of every case. The faces themselves came in round 121, so what moved is where that row is drawn, not the row.
+  migrate.js compares a v1 build's drawing of a save with the current build's, so every deliberate screen move has
+  to be added to its normaliser; this one has not been. Whoever takes it: strip that row the way the normaliser
+  already strips the other blocks that are new on purpose, and check the remaining checks before calling it done.
+- Round 137, the small-items batch, under Ian's batching rule of 6 December (four to six of the small items in one
+  piece, one build of the seven, one golden pass, one tier, one commit, notes in two places).
+  - **Every man on a football field has a number and a name** (Ian, raised again after round 113 fixed it once).
+    `numbers()` in `src/football/72_highlights.js` fills the eleven from the club's own men at the position and left
+    `null` where the roster ran out, so a man was drawn with no number and no name: college football's first clip, a
+    punt, read `offN=[3,49,19,17,10,18,73,54,78,70,null]` with the last surname empty. `freeNo(sp,k)` now gives that
+    man a free number out of the position's own `SHIRT_RANGE`, and `fillNames`, factored out of `numbers()` so
+    engine 44's early return reaches it, gives him a league surname. `stNums` padded the kicking unit's line with
+    `null` in the same way. Measured over a whole played game rather than one clip, every clip and every man in it:
+    682 men drawn in each football (31 clips, 22 men a clip), and on the published build 31 of them with no
+    number and no name: exactly one per clip, in every clip, and always `offN[10]`, the eleventh man of the
+    offence, whatever the clip was (college football's 31 were 21 punts, 5 touchdowns, 3 interceptions and 2 field
+    goals). 0 now, and no man shares a number with a team-mate in the same clip, which `freeNo` could have caused:
+    the engine-44 pass gives the club's own men their numbers first and marks them used, then fills the holes in a
+    second pass. The test also asserts the game ran to the end and that no drive's `clips()` threw, since a
+    swallowed throw would have hidden men rather than counted them. Goldens: all seven fast and all seven full
+    MATCH untouched for this, because the clips are drawn on a canvas and the hash is over the markup. `test/fb-numbers.js` is in the fast tier: MATCH here, MISMATCH 4
+    of 10 on the published build.
+  - **The night's games and its digest on every day's Scores** (Ian: "hockey shows games of the night on some days
+    and not others"). On a day nobody in the league plays, `scoresView` stepped FORWARD to the next day's fixtures,
+    and a fixtures screen carries no results and no digest, so "Games of the night" and "The night that was" both
+    vanished on exactly those days. It steps back to the last night played now, and `newsBlock(wi)` takes the day
+    being shown instead of the last day in the file (it read `SEA.weeks[length-1]` while the screen above it was
+    already showing another day). Only the day the calendar lands on can be empty: the nav buttons step over empty
+    days already. Measured over 60 days: the block drew on 58 in hockey and 59 in baseball, and every miss was a
+    league-wide off day; 60 of 60 in both now, pro basketball and soccer unchanged at 60 and 50 with no such day in
+    the walk. `test/night-block.js` is in the fast tier (MATCH here, MISMATCH 2 on the published build) and counts
+    the off days, so the case it exists for cannot go unmet.
+  - **Soccer's pre-game card drops its TEAM SHEET label** (Ian: the click he wants there is Team and tactics). The
+    two full team-sheet screens keep their heading. Measured against a build of the branch head: 32 markup lines in
+    the fast walk and 36 of 36 in the full walk (four of its fourteen seasons carry the card), every one that label
+    going and the margin moving onto the formation line, 0 lines of any other shape. Soccer's fast and full goldens
+    are re-recorded; the other six MATCH untouched, fast and full, which is also the measurement that says the
+    Scores change above moved nothing the golden walk draws. Soccer's full record's first season matches its fast
+    record field for field, so neither is stale. `test/sc-squad.js` asserted the label and now asserts its absence
+    beside the shape and the button.
+  - **The player page's scroll** (Grokbot: "the player page opens and then jumps to the top"). Not reproduced, and
+    said plainly: `openPlayer` renders and scrolls in one task, so no frame can paint between them, and a real tap
+    measured in Chromium at 390px and under phone emulation gave one frame at the old offset (the frame before the
+    tap) and none after. The order is changed anyway, which removes the only mechanism that could show it: to the
+    top before the draw as well as after, and once more on the next frame, where a scroll the browser still had in
+    flight would land. It needs his screen, or the sport and the screen he tapped from, to go further. One
+    guess is dead: there is no `scroll-behavior:smooth` anywhere in the CSS, so no programmatic scroll animates.
+    One is open and is the likeliest remaining fit: `99_app.js:1282` binds `[data-lsp]`, the names in the in-game
+    stats panel, and that route runs `leaveLive()` (which renders and scrolls on its own) before the player page is
+    drawn, with the game still ticking behind it. It is UNMEASURED: the panel (`details.livestats`, "Game stats so
+    far") never appeared in a 12-second phone-sized run of a live game in football, pro basketball or soccer, so
+    the probe found no name to tap. Whoever picks this up should drive the game far enough to make that panel
+    appear, then tap a name in it and sample `scrollY` for several seconds.
+
 - Tier 1, call cards over the controls at 390px (Grokbot, round 18: "Call cards land on top of the speed and
   Highlights controls, and the misclick is graded as a real call"). Two separate faults under one report, and the
   first thing measured was that the headline is not literally true: liveCallView in all five screen files renders no

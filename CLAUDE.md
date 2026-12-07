@@ -15,6 +15,21 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   assessment over reassurance.
 - World-class quality and world-class speed combined: targeted tests while building, the full list once per piece,
   before anything ships. Skipping marginal checks is fine; real QA compromises are not.
+- **Batch the small items, and pay the test gate once** (Ian's decision, 6 December 2026, after the gate grew past
+  the work: the fast tier went from 86 tests on 16 November to 215 on 6 December and from 1385s to 4120s, and one
+  twelve-line fix that day carried 54 page builds, 16 golden checks and 42 test runs). So:
+  - Four to six of the small display and navigation items go into ONE piece. One rebuild of the seven pages, one
+    pass of the affected tests, one golden pass, one tier, one commit, one set of notes for the batch.
+  - Fast goldens per piece; the seven full goldens once per batch, not per item.
+  - A test that fails on the previous build, with counted groups, is for behaviour changes. For wording and display,
+    reading the screen once on each build is enough.
+  - The known risk, which Ian accepted: a fault found later sits behind more changes than it would have.
+  - Ask before raising the parallel cap; he may be using the Mac.
+- **Less ceremony** (Ian, 6 December 2026: "avoid bureaucracy and be nimble to build the best games in existence").
+  Notes go in two places per batch, not four: the round's entry in ARCHITECTURE.md and the triage item marked done
+  with its measurement. No STATUS essay per piece, no trap written up unless it actually cost time, short commit
+  messages, and the advisor once per batch rather than once per item. The measurement itself is never the ceremony:
+  keep the runs, cut the writing about them.
 - Keep going between steps while work remains; don't stop to ask what's already been decided.
 - No em dashes in messages drafted for Ian or the testers.
 - Commit on a branch, and push the branch when a piece is done. Ian merges and releases: never push to main, and

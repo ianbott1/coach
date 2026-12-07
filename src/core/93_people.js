@@ -129,7 +129,13 @@ function shirtNo(team,idx){
    Any player on any roster: who he is, this season, season by season (the seasons since round 69 one by one, any
    before as one line), his career, and this season's games one by one. Tap a name to open it. */
 let playerSel=null, standTab="table", leadCat=-1;
-function openPlayer(team,name){ playerSel={team:team,name:name}; render(); try{ window.scrollTo(0,0) }catch(e){} }
+/* round 137 (Grokbot: "the player page opens and then jumps to the top"). The scroll ran after the draw, so the only
+   mechanism that can show the page at the old offset is the frame between them. It goes to the top first, again
+   after, and once more on the next frame, where a scroll the browser still had in flight would land. Not
+   reproduced in Chromium at 390px (the draw and the scroll are one task, so nothing paints between them): this
+   removes the mechanism and the report needs his screen to confirm. */
+function atTopNext(){ try{ if(typeof requestAnimationFrame==="function")requestAnimationFrame(()=>{ try{ if(window.scrollY&&playerSel)window.scrollTo(0,0) }catch(e){} }) }catch(e){} }
+function openPlayer(team,name){ try{ window.scrollTo(0,0) }catch(e){} playerSel={team:team,name:name}; render(); try{ window.scrollTo(0,0) }catch(e){} atTopNext() }
 function plLink(team,name,label){ return `<span class="plink" data-player="${esc(team)}|${esc(name)}" style="cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.35);text-underline-offset:3px">${esc(label==null?name:label)}</span>` }
 /* round 137 (Grokbot's goal "0 dead names", Ian's "make teams and players clickable"): a name is a link only when
    the page it opens can show the man. One the game can no longer place (retired, released into nothing, a man in a

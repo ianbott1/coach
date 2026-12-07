@@ -69,7 +69,27 @@ const HL_SPORT=(function(){
   /* round 99 (Muse: after "rest your starters" the clips still named the starters): from the drive after you rest them,
      your side's tracked men are their backups */
   let REST=false;
+  /* round 113 (Ian: "intended for receiver 11. Every player always needs to have a name"): the men the roster doesn't
+     carry get a name of their own, the same for a club all season, never a surname already on the roster, and
+     (round 120, testers: "Chicago's quarterback was named after my backup") never one anyone in the league carries.
+     Round 137: a function now, because engine 44's branch returns before the old pass and so skipped it. */
+  function fillNames(team,nums,nm,R){ if(typeof playerName!=="function")return;
+    const lg=new Set(fbLeagueSurnames()), have=new Set(R.filter(Boolean).map(p=>String(p.n).split(" ").slice(-1)[0]));
+    nums.forEach((v,k)=>{ if(nm[k]||v==null)return; const g=new RNG(strHash("fill|"+team+"|"+((SEA&&SEA.year)||0)+"|"+k));
+      let l="", alt=""; for(let t=0;t<40;t++){ l=String(playerName(g)).split(" ").slice(-1)[0]; if(have.has(l))continue; if(!alt)alt=l; if(!lg.has(l))break; l="" }   // free of the league if it can be (college carries ~5,000 men: free of your own roster at least)
+      if(!l)l=alt||l; have.add(l); nm[k]=l }) }
   function numbers(team,SL,fill){ const R=(SEA.roster&&SEA.roster[team])||[], nums=fill.slice(), list=[], used={}, nm=[], ri=[];
+    /* round 137 (Ian, still seeing men on the field with no number; measured: the first clip of a college game drew
+       offN=[...,70,null], an eleventh man with no number and no name). Engine 44 fills the rest of the eleven from
+       the club's own men and left a spot blank where the roster runs out (it carries four linemen and the formation
+       draws five). Round 113 was Ian's rule for exactly this and the pre-44 path below still keeps it. So a spot
+       with nobody left takes a number no one on the roster wears, in that spot's own range, and a filler surname:
+       a man in the line gets a lineman's number, and nobody is drawn as a rostered man who isn't one (Muse's
+       "#85 on no roster"). */
+    const freeNo=(sp,k)=>{ const pos=(typeof POS!=="undefined"&&POS[sp%POS.length])?POS[sp%POS.length].p:null,
+        rg=pos&&typeof SHIRT_RANGE!=="undefined"?(SHIRT_RANGE.football||{})[pos]:null,
+        lo=rg?rg[0]:50, hi=rg?rg[1]:79, span=Math.max(1,hi-lo+1), h=strHash("nofill|"+team+"|"+((SEA&&SEA.year)||0)+"|"+k);
+      for(let j=0;j<span;j++){ const v=lo+((h+j*7)%span); if(!used[v]){ used[v]=1; return v } } return lo };
     Object.keys(SL).forEach(k=>{ let i=hlFit(team,SL[k]); if(REST&&team===S.myTeam&&typeof BK==="function"&&R[BK(SL[k])])i=hlFit(team,BK(SL[k])); if(R[i]){ const n=shirtNo(team,i); nums[k]=n; used[n]=1; nm[k]=String(R[i].n).split(" ").slice(-1)[0]; ri[k]=i; list.push([n,nm[k]]) } });
     /* round 136 (engine 44, Muse: "a #85 on no roster", receivers and kickers who aren't the club's): the rest of the eleven
        are the club's own men, each spot's next fit men (a rested side's starters sit): the slot the first receiver's
@@ -77,18 +97,20 @@ const HL_SPORT=(function(){
        theirs. A spot with no one left stays unnamed and unnumbered (the roster carries four linemen: the fifth) */
     if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=44&&typeof fbFit==="function"){ const F44=fill===FILL_O?FB44_OF:FB44_DF, H=HL_CUR_L&&HL_CUR_L.hurt0&&HL_CUR_L.hurt0[team]?HL_CUR_L.hurt0[team]:new Set(SEA.talent.active(team).map(x=>x.idx));
       const taken=new Set(ri.filter(x=>x!=null)), rest=REST&&team===S.myTeam;
-      F44.forEach(([k,sp])=>{ const F=fbFit(R,sp,H), j=F.find(x=>!taken.has(x)&&!(rest&&x===F[0])); if(j==null){ nums[k]=null; nm[k]=""; return }
-        taken.add(j); nums[k]=shirtNo(team,j); nm[k]=String(R[j].n).split(" ").slice(-1)[0]; ri[k]=j; if(fill===FILL_O&&(k===4||k===5))list.push([nums[k],nm[k]]) });
+      /* the club's own men first, each marking his number used, and only then the spots with nobody left: a filler
+         picked inside the loop could otherwise take a number a real man is about to be given (round 137) */
+      const holes=[];
+      F44.forEach(([k,sp])=>{ const F=fbFit(R,sp,H), j=F.find(x=>!taken.has(x)&&!(rest&&x===F[0])); if(j==null){ holes.push([k,sp]); nm[k]=""; return }
+        taken.add(j); nums[k]=shirtNo(team,j); used[nums[k]]=1; nm[k]=String(R[j].n).split(" ").slice(-1)[0]; ri[k]=j; if(fill===FILL_O&&(k===4||k===5))list.push([nums[k],nm[k]]) });
+      holes.forEach(([k,sp])=>{ nums[k]=freeNo(sp,k) });
+      fillNames(team,nums,nm,R);                  /* he has a number; round 113 says he has a name too */
       return {nums,list,nm,ri} }
     nums.forEach((v,k)=>{ if(SL[k]===undefined&&v!=null){ let w=v; while(used[w])w++; nums[k]=w; used[w]=1 } });
     // round 113 (Ian: "intended for receiver 11. Every player always needs to have a name"): the men the roster doesn't
     // carry (the tight end, the slot, the rest of the line and the defense) get a name of their own, the same for a club
     // all season, never a surname already on the roster
     // round 120 (testers: "Chicago's quarterback was named after my backup"): never a surname anyone in the league carries
-    const lg=new Set(fbLeagueSurnames()), have=new Set(R.filter(Boolean).map(p=>String(p.n).split(" ").slice(-1)[0]));
-    nums.forEach((v,k)=>{ if(nm[k]||v==null||typeof playerName!=="function")return; const g=new RNG(strHash("fill|"+team+"|"+((SEA&&SEA.year)||0)+"|"+k));
-      let l="", alt=""; for(let t=0;t<40;t++){ l=String(playerName(g)).split(" ").slice(-1)[0]; if(have.has(l))continue; if(!alt)alt=l; if(!lg.has(l))break; l="" }   // free of the league if it can be (college carries ~5,000 men: free of your own roster at least)
-      if(!l)l=alt||l; have.add(l); nm[k]=l });
+    fillNames(team,nums,nm,R);
     return {nums,list,nm,ri} }
   /* round 99 (Ian: "still can't see players numbers on field goal kicks"): the kicking unit wears numbers. The roster
      carries no kicker, holder or snapper, so they take numbers no one on the roster wears (the kicker the one named by
@@ -98,7 +120,7 @@ const HL_SPORT=(function(){
     const h=strHash("st|"+team), pick=(lo,hi,k)=>{ const span=hi-lo+1; for(let j=0;j<span;j++){ const v=lo+((h+k*31+j*7)%span); if(!used[v]){ used[v]=1; return v } } return lo };
     const k=pick(1,19,1), hh=pick(10,19,2);
     // round 136 (engine 44): the line is the club's line and front (numbers its men wear), not numbers no one wears
-    if(ENGINE_V>=44&&typeof fbFit==="function"){ const H=new Set(SEA.talent.active(team).map(x=>x.idx)), big=[4,6,5].flatMap(sp=>fbFit(R,sp,H)).slice(0,9).map(j=>shirtNo(team,j)); while(big.length<9)big.push(null); return {k:k,h:hh,line:big} }
+    if(ENGINE_V>=44&&typeof fbFit==="function"){ const H=new Set(SEA.talent.active(team).map(x=>x.idx)), big=[4,6,5].flatMap(sp=>fbFit(R,sp,H)).slice(0,9).map(j=>shirtNo(team,j)); while(big.length<9)big.push(pick(50,79,20+big.length)); return {k:k,h:hh,line:big} }   /* round 137: was null, so the kicking unit's line could be drawn a man short of numbers */
     return {k:k, h:hh, line:[0,1,2,3,4,5,6,7,8].map(j=>pick(50,79,3+j))} }
   function base(L,d){ if(typeof HL_CUR_L!=="undefined")HL_CUR_L=L; REST=!!(L&&L.restAt!=null&&L.drives&&L.drives.indexOf(d)>=L.restAt); const g=L.g, tm=d.home?g.home:g.away, opp=d.home?g.away:g.home, K=hlKits(g.home,g.away), O=numbers(tm,OFF_SL,FILL_O), D=numbers(opp,DEF_SL,FILL_D);
     return {offN:O.nums,defN:D.nums,onm:O.nm,ori:O.ri,dnm:D.nm,legend:[{team:tm,kit:K[d.home?0:1],list:O.list},{team:opp,kit:K[d.home?1:0],list:D.list}],d,tm:d.home?g.home:g.away,opp:d.home?g.away:g.home,home:!!d.home,q:d.q,inks:hlKits(g.home,g.away).map(k=>k.fill),kits:hlKits(g.home,g.away),hm:g.home,aw:g.away,ot:d.q>=5} }

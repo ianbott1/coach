@@ -47,7 +47,10 @@ ok(sh["4-2-3-1"].on.join()==="1,2,2,3,2,1"&&sh["4-4-2"].on.join()==="1,2,2,2,2,2
 g.ev(`for(let i=0;i<2;i++)simAdvance();`);
 const html=g.ev(`(()=>{ const ng=cardGame("Brighton")||SEA.sched.find(x=>x.week>=SEA.step&&(x.home==="Brighton"||x.away==="Brighton")); return ng?sportNextExtra(ng,"Brighton",ng.week):"" })()`);
 // round 121: the card is short (the shape and what to look at) and opens the team page, where the eleven and the bench are and the changes are made
-ok(/TEAM SHEET/.test(html)&&/data-tactics=/.test(html),'the card\'s team sheet says the shape and opens the team page');
+/* round 137 (Ian: "TEAM SHEET 3-5-2 can go once Team and Tactics is reachable in a click"): the label is gone from
+   the card and the shape and the button stay. The two full team-sheet screens keep their heading, which is checked
+   below on the team page. */
+ok(/\d-\d(-\d)+/.test(html)&&/data-tactics=/.test(html)&&!/TEAM SHEET/.test(html),'the card says the shape and opens the team page, without the TEAM SHEET label');
 const tp=g.ev(`(()=>{ tacticsOpen=true; const h=sportTacticsView(); tacticsOpen=false; return h })()`);
 ok((tp.match(/data-tacon=/g)||[]).length===11&&/data-tacin=/.test(tp),'the team page names the eleven and the bench, ready to change');
 g.ev(SIM);

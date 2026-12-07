@@ -174,7 +174,11 @@ function sportNextExtra(ng,my,step){ try{ if(!scV26()||!SEA||!SEA.roster||my!==S
     // round 121 (Ian: "way too long to show before playing a game"): the card says the shape and anything to look at;
     // the eleven, the bench and the changes are on the team page
     if(typeof sportTacticsView==="function"){ const tired=Q.u.reduce((t,q)=>t+q.on.map(j=>q.m.find(x=>x.j===j)).filter(x=>x&&x.c!=null&&x.c<90).length,0), hurt=Q.u.reduce((t,q)=>t+((q.hurt&&q.hurt.length)||0),0);
-      return `<div class="teamsheet"><div class="nlabel" style="margin-top:6px">TEAM SHEET</div><div class="fnote">${esc(Q.fm)}${Q.afm!==Q.fm?` (your assistant would play ${esc(Q.afm)})`:""}${tired?` &middot; ${tired} starting short of legs`:""}${hurt?` &middot; ${hurt} injured`:""}</div><button class="setbtn" data-tactics="1">Team and tactics</button></div>` }
+      /* round 137 (Ian: "TEAM SHEET 3-5-2 can go once Team and Tactics is reachable in a click"). It is: the button
+         below is that click, and has been since round 121. The heading and the shape under it said the same thing
+         twice, so the heading goes from the card before a game. The full team-sheet screens below keep theirs,
+         where it is the screen's own title. */
+      return `<div class="teamsheet"><div class="fnote" style="margin-top:6px">${esc(Q.fm)}${Q.afm!==Q.fm?` (your assistant would play ${esc(Q.afm)})`:""}${tired?` &middot; ${tired} starting short of legs`:""}${hurt?` &middot; ${hurt} injured`:""}</div><button class="setbtn" data-tactics="1">Team and tactics</button></div>` }
     return `<div class="teamsheet"><div class="nlabel" style="margin-top:6px">TEAM SHEET</div>
       <div class="setrow">${fmB}</div>
       <div class="fnote">${esc(Q.fm)}: ${esc(FORMATIONS[Q.fm].l)}. It asks most of your ${esc(FORMATIONS[Q.fm].lean)}.${Q.afm!==Q.fm?` Your assistant would play ${esc(Q.afm)}.`:" Your assistant's pick too."}</div>

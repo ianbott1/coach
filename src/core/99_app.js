@@ -1281,7 +1281,7 @@ let liveAway=false, tacticsOpen=false;
    in place about once a second) */
 if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("click",e=>{ const x=e.target&&e.target.closest?e.target.closest("[data-lsp]"):null; if(!x||!live||live.done)return;
   const [tm,sn]=x.dataset.lsp.split("|"), R=(SEA.roster&&SEA.roster[tm])||[], p=x.dataset.lsn?R.find(q=>q&&q.n===x.dataset.lsn):R.find(q=>q&&String(q.n).split(" ").slice(-1)[0]===sn); if(!p)return;   /* round 136: by his full name where the panel gives it (hockey 44: a goalie's surname opened a skater's page) */
-  leaveLive(); playerSel={team:tm,name:p.n}; render(); try{ window.scrollTo(0,0) }catch(e2){} });   // round 121: the team page (sportTacticsView)
+  leaveLive(); try{ window.scrollTo(0,0) }catch(e2){} playerSel={team:tm,name:p.n}; render(); try{ window.scrollTo(0,0) }catch(e2){} atTopNext(); });   // round 121: the team page (sportTacticsView); round 137: at the top before the draw as well as after
 function leaveLive(){ if(!live||live.done)return; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at;
   liveAway=true; if(view!=="team"&&view!=="stand"&&view!=="scores")view="team"; render(); try{ window.scrollTo(0,0) }catch(e){} }
 function backToLive(){ if(!live||live.done){ liveAway=false; render(); return } liveAway=false; tacticsOpen=false; gameSel=null; playerSel=null; render(); try{ window.scrollTo(0,0) }catch(e){} }
@@ -3283,14 +3283,19 @@ function weekNews(W){
   return items;
 }
 
-function newsBlock(){
-  const W=SEA.weeks[SEA.weeks.length-1];
+/* round 137 (Ian: "hockey shows games of the night on some days and not others"). The block read the last day in the
+   file while Scores steps over a day nobody plays and shows the one before it, so on a league-wide off day the games
+   and the digest both vanished and the screen above them was the previous night's. Measured on the published build:
+   hockey drew it on 58 of 60 steps, and the two it missed are the two days the league had no games at all. It takes
+   the day being shown now. */
+function newsBlock(wi){
+  const i=wi==null?SEA.weeks.length-1:wi, W=SEA.weeks[i];
   if(!W||!W.games.length)return "";
   const items=weekNews(W).slice(0,6);
   if(!items.length)return "";
   // round 121 (Ian: "click the highlight to see the game, box score and highlights"; "plays of the week at the top"):
   // a story about a game opens its game page and can be watched; the week's best games first, each one tap from playing
-  const wi=SEA.weeks.length-1, gOf=x=>{ const h=String(x.h||""); return W.games.find(g=>g.hp!==undefined&&(h.indexOf(g.home)>=0||h.indexOf(g.away)>=0))||null };
+  const gOf=x=>{ const h=String(x.h||""); return W.games.find(g=>g.hp!==undefined&&(h.indexOf(g.home)>=0||h.indexOf(g.away)>=0))||null };
   const close=g=>Math.abs(g.hp-g.ap), best=W.games.filter(g=>g.hp!==undefined).map(g=>({g,v:(g.ot?3:0)+(close(g)<=(LEAGUE.draws?1:typeof SPORT!=="undefined"&&SPORT.id==="basketball"?5:typeof SPORT!=="undefined"&&SPORT.id==="football"?7:1)?4:0)+(g.home===S.myTeam||g.away===S.myTeam?2:0)+(g.hp+g.ap)/((typeof SPORT!=="undefined"&&SPORT.id==="basketball")?60:(typeof SPORT!=="undefined"&&SPORT.id==="football")?20:3)})).sort((a,b)=>b.v-a.v).slice(0,3);
   const games=best.length?`<div class="grouphead">Games of the ${LEAGUE.text.week||"week"}</div><div style="display:flex;flex-direction:column;gap:6px">${best.map(({g})=>`<div class="news" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="nh">${esc(g.away)} ${g.ap}&ndash;${g.hp} ${esc(g.home)}${g.ot?(LEAGUE.draws?" (ET)":" (OT)"):""}</div><div style="display:flex;gap:6px;flex:0 0 auto">${watchBtnHTML(g,wi)}${gpButton(g,wi,"Game page")}</div></div>`).join("")}</div>`:"";
   return games+`<div class="grouphead">${LEAGUE.text.week?"The "+LEAGUE.text.week+" that was":"The week that was"}</div>`+
@@ -3357,13 +3362,21 @@ function scoresView(){
   const pv=LEAGUE.ui.postseasonView(); if(pv)return pv;
   const last=SEA.weeks.length-1, maxW=Math.max(last,...SEA.sched.map(x=>x.week));
   let w=scoreWk===null?last:Math.max(0,Math.min(scoreWk,maxW));
-  if(!wkHasGames(w)){ const f=wkStep(w,1,maxW), b=wkStep(w,-1,maxW); w=f!==null?f:b!==null?b:w }
+  /* round 137 (Ian: "hockey shows games of the night on some days and not others"): backwards first. On a day
+     nobody in the league plays, Scores used to jump forward to the next day's fixtures, and a fixtures screen
+     carries no results and no digest, so the night's games and "The night that was" both vanished. It shows the
+     last night that was played instead. Only the day the calendar lands on can be empty: the nav buttons step over
+     empty days already (wkStep). */
+  if(!wkHasGames(w)){ const b=wkStep(w,-1,maxW), f=wkStep(w,1,maxW); w=b!==null?b:f!==null?f:w }
   if(w>last)return fixturesView(w,last,maxW);
   const W=SEA.weeks[w];
   if(!W)return `<div class="note">No games yet.</div>`;
+  /* the latest day that was played AND had games: `last` can be a day nobody played, and then the screen is showing
+     an earlier one (round 137) */
+  let lastP=last; while(lastP>=0&&!(SEA.weeks[lastP]&&SEA.weeks[lastP].games.length))lastP--;
   if(LEAGUE.groupFilter){
     const cupG=W.games.filter(g=>g.cup), g0=grpNow(), sel=g0==="CUP"&&!cupG.length?CONF[S.myTeam]:g0;
-    let h=wkNav(w,last,maxW)+grpTabsHTML(cupG.length>0)+(sel===CONF[S.myTeam]&&w===last?newsBlock():"");
+    let h=wkNav(w,last,maxW)+grpTabsHTML(cupG.length>0)+(sel===CONF[S.myTeam]&&w===lastP?newsBlock(w):"");
     const line=g=>gameLine(g,g.home===S.myTeam||g.away===S.myTeam,w);
     if(sel==="CUP")return h+`<div class="grouphead">${esc(cupG[0].title)} &mdash; ${nOf(cupG.length,"tie")}</div>`+cupG.map(line).join("")+
       `<button class="rewatch seedraw" data-cupview="1">See the whole draw</button>`;
@@ -3376,7 +3389,7 @@ function scoresView(){
   const marq=W.games.filter(g=>Math.min(g.hrank||999,g.arank||999)<=25);
   const rest=W.games.filter(g=>Math.min(g.hrank||999,g.arank||999)>25);
   let h=wkNav(w,last,maxW);
-  if(w===last)h+=newsBlock();
+  if(w===lastP)h+=newsBlock(w);
   if(marq.length)h+=`<div class="grouphead">Ranked teams</div>`+
     marq.map(g=>gameLine(g,g.home===S.myTeam||g.away===S.myTeam,w)).join("");
   if(rest.length)h+=`<div class="grouphead">Around the country &mdash; ${nOf(rest.length,"game")}</div>`+
