@@ -875,28 +875,40 @@ unreachable from any live build, so nothing a tester is playing moved.
   box score, or the last player page opened, while the left side shows the new result"). Three pages outrank `view`
   in the render chain (the `<main>` expression in `99_app.js`): the game page (`gameSel`), the player page
   (`playerSel`) and the team page (`tacticsOpen`). Nothing cleared them when a result arrived, so the page you had
-  open when you pressed Play stayed up. `paneToResult()` clears all three and is called from every site that sets
-  `flash`: `resolveWeek` (your own game played out, the path he played), `doAdvance`, `simAhead`, `simRun`,
-  `simPostOn` and the shared seat's handover. Cleared rather than repointed at the game just played, which is what
-  he asked for: the result card comes first by design (round 42) and a box score gives away a score the half reveal
-  is still holding (question for Ian).
-  His separate complaint that first clicks are sometimes ignored is the same fault from the other side, and it has
-  two halves, both now fixed. The keyboard shortcuts 1 to 5 set `view` and `playerSel` only, so with a game page up
-  a press changed nothing visible. And `openTeam`, which is what a club's name calls, set `view="dyn"` behind a
-  game page that kept the screen: measured in pro basketball, `view` "dyn" with the game page still drawn, a dead
-  click. A game page carries both clubs' names, and they became links in this round's own clickable-names work, so
-  this one was made reachable by the work three days earlier. The cup view (`data-cupview`) had it too.
+  open when you pressed Play stayed up. `paneToResult()` clears all three and every site where a result arrives
+  calls it: `resolveWeek` (your own game played out, the path he played), `doAdvance`, `simAhead`, `simRun`,
+  `simPostOn`, both of the shared seat's handover branches (the one with a game still to play is a different branch,
+  above `resolveWeek`, and the first pass missed it), and `openOffseason`. Cleared rather than repointed at the game
+  just played, which is what he asked for: the result card comes first by design (round 42) and a box score gives
+  away a score the half reveal is still holding (question for Ian).
+  Two more faults of the same shape came out of writing the test for it:
+  - `openOffseason` cleared nothing at all, and the offseason draws a player page when `playerSel` is set (that is
+    how a name on an offseason screen opens his man), so a player opened in the last week of the season was the
+    summer's first screen. `commitOffseason`, at the other end of the summer, cleared two of the three.
+  - A club's name on the game page was a dead click: `openTeam` set `view="dyn"` behind a game page that kept the
+    screen. This one never shipped and is not from his report. Measured on both builds in a browser: the published
+    round 136 game page carries 0 club links in `#view` (1 in the side column, which goes through `goTo` and
+    clears), and `2f81fb5` carries 2, and clicking one there leaves the game page up with `view` "dyn". This
+    round's own clickable-names work put those names there, so that work created it and it is fixed before release.
+  What does explain his "first clicks are sometimes ignored" on the build he played is the keyboard half, and that
+  is measured on the published build: with a game page open, pressing "2" leaves the game page there, in college
+  football and in soccer. The shortcuts 1 to 5 set `view` and `playerSel` and nothing else. They call
+  `paneToResult` now, and so does the cup view (`data-cupview`), which had the same hole but no screen in the probe
+  that offered it, so that one is a defensive fix and not a measured one.
   Measured in all seven, on every arrival path, as counted groups that fail if they reach no case, with the cases
-  printed per league (`test/stalepane.js`: MATCH 209 checks here, 209 of 209 fail on `2f81fb5`, the commit before
+  printed per league (`test/stalepane.js`: MATCH 269 checks here; 267 of 269 fail on `2f81fb5`, the commit before
   this piece, built into its own tree). The groups and their cases: your own game played out 21, a plain advance 21,
-  a club link 7, sim ahead 10 (four leagues; college and pro football and baseball offer no skippable step in the
-  first 30), the digest's stop 12, the postseason 16, the shared seat's handover 21. The layout he reported it in is
-  1280px, which the node harness cannot be (390px), so `test/stalepane-wide.js` presses the real buttons, clicks the
-  real club link and sends real key presses in a browser: MATCH 33 checks here, 18 of 31 fail on that build. Both
-  are in the fast tier. All seven fast and all seven full goldens MATCH untouched, as they must: the golden walk
-  never opens one of those pages.
-  Not measured: the 1.5s half-reveal re-render. It can replace the DOM under a tap, which is the other thing that
-  could make a first click do nothing, and the node harness stubs `setTimeout`. Still open.
+  a club link 7, sim ahead 10 (four leagues; the two footballs and baseball offer no skippable step in the first
+  30), the digest's stop 12, the postseason 16, the shared seat's handover 21, the handover with a game to play 21,
+  the summer 9. The two checks that pass on the old build are both the summer's game-page case in college and pro
+  football, where the offseason branch ignores `gameSel`, so the stale page is not drawn although the selection
+  survives to reappear later. The layout he reported it in is 1280px, which the node harness cannot be (390px), so
+  `test/stalepane-wide.js` presses the real buttons, clicks the real club link and sends real key presses in a
+  browser: MATCH 33 checks here (three runs), 18 of 32 fail on `2f81fb5` and 18 of 31 on the published build. Both
+  tests are in the fast tier. All seven fast and all seven full goldens MATCH untouched, as they must: the golden
+  walk never opens one of those pages.
+  Not measured, and still open: the 1.5s half-reveal re-render, which can replace the DOM under a tap and is the
+  other thing that could make a first click do nothing. The node harness stubs `setTimeout`.
 - Tier 1, soccer's bye weeks out of order (Muse: "Matchday 7 Bye listed before Matchday 6, Matchday 13 Bye before
   11"). Reproduced word for word. digestBlock numbers a played row with LEAGUE.myGameLabel, which counts the club's
   OWN league games, and numbered a bye row with the week's own label, which counts the league's weeks. Soccer is the

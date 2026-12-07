@@ -230,9 +230,11 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   the user would see, not what you asked for.
 - A browser check that asserts the result card is on the page must first ask the app whether there was a game to
   show. Asserting `.hero` flatly failed 1 run in 4 of round 137's wide-layout test on a build that was right, in
-  college football, because the advance landed on a bye week. `heroGame()` is the app's own answer. The same test
-  waited 1800ms after a press, which is the boundary of the 1500ms half-reveal timer, so it sometimes read the page
-  between the two renders: wait past the timer, not on it.
+  college football alone, which is the one of the three with bye weeks: on a bye there is no card to draw.
+  `heroGame()` is the app's own answer. I first blamed the 1500ms half-reveal timer as well and that was wrong: the
+  reveal draws `<div class="hero half">`, which a `.hero` selector matches, so the timer could not have caused it.
+  The wall-clock wait was replaced by `waitForFunction` on `reveal!=="half"` anyway, because this list already says
+  not to wait out a timing rule with a clock, not because it was shown to be the cause.
 - `golden.js`'s loader puts the page's nodes in a global (`__nodes`), so loading a second game in the middle of a
   league's run retargets every `__ev` read that follows to the other game's screen. In round 137 that made three
   groups of a new test come out empty, which read exactly like three unreachable cases; the fix was to give the

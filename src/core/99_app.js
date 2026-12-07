@@ -562,6 +562,8 @@ function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".
   }
   // in a hot seat, hand over before the week is resolved
   if(isHotSeat() && (S.turn||0) < coachCount()-1){
+    paneToResult();                               /* round 137: the second handover site, the one that hands on with a
+                                                     game still to play. The other is in doAdvance. */
     stashCoach();
     live=null; plan="balanced";
     loadCoach((S.turn||0)+1);
@@ -1484,6 +1486,11 @@ function openOffseason(){
   S.off={year:SEA.year,act:A,jobs:jobs,poach:poach,move:null,pool:LO.pool,staff:staffCands,
     picks:Object.assign({phil:(U.phil||"balanced"),oc:staffDefault(staffCands.oc),dc:staffDefault(staffCands.dc)},LO.picks),
     rngA:[rng.a,rng.sp]};
+  /* round 137: and the page you had open at the end of the season does not come with you. The offseason draws a
+     player page when playerSel is set (that is how a name on an offseason screen opens his page), so a man opened
+     in the last week of the season was the summer's first screen. The clear at the end of the summer, in
+     commitOffseason below, was the other half of this and was already there. */
+  paneToResult();
   flash=null; save(); render();
 }
 
@@ -1661,7 +1668,8 @@ function endSeason(rng,choices,act,seasonTeam){
      draws gamePageView before it looks at the view, so a game page left open was still open after the summer was
      committed, and last season's game is not in the new season's record. Whatever was being looked at belonged to
      the season that just ended. */
-  gameSel=null; playerSel=null;
+  /* round 137, the second pass: it cleared two of the three, and the team page is the third. */
+  paneToResult();
   flash={type:"offseason"}; view="team"; save(); render();
 }
 

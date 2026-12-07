@@ -18,9 +18,11 @@ const DIST=process.env.DIST||path.join(__dirname,'..','dist');
     await p.click('#qstart'); await p.waitForTimeout(700);
     await p.evaluate(()=>{ S.guide=false; S.watchMode='never'; render() });
     ok(await p.$('#side')!==null,`${f}: the wide layout has its side column`);
-    /* 2200ms, not 1800: a result arrives with reveal="half" and a 1500ms timer re-renders it as the final card, and
-       a wait that lands on that boundary read the page between the two renders. */
-    const adv=async()=>{ const bn=await p.$('#adv2')||await p.$('#adv'); await bn.click(); await p.waitForTimeout(2200) };
+    /* Wait for the app's own state, not a clock: a result arrives with reveal="half" and a timer re-renders it as
+       the final card, and a wall-clock wait is not the wait you asked for under a tier's eight processes. */
+    const adv=async()=>{ const bn=await p.$('#adv2')||await p.$('#adv'); await bn.click();
+      await p.waitForFunction(()=>typeof reveal==='undefined'||reveal!=='half',null,{timeout:8000}).catch(()=>{});
+      await p.waitForTimeout(300) };
     for(let i=0;i<3;i++)await adv();
     /* a game page, opened by clicking its own card on Scores */
     const toGame=async()=>{ await p.evaluate(()=>{ view='scores'; flash=null; render() }); await p.waitForTimeout(250);
@@ -48,11 +50,13 @@ const DIST=process.env.DIST||path.join(__dirname,'..','dist');
        Dynasty view behind a game page that kept the screen. This is the clicked half of "first clicks are sometimes
        ignored", and it is a real click here, not a call to the handler. */
     ok(await toGame(),`${f}: the game page opens again for the club link`);
-    const tl=await p.$('[data-gameback] ~ * [data-team]')||await p.$('[data-team]');
+    /* the link has to be one ON the game page, in #view, not one in the side column, or the check says nothing
+       about the game page at all */
+    const tl=await p.$('#view [data-team]');
     if(tl){ const club=await tl.evaluate(e=>e.dataset.team); await tl.click(); await p.waitForTimeout(400);
       ok(await p.$('[data-gameback]')===null&&await p.evaluate(()=>view)==='dyn',
          `${f}: the club link (${club}) on the game page reaches that club's page`); }
-    else ok(false,`${f}: no club link on the game page`);
+    else ok(false,`${f}: no club link in #view on the game page (${(await p.$$('#side [data-team]')).length} in the side column)`);
     /* the keyboard shortcuts, with a page open */
     ok(await toGame(),`${f}: the game page opens again for the keyboard check`);
     await p.keyboard.press('2'); await p.waitForTimeout(300);

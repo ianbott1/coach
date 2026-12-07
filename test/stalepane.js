@@ -11,8 +11,10 @@
      the postseason  simPostOn
    Each group is counted per league and a group that reaches no case FAILS, so a path that stops being reachable
    cannot pass quietly.
-     node test/stalepane.js         last line: MATCH or MISMATCH
-     DIST=. node test/stalepane.js  the published build: every check in every group fails */
+     node test/stalepane.js      last line: MATCH or MISMATCH
+   On `2f81fb5`, the commit before this piece, every check in every group fails (209 of 209). The published round
+   136 build fails the same way, bar the club-link group: a game page there names no club, so that group's case
+   does not exist and its dead click never shipped. */
 const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'golden.js'),'utf8');const m={exports:{}};
 new Function('require','module',src.slice(0,src.indexOf('const args'))+'\nmodule.exports={load};')(require,m);
@@ -116,9 +118,34 @@ for(const lg of Object.keys(FILE)){
   for(let i=0;i<8;i++){ ev('doAdvance()'); ready() }
   for(const [nm,open] of PAGES)
     one(lg,"the shared seat's handover",'the device was handed on and the next coach tapped ready',api,ev,open,()=>{ ev('doAdvance()'); ready() });
+  /* and the other handover site: the one that hands on with a game still to play, which is a different branch
+     (99_app.js, above resolveWeek) and was missed by the first pass because this group only ran on "never" */
+  ev('S.watchMode="all"');
+  for(const [nm,open] of PAGES)
+    one(lg,"the handover with a game to play",'the device was handed on before the game',api,ev,open,()=>{
+      ev('doAdvance()');
+      if(ev('!!(live&&!live.done)')){ let n=0; while(ev('!!(live&&!live.done)')&&n++<9000) ev('live.ask?answerLive(live.ask.dp.opts[live.ask.dp.opts.length-1][0]):liveTick()') }
+      ready() });
 }
 
-for(const g of ['your own game','a plain advance','a club link','sim ahead',"the digest's stop",'the postseason',"the shared seat's handover"]){
+/* 8. the summer: a page open when the season ends must not still be there when the new season opens. openOffseason
+   cleared the game page and the player page and not the team page. */
+for(const lg of Object.keys(FILE)){
+  const api=load(lg), ev=api.ev;
+  ev('window.scrollTo=()=>{}');
+  api.newDynasty(ev('NAMES[0]'),5,'T');
+  let n=0; while(ev('SEA.phase!=="done"')&&n++<4000)ev('simAdvance()');
+  if(ev('SEA.phase!=="done"')){ console.log(`  skip ${lg} the summer: the season did not finish in ${n} advances`); continue }
+  /* openOffseason books the summer once ("already booked this coach") and returns at once if it is called again,
+     so the second and third case clear that booking first. Without this, two of the three cases in every league
+     counted as cases while openOffseason had returned on its first line and touched nothing: 16 of the test's
+     checks failed that way on a build that was right. Nothing else about the save changes, and the screen is drawn
+     from it either way. */
+  for(const [nm,open] of PAGES)
+    one(lg,'the summer','the summer opened',api,ev,open,()=>{ ev('S.off=null'); ev('openOffseason()'); if(ev('!S.off'))return false });
+}
+
+for(const g of ['your own game','a plain advance','a club link','sim ahead',"the digest's stop",'the postseason',"the shared seat's handover","the handover with a game to play",'the summer']){
   const c=counts[g]||0;
   console.log(`  ${g}: ${c} cases (${Object.keys(FILE).map(l=>l+' '+((per[g]||{})[l]||0)).join(', ')})`);
   if(!c){ bad++; console.log(`  FAIL the group "${g}" reached no case, so it proved nothing`) }
