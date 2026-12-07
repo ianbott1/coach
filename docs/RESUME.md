@@ -82,8 +82,9 @@ and the mlb short golden (MATCH).
 ### Next action
 1. Nothing is in flight and the branch is pushed. Waiting on Ian: the merge and release, the "He's" pronoun
    decision, and whether to spend a round on type-checking the JavaScript in place.
-2. The one piece of work left that needs no answer from him: the type-check measurement (`tsc --noEmit --checkJs`
-   via npx, nothing added to the project), to give him an error count and a per-file adoption path.
+2. The type-check measurement is BLOCKED and must not be retried by a heartbeat: there is no TypeScript on this
+   machine and the auto-mode classifier denied the npx download as undermining oversight. The config is written at
+   `$SP/tscheck/tsconfig.json` and Ian has the one command to run it himself. Waiting on him.
 
 ### Superseded: reading the FIRST tier
 1. Read `$SP/tier-5175f04.log`. Known failures, all measured pre-existing: `cfb-portal.js` (1 of
