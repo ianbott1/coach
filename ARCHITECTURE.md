@@ -1104,7 +1104,15 @@ unreachable from any live build, so nothing a tester is playing moved.
     `live-mono.js` is trimmed to about 290s, 260 ticks a game and 520 for the two footballs, and nothing the test
     exists for was lost: it still MATCHes here with 124 to 136 samples inside the drive-outcome-clip window over
     three and four kinds and 1554 to 19698 comparisons a sport, and it still MISMATCHes on the published build with
-    31 and 35 counts falling. The lesson for the tier, which is Ian's cap in a different form: a browser test that
+    31 and 35 counts falling.
+    **The second tier, on `8dc47d8`, settles it: 154 of 159, 4289s, 0 timeouts**, and the five failures are the
+    five pre-existing assertion failures and nothing else. Every one of the eight that timed out came back at
+    almost exactly its own recorded passing time: ev-full 1056s against 1054s, sc-watch 1146s against 1146s,
+    bb-full 536s against 536s, hk-ot 534s against 534s, ot-wp 334s against 334s, deadnames 518s against 452s, the
+    mlb short golden 158s against 153s, read-marks 145s against 142s. The tier's own wall time came back to its
+    baseline too (4289s against 4120s before this round). So the load reading was right, and the eight were never
+    faults. All six tests this round added pass in it: fb-numbers 2s, night-block 19s, game-story 10s, offnav 26s,
+    offnav-tap 20s, live-mono 250s. The lesson for the tier, which is Ian's cap in a different form: a browser test that
     holds one of two slots for twenty minutes is not a test that costs 1217s, it is a test that costs eight other
     tests their clock. Budget a new browser test against the slot, not against the wall.
   - **The three fast-tier failures left unexplained by the first batch are pre-existing**, each measured on the

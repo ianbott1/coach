@@ -46,10 +46,14 @@ wait gets a `timeout`, so it always exits and always reports, and every piece of
   backup centre with 0 rebounds in 17 games), `longrun.js --short` (1 band out).
 
 ### Running
-- The SECOND fast tier, on `8dc47d8` with live-mono trimmed, started 12:06, `$SP/tier-8dc47d8.log` (`$SP` is
-  /private/tmp/claude-501/s/085514742691/scratchpad), bounded by `timeout 10800`, writes TIERDONE when it ends.
-  Due about 13:20. Nothing may run beside it. Ian asked for this re-run rather than pushing on the per-test
-  re-runs, and the six separate re-runs were stopped because the tier covers all of them.
+- nothing.
+
+### The second fast tier on 8dc47d8: 154 of 159, 4289s, 0 timeouts
+The five failures are the five pre-existing assertion failures and nothing else (`cfb-portal`, `longrun --short`,
+`polish`, `fb-full`'s Clemson case, `boxscores` 2 of 51), each measured as failing identically on this build, the
+published root build and a build of 4de3edb. All eight tests that timed out in the first tier came back at almost
+exactly their recorded passing times, and the tier's wall time came back to baseline, so the load reading was
+right. All six tests this round added pass in it.
 
 ### The fast tier on 5175f04: 146 of 159 passed, 7389s
 Thirteen failures, and the shape of them matters. Five are assertion failures and every one is pre-existing,
@@ -76,10 +80,10 @@ and the mlb short golden (MATCH).
   season matches its fast record field for field.
 
 ### Next action
-1. Read `$SP/tier-8dc47d8.log` when it ends. The eight tests that timed out in the first tier are the ones to
-   look at: if they pass, the load explanation is confirmed and the batch is clean. Anything that fails and is
-   not one of the five pre-existing assertion failures below is new and gets re-run alone before anything else.
-2. Push the branch (`git push origin e43-ledger-ui`). Ian merges and releases; never push to main.
+1. Nothing is in flight and the branch is pushed. Waiting on Ian: the merge and release, the "He's" pronoun
+   decision, and whether to spend a round on type-checking the JavaScript in place.
+2. The one piece of work left that needs no answer from him: the type-check measurement (`tsc --noEmit --checkJs`
+   via npx, nothing added to the project), to give him an error count and a per-file adoption path.
 
 ### Superseded: reading the FIRST tier
 1. Read `$SP/tier-5175f04.log`. Known failures, all measured pre-existing: `cfb-portal.js` (1 of
