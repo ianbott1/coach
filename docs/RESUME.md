@@ -17,7 +17,7 @@ wait gets a `timeout`, so it always exits and always reports, and every piece of
 - Long jobs write their own log in the scratchpad and the log's path goes in "Running" below, so a later session
   can read the result without rerunning it.
 
-## State at 2026-12-07 17:05, branch e43-ledger-ui (STEP 8 FAILED 3 CHECKS, NOT YET TRIAGED; nothing committed)
+## State at 2026-12-07 17:40, branch e43-ledger-ui (triaging the 3 step-8 failures; nothing committed)
 
 ### Done and committed
 - `4de3edb` Round 137 small-items batch: football shirt numbers, the night's games on every day, soccer's
@@ -86,7 +86,11 @@ Recommended to Ian and awaiting his word: ship round 137 with 45 off and make th
 goldens. A heartbeat must NOT bump it: it is an engine change and Ian's call.
 
 ### Running
-- `node test/confirm-taps.js .` may still be running; log `.../rel-taps.log`, ends TAPSDONE. Check before rerunning.
+- **The triage run: `DIST=<scratchpad>/pubroot node --max-old-space-size=8192 test/regressions.js`**, the same
+  test against the PUBLISHED 4 December build (e305541), extracted with
+  `git archive bdf4e50 -- '*.html' version.json`. Log `.../reg-pub.log`, ends PUBREGDONE. Do NOT start a second
+  copy. When it ends, compare its FAIL lines with those in `.../rel-regressions.log` (the root build).
+- `confirm-taps` is DONE and PASSED: MATCH 195 checks, two-tap confirms work in a browser.
 
 ### STOP: THE ROOT PAGES ARE COPIED BUT NOT COMMITTED
 This is the dangerous half-state. `cp dist/site/*.html dist/site/version.json .` has been done, so the working
