@@ -58,16 +58,13 @@ function boxHTML(g,open,step){
 /* each side's players' lines for one game, from their game logs (round 74): [{n, i (roster place), pos, s (the line)}] */
 // all (round 81): also the men who have moved clubs since (their row for that game is in their log wherever they are
 // now): for a box score drawn when opened; the Scores toggle asks only the club's own roster
-/* round 114 (Ian: headlines): a newspaper line for a finished game, from its own box score: the night's best performance
-   on the winning side (either side in a draw) and how it was won. Every word is the box score's or the score's. */
-function gameHeadline(g,step){ try{
-  if(!g||g.hp===undefined||(!g.winner&&!g.draw))return "";
-  const BL=boxLines(g,step); if(!BL)return "";
-  const sp=typeof SPORT!=="undefined"?SPORT.id:"", W=g.winner, Ls=W?(W===g.home?g.away:g.home):null, ws=W===g.home?g.hp:g.ap, ls=W===g.home?g.ap:g.hp, mg=Math.abs(g.hp-g.ap);
+/* round 137: the headline's own ranking of the night's performances, lifted out of gameHeadline unchanged so the
+   paragraph under it names the same man. Returns [[weight,phrase,x]] sorted, where x is the man's box line. */
+function headlineCand(sp,BL,W,g,ws,ls,mg){
   const sur=n=>String(n||"").split(" ").slice(-1)[0], wd=n=>["no","one","two","three","four","five","six"][n]||String(n), z=v=>v||0;
-  const cand=[]; const add=(w,t)=>{ if(w>0)cand.push([w,t]) };
+  const cand=[]; let cur=null; const add=(w,t)=>{ if(w>0)cand.push([w,t,cur]) };
   const sides=W?[W===g.home?"home":"away"]:["home","away"];
-  sides.forEach(sd=>(BL[sd]||[]).forEach(x=>{ const o=x.s||{}, n=sur(x.n);
+  sides.forEach(sd=>(BL[sd]||[]).forEach(x=>{ cur=x; const o=x.s||{}, n=sur(x.n);
     if(sp==="football"){ if(z(o.ptd)>=3)add(50+o.ptd*5,`${n} throws ${wd(o.ptd)} touchdowns`); if(z(o.ryd)>=100)add(40+o.ryd/10,`${n} runs for ${o.ryd}`);
       if(z(o.cyd)>=100)add(38+o.cyd/10,`${n} has ${o.cyd} receiving yards`); if(z(o.rtd)>=2)add(42+o.rtd*4,`${n} runs in ${wd(o.rtd)}`); if(z(o.ctd)>=2)add(41+o.ctd*4,`${n} catches ${wd(o.ctd)} touchdowns`);
       if(z(o.ints)>=2)add(45,`${n} picks off ${wd(o.ints)} passes`); if(z(o.sck)>=2)add(36+o.sck*3,`${n} has ${wd(o.sck)} sacks`); if(z(o.pyd)>=250)add(30+o.pyd/25,`${n} throws for ${o.pyd}`) }
@@ -78,12 +75,111 @@ function gameHeadline(g,step){ try{
       if(x.pos==="GK"&&z(o.cs)>=1&&z(o.sv)>=5)add(30,`${n} keeps a clean sheet`) }
     else if(sp==="baseball"){ if(z(o.hr)>=2)add(45+o.hr*5,`${n} homers ${o.hr===2?"twice":wd(o.hr)+" times"}`); else if(z(o.hr)===1&&z(o.rbi)>=3)add(35+o.rbi,`${n} homers and drives in ${wd(o.rbi)}`);
       else if(z(o.rbi)>=4)add(30+o.rbi,`${n} drives in ${wd(o.rbi)}`); if(z(o.ip)>=27&&z(o.er)===0)add(55,`${n} throws a shutout`); if(z(o.k)>=10)add(36+o.k,`${n} strikes out ${o.k}`) } }));
-  cand.sort((a,b)=>b[0]-a[0]); const star=cand.length?cand[0][1]:"";
+  cand.sort((a,b)=>b[0]-a[0]); return cand }
+/* round 114 (Ian: headlines): a newspaper line for a finished game, from its own box score: the night's best performance
+   on the winning side (either side in a draw) and how it was won. Every word is the box score's or the score's. */
+function gameHeadline(g,step){ try{
+  if(!g||g.hp===undefined||(!g.winner&&!g.draw))return "";
+  const BL=boxLines(g,step); if(!BL)return "";
+  const sp=typeof SPORT!=="undefined"?SPORT.id:"", W=g.winner, Ls=W?(W===g.home?g.away:g.home):null, ws=W===g.home?g.hp:g.ap, ls=W===g.home?g.ap:g.hp, mg=Math.abs(g.hp-g.ap);
+  const sur=n=>String(n||"").split(" ").slice(-1)[0], wd=n=>["no","one","two","three","four","five","six"][n]||String(n), z=v=>v||0;
+  const cand=headlineCand(sp,BL,W,g,ws,ls,mg);
+  const star=cand.length?cand[0][1]:"";
   const ROUT={football:21,basketball:20,hockey:4,soccer:3,baseball:7}[sp]||99, CLOSE={football:3,basketball:3,hockey:1,soccer:1,baseball:1}[sp]||0;
   const how=g.pens?" on penalties":g.so?" in a shootout":g.ot?(sp==="soccer"?" after extra time":" in overtime"):"";
   const sc=W?`${ws}&ndash;${ls}`:`${g.hp}&ndash;${g.ap}`;
   const body=W?`${esc(W)} ${how?"beat":mg>=ROUT?"rout":mg<=CLOSE?"edge":"beat"} ${esc(Ls)} ${sc}${how}`:`${esc(g.home)} and ${esc(g.away)} draw ${sc}`;
   return star?`${esc(star)} as ${body}`:body.charAt(0).toUpperCase()+body.slice(1) }catch(e){ return "" } }
+/* round 137 (Ian: "Game summaries are too thin. 'Fischer throws three touchdowns as Louisiana Tech edge Auburn
+   48-45' should be a short paragraph with the key takeaways"). A paragraph of two to four sentences under the
+   headline, built on the same rule as the headline: every figure is the box score's or the score's and nothing is
+   inferred. The result, then the best line on the winning side said in full, then the other side's best man, then
+   one team fact the box can carry. Nothing is said about why, because the box score does not know why. */
+function storyNum(n){ return n===1?"a":String(n) }
+function storyJoin(L){ L=L.filter(Boolean); return L.length<2?(L[0]||""):L.slice(0,-1).join(", ")+" and "+L[L.length-1] }
+/* the outer join, over clauses that already carry an "and" of their own: "ran for 121 yards and a touchdown, and
+   caught 2 passes" rather than three "and"s in a row */
+function storyBits(L){ L=L.filter(Boolean); if(L.length<2)return L[0]||"";
+  const deep=L.some(x=>/ and /.test(x));
+  return L.slice(0,-1).join(", ")+(deep?", and ":" and ")+L[L.length-1] }
+const STORY_W=["no","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"];
+/* a man's game in words, from his own line: the two or three figures that say the most. A key his line does not
+   carry drops out, so an older engine's shorter line still reads. Numerals throughout, "a" for a single one. */
+function storyMan(sp,x){
+  const o=(x&&x.s)||{}, z=v=>v||0, bits=[];
+  const td=n=>z(n)?` and ${storyNum(z(n))} touchdown${z(n)===1?"":"s"}`:"";
+  if(sp==="football"){
+    if(z(o.att))bits.push(`completed ${z(o.cmp)} of ${z(o.att)} for ${z(o.pyd)} yards${td(o.ptd)}`);
+    if(z(o.car)>=5||z(o.ryd)>=20)bits.push(`ran ${z(o.car)} time${z(o.car)===1?"":"s"} for ${z(o.ryd)} yards${td(o.rtd)}`);
+    if(z(o.rec))bits.push(`caught ${z(o.rec)} pass${z(o.rec)===1?"":"es"} for ${z(o.cyd)} yards${td(o.ctd)}`);
+    if(!bits.length&&(z(o.tkl)||z(o.sck)||z(o.ints)))bits.push(`made ${z(o.tkl)} tackle${z(o.tkl)===1?"":"s"}`+
+      (z(o.sck)||z(o.ints)?` with ${storyJoin([z(o.sck)?`${storyNum(o.sck)} sack${o.sck===1?"":"s"}`:"",z(o.ints)?`${o.ints===1?"an interception":o.ints+" interceptions"}`:""])}`:""));
+    if(z(o.int)&&z(o.att))bits.push(`threw ${o.int===1?"an interception":o.int+" interceptions"}`);
+  } else if(sp==="basketball"){
+    const ex=[]; if(z(o.reb)>=5)ex.push(`${o.reb} rebounds`); if(z(o.ast)>=4)ex.push(`${o.ast} assists`);
+    if(z(o.stl)>=3)ex.push(`${o.stl} steals`); if(z(o.blk)>=3)ex.push(`${o.blk} blocks`);
+    bits.push(`scored ${z(o.pts)}${ex.length?" with "+storyJoin(ex):""}`);
+  } else if(sp==="hockey"||sp==="soccer"){
+    const kp=x&&(x.pos==="G"||x.pos==="GK");
+    if(kp)bits.push(`made ${z(o.sv)} save${z(o.sv)===1?"":"s"}`+(z(o.so)||z(o.cs)?`${sp==="hockey"?" for the shutout":" and kept the clean sheet"}`:z(o.ga)?`, beaten ${o.ga===1?"once":o.ga===2?"twice":o.ga+" times"}`:""));
+    else { if(z(o.goals))bits.push(`scored ${o.goals===1?"once":o.goals===2?"twice":o.goals+" times"}`);
+      if(z(o.ast))bits.push(`set up ${o.ast===1?"another":o.ast}`);
+      if(!bits.length&&z(o.shots||o.sog))bits.push(`had ${z(o.shots||o.sog)} shot${z(o.shots||o.sog)===1?"":"s"}`) }
+  } else if(sp==="baseball"){
+    if(z(o.ip)){ const whole=Math.floor(z(o.ip)/3), part=z(o.ip)%3;
+      bits.push(`allowed ${z(o.er)} earned run${z(o.er)===1?"":"s"} over ${whole}${part?" "+part+"/3":""} inning${whole===1&&!part?"":"s"}`+(z(o.k)?` with ${o.k} strikeout${o.k===1?"":"s"}`:"")) }
+    else { const ex=[]; if(z(o.hr))ex.push(`${o.hr===1?"a home run":o.hr+" home runs"}`); if(z(o.rbi))ex.push(`${o.rbi} driven in`);
+      if(z(o.ab))bits.push(`went ${z(o.h)} for ${z(o.ab)}${ex.length?" with "+storyJoin(ex):""}`) }
+  }
+  return bits.length?storyBits(bits):"" }
+/* one fact about the sides, summed off the same box lines. Said only where the box carries it. */
+function storyTeamFact(sp,g,BL){
+  const z=v=>v||0, sum=(sd,k)=>(BL[sd]||[]).reduce((t,x)=>t+z((x.s||{})[k]),0);
+  const H=g.home, A=g.away, two=(k,w)=>{ const h=sum("home",k), a=sum("away",k);
+    return h+a>0?`${esc(h>=a?H:A)} ${w}, ${Math.max(h,a)} to ${Math.min(h,a)}`:"" };
+  if(sp==="football"){ const ti=sum("home","ints")+sum("away","ints");
+    if(ti)return `${ti===1?"One pass was":(STORY_W[ti]||ti)+" passes were"} picked off between them`;
+    const hy=sum("home","pyd")+sum("home","ryd"), ay=sum("away","pyd")+sum("away","ryd");
+    if(hy+ay>0)return `${esc(hy>=ay?H:A)} made the yards, ${Math.max(hy,ay)} to ${Math.min(hy,ay)}` }
+  if(sp==="basketball")return two("reb","took the boards");
+  if(sp==="hockey")return two("sog","had the shots");
+  if(sp==="soccer")return two("shots","had the shots");
+  if(sp==="baseball")return two("h","out-hit them");
+  return "" }
+function gameStory(g,step){ try{
+  if(!g||g.hp===undefined||(!g.winner&&!g.draw))return "";
+  const BL=boxLines(g,step); if(!BL)return "";
+  const sp=typeof SPORT!=="undefined"?SPORT.id:"", W=g.winner, Ls=W?(W===g.home?g.away:g.home):null;
+  const ws=W===g.home?g.hp:g.ap, ls=W===g.home?g.ap:g.hp, mg=Math.abs(g.hp-g.ap);
+  const sur=n=>String(n||"").split(" ").slice(-1)[0];
+  const ROUT={football:21,basketball:20,hockey:4,soccer:3,baseball:7}[sp]||99, CLOSE={football:3,basketball:3,hockey:1,soccer:1,baseball:1}[sp]||0;
+  const how=g.pens?" on penalties":g.so?" in a shootout":g.ot?(sp==="soccer"?" after extra time":" in overtime"):"";
+  /* the best line on a side, by the same weights the headline ranks on: its own stat, not a judgement */
+  const wSide=W?(W===g.home?"home":"away"):(g.hp>=g.ap?"home":"away"), lSide=wSide==="home"?"away":"home";
+  /* the man the headline named, where it named one, so the two never disagree. The headline's thresholds are high
+     (a hat trick, 38 saves, 100 yards), so most games give it nobody: then the best line on each side by its own
+     figures, which is what a reader wants from a paragraph even on a quiet night. */
+  const worth=x=>{ const o=(x.s||{}), z=v=>v||0;
+    if(sp==="football")return z(o.ptd)*22+z(o.pyd)*0.08+z(o.rtd)*20+z(o.ryd)*0.14+z(o.ctd)*20+z(o.cyd)*0.12+z(o.ints)*18+z(o.sck)*9+z(o.tkl)*1.2;
+    if(sp==="basketball")return z(o.pts)+z(o.reb)*1.1+z(o.ast)*1.4+z(o.stl)*2+z(o.blk)*2;
+    if(sp==="hockey")return z(o.goals)*12+z(o.ast)*6+z(o.sv)*0.8+z(o.so)*10+z(o.sog)*0.5;
+    if(sp==="soccer")return z(o.goals)*14+z(o.ast)*7+z(o.sv)*1.2+z(o.cs)*5+z(o.shots)*0.6;
+    if(sp==="baseball")return z(o.hr)*12+z(o.rbi)*5+z(o.h)*3+z(o.k)*1.6+(z(o.ip)?z(o.ip)*0.7-z(o.er)*3:0);
+    return 0 };
+  const bestBy=sd=>{ const L=(BL[sd]||[]).slice().sort((a,b)=>worth(b)-worth(a)); return L.length&&worth(L[0])>0?L[0]:null };
+  const cand=headlineCand(sp,BL,W,g,ws,ls,mg);
+  const headMan=cand.length&&cand[0][2]&&(BL[wSide]||[]).indexOf(cand[0][2])>=0?cand[0][2]:null;
+
+  const S1=W?`${esc(W)} ${how?"beat":mg>=ROUT?"routed":mg<=CLOSE?"edged":"beat"} ${esc(Ls)} ${ws}&ndash;${ls}${how}${g.cup&&g.title?" in the "+esc(g.title):""}.`
+            :`${esc(g.home)} and ${esc(g.away)} drew ${g.hp}&ndash;${g.ap}${how}.`;
+  const bw=headMan||bestBy(wSide), bl=bestBy(lSide), out=[S1];
+  /* two men of one surname, one on each side, read as a contradiction in a paragraph: both get their full name
+     (Grokbot: "Same surnames on both teams"). */
+  const share=bw&&bl&&sur(bw.n)===sur(bl.n), nm=x=>esc(share?x.n:sur(x.n));
+  if(bw){ const ph=storyMan(sp,bw); if(ph)out.push(`${nm(bw)} ${ph}.`) }
+  if(bl&&(!bw||bl!==bw)){ const ph=storyMan(sp,bl); if(ph)out.push(`For ${esc(W?Ls:g.away)}, ${nm(bl)} ${ph}.`) }
+  const tf=storyTeamFact(sp,g,BL); if(tf&&out.length<4)out.push(tf.charAt(0).toUpperCase()+tf.slice(1)+".");
+  return out.length>1?out.join(" "):"" }catch(e){ return "" } }
 function boxLines(g,step,all){
   if(typeof ENGINE_V==="undefined"||ENGINE_V<4||step===undefined||step===null||typeof SEA==="undefined"||!SEA||!SEA.roster)return null;
   const out={home:[],away:[]}, w=glStride();

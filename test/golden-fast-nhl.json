@@ -1,5 +1,5 @@
 {
- "fp": "9da834b3365e0c0f",
+ "fp": "7eb1f310ef96a809",
  "log": [
   {
    "fp": "8dd825c749242721",
@@ -345,6 +345,11 @@
    "fp": "9da834b3365e0c0f",
    "from": "9da834b3365e0c0f",
    "note": "round 137: every name on the offseason and season-end screens opens its man, prospects and recruits included (plSafe, findPool), in all seven"
+  },
+  {
+   "fp": "7eb1f310ef96a809",
+   "from": "9da834b3365e0c0f",
+   "note": "round 137 second batch: the offseason's jump bar (every grouphead gets an id and a pill) and the Next drive and Skip key hints. Display only: the screens field alone moved in all seven, and with the bar, the ids and the hints normalised out, the whole fast walk is byte-identical to a build of 4de3edb."
   }
  ],
  "result": {
@@ -359,7 +364,7 @@
     "heis": "3dc0750b4ab31def",
     "history": "ee8938dd59e441d6",
     "universe": "24c3a683c84cad22",
-    "screens": "cecb455bee77ef8f"
+    "screens": "ffc5cb0fdb40c030"
    }
   ]
  }

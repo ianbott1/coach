@@ -1042,6 +1042,58 @@ unreachable from any live build, so nothing a tester is playing moved.
     the probe found no name to tap. Whoever picks this up should drive the game far enough to make that panel
     appear, then tap a name in it and sample `scrollY` for several seconds.
 
+- Round 137, the second batch (the game summary, getting around, and football's live stats). One build of the seven,
+  one golden pass, one tier, one commit.
+  - **A game summary that reads like a paragraph** (Ian: "game summaries are too thin"). `gameStory(g,step)` in
+    `src/core/96_moments.js`: the result in words, the winner's best man, the loser's, and a team fact where there
+    is one, in that sport's own measures. "Ohio State routed Ball State 58-6. Becker completed 19 of 27 for 269
+    yards and 5 touchdowns, and threw an interception. For Ball State, Booth made 10 tackles with an interception.
+    Two passes were picked off between them." Drawn under the headline on the game page (`gpRecap`) and on the
+    result card. The headline and the paragraph cannot disagree on who starred: `headlineCand` was lifted out of
+    `gameHeadline` unchanged and the paragraph prefers its pick on the winning side, falling back to its own
+    ranking where the headline's thresholds name nobody (the first version that used the headline alone lost whole
+    sentences: "Vancouver routed Edmonton 5-1." with no man in it). Two men of one surname, one on each side, are
+    both named in full. `test/game-story.js` is in the fast tier: MATCH 63 checks across all seven, 0 failed, over
+    more than 40 finished games a league, and it reads both screens as well as the function: the paragraph is on
+    the game page (158 to 260 characters of it) and on the result card once the reveal has finished (127 to 281).
+    That group was added after the fact and it matters: the first version of the test asserted the function only,
+    and the golden walk draws neither the game page nor the result card (0 `gstory` in the whole fast walk of all
+    seven), so for a while nothing measured whether the paragraph was ever seen. Seven of its first failures were the test's own: the name regex matched
+    club names through the team-fact verb "had" ("Carolina had the shots"), and "St. Louis" counted as two
+    sentences.
+  - **Getting around: the keys and the offseason's jump bar** (Muse). Both keys existed already; the hints did not.
+    Ten Next Drive buttons carry `title="Or press the right arrow"`, five Skip buttons say "(or press Enter)", and
+    the right arrow sets `S.watchStep` the way the button does. The long offseason scroll gets a sticky jump bar
+    built by `offNav(html)` in `src/core/99_app.js` from the screen's own `grouphead` divs, with `offLabel` tidying
+    each pill; under three headings there is no bar. One place, all seven. The call site wraps `attrTrainHTML()`
+    too, so Training focus, which is drawn above the league's own screen, is in the bar and the bar is above every
+    heading on the page. Measured: 8 sections and 17KB of markup in college basketball up to 12 and 72KB in pro
+    football, 15 in soccer. `test/offnav.js` (fast tier): MATCH 57 checks; on the published build every group fails
+    for want of a bar. `test/offnav-tap.js` presses every pill in Chromium at 390px and requires its heading to
+    land below the sticky bar, which the node harness cannot see at all because golden.js's shim returns `[]` from
+    `querySelectorAll` and so never binds the click.
+  - **Football's live stats went backwards** (Grokbot). A drive is held out of `liveShown()` while it plays, so the
+    panel credits its plays from the clip on screen, and that only ever covered the drive clip. Every drive ends
+    with a clip of its own (td, fg, miss, punt, int, fum), and for the length of that clip the drive counted
+    nowhere: the panel fell back to the drives before it. Measured on the published build by sampling the panel
+    every 100ms through a college game, 22 falls in Total yards, the first 36 to 0 at a fumble, same in pro
+    football. `liveStats` now credits the held drive on its outcome clip from the drive's own record minus the
+    scoring play (record codes 5 and 6, the play the clip is showing), which is exactly what `cur.plays` held, so
+    nothing moves as the clip changes and the touchdown still lands only when the hold releases. Both engine paths.
+    A first version of the fix gated on `_shownI!=null` rather than the clip kind and credited a whole drive before
+    any of it was shown; the probe caught it as a 20-yard fall and it is gated on the kind now.
+    5 falls are left in a whole game and every one adds a count while the yardage drops: a run or a catch for a
+    loss. `test/live-mono.js` is new and in the fast tier: MATCH 16 checks over all seven, counts asserted,
+    yardage and plus-minus reported (a play for a loss and a goal against really do take those down), and 337
+    samples counted inside the outcome-clip window over all six kinds, so the window the fix lives in cannot go
+    unvisited. Its own first draft is a trap worth remembering: it assumed `{nm,tm,s}` with numeric fields, the
+    panel actually returns `{ "<club>":[{nm,line,full}], __team:{...} }` with a man's numbers inside prose, and it
+    tracked nothing at all while reporting a clean run over zero fields.
+  - **The three fast-tier failures left unexplained by the first batch are pre-existing**, each measured on the
+    current build and on the published root build and failing identically on both: `cfb-portal.js` (1 of 10083
+    checks), `polish.js` (college basketball, a backup centre with 0 rebounds in 17 games) and `longrun.js --short`
+    (1 band out). None of them comes from this round's commits.
+
 - Tier 1, call cards over the controls at 390px (Grokbot, round 18: "Call cards land on top of the speed and
   Highlights controls, and the misclick is graded as a real call"). Two separate faults under one report, and the
   first thing measured was that the headline is not literally true: liveCallView in all five screen files renders no

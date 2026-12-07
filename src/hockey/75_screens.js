@@ -380,8 +380,8 @@ function liveView(){
         aria-pressed="${(S.watchSpeed||"normal")===s[0]}">${s[2]}</button>`).join("")}</div>
       <div class="wctl">
         <button class="wbtn" id="wpause">${live.paused?"&#9654; Play":"&#10073;&#10073; Pause"}</button>
-        <button class="wbtn ${live.paused?'hot':''}" id="wstep">Next five minutes &rarr;</button>
-        <button class="wbtn" id="wskip" title="Plays on at once and stops at your next call">Skip to next call</button>
+        <button class="wbtn ${live.paused?'hot':''}" id="wstep" title="Or press the right arrow">Next five minutes &rarr;</button>
+        <button class="wbtn" id="wskip" title="Plays on at once and stops at your next call (or press Enter)">Skip to next call</button>
       </div>
     </div></div>`;
 }
@@ -445,7 +445,7 @@ function watchView(){
           aria-pressed="${(S.watchSpeed||"normal")===s[0]}">${s[2]}</button>`).join("")}</div>
         <div class="wctl">
           <button class="wbtn" id="wpause">${watch.paused?"&#9654; Play":"&#10073;&#10073; Pause"}</button>
-          <button class="wbtn ${watch.paused?'hot':''}" id="wstep">Next &rarr;</button>
+          <button class="wbtn ${watch.paused?'hot':''}" id="wstep" title="Or press the right arrow">Next &rarr;</button>
           <button class="wbtn" id="wskip">Skip</button>
         </div>`}
     </div></div>`;

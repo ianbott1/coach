@@ -1,5 +1,5 @@
 {
- "fp": "47081a56a9890298",
+ "fp": "24a108d7c1ce4a9f",
  "log": [
   {
    "fp": "50b6ced4602cd001",
@@ -285,6 +285,11 @@
    "fp": "47081a56a9890298",
    "from": "0f6db26631bee6c2",
    "note": "round 137: the portal card counts the depth he'd join the way the chance beside it does, so it never names a man the preview invented (cfb, ncaab)"
+  },
+  {
+   "fp": "24a108d7c1ce4a9f",
+   "from": "47081a56a9890298",
+   "note": "round 137 second batch: the offseason's jump bar (every grouphead gets an id and a pill) and the Next drive and Skip key hints. Display only: the screens field alone moved in all seven, and with the bar, the ids and the hints normalised out, the whole fast walk is byte-identical to a build of 4de3edb."
   }
  ],
  "result": {
@@ -299,7 +304,7 @@
     "heis": "f893f22fc4107a7a",
     "history": "71c362e832211997",
     "universe": "9deba7fc13783750",
-    "screens": "1d1522b3fd966b8e"
+    "screens": "f631503b5d2a0286"
    }
   ]
  }

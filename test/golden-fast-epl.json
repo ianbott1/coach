@@ -1,5 +1,5 @@
 {
- "fp": "32af07adcda0aa81",
+ "fp": "7fa0db18e54b723f",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -290,6 +290,11 @@
    "fp": "32af07adcda0aa81",
    "from": "68c265c4ea0488a2",
    "note": "round 137: soccer's pre-game card drops the TEAM SHEET label (the Team and tactics button is the click); 32 markup lines in the fast walk, every one that label and the margin moving onto the formation line"
+  },
+  {
+   "fp": "7fa0db18e54b723f",
+   "from": "32af07adcda0aa81",
+   "note": "round 137 second batch: the offseason's jump bar (every grouphead gets an id and a pill) and the Next drive and Skip key hints. Display only: the screens field alone moved in all seven, and with the bar, the ids and the hints normalised out, the whole fast walk is byte-identical to a build of 4de3edb."
   }
  ],
  "result": {
@@ -304,7 +309,7 @@
     "heis": "0f3233f6b5e8b3a3",
     "history": "32d94afa479f4cca",
     "universe": "5afd40f5f372f843",
-    "screens": "02c3909dabc881ac"
+    "screens": "f87d8b6d8cf6967b"
    }
   ]
  }

@@ -1,5 +1,5 @@
 {
- "fp": "78091577495c0ba0",
+ "fp": "6b4efc87953afa3d",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -745,6 +745,11 @@
    "fp": "78091577495c0ba0",
    "from": "6960a92a733418d3",
    "note": "round 137: soccer's pre-game card drops the TEAM SHEET label; 36 of 36 changed markup lines in the full walk are that label and the margin moving onto the formation line, measured against a build of the branch head (four of the fourteen seasons carry the card)"
+  },
+  {
+   "fp": "6b4efc87953afa3d",
+   "from": "78091577495c0ba0",
+   "note": "round 137 second batch: the offseason's jump bar (every grouphead gets an id and a pill) and the Next drive and Skip key hints. Display only: the screens field alone moved in all seven, and with the bar, the ids and the hints normalised out, the whole fast walk is byte-identical to a build of 4de3edb."
   }
  ],
  "result": {
@@ -759,7 +764,7 @@
     "heis": "0f3233f6b5e8b3a3",
     "history": "32d94afa479f4cca",
     "universe": "5afd40f5f372f843",
-    "screens": "02c3909dabc881ac"
+    "screens": "f87d8b6d8cf6967b"
    },
    {
     "year": 2027,
@@ -771,7 +776,7 @@
     "heis": "58ff0762f8a1b2c5",
     "history": "056cf0aebf3af34a",
     "universe": "16bcf6ea4932f7d0",
-    "screens": "90c61bd42b05e50a"
+    "screens": "e842c74f5e20c885"
    }
   ],
   "Wrexham#777": [
@@ -785,7 +790,7 @@
     "heis": "98a67646125722f7",
     "history": "b847a3017c847d45",
     "universe": "bf63a4a8429ffa75",
-    "screens": "5c04731cd8a164f1"
+    "screens": "b388d519cc2b13cc"
    },
    {
     "year": 2027,
@@ -797,7 +802,7 @@
     "heis": "f86d20a481d32c49",
     "history": "1014fcf052dc3fbe",
     "universe": "de77e6c68f2d2254",
-    "screens": "3ca98e1ddf58d678"
+    "screens": "3ba6e19c58b8e252"
    }
   ],
   "schedules#60": [

@@ -631,9 +631,26 @@ const HL_SPORT=(function(){
           if(t===5){ add4(tm,Q,"ptd",1); add4(tm,M,"ctd",1) } } else if(t===2||t===7)add4(tm,Q,"att",1);
         else if(t===0||t===4||t===6){ add4(tm,M,"car",1); add4(tm,M,"ry",y); if(t===6)add4(tm,M,"rtd",1) } };
       (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>{ const tm=d.home?L.g.home:L.g.away, R=Array.isArray(d._pb)?d._pb:Array.isArray(d.pn)?d.pn:(dc(d).c||{}).rec; (R||[]).forEach(e=>tally(tm,e)) });
-      if(cur&&cur.kind==="drive"&&!L.done&&cur._shownI!=null&&(typeof liveShown!=="function"||liveShown().indexOf(cur.d)<0))cur.plays.slice(0,cur._shownI).forEach(pl=>{ if(pl._r)tally(cur.tm,pl._r) }) }
+      /* round 137 (Grokbot: "live stats went backwards once"). A drive is held out of liveShown() while it plays, so
+         its plays are credited from the clip on screen. That only ever covered the drive clip, and every drive ends
+         with a clip of its own (td, fg, miss, punt, int, fum), so for the length of that clip the drive counted
+         nowhere and the panel fell back to the drives before it. Measured on the published build: 22 falls in Total
+         yards in one college game, 36 to 0 at the first fumble. The outcome clip carries the same drive (cur.d), so
+         credit it there too, from the drive's own record. Minus the scoring play, codes 5 and 6: that play is the
+         clip now playing, and the panel must not have the touchdown before the ball arrives. It lands when the hold
+         releases and the drive joins liveShown(). cur.plays is _pb minus that play, so the count does not move. */
+      const held=cur&&cur.d&&!L.done&&(typeof liveShown!=="function"||liveShown().indexOf(cur.d)<0)?cur.d:null;
+      /* the drive clip itself decides by _shownI, null included: a clip that has shown nothing credits nothing.
+         Only a real outcome clip means every play of the drive has been seen. */
+      if(held&&cur.kind==="drive"){ if(cur._shownI!=null)cur.plays.slice(0,cur._shownI).forEach(pl=>{ if(pl._r)tally(cur.tm,pl._r) }) }
+      else if(held){ const tm=held.home?L.g.home:L.g.away, R=Array.isArray(held._pb)?held._pb:Array.isArray(held.pn)?held.pn:(dc(held).c||{}).rec;
+        (R||[]).forEach(e=>{ if(e[0]!==5&&e[0]!==6)tally(tm,e) }) } }
     else { (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>{ const v=dc(d); if(v.c)one(v.c,v.c.plays.length); tdAdd(v.td) });
-    if(cur&&cur.kind==="drive"&&!L.done&&cur._shownI!=null&&(typeof liveShown!=="function"||liveShown().indexOf(cur.d)<0))one(cur,cur._shownI) }
+    /* the same hole on the engines before 44, and the same fix: on the outcome clip the drive's own plays, without
+       tdAdd, which is the scoring play the clip is showing */
+    const heldO=cur&&cur.d&&!L.done&&(typeof liveShown!=="function"||liveShown().indexOf(cur.d)<0)?cur.d:null;
+    if(heldO&&cur.kind==="drive"){ if(cur._shownI!=null)one(cur,cur._shownI) }
+    else if(heldO){ const v=dc(heldO); if(v.c)one(v.c,v.c.plays.length) } }
     // round 121 (Ian: "a way to see team stats in game"): each side's totals from the same plays
     /* round 137 (Ian: "no turnovers and no time of possession"). Turnovers are the drives the screen has shown that
        ended in a pick or a fumble, which is where the engine keeps them (d.kind), counted against the side that had

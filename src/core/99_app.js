@@ -1776,6 +1776,8 @@ function gpWinChart(g,w){ const D=g.drives||[]; if(!D.length||typeof liveChance!
    performers from the box (statProd, the awards' own measure, on the game's line) */
 function gpRecap(g,w){ let h=""; try{
   const hl=typeof gameHeadline==="function"?gameHeadline(g,w):""; if(hl)h+=`<div class="hhead" style="margin:8px 0 4px">${hl}</div>`;
+  /* round 137 (Ian: "game summaries are too thin"): the paragraph under the line, every figure out of the box */
+  const st=typeof gameStory==="function"?gameStory(g,w):""; if(st)h+=`<div class="gstory">${st}</div>`;
   const my=S.myTeam, mine=g.home===my||g.away===my;
   if(mine&&typeof momentsOf==="function"){ const M=momentsOf(g,my); if(M.length)h+=`<div class="momentcard">${M.map(x=>`<div class="mline"><b>${esc(x.h)}.</b> ${x.l}</div>`).join("")}</div>` }
   const BL=typeof boxLines==="function"?boxLines(g,w,true):null;
@@ -2016,7 +2018,8 @@ function heroResult(){
   return `<div class="hero ${won?'win':g.draw?'draw':'loss'}${moment?" moment":""}" style="--tc:${teamInk(my)}">${moment?banner:""}
     <div class="hlabel">FINAL${g.pens?" (PENALTIES)":g.so?" (SHOOTOUT)":g.ot&&!LEAGUE.draws?" (OT)":g.ot?" (EXTRA TIME)":""} &middot; ${won?"WIN":g.draw?"DRAW":"LOSS"}${label?" &middot; "+esc(label):""}</div>
     <div class="hscore">${ms}<span>&ndash;</span>${os}</div>
-    <div class="hopp">${haWord(g,my)} ${esc(opp)}</div>${(()=>{ const hl=typeof gameHeadline==="function"?gameHeadline(g,flash&&flash.step):""; return hl?`<div class="hhead">${hl}</div>`:"" })()}${typeof momentHTML==="function"?momentHTML(g,my,flash&&flash.step):""}${move}${moment?"":banner}${cupG?cupLineHTML(cupG,my):""}${moment&&audit?`<details class="audit"${!won&&/Season over|Out of the|out of the|beaten in the|eliminated/i.test(move||"")?" open":""}><summary>Your calls tonight, graded</summary>${audit}</details>`:audit}${guideNote("result","Each call you made is graded here: a read against what they really did, a situation call against what your assistant would have done, replayed many times from that moment. Calls too close to separate aren't graded either way. Below: the box score, every player's line from this game, and Rewatch, the game again from the start.")}
+    <div class="hopp">${haWord(g,my)} ${esc(opp)}</div>${(()=>{ const hl=typeof gameHeadline==="function"?gameHeadline(g,flash&&flash.step):"", st=typeof gameStory==="function"?gameStory(g,flash&&flash.step):"";
+      return (hl?`<div class="hhead">${hl}</div>`:"")+(st?`<div class="gstory">${st}</div>`:"") })()}${typeof momentHTML==="function"?momentHTML(g,my,flash&&flash.step):""}${move}${moment?"":banner}${cupG?cupLineHTML(cupG,my):""}${moment&&audit?`<details class="audit"${!won&&/Season over|Out of the|out of the|beaten in the|eliminated/i.test(move||"")?" open":""}><summary>Your calls tonight, graded</summary>${audit}</details>`:audit}${guideNote("result","Each call you made is graded here: a read against what they really did, a situation call against what your assistant would have done, replayed many times from that moment. Calls too close to separate aren't graded either way. Below: the box score, every player's line from this game, and Rewatch, the game again from the start.")}
     <div style="display:flex;gap:8px;flex-wrap:wrap">${flash&&flash.step!=null?gpButton(g,flash.step,"Game page"):""}${SEA.roster?`<button class="rewatch" data-rewatch="1">Rewatch</button>`:""}</div></div>`;
 }
 /* the first few reads: how to read the panel */
@@ -4302,7 +4305,36 @@ function finalIntoView(){ try{ if(typeof live==="undefined"||!live||!live.done||
   const t=document.querySelector(".wtop"); if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:"start",behavior:"auto"}) }catch(e){} }
 function render(){ SHEETS={}; WATCHG={}; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); finalIntoView() } }
 function bindWatchG(){ try{ document.querySelectorAll("[data-watchg]").forEach(b=>b.onclick=(ev)=>{ if(ev&&ev.stopPropagation)ev.stopPropagation(); const x=WATCHG[b.dataset.watchg]; if(!x)return;
-  const g=x[2]?x[0]:replayGame(x[0],x[1]); if(!g){ b.textContent="Can't replay this one"; b.disabled=true; return } startWatch(g); if(watch){ watch.step=x[1]; if(!x[2])watch.other=true; try{ window.scrollTo(0,0) }catch(e){} } }) }catch(e){} }   // (the game opens at its top, not where Scores was scrolled)
+  const g=x[2]?x[0]:replayGame(x[0],x[1]); if(!g){ b.textContent="Can't replay this one"; b.disabled=true; return } startWatch(g); if(watch){ watch.step=x[1];
+    /* round 137 (Ian: "a replay of another game should open on the key moments by default"). The game page's own
+       Watch button has done this since round 136; the button on Scores and in the digest did not, so another
+       club's game opened on whatever level you last watched your own on, Full match included. Your own setting is
+       kept where it is already a shorter one. Your own game is untouched: you chose its level. */
+    if(!x[2]){ watch.other=true; watch.hlm=["goals","key","all"].indexOf(S.highlights)>=0?S.highlights:"key" }
+    try{ window.scrollTo(0,0) }catch(e){} } }) }catch(e){} }   // (the game opens at its top, not where Scores was scrolled)
+/* round 137 (Muse: "Offseason is one very long scroll with no jump links"). Rather than seven league screens each
+   growing its own nav, the screen is read after it is built and its own headings become a jump bar: every
+   `grouphead` gets an id and a button that scrolls to it. One place, all seven, and a league that adds a section
+   gets its link for nothing. Under three headings there is no bar: a short screen does not need one. */
+function offLabel(txt){
+  let t=String(txt).replace(/<[^>]*>/g," ");
+  t=t.replace(/&mdash;|&ndash;/g,"-").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&#39;|&rsquo;/g,"'").replace(/&quot;/g,'"').replace(/&[a-z]+;|&#\d+;/g," ");
+  t=t.replace(/\s+/g," ").trim();
+  const full=t;
+  t=t.replace(/^\d+\.\s*/,"");                       /* the leagues number their sections; the bar does not need to */
+  t=t.split(/\s[-\u2013\u2014:]\s/)[0].trim();        /* "Roster budget - $37.6M" is "Roster budget" on a pill */
+  return t||full }
+function offNav(html){
+  try{
+    const H=[]; let i=0;
+    const out=String(html).replace(/<div class="grouphead([^"]*)"([^>]*)>([\s\S]*?)<\/div>/g,(m,cls,at,txt)=>{
+      if(/id=/.test(at))return m; const t=offLabel(txt);
+      if(!t)return m; const id="offsec"+(i++); H.push([id,t]);
+      return `<div class="grouphead${cls}" id="${id}"${at}>${txt}</div>` });
+    if(H.length<3)return html;
+    return `<div class="offnav">${H.map(([id,t])=>`<button class="offjump" data-offjump="${id}">${esc(t)}</button>`).join("")}</div>`+out;
+  }catch(e){ return html }
+}
 function render0(){
   if(handoff&&S.myTeam){
     el("app").innerHTML=handoffView();
@@ -4479,7 +4511,7 @@ function render0(){
       <div class="sidebtn"><button class="advance ${done?'gold':''}" id="adv2">${
         advLabel()}${advPlanTag()}</button>${simGameButton("simone2")}${simTargets().length>1?`<button class="skip" id="skip2">Sim ahead&hellip;</button>`:""}
       </div></aside>`:""}
-    <main id="view">${liveAwayBar()}${staleTabHTML()}${(checkAchievements(),achToastHTML())}${inOff?(playerSel?playerView():backupNagHTML()+guideNote("offseason",GUIDE_OFF)+(typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen()):
+    <main id="view">${liveAwayBar()}${staleTabHTML()}${(checkAchievements(),achToastHTML())}${inOff?(playerSel?playerView():backupNagHTML()+guideNote("offseason",GUIDE_OFF)+offNav((typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen())):
       (flash&&flash.type==="offseason"?LEAGUE.ui.offseasonBanner():
        flash&&flash.type==="digest"?digestBlock():"")+
       /* round 137: a name is a link on the offseason screens too, so the player's page has to win there as well.
@@ -4503,6 +4535,8 @@ function render0(){
   document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{view=t.dataset.v;flash=null;playerSel=null;gameSel=null;tacticsOpen=false;render()});
   // round 69: players' pages, the leaders
   document.querySelectorAll("[data-player]").forEach(x=>x.onclick=e=>{ e.stopPropagation(); const k=x.dataset.player.split("|"); openPlayer(k[0],k.slice(1).join("|")) });
+  document.querySelectorAll("[data-offjump]").forEach(x=>x.onclick=()=>{ const t=document.getElementById(x.dataset.offjump);
+    if(t&&t.scrollIntoView)t.scrollIntoView({block:"start",behavior:"auto"}) });   /* round 137: the offseason's jump bar */
   document.querySelectorAll("[data-plback]").forEach(x=>x.onclick=()=>{ playerSel=null; render() });
   document.querySelectorAll("[data-gamepage]").forEach(x=>x.onclick=(ev)=>{ ev.stopPropagation(); const [w,h,a,c,ser,no]=x.dataset.gamepage.split("|"); gameSel={w:+w,home:h,away:a,cup:c==="1",series:ser==null?null:ser,no:no==null?null:+no}; window.scrollTo({top:0}); render() });
   document.querySelectorAll("article[data-gamepage]").forEach(x=>x.onkeydown=(ev)=>{ if(ev.target===x&&(ev.key==="Enter"||ev.key===" ")){ ev.preventDefault(); x.onclick(ev) } });   // round 136: the card is the button
@@ -5089,7 +5123,7 @@ window.addEventListener("keydown",e=>{
     if(e.key===" "){e.preventDefault();live.paused=!live.paused;S.watchStep=live.paused;
       if(live.paused&&live.pb){ if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at; render(); return }   // round 101: a full match pauses where it is
       liveTick();return}
-    if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();live.paused=true;liveTick();return}
+    if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();live.paused=true;S.watchStep=true;liveTick();return}   /* round 137 (Muse: "no keyboard shortcut for Next Drive"): the key and the button do the same thing now. The button set S.watchStep and the key did not, so stepping by key left the game running on at the next moment. The keys are on the buttons' tooltips, which is what was really missing: both shortcuts existed and nothing said so. */
     if(e.key==="Enter"){e.preventDefault();skipLive();return}
     if(["1","2","3","4"].indexOf(e.key)>=0){e.preventDefault();
       S.watchSpeed=SPEEDS[+e.key-1][0];pbRescale();save();render();return}

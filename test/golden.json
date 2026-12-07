@@ -1,5 +1,5 @@
 {
- "fp": "5c8bb6a39c94f8ec",
+ "fp": "f40a15e3d3025dec",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -819,6 +819,11 @@
    "fp": "5c8bb6a39c94f8ec",
    "from": "28351aeca08fc6b9",
    "note": "round 137: the portal card counts the depth he'd join the way the chance beside it does, so it never names a man the preview invented (cfb, ncaab)"
+  },
+  {
+   "fp": "f40a15e3d3025dec",
+   "from": "5c8bb6a39c94f8ec",
+   "note": "round 137 second batch: the offseason's jump bar (every grouphead gets an id and a pill) and the Next drive and Skip key hints. Display only: the screens field alone moved in all seven, and with the bar, the ids and the hints normalised out, the whole fast walk is byte-identical to a build of 4de3edb."
   }
  ],
  "result": {
@@ -833,7 +838,7 @@
     "heis": "730b5a62dc96c65a",
     "history": "a1d46fd4f4020c9d",
     "universe": "7b49601d19fb48c4",
-    "screens": "313bc6b05a165ad7"
+    "screens": "a81bfafd67752ad3"
    },
    {
     "year": 2027,
@@ -845,7 +850,7 @@
     "heis": "b482aab1ff860d43",
     "history": "f51a4387520f295b",
     "universe": "2028b9aca65389bd",
-    "screens": "f5119e31396ea97e"
+    "screens": "cfe3463ba066e4a3"
    },
    {
     "year": 2028,
@@ -857,7 +862,7 @@
     "heis": "803c311296cb02c6",
     "history": "353762c72f20f9ea",
     "universe": "3b6132d27b8dc97b",
-    "screens": "6bb1332733f2411f"
+    "screens": "6e233ef2efa5365f"
    },
    {
     "year": 2029,
@@ -869,7 +874,7 @@
     "heis": "a992b32451a9081e",
     "history": "4593fda9eea63d6e",
     "universe": "750142d2de67c77c",
-    "screens": "c9f8fcb76051151b"
+    "screens": "7f47727f1f5d8fe6"
    }
   ],
   "Rice#2024": [
@@ -883,7 +888,7 @@
     "heis": "ade06936a6996af7",
     "history": "a2453733e6b2e25b",
     "universe": "e047343da2ccbc60",
-    "screens": "ec408c2583602740"
+    "screens": "c2f79084e0b8d96a"
    },
    {
     "year": 2027,
@@ -895,7 +900,7 @@
     "heis": "da0b229e55561e94",
     "history": "b1c3045d73c16fcd",
     "universe": "c34fea0578716f82",
-    "screens": "126bf9dee1a2bb19"
+    "screens": "506b5254be0b0c71"
    },
    {
     "year": 2028,
@@ -907,7 +912,7 @@
     "heis": "f22b29def195ea31",
     "history": "5c4fd6bf6d6b2462",
     "universe": "b90d4cb879dbe157",
-    "screens": "92f0d54d79511e66"
+    "screens": "e0cd57990f5c5db9"
    },
    {
     "year": 2029,
@@ -919,7 +924,7 @@
     "heis": "bc1a0b51d8d605c7",
     "history": "ec9918e9b453e056",
     "universe": "918931ae4418eba9",
-    "screens": "faa7f9b149312ee0"
+    "screens": "6fb46850dd7c69e4"
    }
   ],
   "Oregon#777": [
@@ -933,7 +938,7 @@
     "heis": "593ba7a5e634f848",
     "history": "724bb01d10caa918",
     "universe": "7ea514e44f33441e",
-    "screens": "5a569b7d0356ee3e"
+    "screens": "2d7520427be1ee61"
    },
    {
     "year": 2027,
@@ -945,7 +950,7 @@
     "heis": "4a61dcfff2b532e2",
     "history": "6ea2ea826098a8e3",
     "universe": "0d308baca0a272a7",
-    "screens": "fd697c3fc0551b80"
+    "screens": "3f058e2c9daa92a5"
    },
    {
     "year": 2028,
@@ -957,7 +962,7 @@
     "heis": "de712a481379bdd2",
     "history": "4f11193db588b8c5",
     "universe": "01a460d52ea04117",
-    "screens": "b47686d1c9adcae2"
+    "screens": "87d607c3eedc5c17"
    }
   ],
   "Kent State#31337": [
@@ -971,7 +976,7 @@
     "heis": "ce7c66fb77a43064",
     "history": "bc8267310889f46b",
     "universe": "e1e9dd4642ea95fb",
-    "screens": "b8e1363d262a95ed"
+    "screens": "abd362a298376973"
    },
    {
     "year": 2027,
@@ -983,7 +988,7 @@
     "heis": "d8b6f308e92f57ec",
     "history": "619a29c68bf407cf",
     "universe": "7e83140be583e4a9",
-    "screens": "a83909556120b52e"
+    "screens": "1db1a160c98e3b06"
    },
    {
     "year": 2028,
@@ -995,7 +1000,7 @@
     "heis": "6913aa2fe68828c5",
     "history": "57ef0abca7293595",
     "universe": "63762fe26bc77483",
-    "screens": "a41635745f794bc8"
+    "screens": "73beb2c4be5516b1"
    }
   ],
   "schedules#60": [

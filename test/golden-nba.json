@@ -1,5 +1,5 @@
 {
- "fp": "c0bf1d5400c9daa2",
+ "fp": "f35d221dbe800b67",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -760,6 +760,11 @@
    "fp": "c0bf1d5400c9daa2",
    "from": "c0bf1d5400c9daa2",
    "note": "round 137: every name on the offseason and season-end screens opens its man, prospects and recruits included (plSafe, findPool), in all seven"
+  },
+  {
+   "fp": "f35d221dbe800b67",
+   "from": "c0bf1d5400c9daa2",
+   "note": "round 137 second batch: the offseason's jump bar (every grouphead gets an id and a pill) and the Next drive and Skip key hints. Display only: the screens field alone moved in all seven, and with the bar, the ids and the hints normalised out, the whole fast walk is byte-identical to a build of 4de3edb."
   }
  ],
  "result": {
@@ -774,7 +779,7 @@
     "heis": "518d1b18f940a574",
     "history": "60e1b716d1343705",
     "universe": "f509f9ab6bd99ac9",
-    "screens": "5d8e196a16c61ff7"
+    "screens": "133cc910921424f9"
    },
    {
     "year": 2027,
@@ -786,7 +791,7 @@
     "heis": "7d3b9cad2000ab73",
     "history": "74c5ddacd1bf6296",
     "universe": "947fa9b995754ed2",
-    "screens": "423e36355c814dd4"
+    "screens": "18479b452d00979a"
    }
   ],
   "Detroit#777": [
@@ -800,7 +805,7 @@
     "heis": "607a5b3f4f977d3b",
     "history": "ef9ea743b8f9fa15",
     "universe": "d42346f76feae962",
-    "screens": "443c51fcaa2fe5bc"
+    "screens": "801c76e21df2032d"
    },
    {
     "year": 2027,
@@ -812,7 +817,7 @@
     "heis": "62473e6c8ce221e3",
     "history": "dcbad3bc08f79d54",
     "universe": "4edb9e070f2e8ee6",
-    "screens": "c87f0f4c14909787"
+    "screens": "112b998d1e17725c"
    }
   ],
   "schedules#60": [

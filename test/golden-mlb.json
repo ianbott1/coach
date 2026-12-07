@@ -1,5 +1,5 @@
 {
- "fp": "80d14b47d1cb58bd",
+ "fp": "8d174ef58cc6babb",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -465,6 +465,11 @@
    "fp": "80d14b47d1cb58bd",
    "from": "80d14b47d1cb58bd",
    "note": "round 137: every name on the offseason and season-end screens opens its man, prospects and recruits included (plSafe, findPool), in all seven"
+  },
+  {
+   "fp": "8d174ef58cc6babb",
+   "from": "80d14b47d1cb58bd",
+   "note": "round 137 second batch: the offseason's jump bar (every grouphead gets an id and a pill) and the Next drive and Skip key hints. Display only: the screens field alone moved in all seven, and with the bar, the ids and the hints normalised out, the whole fast walk is byte-identical to a build of 4de3edb."
   }
  ],
  "result": {
@@ -479,7 +484,7 @@
     "heis": "6c27f298531415b4",
     "history": "939ea98248785ad7",
     "universe": "f440374f081345d6",
-    "screens": "099e35ec5f3c35b1"
+    "screens": "1070024c585ebe51"
    },
    {
     "year": 2027,
@@ -491,7 +496,7 @@
     "heis": "177297313c4a04f7",
     "history": "8917e80ded4f268c",
     "universe": "ad358e5f96824335",
-    "screens": "f98134b81503f9c3"
+    "screens": "413e49ed00be47dd"
    }
   ],
   "Colorado#777": [
@@ -505,7 +510,7 @@
     "heis": "77d5767c1aa104ee",
     "history": "420ab2961ea0efba",
     "universe": "0f07e436d6df36df",
-    "screens": "bca7ce24b498fd08"
+    "screens": "bc3a592efd1fe435"
    },
    {
     "year": 2027,
@@ -517,7 +522,7 @@
     "heis": "5345a41575029350",
     "history": "d89ffa4236aaedad",
     "universe": "250f9d8e12f32401",
-    "screens": "5455dde0e54e42dc"
+    "screens": "15d34861bd52276b"
    }
   ],
   "schedules#60": [

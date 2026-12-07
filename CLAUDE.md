@@ -261,6 +261,17 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   print why. And where the case needs a particular state (a step that offers Sim ahead, a shared seat that has
   played two whole steps, `handoff` cleared the way the button clears it), walk to that state BEFORE opening the
   page you are about to read: the walk is itself an arrival and clears the pane under the case.
+- A test over a function has not measured the screen, and two facts make that easy to get wrong. `gameSel` is the
+  descriptor the card's own handler builds, `{w,home,away,cup,series,no}`, not the game object: set the object and
+  `gamePageGame()` returns null and the page draws "That game isn't in this season's record", which reads exactly
+  like a feature that was never wired up. And the result card comes up in its half-reveal state (`hero half`),
+  which carries neither the headline nor the paragraph by design, so a render straight after an advance shows
+  neither; set `reveal=null` and render again. Round 137's game-summary test asserted the paragraph out of
+  `gameStory` 49 times and said MATCH while the paragraph had never been seen on a screen in any test, and the
+  golden walk draws neither surface (0 `gstory` in the whole fast walk of all seven), so nothing else covered it.
+  Then the first version of the screen group passed vacuously in all seven: written `!scr.hero||(...)`, with
+  `flash` already cleared two lines above, so `scr.hero` was false everywhere and the group asserted nothing. That
+  is the second time this round, so: walk to the case, print how far it had to walk, and require it.
 - Do not run a probe, a golden or anything else beside a tier. A tier at four workers and two browsers is already at
   Ian's cap, and the measurement probes I ran next to one made "pro basketball: the win chance follows the score in
   overtime" fail in it; alone on the same build it MATCHes over 900 samples. The tier is cheap to wait for and a
