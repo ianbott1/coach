@@ -1243,16 +1243,22 @@ unreachable from any live build, so nothing a tester is playing moved.
 - **Round 140, the prep call made legible, and the phone's live screen (8 December, branch `round140`). No engine
   change.** Round 139 measured and built nothing; Ian said so plainly ("it sounds like you basically wasted the
   whole night"), and he was right. This round spends that measurement.
-  - **The prep call is now billed for what it is, and the player sees his own record under it.** Every prep card
-    in all seven sports carries one line saying this is the night's biggest call, which round 139 measured: prep is
-    worth 11.4 (nfl), 10.7 (cfb), 15.6 (mlb), 9.0 (nhl), 8.7 (nba), 7.9 (epl) and 6.5 (ncaab) win-probability
-    points a call, against a best-of-the-rest of 6.6, 6.6, 6.6, 3.7, 3.3, 3.5 and 2.7, so no other decision in a
-    game moves it as much in any sport. From the third graded prep of a season the card also shows the player's
-    own record under each of the three things he can do with the report: followed it, gone another way, left it to
-    his assistant, each with the record those nights (`S.readTally.prep`, kept beside the existing read tally in
-    `finishLive`). His own history, in his own results: no engine numbers on screen, and the game still never
-    names the best plan. A split report has no favourite to follow and counts in neither column.
+  - **The player now sees his own record under the prep call.** From the third graded prep of a season the card in
+    all seven sports shows his record under each of the three things he can do with the report: followed it, gone
+    another way, left it to his assistant, each with the results those nights (`S.readTally.prep`, kept beside the
+    existing read tally in `finishLive`). His own history, in his own results: no engine numbers on screen, and the
+    game still never names the best plan. A split report has no favourite to follow and counts in neither column.
     `core 94_staffplan.prepExtraHTML()` with one call in each of the five sports' prep evidence blocks.
+  - **The line billing the call as the night's biggest was built, then taken out at Ian's word, and the test now
+    fails if it comes back.** The first build of this card carried one sentence saying this is the biggest call of
+    the night, on the strength of round 139's numbers (prep is worth 11.4 nfl, 10.7 cfb, 15.6 mlb, 9.0 nhl, 8.7
+    nba, 7.9 epl, 6.5 ncaab win-probability points a call, against a best-of-the-rest of 6.6, 6.6, 6.6, 3.7, 3.3,
+    3.5 and 2.7, so no other decision in a game moves it as much in any sport). Ian: "I don't think that you should
+    see what the biggest call is during the game that's not realistic. You have to infer it." He is right, and it
+    is the same principle as "the game never tells the player which plan is best" one step further out: the game
+    does not rank its own decisions for him either. The measurement still decided what to build; it just does not
+    get printed on the screen. `test/prep-card.js` asserts `.pbill` is absent on every prep card it draws, so the
+    line cannot return unnoticed.
   - **Why this and not the counters.** Following the report beats leaving it to the assistant by +1.4 (ncaab) to
     +10.6 (mlb) points a game, and the assistant's own option is a distinct option in all 336 sampled states that
     never follows the report and never lands on the best plan (`di==ei` 0/48 and `di==bi` 0/48 in all seven,
@@ -1271,6 +1277,36 @@ unreachable from any live build, so nothing a tester is playing moved.
     NEEDS A DECISION box" is a 244-character card sitting at the fold, fully reachable by scrolling 50px; the
     box-score columns were already shown to be draggable rather than clipped. Read by eye from a viewport
     screenshot, a card at the fold and a clipped card look the same. Measure the page, not the picture.
+  - **The tier: ok 171, fail 5.** Four are round 139's known list, each read rather than name-matched
+    (`longrun.js --short`, `polish.js`, `boxscores.js`, and `fb-full.js` on the same football-coach Clemson case);
+    `gamepage-click.js`, round 139's extra failure, passes now. The fifth was `prep-card.js` failing only on its
+    billing assertion, because the tier ran against the build that still had the line Ian asked me to take out;
+    rebuilt without it, that test is MATCH 100 checks over seven sports, run alone. The tier therefore predates one
+    change, the removal of a single line, and what covers that line is prep-card.js plus the seven fast goldens on
+    the final build.
+  - **`gamepage-click.js` was not a regression; its claim was wrong.** Its round 136 claim, that Watch game
+    highlights starts the key moments whatever the setting, was written against a card it assumed belonged to
+    another club. Soccer's first Scores card is the player's own game and the other six sports' is not, so the
+    test asserted the own-game branch in one sport and the other-club branch in six. It now picks a card by its
+    own key (`data-gamepage`, neither side the player's club) and fails if the screen draws none.
+  - **Open, found in the release's phone shots and not a regression: the mini-bar hides the field's own
+    scoreboard.** In hockey and baseball the fixed bar covers the top strip of the live field canvas, which is
+    exactly where the rink and the diamond draw their scoreboard chip. It is older than this round and round 140
+    made it smaller, not bigger, since the bar now waits until the real scoreboard has gone. Nothing in the tier
+    sees it: `test/phone-live.js` measures the bar against the `.wscore` it copies, and the chip is drawn on the
+    canvas rather than marked up. The rule that would close it is this round's own rule applied to the canvas:
+    while the field shows a score of its own, the bar is redundant.
+  - **Released to the branch, rounds 139 and 140 together (the Highlights fix of 139 never reached the live pages,
+    because 139's release step was never run).** Build stamps: cfb d44150f, nfl 40b26cd, ncaab 2c57125,
+    nba 92e3d12, nhl 21c58bc, epl a6b8e57, mlb ca87582. Measured for the release: parse-check ok on all seven in
+    both dist and dist/site; the seven fast goldens MATCH on the final build; old careers, engines 41 to 45 over
+    five leagues, 25 of 25 career fingerprints IDENTICAL to the published build field by field; phone shots
+    SHOTS 28, 0 MISSING, all 28 read by eye; the root copied and `cmp` silent in both directions for all seven,
+    with `_stampcheck.js` MATCH and version.json agreeing with every title screen; two-tap confirms MATCH 195
+    checks on the root build; `DIST=. test/regressions.js` MISMATCH 3 of 11183, and the three are the three round
+    137 proved pre-existing (pro basketball payroll 224.3 past 221.686, college basketball promoting the healthy
+    backup costing strength 1703 to 1675, baseball's shown chance against the engine, mean 6.1 points). Nothing
+    new. The merge onto main is Ian's.
 
 - **Round 139, what the in-game calls are worth (8 December, branch `round139`). No engine change.** Ian approved
   "build engine 46" for the in-game-calls work. Nothing was built, because the measurement says nothing in the call

@@ -1090,7 +1090,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .setbtn .pface{vertical-align:middle}
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="859d939";
+<script>const BUILD_ID="40b26cd";
 /* ============ league: pro football ============ */
 /* Thirty-two franchises, named by city, in eight divisions of four. Players
    are fictional. The structure is the real league's: a 17-game schedule over
@@ -6459,7 +6459,7 @@ function fbEvidenceHTML(g,my,dp){
   if(dp.k==="prep"){ const R=dp.report, n=dp.n||6;
     return `<div class="evid"><div class="evh">${esc(opp)}: their last ${n} games on defense</div>${styleRosterLine(opp)}
       ${SCHEME_KEYS.map(k=>`<div class="evr"><span class="evk">${esc(SCHEMES[k].l)}</span><span class="evv">${R[k]} of ${n}</span></div>`).join("")}
-      <div class="evn">Most defenses have a way they like to play, but not every week. Get it right and the week's work shows; get it wrong and your offense plays into their hands until you change it.</div>${splitNote(R)}</div>` }
+      <div class="evn">Most defenses have a way they like to play, but not every week. Get it right and the week's work shows; get it wrong and your offense plays into their hands until you change it.</div>${splitNote(R)}${prepExtraHTML()}</div>` }
   if(dp.k!=="read"||!dp.tell)return "";
   const T=dp.tell, D=dp.tell2, n=Math.max(1,T.n), per=x=>(x/n).toFixed(1);
   const rows=[["Blitzes","bl"],["Safeties sitting deep","sh"],["Extra men in the box","bx"]];
@@ -9779,6 +9779,26 @@ function splitNote(R){
   return `<div class="evn"><b>A split report: ${a.filter(x=>x>0).join("-")}.</b> No clear usual way, so setting up for one is closer to a guess. Waiting to see how they start is a fair call too.</div>`;
 }
 
+/* round 140: the player's own record this season under each of the three things he can do with the scouting
+   report: follow it, go another way, or leave it to his assistant, with how those nights went. His history in
+   his own results, no engine numbers, and the game still never naming the plan that is best (CLAUDE.md).
+   Round 139 measured this call as the night's biggest (6.5 to 15.6 win-probability points against 0 to 6.6 for
+   every other kind), and a first version of this block said so on the card in a line of its own. Ian took it
+   out the same morning: "I don't think that you should see what the biggest call is during the game, that's not
+   realistic. You have to infer it." So the card states no importance and gives no advice; it hands over the
+   record, and the coach draws his own conclusion from his own season. Under three such games there is not
+   enough of a record to show and the block is empty. */
+function prepExtraHTML(){
+  let rec="";
+  try{ const PT=S&&S.readTally&&S.readTally.prep, Y=PT&&PT[SEA.year];
+    if(Y){ const tot=["fol","own","asst"].reduce((a,k)=>a+((Y[k]&&Y[k].n)||0),0);
+      if(tot>=3){ const line=(k,w)=>{ const o=Y[k]; if(!o||!o.n)return null;
+          const l=o.n-o.w-(o.d||0); return `${w} ${o.n} time${o.n===1?"":"s"} (${o.w}&ndash;${l}${o.d?"&ndash;"+o.d:""})` };
+        const parts=[line("fol","followed the report"),line("own","gone another way"),line("asst","left it to your assistant")].filter(Boolean);
+        if(parts.length)rec=`<div class="evn prec">This season you have ${parts.join(", ")}.</div>` } } }catch(e){}
+  return rec;
+}
+
 /* ---- what your calls did ----
    Each call you made, against what the assistant would have done (the
    option you'd get by leaving it to him). Two replays from the moment of the
@@ -11124,6 +11144,18 @@ function showFlash(L,who){
     const d=document.createElement("div"); if(!d||!document.body||!document.body.appendChild)return;
     d.className="goalflash "+(mine?"mine":"theirs"); d.style.setProperty("--fc",teamInk(tm));
     d.innerHTML=`<span>${mine?esc(word)+"!":esc(tm)}</span>`;
+    /* round 140: over the pitch, not over the middle of the phone. The layer is position:fixed;inset:0, so it centres
+       on the VIEWPORT; at 390px the field sits in the top third and the word landed across the run of play below it
+       (round 138's phone read: nfl "DENVER SCORE!", nba's run banner, mlb "HOME RUN!"). Given a drawn field it takes
+       the field's own rect; with none on screen it stays full-screen as before. */
+    try{ let R=null;   /* the field the player is looking at: the biggest canvas on screen, which is the sport's own
+         field where it draws one (hockey's rink, football's drive chart) and the highlights pitch (#hlpitch) otherwise */
+      document.querySelectorAll("#app canvas").forEach(c=>{ const b=c.getBoundingClientRect();
+        if(b.height>80&&b.bottom>0&&b.top<window.innerHeight&&(!R||b.height*b.width>R.height*R.width))R=b });
+      if(!R){ const fb=document.getElementById("hlpitch"), b=fb&&fb.getBoundingClientRect&&fb.getBoundingClientRect();
+        if(b&&b.height>80&&b.bottom>0&&b.top<window.innerHeight)R=b }
+      if(R){ d.style.top=R.top+"px"; d.style.left=R.left+"px";
+        d.style.width=R.width+"px"; d.style.height=R.height+"px"; d.style.right="auto"; d.style.bottom="auto" } }catch(e){}
     document.body.appendChild(d); setTimeout(()=>{try{d.remove()}catch(e){}},1500);
   }catch(e){}
 }
@@ -13040,7 +13072,19 @@ function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".
       if(!T.v)T.v=110;   // round 110: counted under the three outcomes from here
       // reads only: a call is priced in wins against your assistant (the ledger), not right or wrong (Instinct: "11 of 11
       // right (100%)" above a call that cost 6 games in 100). A read the screen couldn't show isn't counted.
-      R.forEach(x=>{ if(!readGraded(x))return; T.n++; Y.n++; if(x.right){T.right++; Y.right++} else if(readFair(x)){T.fair=(T.fair||0)+1; Y.fair=(Y.fair||0)+1} }) } }   // round 71: not a report left to the assistant
+      R.forEach(x=>{ if(!readGraded(x))return; T.n++; Y.n++; if(x.right){T.right++; Y.right++} else if(readFair(x)){T.fair=(T.fair||0)+1; Y.fair=(Y.fair||0)+1} });
+      /* round 140: the prep call's own record, kept apart from the in-game reads. Round 139 measured this one call
+         as the biggest decision of the night (following the report beats leaving it to your assistant by +1.4 in
+         college basketball to +10.6 in baseball win-probability points a game, over 336 states in the seven), and
+         nothing on screen said so. What the card shows before you choose is this: your own three records, not
+         advice and not a number out of the engine. A split report (unclear) had no favourite to follow, so it is
+         not counted either way. */
+      { const PR=R.filter(x=>x.k==="prep"&&!x.unclear);
+        if(PR.length){ const PT=T.prep=T.prep||{}, PY=PT[SEA.year]=PT[SEA.year]||{};
+          const won=played.mine>played.theirs, drew=played.mine===played.theirs;
+          PR.forEach(x=>{ const b=x.waited?"asst":x.followed?"fol":"own", o=PY[b]=PY[b]||{n:0,w:0,d:0};
+            o.n++; if(won)o.w++; else if(drew)o.d++ });
+          Object.keys(PT).forEach(y=>{ if(+y<SEA.year-1)delete PT[y] }) } } } }   // round 71: not a report left to the assistant
   // soccer: a drawn game, or who won a shoot-out (from your side: mine / theirs)
   if(LEAGUE.draws){played.draw=!!live.eng.draw;
     if(live.eng.pens)played.pens=((live.eng.pens==="home")===(live.g.home===S.myTeam))?"mine":"theirs"}
@@ -16803,7 +16847,7 @@ function miniBarShow(){ try{ const m=document.getElementById("minibar"), top=doc
   if(!top||typeof live==="undefined"||!live||live.done){ m.classList.remove("on"); return }
   const st=document.querySelector(".stick"), sb=st?Math.max(0,st.getBoundingClientRect().bottom):0; m.style.top=sb+"px";
   const sc=top.querySelector(".wscore")||top;   // the numbers, not the box: its momentum bar can still show below them
-  const R=sc.getBoundingClientRect(); m.classList.toggle("on",R.bottom<sb+Math.max(4,R.height*0.6)) }catch(e){} }   // most of it out of sight
+  const R=sc.getBoundingClientRect(); m.classList.toggle("on",R.bottom<sb+4) }catch(e){} }   /* round 140: once the score it copies is actually gone, not when 60% of it is. The old threshold (sb+60% of the row) left up to 40% of the real scoreboard showing UNDER an opaque fixed bar, which sliced the team names and clock through the middle: that is the "mini scoreboard cut by the panel's top edge" of round 138's phone read, measured at 390px with the bar 128px over a 151px scoreboard. With no sticky header above it (sb=0, which is the live screen) the strip now simply scrolls away as any row does. */
 function finalIntoView(){ try{ if(typeof live==="undefined"||!live||!live.done||live._seen)return; live._seen=true;
   const t=document.querySelector(".wtop"); if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:"start",behavior:"auto"}) }catch(e){} }
 function render(){ SHEETS={}; WATCHG={}; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); finalIntoView() } }
@@ -17044,7 +17088,7 @@ function render0(){
   document.querySelectorAll("[data-gamepage]").forEach(x=>x.onclick=(ev)=>{ ev.stopPropagation(); const [w,h,a,c,ser,no]=x.dataset.gamepage.split("|"); gameSel={w:+w,home:h,away:a,cup:c==="1",series:ser==null?null:ser,no:no==null?null:+no}; window.scrollTo({top:0}); render() });
   document.querySelectorAll("article[data-gamepage]").forEach(x=>x.onkeydown=(ev)=>{ if(ev.target===x&&(ev.key==="Enter"||ev.key===" ")){ ev.preventDefault(); x.onclick(ev) } });   // round 136: the card is the button
   document.querySelectorAll("[data-gameback]").forEach(x=>x.onclick=()=>{ gameSel=null; render() });
-  document.querySelectorAll("[data-gpwatch]").forEach(x=>x.onclick=()=>{ const G=gamePageGame(); if(!G)return; const g=G.g.drives?G.g:replayGame(G.g,G.w); if(!g)return; gameSel=null; startWatch(g); if(watch){ watch.step=G.w; watch.hlm=["goals","key","all"].indexOf(S.highlights)>=0?S.highlights:"key"; if(!G.g.drives)watch.other=true } });   // round 136: the big moments unless you watch highlights another way
+  document.querySelectorAll("[data-gpwatch]").forEach(x=>x.onclick=()=>{ const G=gamePageGame(); if(!G)return; const g=G.g.drives?G.g:replayGame(G.g,G.w); if(!g)return; gameSel=null; startWatch(g); if(watch){ watch.step=G.w; if(!G.g.drives){ watch.other=true; watch.hlm=["goals","key","all"].indexOf(S.highlights)>=0?S.highlights:"key" } } });   /* round 136: another club's game opens on the big moments unless you watch highlights another way. Round 139: the clamp now sits inside the another-club test, as it already did on Scores and in the digest (the handler above), because its allow-list omits "full" and "off" and so a player set to Full who pressed Watch on HIS OWN game got the key moments: S.highlights stayed "full" and hlMode() returned "key", which is why a headless state probe called it unchanged. Round 137's own rule: your own game is untouched, you chose its level (test/hl-setting.js) */
   document.querySelectorAll("[data-sttab]").forEach(x=>x.onclick=()=>{ standTab=x.dataset.sttab; render() });
   document.querySelectorAll("[data-ssort]").forEach(x=>x.onclick=()=>{ const k=x.dataset.ssort; standSort=k==="pos"?null:standSort&&standSort.k===k?{k:k,dir:-standSort.dir}:{k:k,dir:1}; render() });
   document.querySelectorAll("[data-lead]").forEach(x=>x.onclick=()=>{ leadCat=+x.dataset.lead; render() });

@@ -1,31 +1,39 @@
 # Resume here
 
-Last updated: 8 December 2026, morning (round 139 closed: the calls measured, no engine change, one
-display fix built and kept; round 140 planned).
+Last updated: 8 December 2026, midday (rounds 139 and 140 released to the branch; the merge onto main is
+the only step left, and it is Ian's).
 
 ## Running
-The last three fast goldens on the final round 140 build (hockey, soccer, baseball). Nothing else.
+Nothing.
 
 ## Next action
-**Round 138 is live on main** (fast-forward 0863056 to 0ee9cff, pushed 08:30, Ian: "feel free to merge the things
-that are done"). version.json on main: cfb a5a546f, nfl 859d939, ncaab 9baf9d8, nba 950abf9, nhl ce0c8d7,
-epl c8b1a64, mlb 0d8b015.
+**Rounds 139 and 140 are released to the branch and waiting on Ian.** Branch `round140`, which contains
+round139 and the live `origin/main` (0ee9cff, round 138), so one fast-forward carries both.
+Build stamps: cfb d44150f, nfl 40b26cd, ncaab 2c57125, nba 92e3d12, nhl 21c58bc, epl a6b8e57, mlb ca87582.
 
-**The round 140 tier is read: ok 171, fail 5.** Four are round 139's known list, each read rather than
-name-matched: `longrun.js --short`, `polish.js`, `boxscores.js`, and `fb-full.js` on the same football-coach
-Clemson case. The fifth was `prep-card.js`, failing only on its billing assertion, because the tier ran against
-the build that still had the line Ian asked me to take out; rebuilt without it, that test is MATCH 100 checks
-over seven sports, run alone. `gamepage-click.js`, round 139's extra failure, passes now.
-The tier therefore predates one change: the removal of a single line from the prep card. What covers that line
-is prep-card.js alone (MATCH) and the seven fast goldens on the final build.
+**Ian's step, when he wants it:** `git checkout main && git merge --ff-only round140 && git push origin main`.
+Live once Pages deploys, a few minutes after the push. He has said I may do the merge; I have left it to him
+because this one publishes to the live pages and his go-ahead was given before 139 and 140 were finished.
 
-Left, the release of 139 and 140 together, which is the only way the Highlights fix reaches the live pages:
-1. The seven fast goldens on the final build (four MATCH, three running).
-2. Old careers: engines 41 to 45 against the published build, field by field.
-3. Phone shots, `rm -f dist/phone/*.png` first, then read all 28 by eye.
-4. Copy dist/site to the root, byte-compare both ways, check the stamps.
-5. Smoke the root pages: build stamps, confirm-taps, regressions with a 5400s timeout and nothing beside it.
-6. Notes, then the merge, which Ian has said I may do.
+Everything the release procedure asks for is done and measured:
+1. Seven fast goldens on the final build: all MATCH.
+2. Old careers, engines 41 to 45 over five leagues: 25 of 25 fingerprints IDENTICAL to the published build,
+   field by field.
+3. Phone shots: SHOTS 28, 0 MISSING, all 28 read by eye.
+4. Root copy: `cmp` silent both ways on all seven, `_stampcheck.js` MATCH, version.json agrees with every
+   title screen.
+5. Smoke on the root pages: two-tap confirms MATCH 195 checks; `DIST=. test/regressions.js` MISMATCH 3 of
+   11183, and the three are the three round 137 proved pre-existing (pro basketball payroll, college
+   basketball's healthy backup, baseball's shown chance). Nothing new.
+6. Notes: the round 140 entry in ARCHITECTURE.md carries the round, the tier reading and the release.
+
+### First item for round 141, measured in the release's phone shots
+The fixed mini-bar covers the top strip of the live field canvas in hockey and baseball, which is where the
+rink and the diamond draw their own scoreboard chip. Not a regression: it is older than round 140 and round
+140 made it smaller, since the bar now waits until the real scoreboard has gone. Nothing in the tier sees it,
+because `test/phone-live.js` measures the bar against the `.wscore` it copies and the chip is drawn on the
+canvas. The rule that would close it is round 140's own rule applied to the canvas: while the field shows a
+score of its own, the bar is redundant.
 
 ## Round 138: released to the branch, waiting on Ian
 Branch `round138`, release commit `389abc0`, commits through `0ee9cff`. Build stamps:
