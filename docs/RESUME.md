@@ -3,10 +3,10 @@
 Last updated: 8 December 2026, afternoon (rounds 139 and 140 are live on main; round 141 measuring).
 
 ## Running
-Step 8's first smoke test, `node test/confirm-taps.js .` on the root build (background id bzaou4v7z, output
-/private/tmp/claude-501/-Users-ianbott/b8058027-2cfc-4043-a286-04087cfe91e1/tasks/bzaou4v7z.output).
-After it: `DIST=. node --max-old-space-size=8192 test/regressions.js`, alone, with a 5400s timeout.
-NOTHING runs beside them.
+Step 8's last smoke test: `DIST=. node --max-old-space-size=8192 test/regressions.js` against the ROOT build,
+alone, 5400s timeout, log /private/tmp/claude-501/s/085514742691/scratchpad/reg141.log. About six to ten
+minutes. NOTHING runs beside it. After it: step 9, the notes (ARCHITECTURE.md's round 141 entry and the
+triage item), then the commit and the branch push. The merge onto main is Ian's.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both
@@ -85,8 +85,10 @@ ef11c90, football-coach-pro ffafcff, basketball-coach 37c273b, basketball-coach-
 4041cde, soccer-coach 6b70dad, baseball-coach-pro 771da3f; index.html carries no BUILD_ID, as the landing
 page never has).
 
-**Step 8, the smoke tests: started.** `node tools/_stampcheck.js .` MATCHes, all seven title screens showing
-their own stamp, which the phone shots cannot see because it sits below the fold at 390px.
+**Step 8, the smoke tests: two of three done.** `node tools/_stampcheck.js .` MATCHes, all seven title
+screens showing their own stamp, which the phone shots cannot see because it sits below the fold at 390px.
+`node test/confirm-taps.js .` MATCHes over 195 checks. `regressions.js` against the root build is the last
+one.
 
 **Step 5, the phone check: DONE.** `dist/phone` emptied to 0 files first, then
 `DIST=dist/site node tools/phone-shots.js`: last line `SHOTS 28`, 0 MISSING, 28 files written in this run.
