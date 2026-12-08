@@ -36,10 +36,27 @@ a design question for Ian and not a bug: a box score at 390px in football and ba
 drag. The lesson for the trap list: a rect past the viewport is not a measurement of clipping; ask whether
 anything above it scrolls.
 
-Running: the fast tier on the engine-45 build, `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, started
+Running: the three failures re-run alone and one after another,
+`$SP/rerun138.log` (golden in short mlb, then fit.js, then polish.js). Previously: the fast tier on the engine-45 build, `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, started
 20:4x, about two hours, log /private/tmp/claude-501/s/085514742691/scratchpad/tier138.log. Nothing runs beside
 it. dist/ and dist/site/ were compared byte for byte first, so the tier reads the build I measured
 (cfb a5a546f, nfl 859d939, ncaab 9baf9d8, nba 950abf9, nhl ce0c8d7, epl c8b1a64, mlb 0d8b015).
+
+**The fast tier is done: 153 of 159, 4330s.** That wall time is round 137's baseline (4289s), so there was no
+load distortion of the kind that produced eight phantom timeouts last round. Six failures:
+- Four are round 137's known pre-existing ones, mapped to their files from test/run-all.js rather than guessed:
+  longrun.js --short (1 band out), polish.js (1 check), fb-full.js (the Clemson case, while Alabama, Denver and
+  Seattle all pass in the same run) and boxscores.js (2 of 51).
+- `golden in short mlb` is a **TIMEOUT**, not a MISMATCH: it has the default 600s budget and round 137 recorded it
+  passing alone at 153 to 158s and timing out at 610s under load. Being re-run alone.
+- `the field fits above the action bar` (fit.js, browser) MISMATCHes. Its printed tail shows five of the seven ok
+  (nba, ncaab, nhl, epl, mlb) and the two footballs are not in the tail, so they are the likely failures, but the
+  tail is truncated and that is a guess until the run says so. Being re-run alone.
+- polish.js is being re-run too, to read WHICH check fails. Round 137's known one is a college-basketball backup
+  centre with 0 rebounds in 17 games; the tail does not show it, so calling it known would be an assumption.
+
+**The round's headline, measured by the tier and not only by my own targeted run: `cfb-portal.js` passes at 18s**,
+where it was one of round 137's five known failures. That is engine 45 doing what it was committed for.
 
 Next action, in order:
 1. Read the tier log. Every failure gets checked against the list in round 137's ARCHITECTURE.md entry; anything
