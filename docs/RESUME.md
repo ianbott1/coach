@@ -4,7 +4,11 @@ Last updated: 8 December 2026, morning (round 139 closed: the calls measured, no
 display fix built and kept; round 140 planned).
 
 ## Running
-Nothing. The fast tier on the round 139 build finished (ok 168, fail 5) and the two test edits after
+The fast tier on the round 140 build (`WORKERS=4 BROWSERS=2 node test/run-all.js --fast`), started about 08:25,
+log `/private/tmp/claude-501/s/085514742691/scratchpad/tier140.log`, about two hours. Nothing may run beside it.
+Round 139's baseline was ok 168 / fail 5: longrun --short, polish, boxscores, fb-full (the Clemson case) and
+gamepage-click, the last of which is fixed on this branch. Two new tests are in it: phone-live.js and
+prep-card.js. The fast tier on the round 139 build finished (ok 168, fail 5) and the two test edits after
 it were run alone and against the published build.
 
 ## Next action
