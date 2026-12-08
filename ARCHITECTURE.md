@@ -1240,6 +1240,64 @@ unreachable from any live build, so nothing a tester is playing moved.
     is not a measurement of clipping. Ask whether anything above it scrolls, the way `elementFromPoint` answers by
     accident and a rect-intersection probe does not.
 
+- **Round 139, what the in-game calls are worth (8 December, branch `round139`). No engine change.** Ian approved
+  "build engine 46" for the in-game-calls work. Nothing was built, because the measurement says nothing in the call
+  machinery is broken. `ENGINE_NOW` stays 45 and no file under `src/` was touched. The report and the data are in
+  `docs/round139-calls/`.
+  - **The question.** Muse put the pre-game plan at +21/+13/+12 win-probability points and Instinct put the in-game
+    calls at +0.2/+0.1/-0.0 wins a season, which reads as "the calls do not matter". Nothing in the project had ever
+    measured what a call is worth, so every round of call work had been done on reports rather than numbers.
+  - **The machinery.** `tools/measure/call-gate-truth.js` walks 12 games a sport with the assistant answering, reads
+    the app's OWN gate verdict out of `S.callAuto` rather than replicating it, and values the best option against the
+    assistant's on fresh streams, split-sample (best picked on 300 replays at reseed offsets 1009+, valued on 1600 at
+    5009+, so the max is not flattered). The gate's own streams are 101-140 and 211-330 and `callImpact`'s are 1-400,
+    so nothing is shared. `call-options.js` then values EVERY option at a state and records the report's favourite and
+    what the opponent actually did, both out of the engine's own log (`e.log`, which carries `fav` and `truth`).
+    Median-strength clubs throughout (Pittsburgh, Detroit, North Carolina, Hofstra, Memphis, Southampton, Kansas
+    City), so fixtures sit near 50% and the in-reach gate is not doing all the work.
+  - **The answer: the prep call is the biggest decision in the game and following the report already pays.** At n=48
+    a sport, a right plan gains 5.37 to 15.54 points (se 0.27 to 0.46) and a wrong one costs 3.11 to 7.25, about two
+    to one, which is the round-43 design. The report is right 58 to 77% of the time (measured over 150 games a club,
+    `prep-accuracy.js`, from the engine's log, no replays). So following it is worth mlb +10.45, nfl +6.03, cfb +4.94,
+    nba +4.20, nhl +3.56, epl +2.62, ncaab +1.81 win-probability points a game.
+  - **Three defects ruled out, each with a run.** (1) The counter layer is perfect, not weak: the option countering
+    what the opponent ACTUALLY did is the EV-best option in 48 of 48 states in every one of the seven sports. (2)
+    Following the report lands on the best option exactly when the report is right and never otherwise, in all seven
+    (`evidIsBest` equals `favRight` state for state), so the whole question is one number. (3) The gate is not the
+    defect: over 460 call states recall is 93 to 100%, so almost every call truly worth 4+ points is asked, and the
+    kinds it suppresses really are worth nothing (protect 0.5, push 0.1, pull 0.2, lock -0.3, final 0.3, fouls -0.0,
+    two 0.7, onside 0.0 points). Round 49's `NEVER_ASK` list is vindicated on today's build.
+  - **What each kind is worth**, mean win-probability points a call, over 460 states: `prep` 6.5 to 15.6 in all seven
+    and asked every game; `read` 5.5 and 6.6 in football, 6.6 in baseball, 1.5 and 1.9 in basketball; `fourth` 2.0;
+    `flank` 0.8 in soccer, asked every game, 0 of 12 clearing 4 points; `timeout` 0.5 in college basketball;
+    `goalie` 0.9 and `third` 0.6 in hockey. A small call is not a broken one: the read mechanic's visible evidence
+    names the EV-best option 82 to 100% of the time in all seven.
+  - **The one tunable number, left alone.** The report's accuracy is set by `favW`: football `FB_FAVW3=5` (round 72,
+    engine 3), hockey `HK.favW=5`, basketball `BB.favW=4`, soccer `SC.favW=7`. The dose table is
+    `docs/round139-calls/dose-table.txt`; its p=0.70 and p=0.80 columns are a MODEL of the engine's sampling, exact
+    for football and basketball and wrong for hockey and soccer, whose weights are not `[favW,1,..,1]` (hockey's vary
+    with the Elo gap, `src/hockey/50_game.js:351`). Measuring p at a candidate needs a one-line env hook on `favW`
+    per sport, of the kind `SPREAD_RUNS` already has; no such hook is in the build. Recommendation to Ian, not a
+    decision: leave `favW` alone, because the gap the testers felt is that nothing on the screen says the prep call
+    is the biggest decision of the night or what following the report is worth, which is design and wording.
+  - **Three wrong answers of mine, each with a confident figure behind it.** First, "calls beat the plan, 20.8 against
+    12.0": the call figure came from a greedy best-of-N over single playouts on a shared stream, which selects the
+    luckiest future and not the best decision, so it cannot be told apart from luck. Second, "the options are
+    near-equal in expected value": the same 56 games read the other way, with no new run. Third, "the scouting report
+    is no better than chance in four sports, 83% against 46%": 12 prep states a sport, which cannot separate 50% from
+    63%; at n=48 the spread is 58 to 77% with overlapping intervals and `truthIsBest` is 100% everywhere, so there was
+    never a structural difference between the sports. A build of the counter constants was ready to start when that
+    run came back and said the layer is perfect. The common shape is a figure from a selected maximum, or from too few
+    states, read as a mechanism; the guard that caught all three was asking what else could produce that number.
+  - **Also measured.** Grokbot's goal 3 (settings persistence) holds at the state level: Highlights Full and speed
+    Slow survived five games and every call answered in all seven, 183 checks, no drift. That is headless and never
+    drew a call card, so it does not reproduce what Grokbot saw; the browser reproduction is the open item.
+  - **Round 138's smoke gap closed.** `DIST=. node test/regressions.js` had timed out at 1800s beside a measurement;
+    alone with a 5400s timeout it reports MISMATCH 3 of 11183 checks, and the three are the three round 137 proved
+    pre-existing. Nothing new. Never run a measurement beside a timed test: that is the same rule as not running a
+    probe beside a tier, and it cost a re-run here.
+
+
 
 - Tier 1, call cards over the controls at 390px (Grokbot, round 18: "Call cards land on top of the speed and
   Highlights controls, and the misclick is graded as a real call"). Two separate faults under one report, and the

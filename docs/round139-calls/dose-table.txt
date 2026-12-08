@@ -1,0 +1,23 @@
+The prep call: what following the scouting report is worth, a game, in win-probability points
+TODAY's columns are measured (n=48 a sport). The p=0.70 and p=0.80 columns are a MODEL of the
+engine's sampling and are approximate: it assumes tonight's style is drawn from [favW,1,..,1],
+which holds in football and basketball (model 0.69/0.63 against measured 0.73/0.69/0.62) but
+not in hockey, whose weights vary with the Elo gap (50_game.js:351), nor in soccer (both
+measured 0.58 against a model 0.69/0.68). Measuring p at a candidate setting is a 60-second
+run of prep-accuracy.js once a favW env hook exists; no such hook is in the build.
+
+sport    right   wrong | favW   p(run)  p(mdl)   worth | favW     p   worth | favW     p   worth
+                       |   --- today, MEASURED ---    |  - model p=0.70 -   |  - model p=0.80 -  
+nfl      10.94   -7.25 |    5     0.73   0.690    6.03 |    6  0.73    6.09 |    9  0.81    7.52
+cfb      10.03   -6.38 |    5     0.69   0.690    4.94 |    6  0.73    5.65 |    9  0.81    6.94
+nhl       9.52   -4.68 |    5     0.58   0.690    3.56 |    6  0.73    5.73 |    9  0.81    6.85
+nba       9.03   -3.67 |    4     0.62   0.631    4.20 |    6  0.73    5.64 |    9  0.81    6.64
+ncaab     5.37   -3.11 |    4     0.58   0.631    1.81 |    6  0.73    3.11 |    9  0.81    3.77
+epl       7.72   -4.43 |    7     0.58   0.680    2.62 |    8  0.71    4.22 |   13  0.81    5.39
+mlb      15.54   -6.59 |    5     0.77   0.690   10.45 |    6  0.73    9.64 |    9  0.81   11.37
+
+favW is the weight a club's usual style carries against each other style:
+  src/football/50_drives.js FB_FAVW3=5 (round 72, engine 3)   src/hockey/50_game.js HK.favW=5
+  src/basketball/50_game.js BB.favW=4                         src/soccer/50_game.js SC.favW=7
+Raising it makes clubs more characterful and scouting more reliable; lowering it makes the
+report a lottery. Ian's number, not mine.

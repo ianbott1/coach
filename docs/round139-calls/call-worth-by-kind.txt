@@ -1,0 +1,81 @@
+
+nfl: 12 games, 76 call states (21 the spread gate looks at), 64 asked
+   a game: 6.3 states, 5.3 asked, 1.0 to the assistant
+   TRUE gain of the best option over the assistant's, win probability points
+     all states  4.44 (se 0.50, n 76)
+     asked only  5.07 (se 0.56, n 64)
+   truly worth 4 pts: 34 of 76 states; 33 of those 64 asked
+     precision 52% of asked calls really matter | recall 97% of the ones that matter get asked
+   wins available a game: all calls 0.283 | asked only 0.272
+   my record over the walk: 5-7 (Pittsburgh)
+   by kind: prep n12 ask12 worth12 11.4pts | fourth n20 ask20 worth5 2.0pts | read n23 ask23 worth15 5.5pts | protect* n7 ask2 worth0 0.5pts | defend* n6 ask5 worth0 2.9pts | chase* n3 ask1 worth2 3.6pts | two* n3 ask0 worth0 0.7pts | onside* n2 ask1 worth0 0.0pts
+
+nhl: 12 games, 54 call states (24 the spread gate looks at), 39 asked
+   a game: 4.5 states, 3.3 asked, 1.3 to the assistant
+   TRUE gain of the best option over the assistant's, win probability points
+     all states  3.03 (se 0.51, n 54)
+     asked only  4.20 (se 0.61, n 39)
+   truly worth 4 pts: 17 of 54 states; 17 of those 39 asked
+     precision 44% of asked calls really matter | recall 100% of the ones that matter get asked
+   wins available a game: all calls 0.141 | asked only 0.139
+   my record over the walk: 3-9 (Detroit)
+   by kind: prep n12 ask12 worth12 9.0pts | read n12 ask12 worth5 3.7pts | push* n6 ask0 worth0 0.1pts | pull* n7 ask3 worth0 0.2pts | goalie n4 ask4 worth0 0.9pts | third* n6 ask6 worth0 0.6pts | gstart* n1 ask0 worth0 0.0pts | lock* n1 ask0 worth0 -0.3pts | final* n3 ask0 worth0 0.3pts | ot n2 ask2 worth0 1.3pts
+
+cfb: 12 games, 69 call states (13 the spread gate looks at), 61 asked
+   a game: 5.8 states, 5.1 asked, 0.7 to the assistant
+   TRUE gain of the best option over the assistant's, win probability points
+     all states  4.83 (se 0.54, n 69)
+     asked only  5.22 (se 0.59, n 61)
+   truly worth 4 pts: 34 of 69 states; 33 of those 61 asked
+     precision 54% of asked calls really matter | recall 97% of the ones that matter get asked
+   wins available a game: all calls 0.278 | asked only 0.266
+   my record over the walk: 3-9 (North Carolina)
+   by kind: prep n12 ask12 worth12 10.7pts | fourth n22 ask22 worth6 2.0pts | read n22 ask22 worth15 6.6pts | protect* n3 ask0 worth1 2.6pts | defend* n4 ask2 worth0 1.2pts | onside* n2 ask0 worth0 0.0pts | tied* n1 ask1 worth0 2.5pts | two* n2 ask1 worth0 1.3pts | chase* n1 ask1 worth0 0.0pts
+
+ncaab: 12 games, 70 call states (29 the spread gate looks at), 45 asked
+   a game: 5.8 states, 3.8 asked, 2.1 to the assistant
+   TRUE gain of the best option over the assistant's, win probability points
+     all states  1.94 (se 0.34, n 70)
+     asked only  2.72 (se 0.48, n 45)
+   truly worth 4 pts: 15 of 70 states; 14 of those 45 asked
+     precision 31% of asked calls really matter | recall 93% of the ones that matter get asked
+   wins available a game: all calls 0.118 | asked only 0.103
+   my record over the walk: 2-10 (Hofstra)
+   by kind: prep n12 ask12 worth10 6.5pts | fouls* n7 ask0 worth0 -0.0pts | read n24 ask24 worth4 1.5pts | half* n10 ask0 worth1 1.2pts | timeout n5 ask5 worth0 0.5pts | chase* n5 ask2 worth0 -0.4pts | defend* n4 ask0 worth0 0.0pts | close* n3 ask2 worth0 2.7pts
+
+nba: 12 games, 67 call states (23 the spread gate looks at), 54 asked
+   a game: 5.6 states, 4.5 asked, 1.1 to the assistant
+   TRUE gain of the best option over the assistant's, win probability points
+     all states  3.02 (se 0.44, n 67)
+     asked only  3.62 (se 0.51, n 54)
+   truly worth 4 pts: 21 of 67 states; 21 of those 54 asked
+     precision 39% of asked calls really matter | recall 100% of the ones that matter get asked
+   wins available a game: all calls 0.172 | asked only 0.166
+   my record over the walk: 2-10 (Memphis)
+   by kind: prep n12 ask12 worth11 8.7pts | read n24 ask24 worth5 1.9pts | half* n10 ask2 worth0 1.3pts | timeout n8 ask8 worth3 3.3pts | defend* n3 ask1 worth1 1.6pts | fouls* n5 ask2 worth0 0.1pts | close* n3 ask3 worth0 0.6pts | chase* n2 ask2 worth1 3.3pts
+
+epl: 12 games, 73 call states (25 the spread gate looks at), 57 asked
+   a game: 6.1 states, 4.8 asked, 1.3 to the assistant
+   TRUE gain of the best option over the assistant's, win probability points
+     all states  3.07 (se 0.36, n 73)
+     asked only  3.76 (se 0.41, n 57)
+   truly worth 4 pts: 22 of 73 states; 22 of those 57 asked
+     precision 39% of asked calls really matter | recall 100% of the ones that matter get asked
+   wins available a game: all calls 0.190 | asked only 0.179
+   my record over the walk: 6-4 (Southampton)
+   by kind: prep n12 ask12 worth11 7.9pts | read n24 ask24 worth9 3.5pts | half* n6 ask0 worth0 -0.4pts | flank n12 ask12 worth0 0.8pts | late* n10 ask0 worth0 1.2pts | final* n9 ask9 worth2 2.9pts
+
+mlb: 12 games, 51 call states (24 the spread gate looks at), 35 asked
+   a game: 4.3 states, 2.9 asked, 1.3 to the assistant
+   TRUE gain of the best option over the assistant's, win probability points
+     all states  5.43 (se 0.94, n 51)
+     asked only  7.92 (se 1.13, n 35)
+   truly worth 4 pts: 23 of 51 states; 23 of those 35 asked
+     precision 66% of asked calls really matter | recall 100% of the ones that matter get asked
+   wins available a game: all calls 0.239 | asked only 0.234
+   my record over the walk: 6-6 (Kansas City)
+   by kind: prep n12 ask12 worth12 15.6pts | read n12 ask12 worth10 6.6pts | pen* n18 ask7 worth0 0.3pts | steal n2 ask2 worth0 -0.5pts | pull* n6 ask1 worth1 1.0pts | pinch n1 ask1 worth0 -0.9pts
+
+[623s] KSEL=300 KVAL=1600 games=12  (* = the spread gate looks at this kind)
+[exit 0]
+CGTDONE

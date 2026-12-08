@@ -1,0 +1,11 @@
+P(the report's favourite IS tonight's style), from the engine's own log
+
+sport  kind      n   hit    %  95% CI      ties  styles
+nfl    prep     17    12   71  47-87%        2  3
+nhl    prep     84    53   63  52-73%        5  3
+cfb    prep     12    10   83  55-95%        0  3
+ncaab  prep     29    18   62  44-77%        3  3
+nba    prep     82    52   63  53-73%        7  3
+epl    prep     49    29   59  45-72%        2  4
+mlb    prep    150   107   71  64-78%        9  3
+PREPACCDONE
