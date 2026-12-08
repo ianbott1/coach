@@ -3,10 +3,7 @@
 Last updated: 8 December 2026, afternoon (rounds 139 and 140 are live on main; round 141 measuring).
 
 ## Running
-Step 5, the phone check: `DIST=dist/site node tools/phone-shots.js`, log
-/private/tmp/claude-501/s/085514742691/scratchpad/phone141.log, shots in dist/phone, which was emptied
-first (0 files) so a previous run's shots cannot read as a pass. Then the run's LAST line must say
-`SHOTS 28`, and all 28 get read by eye. NOTHING runs beside it.
+Nothing. Step 6 next: copy dist/site to the repo root, then the byte-compare both ways and the stamp check.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both
@@ -77,6 +74,21 @@ with waits do not either, because the year only moves when the offseason is COMM
 `commitOffseason`, which is what `test/golden.js` does and what I should have read first).
 
 ### Releasing round 141 alone (Ian's call, "Ship it alone")
+
+**Step 5, the phone check: DONE.** `dist/phone` emptied to 0 files first, then
+`DIST=dist/site node tools/phone-shots.js`: last line `SHOTS 28`, 0 MISSING, 28 files written in this run.
+All 28 read by eye. The seven live screens are the fix's own surface and they read as the measurement said
+they would: hockey, baseball, basketball-pro and soccer draw their own scoreboard chip at the very top of the
+field with no bar over it, both footballs show the field clear, and college basketball, which is at a call,
+draws the bar with the call card wholly below it and "YOUR CALL" legible. Nothing cut off, no text overflowing
+its row, the box scores readable without zooming.
+
+One thing the eye could not settle, so it was measured (`tools/measure/decision-card.js`, new): soccer's team
+page draws its "NEEDS A DECISION" card starting exactly at the fixed bottom bar's top edge, 146px of it under
+the bar at rest. The probe reads the card against the bar on BOTH builds and then scrolls to the end: the page
+scrolls 2849px, the card clears the bar completely once scrolled, and the published root pages give the same
+numbers to the pixel (barTop 550, cardTop 550, hidden 146, 0 after scrolling). So it is the fold, not a
+clipped card, and round 141 did not touch it.
 
 **Step 4, old careers: DONE, and cleaner than any round since 136.** `tools/fp-dump.sh` at JOBS=4 on both
 builds, engines 41, 42, 43, 44 and 45, seven games each, 35 dumps a side: `tools/fp-compare.py` reports
