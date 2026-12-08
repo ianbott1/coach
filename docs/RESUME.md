@@ -86,10 +86,24 @@ Recommended to Ian and awaiting his word: ship round 137 with 45 off and make th
 goldens. A heartbeat must NOT bump it: it is an engine change and Ian's call.
 
 ### Running
-- **All seven FULL goldens on the engine-45 build**, 4 at a time inside the cap. Log `.../full45.log`, ends
-  FULL45DONE, one `<page> :: <verdict>` line each. Do NOT start a second copy.
-  Expected: the six non-cfb sports MATCH (their knob is null, so 45 plays as 44); **college football MISMATCH**,
-  and that MISMATCH is the meant change. If any of the six moves, stop and find out why before re-recording.
+- **Full-walk dumps for college football and soccer on the engine-45 build**, two at a time inside the cap.
+  Files `.../cfb45dump.txt` and `.../epl45dump.txt`; `.../dumps.done` appears when both finish. Do NOT start a
+  second copy. Compare each field by field against that sport's committed golden `result` (the pattern is in the
+  hockey block below). Expected: soccer moves `universe` ALONE, like hockey; college football moves `universe`
+  plus the market-fed fields and `screens` (the new offseason sentence), and that is the meant change.
+
+### THE SEVEN FULL-GOLDEN MISMATCHES ARE BOOKKEEPING, NOT BEHAVIOUR
+All seven full goldens MISMATCH on the engine-45 build, which looked alarming because the rule only touches cfb.
+It is not the rule. Measured:
+- **Hockey's full golden MATCHes on the NEW build forced to `ENGINE_NOW=44`** (33546b149cbff7ac, the committed
+  hash) and MISMATCHes at 45. Hockey's rules are identical on 44 and 45 (its knob is null), so the difference is
+  the engine number itself, not behaviour.
+- **Field by field, hockey moves `universe` and nothing else**: 37 of 41 per-field hashes identical, the 4 that
+  moved all `universe`, across both cases and both seasons. `games`, `post`, `champion`, `rec`, `poll`, `heis`,
+  `history`, `screens` and `year` are all untouched. `universe` carries the save's `engV`, so what moved is 44
+  becoming 45 in the record. Nothing a player sees and nothing that happens.
+So the six non-cfb sports need a re-record for the engine stamp alone, which is legitimate and expected for an
+engine bump. **Do not describe this as "engine 45 changed all seven".** It did not.
 
 ### FINGERPRINT WALK DONE: old careers untouched, and the fast walk says nothing about the market
 - **Engines 41 to 44: 28 of 28 IDENTICAL, zero differing fields.** Stronger than round 137's result, which moved
