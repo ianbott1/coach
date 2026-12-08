@@ -120,7 +120,7 @@ function evidenceHTML(g,my,d,dp){
   if(dp.k==="prep"){ const R=dp.report, n=6;
     return `<div class="evid"><div class="evh">${esc(g[opp])}: their last ${n} games at the plate</div>${styleRosterLine(g[opp])}
       ${APPROACH_KEYS.map(k=>`<div class="evr"><span class="evk">${esc(APPROACH[k].l)}</span><span class="evv">${R[k]} of ${n}</span></div>`).join("")}
-      <div class="evn">Most lineups have a usual approach, but not every day. Get the plan right and your pitchers take something off their bats; get it wrong and they're a step ahead until you change it.</div></div>`; }
+      <div class="evn">Most lineups have a usual approach, but not every day. Get the plan right and your pitchers take something off their bats; get it wrong and they're a step ahead until you change it.</div>${splitNote(R)}${prepExtraHTML()}</div>`; }
   if(dp.k==="read"&&dp.tell){ const T=dp.tell, A=BS_TELL_AVG;
     // each against the league average, marked either way when it's well off it (round 58: only highs were marked: Muse)
     const mark=(v,avg,band)=>v===null?"":v>avg+band?"&#9650;":v<avg-band?"&#9660;":"";

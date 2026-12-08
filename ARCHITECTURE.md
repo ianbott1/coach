@@ -1240,6 +1240,38 @@ unreachable from any live build, so nothing a tester is playing moved.
     is not a measurement of clipping. Ask whether anything above it scrolls, the way `elementFromPoint` answers by
     accident and a rect-intersection probe does not.
 
+- **Round 140, the prep call made legible, and the phone's live screen (8 December, branch `round140`). No engine
+  change.** Round 139 measured and built nothing; Ian said so plainly ("it sounds like you basically wasted the
+  whole night"), and he was right. This round spends that measurement.
+  - **The prep call is now billed for what it is, and the player sees his own record under it.** Every prep card
+    in all seven sports carries one line saying this is the night's biggest call, which round 139 measured: prep is
+    worth 11.4 (nfl), 10.7 (cfb), 15.6 (mlb), 9.0 (nhl), 8.7 (nba), 7.9 (epl) and 6.5 (ncaab) win-probability
+    points a call, against a best-of-the-rest of 6.6, 6.6, 6.6, 3.7, 3.3, 3.5 and 2.7, so no other decision in a
+    game moves it as much in any sport. From the third graded prep of a season the card also shows the player's
+    own record under each of the three things he can do with the report: followed it, gone another way, left it to
+    his assistant, each with the record those nights (`S.readTally.prep`, kept beside the existing read tally in
+    `finishLive`). His own history, in his own results: no engine numbers on screen, and the game still never
+    names the best plan. A split report has no favourite to follow and counts in neither column.
+    `core 94_staffplan.prepExtraHTML()` with one call in each of the five sports' prep evidence blocks.
+  - **Why this and not the counters.** Following the report beats leaving it to the assistant by +1.4 (ncaab) to
+    +10.6 (mlb) points a game, and the assistant's own option is a distinct option in all 336 sampled states that
+    never follows the report and never lands on the best plan (`di==ei` 0/48 and `di==bi` 0/48 in all seven,
+    checked against `docs/round139-calls/prep-n48.jsonl`). So the decision is real and winnable, and what was
+    missing was that the game never said so.
+  - **The phone's live screen, two faults measured and fixed.** The mini scoreboard came on at 60% hidden, so up
+    to 40% of the real scoreboard stayed drawn under an opaque fixed bar and sliced the names and clock through
+    the middle (33px of overlap at 390px in all four sports with a live field); it now appears only once the score
+    it copies has gone. The celebration banner is `position:fixed;inset:0`, so it centred on the viewport: at
+    390px hockey's banner landed 98px below the rink, across the run of play. It takes the field's own rect now.
+    `test/phone-live.js` measures both and fails on the published build; under the middle of hockey's banner it
+    reports `DIV.ptxt`, not the field.
+  - **All three of round 138's other phone reads were misreadings of screenshots, not faults.** The section
+    labels are not flush to the edge: `.grouphead` has `padding-left:16px`, so its text starts at 16px at 390px,
+    which is exactly where the cards under it start (measured in all seven). Soccer's "empty
+    NEEDS A DECISION box" is a 244-character card sitting at the fold, fully reachable by scrolling 50px; the
+    box-score columns were already shown to be draggable rather than clipped. Read by eye from a viewport
+    screenshot, a card at the fold and a clipped card look the same. Measure the page, not the picture.
+
 - **Round 139, what the in-game calls are worth (8 December, branch `round139`). No engine change.** Ian approved
   "build engine 46" for the in-game-calls work. Nothing was built, because the measurement says nothing in the call
   machinery is broken. `ENGINE_NOW` stays 45 and no file under `src/` was touched. The report and the data are in

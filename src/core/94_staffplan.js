@@ -151,6 +151,24 @@ function splitNote(R){
   return `<div class="evn"><b>A split report: ${a.filter(x=>x>0).join("-")}.</b> No clear usual way, so setting up for one is closer to a guess. Waiting to see how they start is a fair call too.</div>`;
 }
 
+/* round 140: what the prep card says besides the report. Two parts, both of them things the game has never said.
+   First, that this call is the night's biggest: measured in round 139 at 6.5 to 15.6 win-probability points a
+   call in the seven sports, against 0 to 6.6 for every other kind, so no other decision in the game moves it as
+   much. Second, the player's own record this season under each of the three things he can do with the report:
+   follow it, go another way, or leave it to his assistant. His history, in his own results, with no engine
+   numbers in it and without the game ever naming the plan that is best (CLAUDE.md). Under three such games there
+   is no record worth showing and only the billing is drawn. */
+function prepExtraHTML(){
+  let rec="";
+  try{ const PT=S&&S.readTally&&S.readTally.prep, Y=PT&&PT[SEA.year];
+    if(Y){ const tot=["fol","own","asst"].reduce((a,k)=>a+((Y[k]&&Y[k].n)||0),0);
+      if(tot>=3){ const line=(k,w)=>{ const o=Y[k]; if(!o||!o.n)return null;
+          const l=o.n-o.w-(o.d||0); return `${w} ${o.n} time${o.n===1?"":"s"} (${o.w}&ndash;${l}${o.d?"&ndash;"+o.d:""})` };
+        const parts=[line("fol","followed the report"),line("own","gone another way"),line("asst","left it to your assistant")].filter(Boolean);
+        if(parts.length)rec=`<div class="evn prec">This season you have ${parts.join(", ")}.</div>` } } }catch(e){}
+  return `<div class="evn pbill"><b>The biggest call of the night.</b> No other decision in this game moves it as much.</div>`+rec;
+}
+
 /* ---- what your calls did ----
    Each call you made, against what the assistant would have done (the
    option you'd get by leaving it to him). Two replays from the moment of the

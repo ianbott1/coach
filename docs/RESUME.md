@@ -8,25 +8,32 @@ Nothing. The fast tier on the round 139 build finished (ok 168, fail 5) and the 
 it were run alone and against the published build.
 
 ## Next action
-Ian kept the round 139 Highlights behaviour (8 December: "Keep it"), so the branch needs no change.
-`favW` went unanswered twice; I am proceeding on the recommendation on file, which is leave it alone,
-and will say so rather than treat it as approved.
+Round 140 is building on branch `round140` (off `round139`). Ian's two merges are still his and still first:
+`git checkout main && git merge --ff-only round138 && git push origin main`, then `round139`.
 
-Today's plan (round 140), as put to Ian on the morning of 8 December:
-1. His step first, because everything today stacks on it: `git checkout main && git merge --ff-only round138 && git push origin main`,
-   then the same for `round139`. Never mine.
-2. **The headline: make the prep call land.** Round 139 measured that the pre-kickoff scouting call is
-   the biggest decision of the night and that NOTHING on screen says so. The blocking check is now
-   done and it clears the way: the assistant's own option ("Wait and see: leave it to your
-   assistant") is `di` in every one of the 336 states, and following the report beats it by +1.4
-   (ncaab) to +10.6 (mlb) win-probability points a game, so a player who reads the report really does
-   add something the assistant does not. Built in core, switched on in ONE sport first (Ian's tier 7
-   wording), shown to him at midday, then rolled out to the other six. Constraints from CLAUDE.md:
-   the game never names the best plan, effects in words and never engine numbers, and the show must
-   not draw from the game's RNG, so acceptance is every golden field but `screens` matching in all
-   seven, with a `screens` re-record budgeted.
-3. **The five 390px faults** found by eye in round 138, as ONE batch sharing the day's single tier.
-4. One fast tier at the end, nothing beside it, then the notes and a branch for Ian.
+Done this morning, each measured:
+1. **The prep call is billed and the player sees his own record under it**, all seven sports. Every prep card
+   carries one line saying this is the night's biggest call, which round 139 measured per sport (prep 11.4 nfl,
+   10.7 cfb, 15.6 mlb, 9.0 nhl, 8.7 nba, 7.9 epl, 6.5 ncaab win-probability points a call, against a
+   best-of-the-rest of 6.6, 6.6, 6.6, 3.7, 3.3, 3.5, 2.7). From the third graded prep of a season the card also
+   shows his record under each of the three things he can do with the report: followed it, gone another way, left
+   it to his assistant. No engine numbers on screen, and the game still never names the best plan.
+   `test/prep-card.js` takes the assistant option every time, counts the results itself and reads the sentence off
+   the card: MATCH 100 checks over seven sports, MISMATCH 98 on the published build.
+2. **Baseball's prep card never warned you about a split report**, though the other four sports' cards have since
+   round 39 (Muse's complaint). Found by the test above being off by one in baseball alone: a 2-2-2 report that
+   the engine excluded and the card did not mention. `splitNote` added there.
+3. **The phone's live screen**: the mini scoreboard no longer slices the scoreboard it copies, and the
+   celebration banner is drawn over the field instead of across the run of play. `test/phone-live.js` fails on the
+   published build.
+4. Three of round 138's five phone faults were misreadings of screenshots, not faults: soccer's "empty NEEDS A
+   DECISION box" is a 244-character card at the fold; the box columns were already known to be draggable; and the
+   section labels are not flush to the edge (`.grouphead` has 16px of padding, which puts its text exactly where
+   the cards under it start, measured in all seven). Three of five found by eye were wrong. A viewport screenshot
+   cannot tell a card at the fold from a clipped one, and cannot see padding at all.
+
+Left today: the postgame leading with the prep call, then one fast tier with nothing beside
+it, then the notes and the branch for Ian.
 
 ## Round 138: released to the branch, waiting on Ian
 Branch `round138`, release commit `389abc0`, commits through `0ee9cff`. Build stamps:

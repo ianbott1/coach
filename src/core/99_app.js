@@ -537,7 +537,19 @@ function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".
       if(!T.v)T.v=110;   // round 110: counted under the three outcomes from here
       // reads only: a call is priced in wins against your assistant (the ledger), not right or wrong (Instinct: "11 of 11
       // right (100%)" above a call that cost 6 games in 100). A read the screen couldn't show isn't counted.
-      R.forEach(x=>{ if(!readGraded(x))return; T.n++; Y.n++; if(x.right){T.right++; Y.right++} else if(readFair(x)){T.fair=(T.fair||0)+1; Y.fair=(Y.fair||0)+1} }) } }   // round 71: not a report left to the assistant
+      R.forEach(x=>{ if(!readGraded(x))return; T.n++; Y.n++; if(x.right){T.right++; Y.right++} else if(readFair(x)){T.fair=(T.fair||0)+1; Y.fair=(Y.fair||0)+1} });
+      /* round 140: the prep call's own record, kept apart from the in-game reads. Round 139 measured this one call
+         as the biggest decision of the night (following the report beats leaving it to your assistant by +1.4 in
+         college basketball to +10.6 in baseball win-probability points a game, over 336 states in the seven), and
+         nothing on screen said so. What the card shows before you choose is this: your own three records, not
+         advice and not a number out of the engine. A split report (unclear) had no favourite to follow, so it is
+         not counted either way. */
+      { const PR=R.filter(x=>x.k==="prep"&&!x.unclear);
+        if(PR.length){ const PT=T.prep=T.prep||{}, PY=PT[SEA.year]=PT[SEA.year]||{};
+          const won=played.mine>played.theirs, drew=played.mine===played.theirs;
+          PR.forEach(x=>{ const b=x.waited?"asst":x.followed?"fol":"own", o=PY[b]=PY[b]||{n:0,w:0,d:0};
+            o.n++; if(won)o.w++; else if(drew)o.d++ });
+          Object.keys(PT).forEach(y=>{ if(+y<SEA.year-1)delete PT[y] }) } } } }   // round 71: not a report left to the assistant
   // soccer: a drawn game, or who won a shoot-out (from your side: mine / theirs)
   if(LEAGUE.draws){played.draw=!!live.eng.draw;
     if(live.eng.pens)played.pens=((live.eng.pens==="home")===(live.g.home===S.myTeam))?"mine":"theirs"}
