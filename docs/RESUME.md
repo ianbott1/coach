@@ -51,11 +51,35 @@ The seven fast goldens on the fixed build: all seven MATCH. Nothing the walk dra
 CSS rule plus a class toggle on an element that lives on `document.body` rather than inside `#app`, but it is
 checked rather than assumed.
 
-### Left, and it needs Ian
-This item is SMALL, and that is the thing to say first. What the bar hid was the words "Your call" and the
-top 11px of a rink, at 11 of 146 readings, in two of seven sports. It is fixed and measured, but it does not
-fill a round. The batching rule wants four to six items in one piece before a tier is spent, so the piece
-needs its other items, and which ones is Ian's call, not mine to invent. No tier has been run.
+### I picked four, and none of them reproduces
+Ian said "you pick four". I picked from Tier 1 and Tier 3 of the triage, measured each on the published build,
+and all four came back clean. Recorded so nobody picks them again:
+
+1. **Attribute arrows run into the number** (Instinct). Does not reproduce. `tools/measure/attr-arrow.js`
+   walks a full season and commits the summer, which is the only state where any attribute has moved; 29 of 29
+   moved attributes draw the value at 15px and the delta at 11px, coloured, with a 5px gap. The rendered text
+   does read "19&#9650;1", and that is what my probe flagged first, but it is an artefact of stripping the
+   markup rather than anything on the screen.
+2. **"The rest of X" wording** (Ian). No sport's team screens contain the phrase.
+3. **Empty postseason "No game today" rows** (Ian). 0 rows in all seven.
+4. **Two win targets on one page** (Muse). No page named two different win numbers.
+
+Items 2 to 4 were read on a fresh career, which is a weaker check than item 1 got: each would need its own
+constructed state to be called closed, and they are NOT marked closed in the triage on this evidence.
+
+Three probes of mine had to be thrown away first, all the same mistake in different clothes: a state that was
+never constructed reads exactly like a pass. 900 advances inside one `evaluate` never finish a season; 500
+with waits do not either, because the year only moves when the offseason is COMMITTED (`openOffseason` then
+`commitOffseason`, which is what `test/golden.js` does and what I should have read first).
+
+### Where round 141 stands
+The mini-bar fix is built, measured, committed and pushed (b7450b0), and it is the only item in the round.
+The batching rule exists so the two-hour tier is paid once for four to six items rather than once each; with
+one real item the tier costs the same either way, so the choice is to ship this alone or to add something
+substantial. The remaining open triage is mostly Tier 4 and Tier 5, which is engine and feature work, not
+display polish: that is a direction for Ian to set, not for me to pick.
+
+No tier has been run.
 
 ## Round 138: released to the branch, waiting on Ian
 Branch `round138`, release commit `389abc0`, commits through `0ee9cff`. Build stamps:
