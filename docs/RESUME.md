@@ -17,7 +17,7 @@ wait gets a `timeout`, so it always exits and always reports, and every piece of
 - Long jobs write their own log in the scratchpad and the log's path goes in "Running" below, so a later session
   can read the result without rerunning it.
 
-## State at 2026-12-07 18:05, branch e43-ledger-ui (RELEASE READY: all 9 of my steps done; step 10 is Ian's)
+## State at 2026-12-07, branch round138 (ROUND 137 IS RELEASED; main is at 0863056)
 
 ### Done and committed
 - `4de3edb` Round 137 small-items batch: football shirt numbers, the night's games on every day, soccer's
@@ -131,19 +131,28 @@ and the mlb short golden (MATCH).
   season matches its fast record field for field.
 
 ### Next action
-1. **Everything that is mine is done. Step 10 is Ian's alone and is the release itself:**
-   `cd ~/football-coach-new && git checkout main && git merge --ff-only e43-ledger-ui && git push origin main`
-   Pages deploys within minutes, so "live once Pages deploys". Give the testers the stamps: cfb d13f3af,
-   nfl cbc34d4, ncaab 20788ef, nba 4544308, nhl e7b91ce, epl a730c77, mlb ef00776.
-2. The tester summary at `docs/ROUND137-TESTER-SUMMARY-DRAFT.md` is Ian's to send or rewrite. Nothing sent.
-3. Waiting on Ian, not blocking: the "He's" pronoun decision, and the narrow type slice (an hour).
-4. Round 138 candidates, all measured and written up in ARCHITECTURE.md:
-   - Bump ENGINE_NOW to 45. Committed and switched off today; closes the Group of Six gap and the cfb-portal tier
-     failure. Needs a cfb golden re-record and a fresh tier.
+1. **Round 137 is released.** Ian ran step 10 on 7 December. main and origin/main are both at `0863056`, a clean
+   fast-forward with no merge commit, and all seven pages on origin/main carry their own stamp, version.json
+   agreeing: cfb d13f3af, nfl cbc34d4, ncaab 20788ef, nba 4544308, nhl e7b91ce, epl a730c77, mlb ef00776.
+   Live once Pages deploys. Nothing further is owed on round 137.
+2. Ian's to send when he wants: `docs/ROUND137-TESTER-SUMMARY-DRAFT.md`. Nothing has gone to any tester.
+3. **Round 138, recommended first piece: bump ENGINE_NOW to 45** (`src/core/20_engine.js:18`, `||44` to `||45`,
+   plus the engine-45 comment line). It is one line, and it is the only item here that closes two things at once:
+   the Group of Six calibration gap round 136 inherited, and the `cfb-portal` fast-tier failure, which is that
+   gap's symptom. `upPaid45:0.50` is already set at `src/leagues/cfb/26_offseason.js:359` and `px45()` already
+   gates on it, so no new logic is needed. What it costs: re-record college football's goldens (fast and full,
+   `--write --note`), prove engines 41 to 44 still replay identically, and a fresh fast tier. Measure the portal
+   rate against the 50-85% band before and after; do not assume the knob lands it in the band.
+4. The rest of round 138, all measured and written up in ARCHITECTURE.md, in the order I would take them:
    - The game page clips at 390px in four of seven games; both basketballs lose Stl, Blk, TO, PF and +/- off the
-     right edge. `tools/measure/box-overflow.js` is the probe.
-   - The three regressions failures above, the nba payroll past the cap first.
+     right edge (cfb 97px, nfl 97px, ncaab 126px, nba 162px). `tools/measure/box-overflow.js` is the probe, and
+     it fails on the published build, so it can carry the fix.
+   - The three regressions failures now on the known list, the nba payroll of 224.3 past 221.686 first: a cap
+     that is exceeded is what a tester reports as broken.
    - `test/migrate.js`, 60 of 2253 old college-football saves.
+   - The "He's" pronoun on a woman's name, which is Ian's call: the cheap fix re-records every golden in all seven.
+   - The narrow type slice, an hour: per-game tsconfig, node types, `@typedef` for the six shapes that have
+     bitten, and `test/` included in the check, which is where the shape bugs actually were.
 
 ### Superseded: reading the FIRST tier
 1. Read `$SP/tier-5175f04.log`. Known failures, all measured pre-existing: `cfb-portal.js` (1 of
