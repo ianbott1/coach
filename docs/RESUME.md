@@ -36,8 +36,9 @@ a design question for Ian and not a bug: a box score at 390px in football and ba
 drag. The lesson for the trap list: a rect past the viewport is not a measurement of clipping; ask whether
 anything above it scrolls.
 
-Running: the three failures re-run alone and one after another,
-`$SP/rerun138.log` (golden in short mlb, then fit.js, then polish.js). Previously: the fast tier on the engine-45 build, `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, started
+Running: the 28 phone shots, `DIST=dist/site OUT=dist/phone node tools/phone-shots.js`, log
+$SP/phone138.log. dist/phone was emptied first, so old shots cannot read as a pass; the run's LAST LINE is the
+verdict (`SHOTS 28 in <dir>`), not the file count. Previously: the fast tier on the engine-45 build, `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, started
 20:4x, about two hours, log /private/tmp/claude-501/s/085514742691/scratchpad/tier138.log. Nothing runs beside
 it. dist/ and dist/site/ were compared byte for byte first, so the tier reads the build I measured
 (cfb a5a546f, nfl 859d939, ncaab 9baf9d8, nba 950abf9, nhl ce0c8d7, epl c8b1a64, mlb 0d8b015).
@@ -58,7 +59,30 @@ load distortion of the kind that produced eight phantom timeouts last round. Six
 **The round's headline, measured by the tier and not only by my own targeted run: `cfb-portal.js` passes at 18s**,
 where it was one of round 137's five known failures. That is engine 45 doing what it was committed for.
 
-Next action, in order:
+Release prep for round 138, Ian's plan of 7 December (he asked for an overnight plan before bed and I told him
+the aim is to leave him one command at 8am). Steps as CLAUDE.md numbers them:
+  1. Site built: dist/site from the tested source. dist/ and dist/site/ are byte-identical and the tier rebuilt
+     dist/ itself byte-identically, so the site is the source the tier ran on. DONE.
+  2. `tools/parse-check.sh dist/site`: ok for all seven, index.html skipped (no inline script). version.json's
+     seven stamps all agree with the pages' own BUILD_IDs. DONE.
+  3. Fast tier: 153 of 159, every failure accounted for. DONE.
+  4. Engine proof 41 to 44: 28 of 28 identical. DONE.
+  5. Phone shots: RUNNING.
+  6. `cp dist/site/*.html dist/site/version.json .` NOT DONE.
+  7. Byte-compare root against dist/site and dist against dist/site. NOT DONE.
+  8. Smoke test the root build: `node tools/_stampcheck.js .`, `DIST=. node test/regressions.js`
+     (--max-old-space-size=8192 on this machine), `node test/confirm-taps.js .`. NOT DONE.
+  9. Notes and the release commit. The round entry is written and committed (eec8559); the release commit itself
+     is NOT DONE.
+  10. IAN'S, never mine: `git checkout main && git merge --ff-only round138 && git push origin main`.
+
+Then, for 8am: round 139 as a batch of six Tier 3 display items on a branch cut from round138 (team names in
+their colour; top performers naming the team; "Table" as soccer's word only; the poll's others receiving votes;
+"Bench" for "the rest of the fifteen"; the title page wording). All display, so one golden pass and one tier
+rather than six of each. Ian was asked to confirm the six and had not answered when he went to bed; proceed with
+them unless he says otherwise.
+
+Old next-action list, still true in substance:
 1. Read the tier log. Every failure gets checked against the list in round 137's ARCHITECTURE.md entry; anything
    not on that list is new and gets investigated before the round is called done. A browser test's failure gets
    re-run alone before it is believed.
