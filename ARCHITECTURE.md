@@ -1289,13 +1289,12 @@ unreachable from any live build, so nothing a tester is playing moved.
     another club. Soccer's first Scores card is the player's own game and the other six sports' is not, so the
     test asserted the own-game branch in one sport and the other-club branch in six. It now picks a card by its
     own key (`data-gamepage`, neither side the player's club) and fails if the screen draws none.
-  - **Open, found in the release's phone shots and not a regression: the mini-bar hides the field's own
-    scoreboard.** In hockey and baseball the fixed bar covers the top strip of the live field canvas, which is
-    exactly where the rink and the diamond draw their scoreboard chip. It is older than this round and round 140
-    made it smaller, not bigger, since the bar now waits until the real scoreboard has gone. Nothing in the tier
-    sees it: `test/phone-live.js` measures the bar against the `.wscore` it copies, and the chip is drawn on the
-    canvas rather than marked up. The rule that would close it is this round's own rule applied to the canvas:
-    while the field shows a score of its own, the bar is redundant.
+  - **Open, found in the release's phone shots and not a regression: the fixed bar covers the top of whatever the
+    app scrolls to.** Measured in round 141 and corrected there; the sentence first written here said round 140
+    had made it smaller, and that is wrong. Run against the 0ee9cff pages (round 138's release, the build this one
+    replaced) `tools/measure/shot-state.js` reads the same numbers as the new build, field top 15 in hockey and
+    baseball, 39 in soccer and basketball, bar bottom 33 in all four. Round 140 changed nothing here. The round
+    141 entry has the cause and the measurement.
   - **Released to the branch, rounds 139 and 140 together (the Highlights fix of 139 never reached the live pages,
     because 139's release step was never run).** Build stamps: cfb d44150f, nfl 40b26cd, ncaab 2c57125,
     nba 92e3d12, nhl 21c58bc, epl a6b8e57, mlb ca87582. Measured for the release: parse-check ok on all seven in

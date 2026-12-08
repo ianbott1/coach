@@ -1,30 +1,42 @@
 # Resume here
 
-Last updated: 8 December 2026, midday (rounds 139 and 140 released to the branch; the merge onto main is
-the only step left, and it is Ian's).
+Last updated: 8 December 2026, afternoon (rounds 139 and 140 are live on main; round 141 measuring).
 
 ## Running
 Nothing.
 
 ## Next action
-**Rounds 139 and 140 are live on main** (Ian's go-ahead, fast-forward 0ee9cff to edfe37d, pushed 8 December;
-Pages deploys within minutes). version.json on main: cfb d44150f, nfl 40b26cd, ncaab 2c57125, nba 92e3d12,
-nhl 21c58bc, epl a6b8e57, mlb ca87582.
+**Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement is done; the fix is
+not built yet, and the approach is with the advisor.
 
-What reaches players in this release: the prep card now shows the player's own record under the scouting
-report in all seven sports; baseball gained the split-report warning the other sports already had; the mini
-scoreboard no longer covers a score that is still on screen; the celebration banner lands on the field
-instead of over the text below it; and round 139's Highlights fix, which had never been released, is live.
+### What the measurement says
+`tools/measure/bar-cover.js` over all seven sports, every Highlights mode each sport's own Settings row
+offers, at ticks 3 and 10, reading only the app's OWN resting scroll (a fixed bar covers something at some
+manual offset in every sport, so a scroll position I pick decides nothing). 56 states:
 
-Nothing is in flight. Round 141 has not been planned with Ian. The first measured item for it is below.
+- **The call card is the bigger fault and it is in the default setting.** Soccer under `goals`, `key` and
+  `all` at tick 10 rests the card at top 0 with the bar's bottom at 33, so the bar covers the card's whole
+  first 33px. College basketball does the same under `full`. 4 states, worst 33px.
+- **The field:** hockey 11px in the default mode and 18px under `full`, baseball 18px under `full` only.
+  5 states, worst 18px. No DOM element sits inside the field, so what is hidden there is drawn on the canvas,
+  which is why nothing in the tier sees it.
+- **One cause for both:** the app scrolls with `block:"start"` (`src/core/99_app.js:177` brings a new call
+  card to the top), which lands the target at viewport top 0 while the fixed bar owns 0 to 33.
+- **Not a regression, and round 140 did not shrink it.** `tools/measure/shot-state.js` against the 0ee9cff
+  pages reads the same numbers as the new build: field top 15 hockey, 15 baseball, 39 soccer, 39 basketball,
+  bar bottom 33 in all four. The "round 140 made it smaller" sentence was wrong and is corrected in
+  ARCHITECTURE.md and here.
+- **Three of my own probes were wrong first.** Scrolling in my own 30px steps never reaches the scroll the app
+  itself sets, and two probes reported zero because of it; the third read the wrong tick, because phone-shots
+  writes `3-live` twice and the saved file is tick 10, not tick 3.
 
-### First item for round 141, measured in the release's phone shots
-The fixed mini-bar covers the top strip of the live field canvas in hockey and baseball, which is where the
-rink and the diamond draw their own scoreboard chip. Not a regression: it is older than round 140 and round
-140 made it smaller, since the bar now waits until the real scoreboard has gone. Nothing in the tier sees it,
-because `test/phone-live.js` measures the bar against the `.wscore` it copies and the chip is drawn on the
-canvas. The rule that would close it is round 140's own rule applied to the canvas: while the field shows a
-score of its own, the bar is redundant.
+### Left
+1. The advisor on the approach, with these numbers (a change of approach since the first plan: the rule is
+   not "hide the bar over the field" but "the app's own scroll should clear the bar").
+2. Build it, with the other items of the batch. No tier for one item (the 6 December rule): four to six
+   items, one rebuild, one test pass, one golden pass, one tier, one commit.
+3. A test that fails on the published build: one assertion added to `test/phone-live.js`, asserting the app's
+   own resting position rather than every scroll offset.
 
 ## Round 138: released to the branch, waiting on Ian
 Branch `round138`, release commit `389abc0`, commits through `0ee9cff`. Build stamps:
