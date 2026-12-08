@@ -4,36 +4,28 @@ Last updated: 8 December 2026, morning (round 139 closed: the calls measured, no
 display fix built and kept; round 140 planned).
 
 ## Running
-The fast tier on the round 140 build (`WORKERS=4 BROWSERS=2 node test/run-all.js --fast`), started about 08:25,
-log `/private/tmp/claude-501/s/085514742691/scratchpad/tier140.log`, about two hours. Nothing may run beside it.
-Round 139's baseline was ok 168 / fail 5: longrun --short, polish, boxscores, fb-full (the Clemson case) and
-gamepage-click, the last of which is fixed on this branch. Two new tests are in it: phone-live.js and
-prep-card.js. The fast tier on the round 139 build finished (ok 168, fail 5) and the two test edits after
-it were run alone and against the published build.
+The last three fast goldens on the final round 140 build (hockey, soccer, baseball). Nothing else.
 
 ## Next action
-**Round 138 is live.** Ian said "feel free to merge the things that are done", so `round138` went to main as a
-fast-forward, 0863056 to 0ee9cff, pushed at about 08:30 on 8 December; Pages deploys within minutes. version.json
-on main carries the stamps the tests ran against: cfb a5a546f, nfl 859d939, ncaab 9baf9d8, nba 950abf9,
-nhl ce0c8d7, epl c8b1a64, mlb 0d8b015.
+**Round 138 is live on main** (fast-forward 0863056 to 0ee9cff, pushed 08:30, Ian: "feel free to merge the things
+that are done"). version.json on main: cfb a5a546f, nfl 859d939, ncaab 9baf9d8, nba 950abf9, nhl ce0c8d7,
+epl c8b1a64, mlb 0d8b015.
 
-**Round 139 was NOT merged, on purpose.** Its release step was never run, so the pages at the repo root are still
-round 138's build: merging it would put the Highlights fix in the repository without it being live, which is the
-worst of both. Round 140 sits on top of round 139, so both go out together in one release once round 140's tier
-is read: build the site, copy to the root, stamps, phone shots, smoke, then the merge.
+**The round 140 tier is read: ok 171, fail 5.** Four are round 139's known list, each read rather than
+name-matched: `longrun.js --short`, `polish.js`, `boxscores.js`, and `fb-full.js` on the same football-coach
+Clemson case. The fifth was `prep-card.js`, failing only on its billing assertion, because the tier ran against
+the build that still had the line Ian asked me to take out; rebuilt without it, that test is MATCH 100 checks
+over seven sports, run alone. `gamepage-click.js`, round 139's extra failure, passes now.
+The tier therefore predates one change: the removal of a single line from the prep card. What covers that line
+is prep-card.js alone (MATCH) and the seven fast goldens on the final build.
 
-**The billing line is out, at Ian's word** (8 December: "I don't think that you should see what the biggest call
-is during the game, that's not realistic. You have to infer it"). The prep card no longer states how big the call
-is. What stays is the player's own record under the report, which is the material he infers from, and
-`test/prep-card.js` now FAILS if any line of that kind comes back. The source is edited; dist is not rebuilt yet
-because the tier is running against it.
-
-When the tier finishes, in order:
-1. Rebuild the seven (`python3 build.py site`), parse-check, and re-run `prep-card.js` alone: the build in the
-   tier still has the billing line, so that test's result in the tier log is stale by design.
-2. Compare the tier's failures against round 139's list (longrun --short, polish, boxscores, fb-full's Clemson
-   case). `gamepage-click.js` is fixed on this branch and should pass.
-3. Then the release procedure for 139 plus 140 together, up to but not including the merge, and tell Ian.
+Left, the release of 139 and 140 together, which is the only way the Highlights fix reaches the live pages:
+1. The seven fast goldens on the final build (four MATCH, three running).
+2. Old careers: engines 41 to 45 against the published build, field by field.
+3. Phone shots, `rm -f dist/phone/*.png` first, then read all 28 by eye.
+4. Copy dist/site to the root, byte-compare both ways, check the stamps.
+5. Smoke the root pages: build stamps, confirm-taps, regressions with a 5400s timeout and nothing beside it.
+6. Notes, then the merge, which Ian has said I may do.
 
 ## Round 138: released to the branch, waiting on Ian
 Branch `round138`, release commit `389abc0`, commits through `0ee9cff`. Build stamps:
