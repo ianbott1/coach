@@ -1,45 +1,32 @@
 # Resume here
 
-Last updated: 8 December 2026, 07:00 (round 139: the calls measured and no engine change; one display fix built,
-tiered and its tests settled). Nothing is running. Everything left waits on Ian.
+Last updated: 8 December 2026, morning (round 139 closed: the calls measured, no engine change, one
+display fix built and kept; round 140 planned).
 
 ## Running
 Nothing. The fast tier on the round 139 build finished (ok 168, fail 5) and the two test edits after
 it were run alone and against the published build.
 
 ## Next action
-Nothing proceeds without Ian. Three things wait on him, in the order I would put them:
+Ian kept the round 139 Highlights behaviour (8 December: "Keep it"), so the branch needs no change.
+`favW` went unanswered twice; I am proceeding on the recommendation on file, which is leave it alone,
+and will say so rather than treat it as approved.
 
-1. **A behaviour decision on the round 139 fix.** It reverses a round 136 rule of his for his own
-   games: pressing "Watch game highlights" on his own game's page now plays at the level he chose,
-   Full match or Text only included, instead of always the key moments. Another club's game is
-   unchanged, and nothing changes for goals, key or all. Round 136's list had said the button plays
-   the key moments whatever the setting; round 137 then settled the opposite rule for the same
-   button on Scores and in the digest ("your own game is untouched: you chose its level") and left
-   this one alone, so the two buttons disagreed until now. Keep it or revert it: reverting is the
-   one line at `src/core/99_app.js:4544`.
-2. **Round 139's `favW` question** (the report's accuracy). Recommendation on file: leave it alone;
-   the dose table is `docs/round139-calls/dose-table.txt`.
-3. **Round 138's merge**, which is his step alone.
-
-Done since the tier landed, so it needs no repeating:
-- `gamepage-click.js`'s tier failure was not a regression. It failed alone the same way, and the
-  probe says why: with Highlights set to Full it clicked whichever played card is first on Scores
-  and asserted the key moments, and that card is another club's game in six sports and Arsenal's
-  own game in soccer, which is the one sport that failed. Its claim is now scoped to another club's
-  game, picked by the card's own `data-gamepage` key and required to be found: MATCH 63 checks on
-  both the fixed and the published build.
-- `hl-setting.js` now covers Off as well as Full, over all seven sports: MATCH 89 checks on the
-  fixed build in 64s, MISMATCH 89 on the published build with all ten own-game cases failing there.
-- The Off case was measured before it was asserted: with Off set, your own game's replay runs as a
-  text replay (score and run-of-play line move, no visual box) and the replay's own Watch control
-  still reads goals,key,all,off* with Off pressed, so there is a way back up from inside it.
-- The handler branches on the stored `drives` rather than on the team, so a simmed own game was measured too:
-  it carries drives, comes back `other=false` and keeps Full in football, basketball and baseball. "Your own
-  game" is the right description either way.
-- `fb-full.js` was read, not name-matched: still round 138's football-coach Clemson case.
-- Test-only edits were not re-tiered: `node --check` both files, each run alone, each run against
-  the published build to see which groups fail there.
+Today's plan (round 140), as put to Ian on the morning of 8 December:
+1. His step first, because everything today stacks on it: `git checkout main && git merge --ff-only round138 && git push origin main`,
+   then the same for `round139`. Never mine.
+2. **The headline: make the prep call land.** Round 139 measured that the pre-kickoff scouting call is
+   the biggest decision of the night and that NOTHING on screen says so. The blocking check is now
+   done and it clears the way: the assistant's own option ("Wait and see: leave it to your
+   assistant") is `di` in every one of the 336 states, and following the report beats it by +1.4
+   (ncaab) to +10.6 (mlb) win-probability points a game, so a player who reads the report really does
+   add something the assistant does not. Built in core, switched on in ONE sport first (Ian's tier 7
+   wording), shown to him at midday, then rolled out to the other six. Constraints from CLAUDE.md:
+   the game never names the best plan, effects in words and never engine numbers, and the show must
+   not draw from the game's RNG, so acceptance is every golden field but `screens` matching in all
+   seven, with a `screens` re-record budgeted.
+3. **The five 390px faults** found by eye in round 138, as ONE batch sharing the day's single tier.
+4. One fast tier at the end, nothing beside it, then the notes and a branch for Ian.
 
 ## Round 138: released to the branch, waiting on Ian
 Branch `round138`, release commit `389abc0`, commits through `0ee9cff`. Build stamps:

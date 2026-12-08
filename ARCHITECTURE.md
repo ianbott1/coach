@@ -1314,7 +1314,9 @@ unreachable from any live build, so nothing a tester is playing moved.
     64s alone; all ten own-game cases (3 Full, 7 Off) fail on the published build, so the group really runs there.
     All seven fast goldens MATCH on the fixed build, as expected for a change inside a click handler and not in
     markup.
-  - **It reverses a round 136 rule for your own game, so the behaviour is Ian's call.** Round 136's list said the
+  - **Ian's answer, 8 December: keep it.** It reverses a round 136 rule of his for his own games, so it was put to
+    him in plain terms (what the button does now, on which screen, for which setting) and he kept it.
+  - **The reversal, for the record.** Round 136's list said the
     game page's "Watch game highlights" plays the key moments WHATEVER the setting, and `test/gamepage-click.js`
     was written to that rule. It failed in the fast tier on the fixed build, in soccer alone of the seven, and
     failed the same way re-run alone, so it was not the tier's load. The probe says why: the first played card on
