@@ -26,21 +26,29 @@ notes now live in $SP/note-cfb.txt and $SP/note-other.txt and reach node as `--n
 script uses background jobs with `wait` rather than xargs over `sh -c`. Rule: never inline prose in a quoted
 `sh -c` string.
 
-Also unproven and being re-measured: I told Ian the game page clips at 390px in four of the seven (cfb 97px,
-nfl 97px, ncaab 126px, nba 162px). The box tables already sit in `overflow-x:auto` wrappers
-(src/core/96_moments.js:209), and `html,body{overflow-x:clip}`, so an element past the viewport inside a
-scrolling wrapper is reachable by dragging and is NOT clipped. tools/measure/box-overflow.js now asks the DOM
-whether each overflow has a scrolling ancestor and reports clipped and scrollable separately. The CLIPPED
-verdict stands or falls on that run, which has not happened yet.
+Withdrawn, and it was my error: I told Ian the game page clips at 390px in four of the seven. It does not.
+box-overflow.js compared rects against the viewport, which cannot tell a cut-off element from one inside an
+`overflow-x:auto` wrapper, and the box tables sit in exactly such a wrapper (src/core/96_moments.js:209). The
+probe now asks the DOM whether each overflow has a scrolling ancestor: 0 clipped in all seven, and every
+overflow reachable by dragging (cfb 97px / 20 elements, nfl 97px / 29, ncaab 126px / 136, nba 162px / 147,
+hockey, soccer and baseball 0). No CSS change was made, because the run does not support one. What is left is
+a design question for Ian and not a bug: a box score at 390px in football and basketball needs a sideways
+drag. The lesson for the trap list: a rect past the viewport is not a measurement of clipping; ask whether
+anything above it scrolls.
 
-Running: tools/measure/box-overflow.js on dist/site, to settle whether anything on the game page is really
-clipped at 390px or merely scrollable.
+Running: the fast tier on the engine-45 build, `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, started
+20:4x, about two hours, log /private/tmp/claude-501/s/085514742691/scratchpad/tier138.log. Nothing runs beside
+it. dist/ and dist/site/ were compared byte for byte first, so the tier reads the build I measured
+(cfb a5a546f, nfl 859d939, ncaab 9baf9d8, nba 950abf9, nhl ce0c8d7, epl c8b1a64, mlb 0d8b015).
 
 Next action, in order:
-1. Read $SP/overflow-new.txt and say plainly whether anything is clipped. Fix only what the run shows, CSS only,
-   and withdraw the claim if the run does not support it.
-2. Fast tier on the engine-45 build, nothing beside it.
-3. ARCHITECTURE.md round entry, commit, push round138. Ian merges.
+1. Read the tier log. Every failure gets checked against the list in round 137's ARCHITECTURE.md entry; anything
+   not on that list is new and gets investigated before the round is called done. A browser test's failure gets
+   re-run alone before it is believed.
+2. ARCHITECTURE.md round entry for 138, commit, push round138. Ian merges; I never do.
+3. Ian still owes answers on two things that do not block: the "He's" pronoun on Leilani Barlow, and whether to
+   spend an hour on the narrow type slice (per-game tsconfig, node types, @typedef for six shapes, test/ in the
+   check). docs/ROUND137-TESTER-SUMMARY-DRAFT.md is written and unsent, his to send.
 
 
 The one file to read first when a session wakes up, restarts or is handed over. It says what is done, what is
