@@ -1324,6 +1324,10 @@ unreachable from any live build, so nothing a tester is playing moved.
     required to find one: MATCH 63 on both builds. What Ian gets that is new, then, is for his own games only:
     pressing Watch on his own game's page plays at the level he chose, Full match or Text only included, instead of
     always the key moments. Another club's game is unchanged. Reverting is the one line at `core 99_app:4544`.
+    The handler branches on the stored `drives`, not on the team, so "your own game" needed its own measurement:
+    a SIMMED own game carries drives too (`80_season.js:343`), and with Full set it comes back `other=false` and
+    `hlMode()=="full"` in football, basketball and baseball, so the description holds for a game you simmed as
+    well as one you played out.
   - **Round 138's smoke gap closed.** `DIST=. node test/regressions.js` had timed out at 1800s beside a measurement;
     alone with a 5400s timeout it reports MISMATCH 3 of 11183 checks, and the three are the three round 137 proved
     pre-existing. Nothing new. Never run a measurement beside a timed test: that is the same rule as not running a

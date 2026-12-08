@@ -34,6 +34,9 @@ Done since the tier landed, so it needs no repeating:
 - The Off case was measured before it was asserted: with Off set, your own game's replay runs as a
   text replay (score and run-of-play line move, no visual box) and the replay's own Watch control
   still reads goals,key,all,off* with Off pressed, so there is a way back up from inside it.
+- The handler branches on the stored `drives` rather than on the team, so a simmed own game was measured too:
+  it carries drives, comes back `other=false` and keeps Full in football, basketball and baseball. "Your own
+  game" is the right description either way.
 - `fb-full.js` was read, not name-matched: still round 138's football-coach Clemson case.
 - Test-only edits were not re-tiered: `node --check` both files, each run alone, each run against
   the published build to see which groups fail there.
