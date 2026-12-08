@@ -95,6 +95,18 @@ function showFlash(L,who){
     const d=document.createElement("div"); if(!d||!document.body||!document.body.appendChild)return;
     d.className="goalflash "+(mine?"mine":"theirs"); d.style.setProperty("--fc",teamInk(tm));
     d.innerHTML=`<span>${mine?esc(word)+"!":esc(tm)}</span>`;
+    /* round 140: over the pitch, not over the middle of the phone. The layer is position:fixed;inset:0, so it centres
+       on the VIEWPORT; at 390px the field sits in the top third and the word landed across the run of play below it
+       (round 138's phone read: nfl "DENVER SCORE!", nba's run banner, mlb "HOME RUN!"). Given a drawn field it takes
+       the field's own rect; with none on screen it stays full-screen as before. */
+    try{ let R=null;   /* the field the player is looking at: the biggest canvas on screen, which is the sport's own
+         field where it draws one (hockey's rink, football's drive chart) and the highlights pitch (#hlpitch) otherwise */
+      document.querySelectorAll("#app canvas").forEach(c=>{ const b=c.getBoundingClientRect();
+        if(b.height>80&&b.bottom>0&&b.top<window.innerHeight&&(!R||b.height*b.width>R.height*R.width))R=b });
+      if(!R){ const fb=document.getElementById("hlpitch"), b=fb&&fb.getBoundingClientRect&&fb.getBoundingClientRect();
+        if(b&&b.height>80&&b.bottom>0&&b.top<window.innerHeight)R=b }
+      if(R){ d.style.top=R.top+"px"; d.style.left=R.left+"px";
+        d.style.width=R.width+"px"; d.style.height=R.height+"px"; d.style.right="auto"; d.style.bottom="auto" } }catch(e){}
     document.body.appendChild(d); setTimeout(()=>{try{d.remove()}catch(e){}},1500);
   }catch(e){}
 }
