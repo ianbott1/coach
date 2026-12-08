@@ -272,6 +272,20 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   Then the first version of the screen group passed vacuously in all seven: written `!scr.hero||(...)`, with
   `flash` already cleared two lines above, so `scr.hero` was false everywhere and the group asserted nothing. That
   is the second time this round, so: walk to the case, print how far it had to walk, and require it.
+- Never inline prose in a quoted `sh -c` string. Round 138's full-golden re-record died silently because the note
+  text went inside `xargs -P 4 -I{} sh -c '... --note "..."'` and the notes contain apostrophes ("star's pull",
+  "cfb's upPaid45"), which closed the string: the shell died on a syntax error before node ran, nothing was
+  written, and the bounded waiter sat looking for a completion line that could never come. Put the note in a file
+  and pass `--note "$(cat file)"`, and parallelise with background jobs and `wait` rather than `sh -c`. The fast
+  re-record in the same hour worked only because it called node directly in a loop.
+- A rect past the viewport is not a measurement of clipping. `tools/measure/box-overflow.js` compared element
+  rects against `clientWidth` and reported four of the seven games clipping the game page at 390px, which I told
+  Ian; the figures were real and the conclusion was wrong. The box tables sit in an `overflow-x:auto` wrapper
+  (`src/core/96_moments.js:209`) under `html,body{overflow-x:clip}`, so their content runs past the viewport and
+  is reachable by dragging. Ask whether an overflowing element has an ancestor whose computed `overflow-x` is
+  auto or scroll AND whose `scrollWidth-clientWidth>1`; the corrected probe reports 0 clipped in all seven. This
+  is the same shape as the `elementFromPoint` note above: the honest probe is the one that cannot see off-screen,
+  and the rect probe is the one that lies confidently.
 - Do not run a probe, a golden or anything else beside a tier. A tier at four workers and two browsers is already at
   Ian's cap, and the measurement probes I ran next to one made "pro basketball: the win chance follows the score in
   overtime" fail in it; alone on the same build it MATCHes over 900 samples. The tier is cheap to wait for and a

@@ -1182,6 +1182,65 @@ unreachable from any live build, so nothing a tester is playing moved.
   - Step 10 is Ian's: `git checkout main && git merge --ff-only e43-ledger-ui && git push origin main`. Live once
     Pages deploys.
 
+- **Round 138, the engine 45 bump (7 December, branch `round138`).** One change in `src/core/20_engine.js:18`,
+  `ENGINE_NOW` 44 to 45, which switches on the market rule committed and deliberately held in round 137 (`2099048`:
+  gated on `ENGINE_V>=45`, the career's own engine, so nothing reached a live build until this bump). The rule:
+  a paid star's pull to a bigger program counts half instead of a third, core `92_market` `pxUpPaid`, with
+  college football's `upPaid45` at 0.50 (`src/leagues/cfb/26_offseason.js:359`, Ian's chosen value) and the core
+  default `null`, so the other six leagues play exactly as on 44. Stamps cfb a5a546f, nfl 859d939, ncaab 9baf9d8,
+  nba 950abf9, nhl ce0c8d7, epl c8b1a64, mlb 0d8b015.
+  - **What the bump bought, measured.** `cfb-portal.js`: Group of Six all-conference movement 47.2% FAIL to 59.7%
+    MATCH over 10053 checks, against the real 70.5% and a 50-85% band. Power Four unmoved at 22.1%, inside its
+    10-40 band. The tier says the same thing independently: `cfb-portal.js` is **ok at 18s**, where it was one of
+    round 137's five known pre-existing failures.
+  - **Old careers, proved rather than asserted.** Engines 41 to 44, 28 of 28 fingerprints IDENTICAL against the
+    published build. The new build forced to `ENGINE_NOW=44` is byte-identical to the released build at 44.
+    `tools/_engmarket.js` MATCH: a career already under way sees its next winter unchanged and the winter after it
+    different, which is the engine rule working as this file describes it, so a tester keeping an engine-44 career
+    is not disturbed mid-season.
+  - **Change attribution, field by field.** Hockey and soccer move `universe` alone (universe carries `engV`, so
+    that is the engine stamp and not behaviour); 37 of 41 per-field hashes identical in hockey. College football
+    moves 99 of 141, which is the rule doing its work: different men on different rosters, so games, post, rec,
+    poll, heis, champion and history all follow, and `screens` carries the new offseason sentence.
+  - **Goldens: seven fast and seven full re-recorded, and the staleness check passes in all seven**, 70 per-field
+    hashes, each full record's first season equal to its fast record's only season. Worth noting because round 137
+    had six of the seven stale at exactly this point and that is what turned 46 "moved" seasons into six stale
+    records catching up.
+  - **The fast tier: 153 of 159, 4330s.** The wall time matters: round 137's clean tier was 4289s, so this run was
+    not under the load that manufactured eight phantom timeouts last round. The tier builds the games itself
+    (`test/run-all.js:116`) and its rebuild came out byte-identical to the build every other measurement this round
+    was taken on, which is a free reproducibility check. Four failures are the known pre-existing ones, each mapped
+    to its file from `test/run-all.js` rather than matched by name: `longrun.js --short` (1 band out), `polish.js`
+    (1 check), `fb-full.js` (the Clemson case, while Alabama, Denver and Seattle pass in the same run) and
+    `boxscores.js` (2 of 51). The other two were load and not faults, re-run alone one after another:
+    - `golden in short mlb` was a **TIMEOUT** on its default 600s budget, not a MISMATCH. Alone it is
+      MATCH `15e682fd6f2e74b3` in about 170s, against round 137's recorded 153 to 158s.
+    - `fit.js` MISMATCHed in the tier and MATCHes alone in all seven at every viewport (1280x800, 1366x650,
+      1280x680, 1440x900, 1920x1080, iPhone 13; 38 looks each). This is the `hk-ot` pattern in a new test: a
+      browser test starved of a slot reports a false assertion failure, not a slow one.
+    - `polish.js`'s single failing check was read rather than assumed to be the known one: `ncaab: no one with 10+
+      games is without a rebound` (UMass Lowell Caleb Sakamoto, slot 12, 17 games, 2.0 ppg, 0 rebounds). That is
+      round 137's documented college-basketball backup centre, so it is the same failure and not a new one.
+  - **A claim of mine withdrawn, and it was wrong rather than imprecise.** I told Ian the game page clips at 390px
+    in four of the seven, with figures (cfb 97px, nfl 97px, ncaab 126px, nba 162px). It does not clip anywhere.
+    `tools/measure/box-overflow.js` compared element rects against the viewport, which cannot tell a cut-off
+    element from one inside an `overflow-x:auto` wrapper, and the box tables sit in exactly such a wrapper
+    (`src/core/96_moments.js:209`) under `html,body{overflow-x:clip}`. The probe now asks the DOM whether each
+    overflow has a scrolling ancestor that really scrolls: **0 clipped in all seven**, every overflow reachable by
+    dragging (cfb 20 elements, nfl 29, ncaab 136, nba 147; hockey, soccer and baseball overflow nothing at all).
+    No CSS was changed, because the run does not support a change. What is left is a design question for Ian and
+    not a defect: a box score at 390px in football and basketball needs a sideways drag to read its right-hand
+    columns.
+  - **Two traps this round, both mine.** First: the seven full goldens' re-record died silently because the script
+    passed the note text inside a single-quoted `sh -c '...'` string and the notes contain apostrophes ("star's
+    pull", "cfb's upPaid45"), which closed the string. The shell died on a syntax error before node ran, and the
+    waiter sat looking for a completion line that could never come. No golden was corrupted. Notes go in files and
+    reach node as `--note "$(cat file)"` now, with background jobs and `wait` instead of `xargs` over `sh -c`:
+    never inline prose in a quoted `sh -c` string. Second, and the more expensive habit: a rect past the viewport
+    is not a measurement of clipping. Ask whether anything above it scrolls, the way `elementFromPoint` answers by
+    accident and a rect-intersection probe does not.
+
+
 - Tier 1, call cards over the controls at 390px (Grokbot, round 18: "Call cards land on top of the speed and
   Highlights controls, and the misclick is graded as a real call"). Two separate faults under one report, and the
   first thing measured was that the headline is not literally true: liveCallView in all five screen files renders no
