@@ -3,7 +3,12 @@
 Last updated: 8 December 2026, afternoon (rounds 139 and 140 are live on main; round 141 measuring).
 
 ## Running
-Nothing.
+The fast tier on the round 141 build (Ian: "Ship it alone"):
+`WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, about two hours, log
+/private/tmp/claude-501/s/085514742691/scratchpad/tier141.log. NOTHING runs beside it.
+Known failures to expect are round 139's four (`longrun.js --short`, `polish.js`, `boxscores.js`,
+`fb-full.js` on the football-coach Clemson case), all of which the published build fails too. Anything else
+is new and gets investigated before the release.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement is done; the fix is
@@ -71,6 +76,18 @@ Three probes of mine had to be thrown away first, all the same mistake in differ
 never constructed reads exactly like a pass. 900 advances inside one `evaluate` never finish a season; 500
 with waits do not either, because the year only moves when the offseason is COMMITTED (`openOffseason` then
 `commitOffseason`, which is what `test/golden.js` does and what I should have read first).
+
+### Releasing round 141 alone (Ian's call, "Ship it alone")
+The one item is the mini-bar fix. Steps, in the order CLAUDE.md sets:
+1. Build the site from the tested source: DONE, and the build is current with `src/` (checked by mtime).
+2. Parse-check every page: DONE, ok on all seven.
+3. The fast tier: RUNNING.
+4. Old careers, engines 41 to 45 against the published build, field by field.
+5. Phone shots, `rm -f dist/phone/*.png` first, then read all 28 by eye.
+6. Copy dist/site to the root, byte-compare both ways, check the stamps against version.json.
+7. Smoke the root pages: `_stampcheck.js .`, `confirm-taps.js .`, `DIST=. regressions.js` with
+   --max-old-space-size=8192, a 5400s timeout and nothing beside it.
+8. Notes, commit, push the branch. The merge onto main is Ian's.
 
 ### Where round 141 stands
 The mini-bar fix is built, measured, committed and pushed (b7450b0), and it is the only item in the round.
