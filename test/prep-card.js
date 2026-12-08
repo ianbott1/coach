@@ -1,9 +1,11 @@
 /* Round 140: the pre-kickoff scouting call, billed for what round 139 measured it to be, and the player's own
    record under it. Round 139 priced this one call at 6.5 to 15.6 win-probability points in the seven sports
    against 0 to 6.6 for every other kind, and following the report beats leaving it to your assistant by +1.4
-   (college basketball) to +10.6 (baseball) points a game; nothing on screen said any of it. The card now carries
-   a billing line (.pbill) and, from the third graded prep of a season, the player's record under each of the
-   three things he can do with the report (.prec).
+   (college basketball) to +10.6 (baseball) points a game; nothing on screen said any of it. The card now carries,
+   from the third graded prep of a season, the player's record under each of the three things he can do with
+   the report (.prec), and nothing at all that states how big the call is: Ian, 8 December, "I don't think that
+   you should see what the biggest call is during the game, that's not realistic. You have to infer it." So a
+   line of that kind (.pbill) is a failure here, and the record is the material the coach infers from.
    The record is checked WITHOUT asking the game what it thinks: this test takes the same option every time, the
    one labelled "wait and see / leave it to your assistant", counts the results itself, and reads the sentence off
    the screen. A split report has no favourite to follow, so the card says so and neither side counts it; the test
@@ -41,7 +43,7 @@ const ok=(c,m)=>{checks++; if(!c){bad++; console.log('  FAIL '+m)}};
       });
       if(st.done)break;
       if(st.prep){
-        preps++; if(!st.bill)billMissing++;
+        preps++; if(st.bill)billMissing++;   /* Ian, 8 December: no line on the card may state the call's importance ("that's not realistic. You have to infer it"), so a billing line here is now a failure, not a pass */
         /* the card shows the record BEFORE tonight, so it is checked against what this test had done before
            tonight: a first run of this test compared it with the whole season and was off by one everywhere */
         if(counted>=3){ recShown++;
@@ -62,7 +64,7 @@ const ok=(c,m)=>{checks++; if(!c){bad++; console.log('  FAIL '+m)}};
   }
   if(!preps){ ok(false,`${f}: no prep call was ever asked, so nothing here ran`); await ctx.close(); continue }
   reached++;
-  ok(billMissing===0,`${f}: ${billMissing} of ${preps} prep cards drew no billing line (.pbill)`);
+  ok(billMissing===0,`${f}: ${billMissing} of ${preps} prep cards told the player how big the call is (.pbill), which he has to infer`);
   ok(noWait===0,`${f}: ${noWait} of ${preps} prep cards offered no "leave it to your assistant" option`);
   ok(counted>=4,`${f}: only ${counted} countable prep games in 8 advances, so the record was checked at most once`);
   ok(!errs.length,`${f}: page errors: ${errs[0]}`);

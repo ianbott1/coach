@@ -12,32 +12,28 @@ prep-card.js. The fast tier on the round 139 build finished (ok 168, fail 5) and
 it were run alone and against the published build.
 
 ## Next action
-Round 140 is building on branch `round140` (off `round139`). Ian's two merges are still his and still first:
-`git checkout main && git merge --ff-only round138 && git push origin main`, then `round139`.
+**Round 138 is live.** Ian said "feel free to merge the things that are done", so `round138` went to main as a
+fast-forward, 0863056 to 0ee9cff, pushed at about 08:30 on 8 December; Pages deploys within minutes. version.json
+on main carries the stamps the tests ran against: cfb a5a546f, nfl 859d939, ncaab 9baf9d8, nba 950abf9,
+nhl ce0c8d7, epl c8b1a64, mlb 0d8b015.
 
-Done this morning, each measured:
-1. **The prep call is billed and the player sees his own record under it**, all seven sports. Every prep card
-   carries one line saying this is the night's biggest call, which round 139 measured per sport (prep 11.4 nfl,
-   10.7 cfb, 15.6 mlb, 9.0 nhl, 8.7 nba, 7.9 epl, 6.5 ncaab win-probability points a call, against a
-   best-of-the-rest of 6.6, 6.6, 6.6, 3.7, 3.3, 3.5, 2.7). From the third graded prep of a season the card also
-   shows his record under each of the three things he can do with the report: followed it, gone another way, left
-   it to his assistant. No engine numbers on screen, and the game still never names the best plan.
-   `test/prep-card.js` takes the assistant option every time, counts the results itself and reads the sentence off
-   the card: MATCH 100 checks over seven sports, MISMATCH 98 on the published build.
-2. **Baseball's prep card never warned you about a split report**, though the other four sports' cards have since
-   round 39 (Muse's complaint). Found by the test above being off by one in baseball alone: a 2-2-2 report that
-   the engine excluded and the card did not mention. `splitNote` added there.
-3. **The phone's live screen**: the mini scoreboard no longer slices the scoreboard it copies, and the
-   celebration banner is drawn over the field instead of across the run of play. `test/phone-live.js` fails on the
-   published build.
-4. Three of round 138's five phone faults were misreadings of screenshots, not faults: soccer's "empty NEEDS A
-   DECISION box" is a 244-character card at the fold; the box columns were already known to be draggable; and the
-   section labels are not flush to the edge (`.grouphead` has 16px of padding, which puts its text exactly where
-   the cards under it start, measured in all seven). Three of five found by eye were wrong. A viewport screenshot
-   cannot tell a card at the fold from a clipped one, and cannot see padding at all.
+**Round 139 was NOT merged, on purpose.** Its release step was never run, so the pages at the repo root are still
+round 138's build: merging it would put the Highlights fix in the repository without it being live, which is the
+worst of both. Round 140 sits on top of round 139, so both go out together in one release once round 140's tier
+is read: build the site, copy to the root, stamps, phone shots, smoke, then the merge.
 
-Left today: the postgame leading with the prep call, then one fast tier with nothing beside
-it, then the notes and the branch for Ian.
+**The billing line is out, at Ian's word** (8 December: "I don't think that you should see what the biggest call
+is during the game, that's not realistic. You have to infer it"). The prep card no longer states how big the call
+is. What stays is the player's own record under the report, which is the material he infers from, and
+`test/prep-card.js` now FAILS if any line of that kind comes back. The source is edited; dist is not rebuilt yet
+because the tier is running against it.
+
+When the tier finishes, in order:
+1. Rebuild the seven (`python3 build.py site`), parse-check, and re-run `prep-card.js` alone: the build in the
+   tier still has the billing line, so that test's result in the tier log is stale by design.
+2. Compare the tier's failures against round 139's list (longrun --short, polish, boxscores, fb-full's Clemson
+   case). `gamepage-click.js` is fixed on this branch and should pass.
+3. Then the release procedure for 139 plus 140 together, up to but not including the merge, and tell Ian.
 
 ## Round 138: released to the branch, waiting on Ian
 Branch `round138`, release commit `389abc0`, commits through `0ee9cff`. Build stamps:
