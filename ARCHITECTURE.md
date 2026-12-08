@@ -1240,6 +1240,75 @@ unreachable from any live build, so nothing a tester is playing moved.
     is not a measurement of clipping. Ask whether anything above it scrolls, the way `elementFromPoint` answers by
     accident and a rect-intersection probe does not.
 
+- **Round 141, the fixed bar off the live field and off the call card (8 December, branch `round141`). No engine
+  change.** One CSS rule and one condition in `miniBarShow`, closing the open phone finding round 140's release
+  left behind. Ian: "Yes, start it", then "Ship it alone" when the four other triage picks turned out not to
+  reproduce.
+  - **The fault, measured before anything was built.** `tools/measure/bar-cover.js` reads all seven sports, every
+    Highlights mode each sport's own Settings row offers, at ticks 3 and 10, and it reads only the app's OWN
+    resting scroll: a fixed bar covers something at some manual offset in every sport, so a scroll position I
+    pick decides nothing. 56 states. The call card is the bigger fault and it is in the default setting: soccer
+    under `goals`, `key` and `all` at tick 10 rests the card at top 0 with the bar's bottom at 33, so the bar
+    covers its whole first 33px, the line that says "Your call"; college basketball does the same under `full`.
+    The field: hockey 11px in the default mode and 18px under `full`, baseball 18px under `full`. One cause for
+    both: the app scrolls with `block:"start"` (`src/core/99_app.js:177`), which lands the target at viewport 0
+    while the fixed bar owns 0 to 33. Nothing in the tier could see the field half of it, because no DOM element
+    sits inside the field and what is hidden there is drawn on the canvas.
+  - **Not a regression, and round 140 did not shrink it.** `tools/measure/shot-state.js` against the 0ee9cff
+    pages reads the same numbers as the new build. The sentence in round 140's entry saying otherwise was wrong
+    and is corrected there.
+  - **The fix is two parts, because the first alone did not do it.** (1) `.callbox,.wtop{scroll-margin-top:40px}`
+    in `src/_head.html`, unconditional: at the moment the scroll runs the bar is still off, so reading its height
+    gives 0, and the first version, written as `calc(var(--barh,0px) + 6px)`, moved the overlap by 6px and left
+    both faults standing. It was also reading the wrong variable: `--barh` already exists and is the BOTTOM
+    action bar's height, set by `fitBar()` at `99_app.js:4297`. (2) In `miniBarShow`, the bar is suppressed in
+    exactly the states where it would cover the live field, which is what Full match left broken: there the field
+    is tall enough to rest under the bar with no scroll at all, 18px over the rink and 21px over pro football's.
+    The bar exists to replace a score that has scrolled away, so where the field it would cover is on screen it
+    is replacing nothing. Only the overlapping states change.
+  - **Measured after.** `tools/measure/bar-scrolls.js` hooks the app's own `scrollIntoView`, `scrollTo` and
+    `scrollBy` and reads seven whole games in the default mode, 146 readings: the bar covered the field at 5 and
+    the call card at 6 before, 0 and 1 after, and "Your call" is hidden in no sport. `test/phone-live.js` gained
+    a third group that reads the app's own resting positions rather than offsets a test picks: MATCH 26 checks on
+    the fix, MISMATCH with 7 failures on the published build, so the group fails on the build it exists to fail.
+    All seven fast goldens MATCH, as a CSS rule plus a class toggle on an element that lives outside `#app`
+    should, checked rather than assumed.
+  - **Four more triage picks, measured, none reproduces** (Ian: "you pick four"). Attribute arrows running into
+    the number: `tools/measure/attr-arrow.js` walks a full season AND commits the summer, the only state where an
+    attribute has moved, and 29 of 29 moved attributes draw a 15px value and an 11px coloured delta with a 5px
+    gap; the "19&#9650;1" my first probe flagged is an artefact of stripping the markup. "The rest of X" wording:
+    no sport's team screens contain the phrase. Empty postseason "No game today" rows: 0 in all seven. Two win
+    targets on one page: none. The last three were read on a fresh career, which is weaker than the first got, so
+    they are recorded in `docs/FEEDBACK-2026-12-04.md` and NOT marked closed.
+  - **Three probes had to be thrown away first, all the same mistake in different clothes: a state that was never
+    constructed reads exactly like a pass.** Two scrolled in my own 30px steps, which never reach the scroll the
+    app itself sets. One read tick 3 when `phone-shots.js` writes `3-live` twice and the saved file is tick 10.
+    And the per-tick readings in `bar-scrolls.js` silently never fired, because `addInitScript` runs the hook
+    inside a wrapper, so a bare `function __snap(){}` is not global and the try/catch ate the error:
+    `window.__snap=__snap` is in the file with that note on it. Add to the list: 900 `doAdvance()` inside one
+    `evaluate` never finishes a season, and 500 with waits do not either, because the YEAR only moves when the
+    offseason is COMMITTED (`openOffseason` then `commitOffseason`, which is what `test/golden.js` does).
+  - **Released to the branch.** Build stamps: cfb ef11c90, nfl ffafcff, ncaab 37c273b, nba 403c01e, nhl 4041cde,
+    epl 6b70dad, mlb 771da3f. Measured for the release: `build.py site` then `tools/parse-check.sh dist/site` ok
+    for all seven; the fast tier 158 of 162 passed, 4520s, and its four failures are round 139's known list, each
+    reread check by check rather than matched by name (`longrun.js --short` soccer scoring late/early 0.943
+    against a 0.95-1.05 band, `polish.js` the 16 college bench men with 10+ games and no rebound, `boxscores.js`
+    the college three-point leader at 3.2 against a band starting at 3.2 and soccer's deputy keeper at 0 starts,
+    `fb-full.js` the Clemson case while Alabama, Denver and Seattle pass in the same run); old careers, engines 41
+    to 45 over seven games, 35 of 35 fingerprints IDENTICAL to the published build field by field, `universe`
+    included, which has differed in five sports since round 136 and matches here because nothing the walk draws
+    moved; phone shots SHOTS 28, 0 MISSING, all 28 read by eye; the root copied and `cmp` silent in both
+    directions, version.json agreeing with every page's BUILD_ID; `_stampcheck.js` MATCH; `confirm-taps.js .`
+    MATCH 195; `DIST=. test/regressions.js` MISMATCH 3 of 11183, and the three FAIL lines are word for word and
+    number for number the three round 137 proved pre-existing. Nothing new anywhere.
+  - **One release-time check worth keeping.** Soccer's team page starts its "NEEDS A DECISION" card exactly at
+    the fixed bottom bar's top edge, 146px of it under the bar at rest, which in a phone shot reads like a
+    clipped card. `tools/measure/decision-card.js` reads it against the bar on both builds and then scrolls: the
+    page scrolls 2849px, the card clears the bar entirely, and the published pages give the same numbers to the
+    pixel. The fold, not a fault.
+  - **Step 10 is Ian's**: `git checkout main && git merge --ff-only round141 && git push origin main`. Live once
+    Pages deploys.
+
 - **Round 140, the prep call made legible, and the phone's live screen (8 December, branch `round140`). No engine
   change.** Round 139 measured and built nothing; Ian said so plainly ("it sounds like you basically wasted the
   whole night"), and he was right. This round spends that measurement.
@@ -1289,8 +1358,8 @@ unreachable from any live build, so nothing a tester is playing moved.
     another club. Soccer's first Scores card is the player's own game and the other six sports' is not, so the
     test asserted the own-game branch in one sport and the other-club branch in six. It now picks a card by its
     own key (`data-gamepage`, neither side the player's club) and fails if the screen draws none.
-  - **Open, found in the release's phone shots and not a regression: the fixed bar covers the top of whatever the
-    app scrolls to.** Measured in round 141 and corrected there; the sentence first written here said round 140
+  - **CLOSED in round 141. Found in the release's phone shots and not a regression: the fixed bar covers the top
+    of whatever the app scrolls to.** Measured in round 141 and corrected there; the sentence first written here said round 140
     had made it smaller, and that is wrong. Run against the 0ee9cff pages (round 138's release, the build this one
     replaced) `tools/measure/shot-state.js` reads the same numbers as the new build, field top 15 in hockey and
     baseball, 39 in soccer and basketball, bar bottom 33 in all four. Round 140 changed nothing here. The round
