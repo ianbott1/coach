@@ -1,5 +1,48 @@
 # Resume here
 
+## Round 138, engine 45 bump (branch round138, latest commit 1c348d4)
+
+Done and measured:
+- ENGINE_NOW 44 to 45 in src/core/20_engine.js:18 with the round-138 comment segment. Rebuilt all seven.
+- cfb-portal: Group of Six all-conference movement 47.2% FAIL to 59.7% MATCH over 10053 checks against the real
+  70.5% and the 50-85% band. Power Four 22.6% to 22.1%, inside its 10-40 band.
+- Old careers: engines 41 to 44 fingerprints 28 of 28 IDENTICAL against the published build. The new build forced
+  to ENGINE_NOW=44 is byte-identical to the released build at 44. tools/_engmarket.js MATCH: a career already
+  under way sees the next winter unchanged and the winter after it different, so a tester keeping an engine-44
+  career is not disturbed mid-season.
+- Change attribution, field by field: hockey and soccer move `universe` alone (universe carries engV); college
+  football moves 99 of 141 per-field hashes, which is the rule doing its work.
+- Seven FULL goldens re-recorded on the engine-45 build, 7 ok and 0 FAIL, and the staleness check passes in all
+  seven: each full record's first season matches its fast record's only season field for field, 70 per-field
+  hashes compared. Round 137 had six of the seven stale at this point, so this is the pair being sound rather
+  than a formality.
+- Seven fast goldens re-recorded on the engine-45 build. Two of them (nfl, ncaab) are already in 1c348d4, which
+  landed between the two waves of that run; the other five are staged. All seven carry the engine-45 note.
+
+My own mistake, written down so it is not repeated: the FIRST attempt at the seven full goldens died silently.
+The script passed the note text inside a single-quoted `sh -c '...'` string and the notes contain apostrophes
+("star's pull", "cfb's upPaid45"), which closed the string. No golden was corrupted; nothing was written. The
+notes now live in $SP/note-cfb.txt and $SP/note-other.txt and reach node as `--note "$(cat file)"`, and the
+script uses background jobs with `wait` rather than xargs over `sh -c`. Rule: never inline prose in a quoted
+`sh -c` string.
+
+Also unproven and being re-measured: I told Ian the game page clips at 390px in four of the seven (cfb 97px,
+nfl 97px, ncaab 126px, nba 162px). The box tables already sit in `overflow-x:auto` wrappers
+(src/core/96_moments.js:209), and `html,body{overflow-x:clip}`, so an element past the viewport inside a
+scrolling wrapper is reachable by dragging and is NOT clipped. tools/measure/box-overflow.js now asks the DOM
+whether each overflow has a scrolling ancestor and reports clipped and scrollable separately. The CLIPPED
+verdict stands or falls on that run, which has not happened yet.
+
+Running: tools/measure/box-overflow.js on dist/site, to settle whether anything on the game page is really
+clipped at 390px or merely scrollable.
+
+Next action, in order:
+1. Read $SP/overflow-new.txt and say plainly whether anything is clipped. Fix only what the run shows, CSS only,
+   and withdraw the claim if the run does not support it.
+2. Fast tier on the engine-45 build, nothing beside it.
+3. ARCHITECTURE.md round entry, commit, push round138. Ian merges.
+
+
 The one file to read first when a session wakes up, restarts or is handed over. It says what is done, what is
 running and what the next action is, in that order. Written after each piece, not at the end of the night.
 

@@ -1,5 +1,5 @@
 {
- "fp": "06342dc626b53117",
+ "fp": "1f4dd1c4faf1dbe3",
  "log": [
   {
    "fp": "4b280136fbac3641",
@@ -300,6 +300,11 @@
    "fp": "06342dc626b53117",
    "from": "e023c4b8ae04a8ba",
    "note": "round 137 second batch: the offseason's jump bar (every grouphead gets an id and a pill) and the Next drive and Skip key hints. Display only: the screens field alone moved in all seven, and with the bar, the ids and the hints normalised out, the whole fast walk is byte-identical to a build of 4de3edb."
+  },
+  {
+   "fp": "1f4dd1c4faf1dbe3",
+   "from": "06342dc626b53117",
+   "note": "engine 45: the save records engV 45 and nothing else moves. Measured field by field on hockey and soccer: 37 of 41 per-field hashes identical, the 4 that moved all universe, which carries engV. games, post, champion, rec, poll, heis, history, screens and year untouched. This sport's upPaid45 is null, so the market plays exactly as on 44."
   }
  ],
  "result": {
@@ -313,7 +318,7 @@
     "poll": "b29d73a01235ee21",
     "heis": "518d1b18f940a574",
     "history": "60e1b716d1343705",
-    "universe": "f509f9ab6bd99ac9",
+    "universe": "a787a1c0198a6cd9",
     "screens": "133cc910921424f9"
    }
   ]

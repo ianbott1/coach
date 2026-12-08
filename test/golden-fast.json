@@ -1,5 +1,5 @@
 {
- "fp": "ea4da851148ad158",
+ "fp": "a019da2d15dc688b",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -305,6 +305,11 @@
    "fp": "ea4da851148ad158",
    "from": "a749fa644a7072e7",
    "note": "round 137 second batch: the offseason's jump bar (every grouphead gets an id and a pill) and the Next drive and Skip key hints. Display only: the screens field alone moved in all seven, and with the bar, the ids and the hints normalised out, the whole fast walk is byte-identical to a build of 4de3edb."
+  },
+  {
+   "fp": "a019da2d15dc688b",
+   "from": "ea4da851148ad158",
+   "note": "engine 45: a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, cfb's upPaid45 0.50, Ian's chosen value). Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and the 50-85% band; cfb-portal MATCH 10053 checks, Power Four unmoved at 22.1% inside 10-40. Different men on different rosters, so games, post, rec, poll, heis, champion and history follow, and screens carries the new offseason sentence."
   }
  ],
  "result": {
@@ -317,9 +322,9 @@
     "rec": "a5ea692eea29de9a",
     "poll": "230fb67eb133f3c4",
     "heis": "730b5a62dc96c65a",
-    "history": "a1d46fd4f4020c9d",
-    "universe": "7b49601d19fb48c4",
-    "screens": "a81bfafd67752ad3"
+    "history": "a02c7763708f73fc",
+    "universe": "985671944c704e5c",
+    "screens": "811e89ea21cf371a"
    }
   ]
  }

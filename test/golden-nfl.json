@@ -1,5 +1,5 @@
 {
- "fp": "4124289791b845b5",
+ "fp": "8dc6da3b165d4cf8",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -840,6 +840,11 @@
    "fp": "4124289791b845b5",
    "from": "3f089914e8758a6d",
    "note": "round 137 second batch: the offseason's jump bar (every grouphead gets an id and a pill) and the Next drive and Skip key hints. Display only: the screens field alone moved in all seven, and with the bar, the ids and the hints normalised out, the whole fast walk is byte-identical to a build of 4de3edb."
+  },
+  {
+   "fp": "8dc6da3b165d4cf8",
+   "from": "4124289791b845b5",
+   "note": "engine 45: the save records engV 45 and nothing else moves. Measured field by field on hockey and soccer: 37 of 41 per-field hashes identical, the 4 that moved all universe, which carries engV. games, post, champion, rec, poll, heis, history, screens and year untouched. This sport's upPaid45 is null, so the market plays exactly as on 44."
   }
  ],
  "result": {
@@ -853,7 +858,7 @@
     "poll": "ba9e3899b85863f9",
     "heis": "062af502c87fd1fb",
     "history": "5b8a0dfcd1f48076",
-    "universe": "6ee713ec543aca58",
+    "universe": "32d0708e5861e6d1",
     "screens": "874cf4c18b8cbf04"
    },
    {
@@ -865,7 +870,7 @@
     "poll": "6164c87123a3d7ce",
     "heis": "4b68b067b32bd15a",
     "history": "0f1c46576c70ab94",
-    "universe": "37e6e950cea0988c",
+    "universe": "7adffa3efb1f6e0b",
     "screens": "c559446c0f8c1dc6"
    },
    {
@@ -877,7 +882,7 @@
     "poll": "912269bba1245470",
     "heis": "637e14adb6e913d4",
     "history": "5be2d14c1c1a0529",
-    "universe": "18ee9e9f03753941",
+    "universe": "8f3acf85894bb8a7",
     "screens": "ec24b4300df35ef1"
    },
    {
@@ -889,7 +894,7 @@
     "poll": "216d82e64704547a",
     "heis": "f78ba1031a8730f9",
     "history": "7d526f2939320129",
-    "universe": "d3b9f764cca69a24",
+    "universe": "ca885151d9f5d389",
     "screens": "c2d9d022e4ce4391"
    }
   ],
@@ -903,7 +908,7 @@
     "poll": "dad329ec41ab0181",
     "heis": "eb6e2a04db4695d4",
     "history": "5236603b8f5e0d8c",
-    "universe": "82feb599423eee30",
+    "universe": "57b97e80f26b1202",
     "screens": "8e5035ae3da737c0"
    },
    {
@@ -915,7 +920,7 @@
     "poll": "58addd7fdd94b305",
     "heis": "210222b4fb5412cd",
     "history": "f3edc745f2cdc888",
-    "universe": "275a644cf8d3e0a2",
+    "universe": "1c4be7159f9115bf",
     "screens": "e29b1ec1ab207d4a"
    },
    {
@@ -927,7 +932,7 @@
     "poll": "89cdc41c1b9ca4e1",
     "heis": "4c3e07c0defb039a",
     "history": "dd6076adea8bb289",
-    "universe": "c082e9bd27e51805",
+    "universe": "ffdbb69e9e8d61ba",
     "screens": "de6e909c4d4c68cd"
    },
    {
@@ -939,7 +944,7 @@
     "poll": "29b6f25d7d775efa",
     "heis": "252b0c240c0f5a52",
     "history": "bb387c2d6ee46b31",
-    "universe": "33c6a30c000fb370",
+    "universe": "31dd5a5ce29883d5",
     "screens": "ef6db7b508556198"
    }
   ],
@@ -953,7 +958,7 @@
     "poll": "0886e270fd113fa0",
     "heis": "43018e792e496189",
     "history": "9898886c9c82474d",
-    "universe": "16e675f70913aed7",
+    "universe": "187c34e83e08a3b9",
     "screens": "51c535c871857f12"
    },
    {
@@ -965,7 +970,7 @@
     "poll": "87413a03241b2ee1",
     "heis": "9957f8cdae2f146f",
     "history": "f9fab70804b7445e",
-    "universe": "b95f85e3df5753de",
+    "universe": "648c8f1186bc84af",
     "screens": "fa4f3d3dcc749a0b"
    },
    {
@@ -977,7 +982,7 @@
     "poll": "fa59153cf2d2587a",
     "heis": "46a460609139d1d7",
     "history": "dcf66555b50064da",
-    "universe": "bf90aac38cea9989",
+    "universe": "1d6ca54220aec92a",
     "screens": "079710bd11dfe390"
    }
   ],
@@ -991,7 +996,7 @@
     "poll": "04056506ae8dd63d",
     "heis": "ba5b958c4e361e74",
     "history": "8b479cd457c51935",
-    "universe": "91becaafe1e14ea8",
+    "universe": "a3e83716683294e2",
     "screens": "c2f356154d712173"
    },
    {
@@ -1003,7 +1008,7 @@
     "poll": "04971cb7bdc76d25",
     "heis": "ca065e9fa0f7f96b",
     "history": "a2a3c2a42109f679",
-    "universe": "1a9fe96506b68ab3",
+    "universe": "6e77326dc8b4a6d8",
     "screens": "af46231464da4f83"
    },
    {
@@ -1015,7 +1020,7 @@
     "poll": "7827ea724fb16db1",
     "heis": "14c85e37b212a7c3",
     "history": "e2ac8438531c429c",
-    "universe": "64166c5605a18672",
+    "universe": "ecf0f7dd96edd1d7",
     "screens": "4abbae36f611a77f"
    }
   ],
