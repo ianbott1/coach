@@ -11,7 +11,7 @@
 const {chromium,devices}=require('playwright'); const path=require('path');
 const DIST=path.resolve(process.argv[2]||path.join(__dirname,'..','dist'));
 const G=[['football-coach-pro.html','Kansas City'],['hockey-coach-pro.html','Boston'],['baseball-coach-pro.html','Seattle'],['basketball-coach-pro.html','Boston']];
-let bad=0,checks=0,barCases=0,flashCases=0;
+let bad=0,checks=0,barCases=0,flashCases=0,restCases=0;
 const ok=(c,m)=>{checks++; if(!c){bad++; console.log('  FAIL '+m)}};
 (async()=>{ const b=await chromium.launch();
  for(const [f,team] of G){
@@ -63,11 +63,37 @@ const ok=(c,m)=>{checks++; if(!c){bad++; console.log('  FAIL '+m)}};
     /* said a second way, by observation rather than by the fix's own arithmetic: what the page draws under the
        middle of the banner has to be the field, not the run of play */
     ok(fl.onField,`${f}: under the middle of the banner the page draws ${fl.under}, not the field`) }
+  /* 3 (round 141): the fixed bar against what the app itself scrolls to. A fixed bar covers something at SOME
+     scroll in every sport, so a scroll position a test picks decides nothing; the states that matter are the
+     ones the app puts the page in. scrollIntoView({block:"start"}) lands a target's top at 0 and the bar then
+     sits on it, which on the published build hid the words "Your call" above the call card in hockey and
+     soccer and the top of the rink in hockey. The fix is an unconditional scroll-margin-top, so this reads the
+     app's own resting positions and asserts two things: the bar never covers the live field, and it never
+     hides the "Your call" label. */
+  const bs=await p.evaluate(async()=>{
+    const out=[]; const snap=()=>{ const m=document.getElementById('minibar');
+      if(!m||!m.classList.contains('on'))return; const B=m.getBoundingClientRect();
+      let F=null; document.querySelectorAll('#app canvas').forEach(c=>{ const q=c.getBoundingClientRect();
+        if(q.height>80&&q.bottom>0&&q.top<innerHeight&&(!F||q.height*q.width>F.height*F.width))F=q });
+      const fov=F?Math.round(Math.min(B.bottom,F.bottom)-Math.max(B.top,F.top)):null;
+      let lab=0; document.querySelectorAll('.wlabel').forEach(e=>{ const q=e.getBoundingClientRect();
+        if(q.height>4&&q.top<B.bottom&&q.bottom>B.top)lab=Math.round(Math.min(B.bottom,q.bottom)-Math.max(B.top,q.top)) });
+      out.push({fov,lab}) };
+    for(let i=0;i<40;i++){ if(!live||live.done)break;
+      if(live.ask)answerLive(live.ask.dp.opts[0][0]); else liveTick();
+      await new Promise(r=>setTimeout(r,90)); snap() }
+    return out });
+  const barOn=bs.length, overF=bs.filter(x=>x.fov>1), overL=bs.filter(x=>x.lab>1);
+  if(!barOn)console.log(`  --   ${f}: the mini bar never came on while the game ran, so the resting-position group had no case here`);
+  else { restCases++;
+    ok(overF.length===0,`${f}: the bar is drawn over the live field at ${overF.length} of ${barOn} readings (worst ${overF.length?Math.max(...overF.map(x=>x.fov)):0}px)`);
+    ok(overL.length===0,`${f}: the bar hides the call label at ${overL.length} of ${barOn} readings (worst ${overL.length?Math.max(...overL.map(x=>x.lab)):0}px)`) }
   ok(!errs.length,`${f}: page errors: ${errs[0]}`);
   await ctx.close();
  }
  await b.close();
  ok(flashCases>=2,`the banner group ran in only ${flashCases} sports, so it is not measuring enough to trust`);
+ ok(restCases>=2,`the resting-position group ran in only ${restCases} sports, so it is not measuring enough to trust`);
  console.log(`${bad?'MISMATCH':'MATCH'} ${checks} checks, ${barCases} mini-bar positions over ${G.length} sports: the phone's live screen`);
  process.exit(bad?1:0);
 })().catch(e=>{console.error('ERR',e.message);process.exit(1)});

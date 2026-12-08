@@ -4312,7 +4312,17 @@ function miniBarShow(){ try{ const m=document.getElementById("minibar"), top=doc
   if(!top||typeof live==="undefined"||!live||live.done){ m.classList.remove("on"); return }
   const st=document.querySelector(".stick"), sb=st?Math.max(0,st.getBoundingClientRect().bottom):0; m.style.top=sb+"px";
   const sc=top.querySelector(".wscore")||top;   // the numbers, not the box: its momentum bar can still show below them
-  const R=sc.getBoundingClientRect(); m.classList.toggle("on",R.bottom<sb+4) }catch(e){} }   /* round 140: once the score it copies is actually gone, not when 60% of it is. The old threshold (sb+60% of the row) left up to 40% of the real scoreboard showing UNDER an opaque fixed bar, which sliced the team names and clock through the middle: that is the "mini scoreboard cut by the panel's top edge" of round 138's phone read, measured at 390px with the bar 128px over a 151px scoreboard. With no sticky header above it (sb=0, which is the live screen) the strip now simply scrolls away as any row does. */
+  const R=sc.getBoundingClientRect(); let on=R.bottom<sb+4;
+  /* round 141: and never over the live field. The bar is fixed and opaque, and under Full match the field is
+     tall enough to rest under it: measured at 390px, it covered the rink by up to 18px and pro football's by
+     21px, which is where hockey and baseball draw their own scoreboard chip. The bar exists to replace a score
+     that has scrolled away, so in exactly the states where the field it would cover is on screen it is not
+     replacing anything. Only those states change: a field clear of the strip keeps its bar. */
+  if(on){ const H=40;   /* the strip's 33px plus air, the same figure as .callbox's scroll-margin-top */
+    let F=null; document.querySelectorAll("#app canvas").forEach(c=>{ const q=c.getBoundingClientRect();
+      if(q.height>80&&q.bottom>0&&q.top<window.innerHeight&&(!F||q.height*q.width>F.height*F.width))F=q });
+    if(F&&F.top<sb+H&&F.bottom>sb)on=false }
+  m.classList.toggle("on",on) }catch(e){} }   /* round 140: once the score it copies is actually gone, not when 60% of it is. The old threshold (sb+60% of the row) left up to 40% of the real scoreboard showing UNDER an opaque fixed bar, which sliced the team names and clock through the middle: that is the "mini scoreboard cut by the panel's top edge" of round 138's phone read, measured at 390px with the bar 128px over a 151px scoreboard. With no sticky header above it (sb=0, which is the live screen) the strip now simply scrolls away as any row does. */
 function finalIntoView(){ try{ if(typeof live==="undefined"||!live||!live.done||live._seen)return; live._seen=true;
   const t=document.querySelector(".wtop"); if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:"start",behavior:"auto"}) }catch(e){} }
 function render(){ SHEETS={}; WATCHG={}; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); finalIntoView() } }

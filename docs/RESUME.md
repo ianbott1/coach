@@ -30,13 +30,32 @@ manual offset in every sport, so a scroll position I pick decides nothing). 56 s
   itself sets, and two probes reported zero because of it; the third read the wrong tick, because phone-shots
   writes `3-live` twice and the saved file is tick 10, not tick 3.
 
-### Left
-1. The advisor on the approach, with these numbers (a change of approach since the first plan: the rule is
-   not "hide the bar over the field" but "the app's own scroll should clear the bar").
-2. Build it, with the other items of the batch. No tier for one item (the 6 December rule): four to six
-   items, one rebuild, one test pass, one golden pass, one tier, one commit.
-3. A test that fails on the published build: one assertion added to `test/phone-live.js`, asserting the app's
-   own resting position rather than every scroll offset.
+### Built and measured
+Two parts, because the first alone did not do it.
+1. `.callbox,.wtop{scroll-margin-top:40px}` in `src/_head.html`, unconditional. The app scrolls a new call
+   card to `block:"start"`, which lands its top at 0 under a fixed 33px bar. It must not read the bar's own
+   height: at the moment the scroll runs the bar is still off, so the height is 0. Built that way first, it
+   moved the overlap by 6px and left both faults. (It also reached for `--barh`, which already exists and is
+   the bottom action bar's height, so that version was reading the wrong variable as well.)
+2. In `miniBarShow`, the bar is suppressed in exactly the states where it would cover the live field. Part 1
+   alone left Full match broken, where the field is tall enough to rest under the bar on its own: 18px over
+   the rink, 21px over pro football's. The bar exists to replace a score that has scrolled away, so where the
+   field it would cover is on screen it is replacing nothing. Only the overlapping states change.
+
+Measured, `tools/measure/bar-scrolls.js` over seven whole games in the default mode, 146 readings: the bar
+covered the field at 5 and the call card at 6 before, 0 and 1 after, and "Your call" is no longer hidden in
+any sport. `test/phone-live.js` gained a third group that reads the app's OWN resting positions rather than
+scroll offsets a test picks: MATCH 26 checks on the fix, MISMATCH with 7 failures on the published build.
+
+The seven fast goldens on the fixed build: all seven MATCH. Nothing the walk draws moved, as expected for a
+CSS rule plus a class toggle on an element that lives on `document.body` rather than inside `#app`, but it is
+checked rather than assumed.
+
+### Left, and it needs Ian
+This item is SMALL, and that is the thing to say first. What the bar hid was the words "Your call" and the
+top 11px of a rink, at 11 of 146 readings, in two of seven sports. It is fixed and measured, but it does not
+fill a round. The batching rule wants four to six items in one piece before a tier is spent, so the piece
+needs its other items, and which ones is Ian's call, not mine to invent. No tier has been run.
 
 ## Round 138: released to the branch, waiting on Ian
 Branch `round138`, release commit `389abc0`, commits through `0ee9cff`. Build stamps:
