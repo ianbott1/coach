@@ -3,11 +3,10 @@
 Last updated: 8 December 2026, afternoon (rounds 139 and 140 are live on main; round 141 measuring).
 
 ## Running
-Step 4, old careers: `tools/fp-dump.sh` with JOBS=4 on both builds, engines 41 to 45, the published root
-pages (BUILD_ID d44150f) first and then dist/site (ef11c90), into
-/private/tmp/claude-501/s/085514742691/scratchpad/fp-pub141 and fp-new141, logs fp-dump-pub.log and
-fp-dump-new.log. 35 dumps a build, about twenty minutes in all, then `tools/fp-compare.py` field by field.
-NOTHING runs beside it.
+Step 5, the phone check: `DIST=dist/site node tools/phone-shots.js`, log
+/private/tmp/claude-501/s/085514742691/scratchpad/phone141.log, shots in dist/phone, which was emptied
+first (0 files) so a previous run's shots cannot read as a pass. Then the run's LAST line must say
+`SHOTS 28`, and all 28 get read by eye. NOTHING runs beside it.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both
@@ -78,6 +77,16 @@ with waits do not either, because the year only moves when the offseason is COMM
 `commitOffseason`, which is what `test/golden.js` does and what I should have read first).
 
 ### Releasing round 141 alone (Ian's call, "Ship it alone")
+
+**Step 4, old careers: DONE, and cleaner than any round since 136.** `tools/fp-dump.sh` at JOBS=4 on both
+builds, engines 41, 42, 43, 44 and 45, seven games each, 35 dumps a side: `tools/fp-compare.py` reports
+IDENTICAL for all 35 pairs, every field (year, games, post, champion, rec, poll, heis, history, universe,
+screens). The published side is the root pages, BUILD_ID d44150f, and the new side dist/site, ef11c90.
+The dumps were checked for substance before the verdict was believed, because an errored dump is small and
+two of them would compare equal: all 70 files parse, each holds its one case with all ten fields, no blanks.
+The file sizes differ (390 to 758 bytes) only because golden.js appends its own MATCH or MISMATCH line.
+`universe` matching in all seven is new: it has differed in five since round 136. That is what a CSS rule
+plus a class toggle on an element outside `#app` should do, and it is measured rather than assumed.
 
 **Step 3, the fast tier: DONE.** 158 of 162 passed, 4520s, log
 /private/tmp/claude-501/s/085514742691/scratchpad/tier141.log. Four failures, which is round 139's known
