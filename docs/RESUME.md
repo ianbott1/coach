@@ -3,10 +3,11 @@
 Last updated: 8 December 2026, afternoon (rounds 139 and 140 are live on main; round 141 measuring).
 
 ## Running
-Rerunning the three tail-truncated tier failures standalone, to read the failing check rather than
-name-match it: `node test/longrun.js --short`, then `polish.js`, then `boxscores.js`, one after another,
-logs /private/tmp/claude-501/s/085514742691/scratchpad/re-longrun.log, re-polish.log, re-boxscores.log.
-About seven minutes in all. NOTHING runs beside them.
+Step 4, old careers: `tools/fp-dump.sh` with JOBS=4 on both builds, engines 41 to 45, the published root
+pages (BUILD_ID d44150f) first and then dist/site (ef11c90), into
+/private/tmp/claude-501/s/085514742691/scratchpad/fp-pub141 and fp-new141, logs fp-dump-pub.log and
+fp-dump-new.log. 35 dumps a build, about twenty minutes in all, then `tools/fp-compare.py` field by field.
+NOTHING runs beside it.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both
@@ -84,9 +85,14 @@ list. `fb-full.js` is readable in the tier's own log and is the same football-co
 drives kept their plays, 0 calls shown with the drive up to them, box 42 figures checked, 0 differ"), with
 Alabama, Denver and Seattle passing in the same run. The other three (`longrun.js --short` 1 band out,
 `polish.js` 1 check, `boxscores.js` 2 of 51) keep only run-all's six-line tail, so they are being rerun
-standalone to read the check; the expected ones are soccer's late/early scoring 0.943 against a 0.95-1.05
-band, a college-basketball backup centre with 0 rebounds in 17 games, and college basketball's three-point
-leader. `boxscore.js` (a different test from `boxscores.js`) passed.
+standalone, and all three read as the known check, not a new one behind a known name:
+`longrun.js --short` is `scoring a game, late / early: 0.943 (want 0.95..1.05)`; `polish.js` is
+`ncaab: no one with 10+ games is without a rebound`, 16 college bench men, the same count round 139 recorded;
+`boxscores.js` is its two known ones, the college three-point leader at 3.2 against a band starting at 3.2
+and soccer's deputy keeper at 0 starts. So all four failures are round 139's list, read check by check.
+`boxscore.js` (a different test from `boxscores.js`) passed. One hazard worth recording: the scratchpad still
+held a `re-boxscores.log` from 05:47, and a reread before the sequence reached that test would have been the
+old file, which is the phone-shots trap in another costume. Checked by mtime (14:53) before reading.
 The one item is the mini-bar fix. Steps, in the order CLAUDE.md sets:
 1. Build the site from the tested source: DONE, and the build is current with `src/` (checked by mtime).
 2. Parse-check every page: DONE, ok on all seven.
