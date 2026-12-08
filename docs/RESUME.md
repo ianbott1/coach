@@ -86,11 +86,21 @@ Recommended to Ian and awaiting his word: ship round 137 with 45 off and make th
 goldens. A heartbeat must NOT bump it: it is an engine change and Ian's call.
 
 ### Running
-- **Full-walk dumps for college football and soccer on the engine-45 build**, two at a time inside the cap.
-  Files `.../cfb45dump.txt` and `.../epl45dump.txt`; `.../dumps.done` appears when both finish. Do NOT start a
-  second copy. Compare each field by field against that sport's committed golden `result` (the pattern is in the
-  hockey block below). Expected: soccer moves `universe` ALONE, like hockey; college football moves `universe`
-  plus the market-fed fields and `screens` (the new offseason sentence), and that is the meant change.
+- **Re-recording the seven FAST goldens on the engine-45 build** (`--write --note`), one at a time.
+  Log `.../rerec.log`, ends FASTDONE, one `ok|FAIL <page> fast` line each. Do NOT start a second copy.
+  The six non-cfb sports carry a note naming the engine stamp; college football carries one naming the market.
+  **The FULL seven still have to follow** (`--write --note`, same notes, 4 at a time inside the cap), and then
+  the staleness check: each sport's full record's FIRST season must match its fast record's only season field for
+  field, or the pair is stale and the re-record proved nothing.
+
+### THE CHANGE IS CONFIRMED WHERE IT SHOULD BE, AND NOWHERE ELSE
+Full walk on the engine-45 build, field by field against the committed goldens:
+- **Soccer (control): `universe` alone, 4 of 41**, the same signature as hockey. 37 of 41 identical.
+- **College football: 99 of 141 moved**, across every field: history 14, universe 14, screens 14, games 10,
+  post 10, rec 10, poll 10, heis 10, champion 7. That is what a market change looks like: different men end up on
+  different rosters, so everything the season produces follows, and `screens` additionally carries the new
+  offseason sentence that is gated on the rule being on.
+So three sports measured, two controls clean and the target moved. The re-record is meant.
 
 ### THE SEVEN FULL-GOLDEN MISMATCHES ARE BOOKKEEPING, NOT BEHAVIOUR
 All seven full goldens MISMATCH on the engine-45 build, which looked alarming because the rule only touches cfb.
