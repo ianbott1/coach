@@ -86,11 +86,18 @@ Recommended to Ian and awaiting his word: ship round 137 with 45 off and make th
 goldens. A heartbeat must NOT bump it: it is an engine change and Ian's call.
 
 ### Running
-- **The engine 41-45 fingerprint walk**, released root and the new build, `JOBS=4`, 70 runs.
-  Logs `.../fp45-rel.log` and `.../fp45-new.log`; the second ends FP45DONE. Dumps in `.../fp45-rel/` and
-  `.../fp45-new/`, 35 files each. Do NOT start a second copy. When done:
-  `python3 tools/fp-compare.py <SP>/fp45-rel <SP>/fp45-new 41,42,43,44` must be IDENTICAL on every line
-  (old careers untouched), and at `45` only the cfb page may differ.
+- **All seven FULL goldens on the engine-45 build**, 4 at a time inside the cap. Log `.../full45.log`, ends
+  FULL45DONE, one `<page> :: <verdict>` line each. Do NOT start a second copy.
+  Expected: the six non-cfb sports MATCH (their knob is null, so 45 plays as 44); **college football MISMATCH**,
+  and that MISMATCH is the meant change. If any of the six moves, stop and find out why before re-recording.
+
+### FINGERPRINT WALK DONE: old careers untouched, and the fast walk says nothing about the market
+- **Engines 41 to 44: 28 of 28 IDENTICAL, zero differing fields.** Stronger than round 137's result, which moved
+  `screens`. Old careers are completely untouched by the bump.
+- **Engine 45: all seven IDENTICAL, college football included, and this is NOT evidence the change is inert.**
+  The fast walk is one season and never runs a winter market, so it cannot see this rule at all; the same reason
+  the new offseason sentence does not show in `screens`. The full goldens carry the winters, which is why the job
+  above is the one that matters. Do not quote the fast walk as proof of anything here.
 
 ### ENGINE 45 IS BUMPED AND THE CASE IS MEASURED
 `src/core/20_engine.js:18` is `||45` with its comment line. All seven rebuilt, parse-check ok for all seven.
