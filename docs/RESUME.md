@@ -1,6 +1,6 @@
 # Resume here
 
-Last updated: 8 December 2026, 02:45 (round 139: measured, nothing built, see below).
+Last updated: 8 December 2026, 05:05 (round 139: the calls measured and no engine change; one display fix built).
 
 ## Round 138: released to the branch, waiting on Ian
 Branch `round138`, release commit `389abc0`, commits through `0ee9cff`. Build stamps:
@@ -69,13 +69,28 @@ that the report was no better than chance in four sports at 83% against 46% (12 
 which cannot separate 50% from 63%). I had a build of the counter constants ready to start when the
 n=48 run came back and said that layer is perfect. `FINDING.md` records all three.
 
-## Also measured overnight
-Grokbot's goal 3 (settings persistence): the app STATE holds. Highlights set to Full and speed to
-Slow before game 1 survived five games and every call answered in all seven, 183 checks, no drift.
-That is a headless check: it set `S` directly against the harness's stubbed DOM and never drew a
-call card, so it does not reproduce what Grokbot saw. Reproducing it in a browser, with the card
-actually drawn and the buttons' pressed state read off the markup, is the natural next non-engine
-item.
+## Grokbot's goal 3: reproduced and fixed (the only source change this round)
+Not an engine change. With Highlights set to Full, pressing Watch on YOUR OWN game's page ran the
+playback at the key moments instead: `hlMode()` (`src/core/97_highlights.js:8`) prefers `watch.hlm`,
+and the game page's Watch button (`src/core/99_app.js:4544`) set it from an allow-list
+`["goals","key","all"]` that omits "full" and "off", with no test for whose game it was. The Scores
+and digest button already had that test (`if(!x[2])`), added in round 137 beside Ian's own rule:
+another club's replay opens on the key moments, "your own game is untouched: you chose its level".
+So one of the two buttons had been breaking a rule the other kept. The fix gives both the same
+shape; nothing changes for a player on goals, key or all, which pass the allow-list either way.
+
+`test/hl-setting.js`, now in the fast tier, sets the preference through the real Settings control and
+clicks the real card and Watch button, and asserts `watch.other===false` so the own-game case is
+proved to have run: MISMATCH 25 checks over 3 sports on the published build, MATCH 25 after. All
+seven fast goldens MATCH on the fixed build. Seven pages rebuilt, parse-check ok all seven.
+Not covered: the same allow-list omits "off", which the fix also releases by construction, and no
+test exercises that value.
+
+My headless probe had called this setting "already built", and it was checking `S.watchMode` and
+`S.watchSpeed` rather than `S.highlights`, and never drew a card. `S.highlights` does hold: 183
+checks over five games and every call answered in all seven, no drift. The screen does not follow
+it. A state probe cannot see this class of fault, and I reported it as settled before the advisor
+made me qualify it.
 
 ## Standing rules
 Never push to main, never publish, never merge: Ian does those. Test runs capped at four workers and

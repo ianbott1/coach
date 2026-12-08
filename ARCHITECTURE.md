@@ -1289,9 +1289,27 @@ unreachable from any live build, so nothing a tester is playing moved.
     never a structural difference between the sports. A build of the counter constants was ready to start when that
     run came back and said the layer is perfect. The common shape is a figure from a selected maximum, or from too few
     states, read as a mechanism; the guard that caught all three was asking what else could produce that number.
-  - **Also measured.** Grokbot's goal 3 (settings persistence) holds at the state level: Highlights Full and speed
-    Slow survived five games and every call answered in all seven, 183 checks, no drift. That is headless and never
-    drew a call card, so it does not reproduce what Grokbot saw; the browser reproduction is the open item.
+  - **Grokbot's goal 3, reproduced and fixed. The only source change this round, and it is not the engine.**
+    A headless probe said the settings held (Highlights Full and speed Slow survived five games and every call
+    answered in all seven, 183 checks, no drift), and it was checking the wrong pair: `S.watchMode` and
+    `S.watchSpeed`, not `S.highlights`, and it never drew a card. In a browser, clicking the real controls, the
+    fault is there in all three sports that offer Full. A player opens Settings, clicks Full, plays, opens HIS OWN
+    game's page and presses Watch: `watch.hlm` becomes `"key"` and the playback runs at the key moments.
+    `S.highlights` is still `"full"`, which is exactly why a state probe called it unchanged, and Settings still
+    shows Full pressed, so two screens disagree. The cause: `hlMode()` (`core 97_highlights:8`) prefers
+    `watch.hlm`, and the game page's Watch button (`core 99_app:4544`) set it from an allow-list
+    `["goals","key","all"]` that omits both `"full"` and `"off"`, with no test for whose game it is. The Scores
+    and digest button two hundred lines above already had that test (`if(!x[2])`), added in round 137 with Ian's
+    rule beside it: a replay of ANOTHER club's game opens on the key moments, "your own game is untouched: you
+    chose its level". So one of the two buttons had been breaking a rule the other kept. The fix moves the clamp
+    inside the another-club test, giving both buttons the same shape; nothing changes for a player on goals, key
+    or all, since those pass the allow-list either way. `test/hl-setting.js` sets the preference through the real
+    Settings control and clicks the real card and Watch button, asserts `watch.other===false` so the own-game case
+    is proved to have run, and counts the sports it reached so an unreachable case fails rather than printing
+    "MATCH 0 checks": MISMATCH 25 checks over 3 sports on the published build, MATCH 25 after. In the fast tier.
+    All seven fast goldens MATCH on the fixed build, as expected for a change inside a click handler and not in
+    markup. Not yet covered: the same allow-list omits `"off"`, which the fix also releases by construction; no
+    test exercises that value.
   - **Round 138's smoke gap closed.** `DIST=. node test/regressions.js` had timed out at 1800s beside a measurement;
     alone with a 5400s timeout it reports MISMATCH 3 of 11183 checks, and the three are the three round 137 proved
     pre-existing. Nothing new. Never run a measurement beside a timed test: that is the same rule as not running a
