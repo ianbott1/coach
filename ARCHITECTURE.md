@@ -1306,14 +1306,35 @@ unreachable from any live build, so nothing a tester is playing moved.
     or all, since those pass the allow-list either way. `test/hl-setting.js` sets the preference through the real
     Settings control and clicks the real card and Watch button, asserts `watch.other===false` so the own-game case
     is proved to have run, and counts the sports it reached so an unreachable case fails rather than printing
-    "MATCH 0 checks": MISMATCH 25 checks over 3 sports on the published build, MATCH 25 after. In the fast tier.
+    "MATCH 0 checks". It covers Off too now, over all seven, because the fix releases that value by construction
+    as well: with Off set, your own game's replay runs as a text replay (measured: the score and the run-of-play
+    line move, the visual box is absent) and the replay's own Watch control still reads goals,key,all,off* with Off
+    pressed, so there is a way back up from inside it. That last check is in the test because a replay with no way
+    up would be a worse bug than the one being fixed. MISMATCH 89 checks on the published build, MATCH 89 after,
+    64s alone; all ten own-game cases (3 Full, 7 Off) fail on the published build, so the group really runs there.
     All seven fast goldens MATCH on the fixed build, as expected for a change inside a click handler and not in
-    markup. Not yet covered: the same allow-list omits `"off"`, which the fix also releases by construction; no
-    test exercises that value.
+    markup.
+  - **It reverses a round 136 rule for your own game, so the behaviour is Ian's call.** Round 136's list said the
+    game page's "Watch game highlights" plays the key moments WHATEVER the setting, and `test/gamepage-click.js`
+    was written to that rule. It failed in the fast tier on the fixed build, in soccer alone of the seven, and
+    failed the same way re-run alone, so it was not the tier's load. The probe says why: the first played card on
+    Scores is another club's game in six sports and Arsenal's own game in soccer, so soccer was the only sport
+    whose check ever met the own-game case. Nothing regressed. The check is now scoped to another club's game and
+    picks that card by its own `data-gamepage` key instead of taking whichever card is first, with the search
+    required to find one: MATCH 63 on both builds. What Ian gets that is new, then, is for his own games only:
+    pressing Watch on his own game's page plays at the level he chose, Full match or Text only included, instead of
+    always the key moments. Another club's game is unchanged. Reverting is the one line at `core 99_app:4544`.
   - **Round 138's smoke gap closed.** `DIST=. node test/regressions.js` had timed out at 1800s beside a measurement;
     alone with a 5400s timeout it reports MISMATCH 3 of 11183 checks, and the three are the three round 137 proved
     pre-existing. Nothing new. Never run a measurement beside a timed test: that is the same rule as not running a
     probe beside a tier, and it cost a re-run here.
+  - **The fast tier on the fixed build**, `WORKERS=4 BROWSERS=2` with nothing beside it: ok 168, fail 5 tests.
+    Four are round 138's known list, read rather than name-matched: `longrun.js --short`, `polish.js`,
+    `boxscores.js`, and `fb-full.js` on the same football-coach Clemson case ("24 of 24 drives kept their plays,
+    0 calls shown with the drive up to them"). The fifth was `gamepage-click.js`, the stale round 136 expectation
+    above. `hl-setting.js` passed in the tier at 19s, before the Off cases were added to it. The test-only edits
+    that followed were not re-tiered: `node --check` on both files, then each run alone, and each run against the
+    published build to see which groups fail there.
 
 
 

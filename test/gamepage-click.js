@@ -1,6 +1,7 @@
 /* Round 136 (Ian's UI list): a played game in Scores opens its page by a click, a tap or the keyboard (the card is
-   the button; "Game page", not "Box score and game page"); the page's "Watch game highlights" starts the big moments
-   (key moments) whatever the highlights setting, without changing it; your own game can be watched from the week's
+   the button; "Game page", not "Box score and game page"); the page's "Watch game highlights" on ANOTHER club's game
+   starts the big moments (key moments) whatever the highlights setting, without changing it (round 139: your own
+   game keeps the level you chose, in test/hl-setting.js); your own game can be watched from the week's
    round-up; an odd week's empty slot in the scores grid is the games' colour. In a real browser.
      node test/gamepage-click.js [file-prefix]          last line: MATCH or MISMATCH */
 const {chromium}=require('playwright'), path=require('path');
@@ -24,8 +25,20 @@ async function played(b,f,team,phone){
       ok(await p.evaluate(()=>!document.body.innerHTML.includes('Box score and game page')),`${f}: no "Box score and game page" anywhere on Scores`);
       await p.click('article.game[data-gamepage] .gbody .side'); await p.waitForTimeout(200);
       ok(await p.evaluate(()=>!!gameSel&&!!document.querySelector('.gpage')),`${f}: a click on a game opens its page`);
-      const w=await p.evaluate(()=>{ const x=document.querySelector('[data-gpwatch]'); if(!x)return null; const t=x.textContent; x.click(); return {t,watch:!!watch,mode:typeof hlMode==='function'?hlMode():null,set:S.highlights} });
-      ok(w&&/Watch game highlights/i.test(w.t)&&w.watch&&w.mode==='key'&&w.set==='full',`${f}: "Watch game highlights" plays the key moments (${w?w.t+', mode '+w.mode+', setting still '+w.set:'no button'})`);
+      /* Round 139: this claim is about ANOTHER club's game. Round 136 clamped the game page's Watch button to the key
+         moments for every game; round 137 then settled the rule for the same button on Scores and in the digest as
+         "your own game is untouched: you chose its level" (99_app.js:4310-4313) and left this one unconditional, so
+         a player on Full who pressed Watch on his own game got the key moments. The clamp now sits inside the
+         another-club test, which is why this check picks a card of another club's: measured, the first played card
+         on Scores is another club's in six of the seven and Arsenal's own in soccer, which is what failed here.
+         Your own game's case is test/hl-setting.js. */
+      await p.evaluate(()=>{ if(watch&&typeof stopWatch==='function')stopWatch(false); watch=null; gameSel=null; view='scores'; scoreWk=null; render() }); await p.waitForTimeout(150);
+      const oc=await p.evaluate(()=>{ const cs=[...document.querySelectorAll('article.game[data-gamepage]')];
+        const c=cs.find(x=>{ const k=(x.dataset.gamepage||'').split('|'); return k[1]!==S.myTeam&&k[2]!==S.myTeam });
+        if(!c)return {no:`none of the ${cs.length} played cards on Scores is another club's game`}; c.querySelector('.gbody .side').click(); return {ok:1} });
+      ok(!oc.no,`${f}: ${oc.no||"another club's played game opens from Scores"}`);
+      const w=oc.no?null:await p.evaluate(()=>{ const x=document.querySelector('[data-gpwatch]'); if(!x)return null; const t=x.textContent; x.click(); return {t,watch:!!watch,other:!!(watch&&watch.other),mode:typeof hlMode==='function'?hlMode():null,set:S.highlights} });
+      ok(w&&/Watch game highlights/i.test(w.t)&&w.watch&&w.other&&w.mode==='key'&&w.set==='full',`${f}: another club's game plays the key moments (${w?w.t+', mode '+w.mode+', setting still '+w.set+', another club '+w.other:'no button'})`);
       // keyboard
       await p.evaluate(()=>{ if(watch&&typeof stopWatch==='function')stopWatch(false); watch=null; gameSel=null; view='scores'; render() }); await p.waitForTimeout(150);
       await p.focus('article.game[data-gamepage]'); await p.keyboard.press('Enter'); await p.waitForTimeout(200);

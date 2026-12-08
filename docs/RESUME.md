@@ -1,6 +1,42 @@
 # Resume here
 
-Last updated: 8 December 2026, 05:05 (round 139: the calls measured and no engine change; one display fix built).
+Last updated: 8 December 2026, 07:00 (round 139: the calls measured and no engine change; one display fix built,
+tiered and its tests settled). Nothing is running. Everything left waits on Ian.
+
+## Running
+Nothing. The fast tier on the round 139 build finished (ok 168, fail 5) and the two test edits after
+it were run alone and against the published build.
+
+## Next action
+Nothing proceeds without Ian. Three things wait on him, in the order I would put them:
+
+1. **A behaviour decision on the round 139 fix.** It reverses a round 136 rule of his for his own
+   games: pressing "Watch game highlights" on his own game's page now plays at the level he chose,
+   Full match or Text only included, instead of always the key moments. Another club's game is
+   unchanged, and nothing changes for goals, key or all. Round 136's list had said the button plays
+   the key moments whatever the setting; round 137 then settled the opposite rule for the same
+   button on Scores and in the digest ("your own game is untouched: you chose its level") and left
+   this one alone, so the two buttons disagreed until now. Keep it or revert it: reverting is the
+   one line at `src/core/99_app.js:4544`.
+2. **Round 139's `favW` question** (the report's accuracy). Recommendation on file: leave it alone;
+   the dose table is `docs/round139-calls/dose-table.txt`.
+3. **Round 138's merge**, which is his step alone.
+
+Done since the tier landed, so it needs no repeating:
+- `gamepage-click.js`'s tier failure was not a regression. It failed alone the same way, and the
+  probe says why: with Highlights set to Full it clicked whichever played card is first on Scores
+  and asserted the key moments, and that card is another club's game in six sports and Arsenal's
+  own game in soccer, which is the one sport that failed. Its claim is now scoped to another club's
+  game, picked by the card's own `data-gamepage` key and required to be found: MATCH 63 checks on
+  both the fixed and the published build.
+- `hl-setting.js` now covers Off as well as Full, over all seven sports: MATCH 89 checks on the
+  fixed build in 64s, MISMATCH 89 on the published build with all ten own-game cases failing there.
+- The Off case was measured before it was asserted: with Off set, your own game's replay runs as a
+  text replay (score and run-of-play line move, no visual box) and the replay's own Watch control
+  still reads goals,key,all,off* with Off pressed, so there is a way back up from inside it.
+- `fb-full.js` was read, not name-matched: still round 138's football-coach Clemson case.
+- Test-only edits were not re-tiered: `node --check` both files, each run alone, each run against
+  the published build to see which groups fail there.
 
 ## Round 138: released to the branch, waiting on Ian
 Branch `round138`, release commit `389abc0`, commits through `0ee9cff`. Build stamps:
@@ -79,12 +115,18 @@ another club's replay opens on the key moments, "your own game is untouched: you
 So one of the two buttons had been breaking a rule the other kept. The fix gives both the same
 shape; nothing changes for a player on goals, key or all, which pass the allow-list either way.
 
-`test/hl-setting.js`, now in the fast tier, sets the preference through the real Settings control and
+`test/hl-setting.js`, in the fast tier, sets the preference through the real Settings control and
 clicks the real card and Watch button, and asserts `watch.other===false` so the own-game case is
-proved to have run: MISMATCH 25 checks over 3 sports on the published build, MATCH 25 after. All
-seven fast goldens MATCH on the fixed build. Seven pages rebuilt, parse-check ok all seven.
-Not covered: the same allow-list omits "off", which the fix also releases by construction, and no
-test exercises that value.
+proved to have run. It now covers Off over all seven sports as well as Full over the three that
+offer it: MISMATCH 89 checks on the published build, all ten own-game cases failing there, and
+MATCH 89 after, 64s alone. All seven fast goldens MATCH on the fixed build. Seven pages rebuilt,
+parse-check ok all seven.
+
+The fix is a reversal for your own game, which is why it is Ian's call and item 1 of Next action.
+`test/gamepage-click.js` was written to round 136's rule and failed in the tier on the fixed build,
+in soccer alone; it failed alone the same way, and the cause is that soccer is the one sport whose
+first played card on Scores is the player's own game. Nothing regressed, and that check is now
+scoped to another club's game.
 
 My headless probe had called this setting "already built", and it was checking `S.watchMode` and
 `S.watchSpeed` rather than `S.highlights`, and never drew a card. `S.highlights` does hold: 183
