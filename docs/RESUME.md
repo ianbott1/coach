@@ -3,16 +3,15 @@
 Last updated: 8 December 2026, afternoon (rounds 139 and 140 are live on main; round 141 measuring).
 
 ## Running
-The fast tier on the round 141 build (Ian: "Ship it alone"):
-`WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, about two hours, log
-/private/tmp/claude-501/s/085514742691/scratchpad/tier141.log. NOTHING runs beside it.
-Known failures to expect are round 139's four (`longrun.js --short`, `polish.js`, `boxscores.js`,
-`fb-full.js` on the football-coach Clemson case), all of which the published build fails too. Anything else
-is new and gets investigated before the release.
+Rerunning the three tail-truncated tier failures standalone, to read the failing check rather than
+name-match it: `node test/longrun.js --short`, then `polish.js`, then `boxscores.js`, one after another,
+logs /private/tmp/claude-501/s/085514742691/scratchpad/re-longrun.log, re-polish.log, re-boxscores.log.
+About seven minutes in all. NOTHING runs beside them.
 
 ## Next action
-**Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement is done; the fix is
-not built yet, and the approach is with the advisor.
+**Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both
+done, built and committed (`b7450b0`); what is left is the release steps below, and the merge onto main is
+Ian's.
 
 ### What the measurement says
 `tools/measure/bar-cover.js` over all seven sports, every Highlights mode each sport's own Settings row
@@ -78,6 +77,16 @@ with waits do not either, because the year only moves when the offseason is COMM
 `commitOffseason`, which is what `test/golden.js` does and what I should have read first).
 
 ### Releasing round 141 alone (Ian's call, "Ship it alone")
+
+**Step 3, the fast tier: DONE.** 158 of 162 passed, 4520s, log
+/private/tmp/claude-501/s/085514742691/scratchpad/tier141.log. Four failures, which is round 139's known
+list. `fb-full.js` is readable in the tier's own log and is the same football-coach Clemson case ("24 of 24
+drives kept their plays, 0 calls shown with the drive up to them, box 42 figures checked, 0 differ"), with
+Alabama, Denver and Seattle passing in the same run. The other three (`longrun.js --short` 1 band out,
+`polish.js` 1 check, `boxscores.js` 2 of 51) keep only run-all's six-line tail, so they are being rerun
+standalone to read the check; the expected ones are soccer's late/early scoring 0.943 against a 0.95-1.05
+band, a college-basketball backup centre with 0 rebounds in 17 games, and college basketball's three-point
+leader. `boxscore.js` (a different test from `boxscores.js`) passed.
 The one item is the mini-bar fix. Steps, in the order CLAUDE.md sets:
 1. Build the site from the tested source: DONE, and the build is current with `src/` (checked by mtime).
 2. Parse-check every page: DONE, ok on all seven.
