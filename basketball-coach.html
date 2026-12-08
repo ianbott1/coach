@@ -41,7 +41,10 @@ body{background:var(--ink);color:var(--bone);font-family:var(--body);
 .tab:focus-visible,.pick:focus-visible,.advance:focus-visible{outline:2px solid var(--sodium);
  outline-offset:2px}
 .scstats{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;margin-top:8px;font-family:var(--mono);font-size:11px;color:var(--muted)}
-.scstats .sct{display:inline-flex;align-items:baseline;gap:6px}.scstats .sct b{color:#E9ECF2;font-weight:600;min-width:1.4em;text-align:center}.scstats .sct i{font-style:normal;letter-spacing:.06em;text-transform:uppercase;font-size:10px}.hero .hhead{font:italic 600 15px/1.3 Georgia,'Times New Roman',serif;color:var(--bone);margin:6px auto 2px;max-width:34em;text-align:center;opacity:.95}.scstats .sctpos i{display:inline-flex;flex-direction:column;align-items:center;gap:3px}.scstats .posbar{display:flex;width:84px;height:6px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18)}.scstats .posbar span{display:block;height:100%}
+.scstats .sct{display:inline-flex;align-items:baseline;gap:6px}.scstats .sct b{color:#E9ECF2;font-weight:600;min-width:1.4em;text-align:center}.scstats .sct i{font-style:normal;letter-spacing:.06em;text-transform:uppercase;font-size:10px}.gstory{font:13px/1.55 var(--sans,system-ui);color:var(--muted);margin:4px 16px 10px;max-width:46em}.hero .gstory{margin:4px auto 8px;max-width:38em;text-align:center}.offnav{position:sticky;top:0;z-index:6;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;margin:0 0 6px;background:rgba(12,14,18,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);scrollbar-width:none}.offnav::-webkit-scrollbar{display:none}.offjump{flex:0 0 auto;background:rgba(255,255,255,.06);color:var(--bone);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font:600 12px/1 var(--sans,system-ui);cursor:pointer;white-space:nowrap}.offjump:hover{background:rgba(255,255,255,.12)}[id^="offsec"]{scroll-margin-top:54px}.hero .hhead{font:italic 600 15px/1.3 Georgia,'Times New Roman',serif;color:var(--bone);margin:6px auto 2px;max-width:34em;text-align:center;opacity:.95}.scstats .sctpos i{display:inline-flex;flex-direction:column;align-items:center;gap:3px}.scstats .posbar{display:flex;width:170px;height:12px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+/* round 137 (Ian: "a bigger possession bar ... Football Manager's, which rises and falls through the match"): the
+   match bar is twice the size it was, and the window bar under it is the last fifteen minutes, so it moves. */
+.posbar.win{height:7px;opacity:.85}.sctpos .poswin{font:500 10px/1.4 'Barlow',system-ui,sans-serif;color:var(--muted);letter-spacing:.04em}.scstats .posbar span{display:block;height:100%}
 .actionbar{position:fixed;bottom:0;left:0;right:0;z-index:30;padding:14px 16px 16px;
  background:linear-gradient(180deg,transparent,var(--ink) 14px)}
 /* round 107: the bar's fade and the gaps between its buttons pass a tap through to what shows there (Grokbot: a tap on a
@@ -80,7 +83,7 @@ body{background:var(--ink);color:var(--bone);font-family:var(--body);
 .attrw{display:inline-flex;gap:2px;margin-right:7px;vertical-align:middle}.attrw i{width:4px;height:9px;border-radius:1px;background:rgba(255,255,255,.12)}.attrw i.on{background:var(--sodium)}
 .attrn small{display:block;color:var(--muted);font-size:11px;line-height:1.3}
 .attrbar{height:5px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden}.attrbar i{display:block;height:100%;border-radius:3px}
-.attrv{text-align:right;font-family:var(--mono);white-space:nowrap}.attrv span{font-size:11px;margin-right:4px}.attrv b{font-size:15px}
+.attrv{text-align:right;font-family:var(--mono);white-space:nowrap}.attrv span{font-size:11px;margin-left:5px}.attrv b{font-size:15px}
 .grouphead{font-family:var(--mono);font-size:10px;letter-spacing:.2em;text-transform:uppercase;
  color:var(--muted);padding:18px 16px 7px;border-top:1px solid var(--line);margin-top:8px}
 .note{color:var(--muted);font-size:12.5px;padding:18px 16px;line-height:1.5}
@@ -290,6 +293,7 @@ article.game[data-gamepage]:hover,article.game[data-gamepage]:focus-visible{outl
 .ipos{font-family:var(--cond);font-size:17px;font-weight:600;flex:0 0 52px;color:var(--flag)}
 .iwk{flex:1;font-family:var(--mono);font-size:11px;color:var(--muted)}
 .imag{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--flag);white-space:nowrap}.imag.mid{color:var(--sodium)}.imag.low{color:var(--muted)}
+.imag.susp{color:var(--muted)}
 .nextcard{margin:8px 16px 0;padding:14px;border:1px solid var(--sodium);
  background:linear-gradient(180deg,rgba(244,166,58,.09),transparent)}
 .nextcard.riv{border-color:var(--flag);
@@ -557,7 +561,32 @@ article.game[data-gamepage]:hover,article.game[data-gamepage]:focus-visible{outl
 .slotbk{top:auto;bottom:12px}
 .attnbtns{display:flex;flex-direction:column;gap:6px}
 /* round 108: the play by play */
-.lstats{margin:4px 16px 10px;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:13px;color:var(--muted)}.lsteam{display:flex;flex-direction:column;gap:3px}.lsteam b{color:var(--bone);font-weight:600;margin-bottom:2px}.lsteam.mine b{color:var(--sodium)}.lsrow i{font-style:normal;color:#E9ECF2}@media(max-width:480px){.lstats{grid-template-columns:1fr}}
+.lstats{margin:4px 16px 10px;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;font-size:13px;color:var(--muted)}.lsteam{display:flex;flex-direction:column;gap:3px}
+/* round 137 (Ian: the two sides are not read side by side): the team table spans both columns, so the two squads sit
+   next to each other under it. It carried flex-basis:100% inline, which does nothing in a grid, so it took one cell
+   and pushed the home side's men onto a second row. */
+.lsteam.lsfull{grid-column:1/-1}
+/* and one type treatment across the panel: the table was mono where the lines beside it are not, so the two halves
+   read as two screens. The page's own font, with figures that line up (Ian) */
+.lstable{width:100%;border-collapse:collapse;font:13px/1.5 'Barlow',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.lstable th{font-weight:600;color:var(--bone);padding:0 0 2px}.lstable td{padding:1px 0}
+.lstable th.n,.lstable td.n{text-align:right;padding-left:10px}.lstable td.k{color:var(--muted)}.lsteam b{color:var(--bone);font-weight:600;margin-bottom:2px}.lsteam.mine b{color:var(--sodium)}.lsrow i{font-style:normal;color:#E9ECF2}@media(max-width:480px){.lstats{grid-template-columns:1fr}}
+/* round 137 (Ian: "team names in their colour everywhere"): every name TL or tNm writes takes its club's ink.
+   In a score row the muting that tells the loser from the winner is kept as opacity, so both cues survive. */
+.tnm{color:var(--tc,inherit)}
+.side .tnm{opacity:.62}.side.w .tnm{opacity:1}
+/* round 137 (Ian: "the poll should show others receiving votes") */
+.orv{display:flex;flex-wrap:wrap;gap:4px 16px;margin:2px 16px 10px;font:13px/1.6 var(--body)}
+.orvt{color:var(--tc,var(--bone));font-weight:600}.orvt.mine{text-decoration:underline;text-underline-offset:3px}
+.orvr{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+/* round 137 (Ian: "show the full lineup in batting order so on-deck and in-the-hole are readable") */
+.lineup{margin:2px 16px 8px}
+.lurow{display:flex;align-items:baseline;gap:8px;padding:3px 8px;border-radius:4px;font:13px/1.5 var(--body);color:var(--bone)}
+.lurow.at{background:rgba(244,166,58,.12)}
+.lun{min-width:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.luman{font-weight:600}
+.lutag{color:var(--sodium);font:600 10px/1.4 var(--body);letter-spacing:.08em;text-transform:uppercase}
+.luday{margin-left:auto;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 .pbp{margin:4px 16px 10px;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .pbpl{display:flex;gap:10px;padding:6px 10px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.35;color:var(--muted)}
 .pbpl:first-child{border-top:0}.pbpl b{color:var(--bone);font-weight:600}
@@ -1061,7 +1090,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .setbtn .pface{vertical-align:middle}
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="6ef50be";
+<script>const BUILD_ID="20788ef";
 /* ============ college basketball: the schools ============ */
 /* Generated by data/build_ncaab.py from data/ncaab_2026_27.py: every
    Division I school in its 2026-27 conference (365, in 32 conferences),
@@ -1554,6 +1583,12 @@ function addStats(dst,src){dst.g=(dst.g||0)+1; Object.keys(src).forEach(k=>dst[k
 function statLine(pos,s){
   if(!s||!s.g)return "";
   const pg=k=>((s[k]||0)/s.g).toFixed(1);
+  /* round 137 (Grokbot: "PPG appears on single-game lines in both basketballs"): one game is a total, not an
+     average, and a per-game label on it reads as a season */
+  if(s.g===1){ const t=(k,w)=>{ const v=Math.round(s[k]||0); return `${v} ${v===1?w:w+"s"}` };
+    if(pos==="PG")return `${t("pts","point")}, ${t("ast","assist")}, ${t("reb","rebound")}`;
+    if(pos==="PF"||pos==="C")return `${t("pts","point")}, ${t("reb","rebound")}, ${t("blk","block")}`;
+    return `${t("pts","point")}, ${t("reb","rebound")}, ${t("tpm","three")}` }
   if(pos==="PG")return `${pg("pts")} ppg, ${pg("ast")} apg, ${pg("reb")} rpg`;
   if(pos==="PF"||pos==="C")return `${pg("pts")} ppg, ${pg("reb")} rpg, ${pg("blk")} bpg`;
   return `${pg("pts")} ppg, ${pg("reb")} rpg, ${pg("tpm")} 3pm`;
@@ -2417,6 +2452,12 @@ function distinctRoster(u,t,seen){
 /* the player you featured last season: a pro develops this much faster (college: 3.8, in developRoster) */
 const FEAT_DEV_PRO=2.5;
 function featDev(ch,i){ return ch&&ch.featured!==null&&ch.featured!==undefined&&ch.featured===i?FEAT_DEV_PRO:0 }
+/* round 137 (Grokbot: a log line read "Rangers's"): a name that already ends in s takes the apostrophe alone, so a
+   commentary template writes {t}'s and this fills it. 99_app.js carries the same rule inline for the plan screens. */
+function possName(n){ n=String(n==null?"":n); return n+(/s$/i.test(n)?"'":"'s") }
+/* fill one token of a commentary template, its possessive form included; every occurrence, so a line can never
+   reach the screen with a {t} still in it */
+function fillTok(s,tok,name){ const t="{"+tok+"}"; return String(s).split(t+"'s").join(possName(name)).split(t).join(name) }
 /* a surname for commentary: with a first initial when someone else in this game
    shares it (Instinct: "my goalie saving my own player's shot") */
 function surnameIn(n,g){
@@ -5339,7 +5380,7 @@ function bbEventText(g,e,d){
   if(e.k==="out"){ return {team:tm,tag:"FOULED OUT",text:`${bbStar(tm)} has fouled out`} }
   if(e.k==="to")return {team:tm,tag:"TIMEOUT",text:`${e.mine?"Timeout":"Timeout to stop the run"}${e.left!=null?` (${e.left} left)`:""}`};
   if(e.k==="rot")return {team:tm,tag:"BENCH",text:e.rot==="tight"?"Tighten the rotation: the starters play heavy minutes":e.rot==="deep"?"Go deep into the bench: fresh legs, more minutes for the second unit":"Back to the usual rotation"};
-  if(e.k==="cue")return {team:tm,tag:"",text:pickOf(BB_CUE[e.cue],u).replace("{t}",tm),cue:true};
+  if(e.k==="cue")return {team:tm,tag:"",text:fillTok(pickOf(BB_CUE[e.cue],u),"t",tm),cue:true};
   return {team:tm,tag:"",text:""};
 }
 const shown=e=>e.k!=="cue"||((e.u||0)%3===0);
@@ -5468,21 +5509,25 @@ function playsHTML(drives,my,g,limit){
       <div class="ptxt">${r.team&&!r.cue?`<b>${esc(r.team)}</b> `:""}${esc(r.text)}${r.tag?` <span class="dtag ${/RUN|GOOD/.test(r.tag)?'sc':/OUT|MISS/.test(r.tag)?'rd':'yl'}">${esc(r.tag)}</span>`:""}</div>
       <span class="pscore">${r.a}&ndash;${r.h}</span></div>` }).join("");
 }
+/* round 137 (Ian: "move the stats below, not above. Ian does not read them where they are"): the play by play and
+   the stats panel sit under the run of play, right above the action bar. The note is here and not in the markup
+   because an HTML comment inside the template changes every golden's screens hash without changing a word a
+   reader sees, which is exactly what it did. */
 function liveView(){
   const g=live.g, my=S.myTeam;
   const venue=g.neutral?(g.site||"neutral site"):g.home;
   return `<div class="watchwrap">
     ${liveScoreboard()}
-    ${typeof hlBox==="function"?hlBox():""}${typeof hlFeedHTML==="function"?hlFeedHTML():""}
+    ${typeof hlBox==="function"?hlBox():""}
     <div class="grouphead">Run of play</div>
     <div class="plays">${playsHTML(liveShown(),my,g)||`<div class="empty">${owlMark(40)}<span>Tip-off at ${esc(venue)}&hellip;</span></div>`}</div>
-    <div class="actionbar">
+    ${typeof hlFeedHTML==="function"?hlFeedHTML():""}<div class="actionbar">
       <div class="wspeed">${SPEEDS.map(s=>`<button class="spbtn" data-speed="${s[0]}"
         aria-pressed="${(S.watchSpeed||"normal")===s[0]}">${s[2]}</button>`).join("")}</div>
       <div class="wctl">
         <button class="wbtn" id="wpause">${live.paused?"&#9654; Play":"&#10073;&#10073; Pause"}</button>
-        <button class="wbtn ${live.paused?'hot':''}" id="wstep">Next stretch &rarr;</button>
-        <button class="wbtn" id="wskip" title="Plays on at once and stops at your next call">Skip to next call</button>
+        <button class="wbtn ${live.paused?'hot':''}" id="wstep" title="Or press the right arrow">Next stretch &rarr;</button>
+        <button class="wbtn" id="wskip" title="Plays on at once and stops at your next call (or press Enter)">Skip to next call</button>
       </div>
     </div></div>`;
 }
@@ -5545,7 +5590,7 @@ function watchView(){
           aria-pressed="${(S.watchSpeed||"normal")===s[0]}">${s[2]}</button>`).join("")}</div>
         <div class="wctl">
           <button class="wbtn" id="wpause">${watch.paused?"&#9654; Play":"&#10073;&#10073; Pause"}</button>
-          <button class="wbtn ${watch.paused?'hot':''}" id="wstep">Next &rarr;</button>
+          <button class="wbtn ${watch.paused?'hot':''}" id="wstep" title="Or press the right arrow">Next &rarr;</button>
           <button class="wbtn" id="wskip">Skip</button>
         </div>`}
     </div></div>`;
@@ -6881,7 +6926,7 @@ function dnSectionHTML(){
 function dnRowHTML(p,t,label,canPick){
   const x=dnRead(p.pid,t), wk=S.off.picks.workouts||[];
   return `<div class="drow dnrow">
-    <div class="fmain"><div class="fname">${esc(p.n)} <span class="dpos">${esc(p.p)}</span> ${label||""}${x.wk?` <span class="dthere">worked out</span>`:x.unsure?` <span class="dmaybe">scouts unsure</span>`:""}</div>
+    <div class="fmain"><div class="fname">${plSafe("#draft:"+p.pid,p.n)} <span class="dpos">${esc(p.p)}</span> ${label||""}${x.wk?` <span class="dthere">worked out</span>`:x.unsure?` <span class="dmaybe">scouts unsure</span>`:""}</div>
       <div class="fnote">${esc(p.from)} &middot; age ${p.age} &middot; ${x.wk?(o=>`after the workout ~${x.sr}, ceiling ~${x.spot} (your scouts had ~${o.sr}, ~${o.spot})`)(scoutRead(U,t,nflDraftClass(U,t).list[p.pid],false)):`scouts say ~${x.sr}, ceiling ~${x.spot}`}${typeof attrRoleRead==="function"&&attrRoleRead(p,x,t)?` &middot; ${esc(attrLooks(attrRoleRead(p,x,t)))}`:""} &middot; ${dnFit(p,t)}</div></div>
     ${!x.wk&&wk.length<dnWorkouts()?`<button class="skip small" data-dnwork="${p.pid}">Work out</button>`:""}
     ${canPick?`<button class="skip small dnpick" data-dnpick="${p.pid}" data-dnname="${esc(p.n||"")}">Draft</button>`:""}</div>`;
@@ -6895,7 +6940,7 @@ function draftNightHTML(){
   const since=D.picks.filter(d=>d.overall>last&&d.team!==t);
   const tick=(d,i,step)=>{ const x=dnRead(d.pid,t);
     return `<div class="dnline${step!==null?" dnrev":""}"${step!==null?` style="animation-delay:${Math.round(i*step)}ms"`:""}><span class="dpick">#${d.overall}</span>
-      <span class="dnwho"><b style="color:${teamInk(d.team)}">${esc(d.team)}</b> ${esc(d.n)} <span class="dpos">${esc(d.p)}</span>${board.has(d.pid)?` <span class="dgone">off your board</span>`:""}</span>
+      <span class="dnwho"><b style="color:${teamInk(d.team)}">${esc(d.team)}</b> ${plSafe("#draft:"+d.pid,d.n)} <span class="dpos">${esc(d.p)}</span>${board.has(d.pid)?` <span class="dgone">off your board</span>`:""}</span>
       <span class="dnsc">~${x.sr} / ~${x.spot}</span></div>` };
   let tk="";
   if(since.length){ const SHOW=6, old=since.slice(0,-SHOW), now=since.slice(-SHOW), step=Math.min(220,1800/now.length);
@@ -6924,7 +6969,7 @@ function draftNightHTML(){
       <div class="bsub">They join the roster when the new season's rosters are set.</div></div>`+tk;
   }
   if(mine.length)h+=`<div class="grouphead">Your class</div>`+mine.map(d=>{ const p=D.prospects.find(q=>q.pid===d.pid), x=dnRead(d.pid,t);
-    return `<div class="drow"><span class="dpick">#${d.overall}</span><div class="fmain"><div class="fname">${esc(d.n)} <span class="dpos">${esc(d.p)}</span>${x.wk?` <span class="dthere">worked out</span>`:""}</div>
+    return `<div class="drow"><span class="dpick">#${d.overall}</span><div class="fmain"><div class="fname">${plSafe("#draft:"+d.pid,d.n)} <span class="dpos">${esc(d.p)}</span>${x.wk?` <span class="dthere">worked out</span>`:""}</div>
       <div class="fnote">scouts say ~${x.sr}, ceiling ~${x.spot} &middot; ${(P.hand||[])[mine.indexOf(d)]===undefined||(P.staffPicked||[]).indexOf(d.pid)>=0?"your staff's pick":"your pick"}</div></div></div>` }).join("");
   h+=`<button class="skip" data-dnback="1">Back to the offseason</button>`;
   return h;
@@ -6989,7 +7034,7 @@ const MKT_DEF={
   buried:0.50, coach:0.12, losing:0.15, unpaid:0.45, noise:0.6, reserve:0.5, p4Pull:0.35, posPush:{},
   // the pull up a level: a Group of Six player good enough to start at a Power Four program (upRef: a low Power Four
   // program's level), or a star at a Power Four program below the contenders (upTop), worth more to the ones above
-  up:0.75, upAbove:6, upRef:1560, upTop:1850, upP4:0.5,
+  up:0.75, upAbove:6, upRef:1560, upTop:1850, upP4:0.5, upPaid45:null,
   p4Base:15, p4Top:23, p4lo:1550, p4span:450, g6Base:1.5, g6Top:4.5, g6lo:1250, g6span:400
 };
 function MK(){ return Object.assign({},MKT_DEF,(typeof LEAGUE!=="undefined"&&LEAGUE.market)||{}) }
@@ -7047,9 +7092,18 @@ function pxMind(u,t,R,k,ctx){
    (money doesn't buy minutes). Unpaid as before. */
 const PX_UPPAID=0.33, PX_PAID=0.6;
 function px34(){ return typeof ENGINE_NOW!=="undefined"&&ENGINE_NOW>=34 }
+/* round 137 (engine 45): the pull counts for more where the money that answers it isn't there. Round 120 set it at a
+   third for every program, and measured on round 136 that left the Group of Six keeping about half its all-conference
+   players (the real sport's programs kept 29.5%, so 70.5% moved: CBS Sports, 2026, cited in test/cfb-portal.js). A
+   Group of Six program's whole roster is $1.5-6M against a Power Four program's $14-38M, so paying a star what his own
+   level would pay him doesn't answer what the level above offers. The league sets the value (upPaid45) and the default
+   leaves round 120 as it was, so a league with no all-conference figure to check isn't moved on a guess. Gated on the
+   career's own engine, as the market itself is (pxOn), not on the build's. */
+function px45(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=45 }
+function pxUpPaid(){ const M=MK(); return px45()&&M.upPaid45!=null?M.upPaid45:PX_UPPAID }
 function pxEnterP(m,paid){
   if(paid&&px34()){ const fixed=(m.why||[]).filter(w=>w[0]==="start"||w[0]==="unhappy"||w[0]==="coach"||w[0]==="losing").reduce((s,w)=>s+w[1],0);
-    return Math.max(0.01,Math.min(0.95,Math.max(0,m.push-m.up-fixed)*PX_PAID+fixed+m.up*PX_UPPAID)) }
+    return Math.max(0.01,Math.min(0.95,Math.max(0,m.push-m.up-fixed)*PX_PAID+fixed+m.up*pxUpPaid())) }
   return Math.max(0.01,Math.min(0.95,paid?m.push-m.up*0.2:m.push+m.money)) }
 const PX_WHY={start:"wants to start",coach:"new head coach",up:"moving up",losing:"tired of losing",unhappy:"unhappy",money:"wants a bigger deal"};
 function pxWhyOf(m,paid){
@@ -7295,31 +7349,37 @@ function pxScreenHTML(num){
   const outN=new Set((rep.out[t]||[]).filter(o=>o.why!=="lost his spot to a transfer").map(o=>o.n));
   const rows=L.minds.slice().sort((a,b)=>b.ask-a.ask), staff=pxStaffKeep(pxU(),t,SEA.rec,null,L.minds);
   h+=`<div class="grouphead">${num+1}. Your players: what they ask</div>`;
-  h+=`<div class="note">Each returning player asks to be paid what the market would pay him; seniors graduate. Pay him and most stay; let him go and the good ones test the portal. Money doesn't buy minutes: a player stuck behind a better starter may go anyway.${px34()?" Each line gives his chance of leaving paid and not; a man you pay who leaves anyway isn't charged.":""} ${outN.size?`<b>As it stands, ${nOf(outN.size,"player")} would enter the portal.</b>`:"As it stands, nobody would leave."}</div>`;
+  h+=`<div class="note">Each returning player asks to be paid what the market would pay him; seniors graduate. Pay him and most stay; let him go and the good ones test the portal. Money doesn't buy minutes: a player stuck behind a better starter may go anyway.${pxUpPaid()>PX_UPPAID?" A star a bigger program wants is the exception: your money answers your own level, not the one above, so he may go whatever you pay.":""}${px34()?" Each line gives his chance of leaving paid and not; a man you pay who leaves anyway isn't charged.":""} ${outN.size?`<b>As it stands, ${nOf(outN.size,"player")} would enter the portal.</b>`:"As it stands, nobody would leave."}</div>`;
   const prow=m=>{ const key=pxKey(t,m.pl), paid=!!L.keep[key], go=outN.has(m.pl.n);
     const why=pxWhyOf(m,paid), p=pxEnterP(m,paid), word=go?"<b>would enter the portal</b>":p>=0.3?"might go":"staying";
     const odds=px34()?` &middot; leaves ${Math.round(100*pxEnterP(m,true))}% if paid, ${Math.round(100*pxEnterP(m,false))}% if not`:"";   // round 120: the odds in numbers
-    return `<div class="drow dnrow"><div class="fmain"><div class="fname">${esc(m.pl.n)} <span class="dpos">${esc(m.pl.p)}</span>${m.st?"":` <span class="planwhy">backup</span>`}</div>
+    return `<div class="drow dnrow"><div class="fmain"><div class="fname">${plSafe(t,m.pl.n)} <span class="dpos">${esc(m.pl.p)}</span>${m.st?"":` <span class="planwhy">backup</span>`}</div>
       <div class="fnote">rated ${m.pl.r} &middot; ${yr(m.pl.c)} next season &middot; asks ${pxMoney(m.ask)}${odds} &middot; ${word}${go||p>=0.3?" &middot; "+esc(PX_LINE[why]||why):""}${!!staff[key]!==paid?' <span class="planyou">your change</span>':""}</div></div>
       <button class="skip small ${paid?'dnpick':''}" data-pxkeep="${esc(key)}" data-v="${paid?0:1}">${paid?(px34()&&go?"Paid "+pxMoney(m.ask)+": leaving anyway, not charged":"Paying "+pxMoney(m.ask)):"Pay "+pxMoney(m.ask)}</button></div>` };
   const open=pxOpen.mine, show=open?rows:rows.slice(0,8);
   const pros=(rep.pro[t]||[]);
-  if(pros.length)h+=`<div class="note"><b>Declaring for the ${esc(M.draft||"draft")}:</b> ${pros.map(x=>`${esc(x.pl.n)} (${esc(x.pl.p)}, ${x.r})`).join(", ")}. ${pros.length===1?"He doesn't":"They don't"} ask to be paid.</div>`;
+  if(pros.length)h+=`<div class="note"><b>Declaring for the ${esc(M.draft||"draft")}:</b> ${pros.map(x=>`${plSafe(t,x.pl.n)} (${esc(x.pl.p)}, ${x.r})`).join(", ")}. ${pros.length===1?"He doesn't":"They don't"} ask to be paid.</div>`;
   h+=show.map(prow).join("")+(rows.length>8?`<button class="skip small" data-pxmore="mine">${open?"Show the first eight":"Show all "+rows.length}</button>`:"");
   // the portal
   const ents=rep.ents.filter(e=>e.from!==t), mineK=new Set((P.offers||[]).map(o=>o[0]));
   h+=`<div class="grouphead">${num+2}. Transfer portal &mdash; window ${esc(M.window)}</div>`;
   h+=`<div class="note">${nOf(rep.n,"player")} would enter this ${esc(M.when)}. Every program with a need and the money bids; each player signs where the deal is best for him: the money against his value, playing time, the program and its season. Nobody gets a first look, and the money is your only limit. An offer is charged only if he signs. <b>Likely</b>: most like him would pick you. <b>A battle</b>: about half. <b>A long shot</b>: most go elsewhere.</div>`;
-  const depthWord=e=>{ const D=(rep.rosters[t]||[]).filter(p=>p&&p.p===e.p&&(p.c||0)<3&&p.n!==e.n).sort((a,b)=>b.r-a.r);
-    return !D[0]||e.r>D[0].r+1?`he'd start${D[0]?" over "+esc(D[0].n):""}`:!D[1]||e.r>D[1].r?`he'd back up ${esc(D[0].n)}`:`he wouldn't make your top two at ${esc(e.p)}` };
+  /* round 137: the preview invents a man to fill a hole it leaves (rep.fillP) and pxChance drops those men before it
+     works out his chance, so a card could read "he'd start over <an invented man>" beside a chance worked out as
+     though nobody were there, and that name opened no page because the man is in no save (Gonzaga at seed 7:
+     "he'd start over Ousmane Rigsby", who is on no roster in the universe; it reads "Zaire Sosa" now). Drop the same
+     fillers here. This is not pxChance's own count: it weighs the slot pair R[e.i] and R[BK(e.i)], this reads
+     everyone at the position. */
+  const depthWord=e=>{ const F=(rep.fillP&&rep.fillP[t])||[], D=(rep.rosters[t]||[]).filter(p=>p&&p.p===e.p&&(p.c||0)<3&&p.n!==e.n&&F.indexOf(p)<0).sort((a,b)=>b.r-a.r);
+    return !D[0]||e.r>D[0].r+1?`he'd start${D[0]?" over "+plSafe(t,D[0].n):""}`:!D[1]||e.r>D[1].r?`he'd back up ${plSafe(t,D[0].n)}`:`he wouldn't make your top two at ${esc(e.p)}` };
   const erow=(e,lvl)=>{ const on=!!lvl, c=pxChance(t,e,lvl||1,P), nxt=PX_LV.find(x=>x[0]>(lvl||0));
-    return `<div class="drow dnrow"><div class="fmain"><div class="fname">${esc(e.n)} <span class="dpos">${esc(e.p)}</span></div>
+    return `<div class="drow dnrow"><div class="fmain"><div class="fname">${plSafe(e.from,e.n)} <span class="dpos">${esc(e.p)}</span></div>
       <div class="fnote">${esc(e.from)} &middot; rated ${e.r} &middot; ${yr(e.c)} next season &middot; ${esc(e.why)} &middot; worth ${pxMoney(e.V)} &middot; ${depthWord(e)} &middot; ${on?`your offer ${pxMoney(e.V*lvl)}: `:""}<b>${pxChanceWord(c)}</b></div></div>
       ${nxt?`<button class="skip small" data-pxoff="${esc(e.key)}" data-lv="${nxt[0]}">${on?"Raise to":esc(nxt[1])} ${pxMoney(e.V*nxt[0])}</button>`:""}${on?`<button class="skip small" data-pxoff="${esc(e.key)}" data-lv="0">Withdraw</button>`:""}</div>` };
   const mine=(P.offers||[]).map(o=>[L.ents[o[0]],o[1]]).filter(x=>x[0]&&x[0].from!==t);
   h+=`<div class="divhead">Your offers</div>`+(mine.length?mine.map(x=>erow(x[0],x[1])).join(""):`<div class="note">None yet: the staff sign nobody unless you do.</div>`);
   const leaving=(rep.out[t]||[]);
-  if(leaving.length)h+=`<div class="note">Leaving you: ${leaving.map(o=>`${esc(o.n)} (${esc(o.p)}, ${o.r}), ${esc(o.why)}`).join("; ")}.</div>`;
+  if(leaving.length)h+=`<div class="note">Leaving you: ${leaving.map(o=>`${plSafe(t,o.n)} (${esc(o.p)}, ${o.r}), ${esc(o.why)}`).join("; ")}.</div>`;
   const rest=ents.filter(e=>!mineK.has(e.key)), reach=rest.filter(e=>pxChance(t,e,1,P)>=0.35&&e.r>=pxTyp(pxU(),t)-10).slice(0,30), far=rest.filter(e=>reach.indexOf(e)<0&&pxChance(t,e,1,P)>0).slice(0,12);
   const list=(Ls,k)=>{ if(!Ls.length)return ""; const o=pxOpen[k], sh=o?Ls:Ls.slice(0,6);
     return sh.map(e=>erow(e,0)).join("")+(Ls.length>6?`<button class="skip small" data-pxmore="${k}">${o?"Show the first six":"Show all "+Ls.length}</button>`:"") };
@@ -7338,11 +7398,11 @@ function pxBind(){
 function pxBannerHTML(Mk,t){
   if(!Mk)return ""; const I=(Mk.in||{})[t]||[], O=(Mk.out||{})[t]||[], K=(Mk.kept||{})[t]||[], T=(Mk.targets||{})[t]||[], $=(Mk.money||{})[t];
   let h=`<div class="bnews"><b>Transfer portal:</b> ${nOf(Mk.n,"player")} entered nationally, ${Mk.signed} signed with new programs.${$?` You spent ${pxMoney($.kept+$.portal)} of ${pxMoney($.two)} on your ${esc(MK().depth)}.`:""}</div>`;
-  if(I.length)h+=`<div class="bnews"><b>In:</b> ${I.map(p=>`${esc(p.n)} (${esc(p.p)}, ${p.r}, from ${esc(p.from)}, ${pxMoney(p.o)}${p.start?", starting":""})`).join(", ")}.</div>`;
-  if(O.length)h+=`<div class="bnews small"><b>Out:</b> ${O.map(p=>`${esc(p.n)} (${esc(p.p)}, ${p.r}): ${esc(p.why)}`).join("; ")}.</div>`;
+  if(I.length)h+=`<div class="bnews"><b>In:</b> ${I.map(p=>`${plSafe(t,p.n)} (${esc(p.p)}, ${p.r}, from ${esc(p.from)}, ${pxMoney(p.o)}${p.start?", starting":""})`).join(", ")}.</div>`;
+  if(O.length)h+=`<div class="bnews small"><b>Out:</b> ${O.map(p=>`${plSafe("",p.n)} (${esc(p.p)}, ${p.r}): ${esc(p.why)}`).join("; ")}.</div>`;
   const miss=T.filter(x=>!x.got);
-  if(miss.length)h+=`<div class="bnews small"><b>Targets you missed:</b> ${miss.map(x=>`${esc(x.n)} ${esc(x.why)}`).join("; ")}.</div>`;
-  if(K.length)h+=`<div class="bnews small"><b>Paid to stay:</b> ${K.slice(0,6).map(p=>`${esc(p.n)} (${pxMoney(p.ask)})`).join(", ")}${K.length>6?` and ${K.length-6} more`:""}.</div>`;
+  if(miss.length)h+=`<div class="bnews small"><b>Targets you missed:</b> ${miss.map(x=>`${plSafe("",x.n)} ${esc(x.why)}`).join("; ")}.</div>`;
+  if(K.length)h+=`<div class="bnews small"><b>Paid to stay:</b> ${K.slice(0,6).map(p=>`${plSafe(t,p.n)} (${pxMoney(p.ask)})`).join(", ")}${K.length>6?` and ${K.length-6} more`:""}.</div>`;
   return h;
 }
 /* the staff's plan card's lines */
@@ -7440,12 +7500,12 @@ function recruitBoardHTML(P,num){
   const my=S.myTeam, open=rbOpenSpots(my), pool=rbPool(my,P), by={}; pool.forEach(x=>by[x.key]=x);
   const board=(P.rboard||[]).filter(k=>by[k]);
   const row=(x,on,ix)=>`<div class="drow"><span class="dpick">${on?(ix+1)+".":""}</span>
-    <div class="fmain"><div class="fname">${esc(x.n)} <span class="dpos">${esc(x.p)}</span> ${rbStarsHTML(x.stars)}</div>
+    <div class="fmain"><div class="fname">${plSafe("#rec:"+String(x.key).replace("|",":"),x.n)} <span class="dpos">${esc(x.p)}</span> ${rbStarsHTML(x.stars)}</div>
       <div class="fnote">${x.c>=1?"a transfer":"a freshman"} &middot; rated ${x.r}, ceiling ${x.pot} &middot; ${rbChanceWord(x)}</div></div>
     ${on?`<button class="skip small" data-rbup="${esc(x.key)}" ${ix===0?"disabled":""}>&uarr;</button><button class="skip small" data-rbrm="${esc(x.key)}">Remove</button>`
         :`<button class="skip small" data-rbadd="${esc(x.key)}">Add</button>`}</div>`;
   let h=`<div class="grouphead">${num}. Recruiting board</div>
-    <div class="note">Open spots: ${Object.keys(open).map(k=>`${esc(POS[k].p)} (${open[k].map(esc).join(", ")} graduating)`).join("; ")||"none"}. Anyone who leaves early opens another. Each spot goes to your highest-ranked prospect there, if he commits; miss, and you get the newcomer you'd have had anyway. ${typeof pxOn==="function"&&pxOn()?"Your focus moves these ratings.":"Your focus and budget move these ratings."}
+    <div class="note">Open spots: ${Object.keys(open).map(k=>`${esc(POS[k].p)} (${open[k].map(n=>plSafe(my,n)).join(", ")} graduating)`).join("; ")||"none"}. Anyone who leaves early opens another. Each spot goes to your highest-ranked prospect there, if he commits; miss, and you get the newcomer you'd have had anyway. ${typeof pxOn==="function"&&pxOn()?"Your focus moves these ratings.":"Your focus and budget move these ratings."}
     <b>Likely</b>: most like him commit. <b>A battle</b>: about half do. <b>A long shot</b>: most go elsewhere.</div>`;   // the words, said (Grokbot: "unclear what A BATTLE means")
   h+=`<div class="divhead">Your board</div>`+(board.length?board.map((k,ix)=>row(by[k],true,ix)).join("")
     :`<div class="note">Empty: the staff recruit as usual. Add prospects below.</div>`);
@@ -7614,10 +7674,14 @@ function attrGridHTML(p){
   const A=attrOf(p); if(!A)return ""; const g=attrGrp(p), K=attrKeys(g), W=ATTRS.w[g], was=Array.isArray(p.ap)&&p.ap.length===K.length?p.ap:null;
   const mx=Math.max(...K.map(k=>W[k])), byW=K.slice().sort((x,y)=>W[y]-W[x]);
   const pipWord=["","counts less toward his rating","counts more toward his rating","counts most toward his rating"];
+  /* round 137: the change used to lead the cell, so a 4px gap was all that stood between its digits and the
+     rating: 12 with a down arrow and a change of 1 read "112", which looks like 100+ on a 20-point scale
+     (Instinct, round 136). The rating leads now, which is what a player scans for, and the arrow sits between
+     the two numbers so they cannot run together. _head.html carries the matching margin-left. */
   const cell=(k,j)=>{ const v=attrShowP(p,k,A[k]), d=was?v-attrShowP(p,k,was[j]):0, n=attrPips(W[k],mx);
     return `<div class="attr" title="${esc(ATTRS.desc[k]||"")}"><div class="attrn"><span class="attrw" title="${pipWord[n]}" aria-label="${pipWord[n]}">${"<i class=on></i>".repeat(n)}${"<i></i>".repeat(3-n)}</span>${n===3?`<b>${esc(ATTRS.name[k])}</b>`:esc(ATTRS.name[k])}<small>${esc(ATTRS.desc[k]||"")}</small></div>
       <div class="attrbar" aria-hidden="true"><i style="width:${v*5}%;background:${attrColor(v)}"></i></div>
-      <div class="attrv">${d>0?`<span style="color:var(--turf)">&#9650;${d}</span>`:d<0?`<span style="color:var(--flag)">&#9660;${-d}</span>`:""}<b style="color:${attrColor(v)}">${v}</b></div></div>` };
+      <div class="attrv"><b style="color:${attrColor(v)}">${v}</b>${d>0?`<span style="color:var(--turf)">&#9650;${d}</span>`:d<0?`<span style="color:var(--flag)">&#9660;${-d}</span>`:""}</div></div>` };
   const rows=ATTR_BANDS.map(([b,l])=>{ const ks=K.map((k,j)=>[k,j]).filter(([k])=>(ATTRS.band[k]||"t")===b).sort((x,y)=>W[y[0]]-W[x[0]]); if(!ks.length)return "";
     return `<div class="attrband">${l}</div>${ks.map(([k,j])=>cell(k,j)).join("")}` }).join("");
   const role=attrRole(p), nm=k=>esc(ATTRS.name[k]);
@@ -8409,8 +8473,8 @@ function starsHTML(team){
       hurt[i]?tag("injured","no"):""].join("");
     const mine=team===S.myTeam, up=mine&&m.t==="wants to start"&&i>=POS.length&&R[i-POS.length];
     const acts=mine?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${up?`<button class="skip small" data-promo="${i-POS.length}">Start him over ${esc(R[i-POS.length].n)} (${R[i-POS.length].r})</button>`:""}${f==="hot"&&i<POS.length&&S.featured!==i?`<button class="skip small" data-feat="${i}">Feature him</button>`:""}<button class="skip small" data-newsx="${esc(p.n)}" data-newssig="${esc(sig(i))}">Dismiss</button></div>`:"";
-    return `<div class="prow2 feat" style="display:flex;gap:10px;align-items:flex-start">${typeof faceSVG==="function"?faceSVG(p.n,teamColor(team),40,p.age):""}<div class="pmain"><div class="pname">${esc(p.n)} <span class="dpos">${esc(P)}</span> <span class="pr">${p.r}</span></div>
-      <div class="fnote">${line?esc(line)+" &middot; ":""}${esc(m.t)}${m.t==="wants to start"&&i>=POS.length&&R[i-POS.length]?` (${p.r}, behind ${esc(R[i-POS.length].n)} at ${R[i-POS.length].r})`:""}${nm&&nm.left<=Math.max(3,nm.at*0.15)?` &middot; ${nm.left} from ${nm.at} career ${esc(nm.label)}`:""}</div>${tags?`<div class="ptags">${tags}</div>`:""}${acts}</div></div>`;
+    return `<div class="prow2 feat" style="display:flex;gap:10px;align-items:flex-start">${typeof faceSVG==="function"?faceSVG(p.n,teamColor(team),40,p.age):""}<div class="pmain"><div class="pname">${plSafe(team,p.n)} <span class="dpos">${esc(P)}</span> <span class="pr">${p.r}</span></div>
+      <div class="fnote">${line?esc(line)+" &middot; ":""}${esc(m.t)}${m.t==="wants to start"&&i>=POS.length&&R[i-POS.length]?` (${p.r}, behind ${plSafe(team,R[i-POS.length].n)} at ${R[i-POS.length].r})`:""}${nm&&nm.left<=Math.max(3,nm.at*0.15)?` &middot; ${nm.left} from ${nm.at} career ${esc(nm.label)}`:""}</div>${tags?`<div class="ptags">${tags}</div>`:""}${acts}</div></div>`;
   }).join("");
 }
 /* the news desk: milestones this week, yours first */
@@ -8462,9 +8526,37 @@ function shirtNo(team,idx){
    Any player on any roster: who he is, this season, season by season (the seasons since round 69 one by one, any
    before as one line), his career, and this season's games one by one. Tap a name to open it. */
 let playerSel=null, standTab="table", leadCat=-1;
-function openPlayer(team,name){ playerSel={team:team,name:name}; render(); try{ window.scrollTo(0,0) }catch(e){} }
+/* round 137 (Grokbot: "the player page opens and then jumps to the top"). The scroll ran after the draw, so the only
+   mechanism that can show the page at the old offset is the frame between them. It goes to the top first, again
+   after, and once more on the next frame, where a scroll the browser still had in flight would land. Not
+   reproduced in Chromium at 390px (the draw and the scroll are one task, so nothing paints between them): this
+   removes the mechanism and the report needs his screen to confirm. */
+function atTopNext(){ try{ if(typeof requestAnimationFrame==="function")requestAnimationFrame(()=>{ try{ if(window.scrollY&&playerSel)window.scrollTo(0,0) }catch(e){} }) }catch(e){} }
+function openPlayer(team,name){ try{ window.scrollTo(0,0) }catch(e){} playerSel={team:team,name:name}; render(); try{ window.scrollTo(0,0) }catch(e){} atTopNext() }
 function plLink(team,name,label){ return `<span class="plink" data-player="${esc(team)}|${esc(name)}" style="cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.35);text-underline-offset:3px">${esc(label==null?name:label)}</span>` }
+/* round 137 (Grokbot's goal "0 dead names", Ian's "make teams and players clickable"): a name is a link only when
+   the page it opens can show the man. One the game can no longer place (retired, released into nothing, a man in a
+   record book from twelve seasons ago) stays plain text rather than opening "X isn't on a roster now."
+   Pass the team where the screen knows it: two men can share a name, and findPl falls through to a scan. */
+function plSafe(team,name,label){ return name&&findPl(team||"",name)?plLink(team||"",name,label):esc(label==null?(name||""):label) }
+/* round 137: a man who is not on any roster, named by the pool he is in rather than by a club, because a recruit
+   and a rostered man can carry the same name and be different men. The key rides in the link's team slot:
+   "#draft:<pid>" or "#rec:<i>:<j>" (the recruiting key's own | would split the link).
+   Read-only on purpose: the class and the board are only read, never built, so opening a page cannot create or
+   move a draw. A screen that shows a pool man has already built his pool, so there is nothing to build here. */
+function findPool(key,name){
+  const m=/^#(draft|rec):(.*)$/.exec(String(key||"")); if(!m)return null;
+  try{
+    if(m[1]==="draft"){ const C=typeof U!=="undefined"&&U&&U.draftClass;
+      if(!C||C.year!==U.year)return null; const p=C.list[+m[2]];
+      return p&&p.n===name?{p:p,team:null,i:-1,pool:"draft"}:null }
+    if(typeof rbPool!=="function")return null;
+    const x=rbPool(S.myTeam,(S.off&&S.off.picks)||{}).find(y=>y&&y.key===m[2].replace(":","|"));
+    return x&&x.n===name?{p:x,team:null,i:-1,pool:"rec"}:null
+  }catch(e){ return null }
+}
 function findPl(team,name){
+  if(String(team||"").charAt(0)==="#")return findPool(team,name);
   const at=t=>{ const R=SEA.roster&&SEA.roster[t]; const i=R?R.findIndex(p=>p&&p.n===name):-1; return i>=0?{p:R[i],team:t,i:i}:null };
   return at(team)||NAMES.map(at).find(Boolean)||(typeof sportFindPl==="function"?sportFindPl(team,name):null) }   // round 120: baseball's bullpen six
 function tAb(t){ return (LEAGUE.abbr&&LEAGUE.abbr[t])||String(t) }
@@ -8475,14 +8567,32 @@ function statTable(head,rows,left){ left=left||1;
   return `<div style="overflow-x:auto;margin:4px 0 12px"><table style="border-collapse:collapse;font:12px/1.3 var(--mono);width:100%">
     <tr style="border-bottom:1px solid var(--line)">${head.map((h,i)=>`<th ${i>=left?th:tl.replace("white-space","color:var(--muted);font-weight:600;white-space")}>${esc(h)}</th>`).join("")}</tr>
     ${rows.map(r=>`<tr style="border-bottom:1px solid rgba(255,255,255,.05)${r.you?";background:rgba(244,201,93,.08)":""}">${r.c.map((c,i)=>`<td ${i>=left?td:tl}>${c}</td>`).join("")}</tr>`).join("")}</table></div>` }
+/* a prospect's or a recruit's page. It says only what his own row says: a draft prospect shows his scouts' read
+   (~rating, ~ceiling), never the true rating the draft hides, and no attribute grid for the same reason; a recruit
+   shows the board's figures, which are public there (stars, rated, ceiling, how likely he is). He has no seasons in
+   this league, and the page says so rather than drawing empty tables. */
+function poolPlayerHTML(F){
+  const p=F.p, draft=F.pool==="draft";
+  const where=draft?`Draft class ${SEA.year}`:`Recruiting board, ${SEA.year}`;
+  const face=typeof faceSVG==="function"?faceSVG(p.n,"#888",76,p.age):"";
+  const read=draft
+    ?`${p.from?esc(p.from)+" &middot; ":""}age ${p.age}${p.sr!=null?` &middot; scouts say ~${p.sr}, ceiling ~${p.spot}`:""}`
+    :`${p.c>=1?"a transfer":"a freshman"}${typeof rbStarsHTML==="function"?" &middot; "+rbStarsHTML(p.stars):""} &middot; rated ${p.r}${p.pot>p.r?", ceiling "+p.pot:""}${typeof rbChanceWord==="function"?" &middot; "+esc(rbChanceWord(p)):""}`;
+  return `${face?`<div style="display:flex;align-items:center;gap:14px;margin:4px 0">${face}<div style="flex:1">`:""}
+    <div class="dateline"><h2>${esc(p.n)}${typeof natTag==="function"?" "+natTag(p.n):""}</h2><span>${where}</span></div>
+    <div class="fnote" style="margin-bottom:10px">${esc(p.p||"")} &middot; ${read}</div>${face?"</div></div>":""}
+    <div class="fnote">${draft?"He has not played in this league yet: his page fills out once he is drafted and on a roster. The numbers above are your scouts' read, not his true rating."
+      :"He has not played in this league yet: his page fills out once he signs and is on your roster."}</div>`;
+}
 function playerView(){
   const back=`<button class="skip" data-plback="1" style="margin-bottom:8px">&larr; Back</button>`;
   const F=playerSel&&findPl(playerSel.team,playerSel.name);
   if(!F)return back+`<div class="fnote">${esc(playerSel?playerSel.name:"")} isn't on a roster now.</div>`;
-  const p=F.p, pos=p.p||POS[F.i%POS.length].p, no=shirtNo(F.team,F.i), cols=statCols(pos), heads=["","G"].concat(cols.map(c=>c[0]));
+  if(F.pool)return back+poolPlayerHTML(F);
+  const p=F.p, pos=p.p||POS[F.i%POS.length].p, no=shirtNo(F.team,F.i), cols=statCols(pos), heads=["","GP"].concat(cols.map(c=>c[0]));   /* round 137 (Grokbot: "Hockey's GP column is headed G"): hockey heads its goals column "G" too, so the games column had the same letter beside it in every row */
   const line=(lab,st,you)=>({you:you,c:[lab,String(st.g||0)].concat(cols.map(c=>esc(c[1](st))))});
   let h=back+`${typeof faceSVG==="function"?`<div style="display:flex;align-items:center;gap:14px;margin:4px 0">${faceSVG(p.n,teamColor(F.team),76,p.age)}<div style="flex:1">`:""}<div class="dateline"><h2>${no!=null?"#"+no+" ":""}${esc(p.n)}${typeof natTag==="function"?" "+natTag(p.n):""}</h2><span>${esc(F.team)}</span></div>
-    <div class="fnote" style="margin-bottom:10px">${esc(pos)}${p.c!=null&&typeof classTag==="function"&&classTag(p.c)?" &middot; "+esc(classTag(p.c)):""} &middot; rating ${p.r}${p.pot>p.r?", ceiling "+p.pot:""}${p.k&&p.k.yrs?` &middot; ${p.k.yrs} year${p.k.yrs===1?"":"s"} left${p.k.sal?" at $"+(Math.round(p.k.sal*10)/10)+"M":""}`:""}${F.i>=POS.length?" &middot; backup":""}</div>${typeof faceSVG==="function"?"</div></div>":""}`;
+    <div class="fnote" style="margin-bottom:10px">${esc(pos)}${p.c!=null&&typeof classTag==="function"&&classTag(p.c)?" &middot; "+esc(classTag(p.c)):""} &middot; rating ${p.r}${p.pot>p.r?", ceiling "+p.pot:""}${p.k&&p.k.yrs?` &middot; ${p.k.yrs} year${p.k.yrs===1?"":"s"} left${p.k.sal?" at "+(LEAGUE.draws?"\u00a3":"$")+(Math.round(p.k.sal*10)/10)+"M":""}`:""}${F.i>=POS.length?" &middot; backup":""}</div>${typeof faceSVG==="function"?"</div></div>":""}`;
   if(typeof personHTML==="function")h+=personHTML(p,F.team);   // round 111: his character and morale
   if(typeof attrGridHTML==="function")h+=attrGridHTML(p);   // round 87: his attributes
   // this season, and per game where a sport counts that way
@@ -8517,7 +8627,7 @@ function leadersView(){
   const board=(L,n)=>{ const E=[]; teams.forEach(t=>(SEA.roster[t]||[]).forEach((p,i)=>{ if(!p||!p.st2||!p.st2.g)return; const pos=p.p||POS[i%POS.length].p;
       if(L.pos&&L.pos.indexOf(pos)<0)return; if(L.min&&!L.min(p.st2,G))return; E.push({p:p,t:t,v:L.v(p.st2)}) }));
     E.sort((a,b)=>L.low?a.v-b.v:b.v-a.v); const f=L.f||(v=>String(Math.round(v*10)/10));
-    return E.slice(0,n).map((e,k)=>({you:e.t===S.myTeam,c:[String(k+1),plLink(e.t,e.p.n),esc(tAb(e.t)),"<b>"+esc(f(e.v))+"</b>"]})) };
+    return E.slice(0,n).map((e,k)=>({you:e.t===S.myTeam,c:[String(k+1),plLink(e.t,e.p.n),(typeof tNm==="function"?tNm(e.t,tAb(e.t)):esc(tAb(e.t))),"<b>"+esc(f(e.v))+"</b>"]})) };
   let h=`<div class="subtabs" style="flex-wrap:wrap">${[[-1,"All"]].concat(LEADERS.map((L,i)=>[i,L.l])).map(([i,l])=>`<button class="subtab" data-lead="${i}" aria-pressed="${leadCat===i}">${esc(l)}</button>`).join("")}</div>`;
   if(leadCat>=0&&LEADERS[leadCat]){ const L=LEADERS[leadCat]; return `<div style="padding:0 12px">`+h+`<div class="grouphead">${esc(L.l)}</div>`+statTable(["","Player","Team",""],board(L,25),3)+`</div>` }
   LEADERS.forEach(L=>{ h+=`<div class="grouphead">${esc(L.l)}</div>`+statTable(["","Player","Team",""],board(L,5),3) });
@@ -8546,7 +8656,7 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
   const offRow=off.length?`<div class="grouphead">${kind==="bs"?"Also in the lineup, the rotation and the closer":"Also starting"}</div><div class="setrow">${off.map(i=>{ const p=R[i]; return p?`<button class="setbtn" data-tpon="${i}" aria-pressed="${tpPick===i}">${typeof faceSVG==="function"?faceSVG(p.n,ink,24,p.age):""} ${esc(POS[i].p)} ${sn(p.n)} ${p.r}${hurt[i]?" OUT":""}</button>`:"" }).join("")}</div>`:"";
   let det=`<div class="fnote">Tap a man to see him against the man behind him.</div>`;
   if(tpPick!=null&&R[tpPick]){ const i=tpPick, s=R[i], b=typeof BK==="function"?R[BK(i)]:null, line=(p)=>p&&p.st2&&p.st2.g&&typeof statLine==="function"?`<div class="sline2">${esc(statLine(POS[i].p,p.st2))}</div>`:"";
-    const row=(p,lab,bi)=>p?`<div class="prow2">${typeof faceSVG==="function"?faceSVG(p.n,ink,34,p.age):""}<div class="pmain"><div class="pname">${plLink(my,p.n)}${hurt[bi]?` <span class="outtag">OUT ${typeof outFor==="function"?outFor(hurt[bi].w):""}</span>`:` <span class="${lab==="STARTER"?"startag":"psub"}">${lab}</span>`}</div><div class="psub">${p.age} &middot; ${p.pot>p.r?"ceiling "+p.pot:"at ceiling"}</div></div><span class="prate">${p.r}</span></div>${line(p)}`:"";
+    const row=(p,lab,bi)=>p?`<div class="prow2">${typeof faceSVG==="function"?faceSVG(p.n,ink,34,p.age):""}<div class="pmain"><div class="pname">${plLink(my,p.n)}${hurt[bi]?` <span class="outtag">OUT ${typeof outFor==="function"?outFor(hurt[bi].w,my):""}</span>`:` <span class="${lab==="STARTER"?"startag":"psub"}">${lab}</span>`}</div><div class="psub">${p.age} &middot; ${p.pot>p.r?"ceiling "+p.pot:"at ceiling"}</div></div><span class="prate">${p.r}</span></div>${line(p)}`:"";
     det=`<div class="depth"><div class="dpos">${esc(POS[i].p)}</div><div class="dbody">${row(s,"STARTER",i)}${row(b,b&&s?(s.r-b.r>0?(s.r-b.r)+" behind":"even"):"",typeof BK==="function"?BK(i):-1)}
       ${b?(playing?`<div class="fnote">Changes wait until your game is over.</div>`:`<button class="promo" data-promo="${i}">Start ${esc(b.n)} over ${esc(s.n)}</button>`):""}</div></div>` }
   return `${back}<div class="dateline"><h2>Team page</h2><span>${esc(my)}</span></div><div class="fnote">${TP_NOTE[kind]}</div>
@@ -8775,7 +8885,7 @@ function staffPlanHTML(P){
   const my=S.myTeam, R=U.roster[my], rec=staffResignPlan(), exp=Object.keys(P.asks||{}).map(Number);
   const keep=exp.filter(i=>P.resign[i]&&R[i]), go=exp.filter(i=>!P.resign[i]&&R[i]);
   const mine=i=>!!P.resign[i]!==!!rec[i]?` <span class="planyou">your change</span>`:"";
-  const nm=i=>`${esc(R[i].n)} <span class="planpos">${esc(R[i].p)}</span>${mine(i)}`;
+  const nm=i=>`${plSafe(my,R[i].n)} <span class="planpos">${esc(R[i].p)}</span>${mine(i)}`;
   const FA=LEAGUE.offseason.faStyles, DR=LEAGUE.offseason.draftStyles, D=staffPlanDefaults();
   const fa=FA[P.fa]?P.fa:D.fa, dr=DR[P.draft]?P.draft:D.draft, tg=(P.targets||[]).length, bd=(P.board||[]).length;
   const changed=staffPlanChanged(P);
@@ -8786,7 +8896,7 @@ function staffPlanHTML(P){
     <div class="planrow"><b>${LEAGUE.draws?"Free transfers":"Free agency"}</b> ${esc(FA[fa].l)}${fa!==D.fa?` <span class="planyou">your change</span>`:`: ${esc(FA[fa].d.replace(/^Free transfers: (.)/,(m,c)=>c.toUpperCase()))}`}${tg?` &middot; ${tg} target${tg===1?"":"s"} of yours first`:""}</div>
     ${LEAGUE.draws?`<div class="planrow"><b>Transfers</b> ${(P.bids||[]).length?(P.bids.length+" bid"+(P.bids.length===1?"":"s")+" of yours"):"none: the staff spend only on free transfers. Bid below if a player is worth the fee."}${(P.sales||[]).length?` &middot; ${P.sales.length} sale${P.sales.length===1?"":"s"}`:""}</div>`
       :`<div class="planrow"><b>Draft</b> ${esc(DR[dr].l)}${dr!==D.draft?` <span class="planyou">your change</span>`:`: ${esc(DR[dr].d)}`}${bd?` &middot; your board of ${bd} first`:""}</div>
-    <div class="planrow"><b>Trades</b> ${P.trade?`${esc(P.trade.giveName)} for ${esc(P.trade.n)} <span class="planyou">your change</span>`:"none. Put a player on the block below if you want offers."}</div>`}
+    <div class="planrow"><b>Trades</b> ${P.trade?`${plSafe(my,P.trade.giveName)} for ${plSafe(P.trade.team,P.trade.n)} <span class="planyou">your change</span>`:"none. Put a player on the block below if you want offers."}</div>`}
     ${changed?`<button class="rewatch seedraw" data-staffplan="1">Back to the staff's plan</button>`:""}</div>`;
 }
 /* on a contract row: what the staff would do with him */
@@ -9949,16 +10059,13 @@ function boxHTML(g,open,step){
 /* each side's players' lines for one game, from their game logs (round 74): [{n, i (roster place), pos, s (the line)}] */
 // all (round 81): also the men who have moved clubs since (their row for that game is in their log wherever they are
 // now): for a box score drawn when opened; the Scores toggle asks only the club's own roster
-/* round 114 (Ian: headlines): a newspaper line for a finished game, from its own box score: the night's best performance
-   on the winning side (either side in a draw) and how it was won. Every word is the box score's or the score's. */
-function gameHeadline(g,step){ try{
-  if(!g||g.hp===undefined||(!g.winner&&!g.draw))return "";
-  const BL=boxLines(g,step); if(!BL)return "";
-  const sp=typeof SPORT!=="undefined"?SPORT.id:"", W=g.winner, Ls=W?(W===g.home?g.away:g.home):null, ws=W===g.home?g.hp:g.ap, ls=W===g.home?g.ap:g.hp, mg=Math.abs(g.hp-g.ap);
+/* round 137: the headline's own ranking of the night's performances, lifted out of gameHeadline unchanged so the
+   paragraph under it names the same man. Returns [[weight,phrase,x]] sorted, where x is the man's box line. */
+function headlineCand(sp,BL,W,g,ws,ls,mg){
   const sur=n=>String(n||"").split(" ").slice(-1)[0], wd=n=>["no","one","two","three","four","five","six"][n]||String(n), z=v=>v||0;
-  const cand=[]; const add=(w,t)=>{ if(w>0)cand.push([w,t]) };
+  const cand=[]; let cur=null; const add=(w,t)=>{ if(w>0)cand.push([w,t,cur]) };
   const sides=W?[W===g.home?"home":"away"]:["home","away"];
-  sides.forEach(sd=>(BL[sd]||[]).forEach(x=>{ const o=x.s||{}, n=sur(x.n);
+  sides.forEach(sd=>(BL[sd]||[]).forEach(x=>{ cur=x; const o=x.s||{}, n=sur(x.n);
     if(sp==="football"){ if(z(o.ptd)>=3)add(50+o.ptd*5,`${n} throws ${wd(o.ptd)} touchdowns`); if(z(o.ryd)>=100)add(40+o.ryd/10,`${n} runs for ${o.ryd}`);
       if(z(o.cyd)>=100)add(38+o.cyd/10,`${n} has ${o.cyd} receiving yards`); if(z(o.rtd)>=2)add(42+o.rtd*4,`${n} runs in ${wd(o.rtd)}`); if(z(o.ctd)>=2)add(41+o.ctd*4,`${n} catches ${wd(o.ctd)} touchdowns`);
       if(z(o.ints)>=2)add(45,`${n} picks off ${wd(o.ints)} passes`); if(z(o.sck)>=2)add(36+o.sck*3,`${n} has ${wd(o.sck)} sacks`); if(z(o.pyd)>=250)add(30+o.pyd/25,`${n} throws for ${o.pyd}`) }
@@ -9969,12 +10076,111 @@ function gameHeadline(g,step){ try{
       if(x.pos==="GK"&&z(o.cs)>=1&&z(o.sv)>=5)add(30,`${n} keeps a clean sheet`) }
     else if(sp==="baseball"){ if(z(o.hr)>=2)add(45+o.hr*5,`${n} homers ${o.hr===2?"twice":wd(o.hr)+" times"}`); else if(z(o.hr)===1&&z(o.rbi)>=3)add(35+o.rbi,`${n} homers and drives in ${wd(o.rbi)}`);
       else if(z(o.rbi)>=4)add(30+o.rbi,`${n} drives in ${wd(o.rbi)}`); if(z(o.ip)>=27&&z(o.er)===0)add(55,`${n} throws a shutout`); if(z(o.k)>=10)add(36+o.k,`${n} strikes out ${o.k}`) } }));
-  cand.sort((a,b)=>b[0]-a[0]); const star=cand.length?cand[0][1]:"";
+  cand.sort((a,b)=>b[0]-a[0]); return cand }
+/* round 114 (Ian: headlines): a newspaper line for a finished game, from its own box score: the night's best performance
+   on the winning side (either side in a draw) and how it was won. Every word is the box score's or the score's. */
+function gameHeadline(g,step){ try{
+  if(!g||g.hp===undefined||(!g.winner&&!g.draw))return "";
+  const BL=boxLines(g,step); if(!BL)return "";
+  const sp=typeof SPORT!=="undefined"?SPORT.id:"", W=g.winner, Ls=W?(W===g.home?g.away:g.home):null, ws=W===g.home?g.hp:g.ap, ls=W===g.home?g.ap:g.hp, mg=Math.abs(g.hp-g.ap);
+  const sur=n=>String(n||"").split(" ").slice(-1)[0], wd=n=>["no","one","two","three","four","five","six"][n]||String(n), z=v=>v||0;
+  const cand=headlineCand(sp,BL,W,g,ws,ls,mg);
+  const star=cand.length?cand[0][1]:"";
   const ROUT={football:21,basketball:20,hockey:4,soccer:3,baseball:7}[sp]||99, CLOSE={football:3,basketball:3,hockey:1,soccer:1,baseball:1}[sp]||0;
   const how=g.pens?" on penalties":g.so?" in a shootout":g.ot?(sp==="soccer"?" after extra time":" in overtime"):"";
   const sc=W?`${ws}&ndash;${ls}`:`${g.hp}&ndash;${g.ap}`;
   const body=W?`${esc(W)} ${how?"beat":mg>=ROUT?"rout":mg<=CLOSE?"edge":"beat"} ${esc(Ls)} ${sc}${how}`:`${esc(g.home)} and ${esc(g.away)} draw ${sc}`;
   return star?`${esc(star)} as ${body}`:body.charAt(0).toUpperCase()+body.slice(1) }catch(e){ return "" } }
+/* round 137 (Ian: "Game summaries are too thin. 'Fischer throws three touchdowns as Louisiana Tech edge Auburn
+   48-45' should be a short paragraph with the key takeaways"). A paragraph of two to four sentences under the
+   headline, built on the same rule as the headline: every figure is the box score's or the score's and nothing is
+   inferred. The result, then the best line on the winning side said in full, then the other side's best man, then
+   one team fact the box can carry. Nothing is said about why, because the box score does not know why. */
+function storyNum(n){ return n===1?"a":String(n) }
+function storyJoin(L){ L=L.filter(Boolean); return L.length<2?(L[0]||""):L.slice(0,-1).join(", ")+" and "+L[L.length-1] }
+/* the outer join, over clauses that already carry an "and" of their own: "ran for 121 yards and a touchdown, and
+   caught 2 passes" rather than three "and"s in a row */
+function storyBits(L){ L=L.filter(Boolean); if(L.length<2)return L[0]||"";
+  const deep=L.some(x=>/ and /.test(x));
+  return L.slice(0,-1).join(", ")+(deep?", and ":" and ")+L[L.length-1] }
+const STORY_W=["no","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"];
+/* a man's game in words, from his own line: the two or three figures that say the most. A key his line does not
+   carry drops out, so an older engine's shorter line still reads. Numerals throughout, "a" for a single one. */
+function storyMan(sp,x){
+  const o=(x&&x.s)||{}, z=v=>v||0, bits=[];
+  const td=n=>z(n)?` and ${storyNum(z(n))} touchdown${z(n)===1?"":"s"}`:"";
+  if(sp==="football"){
+    if(z(o.att))bits.push(`completed ${z(o.cmp)} of ${z(o.att)} for ${z(o.pyd)} yards${td(o.ptd)}`);
+    if(z(o.car)>=5||z(o.ryd)>=20)bits.push(`ran ${z(o.car)} time${z(o.car)===1?"":"s"} for ${z(o.ryd)} yards${td(o.rtd)}`);
+    if(z(o.rec))bits.push(`caught ${z(o.rec)} pass${z(o.rec)===1?"":"es"} for ${z(o.cyd)} yards${td(o.ctd)}`);
+    if(!bits.length&&(z(o.tkl)||z(o.sck)||z(o.ints)))bits.push(`made ${z(o.tkl)} tackle${z(o.tkl)===1?"":"s"}`+
+      (z(o.sck)||z(o.ints)?` with ${storyJoin([z(o.sck)?`${storyNum(o.sck)} sack${o.sck===1?"":"s"}`:"",z(o.ints)?`${o.ints===1?"an interception":o.ints+" interceptions"}`:""])}`:""));
+    if(z(o.int)&&z(o.att))bits.push(`threw ${o.int===1?"an interception":o.int+" interceptions"}`);
+  } else if(sp==="basketball"){
+    const ex=[]; if(z(o.reb)>=5)ex.push(`${o.reb} rebounds`); if(z(o.ast)>=4)ex.push(`${o.ast} assists`);
+    if(z(o.stl)>=3)ex.push(`${o.stl} steals`); if(z(o.blk)>=3)ex.push(`${o.blk} blocks`);
+    bits.push(`scored ${z(o.pts)}${ex.length?" with "+storyJoin(ex):""}`);
+  } else if(sp==="hockey"||sp==="soccer"){
+    const kp=x&&(x.pos==="G"||x.pos==="GK");
+    if(kp)bits.push(`made ${z(o.sv)} save${z(o.sv)===1?"":"s"}`+(z(o.so)||z(o.cs)?`${sp==="hockey"?" for the shutout":" and kept the clean sheet"}`:z(o.ga)?`, beaten ${o.ga===1?"once":o.ga===2?"twice":o.ga+" times"}`:""));
+    else { if(z(o.goals))bits.push(`scored ${o.goals===1?"once":o.goals===2?"twice":o.goals+" times"}`);
+      if(z(o.ast))bits.push(`set up ${o.ast===1?"another":o.ast}`);
+      if(!bits.length&&z(o.shots||o.sog))bits.push(`had ${z(o.shots||o.sog)} shot${z(o.shots||o.sog)===1?"":"s"}`) }
+  } else if(sp==="baseball"){
+    if(z(o.ip)){ const whole=Math.floor(z(o.ip)/3), part=z(o.ip)%3;
+      bits.push(`allowed ${z(o.er)} earned run${z(o.er)===1?"":"s"} over ${whole}${part?" "+part+"/3":""} inning${whole===1&&!part?"":"s"}`+(z(o.k)?` with ${o.k} strikeout${o.k===1?"":"s"}`:"")) }
+    else { const ex=[]; if(z(o.hr))ex.push(`${o.hr===1?"a home run":o.hr+" home runs"}`); if(z(o.rbi))ex.push(`${o.rbi} driven in`);
+      if(z(o.ab))bits.push(`went ${z(o.h)} for ${z(o.ab)}${ex.length?" with "+storyJoin(ex):""}`) }
+  }
+  return bits.length?storyBits(bits):"" }
+/* one fact about the sides, summed off the same box lines. Said only where the box carries it. */
+function storyTeamFact(sp,g,BL){
+  const z=v=>v||0, sum=(sd,k)=>(BL[sd]||[]).reduce((t,x)=>t+z((x.s||{})[k]),0);
+  const H=g.home, A=g.away, two=(k,w)=>{ const h=sum("home",k), a=sum("away",k);
+    return h+a>0?`${esc(h>=a?H:A)} ${w}, ${Math.max(h,a)} to ${Math.min(h,a)}`:"" };
+  if(sp==="football"){ const ti=sum("home","ints")+sum("away","ints");
+    if(ti)return `${ti===1?"One pass was":(STORY_W[ti]||ti)+" passes were"} picked off between them`;
+    const hy=sum("home","pyd")+sum("home","ryd"), ay=sum("away","pyd")+sum("away","ryd");
+    if(hy+ay>0)return `${esc(hy>=ay?H:A)} made the yards, ${Math.max(hy,ay)} to ${Math.min(hy,ay)}` }
+  if(sp==="basketball")return two("reb","took the boards");
+  if(sp==="hockey")return two("sog","had the shots");
+  if(sp==="soccer")return two("shots","had the shots");
+  if(sp==="baseball")return two("h","out-hit them");
+  return "" }
+function gameStory(g,step){ try{
+  if(!g||g.hp===undefined||(!g.winner&&!g.draw))return "";
+  const BL=boxLines(g,step); if(!BL)return "";
+  const sp=typeof SPORT!=="undefined"?SPORT.id:"", W=g.winner, Ls=W?(W===g.home?g.away:g.home):null;
+  const ws=W===g.home?g.hp:g.ap, ls=W===g.home?g.ap:g.hp, mg=Math.abs(g.hp-g.ap);
+  const sur=n=>String(n||"").split(" ").slice(-1)[0];
+  const ROUT={football:21,basketball:20,hockey:4,soccer:3,baseball:7}[sp]||99, CLOSE={football:3,basketball:3,hockey:1,soccer:1,baseball:1}[sp]||0;
+  const how=g.pens?" on penalties":g.so?" in a shootout":g.ot?(sp==="soccer"?" after extra time":" in overtime"):"";
+  /* the best line on a side, by the same weights the headline ranks on: its own stat, not a judgement */
+  const wSide=W?(W===g.home?"home":"away"):(g.hp>=g.ap?"home":"away"), lSide=wSide==="home"?"away":"home";
+  /* the man the headline named, where it named one, so the two never disagree. The headline's thresholds are high
+     (a hat trick, 38 saves, 100 yards), so most games give it nobody: then the best line on each side by its own
+     figures, which is what a reader wants from a paragraph even on a quiet night. */
+  const worth=x=>{ const o=(x.s||{}), z=v=>v||0;
+    if(sp==="football")return z(o.ptd)*22+z(o.pyd)*0.08+z(o.rtd)*20+z(o.ryd)*0.14+z(o.ctd)*20+z(o.cyd)*0.12+z(o.ints)*18+z(o.sck)*9+z(o.tkl)*1.2;
+    if(sp==="basketball")return z(o.pts)+z(o.reb)*1.1+z(o.ast)*1.4+z(o.stl)*2+z(o.blk)*2;
+    if(sp==="hockey")return z(o.goals)*12+z(o.ast)*6+z(o.sv)*0.8+z(o.so)*10+z(o.sog)*0.5;
+    if(sp==="soccer")return z(o.goals)*14+z(o.ast)*7+z(o.sv)*1.2+z(o.cs)*5+z(o.shots)*0.6;
+    if(sp==="baseball")return z(o.hr)*12+z(o.rbi)*5+z(o.h)*3+z(o.k)*1.6+(z(o.ip)?z(o.ip)*0.7-z(o.er)*3:0);
+    return 0 };
+  const bestBy=sd=>{ const L=(BL[sd]||[]).slice().sort((a,b)=>worth(b)-worth(a)); return L.length&&worth(L[0])>0?L[0]:null };
+  const cand=headlineCand(sp,BL,W,g,ws,ls,mg);
+  const headMan=cand.length&&cand[0][2]&&(BL[wSide]||[]).indexOf(cand[0][2])>=0?cand[0][2]:null;
+
+  const S1=W?`${esc(W)} ${how?"beat":mg>=ROUT?"routed":mg<=CLOSE?"edged":"beat"} ${esc(Ls)} ${ws}&ndash;${ls}${how}${g.cup&&g.title?" in the "+esc(g.title):""}.`
+            :`${esc(g.home)} and ${esc(g.away)} drew ${g.hp}&ndash;${g.ap}${how}.`;
+  const bw=headMan||bestBy(wSide), bl=bestBy(lSide), out=[S1];
+  /* two men of one surname, one on each side, read as a contradiction in a paragraph: both get their full name
+     (Grokbot: "Same surnames on both teams"). */
+  const share=bw&&bl&&sur(bw.n)===sur(bl.n), nm=x=>esc(share?x.n:sur(x.n));
+  if(bw){ const ph=storyMan(sp,bw); if(ph)out.push(`${nm(bw)} ${ph}.`) }
+  if(bl&&(!bw||bl!==bw)){ const ph=storyMan(sp,bl); if(ph)out.push(`For ${esc(W?Ls:g.away)}, ${nm(bl)} ${ph}.`) }
+  const tf=storyTeamFact(sp,g,BL); if(tf&&out.length<4)out.push(tf.charAt(0).toUpperCase()+tf.slice(1)+".");
+  return out.length>1?out.join(" "):"" }catch(e){ return "" } }
 function boxLines(g,step,all){
   if(typeof ENGINE_V==="undefined"||ENGINE_V<4||step===undefined||step===null||typeof SEA==="undefined"||!SEA||!SEA.roster)return null;
   const out={home:[],away:[]}, w=glStride();
@@ -10034,7 +10240,7 @@ function replayGame(g,step){
 LEAGUE.reservesHTML=function(my,hurt){
   const R=SEA.roster[my]; if(!R||R.length<3*POS.length||!bbDeep(R))return "";
   const CL=LEAGUE.classes||["Fr","So","Jr","Sr"];
-  let h=`<div class="grouphead">The end of the bench</div><div class="note">A few minutes a night, more when the game's decided, and the backup's minutes when a man ahead of him is hurt. Move one up and he joins the rotation.</div>`;
+  let h=`<div class="grouphead">Bench</div><div class="note">A few minutes a night, more when the game's decided, and the backup's minutes when a man ahead of him is hurt. Move one up and he joins the rotation.</div>`;
   h+=POS.map((P,i)=>{ const j=i+2*POS.length, c=R[j], b=R[BK(i)]; if(!c)return "";
     return `<div class="depth"><div class="dpos">${esc(P.p)}</div><div class="dbody"><div class="prow2 bk">
       <div class="pmain"><div class="pname sm">${plLink(my,c.n)}${natTag(c.n)}${hurt&&hurt[j]?` <span class="outtag">OUT</span>`:""}</div>
@@ -10686,7 +10892,12 @@ function hlStatRows(){ if(typeof live==="undefined"||!live||typeof HL_SPORT==="u
   let T=null; try{ T=HL_SPORT.liveStats(live) }catch(e){ return "" } if(!T)return "";
   const g=live.g, my=typeof S!=="undefined"?S.myTeam:null, n=typeof S!=="undefined"&&S.lsAll?99:typeof S!=="undefined"&&S.pbpOpen?8:4;   // round 120 (Ian: only four a side): every man, on a tap
   // round 121: the two sides' totals first, side by side
-  const TT=T.__team, team=TT&&TT[g.home]&&TT[g.away]?`<div class="lsteam" style="flex-basis:100%"><table style="width:100%;border-collapse:collapse;font:12px/1.4 var(--mono)"><tr><th></th><th style="text-align:right">${esc(g.away)}</th><th style="text-align:right">${esc(g.home)}</th></tr>${TT[g.home].map((r,i)=>`<tr><td style="color:var(--muted)">${esc(r[0])}</td><td style="text-align:right">${esc(String(TT[g.away][i][1]))}</td><td style="text-align:right">${esc(String(r[1]))}</td></tr>`).join("")}</table></div>`:"";
+  /* round 137 (Ian, from his own screenshot: "Notre Dame's player list sits top right in a third column while
+     Wisconsin's sits bottom left underneath the team table"). The table said flex-basis:100%, which is a flex
+     property and does nothing to a grid item, so it took one cell of the two-column grid and pushed the home side's
+     men to the row below. lsfull spans both columns (see _head: .lsteam.lsfull), and lstable gives the table the
+     page's own font with lined-up figures, because mono beside proportional read as two screens. */
+  const TT=T.__team, team=TT&&TT[g.home]&&TT[g.away]?`<div class="lsteam lsfull"><table class="lstable"><tr><th></th><th class="n">${esc(g.away)}</th><th class="n">${esc(g.home)}</th></tr>${TT[g.home].map((r,i)=>`<tr><td class="k">${esc(r[0])}</td><td class="n">${esc(String((TT[g.away][i]||[])[1]))}</td><td class="n">${esc(String(r[1]))}</td></tr>`).join("")}</table></div>`:"";
   return team+[g.away,g.home].map(tm=>{ const R=(T[tm]||[]).slice(0,n); return `<div class="lsteam ${tm===my?"mine":""}"><b>${esc(tm)}</b>${R.length?R.map(r=>`<span class="lsrow"><i data-lsp="${esc(tm)}|${esc(r.nm)}"${r.full?` data-lsn="${esc(r.full)}"`:""} role="button" tabindex="0" style="cursor:pointer;text-decoration:underline dotted">${esc(r.nm)}</i> ${esc(r.line)}</span>`).join(""):`<span class="lsrow">&mdash;</span>`}</div>` }).join("") }
 function hlStatHTML(){ if(typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveStats!=="function")return ""; return `<div class="grouphead" style="display:flex;justify-content:space-between;align-items:center">Stats, so far<button class="spbtn" data-lsall="1" style="flex:0 0 auto;padding:2px 10px">${S.lsAll?"The leaders":"Every player"}</button></div><div class="lstats" id="lstats">${hlStatRows()}</div>` }
 function hlFeedHTML(){ if(typeof live==="undefined"||!live||!((typeof pbOn==="function"&&pbOn())||(typeof hlMode==="function"&&hlMode()==="full"&&typeof hlCan==="function"&&hlCan())))return "";   // round 111: every sport's full match (football's drives aren't a playback)
@@ -10744,7 +10955,7 @@ function pollRows(prev,cur){
       <div class="psub">${SEA.rec[S.myTeam][0]}-${SEA.rec[S.myTeam][1]} &middot; outside the top 25</div>
       </div>${mv(S.myTeam)}</div>`;
   }
-  return h;
+  return h+orvHTML();
 }
 
 /* who'd be in if it ended today: conference leaders take the automatic bids,
@@ -11041,12 +11252,12 @@ function offseasonBanner(){
     ranked ${cls.rank} of ${cls.of} nationally.</div>`;
   if(cls&&cls.board&&cls.board.length)rec+=rbBannerHTML(cls.board);
   if(last.league.market)rec+=pxBannerHTML(last.league.market,my);
-  if(pin&&pin.length)rec+=`<div class="bnews"><b>Transfer portal, in:</b> ${pin.map(p=>esc(p.n)+" ("+esc(p.p)+", "+p.r+", from "+esc(p.from)+(p.start?", starting":"")+")").join(", ")}.</div>`;
-  if(pout&&pout.length)rec+=`<div class="bnews small"><b>Transfer portal, out:</b> ${pout.map(p=>esc(p.n)+" ("+esc(p.p)+", "+p.r+"): "+esc(p.why)).join("; ")}.</div>`;
+  if(pin&&pin.length)rec+=`<div class="bnews"><b>Transfer portal, in:</b> ${pin.map(p=>plSafe(my,p.n)+" ("+esc(p.p)+", "+p.r+", from "+esc(p.from)+(p.start?", starting":"")+")").join(", ")}.</div>`;
+  if(pout&&pout.length)rec+=`<div class="bnews small"><b>Transfer portal, out:</b> ${pout.map(p=>plSafe(my,p.n)+" ("+esc(p.p)+", "+p.r+"): "+esc(p.why)).join("; ")}.</div>`;
   const missed=(ptg||[]).filter(x=>!x.got);
   if(missed.length)rec+=`<div class="bnews small"><b>Transfer targets you missed:</b> ${missed.map(x=>esc(x.n)+" "+esc(x.why)).join("; ")}.</div>`;
   if(early){
-    rec+=`<div class="bnews small">${early.map(p=>esc(p.n)+" ("+esc(p.p)+")").join(", ")}
+    rec+=`<div class="bnews small">${early.map(p=>plSafe(my,p.n)+" ("+esc(p.p)+")").join(", ")}
       declared early for the draft.</div>`;
     if(early.some(p=>p.featured))
       rec+=`<div class="bnews"><b>NBA pipeline.</b> Sending a player you built to the draft
@@ -11055,11 +11266,11 @@ function offseasonBanner(){
   const ra=(last.league.realigned||[]).length?`<div class="bnews"><b>Realignment.</b> ${
     last.league.realigned.map(m=>esc(m.team)+" leaves the "+esc(LEAGUE.conf.names[m.from]||m.from)+
       " for the "+esc(LEAGUE.conf.names[m.to]||m.to)).join("; ")}.</div>`:"";
-  const hz=last.awards.mvp[0]?`<div class="bnews small">${esc(last.awards.mvp[0].n)}
+  const hz=last.awards.mvp[0]?`<div class="bnews small">${plSafe(last.awards.mvp[0].t,last.awards.mvp[0].n)}
     (${esc(last.awards.mvp[0].p)}, ${esc(last.awards.mvp[0].t)}) won the ${LEAGUE.awards.mvp}.</div>`:"";
   const mine=(last.awards.team&&last.awards.team.list||[]).filter(x=>x.team===my);
   const acn=mine.length?`<div class="bnews"><b>All-conference.</b> ${
-    mine.map(x=>esc(x.n)+" ("+esc(x.pos)+")").join(", ")} made the
+    mine.map(x=>plSafe(my,x.n)+" ("+esc(x.pos)+")").join(", ")} made the
     All-${esc(LEAGUE.conf.names[last.awards.team.group]||"")} team.</div>`:"";
   const cm=(last.coaching.coordMoves||[]).filter(m=>m.from===my);
   const cmn=cm.length?`<div class="bnews flag"><b>Staff loss.</b> ${
@@ -11080,7 +11291,7 @@ function offseasonBanner(){
       return `<div class="grouphead">Your players in the NBA draft &mdash; ${last.year}</div>`+
         mine.map(d=>`<div class="drow">
           <span class="dpick">${d.d.round}.${String(d.d.pick).padStart(2,"0")}</span>
-          <div class="fmain"><div class="fname">${esc(d.n)}
+          <div class="fmain"><div class="fname">${plSafe(S.myTeam,d.n)}
             <span class="dpos">${esc(d.p)}</span></div>
           <div class="fnote">Drafted by ${esc(d.d.nfl)}${d.early?" &middot; "+(d.c===0?"one-and-done":"turned pro after his "+(["freshman","sophomore","junior"][d.c]||"junior")+" year"):""}${
             d.d.overall===1?" &middot; No. 1 overall":""}</div></div>
@@ -11811,6 +12022,7 @@ function presentAsk(r,floorCall){
       if(typeof HL!=="undefined")HL.bigFor=null;   /* round 111: the call screen reflows the page; the full match scrolls back to its field after it */
       live.ask={dp:r.ask, mine:r.mine, theirs:r.theirs, q:r.q,
                 team:r.side?(r.side==="home"?live.g.home:live.g.away):S.myTeam, at:Date.now(), floor:!!floorCall};
+      live.ask.hot=callHotZones();   // read from the screen that is still up: render() is about to replace it
       render();
       // round 100 (Grokbot, soccer on a phone: "call screens land scrolled to the bottom, so the read is off-screen"): a
       // new call opens at its top when the page was scrolled away from it
@@ -11980,6 +12192,44 @@ function livePlanNow(){ if(!live)return plan; const side=live.userIsHome?"home":
    arming lapses after a few seconds or on a tap anywhere else (Grokbot: a click meant for Full match landed on
    Shorten the game as the screen moved, and the plan changed with nothing said) */
 let PLAN_ARM=null; const PLAN_ARM_MS=4000;
+/* round 137 (Grokbot: "a tap meant for Very Fast became a graded Trap the ball handler", reported in four sports and
+   measured in five of the seven): when a call comes up the live screen's own controls go with it, and a call option
+   can land on the very pixel the thumb was already travelling to. The 700 ms deadline on the call buttons covers the
+   swap itself and nothing after it. Measured on the published build, soccer: the pixel of "Take the game to them"
+   came to hold "Overload the right", and tapping it was graded at +900 ms, +2 s and +3.5 s. Only +150 ms was blocked.
+   So the pixels those controls held are remembered as the call opens, and a call option tapped inside one of them
+   asks for a second tap instead of being graded.
+   The zone stays hot for as long as the call is up, rather than for a few seconds. The first version expired after
+   PLAN_ARM_MS on the reasoning that a plan change has that long to make its second tap, which was wrong twice over:
+   PLAN_ARM_MS is referenced nowhere (planArmed has no clock at all, since round 120 took the expiry out), so a plan
+   stays armed until the next press, and there is no measured moment at which a reach is safely over. The cost is one
+   extra tap on an option that happens to sit where a control was, and it is paid only there. */
+const CALL_HOT_SEL="[data-speed],[data-whl],[data-hlm],.wbtn,[data-midplan],[data-midsub],[data-midact],#wleave,#wtactics";
+const CALL_ARM_FLOOR=250;             // a floor, as a plan change has, so one quick double tap of the same reach cannot confirm
+function callHotZones(){ const out=[]; try{ if(!document.querySelectorAll)return out;
+  document.querySelectorAll(CALL_HOT_SEL).forEach(e=>{ if(!e.getBoundingClientRect)return; const r=e.getBoundingClientRect();
+    /* only what the window shows: a thumb cannot be on its way to a pixel that is off screen, and counting those made
+       the first version of the probe report ten collisions a player could never have made */
+    if(r.width&&r.height&&r.bottom>0&&r.top<(window.innerHeight||0))out.push([r.left,r.top,r.right,r.bottom]) }) }catch(e){}
+  return out }
+function callInHot(x,y){ const h=live&&live.ask&&live.ask.hot; if(!h||x==null||y==null)return false;
+  for(let i=0;i<h.length;i++){ const z=h[i]; if(x>=z[0]&&x<=z[2]&&y>=z[1]&&y<=z[3])return true } return false }
+/* armed in place, with no re-render: redrawing would move the page under the thumb once more, which is the fault itself */
+function callArmInPlace(b,lab){ if(b.dataset.callarm)return;
+  const was=b.innerHTML, al=b.getAttribute&&b.getAttribute("aria-label");
+  b.dataset.callarm=String(Date.now()); b.innerHTML="Tap again: "+esc(lab); b.classList.add("armed");
+  if(al)b.setAttribute("aria-label","Tap again: "+lab);
+  setTimeout(()=>{ if(b.dataset.callarm){ delete b.dataset.callarm; b.innerHTML=was; b.classList.remove("armed");
+    if(al)b.setAttribute("aria-label",al) } },12000) }
+function callNeedsSecond(b,ev){
+  if(!live||!live.ask||!b||!b.dataset)return false;
+  const t=Date.now();
+  if(b.dataset.callarm){ if(t-(+b.dataset.callarm||0)<CALL_ARM_FLOOR)return true; delete b.dataset.callarm; return false }
+  const x=ev&&ev.clientX!=null?ev.clientX:null, y=ev&&ev.clientY!=null?ev.clientY:null;
+  if(x==null||y==null||(!x&&!y))return false;              // a keyboard answer, or a scripted click with no point
+  if(!callInHot(x,y))return false;
+  const o=((live.ask.dp&&live.ask.dp.opts)||[]).filter(q=>String(q[0])===String(b.dataset.call))[0];
+  callArmInPlace(b,o?String(o[1]):"this call"); return true }
 // round 108: a sport's extra live instructions (soccer: all-out attack, park the bus), engine 22
 function liveExtra(){ return typeof LIVE_EXTRA!=="undefined"&&(typeof ENGINE_V==="undefined"||ENGINE_V>=22)?LIVE_EXTRA:{} }
 function livePlanOk(p){ return !!(PLANS[p]||liveExtra()[p]) }
@@ -12164,6 +12414,8 @@ function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".
   }
   // in a hot seat, hand over before the week is resolved
   if(isHotSeat() && (S.turn||0) < coachCount()-1){
+    paneToResult();                               /* round 137: the second handover site, the one that hands on with a
+                                                     game still to play. The other is in doAdvance. */
     stashCoach();
     live=null; plan="balanced";
     loadCoach((S.turn||0)+1);
@@ -12191,6 +12443,7 @@ function resolveWeek(step){
   skipCupNight();
   skipOffDaysNow();
   if(isHotSeat())plan="balanced";               // one coach: your gameplan stays as you set it
+  paneToResult();
   flash={type:wasPost?"post":"week",step:step,cup:wasCup};     // a live playoff game gets its result card too
   // on a phone the result card is on the Team view: a game finished from Scores showed only the bracket (Instinct,
   // round 42: "a playoff win without an ending")
@@ -12472,6 +12725,13 @@ function serLine(ng,my){
 function ngWeek(ng){ return ng.week!==undefined?ng.week:SEA.step }
 /* the postseason's last round (round 56: "beaten in the final" asked whether the team that beat you went on to win it all, so a
    Division Series loss to the eventual champion read as a final: Instinct) */
+/* round 137 (Instinct: a conference-final defeat read "Season over: out of the playoffs, 2-4 in the series"): a team
+   that went out in the conference final was in the playoffs, and deep in them. The round is in the game's own title
+   ("East \u00b7 Conference Final, game 3"), which every series sport writes the same way, so the line names where the
+   season ended without each league having to declare it twice. */
+function seriesRoundName(g){ const t=String((g&&g.title)||""); if(!t)return null;
+  const s=t.replace(/^[^\u00b7]*\u00b7\s*/,"").replace(/,\s*game\s*\d+\s*$/i,"").trim();
+  return s&&s.length<40?s:null }
 function finalRound(){ const P=LEAGUE.post&&LEAGUE.post.phases; return P&&P.length?String(P[P.length-1]).replace(/g\d+$/,""):null }
 /* what the browser said when it refused (round 56): the error's name, and the storage in use against the allowance */
 function saveWhy(){ const F=store.lastFail; if(!F)return " (the disk may be nearly full)";
@@ -12699,10 +12959,76 @@ function newDynasty(team,seed,coachName,roster){
 function WK(){ return LEAGUE.text.week||"week" }
 /* "for the season" only when it is: the rest of the regular season (14 was a football season's weeks, and in basketball
    "out for the season" sat beside "out 10 more game days" on one screen: Muse, round 50) */
-function injSeason(w){ const left=(SEA&&LEAGUE.weeks)?Math.max(1,LEAGUE.weeks-SEA.step):14; return w>=Math.min(left,LEAGUE.weeks||14) }
-/* an injury's length on a badge: games where a step is a game day (Ian: "Out 10w" in basketball) */
-function outFor(n){ return LEAGUE.daily?`${n} ${n===1?"game":"games"}`:`${n}w` }
+/* round 137: once the regular season is over there is no season left to be out for, and left below is pinned at 1,
+   so this answered yes to every absence: a man out one game in the playoffs read "out for the season". */
+function injSeason(w){ if(SEA&&LEAGUE.weeks&&SEA.step>=LEAGUE.weeks)return false;
+  const left=(SEA&&LEAGUE.weeks)?Math.max(1,LEAGUE.weeks-SEA.step):14; return w>=Math.min(left,LEAGUE.weeks||14) }
+/* an injury's length on a badge, short (Ian: "Out 10w" in basketball). Round 137: this printed raw steps with the
+   word "games" on it in the three daily leagues, which is the round 50 complaint in two characters less: "OUT 45
+   games" on a man who misses 37 of them. It counts the club's games now, like every other site, and falls back to
+   days, which a step in a daily league is. FIVE screens draw this badge and all five pass the club now: the starter
+   and backup rows here, the team page (core 93_teampage), baseball's pitching staff card (baseball 75_screens) and
+   hockey's rest of the squad (leagues/nhl 97_deepviews). The last two were passing no club at all, so the staff
+   card printed "OUT 31d" where the roster screen beside it said 28 games. Hockey's deep rows cannot show it at all
+   (pickInjuredPos only ever picks a starter, and only soccer and pro football go deeper: 1,367 absence-days over
+   200 hockey steps, every one a starter), so that one is consistency and not a fault anyone could see. The first
+   three went in grep-verified and a run found the fourth at once, which is the whole argument for drawing the badge
+   in a test (test/injury-games.js, group screen). */
+function outFor(n,team){ const g=outGamesIn(n,team);
+  if(g!=null)return `${g} ${g===1?"game":"games"}`;
+  return LEAGUE.daily?`${n}d`:`${n}w` }
 function stepWord(n){ const w=LEAGUE.text.stepWord||(LEAGUE.text.week?"game day":"week"); return n===1?w:w+(/h$/.test(w)?"es":"s") }   // round 117: soccer's "match" ("game day" is football's: epl-screens)
+/* round 137 (Muse: "Injuries are counted in game days. Out 105 more game days should be games"). The number an
+   absence carries is steps, and a step is a calendar day in the three daily leagues, so relabelling it "games"
+   makes a true statement false: hockey's regular season is 194 steps and 84 games. An earlier pass built that
+   relabel, reverted it for that reason, and left a note asking for the real fix: count the club's own games inside
+   those steps, and say "games" only of that count.
+   MEASURED BY OBSERVATION, not by recomputing this window (tools/measure/injury-observed.js): it reads the number
+   off the roster screen's own markup, then plays one advance at a time to the end of the regular season and counts
+   the games the club really played before the man came back. Over every club, the number the screen showed was
+   right for this many absences, published build then this one:
+     hockey     0 of 19  ->  19 of 19   (published mean 28.8 steps out, worst "out 97 game days" for 42 games)
+     baseball   0 of 19  ->  19 of 19   (published mean 7.3, worst "out 78 game days" for 62 games)
+     basketball 14 of 23 ->  23 of 23   (published mean 1.1, worst "out 45 game days" for 37 games)
+   Both columns are one run each at ADV=400, the same seed, to the end of the regular season: an earlier version of
+   this note had the published column from a shorter run, which made its zeros partly inferred and understated the
+   worst case ("out 81 game days" for 35).
+   The two football leagues are left alone on purpose: a step is a week there, so "weeks" is true, and it is the
+   unit a football coach thinks in. Their gap is bye weeks alone (105 of 130 exact, worst 1).
+   Soccer is NOT in this, and the measurement is why: a cup week is two advances on one step, so an absence there is
+   counted in match-parts and "matches" is close to true (284 of 298 exact). Counting games made it worse, 263 of
+   298, and wrong around a cup half. The flag went on there for an afternoon on an idiom argument and came off on a
+   measurement; src/leagues/epl/05_league.js carries that note.
+   Where the fixture list cannot answer, the step count stands with a word that is true of a step. Two cases, both
+   measured: a spell outliving the fixture list prints the games it has left in the regular season, and that is the
+   number of games the man really missed (Edmonton, "out 67 games", 67 missed); a spell with no games left to count
+   at all falls back, which happened once in the 82 absences that run saw across the three leagues (61 ran their
+   course, 21 were still out when the regular season ended), on a man hurt at the last step, and printed "out 105
+   game days" (Muse's own string) until the fallback was given "days". Muse's number is not a coincidence: two men
+   read "out 105 game days" on the published build, and the one with no games left to count is the one it survived
+   on.
+   LEAGUE.outInGames is set on the three leagues where the number misleads, so which they are is greppable and not
+   inferred from a flag that means something else. */
+/* from: the day the spell is being counted from, today unless a caller says otherwise. The sim digest reports an
+   injury that happened earlier in the block it just played, and prints the length it had on that day, so its window
+   starts on that day and not on today's step. */
+function outGamesIn(n,team,from){
+  if(!LEAGUE.outInGames||!SEA||!SEA.sched||!n||!team)return null;
+  const s0=(from==null?SEA.step:from), to=s0+n; let g=0;
+  for(let i=0;i<SEA.sched.length;i++){ const x=SEA.sched[i];
+    if(x.week>=s0&&x.week<to&&(x.home===team||x.away===team))g++ }
+  return g||null;                                   // 0 left is no answer, not "out 0 more games"
+}
+/* the number and its unit apart, so each caller keeps its own word order: "out 12 games", "suspended for 3 more
+   matches", "about 12 games". Returning the pair already joined gave "out 12 games more", which is why this is a
+   pair and not a string */
+function outUnit(n,team,from){ const g=outGamesIn(n,team,from);
+  if(g!=null)return {n:g,w:g===1?"game":"games"};
+  /* no games to count: the playoffs, or a spell the fixture list runs out under. stepWord says "game day" in a
+     daily league, and a step there is a calendar day whether a game falls on it or not, so the fallback says "day".
+     This is the one place Muse's "out 105 more game days" survived the fix. */
+  if(LEAGUE.outInGames&&LEAGUE.daily)return {n:n,w:n===1?"day":"days"};
+  return {n:n,w:stepWord(n)} }
 /* a career's record: W-D-L where games can be drawn */
 function careerRec(C,team,from,to){ const o=yourOTL(team,from,to); return o!==null?`${C.w}-${C.l-o}-${o}`:LEAGUE.draws?`${C.w}-${C.d||0}-${C.l}`:`${C.w}-${C.l}` }
 /* hockey: your overtime losses, which careers and stops never kept (losses include them; Dynasty
@@ -12807,10 +13133,19 @@ let liveAway=false, tacticsOpen=false;
    in place about once a second) */
 if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("click",e=>{ const x=e.target&&e.target.closest?e.target.closest("[data-lsp]"):null; if(!x||!live||live.done)return;
   const [tm,sn]=x.dataset.lsp.split("|"), R=(SEA.roster&&SEA.roster[tm])||[], p=x.dataset.lsn?R.find(q=>q&&q.n===x.dataset.lsn):R.find(q=>q&&String(q.n).split(" ").slice(-1)[0]===sn); if(!p)return;   /* round 136: by his full name where the panel gives it (hockey 44: a goalie's surname opened a skater's page) */
-  leaveLive(); playerSel={team:tm,name:p.n}; render(); try{ window.scrollTo(0,0) }catch(e2){} });   // round 121: the team page (sportTacticsView)
+  leaveLive(); try{ window.scrollTo(0,0) }catch(e2){} playerSel={team:tm,name:p.n}; render(); try{ window.scrollTo(0,0) }catch(e2){} atTopNext(); });   // round 121: the team page (sportTacticsView); round 137: at the top before the draw as well as after
 function leaveLive(){ if(!live||live.done)return; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at;
   liveAway=true; if(view!=="team"&&view!=="stand"&&view!=="scores")view="team"; render(); try{ window.scrollTo(0,0) }catch(e){} }
 function backToLive(){ if(!live||live.done){ liveAway=false; render(); return } liveAway=false; tacticsOpen=false; gameSel=null; playerSel=null; render(); try{ window.scrollTo(0,0) }catch(e){} }
+/* round 137: when a result arrives, the pane it lands in has to be the result's, not whatever page was open when you
+   pressed Play. The game page, the player page and the team page all outrank `view` in the render chain, so a box
+   score opened before an advance stayed up with the new result beside it in the side panel. Grokbot reported it in
+   every sport he checked ("it keeps the game 1 box score, or the last player page opened, while the left side shows
+   the new result") and it reproduces on the path he played, his own game run to its end, in all seven. Every site
+   that sets `flash` calls this. He asked for the pane to be repointed at the game just played: it is cleared
+   instead, because your own result comes first by design (round 42) and a box score would give away a score the
+   half reveal is still holding back. */
+function paneToResult(){ gameSel=null; playerSel=null; tacticsOpen=false }
 function liveAwayBar(){ if(!liveAway||!live||live.done)return ""; const g=live.g, h=live.eng?live.eng.h:0, a=live.eng?live.eng.a:0;
   return `<div class="cand on" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0"><div><b>Your game is paused</b> &middot; ${esc(g.away)} ${a}&ndash;${h} ${esc(g.home)}</div><button class="advance" id="wback" style="flex:0 0 auto">Back to the game</button></div>` }
 function advLabel(){
@@ -12820,6 +13155,25 @@ function advLabel(){
   if(LEAGUE.skipIdle&&LEAGUE.dates&&SEA.phase==="week"&&!isHotSeat()&&!SEA.nextGame(S.myTeam)){
     const nx=SEA.sched.filter(x=>x.week>SEA.step&&(x.home===S.myTeam||x.away===S.myTeam)).sort((x,y)=>x.week-y.week)[0];
     if(nx&&LEAGUE.dates[nx.week])return `Play ${LEAGUE.dates[nx.week]}`;
+  }
+  /* round 137 (Instinct: a coach's button read "PLAY OCT 16" under a card headed "NEXT UP OCT 17"): in a shared seat
+     the day belongs to the league and not to one coach, so skipIdleDays stands aside (it returns on isHotSeat) and the
+     step can sit on a day this coach does not play. The button went on naming that date with "Play" while the card
+     beside it named their real next game, which cardGame finds for them. Measured on the published build: 39 of 180
+     buttons across the three daily leagues named a day their coach was not playing (nhl 35 of 60, mlb 4 of 60, nba 0
+     of 60). The press cannot jump to their next game the way a solo seat does, because the other coaches play the days
+     in between, so the label names what the press actually does: hand the device on, or sim the day where this coach is
+     the last to act. Measured, not assumed: a press by a coach who is not last leaves SEA.step where it was.
+     Keyed on LEAGUE.daily and not LEAGUE.skipIdle: pro basketball sets the first and not the second, so keyed on
+     skipIdle it was left out of the fix altogether, and its 0 of 60 in the measurement meant the case was never
+     reached in 60 presses and not that the label was right. A club there has three open dates in 82 fixtures, and
+     in a shared seat 60 presses is about 30 days, so the case has to be built rather than waited for: its first
+     open date is step 46 for Boston and 42 for New York, and played up to one of those the published build fails
+     both labels, the hand-over and the sim. test/hotseat-day.js builds it that way and no longer exempts pro
+     basketball from its reach guard. */
+  if(LEAGUE.daily&&LEAGUE.dates&&SEA.phase==="week"&&isHotSeat()&&!SEA.nextGame(S.myTeam)){
+    if((S.turn||0)<coachCount()-1)return "Pass it over";          // the same words as the screen it brings up
+    if(LEAGUE.dates[SEA.step])return `Sim ${LEAGUE.dates[SEA.step]}`;
   }
   return SEA.buttonLabel();
 }
@@ -12833,7 +13187,7 @@ function simPostOn(ph){
     if(SEA.phase!=="done"&&SEA.postMatchup(S.myTeam))break;
   }
   LEAGUE.ui.afterAdvance(was);                  // the views follow the last round played (Selection Sunday's field)
-  flash={type:"post"}; reveal=null; save(); render();
+  paneToResult(); flash={type:"post"}; reveal=null; save(); render();
 }
 /* an old copy (round 48): the site's version.json names every game's current build; a page whose own stamp differs
    was served from the browser's cache, and says so once, with a reload that asks for the new one */
@@ -12880,7 +13234,7 @@ function doAdvance(){
   // no live game to play (a bye, or watching turned off): still hand over
   if(isHotSeat() && (S.turn||0) < coachCount()-1){
     S.plans[before]=plan;
-    stashCoach(); live=null; plan="balanced";
+    paneToResult(); stashCoach(); live=null; plan="balanced";
     loadCoach((S.turn||0)+1);
     handoff=true; save(); render(); return;
   }
@@ -12894,6 +13248,7 @@ function doAdvance(){
   if(isHotSeat())plan="balanced";
   if(isHotSeat()){ stashCoach(); loadCoach(0) }
   LEAGUE.ui.afterAdvance(ph);
+  paneToResult();
   flash={type:SEA.phase==="week"||before<LEAGUE.weeks?"week":"post",step:before,cup:wasCup};
   if(!isWide()&&heroGame())view="team";              // your result first, on a phone too (round 42)
   const g=heroGame();
@@ -12983,6 +13338,11 @@ function openOffseason(){
   S.off={year:SEA.year,act:A,jobs:jobs,poach:poach,move:null,pool:LO.pool,staff:staffCands,
     picks:Object.assign({phil:(U.phil||"balanced"),oc:staffDefault(staffCands.oc),dc:staffDefault(staffCands.dc)},LO.picks),
     rngA:[rng.a,rng.sp]};
+  /* round 137: and the page you had open at the end of the season does not come with you. The offseason draws a
+     player page when playerSel is set (that is how a name on an offseason screen opens his page), so a man opened
+     in the last week of the season was the summer's first screen. The clear at the end of the summer, in
+     commitOffseason below, was the other half of this and was already there. */
+  paneToResult();
   flash=null; save(); render();
 }
 
@@ -13156,6 +13516,12 @@ function endSeason(rng,choices,act,seasonTeam){
     S.coaches.forEach(c=>{c.expNow=expectations(c.myTeam); c.plans={}; c.promos={}; c.fires={}});
     loadCoach(0);
   }
+  /* round 137 (Grokbot: "the same stale line then sits under the Season 2 hub", in four of its seven games): render
+     draws gamePageView before it looks at the view, so a game page left open was still open after the summer was
+     committed, and last season's game is not in the new season's record. Whatever was being looked at belonged to
+     the season that just ended. */
+  /* round 137, the second pass: it cleared two of the three, and the team page is the third. */
+  paneToResult();
   flash={type:"offseason"}; view="team"; save(); render();
 }
 
@@ -13163,6 +13529,17 @@ function endSeason(rng,choices,act,seasonTeam){
 /* a rank beside a name: college's poll and soccer's table position mean something; the pro leagues' 1-25 ranking
    didn't (round 67, Ian: "relevant in college football, not in other sports"), so they show records instead */
 function ranksMean(){ return !!LEAGUE.position||LEAGUE.id==="cfb"||LEAGUE.id==="ncaab" }
+/* round 137 (Ian: "the poll should show others receiving votes"). The teams just outside the top 25, in the poll's
+   own order, with their records. There are no ballots in this model: the ranking is a score, not a count of votes,
+   so no vote totals are invented and none are shown. What the line tells you is what a real poll's line tells you,
+   which teams are next. Only the two poll leagues call it; a pro league's tab is a ranking and has no such line. */
+function orvHTML(n){ try{ if(!SEA.poll||typeof SEA.poll.order!=="function")return "";
+  const o=SEA.poll.order(); if(!o||o.length<=RANK_TOP)return "";
+  const next=o.slice(RANK_TOP,RANK_TOP+(n||10)).filter(Boolean); if(!next.length)return "";
+  const rec=t=>{ const r=SEA.rec&&SEA.rec[t]; return r?` <span class="orvr">${r[0]}&ndash;${r[1]}</span>`:"" };
+  return `<div class="grouphead">Others receiving votes</div><div class="orv">`
+    +next.map(t=>`<span class="orvt${t===S.myTeam?" mine":""}" style="--tc:${teamInk(t)}">${esc(t)}${rec(t)}</span>`).join("")
+    +`</div>` }catch(e){ return "" } }
 function rkTag(r){return ranksMean()&&r&&r<=RANK_TOP?`<span class="rk" title="${LEAGUE.position?"Table position":"Ranked No. "+r}">${LEAGUE.position?"":"#"}${r}</span>`:""}   // "#8", so it reads as a ranking, not part of a code
 
 function gameLine(g,mine,step){
@@ -13184,7 +13561,7 @@ function gameLine(g,mine,step){
   const rv=LEAGUE.rivals.name(g.home,g.away);
   if(rv)chips.push(`<span class="chip riv">${esc(rv)}</span>`);
   // round 136 (Ian): tap a played game to open its page
-  const gp=step!==undefined&&step!==null&&g.hp!==undefined?` data-gamepage="${step}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}" role="button" tabindex="0" style="cursor:pointer"`:"";
+  const gp=step!==undefined&&step!==null&&g.hp!==undefined?` data-gamepage="${gpKey(g,step)}" role="button" tabindex="0" style="cursor:pointer"`:"";
   return `<article class="${cls}"${gp}><div class="edge" style="${mine?`background:${teamInk(g.winner)}`:""}"></div><div class="gbody">
     ${LEAGUE.homeFirst?side(g.home,g.hp,g.hrank,hw&&!g.draw,g.hseed,g.hrec)+side(g.away,g.ap,g.arank,!hw&&!g.draw,g.aseed,g.arec)
       :side(g.away,g.ap,g.arank,!hw,g.aseed,g.arec)+side(g.home,g.hp,g.hrank,hw,g.hseed,g.hrec)}
@@ -13196,8 +13573,24 @@ function gameLine(g,mine,step){
    chance's own model, liveChance, read after each stretch or drive), both sides' team stats and players, and Watch. A
    computer game keeps no play-by-play: it's played again from its own dice (replayGame), as Watch does; nothing kept. */
 let gameSel=null;
-function gamePageGame(){ if(!gameSel||!SEA||!SEA.weeks)return null; const W=SEA.weeks[gameSel.w]; if(!W)return null;
-  const g=W.games.find(x=>x.home===gameSel.home&&x.away===gameSel.away&&!!x.cup===!!gameSel.cup); return g?{g,w:gameSel.w}:null }
+/* round 137 (Grokbot, in the top three fixes of five of its seven games): every postseason game opened "That game
+   isn't in this season's record". SEA.weeks is the regular season's own record and the postseason never writes to it:
+   each sport keeps its games in SEA.rounds (and college football its bowls, both colleges their conference titles),
+   so looking in weeks alone could not find the Liberty Bowl, the play-in, a play-off leg or a Wild Card game. The
+   game is found at read time rather than stamped with its step when it is played, so a tester's save made on the
+   published build opens its games too. */
+function postGames(){ const out=[]; if(!SEA)return out;
+  const add=a=>{ if(Array.isArray(a))for(const g of a)if(g&&g.home&&g.hp!==undefined)out.push(g) };
+  const bag=v=>{ if(!v||typeof v!=="object")return; if(Array.isArray(v))add(v); else for(const k of Object.keys(v))add(v[k]) };
+  bag(SEA.rounds); bag(SEA.bowls); bag(SEA.titles); bag(SEA.ctGames); return out }
+function gamePageGame(){ if(!gameSel||!SEA)return null;
+  // a series plays the same two teams in the same building up to four times, so the key carries which game it was
+  const match=x=>x&&x.home===gameSel.home&&x.away===gameSel.away&&!!x.cup===!!gameSel.cup
+    &&(gameSel.series==null||(String(x.series)===gameSel.series&&x.gameNo===gameSel.no));
+  const W=SEA.weeks&&SEA.weeks[gameSel.w];
+  if(W&&W.games){ const g=W.games.find(match); if(g)return {g,w:gameSel.w} }
+  for(const g of postGames())if(match(g))return {g,w:gameSel.w};
+  return null }
 const GP_PER={nba:[4,"Q"],ncaab:[2,"H"],nhl:[3,"P"],epl:[2,"H"],mlb:[9,""]};
 function gpLineScore(g){ const D=g.drives||[]; if(!D.length)return "";
   let cols=[], H=[], A=[];
@@ -13213,11 +13606,19 @@ function gpLineScore(g){ const D=g.drives||[]; if(!D.length)return "";
   return `<table class="gpline"><tr><th></th>${cols.map(c=>`<th>${c}</th>`).join("")}<th>T</th></tr>${row(g.away,A,g.ap)}${row(g.home,H,g.hp)}</table>` }
 function gpWinChart(g,w){ const D=g.drives||[]; if(!D.length||typeof liveChance!=="function")return "";
   let pre; try{ pre=LEAGUE.wdl?withPlan("balanced",()=>LEAGUE.wdl(g.home,g.away,true,!!g.neutral)):[withPlan("balanced",()=>winProb(g.home,g.away,true,!!g.neutral)),0] }catch(e){ return "" }
-  const kept=S.planPre&&S.planPre[planPreKey(w,g.cup?1:0)];   // your game: the chance the card showed before it
-  if(kept&&kept.c!=null&&(g.home===S.myTeam||g.away===S.myTeam)){ const c=kept.c/100; pre=[g.home===S.myTeam?c:1-c,0] }
-  const sig=LIVE_SIG[LEAGUE.id]||10, pts=[[0,pre[0]+(pre[1]||0)/2]];
+  /* round 137: the chart used the plan's own chance as the prior behind every point, so its "start N%" contradicted
+     both the card and the live bar's "before the game" figure. The bar already does this right (94_staffplan.js:425):
+     the prior moves from the card's figure at kickoff to the plan's as the game is played, so the first reading gives
+     nothing away and the late points, where the prior counts, are the plan's. The chart now blends the same way, so
+     all four surfaces agree. A game that is not yours has one prior and is drawn exactly as before. */
+  const kept=S.planPre&&S.planPre[planPreKey(w,g.cup?1:0)];
+  let pre0=pre;
+  if(kept&&kept.c!=null&&(g.home===S.myTeam||g.away===S.myTeam)){ const mine=g.home===S.myTeam, c=kept.c/100, k=planCardPct(kept)/100;
+    pre=[mine?c:1-c,0]; pre0=[mine?k:1-k,0] }
+  const blend=t=>{ const q=Math.max(0,Math.min(1,t)); return pre0.map((x,i)=>q*x+(1-q)*(pre[i]!=null?pre[i]:x)) };
+  const sig=LIVE_SIG[LEAGUE.id]||10, pts=[[0,pre0[0]+(pre0[1]||0)/2]];
   D.forEach((d,i)=>{ const sc=liveScore(d); if(sc[0]==null)return; const tau=liveTau(d), poss=d.q!==undefined?(d.home?1:-1):0;
-    const c=i===D.length-1?(g.hp>g.ap?1:g.hp<g.ap?0:0.5):liveChance(sc[0]-sc[1],tau,pre,sig,poss); const p=Array.isArray(c)?c[0]+(c[1]||0)/2:c;
+    const c=i===D.length-1?(g.hp>g.ap?1:g.hp<g.ap?0:0.5):liveChance(sc[0]-sc[1],tau,blend(tau),sig,poss); const p=Array.isArray(c)?c[0]+(c[1]||0)/2:c;
     pts.push([Math.min(1,1-tau),p]) });
   const W=600,Hh=150,x=t=>(t*W).toFixed(1),y=p=>((1-p)*Hh).toFixed(1), path=pts.map((q,i)=>(i?"L":"M")+x(q[0])+","+y(q[1])).join(" ");
   return `<div class="gpwin"><div class="gpwinlab"><span>${esc(g.home)}</span><span>win chance through the game</span></div>
@@ -13227,6 +13628,8 @@ function gpWinChart(g,w){ const D=g.drives||[]; if(!D.length||typeof liveChance!
    performers from the box (statProd, the awards' own measure, on the game's line) */
 function gpRecap(g,w){ let h=""; try{
   const hl=typeof gameHeadline==="function"?gameHeadline(g,w):""; if(hl)h+=`<div class="hhead" style="margin:8px 0 4px">${hl}</div>`;
+  /* round 137 (Ian: "game summaries are too thin"): the paragraph under the line, every figure out of the box */
+  const st=typeof gameStory==="function"?gameStory(g,w):""; if(st)h+=`<div class="gstory">${st}</div>`;
   const my=S.myTeam, mine=g.home===my||g.away===my;
   if(mine&&typeof momentsOf==="function"){ const M=momentsOf(g,my); if(M.length)h+=`<div class="momentcard">${M.map(x=>`<div class="mline"><b>${esc(x.h)}.</b> ${x.l}</div>`).join("")}</div>` }
   const BL=typeof boxLines==="function"?boxLines(g,w,true):null;
@@ -13237,7 +13640,7 @@ function gpRecap(g,w){ let h=""; try{
       return isPitcher(r.pos)?((L.ip||0)>=9?(L.ip||0)/3*1.5+(L.k||0)-(L.er||0)*2:0):(L.h||0)*2+(L.hr||0)*4+(L.rbi||0)*2+(L.bb||0)+(L.r||0) };
     const bsTxt=r=>{ const L=r.s||{}; return isPitcher(r.pos)?`${ip(L.ip||0)} IP, ${L.k||0} K, ${L.er||0} ER`:`${L.h||0} for ${L.ab||0}${L.hr?", "+(L.hr>1?L.hr+" HR":"HR"):""}${L.rbi?", "+L.rbi+" RBI":""}${L.bb?", "+L.bb+" BB":""}` };
     const top=sd=>(BL[sd]||[]).map(r=>({r,v:gs(r)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,2);
-    const row=(sd,x)=>`<div class="fnote" style="display:flex;align-items:center;gap:8px;margin:3px 0">${typeof faceSVG==="function"?faceSVG(x.r.n,teamColor(g[sd]),30):""}<span><b>${esc(x.r.n)}</b> <span class="dpos">${esc(String(x.r.pos).replace(/\d+$/,""))}</span> ${esc(g[sd])}: ${esc(String(BS?bsTxt(x.r):statLine(x.r.pos,Object.assign({g:1},x.r.s))).replace(/ in 1 games?$/,"").replace(/,? (\d+ games?|1 game)$/,"").replace(/(\d+)(?:\.0)? (PPG|RPG|APG|BPG|SPG)/g,(m,n,k)=>n+" "+({PPG:"pts",RPG:"reb",APG:"ast",BPG:"blk",SPG:"stl"}[k])))}</span></div>`;   // one game's line, not a season's averages
+    const row=(sd,x)=>`<div class="fnote" style="display:flex;align-items:center;gap:8px;margin:3px 0">${typeof faceSVG==="function"?faceSVG(x.r.n,teamColor(g[sd]),30):""}<span><b>${esc(x.r.n)}</b> <span class="dpos">${esc(String(x.r.pos).replace(/\d+$/,""))}</span> ${tNm(g[sd])}: ${esc(String(BS?bsTxt(x.r):statLine(x.r.pos,Object.assign({g:1},x.r.s))).replace(/ in 1 games?$/,"").replace(/,? (\d+ games?|1 game)$/,"").replace(/(\d+)(?:\.0)? (PPG|RPG|APG|BPG|SPG)/g,(m,n,k)=>n+" "+({PPG:"pts",RPG:"reb",APG:"ast",BPG:"blk",SPG:"stl"}[k])))}</span></div>`;   // one game's line, not a season's averages
     const T=["away","home"].map(sd=>top(sd).map(x=>row(sd,x)).join("")).join("");
     if(T)h+=`<div class="grouphead">Top performers</div>${T}` }
   }catch(e){} return h }
@@ -13247,7 +13650,7 @@ function gamePageView(){ const G=gamePageGame(); if(!G)return `<button class="sk
   let box=""; try{ box=boxHTML(g,true,G.w).replace('<details class="boxscore" open><summary>Box score</summary>','<div class="boxscore gpbox">').replace(/<\/details>$/,"</div>") }catch(e){}
   const canWatch=!!(g0.drives||(SEA._rp&&SEA._rp.has([G.w,g0.home,g0.away,g0.cup?1:0].join("|"))));
   return `<div class="gpage"><button class="skip small" data-gameback>&larr; Back</button>
-    <div class="gphead"><div class="gpteam"><span>${esc(g0.away)}</span><b>${g0.ap}</b></div><div class="gpmeta">FINAL${esc(tail)}<br><span>${esc(when)}${g0.title?" &middot; "+esc(g0.title):""}</span></div><div class="gpteam"><b>${g0.hp}</b><span>${esc(g0.home)}</span></div></div>
+    <div class="gphead"><div class="gpteam"><span>${TL(g0.away)}</span><b>${g0.ap}</b></div><div class="gpmeta">FINAL${esc(tail)}<br><span>${esc(when)}${g0.title?" &middot; "+esc(g0.title):""}</span></div><div class="gpteam"><b>${g0.hp}</b><span>${TL(g0.home)}</span></div></div>   <!-- round 137 (Ian: "from the Game page to the team"): both sides open their club page, in its own ink -->
     ${gpLineScore(g)}${gpRecap(g,G.w)}${gpWinChart(g,G.w)}
     ${canWatch?`<button class="rewatch" data-gpwatch="1">Watch game highlights</button>`:""}
     ${box||`<p class="fnote">No box score was kept for this game.</p>`}</div>` }
@@ -13264,8 +13667,13 @@ let WATCHG={};
 /* round 121 (Ian, three times: "these dropdown box scores are not good: you should be able to click into the game"):
    a played game opens its own page (gamePageView: the line score, the win chance through the game, the recap, the key
    moments, team stats and the box score), not a dropdown */
+/* round 137: one key builder for every screen that writes one, so a card, a score button and a Game page button all
+   name the same game. The series and game number go in only where the game has them, so every other key keeps its
+   four fields and no regular-season screen moves. */
+function gpKey(g,step){ const ser=g.series!=null&&g.gameNo!=null?`|${esc(String(g.series))}|${g.gameNo}`:"";
+  return `${step}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}${ser}` }
 function gpButton(g,step,lab){ if(step===undefined||step===null||g.hp===undefined)return "";
-  return `<button class="rewatch gplink" data-gamepage="${step}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}">${esc(lab||"Game page")}</button>` }
+  return `<button class="rewatch gplink" data-gamepage="${gpKey(g,step)}">${esc(lab||"Game page")}</button>` }
 function gameSheetHTML(g,mine,step){ if(step===undefined||step===null||g.hp===undefined||typeof boxHTML!=="function")return "";
   return gpButton(g,step);
   let b=""; try{ b=g.drives&&g.drives.length?boxHTML(g,false,step):"" }catch(e){ b="" }
@@ -13423,7 +13831,7 @@ function heroResult(){
     const X=SEA.series&&g.series&&(SEA.series[g.series]||[]).find(x=>x.games&&x.games.indexOf(g)>=0);
     if(X){ const a=X.w[my]||0, b=X.w[opp]||0;
       move=X.winner===my?(SEA.champion===my?`<div class="hmove up">Champions: won the series ${a}&ndash;${b}</div>`:`<div class="hmove up">Series won ${a}&ndash;${b}: through to the next round</div>`)
-        :X.winner?`<div class="hmove dn">Season over: ${g.series===finalRound()?(LEAGUE.text.lostFinal||"beaten in the final"):(LEAGUE.text.outOf||"out of the playoffs")}, ${a}&ndash;${b} in the series</div>`   // a Finals defeat isn't "out of the playoffs" (Grokbot)
+        :X.winner?`<div class="hmove dn">Season over: ${g.series===finalRound()?(LEAGUE.text.lostFinal||"beaten in the final"):seriesRoundName(g)?`out in the ${esc(seriesRoundName(g))}`:(LEAGUE.text.outOf||"out of the playoffs")}, ${a}&ndash;${b} in the series</div>`   // a Finals defeat isn't "out of the playoffs" (Grokbot), and nor is a conference final one (Instinct)
         :`<div class="hmove flat">Series ${a}&ndash;${b}${a>b?": you lead":a<b?": they lead":": level"}</div>` }
     // a one-game knockout (football's playoffs and bowls) has no next game to look for: a defeat ends it there and then,
     // and says where (Grokbot, Instinct: the Wild Card loss read "Down 2 to #13" until the playoffs were simmed)
@@ -13462,7 +13870,8 @@ function heroResult(){
   return `<div class="hero ${won?'win':g.draw?'draw':'loss'}${moment?" moment":""}" style="--tc:${teamInk(my)}">${moment?banner:""}
     <div class="hlabel">FINAL${g.pens?" (PENALTIES)":g.so?" (SHOOTOUT)":g.ot&&!LEAGUE.draws?" (OT)":g.ot?" (EXTRA TIME)":""} &middot; ${won?"WIN":g.draw?"DRAW":"LOSS"}${label?" &middot; "+esc(label):""}</div>
     <div class="hscore">${ms}<span>&ndash;</span>${os}</div>
-    <div class="hopp">${haWord(g,my)} ${esc(opp)}</div>${(()=>{ const hl=typeof gameHeadline==="function"?gameHeadline(g,flash&&flash.step):""; return hl?`<div class="hhead">${hl}</div>`:"" })()}${typeof momentHTML==="function"?momentHTML(g,my,flash&&flash.step):""}${move}${moment?"":banner}${cupG?cupLineHTML(cupG,my):""}${moment&&audit?`<details class="audit"${!won&&/Season over|Out of the|out of the|beaten in the|eliminated/i.test(move||"")?" open":""}><summary>Your calls tonight, graded</summary>${audit}</details>`:audit}${guideNote("result","Each call you made is graded here: a read against what they really did, a situation call against what your assistant would have done, replayed many times from that moment. Calls too close to separate aren't graded either way. Below: the box score, every player's line from this game, and Rewatch, the game again from the start.")}
+    <div class="hopp">${haWord(g,my)} ${esc(opp)}</div>${(()=>{ const hl=typeof gameHeadline==="function"?gameHeadline(g,flash&&flash.step):"", st=typeof gameStory==="function"?gameStory(g,flash&&flash.step):"";
+      return (hl?`<div class="hhead">${hl}</div>`:"")+(st?`<div class="gstory">${st}</div>`:"") })()}${typeof momentHTML==="function"?momentHTML(g,my,flash&&flash.step):""}${move}${moment?"":banner}${cupG?cupLineHTML(cupG,my):""}${moment&&audit?`<details class="audit"${!won&&/Season over|Out of the|out of the|beaten in the|eliminated/i.test(move||"")?" open":""}><summary>Your calls tonight, graded</summary>${audit}</details>`:audit}${guideNote("result","Each call you made is graded here: a read against what they really did, a situation call against what your assistant would have done, replayed many times from that moment. Calls too close to separate aren't graded either way. Below: the box score, every player's line from this game, and Rewatch, the game again from the start.")}
     <div style="display:flex;gap:8px;flex-wrap:wrap">${flash&&flash.step!=null?gpButton(g,flash.step,"Game page"):""}${SEA.roster?`<button class="rewatch" data-rewatch="1">Rewatch</button>`:""}</div></div>`;
 }
 /* the first few reads: how to read the panel */
@@ -13780,6 +14189,11 @@ function seatWhy(prev){
 function seatVerdict(my){
   try{ my=my||S.myTeam; if(!SEA||SEA.phase==="week"||typeof SEA.seasonResult!=="function")return "";
     const r=SEA.seasonResult(my)||"", w=SEA.rec[my][0], l=SEA.rec[my][1], exp=S.expNow||expectations(); if(!exp)return "";
+    /* round 137: an empty result means nothing is settled yet, either the step between the regular season and the
+       field being drawn or college football before the selection show. A verdict there grades on the wins alone and
+       then moves a notch once the bracket exists, which is what Muse read as the board contradicting itself about the
+       same finished season. Say nothing until there is something to say, which is what it does all season. */
+    if(!r)return "";
     const g=seasonGrade(w,l,r,exp); if(!g||!g.g)return "";
     const aim=exp.l?String(exp.l).replace(/\.$/,""):"";
     return `The board's verdict so far: ${g.g}, ${String(g.l||"").replace(/\.$/,"").toLowerCase()}. It weighs the season together: ${w} wins${exp.w?` against the ${exp.w} it hoped for`:""}${r?`, and ${r.replace(/\.$/,"").replace(/^[A-Z](?=[a-z])/,c=>c.toLowerCase())}`:""}${aim?` against its aim (${aim})`:""}. ${g.miss?"That's short, and the job is under pressure.":"Taken together, the job is safe."}` }catch(e){ return "" } }
@@ -13834,7 +14248,7 @@ function rosterStatsHTML(t){
     let G=groups.find(x=>x.key===key); if(!G){ G={key:key,cols:cols,rows:[]}; groups.push(G) }
     const st=p.st2||blankStats(pos); G.rows.push({p:p,i:i,pos:pos,st:st,v:[p.r,st.g||0].concat(cols.map(c=>{ const x=c[1](Object.assign({g:0},st)); const n=parseFloat(String(x).replace(/^\./,"0.")); return isNaN(n)?x:n })),txt:[String(p.r),String(st.g||0)].concat(cols.map(c=>String(c[1](Object.assign({g:0},st)))))}) });
   return `<div class="grouphead">Season stats &middot; tap a heading to sort</div>`+groups.map(G=>{
-    const sorted=rosterSort.g===G.key&&rosterSort.c>=0, heads=["Rtg","G"].concat(G.cols.map(c=>c[0]));
+    const sorted=rosterSort.g===G.key&&rosterSort.c>=0, heads=["Rtg","GP"].concat(G.cols.map(c=>c[0]));   /* round 137: the roster's season stats headed games "G" beside hockey's goals column, also "G" */
     const rows=G.rows.slice(); if(sorted)rows.sort((a,b)=>{ const x=a.v[rosterSort.c], y=b.v[rosterSort.c]; return (typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y)))*rosterSort.dir });
     const th=(h,c)=>`<th data-rsort="${esc(G.key)}" data-rcol="${c}" role="button" tabindex="0" style="text-align:right;padding:4px 6px;color:${sorted&&rosterSort.c===c?"var(--accent,#F4C95D)":"var(--muted)"};font-weight:600;white-space:nowrap;cursor:pointer">${esc(h)}${sorted&&rosterSort.c===c?(rosterSort.dir<0?" &#9660;":" &#9650;"):""}</th>`;
     return `<div style="overflow-x:auto;margin:4px 0 12px"><table style="border-collapse:collapse;font:12px/1.3 var(--mono);width:100%">
@@ -13857,7 +14271,7 @@ function rosterOf(t){
         <span class="ppos">${esc(p.p)}</span>
         <div class="pmain"><div class="pname">${plLink(t,p.n)}${natTag(p.n)}</div>
           <div class="psub">${classTag(p.c)}${p.pot>p.r?" &middot; ceiling "+p.pot:" &middot; at ceiling"}${
-            inj?` &middot; <span class="outtag">out ${inj.w} ${stepWord(inj.w)}</span>`:""}</div></div>
+            inj?` &middot; <span class="outtag">out ${((u)=>u.n+" "+u.w)(outUnit(inj.w,t))}</span>`:""}</div></div>
         ${starBar(p.r)}<span class="prate">${p.r}</span></div>
         ${p.st2&&p.st2.g?`<div class="sline2">${esc(statLine(p.p,p.st2))}</div>`:""}`};
   return `<div class="grouphead">Starters &middot; average rating ${avg}</div>`+R.slice(0,POS.length).map((p,i)=>row(p,i)).join("")
@@ -13878,7 +14292,7 @@ function teamPanel(){
   // plan and its scouting (Muse: "covered by the yellow PLAY button"; Grokbot: sticky bars over the reason)
   h+=nextUpHTML(my,rk);
   h+=teamCardHTML(my,rk,co);
-  h+=injuryHTML(inj);
+  h+=injuryHTML(inj,my);
   return h;
 }
 
@@ -13915,14 +14329,14 @@ function rosterView(){
       <div class="dbody">
         <div class="prow2 ${feat?'feat':''}" data-feat="${i}">
           ${typeof faceSVG==="function"?faceSVG(s.n,teamColor(my),34,s.age):""}<div class="pmain"><div class="pname"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,i)}</span>${plLink(my,s.n)}${natTag(s.n)}
-            ${inj?`<span class="outtag">OUT ${outFor(inj.w)}</span>${typeof sportFillInNote==="function"?sportFillInNote(my,i,hurt):""}`:`<span class="startag">STARTER</span>`}
+            ${inj?`<span class="outtag">OUT ${outFor(inj.w,my)}</span>${typeof sportFillInNote==="function"?sportFillInNote(my,i,hurt):""}`:`<span class="startag">STARTER</span>`}
             ${feat?`<span class="feattag">FEATURED</span>`:""}</div>
             <div class="psub">${tag(s)}${college&&s.c>=3?" &middot; <span class='gradtag'>graduates</span>":
               (college&&s.c>=2&&s.r>=76?" &middot; <span class='draftag'>draft risk</span>":"")}</div></div>
           ${starBar(s.r)}<span class="prate">${s.r}</span></div>
         ${s.st2&&s.st2.g?`<div class="sline2">${esc(statLine(P.p,s.st2))}</div>`:""}
         <div class="prow2 bk">
-          <div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,BK(i))}</span>${plLink(my,b.n)}${natTag(b.n)}${hurt[BK(i)]?` <span class="outtag">OUT ${outFor(hurt[BK(i)].w)}</span>`:""}</div>
+          <div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,BK(i))}</span>${plLink(my,b.n)}${natTag(b.n)}${hurt[BK(i)]?` <span class="outtag">OUT ${outFor(hurt[BK(i)].w,my)}</span>`:""}</div>
             <div class="psub">${tag(b)} &middot; ${s.r-b.r>0?(s.r-b.r)+" behind":"even"}</div></div>
           <button class="promo" data-promo="${i}">Start him</button>
           <span class="prate sm">${b.r}</span></div>
@@ -13934,7 +14348,7 @@ function rosterView(){
   const hz=SEA.mvpRace(30).filter(x=>x.t===my);
   if(hz.length){
     h+=`<div class="grouphead">In the ${LEAGUE.awards.mvp} conversation</div>`;
-    h+=hz.map(x=>`<div class="frow"><div class="fmain"><div class="fname">${esc(x.n)}</div>
+    h+=hz.map(x=>`<div class="frow"><div class="fmain"><div class="fname">${plSafe(my,x.n)}</div>
       <div class="fnote">${esc(x.p)} &middot; ${esc(x.line||"")}</div></div></div>`).join("");
   }
   return h;
@@ -13954,7 +14368,7 @@ function changedHTML(my){
   const drN=new Set((X.draft||[]).filter(d=>d.team===my).map(d=>d.n));
   const out=top(gone.map(p=>arrN.has(p.n)?Object.assign({},p,{brief:drN.has(p.n)?"drafted":"signed"}):p),3), inn=top(arr.filter(p=>!goneN.has(p.n)),3);
   if(!out.length&&!inn.length)return "";
-  const nm=p=>`${esc(p.n)} (${esc(p.p)}, ${p.r}${p.brief?`, ${p.brief} and let go this ${OFFW()}`:""})`;
+  const nm=p=>`${plSafe(my,p.n)} (${esc(p.p)}, ${p.r}${p.brief?`, ${p.brief} and let go this ${OFFW()}`:""})`;
   return `<div class="note"><b>Since last season:</b> ${out.length?`gone, ${out.map(nm).join(", ")}`:"nobody important left"}${inn.length?`; in, ${inn.map(nm).join(", ")}`:""}. Players also age and develop over the ${OFFW()}: the roster tab shows where you stand now.</div>`;
 }
 function myTeamView(){
@@ -13970,7 +14384,7 @@ function myTeamView(){
   const nextNarrow=()=>!wide&&reveal!=="half"?nextUpHTML(my,rk):"";
   if(teamTab==="roster")return h+nextNarrow()+rosterView();
   if(teamTab==="trades"&&LEAGUE.trade&&SEA.roster)return h+nextNarrow()+tradesView();
-  if(!wide){h+=teamCardHTML(my,rk,co)+(reveal==="half"?"":attentionHTML(my))+injuryHTML(inj)+
+  if(!wide){h+=teamCardHTML(my,rk,co)+(reveal==="half"?"":attentionHTML(my))+injuryHTML(inj,my)+
     (reveal==="half"?"":changedHTML(my)+nextUpHTML(my,rk)+objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my))}
   else if(reveal!=="half")h+=objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my);
   h+=(reveal==="half"?"":seasonLogHTML(my));
@@ -14015,7 +14429,15 @@ function teamCardHTML(my,rk,co){
       const left=SEA.sched.filter(g=>g.week>=SEA.step&&(g.home===my||g.away===my)).length;
       // only where play-off games count in the record (college); the pros count the regular season, so "it will take
       // a postseason run" promised wins that never arrive (Instinct, round 16: "6 to go" after a series win)
-      const postMax=LEAGUE.postRecord?LEAGUE.post.phases.filter(p=>p!=="selection").length:0;
+      /* round 137: the postseason games THIS team can still play, not every phase the league has. During the step
+         before the field is drawn every team counted as selectable, so a 5-7 college team with no games left was told
+         its eight-win target "will take a postseason run" (Muse), and so was a 3-9 one. A league that declares
+         nothing keeps the old count, so only college football changes. */
+      const postMax=(()=>{ if(!LEAGUE.postRecord)return 0;
+        const all=LEAGUE.post.phases.filter(p=>p!=="selection").length, P=LEAGUE.post;
+        if(P.minWins!=null&&w+left<P.minWins)return 0;                                                    // cannot be selected at all
+        if(P.bowlMax!=null&&SEA.field&&SEA.field.length&&SEA.field.indexOf(my)<0)return P.bowlMax;        // selected, but not into the bracket
+        return all })();
       const need=Math.max(0,e.w-w);
       // after the regular season, only a team still playing can add wins (it said "it will take a
       // postseason run" to a 36-46 team that had missed the playoffs)
@@ -14039,7 +14461,11 @@ function teamCardHTML(my,rk,co){
               return c?`${e.w} wins reached. ${esc(c)}`:SEA.phase==="done"?`${e.w} wins reached. ${esc(e.l)}`:`${e.w} wins reached. Still to do: ${esc(e.l)}` })()   // "WIN A SERIES · Target of 47 wins already met" read as done (Grokbot)
           :need>left+postMax||!alive?(SEA.phase==="week"?`${e.w} wins is out of reach now.`:`Target of ${e.w} wins missed: ${w} this season.`)   // after the season it's a result, not a forecast (Grokbot)
           // plainly: the target, then what's left of it ("46 more wins from the 47 expected" read oddly: Grokbot, Ian)
-          :need>left?`${lead}${e.w} wins, ${need} to go: it will take a postseason run.`
+          /* round 137: and a run is a run only if there is more than one game in it. A 6-6 college team one win short
+             of its target has exactly one bowl, and the line read "1 to go: it will take a postseason run", which
+             promises a bracket it was never in (measured in test/bowl-gate.js on a real 6-6 bowl team, not a set
+             record). Where the whole postseason is one game, the line names that game. */
+          :need>left?`${lead}${e.w} wins, ${need} to go: it will take ${(need-left)===1&&postMax===1?`a ${(LEAGUE.post&&LEAGUE.post.oneGame)||"postseason"} win`:"a postseason run"}.`
           :`${lead}${e.w} wins, ${need} to go.`}</span></div>`})()}
     </div>`;
   return h;
@@ -14071,15 +14497,23 @@ function posGoalLine(e,my){
 const INJ_MED={cfb:28,nfl:21,ncaab:60,nba:42,nhl:34,epl:39,mlb:60};
 function injHurt(m){ const x=Math.abs(m||0)/(INJ_MED[LEAGUE.id]||30);
   return x>=1.7?{l:"Big loss",c:"big"}:x>=0.7?{l:"Real loss",c:"mid"}:{l:"Minor",c:"low"} }
-function injuryHTML(inj){
+/* round 137: the report used to print the raw count while every other injury line ran it through injSeason, so
+   a sim summary saying "out for the season" sat beside "out 73 more game days" on the same page (Muse, round
+   136). One rule, in one place. The remaining count is the right thing to hand injSeason, which measures what
+   is left of the regular season; the two older call sites hand it the length at the time of the injury. */
+function injuryHTML(inj,team){
   let h="";
   if(inj.length){
-    h+=`<div class="grouphead">Injury report</div>`;
+    /* round 137: a suspended man is fit, so he gets neither "out" nor an injury severity, and the heading says so
+       when one is in the list (Grokbot, soccer: a red card read as an injury called "suspended") */
+    const anySusp=inj.some(e=>e&&e.susp);
+    h+=`<div class="grouphead">${anySusp?"Injuries and suspensions":"Injury report"}</div>`;
     h+=inj.map(e=>`<div class="injrow"><span class="ipos">${esc(e.k)}</span>
-      <div class="iwho"><div class="pname">${esc(e.who||e.k)}</div>
-      <div class="psub">out ${e.w} more ${stepWord(e.w)}${
+      <div class="iwho"><div class="pname">${plSafe(team,e.who||e.k)}</div>
+      <div class="psub">${((u)=>e.susp?"suspended for "+u.n+" more "+u.w
+        :"out "+(injSeason(e.w)?"for the season":u.n+" more "+u.w))(outUnit(e.w,team))}${
         e.rating?" &middot; rated "+e.rating:""}</div></div>
-      <span class="imag ${injHurt(e.m).c}">${injHurt(e.m).l}</span></div>`).join("")
+      <span class="imag ${e.susp?"susp":injHurt(e.m).c}">${e.susp?"Suspended":injHurt(e.m).l}</span></div>`).join("")
       +`<div class="stkey">How much each absence hurts depends on how good he is and how good the man replacing him is.</div>`;
   }
   return h;
@@ -14117,7 +14551,9 @@ const GUIDE_CALL={
 };
 /* round 76: the rest of a first season's screens (Ian: a tutorial an experienced player can drop at once; "Skip the
    guide" on any note turns every note off, in all seven games, and Help's "Coach's notes" turns them back on) */
-function guideWelcome(){ const nx=typeof advLabel==="function"?String(advLabel()).replace(/<[^>]+>/g,"").trim():"Play";
+function guideWelcome(){ const lab=typeof advLabel==="function"?String(advLabel()).replace(/<[^>]+>/g,"").trim():"Play";
+  // the note names the button that coaches a game, so it keeps a Play label and not "Pass it over" on a shared day off
+  const nx=/^Play\b/.test(lab)?lab:"Play";
   return `Welcome, Coach. Each game: choose a gameplan on its card below, then <b>${esc(nx)}</b> to coach it yourself (it stops for your calls) or <b>Sim game</b> to leave the calls to your assistant, who makes them the way the computer's coaches do. <b>Sim ahead</b> runs several at once. These notes walk you through your first games, one per screen, each gone when you tap Got it. Know the game? <b>Skip the guide</b> turns them all off, here and in the other games; Help (the ? at the top) turns them back on.` }
 const GUIDE_LIVE="The game plays out a piece at a time. Change your game plan from here at any moment; Highlights sets how much of it you watch play out. Pause, step on, or skip to your next call: when a decision is yours, the game stops and asks.";
 const GUIDE_OFF="The offseason, all on one page. Your staff has a plan for every section, and each says what it's doing; change what you like, or nothing, and begin the new season when you're ready.";
@@ -14228,15 +14664,27 @@ function planPreKeep(step,half,ug){ if(!PLANLINE_ON||!planAmpV()||typeof PLAN_LE
   let q=null; try{ q=planPreNow(ug) }catch(e){ q=null } if(!q)return;
   const K=S.planPre=S.planPre||{}, y=SEA.year+":"; Object.keys(K).forEach(k=>{ if(k.indexOf(y)!==0)delete K[k] });   // this season only
   K[planPreKey(step,half)]=q }
+/* round 137 (Grokbot, every game on a non-balanced plan): this line used to quote the plan's own chance as "N% to
+   win, before the game" beside a card that showed the chance before any plan, because oddsHTML takes its figure under
+   planFree so the card cannot move as the player clicks plans (round 110's rule, and the flat card stays). Two
+   answers to one question, both labelled "before the game", 40 of 40 games measured. The line now says what the plan
+   was worth in words, which is what the design rule asks for anyway ("describe effects in words; live win
+   probability is the agreed exception", and the card and the live bar are that exception). The margin is in points of
+   win chance; it ran 2 to 17 over the measured games, median 8. */
+function planMag(v){ const a=Math.abs(+v||0);
+  return a>=12?"by a long way":a>=7?"by a lot":a>=4?"by a fair bit":a>=2?"by a little":"by a shade" }
+/* the figure the card showed, out of a kept planPre: the plan's chance less what the plan was worth. Old saves carry
+   no separate field for it, and c-v is exactly R(P.balanced), so it is derived rather than stored. */
+function planCardPct(q){ return q&&q.c!=null?q.c-(q.v||0):null }
 function planLineHTML(step,half){ if(!PLANLINE_ON||step===undefined||step===null||!S.planPre)return "";
   const q=S.planPre[planPreKey(step,half)]; if(!q||!PLANS[q.p]||planFor(step,half)!==q.p)return "";   // simmed ahead on your assistant's plan: no line
-  const sg=v=>(v>0?"+":v<0?"&minus;":"")+Math.abs(v), nm=k=>esc(livePlanLabel(k)), jw=w=>/^as /.test(w)?" "+w:": "+w;
+  const nm=k=>esc(livePlanLabel(k)), jw=w=>/^as /.test(w)?" "+w:": "+w;
   let t;
-  if(q.p==="balanced")t=q.vb>=2?`You started on <b>${nm("balanced")}</b>. <b>${nm(q.b)}</b> would have added <b>${q.vb}</b> before the game${jw(q.wb)}.`
+  if(q.p==="balanced")t=q.vb>=2?`You started on <b>${nm("balanced")}</b>. <b>${nm(q.b)}</b> would have been the stronger plan before the game, <b>${planMag(q.vb)}</b>${jw(q.wb)}.`
     :`You started on <b>${nm("balanced")}</b>, and neither other plan added anything tonight.`;
-  else if(q.v===0)t=`You started on <b>${nm(q.p)}</b>: no better than <b>${nm("balanced")}</b> before the game.`+(q.b!==q.p&&q.vb>0?` <b>${nm(q.b)}</b> would have added ${q.vb}${jw(q.wb)}.`:"");
-  else { t=`You started on <b>${nm(q.p)}</b>: <b>${sg(q.v)}</b> before the game (${q.c}% to win, against ${q.c-q.v}% on ${nm("balanced")}), ${q.w}.`;
-    if(q.v<0&&q.b!==q.p&&q.vb>0)t+=` <b>${nm(q.b)}</b> would have been ${sg(q.vb)}.`; else if(q.v<0)t+=` <b>${nm("balanced")}</b> was the better plan.` }
+  else if(q.v===0)t=`You started on <b>${nm(q.p)}</b>: no better than <b>${nm("balanced")}</b> before the game.`+(q.b!==q.p&&q.vb>0?` <b>${nm(q.b)}</b> would have been stronger, <b>${planMag(q.vb)}</b>${jw(q.wb)}.`:"");
+  else { t=`You started on <b>${nm(q.p)}</b>, the <b>${q.v>0?"stronger":"weaker"}</b> plan before the game, <b>${planMag(q.v)}</b>, ${q.w}.`;
+    if(q.v<0&&q.b!==q.p&&q.vb>0)t+=` <b>${nm(q.b)}</b> would have been the stronger one, ${planMag(q.vb)}.`; else if(q.v<0)t+=` <b>${nm("balanced")}</b> was the better plan.` }
   const mid=(S.planMid&&S.planMid[callKey(step)+(half?"#1":"")])||[], mine=mid.filter(x=>x&&livePlanOk(x[2]));
   if(mine.length)t+=` You changed to <b>${nm(mine[mine.length-1][2])}</b> during the game.`;
   return `<div class="planpost">${t}</div>` }
@@ -14388,6 +14836,29 @@ function nextUpHTML(my,rk){
 /* Whole slate: results where played, fixtures where not. */
 function scheduleHTML(team,compact){
   const rows=[];
+  // a daily league's run of days this club does not play, and how many of them nobody in the league plays
+  let gapFrom=null, gapDead=0, gapDeadFrom=null, gapDeadTo=null, gapSeen=false;
+  const span=(a,b)=>a===b?(LEAGUE.dates[a]||""):`${LEAGUE.dates[a]||""} to ${LEAGUE.dates[b]||""}`;
+  const flushGap=w=>{
+    const from=gapFrom, to=w-1, n=w-from, dead=gapDead, df=gapDeadFrom, dt=gapDeadTo;
+    gapFrom=null; gapDead=0; gapDeadFrom=gapDeadTo=null;
+    /* a league that plays every second or third day keeps its own rhythm out of the list: only the days nobody in
+       the league plays get a row, and the row names those days and not the whole gap. Hockey read "2 days off,
+       Nov 25 to Nov 26" for a gap whose only league-wide date was Nov 26, three rows above a six-day gap with no row
+       at all, which is the kind of thing a tester reports. */
+    if(!LEAGUE.showRest){
+      if(!dead)return;
+      rows.push(`<div class="srow byerow"><span class="spos">&ndash;</span>
+        <span class="steam">${esc(dead>=3&&LEAGUE.midBreak?LEAGUE.midBreak:"No games across the league")}</span>
+        <span class="sconf byelbl">${esc(span(df,dt))}</span></div>`);
+      return;
+    }
+    // the break is named only where the league has one to name: three idle days in a row are not one by themselves
+    const lab=dead>=3&&LEAGUE.midBreak?LEAGUE.midBreak:dead>=n?"No games across the league"
+      :n===1?"Off day":`${n} days off`;
+    rows.push(`<div class="srow byerow"><span class="spos">&ndash;</span>
+      <span class="steam">${esc(lab)}</span><span class="sconf byelbl">${esc(span(from,to))}</span></div>`);
+  };
   for(let w=0;w<LEAGUE.weeks;w++){
     const W=SEA.weeks[w];
     const played=!!W;
@@ -14395,7 +14866,28 @@ function scheduleHTML(team,compact){
     const all=(played?W.games:SEA.sched.filter(x=>x.week===w)).filter(x=>x.home===team||x.away===team)
       .sort((x,y)=>(x.cup?1:0)-(y.cup?1:0));
     const label=`Wk ${w+1}`;
-    if(!all.length&&LEAGUE.skipIdle)continue;           // a day off in a daily league is no row
+    /* round 137 (Muse, baseball: "the schedule silently skips dates (Apr 11, Jul 6-11, Sep 5-6) with no off-day or
+       All-Star break label"). A daily league's slate lists only the club's own games, so the dates jump and nothing
+       says why. Measured: baseball's 162 fixtures are broken by 15 gaps of 24 days (10 of one day, 3 of two, 2 of
+       four), one of which is the four days packSeries keeps clear across the league in the middle of the season.
+       A row for every gap is right there and wrong in hockey, where 84 fixtures are broken by 63 gaps of 108 days:
+       a game every second or third day is the rhythm, not a skipped date, and 63 extra rows would nearly double the
+       list. So a gap gets a row when it holds days nobody in the league plays, which is what Muse asked to see
+       named, and otherwise only where the league plays most days and a missing date is conspicuous
+       (LEAGUE.showRest, the two that play more than six days in seven). The run is collapsed into one row, not one
+       per day, and only between two games of the club's, so the empty days a season is padded out with never draw
+       one.
+       This is keyed on LEAGUE.daily and not LEAGUE.skipIdle, which pro basketball does not set, because that league
+       was falling through to the bye row below and printing "No game today" against a week number ("Wk 44") in a
+       league where a step is a date, five of those eight rows for days after its last game. */
+    if(!all.length&&LEAGUE.daily){
+      // a gap runs between two games of the club's: the days before its opener are not a gap, they are the wait
+      if(gapSeen){ if(gapFrom==null)gapFrom=w;
+        if(!(played?W.games.length:SEA.sched.some(x=>x.week===w))){ gapDead++; if(gapDeadFrom==null)gapDeadFrom=w; gapDeadTo=w } }
+      continue;
+    }
+    gapSeen=true;
+    if(gapFrom!=null)flushGap(w);
     if(!all.length){rows.push(`<div class="srow byerow"><span class="spos">&ndash;</span>
       <span class="steam">${esc(LEAGUE.text.bye||"Bye week")}</span><span class="sconf byelbl">${label}</span></div>`);continue}
     all.forEach(g=>{
@@ -14409,7 +14901,7 @@ function scheduleHTML(team,compact){
       rows.push(`<div class="srow"><span class="spos ${won?'wl-w':drew||otl?'wl-o':'wl-l'}">${won?"W":drew?"D":otl?"OTL":"L"}</span>
         <span class="steam">${haWord(g,team)} ${rkTag(g.home===team?g.arank:g.hrank)}${TL(opp)}${
           g.cup?` <em class="rivmark sod">${esc(g.title.replace(/^(FA|NBA) Cup /,"Cup "))}</em>`:riv?` <em class="rivmark">${esc(riv)}</em>`:""}</span>
-        <button class="sconf gplink" data-gamepage="${w}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}" title="Box score">${ms}-${os}${g.pens?" p":g.ot?(g.so?" SO":" OT"):""}</button></div>`);
+        <button class="sconf gplink" data-gamepage="${gpKey(g,w)}" title="Box score">${ms}-${os}${g.pens?" p":g.ot?(g.so?" SO":" OT"):""}</button></div>`);
     }else{
       rows.push(`<div class="srow up"><span class="spos">${LEAGUE.skipIdle?"":label.replace("Wk ","")}</span>
         <span class="steam">${haWord(g,team)} ${rkTag(rk)}${TL(opp)}${ranksMean()||!SEA.rec[opp]?"":` <span class="srec" style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:4px">${recStr(opp)}</span>`}${
@@ -14628,7 +15120,7 @@ function weekNews(W){
     if(hurt.length){const x=hurt[0];
       items.push({p:70,k:"inj",tone:"flag",
         h:`${rankTxt(x.rk)}${x.t} loses ${x.who} (${x.p})`,
-        b:`Out ${injSeason(x.w)?"for the season":"about "+x.w+" "+stepWord(x.w)}.`+
+        b:`Out ${injSeason(x.w)?"for the season":((u)=>"about "+u.n+" "+u.w)(outUnit(x.w,x.t))}.`+
           (hurt.length>1?` ${hurt.length-1} other ranked team${hurt.length>2?"s":""} took a hit too.`:"")});
     }
   }
@@ -14646,14 +15138,19 @@ function weekNews(W){
   return items;
 }
 
-function newsBlock(){
-  const W=SEA.weeks[SEA.weeks.length-1];
+/* round 137 (Ian: "hockey shows games of the night on some days and not others"). The block read the last day in the
+   file while Scores steps over a day nobody plays and shows the one before it, so on a league-wide off day the games
+   and the digest both vanished and the screen above them was the previous night's. Measured on the published build:
+   hockey drew it on 58 of 60 steps, and the two it missed are the two days the league had no games at all. It takes
+   the day being shown now. */
+function newsBlock(wi){
+  const i=wi==null?SEA.weeks.length-1:wi, W=SEA.weeks[i];
   if(!W||!W.games.length)return "";
   const items=weekNews(W).slice(0,6);
   if(!items.length)return "";
   // round 121 (Ian: "click the highlight to see the game, box score and highlights"; "plays of the week at the top"):
   // a story about a game opens its game page and can be watched; the week's best games first, each one tap from playing
-  const wi=SEA.weeks.length-1, gOf=x=>{ const h=String(x.h||""); return W.games.find(g=>g.hp!==undefined&&(h.indexOf(g.home)>=0||h.indexOf(g.away)>=0))||null };
+  const gOf=x=>{ const h=String(x.h||""); return W.games.find(g=>g.hp!==undefined&&(h.indexOf(g.home)>=0||h.indexOf(g.away)>=0))||null };
   const close=g=>Math.abs(g.hp-g.ap), best=W.games.filter(g=>g.hp!==undefined).map(g=>({g,v:(g.ot?3:0)+(close(g)<=(LEAGUE.draws?1:typeof SPORT!=="undefined"&&SPORT.id==="basketball"?5:typeof SPORT!=="undefined"&&SPORT.id==="football"?7:1)?4:0)+(g.home===S.myTeam||g.away===S.myTeam?2:0)+(g.hp+g.ap)/((typeof SPORT!=="undefined"&&SPORT.id==="basketball")?60:(typeof SPORT!=="undefined"&&SPORT.id==="football")?20:3)})).sort((a,b)=>b.v-a.v).slice(0,3);
   const games=best.length?`<div class="grouphead">Games of the ${LEAGUE.text.week||"week"}</div><div style="display:flex;flex-direction:column;gap:6px">${best.map(({g})=>`<div class="news" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="nh">${esc(g.away)} ${g.ap}&ndash;${g.hp} ${esc(g.home)}${g.ot?(LEAGUE.draws?" (ET)":" (OT)"):""}</div><div style="display:flex;gap:6px;flex:0 0 auto">${watchBtnHTML(g,wi)}${gpButton(g,wi,"Game page")}</div></div>`).join("")}</div>`:"";
   return games+`<div class="grouphead">${LEAGUE.text.week?"The "+LEAGUE.text.week+" that was":"The week that was"}</div>`+
@@ -14720,13 +15217,21 @@ function scoresView(){
   const pv=LEAGUE.ui.postseasonView(); if(pv)return pv;
   const last=SEA.weeks.length-1, maxW=Math.max(last,...SEA.sched.map(x=>x.week));
   let w=scoreWk===null?last:Math.max(0,Math.min(scoreWk,maxW));
-  if(!wkHasGames(w)){ const f=wkStep(w,1,maxW), b=wkStep(w,-1,maxW); w=f!==null?f:b!==null?b:w }
+  /* round 137 (Ian: "hockey shows games of the night on some days and not others"): backwards first. On a day
+     nobody in the league plays, Scores used to jump forward to the next day's fixtures, and a fixtures screen
+     carries no results and no digest, so the night's games and "The night that was" both vanished. It shows the
+     last night that was played instead. Only the day the calendar lands on can be empty: the nav buttons step over
+     empty days already (wkStep). */
+  if(!wkHasGames(w)){ const b=wkStep(w,-1,maxW), f=wkStep(w,1,maxW); w=b!==null?b:f!==null?f:w }
   if(w>last)return fixturesView(w,last,maxW);
   const W=SEA.weeks[w];
   if(!W)return `<div class="note">No games yet.</div>`;
+  /* the latest day that was played AND had games: `last` can be a day nobody played, and then the screen is showing
+     an earlier one (round 137) */
+  let lastP=last; while(lastP>=0&&!(SEA.weeks[lastP]&&SEA.weeks[lastP].games.length))lastP--;
   if(LEAGUE.groupFilter){
     const cupG=W.games.filter(g=>g.cup), g0=grpNow(), sel=g0==="CUP"&&!cupG.length?CONF[S.myTeam]:g0;
-    let h=wkNav(w,last,maxW)+grpTabsHTML(cupG.length>0)+(sel===CONF[S.myTeam]&&w===last?newsBlock():"");
+    let h=wkNav(w,last,maxW)+grpTabsHTML(cupG.length>0)+(sel===CONF[S.myTeam]&&w===lastP?newsBlock(w):"");
     const line=g=>gameLine(g,g.home===S.myTeam||g.away===S.myTeam,w);
     if(sel==="CUP")return h+`<div class="grouphead">${esc(cupG[0].title)} &mdash; ${nOf(cupG.length,"tie")}</div>`+cupG.map(line).join("")+
       `<button class="rewatch seedraw" data-cupview="1">See the whole draw</button>`;
@@ -14739,7 +15244,7 @@ function scoresView(){
   const marq=W.games.filter(g=>Math.min(g.hrank||999,g.arank||999)<=25);
   const rest=W.games.filter(g=>Math.min(g.hrank||999,g.arank||999)>25);
   let h=wkNav(w,last,maxW);
-  if(w===last)h+=newsBlock();
+  if(w===lastP)h+=newsBlock(w);
   if(marq.length)h+=`<div class="grouphead">Ranked teams</div>`+
     marq.map(g=>gameLine(g,g.home===S.myTeam||g.away===S.myTeam,w)).join("");
   if(rest.length)h+=`<div class="grouphead">Around the country &mdash; ${nOf(rest.length,"game")}</div>`+
@@ -14755,7 +15260,9 @@ function standingsView(){
   const nowRk=reveal==="half"?null:SEA.poll.rankMap();
   let h=`<div class="dateline"><h2>Standings</h2><span>${SEA.year}</span></div>`;
   // round 69: the league's leaders sit beside the table
-  h+=`<div class="subtabs">${[["table","Table"],["leaders","Leaders"]].map(([k,l])=>`<button class="subtab" data-sttab="${k}" aria-pressed="${standTab===k}">${l}</button>`).join("")}</div>`;
+  // round 137 (Ian: "Table should be soccer's word only"): core said Table for every sport. The screen's own heading
+  // has always said Standings; the sub-tab says it too now, and soccer sets tableTab:"Table" for itself.
+  h+=`<div class="subtabs">${[["table",(LEAGUE.ui&&LEAGUE.ui.tableTab)||"Standings"],["leaders","Leaders"]].map(([k,l])=>`<button class="subtab" data-sttab="${k}" aria-pressed="${standTab===k}">${esc(l)}</button>`).join("")}</div>`;
   if(standTab==="leaders")return h+leadersView();
   const mine=CONF[S.myTeam];
   let order=LEAGUE.conf.order.filter(c=>c===mine).concat(LEAGUE.conf.order.filter(c=>c!==mine));
@@ -14816,6 +15323,7 @@ function standingsView(){
 
 let standSort=null;   // round 120: {k, dir}
 let dynTab="program", dynTeam=null, dynQ="", league=null, leagueMsg="";
+let lgConfirm=false, lgNameDraft=null;   /* round 137: the public-post panel, and the name being typed on it */
 let dynCoach=null, coachQ="";
 
 function coachRows(){
@@ -14894,26 +15402,87 @@ function coachesView(){
 
 function openTeam(t){
   if(!t||!CONF[t])return;
+  /* round 137: and the page you were on gives way, or the click does nothing. A game page carries both clubs'
+     names (they became links in this round's clickable-names work), and a club name clicked there set the Dynasty
+     view behind a game page that kept the screen: measured in pro basketball, view="dyn" with the game page still
+     drawn. That is the clicked half of Grokbot's "first clicks are sometimes ignored". */
+  paneToResult();
   view="dyn"; dynTab="teams"; dynTeam=t; flash=null; save(); render();
   window.scrollTo({top:0});
 }
-const TL=t=>`<span class="tlink" data-team="${esc(t)}">${esc(t)}</span>`;
+/* round 137 (Ian, three times over: "team names in their colour everywhere: scores, polls, top performers"). Every
+   team name the app writes through TL carries its club's ink, which is teamInk's: the brand colour lightened until
+   it is legible on the dark page. tNm is the same thing for a name that is not a link (an abbreviation in a leader
+   board, the club on a top-performer line). In a score row the loser's name was muted and the winner's bone, which
+   is a real cue, so there the ink is dimmed instead of dropped: .side .tnm is at .62 and the winner's at 1. */
+const TL=t=>`<span class="tlink tnm" data-team="${esc(t)}" style="--tc:${teamInk(t)}">${esc(t)}</span>`;
+const tNm=(t,s)=>`<span class="tnm" style="--tc:${teamInk(t)}">${esc(s==null?t:s)}</span>`;
 
 function sanitizeKey(s){return String(s).replace(/[^A-Za-z0-9_-]/g,"").slice(0,24)||"coach"}
 
-async function postSeason(){
+/* round 137 (Tier 1, safety): the table is public and a coach's name is free text, so people use their real one.
+   Until now one tap published it, with the only warning a line of body text above the button, and nothing could be
+   taken back down. A post is now two steps: a panel showing the exact row that will be published, a board name that
+   can be changed without touching the career's, a word when that name reads like a real person's, and a way to
+   remove the row afterwards. The board name and the key it was posted under are kept on the career, so a later post
+   replaces your own row instead of leaving two. */
+function looksLikeRealName(s){ return /^[A-Z][a-z'\u2019-]+(?: [A-Z][a-z'\u2019-]+)+$/.test(String(s||"").trim()) }
+function boardName(){ const C=S.career||{}; return C.lgname||C.name||"coach" }
+
+async function postSeason(go){
   const C=S.career, last=S.history[S.history.length-1];
   if(!last){leagueMsg="Finish a season first.";render();return}
-  const key="lg-"+S.seed+"-"+sanitizeKey(C.name);
-  const row={coach:C.name,team:S.myTeam,seed:S.seed,year:last.year,rec:last.rec,
+  if(store.kind()!=="claude"){leagueMsg="The shared table only works when the game runs inside Claude.";render();return}
+  if(!go){ lgConfirm=true; lgNameDraft=boardName(); leagueMsg=""; render(); return }
+  const nm=String(lgNameDraft==null?boardName():lgNameDraft).trim().slice(0,24)||"coach";
+  const key="lg-"+S.seed+"-"+sanitizeKey(nm);
+  const row={coach:nm,team:S.myTeam,seed:S.seed,year:last.year,rec:last.rec,
     rank:last.rank,result:last.result,grade:last.grade,
     titles:C.titles,cw:C.w,cl:C.l,rep:Math.round(C.rep),at:Date.now()};
-  if(store.kind()!=="claude"){leagueMsg="The shared table only works when the game runs inside Claude.";render();return}
+  lgConfirm=false;
   try{
     if(!(await store.set(key,JSON.stringify(row),true)))throw new Error("not stored");
-    leagueMsg="Posted "+last.year+".";
+    /* the old row goes when the name changed, so one career is never two rows. A row from before round 137 sits
+       under the career's own name, so that one goes too. */
+    for(const old of myBoardKeys()) if(old!==key){ try{ await store.delete(old,true) }catch(e){} }
+    C.lgname=nm; C.lgkey=key;
+    leagueMsg="Posted "+last.year+" as "+nm+".";
+    try{ save() }catch(e){}
     await loadLeague();
   }catch(e){leagueMsg="Couldn't post right now.";render()}
+}
+
+/* round 137: the keys a row of this career could be under. lgkey is the one this build posted; the second is what a
+   build before round 137 used, the career's own name, so a row put up then can still be taken down. */
+/* round 137: is a row of this career on the table as loaded? A career that posted on a build before round 137 has
+   no lgkey, so the button could not be offered from that alone and its row, under the career's real name, would
+   have stayed up for good. */
+function boardRowMine(){
+  const C=S.career||{};
+  return (league||[]).some(r=>r&&r.seed===S.seed&&(r.coach===C.lgname||r.coach===C.name));
+}
+function myBoardKeys(){
+  const C=S.career||{}, ks=[];
+  if(C.lgkey)ks.push(C.lgkey);
+  const legacy="lg-"+S.seed+"-"+sanitizeKey(C.name||"");
+  if(ks.indexOf(legacy)<0)ks.push(legacy);
+  return ks;
+}
+/* round 137: taking your row back down. store.delete answers null rather than throwing when it fails, so the catch
+   here never fired: a failed removal still said "Your row is down" and forgot the key, leaving a public row with
+   nothing pointing at it. The answer is checked now. */
+async function withdrawSeason(){
+  if(store.kind()!=="claude"){leagueMsg="The shared table only works when the game runs inside Claude.";render();return}
+  const C=S.career||{};
+  let gone=0;
+  for(const k of myBoardKeys()){
+    let r=null; try{ r=await store.delete(k,true) }catch(e){ r=null }
+    if(r)gone++;
+  }
+  if(!gone){ leagueMsg="Couldn't remove it right now."; render(); return }
+  C.lgkey=null; leagueMsg="Your row is down.";
+  try{ save() }catch(e){}
+  await loadLeague();
 }
 
 async function loadLeague(){
@@ -14936,9 +15505,28 @@ function leagueView(){
   let h=`<div class="note">Post your season to a table everyone using this game can see.
     Friends on the <b>same world seed</b> are playing the identical universe, so those rows
     are directly comparable. <b>Anything you post is public.</b></div>`;
+  if(lgConfirm){
+    const nm=lgNameDraft==null?boardName():lgNameDraft, last=S.history[S.history.length-1];
+    h+=`<div class="note"><b>This goes on a table anyone playing this game can read.</b> It stays there until you
+      take it down.</div>
+      <div class="note">What goes up: the name below, ${esc(S.myTeam)}${last?", "+last.year:""}${
+        last&&last.rec?", "+esc(String(last.rec)):""}${last&&last.result?", "+esc(last.result):""}${
+        last&&last.grade?", graded "+esc(last.grade):""}, your titles, your career record, your reputation and the world
+      seed, with the time you posted. Nothing about you.</div>
+      <div class="note"><label for="lgnm">The name on the table</label><br>
+      <input id="lgnm" class="seedbox namebox" maxlength="24" autocomplete="off" spellcheck="false"
+        value="${esc(nm)}"></div>`;
+    if(looksLikeRealName(nm))h+=`<div class="note"><b>That reads like a real name.</b> Put anything you like here
+      instead: the table never needs yours.</div>`;
+    h+=`<div class="lgbtns"><button class="advance" id="lgdo">Post it</button>
+      <button class="introskip wide" id="lgcancel">Cancel</button></div>`;
+    if(leagueMsg)h+=`<div class="lgmsg">${esc(leagueMsg)}</div>`;
+    return h;
+  }
   h+=`<div class="lgbtns"><button class="advance" id="lgpost">Post ${
     S.history.length?S.history[S.history.length-1].year:"season"}</button>
-    <button class="introskip wide" id="lgload">Refresh table</button></div>`;
+    <button class="introskip wide" id="lgload">Refresh table</button>${
+    (S.career&&S.career.lgkey)||boardRowMine()?`<button class="introskip wide" id="lgwd">Remove my row</button>`:""}</div>`;
   if(leagueMsg)h+=`<div class="lgmsg">${esc(leagueMsg)}</div>`;
   if(league===null)return h+`<div class="note">Tap refresh to load.</div>`;
   if(!league.length)return h+`<div class="note">Nothing posted yet.</div>`;
@@ -15219,7 +15807,7 @@ function dynastyView(){
       h+=hz.map((x,i)=>`<div class="frow ${x.t===my?'mine':''}">
         <span class="sd">${i+1}</span>
         <span class="dot" style="background:${teamColor(x.t)}"></span>
-        <div class="fmain"><div class="fname">${esc(x.n)}</div>
+        <div class="fmain"><div class="fname">${plSafe(x.t,x.n)}</div>
         <div class="fnote">${classTag(x.c)} ${esc(x.p)} &middot; ${esc(x.t)} ${x.rec}</div>
         ${x.line?`<div class="sline2 inrow">${esc(x.line)}</div>`:""}</div>
         <span class="fcfp">${x.r}</span></div>`).join("");
@@ -15232,7 +15820,7 @@ function dynastyView(){
       return `<div class="frow ${w.t===my?'mine':''}">
         <span class="sd">${x.year}</span>
         <span class="dot" style="background:${teamColor(w.t)}"></span>
-        <div class="fmain"><div class="fname">${esc(w.n)}</div>
+        <div class="fmain"><div class="fname">${plSafe(w.t,w.n)}</div>
         <div class="fnote">${classTag(w.c)} ${esc(w.p)} &middot; ${esc(w.t)}</div>
         ${w.line?`<div class="sline2 inrow">${esc(w.line)}</div>`:""}</div>
         <span class="fcfp">${w.r}</span></div>`}).join("");
@@ -15245,7 +15833,7 @@ function dynastyView(){
     h+=ac.list.map(x=>`<div class="frow ${x.team===my?'mine':''}">
       <span class="sd">${esc(x.pos)}</span>
       <span class="dot" style="background:${teamColor(x.team)}"></span>
-      <div class="fmain"><div class="fname">${esc(x.n)}</div>
+      <div class="fmain"><div class="fname">${plSafe(x.team,x.n)}</div>
       <div class="fnote">${classTag(x.c)} &middot; ${esc(x.team)}</div></div>
       <span class="fcfp">${x.r}</span></div>`).join("");
   }
@@ -15328,7 +15916,7 @@ function simAhead(){
     { const ap=ENGINE_V>=12?"auto":"balanced"; S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap }   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
     SEA.advance(); clinchAfter(); S.steps++;
   }
-  flash={type:"digest",from:from,to:SEA.step,snap:snap};
+  paneToResult(); flash={type:"digest",from:from,to:SEA.step,snap:snap};
   reveal=null; save(); render();
 }
 
@@ -15400,7 +15988,7 @@ function simRun(to){
     if(stops.decide&&newDecision(my)){why="decide";break}
   }
   simSheet=false;
-  flash={type:"digest",from:from,to:SEA.step,why:why,snap:snap};
+  paneToResult(); flash={type:"digest",from:from,to:SEA.step,why:why,snap:snap};
   reveal=null; save(); render();
 }
 function simSheetHTML(){
@@ -15425,7 +16013,7 @@ function digestIncidents(){
   const my=S.myTeam, F=flash, out=[];
   // your injuries
   (SEA.talent.log[my]||[]).filter(x=>x.kind==="injury"&&x.who&&x.wk>F.from&&x.wk<=F.to).forEach(x=>
-    out.push(`<b>${esc(x.who)}</b> (${esc(x.what)}) got hurt: out ${injSeason(x.weeks)?"for the season":"about "+x.weeks+" "+stepWord(x.weeks)}.`));
+    out.push(`<b>${esc(x.who)}</b> (${esc(x.what)}) got hurt: out ${injSeason(x.weeks)?"for the season":((u)=>"about "+u.n+" "+u.w)(outUnit(x.weeks,my,x.wk))}.`));
   // the games that stood out: the biggest win, the worst defeat, a rival met
   const G=[]; for(let i=F.from;i<Math.min(SEA.weeks.length,F.to+1);i++)(SEA.weeks[i]&&SEA.weeks[i].games||[]).forEach(g=>{ if(g.home===my||g.away===my)G.push(g) });
   const mg=g=>(g.home===my?g.hp-g.ap:g.ap-g.hp), opp=g=>g.home===my?g.away:g.home, sc=g=>g.home===my?`${g.hp}-${g.ap}`:`${g.ap}-${g.hp}`;
@@ -15455,7 +16043,12 @@ function digestBlock(){
   for(let i=flash.from;i<=last;i++){
     const W=SEA.weeks[i]; if(!W)continue;
     const gs=W.games.filter(x=>x.home===my||x.away===my).sort((x,y)=>(x.cup?1:0)-(y.cup?1:0));
-    if(!gs.length){ if(!LEAGUE.skipIdle&&!LEAGUE.daily)rows.push(`<div class="drow"><span class="dwk">${W.label}</span>
+    /* round 137 (Muse: "Matchday 7 Bye listed before Matchday 6, Matchday 13 Bye before 11"): a played row is
+       numbered by the club's OWN league games (myGameLabel) and this row used to borrow the league's week label, so
+       the two numbers counted different things and the list read as though it stepped back. Measured in soccer, the
+       only league with both: 5 of 40 rows went backwards, cfb and nfl 0 of 33. Where the rows beside it count the
+       club's games, the bye carries no number; it still sits in its place in the list. */
+    if(!gs.length){ if(!LEAGUE.skipIdle&&!LEAGUE.daily)rows.push(`<div class="drow"><span class="dwk">${LEAGUE.myGameLabel?"":W.label}</span>
       <span class="dres bye">Bye</span></div>`);continue}
     gs.forEach(g=>{ n++;
     const won=g.winner===my, opp=g.home===my?g.away:g.home;
@@ -15564,7 +16157,36 @@ function finalIntoView(){ try{ if(typeof live==="undefined"||!live||!live.done||
   const t=document.querySelector(".wtop"); if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:"start",behavior:"auto"}) }catch(e){} }
 function render(){ SHEETS={}; WATCHG={}; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); finalIntoView() } }
 function bindWatchG(){ try{ document.querySelectorAll("[data-watchg]").forEach(b=>b.onclick=(ev)=>{ if(ev&&ev.stopPropagation)ev.stopPropagation(); const x=WATCHG[b.dataset.watchg]; if(!x)return;
-  const g=x[2]?x[0]:replayGame(x[0],x[1]); if(!g){ b.textContent="Can't replay this one"; b.disabled=true; return } startWatch(g); if(watch){ watch.step=x[1]; if(!x[2])watch.other=true; try{ window.scrollTo(0,0) }catch(e){} } }) }catch(e){} }   // (the game opens at its top, not where Scores was scrolled)
+  const g=x[2]?x[0]:replayGame(x[0],x[1]); if(!g){ b.textContent="Can't replay this one"; b.disabled=true; return } startWatch(g); if(watch){ watch.step=x[1];
+    /* round 137 (Ian: "a replay of another game should open on the key moments by default"). The game page's own
+       Watch button has done this since round 136; the button on Scores and in the digest did not, so another
+       club's game opened on whatever level you last watched your own on, Full match included. Your own setting is
+       kept where it is already a shorter one. Your own game is untouched: you chose its level. */
+    if(!x[2]){ watch.other=true; watch.hlm=["goals","key","all"].indexOf(S.highlights)>=0?S.highlights:"key" }
+    try{ window.scrollTo(0,0) }catch(e){} } }) }catch(e){} }   // (the game opens at its top, not where Scores was scrolled)
+/* round 137 (Muse: "Offseason is one very long scroll with no jump links"). Rather than seven league screens each
+   growing its own nav, the screen is read after it is built and its own headings become a jump bar: every
+   `grouphead` gets an id and a button that scrolls to it. One place, all seven, and a league that adds a section
+   gets its link for nothing. Under three headings there is no bar: a short screen does not need one. */
+function offLabel(txt){
+  let t=String(txt).replace(/<[^>]*>/g," ");
+  t=t.replace(/&mdash;|&ndash;/g,"-").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&#39;|&rsquo;/g,"'").replace(/&quot;/g,'"').replace(/&[a-z]+;|&#\d+;/g," ");
+  t=t.replace(/\s+/g," ").trim();
+  const full=t;
+  t=t.replace(/^\d+\.\s*/,"");                       /* the leagues number their sections; the bar does not need to */
+  t=t.split(/\s[-\u2013\u2014:]\s/)[0].trim();        /* "Roster budget - $37.6M" is "Roster budget" on a pill */
+  return t||full }
+function offNav(html){
+  try{
+    const H=[]; let i=0;
+    const out=String(html).replace(/<div class="grouphead([^"]*)"([^>]*)>([\s\S]*?)<\/div>/g,(m,cls,at,txt)=>{
+      if(/id=/.test(at))return m; const t=offLabel(txt);
+      if(!t)return m; const id="offsec"+(i++); H.push([id,t]);
+      return `<div class="grouphead${cls}" id="${id}"${at}>${txt}</div>` });
+    if(H.length<3)return html;
+    return `<div class="offnav">${H.map(([id,t])=>`<button class="offjump" data-offjump="${id}">${esc(t)}</button>`).join("")}</div>`+out;
+  }catch(e){ return html }
+}
 function render0(){
   if(handoff&&S.myTeam){
     el("app").innerHTML=handoffView();
@@ -15605,7 +16227,9 @@ function render0(){
     if(live.ask){
       // a call ignores taps for 0.7 s after it appears: at Very fast the 25' call came up under a tap meant for the
       // game, took it as an answer, and graded a call the player never made (Grokbot, soccer: five matches)
-      document.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>{ if(live&&live.ask&&Date.now()-(live.ask.at||0)<700)return; answerLive(b.dataset.call) });
+      document.querySelectorAll("[data-call]").forEach(b=>b.onclick=ev=>{ if(live&&live.ask&&Date.now()-(live.ask.at||0)<700)return;
+        if(callNeedsSecond(b,ev))return;   // it landed where a control was: a second tap, not a graded call
+        answerLive(b.dataset.call) });
       // on a phone the answers can sit below the evidence: a pinned button says how many and jumps to them,
       // and goes once they're on screen (Grokbot: decision buttons below the fold at 390px)
       const co=document.querySelector(".callopts");
@@ -15739,9 +16363,11 @@ function render0(){
       <div class="sidebtn"><button class="advance ${done?'gold':''}" id="adv2">${
         advLabel()}${advPlanTag()}</button>${simGameButton("simone2")}${simTargets().length>1?`<button class="skip" id="skip2">Sim ahead&hellip;</button>`:""}
       </div></aside>`:""}
-    <main id="view">${liveAwayBar()}${staleTabHTML()}${(checkAchievements(),achToastHTML())}${inOff?backupNagHTML()+guideNote("offseason",GUIDE_OFF)+(typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen():
+    <main id="view">${liveAwayBar()}${staleTabHTML()}${(checkAchievements(),achToastHTML())}${inOff?(playerSel?playerView():backupNagHTML()+guideNote("offseason",GUIDE_OFF)+offNav((typeof attrTrainHTML==="function"?attrTrainHTML():"")+LEAGUE.ui.offseasonScreen())):
       (flash&&flash.type==="offseason"?LEAGUE.ui.offseasonBanner():
        flash&&flash.type==="digest"?digestBlock():"")+
+      /* round 137: a name is a link on the offseason screens too, so the player's page has to win there as well.
+         Back (data-plback) clears playerSel and the offseason screen comes straight back. */
       (tacticsOpen?(typeof sportTacticsView==="function"?sportTacticsView():teamPageView()):gameSel?gamePageView():playerSel?playerView():view==="team"?(teamTab==="overview"&&SEA.phase==="week"&&!(S.history&&S.history.length)&&!(SEA.rec[S.myTeam]||[]).some(x=>x>0)?guideNote("welcome",guideWelcome()):"")+myTeamView():view==="scores"?guideNote("scores",GUIDE_TABS.scores)+scoresView():
        view==="poll"?LEAGUE.ui.rankingView():view==="stand"?guideNote("stand",GUIDE_TABS.stand)+standingsView():guideNote("dyn",GUIDE_TABS.dyn)+dynastyView())}</main>
     </div>
@@ -15761,8 +16387,10 @@ function render0(){
   document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{view=t.dataset.v;flash=null;playerSel=null;gameSel=null;tacticsOpen=false;render()});
   // round 69: players' pages, the leaders
   document.querySelectorAll("[data-player]").forEach(x=>x.onclick=e=>{ e.stopPropagation(); const k=x.dataset.player.split("|"); openPlayer(k[0],k.slice(1).join("|")) });
+  document.querySelectorAll("[data-offjump]").forEach(x=>x.onclick=()=>{ const t=document.getElementById(x.dataset.offjump);
+    if(t&&t.scrollIntoView)t.scrollIntoView({block:"start",behavior:"auto"}) });   /* round 137: the offseason's jump bar */
   document.querySelectorAll("[data-plback]").forEach(x=>x.onclick=()=>{ playerSel=null; render() });
-  document.querySelectorAll("[data-gamepage]").forEach(x=>x.onclick=(ev)=>{ ev.stopPropagation(); const [w,h,a,c]=x.dataset.gamepage.split("|"); gameSel={w:+w,home:h,away:a,cup:c==="1"}; window.scrollTo({top:0}); render() });
+  document.querySelectorAll("[data-gamepage]").forEach(x=>x.onclick=(ev)=>{ ev.stopPropagation(); const [w,h,a,c,ser,no]=x.dataset.gamepage.split("|"); gameSel={w:+w,home:h,away:a,cup:c==="1",series:ser==null?null:ser,no:no==null?null:+no}; window.scrollTo({top:0}); render() });
   document.querySelectorAll("article[data-gamepage]").forEach(x=>x.onkeydown=(ev)=>{ if(ev.target===x&&(ev.key==="Enter"||ev.key===" ")){ ev.preventDefault(); x.onclick(ev) } });   // round 136: the card is the button
   document.querySelectorAll("[data-gameback]").forEach(x=>x.onclick=()=>{ gameSel=null; render() });
   document.querySelectorAll("[data-gpwatch]").forEach(x=>x.onclick=()=>{ const G=gamePageGame(); if(!G)return; const g=G.g.drives?G.g:replayGame(G.g,G.w); if(!g)return; gameSel=null; startWatch(g); if(watch){ watch.step=G.w; watch.hlm=["goals","key","all"].indexOf(S.highlights)>=0?S.highlights:"key"; if(!G.g.drives)watch.other=true } });   // round 136: the big moments unless you watch highlights another way
@@ -15783,7 +16411,7 @@ function render0(){
     b.onclick=go; b.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.stopPropagation(); go() } } });
   // "See the draw": the cup page (soccer), from wherever it's offered
   document.querySelectorAll("[data-cupview]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation();
-    view="poll"; LEAGUE.ui.subtab({dataset:{et:"CUP"}}); flash=null; window.scrollTo({top:0}); render() });
+    view="poll"; LEAGUE.ui.subtab({dataset:{et:"CUP"}}); flash=null; paneToResult(); window.scrollTo({top:0}); render() });
   const db=el("dback"); if(db)db.onclick=()=>{dynTeam=null;render()};
   document.querySelectorAll("[data-go]").forEach(b=>{ b.onclick=e=>{ e.stopPropagation(); goTo(b.dataset.go) }; b.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.stopPropagation(); goTo(b.dataset.go) } } });
   document.querySelectorAll("[data-coach]").forEach(b=>b.onclick=()=>{
@@ -15799,6 +16427,14 @@ function render0(){
     const n=el("cfind"); if(n){n.focus();n.setSelectionRange(p,p)}};
   const lp=el("lgpost"); if(lp)lp.onclick=()=>{postSeason()};
   const ll=el("lgload"); if(ll)ll.onclick=()=>{leagueMsg="";loadLeague()};
+  /* round 137: the public-post panel. The field keeps what is typed without a redraw, so the caret stays put and,
+     more to the point, the Post button is not rebuilt underneath a click: leaving the field to press it would fire
+     onchange first, and a render() there can replace the button mid-click. The real-name word is drawn from the
+     name the panel opened with, which is the career's own and the one worth warning about. */
+  const lnm=el("lgnm"); if(lnm)lnm.oninput=()=>{ lgNameDraft=lnm.value };
+  const ldo=el("lgdo"); if(ldo)ldo.onclick=()=>{ const i=el("lgnm"); if(i)lgNameDraft=i.value; postSeason(true) };
+  const lcx=el("lgcancel"); if(lcx)lcx.onclick=()=>{ lgConfirm=false; lgNameDraft=null; leagueMsg=""; render() };
+  const lwd=el("lgwd"); if(lwd)lwd.onclick=()=>{ withdrawSeason() };
   const df=el("dfind"); if(df)df.oninput=()=>{dynQ=df.value;
     const p=df.selectionStart; render();
     const n=el("dfind"); if(n){n.focus();n.setSelectionRange(p,p)}};
@@ -16339,7 +16975,7 @@ window.addEventListener("keydown",e=>{
     if(e.key===" "){e.preventDefault();live.paused=!live.paused;S.watchStep=live.paused;
       if(live.paused&&live.pb){ if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at; render(); return }   // round 101: a full match pauses where it is
       liveTick();return}
-    if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();live.paused=true;liveTick();return}
+    if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();live.paused=true;S.watchStep=true;liveTick();return}   /* round 137 (Muse: "no keyboard shortcut for Next Drive"): the key and the button do the same thing now. The button set S.watchStep and the key did not, so stepping by key left the game running on at the next moment. The keys are on the buttons' tooltips, which is what was really missing: both shortcuts existed and nothing said so. */
     if(e.key==="Enter"){e.preventDefault();skipLive();return}
     if(["1","2","3","4"].indexOf(e.key)>=0){e.preventDefault();
       S.watchSpeed=SPEEDS[+e.key-1][0];pbRescale();save();render();return}
@@ -16359,7 +16995,7 @@ window.addEventListener("keydown",e=>{
   if(e.key===" "||e.key==="Enter"){e.preventDefault();
     const b=el("adv2")||el("adv"); if(b&&!b.disabled&&Date.now()-(liveEndedAt||0)>=1200)b.click();}   // round 100: Enter is Skip in a game; a second press as it ends doesn't start the next
   const keys={"1":"team","2":"scores","3":"poll","4":"stand","5":"dyn"};
-  if(keys[e.key]&&!S.off){view=keys[e.key];flash=null;playerSel=null;render()}
+  if(keys[e.key]&&!S.off){view=keys[e.key];flash=null;paneToResult();render()}   /* round 137: with a game page up these did nothing: the pane outranks `view` */
 });
 
 /* the staff room never says the same line twice in one game (Instinct: the

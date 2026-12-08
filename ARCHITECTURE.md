@@ -1160,6 +1160,28 @@ unreachable from any live build, so nothing a tester is playing moved.
   and incomplete. Bumping it is a one-line change that invalidates the clean tier and college football's goldens,
   so it is Ian's call and belongs at the head of a round, not at a release.
 
+- **Round 137 released to the repo root (7 December), steps 6 to 9.** Ian's decision: ship with engine 45 left
+  off. `cp dist/site/*.html dist/site/version.json .`, then the checks the procedure asks for, all clean: root
+  against dist/site 0 differences, dist against dist/site 0 differences, all seven version.json stamps matching
+  each page's own BUILD_ID, `tools/parse-check.sh .` ok for all seven, and `node tools/_stampcheck.js .` MATCH
+  (every title screen shows its own stamp). Stamps: cfb d13f3af, nfl cbc34d4, ncaab 20788ef, nba 4544308,
+  nhl e7b91ce, epl a730c77, mlb ef00776.
+  - `node test/confirm-taps.js .`: MATCH 195 checks, two-tap confirms work in a browser.
+  - **`DIST=. test/regressions.js`: MISMATCH, 3 of 11177 checks, and all three are pre-existing.** They are not on
+    the fast tier's known list, so each was measured rather than assumed: the published 4 December build was
+    recovered with `git archive bdf4e50 -- '*.html' version.json` and the same test run against it. The FAIL lines
+    are byte-identical on the two builds, the same numbers in each:
+    `basketball-coach-pro.html: a payroll of 224.3 past 221.686`;
+    `college basketball: promoting the healthy backup cost strength (1703 to 1675)`;
+    `baseball-coach-pro.html: the chance shown against the engine over 5 opponents: mean 6.1 points, worst
+    Cincinnati (gap 31): shows 46%, wins 35%`.
+    So none comes from this round, and the release went ahead. **Add these three to the known pre-existing list**
+    beside the five fast-tier ones; they are round 138 candidates, the payroll-past-the-cap one most of all, since
+    a cap that is exceeded is the kind of thing a tester reports as broken.
+  - The tester-facing summary is drafted at `docs/ROUND137-TESTER-SUMMARY-DRAFT.md`, Ian's to send or rewrite.
+  - Step 10 is Ian's: `git checkout main && git merge --ff-only e43-ledger-ui && git push origin main`. Live once
+    Pages deploys.
+
 - Tier 1, call cards over the controls at 390px (Grokbot, round 18: "Call cards land on top of the speed and
   Highlights controls, and the misclick is graded as a real call"). Two separate faults under one report, and the
   first thing measured was that the headline is not literally true: liveCallView in all five screen files renders no

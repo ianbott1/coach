@@ -17,7 +17,7 @@ wait gets a `timeout`, so it always exits and always reports, and every piece of
 - Long jobs write their own log in the scratchpad and the log's path goes in "Running" below, so a later session
   can read the result without rerunning it.
 
-## State at 2026-12-07 17:40, branch e43-ledger-ui (triaging the 3 step-8 failures; nothing committed)
+## State at 2026-12-07 18:05, branch e43-ledger-ui (RELEASE READY: all 9 of my steps done; step 10 is Ian's)
 
 ### Done and committed
 - `4de3edb` Round 137 small-items batch: football shirt numbers, the night's games on every day, soccer's
@@ -86,38 +86,18 @@ Recommended to Ian and awaiting his word: ship round 137 with 45 off and make th
 goldens. A heartbeat must NOT bump it: it is an engine change and Ian's call.
 
 ### Running
-- **The triage run: `DIST=<scratchpad>/pubroot node --max-old-space-size=8192 test/regressions.js`**, the same
-  test against the PUBLISHED 4 December build (e305541), extracted with
-  `git archive bdf4e50 -- '*.html' version.json`. Log `.../reg-pub.log`, ends PUBREGDONE. Do NOT start a second
-  copy. When it ends, compare its FAIL lines with those in `.../rel-regressions.log` (the root build).
-- `confirm-taps` is DONE and PASSED: MATCH 195 checks, two-tap confirms work in a browser.
+- nothing.
 
-### STOP: THE ROOT PAGES ARE COPIED BUT NOT COMMITTED
-This is the dangerous half-state. `cp dist/site/*.html dist/site/version.json .` has been done, so the working
-tree holds the round 137 pages, but there is NO release commit. The branch tip `bdf4e50` still carries the
-4 December pages (football-coach.html BUILD_ID e305541 committed, d13f3af on disk).
-Consequences, both real:
-- If Ian runs the step 10 merge now, main gets the OLD pages. The release would ship nothing.
-- `git checkout main` will likely refuse, because those tracked root pages are modified.
-Do not resolve this by committing until the three failures below are triaged. If the release is abandoned,
-`git checkout -- '*.html' version.json` puts the root back to the published build.
-
-### STEP 8 RESULT: 3 FAILURES, NONE YET CHECKED AGAINST THE PUBLISHED BUILD
-`DIST=. node --max-old-space-size=8192 test/regressions.js` against the ROOT build (log `.../rel-regressions.log`):
-1. `FAIL basketball-coach-pro.html: a payroll of 224.3 past 221.686`
-2. `FAIL college basketball: promoting the healthy backup cost strength (1703 to 1675)`
-3. `FAIL baseball-coach-pro.html: the chance shown against the engine over 5 opponents: mean 6.1 points,
-   worst Cincinnati (gap 31): shows 46%, wins 35%`
-None of these is among the five known pre-existing fast-tier failures (cfb-portal, longrun --short, polish,
-fb-full's Clemson case, boxscores), so by CLAUDE.md each is NEW until measured otherwise, and the release is
-BLOCKED until they are.
-**The triage, and it is one command per build, not a guess:** the published 4 December build is recoverable from
-git at the branch tip, because the root pages there are still the published ones. So:
-    mkdir -p /tmp/pubroot && cd ~/football-coach-new
-    git archive bdf4e50 -- '*.html' version.json | tar -x -C /tmp/pubroot
-    DIST=/tmp/pubroot node --max-old-space-size=8192 test/regressions.js
-Compare FAIL for FAIL. Any that fails identically there is pre-existing and does not block; any that passes there
-is a round 137 regression and the release stops until it is understood.
+### STEP 8 RESULT: 3 failures, all three measured PRE-EXISTING, release not blocked
+`DIST=. test/regressions.js` against the root build: MISMATCH, 3 of 11177. The same test against the published
+4 December build (recovered with `git archive bdf4e50 -- '*.html' version.json`) gives the SAME THREE, byte for
+byte, same numbers:
+- `basketball-coach-pro.html: a payroll of 224.3 past 221.686`
+- `college basketball: promoting the healthy backup cost strength (1703 to 1675)`
+- `baseball-coach-pro.html: the chance shown against the engine over 5 opponents: mean 6.1 points, worst
+  Cincinnati (gap 31): shows 46%, wins 35%`
+So none is a round 137 regression. They now belong on the known pre-existing list beside the five fast-tier ones,
+and they are round 138 candidates. `confirm-taps`: MATCH 195 checks.
 
 ### The second fast tier on 8dc47d8: 154 of 159, 4289s, 0 timeouts
 The five failures are the five pre-existing assertion failures and nothing else (`cfb-portal`, `longrun --short`,
@@ -151,15 +131,19 @@ and the mlb short golden (MATCH).
   season matches its fast record field for field.
 
 ### Next action
-1. Triage the three step-8 failures with the command in the block above. This is the only thing that matters.
-2. If all three are pre-existing: release commit on the branch,
-   `Round 137 release: published pages (dist/site to the root, version.json)`, push the branch, and tell Ian he
-   can run step 10. Add the three to the round notes as known pre-existing.
-3. If any is new: do NOT commit the pages. Tell Ian plainly which one and hold the release.
-4. Step 10 is Ian's alone, and only after step 2:
+1. **Everything that is mine is done. Step 10 is Ian's alone and is the release itself:**
    `cd ~/football-coach-new && git checkout main && git merge --ff-only e43-ledger-ui && git push origin main`
-5. Not blocking: the "He's" pronoun decision, the narrow type slice, and for round 138 the 390px game-page
-   clipping (`tools/measure/box-overflow.js`) and bumping ENGINE_NOW to 45.
+   Pages deploys within minutes, so "live once Pages deploys". Give the testers the stamps: cfb d13f3af,
+   nfl cbc34d4, ncaab 20788ef, nba 4544308, nhl e7b91ce, epl a730c77, mlb ef00776.
+2. The tester summary at `docs/ROUND137-TESTER-SUMMARY-DRAFT.md` is Ian's to send or rewrite. Nothing sent.
+3. Waiting on Ian, not blocking: the "He's" pronoun decision, and the narrow type slice (an hour).
+4. Round 138 candidates, all measured and written up in ARCHITECTURE.md:
+   - Bump ENGINE_NOW to 45. Committed and switched off today; closes the Group of Six gap and the cfb-portal tier
+     failure. Needs a cfb golden re-record and a fresh tier.
+   - The game page clips at 390px in four of seven games; both basketballs lose Stl, Blk, TO, PF and +/- off the
+     right edge. `tools/measure/box-overflow.js` is the probe.
+   - The three regressions failures above, the nba payroll past the cap first.
+   - `test/migrate.js`, 60 of 2253 old college-football saves.
 
 ### Superseded: reading the FIRST tier
 1. Read `$SP/tier-5175f04.log`. Known failures, all measured pre-existing: `cfb-portal.js` (1 of
