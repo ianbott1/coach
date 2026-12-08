@@ -17,7 +17,7 @@ wait gets a `timeout`, so it always exits and always reports, and every piece of
 - Long jobs write their own log in the scratchpad and the log's path goes in "Running" below, so a later session
   can read the result without rerunning it.
 
-## State at 2026-12-07, branch round138 (ROUND 137 IS RELEASED; main is at 0863056)
+## State at 2026-12-07, branch round138 (engine 45 bumped and measured; fingerprint walk running)
 
 ### Done and committed
 - `4de3edb` Round 137 small-items batch: football shirt numbers, the night's games on every day, soccer's
@@ -86,7 +86,32 @@ Recommended to Ian and awaiting his word: ship round 137 with 45 off and make th
 goldens. A heartbeat must NOT bump it: it is an engine change and Ian's call.
 
 ### Running
-- nothing.
+- **The engine 41-45 fingerprint walk**, released root and the new build, `JOBS=4`, 70 runs.
+  Logs `.../fp45-rel.log` and `.../fp45-new.log`; the second ends FP45DONE. Dumps in `.../fp45-rel/` and
+  `.../fp45-new/`, 35 files each. Do NOT start a second copy. When done:
+  `python3 tools/fp-compare.py <SP>/fp45-rel <SP>/fp45-new 41,42,43,44` must be IDENTICAL on every line
+  (old careers untouched), and at `45` only the cfb page may differ.
+
+### ENGINE 45 IS BUMPED AND THE CASE IS MEASURED
+`src/core/20_engine.js:18` is `||45` with its comment line. All seven rebuilt, parse-check ok for all seven.
+New stamps: cfb a5a546f, nfl 859d939, ncaab 9baf9d8, nba 950abf9, nhl ce0c8d7, epl c8b1a64, mlb 0d8b015.
+- **The tier failure is closed.** `node test/cfb-portal.js dist/site/football-coach.html`: Group of Six
+  all-conference moved 59.7% against the 50-85% band and the real sport's 70.5%. **MATCH 10053 checks.**
+- At engine 44 it reads 47.2% and FAILS, as it did before, so the band is genuinely what moved.
+- **The Power Four band does not trade against it**: 22.6% at 44, 22.1% at 45, well inside 10-40.
+- **Old careers' market is untouched, measured not assumed**: the new build FORCED to 44 gives output
+  byte-identical to the released build at 44 (same 47.2%, same FAIL, same 10083 checks).
+- **The crossover case is clean** (`node tools/_engmarket.js`, MATCH): a save made on 44 keeps engV 44 when a 45
+  build opens it; its NEXT winter runs byte-identical on 44 and 45 builds (cd23f4c690 both); only the winter after
+  differs (1839f96c06 against 87ee349fa8). So the preview a coach saw is the market that ran. This matters for the
+  round 137 note, which told testers to keep their engine-44 careers: their next winter is unchanged.
+- **Blast radius is one rule.** The only `>=45` gate in all seven is `src/core/92_market.js:104`, and `upPaid45`
+  is set only at `src/leagues/cfb/26_offseason.js:359` (0.50, Ian's chosen value); the core default is null, so the
+  other six leagues play exactly as on 44. Nothing in `test/` or `tools/` is pinned to 44.
+- **Correction worth carrying forward:** ENGINE_NOW was held at 44 ON PURPOSE, not by oversight. `2099048` says
+  "ENGINE_NOW stays 44, so nothing reaches a live build or a tester's career until the one engine bump." Earlier
+  notes in this session called it an oversight; that was wrong. The bump was always the planned separate step.
+
 
 ### STEP 8 RESULT: 3 failures, all three measured PRE-EXISTING, release not blocked
 `DIST=. test/regressions.js` against the root build: MISMATCH, 3 of 11177. The same test against the published
