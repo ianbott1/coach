@@ -1306,7 +1306,7 @@ unreachable from any live build, so nothing a tester is playing moved.
     checks on the root build; `DIST=. test/regressions.js` MISMATCH 3 of 11183, and the three are the three round
     137 proved pre-existing (pro basketball payroll 224.3 past 221.686, college basketball promoting the healthy
     backup costing strength 1703 to 1675, baseball's shown chance against the engine, mean 6.1 points). Nothing
-    new. The merge onto main is Ian's.
+    new. **Live on main**: Ian's go-ahead, fast-forward 0ee9cff to edfe37d, pushed 8 December.
 
 - **Round 139, what the in-game calls are worth (8 December, branch `round139`). No engine change.** Ian approved
   "build engine 46" for the in-game-calls work. Nothing was built, because the measurement says nothing in the call

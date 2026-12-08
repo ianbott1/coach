@@ -7,25 +7,16 @@ the only step left, and it is Ian's).
 Nothing.
 
 ## Next action
-**Rounds 139 and 140 are released to the branch and waiting on Ian.** Branch `round140`, which contains
-round139 and the live `origin/main` (0ee9cff, round 138), so one fast-forward carries both.
-Build stamps: cfb d44150f, nfl 40b26cd, ncaab 2c57125, nba 92e3d12, nhl 21c58bc, epl a6b8e57, mlb ca87582.
+**Rounds 139 and 140 are live on main** (Ian's go-ahead, fast-forward 0ee9cff to edfe37d, pushed 8 December;
+Pages deploys within minutes). version.json on main: cfb d44150f, nfl 40b26cd, ncaab 2c57125, nba 92e3d12,
+nhl 21c58bc, epl a6b8e57, mlb ca87582.
 
-**Ian's step, when he wants it:** `git checkout main && git merge --ff-only round140 && git push origin main`.
-Live once Pages deploys, a few minutes after the push. He has said I may do the merge; I have left it to him
-because this one publishes to the live pages and his go-ahead was given before 139 and 140 were finished.
+What reaches players in this release: the prep card now shows the player's own record under the scouting
+report in all seven sports; baseball gained the split-report warning the other sports already had; the mini
+scoreboard no longer covers a score that is still on screen; the celebration banner lands on the field
+instead of over the text below it; and round 139's Highlights fix, which had never been released, is live.
 
-Everything the release procedure asks for is done and measured:
-1. Seven fast goldens on the final build: all MATCH.
-2. Old careers, engines 41 to 45 over five leagues: 25 of 25 fingerprints IDENTICAL to the published build,
-   field by field.
-3. Phone shots: SHOTS 28, 0 MISSING, all 28 read by eye.
-4. Root copy: `cmp` silent both ways on all seven, `_stampcheck.js` MATCH, version.json agrees with every
-   title screen.
-5. Smoke on the root pages: two-tap confirms MATCH 195 checks; `DIST=. test/regressions.js` MISMATCH 3 of
-   11183, and the three are the three round 137 proved pre-existing (pro basketball payroll, college
-   basketball's healthy backup, baseball's shown chance). Nothing new.
-6. Notes: the round 140 entry in ARCHITECTURE.md carries the round, the tier reading and the release.
+Nothing is in flight. Round 141 has not been planned with Ian. The first measured item for it is below.
 
 ### First item for round 141, measured in the release's phone shots
 The fixed mini-bar covers the top strip of the live field canvas in hockey and baseball, which is where the
