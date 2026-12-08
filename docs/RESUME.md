@@ -36,7 +36,8 @@ a design question for Ian and not a bug: a box score at 390px in football and ba
 drag. The lesson for the trap list: a rect past the viewport is not a measurement of clipping; ask whether
 anything above it scrolls.
 
-Running: the 28 phone shots, `DIST=dist/site OUT=dist/phone node tools/phone-shots.js`, log
+Running: the smoke test on the root build ($SP/smoke138.log): _stampcheck.js, then
+DIST=. regressions.js, then confirm-taps.js. Previously: the 28 phone shots, `DIST=dist/site OUT=dist/phone node tools/phone-shots.js`, log
 $SP/phone138.log. dist/phone was emptied first, so old shots cannot read as a pass; the run's LAST LINE is the
 verdict (`SHOTS 28 in <dir>`), not the file count. Previously: the fast tier on the engine-45 build, `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, started
 20:4x, about two hours, log /private/tmp/claude-501/s/085514742691/scratchpad/tier138.log. Nothing runs beside
@@ -67,14 +68,35 @@ the aim is to leave him one command at 8am). Steps as CLAUDE.md numbers them:
      seven stamps all agree with the pages' own BUILD_IDs. DONE.
   3. Fast tier: 153 of 159, every failure accounted for. DONE.
   4. Engine proof 41 to 44: 28 of 28 identical. DONE.
-  5. Phone shots: RUNNING.
-  6. `cp dist/site/*.html dist/site/version.json .` NOT DONE.
-  7. Byte-compare root against dist/site and dist against dist/site. NOT DONE.
-  8. Smoke test the root build: `node tools/_stampcheck.js .`, `DIST=. node test/regressions.js`
-     (--max-old-space-size=8192 on this machine), `node test/confirm-taps.js .`. NOT DONE.
+  5. Phone shots: SHOTS 28, 0 MISSING, all 28 from this run (dist/phone emptied first). ALL 28 READ BY EYE.
+     Findings below; every one is PRE-EXISTING by construction, because `git diff 0863056..HEAD -- src/ build.py`
+     is one line, the 44 to 45 in 20_engine.js, and no drawing code was touched this round. DONE.
+  6. Root pages copied: `cp dist/site/*.html dist/site/version.json .` DONE. Root went from round 137's stamps
+     (cfb d13f3af etc) to round 138's (cfb a5a546f, nfl 859d939, ncaab 9baf9d8, nba 950abf9, nhl ce0c8d7,
+     epl c8b1a64, mlb 0d8b015).
+  7. Byte-compare: every root page equals its dist/site original, dist equals dist/site, version.json equal. DONE.
+  8. Smoke test: RUNNING.
   9. Notes and the release commit. The round entry is written and committed (eec8559); the release commit itself
      is NOT DONE.
   10. IAN'S, never mine: `git checkout main && git merge --ff-only round138 && git push origin main`.
+
+**What the 28 phone shots show at 390px, all of it pre-existing and none of it blocking this release.** This is
+the strongest round 139 batch on the table, better than the display items I first picked, because it is what a
+tester actually looks at on a phone:
+  a. The celebration banner is centred on the VIEWPORT, so on a phone it lands on the list under the field and
+     covers its text, rather than over the field. Confirmed in three sports: "DENVER SCORE!" over the drive
+     chart (nfl), the "WASHINGTON" run banner over the run of play (nba), "HOME RUN!" over the batting order
+     (mlb). This is the most visible of the lot.
+  b. Box-score columns run past the right edge in six of the seven, hockey alone fitting: basketball loses Stl
+     and everything after it, football's INT sits on the edge, baseball loses the column after BB, soccer's
+     Shots is sliced. On the GAME PAGE this is measured as reachable by dragging (0 clipped), but nothing on
+     screen says so, and CLAUDE.md's own release criterion is "the box score readable without zooming".
+  c. A box-score section label loses its first letter at the left edge: "EAST CAROLINA DEFENSE" (cfb),
+     "DENVER DEFENSE" (nfl), "W:" (mlb), "GOALS" (epl).
+  d. The in-field mini scoreboard strip is cut by the field panel's top edge (nhl, mlb).
+  e. Soccer's team page draws an empty blue-outlined "NEEDS A DECISION" box under the action bar.
+Everything else read clean: all seven title screens, all seven team pages, and the live screens in cfb, epl and
+ncaab (the call screen).
 
 Then, for 8am: round 139 as a batch of six Tier 3 display items on a branch cut from round138 (team names in
 their colour; top performers naming the team; "Table" as soccer's word only; the poll's others receiving votes;
