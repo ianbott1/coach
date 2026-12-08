@@ -91,18 +91,36 @@ tester actually looks at on a phone:
      and everything after it, football's INT sits on the edge, baseball loses the column after BB, soccer's
      Shots is sliced. On the GAME PAGE this is measured as reachable by dragging (0 clipped), but nothing on
      screen says so, and CLAUDE.md's own release criterion is "the box score readable without zooming".
-  c. A box-score section label loses its first letter at the left edge: "EAST CAROLINA DEFENSE" (cfb),
-     "DENVER DEFENSE" (nfl), "W:" (mlb), "GOALS" (epl).
+  c. A box-score section label sits flush against the left edge with no padding: "EAST CAROLINA DEFENSE" (cfb),
+     "DENVER DEFENSE" (nfl), "W:" (mlb), "GOALS" (epl). I first wrote that the first letter was CLIPPED. The
+     letters are whole in the shots; this is missing padding, not clipping, and calling it clipping would have
+     been this session's SECOND unmeasured clipping claim. Measure the rect before writing either word again.
   d. The in-field mini scoreboard strip is cut by the field panel's top edge (nhl, mlb).
   e. Soccer's team page draws an empty blue-outlined "NEEDS A DECISION" box under the action bar.
 Everything else read clean: all seven title screens, all seven team pages, and the live screens in cfb, epl and
 ncaab (the call screen).
 
-Then, for 8am: round 139 as a batch of six Tier 3 display items on a branch cut from round138 (team names in
-their colour; top performers naming the team; "Table" as soccer's word only; the poll's others receiving votes;
-"Bench" for "the rest of the fifteen"; the title page wording). All display, so one golden pass and one tier
-rather than six of each. Ian was asked to confirm the six and had not answered when he went to bed; proceed with
-them unless he says otherwise.
+ROUND 139 IS NOT APPROVED AND NOTHING ON IT STARTS WITHOUT IAN'S EXPLICIT YES. He read the six Tier 3 display
+items and then the phone pass and rejected both as nit-picks, correctly: five CSS fixes is about two hours of
+work wrapped in seven hours of test gate. The six were partly stale as well, since round 137 already built the
+game summaries, the offseason jump bar and the game-page links.
+
+The proposal put to him instead, from Tier 4 of the triage:
+  1. HEADLINE, make the in-game calls matter. Muse measured the pre-game plan at +21 win-probability points in
+     pro football, +13 hockey, +12 college football, while Instinct measured in-game calls at +0.2, +0.1 and
+     about -0.0 wins a season, "about even against leaving them to your assistant" over 37 calls. Two reviewers
+     reached it independently and it contradicts Ian's own design principle that only excellent in-game
+     decisions beat simming. Build it the way engine 45 was built: ENGINE_V>=46, ENGINE_NOW left at 45, nothing
+     reaching a tester, and a dose-response table at two or three settings for Ian to pick from at 8am the way
+     he picked upPaid45 at 0.50. Reproduce the defect FIRST on paired seeds and realised win rates, never the
+     card's shown percentage, with N and standard error stated: +0.2 wins on 37 calls is noise-sized. Go or
+     no-go by 00:30, and a hard stop at 02:30 whatever the state.
+  2. Settings persistence (Grokbot's goal 3, rated the highest fun per unit of work in any of the three
+     reports): Highlights set to Full and speed to Slow before game 1, five games watched, both unchanged after
+     every call card, all seven. Not engine work. Check it is not already built, and make the test fail on
+     tonight's build before fixing anything.
+  3. Blowouts condense once the win chance passes 95% or falls below 5%, if time allows.
+The phone faults ride along as small items at most. The tactics page is NOT tonight: its design is Ian's call.
 
 Old next-action list, still true in substance:
 1. Read the tier log. Every failure gets checked against the list in round 137's ARCHITECTURE.md entry; anything
