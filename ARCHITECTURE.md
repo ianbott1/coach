@@ -1401,6 +1401,68 @@ unreachable from any live build, so nothing a tester is playing moved.
     records before the re-record, `screens` the only field that moves and zero non-screens fields. The first
     pass of that proof covered six sports of seven, because college football's records are the unsuffixed
     `golden-fast.json` and `golden.json` and a `golden-fast-*.json` glob skips them.
+- **Round 143, the rivalry on the game card (9 December, branch `round143-rivals`). No engine change, and none
+  needed: nothing stored moves.** Grokbot's Tier 2 item asked for a rivalry record on the card, revenge games and a
+  thread across seasons, for the reason that matters: a reason to watch game 37 of 82. Built in all seven, read
+  entirely out of state that was already banked.
+  - **What the card says now.** For a rival fixture, one line: which rivalry it is, the head-to-head record as it
+    stands including the games already played this season, the run one side is on, and where the last meeting was a
+    defeat a revenge line naming that game's score and when it was. `core/95_rivalry.js` (new), reached by one call
+    replacing the old series expression in `nextUpHTML` (`core/99_app.js`), plus two CSS rules in `src/_head.html`.
+  - **The rivalry rule, which is a judgement Ian should see.** `LEAGUE.rivals.name(a,b)` names a rivalry in college
+    football, college basketball and soccer only; in pro football, pro basketball, hockey and baseball it returns
+    null for every pair and the rivalry is the division. So: a named rivalry where the sport names one, otherwise
+    the division, and the division only where the club also plays outside it. That last clause is what keeps soccer
+    out: `rivals.of[Arsenal]` is all nineteen other Premier League clubs, so every one of Arsenal's 38 league
+    fixtures is a division fixture and the division there is the league, not a rivalry. Soccer therefore keeps its
+    two named derbies a season and nothing else. Read off `SEA.sched`, so a realignment or a promotion answers for
+    itself.
+  - **Measured before and after, `tools/measure/rival-surface.js` (new).** It walks a career in each of the seven,
+    reads the hub's own next-up card at every regular-season step, and counts rival cards against the ones whose
+    card attributes a head-to-head figure to the rivalry. The figure it expects is its own tally of the games the
+    walk watched, never one read back out of `U.series` or `h2hWith`, so a wrong record fails and not only a missing
+    one. **Rival cards with a meeting behind them, carrying their record: 14 of 285 before, 285 of 285 after**
+    (cfb 5 of 5 to 5 of 5, nfl 0 of 9 to 9, ncaab 5 of 7 to 7, nba 0 of 30 to 30, nhl 0 of 109 to 109, epl 2 of 5
+    to 5, mlb 2 of 122 to 122). **Revenge cases said on the card: 0 of 147 before, 147 of 147 after.** The probe
+    fails rather than reporting zero where a sport never reaches a rival fixture, a fixture with a meeting behind
+    it, or a revenge case, which is why college football and college basketball walk six seasons: they meet their
+    rival once a year, so two seasons leave the revenge column judging nothing.
+  - **Two traps the first version of that probe fell into, both of which made it report a pass.** The card already
+    prints the division's name as the opponent's conference label, so "Pacific" on a Vegas card is not the card
+    billing the fixture as a rivalry: keyed on the name alone the probe read hockey as 109 of 109 already done. And
+    it prints the opponent's own W-L beside it, which can coincide with the head-to-head figure, so a figure found
+    anywhere on the card is no evidence either. The probe now cuts the card into its own div segments and requires a
+    rivalry cue and the figure in the SAME segment, and it excludes the opposing head coach's line
+    (`95_story.rivalLine`, "their coach: 8-5 against him"), which is a different rivalry and gave three false
+    passes in baseball.
+  - **A fault on the published build, found by the probe and separate from this feature.** The card's old series
+    line was computed from `U.series` alone, which is banked at the end of a season, so it excluded the meetings of
+    the season being played. College basketball's card read "4-2 in the series" with the clubs at 5-2 including the
+    game just played, and soccer's read "0-2-1" at 1-2-1. Measured as a figure that fails to move: on the published
+    build **4 of college basketball's 6 moves between successive cards are not the results the walk saw** ("walk
+    moved +1W +0L, card moved from 2-0 to 2-0"), against **184 of 184 correct on the new build** in all seven. This
+    is the second instance this round of a line about history computed from a window that excludes the game just
+    played; the trade deadline work hit the same shape in `tdReminder()`.
+  - **The non-rival card is untouched, counted rather than claimed.** `tools/measure/rival-cards-diff.js` (new)
+    compares every card both builds drew, keyed by sport, season, step and opponent: **0 of 996 non-rival cards
+    moved**, 324 of 324 rival cards moved, no card changed which side of the rivalry rule it is on, and no key is
+    present in one walk and not the other, so the comparison is card for card. The wording for a non-rival fixture
+    is the old `h2hWith` line verbatim, which is why that column is zero.
+  - **Goldens, field by field, display only.** Before the change all seven fast records agreed with their full
+    record's first season field for field, so no stale record is attributed here. After: fast, `screens` differs and
+    nothing else in cfb, nfl, nhl, epl and mlb, with ncaab and nba MATCHing; full, `screens` differs and nothing
+    else in cfb, nfl, nba, nhl, epl and mlb, with ncaab MATCHing. **Zero non-screens fields moved anywhere in
+    either tier.**
+  - **Where the goldens are not cover, said plainly.** A MATCH here is not evidence the change is safe, it is
+    evidence the walk cannot see it: college basketball's fast walk draws exactly ONE next-up card in a whole
+    season, and it is not the North Carolina fixture (`SCREENS=` dump: 1 "Next up", 0 "in the series", 0 "against
+    them in your games", while the same dump has 23 mentions of North Carolina elsewhere). So college basketball's
+    cover is the probe, 7 of 7 cards over six seasons, not its golden. Pro basketball's fast golden MATCHes and its
+    full golden moves two seasons, for the same reason at a different walk length.
+  - Open, and deliberately not built: the schedule row still carries only the rivalry's name, and only where the
+    sport names one, so a division rival's row says nothing. There is no hook in `scheduleHTML` for it and the file
+    was another session's this round. "They knocked you out last year" is also not built; the revenge line covers
+    the last meeting whenever it was, but not specifically a postseason elimination.
 - **Round 140, the prep call made legible, and the phone's live screen (8 December, branch `round140`). No engine
   change.** Round 139 measured and built nothing; Ian said so plainly ("it sounds like you basically wasted the
   whole night"), and he was right. This round spends that measurement.

@@ -1,0 +1,114 @@
+/* ============ rivalries you can feel (round 143) ============
+   What the game card says when the next fixture is a rivalry: which rivalry it is, the head-to-head
+   record as it stands with the games already played, the run one side is on, and a revenge line
+   where the last meeting was a defeat. Grokbot's reason is the one that matters: a reason to watch
+   game 37 of 82.
+
+   All of it is READ, never stored. The club-against-club series is already banked at the end of
+   each season (LEAGUE.rivals.record, called from endSeason), and the meetings since are counted off
+   SEA.weeks and the postseason containers, the way natOf derives a nationality without storing it.
+   No save field moves and nothing here is gated on the engine: an old career opened on this build
+   plays exactly the games it always played, described better.
+
+   Two things this fixes as well as adds. The card's old series line was computed from U.series
+   alone, which is banked at the end of a season, so it excluded the meetings of the season you are
+   in: college basketball's card read "4-2 in the series" with the clubs at 5-2 including the game
+   just played, and soccer's read "0-2-1" at 1-2-1 (tools/measure/rival-surface.js on e61fdbc). And
+   it was drawn only where the sport names its rivalries, so pro football, pro basketball, hockey
+   and baseball had no rivalry record on the card at all. */
+
+/* A division is a rivalry only where the club also plays outside it. In soccer every league fixture
+   is a division fixture, so there the division is the league and not a rivalry, and only the named
+   derbies count. Read off the schedule, so a realignment or a promotion answers for itself. */
+function rivDivPlays(team){
+  if(typeof SEA==="undefined"||!SEA||!SEA.sched||typeof CONF==="undefined")return false;
+  const seen=new Set();
+  SEA.sched.forEach(g=>{ if(g.cup)return;
+    if(g.home===team)seen.add(g.away); else if(g.away===team)seen.add(g.home) });
+  let inDiv=0; seen.forEach(o=>{ if(CONF[o]===CONF[team])inDiv++ });
+  return seen.size>inDiv;
+}
+
+/* What this fixture is, in the league's own terms: a named rivalry, else the division. */
+function rivalryOf(a,b){
+  if(!a||!b||a===b||typeof LEAGUE==="undefined"||!LEAGUE.rivals)return null;
+  const nm=LEAGUE.rivals.name&&LEAGUE.rivals.name(a,b);
+  if(nm)return {label:nm.charAt(0).toUpperCase()+nm.slice(1),named:true};
+  if(!rivDivPlays(a))return null;
+  const hit=((LEAGUE.rivals.of||{})[a]||[]).find(x=>x.o===b);
+  return (hit&&hit.n)?{label:hit.n+" rivals",named:false}:null;
+}
+
+/* This season's completed meetings between the two, oldest first. */
+function rivalryMeetings(a,b){
+  const out=[], seen=new Set();
+  const pair=g=>(g.home===a&&g.away===b)||(g.home===b&&g.away===a);
+  (SEA.weeks||[]).forEach(W=>(W&&W.games||[]).forEach(g=>{
+    if(!g||seen.has(g)||g.hp===undefined||!pair(g))return; seen.add(g); out.push(g) }));
+  if(typeof SEA.postGamesFor==="function")SEA.postGamesFor(a).forEach(x=>{
+    const g=x&&(x[0]||x);
+    if(g&&g.hp!==undefined&&!seen.has(g)&&pair(g)){ seen.add(g); out.push(g) } });
+  return out;
+}
+
+/* The record as it stands: the seasons already banked, plus the meetings since. `runs` is the
+   results most recent first, so the streak is the run at its head. */
+function rivalryRecord(my,opp){
+  const s=(LEAGUE.rivals.series&&typeof U!=="undefined"&&U)?LEAGUE.rivals.series(U,my,opp):null;
+  let w=s?(s.w||0):0, l=s?(s.l||0):0, d=s?(s.d||0):0;
+  /* U.series has no year guard of its own, so once a season is banked its games must not be
+     counted a second time off SEA.weeks */
+  const banked=!!(s&&s.games&&s.games.some(g=>g.y===SEA.year));
+  const mine=banked?[]:rivalryMeetings(my,opp);
+  const res=g=>g.winner===my?1:(g.winner&&!g.draw&&g.winner!=="draw")?0:0.5;
+  mine.forEach(g=>{ const r=res(g); if(r===1)w++; else if(r===0)l++; else d++ });
+  const runs=mine.slice().reverse().map(res);
+  (s&&s.games||[]).forEach(g=>runs.push(g.w===my?1:g.w?0:0.5));
+  let n=0; if(runs.length&&runs[0]!==0.5){ while(n<runs.length&&runs[n]===runs[0])n++ }
+  let last=null;
+  const lastNew=mine.length?mine[mine.length-1]:null, lastOld=(s&&s.games&&s.games[0])||null;
+  if(lastNew){
+    last={won:res(lastNew), year:SEA.year, wk:lastNew.week,
+      mine:lastNew.home===my?lastNew.hp:lastNew.ap,
+      theirs:lastNew.home===my?lastNew.ap:lastNew.hp};
+  }else if(lastOld){
+    /* a banked game keeps its score as winner-loser, so which way round it goes is the winner */
+    const p=String(lastOld.s||"").split("-"), hi=+p[0], lo=+p[1];
+    const won=lastOld.w===my?1:lastOld.w?0:0.5;
+    if(isFinite(hi)&&isFinite(lo))
+      last={won:won, year:lastOld.y, wk:null,
+        mine:won===0?lo:hi, theirs:won===0?hi:lo};
+  }
+  return {w:w,l:l,d:d,n:w+l+d, streak:n>1?{mine:runs[0]===1,n:n}:null, last:last};
+}
+
+/* when the last meeting was: this season's date, or the season it was */
+function rivalryWhen(L){
+  if(L.year!==SEA.year)return L.year===SEA.year-1?"last season":`in ${L.year}`;
+  const dt=L.wk!=null&&LEAGUE.dates?LEAGUE.dates[L.wk]:null;
+  return dt?`on ${esc(dt)}`:"earlier this season";
+}
+
+/* The rivalry line on the game card. Where the fixture is not a rivalry, the head-to-head line the
+   card has always drawn, in the same words, so a non-rival card does not move. */
+function rivalrySeriesHTML(opp){
+  const my=(typeof S!=="undefined"&&S)?S.myTeam:null;
+  if(!my||!opp||typeof SEA==="undefined"||!SEA)return "";
+  const R=rivalryOf(my,opp);
+  if(!R)return rivalryPlainHTML(opp);
+  const r=rivalryRecord(my,opp), bits=[];
+  if(!r.n)bits.push("the first meeting");
+  else bits.push(`${r.w>r.l?"you lead":r.w<r.l?"you trail":"level"} <b>${r.w}-${r.l}</b> in the series${r.d?`, ${r.d} drawn`:""}`);
+  if(r.streak)bits.push(r.streak.mine?`you've won ${r.streak.n} straight`:`they've won ${r.streak.n} straight`);
+  if(r.last){
+    const sc=`${r.last.mine}-${r.last.theirs}`, when=rivalryWhen(r.last);
+    if(r.last.won===0)bits.push(`<b class="rivrev">Revenge:</b> they beat you ${sc} ${when}`);
+    else if(r.last.won===1)bits.push(`last time you won ${sc} ${when}`);
+    else bits.push(`last time a draw, ${sc} ${when}`);
+  }
+  return `<div class="series rivser"><b class="rivname">${esc(R.label)}</b> &middot; ${bits.join(" &middot; ")}</div>`;
+}
+function rivalryPlainHTML(opp){
+  const H=(typeof h2hWith==="function")?h2hWith(opp):null; if(!H)return "";
+  return `<div class="series"><b>${H.w}-${LEAGUE.draws?H.d+"-":""}${H.l}${!LEAGUE.draws&&H.d?"-"+H.d:""}</b> against them in your games${H.s?` &middot; last time ${H.won===1?"you won":H.won===0?"they won":"a draw"}, ${H.s}${H.y!==SEA.year?" ("+H.y+")":""}`:""}</div>`;
+}
