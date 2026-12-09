@@ -96,25 +96,25 @@ round is worse than an unreleased one.
 2. **The heartbeat.** He cancelled it himself tonight, so it does not come back without his word.
 
 ## Running
-Round 142, the anchor. `tools/measure/plan-row-reach.js` on the current build for tonight's own baseline,
-background id beswppznn, log /private/tmp/claude-501/s/085514742691/scratchpad/planrow-before.log. One
-browser, inside the cap. Building the fix as soon as it reports.
+Round 142, the anchor, BUILT and being re-measured. `DIST=dist/site node tools/measure/plan-row-reach.js`,
+background id b0pd7enf9, log /private/tmp/claude-501/s/085514742691/scratchpad/planrow-after.log.
 
-**The order is re-cut at 23:25, on what the night is actually teaching.** Three items in a row from the
-4 December reports have evaporated under measurement (today's four picks, and now the settings item on three
-paths, 226 readings). That is not bad luck: rounds 137 to 141 have been closing those reports steadily, and
-tonight's phase 1 closed nine more from tier evidence alone. So the Dec 4 BUG claims are no longer the
-backbone of the batch. The items that cannot evaporate are the measured one and the missing ones:
+**Tonight's baseline, and a correction.** The figure I had been quoting, 28 of 47, is the older run's. Read
+again on tonight's build: **18 of 43** plan buttons have their own centre taken by another control at some
+point, in five of the seven sports. cfb 3 of 3 buttons (39 of 76 samples, reaching Pause, Next drive, Skip to
+next call), nfl 3 of 3 (47 of 47), ncaab 3 of 9 (5 of 23, reaching Slow and Very fast), nba 4 of 9 (up to 29
+of 29), epl 5 of 14 (32 of 120). Hockey's five are only ever drawn below the window, and baseball draws no
+plan row at all in 334 samples. The bar sits 529-664 at 390px, and the page is at scroll 0 with 347 to 639px
+of scroll left, which is the whole fault: the row IS reachable, by scrolling, and at the resting scroll it is
+behind the bar's own buttons.
 
-1. **The plan row clear of the fixed bar.** Measured, 28 of 47, baseline re-reading now.
-2. **Around-the-league scores while you play** (Tier 3). A missing feature: one look settles it.
-3. **A replay of another game opens on the key moments** (Tier 3). Small, missing.
-4. **Hometown and nation tags**, scoped to the player page (Tier 3). Missing in every sport.
-5. **Weekly highlights from across the league** (Tier 3). The stretch, first to be cut.
-
-Then, and only as 10-minute probes each, the remaining Dec 4 bug claims, built only where they reproduce:
-football's play credit, hockey's goal log order, hockey's late-call grades, the injury-status contradiction,
-and the 4th-down go percentage. Each gets a counted group that FAILS if its case never arrives.
+**The fix**, two parts, in the round 141 idiom but on the bottom edge: `planRowClear()` after the live render
+scrolls `.liveplan` clear with `block:"end"`, and `.liveplan{scroll-margin-bottom:calc(var(--barh,96px) +
+12px)}` in `src/_head.html` is the air it lands with. `--barh` is the bottom action bar's own height here,
+which is the right variable for this job (round 141 reached for it wrongly on the top edge). It fires only
+when the row's signature changes (a new call, a new set of buttons), never on the ticks between, so it cannot
+fight the player's own scrolling, and it does nothing when the row is already clear or is taller than the
+space above the bar. Built, `build.py site` clean, parse-check ok on all seven.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both

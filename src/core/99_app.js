@@ -442,6 +442,29 @@ function livePlanBarHTML(){
     <div class="wspeed">${Object.keys(PLANS).concat(Object.keys(liveExtra())).map(k=>`<button class="spbtn${planArmed(k)?" armed":""}" id="mp-${k}" data-midplan="${k}" aria-pressed="${cur===k}">${planArmed(k)?"Tap again: ":""}${esc(livePlanLabel(k))}</button>`).join("")}</div>${liveSubsHTML()}${liveActsHTML()}`}
     ${typeof hlCan==="function"&&hlCan()?`<div class="fnote" style="margin:6px 0 4px">Highlights</div>
     <div class="wspeed">${HLM.filter(([v])=>v!=="full"||(typeof HL_SPORT!=="undefined"&&HL_SPORT.ambient)).map(([v,l])=>`<button class="spbtn" id="hl-${v}" data-hlm="${v}" aria-pressed="${hlMode()===v}">${l}</button>`).join("")}</div>`:""}</div>` }
+/* Round 142: keep the mid-game plan row clear of the fixed action bar. The row is the last flow content and
+   the bar is fixed over the bottom 135px at 390px, so at the page's RESTING scroll the row can sit inside the
+   bar's band: measured on the build before this, 18 of the 43 plan buttons seen through a played game have
+   their own centre taken by one of the bar's OWN buttons at some point, in five of the seven sports (soccer 5
+   of 14 at once, pro football all 3, pro basketball 4, college football 3, college basketball 3; hockey's five
+   are only ever drawn below the window and baseball draws no row at all). Round 107's pointer-events:none lets
+   a tap through the bar's fade and its gaps, which is every case EXCEPT the row sitting behind a button, which
+   is every case here. So the app scrolls the row clear, the way round 141 scrolls a call card clear of the
+   mini bar, and `.liveplan` carries the matching scroll-margin-bottom.
+   It must not fight the player's own scrolling, so it fires only when the row's own signature changes (a new
+   call, a new set of buttons), never on the ticks between, and only when the row really is behind the bar. */
+let planRowAt=null;
+function planRowClear(){ try{
+  const row=document.querySelector(".liveplan"); if(!row)return;
+  const bar=document.querySelector(".actionbar"); if(!bar)return;
+  const sig=(live&&live.ckey||"")+"|"+(live&&live.ask?"ask":"on")+"|"+row.querySelectorAll("button").length;
+  if(sig===planRowAt)return;
+  const R=row.getBoundingClientRect(), B=bar.getBoundingClientRect();
+  if(R.bottom<=B.top||R.top>=B.bottom)return;          /* already clear: leave the page where the player put it */
+  if(R.height>window.innerHeight-B.height-8)return;    /* taller than the space above the bar: scrolling cannot help */
+  planRowAt=sig;
+  row.scrollIntoView({block:"end"});
+}catch(e){} }
 function liveGap(){
   // a full match: the pitch keeps playing between the moments, so each stretch takes long enough to watch (round 68)
   if(typeof hlMode==="function"&&hlMode()==="full"&&typeof HL_SPORT!=="undefined"&&HL_SPORT.ambient&&typeof hlCan==="function"&&hlCan())return Math.round(Math.max(1200,(HL_SPORT.fullMs||4200)/Math.sqrt(speedMult())));   // round 99: each sport its own length (Ian: "Full match is not showing the full match")
@@ -4394,6 +4417,7 @@ function render0(){
     { const d=document.querySelector("details.livestats"); if(d)d.ontoggle=()=>{ liveStatsOpen=d.open } }
     bindGuide();
     if(typeof hlMount==="function")hlMount();
+    planRowClear();
     if(live.ask){
       // a call ignores taps for 0.7 s after it appears: at Very fast the 25' call came up under a tap meant for the
       // game, took it as an answer, and graded a call the player never made (Grokbot, soccer: five matches)
