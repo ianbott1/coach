@@ -96,9 +96,10 @@ round is worse than an unreleased one.
 2. **The heartbeat.** He cancelled it himself tonight, so it does not come back without his word.
 
 ## Running
-Nothing. Round 142 is finished and pushed as `round142` (c79f840). The only step left is Ian's.
+The fast tier on round 143's build, `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, log
+`/private/tmp/claude-501/s/085514742691/scratchpad/tier143.log`. Nothing else may run beside it.
 
-## Where it stands, 06:10
+## Round 143, in progress
 **Ian's step, and nothing is live until he takes it:**
 `git checkout main && git merge --ff-only round142 && git push origin main`
 
