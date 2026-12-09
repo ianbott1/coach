@@ -1,5 +1,5 @@
 {
- "fp": "a39f939f8a30aff7",
+ "fp": "c45334826a4d06d5",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -755,6 +755,11 @@
    "fp": "a39f939f8a30aff7",
    "from": "6b4efc87953afa3d",
    "note": "engine 45: the save records engV 45 and nothing else moves. Measured field by field on hockey and soccer: 37 of 41 per-field hashes identical, the 4 that moved all universe, which carries engV. games, post, champion, rec, poll, heis, history, screens and year untouched. This sport's upPaid45 is null, so the market plays exactly as on 44."
+  },
+  {
+   "fp": "c45334826a4d06d5",
+   "from": "a39f939f8a30aff7",
+   "note": "Round 142: display only, proved field by field before this re-record (screens the only field that moved in all\nseven, zero non-screens fields). Three changes draw inside #app. The mid-game plan block is three siblings\nwhere it was one div, with the controls a player taps (plans, subs, acts) in a sticky block pinned the action\nbar's own measured height above the bottom, which took the plan buttons whose centre belongs to one of the\nbar's own buttons from 18 of 43 to 0 of 55. Every player page carries a hometown, read from the man's name by\nhash inside his known country and never stored. The shared trade row carries the nation tag it has had on\nroster rows since round 115."
   }
  ],
  "result": {
@@ -769,7 +774,7 @@
     "heis": "0f3233f6b5e8b3a3",
     "history": "32d94afa479f4cca",
     "universe": "a70555855275c068",
-    "screens": "f87d8b6d8cf6967b"
+    "screens": "7ee2a9ba65ff4307"
    },
    {
     "year": 2027,
@@ -781,7 +786,7 @@
     "heis": "58ff0762f8a1b2c5",
     "history": "056cf0aebf3af34a",
     "universe": "448b2a2bf2cb7428",
-    "screens": "e842c74f5e20c885"
+    "screens": "d3f358dddac102d6"
    }
   ],
   "Wrexham#777": [
@@ -795,7 +800,7 @@
     "heis": "98a67646125722f7",
     "history": "b847a3017c847d45",
     "universe": "19b901576e7c2268",
-    "screens": "b388d519cc2b13cc"
+    "screens": "63d66fde116d2880"
    },
    {
     "year": 2027,
@@ -807,7 +812,7 @@
     "heis": "f86d20a481d32c49",
     "history": "1014fcf052dc3fbe",
     "universe": "c365b610bb8e3c0b",
-    "screens": "3ba6e19c58b8e252"
+    "screens": "44feb058bd402935"
    }
   ],
   "schedules#60": [

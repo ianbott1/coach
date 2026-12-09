@@ -1,5 +1,5 @@
 {
- "fp": "cb3e4c0a8c662b6f",
+ "fp": "e79553f5b28e1857",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -790,6 +790,11 @@
    "fp": "cb3e4c0a8c662b6f",
    "from": "96bf321434f56f96",
    "note": "engine 45: the save records engV 45 and nothing else moves. Measured field by field on hockey and soccer: 37 of 41 per-field hashes identical, the 4 that moved all universe, which carries engV. games, post, champion, rec, poll, heis, history, screens and year untouched. This sport's upPaid45 is null, so the market plays exactly as on 44."
+  },
+  {
+   "fp": "e79553f5b28e1857",
+   "from": "cb3e4c0a8c662b6f",
+   "note": "Round 142: display only, proved field by field before this re-record (screens the only field that moved in all\nseven, zero non-screens fields). Three changes draw inside #app. The mid-game plan block is three siblings\nwhere it was one div, with the controls a player taps (plans, subs, acts) in a sticky block pinned the action\nbar's own measured height above the bottom, which took the plan buttons whose centre belongs to one of the\nbar's own buttons from 18 of 43 to 0 of 55. Every player page carries a hometown, read from the man's name by\nhash inside his known country and never stored. The shared trade row carries the nation tag it has had on\nroster rows since round 115."
   }
  ],
  "result": {
@@ -804,7 +809,7 @@
     "heis": "f893f22fc4107a7a",
     "history": "71c362e832211997",
     "universe": "31f55f95eecee9ee",
-    "screens": "f631503b5d2a0286"
+    "screens": "ac869ad18b13aa93"
    },
    {
     "year": 2027,
@@ -816,7 +821,7 @@
     "heis": "2f220416e83d2a43",
     "history": "01c5a87309b19679",
     "universe": "7b3088c32af9b9c4",
-    "screens": "9be1dfd6f66c0d4b"
+    "screens": "9fbeb61d0ac9cd94"
    }
   ],
   "Coppin State#2024": [
@@ -830,7 +835,7 @@
     "heis": "749d438ac26015d9",
     "history": "6f85fb2e714d2bd2",
     "universe": "07249421f8325492",
-    "screens": "019efc6073614083"
+    "screens": "647f3b0024d8d6f6"
    },
    {
     "year": 2027,
@@ -842,7 +847,7 @@
     "heis": "4f16265f639e336a",
     "history": "7930dd0ed2723d44",
     "universe": "b41040ed167e0f47",
-    "screens": "24960b96347ae803"
+    "screens": "24d51230b7963f70"
    }
   ],
   "Gonzaga#777": [
@@ -856,7 +861,7 @@
     "heis": "3bbc2bb7f552d4db",
     "history": "04aec285fd384c1a",
     "universe": "affbf0555497e173",
-    "screens": "1df1faa8e8a2cb2a"
+    "screens": "8cf0d3c4004fa6f0"
    },
    {
     "year": 2027,
@@ -868,7 +873,7 @@
     "heis": "37a7a78dbdd72509",
     "history": "3f7443bcadd1b7d3",
     "universe": "b97ccfc43edfb7ed",
-    "screens": "daedc28bc72e7c57"
+    "screens": "c4dfa02116c1383d"
    }
   ],
   "schedules#60": [

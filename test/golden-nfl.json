@@ -1,5 +1,5 @@
 {
- "fp": "8dc6da3b165d4cf8",
+ "fp": "5560cd02604c0b40",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -845,6 +845,11 @@
    "fp": "8dc6da3b165d4cf8",
    "from": "4124289791b845b5",
    "note": "engine 45: the save records engV 45 and nothing else moves. Measured field by field on hockey and soccer: 37 of 41 per-field hashes identical, the 4 that moved all universe, which carries engV. games, post, champion, rec, poll, heis, history, screens and year untouched. This sport's upPaid45 is null, so the market plays exactly as on 44."
+  },
+  {
+   "fp": "5560cd02604c0b40",
+   "from": "8dc6da3b165d4cf8",
+   "note": "Round 142: display only, proved field by field before this re-record (screens the only field that moved in all\nseven, zero non-screens fields). Three changes draw inside #app. The mid-game plan block is three siblings\nwhere it was one div, with the controls a player taps (plans, subs, acts) in a sticky block pinned the action\nbar's own measured height above the bottom, which took the plan buttons whose centre belongs to one of the\nbar's own buttons from 18 of 43 to 0 of 55. Every player page carries a hometown, read from the man's name by\nhash inside his known country and never stored. The shared trade row carries the nation tag it has had on\nroster rows since round 115."
   }
  ],
  "result": {
@@ -859,7 +864,7 @@
     "heis": "062af502c87fd1fb",
     "history": "5b8a0dfcd1f48076",
     "universe": "32d0708e5861e6d1",
-    "screens": "874cf4c18b8cbf04"
+    "screens": "6c6783985b504c4b"
    },
    {
     "year": 2027,
@@ -871,7 +876,7 @@
     "heis": "4b68b067b32bd15a",
     "history": "0f1c46576c70ab94",
     "universe": "7adffa3efb1f6e0b",
-    "screens": "c559446c0f8c1dc6"
+    "screens": "97bf35f1abdb3e04"
    },
    {
     "year": 2028,
@@ -883,7 +888,7 @@
     "heis": "637e14adb6e913d4",
     "history": "5be2d14c1c1a0529",
     "universe": "8f3acf85894bb8a7",
-    "screens": "ec24b4300df35ef1"
+    "screens": "3ecbc61144671d52"
    },
    {
     "year": 2029,
@@ -895,7 +900,7 @@
     "heis": "f78ba1031a8730f9",
     "history": "7d526f2939320129",
     "universe": "ca885151d9f5d389",
-    "screens": "c2d9d022e4ce4391"
+    "screens": "8d3ff3894fc3414f"
    }
   ],
   "Tennessee#2024": [
@@ -909,7 +914,7 @@
     "heis": "eb6e2a04db4695d4",
     "history": "5236603b8f5e0d8c",
     "universe": "57b97e80f26b1202",
-    "screens": "8e5035ae3da737c0"
+    "screens": "2df2097931b26116"
    },
    {
     "year": 2027,
@@ -921,7 +926,7 @@
     "heis": "210222b4fb5412cd",
     "history": "f3edc745f2cdc888",
     "universe": "1c4be7159f9115bf",
-    "screens": "e29b1ec1ab207d4a"
+    "screens": "e5175e288a90b708"
    },
    {
     "year": 2028,
@@ -933,7 +938,7 @@
     "heis": "4c3e07c0defb039a",
     "history": "dd6076adea8bb289",
     "universe": "ffdbb69e9e8d61ba",
-    "screens": "de6e909c4d4c68cd"
+    "screens": "4456d8632a56c264"
    },
    {
     "year": 2029,
@@ -945,7 +950,7 @@
     "heis": "252b0c240c0f5a52",
     "history": "bb387c2d6ee46b31",
     "universe": "31dd5a5ce29883d5",
-    "screens": "ef6db7b508556198"
+    "screens": "813178efcdf92196"
    }
   ],
   "Detroit#777": [
@@ -959,7 +964,7 @@
     "heis": "43018e792e496189",
     "history": "9898886c9c82474d",
     "universe": "187c34e83e08a3b9",
-    "screens": "51c535c871857f12"
+    "screens": "153de459ee2ca4fa"
    },
    {
     "year": 2027,
@@ -971,7 +976,7 @@
     "heis": "9957f8cdae2f146f",
     "history": "f9fab70804b7445e",
     "universe": "648c8f1186bc84af",
-    "screens": "fa4f3d3dcc749a0b"
+    "screens": "3b1c779a317a29ed"
    },
    {
     "year": 2028,
@@ -983,7 +988,7 @@
     "heis": "46a460609139d1d7",
     "history": "dcf66555b50064da",
     "universe": "1d6ca54220aec92a",
-    "screens": "079710bd11dfe390"
+    "screens": "f5336d4f4784a610"
    }
   ],
   "NY Giants#31337": [
@@ -997,7 +1002,7 @@
     "heis": "ba5b958c4e361e74",
     "history": "8b479cd457c51935",
     "universe": "a3e83716683294e2",
-    "screens": "c2f356154d712173"
+    "screens": "07b68463d518c080"
    },
    {
     "year": 2027,
@@ -1009,7 +1014,7 @@
     "heis": "ca065e9fa0f7f96b",
     "history": "a2a3c2a42109f679",
     "universe": "6e77326dc8b4a6d8",
-    "screens": "af46231464da4f83"
+    "screens": "ca909a5e57ed106d"
    },
    {
     "year": 2028,
@@ -1021,7 +1026,7 @@
     "heis": "14c85e37b212a7c3",
     "history": "e2ac8438531c429c",
     "universe": "ecf0f7dd96edd1d7",
-    "screens": "4abbae36f611a77f"
+    "screens": "de408fc5cb86c6c0"
    }
   ],
   "schedules#60": [
