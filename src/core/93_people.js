@@ -196,6 +196,10 @@ function playerView(){
   const line=(lab,st,you)=>({you:you,c:[lab,String(st.g||0)].concat(cols.map(c=>esc(c[1](st))))});
   let h=back+`${typeof faceSVG==="function"?`<div style="display:flex;align-items:center;gap:14px;margin:4px 0">${faceSVG(p.n,teamColor(F.team),76,p.age)}<div style="flex:1">`:""}<div class="dateline"><h2>${no!=null?"#"+no+" ":""}${esc(p.n)}${typeof natTag==="function"?" "+natTag(p.n):""}</h2><span>${esc(F.team)}</span></div>
     <div class="fnote" style="margin-bottom:10px">${esc(pos)}${p.c!=null&&typeof classTag==="function"&&classTag(p.c)?" &middot; "+esc(classTag(p.c)):""} &middot; rating ${p.r}${p.pot>p.r?", ceiling "+p.pot:""}${p.k&&p.k.yrs?` &middot; ${p.k.yrs} year${p.k.yrs===1?"":"s"} left${p.k.sal?" at "+(LEAGUE.draws?"\u00a3":"$")+(Math.round(p.k.sal*10)/10)+"M":""}`:""}${F.i>=POS.length?" &middot; backup":""}</div>${typeof faceSVG==="function"?"</div></div>":""}`;
+  /* round 142 (Grokbot and Ian: "No hometown anywhere, in any sport"): where he is from, read from his own name
+     by hash inside his known country and never stored, so a replay of an old season shows the same town */
+  if(typeof homeOf==="function"){ const tn=homeOf(p.n);
+    if(tn)h+=`<div class="fnote homeline" style="margin:-6px 0 10px">From ${esc(tn)}</div>` }
   if(typeof personHTML==="function")h+=personHTML(p,F.team);   // round 111: his character and morale
   if(typeof attrGridHTML==="function")h+=attrGridHTML(p);   // round 87: his attributes
   // this season, and per game where a sport counts that way

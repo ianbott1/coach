@@ -44,6 +44,9 @@ add("the phone's live screen: the mini scoreboard clear of the one it copies, th
    ceiling (390px, browser). Fails on the build before the fix with named buttons reaching the bar's own
    Pause, Next stretch and Skip to next call */
 add("the mid-game plan controls are reachable, and the pinned block stays small (390px, browser)",['plan-reach.js'],{fast:true,timeout:1800000});
+/* round 142: a hometown on every player page, the same one every time (read from the name by hash, never
+   stored), spread over the country's towns, and no man left showing a bare country name */
+add("every player page says where he is from (all seven, browser)",['hometown.js'],{fast:true,timeout:900000});
 add("the prep card: billed as the night's biggest call, with your own record under the report (all seven, browser)",['prep-card.js'],{fast:true,timeout:1800000});
 add('baseball: the batting order with on deck and in the hole, and today on both cards (browser)',['bs-order.js'],{fast:true,timeout:1800000});
 add('team names in their club colour on the scores, the ranking tab and the leaders (seven games, browser)',['team-ink.js'],{fast:true,timeout:1800000});

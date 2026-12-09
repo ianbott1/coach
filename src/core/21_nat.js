@@ -162,3 +162,110 @@ function natTag(n){ if(!natOn())return ""; const c=natOf(n); return c?`<span cla
 /* the first names of every other pool in the league that has the surname (round 117: a rename when the first pool is used up) */
 function natFirstPools(n){ const sp=n.indexOf(" "), MP=natMixPools(), L=natIdx().l[n.slice(sp+1)], K=L?[...L].filter(k=>MP.has(k)).sort():[]; return [].concat(...K.slice(1).map(k=>NAT_POOLS[k].f)) }
 function natFirstPool(n){ const sp=n.indexOf(" "), MP=natMixPools(), L=natIdx().l[n.slice(sp+1)], K=L?[...L].filter(k=>MP.has(k)).sort():[]; if(!K.length)return null; return NAT_POOLS[K[0]].f }
+
+/* ---------- hometowns (round 142) ----------
+   Grokbot and Ian, 4 December: "No hometown anywhere, in any sport." Built the way natOf is built, which is the
+   only way it can be built without moving the engine: the town is NEVER STORED and never drawn from the dice. It
+   is read from the man's own name by hash, inside his country where his country is known, so the same man always
+   has the same hometown, a replay of an old season shows what it showed before, and `universe` does not move.
+   Storing a town at creation, or drawing one, would change every save's fingerprint and need an engine gate.
+   Where natOf knows no country (the two footballs have no mix at all, and any man named before round 115), the
+   league's own primary country stands in, which contradicts nothing: an NFL man gets an American town, an NHL
+   man a Canadian one, a Premier League man an English one. A country with no town list shows the country alone
+   rather than a town invented in the wrong place. */
+const HOME_TOWNS={
+  USA:["Akron, Ohio","Toledo, Ohio","Flint, Michigan","Gary, Indiana","Peoria, Illinois","Dayton, Ohio",
+    "Shreveport, Louisiana","Mobile, Alabama","Macon, Georgia","Augusta, Georgia","Chattanooga, Tennessee",
+    "Lubbock, Texas","Waco, Texas","Odessa, Texas","Fresno, California","Bakersfield, California",
+    "Stockton, California","Spokane, Washington","Boise, Idaho","Provo, Utah","Pueblo, Colorado",
+    "Wichita, Kansas","Omaha, Nebraska","Des Moines, Iowa","Duluth, Minnesota","Green Bay, Wisconsin",
+    "Rockford, Illinois","Erie, Pennsylvania","Allentown, Pennsylvania","Trenton, New Jersey",
+    "Bridgeport, Connecticut","Worcester, Massachusetts","Portland, Maine","Rochester, New York",
+    "Syracuse, New York","Charleston, West Virginia","Roanoke, Virginia","Greensboro, North Carolina",
+    "Columbia, South Carolina","Jacksonville, Florida","Tallahassee, Florida","Biloxi, Mississippi",
+    "Little Rock, Arkansas","Tulsa, Oklahoma","Albuquerque, New Mexico","Tucson, Arizona","Reno, Nevada",
+    "Anchorage, Alaska","Honolulu, Hawaii","Billings, Montana"],
+  CAN:["Brampton, Ontario","Windsor, Ontario","Sudbury, Ontario","Kingston, Ontario","Oshawa, Ontario",
+    "Laval, Quebec","Gatineau, Quebec","Sherbrooke, Quebec","Trois-Rivieres, Quebec","Moncton, New Brunswick",
+    "Halifax, Nova Scotia","Saint John, New Brunswick","Brandon, Manitoba","Regina, Saskatchewan",
+    "Saskatoon, Saskatchewan","Red Deer, Alberta","Lethbridge, Alberta","Kelowna, British Columbia",
+    "Kamloops, British Columbia","Prince George, British Columbia","St John's, Newfoundland"],
+  /* the codes natOf actually returns, measured rather than assumed: a GBR list was dead code, because soccer
+     returns ENG for 2643 men, and IRL, WAL, SCO and NIR for 654 more, so every one of them read "From England"
+     and the like (tools/measure/home-codes.js counts them) */
+  ENG:["Salford","Stockport","Oldham","Rotherham","Barnsley","Doncaster","Grimsby","Hull","Sunderland",
+    "Middlesbrough","Carlisle","Preston","Blackburn","Bolton","Wigan","Walsall","Dudley","Coventry",
+    "Northampton","Luton","Basildon","Gillingham","Portsmouth","Plymouth","Swindon","Gloucester","Ipswich",
+    "Norwich","Southampton","Reading","Watford","Crewe","Scunthorpe","Burnley","Blackpool","Halifax"],
+  /* basketball's mix names Great Britain as the sporting nation, 43 men across the two basketball leagues, so
+     GBR is a live code there even though soccer never returns it: a British list, not an English one */
+  GBR:["Manchester","Birmingham","Leeds","Sheffield","Bristol","Newcastle","Nottingham","Leicester","Glasgow",
+    "Edinburgh","Cardiff","Belfast","Brighton","Hull","Plymouth"],
+  SCO:["Paisley","Kilmarnock","Dundee","Aberdeen","Falkirk","Motherwell","Greenock","Ayr","Perth","Inverness"],
+  WAL:["Swansea","Wrexham","Newport","Bangor","Merthyr Tydfil","Rhyl","Barry","Llanelli"],
+  NIR:["Belfast","Derry","Lisburn","Newry","Ballymena","Coleraine","Omagh"],
+  IRL:["Cork","Limerick","Galway","Waterford","Drogheda","Dundalk","Sligo","Tralee","Athlone"],
+  NED:["Rotterdam","Eindhoven","Utrecht","Groningen","Tilburg","Almelo","Breda","Nijmegen","Enschede"],
+  POR:["Porto","Braga","Coimbra","Setubal","Guimaraes","Faro","Aveiro","Funchal"],
+  ARG:["Rosario","Cordoba","La Plata","Mar del Plata","Mendoza","Tucuman","Santa Fe","Avellaneda"],
+  BRA:["Belo Horizonte","Porto Alegre","Recife","Salvador","Curitiba","Fortaleza","Campinas","Santos","Belem"],
+  ITA:["Turin","Naples","Palermo","Genoa","Bologna","Bari","Verona","Catania","Brescia"],
+  CIV:["Bouake","Yamoussoukro","Daloa","San Pedro","Korhogo"],
+  GHA:["Kumasi","Tamale","Takoradi","Cape Coast","Tema"],
+  VEN:["Maracaibo","Valencia","Barquisimeto","Maracay","Ciudad Guayana","Barcelona","Cabimas","Puerto La Cruz"],
+  CUB:["Santiago de Cuba","Camaguey","Holguin","Pinar del Rio","Matanzas","Cienfuegos","Guantanamo"],
+  PUR:["Bayamon","Carolina","Ponce","Caguas","Mayaguez","Arecibo","Guaynabo"],
+  MEX:["Monterrey","Guadalajara","Puebla","Tijuana","Hermosillo","Culiacan","Merida","Leon"],
+  JPN:["Osaka","Nagoya","Sapporo","Fukuoka","Hiroshima","Sendai","Kobe","Chiba"],
+  CUW:["Willemstad","Barber","Soto"],
+  PAN:["Colon","David","Santiago","La Chorrera"],
+  KOR:["Busan","Incheon","Daegu","Daejeon","Gwangju","Ulsan"],
+  COL:["Medellin","Cali","Barranquilla","Cartagena","Bucaramanga","Pereira"],
+  SWE:["Gavle","Orebro","Vasteras","Norrkoping","Linkoping","Umea","Lulea","Jonkoping","Helsingborg","Boras"],
+  FIN:["Tampere","Turku","Oulu","Lahti","Kuopio","Jyvaskyla","Vaasa","Pori","Joensuu","Rauma"],
+  RUS:["Yaroslavl","Chelyabinsk","Omsk","Magnitogorsk","Ufa","Kazan","Nizhny Novgorod","Perm","Tolyatti","Tver"],
+  CZE:["Brno","Ostrava","Plzen","Liberec","Olomouc","Pardubice","Hradec Kralove","Zlin","Kladno","Trinec"],
+  SVK:["Kosice","Zilina","Nitra","Presov","Banska Bystrica","Trencin","Poprad","Trnava"],
+  GER:["Mannheim","Duisburg","Bochum","Wuppertal","Bielefeld","Augsburg","Krefeld","Rostock","Kassel","Jena"],
+  FRA:["Rouen","Reims","Le Havre","Grenoble","Dijon","Angers","Nimes","Tours","Clermont-Ferrand","Amiens"],
+  ESP:["Valladolid","Zaragoza","Murcia","Vigo","Gijon","Cordoba","Alicante","Badajoz","Santander","Burgos"],
+  DEN:["Aarhus","Odense","Aalborg","Esbjerg","Randers","Herning","Kolding","Horsens"],
+  NOR:["Bergen","Trondheim","Stavanger","Drammen","Tromso","Kristiansand","Lillehammer","Bodo"],
+  SUI:["Winterthur","Lugano","Biel","Chur","Davos","Fribourg","Thun","Olten"],
+  AUT:["Graz","Linz","Salzburg","Innsbruck","Klagenfurt","Villach","Wels","Dornbirn"],
+  LAT:["Daugavpils","Liepaja","Jelgava","Jurmala","Ventspils","Rezekne"],
+  SLO:["Maribor","Celje","Kranj","Jesenice","Velenje","Koper"],
+  SRB:["Novi Sad","Nis","Kragujevac","Subotica","Zrenjanin","Cacak"],
+  CRO:["Split","Rijeka","Osijek","Zadar","Varazdin","Sibenik"],
+  MNE:["Niksic","Podgorica","Bar","Herceg Novi"],
+  BIH:["Banja Luka","Tuzla","Zenica","Mostar","Bihac"],
+  LTU:["Kaunas","Klaipeda","Siauliai","Panevezys","Alytus"],
+  GRE:["Thessaloniki","Patras","Larissa","Volos","Heraklion","Ioannina"],
+  BEL:["Antwerp","Ghent","Charleroi","Liege","Bruges","Namur"],
+  DOM:["San Pedro de Macoris","Santiago","La Romana","Bani","Azua","Puerto Plata","Bonao","Moca"],
+  JAM:["Montego Bay","Spanish Town","Portmore","Mandeville","Ocho Rios"],
+  BAH:["Freeport","Marsh Harbour","Nassau"],
+  NGA:["Ibadan","Kano","Benin City","Port Harcourt","Enugu","Jos","Kaduna"],
+  SEN:["Thies","Kaolack","Ziguinchor","Saint-Louis","Touba"],
+  CMR:["Douala","Bafoussam","Garoua","Bamenda","Kribi"],
+  MLI:["Sikasso","Segou","Mopti","Kayes","Koutiala"],
+  GUI:["Kankan","Nzerekore","Kindia","Labe","Boke"],
+  COD:["Lubumbashi","Mbuji-Mayi","Kananga","Kisangani","Goma"],
+  SSD:["Wau","Malakal","Yei","Aweil","Rumbek"],
+  AUS:["Geelong","Newcastle","Wollongong","Townsville","Ballarat","Bendigo","Cairns"],
+  NZL:["Hamilton","Dunedin","Tauranga","Palmerston North","Napier"],
+  BLR:["Gomel","Mogilev","Vitebsk","Grodno","Brest","Zhlobin"]};
+/* the country a man belongs to when his name tells us nothing: the league's own, never a guess from the hash */
+const HOME_NAT={nfl:"USA",cfb:"USA",nba:"USA",ncaab:"USA",mlb:"USA",nhl:"CAN",epl:"ENG"};
+function homeNatOf(n){ const c=(typeof natOf==="function"&&natOf(n))||null;
+  if(c)return c;
+  return (typeof LEAGUE!=="undefined"&&LEAGUE&&HOME_NAT[LEAGUE.id])||null }
+function homeOf(n){ if(!n||typeof strHash!=="function")return null;
+  const c=homeNatOf(n); if(!c)return null;
+  const list=HOME_TOWNS[c];
+  if(!list||!list.length)return NAT_NAME[c]||c;          /* the country alone beats a town in the wrong country */
+  const t=list[strHash(n+"|town")%list.length];
+  /* an American or Canadian town already carries its state or province; everywhere else takes the country,
+     except the four British nations and Ireland, where the town is the identity and "Salford, England" reads
+     like a stranger wrote it */
+  return c==="USA"||c==="CAN"||c==="ENG"||c==="SCO"||c==="WAL"||c==="NIR"||c==="IRL"?t:t+", "+(NAT_NAME[c]||c) }
