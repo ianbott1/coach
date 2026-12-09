@@ -100,7 +100,7 @@ Round 142, the anchor. `tools/measure/plan-row-reach.js` on the current build fo
 background id beswppznn, log /private/tmp/claude-501/s/085514742691/scratchpad/planrow-before.log. One
 browser, inside the cap. Building the fix as soon as it reports.
 
-**The order is re-cut at 00:05, on what the night is actually teaching.** Three items in a row from the
+**The order is re-cut at 23:25, on what the night is actually teaching.** Three items in a row from the
 4 December reports have evaporated under measurement (today's four picks, and now the settings item on three
 paths, 226 readings). That is not bad luck: rounds 137 to 141 have been closing those reports steadily, and
 tonight's phase 1 closed nine more from tier evidence alone. So the Dec 4 BUG claims are no longer the
