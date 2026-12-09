@@ -147,10 +147,21 @@ measures 135; v2 (scrolling by the two rects) held at 33 of 49, because a one-sh
 render and the live view redraws several times a second; v3 is sticky, which is the only shape that can hold,
 since in-flow content under a fixed bar is behind it at SOME scroll by construction.
 
-Running: the four geometry-dependent live tests alone (confirm-taps, plan-chosen, phone-live, score-visible),
-then the reach probe again on the narrower pin, background id b2zmwnhq8, logs geom142.log and
-planrow-after4.log. The row is now on screen in about 99% of live samples where it used to be 2 to 30%, so
-everything in `CALL_HOT_SEL` is present when nearly every call appears, which is exactly what those four test.
+**The narrower pin measured WORSE, 27 of 43, and the reason is structural.** A sticky element is confined to
+its own parent's box, so a row pinned INSIDE `.liveplan` rides only while `.liveplan` is itself in view and
+goes under the bar with its parent. The whole-block version got 0 of 55 precisely because its parent spans the
+page. So the buttons' block now sits at that same level: `livePlanBarHTML()` emits three siblings, a
+`.liveplanhead` (guide note and label, in flow), a `.liveplan.planpin` holding only the buttons (sticky), and a
+`.liveplantail` (subs, extras, Highlights, in flow). The function is rewritten rather than patched, because the
+first attempt put the split inside the `live.h2h` conditional, which would have left the head unclosed in a
+head-to-head game.
+
+**The four geometry tests, run alone on the pinned build:** `confirm-taps` MATCH 195 checks, `phone-live` MATCH
+26 checks over 68 mini-bar positions, `score-visible` MATCH. `plan-chosen` MISMATCH with its own empty-group
+guard, "the chosen check never ran (chosen 0, covered 0, mid-game confirm 0)", so it pressed nothing: that is
+the next thing to settle, and it must be checked against the pre-change build before it is blamed on this fix.
+
+Running: the reach probe and the cost probe on the three-block version, background id b2dppux6n.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both

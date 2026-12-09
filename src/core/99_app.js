@@ -438,10 +438,17 @@ function setPlanMidGame(p){
 function livePlanBarHTML(){
   if(!live||live.done||typeof PLANS==="undefined")return "";
   const cur=livePlanNow(), HLM=[["goals",hlGoalsLabel()],["key","Key moments"],["all",hlAllLabel()],["full",hlFullLabel()],["off","Off"]];
-  return `<div class="liveplan" style="margin:8px 16px 2px">${guideNote("live",GUIDE_LIVE)}${live.h2h?"":`<div class="fnote" style="margin-bottom:4px">Game plan from here${(live.pm||[]).some(x=>String(x[2]).indexOf("act:")!==0)?" (changed in this game)":""}</div>
-    <div class="wspeed planpin">${Object.keys(PLANS).concat(Object.keys(liveExtra())).map(k=>`<button class="spbtn${planArmed(k)?" armed":""}" id="mp-${k}" data-midplan="${k}" aria-pressed="${cur===k}">${planArmed(k)?"Tap again: ":""}${esc(livePlanLabel(k))}</button>`).join("")}</div>${liveSubsHTML()}${liveActsHTML()}`}
-    ${typeof hlCan==="function"&&hlCan()?`<div class="fnote" style="margin:6px 0 4px">Highlights</div>
-    <div class="wspeed">${HLM.filter(([v])=>v!=="full"||(typeof HL_SPORT!=="undefined"&&HL_SPORT.ambient)).map(([v,l])=>`<button class="spbtn" id="hl-${v}" data-hlm="${v}" aria-pressed="${hlMode()===v}">${l}</button>`).join("")}</div>`:""}</div>` }
+  /* Round 142: three blocks where this was one div, because a sticky element is confined to its own parent's
+     box. Pinning a row INSIDE the single `.liveplan` held only while that div was itself in view and left 27 of
+     43 plan buttons covered; the buttons' own block has to sit at the same level as the rest of the live view,
+     whose container spans the page, which is what measures 0. Head and tail stay in flow, so the pinned part is
+     48 to 61px rather than the whole 300 to 318px block (hockey and soccer at 390px). */
+  const btns=Object.keys(PLANS).concat(Object.keys(liveExtra())).map(k=>`<button class="spbtn${planArmed(k)?" armed":""}" id="mp-${k}" data-midplan="${k}" aria-pressed="${cur===k}">${planArmed(k)?"Tap again: ":""}${esc(livePlanLabel(k))}</button>`).join("");
+  const head=`<div class="liveplan liveplanhead" style="margin:8px 16px 2px">${guideNote("live",GUIDE_LIVE)}${live.h2h?"":`<div class="fnote" style="margin-bottom:4px">Game plan from here${(live.pm||[]).some(x=>String(x[2]).indexOf("act:")!==0)?" (changed in this game)":""}</div>`}</div>`;
+  const pin=live.h2h?"":`<div class="liveplan planpin" style="margin:0 16px 2px"><div class="wspeed">${btns}</div></div>`;
+  const tail=`<div class="liveplan liveplantail" style="margin:2px 16px 2px">${live.h2h?"":`${liveSubsHTML()}${liveActsHTML()}`}${typeof hlCan==="function"&&hlCan()?`<div class="fnote" style="margin:6px 0 4px">Highlights</div>
+    <div class="wspeed">${HLM.filter(([v])=>v!=="full"||(typeof HL_SPORT!=="undefined"&&HL_SPORT.ambient)).map(([v,l])=>`<button class="spbtn" id="hl-${v}" data-hlm="${v}" aria-pressed="${hlMode()===v}">${l}</button>`).join("")}</div>`:""}</div>`;
+  return head+pin+tail }
 /* Round 142: keep the mid-game plan row clear of the fixed action bar. The row is the last flow content and
    the bar is fixed over the bottom 135px at 390px, so at the page's RESTING scroll the row can sit inside the
    bar's band: measured on the build before this, 18 of the 43 plan buttons seen through a played game have
