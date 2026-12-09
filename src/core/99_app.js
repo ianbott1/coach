@@ -461,7 +461,7 @@ function livePlanBarHTML(){
    It must not fight the player's own scrolling, so it fires only when the row's own signature changes (a new
    call, a new set of buttons), never on the ticks between, and only when the row really is behind the bar. */
 function planRowClear(){ try{
-  const row=document.querySelector(".liveplan .planpin")||document.querySelector(".liveplan"); if(!row)return;
+  const row=document.querySelector(".planpin")||document.querySelector(".liveplan"); if(!row)return;
   const bar=document.querySelector(".actionbar"); if(!bar)return;
   const B=bar.getBoundingClientRect(); if(!B.height)return;
   /* Scrolling cannot do this job and the measurement said so twice. The row is in flow and the bar is fixed

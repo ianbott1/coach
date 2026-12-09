@@ -161,7 +161,15 @@ head-to-head game.
 guard, "the chosen check never ran (chosen 0, covered 0, mid-game confirm 0)", so it pressed nothing: that is
 the next thing to settle, and it must be checked against the pre-change build before it is blamed on this fix.
 
-Running: the reach probe and the cost probe on the three-block version, background id b2dppux6n.
+**The three-block version measured 18 of 43, exactly the untouched baseline, because of my own selector.**
+The CSS rule was `.liveplan .planpin`, a DESCENDANT selector, and after the rewrite `planpin` sits on the same
+element as `liveplan`, so the rule matched nothing and the row never went sticky at all. The cost probe read
+`.liveplan` as its fallback, which is now the 13px head block, and reported "position static, background NONE"
+about an element that was never meant to be pinned. One selector, two misleading numbers, and the only reason
+either was caught is that both probes report the element's computed position and background rather than
+assuming the rule applied. Rule is `.planpin` now, in the CSS and in both readers.
+
+Running: reach and cost again, background id b12ozrheo, planrow-after5.log.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both

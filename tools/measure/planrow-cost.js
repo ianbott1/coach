@@ -10,7 +10,7 @@ const DIR=path.resolve(process.env.DIST||path.join(__dirname,'..','..','dist'));
 const PAGES=[['cfb','football-coach.html','Alabama'],['nfl','football-coach-pro.html','Denver'],
   ['ncaab','basketball-coach.html','Duke'],['nba','basketball-coach-pro.html','Boston'],
   ['nhl','hockey-coach-pro.html','Boston'],['epl','soccer-coach.html','Arsenal'],['mlb','baseball-coach-pro.html','Seattle']];
-const READ=()=>{ const r=document.querySelector(".liveplan .planpin")||document.querySelector(".liveplan"), b=document.querySelector(".actionbar"),
+const READ=()=>{ const r=document.querySelector(".planpin")||document.querySelector(".liveplan"), b=document.querySelector(".actionbar"),
     m=document.querySelector(".minibar");
   if(!r||!b)return {none:1};
   const R=r.getBoundingClientRect(), B=b.getBoundingClientRect();
