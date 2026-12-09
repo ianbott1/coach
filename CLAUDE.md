@@ -32,7 +32,10 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   keep the runs, cut the writing about them.
 - Keep going between steps while work remains; don't stop to ask what's already been decided.
 - No em dashes in messages drafted for Ian or the testers.
-- Commit on a branch, and push the branch when a piece is done. Ian merges and releases: never push to main, and
+- Commit on a branch, and push the branch when a piece is done. **Check which branch you are on before the
+  first commit of a session**: round 142 put all thirty of its commits on local `main`, because the session
+  opened on main straight after Ian merged round 141 and nobody looked. Nothing reached the remote, since
+  pushing main is his, but the whole night's work had to be moved onto a branch afterwards. Ian merges and releases: never push to main, and
   never publish, without his go-ahead.
 - Test runs are capped at eight processes and two browser tests: `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`,
   unless Ian says otherwise. Targeted runs in parallel stay inside the same cap (xargs -P 6 or fewer).
