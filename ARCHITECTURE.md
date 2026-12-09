@@ -1478,6 +1478,23 @@ unreachable from any live build, so nothing a tester is playing moved.
     columns are the same length of run, which is the only way the comparison means anything.
     `goals.js` reports "reach 0" and contains no reference to a rival, so nothing in the suite covers the rival
     season objective in `96_goals.js`; that file is untouched here, and the gap predates this round.
+  - **`regressions.js` is NOT a finished run on either build, and that is the one gap left open.** It is budgeted
+    1750 s in `timings.json` against an 1800 s timeout, and it hit **exit 124, the timeout, on three runs out of
+    three**: the new build under load, the base build alone, and the new build alone. What it did produce is
+    identical on both builds and identical figure for figure, not merely in category: `a payroll of 224.3 past
+    221.686`, `promoting the healthy backup cost strength (1703 to 1675)`, and baseball's `mean 6.1 points, worst
+    Cincinnati (gap 31): shows 46%, wins 35%`. All three are simulation and calibration, and `universe` and `rec`
+    move in no sport in either golden tier, which are the fields that would carry them. **What is not covered:** the
+    base run reached 36 lines of output and the new build's best run 13, so the checks between them (the repeated
+    phrases count, the situation-call counts, and the plan-fit block) have run on the base build and not on mine.
+    Running it to completion on both sides is about two hours and Ian skipped the tier, so it is written down here
+    rather than done.
+  - **A slowdown I suspected, measured, and was wrong about.** The new build's run reaching fewer lines than the
+    base build's in the same wall clock looked like my line costing time, since it scans `SEA.weeks` and `SEA.sched`
+    on every render. Measured directly at the deepest point of the longest seasons, 200 renders of `myTeamView`:
+    baseball **4.42 ms a render on the base build against 4.44 on the new**, hockey 3.57 against 3.59, pro football
+    1.14 against 1.15, with 2202 games in `SEA.weeks` and 2430 in `SEA.sched` in the baseball case. So the scan
+    costs nothing measurable and the line counts are not a throughput measure for that test.
   - **The one existing test that reads this markup fails identically on both builds.** `test/migrate.js` normalises
     the old head-to-head line away as an intentional difference, so it was the obvious candidate to break: run on
     both builds it reports **MISMATCH 60 of 2253 on each, and the two logs are byte-identical**, so the change adds
