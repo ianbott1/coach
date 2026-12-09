@@ -463,7 +463,14 @@ function planRowClear(){ try{
   if(R.bottom<=B.top||R.top>=B.bottom)return;          /* already clear: leave the page where the player put it */
   if(R.height>window.innerHeight-B.height-8)return;    /* taller than the space above the bar: scrolling cannot help */
   planRowAt=sig;
-  row.scrollIntoView({block:"end"});
+  /* NOT scrollIntoView({block:"end"}) with a scroll-margin off --barh, which is what this was first built as
+     and it made the fault WORSE, 18 of 43 buttons to 33 of 49: --barh read 96 while the bar measured 135 tall,
+     so the row landed with its bottom at about y=556, inside the bar's band of 529 to 664. That is round 141's
+     mistake in another costume, a bar's height taken from a variable instead of from the bar in front of you.
+     Scroll by what the two rects actually say, and leave it alone when there is not enough scroll to do it. */
+  const want=R.bottom-(B.top-8);
+  const left=(document.documentElement.scrollHeight-window.innerHeight)-window.scrollY;
+  if(want>0&&left>0)window.scrollBy(0,Math.min(want,left));
 }catch(e){} }
 function liveGap(){
   // a full match: the pitch keeps playing between the moments, so each stretch takes long enough to watch (round 68)

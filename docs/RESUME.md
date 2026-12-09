@@ -108,13 +108,23 @@ plan row at all in 334 samples. The bar sits 529-664 at 390px, and the page is a
 of scroll left, which is the whole fault: the row IS reachable, by scrolling, and at the resting scroll it is
 behind the bar's own buttons.
 
-**The fix**, two parts, in the round 141 idiom but on the bottom edge: `planRowClear()` after the live render
-scrolls `.liveplan` clear with `block:"end"`, and `.liveplan{scroll-margin-bottom:calc(var(--barh,96px) +
-12px)}` in `src/_head.html` is the air it lands with. `--barh` is the bottom action bar's own height here,
-which is the right variable for this job (round 141 reached for it wrongly on the top edge). It fires only
+**The first version of the fix made it WORSE, 18 of 43 to 33 of 49, and the measurement is the only reason I
+know.** `scrollIntoView({block:"end"})` lands the row's bottom at the viewport bottom less its
+`scroll-margin-bottom`, and that margin was `calc(var(--barh,96px) + 12px)`: `--barh` reads 96 while the bar
+measures 135 tall, so the row landed with its bottom at about y=556, inside the bar's band of 529 to 664. It
+also pulled the row on screen far more often (cfb 76 samples to 293, nhl 7 to 416), so it turned a row that
+was mostly below the fold into a row that is mostly behind the bar. This is round 141's own mistake wearing
+different clothes: a bar's height taken from a variable instead of from the bar in front of you. The CSS rule
+is reverted and `planRowClear()` now scrolls by what the two rects say, `R.bottom-(B.top-8)`, bounded by the
+scroll actually left, and does nothing when there is none.
+
+**The fix**, in the round 141 idiom but on the bottom edge: `planRowClear()` after the live render
+scrolls `.liveplan` clear with `block:"end"` by the distance the bar's own rect
+says, measured at the moment of the scroll. It fires only
 when the row's signature changes (a new call, a new set of buttons), never on the ticks between, so it cannot
 fight the player's own scrolling, and it does nothing when the row is already clear or is taller than the
-space above the bar. Built, `build.py site` clean, parse-check ok on all seven.
+space above the bar. Built, `build.py site` clean, parse-check ok on all seven, re-measuring as
+background id bsh1bil8n into planrow-after2.log.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both
