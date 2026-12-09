@@ -231,8 +231,22 @@ The test checks two things, because round 142 got each of them wrong in turn: ev
 block under a 280px ceiling at 390px so it cannot silently grow back to the 318px version that cost hockey two
 thirds of its window.
 
-Running: `plan-reach.js` on the root build, where it must FAIL on the fault, and on v6, where it must MATCH.
-Background id b9jsumbtc, planreach-both.log.
+**`test/plan-reach.js` is honest and registered in the fast tier.** On the root build it FAILS on the fault
+with the buttons named: nba's "Tight rotation" reaching Pause, "Usual rotation" reaching Next stretch, nhl's
+"Clog it up" reaching Next five minutes, "Pour it on" and "Lock it down" reaching Skip to next call. On v6 it
+reports **MATCH 687 checks** across all seven, pinned blocks 55, 55, 162, 162, 258, 240 and 100px. On the root
+build it also reports mlb as measuring nothing, which is right: that build never draws a plan row on screen in
+baseball at all (0 of 334 samples), and v6 measures 35 centres there.
+
+Writing it took two goes at the same class of mistake, both caught only by running it on the build that should
+fail: gating the measurement on `.planpin` (the fix's own flag), and then ticking the game in one tight evaluate
+loop with no waits, so no timer fired, the DOM never re-rendered, and six of seven sports reported "no plan row
+drawn" on the build that has the fault. A test that has never failed on the old build is an assertion, not a
+measurement.
+
+**Item 1 is done** bar two things that belong to the batch, not the item: the fast and full golden re-record at
+the freeze (display-only is proved field by field, `screens` the only field that moves in all seven, zero
+non-screens fields), and a phone shot of a live screen on v6 for the eyeball check.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both
