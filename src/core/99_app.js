@@ -4094,10 +4094,19 @@ const ORG_WORD=(typeof LEAGUE!=="undefined"&&LEAGUE.text&&LEAGUE.text.unit)||"pr
 const SIM_BIG=typeof LEAGUE==="undefined"?"A big game is next":sideWord()==="side"?"A big game is next (a rival, a top side"+(LEAGUE.cup?", a cup tie)":")")
   :"A big game is next (a rival, a top team"+(LEAGUE.cup&&LEAGUE.cup.name?", an "+LEAGUE.cup.name+" knockout game)":")");
 const SIM_STOPS=[["big",SIM_BIG],["slide","We lose three in a row"],
-  ["hurt","One of our players gets hurt"],["decide","Something needs a decision"]];
+  ["hurt","One of our players gets hurt"],["decide","Something needs a decision"]]
+  /* both colleges have no trade of any kind, so they draw four rows and the pros five */
+  .concat((typeof LEAGUE!=="undefined"&&LEAGUE.trade)?[["deadline",LEAGUE.trade.window?"The transfer window is about to shut":"The trade deadline arrives"]]:[]);
 /* off until you tick them (Ian: sim ahead should just sim). Saves that never touched them had them
    all on by default; they start off too. */
-function simStops(){ if(!S.simStops||!S.simStopsV){ S.simStops={big:false,slide:false,hurt:false,decide:false}; S.simStopsV=2 } return S.simStops }
+/* round 144: `deadline` is the fifth switch, and the only one that starts ON. The other four stay off because
+   Ian's rule is that sim ahead should just sim; the deadline is different in kind, since it is one afternoon a
+   season that cannot be had back, and a switch that starts off is a feature no tester would ever meet. A player
+   who disagrees unticks it and is obeyed, which is what `sim-ahead.js` checks. Upgrading a v2 save keeps the four
+   it already set rather than resetting them, which is what the old version bump did. */
+function simStops(){ if(!S.simStops||!S.simStopsV||S.simStopsV<3){ const o=S.simStops||{};
+    S.simStops={big:!!o.big,slide:!!o.slide,hurt:!!o.hurt,decide:!!o.decide,deadline:o.deadline!==false}; S.simStopsV=3 }
+  return S.simStops }
 /* round 100: the plan the Play button will start on, under its label (Grokbot: the plan screens "silently carry the last
    plan", and Play week on a result card started the next game on it without a word) */
 function advPlanTag(){ try{ if(typeof PLANS==="undefined"||!PLANS[plan]||S.off||(live&&!live.done)||!SEA||SEA.phase==="done")return "";
@@ -4142,11 +4151,12 @@ function simRun(to){
     if(SEA.step>from&&stops.big&&(weekWeight(SEA.step)>=3||myGamesIn(SEA.step).some(g=>g.cup||g.title))){why="big";break}
     /* round 144: the trade deadline is a day, not a line of text. Every sim in every sport ran straight past
        it (Grokbot, Instinct), so the one afternoon a season when the market is open and shutting went by
-       unseen. Unconditional, like the star-out stop above: it comes once a season and cannot be had back.
+       unseen. It was unconditional in the first cut of this, and `sim-ahead.js` was right to fail it: with every
+       stop off, simming has to reach the end. So it is the fifth switch, on by default and obeyed when unticked.
        The day itself was already furnished: tdReminder() writes the "last week to make a deal" card and
        tdIncoming()/tdOfferCard() put an offer in front of you through the closing window. Only the stop was
        missing. tdLastOpen() already knew which step that is; guard on LEAGUE.trade, which both colleges lack. */
-    if(SEA.step>from&&LEAGUE.trade&&typeof tdLastOpen==="function"&&SEA.step===tdLastOpen()){why="deadline";break}
+    if(SEA.step>from&&LEAGUE.trade&&simStops().deadline!==false&&typeof tdLastOpen==="function"&&SEA.step===tdLastOpen()){why="deadline";break}
     const h0=hurtCount(my), st0=streakOf(my), so0=starsOutForSeason(my); if(SEA.step===from)newDecision(my);   // what's on screen now isn't news
     { const ap=ENGINE_V>=12?"auto":"balanced"; S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap }   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
     SEA.userTeam=my; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;

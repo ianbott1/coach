@@ -34,7 +34,13 @@ function tdState(){
   if(SEA.phase!=="week")return {open:false,why:"Trades are closed until next season."};
   if(SEA.half)return {open:false,why:"Not in the middle of a cup week: after its second game."};
   const today=(LEAGUE.dates||[])[SEA.step]||"";
-  if(T.window){ const m=today.split(" ")[0]; if(T.window.indexOf(m)>=0)return tdTrades().length>=TD_MAX?{open:false,why:`You've made ${TD_MAX} deals this window, the most a ${clubWord()} makes.`}:{open:true,why:`The January window: open until ${T.shut}.`};
+  if(T.window){ const m=today.split(" ")[0]; if(T.window.indexOf(m)>=0)return tdTrades().length>=TD_MAX?{open:false,why:`You've made ${TD_MAX} deals this window, the most a ${clubWord()} makes.`}:{open:true,why:(()=>{ /* round 144: this said "open until ${T.shut}", a real-world date (Feb 2) the game never
+      reaches: the code closes the window as soon as the month is no longer in `T.window`, and the last league step
+      inside January is Jan 26, with the next on Feb 1 already shut (measured, both builds). So it promised six days
+      that do not exist. It now names the last step you can actually deal on, from tdLastOpen, the same source the
+      sim's deadline stop uses. */
+      const L=tdLastOpen(), d=(LEAGUE.dates||[])[L]||"";
+      return SEA.step>=L?"The January window: this is the last day to deal.":`The January window: open until ${d}.` })()};
     return {open:false,why:tdDay(today)<tdDay(T.window[0]+" 1")?"The transfer window opens in January.":"The January window has shut."} }
   if(tdDay(today)>tdDay(T.by))return {open:false,why:`The trade deadline (${T.by}) has passed.`};
   if(tdTrades().length>=TD_MAX)return {open:false,why:`You've made ${TD_MAX} trades this season, the most a ${clubWord()} makes.`};
@@ -259,10 +265,19 @@ function tdMark(d){ if(!S.tdShown||S.tdShown.y!==SEA.year)S.tdShown={y:SEA.year,
 /* round 136 (Ian: "a reminder near Nov 5 instead of the standing paragraph"): the deadline on the week's page in its last three
    weeks (the daily leagues: three weeks out, then each week), when no offer is showing; soccer's window and pro basketball's
    front office keep their own */
-function tdReminder(){ const T=LEAGUE.trade; if(!T||T.window||(T.on&&T.on())||!SEA||SEA.phase!=="week")return ""; const st=tdState(); if(!st.open)return "";
+/* round 144: soccer used to be shut out of this card by its own `T.window`, so on the one day the window was
+   closing the sim now hands you, it was the only league of the five with nothing to say (measured,
+   `tools/measure/deadline-day.js`: "shows: an offer" where the other four also showed this card). Pro
+   basketball is still out, and rightly: it sets `trade.on` because it has its own front-office trade screens,
+   so this card would be a second voice on the same subject. */
+function tdReminder(){ const T=LEAGUE.trade; if(!T||(T.on&&T.on())||!SEA||SEA.phase!=="week")return ""; const st=tdState(); if(!st.open)return "";
   const left=tdLastOpen()-SEA.step, span=LEAGUE.daily?21:3; if(left<0||left>=span||(LEAGUE.daily&&left%7))return "";
   const u=LEAGUE.daily?"day":"week", n=TD_MAX-tdTrades().length;
-  return `<div class="card" style="padding:10px 12px;margin:8px 0"><div class="olab">Trade deadline &middot; ${esc(T.by)}</div><div style="margin:6px 0">${left===0?`This is the last ${u} to make a deal.`:LEAGUE.daily?`${left} days to go.`:left===1?"One more week after this one.":"Two weeks to go."} You can make ${n===TD_MAX?"up to ":""}${n} more trade${n===1?"":"s"} this season, on your team page's Trades tab.</div></div>` }
+  const lab=T.window?"Transfer window":"Trade deadline";
+  /* the first cut printed "shuts after this" at two weeks out as well, over a body reading "Two weeks to go" */
+  const when=T.window?(left===0?"the last day":esc((LEAGUE.dates||[])[tdLastOpen()]||"")):esc(T.by);
+  return `<div class="card" style="padding:10px 12px;margin:8px 0"><div class="olab">${lab} &middot; ${when}</div><div style="margin:6px 0">${T.window?(left===0?"The window shuts after this match.":`${left} more match${left===1?"":"es"} before it shuts.`)
+      :left===0?`This is the last ${u} to make a deal.`:LEAGUE.daily?`${left} days to go.`:left===1?"One more week after this one.":"Two weeks to go."} You can make ${n===TD_MAX?"up to ":""}${n} more ${T.window?"transfer":"trade"}${n===1?"":"s"} this season, on your team page's Trades tab.</div></div>` }
 function tdOfferCard(){
   if(LEAGUE.trade&&LEAGUE.trade.on&&LEAGUE.trade.on())return LEAGUE.trade.offerCard?LEAGUE.trade.offerCard():"";
   if(!LEAGUE.trade||!SEA.roster)return ""; const k=SEA.year+"|"+SEA.step; if(TD_UI.no===k)return "";

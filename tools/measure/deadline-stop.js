@@ -49,10 +49,39 @@ let bad=0; const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m); if(!c)bad++}
       ok(n===0, `${file.padEnd(26)} did not stop for one (${n})`);
     }
   }
+  /* the switch: a save nobody has touched stops, and one where the player unticked the row runs to the end.
+     This is what sim-ahead.js failed the first cut of this change for, so it is measured here per league too. */
+  for(const [file,team,seed,hasDeadline] of GAMES){
+    if(!hasDeadline)continue;
+    const api=load(file), ev=api.ev; ev('window.scrollTo=()=>{}');
+    api.newDynasty(team,seed,'T'); ev('S.watchMode="never"; S.guide=false');
+    ok(ev('simStops().deadline===true'), `${file.padEnd(26)} an untouched save has the row ticked`);
+    ev('simStops().deadline=false');
+    let guard=0, hit=false;
+    while(guard++<40){
+      const r=ev(`(()=>{ const T=simTargets(); const end=T[T.length-1];
+        if(!end||SEA.phase!=="week")return {done:true}; simRun(end.to);
+        return {why:(flash&&flash.why)||null,phase:SEA.phase} })()`);
+      if(!r||r.done)break;
+      if(r.why==='deadline')hit=true;
+      if(r.phase!=='week')break;
+    }
+    ok(!hit, `${file.padEnd(26)} unticked, it never stops for the deadline`);
+    ok(ev('SEA.phase!=="week"'), `${file.padEnd(26)} unticked, the sim reaches the end of the season`);
+  }
+  /* the sheet's own rows: four where there is no trade at all, five where there is */
+  for(const [file,team,seed,hasDeadline] of GAMES){
+    const api=load(file), ev=api.ev; ev('window.scrollTo=()=>{}');
+    api.newDynasty(team,seed,'T'); ev('S.watchMode="never"; S.guide=false');
+    const rows=ev('SIM_STOPS.length'), has=ev('SIM_STOPS.some(x=>x[0]==="deadline")');
+    ok(rows===(hasDeadline?5:4)&&has===hasDeadline,
+      `${file.padEnd(26)} the sim sheet draws ${rows} stop rows, deadline row ${has?"present":"absent"}`);
+  }
   /* the control for "flow, not dice": sim a whole season to its end, stops and all, and print what the season
      came to. Stopping must not move a single result, so this line has to read the same on both builds. The
      goldens cannot answer this: their walk uses doAdvance and never enters simRun at all. */
-  for(const [file,team,seed] of [['football-coach-pro.html','Detroit',3],['hockey-coach-pro.html','Boston',4]]){
+  for(const [file,team,seed] of [['football-coach-pro.html','Detroit',3],['hockey-coach-pro.html','Boston',4],
+      ['basketball-coach-pro.html','Boston',11],['soccer-coach.html','Arsenal',9],['baseball-coach-pro.html','Boston',21]]){
     const api=load(file), ev=api.ev; ev('window.scrollTo=()=>{}');
     api.newDynasty(team,seed,'T'); ev('S.watchMode="never"; S.guide=false');
     let guard=0;

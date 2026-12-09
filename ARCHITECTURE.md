@@ -1309,6 +1309,41 @@ unreachable from any live build, so nothing a tester is playing moved.
   - **Step 10 is Ian's**: `git checkout main && git merge --ff-only round141 && git push origin main`. Live once
     Pages deploys.
 
+- **Round 144, the trade deadline as a day you are handed.** Every sim in every sport ran straight past the one
+  afternoon a season when the market is open and shutting, which is what the triage meant by "no trade-deadline
+  stop in any sim". The whole gap was the stop: `tdReminder()`, `tdIncoming()`/`tdOfferCard()` and
+  `cpuTradesHTML()` already furnished the day. `simRun` now breaks on the last step the window is open, found from
+  `tdLastOpen()` (which already existed; I wrote a duplicate first and removed it) rather than `tdState().open`,
+  which also shuts on a cup week and once the player has used the three deals a club makes.
+  Measured, `tools/measure/deadline-stop.js`: 5 of 5 leagues with a deadline stop once, on their own last open day,
+  market open there, season still completes; both colleges 0; **published build 0 of 5**. The boundary was then
+  measured independently of the function the stop fires on (`tdState()` one step later): open on the day, shut
+  after it, in all five.
+  **The first cut was unconditional, like the star-out stop, and `test/sim-ahead.js` was right to fail it 5 of 33**:
+  with every stop off, simming must reach the end, which is Ian's own rule ("sim ahead should just sim"). It is now
+  the fifth sim-sheet switch, and the only one that starts on, since a switch that starts off is a feature no tester
+  would meet. Starting on reverses the recorded "they start off too" for this one switch and is Ian's to overturn.
+  Upgrading a v2 save keeps the four settings the player already chose, where the old version bump reset them all.
+  sim-ahead now MATCHes 33 of 33, and the switch is measured per league: untouched save ticked, unticked never
+  stops and still reaches the end, five rows in the pros and four in both colleges, read from the sheet's markup.
+  **Flow, not dice, so no engine gate**: a full season simmed through `simRun` with every stop taken gives
+  identical club records on both builds in all five leagues (nfl f7fb7c45, nhl 72d8f7e4, nba f97a265b, epl
+  a4a9a729, mlb 27e84103). The goldens could not have answered this: the walk never enters `simRun`.
+  **Soccer alone had nothing to say on the day**, excluded from the reminder card by its own `T.window`, now fixed
+  in its own words (transfers, matches). Pro basketball still draws no shared card and should not: it sets
+  `trade.on` and has its own front-office screens, so the card would be a second voice on one subject.
+  **A published fault found on the way**: soccer's state line read "The January window: open until Feb 2", a
+  real-world date the game never reaches, since the window closes as soon as the month leaves `T.window`, the last
+  league step inside January is Jan 26 and the next is Feb 1, already shut. It promised six days that do not exist.
+  That line and the card now both name the last step you can really deal on, from `tdLastOpen()`.
+  **The goldens are blind to this whole surface.** All seven fast goldens MATCH untouched, which proves less than
+  it looks: a `SCREENS=` dump of pro football's fast walk is 66KB with 34 hits of ordinary screen text and zero
+  occurrences of "trade" or "deadline". No re-record is needed, and the only cover is the two probes plus
+  `sim-ahead`. The card's wording is read at every step it draws, and the one league that draws no card has to
+  prove it sets `trade.on`, after a first version of that check passed on nothing in pro basketball.
+  Pre-existing and identical on the published build: `polish` ncaab's no-rebound line, `stakes` soccer's title
+  line, and `recruiting` (2 of 2 games, carried from round 143). The fast tier has NOT been run for this change.
+
 - **Round 142, the mid-game plan block, hometowns, and three items measured out of the batch.** Five versions
   of one fix, and the measurement reversed my judgement three times, so the versions are the story.
   - **The fault.** At 390px the mid-game plan block is in flow and the action bar is fixed over the bottom
