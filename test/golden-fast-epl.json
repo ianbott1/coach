@@ -1,5 +1,5 @@
 {
- "fp": "29353b3ffff6bc36",
+ "fp": "5a630d506e243353",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -315,6 +315,11 @@
    "fp": "29353b3ffff6bc36",
    "from": "f388b14e0d1f8286",
    "note": "Round 143: the market lists carry the nation tag their roster rows have had since round 115 (261 of 304 rows\nthat name a man, in the five sports with a nationality mix; both footballs have no mix and stay at 0), and the\ninjury badge says the season is over where the report does. Display only: screens alone moved, no other field."
+  },
+  {
+   "fp": "5a630d506e243353",
+   "from": "29353b3ffff6bc36",
+   "note": "Round 145, European football for the soccer game (engine 46). A 36-club continental competition beside the league\nand the FA Cup: the real non-English clubs, a league phase of eight nights before the transfer window shuts, then\na two-legged knockout (play-off, last 16, quarters, semis) and a neutral final on the last night of the season.\nPairings come from the league table with no dice. Europe sits outside the league record, outside NAMES and outside\nthe FA Cup's weeks. Winning it raises a trophy, writes into the season history and prints on the season card.\nAlso fixed in core, which is why this record moves `history`: attrRecentre26 took a group-wide attribute shift over\nevery key in u.roster and so let the 31 continental clubs move all 164 English clubs on a summer (measured 164 of\n164). The seven FULL goldens on engine 45 all MATCH, so no season already in progress changes."
   }
  ],
  "result": {
@@ -327,9 +332,9 @@
     "rec": "9166132ee19123a8",
     "poll": "a4d8b508911d08ef",
     "heis": "0f3233f6b5e8b3a3",
-    "history": "32d94afa479f4cca",
-    "universe": "a70555855275c068",
-    "screens": "4ccadfbf93c9b166"
+    "history": "d105ac9d3a57761f",
+    "universe": "286e13d327a9cb3c",
+    "screens": "d39dc8c0b17c736e"
    }
   ]
  }

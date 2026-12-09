@@ -1,5 +1,5 @@
 {
- "fp": "444f0e36ed28712e",
+ "fp": "4e6f5b3076710116",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -770,6 +770,11 @@
    "fp": "444f0e36ed28712e",
    "from": "a39f939f8a30aff7",
    "note": "Round 143: the market lists carry the nation tag their roster rows have had since round 115 (261 of 304 rows\nthat name a man, in the five sports with a nationality mix; both footballs have no mix and stay at 0), and the\ninjury badge says the season is over where the report does. Display only: screens alone moved, no other field."
+  },
+  {
+   "fp": "4e6f5b3076710116",
+   "from": "444f0e36ed28712e",
+   "note": "Round 145, European football for the soccer game (engine 46). A 36-club continental competition beside the league\nand the FA Cup: the real non-English clubs, a league phase of eight nights before the transfer window shuts, then\na two-legged knockout (play-off, last 16, quarters, semis) and a neutral final on the last night of the season.\nPairings come from the league table with no dice. Europe sits outside the league record, outside NAMES and outside\nthe FA Cup's weeks. Winning it raises a trophy, writes into the season history and prints on the season card.\nAlso fixed in core, which is why this record moves `history`: attrRecentre26 took a group-wide attribute shift over\nevery key in u.roster and so let the 31 continental clubs move all 164 English clubs on a summer (measured 164 of\n164). The seven FULL goldens on engine 45 all MATCH, so no season already in progress changes."
   }
  ],
  "result": {
@@ -782,9 +787,9 @@
     "rec": "9166132ee19123a8",
     "poll": "a4d8b508911d08ef",
     "heis": "0f3233f6b5e8b3a3",
-    "history": "32d94afa479f4cca",
-    "universe": "a70555855275c068",
-    "screens": "4ccadfbf93c9b166"
+    "history": "d105ac9d3a57761f",
+    "universe": "286e13d327a9cb3c",
+    "screens": "d39dc8c0b17c736e"
    },
    {
     "year": 2027,
@@ -794,9 +799,9 @@
     "rec": "4c1f089e33079aed",
     "poll": "ea8028478f6235cd",
     "heis": "58ff0762f8a1b2c5",
-    "history": "056cf0aebf3af34a",
-    "universe": "448b2a2bf2cb7428",
-    "screens": "d4b0ce442fcf3bd9"
+    "history": "310a01667f19a5d7",
+    "universe": "f652bc50bca0b78a",
+    "screens": "fcf674d2ee74b444"
    }
   ],
   "Wrexham#777": [
@@ -808,9 +813,9 @@
     "rec": "201e8b87c58af4fb",
     "poll": "6fde129f09af3694",
     "heis": "98a67646125722f7",
-    "history": "b847a3017c847d45",
-    "universe": "19b901576e7c2268",
-    "screens": "6e4f95ac64a7c336"
+    "history": "7d9fefa64bae9e5c",
+    "universe": "b8f0210773bf326a",
+    "screens": "440cab527bf46aba"
    },
    {
     "year": 2027,
@@ -820,9 +825,9 @@
     "rec": "6a25462c9538b993",
     "poll": "4edee4ad38612cd0",
     "heis": "f86d20a481d32c49",
-    "history": "1014fcf052dc3fbe",
-    "universe": "c365b610bb8e3c0b",
-    "screens": "39854186fb4463ea"
+    "history": "87f3f9fa55b93c4e",
+    "universe": "9a056f56c667a1f4",
+    "screens": "b120fa6905fdd5f6"
    }
   ],
   "schedules#60": [
