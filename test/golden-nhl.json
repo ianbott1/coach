@@ -1,5 +1,5 @@
 {
- "fp": "dc29e4e187a6b0cc",
+ "fp": "2615ab50c9c7334c",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -845,6 +845,11 @@
    "fp": "dc29e4e187a6b0cc",
    "from": "a85b82f01b42f6df",
    "note": "Round 142: display only. Two changes draw inside #app: every player page carries a hometown, read from the\nman's own name by hash inside his known country and never stored, and the shared trade row carries the nation\ntag roster rows have had since round 115. The mid-game plan block is back to the shape it had before this\nround: its pinned version covered the highlights pitch (the block rode up to 359-521 over a field at 290-501\nin pro basketball, and the tap point under the celebration banner returned a plan button where it used to\nreturn the canvas), which is a worse fault than the mis-tap it fixed, so it is reverted and left to Ian."
+  },
+  {
+   "fp": "2615ab50c9c7334c",
+   "from": "dc29e4e187a6b0cc",
+   "note": "Round 143: the market lists carry the nation tag their roster rows have had since round 115 (261 of 304 rows\nthat name a man, in the five sports with a nationality mix; both footballs have no mix and stay at 0), and the\ninjury badge says the season is over where the report does. Display only: screens alone moved, no other field."
   }
  ],
  "result": {
@@ -859,7 +864,7 @@
     "heis": "3dc0750b4ab31def",
     "history": "ee8938dd59e441d6",
     "universe": "1a6f570278ea9cf2",
-    "screens": "3d11dd1ef7a76e2a"
+    "screens": "64f8c00351a7c7f4"
    },
    {
     "year": 2027,
@@ -871,7 +876,7 @@
     "heis": "cd839f7b90beb34b",
     "history": "b237279241f7204c",
     "universe": "9dce8137d347c7a2",
-    "screens": "25e6ea100f576054"
+    "screens": "bf92a98461760831"
    }
   ],
   "Edmonton#777": [
@@ -885,7 +890,7 @@
     "heis": "472f75d66a9679ae",
     "history": "0cf8089053bee851",
     "universe": "9a8c6d1b270b817e",
-    "screens": "3d5ad261cdb6533c"
+    "screens": "530a03fc2ed3923a"
    },
    {
     "year": 2027,
@@ -897,7 +902,7 @@
     "heis": "04629d5023b75736",
     "history": "7c9783bf31975ce7",
     "universe": "658637ffcfdf2fbe",
-    "screens": "c30013362b631f81"
+    "screens": "56e89fd89ec81989"
    }
   ],
   "schedules#60": [
