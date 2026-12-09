@@ -96,8 +96,20 @@ and the only cover is `tools/measure/deadline-stop.js`, `tools/measure/deadline-
      24 men (fixed with `atEngine(u.engV,...)`, the pattern two lines below); and a probe that crashed instead of
      failing when a squad was missing.
 
-   **Next, not started: the European nights themselves.** Fixtures on free midweek steps, the matches played, a
-   standing of its own, and a result card that does not borrow the FA Cup's round names. Recommended: the
+   **The league-phase draw is built and proved legal (not yet played).** 36 clubs (five English places plus the
+   31), 144 games, every club exactly eight, no pair twice, nobody out twice on a night, nights spread at steps
+   1, 5, 11, 16, 23, 30, 35 and 40, clear of all ten FA Cup weeks and of the step the window shuts.
+   `tools/measure/euro-draw.js`, 12 checks. The five English places read Arsenal, Manchester City, Liverpool,
+   Chelsea, Manchester United at seed 1.
+   Entry is last season's top five by the same rule that paints the table zone; season one has no last season, so
+   it takes the five strongest and **whether a new career should instead start outside Europe is Ian's call**.
+   The draw uses the circle method so those properties hold by construction. The first version paired by
+   shuffling and searching and chose home and away with two separate coin flips, so a club could be drawn as both
+   sides; the probe caught 69 pairs drawn twice, clubs playing between three and twelve games, 54 clubs out twice
+   on a night, and every night inside the opening nine weeks.
+
+   **Next, not started: playing them.** The matches themselves, a standing of its own, and a result card that
+   does not borrow the FA Cup's round names. Recommended: the
    Champions League only, entry from the same constant that paints the
      table zone, a league phase of eight nights on free midweek steps, results and a standing of its own, no
      knockout yet. Engine-gated on the next `ENGINE_NOW`, since extra matches run `talent.advance` and so move

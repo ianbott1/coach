@@ -77,8 +77,76 @@ function euroBuild(u,seed){
   return made;
 }
 
+
+/* ---- the league phase ----
+   Thirty-six clubs, which is what the field plus the five English places comes to, each playing eight of the
+   other thirty-five once: the modern format, and the reason the field is 31 and not 32.
+   Entry is the same expression that paints the table zone (97_views: `pos<=5?"ucl"`), read from last season.
+   Season one has no last season, so the five are taken by club strength and the game says so; whether a new
+   career should instead start outside Europe is Ian's call.
+   Nights go only on steps that are free: never a week the FA Cup already owns (a club in it plays twice that
+   week and SEA.half is a single boolean), and never the step the transfer window shuts, which has to stay whole
+   for the deadline day the sim now stops on. Measured: a 46-step season leaves 28 such steps. */
+const EURO_MATCHES=8;
+const EURO_SIZE=36;
+
+/* last season's top five, or the five strongest clubs in season one */
+function euroEnglish(u,sea){
+  const pl=NAMES.filter(t=>DIVS[CONF[t]]&&DIVS[CONF[t]].tier===1);
+  const hist=(u&&u.history)||[];
+  const last=hist.length?hist[hist.length-1]:null;
+  if(last&&last.table&&last.table.length){
+    const five=last.table.filter(t=>pl.indexOf(t)>=0).slice(0,5);
+    if(five.length===5)return five;
+  }
+  return pl.slice().sort((a,b)=>(u.perceived[b]||0)-(u.perceived[a]||0)).slice(0,5);
+}
+
+/* the nights this season can use, in order */
+function euroNights(){
+  const cup=(typeof CUP_ROUNDS!=="undefined")?CUP_ROUNDS.map(r=>r.week):[];
+  const shut=(typeof tdLastOpen==="function")?tdLastOpen():-1;
+  const out=[];
+  for(let w=1;w<LEAGUE.weeks;w++){ if(cup.indexOf(w)>=0||w===shut)continue; out.push(w) }
+  return out;
+}
+
+/* Eight opponents each, nobody twice, nobody playing two European games on one night. The circle method, so
+   those properties hold by construction rather than by a search that can fail: one club is fixed and the rest
+   rotate, which is a round-robin, and eight of its thirty-five rounds are played.
+   The first version of this paired by shuffling and searching, and chose home and away with two separate coin
+   flips, which let a club be drawn as both sides; the "fix" for that then took an arbitrary other opponent and
+   corrupted the pairings. The probe read 69 pairs drawn twice, clubs playing between three and twelve games, and
+   54 clubs out twice on one night. It also had every night inside the season's first nine weeks. */
+function euroDraw(u,sea,seed){
+  if(!u||!(u.engV>=EURO_V))return null;
+  const clubs=euroEnglish(u,sea).concat(EURO_NAMES);
+  if(clubs.length!==EURO_SIZE)return null;
+  const rng=new RNG((((+seed||0)*31)^0x3a70)>>>0);
+  const nights=euroNights(); if(nights.length<EURO_MATCHES)return null;
+  /* the order the clubs sit in the circle is the one thing the seed decides */
+  const C=clubs.slice();
+  for(let i=C.length-1;i>0;i--){ const j=rng.int(i+1); const x=C[i]; C[i]=C[j]; C[j]=x }
+  const n=C.length, fixed=n-1, games=[];
+  /* spread the eight nights across the whole of the season's free steps, not its opening weeks */
+  const used=[];
+  for(let r=0;r<EURO_MATCHES;r++)used.push(nights[Math.floor(r*nights.length/EURO_MATCHES)]);
+  for(let r=0;r<EURO_MATCHES;r++){
+    const w=used[r];
+    for(let i=0;i<n/2;i++){
+      const a=i===0?C[fixed]:C[(r+i)%fixed];
+      const b=C[(fixed-i+r)%fixed];
+      if(a===b)continue;
+      const home=rng.int(2)===0;       // one flip, not two
+      games.push({week:w,home:home?a:b,away:home?b:a,euro:true,round:r});
+    }
+  }
+  return {clubs:clubs, games:games, nights:used};
+}
+
 /* soccer-only, and a hook of its own rather than widening LEAGUE.cup: core reads LEAGUE.cup as a single thing
    (pro basketball reads it too, and `LEAGUE.cup.rounds[g.round+1]` would print FA Cup round names over a
    European result). */
 LEAGUE.euro={ v:EURO_V, on:euroOn, field:EURO_FIELD, names:EURO_NAMES, is:euroIs,
-  nation:euroNation, strength:euroStrength, build:euroBuild };
+  nation:euroNation, strength:euroStrength, build:euroBuild,
+  matches:EURO_MATCHES, size:EURO_SIZE, english:euroEnglish, nights:euroNights, draw:euroDraw };
