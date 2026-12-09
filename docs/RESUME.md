@@ -185,9 +185,24 @@ So the trade is screen height against covered controls, and the middle version w
   and the Highlights row in flow, since those are read rather than tapped. Background id blcktwf4h,
   planrow-after6.log.
 
-**Item 1 stops at 01:15 whatever v6 says.** It has already taken the build budget that items 2 and 3 were to
-use. If v6 is not clean, the best measured version goes in with its height cost recorded as Ian's call under
-open question 13, and the batch moves on.
+**v6 is the version: 0 of 55 covered, and the height is honest.** Pinned block 55px in both footballs, 100px
+in baseball, 162px in both basketballs, 240px in soccer, 258px in hockey; the game keeps 466, 421, 359, 281 and
+263px of a 664px window. Sticky and opaque in all seven, at 390px and at 1024px. Better than v3 on both counts,
+because v3's 0 of 55 came with 300 to 318px pinned: the guide note, the label and the Highlights row stay in
+flow here, since those are read and not tapped.
+
+The three measured versions, for Ian's open question 13:
+| version | covered | pinned height | game left (hockey, the worst) |
+| v5, plan buttons only | 17 of 46 | 55 to 68px | 464px |
+| v6, every control a player taps | **0 of 55** | 55 to 258px | 263px |
+| v3, the whole block | 0 of 55 | 300 to 318px | 203px |
+v6 is in the build. It is a layout change on every sport's live screen and it is reversible: one CSS rule
+(`.planpin`) and the three-block split in `livePlanBarHTML()`.
+
+Running: `plan-chosen` on the PRE-change root build and on v6, to settle whether its empty-group MISMATCH ("the
+chosen check never ran, chosen 0, covered 0, mid-game confirm 0") is this change's doing or was already there,
+and the seven fast goldens on v6, because this version really does change markup inside `#app` (one div became
+three). Background id beppsrwhv, planchosen142.log.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both
