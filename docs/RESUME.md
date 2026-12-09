@@ -118,18 +118,27 @@ different clothes: a bar's height taken from a variable instead of from the bar 
 is reverted and `planRowClear()` now scrolls by what the two rects say, `R.bottom-(B.top-8)`, bounded by the
 scroll actually left, and does nothing when there is none.
 
-**Version two also held at 33 of 49, and that settles the approach: scrolling cannot do this job.** The row
-is in flow and the bar is fixed over the bottom of the window, so at SOME scroll the row is always behind it,
-and a one-shot scroll is undone by the next render, of which the live view does several a second. Version two
-merely put the row on screen more often (hockey 7 samples of 420 to 289) while leaving it just as overlapped.
+**Item 1 is FIXED, and the figure is 0 of 55.** Version three, the sticky row pinned the bar's own measured
+height above the bottom, reads 0 of 55 plan buttons overlapped in all seven sports, against 18 of 43 on the
+build before it. Two things worth reading in that: 55 buttons seen where there were 43, because baseball's
+row (0 samples on screen before, 330 of 333 now, 4 buttons) and hockey's (only ever drawn below the window
+before) are now visible at all, and the row is up in 415 to 419 of 420 samples in every sport, where college
+football's was up in 76 and hockey's in 7. The player can now see and reach the mid-game plan whenever it
+exists.
 
-**So my stated default was refuted by measurement, and version three is the only shape that can hold:** the
-row leaves plain flow and becomes `position:sticky` pinned the bar's OWN measured height plus 8px above the
-bottom, set from the bar's rect on every render rather than from `--barh`. That is still Ian's "keep the row
-clear of the bar's height", done the only way that holds, and it is not "move it into the bar": the row keeps
-its place in the page and costs no bar height, it simply stops sliding underneath. Measuring now, background
-id bxrr390sa, planrow-after3.log. If this does not reach 0, item 1 is handed to Ian as a design call with all
-three measurements, and the batch moves to item 2 rather than spending the night on it.
+Three versions, and the first two are why the measurement is not ceremony:
+- **v1**, `scrollIntoView({block:"end"})` with `scroll-margin-bottom:calc(var(--barh,96px) + 12px)`: made it
+  WORSE, 18 of 43 to 33 of 49. `--barh` reads 96 while the bar measures 135, so the row landed inside the
+  bar's band. Round 141's own mistake, a bar's height taken from a variable, repeated four hours after I
+  wrote it into ARCHITECTURE.
+- **v2**, scrolling by the two rects: held at 33 of 49. A one-shot scroll is undone by the next render and
+  the live view redraws several times a second, so the row only became more visible, not less covered.
+- **v3**, sticky: 0 of 55. Scrolling could never have worked, because in-flow content under a fixed bar is
+  behind it at SOME scroll by construction.
+
+Still to check before this counts as done: the seven fast goldens (running, background id bsmms5co9,
+gold142.log) because the fix sets inline styles on an element inside `#app` and the `screens` hash is over
+`app.innerHTML`, and a phone shot of a live screen to see what the pinned row costs in height.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both
