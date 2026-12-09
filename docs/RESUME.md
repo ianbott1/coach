@@ -96,17 +96,20 @@ round is worse than an unreleased one.
 2. **The heartbeat.** He cancelled it himself tonight, so it does not come back without his word.
 
 ## Running
-Round 142, phase 2. `tools/measure/settings-reload.js` (new) on the current build, background id brk45qm4a,
-log /private/tmp/claude-501/s/085514742691/scratchpad/reload-before.log. One browser, inside the cap.
+Round 142, phase 2. `tools/measure/live-speed-stick.js` (new) on the current build, background id b5f7bzrfb,
+log /private/tmp/claude-501/s/085514742691/scratchpad/livespeed-before.log. The third and last angle on batch
+item 2, and the one that is Grokbot's literal claim: press the LIVE screen's own speed row mid-game, then
+read after every call. One browser, inside the cap.
 
-Batch item 2's first probe came back clean and I did NOT take it: `settings-stick.js` read 0 of 126 readings
-moved off full/slow over 21 games in all seven sports, but it set the values by ASSIGNMENT and never
-reloaded, which is precisely the shape of a case that was never constructed (today's lesson, three times
-over). The second probe presses the Settings screen's own controls (`data-hl`, `data-speed`), saves, reloads
-the page, resumes from the slot card the way `test/reload-browser.js` does, and reads back; then plays a game
-and reads again. A sport whose Settings screen has no such control to press, or that never reaches a live
-game after the reload, FAILS rather than passing on nothing. If this one is clean too, item 2 is recorded as
-not reproducing and item 3 moves up.
+Item 2 so far, two probes clean and neither taken on its own:
+- `settings-stick.js`: 0 of 126 readings moved over 21 games in all seven sports, but it set the values by
+  ASSIGNMENT and never reloaded.
+- `settings-reload.js`: 0 of 21, pressing the help panel's own rows (`data-hl`, `data-speed`), saving,
+  reloading, resuming from the slot card and playing a game. Its first run FAILED all seven with "the
+  Settings screen offered no Highlights control to press", because those rows live in `helpPanel()` behind
+  the "?" button (`S.help`), not in a view. The guard is the only reason that was not a false clean pass.
+If the live row is clean too, item 2 is recorded as not reproducing on three independent paths and item 3
+takes its place.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both

@@ -19,7 +19,9 @@ const WANT_HL='full', WANT_SP='slow';
   p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file://'+path.resolve(DIR,f)); await p.waitForTimeout(500);
   await p.evaluate(t=>{ try{localStorage.setItem('coach-guide-seen','{"__off":1}')}catch(e){} newDynasty(t,5,'T');
-    S.title=false; S.guide=false; view='settings'; render() },team);
+    S.title=false; S.guide=false; S.help=true; render() },team);   /* the Highlights and speed rows live in
+      helpPanel(), behind the "?" button (S.help), not in a view: `view='settings'` drew the team page and the
+      probe's own guard caught it, failing all seven rather than reporting a clean pass on a screen it never drew */
   await p.waitForTimeout(300);
   /* press the real controls, the way a thumb does */
   const pressed=await p.evaluate(h=>{ const out={hl:0,sp:0};
@@ -34,6 +36,7 @@ const WANT_HL='full', WANT_SP='slow';
   await p.reload(); await p.waitForTimeout(900);
   const slot=await p.$$('[data-slot],[data-load],.slotcard'); if(slot.length){ await slot[0].click(); await p.waitForTimeout(1800) }
   const back=await p.evaluate(()=>({h:S&&S.highlights,s:S&&S.watchSpeed,team:S&&S.myTeam}));
+  await p.evaluate(()=>{ if(S)S.help=false; render() }).catch(()=>{});
   /* and once a game has been played after the reload */
   let on=false;
   for(let k=0;k<25;k++){ await p.evaluate(()=>doAdvance()); await p.waitForTimeout(200);
