@@ -1134,7 +1134,13 @@ function injSeason(w){ if(SEA&&LEAGUE.weeks&&SEA.step>=LEAGUE.weeks)return false
    200 hockey steps, every one a starter), so that one is consistency and not a fault anyone could see. The first
    three went in grep-verified and a run found the fourth at once, which is the whole argument for drawing the badge
    in a test (test/injury-games.js, group screen). */
-function outFor(n,team){ const g=outGamesIn(n,team);
+/* round 143 (Muse, "one source of truth"): where injSeason says a man's season is over, the badge says so too.
+   It used to print a count while the injury report and the sim summary beside it, both of which have run through
+   injSeason since round 137, said "out for the season": measured on the 9 December build, 45 men carried both at
+   once (`tools/measure/inj-badge.js`), worst a soccer man reading "OUT 54w" on a season 38 matches long. The rule
+   lives here, so all five screens that draw this badge agree without being changed. */
+function outFor(n,team){ if(typeof injSeason==="function"&&injSeason(n))return "season";
+  const g=outGamesIn(n,team);
   if(g!=null)return `${g} ${g===1?"game":"games"}`;
   return LEAGUE.daily?`${n}d`:`${n}w` }
 function stepWord(n){ const w=LEAGUE.text.stepWord||(LEAGUE.text.week?"game day":"week"); return n===1?w:w+(/h$/.test(w)?"es":"s") }   // round 117: soccer's "match" ("game day" is football's: epl-screens)
