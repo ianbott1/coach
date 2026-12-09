@@ -63,5 +63,17 @@ const off=ev(`(()=>{ const save=SEA.euro; SEA.euro=null;
   const on=LEAGUE.ui.extraTab.on(); const H=String(standingsView()); SEA.euro=save;
   return (on?"OFFERED":"hidden")+" | "+(/data-sttab="euro"/.test(H)?"tab drawn":"no tab") })()`);
 ok(off==="hidden | no tab", `a career with no European football is offered no Europe tab (${off})`);
+
+/* The zone marks must use the stylesheet's OWN class names, or the places are invisible on screen while every
+   check here passes: screens hashes markup, and CSS is not markup. The first cut emitted zone-q and zone-p,
+   which no rule matches. */
+const css=fs.readFileSync(path.join(DIST,'soccer-coach.html'),'utf8');
+const used=[...new Set((String(h).match(/zone-[a-z]+/g)||[]))];
+const unstyled=used.filter(c=>css.indexOf('.srow.'+c)<0&&css.indexOf('.'+c+'{')<0);
+ok(unstyled.length===0, unstyled.length?`a zone class has no styling, so the places do not show: ${unstyled.join(", ")}`
+  :`every zone mark it uses is one the stylesheet styles (${used.join(", ")})`);
+ok(used.length>0, `the table marks its qualifying places at all (${used.join(", ")||"none"})`);
+const q=(String(h).match(/spos qual/g)||[]).length;
+ok(q===8, `exactly eight clubs are marked as going straight through (${q})`);
 console.log(bad?`MISMATCH ${bad} check(s) failed`:'MATCH all checks');
 process.exit(bad?1:0);

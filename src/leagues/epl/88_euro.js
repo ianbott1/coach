@@ -306,12 +306,16 @@ LEAGUE.afterWeek=function(sea,w){ if(_euroAfter)_euroAfter.call(this,sea,w);
    Continental clubs are rendered as PLAIN TEXT, never through TL(): that makes a team link, and a link to a club
    with no team page would be a dead end. Their dot takes a neutral colour for the same reason, since teamColor
    reads a map keyed on NAMES. */
-function euroZone(i){ return i<8?"q":(i<24?"p":"") }   // the real format: top eight through, nine to twenty-four play off
+/* The real format: top eight go straight through, nine to twenty-four play off, the rest are out.
+   These must be the stylesheet's OWN zone names. The first cut invented `zone-q` and `zone-p`, which no CSS
+   matches, so the places were invisible on screen while every check passed: `screens` hashes markup and cannot
+   see CSS. The stylesheet has exactly `zone-po` and `zone-down` (src/_head.html:912). */
+function euroZone(i){ return i<8?"po":(i<24?"":"down") }
 function euroRow(r,i,mine){
   const own=NAMES.indexOf(r.team)>=0;
   const nm=own?TL(r.team):esc(r.team);
   const col=own?teamColor(r.team):"var(--line,#444)";
-  const gd=r.gf-r.ga, z=euroZone(i);
+  const gd=r.gf-r.ga, z=euroZone(i);   // "po" through, "down" out, nothing for the play-off places between
   return `<div class="srow${mine?" mine":""}${z?" zone-"+z:""}">`
     +`<span class="spos${i<8?" qual":""}">${i+1}</span>`
     +`<span class="dot" style="background:${col}"></span>`
@@ -331,7 +335,7 @@ function euroView(){
   if(mine>=0){ const r=T[mine], need=euroZone(mine);
     h+=`<div class="note">${TL(my)} are ${mine+1}${euroOrd(mine+1)} on ${r.pts} point${r.pts===1?"":"s"}`
       +(r.pl?` from ${r.pl} game${r.pl===1?"":"s"}`:"")
-      +(left?`, ${need==="q"?"inside the eight that go straight through":need==="p"?"in the play-off places":"outside the places"}.`:`.`)
+      +(left?`, ${need==="po"?"inside the eight that go straight through":need===""?"in the play-off places":"outside the places"}.`:`.`)
       +`</div>`;
   } else if(E.english&&E.english.length){
     h+=`<div class="note">England sent ${E.english.map(t=>TL(t)).join(", ")}. You are not in it this season.</div>`;
