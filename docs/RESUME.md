@@ -116,6 +116,14 @@ THE CORE FIX IS CLEARED, by the seven FULL goldens (multi-season, summers reache
   ground's order under an "a v b" label, so "A v B 0-2, 1-0" could sit beside an aggregate of 3-0, and the
   champion line printed the loser's goals first when the winner played away.
 
+Pre-existing failures, NOT round 145's (measured on a round144 base build with none of my code)
+- `test/migrate.js` MISMATCH 60 of 2253 ("Alabama#1 after 2026: tab 1 differs" and the like).
+- `test/boxscores.js` MISMATCH 2 of 51: the three-point leader band (3.2 against a 3.2 floor) and soccer's deputy
+  keeper never starting (0 starts).
+- Both identical three ways: on cups at engine 46, on cups forced to engine 45, and on the round144 base. Forcing
+  engine 45 alone does NOT clear my code, since attrRecentre26 is not engine-gated; the base build is what settles
+  it. Soccer's keeper was the one to suspect, because the fix deliberately moves soccer's attributes on engine 46.
+
 Engine controls, round 145 (fast, on 787737c)
 - ENGINE 45, all seven MATCH: football-coach-pro 0e0354d8d384ef42, football-coach a019da2d15dc688b,
   basketball-coach-pro 4d5be7e2b860eca3, basketball-coach 605ccab003d46445, hockey-coach-pro c5ccbf0c434c7996,
