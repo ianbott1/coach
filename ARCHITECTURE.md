@@ -1537,10 +1537,13 @@ unreachable from any live build, so nothing a tester is playing moved.
     college basketball and soccer move, are covered by the full residue run below.
   - **The round's main finding, and it is not the five below. A real verdict standing in for a measurement of
     something else.** Soccer's full golden record genuinely MISMATCHed on this change, so there is a real,
-    non-empty verdict sitting there. But what it detects is the digest and stakes figure fixed at 2291 and 3226;
-    the soccer change that actually matters, the `Rivalries` block going from **38 rows to its 2 named derbies**,
-    is invisible to that record, because the block is drawn **0 times in the walk**. Read off the verdict alone,
-    soccer's MISMATCH looks like the golden having seen the soccer work. It had not seen it at all.
+    non-empty verdict sitting there. **This item as first written was wrong and is kept because the error is the
+    lesson.** I claimed the record detected only the digest and stakes figure and was blind to the soccer block,
+    on the strength of the block appearing 0 times in the FAST dump, and I wrote "0 times in the walk" without
+    checking the full one. The full dumps do draw it, and soccer's MISMATCH does include the block's own figures.
+    So the instance is real but inverted: what I had was not a verdict standing in for another measurement, it
+    was **me generalising a fast-walk grep to every walk** and promoting the result because it was a satisfying
+    finding. The rule that survives is the one I broke: grep the dump of the walk you are actually quoting.
     This is harder to catch than an empty group and worse, because nothing about it looks empty: the check ran,
     it had something true to say, and it said it about a different thing. The habit that catches it is the one
     this round kept proving: a golden verdict is evidence about a surface only once someone has grepped the
@@ -1593,6 +1596,24 @@ unreachable from any live build, so nothing a tester is playing moved.
     The common test: ask what the check would have to see to fail, then prove it saw it. A count of cases printed
     beside the verdict is what turns the question into an answer, which is why every group in this round's probes
     prints its own tally and exits non-zero on an empty one.
+  - **The residue over the FULL dumps, and the four changes it caught me not reporting.** 50 files, both
+    builds, every sport. **Every file has an identical line count**, so nothing was added or removed anywhere.
+    Pairing by position and stripping the longest common prefix and suffix of each differing pair,
+    **3279 pairs** are exactly: 3117 division labels added to a schedule row, 69 record figures raised, 40
+    streak numbers raised, 29 streaks appearing where none was shown, 24 streaks reworded. The remaining 142 are
+    two named causes, not residue: a line carrying BOTH a capitalisation and a new streak at once, and soccer's
+    block rows shifting position. Nothing is unexplained.
+    Four of those are changes to how the screen reads that I had not written down, and "screens only, zero
+    non-screens fields" does not tell Ian any of them. All four follow from making the block agree with the
+    card, and all four are my choices rather than side effects, so they are his to accept or reject:
+    1. **The block's rows are re-sorted**: rivalries first, then by how many meetings there are. Before, they
+       were in `rivals.of` order. This reorders the block in all seven sports.
+    2. **The rivalry's name is capitalised** there now - "the Iron Bowl" reads "The Iron Bowl" - because the
+       card's label is capitalised and the block now uses the same one.
+    3. **Soccer's derby row is labelled by the derby** instead of by the division: "The North London derby"
+       where it read "Premier League".
+    4. **The block's streak counts the season in progress**, so it is larger than before and appears on rows
+       that showed none. That is the stale-figure fix, and it is why 69 figures and 93 streak lines moved.
   - **The seven full records agree with the seven fast ones, which rules out a stale record.** Ian's free
     staleness check says the full record's FIRST season is the same walk as the fast record's only season, so the
     two must agree. They do, in all seven, and the pattern is the proof rather than a coincidence: every sport
@@ -1600,10 +1621,16 @@ unreachable from any live build, so nothing a tester is playing moved.
     soccer 2), and every sport whose fast golden moved also moves season 1 (the four pro sports). That is exactly
     the shape the change predicts, because the schedule mark shows at once while the stale figure fixed at 2291
     and 3226 cannot differ until a series has been banked. 36 moved records in all, every one `screens`.
-  - **Where the goldens are no cover at all.** The team page's `Rivalries` block is drawn **0 times in all seven
-    golden walks**, measured by grepping each walk's `SCREENS` dump for its own heading. So no golden verdict says
-    anything about the block, in any sport, and its only cover is the probe above. Third time this round a MATCH
-    turned out not to be evidence.
+  - **Where the goldens cover the block and where they do not, CORRECTED.** I first wrote that the block is drawn
+    0 times in all seven golden walks and that soccer's MISMATCH therefore said nothing about it. That was
+    measured on the **fast** dumps only and generalised to "all seven golden walks" without checking the full
+    ones, which was wrong, and wrong in the direction that flattered the finding. Measured on the full dumps: the
+    `Rivalries` heading appears 6 times in college football, 12 in pro football, 3 in soccer and twice in each of
+    the rest, **identically on both builds**. So the FAST goldens give the block no cover, the FULL goldens do,
+    and soccer's full MISMATCH does include the block change - the changed lines there are its own figures
+    (`0-1-1` to `1-1-1`), the streak appearing where the banked one had none, and the capitalised derby name.
+    The true statement is narrower than the one I pushed: a fast golden says nothing about this surface, and the
+    probe is what covers it in a single season.
   - **A slowdown I suspected, measured, and was wrong about.** The new build's run reaching fewer lines than the
     base build's in the same wall clock looked like my line costing time, since it scans `SEA.weeks` and `SEA.sched`
     on every render. Measured directly at the deepest point of the longest seasons, 200 renders of `myTeamView`:

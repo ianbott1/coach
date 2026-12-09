@@ -64,9 +64,8 @@ for(const [f,team,lg,yrs] of ROWS){
         const ng=A.SEA.nextGame?A.SEA.nextGame(team):null;
         const nopp=ng?(ng.home===team?ng.away:ng.home):null;
         if(nopp){
-          const fr=dh.split(/<div class="frow"/).slice(1).find(r=>strip(r).indexOf(nopp)>=0);
-          if(fr){ const fig=(fr.match(/class="fcfp[^"]*"[^>]*>(\d+)-(\d+)(?:-(\d+))?</)||[]).slice(1);
-            if(fig[0]){ fig.unshift(null) }
+          const fr=dh.split(/<div class="frow/).slice(1).find(r=>strip(r).indexOf(nopp)>=0);
+          if(fr){ const fig=fr.match(/class="fcfp[^"]*"[^>]*>(\d+)-(\d+)(?:-(\d+))?</)||[];
             if(fig[1]){ if(fig[1]===cm[1]&&fig[2]===cm[2])L.blkAgree++; else {L.blkDis++;
               if(L.dis.length<4)L.dis.push(`${lg} vs ${nopp}: card ${cm[1]}-${cm[2]}, block ${fig[1]}-${fig[2]}`)} } }
         }
@@ -93,7 +92,7 @@ for(const [f,team,lg,yrs] of ROWS){
     let d=''; try{ d=A.dynastyView() }catch(e){ d='' }
     if(/>Rivalries</.test(d)){
       L.sawBlock++;
-      const frows=d.split(/<div class="frow"/).slice(1);
+      const frows=d.split(/<div class="frow/).slice(1);
       frows.forEach(r=>{
         const opp=A.NAMES.find(o=>o!==team&&strip(r).indexOf(o)>=0);
         if(!opp)return;
