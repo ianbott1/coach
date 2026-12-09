@@ -1467,6 +1467,17 @@ unreachable from any live build, so nothing a tester is playing moved.
     strips the longest common prefix and suffix of each changed pair and requires the remainders to be exactly the
     line replaced, and it treats a pure insertion as one, which is what college football and pro football show
     because their card drew no series line at all for a first meeting.
+  - **The targeted tests, and two things their exit codes hid.** The tests that touch this card are `stakes`,
+    `story`, `game-page`, `one-number`, `goals` and `regressions` (`migrate` below). `story` MATCH 40,
+    `game-page` MATCH 5081, `one-number` MATCH 112, `goals` MATCH 228. Two warnings for anyone hand-running these
+    rather than using the tier. `stakes.js` prints "MISMATCH 1" and **exits 0**, so a script that reads exit codes
+    calls it a pass: its failure is "soccer: the title caught only on the last day", identical on both builds, and
+    `run-all.js` would catch it because the tier judges a test by whether its LAST LINE starts with MATCH, not by
+    its exit code. And `regressions` came back **exit 124, which is the 30-minute timeout, not a pass or a
+    failure**: that run never finished. Both builds were therefore re-run at the same 1800s limit so the two
+    columns are the same length of run, which is the only way the comparison means anything.
+    `goals.js` reports "reach 0" and contains no reference to a rival, so nothing in the suite covers the rival
+    season objective in `96_goals.js`; that file is untouched here, and the gap predates this round.
   - **The one existing test that reads this markup fails identically on both builds.** `test/migrate.js` normalises
     the old head-to-head line away as an intentional difference, so it was the obvious candidate to break: run on
     both builds it reports **MISMATCH 60 of 2253 on each, and the two logs are byte-identical**, so the change adds
