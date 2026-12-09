@@ -96,157 +96,26 @@ round is worse than an unreleased one.
 2. **The heartbeat.** He cancelled it himself tonight, so it does not come back without his word.
 
 ## Running
-Round 142, the anchor, BUILT and being re-measured. `DIST=dist/site node tools/measure/plan-row-reach.js`,
-background id b0pd7enf9, log /private/tmp/claude-501/s/085514742691/scratchpad/planrow-after.log.
+**The fast tier on the release build**, `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, background id
+b2czrihpg, log /private/tmp/claude-501/s/085514742691/scratchpad/tier142.log. Started 01:15, about two hours
+earlier than the plan's 03:30, because the build ran ahead: the slack buys time to fix whatever it finds rather
+than to build more. Nothing else runs beside it, and nothing writes to dist/ while it runs.
 
-**Tonight's baseline, and a correction.** The figure I had been quoting, 28 of 47, is the older run's. Read
-again on tonight's build: **18 of 43** plan buttons have their own centre taken by another control at some
-point, in five of the seven sports. cfb 3 of 3 buttons (39 of 76 samples, reaching Pause, Next drive, Skip to
-next call), nfl 3 of 3 (47 of 47), ncaab 3 of 9 (5 of 23, reaching Slow and Very fast), nba 4 of 9 (up to 29
-of 29), epl 5 of 14 (32 of 120). Hockey's five are only ever drawn below the window, and baseball draws no
-plan row at all in 334 samples. The bar sits 529-664 at 390px, and the page is at scroll 0 with 347 to 639px
-of scroll left, which is the whole fault: the row IS reachable, by scrolling, and at the resting scroll it is
-behind the bar's own buttons.
+Known failures to expect, from round 141: `longrun.js --short` soccer scoring late/early, `polish.js` the
+college bench men, `boxscores.js` the college three-point leader and soccer's deputy keeper, `fb-full.js` the
+Clemson case. Anything else is new and gets investigated before the release. The tier now carries two new
+tests, `plan-reach.js` and `hometown.js`, both of which fail on the pre-change build and pass on this one.
 
-**The first version of the fix made it WORSE, 18 of 43 to 33 of 49, and the measurement is the only reason I
-know.** `scrollIntoView({block:"end"})` lands the row's bottom at the viewport bottom less its
-`scroll-margin-bottom`, and that margin was `calc(var(--barh,96px) + 12px)`: `--barh` reads 96 while the bar
-measures 135 tall, so the row landed with its bottom at about y=556, inside the bar's band of 529 to 664. It
-also pulled the row on screen far more often (cfb 76 samples to 293, nhl 7 to 416), so it turned a row that
-was mostly below the fold into a row that is mostly behind the bar. This is round 141's own mistake wearing
-different clothes: a bar's height taken from a variable instead of from the bar in front of you. The CSS rule
-is reverted and `planRowClear()` now scrolls by what the two rects say, `R.bottom-(B.top-8)`, bounded by the
-scroll actually left, and does nothing when there is none.
-
-**Item 1, after the advisor caught four things the 0 of 55 did not cover.** The reach probe only asks whether a
-plan button's own centre reaches itself. It says nothing about what the pinned block covers, and the goldens'
-MATCH is not evidence either way because the golden walk never draws a live plan row.
-
-- **What it cost, measured (`tools/measure/planrow-cost.js`, new).** Pinning the whole `.liveplan` block was
-  too much: the block is 318px in hockey and 300px in soccer at 390px, which with the 135px bar left the game
-  itself 203px of a 664px window. So only the plan BUTTONS are pinned now (`.planpin`), not the guide note, the
-  label, the subs, the extras and the Highlights row. Pinned row 48 to 61px, free window 460 to 473px in all
-  seven.
-- **It had no background at all**, so the game scrolled straight through the buttons. `.liveplan` has no rule in
-  `src/_head.html`; the bar's own Skip button carries `background:var(--ink)` for exactly this reason (round
-  107). The pinned row is opaque now, measured `rgb(16, 19, 28)` in all seven.
-- **It ran at every width on one measurement.** At 1024px the bar measures fixed too (110px), so sticky is right
-  there as well, but `body{padding-bottom:0}` says not to assume it: `planRowClear()` now sets nothing unless the
-  bar's computed position really is `fixed`.
-- **The shape is better for the goldens too.** The only moving part is the bar's measured height, published as
-  `--planbot` on `<html>`, so nothing inside `#app` changes; the look is one CSS rule and one class in the
-  template.
-
-The cost probe's own guard earned its place twice: it FAILED all fourteen readings first time, because it
-measured at a call, and the plan row only exists in the non-call live view (`livePlanBarHTML` is spliced into
-`liveView`, not `liveCallView`).
-
-Three versions before that, and the first two are why the measurement is not ceremony: v1 (`scrollIntoView`
-with a margin off `--barh`) made it WORSE, 18 of 43 to 33 of 49, because `--barh` reads 96 while the bar
-measures 135; v2 (scrolling by the two rects) held at 33 of 49, because a one-shot scroll is undone by the next
-render and the live view redraws several times a second; v3 is sticky, which is the only shape that can hold,
-since in-flow content under a fixed bar is behind it at SOME scroll by construction.
-
-**The narrower pin measured WORSE, 27 of 43, and the reason is structural.** A sticky element is confined to
-its own parent's box, so a row pinned INSIDE `.liveplan` rides only while `.liveplan` is itself in view and
-goes under the bar with its parent. The whole-block version got 0 of 55 precisely because its parent spans the
-page. So the buttons' block now sits at that same level: `livePlanBarHTML()` emits three siblings, a
-`.liveplanhead` (guide note and label, in flow), a `.liveplan.planpin` holding only the buttons (sticky), and a
-`.liveplantail` (subs, extras, Highlights, in flow). The function is rewritten rather than patched, because the
-first attempt put the split inside the `live.h2h` conditional, which would have left the head unclosed in a
-head-to-head game.
-
-**The four geometry tests, run alone on the pinned build:** `confirm-taps` MATCH 195 checks, `phone-live` MATCH
-26 checks over 68 mini-bar positions, `score-visible` MATCH. `plan-chosen` MISMATCH with its own empty-group
-guard, "the chosen check never ran (chosen 0, covered 0, mid-game confirm 0)", so it pressed nothing: that is
-the next thing to settle, and it must be checked against the pre-change build before it is blamed on this fix.
-
-**The three-block version measured 18 of 43, exactly the untouched baseline, because of my own selector.**
-The CSS rule was `.liveplan .planpin`, a DESCENDANT selector, and after the rewrite `planpin` sits on the same
-element as `liveplan`, so the rule matched nothing and the row never went sticky at all. The cost probe read
-`.liveplan` as its fallback, which is now the 13px head block, and reported "position static, background NONE"
-about an element that was never meant to be pinned. One selector, two misleading numbers, and the only reason
-either was caught is that both probes report the element's computed position and background rather than
-assuming the rule applied. Rule is `.planpin` now, in the CSS and in both readers.
-
-**With the pin genuinely applying, reach read 17 of 46, and the detail says what they are: not the plan
-buttons but the SUBS and the acts.** "Kelly for Roux (centre" covered in 57 of 76 samples reaching Pause,
-"Payne for Bruno" the same, soccer's "Press higher" and "Go direct" in 19 of 76. Those sit in the tail, in
-flow, and slide under the bar exactly as the plan row used to. The probe counts every mid-game control in that
-block, which is right: a player taps subs under time pressure too. And it explains v3's 0 of 55 honestly, which
-I had read as a cleaner result than it was: it scored 0 because it pinned the subs and acts along with
-everything else, at the price of 300 to 318px of pinned height.
-
-So the trade is screen height against covered controls, and the middle version was unmeasured until now:
-- **v3**, pin the whole block: 0 of 55 covered, pinned 300 to 318px, game left 203px on hockey.
-- **v5**, pin the plan buttons only: 17 of 46 covered (the subs and the acts), pinned 55 to 68px, game 453 to
-  466px.
-- **v6**, running now: pin every control a player TAPS (plans, subs, acts) and leave the guide note, the label
-  and the Highlights row in flow, since those are read rather than tapped. Background id blcktwf4h,
-  planrow-after6.log.
-
-**v6 is the version: 0 of 55 covered, and the height is honest.** Pinned block 55px in both footballs, 100px
-in baseball, 162px in both basketballs, 240px in soccer, 258px in hockey; the game keeps 466, 421, 359, 281 and
-263px of a 664px window. Sticky and opaque in all seven, at 390px and at 1024px. Better than v3 on both counts,
-because v3's 0 of 55 came with 300 to 318px pinned: the guide note, the label and the Highlights row stay in
-flow here, since those are read and not tapped.
-
-The three measured versions, for Ian's open question 13:
-| version | covered | pinned height | game left (hockey, the worst) |
-| v5, plan buttons only | 17 of 46 | 55 to 68px | 464px |
-| v6, every control a player taps | **0 of 55** | 55 to 258px | 263px |
-| v3, the whole block | 0 of 55 | 300 to 318px | 203px |
-v6 is in the build. It is a layout change on every sport's live screen and it is reversible: one CSS rule
-(`.planpin`) and the three-block split in `livePlanBarHTML()`.
-
-**`plan-chosen`'s failure was my invocation, not the test and not this change.** It reads `argv[2]` as a sport
-filter (line 29), and I passed `dist/site` as that argument, so every game was skipped and the empty-group
-guard fired honestly: "chosen 0, covered 0, mid-game confirm 0". Run as it takes its arguments, `DIST=dist/site
-node test/plan-chosen.js`, it reports **MATCH 449 checks (chosen 320, covered 87, mid-game confirm 42)** on the
-v6 build, the same 449 round 141 recorded. The clue was that it failed identically on the unchanged root build:
-a real regression cannot reproduce on a build that does not contain the change. Worth remembering as the
-cheapest check there is, and the second time tonight that running something against two builds settled in one
-step what reading it would not have.
-
-**All seven fast goldens moved**, which also corrects an assumption the advisor and I shared: the golden walk
-DOES draw the live plan row. The earlier MATCH came from a version with no template change, only JS inline
-styles. v6 turns one div into three inside `#app`, so a move in `screens` is expected and the project's notes
-say to budget a re-record for exactly this. Proving it display-only first (every other field identical), then
-re-recording fast AND full goldens ONCE at the freeze rather than now, since items 2 and 3 may touch markup
-too: one golden pass per batch is the rule.
-
-**Display-only is proved, field by field:** every sport's golden check reports `differs: <team>#1 season 1
-screens` and nothing else. So `games`, `post`, `champion`, `rec`, `poll`, `heis`, `history` and `universe` are
-untouched in all seven and the move is the markup it was meant to be. Fast and full goldens get re-recorded
-ONCE at the freeze, with the note, not now: items 2 and 3 may touch markup too, and one golden pass per batch
-is the rule.
-
-**The new tier test, `test/plan-reach.js`, and a trap I walked into while writing it.** Its first version gated
-the whole measurement on `.planpin` existing, which is the flag-keying trap CLAUDE.md records twice: run on the
-pre-change build it said "MISMATCH nothing was measured" for all seven, which is a failure for the wrong reason
-and would have passed as proof-of-failure if I had read the verdict instead of the line. Fixed to gate on the
-controls themselves, which both builds draw, and to measure the pinned height only where a pinned block exists.
-The test checks two things, because round 142 got each of them wrong in turn: every mid-game control
-(`data-midplan`, `data-midsub`, `data-midact`) reachable at its own centre, on-screen rects only, and the pinned
-block under a 280px ceiling at 390px so it cannot silently grow back to the 318px version that cost hockey two
-thirds of its window.
-
-**`test/plan-reach.js` is honest and registered in the fast tier.** On the root build it FAILS on the fault
-with the buttons named: nba's "Tight rotation" reaching Pause, "Usual rotation" reaching Next stretch, nhl's
-"Clog it up" reaching Next five minutes, "Pour it on" and "Lock it down" reaching Skip to next call. On v6 it
-reports **MATCH 687 checks** across all seven, pinned blocks 55, 55, 162, 162, 258, 240 and 100px. On the root
-build it also reports mlb as measuring nothing, which is right: that build never draws a plan row on screen in
-baseball at all (0 of 334 samples), and v6 measures 35 centres there.
-
-Writing it took two goes at the same class of mistake, both caught only by running it on the build that should
-fail: gating the measurement on `.planpin` (the fix's own flag), and then ticking the game in one tight evaluate
-loop with no waits, so no timer fired, the DOM never re-rendered, and six of seven sports reported "no plan row
-drawn" on the build that has the fault. A test that has never failed on the old build is an assertion, not a
-measurement.
-
-**Item 1 is done** bar two things that belong to the batch, not the item: the fast and full golden re-record at
-the freeze (display-only is proved field by field, `screens` the only field that moves in all seven, zero
-non-screens fields), and a phone shot of a live screen on v6 for the eyeball check.
+## Done tonight
+- Item 1, the mid-game plan block: **0 of 55** controls covered, from 18 of 43. Five versions; v1 made it
+  worse, v2 did nothing, v4 and v5 were undone by sticky containment and by a descendant selector. Shipped
+  version pins the controls a player taps, 55 to 258px, opaque, guarded on a fixed bar.
+- Hometowns on every player page, all seven, read from the name by hash and never stored.
+- The nation tag on the shared trade row, 14 of 14 rows in the four sports that have a nationality mix.
+- Three items measured OUT: around-the-league scores (engine-gated), the replay default (already built in
+  rounds 136 to 139), the Highlights/speed item (does not reproduce on three paths, 226 readings).
+- Goldens re-recorded fast and full, display only proved field by field. Phone shots 28 of 28, read.
+- ARCHITECTURE.md carries the round 142 entry; the triage carries every item's measurement.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both
