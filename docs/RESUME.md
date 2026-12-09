@@ -1,10 +1,7 @@
 # RESUME
 
 ## Running
-`DIST=. node tools/measure/deadline-stop.js` on the published build, for the SEASON control hashes of the three
-leagues added last (nba, epl, mlb). The new build reads f97a265b52954824 (nba), a4a9a7296cc4ce65 (epl),
-27e84103b4890fc3 (mlb); the published build must read the same three or the no-engine-gate claim is false for
-that league. nfl (f7fb7c4510b0764d) and nhl (72d8f7e4e4cedbae) already match on both builds.
+Nothing.
 
 ## Round 144, in progress: the trade deadline as a day you are handed
 
@@ -23,6 +20,10 @@ onto it by mistake; nothing was pushed wrongly.
   stops and still reaches the end, sheet draws 5 rows in the pros and 4 in both colleges.
   **Ian's to overturn:** starting ON reverses the recorded "they start off too" for this one switch. A switch that
   starts off is a feature no tester would meet.
+  The v3 save upgrade keeps a v2 save's four switches and does NOT keep an unversioned save's, because those had
+  all four on and the v2 bump turned them off deliberately. The first version of that line copied them for both
+  and would have undone Ian's decision for the oldest saves; caught in review, fixed, and measured on built saves
+  (`/private/tmp/.../sv.js`, five checks).
 - **Flow, not dice.** A full season simmed through `simRun` with every stop taken gives identical club records on
   both builds, in all five leagues (nfl and nhl confirmed; the other three are the job above). No engine gate.
 - **The day was already furnished, and only soccer was not.** `tdReminder()`, `tdIncoming()`/`tdOfferCard()` and
@@ -47,10 +48,17 @@ and the only cover is `tools/measure/deadline-stop.js`, `tools/measure/deadline-
 - `test/recruiting.js`: MISMATCH 2 of 2 games, both builds (carried over from round 143).
 
 ### Next action
-1. Read the published-build SEASON hashes for nba, epl and mlb (the job above) and compare.
-2. Commit round 144's work on `round144` and push the branch.
-3. The round entry in ARCHITECTURE.md.
-4. Not yet run for this change: the fast tier. Six trade tests pass (`nba-fo`, `hotseat-moves`, `picks`, `lines`,
+1. Soccer's European cups, the third feature Ian asked for: NOT started, and scoped on its own branch cut from
+   `round144` (it is engine-gated and 144 is not, so they stay separately mergeable). Europe today is a promise and
+   nothing more: the table paints Champions League places and a club objective reads "A top-seven finish and a
+   European place", and no European match is ever played. The constraints found while orienting: core reads
+   `LEAGUE.cup` as singular (pro basketball reads it too, and `LEAGUE.cup.rounds[g.round+1]` would print FA Cup
+   round names on a European result), `SEA.half` is a boolean that `planKey` and `tdState()` both read so every
+   step must stay two parts, no European night may fall on a `CUP_ROUNDS` week or on `tdLastOpen()` (which would
+   make deadline day a half-step and fail `deadline-day.js`), and opponents from outside the league's divisions
+   leak into tables, transfers, `tdClubs()`, awards, records, nation mix and `rankMap`. Measure that leak on a
+   scratch build before designing anything.
+2. Not yet run for this change: the fast tier. Six trade tests pass (`nba-fo`, `hotseat-moves`, `picks`, `lines`,
    `careers-moved`, `nba-stability`) and the five sim-sheet tests pass (`sim-ahead`, `stakes`, `polish`,
    `stalepane`, `reload-browser`, with stakes and polish failing identically on the published build).
 5. Soccer's European cups, the third feature Ian asked for, is not started. It shares an `ENGINE_NOW` bump with

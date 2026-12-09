@@ -4102,9 +4102,11 @@ const SIM_STOPS=[["big",SIM_BIG],["slide","We lose three in a row"],
 /* round 144: `deadline` is the fifth switch, and the only one that starts ON. The other four stay off because
    Ian's rule is that sim ahead should just sim; the deadline is different in kind, since it is one afternoon a
    season that cannot be had back, and a switch that starts off is a feature no tester would ever meet. A player
-   who disagrees unticks it and is obeyed, which is what `sim-ahead.js` checks. Upgrading a v2 save keeps the four
-   it already set rather than resetting them, which is what the old version bump did. */
-function simStops(){ if(!S.simStops||!S.simStopsV||S.simStopsV<3){ const o=S.simStops||{};
+   who disagrees unticks it and is obeyed, which is what `sim-ahead.js` checks.
+   A v2 save keeps the four it already set. A save with NO version does not: those had all four on by default and
+   the v2 bump turned them off on purpose, so carrying them across would quietly undo that (caught in review; the
+   first version of this line copied them for both cases). */
+function simStops(){ if(!S.simStops||!S.simStopsV||S.simStopsV<3){ const o=(S.simStopsV===2&&S.simStops)||{};
     S.simStops={big:!!o.big,slide:!!o.slide,hurt:!!o.hurt,decide:!!o.decide,deadline:o.deadline!==false}; S.simStopsV=3 }
   return S.simStops }
 /* round 100: the plan the Play button will start on, under its label (Grokbot: the plan screens "silently carry the last
