@@ -199,10 +199,23 @@ The three measured versions, for Ian's open question 13:
 v6 is in the build. It is a layout change on every sport's live screen and it is reversible: one CSS rule
 (`.planpin`) and the three-block split in `livePlanBarHTML()`.
 
-Running: `plan-chosen` on the PRE-change root build and on v6, to settle whether its empty-group MISMATCH ("the
-chosen check never ran, chosen 0, covered 0, mid-game confirm 0") is this change's doing or was already there,
-and the seven fast goldens on v6, because this version really does change markup inside `#app` (one div became
-three). Background id beppsrwhv, planchosen142.log.
+**`plan-chosen`'s failure was my invocation, not the test and not this change.** It reads `argv[2]` as a sport
+filter (line 29), and I passed `dist/site` as that argument, so every game was skipped and the empty-group
+guard fired honestly: "chosen 0, covered 0, mid-game confirm 0". Run as it takes its arguments, `DIST=dist/site
+node test/plan-chosen.js`, it reports **MATCH 449 checks (chosen 320, covered 87, mid-game confirm 42)** on the
+v6 build, the same 449 round 141 recorded. The clue was that it failed identically on the unchanged root build:
+a real regression cannot reproduce on a build that does not contain the change. Worth remembering as the
+cheapest check there is, and the second time tonight that running something against two builds settled in one
+step what reading it would not have.
+
+**All seven fast goldens moved**, which also corrects an assumption the advisor and I shared: the golden walk
+DOES draw the live plan row. The earlier MATCH came from a version with no template change, only JS inline
+styles. v6 turns one div into three inside `#app`, so a move in `screens` is expected and the project's notes
+say to budget a re-record for exactly this. Proving it display-only first (every other field identical), then
+re-recording fast AND full goldens ONCE at the freeze rather than now, since items 2 and 3 may touch markup
+too: one golden pass per batch is the rule.
+
+Running: the field-by-field read of one sport's golden check, background id by3kotz5q.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both
