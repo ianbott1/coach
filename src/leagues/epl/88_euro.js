@@ -213,9 +213,92 @@ LEAGUE.nat.also=(()=>{ const have={}, out=[];
   EURO_FIELD.forEach(([n,c])=>{ if(!have[c]){ out.push([c,1]); have[c]=1 } });
   return out })();
 
+
+/* ---- Playing the league phase ------------------------------------------------------------------------------
+   Settled on Europe's OWN dice, outside the engine's _resolve. tools/measure/euro-spike.js priced the other
+   path: routing a European game through _resolve needs the 31 clubs that are deliberately not in NAMES to carry
+   talent.inj, talent.slope, hfa, staffAdj, confrec and rec, and once those are seeded the next throw moves
+   downstream into the people system. Every subsystem keyed on NAMES would need an entry, and each feeds screens,
+   stories and the ledger: the same invariant whose violation caused the styleTable bug.
+   The price of this choice, stated rather than hidden: a European night has a score and a table, but no
+   goalscorers and no injuries. It can be upgraded later for the user's own games alone.
+   The model is calibrated on this game's OWN football, measured over 3692 league games of a played season:
+   2.51 goals a game (home 1.37, away 1.14), 41% home wins, 31% draws, 29% away wins, commonest scores 1-1,
+   1-0, 0-0. At equal strength the two lines below reproduce that; Elo only tilts it. */
+const EURO_XG_H=1.37, EURO_XG_A=1.14, EURO_TILT=0.35, EURO_GMAX=8, EURO_TEMPO=0.33;
+/* Knuth, on the league's own RNG so a season is reproducible */
+function euroPois(rng,m){ const L=Math.exp(-Math.max(0.02,m)); let k=0,p=1;
+  while(p>L&&k<=EURO_GMAX){ p*=rng.f(); k++ } return Math.max(0,k-1) }
+function euroScore(rng,eH,eA){
+  /* NO hfa term here. The 1.37 / 1.14 split above IS this game's home advantage, measured from its own league
+     games, so adding LEAGUE.tuning.hfa on top counted it twice: the first cut gave home 1.78 goals a game
+     against the league's 1.37, 2.94 goals a game against 2.51, and 45% home wins. */
+  const d=(eH-eA)/400, m=Math.pow(10,d*EURO_TILT);
+  /* Normalised, so the TILT changes who scores and not how many goals the night produces. Tilting alone
+     inflates the total, because 1.37m + 1.14/m is least at m = 1 and rises either side of it, so a field as
+     spread as Europe's scored 1.59 at home against the league's 1.37 (measured over 720 ties). */
+  let h=EURO_XG_H*m, a=EURO_XG_A/m; const k=(EURO_XG_H+EURO_XG_A)/(h+a); h*=k; a*=k;
+  /* One tempo for the night, shared by both sides. Goals drawn independently are too rarely level: that gave
+     23% draws against the league's own 31%, and almost no 0-0, though 0-0 is the third commonest score in the
+     league's own games. A cagey match suppresses BOTH teams, which is what makes a draw, so the tempo moves
+     them together. Its mean is 1, so it does not change how many goals a season holds. */
+  /* 0.33 chosen by measurement over 720 ties: it puts goals a game at the league's 2.51 exactly and keeps all
+     four of the league's commonest scores. It leaves draws at 24% against the league's 31%, and a wider tempo
+     does not fix that honestly: 0.45 reached 26% but made 0-0 the commonest score at 14% against the league's
+     11% and pushed 1-1, the league's own commonest, out of the top four. The gap is the price of settling
+     matches outside the engine and is recorded in tools/measure/euro-play.js. */
+  const t=Math.max(0.15,Math.min(2.2,1+rng.gauss(0,EURO_TEMPO)));
+  return [euroPois(rng,h*t),euroPois(rng,a*t)];
+}
+/* a club's strength for a European tie: the season's own elo, which is where the league plays from */
+function euroElo(sea,t){ const e=sea&&sea.elo?sea.elo[t]:null; return (e==null)?(euroStrength(t)||1800):e }
+
+/* The eight nights, drawn once a season. sea.euro is season state only: no key of U is touched, so a career in
+   progress is unaffected and the golden `universe` field cannot see it. */
+function euroStart(u,sea,seed){
+  if(!u||!(u.engV>=EURO_V)||!sea)return null;
+  const eng=euroEnglish(u,sea), draw=euroDraw(u,sea,(+seed||0));
+  if(!draw||!draw.games||!draw.games.length)return null;
+  sea.euro={ v:EURO_V, rng:new RNG((((u.year||2026)*7919)^0xe0a0)>>>0), english:eng,
+    fix:draw.games, nights:draw.nights, res:[], done:{} };
+  return sea.euro;
+}
+/* settle one night, on Europe's own dice */
+function euroNight(sea,w){
+  const E=sea&&sea.euro; if(!E||E.done[w])return 0;
+  const games=E.fix.filter(f=>f.week===w); if(!games.length)return 0;   // euroDraw calls it `week`, not `night`
+  games.forEach(f=>{
+    const [hp,ap]=euroScore(E.rng,euroElo(sea,f.home),euroElo(sea,f.away));
+    E.res.push({night:w,home:f.home,away:f.away,hp:hp,ap:ap,
+      winner:hp>ap?f.home:(ap>hp?f.away:null), d:hp===ap});
+  });
+  E.done[w]=1; return games.length;
+}
+/* the league phase table: three for a win, one for a draw, goal difference, then goals scored */
+function euroTable(sea){
+  const E=sea&&sea.euro; if(!E)return [];
+  const T={}; const put=t=>T[t]||(T[t]={team:t,pl:0,w:0,d:0,l:0,gf:0,ga:0,pts:0});
+  (E.english||[]).forEach(t=>put(t)); EURO_FIELD.forEach(([n])=>put(n));
+  E.res.forEach(r=>{ const h=put(r.home), a=put(r.away);
+    h.pl++; a.pl++; h.gf+=r.hp; h.ga+=r.ap; a.gf+=r.ap; a.ga+=r.hp;
+    if(r.d){ h.d++; a.d++; h.pts++; a.pts++ }
+    else if(r.hp>r.ap){ h.w++; a.l++; h.pts+=3 }
+    else { a.w++; h.l++; a.pts+=3 }
+  });
+  return Object.keys(T).map(k=>T[k]).sort((x,y)=>y.pts-x.pts||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf||x.team.localeCompare(y.team));
+}
+
+/* Chained, never replaced: 87_cup.js owns LEAGUE.post.init and LEAGUE.afterWeek, and this file loads after it. */
+const _euroInit=LEAGUE.post.init;
+LEAGUE.post.init=function(sea){ _euroInit.call(this,sea);
+  try{ euroStart(U,sea,(sea.year||2026)) }catch(e){} };
+const _euroAfter=LEAGUE.afterWeek;
+LEAGUE.afterWeek=function(sea,w){ if(_euroAfter)_euroAfter.call(this,sea,w);
+  try{ euroNight(sea,w) }catch(e){} };
+
 /* soccer-only, and a hook of its own rather than widening LEAGUE.cup: core reads LEAGUE.cup as a single thing
    (pro basketball reads it too, and `LEAGUE.cup.rounds[g.round+1]` would print FA Cup round names over a
    European result). */
 LEAGUE.euro={ v:EURO_V, on:euroOn, field:EURO_FIELD, names:EURO_NAMES, is:euroIs,
   nation:euroNation, strength:euroStrength, build:euroBuild,
-  matches:EURO_MATCHES, size:EURO_SIZE, english:euroEnglish, bank:euroBank, nights:euroNights, draw:euroDraw };
+  matches:EURO_MATCHES, size:EURO_SIZE, english:euroEnglish, bank:euroBank, start:euroStart, night:euroNight, table:euroTable, score:euroScore, nights:euroNights, draw:euroDraw };

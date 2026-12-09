@@ -42,9 +42,23 @@ ambition and is written down here as one, and it can be upgraded later for the u
 Also found: `80_season.js:20` logs goals as `NAMES.indexOf(opponent)`, which is -1 for a continental club, so the
 goal log could not describe a European game even if the match were played through the engine.
 
+The matches are PLAYED (round 145, on Europe's own dice)
+- 144 ties a season, every club eight, a 36-club table whose arithmetic is proved against its own results.
+- Calibrated on this game's own football, measured over 3692 league games: goals a game 2.51 against the
+  league's 2.51, home 1.35 against 1.37, away 1.16 against 1.14, home wins 43% against 41%.
+- KNOWN LIMITATION, not hidden: draws 24% against the league's 31%. Goals settled on dice are too rarely level,
+  and the shared tempo that lifts draws distorts the scorelines (at 0.45 draws reached 26% but 0-0 became the
+  commonest score at 14% against the league's 11%, and 1-1 fell out of the top four). The probe guards the
+  measured 24% rather than a band loose enough to hide the gap.
+- Two modelling bugs found by measurement, not reading: home advantage counted twice (the 1.37/1.14 split IS the
+  home advantage, and `LEAGUE.tuning.hfa` was added on top: 1.78 home goals), then the Elo tilt inflating the
+  total, since 1.37m + 1.14/m rises either side of m=1 (1.59 home goals). Normalising the pair fixed both.
+- Engine control: engine 45 MATCH, engine 46 `universe` alone, so no career in progress gains European football.
+
 Left on this feature
-- The matches are drawn but NOT played: no result, no standing of its own, no card. Core reads `LEAGUE.cup` as
-  singular, so a European result would print FA Cup round names unless given its own.
+- THE SURFACE. The matches are played and nobody can see them: no screen, no table view, no result card. Core
+  reads `LEAGUE.cup` as singular, so a European result would print FA Cup round names unless given its own. Put
+  the European line behind a league hook: `nextUpHTML` belongs to the rivalries session.
 - Continental clubs are absent from the style table (`93_attrs.js`), right while they are only opponents and
   wrong once they play.
 - "In Europe" is read as the Champions League only, so real Europa and Conference League clubs get nothing in
