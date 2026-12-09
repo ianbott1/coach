@@ -215,7 +215,24 @@ say to budget a re-record for exactly this. Proving it display-only first (every
 re-recording fast AND full goldens ONCE at the freeze rather than now, since items 2 and 3 may touch markup
 too: one golden pass per batch is the rule.
 
-Running: the field-by-field read of one sport's golden check, background id by3kotz5q.
+**Display-only is proved, field by field:** every sport's golden check reports `differs: <team>#1 season 1
+screens` and nothing else. So `games`, `post`, `champion`, `rec`, `poll`, `heis`, `history` and `universe` are
+untouched in all seven and the move is the markup it was meant to be. Fast and full goldens get re-recorded
+ONCE at the freeze, with the note, not now: items 2 and 3 may touch markup too, and one golden pass per batch
+is the rule.
+
+**The new tier test, `test/plan-reach.js`, and a trap I walked into while writing it.** Its first version gated
+the whole measurement on `.planpin` existing, which is the flag-keying trap CLAUDE.md records twice: run on the
+pre-change build it said "MISMATCH nothing was measured" for all seven, which is a failure for the wrong reason
+and would have passed as proof-of-failure if I had read the verdict instead of the line. Fixed to gate on the
+controls themselves, which both builds draw, and to measure the pinned height only where a pinned block exists.
+The test checks two things, because round 142 got each of them wrong in turn: every mid-game control
+(`data-midplan`, `data-midsub`, `data-midact`) reachable at its own centre, on-screen rects only, and the pinned
+block under a 280px ceiling at 390px so it cannot silently grow back to the 318px version that cost hockey two
+thirds of its window.
+
+Running: `plan-reach.js` on the root build, where it must FAIL on the fault, and on v6, where it must MATCH.
+Background id b9jsumbtc, planreach-both.log.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both
