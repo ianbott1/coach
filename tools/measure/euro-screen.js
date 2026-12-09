@@ -47,7 +47,11 @@ ok(linked==="", linked?`a continental club is rendered as a team link, which is 
 /* it must not borrow the FA Cup's words */
 ok(!/FA Cup/.test(strip), `it does not call Europe the FA Cup`);
 const fa=ev('(LEAGUE.cup&&LEAGUE.cup.rounds||[]).map(r=>r.name).filter(n=>n)');
-const borrowed=(fa||[]).filter(n=>strip.indexOf(n)>=0);
+/* Only the FA Cup's OWN names count as borrowed. "final", "semi-final" and "quarter-final" are the real names
+   of European rounds too, so flagging them made this check fail on correct output; the fault it was written to
+   catch is core printing an FA Cup-specific name (a qualifying or numbered round) over a European result. */
+const SHARED=["final","semi-final","quarter-final"];
+const borrowed=(fa||[]).filter(n=>SHARED.indexOf(n)<0&&strip.indexOf(n)>=0);
 ok(borrowed.length===0, borrowed.length?`it prints FA Cup round names: ${borrowed.join(", ")}`:`nor any of the FA Cup's round names`);
 
 /* the words it says about the user's position must be true */

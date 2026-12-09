@@ -617,7 +617,13 @@ LEAGUE.historyExtras=function(sea,off,my){
     // every club's season in words, frozen before promotion and relegation moved anyone
     res:(typeof SEA!=="undefined"&&SEA)?Object.fromEntries(NAMES.map(t=>[t,SEA.seasonResult(t)])):null,
     // the FA Cup: who won it, who they beat, and how far you went
-    cup:(sea&&sea.cup)?{winner:sea.cup.winner, finalist:sea.cup.finalist, mine:cupFate(sea,my)}:null};
+    cup:(sea&&sea.cup)?{winner:sea.cup.winner, finalist:sea.cup.finalist, mine:cupFate(sea,my)}:null,
+    /* Europe, and ONLY when the career has it: the key is omitted entirely otherwise, because an added
+       `euro:null` would move the golden `history` hash for every career already in progress. */
+    ...((sea&&sea.euro)?{euro:{champion:sea.euro.champion,
+      runnerUp:(()=>{ const F=(sea.euro.ko&&sea.euro.ko.f&&sea.euro.ko.f.ties||[])[0];
+        return F?(F.winner===F.a?F.b:F.a):null })(),
+      mine:(typeof euroFate==="function")?euroFate(sea,my):null}}:{})};
 };
 LEAGUE.migrateHistory=function(h){return {id:"epl"}};
 LEAGUE.seasonLine=function(h,t,r,seed){

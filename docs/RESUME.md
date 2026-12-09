@@ -70,10 +70,36 @@ The surface is DONE (round 145)
   `>Europe<` finds nothing and looks like proof the surface is invisible. Grep for the words a player reads.
   Also, SCREENS must be a DIRECTORY, not a file, or the run crashes and prints nothing at all.
 
+The knockout is DONE (round 145), and there is a champion
+- League phase on eight nights at steps 4, 6, 9, 12, 16, 19, 22, 24, all before the window shuts at 28. Then
+  nine knockout nights, 35 to 44: play-off, last 16, quarters and semis over two legs, the final alone at 44.
+- Pairings use NO dice: the play-off is 9 v 24 down to 16 v 17 off the league table, later rounds pair survivors
+  by league-phase rank, and the higher-ranked club is home in the second leg. Penalties when level on aggregate,
+  recorded on the tie. The final is neutral.
+- Measured over 30 seasons: rounds of 8, 8, 4, 2, 1; one champion every season; no club twice in a round;
+  champions average strength rank 3.4 of 36 (best 1, worst 18), which is also the Elo tilt calibration.
+  Winners read as real football: PSG, PSG, Bayern, PSG, Bayern, Bayern, Real Madrid, Inter.
+- The trophy, the history entry and the season card all CHAIN 87_cup.js rather than replacing it. The history
+  key is OMITTED entirely when a career has no European football, since even `euro:null` would move the golden
+  `history` hash for careers in progress.
+- The tab shows the champion, then the bracket with aggregates and penalties, then the table.
+
+Two core bugs this piece, both found only by the FULL golden
+- `attrRecentre26` (93_attrs.js) took a group-wide attribute shift over every key in `u.roster`, so the 31
+  continental clubs moved all 164 English clubs. Measured: 164 of 164 changed. It runs on a summer only, which
+  is why season one was clean and season two moved games, post, champion, rec, poll, heis and history. Second of
+  this family in that one file after `styleTable`. Fourteen FAST records passed while it was live.
+- Every career got the IDENTICAL Europe: both RNGs were seeded from the year alone and season one's field is
+  fixed. Now seeded from S.seasonSeed. Half of that fix silently failed to apply first time and the probe passed
+  anyway, because a different draw alone makes results differ: the check now tests the seed itself.
+
 Left on this feature
-- No knockout round: the league phase ends at a table with no final. The real phase ends 27 January, about
-  step 28, and the nights run to step 40, so the calendar needs checking before a knockout could be added.
 - The user's own European night has no next-up line, since `nextUpHTML` belongs to the rivalries work.
+- "In Europe" is the Champions League only: no Europa or Conference League. Ian's call.
+- A final FULL golden on the finished build is OWED: the full run that proved the recentre fix was made on the
+  build from before the knockout.
+- Still unrun from the advisor's list: the existing tests that touch natOf, NAT_POOLS, sttab and standTab; the
+  `LEAGUE.nat.also` engine-gate diff; the multi-season squad check for the continental clubs.
 - Continental clubs are absent from the style table (`93_attrs.js`), right while they are only opponents and
   wrong once they play.
 - "In Europe" is read as the Champions League only, so real Europa and Conference League clubs get nothing in

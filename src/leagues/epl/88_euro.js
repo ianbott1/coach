@@ -392,6 +392,38 @@ LEAGUE.afterWeek=function(sea,w){ if(_euroAfter)_euroAfter.call(this,sea,w);
   try{ euroNight(sea,w)||euroKoNight(sea,w) }catch(e){} };
 
 
+
+/* ---- The trophy, the history and the card ------------------------------------------------------------------
+   All three CHAIN 87_cup.js rather than replacing it: the FA Cup still celebrates, still writes its history and
+   still draws its card line. This file loads after it, so the originals are captured and called. */
+/* how far a club went, for the card and the history book */
+function euroFate(sea,t){
+  const E=sea&&sea.euro; if(!E)return null;
+  if(E.champion===t)return "Winners";
+  const F=(E.ko.f&&E.ko.f.ties||[])[0];
+  if(F&&(F.a===t||F.b===t))return "Runners-up";
+  for(let i=EURO_KO.length-2;i>=0;i--){ const K=E.ko[EURO_KO[i].k];
+    if(K&&(K.ties||[]).some(x=>x.a===t||x.b===t))
+      return (K.winners||[]).indexOf(t)>=0?null:"Out in the "+EURO_KO[i].name;
+  }
+  /* in the league phase but not in the knockout at all */
+  const T=(E.english||[]).concat(EURO_NAMES);
+  return T.indexOf(t)>=0?"Out in the league phase":null;
+}
+const _euroTrophy=LEAGUE.trophyNow;
+LEAGUE.trophyNow=function(sea,t){
+  if(sea&&sea.euro&&sea.euro.champion===t)return {key:"euro",line:EURO_NAME+" champions"};
+  return _euroTrophy?_euroTrophy(sea,t):null;
+};
+const _euroCard=LEAGUE.cardLine;
+LEAGUE.cardLine=function(h,team){
+  const e=h&&h.league&&h.league.euro;
+  /* a European win outranks an FA Cup line on the card; anything less leaves the cup's own line alone */
+  if(e&&e.mine==="Winners")return (EURO_NAME+" CHAMPIONS").toUpperCase();
+  if(e&&e.mine==="Runners-up"&&!(h.league.cup&&h.league.cup.mine==="Winners"))return EURO_NAME+" finalists";
+  return _euroCard?_euroCard(h,team):null;
+};
+
 /* ---- The surface -------------------------------------------------------------------------------------------
    A tab of its own on the Table screen, behind LEAGUE.ui.extraTab so core carries no soccer-specific code, and
    so this touches nothing in nextUpHTML, which the rivalries work owns.
@@ -422,7 +454,9 @@ function euroView(){
   if(!E)return `<div class="cbox"><div class="chead">Europe</div><div class="note">No European football this season.</div></div>`;
   const T=euroTable(SEA), my=S.myTeam, mine=T.findIndex(r=>r.team===my);
   const played=E.res.length, left=E.fix.length-played;
-  let h=`<div class="dateline"><h2>${esc(EURO_NAME)}</h2><span>${played} of ${E.fix.length} played</span></div>`;
+  const koPlayed=Object.keys(E.ko||{}).length;
+  let h=`<div class="dateline"><h2>${esc(EURO_NAME)}</h2><span>${E.champion?"won by "+esc(E.champion)
+    :koPlayed?"the knockout":played+" of "+E.fix.length+" played"}</span></div>`;
   /* where the user's own club stands, said in words, since that is the question they open this tab to ask */
   if(mine>=0){ const r=T[mine], need=euroZone(mine);
     h+=`<div class="note">${TL(my)} are ${mine+1}${euroOrd(mine+1)} on ${r.pts} point${r.pts===1?"":"s"}`
@@ -431,6 +465,30 @@ function euroView(){
       +`</div>`;
   } else if(E.english&&E.english.length){
     h+=`<div class="note">England sent ${E.english.map(t=>TL(t)).join(", ")}. You are not in it this season.</div>`;
+  }
+  /* the knockout, above the table once it has started: the champion is the thing a player wants first */
+  if(E.champion){
+    const F=(E.ko.f&&E.ko.f.ties||[])[0], L=F?F.legs[0]:null, other=F?(F.winner===F.a?F.b:F.a):null;
+    h+=`<div class="cbox"><div class="chead">${esc(EURO_NAME)} champions</div>`
+      +`<div class="srow mine"><span class="steam"><b>${NAMES.indexOf(E.champion)>=0?TL(E.champion):esc(E.champion)}</b>`
+      +(L?` beat ${NAMES.indexOf(other)>=0?TL(other):esc(other)} ${L.hp}-${L.ap}`
+          +(F.pens?" on penalties":"")+" in the final":"")+`</span></div></div>`;
+  }
+  if(E.ko&&Object.keys(E.ko).length){
+    h+=`<div class="cbox"><div class="chead">The knockout</div>`;
+    EURO_KO.forEach(R=>{ const K=E.ko[R.k]; if(!K||!K.ties.length)return;
+      h+=`<div class="srow shead"><span class="steam">${esc(R.name[0].toUpperCase()+R.name.slice(1))}</span></div>`;
+      K.ties.forEach(t=>{ const own=t.a===my||t.b===my;
+        const nm=x=>NAMES.indexOf(x)>=0?TL(x):esc(x||"");
+        const legs=t.legs.map(l=>`${l.hp}-${l.ap}`).join(", ");
+        const done=t.winner?`<b>${esc(t.winner)}</b> through${t.pens?" on penalties":""}`:(t.legs.length?"level":"to play");
+        h+=`<div class="srow${own?" mine":""}"><span class="steam">${nm(t.a)} v ${nm(t.b)}`
+          +(legs?` <span class="sconf">${legs}</span>`:"")+`</span>`
+          +`<span class="sall">${t.legs.length===2?t.agg[0]+"-"+t.agg[1]:""}</span>`
+          +`<span class="sx">${done}</span></div>`;
+      });
+    });
+    h+=`</div>`;
   }
   h+=`<div class="cbox"><div class="chead">The league phase</div>`
     +`<div class="srow shead"><span class="spos">#</span><span class="dot" style="opacity:0"></span>`
