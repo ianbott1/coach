@@ -1486,6 +1486,12 @@ unreachable from any live build, so nothing a tester is playing moved.
     until someone has grepped the walk's `SCREENS=` dump for that surface's own words. Two independent cases the
     same night, found by two sessions: this one, and the trade deadline work, where a dump of pro football's whole
     fast walk had zero occurrences of "trade" or "deadline" while all seven goldens MATCHed.
+  - **One thing this change does write, checked.** Soccer's `nflSeriesFor` migrates a legacy save in place as a
+    side effect of being asked (draws that sat under a `null` winner move into `s.d`, and a streak belonging to
+    nobody is cleared), so calling it for every division pair rather than only the named ones can run that
+    migration earlier in a career than before. It is the league's own correction and idempotent, the team page
+    already called it for all of `rivals.of[t]` in soccer, and `universe` does not move in any sport in either
+    golden tier, which is the field that would show it. Worth knowing rather than worth gating.
   - **Two limits of the measurement, said rather than left implied.** The probe reads the card only while
     `SEA.phase==="week"`, and no walk in any of the seven ever drew a rival next-up card outside the regular season
     (0 of 324), so the `SEA.postGamesFor` branch of `rivalryMeetings` has never run under measurement; it is there
