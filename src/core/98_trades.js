@@ -182,7 +182,9 @@ function tdLine(d,mine){ const sg=v=>(v>=0?"+":"")+v.toFixed(1);
    scout might give (whole numbers, at least 4 wide, wider the bigger the swing). */
 function tdGuess(v){ const w=Math.max(2,Math.abs(v)*0.35), a=Math.round(v-w), b=Math.round(v+w), sg=x=>(x>0?"+":x<0?"−":"")+Math.abs(x);
   return a===b?sg(a):`${sg(a)} to ${sg(b)}` }
-function tdPl(t,p,i){ return `${plLink(t,p.n)} <span style="color:var(--muted)">${esc(POS[i%POS.length].p)} ${p.r}${p.age?`, ${p.age}`:""}${p.k&&p.k.sal?`, $${p.k.sal.toFixed(1)}M`:""}</span>` }
+/* round 142 (Grokbot: the trade lists "show a school, club or prior team and never a nation"): the tag every
+   roster row has carried since round 115, on the one shared helper every sport's trade screens draw through */
+function tdPl(t,p,i){ return `${plLink(t,p.n)}${typeof natTag==="function"?natTag(p.n):""} <span style="color:var(--muted)">${esc(POS[i%POS.length].p)} ${p.r}${p.age?`, ${p.age}`:""}${p.k&&p.k.sal?`, $${p.k.sal.toFixed(1)}M`:""}</span>` }
 function tdPickRows(L,my,label){ if(!L.length)return "";
   return `<div class="fnote" style="margin-top:8px">${label}:</div>`+L.map(d=>`<div class="prow2" style="align-items:center"><div class="pmain"><div class="pname">${tdPl(my,d.give,d.a)}${d.pk==="mine"?" and your first-round pick":""}</div>
     <div class="psub">for ${esc(d.t)}${/s$/.test(d.t)?"'":"'s"} ${tdPl(d.t,d.get,d.b)}${d.pk==="theirs"?" and their first-round pick":""} <span style="color:var(--muted)">(the pick #${d.pkSlot} on today's records)</span></div><div class="psub">Your team: ${tdLine(d)}</div></div><button class="promo" data-tdgo="${tdGo(d)}">Trade</button></div>`).join("") }
