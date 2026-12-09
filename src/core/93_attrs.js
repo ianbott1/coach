@@ -279,7 +279,13 @@ function planFitWords(t,pl,lean){ if(typeof PLANS==="undefined"||typeof sportPla
    hard to read. A league whose scores are all level (no attributes) keeps the hash outright. */
 const STYLE_TIE=0.25;
 function styleTable(sea){ if(typeof ENGINE_V==="undefined"||ENGINE_V<15||typeof sportStyleScores!=="function"||!sea||!sea.roster)return null;
-  const T=Object.keys(sea.roster).filter(t=>Array.isArray(sea.roster[t])), S={}; if(!T.length)return null;
+  /* round 145: the league's own clubs, not every key in sea.roster. This table takes a mean and a deviation over
+     T and z-scores each club against them, so ANY club in the roster map moves every other club's style. Soccer's
+     continental field (88_euro) lives in the roster map and not in NAMES, and with it present soccer's whole
+     season moved: games, post, rec, poll, heis, history and screens, while the six other sports moved only
+     `universe`. Measured both ways (the field emptied: universe alone). A no-op for every sport today, where the
+     roster map holds exactly NAMES, and the goldens are the proof of that. */
+  const T=Object.keys(sea.roster).filter(t=>Array.isArray(sea.roster[t])&&(typeof NAMES==="undefined"||NAMES.indexOf(t)>=0)), S={}; if(!T.length)return null;
   T.forEach(t=>{ try{ S[t]=sportStyleScores(sea.roster[t])||null }catch(e){ S[t]=null } });
   const K=Object.keys(S[T.find(t=>S[t])]||{}); if(!K.length)return null;
   const mu={}, sd={}; K.forEach(k=>{ const v=T.map(t=>S[t]?S[t][k]:0); mu[k]=v.reduce((a,b)=>a+b,0)/v.length; sd[k]=Math.sqrt(v.reduce((a,b)=>a+(b-mu[k])**2,0)/v.length) });

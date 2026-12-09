@@ -72,7 +72,33 @@ and the only cover is `tools/measure/deadline-stop.js`, `tools/measure/deadline-
    - So the shape: European clubs get entries in `SEA.roster` and `SEA.rec` but stay OUT of `NAMES`, so tables,
      transfers and awards never see them, and the two division lookups get a guard. The invariant to hold is that
      the tables still count 164 clubs while the roster holds 164 plus the European field.
-   - Recommended slice one, to start on: the Champions League only, entry from the same constant that paints the
+   **Built and measured (branch `cups`): the continental field exists.**
+   - 31 continental clubs in `src/leagues/epl/88_euro.js`, each a name, a country and a strength, with squads from
+     `LEAGUE.offseason.newRoster` on a SEPARATE rng stream so the career's own draws cannot move. Engine-gated at
+     46, and `ENGINE_NOW` is now 46 (this piece claims that number; the rivalries session was told not to).
+   - Measured (`tools/measure/euro-field.js`): 31 of 31 squadded, 24 rated men each, Bayern 19 Germans of 24,
+     Real Castilla Spanish-speaking and 0 English, `NAMES` still exactly 164 so tables and transfers never see
+     them, and `LEAGUE.position` no longer throws on one.
+   - **Old careers never change, proved:** `ENGINE_NOW=45` reproduces all seven committed golden hashes exactly.
+     On engine 46 every sport moves `universe` and NOTHING else, soccer included.
+   - **A latent core bug this found, and fixed:** `styleTable()` in `src/core/93_attrs.js` took a mean and
+     deviation of style scores over EVERY key in `sea.roster` and z-scored each club against them, so any club in
+     the roster map reweighted every other club's tactics. With the field present, soccer's whole season moved
+     (games, post, rec, poll, heis, history, screens) while the six other sports moved only `universe`; with the
+     field emptied on the same build, soccer moved only `universe` too, which pinned it. It now reads the league's
+     own clubs (`NAMES`), a no-op for all seven today, and the engine-45 run above is the proof. The bug predates
+     this feature: any sport that ever put a non-league club in the roster map would have reweighted itself.
+     Consequence to revisit: continental clubs are absent from the style table, which is right while they are only
+     opponents and wrong once they play.
+   - Three mistakes of mine, for the record: a double gate (the outer `LEAGUE.euro.on()` reads the global
+     `ENGINE_V`, still 1 while a universe is built, so nothing was made at all); squads drawn off the career
+     engine, so names-by-origin was off and a Spanish club read "Tariq Nakamura" with no country for any of its
+     24 men (fixed with `atEngine(u.engV,...)`, the pattern two lines below); and a probe that crashed instead of
+     failing when a squad was missing.
+
+   **Next, not started: the European nights themselves.** Fixtures on free midweek steps, the matches played, a
+   standing of its own, and a result card that does not borrow the FA Cup's round names. Recommended: the
+   Champions League only, entry from the same constant that paints the
      table zone, a league phase of eight nights on free midweek steps, results and a standing of its own, no
      knockout yet. Engine-gated on the next `ENGINE_NOW`, since extra matches run `talent.advance` and so move
      injuries, bans and therefore league results. Seeding season one's entrants so testers meet it immediately is
