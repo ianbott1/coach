@@ -328,11 +328,14 @@ function euroPens(rng,eA,eB){
 }
 function euroKoNight(sea,w){
   const E=sea&&sea.euro; if(!E)return 0;
-  /* lazily, because euroPlan reads tdLastOpen and the first cut of this stored a null taken while the Season
-     was still being constructed: the knockout then never happened at all, and the hook's own try/catch hid it.
-     euroPlan uses no dice, so computing it later cannot change a career. */
+  /* Lazily, so a career saved before this file carried a plan still gets one. The first cut of the knockout
+     played ZERO ties because the edit that stored the plan never landed, and the hook's own try/catch hid it; I
+     wrote at the time that euroPlan had been read too early and captured a null, which nothing measured and
+     which euroDraw's own successful call in the same construction contradicts. euroPlan uses no dice, so
+     computing it later cannot change a career. */
   if(!E.plan)E.plan=euroPlan();
   if(!E.plan)return 0;
+  if(E.done[w])return 0;                 // as euroNight does: a second call would re-seed the round and burn dice
   const R=E.plan.ko.find(r=>r.legs.indexOf(w)>=0); if(!R)return 0;
   const leg=R.legs.indexOf(w);
   E.ko=E.ko||{};
@@ -469,9 +472,11 @@ function euroView(){
   /* the knockout, above the table once it has started: the champion is the thing a player wants first */
   if(E.champion){
     const F=(E.ko.f&&E.ko.f.ties||[])[0], L=F?F.legs[0]:null, other=F?(F.winner===F.a?F.b:F.a):null;
+    /* the WINNER's goals first, whichever end they played: printing hp-ap flatly read "Inter beat Bayern 0-1" */
+    const cw=L?(L.home===E.champion?L.hp:L.ap):0, cl=L?(L.home===E.champion?L.ap:L.hp):0;
     h+=`<div class="cbox"><div class="chead">${esc(EURO_NAME)} champions</div>`
       +`<div class="srow mine"><span class="steam"><b>${NAMES.indexOf(E.champion)>=0?TL(E.champion):esc(E.champion)}</b>`
-      +(L?` beat ${NAMES.indexOf(other)>=0?TL(other):esc(other)} ${L.hp}-${L.ap}`
+      +(L?` beat ${NAMES.indexOf(other)>=0?TL(other):esc(other)} ${cw}-${cl}`
           +(F.pens?" on penalties":"")+" in the final":"")+`</span></div></div>`;
   }
   if(E.ko&&Object.keys(E.ko).length){
@@ -480,7 +485,9 @@ function euroView(){
       h+=`<div class="srow shead"><span class="steam">${esc(R.name[0].toUpperCase()+R.name.slice(1))}</span></div>`;
       K.ties.forEach(t=>{ const own=t.a===my||t.b===my;
         const nm=x=>NAMES.indexOf(x)>=0?TL(x):esc(x||"");
-        const legs=t.legs.map(l=>`${l.hp}-${l.ap}`).join(", ");
+        /* in the LABEL's order, a then b, not the ground's: the first leg is at b's ground, so printing it
+           home-away under an "a v b" label read "A v B 0-2, 1-0" beside an aggregate of 3-0. */
+        const legs=t.legs.map(l=>(l.home===t.a?l.hp+"-"+l.ap:l.ap+"-"+l.hp)).join(", ");
         const done=t.winner?`<b>${esc(t.winner)}</b> through${t.pens?" on penalties":""}`:(t.legs.length?"level":"to play");
         h+=`<div class="srow${own?" mine":""}"><span class="steam">${nm(t.a)} v ${nm(t.b)}`
           +(legs?` <span class="sconf">${legs}</span>`:"")+`</span>`

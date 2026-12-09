@@ -79,5 +79,21 @@ ok(unstyled.length===0, unstyled.length?`a zone class has no styling, so the pla
 ok(used.length>0, `the table marks its qualifying places at all (${used.join(", ")||"none"})`);
 const q=(String(h).match(/spos qual/g)||[]).length;
 ok(q===8, `exactly eight clubs are marked as going straight through (${q})`);
+
+/* The printed numbers must agree with each other, read off the markup rather than from the objects behind it.
+   A tie row flattens to "a v b 1-1, 2-0 3-1 b through", so the two legs and the aggregate sit side by side. */
+const koRaw=ev('euroView()').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ');
+let koPairs=0, koWrong=0, m2;
+const koRe=/(\d+)-(\d+), (\d+)-(\d+) (\d+)-(\d+)/g;
+while((m2=koRe.exec(koRaw))){ koPairs++;
+  const sa=(+m2[1])+(+m2[3]), sb=(+m2[2])+(+m2[4]);
+  if(!(sa===+m2[5]&&sb===+m2[6]))koWrong++;
+}
+ok(koPairs>0, `the bracket printed two-legged ties with an aggregate beside them (${koPairs})`);
+ok(koWrong===0, `every printed pair of legs sums to the aggregate printed beside it (${koWrong} wrong of ${koPairs})`);
+const koCh=ev('SEA.euro.champion');
+const koCm=koRaw.match(new RegExp(koCh.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+" beat [^0-9]*(\\d+)-(\\d+)"));
+ok(!!koCm, `the champion line names a score (${koCm?koCm[0].slice(0,55):"NOT FOUND"})`);
+if(koCm)ok(+koCm[1]>=+koCm[2], `and the champion's own goals come first, not the loser's (${koCm[1]}-${koCm[2]})`);
 console.log(bad?`MISMATCH ${bad} check(s) failed`:'MATCH all checks');
 process.exit(bad?1:0);

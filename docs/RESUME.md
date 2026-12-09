@@ -96,8 +96,32 @@ Two core bugs this piece, both found only by the FULL golden
 Left on this feature
 - The user's own European night has no next-up line, since `nextUpHTML` belongs to the rivalries work.
 - "In Europe" is the Champions League only: no Europa or Conference League. Ian's call.
-- A final FULL golden on the finished build is OWED: the full run that proved the recentre fix was made on the
-  build from before the knockout.
+- A final FULL golden on the finished build is OWED, and it is the one real gap. The fast controls pass for all
+  seven, but the FAST walk is ONE season and `attrRecentre26` runs on a SUMMER only, which is exactly the
+  blindness that hid the original bug. Only the seven full goldens clear a core change. `tools/measure/
+  roster-keys.js` is the cheap version of the same question (does any sport keep anything in `u.roster` that is
+  not in `NAMES`) and has not been run yet.
+- The bracket's printed order was wrong and is fixed but NOT yet re-measured on a build: legs printed in the
+  ground's order under an "a v b" label, so "A v B 0-2, 1-0" could sit beside an aggregate of 3-0, and the
+  champion line printed the loser's goals first when the winner played away.
+
+Engine controls, round 145 (fast, on 787737c)
+- ENGINE 45, all seven MATCH: football-coach-pro 0e0354d8d384ef42, football-coach a019da2d15dc688b,
+  basketball-coach-pro 4d5be7e2b860eca3, basketball-coach 605ccab003d46445, hockey-coach-pro c5ccbf0c434c7996,
+  soccer-coach 29353b3ffff6bc36, baseball-coach-pro 6ece7aca702aec1e. So no season in progress changes.
+- ENGINE 46: the six non-soccer games move `universe` only; soccer moves `history`, `screens` and `universe`.
+  The `history` move is the proof the European result reaches the history book rather than being dropped.
+
+Two process traps this round, both mine
+- `wait -n` does not exist in macOS /bin/sh (bash 3.2), so a guard written as
+  `while [ $(jobs -p|wc -l) -ge 4 ]; do wait -n || break; done` breaks out and launches EVERY job at once. Use
+  explicit batches with a plain `wait`.
+- The built pages are football-coach-pro, football-coach, basketball-coach-pro, basketball-coach,
+  hockey-coach-pro, soccer-coach, baseball-coach-pro. A control written with the build.py ARGUMENT names
+  (nfl-coach, cfb-coach, nba-coach, ncaab-coach, mlb-coach) dies on ENOENT, and five of seven controls read as
+  crashes rather than as a typo.
+- The cap is the MACHINE's, not a session's: the rivalries session and I reached 11 golden processes between us
+  at load 6.8. Take turns.
 - Still unrun from the advisor's list: the existing tests that touch natOf, NAT_POOLS, sttab and standTab; the
   `LEAGUE.nat.also` engine-gate diff; the multi-season squad check for the continental clubs.
 - Continental clubs are absent from the style table (`93_attrs.js`), right while they are only opponents and
