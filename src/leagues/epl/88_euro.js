@@ -415,8 +415,16 @@ function euroFate(sea,t){
 }
 const _euroTrophy=LEAGUE.trophyNow;
 LEAGUE.trophyNow=function(sea,t){
+  /* The FA Cup FIRST, which is the opposite of the obvious order and the only one that works. 97_feel.js keys
+     each celebration on `SEA.year+":"+tn.key+":"+team` and trophyNow returns ONE trophy, so whichever this
+     returns is the only one that can ever fire. Europe's final is step 44 and the FA Cup's is 45: with Europe
+     checked first, a club winning BOTH celebrated Europe at 44 and then at 45 got {key:"euro"} again, already
+     marked celebrated, so the FA Cup win passed in silence. Checking the cup first lets each fire once on its
+     own night, because by step 44 cup.winner is not yet set. */
+  const cup=_euroTrophy?_euroTrophy(sea,t):null;
+  if(cup)return cup;
   if(sea&&sea.euro&&sea.euro.champion===t)return {key:"euro",line:EURO_NAME+" champions"};
-  return _euroTrophy?_euroTrophy(sea,t):null;
+  return null;
 };
 const _euroCard=LEAGUE.cardLine;
 LEAGUE.cardLine=function(h,team){
