@@ -96,10 +96,34 @@ round is worse than an unreleased one.
 2. **The heartbeat.** He cancelled it himself tonight, so it does not come back without his word.
 
 ## Running
-The fast tier on round 143's build, `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, log
-`/private/tmp/claude-501/s/085514742691/scratchpad/tier143.log`. Nothing else may run beside it.
+Nothing. No tier is running: round 143's fast tier was stopped by Ian at 46 of about 171 tests (four
+failures, all of them round 142's known list). The overnight plan ended with round 142 and the heartbeat
+should be switched off.
 
-## Round 143, in progress
+## Round 143: built, NOT gated, parked on `round143`
+Two display changes, measured and committed, goldens re-recorded and proved display-only (14 files, screens
+alone, 0 non-screens moves), read at 390px on a new offseason phone check.
+- The injury badge says the season is over where the report does (`outFor`, one rule for all five badge screens).
+- The market lists carry the nation tag (261 of 304 rows in the five sports with a mix; 0 of 165 in both
+  footballs, which is correct).
+
+**Not verified, and it must not ship as if it were:**
+- No completed tier. Targeted set: 7 of 8 passed; `recruiting` fails identically on the published build
+  (MISMATCH 2 of 2 games both sides), so it is pre-existing. The six squad tests, the only cover for the
+  badge, never ran.
+- Five market sites (the "Team offer Player" rows in five leagues) are built but unexercised: no walk
+  produced a rival offer.
+- Draft night is unmeasured in either direction.
+- The badge's "45" was 45 weekly SIGHTINGS, not 45 men: the probe recounts a man on every advance. The
+  distinct count is unmeasured, and the "0 after" is partly true by construction, since the probe calls
+  `injSeason` and `outFor` itself rather than reading a drawn row.
+
+## Next: three features Ian chose (9 December)
+1. The days that aren't matchdays: the sim stops at the trade deadline and hands you the day. Slice one is
+   flow, not dice, so no engine gate (to be PROVED by all 14 goldens matching untouched).
+2. Rivalries and storyline threads.
+3. Soccer's cup competitions. Shares an ENGINE_NOW bump with the gated half of 1, so not in parallel with it.
+
 **Ian's step, and nothing is live until he takes it:**
 `git checkout main && git merge --ff-only round142 && git push origin main`
 
