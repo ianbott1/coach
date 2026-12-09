@@ -1,5 +1,5 @@
 {
- "fp": "29353b3ffff6bc36",
+ "fp": "139df05aa842f32a",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -315,6 +315,11 @@
    "fp": "29353b3ffff6bc36",
    "from": "f388b14e0d1f8286",
    "note": "Round 143: the market lists carry the nation tag their roster rows have had since round 115 (261 of 304 rows\nthat name a man, in the five sports with a nationality mix; both footballs have no mix and stay at 0), and the\ninjury badge says the season is over where the report does. Display only: screens alone moved, no other field."
+  },
+  {
+   "fp": "139df05aa842f32a",
+   "from": "29353b3ffff6bc36",
+   "note": "Round 143: the rivalry line on the game card (core/95_rivalry.js, one call in nextUpHTML). Display only, proved field by field before this re-record: screens is the only field that moves and zero non-screens fields move, in both the fast and the full records of all seven. 0 of 996 non-rival cards moved (tools/measure/rival-cards-diff.js), and every changed line of all seven screens dumps differs only by the rivalry line (tools/measure/screens-residue.py). College basketball moved nothing in either tier because its walk draws one next-up card in a whole season, so its cover is tools/measure/rival-surface.js, 7 of 7 rival cards over six seasons, not its golden."
   }
  ],
  "result": {
@@ -329,7 +334,7 @@
     "heis": "0f3233f6b5e8b3a3",
     "history": "32d94afa479f4cca",
     "universe": "a70555855275c068",
-    "screens": "4ccadfbf93c9b166"
+    "screens": "85244244a86925b8"
    }
   ]
  }

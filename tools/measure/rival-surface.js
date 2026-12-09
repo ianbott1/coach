@@ -105,7 +105,7 @@ function cards(h){
   return out;
 }
 
-const fail=[], lines=[];
+const fail=[], lines=[], TOT={fix:0,prior:0,attrib:0,revCase:0,revSaid:0,moved:0,movedOK:0};
 for(const [f,team,lg,dflt] of ROWS){
   const seasons=OVER||dflt;
   const A=load({file:path.join(DIST,f),
@@ -193,7 +193,10 @@ for(const [f,team,lg,dflt] of ROWS){
     playedNow(A,team).forEach(g=>{ const o=g.home===team?g.away:g.home,
       r=past[o]=past[o]||{w:0,l:0,d:0,last:null}; r[resOf(g,team)]++; r.last=g });
     if(y<seasons){ A.openOffseason(); const O=A.S.off;
-      if(O&&O.act&&O.act.userOpen)O.move=(O.jobs&&O.jobs[0])||A.S.myTeam; A.commitOffseason() }
+      if(O&&O.act&&O.act.userOpen)O.move=(O.jobs&&O.jobs[0])||A.S.myTeam; A.commitOffseason();
+      /* the series is club against club, so a coach who changed jobs would have the walk reading
+         one club's rivalries and tallying another's */
+      if(A.S.myTeam!==team)fail.push(`${lg}: the coach moved to ${A.S.myTeam} after season ${y}, so the tally and the card are about different clubs`) }
   }
   lines.push(`${lg.padEnd(5)} ${team.padEnd(16)} rivalry rule: ${(divOK?'named, else the division':'named only (the division is the league)').padEnd(38)} seasons ${C.seasons}, hub read at ${C.read} of ${C.steps} steps`);
   lines.push(`      cards ${C.fix}  prior ${C.prior}  ->  attributed record ${C.attrib}`);
@@ -211,9 +214,13 @@ for(const [f,team,lg,dflt] of ROWS){
   if(C.revCase&&C.revSaid<C.revCase)fail.push(`${lg}: ${C.revCase-C.revSaid} of ${C.revCase} revenge cases are not said on the card`);
   if(!C.moved)fail.push(`${lg}: the figure never moved between two cards, the moved column judged nothing`);
   if(C.moved&&C.movedOK<C.moved)fail.push(`${lg}: ${C.moved-C.movedOK} of ${C.moved} moves are not the results the walk saw`);
+  Object.keys(TOT).forEach(k=>TOT[k]+=C[k]);
   if(process.env.DUMP)require('fs').appendFileSync(process.env.DUMP,
     dump.map(x=>JSON.stringify(x)).join('\n')+'\n');
 }
 lines.forEach(x=>console.log(x));
+console.log(`\nall seven: ${TOT.attrib} of ${TOT.prior} rival cards with a meeting behind them carry their record `+
+  `(${TOT.fix} rival cards drawn), ${TOT.revSaid} of ${TOT.revCase} revenge cases said, `+
+  `${TOT.movedOK} of ${TOT.moved} figure moves are the results the walk saw`);
 if(fail.length){ console.log('\nFAIL'); fail.forEach(x=>console.log('  '+x)); process.exit(1) }
 console.log('\nMATCH: every rival card carries its record and every revenge case says so');

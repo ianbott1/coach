@@ -15,7 +15,11 @@
    in: college basketball's card read "4-2 in the series" with the clubs at 5-2 including the game
    just played, and soccer's read "0-2-1" at 1-2-1 (tools/measure/rival-surface.js on e61fdbc). And
    it was drawn only where the sport names its rivalries, so pro football, pro basketball, hockey
-   and baseball had no rivalry record on the card at all. */
+   and baseball had no rivalry record on the card at all.
+
+   The record is the career's own: U.series starts empty when a career does, so it counts the
+   meetings this coach's world has played and not a century of them. Hence "your first meeting" and
+   not "the first meeting", which read as a plain falsehood on Alabama against Auburn. */
 
 /* A division is a rivalry only where the club also plays outside it. In soccer every league fixture
    is a division fixture, so there the division is the league and not a rivalry, and only the named
@@ -97,8 +101,12 @@ function rivalrySeriesHTML(opp){
   const R=rivalryOf(my,opp);
   if(!R)return rivalryPlainHTML(opp);
   const r=rivalryRecord(my,opp), bits=[];
-  if(!r.n)bits.push("the first meeting");
-  else bits.push(`${r.w>r.l?"you lead":r.w<r.l?"you trail":"level"} <b>${r.w}-${r.l}</b> in the series${r.d?`, ${r.d} drawn`:""}`);
+  /* "head-to-head" and not "in the series": baseball and the other best-of-N sports draw serLine
+     directly above this ("Game 2 of 3 on the road . you trail 1-0"), and two lead-or-trail figures
+     stacked, counted over different things and written in opposite orders, is worse than either
+     line alone. Measured: 132 of 132 of baseball's rival cards carry a serLine above this one. */
+  if(!r.n)bits.push("your first meeting");
+  else bits.push(`head-to-head: ${r.w>r.l?"you lead":r.w<r.l?"you trail":"level"} <b>${r.w}-${r.l}</b>${r.d?`, ${r.d} drawn`:""}`);
   if(r.streak)bits.push(r.streak.mine?`you've won ${r.streak.n} straight`:`they've won ${r.streak.n} straight`);
   if(r.last){
     const sc=`${r.last.mine}-${r.last.theirs}`, when=rivalryWhen(r.last);

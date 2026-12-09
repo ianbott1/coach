@@ -1421,9 +1421,11 @@ unreachable from any live build, so nothing a tester is playing moved.
     reads the hub's own next-up card at every regular-season step, and counts rival cards against the ones whose
     card attributes a head-to-head figure to the rivalry. The figure it expects is its own tally of the games the
     walk watched, never one read back out of `U.series` or `h2hWith`, so a wrong record fails and not only a missing
-    one. **Rival cards with a meeting behind them, carrying their record: 14 of 285 before, 285 of 285 after**
+    one. **Rival cards with a meeting behind them, carrying their record: 14 of 287 before, 287 of 287 after**
     (cfb 5 of 5 to 5 of 5, nfl 0 of 9 to 9, ncaab 5 of 7 to 7, nba 0 of 30 to 30, nhl 0 of 109 to 109, epl 2 of 5
     to 5, mlb 2 of 122 to 122). **Revenge cases said on the card: 0 of 147 before, 147 of 147 after.** The probe
+    prints those totals itself now, because the first version of this entry summed the per-sport column by hand and
+    got 285. The probe
     fails rather than reporting zero where a sport never reaches a rival fixture, a fixture with a meeting behind
     it, or a revenge case, which is why college football and college basketball walk six seasons: they meet their
     rival once a year, so two seasons leave the revenge column judging nothing.
@@ -1440,14 +1442,35 @@ unreachable from any live build, so nothing a tester is playing moved.
     the season being played. College basketball's card read "4-2 in the series" with the clubs at 5-2 including the
     game just played, and soccer's read "0-2-1" at 1-2-1. Measured as a figure that fails to move: on the published
     build **4 of college basketball's 6 moves between successive cards are not the results the walk saw** ("walk
-    moved +1W +0L, card moved from 2-0 to 2-0"), against **184 of 184 correct on the new build** in all seven. This
-    is the second instance this round of a line about history computed from a window that excludes the game just
-    played; the trade deadline work hit the same shape in `tdReminder()`.
+    moved +1W +0L, card moved from 2-0 to 2-0"), against **184 of 184 correct on the new build** in all seven. The
+    trade deadline session reports hitting the same shape in `tdReminder()` the same night, which is its measurement
+    and not mine.
+  - **The wording was read off a real screen, and that changed it twice.** The probe checks figures by regex and a
+    regex cannot tell you a line reads badly. Printing the stripped card for a rival fixture in each of the seven
+    found two faults no count would have. First, baseball and the other best-of-N sports draw `serLine` directly
+    above this line, and the first build stacked two lead-or-trail figures counted over different things and
+    written in opposite orders: "Game 2 of 3 on the road . you trail 1-0" above "AL West rivals . you trail 0-1 in
+    the series". **132 of 132 of baseball's rival cards carry a serLine above this one**, so it was not an edge
+    case; the line now reads "head-to-head: you trail 0-1", which says what it is counting. Second, "the first
+    meeting" on Alabama against Auburn is a plain falsehood: the record is the career's own, since `U.series` starts
+    empty when a career does, so it reads "your first meeting".
   - **The non-rival card is untouched, counted rather than claimed.** `tools/measure/rival-cards-diff.js` (new)
     compares every card both builds drew, keyed by sport, season, step and opponent: **0 of 996 non-rival cards
     moved**, 324 of 324 rival cards moved, no card changed which side of the rivalry rule it is on, and no key is
     present in one walk and not the other, so the comparison is card for card. The wording for a non-rival fixture
     is the old `h2hWith` line verbatim, which is why that column is zero.
+  - **Nothing outside the next-up card moved, and the flattened diff tried to say otherwise.** `SCREENS=` dumps of
+    the fast walk on both builds, one directory per league: **10 changed lines across all seven, 0 residue** once
+    each changed line is matched against the line it replaces (`tools/measure/screens-residue.py`, new). The first
+    pass of that filter reported hockey losing the opposing coach's line, which was false: a flattened dump puts the
+    new rivalry line in front of what the next line already said, so the pair reads as a deletion. The check now
+    strips the longest common prefix and suffix of each changed pair and requires the remainders to be exactly the
+    line replaced, and it treats a pure insertion as one, which is what college football and pro football show
+    because their card drew no series line at all for a first meeting.
+  - **The one existing test that reads this markup fails identically on both builds.** `test/migrate.js` normalises
+    the old head-to-head line away as an intentional difference, so it was the obvious candidate to break: run on
+    both builds it reports **MISMATCH 60 of 2253 on each, and the two logs are byte-identical**, so the change adds
+    no failure there. Nothing else in `test/` or `tools/` matches the markup that was removed.
   - **Goldens, field by field, display only.** Before the change all seven fast records agreed with their full
     record's first season field for field, so no stale record is attributed here. After: fast, `screens` differs and
     nothing else in cfb, nfl, nhl, epl and mlb, with ncaab and nba MATCHing; full, `screens` differs and nothing
@@ -1459,6 +1482,17 @@ unreachable from any live build, so nothing a tester is playing moved.
     them in your games", while the same dump has 23 mentions of North Carolina elsewhere). So college basketball's
     cover is the probe, 7 of 7 cards over six seasons, not its golden. Pro basketball's fast golden MATCHes and its
     full golden moves two seasons, for the same reason at a different walk length.
+    **Worth promoting to the trap list in CLAUDE.md, Ian's call:** a golden MATCH is not evidence about a surface
+    until someone has grepped the walk's `SCREENS=` dump for that surface's own words. Two independent cases the
+    same night, found by two sessions: this one, and the trade deadline work, where a dump of pro football's whole
+    fast walk had zero occurrences of "trade" or "deadline" while all seven goldens MATCHed.
+  - **Two limits of the measurement, said rather than left implied.** The probe reads the card only while
+    `SEA.phase==="week"`, and no walk in any of the seven ever drew a rival next-up card outside the regular season
+    (0 of 324), so the `SEA.postGamesFor` branch of `rivalryMeetings` has never run under measurement; it is there
+    so a postseason meeting of the season in progress would count, and that path is unproved. And the series is club
+    against club, so a coach who changes jobs sees "you lead" and "they beat you" about games played before he
+    arrived. The probe now FAILS if the career's coach moves clubs mid-walk, so that case cannot be measured by
+    accident; none of the seven walks moved.
   - Open, and deliberately not built: the schedule row still carries only the rivalry's name, and only where the
     sport names one, so a division rival's row says nothing. There is no hook in `scheduleHTML` for it and the file
     was another session's this round. "They knocked you out last year" is also not built; the revenge line covers
