@@ -16,6 +16,23 @@
    pool share its names by their weights). Real players' names the pools can draw are kept out (real: the best-known ones, Nov 29 2026). With common English
    names some men will share a name with a real lower-league player, as in any invented pyramid; the list can't hold them all. */
 Object.assign(NAT_POOLS,{
+  /* round 145: the real European field needs Turkish and Ukrainian names, which no pool had. Without them
+     Fenerbahce, Galatasaray, Shakhtar and Sabah would be squadded from the wrong countries entirely. */
+  tr:{f:["Mehmet","Mustafa","Ahmet","Ali","Huseyin","Hasan","Ibrahim","Osman","Yusuf","Murat","Omer","Ramazan",
+      "Halil","Suleyman","Abdullah","Fatih","Emre","Burak","Serkan","Kerem","Cem","Can","Deniz","Baris","Okan",
+      "Volkan","Arda","Caglar","Kaan","Taylan","Umut","Yunus","Berkay","Enes","Tolga","Hakan","Selcuk","Gokhan",
+      "Caner","Oguzhan"],
+    l:["Yilmaz","Kaya","Demir","Sahin","Celik","Yildiz","Yildirim","Ozturk","Aydin","Ozdemir","Arslan","Dogan",
+      "Kilic","Aslan","Cetin","Kara","Koc","Kurt","Ozkan","Simsek","Polat","Korkmaz","Cakir","Erdogan","Gunes",
+      "Bulut","Keskin","Avci","Turk","Tekin","Ates","Sezer","Gul","Acar","Bozkurt","Unal","Sen","Toprak","Yavuz",
+      "Baran"]},
+  ua:{f:["Oleksandr","Andriy","Serhiy","Dmytro","Vitaliy","Mykola","Ivan","Yuriy","Volodymyr","Oleh","Ruslan",
+      "Taras","Bohdan","Artem","Maksym","Denys","Yevhen","Roman","Vadym","Pavlo","Ihor","Viktor","Anatoliy",
+      "Stanislav","Valeriy","Kostyantyn","Mykhailo","Petro","Vasyl","Danylo"],
+    l:["Shevchenko","Kovalenko","Bondarenko","Tkachenko","Kravchenko","Oliynyk","Shevchuk","Koval","Polishchuk",
+      "Bondar","Tkachuk","Marchenko","Moroz","Lysenko","Rudenko","Savchenko","Petrenko","Melnyk","Kostenko",
+      "Pavlenko","Yaremchuk","Zinchenko","Sydorchuk","Stepanenko","Hutsulyak","Kharatin","Zubkov","Mykhaylichenko",
+      "Bezborodko","Chaikovskyi"]},
   en:{f:["Jack","Harry","Oliver","George","Charlie","James","Thomas","William","Joe","Sam","Ben","Tom","Josh","Daniel","Callum","Ryan","Lewis","Matthew","Luke","Adam",
       "Jake","Connor","Liam","Alfie","Archie","Freddie","Max","Kieran","Jordan","Tyler","Nathan","Ethan","Owen","Reece","Bradley","Jamie","Ashley","Lee","Craig","Scott",
       "Dominic","Elliot","Kyle","Dean","Mason","Louie","Theo","Toby","Isaac","Jacob","Zak","Kai","Ollie","Rhys","Aaron","Marcus","Jamal","Tyrese","Kane","Ellis"],
@@ -46,7 +63,11 @@ Object.assign(NAT_POOLS,{
 LEAGUE.nat={v:30,
   pools:{ENG:["en"],SCO:["sco"],WAL:["wal"],IRL:["ie"],NIR:["ie"],FRA:["fr2"],ESP:["es"],ARG:["es"],BRA:["pt"],POR:["pt"],NED:["nl"],
     GER:["de"],AUT:["de"],SUI:["de","fr2"],DEN:["da"],NOR:["no"],SWE:["sv"],ITA:["it"],NGA:["ng"],GHA:["ng"],SEN:["fa"],CIV:["fa"],CMR:["fa"],COD:["fa"],MLI:["fa"],
-    SRB:["sr"],CRO:["sr"],USA:["us"],AUS:["au2"],NZL:["au2"]},
+    SRB:["sr"],CRO:["sr"],USA:["us"],AUS:["au2"],NZL:["au2"],
+    /* round 145, for the real European field: Greek had a pool and no country pointing at it; Belgium splits
+       Flemish and French the way the country does; Azerbaijan has no pool of its own and Turkish is the closest
+       the game has, which is an approximation and is written down as one. */
+    GRE:["el"],BEL:["nl","nl","fr2"],TUR:["tr"],AZE:["tr"],UKR:["ua"]},
   /* by tier (weights a hundred): see above */
   tiers:{
     PL:[["ENG",36],["SCO",2],["WAL",2],["IRL",2],["FRA",7],["ESP",6],["BRA",6],["POR",5],["NED",7],["ARG",4],["GER",3],["DEN",3],["NOR",2],["SWE",2],["ITA",2],["NGA",2],["SEN",2],["GHA",1],["CIV",1],["CMR",1],["SRB",1],["CRO",1],["USA",1],["AUS",1]],

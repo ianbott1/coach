@@ -139,8 +139,14 @@ function natIdx(){ if(NAT_IDX)return NAT_IDX; NAT_IDX={f:{},l:{}};
   return NAT_IDX }
 /* a man's country, from his name (null where the league has no mix) */
 function natOf(n){ if(typeof LEAGUE==="undefined"||!LEAGUE.nat||!n)return null; const sp=n.indexOf(" "); if(sp<0)return null;
+  /* round 145: `also` holds countries a league can NAME but does not draw from (soccer's European field).
+     Twice measured, twice wrong before this: putting them in LEAGUE.nat.mix changed English name GENERATION,
+     because natName falls back on mix; concatenating them here changed what existing men are LABELLED, because
+     this list is weighted and a longer list picks differently. So it is a last resort, read only for a man this
+     function could not name at all, which leaves every answer it already had untouched. */
   const I=natIdx(), F=I.f[n.slice(0,sp)], L=I.l[n.slice(sp+1)], mix=LEAGUE.nat.mix, h=strHash(n+"|c");
-  if(F&&L){ const both=[...F].filter(k=>L.has(k)); if(both.length){ const cs=mix.filter(x=>(natPoolsOf(x[0])||[]).some(k=>both.indexOf(k)>=0)); if(cs.length)return natPickW(cs,h) } }
+  if(F&&L){ const both=[...F].filter(k=>L.has(k)); if(both.length){ const cs=mix.filter(x=>(natPoolsOf(x[0])||[]).some(k=>both.indexOf(k)>=0)); if(cs.length)return natPickW(cs,h);
+    const al=(LEAGUE.nat.also||[]).filter(x=>(natPoolsOf(x[0])||[]).some(k=>both.indexOf(k)>=0)); if(al.length)return natPickW(al,h) } }
   if(LEAGUE.nat.home&&LEAGUE.nat.homeOld)return natPickW(LEAGUE.nat.home,h);   // round 116: a name from the game's own lists is a home name (basketball)
   return null }   // a name from before names by origin: no country shown (one guessed from the hash would contradict him)
 /* a new roster on names by origin: no surname twice (as distinctSurnames does for the old lists), a repeat given
