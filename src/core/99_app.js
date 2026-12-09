@@ -4116,7 +4116,7 @@ function simTargets(){
   out.push({k:"end",l:"To the end of the regular season",to:LEAGUE.weeks});
   return out;
 }
-const SIM_WHY={big:"A big game is next.",slide:"Three defeats in a row: worth a look.",hurt:"One of your players is hurt.",decide:"Something needs a decision.",star:"One of your two best players is out for the season."};
+const SIM_WHY={big:"A big game is next.",slide:"Three defeats in a row: worth a look.",hurt:"One of your players is hurt.",decide:"Something needs a decision.",star:"One of your two best players is out for the season.",deadline:"The trade deadline is today: the market shuts after this."};
 /* round 94 (Grokbot: the sim lost an 80-rated star for the season without stopping): whatever the stop settings, a sim
    ahead stops when one of your two best players is hurt for the rest of the regular season */
 function starsOutForSeason(t){ const R=SEA.roster&&SEA.roster[t]; if(!R)return []; const left=LEAGUE.weeks-SEA.step;
@@ -4140,6 +4140,13 @@ function simRun(to){
   while(SEA.phase==="week"&&SEA.step<to){
     // before your game: is it one you'd want to play yourself?
     if(SEA.step>from&&stops.big&&(weekWeight(SEA.step)>=3||myGamesIn(SEA.step).some(g=>g.cup||g.title))){why="big";break}
+    /* round 144: the trade deadline is a day, not a line of text. Every sim in every sport ran straight past
+       it (Grokbot, Instinct), so the one afternoon a season when the market is open and shutting went by
+       unseen. Unconditional, like the star-out stop above: it comes once a season and cannot be had back.
+       The day itself was already furnished: tdReminder() writes the "last week to make a deal" card and
+       tdIncoming()/tdOfferCard() put an offer in front of you through the closing window. Only the stop was
+       missing. tdLastOpen() already knew which step that is; guard on LEAGUE.trade, which both colleges lack. */
+    if(SEA.step>from&&LEAGUE.trade&&typeof tdLastOpen==="function"&&SEA.step===tdLastOpen()){why="deadline";break}
     const h0=hurtCount(my), st0=streakOf(my), so0=starsOutForSeason(my); if(SEA.step===from)newDecision(my);   // what's on screen now isn't news
     { const ap=ENGINE_V>=12?"auto":"balanced"; S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap }   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
     SEA.userTeam=my; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;
