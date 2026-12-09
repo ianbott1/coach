@@ -1546,7 +1546,27 @@ unreachable from any live build, so nothing a tester is playing moved.
     this round kept proving: a golden verdict is evidence about a surface only once someone has grepped the
     walk's own `SCREENS` dump for that surface's own words. A MISMATCH needs that grep every bit as much as a
     MATCH does, which is the half of the rule the first piece's note got wrong by naming only MATCH.
-  - **One shape, five times in this round: a check that is green because it is empty.** Worth promoting to
+  - **The worst instance of the lot, and it is mine: a check written to catch a fault, reporting success while
+    that fault was live.** The thread must not show a part season as a whole one, so it drops the oldest year once
+    the window is full. The first test for "the window is full" was `games.length>=25`, which is wrong because the
+    shift fires only PAST 25. I replaced it with what looked exact, summing the all-time wins map, except that
+    `series()` returns `w` and `l` as NUMBERS derived from that map rather than the map itself, so
+    `Object.keys` over them was empty, `allTime` was always 0, and clipping was **disabled entirely**. The
+    replacement was greener than the off-by-one it replaced. Counting never saw it: the probe reported 44 of 44
+    threads and MATCH. What saw it was printing one block row per sport and doing the arithmetic by eye -
+    baseball read `2026 4-8 . 2027 6-7 . 2028 4-9` under an aggregate of `14-25`, and the years sum to 14-24, one
+    meeting short with no "earlier meetings not kept" line. Fixed by summing the derived counts, and the probe
+    now asserts the invariant that would have caught it: where nothing was dropped, the per-year tallies MUST sum
+    to the aggregate printed beside them.
+  - **A removal I made and reported as a fix.** Filtering the block by `rivalryOf` was meant to cut soccer's
+    noise, and it did: 38 rows to 2. But only **16 of soccer's 164 clubs have a named derby**, so for the other
+    148 the block disappeared outright - Aston Villa went from 19 head-to-head rows to nothing. Those records
+    were not noise and nobody asked to lose them. Every banked pair keeps its row now, with rivalries sorted
+    first and carrying the label and the history, so the change adds and removes nothing. **Open question for
+    Ian, which is scope and not a fault:** a soccer club still lists every club in its division, 19 rows, because
+    every league fixture is a division fixture. If that list should be shorter, that is a decision about the
+    screen rather than about rivalries.
+  - **One shape, five more times in this round: a check that is green because it is empty.** Worth promoting to
     CLAUDE.md's trap list as a single note rather than five scattered ones (Ian's call; I have not edited that
     file). "A baseline that cannot fail is not a check" is the soccer session's phrasing and it is the same fault
     as a test group that judges nothing. The five, two of them mine:

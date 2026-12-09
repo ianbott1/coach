@@ -19,8 +19,8 @@ const ROWS=[['football-coach.html','Alabama','cfb',4],['football-coach-pro.html'
 const ONLY=process.env.ONLY?process.env.ONLY.split(','):null;
 const strip=h=>h.replace(/<[^>]*>/g,' ').replace(/&middot;/g,'.').replace(/&ndash;|&hellip;/g,'-')
   .replace(/&amp;/g,'&').replace(/\s+/g,' ').trim();
-let fail=[], T={rowsExp:0,rowsGot:0,blk:0,blkAgree:0,blkDis:0,thread:0,clip:0,ctrl:0,ctrlMark:0,cup:0};
-const misses=[], diss=[];
+let fail=[], T={rowsExp:0,rowsGot:0,blk:0,blkAgree:0,blkDis:0,thread:0,clip:0,ctrl:0,ctrlMark:0,cup:0,arithOK:0,arithBad:0};
+const misses=[], diss=[], ariths=[];
 const out=[];
 for(const [f,team,lg,yrs] of ROWS){
   if(ONLY&&ONLY.indexOf(lg)<0)continue;
@@ -40,7 +40,7 @@ for(const [f,team,lg,yrs] of ROWS){
   const inOf=(a,b)=>((A.LEAGUE.rivals.of||{})[a]||[]).some(x=>x.o===b);
   const isRival=(a,b)=>named(a,b)||(playsOut(a)&&inOf(a,b));
   const anyNamed=A.NAMES.some(o=>o!==team&&named(team,o));
-  let L={rowsExp:0,rowsGot:0,blk:0,blkAgree:0,blkDis:0,thread:0,clip:0,ctrl:0,ctrlMark:0,sawBlock:0,cup:0,miss:[],dis:[]};
+  let L={rowsExp:0,rowsGot:0,blk:0,blkAgree:0,blkDis:0,thread:0,clip:0,ctrl:0,ctrlMark:0,sawBlock:0,cup:0,arithOK:0,arithBad:0,miss:[],dis:[],arith:[]};
   const reset=()=>{ A.gameSel=null;A.playerSel=null;A.tacticsOpen=null;A.flash=null;A.reveal=null;A.dynTeam=null };
   for(let y=0;y<yrs;y++){
     let g=0;
@@ -99,13 +99,26 @@ for(const [f,team,lg,yrs] of ROWS){
         if(!opp)return;
         L.blk++;
         if(/class="rivthread"/.test(r))L.thread++;
-        if(/rivclip/.test(r))L.clip++;
+        const clip=/rivclip/.test(r);
+        if(clip)L.clip++;
+        /* The arithmetic that catches a thread quietly showing a part season as a whole one: where nothing was
+           dropped, the per-year tallies MUST sum to the aggregate beside them. Baseball summed to 14-24 under
+           an aggregate of 14-25 with no "not kept" line, which is how the broken clip test was found. */
+        const yrs=[...r.matchAll(/class="rivyr[^"]*">\s*\d+\s*<b>(\d+)-(\d+)(?:-(\d+))?<\/b>/g)];
+        const agg=(r.match(/class="fcfp[^"]*"[^>]*>(\d+)-(\d+)(?:-(\d+))?</)||[]).slice(1);
+        if(yrs.length&&agg[0]){
+          const sw=yrs.reduce((n,m)=>n+ +m[1],0), sl=yrs.reduce((n,m)=>n+ +m[2],0);
+          const ok=(sw===+agg[0]&&sl===+agg[1]);
+          if(clip){ if(sw<=+agg[0]&&sl<=+agg[1])L.arithOK++; else L.arithBad++ }
+          else if(ok)L.arithOK++;
+          else { L.arithBad++; if(L.arith.length<5)L.arith.push(`${lg} vs ${opp}: years sum ${sw}-${sl}, aggregate ${agg[0]}-${agg[1]}, no clip line`) }
+        }
       });
     }
     if(y<yrs-1){ A.openOffseason(); A.commitOffseason() }
   }
   Object.keys(L).forEach(k=>{ if(T[k]!==undefined&&typeof L[k]==='number')T[k]+=L[k] });
-  L.miss.forEach(x=>misses.push(x)); L.dis.forEach(x=>diss.push(x));
+  L.miss.forEach(x=>misses.push(x)); L.dis.forEach(x=>diss.push(x)); L.arith.forEach(x=>ariths.push(x));
   out.push(`${lg.padEnd(5)} schedule rows: ${String(L.rowsGot).padStart(3)} of ${String(L.rowsExp).padStart(3)} rival rows marked`
     +`  | block: ${String(L.blk).padStart(2)} rows, ${L.thread} with a thread, ${L.clip} clipped`
     +`  | figure agrees with the card: ${L.blkAgree}, disagrees: ${L.blkDis}`
@@ -120,13 +133,16 @@ for(const [f,team,lg,yrs] of ROWS){
 out.forEach(l=>console.log(l));
 console.log(`all: ${T.rowsGot} of ${T.rowsExp} rival schedule rows marked, ${T.blk} block rows `
   +`(${T.thread} threaded, ${T.clip} clipped), figure agrees ${T.blkAgree} disagrees ${T.blkDis}, `
-  +`named-rivalry control ${T.ctrlMark} of ${T.ctrl}`);
+  +`named-rivalry control ${T.ctrlMark} of ${T.ctrl}, thread arithmetic ${T.arithOK} ok / ${T.arithBad} bad`);
 if(T.blkDis)fail.push(`the block and the card disagree on ${T.blkDis} figures`);
+if(T.arithBad)fail.push(`${T.arithBad} threads do not sum to the aggregate beside them`);
+if(!T.arithOK)fail.push(`the thread arithmetic group judged nothing`);
 /* the trap this probe already fell into once: 0 agreements and 0 disagreements passed silently, because at
    season end there is no next-up card to read a figure off. The group must have run. */
 if(T.blkAgree+T.blkDis<7)fail.push(`the card-against-block group judged only ${T.blkAgree+T.blkDis} cases, so it proves nothing`);
 if(T.rowsExp&&T.rowsGot<T.rowsExp)fail.push(`${T.rowsExp-T.rowsGot} rival schedule rows carry no mark`);
 misses.slice(0,8).forEach(x=>console.log('  unmarked: '+x));
 diss.slice(0,8).forEach(x=>console.log('  disagree: '+x));
+ariths.slice(0,8).forEach(x=>console.log('  arithmetic: '+x));
 if(fail.length){ fail.forEach(x=>console.log('  FAIL '+x)); console.log('MISMATCH '+fail.length); process.exit(1) }
 console.log('MATCH: every rival schedule row is marked, every block figure matches the card');

@@ -162,7 +162,10 @@ function rivalryThread(my,opp){
      club and is NEVER shifted, while s.games is capped, so the all-time total exceeding the window's length
      is precisely the case where the oldest year is a part season. games.length>=25 was wrong: the shift
      fires only PAST 25, so a pair with exactly 25 meetings has lost nothing and keeps its oldest year. */
-  const allTime=(s&&s.w)?Object.keys(s.w).reduce((n,k)=>n+(s.w[k]||0),0):0;
+  /* series() returns w and l as NUMBERS derived from the never-shifted all-time map, not the map itself, so
+     Object.keys over them is empty and an earlier version of this line silently disabled clipping entirely.
+     Caught by reading the screen: baseball's thread summed to 14-24 under an aggregate of 14-25. */
+  const allTime=s?((s.w||0)+(s.l||0)+(s.d||0)):0;
   const full=!!(s&&s.games&&allTime>s.games.length), clipped=full&&order.length>1;
   const out=(clipped?order.slice(1):order).map(y=>by[y]);
   /* the season being played is not in the bank until endSeason, so it comes off the weeks the same way
@@ -193,20 +196,24 @@ function rivalryThreadHTML(my,opp){
    This page draws any club, not only the player's, so the second person is used only for the player's own. */
 function rivalryBlockHTML(t){
   if(typeof U==="undefined"||!U||!U.series||!LEAGUE.rivals.of||!LEAGUE.rivals.of[t])return "";
-  const mine=(typeof S!=="undefined"&&S)?S.myTeam===t:false;
   const rows=(LEAGUE.rivals.of[t]||[]).map(x=>{
-    const R=rivalryOf(t,x.o); if(!R)return null;
     const r=rivalryRecord(t,x.o); if(!r.n)return null;
-    return {o:x.o,R:R,r:r};
-  }).filter(Boolean).sort((a,b)=>b.r.n-a.r.n);
+    return {o:x.o, R:rivalryOf(t,x.o), r:r, n:x.n};
+  }).filter(Boolean);
   if(!rows.length)return "";
+  /* Every banked pair keeps its row. Filtering the list by rivalryOf removed the block outright from the
+     148 of soccer's 164 clubs that have no named derby, taking 19 head-to-head records each with it, which
+     is a removal nobody asked for rather than a tidy-up. So a rivalry is sorted first, labelled and given
+     its history, and every other pair keeps exactly the row it had. */
+  rows.sort((a,b)=>(b.R?1:0)-(a.R?1:0)||b.r.n-a.r.n);
+  const mine=(typeof S!=="undefined"&&S)?S.myTeam===t:false;
   return `<div class="grouphead">Rivalries</div>`+rows.map(x=>{
-    const note=[esc(x.R.label)];
+    const note=[esc(x.R?x.R.label:(x.n||""))].filter(Boolean);
     if(x.r.streak)note.push(`${esc(x.r.streak.mine?t:x.o)} has won ${x.r.streak.n} straight`);
-    return `<div class="frow">
+    return `<div class="frow${x.R?" rivrow":""}">
       <span class="dot" style="background:${teamColor(x.o)}"></span>
       <div class="fmain"><div class="fname">vs ${TL(x.o)}</div>
-      <div class="fnote">${note.join(" &middot; ")}</div>${rivalryThreadHTML(t,x.o)}</div>
+      <div class="fnote">${note.join(" &middot; ")}</div>${x.R?rivalryThreadHTML(t,x.o):""}</div>
       <span class="fcfp ${x.r.w>x.r.l?'up':x.r.w<x.r.l?'dn':''}" title="${mine?"Your":esc(t)+"'s"} record in ${
         x.r.n} meeting${x.r.n===1?"":"s"}">${x.r.w}-${x.r.l}${x.r.d?"-"+x.r.d:""}</span></div>`;
   }).join("");
