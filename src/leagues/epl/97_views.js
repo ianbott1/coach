@@ -123,7 +123,13 @@ function eplStakes(x){
 }
 LEAGUE.ui={
   rankingTab:"Table",
-  tableTab:"Table",                     // round 137: Table is soccer's word; core says Standings
+  tableTab:"Table",
+  /* round 145: Europe gets a tab of its own on the Table screen. The hook keeps core free of soccer-specific
+     code and keeps this out of nextUpHTML, which the rivalries work owns. `on` hides the tab in a career with
+     no European football, so an older save shows exactly what it showed before. */
+  extraTab:{ key:"euro", label:"Europe",
+    on:()=>!!(typeof SEA!=="undefined"&&SEA&&SEA.euro),
+    html:()=>euroView() },                     // round 137: Table is soccer's word; core says Standings
   rankingView:eplRankingView,
   projectedField(){return []},
   postseasonView(){return SEA.phase!=="week"?eplBracket():null},

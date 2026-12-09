@@ -3432,8 +3432,14 @@ function standingsView(){
   // round 69: the league's leaders sit beside the table
   // round 137 (Ian: "Table should be soccer's word only"): core said Table for every sport. The screen's own heading
   // has always said Standings; the sub-tab says it too now, and soccer sets tableTab:"Table" for itself.
-  h+=`<div class="subtabs">${[["table",(LEAGUE.ui&&LEAGUE.ui.tableTab)||"Standings"],["leaders","Leaders"]].map(([k,l])=>`<button class="subtab" data-sttab="${k}" aria-pressed="${standTab===k}">${esc(l)}</button>`).join("")}</div>`;
+  h+=`<div class="subtabs">${[["table",(LEAGUE.ui&&LEAGUE.ui.tableTab)||"Standings"],["leaders","Leaders"]].concat((LEAGUE.ui&&LEAGUE.ui.extraTab&&(!LEAGUE.ui.extraTab.on||LEAGUE.ui.extraTab.on()))?[[LEAGUE.ui.extraTab.key,LEAGUE.ui.extraTab.label]]:[]).map(([k,l])=>`<button class="subtab" data-sttab="${k}" aria-pressed="${standTab===k}">${esc(l)}</button>`).join("")}</div>`;
   if(standTab==="leaders")return h+leadersView();
+  /* a league's own extra tab (soccer's Europe): its html, not core's business. Falls back to the table if the
+     tab is no longer on offer, so a save left on it does not show a blank screen. */
+  if(LEAGUE.ui&&LEAGUE.ui.extraTab&&standTab===LEAGUE.ui.extraTab.key){
+    if(!LEAGUE.ui.extraTab.on||LEAGUE.ui.extraTab.on())return h+LEAGUE.ui.extraTab.html();
+    standTab="table";
+  }
   const mine=CONF[S.myTeam];
   let order=LEAGUE.conf.order.filter(c=>c===mine).concat(LEAGUE.conf.order.filter(c=>c!==mine));
   if(LEAGUE.groupFilter){ const g0=grpNow()==="CUP"?mine:grpNow(); h+=grpTabsHTML(false); if(g0!=="ALL")order=[g0] }

@@ -55,10 +55,25 @@ The matches are PLAYED (round 145, on Europe's own dice)
   total, since 1.37m + 1.14/m rises either side of m=1 (1.59 home goals). Normalising the pair fixed both.
 - Engine control: engine 45 MATCH, engine 46 `universe` alone, so no career in progress gains European football.
 
+The surface is DONE (round 145)
+- A Europe tab on the Table screen, behind `LEAGUE.ui.extraTab` so core carries no soccer-specific code and
+  `nextUpHTML` (the rivalries session's region) is untouched. `on()` hides it in a career with no European
+  football, which is why engine 45 still MATCHes.
+- It opens with where your club stands ("Arsenal are 23rd on 8 points from 8 games"), then the 36-club table
+  with the top eight marked through and nine to twenty-four in the play-off places, then the latest matchday.
+- Continental clubs render as PLAIN TEXT, never `TL()`: a team link to a club with no team page is a dead end.
+  The probe checks all 31. It borrows none of the FA Cup's round names, checked against the real names.
+- What the golden covers, exactly: the walk renders the Table screen twice and so sees the tab's EXISTENCE (the
+  word "Europe" in the subtab bar, which is what moved soccer's `screens` on engine 46). It never opens the
+  tab, so the table's CONTENTS are covered only by tools/measure/euro-screen.js.
+- A trap worth remembering: the SCREENS dump is HTML-STRIPPED TEXT. Grepping it for `data-sttab="euro"` or
+  `>Europe<` finds nothing and looks like proof the surface is invisible. Grep for the words a player reads.
+  Also, SCREENS must be a DIRECTORY, not a file, or the run crashes and prints nothing at all.
+
 Left on this feature
-- THE SURFACE. The matches are played and nobody can see them: no screen, no table view, no result card. Core
-  reads `LEAGUE.cup` as singular, so a European result would print FA Cup round names unless given its own. Put
-  the European line behind a league hook: `nextUpHTML` belongs to the rivalries session.
+- No knockout round: the league phase ends at a table with no final. The real phase ends 27 January, about
+  step 28, and the nights run to step 40, so the calendar needs checking before a knockout could be added.
+- The user's own European night has no next-up line, since `nextUpHTML` belongs to the rivalries work.
 - Continental clubs are absent from the style table (`93_attrs.js`), right while they are only opponents and
   wrong once they play.
 - "In Europe" is read as the Champions League only, so real Europa and Conference League clubs get nothing in

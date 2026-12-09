@@ -16,6 +16,9 @@
    old careers never change. Engine-gated at 46 as well, since the extra matches will run `talent.advance`. */
 
 const EURO_V=46;
+const EURO_NAME="Europe";   // the competition's own name on its own tab
+/* "3rd", not "3th": no ordinal helper exists anywhere in the game, so this file carries its own. */
+const euroOrd=n=>(n%100>=11&&n%100<=13)?"th":(n%10===1?"st":n%10===2?"nd":n%10===3?"rd":"th");
 /* set only while a continental squad is being drawn; 21_natmix's mixAt honours it and nothing else reads it */
 let EURO_MIX=null;
 const euroOn=()=>(typeof ENGINE_V!=="number"||ENGINE_V>=EURO_V);
@@ -296,9 +299,68 @@ const _euroAfter=LEAGUE.afterWeek;
 LEAGUE.afterWeek=function(sea,w){ if(_euroAfter)_euroAfter.call(this,sea,w);
   try{ euroNight(sea,w) }catch(e){} };
 
+
+/* ---- The surface -------------------------------------------------------------------------------------------
+   A tab of its own on the Table screen, behind LEAGUE.ui.extraTab so core carries no soccer-specific code, and
+   so this touches nothing in nextUpHTML, which the rivalries work owns.
+   Continental clubs are rendered as PLAIN TEXT, never through TL(): that makes a team link, and a link to a club
+   with no team page would be a dead end. Their dot takes a neutral colour for the same reason, since teamColor
+   reads a map keyed on NAMES. */
+function euroZone(i){ return i<8?"q":(i<24?"p":"") }   // the real format: top eight through, nine to twenty-four play off
+function euroRow(r,i,mine){
+  const own=NAMES.indexOf(r.team)>=0;
+  const nm=own?TL(r.team):esc(r.team);
+  const col=own?teamColor(r.team):"var(--line,#444)";
+  const gd=r.gf-r.ga, z=euroZone(i);
+  return `<div class="srow${mine?" mine":""}${z?" zone-"+z:""}">`
+    +`<span class="spos${i<8?" qual":""}">${i+1}</span>`
+    +`<span class="dot" style="background:${col}"></span>`
+    +`<span class="steam">${nm}${own?"":` <span class="sconf">${esc(euroNation(r.team)||"")}</span>`}</span>`
+    +`<span class="sall">${r.w}-${r.d}-${r.l}</span>`
+    +`<span class="sx">${r.gf}:${r.ga}</span>`
+    +`<span class="sx">${gd>0?"+":""}${gd}</span>`
+    +`<span class="sx"><b>${r.pts}</b></span></div>`;
+}
+function euroView(){
+  const E=SEA&&SEA.euro;
+  if(!E)return `<div class="cbox"><div class="chead">Europe</div><div class="note">No European football this season.</div></div>`;
+  const T=euroTable(SEA), my=S.myTeam, mine=T.findIndex(r=>r.team===my);
+  const played=E.res.length, left=E.fix.length-played;
+  let h=`<div class="dateline"><h2>${esc(EURO_NAME)}</h2><span>${played} of ${E.fix.length} played</span></div>`;
+  /* where the user's own club stands, said in words, since that is the question they open this tab to ask */
+  if(mine>=0){ const r=T[mine], need=euroZone(mine);
+    h+=`<div class="note">${TL(my)} are ${mine+1}${euroOrd(mine+1)} on ${r.pts} point${r.pts===1?"":"s"}`
+      +(r.pl?` from ${r.pl} game${r.pl===1?"":"s"}`:"")
+      +(left?`, ${need==="q"?"inside the eight that go straight through":need==="p"?"in the play-off places":"outside the places"}.`:`.`)
+      +`</div>`;
+  } else if(E.english&&E.english.length){
+    h+=`<div class="note">England sent ${E.english.map(t=>TL(t)).join(", ")}. You are not in it this season.</div>`;
+  }
+  h+=`<div class="cbox"><div class="chead">The league phase</div>`
+    +`<div class="srow shead"><span class="spos">#</span><span class="dot" style="opacity:0"></span>`
+    +`<span class="steam">Club</span><span class="sall">W-D-L</span><span class="sx">Goals</span>`
+    +`<span class="sx">GD</span><span class="sx">Pts</span></div>`;
+  T.forEach((r,i)=>{ h+=euroRow(r,i,r.team===my) });
+  h+=`</div>`;
+  /* the latest night's results, which is the other thing they came for */
+  const nights=Object.keys(E.done).map(Number).sort((a,b)=>a-b);
+  const last=nights.length?nights[nights.length-1]:null;
+  if(last!=null){
+    const rs=E.res.filter(r=>r.night===last);
+    h+=`<div class="cbox"><div class="chead">Matchday ${nights.length}${(LEAGUE.dates||[])[last]?", "+esc(LEAGUE.dates[last]):""}</div>`;
+    rs.forEach(r=>{ const own=r.home===my||r.away===my;
+      h+=`<div class="srow${own?" mine":""}"><span class="steam">`
+        +`${NAMES.indexOf(r.home)>=0?TL(r.home):esc(r.home)} <b>${r.hp}-${r.ap}</b> `
+        +`${NAMES.indexOf(r.away)>=0?TL(r.away):esc(r.away)}</span></div>`;
+    });
+    h+=`</div>`;
+  }
+  return h;
+}
+
 /* soccer-only, and a hook of its own rather than widening LEAGUE.cup: core reads LEAGUE.cup as a single thing
    (pro basketball reads it too, and `LEAGUE.cup.rounds[g.round+1]` would print FA Cup round names over a
    European result). */
 LEAGUE.euro={ v:EURO_V, on:euroOn, field:EURO_FIELD, names:EURO_NAMES, is:euroIs,
   nation:euroNation, strength:euroStrength, build:euroBuild,
-  matches:EURO_MATCHES, size:EURO_SIZE, english:euroEnglish, bank:euroBank, start:euroStart, night:euroNight, table:euroTable, score:euroScore, nights:euroNights, draw:euroDraw };
+  matches:EURO_MATCHES, size:EURO_SIZE, english:euroEnglish, bank:euroBank, start:euroStart, night:euroNight, table:euroTable, score:euroScore, view:euroView, zone:euroZone, nights:euroNights, draw:euroDraw };
