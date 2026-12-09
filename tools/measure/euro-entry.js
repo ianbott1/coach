@@ -83,5 +83,18 @@ const bank2=ev(`(()=>{ const n=LEAGUE.euro.bank(U,SEA), q=(U.euroQual||[]);
   return n+" | "+q.join(", ")+" | positions "+q.map(t=>LEAGUE.position(t)).join(",") })()`);
 console.log(`  -- banked on a played season: ${bank2}`);
 ok(/positions 1,2,3,4,5$/.test(bank2), `and the bank takes the top five BY POSITION, not alphabetically`);
+
+/* The HOOK, not the function. Everything above called LEAGUE.euro.bank directly; the hook that is supposed to
+   call it at season end sits inside a silent try/catch in 99_app.js, so a throw there would leave the feature
+   looking perfect in this probe and dead in the game. Roll the season over the walk's own way and read U. */
+ev('U.euroQual=null');
+api.openOffseason(); api.commitOffseason();
+const after=ev('(()=>{ const q=U.euroQual||null; return (q?q.length+" | "+q.join(", "):"MISSING")+" | year "+U.year })()');
+ok(!/^MISSING/.test(after), `the season-end hook really runs and banks five: ${after}`);
+const yr2=ev('U.year');
+const five2=ev('(LEAGUE.euro.english(U,SEA)||[]).join(", ")');
+const real2=["Arsenal","Aston Villa","Liverpool","Manchester City","Manchester United"].join(", ");
+ok(five2!==real2, `and season ${yr2} now sends who finished top, not the written-down five: ${five2}`);
+ok(five2.split(", ").length===5, `five of them (${five2.split(", ").length})`);
 console.log(bad?`MISMATCH ${bad} check(s) failed`:'MATCH all checks');
 process.exit(bad?1:0);

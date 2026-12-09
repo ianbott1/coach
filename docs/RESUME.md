@@ -30,6 +30,18 @@ Four bugs this round, each found by a control and NOT by the feature probe
 4. A probe that passed vacuously: the bank's ordering check passed on an alphabetical list, because at career
    start `LEAGUE.position` is 0 for every club. Only playing the season out with `doAdvance` showed it.
 
+The design fork for playing the matches, priced by `tools/measure/euro-spike.js`
+Routing a European game through the engine's own `_resolve` needs 31 clubs that are deliberately NOT in NAMES to
+carry per-club state. Found in order, each by the throw it caused: `talent.inj`, `talent.slope`, `hfa`,
+`staffAdj`, `confrec`, `rec`. With those six seeded the match plays, and the next throw moves downstream into the
+people system. So the cost is every subsystem keyed on NAMES, each of which then feeds screens, stories and the
+ledger: the same invariant whose violation caused the `styleTable` bug.
+RECOMMENDED and being built: settle European matches on Europe's own dice, outside `_resolve`. Near-zero blast
+radius on the English game. It costs goalscorers and injuries in European games, which is a real reduction in
+ambition and is written down here as one, and it can be upgraded later for the user's own games alone.
+Also found: `80_season.js:20` logs goals as `NAMES.indexOf(opponent)`, which is -1 for a continental club, so the
+goal log could not describe a European game even if the match were played through the engine.
+
 Left on this feature
 - The matches are drawn but NOT played: no result, no standing of its own, no card. Core reads `LEAGUE.cup` as
   singular, so a European result would print FA Cup round names unless given its own.
