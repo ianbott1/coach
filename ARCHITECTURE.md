@@ -1489,6 +1489,94 @@ unreachable from any live build, so nothing a tester is playing moved.
     phrases count, the situation-call counts, and the plan-fit block) have run on the base build and not on mine.
     Running it to completion on both sides is about two hours and Ian skipped the tier, so it is written down here
     rather than done.
+  - **Second piece: the mark on the schedule row, and the rivalry season by season.** Ian asked for the rest of
+    the triage item after the card landed. `scheduleHTML` already drew a rivalry mark, but from
+    `LEAGUE.rivals.name`, which is null in all four pro sports, so the change is one line: `rivalryMark`, which
+    returns that function's own string where there is one and adds the division label only where it is null. The
+    team page's `Rivalries` block is replaced by `rivalryBlockHTML`, so the block and the game card take their
+    filter and their figure from the same two functions and cannot disagree. New in core `95_rivalry.js`:
+    `rivalryMark`, `rivDivPlaysMemo`, `rivalryThread`, `rivalryThreadHTML`, `rivalryBlockHTML`.
+  - **Counted (`tools/measure/rival-thread.js`, which reaches both surfaces by setting the view a tab press sets
+    and nulling the three panes that outrank it).** Rival schedule rows carrying their mark: **390 of 6988 before,
+    6988 of 6988 after**. Block rows: **80 before, 44 after**, all 44 carrying a season-by-season thread against 0
+    before. The block's figure against the card's figure for the same pair at the same step: **3 agreed and 16
+    disagreed before, 17 agreed and 0 disagreed after**. Named rivalries, the control: **390 of 390 on both
+    builds**, so college football, college basketball and soccer rows did not move. Base build exits 1, new exits 0,
+    both checked without a pipe after `stakes.js` taught me that lesson.
+  - **Two faults the counting found, both on the published build.** Soccer's `Rivalries` block listed **38 rows**,
+    because `epl`'s `rivals.of` is every other club in the division; it now lists its two named derbies. And the
+    block's figure came straight from `U.series`, so it was behind the card by the season being played: measured as
+    16 disagreements, for example `nba vs New York: card 9-2, block 8-2`. The same stale read was at `99_app.js`
+    2291 (the stakes line's streak) and 3226 (the digest headline, printing a series figure directly under the game
+    it did not count); both now route through `rivalryRecord`. After this round no site outside `95_rivalry.js`
+    reads `LEAGUE.rivals.series(U,...)` directly.
+  - **The 25-game cap, which decides what a thread may claim.** Every league's `rivals.record` does
+    `s.games.shift()` past 25. Measured per sport: **baseball reaches the cap in TWO seasons** (12 games then 13),
+    so the oldest year of a full window is a part season and a per-year tally for it would be a lie. So
+    `rivalryThread` drops the oldest year once the window is full, and the row says "earlier meetings not kept".
+    The probe requires that case rather than hoping for it: 4 clipped rows in baseball, and it FAILS if baseball
+    never reaches the cap. Postseason meetings are banked unmarked beside league ones, so the thread says
+    "meetings" and never "the season series", which is the different count `96_goals.js` is about.
+  - **What is NOT built, and why it is Ian's call rather than mine.** Three places key a rivalry on
+    `LEAGUE.rivals.name`, so they do nothing at all in pro football, pro basketball, hockey and baseball:
+    `93_morale.js:185` (the rivalry's morale effect), `96_goals.js:22` (the "win the season series" objective) and
+    `99_app.js:4045` (digest priority 3). Extending them would move stored state and so needs an engine bump, and
+    the next number is claimed by the European cups. This also explains a gap noted above: `goals.js` reports
+    "reach 0" because the rival objective never fires in the sports its walk covers. Whether the pro sports should
+    have rivalry morale and a rival objective is a scope decision, not a number for me to take.
+  - **Goldens, field by field.** `screens` is the only field that moves anywhere; **zero non-screens fields** in
+    any record. The fast tier moves the four pro sports and leaves college football, college basketball and soccer
+    MATCHing, which is the control. The **full** records tell a second story the fast ones cannot: college football
+    moves in seasons 2, 3 and 4 and **never season 1**, and college basketball in season 2 only, because the stale
+    figure fixed at 2291 and 3226 can only differ once a series has been banked, which a one-season walk never
+    reaches. Residue (`tools/measure/screens-residue2.py`, which strips the longest common prefix AND suffix of each
+    changed pair): **631 paired changed lines, 3 distinct residues, nothing unpaired** - `Atlantic`, `AL West`,
+    `AFC West`, which are the inserted labels and nothing else.
+  - **The round's main finding, and it is not the five below. A real verdict standing in for a measurement of
+    something else.** Soccer's full golden record genuinely MISMATCHed on this change, so there is a real,
+    non-empty verdict sitting there. But what it detects is the digest and stakes figure fixed at 2291 and 3226;
+    the soccer change that actually matters, the `Rivalries` block going from **38 rows to its 2 named derbies**,
+    is invisible to that record, because the block is drawn **0 times in the walk**. Read off the verdict alone,
+    soccer's MISMATCH looks like the golden having seen the soccer work. It had not seen it at all.
+    This is harder to catch than an empty group and worse, because nothing about it looks empty: the check ran,
+    it had something true to say, and it said it about a different thing. The habit that catches it is the one
+    this round kept proving: a golden verdict is evidence about a surface only once someone has grepped the
+    walk's own `SCREENS` dump for that surface's own words. A MISMATCH needs that grep every bit as much as a
+    MATCH does, which is the half of the rule the first piece's note got wrong by naming only MATCH.
+  - **One shape, five times in this round: a check that is green because it is empty.** Worth promoting to
+    CLAUDE.md's trap list as a single note rather than five scattered ones (Ian's call; I have not edited that
+    file). "A baseline that cannot fail is not a check" is the soccer session's phrasing and it is the same fault
+    as a test group that judges nothing. The five, two of them mine:
+    1. This round's probe scored **0 agreements and 0 disagreements** on its card-against-block figure and still
+       printed MATCH, because at season end there is no next-up card to read a figure off. It now requires the
+       group to have run and judges 17 cases.
+    2. The team page's `Rivalries` block is drawn **0 times in all seven golden walks**, so every golden MATCH
+       anyone quotes about it is silent, not passing.
+    3. College basketball's fast walk draws **one** next-up card in a whole season and it is not the rival
+       fixture, so its MATCH said nothing about the first piece either.
+    4. The soccer session's fourteen fast golden records passed **while the bug was live**, because
+       `attrRecentre26` runs on a summer and a one-season walk never reaches one.
+    5. Its two-careers check passed **for the wrong reason**, because a different draw alone makes results differ.
+    And one from the soccer session's own hands, the same family in a different place: it piped a long batch
+    through `tail -45` for a tidy summary, so stdout stayed buffered until the pipe closed; the log read EMPTY
+    and `pgrep golden.js` read 0, which looks exactly like a batch that has died. **A progress check on a piped
+    run measures the pipe, not the job.** `ps` for the node command line named the running script at once. Worth
+    keeping beside the `$?`-after-a-pipe trap this round also hit, where `stakes.js` exiting 0 while printing
+    MISMATCH was read as a pass.
+    The common test: ask what the check would have to see to fail, then prove it saw it. A count of cases printed
+    beside the verdict is what turns the question into an answer, which is why every group in this round's probes
+    prints its own tally and exits non-zero on an empty one.
+  - **The seven full records agree with the seven fast ones, which rules out a stale record.** Ian's free
+    staleness check says the full record's FIRST season is the same walk as the fast record's only season, so the
+    two must agree. They do, in all seven, and the pattern is the proof rather than a coincidence: every sport
+    whose fast golden MATCHes moves only from season 2 on (college football seasons 2-4, college basketball 2,
+    soccer 2), and every sport whose fast golden moved also moves season 1 (the four pro sports). That is exactly
+    the shape the change predicts, because the schedule mark shows at once while the stale figure fixed at 2291
+    and 3226 cannot differ until a series has been banked. 36 moved records in all, every one `screens`.
+  - **Where the goldens are no cover at all.** The team page's `Rivalries` block is drawn **0 times in all seven
+    golden walks**, measured by grepping each walk's `SCREENS` dump for its own heading. So no golden verdict says
+    anything about the block, in any sport, and its only cover is the probe above. Third time this round a MATCH
+    turned out not to be evidence.
   - **A slowdown I suspected, measured, and was wrong about.** The new build's run reaching fewer lines than the
     base build's in the same wall clock looked like my line costing time, since it scans `SEA.weeks` and `SEA.sched`
     on every render. Measured directly at the deepest point of the longest seasons, 200 renders of `myTeamView`:

@@ -688,6 +688,12 @@ article.game[data-gamepage]:hover,article.game[data-gamepage]:focus-visible{outl
 /* round 143: the rivalry line on the game card (core 95_rivalry) */
 .rivser .rivname{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--turf)}
 .rivser .rivrev{font-size:10.5px;letter-spacing:.06em;color:var(--flag)}
+/* round 143, second piece: the rivalry season by season, on the team page's Rivalries block */
+.rivthread{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 0}
+.rivthread .rivyr{font-family:var(--mono);font-size:9.5px;color:var(--muted);letter-spacing:.02em}
+.rivthread .rivyr b{font-weight:600;color:var(--ink)}
+.rivthread .rivyr.now b{color:var(--turf)}
+.rivthread .rivclip{font-size:9.5px;color:var(--muted);font-style:italic;opacity:.75}
 .fcfp.up{color:var(--turf)}.fcfp.dn{color:var(--flag)}
 .sline2{font-family:var(--mono);font-size:10.5px;color:#98A1B4;padding:0 16px 8px 14px;
  border-bottom:1px solid rgba(42,49,69,.55);margin-top:-1px;letter-spacing:.01em}

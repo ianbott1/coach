@@ -120,3 +120,89 @@ function rivalryPlainHTML(opp){
   const H=(typeof h2hWith==="function")?h2hWith(opp):null; if(!H)return "";
   return `<div class="series"><b>${H.w}-${LEAGUE.draws?H.d+"-":""}${H.l}${!LEAGUE.draws&&H.d?"-"+H.d:""}</b> against them in your games${H.s?` &middot; last time ${H.won===1?"you won":H.won===0?"they won":"a draw"}, ${H.s}${H.y!==SEA.year?" ("+H.y+")":""}`:""}</div>`;
 }
+
+/* round 143, second piece: the rivalry across seasons, and the mark on the schedule row. */
+
+/* rivDivPlays reads the whole fixture list, which is fine once on a game card and not fine once per
+   schedule row: baseball draws 162 of them against a 2430-game list. Memoised per club per season;
+   SEA.sched does not change inside a season, and a new season gets a new key. */
+var RIV_DIVP={};
+function rivDivPlaysMemo(team){
+  if(typeof SEA==="undefined"||!SEA)return false;
+  const k=team+"|"+SEA.year;
+  if(RIV_DIVP[k]===undefined)RIV_DIVP[k]=rivDivPlays(team);
+  return RIV_DIVP[k];
+}
+
+/* The label for a schedule row. The named rivalry keeps LEAGUE.rivals.name's own string byte for byte,
+   so college football, college basketball and soccer rows cannot move; the division label is added only
+   where that returns null, which is the four pro sports. */
+function rivalryMark(team,opp){
+  const nm=LEAGUE.rivals.name&&LEAGUE.rivals.name(team,opp);
+  if(nm)return nm;
+  if(!rivDivPlaysMemo(team))return "";
+  const hit=((LEAGUE.rivals.of||{})[team]||[]).find(x=>x.o===opp);
+  return (hit&&hit.n)?hit.n:"";
+}
+
+/* The rivalry season by season. The banked series keeps at most 25 games (every league's rivals.record
+   does s.games.shift() past 25) and baseball reaches that in TWO seasons, measured 12 games then 13, so
+   the oldest year of a full window is a part season and a tally for it would be a lie. A year is shown
+   only where the whole of it sits inside the window, which means dropping the oldest once the window is
+   full. Postseason meetings are banked unmarked beside league ones, so these are "meetings" and never
+   "the season series", which is the different count 96_goals.js's rival objective is about. */
+function rivalryThread(my,opp){
+  const s=(LEAGUE.rivals.series&&typeof U!=="undefined"&&U)?LEAGUE.rivals.series(U,my,opp):null;
+  const by={}, order=[];
+  (s&&s.games||[]).forEach(g=>{
+    if(by[g.y]===undefined){ by[g.y]={y:g.y,w:0,l:0,d:0}; order.push(g.y) }
+    const b=by[g.y]; if(g.w===my)b.w++; else if(g.w)b.l++; else b.d++ });
+  order.sort((a,b)=>a-b);
+  const full=!!(s&&s.games&&s.games.length>=25), clipped=full&&order.length>1;
+  const out=(clipped?order.slice(1):order).map(y=>by[y]);
+  /* the season being played is not in the bank until endSeason, so it comes off the weeks the same way
+     the card's figure does, and only when the bank does not already hold it */
+  if(!(s&&s.games&&s.games.some(g=>g.y===SEA.year))){
+    const mine=rivalryMeetings(my,opp);
+    if(mine.length){
+      const c={y:SEA.year,w:0,l:0,d:0,now:true};
+      mine.forEach(g=>{ const r=g.winner===my?1:(g.winner&&!g.draw&&g.winner!=="draw")?0:0.5;
+        if(r===1)c.w++; else if(r===0)c.l++; else c.d++ });
+      out.push(c);
+    }
+  }
+  return {years:out, clipped:clipped};
+}
+function rivalryThreadHTML(my,opp){
+  const T=rivalryThread(my,opp);
+  if(T.years.length<2)return "";       // one season is not a thread
+  const bits=T.years.map(y=>`<span class="rivyr${y.now?" now":""}">${y.y} <b>${y.w}-${y.l}${y.d?"-"+y.d:""}</b></span>`);
+  return `<div class="rivthread">${T.clipped?`<span class="rivclip">earlier meetings not kept</span> `:""}${bits.join(" ")}</div>`;
+}
+
+/* The team page's Rivalries block. Three things it did not do before: it listed every club the bank held a
+   series against, which in soccer is the whole division (measured: 22 rows for Arsenal after three seasons,
+   because epl's rivals.of is every other club), it took its figure straight from U.series so the number
+   excluded the season being played, and it had no history behind the aggregate. The filter and the figure now
+   come from the same two functions the game card uses, so the page and the card cannot disagree.
+   This page draws any club, not only the player's, so the second person is used only for the player's own. */
+function rivalryBlockHTML(t){
+  if(typeof U==="undefined"||!U||!U.series||!LEAGUE.rivals.of||!LEAGUE.rivals.of[t])return "";
+  const mine=(typeof S!=="undefined"&&S)?S.myTeam===t:false;
+  const rows=(LEAGUE.rivals.of[t]||[]).map(x=>{
+    const R=rivalryOf(t,x.o); if(!R)return null;
+    const r=rivalryRecord(t,x.o); if(!r.n)return null;
+    return {o:x.o,R:R,r:r};
+  }).filter(Boolean).sort((a,b)=>b.r.n-a.r.n);
+  if(!rows.length)return "";
+  return `<div class="grouphead">Rivalries</div>`+rows.map(x=>{
+    const note=[esc(x.R.label)];
+    if(x.r.streak)note.push(`${esc(x.r.streak.mine?t:x.o)} has won ${x.r.streak.n} straight`);
+    return `<div class="frow">
+      <span class="dot" style="background:${teamColor(x.o)}"></span>
+      <div class="fmain"><div class="fname">vs ${TL(x.o)}</div>
+      <div class="fnote">${note.join(" &middot; ")}</div>${rivalryThreadHTML(t,x.o)}</div>
+      <span class="fcfp ${x.r.w>x.r.l?'up':x.r.w<x.r.l?'dn':''}" title="${mine?"Your":esc(t)+"'s"} record in ${
+        x.r.n} meeting${x.r.n===1?"":"s"}">${x.r.w}-${x.r.l}${x.r.d?"-"+x.r.d:""}</span></div>`;
+  }).join("");
+}

@@ -2288,11 +2288,14 @@ function stakesFor(ng){
   const out=[];
 
   if(riv){
-    const ser=LEAGUE.rivals.series(U,my,opp);
+    /* round 143: the streak came from U.series alone, so it excluded the season being played and could
+       contradict the game card above it. rivalryRecord counts the banked series and this season's
+       meetings, and banks nothing. */
+    const rr=rivalryRecord(my,opp);
     let extra="";
-    if(ser&&ser.streak&&ser.streak.n>=2)
-      extra=ser.streak.team===my?` You've won ${ser.streak.n} in a row.`
-                             :` They've won ${ser.streak.n} in a row.`;
+    if(rr.streak)
+      extra=rr.streak.mine?` You've won ${rr.streak.n} in a row.`
+                          :` They've won ${rr.streak.n} in a row.`;
     out.push({p:100,tag:"RIVALRY",
       l:`${riv[0].toUpperCase()+riv.slice(1)} is on the line.${extra}`});
   }
@@ -3053,7 +3056,10 @@ function scheduleHTML(team,compact){
     all.forEach(g=>{
     const opp=g.home===team?g.away:g.home;
     const rk=SEA.poll.rankMap()[opp];
-    const riv=LEAGUE.rivals.name(team,opp);
+    /* round 143: rivalryMark returns LEAGUE.rivals.name's own string where there is one, so college
+       football, college basketball and soccer rows are unchanged, and adds the division label only where
+       that is null, which is the four pro sports. Memoised, so 162 rows do not each read the fixture list. */
+    const riv=rivalryMark(team,opp);
     if(played){
       const won=g.winner===team;
       const ms=g.home===team?g.hp:g.ap, os=g.home===team?g.ap:g.hp;
@@ -3223,14 +3229,16 @@ function weekNews(W){
   if(rivG){
     const nm=LEAGUE.rivals.name(rivG.home,rivG.away);
     // a draw has no winner (round 55: soccer's first named derbies read "null takes The Merseyside derby, 1-1")
-    if(!rivG.winner){ const ser=LEAGUE.rivals.series(U,rivG.home,rivG.away);
+    /* round 143: this figure was printed directly under the game it did not count, because U.series is
+       not banked until endSeason. rivalryRecord includes the meeting just played. */
+    if(!rivG.winner){ const rr=rivalryRecord(rivG.home,rivG.away);
       items.push({p:85,k:"riv",tone:"flag",h:`${rivG.home} and ${rivG.away} draw ${nm}, ${rivG.hp}-${rivG.ap}`,
-        b:ser?`${ser.w}-${ser.l}${ser.d?"-"+ser.d:""} in the series for ${rivG.home} (won, lost, drawn).`:"Honours even."}) }
+        b:rr.n?`${rr.w}-${rr.l}${rr.d?"-"+rr.d:""} in the series for ${rivG.home} (won, lost, drawn).`:"Honours even."}) }
     else{
-    const ser=LEAGUE.rivals.series(U,rivG.winner,rivG.loser);
+    const rr=rivalryRecord(rivG.winner,rivG.loser);
     let b=`${rivG.winner} keeps ${nm}.`;
-    if(ser&&ser.streak&&ser.streak.n>=2)
-      b=`${ser.streak.team} has now won ${ser.streak.n} straight in ${nm}.`;
+    if(rr.streak)
+      b=`${rr.streak.mine?rivG.winner:rivG.loser} has now won ${rr.streak.n} straight in ${nm}.`;
     else if(ser)b=`${ser.w}-${ser.l}${ser.d?"-"+ser.d:""} in the series${ser.d?" (won, lost, drawn)":""}.`;
     items.push({p:85,k:"riv",tone:"flag",
       h:`${rivG.winner} takes ${nm}, ${Math.max(rivG.hp,rivG.ap)}-${Math.min(rivG.hp,rivG.ap)}`,b:b}); }
@@ -3799,19 +3807,7 @@ function teamCard(t){
       ${A.coach?` &middot; ${A.coach} coaching change${A.coach>1?"s":""}`:""}</div>${payrollLine(t)}</div>`;
   // round 79: the season's games first, a tap from the standings (Ian: "team click should show schedule"; it sat under the roster)
   h+=`<div class="grouphead">${SEA.year} schedule</div>`+scheduleHTML(t);
-  if(U&&U.series&&LEAGUE.rivals.of[t]){
-    const rows=LEAGUE.rivals.of[t].map(x=>LEAGUE.rivals.series(U,t,x.o)?{o:x.o,s:LEAGUE.rivals.series(U,t,x.o)}:null)
-                          .filter(Boolean);
-    if(rows.length){
-      h+=`<div class="grouphead">Rivalries</div>`;
-      h+=rows.map(r=>`<div class="frow">
-        <span class="dot" style="background:${teamColor(r.o)}"></span>
-        <div class="fmain"><div class="fname">vs ${TL(r.o)}</div>
-        <div class="fnote">${esc(r.s.name)}${r.s.streak&&r.s.streak.n>1
-          ?" &middot; "+esc(r.s.streak.team)+" has won "+r.s.streak.n+" straight":""}</div></div>
-        <span class="fcfp ${r.s.w>r.s.l?'up':r.s.w<r.s.l?'dn':''}">${r.s.w}-${r.s.l}${r.s.d?"-"+r.s.d:""}</span></div>`).join("");
-    }
-  }
+  h+=rivalryBlockHTML(t);
   h+=rosterOf(t);
   if(!rows.length)return h+`<div class="note">No completed seasons yet.</div>`;
   const book=(LEAGUE.records&&U)?LEAGUE.records.book(U,t):[];
