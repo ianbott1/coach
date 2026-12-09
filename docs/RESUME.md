@@ -2,6 +2,57 @@
 
 Last updated: 8 December 2026, afternoon (rounds 139 and 140 are live on main; round 141 measuring).
 
+## The overnight plan, 8 to 9 December (Ian going to bed about 22:50)
+
+Anchor: **round 142, the phone's mid-game plan row**, open question 13 in the triage. Already measured, so it
+cannot fail to reproduce: 28 of the 47 plan buttons seen on screen through a played game have their own centre
+taken by one of the fixed bar's own buttons, in six of the seven sports (soccer worst, all 14, nine at once).
+The probe exists, `tools/measure/plan-row-reach.js`. Round 107's `pointer-events:none` on the bar covers a tap
+in its fade or its gaps and cannot cover the row sitting behind a button. My default design answer, applied
+unless Ian overrules: keep the row clear of the bar's height. Not moved into the bar, which costs bar height on
+a 664px phone, and not left alone.
+
+Clock, budgeted backward from 08:00 on measured times (the tier was 4520s tonight, not two hours; release
+steps 4 to 9 took about an hour):
+
+- **22:50 to 23:40. Reconcile the triage, by reading not probing.** `one-number.js`, `susp-row.js`,
+  `bowl-gate.js`, `game-page.js`, `objective-card.js` and `board-post.js` are all registered in the tier that
+  passed tonight, so the Tier 1 items they cover are closed on that evidence, from tier141.log and
+  ARCHITECTURE, with no new runs. The file is five rounds stale and that staleness is how round 139 was wasted.
+  This is the night's first deliverable and it lands whatever else happens.
+- **23:40 to 00:30. Measure the candidates that have no test, timeboxed.** Hockey's goal log order against the
+  clock; football's play credit; and the armed state of the two-tap plan button, which is the likeliest
+  explanation of "the plan played was not the plan selected" (open question 11). Each probe is a counted group
+  that FAILS if its case was never constructed. Anything not reproducing by 00:30 is out of the batch and
+  recorded as not reproducing, the way today's four picks were.
+- **00:30 to 03:00. Build the batch**, the plan row first, then whatever reproduced: four to six items in one
+  piece, one rebuild, one golden pass. A commit per item, so any one can be reverted. A test per item that
+  fails on the published build.
+- **03:00 to 03:30. Code freeze**, last commit, nothing written to `dist/` after this: `run-all.js` builds from
+  `src` when it starts, so a build mid-tier swaps the pages under it.
+- **03:30 to 04:50. The fast tier**, nothing beside it.
+- **04:50 to 06:00. Release steps 4 to 9** to the branch: old careers, phone shots, the root copy and its
+  byte-compare, the smoke tests, the notes.
+- **06:00 to 08:00. Slack.** Room for exactly one fix and a second tier if the tier turns up something new.
+
+**The fallback, decided now rather than at 06:00:** if the tier finds a new failure that is not fixed by
+**06:15**, push the branch WITHOUT copying to the root, and say so plainly in the morning note. A half-released
+round is worse than an unreleased one.
+
+**Defaults I am applying unless Ian says otherwise**, because he cannot answer at 3am:
+- **No engine change.** `ENGINE_NOW` stays 45. The "build engine 46" approval was for round 139's calls work
+  and does not carry to this.
+- **The baseball injured-pitcher fix stays out** (open question 12, 57 of 740 box scores, every one a starting
+  pitcher). It has to be gated on engine 45 and wants a calibration run, so it needs his engine decision.
+- **The power rank between seasons stays as it is** (open question 10): it is a design call, not a fault.
+
+**Two things only Ian can do, and the first changes the night's measurements:**
+1. **Merge round 141** before bed: `git checkout main && git merge --ff-only round141 && git push origin main`.
+   If he does not, the root pages are ef11c90 and unpublished, so `tools/fp-dump.sh .` is no longer the
+   published baseline and step 4 has to dump a `git archive origin/main` extract instead. Either way works; the
+   merge is cleaner and puts the mini-bar fix live.
+2. **The heartbeat.** He cancelled it himself tonight, so it does not come back without his word.
+
 ## Running
 Nothing. Round 141's release work is done to the branch; step 10, the merge onto main, is Ian's:
 `git checkout main && git merge --ff-only round141 && git push origin main`.
