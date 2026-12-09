@@ -2,6 +2,18 @@
 
 Last updated: 8 December 2026, afternoon (rounds 139 and 140 are live on main; round 141 measuring).
 
+**Phase 1 (reconcile the triage) is DONE, 20 minutes early.** Tier 1 went from 16 open items to 7, and nine
+are marked CLOSED in `docs/FEEDBACK-2026-12-04.md` with the test and the time that settles each, all from
+tonight's tier run and no new runs: two win percentages (`one number before the game`, 101s), postseason and
+past game pages (`every played game opens its own page` 157s, `a played card on the Scores screen opens its
+own game` 128s), the call-card misclick being graded (`a tap where a live control was is not a call` 244s,
+`a live plan change takes two taps` 63s), soccer's "suspended" injury (1s), the online board's name rule
+(1s, and it was the one item not to ship another build without), the board verdict (48s), two win targets
+(48s plus round 141's own read), the objective card (10s) and the bowl text (14s). Of the seven left, three
+are Ian's design calls or engine-gated and out by tonight's defaults (the baseball injured pitcher, the
+board objective against the billing, the power rank), one does not reproduce (the attribute arrows), and the
+other three are batch items 6, 7 and a new probe candidate, "injury status contradicts itself".
+
 ## The overnight plan, 8 to 9 December (Ian going to bed about 22:50)
 
 **Revised at 23:05, after Ian asked whether that was really all a night holds. It was not: the first version
@@ -84,8 +96,12 @@ round is worse than an unreleased one.
 2. **The heartbeat.** He cancelled it himself tonight, so it does not come back without his word.
 
 ## Running
-Nothing. Round 141's release work is done to the branch; step 10, the merge onto main, is Ian's:
-`git checkout main && git merge --ff-only round141 && git push origin main`.
+Round 142, phase 2. `tools/measure/settings-stick.js` (new) on the current build, background id bjyv43u8p,
+log /private/tmp/claude-501/s/085514742691/scratchpad/stick-before.log: Grokbot's own test for batch item 2,
+set Full and Slow once then play three games a sport without touching either, reading S.highlights and
+S.watchSpeed at the start of each game, after each of the first six calls, and once it is done. A sport that
+never reaches a live game FAILS rather than passing on nothing. This is the figure the fix gets measured
+against. One browser, inside the cap.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both
