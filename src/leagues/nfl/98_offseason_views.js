@@ -31,7 +31,7 @@ function nflTradeHTML(P){
     h+=`<div class="note">${plSafe(S.myTeam,g.n)} (${esc(g.p)}, rated ${g.r}, age ${g.age}, $${g.k.sal.toFixed(1)}M) is on the block.
       <button class="skip small" data-tunblock="1">Take him off</button></div>`;
     h+=offers.length?offers.map((o,k)=>`<div class="drow">
-        <div class="fmain"><div class="fname">${esc(o.team)} offer ${plSafe(o.team,o.n)} <span class="dpos">${esc(o.p)}</span></div>
+        <div class="fmain"><div class="fname">${esc(o.team)} offer ${plSafe(o.team,o.n)}${typeof natTag==="function"?natTag(o.n):""} <span class="dpos">${esc(o.p)}</span></div>
         <div class="fnote">Rated ${o.r}, ceiling ${o.pot}, age ${o.age} &middot; $${o.sal.toFixed(1)}M for ${o.yrs} more year${o.yrs===1?"":"s"}</div></div>
         <button class="skip small" data-taccept="${k}">Accept</button></div>`).join("")
       :`<div class="note">Nobody is offering anything you need for him.</div>`;

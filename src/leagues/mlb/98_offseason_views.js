@@ -32,7 +32,7 @@ function nflTradeHTML(P){
     h+=`<div class="note">${plSafe(S.myTeam,g.n)} (${esc(g.p)}, rated ${g.r}, age ${g.age}, $${g.k.sal.toFixed(1)}M) is on the block.
       <button class="skip small" data-tunblock="1">Take him off</button></div>`;
     h+=offers.length?offers.map((o,k)=>`<div class="drow">
-        <div class="fmain"><div class="fname">${esc(o.team)} offer ${plSafe(o.team,o.n)} <span class="dpos">${esc(o.p)}</span></div>
+        <div class="fmain"><div class="fname">${esc(o.team)} offer ${plSafe(o.team,o.n)}${typeof natTag==="function"?natTag(o.n):""} <span class="dpos">${esc(o.p)}</span></div>
         <div class="fnote">Rated ${o.r}, ceiling ${o.pot}, age ${o.age} &middot; $${o.sal.toFixed(1)}M for ${o.yrs} more year${o.yrs===1?"":"s"}</div></div>
         <button class="skip small" data-taccept="${k}">Accept</button></div>`).join("")
       :`<div class="note">Nobody is offering anything you need for him.</div>`;
@@ -278,7 +278,7 @@ function offseasonScreen(){
   if(PEN.length){ P.pen=P.pen||{};
     h+=`<div class="divhead">The bullpen's deals that end</div><div class="note">The six behind your closer and set-up man. Keep a man and he signs again at his ask; let him go and a young arm from your farm takes his place. Their pay is near the minimum.</div>`;
     h+=PEN.map(p=>{ const on=p.n in P.pen?!!P.pen[p.n]:bsPenStaffKeep(p), rp=bsPenRetireP(p.age+1), ask=bsPenAsk(p.r,p.age+1);
-      return `<div class="cand ${on?'on':''}"><div class="candtop"><div><div class="fname">${plLink(S.myTeam,p.n)} <span class="dpos">RP</span></div>
+      return `<div class="cand ${on?'on':''}"><div class="candtop"><div><div class="fname">${plLink(S.myTeam,p.n)}${typeof natTag==="function"?natTag(p.n):""} <span class="dpos">RP</span></div>
         <div class="fnote">${esc(BS26_ROLE[p.role]||p.role)} &middot; age ${p.age+1} next season &middot; rated ${p.r}</div></div>
         <button class="promo" data-penkeep="${esc(p.n)}" data-v="${on?0:1}" aria-pressed="${on}">${on?"Keeping":"Letting go"}</button></div>
         <div class="cdesc">Asking $${ask.toFixed(2)}M${rp?` &middot; <b>${Math.round(rp*100)}% likely to retire this summer</b> whatever you decide`:""}.</div></div>` }).join("") }

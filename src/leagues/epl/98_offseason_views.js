@@ -30,7 +30,7 @@ function nflTradeHTML(P){
     h+=`<div class="note">${plSafe(S.myTeam,g.n)} (${esc(g.p)}, rated ${g.r}, age ${g.age}, ${money(g.k.sal)}) is on the block.
       <button class="skip small" data-tunblock="1">Take him off</button></div>`;
     h+=offers.length?offers.map((o,k)=>`<div class="drow">
-        <div class="fmain"><div class="fname">${esc(o.team)} offer ${plSafe(o.team,o.n)} <span class="dpos">${esc(o.p)}</span></div>
+        <div class="fmain"><div class="fname">${esc(o.team)} offer ${plSafe(o.team,o.n)}${typeof natTag==="function"?natTag(o.n):""} <span class="dpos">${esc(o.p)}</span></div>
         <div class="fnote">Rated ${o.r}, ceiling ${o.pot}, age ${o.age} &middot; ${money(o.sal)} a year for ${o.yrs} more year${o.yrs===1?"":"s"}</div></div>
         <button class="skip small" data-taccept="${k}">Accept</button></div>`).join("")
       :`<div class="note">Nobody is offering anything you need for him.</div>`;
@@ -115,7 +115,7 @@ function tWindowHTML(P){
   h+=`<div class="grouphead">Bids for your players</div>`;
   h+=offers.length?offers.map(o=>{ const on=sales.some(x=>x.key===o.key);
     return `<div class="cand ${on?'on':''}" data-sell="${esc(o.key)}"><div class="candtop"><div>
-      <div class="fname">${esc(o.team)} bid ${money(o.fee)} for ${plSafe(S.myTeam,o.n)} <span class="dpos">${esc(o.p)}</span></div>
+      <div class="fname">${esc(o.team)} bid ${money(o.fee)} for ${plSafe(S.myTeam,o.n)}${typeof natTag==="function"?natTag(o.n):""} <span class="dpos">${esc(o.p)}</span></div>
       <div class="fnote">${o.starter?"Your starter":"A backup"} &middot; rated ${o.r} &middot; age ${o.age} &middot; ${esc(LEAGUE.conf.names[CONF[o.team]])}</div></div>
       <span class="cgrade">${on?"sell":"keep him"}</span></div></div>` }).join("")
     :`<div class="note">Nobody bigger is bidding for anyone of yours this summer.</div>`;

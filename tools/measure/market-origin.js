@@ -18,9 +18,14 @@ const GAMES=[['football-coach.html','Clemson',5],['football-coach-pro.html','Det
   ['basketball-coach.html','Duke',7],['basketball-coach-pro.html','Boston',11],
   ['hockey-coach-pro.html','Boston',4],['soccer-coach.html','Arsenal',9],['baseball-coach-pro.html','Boston',21]];
 function scan(html){
-  /* every market list draws the man's name in a .fname block; count those, and the tags inside them */
+  /* every market list draws the man's name in a .fname block; count those, and the tags inside them.
+     An untagged row is not automatically a miss: a coach card, a Retire card and a philosophy card all
+     draw a .fname and none of them names a player, so the untagged ones are listed to be read. */
   const rows=html.split('<div class="fname"').slice(1).map(s=>s.slice(0,400));
-  return {named:rows.length, tagged:rows.filter(r=>/\bnattag\b/.test(r)).length};
+  const tagged=rows.filter(r=>/\bnattag\b/.test(r));
+  const un=rows.filter(r=>!/\bnattag\b/.test(r))
+    .map(r=>r.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,52));
+  return {named:rows.length, tagged:tagged.length, un};
 }
 (async()=>{
   let fails=0;
@@ -37,8 +42,11 @@ function scan(html){
     try{ if(api.S.off&&api.S.off.dn!==undefined){ api.S.off.dn=true; api.render(); screens.push(['draft night',scan(global.__nodes.app.innerHTML)]); api.S.off.dn=false } }catch(e){}
     const tot=screens.reduce((a,[,s])=>({named:a.named+s.named,tagged:a.tagged+s.tagged}),{named:0,tagged:0});
     if(!tot.named){ console.log(`  FAIL ${file}: the market screens drew no row naming a man`); fails++; continue }
+    const un={}; screens.forEach(([,sc])=>(sc.un||[]).forEach(t=>{un[t]=(un[t]||0)+1}));
     console.log(`  ${file.padEnd(26)} ${String(tot.named).padStart(4)} rows name a man, ${String(tot.tagged).padStart(4)} carry a nation tag` +
       `   [${screens.map(([k,s])=>k+' '+s.named+'/'+s.tagged).join(', ')}]`);
+    if(process.env.UNTAGGED){ const seen={}; screens.forEach(([,sc])=>(sc.un||[]).forEach(t=>{seen[t]=(seen[t]||0)+1}));
+      Object.entries(seen).sort((a,b)=>b[1]-a[1]).slice(0,10).forEach(([t,n])=>console.log(`        x${String(n).padStart(2)}  ${t}`)) }
   }
   console.log(fails?`MISMATCH ${fails} sport(s) could not be measured`:'MEASURED all seven');
   process.exit(fails?1:0);
