@@ -48,16 +48,37 @@ and the only cover is `tools/measure/deadline-stop.js`, `tools/measure/deadline-
 - `test/recruiting.js`: MISMATCH 2 of 2 games, both builds (carried over from round 143).
 
 ### Next action
-1. Soccer's European cups, the third feature Ian asked for: NOT started, and scoped on its own branch cut from
-   `round144` (it is engine-gated and 144 is not, so they stay separately mergeable). Europe today is a promise and
-   nothing more: the table paints Champions League places and a club objective reads "A top-seven finish and a
+1. Soccer's European cups, the third feature Ian asked for. Branch `cups`, cut from `round144` at 252b6d9.
+   Scoped and measured, NOT yet built. Europe today is a promise and nothing more: the table paints Champions League places and a club objective reads "A top-seven finish and a
    European place", and no European match is ever played. The constraints found while orienting: core reads
    `LEAGUE.cup` as singular (pro basketball reads it too, and `LEAGUE.cup.rounds[g.round+1]` would print FA Cup
    round names on a European result), `SEA.half` is a boolean that `planKey` and `tdState()` both read so every
    step must stay two parts, no European night may fall on a `CUP_ROUNDS` week or on `tdLastOpen()` (which would
    make deadline day a half-step and fail `deadline-day.js`), and opponents from outside the league's divisions
-   leak into tables, transfers, `tdClubs()`, awards, records, nation mix and `rankMap`. Measure that leak on a
-   scratch build before designing anything.
+   leak into tables, transfers, `tdClubs()`, awards, records, nation mix and `rankMap`.
+
+   **Measured rather than assumed (`tools/measure/foreign-club.js`, `tools/measure/soccer-calendar.js`):**
+   - Squads are NOT a data build. `15_real.js` authors the twenty Premier League clubs only and says so: "The
+     pyramid below the twenty stays generated." All 144 clubs in tiers 2 to 6 are generated from a strength, so a
+     continental club is a name, a nation and a strength. The nation mix is per tier and England-centric
+     (`21_natmix.js`), so a foreign club needs its own mix, which is the one real data piece.
+   - The calendar has room. A soccer season is 46 steps; the club plays 38; the FA Cup already owns weeks
+     7, 10, 13, 17, 21, 25, 29, 33, 38 and 45; the window shuts on step 28. That leaves **28 free nights**, and a
+     modern league phase of eight plus a knockout needs about fifteen.
+   - The leak, for a club in no division, is small and specific: `cupTier()` THROWS on `DIVS[CONF[t]].tier`;
+     `LEAGUE.position()` quietly returns 0, which is worse than nothing because it can render as a position;
+     `CONF`, `rankMap`, `SEA.rec` and `SEA.roster` return undefined; and `tdClubs()` is already correct, keeping
+     its 19 and excluding the stranger, so transfers will not offer deals abroad.
+   - So the shape: European clubs get entries in `SEA.roster` and `SEA.rec` but stay OUT of `NAMES`, so tables,
+     transfers and awards never see them, and the two division lookups get a guard. The invariant to hold is that
+     the tables still count 164 clubs while the roster holds 164 plus the European field.
+   - Recommended slice one, to start on: the Champions League only, entry from the same constant that paints the
+     table zone, a league phase of eight nights on free midweek steps, results and a standing of its own, no
+     knockout yet. Engine-gated on the next `ENGINE_NOW`, since extra matches run `talent.advance` and so move
+     injuries, bans and therefore league results. Seeding season one's entrants so testers meet it immediately is
+     Ian's call.
+   - Not yet measured: whether soccer's golden `CASES[0]` club is an entrant. If it is not, the golden walk is
+     blind to the whole competition, the way it is blind to the trade surfaces.
 2. Not yet run for this change: the fast tier. Six trade tests pass (`nba-fo`, `hotseat-moves`, `picks`, `lines`,
    `careers-moved`, `nba-stability`) and the five sim-sheet tests pass (`sim-ahead`, `stakes`, `polish`,
    `stalepane`, `reload-browser`, with stakes and polish failing identically on the published build).
