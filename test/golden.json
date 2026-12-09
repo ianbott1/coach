@@ -1,5 +1,5 @@
 {
- "fp": "2bb64fbee7144e28",
+ "fp": "928e52e98037e151",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -834,6 +834,11 @@
    "fp": "2bb64fbee7144e28",
    "from": "928e52e98037e151",
    "note": "Round 142: display only, proved field by field before this re-record (screens the only field that moved in all\nseven, zero non-screens fields). Three changes draw inside #app. The mid-game plan block is three siblings\nwhere it was one div, with the controls a player taps (plans, subs, acts) in a sticky block pinned the action\nbar's own measured height above the bottom, which took the plan buttons whose centre belongs to one of the\nbar's own buttons from 18 of 43 to 0 of 55. Every player page carries a hometown, read from the man's name by\nhash inside his known country and never stored. The shared trade row carries the nation tag it has had on\nroster rows since round 115."
+  },
+  {
+   "fp": "928e52e98037e151",
+   "from": "2bb64fbee7144e28",
+   "note": "Round 142: display only. Two changes draw inside #app: every player page carries a hometown, read from the\nman's own name by hash inside his known country and never stored, and the shared trade row carries the nation\ntag roster rows have had since round 115. The mid-game plan block is back to the shape it had before this\nround: its pinned version covered the highlights pitch (the block rode up to 359-521 over a field at 290-501\nin pro basketball, and the tap point under the celebration banner returned a plan button where it used to\nreturn the canvas), which is a worse fault than the mis-tap it fixed, so it is reverted and left to Ian."
   }
  ],
  "result": {
@@ -848,7 +853,7 @@
     "heis": "730b5a62dc96c65a",
     "history": "a02c7763708f73fc",
     "universe": "985671944c704e5c",
-    "screens": "5a90c5c17f46ae88"
+    "screens": "811e89ea21cf371a"
    },
    {
     "year": 2027,
@@ -860,7 +865,7 @@
     "heis": "602396efd366ad26",
     "history": "039da6b7fb2f46f3",
     "universe": "80f40b7dd7045202",
-    "screens": "0501ac1010c21afe"
+    "screens": "f153c31b3c9967c2"
    },
    {
     "year": 2028,
@@ -872,7 +877,7 @@
     "heis": "6a75ced4e3e8d430",
     "history": "4932ba3d922170f7",
     "universe": "d725a30d09f4f51f",
-    "screens": "797c1c4e0fc8acd6"
+    "screens": "7c8f438db8bf6647"
    },
    {
     "year": 2029,
@@ -884,7 +889,7 @@
     "heis": "6fa39948e6edb606",
     "history": "c5f1344b6c5a50ea",
     "universe": "113eda850ebd912a",
-    "screens": "1b1c1c4f22e4f4c5"
+    "screens": "ff61679cf27bbfca"
    }
   ],
   "Rice#2024": [
@@ -898,7 +903,7 @@
     "heis": "ade06936a6996af7",
     "history": "6896d0cfc6249da8",
     "universe": "676f13d3c1de13a1",
-    "screens": "eb15ab89b327e5df"
+    "screens": "6fb7d7ef97d04645"
    },
    {
     "year": 2027,
@@ -910,7 +915,7 @@
     "heis": "3f250a087397d3a9",
     "history": "26272eb620b4eb89",
     "universe": "f38bb0c4fac6616e",
-    "screens": "84f03f31fac49101"
+    "screens": "1a449fff43dd9e66"
    },
    {
     "year": 2028,
@@ -922,7 +927,7 @@
     "heis": "b149378abe452db2",
     "history": "65465012a7838336",
     "universe": "007bf9c84a492da2",
-    "screens": "d4f0d2da7a55bc6f"
+    "screens": "a7bc23bd0720e5ca"
    },
    {
     "year": 2029,
@@ -934,7 +939,7 @@
     "heis": "f7e53eea8130e5de",
     "history": "1fb15ee55877cd1d",
     "universe": "58b480d66aa52b35",
-    "screens": "929d21240214e4b2"
+    "screens": "5411f6c5f09801d2"
    }
   ],
   "Oregon#777": [
@@ -948,7 +953,7 @@
     "heis": "593ba7a5e634f848",
     "history": "e015dbca1e82c76b",
     "universe": "6956d6acbaa9dcd9",
-    "screens": "6d1c012f2bbe0fcb"
+    "screens": "e0037822b9b29c3e"
    },
    {
     "year": 2027,
@@ -960,7 +965,7 @@
     "heis": "532e1d3fd9d15e18",
     "history": "99e6bfdb4ff8626c",
     "universe": "946ea9da3013717e",
-    "screens": "0d28229f8846645a"
+    "screens": "450d86acc170ced1"
    },
    {
     "year": 2028,
@@ -972,7 +977,7 @@
     "heis": "16b06c3a54bf7ea4",
     "history": "284266ff3f58f384",
     "universe": "990aab8ae47e1604",
-    "screens": "95848b214579532c"
+    "screens": "35242f96cc15b689"
    }
   ],
   "Kent State#31337": [
@@ -986,7 +991,7 @@
     "heis": "ce7c66fb77a43064",
     "history": "1c67f179d56cb828",
     "universe": "50c6d0de422b64a2",
-    "screens": "286788d3b1bbba2e"
+    "screens": "e0972baadce61237"
    },
    {
     "year": 2027,
@@ -998,7 +1003,7 @@
     "heis": "702e32603cd14584",
     "history": "8369ce499e80408e",
     "universe": "f1d5f1845023f581",
-    "screens": "24779a47a6266a59"
+    "screens": "b5dede47138c1bca"
    },
    {
     "year": 2028,
@@ -1010,7 +1015,7 @@
     "heis": "633cfb880a0e7862",
     "history": "4e768a9a8ecd4bc1",
     "universe": "6cd8ee905df9cb42",
-    "screens": "5eee76b84e37ff6c"
+    "screens": "c1d87911482b16d2"
    }
   ],
   "schedules#60": [

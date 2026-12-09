@@ -1,5 +1,5 @@
 {
- "fp": "5560cd02604c0b40",
+ "fp": "8dc6da3b165d4cf8",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -850,6 +850,11 @@
    "fp": "5560cd02604c0b40",
    "from": "8dc6da3b165d4cf8",
    "note": "Round 142: display only, proved field by field before this re-record (screens the only field that moved in all\nseven, zero non-screens fields). Three changes draw inside #app. The mid-game plan block is three siblings\nwhere it was one div, with the controls a player taps (plans, subs, acts) in a sticky block pinned the action\nbar's own measured height above the bottom, which took the plan buttons whose centre belongs to one of the\nbar's own buttons from 18 of 43 to 0 of 55. Every player page carries a hometown, read from the man's name by\nhash inside his known country and never stored. The shared trade row carries the nation tag it has had on\nroster rows since round 115."
+  },
+  {
+   "fp": "8dc6da3b165d4cf8",
+   "from": "5560cd02604c0b40",
+   "note": "Round 142: display only. Two changes draw inside #app: every player page carries a hometown, read from the\nman's own name by hash inside his known country and never stored, and the shared trade row carries the nation\ntag roster rows have had since round 115. The mid-game plan block is back to the shape it had before this\nround: its pinned version covered the highlights pitch (the block rode up to 359-521 over a field at 290-501\nin pro basketball, and the tap point under the celebration banner returned a plan button where it used to\nreturn the canvas), which is a worse fault than the mis-tap it fixed, so it is reverted and left to Ian."
   }
  ],
  "result": {
@@ -864,7 +869,7 @@
     "heis": "062af502c87fd1fb",
     "history": "5b8a0dfcd1f48076",
     "universe": "32d0708e5861e6d1",
-    "screens": "6c6783985b504c4b"
+    "screens": "874cf4c18b8cbf04"
    },
    {
     "year": 2027,
@@ -876,7 +881,7 @@
     "heis": "4b68b067b32bd15a",
     "history": "0f1c46576c70ab94",
     "universe": "7adffa3efb1f6e0b",
-    "screens": "97bf35f1abdb3e04"
+    "screens": "c559446c0f8c1dc6"
    },
    {
     "year": 2028,
@@ -888,7 +893,7 @@
     "heis": "637e14adb6e913d4",
     "history": "5be2d14c1c1a0529",
     "universe": "8f3acf85894bb8a7",
-    "screens": "3ecbc61144671d52"
+    "screens": "ec24b4300df35ef1"
    },
    {
     "year": 2029,
@@ -900,7 +905,7 @@
     "heis": "f78ba1031a8730f9",
     "history": "7d526f2939320129",
     "universe": "ca885151d9f5d389",
-    "screens": "8d3ff3894fc3414f"
+    "screens": "c2d9d022e4ce4391"
    }
   ],
   "Tennessee#2024": [
@@ -914,7 +919,7 @@
     "heis": "eb6e2a04db4695d4",
     "history": "5236603b8f5e0d8c",
     "universe": "57b97e80f26b1202",
-    "screens": "2df2097931b26116"
+    "screens": "8e5035ae3da737c0"
    },
    {
     "year": 2027,
@@ -926,7 +931,7 @@
     "heis": "210222b4fb5412cd",
     "history": "f3edc745f2cdc888",
     "universe": "1c4be7159f9115bf",
-    "screens": "e5175e288a90b708"
+    "screens": "e29b1ec1ab207d4a"
    },
    {
     "year": 2028,
@@ -938,7 +943,7 @@
     "heis": "4c3e07c0defb039a",
     "history": "dd6076adea8bb289",
     "universe": "ffdbb69e9e8d61ba",
-    "screens": "4456d8632a56c264"
+    "screens": "de6e909c4d4c68cd"
    },
    {
     "year": 2029,
@@ -950,7 +955,7 @@
     "heis": "252b0c240c0f5a52",
     "history": "bb387c2d6ee46b31",
     "universe": "31dd5a5ce29883d5",
-    "screens": "813178efcdf92196"
+    "screens": "ef6db7b508556198"
    }
   ],
   "Detroit#777": [
@@ -964,7 +969,7 @@
     "heis": "43018e792e496189",
     "history": "9898886c9c82474d",
     "universe": "187c34e83e08a3b9",
-    "screens": "153de459ee2ca4fa"
+    "screens": "51c535c871857f12"
    },
    {
     "year": 2027,
@@ -976,7 +981,7 @@
     "heis": "9957f8cdae2f146f",
     "history": "f9fab70804b7445e",
     "universe": "648c8f1186bc84af",
-    "screens": "3b1c779a317a29ed"
+    "screens": "fa4f3d3dcc749a0b"
    },
    {
     "year": 2028,
@@ -988,7 +993,7 @@
     "heis": "46a460609139d1d7",
     "history": "dcf66555b50064da",
     "universe": "1d6ca54220aec92a",
-    "screens": "f5336d4f4784a610"
+    "screens": "079710bd11dfe390"
    }
   ],
   "NY Giants#31337": [
@@ -1002,7 +1007,7 @@
     "heis": "ba5b958c4e361e74",
     "history": "8b479cd457c51935",
     "universe": "a3e83716683294e2",
-    "screens": "07b68463d518c080"
+    "screens": "c2f356154d712173"
    },
    {
     "year": 2027,
@@ -1014,7 +1019,7 @@
     "heis": "ca065e9fa0f7f96b",
     "history": "a2a3c2a42109f679",
     "universe": "6e77326dc8b4a6d8",
-    "screens": "ca909a5e57ed106d"
+    "screens": "af46231464da4f83"
    },
    {
     "year": 2028,
@@ -1026,7 +1031,7 @@
     "heis": "14c85e37b212a7c3",
     "history": "e2ac8438531c429c",
     "universe": "ecf0f7dd96edd1d7",
-    "screens": "de408fc5cb86c6c0"
+    "screens": "4abbae36f611a77f"
    }
   ],
   "schedules#60": [

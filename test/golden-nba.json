@@ -1,5 +1,5 @@
 {
- "fp": "b30763b755a94e5b",
+ "fp": "f3b244d071e611d2",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -775,6 +775,11 @@
    "fp": "b30763b755a94e5b",
    "from": "f3b244d071e611d2",
    "note": "Round 142: display only, proved field by field before this re-record (screens the only field that moved in all\nseven, zero non-screens fields). Three changes draw inside #app. The mid-game plan block is three siblings\nwhere it was one div, with the controls a player taps (plans, subs, acts) in a sticky block pinned the action\nbar's own measured height above the bottom, which took the plan buttons whose centre belongs to one of the\nbar's own buttons from 18 of 43 to 0 of 55. Every player page carries a hometown, read from the man's name by\nhash inside his known country and never stored. The shared trade row carries the nation tag it has had on\nroster rows since round 115."
+  },
+  {
+   "fp": "f3b244d071e611d2",
+   "from": "b30763b755a94e5b",
+   "note": "Round 142: display only. Two changes draw inside #app: every player page carries a hometown, read from the\nman's own name by hash inside his known country and never stored, and the shared trade row carries the nation\ntag roster rows have had since round 115. The mid-game plan block is back to the shape it had before this\nround: its pinned version covered the highlights pitch (the block rode up to 359-521 over a field at 290-501\nin pro basketball, and the tap point under the celebration banner returned a plan button where it used to\nreturn the canvas), which is a worse fault than the mis-tap it fixed, so it is reverted and left to Ian."
   }
  ],
  "result": {
@@ -789,7 +794,7 @@
     "heis": "518d1b18f940a574",
     "history": "60e1b716d1343705",
     "universe": "a787a1c0198a6cd9",
-    "screens": "668cf5fb7905f988"
+    "screens": "133cc910921424f9"
    },
    {
     "year": 2027,
@@ -801,7 +806,7 @@
     "heis": "7d3b9cad2000ab73",
     "history": "74c5ddacd1bf6296",
     "universe": "7a6a517f60c72812",
-    "screens": "a14828e0db3d8ade"
+    "screens": "18479b452d00979a"
    }
   ],
   "Detroit#777": [
@@ -815,7 +820,7 @@
     "heis": "607a5b3f4f977d3b",
     "history": "ef9ea743b8f9fa15",
     "universe": "64821e01c2901c16",
-    "screens": "ba3534caa22c11bb"
+    "screens": "801c76e21df2032d"
    },
    {
     "year": 2027,
@@ -827,7 +832,7 @@
     "heis": "62473e6c8ce221e3",
     "history": "dcbad3bc08f79d54",
     "universe": "49f1cd4f35479cd0",
-    "screens": "a7718754c8c54843"
+    "screens": "112b998d1e17725c"
    }
   ],
   "schedules#60": [

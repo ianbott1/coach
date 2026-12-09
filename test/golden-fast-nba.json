@@ -1,5 +1,5 @@
 {
- "fp": "1ed3fe087219e3f3",
+ "fp": "1f4dd1c4faf1dbe3",
  "log": [
   {
    "fp": "4b280136fbac3641",
@@ -310,6 +310,11 @@
    "fp": "1ed3fe087219e3f3",
    "from": "1f4dd1c4faf1dbe3",
    "note": "Round 142: display only, proved field by field before this re-record (screens the only field that moved in all\nseven, zero non-screens fields). Three changes draw inside #app. The mid-game plan block is three siblings\nwhere it was one div, with the controls a player taps (plans, subs, acts) in a sticky block pinned the action\nbar's own measured height above the bottom, which took the plan buttons whose centre belongs to one of the\nbar's own buttons from 18 of 43 to 0 of 55. Every player page carries a hometown, read from the man's name by\nhash inside his known country and never stored. The shared trade row carries the nation tag it has had on\nroster rows since round 115."
+  },
+  {
+   "fp": "1f4dd1c4faf1dbe3",
+   "from": "1ed3fe087219e3f3",
+   "note": "Round 142: display only. Two changes draw inside #app: every player page carries a hometown, read from the\nman's own name by hash inside his known country and never stored, and the shared trade row carries the nation\ntag roster rows have had since round 115. The mid-game plan block is back to the shape it had before this\nround: its pinned version covered the highlights pitch (the block rode up to 359-521 over a field at 290-501\nin pro basketball, and the tap point under the celebration banner returned a plan button where it used to\nreturn the canvas), which is a worse fault than the mis-tap it fixed, so it is reverted and left to Ian."
   }
  ],
  "result": {
@@ -324,7 +329,7 @@
     "heis": "518d1b18f940a574",
     "history": "60e1b716d1343705",
     "universe": "a787a1c0198a6cd9",
-    "screens": "668cf5fb7905f988"
+    "screens": "133cc910921424f9"
    }
   ]
  }

@@ -1,5 +1,5 @@
 {
- "fp": "e79553f5b28e1857",
+ "fp": "cb3e4c0a8c662b6f",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -795,6 +795,11 @@
    "fp": "e79553f5b28e1857",
    "from": "cb3e4c0a8c662b6f",
    "note": "Round 142: display only, proved field by field before this re-record (screens the only field that moved in all\nseven, zero non-screens fields). Three changes draw inside #app. The mid-game plan block is three siblings\nwhere it was one div, with the controls a player taps (plans, subs, acts) in a sticky block pinned the action\nbar's own measured height above the bottom, which took the plan buttons whose centre belongs to one of the\nbar's own buttons from 18 of 43 to 0 of 55. Every player page carries a hometown, read from the man's name by\nhash inside his known country and never stored. The shared trade row carries the nation tag it has had on\nroster rows since round 115."
+  },
+  {
+   "fp": "cb3e4c0a8c662b6f",
+   "from": "e79553f5b28e1857",
+   "note": "Round 142: display only. Two changes draw inside #app: every player page carries a hometown, read from the\nman's own name by hash inside his known country and never stored, and the shared trade row carries the nation\ntag roster rows have had since round 115. The mid-game plan block is back to the shape it had before this\nround: its pinned version covered the highlights pitch (the block rode up to 359-521 over a field at 290-501\nin pro basketball, and the tap point under the celebration banner returned a plan button where it used to\nreturn the canvas), which is a worse fault than the mis-tap it fixed, so it is reverted and left to Ian."
   }
  ],
  "result": {
@@ -809,7 +814,7 @@
     "heis": "f893f22fc4107a7a",
     "history": "71c362e832211997",
     "universe": "31f55f95eecee9ee",
-    "screens": "ac869ad18b13aa93"
+    "screens": "f631503b5d2a0286"
    },
    {
     "year": 2027,
@@ -821,7 +826,7 @@
     "heis": "2f220416e83d2a43",
     "history": "01c5a87309b19679",
     "universe": "7b3088c32af9b9c4",
-    "screens": "9fbeb61d0ac9cd94"
+    "screens": "9be1dfd6f66c0d4b"
    }
   ],
   "Coppin State#2024": [
@@ -835,7 +840,7 @@
     "heis": "749d438ac26015d9",
     "history": "6f85fb2e714d2bd2",
     "universe": "07249421f8325492",
-    "screens": "647f3b0024d8d6f6"
+    "screens": "019efc6073614083"
    },
    {
     "year": 2027,
@@ -847,7 +852,7 @@
     "heis": "4f16265f639e336a",
     "history": "7930dd0ed2723d44",
     "universe": "b41040ed167e0f47",
-    "screens": "24d51230b7963f70"
+    "screens": "24960b96347ae803"
    }
   ],
   "Gonzaga#777": [
@@ -861,7 +866,7 @@
     "heis": "3bbc2bb7f552d4db",
     "history": "04aec285fd384c1a",
     "universe": "affbf0555497e173",
-    "screens": "8cf0d3c4004fa6f0"
+    "screens": "1df1faa8e8a2cb2a"
    },
    {
     "year": 2027,
@@ -873,7 +878,7 @@
     "heis": "37a7a78dbdd72509",
     "history": "3f7443bcadd1b7d3",
     "universe": "b97ccfc43edfb7ed",
-    "screens": "c4dfa02116c1383d"
+    "screens": "daedc28bc72e7c57"
    }
   ],
   "schedules#60": [

@@ -438,56 +438,10 @@ function setPlanMidGame(p){
 function livePlanBarHTML(){
   if(!live||live.done||typeof PLANS==="undefined")return "";
   const cur=livePlanNow(), HLM=[["goals",hlGoalsLabel()],["key","Key moments"],["all",hlAllLabel()],["full",hlFullLabel()],["off","Off"]];
-  /* Round 142: three blocks where this was one div, because a sticky element is confined to its own parent's
-     box. Pinning a row INSIDE the single `.liveplan` held only while that div was itself in view and left 27 of
-     43 plan buttons covered; the buttons' own block has to sit at the same level as the rest of the live view,
-     whose container spans the page, which is what measures 0. Head and tail stay in flow, so the pinned part is
-     48 to 61px rather than the whole 300 to 318px block (hockey and soccer at 390px). */
-  const btns=Object.keys(PLANS).concat(Object.keys(liveExtra())).map(k=>`<button class="spbtn${planArmed(k)?" armed":""}" id="mp-${k}" data-midplan="${k}" aria-pressed="${cur===k}">${planArmed(k)?"Tap again: ":""}${esc(livePlanLabel(k))}</button>`).join("");
-  const head=`<div class="liveplan liveplanhead" style="margin:8px 16px 2px">${guideNote("live",GUIDE_LIVE)}${live.h2h?"":`<div class="fnote" style="margin-bottom:4px">Game plan from here${(live.pm||[]).some(x=>String(x[2]).indexOf("act:")!==0)?" (changed in this game)":""}</div>`}</div>`;
-  /* The pinned block holds every control a player taps mid-game, not just the plan buttons: measured with the
-     buttons alone pinned, 17 of 46 were still covered at some point and almost all of them were the subs
-     ("Kelly for Roux" in 57 of 76 samples) and soccer's acts ("Press higher", "Go direct"), which were sitting
-     in the tail in flow. The guide note, the label and the Highlights row stay in flow, because those are read
-     rather than tapped under time pressure, and they are what made the whole-block pin 300 to 318px. */
-  const pin=live.h2h?"":`<div class="liveplan planpin" style="margin:0 16px 2px"><div class="wspeed">${btns}</div>${liveSubsHTML()}${liveActsHTML()}</div>`;
-  const tail=`<div class="liveplan liveplantail" style="margin:2px 16px 2px">${typeof hlCan==="function"&&hlCan()?`<div class="fnote" style="margin:6px 0 4px">Highlights</div>
-    <div class="wspeed">${HLM.filter(([v])=>v!=="full"||(typeof HL_SPORT!=="undefined"&&HL_SPORT.ambient)).map(([v,l])=>`<button class="spbtn" id="hl-${v}" data-hlm="${v}" aria-pressed="${hlMode()===v}">${l}</button>`).join("")}</div>`:""}</div>`;
-  return head+pin+tail }
-/* Round 142: keep the mid-game plan row clear of the fixed action bar. The row is the last flow content and
-   the bar is fixed over the bottom 135px at 390px, so at the page's RESTING scroll the row can sit inside the
-   bar's band: measured on the build before this, 18 of the 43 plan buttons seen through a played game have
-   their own centre taken by one of the bar's OWN buttons at some point, in five of the seven sports (soccer 5
-   of 14 at once, pro football all 3, pro basketball 4, college football 3, college basketball 3; hockey's five
-   are only ever drawn below the window and baseball draws no row at all). Round 107's pointer-events:none lets
-   a tap through the bar's fade and its gaps, which is every case EXCEPT the row sitting behind a button, which
-   is every case here. So the app scrolls the row clear, the way round 141 scrolls a call card clear of the
-   mini bar, and `.liveplan` carries the matching scroll-margin-bottom.
-   It must not fight the player's own scrolling, so it fires only when the row's own signature changes (a new
-   call, a new set of buttons), never on the ticks between, and only when the row really is behind the bar. */
-function planRowClear(){ try{
-  const row=document.querySelector(".planpin")||document.querySelector(".liveplan"); if(!row)return;
-  const bar=document.querySelector(".actionbar"); if(!bar)return;
-  const B=bar.getBoundingClientRect(); if(!B.height)return;
-  /* Scrolling cannot do this job and the measurement said so twice. The row is in flow and the bar is fixed
-     over the bottom of the window, so at SOME scroll the row is always behind it; a one-shot scroll is undone
-     by the next render, and the live view redraws several times a second. Version one (scrollIntoView with a
-     scroll-margin off --barh) took it from 18 of 43 buttons to 33 of 49, because --barh reads 96 while the bar
-     measures 135; version two scrolled by the two rects and held at 33 of 49, with the row merely on screen
-     more often. So the row leaves plain flow: sticky, pinned the bar's own measured height above the bottom,
-     which is Ian's "keep the row clear of the bar's height" done the only way that can hold. The offset is
-     read off the bar every render rather than from a variable, which is the mistake this round already made
-     once and round 141 made before it. */
-  /* Pin the plan BUTTONS only (`.planpin`), not the whole `.liveplan` block, which also carries the guide
-     note, the label, the subs, the extras and the Highlights row: measured at 390px the whole block is 318px in
-     hockey and 300px in soccer, which with the 135px bar would leave the game itself 203px of a 664px window.
-     The row's own look is a CSS rule and its only moving part is the bar's measured height, published here as a
-     custom property on <html> so nothing inside #app changes and the screens hash cannot move. Only while the
-     bar really is fixed: at 1024px it measured fixed too, but `body{padding-bottom:0}` there says not to assume
-     it, and a sticky offset against a bar that is in flow would push the row up for nothing. */
-  if(getComputedStyle(bar).position!=="fixed"){ document.documentElement.style.removeProperty("--planbot"); return }
-  document.documentElement.style.setProperty("--planbot",Math.round(B.height+8)+"px");
-}catch(e){} }
+  return `<div class="liveplan" style="margin:8px 16px 2px">${guideNote("live",GUIDE_LIVE)}${live.h2h?"":`<div class="fnote" style="margin-bottom:4px">Game plan from here${(live.pm||[]).some(x=>String(x[2]).indexOf("act:")!==0)?" (changed in this game)":""}</div>
+    <div class="wspeed">${Object.keys(PLANS).concat(Object.keys(liveExtra())).map(k=>`<button class="spbtn${planArmed(k)?" armed":""}" id="mp-${k}" data-midplan="${k}" aria-pressed="${cur===k}">${planArmed(k)?"Tap again: ":""}${esc(livePlanLabel(k))}</button>`).join("")}</div>${liveSubsHTML()}${liveActsHTML()}`}
+    ${typeof hlCan==="function"&&hlCan()?`<div class="fnote" style="margin:6px 0 4px">Highlights</div>
+    <div class="wspeed">${HLM.filter(([v])=>v!=="full"||(typeof HL_SPORT!=="undefined"&&HL_SPORT.ambient)).map(([v,l])=>`<button class="spbtn" id="hl-${v}" data-hlm="${v}" aria-pressed="${hlMode()===v}">${l}</button>`).join("")}</div>`:""}</div>` }
 function liveGap(){
   // a full match: the pitch keeps playing between the moments, so each stretch takes long enough to watch (round 68)
   if(typeof hlMode==="function"&&hlMode()==="full"&&typeof HL_SPORT!=="undefined"&&HL_SPORT.ambient&&typeof hlCan==="function"&&hlCan())return Math.round(Math.max(1200,(HL_SPORT.fullMs||4200)/Math.sqrt(speedMult())));   // round 99: each sport its own length (Ian: "Full match is not showing the full match")
@@ -4440,7 +4394,6 @@ function render0(){
     { const d=document.querySelector("details.livestats"); if(d)d.ontoggle=()=>{ liveStatsOpen=d.open } }
     bindGuide();
     if(typeof hlMount==="function")hlMount();
-    planRowClear();
     if(live.ask){
       // a call ignores taps for 0.7 s after it appears: at Very fast the 25' call came up under a tap meant for the
       // game, took it as an answer, and graded a call the player never made (Grokbot, soccer: five matches)
