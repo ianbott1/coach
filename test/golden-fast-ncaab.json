@@ -1,5 +1,5 @@
 {
- "fp": "a88a87b74a322e03",
+ "fp": "605ccab003d46445",
  "log": [
   {
    "fp": "50b6ced4602cd001",
@@ -305,6 +305,11 @@
    "fp": "a88a87b74a322e03",
    "from": "e6a81b425f3ba95e",
    "note": "Round 142: display only. Two changes draw inside #app: every player page carries a hometown, read from the\nman's own name by hash inside his known country and never stored, and the shared trade row carries the nation\ntag roster rows have had since round 115. The mid-game plan block is back to the shape it had before this\nround: its pinned version covered the highlights pitch (the block rode up to 359-521 over a field at 290-501\nin pro basketball, and the tap point under the celebration banner returned a plan button where it used to\nreturn the canvas), which is a worse fault than the mis-tap it fixed, so it is reverted and left to Ian."
+  },
+  {
+   "fp": "605ccab003d46445",
+   "from": "a88a87b74a322e03",
+   "note": "Round 143: the market lists carry the nation tag their roster rows have had since round 115 (261 of 304 rows\nthat name a man, in the five sports with a nationality mix; both footballs have no mix and stay at 0), and the\ninjury badge says the season is over where the report does. Display only: screens alone moved, no other field."
   }
  ],
  "result": {
@@ -319,7 +324,7 @@
     "heis": "f893f22fc4107a7a",
     "history": "71c362e832211997",
     "universe": "31f55f95eecee9ee",
-    "screens": "f631503b5d2a0286"
+    "screens": "72912f68da4140ee"
    }
   ]
  }
