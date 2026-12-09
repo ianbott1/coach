@@ -26,10 +26,17 @@ const ok=(c,msg)=>{ checks++; if(!c){ bad++; console.log('    FAIL '+msg) } };
     if(await p.evaluate(()=>!!live&&!live.done)){ on=true; break } }
   if(!on){ empty.push(tag+' (no live game)'); await ctx.close(); continue }
   let seen=0, rows=0, tallest=0;
-  for(let i=0;i<500;i++){
+  for(let i=0;i<300;i++){
+    /* Tick, then let the app RENDER, then read. The first version did all three inside one evaluate loop with
+       no waits, so no timer ever fired and the DOM stayed on whatever was last drawn: on the build with the
+       fault six of the seven sports reported "no plan row drawn in a live game" and the test failed for the
+       wrong reason again. The row is only on screen in 2 to 30% of samples on that build, which is the fault,
+       so the cadence has to give it the chance to appear. */
+    const adv=await p.evaluate(()=>{ if(!live||live.done)return {d:1};
+      if(live.ask){ answerLive(live.ask.dp.opts[0][0]); return {} } liveTick(); return {} });
+    if(adv.d)break;
+    await p.waitForTimeout(60);
     const st=await p.evaluate(sel=>{ if(!live||live.done)return {d:1};
-      if(live.ask){ answerLive(live.ask.dp.opts[0][0]); return {} }
-      liveTick();
       /* Do NOT gate on `.planpin`: keying a group on a flag the fix introduces is the trap CLAUDE.md records,
          and it would make this test report "nothing measured" on the build that HAS the fault instead of
          failing on it. Gate on the controls themselves, which both builds draw, and measure the pinned block's
