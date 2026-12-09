@@ -453,24 +453,22 @@ function livePlanBarHTML(){
    mini bar, and `.liveplan` carries the matching scroll-margin-bottom.
    It must not fight the player's own scrolling, so it fires only when the row's own signature changes (a new
    call, a new set of buttons), never on the ticks between, and only when the row really is behind the bar. */
-let planRowAt=null;
 function planRowClear(){ try{
   const row=document.querySelector(".liveplan"); if(!row)return;
   const bar=document.querySelector(".actionbar"); if(!bar)return;
-  const sig=(live&&live.ckey||"")+"|"+(live&&live.ask?"ask":"on")+"|"+row.querySelectorAll("button").length;
-  if(sig===planRowAt)return;
-  const R=row.getBoundingClientRect(), B=bar.getBoundingClientRect();
-  if(R.bottom<=B.top||R.top>=B.bottom)return;          /* already clear: leave the page where the player put it */
-  if(R.height>window.innerHeight-B.height-8)return;    /* taller than the space above the bar: scrolling cannot help */
-  planRowAt=sig;
-  /* NOT scrollIntoView({block:"end"}) with a scroll-margin off --barh, which is what this was first built as
-     and it made the fault WORSE, 18 of 43 buttons to 33 of 49: --barh read 96 while the bar measured 135 tall,
-     so the row landed with its bottom at about y=556, inside the bar's band of 529 to 664. That is round 141's
-     mistake in another costume, a bar's height taken from a variable instead of from the bar in front of you.
-     Scroll by what the two rects actually say, and leave it alone when there is not enough scroll to do it. */
-  const want=R.bottom-(B.top-8);
-  const left=(document.documentElement.scrollHeight-window.innerHeight)-window.scrollY;
-  if(want>0&&left>0)window.scrollBy(0,Math.min(want,left));
+  const B=bar.getBoundingClientRect(); if(!B.height)return;
+  /* Scrolling cannot do this job and the measurement said so twice. The row is in flow and the bar is fixed
+     over the bottom of the window, so at SOME scroll the row is always behind it; a one-shot scroll is undone
+     by the next render, and the live view redraws several times a second. Version one (scrollIntoView with a
+     scroll-margin off --barh) took it from 18 of 43 buttons to 33 of 49, because --barh reads 96 while the bar
+     measures 135; version two scrolled by the two rects and held at 33 of 49, with the row merely on screen
+     more often. So the row leaves plain flow: sticky, pinned the bar's own measured height above the bottom,
+     which is Ian's "keep the row clear of the bar's height" done the only way that can hold. The offset is
+     read off the bar every render rather than from a variable, which is the mistake this round already made
+     once and round 141 made before it. */
+  row.style.position="sticky";
+  row.style.bottom=Math.round(B.height+8)+"px";
+  row.style.zIndex="24";
 }catch(e){} }
 function liveGap(){
   // a full match: the pitch keeps playing between the moments, so each stretch takes long enough to watch (round 68)

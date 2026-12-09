@@ -118,13 +118,18 @@ different clothes: a bar's height taken from a variable instead of from the bar 
 is reverted and `planRowClear()` now scrolls by what the two rects say, `R.bottom-(B.top-8)`, bounded by the
 scroll actually left, and does nothing when there is none.
 
-**The fix**, in the round 141 idiom but on the bottom edge: `planRowClear()` after the live render
-scrolls `.liveplan` clear with `block:"end"` by the distance the bar's own rect
-says, measured at the moment of the scroll. It fires only
-when the row's signature changes (a new call, a new set of buttons), never on the ticks between, so it cannot
-fight the player's own scrolling, and it does nothing when the row is already clear or is taller than the
-space above the bar. Built, `build.py site` clean, parse-check ok on all seven, re-measuring as
-background id bsh1bil8n into planrow-after2.log.
+**Version two also held at 33 of 49, and that settles the approach: scrolling cannot do this job.** The row
+is in flow and the bar is fixed over the bottom of the window, so at SOME scroll the row is always behind it,
+and a one-shot scroll is undone by the next render, of which the live view does several a second. Version two
+merely put the row on screen more often (hockey 7 samples of 420 to 289) while leaving it just as overlapped.
+
+**So my stated default was refuted by measurement, and version three is the only shape that can hold:** the
+row leaves plain flow and becomes `position:sticky` pinned the bar's OWN measured height plus 8px above the
+bottom, set from the bar's rect on every render rather than from `--barh`. That is still Ian's "keep the row
+clear of the bar's height", done the only way that holds, and it is not "move it into the bar": the row keeps
+its place in the page and costs no bar height, it simply stops sliding underneath. Measuring now, background
+id bxrr390sa, planrow-after3.log. If this does not reach 0, item 1 is handed to Ian as a design call with all
+three measurements, and the batch moves to item 2 rather than spending the night on it.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both
