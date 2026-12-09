@@ -100,5 +100,18 @@ ok(ev('NAMES.indexOf("Real Madrid")<0'), `no continental club has entered NAMES`
 ok(ev('SEA.rec["Real Madrid"]===undefined'), `nor the league's record map`);
 const lg=ev(`[].concat(...SEA.weeks.map(w=>w.games||[])).filter(x=>x.euro).length`);
 ok(lg===0, `and no European tie was pushed into a league week (${lg})`);
+
+/* Two careers must not get the identical European season. Both RNGs were seeded from the year alone and season
+   one's field is fixed, so every career on earth watched the same 144 results. */
+const other=load('soccer-coach.html'); other.ev('window.scrollTo=()=>{}');
+other.newDynasty('Wrexham',777,'T');
+const fx=a=>a.ev('JSON.stringify((SEA.euro&&SEA.euro.fix||[]).map(f=>f.week+":"+f.home+" v "+f.away))');
+const sameFix=fx(api)===fx(other);
+ok(!sameFix, sameFix?`every career gets the IDENTICAL European draw`:`a different career gets a different draw`);
+let go=0; while(other.SEA.phase!=='done'&&go++<600)other.doAdvance();
+const sc=a=>a.ev('JSON.stringify((SEA.euro&&SEA.euro.res||[]).map(r=>r.home+" "+r.hp+"-"+r.ap+" "+r.away))');
+ok(sc(api)!==sc(other), `and different results: two careers do not watch the same European season`);
+const w1=ev('LEAGUE.euro.table(SEA)[0].team'), w2=other.ev('LEAGUE.euro.table(SEA)[0].team');
+console.log(`  -- seed 1 topped by ${w1}; seed 777 topped by ${w2}`);
 console.log(bad?`MISMATCH ${bad} check(s) failed`:'MATCH all checks');
 process.exit(bad?1:0);

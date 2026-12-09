@@ -74,7 +74,15 @@ function attrSync(u,focus,summer){
    attributes still sum to his rating (attrFix). No dice. */
 function attrRecentre26(u){
   const by={};
-  Object.keys(u.roster).forEach(t=>{ const R=u.roster[t]; if(!Array.isArray(R))return;
+  /* round 145: the league's own clubs, not every key in u.roster. This reads a GROUP-WIDE shift over the men it
+     collects and then applies it to every man, so any club in the roster map moves every English player's
+     attributes. Soccer's continental field (31 clubs, outside NAMES) moved all 164 English clubs on the summer,
+     which is why the FULL golden's SEASON TWO changed games, post, champion, rec, poll, heis and history while
+     season one was clean: this runs on a summer only.
+     Second of this family, after styleTable in this same file. A no-op wherever the roster map holds exactly
+     NAMES, which is every sport but soccer on engine 46, and the goldens are the proof. */
+  const own=(typeof NAMES==="undefined")?null:NAMES;
+  (own||Object.keys(u.roster)).forEach(t=>{ const R=u.roster[t]; if(!Array.isArray(R))return;
     R.forEach(p=>{ if(!p||p.r==null||!Array.isArray(p.at))return; const g=attrGrp(p), K=attrKeys(g); if(!K.length||p.at.length!==K.length)return;
       (by[g]=by[g]||[]).push(p) }) });
   // round 112: the shift read from the other clubs only (as recentre26), and made to every man

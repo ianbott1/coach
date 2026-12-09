@@ -181,7 +181,7 @@ function euroDraw(u,sea,seed){
   if(!u||!(u.engV>=EURO_V))return null;
   const clubs=euroEnglish(u,sea).concat(EURO_NAMES);
   if(clubs.length!==EURO_SIZE)return null;
-  const rng=new RNG((((+seed||0)*31)^0x3a70)>>>0);
+  const rng=new RNG(euroSeed(u,(((+seed||0)*31)^0x3a70)>>>0));   // the career's own dice, not the year's
   const nights=euroNights(); if(nights.length<EURO_MATCHES)return null;
   /* the order the clubs sit in the circle is the one thing the seed decides */
   const C=clubs.slice();
@@ -258,6 +258,15 @@ function euroElo(sea,t){ const e=sea&&sea.elo?sea.elo[t]:null; return (e==null)?
 
 /* The eight nights, drawn once a season. sea.euro is season state only: no key of U is touched, so a career in
    progress is unaffected and the golden `universe` field cannot see it. */
+/* The career's own European dice. Seeding these from the YEAR alone gave every career on earth the identical
+   European season: season one's field is fixed, so Arsenal on seed 1 and Wrexham on seed 777 watched the same
+   36 clubs play out the same 144 results. S.seasonSeed is derived from the career's own seed (99_app.js:1111)
+   and advanced each season (1680), and it is restored with the save, so it varies by career and by year while
+   still replaying identically on a reload. */
+function euroSeed(u,salt){
+  const c=(typeof S!=="undefined"&&S&&S.seasonSeed)?(S.seasonSeed>>>0):0;
+  return ((((u&&u.year)||2026)*7919)^(c*2654435761)^salt)>>>0;
+}
 function euroStart(u,sea,seed){
   if(!u||!(u.engV>=EURO_V)||!sea)return null;
   const eng=euroEnglish(u,sea), draw=euroDraw(u,sea,(+seed||0));
