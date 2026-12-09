@@ -1337,7 +1337,7 @@ unreachable from any live build, so nothing a tester is playing moved.
     13px head block instead and reported "position static, background NONE" about an element that was never
     meant to be pinned. Both probes report the computed position and background, which is the only reason two
     convincing wrong numbers were caught.
-  - **v6, shipped: 0 of 55.** `livePlanBarHTML()` emits three siblings: a head (guide note, label) in flow, a
+  - **v6, built and then REVERTED: 0 of 55 covered, but it rides over the match.** `livePlanBarHTML()` emits three siblings: a head (guide note, label) in flow, a
     `.planpin` block holding every control a player TAPS (plans, subs, acts) pinned the bar's own measured
     height above the bottom, and a tail (Highlights) in flow. `planRowClear()` publishes the bar's measured
     height as `--planbot` on `<html>`, so nothing inside `#app` moves for it, and sets nothing unless the bar's
@@ -1346,7 +1346,19 @@ unreachable from any live build, so nothing a tester is playing moved.
     hockey; the game keeps 466 to 263px. `tools/measure/planrow-cost.js` is the probe for the cost; its own
     guard failed all fourteen readings first time, because it measured at a call screen, where no plan row
     exists.
-  - **`test/plan-reach.js`, registered in the fast tier**, checks both halves: every mid-game control reachable
+  - **Why v6 is NOT in the build.** The fast tier failed `phone-live.js`: "basketball-coach-pro.html: under the
+    middle of the banner the page draws DIV.fnote, not the field". Measured with `tools/measure/banner-under.js`
+    on both builds: the highlights field sits at 290-501 and the pinned block at 359-521, so the tap point under
+    the celebration banner returned `BUTTON.spbtn` "Shorten the game" where the root build returns `CANVAS.hlcv`.
+    Covering the match a player is watching is worse than the mis-tap it fixes, so the whole pinning was taken
+    back out: the `livePlanBarHTML()` body restored from 86b39ff, `planRowClear()` and its call deleted, the
+    `.planpin` rule removed from `src/_head.html`, and `plan-reach.js` unregistered from the tier. Verified after
+    the revert: `phone-live.js` MATCH 26 checks over 68 mini-bar positions, and the plan row back at its old
+    **18 of 43**. Any future version has to shorten the highlights pitch so the controls sit below it, which is a
+    change to the match view in all seven games and Ian's call. The fault is OPEN, unchanged from the published
+    build.
+  - **`test/plan-reach.js`, in the repo but NOT registered in the tier** (it fails on the shipped build, which
+    has the fault), checks both halves: every mid-game control reachable
     at its own centre (on-screen rects only), and the pinned block under a 280px ceiling. Writing it took two
     goes at one class of mistake, each caught only by running it on the build that should fail: it gated on
     `.planpin`, the fix's own flag, so it reported "nothing was measured" for all seven on the faulty build;
@@ -1354,6 +1366,15 @@ unreachable from any live build, so nothing a tester is playing moved.
     re-rendered, and six of seven sports again measured nothing. Honest now: on the root build it FAILS naming
     nba's "Tight rotation" reaching Pause and nhl's "Pour it on" reaching Skip to next call; on this build
     MATCH 687 checks.
+  - **The gate.** Two fast tiers, the first of which caught the pitch regression above. On the released build:
+    167 passed, 4 failed, all four failing on the published build too (soccer's scoring band in `longrun`, the
+    college bench men in `polish`, the college three-point leader and soccer's deputy keeper in `boxscores`,
+    `fb-full`'s Clemson case). `regressions.js` on the root build: **3 of 11183 checks failed**, and the
+    published build fails the same three with the same numbers, so they are the known list there too:
+    basketball's payroll 224.3 past 221.686, college basketball's healthy-backup promotion costing strength
+    (1703 to 1675), and baseball's win chance showing 46% where it wins 35% (gap 31, mean 6.1 over 5 opponents).
+    `confirm-taps` MATCH 195. Old careers, engines 41 to 45: 30 of 35 fingerprints identical to the published
+    build, the five that differ being hockey's `screens` alone, which is the new hometown line.
   - **Hometowns, every player page, all seven.** Built the way `natOf` is built, the only way it can be built
     without an engine gate: read from the man's own name by hash inside his known country, NEVER stored and
     never drawn, so the same man always has the same town and `universe` cannot move. Where no country is known
