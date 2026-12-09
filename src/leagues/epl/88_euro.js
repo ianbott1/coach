@@ -126,22 +126,36 @@ const EURO_MATCHES=8;
 const EURO_SIZE=36;
 
 /* last season's top five, or the five strongest clubs in season one */
+/* Who England sends. Ian's rule: season one is whoever really starts in Europe this season, and after that it
+   is where you finished.
+   The first cut read `u.history`, a field that DOES NOT EXIST anywhere in this game: history is S.history, the
+   save's own book, and each entry holds only the coach's own club. So that branch could never fire and every
+   season would have handed Europe to the same five clubs forever. Caught by feeding the function a table and
+   watching it return the written-down five anyway.
+   There is no stored final table to recover either, so one has to be banked while the finished season is still
+   in SEA, which euroBank below does from LEAGUE.position. */
 function euroEnglish(u,sea){
   const pl=NAMES.filter(t=>DIVS[CONF[t]]&&DIVS[CONF[t]].tier===1);
-  const hist=(u&&u.history)||[];
-  const last=hist.length?hist[hist.length-1]:null;
-  if(last&&last.table&&last.table.length){
-    const five=last.table.filter(t=>pl.indexOf(t)>=0).slice(0,5);
-    if(five.length===5)return five;
-  }
-  /* season one has no last season, and Ian's rule is that it should be whoever really starts in Europe this
-     season: Arsenal, Aston Villa, Liverpool, Manchester City and Manchester United in 2026-27. Aston Villa is
-     NOT one of the five strongest clubs in the game, which is what this used to return, so the real list is
-     written down rather than derived. From season two it is last season's table, above. */
+  const q=(u&&u.euroQual)||null;
+  if(Array.isArray(q)){ const five=q.filter(t=>pl.indexOf(t)>=0).slice(0,5); if(five.length===5)return five }
+  /* season one has no last season: the real 2026-27 English five, written down rather than derived, because
+     Aston Villa is NOT one of the five strongest clubs in the game, which is what this used to return. */
   const REAL_FIRST=["Arsenal","Aston Villa","Liverpool","Manchester City","Manchester United"];
   const have=REAL_FIRST.filter(t=>pl.indexOf(t)>=0);
   if(have.length===5)return have;
   return pl.slice().sort((a,b)=>(u.perceived[b]||0)-(u.perceived[a]||0)).slice(0,5);
+}
+
+/* Banked at season end, while the finished season is still in SEA: LEAGUE.position reads SEA.table and SEA.rec,
+   so after the offseason runs the table is gone. Writes a key to U, which the golden `universe` field covers, so
+   it is gated on the career's own engine: an older career must not gain it. */
+function euroBank(u,sea){
+  if(!u||!(u.engV>=EURO_V)||!sea)return 0;
+  const pl=NAMES.filter(t=>DIVS[CONF[t]]&&DIVS[CONF[t]].tier===1);
+  if(pl.length<5||typeof LEAGUE.position!=="function")return 0;
+  const ord=pl.slice().map(t=>[t,LEAGUE.position(t)||999]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  u.euroQual=ord.slice(0,5);
+  return u.euroQual.length;
 }
 
 /* the nights this season can use, in order */
@@ -204,4 +218,4 @@ LEAGUE.nat.also=(()=>{ const have={}, out=[];
    European result). */
 LEAGUE.euro={ v:EURO_V, on:euroOn, field:EURO_FIELD, names:EURO_NAMES, is:euroIs,
   nation:euroNation, strength:euroStrength, build:euroBuild,
-  matches:EURO_MATCHES, size:EURO_SIZE, english:euroEnglish, nights:euroNights, draw:euroDraw };
+  matches:EURO_MATCHES, size:EURO_SIZE, english:euroEnglish, bank:euroBank, nights:euroNights, draw:euroDraw };

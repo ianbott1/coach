@@ -1625,6 +1625,10 @@ function endSeason(rng,choices,act,seasonTeam){
   // the entry is written before the offseason runs: promotion, relegation
   // and realignment move teams, and the season belongs to the group it was played in
   const entry=seasonEntry(my);
+  /* round 145 (soccer): bank who finished in Europe's places while the finished season is still in SEA.
+     LEAGUE.position reads SEA.table, so once the offseason has run the table is gone and the next season's
+     European field would be unknowable. Gated inside on the career's own engine. */
+  if(LEAGUE.euro&&LEAGUE.euro.bank)try{ LEAGUE.euro.bank(U,SEA) }catch(e){}
   if(typeof bankStory==="function")bankStory(entry);   // its comeback and collapse; the head-to-head with each coach (round 41)
   const known=new Set(); NAMES.forEach(t=>(U.roster[t]||[]).forEach(p=>{ if(p)known.add(p) }));   // who was on a roster before the summer
   if(typeof peopleBank==="function"&&!isHotSeat())peopleBank(entry,my);   // round 111: the room's stories (core 93_morale)

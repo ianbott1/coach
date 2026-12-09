@@ -1,7 +1,48 @@
+## Round 145, European cups (branch `cups`)
+
+Ian's rule, in his words: "The teams that are in Europe should be based on who starts in Europe in this season
+in real life (for the first season, after that it should be all based on where you finished)."
+
+Done and measured
+- The REAL 2026-27 Champions League league phase, 36 clubs: the 31 non-English ones in `88_euro.js` under their
+  own real names (this game uses real club names and invents only players' names), plus the five England sends.
+- Season one's English five are the real ones: Arsenal, Aston Villa, Liverpool, Manchester City, Manchester
+  United. Aston Villa is NOT a top-five club by strength, so the list is written down, not derived.
+- After season one it is where you finished, banked at season end by `euroBank` from `LEAGUE.position` while the
+  finished season is still in SEA. Proved on a played season: positions 1-5 gave Arsenal, Manchester City,
+  Manchester United, Tottenham, Brighton.
+- Strengths from the real UEFA coefficients, fitted on the five clubs in both lists: 1626.9 + 4.040 * coeff.
+  Matches are played on `u.perceived` (80_season.js:32), and perceived equals program for these clubs at career
+  start, so the fit is on the right scale (measured, not assumed).
+- Name pools: Turkish and Ukrainian are new, Greek connected to the pool it already had, Belgium splits Flemish
+  and French, Azerbaijan borrows Turkish as a stated approximation.
+- The draw: circle method, 8 games each, 8 nights clear of cup weeks and the transfer deadline.
+
+Four bugs this round, each found by a control and NOT by the feature probe
+1. Strengths were on the PLAYER scale (58-74) where club Elo is wanted (Arsenal 2176): every European club was
+   built weaker than a sixth-tier amateur side. The probe only asked whether men existed.
+2. `u.history` DOES NOT EXIST in this game. History is `S.history` and holds only the coach's own club, so the
+   "where you finished" branch was dead code and every season would have sent the same five clubs forever.
+3. Naming a man's country took three attempts: putting the new countries in `LEAGUE.nat.mix` changed English
+   name GENERATION (natName falls back on it) and moved soccer's engine-45 golden; concatenating them inside
+   `natOf` changed what existing men are LABELLED (the list is weighted, a longer list picks differently). Only
+   a last resort, read for a man natOf could not name at all, leaves every old answer identical.
+4. A probe that passed vacuously: the bank's ordering check passed on an alphabetical list, because at career
+   start `LEAGUE.position` is 0 for every club. Only playing the season out with `doAdvance` showed it.
+
+Left on this feature
+- The matches are drawn but NOT played: no result, no standing of its own, no card. Core reads `LEAGUE.cup` as
+  singular, so a European result would print FA Cup round names unless given its own.
+- Continental clubs are absent from the style table (`93_attrs.js`), right while they are only opponents and
+  wrong once they play.
+- "In Europe" is read as the Champions League only, so real Europa and Conference League clubs get nothing in
+  season one. Ian's call.
+
 # RESUME
 
 ## Running
-Nothing.
+
+Nothing. The fourteen-record engine control (all seven sports, engines 45 and 46) was the last job.
 
 ## Round 144, in progress: the trade deadline as a day you are handed
 
@@ -77,7 +118,6 @@ and the only cover is `tools/measure/deadline-stop.js`, `tools/measure/deadline-
      `LEAGUE.offseason.newRoster` on a SEPARATE rng stream so the career's own draws cannot move. Engine-gated at
      46, and `ENGINE_NOW` is now 46 (this piece claims that number; the rivalries session was told not to).
    - Measured (`tools/measure/euro-field.js`): 31 of 31 squadded, 24 rated men each, Bayern 19 Germans of 24,
-     Real Castilla Spanish-speaking and 0 English, `NAMES` still exactly 164 so tables and transfers never see
      them, and `LEAGUE.position` no longer throws on one.
    - **Old careers never change, proved:** `ENGINE_NOW=45` reproduces all seven committed golden hashes exactly.
      On engine 46 every sport moves `universe` and NOTHING else, soccer included.
