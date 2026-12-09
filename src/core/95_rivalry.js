@@ -158,7 +158,12 @@ function rivalryThread(my,opp){
     if(by[g.y]===undefined){ by[g.y]={y:g.y,w:0,l:0,d:0}; order.push(g.y) }
     const b=by[g.y]; if(g.w===my)b.w++; else if(g.w)b.l++; else b.d++ });
   order.sort((a,b)=>a-b);
-  const full=!!(s&&s.games&&s.games.length>=25), clipped=full&&order.length>1;
+  /* The exact test for "games have been dropped", not a guess at the cap. s.w accumulates all-time wins per
+     club and is NEVER shifted, while s.games is capped, so the all-time total exceeding the window's length
+     is precisely the case where the oldest year is a part season. games.length>=25 was wrong: the shift
+     fires only PAST 25, so a pair with exactly 25 meetings has lost nothing and keeps its oldest year. */
+  const allTime=(s&&s.w)?Object.keys(s.w).reduce((n,k)=>n+(s.w[k]||0),0):0;
+  const full=!!(s&&s.games&&allTime>s.games.length), clipped=full&&order.length>1;
   const out=(clipped?order.slice(1):order).map(y=>by[y]);
   /* the season being played is not in the bank until endSeason, so it comes off the weeks the same way
      the card's figure does, and only when the bank does not already hold it */

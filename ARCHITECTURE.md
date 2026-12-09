@@ -1531,7 +1531,10 @@ unreachable from any live build, so nothing a tester is playing moved.
     figure fixed at 2291 and 3226 can only differ once a series has been banked, which a one-season walk never
     reaches. Residue (`tools/measure/screens-residue2.py`, which strips the longest common prefix AND suffix of each
     changed pair): **631 paired changed lines, 3 distinct residues, nothing unpaired** - `Atlantic`, `AL West`,
-    `AFC West`, which are the inserted labels and nothing else.
+    `AFC West`, which are the inserted labels and nothing else. **The scope of that residue check, stated
+    exactly, because it is narrower than the golden result it sits beside:** it ran on the FAST dumps of the four
+    pro sports, so it covers season 1 of four sports. The 36 full-record moves, and every college football,
+    college basketball and soccer move, are covered by the full residue run below.
   - **The round's main finding, and it is not the five below. A real verdict standing in for a measurement of
     something else.** Soccer's full golden record genuinely MISMATCHed on this change, so there is a real,
     non-empty verdict sitting there. But what it detects is the digest and stakes figure fixed at 2291 and 3226;
@@ -1549,7 +1552,11 @@ unreachable from any live build, so nothing a tester is playing moved.
     as a test group that judges nothing. The five, two of them mine:
     1. This round's probe scored **0 agreements and 0 disagreements** on its card-against-block figure and still
        printed MATCH, because at season end there is no next-up card to read a figure off. It now requires the
-       group to have run and judges 17 cases.
+       group to have run. First fix was itself the same fault one level down: requiring 17 cases in TOTAL let
+       four of the seven sports contribute zero (college football, pro football, college basketball and soccer
+       all scored 0 and 0), and those four include all three sports where the stale figure at 2291 and 3226
+       fires. The floor is now per sport, and the sampling follows the fixtures rather than every seventh
+       advance, so a sport cannot pass by being silent.
     2. The team page's `Rivalries` block is drawn **0 times in all seven golden walks**, so every golden MATCH
        anyone quotes about it is silent, not passing.
     3. College basketball's fast walk draws **one** next-up card in a whole season and it is not the rival

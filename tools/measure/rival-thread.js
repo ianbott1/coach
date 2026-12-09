@@ -46,7 +46,13 @@ for(const [f,team,lg,yrs] of ROWS){
     let g=0;
     while(A.SEA.phase!=='done'&&g++<3000){
       A.SEA.advance();
-      if(A.SEA.phase!=='week'||g%7)continue;
+      if(A.SEA.phase!=='week')continue;
+      /* sampling every seventh advance left the card-against-block group EMPTY in four of seven sports
+         (0 agreements and 0 disagreements in cfb, nfl, ncaab and epl), which is the very shape this round's
+         notes call the main finding. Sample every advance whose next opponent is a rival instead. */
+      const ngx=A.SEA.nextGame?A.SEA.nextGame(team):null;
+      const nox=ngx?(ngx.home===team?ngx.away:ngx.home):null;
+      if(!nox||!isRival(team,nox))continue;
       // the block's figure against the card's, both mid-season, so the card is actually drawn
       reset(); A.view='team'; A.teamTab='overview';
       let cardH=''; try{ cardH=A.myTeamView() }catch(e){}
@@ -59,8 +65,9 @@ for(const [f,team,lg,yrs] of ROWS){
         const nopp=ng?(ng.home===team?ng.away:ng.home):null;
         if(nopp){
           const fr=dh.split(/<div class="frow"/).slice(1).find(r=>strip(r).indexOf(nopp)>=0);
-          if(fr){ const fig=strip(fr).match(/(\d+)-(\d+)(?:-(\d+))?\s*$/);
-            if(fig){ if(fig[1]===cm[1]&&fig[2]===cm[2])L.blkAgree++; else {L.blkDis++;
+          if(fr){ const fig=(fr.match(/class="fcfp[^"]*"[^>]*>(\d+)-(\d+)(?:-(\d+))?</)||[]).slice(1);
+            if(fig[0]){ fig.unshift(null) }
+            if(fig[1]){ if(fig[1]===cm[1]&&fig[2]===cm[2])L.blkAgree++; else {L.blkDis++;
               if(L.dis.length<4)L.dis.push(`${lg} vs ${nopp}: card ${cm[1]}-${cm[2]}, block ${fig[1]}-${fig[2]}`)} } }
         }
       }
@@ -108,6 +115,7 @@ for(const [f,team,lg,yrs] of ROWS){
   if(anyNamed&&L.ctrl&&L.ctrlMark!==L.ctrl)fail.push(`${lg}: a NAMED rivalry lost its mark (${L.ctrlMark} of ${L.ctrl}) - the control broke`);
   if(lg==='mlb'&&!L.clip)fail.push(`mlb: never reached the 25-game cap, so the clipped-year case judged nothing`);
   if(lg!=='mlb'&&L.blk&&!L.thread)fail.push(`${lg}: block drew ${L.blk} rows and no multi-season thread`);
+  if(!L.blkAgree&&!L.blkDis)fail.push(`${lg}: the card-against-block group judged NOTHING here (0 and 0)`);
 }
 out.forEach(l=>console.log(l));
 console.log(`all: ${T.rowsGot} of ${T.rowsExp} rival schedule rows marked, ${T.blk} block rows `

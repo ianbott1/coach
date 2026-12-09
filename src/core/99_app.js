@@ -3233,7 +3233,7 @@ function weekNews(W){
        not banked until endSeason. rivalryRecord includes the meeting just played. */
     if(!rivG.winner){ const rr=rivalryRecord(rivG.home,rivG.away);
       items.push({p:85,k:"riv",tone:"flag",h:`${rivG.home} and ${rivG.away} draw ${nm}, ${rivG.hp}-${rivG.ap}`,
-        b:rr.n?`${rr.w}-${rr.l}${rr.d?"-"+rr.d:""} in the series for ${rivG.home} (won, lost, drawn).`:"Honours even."}) }
+        b:rr.n>1?`${rr.w}-${rr.l}${rr.d?"-"+rr.d:""} in the series for ${rivG.home} (won, lost, drawn).`:"Honours even."}) }
     else{
     const rr=rivalryRecord(rivG.winner,rivG.loser);
     let b=`${rivG.winner} keeps ${nm}.`;
