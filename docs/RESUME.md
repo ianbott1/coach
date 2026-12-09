@@ -4,6 +4,35 @@ Last updated: 8 December 2026, afternoon (rounds 139 and 140 are live on main; r
 
 ## The overnight plan, 8 to 9 December (Ian going to bed about 22:50)
 
+**Revised at 23:05, after Ian asked whether that was really all a night holds. It was not: the first version
+spent 3.5 of 9 hours on real work. The gate is what is fixed (tier 75 minutes, release steps about an hour,
+so 2h15 whatever the batch carries), and the batch is what scales. Ten items, ordered, built in order, cut
+from the BOTTOM at the 03:30 freeze rather than letting the freeze slip. Every one is either already measured
+or a missing feature, so none of them can come back "does not reproduce" the way today's four picks did.**
+
+The order, most valuable first, with why each is certain:
+
+1. **The plan row clear of the fixed bar** (open question 13). Measured: 28 of 47 plan buttons have their
+   centre under one of the bar's own buttons, six of seven sports, soccer all 14.
+2. **Highlights and speed do not stay where you put them** (Tier 4). A settings-persistence fault, which a
+   test can state exactly: set it, play on, read it back.
+3. **Wrong or misleading labels** (Tier 3). A wording sweep read off the rendered screen, cheap per sport.
+4. **Play credit is wrong in football** (Tier 3). Measured against the ledger the panel already keeps.
+5. **Late-call grades contradict the table shown, in hockey** (Tier 4). A contradiction between two things on
+   one screen, which is the cheapest kind to prove and to fix.
+6. **The two-tap armed state** (open question 11), the likeliest cause of Grokbot's "the plan played was not
+   the plan selected". Default answer applied: make the armed state louder, do not drop the 250ms floor.
+7. **Hockey's goal log order against the clock** (Tier 1).
+8. **A replay of another game opens on the key moments** (Tier 3). Small.
+9. **The 4th-down go percentage ignores field position** (Tier 4), only if it needs no engine gate; if it
+   does, it is out tonight by the no-engine-change default.
+10. **Around-the-league scores while you play** (Tier 3), the one feature-sized item, and the first to be cut
+    if anything above it overruns.
+
+Items 2, 4, 5, 7 and 9 get a probe on the published build before they are built, not to ask whether they are
+real but to get the figure the fix is measured against. Anything whose probe comes back clean is recorded as
+not reproducing and the next item down takes its place.
+
 Anchor: **round 142, the phone's mid-game plan row**, open question 13 in the triage. Already measured, so it
 cannot fail to reproduce: 28 of the 47 plan buttons seen on screen through a played game have their own centre
 taken by one of the fixed bar's own buttons, in six of the seven sports (soccer worst, all 14, nine at once).
@@ -25,8 +54,9 @@ steps 4 to 9 took about an hour):
   explanation of "the plan played was not the plan selected" (open question 11). Each probe is a counted group
   that FAILS if its case was never constructed. Anything not reproducing by 00:30 is out of the batch and
   recorded as not reproducing, the way today's four picks were.
-- **00:30 to 03:00. Build the batch**, the plan row first, then whatever reproduced: four to six items in one
-  piece, one rebuild, one golden pass. A commit per item, so any one can be reverted. A test per item that
+- **00:30 to 03:00. Build the batch** in the order above, one rebuild, one golden pass. Ten items in two and
+  a half hours is 15 minutes each including its test, which is only honest for the small ones: the order is
+  the plan, and the bottom is what goes when the clock says so. A commit per item, so any one can be reverted. A test per item that
   fails on the published build.
 - **03:00 to 03:30. Code freeze**, last commit, nothing written to `dist/` after this: `run-all.js` builds from
   `src` when it starts, so a build mid-tier swaps the pages under it.
