@@ -226,6 +226,10 @@ body{background:var(--ink);color:var(--bone);font-family:var(--body);
 .minibar .mt.lead{color:#fff;font-weight:700}
 .minibar .mn{font-weight:700;color:#fff;font-size:17px}
 .minibar .mc{color:rgba(255,226,92,.95);font-family:var(--mono);font-size:11px;text-transform:uppercase}
+/* round 142: the mid-game plan buttons ride above the fixed action bar instead of sliding under it. --planbot is
+   the bar's own measured height plus air, set by planRowClear() on every live render; the background is opaque for
+   the same reason the bar's own Skip button is (round 107), so the game does not scroll through the buttons */
+.liveplan .planpin{position:sticky;bottom:var(--planbot,143px);z-index:24;background:var(--ink);padding:6px 0;margin:0 -4px;border-radius:10px}
 .watchwrap{max-width:640px;margin:0 auto;padding-bottom:calc(var(--barh,96px) + 24px)}   /* round 72: the bar's measured height */
 .linescore{overflow-x:auto;margin:10px 0 2px}.linescore table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12px}
 .linescore th{text-align:left;font-weight:600;color:var(--bone);padding:2px 6px 2px 0;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}

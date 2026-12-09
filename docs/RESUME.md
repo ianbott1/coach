@@ -118,27 +118,39 @@ different clothes: a bar's height taken from a variable instead of from the bar 
 is reverted and `planRowClear()` now scrolls by what the two rects say, `R.bottom-(B.top-8)`, bounded by the
 scroll actually left, and does nothing when there is none.
 
-**Item 1 is FIXED, and the figure is 0 of 55.** Version three, the sticky row pinned the bar's own measured
-height above the bottom, reads 0 of 55 plan buttons overlapped in all seven sports, against 18 of 43 on the
-build before it. Two things worth reading in that: 55 buttons seen where there were 43, because baseball's
-row (0 samples on screen before, 330 of 333 now, 4 buttons) and hockey's (only ever drawn below the window
-before) are now visible at all, and the row is up in 415 to 419 of 420 samples in every sport, where college
-football's was up in 76 and hockey's in 7. The player can now see and reach the mid-game plan whenever it
-exists.
+**Item 1, after the advisor caught four things the 0 of 55 did not cover.** The reach probe only asks whether a
+plan button's own centre reaches itself. It says nothing about what the pinned block covers, and the goldens'
+MATCH is not evidence either way because the golden walk never draws a live plan row.
 
-Three versions, and the first two are why the measurement is not ceremony:
-- **v1**, `scrollIntoView({block:"end"})` with `scroll-margin-bottom:calc(var(--barh,96px) + 12px)`: made it
-  WORSE, 18 of 43 to 33 of 49. `--barh` reads 96 while the bar measures 135, so the row landed inside the
-  bar's band. Round 141's own mistake, a bar's height taken from a variable, repeated four hours after I
-  wrote it into ARCHITECTURE.
-- **v2**, scrolling by the two rects: held at 33 of 49. A one-shot scroll is undone by the next render and
-  the live view redraws several times a second, so the row only became more visible, not less covered.
-- **v3**, sticky: 0 of 55. Scrolling could never have worked, because in-flow content under a fixed bar is
-  behind it at SOME scroll by construction.
+- **What it cost, measured (`tools/measure/planrow-cost.js`, new).** Pinning the whole `.liveplan` block was
+  too much: the block is 318px in hockey and 300px in soccer at 390px, which with the 135px bar left the game
+  itself 203px of a 664px window. So only the plan BUTTONS are pinned now (`.planpin`), not the guide note, the
+  label, the subs, the extras and the Highlights row. Pinned row 48 to 61px, free window 460 to 473px in all
+  seven.
+- **It had no background at all**, so the game scrolled straight through the buttons. `.liveplan` has no rule in
+  `src/_head.html`; the bar's own Skip button carries `background:var(--ink)` for exactly this reason (round
+  107). The pinned row is opaque now, measured `rgb(16, 19, 28)` in all seven.
+- **It ran at every width on one measurement.** At 1024px the bar measures fixed too (110px), so sticky is right
+  there as well, but `body{padding-bottom:0}` says not to assume it: `planRowClear()` now sets nothing unless the
+  bar's computed position really is `fixed`.
+- **The shape is better for the goldens too.** The only moving part is the bar's measured height, published as
+  `--planbot` on `<html>`, so nothing inside `#app` changes; the look is one CSS rule and one class in the
+  template.
 
-Still to check before this counts as done: the seven fast goldens (running, background id bsmms5co9,
-gold142.log) because the fix sets inline styles on an element inside `#app` and the `screens` hash is over
-`app.innerHTML`, and a phone shot of a live screen to see what the pinned row costs in height.
+The cost probe's own guard earned its place twice: it FAILED all fourteen readings first time, because it
+measured at a call, and the plan row only exists in the non-call live view (`livePlanBarHTML` is spliced into
+`liveView`, not `liveCallView`).
+
+Three versions before that, and the first two are why the measurement is not ceremony: v1 (`scrollIntoView`
+with a margin off `--barh`) made it WORSE, 18 of 43 to 33 of 49, because `--barh` reads 96 while the bar
+measures 135; v2 (scrolling by the two rects) held at 33 of 49, because a one-shot scroll is undone by the next
+render and the live view redraws several times a second; v3 is sticky, which is the only shape that can hold,
+since in-flow content under a fixed bar is behind it at SOME scroll by construction.
+
+Running: the four geometry-dependent live tests alone (confirm-taps, plan-chosen, phone-live, score-visible),
+then the reach probe again on the narrower pin, background id b2zmwnhq8, logs geom142.log and
+planrow-after4.log. The row is now on screen in about 99% of live samples where it used to be 2 to 30%, so
+everything in `CALL_HOT_SEL` is present when nearly every call appears, which is exactly what those four test.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both
