@@ -96,26 +96,30 @@ round is worse than an unreleased one.
 2. **The heartbeat.** He cancelled it himself tonight, so it does not come back without his word.
 
 ## Running
-**The fast tier on the release build**, `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, background id
-b2czrihpg, log /private/tmp/claude-501/s/085514742691/scratchpad/tier142.log. Started 01:15, about two hours
-earlier than the plan's 03:30, because the build ran ahead: the slack buys time to fix whatever it finds rather
-than to build more. Nothing else runs beside it, and nothing writes to dist/ while it runs.
+Nothing. Round 142 is finished and pushed as `round142` (c79f840). The only step left is Ian's.
 
-Known failures to expect, from round 141: `longrun.js --short` soccer scoring late/early, `polish.js` the
-college bench men, `boxscores.js` the college three-point leader and soccer's deputy keeper, `fb-full.js` the
-Clemson case. Anything else is new and gets investigated before the release. The tier now carries two new
-tests, `plan-reach.js` and `hometown.js`, both of which fail on the pre-change build and pass on this one.
+## Where it stands, 06:10
+**Ian's step, and nothing is live until he takes it:**
+`git checkout main && git merge --ff-only round142 && git push origin main`
 
-## Done tonight
-- Item 1, the mid-game plan block: **0 of 55** controls covered, from 18 of 43. Five versions; v1 made it
-  worse, v2 did nothing, v4 and v5 were undone by sticky containment and by a descendant selector. Shipped
-  version pins the controls a player taps, 55 to 258px, opaque, guarded on a fixed bar.
-- Hometowns on every player page, all seven, read from the name by hash and never stored.
-- The nation tag on the shared trade row, 14 of 14 rows in the four sports that have a nationality mix.
-- Three items measured OUT: around-the-league scores (engine-gated), the replay default (already built in
-  rounds 136 to 139), the Highlights/speed item (does not reproduce on three paths, 226 readings).
-- Goldens re-recorded fast and full, display only proved field by field. Phone shots 28 of 28, read.
-- ARCHITECTURE.md carries the round 142 entry; the triage carries every item's measurement.
+**A mistake of mine he should know about first.** Every one of tonight's 30 commits went onto LOCAL `main`
+instead of a branch, because the session began on main after he merged round 141 and I never checked. Nothing
+was pushed to main: `origin/main` is still at 09a4b63, exactly where his merge left it. The commits now sit on
+`round142` and local `main` points back at `origin/main`. Nothing of his was overwritten and no published page
+changed; the rule that pushing is his is what contained it.
+
+**What is in the build:** hometowns on every player page in all seven, and the nation tag on the shared trade
+row. **What is not:** the mid-game plan fix, reverted after the tier caught it covering the highlights pitch.
+
+**The gate, in full:**
+- Fast tier on the released build: 167 passed, 4 failed, all four failing on the published build too.
+- `regressions.js` on the root build: 3 of 11183 checks failed, and the published build fails the same three
+  with the same numbers (basketball's payroll 224.3 past 221.686, college basketball's healthy-backup
+  promotion 1703 to 1675, baseball's chance 46% against 35%). `confirm-taps` MATCH 195.
+- Old careers, engines 41 to 45, all seven: 30 of 35 fingerprints IDENTICAL to the published build; the five
+  that differ are hockey's `screens` alone, the new hometown line.
+- Goldens re-recorded fast and full, display-only proved field by field (14 files, zero non-screens moves).
+- Phone shots 28 of 28, read; root pages byte-identical to dist/site; every stamp agrees with version.json.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both
