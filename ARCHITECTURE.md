@@ -1309,6 +1309,77 @@ unreachable from any live build, so nothing a tester is playing moved.
   - **Step 10 is Ian's**: `git checkout main && git merge --ff-only round141 && git push origin main`. Live once
     Pages deploys.
 
+- **Round 142, the mid-game plan block, hometowns, and three items measured out of the batch.** Five versions
+  of one fix, and the measurement reversed my judgement three times, so the versions are the story.
+  - **The fault.** At 390px the mid-game plan block is in flow and the action bar is fixed over the bottom
+    135px, so at the page's resting scroll the block sits inside the bar's band and a tap on a plan button
+    reaches one of the bar's OWN buttons. Measured before any change (`tools/measure/plan-row-reach.js`):
+    **18 of 43** controls had their own centre taken at some point, in five of the seven sports, reaching
+    Pause, Next drive and Skip to next call. Hockey's five were only ever drawn below the window and baseball
+    drew no plan row on screen at all in 334 samples. The figure I had been quoting from an older run, 28 of
+    47, was wrong and is corrected here.
+  - **v1, scrollIntoView with `scroll-margin-bottom:calc(var(--barh,96px) + 12px)`: made it WORSE, 33 of 49.**
+    `--barh` reads 96 while the bar measures 135, so the row landed inside the bar's band. That is round 141's
+    own mistake, a bar's height taken from a variable rather than from the bar in front of you, repeated four
+    hours after I wrote it into this file.
+  - **v2, scrolling by the two rects: held at 33 of 49.** A one-shot scroll is undone by the next render and
+    the live view redraws several times a second; all it bought was the row being on screen more often (hockey
+    7 samples of 420 to 289). Scrolling cannot do this job: in-flow content under a fixed bar is behind it at
+    SOME scroll by construction.
+  - **v3, the whole block sticky: 0 of 55, at 300 to 318px pinned**, which would have left hockey's game 203px
+    of a 664px window. Its 0 was also less clean than I first reported: it scored 0 because it pinned the subs
+    and acts along with everything else, and the jump from 43 buttons to 55 was the clue I missed.
+  - **v4, the plan buttons alone: 27 of 43**, because a sticky element is confined to its own parent's box, so
+    a row pinned INSIDE `.liveplan` rides only while `.liveplan` is in view.
+  - **v5, three siblings, and a selector that undid it: 18 of 43, exactly the untouched baseline.** The CSS
+    rule was `.liveplan .planpin`, a descendant selector, and after the rewrite `planpin` sits on the same
+    element as `liveplan`. The rule matched nothing, the row was never sticky, and the cost probe read the
+    13px head block instead and reported "position static, background NONE" about an element that was never
+    meant to be pinned. Both probes report the computed position and background, which is the only reason two
+    convincing wrong numbers were caught.
+  - **v6, shipped: 0 of 55.** `livePlanBarHTML()` emits three siblings: a head (guide note, label) in flow, a
+    `.planpin` block holding every control a player TAPS (plans, subs, acts) pinned the bar's own measured
+    height above the bottom, and a tail (Highlights) in flow. `planRowClear()` publishes the bar's measured
+    height as `--planbot` on `<html>`, so nothing inside `#app` moves for it, and sets nothing unless the bar's
+    computed position really is `fixed`. The block is opaque (`var(--ink)`), the same reason the bar's own Skip
+    button is (round 107). Pinned 55px in both footballs, 100 baseball, 162 both basketballs, 240 soccer, 258
+    hockey; the game keeps 466 to 263px. `tools/measure/planrow-cost.js` is the probe for the cost; its own
+    guard failed all fourteen readings first time, because it measured at a call screen, where no plan row
+    exists.
+  - **`test/plan-reach.js`, registered in the fast tier**, checks both halves: every mid-game control reachable
+    at its own centre (on-screen rects only), and the pinned block under a 280px ceiling. Writing it took two
+    goes at one class of mistake, each caught only by running it on the build that should fail: it gated on
+    `.planpin`, the fix's own flag, so it reported "nothing was measured" for all seven on the faulty build;
+    then it ticked the game in one tight evaluate loop with no waits, so no timer fired, the DOM never
+    re-rendered, and six of seven sports again measured nothing. Honest now: on the root build it FAILS naming
+    nba's "Tight rotation" reaching Pause and nhl's "Pour it on" reaching Skip to next call; on this build
+    MATCH 687 checks.
+  - **Hometowns, every player page, all seven.** Built the way `natOf` is built, the only way it can be built
+    without an engine gate: read from the man's own name by hash inside his known country, NEVER stored and
+    never drawn, so the same man always has the same town and `universe` cannot move. Where no country is known
+    (both footballs have no mix; any man named before round 115) the league's own country stands in.
+    `test/hometown.js` is in the fast tier and fails on the build before it ("24 of 24 men show no hometown"):
+    15 to 26 men a sport, 13 to 23 distinct towns, every town stable on a second visit, no bare country names.
+    The country codes came from a count, not an assumption, and that is what saved it: the first list was keyed
+    `GBR`, which soccer never returns, so 2643 English men would have read "From England", and 654 more for
+    Ireland, Wales, Scotland and Northern Ireland (`tools/measure/home-codes.js`). Baseball had the same hole
+    for Venezuela, Cuba, Puerto Rico, Mexico and Japan.
+  - **The nation tag on the shared trade row** (`tdPl`), which the report named: 14 of 14 rows tagged in pro
+    basketball, hockey, baseball and soccer against 0 of 14 before, and 0 in pro football, which is right,
+    because football has no mix to read.
+  - **Measured OUT of the batch, with the measurement.** Around-the-league scores while you play: at the moment
+    your game is live not one of the season's fixtures carries a score (`SEA.sched`, 272 to 3700 games a
+    sport), so it needs the step's other games simmed during yours, which moves when the engine takes its dice.
+    Engine-gated, out by this round's no-engine-change default. A replay of another game opening on the key
+    moments: already built in rounds 136, 137 and 139, closed on two fast-tier tests. "Highlights and speed do
+    not stay where you put them": does not reproduce on three independent paths, 226 readings (by assignment,
+    through the panel with a reload and a slot resume, and pressing the LIVE speed row across 60 calls).
+  - **The triage was five rounds stale and is reconciled**: Tier 1 went from 16 open items to 7, nine closed on
+    the evidence of tests that are registered in the fast tier and passed in round 141's run.
+  - Goldens: fast and full re-recorded in all seven, proved display only field by field against the committed
+    records before the re-record, `screens` the only field that moves and zero non-screens fields. The first
+    pass of that proof covered six sports of seven, because college football's records are the unsuffixed
+    `golden-fast.json` and `golden.json` and a `golden-fast-*.json` glob skips them.
 - **Round 140, the prep call made legible, and the phone's live screen (8 December, branch `round140`). No engine
   change.** Round 139 measured and built nothing; Ian said so plainly ("it sounds like you basically wasted the
   whole night"), and he was right. This round spends that measurement.
