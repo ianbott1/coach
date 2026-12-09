@@ -1,5 +1,5 @@
 {
- "fp": "0e0354d8d384ef42",
+ "fp": "b9bd486d2e96567e",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -305,6 +305,11 @@
    "fp": "0e0354d8d384ef42",
    "from": "2ba2e51dd963a643",
    "note": "engine 45: the save records engV 45 and nothing else moves. Measured field by field on hockey and soccer: 37 of 41 per-field hashes identical, the 4 that moved all universe, which carries engV. games, post, champion, rec, poll, heis, history, screens and year untouched. This sport's upPaid45 is null, so the market plays exactly as on 44."
+  },
+  {
+   "fp": "b9bd486d2e96567e",
+   "from": "0e0354d8d384ef42",
+   "note": "Round 142: display only, proved field by field before this re-record (screens the only field that moved in all\nseven, zero non-screens fields). Three changes draw inside #app. The mid-game plan block is three siblings\nwhere it was one div, with the controls a player taps (plans, subs, acts) in a sticky block pinned the action\nbar's own measured height above the bottom, which took the plan buttons whose centre belongs to one of the\nbar's own buttons from 18 of 43 to 0 of 55. Every player page carries a hometown, read from the man's name by\nhash inside his known country and never stored. The shared trade row carries the nation tag it has had on\nroster rows since round 115."
   }
  ],
  "result": {
@@ -319,7 +324,7 @@
     "heis": "062af502c87fd1fb",
     "history": "5b8a0dfcd1f48076",
     "universe": "32d0708e5861e6d1",
-    "screens": "874cf4c18b8cbf04"
+    "screens": "6c6783985b504c4b"
    }
   ]
  }
