@@ -1309,6 +1309,52 @@ unreachable from any live build, so nothing a tester is playing moved.
   - **Step 10 is Ian's**: `git checkout main && git merge --ff-only round141 && git push origin main`. Live once
     Pages deploys.
 
+- **Round 145, European football for the soccer game (branch `cups`, engine 46).** The soccer career now plays a
+  continental competition beside its league and its FA Cup: a 36-club field of the REAL non-English clubs, a
+  league phase of eight nights, then a two-legged knockout and a champion. The five English entrants in season one
+  are the clubs who really start in Europe this season (Arsenal, Aston Villa, Liverpool, Manchester City,
+  Manchester United), and from the second season on they are whoever finished top five, read off the table.
+  Strengths are fitted on club Elo, not the player scale: the first cut used 58 to 74 and made Bayern Munich
+  weaker than a sixth-tier amateur side. Europe sits outside the league record (`cup:true`), outside `NAMES`, and
+  outside the FA Cup's weeks and the transfer deadline: eight league nights at steps 4, 6, 9, 12, 16, 19, 22 and
+  24, all before the window shuts at 28, then nine knockout nights from 35 to 44 with the final alone on the last
+  night. Pairings use NO dice at all, 9 v 24 down to 16 v 17 off the table and then by league-phase rank, so the
+  table decides who meets whom; the higher-ranked club is home in the second leg; level on aggregate goes to
+  penalties at half a match's Elo weight, recorded on the tie; the final is neutral, both sides from the mean of
+  the home and away rates.
+  Measured. `euro-knockout.js` over 30 seasons: rounds of 8, 8, 4, 2 and 1, one champion every season, no club
+  twice in a round, champions averaging strength rank 3.4 of 36 (best 1, worst 18), penalties deciding 88 of 667
+  ties (13%). The football itself, 3692 league games as the yardstick: 2.51 goals a game against the league's own
+  2.51, and 24% draws against 31%, a 7-point gap left standing because closing it with tempo alone made 0-0 the
+  commonest score. `euro-history.js`, 13 checks reading values back: the history block holds the champion, my own
+  fate and a runner-up; a sixth-tier career records a NULL fate rather than a round it never reached; a save taken
+  at step 38 of season two, mid-way through the last 16 with 24 legs played, reloads to the same champion with a
+  byte-identical bracket.
+  **Two core bugs, both found only by the FULL goldens.** `attrRecentre26` (93_attrs.js) took a group-wide
+  attribute shift over every key in `u.roster` and applied it to every man, so the 31 continental clubs moved all
+  164 English clubs: measured 164 of 164 changed with Europe present against Europe removed, same seed. It runs on
+  a summer only, which is why season one was clean and season two moved games, post, champion, rec, poll, heis and
+  history. Second of this family in that one file after `styleTable` the same morning. Fourteen FAST records passed
+  while it was live, because a fast walk is one season and never reaches a summer. Cleared by the seven FULL
+  goldens on engine 45, all MATCH (football-coach-pro 8dc6da3b165d4cf8, football-coach 928e52e98037e151,
+  basketball-coach-pro 64fed6402ee4e86c, basketball-coach 81c2c8af23f2b3dc, hockey-coach-pro 2615ab50c9c7334c,
+  soccer-coach 444f0e36ed28712e, baseball-coach-pro 13cde6361b250ba5), and explained rather than trusted by
+  `roster-keys.js`: six sports hold EXACTLY `NAMES` in `u.roster` (32, 132, 30, 365, 32, 30 keys, none outside), so
+  reading `NAMES` cannot change them; soccer alone holds 195 keys for 164 clubs. Engine 46 full moves `universe`
+  in the six and `history`, `screens`, `universe` in soccer.
+  And every career got the IDENTICAL Europe: both of its RNGs were seeded from the YEAR alone and season one's
+  field is fixed, so Arsenal on seed 1 and Wrexham on seed 777 would have watched the same 36 clubs play the same
+  144 results. Now seeded from `S.seasonSeed`, which comes from the career's own seed and is restored with the
+  save, so a reload still replays identically.
+  Three display faults worth the list. The qualifying places were INVISIBLE: I invented `zone-q` and `zone-p`,
+  which have no rules, where the stylesheet has `zone-po` and `zone-down`, and every check passed while nothing
+  was marked. The bracket printed each leg in the GROUND's order under an "a v b" label, so a tie could read
+  "A v B 0-2, 1-0" beside an aggregate of 3-0, and the champion line printed the loser's goals first when the
+  winner played away. And a club winning BOTH Europe and the FA Cup lost one celebration entirely: 97_feel.js
+  keys each on the trophy's own key but `trophyNow` returns ONE trophy, so with Europe checked first the FA Cup
+  final at step 45 got `{key:"euro"}` again, already celebrated. The cup is checked first now, because at step 44
+  it has no winner yet.
+
 - **Round 144, the trade deadline as a day you are handed.** Every sim in every sport ran straight past the one
   afternoon a season when the market is open and shutting, which is what the triage meant by "no trade-deadline
   stop in any sim". The whole gap was the stop: `tdReminder()`, `tdIncoming()`/`tdOfferCard()` and
