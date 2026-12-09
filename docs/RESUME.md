@@ -96,12 +96,17 @@ round is worse than an unreleased one.
 2. **The heartbeat.** He cancelled it himself tonight, so it does not come back without his word.
 
 ## Running
-Round 142, phase 2. `tools/measure/settings-stick.js` (new) on the current build, background id bjyv43u8p,
-log /private/tmp/claude-501/s/085514742691/scratchpad/stick-before.log: Grokbot's own test for batch item 2,
-set Full and Slow once then play three games a sport without touching either, reading S.highlights and
-S.watchSpeed at the start of each game, after each of the first six calls, and once it is done. A sport that
-never reaches a live game FAILS rather than passing on nothing. This is the figure the fix gets measured
-against. One browser, inside the cap.
+Round 142, phase 2. `tools/measure/settings-reload.js` (new) on the current build, background id brk45qm4a,
+log /private/tmp/claude-501/s/085514742691/scratchpad/reload-before.log. One browser, inside the cap.
+
+Batch item 2's first probe came back clean and I did NOT take it: `settings-stick.js` read 0 of 126 readings
+moved off full/slow over 21 games in all seven sports, but it set the values by ASSIGNMENT and never
+reloaded, which is precisely the shape of a case that was never constructed (today's lesson, three times
+over). The second probe presses the Settings screen's own controls (`data-hl`, `data-speed`), saves, reloads
+the page, resumes from the slot card the way `test/reload-browser.js` does, and reads back; then plays a game
+and reads again. A sport whose Settings screen has no such control to press, or that never reaches a live
+game after the reload, FAILS rather than passing on nothing. If this one is clean too, item 2 is recorded as
+not reproducing and item 3 moves up.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both
