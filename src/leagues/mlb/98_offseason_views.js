@@ -21,7 +21,7 @@ function nflTradeHTML(P){
   let h=`<div class="grouphead">Trade block</div>`;
   if(P.trade){
     const T=P.trade;
-    return h+`<div class="cand on"><div class="candtop"><div><div class="fname">${plSafe(S.myTeam,T.giveName)} for ${plSafe(T.team,T.n)} <span class="dpos">${esc(T.p)}</span></div>
+    return h+`<div class="cand on"><div class="candtop"><div><div class="fname">${plSafe(S.myTeam,T.giveName)}${typeof natTag==="function"?natTag(T.giveName):""} for ${plSafe(T.team,T.n)} <span class="dpos">${esc(T.p)}</span></div>
       <div class="fnote">With ${esc(T.team)} &middot; he's rated ${T.r}, age ${T.age}, $${T.sal.toFixed(1)}M for ${T.yrs} more year${T.yrs===1?"":"s"}</div></div>
       <span class="cgrade">agreed</span></div>
       <div class="cdesc">Goes through when the offseason runs.</div>
@@ -40,7 +40,7 @@ function nflTradeHTML(P){
   }
   const can=R.map((p,i)=>({p:p,i:i})).filter(x=>x.p&&x.p.k.yrs>=2);
   h+=`<div class="note">Put one player under contract on the block and see what teams offer: a player at one of your weakest spots, worth about the same.</div>`;
-  h+=can.map(x=>`<div class="drow"><div class="fmain"><div class="fname">${plSafe(S.myTeam,x.p.n)} <span class="dpos">${esc(x.p.p)}</span></div>
+  h+=can.map(x=>`<div class="drow"><div class="fmain"><div class="fname">${plSafe(S.myTeam,x.p.n)}${typeof natTag==="function"?natTag(x.p.n):""} <span class="dpos">${esc(x.p.p)}</span></div>
       <div class="fnote">${bsRole(x.i)} &middot; rated ${x.p.r} &middot; age ${x.p.age} &middot; $${x.p.k.sal.toFixed(1)}M</div></div>
       <button class="skip small" data-tblock="${x.i}">Shop him</button></div>`).join("");
   return h;
@@ -60,7 +60,7 @@ function nflBoardHTML(P){
   const avail=p=>took&&took[p.pid]?`<span class="dgone">${took[p.pid].team===dnTeam()?"yours":"taken"} at #${took[p.pid].overall}${took[p.pid].team===dnTeam()?"":" by "+esc(took[p.pid].team)}</span>`:ahead<=0?"":dnLabel(gone[p.pid]||0,0);
   const row=(p,i,on)=>`<div class="drow">
       <span class="dpick">${on?(i+1)+".":""}</span>
-      <div class="fmain"><div class="fname">${plSafe("#draft:"+p.pid,p.n)} <span class="dpos">${esc(p.p)}</span> ${avail(p)}</div>
+      <div class="fmain"><div class="fname">${plSafe("#draft:"+p.pid,p.n)}${typeof natTag==="function"?natTag(p.n):""} <span class="dpos">${esc(p.p)}</span> ${avail(p)}</div>
         <div class="fnote">${esc(p.from)} &middot; age ${p.age} &middot; scouts say ~${dnRead(p.pid).sr}, ceiling ~${dnRead(p.pid).spot}${typeof attrRoleRead==="function"&&attrRoleRead(p,dnRead(p.pid),dnTeam())?` &middot; ${esc(attrLooks(attrRoleRead(p,dnRead(p.pid),dnTeam())))}`:""}${dnRead(p.pid).wk?" &middot; worked out":dnRead(p.pid).unsure?" &middot; scouts unsure":""}</div></div>
       ${dnOn()&&!dnRead(p.pid).wk&&(S.off.picks.workouts||[]).length<dnWorkouts()?`<button class="skip small" data-dnwork="${p.pid}">Work out</button>`:""}
       <button class="skip small" ${on?`data-bdrm="${p.pid}"`:`data-bdadd="${p.pid}"`}>${on?"Remove":"Add"}</button></div>`;
@@ -95,7 +95,7 @@ function nflTargetsHTML(P,room){
       else { const l2=left-x.ask; fit=l2>=2?"would fit":l2>=-3?"close":"probably wouldn't fit"; }
       return `<div class="drow">
       <span class="dpick">${on?(i+1)+".":""}</span>
-      <div class="fmain"><div class="fname">${plSafe(x.team,x.n)} <span class="dpos">${esc(x.p)}</span></div>
+      <div class="fmain"><div class="fname">${plSafe(x.team,x.n)}${typeof natTag==="function"?natTag(x.n):""} <span class="dpos">${esc(x.p)}</span></div>
         <div class="fnote">${esc(x.team)} &middot; age ${x.age} &middot; rated ${x.r} &middot; about $${x.ask.toFixed(1)}M${fit?" &middot; "+fit:""}</div></div>
       <button class="skip small" ${on?`data-fatrm="${esc(x.key)}"`:`data-fatadd="${esc(x.key)}"`}>${on?"Remove":"Add"}</button></div>`};
   let h=`<div class="grouphead">Free agents you want</div>`;
@@ -170,7 +170,7 @@ function offseasonBanner(){
       return `<div class="grouphead">Draft &mdash; rookies for the ${last.year+1} season</div>`+goneH+
         mine.map(d=>`<div class="drow">
           <span class="dpick">${d.d.round}.${String(d.d.pick).padStart(2,"0")}</span>
-          <div class="fmain"><div class="fname">${plSafe(S.myTeam,d.n)}
+          <div class="fmain"><div class="fname">${plSafe(S.myTeam,d.n)}${typeof natTag==="function"?natTag(d.n):""}
             <span class="dpos">${esc(d.p)}</span></div>
           <div class="fnote">${esc(d.from)} &middot; rated ${d.r}, ceiling ${d.pot}${d.made?"":" &middot; practice squad"}</div></div>
           <span class="dovr">#${d.d.overall}</span></div>`).join("");
@@ -268,7 +268,7 @@ function offseasonScreen(){
   if(!expiring.length)h+=`<div class="note">Nobody's contract is up this year.</div>`;
   h+=expiring.map(i=>{const p=R[i], a=P.asks[i], on=!!P.resign[i];
     return `<div class="cand ${on?'on':''}">
-      <div class="candtop"><div><div class="fname">${plSafe(S.myTeam,p.n)} <span class="dpos">${esc(p.p)}</span></div>
+      <div class="candtop"><div><div class="fname">${plSafe(S.myTeam,p.n)}${typeof natTag==="function"?natTag(p.n):""} <span class="dpos">${esc(p.p)}</span></div>
       <div class="fnote">${bsRole(i)} &middot; age ${p.age+1} next season &middot; rated ${p.r}${retireRiskNote(p)}</div></div>
       <button class="promo" data-resign="${i}" aria-pressed="${on}" title="${on?"Tap to let him go":"Tap to re-sign him"}">${on?"Re-signing":"Letting go"}</button></div>
       <div class="cdesc">Asking $${a.sal.toFixed(1)}M a year for ${a.yrs} year${a.yrs===1?"":"s"}${

@@ -355,7 +355,7 @@ function pxScreenHTML(num){
   const prow=m=>{ const key=pxKey(t,m.pl), paid=!!L.keep[key], go=outN.has(m.pl.n);
     const why=pxWhyOf(m,paid), p=pxEnterP(m,paid), word=go?"<b>would enter the portal</b>":p>=0.3?"might go":"staying";
     const odds=px34()?` &middot; leaves ${Math.round(100*pxEnterP(m,true))}% if paid, ${Math.round(100*pxEnterP(m,false))}% if not`:"";   // round 120: the odds in numbers
-    return `<div class="drow dnrow"><div class="fmain"><div class="fname">${plSafe(t,m.pl.n)} <span class="dpos">${esc(m.pl.p)}</span>${m.st?"":` <span class="planwhy">backup</span>`}</div>
+    return `<div class="drow dnrow"><div class="fmain"><div class="fname">${plSafe(t,m.pl.n)}${typeof natTag==="function"?natTag(m.pl.n):""} <span class="dpos">${esc(m.pl.p)}</span>${m.st?"":` <span class="planwhy">backup</span>`}</div>
       <div class="fnote">rated ${m.pl.r} &middot; ${yr(m.pl.c)} next season &middot; asks ${pxMoney(m.ask)}${odds} &middot; ${word}${go||p>=0.3?" &middot; "+esc(PX_LINE[why]||why):""}${!!staff[key]!==paid?' <span class="planyou">your change</span>':""}</div></div>
       <button class="skip small ${paid?'dnpick':''}" data-pxkeep="${esc(key)}" data-v="${paid?0:1}">${paid?(px34()&&go?"Paid "+pxMoney(m.ask)+": leaving anyway, not charged":"Paying "+pxMoney(m.ask)):"Pay "+pxMoney(m.ask)}</button></div>` };
   const open=pxOpen.mine, show=open?rows:rows.slice(0,8);
@@ -375,7 +375,7 @@ function pxScreenHTML(num){
   const depthWord=e=>{ const F=(rep.fillP&&rep.fillP[t])||[], D=(rep.rosters[t]||[]).filter(p=>p&&p.p===e.p&&(p.c||0)<3&&p.n!==e.n&&F.indexOf(p)<0).sort((a,b)=>b.r-a.r);
     return !D[0]||e.r>D[0].r+1?`he'd start${D[0]?" over "+plSafe(t,D[0].n):""}`:!D[1]||e.r>D[1].r?`he'd back up ${plSafe(t,D[0].n)}`:`he wouldn't make your top two at ${esc(e.p)}` };
   const erow=(e,lvl)=>{ const on=!!lvl, c=pxChance(t,e,lvl||1,P), nxt=PX_LV.find(x=>x[0]>(lvl||0));
-    return `<div class="drow dnrow"><div class="fmain"><div class="fname">${plSafe(e.from,e.n)} <span class="dpos">${esc(e.p)}</span></div>
+    return `<div class="drow dnrow"><div class="fmain"><div class="fname">${plSafe(e.from,e.n)}${typeof natTag==="function"?natTag(e.n):""} <span class="dpos">${esc(e.p)}</span></div>
       <div class="fnote">${esc(e.from)} &middot; rated ${e.r} &middot; ${yr(e.c)} next season &middot; ${esc(e.why)} &middot; worth ${pxMoney(e.V)} &middot; ${depthWord(e)} &middot; ${on?`your offer ${pxMoney(e.V*lvl)}: `:""}<b>${pxChanceWord(c)}</b></div></div>
       ${nxt?`<button class="skip small" data-pxoff="${esc(e.key)}" data-lv="${nxt[0]}">${on?"Raise to":esc(nxt[1])} ${pxMoney(e.V*nxt[0])}</button>`:""}${on?`<button class="skip small" data-pxoff="${esc(e.key)}" data-lv="0">Withdraw</button>`:""}</div>` };
   const mine=(P.offers||[]).map(o=>[L.ents[o[0]],o[1]]).filter(x=>x[0]&&x[0].from!==t);

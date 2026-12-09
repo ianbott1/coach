@@ -245,7 +245,7 @@ function dnSectionHTML(){
 function dnRowHTML(p,t,label,canPick){
   const x=dnRead(p.pid,t), wk=S.off.picks.workouts||[];
   return `<div class="drow dnrow">
-    <div class="fmain"><div class="fname">${plSafe("#draft:"+p.pid,p.n)} <span class="dpos">${esc(p.p)}</span> ${label||""}${x.wk?` <span class="dthere">worked out</span>`:x.unsure?` <span class="dmaybe">scouts unsure</span>`:""}</div>
+    <div class="fmain"><div class="fname">${plSafe("#draft:"+p.pid,p.n)}${typeof natTag==="function"?natTag(p.n):""} <span class="dpos">${esc(p.p)}</span> ${label||""}${x.wk?` <span class="dthere">worked out</span>`:x.unsure?` <span class="dmaybe">scouts unsure</span>`:""}</div>
       <div class="fnote">${esc(p.from)} &middot; age ${p.age} &middot; ${x.wk?(o=>`after the workout ~${x.sr}, ceiling ~${x.spot} (your scouts had ~${o.sr}, ~${o.spot})`)(scoutRead(U,t,nflDraftClass(U,t).list[p.pid],false)):`scouts say ~${x.sr}, ceiling ~${x.spot}`}${typeof attrRoleRead==="function"&&attrRoleRead(p,x,t)?` &middot; ${esc(attrLooks(attrRoleRead(p,x,t)))}`:""} &middot; ${dnFit(p,t)}</div></div>
     ${!x.wk&&wk.length<dnWorkouts()?`<button class="skip small" data-dnwork="${p.pid}">Work out</button>`:""}
     ${canPick?`<button class="skip small dnpick" data-dnpick="${p.pid}" data-dnname="${esc(p.n||"")}">Draft</button>`:""}</div>`;
@@ -288,7 +288,7 @@ function draftNightHTML(){
       <div class="bsub">They join the roster when the new season's rosters are set.</div></div>`+tk;
   }
   if(mine.length)h+=`<div class="grouphead">Your class</div>`+mine.map(d=>{ const p=D.prospects.find(q=>q.pid===d.pid), x=dnRead(d.pid,t);
-    return `<div class="drow"><span class="dpick">#${d.overall}</span><div class="fmain"><div class="fname">${plSafe("#draft:"+d.pid,d.n)} <span class="dpos">${esc(d.p)}</span>${x.wk?` <span class="dthere">worked out</span>`:""}</div>
+    return `<div class="drow"><span class="dpick">#${d.overall}</span><div class="fmain"><div class="fname">${plSafe("#draft:"+d.pid,d.n)}${typeof natTag==="function"?natTag(d.n):""} <span class="dpos">${esc(d.p)}</span>${x.wk?` <span class="dthere">worked out</span>`:""}</div>
       <div class="fnote">scouts say ~${x.sr}, ceiling ~${x.spot} &middot; ${(P.hand||[])[mine.indexOf(d)]===undefined||(P.staffPicked||[]).indexOf(d.pid)>=0?"your staff's pick":"your pick"}</div></div></div>` }).join("");
   h+=`<button class="skip" data-dnback="1">Back to the offseason</button>`;
   return h;

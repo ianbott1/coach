@@ -87,7 +87,7 @@ function recruitBoardHTML(P,num){
   const my=S.myTeam, open=rbOpenSpots(my), pool=rbPool(my,P), by={}; pool.forEach(x=>by[x.key]=x);
   const board=(P.rboard||[]).filter(k=>by[k]);
   const row=(x,on,ix)=>`<div class="drow"><span class="dpick">${on?(ix+1)+".":""}</span>
-    <div class="fmain"><div class="fname">${plSafe("#rec:"+String(x.key).replace("|",":"),x.n)} <span class="dpos">${esc(x.p)}</span> ${rbStarsHTML(x.stars)}</div>
+    <div class="fmain"><div class="fname">${plSafe("#rec:"+String(x.key).replace("|",":"),x.n)}${typeof natTag==="function"?natTag(x.n):""} <span class="dpos">${esc(x.p)}</span> ${rbStarsHTML(x.stars)}</div>
       <div class="fnote">${x.c>=1?"a transfer":"a freshman"} &middot; rated ${x.r}, ceiling ${x.pot} &middot; ${rbChanceWord(x)}</div></div>
     ${on?`<button class="skip small" data-rbup="${esc(x.key)}" ${ix===0?"disabled":""}>&uarr;</button><button class="skip small" data-rbrm="${esc(x.key)}">Remove</button>`
         :`<button class="skip small" data-rbadd="${esc(x.key)}">Add</button>`}</div>`;

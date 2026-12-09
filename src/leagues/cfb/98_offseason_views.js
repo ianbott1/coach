@@ -64,7 +64,7 @@ function offseasonBanner(){
       return `<div class="grouphead">Draft night &mdash; ${last.year}</div>`+
         mine.map(d=>`<div class="drow">
           <span class="dpick">${d.d.round}.${String(d.d.pick).padStart(2,"0")}</span>
-          <div class="fmain"><div class="fname">${plSafe(S.myTeam,d.n)}
+          <div class="fmain"><div class="fname">${plSafe(S.myTeam,d.n)}${typeof natTag==="function"?natTag(d.n):""}
             <span class="dpos">${esc(d.p)}</span></div>
           <div class="fnote">${esc(d.d.nfl)}${d.early?" &middot; left early":""}${
             d.d.overall===1?" &middot; No. 1 overall":""}</div></div>
