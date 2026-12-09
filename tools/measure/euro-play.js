@@ -111,6 +111,10 @@ ok(!sameFix, sameFix?`every career gets the IDENTICAL European draw`:`a differen
 let go=0; while(other.SEA.phase!=='done'&&go++<600)other.doAdvance();
 const sc=a=>a.ev('JSON.stringify((SEA.euro&&SEA.euro.res||[]).map(r=>r.home+" "+r.hp+"-"+r.ap+" "+r.away))');
 ok(sc(api)!==sc(other), `and different results: two careers do not watch the same European season`);
+/* The SCORE dice, separately from the draw. A different draw alone makes the results differ, so the check above
+   passed while sea.euro.rng was still seeded from the year: one of my two edits had silently not landed. */
+const sd=a=>a.ev('String(euroSeed(U,0xe0a0))');
+ok(sd(api)!==sd(other), `and the score dice themselves differ by career (${sd(api)} against ${sd(other)})`);
 const w1=ev('LEAGUE.euro.table(SEA)[0].team'), w2=other.ev('LEAGUE.euro.table(SEA)[0].team');
 console.log(`  -- seed 1 topped by ${w1}; seed 777 topped by ${w2}`);
 console.log(bad?`MISMATCH ${bad} check(s) failed`:'MATCH all checks');

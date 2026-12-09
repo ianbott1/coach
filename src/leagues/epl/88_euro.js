@@ -161,35 +161,45 @@ function euroBank(u,sea){
   return u.euroQual.length;
 }
 
-/* the nights this season can use, in order */
+/* The nights this season can use, in order: free of FA Cup weeks and of the day the transfer window shuts. */
 function euroNights(){
   const cup=(typeof CUP_ROUNDS!=="undefined")?CUP_ROUNDS.map(r=>r.week):[];
   const shut=(typeof tdLastOpen==="function")?tdLastOpen():-1;
   const out=[];
-  for(let w=1;w<LEAGUE.weeks;w++){ if(cup.indexOf(w)>=0||w===shut)continue; out.push(w) }
+  for(let w=1;w<(LEAGUE.weeks||46);w++){ if(cup.indexOf(w)>=0||w===shut)continue; out.push(w) }
   return out;
 }
-
-/* Eight opponents each, nobody twice, nobody playing two European games on one night. The circle method, so
-   those properties hold by construction rather than by a search that can fail: one club is fixed and the rest
-   rotate, which is a round-robin, and eight of its thirty-five rounds are played.
-   The first version of this paired by shuffling and searching, and chose home and away with two separate coin
-   flips, which let a club be drawn as both sides; the "fix" for that then took an arbitrary other opponent and
-   corrupted the pairings. The probe read 69 pairs drawn twice, clubs playing between three and twelve games, and
-   54 clubs out twice on one night. It also had every night inside the season's first nine weeks. */
+/* The real shape of the competition, on this game's own calendar (46 steps, Aug 15 to May 8, window shuts at
+   step 28 on Jan 26, FA Cup weeks at 7, 10, 13, 17, 21, 25, 29, 33, 38, 45):
+     the league phase runs to late January, as the real one ends on 27 January;
+     then play-off, last 16, quarter-finals and semi-finals over two legs each, and the final alone.
+   Thirteen free nights sit after the window shuts and the knockout needs nine of them, so it fits with slack. */
+const EURO_KO=[{k:"po",name:"play-off",legs:2},{k:"r16",name:"last 16",legs:2},
+  {k:"qf",name:"quarter-final",legs:2},{k:"sf",name:"semi-final",legs:2},{k:"f",name:"final",legs:1}];
+function euroPlan(){
+  const free=euroNights(), last=(LEAGUE.weeks||46)-1;
+  const shut=(typeof tdLastOpen==="function")?tdLastOpen():28;
+  const before=free.filter(w=>w>=4&&w<shut), after=free.filter(w=>w>shut&&w<last);
+  if(before.length<EURO_MATCHES||after.length<9)return null;
+  /* eight league nights spread across the autumn rather than bunched */
+  const league=[]; for(let i=0;i<EURO_MATCHES;i++)league.push(before[Math.floor(i*before.length/EURO_MATCHES)]);
+  /* the knockout takes the last nine free nights, the final last of all */
+  const ko=[], tail=after.slice(-9);
+  let at=0; EURO_KO.forEach(R=>{ const legs=[]; for(let j=0;j<R.legs;j++)legs.push(tail[at++]); ko.push({k:R.k,name:R.name,legs:legs}) });
+  return {league:league,ko:ko};
+}
 function euroDraw(u,sea,seed){
   if(!u||!(u.engV>=EURO_V))return null;
   const clubs=euroEnglish(u,sea).concat(EURO_NAMES);
   if(clubs.length!==EURO_SIZE)return null;
   const rng=new RNG(euroSeed(u,(((+seed||0)*31)^0x3a70)>>>0));   // the career's own dice, not the year's
-  const nights=euroNights(); if(nights.length<EURO_MATCHES)return null;
+  const plan=euroPlan(); if(!plan)return null; const nights=plan.league;
   /* the order the clubs sit in the circle is the one thing the seed decides */
   const C=clubs.slice();
   for(let i=C.length-1;i>0;i--){ const j=rng.int(i+1); const x=C[i]; C[i]=C[j]; C[j]=x }
   const n=C.length, fixed=n-1, games=[];
   /* spread the eight nights across the whole of the season's free steps, not its opening weeks */
-  const used=[];
-  for(let r=0;r<EURO_MATCHES;r++)used.push(nights[Math.floor(r*nights.length/EURO_MATCHES)]);
+  const used=nights.slice();   // euroPlan already chose the eight league nights, one per round
   for(let r=0;r<EURO_MATCHES;r++){
     const w=used[r];
     for(let i=0;i<n/2;i++){
@@ -232,7 +242,7 @@ const EURO_XG_H=1.37, EURO_XG_A=1.14, EURO_TILT=0.35, EURO_GMAX=8, EURO_TEMPO=0.
 /* Knuth, on the league's own RNG so a season is reproducible */
 function euroPois(rng,m){ const L=Math.exp(-Math.max(0.02,m)); let k=0,p=1;
   while(p>L&&k<=EURO_GMAX){ p*=rng.f(); k++ } return Math.max(0,k-1) }
-function euroScore(rng,eH,eA){
+function euroScore(rng,eH,eA,neutral){
   /* NO hfa term here. The 1.37 / 1.14 split above IS this game's home advantage, measured from its own league
      games, so adding LEAGUE.tuning.hfa on top counted it twice: the first cut gave home 1.78 goals a game
      against the league's 1.37, 2.94 goals a game against 2.51, and 45% home wins. */
@@ -240,7 +250,10 @@ function euroScore(rng,eH,eA){
   /* Normalised, so the TILT changes who scores and not how many goals the night produces. Tilting alone
      inflates the total, because 1.37m + 1.14/m is least at m = 1 and rises either side of it, so a field as
      spread as Europe's scored 1.59 at home against the league's 1.37 (measured over 720 ties). */
-  let h=EURO_XG_H*m, a=EURO_XG_A/m; const k=(EURO_XG_H+EURO_XG_A)/(h+a); h*=k; a*=k;
+  /* a neutral final gives neither side the home share: both start from the mean of the two */
+  const B=neutral?(EURO_XG_H+EURO_XG_A)/2:null;
+  let h=(neutral?B:EURO_XG_H)*m, a=(neutral?B:EURO_XG_A)/m;
+  const k=((neutral?B*2:EURO_XG_H+EURO_XG_A))/(h+a); h*=k; a*=k;
   /* One tempo for the night, shared by both sides. Goals drawn independently are too rarely level: that gave
      23% draws against the league's own 31%, and almost no 0-0, though 0-0 is the third commonest score in the
      league's own games. A cagey match suppresses BOTH teams, which is what makes a draw, so the tempo moves
@@ -271,8 +284,9 @@ function euroStart(u,sea,seed){
   if(!u||!(u.engV>=EURO_V)||!sea)return null;
   const eng=euroEnglish(u,sea), draw=euroDraw(u,sea,(+seed||0));
   if(!draw||!draw.games||!draw.games.length)return null;
-  sea.euro={ v:EURO_V, rng:new RNG((((u.year||2026)*7919)^0xe0a0)>>>0), english:eng,
-    fix:draw.games, nights:draw.nights, res:[], done:{} };
+  sea.euro={ v:EURO_V, rng:new RNG(euroSeed(u,0xe0a0)), english:eng,
+    fix:draw.games, nights:draw.nights, res:[], done:{},
+    plan:euroPlan(), ko:{}, seed:null, champion:null };
   return sea.euro;
 }
 /* settle one night, on Europe's own dice */
@@ -284,8 +298,77 @@ function euroNight(sea,w){
     E.res.push({night:w,home:f.home,away:f.away,hp:hp,ap:ap,
       winner:hp>ap?f.home:(ap>hp?f.away:null), d:hp===ap});
   });
-  E.done[w]=1; return games.length;
+  E.done[w]=1;
+  /* once the eight league nights are done, the finishing order is frozen: every knockout pairing reads it */
+  if(E.res.length>=E.fix.length&&!E.seed)E.seed=euroTable(sea).map(r=>r.team);
+  return games.length;
 }
+
+/* ---- The knockout ------------------------------------------------------------------------------------------
+   Pairings come from the league table and use NO dice at all: the play-off is 9 v 24 down to 16 v 17, and every
+   round after it pairs the survivors by their league-phase rank. That is one less thing for a reload to have to
+   replay, and it makes the table mean something.
+   Two legs, settled on aggregate. The higher-ranked club is at home in the SECOND leg, which is the advantage
+   the real competition gives it. Level on aggregate goes to penalties: one roll on Europe's own dice weighted
+   by Elo, stored so the screen can say so rather than inventing a winner silently. */
+function euroPairs(E,k,prev){
+  const ord=E.seed||[];                                  // the league phase's finishing order
+  const rank=t=>{ const i=ord.indexOf(t); return i<0?999:i };
+  if(k==="po"){ const p=[]; for(let i=0;i<8;i++)p.push([ord[8+i],ord[23-i]]); return p }
+  const live=(prev||[]).slice().sort((a,b)=>rank(a)-rank(b));
+  if(k==="r16"){ const top=ord.slice(0,8), p=[];
+    for(let i=0;i<8;i++)p.push([top[i],live[live.length-1-i]]); return p }
+  const p=[]; for(let i=0;i<live.length/2;i++)p.push([live[i],live[live.length-1-i]]);
+  return p;
+}
+/* penalties: the better side is likelier, never certain */
+function euroPens(rng,eA,eB){
+  const x=1/(1+Math.pow(10,-(eA-eB)/800));               // half the Elo weight of a match: a shoot-out is a coin with a thumb on it
+  return rng.f()<x?0:1;
+}
+function euroKoNight(sea,w){
+  const E=sea&&sea.euro; if(!E)return 0;
+  /* lazily, because euroPlan reads tdLastOpen and the first cut of this stored a null taken while the Season
+     was still being constructed: the knockout then never happened at all, and the hook's own try/catch hid it.
+     euroPlan uses no dice, so computing it later cannot change a career. */
+  if(!E.plan)E.plan=euroPlan();
+  if(!E.plan)return 0;
+  const R=E.plan.ko.find(r=>r.legs.indexOf(w)>=0); if(!R)return 0;
+  const leg=R.legs.indexOf(w);
+  E.ko=E.ko||{};
+  /* first leg of a round: seed it from the table, or from who survived the round before */
+  if(leg===0){
+    const i=EURO_KO.findIndex(r=>r.k===R.k);
+    const prevK=i>0?EURO_KO[i-1].k:null;
+    let prev=null;
+    if(R.k==="r16")prev=(E.ko["po"]||{winners:[]}).winners;
+    else if(prevK)prev=(E.ko[prevK]||{winners:[]}).winners;
+    E.ko[R.k]={name:R.name,ties:euroPairs(E,R.k,prev).map(([a,b])=>({a:a,b:b,legs:[],agg:[0,0],winner:null,pens:null})),winners:[]};
+  }
+  const K=E.ko[R.k]; if(!K)return 0;
+  const neutral=(R.k==="f");
+  K.ties.forEach(t=>{
+    if(!t.a||!t.b)return;
+    /* the higher-ranked side is at home in the second leg */
+    const homeIsA=(R.legs.length===2)?(leg===1):true;
+    const H=homeIsA?t.a:t.b, A=homeIsA?t.b:t.a;
+    const [hp,ap]=euroScore(E.rng,euroElo(sea,H),euroElo(sea,A),neutral);
+    t.legs.push({night:w,home:H,away:A,hp:hp,ap:ap});
+    if(homeIsA){ t.agg[0]+=hp; t.agg[1]+=ap } else { t.agg[0]+=ap; t.agg[1]+=hp }
+  });
+  /* the round is decided once its last leg is played */
+  if(leg===R.legs.length-1){
+    K.winners=K.ties.map(t=>{
+      if(!t.a)return t.b; if(!t.b)return t.a;
+      if(t.agg[0]!==t.agg[1]){ t.winner=t.agg[0]>t.agg[1]?t.a:t.b; return t.winner }
+      const pick=euroPens(E.rng,euroElo(sea,t.a),euroElo(sea,t.b));
+      t.pens=pick===0?t.a:t.b; t.winner=t.pens; return t.winner;
+    }).filter(Boolean);
+    if(R.k==="f")E.champion=K.winners[0]||null;
+  }
+  E.done[w]=1; return K.ties.length;
+}
+
 /* the league phase table: three for a win, one for a draw, goal difference, then goals scored */
 function euroTable(sea){
   const E=sea&&sea.euro; if(!E)return [];
@@ -306,7 +389,7 @@ LEAGUE.post.init=function(sea){ _euroInit.call(this,sea);
   try{ euroStart(U,sea,(sea.year||2026)) }catch(e){} };
 const _euroAfter=LEAGUE.afterWeek;
 LEAGUE.afterWeek=function(sea,w){ if(_euroAfter)_euroAfter.call(this,sea,w);
-  try{ euroNight(sea,w) }catch(e){} };
+  try{ euroNight(sea,w)||euroKoNight(sea,w) }catch(e){} };
 
 
 /* ---- The surface -------------------------------------------------------------------------------------------
@@ -376,4 +459,4 @@ function euroView(){
    European result). */
 LEAGUE.euro={ v:EURO_V, on:euroOn, field:EURO_FIELD, names:EURO_NAMES, is:euroIs,
   nation:euroNation, strength:euroStrength, build:euroBuild,
-  matches:EURO_MATCHES, size:EURO_SIZE, english:euroEnglish, bank:euroBank, start:euroStart, night:euroNight, table:euroTable, score:euroScore, view:euroView, zone:euroZone, nights:euroNights, draw:euroDraw };
+  matches:EURO_MATCHES, size:EURO_SIZE, english:euroEnglish, bank:euroBank, start:euroStart, night:euroNight, table:euroTable, score:euroScore, plan:euroPlan, ko:EURO_KO, koNight:euroKoNight, pairs:euroPairs, view:euroView, zone:euroZone, nights:euroNights, draw:euroDraw };
