@@ -96,7 +96,18 @@ Two core bugs this piece, both found only by the FULL golden
 Left on this feature
 - The user's own European night has no next-up line, since `nextUpHTML` belongs to the rivalries work.
 - "In Europe" is the Champions League only: no Europa or Conference League. Ian's call.
-- A final FULL golden on the finished build is OWED, and it is the one real gap. The fast controls pass for all
+THE CORE FIX IS CLEARED, by the seven FULL goldens (multi-season, summers reached), round 145
+- ENGINE 45, all seven MATCH: football-coach-pro 8dc6da3b165d4cf8, football-coach 928e52e98037e151,
+  basketball-coach-pro 64fed6402ee4e86c, basketball-coach 81c2c8af23f2b3dc, hockey-coach-pro 2615ab50c9c7334c,
+  soccer-coach 444f0e36ed28712e, baseball-coach-pro 13cde6361b250ba5. So attrRecentre26 reading NAMES changes
+  nothing for any season already in progress, in any of the seven, across summers.
+- ENGINE 46 full: the six non-soccer games move `universe` only; soccer moves `history`, `screens`, `universe`.
+- And the MECHANISM, which is why those matches are not luck (`tools/measure/roster-keys.js`): six sports keep
+  EXACTLY NAMES in u.roster (32, 132, 30, 365, 32, 30 keys, none outside), so reading NAMES rather than the map's
+  keys is a no-op there. Soccer alone holds 195 keys for 164 clubs, the 31 continental clubs outside by design.
+- All four soccer probes MATCH on the finished build, so the bracket's printed order is fixed and measured.
+
+(superseded) A final FULL golden on the finished build was OWED, and it was the one real gap. The fast controls pass for all
   seven, but the FAST walk is ONE season and `attrRecentre26` runs on a SUMMER only, which is exactly the
   blindness that hid the original bug. Only the seven full goldens clear a core change. `tools/measure/
   roster-keys.js` is the cheap version of the same question (does any sport keep anything in `u.roster` that is

@@ -9,8 +9,11 @@ const R=path.resolve(__dirname,'..','..');
 const src=fs.readFileSync(path.join(R,'test','golden.js'),'utf8');const M={exports:{}};
 new Function('require','module',src.slice(0,src.indexOf('const args'))+'\nmodule.exports={load};')(require,M);
 const DIST=path.resolve(process.env.DIST||path.join(R,'dist'));
-const GAMES=[["nfl-coach","Chiefs"],["cfb-coach","Alabama"],["nba-coach","Celtics"],["ncaab-coach","Duke"],
-  ["hockey-coach-pro","Bruins"],["soccer-coach","Arsenal"],["mlb-coach","Dodgers"]];
+/* the BUILT page names, not build.py's argument names: nfl-coach and friends do not exist and the probe dies on
+   ENOENT, which reads as a crash rather than as a typo. Second time today I made exactly this mistake. */
+const GAMES=[["football-coach-pro","Chiefs"],["football-coach","Alabama"],["basketball-coach-pro","Celtics"],
+  ["basketball-coach","Duke"],["hockey-coach-pro","Bruins"],["soccer-coach","Arsenal"],
+  ["baseball-coach-pro","Dodgers"]];
 let bad=0; const ok=(c,m)=>{ console.log((c?'  ok   ':'  FAIL ')+m); if(!c)bad++ };
 GAMES.forEach(([file,team])=>{
   const f=path.join(DIST,file+'.html'), tmp=path.join(os.tmpdir(),'rk-'+process.pid+'-'+file+'.html');
