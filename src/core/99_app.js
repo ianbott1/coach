@@ -445,8 +445,13 @@ function livePlanBarHTML(){
      48 to 61px rather than the whole 300 to 318px block (hockey and soccer at 390px). */
   const btns=Object.keys(PLANS).concat(Object.keys(liveExtra())).map(k=>`<button class="spbtn${planArmed(k)?" armed":""}" id="mp-${k}" data-midplan="${k}" aria-pressed="${cur===k}">${planArmed(k)?"Tap again: ":""}${esc(livePlanLabel(k))}</button>`).join("");
   const head=`<div class="liveplan liveplanhead" style="margin:8px 16px 2px">${guideNote("live",GUIDE_LIVE)}${live.h2h?"":`<div class="fnote" style="margin-bottom:4px">Game plan from here${(live.pm||[]).some(x=>String(x[2]).indexOf("act:")!==0)?" (changed in this game)":""}</div>`}</div>`;
-  const pin=live.h2h?"":`<div class="liveplan planpin" style="margin:0 16px 2px"><div class="wspeed">${btns}</div></div>`;
-  const tail=`<div class="liveplan liveplantail" style="margin:2px 16px 2px">${live.h2h?"":`${liveSubsHTML()}${liveActsHTML()}`}${typeof hlCan==="function"&&hlCan()?`<div class="fnote" style="margin:6px 0 4px">Highlights</div>
+  /* The pinned block holds every control a player taps mid-game, not just the plan buttons: measured with the
+     buttons alone pinned, 17 of 46 were still covered at some point and almost all of them were the subs
+     ("Kelly for Roux" in 57 of 76 samples) and soccer's acts ("Press higher", "Go direct"), which were sitting
+     in the tail in flow. The guide note, the label and the Highlights row stay in flow, because those are read
+     rather than tapped under time pressure, and they are what made the whole-block pin 300 to 318px. */
+  const pin=live.h2h?"":`<div class="liveplan planpin" style="margin:0 16px 2px"><div class="wspeed">${btns}</div>${liveSubsHTML()}${liveActsHTML()}</div>`;
+  const tail=`<div class="liveplan liveplantail" style="margin:2px 16px 2px">${typeof hlCan==="function"&&hlCan()?`<div class="fnote" style="margin:6px 0 4px">Highlights</div>
     <div class="wspeed">${HLM.filter(([v])=>v!=="full"||(typeof HL_SPORT!=="undefined"&&HL_SPORT.ambient)).map(([v,l])=>`<button class="spbtn" id="hl-${v}" data-hlm="${v}" aria-pressed="${hlMode()===v}">${l}</button>`).join("")}</div>`:""}</div>`;
   return head+pin+tail }
 /* Round 142: keep the mid-game plan row clear of the fixed action bar. The row is the last flow content and

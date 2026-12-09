@@ -169,7 +169,25 @@ about an element that was never meant to be pinned. One selector, two misleading
 either was caught is that both probes report the element's computed position and background rather than
 assuming the rule applied. Rule is `.planpin` now, in the CSS and in both readers.
 
-Running: reach and cost again, background id b12ozrheo, planrow-after5.log.
+**With the pin genuinely applying, reach read 17 of 46, and the detail says what they are: not the plan
+buttons but the SUBS and the acts.** "Kelly for Roux (centre" covered in 57 of 76 samples reaching Pause,
+"Payne for Bruno" the same, soccer's "Press higher" and "Go direct" in 19 of 76. Those sit in the tail, in
+flow, and slide under the bar exactly as the plan row used to. The probe counts every mid-game control in that
+block, which is right: a player taps subs under time pressure too. And it explains v3's 0 of 55 honestly, which
+I had read as a cleaner result than it was: it scored 0 because it pinned the subs and acts along with
+everything else, at the price of 300 to 318px of pinned height.
+
+So the trade is screen height against covered controls, and the middle version was unmeasured until now:
+- **v3**, pin the whole block: 0 of 55 covered, pinned 300 to 318px, game left 203px on hockey.
+- **v5**, pin the plan buttons only: 17 of 46 covered (the subs and the acts), pinned 55 to 68px, game 453 to
+  466px.
+- **v6**, running now: pin every control a player TAPS (plans, subs, acts) and leave the guide note, the label
+  and the Highlights row in flow, since those are read rather than tapped. Background id blcktwf4h,
+  planrow-after6.log.
+
+**Item 1 stops at 01:15 whatever v6 says.** It has already taken the build budget that items 2 and 3 were to
+use. If v6 is not clean, the best measured version goes in with its height cost recorded as Ian's call under
+open question 13, and the batch moves on.
 
 ## Next action
 **Round 141 is under way on branch `round141`** (Ian: "Yes, start it"). The measurement and the fix are both
