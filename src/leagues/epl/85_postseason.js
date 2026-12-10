@@ -28,8 +28,17 @@ LEAGUE.post={
 extendSeason({
   buttonLabel(){
     const p=this.phase;
-    if(p==="week"&&this.half&&this.sched.some(g=>g.week===this.step&&g.cup&&(g.home===this.userTeam||g.away===this.userTeam)))
-      return "Play the "+cupTitle(CUP_WEEKS[this.step]);
+    if(p==="week"&&this.half&&this.sched.some(g=>g.week===this.step&&g.cup&&(g.home===this.userTeam||g.away===this.userTeam))){
+      /* round 146: a European night is a cup week too (cupWeek is generic: any cup game in the week), but it is
+         NOT an FA Cup week, so CUP_WEEKS[step] is undefined and cupTitle threw on CUP_ROUNDS[undefined].name,
+         which took the whole render down through advLabel. Name the tie the player is about to play. */
+      const mine=this.sched.filter(g=>g.week===this.step&&g.cup&&(g.home===this.userTeam||g.away===this.userTeam));
+      const euro=mine.find(g=>g.euro!==undefined);
+      if(euro)return "Play "+(euro.title&&euro.title!=="Europe"?("the "+euro.title.toLowerCase()):"your European tie");
+      const i=CUP_WEEKS[this.step];
+      if(i===undefined)return "Play the cup ties";
+      return "Play the "+cupTitle(i);
+    }
     if(p==="week"&&this.half)return "Play the cup ties";
     if(p==="week")return `Play ${LEAGUE.dates[this.step]}`;
     if(p==="done")return "Enter the summer";

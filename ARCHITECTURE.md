@@ -6371,3 +6371,73 @@ seasons, 2 pro and 4 college careers): see CHANGELOG-review/integrity.md.
   time-limited, so a run can fit a different number of tournaments and pass.
 - Soccer: the Premier League is a little too predictable (rank corr ~0.9).
 - Pro hockey: year-to-year correlation of records 0.40 (NHL ~0.5).
+
+## Round 146: your European nights are matches you can watch (branch `cups`, engine 46)
+
+**What it is.** Before this round a career could qualify for Europe, win the competition and lift the trophy
+without watching a minute of it: `tools/measure/euroreach.js` measured 0 of 144 ties carrying live drives and 0
+of 3855 week-container games involving a continental club. Europe was 144 scorelines from its own dice. Now the
+user's OWN ties, league phase and knockout and final, are real matches played by the match engine. At seed 11
+Arsenal played 8 league-phase ties and 8 knockout legs, 146 drives in the knockout alone, and went play-off,
+round of 16, quarter-final.
+
+**How the strength scale was settled, before any code.** The dice run on club Elo; the live engine is fed
+`talent.eff` through `matchupElo`, and nobody had measured the continental squads on the player scale. This file
+already records that the player scale once made Bayern Munich weaker than a sixth-tier amateur side, so the
+scale was fitted rather than assumed, on the only clubs carrying both numbers: 20 top-tier English clubs give
+league Elo mean 1787 sd 200, talent mean 1735 sd 202, correlation 0.957, `eff = 1.009*elo - 69`. Near identity,
+but measured. `euroFit` refits per career at run time, so a career's own ratings cannot drift out from under it
+(a=16, b=0.947 on n=164 at seed 5).
+
+**How a tie becomes watchable.** Through the FA Cup's own door: `cupDraw` pushes a tie onto `sea.sched` with a
+week, `_week("cup")` resolves it, and that is what puts a game in front of the player. `euroOpen` does the same
+for the user's league-phase ties and `euroKoOpen` for the knockout. Knockout rounds are seeded BEFORE their
+first leg, which is safe because the pairings use no dice at all.
+
+**A tie is isolated from the domestic season, and the reason is fairness.** Its own stream (`euro.lrng`), league
+Elo restored, injuries and morale rolled back, kept out of the poll, the awards and the week's talent tick.
+Measured without that isolation: men out across the league went 57 to 69 and the whole table moved. The reason
+is not tidiness: only the USER's ties are played, so European injuries and morale would land on the user's squad
+and on none of their AI rivals', which punishes the player for playing. Europe tiring a squad is a real feature
+and belongs to every club at once, which is Ian's decision and not a side effect of this one.
+
+**Fairness measured, not argued.** 24 PAIRED seeds, same seeds both builds: mean points 75.83 against 75.83, a
+paired difference of +0.00 (0.0 SE); mean finish 2.83 against 3.42, a difference of 0.58 (1.3 SE, noise). So
+playing your European ties neither helps nor harms your domestic season. The league is still a different random
+realisation, because the tie sits in the week pipeline; it is not a better or worse one.
+
+**THE FAULT OF THE ROUND: a club outside NAMES reaching a store keyed by NAMES. Nine instances.**
+`attrRecentre26`, `styleTable`, `Talent.active`, `test/sc-pb`, then five more the moment a continental club
+became a real fixture: `Season._resolve` (`rec[loser][1]++`), `LEAGUE.recText` (destructured
+`(regRec||rec)[club]`), `pplStep` (`P.run[club].n`), `cupTier` (`DIVS[CONF[t]].tier`) and `cupTitle`
+(`CUP_ROUNDS[undefined].name`). The last two crashed the whole render through `myTeamView` and `advLabel`, so a
+real player's team page and advance button would have broken on a European night. Patching readers one at a time
+is the wrong shape of fix: `Talent.enrol` and `euroSeat` now seat a continental club once, at the source, in the
+talent system and in the season's club-keyed stores. Safe because the table is built with `NAMES.filter`
+(`80_season.js:383`), so a seated club appears in no table and no standings. The two UI sites are guarded
+because a crash is not acceptable whatever the data.
+
+**Europe says its own piece.** A European tie is pushed cup-shaped, so it reached the FA Cup's stake line and
+its round names. `euroStake` gives Europe its own words, in words and never in numbers: a first leg says nothing
+is settled, a second leg reads the aggregate the player already knows, the final says one match and a neutral
+ground. The advance button names the tie instead of throwing.
+
+**WITHDRAWN IN FULL: "the match engine favours its second side".** I raised it as a possible shipped bug making
+every neutral-venue game in all seven sports unfair, on an N=300 mirror. It is not a bug. The control arm shows
+the deficit follows the USER, not the slot: soccer slot two +8.8 with the user at home and -14.0 with the user
+away, football +7.0 and -18.4, the sign flipping both times. The cause was my own probe answering every
+in-match prompt with the first option, handicapping whichever side the user was on. `EURO_TILT` was NOT changed
+and must not be on that evidence, and the tilt refit (0.35 to 0.20) that came out of the same loop is void.
+Basketball (+1.8/+2.2) and hockey (-0.2/+3.2) show nothing, and baseball shows slot one better in both arms
+(-5.6/-7.6), which is the home side batting last and is correct.
+
+**The by-product is worth more than the false alarm, and is a real design figure:** answering the in-match
+prompts badly costs 8 to 18 points of win rate in soccer and football, and nothing measurable in basketball,
+hockey or baseball. That is a direct measurement of what in-match decisions are worth, against the aim that only
+excellent in-game decisions beat the sim. `tools/measure/slot-bias.js`, N=500 mirrored pairs, `USERHOME=0/1`.
+
+**Also measured and worth keeping.** The match engine's own response to a strength gap, N=500 a cell, is
+monotonic and does not saturate: gap 0 40.8% W with hfa, gap 400 64.6%, gap 700 86.0% with 4.2% losses. An
+earlier N=40 version of the same sweep was non-monotonic, and I nearly built a design on it; the N=40 claim that
+the FA Cup produces absurd giant-killings did not survive N=500 and is withdrawn.
+

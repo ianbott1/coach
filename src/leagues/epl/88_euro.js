@@ -497,6 +497,30 @@ function euroKoNight(sea,w){
   E.done[w]=1; return K.ties.length;
 }
 
+/* What is at stake on a European night, in words and never in numbers (Ian's rule: describe effects, don't
+   show the engine). Reached because a European tie is pushed cup-shaped and so arrives at LEAGUE.cup.stake.
+   A second leg reads the aggregate the player already knows from the first, which is theirs, not the engine's. */
+function euroStake(my,opp,g){
+  const E=(typeof SEA!=="undefined"&&SEA)?SEA.euro:null;
+  const key=g&&g.euro;
+  if(typeof key==="string"&&key.indexOf("ko:")===0&&E&&E.ko){
+    const bit=key.split(":"), R=bit[1], ti=+bit[2], leg=+bit[3];
+    const K=E.ko[R], tie=K&&K.ties&&K.ties[ti];
+    const name=(K&&K.name)||"the knockout";
+    if(R==="f")return `The final. One match, a neutral ground, and the cup goes home with somebody tonight.`;
+    if(leg===0)return `First leg of ${esc(name)} against ${esc(opp)}. Half a tie: nothing is settled tonight.`;
+    if(tie&&tie.agg){
+      const mineFirst=(tie.a===my);
+      const us=mineFirst?tie.agg[0]:tie.agg[1], them=mineFirst?tie.agg[1]:tie.agg[0];
+      if(us>them)return `Second leg of ${esc(name)}. You lead ${us}-${them} on aggregate. See it out.`;
+      if(us<them)return `Second leg of ${esc(name)}. You trail ${us}-${them} on aggregate. It has to come tonight.`;
+      return `Second leg of ${esc(name)}, level at ${us}-${them}. Whoever blinks goes out.`;
+    }
+    return `Second leg of ${esc(name)} against ${esc(opp)}.`;
+  }
+  return `A European night against ${esc(opp)}. The league phase decides who survives the winter.`;
+}
+
 /* Seed a knockout round BEFORE its first leg is played, and open the user's own legs as real fixtures.
    Why it is safe: "Pairings come from the league table and use NO dice at all" (see EURO_KO above), so seeding
    a round early consumes no randomness and cannot move a single result. It has to be early because

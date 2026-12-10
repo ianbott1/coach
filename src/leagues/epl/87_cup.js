@@ -23,7 +23,11 @@ const CUP_ROUNDS=[
   {k:"f",  name:"final",                  short:"Final",week:45, neutral:true}
 ];
 const CUP_WEEKS={}; CUP_ROUNDS.forEach((r,i)=>CUP_WEEKS[r.week]=i);
-const cupTier=t=>DIVS[CONF[t]].tier;
+/* round 146: a club with no division is not a league club. Soccer's continental clubs (88_euro) have no entry
+   in CONF or DIVS, and this threw and took the whole team page down with it when the user's next fixture was a
+   European tie (render0 -> myTeamView -> nextUpHTML -> cupStake). 0 for an unknown club, which reads as "no
+   division gap" and is never used anyway, because cupStake now hands a European tie to euroStake first. */
+const cupTier=t=>{ const c=DIVS[CONF[t]]; return c?c.tier:0 };
 /* who comes in at each round, and how many of the third qualifying round's
    clubs play (the rest have byes): the numbers make 32 qualifiers, 80 clubs
    in the first round and 64 in the third */
@@ -88,7 +92,11 @@ function cupDate(w){
 }
 /* the line on the next-up card: who they are, from where you stand */
 function cupStake(my,opp,g){
+  /* a European tie is pushed cup-shaped (it needs a cup's semantics), so it arrives here. It is NOT an FA Cup
+     tie: it has no round in CUP_ROUNDS, so R.k threw as surely as cupTier did. Europe says its own piece. */
+  if(g&&g.euro!==undefined&&typeof euroStake==="function")return euroStake(my,opp,g);
   const d=cupTier(opp)-cupTier(my), R=CUP_ROUNDS[g.round];
+  if(!R)return `A tie between equals.`;
   const lvl=n=>n===1?"a division":n+" divisions";
   if(R.k==="f")return "The final. The oldest trophy in the world.";
   if(R.k==="sf")return "A semi-final at Wembley. One more win and you're in the final.";
