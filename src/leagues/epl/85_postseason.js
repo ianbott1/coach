@@ -34,7 +34,15 @@ extendSeason({
          which took the whole render down through advLabel. Name the tie the player is about to play. */
       const mine=this.sched.filter(g=>g.week===this.step&&g.cup&&(g.home===this.userTeam||g.away===this.userTeam));
       const euro=mine.find(g=>g.euro!==undefined);
-      if(euro)return "Play "+(euro.title&&euro.title!=="Europe"?("the "+euro.title.toLowerCase()):"your European tie");
+      /* round 146 Build 2: a competition NAME keeps its capitals; a round name does not. Naming fixtures by
+         competition turned this into "Play the champions league" on the main action button, in all three and
+         in Build 1's Champions League too, because the old line lowercased any title that was not the single
+         word "Europe". Measured by tools/measure/playlabel.js, which has to set sea.half to see it: the label
+         only appears between a cup step's two games. */
+      if(euro){
+        const shorts=(typeof EURO2_COMPS!=="undefined")?Object.keys(EURO2_COMPS).map(k=>EURO2_COMPS[k].short):[];
+        if(euro.title&&shorts.indexOf(euro.title)>=0)return "Play in the "+euro.title;
+        return "Play "+(euro.title&&euro.title!=="Europe"?("the "+euro.title.toLowerCase()):"your European tie") }
       const i=CUP_WEEKS[this.step];
       if(i===undefined)return "Play the cup ties";
       return "Play the "+cupTitle(i);
