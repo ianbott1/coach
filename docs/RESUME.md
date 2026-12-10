@@ -65,8 +65,18 @@ in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pai
 ## Running (04:55): nothing. The machine is free.
 
 ## Next action, in order
-1. `months.js` and `trades.js` need their expectations updated, or accepting as they are. Both are explained
-   below and neither is a game fault. Ian's call whose round does it.
+1. DONE at b7aca37 (Ian said "update them now", 10 December, 08:15). months.js walks to week 14 instead of
+   14 presses and prints both ("week 14 of 14 in 17 presses"); trades.js re-opens the transfer window after
+   its three settling advances. Both MATCH.
+   The fixed trades.js then reached a real trade for the first time and found a GAME fault: a pending
+   dressing-room talk about a man you then trade killed the team screen. Guarded at c1fa3a2. Gate: all seven
+   fast goldens MATCH, hashes unchanged, soccer 93f3df03c9170e70 identical to the morning recording.
+   STILL OPEN, Ian's call: answerTalk throws on the same stale state (5 of 5 answers, contract and captain).
+   Not reachable by a player now, because the card is not drawn and playing on is safe (ADVANCE SAFE). What
+   should happen to a talk when the man leaves is a design decision.
+   NOT YET RUN on both builds, and my "the six other sports are untouched" claim partly rests on it:
+   hl-setting.js (its tier detail names baseball) and hl-hurt.js. The advisor asked for each alone on both
+   builds. Until then, do not say every tier failure is settled.
 2. DONE at 5089544: "golden in short" raised from the 600000 default to 1200000, with the measured figure
    in the note (255 s alone, real 255.21, MATCH 93f3df03c9170e70, past 600 s beside three other workers).
    NOT verified by a tier: two hours to confirm a timeout cap would cost more than it proves.

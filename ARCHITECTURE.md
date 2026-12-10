@@ -6545,3 +6545,23 @@ fewer cases reached rather than more passing.
 **fb-header** passed at 211s here after timing out at 1363s in the 21:59 tier, and `golden in short epl` failed
 as a 600s TIMEOUT rather than a mismatch. Both were tier contention, not faults; the epl golden's timeout wants
 raising.
+
+### Round 146, the trap that cost the most time tonight: the machine, not the tier
+
+Written 10 December, 10:35, a real clock reading. Two failures I diagnosed overnight as contention from my own
+four workers were mostly not mine. `golden in short epl` hit its 600 s cap, and `fb-header` took 1363 s and
+then passed at 211 s. I reasoned about worker counts and raised a timeout. What I never did was read the load.
+
+At 10:27 the load average was 50.7 on ten cores. Eight Google Chrome processes were pegged at 70 to 100 per
+cent each, one of them an extension process that had been spinning for six days: about 7.3 of the 10 cores,
+none of it mine. With Ian's go-ahead I killed the seven renderers (leaving the network service). Load fell to
+8.3, and my two goldens went from roughly 45 per cent CPU each to 110. Three fast goldens that had been
+running 25 minutes without finishing completed inside a minute.
+
+So: before concluding a test is slow because of your own parallelism, read `sysctl -n vm.loadavg` and the top
+CPU consumers. A cap sized under a crippled machine is safe but says nothing about the tier. The 1200000 I put
+on the short goldens was measured under that load, so it stays: a cap sized on the bad case is the right one.
+
+The same hour: `timeout` kills `node test/golden.js` silently, and golden.js prints only at the end, so a
+killed golden leaves NO line at all and reads exactly like a sport that never ran. Three of seven came back
+blank that way and I had to re-run them to tell a kill from a mismatch.
