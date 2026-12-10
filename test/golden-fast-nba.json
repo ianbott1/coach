@@ -1,5 +1,5 @@
 {
- "fp": "4d5be7e2b860eca3",
+ "fp": "1a5003049e3726aa",
  "log": [
   {
    "fp": "4b280136fbac3641",
@@ -320,6 +320,11 @@
    "fp": "4d5be7e2b860eca3",
    "from": "1f4dd1c4faf1dbe3",
    "note": "Round 143: the market lists carry the nation tag their roster rows have had since round 115 (261 of 304 rows\nthat name a man, in the five sports with a nationality mix; both footballs have no mix and stay at 0), and the\ninjury badge says the season is over where the report does. Display only: screens alone moved, no other field."
+  },
+  {
+   "fp": "1a5003049e3726aa",
+   "from": "4d5be7e2b860eca3",
+   "note": "Round 145 bumped ENGINE_NOW to 46 for soccer's European competition. For these six sports NOTHING changed but the\nengine number the career stores, which the `universe` hash covers because it hashes S.uStart. Proven rather than\nassumed: the same build run at ENGINE_NOW=45 and at 46, both with STRIP=engV, gives the IDENTICAL fingerprint in\nall six (football-coach-pro 756dd54d2558d83f, football-coach 40e6a775af20f322, basketball-coach-pro\nf1f9e5d300ccc644, basketball-coach f7a8e8c500383ba3, hockey-coach-pro bb964771e6857a1f, baseball-coach-pro\nd46e9cd5f623c99a). Soccer is the one sport where the two engines genuinely differ, and it is recorded separately.\nThe seven FULL goldens on engine 45 all MATCHed before this re-record, so no season already in progress changes."
   }
  ],
  "result": {
@@ -333,7 +338,7 @@
     "poll": "b29d73a01235ee21",
     "heis": "518d1b18f940a574",
     "history": "60e1b716d1343705",
-    "universe": "a787a1c0198a6cd9",
+    "universe": "f5e21dfb17d2a049",
     "screens": "330f6fac7eed48f6"
    }
   ]

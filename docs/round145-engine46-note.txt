@@ -1,0 +1,7 @@
+Round 145 bumped ENGINE_NOW to 46 for soccer's European competition. For these six sports NOTHING changed but the
+engine number the career stores, which the `universe` hash covers because it hashes S.uStart. Proven rather than
+assumed: the same build run at ENGINE_NOW=45 and at 46, both with STRIP=engV, gives the IDENTICAL fingerprint in
+all six (football-coach-pro 756dd54d2558d83f, football-coach 40e6a775af20f322, basketball-coach-pro
+f1f9e5d300ccc644, basketball-coach f7a8e8c500383ba3, hockey-coach-pro bb964771e6857a1f, baseball-coach-pro
+d46e9cd5f623c99a). Soccer is the one sport where the two engines genuinely differ, and it is recorded separately.
+The seven FULL goldens on engine 45 all MATCHed before this re-record, so no season already in progress changes.

@@ -1,5 +1,5 @@
 {
- "fp": "928e52e98037e151",
+ "fp": "63a302430e9a0a79",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -839,6 +839,11 @@
    "fp": "928e52e98037e151",
    "from": "2bb64fbee7144e28",
    "note": "Round 142: display only. Two changes draw inside #app: every player page carries a hometown, read from the\nman's own name by hash inside his known country and never stored, and the shared trade row carries the nation\ntag roster rows have had since round 115. The mid-game plan block is back to the shape it had before this\nround: its pinned version covered the highlights pitch (the block rode up to 359-521 over a field at 290-501\nin pro basketball, and the tap point under the celebration banner returned a plan button where it used to\nreturn the canvas), which is a worse fault than the mis-tap it fixed, so it is reverted and left to Ian."
+  },
+  {
+   "fp": "63a302430e9a0a79",
+   "from": "928e52e98037e151",
+   "note": "Round 145 bumped ENGINE_NOW to 46 for soccer's European competition. For these six sports NOTHING changed but the\nengine number the career stores, which the `universe` hash covers because it hashes S.uStart. Proven rather than\nassumed: the same build run at ENGINE_NOW=45 and at 46, both with STRIP=engV, gives the IDENTICAL fingerprint in\nall six (football-coach-pro 756dd54d2558d83f, football-coach 40e6a775af20f322, basketball-coach-pro\nf1f9e5d300ccc644, basketball-coach f7a8e8c500383ba3, hockey-coach-pro bb964771e6857a1f, baseball-coach-pro\nd46e9cd5f623c99a). Soccer is the one sport where the two engines genuinely differ, and it is recorded separately.\nThe seven FULL goldens on engine 45 all MATCHed before this re-record, so no season already in progress changes."
   }
  ],
  "result": {
@@ -852,7 +857,7 @@
     "poll": "230fb67eb133f3c4",
     "heis": "730b5a62dc96c65a",
     "history": "a02c7763708f73fc",
-    "universe": "985671944c704e5c",
+    "universe": "f97304fb32555a5a",
     "screens": "811e89ea21cf371a"
    },
    {
@@ -864,7 +869,7 @@
     "poll": "a2824fc813b4795e",
     "heis": "602396efd366ad26",
     "history": "039da6b7fb2f46f3",
-    "universe": "80f40b7dd7045202",
+    "universe": "2c43e493fd4a11f8",
     "screens": "f153c31b3c9967c2"
    },
    {
@@ -876,7 +881,7 @@
     "poll": "affd7cb487331912",
     "heis": "6a75ced4e3e8d430",
     "history": "4932ba3d922170f7",
-    "universe": "d725a30d09f4f51f",
+    "universe": "a774451b39221af8",
     "screens": "7c8f438db8bf6647"
    },
    {
@@ -888,7 +893,7 @@
     "poll": "f18d40f7d5c7ed6b",
     "heis": "6fa39948e6edb606",
     "history": "c5f1344b6c5a50ea",
-    "universe": "113eda850ebd912a",
+    "universe": "c7b510bb6239d2b5",
     "screens": "ff61679cf27bbfca"
    }
   ],
@@ -902,7 +907,7 @@
     "poll": "766a1c1870bdfeb7",
     "heis": "ade06936a6996af7",
     "history": "6896d0cfc6249da8",
-    "universe": "676f13d3c1de13a1",
+    "universe": "31a8ad1e28cdb0ca",
     "screens": "6fb7d7ef97d04645"
    },
    {
@@ -914,7 +919,7 @@
     "poll": "1707b64b51574740",
     "heis": "3f250a087397d3a9",
     "history": "26272eb620b4eb89",
-    "universe": "f38bb0c4fac6616e",
+    "universe": "069348b4e3cbb00c",
     "screens": "1a449fff43dd9e66"
    },
    {
@@ -926,7 +931,7 @@
     "poll": "1ea742a17d9d0263",
     "heis": "b149378abe452db2",
     "history": "65465012a7838336",
-    "universe": "007bf9c84a492da2",
+    "universe": "4e030888641a028d",
     "screens": "a7bc23bd0720e5ca"
    },
    {
@@ -938,7 +943,7 @@
     "poll": "f3b0dc6edd8c6752",
     "heis": "f7e53eea8130e5de",
     "history": "1fb15ee55877cd1d",
-    "universe": "58b480d66aa52b35",
+    "universe": "885818b501deffce",
     "screens": "5411f6c5f09801d2"
    }
   ],
@@ -952,7 +957,7 @@
     "poll": "356834378b2e4e70",
     "heis": "593ba7a5e634f848",
     "history": "e015dbca1e82c76b",
-    "universe": "6956d6acbaa9dcd9",
+    "universe": "6e26aad32441f850",
     "screens": "e0037822b9b29c3e"
    },
    {
@@ -964,7 +969,7 @@
     "poll": "a5699e20c073c9f8",
     "heis": "532e1d3fd9d15e18",
     "history": "99e6bfdb4ff8626c",
-    "universe": "946ea9da3013717e",
+    "universe": "ff71b5c8121657b2",
     "screens": "450d86acc170ced1"
    },
    {
@@ -976,7 +981,7 @@
     "poll": "f488f44e2e8b2551",
     "heis": "16b06c3a54bf7ea4",
     "history": "284266ff3f58f384",
-    "universe": "990aab8ae47e1604",
+    "universe": "109c25a22582885a",
     "screens": "35242f96cc15b689"
    }
   ],
@@ -990,7 +995,7 @@
     "poll": "f320eb0cc214f111",
     "heis": "ce7c66fb77a43064",
     "history": "1c67f179d56cb828",
-    "universe": "50c6d0de422b64a2",
+    "universe": "e9f8d279ad9b929e",
     "screens": "e0972baadce61237"
    },
    {
@@ -1002,7 +1007,7 @@
     "poll": "91e5142bc17ebec9",
     "heis": "702e32603cd14584",
     "history": "8369ce499e80408e",
-    "universe": "f1d5f1845023f581",
+    "universe": "d13deb1da09fde2e",
     "screens": "b5dede47138c1bca"
    },
    {
@@ -1014,7 +1019,7 @@
     "poll": "bc450ac2880847e6",
     "heis": "633cfb880a0e7862",
     "history": "4e768a9a8ecd4bc1",
-    "universe": "6cd8ee905df9cb42",
+    "universe": "c104fe3490c9474e",
     "screens": "c1d87911482b16d2"
    }
   ],

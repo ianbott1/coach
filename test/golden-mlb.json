@@ -1,5 +1,5 @@
 {
- "fp": "13cde6361b250ba5",
+ "fp": "e54121b1fc54bc93",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -490,6 +490,11 @@
    "fp": "13cde6361b250ba5",
    "from": "a49457f263f8e1d5",
    "note": "Round 143: the market lists carry the nation tag their roster rows have had since round 115 (261 of 304 rows\nthat name a man, in the five sports with a nationality mix; both footballs have no mix and stay at 0), and the\ninjury badge says the season is over where the report does. Display only: screens alone moved, no other field."
+  },
+  {
+   "fp": "e54121b1fc54bc93",
+   "from": "13cde6361b250ba5",
+   "note": "Round 145 bumped ENGINE_NOW to 46 for soccer's European competition. For these six sports NOTHING changed but the\nengine number the career stores, which the `universe` hash covers because it hashes S.uStart. Proven rather than\nassumed: the same build run at ENGINE_NOW=45 and at 46, both with STRIP=engV, gives the IDENTICAL fingerprint in\nall six (football-coach-pro 756dd54d2558d83f, football-coach 40e6a775af20f322, basketball-coach-pro\nf1f9e5d300ccc644, basketball-coach f7a8e8c500383ba3, hockey-coach-pro bb964771e6857a1f, baseball-coach-pro\nd46e9cd5f623c99a). Soccer is the one sport where the two engines genuinely differ, and it is recorded separately.\nThe seven FULL goldens on engine 45 all MATCHed before this re-record, so no season already in progress changes."
   }
  ],
  "result": {
@@ -503,7 +508,7 @@
     "poll": "e8b13d9c04768df5",
     "heis": "6c27f298531415b4",
     "history": "939ea98248785ad7",
-    "universe": "19177ddafa23dbce",
+    "universe": "2be26ada9494c7cd",
     "screens": "72ac62da290b930a"
    },
    {
@@ -515,7 +520,7 @@
     "poll": "9c2641587d3ab154",
     "heis": "177297313c4a04f7",
     "history": "8917e80ded4f268c",
-    "universe": "d037c70580472ae8",
+    "universe": "aa6754da850367fd",
     "screens": "771aa43d0fbd6f46"
    }
   ],
@@ -529,7 +534,7 @@
     "poll": "6df44458dcb8c8c6",
     "heis": "77d5767c1aa104ee",
     "history": "420ab2961ea0efba",
-    "universe": "9071c627db80c751",
+    "universe": "57f2a6b4489879c7",
     "screens": "93e1afc087ff5e0e"
    },
    {
@@ -541,7 +546,7 @@
     "poll": "0c006ed82cfabb8b",
     "heis": "5345a41575029350",
     "history": "d89ffa4236aaedad",
-    "universe": "bc540144be8596be",
+    "universe": "ace7ab700880d7ae",
     "screens": "fe32cd59e6d32248"
    }
   ],
