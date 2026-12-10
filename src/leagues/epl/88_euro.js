@@ -153,7 +153,18 @@ function euroEnglish(u,sea){
    so after the offseason runs the table is gone. Writes a key to U, which the golden `universe` field covers, so
    it is gated on the career's own engine: an older career must not gain it. */
 function euroBank(u,sea){
-  if(!u||!(u.engV>=EURO_V)||!sea)return 0;
+  /* round 145: bank for a career that is ADOPTING this engine, not only one already on it. The bank runs at
+     99_app.js:1631 and the career's engine is set at 1674, so a save made on 45 still read 45 here and banked
+     nothing; at its first 46 season euroEnglish then found no order and fell back to the written-down 2026 five,
+     in whatever year the save had reached. That broke Ian's rule (the real five in season one, where you
+     finished after that) for EVERY existing career, which is every tester's. Measured by tools/measure/
+     euro-migrate.js: a 2027 migrated career got Arsenal, Aston Villa, Liverpool, Man City, Man Utd while the
+     table said Arsenal, Man City, Man Utd, Tottenham.
+     The flip at 1674 is unconditional, so a career being committed on a 46 build IS becoming a 46 career and
+     banking for it is right. Old careers stay untouched because a 45 BUILD has ENGINE_NOW 45, so this adds
+     nothing there: engine-45 soccer fingerprints 29353b3ffff6bc3 before and after. */
+  const now=(typeof ENGINE_NOW!=="undefined")?ENGINE_NOW:0;
+  if(!u||!sea||!(u.engV>=EURO_V||now>=EURO_V))return 0;
   const pl=NAMES.filter(t=>DIVS[CONF[t]]&&DIVS[CONF[t]].tier===1);
   if(pl.length<5||typeof LEAGUE.position!=="function")return 0;
   const ord=pl.slice().map(t=>[t,LEAGUE.position(t)||999]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);

@@ -130,6 +130,20 @@ Pre-existing failures, NOT round 145's (measured on a round144 base build with n
 - `test/migrate.js` MISMATCH 60 of 2253: on main as well, and the rivalries session measured the same 60 on its
   own build and on e61fdbc.
 
+**ROUND 145's REAL BUG, found on the tester's path and fixed (21:09).** Nothing else covered it: an existing
+career made on engine 45 adopts 46 at its next summer, and `euroBank` refused because it is gated on the
+career's own engine while the engine flip happens 43 lines LATER (99_app.js:1631 banks, 1674 flips). So a
+migrated career banked nothing, `euroEnglish` found no order, and fell back to the written-down real 2026 five
+in whatever year the save had reached. That breaks Ian's rule (real five in season one, where you finished after
+that) for EVERY career a tester already has.
+Fix: bank when the career is adopting this engine too, since the flip at 1674 is unconditional.
+  `tools/measure/euro-migrate.js`  MATCH all checks; entrants now Arsenal, Man City, Man Utd ... as the table says
+  engine 45 soccer fast           29353b3ffff6bc36 before AND after, so old careers are untouched
+  engine 46 soccer fast           MATCH 5a630d506e243353, unchanged, so no re-record is needed
+- A TRAP I nearly published: `cut -c1-55` on the before-run truncated its 56-character line and dropped the last
+  digit of the hash, which read as a one-character difference between the engines. Counting the characters is
+  what caught it (15 against 16). Never pipe a fingerprint through `cut`.
+
 **MEASURED ON MAIN, 384e9f4, built from a clean git archive (20:56). This is the list that counts:**
   longrun    MISMATCH 1 band out      pre-existing
   polish     MISMATCH 1 check         pre-existing
