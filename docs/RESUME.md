@@ -71,6 +71,13 @@ in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pai
    The fixed trades.js then reached a real trade for the first time and found a GAME fault: a pending
    dressing-room talk about a man you then trade killed the team screen. Guarded at c1fa3a2. Gate: all seven
    fast goldens MATCH, hashes unchanged, soccer 93f3df03c9170e70 identical to the morning recording.
+   IT IS LIVE IN THE PUBLISHED BUILD, measured 10 December 13:26, correcting what I said earlier.
+   tools/measure/talk-gone.js with DIST at the pre-round build THREW the same "Cannot read properties of
+   null (reading 'mo')" on the team screen: REACHABLE. My earlier line, that the patched trades.js passes
+   pre-round so the walk does not reach it, was about that TEST's walk and I let it stand as if it were
+   about the game. Construct the state and BOTH builds crash. So this round did not introduce the fault; its
+   test fix uncovered one that has been shipped. Anyone who trades a man with a pending dressing-room talk
+   loses the team screen.
    STILL OPEN, Ian's call: answerTalk throws on the same stale state (5 of 5 answers, contract and captain).
    Not reachable by a player now, because the card is not drawn and playing on is safe (ADVANCE SAFE). What
    should happen to a talk when the man leaves is a design decision.
