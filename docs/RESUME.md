@@ -104,9 +104,20 @@ in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pai
      dilutes hl-hurt's own metric, which counts EITHER club, without any injury going missing.
      hl-hurt's 0 of 27 is its walk, not the game: it answers the LAST live option, my probe answered the
      FIRST, and at the same seed 5 mine saw 5 of 36 games with someone hurt where its walk saw none.
-     THE FIX IS THE TEST'S, not the game's, and CLAUDE.md already prescribes it: "where the case is rare,
-     build it rather than wait". hl-hurt should construct a hurt man and then assert no clip names him,
-     instead of hoping a walk produces one. Not done; it is a test change nobody has asked for yet.
+     FIXED at a30624b (Ian: "fix hl-hurt"). hl-hurt now builds the case for SOCCER ONLY: a healthy starter
+     of mine is marked hurt before each soccer game, in the engine's own entry shape (20_engine.js:317), and
+     the assertion is unchanged. A `made` counter records the constructions the game itself reported hurt, so
+     it cannot pass on a construction that did nothing. MATCH on BOTH builds: soccer 27 of 27 built, 152
+     clips, 0 naming a hurt man (26 of 26 and 129 clips on the pre-round build). The other five sports print
+     identical lines on both builds and still reach the case on their own.
+     OPEN, and worth someone's time: building the case in ALL SIX sports made pro basketball FAIL on 3
+     clips and baseball on 4, both naming a man the test held to be hurt. I could not explain it and did not
+     ship it, so the construction is confined to soccer. What was ruled out: the slot being reused by a fit
+     replacement (measured, 0 of 57 injury entries had their slot taken by another man, so e.who and
+     R[e.idx].n agree), and a namesake on the same club (the diagnostic enumerated every slot carrying that
+     surname: only slot 0, reading FIT at the time of the hit). So under a heavier injury load than a normal
+     career produces, those two sports may really name a hurt man in a clip, which is exactly what this test
+     exists to catch. Reproduce with the all-six version: mark a healthy starter hurt before every game.
      OPEN DESIGN QUESTION for Ian, separate from the test: should continental clubs carry injuries at all?
      Today they carry none, so a European opponent is never missing anyone.
 2. DONE at 5089544: "golden in short" raised from the 600000 default to 1200000, with the measured figure
