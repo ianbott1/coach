@@ -86,9 +86,29 @@ in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pai
      27 chance? If the rate were unchanged at 3 in 26, 0 in 27 has probability about 3.6 per cent, so it is
      suggestive and one walk cannot settle it. The other six sports still report hurt men (football 11 of 13,
      baseball 3 of 30), so any effect is soccer's alone.
-     TO SETTLE IT: count injuries over a long soccer walk on both builds and compare the rate, not one walk.
-     Do NOT re-record or "fix the expectation" until that is done: the expectation may be right and the game
-     may be wrong.
+     SETTLED, 10 December 12:37 (Ian: "measure it"), tools/measure/sc-hurt-rate.js, 5 seeds x 40 advances,
+     same seeds and same length on both builds:
+       pre-round (a9a50c9): 170 games, 57 with someone hurt (33.5%), 25 with one of mine (14.7%), 0 games
+         against a club outside the league, 2 injury entries for my club
+       current  (c1fa3a2): 178 games, 43 with someone hurt (24.2%), 15 with one of mine (8.4%), 39 games
+         against a club outside the league, 2 injury entries for my club
+     The injury system is NOT broken on this build: seed 42 alone gives 19 of 35 games with someone hurt, 11
+     of them mine. So the game is fine and the test is thin.
+     I am NOT claiming the rate dropped, even though the percentages fell. My club had TWO injury events on
+     each build. mineG counts GAMES that fall inside an injury's window, so 15 against 25 is one or two
+     injuries lasting different lengths, not a change in how often men get hurt. Two events a side cannot
+     support a rate claim, and saying "injuries fell by a third" off these numbers would be the same error as
+     the one-walk conclusions earlier in this round.
+     What IS mechanical: active(t) returns [] for a club with no injury list (20_engine.js:286), so a
+     continental opponent always reports nobody hurt, and 39 of 178 games now have such an opponent. That
+     dilutes hl-hurt's own metric, which counts EITHER club, without any injury going missing.
+     hl-hurt's 0 of 27 is its walk, not the game: it answers the LAST live option, my probe answered the
+     FIRST, and at the same seed 5 mine saw 5 of 36 games with someone hurt where its walk saw none.
+     THE FIX IS THE TEST'S, not the game's, and CLAUDE.md already prescribes it: "where the case is rare,
+     build it rather than wait". hl-hurt should construct a hurt man and then assert no clip names him,
+     instead of hoping a walk produces one. Not done; it is a test change nobody has asked for yet.
+     OPEN DESIGN QUESTION for Ian, separate from the test: should continental clubs carry injuries at all?
+     Today they carry none, so a European opponent is never missing anyone.
 2. DONE at 5089544: "golden in short" raised from the 600000 default to 1200000, with the measured figure
    in the note (255 s alone, real 255.21, MATCH 93f3df03c9170e70, past 600 s beside three other workers).
    NOT verified by a tier: two hours to confirm a timeout cap would cost more than it proves.
