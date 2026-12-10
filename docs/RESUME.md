@@ -67,8 +67,9 @@ in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pai
 ## Next action, in order
 1. `months.js` and `trades.js` need their expectations updated, or accepting as they are. Both are explained
    below and neither is a game fault. Ian's call whose round does it.
-2. Raise the timeout on "golden in short epl": it failed the tier as a 600s TIMEOUT, not a mismatch, and
-   records in about four minutes alone.
+2. DONE at 5089544: "golden in short" raised from the 600000 default to 1200000, with the measured figure
+   in the note (255 s alone, real 255.21, MATCH 93f3df03c9170e70, past 600 s beside three other workers).
+   NOT verified by a tier: two hours to confirm a timeout cap would cost more than it proves.
 3. Build 2 on branch round146-build2: four self-checked pieces, out of the build. Its gate is qualification
    reach over 24 careers, which needs the game.
 4. The round 145 tier's other known failures are unchanged and still unowned: longrun, polish, fb-full,
