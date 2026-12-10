@@ -1652,8 +1652,22 @@ unreachable from any live build, so nothing a tester is playing moved.
     missed 67. The cause is **`dbe273a` at 08:17, "The injury badge says the season is over where the report
     does"**, from round 143's earlier piece, bisected by the other session: `dbe273a^` MATCH, `dbe273a` MISMATCH
     23. Not my work, and in both branches but not in main.
-    **Whether this is a fault in the product or a stale expectation in the test is NOT settled, and I reported it
-    to Ian as a regression before it was.** The case for a stale test, which is the other session's and is
+    **RESOLVED: a stale expectation in the test, and `dbe273a` has no fault in it. My regression claim was
+    wrong.** The other session watched every man the badge is shown to, to the end of the season including the
+    playoffs: Edmonton 0 of 11 came back, Toronto 0 of 10, Calgary 0 of 9. True for all 30. So the badge says
+    something correct in a different form from what the test asserts, and the test is what needs changing. I did
+    not reproduce that run; their probe is in their branch and this entry rests on their measurement, with my own
+    22-of-23 roster agreement as the other half of it. Their figure of 30 men against hockey's 9 still out at
+    the end are different runs and different populations, which is why those two numbers never were in tension.
+    **The trap inside the answer, which is the part worth keeping.** Their FIRST version of that probe reported
+    the badge lying to 1 of 11, 2 of 10 and 1 of 9, which would have made my regression claim right. Every one
+    of those returns was at step 222: the same step, three separate runs, different clubs. Four independent
+    recoveries do not land on one step, and that coincidence is the only thing that stopped it being sent as a
+    finding. The probe recorded a man as back on the advance where he leaves the injury list, and the season-end
+    transition CLEARS that list, so every man still hurt was logged as returning at the closing step without
+    playing a game. So the sequence was: right on one man, properly refused, nearly wrong in the opposite
+    direction by the more rigorous tool, then right on thirty. The probe written to replace an anecdote was the
+    one that produced the false result. The case for a stale test, which is the other session's and is
     probably right: hockey's season is 194 steps and these men are out 226 or 97 steps with 108 or 88 left, so
     they cannot return, which makes "out 46 games" and "out for the season" both true of the same man, differing
     in form and not in fact; and `dbe273a` set out to change exactly that form. They watched one man to the end,
@@ -1661,11 +1675,20 @@ unreachable from any live build, so nothing a tester is playing moved.
     What supports them from my own run: in all 22 of the 23 failing lines that parse, the roster screen's figure
     EQUALS the games the man really missed, 0 disagreements. So the screen never lies here and the dispute is
     only over the badge's wording.
-    What is still open: their evidence for the badge is **one man of the twenty-three**. The question that
-    decides it for the rest is whether any of the other 22 came back, and `tools/measure/injback.js` in their
-    branch can answer it for the whole set. Until it has, the honest statement is that the cause is known and the
-    verdict is not. My own first answer was worse than theirs, since I had called it pre-existing purely because
-    my count of 23 matched theirs, when the counts match because both branches carry the commit.
+    So this leaves a job for someone, and it is not a shipping blocker: `injury-games` asserts the badge must
+    print the count, which `dbe273a` deliberately changed, so the TEST needs updating or those 23 will fail in
+    every tier from now on and sit on the known-failures list as noise. Ian's call whose round that is.
+    My own first answer was the worst of the three, since I called it pre-existing because my count of 23 matched
+    theirs, when the counts matched because both branches carry the commit; then I called it a regression and
+    told Ian it was a shipping decision before anyone had asked whether the man comes back.
+  - **sc-pb was a real regression, and a player would have hit it.** Found only because of the DIST hole below.
+    The other session bisected it to `65d94f2` in their branch: `Talent`'s constructor fills `this.inj` for
+    `NAMES` only, so `active()` throws on a continental club; it is reached on a European tie through
+    `scPlayer` to `scScorer` to `scEventTextIn`, and `soccer/72_highlights.js` wraps that call in
+    `try{...}catch(er){}`, so the crash rendered on screen as an **empty booking line**. Open a European tie and
+    the booking is blank. Guarded in core `20_engine.js` and inert for every club in `NAMES`; their sc-pb now
+    reads MATCH 103969. An empty catch turned a thrown error into a blank line, which is why six runs of the
+    test called it a wording fault and nothing pointed at the throw.
   - **The DIST hole, which made one of my own conclusions worthless.** `sc-pb.js:10` and `longrun.js` hardcode
     `__dirname/../dist`, so the `DIST=` I put in front of them did nothing and every "main" run of those two read
     this branch's own page. 211 of the 242 test files are like that; only 97 read `process.env.DIST`. Re-measured

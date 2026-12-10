@@ -302,6 +302,19 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   `-f` on the file before running, and after any `--write` run `git status test/` and check the files changed are
   the files you named. The hashes were untouched, so the cost was minutes, but a run that writes the wrong golden
   while printing MATCH is the same shape as the stale-page and wrong-build traps above.
+- A probe that detects a return by a man LEAVING the injury list counts the season-end clear as a return. Round
+  143: a probe written to replace a one-man anecdote reported the injury badge lying to 1 of 11, 2 of 10 and 1 of
+  9 men, which would have confirmed a regression claim. Every one of those returns was at step 222, the same step
+  in three separate runs with different clubs, and four independent recoveries do not land on one step. The
+  season-end transition empties the list, so every man still hurt read as returning at the closing step without
+  playing. Count a return only BEFORE the closing step, print how many left at it, and treat any set of
+  "events" sharing one step as the signature of a transition rather than of the thing you are looking for. The
+  more rigorous tool produced the false result and the anecdote it replaced had been right.
+- An empty catch turns a thrown error into a display fault, and the test then describes the wrong thing. Round
+  143's soccer bookings read as empty strings through six runs and were diagnosed as a wording problem; the cause
+  was `active()` throwing on a club outside `NAMES`, swallowed by `catch(er){}` in `soccer/72_highlights.js`.
+  What found it was patching the built page to print what it swallows. Before believing a blank field is a
+  formatting fault, check whether anything on its path is inside an empty catch.
 - **211 of the 242 test files hardcode `__dirname/../dist`, so `DIST=` silently does nothing for most of them.**
   Only 97 read `process.env.DIST` at all. The note above about the round 136 sweep is true of the BROWSER tests
   and was read by me as true of all of them, which is how round 143 produced a worthless measurement: I ran
