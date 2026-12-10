@@ -48,9 +48,21 @@ function check(G){ const c=G.c, g={home:c.home,away:c.away,drives:c.drives}; N.g
   ['home','away'].forEach(sd=>{ const od=sd==='home'?'away':'home', tm=c[sd], L=G.lines[sd]; if(!L)return; const B=tb(sd), BO=tb(od), tag=`${c.home} v ${c.away} (${tm}, step ${G.step})`;
     const live={}; (T[tm]||[]).forEach(r=>{ live[r.nm]=parseLive(r.line) });
     const outf=L.out.filter(o=>o.pos!=='GK'), gk=L.out.filter(o=>o.pos==='GK');
-    // each man's goals and shots: the live panel's against the box's
-    outf.forEach(o=>{ N.men++; const l=live[sur(o.n)]||{goals:0,shots:0}; ok(l.goals===o.line.goals&&l.shots===o.line.shots,'man live vs box',`${tag} ${o.n}: live ${l.goals} goals ${l.shots} shots, box ${o.line.goals} goals ${o.line.shots} shots`) });
-    Object.keys(live).filter(k=>live[k].shots!=null).forEach(k=>ok(outf.some(o=>sur(o.n)===k),'man live vs box',`${tag} ${k}: in the live panel, no box line`));
+    /* round 146: the live panel names a man by SURNAME, so where one side fields two men of the same surname
+       the panel's single row cannot be attributed and this comparison is not available for either of them.
+       Manchester City signed Thiago Martins in the January window while Tiago Martins was already there, and
+       the panel's one "Martins = 1 shot" row was then read as BOTH men's line: Thiago's own figure passed and
+       Tiago, a substitute with 20 minutes and no shot, failed against it. That is CLAUDE.md's roster-slot
+       trap ("match a man by his roster slot, not his name"), and here the panel gives no slot to match on, so
+       the honest move is to skip the ambiguous men and COUNT them rather than compare a row to the wrong man.
+       Counted, not silent: a test that quietly checks less is the fault this file already warns about. */
+    const surN={}; L.out.forEach(o=>{ const k=sur(o.n); surN[k]=(surN[k]||0)+1 });
+    const amb=k=>surN[k]>1;
+    outf.filter(o=>amb(sur(o.n))).forEach(o=>{ N.ambiguous=(N.ambiguous||0)+1;
+      if((N.ambShown=(N.ambShown||0)+1)<=3)
+        console.log('  note '+tag+' '+o.n+': two men of this surname on the side, so the panel row cannot be attributed') });
+    outf.filter(o=>!amb(sur(o.n))).forEach(o=>{ N.men++; const l=live[sur(o.n)]||{goals:0,shots:0}; ok(l.goals===o.line.goals&&l.shots===o.line.shots,'man live vs box',`${tag} ${o.n}: live ${l.goals} goals ${l.shots} shots, box ${o.line.goals} goals ${o.line.shots} shots`) });
+    Object.keys(live).filter(k=>live[k].shots!=null&&!amb(k)).forEach(k=>ok(outf.some(o=>sur(o.n)===k),'man live vs box',`${tag} ${k}: in the live panel, no box line`));
     // the keeper: live = box, saves = on target faced less goals; the team box the same
     ok(gk.length===1,'keeper',`${tag}: ${gk.length} keeper lines`);
     gk.forEach(o=>{ N.keepers++; const l=live[sur(o.n)]; const want=BO.sot-BO.g;
@@ -78,7 +90,7 @@ for(let s=0;s<SEASONS;s++){ let guard=0;
   // every line added to a man's season adds up to his season line
   let men=0; seasonSum.forEach((S,pl)=>{ if(!pl.st2)return; men++; const ks=Object.keys(S).filter(k=>k!=='g');
     const off=ks.concat(['g']).filter(k=>(pl.st2[k]||0)!==S[k]); ok(!off.length,'season',`${pl.n}: season ${JSON.stringify(pl.st2)}, the games' lines ${JSON.stringify(S)}`) });
-  console.log(`  season ${s+1} (engine ${A.ENGINE_V}): ${N.games} games, ${N.men} men's lines, ${N.keepers} keepers, ${N.reds} named reds (${N.sentBack} brought back on), ${N.offeredChecks} looks at your change buttons after a red of yours, ${men} seasons summed`);
+  console.log(`  season ${s+1} (engine ${A.ENGINE_V}): ${N.games} games, ${N.men} men's lines (${N.ambiguous||0} skipped: two men of one surname on a side, so the panel row cannot be attributed), ${N.keepers} keepers, ${N.reds} named reds (${N.sentBack} brought back on), ${N.offeredChecks} looks at your change buttons after a red of yours, ${men} seasons summed`);
   if(s<SEASONS-1){ A.doAdvance(); let g=0; while(A.SEA&&A.SEA.phase==='done'&&g++<40)A.doAdvance(); seasonSum.clear() } }
 Object.keys(fails).forEach(k=>console.log(`  FAIL ${k}: ${fails[k].length} (${fails[k].slice(0,3).join(' | ')})`));
 console.log(bad?`MISMATCH ${bad} of ${checks} checks`:`MATCH one ledger: live, box and season agree (${checks} checks)`); process.exit(bad?1:0);
