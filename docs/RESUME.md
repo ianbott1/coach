@@ -236,7 +236,15 @@ Two process traps this round, both mine
 
 ## Running
 
-Nothing in flight. Round 145 is built, fixed and verified (21:35); see the round entry in ARCHITECTURE.md.
+**THE FAST TIER, started 21:59 alone, WORKERS=4 BROWSERS=2, about two hours.**
+  log  /private/tmp/claude-501/s/085514742691/scratchpad/tier-r145.log
+  why  it is stale: two source changes landed after the last one, and one is in core (Talent.active), plus
+       test/sc-pb.js was corrected to pair fixtures over NAMES.
+  read it against THIS list, and for any test with no DIST support run it from inside mainbuild, never with DIST:
+       polish, boxscores, longrun, migrate   pre-existing, all four confirmed on main (migrate line by line, 60=60)
+       injury-games                          stale expectation, not a fault: 81 men, 0 lies
+       sc-pb                                 FIXED; now runs main's exact walk, 720 stretches, MATCH 106791
+       fb-full                               fails alone, so not contention; honours DIST
 
 ## Round 144, in progress: the trade deadline as a day you are handed
 
