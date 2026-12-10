@@ -137,7 +137,7 @@ Pre-existing failures, NOT round 145's (measured on a round144 base build with n
   migrate    MISMATCH 60 of 2253      pre-existing
   fb-full    MISMATCH                 pre-existing
   sc-pb      MISMATCH 5 of 103461     pre-existing (seven builds; the rivalries session disputes this)
-  injury-games  **MATCH on main**     A REGRESSION IN ROUND 143, fails 23 here, every one hockey
+  injury-games  **MATCH on main**     fails 23 here, all hockey: A STALE TEST, NOT A PRODUCT BUG (below)
 
 - **HOW I GOT injury-games WRONG, and it is a method fault, not a slip.** I called it pre-existing because it
   failed identically on my round144 base. But round144 CONTAINS the round-143 commit that causes it, so the
@@ -147,7 +147,22 @@ Pre-existing failures, NOT round 145's (measured on a round144 base build with n
   suspect commit is absent from it: `git merge-base --is-ancestor <commit> origin/main`.
 - **WHY THIS ONE MATTERS MORE THAN THE NUMBER.** The release procedure treats everything on the known-failures
   list as acceptable and investigates only what is NOT on it. So a regression written down as a known failure
-  ships unexamined. This one is in round 143 already.
+  ships unexamined.
+- **AND THEN THE REGRESSION TURNED OUT NOT TO BE ONE. Measured, not read.** Bisect: dbe273a^ MATCH, dbe273a
+  MISMATCH 23. So the commit is the cause. But the cause is a DELIBERATE change and the badge it produces is
+  CORRECT:
+    hockey's season is 194 steps; the failing men are out 226 or 97 steps with 108 or 88 left
+    `tools/measure/injwhy.js`  prints injSeason's own inputs for them
+    `tools/measure/injback.js` watched one to the end: Calgary's Cam Lowe, badge "OUT season" at step 86,
+      season ended at step 222 WITH HIM STILL OUT. The badge was right.
+  The roster screen's "out 46 games" and the badge's "out for the season" are BOTH true; they differ in form,
+  not in fact. injury-games asserts the badge must print the count, which is what dbe273a set out to change.
+  So the test's expectation is stale and the product is fine. It still must not sit on the known-failures list,
+  because the list is the thing nobody investigates.
+- Both sessions got this wrong in opposite directions and for the same reason: neither of us asked whether the
+  man comes back. I called it pre-existing off a matching count; the rivalries session called it a product
+  regression off the badge disagreeing with a number that is also correct. The question that settled it in one
+  run was "does he ever play again this season", and it took one probe.
 - **A TRAP, and the best thing this round found.** Two runs that make a DIFFERENT NUMBER OF CHECKS are not the
   same walk, so neither can confirm nor refute the other, and the MATCH/MISMATCH line hides that completely.
   103461 against 106791 is what exposed this; read the check count before the verdict.
