@@ -1339,6 +1339,18 @@ unreachable from any live build, so nothing a tester is playing moved.
     **FOURTH instance of one fault in a single feature**: `attrRecentre26`, `styleTable`, `Talent.active` and now
     `sc-pb` all read the roster map as if it were the league. When a feature puts keys in `u.roster` that are not
     in NAMES, sweep every reader of that map, tests included.
+  - **OLD CAREERS ARE UNTOUCHED, proved field by field against the PUBLISHED build (21:58).** The single
+    fingerprint differs (published f388b14e0d1f8286, mine 29353b3ffff6bc36) and that difference is entirely
+    `screens`. `tools/fp-dump.sh` on both at engine 45 then `fp-compare.py`, then every field read out by hand
+    rather than trusting the one-line summary: universe, games, post, rec, champion, poll, heis, history and year
+    all SAME, screens alone DIFFERS. `universe` being identical is the one that matters; the screens move is the
+    Europe tab's markup, which is not engine-gated, and CLAUDE.md already records that as the normal shape for UI
+    work.
+    This also validates the migration probe, which the advisor was right to question: it makes its engine-45 save
+    on MY build rather than on the published page, and those two builds now differ by a fingerprint. Since the
+    universe is byte-identical, the save it makes is a tester's save in everything the migration depends on. (The
+    advisor's stated reason, that engine 45 was never released, is wrong: main's 20_engine.js:18 reads ||45 and
+    main IS the published build by content stamp d0645e1. The concern was right, the reason was not.)
   - **BUG 2, Europe's entry rule for every career a tester already has.** `euroBank` is gated on the career's own
     engine but runs at `99_app.js:1631`, while the engine is set at 1674, so a save made on 45 banked nothing and
     fell back to the written-down 2026 five in whatever year it had reached. `tools/measure/euro-migrate.js`.
