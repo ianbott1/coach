@@ -62,7 +62,36 @@ badly costs 8 to 18 points of win rate in soccer and football, and nothing measu
 is a direct measurement of how much in-match decisions are worth, which is the design aim ("only excellent
 in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pairs a sport, USERHOME=0/1.
 
-## Running (04:55): nothing. The machine is free.
+## THE OVERNIGHT PLAN IS SPENT (noted 15:55, 10 Dec). Its clock ran to a 1pm deadline that has passed, and
+## Ian has been directing work in person since. What governs now is his instruction of this afternoon, verbatim:
+## "What in the world? Let's build those and chop Chop please it's been taking you too long", after he asked
+## "I'm assuming we have uefa cup and Carabao cup built right? We've been on this for days" and the honest
+## answer was no: soccer had the league, the FA Cup and the Champions League, and nothing else.
+## So round 146 Build 2 is being BUILT now, not deferred, and the Carabao Cup with it. My testers-now
+## recommendation is withdrawn; he overruled it and he was right that the gap was bigger than I had framed it.
+
+## Running (15:55): tools/measure/euro3-live.js against a FROZEN copy of the build
+##   (/private/tmp/claude-501/s/085514742691/scratchpad/frozen), log live3.log. Four careers, one per
+##   competition plus a control, each walking a season and reading the box score of every European game for
+##   NAMES. Frozen because the first run was invalid: I rebuilt dist underneath it while it loaded dist per club.
+
+## Next action, in order:
+##   1. Read live3.log. The box-score names are the point: an unseated continental club is the empty European
+##      box score this round already fixed once.
+##   2. Look at a European night in a real browser at 390px, in all THREE competitions. Nothing in this round
+##      has been seen rendered; every check so far is the node harness, markup or hashes.
+##   3. Soccer's goldens will move: careers now bank two new U keys (euroOrder, euroCupWinner). Engines 45 and
+##      44 must NOT move; prove that before re-recording 46.
+##   4. The Carabao Cup, from scratch. Its hard part is the calendar, not the cup: soccer already runs a league
+##      match, an FA Cup round and a European night through weeks that advance TWICE per step, so pick weeks
+##      with neither an FA Cup round nor a European night in them.
+
+## DONE this afternoon, measured: the Europa and Conference Leagues (cd14773). A career is in at most one, so
+## sea.euro stays one record and only its identity changes. 19 of 19 in tools/measure/euro3.js. Three bugs the
+## advisor caught before it ran: the rule sent the top FOUR to the Champions League where this game gives
+## England five (a fifth-place career would have been moved DOWN); a club in no competition returned null,
+## taking Europe from 12 of 20 clubs; the banked order was cut to eight, hiding a cup winner placed ninth or
+## lower. My own probe found both new pools out of coefficient order, so the draw dropped arbitrary clubs.
 STOPPED at 14:09, two minutes in, because Ian asked whether it was essential and it was not. His notes make
 the fast tier the RELEASE gate, run on the build being released, which is his merge and not my branch push.
 Everything changed in this round has already been run alone and passes, and the core guard carries seven fast
