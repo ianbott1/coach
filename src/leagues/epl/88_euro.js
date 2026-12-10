@@ -497,6 +497,19 @@ function euroKoNight(sea,w){
   E.done[w]=1; return K.ties.length;
 }
 
+/* Europe's own tag and rule on the stake row, so a European night does not read "FA CUP". Returning null
+   leaves the FA Cup's own values alone, which is every other cup-shaped game. */
+LEAGUE.cup.tagFor=function(g){ return (g&&g.euro!==undefined)?"EUROPE":null };
+LEAGUE.cup.ruleFor=function(g){
+  if(!g||g.euro===undefined)return null;
+  if(typeof g.euro==="string"&&g.euro.indexOf("ko:")===0){
+    const R=g.euro.split(":")[1];
+    if(R==="f")return "One match at a neutral ground. Level after ninety: extra time, then penalties.";
+    return "Two legs. Level on aggregate after the second: extra time, then penalties.";
+  }
+  return "Eight nights, one table. The top eight go straight through.";
+};
+
 /* What is at stake on a European night, in words and never in numbers (Ian's rule: describe effects, don't
    show the engine). Reached because a European tie is pushed cup-shaped and so arrives at LEAGUE.cup.stake.
    A second leg reads the aggregate the player already knows from the first, which is theirs, not the engine's. */

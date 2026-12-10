@@ -62,6 +62,29 @@ badly costs 8 to 18 points of win rate in soccer and football, and nothing measu
 is a direct measurement of how much in-match decisions are worth, which is the design aim ("only excellent
 in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pairs a sport, USERHOME=0/1.
 
+## Running (06:09)
+- soccer FULL golden re-record (`--write`), started 05:28 on the PRE-TAG build.
+- soccer fast golden `--check` with SCREENS, to confirm the stake row now reads EUROPE and not FA CUP.
+- NOT MINE: the peer's baseball `--write` re-record, round 143. Leave it.
+
+## Next action, in order
+1. ORDERING MISTAKE OF MINE TO UNDO: soccer's goldens were re-recorded at 05:28 (fast:
+   5a630d506e243353 -> 0d1820bae286e91f) and THEN I changed the stake row's tag and rule, which moves
+   `screens` again. Both soccer records have to be re-recorded ONCE MORE, last, after all UI work.
+2. Re-run the SIX non-soccer fast goldens. They all MATCHed at 05:40 (cf985711c906f4c0, b4b50ceeb58262c1,
+   1a5003049e3726aa, e594ebcb7893f38d, a85898c297b72116, 5488da25f7087d21) but that was BEFORE the tag change
+   in core 99_app.js. cupTagFor/cupRuleFor fall back to LEAGUE.cup.tag and .rule when a league supplies no
+   tagFor, so all six should be byte-identical. Expect the same six hashes; anything else is collateral.
+3. Re-record soccer fast and full (the final record).
+4. Commit and PUSH. Nothing is pushed: origin/cups is at 6077688 and local is four commits ahead.
+5. Fast tier alone, about two hours, so it will still be running when Ian is back. Say so in the status.
+6. Morning status: /private/tmp/claude-501/s/085514742691/scratchpad/status-draft.md has the draft.
+
+## Build 2 (Europa and Conference League) NOT started, on purpose
+A finished Build 1 beats Build 1 plus half a Build 2. It needs about 70 more continental clubs, three
+competitions, qualification by league position and the FA Cup, their own trophies, history and screens. The
+machinery it would build on now exists and is measured.
+
 ## Not mine while he sleeps
 Never merge, never push to main, never publish. Do NOT update `injury-games` (round 143's piece, twice put to
 Ian). Do NOT decide the Champions-League-only design call.

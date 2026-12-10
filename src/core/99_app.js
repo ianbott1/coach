@@ -1753,6 +1753,14 @@ function postGames(){ const out=[]; if(!SEA)return out;
   const add=a=>{ if(Array.isArray(a))for(const g of a)if(g&&g.home&&g.hp!==undefined)out.push(g) };
   const bag=v=>{ if(!v||typeof v!=="object")return; if(Array.isArray(v))add(v); else for(const k of Object.keys(v))add(v[k]) };
   bag(SEA.rounds); bag(SEA.bowls); bag(SEA.titles); bag(SEA.ctGames); return out }
+/* round 146: which competition a cup-shaped game belongs to. Soccer pushes a European tie cup-shaped, because
+   it needs a cup's semantics, and the stake row then labelled it with the FA Cup's own tag and rule: the
+   player's screen read "FA CUP  A European night against Real Betis ... Level after ninety: extra time, then
+   penalties". A league can answer per game with LEAGUE.cup.tagFor / ruleFor; everything else is unchanged. */
+function cupTagFor(g){ const C=LEAGUE&&LEAGUE.cup;
+  return (C&&C.tagFor&&C.tagFor(g))||(C&&C.tag)||"CUP" }
+function cupRuleFor(g){ const C=LEAGUE&&LEAGUE.cup;
+  const r=(C&&C.ruleFor&&C.ruleFor(g)); return (r!=null?r:((C&&C.rule)||"")) }
 function gamePageGame(){ if(!gameSel||!SEA)return null;
   // a series plays the same two teams in the same building up to four times, so the key carries which game it was
   const match=x=>x&&x.home===gameSel.home&&x.away===gameSel.away&&!!x.cup===!!gameSel.cup
@@ -2977,7 +2985,7 @@ function nextUpHTML(my,rk){
       ${oddsHTML(my,opp,ng.home===my,ng.neutral,wp)}
       ${typeof peopleNextLine==="function"?peopleNextLine(opp):""}
       ${typeof sportNextExtra==="function"?sportNextExtra(ng,my,ngStep):""}
-      ${cupNight?`<div class="stake"><span class="stag">${esc(LEAGUE.cup.tag||"CUP")}</span><span class="sline">${LEAGUE.cup.stake(my,opp,ng)} ${esc(LEAGUE.cup.rule||"")}</span></div>
+      ${cupNight?`<div class="stake"><span class="stag">${esc(cupTagFor(ng))}</span><span class="sline">${LEAGUE.cup.stake(my,opp,ng)} ${esc(cupRuleFor(ng))}</span></div>
         <button class="rewatch seedraw" data-cupview="1">${LEAGUE.cup.groups?"See the Cup":"See the draw"}</button>`
         :((LEAGUE.cup&&LEAGUE.cup.groupLine&&LEAGUE.cup.groupLine(Object.assign({week:ngStep},ng)))?`<div class="stake"><span class="stag">${esc(LEAGUE.cup.tag)}</span><span class="sline">${LEAGUE.cup.groupLine(Object.assign({week:ngStep},ng))}</span></div><button class="rewatch seedraw" data-cupview="1">See the Cup</button>`:"")
         +st.map(x=>`<div class="stake"><span class="stag">${esc(x.tag)}</span>
@@ -2996,7 +3004,7 @@ function nextUpHTML(my,rk){
         <div class="nopp">${TL(opp)}</div>
         <div class="nrec">${recStr(opp)} &middot; ${esc(LEAGUE.conf.names[CONF[opp]])}</div>
         ${oddsHTML(my,opp,cg.home===my,cg.neutral,wp)}
-        <div class="stake"><span class="stag">${esc(LEAGUE.cup.tag||"CUP")}</span><span class="sline">${line} ${esc(LEAGUE.cup.rule||"")}</span></div>
+        <div class="stake"><span class="stag">${esc(cupTagFor(cg))}</span><span class="sline">${line} ${esc(cupRuleFor(cg))}</span></div>
         <button class="rewatch seedraw" data-cupview="1">${LEAGUE.cup.groups?"See the Cup":"See the draw"}</button></div>`;
     });
   }
