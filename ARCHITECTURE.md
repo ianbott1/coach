@@ -1627,7 +1627,29 @@ unreachable from any live build, so nothing a tester is playing moved.
        where the season in progress has broken it. Kansas City against Denver read "AFC West - Denver has won 2
        straight" above a record of 0-2 and now reads 1-2 with no streak, Kansas City having won one since. Both
        the figure and the streak were stale, and the game card already contradicted them.
-  - **sc-pb is NOT pre-existing, measured against the published build.** The other session listed five failures as
+  - **The five "pre-existing" failures, each measured against the published build. Two were misclassified, and
+    one of those is a regression this round already contains.** The release procedure says anything not on the
+    known-failures list is new and gets investigated before a release, so calling a regression pre-existing is
+    exactly how one ships. Main here is `384e9f4`, round 142, built into its own directory; every run below was
+    done twice, the branch ones once alone on an idle machine.
+
+    | test | main (released) | this branch | what it is |
+    | --- | --- | --- | --- |
+    | polish | MISMATCH 1 check | MISMATCH 1 check | pre-existing: the SAME failing line, byte for byte (ncaab, UMass Lowell Caleb Sakamoto and West Florida Bogdan Hines, 0 rebounds) |
+    | boxscores | MISMATCH 2 of 51 | MISMATCH 2 of 51 | pre-existing |
+    | longrun --short | MISMATCH 1 band out | MISMATCH 1 band out | pre-existing |
+    | injury-games | **MATCH** | MISMATCH 23 failed | **a regression introduced in round 143** |
+    | sc-pb | MATCH 106791 | MATCH 106791 | fails on neither; see below |
+
+    `injury-games` passes on the released build with all 85 badge checks and fails 23 of them here, every one in
+    hockey, of the shape badge "OUT season" against a roster screen reading "out 67 games" where the man really
+    missed 67. It is not my work: it is **`dbe273a` at 08:17, "The injury badge says the season is over where the
+    report does"**, from round 143's earlier piece, the one `e61fdbc` parked as "built, not gated, with what is
+    unverified written down". The badge and the roster screen now disagree, and this file's own trap list already
+    says those two screens do not show the same thing. I had it in my own report as pre-existing purely because
+    the count matched what the other session measured, which is the trap: the counts match because both branches
+    carry that same parked commit, not because the published build has the fault.
+  - **sc-pb, measured against the published build.** The other session listed five failures as
     pre-existing and mine too, measured on what they called a round 144 base. Four reproduce here exactly: polish
     1 check, boxscores 2 of 51, injury-games 23 failed, longrun 1 band out. The fifth does not. `sc-pb` MATCHes on
     this branch with 106791 checks, twice, deterministically, against their MISMATCH 5 of 103461 with soccer
@@ -1638,6 +1660,25 @@ unreachable from any live build, so nothing a tester is playing moved.
     This branch's base IS main's head and main has nothing newer, which is why "a round 144 base" is not a base
     either of us shares with the release. Worth saying plainly to Ian, because "pre-existing" and "a regression
     since the last release" are opposite instructions for whether a round can ship.
+  - **The probe fails on the old build, which is the check I had not done.** The fixed probe had only ever run
+    on the build it is meant to pass, which this file's own trap list says is not enough, and three groups of mine
+    passed vacuously earlier today. Run against the pre-change build it reports **MISMATCH with 10 failures**, and
+    every group is populated rather than empty: the block draws 3, 6, 3, 8, 14, 38 and its rows in the seven
+    sports and has no multi-season thread in any of them; 10942 rival schedule rows carry no mark; the two groups
+    that genuinely cannot reach their case there (the 25-game cap and the thread arithmetic) FAIL saying they
+    judged nothing rather than passing on nothing.
+    The number worth keeping out of that run is the one I should have led with all along: **the block and the
+    game card disagree on 168 figures on the old build, and on 0 on this one.** That is the whole point of the
+    piece, measured, and it is better evidence than any of the counts I reported first.
+  - **No stale record among the eleven.** Each full record's first season is the same club, seed and walk as its
+    fast record's only season, so their per-field hashes must match. All seven agree on all 10 fields, 70 field
+    comparisons. Round 137 shipped six stale records and read them as a measurement of its change.
+  - **The goldens are display-only, proved field by field** rather than by the summary hash: 61 season records
+    compared against `c6a5127`, 547 field comparisons, `screens` moved in 40 records and **no other field moved
+    in any of the eleven files**. That is the task's stated bar for display-only work, so `ENGINE_NOW` stays at 45
+    and the STOP condition never fired. My first attempt at this proof compared one level too shallow, found
+    nothing, and printed "ONLY screens moved" off an empty comparison set: a vacuous pass, caught only because the
+    aggregate it printed was blank. It now refuses to judge when it compares nothing.
   - **The probe on the final build**: 11299 of 11299 rival schedule rows carry their label, across all seven
     sports; 80 block rows, 44 of them with a season-by-season thread and 4 clipped; the block figure agrees with
     the game card 210 times and disagrees 0; the named-rivalry control is 357 of 357; the thread arithmetic group
