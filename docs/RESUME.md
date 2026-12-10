@@ -74,9 +74,21 @@ in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pai
    STILL OPEN, Ian's call: answerTalk throws on the same stale state (5 of 5 answers, contract and captain).
    Not reachable by a player now, because the card is not drawn and playing on is safe (ADVANCE SAFE). What
    should happen to a talk when the man leaves is a design decision.
-   NOT YET RUN on both builds, and my "the six other sports are untouched" claim partly rests on it:
-   hl-setting.js (its tier detail names baseball) and hl-hurt.js. The advisor asked for each alone on both
-   builds. Until then, do not say every tier failure is settled.
+   RUN ON BOTH BUILDS, 10 December, alone (Ian said "let them finish"):
+   - hl-setting.js PASSES on the current build: MATCH, 89 checks, Full over 3 sports and Off over all 7. Its
+     tier detail (no baseball Settings button, only 6 of 7 sports reached for Off) was the contention, not a
+     fault. So nothing about baseball or the other six waits on it.
+   - hl-hurt.js: MISMATCH on the current build, MATCH on the pre-round build (a9a50c9). The difference is
+     soccer and nothing else. Before: 26 games, 3 with someone hurt. After: 27 games, 0 with someone hurt.
+     The test needs one hurt man to have a case, so it fails honestly on an empty group, the way
+     bowl-gate.js and goals.js are built to.
+     OPEN, and this is the real question of it: did this round stop soccer players getting hurt, or is 0 of
+     27 chance? If the rate were unchanged at 3 in 26, 0 in 27 has probability about 3.6 per cent, so it is
+     suggestive and one walk cannot settle it. The other six sports still report hurt men (football 11 of 13,
+     baseball 3 of 30), so any effect is soccer's alone.
+     TO SETTLE IT: count injuries over a long soccer walk on both builds and compare the rate, not one walk.
+     Do NOT re-record or "fix the expectation" until that is done: the expectation may be right and the game
+     may be wrong.
 2. DONE at 5089544: "golden in short" raised from the 600000 default to 1200000, with the measured figure
    in the note (255 s alone, real 255.21, MATCH 93f3df03c9170e70, past 600 s beside three other workers).
    NOT verified by a tier: two hours to confirm a timeout cap would cost more than it proves.
