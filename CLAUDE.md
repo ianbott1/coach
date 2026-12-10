@@ -302,6 +302,17 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   `-f` on the file before running, and after any `--write` run `git status test/` and check the files changed are
   the files you named. The hashes were untouched, so the cost was minutes, but a run that writes the wrong golden
   while printing MATCH is the same shape as the stale-page and wrong-build traps above.
+- **211 of the 242 test files hardcode `__dirname/../dist`, so `DIST=` silently does nothing for most of them.**
+  Only 97 read `process.env.DIST` at all. The note above about the round 136 sweep is true of the BROWSER tests
+  and was read by me as true of all of them, which is how round 143 produced a worthless measurement: I ran
+  `DIST=<a main build> node test/sc-pb.js` three times, concluded that sc-pb passes on the published build, and
+  told the other session so. `test/sc-pb.js:10` loads `path.join(__dirname,'..','dist','soccer-coach.html')`, so
+  all three runs read the branch's own page and none of them had been near main. The way to run a node test
+  against another build is to run it **from inside that build's own checkout** (`cd <archive dir> && node
+  test/<t>.js`), not by pointing DIST at it. Of the five tests triaged that round, polish, injury-games and
+  boxscores honour DIST and longrun and sc-pb ignore it; the two conclusions drawn through DIST both had to be
+  re-measured, and one of them (longrun) had been right only because both runs happened to read the same file.
+  Before quoting any node test's verdict for a build, `grep -c process.env.DIST test/<t>.js`.
 - Do not run a probe, a golden or anything else beside a tier. A tier at four workers and two browsers is already at
   Ian's cap, and the measurement probes I ran next to one made "pro basketball: the win chance follows the score in
   overtime" fail in it; alone on the same build it MATCHes over 900 samples. The tier is cheap to wait for and a

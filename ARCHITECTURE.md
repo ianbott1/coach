@@ -1643,7 +1643,7 @@ unreachable from any live build, so nothing a tester is playing moved.
     | --- | --- | --- | --- |
     | polish | MISMATCH 1 check | MISMATCH 1 check | pre-existing: the SAME failing line, byte for byte (ncaab, UMass Lowell Caleb Sakamoto and West Florida Bogdan Hines, 0 rebounds) |
     | boxscores | MISMATCH 2 of 51 | MISMATCH 2 of 51 | pre-existing |
-    | longrun --short | MISMATCH 1 band out | MISMATCH 1 band out | pre-existing |
+    | longrun --short | MISMATCH 1 band out | MISMATCH 1 band out | pre-existing, re-measured from inside main's own checkout because longrun ignores DIST |
     | injury-games | **MATCH** | MISMATCH 23 failed | **a regression introduced in round 143** |
     | sc-pb | MATCH 106791 | MATCH 106791 | fails on neither; see below |
 
@@ -1655,6 +1655,18 @@ unreachable from any live build, so nothing a tester is playing moved.
     says those two screens do not show the same thing. I had it in my own report as pre-existing purely because
     the count matched what the other session measured, which is the trap: the counts match because both branches
     carry that same parked commit, not because the published build has the fault.
+  - **The DIST hole, which made one of my own conclusions worthless.** `sc-pb.js:10` and `longrun.js` hardcode
+    `__dirname/../dist`, so the `DIST=` I put in front of them did nothing and every "main" run of those two read
+    this branch's own page. 211 of the 242 test files are like that; only 97 read `process.env.DIST`. Re-measured
+    the only way that works, from inside main's own checkout so its hardcoded `../dist` is main's: longrun is
+    `MISMATCH 1 band out` there too, so pre-existing stands but my evidence for it had been worthless; and sc-pb
+    on main's own page, BUILD_ID `d0645e1`, the same content stamp as the released root page, gives **MATCH
+    106791 checks**, with an output line identical to the branch's down to the 63 bookings. The other session
+    measures 5 of 103461 on six builds including their clean archive of main at that same `d0645e1` and including
+    this worktree's own `dist`. Same content stamp, same test file by sha, both node versions on this machine
+    (v26.12.1 and v24.14.0 agree with me), DIST honoured or not: unresolved, and it is Ian's to see rather than
+    either of us to adjudicate. The check-count asymmetry is the one solid thing: 106791 against 103461 means the
+    two runs are not the same walk, so neither verdict can confirm or refute the other.
   - **sc-pb, measured against the published build.** The other session listed five failures as
     pre-existing and mine too, measured on what they called a round 144 base. Four reproduce here exactly: polish
     1 check, boxscores 2 of 51, injury-games 23 failed, longrun 1 band out. The fifth does not. `sc-pb` MATCHes on
