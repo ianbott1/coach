@@ -71,9 +71,24 @@ The one real gap was that no golden walk draws a dressing-room talk card, so the
 uncovered. Exactly TWO tests in the tier touch the changed code (grep for talkHTML, answerTalk, attentionHTML,
 ppl.pend, talkOpts, roomLine, personHTML over test/): test/morale.js and test/regressions.js.
 
-RUNNING, started 14:09: those two, one after the other, logs
-/private/tmp/claude-501/s/085514742691/scratchpad/morale-after.log (ends with a TWODONE line) and
-regr-after.log. regressions.js needs --max-old-space-size=8192 on this machine.
+DONE, 14:39 and 15:08:
+- test/morale.js MATCH, 54 checks. That is the test that exercises the code the guard sits in, and the gap
+  the goldens could not cover (no golden walk draws a dressing-room talk card).
+- test/regressions.js MISMATCH, 4 of 11183 checks, and the PRE-ROUND build (a9a50c9) fails the IDENTICAL
+  four, word for word, same 4 of 11183. So none of them belong to this round:
+    basketball-coach-pro: a payroll of 224.3 past 221.686
+    college basketball: promoting the healthy backup cost strength (1703 to 1675)
+    baseball-coach-pro: the chance shown against the engine, mean 6.1 points, Cincinnati gap 31
+    soccer: sim-ahead stops start ticked ({"deadline":true})
+  I suspected the soccer one, since the transfer deadline is a sim-ahead stop and this round touched soccer's
+  calendar. It fails the same on both builds, so that suspicion was wrong.
+  WORTH KNOWING: regressions.js is NOT in the fast tier. It is the release smoke test (CLAUDE.md step 8, run
+  against the root build), so no tier run tonight or in round 145 would have shown these four, and they have
+  been failing for at least as long as a9a50c9. They will meet you at release time. Nobody owns them.
+
+So round 146 is verified as far as it can be without Ian's decisions: every changed test run alone and
+passing, seven fast and seven full goldens unchanged, the one test covering the core guard passing, and the
+release smoke test proven unchanged by the round.
 
 ## Next action, in order
 1. DONE at b7aca37 (Ian said "update them now", 10 December, 08:15). months.js walks to week 14 instead of
