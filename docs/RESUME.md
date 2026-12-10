@@ -62,11 +62,27 @@ badly costs 8 to 18 points of win rate in soccer and football, and nothing measu
 is a direct measurement of how much in-match decisions are worth, which is the design aim ("only excellent
 in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pairs a sport, USERHOME=0/1.
 
-## Running (04:26): nothing. The six-sport gate is DONE and clean.
-All six other games MATCH on fast AND full goldens on the fixed build, with the SAME hashes as before the fix:
-  fast  cf985711c906f4c0  b4b50ceeb58262c1  1a5003049e3726aa  e594ebcb7893f38d  a85898c297b72116  5488da25f7087d21
-  full  63a302430e9a0a79  6c8e8a5f6beda828  5a5eab33bfcc6fac  8d892f612b08cf06  dd02bfaca5903f1c  e54121b1fc54bc93
-So the core change to boxLines is a PROVED no-op for the other six, not an argued one.
+## Running (04:55): nothing. The machine is free.
+
+## Next action, in order
+1. `sc-ledger.js` is the one open question: 8 of 24822, one man in three games, NOT explained. What was ruled
+   out and where to start are below. Needs the game, about 12 minutes a run.
+2. `months.js` and `trades.js` need their expectations updated, or accepting. Ian's call whose round does it.
+3. Raise the timeout on "golden in short epl": it failed the tier as a 600s TIMEOUT, not a mismatch, and
+   records in about three minutes alone.
+4. Build 2 on branch round146-build2: four self-checked pieces, out of the build. Its gate is qualification
+   reach over 24 careers, which needs the game.
+
+## Done and pushed: origin/cups at 10cae95, twelve commits, never main
+- Build 1 complete, with one real fault found by the tier and fixed (the European box score had nobody in it)
+- all six other games MATCH on fast AND full goldens, same hashes as before the fix
+- an engine-44 and engine-45 soccer career is byte-identical to the pre-round build (2ae209ff871c91d8)
+- soccer re-recorded on 76c8c6b: fast 93f3df03c9170e70, full 8f8d24a95424d252, and the two agree on the
+  season they share. The hashes did NOT move, because neither walk draws a European box score.
+- one-number.js fixed (the cup discriminator CLAUDE.md prescribes): MATCH 112 checks across 7 sports
+- the known tier failures did not get worse; boxscores 2 of 51 to 1 of 51, injury-games 23 to 13, though that
+  line prints no total so the drop may be fewer cases reached rather than more passing
+- the morning status is at /private/tmp/claude-501/s/085514742691/scratchpad/status.md
 
 ## Where Build 1 stands at 04:00
 FIXED and committed at 38725f8: the European box score had nobody in it. boxLines built its pool from NAMES,
