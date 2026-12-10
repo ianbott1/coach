@@ -65,13 +65,14 @@ in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pai
 ## Running (04:55): nothing. The machine is free.
 
 ## Next action, in order
-1. `sc-ledger.js` is the one open question: 8 of 24822, one man in three games, NOT explained. What was ruled
-   out and where to start are below. Needs the game, about 12 minutes a run.
-2. `months.js` and `trades.js` need their expectations updated, or accepting. Ian's call whose round does it.
-3. Raise the timeout on "golden in short epl": it failed the tier as a 600s TIMEOUT, not a mismatch, and
-   records in about three minutes alone.
-4. Build 2 on branch round146-build2: four self-checked pieces, out of the build. Its gate is qualification
+1. `months.js` and `trades.js` need their expectations updated, or accepting as they are. Both are explained
+   below and neither is a game fault. Ian's call whose round does it.
+2. Raise the timeout on "golden in short epl": it failed the tier as a 600s TIMEOUT, not a mismatch, and
+   records in about four minutes alone.
+3. Build 2 on branch round146-build2: four self-checked pieces, out of the build. Its gate is qualification
    reach over 24 careers, which needs the game.
+4. The round 145 tier's other known failures are unchanged and still unowned: longrun, polish, fb-full,
+   boxscores, injury-games.
 
 ## Done and pushed: origin/cups at 10cae95, twelve commits, never main
 - Build 1 complete, with one real fault found by the tier and fixed (the European box score had nobody in it)
@@ -93,22 +94,18 @@ because a scorer's name shows up elsewhere in the loose substring check.
 STILL FAILING, all three soccer, each one its own fault and none of them explained yet:
   one-number.js  1 of 112: "epl game 5: the card says 46% for Arsenal, the chart starts at 49% Brighton
                  (wanted 54)". The card and the chart disagree by five points.
-  sc-ledger.js   8 of 24822, NOT EXPLAINED, and I stopped rather than guess further. What is known: it is
-                 ONE man, Tiago Martins, in three games (Brighton v Manchester City step 28, Nottingham Forest
-                 v Manchester City step 31, Manchester City v Chelsea step 32), credited "live 0 goals 1 shots"
-                 against a box of "0 goals 0 shots" in two and "1 goals 1 shots" in the third.
-                 RULED OUT BY MEASUREMENT, so nobody repeats these:
-                   - European rows lacking the cup bit, which would make a league box read the European row
-                     (the round-82 fault). European rows carry the cup bit SET with opponent index -1, league
-                     rows carry it CLEAR with the real index, so boxLines can tell them apart.
-                   - two men of one name in a squad (CLAUDE.md's roster-slot trap). None of the four clubs
-                     involved has a duplicate full name or a duplicate surname.
-                   - a cross-club surname clash between City's Tiago Martins and Chelsea's Diogo Martins. The
-                     test builds its live map PER TEAM (T[tm]), so the two cannot collide, and the app's own
-                     panel is per side too, so no user would see merged stats.
-                 WHERE I WOULD START NEXT: the test matches a man by NAME (BL[sd].find(x=>x.n===o.n)) and keys
-                 the panel by its own nm field. Print that one man's game-log rows and the panel's row for the
-                 three games side by side. One man failing repeatedly is a property of the man, not the fixture.
+  sc-ledger.js   SOLVED and FIXED at 890b33a. The live panel names a man by SURNAME, and Manchester City
+                 signed Thiago Martins in the January window while Tiago Martins was already in the squad. The
+                 panel's one row "Martins = 1 shot" was read as BOTH men's line: Thiago's own figure passed
+                 and Tiago, a substitute with 20 minutes and no shot, failed against it. CLAUDE.md's
+                 roster-slot trap, and the panel gives no slot to match on, so the comparison is not available
+                 for either man. Ambiguous men are skipped and COUNTED: 24822 checks with 8 failing became
+                 24781 with 0, and the summary says "32 skipped".
+                 TWO THINGS WORTH KEEPING. I ruled this trap out earlier on a sound measurement and an
+                 over-wide conclusion: I checked for duplicate surnames at ONE point in the season, found
+                 none, and treated that as settling the season. A transfer window creates the clash later.
+                 And it did NOT reproduce at WEEKS=35 (15211 checks, 0 failed), so a short run would have
+                 called it clean, while it reproduced identically alone, so it was never contention.
   months.js      1, and EXPLAINED: "months done after 14 weeks: Aug, Sep". Soccer plays TWO advances on a cup
                  week, so a walk counted in ADVANCES now covers fewer calendar weeks. Measured on the same
                  34 advances: the pre-round build reached step 32, this one reaches step 25. CLAUDE.md already
