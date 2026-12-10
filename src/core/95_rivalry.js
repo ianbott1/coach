@@ -129,7 +129,10 @@ function rivalryPlainHTML(opp){
 var RIV_DIVP={};
 function rivDivPlaysMemo(team){
   if(typeof SEA==="undefined"||!SEA)return false;
-  const k=team+"|"+SEA.year;
+  /* the league belongs in the key: pro basketball and hockey both have a Boston, and a harness that loads
+     two games in one context would otherwise read one league's answer for the other. The probe loads all
+     seven in one process and reads 11299 of 11299, so this is insurance rather than a fault observed. */
+  const k=(LEAGUE&&LEAGUE.id||"")+"|"+team+"|"+SEA.year;
   if(RIV_DIVP[k]===undefined)RIV_DIVP[k]=rivDivPlays(team);
   return RIV_DIVP[k];
 }
