@@ -1627,6 +1627,21 @@ unreachable from any live build, so nothing a tester is playing moved.
        where the season in progress has broken it. Kansas City against Denver read "AFC West - Denver has won 2
        straight" above a record of 0-2 and now reads 1-2 with no streak, Kansas City having won one since. Both
        the figure and the streak were stale, and the game card already contradicted them.
+  - **What the goldens do NOT cover in THIS work, measured after the other session found the same hole in theirs.**
+    Their blank-booking bug was live through seven re-recorded goldens, seven check-backs and a 70-hash staleness
+    check, and none of them could have caught it, because the walk never draws a European tie's booking. Silence
+    read as agreement, one level up from the rest of the evening. So I checked my own four surfaces against the
+    full dumps rather than assume mine are better covered:
+    schedule-row mark 18 case files, the `Rivalries` block 26, the game card's stakes line 25, the series
+    wording 5 of "in the series" and 5 of "first meeting". All four are drawn, which is better than I could have
+    claimed before measuring it.
+    **But "Honours even" appears 0 times, in both builds, and my probe does not check it either.** That is
+    exactly the branch I broke and fixed this afternoon: a first-ever DRAWN derby used to read "Honours even."
+    and my first version made it read "0-0-1 in the series". The walk never reaches a drawn first meeting, so no
+    golden in any sport would have caught that regression, and the only thing that did was reading the screen
+    once by hand. It is fixed and verified, but it is **unguarded**: a future change there fails silently in all
+    seven games. So the honest limit on my own headline is the same as theirs: 547 field comparisons prove the
+    change moves nothing the walk observes, not that it moves nothing.
   - **For Ian, on how this round was run, because it is the clearest result of the evening.** Two sessions worked
     round 143 in parallel and each caught faults in the other's evidence that neither caught in their own, inside
     the hour, every time. Mine that they caught: a fast-walk grep I had written up as all seven walks. Theirs
