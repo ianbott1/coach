@@ -63,6 +63,15 @@ is a direct measurement of how much in-match decisions are worth, which is the d
 in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pairs a sport, USERHOME=0/1.
 
 ## Running (04:55): nothing. The machine is free.
+The fast tier, started 14:07 on 10 December, `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, log
+/private/tmp/claude-501/s/085514742691/scratchpad/tier2.log, finishes with a TIERDONE line. About two hours.
+This is the first tier on a machine that is not starved: the 02:00 tier ran while Chrome held seven of the ten
+cores, and five of its thirteen failures were contention or silent kills rather than faults. dist was built at
+08:34 and no src file has changed since (checked against c1fa3a2), so it is testing HEAD's source. Do not
+write to dist/ while it runs, and run nothing beside it.
+What to look for: the six tests fixed since that tier (months, trades, one-number, sc-ledger, boxscore,
+hl-hurt) should pass, and the five long-standing known failures (longrun, polish, fb-full, boxscores,
+injury-games) should be the only ones left. Anything else is new and gets investigated.
 
 ## Next action, in order
 1. DONE at b7aca37 (Ian said "update them now", 10 December, 08:15). months.js walks to week 14 instead of
