@@ -1,5 +1,5 @@
 {
- "fp": "d2ef9c7f48608f8e",
+ "fp": "59d57d4c8ee64843",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -860,6 +860,11 @@
    "fp": "d2ef9c7f48608f8e",
    "from": "9fa1e21ce70b63b1",
    "note": "Round 143: rivalries made visible. Schedule rows carry the rivalry or division label, and the team page's Rivalries block now reads its record from the same place the game card does, so the two agree; the block also carries the season-by-season thread. Screens only: 36 of 50 full case files move and no non-screens field moves in any sport. The four pro sports move their fast record because division marks are new there; cfb, ncaab and soccer do not, because their marks were already the named ones."
+  },
+  {
+   "fp": "59d57d4c8ee64843",
+   "from": "d2ef9c7f48608f8e",
+   "note": "Round 143, Ian's call of 9 December: the divisional label loses its \" rivals\" suffix, so the game card, the schedule row and the team page's Rivalries block all read the division's own name (AFC West, not AFC West rivals). A named rivalry still reads its name. Screens only. Soccer is unaffected because its unnamed pairs never reach that label, and college football and college basketball are unaffected because every pair they mark is a named one."
   }
  ],
  "result": {
@@ -874,7 +879,7 @@
     "heis": "3dc0750b4ab31def",
     "history": "ee8938dd59e441d6",
     "universe": "1a6f570278ea9cf2",
-    "screens": "dde30a772f11331b"
+    "screens": "e38cfd34c35a9f7b"
    },
    {
     "year": 2027,
@@ -886,7 +891,7 @@
     "heis": "cd839f7b90beb34b",
     "history": "b237279241f7204c",
     "universe": "9dce8137d347c7a2",
-    "screens": "0a69d57828d4487d"
+    "screens": "2a3183ae312db20b"
    }
   ],
   "Edmonton#777": [
@@ -900,7 +905,7 @@
     "heis": "472f75d66a9679ae",
     "history": "0cf8089053bee851",
     "universe": "9a8c6d1b270b817e",
-    "screens": "54ea509fb17699c6"
+    "screens": "b4e60b20eb7fda4f"
    },
    {
     "year": 2027,
@@ -912,7 +917,7 @@
     "heis": "04629d5023b75736",
     "history": "7c9783bf31975ce7",
     "universe": "658637ffcfdf2fbe",
-    "screens": "cea5c22c318ba1c8"
+    "screens": "4d64fb067478672f"
    }
   ],
   "schedules#60": [

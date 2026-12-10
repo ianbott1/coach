@@ -40,7 +40,10 @@ function rivalryOf(a,b){
   if(nm)return {label:nm.charAt(0).toUpperCase()+nm.slice(1),named:true};
   if(!rivDivPlays(a))return null;
   const hit=((LEAGUE.rivals.of||{})[a]||[]).find(x=>x.o===b);
-  return (hit&&hit.n)?{label:hit.n+" rivals",named:false}:null;
+  /* the division's own name, with nothing added: Ian's call, 9 December. "AFC West rivals" said nothing the
+     Rivalries heading above it does not, and the plain name is what the schedule row and the game card already
+     show, so all three now read the same string. A named rivalry still reads its name. */
+  return (hit&&hit.n)?{label:hit.n,named:false}:null;
 }
 
 /* This season's completed meetings between the two, oldest first. */

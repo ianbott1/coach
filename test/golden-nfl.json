@@ -1,5 +1,5 @@
 {
- "fp": "9dbbdb235eac54b3",
+ "fp": "8d393c7313226e3f",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -865,6 +865,11 @@
    "fp": "9dbbdb235eac54b3",
    "from": "9a30795c283571eb",
    "note": "Round 143: rivalries made visible. Schedule rows carry the rivalry or division label, and the team page's Rivalries block now reads its record from the same place the game card does, so the two agree; the block also carries the season-by-season thread. Screens only: 36 of 50 full case files move and no non-screens field moves in any sport. The four pro sports move their fast record because division marks are new there; cfb, ncaab and soccer do not, because their marks were already the named ones."
+  },
+  {
+   "fp": "8d393c7313226e3f",
+   "from": "9dbbdb235eac54b3",
+   "note": "Round 143, Ian's call of 9 December: the divisional label loses its \" rivals\" suffix, so the game card, the schedule row and the team page's Rivalries block all read the division's own name (AFC West, not AFC West rivals). A named rivalry still reads its name. Screens only. Soccer is unaffected because its unnamed pairs never reach that label, and college football and college basketball are unaffected because every pair they mark is a named one."
   }
  ],
  "result": {
@@ -879,7 +884,7 @@
     "heis": "062af502c87fd1fb",
     "history": "5b8a0dfcd1f48076",
     "universe": "32d0708e5861e6d1",
-    "screens": "c3688a8b8bf2da5b"
+    "screens": "3b26a52f2998f837"
    },
    {
     "year": 2027,
@@ -891,7 +896,7 @@
     "heis": "4b68b067b32bd15a",
     "history": "0f1c46576c70ab94",
     "universe": "7adffa3efb1f6e0b",
-    "screens": "8a90096fb7e44d35"
+    "screens": "935b95979f798315"
    },
    {
     "year": 2028,
@@ -903,7 +908,7 @@
     "heis": "637e14adb6e913d4",
     "history": "5be2d14c1c1a0529",
     "universe": "8f3acf85894bb8a7",
-    "screens": "8c0ae1a6f198b317"
+    "screens": "25ead19211066169"
    },
    {
     "year": 2029,
@@ -915,7 +920,7 @@
     "heis": "f78ba1031a8730f9",
     "history": "7d526f2939320129",
     "universe": "ca885151d9f5d389",
-    "screens": "993529c69348381c"
+    "screens": "01d9a20db12b5661"
    }
   ],
   "Tennessee#2024": [
@@ -929,7 +934,7 @@
     "heis": "eb6e2a04db4695d4",
     "history": "5236603b8f5e0d8c",
     "universe": "57b97e80f26b1202",
-    "screens": "fbf374f91634cccc"
+    "screens": "54f6f3234fb29a59"
    },
    {
     "year": 2027,
@@ -941,7 +946,7 @@
     "heis": "210222b4fb5412cd",
     "history": "f3edc745f2cdc888",
     "universe": "1c4be7159f9115bf",
-    "screens": "ecb5e2f711055656"
+    "screens": "04261bbf56a2156c"
    },
    {
     "year": 2028,
@@ -953,7 +958,7 @@
     "heis": "4c3e07c0defb039a",
     "history": "dd6076adea8bb289",
     "universe": "ffdbb69e9e8d61ba",
-    "screens": "f886a6e50e5cfa66"
+    "screens": "3bef4f23748ba9f3"
    },
    {
     "year": 2029,
@@ -965,7 +970,7 @@
     "heis": "252b0c240c0f5a52",
     "history": "bb387c2d6ee46b31",
     "universe": "31dd5a5ce29883d5",
-    "screens": "23677c63c7cbabcc"
+    "screens": "ce1e66420870b0c6"
    }
   ],
   "Detroit#777": [
@@ -979,7 +984,7 @@
     "heis": "43018e792e496189",
     "history": "9898886c9c82474d",
     "universe": "187c34e83e08a3b9",
-    "screens": "5e3597aa8e9ae90c"
+    "screens": "47658605a4791378"
    },
    {
     "year": 2027,
@@ -991,7 +996,7 @@
     "heis": "9957f8cdae2f146f",
     "history": "f9fab70804b7445e",
     "universe": "648c8f1186bc84af",
-    "screens": "6c7dcd30010cc033"
+    "screens": "29e6fe734e1cbc8a"
    },
    {
     "year": 2028,
@@ -1003,7 +1008,7 @@
     "heis": "46a460609139d1d7",
     "history": "dcf66555b50064da",
     "universe": "1d6ca54220aec92a",
-    "screens": "3f666b2ce0cc71d4"
+    "screens": "02aa487843960a23"
    }
   ],
   "NY Giants#31337": [
@@ -1017,7 +1022,7 @@
     "heis": "ba5b958c4e361e74",
     "history": "8b479cd457c51935",
     "universe": "a3e83716683294e2",
-    "screens": "728f9b10d481ce75"
+    "screens": "cc24ec45450c73d3"
    },
    {
     "year": 2027,
@@ -1029,7 +1034,7 @@
     "heis": "ca065e9fa0f7f96b",
     "history": "a2a3c2a42109f679",
     "universe": "6e77326dc8b4a6d8",
-    "screens": "2ffe1a8dcea6c4b1"
+    "screens": "d60e466fd618ac89"
    },
    {
     "year": 2028,
@@ -1041,7 +1046,7 @@
     "heis": "14c85e37b212a7c3",
     "history": "e2ac8438531c429c",
     "universe": "ecf0f7dd96edd1d7",
-    "screens": "91f0ce1465c72858"
+    "screens": "490f5debf4ce80ef"
    }
   ],
   "schedules#60": [

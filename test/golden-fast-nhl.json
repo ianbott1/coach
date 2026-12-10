@@ -1,5 +1,5 @@
 {
- "fp": "d471fbe9f2af4f69",
+ "fp": "23db60eb9bb58b5a",
  "log": [
   {
    "fp": "8dd825c749242721",
@@ -380,6 +380,11 @@
    "fp": "d471fbe9f2af4f69",
    "from": "5264a61b64a86b34",
    "note": "Round 143: rivalries made visible. Schedule rows carry the rivalry or division label, and the team page's Rivalries block now reads its record from the same place the game card does, so the two agree; the block also carries the season-by-season thread. Screens only: 36 of 50 full case files move and no non-screens field moves in any sport. The four pro sports move their fast record because division marks are new there; cfb, ncaab and soccer do not, because their marks were already the named ones."
+  },
+  {
+   "fp": "23db60eb9bb58b5a",
+   "from": "d471fbe9f2af4f69",
+   "note": "Round 143, Ian's call of 9 December: the divisional label loses its \" rivals\" suffix, so the game card, the schedule row and the team page's Rivalries block all read the division's own name (AFC West, not AFC West rivals). A named rivalry still reads its name. Screens only. Soccer is unaffected because its unnamed pairs never reach that label, and college football and college basketball are unaffected because every pair they mark is a named one."
   }
  ],
  "result": {
@@ -394,7 +399,7 @@
     "heis": "3dc0750b4ab31def",
     "history": "ee8938dd59e441d6",
     "universe": "1a6f570278ea9cf2",
-    "screens": "dde30a772f11331b"
+    "screens": "e38cfd34c35a9f7b"
    }
   ]
  }

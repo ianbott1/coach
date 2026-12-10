@@ -1655,6 +1655,18 @@ unreachable from any live build, so nothing a tester is playing moved.
     The guard in core `20_engine.js` from the other branch is proved inert for the six sports whose rosters hold
     exactly `NAMES` (all six fingerprints unchanged), soccer being the only one that can move; and nothing in
     `95_rivalry.js` touches `Talent`, `active()` or `inj`, so none of this round's rivalry work is implicated.
+  - **One dependency the merge must not break, found from the other session's warning.** They flagged a fault
+    class that bit them nine times: a club outside `NAMES` reaching a store keyed by `NAMES`, crashing a render
+    through `cupTier` and `cupTitle`. `rivDivPlays` (`95_rivalry.js:32`) does index by a club taken from a game
+    object, `CONF[o]===CONF[team]`, so I checked it. It is safe, and the reason is worth writing down: that line
+    is a COMPARISON, not a dereference, so an unknown club gives `undefined` and simply compares false rather
+    than throwing; and the loop skips `g.cup` fixtures outright.
+    **But the correctness of soccer's display depends on a European tie carrying `g.cup`.** `rivDivPlays` asks
+    whether a club meets anyone outside its division; it answers false for every soccer club today, which is the
+    only reason soccer marks its named derbies and not all 19 division rivals. If round 146 puts a continental
+    opponent into `SEA.sched` as a fixture WITHOUT `g.cup` set, that flips to true and every soccer club starts
+    labelling all 19 of its league fixtures. No crash, a visible display change in the sport neither round
+    re-recorded for it. Worth one check at the merge rather than a surprise after it.
   - **For Ian, at the merge: both branches re-record the same eleven golden files.** This branch re-recorded 4
     fast and 7 full on engine 45; the European cups work re-records all seven on engine 46. They touch the same
     files, so the merge conflicts there, and a conflict in a golden is not resolved by choosing a side: **the
