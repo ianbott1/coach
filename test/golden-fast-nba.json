@@ -1,5 +1,5 @@
 {
- "fp": "4d5be7e2b860eca3",
+ "fp": "66b521f9ec57d2c3",
  "log": [
   {
    "fp": "4b280136fbac3641",
@@ -320,6 +320,11 @@
    "fp": "4d5be7e2b860eca3",
    "from": "1f4dd1c4faf1dbe3",
    "note": "Round 143: the market lists carry the nation tag their roster rows have had since round 115 (261 of 304 rows\nthat name a man, in the five sports with a nationality mix; both footballs have no mix and stay at 0), and the\ninjury badge says the season is over where the report does. Display only: screens alone moved, no other field."
+  },
+  {
+   "fp": "66b521f9ec57d2c3",
+   "from": "4d5be7e2b860eca3",
+   "note": "Round 143: rivalries made visible. Schedule rows carry the rivalry or division label, and the team page's Rivalries block now reads its record from the same place the game card does, so the two agree; the block also carries the season-by-season thread. Screens only: 36 of 50 full case files move and no non-screens field moves in any sport. The four pro sports move their fast record because division marks are new there; cfb, ncaab and soccer do not, because their marks were already the named ones."
   }
  ],
  "result": {
@@ -334,7 +339,7 @@
     "heis": "518d1b18f940a574",
     "history": "60e1b716d1343705",
     "universe": "a787a1c0198a6cd9",
-    "screens": "330f6fac7eed48f6"
+    "screens": "f818acccda78f23a"
    }
   ]
  }

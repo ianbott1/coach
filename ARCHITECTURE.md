@@ -1614,6 +1614,18 @@ unreachable from any live build, so nothing a tester is playing moved.
        where it read "Premier League".
     4. **The block's streak counts the season in progress**, so it is larger than before and appears on rows
        that showed none. That is the stale-figure fix, and it is why 69 figures and 93 streak lines moved.
+  - **The probe on the final build**: 11299 of 11299 rival schedule rows carry their label, across all seven
+    sports; 80 block rows, 44 of them with a season-by-season thread and 4 clipped; the block figure agrees with
+    the game card 210 times and disagrees 0; the named-rivalry control is 357 of 357; the thread arithmetic group
+    is 44 ok and 0 bad. The 4 clipped threads are the clip test working, which read 0 while it was disabled.
+  - **Which goldens moved, and why those and not the others.** 4 fast records move (pro football, pro basketball,
+    hockey, baseball) and 3 do not (college football, college basketball, soccer). That is not a season-1 effect,
+    which is what I first wrote: it is that the three unmoved sports gain no new mark at all. College football and
+    college basketball build `rivals.of` from the NAMED list alone, so every pair they mark was already marked by
+    name; and a soccer club never plays outside its division, so `rivDivPlays` is false there and only its named
+    derbies are marked. The four pro sports are the only ones where a division label is new, which is also why
+    3117 of the 3424 changed lines are theirs. All 7 FULL records move, because the block's figures cannot differ
+    until a series has been banked, which needs a second season.
   - **The seven full records agree with the seven fast ones, which rules out a stale record.** Ian's free
     staleness check says the full record's FIRST season is the same walk as the fast record's only season, so the
     two must agree. They do, in all seven, and the pattern is the proof rather than a coincidence: every sport

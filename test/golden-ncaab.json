@@ -1,5 +1,5 @@
 {
- "fp": "81c2c8af23f2b3dc",
+ "fp": "e1839aab1bfeb6ac",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -805,6 +805,11 @@
    "fp": "81c2c8af23f2b3dc",
    "from": "cb3e4c0a8c662b6f",
    "note": "Round 143: the market lists carry the nation tag their roster rows have had since round 115 (261 of 304 rows\nthat name a man, in the five sports with a nationality mix; both footballs have no mix and stay at 0), and the\ninjury badge says the season is over where the report does. Display only: screens alone moved, no other field."
+  },
+  {
+   "fp": "e1839aab1bfeb6ac",
+   "from": "81c2c8af23f2b3dc",
+   "note": "Round 143: rivalries made visible. Schedule rows carry the rivalry or division label, and the team page's Rivalries block now reads its record from the same place the game card does, so the two agree; the block also carries the season-by-season thread. Screens only: 36 of 50 full case files move and no non-screens field moves in any sport. The four pro sports move their fast record because division marks are new there; cfb, ncaab and soccer do not, because their marks were already the named ones."
   }
  ],
  "result": {
@@ -831,7 +836,7 @@
     "heis": "2f220416e83d2a43",
     "history": "01c5a87309b19679",
     "universe": "7b3088c32af9b9c4",
-    "screens": "2310c604bd39a2cc"
+    "screens": "89cdc2b6384f6520"
    }
   ],
   "Coppin State#2024": [
@@ -883,7 +888,7 @@
     "heis": "37a7a78dbdd72509",
     "history": "3f7443bcadd1b7d3",
     "universe": "b97ccfc43edfb7ed",
-    "screens": "fa5c3c61f247258f"
+    "screens": "e7b430204a1aa953"
    }
   ],
   "schedules#60": [

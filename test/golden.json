@@ -1,5 +1,5 @@
 {
- "fp": "0ad38449d840ad67",
+ "fp": "b44b6d8b32461a49",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -844,6 +844,11 @@
    "fp": "0ad38449d840ad67",
    "from": "928e52e98037e151",
    "note": "Round 143: the rivalry line on the game card (core/95_rivalry.js, one call in nextUpHTML). Display only, proved field by field before this re-record: screens is the only field that moves and zero non-screens fields move, in both the fast and the full records of all seven. 0 of 996 non-rival cards moved (tools/measure/rival-cards-diff.js), and every changed line of all seven screens dumps differs only by the rivalry line (tools/measure/screens-residue.py). College basketball moved nothing in either tier because its walk draws one next-up card in a whole season, so its cover is tools/measure/rival-surface.js, 7 of 7 rival cards over six seasons, not its golden."
+  },
+  {
+   "fp": "b44b6d8b32461a49",
+   "from": "0ad38449d840ad67",
+   "note": "Round 143: rivalries made visible. Schedule rows carry the rivalry or division label, and the team page's Rivalries block now reads its record from the same place the game card does, so the two agree; the block also carries the season-by-season thread. Screens only: 36 of 50 full case files move and no non-screens field moves in any sport. The four pro sports move their fast record because division marks are new there; cfb, ncaab and soccer do not, because their marks were already the named ones."
   }
  ],
  "result": {
@@ -870,7 +875,7 @@
     "heis": "602396efd366ad26",
     "history": "039da6b7fb2f46f3",
     "universe": "80f40b7dd7045202",
-    "screens": "f153c31b3c9967c2"
+    "screens": "43f257481f92c6d2"
    },
    {
     "year": 2028,
@@ -882,7 +887,7 @@
     "heis": "6a75ced4e3e8d430",
     "history": "4932ba3d922170f7",
     "universe": "d725a30d09f4f51f",
-    "screens": "7c8f438db8bf6647"
+    "screens": "2ece3c7cdcbf4504"
    },
    {
     "year": 2029,
@@ -894,7 +899,7 @@
     "heis": "6fa39948e6edb606",
     "history": "c5f1344b6c5a50ea",
     "universe": "113eda850ebd912a",
-    "screens": "ff61679cf27bbfca"
+    "screens": "c970c516ff198879"
    }
   ],
   "Rice#2024": [
@@ -920,7 +925,7 @@
     "heis": "3f250a087397d3a9",
     "history": "26272eb620b4eb89",
     "universe": "f38bb0c4fac6616e",
-    "screens": "1a449fff43dd9e66"
+    "screens": "5c7ebf679d0c166b"
    },
    {
     "year": 2028,
@@ -932,7 +937,7 @@
     "heis": "b149378abe452db2",
     "history": "65465012a7838336",
     "universe": "007bf9c84a492da2",
-    "screens": "a7bc23bd0720e5ca"
+    "screens": "37067bfb3d598f6f"
    },
    {
     "year": 2029,
@@ -944,7 +949,7 @@
     "heis": "f7e53eea8130e5de",
     "history": "1fb15ee55877cd1d",
     "universe": "58b480d66aa52b35",
-    "screens": "5411f6c5f09801d2"
+    "screens": "65bb47a41a07c7f1"
    }
   ],
   "Oregon#777": [

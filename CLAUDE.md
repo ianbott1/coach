@@ -289,6 +289,19 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   auto or scroll AND whose `scrollWidth-clientWidth>1`; the corrected probe reports 0 clipped in all seven. This
   is the same shape as the `elementFromPoint` note above: the honest probe is the one that cannot see off-screen,
   and the rect probe is the one that lies confidently.
+- zsh does not word-split an unquoted parameter, and a golden given no path re-records the DEFAULT sport. Round
+  143 looped over pairs with `set -- $p` inside `for p in "nfl football-coach-pro.html" ...`. In zsh `$p` stays one
+  word, so `$1` was the whole pair and `$2` was empty: the command became
+  `node test/golden.js dist/site/ --fast --write`, and golden.js fell back to its own default and wrote **cfb's**
+  fast golden, reading `dist/football-coach.html`. The wrong SPORT is the fault; the directory turned out not to
+  matter, because `build.py site` writes `dist/` and `dist/site/` both and they are byte-identical, which I checked
+  only after telling the other session that `dist/` might be stale. Four runs, four `MATCH` lines, and the golden
+  I had just measured as unchanged gained four history entries carrying another sport's note. Nothing in the output
+  said a wrong file had been written; what caught it was `git status test/` naming a golden the loop never mentions.
+  So: use `while read a b` (which does split) rather than `set --` on an unquoted parameter, quote every path, test
+  `-f` on the file before running, and after any `--write` run `git status test/` and check the files changed are
+  the files you named. The hashes were untouched, so the cost was minutes, but a run that writes the wrong golden
+  while printing MATCH is the same shape as the stale-page and wrong-build traps above.
 - Do not run a probe, a golden or anything else beside a tier. A tier at four workers and two browsers is already at
   Ian's cap, and the measurement probes I ran next to one made "pro basketball: the win chance follows the score in
   overtime" fail in it; alone on the same build it MATCHes over 900 samples. The tier is cheap to wait for and a

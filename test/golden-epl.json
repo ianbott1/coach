@@ -1,5 +1,5 @@
 {
- "fp": "0e30898b31d370dd",
+ "fp": "22d0e7527a92c48a",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -775,6 +775,11 @@
    "fp": "0e30898b31d370dd",
    "from": "444f0e36ed28712e",
    "note": "Round 143: the rivalry line on the game card (core/95_rivalry.js, one call in nextUpHTML). Display only, proved field by field before this re-record: screens is the only field that moves and zero non-screens fields move, in both the fast and the full records of all seven. 0 of 996 non-rival cards moved (tools/measure/rival-cards-diff.js), and every changed line of all seven screens dumps differs only by the rivalry line (tools/measure/screens-residue.py). College basketball moved nothing in either tier because its walk draws one next-up card in a whole season, so its cover is tools/measure/rival-surface.js, 7 of 7 rival cards over six seasons, not its golden."
+  },
+  {
+   "fp": "22d0e7527a92c48a",
+   "from": "0e30898b31d370dd",
+   "note": "Round 143: rivalries made visible. Schedule rows carry the rivalry or division label, and the team page's Rivalries block now reads its record from the same place the game card does, so the two agree; the block also carries the season-by-season thread. Screens only: 36 of 50 full case files move and no non-screens field moves in any sport. The four pro sports move their fast record because division marks are new there; cfb, ncaab and soccer do not, because their marks were already the named ones."
   }
  ],
  "result": {
@@ -801,7 +806,7 @@
     "heis": "58ff0762f8a1b2c5",
     "history": "056cf0aebf3af34a",
     "universe": "448b2a2bf2cb7428",
-    "screens": "a989c44a93a22d54"
+    "screens": "50fb3f42ee844b8b"
    }
   ],
   "Wrexham#777": [
@@ -827,7 +832,7 @@
     "heis": "f86d20a481d32c49",
     "history": "1014fcf052dc3fbe",
     "universe": "c365b610bb8e3c0b",
-    "screens": "39854186fb4463ea"
+    "screens": "61c9ba256955737b"
    }
   ],
   "schedules#60": [

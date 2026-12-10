@@ -1,5 +1,5 @@
 {
- "fp": "2a6e44fa57244af8",
+ "fp": "f2e69e8fda2c5585",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -495,6 +495,11 @@
    "fp": "2a6e44fa57244af8",
    "from": "13cde6361b250ba5",
    "note": "Round 143: the rivalry line on the game card (core/95_rivalry.js, one call in nextUpHTML). Display only, proved field by field before this re-record: screens is the only field that moves and zero non-screens fields move, in both the fast and the full records of all seven. 0 of 996 non-rival cards moved (tools/measure/rival-cards-diff.js), and every changed line of all seven screens dumps differs only by the rivalry line (tools/measure/screens-residue.py). College basketball moved nothing in either tier because its walk draws one next-up card in a whole season, so its cover is tools/measure/rival-surface.js, 7 of 7 rival cards over six seasons, not its golden."
+  },
+  {
+   "fp": "f2e69e8fda2c5585",
+   "from": "2a6e44fa57244af8",
+   "note": "Round 143: rivalries made visible. Schedule rows carry the rivalry or division label, and the team page's Rivalries block now reads its record from the same place the game card does, so the two agree; the block also carries the season-by-season thread. Screens only: 36 of 50 full case files move and no non-screens field moves in any sport. The four pro sports move their fast record because division marks are new there; cfb, ncaab and soccer do not, because their marks were already the named ones."
   }
  ],
  "result": {
@@ -509,7 +514,7 @@
     "heis": "6c27f298531415b4",
     "history": "939ea98248785ad7",
     "universe": "19177ddafa23dbce",
-    "screens": "d7c500f4f5110f41"
+    "screens": "c809480099c9c34a"
    },
    {
     "year": 2027,
@@ -521,7 +526,7 @@
     "heis": "177297313c4a04f7",
     "history": "8917e80ded4f268c",
     "universe": "d037c70580472ae8",
-    "screens": "4f7f2f616bbafc93"
+    "screens": "6a32100eaf07a40a"
    }
   ],
   "Colorado#777": [
@@ -535,7 +540,7 @@
     "heis": "77d5767c1aa104ee",
     "history": "420ab2961ea0efba",
     "universe": "9071c627db80c751",
-    "screens": "61376f3b04f74754"
+    "screens": "e3ddfea6a8c3c5ca"
    },
    {
     "year": 2027,
@@ -547,7 +552,7 @@
     "heis": "5345a41575029350",
     "history": "d89ffa4236aaedad",
     "universe": "bc540144be8596be",
-    "screens": "34556c2ab16a20d5"
+    "screens": "5e3dea234de68310"
    }
   ],
   "schedules#60": [
