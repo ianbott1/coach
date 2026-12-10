@@ -1309,6 +1309,35 @@ unreachable from any live build, so nothing a tester is playing moved.
   - **Step 10 is Ian's**: `git checkout main && git merge --ff-only round141 && git push origin main`. Live once
     Pages deploys.
 
+- **Round 145, what was MEASURED and the two bugs the goldens could not see.** Written after the verification
+  rather than before it, because the first version of this entry claimed the feature clean on evidence that could
+  not have caught either fault.
+  - All seven FAST goldens MATCH after the core guard: football-coach-pro cf985711c906f4c0, football-coach
+    b4b50ceeb58262c1, basketball-coach-pro 1a5003049e3726aa, basketball-coach e594ebcb7893f38d, hockey-coach-pro
+    a85898c297b72116, soccer-coach 5a630d506e243353, baseball-coach-pro 5488da25f7087d21. Soccer's FULL golden
+    MATCH 4e6f5b3076710116. Soccer at ENGINE 45 is 29353b3ffff6bc36 before AND after every change this round, so
+    old careers are untouched, which is the rule the round existed to protect.
+  - **BUG 1, the blank booking, which a player hits on any European tie.** `Talent`'s constructor fills
+    `this.inj` for NAMES only, so `active()` threw on a continental club. Reached through
+    `scPlayer -> scScorer -> scEventTextIn`, whose caller in `soccer/72_highlights.js` is
+    `try{...}catch(er){}`, so the throw rendered as an empty booking line. Found by patching the BUILT PAGE to
+    print what it swallows; the page named the club itself (Bayern Munich). Guarded in core `20_engine.js`.
+  - **BUG 2, Europe's entry rule for every career a tester already has.** `euroBank` is gated on the career's own
+    engine but runs at `99_app.js:1631`, while the engine is set at 1674, so a save made on 45 banked nothing and
+    fell back to the written-down 2026 five in whatever year it had reached. `tools/measure/euro-migrate.js`.
+  - **THE LIMIT ON EVERY GOLDEN CLAIM IN THIS ENTRY, and the thing to carry forward.** Seven re-records, seven
+    check-backs and a 70-hash staleness sweep all passed while BUG 1 was live. They had to: the fix changes a
+    booking string, and soccer's hash did not move when it was fixed, which proves the walk NEVER DRAWS a
+    European tie's booking. A golden that does not visit a surface is silent about it, and silence is not
+    agreement. So state a golden claim in three clauses: it changes nothing the WALK OBSERVES, that is not the
+    same as changing nothing, and name the surface you know it changes that the walk never visits. The rivalries
+    session measured the same hole in its own work on the same day: its drawn-derby wording ("Honours even") is
+    drawn 0 times in any walk of any sport, so the regression it fixed there was unguarded too.
+  - A STAFFING NOTE, not a trap. Every wrong call either session made tonight was caught by the OTHER session,
+    inside the hour, and none by self-review: my seven identical builds (a test that ignores DIST, so one page
+    read seven times), my three "clubs" that were one seed, their matching failure counts across a shared commit,
+    their fast-walk grep. Each of us believed our own number when we wrote it down.
+
 - **Round 145, European football for the soccer game (branch `cups`, engine 46).** The soccer career now plays a
   continental competition beside its league and its FA Cup: a 36-club field of the REAL non-English clubs, a
   league phase of eight nights, then a two-legged knockout and a champion. The five English entrants in season one

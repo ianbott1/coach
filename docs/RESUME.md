@@ -235,7 +235,7 @@ Two process traps this round, both mine
 
 ## Running
 
-Nothing. The fourteen-record engine control (all seven sports, engines 45 and 46) was the last job.
+Nothing in flight. Round 145 is built, fixed and verified (21:35); see the round entry in ARCHITECTURE.md.
 
 ## Round 144, in progress: the trade deadline as a day you are handed
 
