@@ -1627,6 +1627,12 @@ unreachable from any live build, so nothing a tester is playing moved.
        where the season in progress has broken it. Kansas City against Denver read "AFC West - Denver has won 2
        straight" above a record of 0-2 and now reads 1-2 with no streak, Kansas City having won one since. Both
        the figure and the streak were stale, and the game card already contradicted them.
+  - **For Ian, at the merge: both branches re-record the same eleven golden files.** This branch re-recorded 4
+    fast and 7 full on engine 45; the European cups work re-records all seven on engine 46. They touch the same
+    files, so the merge conflicts there, and a conflict in a golden is not resolved by choosing a side: **the
+    goldens must be re-recorded once on the merged build**, because neither branch's record describes it. The
+    same is true of the fast tier. None ran on this build, on your "skip the tier"; what did run here is the
+    rivalry probe on both builds, all fourteen golden checks, and five targeted tests each measured against main.
   - **The five "pre-existing" failures, each measured against the published build. Two were misclassified, and
     one of those is a regression this round already contains.** The release procedure says anything not on the
     known-failures list is new and gets investigated before a release, so calling a regression pre-existing is
