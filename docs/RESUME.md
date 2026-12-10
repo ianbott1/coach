@@ -120,6 +120,21 @@ Pre-existing failures, NOT round 145's (measured on a round144 base build with n
 - `test/migrate.js` MISMATCH 60 of 2253 ("Alabama#1 after 2026: tab 1 differs" and the like).
 - `test/boxscores.js` MISMATCH 2 of 51: the three-point leader band (3.2 against a 3.2 floor) and soccer's deputy
   keeper never starting (0 starts).
+- `test/sc-pb.js` MISMATCH 5 of 103461, soccer bookings reading "". Measured SIX ways, identical every time: main
+  384e9f4 built from a clean archive, round144, cups, the pages at the repo root, the rivalries branch built from
+  a clean archive, and the rivalries session's OWN dist directory on disk. The rivalries session reported MATCH
+  106791 on main and I cannot reproduce that number anywhere; sc-pb.js and harness.js are byte-identical across
+  all three branches and on disk in that worktree, which has no uncommitted changes, and hockey's hk-pb.js gives
+  88708, so it is not a mixed-up test file. Open on their side.
+- `test/fb-full.js` the football browser test: byte-identical failure on the round144 base, and it fails ALONE,
+  so contention is not the cause.
+- **A TRAP, and the best thing this round found.** Two runs that make a DIFFERENT NUMBER OF CHECKS are not the
+  same walk, so neither can confirm nor refute the other, and the MATCH/MISMATCH line hides that completely.
+  103461 against 106791 is what exposed this; read the check count before the verdict.
+- **And the pages at the repo root are NOT main.** `git merge-base --is-ancestor d0645e1 origin/main` says no:
+  the published pages were built at a commit that is not in main's history. So "it fails on the published build"
+  is NOT evidence about main, and that was my original, worthless reason for calling sc-pb pre-existing. Build
+  `origin/main` from a clean `git archive` instead.
 - Both identical three ways: on cups at engine 46, on cups forced to engine 45, and on the round144 base. Forcing
   engine 45 alone does NOT clear my code, since attrRecentre26 is not engine-gated; the base build is what settles
   it. Soccer's keeper was the one to suspect, because the fix deliberately moves soccer's attributes on engine 46.
