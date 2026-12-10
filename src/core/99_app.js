@@ -119,7 +119,14 @@ function startLive(g,step,slot){
   const rng=new RNG(liveSeed(step));
   const userIsHome=(g.home===S.myTeam);
   const oppPlan=h2h?((S.coaches[oj].plans&&S.coaches[oj].plans[step])||"balanced"):oj>=0?"balanced":cpuPlanOf(opponentOf(g),userIsHome?e.a-e.h:e.h-e.a);   // round 89: the computer's plan for its shape
-  const knock=SEA.phase!=="week"||!!g.cup, ctx=typeof gameCtx==="function"?gameCtx(g.home,g.away,SEA.year,step,SEA):undefined;
+  /* round 146: a cup-shaped game is not always a knockout. Soccer's European league phase is a TABLE, where a
+     draw is a legitimate result worth a point, and a first leg settles nothing either; both are pushed cup:true
+     because they need a cup's plumbing, and `!!g.cup` then had the match engine play extra time and penalties in
+     them. Measured over eight careers before the fix: all 8 level league-phase ties went to penalties, and 1 of
+     14 first legs. A competition can now answer for its own game; returning null keeps the old rule exactly. */
+  const knock=(()=>{ const C=LEAGUE&&LEAGUE.cup;
+    if(C&&C.knockFor){ const v=C.knockFor(g); if(v!=null)return !!v }
+    return SEA.phase!=="week"||!!g.cup })(), ctx=typeof gameCtx==="function"?gameCtx(g.home,g.away,SEA.year,step,SEA):undefined;
   const ckey0=callKey(step)+(slot?"#"+slot:"");
   let pm=((S.planMid&&S.planMid[ckey0])||[]).map(x=>x.slice());   // round 68: plan changes made in this game
   // round 100: the game starts on the plan its card shows. A change of your own made before the first possession of
@@ -4643,8 +4650,14 @@ function render0(){
     b.onclick=go; b.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.stopPropagation(); go() } } });
   // "See the draw": the cup page (soccer), from wherever it's offered
   document.querySelectorAll("[data-cupview]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation();
-    view="poll"; const et=(b.dataset.cupview&&b.dataset.cupview!=="1")?b.dataset.cupview:"CUP";
-    LEAGUE.ui.subtab({dataset:{et:et}}); flash=null; paneToResult(); window.scrollTo({top:0}); render() });
+    /* round 146: a competition can send this button somewhere other than the scores view's cup group. Europe's
+       own screen is round 145's extraTab, which lives on the STANDINGS view keyed by standTab, NOT the `et`
+       group tab: passing "euro" as `et` returned true and silently drew the default league table, which is
+       exactly what reading the markup instead of pressing the button failed to notice. */
+    const cv=b.dataset.cupview;
+    if(cv&&cv.indexOf("stand:")===0){ view="stand"; standTab=cv.slice(6) }
+    else { view="poll"; LEAGUE.ui.subtab({dataset:{et:"CUP"}}) }
+    flash=null; paneToResult(); window.scrollTo({top:0}); render() });
   const db=el("dback"); if(db)db.onclick=()=>{dynTeam=null;render()};
   document.querySelectorAll("[data-go]").forEach(b=>{ b.onclick=e=>{ e.stopPropagation(); goTo(b.dataset.go) }; b.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.stopPropagation(); goTo(b.dataset.go) } } });
   document.querySelectorAll("[data-coach]").forEach(b=>b.onclick=()=>{

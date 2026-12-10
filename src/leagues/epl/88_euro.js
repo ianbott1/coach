@@ -481,7 +481,8 @@ function euroKoNight(sea,w){
     const key="ko:"+R.k+":"+K.ties.indexOf(t)+":"+leg;
     const pg=((sea.weeks&&sea.weeks[w]&&sea.weeks[w].games)||[]).find(x=>x&&x.euro===key&&x.hp!=null);
     if(pg){ sh=pg.hp; sa=pg.ap; live=1 }
-    t.legs.push({night:w,home:H,away:A,hp:sh,ap:sa,live:live});
+    t.legs.push({night:w,home:H,away:A,hp:sh,ap:sa,live:live,
+      win:(pg&&pg.winner)||null, pens:!!(pg&&pg.pens)});
     if(homeIsA){ t.agg[0]+=sh; t.agg[1]+=sa } else { t.agg[0]+=sa; t.agg[1]+=sh }
   });
   /* the round is decided once its last leg is played */
@@ -489,6 +490,12 @@ function euroKoNight(sea,w){
     K.winners=K.ties.map(t=>{
       if(!t.a)return t.b; if(!t.b)return t.a;
       if(t.agg[0]!==t.agg[1]){ t.winner=t.agg[0]>t.agg[1]?t.a:t.b; return t.winner }
+      /* level on aggregate. If the deciding leg was the user's own and the engine settled it there (the final
+         plays extra time and penalties), take THAT result: rolling again could crown the other side and
+         contradict the match the player just watched. */
+      const dec=t.legs[t.legs.length-1];
+      if(dec&&dec.live&&dec.win&&(dec.win===t.a||dec.win===t.b)){
+        if(dec.pens)t.pens=dec.win; t.winner=dec.win; return t.winner }
       const pick=euroPens(E.rng,euroElo(sea,t.a),euroElo(sea,t.b));
       t.pens=pick===0?t.a:t.b; t.winner=t.pens; return t.winner;
     }).filter(Boolean);
@@ -501,9 +508,18 @@ function euroKoNight(sea,w){
    leaves the FA Cup's own values alone, which is every other cup-shaped game. */
 LEAGUE.cup.tagFor=function(g){ return (g&&g.euro!==undefined)?"EUROPE":null };
 /* On a European night the draw button opens Europe's own tab (round 145's extraTab, key "euro"), not the FA Cup draw. */
-LEAGUE.cup.viewTabFor=function(g){ return (g&&g.euro!==undefined)?"euro":null };
+LEAGUE.cup.viewTabFor=function(g){ return (g&&g.euro!==undefined)?"stand:euro":null };
 /* "in the Europe" is not English: the result card says "in Europe" for a European tie. */
 LEAGUE.cup.inPhrase=function(g){ return (g&&g.euro!==undefined)?"in Europe":null };
+/* Which European games the match engine may settle itself. The league phase is a table and a first leg
+   settles nothing, so both may end level: the tie is decided on aggregate by euroKoNight, which is how the
+   competition really works. The final is one match, so it keeps extra time and penalties and is decided on
+   the pitch. Returning null leaves the FA Cup and every postseason game on the old rule. */
+LEAGUE.cup.knockFor=function(g){
+  if(!g||g.euro===undefined)return null;
+  if(typeof g.euro!=="string")return false;          // league phase: a draw stands
+  return g.euro.indexOf("ko:f:")===0;                 // the final only
+};
 LEAGUE.cup.viewLabelFor=function(g){ return (g&&g.euro!==undefined)?"See the European table":null };
 /* A continental club's country, for the line under its name on a next-game card: it has no English league
    record and no division. Returning null leaves league clubs to the normal record-and-division line. */
@@ -524,7 +540,10 @@ LEAGUE.cup.ruleFor=function(g){
     /* the stake line already says one match at a neutral ground, so the rule adds only the rest */
     if(R==="f")return "Level after ninety: extra time, then penalties.";
     /* the stake line already says it is half a tie, so the rule gives only the rule */
-    return "Level on aggregate after the second leg: extra time, then penalties.";
+    /* what actually happens: a level aggregate is settled by penalties. The match engine cannot be told the
+       aggregate mid-match, so the second leg is not given extra time; saying so would promise what the game
+       does not do. */
+    return "Level on aggregate after the second leg: penalties.";
   }
   return "Eight nights, one table. The top eight go straight through.";
 };

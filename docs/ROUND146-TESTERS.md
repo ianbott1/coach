@@ -42,7 +42,12 @@ Roma, and a 3-2 win over Bayern Munich.
   settled by Europe's own dice, as before.
 - **"In Europe" still means the Champions League only.** Finishing fifth or sixth earns nothing yet, and the
   real Europa League and Conference League clubs do not exist. That is the next build.
-- **No penalty shoot-out you can watch.** A level knockout tie is still decided the way it was.
+- **No penalty shoot-out you can watch.** A knockout tie level on aggregate is settled by penalties, but you
+  do not play them. The final is the exception: it is one match, so it goes to extra time and penalties on the
+  pitch, and the result you played is the result that stands.
+- **A league-phase night can end level, and should.** It is a table, so a draw is worth a point. If you see a
+  league-phase tie decided by penalties, that IS a bug and we want it: it was one until this round, and all
+  eight level league-phase ties across eight careers were being wrongly settled that way.
 
 ## One figure worth knowing
 Playing your European ties does not help or hurt your league season. Measured over 24 careers run on the same
