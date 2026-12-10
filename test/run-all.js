@@ -21,7 +21,11 @@ for(const [lg,f] of Object.entries(G)){
   add(`golden ${lg}`,['golden.js',D(f)],{timeout:1500000});   /* round 115: mlb at 1151-1196 s of 1200 */   /* round 79: mlb passed 600s beside the browser tests */
   add(`hotseat ${lg}`,['hotseat.js',D(f)],{timeout:2400000});   // round 56: baseball's is 4 min alone, past 600s beside the browser tests (round 77: 10 min alone, past 1200s beside them)
   add(`storage ${lg}`,['storage.js',D(f)],{fast:true});
-  add(`golden in short ${lg}`,['golden.js',D(f),'--fast'],{fast:true,only:'fast'});   // round 80: one career, one season: the quick tier's fingerprint
+  add(`golden in short ${lg}`,['golden.js',D(f),'--fast'],{fast:true,only:'fast',timeout:1200000});   // round 80: one career, one season: the quick tier's fingerprint
+  /* round 146: these ran on the 600000 default and soccer's TIMED OUT in the tier, which reads in the log
+     exactly like a fingerprint mismatch and is not one. Measured after: 255 s alone (real 255.21, MATCH
+     93f3df03c9170e70), past 600 s beside three other workers. Soccer is the slow one because a cup week plays
+     two games on one step and this round gave it a European night in weeks that held one game. */
   add(`reload ${lg}`,['reload.js',D(f)],{timeout:1200000});   /* round 116: baseball 727 s alone */
 }
 // across games
