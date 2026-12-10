@@ -1627,6 +1627,19 @@ unreachable from any live build, so nothing a tester is playing moved.
        where the season in progress has broken it. Kansas City against Denver read "AFC West - Denver has won 2
        straight" above a record of 0-2 and now reads 1-2 with no streak, Kansas City having won one since. Both
        the figure and the streak were stale, and the game card already contradicted them.
+  - **For Ian, on how this round was run, because it is the clearest result of the evening.** Two sessions worked
+    round 143 in parallel and each caught faults in the other's evidence that neither caught in their own, inside
+    the hour, every time. Mine that they caught: a fast-walk grep I had written up as all seven walks. Theirs
+    that I caught: seven "independent" measurements that were one page, because the test hardcodes its path; and
+    "30 men across three clubs" that was one seed three times, because `SEED` defaults to 1 and the sweep ignores
+    the club. Four of the five known failures I was handed were misclassified in one direction or the other, and
+    both of the misclassifications that mattered were found by the other session questioning a number rather than
+    by its author re-reading it. The honest reading is not that either session was careful: it is that **a second
+    session reviewing the first one's evidence found things that self-review did not**, consistently, and the
+    cost was a few messages. Worth knowing when deciding how to staff a round, more than any single trap below.
+    The guard in core `20_engine.js` from the other branch is proved inert for the six sports whose rosters hold
+    exactly `NAMES` (all six fingerprints unchanged), soccer being the only one that can move; and nothing in
+    `95_rivalry.js` touches `Talent`, `active()` or `inj`, so none of this round's rivalry work is implicated.
   - **For Ian, at the merge: both branches re-record the same eleven golden files.** This branch re-recorded 4
     fast and 7 full on engine 45; the European cups work re-records all seven on engine 46. They touch the same
     files, so the merge conflicts there, and a conflict in a golden is not resolved by choosing a side: **the
