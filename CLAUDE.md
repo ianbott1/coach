@@ -309,7 +309,12 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   opposite conclusion. The fix is two lines of work: run the test against a build of MAIN, and diff the failing
   LINES, not the totals. Done that way, polish turned out to fail the identical line byte for byte (genuinely
   pre-existing) while injury-games passes on main altogether. The general form is the one that has the most
-  instances behind it in this file: a sample read as a population. Filtering all of them is not the same as
+  instances behind it in this file: a sample read as a population. Its nastiest form is taking the LABELS on your
+  own runs as the dimensions they varied. Round 143 produced three of these in one evening: seven builds that
+  were one page, because the test hardcoded its path; three clubs that were one seed, because SEED defaults to 1
+  and the sweep ignores the club; and three screen dumps read as all seven. Every time, one line of the script
+  said so and nobody had read it. Before quoting a run as N independent samples, read the line that sets the
+  thing you believe you varied. Filtering all of them is not the same as
   reading the top of the list, and seven builds returning a byte-identical result is not robustness, it is the
   signature of an input that is never read.
 - A probe that detects a return by a man LEAVING the injury list counts the season-end clear as a return. Round

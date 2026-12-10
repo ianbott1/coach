@@ -1659,7 +1659,12 @@ unreachable from any live build, so nothing a tester is playing moved.
     complained about: their `injback-all.js` takes TEAM, SEED and PAGE, so with its loader path repointed at this
     worktree it runs against this build with nothing of theirs read. Three fresh seeds, hockey, each sweeping
     every club: **15, 17 and 19 men told their season was over, and 0 came back in any of the three.** With their
-    30 that is 81 men and not one lie, on two builds, two loaders and two sets of seeds. The badge is true. Their figure of 30 men against hockey's 9 still out at
+    30 that is 81 men and not one lie. The accounting matters, because their three runs turned out to be a single
+    seed: `SEED` defaults to 1 in that probe and they never set it, and the sweep is one `NAMES.forEach`
+    whatever TEAM says, so their 11, 10 and 9 were seed 1 three times with a different managed career each time,
+    which perturbs the season slightly. So the 81 is 51 men over three distinct seeds on this build and loader,
+    plus 30 on one seed over three careers on theirs: four seed conditions, not six, and the weight sits on the
+    half measured here. The badge is true in all 81. Their figure of 30 men against hockey's 9 still out at
     the end are different runs and different populations, which is why those two numbers never were in tension.
     **The trap inside the answer, which is the part worth keeping.** Their FIRST version of that probe reported
     the badge lying to 1 of 11, 2 of 10 and 1 of 9, which would have made my regression claim right. Every one
