@@ -70,7 +70,25 @@ in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pai
 ## So round 146 Build 2 is being BUILT now, not deferred, and the Carabao Cup with it. My testers-now
 ## recommendation is withdrawn; he overruled it and he was right that the gap was bigger than I had framed it.
 
-## Running (15:55): tools/measure/euro3-live.js against a FROZEN copy of the build
+## Running (16:46): tools/measure/euro-scorers.js on the FIXED build (frozen3), the AFTER column. The before
+##   column is done and is in scorers.log. A previous attempt to queue this never ran: the waiter's own
+##   `ps | grep 'euro-scorers'` matched its OWN command line, so it waited on itself forever. Never write a
+##   process waiter whose pattern appears in its own command; poll for a marker the job itself writes.
+
+## MEASURED, the before column (three careers, one per competition, 40 advances each, frozen build):
+##   Champions League opponents: 10 of 10 goals NAMED (100%).
+##   Europa League opponents:     0 of 9 named.
+##   Conference League opponents: 0 of 6 named. It printed "a forward" instead (Rangers, Ajax, Olympiacos,
+##   Athletic Bilbao). My club: 56 of 56 named in all three, so the fault was only ever the opposition.
+##   CAUSE: euroBuild builds named squads into a career for EURO_FIELD only, so the 72 clubs of the two new
+##   pools were enrolled in the talent engine with NO roster, and scPlayer (soccer/75_screens.js:16) returns
+##   null without one. FIXED by euroBuildPool, called from euroRecomp, so a career builds only the pool it
+##   actually enters: a Champions League career is untouched and a Europa one gains its own 35 clubs, not
+##   some 1700 players nobody meets.
+##   I was WRONG earlier and said the Champions League shared this fault, off a crude reader that counted
+##   goalless games as nameless. It does not: 10 of 10.
+
+## PREVIOUS job, finished: tools/measure/euro3-live.js against a frozen copy of the build
 ##   (/private/tmp/claude-501/s/085514742691/scratchpad/frozen), log live3.log. Four careers, one per
 ##   competition plus a control, each walking a season and reading the box score of every European game for
 ##   NAMES. Frozen because the first run was invalid: I rebuilt dist underneath it while it loaded dist per club.
