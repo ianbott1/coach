@@ -1655,9 +1655,11 @@ unreachable from any live build, so nothing a tester is playing moved.
     **RESOLVED: a stale expectation in the test, and `dbe273a` has no fault in it. My regression claim was
     wrong.** The other session watched every man the badge is shown to, to the end of the season including the
     playoffs: Edmonton 0 of 11 came back, Toronto 0 of 10, Calgary 0 of 9. True for all 30. So the badge says
-    something correct in a different form from what the test asserts, and the test is what needs changing. I did
-    not reproduce that run; their probe is in their branch and this entry rests on their measurement, with my own
-    22-of-23 roster agreement as the other half of it. Their figure of 30 men against hockey's 9 still out at
+    something correct in a different form from what the test asserts, and the test is what needs changing. **Then measured independently here**, which closes the gap I had
+    complained about: their `injback-all.js` takes TEAM, SEED and PAGE, so with its loader path repointed at this
+    worktree it runs against this build with nothing of theirs read. Three fresh seeds, hockey, each sweeping
+    every club: **15, 17 and 19 men told their season was over, and 0 came back in any of the three.** With their
+    30 that is 81 men and not one lie, on two builds, two loaders and two sets of seeds. The badge is true. Their figure of 30 men against hockey's 9 still out at
     the end are different runs and different populations, which is why those two numbers never were in tension.
     **The trap inside the answer, which is the part worth keeping.** Their FIRST version of that probe reported
     the badge lying to 1 of 11, 2 of 10 and 1 of 9, which would have made my regression claim right. Every one

@@ -302,6 +302,16 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   `-f` on the file before running, and after any `--write` run `git status test/` and check the files changed are
   the files you named. The hashes were untouched, so the cost was minutes, but a run that writes the wrong golden
   while printing MATCH is the same shape as the stale-page and wrong-build traps above.
+- **An identical count is not an identical failure**, and matching counts across two builds are not evidence the
+  fault is shared. Round 143 cost both sessions most of an evening on this. Four of the five "known failures" in
+  the list I was handed matched my own counts exactly, and I read the agreement as confirmation they were
+  pre-existing; the counts matched because both branches carried the same unreleased commit, which is the
+  opposite conclusion. The fix is two lines of work: run the test against a build of MAIN, and diff the failing
+  LINES, not the totals. Done that way, polish turned out to fail the identical line byte for byte (genuinely
+  pre-existing) while injury-games passes on main altogether. The general form is the one that has the most
+  instances behind it in this file: a sample read as a population. Filtering all of them is not the same as
+  reading the top of the list, and seven builds returning a byte-identical result is not robustness, it is the
+  signature of an input that is never read.
 - A probe that detects a return by a man LEAVING the injury list counts the season-end clear as a return. Round
   143: a probe written to replace a one-man anecdote reported the injury badge lying to 1 of 11, 2 of 10 and 1 of
   9 men, which would have confirmed a regression claim. Every one of those returns was at step 222, the same step
