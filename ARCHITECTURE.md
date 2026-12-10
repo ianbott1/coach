@@ -1614,6 +1614,17 @@ unreachable from any live build, so nothing a tester is playing moved.
        where it read "Premier League".
     4. **The block's streak counts the season in progress**, so it is larger than before and appears on rows
        that showed none. That is the stale-figure fix, and it is why 69 figures and 93 streak lines moved.
+  - **sc-pb is NOT pre-existing, measured against the published build.** The other session listed five failures as
+    pre-existing and mine too, measured on what they called a round 144 base. Four reproduce here exactly: polish
+    1 check, boxscores 2 of 51, injury-games 23 failed, longrun 1 band out. The fifth does not. `sc-pb` MATCHes on
+    this branch with 106791 checks, twice, deterministically, against their MISMATCH 5 of 103461 with soccer
+    bookings reading empty. The differing CHECK COUNT says the two runs are not the same walk, so I built main
+    itself (`384e9f4`, round 142, the published build) into its own directory and ran it there: **MATCH, 106791
+    checks, the same 63 bookings**. Identical to this branch. So whatever makes those 5 bookings read empty is in
+    the other line of work and is a regression against the release, not something the published build already has.
+    This branch's base IS main's head and main has nothing newer, which is why "a round 144 base" is not a base
+    either of us shares with the release. Worth saying plainly to Ian, because "pre-existing" and "a regression
+    since the last release" are opposite instructions for whether a round can ship.
   - **The probe on the final build**: 11299 of 11299 rival schedule rows carry their label, across all seven
     sports; 80 block rows, 44 of them with a season-by-season thread and 4 clipped; the block figure agrees with
     the game card 210 times and disagrees 0; the named-rivalry control is 357 of 357; the thread arithmetic group
