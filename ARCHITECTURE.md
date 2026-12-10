@@ -1317,11 +1317,28 @@ unreachable from any live build, so nothing a tester is playing moved.
     a85898c297b72116, soccer-coach 5a630d506e243353, baseball-coach-pro 5488da25f7087d21. Soccer's FULL golden
     MATCH 4e6f5b3076710116. Soccer at ENGINE 45 is 29353b3ffff6bc36 before AND after every change this round, so
     old careers are untouched, which is the rule the round existed to protect.
-  - **BUG 1, the blank booking, which a player hits on any European tie.** `Talent`'s constructor fills
-    `this.inj` for NAMES only, so `active()` threw on a continental club. Reached through
-    `scPlayer -> scScorer -> scEventTextIn`, whose caller in `soccer/72_highlights.js` is
-    `try{...}catch(er){}`, so the throw rendered as an empty booking line. Found by patching the BUILT PAGE to
-    print what it swallows; the page named the club itself (Bayern Munich). Guarded in core `20_engine.js`.
+  - **The blank booking: a defensive guard and a TEST fault, NOT a bug a player hits. My first write-up of this
+    claimed a player hits it on any European tie, and that was an inference I had not measured.** What is real:
+    `Talent`'s constructor fills `this.inj` for NAMES only, so `active()` threw on a club outside NAMES, reached
+    through `scPlayer -> scScorer -> scEventTextIn`, whose caller in `soccer/72_highlights.js` is
+    `try{...}catch(er){}`, so the throw rendered as an empty booking. Guarded in core `20_engine.js`, proven inert
+    in all seven. KEEP the guard: a core function that throws on a club in the roster map is wrong whatever
+    reaches it.
+    What is NOT real is the severity. Measured (`euroreach.js`): of 3855 games in the season's own week
+    containers, 0 involve a continental club, and 0 of the 144 European ties carry live drives a game page could
+    draw. No player can reach it. The fixture was invented by `test/sc-pb.js`, which paired clubs off
+    `Object.keys(SEA.roster)` and so built Bayern Munich against an English club once my 31 continental clubs
+    joined that map. Fixed where the keys are read: the test now filters to NAMES, fails loudly if NAMES is not
+    exposed (it was not, and the first filter would have passed every club silently), and prints how many keys it
+    dropped.
+    **THE VERIFICATION THAT COUNTS, and the one I did not have before.** My earlier "sc-pb MATCH 103969" was on
+    a 702-stretch walk against main's 720, and by this round's own rule a MATCH on a different walk says nothing
+    about the other. With the test corrected, my branch runs main's walk exactly: 720 stretches, 13.7 moves, 61.2
+    touches, 1323 crosses, 1989 long balls, 63 bookings, MATCH 106791 checks, digit for digit as main. So the
+    feature changes nothing in the league match engine.
+    **FOURTH instance of one fault in a single feature**: `attrRecentre26`, `styleTable`, `Talent.active` and now
+    `sc-pb` all read the roster map as if it were the league. When a feature puts keys in `u.roster` that are not
+    in NAMES, sweep every reader of that map, tests included.
   - **BUG 2, Europe's entry rule for every career a tester already has.** `euroBank` is gated on the career's own
     engine but runs at `99_app.js:1631`, while the engine is set at 1674, so a save made on 45 banked nothing and
     fell back to the written-down 2026 five in whatever year it had reached. `tools/measure/euro-migrate.js`.

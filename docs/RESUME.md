@@ -120,12 +120,11 @@ Pre-existing failures, NOT round 145's (measured on a round144 base build with n
 - `test/migrate.js` MISMATCH 60 of 2253 ("Alabama#1 after 2026: tab 1 differs" and the like).
 - `test/boxscores.js` MISMATCH 2 of 51: the three-point leader band (3.2 against a 3.2 floor) and soccer's deputy
   keeper never starting (0 starts).
-- `test/sc-pb.js` MISMATCH 5 of 103461, soccer bookings reading "". Measured SIX ways, identical every time: main
-  384e9f4 built from a clean archive, round144, cups, the pages at the repo root, the rivalries branch built from
-  a clean archive, and the rivalries session's OWN dist directory on disk. The rivalries session reported MATCH
-  106791 on main and I cannot reproduce that number anywhere; sc-pb.js and harness.js are byte-identical across
-  all three branches and on disk in that worktree, which has no uncommitted changes, and hockey's hk-pb.js gives
-  88708, so it is not a mixed-up test file. Open on their side.
+- `test/sc-pb.js` **WITHDRAWN IN FULL. My "six ways" were ONE page read six times.** sc-pb.js:10 hardcodes
+  `path.join(__dirname,'..','dist','soccer-coach.html')` and contains ZERO occurrences of DIST (only 97 of 242
+  test files read it), so every DIST I passed was ignored. Run the only way that works, from inside each
+  checkout: main MATCH 106791, round143-rivals MATCH, dbe273a MATCH, round144 MATCH, cups MISMATCH. A REGRESSION,
+  AND MINE. Bisected to 65d94f2 (commit 1 b2aca85 MATCH, commit 2 MISMATCH). Fixed; see ARCHITECTURE round 145.
 - `test/fb-full.js` the football browser test: MISMATCH on main too, and it fails ALONE, so contention is not it.
 - `test/migrate.js` MISMATCH 60 of 2253: on main as well, and the rivalries session measured the same 60 on its
   own build and on e61fdbc.
@@ -150,7 +149,7 @@ Fix: bank when the career is adopting this engine too, since the flip at 1674 is
   boxscores  MISMATCH 2 of 51         pre-existing
   migrate    MISMATCH 60 of 2253      pre-existing
   fb-full    MISMATCH                 pre-existing
-  sc-pb      MISMATCH 5 of 103461     pre-existing (seven builds; the rivalries session disputes this)
+  sc-pb      **A REGRESSION, MINE, FIXED**  see the WITHDRAWN note below: my seven builds were one page
   injury-games  **MATCH on main**     fails 23 here, all hockey: A STALE TEST, NOT A PRODUCT BUG (below)
 
 - **HOW I GOT injury-games WRONG, and it is a method fault, not a slip.** I called it pre-existing because it
@@ -176,8 +175,10 @@ Fix: bank when the career is adopting this engine too, since the flip at 1674 is
 - **SETTLED on 30 men, not 1 (21:26).** The rivalries session refused my Cam Lowe measurement as a
   generalisation and was right to: n=1 standing in for 23 is the most persuasive possible form of the
   read-the-first-few error. `tools/measure/injback-all.js` watches EVERY man the badge is shown to, across every
-  club, to the end of the season including the playoffs. Edmonton 0 of 11 came back, Toronto 0 of 10, Calgary
-  0 of 9. The badge was true for all 30.
+  club, to the end of the season including the playoffs. Edmonton 0 of 11, Toronto 0 of 10, Calgary 0 of 9: true for
+  all 30, BUT those three runs were ONE SEED (SEED defaults to 1 and I never set it; the sweep is NAMES.forEach
+  either way), so they are three careers at one seed, not three clubs. The weight belongs to the rivalries
+  session's 51 men over three distinct seeds on its own build and loader. 81 men, four seed conditions, 0 lies.
   AND ITS FIRST VERSION SAID THE OPPOSITE: 1 of 11, 2 of 10, 1 of 9 "came back", which would have made dbe273a a
   real fault. Every one of them was at step 222, the SAME step in three separate runs, because the probe recorded
   a man as back on the advance where he leaves the list and the season-end transition CLEARS that list. Four

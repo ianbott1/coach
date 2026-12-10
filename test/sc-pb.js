@@ -7,9 +7,19 @@
    reached (the plan is built twice and compared); a stretch carries on from the last.
      node test/sc-pb.js     last line: MATCH or MISMATCH */
 const path=require('path'); const {load}=require('./harness.js');
-const A=load({file:path.join(__dirname,'..','dist','soccer-coach.html'),settable:['live'],expose:['makeLiveGame','RNG','newDynasty','SEA','S','HL_SPORT','live','hlEvPlan','SC_UNIT','scEventTextIn']});
+const A=load({file:path.join(__dirname,'..','dist','soccer-coach.html'),settable:['live'],expose:['NAMES','makeLiveGame','RNG','newDynasty','SEA','S','HL_SPORT','live','hlEvPlan','SC_UNIT','scEventTextIn']});
 let bad=0, checks=0; const ok=(c,m)=>{ checks++; if(!c){ bad++; if(bad<=12)console.log('  FAIL '+m) } };
-A.newDynasty('Arsenal',5,'T'); const teams=Object.keys(A.SEA.roster);
+A.newDynasty('Arsenal',5,'T');
+/* round 145: the league's own clubs, not every key in the roster map. This pairs fixtures by index over
+   `teams`, and soccer's 31 continental clubs (88_euro) live in the roster map outside NAMES, so with them
+   present the test invented fixtures that cannot occur (Bayern Munich against an English club) and the walk
+   changed length with them. Measured: 3855 games in the season's own week containers involve a continental
+   club 0 times, and 0 of the 144 European ties carry live drives a game page could draw, so no such fixture
+   is reachable in the app. Fourth of this family after attrRecentre26, styleTable and Talent.active. */
+const ALLKEYS=Object.keys(A.SEA.roster);
+if(!Array.isArray(A.NAMES)||!A.NAMES.length){ console.log('MISMATCH NAMES is not exposed, so the club filter cannot be applied'); process.exit(1) }
+const teams=ALLKEYS.filter(t=>A.NAMES.indexOf(t)>=0);
+console.log(`  pairing fixtures over ${teams.length} league clubs (the roster map holds ${ALLKEYS.length} keys; ${ALLKEYS.length-teams.length} are outside the league)`);
 const tot={stretches:0,moves:0,touches:0,cr:0,lb:0,to:0,cards:0,clips:0,named:0,touchesNamed:0};
 for(let s=1;s<=40;s++){
   const g={home:teams[s%teams.length],away:teams[(s*7+3)%teams.length]}; if(g.home===g.away)continue;
