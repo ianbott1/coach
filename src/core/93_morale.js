@@ -307,6 +307,15 @@ function traitLine(p){ const w=traitWords(p); return w.length?w.join(", "):"noth
 function talkText(T){
   const A=T.n?talkWho(T.n):null, B=T.n2?talkWho(T.n2):null, p=A&&A.p, nm=x=>esc(x||"");
   const who=A?`${nm(T.n)} (${esc(A.pos)}, ${p.r})`:"", ch=p?` He's ${esc(traitLine(p))}.`:"", college=pplCollege();
+  /* round 146: a pending conversation names a man, and he can LEAVE before it is answered: a trade empties his
+     roster slot, talkWho then returns null, and the branches below read moWord(p.mo), p.c and ageOf(p) on it.
+     The team screen died on "Cannot read properties of null (reading 'mo')" through talkHTML, teamPanel and
+     render, from tdDo: make a trade and the screen is gone. `ch` was already guarded and these were not.
+     A conversation about a man who is no longer at the club is stale, so draw nothing: talkHTML renders
+     nothing when h is empty. Guarding is safe by construction, because p is null exactly when A is null (the
+     roster scan skips empty slots), so every path this touches is a path that crashed. "press" is excluded
+     because it is about the team and does not read the man. */
+  if(T.n&&!p&&T.k!=="press")return {h:"",b:""};
   const res=T.won?"win":T.lost?(LEAGUE.draws?"defeat":"loss"):"draw";
   switch(T.k){
     case "press": return {h:T.po?"The press, after a play-off game":T.up?(T.won?"The press want the upset story":"The press smell a crisis"):T.run?`The press, after ${T.run} straight ${T.won?"wins":"defeats"}`:`The press, after the ${esc(T.opp)} game`,
