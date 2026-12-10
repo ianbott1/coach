@@ -126,8 +126,28 @@ Pre-existing failures, NOT round 145's (measured on a round144 base build with n
   106791 on main and I cannot reproduce that number anywhere; sc-pb.js and harness.js are byte-identical across
   all three branches and on disk in that worktree, which has no uncommitted changes, and hockey's hk-pb.js gives
   88708, so it is not a mixed-up test file. Open on their side.
-- `test/fb-full.js` the football browser test: byte-identical failure on the round144 base, and it fails ALONE,
-  so contention is not the cause.
+- `test/fb-full.js` the football browser test: MISMATCH on main too, and it fails ALONE, so contention is not it.
+- `test/migrate.js` MISMATCH 60 of 2253: on main as well, and the rivalries session measured the same 60 on its
+  own build and on e61fdbc.
+
+**MEASURED ON MAIN, 384e9f4, built from a clean git archive (20:56). This is the list that counts:**
+  longrun    MISMATCH 1 band out      pre-existing
+  polish     MISMATCH 1 check         pre-existing
+  boxscores  MISMATCH 2 of 51         pre-existing
+  migrate    MISMATCH 60 of 2253      pre-existing
+  fb-full    MISMATCH                 pre-existing
+  sc-pb      MISMATCH 5 of 103461     pre-existing (seven builds; the rivalries session disputes this)
+  injury-games  **MATCH on main**     A REGRESSION IN ROUND 143, fails 23 here, every one hockey
+
+- **HOW I GOT injury-games WRONG, and it is a method fault, not a slip.** I called it pre-existing because it
+  failed identically on my round144 base. But round144 CONTAINS the round-143 commit that causes it, so the
+  identical count was confirmation that both trees share the cause, not that the fault predates the round. The
+  rivalries session put it best: an identical count is not an identical failure. I used matching counts as
+  clearance for four of the five and only diffed the failure sets for one. A base is not a base unless the
+  suspect commit is absent from it: `git merge-base --is-ancestor <commit> origin/main`.
+- **WHY THIS ONE MATTERS MORE THAN THE NUMBER.** The release procedure treats everything on the known-failures
+  list as acceptable and investigates only what is NOT on it. So a regression written down as a known failure
+  ships unexamined. This one is in round 143 already.
 - **A TRAP, and the best thing this round found.** Two runs that make a DIFFERENT NUMBER OF CHECKS are not the
   same walk, so neither can confirm nor refute the other, and the MATCH/MISMATCH line hides that completely.
   103461 against 106791 is what exposed this; read the check count before the verdict.
