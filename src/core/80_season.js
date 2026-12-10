@@ -303,7 +303,15 @@ class Season{
       LEAGUE.draws?{draw:draw,pens:pens}:{},extra||{}));
   }
   /* round 111: every result to the people (core 93_morale), read at the step's end */
-  _noted(r){ if(this.ppl&&typeof pplNote==="function")pplNote(this,r); return r }
+  /* round 146: an isolated European tie tells the people nothing. pplNote writes squad morale from a result,
+     and morale feeds moraleEdge in matchupElo, so a played European tie moved every later league match: at one
+     seed it shifted the injury draw for 73 clubs, non-league sides included (AFC Totton, Brackley Town), and
+     Arsenal's own count went 1 to 0. That is a shifted random stream, not European wear.
+     It is isolated for the same fairness reason as the injuries: only the USER's ties are played, so morale
+     from Europe would reach the user's squad and none of their AI rivals'. Europe moving morale is a real
+     feature and it belongs to every club at once, which is Ian's call, not a side effect of this one. */
+  _noted(r){ if(r&&r.euro!==undefined)return r;
+    if(this.ppl&&typeof pplNote==="function")pplNote(this,r); return r }
   /* round 111: a step closes with the people's reckoning: morale, the fans, the room, and perhaps the next question
      (core 93_morale). An open question is settled as your club's next game starts (_resolve) */
   advance(){
@@ -337,7 +345,42 @@ class Season{
       const keepRng=this.rng; if(this.cup&&this.cup.gr)this.rng=this.cup.gr;
       try{
       this.sched.filter(g=>g.week===w&&g.cup).forEach(g=>{
-        const r=this._resolve(g.home,g.away,g.neutral,{conf:false,cup:true,title:g.title,site:g.site,round:g.round});
+        /* round 146: a European tie is ISOLATED from the domestic season. It is a real, watchable match and it
+           decides the European competition; it changes nothing else. Measured without this: men out across the
+           league went 57 to 69 at one seed and the whole league table moved, because the tie updated league
+           Elo, drew its injuries from the shared talent stream, and added a second talent.advance to the week.
+           It plays on Europe's OWN live stream (euro.lrng), so it is reproducible on a reload and takes no
+           numbers from the league's. */
+        const iso=g.euro!==undefined;
+        let e0=null, ts=null, rk=null, ij=null, lg=null;
+        if(iso){
+          e0=[this.elo[g.home],this.elo[g.away]];
+          const tr=this.talent&&this.talent.rng; if(tr)ts={a:tr.a,sp:tr.sp};
+          rk=this.rng; if(this.euro&&this.euro.lrng)this.rng=this.euro.lrng;
+          /* The injuries a European tie causes are rolled back, and the reason is FAIRNESS, not tidiness: only
+             the USER's ties are played, so leaving them in gave the user's squad 12 more men out across a
+             season while their AI rivals in the same competition, whose ties are diced, picked up none. That
+             punishes the player for playing. European football tiring a squad is a real feature and it has to
+             apply to every club at once, which is a design decision and not mine to take here. */
+          if(this.talent&&this.talent.inj){
+            ij=[(this.talent.inj[g.home]||[]).slice(),(this.talent.inj[g.away]||[]).slice()];
+            lg=[(this.talent.log[g.home]||[]).slice(),(this.talent.log[g.away]||[]).slice()];
+          }
+        }
+        /* round 146: `euro` is carried onto the played record. Soccer's European ties are pushed cup-shaped so
+           they take a cup's semantics (no league record, knockout rules), and the competition then has to find
+           its own game again to take the score off it: without this the tie was played and the result was
+           invisible to 88_euro.js, and the FA Cup could not tell the two apart either. */
+        const r=this._resolve(g.home,g.away,g.neutral,{conf:false,cup:true,title:g.title,site:g.site,round:g.round,euro:g.euro});
+        if(iso){
+          this.elo[g.home]=e0[0]; this.elo[g.away]=e0[1];
+          const tr=this.talent&&this.talent.rng; if(tr&&ts){ tr.a=ts.a; tr.sp=ts.sp }
+          if(rk)this.rng=rk;
+          if(ij&&this.talent&&this.talent.inj){
+            this.talent.inj[g.home]=ij[0]; this.talent.inj[g.away]=ij[1];
+            this.talent.log[g.home]=lg[0]; this.talent.log[g.away]=lg[1];
+          }
+        }
         r.hrank=prev[g.home];r.arank=prev[g.away];
         r.hrec=this._rs(g.home); r.arec=this._rs(g.away);
         if((this.userTeam===g.home||this.userTeam===g.away)&&!r.drives)r.drives=this._userDrives;   // a played game keeps its own drives (an earlier game's replaced them, and Rewatch showed a different game: Muse)
@@ -358,9 +401,14 @@ class Season{
       if((this.userTeam===g.home||this.userTeam===g.away)&&!r.drives)r.drives=this._userDrives;   // a played game keeps its own drives (an earlier game's replaced them, and Rewatch showed a different game: Muse)
       out.push(r);
     });
-    this.poll.update(out,this.elo);
-    this._award(w,out);                   // the league's awards
-    this.talent.advance(w+1);
+    /* a European tie is Europe's business only: it is in the week so it can be watched, and it is kept out of
+       the league's poll, the league's awards and the week's talent tick. A week whose midweek part is nothing
+       but European ties must not advance talent a second time, or every club in the league gains an injury
+       tick because the user qualified for Europe. */
+    const dom=out.filter(r=>r.euro===undefined);
+    this.poll.update(dom,this.elo);
+    this._award(w,dom);                   // the league's awards
+    if(dom.length||part!=="cup")this.talent.advance(w+1);
     out.sort((a,b)=>Math.min(a.hrank,a.arank)-Math.min(b.hrank,b.arank));
     this.weeks.push({label:LEAGUE.stepLabel?LEAGUE.stepLabel(w):`Week ${w+1}`,date:LEAGUE.dates[w],games:out,
       poll:this.top25(prev),standings:this.standings(prev)});

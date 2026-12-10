@@ -295,19 +295,127 @@ function euroStart(u,sea,seed){
   if(!u||!(u.engV>=EURO_V)||!sea)return null;
   const eng=euroEnglish(u,sea), draw=euroDraw(u,sea,(+seed||0));
   if(!draw||!draw.games||!draw.games.length)return null;
-  sea.euro={ v:EURO_V, rng:new RNG(euroSeed(u,0xe0a0)), english:eng,
+  sea.euro={ v:EURO_V, rng:new RNG(euroSeed(u,0xe0a0)),
+    /* a stream of its own for the ties that are PLAYED, so a watched tie takes no numbers from the league's
+       dice and still replays the same way on a reload */
+    lrng:new RNG(euroSeed(u,0x117e)), english:eng,
     fix:draw.games, nights:draw.nights, res:[], done:{},
     plan:euroPlan(), ko:{}, seed:null, champion:null };
+  euroEnrol(sea);
+  /* euroOpen is NOT called here. 80_season.js:57 calls LEAGUE.post.init BEFORE line 58 sets userTeam, so the
+     user's club is unknown at this point: the same ordering that made euroBank run 43 lines before the career's
+     engine was set. The weekly hook opens the ties instead, where the club is known. */
   return sea.euro;
+}
+
+/* ---- Round 146: the user's own European ties are PLAYED, not diced ----------------------------------------
+   Measured before any of this was written (tools/measure/euroreach.js): 0 of 144 ties carried live drives and
+   0 of 3855 week-container games involved a continental club, so a career could win Europe without watching a
+   minute of it. Against Ian's aim (full matches worth watching) that was the hole in the feature.
+   ONLY the user's own ties go live, at most 17 a season. Every other tie stays on Europe's dice. */
+
+/* The live engine reads talent.eff for BOTH clubs (80_season.js matchupElo), and eff is keyed by club, so a
+   continental club has to be known to Talent or it returns NaN and the match plays garbage without throwing.
+   The strength scale is NOT assumed: it is fitted here, per career, on the clubs that carry BOTH a league Elo
+   and a talent rating (the English ones). Measured on 20 top-tier clubs: league Elo mean 1787 sd 200, talent
+   mean 1735 sd 202, correlation 0.957, so the mapping is close to identity but it is still measured and not
+   hard-coded, because a career's own ratings move. */
+function euroFit(sea){
+  if(!sea||!sea.talent||!sea.elo)return null;
+  const w=Math.min(sea.step||0,(LEAGUE.weeks||38));
+  const xs=[],ys=[];
+  NAMES.forEach(t=>{ const e=sea.elo[t]; if(e==null)return;
+    let f; try{ f=sea.talent.eff(t,w) }catch(er){ return }
+    if(!isFinite(f))return; xs.push(e); ys.push(f) });
+  if(xs.length<8)return null;
+  const mean=a=>a.reduce((p,c)=>p+c,0)/a.length;
+  const mx=mean(xs), my=mean(ys);
+  let sxy=0,sxx=0;
+  for(let i=0;i<xs.length;i++){ sxy+=(xs[i]-mx)*(ys[i]-my); sxx+=(xs[i]-mx)*(xs[i]-mx) }
+  if(!(sxx>0))return null;
+  const b=sxy/sxx;
+  return {b:b, a:my-b*mx, n:xs.length};
+}
+/* Give a continental club a seat in the season's club-keyed stores.
+   Why this is needed: once the user's tie is a real fixture in a week container, EVERY reader of that week
+   reaches for the clubs in it. Season._resolve wanted sea.rec[loser], and LEAGUE.recText destructured
+   (sea.regRec||sea.rec)[club]. Each one threw on a club outside NAMES. Patching readers one at a time is the
+   wrong shape of fix, because the next reader is always one build away: this round has now hit the same fault
+   six times (attrRecentre26, styleTable, Talent.active, test/sc-pb, Season._resolve, LEAGUE.recText).
+   Why it is safe: the league table is built with NAMES.filter (80_season.js:383), and hfa, staffAdj, rec and
+   confrec are all seeded with NAMES.forEach (lines 55 to 61), so a seated club appears in no table, no
+   standings and no league count. A European tie is pushed cup-shaped, so countsInRecord never fires for it and
+   the seat stays 0-0: the club is reachable, not ranked. */
+function euroSeat(sea,t,elo){
+  const z=(m,v)=>{ if(m&&typeof m==="object"&&m[t]===undefined)m[t]=v };
+  z(sea.rec,[0,0]); z(sea.confrec,[0,0]); z(sea.regRec,[0,0]);
+  z(sea.drw,0); z(sea.staffAdj,0);
+  z(sea.hfa,(LEAGUE.tuning&&LEAGUE.tuning.hfa)||0);
+  z(sea.elo,elo);
+  /* the people and morale system keys by club too (core 93_morale.js:66): pplStep read P.run[club].n and threw.
+     Seeded at the league's own neutral values, so a continental club has a morale state and no history. */
+  const P=sea.ppl;
+  if(P){ const y=(m,v)=>{ if(m&&typeof m==="object"&&m[t]===undefined)m[t]=v };
+    y(P.fan,55); y(P.cap,null); y(P.chem,60); y(P.run,{n:0,won:null}); }
+}
+function euroEnrol(sea){
+  const E=sea&&sea.euro; if(!E||!sea.talent||typeof sea.talent.enrol!=="function")return 0;
+  const fit=euroFit(sea); if(!fit)return 0;
+  let n=0;
+  ((LEAGUE.euro&&LEAGUE.euro.names)||[]).forEach(t=>{
+    if(NAMES.indexOf(t)>=0)return;                 /* a league club is already modelled */
+    const elo=euroElo(sea,t);
+    const base=fit.a+fit.b*elo;
+    if(!isFinite(base))return;
+    if(sea.talent.enrol(t,base))n++;
+    euroSeat(sea,t,elo);
+  });
+  E.enrolled=n; E.fit=[Math.round(fit.a),Math.round(1000*fit.b)/1000,fit.n];
+  return n;
+}
+/* Open the user's own ties as real fixtures, through the FA Cup's own door (87_cup.js cupDraw): a game pushed
+   onto sea.sched with a week is materialised into sea.weeks[w].games, and that is what makes a game watchable.
+   `euro` carries the fixture's index, so euroNight knows which tie the played game settles. */
+function euroOpen(sea,now){
+  const E=sea&&sea.euro; if(!E)return 0;
+  if(!sea.sched){ E.why='no sched'; return 0 }
+  const my=sea.userTeam; if(!my){ E.why='no userTeam'; return 0 }
+  E.why=null;
+  let n=0, late=0;
+  E.fix.forEach((f,i)=>{
+    if(f.home!==my&&f.away!==my)return;
+    if(f.open)return;
+    if(now!=null&&f.week<=now){ late++; return }   /* that night has already gone: it stays on the dice */
+    f.open=1;
+    /* cup:true, because a European tie has a cup tie's semantics and NOT a league game's: no league record,
+       no league points, knockout rules where they apply. Pushed with cup:false it was resolved as a league
+       game and Season._resolve threw on this.rec[lose][1]++, since a continental club has no league record.
+       That is the fifth time this round that a club outside NAMES reached a store keyed by NAMES.
+       `euro` carries the fixture index, and 87_cup.js's own harvest skips anything carrying it. */
+    sea.sched.push({week:f.week, home:f.home, away:f.away, euro:i, cup:true, conf:false,
+      neutral:!!f.neutral, title:(f.title||"Europe")});
+    n++;
+  });
+  E.opened=(E.opened||0)+n; E.late=(E.late||0)+late;
+  return n;
 }
 /* settle one night, on Europe's own dice */
 function euroNight(sea,w){
   const E=sea&&sea.euro; if(!E||E.done[w])return 0;
   const games=E.fix.filter(f=>f.week===w); if(!games.length)return 0;   // euroDraw calls it `week`, not `night`
+  const wk=(sea.weeks&&sea.weeks[w]&&sea.weeks[w].games)||[];
   games.forEach(f=>{
+    /* The dice are drawn for EVERY tie, the user's included, and then discarded where the tie was played.
+       Drawing in the same order for the same fixtures is what keeps the other 143 ties bit-identical: skipping
+       the draw would shift E.rng for every tie after it. */
     const [hp,ap]=euroScore(E.rng,euroElo(sea,f.home),euroElo(sea,f.away));
-    E.res.push({night:w,home:f.home,away:f.away,hp:hp,ap:ap,
-      winner:hp>ap?f.home:(ap>hp?f.away:null), d:hp===ap});
+    let sh=hp, sa=ap, live=0;
+    if(f.open){
+      const g=wk.find(x=>x&&x.euro===E.fix.indexOf(f)&&x.hp!=null&&x.ap!=null);
+      if(g){ sh=g.hp; sa=g.ap; live=1 }
+    }
+    E.res.push({night:w,home:f.home,away:f.away,hp:sh,ap:sa,live:live,
+      winner:sh>sa?f.home:(sa>sh?f.away:null), d:sh===sa});
   });
   E.done[w]=1;
   /* once the eight league nights are done, the finishing order is frozen: every knockout pairing reads it */
@@ -403,7 +511,16 @@ LEAGUE.post.init=function(sea){ _euroInit.call(this,sea);
   try{ euroStart(U,sea,(sea.year||2026)) }catch(e){} };
 const _euroAfter=LEAGUE.afterWeek;
 LEAGUE.afterWeek=function(sea,w){ if(_euroAfter)_euroAfter.call(this,sea,w);
-  try{ euroNight(sea,w)||euroKoNight(sea,w) }catch(e){} };
+  /* Open the user's own ties for nights STILL AHEAD, every week, so a tie is a real fixture before its week is
+     materialised. A night already behind us cannot be opened and stays on the dice.
+     The catches here COUNT what they swallow (sea.euro.err). Empty catches in this file are how a crash in
+     scEventTextIn rendered a booking as "" for a whole round without anyone seeing it. */
+  /* enrolment repeats every week ON PURPOSE: it is idempotent (Talent.enrol refuses a club it knows, and a seat
+     is only written where none exists), and the season's stores are not all built when post.init runs, so the
+     weekly call is what guarantees a seat in each of them whatever the construction order. */
+  try{ euroEnrol(sea) }catch(e){ if(sea&&sea.euro)sea.euro.err=(sea.euro.err||0)+1 }
+  try{ euroOpen(sea,w) }catch(e){ if(sea&&sea.euro)sea.euro.err=(sea.euro.err||0)+1 }
+  try{ euroNight(sea,w)||euroKoNight(sea,w) }catch(e){ if(sea&&sea.euro)sea.euro.err=(sea.euro.err||0)+1 } };
 
 
 

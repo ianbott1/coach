@@ -1,3 +1,74 @@
+# OVERNIGHT PLAN, written 23:28 on 9 December 2026, replacing the earlier one
+
+## Ian's instruction, verbatim, because this plan exists only because he rejected the last one
+> "I am going to bed soon. Come up for an ambitious plan for what you can take on independently and complete
+> overnight by about 8am"
+> "Once again you seem to be tinkering at the edges and running tests rather than taking on any ambitious builds.
+> Is this really the best you can do?"
+
+He is right. Round 145 shipped Europe and then the night went on verification, much of it correcting my own
+measurement errors. The verification found two real bugs and is not a night's work.
+
+## BUILD 1, the whole night: European nights become matches you can WATCH
+Measured tonight (`tools/measure/euroreach.js`): **0 of 144 European ties carry live drives**, and 0 of 3855
+games in the season's own week containers involve a continental club. Europe is resolved from its own dice
+(`euroScore`), so a tester can qualify, win it and lift the trophy without watching a minute. Against Ian's
+stated aim (full matches worth watching, beat Football Manager) that is the biggest hole in what I shipped, and
+I first reported it as a curiosity.
+**Scope, deliberately narrow so the blast radius is small:** only THE USER'S OWN ties go live, at most 17 a
+season. Every other tie stays on the dice and must be bit-identical, which is an assertion, not a hope: keep
+drawing and discarding the user's fixture from `E.rng`.
+Hold the tie's game in `sea.euro`, NOT in `SEA.weeks`: putting a non-NAMES club into the week containers would
+invert tonight's roster-keys fault across every reader of them.
+
+## The go/no-go spike, answered by 01:30
+Strength is the risk that kills this. The dice use club Elo; the live engine uses squad attributes, and NOBODY
+HAS MEASURED the continental squads on the player scale. The round entry already records that the player scale
+once made Bayern Munich weaker than a sixth-tier amateur side.
+  play Arsenal against each of the 31 headless over many seeds; set W/D/L and goals beside `euroScore` at the
+  same Elo gap; if they do not track, re-rate the continental squads FROM Elo, fitting on the English clubs,
+  which are the only ones with both. Target: a simmed user club goes about as far as it does on dice today.
+NO-GO means: say so in the morning status, keep the dice, and spend the rest on Build 2.
+
+## Clock, REVISED 23:40 after Ian said: "the deadline is 1pm tomorrow for way beyond what we initially set,
+## we'll just keep working you know" and "we actually just got a lot more compute so we can go hard we have to
+## use as much as possible by 1pm tomorrow within the confines of my computer"
+So: no 08:00 freeze. Work to 1pm, use the machine hard, and keep the builds finished rather than half-done.
+MACHINE LIMITS, from tonight's own measurements, not guesses: 4 workers + 2 browser tests ran at load 26 with
+40% memory free and no swapping (comfortable); 7 concurrent FULL GOLDENS hit load 96 WITH SWAPPING (harmful).
+Memory is the binding constraint. So: 8-10 parallel for small headless work (a match sim, a dice draw), and
+HOLD GOLDENS TO 4. Check pageouts, do not assume.
+  23:40  calibration grid at real N (8 cells at a time), because N=40 gave a NON-MONOTONIC engine curve
+  then   Build 1 (the user's European tie, live), Build 2 (Europa + Conference), Build 3 (cup competitions for
+         the other sports: the NBA in-season tournament and college basketball's early-season tournaments are
+         real, so "cup competitions" need not stop at soccer)
+  then   verification at scale, which is what the compute is really for: every claim from a population, not a
+         sample. Goldens 4 at a time, then the fast tier alone.
+  12:30  status for 1pm
+
+## OPEN QUESTION, NOT a finding, and NOT a reason to stop building (corrected 00:05)
+Earlier text here called this "worth more than Build 1" on an N=40 figure. The N=500 grid did not bear it out:
+the engine's curve is monotonic and sane (gap 400 58.2% W, gap 700 80.0% W 5.8% L), so there is no FA Cup
+giant-killing scandal, and the engine is fit for Europe.
+What is left is ONE unsettled question, CONFOUNDED BY MY OWN PROBE: at equal strength the engine's second
+(away) slot appeared to win about ten points more often. But every run set userIsHome=true and answered each
+in-match prompt with opts[0], so slot one was ALWAYS the user's side. "The engine favours slot two" and "the
+probe plays the user's side badly" fit the data equally well, and football's home side scoring 3 with a
+100-point edge looks like the second.
+Three checks decide it, and they cost compute, not judgement:
+  1. print the first few q.ask objects for a soccer and a football game, to see what opts[0] actually is
+  2. rerun the mirror with USERHOME=0; if the deficit moves to slot two, it follows the USER and there is no bug
+  3. try makeLiveGame with {home:false,away:false}; if that runs with zero asks it is the engine-only arm
+DO NOT TOUCH EURO_TILT on this evidence: the tilt refit (0.35 -> 0.20) and "watching a tie costs 15 to 20
+points" came out of the SAME loop and inherit the same flaw.
+If it follows the user: one line in the notes, discard the fit. If it survives at zero asks: it is real, it goes
+in the morning status with its numbers, and it is NOT fixed tonight, because a symmetry change in core moves all
+seven sports and needs an engine gate, which is Ian's call.
+
+## Not mine while he sleeps
+Never merge, never push to main, never publish. Do NOT update `injury-games` (round 143's piece, twice put to
+Ian). Do NOT decide the Champions-League-only design call.
+
 ## Round 145, European cups (branch `cups`)
 
 Ian's rule, in his words: "The teams that are in Europe should be based on who starts in Europe in this season

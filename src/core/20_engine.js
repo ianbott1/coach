@@ -284,6 +284,15 @@ class Talent{
      Inert for every club in NAMES, where this.inj[t] always exists, so no engine gate: an engine-45 career has
      no continental clubs and never reaches the guard. */
   active(t){ const L=this.inj[t]; return L?L.filter(e=>e.w>0):[] }
+  /* round 146: enrol a club this system does not model, WITHOUT touching this.rng. The constructor draws a
+     development slope per club (NAMES.forEach with rng.gauss), so enrolling there would move every league
+     result in every career. An enrolled club gets slope 0 and ar 0, and advance() iterates NAMES, so it never
+     develops, is never injured, and consumes no randomness: adding one cannot change a league season.
+     Soccer's 31 continental clubs (88_euro) need this because a watchable European tie reaches the live engine
+     through matchupElo, which calls talent.eff for BOTH clubs, and eff indexes base, slope, ar and inj by club.
+     Returns false if the club is already known, so calling it twice is safe on a reload. */
+  enrol(t,base){ if(this.inj[t])return false;
+    this.base[t]=base; this.slope[t]=0; this.ar[t]=0; this.inj[t]=[]; this.log[t]=[]; return true }
   advance(w){
     const r=this.rng, K=talentScale();
     NAMES.forEach(t=>{
