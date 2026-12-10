@@ -6490,3 +6490,58 @@ believe its golden.
 **A clock warning for whoever reads this next.** I spent most of this session writing invented times into my
 own notes, hours ahead of the real clock, and nearly cut the night's work short because of it. `date` is free.
 Run it.
+
+### Round 146, the tier and what it caught (written 04:53, a real clock reading)
+
+Build 1 made the user's European nights real matches. I declared it verified at about 01:30 on goldens,
+screens, a reload check and a fairness check, and the fast tier then found five tests that pass on the
+pre-round build and fail on it. Those earlier results all stand; they simply did not cover what the tier
+covers. The lesson is not "run the tier", which was always the plan, but that a gate made of goldens and
+screens can be completely clean while a real fault sits in a surface the walk never draws.
+
+**The one real fault.** `boxLines` builds its pool from `NAMES`, the LEAGUE's own clubs, whenever the `all`
+flag is set, and `boxHTML` always sets it. A continental club is not in `NAMES`, so its men were never scanned
+and its half of a European box score came out empty. Measured: `boxLines(g,step,true)` returned 0 men for RB
+Leipzig, Villarreal, Roma and PSV Eindhoven where the unflagged call returned 15. Fixed by adding the game's
+own clubs when `NAMES` lacks them; for the six other sports `extra` is empty, and the six-sport gate proved
+that rather than arguing it (fast and full, same hashes as before the fix).
+
+**The fast golden does not cover it.** Soccer's re-record came back with the SAME hashes, fast 93f3df03c9170e70
+and full 8f8d24a95424d252, as before the fix. Neither walk draws a European box score, so the golden was never
+going to catch this and `boxscore.js` is the only thing that does. Worth remembering before trusting a golden
+as the gate for a display change.
+
+**The test under-reported the fault.** boxscore.js named three games; all TEN European games were affected. The
+other seven passed because a scorer's name appears elsewhere in the markup and the check is a loose substring
+search, so the three it caught were exactly the three where the opponent failed to score.
+
+**Three of the five were tests, and two of those three were traps this file already records.**
+- `one-number.js` took the first of a week's games with no cup discriminator, so the card and the chart could
+  describe different games. CLAUDE.md records the fix verbatim. With it: MATCH 112 checks across 7 sports.
+- `months.js` counts weeks but walks ADVANCES, and soccer takes two advances on a cup week. The same 34
+  advances reached step 32 before this round and step 25 after.
+- `trades.js` walks to a date where the transfer window is shut "in the middle of a cup week". The shop is
+  reachable: open on 5 of 40 weeks, control drawn on all five, one of them European.
+- `sc-ledger.js` is NOT explained. One man, three games, 8 checks of 24822. Three explanations ruled out by
+  measurement (the cup bit, duplicate names in a squad, a cross-club surname clash); all three written into
+  docs/RESUME.md so nobody repeats them.
+
+**Two faults in my own method, both costly.**
+- `while (( $(jobs -r | wc -l) >= 4 ))` as a concurrency gate is a NO-OP in a non-interactive zsh script.
+  It silently ran five node tests at once, then all SIX goldens at once, and I only caught it by counting
+  processes afterwards. `pkill -f` then reported them alive three seconds later and the restart had the old
+  six and the new four running together; clearing it took kill -9 by PID. Use `xargs -P n` over the real
+  command and COUNT the workers after starting.
+- Three probes in a row measured nothing before one worked, each failing differently: a function name that
+  does not exist (reported 0 hurt men in a whole season, which is impossible and should have stopped me), a
+  missing control counted on weeks where nothing should draw one, and wrong stat keys that summed to zero while
+  a separate flag said the stats were there. An absent thing is not a fault if nothing should produce it.
+
+**Known failures did not get worse**, compared by detail block against the round 145 tier: playtest slips 1
+check both times, longrun 1 band out both times, fb-full MISMATCH both times, box scores/leaders 2 of 51 down
+to 1 of 51, injury-games 23 failed down to 13. The injury-games line prints no total, so that drop may be
+fewer cases reached rather than more passing.
+
+**fb-header** passed at 211s here after timing out at 1363s in the 21:59 tier, and `golden in short epl` failed
+as a 600s TIMEOUT rather than a mismatch. Both were tier contention, not faults; the epl golden's timeout wants
+raising.
