@@ -37,8 +37,9 @@ for(const [f,team,N] of GAMES){ if(only&&!f.startsWith(only))continue;
      and this construction is confined to the sport that needs it.
      The control clears that construction, so those hits are NOT an artefact of it: the same 15 men left fit
      are named in 34 of 143 clips, and marking them cuts it to 3. A 91 per cent drop is the exclusion working,
-     so the 3 that remain are clips naming a man the game holds hurt, which is the very thing this test was
-     written for (round 97: an injured player still on the ice). Why those 3 survive is NOT known. */
+     so the 3 that remain are UNEXPLAINED. They may be the fault this test was written for (round 97: an
+     injured player still on the ice), but the flagged man reads FIT at the moment of the hit, which does not
+     fit that story, and nothing here establishes which it is. Do not quote them as a known bug. */
   const build=f.startsWith('soccer');
   const hurtOne=()=>{ if(!build)return -1;
     const my=A.S.myTeam, R=A.SEA.roster[my], L=A.SEA.talent&&A.SEA.talent.inj[my];

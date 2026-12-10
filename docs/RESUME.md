@@ -149,8 +149,8 @@ release smoke test proven unchanged by the round.
      replacement (measured, 0 of 57 injury entries had their slot taken by another man, so e.who and
      R[e.idx].n agree), and a namesake on the same club (the diagnostic enumerated every slot carrying that
      surname: only slot 0, reading FIT at the time of the hit). So under a heavier injury load than a normal
-     career produces, those two sports may really name a hurt man in a clip, which is exactly what this test
-     exists to catch. Reproduce with the all-six version: mark a healthy starter hurt before every game.
+     career produces, those two sports MAY be naming a hurt man in a clip, which is what this test exists to catch, but the
+     flagged man read FIT at the moment of the hit and that is not explained. Reproduce with the all-six version: mark a healthy starter hurt before every game.
      OPEN DESIGN QUESTION for Ian, separate from the test: should continental clubs carry injuries at all?
      Today they carry none, so a European opponent is never missing anyone.
 2. DONE at 5089544: "golden in short" raised from the 600000 default to 1200000, with the measured figure
