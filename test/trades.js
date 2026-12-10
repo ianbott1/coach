@@ -15,6 +15,15 @@ await p.goto('file://'+path.resolve(process.env.DIST||path.join(__dirname,'..','
 const r=await p.evaluate(([team])=>{newDynasty(team,5,'T');S.title=false;S.guide=false;if(LEAGUE.trade.on&&LEAGUE.trade.on())return {skip:1};   /* pro basketball's front office: its own trade machine, tested by nba-fo.js */
   let n=0; while(!tdState().open&&SEA.phase==="week"&&n<400){simAdvance();n++} if(!tdState().open)return {err:'never open: '+tdState().why};
   for(let i=0;i<3;i++)simAdvance();
+  /* round 146: those three advances settle into the window, and they can also walk straight back OUT of it.
+     Soccer shuts trading inside a cup week ("Not in the middle of a cup week: after its second game"), and
+     this round gave soccer a European night in weeks that held a single game, so three presses now land on a
+     shut day far more often. The test then rendered a screen with no shop controls and sat on
+     page.click('[data-tdshop="0"]') until it timed out, which reads like the trade machine being broken.
+     The shop itself is fine: measured, the window is open on 5 of 40 weeks and the control is drawn on all
+     five, one of them a European week. So re-open the window after settling, and say so if it will not. */
+  let m=0; while(!tdState().open&&SEA.phase==="week"&&m<80){simAdvance();m++}
+  if(!tdState().open)return {err:'shut again after the three settling advances: '+tdState().why};
   const my=S.myTeam, R=SEA.roster[my];
   let shops=0, offers=0; R.forEach((p,i)=>{ if(!p)return; shops++; offers+=tdOffers(i).length });
   const C=tdClubs(), t=C[3], ask=SEA.roster[t].map((q,b)=>q?tdAsk(t,b).list.length:0);
