@@ -459,7 +459,7 @@ function euroKoNight(sea,w){
   const leg=R.legs.indexOf(w);
   E.ko=E.ko||{};
   /* first leg of a round: seed it from the table, or from who survived the round before */
-  if(leg===0){
+  if(leg===0&&!E.ko[R.k]){
     const i=EURO_KO.findIndex(r=>r.k===R.k);
     const prevK=i>0?EURO_KO[i-1].k:null;
     let prev=null;
@@ -474,9 +474,15 @@ function euroKoNight(sea,w){
     /* the higher-ranked side is at home in the second leg */
     const homeIsA=(R.legs.length===2)?(leg===1):true;
     const H=homeIsA?t.a:t.b, A=homeIsA?t.b:t.a;
+    /* the dice are drawn for EVERY tie, the user's included, and then discarded where the tie was played, so
+       every other tie in the round keeps the numbers it had */
     const [hp,ap]=euroScore(E.rng,euroElo(sea,H),euroElo(sea,A),neutral);
-    t.legs.push({night:w,home:H,away:A,hp:hp,ap:ap});
-    if(homeIsA){ t.agg[0]+=hp; t.agg[1]+=ap } else { t.agg[0]+=ap; t.agg[1]+=hp }
+    let sh=hp, sa=ap, live=0;
+    const key="ko:"+R.k+":"+K.ties.indexOf(t)+":"+leg;
+    const pg=((sea.weeks&&sea.weeks[w]&&sea.weeks[w].games)||[]).find(x=>x&&x.euro===key&&x.hp!=null);
+    if(pg){ sh=pg.hp; sa=pg.ap; live=1 }
+    t.legs.push({night:w,home:H,away:A,hp:sh,ap:sa,live:live});
+    if(homeIsA){ t.agg[0]+=sh; t.agg[1]+=sa } else { t.agg[0]+=sa; t.agg[1]+=sh }
   });
   /* the round is decided once its last leg is played */
   if(leg===R.legs.length-1){
@@ -489,6 +495,50 @@ function euroKoNight(sea,w){
     if(R.k==="f")E.champion=K.winners[0]||null;
   }
   E.done[w]=1; return K.ties.length;
+}
+
+/* Seed a knockout round BEFORE its first leg is played, and open the user's own legs as real fixtures.
+   Why it is safe: "Pairings come from the league table and use NO dice at all" (see EURO_KO above), so seeding
+   a round early consumes no randomness and cannot move a single result. It has to be early because
+   euroKoNight seeds lazily at the first leg, which runs AFTER that week was played, and a tie can only be
+   watched if it was a fixture before the week.
+   The final is a single leg at a NEUTRAL venue, which is carried onto the fixture. */
+function euroKoOpen(sea,w){
+  const E=sea&&sea.euro; if(!E||!sea.sched)return 0;
+  const my=sea.userTeam; if(!my)return 0;
+  if(!E.plan)E.plan=euroPlan();
+  if(!E.plan||!E.plan.ko)return 0;
+  if(!E.seed)return 0;                        /* the league phase has not finished, so nothing is seeded yet */
+  let n=0;
+  E.plan.ko.forEach(R=>{
+    if(R.legs[0]<=w)return;                   /* that round has started: too late to open it */
+    if(!E.ko[R.k]){
+      const i=EURO_KO.findIndex(r=>r.k===R.k);
+      const prevK=i>0?EURO_KO[i-1].k:null;
+      let prev=null;
+      if(R.k==="r16")prev=(E.ko["po"]||{winners:[]}).winners;
+      else if(prevK)prev=(E.ko[prevK]||{winners:[]}).winners;
+      if(prevK&&(!prev||!prev.length))return; /* the round before is not decided yet */
+      E.ko[R.k]={name:R.name,ties:euroPairs(E,R.k,prev).map(([a,b])=>({a:a,b:b,legs:[],agg:[0,0],winner:null,pens:null})),winners:[]};
+    }
+    const K=E.ko[R.k], neutral=(R.k==="f");
+    K.ties.forEach((t,ti)=>{
+      if(t.a!==my&&t.b!==my)return;
+      R.legs.forEach((lw,leg)=>{
+        if(lw<=w)return;
+        const homeIsA=(R.legs.length===2)?(leg===1):true;
+        const H=homeIsA?t.a:t.b, A=homeIsA?t.b:t.a;
+        if(!H||!A)return;
+        const key="ko:"+R.k+":"+ti+":"+leg;
+        if(sea.sched.some(g=>g.euro===key))return;
+        sea.sched.push({week:lw, home:H, away:A, euro:key, cup:true, conf:false,
+          neutral:neutral, title:(R.name||"Europe")});
+        n++;
+      });
+    });
+  });
+  E.koOpened=(E.koOpened||0)+n;
+  return n;
 }
 
 /* the league phase table: three for a win, one for a draw, goal difference, then goals scored */
@@ -520,7 +570,12 @@ LEAGUE.afterWeek=function(sea,w){ if(_euroAfter)_euroAfter.call(this,sea,w);
      weekly call is what guarantees a seat in each of them whatever the construction order. */
   try{ euroEnrol(sea) }catch(e){ if(sea&&sea.euro)sea.euro.err=(sea.euro.err||0)+1 }
   try{ euroOpen(sea,w) }catch(e){ if(sea&&sea.euro)sea.euro.err=(sea.euro.err||0)+1 }
-  try{ euroNight(sea,w)||euroKoNight(sea,w) }catch(e){ if(sea&&sea.euro)sea.euro.err=(sea.euro.err||0)+1 } };
+  try{ euroNight(sea,w)||euroKoNight(sea,w) }catch(e){ if(sea&&sea.euro)sea.euro.err=(sea.euro.err||0)+1 }
+  /* AFTER the night, not before it. euroNight is what freezes the league-phase table into E.seed, and
+     euroKoOpen needs that seeding to know the pairings. Called first it saw no seeding on the week the league
+     phase ended, and by the next week the play-off's first leg was already behind us: the user played 2 of
+     their 4 knockout legs and the other 2 were diced. */
+  try{ euroKoOpen(sea,w) }catch(e){ if(sea&&sea.euro)sea.euro.err=(sea.euro.err||0)+1 } };
 
 
 

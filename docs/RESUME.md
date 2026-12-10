@@ -46,24 +46,21 @@ HOLD GOLDENS TO 4. Check pageouts, do not assume.
          sample. Goldens 4 at a time, then the fast tier alone.
   12:30  status for 1pm
 
-## OPEN QUESTION, NOT a finding, and NOT a reason to stop building (corrected 00:05)
-Earlier text here called this "worth more than Build 1" on an N=40 figure. The N=500 grid did not bear it out:
-the engine's curve is monotonic and sane (gap 400 58.2% W, gap 700 80.0% W 5.8% L), so there is no FA Cup
-giant-killing scandal, and the engine is fit for Europe.
-What is left is ONE unsettled question, CONFOUNDED BY MY OWN PROBE: at equal strength the engine's second
-(away) slot appeared to win about ten points more often. But every run set userIsHome=true and answered each
-in-match prompt with opts[0], so slot one was ALWAYS the user's side. "The engine favours slot two" and "the
-probe plays the user's side badly" fit the data equally well, and football's home side scoring 3 with a
-100-point edge looks like the second.
-Three checks decide it, and they cost compute, not judgement:
-  1. print the first few q.ask objects for a soccer and a football game, to see what opts[0] actually is
-  2. rerun the mirror with USERHOME=0; if the deficit moves to slot two, it follows the USER and there is no bug
-  3. try makeLiveGame with {home:false,away:false}; if that runs with zero asks it is the engine-only arm
-DO NOT TOUCH EURO_TILT on this evidence: the tilt refit (0.35 -> 0.20) and "watching a tie costs 15 to 20
-points" came out of the SAME loop and inherit the same flaw.
-If it follows the user: one line in the notes, discard the fit. If it survives at zero asks: it is real, it goes
-in the morning status with its numbers, and it is NOT fixed tonight, because a symmetry change in core moves all
-seven sports and needs an engine gate, which is Ian's call.
+## SETTLED, and I was wrong: there is NO engine slot bias (03:10)
+I raised "the match engine favours its second side, so every neutral-venue game in seven sports is unfair" as a
+possible shipped bug. It is not one. The control arm settles it: the deficit FOLLOWS THE USER, not the slot.
+  soccer    user home: slot two +8.8   user away: slot two -14.0   (sign flips)
+  football  user home: slot two +7.0   user away: slot two -18.4   (sign flips)
+  basketball +1.8 / +2.2, hockey -0.2 / +3.2  (no effect either way, and no real prompts to answer)
+  baseball  -5.6 / -7.6, slot one better in BOTH arms: the home side bats last, which is correct
+The cause was my own probe answering every in-match prompt with opts[0], which handicapped whichever side the
+user was on. The advisor flagged exactly this confound before I acted on it, and it was right.
+Consequences: EURO_TILT was NOT changed, and must not be on that evidence. The engine curve from the same loop
+(gap 400 58.2% W, gap 700 80.0% W) is still sound for judging monotonicity, which is all it was used for.
+THE BY-PRODUCT IS WORTH MORE THAN THE FALSE ALARM, and is a real figure for Ian: answering the in-match prompts
+badly costs 8 to 18 points of win rate in soccer and football, and nothing measurable in the other three. That
+is a direct measurement of how much in-match decisions are worth, which is the design aim ("only excellent
+in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pairs a sport, USERHOME=0/1.
 
 ## Not mine while he sleeps
 Never merge, never push to main, never publish. Do NOT update `injury-games` (round 143's piece, twice put to
