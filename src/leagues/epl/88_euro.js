@@ -521,8 +521,10 @@ LEAGUE.cup.ruleFor=function(g){
   if(!g||g.euro===undefined)return null;
   if(typeof g.euro==="string"&&g.euro.indexOf("ko:")===0){
     const R=g.euro.split(":")[1];
-    if(R==="f")return "One match at a neutral ground. Level after ninety: extra time, then penalties.";
-    return "Two legs. Level on aggregate after the second: extra time, then penalties.";
+    /* the stake line already says one match at a neutral ground, so the rule adds only the rest */
+    if(R==="f")return "Level after ninety: extra time, then penalties.";
+    /* the stake line already says it is half a tie, so the rule gives only the rule */
+    return "Level on aggregate after the second leg: extra time, then penalties.";
   }
   return "Eight nights, one table. The top eight go straight through.";
 };
@@ -536,17 +538,17 @@ function euroStake(my,opp,g){
   if(typeof key==="string"&&key.indexOf("ko:")===0&&E&&E.ko){
     const bit=key.split(":"), R=bit[1], ti=+bit[2], leg=+bit[3];
     const K=E.ko[R], tie=K&&K.ties&&K.ties[ti];
-    const name=(K&&K.name)||"the knockout";
+    const name=(K&&K.name)||"knockout round";   /* the article is added at each use */
     if(R==="f")return `The final. One match, a neutral ground, and the cup goes home with somebody tonight.`;
-    if(leg===0)return `First leg of ${esc(name)} against ${esc(opp)}. Half a tie: nothing is settled tonight.`;
+    if(leg===0)return `First leg of the ${esc(name)} against ${esc(opp)}. Half a tie: nothing is settled tonight.`;
     if(tie&&tie.agg){
       const mineFirst=(tie.a===my);
       const us=mineFirst?tie.agg[0]:tie.agg[1], them=mineFirst?tie.agg[1]:tie.agg[0];
-      if(us>them)return `Second leg of ${esc(name)}. You lead ${us}-${them} on aggregate. See it out.`;
-      if(us<them)return `Second leg of ${esc(name)}. You trail ${us}-${them} on aggregate. It has to come tonight.`;
-      return `Second leg of ${esc(name)}, level at ${us}-${them}. Whoever blinks goes out.`;
+      if(us>them)return `Second leg of the ${esc(name)}. You lead ${us}-${them} on aggregate. See it out.`;
+      if(us<them)return `Second leg of the ${esc(name)}. You trail ${us}-${them} on aggregate. It has to come tonight.`;
+      return `Second leg of the ${esc(name)}, level at ${us}-${them}. Whoever blinks goes out.`;
     }
-    return `Second leg of ${esc(name)} against ${esc(opp)}.`;
+    return `Second leg of the ${esc(name)} against ${esc(opp)}.`;
   }
   return `A European night against ${esc(opp)}. The league phase decides who survives the winter.`;
 }

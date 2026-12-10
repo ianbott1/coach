@@ -13,9 +13,17 @@ Roma, and a 3-2 win over Bayern Munich.
 ## What to look for, and where it is most likely to be wrong
 1. **A European night that looks like a league match.** The advance button should name the tie rather than say
    "Play the cup ties". The result card should show the European game, not your league game from the same week.
-2. **The team page before a European tie.** It now has its own line about what is at stake: a first leg says
-   nothing is settled, a second leg reads the aggregate from the first, the final says one match at a neutral
-   ground. Tell us if any of those reads wrong for the tie you are actually in.
+2. **The team page before a European tie.** The card is tagged EUROPE, not FA CUP, and has its own line about
+   what is at stake. All three have been read off a real screen:
+   - league phase: "A European night against Real Betis. The league phase decides who survives the winter."
+     plus "Eight nights, one table. The top eight go straight through."
+   - a knockout leg: "First leg of the play-off against Viking. Half a tie: nothing is settled tonight." plus
+     "Level on aggregate after the second leg: extra time, then penalties." A second leg quotes the aggregate.
+   - the final: "The final. One match, a neutral ground, and the cup goes home with somebody tonight."
+   Tell us if any of those reads wrong for the tie you are actually in.
+   The button under it says "See the European table" and opens Europe's own tab, not the FA Cup draw.
+   A continental club shows its country under its name (Roma Italy, Sabah Azerbaijan), because it has no
+   English league record and no division.
 3. **A tie against a club you have never heard of.** There are 31 continental clubs and they are not English
    league clubs, so anywhere the game shows a league record, a division, a table position or a form guide for
    one of them is a place to look hard. Nine faults of exactly that shape were found and fixed this round, two
