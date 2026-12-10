@@ -1655,6 +1655,19 @@ unreachable from any live build, so nothing a tester is playing moved.
     The guard in core `20_engine.js` from the other branch is proved inert for the six sports whose rosters hold
     exactly `NAMES` (all six fingerprints unchanged), soccer being the only one that can move; and nothing in
     `95_rivalry.js` touches `Talent`, `active()` or `inj`, so none of this round's rivalry work is implicated.
+  - **Why the harness's empty-node fault does not reach this round's probe, checked rather than assumed.** The
+    other session found that `test/harness.js` hands out a FRESH throwaway node on every `getElementById`
+    (`node = () => ({innerHTML:'', ...})`), so everything `render()` writes into `#app` is dropped and any probe
+    reading a screen through it gets the empty string, which is no screen rather than a failing screen. They
+    added an opt-in `load({keepNodes:true})`; the default is unchanged, and `tools/measure/rival-thread.js` does
+    load through `harness.js`, so the question was live. It never reads `#app`: it calls `myTeamView()` and
+    `dynastyView()`, which RETURN their markup, so the throwaway node is never on its path.
+    The honest caveat is the one this file already states: a test over a function has not measured the screen.
+    The screen-level evidence for this round is separate and is the 50 `SCREENS` dumps, which come from
+    `golden.js`'s own loader that does keep nodes by id, plus the two faults I found this afternoon by reading a
+    screen by hand. **And the probe's four `try{}catch(e){}` around those two calls, which are the fault class I
+    wrote into CLAUDE.md the same evening, were instrumented and run: CATCHES FIRED 0.** Nothing is swallowed,
+    on any sport, so the 11299 and the 210-against-0 are the views' real output.
   - **One dependency the merge must not break, found from the other session's warning.** They flagged a fault
     class that bit them nine times: a club outside `NAMES` reaching a store keyed by `NAMES`, crashing a render
     through `cupTier` and `cupTitle`. `rivDivPlays` (`95_rivalry.js:32`) does index by a club taken from a game
