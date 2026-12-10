@@ -22,8 +22,11 @@ for(const [f,team,N] of GAMES){ if(only&&!f.startsWith(only))continue;
      So BUILD the case rather than wait for it, which is what CLAUDE.md prescribes where it is rare: mark a
      healthy starter of your own hurt before each game, in the engine's own entry shape (20_engine.js:317),
      and keep asserting that no clip names him. m is 0 because the claim is about clips and not ratings.
-     `made` counts the constructions the game itself then reported hurt, so this cannot pass on a
-     construction that silently did nothing. */
+     `made` counts the constructions the game itself then reported hurt, which is NOT the same as proving the
+     game SITS him: it reads back my own write. The check that proves that is the control,
+     tools/measure/hurt-control.js, which walks the same men this marks and marks NONE of them. Soccer: those
+     24 men left fit are named in 47 of 157 clips; marked, 0. So this group's 0 is a result, not an absence of
+     mentions. Run that control again if this group ever goes quiet, because 0 there means it asserts nothing. */
   /* Soccer ONLY, and that is deliberate. The other five sports still reach the case on their own (measured
      on this build before this change: hockey 1 of 30 games, soccer 0 of 27, pro football 11 of 13, college
      football 9 of 11, pro basketball 1 of 20, baseball 3 of 30), so soccer is the rare one and the only one
@@ -31,7 +34,11 @@ for(const [f,team,N] of GAMES){ if(only&&!f.startsWith(only))continue;
      naming a hurt man, and I could not explain those: the flagged man sits in slot 0 and reads FIT at the
      time of the hit, and the slot is NOT being reused by a replacement (measured: 0 of 57 injury entries had
      their slot taken by another man). So that is left alone and written up as open rather than guessed at,
-     and this construction is confined to the sport that needs it. */
+     and this construction is confined to the sport that needs it.
+     The control clears that construction, so those hits are NOT an artefact of it: the same 15 men left fit
+     are named in 34 of 143 clips, and marking them cuts it to 3. A 91 per cent drop is the exclusion working,
+     so the 3 that remain are clips naming a man the game holds hurt, which is the very thing this test was
+     written for (round 97: an injured player still on the ice). Why those 3 survive is NOT known. */
   const build=f.startsWith('soccer');
   const hurtOne=()=>{ if(!build)return -1;
     const my=A.S.myTeam, R=A.SEA.roster[my], L=A.SEA.talent&&A.SEA.talent.inj[my];
