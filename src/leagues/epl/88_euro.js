@@ -17,6 +17,8 @@
 
 const EURO_V=46;
 const EURO_NAME="Europe";   // the competition's own name on its own tab
+/* the competition's short name for a fixture's title, falling back to the old word so nothing can blank it */
+const euroTitleFor=c=>{ const C=(typeof EURO2_COMPS!=="undefined")?EURO2_COMPS[c||"ucl"]:null; return (C&&C.short)||"Europe" };
 /* "3rd", not "3th": no ordinal helper exists anywhere in the game, so this file carries its own. */
 const euroOrd=n=>(n%100>=11&&n%100<=13)?"th":(n%10===1?"st":n%10===2?"nd":n%10===3?"rd":"th");
 /* set only while a continental squad is being drawn; 21_natmix's mixAt honours it and nothing else reads it */
@@ -529,7 +531,11 @@ function euroOpen(sea,now){
        which is wrong exactly in the case this round creates: a club in the Conference League whose record still
        holds last season's Champions League. */
     sea.sched.push({week:f.week, home:f.home, away:f.away, euro:i, ecomp:E.comp||"ucl", cup:true, conf:false,
-      neutral:!!f.neutral, title:(f.title||"Europe")});
+      /* round 146 Build 2: the fixture's TITLE is what the game page prints after the date ("Sep 8 · Europe"),
+         and it was the word "Europe" whichever competition this is. Named from the competition now, so a
+         Europa night says Europa League. Seen on a phone shot, not reasoned about: that line is why this tool
+         exists. */
+      neutral:!!f.neutral, title:(f.title||euroTitleFor(E.comp))});
     n++;
   });
   E.opened=(E.opened||0)+n; E.late=(E.late||0)+late;
@@ -749,7 +755,7 @@ function euroKoOpen(sea,w){
         const key="ko:"+R.k+":"+ti+":"+leg;
         if(sea.sched.some(g=>g.euro===key))return;
         sea.sched.push({week:lw, home:H, away:A, euro:key, ecomp:E.comp||"ucl", cup:true, conf:false,
-          neutral:neutral, title:(R.name||"Europe")});
+          neutral:neutral, title:(R.name||euroTitleFor(E.comp))});
         n++;
       });
     });
