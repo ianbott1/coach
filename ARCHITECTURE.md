@@ -6565,3 +6565,27 @@ on the short goldens was measured under that load, so it stays: a cap sized on t
 The same hour: `timeout` kills `node test/golden.js` silently, and golden.js prints only at the end, so a
 killed golden leaves NO line at all and reads exactly like a sport that never ran. Three of seven came back
 blank that way and I had to re-run them to tell a kill from a mismatch.
+
+### Round 146: a shipped crash, found by fixing a test
+
+Trade a man who has a pending dressing-room talk and the team screen dies on "Cannot read properties of null
+(reading 'mo')", through talkHTML, teamPanel and render, from tdDo. talkWho returns null for a man who is no
+longer on the roster, and talkText's branches read moWord(p.mo), p.c and ageOf(p) on it. Eight of its nine
+branches read the man; only "press" does not. Guarded at c1fa3a2: a talk about a man who has left the club is
+stale, so it is not drawn.
+
+It is in the PUBLISHED build. The morale file is not one this round touched, and tools/measure/talk-gone.js
+run against the pre-round build throws the identical error. I first reported the opposite, reasoning that the
+patched trades.js passes pre-round; that was a fact about that test's walk, not about the game, and I stated
+it as though it were both. Construct the state and both builds crash.
+
+What found it: trades.js had been walking into a shut transfer window and timing out on a click, so it never
+reached a trade at all. Fixing the window let it trade, and the trade killed the screen. A test that fails for
+its own reasons hides whatever lies past the point where it stops.
+
+Gate: seven fast AND seven full goldens MATCH with hashes unchanged (soccer 93f3df03c9170e70 fast,
+8f8d24a95424d252 full), because the guard only changes a path that previously threw.
+
+Left open deliberately: answerTalk throws on the same stale state (5 of 5 answers across contract and
+captain). A player cannot reach it now, since the card is not drawn and the assistant's own auto-resolve
+completes (ADVANCE SAFE). What should happen to a conversation when the man leaves is Ian's design call.
