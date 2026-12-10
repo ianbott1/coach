@@ -275,7 +275,15 @@ class Talent{
     let s=0; this.inj[t].forEach(e=>{if(e.w>0)s+=e.m});
     return this.base[t]+this.slope[t]*w+this.ar[t]+s;
   }
-  active(t){return this.inj[t].filter(e=>e.w>0)}
+  /* round 145: a club the talent system does not model has no injured men, so answer [] instead of throwing.
+     Talent's constructor fills this.inj for NAMES only, so soccer's 31 continental clubs (88_euro), which live in
+     the roster map and not in NAMES, made this throw. It is reached on a European tie through
+     scPlayer -> scScorer -> scEventTextIn, whose caller in soccer/72_highlights.js is `try{...}catch(er){}`, so
+     the crash was swallowed and the booking rendered as "". That is the 5 of 103461 sc-pb failures: measured
+     to Bayern Munich by name, in the roster, not in NAMES, continental.
+     Inert for every club in NAMES, where this.inj[t] always exists, so no engine gate: an engine-45 career has
+     no continental clubs and never reaches the guard. */
+  active(t){ const L=this.inj[t]; return L?L.filter(e=>e.w>0):[] }
   advance(w){
     const r=this.rng, K=talentScale();
     NAMES.forEach(t=>{

@@ -173,6 +173,18 @@ Fix: bank when the career is adopting this engine too, since the flip at 1674 is
   not in fact. injury-games asserts the badge must print the count, which is what dbe273a set out to change.
   So the test's expectation is stale and the product is fine. It still must not sit on the known-failures list,
   because the list is the thing nobody investigates.
+- **SETTLED on 30 men, not 1 (21:26).** The rivalries session refused my Cam Lowe measurement as a
+  generalisation and was right to: n=1 standing in for 23 is the most persuasive possible form of the
+  read-the-first-few error. `tools/measure/injback-all.js` watches EVERY man the badge is shown to, across every
+  club, to the end of the season including the playoffs. Edmonton 0 of 11 came back, Toronto 0 of 10, Calgary
+  0 of 9. The badge was true for all 30.
+  AND ITS FIRST VERSION SAID THE OPPOSITE: 1 of 11, 2 of 10, 1 of 9 "came back", which would have made dbe273a a
+  real fault. Every one of them was at step 222, the SAME step in three separate runs, because the probe recorded
+  a man as back on the advance where he leaves the list and the season-end transition CLEARS that list. Four
+  independent recoveries do not coincide on one step. A return now counts only before the closing step, and the
+  probe prints how many left at it. I nearly published a confident correction of a conclusion that was right.
+  This reconciles their figure too: hockey's 9 still out at the end against my 10-11 told "season" is the same
+  population; the 19 who came back are men whose badge never said it. No contradiction.
 - Both sessions got this wrong in opposite directions and for the same reason: neither of us asked whether the
   man comes back. I called it pre-existing off a matching count; the rivalries session called it a product
   regression off the badge disagreeing with a number that is also correct. The question that settled it in one
