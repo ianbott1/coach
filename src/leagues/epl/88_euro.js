@@ -500,6 +500,23 @@ function euroKoNight(sea,w){
 /* Europe's own tag and rule on the stake row, so a European night does not read "FA CUP". Returning null
    leaves the FA Cup's own values alone, which is every other cup-shaped game. */
 LEAGUE.cup.tagFor=function(g){ return (g&&g.euro!==undefined)?"EUROPE":null };
+/* On a European night the draw button opens Europe's own tab (round 145's extraTab, key "euro"), not the FA Cup draw. */
+LEAGUE.cup.viewTabFor=function(g){ return (g&&g.euro!==undefined)?"euro":null };
+/* "in the Europe" is not English: the result card says "in Europe" for a European tie. */
+LEAGUE.cup.inPhrase=function(g){ return (g&&g.euro!==undefined)?"in Europe":null };
+LEAGUE.cup.viewLabelFor=function(g){ return (g&&g.euro!==undefined)?"See the European table":null };
+/* A continental club's country, for the line under its name on a next-game card: it has no English league
+   record and no division. Returning null leaves league clubs to the normal record-and-division line. */
+LEAGUE.conf.labelFor=function(t){
+  if(typeof CONF!=="undefined"&&CONF[t]!==undefined)return null;
+  const row=EURO_FIELD.filter(r=>r&&r[0]===t)[0]; if(!row)return null;
+  return (typeof NAT_NAME!=="undefined"&&NAT_NAME[row[1]])||EURO_NAT[row[1]]||row[1];
+};
+/* Three of Europe's fifteen countries are not in core's NAT_NAME, so four clubs showed a bare code to the
+   player (Fenerbahce and Galatasaray TUR, Shakhtar Donetsk UKR, Sabah AZE). Named here and not in NAT_NAME
+   on purpose: that map also names players' nationalities in all seven games, so adding to it would move
+   screens in sports this build is not touching. */
+const EURO_NAT={TUR:"Turkey",UKR:"Ukraine",AZE:"Azerbaijan"};
 LEAGUE.cup.ruleFor=function(g){
   if(!g||g.euro===undefined)return null;
   if(typeof g.euro==="string"&&g.euro.indexOf("ko:")===0){

@@ -7,6 +7,14 @@ const MOMENTS_ON=true;
 const MOMENT_COMEBACK={football:14,basketball:15,hockey:3,soccer:2,baseball:4};   // down this many, and won
 const MOMENT_SHUTOUT={football:1,hockey:1,baseball:1};                              // the sports where nil is rare
 const MOMENT_ORDER=["walkoff","buzzer","winner","ot","late","hattrick","comeback","shutout","so"];
+/* round 146: "in the " plus the fixture's title. Soccer's European tie is titled "Europe", so the result
+   card read "Arsenal beat Bayern Munich 3-1 in the Europe." A competition can give the phrase instead
+   (LEAGUE.cup.inPhrase); every other cup keeps "in the <title>" exactly as before. */
+function compPhrase(g){ if(!g||!g.cup||!g.title)return "";
+  const C=typeof LEAGUE!=="undefined"&&LEAGUE&&LEAGUE.cup;
+  const v=(C&&C.inPhrase)?C.inPhrase(g):null;
+  if(v!=null)return v?" "+esc(String(v)):"";
+  return " in the "+esc(String(g.title)) }
 function momentsOf(g,my){
   if(!MOMENTS_ON||!g||!g.drives||!g.drives.length||!my)return [];
   const meHome=g.home===my, sp=(typeof SPORT!=="undefined"&&SPORT.id)||"football", opp=meHome?g.away:g.home;
@@ -170,7 +178,7 @@ function gameStory(g,step){ try{
   const cand=headlineCand(sp,BL,W,g,ws,ls,mg);
   const headMan=cand.length&&cand[0][2]&&(BL[wSide]||[]).indexOf(cand[0][2])>=0?cand[0][2]:null;
 
-  const S1=W?`${esc(W)} ${how?"beat":mg>=ROUT?"routed":mg<=CLOSE?"edged":"beat"} ${esc(Ls)} ${ws}&ndash;${ls}${how}${g.cup&&g.title?" in the "+esc(g.title):""}.`
+  const S1=W?`${esc(W)} ${how?"beat":mg>=ROUT?"routed":mg<=CLOSE?"edged":"beat"} ${esc(Ls)} ${ws}&ndash;${ls}${how}${compPhrase(g)}.`
             :`${esc(g.home)} and ${esc(g.away)} drew ${g.hp}&ndash;${g.ap}${how}.`;
   const bw=headMan||bestBy(wSide), bl=bestBy(lSide), out=[S1];
   /* two men of one surname, one on each side, read as a contradiction in a paragraph: both get their full name

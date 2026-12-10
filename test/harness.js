@@ -28,8 +28,18 @@ function load(opts) {
     dataset:{}, setAttribute(){}, scrollIntoView(){},
     classList:{toggle(){},add(){},remove(){}}, focus(){}, setSelectionRange(){}
   });
+  /* round 146, opt-in keepNodes: by default getElementById returns a FRESH throwaway node every call, so
+     anything render() writes into #app is dropped and a probe reading a screen gets the empty string. That is
+     not a failing screen, it is no screen at all, and it made me report "the player cannot see the tie" twice
+     on a build where the tie was on screen. With keepNodes the nodes are kept by id and readable through
+     __nodes, the way golden.js's own loader does it. Default is unchanged, so no existing test moves. */
+  const kept = {};
+  const byId = id => { const k = String(id); return kept[k] || (kept[k] = node()) };
+  global.__nodes = kept;
   global.document = {
-    getElementById: node, querySelector: node, querySelectorAll: () => [],
+    getElementById: opts.keepNodes ? byId : node,
+    querySelector: opts.keepNodes ? byId : node,
+    querySelectorAll: () => [],
     createElement: node, body:{classList:{toggle(){}}}
   };
 

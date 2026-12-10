@@ -1757,6 +1757,25 @@ function postGames(){ const out=[]; if(!SEA)return out;
    it needs a cup's semantics, and the stake row then labelled it with the FA Cup's own tag and rule: the
    player's screen read "FA CUP  A European night against Real Betis ... Level after ninety: extra time, then
    penalties". A league can answer per game with LEAGUE.cup.tagFor / ruleFor; everything else is unchanged. */
+/* round 146: the line under the opponent's name on a next-game card. It was recStr(opp) plus
+   LEAGUE.conf.names[CONF[opp]], and a club outside this league is in neither store, so a European night read
+   "Bayern Munich  0-0-0 . undefined" on the player's own screen: the tenth instance this round of a club outside
+   NAMES reaching a store keyed by NAMES, and the first that printed the word undefined where anyone can see it.
+   An outside club has no English league record and no division, so it shows what it does have, its country,
+   through LEAGUE.conf.labelFor. */
+function oppLine(t){ const C=LEAGUE&&LEAGUE.conf;
+  const inLeague=typeof CONF!=="undefined"&&CONF[t]!==undefined;
+  if(inLeague){ const d=C&&C.names&&C.names[CONF[t]];
+    return recStr(t)+(d!==undefined&&d!==null?' &middot; '+esc(d):'') }
+  const v=(C&&C.labelFor)?C.labelFor(t):null;
+  return v?esc(v):'' }
+/* Which screen the draw button opens, and what it is called. It was hard-wired to the FA Cup's own tab, so
+   on a European night "See the draw" took the player to the FA Cup draw, a competition they were not playing
+   that night. A league answers per game; every other cup keeps the cup tab and the old words. */
+function cupViewTab(g){ const C=LEAGUE&&LEAGUE.cup;
+  return (C&&C.viewTabFor&&C.viewTabFor(g))||"1" }
+function cupViewLabel(g){ const C=LEAGUE&&LEAGUE.cup;
+  return (C&&C.viewLabelFor&&C.viewLabelFor(g))||(C&&C.groups?"See the Cup":"See the draw") }
 function cupTagFor(g){ const C=LEAGUE&&LEAGUE.cup;
   return (C&&C.tagFor&&C.tagFor(g))||(C&&C.tag)||"CUP" }
 function cupRuleFor(g){ const C=LEAGUE&&LEAGUE.cup;
@@ -2033,7 +2052,7 @@ function heroResult(){
   else if(g.cup&&LEAGUE.cup){ const nx=LEAGUE.cup.rounds[g.round+1];
     // a level tie says how it was settled: a 0-0 "into the second round" read as a mystery (Ian)
     const how=g.pens?(won?"Won on penalties: ":"Lost on penalties: "):g.ot?(won?"Won in extra time: ":"Lost in extra time: "):"";
-    move=`<div class="hmove ${won?'up':'dn'}">${how}${won?(nx?(how?"into the ":"Into the ")+esc(nx.name):(how?LEAGUE.cup.name+" winners":LEAGUE.cup.name.toUpperCase()+" WINNERS")):(how?"out of the "+LEAGUE.cup.name:"Out of the "+LEAGUE.cup.name)}</div><button class="rewatch seedraw" data-cupview="1">${LEAGUE.cup.groups?"See the Cup":"See the draw"}</button>` }
+    move=`<div class="hmove ${won?'up':'dn'}">${how}${won?(nx?(how?"into the ":"Into the ")+esc(nx.name):(how?LEAGUE.cup.name+" winners":LEAGUE.cup.name.toUpperCase()+" WINNERS")):(how?"out of the "+LEAGUE.cup.name:"Out of the "+LEAGUE.cup.name)}</div><button class="rewatch seedraw" data-cupview="${cupViewTab(g)}">${esc(cupViewLabel(g))}</button>` }
   if(half)return `<div class="hero half">
     <div class="hlabel"><span class="live"></span>HALFTIME${label?" &middot; "+esc(label):""}</div>
     <div class="hscore">${ms}<span>&ndash;</span>${os}</div>
@@ -2973,7 +2992,7 @@ function nextUpHTML(my,rk){
       <div class="nextcard ${riv?'riv':''}${cupNight?' cupcard':''}">
       <div class="nlabel">${cupNight?esc(ng.title.toUpperCase())+" &middot; "+(ng.neutral?"AT "+esc((ng.site||"").toUpperCase()):ng.home===my?"HOME vs":"AWAY at"):ng.neutral?"NEUTRAL SITE"+(ng.site?" &middot; "+esc(ng.site.toUpperCase()):"")+" &middot; vs":ng.home===my?"HOME vs":"AWAY at"}</div>
       <div class="nopp">${rkTag(rk[opp])}${TL(opp)}</div>
-      <div class="nrec">${recStr(opp)} &middot; ${esc(LEAGUE.conf.names[CONF[opp]])}</div>${ng.sn>1?`<div class="nrec serline">${serLine(ng,my)}</div>`:""}
+      <div class="nrec">${oppLine(opp)}</div>${ng.sn>1?`<div class="nrec serline">${serLine(ng,my)}</div>`:""}
       ${ng.home!==my&&!ng.neutral?`<div class="venue">Road game at ${esc(opp)} &mdash;
         ${esc(venueLabel((SEA.hfa&&SEA.hfa[opp])||LEAGUE.tuning.hfa,SEA.hfa?NAMES.map(t=>SEA.hfa[t]):null))}.</div>`:""}
       ${ser?`<div class="series"><b>${ser.w}-${ser.l}${ser.d?"-"+ser.d:""}</b> in the series${
@@ -2986,7 +3005,7 @@ function nextUpHTML(my,rk){
       ${typeof peopleNextLine==="function"?peopleNextLine(opp):""}
       ${typeof sportNextExtra==="function"?sportNextExtra(ng,my,ngStep):""}
       ${cupNight?`<div class="stake"><span class="stag">${esc(cupTagFor(ng))}</span><span class="sline">${LEAGUE.cup.stake(my,opp,ng)} ${esc(cupRuleFor(ng))}</span></div>
-        <button class="rewatch seedraw" data-cupview="1">${LEAGUE.cup.groups?"See the Cup":"See the draw"}</button>`
+        <button class="rewatch seedraw" data-cupview="${cupViewTab(ng)}">${esc(cupViewLabel(ng))}</button>`
         :((LEAGUE.cup&&LEAGUE.cup.groupLine&&LEAGUE.cup.groupLine(Object.assign({week:ngStep},ng)))?`<div class="stake"><span class="stag">${esc(LEAGUE.cup.tag)}</span><span class="sline">${LEAGUE.cup.groupLine(Object.assign({week:ngStep},ng))}</span></div><button class="rewatch seedraw" data-cupview="1">See the Cup</button>`:"")
         +st.map(x=>`<div class="stake"><span class="stag">${esc(x.tag)}</span>
         <span class="sline">${x.l}</span></div>`).join("")}
@@ -3002,10 +3021,10 @@ function nextUpHTML(my,rk){
         <div class="nextcard cupcard">
         <div class="nlabel">${esc(cg.title.toUpperCase())} &middot; ${cg.neutral?"AT "+esc((cg.site||"").toUpperCase()):cg.home===my?"HOME vs":"AWAY at"}</div>
         <div class="nopp">${TL(opp)}</div>
-        <div class="nrec">${recStr(opp)} &middot; ${esc(LEAGUE.conf.names[CONF[opp]])}</div>
+        <div class="nrec">${oppLine(opp)}</div>
         ${oddsHTML(my,opp,cg.home===my,cg.neutral,wp)}
         <div class="stake"><span class="stag">${esc(cupTagFor(cg))}</span><span class="sline">${line} ${esc(cupRuleFor(cg))}</span></div>
-        <button class="rewatch seedraw" data-cupview="1">${LEAGUE.cup.groups?"See the Cup":"See the draw"}</button></div>`;
+        <button class="rewatch seedraw" data-cupview="${cupViewTab(cg)}">${esc(cupViewLabel(cg))}</button></div>`;
     });
   }
   return h;
@@ -4624,7 +4643,8 @@ function render0(){
     b.onclick=go; b.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.stopPropagation(); go() } } });
   // "See the draw": the cup page (soccer), from wherever it's offered
   document.querySelectorAll("[data-cupview]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation();
-    view="poll"; LEAGUE.ui.subtab({dataset:{et:"CUP"}}); flash=null; paneToResult(); window.scrollTo({top:0}); render() });
+    view="poll"; const et=(b.dataset.cupview&&b.dataset.cupview!=="1")?b.dataset.cupview:"CUP";
+    LEAGUE.ui.subtab({dataset:{et:et}}); flash=null; paneToResult(); window.scrollTo({top:0}); render() });
   const db=el("dback"); if(db)db.onclick=()=>{dynTeam=null;render()};
   document.querySelectorAll("[data-go]").forEach(b=>{ b.onclick=e=>{ e.stopPropagation(); goTo(b.dataset.go) }; b.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.stopPropagation(); goTo(b.dataset.go) } } });
   document.querySelectorAll("[data-coach]").forEach(b=>b.onclick=()=>{
