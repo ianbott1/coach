@@ -62,22 +62,84 @@ badly costs 8 to 18 points of win rate in soccer and football, and nothing measu
 is a direct measurement of how much in-match decisions are worth, which is the design aim ("only excellent
 in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pairs a sport, USERHOME=0/1.
 
-## Running (02:45, a REAL clock reading: most of my earlier notes in this file carried invented times)
-- the final soccer golden re-record, fast then full, on build e7c5bdf (NOT 877bb48, which this file said
-  before: two more soccer fixes landed after it). Confirmed current by rebuilding and seeing the fingerprint
-  not move. This is the third attempt; the first
-  two recorded on builds I then changed under them, so their output was stale. Do not re-record again unless
-  the soccer source changes.
+## Running (03:28, real clock)
+**CLASSIFYING the tier's unlisted failures: five node tests on BOTH builds, before and after Build 1.**
+  script  /private/tmp/claude-501/s/085514742691/scratchpad/classify.sh
+  logs    /private/tmp/claude-501/s/085514742691/scratchpad/cls/<before|after>-<test>.log
+  summary /private/tmp/claude-501/s/085514742691/scratchpad/cls/summary.txt (BEFORE_DONE then AFTER_DONE)
+  before build: 6077688 (what origin/cups was before tonight), built fresh into
+    /private/tmp/claude-501/s/085514742691/scratchpad/before146/dist, all seven pages, soccer a9a50c9
+  NOTE on the cap: five node tests ran at once, not four. My `jobs -r` gate checks AFTER backgrounding, so it
+  only blocks from the fifth onward. Five workers is inside Ian's eight-process cap and one over the standard
+  four. Left to finish rather than killing and repeating a 722s test; the browser batch after it keeps to two.
+
+## The tier's result, read at 03:24
+175 ok, 13 FAIL. Five of the thirteen are the known list, and fb-header PASSED this time at 211s after timing
+out at 1363s in the 21:59 tier, which settles that one as contention and not a fault.
+  KNOWN   long careers hold the league's shape (longrun)
+  KNOWN   playtest slips stay fixed (polish)
+  KNOWN   football's full match plays every drive snap by snap (fb-full)
+  KNOWN   box scores, leaders and awards against the real leagues (boxscores.js)
+  KNOWN   an absence is counted in the club's own games (injury-games)
+  TIMEOUT golden in short epl: the log says TIMEOUT at 600s, NOT a mismatch. Alone on the same build it
+          recorded MATCH 93f3df03 in about three minutes, so this is tier load. Worth raising its timeout.
+  UNLISTED, being classified now, with the file each one lives in:
+    trades.js        trades in the season: offers, asks, kept, replayed, shut at the deadline, carried on
+    one-number.js    one number before the game  (detail names SOCCER: "epl game 5: the card says 46% for
+                     Arsenal, the chart starts at 49% Brighton")
+    sc-ledger.js     soccer's one ledger  (detail: "man live vs box: 8", Brighton v Manchester City)
+    months.js        soccer's monthly awards are true
+    boxscore.js      box scores add up, big moments are true
+  UNLISTED, browser, still to run after the node batch:
+    hl-setting.js    Highlights set to Full survives a watch (detail: baseball "no Settings button (#hlp)",
+                     "only 6 of the 7 sports were reached for Off")
+    hl-hurt.js       a hurt man is never in a clip (detail: "soccer-coach.html: 27 games (0 with someone
+                     hurt), 157 clips, 0 naming a hurt man" which reads like an EMPTY GROUP failing honestly,
+                     exactly what CLAUDE.md says such a group must do)
 
 ## Next action, in order
-1. Read the re-record, commit the goldens, PUSH the branch. origin/cups is at 6077688 and local is six
-  commits ahead; nothing tonight has been pushed.
-2. Fast tier ALONE, `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, about two hours. Known failures:
-  longrun, polish, fb-full, boxscores, injury-games (stale expectation, Ian's call whose round updates it),
-  and fb-header.js, which TIMED OUT at 1363s in the 21:59 tier and needs a solo re-run before it is believed.
-3. Build 2 (Europa and Conference League) authoring while the tier runs: source only, no builds, no runs, so
-  nothing lands beside the tier. See below.
-4. Morning status for Ian.
+1. Read the tier when it finishes. Classify every failure against the known list above; re-run fb-header.js
+   ALONE before believing it either way.
+2. Morning status for Ian: /private/tmp/claude-501/s/085514742691/scratchpad/status.md has the draft.
+3. Build 2 is authored to four self-checked pieces on branch round146-build2 and is NOT in the build. Its
+   next step needs the game (qualification reach over 24 careers), so it waits for the tier to finish.
+
+## BUILD 1 IS NOT VERIFIED. Read this before merging or believing the commit messages.
+Five tests pass on 6077688 and FAIL on e7c5bdf under the same load, measured at 03:38. Three of them are
+internal-CONSISTENCY checks, not rate checks, so they are not explained by Europe's results having moved on
+purpose. My earlier hypothesis in this file said they probably were, and that was wrong; it has been removed.
+  boxscore.js   3 of 3288: "the box score has no players' lines" on Arsenal at Villarreal, Arsenal at PSV
+                Eindhoven, and Porto at Arsenal. All three are EUROPEAN games. This is user-visible: play a
+                European night and the box score has nobody in it.
+  one-number.js 1 of 112: "epl game 5: the card says 46% for Arsenal, the chart starts at 49% Brighton
+                (wanted 54)". The card and the chart disagree, which is a consistency fault.
+  sc-ledger.js  8 of 24822: "man live vs box" on Brighton v Manchester City, step 28, a LEAGUE game, so the
+                fault is not confined to European fixtures.
+  months.js     1: "months done after 14 weeks: Aug, Sep". Either the walk is slower or a month did not close.
+  trades.js     FAILS ALONE TOO, so it is not load, and the advisor was right that a specific wait never
+                came true. It is a BROWSER test. Its last line before dying is soccer:
+                  "soccer-coach.html  Jan 8 (Not in the middle of a cup week: after its second game.)
+                   offers 13 for 24 pl..."
+                then: page.click timeout waiting for locator('[data-tdshop="0"]'), the trade shop.
+                So on soccer the test walks to a date it believes is NOT inside a cup week, and the trade shop
+                never appears there. This round added a midweek European night to weeks that previously had
+                only a league game, so the test's idea of "after its second game" may now land inside a tie.
+                THE PLAYER-FACING QUESTION, which must be answered before this is called a test-only fault:
+                can the user still reach the transfer shop in a week that holds a European night? If not, that
+                is a real fault and the bigger one of the two. Measure it on a screen, do not reason about it.
+cdbac26 IS PUSHED and its commit message claims Build 1 was checked. That claim is now wrong and the next
+commit says so. Nothing has been merged, and nothing should be.
+
+## Done tonight and still true
+- the branch is pushed: origin/cups at cdbac26, ten commits. Never pushed to main.
+- all six other sports MATCH on fast AND full goldens, after four core files were touched
+- an engine-44 and engine-45 soccer career is byte-identical to the pre-Build-1 build (2ae209ff871c91d8)
+- a reload replays Europe identically on four careers, including one with 250 answered in-match prompts
+- fairness over 24 paired seeds: 75.83 against 75.83, a paired difference of +0.00
+- every stake line read off a real rendered screen on four careers, the final included
+- soccer re-recorded, fast 93f3df03 and full 8f8d24a9, and the two records agree on the season they share
+- the rivalries merge check answered: 137 euro fixtures over 12 careers, none missing g.cup
+
 
 ## What is already proved about Build 1, so nobody re-measures it
 - all six non-soccer fast goldens MATCH on properly rebuilt pages (four core files were touched)

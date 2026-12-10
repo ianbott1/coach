@@ -194,7 +194,15 @@ function boxLines(g,step,all){
   ["home","away"].forEach(sd=>{ const tm=g[sd], oi=NAMES.indexOf(sd==="home"?g.away:g.home), hf=sd==="home"?1:0;
     // every roster, the opponent's too (round 85: a man traded to the club he'd played against left the box score of that
     // game); his row's opponent and ground already say which side he was on
-    const pool=all?NAMES.flatMap(t=>(SEA.roster[t]||[]).map((p,i)=>[p,t===tm?i:-1])):(SEA.roster[tm]||[]).map((p,i)=>[p,i]);
+    /* round 146: the `all` pool was NAMES, the LEAGUE's own clubs, so a club outside it (a continental club in
+       a European tie) was never scanned and its side of the box score came out empty while boxLines(g,step)
+       with no flag returned its 15 men. Measured on the build before the fix: boxLines(g,step,true) gave 0 men
+       for RB Leipzig, Villarreal, Roma and PSV Eindhoven, and the games that still passed the test only did so
+       because a scorer's name appears elsewhere in the markup. Add this game's own clubs when NAMES lacks them;
+       for the six other sports every club is in NAMES, so `extra` is empty and nothing changes. */
+    const extra=[g.home,g.away].filter(t=>t&&NAMES.indexOf(t)<0);
+    const scan=all?(extra.length?NAMES.concat(extra):NAMES):null;
+    const pool=all?scan.flatMap(t=>(SEA.roster[t]||[]).map((p,i)=>[p,t===tm?i:-1])):(SEA.roster[tm]||[]).map((p,i)=>[p,i]);
     pool.forEach(([p,i])=>{ if(!p||!p.gl)return;
       for(let j=p.gl.length-w;j>=0;j-=w){ if(p.gl[j]<step)break;
         // (round 82: and the score: a cup week can hold a league game and a cup tie with the same club at the same ground,
