@@ -1601,8 +1601,12 @@ unreachable from any live build, so nothing a tester is playing moved.
     Pairing by position and stripping the longest common prefix and suffix of each differing pair,
     **3279 pairs** are exactly: 3117 division labels added to a schedule row, 69 record figures raised, 40
     streak numbers raised, 29 streaks appearing where none was shown, 24 streaks reworded. The remaining 142 are
-    two named causes, not residue: a line carrying BOTH a capitalisation and a new streak at once, and soccer's
-    block rows shifting position. Nothing is unexplained.
+    these shapes, and the last of them I only found because the advisor pushed back on "nothing is unexplained":
+    **14 named-rivalry labels replacing a division or league name** (28 lines, both sides), the `" rivals"`
+    suffix on every other block row, the thread line itself, and rows changing position from the re-sort. The
+    claim I had pushed, that the 142 leftovers were two causes confined to soccer and college football, came from
+    reading the first examples of a truncated list; 60 of them are in the four pro sports. Filtering all of them
+    is what found the label change, which is the fifth decision in the triage item.
     Four of those are changes to how the screen reads that I had not written down, and "screens only, zero
     non-screens fields" does not tell Ian any of them. All four follow from making the block agree with the
     card, and all four are my choices rather than side effects, so they are his to accept or reject:
@@ -1610,10 +1614,19 @@ unreachable from any live build, so nothing a tester is playing moved.
        were in `rivals.of` order. This reorders the block in all seven sports.
     2. **The rivalry's name is capitalised** there now - "the Iron Bowl" reads "The Iron Bowl" - because the
        card's label is capitalised and the block now uses the same one.
-    3. **Soccer's derby row is labelled by the derby** instead of by the division: "The North London derby"
-       where it read "Premier League".
-    4. **The block's streak counts the season in progress**, so it is larger than before and appears on rows
-       that showed none. That is the stale-figure fix, and it is why 69 figures and 93 streak lines moved.
+    3. **Every block row's note changed, in every sport**, not soccer's derby row alone, which is how I first
+       wrote it after reading the soccer examples and generalising. The note was the division or league name and
+       is now the pair's own label: a named rivalry capitalised ("The Iron Bowl", "The Battle of Alberta", "The
+       North London derby" for "Premier League"), 14 rows over college football, college basketball, hockey and
+       soccer; and for an unnamed divisional pair the division plus the word rivals ("AFC West rivals" for "AFC
+       West"), which is every other block row in the four pro sports. `95_rivalry.js:43` is where the suffix
+       comes from. Related correction: I had written that `LEAGUE.rivals.name` returns null for every pair in all
+       four pro sports. Hockey, baseball and soccer each define a named map, so that was wrong for three of them.
+    4. **The record and the streak count the season in progress**, which moves 69 figures and 93 streak lines.
+       It cuts both ways and I had only written one: a streak appears where none showed, and it also vanishes
+       where the season in progress has broken it. Kansas City against Denver read "AFC West - Denver has won 2
+       straight" above a record of 0-2 and now reads 1-2 with no streak, Kansas City having won one since. Both
+       the figure and the streak were stale, and the game card already contradicted them.
   - **sc-pb is NOT pre-existing, measured against the published build.** The other session listed five failures as
     pre-existing and mine too, measured on what they called a round 144 base. Four reproduce here exactly: polish
     1 check, boxscores 2 of 51, injury-games 23 failed, longrun 1 band out. The fifth does not. `sc-pb` MATCHes on
