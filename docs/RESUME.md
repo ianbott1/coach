@@ -63,7 +63,9 @@ is a direct measurement of how much in-match decisions are worth, which is the d
 in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pairs a sport, USERHOME=0/1.
 
 ## Running (02:45, a REAL clock reading: most of my earlier notes in this file carried invented times)
-- the final soccer golden re-record, fast then full, on build 877bb48. This is the third attempt; the first
+- the final soccer golden re-record, fast then full, on build e7c5bdf (NOT 877bb48, which this file said
+  before: two more soccer fixes landed after it). Confirmed current by rebuilding and seeing the fingerprint
+  not move. This is the third attempt; the first
   two recorded on builds I then changed under them, so their output was stale. Do not re-record again unless
   the soccer source changes.
 
@@ -328,17 +330,10 @@ Two process traps this round, both mine
 
 # RESUME
 
-## Running
-
-**THE FAST TIER, started 21:59 alone, WORKERS=4 BROWSERS=2, about two hours.**
-  log  /private/tmp/claude-501/s/085514742691/scratchpad/tier-r145.log
-  why  it is stale: two source changes landed after the last one, and one is in core (Talent.active), plus
-       test/sc-pb.js was corrected to pair fixtures over NAMES.
-  read it against THIS list, and for any test with no DIST support run it from inside mainbuild, never with DIST:
-       polish, boxscores, longrun, migrate   pre-existing, all four confirmed on main (migrate line by line, 60=60)
-       injury-games                          stale expectation, not a fault: 81 men, 0 lies
-       sc-pb                                 FIXED; now runs main's exact walk, 720 stretches, MATCH 106791
-       fb-full                               fails alone, so not contention; honours DIST
+## Round 145's tier (HISTORY, not running)
+Started 21:59 and superseded: source changed after it, including core. Its log is at
+/private/tmp/claude-501/s/085514742691/scratchpad/tier-r145.log. Kept only so nobody re-reads it as current.
+Round 146's own tier has NOT started yet; it is step 2 of Next action.
 
 ## Round 144, in progress: the trade deadline as a day you are handed
 

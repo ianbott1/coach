@@ -1,5 +1,5 @@
 {
- "fp": "5a630d506e243353",
+ "fp": "93f3df03c9170e70",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -320,21 +320,36 @@
    "fp": "5a630d506e243353",
    "from": "29353b3ffff6bc36",
    "note": "Round 145, European football for the soccer game (engine 46). A 36-club continental competition beside the league\nand the FA Cup: the real non-English clubs, a league phase of eight nights before the transfer window shuts, then\na two-legged knockout (play-off, last 16, quarters, semis) and a neutral final on the last night of the season.\nPairings come from the league table with no dice. Europe sits outside the league record, outside NAMES and outside\nthe FA Cup's weeks. Winning it raises a trophy, writes into the season history and prints on the season card.\nAlso fixed in core, which is why this record moves `history`: attrRecentre26 took a group-wide attribute shift over\nevery key in u.roster and so let the 31 continental clubs move all 164 English clubs on a summer (measured 164 of\n164). The seven FULL goldens on engine 45 all MATCH, so no season already in progress changes."
+  },
+  {
+   "fp": "0d1820bae286e91f",
+   "from": "5a630d506e243353",
+   "note": "Round 146: the user's own European ties are real matches played by the match engine, league phase, knockout and\nfinal. history, universe and screens move. universe moves because the summer writes back a league season that\nis a different random realisation, not because a continental club leaked into U: both builds already carry them\nin U.perceived, U.trueBase and U.roster from round 145. Fairness measured over 24 paired seeds: mean points\n75.83 against 75.83, a paired difference of +0.00, so playing your European ties neither helps nor harms your\ndomestic season. The six other sports MATCH unchanged."
+  },
+  {
+   "fp": "2ae209ff871c91d8",
+   "from": "0d1820bae286e91f",
+   "note": "Round 146: the user's own European ties are real matches played by the match engine, league phase, both legs of\neach knockout round, and the final. history, universe and screens move. universe moves because the summer writes\nback a league season that is a different random realisation, not because a continental club leaked into U: both\nbuilds already carry them in U.perceived, U.trueBase and U.roster from round 145. Measured rather than asserted:\nfairness over 24 paired seeds, 75.83 points against 75.83, a paired difference of +0.00; a reload replays Europe\nidentically on four careers (the season in progress is not saved, it is replayed from the career, so this is the\nsharp question and it is answered); every stake line read off a real screen on four careers. Also fixed, all of\nthem visible to the player: \"0-0-0 . undefined\" under a continental club's name, three countries showing a bare\ncode, \"in the Europe\", \"See the draw\" opening the FA Cup, and the final saying the neutral ground twice. The six\nother sports MATCH unchanged."
+  },
+  {
+   "fp": "93f3df03c9170e70",
+   "from": "2ae209ff871c91d8",
+   "note": "Round 146: the user's own European ties are real matches played by the match engine, the league phase, both legs\nof each knockout round, and the final. history, universe and screens move. universe moves because the summer\nwrites back a league season that is a different random realisation, not because a continental club leaked into\nU: both builds already carry them in U.perceived, U.trueBase and U.roster from round 145.\n\nBehaviour that is meant to change, each measured rather than asserted:\n- a European league-phase night and a first leg may now END LEVEL. They were being settled by a penalty\n  shoot-out the competition does not play, because the fixture is cup-shaped and core asked the phase a\n  question only the competition can answer. Over eight careers: all 8 level league-phase ties and 1 of 14\n  first legs were wrongly settled. After: 0, and league-phase draws went from 13% to 31%.\n- the final keeps extra time and penalties, and the knockout harvest now takes that match's own winner rather\n  than rolling again, which could have crowned the other side.\n- a European night is tagged EUROPE, not FA CUP, with Europe's own stake and rule lines, and the draw button\n  opens Europe's table instead of the FA Cup draw.\n- a continental club shows its country under its name instead of \"0-0-0 . undefined\".\n- the result card says \"in Europe\", not \"in the Europe\".\n\nChecked: a reload replays Europe identically on four careers including one with 250 answered in-match prompts;\nfairness over 24 paired seeds is 75.83 against 75.83, a paired difference of +0.00; every stake line read off a\nreal rendered screen on four careers, the final included; all six other sports MATCH unchanged on fast AND full\ngoldens; an engine-44 career is byte-identical to the pre-Build-1 build."
   }
  ],
  "result": {
   "Arsenal#1": [
    {
     "year": 2026,
-    "games": "55d99da8c08ac7b4",
-    "post": "a27a804c5e9def72",
+    "games": "cce5960effcb4886",
+    "post": "2265219fe064a49e",
     "champion": "Manchester City",
-    "rec": "9166132ee19123a8",
-    "poll": "a4d8b508911d08ef",
-    "heis": "0f3233f6b5e8b3a3",
-    "history": "d105ac9d3a57761f",
-    "universe": "286e13d327a9cb3c",
-    "screens": "d39dc8c0b17c736e"
+    "rec": "5fe882b9f8075426",
+    "poll": "fed6d9345e414111",
+    "heis": "60d8089ed3418863",
+    "history": "0a5971bde4f03057",
+    "universe": "69554b396c3a2356",
+    "screens": "82e2d970445b23ed"
    }
   ]
  }
