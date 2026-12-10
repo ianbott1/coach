@@ -115,6 +115,30 @@ function euroMixFor(nat){
 }
 
 /* Build the field into a career. Called once, where the English clubs are built, and only on engine 46 up. */
+/* round 146 Build 2: build ONE pool's squads into a career. The Champions League pool is built eagerly at
+   career creation, as Build 1 did, so a Champions League career is unchanged. The other two are built only
+   when a career actually enters them (euroRecomp), because a career is in at most one competition and building
+   all three eagerly would put some 1700 players nobody ever meets into every soccer save.
+   Without this a club in the new pools had NO roster, so scPlayer (soccer/75_screens.js:16) returned null and
+   the box score named its scorer "a forward". Its own RNG stream, so the career's own draws do not move. */
+function euroBuildPool(u,FIELD,seed){
+  if(!u||!u.roster||!(u.engV>=EURO_V)||!FIELD)return 0;
+  const rng=new RNG(((+seed||0)^0x5e75)>>>0);
+  let made=0;
+  FIELD.forEach(([n,nat,e])=>{
+    if(u.roster[n])return;
+    const keep=(typeof EURO_MIX!=="undefined")?EURO_MIX:null;
+    try{
+      EURO_MIX=euroMixFor(nat);
+      u.roster[n]=atEngine(u.engV,()=>LEAGUE.offseason.newRoster(rng,e));
+    } finally { EURO_MIX=keep }
+    u.program[n]=e; u.perceived[n]=e;
+    u.trueBase[n]=atEngine(u.engV,()=>rosterElo(u.roster[n]));
+    made++;
+  });
+  return made;
+}
+
 function euroBuild(u,seed){
   /* the career's OWN engine, not the global ENGINE_V, which is not yet pointed at this career while it is being
      built: gating on the global built nothing at all and the probe said 0 of 31. */
@@ -368,6 +392,18 @@ function euroRecomp(u,sea){
   if(!want||want===E.comp){ E.recomp=1; return 0 }
   const draw=euroDraw(u,sea,(sea.year||2026),want);
   if(!draw||!draw.games||!draw.games.length)return 0;
+  /* the squads FIRST: enrolment seats a club in the talent engine, but a NAMED man comes from u.roster, and
+     without one the box score says "a forward" instead of saying who scored. */
+  try{
+    euroBuildPool(u,euroPoolFor(want),(sea.year||2026));
+    /* and into the SEASON's own copy. sea.roster is a deep copy taken at construction (80_season.js:34), so a
+       squad written to u.roster mid-season never reaches scPlayer, which reads sea.roster. Measured before
+       this line: 24 men in u.roster for Eintracht Frankfurt, Bayer Leverkusen and Wolfsburg, nothing in
+       sea.roster, and the box score still said "a forward" for all 15 of their goals. The Champions League
+       path does not need this because euroBuild runs at career creation, before the season copies the roster. */
+    if(sea.roster&&u.roster)euroPoolFor(want).forEach(([n])=>{
+      if(u.roster[n]&&!sea.roster[n])sea.roster[n]=JSON.parse(JSON.stringify(u.roster[n])) });
+  }catch(e){}
   E.comp=want; E.clubs=draw.clubs||null; E.english=euroEnglish(u,sea,want);
   E.fix=draw.games; E.nights=draw.nights; E.done={}; E.ko={}; E.seed=null; E.champion=null;
   E.recomp=1;

@@ -70,7 +70,25 @@ in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pai
 ## So round 146 Build 2 is being BUILT now, not deferred, and the Carabao Cup with it. My testers-now
 ## recommendation is withdrawn; he overruled it and he was right that the gap was bigger than I had framed it.
 
-## Running (16:46): tools/measure/euro-scorers.js on the FIXED build (frozen3), the AFTER column. The before
+## AFTER column, measured: theirs 34 of 34 named (100%), no "a forward" anywhere. Before was 10 of 25 (40%),
+##   with 0 of 9 in the Europa League and 0 of 6 in the Conference League. TWO fixes were needed and the first
+##   one silently did nothing: euroBuildPool wrote 24 men per club into u.roster, but sea.roster is a deep copy
+##   taken at season construction (80_season.js:34) and the screen reads that copy, so every goal still said
+##   "a forward". Had I called it done off the code change I would have told Ian the opposition was named while
+##   none of it was. The squads are copied into the season now. NOTE: goal totals moved 25 -> 34, because real
+##   squads change how the matches play out (the build sets program, perceived and trueBase too).
+
+## Running: nothing.
+
+## NEXT, in order:
+##   1. LOOK at a European night in a browser at 390px, in all three competitions. STILL not done, and it is
+##      the one thing no harness check covers. The advisor called it the real risk for a watchable-match feature.
+##   2. Soccer's goldens: engine 46 WILL move (new U keys euroOrder/euroCupWinner, and the new squads). Prove
+##      45 and 44 do NOT move before re-recording 46.
+##   3. The Carabao Cup, from scratch. The calendar is the hard part: soccer advances TWICE per step, so pick
+##      weeks holding neither an FA Cup round nor a European night.
+
+## OLD note, now answered: tools/measure/euro-scorers.js on the FIXED build (frozen3). The before
 ##   column is done and is in scorers.log. A previous attempt to queue this never ran: the waiter's own
 ##   `ps | grep 'euro-scorers'` matched its OWN command line, so it waited on itself forever. Never write a
 ##   process waiter whose pattern appears in its own command; poll for a marker the job itself writes.
