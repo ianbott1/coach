@@ -67,7 +67,14 @@ LEAGUE.nat={v:30,
     /* round 145, for the real European field: Greek had a pool and no country pointing at it; Belgium splits
        Flemish and French the way the country does; Azerbaijan has no pool of its own and Turkish is the closest
        the game has, which is an approximation and is written down as one. */
-    GRE:["el"],BEL:["nl","nl","fr2"],TUR:["tr"],AZE:["tr"],UKR:["ua"]},
+    GRE:["el"],BEL:["nl","nl","fr2"],TUR:["tr"],AZE:["tr"],UKR:["ua"],
+     /* round 146 Build 2: the Europa and Conference fields bring nine more countries. Three are honest matches
+        (Bosnia and Czechia and Poland are Slavic, and the game's "sr" pool already serves Croatia; Cyprus is
+        Greek; Romania is Romance, so Italian). Three are APPROXIMATIONS and are written down as such, the way
+        round 145 wrote down Azerbaijan: Hungarian is related to nothing the game has, Hebrew likewise, and
+        Gibraltar is English with Spanish around it. Bulgaria is Slavic and takes "sr". Without these, 55% of
+        such a club's players were named by the fallback rather than by their own country. */
+     HUN:["sr"],CZE:["sr"],POL:["sr"],BUL:["sr"],ROU:["it"],BIH:["sr"],ISR:["el"],CYP:["el"],GIB:["en","es"]},
   /* by tier (weights a hundred): see above */
   tiers:{
     PL:[["ENG",36],["SCO",2],["WAL",2],["IRL",2],["FRA",7],["ESP",6],["BRA",6],["POR",5],["NED",7],["ARG",4],["GER",3],["DEN",3],["NOR",2],["SWE",2],["ITA",2],["NGA",2],["SEN",2],["GHA",1],["CIV",1],["CMR",1],["SRB",1],["CRO",1],["USA",1],["AUS",1]],

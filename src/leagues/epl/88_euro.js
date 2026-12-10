@@ -98,7 +98,10 @@ const euroPoolFor=c=>{
   return F.slice().sort((a,b)=>(b[3]||0)-(a[3]||0)) };
 const EURO_FIRST={ucl:["Arsenal","Aston Villa","Liverpool","Manchester City","Manchester United"],
   uel:["Chelsea","Newcastle United"], uecl:["Tottenham Hotspur"]};
-const euroNation=t=>{ const c=EURO_FIELD.find(x=>x[0]===t); return c?c[1]:null };
+/* round 146 Build 2: pool-wide, like the other club lookups. Read from EURO_FIELD alone a Europa or
+   Conference club showed a BLANK country beside its name in the table (88_euro.js:822), and euroMixFor got no
+   country, so 55% of its players' names fell back instead of being its own. */
+const euroNation=t=>{ const c=euroFind(t); return c?c[1]:null };
 
 /* A continental club's squad leans on its own country: about 55 of a hundred home-raised, the rest the spread a
    big European squad really carries. The English tiers' own mixes (21_natmix) are the model for the shape; this
@@ -450,7 +453,12 @@ function euroEnrol(sea){
   const E=sea&&sea.euro; if(!E||!sea.talent||typeof sea.talent.enrol!=="function")return 0;
   const fit=euroFit(sea); if(!fit)return 0;
   let n=0;
-  ((LEAGUE.euro&&LEAGUE.euro.names)||[]).forEach(t=>{
+  /* round 146 Build 2: THE COMPETITION'S OWN CLUBS. LEAGUE.euro.names is the Champions League pool alone, so
+     a Europa or Conference season seated none of its 35 clubs and the first game against one threw inside
+     Talent.eff (measured: Chelsea and Tottenham both died at step 4, in matchupElo by way of winProb). This is
+     the same fault as the empty European box score earlier this round, in a different place. */
+  const POOL=(E.clubs&&E.clubs.length)?E.clubs:((LEAGUE.euro&&LEAGUE.euro.names)||[]);
+  POOL.forEach(t=>{
     if(NAMES.indexOf(t)>=0)return;                 /* a league club is already modelled */
     const elo=euroElo(sea,t);
     const base=fit.a+fit.b*elo;
@@ -480,7 +488,11 @@ function euroOpen(sea,now){
        game and Season._resolve threw on this.rec[lose][1]++, since a continental club has no league record.
        That is the fifth time this round that a club outside NAMES reached a store keyed by NAMES.
        `euro` carries the fixture index, and 87_cup.js's own harvest skips anything carrying it. */
-    sea.sched.push({week:f.week, home:f.home, away:f.away, euro:i, cup:true, conf:false,
+    /* ecomp: the competition stamped on the FIXTURE, so it says which one it belongs to on its own. Resolved
+       from the live season instead, a game from a past season would be labelled with this season's competition,
+       which is wrong exactly in the case this round creates: a club in the Conference League whose record still
+       holds last season's Champions League. */
+    sea.sched.push({week:f.week, home:f.home, away:f.away, euro:i, ecomp:E.comp||"ucl", cup:true, conf:false,
       neutral:!!f.neutral, title:(f.title||"Europe")});
     n++;
   });
@@ -594,11 +606,17 @@ function euroKoNight(sea,w){
 
 /* Europe's own tag and rule on the stake row, so a European night does not read "FA CUP". Returning null
    leaves the FA Cup's own values alone, which is every other cup-shaped game. */
-LEAGUE.cup.tagFor=function(g){ return (g&&g.euro!==undefined)?"EUROPE":null };
+/* round 146 Build 2: the words come from the fixture's own competition where it carries one, and from the
+   season in progress otherwise (a fixture written before this round has no stamp). "EUROPE" is kept as the last
+   fallback so a missing table cannot blank a badge. */
+const euroCompInfo=g=>{
+  const c=(g&&g.ecomp)||((typeof SEA!=="undefined"&&SEA&&SEA.euro)?SEA.euro.comp:null)||"ucl";
+  return (typeof EURO2_COMPS!=="undefined"&&EURO2_COMPS[c])||null };
+LEAGUE.cup.tagFor=function(g){ if(!g||g.euro===undefined)return null; const C=euroCompInfo(g); return C?C.tag:"EUROPE" };
 /* On a European night the draw button opens Europe's own tab (round 145's extraTab, key "euro"), not the FA Cup draw. */
 LEAGUE.cup.viewTabFor=function(g){ return (g&&g.euro!==undefined)?"stand:euro":null };
 /* "in the Europe" is not English: the result card says "in Europe" for a European tie. */
-LEAGUE.cup.inPhrase=function(g){ return (g&&g.euro!==undefined)?"in Europe":null };
+LEAGUE.cup.inPhrase=function(g){ if(!g||g.euro===undefined)return null; const C=euroCompInfo(g); return C?("in "+C.name):"in Europe" };
 /* Which European games the match engine may settle itself. The league phase is a table and a first leg
    settles nothing, so both may end level: the tie is decided on aggregate by euroKoNight, which is how the
    competition really works. The final is one match, so it keeps extra time and penalties and is decided on
@@ -608,7 +626,7 @@ LEAGUE.cup.knockFor=function(g){
   if(typeof g.euro!=="string")return false;          // league phase: a draw stands
   return g.euro.indexOf("ko:f:")===0;                 // the final only
 };
-LEAGUE.cup.viewLabelFor=function(g){ return (g&&g.euro!==undefined)?"See the European table":null };
+LEAGUE.cup.viewLabelFor=function(g){ if(!g||g.euro===undefined)return null; const C=euroCompInfo(g); return C?("See the "+C.short+" table"):"See the European table" };
 /* A continental club's country, for the line under its name on a next-game card: it has no English league
    record and no division. Returning null leaves league clubs to the normal record-and-division line. */
 LEAGUE.conf.labelFor=function(t){
@@ -694,7 +712,7 @@ function euroKoOpen(sea,w){
         if(!H||!A)return;
         const key="ko:"+R.k+":"+ti+":"+leg;
         if(sea.sched.some(g=>g.euro===key))return;
-        sea.sched.push({week:lw, home:H, away:A, euro:key, cup:true, conf:false,
+        sea.sched.push({week:lw, home:H, away:A, euro:key, ecomp:E.comp||"ucl", cup:true, conf:false,
           neutral:neutral, title:(R.name||"Europe")});
         n++;
       });
