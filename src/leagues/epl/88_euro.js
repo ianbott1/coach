@@ -74,9 +74,30 @@ const EURO_FIELD=[
   ["Sabah","AZE",1651,6.0]
 ];
 const EURO_NAMES=EURO_FIELD.map(c=>c[0]);
-const euroIs=t=>EURO_NAMES.indexOf(t)>=0;
-const euroStrength=t=>{ const c=EURO_FIELD.find(x=>x[0]===t); return c?c[2]:0 };
-const euroCoeff=t=>{ const c=EURO_FIELD.find(x=>x[0]===t); return c?c[3]:0 };
+/* round 146 Build 2: there are three competitions now, so a continental club may come from any of the three
+   pools. These three answers are about a CLUB and not about a competition ("is this one of the clubs this
+   engine does not model", "how strong is it"), so they search all the pools; only the DRAW cares which
+   competition it is building. UEL_FIELD and UECL_FIELD live in 89_euro2.js, which loads after this file, so
+   they are read inside the body rather than at definition. */
+const euroPools=()=>{ const F=[EURO_FIELD];
+  if(typeof UEL_FIELD!=="undefined")F.push(UEL_FIELD);
+  if(typeof UECL_FIELD!=="undefined")F.push(UECL_FIELD);
+  return F };
+const euroFind=t=>{ for(const F of euroPools()){ const c=F.find(x=>x[0]===t); if(c)return c } return null };
+const euroIs=t=>!!euroFind(t);
+const euroStrength=t=>{ const c=euroFind(t); return c?c[2]:0 };
+const euroCoeff=t=>{ const c=euroFind(t); return c?c[3]:0 };
+/* which pool a competition draws from, and the English clubs it starts with in season one, where there is no
+   last season to read. The real 2026-27 entrants, written down for the same reason the UCL five are. */
+/* sorted strongest first, because the draw slices a pool to fit the competition's size: unsorted, the clubs
+   it drops are arbitrary rather than the weakest. Measured by tools/measure/euro3.js, which found UEL_FIELD
+   out of coefficient order (Eintracht Frankfurt, Atalanta, Wolfsburg). Sorted here rather than in the literal
+   so the order holds however the field is edited later. */
+const euroPoolFor=c=>{
+  const F=(c==="uel"&&typeof UEL_FIELD!=="undefined")?UEL_FIELD:(c==="uecl"&&typeof UECL_FIELD!=="undefined")?UECL_FIELD:EURO_FIELD;
+  return F.slice().sort((a,b)=>(b[3]||0)-(a[3]||0)) };
+const EURO_FIRST={ucl:["Arsenal","Aston Villa","Liverpool","Manchester City","Manchester United"],
+  uel:["Chelsea","Newcastle United"], uecl:["Tottenham Hotspur"]};
 const euroNation=t=>{ const c=EURO_FIELD.find(x=>x[0]===t); return c?c[1]:null };
 
 /* A continental club's squad leans on its own country: about 55 of a hundred home-raised, the rest the spread a
@@ -137,8 +158,22 @@ const EURO_SIZE=36;
    watching it return the written-down five anyway.
    There is no stored final table to recover either, so one has to be banked while the finished season is still
    in SEA, which euroBank below does from LEAGUE.position. */
-function euroEnglish(u,sea){
+function euroEnglish(u,sea,comp){
   const pl=NAMES.filter(t=>DIVS[CONF[t]]&&DIVS[CONF[t]].tier===1);
+  const C=comp||"ucl";
+  /* round 146 Build 2: the Europa and Conference Leagues take their English clubs from the banked order, by
+     the rule in 89_euro2.js (top four the Champions League, fifth the Europa League, the cup winner too with
+     its place passing down, then the best club left to the Conference League). The Champions League keeps its
+     old path untouched, so a career that only ever sees it draws exactly what it drew before. */
+  if(C!=="ucl"){
+    const ord=(u&&u.euroOrder)||null;
+    if(Array.isArray(ord)&&typeof euro2Qualified==="function"){
+      const q=euro2Qualified(ord.filter(t=>pl.indexOf(t)>=0),(u&&u.euroCupWinner)||null);
+      const mine=Object.keys(q).filter(t=>q[t]===C);
+      if(mine.length)return mine }
+    const first=(EURO_FIRST[C]||[]).filter(t=>pl.indexOf(t)>=0);
+    if(first.length)return first;
+    return pl.slice().sort((a,b)=>(u.perceived[b]||0)-(u.perceived[a]||0)).slice(C==="uel"?5:6,C==="uel"?7:7) }
   const q=(u&&u.euroQual)||null;
   if(Array.isArray(q)){ const five=q.filter(t=>pl.indexOf(t)>=0).slice(0,5); if(five.length===5)return five }
   /* season one has no last season: the real 2026-27 English five, written down rather than derived, because
@@ -169,6 +204,11 @@ function euroBank(u,sea){
   if(pl.length<5||typeof LEAGUE.position!=="function")return 0;
   const ord=pl.slice().map(t=>[t,LEAGUE.position(t)||999]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
   u.euroQual=ord.slice(0,5);
+  /* round 146 Build 2: the Europa and Conference Leagues need more of the table than the top five, and they
+     need the FA Cup winner, whose place passes down if they already qualified through the league. Banked
+     beside euroQual rather than instead of it, so a career that reads only euroQual is unaffected. */
+  u.euroOrder=ord.slice();          // the WHOLE top flight: a cup winner placed 9th or lower must still be found
+  u.euroCupWinner=(sea.cup&&sea.cup.winner)||null;
   return u.euroQual.length;
 }
 
@@ -199,9 +239,15 @@ function euroPlan(){
   let at=0; EURO_KO.forEach(R=>{ const legs=[]; for(let j=0;j<R.legs;j++)legs.push(tail[at++]); ko.push({k:R.k,name:R.name,legs:legs}) });
   return {league:league,ko:ko};
 }
-function euroDraw(u,sea,seed){
+function euroDraw(u,sea,seed,comp){
   if(!u||!(u.engV>=EURO_V))return null;
-  const clubs=euroEnglish(u,sea).concat(EURO_NAMES);
+  /* round 146 Build 2: the field is this competition's English clubs plus enough of its own pool to reach
+     EURO_SIZE. The Champions League takes five English clubs and all 31 of EURO_FIELD, which is the 36 it
+     always was; the Europa and Conference Leagues take one or two English clubs and the strongest 34 or 35
+     of their own pool, so the competition is the same size whoever qualified. */
+  const CMP=comp||"ucl";
+  const eng0=euroEnglish(u,sea,CMP), pool=euroPoolFor(CMP).map(c=>c[0]);
+  const clubs=eng0.concat(pool.filter(t=>eng0.indexOf(t)<0).slice(0,EURO_SIZE-eng0.length));
   if(clubs.length!==EURO_SIZE)return null;
   const rng=new RNG(euroSeed(u,(((+seed||0)*31)^0x3a70)>>>0));   // the career's own dice, not the year's
   const plan=euroPlan(); if(!plan)return null; const nights=plan.league;
@@ -291,11 +337,53 @@ function euroSeed(u,salt){
   const c=(typeof S!=="undefined"&&S&&S.seasonSeed)?(S.seasonSeed>>>0):0;
   return ((((u&&u.year)||2026)*7919)^(c*2654435761)^salt)>>>0;
 }
+/* round 146 Build 2: the competition the USER's club is in this season, or null for no European football.
+   A career is in at most one, which is why sea.euro stays a single record and only its identity changes. */
+function euroCompFor(u,sea){
+  const my=sea&&sea.userTeam;
+  if(!my)return "ucl";
+  const pl=NAMES.filter(t=>DIVS[CONF[t]]&&DIVS[CONF[t]].tier===1);
+  const ord=(u&&u.euroOrder)||null;
+  if(Array.isArray(ord)&&ord.length&&typeof euro2Qualified==="function"){
+    const q=euro2Qualified(ord.filter(t=>pl.indexOf(t)>=0),(u&&u.euroCupWinner)||null);
+    if(q[my]==="uel"||q[my]==="uecl")return q[my];
+    return "ucl" }
+  for(const C of ["uel","uecl"])if((EURO_FIRST[C]||[]).indexOf(my)>=0)return C;
+  return "ucl" }
+
+/* round 146 Build 2: the competition is drawn before the user's club is known, so this is where it is put
+   right. Called every week and does its work once: while the competition has no results, no seeding and no
+   knockout rounds in it, a career whose league place earned the Europa or Conference League has its field
+   redrawn in place. A competition that has been PLAYED is never redrawn, so a save mid-season is safe, and the
+   Champions League default means a club in nothing keeps exactly what Build 1 gave it. */
+function euroRecomp(u,sea){
+  const E=sea&&sea.euro; if(!E)return 0;
+  if(E.recomp)return 0;
+  if(!sea.userTeam)return 0;
+  if((E.res&&E.res.length)||E.seed||(E.ko&&Object.keys(E.ko).length))return 0;
+  const want=euroCompFor(u,sea);
+  if(!want||want===E.comp){ E.recomp=1; return 0 }
+  const draw=euroDraw(u,sea,(sea.year||2026),want);
+  if(!draw||!draw.games||!draw.games.length)return 0;
+  E.comp=want; E.clubs=draw.clubs||null; E.english=euroEnglish(u,sea,want);
+  E.fix=draw.games; E.nights=draw.nights; E.done={}; E.ko={}; E.seed=null; E.champion=null;
+  E.recomp=1;
+  euroEnrol(sea);
+  return 1 }
+
 function euroStart(u,sea,seed){
   if(!u||!(u.engV>=EURO_V)||!sea)return null;
-  const eng=euroEnglish(u,sea), draw=euroDraw(u,sea,(+seed||0));
+  /* round 146 Build 2: which competition is this career in? The banked order decides it, by 89_euro2.js's
+     rule; with no banked order (season one) the written-down entrants do, and a club in none of them gets no
+     European football, which is correct. */
+  /* The user's club is NOT known here: 80_season.js:58 sets sea.userTeam to null AFTER line 57 calls
+     LEAGUE.post.init, and the caller fills it in later. So this draws the Champions League, exactly as Build 1
+     did, and euroRecomp below redraws it for the Europa or Conference League on the first week, while the
+     competition still has no results in it. */
+  const comp=euroCompFor(u,sea);
+  const eng=euroEnglish(u,sea,comp), draw=euroDraw(u,sea,(+seed||0),comp);
   if(!draw||!draw.games||!draw.games.length)return null;
-  sea.euro={ v:EURO_V, rng:new RNG(euroSeed(u,0xe0a0)),
+  sea.euro={ v:EURO_V, comp:comp, clubs:draw.clubs||null, rng:new RNG(euroSeed(u,0xe0a0)),
     /* a stream of its own for the ties that are PLAYED, so a watched tie takes no numbers from the league's
        dice and still replays the same way on a reload */
     lrng:new RNG(euroSeed(u,0x117e)), english:eng,
@@ -643,6 +731,8 @@ LEAGUE.afterWeek=function(sea,w){ if(_euroAfter)_euroAfter.call(this,sea,w);
   /* enrolment repeats every week ON PURPOSE: it is idempotent (Talent.enrol refuses a club it knows, and a seat
      is only written where none exists), and the season's stores are not all built when post.init runs, so the
      weekly call is what guarantees a seat in each of them whatever the construction order. */
+  /* BEFORE enrolment and before any tie is opened: the field may still change this week. */
+  try{ euroRecomp(U,sea) }catch(e){ if(sea&&sea.euro)sea.euro.err=(sea.euro.err||0)+1 }
   try{ euroEnrol(sea) }catch(e){ if(sea&&sea.euro)sea.euro.err=(sea.euro.err||0)+1 }
   try{ euroOpen(sea,w) }catch(e){ if(sea&&sea.euro)sea.euro.err=(sea.euro.err||0)+1 }
   try{ euroNight(sea,w)||euroKoNight(sea,w) }catch(e){ if(sea&&sea.euro)sea.euro.err=(sea.euro.err||0)+1 }
@@ -668,7 +758,9 @@ function euroFate(sea,t){
       return (K.winners||[]).indexOf(t)>=0?null:"Out in the "+EURO_KO[i].name;
   }
   /* in the league phase but not in the knockout at all */
-  const T=(E.english||[]).concat(EURO_NAMES);
+  /* round 146 Build 2: the competition's OWN 36, not the Champions League pool. Read from EURO_NAMES this
+     would seat the wrong clubs in a Europa or Conference season, which is the empty box score again. */
+  const T=(E.clubs&&E.clubs.length)?E.clubs.slice():(E.english||[]).concat(EURO_NAMES);
   return T.indexOf(t)>=0?"Out in the league phase":null;
 }
 const _euroTrophy=LEAGUE.trophyNow;
