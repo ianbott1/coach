@@ -1649,12 +1649,23 @@ unreachable from any live build, so nothing a tester is playing moved.
 
     `injury-games` passes on the released build with all 85 badge checks and fails 23 of them here, every one in
     hockey, of the shape badge "OUT season" against a roster screen reading "out 67 games" where the man really
-    missed 67. It is not my work: it is **`dbe273a` at 08:17, "The injury badge says the season is over where the
-    report does"**, from round 143's earlier piece, the one `e61fdbc` parked as "built, not gated, with what is
-    unverified written down". The badge and the roster screen now disagree, and this file's own trap list already
-    says those two screens do not show the same thing. I had it in my own report as pre-existing purely because
-    the count matched what the other session measured, which is the trap: the counts match because both branches
-    carry that same parked commit, not because the published build has the fault.
+    missed 67. The cause is **`dbe273a` at 08:17, "The injury badge says the season is over where the report
+    does"**, from round 143's earlier piece, bisected by the other session: `dbe273a^` MATCH, `dbe273a` MISMATCH
+    23. Not my work, and in both branches but not in main.
+    **Whether this is a fault in the product or a stale expectation in the test is NOT settled, and I reported it
+    to Ian as a regression before it was.** The case for a stale test, which is the other session's and is
+    probably right: hockey's season is 194 steps and these men are out 226 or 97 steps with 108 or 88 left, so
+    they cannot return, which makes "out 46 games" and "out for the season" both true of the same man, differing
+    in form and not in fact; and `dbe273a` set out to change exactly that form. They watched one man to the end,
+    Calgary's Cam Lowe, badge at step 86 and still out when the season ended at step 222.
+    What supports them from my own run: in all 22 of the 23 failing lines that parse, the roster screen's figure
+    EQUALS the games the man really missed, 0 disagreements. So the screen never lies here and the dispute is
+    only over the badge's wording.
+    What is still open: their evidence for the badge is **one man of the twenty-three**. The question that
+    decides it for the rest is whether any of the other 22 came back, and `tools/measure/injback.js` in their
+    branch can answer it for the whole set. Until it has, the honest statement is that the cause is known and the
+    verdict is not. My own first answer was worse than theirs, since I had called it pre-existing purely because
+    my count of 23 matched theirs, when the counts match because both branches carry the commit.
   - **The DIST hole, which made one of my own conclusions worthless.** `sc-pb.js:10` and `longrun.js` hardcode
     `__dirname/../dist`, so the `DIST=` I put in front of them did nothing and every "main" run of those two read
     this branch's own page. 211 of the 242 test files are like that; only 97 read `process.env.DIST`. Re-measured
