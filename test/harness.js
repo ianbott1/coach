@@ -35,7 +35,7 @@ function load(opts) {
      __nodes, the way golden.js's own loader does it. Default is unchanged, so no existing test moves. */
   const kept = {};
   const byId = id => { const k = String(id); return kept[k] || (kept[k] = node()) };
-  global.__nodes = kept;
+  if (opts.keepNodes) global.__nodes = kept;   // only under the opt-in, so the default really is unchanged
   global.document = {
     getElementById: opts.keepNodes ? byId : node,
     querySelector: opts.keepNodes ? byId : node,

@@ -6441,3 +6441,52 @@ monotonic and does not saturate: gap 0 40.8% W with hfa, gap 400 64.6%, gap 700 
 earlier N=40 version of the same sweep was non-monotonic, and I nearly built a design on it; the N=40 claim that
 the FA Cup produces absurd giant-killings did not survive N=500 and is withdrawn.
 
+### Round 146, later: the harness could not read a screen, and four things the player could see were wrong
+
+The one tool fix that mattered. `test/harness.js`'s `getElementById` returned a FRESH throwaway node on every
+call, so everything `render()` wrote into `#app` was dropped and a probe read the empty string. That is not a
+failing screen, it is no screen at all, and it is why I twice reported that the player could not reach the
+European tie on a build where the tie was on screen. `load({keepNodes:true})` keeps nodes by id and exposes
+`__nodes`, the way `golden.js`'s own loader does; opt-in, so no existing test moves. Two further probe errors
+of my own in the same hour: `view='home'` is not one of this app's views (they are poll, scores, stand, team),
+so the render fell through and read nothing; and the probe read the screen AFTER advancing, where the card
+always belongs to the next step, when Europe's card is drawn BEFORE the week is played.
+
+Four faults on the player's own screens, each found by reading one and each re-read after the fix:
+- `Bayern Munich  0-0-0 . undefined`. The line under an opponent's name was `recStr(opp)` plus
+  `LEAGUE.conf.names[CONF[opp]]`, and a club outside this league is in neither store. Tenth instance this
+  round of a club outside NAMES reaching a store keyed by NAMES, and the first that printed the word
+  undefined where anyone could see it. `oppLine(t)` now shows what such a club does have, its country.
+- three of Europe's fifteen countries are not in core's `NAT_NAME` (TUR, UKR, AZE), so four clubs showed a
+  bare code. Named in the soccer layer, NOT in `NAT_NAME`, because that map also names players'
+  nationalities in all seven games.
+- `Arsenal beat Bayern Munich 3-1 in the Europe.` `96_moments.js` appended `" in the "+g.title`. A
+  competition can now give the phrase (`LEAGUE.cup.inPhrase`); Europe's is "in Europe".
+- "See the draw" on a European night opened the FA Cup draw. It now opens Europe's own tab (round 145's
+  `extraTab`, key "euro") and says "See the European table". Three copies of that button, each with a
+  different game in scope; the first attempt asserted two and refused to write, which is why it took two.
+
+**The reload question, which this engine's architecture makes the sharp one.** The season in progress is NOT
+saved: `99_app.js:757` does `SEA=new Season(U,S.seasonSeed)` and replays every step from the career, feeding
+the user's recorded in-match answers back in. So a reload is a deterministic replay, and round 146 swaps
+`this.rng` for `this.euro.lrng` inside `_week`. `tools/measure/euro-reload.js` replays and compares the
+league phase, the user's own scores and the knockout: MATCH on four careers (seeds 5, 11, 23, 41), 73 steps
+and 14 ties each, nothing moved. Its first pass read SEED and passed a hard-coded 1, so three runs were one
+career three times; the figures are from after that was fixed.
+
+**Europe's words, verified on screen** across Arsenal seed 11, Manchester City 5 and 11, Liverpool 5: the
+EUROPE tag on 20 to 34 cards each, the league-phase line 16 times each, a knockout leg 4 to 16 times, and
+the final at Manchester City seed 5, the only one of the four to reach one. Reading them is what found the
+wording faults: the final said the neutral ground twice, the legs had no article ("First leg of play-off"),
+the leg rule opened with "Two legs." right after a stake line saying it is half a tie, and the fallback
+round name "the knockout" read "the the knockout" once the article was added.
+
+**The gate.** Four core files touched this round (`20_engine.js`, `80_season.js`, `99_app.js`,
+`96_moments.js`); all six non-soccer fast goldens MATCH. Worth recording why that took three attempts: the
+first run compared pages in `dist/` that were still pre-change builds, because only `build.py epl` had been
+run after editing core, so every MATCH was trivially true. Rebuild the sport you are proving before you
+believe its golden.
+
+**A clock warning for whoever reads this next.** I spent most of this session writing invented times into my
+own notes, hours ahead of the real clock, and nearly cut the night's work short because of it. `date` is free.
+Run it.
