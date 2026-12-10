@@ -620,7 +620,7 @@ LEAGUE.historyExtras=function(sea,off,my){
     cup:(sea&&sea.cup)?{winner:sea.cup.winner, finalist:sea.cup.finalist, mine:cupFate(sea,my)}:null,
     /* Europe, and ONLY when the career has it: the key is omitted entirely otherwise, because an added
        `euro:null` would move the golden `history` hash for every career already in progress. */
-    ...((sea&&sea.euro)?{euro:{champion:sea.euro.champion,
+    ...((sea&&sea.euro)?{euro:{champion:sea.euro.champion, comp:sea.euro.comp||"ucl",
       runnerUp:(()=>{ const F=(sea.euro.ko&&sea.euro.ko.f&&sea.euro.ko.f.ties||[])[0];
         return F?(F.winner===F.a?F.b:F.a):null })(),
       mine:(typeof euroFate==="function")?euroFate(sea,my):null}}:{})};

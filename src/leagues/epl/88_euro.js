@@ -19,6 +19,10 @@ const EURO_V=46;
 const EURO_NAME="Europe";   // the competition's own name on its own tab
 /* the competition's short name for a fixture's title, falling back to the old word so nothing can blank it */
 const euroTitleFor=c=>{ const C=(typeof EURO2_COMPS!=="undefined")?EURO2_COMPS[c||"ucl"]:null; return (C&&C.short)||"Europe" };
+/* the competition the season in progress is in, for the surfaces that are about THIS season (the tab, its
+   heading, the champions box). A history line must NOT use this: it would label a past season with the
+   competition the club is in now, which is the whole reason a fixture carries its own ecomp. */
+const euroNameNow=()=>{ const E=(typeof SEA!=="undefined"&&SEA)?SEA.euro:null; return euroTitleFor(E&&E.comp) };
 /* "3rd", not "3th": no ordinal helper exists anywhere in the game, so this file carries its own. */
 const euroOrd=n=>(n%100>=11&&n%100<=13)?"th":(n%10===1?"st":n%10===2?"nd":n%10===3?"rd":"th");
 /* set only while a continental squad is being drawn; 21_natmix's mixAt honours it and nothing else reads it */
@@ -833,15 +837,18 @@ LEAGUE.trophyNow=function(sea,t){
      own night, because by step 44 cup.winner is not yet set. */
   const cup=_euroTrophy?_euroTrophy(sea,t):null;
   if(cup)return cup;
-  if(sea&&sea.euro&&sea.euro.champion===t)return {key:"euro",line:EURO_NAME+" champions"};
+  if(sea&&sea.euro&&sea.euro.champion===t)return {key:"euro",line:euroTitleFor(sea.euro.comp)+" champions"};
   return null;
 };
 const _euroCard=LEAGUE.cardLine;
 LEAGUE.cardLine=function(h,team){
   const e=h&&h.league&&h.league.euro;
   /* a European win outranks an FA Cup line on the card; anything less leaves the cup's own line alone */
-  if(e&&e.mine==="Winners")return (EURO_NAME+" CHAMPIONS").toUpperCase();
-  if(e&&e.mine==="Runners-up"&&!(h.league.cup&&h.league.cup.mine==="Winners"))return EURO_NAME+" finalists";
+  /* the entry's OWN competition, not the one the club is in now; an entry written before this round has none
+     and falls back to the old word. */
+  const en=euroTitleFor(e&&e.comp);
+  if(e&&e.mine==="Winners")return (en+" CHAMPIONS").toUpperCase();
+  if(e&&e.mine==="Runners-up"&&!(h.league.cup&&h.league.cup.mine==="Winners"))return en+" finalists";
   return _euroCard?_euroCard(h,team):null;
 };
 
@@ -876,7 +883,7 @@ function euroView(){
   const T=euroTable(SEA), my=S.myTeam, mine=T.findIndex(r=>r.team===my);
   const played=E.res.length, left=E.fix.length-played;
   const koPlayed=Object.keys(E.ko||{}).length;
-  let h=`<div class="dateline"><h2>${esc(EURO_NAME)}</h2><span>${E.champion?"won by "+esc(E.champion)
+  let h=`<div class="dateline"><h2>${esc(euroNameNow())}</h2><span>${E.champion?"won by "+esc(E.champion)
     :koPlayed?"the knockout":played+" of "+E.fix.length+" played"}</span></div>`;
   /* where the user's own club stands, said in words, since that is the question they open this tab to ask */
   if(mine>=0){ const r=T[mine], need=euroZone(mine);
@@ -892,7 +899,7 @@ function euroView(){
     const F=(E.ko.f&&E.ko.f.ties||[])[0], L=F?F.legs[0]:null, other=F?(F.winner===F.a?F.b:F.a):null;
     /* the WINNER's goals first, whichever end they played: printing hp-ap flatly read "Inter beat Bayern 0-1" */
     const cw=L?(L.home===E.champion?L.hp:L.ap):0, cl=L?(L.home===E.champion?L.ap:L.hp):0;
-    h+=`<div class="cbox"><div class="chead">${esc(EURO_NAME)} champions</div>`
+    h+=`<div class="cbox"><div class="chead">${esc(euroNameNow())} champions</div>`
       +`<div class="srow mine"><span class="steam"><b>${NAMES.indexOf(E.champion)>=0?TL(E.champion):esc(E.champion)}</b>`
       +(L?` beat ${NAMES.indexOf(other)>=0?TL(other):esc(other)} ${cw}-${cl}`
           +(F.pens?" on penalties":"")+" in the final":"")+`</span></div></div>`;

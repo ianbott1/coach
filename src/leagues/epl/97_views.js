@@ -127,7 +127,9 @@ LEAGUE.ui={
   /* round 145: Europe gets a tab of its own on the Table screen. The hook keeps core free of soccer-specific
      code and keeps this out of nextUpHTML, which the rivalries work owns. `on` hides the tab in a career with
      no European football, so an older save shows exactly what it showed before. */
-  extraTab:{ key:"euro", label:"Europe",
+  /* round 146 Build 2: a getter, so the tab names the competition the career is actually in at render time.
+     Seen on a phone shot: the tab and its heading both said EUROPE in a Conference League career. */
+  extraTab:{ key:"euro", get label(){ return (typeof euroNameNow==="function")?euroNameNow():"Europe" },
     on:()=>!!(typeof SEA!=="undefined"&&SEA&&SEA.euro),
     html:()=>euroView() },                     // round 137: Table is soccer's word; core says Standings
   rankingView:eplRankingView,
