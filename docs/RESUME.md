@@ -131,10 +131,17 @@ Pre-existing failures, NOT round 145's (measured on a round144 base build with n
 - **A TRAP, and the best thing this round found.** Two runs that make a DIFFERENT NUMBER OF CHECKS are not the
   same walk, so neither can confirm nor refute the other, and the MATCH/MISMATCH line hides that completely.
   103461 against 106791 is what exposed this; read the check count before the verdict.
-- **And the pages at the repo root are NOT main.** `git merge-base --is-ancestor d0645e1 origin/main` says no:
-  the published pages were built at a commit that is not in main's history. So "it fails on the published build"
-  is NOT evidence about main, and that was my original, worthless reason for calling sc-pb pre-existing. Build
-  `origin/main` from a clean `git archive` instead.
+- **BUILD_ID IS NOT A GIT HASH.** `build.py:55` sets it to `sha1(head+js+tail)[:7]`, a fingerprint of the page's
+  own content. I saw seven hex characters in the published page, took it for a commit, and "verified" it with
+  `git merge-base --is-ancestor d0645e1 origin/main 2>/dev/null && echo yes || echo no`, which printed **no**.
+  That no was exit code 128, the object does not exist, with the fatal swallowed by 2>/dev/null. An error read as
+  a negative answer, which is this round's recurring fault in its purest form.
+  Used properly it is a better tool than a commit id: the repo-root page stamps **d0645e1** and MY OWN BUILD OF
+  origin/main stamps **d0645e1**, so the published pages ARE main, byte for byte by content. (round143-rivals
+  6ef1d2a, round144 a99b6f4, cups 119d63c.) So "it fails on the published build" WAS evidence about main after
+  all, and my retraction of it was the mistake, not the claim.
+- Never put backticks inside a double-quoted `git commit -m`: the shell runs them. One commit message here lost a
+  line that way and printed a git fatal into the terminal instead. Use a quoted heredoc.
 - Both identical three ways: on cups at engine 46, on cups forced to engine 45, and on the round144 base. Forcing
   engine 45 alone does NOT clear my code, since attrRecentre26 is not engine-gated; the base build is what settles
   it. Soccer's keeper was the one to suspect, because the fix deliberately moves soccer's attributes on engine 46.
