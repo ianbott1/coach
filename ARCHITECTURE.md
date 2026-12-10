@@ -1674,7 +1674,15 @@ unreachable from any live build, so nothing a tester is playing moved.
     object, `CONF[o]===CONF[team]`, so I checked it. It is safe, and the reason is worth writing down: that line
     is a COMPARISON, not a dereference, so an unknown club gives `undefined` and simply compares false rather
     than throwing; and the loop skips `g.cup` fixtures outright.
-    **But the correctness of soccer's display depends on a European tie carrying `g.cup`.** `rivDivPlays` asks
+    **MEASURED CLEAN on their branch, and the probe is kept for the merge.** They did not answer from memory of
+    having written the `cup:true`, which is the kind of thing one is sure about and wrong; `euro-cupflag.js`
+    (`bcd80fe`) counts euro fixtures missing the flag AND runs this round's predicate directly over every club
+    and fixture, so the answer does not depend on either of us reading the other's file correctly. Over 12
+    careers: **137 European fixtures, 0 without `cup`, 0 non-cup fixtures across divisions.** It is also
+    load-bearing for them rather than incidental, since the fixture needs a cup's semantics precisely so it takes
+    no league record, and the first symptom of losing the flag would be `_resolve` incrementing `rec` on a
+    continental club rather than anything of mine. Re-run that probe on the merged build.
+    **The dependency, for the record: soccer's display depends on a European tie carrying `g.cup`.** `rivDivPlays` asks
     whether a club meets anyone outside its division; it answers false for every soccer club today, which is the
     only reason soccer marks its named derbies and not all 19 division rivals. If round 146 puts a continental
     opponent into `SEA.sched` as a fixture WITHOUT `g.cup` set, that flips to true and every soccer club starts

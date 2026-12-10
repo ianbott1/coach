@@ -330,6 +330,19 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   was `active()` throwing on a club outside `NAMES`, swallowed by `catch(er){}` in `soccer/72_highlights.js`.
   What found it was patching the built page to print what it swallows. Before believing a blank field is a
   formatting fault, check whether anything on its path is inside an empty catch.
+- **A club outside `NAMES` reaching a `NAMES`-keyed store is only dangerous where the site DEREFERENCES it, not
+  where it compares.** Round 146 hit ten of these (`Season._resolve` on `rec[loser][1]++`, `LEAGUE.recText`,
+  `pplStep` on `P.run[club].n`, `cupTier` on `DIVS[CONF[t]].tier`, `cupTitle` on `CUP_ROUNDS[undefined].name`,
+  and the last two crashed a whole render through `myTeamView` and `advLabel`); **all ten were dereferences.**
+  `95_rivalry.js:32` is the same shape and is safe, because `CONF[o]===CONF[team]` is a COMPARISON: an unknown
+  club yields `undefined`, which compares false and throws nothing. So the test to apply to a flagged site is
+  whether the unknown key is read THROUGH (indexed again, called, or a property taken off it) or merely compared
+  or stored; a blanket warning sends you chasing safe lines. Where it compares, the remaining question is not a
+  crash but whether `undefined` silently changes an answer: `rivDivPlays` asks whether a club ever meets anyone
+  outside its division, so a non-cup fixture against a club with no `CONF` entry would flip it true and relabel
+  every soccer league fixture. Measured on round 146's branch over 12 careers: 137 European fixtures, 0 without
+  `cup`, 0 non-cup fixtures across divisions, so it holds; `tools/measure/euro-cupflag.js` re-answers it and is
+  worth running on the merged build, which is where it matters.
 - **211 of the 242 test files hardcode `__dirname/../dist`, so `DIST=` silently does nothing for most of them.**
   Only 97 read `process.env.DIST` at all. The note above about the round 136 sweep is true of the BROWSER tests
   and was read by me as true of all of them, which is how round 143 produced a worthless measurement: I ran
