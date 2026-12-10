@@ -55,7 +55,12 @@ for(const [page,lg] of PAGES){
     if((pl.pct.length||sgn)&&lines.length<7)lines.push(`${lg} ${card} against ${(pl.pct.join(' and ')||sgn[0])}`);
     /* the chart's start, drawn off the same kept figure, must be the card's number too */
     const st=A.flash&&A.flash.step, W=st!=null&&A.SEA.weeks?A.SEA.weeks[st]:null;
-    const gm=W&&W.games?W.games.find(x=>(x.home===A.S.myTeam||x.away===A.S.myTeam)&&(x.drives||[]).length):null;
+    /* round 146: soccer plays TWO games at one step (a league match and a midweek tie), and this find took the
+       first of them whichever the screen was showing, so the card and the chart could describe different games.
+       CLAUDE.md records this trap and its fix: pick by !!g.cup===!!flash.cup. Before this round soccer's weeks
+       held one game apiece in the stretch this test walks, so the bug was real and unreachable. */
+    const fc=!!(A.flash&&A.flash.cup);
+    const gm=W&&W.games?W.games.find(x=>(x.home===A.S.myTeam||x.away===A.S.myTeam)&&(x.drives||[]).length&&!!x.cup===fc):null;
     if(gm){ const cp=chartPct(A.gpWinChart(gm,st));
       if(cp!=null){ const home=gm.home===A.S.myTeam, want=home?card:100-card;
         ok('chart', Math.abs(cp-want)<=1, `${lg} game ${g}: the card says ${card}% for ${A.S.myTeam}, the chart starts at ${cp}% ${gm.home} (wanted ${want})`) } }

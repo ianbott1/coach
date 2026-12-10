@@ -62,16 +62,45 @@ badly costs 8 to 18 points of win rate in soccer and football, and nothing measu
 is a direct measurement of how much in-match decisions are worth, which is the design aim ("only excellent
 in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pairs a sport, USERHOME=0/1.
 
-## Running (03:28, real clock)
-**CLASSIFYING the tier's unlisted failures: five node tests on BOTH builds, before and after Build 1.**
-  script  /private/tmp/claude-501/s/085514742691/scratchpad/classify.sh
-  logs    /private/tmp/claude-501/s/085514742691/scratchpad/cls/<before|after>-<test>.log
-  summary /private/tmp/claude-501/s/085514742691/scratchpad/cls/summary.txt (BEFORE_DONE then AFTER_DONE)
-  before build: 6077688 (what origin/cups was before tonight), built fresh into
-    /private/tmp/claude-501/s/085514742691/scratchpad/before146/dist, all seven pages, soccer a9a50c9
-  NOTE on the cap: five node tests ran at once, not four. My `jobs -r` gate checks AFTER backgrounding, so it
-  only blocks from the fifth onward. Five workers is inside Ian's eight-process cap and one over the standard
-  four. Left to finish rather than killing and repeating a 722s test; the browser batch after it keeps to two.
+## Running (04:26): nothing. The six-sport gate is DONE and clean.
+All six other games MATCH on fast AND full goldens on the fixed build, with the SAME hashes as before the fix:
+  fast  cf985711c906f4c0  b4b50ceeb58262c1  1a5003049e3726aa  e594ebcb7893f38d  a85898c297b72116  5488da25f7087d21
+  full  63a302430e9a0a79  6c8e8a5f6beda828  5a5eab33bfcc6fac  8d892f612b08cf06  dd02bfaca5903f1c  e54121b1fc54bc93
+So the core change to boxLines is a PROVED no-op for the other six, not an argued one.
+
+## Where Build 1 stands at 04:00
+FIXED and committed at 38725f8: the European box score had nobody in it. boxLines built its pool from NAMES,
+the league's own clubs, so a continental club was never scanned. boxscore.js now MATCHes all 3288 checks.
+The test under-reported it: it named three games and all TEN were affected, the other seven passing only
+because a scorer's name shows up elsewhere in the loose substring check.
+
+STILL FAILING, all three soccer, each one its own fault and none of them explained yet:
+  one-number.js  1 of 112: "epl game 5: the card says 46% for Arsenal, the chart starts at 49% Brighton
+                 (wanted 54)". The card and the chart disagree by five points.
+  sc-ledger.js   8 of 24822, NOT EXPLAINED, and I stopped rather than guess further. What is known: it is
+                 ONE man, Tiago Martins, in three games (Brighton v Manchester City step 28, Nottingham Forest
+                 v Manchester City step 31, Manchester City v Chelsea step 32), credited "live 0 goals 1 shots"
+                 against a box of "0 goals 0 shots" in two and "1 goals 1 shots" in the third.
+                 RULED OUT BY MEASUREMENT, so nobody repeats these:
+                   - European rows lacking the cup bit, which would make a league box read the European row
+                     (the round-82 fault). European rows carry the cup bit SET with opponent index -1, league
+                     rows carry it CLEAR with the real index, so boxLines can tell them apart.
+                   - two men of one name in a squad (CLAUDE.md's roster-slot trap). None of the four clubs
+                     involved has a duplicate full name or a duplicate surname.
+                   - a cross-club surname clash between City's Tiago Martins and Chelsea's Diogo Martins. The
+                     test builds its live map PER TEAM (T[tm]), so the two cannot collide, and the app's own
+                     panel is per side too, so no user would see merged stats.
+                 WHERE I WOULD START NEXT: the test matches a man by NAME (BL[sd].find(x=>x.n===o.n)) and keys
+                 the panel by its own nm field. Print that one man's game-log rows and the panel's row for the
+                 three games side by side. One man failing repeatedly is a property of the man, not the fixture.
+  months.js      1, and EXPLAINED: "months done after 14 weeks: Aug, Sep". Soccer plays TWO advances on a cup
+                 week, so a walk counted in ADVANCES now covers fewer calendar weeks. Measured on the same
+                 34 advances: the pre-round build reached step 32, this one reaches step 25. CLAUDE.md already
+                 records this shape ("any window arithmetic done in steps is wrong for soccer alone"). This is
+                 a test expectation and whose round updates it is Ian's call, like injury-games.
+SOCCER'S GOLDENS ARE NOT RE-RECORDED and will MISMATCH. That is deliberate: re-record once, LAST, after the
+remaining failures are settled or explicitly deferred, never in the middle of a piece. Three attempts were
+wasted tonight by re-recording too early.
 
 ## The tier's result, read at 03:24
 175 ok, 13 FAIL. Five of the thirteen are the known list, and fb-header PASSED this time at 211s after timing
