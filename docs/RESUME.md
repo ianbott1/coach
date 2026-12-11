@@ -1,9 +1,40 @@
-# OVERNIGHT PLAN, REWRITTEN 22:12 on 10 December 2026 after Ian said the last one was tinkering again.
-He is right. I scoped tonight as a display-and-navigation bug batch because engine 46 is live and testers hold
-46 careers. That was wrong: **the engine gate exists so ambitious features CAN ship.** New behaviour is gated
-on `ENGINE_NOW=47`, a season in progress plays on its own engine, and a career adopts 47 at its next summer
-(`99_app.js:1503`). That is how every feature has shipped. So tonight is THREE headline builds, each one a
-thing all three reviewers asked for, with the small high-value fixes folded in rather than made the work.
+# RESUME
+
+## Running
+The fast tier on the FINAL round 147 build, started 10:28 on 11 December.
+Log: /private/tmp/claude-501/s/085514742691/scratchpad/tier147f.log
+Nothing else may run beside it, and nothing may be written to dist/ while it runs.
+Known failures to expect (all five fail on the published build too): longrun, polish, fb-full, boxscores,
+injury-games. Anything else is new and gets investigated before Ian merges.
+
+## Done, 11 December (the release prep)
+- Release procedure steps 1,2,4,5,6,7,8,9 are done on the final build. Step 3 is the tier now running.
+- The phone shots sent me to the hub's markup and found the Europe row wrong three ways. Fixed, 20 distinct
+  rows over a season, 0 artefacts.
+- regressions.js on the root build fails 5 of 11183. The published build, extracted from origin/main and run
+  through the same test, fails the SAME 5 of 11183. Running it on both builds is what made it readable, and it
+  caught a regression of mine: BUILD 4's seeded staff offers made the untouched college plan card say "your
+  change". Fixed and measured both ways in both college games, 6 checks, 0 failed.
+- Instinct's pro-basketball payroll case REPRODUCES on the published build: "a payroll of 224.3 past 221.686".
+  It is real, it is live, and regressions.js is the reproduction. Not fixed; it wants its own piece of work.
+- All 28 phone shots read. Goldens: soccer, cfb and ncaab re-recorded fast and full. 0 stale over 10 fields.
+- Root pages are the tested build byte for byte, version.json matches all seven BUILD_IDs, stamps MATCH,
+  confirm-taps MATCH 195.
+- 21 commits on round147. Nothing pushed. main is still at origin/main.
+
+## Next action
+1. When the tier finishes, read its failures against the five known ones. Anything else is new.
+2. If the tier is clean, the release is ready for Ian. He merges: git checkout main && git merge --ff-only
+   round147 && git push origin main. Never me.
+3. Then the next build. The triage's top item, named by all three reviewers, is STAGE THE MOMENTS: the engine
+   stages one (baseball's grand slam) and Muse wants three a game, every game. The hook is HL_SPORT.clips
+   (97_highlights.js:57), which picks clips per stretch; what is missing is a per-game moment budget ranked by
+   leverage. Gate it on engine 48.
+4. Two notes for the triage, both pre-existing, neither a blocker: the live screen states the score in two
+   opposite orders (the rink bug draws home-first, 97_highlights.js:325; the run-of-play row draws away-first,
+   hockey/75_screens.js:364), and college basketball's floating "YOUR 4 OPTIONS" pill sits over the
+   league-average sentence at 390px.
+
 
 ## The three builds, with their timestamps
 **BUILD 1, 22:12 to 01:15. Soccer's cups become a story you can find and follow.**
