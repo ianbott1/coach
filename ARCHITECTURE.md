@@ -6398,6 +6398,65 @@ seasons, 2 pro and 4 college careers): see CHANGELOG-review/integrity.md.
 - Soccer: the Premier League is a little too predictable (rank corr ~0.9).
 - Pro hockey: year-to-year correlation of records 0.40 (NHL ~0.5).
 
+## Round 149: the season remembers, thread one (branch `round149`)
+
+Two full-season reviews on 11 December 2026, written independently, reached the same sentence from opposite
+directions: the engine remembers numbers, it does not yet remember the season. Bich: the promise made in Week 3 is
+never mentioned again. Muse: "the promise disappears at the contract screen".
+
+The root cause was one grep, and it is worth keeping because nothing about the code's shape suggested it:
+
+    grep -rn 'promised|' src/     ->  ONE hit, and the hit is the write
+
+`P.asked["promised|"+p.n]=1` was written in exactly one place and **read nowhere in the codebase**. Three separate
+failures sat on top of each other:
+  - no reader at all, so the flag could never reach any screen;
+  - it could not survive a reload. `sea.ppl` is non-enumerable (`93_morale.js:59` says it is rebuilt by the
+    replay), and the measurement agrees: a 977KB save text contains no `promised|`, no `asked`, no `ppl`;
+  - it was keyed by NAME, which this file's own trap list warns against, because a club can carry two namesakes.
+So the game said "He'll remember if the call never comes" and had nothing that could remember anything.
+
+**Where the receipt belongs was already in the codebase.** `pplInit` builds `prom:{}` fresh every season, but one
+line below it reads `P.cap[t]=u.caps[t]` from the SAVED career. That is exactly why the testers found captains
+carrying over while promises vanished. `S.saga` is the career's own story book (duels, captaincies, chases, the men
+who left), and a value written there appears in the save text (measured). So the promise goes there, keyed by
+SLOT, the same identity the contract row uses (`R=U.roster[my]`, rows by index), with the name kept beside it so a
+slot that has changed hands is closed rather than mistaken for the man who was promised.
+
+Built: `prMake` / `prFor` / `prClose` / `prSummer` (`93_morale.js`), `prTag` (`94_staffplan.js`) on the man's own
+contract row beside the staff's recommendation, the plan card naming any promise the plan would break, and the
+summer settling every open promise against the roster after the summer's moves.
+
+Measured (`test/promise.js`, MATCH: 5 shown, 5 controls clean, 7 reloads survived, the two college games skipped
+because they recruit rather than contract):
+
+| what | round 149 | published 148, same seed, same 20 advances |
+|---|---|---|
+| the receipt exists | written by the real answer path (`applyTalk`) | none: the build has no receipt |
+| the contract row | "You promised him. You told him the call would come in 2026. Your plan lets him go." | says nothing |
+| a save and a fresh page | intact: who, slot, team, year, status | nothing to survive |
+| an unpromised row | silent (0 false positives) | silent |
+
+One correction made during the build and worth recording, because the first version shipped a falsehood: the tag
+said "Your plan lets him go" for any promised man, including four of the five sports where slot 3's deal still had
+years to run and the plan was not deciding him at all. It now judges the plan only where his contract is actually
+up (`P.asks[i]!==undefined`) and otherwise says the call is not due yet.
+
+A fault caught before it shipped, by checking scope instead of assuming it: in `applyTalk`, `t` is
+`traitsOf(p)`, not the team. The first write passed the traits object where the team belongs.
+
+**All seven fast goldens MATCH, and that is the point rather than a formality.** The first version of the plan-card
+row sat on its own lines inside the template, which moved `screens` in the two pro games measured and left the two
+college games alone (college recruits, so the card draws no contract rows). Only `screens` moved, no result field;
+the stripped-text diff against a build of `round148` was EMPTY and the RAW markup diff was one added blank line,
+which is exactly the trap this file records about template whitespace. Collapsing the row onto the end of the
+preceding line put every hash back to the value it had before the change, so the feature adds nothing at all to a
+screen where no promise is in play, and no golden was re-recorded.
+
+Open in this thread: the fired assistant who keeps scouting (both reviewers raised it, and it is in two of Muse's
+pass conditions), and making a broken promise cost something in the simulation, which needs engine 49. The row and
+the record need no engine gate, since neither moves a result.
+
 ## Round 148: every game stages its moments (branch `round148`, engine 48)
 
 Built from the three testers' round 147 reports, where all three put the same item first. Muse: "the series

@@ -58,8 +58,8 @@ the call never comes" and had nothing that could remember.
 
 ## Next action
 1. Read `test/promise.js`'s run. Baseball's team name was wrong ('Los Angeles'); it is 'Boston' now.
-2. Fast goldens for the seven: `prTag` adds markup inside the app, so `screens` is expected to move. Re-record
-   only where the move is the new row and nothing else.
+2. DONE: all seven fast goldens MATCH, no re-record needed (the row is inline, so it adds no markup when no promise is in play).
+
 3. ARCHITECTURE entry for round 149, the triage item marked done with its measurement.
 4. Cut `round149` and commit there. Nothing is committed on this work yet.
 5. Still to come in this thread: the fired assistant who keeps scouting (both reviewers raised it, and it is in

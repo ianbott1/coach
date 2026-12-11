@@ -39,11 +39,7 @@ function staffPlanHTML(P){
   const changed=staffPlanChanged(P);
   return `<div class="plancard"><div class="bkick">${changed?"Your plan":"Your staff's plan"}</div>
     <div class="planlead">${changed?"The staff's plan, with your changes marked.":"Everything below is already set to this. Change what you like, or nothing at all, and carry on."}</div>
-    <div class="planrow"><b>Re-sign</b> ${keep.length?keep.map(nm).join(", "):"nobody"}</div>
-    ${(()=>{ try{ const br=go.filter(x=>typeof prFor==="function"&&prFor(my,x)); if(!br.length)return "";
-      return `<div class="planrow planbroke"><b>${br.length===1?"A promise":"Promises"} this plan breaks</b> `
-        +br.map(x=>plSafe(my,R[x].n)).join(", ")+`. You told ${br.length===1?"him":"them"} the call would come.</div>`;
-    }catch(e){ return "" } })()}
+    <div class="planrow"><b>Re-sign</b> ${keep.length?keep.map(nm).join(", "):"nobody"}</div>${(()=>{ try{ const br=go.filter(x=>typeof prFor==="function"&&prFor(my,x)); if(!br.length)return ""; return `<div class="planrow planbroke"><b>${br.length===1?"A promise":"Promises"} this plan breaks</b> `+br.map(x=>plSafe(my,R[x].n)).join(", ")+`. You told ${br.length===1?"him":"them"} the call would come.</div>` }catch(e){ return "" } })()}
     ${go.length?`<div class="planrow"><b>Let go</b> ${go.map(i=>nm(i)+(mine(i)?"":` <span class="planwhy">(${esc(staffWhy(R[i],i,false))})</span>`)).join(", ")}</div>`:""}
     <div class="planrow"><b>${LEAGUE.draws?"Free transfers":"Free agency"}</b> ${esc(FA[fa].l)}${fa!==D.fa?` <span class="planyou">your change</span>`:`: ${esc(FA[fa].d.replace(/^Free transfers: (.)/,(m,c)=>c.toUpperCase()))}`}${tg?` &middot; ${tg} target${tg===1?"":"s"} of yours first`:""}</div>
     ${LEAGUE.draws?`<div class="planrow"><b>Transfers</b> ${(P.bids||[]).length?(P.bids.length+" bid"+(P.bids.length===1?"":"s")+" of yours"):"none: the staff spend only on free transfers. Bid below if a player is worth the fee."}${(P.sales||[]).length?` &middot; ${P.sales.length} sale${P.sales.length===1?"":"s"}`:""}</div>`
