@@ -60,6 +60,46 @@ untrustworthy (CLAUDE.md records a contaminated tier costing an hour to disbelie
 writing all four builds' code before the tier ends and paying ONE verification pass at the end, per the batch
 rule, not from running four of anything at once.
 
+## A CLAIM OF MINE THAT IS NOT MEASURED, 23:30 (the advisor caught it)
+cccdf6f's message says the subtle part of the Skip fix is clearing live.ff BEFORE the playback and highlight
+decisions, since clearing it after would halt the skip on the goal's stretch and still show nothing. TRUE OR
+NOT, NO PROBE OF MINE COULD SEE IT: skip-goal.js scores the wrong placement 0 as well. The in-harness version
+reported "0 of 14 goal-stops hold the score" and that was the probe being BLIND, not a fault: hlCan() and
+pbOn() are both false under the node harness, so no stop of any kind sets live.hold there. Only one place in
+all of src/ sets live.ff true (99_app.js:651, skipLive), so no other control can be broken by the change.
+tools/measure/skip-clip-br.js settles it in a real Chromium with highlights on, modelled on test/hl-suspense.js.
+RUN IT ALONE. Until it has run, the stop is measured and the clip is not.
+
+## MEASURED, 23:33: the dressing room speaks twice a season
+peopleNews over 30 steps of a Barnsley season: {"room":2}. The big moves (a benching, a promise kept or broken,
+a leader calling a meeting) are all written and all rare, which is exactly Instinct's "five correct reads in a
+Champions League win earned a badge and a shrug". So BUILD 3's per-step reason does not duplicate them; it
+fills the 28 steps a season where morale moved and nothing was said.
+
+## BUILD 4, MEASURED 23:30, and Instinct's pro-basketball case did NOT reproduce
+default-plan.js on the released build, three Orlando seeds, first offseason: limit 200.4/209.0/200.4, payroll
+181.2/176.6/194.8, squad 15 -> 15. Every one of them 5.6 to 32.4 UNDER the owner's limit. So I cannot yet show
+the $9M breach, and nothing gets "fixed" until I can: 26_offseason.js:67 does check `pay+ask<=lim-ROOKIE_ROOM`.
+The untested state is a LATER season, because 24_cap:107 cuts an owner's limit to the tax line after he pays
+tax for a losing season; my probe commits at the first offseason, where that has not happened.
+THE COLLEGE HALF IS CONFIRMED AT THE SOURCE, and it is simpler than I expected: cfb/26_offseason.js:328,
+`open()` returns `picks:{recruit:"balanced", keep:{}, offers:[]}`. The default plan makes ZERO offers and marks
+NOBODY to keep, against a real market budget (pxBudget). That is Instinct's "zero portal offers" exactly.
+Also: my own group B first used budgetLeft() and reported "pool 0.0 ... fine" four times out of four. With the
+market on, open() returns pool 0 BY DESIGN, so the bucket pool has not existed since engine 26. That is the
+second probe of the night that scored an unreadable figure as a pass.
+
+## THE OLD-ENGINE PROOF IS DONE, 23:40, and it passes (the advisor said do it now, not at 05:15: right call)
+`tools/fp-dump.sh` on the released root pages and on this build, soccer and pro basketball, engines 44, 45, 46,
+then `fp-compare.py`. 54 field comparisons (9 hashed fields a season: games, post, champion, rec, poll, heis,
+history, universe, screens). ONLY `screens` differs, in both games at all three engines. Every simulation field
+matches, which is the documented pattern for UI work (CLAUDE.md: screens is the markup hash and is not
+engine-gated) AND is the independent confirmation of BUILD 3's "numerically inert" claim: had a single morale
+value moved, `games` and `universe` would differ. BUILD 1's prize gate holds too: no money moves on 44-46.
+Caveat: these dumps were taken BEFORE BUILD 4 went in, so they cover BUILDS 1-3 only. Re-dump after BUILD 4.
+TRAP, and it is the third vacuous check of the night: `fp-compare.py <base> <new>` defaults to engines 41,42,43,
+so with 44/45/46 dumps it printed NOTHING and exited 0. Pass the engines: `fp-compare.py A B 44,45,46`.
+
 ## Running: the fast tier on the RELEASED build, started 21:41, due about 23:40.
 Log: `/private/tmp/claude-501/s/085514742691/scratchpad/tier.log`. 17 passed; its one failure, "long careers
 hold the league's shape", is the known one that fails on the published build too (ROUND136-OVERNIGHT.md).

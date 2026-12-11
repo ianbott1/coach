@@ -130,7 +130,10 @@ function pplStep(sea,phase,at){
          DELIBERATELY numerically inert: every statement that touches `d` below is byte for byte what it was, and
          the W lines recompute the same expressions separately. Morale values do not move by a thousandth, which
          is a property the goldens can check: this build adds words and nothing else. */
-      const WHY=(t===sea.userTeam)?[]:null;
+      /* keyed by club, and recorded for EVERY user-coached club (u.coach[t].you), not just sea.userTeam, which
+         is Object.keys(users)[0] (20_engine.js:633). In a shared seat the second coach's team card would
+         otherwise have shown the FIRST coach's dressing room. */
+      const WHY=((typeof U!=="undefined"&&U&&U.coach&&U.coach[t]&&U.coach[t].you)||t===sea.userTeam)?[]:null;
       R.forEach((p,i)=>{ if(!p)return; const T=traitsOf(p), tf=1.3-(T.te-1)/19*0.6, st=i<POS.length?p:R[i-POS.length];
         let d=(won?2:lost?-2:0)*big*tf;
         const W=WHY?{res:(won?2:lost?-2:0)*big*tf,play:0,form:0,deal:0,run:0}:null;
@@ -152,7 +155,7 @@ function pplStep(sea,phase,at){
           if(lost&&run.n>=RN(3)&&T.te<=7)W.run=-0.8;
           WHY.push({n:p.n,d:d,w:W}) }
         p.mo=Math.max(3,Math.min(97,p.mo+d*f+(moBase(p)-p.mo)*0.07*f)) });
-      if(WHY&&WHY.length){ P.why={s:at,won:won,lost:lost,men:WHY.sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)).slice(0,6)} } });
+      if(WHY&&WHY.length){ P.why=P.why||{}; P.why[t]={s:at,won:won,lost:lost,men:WHY.sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)).slice(0,6)} } });
     // a leader steps up: a losing run, and a man the room listens to calls them together (once a run)
     if(run.won===false&&run.n===RN(3)&&!g0(by[t]).po){ const L=R.filter(p=>p&&traitsOf(p).le>=15&&p.mo>=45).sort((a,b)=>traitsOf(b).le-traitsOf(a).le)[0];
       if(L){ P.chem[t]=Math.min(95,P.chem[t]+5); R.forEach(p=>{ if(p)p.mo=Math.min(97,p.mo+2) });
@@ -400,7 +403,7 @@ function talkHTML(my){
    actually asked for ("every morale move gets a reason line"). */
 function moraleWhyHTML(my){
   try{
-    const P=SEA&&SEA.ppl, Q=P&&P.why; if(!Q||!Q.men||!Q.men.length)return "";
+    const P=SEA&&SEA.ppl, Q=P&&P.why&&P.why[my]; if(!Q||!Q.men||!Q.men.length)return "";
     const sur=n=>esc(String(n||"").split(" ").slice(-1)[0]);
     /* the reason is a NUMBER-NEUTRAL noun phrase on purpose, so two men who moved for the same reason can share
        one sentence without the pronouns going wrong. The first version read "Tyler is not, he sat it out", which

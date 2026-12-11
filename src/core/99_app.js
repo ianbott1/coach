@@ -1535,6 +1535,10 @@ function openOffseason(){
   S.off={year:SEA.year,act:A,jobs:jobs,poach:poach,move:null,pool:LO.pool,staff:staffCands,
     picks:Object.assign({phil:(U.phil||"balanced"),oc:staffDefault(staffCands.oc),dc:staffDefault(staffCands.dc)},LO.picks),
     rngA:[rng.a,rng.sp]};
+    /* round 147: the staff's plan for the market, seeded once S.off exists (pxStaffOffers needs it, since the
+       ledger reads S.off.move). Before this the offers list was the only choice on the summer screen with no
+       staff default, so a player who trusted the plan bid for nobody. Engine 47; he can change any of it. */
+    try{ if(typeof pxSeedOffers==="function")pxSeedOffers() }catch(e){}
   /* round 137: and the page you had open at the end of the season does not come with you. The offseason draws a
      player page when playerSel is set (that is how a name on an offseason screen opens his page), so a man opened
      in the last week of the season was the summer's first screen. The clear at the end of the summer, in

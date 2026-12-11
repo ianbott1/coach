@@ -6398,6 +6398,86 @@ seasons, 2 pro and 4 college careers): see CHANGELOG-review/integrity.md.
 - Soccer: the Premier League is a little too predictable (rank corr ~0.9).
 - Pro hockey: year-to-year correlation of records 0.40 (NHL ~0.5).
 
+## Round 147: the cups you can find, the goal you never miss, the room that says why (branch `round147`, engine 47)
+
+Written from the three testers' reports of 10 December 2026 (docs/REVIEW-muse, -instinct, -grokbot, triaged in
+docs/FEEDBACK-2026-12-10.md). Four headline builds, not a bug batch: Ian's note of that date, now in CLAUDE.md
+as "Be ambitious, not incremental", is what turned the night around, and the engine gate is what let features
+ship on a live build at all.
+
+**Engine 47.** New careers get it; a season in progress keeps its own; a career adopts it at its next summer
+(99_app.js:1503). Gates the cup prize money and the staff's market plan.
+
+**The cups (BUILD 1, 5f21a1d).** A Cups and Europe panel on the team page naming each competition, the round
+you play next, the WEEK it falls on and the opponent, every row opening that competition (`cup:<tab>` goTo key).
+The Carabao bracket now starts at the round you enter instead of the quarter-finals. Giant-killings flagged as
+the FA Cup has flagged them since round 97. Prize money for both domestic cups, paid to EVERY club into
+`u.kitty`, which `tKitty` (27_transfers.js:50) already spends in the summer, so a cup run changes who you can
+buy and simming is not punished in reverse.
+MEASURED, and it corrected my own diagnosis: `tools/measure/cup-reach.js` asks Muse's question AT STEP 0 and
+scores 27 of 54 on the released build against 54 of 54 here. The three failing "the Carabao screen shows a
+shape" cells are all ASTON VILLA (tier 1), at 303 characters, an empty screen; BARNSLEY (tier 3) passed all
+three. A lower-division club is drawn in round one at init, so it has a road from day one; a top-flight club
+enters in round two or three and sees nothing for weeks. I had guessed the opposite. The hub named the Carabao
+for no club at any step, which is why Muse found no cups at all, and the probe also reproduced Instinct's exact
+string on the released build: "leans undefinedth of 164 (middling)" (ordN now returns null and both call sites
+refuse to print it).
+
+**The goal you never miss (BUILD 2, da4b6c8).** Muse: her match's only goal "happened between calls and Skip to
+next call jumped straight past it to full time. In Full Match mode, the player never saw the goal." Skip already
+stopped once for a close finish (ffLateStop, round 79) and once for an overtime, so the mechanism existed and a
+goal was simply not on the list. Per sport, because stopping at every basket would make Skip useless: every goal
+in soccer and hockey, a lead change or a big swing elsewhere.
+MEASURED, goals crossed inside a skip, released -> this build: soccer 8 of 16 -> 0, hockey 11 of 18 -> 0, pro
+football 6 -> 0, baseball 3 -> 0, basketball 1 lead change -> 0. So it was never one goal: half of a skipped
+soccer match and eleven of eighteen in hockey were never shown. Skip stays a skip: basketball's stretches-seen
+moved 30 -> 31.
+NOT MEASURED, and said so plainly: the commit message claims the subtle part is clearing `live.ff` BEFORE the
+playback and highlight decisions (99_app.js 338-340, all of which test `!live.ff`). No node probe can see that,
+because `hlCan()` and `pbOn()` are both false under the harness, so no stop of any kind sets `live.hold` there
+and an in-harness attempt reported "0 of 14" while measuring nothing. `tools/measure/skip-clip-br.js` settles it
+in a real Chromium. Only one place in all of src/ sets `live.ff` true (99_app.js:651), so no other control can
+be broken by the change.
+
+**The room that says why (BUILD 3, da4b6c8, cccdf6f).** Instinct: "morale moves and nobody says why". The engine
+always knew the answer (the result, who played, who sat, form, a contract running down, a losing run getting to a
+short fuse) and never said it. 93_morale records those terms per man and the dressing-room line says them,
+naming who rose and fell. NUMERICALLY INERT BY CONSTRUCTION: every statement touching the morale delta is byte
+for byte what it was and the recording recomputes the same expressions separately, which the old-engine proof
+then confirmed from the outside (see below). No gauge, though Muse asks for one three times: Ian's rule is to
+describe effects in words.
+MEASURED: the released build shows "Dressing room: settled, Fans: content" and nothing else; here all ten of ten
+steps carry a reason in every one of the seven games, e.g. "That defeat hurt. Watkins took it badly: left out."
+Keyed by club and recorded for every user-coached club, not `sea.userTeam` (which is `Object.keys(users)[0]`,
+20_engine.js:633): in a shared seat the second coach's card would otherwise have shown the first coach's room.
+ALSO MEASURED, and it reframes the gap: `peopleNews` over 30 steps of a season returns `{"room":2}`. The big
+moves (a benching, a promise kept or broken, a leader calling a meeting) are all written and all rare, which is
+Instinct's "five correct reads earned a badge and a shrug". The per-step reason fills the other 28.
+
+**The old-engine proof (run at 23:40, not after the freeze).** `fp-dump.sh` on the released root pages and on
+this build, soccer and pro basketball, engines 44, 45 and 46, then `fp-compare.py`: 54 field comparisons, and
+ONLY `screens` differs. Every simulation field matches at every old engine.
+TRAP: `fp-compare.py <base> <new>` defaults to engines 41,42,43, so with 44/45/46 dumps it prints nothing and
+exits 0. Pass them: `fp-compare.py A B 44,45,46`.
+
+### Round 147: three probes of mine that would have passed on anything, and what caught each
+Worth more than the builds, because every one of them was written by someone who had just read this file's
+warnings about exactly this.
+1. `skip-goal.js` first diffed the score around each skip call and credited nothing when a call interrupted. It
+   reported an IDENTICAL 14 of 16 on both builds. What caught it was not the verdict but a count beside it: the
+   stop total moved 26 -> 39 while the verdict did not. Rewritten to ask which stretch the skip STOPPED on,
+   which is what the player is looking at, it reports 8 crossed on the released build and 0 here.
+2. Its pass rule was then wrong for the high-scoring sports: "no point crossed" fails pro basketball on a build
+   behaving exactly as designed. The rule is per sport now, the way the fix is.
+3. `default-plan.js` asked for `payroll` and `budgetOf` in all three games. `payroll` exists in five leagues and
+   in NEITHER college game; `budgetOf` only in soccer. Both college cases read null and the rule
+   `ok=(over==null)||over<=0` scored null as LEGAL. Its second form used `budgetLeft()` and reported "pool 0.0
+   ... fine" four times: with the market on, `open()` returns pool 0 BY DESIGN (cfb/26_offseason.js:328), so the
+   bucket pool has not existed since engine 26. An unreadable figure FAILS now.
+And a fourth, in the proof above: `fp-compare.py` comparing nothing and exiting 0.
+The common shape: a check whose silence reads as a pass. The counts are the only defence, and they only work if
+they are printed BESIDE the verdict.
+
 ## Round 146: your European nights are matches you can watch (branch `cups`, engine 46)
 
 **What it is.** Before this round a career could qualify for Europe, win the competition and lift the trophy

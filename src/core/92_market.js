@@ -327,6 +327,47 @@ function pxLedger(t,P){
   const offers=(P.offers||[]).filter(o=>ents[o[0]]).reduce((s,o)=>s+ents[o[0]].V*o[1],0);
   return {B:B,minds:minds,keep:keep,kept:kept,offers:offers,rep:rep,ents:ents};
 }
+/* round 147. Instinct, 10 December 2026: college football's default plan "kept 14 players for $5.9M of a $15.4M
+   use-it-or-lose-it budget, with zero portal offers", and college basketball left $14.5M of $17.6M unspent.
+   MEASURED CAUSE, and it is not what I first wrote down. The keep plan HAS had a staff default since engine 26
+   (pxStaffKeep, and pxKeepOf's comment is explicit: "a person's choices over the staff's, else the staff's"), so
+   `keep:{}` in open() means no overrides, not nobody kept. The offers list is the half with no staff plan at
+   all: every read of it in this file is `(ch&&ch.offers)||[]`, so a player who takes the default keeps his men
+   and bids for nobody, and whatever keeping does not spend is never spent.
+   Ian's rule is that a player who sims is not punished and that simming does about what the computer programs
+   do, so a warning alone will not do. The staff bid now. Gated on engine 47: a career in progress keeps its own.
+   The player can change or drop every one of them; this is a starting plan, exactly as `recruit:"balanced"` is. */
+function pxStaffOffers(t,P){
+  if(!pxOn()||typeof ENGINE_V==="undefined"||ENGINE_V<47)return [];
+  try{
+    const u=pxU(), L=pxLedger(t,Object.assign({},P||{},{offers:[]}));
+    let left=L.B.two-L.kept; if(!(left>0.05))return [];
+    const typ=pxTyp(u,t), out=[];
+    // what a program actually wants: a man better than its own typical starter, by the slot's worth
+    const cands=Object.keys(L.ents).map(k=>L.ents[k]).filter(e=>e&&e.from!==t&&e.r>typ)
+      .map(e=>({e:e,w:((POS[e.i]&&POS[e.i].w)||1)*(e.r-typ)}))
+      .sort((x,y)=>y.w-x.w);
+    for(const c of cands){
+      if(left<=0.05)break;
+      const V=c.e.V||0; if(V<=0)continue;
+      // a strong offer for a man worth having, a plain one when the money is tight
+      const lv=(V*1.25<=left&&out.length<3)?1.25:1;
+      const cost=Math.round(V*lv*1000)/1000;
+      if(cost>left)continue;
+      out.push([c.e.key,lv]); left=Math.round((left-cost)*1000)/1000;
+      if(out.length>=8)break;
+    }
+    return out;
+  }catch(e){ return [] } }
+/* seeded once, when the offseason opens, so every existing read of P.offers sees it and the screen shows it */
+function pxSeedOffers(){
+  try{
+    if(!pxOn()||typeof ENGINE_V==="undefined"||ENGINE_V<47)return 0;
+    if(!S||!S.off||!S.off.picks)return 0;
+    const P=S.off.picks; if(Array.isArray(P.offers)&&P.offers.length)return 0;
+    const o=pxStaffOffers(pxTeam(),P); if(!o.length)return 0;
+    P.offers=o; return o.length;
+  }catch(e){ return 0 } }
 function pxBlock(){
   if(!pxOn()||!S.off)return null; const t=pxTeam(), L=pxLedger(t,S.off.picks);
   return L.kept>L.B.two+1e-6?"Over budget by "+pxMoney(L.kept-L.B.two):null;
