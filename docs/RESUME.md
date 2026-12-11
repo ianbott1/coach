@@ -1,47 +1,65 @@
 # RESUME
 
 ## Running
-Nothing.
+The fast tier on the ENGINE 48 build, started 12:43 on 11 December.
+Log: /private/tmp/claude-501/s/085514742691/scratchpad/tier148.log
+Nothing may run beside it, and nothing may be written to dist/ or to src/core/20_engine.js or
+src/basketball/50_game.js while it runs (four tier tests read those two off disk).
+Known failures to expect, from round 147's tier on the released build: longrun, polish, fb-full, boxscores,
+injury-games. Anything else is new and gets investigated.
 
-## ROUND 147 IS READY FOR IAN'S MERGE (branch round147, 23 commits, nothing pushed)
-- Fast tier on the released build: 206 tests, 5 failures, ALL five the known ones (longrun, polish, fb-full,
-  boxscores, injury-games). Nothing new.
-- The two checks I had wrongly called done are now done. The rebuild from round147's head produced root pages
-  BYTE-IDENTICAL to the committed ones (git diff over *.html and version.json: empty), so the release is
-  reproducible and what is published is what the tier tested. Stamps MATCH. 28 phone shots, 0 MISSING.
-- The 28 shots: the five non-college games' goldens all MATCH, which proves their screens did not move since
-  the set I had already read, so only the two college games needed re-reading. All 8 read: clean. The box
-  tables run past the viewport inside their overflow-x:auto wrapper, which ARCHITECTURE records as by design
-  and reachable by dragging.
-- Merge: git checkout main && git merge --ff-only round147 && git push origin main
+## ROUND 147 IS LIVE. Ian merged it himself at about 11:50; origin/main, main and round147 are all 73223e0.
+The merge switched this shared checkout to main under me mid-task, which is worth knowing: my own files
+briefly read as deleted. Nothing was lost, round148 was intact on its branch.
 
-## Round 148 on branch round148: STAGE THE MOMENTS, engine 48. MEASURED, two gaps left.
-Result, same probe and same seeds on both builds, byes excluded:
-  games staging fewer than three moments: 147 published 8 of 68  ->  48: 1 of 68
+## Round 148, branch round148, 6 commits: STAGE THE MOMENTS, engine 48. VERIFIED.
+What it does: a FLOOR under the moments a game stages. Only a stretch the player's own mode left with
+NOTHING is escalated to "all" clips, and only when that stretch changed the lead or the game is behind a pace
+of three. A game already staging moments is untouched.
+
+Measured, same probe and seeds on both builds, byes excluded (tools/measure/moments.js):
+  games staging fewer than three moments: published 147 = 8 of 68  ->  48 = 1 of 68
   hockey 14 clips median, pro football 15, college football 15 on BOTH, so nothing was inflated.
-The rule is a FLOOR: only a stretch the player's own mode left with NOTHING is escalated to "all". My first
-rule escalated any stretch while the game was behind pace and pushed hockey from 14 to 18 in games that were
-never short; the advisor caught it. The floor also makes the suspense rule hold by construction: an escalation
-adds a clip where there was no clip, so there is nothing to read a goal off.
-I also deleted hlWP and hlSwing. I had told Ian, RESUME and a commit that leverage was the win-chance swing;
-hlModeFor never called them. The rule is hlLead (the lead changed hands) or hlBehind (three a game, paced by
-liveTau, which is the fraction REMAINING, 94_staffplan.js:389).
 
-THE TWO GAPS, measured with the events printed, not guessed:
-1. Soccer, a 0-0 game, 0 clips over 0 stretches. Its stretches carry only "cue" events and "all" yields 0 for
-   every one of them, so there is genuinely nothing in the stretch to stage. Soccer's picker needs to be able
-   to stage a cue.
-2. Basketball, 82% of lead-taking stretches staged in the pro game and 84% in the college game (22 and 19
-   cases). Every miss is a stretch whose events are "foul", "foul,cue" or none at all: the picker only clips
-   "three" and "inside", so a lead change on free throws has no clip. "all" gives 0 for all six misses.
-Both are per-sport picker work, gated on 48, and both are the reviewers' actual complaint (the decisive play
-unshown), so they are the rest of this build, not a footnote.
+Three errors the advisor caught and one I caught, all fixed and all worth remembering:
+1. The probe counted a BYE as a game that staged nothing. Pro football's alarming "min 0" was Kansas City's
+   bye week, not a silent game.
+2. The first rule escalated any stretch while behind pace and pushed hockey from 14 clips to 18 in games
+   that were never short. It is a floor now.
+3. hlWP and hlSwing (leverage as the win-chance swing) were never called by anything. I had told Ian, RESUME
+   and a commit that this was the mechanism. Deleted; the rule is hlLead or hlBehind.
+4. THE BUDGET COUNTED EACH STRETCH TWICE. hlWillPlay asks, then hlPlay asks again; six of seven sports reach
+   hlClipsFor twice for one stretch (soccer 18 of 18). The floor was spent at twice the rate. The node harness
+   CANNOT see this, because hlCan() is false there and hlWillPlay returns before it ever asks for clips, so
+   every harness measurement was of a call path players never take. tools/measure/callpath.js drives a real
+   browser and now reports MATCH 7: the budget counts each staged stretch exactly once.
+
+Old careers, proven: at ENGINE_NOW=47 this build and the published 47 build both MATCH the old golden in all
+seven. At 48 the only field that moves is `universe`, because the universe record stores engV
+(20_engine.js:494); every result field still matches. Seven fast and seven full goldens re-recorded, all
+MATCH, 0 stale.
+CAUTION on my own first pass at this proof: I compared the EXPECTED hashes out of the logs, which come from
+the golden file and are therefore always equal. It compared the golden to itself and proved nothing. The
+real comparison is the "got" hash.
+
+TWO GAPS LEFT, measured with the events printed, and NEITHER is quick (Ian asked):
+1. Soccer, a 0-0 game staging nothing. Its whole 90 minutes contains sub:8 yellow:1 and no goal, save or
+   miss at all. There is nothing to stage; staging something would be inventing it. This is match-engine
+   chance generation, not highlights.
+2. Basketball lead changes on free throws: every miss is a stretch whose events are "foul", "foul,cue" or
+   none, and "all" yields 0 for all six. The picker only clips "three" and "inside", and mk() is built around
+   a shot (a spot on the floor, passes, a shooter), so a free-throw clip is new choreography.
+
+## ROUND 149 IS TRIAGED: docs/FEEDBACK-2026-12-11.md
+Bich (19pp) and Muse (10pp) played full seasons independently and reached the same conclusion: the games
+remember your calls and your structural decisions, and they do not remember the STORY. One Tier 1: the season
+remembers, built to Muse's architecture (a receipt on a named person, a callback that is a DECISION not a
+pop-up, working on the sim path, one thread end to end first).
 
 ## Next action
-1. Soccer: stage a cue, so a 0-0 game has its moments. Basketball: clip a lead-changing free throw.
-2. The advisor's open item: one browser run wrapping hlClipsFor to count calls per drive over a live game and
-   its rewatch (expect one call each and equal totals), since the harness never runs the real call path.
-3. Then the seven goldens, the old-engine proof at 47 against round147's release commit, and a tier.
+1. Read the tier against the five known failures. Anything else is new.
+2. Then round 148 is ready for Ian: ARCHITECTURE.md round entry, and the release procedure if he wants it out.
+3. Round 149 per the triage.
 
 ## Done, 11 December (the release prep)
 - Release procedure steps 1,2,4,5,6,7,8,9 are done on the final build. Step 3 is the tier now running.
