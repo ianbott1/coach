@@ -191,17 +191,22 @@ function gameStory(g,step){ try{
      remembering what happened can't drop the decisive goal." The paragraph names ONE man a side, the best by
      `worth` above, and in a goal sport a man who scored once with four shots outranks the man who scored the
      winner. So in soccer and hockey every other scorer is named too: no goal in a game goes unattributed. */
-  if(sp==="soccer"||sp==="hockey"){
-    const named=[bw,bl].filter(Boolean);
-    ["home","away"].forEach(sd=>{
-      const others=(BL[sd]||[]).filter(x=>((x.s||{}).goals||0)>0&&named.indexOf(x)<0);
-      if(!others.length)return;
-      const who=storyJoin(others.map(x=>esc(sur(x.n))+(((x.s||{}).goals||0)>1?` (${(x.s||{}).goals})`:"")));
-      const side=g[sd];
-      out.push(`${who} ${others.length===1&&(((others[0].s||{}).goals||0)===1)?"also scored":"scored the others"} for ${esc(side)}.`);
-    });
-  }
-  const tf=storyTeamFact(sp,g,BL); if(tf&&out.length<4)out.push(tf.charAt(0).toUpperCase()+tf.slice(1)+".");
+  /* round 147. The other scorers, because the recap named one man a side and a 3-2 could leave three goals
+       unmentioned. ONE sentence at most, and only when there is room: this paragraph is two to four sentences
+       by design and test/game-story.js:60 enforces it. The first version pushed one sentence PER SIDE, before
+       the out.length<4 guard below, so a four-sentence recap became five and the tier caught it. */
+    if(sp==="soccer"||sp==="hockey"){
+      const named=[bw,bl].filter(Boolean), parts=[];
+      ["home","away"].forEach(sd=>{
+        const others=(BL[sd]||[]).filter(x=>((x.s||{}).goals||0)>0&&named.indexOf(x)<0);
+        if(!others.length)return;
+        parts.push([storyJoin(others.map(x=>esc(sur(x.n))+(((x.s||{}).goals||0)>1?` (${(x.s||{}).goals})`:""))),esc(g[sd])]);
+      });
+      if(parts.length&&out.length<4)out.push(parts.length===1
+        ? `${parts[0][0]} also scored for ${parts[0][1]}.`
+        : `${parts[0][0]} also scored for ${parts[0][1]}, and ${parts[1][0]} for ${parts[1][1]}.`);
+    }
+    const tf=storyTeamFact(sp,g,BL); if(tf&&out.length<4)out.push(tf.charAt(0).toUpperCase()+tf.slice(1)+".");
   return out.length>1?out.join(" "):"" }catch(e){ return "" } }
 function boxLines(g,step,all){
   if(typeof ENGINE_V==="undefined"||ENGINE_V<4||step===undefined||step===null||typeof SEA==="undefined"||!SEA||!SEA.roster)return null;

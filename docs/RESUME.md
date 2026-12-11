@@ -128,6 +128,18 @@ All seven FAST and all seven FULL goldens re-recorded on engine 47 with the roun
 sport, every field agrees, 0 stale records. That is the check round 137 needed and did not have, when six stale
 full records were read as 46 moved seasons.
 
+## THE TIER CAUGHT A REGRESSION OF MINE, 01:46, and it is fixed in src/ but NOT yet built
+FAIL "the game summary is a paragraph the box score can carry (all seven)", which is NOT on the known list, so
+it is mine. test/game-story.js:60 requires every paragraph to be two to four sentences. BUILD 1's other-scorers
+line pushed one sentence PER SIDE, and it did so BEFORE the existing `if(tf&&out.length<4)` guard at
+96_moments.js:204, so a four-sentence recap became five.
+FIXED in src/core/96_moments.js: one sentence at most, both sides merged, and only when out.length<4, which is
+the idiom the line below it already uses. This is Ian's design rule, so the rule stands and my addition bends.
+NOT YET BUILT OR RE-RUN: nothing may be written to dist/ while the tier runs. After the tier:
+  python3 build.py epl && python3 build.py nhl   (soccer and hockey are the only sports the branch touches)
+  node test/game-story.js                        (must pass, all seven)
+and then the fast goldens for those two sports need re-recording AGAIN, because the recap text is in `screens`.
+
 ## Running
 `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, started 00:48, log $S/tier2.log
 (S = /private/tmp/claude-501/s/085514742691/scratchpad). About two hours, so due about 02:50.
