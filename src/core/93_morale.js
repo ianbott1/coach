@@ -402,18 +402,25 @@ function moraleWhyHTML(my){
   try{
     const P=SEA&&SEA.ppl, Q=P&&P.why; if(!Q||!Q.men||!Q.men.length)return "";
     const sur=n=>esc(String(n||"").split(" ").slice(-1)[0]);
+    /* the reason is a NUMBER-NEUTRAL noun phrase on purpose, so two men who moved for the same reason can share
+       one sentence without the pronouns going wrong. The first version read "Tyler is not, he sat it out", which
+       has no antecedent when nobody rose, and said it twice for two men. Read off the screen, not guessed at. */
     const why=w=>{ const b=[["play",w.play||0],["form",w.form||0],["deal",w.deal||0],["run",w.run||0]]
         .sort((x,y)=>Math.abs(y[1])-Math.abs(x[1]))[0];
       const k=b[0], v=b[1];
-      if(!v)return "the result did it";
-      if(k==="play")return v>0?(w.start?"he kept his place":"he got on"):(w.sat?"he sat it out":"he is behind someone now");
-      if(k==="form")return v>0?"he is in form":"his touch has gone";
-      if(k==="deal")return "his contract is running down";
-      return "the run of results is getting to him" };
+      if(!v)return "the result";
+      if(k==="play")return v>0?(w.start?"picked to start":"minutes off the bench"):(w.sat?"left out":"behind someone now");
+      if(k==="form")return v>0?"in form":"off form";
+      if(k==="deal")return "a contract running down";
+      return "the run of results" };
+    const say=(list,good)=>{ const by={}, order=[];
+      list.forEach(x=>{ const r=why(x.w); if(!by[r]){ by[r]=[]; order.push(r) } by[r].push(sur(x.n)) });
+      return order.map(r=>{ const ns=by[r], many=ns.length>1,
+        who=many?(ns.slice(0,-1).join(", ")+" and "+ns[ns.length-1]):ns[0];
+        return who+(good?(many?" are happier: ":" is happier: "):(many?" took it badly: ":" took it badly: "))+r }) };
     const up=Q.men.filter(x=>x.d>0.4).slice(0,2), dn=Q.men.filter(x=>x.d<-0.4).slice(0,2);
-    const bits=[Q.won?"The win lifted the room":Q.lost?"That defeat hurt":"The draw left the room flat"];
-    up.forEach(x=>bits.push(sur(x.n)+" is happier, "+why(x.w)));
-    dn.forEach(x=>bits.push(sur(x.n)+" is not, "+why(x.w)));
+    const bits=[Q.won?"The win lifted the room":Q.lost?"That defeat hurt":"The draw left the room flat"]
+      .concat(say(up,true)).concat(say(dn,false));
     if(bits.length<2)return "";
     return `<div class="fnote roomwhy">${bits.join(". ")}.</div>` }catch(e){ return "" } }
 /* the team card's line: the dressing room, the fans, the captain */
