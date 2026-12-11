@@ -118,7 +118,13 @@ function hlClipsFor(L,d,baseMode){
     let want=false; try{ want=hlLead(L,d)||hlBehind(L,d) }catch(e){}
     if(want){ try{ c=HL_SPORT.clips(L,d,"all")||[] }catch(e){ c=[] } }
   }
-  if(c.length&&L){ L.hlStaged=(L.hlStaged||0)+1; L.hlClips=(L.hlClips||0)+c.length }
+  /* ONCE PER STRETCH. hlWillPlay asks, stores HL.pending, and hlPlay asks again whenever the pending it
+     finds is not this drive's, so six of the seven sports reached here TWICE for the same stretch (soccer 18
+     of 18), measured in a real browser by tools/measure/callpath.js. Counting both spends the floor at twice
+     the rate and takes the moments back off the quiet games this build exists for. The node harness cannot
+     see any of it: hlCan() is false there, so hlWillPlay returns before it ever asks for clips. */
+  if(c.length&&L){ if(!L.hlSeen)L.hlSeen=[];
+    if(L.hlSeen.indexOf(d)<0){ L.hlSeen.push(d); L.hlStaged=(L.hlStaged||0)+1; L.hlClips=(L.hlClips||0)+c.length } }
   return c; }
 function hlWillPlay(L,drive){
   HL.pending=null;
@@ -183,7 +189,7 @@ function hlWatchAt(r){
   /* round 148: the watch carries the budget's counter (P.staged), because this L is rebuilt on every row:
      left on L it would reset each time, the budget would read "behind" for ever, and a rewatch would stage
      more moments than the live game did. One rule, one count, both ways round. */
-  const P=watch.hl, g=watch.g, L={g:g, drives:g.drives, pre:watch.pre, pre0:watch.pre0, hlStaged:P.staged||0, hlClips:P.clipped||0};
+  const P=watch.hl, g=watch.g, L={g:g, drives:g.drives, pre:watch.pre, pre0:watch.pre0, hlStaged:P.staged||0, hlClips:P.clipped||0, hlSeen:P.seen||(P.seen=[])};
   let own=P.end.findIndex(e=>e>r); if(own<0)own=P.end.length-1;
   // a drive that adds no rows of its own goes with the one before it (round 75: a last inning with no new row, the home
   // side not batting in the ninth, never played its clips)
