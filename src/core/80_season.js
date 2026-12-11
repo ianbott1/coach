@@ -310,7 +310,7 @@ class Season{
      It is isolated for the same fairness reason as the injuries: only the USER's ties are played, so morale
      from Europe would reach the user's squad and none of their AI rivals'. Europe moving morale is a real
      feature and it belongs to every club at once, which is Ian's call, not a side effect of this one. */
-  _noted(r){ if(r&&r.euro!==undefined)return r;
+  _noted(r){ if(r&&(r.euro!==undefined||r.lcup!==undefined))return r;
     if(this.ppl&&typeof pplNote==="function")pplNote(this,r); return r }
   /* round 111: a step closes with the people's reckoning: morale, the fans, the room, and perhaps the next question
      (core 93_morale). An open question is settled as your club's next game starts (_resolve) */
@@ -351,12 +351,16 @@ class Season{
            Elo, drew its injuries from the shared talent stream, and added a second talent.advance to the week.
            It plays on Europe's OWN live stream (euro.lrng), so it is reproducible on a reload and takes no
            numbers from the league's. */
-        const iso=g.euro!==undefined;
+        /* round 146 Build 2: the Carabao Cup is isolated for the same reason Europe is, and keyed on its own
+           flag. Its fixtures never carry `euro`. */
+        const iso=g.euro!==undefined||g.lcup!==undefined;
         let e0=null, ts=null, rk=null, ij=null, lg=null;
         if(iso){
           e0=[this.elo[g.home],this.elo[g.away]];
           const tr=this.talent&&this.talent.rng; if(tr)ts={a:tr.a,sp:tr.sp};
-          rk=this.rng; if(this.euro&&this.euro.lrng)this.rng=this.euro.lrng;
+          rk=this.rng;
+          const ISO=(g.lcup!==undefined)?this.lcup:this.euro;
+          if(ISO&&ISO.lrng)this.rng=ISO.lrng;
           /* The injuries a European tie causes are rolled back, and the reason is FAIRNESS, not tidiness: only
              the USER's ties are played, so leaving them in gave the user's squad 12 more men out across a
              season while their AI rivals in the same competition, whose ties are diced, picked up none. That
@@ -371,7 +375,7 @@ class Season{
            they take a cup's semantics (no league record, knockout rules), and the competition then has to find
            its own game again to take the score off it: without this the tie was played and the result was
            invisible to 88_euro.js, and the FA Cup could not tell the two apart either. */
-        const r=this._resolve(g.home,g.away,g.neutral,{conf:false,cup:true,title:g.title,site:g.site,round:g.round,euro:g.euro});
+        const r=this._resolve(g.home,g.away,g.neutral,{conf:false,cup:true,title:g.title,site:g.site,round:g.round,euro:g.euro,lcup:g.lcup});
         if(iso){
           this.elo[g.home]=e0[0]; this.elo[g.away]=e0[1];
           const tr=this.talent&&this.talent.rng; if(tr&&ts){ tr.a=ts.a; tr.sp=ts.sp }
@@ -405,7 +409,7 @@ class Season{
        the league's poll, the league's awards and the week's talent tick. A week whose midweek part is nothing
        but European ties must not advance talent a second time, or every club in the league gains an injury
        tick because the user qualified for Europe. */
-    const dom=out.filter(r=>r.euro===undefined);
+    const dom=out.filter(r=>r.euro===undefined&&r.lcup===undefined);
     this.poll.update(dom,this.elo);
     this._award(w,dom);                   // the league's awards
     if(dom.length||part!=="cup")this.talent.advance(w+1);

@@ -43,6 +43,14 @@ extendSeason({
         const shorts=(typeof EURO2_COMPS!=="undefined")?Object.keys(EURO2_COMPS).map(k=>EURO2_COMPS[k].short):[];
         if(euro.title&&shorts.indexOf(euro.title)>=0)return "Play in the "+euro.title;
         return "Play "+(euro.title&&euro.title!=="Europe"?("the "+euro.title.toLowerCase()):"your European tie") }
+      /* round 146 Build 2: name the Carabao tie BEFORE the FA Cup fallthrough. That fallthrough is the crash
+         Europe hit: CUP_WEEKS[step] is undefined on a cup week that is not an FA Cup week, and cupTitle then
+         threw on CUP_ROUNDS[undefined].name and took the whole render down. */
+      const lc=mine.find(g=>g.lcup!==undefined);
+      if(lc&&typeof LCUP_ROUNDS!=="undefined"){
+        const R=LCUP_ROUNDS[lc.lcup];
+        if(R&&R.k==="f")return "Play the Carabao Cup final";
+        return R?("Play the Carabao Cup "+R.name):"Play your Carabao Cup tie" }
       const i=CUP_WEEKS[this.step];
       if(i===undefined)return "Play the cup ties";
       return "Play the "+cupTitle(i);

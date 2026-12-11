@@ -69,7 +69,9 @@ LEAGUE.afterWeek=function(sea,w){
   const i=CUP_WEEKS[w]; if(i===undefined)return;
   /* round 146: a European tie is pushed as a cup game (it needs a cup's semantics: no league record, knockout
      rules) but it is NOT an FA Cup tie, so it must not be harvested as one. It carries `euro`. */
-  const games=(sea.weeks[w]&&sea.weeks[w].games||[]).filter(g=>g.cup&&g.euro===undefined);
+  /* round 146 Build 2: nor a Carabao Cup tie. Same fault, second competition: a cup-shaped game that is not
+     this cup's must not be harvested as a round of it. */
+  const games=(sea.weeks[w]&&sea.weeks[w].games||[]).filter(g=>g.cup&&g.euro===undefined&&g.lcup===undefined);
   C.played[i]=games;
   const win=[];
   games.forEach(g=>{ win.push(g.winner); C.out[g.loser]=i });
