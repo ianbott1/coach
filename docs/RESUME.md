@@ -90,9 +90,30 @@ limit can sit BELOW the tax line (24_cap: an owner who paid the tax for a losing
 line). That is a hypothesis. default-plan.js settles it by measuring the COMMITTED state. Do not patch line 59
 on the strength of the reasoning above.
 
+## MEASURED, 23:18 (every figure a run on this build against the released pages)
+- Tier FINISHED at 84 minutes: 174 ok, 5 failing tests, all five on the known list at docs/RESUME.md:422-426.
+  Nothing new on what Ian shipped. (Two further FAIL greps are detail lines inside those five.)
+- Cups: cup-reach.js 27 of 54 released -> 54 of 54 here, six cells. MY FIRST DIAGNOSIS WAS BACKWARDS: the three
+  failing "shows a shape" cells are all ASTON VILLA (tier 1) at 303 characters, an empty screen, while Barnsley
+  (tier 3) passed all three. A lower-division club is drawn in round one at init; a top-flight club enters in
+  round two or three and sees nothing for weeks. The hub named the Carabao for no club at any step, which is why
+  Muse found no cups. The probe also reproduced Instinct's exact "leans undefinedth of 164 (middling)".
+- Skip, goals crossed inside a skip, released -> here: soccer 8/16 -> 0, hockey 11/18 -> 0, pro football 6 -> 0,
+  baseball 3 -> 0, basketball 1 lead change -> 0. Basketball's stretches-seen 30 -> 31, so Skip stays a skip.
+- Morale: released shows "Dressing room: settled, Fans: content" and nothing more; here every one of ten steps
+  in all seven games carries a reason, e.g. "That defeat hurt. Watkins took it badly: left out."
+- All seven pages built and parse-checked clean. Commits: 5f21a1d, da4b6c8, cccdf6f on round147.
+- TWO PROBE FAULTS fixed, both caught by a number moving under an unchanged verdict (see cccdf6f's message).
+  The lesson for the rest of the night: read the counts, not only the verdict.
+
+## Running
+`node tools/measure/default-plan.js` (BUILD 4's measurement), started 23:18, log
+/private/tmp/claude-501/s/085514742691/scratchpad/defaultplan.log, timeout 5400s. It plays a whole season per
+case so it is slow. DO NOT start a second copy.
+
 ## Next action, in order:
-1. At 23:40 read the tier, then build and run the three probes against the RELEASED root build first
-   (`DIST=.`), which is where they must fail, then against this build.
+1. Read defaultplan.log. It measures the COMMITTED offseason against the owner's limit, which is the one thing
+   that says whether Instinct's $9M breach is 26_offseason.js:59's TAX_LINE fallback or something else.
 2. At 23:40 read the tier, then build soccer and measure BUILD 1 against Muse's test 4 AT STEP 0, which must
    fail on the released build first.
 3. BUILD 2, then BUILD 3, per the timestamps.
