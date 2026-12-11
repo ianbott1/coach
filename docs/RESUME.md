@@ -123,16 +123,21 @@ differs (9 cases). Every simulation field matches in all three games, so BUILD 4
 into old careers, which was the one risk that outranked everything else tonight.
 
 ## Running
-Nothing.
+`$S/gfull.sh` (S = /private/tmp/claude-501/s/085514742691/scratchpad), started 00:17: the SEVEN FULL goldens,
+re-recorded with the round 147 note, 4 then 3 inside the cap. Logs $S/gf-<page>.log, done marker
+"FULL GOLDENS DONE" in $S/gfull.log. About 5 minutes a page. DO NOT start a second copy, and run nothing beside
+it except one light job.
+The seven FAST goldens are already re-recorded and all seven MATCH (00:16).
 
 ## Next action, in order:
-1. Re-record the fast goldens for all seven with a note, then the seven FULL goldens. Both moved: BUILDS 1-4 all
-   change `screens`, and BUILDS 1 and 4 change behaviour on engine 47. Put the note in a FILE and pass
-   --note "$(cat file)": CLAUDE.md's trap, apostrophes in a quoted sh -c string killed round 138's re-record.
-   Before trusting them, run the staleness check: the full record's FIRST season must equal the fast record's
-   only season field for field.
+1. When FULL GOLDENS DONE appears, run the staleness check BEFORE trusting any of them: the full record's FIRST
+   season is the same club, seed and walk as the fast record's only season, so every per-field hash of the two
+   must match. Round 137 attributed 46 moved seasons to a batch that had moved nothing, because six full
+   records were simply stale. Compare the two files per sport, field by field, and print the count of fields
+   compared beside the verdict: a check that silently compares 0 is the shape that has caught me four times
+   tonight.
 2. The fast tier, `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, about two hours. Known failures: the five
-   named in this file's KNOWN list (longrun, polish, fb-full, boxscores, injury-games). Anything else is new.
+   in this file's KNOWN list (longrun, polish, fb-full, boxscores, injury-games). Anything else is new.
    Run NOTHING beside it, and write nothing to dist/ once it has started.
-3. Report to Ian by 08:00: BUILDS 1-4 in and measured, the clip placement settled at 13/13 vs 11/13, and
-   Instinct's pro-basketball $9M case NOT reproduced (three Orlando seeds all under the limit).
+3. Report to Ian by 08:00: BUILDS 1-4 in and measured, the clip placement settled at 13/13 against 11/13, and
+   Instinct's pro-basketball $9M case NOT reproduced (three Orlando seeds, all 5.6 to 32.4 under the limit).

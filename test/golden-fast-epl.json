@@ -1,5 +1,5 @@
 {
- "fp": "99051e1625e71fa6",
+ "fp": "ecdc25c382f94255",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -345,6 +345,11 @@
    "fp": "99051e1625e71fa6",
    "from": "93f3df03c9170e70",
    "note": "Round 146: soccer engine 46 adds the Europa League, the Conference League and the Carabao Cup. New universe keys (euroOrder, euroCupWinner), new squads for the two new European pools, and a third cup in the calendar, so the universe, games, screens and history all move. Measured and meant: cups-all 48 of 48, lcup 16 of 16, lcup-screen 14 of 14, engines 44 and 45 identical to the commit before this work."
+  },
+  {
+   "fp": "ecdc25c382f94255",
+   "from": "99051e1625e71fa6",
+   "note": "Round 147, engine 47. Four builds from the testers' reports of 10 December 2026. Cup prize money for both domestic cups paid to every club into the transfer kitty (engine 47), a Cups and Europe panel on the team page, the Carabao bracket from the round you enter, giant-killings flagged; no skip can cross a goal (every goal in soccer and hockey, a lead change or a big swing elsewhere), measured 8 of 16 goals crossed in soccer and 11 of 18 in hockey on the released build against 0 here; morale records and says why it moved, numerically inert by construction and confirmed so by the old-engine proof; and the staff now bid in the market (pxStaffOffers, engine 47), where the offers list was the only choice on the summer screen with no staff plan behind it. Screens moved in all seven from the panel and the dressing-room reason line. Behaviour moved on engine 47 only: the kitty and the staff offers. Old engines proved identical field by field at 44, 45 and 46 (81 comparisons, only screens differing)."
   }
  ],
  "result": {
@@ -357,9 +362,9 @@
     "rec": "8d27e4fc433b86d2",
     "poll": "4e3c4ea2d85d9c52",
     "heis": "1fcefcf270480801",
-    "history": "a0af815e9be766a3",
-    "universe": "c09a2c0f14518cf9",
-    "screens": "8f79ce848f883cd1"
+    "history": "452d60c167fd8df2",
+    "universe": "60f63d5915c8a839",
+    "screens": "530057dc736407b9"
    }
   ]
  }
