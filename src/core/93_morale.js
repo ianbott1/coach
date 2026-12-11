@@ -124,17 +124,35 @@ function pplStep(sea,phase,at){
       // the fans: results, a big night bigger, and back toward the middle
       const fan=P.fan[t]; P.fan[t]=Math.max(5,Math.min(98,fan+(won?2.4:lost?-2.4:0)*big*f+(55-fan)*0.035*f));
       P.chem[t]=Math.max(20,Math.min(95,P.chem[t]+(won?0.5:lost?-0.5:0)*f+(60-P.chem[t])*0.03*f));
+      /* round 147. Instinct, 10 December 2026: "the player rarely hears the story: morale moves and nobody says
+         why". Every reviewer put the living dressing room first, and the engine already knows the answer, it just
+         never said it. So each man's move is recorded with the terms that caused it, for the user's club only.
+         DELIBERATELY numerically inert: every statement that touches `d` below is byte for byte what it was, and
+         the W lines recompute the same expressions separately. Morale values do not move by a thousandth, which
+         is a property the goldens can check: this build adds words and nothing else. */
+      const WHY=(t===sea.userTeam)?[]:null;
       R.forEach((p,i)=>{ if(!p)return; const T=traitsOf(p), tf=1.3-(T.te-1)/19*0.6, st=i<POS.length?p:R[i-POS.length];
         let d=(won?2:lost?-2:0)*big*tf;
+        const W=WHY?{res:(won?2:lost?-2:0)*big*tf,play:0,form:0,deal:0,run:0}:null;
         const active=i<POS.length?!hurt.has(i):hurt.has(i-POS.length);
         if(i<POS.length)d+=active?0.6:-0.3;
         else if(active)d+=0.8;
         else if(st&&wantsToStart(p,st))d-=0.3+T.am/20;
         else d-=0.05;
+        if(W){ if(i<POS.length)W.play=active?0.6:-0.3;
+          else if(active)W.play=0.8;
+          else if(st&&wantsToStart(p,st))W.play=-(0.3+T.am/20);
+          else W.play=-0.05;
+          W.sat=(i>=POS.length)&&!active; W.played=active; W.start=i<POS.length }
         const fm=typeof formOf==="function"&&p.st2?formOf(p,p.p||POS[i%POS.length].p):null; if(fm==="hot")d+=0.8; else if(fm==="cold")d-=0.6;
         if(!pplCollege()&&p.k&&p.k.yrs<=1&&T.am>=13&&T.lo<=9)d-=0.5;
         if(lost&&run.n>=RN(3)&&T.te<=7)d-=0.8;
-        p.mo=Math.max(3,Math.min(97,p.mo+d*f+(moBase(p)-p.mo)*0.07*f)) }) });
+        if(W){ if(fm==="hot")W.form=0.8; else if(fm==="cold")W.form=-0.6;
+          if(!pplCollege()&&p.k&&p.k.yrs<=1&&T.am>=13&&T.lo<=9)W.deal=-0.5;
+          if(lost&&run.n>=RN(3)&&T.te<=7)W.run=-0.8;
+          WHY.push({n:p.n,d:d,w:W}) }
+        p.mo=Math.max(3,Math.min(97,p.mo+d*f+(moBase(p)-p.mo)*0.07*f)) });
+      if(WHY&&WHY.length){ P.why={s:at,won:won,lost:lost,men:WHY.sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)).slice(0,6)} } });
     // a leader steps up: a losing run, and a man the room listens to calls them together (once a run)
     if(run.won===false&&run.n===RN(3)&&!g0(by[t]).po){ const L=R.filter(p=>p&&traitsOf(p).le>=15&&p.mo>=45).sort((a,b)=>traitsOf(b).le-traitsOf(a).le)[0];
       if(L){ P.chem[t]=Math.min(95,P.chem[t]+5); R.forEach(p=>{ if(p)p.mo=Math.min(97,p.mo+2) });
@@ -373,12 +391,37 @@ function talkHTML(my){
       <div class="fnote talknote">Play on and your assistant has a quiet word instead.</div>`+talkStaff(T) }
   if(said&&said.st===SEA.step)return `<div class="note talkdone ${said.tone||""}">${esc(said.l)}</div>`;
   return "" }
+/* round 147. Instinct: "morale moves and nobody says why", and every reviewer put the living dressing room
+   first. The engine has always known the answer (the result, who played, who sat, form, a contract running
+   down, a losing run getting to a short fuse); it simply never said it. 93_morale records those terms per man
+   now, and this says them, naming the two who rose most and the two who fell most.
+   No number, no bar and no gauge, though Muse asks for one three times: Ian's rule is to describe effects in
+   words rather than show the engine's figures, and a reason beats a meter anyway, which is what Instinct
+   actually asked for ("every morale move gets a reason line"). */
+function moraleWhyHTML(my){
+  try{
+    const P=SEA&&SEA.ppl, Q=P&&P.why; if(!Q||!Q.men||!Q.men.length)return "";
+    const sur=n=>esc(String(n||"").split(" ").slice(-1)[0]);
+    const why=w=>{ const b=[["play",w.play||0],["form",w.form||0],["deal",w.deal||0],["run",w.run||0]]
+        .sort((x,y)=>Math.abs(y[1])-Math.abs(x[1]))[0];
+      const k=b[0], v=b[1];
+      if(!v)return "the result did it";
+      if(k==="play")return v>0?(w.start?"he kept his place":"he got on"):(w.sat?"he sat it out":"he is behind someone now");
+      if(k==="form")return v>0?"he is in form":"his touch has gone";
+      if(k==="deal")return "his contract is running down";
+      return "the run of results is getting to him" };
+    const up=Q.men.filter(x=>x.d>0.4).slice(0,2), dn=Q.men.filter(x=>x.d<-0.4).slice(0,2);
+    const bits=[Q.won?"The win lifted the room":Q.lost?"That defeat hurt":"The draw left the room flat"];
+    up.forEach(x=>bits.push(sur(x.n)+" is happier, "+why(x.w)));
+    dn.forEach(x=>bits.push(sur(x.n)+" is not, "+why(x.w)));
+    if(bits.length<2)return "";
+    return `<div class="fnote roomwhy">${bits.join(". ")}.</div>` }catch(e){ return "" } }
 /* the team card's line: the dressing room, the fans, the captain */
 function roomLineHTML(my){
   if(!SEA||!SEA.ppl||!SEA.roster||!SEA.roster[my])return "";
   const P=SEA.ppl, m=teamMorale(SEA,my), f=P.fan[my], fw=f>=80?"buzzing":f>=64?"happy":f>=46?"content":f>=30?"restless":"angry";
   const tag=(v,t)=>`<span class="${v>=64?"ok":v<38?"no":""}" style="color:${v>=64?"var(--good,#7bd88f)":v<38?"var(--bad,#ff7a7a)":"inherit"}">${t}</span>`;
-  return `<div class="roomline fnote" title="How your players feel (their morale, and how they get on) and how your supporters feel. A happy room plays a little better; a buzzing crowd helps a little at home.">Dressing room: ${tag(m,moWord(m))} &middot; Fans: ${tag(f,fw)}${P.cap[my]?` &middot; Captain: ${esc(P.cap[my])}`:""}</div>` }
+  return `<div class="roomline fnote" title="How your players feel (their morale, and how they get on) and how your supporters feel. A happy room plays a little better; a buzzing crowd helps a little at home.">Dressing room: ${tag(m,moWord(m))} &middot; Fans: ${tag(f,fw)}${P.cap[my]?` &middot; Captain: ${esc(P.cap[my])}`:""}</div>`+moraleWhyHTML(my) }
 /* the player's page: who he is, and how he is */
 function personHTML(p,team){
   if(!SEA||!SEA.ppl||!p)return "";

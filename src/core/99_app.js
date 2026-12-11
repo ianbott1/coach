@@ -20,6 +20,27 @@ function ffLateStop(L){
   try{ if(!L||typeof SPORT==="undefined"||!SPORT.lateFloor)return false;
     const F=SPORT.lateFloor, D=L.drives||[], d=D[D.length-1]; if(!d||!F.late(D,d))return false;
     const h=d.sh!==undefined?d.sh:d.h, a=d.sa!==undefined?d.sa:d.a; return Math.abs((h||0)-(a||0))<=(F.skip||F.close) }catch(e){ return false } }   // round 88: Skip's own margin where a finish turns within one stretch (basketball)
+/* round 147. Muse, 10 December 2026, on soccer: her match's only goal "happened between calls and 'Skip to next
+   call' jumped straight past it to full time. In Full Match mode, the player never saw the goal." Her words for
+   it are the cardinal sin, and all three reviewers put staging the decisive moment first in the whole suite.
+   Skip already stops once for a close finish (ffLateStop, round 79, after Ian saw it jump to the final of a
+   one-score game) and once for an overtime. It now also stops when the score moves, so a skip can never cross
+   a goal: "Skip to next call" becomes "jump to the next big moment", which is what all three asked for.
+   Per sport, because a stop at every basket would make Skip useless: in soccer and hockey every goal stops it,
+   since every goal there decides something; elsewhere only a score that changes who is ahead, or a swing big
+   enough to be an event in itself (a touchdown, a grand slam). */
+const FF_SCORE_ANY={soccer:1,hockey:1};
+const FF_SCORE_SWING={football:6,baseball:3,basketball:99};   // 99: a lead change and nothing else
+function ffScoreStop(L,pH,pA){
+  try{
+    if(!L||!L.eng||typeof SPORT==="undefined")return false;
+    const h=L.eng.h||0, a=L.eng.a||0, p0=pH||0, p1=pA||0;
+    if(h===p0&&a===p1)return false;                      // nothing was scored in this stretch
+    if(FF_SCORE_ANY[SPORT.id])return true;
+    const was=p0-p1, now=h-a;
+    if((was>0)!==(now>0)||(was<0)!==(now<0))return true;  // who is ahead changed
+    return Math.max(h-p0,a-p1)>=(FF_SCORE_SWING[SPORT.id]||99);
+  }catch(e){ return false } }
 function lateFloorDue(L,any){
   try{ if(!LATE_FLOOR_ON||!L||L.h2h||L.lateShown||typeof SPORT==="undefined"||!SPORT.lateFloor)return false;
     const F=SPORT.lateFloor, D=L.drives||[], d=D[D.length-1]; if(!d||!F.late(D,d))return false;
@@ -305,6 +326,9 @@ function liveTick(){
     // inning, tied 2-2" then "Top of the 6th, 1-2"): a call inside this stretch already showed its score, so the held
     // score starts there, never behind it
     { const q=live.askScore; if(q&&q.n===live.drives.length&&q.h>=pH&&q.a>=pA&&q.h<=live.eng.h&&q.a<=live.eng.a){ pH=q.h; pA=q.a } }
+    /* round 147: cleared HERE, before the playback and highlight decisions below, which all test !live.ff.
+       Stopping after them would halt the skip on the goal's stretch and still not show the goal. */
+    if(live.ff&&ffScoreStop(live,pH,pA)){ live.ff=false; live.ffScore=(live.ffScore||0)+1 }
     live.drives.push(r.drive); fresh=r.drive;
     // round 66: when a highlight will play this stretch, the page keeps the score, the run of play and the goal's
     // sound and flash as they were until the clip is over (Ian: a goal was told before the ball went in). hlRelease
