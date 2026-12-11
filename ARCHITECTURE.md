@@ -6441,6 +6441,11 @@ seven. At 48 the only golden field that moves is `universe`, because the univers
 (20_engine.js:494); every result field (games, post, champion, rec, poll, history, screens) still matches.
 Seven fast and seven full goldens re-recorded, all MATCH, 0 stale.
 
+The goldens cannot prove the gate, because `hlCan()` is false in the harness and no clip is ever played in the
+walk: a broken gate would not move a single hash. The proof that counts is the measurement itself re-run on
+the old engine. `ENGINE_NOW=47 DIST=dist/site node tools/measure/moments.js` on the ENGINE 48 BUILD returns
+8 of 68, exactly the published 147 baseline, so an old career gets the old staging.
+
 **Four faults found in my own work this round, three of them by the advisor.** Recorded because each one
 produced a confident wrong number first:
 1. *The probe counted a bye as a game that staged nothing.* Pro football's alarming "min 0" beside a median of
@@ -6448,14 +6453,18 @@ produced a confident wrong number first:
 2. *Dead code described as the mechanism.* `hlWP`/`hlSwing` computed leverage as the swing in the game's own
    live win chance, and `hlModeFor` never called them. I had told Ian, RESUME and a commit that this was how
    the rule worked. Deleted.
-3. **The budget counted each stretch twice, and no node test could ever have seen it.** `hlWillPlay` asks for
-   clips and stores `HL.pending`; `hlPlay` asks again whenever the pending it finds is not this drive's. Six of
-   the seven sports reach `hlClipsFor` twice for one stretch, soccer 18 of 18, so the floor was spent at twice
-   the rate. `hlCan()` is false under the node harness, so `hlWillPlay` returns before it ever asks for clips:
-   every harness measurement was of a call path players never take. `tools/measure/callpath.js` drives a real
-   browser, wraps `hlClipsFor` and counts calls per drive; it now reports MATCH 7, the budget counting each
-   staged stretch exactly once. **The general lesson: where `hlCan()` gates the code, the harness is blind and
-   only a browser can measure it.**
+3. *A bug I reported that did not exist.* `tools/measure/callpath.js` showed six of seven sports reaching
+   `hlClipsFor` TWICE for one stretch (soccer 18 of 18), and I read that as the budget double-counting and
+   spending its floor at twice the rate. It does not. In that same output "asked twice" equals drives minus
+   staged in all seven (18-0, 12-8, 8-5, 9-9, 20-15, 24-16, 9-5): the stretches asked twice are exactly the
+   ones that returned NO clips, because `hlWillPlay` asks, gets nothing, stores no pending, and `hlPlay` then
+   asks again. An empty stretch never increments the counter, so no double count was ever possible and the
+   8-of-68 to 1-of-68 result was valid before the "fix". The dedupe in `hlClipsFor` is kept as a guard, but it
+   repaired nothing. The lesson is the narrower one: a number that looks alarming still has to be reconciled
+   against the other numbers in the same output before it is called a bug.
+   **What IS true and worth keeping:** where `hlCan()` gates the code, the node harness is blind, because
+   `hlWillPlay` returns before it ever asks for clips. Only a browser can measure that path, which is what
+   `tools/measure/callpath.js` exists for; it reports MATCH 7.
 4. *A proof that compared a file to itself.* My first old-engine comparison grepped the hash out of
    `MISMATCH <expected> expected, got <actual>` and took the FIRST one, which is the expected value from the
    golden file and therefore equal by construction. It printed "0 of 7 moved" and proved nothing. Compare the
