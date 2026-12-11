@@ -1,5 +1,5 @@
 {
- "fp": "7673cbb76396b7c7",
+ "fp": "fffa24cf117afacd",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -865,6 +865,11 @@
    "fp": "7673cbb76396b7c7",
    "from": "6c8e8a5f6beda828",
    "note": "Round 147, engine 47. Four builds from the testers' reports of 10 December 2026. Cup prize money for both domestic cups paid to every club into the transfer kitty (engine 47), a Cups and Europe panel on the team page, the Carabao bracket from the round you enter, giant-killings flagged; no skip can cross a goal (every goal in soccer and hockey, a lead change or a big swing elsewhere), measured 8 of 16 goals crossed in soccer and 11 of 18 in hockey on the released build against 0 here; morale records and says why it moved, numerically inert by construction and confirmed so by the old-engine proof; and the staff now bid in the market (pxStaffOffers, engine 47), where the offers list was the only choice on the summer screen with no staff plan behind it. Screens moved in all seven from the panel and the dressing-room reason line. Behaviour moved on engine 47 only: the kitty and the staff offers. Old engines proved identical field by field at 44, 45 and 46 (81 comparisons, only screens differing)."
+  },
+  {
+   "fp": "fffa24cf117afacd",
+   "from": "7673cbb76396b7c7",
+   "note": "Engine 48 (round 148): the moment budget. The only golden field that moves is `universe`, because the\nuniverse record stores engV (20_engine.js:494) and that is now 48. Measured: at ENGINE_NOW=47 both this\nbuild and the published 47 build MATCH the old golden exactly in all seven, so an old career is unchanged;\nat 48 every result field (games, post, champion, rec, poll, history, screens) still matches and only the\nstored engine number differs. The budget itself is invisible to the walk because hlCan() is false in the\nharness, so no clip is ever played there; it is measured by tools/measure/moments.js and callpath.js."
   }
  ],
  "result": {
@@ -878,7 +883,7 @@
     "poll": "ba9e3899b85863f9",
     "heis": "062af502c87fd1fb",
     "history": "5b8a0dfcd1f48076",
-    "universe": "c6eeee950e3a884d",
+    "universe": "b033cf8016b1a2dc",
     "screens": "d8681ea4941dbb93"
    },
    {
@@ -890,7 +895,7 @@
     "poll": "6164c87123a3d7ce",
     "heis": "4b68b067b32bd15a",
     "history": "0f1c46576c70ab94",
-    "universe": "e66842bac5845eda",
+    "universe": "f6627c82c66f247a",
     "screens": "dd4648d693815a13"
    },
    {
@@ -902,7 +907,7 @@
     "poll": "912269bba1245470",
     "heis": "637e14adb6e913d4",
     "history": "5be2d14c1c1a0529",
-    "universe": "75db3ae2aa2e1cd5",
+    "universe": "40d0fc2b239ec2e8",
     "screens": "3f1cf7c4803e3636"
    },
    {
@@ -914,7 +919,7 @@
     "poll": "216d82e64704547a",
     "heis": "f78ba1031a8730f9",
     "history": "7d526f2939320129",
-    "universe": "333e102a4a0e6903",
+    "universe": "ac735ae24936483c",
     "screens": "7792fdedf8e9b9e3"
    }
   ],
@@ -928,7 +933,7 @@
     "poll": "dad329ec41ab0181",
     "heis": "eb6e2a04db4695d4",
     "history": "5236603b8f5e0d8c",
-    "universe": "651e8333cd795ae0",
+    "universe": "6fb48d3884975450",
     "screens": "3b44c05b825871be"
    },
    {
@@ -940,7 +945,7 @@
     "poll": "58addd7fdd94b305",
     "heis": "210222b4fb5412cd",
     "history": "f3edc745f2cdc888",
-    "universe": "e212722077125691",
+    "universe": "0c90314b2b4def03",
     "screens": "31b499622fbfbfc1"
    },
    {
@@ -952,7 +957,7 @@
     "poll": "89cdc41c1b9ca4e1",
     "heis": "4c3e07c0defb039a",
     "history": "dd6076adea8bb289",
-    "universe": "6cb99506bd865620",
+    "universe": "5cd806d2938eaf01",
     "screens": "b0f30cebc22789c5"
    },
    {
@@ -964,7 +969,7 @@
     "poll": "29b6f25d7d775efa",
     "heis": "252b0c240c0f5a52",
     "history": "bb387c2d6ee46b31",
-    "universe": "640cf5ed717aef76",
+    "universe": "729c1f5dd5ea38c2",
     "screens": "682928d5e6bfa0c0"
    }
   ],
@@ -978,7 +983,7 @@
     "poll": "0886e270fd113fa0",
     "heis": "43018e792e496189",
     "history": "9898886c9c82474d",
-    "universe": "e897beee064fa15d",
+    "universe": "43def7a0f4de1c63",
     "screens": "0f283bbcb0a4ad15"
    },
    {
@@ -990,7 +995,7 @@
     "poll": "87413a03241b2ee1",
     "heis": "9957f8cdae2f146f",
     "history": "f9fab70804b7445e",
-    "universe": "d7ba58c3f65d98f6",
+    "universe": "0e389217dae4c74e",
     "screens": "fccc48975976cddf"
    },
    {
@@ -1002,7 +1007,7 @@
     "poll": "fa59153cf2d2587a",
     "heis": "46a460609139d1d7",
     "history": "dcf66555b50064da",
-    "universe": "fab8a0d4e2c5e1c5",
+    "universe": "65d99258057496f2",
     "screens": "9bb712ccb09797ea"
    }
   ],
@@ -1016,7 +1021,7 @@
     "poll": "04056506ae8dd63d",
     "heis": "ba5b958c4e361e74",
     "history": "8b479cd457c51935",
-    "universe": "5fd7717596b704a5",
+    "universe": "ff6d77cbb3772b02",
     "screens": "849727101265c41f"
    },
    {
@@ -1028,7 +1033,7 @@
     "poll": "04971cb7bdc76d25",
     "heis": "ca065e9fa0f7f96b",
     "history": "a2a3c2a42109f679",
-    "universe": "23e3f9f6a55e50a1",
+    "universe": "a0bdcbcd7dcdaa8f",
     "screens": "7578befdf41c0ea4"
    },
    {
@@ -1040,7 +1045,7 @@
     "poll": "7827ea724fb16db1",
     "heis": "14c85e37b212a7c3",
     "history": "e2ac8438531c429c",
-    "universe": "fd0f5decb121b296",
+    "universe": "77d429443b2c6851",
     "screens": "b1fd17bcf337c868"
    }
   ],

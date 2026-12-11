@@ -1,5 +1,5 @@
 {
- "fp": "59976a5dbdb7c23a",
+ "fp": "da3d3e73f67d8c26",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -820,6 +820,11 @@
    "fp": "59976a5dbdb7c23a",
    "from": "c548d7ab650189d2",
    "note": "Round 147, the morning after. BUILD 4 seeds the staff's portal offers into the college offseason plan so the default is not an illegal one. The plan card then called those offers the player's own: an untouched card read \"Your plan\" with \"1 offer of yours, your change\". That is the same fault Instinct and Grokbot reported about the budget row, which 94_staffplan.js records in its own comment, reintroduced from the other side. pxSeedOffers now records what it wrote (picks.offersStaff) and pxOffersMine compares against it, the way the budget row compares against the staff's quarter-each split rather than against emptiness. Measured both ways in both college games: untouched reads as the staff's plan, a changed offer reads as yours, and setting it back to the staff's clears the marker. 6 checks, 0 failed."
+  },
+  {
+   "fp": "da3d3e73f67d8c26",
+   "from": "59976a5dbdb7c23a",
+   "note": "Engine 48 (round 148): the moment budget. The only golden field that moves is `universe`, because the\nuniverse record stores engV (20_engine.js:494) and that is now 48. Measured: at ENGINE_NOW=47 both this\nbuild and the published 47 build MATCH the old golden exactly in all seven, so an old career is unchanged;\nat 48 every result field (games, post, champion, rec, poll, history, screens) still matches and only the\nstored engine number differs. The budget itself is invisible to the walk because hlCan() is false in the\nharness, so no clip is ever played there; it is measured by tools/measure/moments.js and callpath.js."
   }
  ],
  "result": {
@@ -833,7 +838,7 @@
     "poll": "f4079b3d7926b4ea",
     "heis": "f893f22fc4107a7a",
     "history": "71c362e832211997",
-    "universe": "e2e050d133d9f554",
+    "universe": "c85dc0f05b9a1e43",
     "screens": "e249e7b796f7a160"
    },
    {
@@ -845,7 +850,7 @@
     "poll": "5e5f42f18754474f",
     "heis": "2f220416e83d2a43",
     "history": "01c5a87309b19679",
-    "universe": "eedda570979e246d",
+    "universe": "11bb1c08b5254649",
     "screens": "fd4180091916ccf9"
    }
   ],
@@ -859,7 +864,7 @@
     "poll": "d34ee007aa2a776d",
     "heis": "749d438ac26015d9",
     "history": "e6bfe0b9bb9a4b8e",
-    "universe": "14f1b6a060bd4c00",
+    "universe": "ba4c644753287f1a",
     "screens": "5281feb8c6da194a"
    },
    {
@@ -871,7 +876,7 @@
     "poll": "26eb772d33d0440a",
     "heis": "4f16265f639e336a",
     "history": "55981d78f2740af4",
-    "universe": "320fcf346604f7c8",
+    "universe": "7eb42d79408449c4",
     "screens": "618e7085ddac4ac3"
    }
   ],
@@ -885,7 +890,7 @@
     "poll": "ff039326591cface",
     "heis": "3bbc2bb7f552d4db",
     "history": "03be212d817fccb7",
-    "universe": "b8b1ee925ec349d2",
+    "universe": "448de8269de1c8e9",
     "screens": "bde75a828bebf891"
    },
    {
@@ -897,7 +902,7 @@
     "poll": "c8b4629c18de3a82",
     "heis": "37a7a78dbdd72509",
     "history": "3c6b8dbbdde91fd1",
-    "universe": "64a65cba8ec4a8e0",
+    "universe": "8886922cc4b2dc34",
     "screens": "d4e2253ec9614c9e"
    }
   ],

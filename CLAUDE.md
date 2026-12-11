@@ -316,6 +316,10 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   auto or scroll AND whose `scrollWidth-clientWidth>1`; the corrected probe reports 0 clipped in all seven. This
   is the same shape as the `elementFromPoint` note above: the honest probe is the one that cannot see off-screen,
   and the rect probe is the one that lies confidently.
+- `wait -n` does not exist in this Mac's bash (3.2), so the usual `while [ $(jobs -r | wc -l) -ge 4 ]; do wait -n; done`
+  throttle fails open: it spins, writes "wait: -n: invalid option" as fast as it can (12.5MB in one round 148 run)
+  and starts EVERY job at once instead of four. It looks like a working cap right up until you count the processes.
+  Use `xargs -P 4`, or a plain `wait` after each group of four, and count with `pgrep` before believing the cap held.
 - Do not run a probe, a golden or anything else beside a tier. A tier at four workers and two browsers is already at
   Ian's cap, and the measurement probes I ran next to one made "pro basketball: the win chance follows the score in
   overtime" fail in it; alone on the same build it MATCHes over 900 samples. The tier is cheap to wait for and a

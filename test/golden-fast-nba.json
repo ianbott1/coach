@@ -1,5 +1,5 @@
 {
- "fp": "d1ea472df0060172",
+ "fp": "6c9480abecba79bb",
  "log": [
   {
    "fp": "4b280136fbac3641",
@@ -330,6 +330,11 @@
    "fp": "d1ea472df0060172",
    "from": "1a5003049e3726aa",
    "note": "Round 147, engine 47. Four builds from the testers' reports of 10 December 2026. Cup prize money for both domestic cups paid to every club into the transfer kitty (engine 47), a Cups and Europe panel on the team page, the Carabao bracket from the round you enter, giant-killings flagged; no skip can cross a goal (every goal in soccer and hockey, a lead change or a big swing elsewhere), measured 8 of 16 goals crossed in soccer and 11 of 18 in hockey on the released build against 0 here; morale records and says why it moved, numerically inert by construction and confirmed so by the old-engine proof; and the staff now bid in the market (pxStaffOffers, engine 47), where the offers list was the only choice on the summer screen with no staff plan behind it. Screens moved in all seven from the panel and the dressing-room reason line. Behaviour moved on engine 47 only: the kitty and the staff offers. Old engines proved identical field by field at 44, 45 and 46 (81 comparisons, only screens differing)."
+  },
+  {
+   "fp": "6c9480abecba79bb",
+   "from": "d1ea472df0060172",
+   "note": "Engine 48 (round 148): the moment budget. The only golden field that moves is `universe`, because the\nuniverse record stores engV (20_engine.js:494) and that is now 48. Measured: at ENGINE_NOW=47 both this\nbuild and the published 47 build MATCH the old golden exactly in all seven, so an old career is unchanged;\nat 48 every result field (games, post, champion, rec, poll, history, screens) still matches and only the\nstored engine number differs. The budget itself is invisible to the walk because hlCan() is false in the\nharness, so no clip is ever played there; it is measured by tools/measure/moments.js and callpath.js."
   }
  ],
  "result": {
@@ -343,7 +348,7 @@
     "poll": "b29d73a01235ee21",
     "heis": "518d1b18f940a574",
     "history": "60e1b716d1343705",
-    "universe": "7b37dd9e4c309d02",
+    "universe": "445ed6afb7287336",
     "screens": "e16f17a743e3b18e"
    }
   ]

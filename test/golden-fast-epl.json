@@ -1,5 +1,5 @@
 {
- "fp": "f71102493d53631d",
+ "fp": "1ee1118c63bec69d",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -360,6 +360,11 @@
    "fp": "f71102493d53631d",
    "from": "9204b53b9e444e20",
    "note": "Round 147, soccer, the morning after. The Cups and Europe panel's Europe row misread euroFate, which is an end-of-season verdict returning whole sentences, not a round name. Three faults: the row read \"out in the Out in the league phase\"; it read that at step 0, because a club in the pool and not yet drawn into the knockout gets the same verdict; and the winners branch could never run, since it tested for lowercase \"winners\" while euroFate returns \"Winners\", so a club that had just won the Champions League would have been told it went out in the Winners. The verdict is now trusted only once the club has played a European tie, and before that the row says the draw is to come. Walked through a season: 20 distinct Europe rows, 0 artefacts."
+  },
+  {
+   "fp": "1ee1118c63bec69d",
+   "from": "f71102493d53631d",
+   "note": "Engine 48 (round 148): the moment budget. The only golden field that moves is `universe`, because the\nuniverse record stores engV (20_engine.js:494) and that is now 48. Measured: at ENGINE_NOW=47 both this\nbuild and the published 47 build MATCH the old golden exactly in all seven, so an old career is unchanged;\nat 48 every result field (games, post, champion, rec, poll, history, screens) still matches and only the\nstored engine number differs. The budget itself is invisible to the walk because hlCan() is false in the\nharness, so no clip is ever played there; it is measured by tools/measure/moments.js and callpath.js."
   }
  ],
  "result": {
@@ -373,7 +378,7 @@
     "poll": "4e3c4ea2d85d9c52",
     "heis": "1fcefcf270480801",
     "history": "452d60c167fd8df2",
-    "universe": "60f63d5915c8a839",
+    "universe": "1647f37b276da80e",
     "screens": "f5fdcfde3dba60f7"
    }
   ]
