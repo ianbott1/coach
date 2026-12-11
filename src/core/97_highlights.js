@@ -50,11 +50,95 @@ function hlAmbient(){
   HL.amb=requestAnimationFrame(loop) }
 /* will this stretch play clips? Asked before the page is drawn, so it can keep the result back (round 66); the clips
    are kept for hlPlay */
+/* ===== Round 148 (engine 48): STAGE THE MOMENTS =====
+   All three reviewers put this first. Muse: "the series already knows how to stage one moment (the baseball
+   grand slam); it needs to stage three per game, every game."
+
+   WHAT WAS WRONG. Every sport's choreographer picks its clips PER STRETCH and caps them there (hlTrim 3 in
+   "key", 5 in "all"). Nothing ever looked at the GAME. So a quiet game staged almost nothing, and the stretch
+   that decided it was staged no differently from any other, because no stretch knows it is the important one.
+
+   WHAT THIS DOES. It gives the game a moment budget and spends it where the game actually turned. Leverage is
+   not a new model: it is the swing in the game's OWN live win chance (liveChance, 94_staffplan), the number
+   the bar already draws, so a staged moment and the bar can never disagree. That was Grokbot's complaint about
+   one consistent number, and it is why nothing here invents a second one.
+
+   THE RULE, and why it is shaped like this:
+     - a stretch that changed the lead is always staged richly. That is Muse's "the decisive play always
+       shown": online we cannot know which lead change is the last one, but the last one IS the decisive play,
+       so staging every one of them stages it without foresight.
+     - otherwise, while the game is behind its pace of three, EVERY stretch is staged richly, whether or not it
+       scored. Uniformly, and that is the point. Raising the staging only where a goal had just gone in would
+       make the richer staging itself announce the goal, which is exactly the suspense rule in CLAUDE.md
+       ("never reveal a goal or whose chance it is before the ball arrives"). Uniform means a 0-0 game gets its
+       three out of saves and misses, which is the game that needed them most.
+     - otherwise the player's own setting, untouched.
+
+   ADDITIVE ONLY. The richer mode is "all", never "full": in all seven pickers "all" is a superset of "key"
+   (it drops the closeness gate and raises the per-stretch trim), and "full" means something else entirely
+   (baseball and basketball return [] in "full" because every at-bat or possession plays instead). So no
+   stretch can ever be staged with FEWER clips than before, which is what keeps round 147's skip-clip result
+   (13 of 13 goals crossed by a skip) true.
+
+   Gated on engine 48 the way football/72_highlights.js:41 gates on 34: a season in progress keeps its own
+   engine and a career takes this at its next summer. */
+function hlWP(L,d){
+  try{
+    if(typeof liveChance!=="function"||typeof liveTau!=="function"||typeof liveScore!=="function")return null;
+    if(!L||!L.g||!L.pre)return null;
+    const sc=liveScore(d); if(!sc||sc[0]===undefined)return null;
+    const meH=L.g.home===S.myTeam, m=meH?sc[0]-sc[1]:sc[1]-sc[0], tau=liveTau(d);
+    const A0=L.pre0||L.pre, wq=Math.max(0,Math.min(1,tau)),
+      prior=L.pre.map((x,i)=>wq*(A0[i]!=null?A0[i]:x)+(1-wq)*x),
+      sig=(typeof LIVE_SIG!=="undefined"&&LIVE_SIG[LEAGUE.id])||10,
+      poss=d.q!==undefined?(d.home===meH?-1:1):0;
+    const r=liveChance(m,tau,prior,sig,poss);
+    return r&&r[0]!=null?r[0]:null;
+  }catch(e){ return null } }
+/* how much this stretch moved the game, 0..1 */
+function hlSwing(L,d){
+  const D=(L&&L.drives)||[], i=D.indexOf(d); if(i<0)return 0;
+  const a=hlWP(L,d); if(a==null)return 0;
+  const b=i>0?hlWP(L,D[i-1]):(L.pre?L.pre[0]:null);
+  return b==null?0:Math.abs(a-b); }
+/* did the lead change hands over this stretch (a tie broken, or a lead taken back)? */
+function hlLead(L,d){
+  try{
+    const D=(L&&L.drives)||[], i=D.indexOf(d); if(i<0)return false;
+    const now=liveScore(d); if(!now||now[0]===undefined)return false;
+    let pv=null; for(let k=i-1;k>=0;k--){ const s=liveScore(D[k]); if(s&&s[0]!==undefined){ pv=s; break } }
+    if(!pv)return now[0]!==now[1];
+    const w=(s)=>s[0]>s[1]?1:s[0]<s[1]?-1:0;
+    return w(now)!==0&&w(now)!==w(pv);
+  }catch(e){ return false } }
+/* the moment budget: three a game, paced by how much game is left */
+const HL_PER_GAME=3;
+function hlBehind(L,d){
+  try{
+    const n=(L.hlStaged||0), tau=Math.max(0,Math.min(1,liveTau(d)));
+    return n < HL_PER_GAME*(1-tau);
+  }catch(e){ return false } }
+/* the mode this stretch is staged in: the player's, or "all" where the game needs the moment */
+function hlModeFor(L,d){
+  const base=hlMode();
+  if(typeof ENGINE_V==="undefined"||ENGINE_V<48)return base;
+  if(!L||!d||base==="off"||base==="all"||base==="full"||base==="pb")return base;
+  try{ if(hlLead(L,d)||hlBehind(L,d))return "all" }catch(e){}
+  return base; }
+/* THE one place a stretch's clips are chosen, so the live game, the game page's watch (watch.hlm) and
+   tools/measure/moments.js all ask the same question and share one counter. Counting here and not in the
+   callers is what stops hlWillPlay and hlPlay counting the same stretch twice: hlPlay reuses HL.pending. */
+function hlClipsFor(L,d,modeOverride){
+  let c=[]; const m=modeOverride||hlModeFor(L,d);
+  try{ c=HL_SPORT.clips(L,d,m)||[] }catch(e){ c=[] }
+  if(c.length&&L){ L.hlStaged=(L.hlStaged||0)+1; L.hlClips=(L.hlClips||0)+c.length }
+  return c; }
+
 function hlWillPlay(L,drive){
   HL.pending=null;
   if(!hlCan()||hlMode()==="off"||!L||L.ff||L.ask||!drive)return false;
   // not the pitch box: the screen before may be a call, with none; the live view drawn next has one (hlPlay checks)
-  let clips=[]; try{ clips=HL_SPORT.clips(L,drive,hlMode())||[] }catch(e){ clips=[] }
+  let clips=hlClipsFor(L,drive);
   if(!clips.length)return false;
   HL.pending={drive:drive,clips:clips}; return true }
 /* the clips are over (or skipped): the score, the run of play, the sound and the flash */
@@ -65,7 +149,7 @@ function hlRelease(quiet){
 /* the clips of the drives the engine adds at the end (overtime, a shoot-out), one after another; ms they take */
 function hlPlayTail(L,drives){
   if(!hlCan()||hlMode()==="off"||!L)return 0;
-  let clips=[]; drives.forEach(d=>{ try{ clips=clips.concat(HL_SPORT.clips(L,d,hlMode())||[]) }catch(e){} });
+  let clips=[]; drives.forEach(d=>{ clips=clips.concat(hlClipsFor(L,d)) });   // round 148: the tail is overtime and the shoot-out, where the lead changes for the last time
   if(!clips.length)return 0;
   HL.pending={drive:drives[0],clips:clips}; return hlPlay(L,drives[0]) }
 /* this stretch's clips; returns how long they take (ms), for the next stretch to wait */
@@ -81,7 +165,7 @@ function hlRescale(){ const c=HL.cur; if(!c||!c.dur||c.dur<=1||(c.base==null&&c.
 function hlPlay(L,drive){
   if(!hlCan()||hlMode()==="off"||!L||L.ff||L.ask||!drive)return 0;
   const box=document.getElementById&&document.getElementById("hlpitch"); if(!box)return 0;
-  let clips=[]; if(HL.pending&&HL.pending.drive===drive)clips=HL.pending.clips; else { try{ clips=HL_SPORT.clips(L,drive,hlMode())||[] }catch(e){ clips=[] } }
+  let clips=[]; if(HL.pending&&HL.pending.drive===drive)clips=HL.pending.clips; else clips=hlClipsFor(L,drive);
   HL.pending=null;
   if(!clips.length)return 0;
   box.style.display=""; HL.cur={dur:1}; hlMount();
@@ -110,12 +194,17 @@ function hlWatchPlan(w){
 /* the row r is about to show: the clips of every drive up to the one it belongs to, not yet played; ms they take */
 function hlWatchAt(r){
   if(typeof watch==="undefined"||!watch||!watch.hl||hlMode()==="off")return 0;
-  const P=watch.hl, g=watch.g, L={g:g, drives:g.drives}; let own=P.end.findIndex(e=>e>r); if(own<0)own=P.end.length-1;
+  /* round 148: the watch carries the budget's counter (P.staged), because this L is rebuilt on every row:
+     left on L it would reset each time, the budget would read "behind" for ever, and a rewatch would stage
+     more moments than the live game did. One rule, one count, both ways round. */
+  const P=watch.hl, g=watch.g, L={g:g, drives:g.drives, pre:watch.pre, pre0:watch.pre0, hlStaged:P.staged||0, hlClips:P.clipped||0};
+  let own=P.end.findIndex(e=>e>r); if(own<0)own=P.end.length-1;
   // a drive that adds no rows of its own goes with the one before it (round 75: a last inning with no new row, the home
   // side not batting in the ninth, never played its clips)
   while(own+1<P.end.length&&P.end[own+1]===P.end[own])own++;
   if(P.next>own)return 0;
-  let clips=[]; for(let k=P.next;k<=own;k++){ try{ clips=clips.concat(HL_SPORT.clips(L,g.drives[k],hlMode())||[]) }catch(e){} }
+  let clips=[]; for(let k=P.next;k<=own;k++){ clips=clips.concat(hlClipsFor(L,g.drives[k])) }
+  P.staged=L.hlStaged; P.clipped=L.hlClips;
   const d=g.drives[P.next]; P.next=own+1;
   if(!clips.length)return 0;
   HL.pending={drive:d,clips:clips}; return hlPlay(L,d) }
