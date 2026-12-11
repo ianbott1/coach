@@ -122,22 +122,23 @@ fp-compare over soccer and BOTH college games at engines 44, 45, 46: 81 field co
 differs (9 cases). Every simulation field matches in all three games, so BUILD 4's engine-47 gate does not leak
 into old careers, which was the one risk that outranked everything else tonight.
 
+## GOLDENS DONE, 00:46, and they are not stale
+All seven FAST and all seven FULL goldens re-recorded on engine 47 with the round 147 note. Staleness check
+(tools/golden-stale.py, kept now rather than left in the scratchpad): all seven sports, 10 fields compared per
+sport, every field agrees, 0 stale records. That is the check round 137 needed and did not have, when six stale
+full records were read as 46 moved seasons.
+
 ## Running
-`$S/gfull.sh` (S = /private/tmp/claude-501/s/085514742691/scratchpad), started 00:17: the SEVEN FULL goldens,
-re-recorded with the round 147 note, 4 then 3 inside the cap. Logs $S/gf-<page>.log, done marker
-"FULL GOLDENS DONE" in $S/gfull.log. About 5 minutes a page. DO NOT start a second copy, and run nothing beside
-it except one light job.
-The seven FAST goldens are already re-recorded and all seven MATCH (00:16).
+`WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, started 00:48, log $S/tier2.log
+(S = /private/tmp/claude-501/s/085514742691/scratchpad). About two hours, so due about 02:50.
+RUN NOTHING BESIDE IT and write nothing to dist/ while it runs. DO NOT start a second copy.
 
 ## Next action, in order:
-1. When FULL GOLDENS DONE appears, run the staleness check BEFORE trusting any of them: the full record's FIRST
-   season is the same club, seed and walk as the fast record's only season, so every per-field hash of the two
-   must match. Round 137 attributed 46 moved seasons to a batch that had moved nothing, because six full
-   records were simply stale. Compare the two files per sport, field by field, and print the count of fields
-   compared beside the verdict: a check that silently compares 0 is the shape that has caught me four times
-   tonight.
-2. The fast tier, `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, about two hours. Known failures: the five
-   in this file's KNOWN list (longrun, polish, fb-full, boxscores, injury-games). Anything else is new.
-   Run NOTHING beside it, and write nothing to dist/ once it has started.
-3. Report to Ian by 08:00: BUILDS 1-4 in and measured, the clip placement settled at 13/13 against 11/13, and
-   Instinct's pro-basketball $9M case NOT reproduced (three Orlando seeds, all 5.6 to 32.4 under the limit).
+1. When the tier ends, read it. Known failures are the five in this file's KNOWN list (longrun, polish,
+   fb-full, boxscores, injury-games) plus one-number.js, sc-ledger and the soccer three noted above them.
+   Anything NOT on those lists is new and gets investigated before anything is called done.
+2. Report to Ian by 08:00. The honest shape of it: BUILDS 1-4 all in, measured, and committed on round147;
+   old engines proved identical at 44, 45, 46 in three games (81 field comparisons, only screens differing);
+   goldens re-recorded and not stale; the clip placement settled in Chromium at 13/13 against 11/13; and
+   Instinct's pro-basketball $9M case NOT reproduced in three Orlando seeds, so nothing was changed there.
+3. Nothing is pushed, merged or released. Ian does those.
