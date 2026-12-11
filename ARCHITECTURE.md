@@ -6432,12 +6432,16 @@ MEASURED, goals crossed inside a skip, released -> this build: soccer 8 of 16 ->
 football 6 -> 0, baseball 3 -> 0, basketball 1 lead change -> 0. So it was never one goal: half of a skipped
 soccer match and eleven of eighteen in hockey were never shown. Skip stays a skip: basketball's stretches-seen
 moved 30 -> 31.
-NOT MEASURED, and said so plainly: the commit message claims the subtle part is clearing `live.ff` BEFORE the
-playback and highlight decisions (99_app.js 338-340, all of which test `!live.ff`). No node probe can see that,
-because `hlCan()` and `pbOn()` are both false under the harness, so no stop of any kind sets `live.hold` there
-and an in-harness attempt reported "0 of 14" while measuring nothing. `tools/measure/skip-clip-br.js` settles it
-in a real Chromium. Only one place in all of src/ sets `live.ff` true (99_app.js:651), so no other control can
-be broken by the change.
+NOW MEASURED, in a real Chromium, and it corrects the commit message. No node probe can see this at all:
+`hlCan()` and `pbOn()` are both false under the harness, so no stop of any kind sets `live.hold` there and an
+in-harness attempt reported "0 of 14" while measuring nothing. `tools/measure/skip-clip-br.js` runs Chromium
+with highlights on (hlCan: true) and drives the match with nothing but Skip.
+  the clear BEFORE the decisions (shipped):   13 of 13 goal-stops show the goal, four clubs, 0 page errors
+  the clear AFTER them (counterfactual build): 11 of 13
+So the placement is real and da4b6c8's message OVERSTATED it: it says clearing after "would still not show the
+goal", and the honest figure is 2 goals in 13 lost, not all of them. The counterfactual was built, measured and
+reverted (`git status` clean against the commit). Only one place in all of src/ sets `live.ff` true
+(99_app.js:651, skipLive), so no other control can be broken by the change.
 
 **The room that says why (BUILD 3, da4b6c8, cccdf6f).** Instinct: "morale moves and nobody says why". The engine
 always knew the answer (the result, who played, who sat, form, a contract running down, a losing run getting to a

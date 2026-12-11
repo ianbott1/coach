@@ -60,15 +60,17 @@ untrustworthy (CLAUDE.md records a contaminated tier costing an hour to disbelie
 writing all four builds' code before the tier ends and paying ONE verification pass at the end, per the batch
 rule, not from running four of anything at once.
 
-## A CLAIM OF MINE THAT IS NOT MEASURED, 23:30 (the advisor caught it)
-cccdf6f's message says the subtle part of the Skip fix is clearing live.ff BEFORE the playback and highlight
-decisions, since clearing it after would halt the skip on the goal's stretch and still show nothing. TRUE OR
-NOT, NO PROBE OF MINE COULD SEE IT: skip-goal.js scores the wrong placement 0 as well. The in-harness version
-reported "0 of 14 goal-stops hold the score" and that was the probe being BLIND, not a fault: hlCan() and
-pbOn() are both false under the node harness, so no stop of any kind sets live.hold there. Only one place in
-all of src/ sets live.ff true (99_app.js:651, skipLive), so no other control can be broken by the change.
-tools/measure/skip-clip-br.js settles it in a real Chromium with highlights on, modelled on test/hl-suspense.js.
-RUN IT ALONE. Until it has run, the stop is measured and the clip is not.
+## THAT CLAIM IS NOW SETTLED, 00:10, and the commit message overstated it
+da4b6c8 says the subtle part of the Skip fix is clearing live.ff BEFORE the playback and highlight decisions,
+and that clearing it after "would still not show the goal". Measured in a real Chromium with highlights on
+(tools/measure/skip-clip-br.js; hlCan true, 0 page errors), four clubs:
+  clear BEFORE the decisions (what ships):      13 of 13 goal-stops show the goal
+  clear AFTER them (counterfactual, built+run): 11 of 13
+So the placement is real and the wording was too strong: 2 goals in 13 are lost, not all of them. The
+counterfactual build was reverted and `git status` is clean against the commit.
+No node probe can see any of this: hlCan() and pbOn() are both false under the harness, so live.hold is never
+set there and the in-harness attempt reported "0 of 14" while measuring nothing. Only one place in all of src/
+sets live.ff true (99_app.js:651), so no other control can be broken by the change.
 
 ## MEASURED, 23:33: the dressing room speaks twice a season
 peopleNews over 30 steps of a Barnsley season: {"room":2}. The big moves (a benching, a promise kept or broken,
@@ -115,21 +117,22 @@ seeds at the first offseason (every one 5.6 to 32.4 UNDER the limit). The untest
 24_cap:107 cuts an owner's limit to the tax line after he pays tax for a losing season. Either deepen the probe
 to commit three offseasons, or ask Ian for the club and season from Instinct's report.
 
+## OLD-ENGINE PROOF WITH BUILD 4 IN: PASSES, 00:06
+fp-compare over soccer and BOTH college games at engines 44, 45, 46: 81 field comparisons, only `screens`
+differs (9 cases). Every simulation field matches in all three games, so BUILD 4's engine-47 gate does not leak
+into old careers, which was the one risk that outranked everything else tonight.
+
 ## Running
-`$S/engproof2.sh` (S = /private/tmp/claude-501/s/085514742691/scratchpad), started 23:48: the old-engine
-re-dump WITH BUILD 4 in, soccer plus both college games, engines 44 45 46, new build and released build.
-Logs: $S/engproof2.log, $S/fp-new2.log, $S/fp-rel2.log. 9 files a side. DO NOT start a second copy.
-Nothing else may run beside it except one light job: the dumps are 4 processes.
+Nothing.
 
 ## Next action, in order:
-1. When DUMPS2 DONE appears: `python3 tools/fp-compare.py $S/fp-rel2 $S/fp-new2 44,45,46`. PASS THE ENGINES, or
-   it compares nothing and exits 0. Only `screens` may differ. If any simulation field differs in a college
-   game, BUILD 4's gate is leaking and that outranks every other item: fix it or revert 8940376.
-2. `node tools/measure/skip-clip-br.js` ALONE (no dump, no tier beside it). It is the only probe that can see
-   whether the goal's CLIP plays, which cccdf6f's message claims and nothing has verified.
-3. Re-record the fast goldens for all seven with a note, then the seven full goldens. Both moved: BUILDS 1-4
-   all change `screens`, and BUILDS 1 and 4 change behaviour on engine 47.
-4. The fast tier, `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`. Known failures: the five at
-   docs/RESUME.md:422-426 (longrun, polish, fb-full, boxscores, injury-games). Anything else is new.
-5. Report to Ian by 08:00. Say plainly: BUILDS 1-4 in and measured, Instinct's pro-basketball $9M case NOT
-   reproduced, and whether the clip probe passed.
+1. Re-record the fast goldens for all seven with a note, then the seven FULL goldens. Both moved: BUILDS 1-4 all
+   change `screens`, and BUILDS 1 and 4 change behaviour on engine 47. Put the note in a FILE and pass
+   --note "$(cat file)": CLAUDE.md's trap, apostrophes in a quoted sh -c string killed round 138's re-record.
+   Before trusting them, run the staleness check: the full record's FIRST season must equal the fast record's
+   only season field for field.
+2. The fast tier, `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, about two hours. Known failures: the five
+   named in this file's KNOWN list (longrun, polish, fb-full, boxscores, injury-games). Anything else is new.
+   Run NOTHING beside it, and write nothing to dist/ once it has started.
+3. Report to Ian by 08:00: BUILDS 1-4 in and measured, the clip placement settled at 13/13 vs 11/13, and
+   Instinct's pro-basketball $9M case NOT reproduced (three Orlando seeds all under the limit).
