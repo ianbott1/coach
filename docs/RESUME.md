@@ -1,79 +1,62 @@
-# OVERNIGHT PLAN, written 22:05 on 10 December 2026. THIS IS THE LIVE PLAN.
-Everything below the line marked HISTORY is a previous night's plan, kept for its measurements only. Its
-clock expired at 1pm on 10 December. Do not take instructions from it.
+# OVERNIGHT PLAN, REWRITTEN 22:12 on 10 December 2026 after Ian said the last one was tinkering again.
+He is right. I scoped tonight as a display-and-navigation bug batch because engine 46 is live and testers hold
+46 careers. That was wrong: **the engine gate exists so ambitious features CAN ship.** New behaviour is gated
+on `ENGINE_NOW=47`, a season in progress plays on its own engine, and a career adopts 47 at its next summer
+(`99_app.js:1503`). That is how every feature has shipped. So tonight is THREE headline builds, each one a
+thing all three reviewers asked for, with the small high-value fixes folded in rather than made the work.
 
-## What this night is for
-Three reviewers played round 146's release (soccer `3ee5d88`). Triage: `docs/FEEDBACK-2026-12-10.md`; the
-reports themselves are `docs/REVIEW-{muse,instinct,grokbot}-2026-12-10.pdf`. Ian asked for a plan for all
-the work ahead and for tonight, and said to consult the advisor, which I did.
+## The three builds, with their timestamps
+**BUILD 1, 22:12 to 01:15. Soccer's cups become a story you can find and follow.**
+Muse's lowest score in the suite (6/10) and her acceptance test 4; Instinct's first soccer item; the whole of
+Grokbot's cup section. The cups exist in the build and a player hunting six screens could not find them.
+Ships: the next tie and its date on the hub from day one; a draw-night reveal card per round naming the
+opponent, their tier and ground; the bracket on the hub from round one, not from the quarter-finals; giant-
+killing flags and headlines when a lower tier knocks out a higher one; prize money per round, visible, feeding
+the transfer budget (soccer shows NO money figure anywhere today). Folded in: the "undefinedth of 164" rank on
+European opponents, which Instinct says to fix before anything else in soccer, and the recap that dropped the
+79th-minute match-winner.
 
-## The hard constraint that shapes tonight, and it is not negotiable
-**Engine 46 is LIVE and the testers hold engine-46 careers.** The freedom Ian gave me on the zero-movement
-proof ("adding a cup may change a league winner") ended when he pushed the release. So tonight is **ONE
-display-and-navigation batch**, per CLAUDE.md's batch rule. Anything that moves a golden field other than
-`screens` is engine-47 work for the NEXT batch and must not be touched tonight: the default offseason plan,
-hockey's 84 games, near-misses, 24 attributes, tight ends, grading, baseball's box-score faults.
+**BUILD 2, 01:15 to 03:15. The decisive moment is never missed, all seven games.**
+The #1 convergent item across all three reports. Muse: the only goal of her match happened between calls and
+"Skip to next call" jumped straight past it to full time, so in Full Match mode the player never saw the goal.
+Her words: the cardinal sin. Ships: a next-big-moment detector (score, lead change, turnover, injury,
+red card, goalie pull) that every skip and sim respects, so no skip can ever cross a score; the decisive play
+staged when it lands instead of scrolling by; a blowout condensed rather than played out flat.
 
-## Running: the fast tier on the released build, started 21:41, due about 23:40.
-Log: `/private/tmp/claude-501/s/085514742691/scratchpad/tier.log`. It is the only tier on what is live and it
-is the baseline that makes the MORNING tier's failures attributable. **Nothing runs beside it: no builds, no
-probes, no goldens.** Do not start a second copy. If it is still running, say so in one line and stop.
+**BUILD 3, 03:15 to 05:15. Morale becomes people, all seven games.**
+First on every one of the three reports' priority lists. Morale is the single word SETTLED in all seven games.
+Ships: a reason line in WORDS on every morale move ("the room loved that you started Guzman"), the two or
+three players who are actually driving the room named, and a consequence the player can see. Deliberately NO
+numeric gauge, though Muse asks for one three times: Ian's principle is to describe effects in words, not show
+the engine's numbers, and a reason line is what Instinct actually asks for.
 
-## Clock. Cut scope, never the freeze.
-- **to 23:40** tier runs. Reading and locating code only. No builds, no probes.
-- **23:40** read the tier. Any failure not in round 146's known list outranks every feature item below.
-- **23:40 to 01:30 PIECE A, soccer, the highest-value piece.** First the measurement that settles the cup
-  contradiction (see below), THEN the fixes it licenses, plus the undefined European rank, the recap that
-  dropped the match-winner, and the table tiebreak display.
-- **01:30 to 03:00 PIECE B** the decisive moment is never skipped past. Soccer first (the 82nd-minute goal
-  that "Skip to next call" jumped), then check all seven.
-- **03:00 to 04:30 PIECE C** overlays that trap the player (soccer GOT IT, college football's note over the
-  controls) and plan taps that do not stick (college basketball, pro basketball, hockey). Look for ONE shared
-  cause before writing three fixes.
-- **04:30 to 05:15** build the seven pages, parse-check, fast goldens.
-- **05:15 FREEZE.** No source change after this, whatever is unfinished.
-- **05:15 to 07:45** full goldens, the old-engine proof against the root pages, and the fast tier.
-- **07:45 to 08:00** write the round entry and the report for Ian.
+## Then, and the freeze does not move
+- **05:15 FREEZE.** No source change after it, whatever is unfinished.
+- **05:15 to 07:45** soccer and the touched sports' goldens re-recorded with notes, the old-engine proof
+  (44, 45, 46 identical to the root pages, field by field), and the fast tier.
+- **07:45 to 08:00** the round entry and the report for Ian.
+- **Cut order:** BUILD 3's non-soccer games first, then BUILD 2's non-soccer games, then BUILD 1's prize
+  money. Never the freeze, never the tier, never the old-engine proof.
 
-**Cut order if a piece overruns: drop PIECE C first, then PIECE B's six non-soccer games, then the table
-tiebreak. Never the freeze, never the tier.**
-
-## The measurement that opens PIECE A, and why it is first
-Muse found no cup anywhere; Instinct, on the same build, found cups on the schedule and in the objectives. My
-first reading was a club-tier bug (Barnsley tier 3 against Villa tier 1). **That reading is unproven and I
-nearly built on it.** The reviewers also looked at different TIMES: Muse before playing, Instinct after a
-match and three sims. `lcupOpen` runs from `afterWeek`, so at step 0 there may be no cup row for any club at
-any tier. Tier and timing are confounded.
-
-Run: **Barnsley and Villa, each at step 0, after one advance, after four.** Per cell, read off the RENDERED
-screen, never computed from the code: does `SEA.lcup` exist and what is its `err`; how many of the user's
-`sched` rows carry `cup` or `lcup`; which `data-et` subtabs Standings draws; how many non-league rows the hub
-schedule draws. Also record which club and step my own `lcup-screen` probe used when it passed 14 of 14: it
-walked a whole season first, which is the one state a new player is never in.
-
-**Defaults, so a heartbeat never stalls on a question:**
-- If the fixtures are ABSENT at step 0, the fix is to open the user's first tie at season start, not in
-  `afterWeek`. That is a `screens` move plus a `sched` row, so re-record soccer's goldens with a note.
-- If the fixtures are PRESENT at step 0 and simply unfindable, do NOT touch the fixture code. Build the hub
-  surface instead: a cup line on the hub naming the next tie and its date. Say plainly in the notes that
-  Muse's "missing" was mine being unfindable.
-- Either way the bar is Muse's acceptance test 4, AT STEP 0, and it must fail on the released build first.
+## Running: the fast tier on the RELEASED build, started 21:41, due about 23:40.
+Log: `/private/tmp/claude-501/s/085514742691/scratchpad/tier.log`. 17 passed; its one failure, "long careers
+hold the league's shape", is the known one that fails on the published build too (ROUND136-OVERNIGHT.md).
+It is the baseline that makes the MORNING tier's failures attributable, so it runs to the end.
+**Nothing runs beside it and nothing is written to `dist/`.** Writing source files is neither, so BUILD 1's
+code is written now and built at 23:40.
 
 ## Next action, in order:
-1. If the tier is running, nothing but reading. If it has finished, read it and record its failures against
-   round 146's known list in ARCHITECTURE.md.
-2. PIECE A's measurement (`tools/measure/cup-reach.js`, to be written): the six cells above.
-3. PIECE A's fixes, each failing on the released build first.
-4. PIECE B, then PIECE C, per the clock.
-5. 05:15 freeze, then goldens, the old-engine proof, the tier.
-6. Report for Ian by 08:00: what landed, what was measured, what was cut and why.
+1. Write BUILD 1's code. No build, no probe, no `dist/` write until the tier ends.
+2. At 23:40 read the tier, then build soccer and measure BUILD 1 against Muse's test 4 AT STEP 0, which must
+   fail on the released build first.
+3. BUILD 2, then BUILD 3, per the timestamps.
+4. 05:15 freeze. Goldens, old-engine proof, tier.
+5. Report by 08:00: what landed, what was measured, what was cut.
 
-## Standing rules for tonight, unchanged
-Never push to main, never publish, never merge: Ian does those. **This session is on branch `round147`**; it
-was on main with two commits at 21:50, which is round 142's trap repeated, and they were moved. Check
-`git branch --show-current` before every commit. Cap at four workers and two browsers. Nothing beside a tier.
-Nothing written to `dist/` once a tier has started. Every background wait gets a `timeout`. Verify by
-measurement, not by reading code.
+## Standing rules, unchanged
+Never push to main, never publish, never merge: Ian does those. **Branch `round147`** (this session was on
+main with two commits at 21:50, round 142's trap repeated; they were moved). Check `git branch --show-current`
+before every commit. Four workers, two browsers. Verify by measurement, not by reading code.
 
 ---
 # HISTORY BELOW THIS LINE. Expired plans and their measurements. Not instructions.

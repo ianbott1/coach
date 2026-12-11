@@ -25,6 +25,24 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
     reading the screen once on each build is enough.
   - The known risk, which Ian accepted: a fault found later sits behind more changes than it would have.
   - Ask before raising the parallel cap; he may be using the Mac.
+- **Be ambitious, not incremental** (Ian, 10 December 2026, after the third time: "Once again you seem to be
+  tinkering at the edges and running tests rather than taking on any ambitious builds. Is this really the best
+  you can do?", then "I want a timestamp of all the ambitious things you will be building over the night. Every
+  one should add a ton of value", then "Is there a way you can make a note to stop tinkering and be ambitious
+  and bold? It's a persistent issue"). The recurring fault is one specific move: taking a real constraint and
+  expanding it into permission to do small, safe work. That night, with engine 46 live and testers holding 46
+  careers, I scoped the whole night as a display-and-navigation batch of ten bug fixes. The constraint was real
+  and the conclusion was wrong: **the engine gate exists so ambitious features CAN ship.** Gate new behaviour on
+  the next engine number; a season in progress plays on its own engine and a career adopts the new one at its
+  next summer (`99_app.js:1503`). That is how every feature here has shipped. So:
+  - Name the headline feature FIRST and the fixes second, never the reverse. Fold the small high-value fixes
+    into a feature build; never let them become the night's work.
+  - Apply the test before showing Ian a plan: would a player notice this and tell a friend? If every item fails
+    it, the plan is tinkering, so rewrite it before he sees it.
+  - When a constraint looks like it forbids ambition (a live engine, released careers, a running tier), say what
+    the constraint is and then ask which mechanism ships anyway. In this codebase one usually exists.
+  - A night spent proving something is safe is a night that built nothing. Verification serves a build; it is
+    not the build.
 - **Less ceremony** (Ian, 6 December 2026: "avoid bureaucracy and be nimble to build the best games in existence").
   Notes go in two places per batch, not four: the round's entry in ARCHITECTURE.md and the triage item marked done
   with its measurement. No STATUS essay per piece, no trap written up unless it actually cost time, short commit
