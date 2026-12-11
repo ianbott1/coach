@@ -1,5 +1,5 @@
 {
- "fp": "93f3df03c9170e70",
+ "fp": "99051e1625e71fa6",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -340,21 +340,26 @@
    "fp": "93f3df03c9170e70",
    "from": "93f3df03c9170e70",
    "note": "Round 146: the user's own European nights are real matches, played by the match engine, with the league phase,\nboth legs of each knockout round, and the final. history, universe and screens move. universe moves because the\nsummer writes back a league season that is a different random realisation; both builds already carry continental\nclubs in U.perceived, U.trueBase and U.roster from round 145.\n\nBehaviour that is meant to change, each measured:\n- a European league-phase night and a first leg may now END LEVEL. They were being settled by a penalty\n  shoot-out the competition does not play. Over eight careers all 8 level league-phase ties and 1 of 14 first\n  legs were wrongly settled; after, 0, and league-phase draws went from 13% to 31%.\n- the final keeps extra time and penalties, and the knockout harvest takes that match's own winner.\n- a European night is tagged EUROPE with Europe's own stake and rule lines, and the draw button opens Europe's\n  table rather than the FA Cup draw.\n- a continental club shows its country under its name instead of \"0-0-0 . undefined\".\n- the result card says \"in Europe\", not \"in the Europe\".\n- A EUROPEAN NIGHT'S BOX SCORE NOW HAS PLAYERS IN IT. boxLines built its pool from NAMES, the league's own\n  clubs, whenever the `all` flag is set, which boxHTML always sets, so a continental club was never scanned and\n  its half of the box came out empty. Measured before the fix: 0 men for RB Leipzig, Villarreal, Roma and PSV\n  Eindhoven where the unflagged call returned 15. All TEN European games were affected; boxscore.js caught three\n  because the other seven had a scorer whose name appears elsewhere in a loose substring check.\n\nChecked: all six other sports MATCH on fast AND full goldens, with the same hashes as before this fix, so the\ncore change is a proved no-op for them. An engine-44 and engine-45 soccer career is byte-identical to the\npre-round build (2ae209ff871c91d8). A reload replays Europe identically on four careers including one with 250\nanswered prompts. Fairness over 24 paired seeds: 75.83 against 75.83, a paired difference of +0.00.\n\nSTILL FAILING, and recorded as test expectations rather than game faults, with the evidence in docs/RESUME.md:\n- sc-ledger.js, 8 of 24822: one man, Tiago Martins, in three games, credited a shot live that the box lacks.\n  NOT YET EXPLAINED. Ruled out by measurement: European rows lacking the cup bit, duplicate names in a squad,\n  and a cross-club surname collision.\n- months.js, 1: fourteen weeks closed only two months. Soccer plays TWO advances on a cup week, so a walk\n  counted in advances now covers fewer calendar weeks; 34 advances reached step 32 before and step 25 after.\n- trades.js: its date-walk lands where the transfer window is shut \"in the middle of a cup week\". The shop\n  itself is reachable: the window is open on 5 of 40 weeks and the control is drawn on all five, one European."
+  },
+  {
+   "fp": "99051e1625e71fa6",
+   "from": "93f3df03c9170e70",
+   "note": "Round 146: soccer engine 46 adds the Europa League, the Conference League and the Carabao Cup. New universe keys (euroOrder, euroCupWinner), new squads for the two new European pools, and a third cup in the calendar, so the universe, games, screens and history all move. Measured and meant: cups-all 48 of 48, lcup 16 of 16, lcup-screen 14 of 14, engines 44 and 45 identical to the commit before this work."
   }
  ],
  "result": {
   "Arsenal#1": [
    {
     "year": 2026,
-    "games": "cce5960effcb4886",
-    "post": "2265219fe064a49e",
-    "champion": "Manchester City",
-    "rec": "5fe882b9f8075426",
-    "poll": "fed6d9345e414111",
-    "heis": "60d8089ed3418863",
-    "history": "0a5971bde4f03057",
-    "universe": "69554b396c3a2356",
-    "screens": "82e2d970445b23ed"
+    "games": "9edfdbff1aee157f",
+    "post": "d2e3d72d653fe318",
+    "champion": "Arsenal",
+    "rec": "8d27e4fc433b86d2",
+    "poll": "4e3c4ea2d85d9c52",
+    "heis": "1fcefcf270480801",
+    "history": "a0af815e9be766a3",
+    "universe": "c09a2c0f14518cf9",
+    "screens": "8f79ce848f883cd1"
    }
   ]
  }
