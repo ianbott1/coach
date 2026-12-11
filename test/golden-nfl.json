@@ -1,5 +1,5 @@
 {
- "fp": "6c8e8a5f6beda828",
+ "fp": "7673cbb76396b7c7",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -860,6 +860,11 @@
    "fp": "6c8e8a5f6beda828",
    "from": "8dc6da3b165d4cf8",
    "note": "Round 145 bumped ENGINE_NOW to 46 for soccer's European competition. For these six sports NOTHING changed but the\nengine number the career stores, which the `universe` hash covers because it hashes S.uStart. Proven rather than\nassumed: the same build run at ENGINE_NOW=45 and at 46, both with STRIP=engV, gives the IDENTICAL fingerprint in\nall six (football-coach-pro 756dd54d2558d83f, football-coach 40e6a775af20f322, basketball-coach-pro\nf1f9e5d300ccc644, basketball-coach f7a8e8c500383ba3, hockey-coach-pro bb964771e6857a1f, baseball-coach-pro\nd46e9cd5f623c99a). Soccer is the one sport where the two engines genuinely differ, and it is recorded separately.\nThe seven FULL goldens on engine 45 all MATCHed before this re-record, so no season already in progress changes."
+  },
+  {
+   "fp": "7673cbb76396b7c7",
+   "from": "6c8e8a5f6beda828",
+   "note": "Round 147, engine 47. Four builds from the testers' reports of 10 December 2026. Cup prize money for both domestic cups paid to every club into the transfer kitty (engine 47), a Cups and Europe panel on the team page, the Carabao bracket from the round you enter, giant-killings flagged; no skip can cross a goal (every goal in soccer and hockey, a lead change or a big swing elsewhere), measured 8 of 16 goals crossed in soccer and 11 of 18 in hockey on the released build against 0 here; morale records and says why it moved, numerically inert by construction and confirmed so by the old-engine proof; and the staff now bid in the market (pxStaffOffers, engine 47), where the offers list was the only choice on the summer screen with no staff plan behind it. Screens moved in all seven from the panel and the dressing-room reason line. Behaviour moved on engine 47 only: the kitty and the staff offers. Old engines proved identical field by field at 44, 45 and 46 (81 comparisons, only screens differing)."
   }
  ],
  "result": {
@@ -873,8 +878,8 @@
     "poll": "ba9e3899b85863f9",
     "heis": "062af502c87fd1fb",
     "history": "5b8a0dfcd1f48076",
-    "universe": "d5ee30afa87139a3",
-    "screens": "874cf4c18b8cbf04"
+    "universe": "c6eeee950e3a884d",
+    "screens": "d8681ea4941dbb93"
    },
    {
     "year": 2027,
@@ -885,8 +890,8 @@
     "poll": "6164c87123a3d7ce",
     "heis": "4b68b067b32bd15a",
     "history": "0f1c46576c70ab94",
-    "universe": "d96b903c63fdd0bc",
-    "screens": "c559446c0f8c1dc6"
+    "universe": "e66842bac5845eda",
+    "screens": "dd4648d693815a13"
    },
    {
     "year": 2028,
@@ -897,8 +902,8 @@
     "poll": "912269bba1245470",
     "heis": "637e14adb6e913d4",
     "history": "5be2d14c1c1a0529",
-    "universe": "824478c4031348cd",
-    "screens": "ec24b4300df35ef1"
+    "universe": "75db3ae2aa2e1cd5",
+    "screens": "3f1cf7c4803e3636"
    },
    {
     "year": 2029,
@@ -909,8 +914,8 @@
     "poll": "216d82e64704547a",
     "heis": "f78ba1031a8730f9",
     "history": "7d526f2939320129",
-    "universe": "2268ce4e706f018f",
-    "screens": "c2d9d022e4ce4391"
+    "universe": "333e102a4a0e6903",
+    "screens": "7792fdedf8e9b9e3"
    }
   ],
   "Tennessee#2024": [
@@ -923,8 +928,8 @@
     "poll": "dad329ec41ab0181",
     "heis": "eb6e2a04db4695d4",
     "history": "5236603b8f5e0d8c",
-    "universe": "bfcc0d077ef8caec",
-    "screens": "8e5035ae3da737c0"
+    "universe": "651e8333cd795ae0",
+    "screens": "3b44c05b825871be"
    },
    {
     "year": 2027,
@@ -935,8 +940,8 @@
     "poll": "58addd7fdd94b305",
     "heis": "210222b4fb5412cd",
     "history": "f3edc745f2cdc888",
-    "universe": "13c645afb68475cd",
-    "screens": "e29b1ec1ab207d4a"
+    "universe": "e212722077125691",
+    "screens": "31b499622fbfbfc1"
    },
    {
     "year": 2028,
@@ -947,8 +952,8 @@
     "poll": "89cdc41c1b9ca4e1",
     "heis": "4c3e07c0defb039a",
     "history": "dd6076adea8bb289",
-    "universe": "05ab2f62783a1388",
-    "screens": "de6e909c4d4c68cd"
+    "universe": "6cb99506bd865620",
+    "screens": "b0f30cebc22789c5"
    },
    {
     "year": 2029,
@@ -959,8 +964,8 @@
     "poll": "29b6f25d7d775efa",
     "heis": "252b0c240c0f5a52",
     "history": "bb387c2d6ee46b31",
-    "universe": "c9719aa50fb4bc35",
-    "screens": "ef6db7b508556198"
+    "universe": "640cf5ed717aef76",
+    "screens": "682928d5e6bfa0c0"
    }
   ],
   "Detroit#777": [
@@ -973,8 +978,8 @@
     "poll": "0886e270fd113fa0",
     "heis": "43018e792e496189",
     "history": "9898886c9c82474d",
-    "universe": "7b24ea7e1a7979f3",
-    "screens": "51c535c871857f12"
+    "universe": "e897beee064fa15d",
+    "screens": "0f283bbcb0a4ad15"
    },
    {
     "year": 2027,
@@ -985,8 +990,8 @@
     "poll": "87413a03241b2ee1",
     "heis": "9957f8cdae2f146f",
     "history": "f9fab70804b7445e",
-    "universe": "266b7c15bea907a2",
-    "screens": "fa4f3d3dcc749a0b"
+    "universe": "d7ba58c3f65d98f6",
+    "screens": "fccc48975976cddf"
    },
    {
     "year": 2028,
@@ -997,8 +1002,8 @@
     "poll": "fa59153cf2d2587a",
     "heis": "46a460609139d1d7",
     "history": "dcf66555b50064da",
-    "universe": "2926e6a78fe8fefe",
-    "screens": "079710bd11dfe390"
+    "universe": "fab8a0d4e2c5e1c5",
+    "screens": "9bb712ccb09797ea"
    }
   ],
   "NY Giants#31337": [
@@ -1011,8 +1016,8 @@
     "poll": "04056506ae8dd63d",
     "heis": "ba5b958c4e361e74",
     "history": "8b479cd457c51935",
-    "universe": "80ef7acf9502375f",
-    "screens": "c2f356154d712173"
+    "universe": "5fd7717596b704a5",
+    "screens": "849727101265c41f"
    },
    {
     "year": 2027,
@@ -1023,8 +1028,8 @@
     "poll": "04971cb7bdc76d25",
     "heis": "ca065e9fa0f7f96b",
     "history": "a2a3c2a42109f679",
-    "universe": "56bfd98247d311fe",
-    "screens": "af46231464da4f83"
+    "universe": "23e3f9f6a55e50a1",
+    "screens": "7578befdf41c0ea4"
    },
    {
     "year": 2028,
@@ -1035,8 +1040,8 @@
     "poll": "7827ea724fb16db1",
     "heis": "14c85e37b212a7c3",
     "history": "e2ac8438531c429c",
-    "universe": "74dd484f758274f4",
-    "screens": "4abbae36f611a77f"
+    "universe": "fd0f5decb121b296",
+    "screens": "b1fd17bcf337c868"
    }
   ],
   "schedules#60": [

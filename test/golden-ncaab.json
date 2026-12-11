@@ -1,5 +1,5 @@
 {
- "fp": "8d892f612b08cf06",
+ "fp": "c548d7ab650189d2",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -810,6 +810,11 @@
    "fp": "8d892f612b08cf06",
    "from": "81c2c8af23f2b3dc",
    "note": "Round 145 bumped ENGINE_NOW to 46 for soccer's European competition. For these six sports NOTHING changed but the\nengine number the career stores, which the `universe` hash covers because it hashes S.uStart. Proven rather than\nassumed: the same build run at ENGINE_NOW=45 and at 46, both with STRIP=engV, gives the IDENTICAL fingerprint in\nall six (football-coach-pro 756dd54d2558d83f, football-coach 40e6a775af20f322, basketball-coach-pro\nf1f9e5d300ccc644, basketball-coach f7a8e8c500383ba3, hockey-coach-pro bb964771e6857a1f, baseball-coach-pro\nd46e9cd5f623c99a). Soccer is the one sport where the two engines genuinely differ, and it is recorded separately.\nThe seven FULL goldens on engine 45 all MATCHed before this re-record, so no season already in progress changes."
+  },
+  {
+   "fp": "c548d7ab650189d2",
+   "from": "8d892f612b08cf06",
+   "note": "Round 147, engine 47. Four builds from the testers' reports of 10 December 2026. Cup prize money for both domestic cups paid to every club into the transfer kitty (engine 47), a Cups and Europe panel on the team page, the Carabao bracket from the round you enter, giant-killings flagged; no skip can cross a goal (every goal in soccer and hockey, a lead change or a big swing elsewhere), measured 8 of 16 goals crossed in soccer and 11 of 18 in hockey on the released build against 0 here; morale records and says why it moved, numerically inert by construction and confirmed so by the old-engine proof; and the staff now bid in the market (pxStaffOffers, engine 47), where the offers list was the only choice on the summer screen with no staff plan behind it. Screens moved in all seven from the panel and the dressing-room reason line. Behaviour moved on engine 47 only: the kitty and the staff offers. Old engines proved identical field by field at 44, 45 and 46 (81 comparisons, only screens differing)."
   }
  ],
  "result": {
@@ -823,8 +828,8 @@
     "poll": "f4079b3d7926b4ea",
     "heis": "f893f22fc4107a7a",
     "history": "71c362e832211997",
-    "universe": "faf178625f7ae51c",
-    "screens": "72912f68da4140ee"
+    "universe": "e2e050d133d9f554",
+    "screens": "e249e7b796f7a160"
    },
    {
     "year": 2027,
@@ -835,8 +840,8 @@
     "poll": "5e5f42f18754474f",
     "heis": "2f220416e83d2a43",
     "history": "01c5a87309b19679",
-    "universe": "0ece7f856dd7838b",
-    "screens": "2310c604bd39a2cc"
+    "universe": "eedda570979e246d",
+    "screens": "fd4180091916ccf9"
    }
   ],
   "Coppin State#2024": [
@@ -848,9 +853,9 @@
     "rec": "822e9a2ec1b49647",
     "poll": "d34ee007aa2a776d",
     "heis": "749d438ac26015d9",
-    "history": "6f85fb2e714d2bd2",
-    "universe": "1256151d8b2bde2b",
-    "screens": "c50255254f37d4a5"
+    "history": "e6bfe0b9bb9a4b8e",
+    "universe": "14f1b6a060bd4c00",
+    "screens": "4060d6b07e5408a2"
    },
    {
     "year": 2027,
@@ -860,9 +865,9 @@
     "rec": "357659f8f2986e52",
     "poll": "26eb772d33d0440a",
     "heis": "4f16265f639e336a",
-    "history": "7930dd0ed2723d44",
-    "universe": "d508ae3f48ec36e9",
-    "screens": "28c785dd0ef628e5"
+    "history": "55981d78f2740af4",
+    "universe": "320fcf346604f7c8",
+    "screens": "b117a98774c38e22"
    }
   ],
   "Gonzaga#777": [
@@ -874,9 +879,9 @@
     "rec": "8338d090b6149179",
     "poll": "ff039326591cface",
     "heis": "3bbc2bb7f552d4db",
-    "history": "04aec285fd384c1a",
-    "universe": "b06f5ab506b7599b",
-    "screens": "1d719018a826d67e"
+    "history": "03be212d817fccb7",
+    "universe": "b8b1ee925ec349d2",
+    "screens": "35f03b764ceaed29"
    },
    {
     "year": 2027,
@@ -886,9 +891,9 @@
     "rec": "688290a1bfc2f33f",
     "poll": "c8b4629c18de3a82",
     "heis": "37a7a78dbdd72509",
-    "history": "3f7443bcadd1b7d3",
-    "universe": "0e166bdd45b202f8",
-    "screens": "fa5c3c61f247258f"
+    "history": "3c6b8dbbdde91fd1",
+    "universe": "64a65cba8ec4a8e0",
+    "screens": "9e572c52d2acd2c2"
    }
   ],
   "schedules#60": [

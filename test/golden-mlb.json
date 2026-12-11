@@ -1,5 +1,5 @@
 {
- "fp": "e54121b1fc54bc93",
+ "fp": "909af2af5e3fcfac",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -495,6 +495,11 @@
    "fp": "e54121b1fc54bc93",
    "from": "13cde6361b250ba5",
    "note": "Round 145 bumped ENGINE_NOW to 46 for soccer's European competition. For these six sports NOTHING changed but the\nengine number the career stores, which the `universe` hash covers because it hashes S.uStart. Proven rather than\nassumed: the same build run at ENGINE_NOW=45 and at 46, both with STRIP=engV, gives the IDENTICAL fingerprint in\nall six (football-coach-pro 756dd54d2558d83f, football-coach 40e6a775af20f322, basketball-coach-pro\nf1f9e5d300ccc644, basketball-coach f7a8e8c500383ba3, hockey-coach-pro bb964771e6857a1f, baseball-coach-pro\nd46e9cd5f623c99a). Soccer is the one sport where the two engines genuinely differ, and it is recorded separately.\nThe seven FULL goldens on engine 45 all MATCHed before this re-record, so no season already in progress changes."
+  },
+  {
+   "fp": "909af2af5e3fcfac",
+   "from": "e54121b1fc54bc93",
+   "note": "Round 147, engine 47. Four builds from the testers' reports of 10 December 2026. Cup prize money for both domestic cups paid to every club into the transfer kitty (engine 47), a Cups and Europe panel on the team page, the Carabao bracket from the round you enter, giant-killings flagged; no skip can cross a goal (every goal in soccer and hockey, a lead change or a big swing elsewhere), measured 8 of 16 goals crossed in soccer and 11 of 18 in hockey on the released build against 0 here; morale records and says why it moved, numerically inert by construction and confirmed so by the old-engine proof; and the staff now bid in the market (pxStaffOffers, engine 47), where the offers list was the only choice on the summer screen with no staff plan behind it. Screens moved in all seven from the panel and the dressing-room reason line. Behaviour moved on engine 47 only: the kitty and the staff offers. Old engines proved identical field by field at 44, 45 and 46 (81 comparisons, only screens differing)."
   }
  ],
  "result": {
@@ -508,8 +513,8 @@
     "poll": "e8b13d9c04768df5",
     "heis": "6c27f298531415b4",
     "history": "939ea98248785ad7",
-    "universe": "2be26ada9494c7cd",
-    "screens": "72ac62da290b930a"
+    "universe": "25d35acf3e0cec51",
+    "screens": "bdf97a5a2e2100d5"
    },
    {
     "year": 2027,
@@ -520,8 +525,8 @@
     "poll": "9c2641587d3ab154",
     "heis": "177297313c4a04f7",
     "history": "8917e80ded4f268c",
-    "universe": "aa6754da850367fd",
-    "screens": "771aa43d0fbd6f46"
+    "universe": "ccaf7d7649a09ba3",
+    "screens": "45fdf6004f29a68f"
    }
   ],
   "Colorado#777": [
@@ -534,8 +539,8 @@
     "poll": "6df44458dcb8c8c6",
     "heis": "77d5767c1aa104ee",
     "history": "420ab2961ea0efba",
-    "universe": "57f2a6b4489879c7",
-    "screens": "93e1afc087ff5e0e"
+    "universe": "6ddb5228b5f03216",
+    "screens": "3a5743f4870c09f3"
    },
    {
     "year": 2027,
@@ -546,8 +551,8 @@
     "poll": "0c006ed82cfabb8b",
     "heis": "5345a41575029350",
     "history": "d89ffa4236aaedad",
-    "universe": "ace7ab700880d7ae",
-    "screens": "fe32cd59e6d32248"
+    "universe": "d775a28a54596a85",
+    "screens": "8b9def58886a612f"
    }
   ],
   "schedules#60": [

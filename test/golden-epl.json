@@ -1,5 +1,5 @@
 {
- "fp": "aa5a9382be36ff35",
+ "fp": "a5bea5d3804c66ba",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -800,6 +800,11 @@
    "fp": "aa5a9382be36ff35",
    "from": "8f8d24a95424d252",
    "note": "Round 146: soccer engine 46 adds the Europa League, the Conference League and the Carabao Cup. New universe keys (euroOrder, euroCupWinner), new squads for the two new European pools, and a third cup in the calendar, so the universe, games, screens and history all move. Measured and meant: cups-all 48 of 48, lcup 16 of 16, lcup-screen 14 of 14, engines 44 and 45 identical to the commit before this work."
+  },
+  {
+   "fp": "a5bea5d3804c66ba",
+   "from": "aa5a9382be36ff35",
+   "note": "Round 147, engine 47. Four builds from the testers' reports of 10 December 2026. Cup prize money for both domestic cups paid to every club into the transfer kitty (engine 47), a Cups and Europe panel on the team page, the Carabao bracket from the round you enter, giant-killings flagged; no skip can cross a goal (every goal in soccer and hockey, a lead change or a big swing elsewhere), measured 8 of 16 goals crossed in soccer and 11 of 18 in hockey on the released build against 0 here; morale records and says why it moved, numerically inert by construction and confirmed so by the old-engine proof; and the staff now bid in the market (pxStaffOffers, engine 47), where the offers list was the only choice on the summer screen with no staff plan behind it. Screens moved in all seven from the panel and the dressing-room reason line. Behaviour moved on engine 47 only: the kitty and the staff offers. Old engines proved identical field by field at 44, 45 and 46 (81 comparisons, only screens differing)."
   }
  ],
  "result": {
@@ -812,9 +817,9 @@
     "rec": "8d27e4fc433b86d2",
     "poll": "4e3c4ea2d85d9c52",
     "heis": "1fcefcf270480801",
-    "history": "a0af815e9be766a3",
-    "universe": "c09a2c0f14518cf9",
-    "screens": "8f79ce848f883cd1"
+    "history": "452d60c167fd8df2",
+    "universe": "60f63d5915c8a839",
+    "screens": "530057dc736407b9"
    },
    {
     "year": 2027,
@@ -824,9 +829,9 @@
     "rec": "99824c1da66c5ec3",
     "poll": "0ccabd7b10a58025",
     "heis": "6d1b62dc8e383ec3",
-    "history": "39d3fe25387d9316",
-    "universe": "2bc26c15b6f37d09",
-    "screens": "8b9679458184fa30"
+    "history": "76565e6d30e48c79",
+    "universe": "3912d417804dd15b",
+    "screens": "1a7f24e661519a66"
    }
   ],
   "Wrexham#777": [
@@ -838,9 +843,9 @@
     "rec": "661ca78cdc9a0ef9",
     "poll": "b3fa46be91456a2e",
     "heis": "2a3fef42c61f17a3",
-    "history": "0696ebfbfc0d7c7d",
-    "universe": "e0ec62780eded314",
-    "screens": "8eaa0edd5ac44a9b"
+    "history": "fc91d6fe31d50b0f",
+    "universe": "f3c8be37fbd3f7cc",
+    "screens": "4630344b1f14b949"
    },
    {
     "year": 2027,
@@ -850,9 +855,9 @@
     "rec": "f6c1692b9bb50a7c",
     "poll": "b50dfd703af3e65a",
     "heis": "675d3d7ece922b5c",
-    "history": "d40cac3d10394b41",
-    "universe": "a00b18fc989ea591",
-    "screens": "1839f45e65e1cfde"
+    "history": "741f64fecbc91d30",
+    "universe": "62c0b36e7bcd0c5d",
+    "screens": "c01bd4c549524404"
    }
   ],
   "schedules#60": [

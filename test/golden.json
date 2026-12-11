@@ -1,5 +1,5 @@
 {
- "fp": "63a302430e9a0a79",
+ "fp": "3d3d2127fd0bf419",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -844,6 +844,11 @@
    "fp": "63a302430e9a0a79",
    "from": "928e52e98037e151",
    "note": "Round 145 bumped ENGINE_NOW to 46 for soccer's European competition. For these six sports NOTHING changed but the\nengine number the career stores, which the `universe` hash covers because it hashes S.uStart. Proven rather than\nassumed: the same build run at ENGINE_NOW=45 and at 46, both with STRIP=engV, gives the IDENTICAL fingerprint in\nall six (football-coach-pro 756dd54d2558d83f, football-coach 40e6a775af20f322, basketball-coach-pro\nf1f9e5d300ccc644, basketball-coach f7a8e8c500383ba3, hockey-coach-pro bb964771e6857a1f, baseball-coach-pro\nd46e9cd5f623c99a). Soccer is the one sport where the two engines genuinely differ, and it is recorded separately.\nThe seven FULL goldens on engine 45 all MATCHed before this re-record, so no season already in progress changes."
+  },
+  {
+   "fp": "3d3d2127fd0bf419",
+   "from": "63a302430e9a0a79",
+   "note": "Round 147, engine 47. Four builds from the testers' reports of 10 December 2026. Cup prize money for both domestic cups paid to every club into the transfer kitty (engine 47), a Cups and Europe panel on the team page, the Carabao bracket from the round you enter, giant-killings flagged; no skip can cross a goal (every goal in soccer and hockey, a lead change or a big swing elsewhere), measured 8 of 16 goals crossed in soccer and 11 of 18 in hockey on the released build against 0 here; morale records and says why it moved, numerically inert by construction and confirmed so by the old-engine proof; and the staff now bid in the market (pxStaffOffers, engine 47), where the offers list was the only choice on the summer screen with no staff plan behind it. Screens moved in all seven from the panel and the dressing-room reason line. Behaviour moved on engine 47 only: the kitty and the staff offers. Old engines proved identical field by field at 44, 45 and 46 (81 comparisons, only screens differing)."
   }
  ],
  "result": {
@@ -856,9 +861,9 @@
     "rec": "a5ea692eea29de9a",
     "poll": "230fb67eb133f3c4",
     "heis": "730b5a62dc96c65a",
-    "history": "a02c7763708f73fc",
-    "universe": "f97304fb32555a5a",
-    "screens": "811e89ea21cf371a"
+    "history": "b0e69de0e8515f2d",
+    "universe": "0ce9b6aad7a678d2",
+    "screens": "bca66102dec88bc0"
    },
    {
     "year": 2027,
@@ -868,9 +873,9 @@
     "rec": "c20aa5b9d30e6ddb",
     "poll": "a2824fc813b4795e",
     "heis": "602396efd366ad26",
-    "history": "039da6b7fb2f46f3",
-    "universe": "2c43e493fd4a11f8",
-    "screens": "f153c31b3c9967c2"
+    "history": "0b03d98d5f20e942",
+    "universe": "7cdf096688745810",
+    "screens": "e65f891d5855878c"
    },
    {
     "year": 2028,
@@ -880,9 +885,9 @@
     "rec": "bbc88af4497300f3",
     "poll": "affd7cb487331912",
     "heis": "6a75ced4e3e8d430",
-    "history": "4932ba3d922170f7",
-    "universe": "a774451b39221af8",
-    "screens": "7c8f438db8bf6647"
+    "history": "39c302252d51398e",
+    "universe": "51c67ed0bb570bc8",
+    "screens": "0df74b1b8935b0d3"
    },
    {
     "year": 2029,
@@ -892,9 +897,9 @@
     "rec": "b8fe0bce1ecced23",
     "poll": "f18d40f7d5c7ed6b",
     "heis": "6fa39948e6edb606",
-    "history": "c5f1344b6c5a50ea",
-    "universe": "c7b510bb6239d2b5",
-    "screens": "ff61679cf27bbfca"
+    "history": "7edef3a357c364d2",
+    "universe": "5e0020db711d7194",
+    "screens": "95290ebaf4529264"
    }
   ],
   "Rice#2024": [
@@ -906,9 +911,9 @@
     "rec": "c25db2c38d91c90c",
     "poll": "766a1c1870bdfeb7",
     "heis": "ade06936a6996af7",
-    "history": "6896d0cfc6249da8",
-    "universe": "31a8ad1e28cdb0ca",
-    "screens": "6fb7d7ef97d04645"
+    "history": "0a8d43d80960c853",
+    "universe": "89277a18eee0e992",
+    "screens": "40b77f9fa2d5131b"
    },
    {
     "year": 2027,
@@ -918,9 +923,9 @@
     "rec": "dba622c412425407",
     "poll": "1707b64b51574740",
     "heis": "3f250a087397d3a9",
-    "history": "26272eb620b4eb89",
-    "universe": "069348b4e3cbb00c",
-    "screens": "1a449fff43dd9e66"
+    "history": "4af1cfcf596ed3b1",
+    "universe": "8d6f3836056ea7ea",
+    "screens": "182674e220058c8e"
    },
    {
     "year": 2028,
@@ -930,9 +935,9 @@
     "rec": "f3c567716bb0457c",
     "poll": "1ea742a17d9d0263",
     "heis": "b149378abe452db2",
-    "history": "65465012a7838336",
-    "universe": "4e030888641a028d",
-    "screens": "a7bc23bd0720e5ca"
+    "history": "7e32f8a8892d7198",
+    "universe": "5fa8c4a4f8565870",
+    "screens": "e7c816c5464b7878"
    },
    {
     "year": 2029,
@@ -942,9 +947,9 @@
     "rec": "1fb91f3d0e58b5ca",
     "poll": "f3b0dc6edd8c6752",
     "heis": "f7e53eea8130e5de",
-    "history": "1fb15ee55877cd1d",
-    "universe": "885818b501deffce",
-    "screens": "5411f6c5f09801d2"
+    "history": "1eb0e3a124381c89",
+    "universe": "78c250bd714c58c5",
+    "screens": "e896610865a1b0be"
    }
   ],
   "Oregon#777": [
@@ -956,33 +961,33 @@
     "rec": "0c2a87bffacc8a7a",
     "poll": "356834378b2e4e70",
     "heis": "593ba7a5e634f848",
-    "history": "e015dbca1e82c76b",
-    "universe": "6e26aad32441f850",
-    "screens": "e0037822b9b29c3e"
+    "history": "f825aa4961292315",
+    "universe": "c7d2bfcff764b7e8",
+    "screens": "2e87f9c9c6a0f8fb"
    },
    {
     "year": 2027,
-    "games": "cb33143f9f71ac47",
-    "post": "6b29e55646d2805f",
-    "champion": "Indiana",
-    "rec": "0308a5301b851ccd",
-    "poll": "a5699e20c073c9f8",
-    "heis": "532e1d3fd9d15e18",
-    "history": "99e6bfdb4ff8626c",
-    "universe": "ff71b5c8121657b2",
-    "screens": "450d86acc170ced1"
+    "games": "5f4292c7dbeaeb5d",
+    "post": "b81d3f5dac6a3183",
+    "champion": "LSU",
+    "rec": "f5074580e8d7ec49",
+    "poll": "433fdc1e4e600ab4",
+    "heis": "0e1d52aba019e16d",
+    "history": "841621f2d4409f62",
+    "universe": "1673046f0f810c21",
+    "screens": "57643a51ebab044b"
    },
    {
     "year": 2028,
-    "games": "963d36c52b64cdbb",
-    "post": "e825eaa9cde0f9be",
-    "champion": "Iowa",
-    "rec": "30f73f0145210285",
-    "poll": "f488f44e2e8b2551",
-    "heis": "16b06c3a54bf7ea4",
-    "history": "284266ff3f58f384",
-    "universe": "109c25a22582885a",
-    "screens": "35242f96cc15b689"
+    "games": "ff0d6a615f2ab812",
+    "post": "113f20c23818ccfc",
+    "champion": "Texas",
+    "rec": "880b27304c41bce9",
+    "poll": "aa70ae6eb19eda43",
+    "heis": "abac6e42c6f05e61",
+    "history": "1d2eca58991a26b5",
+    "universe": "9cdfe5ef9d5f7977",
+    "screens": "b8fcce0076ddbced"
    }
   ],
   "Kent State#31337": [
@@ -994,9 +999,9 @@
     "rec": "6a3619c9f871ea28",
     "poll": "f320eb0cc214f111",
     "heis": "ce7c66fb77a43064",
-    "history": "1c67f179d56cb828",
-    "universe": "e9f8d279ad9b929e",
-    "screens": "e0972baadce61237"
+    "history": "db6902f7f7a0f1b1",
+    "universe": "d926774fa5404a0e",
+    "screens": "fb79a0b5d23774bd"
    },
    {
     "year": 2027,
@@ -1006,9 +1011,9 @@
     "rec": "62c26ed3dc63b100",
     "poll": "91e5142bc17ebec9",
     "heis": "702e32603cd14584",
-    "history": "8369ce499e80408e",
-    "universe": "d13deb1da09fde2e",
-    "screens": "b5dede47138c1bca"
+    "history": "ec711f66dc6d1a1e",
+    "universe": "8cedcf2fc2ed7266",
+    "screens": "ff3bcba01d3b12b6"
    },
    {
     "year": 2028,
@@ -1018,9 +1023,9 @@
     "rec": "0b087f0b85485262",
     "poll": "bc450ac2880847e6",
     "heis": "633cfb880a0e7862",
-    "history": "4e768a9a8ecd4bc1",
-    "universe": "c104fe3490c9474e",
-    "screens": "c1d87911482b16d2"
+    "history": "d6221552e1c1731b",
+    "universe": "d50f945a44ee771f",
+    "screens": "42f6aeb324be40cd"
    }
   ],
   "schedules#60": [
