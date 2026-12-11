@@ -1,5 +1,5 @@
 {
- "fp": "c548d7ab650189d2",
+ "fp": "59976a5dbdb7c23a",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -815,6 +815,11 @@
    "fp": "c548d7ab650189d2",
    "from": "8d892f612b08cf06",
    "note": "Round 147, engine 47. Four builds from the testers' reports of 10 December 2026. Cup prize money for both domestic cups paid to every club into the transfer kitty (engine 47), a Cups and Europe panel on the team page, the Carabao bracket from the round you enter, giant-killings flagged; no skip can cross a goal (every goal in soccer and hockey, a lead change or a big swing elsewhere), measured 8 of 16 goals crossed in soccer and 11 of 18 in hockey on the released build against 0 here; morale records and says why it moved, numerically inert by construction and confirmed so by the old-engine proof; and the staff now bid in the market (pxStaffOffers, engine 47), where the offers list was the only choice on the summer screen with no staff plan behind it. Screens moved in all seven from the panel and the dressing-room reason line. Behaviour moved on engine 47 only: the kitty and the staff offers. Old engines proved identical field by field at 44, 45 and 46 (81 comparisons, only screens differing)."
+  },
+  {
+   "fp": "59976a5dbdb7c23a",
+   "from": "c548d7ab650189d2",
+   "note": "Round 147, the morning after. BUILD 4 seeds the staff's portal offers into the college offseason plan so the default is not an illegal one. The plan card then called those offers the player's own: an untouched card read \"Your plan\" with \"1 offer of yours, your change\". That is the same fault Instinct and Grokbot reported about the budget row, which 94_staffplan.js records in its own comment, reintroduced from the other side. pxSeedOffers now records what it wrote (picks.offersStaff) and pxOffersMine compares against it, the way the budget row compares against the staff's quarter-each split rather than against emptiness. Measured both ways in both college games: untouched reads as the staff's plan, a changed offer reads as yours, and setting it back to the staff's clears the marker. 6 checks, 0 failed."
   }
  ],
  "result": {
@@ -855,7 +860,7 @@
     "heis": "749d438ac26015d9",
     "history": "e6bfe0b9bb9a4b8e",
     "universe": "14f1b6a060bd4c00",
-    "screens": "4060d6b07e5408a2"
+    "screens": "5281feb8c6da194a"
    },
    {
     "year": 2027,
@@ -867,7 +872,7 @@
     "heis": "4f16265f639e336a",
     "history": "55981d78f2740af4",
     "universe": "320fcf346604f7c8",
-    "screens": "b117a98774c38e22"
+    "screens": "618e7085ddac4ac3"
    }
   ],
   "Gonzaga#777": [
@@ -881,7 +886,7 @@
     "heis": "3bbc2bb7f552d4db",
     "history": "03be212d817fccb7",
     "universe": "b8b1ee925ec349d2",
-    "screens": "35f03b764ceaed29"
+    "screens": "bde75a828bebf891"
    },
    {
     "year": 2027,
@@ -893,7 +898,7 @@
     "heis": "37a7a78dbdd72509",
     "history": "3c6b8dbbdde91fd1",
     "universe": "64a65cba8ec4a8e0",
-    "screens": "9e572c52d2acd2c2"
+    "screens": "d4e2253ec9614c9e"
    }
   ],
   "schedules#60": [

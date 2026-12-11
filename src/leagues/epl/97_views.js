@@ -275,11 +275,19 @@ function cupsAheadHTML(){
     let fate=null; try{ if(typeof euroFate==="function")fate=euroFate(SEA,my) }catch(e){}
     const nx=(SEA.sched||[]).filter(g=>g.euro!==undefined&&g.week>=step&&(g.home===my||g.away===my))
       .sort((a,b)=>a.week-b.week)[0];
+    const euPlayed=(SEA.sched||[]).filter(g=>g.euro!==undefined&&g.week<step&&(g.home===my||g.away===my)).length;
     if(nx)out.push(row(nm,"stand:euro",(nx.title?esc(nx.title):"European night")+" &middot; week "+nx.week,
       (nx.home===my?"vs ":"at ")+esc(nx.home===my?nx.away:nx.home)));
-    else if(fate&&fate!=="winners")out.push(row(nm,"stand:euro","out in the "+esc(fate),"out"));
-    else if(E.winner===my)out.push(row(nm,"stand:euro","you won it this season","won"));
-    else out.push(row(nm,"stand:euro","in the competition","")); }
+    /* round 147, corrected the morning after the phone shots. euroFate is an END-OF-SEASON verdict and it
+       returns WHOLE SENTENCES ("Out in the league phase", "Out in the quarter-finals", "Winners"), or null
+       while a club is still alive. Three faults came of my reading it as a round name: the row said "out in
+       the Out in the league phase"; it said so AT STEP 0, because a club in the pool and not yet drawn into
+       the knockout gets that same verdict; and the winners branch could never run, since it compared against
+       lowercase "winners" while euroFate returns "Winners", so a club that had just won the Champions League
+       would have been told it went out in the Winners. Trust the verdict only once a tie has been PLAYED. */
+    else if(E.winner===my||/^winners$/i.test(fate||""))out.push(row(nm,"stand:euro","you won it this season","won"));
+    else if(euPlayed&&fate)out.push(row(nm,"stand:euro",esc(fate),/^out\b/i.test(fate)?"out":""));
+    else out.push(row(nm,"stand:euro",euPlayed?"still in it":"the draw is to come","")); }
   /* round 147: what the cup run has earned, which before tonight was nowhere in the game. It is real money:
      it sits in u.kitty and the summer window spends it (27_transfers.js tKitty). */
   const pz=(typeof cupPrizeOf==="function")?cupPrizeOf(SEA,my):0;

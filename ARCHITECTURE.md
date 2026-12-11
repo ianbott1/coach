@@ -6487,6 +6487,45 @@ mine had looked for, and both now pass in the tier.
 A closed enumeration that ends in `false` is the same shape as the vacuous checks below, seen from the other
 side: it cannot pass something new, so it says FAIL without having judged anything. Both shapes hide the answer.
 
+### Round 147, the morning after: the release procedure caught a regression the whole night had missed
+`test/regressions.js` against the root build failed 6 of 11183 checks; the published build, extracted from
+origin/main and run through the same test, failed 5 of the same 11183. One was mine:
+`college football: the untouched plan card says "your change"`.
+CAUSE. BUILD 4 seeds the staff's portal offers into `S.off.picks` so the college default is not an illegal
+plan. `collegePlanHTML` (94_staffplan.js:66) decided the card with `(P.offers||[]).length`, so ANY offer made
+the card read "Your plan" with "1 offer of yours, your change" before the player had touched anything. Four
+lines below that test sits a comment recording the same fault in the budget row, reported by Instinct and
+Grokbot and fixed by comparing against the staff's own quarter-each split rather than against emptiness. I
+reintroduced it from the other side: I gave the card a staff plan it had no way to recognise as the staff's.
+FIX. `pxSeedOffers` records what it wrote (`picks.offersStaff`), `pxOffersMine(P)` compares the current offers
+against that seed, and both `collegePlanHTML` and `pxPlanRow` ask it instead of counting offers. With no seed
+recorded (an old career, engine under 47) any offers are the player's, which is the previous behaviour.
+MEASURED both ways in both college games: untouched reads as the staff's plan with no marker, a changed offer
+reads as "Your plan" with the marker, and setting it back to the staff's clears it again. 6 checks, 0 failed.
+WHAT THIS SAYS. The night's own tier was clean and so were the targeted runs, because nothing in them asked
+whether a seeded default still reads as the staff's. The check that caught it is a release-time test of
+reported cases, and it only told me anything because I ran it on BOTH builds: 6 FAILs alone is unreadable, and
+5-versus-6 over an identical 11183 is a finding. Run the release smoke tests against the published build too,
+every time; the other five failures are all pre-existing and one of them is Instinct's payroll case.
+
+### Round 147, the morning after: the Europe row, and why a phone shot found what a passing probe did not
+The release prep's phone shots sent me to read the hub's own markup, and the Cups and Europe panel's Europe row
+was wrong in three ways at once. `euroFate` (epl/88_euro.js) is an END-OF-SEASON verdict returning WHOLE
+SENTENCES, "Out in the league phase", "Out in the quarter-finals", "Winners", "Runners-up", or null while a
+club is still alive. I read it as a round name.
+  - the row rendered "out in the Out in the league phase";
+  - it rendered that AT STEP 0, before a ball was kicked, because a club in the pool and not yet drawn into the
+    knockout draws the same verdict;
+  - the winners branch could never run: it tested `fate!=="winners"` while euroFate returns "Winners", so a club
+    that had just won the Champions League would have been told it went out in the Winners.
+Fixed: the verdict is trusted only once the club has PLAYED a European tie, the winners test is case-insensitive
+and also accepts E.winner, and before any tie the row says the draw is to come. Walked a whole season:
+20 distinct Europe rows, 0 artefacts.
+WHY NOTHING CAUGHT IT. cup-reach.js passed 54 of 54 throughout, because it asks whether the hub NAMES each
+competition with a week and whether the row links to it. It never asked whether the row's words were true. A
+probe that checks a thing exists is not checking that it is right, and "no undefined on screen" does not catch
+a doubled English phrase. The phone shots are a different instrument: they put the screen in front of a reader.
+
 ### Round 147: three probes of mine that would have passed on anything, and what caught each
 Worth more than the builds, because every one of them was written by someone who had just read this file's
 warnings about exactly this.

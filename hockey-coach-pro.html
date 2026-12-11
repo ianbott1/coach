@@ -1090,7 +1090,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .setbtn .pface{vertical-align:middle}
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="ef2a9cb";
+<script>const BUILD_ID="f316bf8";
 /* ============ league: pro hockey ============ */
 /* Thirty franchises, named by city, in six divisions of five. Players are
    fictional. The structure is the real league's: an 84-game schedule (2026-27),
@@ -1886,7 +1886,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||46);   // 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||47);   // 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -7559,6 +7559,47 @@ function pxLedger(t,P){
   const offers=(P.offers||[]).filter(o=>ents[o[0]]).reduce((s,o)=>s+ents[o[0]].V*o[1],0);
   return {B:B,minds:minds,keep:keep,kept:kept,offers:offers,rep:rep,ents:ents};
 }
+/* round 147. Instinct, 10 December 2026: college football's default plan "kept 14 players for $5.9M of a $15.4M
+   use-it-or-lose-it budget, with zero portal offers", and college basketball left $14.5M of $17.6M unspent.
+   MEASURED CAUSE, and it is not what I first wrote down. The keep plan HAS had a staff default since engine 26
+   (pxStaffKeep, and pxKeepOf's comment is explicit: "a person's choices over the staff's, else the staff's"), so
+   `keep:{}` in open() means no overrides, not nobody kept. The offers list is the half with no staff plan at
+   all: every read of it in this file is `(ch&&ch.offers)||[]`, so a player who takes the default keeps his men
+   and bids for nobody, and whatever keeping does not spend is never spent.
+   Ian's rule is that a player who sims is not punished and that simming does about what the computer programs
+   do, so a warning alone will not do. The staff bid now. Gated on engine 47: a career in progress keeps its own.
+   The player can change or drop every one of them; this is a starting plan, exactly as `recruit:"balanced"` is. */
+function pxStaffOffers(t,P){
+  if(!pxOn()||typeof ENGINE_V==="undefined"||ENGINE_V<47)return [];
+  try{
+    const u=pxU(), L=pxLedger(t,Object.assign({},P||{},{offers:[]}));
+    let left=L.B.two-L.kept; if(!(left>0.05))return [];
+    const typ=pxTyp(u,t), out=[];
+    // what a program actually wants: a man better than its own typical starter, by the slot's worth
+    const cands=Object.keys(L.ents).map(k=>L.ents[k]).filter(e=>e&&e.from!==t&&e.r>typ)
+      .map(e=>({e:e,w:((POS[e.i]&&POS[e.i].w)||1)*(e.r-typ)}))
+      .sort((x,y)=>y.w-x.w);
+    for(const c of cands){
+      if(left<=0.05)break;
+      const V=c.e.V||0; if(V<=0)continue;
+      // a strong offer for a man worth having, a plain one when the money is tight
+      const lv=(V*1.25<=left&&out.length<3)?1.25:1;
+      const cost=Math.round(V*lv*1000)/1000;
+      if(cost>left)continue;
+      out.push([c.e.key,lv]); left=Math.round((left-cost)*1000)/1000;
+      if(out.length>=8)break;
+    }
+    return out;
+  }catch(e){ return [] } }
+/* seeded once, when the offseason opens, so every existing read of P.offers sees it and the screen shows it */
+function pxSeedOffers(){
+  try{
+    if(!pxOn()||typeof ENGINE_V==="undefined"||ENGINE_V<47)return 0;
+    if(!S||!S.off||!S.off.picks)return 0;
+    const P=S.off.picks; if(Array.isArray(P.offers)&&P.offers.length)return 0;
+    const o=pxStaffOffers(pxTeam(),P); if(!o.length)return 0;
+    P.offers=o; P.offersStaff=JSON.stringify(o); return o.length;   // whose they are, so the card does not call the staff's plan your change
+  }catch(e){ return 0 } }
 function pxBlock(){
   if(!pxOn()||!S.off)return null; const t=pxTeam(), L=pxLedger(t,S.off.picks);
   return L.kept>L.B.two+1e-6?"Over budget by "+pxMoney(L.kept-L.B.two):null;
@@ -7640,10 +7681,21 @@ function pxBannerHTML(Mk,t){
   return h;
 }
 /* the staff's plan card's lines */
+/* round 147, the morning after: whose offers are these? pxSeedOffers puts the STAFF's offers in the plan so
+   the college default is not an illegal one, and the plan card then called them the player's own change: the
+   untouched card read "Your plan" with "2 offers of yours - your change". That is the exact fault Instinct and
+   Grokbot reported about the budget row, which the comment in collegePlanHTML records, reintroduced by me from
+   the other side. So the seed records what it wrote and the card compares against it, the same way the budget
+   row compares against the staff's own quarter-each split rather than against emptiness. No seed recorded (an
+   old career, engine under 47) means any offers are the player's, which is how it behaved before. */
+function pxOffersMine(P){
+  try{ const o=JSON.stringify((P&&P.offers)||[]); if(!P||!P.offersStaff)return o!=="[]";
+    return o!==P.offersStaff }catch(e){ return !!(P&&(P.offers||[]).length) } }
+
 function pxPlanRow(P,you){
   const t=pxTeam(), L=pxLedger(t,P), n=L.minds.filter(m=>L.keep[pxKey(t,m.pl)]).length, st=pxStaffKeep(pxU(),t,SEA.rec,null,L.minds), mine=Object.keys(P.keep||{}).filter(k=>k in st&&!!P.keep[k]!==!!st[k]).length, o=(P.offers||[]).length;
   return `<div class="planrow"><b>Budget</b> keep ${nOf(n,"player")} for ${pxMoney(L.kept)} of ${pxMoney(L.B.two)}${mine?you:""}</div>
-    <div class="planrow"><b>Transfer portal</b> ${o?nOf(o,"offer")+" of yours"+you:"no offers: add players below if you want them."}</div>`;
+    <div class="planrow"><b>Transfer portal</b> ${o?(pxOffersMine(P)?nOf(o,"offer")+" of yours"+you:nOf(o,"offer")+" from your staff"):"no offers: add players below if you want them."}</div>`;
 }
 /* ============ the recruiting board (college games) ============ */
 /* A class fills the spots seniors leave. Before the offseason you see, for
@@ -8268,17 +8320,38 @@ function pplStep(sea,phase,at){
       // the fans: results, a big night bigger, and back toward the middle
       const fan=P.fan[t]; P.fan[t]=Math.max(5,Math.min(98,fan+(won?2.4:lost?-2.4:0)*big*f+(55-fan)*0.035*f));
       P.chem[t]=Math.max(20,Math.min(95,P.chem[t]+(won?0.5:lost?-0.5:0)*f+(60-P.chem[t])*0.03*f));
+      /* round 147. Instinct, 10 December 2026: "the player rarely hears the story: morale moves and nobody says
+         why". Every reviewer put the living dressing room first, and the engine already knows the answer, it just
+         never said it. So each man's move is recorded with the terms that caused it, for the user's club only.
+         DELIBERATELY numerically inert: every statement that touches `d` below is byte for byte what it was, and
+         the W lines recompute the same expressions separately. Morale values do not move by a thousandth, which
+         is a property the goldens can check: this build adds words and nothing else. */
+      /* keyed by club, and recorded for EVERY user-coached club (u.coach[t].you), not just sea.userTeam, which
+         is Object.keys(users)[0] (20_engine.js:633). In a shared seat the second coach's team card would
+         otherwise have shown the FIRST coach's dressing room. */
+      const WHY=((typeof U!=="undefined"&&U&&U.coach&&U.coach[t]&&U.coach[t].you)||t===sea.userTeam)?[]:null;
       R.forEach((p,i)=>{ if(!p)return; const T=traitsOf(p), tf=1.3-(T.te-1)/19*0.6, st=i<POS.length?p:R[i-POS.length];
         let d=(won?2:lost?-2:0)*big*tf;
+        const W=WHY?{res:(won?2:lost?-2:0)*big*tf,play:0,form:0,deal:0,run:0}:null;
         const active=i<POS.length?!hurt.has(i):hurt.has(i-POS.length);
         if(i<POS.length)d+=active?0.6:-0.3;
         else if(active)d+=0.8;
         else if(st&&wantsToStart(p,st))d-=0.3+T.am/20;
         else d-=0.05;
+        if(W){ if(i<POS.length)W.play=active?0.6:-0.3;
+          else if(active)W.play=0.8;
+          else if(st&&wantsToStart(p,st))W.play=-(0.3+T.am/20);
+          else W.play=-0.05;
+          W.sat=(i>=POS.length)&&!active; W.played=active; W.start=i<POS.length }
         const fm=typeof formOf==="function"&&p.st2?formOf(p,p.p||POS[i%POS.length].p):null; if(fm==="hot")d+=0.8; else if(fm==="cold")d-=0.6;
         if(!pplCollege()&&p.k&&p.k.yrs<=1&&T.am>=13&&T.lo<=9)d-=0.5;
         if(lost&&run.n>=RN(3)&&T.te<=7)d-=0.8;
-        p.mo=Math.max(3,Math.min(97,p.mo+d*f+(moBase(p)-p.mo)*0.07*f)) }) });
+        if(W){ if(fm==="hot")W.form=0.8; else if(fm==="cold")W.form=-0.6;
+          if(!pplCollege()&&p.k&&p.k.yrs<=1&&T.am>=13&&T.lo<=9)W.deal=-0.5;
+          if(lost&&run.n>=RN(3)&&T.te<=7)W.run=-0.8;
+          WHY.push({n:p.n,d:d,w:W}) }
+        p.mo=Math.max(3,Math.min(97,p.mo+d*f+(moBase(p)-p.mo)*0.07*f)) });
+      if(WHY&&WHY.length){ P.why=P.why||{}; P.why[t]={s:at,won:won,lost:lost,men:WHY.sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)).slice(0,6)} } });
     // a leader steps up: a losing run, and a man the room listens to calls them together (once a run)
     if(run.won===false&&run.n===RN(3)&&!g0(by[t]).po){ const L=R.filter(p=>p&&traitsOf(p).le>=15&&p.mo>=45).sort((a,b)=>traitsOf(b).le-traitsOf(a).le)[0];
       if(L){ P.chem[t]=Math.min(95,P.chem[t]+5); R.forEach(p=>{ if(p)p.mo=Math.min(97,p.mo+2) });
@@ -8517,12 +8590,44 @@ function talkHTML(my){
       <div class="fnote talknote">Play on and your assistant has a quiet word instead.</div>`+talkStaff(T) }
   if(said&&said.st===SEA.step)return `<div class="note talkdone ${said.tone||""}">${esc(said.l)}</div>`;
   return "" }
+/* round 147. Instinct: "morale moves and nobody says why", and every reviewer put the living dressing room
+   first. The engine has always known the answer (the result, who played, who sat, form, a contract running
+   down, a losing run getting to a short fuse); it simply never said it. 93_morale records those terms per man
+   now, and this says them, naming the two who rose most and the two who fell most.
+   No number, no bar and no gauge, though Muse asks for one three times: Ian's rule is to describe effects in
+   words rather than show the engine's figures, and a reason beats a meter anyway, which is what Instinct
+   actually asked for ("every morale move gets a reason line"). */
+function moraleWhyHTML(my){
+  try{
+    const P=SEA&&SEA.ppl, Q=P&&P.why&&P.why[my]; if(!Q||!Q.men||!Q.men.length)return "";
+    const sur=n=>esc(String(n||"").split(" ").slice(-1)[0]);
+    /* the reason is a NUMBER-NEUTRAL noun phrase on purpose, so two men who moved for the same reason can share
+       one sentence without the pronouns going wrong. The first version read "Tyler is not, he sat it out", which
+       has no antecedent when nobody rose, and said it twice for two men. Read off the screen, not guessed at. */
+    const why=w=>{ const b=[["play",w.play||0],["form",w.form||0],["deal",w.deal||0],["run",w.run||0]]
+        .sort((x,y)=>Math.abs(y[1])-Math.abs(x[1]))[0];
+      const k=b[0], v=b[1];
+      if(!v)return "the result";
+      if(k==="play")return v>0?(w.start?"picked to start":"minutes off the bench"):(w.sat?"left out":"behind someone now");
+      if(k==="form")return v>0?"in form":"off form";
+      if(k==="deal")return "a contract running down";
+      return "the run of results" };
+    const say=(list,good)=>{ const by={}, order=[];
+      list.forEach(x=>{ const r=why(x.w); if(!by[r]){ by[r]=[]; order.push(r) } by[r].push(sur(x.n)) });
+      return order.map(r=>{ const ns=by[r], many=ns.length>1,
+        who=many?(ns.slice(0,-1).join(", ")+" and "+ns[ns.length-1]):ns[0];
+        return who+(good?(many?" are happier: ":" is happier: "):(many?" took it badly: ":" took it badly: "))+r }) };
+    const up=Q.men.filter(x=>x.d>0.4).slice(0,2), dn=Q.men.filter(x=>x.d<-0.4).slice(0,2);
+    const bits=[Q.won?"The win lifted the room":Q.lost?"That defeat hurt":"The draw left the room flat"]
+      .concat(say(up,true)).concat(say(dn,false));
+    if(bits.length<2)return "";
+    return `<div class="fnote roomwhy">${bits.join(". ")}.</div>` }catch(e){ return "" } }
 /* the team card's line: the dressing room, the fans, the captain */
 function roomLineHTML(my){
   if(!SEA||!SEA.ppl||!SEA.roster||!SEA.roster[my])return "";
   const P=SEA.ppl, m=teamMorale(SEA,my), f=P.fan[my], fw=f>=80?"buzzing":f>=64?"happy":f>=46?"content":f>=30?"restless":"angry";
   const tag=(v,t)=>`<span class="${v>=64?"ok":v<38?"no":""}" style="color:${v>=64?"var(--good,#7bd88f)":v<38?"var(--bad,#ff7a7a)":"inherit"}">${t}</span>`;
-  return `<div class="roomline fnote" title="How your players feel (their morale, and how they get on) and how your supporters feel. A happy room plays a little better; a buzzing crowd helps a little at home.">Dressing room: ${tag(m,moWord(m))} &middot; Fans: ${tag(f,fw)}${P.cap[my]?` &middot; Captain: ${esc(P.cap[my])}`:""}</div>` }
+  return `<div class="roomline fnote" title="How your players feel (their morale, and how they get on) and how your supporters feel. A happy room plays a little better; a buzzing crowd helps a little at home.">Dressing room: ${tag(m,moWord(m))} &middot; Fans: ${tag(f,fw)}${P.cap[my]?` &middot; Captain: ${esc(P.cap[my])}`:""}</div>`+moraleWhyHTML(my) }
 /* the player's page: who he is, and how he is */
 function personHTML(p,team){
   if(!SEA||!SEA.ppl||!p)return "";
@@ -9175,7 +9280,7 @@ function staffPlanReset(){
 function collegePlanHTML(P){
   if(typeof pxOn==="function"&&pxOn()){   // engine 26: the roster economy (core 92_market)
     const RF=LEAGUE.offseason.recruitFocus, rf=RF[P.recruit]?P.recruit:"balanced", bd=(P.rboard||[]).length, you=` <span class="planyou">your change</span>`;
-    const t=pxTeam(), st=pxStaffKeep(pxU(),t,SEA.rec), changed=rf!=="balanced"||bd||(P.offers||[]).length||Object.keys(P.keep||{}).some(k=>k in st&&!!P.keep[k]!==!!st[k]);
+    const t=pxTeam(), st=pxStaffKeep(pxU(),t,SEA.rec), changed=rf!=="balanced"||bd||(typeof pxOffersMine==="function"?pxOffersMine(P):(P.offers||[]).length)||Object.keys(P.keep||{}).some(k=>k in st&&!!P.keep[k]!==!!st[k]);
     return `<div class="plancard"><div class="bkick">${changed?"Your plan":"Your staff's plan"}</div>
     <div class="planlead">${changed?"The staff's plan, with your changes marked.":"Everything below is already set to this. Change what you like, or nothing at all, and carry on."}</div>
     ${pxPlanRow(P,you)}
@@ -10468,7 +10573,27 @@ function gameStory(g,step){ try{
   const share=bw&&bl&&sur(bw.n)===sur(bl.n), nm=x=>esc(share?x.n:sur(x.n));
   if(bw){ const ph=storyMan(sp,bw); if(ph)out.push(`${nm(bw)} ${ph}.`) }
   if(bl&&(!bw||bl!==bw)){ const ph=storyMan(sp,bl); if(ph)out.push(`For ${esc(W?Ls:g.away)}, ${nm(bl)} ${ph}.`) }
-  const tf=storyTeamFact(sp,g,BL); if(tf&&out.length<4)out.push(tf.charAt(0).toUpperCase()+tf.slice(1)+".");
+  /* round 147 (Instinct, 10 Dec 2026): "the recap forgot the match-winner. Won 2-1 at Slavia; the recap says
+     'Perez scored once' and never names Hewitt, who scored the 79th-minute winner. A game whose identity is
+     remembering what happened can't drop the decisive goal." The paragraph names ONE man a side, the best by
+     `worth` above, and in a goal sport a man who scored once with four shots outranks the man who scored the
+     winner. So in soccer and hockey every other scorer is named too: no goal in a game goes unattributed. */
+  /* round 147. The other scorers, because the recap named one man a side and a 3-2 could leave three goals
+       unmentioned. ONE sentence at most, and only when there is room: this paragraph is two to four sentences
+       by design and test/game-story.js:60 enforces it. The first version pushed one sentence PER SIDE, before
+       the out.length<4 guard below, so a four-sentence recap became five and the tier caught it. */
+    if(sp==="soccer"||sp==="hockey"){
+      const named=[bw,bl].filter(Boolean), parts=[];
+      ["home","away"].forEach(sd=>{
+        const others=(BL[sd]||[]).filter(x=>((x.s||{}).goals||0)>0&&named.indexOf(x)<0);
+        if(!others.length)return;
+        parts.push([storyJoin(others.map(x=>esc(sur(x.n))+(((x.s||{}).goals||0)>1?` (${(x.s||{}).goals})`:""))),esc(g[sd])]);
+      });
+      if(parts.length&&out.length<4)out.push(parts.length===1
+        ? `${parts[0][0]} also scored for ${parts[0][1]}.`
+        : `${parts[0][0]} also scored for ${parts[0][1]}, and ${parts[1][0]} for ${parts[1][1]}.`);
+    }
+    const tf=storyTeamFact(sp,g,BL); if(tf&&out.length<4)out.push(tf.charAt(0).toUpperCase()+tf.slice(1)+".");
   return out.length>1?out.join(" "):"" }catch(e){ return "" } }
 function boxLines(g,step,all){
   if(typeof ENGINE_V==="undefined"||ENGINE_V<4||step===undefined||step===null||typeof SEA==="undefined"||!SEA||!SEA.roster)return null;
@@ -12067,6 +12192,27 @@ function ffLateStop(L){
   try{ if(!L||typeof SPORT==="undefined"||!SPORT.lateFloor)return false;
     const F=SPORT.lateFloor, D=L.drives||[], d=D[D.length-1]; if(!d||!F.late(D,d))return false;
     const h=d.sh!==undefined?d.sh:d.h, a=d.sa!==undefined?d.sa:d.a; return Math.abs((h||0)-(a||0))<=(F.skip||F.close) }catch(e){ return false } }   // round 88: Skip's own margin where a finish turns within one stretch (basketball)
+/* round 147. Muse, 10 December 2026, on soccer: her match's only goal "happened between calls and 'Skip to next
+   call' jumped straight past it to full time. In Full Match mode, the player never saw the goal." Her words for
+   it are the cardinal sin, and all three reviewers put staging the decisive moment first in the whole suite.
+   Skip already stops once for a close finish (ffLateStop, round 79, after Ian saw it jump to the final of a
+   one-score game) and once for an overtime. It now also stops when the score moves, so a skip can never cross
+   a goal: "Skip to next call" becomes "jump to the next big moment", which is what all three asked for.
+   Per sport, because a stop at every basket would make Skip useless: in soccer and hockey every goal stops it,
+   since every goal there decides something; elsewhere only a score that changes who is ahead, or a swing big
+   enough to be an event in itself (a touchdown, a grand slam). */
+const FF_SCORE_ANY={soccer:1,hockey:1};
+const FF_SCORE_SWING={football:6,baseball:3,basketball:99};   // 99: a lead change and nothing else
+function ffScoreStop(L,pH,pA){
+  try{
+    if(!L||!L.eng||typeof SPORT==="undefined")return false;
+    const h=L.eng.h||0, a=L.eng.a||0, p0=pH||0, p1=pA||0;
+    if(h===p0&&a===p1)return false;                      // nothing was scored in this stretch
+    if(FF_SCORE_ANY[SPORT.id])return true;
+    const was=p0-p1, now=h-a;
+    if((was>0)!==(now>0)||(was<0)!==(now<0))return true;  // who is ahead changed
+    return Math.max(h-p0,a-p1)>=(FF_SCORE_SWING[SPORT.id]||99);
+  }catch(e){ return false } }
 function lateFloorDue(L,any){
   try{ if(!LATE_FLOOR_ON||!L||L.h2h||L.lateShown||typeof SPORT==="undefined"||!SPORT.lateFloor)return false;
     const F=SPORT.lateFloor, D=L.drives||[], d=D[D.length-1]; if(!d||!F.late(D,d))return false;
@@ -12352,6 +12498,9 @@ function liveTick(){
     // inning, tied 2-2" then "Top of the 6th, 1-2"): a call inside this stretch already showed its score, so the held
     // score starts there, never behind it
     { const q=live.askScore; if(q&&q.n===live.drives.length&&q.h>=pH&&q.a>=pA&&q.h<=live.eng.h&&q.a<=live.eng.a){ pH=q.h; pA=q.a } }
+    /* round 147: cleared HERE, before the playback and highlight decisions below, which all test !live.ff.
+       Stopping after them would halt the skip on the goal's stretch and still not show the goal. */
+    if(live.ff&&ffScoreStop(live,pH,pA)){ live.ff=false; live.ffScore=(live.ffScore||0)+1 }
     live.drives.push(r.drive); fresh=r.drive;
     // round 66: when a highlight will play this stretch, the page keeps the score, the run of play and the goal's
     // sound and flash as they were until the clip is over (Ian: a goal was told before the ball went in). hlRelease
@@ -13558,6 +13707,10 @@ function openOffseason(){
   S.off={year:SEA.year,act:A,jobs:jobs,poach:poach,move:null,pool:LO.pool,staff:staffCands,
     picks:Object.assign({phil:(U.phil||"balanced"),oc:staffDefault(staffCands.oc),dc:staffDefault(staffCands.dc)},LO.picks),
     rngA:[rng.a,rng.sp]};
+    /* round 147: the staff's plan for the market, seeded once S.off exists (pxStaffOffers needs it, since the
+       ledger reads S.off.move). Before this the offers list was the only choice on the summer screen with no
+       staff default, so a player who trusted the plan bid for nobody. Engine 47; he can change any of it. */
+    try{ if(typeof pxSeedOffers==="function")pxSeedOffers() }catch(e){}
   /* round 137: and the page you had open at the end of the season does not come with you. The offseason draws a
      player page when playerSel is set (that is how a name on an offseason screen opens his page), so a man opened
      in the last week of the season was the summer's first screen. The clear at the end of the summer, in
@@ -14636,8 +14789,8 @@ function myTeamView(){
   if(teamTab==="roster")return h+nextNarrow()+rosterView();
   if(teamTab==="trades"&&LEAGUE.trade&&SEA.roster)return h+nextNarrow()+tradesView();
   if(!wide){h+=teamCardHTML(my,rk,co)+(reveal==="half"?"":attentionHTML(my))+injuryHTML(inj,my)+
-    (reveal==="half"?"":changedHTML(my)+nextUpHTML(my,rk)+objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my))}
-  else if(reveal!=="half")h+=objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my);
+    (reveal==="half"?"":changedHTML(my)+nextUpHTML(my,rk)+(typeof cupsAheadHTML==="function"?cupsAheadHTML():"")+objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my))}
+  else if(reveal!=="half")h+=(typeof cupsAheadHTML==="function"?cupsAheadHTML():"")+objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my);
   h+=(reveal==="half"?"":seasonLogHTML(my));
   return h;
 }
@@ -14651,6 +14804,17 @@ function goTo(k){ const my=S.myTeam; flash=null; playerSel=null; gameSel=null;
   if(k==="group"){ view="stand"; standTab="table"; if(LEAGUE.conf.order.length>4&&!LEAGUE.groupFilter)stConf=CONF[my] }
   else if(k==="rank"){ view="poll" }
   else if(k==="coach"){ view="dyn"; dynTab="coaches"; dynCoach=my }
+    /* round 147: "cup:<tab>" opens a competition from the hub's Cups panel. It PRESSES the league's own subtab
+       handler rather than assigning its module state, because a view resets its tab to one of its own list and a
+       direct assignment renders whatever the view prefers (CLAUDE.md records this costing a measurement). */
+    else if(k&&k.indexOf("cup:")===0){ const cc=k.slice(4);
+    /* round 147: Europe is NOT an `et` subtab. 99_app.js's data-cupview handler says why: it lives on the
+       STANDINGS view keyed by standTab, and passing "euro" as an `et` "returned true and silently drew the
+       default league table". I did exactly that, and test/golinks.js caught it by PRESSING the row: it landed
+       on view poll with the heading "The table". Same convention as data-cupview now. */
+    if(cc.indexOf("stand:")===0){ view="stand"; standTab=cc.slice(6); flash=null; paneToResult(); window.scrollTo({top:0}); render(); return }
+    view="poll";
+      try{ if(LEAGUE.ui&&LEAGUE.ui.subtab)LEAGUE.ui.subtab({dataset:{et:cc}}) }catch(e){} }
   save(); render(); window.scrollTo({top:0}) }
 function teamCardHTML(my,rk,co){
   let h=`<div class="idcard" style="--tc:${teamInk(my)};border-left:4px solid ${teamInk(my)}">
@@ -14854,9 +15018,9 @@ function planWhy(C,k){ const my=S.myTeam, f=sportPlanFit(my,k), sh=planEdge(my,k
   if(planVsV()){ const t=f+vs+sh, sg=t>=0?1:-1, top=[["vs",vs],["f",f],["sh",sh]].reduce((a,b)=>b[1]*sg>a[1]*sg?b:a);
     // round 110: in the card's terms, a lean rank (the old words read as absolute: "Washington miss tackles in space" for a
     // side whose tackling ranks 5th, the lean being low for its level: Muse)
-    if(top[0]==="vs"&&vs&&typeof scoutRanks==="function"&&typeof sportPlanEvidence!=="function"){ try{ const r=scoutRanks().vs[k][C.opp], N=NAMES.length, poss=esc(C.opp)+(/s$/i.test(C.opp)?"'":"'s");
+    if(top[0]==="vs"&&vs&&typeof scoutRanks==="function"&&typeof sportPlanEvidence!=="function"){ try{ const r=scoutRanks().vs[k][C.opp], N=NAMES.length, poss=esc(C.opp)+(/s$/i.test(C.opp)?"'":"'s"); if(ordN(r)==null)throw 0;   // no rank for this club (a European opponent): the words below are true without one
       return `${poss} answer to it (their ${esc(planVsNoun(k))}) leans ${ordN(r)} of ${N}` }catch(e){} }
-    if(top[0]==="f"&&typeof scoutRanks==="function"){ try{ const r=scoutRanks().fit[k][my], N=NAMES.length; return `your ${esc(planNoun(k))} leans ${ordN(r)} of ${N}` }catch(e){} }
+    if(top[0]==="f"&&typeof scoutRanks==="function"){ try{ const r=scoutRanks().fit[k][my], N=NAMES.length; if(ordN(r)==null)throw 0; return `your ${esc(planNoun(k))} leans ${ordN(r)} of ${N}` }catch(e){} }
     if(top[0]==="vs"&&vs){ if(typeof sportPlanVsWhy==="function")return sportPlanVsWhy(C.opp,k,vs);
       if(typeof PLAN_VS_WORDS!=="undefined"&&PLAN_VS_WORDS[k])return `${esc(C.opp)} ${PLAN_VS_WORDS[k][vs<0?0:1]}`;
       return vs<0?`${esc(C.opp)} have the ${PLAN_LEAN[k]} to play that game too`:`${esc(C.opp)} don't have the ${PLAN_LEAN[k]} to play that game` }
@@ -14887,14 +15051,21 @@ function scoutRanks(){ const key=SEA.year+"|"+SEA.step+"|"+S.steps; if(SCOUT_RAN
     const F=NAMES.map(t=>[t,sportPlanFit(t,k)]), V=NAMES.map(t=>[t,-planVsOpp(t,k)]);
     const rk=A=>{ const o={}; A.slice().sort((a,b)=>b[1]-a[1]).forEach(([t],i)=>o[t]=i+1); return o };
     R.fit[k]=rk(F); R.vs[k]=rk(V) }); SCOUT_RANK=R; return R }
-function ordN(n){ const s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]) }
+/* round 147 (Instinct, 10 Dec 2026): returns null rather than "undefinedth" when there is no rank. A European
+   club is not in NAMES, so scoutRanks has no entry for it, and this printed "their passing leans undefinedth of
+   164 (middling)" in BOTH the pre-game scouting panel and the post-match graded verdict: the game's most
+   important sentence, about an opponent it had no rank for. band() made it worse by reading undefined as
+   "middling", since undefined fails both of its comparisons. Every caller now checks for null and says
+   something true instead. */
+function ordN(n){ if(typeof n!=="number"||!isFinite(n))return null; const s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]) }
 function planScoutHTML(){ if(!PLANS.safe||!PLANS.aggressive)return null; const C=planChances(); if(!C||!C.opp)return null;
   const my=S.myTeam, o=C.opp, N=NAMES.length, R=scoutRanks(), band=r=>r<=Math.ceil(N/3)?"strong":r>N-Math.ceil(N/3)?"weak":"middling";
   const poss=n=>esc(n)+(/s$/i.test(n)?"'":"'s"), ev=typeof sportPlanEvidence==="function"?sportPlanEvidence(o):null;
   const rows=["safe","aggressive"].map(k=>{
     const yr=R.fit[k][my], orr=R.vs[k][o];
-    const them=ev?"":` &middot; ${poss(o)} answer to it (their ${esc(planVsNoun(k))}) leans ${ordN(orr)} of ${N} (${band(orr)})`;
-    return `<div class="scoutrow"><b>${esc(PLANS[k].l)}</b><span>your ${esc(planNoun(k))} leans ${ordN(yr)} of ${N} (${band(yr)})${them}</span></div>` }).join("")+(ev?`<div class="scoutrow"><b>Their starter</b><span>${ev}</span></div>`:"");
+    const them=(ev||ordN(orr)==null)?"":` &middot; ${poss(o)} answer to it (their ${esc(planVsNoun(k))}) leans ${ordN(orr)} of ${N} (${band(orr)})`;
+    const mine=ordN(yr)==null?`your ${esc(planNoun(k))} is the question tonight`:`your ${esc(planNoun(k))} leans ${ordN(yr)} of ${N} (${band(yr)})`;
+    return `<div class="scoutrow"><b>${esc(PLANS[k].l)}</b><span>${mine}${them}</span></div>` }).join("")+(ev?`<div class="scoutrow"><b>Their starter</b><span>${ev}</span></div>`:"");
   const g=cardGame(my), pick=ENGINE_V>=24&&typeof assistantPlan==="function"?assistantPlan(my,C.gap,o,g?g.week:SEA.step):null;
   const who=(U&&U.oc&&U.oc[my]&&U.oc[my].n)||"Your assistant";
   const asst=pick?`<div class="scoutasst"><b>${esc(who)}</b>, your assistant: ${pick==="balanced"?"I'd keep it balanced tonight.":`I'd go with ${esc(PLANS[pick].l)}.`}</div>`:"";

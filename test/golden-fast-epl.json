@@ -1,5 +1,5 @@
 {
- "fp": "9204b53b9e444e20",
+ "fp": "f71102493d53631d",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -355,6 +355,11 @@
    "fp": "9204b53b9e444e20",
    "from": "ecdc25c382f94255",
    "note": "Round 147, later, soccer only. Two faults of my own that the tier caught, both fixed. The recap's new other-scorers line pushed one sentence PER SIDE and did so before the existing out.length<4 guard, so a four-sentence paragraph became five and broke the two-to-four rule test/game-story.js:60 enforces; it is one merged sentence now, added only when there is room. And the Cups and Europe panel's Europe rows passed EURO as an `et` subtab, which does not exist: Europe is round 145's extraTab on the STANDINGS view keyed by standTab, so the rows landed on the poll view showing the league table. They pass stand:euro now and goTo routes it. test/golinks.js judged neither key before, because its expectation chain ended in false and failed every new card link by default; it asserts both now, which is what caught the Europe fault by pressing the row."
+  },
+  {
+   "fp": "f71102493d53631d",
+   "from": "9204b53b9e444e20",
+   "note": "Round 147, soccer, the morning after. The Cups and Europe panel's Europe row misread euroFate, which is an end-of-season verdict returning whole sentences, not a round name. Three faults: the row read \"out in the Out in the league phase\"; it read that at step 0, because a club in the pool and not yet drawn into the knockout gets the same verdict; and the winners branch could never run, since it tested for lowercase \"winners\" while euroFate returns \"Winners\", so a club that had just won the Champions League would have been told it went out in the Winners. The verdict is now trusted only once the club has played a European tie, and before that the row says the draw is to come. Walked through a season: 20 distinct Europe rows, 0 artefacts."
   }
  ],
  "result": {
@@ -369,7 +374,7 @@
     "heis": "1fcefcf270480801",
     "history": "452d60c167fd8df2",
     "universe": "60f63d5915c8a839",
-    "screens": "ccc5a0dd681b7bf9"
+    "screens": "f5fdcfde3dba60f7"
    }
   ]
  }

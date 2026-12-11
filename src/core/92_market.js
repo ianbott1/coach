@@ -366,7 +366,7 @@ function pxSeedOffers(){
     if(!S||!S.off||!S.off.picks)return 0;
     const P=S.off.picks; if(Array.isArray(P.offers)&&P.offers.length)return 0;
     const o=pxStaffOffers(pxTeam(),P); if(!o.length)return 0;
-    P.offers=o; return o.length;
+    P.offers=o; P.offersStaff=JSON.stringify(o); return o.length;   // whose they are, so the card does not call the staff's plan your change
   }catch(e){ return 0 } }
 function pxBlock(){
   if(!pxOn()||!S.off)return null; const t=pxTeam(), L=pxLedger(t,S.off.picks);
@@ -449,8 +449,19 @@ function pxBannerHTML(Mk,t){
   return h;
 }
 /* the staff's plan card's lines */
+/* round 147, the morning after: whose offers are these? pxSeedOffers puts the STAFF's offers in the plan so
+   the college default is not an illegal one, and the plan card then called them the player's own change: the
+   untouched card read "Your plan" with "2 offers of yours - your change". That is the exact fault Instinct and
+   Grokbot reported about the budget row, which the comment in collegePlanHTML records, reintroduced by me from
+   the other side. So the seed records what it wrote and the card compares against it, the same way the budget
+   row compares against the staff's own quarter-each split rather than against emptiness. No seed recorded (an
+   old career, engine under 47) means any offers are the player's, which is how it behaved before. */
+function pxOffersMine(P){
+  try{ const o=JSON.stringify((P&&P.offers)||[]); if(!P||!P.offersStaff)return o!=="[]";
+    return o!==P.offersStaff }catch(e){ return !!(P&&(P.offers||[]).length) } }
+
 function pxPlanRow(P,you){
   const t=pxTeam(), L=pxLedger(t,P), n=L.minds.filter(m=>L.keep[pxKey(t,m.pl)]).length, st=pxStaffKeep(pxU(),t,SEA.rec,null,L.minds), mine=Object.keys(P.keep||{}).filter(k=>k in st&&!!P.keep[k]!==!!st[k]).length, o=(P.offers||[]).length;
   return `<div class="planrow"><b>Budget</b> keep ${nOf(n,"player")} for ${pxMoney(L.kept)} of ${pxMoney(L.B.two)}${mine?you:""}</div>
-    <div class="planrow"><b>Transfer portal</b> ${o?nOf(o,"offer")+" of yours"+you:"no offers: add players below if you want them."}</div>`;
+    <div class="planrow"><b>Transfer portal</b> ${o?(pxOffersMine(P)?nOf(o,"offer")+" of yours"+you:nOf(o,"offer")+" from your staff"):"no offers: add players below if you want them."}</div>`;
 }

@@ -43,6 +43,15 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
     the constraint is and then ask which mechanism ships anyway. In this codebase one usually exists.
   - A night spent proving something is safe is a night that built nothing. Verification serves a build; it is
     not the build.
+- **Work continuously** (Ian, 11 December 2026, after round 147's builds finished at 04:07 and I then sat idle
+  through nine heartbeats until he woke: "You had some extra time in the night so i don't know why you didn't
+  just keep working", then "You should be working continuously from now on"). The idling was mine, not the
+  heartbeat's: it stops when nothing is in flight and everything left waits on Ian, and I had written RESUME's
+  Next action so that everything did. The release prep needed no answer from him, and the next headline build
+  could have started on the next engine number. So: when a piece finishes unattended, START THE NEXT ONE. Before
+  writing "waits on Ian" in a plan, ask what can proceed under a stated default and do that; a question blocks
+  only the step that needs it. Only the irreversible and outward-facing steps wait: merging, pushing to main,
+  publishing, anything the testers see.
 - **Less ceremony** (Ian, 6 December 2026: "avoid bureaucracy and be nimble to build the best games in existence").
   Notes go in two places per batch, not four: the round's entry in ARCHITECTURE.md and the triage item marked done
   with its measurement. No STATUS essay per piece, no trap written up unless it actually cost time, short commit
