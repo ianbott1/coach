@@ -40,6 +40,10 @@ function staffPlanHTML(P){
   return `<div class="plancard"><div class="bkick">${changed?"Your plan":"Your staff's plan"}</div>
     <div class="planlead">${changed?"The staff's plan, with your changes marked.":"Everything below is already set to this. Change what you like, or nothing at all, and carry on."}</div>
     <div class="planrow"><b>Re-sign</b> ${keep.length?keep.map(nm).join(", "):"nobody"}</div>
+    ${(()=>{ try{ const br=go.filter(x=>typeof prFor==="function"&&prFor(my,x)); if(!br.length)return "";
+      return `<div class="planrow planbroke"><b>${br.length===1?"A promise":"Promises"} this plan breaks</b> `
+        +br.map(x=>plSafe(my,R[x].n)).join(", ")+`. You told ${br.length===1?"him":"them"} the call would come.</div>`;
+    }catch(e){ return "" } })()}
     ${go.length?`<div class="planrow"><b>Let go</b> ${go.map(i=>nm(i)+(mine(i)?"":` <span class="planwhy">(${esc(staffWhy(R[i],i,false))})</span>`)).join(", ")}</div>`:""}
     <div class="planrow"><b>${LEAGUE.draws?"Free transfers":"Free agency"}</b> ${esc(FA[fa].l)}${fa!==D.fa?` <span class="planyou">your change</span>`:`: ${esc(FA[fa].d.replace(/^Free transfers: (.)/,(m,c)=>c.toUpperCase()))}`}${tg?` &middot; ${tg} target${tg===1?"":"s"} of yours first`:""}</div>
     ${LEAGUE.draws?`<div class="planrow"><b>Transfers</b> ${(P.bids||[]).length?(P.bids.length+" bid"+(P.bids.length===1?"":"s")+" of yours"):"none: the staff spend only on free transfers. Bid below if a player is worth the fee."}${(P.sales||[]).length?` &middot; ${P.sales.length} sale${P.sales.length===1?"":"s"}`:""}</div>`
@@ -48,10 +52,25 @@ function staffPlanHTML(P){
     ${changed?`<button class="rewatch seedraw" data-staffplan="1">Back to the staff's plan</button>`:""}</div>`;
 }
 /* on a contract row: what the staff would do with him */
+/* Round 149: the promise, said out loud on the row where the call is actually made.
+   The receipt is written when the promise is given (93_morale.js, prMake) and lives on the career's saga, so it
+   survives the reload that lost it before. Here it is read back by SLOT, the same identity this screen uses for
+   every other row, and it sits beside the staff's recommendation rather than in a news card, because this is the
+   screen where the player decides whether to keep his word. */
+function prTag(i){
+  try{ const r=typeof prFor==="function"?prFor(S.myTeam,i):null; if(!r)return "";
+    const P=S.off&&S.off.picks, up=!!(P&&P.asks&&P.asks[i]!==undefined), keep=up&&!!(P.resign&&P.resign[i]);
+    /* only judge the plan where his contract is actually up: a promise to a man with years left is still
+       standing, and saying "your plan lets him go" about him would not be true. */
+    const verdict=!up?`His deal still has time to run, so the call is not due yet.`
+      :keep?`Your plan keeps your word.`:`Your plan lets him go.`;
+    return `<div class="prtag ${!up?'':keep?'ok':'broke'}"><b>You promised him.</b> You told him the call would come`
+      +(r.y!=null?` in ${esc(String(r.y))}`:``)+`. ${verdict}</div>`;
+  }catch(e){ return "" } }
 function staffTag(i){
   const R=U.roster[S.myTeam], p=R[i]; if(!p)return "";
   const k=!!staffResignPlan()[i];
-  return `<div class="stafftag ${k?'ok':''}">Staff: ${k?"keep":"let go"} &middot; ${esc(staffWhy(p,i,k))}</div>`;
+  return prTag(i)+`<div class="stafftag ${k?'ok':''}">Staff: ${k?"keep":"let go"} &middot; ${esc(staffWhy(p,i,k))}</div>`;
 }
 function staffPlanReset(){
   const P=S.off.picks, D=staffPlanDefaults();

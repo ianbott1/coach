@@ -294,7 +294,7 @@ function applyTalk(sea,T,a){
     else if(a==="meeting"){ const L=R.some(x=>x&&traitsOf(x).le>=14); chem(L?7:2); all(L?2:-1); out=L?"It got loud, then it got better. The senior players carried it.":"It didn't clear the air much. Nobody in there leads the room."; tone=L?"ok":"" }
     else { out="You let the senior players sort it out."; tone="" }
   }else if(T.k==="contract"){
-    if(a==="promise"){ add(p,6); trust(p,1); P.asked["promised|"+p.n]=1; out=`${p.n} is happy to wait for the ${typeof OFFW==="function"?OFFW():"summer"}. He'll remember if the call never comes.`; tone="ok" }
+    if(a==="promise"){ add(p,6); trust(p,1); P.asked["promised|"+p.n]=1; prMake(sea,my,R.indexOf(p),p,"contract"); out=`${p.n} is happy to wait for the ${typeof OFFW==="function"?OFFW():"summer"}. He'll remember if the call never comes.`; tone="ok" }
     else { if(t.pr>=12){ add(p,1); out=`${p.n} understands. The season first.`; tone="" } else { add(p,-5); out=`${p.n} took that as a no.`; tone="no" } }
   }else if(T.k==="mentor"){
     if(a==="pair"){ add(p,6); p.mentor=1; if(q){ const v=traitsOf(q); add(q,v.le>=12?3:v.am>=14?-3:0) } out=`${p.n} is with ${q?q.n:"a veteran"} now.${q&&traitsOf(q).am>=14&&traitsOf(q).le<12?" The veteran would rather be worrying about his own game.":""}`; tone="ok" }
@@ -494,6 +494,53 @@ function staffLineOf(who,line){
    Lines go into the season's history entry (entry.people) and the team page's season story. Nothing here moves a game. */
 const SAGA_DUELS=40;
 function sagaOf(){ return S.saga=S.saga||{duels:{},caps:{},chase:{},gone:{}} }
+/* ===== Round 149: THE PROMISE IS A RECEIPT, NOT A FEELING =====
+   Both full-season reviews of 11 December found the same thing. Bich: the promise made in Week 3 is never said
+   out loud. Muse: "the promise disappears at the contract screen", and her pass condition is that a save and
+   reload must preserve the choice, the reason and the status even when the man has moved.
+
+   What was there before, and why none of it could have worked. The answer wrote P.asked["promised|"+name]=1
+   and that was the whole of it:
+     - NOTHING read it back. One grep over src/, one hit, and it is the write.
+     - It could not survive a reload. sea.ppl is non-enumerable (93_morale.js:59 says so, and the measurement
+       agrees: a 977KB save contains no "promised|", no "asked", no "ppl").
+     - It was keyed by name, which this codebase's own notes warn against, because a club can carry two men of
+       one name.
+   So the game said "He'll remember if the call never comes" and then nothing in it could remember anything.
+
+   The receipt lives on the saga (S.saga), which is the career's own story book: it already carries duels, the
+   captaincies, the chases and the men who left, it is saved (measured: a value written there appears in the
+   save text), and it is what the Dynasty pages read. It is keyed by SLOT, the same identity the contract row
+   uses (94_staffplan.js: R=U.roster[my], rows by index), with the name kept beside it so a slot that has
+   changed hands can be spotted rather than silently mistaken for the man who was promised. */
+function prBook(){ const G=sagaOf(); return G.prom=G.prom||{} }
+function prKey(team,slot){ return team+"|"+slot }
+/* record a promise the moment it is made, so a reload cannot lose it */
+function prMake(sea,team,slot,p,kind){
+  try{ if(!p||slot==null||slot<0)return null;
+    const B=prBook(), k=prKey(team,slot);
+    B[k]={who:p.n, slot:slot, team:team, kind:kind||"contract", y:sea&&sea.year, step:sea&&sea.step, status:"open"};
+    return B[k] }catch(e){ return null } }
+/* the promise for the man in this slot, or null. A slot whose man has changed is NOT his promise: the thread
+   is closed instead, which is Muse's "close the thread when the relevant person leaves". */
+function prFor(team,slot){
+  try{ const B=prBook(), r=B[prKey(team,slot)]; if(!r)return null;
+    const R=(typeof U!=="undefined"&&U.roster&&U.roster[team])||[], m=R[slot];
+    if(!m||m.n!==r.who){ r.status="gone"; return null }
+    return r.status==="open"?r:null }catch(e){ return null } }
+/* how it ended, written where the career can read it back */
+function prClose(team,slot,how){ try{ const r=prBook()[prKey(team,slot)]; if(r&&r.status==="open")r.status=how }catch(e){} }
+/* the summer settles every open promise, so the career's book records how each one ended rather than losing it.
+   Called once as the summer is committed (99_app.js), after the roster has taken the summer's moves: the man is
+   either still in his slot, which is the call made, or he is not, which is the call that never came. */
+function prSummer(team){
+  try{ const B=prBook(), R=(typeof U!=="undefined"&&U.roster&&U.roster[team])||[], out={kept:0,broke:0};
+    Object.keys(B).forEach(k=>{ const r=B[k];
+      if(!r||r.status!=="open"||r.team!==team)return;
+      const m=R[r.slot];
+      if(m&&m.n===r.who){ r.status="kept"; r.endY=(typeof SEA!=="undefined"&&SEA)?SEA.year:null; out.kept++ }
+      else { r.status="broke"; r.endY=(typeof SEA!=="undefined"&&SEA)?SEA.year:null; out.broke++ } });
+    return out }catch(e){ return {kept:0,broke:0} } }
 function homegrown(p,team){ const H=p&&p.hist||[]; return H.length>=2&&H.every(x=>x.t===team) }
 /* this season's stories, before the summer moves anyone: the entry gets its lines */
 function peopleBank(entry,team){

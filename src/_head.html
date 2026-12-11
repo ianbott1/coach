@@ -1031,6 +1031,12 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .plancard .seedraw{margin-top:10px}
 .stafftag{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--muted);margin-top:6px}
 .stafftag.ok{color:var(--turf)}
+/* round 149: the promise on a contract row. It is deliberately louder than the staff's note beside it, because
+   it is the player's own word being called in and not a recommendation. */
+.prtag{font-size:12px;line-height:1.45;margin-top:8px;padding:7px 9px;border-radius:7px;border-left:3px solid var(--turf);background:rgba(127,127,127,.09);color:var(--ink)}
+.prtag.broke{border-left-color:#c2410c}
+.prtag b{letter-spacing:.01em}
+.planrow.planbroke{color:#c2410c}
 .ptags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
 .ptag{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border:1px solid var(--line);color:var(--muted);border-radius:3px}
 .ptag.ok{color:var(--turf);border-color:currentColor}
