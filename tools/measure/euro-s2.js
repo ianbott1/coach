@@ -37,7 +37,7 @@ ck('season one did not throw',!s1.threw,s1.threw||'ok');
 let sumThrew=null; try{ if(A.S.off)A.commitOffseason() }catch(e){ sumThrew=e.message }
 ck('the summer did not throw',!sumThrew,sumThrew||'ok');
 /* the history entry's comp, asserted for the first time */
-const H=(A.U&&A.U.history)||[]; const last=H[H.length-1];
+const H=(A.S&&A.S.history)||[]; const last=H[H.length-1];
 const hc=last&&last.league&&last.league.euro?last.league.euro.comp:null;
 ck('the history entry records its competition',hc===comp1,'history "'+hc+'" season "'+comp1+'"');
 /* season two, all the way through its knockout */
