@@ -140,17 +140,30 @@ NOT YET BUILT OR RE-RUN: nothing may be written to dist/ while the tier runs. Af
   node test/game-story.js                        (must pass, all seven)
 and then the fast goldens for those two sports need re-recording AGAIN, because the recap text is in `screens`.
 
+## THE TIER RAN AND CAUGHT TWO FAULTS OF MINE, both now fixed and measured (02:42)
+182 ok, 7 failing tests: five known (longrun, polish, fb-full, boxscores, injury-games) and two mine.
+1. The recap broke the two-to-four sentence rule (test/game-story.js:60) because BUILD 1's other-scorers line
+   pushed one sentence PER SIDE before the out.length<4 guard. One merged sentence now: 63 checks, 0 failed.
+2. The Europe row NEVER WORKED: it passed "EURO" as an `et` subtab, and no such subtab exists. Europe is round
+   145's extraTab on the STANDINGS view keyed by standTab, which 99_app.js's data-cupview handler warns about
+   in so many words, including why it was missed last time: "reading the markup instead of pressing the button
+   failed to notice". All four rows pass stand:euro now. test/golinks.js was failing every new card link by
+   default (its chain ended in `: false`) and judges them properly now: cup:CUP:ok cup:LCUP:ok cup:stand:euro:ok.
+Re-verified on the FINAL build: cup-reach 54/54, skip-goal soccer 0 of 16 and hockey 0 of 18 crossed,
+default-plan group B 4 of 4. Goldens: only soccer moved, re-recorded fast and full; staleness check 0 stale.
+
 ## Running
-`WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, started 00:48, log $S/tier2.log
-(S = /private/tmp/claude-501/s/085514742691/scratchpad). About two hours, so due about 02:50.
-RUN NOTHING BESIDE IT and write nothing to dist/ while it runs. DO NOT start a second copy.
+`WORKERS=4 BROWSERS=2 node test/run-all.js --fast` on the FINAL code, started 02:43, log $S/tier3.log
+(S = /private/tmp/claude-501/s/085514742691/scratchpad). Tonight's two tiers took 84 and 78 minutes, so due
+about 04:05. RUN NOTHING BESIDE IT and write nothing to dist/. DO NOT start a second copy.
 
 ## Next action, in order:
-1. When the tier ends, read it. Known failures are the five in this file's KNOWN list (longrun, polish,
-   fb-full, boxscores, injury-games) plus one-number.js, sc-ledger and the soccer three noted above them.
-   Anything NOT on those lists is new and gets investigated before anything is called done.
-2. Report to Ian by 08:00. The honest shape of it: BUILDS 1-4 all in, measured, and committed on round147;
-   old engines proved identical at 44, 45, 46 in three games (81 field comparisons, only screens differing);
-   goldens re-recorded and not stale; the clip placement settled in Chromium at 13/13 against 11/13; and
-   Instinct's pro-basketball $9M case NOT reproduced in three Orlando seeds, so nothing was changed there.
+1. When the tier ends, read it. ONLY these five may fail: longrun, polish, fb-full, boxscores, injury-games.
+   game-story and golinks must now PASS; if either still fails, that is the fix not holding and it outranks
+   everything else. Anything else new gets investigated before the report.
+2. Report to Ian by 08:00. The honest shape: BUILDS 1-4 in, measured and committed on round147; old engines
+   proved identical at 44, 45, 46 across three games (81 field comparisons, only screens differing); goldens
+   re-recorded and not stale; the Skip clip placement settled in Chromium at 13/13 against 11/13; the tier
+   caught two faults of mine and both are fixed and re-measured; and Instinct's pro-basketball $9M case was NOT
+   reproduced in three Orlando seeds, so nothing was changed there.
 3. Nothing is pushed, merged or released. Ian does those.
