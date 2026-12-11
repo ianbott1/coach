@@ -24,8 +24,13 @@ function eplTable(d){
 }
 function eplRankingView(){
   const d=eplTab||CONF[S.myTeam];
-  const tabs=`<div class="subtabs"><button class="subtab" data-et="CUP" aria-pressed="${d==="CUP"}">FA Cup</button>${DIV_ORDER.map(k=>`<button class="subtab" data-et="${k}" aria-pressed="${d===k}">${esc(LEAGUE.conf.names[k].replace("National League ","NL "))}</button>`).join("")}</div>`;
+  const tabs=`<div class="subtabs"><button class="subtab" data-et="CUP" aria-pressed="${d==="CUP"}">FA Cup</button>${(typeof SEA!=="undefined"&&SEA&&SEA.lcup)?`<button class="subtab" data-et="LCUP" aria-pressed="${d==="LCUP"}">Carabao Cup</button>`:""}${DIV_ORDER.map(k=>`<button class="subtab" data-et="${k}" aria-pressed="${d===k}">${esc(LEAGUE.conf.names[k].replace("National League ","NL "))}</button>`).join("")}</div>`;
   if(d==="CUP")return `<div class="dateline"><h2>The FA Cup</h2><span>${SEA.year}</span></div>`+tabs+cupView();
+  /* round 146: the Carabao Cup gets a screen of its own beside the FA Cup's. Falls back to the table if the
+     career has no cup (an engine-45 save opened on this build), so a save left on this tab is never blank. */
+  if(d==="LCUP"){ if(typeof SEA!=="undefined"&&SEA&&SEA.lcup)
+      return `<div class="dateline"><h2>The Carabao Cup</h2><span>${SEA.year}</span></div>`+tabs+lcupView();
+    eplTab="CUP"; }
   return `<div class="dateline"><h2>The table</h2><span>${SEA.year}</span></div>`+tabs+
     eplTable(d)+`<div class="note">Points, then goal difference, then goals scored.</div>`;
 }
@@ -95,6 +100,54 @@ function eplBracket(){
   return h;
 }
 /* a bracket game box (the basketball one's shape) */
+/* the Carabao Cup: where you stand, your road, and the bracket from the quarter-finals. Mirrors cupView so the
+   two domestic cups read the same way. The ties the player did not play are this competition's own dice, so a
+   score is shown for every tie, not only theirs. */
+function lcupView(){
+  const C=SEA.lcup, my=S.myTeam; if(!C)return "";
+  const R=LCUP_ROUNDS;
+  const fate=lcupFate(SEA,my);
+  const mineIn=i=>{ const D=C.draws[i]||[]; return D.find(p=>p.indexOf(my)>=0)||null };
+  let first=-1; for(let i=0;i<R.length;i++)if(mineIn(i)){ first=i; break }
+  const inNext=!!mineIn(C.next)&&!C.res[C.next];
+  let h=`<div class="note">${fate?`<b>${esc(fate==="winners"?"Carabao Cup winners.":"Out in the "+fate+".")}</b>`
+    :inNext?`<b>Still in it:</b> ${esc(R[C.next].name)} next.`
+    :first>=0?`You enter in ${esc(R[first].name)}.`:`You are not in it this season.`} Every professional club
+    is in it: the lower divisions start, the rest of the top flight enters in the second round and the clubs in
+    Europe in the third. Level after ninety, extra time and penalties. Two-legged semi-finals, final at Wembley.</div>`;
+  if(C.winner)h+=`<div class="note"><b>${esc(C.winner)}</b> win the Carabao Cup${C.finalist?", beating "+esc(C.finalist)+" in the final":""}.</div>`;
+  const tieOf=(i,p)=>{ const L=C.res[i]||[];
+    return L.find(r=>(r.home===p[0]&&r.away===p[1])||(r.home===p[1]&&r.away===p[0]))||null };
+  // your road
+  const road=[];
+  R.forEach((r,i)=>{ const p=mineIn(i); if(!p)return;
+    const g=tieOf(i,p), opp=p[0]===my?p[1]:p[0];
+    const sc=g?(g.home===my?g.hp+"-"+g.ap:g.ap+"-"+g.hp):null;
+    const won=g&&g.winner?(g.winner===my):null;
+    road.push(`<div class="frow mine"><span class="sd">${esc(r.short)}</span><div class="fmain"><div class="fname">${p[0]===my?"vs":r.neutral?"v":"at"} ${TL(opp)}</div>
+      <div class="fnote">${esc((LEAGUE.conf.names[CONF[opp]])||"")}${g&&!g.played?" &middot; not your match":""}</div></div>
+      <span class="fcfp">${g?((won===null?"":won?"W ":"L ")+sc+(g.pens?" p":"")):"to play"}</span></div>`) });
+  if(road.length)h+=`<div class="grouphead">Your road</div>`+road.join("");
+  // the bracket, quarter-finals on
+  const qf=R.findIndex(r=>r.k==="qf");
+  if(C.draws[qf]){
+    const col=(i,n)=>{ const D=C.draws[i]||[], out=[];
+      for(let k=0;k<n;k++){ const p=D[k]; const g=p?tieOf(i,p):null;
+        out.push(g?bgame(g):p?bgame(null,{t:p[0]},{t:p[1]}):bgame(null)) }
+      return `<div class="bcol"><div class="bhead">${esc(R[i].short)}</div>${out.join("")}</div>` };
+    h+=`<div class="grouphead">The bracket</div><div class="bracket">`
+      +col(qf,4)+col(qf+1,2)+col(qf+3,1)+`</div>`;
+  }
+  // the latest round in full
+  const last=(()=>{ for(let i=R.length-1;i>=0;i--)if(C.res[i]&&C.res[i].length)return i; return -1 })();
+  if(last>=0){
+    h+=`<div class="grouphead">${esc(R[last].name)}</div>`;
+    h+=(C.res[last]||[]).map(r=>`<div class="frow ${r.home===my||r.away===my?'mine':''}">
+      <div class="fmain"><div class="fname">${TL(r.home)} ${r.hp}-${r.ap} ${TL(r.away)}</div>
+      <div class="fnote">${r.winner?esc(r.winner)+" through":"level"}${r.pens?" on penalties":""}</div></div></div>`).join("");
+  }
+  return h;
+}
 function bgame(g,top,bot){
   const slot=(t,s,pts,win)=>`<div class="bslot ${win?'bwin':''} ${t&&t===S.myTeam?'bmine':''}" style="--tc:${t?teamInk(t):'transparent'}">
     <span class="bseed">${s||""}</span><span class="bteam">${t?esc(t):'<span class="btbd">to be decided</span>'}</span><span class="bpts">${pts===undefined||pts===null?"":pts}</span></div>`;

@@ -122,6 +122,8 @@ function lcupResolve(sea,i){
    own dice decide them so a reload gives the same answer. */
 function lcupWinners(sea,i){
   const C=sea.lcup, out=[];
+  /* the winner is written ONTO the tie as well as returned: the screen's bracket helper (bgame) reads g.winner
+     to know which side to mark, and without it every tie drew as if nobody had won. */
   (C.res[i]||[]).forEach(r=>{
     if(r.hp>r.ap)out.push(r.home);
     else if(r.ap>r.hp)out.push(r.away);
@@ -129,6 +131,8 @@ function lcupWinners(sea,i){
        threw inside the weekly hook, which the counting catch reported and which cost round one its winners and
        every round after it. And a shoot-out is not a coin: euroPens puts the Elo's thumb on it, as Europe does. */
     else out.push(euroPens(C.rng,lcupElo(sea,r.home),lcupElo(sea,r.away))===0?r.home:r.away);
+    r.winner=out[out.length-1];
+    if(r.hp===r.ap)r.pens=(r.winner===r.home)?"home":"away";
   });
   return out;
 }
@@ -145,12 +149,20 @@ function lcupAggregate(sea){
     C.agg[a+"|"+b]=[ta,tb];
     if(ta>tb)through.push(a); else if(tb>ta)through.push(b);
     else through.push(euroPens(C.rng,lcupElo(sea,a),lcupElo(sea,b))===0?a:b);
+    [g1,g2].forEach(g=>{ g.winner=(g.hp>g.ap)?g.home:(g.ap>g.hp)?g.away:null });
+    C.through=C.through||{}; C.through[j]=through[through.length-1];
   });
   return through;
 }
 function lcupStart(u,sea){
   if(!u||!(u.engV>=LCUP_V))return 0;
+  /* lrng is NOT optional and I dropped it in the rewrite, which is a regression the paired proof caught:
+     80_season.js:359 swaps this.rng to the competition's own stream for an isolated tie, and with no lrng there
+     was nothing to swap to, so the user's Carabao tie was played on the SEASON's dice. It consumed draws from
+     the shared stream and moved every FA Cup and league result after it (Everton's FA Cup winner went from
+     Manchester City to Arsenal), while the cup's own 16 of 16 stayed green throughout. */
   sea.lcup={rng:new RNG(((sea.year||2026)*96731+0xCA7A)>>>0),
+    lrng:new RNG(((sea.year||2026)*31337+0xCA7B)>>>0),
     draws:{}, res:{}, out:{}, open:{}, agg:{}, winner:null, finalist:null, next:0, err:0, note:"", why:null};
   if(LCUP_CLASH.length){ sea.lcup.err++; sea.lcup.note="calendar clash: "+LCUP_CLASH.join(", ") }
   return lcupDraw(sea,0,lcupEntrants("r1",u));
