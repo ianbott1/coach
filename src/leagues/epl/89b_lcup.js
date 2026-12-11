@@ -167,6 +167,11 @@ function lcupStart(u,sea){
   if(LCUP_CLASH.length){ sea.lcup.err++; sea.lcup.note="calendar clash: "+LCUP_CLASH.join(", ") }
   return lcupDraw(sea,0,lcupEntrants("r1",u));
 }
+/* round 147: the Carabao's own prize ladder, paid through 87_cup.js's shared cupPrizePay (every club that wins
+   a tie, into u.kitty, engine 47 on). Smaller than the FA Cup's all the way, as it is in life: the League Cup
+   is the lesser prize, which is also what lets the board value the two differently. sf1 pays nothing, because
+   a two-legged tie is not decided until the second leg. */
+const LCUP_PRIZE=[0.05,0.08,0.12,0.20,0.30,0,0.50,1.00];   // r1,r2,r3,r4,qf,sf1,sf2,final
 function lcupWeek(u,sea,w){
   const C=sea.lcup; if(!C)return 0;
   const i=LCUP_WEEKS[w]; if(i===undefined)return 0;
@@ -176,12 +181,16 @@ function lcupWeek(u,sea,w){
   if(K==="sf2"){
     const through=lcupAggregate(sea);
     (C.draws[5]||[]).forEach(p=>p.forEach(t=>{ if(through.indexOf(t)<0)C.out[t]=i }));
+    if(typeof cupPrizePay==="function")cupPrizePay(sea,"lcup",LCUP_PRIZE,i,through);
     return lcupDraw(sea,7,through);
   }
   const win=lcupWinners(sea,i);
   (C.draws[i]||[]).forEach((p,j)=>p.forEach(t=>{ if(win[j]!==t)C.out[t]=i }));
+  if(typeof cupPrizePay==="function")cupPrizePay(sea,"lcup",LCUP_PRIZE,i,win);
   if(K==="f"){ C.winner=win[0]||null;
-    const F=(C.draws[7]||[])[0]; C.finalist=F?(F[0]===C.winner?F[1]:F[0]):null; return 0 }
+    const F=(C.draws[7]||[])[0]; C.finalist=F?(F[0]===C.winner?F[1]:F[0]):null;
+    if(typeof cupPrizePay==="function")cupPrizePay(sea,"lcup",LCUP_PRIZE,i,[C.finalist],true);
+    return 0 }
   const pool=win.concat(lcupEntrants(LCUP_ROUNDS[i+1].k,u));
   return lcupDraw(sea,i+1,pool);
 }

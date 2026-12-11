@@ -186,6 +186,21 @@ function gameStory(g,step){ try{
   const share=bw&&bl&&sur(bw.n)===sur(bl.n), nm=x=>esc(share?x.n:sur(x.n));
   if(bw){ const ph=storyMan(sp,bw); if(ph)out.push(`${nm(bw)} ${ph}.`) }
   if(bl&&(!bw||bl!==bw)){ const ph=storyMan(sp,bl); if(ph)out.push(`For ${esc(W?Ls:g.away)}, ${nm(bl)} ${ph}.`) }
+  /* round 147 (Instinct, 10 Dec 2026): "the recap forgot the match-winner. Won 2-1 at Slavia; the recap says
+     'Perez scored once' and never names Hewitt, who scored the 79th-minute winner. A game whose identity is
+     remembering what happened can't drop the decisive goal." The paragraph names ONE man a side, the best by
+     `worth` above, and in a goal sport a man who scored once with four shots outranks the man who scored the
+     winner. So in soccer and hockey every other scorer is named too: no goal in a game goes unattributed. */
+  if(sp==="soccer"||sp==="hockey"){
+    const named=[bw,bl].filter(Boolean);
+    ["home","away"].forEach(sd=>{
+      const others=(BL[sd]||[]).filter(x=>((x.s||{}).goals||0)>0&&named.indexOf(x)<0);
+      if(!others.length)return;
+      const who=storyJoin(others.map(x=>esc(sur(x.n))+(((x.s||{}).goals||0)>1?` (${(x.s||{}).goals})`:"")));
+      const side=g[sd];
+      out.push(`${who} ${others.length===1&&(((others[0].s||{}).goals||0)===1)?"also scored":"scored the others"} for ${esc(side)}.`);
+    });
+  }
   const tf=storyTeamFact(sp,g,BL); if(tf&&out.length<4)out.push(tf.charAt(0).toUpperCase()+tf.slice(1)+".");
   return out.length>1?out.join(" "):"" }catch(e){ return "" } }
 function boxLines(g,step,all){

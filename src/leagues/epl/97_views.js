@@ -116,6 +116,8 @@ function lcupView(){
     is in it: the lower divisions start, the rest of the top flight enters in the second round and the clubs in
     Europe in the third. Level after ninety, extra time and penalties. Two-legged semi-finals, final at Wembley.</div>`;
   if(C.winner)h+=`<div class="note"><b>${esc(C.winner)}</b> win the Carabao Cup${C.finalist?", beating "+esc(C.finalist)+" in the final":""}.</div>`;
+  const myPz=(C.prize&&C.prize[my])||0;                     // round 147: this cup's own prize money
+  if(myPz>0)h+=`<div class="note">Your run has earned <b>${typeof money==="function"?money(myPz):"\u00a3"+myPz+"M"}</b>, which goes into your budget for the summer.</div>`;
   const tieOf=(i,p)=>{ const L=C.res[i]||[];
     return L.find(r=>(r.home===p[0]&&r.away===p[1])||(r.home===p[1]&&r.away===p[0]))||null };
   // your road
@@ -128,23 +130,52 @@ function lcupView(){
       <div class="fnote">${esc((LEAGUE.conf.names[CONF[opp]])||"")}${g&&!g.played?" &middot; not your match":""}</div></div>
       <span class="fcfp">${g?((won===null?"":won?"W ":"L ")+sc+(g.pens?" p":"")):"to play"}</span></div>`) });
   if(road.length)h+=`<div class="grouphead">Your road</div>`+road.join("");
-  // the bracket, quarter-finals on
+  /* round 147 (Muse, 10 Dec 2026: "no draw, no fixture, no round dates, no bracket"): the bracket used to start
+     at the quarter-finals, so for the first eighteen weeks of every season there was no bracket to see at all, and
+     a club knocked out before the last eight never saw one in its whole season. It now starts at the round the
+     user enters and always draws the rounds AHEAD with their week numbers, so the road to Wembley is on the
+     screen from day one whether or not a ball has been drawn. The last eight keep the full four-column treatment. */
   const qf=R.findIndex(r=>r.k==="qf");
+  const col=(i,n,lab)=>{ const D=C.draws[i]||[], out=[];
+    for(let k=0;k<n;k++){ const p=D[k]; const g=p?tieOf(i,p):null;
+      out.push(g?bgame(g):p?bgame(null,{t:p[0]},{t:p[1]}):bgame(null)) }
+    return `<div class="bcol"><div class="bhead">${esc(lab||R[i].short)}</div>${out.join("")}</div>` };
   if(C.draws[qf]){
-    const col=(i,n)=>{ const D=C.draws[i]||[], out=[];
-      for(let k=0;k<n;k++){ const p=D[k]; const g=p?tieOf(i,p):null;
-        out.push(g?bgame(g):p?bgame(null,{t:p[0]},{t:p[1]}):bgame(null)) }
-      return `<div class="bcol"><div class="bhead">${esc(R[i].short)}</div>${out.join("")}</div>` };
     h+=`<div class="grouphead">The bracket</div><div class="bracket">`
       +col(qf,4)+col(qf+1,2)+col(qf+3,1)+`</div>`;
+  } else {
+    // before the last eight: your own road ahead, round by round, with the week each one is played
+    const from=first>=0?first:0;
+    // out already: stop at the round you went out in. still in: every round to Wembley.
+    const to=fate?R.reduce((a,_,i)=>mineIn(i)?i:a,from):R.length-1;
+    const ahead=[]; for(let i=from;i<=to;i++)ahead.push(i);
+    if(ahead.length){
+      h+=`<div class="grouphead">The road to Wembley</div><div class="bracket">`
+        +ahead.map(i=>{ const p=mineIn(i), g=p?tieOf(i,p):null;
+          const lab=esc(R[i].short)+" &middot; wk "+R[i].week;
+          // YOUR tie, not the round's first one: col() takes draws[i][0], which is somebody else's
+          const box=g?bgame(g):p?bgame(null,{t:p[0]},{t:p[1]}):bgame(null);
+          return `<div class="bcol"><div class="bhead">${lab}</div>${box}</div>` }).join("")+`</div>`;
+    }
   }
   // the latest round in full
   const last=(()=>{ for(let i=R.length-1;i>=0;i--)if(C.res[i]&&C.res[i].length)return i; return -1 })();
   if(last>=0){
     h+=`<div class="grouphead">${esc(R[last].name)}</div>`;
-    h+=(C.res[last]||[]).map(r=>`<div class="frow ${r.home===my||r.away===my?'mine':''}">
-      <div class="fmain"><div class="fname">${TL(r.home)} ${r.hp}-${r.ap} ${TL(r.away)}</div>
-      <div class="fnote">${r.winner?esc(r.winner)+" through":"level"}${r.pens?" on penalties":""}</div></div></div>`).join("");
+    /* round 147 (Grokbot's cup item 2, and Muse's "giant-killing storylines"): the FA Cup has flagged shocks
+       since round 97 (`tier(winner)-tier(loser)>=2`) and the Carabao did not, so the one competition whose field
+       is every professional club, the one where a fourth-tier side can draw a champion, said nothing when it
+       happened. Same threshold and same words as the FA Cup, deliberately, so the two read alike. */
+    const tierOf=t=>{ try{ return lcupTier(t) }catch(e){ return 0 } };
+    const shockOf=r=>{ if(!r.winner)return false; const lo=r.winner===r.home?r.away:r.home;
+      return tierOf(r.winner)-tierOf(lo)>=2 };
+    const mineShock=(C.res[last]||[]).find(r=>r.winner===my&&shockOf(r));
+    if(mineShock){ const lo=mineShock.winner===mineShock.home?mineShock.away:mineShock.home;
+      h+=`<div class="note"><b>A giant-killing.</b> You knocked out ${esc(lo)}, ${tierOf(lo)===1?"of the top flight":"two divisions above you"}.</div>` }
+    h+=(C.res[last]||[]).map(r=>{ const sh=shockOf(r);
+      return `<div class="frow ${r.home===my||r.away===my?'mine':''}">
+      <div class="fmain"><div class="fname"><span class="${r.winner===r.home?'cupw':''}">${TL(r.home)}</span> <span class="cupsc">${r.hp}-${r.ap}</span> <span class="${r.winner===r.away?'cupw':''}">${TL(r.away)}</span></div>
+      <div class="fnote">${r.winner?esc(r.winner)+" through":"level"}${r.pens?" on penalties":""}${sh?" &middot; <b>giant-killing</b>":""}</div></div></div>` }).join("");
   }
   return h;
 }
@@ -197,3 +228,63 @@ LEAGUE.ui={
   standingsZone:(d,pos)=>zoneOf(d,pos),
   standingsCols:[{label:"GD",val:t=>{ const G=SEA.gfga(t), x=G[0]-G[1]; return (x>0?"+":x<0?"&minus;":"")+Math.abs(x) }}]
 };
+
+/* round 147 (Muse, 10 December 2026). She played a new Barnsley career on the released build and reported
+   that "the cups cannot be found anywhere in the game: no draw, no fixture, no round dates, no bracket",
+   scoring soccer 6/10, the lowest in the suite, on a build that HAD all five competitions in it. Instinct,
+   playing Aston Villa on the same build, found them and scored it 8/10. The difference was not the club's
+   tier: the hub's schedule is the league's own fixtures, lcupOpen pushes the user's tie only from afterWeek,
+   and the cup tabs live on another view, so at season start nothing on the hub said a cup existed at all.
+   This panel is the answer and it is deliberately the FIRST thing under the next match: every competition
+   the club is in, the round it plays next, the WEEK that round falls on, and the opponent once drawn. Each
+   row opens that competition. Soccer only: core reaches it through a typeof hook, so the other six games'
+   markup is untouched, which is an assertion the goldens check. */
+function cupsAheadHTML(){
+  if(typeof SEA==="undefined"||!SEA||typeof S==="undefined"||!S||!S.myTeam)return "";
+  const my=S.myTeam, step=SEA.step||0, out=[];
+  const row=(lab,go,mid,right)=>`<div class="frow cuprow">${GO("cup:"+go,
+    `<div class="fmain"><div class="fname">${esc(lab)}</div><div class="fnote">${mid}</div></div>`,"Open the "+lab)}<span class="fcfp">${right}</span></div>`;
+  const mineIn=(C,i)=>{ const D=(C.draws&&C.draws[i])||[]; return D.find(x=>x.indexOf(my)>=0)||null };
+  const dom=(C,R,playedKey,ents,fateFn,lab,tab)=>{
+    if(!C||!R)return;
+    let fate=null; try{ if(typeof fateFn==="function")fate=fateFn(SEA,my) }catch(e){}
+    if(C.winner===my){ out.push(row(lab,tab,"you won it this season","won")); return }
+    if(fate&&fate!=="winners"){ out.push(row(lab,tab,"out in the "+esc(fate),"out")); return }
+    for(let i=0;i<R.length;i++){                      // a tie you have been drawn in and not yet settled
+      const pr=mineIn(C,i); if(!pr)continue;
+      const L=(C[playedKey]&&C[playedKey][i])||null;
+      const g=L?L.find(x=>(x.home===pr[0]&&x.away===pr[1])||(x.home===pr[1]&&x.away===pr[0])):null;
+      if(g&&g.winner)continue;                        // settled: look at the round after it
+      const opp=pr[0]===my?pr[1]:pr[0];
+      out.push(row(lab,tab,esc(R[i].name)+" &middot; week "+R[i].week,
+        (R[i].neutral?"v ":pr[0]===my?"vs ":"at ")+esc(opp))); return;
+    }
+    for(let i=0;i<R.length;i++){                      // not drawn yet: say which round you enter, and when
+      let E=null; try{ E=ents(R[i].k) }catch(e){ E=null }
+      if(E&&E.indexOf(my)>=0&&R[i].week>=step){
+        out.push(row(lab,tab,esc(R[i].name)+" &middot; week "+R[i].week,"draw to come")); return }
+    }
+  };
+  if(typeof CUP_ROUNDS!=="undefined")dom(SEA.cup,CUP_ROUNDS,"played",k=>cupEntrants(k),
+    typeof cupFate==="function"?cupFate:null,"FA Cup","CUP");
+  if(typeof LCUP_ROUNDS!=="undefined")dom(SEA.lcup,LCUP_ROUNDS,"res",k=>lcupEntrants(k,U),
+    typeof lcupFate==="function"?lcupFate:null,"Carabao Cup","LCUP");
+  const E=SEA.euro;                                   // Europe: the user's own ties are real fixtures, so read them
+  if(E&&E.comp){
+    const nm=(typeof EURO2_COMPS!=="undefined"&&EURO2_COMPS[E.comp]&&(EURO2_COMPS[E.comp].l||EURO2_COMPS[E.comp].short))||"Europe";
+    let fate=null; try{ if(typeof euroFate==="function")fate=euroFate(SEA,my) }catch(e){}
+    const nx=(SEA.sched||[]).filter(g=>g.euro!==undefined&&g.week>=step&&(g.home===my||g.away===my))
+      .sort((a,b)=>a.week-b.week)[0];
+    if(nx)out.push(row(nm,"EURO",(nx.title?esc(nx.title):"European night")+" &middot; week "+nx.week,
+      (nx.home===my?"vs ":"at ")+esc(nx.home===my?nx.away:nx.home)));
+    else if(fate&&fate!=="winners")out.push(row(nm,"EURO","out in the "+esc(fate),"out"));
+    else if(E.winner===my)out.push(row(nm,"EURO","you won it this season","won"));
+    else out.push(row(nm,"EURO","in the competition","")); }
+  /* round 147: what the cup run has earned, which before tonight was nowhere in the game. It is real money:
+     it sits in u.kitty and the summer window spends it (27_transfers.js tKitty). */
+  const pz=(typeof cupPrizeOf==="function")?cupPrizeOf(SEA,my):0;
+  if(pz>0)out.push(`<div class="frow cuprow"><div class="fmain"><div class="fname">Cup run income</div>
+    <div class="fnote">it goes into your budget for the summer</div></div><span class="fcfp">${typeof money==="function"?money(pz):"\u00a3"+pz+"M"}</span></div>`);
+  if(!out.length)return "";
+  return `<div class="grouphead">Cups and Europe</div>${out.join("")}`;
+}

@@ -64,6 +64,32 @@ LEAGUE.post.init=function(sea){
   sea.cup={rng:new RNG((sea.year*104729+0xFAC)>>>0), draws:{}, byes:{}, out:{}, played:{}, winner:null, next:0, finalist:null};
   cupDraw(sea,0,cupEntrants("q3"));
 };
+/* round 147. Grokbot's cup item 5 ("prize money feeding the budget: a run lifts the transfer budget so a good
+   run changes the summer") and Muse's blunter finding: "no money or budget figure is visible anywhere in the
+   game". Soccer HAS money, but only in the summer: budgetOf() sets a wage budget per tier and tKitty() builds
+   the transfer kitty, and tKitty already adds `u.kitty[t]`, a carry-over pot. So prize money needs no new
+   economy: it pays into that pot and the next window spends it.
+   Paid to EVERY club that wins a tie, not just the user's. A bonus only the player collected would break Ian's
+   rule that players who sim are not punished, in the other direction. Figures are £m on budgetOf's own scale,
+   where a League Two club lives on 2 to 6 a year, so a long FA Cup run really does change its summer.
+   Gated on engine 47: a season already in progress pays nothing and is unmoved. */
+const CUP_PRIZE=[0.03,0.05,0.10,0.15,0.30,0.50,0.80,1.30,2.00,4.00];   // q3,q4,r1,r2,r3,r4,r5,qf,sf,final
+function cupPrizeOn(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=47 }
+function cupPrizePay(sea,store,per,i,teams,half){
+  if(!cupPrizeOn())return 0;
+  const C=sea&&sea[store]; if(!C)return 0;
+  C.paid=C.paid||{}; const key=i+(half?"r":""); if(C.paid[key])return 0; C.paid[key]=true;   // never twice
+  let amt=per[i]; if(!amt)return 0; if(half)amt=Math.round(amt*50)/100;
+  const u=(typeof U!=="undefined"&&U)?U:null;
+  C.prize=C.prize||{}; let n=0;
+  (teams||[]).forEach(t=>{ if(!t)return; n++;
+    C.prize[t]=Math.round(((C.prize[t]||0)+amt)*100)/100;
+    if(u){ u.kitty=u.kitty||{}; u.kitty[t]=Math.round(((u.kitty[t]||0)+amt)*100)/100 } });
+  return n;
+}
+/* what a club has banked from both cups this season, for the screen */
+function cupPrizeOf(sea,t){ const a=(sea&&sea.cup&&sea.cup.prize&&sea.cup.prize[t])||0,
+  b=(sea&&sea.lcup&&sea.lcup.prize&&sea.lcup.prize[t])||0; return Math.round((a+b)*100)/100 }
 LEAGUE.afterWeek=function(sea,w){
   const C=sea.cup; if(!C)return;
   const i=CUP_WEEKS[w]; if(i===undefined)return;
@@ -75,7 +101,9 @@ LEAGUE.afterWeek=function(sea,w){
   C.played[i]=games;
   const win=[];
   games.forEach(g=>{ win.push(g.winner); C.out[g.loser]=i });
-  if(i===CUP_ROUNDS.length-1){ C.winner=win[0]||null; C.finalist=games[0]?games[0].loser:null; return }
+  cupPrizePay(sea,"cup",CUP_PRIZE,i,win);                       // everyone who won a tie banks the round's money
+  if(i===CUP_ROUNDS.length-1){ C.winner=win[0]||null; C.finalist=games[0]?games[0].loser:null;
+    cupPrizePay(sea,"cup",CUP_PRIZE,i,[C.finalist],true); return }   // the beaten finalist takes half
   const pool=win.concat(C.byes[i]||[]).concat(cupEntrants(CUP_ROUNDS[i+1].k));
   cupDraw(sea,i+1,pool);
 };

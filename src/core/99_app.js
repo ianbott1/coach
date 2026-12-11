@@ -2589,8 +2589,8 @@ function myTeamView(){
   if(teamTab==="roster")return h+nextNarrow()+rosterView();
   if(teamTab==="trades"&&LEAGUE.trade&&SEA.roster)return h+nextNarrow()+tradesView();
   if(!wide){h+=teamCardHTML(my,rk,co)+(reveal==="half"?"":attentionHTML(my))+injuryHTML(inj,my)+
-    (reveal==="half"?"":changedHTML(my)+nextUpHTML(my,rk)+objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my))}
-  else if(reveal!=="half")h+=objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my);
+    (reveal==="half"?"":changedHTML(my)+nextUpHTML(my,rk)+(typeof cupsAheadHTML==="function"?cupsAheadHTML():"")+objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my))}
+  else if(reveal!=="half")h+=(typeof cupsAheadHTML==="function"?cupsAheadHTML():"")+objectivesHTML(my)+(typeof whatIfHTML==="function"?whatIfHTML():"")+(typeof peopleSeasonHTML==="function"?peopleSeasonHTML():"")+starsHTML(my);
   h+=(reveal==="half"?"":seasonLogHTML(my));
   return h;
 }
@@ -2604,6 +2604,11 @@ function goTo(k){ const my=S.myTeam; flash=null; playerSel=null; gameSel=null;
   if(k==="group"){ view="stand"; standTab="table"; if(LEAGUE.conf.order.length>4&&!LEAGUE.groupFilter)stConf=CONF[my] }
   else if(k==="rank"){ view="poll" }
   else if(k==="coach"){ view="dyn"; dynTab="coaches"; dynCoach=my }
+    /* round 147: "cup:<tab>" opens a competition from the hub's Cups panel. It PRESSES the league's own subtab
+       handler rather than assigning its module state, because a view resets its tab to one of its own list and a
+       direct assignment renders whatever the view prefers (CLAUDE.md records this costing a measurement). */
+    else if(k&&k.indexOf("cup:")===0){ view="poll";
+      try{ if(LEAGUE.ui&&LEAGUE.ui.subtab)LEAGUE.ui.subtab({dataset:{et:k.slice(4)}}) }catch(e){} }
   save(); render(); window.scrollTo({top:0}) }
 function teamCardHTML(my,rk,co){
   let h=`<div class="idcard" style="--tc:${teamInk(my)};border-left:4px solid ${teamInk(my)}">
@@ -2807,9 +2812,9 @@ function planWhy(C,k){ const my=S.myTeam, f=sportPlanFit(my,k), sh=planEdge(my,k
   if(planVsV()){ const t=f+vs+sh, sg=t>=0?1:-1, top=[["vs",vs],["f",f],["sh",sh]].reduce((a,b)=>b[1]*sg>a[1]*sg?b:a);
     // round 110: in the card's terms, a lean rank (the old words read as absolute: "Washington miss tackles in space" for a
     // side whose tackling ranks 5th, the lean being low for its level: Muse)
-    if(top[0]==="vs"&&vs&&typeof scoutRanks==="function"&&typeof sportPlanEvidence!=="function"){ try{ const r=scoutRanks().vs[k][C.opp], N=NAMES.length, poss=esc(C.opp)+(/s$/i.test(C.opp)?"'":"'s");
+    if(top[0]==="vs"&&vs&&typeof scoutRanks==="function"&&typeof sportPlanEvidence!=="function"){ try{ const r=scoutRanks().vs[k][C.opp], N=NAMES.length, poss=esc(C.opp)+(/s$/i.test(C.opp)?"'":"'s"); if(ordN(r)==null)throw 0;   // no rank for this club (a European opponent): the words below are true without one
       return `${poss} answer to it (their ${esc(planVsNoun(k))}) leans ${ordN(r)} of ${N}` }catch(e){} }
-    if(top[0]==="f"&&typeof scoutRanks==="function"){ try{ const r=scoutRanks().fit[k][my], N=NAMES.length; return `your ${esc(planNoun(k))} leans ${ordN(r)} of ${N}` }catch(e){} }
+    if(top[0]==="f"&&typeof scoutRanks==="function"){ try{ const r=scoutRanks().fit[k][my], N=NAMES.length; if(ordN(r)==null)throw 0; return `your ${esc(planNoun(k))} leans ${ordN(r)} of ${N}` }catch(e){} }
     if(top[0]==="vs"&&vs){ if(typeof sportPlanVsWhy==="function")return sportPlanVsWhy(C.opp,k,vs);
       if(typeof PLAN_VS_WORDS!=="undefined"&&PLAN_VS_WORDS[k])return `${esc(C.opp)} ${PLAN_VS_WORDS[k][vs<0?0:1]}`;
       return vs<0?`${esc(C.opp)} have the ${PLAN_LEAN[k]} to play that game too`:`${esc(C.opp)} don't have the ${PLAN_LEAN[k]} to play that game` }
@@ -2840,14 +2845,21 @@ function scoutRanks(){ const key=SEA.year+"|"+SEA.step+"|"+S.steps; if(SCOUT_RAN
     const F=NAMES.map(t=>[t,sportPlanFit(t,k)]), V=NAMES.map(t=>[t,-planVsOpp(t,k)]);
     const rk=A=>{ const o={}; A.slice().sort((a,b)=>b[1]-a[1]).forEach(([t],i)=>o[t]=i+1); return o };
     R.fit[k]=rk(F); R.vs[k]=rk(V) }); SCOUT_RANK=R; return R }
-function ordN(n){ const s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]) }
+/* round 147 (Instinct, 10 Dec 2026): returns null rather than "undefinedth" when there is no rank. A European
+   club is not in NAMES, so scoutRanks has no entry for it, and this printed "their passing leans undefinedth of
+   164 (middling)" in BOTH the pre-game scouting panel and the post-match graded verdict: the game's most
+   important sentence, about an opponent it had no rank for. band() made it worse by reading undefined as
+   "middling", since undefined fails both of its comparisons. Every caller now checks for null and says
+   something true instead. */
+function ordN(n){ if(typeof n!=="number"||!isFinite(n))return null; const s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]) }
 function planScoutHTML(){ if(!PLANS.safe||!PLANS.aggressive)return null; const C=planChances(); if(!C||!C.opp)return null;
   const my=S.myTeam, o=C.opp, N=NAMES.length, R=scoutRanks(), band=r=>r<=Math.ceil(N/3)?"strong":r>N-Math.ceil(N/3)?"weak":"middling";
   const poss=n=>esc(n)+(/s$/i.test(n)?"'":"'s"), ev=typeof sportPlanEvidence==="function"?sportPlanEvidence(o):null;
   const rows=["safe","aggressive"].map(k=>{
     const yr=R.fit[k][my], orr=R.vs[k][o];
-    const them=ev?"":` &middot; ${poss(o)} answer to it (their ${esc(planVsNoun(k))}) leans ${ordN(orr)} of ${N} (${band(orr)})`;
-    return `<div class="scoutrow"><b>${esc(PLANS[k].l)}</b><span>your ${esc(planNoun(k))} leans ${ordN(yr)} of ${N} (${band(yr)})${them}</span></div>` }).join("")+(ev?`<div class="scoutrow"><b>Their starter</b><span>${ev}</span></div>`:"");
+    const them=(ev||ordN(orr)==null)?"":` &middot; ${poss(o)} answer to it (their ${esc(planVsNoun(k))}) leans ${ordN(orr)} of ${N} (${band(orr)})`;
+    const mine=ordN(yr)==null?`your ${esc(planNoun(k))} is the question tonight`:`your ${esc(planNoun(k))} leans ${ordN(yr)} of ${N} (${band(yr)})`;
+    return `<div class="scoutrow"><b>${esc(PLANS[k].l)}</b><span>${mine}${them}</span></div>` }).join("")+(ev?`<div class="scoutrow"><b>Their starter</b><span>${ev}</span></div>`:"");
   const g=cardGame(my), pick=ENGINE_V>=24&&typeof assistantPlan==="function"?assistantPlan(my,C.gap,o,g?g.week:SEA.step):null;
   const who=(U&&U.oc&&U.oc[my]&&U.oc[my].n)||"Your assistant";
   const asst=pick?`<div class="scoutasst"><b>${esc(who)}</b>, your assistant: ${pick==="balanced"?"I'd keep it balanced tonight.":`I'd go with ${esc(PLANS[pick].l)}.`}</div>`:"";
