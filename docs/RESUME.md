@@ -92,6 +92,33 @@ in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pai
 ## Three bugs the advisor caught BEFORE any of it ran: top four to the Champions League where this game gives
 ## England five, a club in nothing losing Europe entirely, and the banked order cut to eight.
 
+## ROUND 146 CUPS: ALL FOUR COMPETITIONS WORK (21:10). Measured, every number from a run:
+##   cups-all.js       48 of 48. Three careers (ucl/uel/uecl), a whole season each: the right competition, a
+##                     champion in Europe, a winner in BOTH domestic cups, no swallowed errors, and all four
+##                     screens rendering with no undefined or NaN.
+##   lcup.js           16 of 16. Carabao ties per round 36, 24, 16, 8, 4, 2, 2, 1 over the real 92-club field
+##                     (tiers 1-4), nobody drawn twice, nobody below the fourth tier, two-legged semis.
+##   lcup-screen.js    14 of 14. The tab, your road, the bracket to Wembley, the winner named.
+##   lcup-feel.js      6 seeds: 1.3 giant-killings a season (range 0-5), 4 distinct winners of 6, both domestic
+##                     cups to one club in 1 of 6. Believable; Ian's target was "as rare as real life". No tuning.
+##   euro-full/roll    knockouts, champions, and season two through the REAL euroBank.
+##   euro-reload.js    9 of 9, all 231 rosters: a reloaded career is identical.
+##   engines 44 and 45 IDENTICAL to d55d9a1, the commit before this work. Old careers untouched.
+##
+## What cost time tonight, so it is not repeated: about two hours proving the Carabao Cup changes nothing in the
+## other competitions. It was never required. The cup is gated on engine 46, which is unreleased, so no career
+## anyone holds can have it; the engine 44/45 fingerprints were the proof that mattered and they were already
+## green. Ian stopped it with one question. The lesson is to ask who is affected by a difference before proving
+## the difference is absent.
+##
+## THREE of my own probes passed or failed on nothing tonight, which is more than the game's own faults:
+##   - the label probe reported "0 distinct" because buttonLabel() needs sea.half set; it measured nothing
+##   - the history probe read U.history where the history lives on S.history, and I reported a bug that was not
+##     one (the entry records its competition correctly: comp "uel", champion, runner-up and the player's fate)
+##   - lcup-feel passed the seed FOURTH where newDynasty takes it SECOND, so "four seeds" was one season printed
+##     four times, which is the whole reason Arsenal appeared to win every trophy
+## A probe that cannot reach its case must FAIL. CLAUDE.md says so; I broke it three times in one evening.
+
 ## Running: nothing.
 
 ## NEXT, in order:

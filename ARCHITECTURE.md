@@ -223,6 +223,32 @@ Round 34: the number you can trust (Muse, Grokbot and Instinct, round 11 of test
   better than "pull him at two" (0.0-0.1 apart, round 33's engine too: it
   passed on luck); the test now checks that knowing a real bad night is
   worth something.
+- **Round 146, the cups (10 December 2026).** Soccer had one European competition and one domestic cup; it now has
+  the Champions League, the Europa League, the Conference League and the Carabao Cup. A career is in at most ONE
+  European competition, decided by where it finished: the top five to the Champions League, sixth to the Europa, and
+  the cup winner's place passing down when they have already qualified (`euro2Qualified`). `sea.euro` stays a single
+  record and only its identity changes, which is why `euroRecomp` redraws in the weekly hook: `sea.userTeam` is null
+  at `euroStart`, so the competition cannot be known when the season is built.
+  The Carabao Cup is `89b_lcup.js`, its own state (`sea.lcup`) and its own dice, so every reader of `sea.cup` still
+  means the FA Cup. Field: the 92 clubs of tiers 1-4, as in life. Bracket: the 72 clubs of tiers 2-4 start, the 12
+  top-flight clubs outside Europe enter at round two (48), the 8 in Europe at round three (32), then 16, 8, two-legged
+  semi-finals, Wembley. Weeks 3, 5, 8, 11, 18, 23, 26, 32, asserted free at load against the FA Cup's weeks.
+  **Isolated the way Europe really does it, which took a rewrite to learn.** Only the USER's own tie becomes a real
+  fixture (`lcupOpen`, deferred because userTeam is null at init); every other club's is diced in the cup's own file
+  with `euroScore`, and a shoot-out uses `euroPens` so the Elo has its thumb on it. The first version pushed all 93
+  ties as real fixtures and rolled each back: that does NOT hold, because 93 extra `_resolve` calls shift the poll,
+  the record reads and the streams, and the measurement showed the league table moving and the FA Cup winner changing.
+  Faults this round, every one found by measuring or LOOKING and none by reading code: a Europa season seated none of
+  its 35 clubs (crash in `Talent.eff`); the opposition's scorers were "a forward" (0 of 15 named, now 34 of 34) and
+  the first fix did nothing because `sea.roster` is a copy taken at season construction; the fixture title said
+  "Europe" in every competition; the tab said EUROPE in a Conference career; the action button said "Play the
+  champions league", lowercased, in Build 1 too; the FA Cup harvested ANY non-European cup game as its own round, so
+  it would have claimed every Carabao tie; and the first leg of the semi-final did not draw the second, which left
+  the aggregate passing the first-named club through while the final still crowned a winner, visible only because
+  the catch counts its errors.
+  Measured: cups-all 48 of 48, lcup 16 of 16, lcup-screen 14 of 14, euro3 19 of 19, euro-reload 9 of 9 over 231
+  rosters, 1.3 giant-killings a season over six seeds. Engines 44 (`6a3812281a0c2e6e`) and 45 (`29353b3ffff6bc36`)
+  identical to d55d9a1, so old careers are untouched. Goldens not yet re-recorded: soccer engine 46 will move.
 - Measured, not changed: hockey live games 6.18 goals (target 6.1), pro
   basketball live 116.5 a team (league 115, target 114.6). Soccer's identical
   stats panels didn't reproduce: 400 simulated and 6 live panels, no repeats;
