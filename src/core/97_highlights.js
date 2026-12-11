@@ -82,26 +82,6 @@ function hlAmbient(){
 
    Gated on engine 48 the way football/72_highlights.js:41 gates on 34: a season in progress keeps its own
    engine and a career takes this at its next summer. */
-function hlWP(L,d){
-  try{
-    if(typeof liveChance!=="function"||typeof liveTau!=="function"||typeof liveScore!=="function")return null;
-    if(!L||!L.g||!L.pre)return null;
-    const sc=liveScore(d); if(!sc||sc[0]===undefined)return null;
-    const meH=L.g.home===S.myTeam, m=meH?sc[0]-sc[1]:sc[1]-sc[0], tau=liveTau(d);
-    const A0=L.pre0||L.pre, wq=Math.max(0,Math.min(1,tau)),
-      prior=L.pre.map((x,i)=>wq*(A0[i]!=null?A0[i]:x)+(1-wq)*x),
-      sig=(typeof LIVE_SIG!=="undefined"&&LIVE_SIG[LEAGUE.id])||10,
-      poss=d.q!==undefined?(d.home===meH?-1:1):0;
-    const r=liveChance(m,tau,prior,sig,poss);
-    return r&&r[0]!=null?r[0]:null;
-  }catch(e){ return null } }
-/* how much this stretch moved the game, 0..1 */
-function hlSwing(L,d){
-  const D=(L&&L.drives)||[], i=D.indexOf(d); if(i<0)return 0;
-  const a=hlWP(L,d); if(a==null)return 0;
-  const b=i>0?hlWP(L,D[i-1]):(L.pre?L.pre[0]:null);
-  return b==null?0:Math.abs(a-b); }
-/* did the lead change hands over this stretch (a tie broken, or a lead taken back)? */
 function hlLead(L,d){
   try{
     const D=(L&&L.drives)||[], i=D.indexOf(d); if(i<0)return false;
@@ -118,22 +98,28 @@ function hlBehind(L,d){
     const n=(L.hlStaged||0), tau=Math.max(0,Math.min(1,liveTau(d)));
     return n < HL_PER_GAME*(1-tau);
   }catch(e){ return false } }
-/* the mode this stretch is staged in: the player's, or "all" where the game needs the moment */
-function hlModeFor(L,d){
-  const base=hlMode();
-  if(typeof ENGINE_V==="undefined"||ENGINE_V<48)return base;
-  if(!L||!d||base==="off"||base==="all"||base==="full"||base==="pb")return base;
-  try{ if(hlLead(L,d)||hlBehind(L,d))return "all" }catch(e){}
-  return base; }
-/* THE one place a stretch's clips are chosen, so the live game, the game page's watch (watch.hlm) and
-   tools/measure/moments.js all ask the same question and share one counter. Counting here and not in the
-   callers is what stops hlWillPlay and hlPlay counting the same stretch twice: hlPlay reuses HL.pending. */
-function hlClipsFor(L,d,modeOverride){
-  let c=[]; const m=modeOverride||hlModeFor(L,d);
-  try{ c=HL_SPORT.clips(L,d,m)||[] }catch(e){ c=[] }
+/* THE one place a stretch's clips are chosen, so the live game, the overtime tail, the game page's
+   watch and tools/measure/moments.js all ask the same question and share one counter.
+
+   A FLOOR, NOT A CAP, and that is the whole design. Only a stretch the player's own mode left with
+   NOTHING is escalated. A game already staging moments is untouched: the first rule I wrote escalated
+   any stretch while the game was behind pace, which pushed hockey's median from 14 clips to 18 in
+   games that were never short, work the reviewers never asked for. It also makes the suspense rule
+   hold by construction rather than by argument: an escalation adds a clip exactly where there was no
+   clip, so there is nothing for a player to compare it against and read a goal off.
+
+   Counting here and not in the callers is what stops hlWillPlay and hlPlay counting one stretch
+   twice: hlPlay reuses HL.pending. */
+function hlClipsFor(L,d,baseMode){
+  const base=baseMode||hlMode();
+  let c=[]; try{ c=HL_SPORT.clips(L,d,base)||[] }catch(e){ c=[] }
+  if(!c.length&&L&&d&&typeof ENGINE_V!=="undefined"&&ENGINE_V>=48
+     &&base!=="off"&&base!=="all"&&base!=="full"&&base!=="pb"){
+    let want=false; try{ want=hlLead(L,d)||hlBehind(L,d) }catch(e){}
+    if(want){ try{ c=HL_SPORT.clips(L,d,"all")||[] }catch(e){ c=[] } }
+  }
   if(c.length&&L){ L.hlStaged=(L.hlStaged||0)+1; L.hlClips=(L.hlClips||0)+c.length }
   return c; }
-
 function hlWillPlay(L,drive){
   HL.pending=null;
   if(!hlCan()||hlMode()==="off"||!L||L.ff||L.ask||!drive)return false;

@@ -1,47 +1,47 @@
 # RESUME
 
 ## Running
-The fast tier on the round 147 build, started 10:28 on 11 December.
-Log: /private/tmp/claude-501/s/085514742691/scratchpad/tier147f.log
-Nothing else may run beside it. Nothing may be written to dist/ while it runs, and NOT src/core/20_engine.js
-or src/basketball/50_game.js either: test/bb-calls, bb-engine, bb-gameday and bb-plans read those two files
-off disk at runtime, so editing them mid-tier contaminates it.
+Nothing.
 
-## Round 148 started: STAGE THE MOMENTS (engine 48), on branch round148
-Branch round148 is cut from round147 so that nothing of round 148 rides into Ian's fast-forward. round147 is
-22 commits and untouched.
+## ROUND 147 IS READY FOR IAN'S MERGE (branch round147, 23 commits, nothing pushed)
+- Fast tier on the released build: 206 tests, 5 failures, ALL five the known ones (longrun, polish, fb-full,
+  boxscores, injury-games). Nothing new.
+- The two checks I had wrongly called done are now done. The rebuild from round147's head produced root pages
+  BYTE-IDENTICAL to the committed ones (git diff over *.html and version.json: empty), so the release is
+  reproducible and what is published is what the tier tested. Stamps MATCH. 28 phone shots, 0 MISSING.
+- The 28 shots: the five non-college games' goldens all MATCH, which proves their screens did not move since
+  the set I had already read, so only the two college games needed re-reading. All 8 read: clean. The box
+  tables run past the viewport inside their overflow-x:auto wrapper, which ARCHITECTURE records as by design
+  and reachable by dragging.
+- Merge: git checkout main && git merge --ff-only round147 && git push origin main
 
-WRITTEN (src/core/97_highlights.js, which no tier test reads):
-- hlWP / hlSwing: leverage as the swing in the game's OWN live win chance (liveChance, 94_staffplan), not a
-  second model, so a staged moment and the win-chance bar can never disagree (Grokbot's one-number point).
-- hlLead: did the lead change hands over this stretch.
-- hlBehind: the budget, three moments a game, paced by liveTau, which is the fraction of the game REMAINING
-  (checked: 94_staffplan.js:389 returns 1-elapsed/total), so expected-by-now is 3*(1-tau).
-- hlModeFor: the player's mode normally; "all" when the stretch changed the lead, or while the game is behind
-  pace. Behind pace it raises EVERY stretch, not just scoring ones, because raising it only where a goal had
-  gone in would make the richer staging announce the goal, against Ian's suspense rule.
-- hlClipsFor: the single entry point. hlWillPlay, hlPlay, the overtime/shoot-out tail and the game page's
-  rewatch all go through it, so live and rewatch cannot drift apart. The rewatch's counter lives on watch.hl
-  because its L is rebuilt every row.
-- "all" never "full": "all" is a superset of "key" in all seven pickers, so no stretch is ever staged with
-  fewer clips than on 147. "full" means something else (baseball and basketball return [] there).
+## Round 148 on branch round148: STAGE THE MOMENTS, engine 48. MEASURED, two gaps left.
+Result, same probe and same seeds on both builds, byes excluded:
+  games staging fewer than three moments: 147 published 8 of 68  ->  48: 1 of 68
+  hockey 14 clips median, pro football 15, college football 15 on BOTH, so nothing was inflated.
+The rule is a FLOOR: only a stretch the player's own mode left with NOTHING is escalated to "all". My first
+rule escalated any stretch while the game was behind pace and pushed hockey from 14 to 18 in games that were
+never short; the advisor caught it. The floor also makes the suspense rule hold by construction: an escalation
+adds a clip where there was no clip, so there is nothing to read a goal off.
+I also deleted hlWP and hlSwing. I had told Ian, RESUME and a commit that leverage was the win-chance swing;
+hlModeFor never called them. The rule is hlLead (the lead changed hands) or hlBehind (three a game, paced by
+liveTau, which is the fraction REMAINING, 94_staffplan.js:389).
 
-STILL TO DO, all of it blocked on the tier:
-1. ENGINE_NOW 47 -> 48 in src/core/20_engine.js. BLOCKED: four tier tests read that file.
-2. tools/measure/moments.js is written and parses: the baseline. Run it on the 147 build FIRST, then on 48.
-   It counts clips per game per sport in key mode, games under three, and how often the lead-taking stretch
-   was staged. It exits non-zero if a game scored and staged nothing, because hlCan() is false in the harness
-   and a probe that cannot see must fail rather than pass.
-3. Then the seven goldens, the old-engine proof at 47 against the round147 release commit, and a tier.
+THE TWO GAPS, measured with the events printed, not guessed:
+1. Soccer, a 0-0 game, 0 clips over 0 stretches. Its stretches carry only "cue" events and "all" yields 0 for
+   every one of them, so there is genuinely nothing in the stretch to stage. Soccer's picker needs to be able
+   to stage a cue.
+2. Basketball, 82% of lead-taking stretches staged in the pro game and 84% in the college game (22 and 19
+   cases). Every miss is a stretch whose events are "foul", "foul,cue" or none at all: the picker only clips
+   "three" and "inside", so a lead change on free throws has no clip. "all" gives 0 for all six misses.
+Both are per-sport picker work, gated on 48, and both are the reviewers' actual complaint (the decisive play
+unshown), so they are the rest of this build, not a footnote.
 
-## TWO ROUND 147 RELEASE CHECKS ARE STILL OPEN (I told Ian the prep was done; these two were not)
-1. The tier rebuilt dist/ at 10:28, after the root copy, so step 7's cmp of dist/ against the root is stale
-   and must be re-run. Expect the stamps to differ now, since commits landed after the root copy: rebuild
-   dist/site from round147's head, re-copy, re-verify.
-2. The 28 phone shots were taken BEFORE the plan-card fix, and prep2.sh had no phone step. The fix touches
-   offseason screens and not the four the shots cover, but the procedure says read the shots of the build
-   being released. Clear dist/phone and retake them on the final round147 build.
-Neither is a reason to doubt the code; both are reasons not to call the release checked until they are done.
+## Next action
+1. Soccer: stage a cue, so a 0-0 game has its moments. Basketball: clip a lead-changing free throw.
+2. The advisor's open item: one browser run wrapping hlClipsFor to count calls per drive over a live game and
+   its rewatch (expect one call each and equal totals), since the harness never runs the real call path.
+3. Then the seven goldens, the old-engine proof at 47 against round147's release commit, and a tier.
 
 ## Done, 11 December (the release prep)
 - Release procedure steps 1,2,4,5,6,7,8,9 are done on the final build. Step 3 is the tier now running.
