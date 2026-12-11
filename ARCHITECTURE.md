@@ -6464,6 +6464,29 @@ ONLY `screens` differs. Every simulation field matches at every old engine.
 TRAP: `fp-compare.py <base> <new>` defaults to engines 41,42,43, so with 44/45/46 dumps it prints nothing and
 exits 0. Pass them: `fp-compare.py A B 44,45,46`.
 
+### Round 147, the tier and what it caught (final run 02:43 to 04:05, on the finished code)
+174 ok, FIVE failing tests, and every one of them is on the known list: longrun, polish, fb-full, boxscores,
+injury-games. No new failure. (Two further FAIL greps are detail lines inside fb-full and injury-games.)
+The RUN BEFORE IT, at 00:48, is the one that earned its keep: it caught two faults of mine that no probe of
+mine had looked for, and both now pass in the tier.
+1. "the game summary is a paragraph the box score can carry" FAILED. test/game-story.js:60 requires two to four
+   sentences; BUILD 1's other-scorers line pushed one sentence PER SIDE, before the existing `out.length<4`
+   guard on the line below it, so a four-sentence recap became five. Ian's rule stands and the addition bends:
+   one merged sentence, added only when there is room. 63 checks, 0 failed.
+2. "the team card's figures open their pages" FAILED, and this is the one worth keeping. The Cups and Europe
+   panel's Europe rows passed "EURO" as an `et` subtab. THERE IS NO SUCH SUBTAB: the tabs are CUP, LCUP and the
+   divisions. Europe is round 145's extraTab, on the STANDINGS view keyed by standTab. So the row landed on the
+   poll view showing the league table, under a Europe heading. The `data-cupview` handler in 99_app.js warns
+   about precisely this, and says why it was missed the first time: "reading the markup instead of pressing the
+   button failed to notice". I repeated it, and a test pressing the button is what found it.
+   test/golinks.js was not judging any of it: its expectation chain ended in `: false`, so it failed every new
+   card link by default and my three keys came back FAIL whether they worked or not. It asserts them properly
+   now (both cups land on the poll view under a cup heading, Europe on the standings view with standTab euro),
+   and that is what turned "an unknown key" into "a real fault". cup:CUP:ok cup:LCUP:ok cup:stand:euro:ok, at
+   390 and 1280.
+A closed enumeration that ends in `false` is the same shape as the vacuous checks below, seen from the other
+side: it cannot pass something new, so it says FAIL without having judged anything. Both shapes hide the answer.
+
 ### Round 147: three probes of mine that would have passed on anything, and what caught each
 Worth more than the builds, because every one of them was written by someone who had just read this file's
 warnings about exactly this.

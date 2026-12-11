@@ -152,18 +152,21 @@ and then the fast goldens for those two sports need re-recording AGAIN, because 
 Re-verified on the FINAL build: cup-reach 54/54, skip-goal soccer 0 of 16 and hockey 0 of 18 crossed,
 default-plan group B 4 of 4. Goldens: only soccer moved, re-recorded fast and full; staleness check 0 stale.
 
+## THE NIGHT IS DONE, 04:07. Final tier CLEAN: 174 ok, five failing tests, all five KNOWN, none new
+longrun, polish, fb-full, boxscores, injury-games. Both faults the 00:48 tier caught now PASS in the tier:
+"the game summary is a paragraph" ok, and "the team card's figures open their pages" ok.
+
 ## Running
-`WORKERS=4 BROWSERS=2 node test/run-all.js --fast` on the FINAL code, started 02:43, log $S/tier3.log
-(S = /private/tmp/claude-501/s/085514742691/scratchpad). Tonight's two tiers took 84 and 78 minutes, so due
-about 04:05. RUN NOTHING BESIDE IT and write nothing to dist/. DO NOT start a second copy.
+Nothing.
 
 ## Next action, in order:
-1. When the tier ends, read it. ONLY these five may fail: longrun, polish, fb-full, boxscores, injury-games.
-   game-story and golinks must now PASS; if either still fails, that is the fix not holding and it outranks
-   everything else. Anything else new gets investigated before the report.
-2. Report to Ian by 08:00. The honest shape: BUILDS 1-4 in, measured and committed on round147; old engines
-   proved identical at 44, 45, 46 across three games (81 field comparisons, only screens differing); goldens
-   re-recorded and not stale; the Skip clip placement settled in Chromium at 13/13 against 11/13; the tier
-   caught two faults of mine and both are fixed and re-measured; and Instinct's pro-basketball $9M case was NOT
-   reproduced in three Orlando seeds, so nothing was changed there.
-3. Nothing is pushed, merged or released. Ian does those.
+1. Nothing is in flight and nothing is left that does not wait on Ian. The branch is `round147`, with all of
+   tonight's commits on it and NOTHING pushed: main is still at origin/main. Ian merges and releases.
+2. Waiting on Ian, in the order they matter:
+   a. Merge round147 when he is happy with it. The release procedure is CLAUDE.md's, and step 10 is his.
+   b. Instinct's pro basketball $9M case: the CLUB and SEASON from that report would settle in one run what
+      three Orlando seeds at the first offseason could not reproduce (all 5.6 to 32.4 UNDER the owner's limit).
+   c. Whether the cup prize money and the staff's market offers stay SYMMETRIC (every club, as built tonight,
+      so simming is not punished in reverse) or apply to the player only. Built symmetric by the stated default.
+3. If a heartbeat fires after this with nothing from Ian: there is nothing to start. Say so in one line and stop.
+   Do not invent work.
