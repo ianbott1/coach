@@ -1090,7 +1090,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .setbtn .pface{vertical-align:middle}
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="d0645e1";
+<script>const BUILD_ID="3ee5d88";
 /* ============ league: English football ============ */
 /* The Premier League (20 clubs, 38 games) and the Championship (24 clubs, 46
    games), with promotion and relegation between them: three down, two up
@@ -1811,7 +1811,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||45);   // 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||46);   // 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -2071,7 +2071,24 @@ class Talent{
     let s=0; this.inj[t].forEach(e=>{if(e.w>0)s+=e.m});
     return this.base[t]+this.slope[t]*w+this.ar[t]+s;
   }
-  active(t){return this.inj[t].filter(e=>e.w>0)}
+  /* round 145: a club the talent system does not model has no injured men, so answer [] instead of throwing.
+     Talent's constructor fills this.inj for NAMES only, so soccer's 31 continental clubs (88_euro), which live in
+     the roster map and not in NAMES, made this throw. It is reached on a European tie through
+     scPlayer -> scScorer -> scEventTextIn, whose caller in soccer/72_highlights.js is `try{...}catch(er){}`, so
+     the crash was swallowed and the booking rendered as "". That is the 5 of 103461 sc-pb failures: measured
+     to Bayern Munich by name, in the roster, not in NAMES, continental.
+     Inert for every club in NAMES, where this.inj[t] always exists, so no engine gate: an engine-45 career has
+     no continental clubs and never reaches the guard. */
+  active(t){ const L=this.inj[t]; return L?L.filter(e=>e.w>0):[] }
+  /* round 146: enrol a club this system does not model, WITHOUT touching this.rng. The constructor draws a
+     development slope per club (NAMES.forEach with rng.gauss), so enrolling there would move every league
+     result in every career. An enrolled club gets slope 0 and ar 0, and advance() iterates NAMES, so it never
+     develops, is never injured, and consumes no randomness: adding one cannot change a league season.
+     Soccer's 31 continental clubs (88_euro) need this because a watchable European tie reaches the live engine
+     through matchupElo, which calls talent.eff for BOTH clubs, and eff indexes base, slope, ar and inj by club.
+     Returns false if the club is already known, so calling it twice is safe on a reload. */
+  enrol(t,base){ if(this.inj[t])return false;
+    this.base[t]=base; this.slope[t]=0; this.ar[t]=0; this.inj[t]=[]; this.log[t]=[]; return true }
   advance(w){
     const r=this.rng, K=talentScale();
     NAMES.forEach(t=>{
@@ -2278,6 +2295,10 @@ function newUniverse(seed){
   u.nextRealign=2026+4+rng.int(4);
   LEAGUE.teams.forEach(t=>u.conf[t[0]]=t[2]);
   const TB_NOISE={};
+  /* round 145: soccer's continental field, built from its own rng stream so no draw here moves (see 88_euro) */
+  /* build() decides from u.engV, the career's own engine. It must NOT be guarded by LEAGUE.euro.on() here:
+     that reads the global ENGINE_V, which is still 1 while a universe is being made, so the guard built nothing. */
+  const euroAfter=()=>{ if(LEAGUE.euro&&LEAGUE.euro.build)LEAGUE.euro.build(u,seed) };
   NAT_ENG=u.engV;   // round 115: names by origin on the engine this career plays (core 21_nat); no draw moves
   LEAGUE.teams.forEach(([n,e])=>{
     u.program[n]=e; u.perceived[n]=e;
@@ -2304,6 +2325,7 @@ function newUniverse(seed){
       Object.values(G).forEach(ix=>{ const gen=ix.map(i=>was[i]).sort((a,b)=>b-a), ord=ix.map(i=>[now[i],i]).sort((a,b)=>b[0]-a[0]);
         ord.forEach(([v,i],k)=>{ u.trueBase[LEAGUE.teams[i][0]]=gen[k] }) }) } }
   NAT_ENG=0;
+  euroAfter();   // round 145: after the real clubs' trueBase is settled, and on its own rng
   u._rngState=seed*7919+13;
   if(LEAGUE.onNewUniverse)LEAGUE.onNewUniverse(u);   // a league's own setup of a new career, no dice (pro football's front office)
   NAMES.forEach(t=>distinctStaff(u,t));
@@ -2743,8 +2765,14 @@ function natIdx(){ if(NAT_IDX)return NAT_IDX; NAT_IDX={f:{},l:{}};
   return NAT_IDX }
 /* a man's country, from his name (null where the league has no mix) */
 function natOf(n){ if(typeof LEAGUE==="undefined"||!LEAGUE.nat||!n)return null; const sp=n.indexOf(" "); if(sp<0)return null;
+  /* round 145: `also` holds countries a league can NAME but does not draw from (soccer's European field).
+     Twice measured, twice wrong before this: putting them in LEAGUE.nat.mix changed English name GENERATION,
+     because natName falls back on mix; concatenating them here changed what existing men are LABELLED, because
+     this list is weighted and a longer list picks differently. So it is a last resort, read only for a man this
+     function could not name at all, which leaves every answer it already had untouched. */
   const I=natIdx(), F=I.f[n.slice(0,sp)], L=I.l[n.slice(sp+1)], mix=LEAGUE.nat.mix, h=strHash(n+"|c");
-  if(F&&L){ const both=[...F].filter(k=>L.has(k)); if(both.length){ const cs=mix.filter(x=>(natPoolsOf(x[0])||[]).some(k=>both.indexOf(k)>=0)); if(cs.length)return natPickW(cs,h) } }
+  if(F&&L){ const both=[...F].filter(k=>L.has(k)); if(both.length){ const cs=mix.filter(x=>(natPoolsOf(x[0])||[]).some(k=>both.indexOf(k)>=0)); if(cs.length)return natPickW(cs,h);
+    const al=(LEAGUE.nat.also||[]).filter(x=>(natPoolsOf(x[0])||[]).some(k=>both.indexOf(k)>=0)); if(al.length)return natPickW(al,h) } }
   if(LEAGUE.nat.home&&LEAGUE.nat.homeOld)return natPickW(LEAGUE.nat.home,h);   // round 116: a name from the game's own lists is a home name (basketball)
   return null }   // a name from before names by origin: no country shown (one guessed from the hash would contradict him)
 /* a new roster on names by origin: no surname twice (as distinctSurnames does for the old lists), a repeat given
@@ -2891,6 +2919,23 @@ function homeOf(n){ if(!n||typeof strHash!=="function")return null;
    pool share its names by their weights). Real players' names the pools can draw are kept out (real: the best-known ones, Nov 29 2026). With common English
    names some men will share a name with a real lower-league player, as in any invented pyramid; the list can't hold them all. */
 Object.assign(NAT_POOLS,{
+  /* round 145: the real European field needs Turkish and Ukrainian names, which no pool had. Without them
+     Fenerbahce, Galatasaray, Shakhtar and Sabah would be squadded from the wrong countries entirely. */
+  tr:{f:["Mehmet","Mustafa","Ahmet","Ali","Huseyin","Hasan","Ibrahim","Osman","Yusuf","Murat","Omer","Ramazan",
+      "Halil","Suleyman","Abdullah","Fatih","Emre","Burak","Serkan","Kerem","Cem","Can","Deniz","Baris","Okan",
+      "Volkan","Arda","Caglar","Kaan","Taylan","Umut","Yunus","Berkay","Enes","Tolga","Hakan","Selcuk","Gokhan",
+      "Caner","Oguzhan"],
+    l:["Yilmaz","Kaya","Demir","Sahin","Celik","Yildiz","Yildirim","Ozturk","Aydin","Ozdemir","Arslan","Dogan",
+      "Kilic","Aslan","Cetin","Kara","Koc","Kurt","Ozkan","Simsek","Polat","Korkmaz","Cakir","Erdogan","Gunes",
+      "Bulut","Keskin","Avci","Turk","Tekin","Ates","Sezer","Gul","Acar","Bozkurt","Unal","Sen","Toprak","Yavuz",
+      "Baran"]},
+  ua:{f:["Oleksandr","Andriy","Serhiy","Dmytro","Vitaliy","Mykola","Ivan","Yuriy","Volodymyr","Oleh","Ruslan",
+      "Taras","Bohdan","Artem","Maksym","Denys","Yevhen","Roman","Vadym","Pavlo","Ihor","Viktor","Anatoliy",
+      "Stanislav","Valeriy","Kostyantyn","Mykhailo","Petro","Vasyl","Danylo"],
+    l:["Shevchenko","Kovalenko","Bondarenko","Tkachenko","Kravchenko","Oliynyk","Shevchuk","Koval","Polishchuk",
+      "Bondar","Tkachuk","Marchenko","Moroz","Lysenko","Rudenko","Savchenko","Petrenko","Melnyk","Kostenko",
+      "Pavlenko","Yaremchuk","Zinchenko","Sydorchuk","Stepanenko","Hutsulyak","Kharatin","Zubkov","Mykhaylichenko",
+      "Bezborodko","Chaikovskyi"]},
   en:{f:["Jack","Harry","Oliver","George","Charlie","James","Thomas","William","Joe","Sam","Ben","Tom","Josh","Daniel","Callum","Ryan","Lewis","Matthew","Luke","Adam",
       "Jake","Connor","Liam","Alfie","Archie","Freddie","Max","Kieran","Jordan","Tyler","Nathan","Ethan","Owen","Reece","Bradley","Jamie","Ashley","Lee","Craig","Scott",
       "Dominic","Elliot","Kyle","Dean","Mason","Louie","Theo","Toby","Isaac","Jacob","Zak","Kai","Ollie","Rhys","Aaron","Marcus","Jamal","Tyrese","Kane","Ellis"],
@@ -2921,7 +2966,18 @@ Object.assign(NAT_POOLS,{
 LEAGUE.nat={v:30,
   pools:{ENG:["en"],SCO:["sco"],WAL:["wal"],IRL:["ie"],NIR:["ie"],FRA:["fr2"],ESP:["es"],ARG:["es"],BRA:["pt"],POR:["pt"],NED:["nl"],
     GER:["de"],AUT:["de"],SUI:["de","fr2"],DEN:["da"],NOR:["no"],SWE:["sv"],ITA:["it"],NGA:["ng"],GHA:["ng"],SEN:["fa"],CIV:["fa"],CMR:["fa"],COD:["fa"],MLI:["fa"],
-    SRB:["sr"],CRO:["sr"],USA:["us"],AUS:["au2"],NZL:["au2"]},
+    SRB:["sr"],CRO:["sr"],USA:["us"],AUS:["au2"],NZL:["au2"],
+    /* round 145, for the real European field: Greek had a pool and no country pointing at it; Belgium splits
+       Flemish and French the way the country does; Azerbaijan has no pool of its own and Turkish is the closest
+       the game has, which is an approximation and is written down as one. */
+    GRE:["el"],BEL:["nl","nl","fr2"],TUR:["tr"],AZE:["tr"],UKR:["ua"],
+     /* round 146 Build 2: the Europa and Conference fields bring nine more countries. Three are honest matches
+        (Bosnia and Czechia and Poland are Slavic, and the game's "sr" pool already serves Croatia; Cyprus is
+        Greek; Romania is Romance, so Italian). Three are APPROXIMATIONS and are written down as such, the way
+        round 145 wrote down Azerbaijan: Hungarian is related to nothing the game has, Hebrew likewise, and
+        Gibraltar is English with Spanish around it. Bulgaria is Slavic and takes "sr". Without these, 55% of
+        such a club's players were named by the fallback rather than by their own country. */
+     HUN:["sr"],CZE:["sr"],POL:["sr"],BUL:["sr"],ROU:["it"],BIH:["sr"],ISR:["el"],CYP:["el"],GIB:["en","es"]},
   /* by tier (weights a hundred): see above */
   tiers:{
     PL:[["ENG",36],["SCO",2],["WAL",2],["IRL",2],["FRA",7],["ESP",6],["BRA",6],["POR",5],["NED",7],["ARG",4],["GER",3],["DEN",3],["NOR",2],["SWE",2],["ITA",2],["NGA",2],["SEN",2],["GHA",1],["CIV",1],["CMR",1],["SRB",1],["CRO",1],["USA",1],["AUS",1]],
@@ -2931,7 +2987,10 @@ LEAGUE.nat={v:30,
     NL:[["ENG",82],["IRL",5],["WAL",5],["SCO",3],["NIR",2],["NGA",1],["FRA",1],["SEN",1]]},
   /* a level (rating) to its tier's mix: the tiers' clubs sit about PL 68, Championship 55, League One 50, League Two 45,
      National League 39 */
-  mixAt(){ const T=LEAGUE.nat.tiers, r=typeof NAT_LVL==="number"?NAT_LVL:null; if(r==null)return null; return r>=62?T.PL:r>=53?T.CH:r>=48?T.L1:r>=42?T.L2:T.NL },
+  /* round 145: a continental club's squad leans on its own country, so 88_euro sets EURO_MIX around the draw.
+     Nothing else sets it, and with it null this reads exactly as it did before. */
+  mixAt(){ if(typeof EURO_MIX!=="undefined"&&EURO_MIX)return EURO_MIX;
+    const T=LEAGUE.nat.tiers, r=typeof NAT_LVL==="number"?NAT_LVL:null; if(r==null)return null; return r>=62?T.PL:r>=53?T.CH:r>=48?T.L1:r>=42?T.L2:T.NL },
   real:new Set(["Kyle Walker", "Ashley Young", "Luke Shaw", "Joe Hart", "Ben White", "Callum Wilson", "Jack Harrison", "Tom Davies", "Harry Wilson", "Joe Allen", "Ben Davies", "Jack Robinson", "Josh King", "Lewis Cook", "Craig Dawson", "Scott Parker", "Ryan Mason", "Dean Smith", "Scott Brown", "Liam Cooper", "Liam Kelly", "Tom Lawrence", "Connor Roberts", "Jamie Ward", "Jordan Rhodes", "Ben Gibson", "Adam Smith", "Callum Robinson", "Lewis Baker", "Jack Hunt", "Liam Moore", "Jack Marriott", "Sam Field", "James Collins", "Tyler Roberts", "Jordan Thompson", "Ben Marshall", "James Wilson", "Kyle Edwards", "Charlie Taylor", "Jack Simpson", "Max Lowe", "Jordan Clark", "Joe Ward", "Ryan Kent", "Jake Cooper", "Ben Thompson", "Tom Holmes", "Liam Walsh", "Ben Pearson", "Harry Chapman", "Jack Payne", "Joe Mason", "Matthew Lowe", "Ryan Taylor", "Jamie Paterson", "Callum McGregor", "Andrew Robertson", "Lewis Ferguson", "Ross Stewart", "Ryan Fraser", "Greg Docherty", "Liam Lindsay", "Calum Paterson", "Liam Henderson", "Euan Henderson", "Scott Robertson", "Grant Hamilton", "Lewis Morgan", "Ryan Kerr", "Gethin Jones", "Rhys Williams", "Ryan Hughes", "Tom Bradshaw", "Lewis Evans", "Dylan Williams", "Rhys Jones", "Shane Duffy", "Kevin Doyle", "Niall Quinn", "Conor Gallagher", "Mark Kennedy", "Kevin Moran", "Eoin Doyle", "Sean Murphy", "Cian Kavanagh", "Mark Byrne", "Gavin Whelan", "André Silva", "Thiago Silva", "Danilo Pereira", "Diogo Costa", "Rui Silva", "André Gomes", "Rafael Silva", "Bruno Costa", "Pedro Santos", "Rafael Santos", "Tiago Gomes", "Miguel Almeida", "João Pereira", "Bruno Alves", "Pedro Martins", "Rui Costa", "Lucas Silva", "Felipe Santos", "Gabriel Silva", "Danilo Barbosa", "Igor Rocha", "Matheus Pereira", "Gustavo Gomes", "Rodrigo Rocha", "Diogo Silva", "João Silva", "Pedro Pereira", "Bruno Moreira", "Rafael Lopes", "Rodrigo Pinto", "Tiago Silva", "Gonçalo Oliveira", "Andrea Conti", "Marco Rossi", "Matteo Ricci", "Lorenzo Colombo", "Andrea Costa", "Luca Rossi", "Andrea Ricci", "Marco Conti", "Federico Ricci", "Davide Moretti", "Alessandro Romano", "Riccardo Marino", "Simone Romano", "Andrea Rossi", "Davide Bianchi", "Sergio Ramos", "Javier Hernández", "Raúl García", "Marcos Alonso", "Víctor Ruiz", "Luis García", "Jorge Molina", "Alberto Moreno", "Javier Martínez", "Diego López", "Sergio Gómez", "Miguel Gutiérrez", "Álvaro Fernández", "Raúl Jiménez", "Pablo Hernández", "Iván Ramos", "Hugo Torres", "Daniel Gómez", "Mario Gil", "Carlos Martínez", "Juan Torres", "Diego Martínez", "Pablo Martín", "Jorge Sánchez", "Álvaro González", "Iván Alonso", "Óscar García", "Javier Fernández", "Luis Hernández", "Ángel Martín", "Ibrahima Konaté", "Ibrahima Diallo", "Aliou Cissé", "Moussa Konaté", "Cheikh Diallo", "Mamadou Diallo", "Moussa Sow", "Pape Cissé", "Moussa Diop", "Ousmane Diallo", "Abdoulaye Diallo", "Pape Sy", "Mamadou Ndiaye", "Moussa Cissé", "Ibrahima Cissé", "Cheikh Ndiaye", "Moussa Traoré", "Mamadou Sow", "Uche Okafor", "Emeka Okafor", "Chidi Okeke", "Tobi Adeyemi", "Obinna Nwosu", "Femi Balogun"])};
 /* the league's mix for natOf (every country any tier draws, at its widest weight) */
 LEAGUE.nat.mix=(()=>{ const m={}; Object.values(LEAGUE.nat.tiers).forEach(L=>L.forEach(([c,w])=>{ m[c]=Math.max(m[c]||0,w) })); return Object.keys(m).map(c=>[c,m[c]]) })();
@@ -3720,7 +3779,13 @@ LEAGUE.historyExtras=function(sea,off,my){
     // every club's season in words, frozen before promotion and relegation moved anyone
     res:(typeof SEA!=="undefined"&&SEA)?Object.fromEntries(NAMES.map(t=>[t,SEA.seasonResult(t)])):null,
     // the FA Cup: who won it, who they beat, and how far you went
-    cup:(sea&&sea.cup)?{winner:sea.cup.winner, finalist:sea.cup.finalist, mine:cupFate(sea,my)}:null};
+    cup:(sea&&sea.cup)?{winner:sea.cup.winner, finalist:sea.cup.finalist, mine:cupFate(sea,my)}:null,
+    /* Europe, and ONLY when the career has it: the key is omitted entirely otherwise, because an added
+       `euro:null` would move the golden `history` hash for every career already in progress. */
+    ...((sea&&sea.euro)?{euro:{champion:sea.euro.champion, comp:sea.euro.comp||"ucl",
+      runnerUp:(()=>{ const F=(sea.euro.ko&&sea.euro.ko.f&&sea.euro.ko.f.ties||[])[0];
+        return F?(F.winner===F.a?F.b:F.a):null })(),
+      mine:(typeof euroFate==="function")?euroFate(sea,my):null}}:{})};
 };
 LEAGUE.migrateHistory=function(h){return {id:"epl"}};
 LEAGUE.seasonLine=function(h,t,r,seed){
@@ -7010,7 +7075,15 @@ class Season{
       LEAGUE.draws?{draw:draw,pens:pens}:{},extra||{}));
   }
   /* round 111: every result to the people (core 93_morale), read at the step's end */
-  _noted(r){ if(this.ppl&&typeof pplNote==="function")pplNote(this,r); return r }
+  /* round 146: an isolated European tie tells the people nothing. pplNote writes squad morale from a result,
+     and morale feeds moraleEdge in matchupElo, so a played European tie moved every later league match: at one
+     seed it shifted the injury draw for 73 clubs, non-league sides included (AFC Totton, Brackley Town), and
+     Arsenal's own count went 1 to 0. That is a shifted random stream, not European wear.
+     It is isolated for the same fairness reason as the injuries: only the USER's ties are played, so morale
+     from Europe would reach the user's squad and none of their AI rivals'. Europe moving morale is a real
+     feature and it belongs to every club at once, which is Ian's call, not a side effect of this one. */
+  _noted(r){ if(r&&(r.euro!==undefined||r.lcup!==undefined))return r;
+    if(this.ppl&&typeof pplNote==="function")pplNote(this,r); return r }
   /* round 111: a step closes with the people's reckoning: morale, the fans, the room, and perhaps the next question
      (core 93_morale). An open question is settled as your club's next game starts (_resolve) */
   advance(){
@@ -7044,7 +7117,46 @@ class Season{
       const keepRng=this.rng; if(this.cup&&this.cup.gr)this.rng=this.cup.gr;
       try{
       this.sched.filter(g=>g.week===w&&g.cup).forEach(g=>{
-        const r=this._resolve(g.home,g.away,g.neutral,{conf:false,cup:true,title:g.title,site:g.site,round:g.round});
+        /* round 146: a European tie is ISOLATED from the domestic season. It is a real, watchable match and it
+           decides the European competition; it changes nothing else. Measured without this: men out across the
+           league went 57 to 69 at one seed and the whole league table moved, because the tie updated league
+           Elo, drew its injuries from the shared talent stream, and added a second talent.advance to the week.
+           It plays on Europe's OWN live stream (euro.lrng), so it is reproducible on a reload and takes no
+           numbers from the league's. */
+        /* round 146 Build 2: the Carabao Cup is isolated for the same reason Europe is, and keyed on its own
+           flag. Its fixtures never carry `euro`. */
+        const iso=g.euro!==undefined||g.lcup!==undefined;
+        let e0=null, ts=null, rk=null, ij=null, lg=null;
+        if(iso){
+          e0=[this.elo[g.home],this.elo[g.away]];
+          const tr=this.talent&&this.talent.rng; if(tr)ts={a:tr.a,sp:tr.sp};
+          rk=this.rng;
+          const ISO=(g.lcup!==undefined)?this.lcup:this.euro;
+          if(ISO&&ISO.lrng)this.rng=ISO.lrng;
+          /* The injuries a European tie causes are rolled back, and the reason is FAIRNESS, not tidiness: only
+             the USER's ties are played, so leaving them in gave the user's squad 12 more men out across a
+             season while their AI rivals in the same competition, whose ties are diced, picked up none. That
+             punishes the player for playing. European football tiring a squad is a real feature and it has to
+             apply to every club at once, which is a design decision and not mine to take here. */
+          if(this.talent&&this.talent.inj){
+            ij=[(this.talent.inj[g.home]||[]).slice(),(this.talent.inj[g.away]||[]).slice()];
+            lg=[(this.talent.log[g.home]||[]).slice(),(this.talent.log[g.away]||[]).slice()];
+          }
+        }
+        /* round 146: `euro` is carried onto the played record. Soccer's European ties are pushed cup-shaped so
+           they take a cup's semantics (no league record, knockout rules), and the competition then has to find
+           its own game again to take the score off it: without this the tie was played and the result was
+           invisible to 88_euro.js, and the FA Cup could not tell the two apart either. */
+        const r=this._resolve(g.home,g.away,g.neutral,{conf:false,cup:true,title:g.title,site:g.site,round:g.round,euro:g.euro,lcup:g.lcup});
+        if(iso){
+          this.elo[g.home]=e0[0]; this.elo[g.away]=e0[1];
+          const tr=this.talent&&this.talent.rng; if(tr&&ts){ tr.a=ts.a; tr.sp=ts.sp }
+          if(rk)this.rng=rk;
+          if(ij&&this.talent&&this.talent.inj){
+            this.talent.inj[g.home]=ij[0]; this.talent.inj[g.away]=ij[1];
+            this.talent.log[g.home]=lg[0]; this.talent.log[g.away]=lg[1];
+          }
+        }
         r.hrank=prev[g.home];r.arank=prev[g.away];
         r.hrec=this._rs(g.home); r.arec=this._rs(g.away);
         if((this.userTeam===g.home||this.userTeam===g.away)&&!r.drives)r.drives=this._userDrives;   // a played game keeps its own drives (an earlier game's replaced them, and Rewatch showed a different game: Muse)
@@ -7065,9 +7177,14 @@ class Season{
       if((this.userTeam===g.home||this.userTeam===g.away)&&!r.drives)r.drives=this._userDrives;   // a played game keeps its own drives (an earlier game's replaced them, and Rewatch showed a different game: Muse)
       out.push(r);
     });
-    this.poll.update(out,this.elo);
-    this._award(w,out);                   // the league's awards
-    this.talent.advance(w+1);
+    /* a European tie is Europe's business only: it is in the week so it can be watched, and it is kept out of
+       the league's poll, the league's awards and the week's talent tick. A week whose midweek part is nothing
+       but European ties must not advance talent a second time, or every club in the league gains an injury
+       tick because the user qualified for Europe. */
+    const dom=out.filter(r=>r.euro===undefined&&r.lcup===undefined);
+    this.poll.update(dom,this.elo);
+    this._award(w,dom);                   // the league's awards
+    if(dom.length||part!=="cup")this.talent.advance(w+1);
     out.sort((a,b)=>Math.min(a.hrank,a.arank)-Math.min(b.hrank,b.arank));
     this.weeks.push({label:LEAGUE.stepLabel?LEAGUE.stepLabel(w):`Week ${w+1}`,date:LEAGUE.dates[w],games:out,
       poll:this.top25(prev),standings:this.standings(prev)});
@@ -7174,8 +7291,33 @@ LEAGUE.post={
 extendSeason({
   buttonLabel(){
     const p=this.phase;
-    if(p==="week"&&this.half&&this.sched.some(g=>g.week===this.step&&g.cup&&(g.home===this.userTeam||g.away===this.userTeam)))
-      return "Play the "+cupTitle(CUP_WEEKS[this.step]);
+    if(p==="week"&&this.half&&this.sched.some(g=>g.week===this.step&&g.cup&&(g.home===this.userTeam||g.away===this.userTeam))){
+      /* round 146: a European night is a cup week too (cupWeek is generic: any cup game in the week), but it is
+         NOT an FA Cup week, so CUP_WEEKS[step] is undefined and cupTitle threw on CUP_ROUNDS[undefined].name,
+         which took the whole render down through advLabel. Name the tie the player is about to play. */
+      const mine=this.sched.filter(g=>g.week===this.step&&g.cup&&(g.home===this.userTeam||g.away===this.userTeam));
+      const euro=mine.find(g=>g.euro!==undefined);
+      /* round 146 Build 2: a competition NAME keeps its capitals; a round name does not. Naming fixtures by
+         competition turned this into "Play the champions league" on the main action button, in all three and
+         in Build 1's Champions League too, because the old line lowercased any title that was not the single
+         word "Europe". Measured by tools/measure/playlabel.js, which has to set sea.half to see it: the label
+         only appears between a cup step's two games. */
+      if(euro){
+        const shorts=(typeof EURO2_COMPS!=="undefined")?Object.keys(EURO2_COMPS).map(k=>EURO2_COMPS[k].short):[];
+        if(euro.title&&shorts.indexOf(euro.title)>=0)return "Play in the "+euro.title;
+        return "Play "+(euro.title&&euro.title!=="Europe"?("the "+euro.title.toLowerCase()):"your European tie") }
+      /* round 146 Build 2: name the Carabao tie BEFORE the FA Cup fallthrough. That fallthrough is the crash
+         Europe hit: CUP_WEEKS[step] is undefined on a cup week that is not an FA Cup week, and cupTitle then
+         threw on CUP_ROUNDS[undefined].name and took the whole render down. */
+      const lc=mine.find(g=>g.lcup!==undefined);
+      if(lc&&typeof LCUP_ROUNDS!=="undefined"){
+        const R=LCUP_ROUNDS[lc.lcup];
+        if(R&&R.k==="f")return "Play the Carabao Cup final";
+        return R?("Play the Carabao Cup "+R.name):"Play your Carabao Cup tie" }
+      const i=CUP_WEEKS[this.step];
+      if(i===undefined)return "Play the cup ties";
+      return "Play the "+cupTitle(i);
+    }
     if(p==="week"&&this.half)return "Play the cup ties";
     if(p==="week")return `Play ${LEAGUE.dates[this.step]}`;
     if(p==="done")return "Enter the summer";
@@ -7347,7 +7489,11 @@ const CUP_ROUNDS=[
   {k:"f",  name:"final",                  short:"Final",week:45, neutral:true}
 ];
 const CUP_WEEKS={}; CUP_ROUNDS.forEach((r,i)=>CUP_WEEKS[r.week]=i);
-const cupTier=t=>DIVS[CONF[t]].tier;
+/* round 146: a club with no division is not a league club. Soccer's continental clubs (88_euro) have no entry
+   in CONF or DIVS, and this threw and took the whole team page down with it when the user's next fixture was a
+   European tie (render0 -> myTeamView -> nextUpHTML -> cupStake). 0 for an unknown club, which reads as "no
+   division gap" and is never used anyway, because cupStake now hands a European tie to euroStake first. */
+const cupTier=t=>{ const c=DIVS[CONF[t]]; return c?c.tier:0 };
 /* who comes in at each round, and how many of the third qualifying round's
    clubs play (the rest have byes): the numbers make 32 qualifiers, 80 clubs
    in the first round and 64 in the third */
@@ -7387,7 +7533,11 @@ LEAGUE.post.init=function(sea){
 LEAGUE.afterWeek=function(sea,w){
   const C=sea.cup; if(!C)return;
   const i=CUP_WEEKS[w]; if(i===undefined)return;
-  const games=(sea.weeks[w]&&sea.weeks[w].games||[]).filter(g=>g.cup);
+  /* round 146: a European tie is pushed as a cup game (it needs a cup's semantics: no league record, knockout
+     rules) but it is NOT an FA Cup tie, so it must not be harvested as one. It carries `euro`. */
+  /* round 146 Build 2: nor a Carabao Cup tie. Same fault, second competition: a cup-shaped game that is not
+     this cup's must not be harvested as a round of it. */
+  const games=(sea.weeks[w]&&sea.weeks[w].games||[]).filter(g=>g.cup&&g.euro===undefined&&g.lcup===undefined);
   C.played[i]=games;
   const win=[];
   games.forEach(g=>{ win.push(g.winner); C.out[g.loser]=i });
@@ -7410,7 +7560,11 @@ function cupDate(w){
 }
 /* the line on the next-up card: who they are, from where you stand */
 function cupStake(my,opp,g){
+  /* a European tie is pushed cup-shaped (it needs a cup's semantics), so it arrives here. It is NOT an FA Cup
+     tie: it has no round in CUP_ROUNDS, so R.k threw as surely as cupTier did. Europe says its own piece. */
+  if(g&&g.euro!==undefined&&typeof euroStake==="function")return euroStake(my,opp,g);
   const d=cupTier(opp)-cupTier(my), R=CUP_ROUNDS[g.round];
+  if(!R)return `A tie between equals.`;
   const lvl=n=>n===1?"a division":n+" divisions";
   if(R.k==="f")return "The final. The oldest trophy in the world.";
   if(R.k==="sf")return "A semi-final at Wembley. One more win and you're in the final.";
@@ -7429,6 +7583,1423 @@ LEAGUE.cardLine=(h,team)=>{ const c=h&&h.league&&h.league.cup; if(!c||!c.mine)re
   return c.mine==="Winners"?"FA CUP WINNERS":c.mine==="Runners-up"?"FA Cup finalists":null };
 /* a cup week is two turns: the league round, then the cup ties (Season.advance) */
 LEAGUE.splitCup=true;
+/* Round 145: the European competition, which until now existed only as a promise. The table has always painted
+   the Champions League places (97_views: `pos<=5?"ucl"`) and a club objective reads "A top-seven finish and a
+   European place", and then no European match was ever played.
+   Scoped by measurement first (tools/measure/foreign-club.js, tools/measure/soccer-calendar.js):
+   - A club is a name, a strength and a generated squad (`u.roster[n]=LEAGUE.offseason.newRoster(rng,e)`), because
+     15_real.js authors the twenty Premier League clubs only and says "the pyramid below the twenty stays
+     generated". So a continental club costs no authored data.
+   - A soccer season is 46 steps, the FA Cup already owns ten of them and the window shuts on step 28, leaving 28
+     free nights. A league phase of eight fits with room.
+   - A club outside the English pyramid breaks exactly three things: `cupTier()` throws on `DIVS[CONF[t]].tier`,
+     `LEAGUE.position()` quietly returns 0, and record, rank and roster read undefined. `tdClubs()` is already
+     right and excludes it, so no transfer is ever offered abroad. So these clubs get a roster and a record and
+     stay OUT of `NAMES`: the tables keep counting 164.
+   Every squad here is drawn from a SEPARATE rng stream, seeded from the career's own seed. That is deliberate:
+   drawing from the career's rng would shift every later draw and move the whole universe, and the rule is that
+   old careers never change. Engine-gated at 46 as well, since the extra matches will run `talent.advance`. */
+
+const EURO_V=46;
+const EURO_NAME="Europe";   // the competition's own name on its own tab
+/* the competition's short name for a fixture's title, falling back to the old word so nothing can blank it */
+const euroTitleFor=c=>{ const C=(typeof EURO2_COMPS!=="undefined")?EURO2_COMPS[c||"ucl"]:null; return (C&&C.short)||"Europe" };
+/* the competition the season in progress is in, for the surfaces that are about THIS season (the tab, its
+   heading, the champions box). A history line must NOT use this: it would label a past season with the
+   competition the club is in now, which is the whole reason a fixture carries its own ecomp. */
+const euroNameNow=()=>{ const E=(typeof SEA!=="undefined"&&SEA)?SEA.euro:null; return euroTitleFor(E&&E.comp) };
+/* "3rd", not "3th": no ordinal helper exists anywhere in the game, so this file carries its own. */
+const euroOrd=n=>(n%100>=11&&n%100<=13)?"th":(n%10===1?"st":n%10===2?"nd":n%10===3?"rd":"th");
+/* set only while a continental squad is being drawn; 21_natmix's mixAt honours it and nothing else reads it */
+let EURO_MIX=null;
+const euroOn=()=>(typeof ENGINE_V!=="number"||ENGINE_V>=EURO_V);
+
+/* 31 continental clubs, invented, each a name, the country whose names its squad leans on, and a strength on the
+   same scale as the English clubs (the Premier League's sit about 68). Only countries the game already has names
+   for appear here; Turkey, Belgium, Austria, Switzerland, Croatia, Ukraine and Poland have no name pool yet, so
+   no club is placed there rather than filling it with men from the wrong country. */
+/* The real 2026-27 Champions League league phase, minus the five English clubs, which the game supplies itself:
+   31 clubs, their own names (this game uses real club names and invents only players' names), their country, a
+   strength, and the UEFA coefficient that strength came from.
+   The strength scale is the game's own club Elo, NOT a player rating: Arsenal is 2176, the second tier runs 1300
+   to 1700 and the sixth 820 to 1180. The first cut of this file used 58 to 74, the player scale, which would
+   have made every continental club far weaker than an amateur side; the probe missed it because it only asked
+   whether men existed, not how good they were.
+   The mapping is fitted on the five clubs that appear in both the real field and the game (Liverpool 130.0/2064,
+   Man City 125.5/2176, Arsenal 119.0/2176, Aston Villa 83.0/1924, Man United 76.5/1952):
+     strength = 1626.9 + 4.040 * coefficient
+   It puts Bayern at 2223, just above Arsenal, and Sabah at 1651, about an English second-tier club. Coefficients
+   lag current form, so a champion lately returned to Europe reads low (Napoli 1881, Stuttgart 1738); that is the
+   price of a rule anyone can check rather than strengths I chose by feel. */
+const EURO_FIELD=[
+  ["Bayern Munich","GER",2223,147.5],
+  ["Real Madrid","ESP",2211,144.5],
+  ["Paris Saint-Germain","FRA",2160,132.0],
+  ["Inter Milan","ITA",2140,127.0],
+  ["Barcelona","ESP",2084,113.25],
+  ["Atletico Madrid","ESP",2050,104.75],
+  ["Borussia Dortmund","GER",2034,100.75],
+  ["Roma","ITA",2022,97.75],
+  ["Sporting CP","POR",1966,84.0],
+  ["Porto","POR",1953,80.75],
+  ["Club Brugge","BEL",1931,75.25],
+  ["Real Betis","ESP",1928,74.5],
+  ["PSV Eindhoven","NED",1915,71.25],
+  ["Feyenoord","NED",1914,71.0],
+  ["Lille","FRA",1905,68.75],
+  ["Bodo/Glimt","NOR",1885,64.0],
+  ["Napoli","ITA",1881,63.0],
+  ["RB Leipzig","GER",1873,61.0],
+  ["Villarreal","ESP",1865,59.0],
+  ["Fenerbahce","TUR",1860,57.75],
+  ["Shakhtar Donetsk","UKR",1854,56.25],
+  ["Galatasaray","TUR",1843,53.5],
+  ["Slavia Prague","CZE",1805,44.0],
+  ["Slovan Bratislava","SVK",1772,36.0],
+  ["VfB Stuttgart","GER",1738,27.5],
+  ["AEK Athens","GRE",1724,24.0],
+  ["LASK","AUT",1712,21.0],
+  ["Como","ITA",1708,19.989],
+  ["Lens","FRA",1694,16.699],
+  ["Viking","NOR",1660,8.247],
+  ["Sabah","AZE",1651,6.0]
+];
+const EURO_NAMES=EURO_FIELD.map(c=>c[0]);
+/* round 146 Build 2: there are three competitions now, so a continental club may come from any of the three
+   pools. These three answers are about a CLUB and not about a competition ("is this one of the clubs this
+   engine does not model", "how strong is it"), so they search all the pools; only the DRAW cares which
+   competition it is building. UEL_FIELD and UECL_FIELD live in 89_euro2.js, which loads after this file, so
+   they are read inside the body rather than at definition. */
+const euroPools=()=>{ const F=[EURO_FIELD];
+  if(typeof UEL_FIELD!=="undefined")F.push(UEL_FIELD);
+  if(typeof UECL_FIELD!=="undefined")F.push(UECL_FIELD);
+  return F };
+const euroFind=t=>{ for(const F of euroPools()){ const c=F.find(x=>x[0]===t); if(c)return c } return null };
+const euroIs=t=>!!euroFind(t);
+const euroStrength=t=>{ const c=euroFind(t); return c?c[2]:0 };
+const euroCoeff=t=>{ const c=euroFind(t); return c?c[3]:0 };
+/* which pool a competition draws from, and the English clubs it starts with in season one, where there is no
+   last season to read. The real 2026-27 entrants, written down for the same reason the UCL five are. */
+/* sorted strongest first, because the draw slices a pool to fit the competition's size: unsorted, the clubs
+   it drops are arbitrary rather than the weakest. Measured by tools/measure/euro3.js, which found UEL_FIELD
+   out of coefficient order (Eintracht Frankfurt, Atalanta, Wolfsburg). Sorted here rather than in the literal
+   so the order holds however the field is edited later. */
+const euroPoolFor=c=>{
+  const F=(c==="uel"&&typeof UEL_FIELD!=="undefined")?UEL_FIELD:(c==="uecl"&&typeof UECL_FIELD!=="undefined")?UECL_FIELD:EURO_FIELD;
+  return F.slice().sort((a,b)=>(b[3]||0)-(a[3]||0)) };
+const EURO_FIRST={ucl:["Arsenal","Aston Villa","Liverpool","Manchester City","Manchester United"],
+  uel:["Chelsea","Newcastle United"], uecl:["Tottenham Hotspur"]};
+/* round 146 Build 2: pool-wide, like the other club lookups. Read from EURO_FIELD alone a Europa or
+   Conference club showed a BLANK country beside its name in the table (88_euro.js:822), and euroMixFor got no
+   country, so 55% of its players' names fell back instead of being its own. */
+const euroNation=t=>{ const c=euroFind(t); return c?c[1]:null };
+
+/* A continental club's squad leans on its own country: about 55 of a hundred home-raised, the rest the spread a
+   big European squad really carries. The English tiers' own mixes (21_natmix) are the model for the shape; this
+   is one mix re-pointed per country rather than 31 authored lists. */
+const EURO_SPREAD=[["BRA",7],["ARG",5],["FRA",4],["ESP",3],["POR",3],["NED",3],["ITA",2],["GER",2],["DEN",2],
+  ["NOR",2],["SWE",2],["NGA",2],["SEN",2],["GHA",1],["USA",1],["SCO",1],["IRL",1],["CIV",1],["CMR",1]];
+function euroMixFor(nat){
+  const out=[[nat,55]];
+  EURO_SPREAD.forEach(([c,w])=>{ if(c!==nat)out.push([c,w]) });
+  return out;
+}
+
+/* Build the field into a career. Called once, where the English clubs are built, and only on engine 46 up. */
+/* round 146 Build 2: build ONE pool's squads into a career. The Champions League pool is built eagerly at
+   career creation, as Build 1 did, so a Champions League career is unchanged. The other two are built only
+   when a career actually enters them (euroRecomp), because a career is in at most one competition and building
+   all three eagerly would put some 1700 players nobody ever meets into every soccer save.
+   Without this a club in the new pools had NO roster, so scPlayer (soccer/75_screens.js:16) returned null and
+   the box score named its scorer "a forward". Its own RNG stream, so the career's own draws do not move. */
+function euroBuildPool(u,FIELD,seed){
+  if(!u||!u.roster||!(u.engV>=EURO_V)||!FIELD)return 0;
+  const rng=new RNG(((+seed||0)^0x5e75)>>>0);
+  let made=0;
+  FIELD.forEach(([n,nat,e])=>{
+    if(u.roster[n])return;
+    const keep=(typeof EURO_MIX!=="undefined")?EURO_MIX:null;
+    try{
+      EURO_MIX=euroMixFor(nat);
+      u.roster[n]=atEngine(u.engV,()=>LEAGUE.offseason.newRoster(rng,e));
+    } finally { EURO_MIX=keep }
+    u.program[n]=e; u.perceived[n]=e;
+    u.trueBase[n]=atEngine(u.engV,()=>rosterElo(u.roster[n]));
+    made++;
+  });
+  return made;
+}
+
+function euroBuild(u,seed){
+  /* the career's OWN engine, not the global ENGINE_V, which is not yet pointed at this career while it is being
+     built: gating on the global built nothing at all and the probe said 0 of 31. */
+  if(!u||!u.roster||!(u.engV>=EURO_V))return 0;
+  const rng=new RNG(((+seed||0)^0x5e75)>>>0);   // its own stream: the career's draws must not move
+  let made=0;
+  EURO_FIELD.forEach(([n,nat,e])=>{
+    if(u.roster[n])return;
+    const keep=(typeof EURO_MIX!=="undefined")?EURO_MIX:null;
+    try{
+      EURO_MIX=euroMixFor(nat);                  // 21_natmix's mixAt honours this while it is set
+      /* on the career's own engine, as the trueBase line below does: names by origin are gated on the global
+         ENGINE_V through natOn(), and that is still 1 while a universe is being made. Without this the squads
+         were built with the old generic lists, so a Spanish club read "Tariq Nakamura" and natOf knew no
+         country for any of its 24 men. */
+      u.roster[n]=atEngine(u.engV,()=>LEAGUE.offseason.newRoster(rng,e));
+    } finally { EURO_MIX=keep }
+    u.program[n]=e; u.perceived[n]=e;
+    u.trueBase[n]=atEngine(u.engV,()=>rosterElo(u.roster[n]));
+    made++;
+  });
+  return made;
+}
+
+
+/* ---- the league phase ----
+   Thirty-six clubs, which is what the field plus the five English places comes to, each playing eight of the
+   other thirty-five once: the modern format, and the reason the field is 31 and not 32.
+   Entry is the same expression that paints the table zone (97_views: `pos<=5?"ucl"`), read from last season.
+   Season one has no last season, so the five are taken by club strength and the game says so; whether a new
+   career should instead start outside Europe is Ian's call.
+   Nights go only on steps that are free: never a week the FA Cup already owns (a club in it plays twice that
+   week and SEA.half is a single boolean), and never the step the transfer window shuts, which has to stay whole
+   for the deadline day the sim now stops on. Measured: a 46-step season leaves 28 such steps. */
+const EURO_MATCHES=8;
+const EURO_SIZE=36;
+
+/* last season's top five, or the five strongest clubs in season one */
+/* Who England sends. Ian's rule: season one is whoever really starts in Europe this season, and after that it
+   is where you finished.
+   The first cut read `u.history`, a field that DOES NOT EXIST anywhere in this game: history is S.history, the
+   save's own book, and each entry holds only the coach's own club. So that branch could never fire and every
+   season would have handed Europe to the same five clubs forever. Caught by feeding the function a table and
+   watching it return the written-down five anyway.
+   There is no stored final table to recover either, so one has to be banked while the finished season is still
+   in SEA, which euroBank below does from LEAGUE.position. */
+function euroEnglish(u,sea,comp){
+  const pl=NAMES.filter(t=>DIVS[CONF[t]]&&DIVS[CONF[t]].tier===1);
+  const C=comp||"ucl";
+  /* round 146 Build 2: the Europa and Conference Leagues take their English clubs from the banked order, by
+     the rule in 89_euro2.js (top four the Champions League, fifth the Europa League, the cup winner too with
+     its place passing down, then the best club left to the Conference League). The Champions League keeps its
+     old path untouched, so a career that only ever sees it draws exactly what it drew before. */
+  if(C!=="ucl"){
+    const ord=(u&&u.euroOrder)||null;
+    if(Array.isArray(ord)&&typeof euro2Qualified==="function"){
+      const q=euro2Qualified(ord.filter(t=>pl.indexOf(t)>=0),(u&&u.euroCupWinner)||null);
+      const mine=Object.keys(q).filter(t=>q[t]===C);
+      if(mine.length)return mine }
+    const first=(EURO_FIRST[C]||[]).filter(t=>pl.indexOf(t)>=0);
+    if(first.length)return first;
+    return pl.slice().sort((a,b)=>(u.perceived[b]||0)-(u.perceived[a]||0)).slice(C==="uel"?5:6,C==="uel"?7:7) }
+  const q=(u&&u.euroQual)||null;
+  if(Array.isArray(q)){ const five=q.filter(t=>pl.indexOf(t)>=0).slice(0,5); if(five.length===5)return five }
+  /* season one has no last season: the real 2026-27 English five, written down rather than derived, because
+     Aston Villa is NOT one of the five strongest clubs in the game, which is what this used to return. */
+  const REAL_FIRST=["Arsenal","Aston Villa","Liverpool","Manchester City","Manchester United"];
+  const have=REAL_FIRST.filter(t=>pl.indexOf(t)>=0);
+  if(have.length===5)return have;
+  return pl.slice().sort((a,b)=>(u.perceived[b]||0)-(u.perceived[a]||0)).slice(0,5);
+}
+
+/* Banked at season end, while the finished season is still in SEA: LEAGUE.position reads SEA.table and SEA.rec,
+   so after the offseason runs the table is gone. Writes a key to U, which the golden `universe` field covers, so
+   it is gated on the career's own engine: an older career must not gain it. */
+function euroBank(u,sea){
+  /* round 145: bank for a career that is ADOPTING this engine, not only one already on it. The bank runs at
+     99_app.js:1631 and the career's engine is set at 1674, so a save made on 45 still read 45 here and banked
+     nothing; at its first 46 season euroEnglish then found no order and fell back to the written-down 2026 five,
+     in whatever year the save had reached. That broke Ian's rule (the real five in season one, where you
+     finished after that) for EVERY existing career, which is every tester's. Measured by tools/measure/
+     euro-migrate.js: a 2027 migrated career got Arsenal, Aston Villa, Liverpool, Man City, Man Utd while the
+     table said Arsenal, Man City, Man Utd, Tottenham.
+     The flip at 1674 is unconditional, so a career being committed on a 46 build IS becoming a 46 career and
+     banking for it is right. Old careers stay untouched because a 45 BUILD has ENGINE_NOW 45, so this adds
+     nothing there: engine-45 soccer fingerprints 29353b3ffff6bc3 before and after. */
+  const now=(typeof ENGINE_NOW!=="undefined")?ENGINE_NOW:0;
+  if(!u||!sea||!(u.engV>=EURO_V||now>=EURO_V))return 0;
+  const pl=NAMES.filter(t=>DIVS[CONF[t]]&&DIVS[CONF[t]].tier===1);
+  if(pl.length<5||typeof LEAGUE.position!=="function")return 0;
+  const ord=pl.slice().map(t=>[t,LEAGUE.position(t)||999]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  u.euroQual=ord.slice(0,5);
+  /* round 146 Build 2: the Europa and Conference Leagues need more of the table than the top five, and they
+     need the FA Cup winner, whose place passes down if they already qualified through the league. Banked
+     beside euroQual rather than instead of it, so a career that reads only euroQual is unaffected. */
+  u.euroOrder=ord.slice();          // the WHOLE top flight: a cup winner placed 9th or lower must still be found
+  u.euroCupWinner=(sea.cup&&sea.cup.winner)||null;
+  return u.euroQual.length;
+}
+
+/* The nights this season can use, in order: free of FA Cup weeks and of the day the transfer window shuts. */
+function euroNights(){
+  const cup=(typeof CUP_ROUNDS!=="undefined")?CUP_ROUNDS.map(r=>r.week):[];
+  const shut=(typeof tdLastOpen==="function")?tdLastOpen():-1;
+  const out=[];
+  for(let w=1;w<(LEAGUE.weeks||46);w++){ if(cup.indexOf(w)>=0||w===shut)continue; out.push(w) }
+  return out;
+}
+/* The real shape of the competition, on this game's own calendar (46 steps, Aug 15 to May 8, window shuts at
+   step 28 on Jan 26, FA Cup weeks at 7, 10, 13, 17, 21, 25, 29, 33, 38, 45):
+     the league phase runs to late January, as the real one ends on 27 January;
+     then play-off, last 16, quarter-finals and semi-finals over two legs each, and the final alone.
+   Thirteen free nights sit after the window shuts and the knockout needs nine of them, so it fits with slack. */
+const EURO_KO=[{k:"po",name:"play-off",legs:2},{k:"r16",name:"last 16",legs:2},
+  {k:"qf",name:"quarter-final",legs:2},{k:"sf",name:"semi-final",legs:2},{k:"f",name:"final",legs:1}];
+function euroPlan(){
+  const free=euroNights(), last=(LEAGUE.weeks||46)-1;
+  const shut=(typeof tdLastOpen==="function")?tdLastOpen():28;
+  const before=free.filter(w=>w>=4&&w<shut), after=free.filter(w=>w>shut&&w<last);
+  if(before.length<EURO_MATCHES||after.length<9)return null;
+  /* eight league nights spread across the autumn rather than bunched */
+  const league=[]; for(let i=0;i<EURO_MATCHES;i++)league.push(before[Math.floor(i*before.length/EURO_MATCHES)]);
+  /* the knockout takes the last nine free nights, the final last of all */
+  const ko=[], tail=after.slice(-9);
+  let at=0; EURO_KO.forEach(R=>{ const legs=[]; for(let j=0;j<R.legs;j++)legs.push(tail[at++]); ko.push({k:R.k,name:R.name,legs:legs}) });
+  return {league:league,ko:ko};
+}
+function euroDraw(u,sea,seed,comp){
+  if(!u||!(u.engV>=EURO_V))return null;
+  /* round 146 Build 2: the field is this competition's English clubs plus enough of its own pool to reach
+     EURO_SIZE. The Champions League takes five English clubs and all 31 of EURO_FIELD, which is the 36 it
+     always was; the Europa and Conference Leagues take one or two English clubs and the strongest 34 or 35
+     of their own pool, so the competition is the same size whoever qualified. */
+  const CMP=comp||"ucl";
+  const eng0=euroEnglish(u,sea,CMP), pool=euroPoolFor(CMP).map(c=>c[0]);
+  const clubs=eng0.concat(pool.filter(t=>eng0.indexOf(t)<0).slice(0,EURO_SIZE-eng0.length));
+  if(clubs.length!==EURO_SIZE)return null;
+  const rng=new RNG(euroSeed(u,(((+seed||0)*31)^0x3a70)>>>0));   // the career's own dice, not the year's
+  const plan=euroPlan(); if(!plan)return null; const nights=plan.league;
+  /* the order the clubs sit in the circle is the one thing the seed decides */
+  const C=clubs.slice();
+  for(let i=C.length-1;i>0;i--){ const j=rng.int(i+1); const x=C[i]; C[i]=C[j]; C[j]=x }
+  const n=C.length, fixed=n-1, games=[];
+  /* spread the eight nights across the whole of the season's free steps, not its opening weeks */
+  const used=nights.slice();   // euroPlan already chose the eight league nights, one per round
+  for(let r=0;r<EURO_MATCHES;r++){
+    const w=used[r];
+    for(let i=0;i<n/2;i++){
+      const a=i===0?C[fixed]:C[(r+i)%fixed];
+      const b=C[(fixed-i+r)%fixed];
+      if(a===b)continue;
+      const home=rng.int(2)===0;       // one flip, not two
+      games.push({week:w,home:home?a:b,away:home?b:a,euro:true,round:r});
+    }
+  }
+  return {clubs:clubs, games:games, nights:used};
+}
+
+/* natOf can only name a country that appears in LEAGUE.nat.mix, which 21_natmix builds from the ENGLISH tiers,
+   so the men of countries no English tier draws from came back with no country at all: Fenerbahce 15 of 24
+   unnamed, Shakhtar 13, Sabah 12, AEK Athens 12 (measured). Their names were right; the game could not say where
+   they were from, which on screen is a player with no flag.
+   The first attempt pushed these countries straight into LEAGUE.nat.mix and that BROKE THE ONE RULE: mix is also
+   natName's fallback when mixAt returns null, so English name generation changed and the engine-45 golden moved
+   `screens`, meaning careers already in progress would have had different players. Measured, not reasoned.
+   So this list is kept apart and read only when naming a man's country, never when drawing one. */
+LEAGUE.nat.also=(()=>{ const have={}, out=[];
+  (LEAGUE.nat.mix||[]).forEach(x=>have[x[0]]=1);
+  EURO_FIELD.forEach(([n,c])=>{ if(!have[c]){ out.push([c,1]); have[c]=1 } });
+  return out })();
+
+
+/* ---- Playing the league phase ------------------------------------------------------------------------------
+   Settled on Europe's OWN dice, outside the engine's _resolve. tools/measure/euro-spike.js priced the other
+   path: routing a European game through _resolve needs the 31 clubs that are deliberately not in NAMES to carry
+   talent.inj, talent.slope, hfa, staffAdj, confrec and rec, and once those are seeded the next throw moves
+   downstream into the people system. Every subsystem keyed on NAMES would need an entry, and each feeds screens,
+   stories and the ledger: the same invariant whose violation caused the styleTable bug.
+   The price of this choice, stated rather than hidden: a European night has a score and a table, but no
+   goalscorers and no injuries. It can be upgraded later for the user's own games alone.
+   The model is calibrated on this game's OWN football, measured over 3692 league games of a played season:
+   2.51 goals a game (home 1.37, away 1.14), 41% home wins, 31% draws, 29% away wins, commonest scores 1-1,
+   1-0, 0-0. At equal strength the two lines below reproduce that; Elo only tilts it. */
+const EURO_XG_H=1.37, EURO_XG_A=1.14, EURO_TILT=0.35, EURO_GMAX=8, EURO_TEMPO=0.33;
+/* Knuth, on the league's own RNG so a season is reproducible */
+function euroPois(rng,m){ const L=Math.exp(-Math.max(0.02,m)); let k=0,p=1;
+  while(p>L&&k<=EURO_GMAX){ p*=rng.f(); k++ } return Math.max(0,k-1) }
+function euroScore(rng,eH,eA,neutral){
+  /* NO hfa term here. The 1.37 / 1.14 split above IS this game's home advantage, measured from its own league
+     games, so adding LEAGUE.tuning.hfa on top counted it twice: the first cut gave home 1.78 goals a game
+     against the league's 1.37, 2.94 goals a game against 2.51, and 45% home wins. */
+  const d=(eH-eA)/400, m=Math.pow(10,d*EURO_TILT);
+  /* Normalised, so the TILT changes who scores and not how many goals the night produces. Tilting alone
+     inflates the total, because 1.37m + 1.14/m is least at m = 1 and rises either side of it, so a field as
+     spread as Europe's scored 1.59 at home against the league's 1.37 (measured over 720 ties). */
+  /* a neutral final gives neither side the home share: both start from the mean of the two */
+  const B=neutral?(EURO_XG_H+EURO_XG_A)/2:null;
+  let h=(neutral?B:EURO_XG_H)*m, a=(neutral?B:EURO_XG_A)/m;
+  const k=((neutral?B*2:EURO_XG_H+EURO_XG_A))/(h+a); h*=k; a*=k;
+  /* One tempo for the night, shared by both sides. Goals drawn independently are too rarely level: that gave
+     23% draws against the league's own 31%, and almost no 0-0, though 0-0 is the third commonest score in the
+     league's own games. A cagey match suppresses BOTH teams, which is what makes a draw, so the tempo moves
+     them together. Its mean is 1, so it does not change how many goals a season holds. */
+  /* 0.33 chosen by measurement over 720 ties: it puts goals a game at the league's 2.51 exactly and keeps all
+     four of the league's commonest scores. It leaves draws at 24% against the league's 31%, and a wider tempo
+     does not fix that honestly: 0.45 reached 26% but made 0-0 the commonest score at 14% against the league's
+     11% and pushed 1-1, the league's own commonest, out of the top four. The gap is the price of settling
+     matches outside the engine and is recorded in tools/measure/euro-play.js. */
+  const t=Math.max(0.15,Math.min(2.2,1+rng.gauss(0,EURO_TEMPO)));
+  return [euroPois(rng,h*t),euroPois(rng,a*t)];
+}
+/* a club's strength for a European tie: the season's own elo, which is where the league plays from */
+function euroElo(sea,t){ const e=sea&&sea.elo?sea.elo[t]:null; return (e==null)?(euroStrength(t)||1800):e }
+
+/* The eight nights, drawn once a season. sea.euro is season state only: no key of U is touched, so a career in
+   progress is unaffected and the golden `universe` field cannot see it. */
+/* The career's own European dice. Seeding these from the YEAR alone gave every career on earth the identical
+   European season: season one's field is fixed, so Arsenal on seed 1 and Wrexham on seed 777 watched the same
+   36 clubs play out the same 144 results. S.seasonSeed is derived from the career's own seed (99_app.js:1111)
+   and advanced each season (1680), and it is restored with the save, so it varies by career and by year while
+   still replaying identically on a reload. */
+function euroSeed(u,salt){
+  const c=(typeof S!=="undefined"&&S&&S.seasonSeed)?(S.seasonSeed>>>0):0;
+  return ((((u&&u.year)||2026)*7919)^(c*2654435761)^salt)>>>0;
+}
+/* round 146 Build 2: the competition the USER's club is in this season, or null for no European football.
+   A career is in at most one, which is why sea.euro stays a single record and only its identity changes. */
+function euroCompFor(u,sea){
+  const my=sea&&sea.userTeam;
+  if(!my)return "ucl";
+  const pl=NAMES.filter(t=>DIVS[CONF[t]]&&DIVS[CONF[t]].tier===1);
+  const ord=(u&&u.euroOrder)||null;
+  if(Array.isArray(ord)&&ord.length&&typeof euro2Qualified==="function"){
+    const q=euro2Qualified(ord.filter(t=>pl.indexOf(t)>=0),(u&&u.euroCupWinner)||null);
+    if(q[my]==="uel"||q[my]==="uecl")return q[my];
+    return "ucl" }
+  for(const C of ["uel","uecl"])if((EURO_FIRST[C]||[]).indexOf(my)>=0)return C;
+  return "ucl" }
+
+/* round 146 Build 2: the competition is drawn before the user's club is known, so this is where it is put
+   right. Called every week and does its work once: while the competition has no results, no seeding and no
+   knockout rounds in it, a career whose league place earned the Europa or Conference League has its field
+   redrawn in place. A competition that has been PLAYED is never redrawn, so a save mid-season is safe, and the
+   Champions League default means a club in nothing keeps exactly what Build 1 gave it. */
+function euroRecomp(u,sea){
+  const E=sea&&sea.euro; if(!E)return 0;
+  if(E.recomp)return 0;
+  if(!sea.userTeam)return 0;
+  if((E.res&&E.res.length)||E.seed||(E.ko&&Object.keys(E.ko).length))return 0;
+  const want=euroCompFor(u,sea);
+  if(!want||want===E.comp){ E.recomp=1; return 0 }
+  const draw=euroDraw(u,sea,(sea.year||2026),want);
+  if(!draw||!draw.games||!draw.games.length)return 0;
+  /* the squads FIRST: enrolment seats a club in the talent engine, but a NAMED man comes from u.roster, and
+     without one the box score says "a forward" instead of saying who scored. */
+  try{
+    euroBuildPool(u,euroPoolFor(want),(sea.year||2026));
+    /* and into the SEASON's own copy. sea.roster is a deep copy taken at construction (80_season.js:34), so a
+       squad written to u.roster mid-season never reaches scPlayer, which reads sea.roster. Measured before
+       this line: 24 men in u.roster for Eintracht Frankfurt, Bayer Leverkusen and Wolfsburg, nothing in
+       sea.roster, and the box score still said "a forward" for all 15 of their goals. The Champions League
+       path does not need this because euroBuild runs at career creation, before the season copies the roster. */
+    if(sea.roster&&u.roster)euroPoolFor(want).forEach(([n])=>{
+      if(u.roster[n]&&!sea.roster[n])sea.roster[n]=JSON.parse(JSON.stringify(u.roster[n])) });
+  }catch(e){}
+  E.comp=want; E.clubs=draw.clubs||null; E.english=euroEnglish(u,sea,want);
+  E.fix=draw.games; E.nights=draw.nights; E.done={}; E.ko={}; E.seed=null; E.champion=null;
+  E.recomp=1;
+  euroEnrol(sea);
+  return 1 }
+
+function euroStart(u,sea,seed){
+  if(!u||!(u.engV>=EURO_V)||!sea)return null;
+  /* round 146 Build 2: which competition is this career in? The banked order decides it, by 89_euro2.js's
+     rule; with no banked order (season one) the written-down entrants do, and a club in none of them gets no
+     European football, which is correct. */
+  /* The user's club is NOT known here: 80_season.js:58 sets sea.userTeam to null AFTER line 57 calls
+     LEAGUE.post.init, and the caller fills it in later. So this draws the Champions League, exactly as Build 1
+     did, and euroRecomp below redraws it for the Europa or Conference League on the first week, while the
+     competition still has no results in it. */
+  const comp=euroCompFor(u,sea);
+  const eng=euroEnglish(u,sea,comp), draw=euroDraw(u,sea,(+seed||0),comp);
+  if(!draw||!draw.games||!draw.games.length)return null;
+  sea.euro={ v:EURO_V, comp:comp, clubs:draw.clubs||null, rng:new RNG(euroSeed(u,0xe0a0)),
+    /* a stream of its own for the ties that are PLAYED, so a watched tie takes no numbers from the league's
+       dice and still replays the same way on a reload */
+    lrng:new RNG(euroSeed(u,0x117e)), english:eng,
+    fix:draw.games, nights:draw.nights, res:[], done:{},
+    plan:euroPlan(), ko:{}, seed:null, champion:null };
+  euroEnrol(sea);
+  /* euroOpen is NOT called here. 80_season.js:57 calls LEAGUE.post.init BEFORE line 58 sets userTeam, so the
+     user's club is unknown at this point: the same ordering that made euroBank run 43 lines before the career's
+     engine was set. The weekly hook opens the ties instead, where the club is known. */
+  return sea.euro;
+}
+
+/* ---- Round 146: the user's own European ties are PLAYED, not diced ----------------------------------------
+   Measured before any of this was written (tools/measure/euroreach.js): 0 of 144 ties carried live drives and
+   0 of 3855 week-container games involved a continental club, so a career could win Europe without watching a
+   minute of it. Against Ian's aim (full matches worth watching) that was the hole in the feature.
+   ONLY the user's own ties go live, at most 17 a season. Every other tie stays on Europe's dice. */
+
+/* The live engine reads talent.eff for BOTH clubs (80_season.js matchupElo), and eff is keyed by club, so a
+   continental club has to be known to Talent or it returns NaN and the match plays garbage without throwing.
+   The strength scale is NOT assumed: it is fitted here, per career, on the clubs that carry BOTH a league Elo
+   and a talent rating (the English ones). Measured on 20 top-tier clubs: league Elo mean 1787 sd 200, talent
+   mean 1735 sd 202, correlation 0.957, so the mapping is close to identity but it is still measured and not
+   hard-coded, because a career's own ratings move. */
+function euroFit(sea){
+  if(!sea||!sea.talent||!sea.elo)return null;
+  const w=Math.min(sea.step||0,(LEAGUE.weeks||38));
+  const xs=[],ys=[];
+  NAMES.forEach(t=>{ const e=sea.elo[t]; if(e==null)return;
+    let f; try{ f=sea.talent.eff(t,w) }catch(er){ return }
+    if(!isFinite(f))return; xs.push(e); ys.push(f) });
+  if(xs.length<8)return null;
+  const mean=a=>a.reduce((p,c)=>p+c,0)/a.length;
+  const mx=mean(xs), my=mean(ys);
+  let sxy=0,sxx=0;
+  for(let i=0;i<xs.length;i++){ sxy+=(xs[i]-mx)*(ys[i]-my); sxx+=(xs[i]-mx)*(xs[i]-mx) }
+  if(!(sxx>0))return null;
+  const b=sxy/sxx;
+  return {b:b, a:my-b*mx, n:xs.length};
+}
+/* Give a continental club a seat in the season's club-keyed stores.
+   Why this is needed: once the user's tie is a real fixture in a week container, EVERY reader of that week
+   reaches for the clubs in it. Season._resolve wanted sea.rec[loser], and LEAGUE.recText destructured
+   (sea.regRec||sea.rec)[club]. Each one threw on a club outside NAMES. Patching readers one at a time is the
+   wrong shape of fix, because the next reader is always one build away: this round has now hit the same fault
+   six times (attrRecentre26, styleTable, Talent.active, test/sc-pb, Season._resolve, LEAGUE.recText).
+   Why it is safe: the league table is built with NAMES.filter (80_season.js:383), and hfa, staffAdj, rec and
+   confrec are all seeded with NAMES.forEach (lines 55 to 61), so a seated club appears in no table, no
+   standings and no league count. A European tie is pushed cup-shaped, so countsInRecord never fires for it and
+   the seat stays 0-0: the club is reachable, not ranked. */
+function euroSeat(sea,t,elo){
+  const z=(m,v)=>{ if(m&&typeof m==="object"&&m[t]===undefined)m[t]=v };
+  z(sea.rec,[0,0]); z(sea.confrec,[0,0]); z(sea.regRec,[0,0]);
+  z(sea.drw,0); z(sea.staffAdj,0);
+  z(sea.hfa,(LEAGUE.tuning&&LEAGUE.tuning.hfa)||0);
+  z(sea.elo,elo);
+  /* the people and morale system keys by club too (core 93_morale.js:66): pplStep read P.run[club].n and threw.
+     Seeded at the league's own neutral values, so a continental club has a morale state and no history. */
+  const P=sea.ppl;
+  if(P){ const y=(m,v)=>{ if(m&&typeof m==="object"&&m[t]===undefined)m[t]=v };
+    y(P.fan,55); y(P.cap,null); y(P.chem,60); y(P.run,{n:0,won:null}); }
+}
+function euroEnrol(sea){
+  const E=sea&&sea.euro; if(!E||!sea.talent||typeof sea.talent.enrol!=="function")return 0;
+  const fit=euroFit(sea); if(!fit)return 0;
+  let n=0;
+  /* round 146 Build 2: THE COMPETITION'S OWN CLUBS. LEAGUE.euro.names is the Champions League pool alone, so
+     a Europa or Conference season seated none of its 35 clubs and the first game against one threw inside
+     Talent.eff (measured: Chelsea and Tottenham both died at step 4, in matchupElo by way of winProb). This is
+     the same fault as the empty European box score earlier this round, in a different place. */
+  const POOL=(E.clubs&&E.clubs.length)?E.clubs:((LEAGUE.euro&&LEAGUE.euro.names)||[]);
+  POOL.forEach(t=>{
+    if(NAMES.indexOf(t)>=0)return;                 /* a league club is already modelled */
+    const elo=euroElo(sea,t);
+    const base=fit.a+fit.b*elo;
+    if(!isFinite(base))return;
+    if(sea.talent.enrol(t,base))n++;
+    euroSeat(sea,t,elo);
+  });
+  E.enrolled=n; E.fit=[Math.round(fit.a),Math.round(1000*fit.b)/1000,fit.n];
+  return n;
+}
+/* Open the user's own ties as real fixtures, through the FA Cup's own door (87_cup.js cupDraw): a game pushed
+   onto sea.sched with a week is materialised into sea.weeks[w].games, and that is what makes a game watchable.
+   `euro` carries the fixture's index, so euroNight knows which tie the played game settles. */
+function euroOpen(sea,now){
+  const E=sea&&sea.euro; if(!E)return 0;
+  if(!sea.sched){ E.why='no sched'; return 0 }
+  const my=sea.userTeam; if(!my){ E.why='no userTeam'; return 0 }
+  E.why=null;
+  let n=0, late=0;
+  E.fix.forEach((f,i)=>{
+    if(f.home!==my&&f.away!==my)return;
+    if(f.open)return;
+    if(now!=null&&f.week<=now){ late++; return }   /* that night has already gone: it stays on the dice */
+    f.open=1;
+    /* cup:true, because a European tie has a cup tie's semantics and NOT a league game's: no league record,
+       no league points, knockout rules where they apply. Pushed with cup:false it was resolved as a league
+       game and Season._resolve threw on this.rec[lose][1]++, since a continental club has no league record.
+       That is the fifth time this round that a club outside NAMES reached a store keyed by NAMES.
+       `euro` carries the fixture index, and 87_cup.js's own harvest skips anything carrying it. */
+    /* ecomp: the competition stamped on the FIXTURE, so it says which one it belongs to on its own. Resolved
+       from the live season instead, a game from a past season would be labelled with this season's competition,
+       which is wrong exactly in the case this round creates: a club in the Conference League whose record still
+       holds last season's Champions League. */
+    sea.sched.push({week:f.week, home:f.home, away:f.away, euro:i, ecomp:E.comp||"ucl", cup:true, conf:false,
+      /* round 146 Build 2: the fixture's TITLE is what the game page prints after the date ("Sep 8 · Europe"),
+         and it was the word "Europe" whichever competition this is. Named from the competition now, so a
+         Europa night says Europa League. Seen on a phone shot, not reasoned about: that line is why this tool
+         exists. */
+      neutral:!!f.neutral, title:(f.title||euroTitleFor(E.comp))});
+    n++;
+  });
+  E.opened=(E.opened||0)+n; E.late=(E.late||0)+late;
+  return n;
+}
+/* settle one night, on Europe's own dice */
+function euroNight(sea,w){
+  const E=sea&&sea.euro; if(!E||E.done[w])return 0;
+  const games=E.fix.filter(f=>f.week===w); if(!games.length)return 0;   // euroDraw calls it `week`, not `night`
+  const wk=(sea.weeks&&sea.weeks[w]&&sea.weeks[w].games)||[];
+  games.forEach(f=>{
+    /* The dice are drawn for EVERY tie, the user's included, and then discarded where the tie was played.
+       Drawing in the same order for the same fixtures is what keeps the other 143 ties bit-identical: skipping
+       the draw would shift E.rng for every tie after it. */
+    const [hp,ap]=euroScore(E.rng,euroElo(sea,f.home),euroElo(sea,f.away));
+    let sh=hp, sa=ap, live=0;
+    if(f.open){
+      const g=wk.find(x=>x&&x.euro===E.fix.indexOf(f)&&x.hp!=null&&x.ap!=null);
+      if(g){ sh=g.hp; sa=g.ap; live=1 }
+    }
+    E.res.push({night:w,home:f.home,away:f.away,hp:sh,ap:sa,live:live,
+      winner:sh>sa?f.home:(sa>sh?f.away:null), d:sh===sa});
+  });
+  E.done[w]=1;
+  /* once the eight league nights are done, the finishing order is frozen: every knockout pairing reads it */
+  if(E.res.length>=E.fix.length&&!E.seed)E.seed=euroTable(sea).map(r=>r.team);
+  return games.length;
+}
+
+/* ---- The knockout ------------------------------------------------------------------------------------------
+   Pairings come from the league table and use NO dice at all: the play-off is 9 v 24 down to 16 v 17, and every
+   round after it pairs the survivors by their league-phase rank. That is one less thing for a reload to have to
+   replay, and it makes the table mean something.
+   Two legs, settled on aggregate. The higher-ranked club is at home in the SECOND leg, which is the advantage
+   the real competition gives it. Level on aggregate goes to penalties: one roll on Europe's own dice weighted
+   by Elo, stored so the screen can say so rather than inventing a winner silently. */
+function euroPairs(E,k,prev){
+  const ord=E.seed||[];                                  // the league phase's finishing order
+  const rank=t=>{ const i=ord.indexOf(t); return i<0?999:i };
+  if(k==="po"){ const p=[]; for(let i=0;i<8;i++)p.push([ord[8+i],ord[23-i]]); return p }
+  const live=(prev||[]).slice().sort((a,b)=>rank(a)-rank(b));
+  if(k==="r16"){ const top=ord.slice(0,8), p=[];
+    for(let i=0;i<8;i++)p.push([top[i],live[live.length-1-i]]); return p }
+  const p=[]; for(let i=0;i<live.length/2;i++)p.push([live[i],live[live.length-1-i]]);
+  return p;
+}
+/* penalties: the better side is likelier, never certain */
+function euroPens(rng,eA,eB){
+  const x=1/(1+Math.pow(10,-(eA-eB)/800));               // half the Elo weight of a match: a shoot-out is a coin with a thumb on it
+  return rng.f()<x?0:1;
+}
+function euroKoNight(sea,w){
+  const E=sea&&sea.euro; if(!E)return 0;
+  /* Lazily, so a career saved before this file carried a plan still gets one. The first cut of the knockout
+     played ZERO ties because the edit that stored the plan never landed, and the hook's own try/catch hid it; I
+     wrote at the time that euroPlan had been read too early and captured a null, which nothing measured and
+     which euroDraw's own successful call in the same construction contradicts. euroPlan uses no dice, so
+     computing it later cannot change a career. */
+  if(!E.plan)E.plan=euroPlan();
+  if(!E.plan)return 0;
+  if(E.done[w])return 0;                 // as euroNight does: a second call would re-seed the round and burn dice
+  const R=E.plan.ko.find(r=>r.legs.indexOf(w)>=0); if(!R)return 0;
+  const leg=R.legs.indexOf(w);
+  E.ko=E.ko||{};
+  /* first leg of a round: seed it from the table, or from who survived the round before */
+  if(leg===0&&!E.ko[R.k]){
+    const i=EURO_KO.findIndex(r=>r.k===R.k);
+    const prevK=i>0?EURO_KO[i-1].k:null;
+    let prev=null;
+    if(R.k==="r16")prev=(E.ko["po"]||{winners:[]}).winners;
+    else if(prevK)prev=(E.ko[prevK]||{winners:[]}).winners;
+    E.ko[R.k]={name:R.name,ties:euroPairs(E,R.k,prev).map(([a,b])=>({a:a,b:b,legs:[],agg:[0,0],winner:null,pens:null})),winners:[]};
+  }
+  const K=E.ko[R.k]; if(!K)return 0;
+  const neutral=(R.k==="f");
+  K.ties.forEach(t=>{
+    if(!t.a||!t.b)return;
+    /* the higher-ranked side is at home in the second leg */
+    const homeIsA=(R.legs.length===2)?(leg===1):true;
+    const H=homeIsA?t.a:t.b, A=homeIsA?t.b:t.a;
+    /* the dice are drawn for EVERY tie, the user's included, and then discarded where the tie was played, so
+       every other tie in the round keeps the numbers it had */
+    const [hp,ap]=euroScore(E.rng,euroElo(sea,H),euroElo(sea,A),neutral);
+    let sh=hp, sa=ap, live=0;
+    const key="ko:"+R.k+":"+K.ties.indexOf(t)+":"+leg;
+    const pg=((sea.weeks&&sea.weeks[w]&&sea.weeks[w].games)||[]).find(x=>x&&x.euro===key&&x.hp!=null);
+    if(pg){ sh=pg.hp; sa=pg.ap; live=1 }
+    t.legs.push({night:w,home:H,away:A,hp:sh,ap:sa,live:live,
+      win:(pg&&pg.winner)||null, pens:!!(pg&&pg.pens)});
+    if(homeIsA){ t.agg[0]+=sh; t.agg[1]+=sa } else { t.agg[0]+=sa; t.agg[1]+=sh }
+  });
+  /* the round is decided once its last leg is played */
+  if(leg===R.legs.length-1){
+    K.winners=K.ties.map(t=>{
+      if(!t.a)return t.b; if(!t.b)return t.a;
+      if(t.agg[0]!==t.agg[1]){ t.winner=t.agg[0]>t.agg[1]?t.a:t.b; return t.winner }
+      /* level on aggregate. If the deciding leg was the user's own and the engine settled it there (the final
+         plays extra time and penalties), take THAT result: rolling again could crown the other side and
+         contradict the match the player just watched. */
+      const dec=t.legs[t.legs.length-1];
+      if(dec&&dec.live&&dec.win&&(dec.win===t.a||dec.win===t.b)){
+        if(dec.pens)t.pens=dec.win; t.winner=dec.win; return t.winner }
+      const pick=euroPens(E.rng,euroElo(sea,t.a),euroElo(sea,t.b));
+      t.pens=pick===0?t.a:t.b; t.winner=t.pens; return t.winner;
+    }).filter(Boolean);
+    if(R.k==="f")E.champion=K.winners[0]||null;
+  }
+  E.done[w]=1; return K.ties.length;
+}
+
+/* Europe's own tag and rule on the stake row, so a European night does not read "FA CUP". Returning null
+   leaves the FA Cup's own values alone, which is every other cup-shaped game. */
+/* round 146 Build 2: the words come from the fixture's own competition where it carries one, and from the
+   season in progress otherwise (a fixture written before this round has no stamp). "EUROPE" is kept as the last
+   fallback so a missing table cannot blank a badge. */
+const euroCompInfo=g=>{
+  const c=(g&&g.ecomp)||((typeof SEA!=="undefined"&&SEA&&SEA.euro)?SEA.euro.comp:null)||"ucl";
+  return (typeof EURO2_COMPS!=="undefined"&&EURO2_COMPS[c])||null };
+LEAGUE.cup.tagFor=function(g){ if(!g||g.euro===undefined)return null; const C=euroCompInfo(g); return C?C.tag:"EUROPE" };
+/* On a European night the draw button opens Europe's own tab (round 145's extraTab, key "euro"), not the FA Cup draw. */
+LEAGUE.cup.viewTabFor=function(g){ return (g&&g.euro!==undefined)?"stand:euro":null };
+/* "in the Europe" is not English: the result card says "in Europe" for a European tie. */
+LEAGUE.cup.inPhrase=function(g){ if(!g||g.euro===undefined)return null; const C=euroCompInfo(g); return C?("in "+C.name):"in Europe" };
+/* Which European games the match engine may settle itself. The league phase is a table and a first leg
+   settles nothing, so both may end level: the tie is decided on aggregate by euroKoNight, which is how the
+   competition really works. The final is one match, so it keeps extra time and penalties and is decided on
+   the pitch. Returning null leaves the FA Cup and every postseason game on the old rule. */
+LEAGUE.cup.knockFor=function(g){
+  if(!g||g.euro===undefined)return null;
+  if(typeof g.euro!=="string")return false;          // league phase: a draw stands
+  return g.euro.indexOf("ko:f:")===0;                 // the final only
+};
+LEAGUE.cup.viewLabelFor=function(g){ if(!g||g.euro===undefined)return null; const C=euroCompInfo(g); return C?("See the "+C.short+" table"):"See the European table" };
+/* A continental club's country, for the line under its name on a next-game card: it has no English league
+   record and no division. Returning null leaves league clubs to the normal record-and-division line. */
+LEAGUE.conf.labelFor=function(t){
+  if(typeof CONF!=="undefined"&&CONF[t]!==undefined)return null;
+  const row=EURO_FIELD.filter(r=>r&&r[0]===t)[0]; if(!row)return null;
+  return (typeof NAT_NAME!=="undefined"&&NAT_NAME[row[1]])||EURO_NAT[row[1]]||row[1];
+};
+/* Three of Europe's fifteen countries are not in core's NAT_NAME, so four clubs showed a bare code to the
+   player (Fenerbahce and Galatasaray TUR, Shakhtar Donetsk UKR, Sabah AZE). Named here and not in NAT_NAME
+   on purpose: that map also names players' nationalities in all seven games, so adding to it would move
+   screens in sports this build is not touching. */
+const EURO_NAT={TUR:"Turkey",UKR:"Ukraine",AZE:"Azerbaijan"};
+LEAGUE.cup.ruleFor=function(g){
+  if(!g||g.euro===undefined)return null;
+  if(typeof g.euro==="string"&&g.euro.indexOf("ko:")===0){
+    const R=g.euro.split(":")[1];
+    /* the stake line already says one match at a neutral ground, so the rule adds only the rest */
+    if(R==="f")return "Level after ninety: extra time, then penalties.";
+    /* the stake line already says it is half a tie, so the rule gives only the rule */
+    /* what actually happens: a level aggregate is settled by penalties. The match engine cannot be told the
+       aggregate mid-match, so the second leg is not given extra time; saying so would promise what the game
+       does not do. */
+    return "Level on aggregate after the second leg: penalties.";
+  }
+  return "Eight nights, one table. The top eight go straight through.";
+};
+
+/* What is at stake on a European night, in words and never in numbers (Ian's rule: describe effects, don't
+   show the engine). Reached because a European tie is pushed cup-shaped and so arrives at LEAGUE.cup.stake.
+   A second leg reads the aggregate the player already knows from the first, which is theirs, not the engine's. */
+function euroStake(my,opp,g){
+  const E=(typeof SEA!=="undefined"&&SEA)?SEA.euro:null;
+  const key=g&&g.euro;
+  if(typeof key==="string"&&key.indexOf("ko:")===0&&E&&E.ko){
+    const bit=key.split(":"), R=bit[1], ti=+bit[2], leg=+bit[3];
+    const K=E.ko[R], tie=K&&K.ties&&K.ties[ti];
+    const name=(K&&K.name)||"knockout round";   /* the article is added at each use */
+    if(R==="f")return `The final. One match, a neutral ground, and the cup goes home with somebody tonight.`;
+    if(leg===0)return `First leg of the ${esc(name)} against ${esc(opp)}. Half a tie: nothing is settled tonight.`;
+    if(tie&&tie.agg){
+      const mineFirst=(tie.a===my);
+      const us=mineFirst?tie.agg[0]:tie.agg[1], them=mineFirst?tie.agg[1]:tie.agg[0];
+      if(us>them)return `Second leg of the ${esc(name)}. You lead ${us}-${them} on aggregate. See it out.`;
+      if(us<them)return `Second leg of the ${esc(name)}. You trail ${us}-${them} on aggregate. It has to come tonight.`;
+      return `Second leg of the ${esc(name)}, level at ${us}-${them}. Whoever blinks goes out.`;
+    }
+    return `Second leg of the ${esc(name)} against ${esc(opp)}.`;
+  }
+  return `A European night against ${esc(opp)}. The league phase decides who survives the winter.`;
+}
+
+/* Seed a knockout round BEFORE its first leg is played, and open the user's own legs as real fixtures.
+   Why it is safe: "Pairings come from the league table and use NO dice at all" (see EURO_KO above), so seeding
+   a round early consumes no randomness and cannot move a single result. It has to be early because
+   euroKoNight seeds lazily at the first leg, which runs AFTER that week was played, and a tie can only be
+   watched if it was a fixture before the week.
+   The final is a single leg at a NEUTRAL venue, which is carried onto the fixture. */
+function euroKoOpen(sea,w){
+  const E=sea&&sea.euro; if(!E||!sea.sched)return 0;
+  const my=sea.userTeam; if(!my)return 0;
+  if(!E.plan)E.plan=euroPlan();
+  if(!E.plan||!E.plan.ko)return 0;
+  if(!E.seed)return 0;                        /* the league phase has not finished, so nothing is seeded yet */
+  let n=0;
+  E.plan.ko.forEach(R=>{
+    if(R.legs[0]<=w)return;                   /* that round has started: too late to open it */
+    if(!E.ko[R.k]){
+      const i=EURO_KO.findIndex(r=>r.k===R.k);
+      const prevK=i>0?EURO_KO[i-1].k:null;
+      let prev=null;
+      if(R.k==="r16")prev=(E.ko["po"]||{winners:[]}).winners;
+      else if(prevK)prev=(E.ko[prevK]||{winners:[]}).winners;
+      if(prevK&&(!prev||!prev.length))return; /* the round before is not decided yet */
+      E.ko[R.k]={name:R.name,ties:euroPairs(E,R.k,prev).map(([a,b])=>({a:a,b:b,legs:[],agg:[0,0],winner:null,pens:null})),winners:[]};
+    }
+    const K=E.ko[R.k], neutral=(R.k==="f");
+    K.ties.forEach((t,ti)=>{
+      if(t.a!==my&&t.b!==my)return;
+      R.legs.forEach((lw,leg)=>{
+        if(lw<=w)return;
+        const homeIsA=(R.legs.length===2)?(leg===1):true;
+        const H=homeIsA?t.a:t.b, A=homeIsA?t.b:t.a;
+        if(!H||!A)return;
+        const key="ko:"+R.k+":"+ti+":"+leg;
+        if(sea.sched.some(g=>g.euro===key))return;
+        sea.sched.push({week:lw, home:H, away:A, euro:key, ecomp:E.comp||"ucl", cup:true, conf:false,
+          neutral:neutral, title:(R.name||euroTitleFor(E.comp))});
+        n++;
+      });
+    });
+  });
+  E.koOpened=(E.koOpened||0)+n;
+  return n;
+}
+
+/* the league phase table: three for a win, one for a draw, goal difference, then goals scored */
+function euroTable(sea){
+  const E=sea&&sea.euro; if(!E)return [];
+  const T={}; const put=t=>T[t]||(T[t]={team:t,pl:0,w:0,d:0,l:0,gf:0,ga:0,pts:0});
+  (E.english||[]).forEach(t=>put(t)); EURO_FIELD.forEach(([n])=>put(n));
+  E.res.forEach(r=>{ const h=put(r.home), a=put(r.away);
+    h.pl++; a.pl++; h.gf+=r.hp; h.ga+=r.ap; a.gf+=r.ap; a.ga+=r.hp;
+    if(r.d){ h.d++; a.d++; h.pts++; a.pts++ }
+    else if(r.hp>r.ap){ h.w++; a.l++; h.pts+=3 }
+    else { a.w++; h.l++; a.pts+=3 }
+  });
+  return Object.keys(T).map(k=>T[k]).sort((x,y)=>y.pts-x.pts||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf||x.team.localeCompare(y.team));
+}
+
+/* Chained, never replaced: 87_cup.js owns LEAGUE.post.init and LEAGUE.afterWeek, and this file loads after it. */
+const _euroInit=LEAGUE.post.init;
+LEAGUE.post.init=function(sea){ _euroInit.call(this,sea);
+  try{ euroStart(U,sea,(sea.year||2026)) }catch(e){} };
+const _euroAfter=LEAGUE.afterWeek;
+LEAGUE.afterWeek=function(sea,w){ if(_euroAfter)_euroAfter.call(this,sea,w);
+  /* Open the user's own ties for nights STILL AHEAD, every week, so a tie is a real fixture before its week is
+     materialised. A night already behind us cannot be opened and stays on the dice.
+     The catches here COUNT what they swallow (sea.euro.err). Empty catches in this file are how a crash in
+     scEventTextIn rendered a booking as "" for a whole round without anyone seeing it. */
+  /* enrolment repeats every week ON PURPOSE: it is idempotent (Talent.enrol refuses a club it knows, and a seat
+     is only written where none exists), and the season's stores are not all built when post.init runs, so the
+     weekly call is what guarantees a seat in each of them whatever the construction order. */
+  /* BEFORE enrolment and before any tie is opened: the field may still change this week. */
+  try{ euroRecomp(U,sea) }catch(e){ if(sea&&sea.euro)sea.euro.err=(sea.euro.err||0)+1 }
+  try{ euroEnrol(sea) }catch(e){ if(sea&&sea.euro)sea.euro.err=(sea.euro.err||0)+1 }
+  try{ euroOpen(sea,w) }catch(e){ if(sea&&sea.euro)sea.euro.err=(sea.euro.err||0)+1 }
+  try{ euroNight(sea,w)||euroKoNight(sea,w) }catch(e){ if(sea&&sea.euro)sea.euro.err=(sea.euro.err||0)+1 }
+  /* AFTER the night, not before it. euroNight is what freezes the league-phase table into E.seed, and
+     euroKoOpen needs that seeding to know the pairings. Called first it saw no seeding on the week the league
+     phase ended, and by the next week the play-off's first leg was already behind us: the user played 2 of
+     their 4 knockout legs and the other 2 were diced. */
+  try{ euroKoOpen(sea,w) }catch(e){ if(sea&&sea.euro)sea.euro.err=(sea.euro.err||0)+1 } };
+
+
+
+/* ---- The trophy, the history and the card ------------------------------------------------------------------
+   All three CHAIN 87_cup.js rather than replacing it: the FA Cup still celebrates, still writes its history and
+   still draws its card line. This file loads after it, so the originals are captured and called. */
+/* how far a club went, for the card and the history book */
+function euroFate(sea,t){
+  const E=sea&&sea.euro; if(!E)return null;
+  if(E.champion===t)return "Winners";
+  const F=(E.ko.f&&E.ko.f.ties||[])[0];
+  if(F&&(F.a===t||F.b===t))return "Runners-up";
+  for(let i=EURO_KO.length-2;i>=0;i--){ const K=E.ko[EURO_KO[i].k];
+    if(K&&(K.ties||[]).some(x=>x.a===t||x.b===t))
+      return (K.winners||[]).indexOf(t)>=0?null:"Out in the "+EURO_KO[i].name;
+  }
+  /* in the league phase but not in the knockout at all */
+  /* round 146 Build 2: the competition's OWN 36, not the Champions League pool. Read from EURO_NAMES this
+     would seat the wrong clubs in a Europa or Conference season, which is the empty box score again. */
+  const T=(E.clubs&&E.clubs.length)?E.clubs.slice():(E.english||[]).concat(EURO_NAMES);
+  return T.indexOf(t)>=0?"Out in the league phase":null;
+}
+const _euroTrophy=LEAGUE.trophyNow;
+LEAGUE.trophyNow=function(sea,t){
+  /* The FA Cup FIRST, which is the opposite of the obvious order and the only one that works. 97_feel.js keys
+     each celebration on `SEA.year+":"+tn.key+":"+team` and trophyNow returns ONE trophy, so whichever this
+     returns is the only one that can ever fire. Europe's final is step 44 and the FA Cup's is 45: with Europe
+     checked first, a club winning BOTH celebrated Europe at 44 and then at 45 got {key:"euro"} again, already
+     marked celebrated, so the FA Cup win passed in silence. Checking the cup first lets each fire once on its
+     own night, because by step 44 cup.winner is not yet set. */
+  const cup=_euroTrophy?_euroTrophy(sea,t):null;
+  if(cup)return cup;
+  if(sea&&sea.euro&&sea.euro.champion===t)return {key:"euro",line:euroTitleFor(sea.euro.comp)+" champions"};
+  return null;
+};
+const _euroCard=LEAGUE.cardLine;
+LEAGUE.cardLine=function(h,team){
+  const e=h&&h.league&&h.league.euro;
+  /* a European win outranks an FA Cup line on the card; anything less leaves the cup's own line alone */
+  /* the entry's OWN competition, not the one the club is in now; an entry written before this round has none
+     and falls back to the old word. */
+  const en=euroTitleFor(e&&e.comp);
+  if(e&&e.mine==="Winners")return (en+" CHAMPIONS").toUpperCase();
+  if(e&&e.mine==="Runners-up"&&!(h.league.cup&&h.league.cup.mine==="Winners"))return en+" finalists";
+  return _euroCard?_euroCard(h,team):null;
+};
+
+/* ---- The surface -------------------------------------------------------------------------------------------
+   A tab of its own on the Table screen, behind LEAGUE.ui.extraTab so core carries no soccer-specific code, and
+   so this touches nothing in nextUpHTML, which the rivalries work owns.
+   Continental clubs are rendered as PLAIN TEXT, never through TL(): that makes a team link, and a link to a club
+   with no team page would be a dead end. Their dot takes a neutral colour for the same reason, since teamColor
+   reads a map keyed on NAMES. */
+/* The real format: top eight go straight through, nine to twenty-four play off, the rest are out.
+   These must be the stylesheet's OWN zone names. The first cut invented `zone-q` and `zone-p`, which no CSS
+   matches, so the places were invisible on screen while every check passed: `screens` hashes markup and cannot
+   see CSS. The stylesheet has exactly `zone-po` and `zone-down` (src/_head.html:912). */
+function euroZone(i){ return i<8?"po":(i<24?"":"down") }
+function euroRow(r,i,mine){
+  const own=NAMES.indexOf(r.team)>=0;
+  const nm=own?TL(r.team):esc(r.team);
+  const col=own?teamColor(r.team):"var(--line,#444)";
+  const gd=r.gf-r.ga, z=euroZone(i);   // "po" through, "down" out, nothing for the play-off places between
+  return `<div class="srow${mine?" mine":""}${z?" zone-"+z:""}">`
+    +`<span class="spos${i<8?" qual":""}">${i+1}</span>`
+    +`<span class="dot" style="background:${col}"></span>`
+    +`<span class="steam">${nm}${own?"":` <span class="sconf">${esc(euroNation(r.team)||"")}</span>`}</span>`
+    +`<span class="sall">${r.w}-${r.d}-${r.l}</span>`
+    +`<span class="sx">${r.gf}:${r.ga}</span>`
+    +`<span class="sx">${gd>0?"+":""}${gd}</span>`
+    +`<span class="sx"><b>${r.pts}</b></span></div>`;
+}
+function euroView(){
+  const E=SEA&&SEA.euro;
+  if(!E)return `<div class="cbox"><div class="chead">Europe</div><div class="note">No European football this season.</div></div>`;
+  const T=euroTable(SEA), my=S.myTeam, mine=T.findIndex(r=>r.team===my);
+  const played=E.res.length, left=E.fix.length-played;
+  const koPlayed=Object.keys(E.ko||{}).length;
+  let h=`<div class="dateline"><h2>${esc(euroNameNow())}</h2><span>${E.champion?"won by "+esc(E.champion)
+    :koPlayed?"the knockout":played+" of "+E.fix.length+" played"}</span></div>`;
+  /* where the user's own club stands, said in words, since that is the question they open this tab to ask */
+  if(mine>=0){ const r=T[mine], need=euroZone(mine);
+    h+=`<div class="note">${TL(my)} are ${mine+1}${euroOrd(mine+1)} on ${r.pts} point${r.pts===1?"":"s"}`
+      +(r.pl?` from ${r.pl} game${r.pl===1?"":"s"}`:"")
+      +(left?`, ${need==="po"?"inside the eight that go straight through":need===""?"in the play-off places":"outside the places"}.`:`.`)
+      +`</div>`;
+  } else if(E.english&&E.english.length){
+    h+=`<div class="note">England sent ${E.english.map(t=>TL(t)).join(", ")}. You are not in it this season.</div>`;
+  }
+  /* the knockout, above the table once it has started: the champion is the thing a player wants first */
+  if(E.champion){
+    const F=(E.ko.f&&E.ko.f.ties||[])[0], L=F?F.legs[0]:null, other=F?(F.winner===F.a?F.b:F.a):null;
+    /* the WINNER's goals first, whichever end they played: printing hp-ap flatly read "Inter beat Bayern 0-1" */
+    const cw=L?(L.home===E.champion?L.hp:L.ap):0, cl=L?(L.home===E.champion?L.ap:L.hp):0;
+    h+=`<div class="cbox"><div class="chead">${esc(euroNameNow())} champions</div>`
+      +`<div class="srow mine"><span class="steam"><b>${NAMES.indexOf(E.champion)>=0?TL(E.champion):esc(E.champion)}</b>`
+      +(L?` beat ${NAMES.indexOf(other)>=0?TL(other):esc(other)} ${cw}-${cl}`
+          +(F.pens?" on penalties":"")+" in the final":"")+`</span></div></div>`;
+  }
+  if(E.ko&&Object.keys(E.ko).length){
+    h+=`<div class="cbox"><div class="chead">The knockout</div>`;
+    EURO_KO.forEach(R=>{ const K=E.ko[R.k]; if(!K||!K.ties.length)return;
+      h+=`<div class="srow shead"><span class="steam">${esc(R.name[0].toUpperCase()+R.name.slice(1))}</span></div>`;
+      K.ties.forEach(t=>{ const own=t.a===my||t.b===my;
+        const nm=x=>NAMES.indexOf(x)>=0?TL(x):esc(x||"");
+        /* in the LABEL's order, a then b, not the ground's: the first leg is at b's ground, so printing it
+           home-away under an "a v b" label read "A v B 0-2, 1-0" beside an aggregate of 3-0. */
+        const legs=t.legs.map(l=>(l.home===t.a?l.hp+"-"+l.ap:l.ap+"-"+l.hp)).join(", ");
+        const done=t.winner?`<b>${esc(t.winner)}</b> through${t.pens?" on penalties":""}`:(t.legs.length?"level":"to play");
+        h+=`<div class="srow${own?" mine":""}"><span class="steam">${nm(t.a)} v ${nm(t.b)}`
+          +(legs?` <span class="sconf">${legs}</span>`:"")+`</span>`
+          +`<span class="sall">${t.legs.length===2?t.agg[0]+"-"+t.agg[1]:""}</span>`
+          +`<span class="sx">${done}</span></div>`;
+      });
+    });
+    h+=`</div>`;
+  }
+  h+=`<div class="cbox"><div class="chead">The league phase</div>`
+    +`<div class="srow shead"><span class="spos">#</span><span class="dot" style="opacity:0"></span>`
+    +`<span class="steam">Club</span><span class="sall">W-D-L</span><span class="sx">Goals</span>`
+    +`<span class="sx">GD</span><span class="sx">Pts</span></div>`;
+  T.forEach((r,i)=>{ h+=euroRow(r,i,r.team===my) });
+  h+=`</div>`;
+  /* the latest night's results, which is the other thing they came for */
+  const nights=Object.keys(E.done).map(Number).sort((a,b)=>a-b);
+  const last=nights.length?nights[nights.length-1]:null;
+  if(last!=null){
+    const rs=E.res.filter(r=>r.night===last);
+    h+=`<div class="cbox"><div class="chead">Matchday ${nights.length}${(LEAGUE.dates||[])[last]?", "+esc(LEAGUE.dates[last]):""}</div>`;
+    rs.forEach(r=>{ const own=r.home===my||r.away===my;
+      h+=`<div class="srow${own?" mine":""}"><span class="steam">`
+        +`${NAMES.indexOf(r.home)>=0?TL(r.home):esc(r.home)} <b>${r.hp}-${r.ap}</b> `
+        +`${NAMES.indexOf(r.away)>=0?TL(r.away):esc(r.away)}</span></div>`;
+    });
+    h+=`</div>`;
+  }
+  return h;
+}
+
+/* soccer-only, and a hook of its own rather than widening LEAGUE.cup: core reads LEAGUE.cup as a single thing
+   (pro basketball reads it too, and `LEAGUE.cup.rounds[g.round+1]` would print FA Cup round names over a
+   European result). */
+LEAGUE.euro={ v:EURO_V, on:euroOn, field:EURO_FIELD, names:EURO_NAMES, is:euroIs,
+  nation:euroNation, strength:euroStrength, build:euroBuild,
+  matches:EURO_MATCHES, size:EURO_SIZE, english:euroEnglish, bank:euroBank, start:euroStart, night:euroNight, table:euroTable, score:euroScore, plan:euroPlan, ko:EURO_KO, koNight:euroKoNight, pairs:euroPairs, view:euroView, zone:euroZone, nights:euroNights, draw:euroDraw };
+/* Build 2: the clubs of the Europa League and the Conference League.
+   Same four fields as EURO_FIELD in 88_euro.js: name, country code, a UEFA-style club coefficient, and the
+   country's own coefficient. The club coefficient is the only number that matters to the engine: euroFit
+   turns it into a strength per career by least squares against this league's own Elo (correlation 0.957 at
+   round 146), so no strength here is chosen by feel and anyone can check a club's number against the real
+   table. Clubs that already appear in EURO_FIELD are NOT repeated: a club is in one competition a season,
+   and euroEnrol would seat it twice.
+   Coefficients lag current form by design, which is the price of a rule anyone can check: a club lately
+   returned to Europe reads low. */
+
+/* The Europa League's own field. Strong enough that a fifth-place English club is not favourite. */
+const UEL_FIELD=[
+  ["Juventus","ITA",1998,144.5],
+  ["Sevilla","ESP",1965,144.5],
+  ["AC Milan","ITA",1842,144.5],
+  ["Olympique Lyonnais","FRA",1826,132.0],
+  ["Olympique de Marseille","FRA",1811,132.0],
+  ["Eintracht Frankfurt","GER",1795,147.5],
+  ["Bayer Leverkusen","GER",1782,147.5],
+  ["Lazio","ITA",1761,144.5],
+  ["Fiorentina","ITA",1744,144.5],
+  ["Real Sociedad","ESP",1733,144.5],
+  ["Athletic Bilbao","ESP",1720,144.5],
+  ["Ajax","NED",1712,117.0],
+  ["Atalanta","ITA",1704,144.5],
+  ["Benfica","POR",1690,108.5],
+  ["Wolfsburg","GER",1676,147.5],
+  ["Braga","POR",1648,108.5],
+  ["Rangers","SCO",1631,76.0],
+  ["Celtic","SCO",1620,76.0],
+  ["Dynamo Kyiv","UKR",1604,73.5],
+  ["Red Star Belgrade","SRB",1592,62.0],
+  ["Ferencvaros","HUN",1578,61.5],
+  ["Hoffenheim","GER",1566,147.5],
+  ["Viktoria Plzen","CZE",1554,74.5],
+  ["Anderlecht","BEL",1541,84.0],
+  ["Twente","NED",1530,117.0],
+  ["Gent","BEL",1518,84.0],
+  ["Olympiacos","GRE",1506,70.5],
+  ["PAOK","GRE",1494,70.5],
+  ["Besiktas","TUR",1482,67.5],
+  ["Trabzonspor","TUR",1470,67.5],
+  ["Young Boys","SUI",1458,69.0],
+  ["Basel","SUI",1446,69.0],
+  ["Midtjylland","DEN",1434,66.5],
+  ["Copenhagen","DEN",1422,66.5],
+  ["Nantes","FRA",1410,132.0],
+  ["Malmo","SWE",1398,54.0]
+];
+
+/* The Conference League: the smallest field, where an English sixth-place side should be a clear favourite
+   without the tie being a formality. */
+const UECL_FIELD=[
+  ["Lugano","SUI",1536,69.0],
+  ["Molde","NOR",1512,62.5],
+  ["Djurgarden","SWE",1488,54.0],
+  ["Nice","FRA",1464,132.0],
+  ["Torino","ITA",1440,144.5],
+  ["Bologna","ITA",1416,144.5],
+  ["Mainz","GER",1392,147.5],
+  ["Freiburg","GER",1368,147.5],
+  ["Celta Vigo","ESP",1344,144.5],
+  ["Rayo Vallecano","ESP",1320,144.5],
+  ["Vitoria Guimaraes","POR",1296,108.5],
+  ["Rio Ave","POR",1272,108.5],
+  ["AZ Alkmaar","NED",1248,117.0],
+  ["Utrecht","NED",1224,117.0],
+  ["Union Saint-Gilloise","BEL",1200,84.0],
+  ["Rapid Vienna","AUT",1176,58.5],
+  ["Austria Vienna","AUT",1152,58.5],
+  ["Sturm Graz","AUT",1128,58.5],
+  ["Legia Warsaw","POL",1104,59.5],
+  ["Rakow","POL",1080,59.5],
+  ["Dinamo Zagreb","CRO",1056,57.0],
+  ["Hajduk Split","CRO",1032,57.0],
+  ["Partizan","SRB",1008,62.0],
+  ["Ludogorets","BUL",984,47.5],
+  ["Steaua Bucharest","ROU",960,45.5],
+  ["CFR Cluj","ROU",936,45.5],
+  ["Jagiellonia","POL",912,59.5],
+  ["Zrinjski","BIH",888,25.5],
+  ["Maccabi Tel Aviv","ISR",864,48.0],
+  ["Hapoel Beer Sheva","ISR",840,48.0],
+  ["APOEL","CYP",816,51.5],
+  ["Omonia","CYP",792,51.5],
+  ["Lincoln Red Imps","GIB",560,12.0],
+  ["The New Saints","WAL",536,16.5],
+  ["Shamrock Rovers","IRL",512,26.0],
+  ["Larne","NIR",488,15.0]
+];
+
+/* Countries the core NAT_NAME map does not hold. Kept here and not in NAT_NAME, because that map also names
+   players' nationalities in all seven games, so adding to it would move screens in sports Build 2 is not
+   touching. Round 146 did the same for TUR, UKR and AZE. */
+const UEL_NAT={SRB:"Serbia",HUN:"Hungary",CZE:"Czechia",GRE:"Greece",BEL:"Belgium",POL:"Poland",
+  CRO:"Croatia",BUL:"Bulgaria",ROU:"Romania",SVK:"Slovakia",BIH:"Bosnia",ISR:"Israel",CYP:"Cyprus",
+  GIB:"Gibraltar",NIR:"Northern Ireland",SCO:"Scotland",WAL:"Wales",IRL:"Ireland",SWE:"Sweden",
+  NED:"Netherlands",POR:"Portugal"};
+
+/* Which competition a club has earned, from the season just finished. This is the piece the design names as
+   the one that must be MEASURED rather than assumed: a Conference League the player can never enter is not
+   worth its code, and the only way to know is to count how often 24 careers reach each one.
+   The rule, in the order real European football applies it:
+     - the top four league places: Champions League
+     - fifth: Europa League
+     - the FA Cup winner: Europa League. If they already qualified by league place, the place passes DOWN to
+       the next club not yet qualified, which is why this is a pass over a list and not four ifs.
+     - sixth (or seventh, if the cup winner came from the top six): Conference League
+   Returns a map of club to "ucl" | "uel" | "uecl". Reads only a finished table and the cup winner, so it can
+   be run on any season's record without a season in progress. */
+function euro2Qualified(order,cupWinner){
+  const out={};
+  if(!order||!order.length)return out;
+  const place=t=>order.indexOf(t);
+  /* the Champions League places first, so the cup winner's pass-down can see them */
+  /* FIVE, not four. England gets a fifth Champions League place by coefficient and Build 1 already ships it:
+     euroQual banks ord.slice(0,5), the written-down season-one five are five, and the field is 5 English plus
+     31 continental. Written as four, a career that finished FIFTH had the Champions League in Build 1 and would
+     be moved DOWN to the Europa League by Build 2, which is a regression and not a feature. */
+  order.slice(0,5).forEach(t=>{ out[t]="ucl" });
+  const taken=()=>Object.keys(out);
+  /* the Europa League: fifth place, and the cup winner */
+  const next=()=>{ for(let i=0;i<order.length;i++){ if(!out[order[i]])return order[i] } return null };
+  if(order[5])out[order[5]]="uel";
+  if(cupWinner&&place(cupWinner)>=0){
+    if(!out[cupWinner])out[cupWinner]="uel";
+    else { const d=next(); if(d)out[d]="uel" }          // already in: the place passes down
+  } else { const d=next(); if(d)out[d]="uel" }           // a cup winner outside this league, or none
+  /* the Conference League: the best club not yet in anything */
+  const c=next(); if(c)out[c]="uecl";
+  return out;
+}
+
+/* A self-check that runs without the game: the rule has to hold for every shape of cup winner, and the
+   pass-down is the part I would get wrong. Run with: node -e "..." over this file, or from a probe. */
+function euro2QualSelfCheck(){
+  const T=["A","B","C","D","E","F","G","H"];
+  const cases=[
+    ["cup winner already in the top five","A"],
+    ["cup winner is fifth","E"],
+    ["cup winner is sixth","F"],
+    ["cup winner is well down the table","H"],
+    ["no cup winner",null],
+    ["cup winner outside this league","Zzz"]
+  ];
+  const rows=cases.map(([what,w])=>{
+    const q=euro2Qualified(T,w);
+    const by=c=>T.filter(t=>q[t]===c).join(",");
+    const n=Object.keys(q).length;
+    return {what:what,ucl:by("ucl"),uel:by("uel"),uecl:by("uecl"),clubs:n,
+      ok:(by("ucl")==="A,B,C,D,E")&&by("uel").split(",").length===2&&by("uecl").split(",").length===1&&n===8};
+  });
+  return rows;
+}
+
+/* The fixture key, generalised to three competitions.
+   Round 146 keys a fixture's `euro` field two ways: a NUMBER for a league-phase tie (its index in E.fix) and
+   the string "ko:<round>:<tie>:<leg>" for a knockout leg. With three competitions a fixture must also say
+   WHICH one it belongs to, or every consumer has to guess, and the guess would be wrong exactly once: the
+   season a club plays in the Conference League while its record still holds last season's Champions League.
+   The shape chosen, and why it is a string in both cases now: "ucl:7" and "ucl:ko:qf:2:1". One parser serves
+   both, a fixture is self-describing, and the old number form is still read so a save written by round 146
+   keeps working. That last part is the whole reason not to invent a tidier scheme. */
+function euro2Key(comp,ix){ return comp+":"+ix }
+function euro2KoKey(comp,round,tie,leg){ return comp+":ko:"+round+":"+tie+":"+leg }
+
+/* Returns {comp,kind,ix} for a league-phase tie, or {comp,kind,round,tie,leg} for a knockout leg, or null if
+   the value is not a European key at all. A bare number or a bare "ko:..." is round 146's own form and means
+   the Champions League, which is the only competition that existed when it was written. */
+function euro2Parse(v){
+  if(v===undefined||v===null)return null;
+  if(typeof v==="number")return {comp:"ucl",kind:"league",ix:v,legacy:true};
+  const s=String(v);
+  if(s.indexOf("ko:")===0){ const b=s.split(":");
+    return {comp:"ucl",kind:"ko",round:b[1],tie:+b[2],leg:+b[3],legacy:true} }
+  const b=s.split(":");
+  if(b.length<2)return null;
+  const comp=b[0];
+  if(comp!=="ucl"&&comp!=="uel"&&comp!=="uecl")return null;
+  if(b[1]==="ko"){
+    if(b.length<5)return null;
+    return {comp:comp,kind:"ko",round:b[2],tie:+b[3],leg:+b[4],legacy:false} }
+  const ix=+b[1];
+  if(!isFinite(ix))return null;
+  return {comp:comp,kind:"league",ix:ix,legacy:false};
+}
+
+/* The parser's self-check. The legacy cases are the ones that matter: a round 146 save must keep working, and
+   a key that is not European at all must come back null rather than a confident wrong answer. */
+function euro2ParseSelfCheck(){
+  const t=[];
+  const eq=(what,got,want)=>t.push({what:what,got:JSON.stringify(got),want:JSON.stringify(want),
+    ok:JSON.stringify(got)===JSON.stringify(want)});
+  eq("round 146 league-phase number",euro2Parse(7),{comp:"ucl",kind:"league",ix:7,legacy:true});
+  eq("round 146 knockout string",euro2Parse("ko:qf:2:1"),{comp:"ucl",kind:"ko",round:"qf",tie:2,leg:1,legacy:true});
+  eq("round 146 final",euro2Parse("ko:f:0:0"),{comp:"ucl",kind:"ko",round:"f",tie:0,leg:0,legacy:true});
+  eq("new Champions League league phase",euro2Parse(euro2Key("ucl",7)),{comp:"ucl",kind:"league",ix:7,legacy:false});
+  eq("new Europa League league phase",euro2Parse(euro2Key("uel",3)),{comp:"uel",kind:"league",ix:3,legacy:false});
+  eq("new Conference League knockout",euro2Parse(euro2KoKey("uecl","r16",5,0)),
+    {comp:"uecl",kind:"ko",round:"r16",tie:5,leg:0,legacy:false});
+  eq("not European at all",euro2Parse("fa:3"),null);
+  eq("undefined",euro2Parse(undefined),null);
+  eq("a bare word",euro2Parse("ucl"),null);
+  return t;
+}
+
+/* The three competitions' own identity. Round 146 tags every European night "EUROPE", which is right while
+   there is one competition and wrong the moment there are three: a Conference League night calling itself
+   EUROPE tells the player nothing about what they are in, and the trophy and history entry would be
+   indistinguishable. Each competition gets its own tag, name, short name and the words for lifting it.
+   Field sizes follow the real competitions: 36 in the league phase of each, 8 nights for the Champions and
+   Europa Leagues and 6 for the Conference League. */
+const EURO2_COMPS={
+  ucl:{ key:"ucl", tag:"CHAMPIONS", name:"the Champions League", short:"Champions League",
+        nights:8, won:"CHAMPIONS OF EUROPE", out:"out of the Champions League", rank:3 },
+  uel:{ key:"uel", tag:"EUROPA", name:"the Europa League", short:"Europa League",
+        nights:8, won:"EUROPA LEAGUE WINNERS", out:"out of the Europa League", rank:2 },
+  uecl:{ key:"uecl", tag:"CONFERENCE", name:"the Conference League", short:"Conference League",
+        nights:6, won:"CONFERENCE LEAGUE WINNERS", out:"out of the Conference League", rank:1 }
+};
+
+/* The hooks round 146 added to LEAGUE.cup are all per-GAME and default to the old behaviour when a league
+   answers null, which is what makes three competitions a generalisation rather than a rewrite. Each of these
+   answers from the fixture's own key, so nothing has to look at the season to know what it is showing. */
+function euro2CompOf(g){ const p=(g&&g.euro!==undefined)?euro2Parse(g.euro):null;
+  return p?(EURO2_COMPS[p.comp]||null):null }
+function euro2TagFor(g){ const C=euro2CompOf(g); return C?C.tag:null }
+/* C.name carries its own article, so this reads "in the Conference League" and not "in Conference League",
+   which is the same fault round 146 fixed as "in the Europe". */
+function euro2InPhrase(g){ const C=euro2CompOf(g); return C?("in "+C.name):null }
+function euro2ViewLabelFor(g){ const C=euro2CompOf(g); return C?("See the "+C.short+" table"):null }
+/* which games the engine may settle: the league phase and both legs may end level, the final is one match.
+   Identical in all three competitions, so it reads the parser rather than the competition. */
+function euro2KnockFor(g){ const p=(g&&g.euro!==undefined)?euro2Parse(g.euro):null;
+  if(!p)return null; return p.kind==="ko"&&p.round==="f" }
+
+function euro2CompsSelfCheck(){
+  const t=[]; const eq=(what,got,want)=>t.push({what:what,got:String(got),want:String(want),ok:String(got)===String(want)});
+  const lg=c=>({euro:euro2Key(c,3),cup:true});
+  const fin=c=>({euro:euro2KoKey(c,"f",0,0),cup:true});
+  const leg=c=>({euro:euro2KoKey(c,"qf",1,1),cup:true});
+  eq("ucl league tag",euro2TagFor(lg("ucl")),"CHAMPIONS");
+  eq("uel league tag",euro2TagFor(lg("uel")),"EUROPA");
+  eq("uecl league tag",euro2TagFor(lg("uecl")),"CONFERENCE");
+  eq("no tag is longer than round 146's badge can take",
+    Math.max.apply(null,Object.keys(EURO2_COMPS).map(k=>EURO2_COMPS[k].tag.length))<=10,"true");
+  eq("round 146 key still tags as the Champions League",euro2TagFor({euro:3,cup:true}),"CHAMPIONS");
+  eq("uecl phrase",euro2InPhrase(lg("uecl")),"in the Conference League");
+  eq("ucl phrase",euro2InPhrase(lg("ucl")),"in the Champions League");
+  eq("uel view label",euro2ViewLabelFor(lg("uel")),"See the Europa League table");
+  eq("a league-phase night is not a knockout",euro2KnockFor(lg("uel")),"false");
+  eq("a second leg is not a knockout either",euro2KnockFor(leg("uel")),"false");
+  eq("the final is",euro2KnockFor(fin("uecl")),"true");
+  eq("a non-European game answers null",String(euro2KnockFor({cup:true})),"null");
+  eq("an FA Cup tie answers null",String(euro2TagFor({cup:true,title:"FA Cup"})),"null");
+  return t;
+}
+/* ===========================================================================================================
+   Round 146 Build 2: the Carabao Cup (the League Cup).
+
+   The field is the 92 clubs of the four professional tiers, which is what the real competition has: 20 + 24 +
+   24 + 24 in this pyramid. The bracket is the real one and it resolves exactly:
+     R1  the 72 clubs of tiers two, three and four   -> 36 ties -> 36 through
+     R2  those 36 plus the 12 top-flight clubs NOT in Europe (48) -> 24 ties -> 24 through
+     R3  those 24 plus the 8 top-flight clubs in Europe (32)      -> 16 ties -> 16
+     R4  16 -> 8      QF  8 -> 4      SF  4 -> 2, over two legs      Final  2 -> 1
+   So the lower divisions start, the rest of the top flight comes in once, and the European clubs come in last,
+   which is how the player meets a fourth-tier club at home in September.
+
+   ISOLATED THE WAY EUROPE REALLY DOES IT, which is not what this file did first. Only the USER's own tie is
+   pushed into sea.sched as a real fixture; every other club's tie is decided by this cup's own dice inside this
+   file and never touches the season. Pushing all 93 ties as real fixtures and rolling each one back afterwards
+   was measured and it does NOT hold: tools/measure/lcup-teeth.js reported the league table moved, the FA Cup
+   winner went from Arsenal to Sunderland, the European champion from Barcelona to Bayern Munich and the injury
+   curve changed. A per-game rollback cannot undo the poll updates, the record reads and the stream shifts that
+   93 extra _resolve calls cause. Only the user's ties are played out, so A cup that tires every squad at once is a real feature and Ian's call, not a side effect of this
+   file. Being isolated also buys a proof a "real" cup could never have: the league, the FA Cup and Europe come
+   out IDENTICAL with the Carabao Cup and without it. Making it cost something later is one flag.
+
+   It keeps its OWN state (sea.lcup) and its own dice. sea.cup stays the FA Cup, so every reader of sea.cup
+   (the season objectives in 96_goals.js, the trophy unlock, 96_moments.js, the history entry) keeps meaning
+   what it meant. Its fixtures carry `lcup` and NEVER `euro`.
+   =========================================================================================================== */
+const LCUP_V=46;
+const LCUP_ROUNDS=[
+  {k:"r1", name:"first round",            short:"R1",   week:3},
+  {k:"r2", name:"second round",           short:"R2",   week:5},
+  {k:"r3", name:"third round",            short:"R3",   week:8},
+  {k:"r4", name:"fourth round",           short:"R4",   week:11},
+  {k:"qf", name:"quarter-final",          short:"QF",   week:18},
+  {k:"sf1",name:"semi-final, first leg",  short:"SF1",  week:23},
+  {k:"sf2",name:"semi-final, second leg", short:"SF2",  week:26},
+  {k:"f",  name:"final",                  short:"Final",week:32, neutral:true}
+];
+const LCUP_WEEKS={}; LCUP_ROUNDS.forEach((r,i)=>LCUP_WEEKS[r.week]=i);
+/* every one of these weeks has to be free of a league cup tie, an FA Cup tie and a European night, or two of the
+   user's games land on one step. Measured by tools/measure/cal-free.js, which lists 17 free weeks; asserted at
+   load so a later calendar change cannot quietly double-book a date. */
+const LCUP_CLASH=(()=>{ const bad=[];
+  LCUP_ROUNDS.forEach(r=>{ if(typeof CUP_WEEKS!=="undefined"&&CUP_WEEKS[r.week]!==undefined)bad.push(r.short+" on FA Cup week "+r.week) });
+  return bad })();
+const lcupTier=t=>{ const c=DIVS[CONF[t]]; return c?c.tier:0 };
+function lcupTitle(i){ return "Carabao Cup "+LCUP_ROUNDS[i].name }
+const lcupElo=(sea,t)=>{ const e=sea&&sea.elo?sea.elo[t]:null; return (e==null)?1700:e };
+/* the top-flight clubs in Europe this season: they come in at round three. Taken from the banked order where
+   there is one, and from the written-down entrants in a career's first season. sea.euro.english is no use: it
+   holds one competition, and sea.userTeam is null at init. */
+function lcupInEurope(u){
+  const pl=NAMES.filter(t=>lcupTier(t)===1);
+  const ord=(u&&u.euroOrder)||null;
+  if(Array.isArray(ord)&&ord.length&&typeof euro2Qualified==="function"){
+    const q=euro2Qualified(ord.filter(t=>pl.indexOf(t)>=0),(u&&u.euroCupWinner)||null);
+    const out=pl.filter(t=>q[t]==="ucl"||q[t]==="uel"||q[t]==="uecl");
+    if(out.length)return out;
+  }
+  const first=[];
+  if(typeof EURO_FIRST!=="undefined")["ucl","uel","uecl"].forEach(c=>(EURO_FIRST[c]||[]).forEach(t=>first.push(t)));
+  return first.filter(t=>pl.indexOf(t)>=0);
+}
+function lcupEntrants(k,u){
+  if(k==="r1")return NAMES.filter(t=>lcupTier(t)>=2&&lcupTier(t)<=4);
+  if(k==="r2"){ const eu=lcupInEurope(u); return NAMES.filter(t=>lcupTier(t)===1&&eu.indexOf(t)<0) }
+  if(k==="r3")return lcupInEurope(u);
+  return [];
+}
+/* draw round i. This writes PAIRS ONLY: nothing is pushed into the season here. The bracket is asserted rather
+   than assumed, because a pool that cannot be halved would otherwise drop clubs in silence. */
+function lcupDraw(sea,i,pool){
+  const R=LCUP_ROUNDS[i], C=sea.lcup; if(!C)return 0;
+  if(R.k==="sf2"){ C.draws[i]=(C.draws[i-1]||[]).map(p=>[p[1],p[0]]); C.next=i; return C.draws[i].length }
+  let clubs=C.rng.shuffle(pool.slice());
+  if(clubs.length%2){ C.err=(C.err||0)+1; C.note=(C.note||"")+" odd pool "+clubs.length+" at "+R.k; clubs=clubs.slice(0,clubs.length-1) }
+  const ties=[];
+  for(let j=0;j+1<clubs.length;j+=2)ties.push([clubs[j],clubs[j+1]]);
+  C.draws[i]=ties; C.next=i;
+  return ties.length;
+}
+/* the user's OWN tie becomes a real fixture, and only for a date still ahead: a date already gone stays on the
+   dice. Deferred to the weekly hook because sea.userTeam is null when post.init runs. */
+function lcupOpen(sea){
+  const C=sea.lcup; if(!C||!sea.sched)return 0;
+  const my=sea.userTeam; if(!my){ C.why='no userTeam'; return 0 }
+  C.why=null; C.open=C.open||{};
+  let n=0;
+  Object.keys(C.draws).forEach(k=>{
+    const i=+k, R=LCUP_ROUNDS[i]; if(!R)return;
+    if(R.week<=sea.step)return;
+    (C.draws[i]||[]).forEach((p,j)=>{
+      if(p[0]!==my&&p[1]!==my)return;
+      const key=i+'|'+j; if(C.open[key])return;
+      C.open[key]=1;
+      const g={week:R.week, home:p[0], away:p[1], cup:true, lcup:i, tie:j, round:i, conf:false,
+        neutral:!!R.neutral, title:lcupTitle(i)};
+      if(R.neutral)g.site="Wembley";
+      sea.sched.push(g); n++;
+    });
+  });
+  return n;
+}
+/* every tie of a round gets a score: the user's from the match they played, the rest from this cup's own dice.
+   euroScore is Europe's own scorer, reused so a diced cup tie reads like a diced European one. */
+function lcupResolve(sea,i){
+  const C=sea.lcup, R=LCUP_ROUNDS[i];
+  const real=((sea.weeks[R.week]&&sea.weeks[R.week].games)||[]).filter(g=>g.cup&&g.lcup===i);
+  const out=[];
+  (C.draws[i]||[]).forEach((p,j)=>{
+    const g=real.find(x=>(x.home===p[0]&&x.away===p[1])||(x.home===p[1]&&x.away===p[0]));
+    let home=p[0], away=p[1], hp=0, ap=0, played=false;
+    if(g){ home=g.home; away=g.away; hp=g.hp||0; ap=g.ap||0; played=true }
+    else if(typeof euroScore==="function"){
+      const sc=euroScore(C.rng,lcupElo(sea,p[0]),lcupElo(sea,p[1]),!!R.neutral); hp=sc[0]; ap=sc[1];
+    } else { C.err=(C.err||0)+1 }
+    out.push({home:home,away:away,hp:hp,ap:ap,tie:j,played:played});
+  });
+  C.res[i]=out;
+  return out;
+}
+/* one leg decides a tie everywhere except the semi-finals: level after ninety goes to penalties, and the cup's
+   own dice decide them so a reload gives the same answer. */
+function lcupWinners(sea,i){
+  const C=sea.lcup, out=[];
+  /* the winner is written ONTO the tie as well as returned: the screen's bracket helper (bgame) reads g.winner
+     to know which side to mark, and without it every tie drew as if nobody had won. */
+  (C.res[i]||[]).forEach(r=>{
+    if(r.hp>r.ap)out.push(r.home);
+    else if(r.ap>r.hp)out.push(r.away);
+    /* RNG has no .next(): its methods are f/r/int/pick/gauss/shuffle (core 20_engine.js:36). Calling .next()
+       threw inside the weekly hook, which the counting catch reported and which cost round one its winners and
+       every round after it. And a shoot-out is not a coin: euroPens puts the Elo's thumb on it, as Europe does. */
+    else out.push(euroPens(C.rng,lcupElo(sea,r.home),lcupElo(sea,r.away))===0?r.home:r.away);
+    r.winner=out[out.length-1];
+    if(r.hp===r.ap)r.pens=(r.winner===r.home)?"home":"away";
+  });
+  return out;
+}
+/* the two-legged semi-final: the aggregate over both legs, penalties on the cup's dice if it is level */
+function lcupAggregate(sea){
+  const C=sea.lcup, L1=C.res[5]||[], L2=C.res[6]||[], through=[];
+  (C.draws[5]||[]).forEach((p,j)=>{
+    const a=p[0], b=p[1];
+    const g1=L1[j], g2=L2.find(r=>(r.home===b&&r.away===a)||(r.home===a&&r.away===b));
+    if(!g1||!g2){ C.err=(C.err||0)+1; C.note=(C.note||"")+" missing leg at semi "+j; through.push(a); return }
+    const sc=r=>({[r.home]:r.hp,[r.away]:r.ap});
+    const s1=sc(g1), s2=sc(g2);
+    const ta=(s1[a]||0)+(s2[a]||0), tb=(s1[b]||0)+(s2[b]||0);
+    C.agg[a+"|"+b]=[ta,tb];
+    if(ta>tb)through.push(a); else if(tb>ta)through.push(b);
+    else through.push(euroPens(C.rng,lcupElo(sea,a),lcupElo(sea,b))===0?a:b);
+    [g1,g2].forEach(g=>{ g.winner=(g.hp>g.ap)?g.home:(g.ap>g.hp)?g.away:null });
+    C.through=C.through||{}; C.through[j]=through[through.length-1];
+  });
+  return through;
+}
+function lcupStart(u,sea){
+  if(!u||!(u.engV>=LCUP_V))return 0;
+  /* lrng is NOT optional and I dropped it in the rewrite, which is a regression the paired proof caught:
+     80_season.js:359 swaps this.rng to the competition's own stream for an isolated tie, and with no lrng there
+     was nothing to swap to, so the user's Carabao tie was played on the SEASON's dice. It consumed draws from
+     the shared stream and moved every FA Cup and league result after it (Everton's FA Cup winner went from
+     Manchester City to Arsenal), while the cup's own 16 of 16 stayed green throughout. */
+  sea.lcup={rng:new RNG(((sea.year||2026)*96731+0xCA7A)>>>0),
+    lrng:new RNG(((sea.year||2026)*31337+0xCA7B)>>>0),
+    draws:{}, res:{}, out:{}, open:{}, agg:{}, winner:null, finalist:null, next:0, err:0, note:"", why:null};
+  if(LCUP_CLASH.length){ sea.lcup.err++; sea.lcup.note="calendar clash: "+LCUP_CLASH.join(", ") }
+  return lcupDraw(sea,0,lcupEntrants("r1",u));
+}
+function lcupWeek(u,sea,w){
+  const C=sea.lcup; if(!C)return 0;
+  const i=LCUP_WEEKS[w]; if(i===undefined)return 0;
+  lcupResolve(sea,i);
+  const K=LCUP_ROUNDS[i].k;
+  if(K==="sf1")return lcupDraw(sea,i+1,[]);                 // draw the second leg; nothing is decided yet
+  if(K==="sf2"){
+    const through=lcupAggregate(sea);
+    (C.draws[5]||[]).forEach(p=>p.forEach(t=>{ if(through.indexOf(t)<0)C.out[t]=i }));
+    return lcupDraw(sea,7,through);
+  }
+  const win=lcupWinners(sea,i);
+  (C.draws[i]||[]).forEach((p,j)=>p.forEach(t=>{ if(win[j]!==t)C.out[t]=i }));
+  if(K==="f"){ C.winner=win[0]||null;
+    const F=(C.draws[7]||[])[0]; C.finalist=F?(F[0]===C.winner?F[1]:F[0]):null; return 0 }
+  const pool=win.concat(lcupEntrants(LCUP_ROUNDS[i+1].k,u));
+  return lcupDraw(sea,i+1,pool);
+}
+/* where a club went out, for a card and the history */
+function lcupFate(sea,t){
+  const C=sea&&sea.lcup; if(!C)return null;
+  if(C.winner===t)return "winners";
+  const i=C.out[t]; if(i===undefined)return null;
+  const k=LCUP_ROUNDS[i].k;
+  if(k==="sf1"||k==="sf2")return "semi-final";
+  return LCUP_ROUNDS[i].name;
+}
+LEAGUE.lcup={name:"Carabao Cup", tag:"CARABAO", rounds:LCUP_ROUNDS, fate:lcupFate,
+  rule:"Level after ninety: extra time, then penalties.", on:sea=>!!(sea&&sea.lcup)};
+/* chained, never replaced: 87_cup.js owns these and 88_euro.js already chains them. */
+const _lcupInit=LEAGUE.post.init;
+LEAGUE.post.init=function(sea){ if(_lcupInit)_lcupInit.call(this,sea);
+  /* the catch COUNTS what it swallows: 88_euro.js records that an empty catch in this league rendered a booking
+     as "" for a whole round with nobody seeing it. */
+  try{ lcupStart(typeof U!=="undefined"?U:null,sea) }catch(e){ if(sea.lcup){ sea.lcup.err=(sea.lcup.err||0)+1; sea.lcup.note=(sea.lcup.note||"")+" start: "+e.message } } };
+const _lcupAfter=LEAGUE.afterWeek;
+LEAGUE.afterWeek=function(sea,w){ if(_lcupAfter)_lcupAfter.call(this,sea,w);
+  try{ if(typeof U!=="undefined"&&U)lcupWeek(U,sea,w) }catch(e){ if(sea.lcup){ sea.lcup.err=(sea.lcup.err||0)+1; sea.lcup.note=(sea.lcup.note||"")+" week: "+e.message } }
+  try{ lcupOpen(sea) }catch(e){ if(sea.lcup){ sea.lcup.err=(sea.lcup.err||0)+1; sea.lcup.note=(sea.lcup.note||"")+" open: "+e.message } } };
 /* ============ the history book ============ */
 /* One entry per coach per season. Version 2 is league-neutral: everything the
    core reads has a name that means the same thing in any league, and what
@@ -7836,7 +9407,7 @@ function dnSectionHTML(){
 function dnRowHTML(p,t,label,canPick){
   const x=dnRead(p.pid,t), wk=S.off.picks.workouts||[];
   return `<div class="drow dnrow">
-    <div class="fmain"><div class="fname">${plSafe("#draft:"+p.pid,p.n)} <span class="dpos">${esc(p.p)}</span> ${label||""}${x.wk?` <span class="dthere">worked out</span>`:x.unsure?` <span class="dmaybe">scouts unsure</span>`:""}</div>
+    <div class="fmain"><div class="fname">${plSafe("#draft:"+p.pid,p.n)}${typeof natTag==="function"?natTag(p.n):""} <span class="dpos">${esc(p.p)}</span> ${label||""}${x.wk?` <span class="dthere">worked out</span>`:x.unsure?` <span class="dmaybe">scouts unsure</span>`:""}</div>
       <div class="fnote">${esc(p.from)} &middot; age ${p.age} &middot; ${x.wk?(o=>`after the workout ~${x.sr}, ceiling ~${x.spot} (your scouts had ~${o.sr}, ~${o.spot})`)(scoutRead(U,t,nflDraftClass(U,t).list[p.pid],false)):`scouts say ~${x.sr}, ceiling ~${x.spot}`}${typeof attrRoleRead==="function"&&attrRoleRead(p,x,t)?` &middot; ${esc(attrLooks(attrRoleRead(p,x,t)))}`:""} &middot; ${dnFit(p,t)}</div></div>
     ${!x.wk&&wk.length<dnWorkouts()?`<button class="skip small" data-dnwork="${p.pid}">Work out</button>`:""}
     ${canPick?`<button class="skip small dnpick" data-dnpick="${p.pid}" data-dnname="${esc(p.n||"")}">Draft</button>`:""}</div>`;
@@ -7879,7 +9450,7 @@ function draftNightHTML(){
       <div class="bsub">They join the roster when the new season's rosters are set.</div></div>`+tk;
   }
   if(mine.length)h+=`<div class="grouphead">Your class</div>`+mine.map(d=>{ const p=D.prospects.find(q=>q.pid===d.pid), x=dnRead(d.pid,t);
-    return `<div class="drow"><span class="dpick">#${d.overall}</span><div class="fmain"><div class="fname">${plSafe("#draft:"+d.pid,d.n)} <span class="dpos">${esc(d.p)}</span>${x.wk?` <span class="dthere">worked out</span>`:""}</div>
+    return `<div class="drow"><span class="dpick">#${d.overall}</span><div class="fmain"><div class="fname">${plSafe("#draft:"+d.pid,d.n)}${typeof natTag==="function"?natTag(d.n):""} <span class="dpos">${esc(d.p)}</span>${x.wk?` <span class="dthere">worked out</span>`:""}</div>
       <div class="fnote">scouts say ~${x.sr}, ceiling ~${x.spot} &middot; ${(P.hand||[])[mine.indexOf(d)]===undefined||(P.staffPicked||[]).indexOf(d.pid)>=0?"your staff's pick":"your pick"}</div></div></div>` }).join("");
   h+=`<button class="skip" data-dnback="1">Back to the offseason</button>`;
   return h;
@@ -8263,7 +9834,7 @@ function pxScreenHTML(num){
   const prow=m=>{ const key=pxKey(t,m.pl), paid=!!L.keep[key], go=outN.has(m.pl.n);
     const why=pxWhyOf(m,paid), p=pxEnterP(m,paid), word=go?"<b>would enter the portal</b>":p>=0.3?"might go":"staying";
     const odds=px34()?` &middot; leaves ${Math.round(100*pxEnterP(m,true))}% if paid, ${Math.round(100*pxEnterP(m,false))}% if not`:"";   // round 120: the odds in numbers
-    return `<div class="drow dnrow"><div class="fmain"><div class="fname">${plSafe(t,m.pl.n)} <span class="dpos">${esc(m.pl.p)}</span>${m.st?"":` <span class="planwhy">backup</span>`}</div>
+    return `<div class="drow dnrow"><div class="fmain"><div class="fname">${plSafe(t,m.pl.n)}${typeof natTag==="function"?natTag(m.pl.n):""} <span class="dpos">${esc(m.pl.p)}</span>${m.st?"":` <span class="planwhy">backup</span>`}</div>
       <div class="fnote">rated ${m.pl.r} &middot; ${yr(m.pl.c)} next season &middot; asks ${pxMoney(m.ask)}${odds} &middot; ${word}${go||p>=0.3?" &middot; "+esc(PX_LINE[why]||why):""}${!!staff[key]!==paid?' <span class="planyou">your change</span>':""}</div></div>
       <button class="skip small ${paid?'dnpick':''}" data-pxkeep="${esc(key)}" data-v="${paid?0:1}">${paid?(px34()&&go?"Paid "+pxMoney(m.ask)+": leaving anyway, not charged":"Paying "+pxMoney(m.ask)):"Pay "+pxMoney(m.ask)}</button></div>` };
   const open=pxOpen.mine, show=open?rows:rows.slice(0,8);
@@ -8283,7 +9854,7 @@ function pxScreenHTML(num){
   const depthWord=e=>{ const F=(rep.fillP&&rep.fillP[t])||[], D=(rep.rosters[t]||[]).filter(p=>p&&p.p===e.p&&(p.c||0)<3&&p.n!==e.n&&F.indexOf(p)<0).sort((a,b)=>b.r-a.r);
     return !D[0]||e.r>D[0].r+1?`he'd start${D[0]?" over "+plSafe(t,D[0].n):""}`:!D[1]||e.r>D[1].r?`he'd back up ${plSafe(t,D[0].n)}`:`he wouldn't make your top two at ${esc(e.p)}` };
   const erow=(e,lvl)=>{ const on=!!lvl, c=pxChance(t,e,lvl||1,P), nxt=PX_LV.find(x=>x[0]>(lvl||0));
-    return `<div class="drow dnrow"><div class="fmain"><div class="fname">${plSafe(e.from,e.n)} <span class="dpos">${esc(e.p)}</span></div>
+    return `<div class="drow dnrow"><div class="fmain"><div class="fname">${plSafe(e.from,e.n)}${typeof natTag==="function"?natTag(e.n):""} <span class="dpos">${esc(e.p)}</span></div>
       <div class="fnote">${esc(e.from)} &middot; rated ${e.r} &middot; ${yr(e.c)} next season &middot; ${esc(e.why)} &middot; worth ${pxMoney(e.V)} &middot; ${depthWord(e)} &middot; ${on?`your offer ${pxMoney(e.V*lvl)}: `:""}<b>${pxChanceWord(c)}</b></div></div>
       ${nxt?`<button class="skip small" data-pxoff="${esc(e.key)}" data-lv="${nxt[0]}">${on?"Raise to":esc(nxt[1])} ${pxMoney(e.V*nxt[0])}</button>`:""}${on?`<button class="skip small" data-pxoff="${esc(e.key)}" data-lv="0">Withdraw</button>`:""}</div>` };
   const mine=(P.offers||[]).map(o=>[L.ents[o[0]],o[1]]).filter(x=>x[0]&&x[0].from!==t);
@@ -8410,7 +9981,7 @@ function recruitBoardHTML(P,num){
   const my=S.myTeam, open=rbOpenSpots(my), pool=rbPool(my,P), by={}; pool.forEach(x=>by[x.key]=x);
   const board=(P.rboard||[]).filter(k=>by[k]);
   const row=(x,on,ix)=>`<div class="drow"><span class="dpick">${on?(ix+1)+".":""}</span>
-    <div class="fmain"><div class="fname">${plSafe("#rec:"+String(x.key).replace("|",":"),x.n)} <span class="dpos">${esc(x.p)}</span> ${rbStarsHTML(x.stars)}</div>
+    <div class="fmain"><div class="fname">${plSafe("#rec:"+String(x.key).replace("|",":"),x.n)}${typeof natTag==="function"?natTag(x.n):""} <span class="dpos">${esc(x.p)}</span> ${rbStarsHTML(x.stars)}</div>
       <div class="fnote">${x.c>=1?"a transfer":"a freshman"} &middot; rated ${x.r}, ceiling ${x.pot} &middot; ${rbChanceWord(x)}</div></div>
     ${on?`<button class="skip small" data-rbup="${esc(x.key)}" ${ix===0?"disabled":""}>&uarr;</button><button class="skip small" data-rbrm="${esc(x.key)}">Remove</button>`
         :`<button class="skip small" data-rbadd="${esc(x.key)}">Add</button>`}</div>`;
@@ -8511,7 +10082,15 @@ function attrSync(u,focus,summer){
    attributes still sum to his rating (attrFix). No dice. */
 function attrRecentre26(u){
   const by={};
-  Object.keys(u.roster).forEach(t=>{ const R=u.roster[t]; if(!Array.isArray(R))return;
+  /* round 145: the league's own clubs, not every key in u.roster. This reads a GROUP-WIDE shift over the men it
+     collects and then applies it to every man, so any club in the roster map moves every English player's
+     attributes. Soccer's continental field (31 clubs, outside NAMES) moved all 164 English clubs on the summer,
+     which is why the FULL golden's SEASON TWO changed games, post, champion, rec, poll, heis and history while
+     season one was clean: this runs on a summer only.
+     Second of this family, after styleTable in this same file. A no-op wherever the roster map holds exactly
+     NAMES, which is every sport but soccer on engine 46, and the goldens are the proof. */
+  const own=(typeof NAMES==="undefined")?null:NAMES;
+  (own||Object.keys(u.roster)).forEach(t=>{ const R=u.roster[t]; if(!Array.isArray(R))return;
     R.forEach(p=>{ if(!p||p.r==null||!Array.isArray(p.at))return; const g=attrGrp(p), K=attrKeys(g); if(!K.length||p.at.length!==K.length)return;
       (by[g]=by[g]||[]).push(p) }) });
   // round 112: the shift read from the other clubs only (as recentre26), and made to every man
@@ -8716,7 +10295,13 @@ function planFitWords(t,pl,lean){ if(typeof PLANS==="undefined"||typeof sportPla
    hard to read. A league whose scores are all level (no attributes) keeps the hash outright. */
 const STYLE_TIE=0.25;
 function styleTable(sea){ if(typeof ENGINE_V==="undefined"||ENGINE_V<15||typeof sportStyleScores!=="function"||!sea||!sea.roster)return null;
-  const T=Object.keys(sea.roster).filter(t=>Array.isArray(sea.roster[t])), S={}; if(!T.length)return null;
+  /* round 145: the league's own clubs, not every key in sea.roster. This table takes a mean and a deviation over
+     T and z-scores each club against them, so ANY club in the roster map moves every other club's style. Soccer's
+     continental field (88_euro) lives in the roster map and not in NAMES, and with it present soccer's whole
+     season moved: games, post, rec, poll, heis, history and screens, while the six other sports moved only
+     `universe`. Measured both ways (the field emptied: universe alone). A no-op for every sport today, where the
+     roster map holds exactly NAMES, and the goldens are the proof of that. */
+  const T=Object.keys(sea.roster).filter(t=>Array.isArray(sea.roster[t])&&(typeof NAMES==="undefined"||NAMES.indexOf(t)>=0)), S={}; if(!T.length)return null;
   T.forEach(t=>{ try{ S[t]=sportStyleScores(sea.roster[t])||null }catch(e){ S[t]=null } });
   const K=Object.keys(S[T.find(t=>S[t])]||{}); if(!K.length)return null;
   const mu={}, sd={}; K.forEach(k=>{ const v=T.map(t=>S[t]?S[t][k]:0); mu[k]=v.reduce((a,b)=>a+b,0)/v.length; sd[k]=Math.sqrt(v.reduce((a,b)=>a+(b-mu[k])**2,0)/v.length) });
@@ -9113,6 +10698,15 @@ function traitLine(p){ const w=traitWords(p); return w.length?w.join(", "):"noth
 function talkText(T){
   const A=T.n?talkWho(T.n):null, B=T.n2?talkWho(T.n2):null, p=A&&A.p, nm=x=>esc(x||"");
   const who=A?`${nm(T.n)} (${esc(A.pos)}, ${p.r})`:"", ch=p?` He's ${esc(traitLine(p))}.`:"", college=pplCollege();
+  /* round 146: a pending conversation names a man, and he can LEAVE before it is answered: a trade empties his
+     roster slot, talkWho then returns null, and the branches below read moWord(p.mo), p.c and ageOf(p) on it.
+     The team screen died on "Cannot read properties of null (reading 'mo')" through talkHTML, teamPanel and
+     render, from tdDo: make a trade and the screen is gone. `ch` was already guarded and these were not.
+     A conversation about a man who is no longer at the club is stale, so draw nothing: talkHTML renders
+     nothing when h is empty. Guarding is safe by construction, because p is null exactly when A is null (the
+     roster scan skips empty slots), so every path this touches is a path that crashed. "press" is excluded
+     because it is about the team and does not read the man. */
+  if(T.n&&!p&&T.k!=="press")return {h:"",b:""};
   const res=T.won?"win":T.lost?(LEAGUE.draws?"defeat":"loss"):"draw";
   switch(T.k){
     case "press": return {h:T.po?"The press, after a play-off game":T.up?(T.won?"The press want the upset story":"The press smell a crisis"):T.run?`The press, after ${T.run} straight ${T.won?"wins":"defeats"}`:`The press, after the ${esc(T.opp)} game`,
@@ -10942,6 +12536,14 @@ const MOMENTS_ON=true;
 const MOMENT_COMEBACK={football:14,basketball:15,hockey:3,soccer:2,baseball:4};   // down this many, and won
 const MOMENT_SHUTOUT={football:1,hockey:1,baseball:1};                              // the sports where nil is rare
 const MOMENT_ORDER=["walkoff","buzzer","winner","ot","late","hattrick","comeback","shutout","so"];
+/* round 146: "in the " plus the fixture's title. Soccer's European tie is titled "Europe", so the result
+   card read "Arsenal beat Bayern Munich 3-1 in the Europe." A competition can give the phrase instead
+   (LEAGUE.cup.inPhrase); every other cup keeps "in the <title>" exactly as before. */
+function compPhrase(g){ if(!g||!g.cup||!g.title)return "";
+  const C=typeof LEAGUE!=="undefined"&&LEAGUE&&LEAGUE.cup;
+  const v=(C&&C.inPhrase)?C.inPhrase(g):null;
+  if(v!=null)return v?" "+esc(String(v)):"";
+  return " in the "+esc(String(g.title)) }
 function momentsOf(g,my){
   if(!MOMENTS_ON||!g||!g.drives||!g.drives.length||!my)return [];
   const meHome=g.home===my, sp=(typeof SPORT!=="undefined"&&SPORT.id)||"football", opp=meHome?g.away:g.home;
@@ -11105,7 +12707,7 @@ function gameStory(g,step){ try{
   const cand=headlineCand(sp,BL,W,g,ws,ls,mg);
   const headMan=cand.length&&cand[0][2]&&(BL[wSide]||[]).indexOf(cand[0][2])>=0?cand[0][2]:null;
 
-  const S1=W?`${esc(W)} ${how?"beat":mg>=ROUT?"routed":mg<=CLOSE?"edged":"beat"} ${esc(Ls)} ${ws}&ndash;${ls}${how}${g.cup&&g.title?" in the "+esc(g.title):""}.`
+  const S1=W?`${esc(W)} ${how?"beat":mg>=ROUT?"routed":mg<=CLOSE?"edged":"beat"} ${esc(Ls)} ${ws}&ndash;${ls}${how}${compPhrase(g)}.`
             :`${esc(g.home)} and ${esc(g.away)} drew ${g.hp}&ndash;${g.ap}${how}.`;
   const bw=headMan||bestBy(wSide), bl=bestBy(lSide), out=[S1];
   /* two men of one surname, one on each side, read as a contradiction in a paragraph: both get their full name
@@ -11121,7 +12723,15 @@ function boxLines(g,step,all){
   ["home","away"].forEach(sd=>{ const tm=g[sd], oi=NAMES.indexOf(sd==="home"?g.away:g.home), hf=sd==="home"?1:0;
     // every roster, the opponent's too (round 85: a man traded to the club he'd played against left the box score of that
     // game); his row's opponent and ground already say which side he was on
-    const pool=all?NAMES.flatMap(t=>(SEA.roster[t]||[]).map((p,i)=>[p,t===tm?i:-1])):(SEA.roster[tm]||[]).map((p,i)=>[p,i]);
+    /* round 146: the `all` pool was NAMES, the LEAGUE's own clubs, so a club outside it (a continental club in
+       a European tie) was never scanned and its side of the box score came out empty while boxLines(g,step)
+       with no flag returned its 15 men. Measured on the build before the fix: boxLines(g,step,true) gave 0 men
+       for RB Leipzig, Villarreal, Roma and PSV Eindhoven, and the games that still passed the test only did so
+       because a scorer's name appears elsewhere in the markup. Add this game's own clubs when NAMES lacks them;
+       for the six other sports every club is in NAMES, so `extra` is empty and nothing changes. */
+    const extra=[g.home,g.away].filter(t=>t&&NAMES.indexOf(t)<0);
+    const scan=all?(extra.length?NAMES.concat(extra):NAMES):null;
+    const pool=all?scan.flatMap(t=>(SEA.roster[t]||[]).map((p,i)=>[p,t===tm?i:-1])):(SEA.roster[tm]||[]).map((p,i)=>[p,i]);
     pool.forEach(([p,i])=>{ if(!p||!p.gl)return;
       for(let j=p.gl.length-w;j>=0;j-=w){ if(p.gl[j]<step)break;
         // (round 82: and the score: a cup week can hold a league game and a cup tie with the same club at the same ground,
@@ -11876,8 +13486,13 @@ function eplTable(d){
 }
 function eplRankingView(){
   const d=eplTab||CONF[S.myTeam];
-  const tabs=`<div class="subtabs"><button class="subtab" data-et="CUP" aria-pressed="${d==="CUP"}">FA Cup</button>${DIV_ORDER.map(k=>`<button class="subtab" data-et="${k}" aria-pressed="${d===k}">${esc(LEAGUE.conf.names[k].replace("National League ","NL "))}</button>`).join("")}</div>`;
+  const tabs=`<div class="subtabs"><button class="subtab" data-et="CUP" aria-pressed="${d==="CUP"}">FA Cup</button>${(typeof SEA!=="undefined"&&SEA&&SEA.lcup)?`<button class="subtab" data-et="LCUP" aria-pressed="${d==="LCUP"}">Carabao Cup</button>`:""}${DIV_ORDER.map(k=>`<button class="subtab" data-et="${k}" aria-pressed="${d===k}">${esc(LEAGUE.conf.names[k].replace("National League ","NL "))}</button>`).join("")}</div>`;
   if(d==="CUP")return `<div class="dateline"><h2>The FA Cup</h2><span>${SEA.year}</span></div>`+tabs+cupView();
+  /* round 146: the Carabao Cup gets a screen of its own beside the FA Cup's. Falls back to the table if the
+     career has no cup (an engine-45 save opened on this build), so a save left on this tab is never blank. */
+  if(d==="LCUP"){ if(typeof SEA!=="undefined"&&SEA&&SEA.lcup)
+      return `<div class="dateline"><h2>The Carabao Cup</h2><span>${SEA.year}</span></div>`+tabs+lcupView();
+    eplTab="CUP"; }
   return `<div class="dateline"><h2>The table</h2><span>${SEA.year}</span></div>`+tabs+
     eplTable(d)+`<div class="note">Points, then goal difference, then goals scored.</div>`;
 }
@@ -11947,6 +13562,54 @@ function eplBracket(){
   return h;
 }
 /* a bracket game box (the basketball one's shape) */
+/* the Carabao Cup: where you stand, your road, and the bracket from the quarter-finals. Mirrors cupView so the
+   two domestic cups read the same way. The ties the player did not play are this competition's own dice, so a
+   score is shown for every tie, not only theirs. */
+function lcupView(){
+  const C=SEA.lcup, my=S.myTeam; if(!C)return "";
+  const R=LCUP_ROUNDS;
+  const fate=lcupFate(SEA,my);
+  const mineIn=i=>{ const D=C.draws[i]||[]; return D.find(p=>p.indexOf(my)>=0)||null };
+  let first=-1; for(let i=0;i<R.length;i++)if(mineIn(i)){ first=i; break }
+  const inNext=!!mineIn(C.next)&&!C.res[C.next];
+  let h=`<div class="note">${fate?`<b>${esc(fate==="winners"?"Carabao Cup winners.":"Out in the "+fate+".")}</b>`
+    :inNext?`<b>Still in it:</b> ${esc(R[C.next].name)} next.`
+    :first>=0?`You enter in ${esc(R[first].name)}.`:`You are not in it this season.`} Every professional club
+    is in it: the lower divisions start, the rest of the top flight enters in the second round and the clubs in
+    Europe in the third. Level after ninety, extra time and penalties. Two-legged semi-finals, final at Wembley.</div>`;
+  if(C.winner)h+=`<div class="note"><b>${esc(C.winner)}</b> win the Carabao Cup${C.finalist?", beating "+esc(C.finalist)+" in the final":""}.</div>`;
+  const tieOf=(i,p)=>{ const L=C.res[i]||[];
+    return L.find(r=>(r.home===p[0]&&r.away===p[1])||(r.home===p[1]&&r.away===p[0]))||null };
+  // your road
+  const road=[];
+  R.forEach((r,i)=>{ const p=mineIn(i); if(!p)return;
+    const g=tieOf(i,p), opp=p[0]===my?p[1]:p[0];
+    const sc=g?(g.home===my?g.hp+"-"+g.ap:g.ap+"-"+g.hp):null;
+    const won=g&&g.winner?(g.winner===my):null;
+    road.push(`<div class="frow mine"><span class="sd">${esc(r.short)}</span><div class="fmain"><div class="fname">${p[0]===my?"vs":r.neutral?"v":"at"} ${TL(opp)}</div>
+      <div class="fnote">${esc((LEAGUE.conf.names[CONF[opp]])||"")}${g&&!g.played?" &middot; not your match":""}</div></div>
+      <span class="fcfp">${g?((won===null?"":won?"W ":"L ")+sc+(g.pens?" p":"")):"to play"}</span></div>`) });
+  if(road.length)h+=`<div class="grouphead">Your road</div>`+road.join("");
+  // the bracket, quarter-finals on
+  const qf=R.findIndex(r=>r.k==="qf");
+  if(C.draws[qf]){
+    const col=(i,n)=>{ const D=C.draws[i]||[], out=[];
+      for(let k=0;k<n;k++){ const p=D[k]; const g=p?tieOf(i,p):null;
+        out.push(g?bgame(g):p?bgame(null,{t:p[0]},{t:p[1]}):bgame(null)) }
+      return `<div class="bcol"><div class="bhead">${esc(R[i].short)}</div>${out.join("")}</div>` };
+    h+=`<div class="grouphead">The bracket</div><div class="bracket">`
+      +col(qf,4)+col(qf+1,2)+col(qf+3,1)+`</div>`;
+  }
+  // the latest round in full
+  const last=(()=>{ for(let i=R.length-1;i>=0;i--)if(C.res[i]&&C.res[i].length)return i; return -1 })();
+  if(last>=0){
+    h+=`<div class="grouphead">${esc(R[last].name)}</div>`;
+    h+=(C.res[last]||[]).map(r=>`<div class="frow ${r.home===my||r.away===my?'mine':''}">
+      <div class="fmain"><div class="fname">${TL(r.home)} ${r.hp}-${r.ap} ${TL(r.away)}</div>
+      <div class="fnote">${r.winner?esc(r.winner)+" through":"level"}${r.pens?" on penalties":""}</div></div></div>`).join("");
+  }
+  return h;
+}
 function bgame(g,top,bot){
   const slot=(t,s,pts,win)=>`<div class="bslot ${win?'bwin':''} ${t&&t===S.myTeam?'bmine':''}" style="--tc:${t?teamInk(t):'transparent'}">
     <span class="bseed">${s||""}</span><span class="bteam">${t?esc(t):'<span class="btbd">to be decided</span>'}</span><span class="bpts">${pts===undefined||pts===null?"":pts}</span></div>`;
@@ -11975,7 +13638,15 @@ function eplStakes(x){
 }
 LEAGUE.ui={
   rankingTab:"Table",
-  tableTab:"Table",                     // round 137: Table is soccer's word; core says Standings
+  tableTab:"Table",
+  /* round 145: Europe gets a tab of its own on the Table screen. The hook keeps core free of soccer-specific
+     code and keeps this out of nextUpHTML, which the rivalries work owns. `on` hides the tab in a career with
+     no European football, so an older save shows exactly what it showed before. */
+  /* round 146 Build 2: a getter, so the tab names the competition the career is actually in at render time.
+     Seen on a phone shot: the tab and its heading both said EUROPE in a Conference League career. */
+  extraTab:{ key:"euro", get label(){ return (typeof euroNameNow==="function")?euroNameNow():"Europe" },
+    on:()=>!!(typeof SEA!=="undefined"&&SEA&&SEA.euro),
+    html:()=>euroView() },                     // round 137: Table is soccer's word; core says Standings
   rankingView:eplRankingView,
   projectedField(){return []},
   postseasonView(){return SEA.phase!=="week"?eplBracket():null},
@@ -12009,7 +13680,7 @@ function nflTradeHTML(P){
   let h=`<div class="grouphead">Swap deals</div>`;
   if(P.trade){
     const T=P.trade;
-    return h+`<div class="cand on"><div class="candtop"><div><div class="fname">${plSafe(S.myTeam,T.giveName)} for ${plSafe(T.team,T.n)} <span class="dpos">${esc(T.p)}</span></div>
+    return h+`<div class="cand on"><div class="candtop"><div><div class="fname">${plSafe(S.myTeam,T.giveName)}${typeof natTag==="function"?natTag(T.giveName):""} for ${plSafe(T.team,T.n)} <span class="dpos">${esc(T.p)}</span></div>
       <div class="fnote">With ${esc(T.team)} &middot; he's rated ${T.r}, age ${T.age}, ${money(T.sal)} a year for ${T.yrs} more year${T.yrs===1?"":"s"}</div></div>
       <span class="cgrade">agreed</span></div>
       <div class="cdesc">Goes through when the offseason runs.</div>
@@ -12020,7 +13691,7 @@ function nflTradeHTML(P){
     h+=`<div class="note">${plSafe(S.myTeam,g.n)} (${esc(g.p)}, rated ${g.r}, age ${g.age}, ${money(g.k.sal)}) is on the block.
       <button class="skip small" data-tunblock="1">Take him off</button></div>`;
     h+=offers.length?offers.map((o,k)=>`<div class="drow">
-        <div class="fmain"><div class="fname">${esc(o.team)} offer ${plSafe(o.team,o.n)} <span class="dpos">${esc(o.p)}</span></div>
+        <div class="fmain"><div class="fname">${esc(o.team)} offer ${plSafe(o.team,o.n)}${typeof natTag==="function"?natTag(o.n):""} <span class="dpos">${esc(o.p)}</span></div>
         <div class="fnote">Rated ${o.r}, ceiling ${o.pot}, age ${o.age} &middot; ${money(o.sal)} a year for ${o.yrs} more year${o.yrs===1?"":"s"}</div></div>
         <button class="skip small" data-taccept="${k}">Accept</button></div>`).join("")
       :`<div class="note">Nobody is offering anything you need for him.</div>`;
@@ -12028,7 +13699,7 @@ function nflTradeHTML(P){
   }
   const can=R.map((p,i)=>({p:p,i:i})).filter(x=>x.p&&x.p.k.yrs>=2);
   h+=`<div class="note">Offer one player in a straight swap and see what clubs come back with: a player at one of your weakest spots, worth about the same.</div>`;
-  h+=can.map(x=>`<div class="drow"><div class="fmain"><div class="fname">${plSafe(S.myTeam,x.p.n)} <span class="dpos">${esc(x.p.p)}</span></div>
+  h+=can.map(x=>`<div class="drow"><div class="fmain"><div class="fname">${plSafe(S.myTeam,x.p.n)}${typeof natTag==="function"?natTag(x.p.n):""} <span class="dpos">${esc(x.p.p)}</span></div>
       <div class="fnote">${x.i<POS.length?"Starter":"Backup"} &middot; rated ${x.p.r} &middot; age ${x.p.age} &middot; ${money(x.p.k.sal)} a year</div></div>
       <button class="skip small" data-tblock="${x.i}">Shop him</button></div>`).join("");
   return h;
@@ -12041,7 +13712,7 @@ function nflBoardHTML(P){
   const val=p=>p.sr+(p.spot-p.sr)*0.45;
   const row=(p,i,on)=>`<div class="drow">
       <span class="dpick">${on?(i+1)+".":""}</span>
-      <div class="fmain"><div class="fname">${plSafe("#draft:"+p.pid,p.n)} <span class="dpos">${esc(p.p)}</span></div>
+      <div class="fmain"><div class="fname">${plSafe("#draft:"+p.pid,p.n)}${typeof natTag==="function"?natTag(p.n):""} <span class="dpos">${esc(p.p)}</span></div>
         <div class="fnote">${esc(p.from)} &middot; age ${p.age} &middot; scouts say ~${p.sr}, ceiling ~${p.spot}</div></div>
       <button class="skip small" ${on?`data-bdrm="${p.pid}"`:`data-bdadd="${p.pid}"`}>${on?"Remove":"Add"}</button></div>`;
   let h=`<div class="grouphead">Your draft board</div>`;
@@ -12077,7 +13748,7 @@ function nflTargetsHTML(P,room){
         if(seenPos[x.p])fit="you already want a "+x.p+": the second signs only if there is still room at "+x.p+" after the first"; seenPos[x.p]=1}
       return `<div class="drow">
       <span class="dpick">${on?(i+1)+".":""}</span>
-      <div class="fmain"><div class="fname">${plSafe(x.team,x.n)} <span class="dpos">${esc(x.p)}</span> <span class="ptag">${place(x)}</span></div>
+      <div class="fmain"><div class="fname">${plSafe(x.team,x.n)}${typeof natTag==="function"?natTag(x.n):""} <span class="dpos">${esc(x.p)}</span> <span class="ptag">${place(x)}</span></div>
         <div class="fnote">${esc(x.team)} &middot; age ${x.age} &middot; rated ${x.r} &middot; about ${money(x.ask)} a year${on?" &middot; "+fit:""}</div></div>
       <button class="skip small" ${on?`data-fatrm="${esc(x.key)}"`:`data-fatadd="${esc(x.key)}"`}>${on?"Remove":"Add"}</button></div>`};
   let h=`<div class="grouphead">Free transfers you want</div>`;
@@ -12105,7 +13776,7 @@ function tWindowHTML(P){
   h+=`<div class="grouphead">Bids for your players</div>`;
   h+=offers.length?offers.map(o=>{ const on=sales.some(x=>x.key===o.key);
     return `<div class="cand ${on?'on':''}" data-sell="${esc(o.key)}"><div class="candtop"><div>
-      <div class="fname">${esc(o.team)} bid ${money(o.fee)} for ${plSafe(S.myTeam,o.n)} <span class="dpos">${esc(o.p)}</span></div>
+      <div class="fname">${esc(o.team)} bid ${money(o.fee)} for ${plSafe(S.myTeam,o.n)}${typeof natTag==="function"?natTag(o.n):""} <span class="dpos">${esc(o.p)}</span></div>
       <div class="fnote">${o.starter?"Your starter":"A backup"} &middot; rated ${o.r} &middot; age ${o.age} &middot; ${esc(LEAGUE.conf.names[CONF[o.team]])}</div></div>
       <span class="cgrade">${on?"sell":"keep him"}</span></div></div>` }).join("")
     :`<div class="note">Nobody bigger is bidding for anyone of yours this summer.</div>`;
@@ -12123,7 +13794,7 @@ function tWindowHTML(P){
         if(pr){ const nw={r:x.r,n:x.n,keep:true}; pr.cond=null;
           if(!pr.s)pr.s=nw; else if(x.r>pr.s.r){ if(!pr.s.keep)pr.cond={n:x.n,over:pr.s.n}; pr.b=pr.s;pr.s=nw } else pr.b=nw } } }
     return `<div class="drow"><span class="dpick">${on?(i+1)+".":""}</span>
-      <div class="fmain"><div class="fname">${plSafe(x.team,x.n)} <span class="dpos">${esc(x.p)}</span> <span class="ptag">${x.starter?"would start":"depth: better than your backup"}</span></div>
+      <div class="fmain"><div class="fname">${plSafe(x.team,x.n)}${typeof natTag==="function"?natTag(x.n):""} <span class="dpos">${esc(x.p)}</span> <span class="ptag">${x.starter?"would start":"depth: better than your backup"}</span></div>
       <div class="fnote">${esc(x.team)} (${esc(LEAGUE.groupShort?LEAGUE.groupShort(CONF[x.team]):LEAGUE.conf.names[CONF[x.team]])}) &middot; age ${x.age}${x.age>=33?" (may retire)":""} &middot; rated ${x.r}${x.pot>x.r+2?", ceiling "+x.pot:""} &middot; ${money(x.fee)} + ${money(x.wage)} a year${on?" &middot; <b>"+esc(fit)+"</b>":!x.willing?" &middot; "+esc(x.why):""}</div></div>
       ${on?`<button class="skip small" data-bidrm="${esc(x.key)}">Remove</button>`:x.willing?`<button class="skip small" data-bidadd="${esc(x.key)}">Bid</button>`:`<span class="nogo">won't come</span>`}</div>` };
   h+=`<div class="grouphead">Your bids</div>`;
@@ -12215,7 +13886,7 @@ function offseasonBanner(){
       if(!mine.length)return "";
       return `<div class="grouphead">Academy graduates &mdash; ${last.year+1}</div>`+
         mine.map(d=>`<div class="drow">
-          <div class="fmain"><div class="fname">${plSafe(S.myTeam,d.n)}
+          <div class="fmain"><div class="fname">${plSafe(S.myTeam,d.n)}${typeof natTag==="function"?natTag(d.n):""}
             <span class="dpos">${esc(d.p)}</span></div>
           <div class="fnote">rated ${d.r}, ceiling ${d.pot} &middot; ${d.made?"into the squad":"not ready: let go"}</div></div></div>`).join("");
     })()}
@@ -12317,7 +13988,7 @@ function offseasonScreen(){
   if(!expiring.length)h+=`<div class="note">Nobody's contract is up this year.</div>`;
   h+=expiring.map(i=>{const p=R[i], a=P.asks[i], on=!!P.resign[i];
     return `<div class="cand ${on?'on':''}">
-      <div class="candtop"><div><div class="fname">${plSafe(S.myTeam,p.n)} <span class="dpos">${esc(p.p)}</span></div>
+      <div class="candtop"><div><div class="fname">${plSafe(S.myTeam,p.n)}${typeof natTag==="function"?natTag(p.n):""} <span class="dpos">${esc(p.p)}</span></div>
       <div class="fnote">${i<POS.length?"Starter":"Backup"} &middot; age ${p.age+1} next season &middot; rated ${p.r}${retireRiskNote(p)}</div></div>
       <button class="promo" data-resign="${i}" aria-pressed="${on}" title="${on?"Tap to let him go":"Tap to re-sign him"}">${on?"Re-signing":"Letting go"}</button></div>
       <div class="cdesc">Asking ${money(a.sal)} a year for ${a.yrs} year${a.yrs===1?"":"s"}${
@@ -12432,7 +14103,13 @@ function tdState(){
   if(SEA.phase!=="week")return {open:false,why:"Trades are closed until next season."};
   if(SEA.half)return {open:false,why:"Not in the middle of a cup week: after its second game."};
   const today=(LEAGUE.dates||[])[SEA.step]||"";
-  if(T.window){ const m=today.split(" ")[0]; if(T.window.indexOf(m)>=0)return tdTrades().length>=TD_MAX?{open:false,why:`You've made ${TD_MAX} deals this window, the most a ${clubWord()} makes.`}:{open:true,why:`The January window: open until ${T.shut}.`};
+  if(T.window){ const m=today.split(" ")[0]; if(T.window.indexOf(m)>=0)return tdTrades().length>=TD_MAX?{open:false,why:`You've made ${TD_MAX} deals this window, the most a ${clubWord()} makes.`}:{open:true,why:(()=>{ /* round 144: this said "open until ${T.shut}", a real-world date (Feb 2) the game never
+      reaches: the code closes the window as soon as the month is no longer in `T.window`, and the last league step
+      inside January is Jan 26, with the next on Feb 1 already shut (measured, both builds). So it promised six days
+      that do not exist. It now names the last step you can actually deal on, from tdLastOpen, the same source the
+      sim's deadline stop uses. */
+      const L=tdLastOpen(), d=(LEAGUE.dates||[])[L]||"";
+      return SEA.step>=L?"The January window: this is the last day to deal.":`The January window: open until ${d}.` })()};
     return {open:false,why:tdDay(today)<tdDay(T.window[0]+" 1")?"The transfer window opens in January.":"The January window has shut."} }
   if(tdDay(today)>tdDay(T.by))return {open:false,why:`The trade deadline (${T.by}) has passed.`};
   if(tdTrades().length>=TD_MAX)return {open:false,why:`You've made ${TD_MAX} trades this season, the most a ${clubWord()} makes.`};
@@ -12657,10 +14334,19 @@ function tdMark(d){ if(!S.tdShown||S.tdShown.y!==SEA.year)S.tdShown={y:SEA.year,
 /* round 136 (Ian: "a reminder near Nov 5 instead of the standing paragraph"): the deadline on the week's page in its last three
    weeks (the daily leagues: three weeks out, then each week), when no offer is showing; soccer's window and pro basketball's
    front office keep their own */
-function tdReminder(){ const T=LEAGUE.trade; if(!T||T.window||(T.on&&T.on())||!SEA||SEA.phase!=="week")return ""; const st=tdState(); if(!st.open)return "";
+/* round 144: soccer used to be shut out of this card by its own `T.window`, so on the one day the window was
+   closing the sim now hands you, it was the only league of the five with nothing to say (measured,
+   `tools/measure/deadline-day.js`: "shows: an offer" where the other four also showed this card). Pro
+   basketball is still out, and rightly: it sets `trade.on` because it has its own front-office trade screens,
+   so this card would be a second voice on the same subject. */
+function tdReminder(){ const T=LEAGUE.trade; if(!T||(T.on&&T.on())||!SEA||SEA.phase!=="week")return ""; const st=tdState(); if(!st.open)return "";
   const left=tdLastOpen()-SEA.step, span=LEAGUE.daily?21:3; if(left<0||left>=span||(LEAGUE.daily&&left%7))return "";
   const u=LEAGUE.daily?"day":"week", n=TD_MAX-tdTrades().length;
-  return `<div class="card" style="padding:10px 12px;margin:8px 0"><div class="olab">Trade deadline &middot; ${esc(T.by)}</div><div style="margin:6px 0">${left===0?`This is the last ${u} to make a deal.`:LEAGUE.daily?`${left} days to go.`:left===1?"One more week after this one.":"Two weeks to go."} You can make ${n===TD_MAX?"up to ":""}${n} more trade${n===1?"":"s"} this season, on your team page's Trades tab.</div></div>` }
+  const lab=T.window?"Transfer window":"Trade deadline";
+  /* the first cut printed "shuts after this" at two weeks out as well, over a body reading "Two weeks to go" */
+  const when=T.window?(left===0?"the last day":esc((LEAGUE.dates||[])[tdLastOpen()]||"")):esc(T.by);
+  return `<div class="card" style="padding:10px 12px;margin:8px 0"><div class="olab">${lab} &middot; ${when}</div><div style="margin:6px 0">${T.window?(left===0?"The window shuts after this match.":`${left} more match${left===1?"":"es"} before it shuts.`)
+      :left===0?`This is the last ${u} to make a deal.`:LEAGUE.daily?`${left} days to go.`:left===1?"One more week after this one.":"Two weeks to go."} You can make ${n===TD_MAX?"up to ":""}${n} more ${T.window?"transfer":"trade"}${n===1?"":"s"} this season, on your team page's Trades tab.</div></div>` }
 function tdOfferCard(){
   if(LEAGUE.trade&&LEAGUE.trade.on&&LEAGUE.trade.on())return LEAGUE.trade.offerCard?LEAGUE.trade.offerCard():"";
   if(!LEAGUE.trade||!SEA.roster)return ""; const k=SEA.year+"|"+SEA.step; if(TD_UI.no===k)return "";
@@ -12872,7 +14558,14 @@ function startLive(g,step,slot){
   const rng=new RNG(liveSeed(step));
   const userIsHome=(g.home===S.myTeam);
   const oppPlan=h2h?((S.coaches[oj].plans&&S.coaches[oj].plans[step])||"balanced"):oj>=0?"balanced":cpuPlanOf(opponentOf(g),userIsHome?e.a-e.h:e.h-e.a);   // round 89: the computer's plan for its shape
-  const knock=SEA.phase!=="week"||!!g.cup, ctx=typeof gameCtx==="function"?gameCtx(g.home,g.away,SEA.year,step,SEA):undefined;
+  /* round 146: a cup-shaped game is not always a knockout. Soccer's European league phase is a TABLE, where a
+     draw is a legitimate result worth a point, and a first leg settles nothing either; both are pushed cup:true
+     because they need a cup's plumbing, and `!!g.cup` then had the match engine play extra time and penalties in
+     them. Measured over eight careers before the fix: all 8 level league-phase ties went to penalties, and 1 of
+     14 first legs. A competition can now answer for its own game; returning null keeps the old rule exactly. */
+  const knock=(()=>{ const C=LEAGUE&&LEAGUE.cup;
+    if(C&&C.knockFor){ const v=C.knockFor(g); if(v!=null)return !!v }
+    return SEA.phase!=="week"||!!g.cup })(), ctx=typeof gameCtx==="function"?gameCtx(g.home,g.away,SEA.year,step,SEA):undefined;
   const ckey0=callKey(step)+(slot?"#"+slot:"");
   let pm=((S.planMid&&S.planMid[ckey0])||[]).map(x=>x.slice());   // round 68: plan changes made in this game
   // round 100: the game starts on the plan its card shows. A change of your own made before the first possession of
@@ -13887,7 +15580,13 @@ function injSeason(w){ if(SEA&&LEAGUE.weeks&&SEA.step>=LEAGUE.weeks)return false
    200 hockey steps, every one a starter), so that one is consistency and not a fault anyone could see. The first
    three went in grep-verified and a run found the fourth at once, which is the whole argument for drawing the badge
    in a test (test/injury-games.js, group screen). */
-function outFor(n,team){ const g=outGamesIn(n,team);
+/* round 143 (Muse, "one source of truth"): where injSeason says a man's season is over, the badge says so too.
+   It used to print a count while the injury report and the sim summary beside it, both of which have run through
+   injSeason since round 137, said "out for the season": measured on the 9 December build, 45 men carried both at
+   once (`tools/measure/inj-badge.js`), worst a soccer man reading "OUT 54w" on a season 38 matches long. The rule
+   lives here, so all five screens that draw this badge agree without being changed. */
+function outFor(n,team){ if(typeof injSeason==="function"&&injSeason(n))return "season";
+  const g=outGamesIn(n,team);
   if(g!=null)return `${g} ${g===1?"game":"games"}`;
   return LEAGUE.daily?`${n}d`:`${n}w` }
 function stepWord(n){ const w=LEAGUE.text.stepWord||(LEAGUE.text.week?"game day":"week"); return n===1?w:w+(/h$/.test(w)?"es":"s") }   // round 117: soccer's "match" ("game day" is football's: epl-screens)
@@ -14372,6 +16071,10 @@ function endSeason(rng,choices,act,seasonTeam){
   // the entry is written before the offseason runs: promotion, relegation
   // and realignment move teams, and the season belongs to the group it was played in
   const entry=seasonEntry(my);
+  /* round 145 (soccer): bank who finished in Europe's places while the finished season is still in SEA.
+     LEAGUE.position reads SEA.table, so once the offseason has run the table is gone and the next season's
+     European field would be unknowable. Gated inside on the career's own engine. */
+  if(LEAGUE.euro&&LEAGUE.euro.bank)try{ LEAGUE.euro.bank(U,SEA) }catch(e){}
   if(typeof bankStory==="function")bankStory(entry);   // its comeback and collapse; the head-to-head with each coach (round 41)
   const known=new Set(); NAMES.forEach(t=>(U.roster[t]||[]).forEach(p=>{ if(p)known.add(p) }));   // who was on a roster before the summer
   if(typeof peopleBank==="function"&&!isHotSeat())peopleBank(entry,my);   // round 111: the room's stories (core 93_morale)
@@ -14496,6 +16199,33 @@ function postGames(){ const out=[]; if(!SEA)return out;
   const add=a=>{ if(Array.isArray(a))for(const g of a)if(g&&g.home&&g.hp!==undefined)out.push(g) };
   const bag=v=>{ if(!v||typeof v!=="object")return; if(Array.isArray(v))add(v); else for(const k of Object.keys(v))add(v[k]) };
   bag(SEA.rounds); bag(SEA.bowls); bag(SEA.titles); bag(SEA.ctGames); return out }
+/* round 146: which competition a cup-shaped game belongs to. Soccer pushes a European tie cup-shaped, because
+   it needs a cup's semantics, and the stake row then labelled it with the FA Cup's own tag and rule: the
+   player's screen read "FA CUP  A European night against Real Betis ... Level after ninety: extra time, then
+   penalties". A league can answer per game with LEAGUE.cup.tagFor / ruleFor; everything else is unchanged. */
+/* round 146: the line under the opponent's name on a next-game card. It was recStr(opp) plus
+   LEAGUE.conf.names[CONF[opp]], and a club outside this league is in neither store, so a European night read
+   "Bayern Munich  0-0-0 . undefined" on the player's own screen: the tenth instance this round of a club outside
+   NAMES reaching a store keyed by NAMES, and the first that printed the word undefined where anyone can see it.
+   An outside club has no English league record and no division, so it shows what it does have, its country,
+   through LEAGUE.conf.labelFor. */
+function oppLine(t){ const C=LEAGUE&&LEAGUE.conf;
+  const inLeague=typeof CONF!=="undefined"&&CONF[t]!==undefined;
+  if(inLeague){ const d=C&&C.names&&C.names[CONF[t]];
+    return recStr(t)+(d!==undefined&&d!==null?' &middot; '+esc(d):'') }
+  const v=(C&&C.labelFor)?C.labelFor(t):null;
+  return v?esc(v):'' }
+/* Which screen the draw button opens, and what it is called. It was hard-wired to the FA Cup's own tab, so
+   on a European night "See the draw" took the player to the FA Cup draw, a competition they were not playing
+   that night. A league answers per game; every other cup keeps the cup tab and the old words. */
+function cupViewTab(g){ const C=LEAGUE&&LEAGUE.cup;
+  return (C&&C.viewTabFor&&C.viewTabFor(g))||"1" }
+function cupViewLabel(g){ const C=LEAGUE&&LEAGUE.cup;
+  return (C&&C.viewLabelFor&&C.viewLabelFor(g))||(C&&C.groups?"See the Cup":"See the draw") }
+function cupTagFor(g){ const C=LEAGUE&&LEAGUE.cup;
+  return (C&&C.tagFor&&C.tagFor(g))||(C&&C.tag)||"CUP" }
+function cupRuleFor(g){ const C=LEAGUE&&LEAGUE.cup;
+  const r=(C&&C.ruleFor&&C.ruleFor(g)); return (r!=null?r:((C&&C.rule)||"")) }
 function gamePageGame(){ if(!gameSel||!SEA)return null;
   // a series plays the same two teams in the same building up to four times, so the key carries which game it was
   const match=x=>x&&x.home===gameSel.home&&x.away===gameSel.away&&!!x.cup===!!gameSel.cup
@@ -14768,7 +16498,7 @@ function heroResult(){
   else if(g.cup&&LEAGUE.cup){ const nx=LEAGUE.cup.rounds[g.round+1];
     // a level tie says how it was settled: a 0-0 "into the second round" read as a mystery (Ian)
     const how=g.pens?(won?"Won on penalties: ":"Lost on penalties: "):g.ot?(won?"Won in extra time: ":"Lost in extra time: "):"";
-    move=`<div class="hmove ${won?'up':'dn'}">${how}${won?(nx?(how?"into the ":"Into the ")+esc(nx.name):(how?LEAGUE.cup.name+" winners":LEAGUE.cup.name.toUpperCase()+" WINNERS")):(how?"out of the "+LEAGUE.cup.name:"Out of the "+LEAGUE.cup.name)}</div><button class="rewatch seedraw" data-cupview="1">${LEAGUE.cup.groups?"See the Cup":"See the draw"}</button>` }
+    move=`<div class="hmove ${won?'up':'dn'}">${how}${won?(nx?(how?"into the ":"Into the ")+esc(nx.name):(how?LEAGUE.cup.name+" winners":LEAGUE.cup.name.toUpperCase()+" WINNERS")):(how?"out of the "+LEAGUE.cup.name:"Out of the "+LEAGUE.cup.name)}</div><button class="rewatch seedraw" data-cupview="${cupViewTab(g)}">${esc(cupViewLabel(g))}</button>` }
   if(half)return `<div class="hero half">
     <div class="hlabel"><span class="live"></span>HALFTIME${label?" &middot; "+esc(label):""}</div>
     <div class="hscore">${ms}<span>&ndash;</span>${os}</div>
@@ -15708,7 +17438,7 @@ function nextUpHTML(my,rk){
       <div class="nextcard ${riv?'riv':''}${cupNight?' cupcard':''}">
       <div class="nlabel">${cupNight?esc(ng.title.toUpperCase())+" &middot; "+(ng.neutral?"AT "+esc((ng.site||"").toUpperCase()):ng.home===my?"HOME vs":"AWAY at"):ng.neutral?"NEUTRAL SITE"+(ng.site?" &middot; "+esc(ng.site.toUpperCase()):"")+" &middot; vs":ng.home===my?"HOME vs":"AWAY at"}</div>
       <div class="nopp">${rkTag(rk[opp])}${TL(opp)}</div>
-      <div class="nrec">${recStr(opp)} &middot; ${esc(LEAGUE.conf.names[CONF[opp]])}</div>${ng.sn>1?`<div class="nrec serline">${serLine(ng,my)}</div>`:""}
+      <div class="nrec">${oppLine(opp)}</div>${ng.sn>1?`<div class="nrec serline">${serLine(ng,my)}</div>`:""}
       ${ng.home!==my&&!ng.neutral?`<div class="venue">Road game at ${esc(opp)} &mdash;
         ${esc(venueLabel((SEA.hfa&&SEA.hfa[opp])||LEAGUE.tuning.hfa,SEA.hfa?NAMES.map(t=>SEA.hfa[t]):null))}.</div>`:""}
       ${ser?`<div class="series"><b>${ser.w}-${ser.l}${ser.d?"-"+ser.d:""}</b> in the series${
@@ -15720,8 +17450,8 @@ function nextUpHTML(my,rk){
       ${oddsHTML(my,opp,ng.home===my,ng.neutral,wp)}
       ${typeof peopleNextLine==="function"?peopleNextLine(opp):""}
       ${typeof sportNextExtra==="function"?sportNextExtra(ng,my,ngStep):""}
-      ${cupNight?`<div class="stake"><span class="stag">${esc(LEAGUE.cup.tag||"CUP")}</span><span class="sline">${LEAGUE.cup.stake(my,opp,ng)} ${esc(LEAGUE.cup.rule||"")}</span></div>
-        <button class="rewatch seedraw" data-cupview="1">${LEAGUE.cup.groups?"See the Cup":"See the draw"}</button>`
+      ${cupNight?`<div class="stake"><span class="stag">${esc(cupTagFor(ng))}</span><span class="sline">${LEAGUE.cup.stake(my,opp,ng)} ${esc(cupRuleFor(ng))}</span></div>
+        <button class="rewatch seedraw" data-cupview="${cupViewTab(ng)}">${esc(cupViewLabel(ng))}</button>`
         :((LEAGUE.cup&&LEAGUE.cup.groupLine&&LEAGUE.cup.groupLine(Object.assign({week:ngStep},ng)))?`<div class="stake"><span class="stag">${esc(LEAGUE.cup.tag)}</span><span class="sline">${LEAGUE.cup.groupLine(Object.assign({week:ngStep},ng))}</span></div><button class="rewatch seedraw" data-cupview="1">See the Cup</button>`:"")
         +st.map(x=>`<div class="stake"><span class="stag">${esc(x.tag)}</span>
         <span class="sline">${x.l}</span></div>`).join("")}
@@ -15737,10 +17467,10 @@ function nextUpHTML(my,rk){
         <div class="nextcard cupcard">
         <div class="nlabel">${esc(cg.title.toUpperCase())} &middot; ${cg.neutral?"AT "+esc((cg.site||"").toUpperCase()):cg.home===my?"HOME vs":"AWAY at"}</div>
         <div class="nopp">${TL(opp)}</div>
-        <div class="nrec">${recStr(opp)} &middot; ${esc(LEAGUE.conf.names[CONF[opp]])}</div>
+        <div class="nrec">${oppLine(opp)}</div>
         ${oddsHTML(my,opp,cg.home===my,cg.neutral,wp)}
-        <div class="stake"><span class="stag">${esc(LEAGUE.cup.tag||"CUP")}</span><span class="sline">${line} ${esc(LEAGUE.cup.rule||"")}</span></div>
-        <button class="rewatch seedraw" data-cupview="1">${LEAGUE.cup.groups?"See the Cup":"See the draw"}</button></div>`;
+        <div class="stake"><span class="stag">${esc(cupTagFor(cg))}</span><span class="sline">${line} ${esc(cupRuleFor(cg))}</span></div>
+        <button class="rewatch seedraw" data-cupview="${cupViewTab(cg)}">${esc(cupViewLabel(cg))}</button></div>`;
     });
   }
   return h;
@@ -16175,8 +17905,14 @@ function standingsView(){
   // round 69: the league's leaders sit beside the table
   // round 137 (Ian: "Table should be soccer's word only"): core said Table for every sport. The screen's own heading
   // has always said Standings; the sub-tab says it too now, and soccer sets tableTab:"Table" for itself.
-  h+=`<div class="subtabs">${[["table",(LEAGUE.ui&&LEAGUE.ui.tableTab)||"Standings"],["leaders","Leaders"]].map(([k,l])=>`<button class="subtab" data-sttab="${k}" aria-pressed="${standTab===k}">${esc(l)}</button>`).join("")}</div>`;
+  h+=`<div class="subtabs">${[["table",(LEAGUE.ui&&LEAGUE.ui.tableTab)||"Standings"],["leaders","Leaders"]].concat((LEAGUE.ui&&LEAGUE.ui.extraTab&&(!LEAGUE.ui.extraTab.on||LEAGUE.ui.extraTab.on()))?[[LEAGUE.ui.extraTab.key,LEAGUE.ui.extraTab.label]]:[]).map(([k,l])=>`<button class="subtab" data-sttab="${k}" aria-pressed="${standTab===k}">${esc(l)}</button>`).join("")}</div>`;
   if(standTab==="leaders")return h+leadersView();
+  /* a league's own extra tab (soccer's Europe): its html, not core's business. Falls back to the table if the
+     tab is no longer on offer, so a save left on it does not show a blank screen. */
+  if(LEAGUE.ui&&LEAGUE.ui.extraTab&&standTab===LEAGUE.ui.extraTab.key){
+    if(!LEAGUE.ui.extraTab.on||LEAGUE.ui.extraTab.on())return h+LEAGUE.ui.extraTab.html();
+    standTab="table";
+  }
   const mine=CONF[S.myTeam];
   let order=LEAGUE.conf.order.filter(c=>c===mine).concat(LEAGUE.conf.order.filter(c=>c!==mine));
   if(LEAGUE.groupFilter){ const g0=grpNow()==="CUP"?mine:grpNow(); h+=grpTabsHTML(false); if(g0!=="ALL")order=[g0] }
@@ -16841,10 +18577,21 @@ const ORG_WORD=(typeof LEAGUE!=="undefined"&&LEAGUE.text&&LEAGUE.text.unit)||"pr
 const SIM_BIG=typeof LEAGUE==="undefined"?"A big game is next":sideWord()==="side"?"A big game is next (a rival, a top side"+(LEAGUE.cup?", a cup tie)":")")
   :"A big game is next (a rival, a top team"+(LEAGUE.cup&&LEAGUE.cup.name?", an "+LEAGUE.cup.name+" knockout game)":")");
 const SIM_STOPS=[["big",SIM_BIG],["slide","We lose three in a row"],
-  ["hurt","One of our players gets hurt"],["decide","Something needs a decision"]];
+  ["hurt","One of our players gets hurt"],["decide","Something needs a decision"]]
+  /* both colleges have no trade of any kind, so they draw four rows and the pros five */
+  .concat((typeof LEAGUE!=="undefined"&&LEAGUE.trade)?[["deadline",LEAGUE.trade.window?"The transfer window is about to shut":"The trade deadline arrives"]]:[]);
 /* off until you tick them (Ian: sim ahead should just sim). Saves that never touched them had them
    all on by default; they start off too. */
-function simStops(){ if(!S.simStops||!S.simStopsV){ S.simStops={big:false,slide:false,hurt:false,decide:false}; S.simStopsV=2 } return S.simStops }
+/* round 144: `deadline` is the fifth switch, and the only one that starts ON. The other four stay off because
+   Ian's rule is that sim ahead should just sim; the deadline is different in kind, since it is one afternoon a
+   season that cannot be had back, and a switch that starts off is a feature no tester would ever meet. A player
+   who disagrees unticks it and is obeyed, which is what `sim-ahead.js` checks.
+   A v2 save keeps the four it already set. A save with NO version does not: those had all four on by default and
+   the v2 bump turned them off on purpose, so carrying them across would quietly undo that (caught in review; the
+   first version of this line copied them for both cases). */
+function simStops(){ if(!S.simStops||!S.simStopsV||S.simStopsV<3){ const o=(S.simStopsV===2&&S.simStops)||{};
+    S.simStops={big:!!o.big,slide:!!o.slide,hurt:!!o.hurt,decide:!!o.decide,deadline:o.deadline!==false}; S.simStopsV=3 }
+  return S.simStops }
 /* round 100: the plan the Play button will start on, under its label (Grokbot: the plan screens "silently carry the last
    plan", and Play week on a result card started the next game on it without a word) */
 function advPlanTag(){ try{ if(typeof PLANS==="undefined"||!PLANS[plan]||S.off||(live&&!live.done)||!SEA||SEA.phase==="done")return "";
@@ -16863,7 +18610,7 @@ function simTargets(){
   out.push({k:"end",l:"To the end of the regular season",to:LEAGUE.weeks});
   return out;
 }
-const SIM_WHY={big:"A big game is next.",slide:"Three defeats in a row: worth a look.",hurt:"One of your players is hurt.",decide:"Something needs a decision.",star:"One of your two best players is out for the season."};
+const SIM_WHY={big:"A big game is next.",slide:"Three defeats in a row: worth a look.",hurt:"One of your players is hurt.",decide:"Something needs a decision.",star:"One of your two best players is out for the season.",deadline:"The trade deadline is today: the market shuts after this."};
 /* round 94 (Grokbot: the sim lost an 80-rated star for the season without stopping): whatever the stop settings, a sim
    ahead stops when one of your two best players is hurt for the rest of the regular season */
 function starsOutForSeason(t){ const R=SEA.roster&&SEA.roster[t]; if(!R)return []; const left=LEAGUE.weeks-SEA.step;
@@ -16887,6 +18634,14 @@ function simRun(to){
   while(SEA.phase==="week"&&SEA.step<to){
     // before your game: is it one you'd want to play yourself?
     if(SEA.step>from&&stops.big&&(weekWeight(SEA.step)>=3||myGamesIn(SEA.step).some(g=>g.cup||g.title))){why="big";break}
+    /* round 144: the trade deadline is a day, not a line of text. Every sim in every sport ran straight past
+       it (Grokbot, Instinct), so the one afternoon a season when the market is open and shutting went by
+       unseen. It was unconditional in the first cut of this, and `sim-ahead.js` was right to fail it: with every
+       stop off, simming has to reach the end. So it is the fifth switch, on by default and obeyed when unticked.
+       The day itself was already furnished: tdReminder() writes the "last week to make a deal" card and
+       tdIncoming()/tdOfferCard() put an offer in front of you through the closing window. Only the stop was
+       missing. tdLastOpen() already knew which step that is; guard on LEAGUE.trade, which both colleges lack. */
+    if(SEA.step>from&&LEAGUE.trade&&simStops().deadline!==false&&typeof tdLastOpen==="function"&&SEA.step===tdLastOpen()){why="deadline";break}
     const h0=hurtCount(my), st0=streakOf(my), so0=starsOutForSeason(my); if(SEA.step===from)newDecision(my);   // what's on screen now isn't news
     { const ap=ENGINE_V>=12?"auto":"balanced"; S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap }   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
     SEA.userTeam=my; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;
@@ -17334,7 +19089,14 @@ function render0(){
     b.onclick=go; b.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.stopPropagation(); go() } } });
   // "See the draw": the cup page (soccer), from wherever it's offered
   document.querySelectorAll("[data-cupview]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation();
-    view="poll"; LEAGUE.ui.subtab({dataset:{et:"CUP"}}); flash=null; paneToResult(); window.scrollTo({top:0}); render() });
+    /* round 146: a competition can send this button somewhere other than the scores view's cup group. Europe's
+       own screen is round 145's extraTab, which lives on the STANDINGS view keyed by standTab, NOT the `et`
+       group tab: passing "euro" as `et` returned true and silently drew the default league table, which is
+       exactly what reading the markup instead of pressing the button failed to notice. */
+    const cv=b.dataset.cupview;
+    if(cv&&cv.indexOf("stand:")===0){ view="stand"; standTab=cv.slice(6) }
+    else { view="poll"; LEAGUE.ui.subtab({dataset:{et:"CUP"}}) }
+    flash=null; paneToResult(); window.scrollTo({top:0}); render() });
   const db=el("dback"); if(db)db.onclick=()=>{dynTeam=null;render()};
   document.querySelectorAll("[data-go]").forEach(b=>{ b.onclick=e=>{ e.stopPropagation(); goTo(b.dataset.go) }; b.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); e.stopPropagation(); goTo(b.dataset.go) } } });
   document.querySelectorAll("[data-coach]").forEach(b=>b.onclick=()=>{
