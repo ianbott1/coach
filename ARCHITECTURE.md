@@ -6398,6 +6398,81 @@ seasons, 2 pro and 4 college careers): see CHANGELOG-review/integrity.md.
 - Soccer: the Premier League is a little too predictable (rank corr ~0.9).
 - Pro hockey: year-to-year correlation of records 0.40 (NHL ~0.5).
 
+## Round 148: every game stages its moments (branch `round148`, engine 48)
+
+Built from the three testers' round 147 reports, where all three put the same item first. Muse: "the series
+already knows how to stage one moment (the baseball grand slam); it needs to stage three per game, every game."
+
+**Engine 48.** New careers get it; a season in progress keeps its own; a career adopts it at its next summer
+(99_app.js:1503). Gates the moment budget and nothing else.
+
+**What was wrong.** Every sport's choreographer picks its clips PER STRETCH and caps them there (`hlTrim` 3 in
+"key", 5 in "all"). Nothing ever looked at the GAME. So a quiet game staged almost nothing, and the stretch
+that decided it was staged no differently from any other, because no stretch knows it is the important one.
+
+**What it does.** A FLOOR under the moments a game stages, in `src/core/97_highlights.js`. Only a stretch the
+player's own mode left with NOTHING is escalated to "all" clips, and only when that stretch changed the lead
+(`hlLead`) or the game is behind a pace of three (`hlBehind`, paced by `liveTau`, which is the fraction of the
+game REMAINING, 94_staffplan.js:389). A game already staging moments is untouched. One entry point,
+`hlClipsFor`, serves the live game, the overtime and shoot-out tail, the game page's rewatch and the
+measurement, so they cannot drift apart.
+
+Two properties worth stating, because both were argued for and then made structural instead:
+- *Additive only.* The richer mode is "all", never "full": in all seven pickers "all" is a superset of "key",
+  and "full" means something else entirely (baseball and basketball return `[]` there, because every at-bat or
+  possession plays instead). No stretch can be staged with fewer clips than on 147.
+- *The suspense rule holds by construction.* An escalation adds a clip exactly where there was no clip, so
+  there is nothing for a player to compare it against and read a goal off. The first draft of the rule
+  escalated any stretch while the game was behind pace, which would have made richer staging a tell.
+
+**Measured** (`tools/measure/moments.js`, same probe and seeds on both builds, byes excluded):
+
+| | published 147 | engine 48 |
+|---|---|---|
+| games staging fewer than three moments | 8 of 68 | 1 of 68 |
+| hockey clips, median | 14 | 14 |
+| pro football / college football clips, median | 15 / 15 | 15 / 15 |
+
+The medians are the point as much as the first row: the floor lifts the games that were short and leaves the
+rest alone. An earlier version of the rule pushed hockey to 18 and was replaced.
+
+**Old careers.** At `ENGINE_NOW=47` this build and the published 47 build both MATCH the old golden in all
+seven. At 48 the only golden field that moves is `universe`, because the universe record stores `engV`
+(20_engine.js:494); every result field (games, post, champion, rec, poll, history, screens) still matches.
+Seven fast and seven full goldens re-recorded, all MATCH, 0 stale.
+
+**Four faults found in my own work this round, three of them by the advisor.** Recorded because each one
+produced a confident wrong number first:
+1. *The probe counted a bye as a game that staged nothing.* Pro football's alarming "min 0" beside a median of
+   15 was Kansas City's bye week. A probe must only count advances that produced a live game with drives.
+2. *Dead code described as the mechanism.* `hlWP`/`hlSwing` computed leverage as the swing in the game's own
+   live win chance, and `hlModeFor` never called them. I had told Ian, RESUME and a commit that this was how
+   the rule worked. Deleted.
+3. **The budget counted each stretch twice, and no node test could ever have seen it.** `hlWillPlay` asks for
+   clips and stores `HL.pending`; `hlPlay` asks again whenever the pending it finds is not this drive's. Six of
+   the seven sports reach `hlClipsFor` twice for one stretch, soccer 18 of 18, so the floor was spent at twice
+   the rate. `hlCan()` is false under the node harness, so `hlWillPlay` returns before it ever asks for clips:
+   every harness measurement was of a call path players never take. `tools/measure/callpath.js` drives a real
+   browser, wraps `hlClipsFor` and counts calls per drive; it now reports MATCH 7, the budget counting each
+   staged stretch exactly once. **The general lesson: where `hlCan()` gates the code, the harness is blind and
+   only a browser can measure it.**
+4. *A proof that compared a file to itself.* My first old-engine comparison grepped the hash out of
+   `MISMATCH <expected> expected, got <actual>` and took the FIRST one, which is the expected value from the
+   golden file and therefore equal by construction. It printed "0 of 7 moved" and proved nothing. Compare the
+   `got` value.
+
+**Two gaps left, measured with the events printed rather than guessed, and neither is quick:**
+- *Soccer, a 0-0 game staging nothing.* Its whole 90 minutes contains `sub:8 yellow:1` and no goal, save or
+  miss at all, and "all" yields 0 for every stretch. There is nothing to stage, and staging something would be
+  inventing it. This is match-engine chance generation, not highlights.
+- *Basketball lead changes on free throws.* 82% of lead-taking stretches are staged in the pro game and 84% in
+  the college game; every miss is a stretch whose events are `foul`, `foul,cue` or none. The picker only clips
+  `three` and `inside`, and `mk()` is built around a shot (a spot on the floor, passes, a shooter), so a
+  free-throw clip is new choreography.
+
+**Fast tier.** Started 12:43 on 11 December on the engine 48 build. Round 147's tier on the released build was
+206 tests with 5 failures, all known: longrun, polish, fb-full, boxscores, injury-games.
+
 ## Round 147: the cups you can find, the goal you never miss, the room that says why (branch `round147`, engine 47)
 
 Written from the three testers' reports of 10 December 2026 (docs/REVIEW-muse, -instinct, -grokbot, triaged in
