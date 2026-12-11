@@ -30,13 +30,35 @@ three players who are actually driving the room named, and a consequence the pla
 numeric gauge, though Muse asks for one three times: Ian's principle is to describe effects in words, not show
 the engine's numbers, and a reason line is what Instinct actually asks for.
 
+**BUILD 4, added 22:25 after Ian asked whether I could do more. The offseason stops punishing the player who
+trusts it, and becomes visible in-season, all seven.**
+Instinct's prerequisite and the most serious item in the whole triage. The default "everything is already set"
+plan quietly fields a worse team in three of seven games: college football kept 14 men for $5.9M of a $15.4M
+use-it-or-lose-it budget with zero portal offers (flagged 4 December, still live), college basketball left
+$14.5M of $17.6M unspent, and **pro basketball re-signed four men and went $9M over the owner's limit, on
+course for a $33M tax bill, which is an illegal default under any reading.** It also breaks Ian's own rule
+that players who sim are not punished.
+**Note honestly why this is suddenly in scope:** I deferred it to engine 47 BECAUSE it moves goldens. Tonight
+moves goldens anyway, so that justification is gone. It was my own excuse, not a real constraint.
+Ships: the staff plan is competitive and can never break a rule (no cap, apron or owner-limit breach, ever);
+under-use is allowed but never silent, so the screen states the cost before committing ("you are leaving
+$14.5M unspent, rivals are not") and the player chooses; and a lookahead panel in the other six games, modelled
+on baseball's OFFSEASON LOOKAHEAD, which is Muse's acceptance test 6.
+
 ## Then, and the freeze does not move
 - **05:15 FREEZE.** No source change after it, whatever is unfinished.
 - **05:15 to 07:45** soccer and the touched sports' goldens re-recorded with notes, the old-engine proof
   (44, 45, 46 identical to the root pages, field by field), and the fast tier.
 - **07:45 to 08:00** the round entry and the report for Ian.
-- **Cut order:** BUILD 3's non-soccer games first, then BUILD 2's non-soccer games, then BUILD 1's prize
-  money. Never the freeze, never the tier, never the old-engine proof.
+- **Cut order:** BUILD 3's non-soccer games first, then BUILD 4's lookahead panel, then BUILD 2's non-soccer
+  games, then BUILD 1's prize money. BUILD 4's illegal-default fix is NOT cuttable: it is the worst bug found. Never the freeze, never the tier, never the old-engine proof.
+
+## Parallelism, measured against Ian's question about his testers' speed
+His four reviewers ran in parallel. My bottleneck is not writing, it is his Mac: four workers, two browsers,
+and nothing beside a tier. Four parallel builds would contend for exactly that and the tier would be
+untrustworthy (CLAUDE.md records a contaminated tier costing an hour to disbelieve). So the speed comes from
+writing all four builds' code before the tier ends and paying ONE verification pass at the end, per the batch
+rule, not from running four of anything at once.
 
 ## Running: the fast tier on the RELEASED build, started 21:41, due about 23:40.
 Log: `/private/tmp/claude-501/s/085514742691/scratchpad/tier.log`. 17 passed; its one failure, "long careers
@@ -45,8 +67,32 @@ It is the baseline that makes the MORNING tier's failures attributable, so it ru
 **Nothing runs beside it and nothing is written to `dist/`.** Writing source files is neither, so BUILD 1's
 code is written now and built at 23:40.
 
+## Done so far tonight (code WRITTEN, none of it measured: the tier owns the machine until about 23:40)
+- Engine bumped to 47. This is what makes tonight features: a season in progress keeps its own engine.
+- BUILD 1 (5f21a1d): hub Cups and Europe panel with each competition's next round, its WEEK and the opponent,
+  each row opening that competition; the Carabao bracket from the round you enter instead of the quarter-finals;
+  giant-killings flagged as the FA Cup has flagged them since round 97; prize money for both cups paid to EVERY
+  club into u.kitty, which tKitty already spends in the summer. Folded in: the undefined European ordinal in
+  both the pre-game panel and the post-match verdict, and the recap that dropped the match-winner.
+- BUILDS 2 and 3 (da4b6c8): no skip can cross a goal, per sport, with the flag cleared BEFORE the highlight
+  decision so the goal is actually shown; and morale says WHY it moved, in words, naming who rose and fell,
+  numerically inert by construction.
+- Probes written, none run: cup-reach.js (Muse's test 4 AT STEP 0), skip-goal.js (goals shown vs goals scored
+  driving a match with nothing but Skip), default-plan.js (the committed offseason against the owner's limit).
+  EACH MUST FAIL ON THE RELEASED BUILD before it is worth anything.
+- Tier so far: 84 ok, 4 FAIL, and all four are the known ones at docs/RESUME.md:399-401 (polish, fb-full,
+  boxscores, longrun). Nothing new.
+
+## BUILD 4's first step is a MEASUREMENT, not a fix
+nflResignPlan already checks `pay+ask<=lim-ROOKIE_ROOM` (nba/26_offseason.js:67), so Instinct's $9M breach has
+another cause. The likeliest is line 59 falling back to `TAX_LINE` when u/t do not resolve, and an owner's
+limit can sit BELOW the tax line (24_cap: an owner who paid the tax for a losing season cuts it to the tax
+line). That is a hypothesis. default-plan.js settles it by measuring the COMMITTED state. Do not patch line 59
+on the strength of the reasoning above.
+
 ## Next action, in order:
-1. Write BUILD 1's code. No build, no probe, no `dist/` write until the tier ends.
+1. At 23:40 read the tier, then build and run the three probes against the RELEASED root build first
+   (`DIST=.`), which is where they must fail, then against this build.
 2. At 23:40 read the tier, then build soccer and measure BUILD 1 against Muse's test 4 AT STEP 0, which must
    fail on the released build first.
 3. BUILD 2, then BUILD 3, per the timestamps.
