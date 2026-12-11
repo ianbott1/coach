@@ -78,6 +78,20 @@ in-game decisions beat the sim"). tools/measure/slot-bias.js, N=500 mirrored pai
 ##   none of it was. The squads are copied into the season now. NOTE: goal totals moved 25 -> 34, because real
 ##   squads change how the matches play out (the build sets program, perceived and trueBase too).
 
+## BUILD 2 IS DONE AND MEASURED (18:15). Europa and Conference Leagues work end to end: the right clubs, the
+## right words, named opponents, five knockout rounds, a champion, the rollover into season two through the
+## real euroBank, an identical reload, and engines 44 and 45 unmoved (identical to d55d9a1, the commit before
+## Build 2). Nine phone shots at 390px in all three competitions, no page errors.
+## Faults found and fixed in Build 2, every one of them by measuring or LOOKING, none by reading code:
+##   1. a Europa season seated none of its 35 clubs, so the first match threw inside Talent.eff
+##   2. the opposition's scorers were "a forward" (0 of 15 named); now 34 of 34
+##   3. the first fix for that did nothing, because sea.roster is a copy taken at season construction
+##   4. the fixture title said "Europe" in every competition
+##   5. the tab and its heading said EUROPE in a Conference League career
+##   6. the action button said "Play the champions league", lowercased, in Build 1 too
+## Three bugs the advisor caught BEFORE any of it ran: top four to the Champions League where this game gives
+## England five, a club in nothing losing Europe entirely, and the banked order cut to eight.
+
 ## Running: nothing.
 
 ## NEXT, in order:
