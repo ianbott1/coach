@@ -2635,8 +2635,14 @@ function goTo(k){ const my=S.myTeam; flash=null; playerSel=null; gameSel=null;
     /* round 147: "cup:<tab>" opens a competition from the hub's Cups panel. It PRESSES the league's own subtab
        handler rather than assigning its module state, because a view resets its tab to one of its own list and a
        direct assignment renders whatever the view prefers (CLAUDE.md records this costing a measurement). */
-    else if(k&&k.indexOf("cup:")===0){ view="poll";
-      try{ if(LEAGUE.ui&&LEAGUE.ui.subtab)LEAGUE.ui.subtab({dataset:{et:k.slice(4)}}) }catch(e){} }
+    else if(k&&k.indexOf("cup:")===0){ const cc=k.slice(4);
+    /* round 147: Europe is NOT an `et` subtab. 99_app.js's data-cupview handler says why: it lives on the
+       STANDINGS view keyed by standTab, and passing "euro" as an `et` "returned true and silently drew the
+       default league table". I did exactly that, and test/golinks.js caught it by PRESSING the row: it landed
+       on view poll with the heading "The table". Same convention as data-cupview now. */
+    if(cc.indexOf("stand:")===0){ view="stand"; standTab=cc.slice(6); flash=null; paneToResult(); window.scrollTo({top:0}); render(); return }
+    view="poll";
+      try{ if(LEAGUE.ui&&LEAGUE.ui.subtab)LEAGUE.ui.subtab({dataset:{et:cc}}) }catch(e){} }
   save(); render(); window.scrollTo({top:0}) }
 function teamCardHTML(my,rk,co){
   let h=`<div class="idcard" style="--tc:${teamInk(my)};border-left:4px solid ${teamInk(my)}">

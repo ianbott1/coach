@@ -1,5 +1,5 @@
 {
- "fp": "a5bea5d3804c66ba",
+ "fp": "7f9c5cdc6b0de9b8",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -805,6 +805,11 @@
    "fp": "a5bea5d3804c66ba",
    "from": "aa5a9382be36ff35",
    "note": "Round 147, engine 47. Four builds from the testers' reports of 10 December 2026. Cup prize money for both domestic cups paid to every club into the transfer kitty (engine 47), a Cups and Europe panel on the team page, the Carabao bracket from the round you enter, giant-killings flagged; no skip can cross a goal (every goal in soccer and hockey, a lead change or a big swing elsewhere), measured 8 of 16 goals crossed in soccer and 11 of 18 in hockey on the released build against 0 here; morale records and says why it moved, numerically inert by construction and confirmed so by the old-engine proof; and the staff now bid in the market (pxStaffOffers, engine 47), where the offers list was the only choice on the summer screen with no staff plan behind it. Screens moved in all seven from the panel and the dressing-room reason line. Behaviour moved on engine 47 only: the kitty and the staff offers. Old engines proved identical field by field at 44, 45 and 46 (81 comparisons, only screens differing)."
+  },
+  {
+   "fp": "7f9c5cdc6b0de9b8",
+   "from": "a5bea5d3804c66ba",
+   "note": "Round 147, later, soccer only. Two faults of my own that the tier caught, both fixed. The recap's new other-scorers line pushed one sentence PER SIDE and did so before the existing out.length<4 guard, so a four-sentence paragraph became five and broke the two-to-four rule test/game-story.js:60 enforces; it is one merged sentence now, added only when there is room. And the Cups and Europe panel's Europe rows passed EURO as an `et` subtab, which does not exist: Europe is round 145's extraTab on the STANDINGS view keyed by standTab, so the rows landed on the poll view showing the league table. They pass stand:euro now and goTo routes it. test/golinks.js judged neither key before, because its expectation chain ended in false and failed every new card link by default; it asserts both now, which is what caught the Europe fault by pressing the row."
   }
  ],
  "result": {
@@ -819,7 +824,7 @@
     "heis": "1fcefcf270480801",
     "history": "452d60c167fd8df2",
     "universe": "60f63d5915c8a839",
-    "screens": "530057dc736407b9"
+    "screens": "ccc5a0dd681b7bf9"
    },
    {
     "year": 2027,
@@ -831,7 +836,7 @@
     "heis": "6d1b62dc8e383ec3",
     "history": "76565e6d30e48c79",
     "universe": "3912d417804dd15b",
-    "screens": "1a7f24e661519a66"
+    "screens": "b9211dd631244b98"
    }
   ],
   "Wrexham#777": [
@@ -845,7 +850,7 @@
     "heis": "2a3fef42c61f17a3",
     "history": "fc91d6fe31d50b0f",
     "universe": "f3c8be37fbd3f7cc",
-    "screens": "4630344b1f14b949"
+    "screens": "37f0a0e57a2147af"
    },
    {
     "year": 2027,
@@ -857,7 +862,7 @@
     "heis": "675d3d7ece922b5c",
     "history": "741f64fecbc91d30",
     "universe": "62c0b36e7bcd0c5d",
-    "screens": "c01bd4c549524404"
+    "screens": "442308f9715ceca4"
    }
   ],
   "schedules#60": [

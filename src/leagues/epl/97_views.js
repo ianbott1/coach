@@ -275,11 +275,11 @@ function cupsAheadHTML(){
     let fate=null; try{ if(typeof euroFate==="function")fate=euroFate(SEA,my) }catch(e){}
     const nx=(SEA.sched||[]).filter(g=>g.euro!==undefined&&g.week>=step&&(g.home===my||g.away===my))
       .sort((a,b)=>a.week-b.week)[0];
-    if(nx)out.push(row(nm,"EURO",(nx.title?esc(nx.title):"European night")+" &middot; week "+nx.week,
+    if(nx)out.push(row(nm,"stand:euro",(nx.title?esc(nx.title):"European night")+" &middot; week "+nx.week,
       (nx.home===my?"vs ":"at ")+esc(nx.home===my?nx.away:nx.home)));
-    else if(fate&&fate!=="winners")out.push(row(nm,"EURO","out in the "+esc(fate),"out"));
-    else if(E.winner===my)out.push(row(nm,"EURO","you won it this season","won"));
-    else out.push(row(nm,"EURO","in the competition","")); }
+    else if(fate&&fate!=="winners")out.push(row(nm,"stand:euro","out in the "+esc(fate),"out"));
+    else if(E.winner===my)out.push(row(nm,"stand:euro","you won it this season","won"));
+    else out.push(row(nm,"stand:euro","in the competition","")); }
   /* round 147: what the cup run has earned, which before tonight was nowhere in the game. It is real money:
      it sits in u.kitty and the summer window spends it (27_transfers.js tKitty). */
   const pz=(typeof cupPrizeOf==="function")?cupPrizeOf(SEA,my):0;

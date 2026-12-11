@@ -11,8 +11,17 @@ const G=[['football-coach.html','Alabama'],['football-coach-pro.html','Denver'],
   const res=[];
   for(let i=0;i<keys.length;i++){ await pg.evaluate(()=>{ view='team'; dynCoach=null; dynTeam=null; render() });
     const el=(await pg.$$('[data-go]'))[i]; if(!el){ res.push(keys[i]+':gone'); continue } await el.click();
-    const st=await pg.evaluate(()=>({view,dynTab,dynTeam,dynCoach,stConf,h:(document.querySelector('main h2,main .grouphead')||{}).textContent||''}));
-    const ok=keys[i]==='team'||keys[i]==='record'?st.view==='dyn'&&st.dynTeam:keys[i]==='group'?st.view==='stand':keys[i]==='rank'?st.view==='poll':keys[i]==='coach'?st.view==='dyn'&&st.dynCoach:false;
+    const st=await pg.evaluate(()=>({view,dynTab,dynTeam,dynCoach,stConf,standTab:(typeof standTab!=='undefined'?standTab:null),h:(document.querySelector('main h2,main .grouphead')||{}).textContent||''}));
+    const ok=keys[i]==='team'||keys[i]==='record'?st.view==='dyn'&&st.dynTeam:keys[i]==='group'?st.view==='stand':keys[i]==='rank'?st.view==='poll':keys[i]==='coach'?st.view==='dyn'&&st.dynCoach
+      /* round 147: soccer's team card gained the Cups and Europe rows, and this chain ended in `false`, so it
+         failed every new key by default. Worth saying what it then CAUGHT, because it was a real fault and not
+         just an unknown key: cup:EURO landed on view poll with the heading "The table". Europe is not an `et`
+         subtab, it is round 145's extraTab on the STANDINGS view keyed by standTab, which 99_app.js's
+         data-cupview handler already warns about in so many words. Pressing the row found it; reading the
+         markup would not have. */
+      :/^cup:stand:/.test(keys[i])?st.view==='stand'&&st.standTab===keys[i].slice(10)
+      :/^cup:/.test(keys[i])?st.view==='poll'&&/cup/i.test(st.h)
+      :false;
     if(!ok)bad++; res.push(keys[i]+(ok?':ok':':FAIL '+JSON.stringify(st))) }
   if(keys.length<5){ bad++; res.push('only '+keys.length+' links') } console.log(f.padEnd(26),w,res.join(' '),errs.length?'ERR '+errs[0]:''); await pg.close() }
  console.log(bad?'MISMATCH':'MATCH'); await b.close() })();
