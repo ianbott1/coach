@@ -1,5 +1,5 @@
 {
- "fp": "1c8602dfffbe3faf",
+ "fp": "8e9af575ef4e0745",
  "log": [
   {
    "fp": "8dd825c749242721",
@@ -395,6 +395,11 @@
    "fp": "1c8602dfffbe3faf",
    "from": "efeec06f4c56437c",
    "note": "Round 149, engine 49: five builds that read ledgers the game already wrote and never spoke. The rivalry you earned (the fixture card names the club that owns you, the result card marks the night a streak ends), your word as a reputation (the same promise is worth +6, +3 or +8 by your record), the press asking about an earned rivalry, a first-season coordinator reading less certainly, and a man owed an unkept promise leaving bitter. Two fields move. SCREENS carries the new lines. UNIVERSE moves because ENGINE_NOW went 48 to 49, and everything the universe feeds (games, post, champion, rec, poll) matches in all seven, so no result moved: the morale, trust and read-spread changes did not shift a single outcome in the walk. Proved separately: with ENGINE_NOW=48 all seven fingerprints are IDENTICAL to the published build, so every released career is untouched."
+  },
+  {
+   "fp": "8e9af575ef4e0745",
+   "from": "1c8602dfffbe3faf",
+   "note": "Round 150, engine 50: four builds. Milestones the game recorded and discarded now reach the\nnews desk; the night before an elimination game gets the room and the captain you named; the\nscout names the man who did the damage out of his own box scores; and a man closing on a\ncareer milestone can no longer be crowded off his own team page by a better player's good\nweek. universe moves because uStart carries engV, 49 to 50, and nothing else: forced to\nENGINE_NOW=49 this same build is hash-identical to round 149's record in all seven sports,\nevery field, screens included."
   }
  ],
  "result": {
@@ -408,8 +413,8 @@
     "poll": "ca5a509f9dff74e0",
     "heis": "3dc0750b4ab31def",
     "history": "ee8938dd59e441d6",
-    "universe": "760ba3ad9ac38c24",
-    "screens": "9cc06255c5d505b2"
+    "universe": "9347d9686a901fa3",
+    "screens": "89c3c6dce8407aa7"
    }
   ]
  }
