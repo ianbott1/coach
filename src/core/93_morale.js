@@ -294,7 +294,20 @@ function applyTalk(sea,T,a){
     else if(a==="meeting"){ const L=R.some(x=>x&&traitsOf(x).le>=14); chem(L?7:2); all(L?2:-1); out=L?"It got loud, then it got better. The senior players carried it.":"It didn't clear the air much. Nobody in there leads the room."; tone=L?"ok":"" }
     else { out="You let the senior players sort it out."; tone="" }
   }else if(T.k==="contract"){
-    if(a==="promise"){ add(p,6); trust(p,1); P.asked["promised|"+p.n]=1; prMake(sea,my,R.indexOf(p),p,"contract"); out=`${p.n} is happy to wait for the ${typeof OFFW==="function"?OFFW():"summer"}. He'll remember if the call never comes.`; tone="ok" }
+    if(a==="promise"){
+      /* Round 149 build 2, engine 49: YOUR WORD IS YOUR REPUTATION.
+         The receipts recorded kept and broke all night and nothing ever read them. Now the record decides what
+         a promise is worth. A man who has watched you break your word takes less from the same sentence and
+         gives you no trust for it; a man who has seen you keep it takes more. Same words, different value,
+         which is the point: the promise stops being free. Confined to your own club and run through the
+         existing add and trust channels, so no league-wide calibration target can move. */
+      const rep=rivV49()?repOf(my):null, doubt=!!(rep&&rep.broke), good=!!(rep&&rep.kept&&!rep.broke);
+      add(p, doubt?3:good?8:6); trust(p, doubt?0:1);
+      P.asked["promised|"+p.n]=1; prMake(sea,my,R.indexOf(p),p,"contract");
+      out=`${p.n} is happy to wait for the ${typeof OFFW==="function"?OFFW():"summer"}. He'll remember if the call never comes.`
+        +(doubt?` So does the room: ${rep.broke===1?"you made this promise once before and broke it":`you have broken this promise ${rep.broke} times`}.`
+         :good?` Your word has been good before, and he knows it.`:``);
+      tone="ok" }
     else { if(t.pr>=12){ add(p,1); out=`${p.n} understands. The season first.`; tone="" } else { add(p,-5); out=`${p.n} took that as a no.`; tone="no" } }
   }else if(T.k==="mentor"){
     if(a==="pair"){ add(p,6); p.mentor=1; if(q){ const v=traitsOf(q); add(q,v.le>=12?3:v.am>=14?-3:0) } out=`${p.n} is with ${q?q.n:"a veteran"} now.${q&&traitsOf(q).am>=14&&traitsOf(q).le<12?" The veteran would rather be worrying about his own game.":""}`; tone="ok" }
@@ -679,6 +692,12 @@ function prMake(sea,team,slot,p,kind){
    is in now, which is repair rather than loss. Two namesakes mean we do not guess (this repo's notes warn that a
    club can carry two men of one name), and a man who is not on the roster at all is left for the summer to
    settle: `prSummer` closes open promises once a season, which is the right place for an outcome, not a render. */
+/* What your word has been worth, out of the receipts the summers settled. */
+function repOf(team){
+  try{ const B=prBook(); let kept=0, broke=0, gone=0;
+    Object.keys(B).forEach(k=>{ const r=B[k]; if(!r||r.team!==team)return;
+      if(r.status==="kept")kept++; else if(r.status==="broke")broke++; else if(r.status==="gone")gone++ });
+    return {kept:kept, broke:broke, gone:gone} }catch(e){ return {kept:0, broke:0, gone:0} } }
 function prFor(team,slot){
   try{ const B=prBook(), R=(typeof U!=="undefined"&&U.roster&&U.roster[team])||[], m=R[slot];
     if(!m)return null;
