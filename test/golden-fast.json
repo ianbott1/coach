@@ -1,5 +1,5 @@
 {
- "fp": "4a28dc0155ae22ee",
+ "fp": "51bc946d289f8439",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -340,6 +340,11 @@
    "fp": "4a28dc0155ae22ee",
    "from": "85be97d4b2e0f2f6",
    "note": "Engine 48 (round 148): the moment budget. The only golden field that moves is `universe`, because the\nuniverse record stores engV (20_engine.js:494) and that is now 48. Measured: at ENGINE_NOW=47 both this\nbuild and the published 47 build MATCH the old golden exactly in all seven, so an old career is unchanged;\nat 48 every result field (games, post, champion, rec, poll, history, screens) still matches and only the\nstored engine number differs. The budget itself is invisible to the walk because hlCan() is false in the\nharness, so no clip is ever played there; it is measured by tools/measure/moments.js and callpath.js."
+  },
+  {
+   "fp": "51bc946d289f8439",
+   "from": "4a28dc0155ae22ee",
+   "note": "Round 149: the club head-to-head line now survives the summer. h2hBank was reached only from the hot-seat branch, so a solo career banked no club record and the line, which draws 52 of 52 times inside a season, went blank at the first meeting of the next one. Measured as the only markup change in all five moved leagues: one line added, carrying the year of the earlier season."
   }
  ],
  "result": {
@@ -354,7 +359,7 @@
     "heis": "730b5a62dc96c65a",
     "history": "b0e69de0e8515f2d",
     "universe": "c9d7ce5cf0b8b0a4",
-    "screens": "abd3a5a34d585011"
+    "screens": "9117124d8c3ad181"
    }
   ]
  }
