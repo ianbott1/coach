@@ -1,115 +1,70 @@
-# Resume
+# RESUME
 
-## Done
-- **Round 148 is released-ready on branch `round148`.** Engine 48: every game stages its moments. Games staging
-  fewer than three moments went from 8 of 68 (published 147) to 1 of 68, byes excluded, with hockey 14 and both
-  footballs 15 clips median on BOTH builds, so nothing was inflated.
-  - Tier on the engine-48 build: 206 tests, 5 failing, identical name for name to round 147's tier on the
-    released build (longrun, polish, fb-full, boxscores, injury-games). A raw `grep -c FAIL` says 7; two of those
-    are indented detail lines inside fb-full and injury-games and appear in round 147's log too.
-  - `regressions` on the root build: MISMATCH 5 of 11183, exactly the published baseline. Root pages equal
-    dist/site byte for byte; stamps MATCH.
-  - The gate proof that counts: `ENGINE_NOW=47 DIST=dist/site node tools/measure/moments.js` returns 8 of 68, the
-    published baseline. The goldens CANNOT prove this, because `hlCan()` is false in the harness, no clip is ever
-    played in the walk, and a broken gate would move no hash.
-  - **A bug I reported that did not exist**, corrected in ARCHITECTURE: the "double count" from callpath. In that
-    same output "asked twice" equals drives minus staged in all seven (18-0, 12-8, 8-5, 9-9, 20-15, 24-16, 9-5),
-    so the stretches asked twice are exactly those that returned NO clips, and an empty stretch never increments
-    the counter. The 8-to-1 result was valid before the "fix". The dedupe stays as a guard but repaired nothing.
-- **Ceremony cut, on Ian's push-back** ("It seems like you waste a lot of time with testing", 11 December). Of the
-  40 minutes left in the release chain, about 25 could not have discovered anything and were dropped: the engine
-  44 and 46 proofs (the gate is `ENGINE_V>=48`, so every engine below 48 runs identical code and 47 was already
-  proved) and the 28 phone shots (only `universe` moved at engine 48, `screens` matched in all seven, and round
-  148 touches zero CSS files, so no markup could differ). Kept: the root copy, the byte checks, the stamps,
-  `regressions` and `confirm-taps`. The rule to apply first: ask what a check could discover before running it.
+## Overnight plan, 11 to 12 December 2026. Ian is asleep and up at 08:00.
+He asked for something more ambitious than a batch of fixes, and to work continuously without stopping.
+Engine 49 is the mechanism: a season in progress plays on its own engine and a career adopts 49 at its next
+summer, so new behaviour ships without touching a single released career.
+
+**The headline: the career answers back.** Round 149 wrote three ledgers and reads none of them. The promise
+receipt records kept, broke and gone; `S.h2h` records every club you have played; `sagaOf()` holds the career's
+story book. All of it is written and never spoken. That is the same "no reader" fault that made the promise
+invisible in the first place, and tonight it becomes the feature.
+
+1. **The rivalry engine.** The nemesis stops being a line and becomes a state the game acts on: a rivalry that
+   builds across seasons out of the banked ledger, the room caring more before those games, finally beating the
+   club that owns you written into the career book as an event, and the opposing coach followed across his clubs.
+2. **Your word is your reputation.** The promise receipts aggregate. The room cites a promise you broke the next
+   time you make one; a kept promise buys loyalty; re-signings answer to your record. Every effect runs through
+   the existing morale and trust channels on the user's own club, so no league-wide calibration target can move.
+3. **The press room**, if the clock allows: questions drawn from those same ledgers. First to be dropped.
+
+## Clock, back from 08:00. Drop scope, never the freeze.
+- 22:30 to 01:30 build 1, the rivalry engine, gated on engine 49.
+- 01:30 to 04:00 build 2, reputation.
+- 04:00 to 04:45 build 3 (press room) only if build 2 is measured and committed. Otherwise skip it.
+- **04:45 FREEZE.** No source changes after this. Build the site, parse-check, re-record the goldens ONCE for the
+  whole night, and run the engine-48 proof that old careers are untouched.
+- 05:00 to 07:10 the fast tier, alone, nothing beside it, nothing written to dist/.
+- 07:10 to 07:45 release steps, ARCHITECTURE entry, this file.
+- 08:00 one merge waiting for Ian, and a plain status.
+
+## Stated defaults, so nothing waits on an answer
+- The staff question he did not answer: **real effects first**, not hire and fire. Coordinators that change what
+  happens are worth more than a hiring screen, and the hiring can follow in round 150.
+- If engine 49 is outside the calibration targets in ARCHITECTURE.md at the freeze, tier the tag
+  `r149-gate-2153` instead and say so. Never ship a sim change that misses calibration.
+- Never push to main, never publish, never merge. Those are Ian's, at 08:00.
 
 ## Running
-- Nothing.
+Nothing.
 
-## Thread two (the nemesis): built, and ONE GATE LEFT
-Committed on `round149`. The headline is not the feature, it is a bug in shipped code that the feature uncovered.
-- **`h2hBank` never ran in a solo career.** It is reached only from `writeSeasonHistory`, which is called only
-  inside the hot-seat branch of the offseason. Measured: a hockey season finishing 0-4 against Toronto had
-  `S.h2h` empty and `S.h2hY` undefined, and `h2hWith` returned the record live before the summer and null after
-  it. So the card's own "against them in your games", which prints the year of older meetings and plainly means
-  the career, could only ever show the season in progress, and every rivalry reset each summer. That is Bich's
-  Cleveland. Fixed in the same window as the story bank: 31 clubs banked, Toronto carried at 0-4.
-- `nemRec` / `nemTop` / `nemFact` / `nemLine` name ONE club and give one factual mismatch (the aggregate across
-  the meetings it can account for). Floor of three defeats, because at two, baseball called Houston "the one that
-  keeps beating you" in April on 0-2 while the real tormentor was the Yankees at 3-10.
-- `h2hAdd` now carries the aggregate (`gf`, `ga`, `gn`, `worst`), additive, so an older career accumulates from
-  its next banked season and the line never claims meetings it has no goals for.
-- Measured over two seasons: the line fired on 4 fixtures against the carried nemesis in hockey and 1 in soccer,
-  and 0 of 80 and 0 of 50 OTHER opponents showed it, which is Muse's condition.
-- Deliberately NOT done: a second W-L line. The card already carries the record and the last result.
+## Done tonight
+- **Round 149 thread one, the promise**: a receipt the career keeps, following the man when his roster slot moves,
+  said on his contract row, named on the plan card when the plan breaks it, settled kept or broken by the summer.
+  `test/promise.js`, eight counted groups, every one 0 on the published build.
+- **Round 149 thread two, the nemesis and a real bug**: `h2hBank` was reached only from the hot-seat branch, so a
+  solo career banked no club record. The head-to-head line draws 52 of 52 times inside a season on both builds, so
+  it was never missing mid-season: it went blank at the first meeting of the next one, every summer, for every solo
+  career. That is Bich's Cleveland. `nemTop` names one club on a floor of three defeats; `nemFact` gives the
+  aggregate and counts only the meetings it can account for.
+- **The gate, closed and measured, not assumed.**
+  - RAW screens dumps of all five moved leagues against the published root build: the only markup change is ONE
+    line, the club record appearing where the old build drew nothing, carrying the earlier season's year.
+  - All seven FULL goldens MISMATCH in `screens` only, no result field, across multi-season walks.
+  - `test/h2h-bank.js`, the count a hash cannot do: pro football 17, 34, 51 and college football 13, 26, 39,
+    exact, aggregate agreeing. Every figure is 0 on the published build.
+  - The five moved fast goldens re-recorded and committed. The seven full ones deliberately NOT re-recorded yet:
+    tonight moves them again, so they are re-recorded once at the freeze.
+- Fallback tag `r149-gate-2153`.
 
-**THE GATE LEFT, and nothing should be re-recorded before it.** Seven fast goldens run once: 5 of 7 moved, all of
-them in `screens` only and no result field anywhere (soccer and college basketball unmoved), so the simulation is
-untouched. But the TEXT of that move has not been read. It is expected to be the new line plus the h2h line now
-carrying career data, which is the fix working, and it must be proved rather than assumed: build `HEAD~1` into its
-own directory, dump `SCREENS` for both, and read the diff. If it contains anything else, that is a real finding.
-
-## Done since (11 December, evening)
-- Thread one of round 149 is complete and committed on `round149`: the contract promise is a receipt the career
-  keeps, it follows the man when his slot moves, and it is said on his own contract row. Eight counted groups
-  MATCH; every group is 0 on the published 148 build.
-- Round 148's release commit is on `round148` where it belongs (`c240bd7`). My `git add -A` had swept the nine
-  root pages onto `round149`; the commit was split and the branches rebased. The root pages were verified to be
-  the clean engine-48 build (0 occurrences of round 149's code in them).
-- Two stale source comments corrected, both of which ship inside every page: the engine's "always" (it is a
-  floor) and the highlights header's leverage/liveChance mechanism (`hlWP`/`hlSwing` were never called and are
-  deleted). Goldens unmoved, because JS comments are not markup.
-- FEEDBACK's promise item marked done, naming what is still open under it.
-
-## Round 149: THE SEASON REMEMBERS (branch: still `round148`, cut `round149` before the next commit)
-Both 11 December reviews reached the same sentence from opposite directions: the engine remembers numbers, not the
-season. Thread one is the contract promise, and its root cause was one grep:
-
-    grep -rn 'promised|' src/     ->  one hit, and the hit is the write
-
-`P.asked["promised|"+name]=1` was written in exactly one place and **read nowhere in the codebase.** It also could
-not have survived a reload (`sea.ppl` is non-enumerable; a 977KB save carries no "promised|", no "asked", no
-"ppl"), and it was keyed by name, which this repo's own notes warn against. So the game said "He'll remember if
-the call never comes" and had nothing that could remember.
-
-### Built (measured, not read)
-- The receipt lives on `S.saga`, the career's own story book, beside the duels, captaincies, chases and the men
-  who left. Measured: a value written there appears in the save text. `pplInit` already reads `u.caps` back the
-  same way, which is exactly why testers found captains carry over and promises vanish.
-- `prMake` / `prFor` / `prClose` / `prSummer` in `93_morale.js`, keyed by **slot**, the same identity the contract
-  row uses (`R=U.roster[my]`, rows by index), with the name kept beside it so a slot that changed hands is closed
-  rather than mistaken for the promised man.
-- `prTag` in `94_staffplan.js` puts it on the man's own contract row, beside the staff's recommendation, and the
-  plan card names any promise the plan would break. It only judges the plan where his contract is actually up.
-- The summer settles every open promise (`prSummer` at `99_app.js`, by the roster after the summer's moves).
-
-### Measured
-- nfl: "You promised him. You told him the call would come in 2026. Your plan lets him go. Staff: let go, his age:
-  37 next season." Same in nba, nhl, epl.
-- On the PUBLISHED 148 build, same seed and the same 20 advances: no receipt, and the row does not mention it.
-- The receipt survives a save and a fresh page intact (who, slot, team, year, status), which is Muse's first pass
-  condition.
-- No false positives: an unpromised row never claims a promise.
+## Two mistakes of mine tonight, recorded so they are not repeated
+- I ran on `main` for about half an hour after Ian's merge without checking the branch, which is the trap
+  CLAUDE.md records from round 142. Every measurement held because they all read `dist/site`, but the re-recorded
+  goldens landed on main's tree and had to be moved. **Check the branch after anyone merges.**
+- I told Ian the full goldens would prove the banking accumulates. They cannot: a hash cannot tell 2-2 from 4-4.
+  The count test exists because of that correction.
 
 ## Next action
-1. Read the screens text diff for thread two (above), then re-record the five moved fast goldens with a note
-   saying what moved. Only after the diff.
-2. The fired assistant: looked for and NOT located as written (see FEEDBACK). Needs Ian's call on the mechanism,
-   or the reviewers' own words from the PDFs, before anything is built. My search was also cut by `head` and
-   mostly limited to `src/core`, so it is not a proof of absence: `grep -rn "staffOpenBy" src/` uncut and the
-   league folders are the places still to look.
-3. Making a broken promise cost something in the simulation. That moves results, so it is gated on engine 49 and
-   checked against the calibration targets.
-4. Not yet done anywhere: the full goldens for this batch (CLAUDE.md: once per batch, not per item) and a tier.
-   Both belong at the end of the round 149 batch, not now.
-
-## For Ian
-- `round148` is ready and ends with its release commit (`c240bd7`), a fast-forward away from main. Everything in
-  the procedure is done and clean: tier 206 tests with the same five failures as round 147 name for name,
-  regressions 5 of 11183 (the baseline), confirm-taps MATCH 195, root pages byte-identical to dist/site, stamps
-  MATCH, old careers proved by the measurement the goldens cannot make.
-- `round149` sits on top of it with thread one of "the season remembers".
-
-## Standing
-Never push to main, never publish, never merge: Ian does those. Cap four workers and two browsers, nothing beside
-a tier. Verify by measurement, not by reading code.
+1. Build 1, the rivalry engine, on engine 49. Gate: new counted groups that fail under `ENGINE_NOW=48`.
+2. Build 2, reputation, same shape.
+3. The freeze at 04:45, in the order given above.
