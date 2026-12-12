@@ -49,11 +49,21 @@ git checkout main && git merge --ff-only round149 && git push origin main
   trap CLAUDE.md records. It now sweeps every club met (78 checks a group) and FAILS if no
   discriminating case appears. A false claim in the source comment, that the standout is
   banked into the h2h ledger, is struck; nothing banks it.
-- **Next**: the milestone CHASE (triage item 3's open half). My first diagnosis was WRONG and
-  the advisor caught it: 15,000 IS in the RB list, so that crossing is recorded and the chase
-  ending afterwards is correct. The open parts are the man who finished six short of 200 with
-  no word, and the countdown that ticked 16, 12, 7, 2 and then stopped. Read the tester's own
-  report before building. Then the gate: goldens for all builds, the engine-49 proof, the tier.
+- **Build 4 `e33b3851`, the chase outranks the chatter.** The testers' unremarked near-miss
+  and their 250-point countdown going quiet were NOT the milestone code: `starsHTML` shows
+  four stories (two in pro football) sorted by player RATING, so a career chase loses to any
+  four better-rated team-mates with anything to say. Engine 49, one season each: 348 of 470
+  chase-steps crowded out in baseball, 223 of 333 hockey, 198 of 247 pro football, and the
+  men never shown were Micah Villa at ONE from 50 home runs, Owen Pike at TWO from 250 points
+  (their own countdown) and Isaiah Hoffmann at one from 10 interceptions. Half the slots are
+  now reserved for the chase, closest first. `test/chase.js`: closest 0 on 50 against 99
+  steps on 49, cap held, variety on every step.
+- **Next**: the gate for all four builds, nothing else outstanding in tier 1. Seven fast
+  goldens and seven full, the engine-49 proof against the round 149 build (every build moves
+  `screens`; build 4 moves core, so all seven), then the fast tier with
+  `WORKERS=4 BROWSERS=2`. `test/known-failures.json` separates the five known from anything
+  new. Still open from the triage: whether "against them in your games" is the career's
+  record or this season's.
 - **Not yet run for round 150**: goldens (both builds move `screens`), the tier, the
   engine-49 proof against the round 149 build.
 
