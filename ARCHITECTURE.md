@@ -6398,6 +6398,114 @@ seasons, 2 pro and 4 college careers): see CHANGELOG-review/integrity.md.
 - Soccer: the Premier League is a little too predictable (rank corr ~0.9).
 - Pro hockey: year-to-year correlation of records 0.40 (NHL ~0.5).
 
+## Round 150: the game says what it knew (branch `round150`, engine 50)
+
+Four builds, each on `ENGINE_V>=50`, each with a counted test that FAILS on engine 49. The
+round's shape: in every case the game already held the fact and did not say it.
+
+| build | commit | what it does |
+|---|---|---|
+| 1 | `fe065ff5` | the milestone the game recorded and threw away |
+| 2 | `193809d6` | the night before the one that ends your season |
+| 3 | `e7571ed2`, corrected `e3f01f8b` | one real fact about HOW they beat you |
+| 4 | `e33b3851` | the chase outranks the chatter |
+
+**Build 1.** `noteGame` writes every crossed milestone into `SEA.miles`; `milestoneNews`
+showed only the single step just played. A plain advance covers several steps whenever a
+league has off days, and hockey takes 65 multi-step advances in 90 stops, so the headline was
+discarded for a step nobody was looking at. Baseball 48 headlines to 52, hockey 22 to 37, and
+0 of the coach's own milestones unshown against 1 each on engine 49. `test/milestones.js`:
+shown 2, jump 2, stable 88.
+My first fix did nothing, and measurement killed it: I read the step range off the digest
+flash `simAhead` sets, and the diagnostic printed `JUMP 5 from 52 to 57, flash.type=week,
+from=undefined`. The jumps are plain advances over off days, not sim-aheads. Tagging each
+milestone with the step it was SHOWN at is what works, and it survives a reload because
+`SEA.miles` is saved.
+
+**Build 2.** One more defeat and the season is over, so the room gets the moment, with the
+captain the coach named on his feet and one line to pick. Three sports, and the win target is
+read from the sport's own table rather than hardcoded, so baseball's best-of-three wild card
+asks at 1-2 and not 2-3. `test/decider.js`: fires 9, quiet 3, last 3, face 3, and the quiet
+group is the half that matters, since two defeats from the end nothing is raised.
+Two faults of mine, both found by measuring. My first `deciderOf` looked the series up by
+`g.series` and `x.games.indexOf(g)`, while `talkNext` receives a SUMMARY game object with no
+`series` field: it fired 0 times in a career that reached the conference finals. And the test
+staged a play-off night with `SEA.phase="post"`, which `80_season.js:69` defines as a getter
+with no setter, so the assignment was silently accepted, did nothing, and made a working
+feature read as never wired up.
+
+**Build 3.** Muse asked for "one real mismatch from the series" in the scout; round 149
+answered with an aggregate score, and that round's own triage says a score is not a mismatch.
+This reads the box scores and names the man who did the damage: "Pavel Zakharov (RW) is where
+it goes wrong: 2 goals, 3 assists, 5 points across your 4 meetings this season", and in
+basketball "Rashaun Wakefield (PG): 19.4 ppg, 6.8 apg, 3.0 rpg across your 5 meetings". No
+new state: every player carries `pl.gl`, a flat per-game log written by `logGame` holding the
+opponent's index in NAMES, the score and his stat line. MEASURED and it bounds the sentence:
+`gl` is a SEASON log, emptied at the summer, so the line says "this season" and nothing banks
+it.
+**Corrected in `e3f01f8b`, and the correction is the lesson.** `statProd` is a TOTAL, not a
+per-game rate (an nfl RB line doubled scores exactly double, 10.80 to 21.60; mlb 4.71 to
+9.42), so the first fix's rate*games squared the games and named the right man by accident.
+The real fault is that `statProd` is not comparable ACROSS positions: a closer's single good
+appearance scores 33.2 where a hitter's whole series of .308 with 3 home runs and 9 RBI scores
+15.2. The rule is now that he must have turned up for at least half the meetings, and among
+those the plain total decides. The test's volume group ALSO could not fail: it checked one
+club per sport, where no higher-scoring man existed to exclude, so ranking on the bare total
+would have passed it. It now sweeps every club met, 78 checks a group, and exits non-zero if
+no discriminating case appears anywhere. Three real ones: against Houston the bare total would
+have named Amari Ball (2 of 7 meetings, 34.4) over Manuel Cruz (7, 19.1).
+
+**Build 4.** The testers reported a hitter who finished six short of 200 home runs with no
+word said, and a 250-point countdown that ticked 16, 12, 7, 2 and then went quiet. **I first
+said the cause was the threshold list running out. That was wrong**: 15,000 IS in the RB list,
+so that crossing is recorded and the chase ending afterwards is correct. The advisor caught
+it. The real cause is `starsHTML`, which shows four stories (two in pro football) sorted by
+the player's RATING, so a career milestone competes with a hot streak and loses to any four
+better-rated team-mates with anything at all to say. Measured on engine 49, one season each:
+
+| sport | chase-steps | crowded out |
+|---|---|---|
+| baseball | 470 | 348 (74%) |
+| hockey | 333 | 223 (67%) |
+| pro football | 247 | 198 (80%) |
+
+The men never shown once were Micah Villa at ONE home run from 50, Owen Pike at TWO from 250
+points (the testers' own countdown, same milestone, same number) and Isaiah Hoffmann at one
+interception from 10. Half the slots are now reserved for the chase, closest first, with the
+spares going back to form and mood. `test/chase.js`: closest 0 on engine 50 in all three
+sports against 47, 22 and 30 of 30 on engine 49, 99 steps in all; the cap held; and a form or
+mood story appeared on every single step, so the chase did not take the page.
+A fault of mine in that test: the variety group looked for `<b>name</b>` where the name sits
+in `class="pname"`, found nothing, and reported that the chase had swallowed the page in all
+three sports. It now detects the chase clause the row itself carries.
+
+### The gate, fully closed
+- **Old careers, engine 49: 7 of 7 MATCH.** Forced to `ENGINE_NOW=49`, this build is
+  hash-identical to round 149's record in every sport and every field, `screens` included, so
+  all four builds are fully gated. Stronger than round 149's own proof, which had `screens`
+  moving in five sports on engine 48.
+- **The `universe` alarm, settled by measurement.** All seven moved `universe`, which is not a
+  display field. `S.uStart` carries `engV`: forced to 49 the same build returned the exact
+  hash the golden expected (hockey `1c8602dfffbe3faf`). The engine stamp, nothing more. Worth
+  recording, because `universe` moving reads like a world-generation change and is not one.
+- **Goldens**: seven fast and seven full re-recorded. Only `screens` and `universe` move, over
+  every season of a multi-season career, and NO RESULT FIELD in any sport. The free staleness
+  check passes in all seven: each full record's first season is field-for-field EQUAL to its
+  fast record's only season (round 137 found six of seven stale at this point).
+- **Fast tier**: 158 of 163, 4358s, `MATCH no new failures`. The same five known failures as
+  round 149's run, all of which the published build fails too, now listed in
+  `test/known-failures.json` so the tier separates known from new and exits non-zero only on a
+  new one.
+
+### Open
+- `known-failures.json` matches on test NAME, so a NEW failing check inside a listed test
+  would still print as known. Storing each entry's verdict line would close it.
+- Whether the scout's "against them in your games" is the career's record or this season's is
+  still unestablished; it read 0-2 where the season was 0-2.
+- Soccer draws an empty bordered box under "NEEDS A DECISION" on the phone.
+- Round 150 is NOT released. Ian merges, and he is holding the tester message; round 149 went
+  live on main as `a0fc916f`.
+
 ## Round 149: the career answers back (branch `round149`, engine 49)
 
 Five builds on the night of 11 to 12 December 2026, on one finding: **round 149 had written three ledgers and read
