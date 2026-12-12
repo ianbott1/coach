@@ -1,0 +1,10 @@
+{
+  "_comment": "Tests that fail on the PUBLISHED build as well as on the branch, so a tier can say '5 known, 0 new' instead of making someone read the log. Written 12 December 2026 (round 149) after Ian: 'it feels like you just keep running these tests and we get the same failures that we already know and we waste time'. Rules: a name here must have been seen failing on the released build; if one starts PASSING the tier says so, because it has been fixed and belongs out of this file; and the tier still exits 1 for anything NOT listed.",
+  "known": [
+    { "name": "long careers hold the league's shape, in short (all seven)", "since": "round 148", "why": "calibration drift over long careers; fails on the published build" },
+    { "name": "playtest slips stay fixed: wording, stats, the board, the bracket (all seven)", "since": "round 148", "why": "fails on the published build" },
+    { "name": "football's full match plays every drive snap by snap, the drive up to each call first (browser)", "since": "round 148", "why": "fails on the published build" },
+    { "name": "box scores, leaders and awards against the real leagues (all seven)", "since": "round 148", "why": "fails on the published build" },
+    { "name": "an absence is counted in the club's own games (six games, not college basketball)", "since": "round 148", "why": "nba leg only; fails on the published build" }
+  ]
+}

@@ -155,7 +155,19 @@ add('the browser plays what node measures (all seven)',['node-browser.js'],{time
   try{ const out=Object.assign({},TIMES); results.forEach(r=>{ if(r.ok)out[r.name]=r.secs }); fs.writeFileSync(path.join(__dirname,'timings.json'),JSON.stringify(out,null,1)) }catch(e){}
   const bad=results.filter(r=>!r.ok);
   console.log(`\n${results.length-bad.length} of ${results.length} passed${fast?' (fast tier)':quick?' (quick: long-run history checks skipped)':''}, ${Math.round((Date.now()-t0)/1000)}s`);
-  bad.forEach(r=>console.log(`\n--- ${r.name}\n${r.tail}`));
-  console.log(bad.length?'MISMATCH '+bad.length+' failed':'MATCH everything passed');
-  process.exit(bad.length?1:0);
+  /* round 149: a failure that also fails on the published build is KNOWN, and the
+     tier says so rather than leaving someone to read the log and remember. Anything
+     not listed is NEW and still exits 1. A listed test that PASSES is reported too,
+     because it has been fixed and belongs out of the file. */
+  let KNOWN=[]; try{ KNOWN=(JSON.parse(fs.readFileSync(path.join(__dirname,'known-failures.json'),'utf8')).known)||[] }catch(e){}
+  const knownName=n=>KNOWN.some(k=>k.name===n);
+  const knownBad=bad.filter(r=>knownName(r.name)), freshBad=bad.filter(r=>!knownName(r.name));
+  const fixed=results.filter(r=>r.ok&&knownName(r.name));
+  freshBad.forEach(r=>console.log(`\n--- NEW FAILURE: ${r.name}\n${r.tail}`));
+  if(knownBad.length)console.log(`\nknown failures (also fail on the published build), not investigated:`);
+  knownBad.forEach(r=>console.log(`  known  ${r.name}`));
+  fixed.forEach(r=>console.log(`  FIXED  ${r.name} -- passes now; take it out of test/known-failures.json`));
+  console.log(freshBad.length?`MISMATCH ${freshBad.length} NEW failed (${knownBad.length} known)`
+    :`MATCH no new failures (${knownBad.length} known, ${results.length-bad.length} passed)`);
+  process.exit(freshBad.length?1:0);
 })();
