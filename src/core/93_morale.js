@@ -722,6 +722,20 @@ function prFor(team,slot){
     if(found.slot!==slot){ const old=prKey(team,found.slot); found.slot=slot; B[prKey(team,slot)]=found; if(old!==prKey(team,slot))delete B[old] }
     return found }catch(e){ return null } }
 /* how it ended, written where the career can read it back */
+/* Round 149 build 5, engine 49: A BROKEN PROMISE IS A GRUDGE.
+   The game already had the beat, and well: a man who left on bad terms is marked bitter, the fixture card says he
+   faces the club he left and hasn't forgotten how it ended, and peopleMet writes "came back with Houston and beat
+   you" into the season's story. It was keyed on morale and trust alone, so the one thing most likely to make a
+   professional leave angry did not count at all: you told him the call would come in the summer, and then it
+   didn't. He walks out with his morale intact and the game treats it as an ordinary departure.
+   peopleDepart runs before the summer settles the receipts, so an unkept promise is still open here, which is
+   exactly the state that says you owed him and he is leaving anyway. */
+function prOpenFor(team,name){
+  try{ if(!team||!name)return false;
+    const B=prBook(); let hit=false;
+    Object.keys(B).forEach(k=>{ const r=B[k];
+      if(r&&r.status==="open"&&r.team===team&&r.who===name)hit=true });
+    return hit }catch(e){ return false } }
 function prClose(team,slot,how){ try{ const r=prBook()[prKey(team,slot)]; if(r&&r.status==="open")r.status=how }catch(e){} }
 /* the summer settles every open promise, so the career's book records how each one ended rather than losing it.
    Called once as the summer is committed (99_app.js), after the roster has taken the summer's moves: the man is
@@ -782,7 +796,8 @@ function peopleDepart(before,entry,team){
   const G=sagaOf(), my=team||S.myTeam, now=new Set((U.roster[my]||[]).filter(Boolean).map(p=>p.n)), out=[];
   const top=before.filter(Boolean).sort((a,b)=>b.r-a.r).slice(0,5).map(p=>p.n);
   before.forEach(p=>{ if(!p||now.has(p.n))return; const live=findLive(p.n), mo=live&&live.mo!=null?live.mo:60, tr=live&&live.tr||0;
-    const bitter=mo<40||tr<0; if(!bitter&&top.indexOf(p.n)<0)return;
+    const owed=rivV49()&&prOpenFor(my,p.n);          // engine 49: you promised him the call, and he is leaving without it
+    const bitter=mo<40||tr<0||!!owed; if(!bitter&&top.indexOf(p.n)<0)return;
     G.gone[p.n]={from:my,y:SEA.year,bitter:bitter,r:p.r};
     if(bitter&&!pplCollege())out.push(`${p.n} left on bad terms`) });
   const K=Object.keys(G.gone); if(K.length>30)K.sort((a,b)=>G.gone[a].y-G.gone[b].y).slice(0,K.length-30).forEach(k=>delete G.gone[k]);
