@@ -1625,6 +1625,11 @@ function h2hAdd(H,team,g){
   const ms=g.home===team?g.hp:g.ap, os=g.home===team?g.ap:g.hp;
   if(g.winner===team)r.w++; else if(g.winner&&g.winner!=="draw"&&!g.draw)r.l++; else r.d++;
   r.y=SEA.year; r.s=`${ms}-${os}`; r.won=g.winner===team?1:g.winner&&!g.draw&&g.winner!=="draw"?0:0.5;
+  /* round 149: the aggregate across the meetings, so a rivalry can say HOW it has gone and not only that it has.
+     Additive: a career that predates this starts accumulating from its next banked season, and nemFact words
+     itself from the meetings it can actually account for rather than claiming the lot. */
+  if(ms!==undefined&&os!==undefined){ r.gf=(r.gf||0)+ms; r.ga=(r.ga||0)+os; r.gn=(r.gn||0)+1;
+    if(os>ms&&os-ms>(r.worst||0))r.worst=os-ms }
 }
 function h2hBank(team){
   if(S.h2hY===SEA.year)return; S.h2hY=SEA.year;
@@ -1665,6 +1670,15 @@ function endSeason(rng,choices,act,seasonTeam){
      European field would be unknowable. Gated inside on the career's own engine. */
   if(LEAGUE.euro&&LEAGUE.euro.bank)try{ LEAGUE.euro.bank(U,SEA) }catch(e){}
   if(typeof bankStory==="function")bankStory(entry);   // its comeback and collapse; the head-to-head with each coach (round 41)
+  /* round 149: and the head-to-head with each CLUB, which was banked only in a shared seat. writeSeasonHistory
+     calls h2hBank, and it is reached only from the hot-seat branch above, so a solo career never banked a club
+     record at all: measured, a season that finished 0-4 against Toronto had S.h2h empty and S.h2hY undefined,
+     and h2hWith("Toronto") returned the record live before the summer and null after it. The card's own line
+     says "against them in your games" and shows the year of the last meeting, so it always meant to be the
+     career's record; in a solo career it could only ever show the season in progress. This is the asymmetry
+     behind Bich's Cleveland, who beat his club five times and was never remembered. Banked here, in the same
+     window as the story and for the same reason: the finished season is still in SEA. */
+  try{ h2hBank(my) }catch(e){}
   const known=new Set(); NAMES.forEach(t=>(U.roster[t]||[]).forEach(p=>{ if(p)known.add(p) }));   // who was on a roster before the summer
   if(typeof peopleBank==="function"&&!isHotSeat())peopleBank(entry,my);   // round 111: the room's stories (core 93_morale)
   const before=!isHotSeat()&&U.roster&&U.roster[my]?U.roster[my].filter(Boolean).map(p=>({n:p.n,r:p.r})):null;
@@ -3054,7 +3068,7 @@ function nextUpHTML(my,rk){
           ? "you've won "+ser.streak.n+" straight"
           : esc(ser.streak.team)+" has won "+ser.streak.n+" straight"}`:""}
         ${ser.games[0]?` &middot; last year ${ser.games[0].w===my?"you won":esc(ser.games[0].w)+" won"} ${ser.games[0].s}`:""}
-      </div>`:(H=>H?`<div class="series"><b>${H.w}-${LEAGUE.draws?H.d+"-":""}${H.l}${!LEAGUE.draws&&H.d?"-"+H.d:""}</b> against them in your games${H.s?` &middot; last time ${H.won===1?"you won":H.won===0?"they won":"a draw"}, ${H.s}${H.y!==SEA.year?" ("+H.y+")":""}`:""}</div>`:"")(h2hWith(opp))}${typeof rivalLine==="function"?rivalLine(opp):""}${typeof filmLine==="function"?filmLine(opp):""}
+      </div>`:(H=>H?`<div class="series"><b>${H.w}-${LEAGUE.draws?H.d+"-":""}${H.l}${!LEAGUE.draws&&H.d?"-"+H.d:""}</b> against them in your games${H.s?` &middot; last time ${H.won===1?"you won":H.won===0?"they won":"a draw"}, ${H.s}${H.y!==SEA.year?" ("+H.y+")":""}`:""}</div>`:"")(h2hWith(opp))}${typeof nemLine==="function"?nemLine(opp):""}${typeof rivalLine==="function"?rivalLine(opp):""}${typeof filmLine==="function"?filmLine(opp):""}
       ${oddsHTML(my,opp,ng.home===my,ng.neutral,wp)}
       ${typeof peopleNextLine==="function"?peopleNextLine(opp):""}
       ${typeof sportNextExtra==="function"?sportNextExtra(ng,my,ngStep):""}

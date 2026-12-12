@@ -515,72 +515,87 @@ function sagaOf(){ return S.saga=S.saga||{duels:{},caps:{},chase:{},gone:{}} }
    changed hands can be spotted rather than silently mistaken for the man who was promised. */
 /* ===== Round 149, thread two: THE NEMESIS =====
    Bich: "The game remembered my calls; it did not remember my nemesis." Cleveland beat his Orlando five times
-   and knocked them out of the Cup without the game mentioning it once. Muse found the same in Houston/Portland
-   and set the sharper test: the rematch carries ONE REAL MISMATCH from the series, and other games get nothing.
+   and knocked them out of the Cup without the game naming it. Muse found the same and set the test: the rematch
+   carries ONE REAL MISMATCH from the series, and other games get nothing.
 
-   Measured first, one season in each of the seven, because the definition has to come from the data and not from
-   a guess. Worst record against one club, and how many times they met:
-     hockey    Toronto          0-4 in 4        soccer   Manchester City  0-3 in 3
-     pro bkb   Indiana          1-4 in 5        baseball NY Yankees      3-10 in 13
-     coll bkb  Georgia Tech     0-2 in 2        pro fb   Denver           1-1 in 2  (no nemesis, correctly)
-     coll fb   LSU              0-1 in 1        (college football meets a rival ONCE, so a nemesis there can only
-                                                 be a career fact, which is why the record is banked, below)
-   So a fixed loss count cannot work: baseball meets a rival 13 times and college football once. The rule is a
-   SHARE of the meetings with a floor of two defeats, which qualifies every row above except Denver, and that is
-   the row that should not qualify.
+   Two measurements changed this build, and both are the reason it is small.
 
-   The record is derived, never stored per game: `postGames` already bags every postseason container, so a cup
-   exit counts, which is the game Bich lost and was never reminded of. Derived also means an old career gets its
-   rivalries the moment it loads, with no migration. */
-function nemBook(){ const G=sagaOf(); return G.rival=G.rival||{} }
-const NEM_MIN_L=2, NEM_SHARE=2/3;
-/* this season's record against every club it has actually played */
-function nemSeason(sea,team){
-  const out={};
-  const take=g=>{ try{
-    if(!g||g.hp===undefined||(g.home!==team&&g.away!==team))return;
-    const opp=g.home===team?g.away:g.home; if(!opp||opp===team)return;
-    const m=out[opp]=out[opp]||{n:0,w:0,l:0,by:[]};
-    m.n++;
-    const mine=g.home===team?g.hp:g.ap, theirs=g.home===team?g.ap:g.hp;
-    if(g.winner===team)m.w++;
-    else if(g.loser===team){ m.l++; if(theirs>mine)m.by.push(theirs-mine) }
-  }catch(e){} };
-  try{ (sea&&sea.weeks||[]).forEach(W=>(W&&W.games||[]).forEach(take)) }catch(e){}
-  try{ if(typeof postGames==="function")postGames().forEach(take) }catch(e){}
-  return out }
-/* the career's own book, which is what makes a one-meeting-a-year rivalry possible at all */
-function nemBank(sea,team){
-  try{ const B=nemBook(), S2=nemSeason(sea,team);
-    Object.keys(S2).forEach(opp=>{ const a=S2[opp], b=B[opp]=B[opp]||{n:0,w:0,l:0};
-      b.n+=a.n; b.w+=a.w; b.l+=a.l; b.lastY=sea&&sea.year });
-    return Object.keys(S2).length }catch(e){ return 0 } }
-/* career plus this season, and whether that adds up to a nemesis */
-function nemOf(sea,team,opp){
+   First, the card is NOT silent. `nextUpHTML` already draws the career head-to-head and the last result: facing a
+   side that had beaten it twice it said "0-2 against them in your games, last time they won, 3-4" in hockey,
+   soccer and baseball, unprompted. So nothing here adds a second W-L line.
+
+   Second, the rivalry framing that does exist is keyed to the opposing COACH, not the club: `S.rivals` is
+   documented at `95_story.js:7` as "each opposing head coach you've met", and `rivalLine` returns nothing unless
+   that man has a record against you. A CLUB that keeps beating you under different coaches is never named. That
+   is the actual gap behind Bich's Cleveland, and it is what these two functions fill.
+
+   And no new store: `S.h2h` is already the career record club by club (in COACH_FIELDS, banked once a season by
+   `h2hBank`, walked by `h2hGames` over the weeks AND the postseason containers, so a cup exit counts). An
+   earlier version of this code banked its own copy on the saga, which was a duplicate of a ledger that was
+   already right; it is gone. Reading the existing ledger also means an old career has its rivalries on load.
+
+   The rule came from the data, one season in each of the seven. A fixed loss count cannot work, because baseball
+   meets a rival 13 times and college football once. A share of the meetings with a floor of two defeats picks
+   hockey's Toronto 0-4, baseball's NY Yankees 3-10 and soccer's Manchester City 0-3, and refuses pro football's
+   Denver 1-1, which is the row that should be refused. The share alone qualified 15 of 31 clubs in hockey, so
+   ONE club is named and the rest stay silent, which is Muse's condition and both reviewers' own word, singular. */
+/* The floor is THREE defeats, not two, and the measurement is why. At two, baseball's card called Houston "the
+   one that keeps beating you" in April on an 0-2 record, while that season's real tormentor was the Yankees at
+   3-10: a sentence that strong has to be earned, and two defeats does not earn it. At three, the clubs the
+   reviewers actually named still qualify (Toronto 0-4, Manchester City 0-3, the Yankees 3-10) and the thin ones
+   do not. A club met once or twice a season reaches three across seasons instead, out of the career ledger,
+   which is the whole point of a career remembering. */
+const NEM_MIN_L=3, NEM_SHARE=2/3;
+/* every club this coach has a record against: the career ledger, plus this season where it is not banked yet */
+function nemRec(team,opp){
   try{ if(!opp||opp===team)return null;
-    const B=nemBook(), c=B[opp]||{n:0,w:0,l:0}, s=(nemSeason(sea,team)||{})[opp]||{n:0,w:0,l:0,by:[]};
-    const n=c.n+s.n, w=c.w+s.w, l=c.l+s.l;
-    if(!n)return null;
-    const is=l>=NEM_MIN_L&&l>=n*NEM_SHARE;
-    return {opp:opp,n:n,w:w,l:l,by:s.by||[],season:s,career:c,nemesis:is} }catch(e){ return null } }
-/* THE nemesis, singular, and that is the whole point of this function.
-
-   Measured on one season each: the per-club rule alone qualified 15 of 31 clubs in hockey and 12 of 29 in
-   baseball, because a club that plays a rival four times and loses two clears any share test. A nemesis that
-   applies to half the league is not a nemesis, and it would fail Muse's own condition that other games get
-   nothing. Both reviewers wrote "my nemesis": Cleveland, five times, one club. So one club is named, the one
-   that has actually done the most damage, and every other opponent is silent. */
-function nemTop(sea,team){
-  try{ const S2=nemSeason(sea,team), B=nemBook(), seen={};
-    Object.keys(S2).forEach(o=>seen[o]=1); Object.keys(B).forEach(o=>seen[o]=1);
+    const H=(typeof h2hWith==="function")?h2hWith(opp):null;    // career + this season, the card's own source
+    if(!H)return null;
+    const n=(H.w||0)+(H.l||0)+(H.d||0); if(!n)return null;
+    return {opp:opp, n:n, w:H.w||0, l:H.l||0, d:H.d||0, s:H.s, y:H.y,
+            nemesis:(H.l||0)>=NEM_MIN_L&&(H.l||0)>=n*NEM_SHARE} }catch(e){ return null } }
+/* THE nemesis, singular: the club that has actually done the most damage, or null */
+function nemTop(team){
+  try{ const seen={};
+    try{ Object.keys((typeof S!=="undefined"&&S&&S.h2h)||{}).forEach(o=>seen[o]=1) }catch(e){}
+    try{ (SEA&&SEA.weeks||[]).forEach(W=>(W&&W.games||[]).forEach(g=>{
+      if(!g||g.hp===undefined)return; if(g.home===team)seen[g.away]=1; else if(g.away===team)seen[g.home]=1 })) }catch(e){}
     let best=null;
-    Object.keys(seen).forEach(opp=>{ const r=nemOf(sea,team,opp); if(!r||!r.nemesis)return;
-      if(!best) { best=r; return }
-      if(r.l!==best.l)          { if(r.l>best.l)best=r; return }
+    Object.keys(seen).forEach(opp=>{ const r=nemRec(team,opp); if(!r||!r.nemesis)return;
+      if(!best){ best=r; return }
+      if(r.l!==best.l){ if(r.l>best.l)best=r; return }
       const rs=r.l/r.n, bs=best.l/best.n;
-      if(rs!==bs)               { if(rs>bs)best=r; return }
-      if(r.opp<best.opp)best=r; });                     // a tie settled by name, so the answer never wobbles
+      if(rs!==bs){ if(rs>bs)best=r; return }
+      if(r.opp<best.opp)best=r });                    // a tie settled by name, so the answer never wobbles
     return best }catch(e){ return null } }
+/* ONE real mismatch out of the series' own box scores, in words. Muse's test, and it must stay a FACT: the
+   aggregate score across the meetings, which is sport-neutral and says how they beat you rather than only that
+   they did. Never a plan hint, which CLAUDE.md forbids ("the game never tells the player which plan is best"). */
+function nemFact(team,opp){
+  try{ const live=(typeof h2hGames==="function"?h2hGames(team):[]).filter(g=>g&&(g.home===opp||g.away===opp));
+    const B=((typeof S!=="undefined"&&S&&S.h2h)||{})[opp]||null;
+    const banked=(typeof S!=="undefined"&&S&&S.h2hY!==undefined&&typeof SEA!=="undefined"&&SEA&&S.h2hY===SEA.year);
+    /* the banked aggregate, plus this season's games when the season is not banked yet, which is exactly how
+       h2hWith counts the record itself: the two must agree or the line contradicts the line above it */
+    let mine=B&&B.gf!=null?B.gf:0, theirs=B&&B.ga!=null?B.ga:0, cov=B&&B.gn!=null?B.gn:0,
+        worst=B&&B.worst!=null?B.worst:0;
+    if(!banked)live.forEach(g=>{ const m=g.home===team?g.hp:g.ap, o=g.home===team?g.ap:g.hp;
+      if(m===undefined||o===undefined)return; mine+=m; theirs+=o; cov++; if(o>m&&o-m>worst)worst=o-m });
+    if(!cov||theirs<=mine)return null;             // nothing to report unless they have actually outscored you
+    return {mine:mine, theirs:theirs, cov:cov, worst:worst} }
+  catch(e){ return null } }
+function nemLine(opp){
+  try{ if(typeof S==="undefined"||!S||!S.myTeam||!opp)return "";
+    const my=S.myTeam, top=nemTop(my);
+    if(!top||top.opp!==opp)return "";
+    const f=nemFact(my,opp); if(!f)return "";
+    /* the count is the meetings the aggregate ACCOUNTS FOR, never the record's own total: an older career has no
+       banked aggregate, and saying "your four meetings" over two games' worth of goals would be a false fact */
+    return `<div class="nemline"><b>This is the one that keeps beating you.</b> `
+      +`${esc(opp)} have outscored you ${f.theirs}-${f.mine} across `
+      +`${f.cov===1?"the one meeting counted":"the "+f.cov+" meetings counted"}`
+      +(f.worst>1?`, the worst of them by ${f.worst}`:``)+`.</div>`;
+  }catch(e){ return "" } }
 function prBook(){ const G=sagaOf(); return G.prom=G.prom||{} }
 function prKey(team,slot){ return team+"|"+slot }
 /* record a promise the moment it is made, so a reload cannot lose it */
