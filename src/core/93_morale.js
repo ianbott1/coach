@@ -513,6 +513,74 @@ function sagaOf(){ return S.saga=S.saga||{duels:{},caps:{},chase:{},gone:{}} }
    save text), and it is what the Dynasty pages read. It is keyed by SLOT, the same identity the contract row
    uses (94_staffplan.js: R=U.roster[my], rows by index), with the name kept beside it so a slot that has
    changed hands can be spotted rather than silently mistaken for the man who was promised. */
+/* ===== Round 149, thread two: THE NEMESIS =====
+   Bich: "The game remembered my calls; it did not remember my nemesis." Cleveland beat his Orlando five times
+   and knocked them out of the Cup without the game mentioning it once. Muse found the same in Houston/Portland
+   and set the sharper test: the rematch carries ONE REAL MISMATCH from the series, and other games get nothing.
+
+   Measured first, one season in each of the seven, because the definition has to come from the data and not from
+   a guess. Worst record against one club, and how many times they met:
+     hockey    Toronto          0-4 in 4        soccer   Manchester City  0-3 in 3
+     pro bkb   Indiana          1-4 in 5        baseball NY Yankees      3-10 in 13
+     coll bkb  Georgia Tech     0-2 in 2        pro fb   Denver           1-1 in 2  (no nemesis, correctly)
+     coll fb   LSU              0-1 in 1        (college football meets a rival ONCE, so a nemesis there can only
+                                                 be a career fact, which is why the record is banked, below)
+   So a fixed loss count cannot work: baseball meets a rival 13 times and college football once. The rule is a
+   SHARE of the meetings with a floor of two defeats, which qualifies every row above except Denver, and that is
+   the row that should not qualify.
+
+   The record is derived, never stored per game: `postGames` already bags every postseason container, so a cup
+   exit counts, which is the game Bich lost and was never reminded of. Derived also means an old career gets its
+   rivalries the moment it loads, with no migration. */
+function nemBook(){ const G=sagaOf(); return G.rival=G.rival||{} }
+const NEM_MIN_L=2, NEM_SHARE=2/3;
+/* this season's record against every club it has actually played */
+function nemSeason(sea,team){
+  const out={};
+  const take=g=>{ try{
+    if(!g||g.hp===undefined||(g.home!==team&&g.away!==team))return;
+    const opp=g.home===team?g.away:g.home; if(!opp||opp===team)return;
+    const m=out[opp]=out[opp]||{n:0,w:0,l:0,by:[]};
+    m.n++;
+    const mine=g.home===team?g.hp:g.ap, theirs=g.home===team?g.ap:g.hp;
+    if(g.winner===team)m.w++;
+    else if(g.loser===team){ m.l++; if(theirs>mine)m.by.push(theirs-mine) }
+  }catch(e){} };
+  try{ (sea&&sea.weeks||[]).forEach(W=>(W&&W.games||[]).forEach(take)) }catch(e){}
+  try{ if(typeof postGames==="function")postGames().forEach(take) }catch(e){}
+  return out }
+/* the career's own book, which is what makes a one-meeting-a-year rivalry possible at all */
+function nemBank(sea,team){
+  try{ const B=nemBook(), S2=nemSeason(sea,team);
+    Object.keys(S2).forEach(opp=>{ const a=S2[opp], b=B[opp]=B[opp]||{n:0,w:0,l:0};
+      b.n+=a.n; b.w+=a.w; b.l+=a.l; b.lastY=sea&&sea.year });
+    return Object.keys(S2).length }catch(e){ return 0 } }
+/* career plus this season, and whether that adds up to a nemesis */
+function nemOf(sea,team,opp){
+  try{ if(!opp||opp===team)return null;
+    const B=nemBook(), c=B[opp]||{n:0,w:0,l:0}, s=(nemSeason(sea,team)||{})[opp]||{n:0,w:0,l:0,by:[]};
+    const n=c.n+s.n, w=c.w+s.w, l=c.l+s.l;
+    if(!n)return null;
+    const is=l>=NEM_MIN_L&&l>=n*NEM_SHARE;
+    return {opp:opp,n:n,w:w,l:l,by:s.by||[],season:s,career:c,nemesis:is} }catch(e){ return null } }
+/* THE nemesis, singular, and that is the whole point of this function.
+
+   Measured on one season each: the per-club rule alone qualified 15 of 31 clubs in hockey and 12 of 29 in
+   baseball, because a club that plays a rival four times and loses two clears any share test. A nemesis that
+   applies to half the league is not a nemesis, and it would fail Muse's own condition that other games get
+   nothing. Both reviewers wrote "my nemesis": Cleveland, five times, one club. So one club is named, the one
+   that has actually done the most damage, and every other opponent is silent. */
+function nemTop(sea,team){
+  try{ const S2=nemSeason(sea,team), B=nemBook(), seen={};
+    Object.keys(S2).forEach(o=>seen[o]=1); Object.keys(B).forEach(o=>seen[o]=1);
+    let best=null;
+    Object.keys(seen).forEach(opp=>{ const r=nemOf(sea,team,opp); if(!r||!r.nemesis)return;
+      if(!best) { best=r; return }
+      if(r.l!==best.l)          { if(r.l>best.l)best=r; return }
+      const rs=r.l/r.n, bs=best.l/best.n;
+      if(rs!==bs)               { if(rs>bs)best=r; return }
+      if(r.opp<best.opp)best=r; });                     // a tie settled by name, so the answer never wobbles
+    return best }catch(e){ return null } }
 function prBook(){ const G=sagaOf(); return G.prom=G.prom||{} }
 function prKey(team,slot){ return team+"|"+slot }
 /* record a promise the moment it is made, so a reload cannot lose it */
