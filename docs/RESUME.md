@@ -69,11 +69,26 @@ the call never comes" and had nothing that could remember.
 - No false positives: an unpromised row never claims a promise.
 
 ## Next action
-1. The fired assistant who keeps scouting: both reviewers raised it and it is in two of Muse's pass conditions.
-   This is the next thread of "the season remembers" and needs no engine gate if it is a record and a screen.
-2. Making a broken promise cost something in the simulation. That moves results, so it is gated on engine 49 and
+1. **The nemesis** (thread two of "the season remembers", FEEDBACK item 2). A club that has beaten you repeatedly
+   is never mentioned before the rematch. Muse's sharper test is the gate: the rematch carries ONE REAL MISMATCH
+   from the series into what the player is shown, and every other opponent gets nothing. Before any code:
+   - read what `P.duel` and `G.duels` already hold, since they may be half of it;
+   - derive the record from played games, including the cup and postseason containers, and remember soccer plays
+     two games on one step;
+   - no fixed loss count: baseball meets a rival 13 times and college once, so define it per meetings, and make
+     an empty group FAIL;
+   - land it on the next-game panel a simming player sees, not only the live scout;
+   - the mismatch is a fact out of those box scores, in words, never a plan hint (CLAUDE.md: the game never tells
+     the player which plan is best);
+   - it WILL fire in the golden walk, so `screens` moves and the RAW diff must be only the new lines;
+   - display needs no engine gate; a press question changes the talk log and needs engine 49.
+2. The fired assistant: looked for and NOT located as written (see FEEDBACK). Needs Ian's call on the mechanism,
+   or the reviewers' own words from the PDFs, before anything is built. My search was also cut by `head` and
+   mostly limited to `src/core`, so it is not a proof of absence: `grep -rn "staffOpenBy" src/` uncut and the
+   league folders are the places still to look.
+3. Making a broken promise cost something in the simulation. That moves results, so it is gated on engine 49 and
    checked against the calibration targets.
-5. Not yet done anywhere: the full goldens for this batch (CLAUDE.md: once per batch, not per item) and a tier.
+4. Not yet done anywhere: the full goldens for this batch (CLAUDE.md: once per batch, not per item) and a tier.
    Both belong at the end of the round 149 batch, not now.
 
 ## For Ian
