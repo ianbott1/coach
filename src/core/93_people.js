@@ -81,8 +81,31 @@ function starsHTML(team){
   }).join("");
 }
 /* the news desk: milestones this week, yours first */
+function mileV50(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=50 }
+/* Round 150. Every milestone IS recorded, by noteGame, into SEA.miles. This desk then
+   showed only x.step===SEA.step-1, the single step just played, so a sim-ahead over five
+   steps threw four steps of them away: the 50th home run, the 1,000th strikeout and the
+   500th career point all "passed with no announcement" exactly as the testers reported.
+   Measured on baseball over 120 stops before the fix: 168 recorded, and one of the coach's
+   OWN four never shown at all (Jordan Fitzpatrick's 100th home run, step 52, lost to a
+   five-step jump).
+   The first fix tried to read the range off the digest flash that simAhead sets, and
+   MEASUREMENT KILLED IT: the jumps are not sim-aheads at all. A plain advance covers
+   several steps whenever the league has off days, and it leaves flash.type="week" with
+   no range on it. The diagnostic printed the exact loss: JUMP 5 from 52 to 57,
+   flash.type=week, from=undefined, while the milestone sat at step 52. Baseball is the
+   sport the testers complained about and the sport most full of off days.
+   So there is no window to read, and each milestone carries whether it has been shown.
+   Tagging with the STEP it was shown at, rather than a boolean, is what makes it safe to
+   call from a render: the news desk runs on every render, so a plain "seen" flag would
+   be set by the first draw and the second draw would show nothing. Tagged with the step,
+   every draw at the same stop shows the same set, and the next stop drops them. It also
+   survives a reload, because SEA.miles is saved. */
 function milestoneNews(my){
-  const M=(SEA.miles||[]).filter(x=>x.step===SEA.step-1); if(!M.length)return [];
+  const all=SEA.miles||[];
+  const M=mileV50()?all.filter(x=>x.sh==null||x.sh===SEA.step):all.filter(x=>x.step===SEA.step-1);
+  if(mileV50())M.forEach(x=>{ x.sh=SEA.step });
+  if(!M.length)return [];
   const mine=M.filter(x=>x.team===my), other=M.filter(x=>x.team!==my).sort((a,b)=>b.at-a.at||b.r-a.r);
   const out=[];
   mine.forEach(x=>out.push({p:87,k:"mile",tone:"gold",h:`${x.n} reaches ${x.at} career ${x.label}`,
