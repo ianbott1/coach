@@ -1,5 +1,5 @@
 {
- "fp": "fffa24cf117afacd",
+ "fp": "7022cf30e35b40df",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -870,6 +870,11 @@
    "fp": "fffa24cf117afacd",
    "from": "7673cbb76396b7c7",
    "note": "Engine 48 (round 148): the moment budget. The only golden field that moves is `universe`, because the\nuniverse record stores engV (20_engine.js:494) and that is now 48. Measured: at ENGINE_NOW=47 both this\nbuild and the published 47 build MATCH the old golden exactly in all seven, so an old career is unchanged;\nat 48 every result field (games, post, champion, rec, poll, history, screens) still matches and only the\nstored engine number differs. The budget itself is invisible to the walk because hlCan() is false in the\nharness, so no clip is ever played there; it is measured by tools/measure/moments.js and callpath.js."
+  },
+  {
+   "fp": "7022cf30e35b40df",
+   "from": "fffa24cf117afacd",
+   "note": "Round 149, engine 49, the full records. Same two fields as the fast records and nothing else, now measured across whole careers in all seven: screens carries the five builds' new lines, and universe moves because ENGINE_NOW went 48 to 49. No result field moved in any sport over any season: not games, post, champion, rec, poll, heis or history. So the morale, trust and assistant-read changes of builds 2, 4 and 5 did not shift a single outcome, and no calibration target can have moved. With ENGINE_NOW=48 all seven fingerprints are IDENTICAL to the published build."
   }
  ],
  "result": {
@@ -883,8 +888,8 @@
     "poll": "ba9e3899b85863f9",
     "heis": "062af502c87fd1fb",
     "history": "5b8a0dfcd1f48076",
-    "universe": "b033cf8016b1a2dc",
-    "screens": "d8681ea4941dbb93"
+    "universe": "0061b36a80d78803",
+    "screens": "13aacae9d23c256a"
    },
    {
     "year": 2027,
@@ -895,8 +900,8 @@
     "poll": "6164c87123a3d7ce",
     "heis": "4b68b067b32bd15a",
     "history": "0f1c46576c70ab94",
-    "universe": "f6627c82c66f247a",
-    "screens": "dd4648d693815a13"
+    "universe": "e60cedf2cf42af8d",
+    "screens": "c6398a82b5b186ae"
    },
    {
     "year": 2028,
@@ -907,8 +912,8 @@
     "poll": "912269bba1245470",
     "heis": "637e14adb6e913d4",
     "history": "5be2d14c1c1a0529",
-    "universe": "40d0fc2b239ec2e8",
-    "screens": "3f1cf7c4803e3636"
+    "universe": "4d732b1a0c0f8377",
+    "screens": "8a85a14649b4e517"
    },
    {
     "year": 2029,
@@ -919,8 +924,8 @@
     "poll": "216d82e64704547a",
     "heis": "f78ba1031a8730f9",
     "history": "7d526f2939320129",
-    "universe": "ac735ae24936483c",
-    "screens": "7792fdedf8e9b9e3"
+    "universe": "29212d0c86818e39",
+    "screens": "ae0e4da776e5e86f"
    }
   ],
   "Tennessee#2024": [
@@ -933,8 +938,8 @@
     "poll": "dad329ec41ab0181",
     "heis": "eb6e2a04db4695d4",
     "history": "5236603b8f5e0d8c",
-    "universe": "6fb48d3884975450",
-    "screens": "3b44c05b825871be"
+    "universe": "82cf211c729196c7",
+    "screens": "054110903f885e33"
    },
    {
     "year": 2027,
@@ -945,8 +950,8 @@
     "poll": "58addd7fdd94b305",
     "heis": "210222b4fb5412cd",
     "history": "f3edc745f2cdc888",
-    "universe": "0c90314b2b4def03",
-    "screens": "31b499622fbfbfc1"
+    "universe": "31df84da79f943a3",
+    "screens": "6b246b34dd89dc81"
    },
    {
     "year": 2028,
@@ -957,8 +962,8 @@
     "poll": "89cdc41c1b9ca4e1",
     "heis": "4c3e07c0defb039a",
     "history": "dd6076adea8bb289",
-    "universe": "5cd806d2938eaf01",
-    "screens": "b0f30cebc22789c5"
+    "universe": "338364084807ac1a",
+    "screens": "c6d8c1cac9952ac0"
    },
    {
     "year": 2029,
@@ -969,8 +974,8 @@
     "poll": "29b6f25d7d775efa",
     "heis": "252b0c240c0f5a52",
     "history": "bb387c2d6ee46b31",
-    "universe": "729c1f5dd5ea38c2",
-    "screens": "682928d5e6bfa0c0"
+    "universe": "9e7a712b13109823",
+    "screens": "349bf30b3fd1fec9"
    }
   ],
   "Detroit#777": [
@@ -983,8 +988,8 @@
     "poll": "0886e270fd113fa0",
     "heis": "43018e792e496189",
     "history": "9898886c9c82474d",
-    "universe": "43def7a0f4de1c63",
-    "screens": "0f283bbcb0a4ad15"
+    "universe": "5b14ee6b3e9924f1",
+    "screens": "6bddb8f4a50ab220"
    },
    {
     "year": 2027,
@@ -995,8 +1000,8 @@
     "poll": "87413a03241b2ee1",
     "heis": "9957f8cdae2f146f",
     "history": "f9fab70804b7445e",
-    "universe": "0e389217dae4c74e",
-    "screens": "fccc48975976cddf"
+    "universe": "2e15d8e15e8317c6",
+    "screens": "1b342435c28228b0"
    },
    {
     "year": 2028,
@@ -1007,8 +1012,8 @@
     "poll": "fa59153cf2d2587a",
     "heis": "46a460609139d1d7",
     "history": "dcf66555b50064da",
-    "universe": "65d99258057496f2",
-    "screens": "9bb712ccb09797ea"
+    "universe": "651421ba70ba05c0",
+    "screens": "ff83c83e2a74dc91"
    }
   ],
   "NY Giants#31337": [
@@ -1021,8 +1026,8 @@
     "poll": "04056506ae8dd63d",
     "heis": "ba5b958c4e361e74",
     "history": "8b479cd457c51935",
-    "universe": "ff6d77cbb3772b02",
-    "screens": "849727101265c41f"
+    "universe": "0ea9170103f93973",
+    "screens": "a4a9fa53f4729826"
    },
    {
     "year": 2027,
@@ -1033,8 +1038,8 @@
     "poll": "04971cb7bdc76d25",
     "heis": "ca065e9fa0f7f96b",
     "history": "a2a3c2a42109f679",
-    "universe": "a0bdcbcd7dcdaa8f",
-    "screens": "7578befdf41c0ea4"
+    "universe": "7e2ac8f983040c6e",
+    "screens": "ee08ac73739a472e"
    },
    {
     "year": 2028,
@@ -1045,8 +1050,8 @@
     "poll": "7827ea724fb16db1",
     "heis": "14c85e37b212a7c3",
     "history": "e2ac8438531c429c",
-    "universe": "77d429443b2c6851",
-    "screens": "b1fd17bcf337c868"
+    "universe": "4518382515a71ff0",
+    "screens": "8b6eeec9f30d4f50"
    }
   ],
   "schedules#60": [

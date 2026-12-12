@@ -1,5 +1,5 @@
 {
- "fp": "5cc85c291ff7155b",
+ "fp": "3a87371a5fd08099",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -800,6 +800,11 @@
    "fp": "5cc85c291ff7155b",
    "from": "2c3444419f3c9b30",
    "note": "Engine 48 (round 148): the moment budget. The only golden field that moves is `universe`, because the\nuniverse record stores engV (20_engine.js:494) and that is now 48. Measured: at ENGINE_NOW=47 both this\nbuild and the published 47 build MATCH the old golden exactly in all seven, so an old career is unchanged;\nat 48 every result field (games, post, champion, rec, poll, history, screens) still matches and only the\nstored engine number differs. The budget itself is invisible to the walk because hlCan() is false in the\nharness, so no clip is ever played there; it is measured by tools/measure/moments.js and callpath.js."
+  },
+  {
+   "fp": "3a87371a5fd08099",
+   "from": "5cc85c291ff7155b",
+   "note": "Round 149, engine 49, the full records. Same two fields as the fast records and nothing else, now measured across whole careers in all seven: screens carries the five builds' new lines, and universe moves because ENGINE_NOW went 48 to 49. No result field moved in any sport over any season: not games, post, champion, rec, poll, heis or history. So the morale, trust and assistant-read changes of builds 2, 4 and 5 did not shift a single outcome, and no calibration target can have moved. With ENGINE_NOW=48 all seven fingerprints are IDENTICAL to the published build."
   }
  ],
  "result": {
@@ -813,8 +818,8 @@
     "poll": "b29d73a01235ee21",
     "heis": "518d1b18f940a574",
     "history": "60e1b716d1343705",
-    "universe": "445ed6afb7287336",
-    "screens": "e16f17a743e3b18e"
+    "universe": "f7efd6cc6c5bb456",
+    "screens": "f1c4fce8e005a75e"
    },
    {
     "year": 2027,
@@ -825,8 +830,8 @@
     "poll": "d0b98423bb444c3e",
     "heis": "7d3b9cad2000ab73",
     "history": "74c5ddacd1bf6296",
-    "universe": "000c83408fb13c17",
-    "screens": "c05ddaaa7c4f2324"
+    "universe": "6201023e06b8602e",
+    "screens": "b5b08d35c719bb22"
    }
   ],
   "Detroit#777": [
@@ -839,8 +844,8 @@
     "poll": "dc434da5e7886ed2",
     "heis": "607a5b3f4f977d3b",
     "history": "ef9ea743b8f9fa15",
-    "universe": "94a278fbc7773865",
-    "screens": "f18685c3962900af"
+    "universe": "014631c01eeb5bbf",
+    "screens": "096b5d6f32e11fb2"
    },
    {
     "year": 2027,
@@ -851,8 +856,8 @@
     "poll": "b8d0b26c10d8865f",
     "heis": "62473e6c8ce221e3",
     "history": "dcbad3bc08f79d54",
-    "universe": "46b6afc26fc6658a",
-    "screens": "594c098ffd0a9cc0"
+    "universe": "adefba28a2730267",
+    "screens": "c563499b09774c74"
    }
   ],
   "schedules#60": [
