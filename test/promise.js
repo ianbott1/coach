@@ -5,9 +5,15 @@
    screen", with the pass condition that a save and reload must keep the choice, the reason and the status.
 
    What the published build (engine 48) did: the answer wrote P.asked["promised|"+name]=1 and that was all of it.
-   Nothing in src/ ever read that key back (one grep, one hit, and the hit is the write); sea.ppl is
-   non-enumerable, so a 977KB save carried no trace of it; and it was keyed by name, which this codebase's own
-   notes warn against. So the game said "He'll remember if the call never comes" and could not remember anything.
+   Nothing in src/ ever read that key back: one grep, one hit, and the hit is the write. It was also keyed by
+   name, which this codebase's own notes warn against. So the game said "He'll remember if the call never comes"
+   and nothing it drew could tell you whether it had.
+
+   One claim I got wrong and corrected: I first said the old flag could not survive a reload, because sea.ppl is
+   non-enumerable and the save carries no "promised|". The save does not, but the ANSWER does: answerTalk writes
+   S.talks, the save carries it, the load restores SEA.talkLog, and pplResolve replays it, which rebuilds the
+   flag (measured, false before and true after). A flag no screen reads is invisible however well it persists,
+   so the root cause stands as "no reader", and the persistence claim was mine and wrong.
 
    Three groups, each of which FAILS on the published build:
      1. made     the promise is written by the real answer path and the contract row says so
@@ -108,12 +114,25 @@ for(const G of GAMES){
   else{ let t2=''; try{ t2=A.staffTag(c2)||'' }catch(e){}
     if(/You promised him/.test(t2)) bad(G.lg+': an UNPROMISED row claims a promise (slot '+c2+')'); else ctl++ }
   /* 7. the summer settles it, and the career keeps the outcome */
-  if(typeof A.prSummer==='function'){
-    const before=Object.keys(A.prBook()).length, r=A.prSummer(my);
-    const stat=Object.keys(A.prBook()).map(k=>A.prBook()[k].status);
-    if((r.kept+r.broke)>0&&stat.every(x=>x!=='open')){ summer++; lines.push('    '+G.lg+': the summer settled '+r.kept+' kept, '+r.broke+' broken') }
-    else bad(G.lg+': the summer settled nothing ('+before+' on the book, statuses '+stat.join(',')+')');
-  } else bad(G.lg+': no prSummer');
+  /* The summer, asserted on the EXACT status of the exact man, both ways. The first version of this group
+     accepted any status that was not "open", and that is how a false "broke" got past it: prSummer trusted the
+     slot on the record, found a stranger there after a reorder, and wrote "broke" for a man still on the roster.
+     Nothing here is worse than telling a player he broke a word he kept, so this asserts the word itself. */
+  if(typeof A.prSummer!=='function'){ bad(G.lg+': no prSummer') }
+  else{
+    const B2=A.prBook(), key=()=>Object.keys(B2).filter(k=>B2[k]&&B2[k].who===A.U.roster[my][target].n)[0];
+    const k1=key();
+    if(!k1){ bad(G.lg+': the promised man has no record to settle') }
+    else{
+      P.resign[target]=true; B2[k1].status='open'; const rk=A.prSummer(my);
+      const sk=B2[k1].status;
+      P.resign[target]=false; B2[k1].status='open'; const rb=A.prSummer(my);
+      const sb=B2[k1].status;
+      if(sk==='kept'&&sb==='broke'&&rk.kept>=1&&rb.broke>=1){ summer++;
+        lines.push('    '+G.lg+': re-signed he is "kept", let go he is "broke" (the decision settles it, not the roster)') }
+      else bad(G.lg+': the summer settled him wrongly: re-signed gave "'+sk+'" ('+JSON.stringify(rk)+'), let go gave "'+sb+'" ('+JSON.stringify(rb)+')');
+    }
+  }
 }
 lines.forEach(l=>console.log(l));
 console.log('  counted: let-go rows '+made+', keep rows '+kept+', cards naming a break '+broke+', controls clean '+ctl

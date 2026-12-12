@@ -6411,10 +6411,26 @@ The root cause was one grep, and it is worth keeping because nothing about the c
 `P.asked["promised|"+p.n]=1` was written in exactly one place and **read nowhere in the codebase**. Three separate
 failures sat on top of each other:
   - no reader at all, so the flag could never reach any screen;
-  - it could not survive a reload. `sea.ppl` is non-enumerable (`93_morale.js:59` says it is rebuilt by the
-    replay), and the measurement agrees: a 977KB save text contains no `promised|`, no `asked`, no `ppl`;
+  - it lived in state that is not serialized: `sea.ppl` is non-enumerable and a 977KB save text contains no
+    `promised|`, no `asked`, no `ppl`. (I first read this as "it cannot survive a reload". It can: see the
+    correction below.);
   - it was keyed by NAME, which this file's own trap list warns against, because a club can carry two namesakes.
 So the game said "He'll remember if the call never comes" and had nothing that could remember anything.
+
+**A correction to my own root-cause claim, measured 11 December.** I wrote, here and in the commits and to Ian,
+that the old promise "could not survive a reload". That is WRONG, and the error is worth keeping because the
+evidence I had looked conclusive. What I measured correctly: `sea.ppl` is non-enumerable and a 977KB save
+contains no `promised|`, no `asked` and no `ppl`. What I then inferred, and should not have: that the promise
+therefore died on a reload. The ANSWER is stored somewhere else and replayed. `answerTalk` writes
+`S.talks[year+":"+id]`, the save carries `talks` and the answer itself (measured), the load restores
+`SEA.talkLog=S.talks` (`99_app.js:794`), and `pplResolve` re-applies it when the next game starts
+(`93_morale.js:312`), which calls `applyTalk` and rebuilds the flag. Measured end to end: the flag reads false
+before the replay and true after it.
+
+So the root cause was ONE thing, not three: **nothing ever read the flag.** It was also keyed by name, which is
+a latent fault. Neither of those is softened by the correction, because a flag no screen reads is invisible
+however well it persists. The lesson is the one this file keeps relearning: absence in the save was evidence
+about the save, not about the behaviour, and the behaviour needed its own run.
 
 **Where the receipt belongs was already in the codebase.** `pplInit` builds `prom:{}` fresh every season, but one
 line below it reads `P.cap[t]=u.caps[t]` from the SAVED career. That is exactly why the testers found captains

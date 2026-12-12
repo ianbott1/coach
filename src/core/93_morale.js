@@ -518,8 +518,16 @@ function prKey(team,slot){ return team+"|"+slot }
 /* record a promise the moment it is made, so a reload cannot lose it */
 function prMake(sea,team,slot,p,kind){
   try{ if(!p||slot==null||slot<0)return null;
-    const B=prBook(), k=prKey(team,slot);
-    B[k]={who:p.n, slot:slot, team:team, kind:kind||"contract", y:sea&&sea.year, step:sea&&sea.step, status:"open"};
+    const B=prBook(), k=prKey(team,slot), y=sea&&sea.year, kd=kind||"contract";
+    /* An UPSERT, not a write, and that is not a nicety: your answers live in S.talks and are replayed by the
+       rebuild at the same point (93_morale.js:23, 99_app.js:823), so this runs again on every load. Keyed by
+       the man, the team and the year, a replay finds the record it wrote last time instead of adding a second
+       open promise for the same word, which would then be settled twice. */
+    let found=null;
+    Object.keys(B).forEach(kk=>{ const x=B[kk];
+      if(x&&x.team===team&&x.who===p.n&&x.y===y&&x.kind===kd)found=x });
+    if(found){ found.slot=slot; return found }
+    B[k]={who:p.n, slot:slot, team:team, kind:kd, y:y, step:sea&&sea.step, status:"open"};
     return B[k] }catch(e){ return null } }
 /* The open promise for the man in this slot, or null.
 
@@ -555,13 +563,25 @@ function prClose(team,slot,how){ try{ const r=prBook()[prKey(team,slot)]; if(r&&
    Called once as the summer is committed (99_app.js), after the roster has taken the summer's moves: the man is
    either still in his slot, which is the call made, or he is not, which is the call that never came. */
 function prSummer(team){
-  try{ const B=prBook(), R=(typeof U!=="undefined"&&U.roster&&U.roster[team])||[], out={kept:0,broke:0};
+  try{ const B=prBook(), R=(typeof U!=="undefined"&&U.roster&&U.roster[team])||[],
+      P=(typeof S!=="undefined"&&S&&S.off&&S.off.picks)||null,
+      yr=(typeof SEA!=="undefined"&&SEA)?SEA.year:null, out={kept:0,broke:0,open:0,gone:0};
     Object.keys(B).forEach(k=>{ const r=B[k];
       if(!r||r.status!=="open"||r.team!==team)return;
-      const m=R[r.slot];
-      if(m&&m.n===r.who){ r.status="kept"; r.endY=(typeof SEA!=="undefined"&&SEA)?SEA.year:null; out.kept++ }
-      else { r.status="broke"; r.endY=(typeof SEA!=="undefined"&&SEA)?SEA.year:null; out.broke++ } });
-    return out }catch(e){ return {kept:0,broke:0} } }
+      /* Find the man by NAME, not by the slot the record carries. The first version trusted r.slot and so wrote
+         a FALSE "broke" into the save for a man still on the roster whose slot had moved: measured, a promise
+         kept came out as broken. Nothing is worse here than telling a player he broke his word when he kept it. */
+      let hits=0, at=-1; for(let i=0;i<R.length;i++) if(R[i]&&R[i].n===r.who){ hits++; at=i }
+      const here=hits===1;
+      if(here)r.slot=at;
+      const up=!!(P&&P.asks&&at>=0&&P.asks[at]!==undefined);
+      /* a promise to a man with years still to run is not due, so it stays open for the summer that is */
+      if(here&&!up){ out.open++; return }
+      if(!here){ r.status="gone"; r.endY=yr; out.gone++; return }   // traded or retired: nothing left at stake
+      /* settled by the DECISION, which is what the player actually did, not by the roster afterwards */
+      const kept=!!(P&&P.resign&&P.resign[at]);
+      r.status=kept?"kept":"broke"; r.endY=yr; if(kept)out.kept++; else out.broke++ });
+    return out }catch(e){ return {kept:0,broke:0,open:0,gone:0} } }
 function homegrown(p,team){ const H=p&&p.hist||[]; return H.length>=2&&H.every(x=>x.t===team) }
 /* this season's stories, before the summer moves anyone: the entry gets its lines */
 function peopleBank(entry,team){
