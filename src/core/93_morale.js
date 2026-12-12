@@ -204,11 +204,17 @@ function talkNext(sea,games,phase){
   const reg=phase==="week", run=P.run[my], RN=n=>n+(P.G>50?2:P.G>20?1:0), g=g0(games), won=g.w===my, lost=!!g.w&&!won;
   const once=(k,n)=>!P.asked[k+"|"+(n||"")], mk=(k,o)=>{ P.asked[k+"|"+(o.n||"")]=1; P.last=sea.step; P.n++; P.pend=Object.assign({id:sea.step,y:sea.year,k:k,done:null},o) };
   const opp=g.h===my?g.a:g.h, riv=LEAGUE.rivals&&LEAGUE.rivals.name?!!LEAGUE.rivals.name(my,opp):false;
+  /* Round 149 build 3, engine 49: THE PRESS ASKS ABOUT THE RIVALRY YOU EARNED.
+     The press already chased rivalries, but only the ones the league wrote into LEAGUE.rivals, so a club that
+     had beaten you four times running was never a question. The ledger knows better. Only after a defeat,
+     because the night you break the streak is the result card's banner and does not need a microphone too,
+     and on its own gate at a higher chance than the scripted derby, which comes round every season anyway. */
+  const ownRec=rivV49()&&lost?rivBefore(my,opp,null):null, owned=rivOwned(ownRec);
   // the press: after a play-off game, a run of three (or six), a rivalry, sometimes an upset. The players' own questions
   // come first in the season; in the play-offs the press does
   const streak=run.n===RN(3)||run.n===RN(6);
-  const press=g.w&&(g.po||streak&&!g.cup||riv&&talkGate(sea,"pressr",opp,25)||g.up&&talkGate(sea,"pressu",opp,20));
-  const doPress=()=>mk("press",{won:won,lost:lost,opp:opp,po:!!g.po,up:!!g.up,run:streak?run.n:0,riv:riv,m:g.m});
+  const press=g.w&&(g.po||streak&&!g.cup||riv&&talkGate(sea,"pressr",opp,25)||owned&&talkGate(sea,"pressn",opp,60)||g.up&&talkGate(sea,"pressu",opp,20));
+  const doPress=()=>mk("press",{won:won,lost:lost,opp:opp,po:!!g.po,up:!!g.up,run:streak?run.n:0,riv:riv,m:g.m,owned:owned,ol:owned&&ownRec?ownRec.l:0,on:owned&&ownRec?ownRec.n:0});
   if(press&&!reg){ if((P.ppress||0)<2){ P.ppress=(P.ppress||0)+1; doPress() } return }   // two in a play-off run at most
   if(!reg)return;
   const hurt=new Set(sea.talent.active(my).map(e=>e.idx)), live=R.map((p,i)=>({p:p,i:i})).filter(x=>x.p&&!hurt.has(x.i));
@@ -352,8 +358,9 @@ function talkText(T){
   if(T.n&&!p&&T.k!=="press")return {h:"",b:""};
   const res=T.won?"win":T.lost?(LEAGUE.draws?"defeat":"loss"):"draw";
   switch(T.k){
-    case "press": return {h:T.po?"The press, after a play-off game":T.up?(T.won?"The press want the upset story":"The press smell a crisis"):T.run?`The press, after ${T.run} straight ${T.won?"wins":"defeats"}`:`The press, after the ${esc(T.opp)} game`,
-      b:`Microphones after the ${res} against ${esc(T.opp)}. What you say reaches the dressing room and the stands.`};
+    case "press": return {h:T.owned?`The press, after ${esc(T.opp)} again`:T.po?"The press, after a play-off game":T.up?(T.won?"The press want the upset story":"The press smell a crisis"):T.run?`The press, after ${T.run} straight ${T.won?"wins":"defeats"}`:`The press, after the ${esc(T.opp)} game`,
+      b:T.owned?`Microphones after the ${res} against ${esc(T.opp)}, who have now taken ${T.ol} of your ${T.on} meetings. Everyone in the room knows the number. What you say reaches them and the stands.`
+        :`Microphones after the ${res} against ${esc(T.opp)}. What you say reaches the dressing room and the stands.`};
     case "trade": return {h:college?`${nm(T.n)} is thinking about transferring`:`${nm(T.n)} wants out`,
       b:`${who}, and ${moWord(p.mo)}. He wants a ${college?"fresh start somewhere else":"trade"}.${ch}`};
     case "bench": return {h:`${nm(T.n)} isn't taking the bench well`,

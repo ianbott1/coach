@@ -23,13 +23,13 @@ const D=process.env.DIST||path.join(__dirname,'..','dist','site');
 const ENG=process.env.ENGINE_NOW?+process.env.ENGINE_NOW:null;
 const LIVE=!ENG||ENG>=49;        // whether this run's engine is meant to say any of it
 const CASES=[["baseball-coach-pro.html","mlb","Seattle"],["hockey-coach-pro.html","nhl","Boston"]];
-let g={owned:0, quiet:0, broke:0, screen:0}, fails=[], saidOwned=null, saidBreak=null;
+let g={owned:0, quiet:0, broke:0, screen:0, press:0}, fails=[], saidOwned=null, saidBreak=null, saidPress=null;
 function note(k,ok,msg){ g[k]++; if(!ok)fails.push(k+": "+msg) }
 
 for(const [file,lg,team] of CASES){
   const A=load({file:path.join(D,file),expose:['S','SEA','U','newDynasty','doAdvance','live','liveTick',
     'answerLive','render','rivWord','rivBreakHTML','nextUpHTML','h2hWith','reveal','playerSel','gameSel',
-    'tacticsOpen','heroGame','heroResult','nemTop','view','wide'],
+    'tacticsOpen','heroGame','heroResult','nemTop','talkText','view','wide'],
     settable:['reveal','playerSel','gameSel','tacticsOpen','view','wide']});
   A.newDynasty(team,5,'T');
   const my=A.S.myTeam; let owned=0, broke=0, screens=0;
@@ -54,6 +54,14 @@ for(const [file,lg,team] of CASES){
     try{ A.doAdvance() }catch(e){ break }
     let n=0; while(A.live&&!A.live.done&&n<6000){ try{ A.live.ask?A.answerLive(A.live.ask.dp.opts[0][0]):A.liveTick() }catch(e){ break } n++ }
     /* the games this advance actually added, never the last week (CLAUDE.md): find ours */
+    /* build 3: the press asking about the rivalry the ledger knows about, not the one the league wrote */
+    const T=(A.SEA.ppl&&A.SEA.ppl.pend)||null;
+    if(T&&T.k==="press"&&T.owned){ let q={h:'',b:''}; try{ q=A.talkText(T)||q }catch(e){}
+      const names=/again/.test(q.h||'')&&/taken \d+ of your \d+ meetings/.test(q.b||'');
+      note('press', LIVE?names:false,
+        LIVE?`${lg}: the press asked about ${T.opp} without naming the streak: ${JSON.stringify((q.h||'')+' / '+(q.b||'').slice(0,80))}`
+            :`${lg}: engine ${ENG} raised an earned-rivalry press question, and a released career must not`);
+      if(names&&!saidPress)saidPress=lg+': '+(q.h||'')+' - '+(q.b||'').replace(/<[^>]*>/g,'').slice(0,120) }
     const added=[]; (A.SEA.weeks||[]).forEach(W=>(W&&W.games||[]).forEach(x=>added.push(x)));
     const ours=added.slice(before).filter(x=>x&&x.hp!==undefined&&(x.home===my||x.away===my));
     for(const game of ours){
@@ -75,10 +83,11 @@ for(const [file,lg,team] of CASES){
 }
 if(saidOwned)console.log('  the card said: This club owns you  ('+saidOwned+')');
 if(saidBreak)console.log('  the banner said: '+saidBreak);
+if(saidPress)console.log('  the press asked: '+saidPress.replace(/\s+/g,' '));
 console.log(`  groups: ${Object.keys(g).map(k=>k+" "+g[k]).join(", ")}`);
 if(!LIVE){
   /* the banner must never appear, and the owned group above has already asserted the card stayed quiet */
-  if(g.broke||g.screen||fails.length){
+  if(g.broke||g.screen||g.press||fails.length){
     console.log(`  MISMATCH: engine ${ENG} is not meant to say any of this`);
     fails.slice(0,6).forEach(f=>console.log("    "+f));
     if(g.broke||g.screen)console.log(`    the banner fired ${g.broke} times`);
