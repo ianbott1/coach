@@ -37,8 +37,12 @@ git checkout main && git merge --ff-only round149 && git push origin main
 - **Build 2 `193809d6`, the night before the one that ends it.** One more defeat and the
   room gets the moment, with the captain you named on his feet and one line to pick.
   Three sports, fires 9, quiet 3, last 3, face 3. `test/decider.js`.
-- **Next**: the per-opponent box-score ledger, so the scout carries one real fact about HOW
-  they beat you. That is Muse's ask, which this round's triage wrongly marked met.
+- **Build 3 `e7571ed2`, one real fact about HOW they beat you.** The scout names the man out
+  of his own box scores, from `pl.gl`, which already existed. Muse's ask, wrongly marked met
+  this morning, reopened, and now actually met. `test/nemman.js`: man 2, volume 2, words 2.
+- **Next**: Tier 1's last thread is the milestone CHASE on the hub (`nextMilestone` exists and
+  the hub stopped showing it), then the gate: goldens for all three builds, the engine-49
+  proof, the tier.
 - **Not yet run for round 150**: goldens (both builds move `screens`), the tier, the
   engine-49 proof against the round 149 build.
 
