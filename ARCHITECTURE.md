@@ -6398,6 +6398,64 @@ seasons, 2 pro and 4 college careers): see CHANGELOG-review/integrity.md.
 - Soccer: the Premier League is a little too predictable (rank corr ~0.9).
 - Pro hockey: year-to-year correlation of records 0.40 (NHL ~0.5).
 
+## Round 149: the career answers back (branch `round149`, engine 49)
+
+Five builds on the night of 11 to 12 December 2026, on one finding: **round 149 had written three ledgers and read
+none of them.** The promise receipt recorded kept, broke and gone; `S.h2h` recorded every club you had played;
+`sagaOf()` held the career's story book. All of it written into the save every season and never spoken aloud. That
+is the same "no reader" fault that made the promise invisible in the first place, and it was the whole night's work
+to turn it into the feature.
+
+| # | Build | What a player sees |
+|---|-------|--------------------|
+| 1 | The rivalry answers back | The fixture card says "This club owns you" instead of reciting a record. The result card marks the night a streak ends, in the banner slot the title nights use: "THAT IS THE ONE. Houston had taken every one of your 4 meetings since 2026. Not tonight." |
+| 2 | Your word is your reputation | The same promise is worth +6 morale with no record, +3 from a coach who broke one and no trust at all, +8 from one who kept one. "So does the room: you made this promise once before and broke it." |
+| 3 | The press asks about the rivalry you earned | It only ever chased `LEAGUE.rivals`, the scripted derbies. Now: "The press, after Houston again. Microphones after the loss against Houston, who have now taken 5 of your 7 meetings." |
+| 4 | A new coordinator is new | Tenure was counted every offseason and never read. A first-season coordinator's read spread widens 43.68 to 69.89 in pro football, and the card says "Marcus Hollins, your assistant, new to your system". |
+| 5 | A broken promise is a grudge | The bitter-leaver beat existed and was keyed on morale and trust alone, so the one thing most likely to send a man out angry did not count. Now he leaves bitter and the card says he hasn't forgotten. |
+
+**The bug the night actually turned on.** `h2hBank`, which banks the club-by-club career record, is reached only
+from `writeSeasonHistory`, and that is called only inside the hot-seat branch of the offseason. **A solo career
+banked no club record at all.** Measured: a hockey season finishing 0-4 against Toronto had `S.h2h` empty and
+`S.h2hY` undefined, and `h2hWith` returned the record live before the summer and `null` after it. The card's own
+line says "against them in your games" and prints the year of older meetings, so it always meant the career; in a
+solo career it could only ever show the season in progress, and every rivalry reset each summer. That is Bich's
+Cleveland, who beat his club five times and was never remembered. Banked now in the same window as the story bank,
+for the same stated reason: the finished season is still in SEA.
+
+**What was measured, and the one thing a hash cannot do.** A golden fingerprint cannot tell a 2-2 record from a
+4-4 one, so the five moved goldens proved the line appeared and nothing about whether the ledger accumulates.
+`test/h2h-bank.js` counts instead: after each summer the games recorded across `S.h2h` must equal the games the
+club actually played, and the aggregate's own `gn` must agree. Pro football 17, 34, 51 and college football 13, 26,
+39, exact, aggregate agreeing at every step; every figure is 0 on the published build.
+
+- **Old careers, the proof that matters**: with `ENGINE_NOW=48`, all seven fingerprints are **IDENTICAL** to the
+  published build. Not similar: identical, in all seven.
+- **Goldens**: `screens` and `universe` moved in all seven, fast and full, and **no result field moved in any sport
+  over any season** (not games, post, champion, rec, poll, heis, history). So builds 2, 4 and 5, which do change
+  morale, trust and the assistant's read spread, shifted not one outcome, and no calibration target can have moved.
+  `universe` moves because ENGINE_NOW went 48 to 49.
+- **Five new tests**, each with counted groups that are silent or inverted under `ENGINE_NOW=48`: `rivalry.js`
+  (owned 4, quiet 25, broke 14, screen 14, press 26), `reputation.js`, `staffnew.js`, `grudge.js`, `h2h-bank.js`.
+
+**Four faults of my own, recorded because each cost real time.**
+1. **I ran on `main` for half an hour** after Ian merged round 148, without checking the branch: the trap this file
+   already records from round 142. Every measurement held because they all read `dist/site`, but re-recorded
+   goldens landed on main's tree and had to be moved. Check the branch after anyone merges.
+2. **I told Ian the full goldens would prove the banking accumulates.** They cannot, for the reason above. The
+   count test exists because of that correction.
+3. **A probe reported a ledger that banks once and stops.** From the second summer the coach's job is open and
+   `commitOffseason` refuses to advance while no destination is chosen, WITHOUT throwing. The probe swallowed that
+   and re-counted one season's 17 games as 17, 34 then 51 against a ledger honestly holding 17. A walk that does
+   not advance must fail, not report. Written into `test/h2h-bank.js`.
+4. **Three builds I nearly duplicated**, each caught by measuring before writing: the head-to-head line already
+   existed (it draws 52 of 52 times inside a season), `S.h2h` already existed as a correct ledger, and the whole
+   "man you let go comes back" beat already existed and was good. Build 5 became four lines connecting the promise
+   to it instead of a rewrite.
+
+**Not done, and why**: the night was lost from about 23:30 to 07:30 when the Mac ran out of battery mid-run, so the
+04:45 freeze, the golden re-record and the tier all slipped to the morning of the 12th.
+
 ## Round 149: the season remembers, thread one (branch `round149`)
 
 Two full-season reviews on 11 December 2026, written independently, reached the same sentence from opposite
