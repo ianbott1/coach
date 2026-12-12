@@ -1,5 +1,5 @@
 {
- "fp": "b44f636ba05e6c58",
+ "fp": "8d245a09cfe0fa35",
  "log": [
   {
    "fp": "7796a9d9893f209f",
@@ -365,6 +365,11 @@
    "fp": "b44f636ba05e6c58",
    "from": "7e9cc6646ff45eb4",
    "note": "Round 149: the club head-to-head line now survives the summer. h2hBank was reached only from the hot-seat branch, so a solo career banked no club record and the line, which draws 52 of 52 times inside a season, went blank at the first meeting of the next one. Measured as the only markup change in all five moved leagues: one line added, carrying the year of the earlier season."
+  },
+  {
+   "fp": "8d245a09cfe0fa35",
+   "from": "b44f636ba05e6c58",
+   "note": "Round 149, engine 49: five builds that read ledgers the game already wrote and never spoke. The rivalry you earned (the fixture card names the club that owns you, the result card marks the night a streak ends), your word as a reputation (the same promise is worth +6, +3 or +8 by your record), the press asking about an earned rivalry, a first-season coordinator reading less certainly, and a man owed an unkept promise leaving bitter. Two fields move. SCREENS carries the new lines. UNIVERSE moves because ENGINE_NOW went 48 to 49, and everything the universe feeds (games, post, champion, rec, poll) matches in all seven, so no result moved: the morale, trust and read-spread changes did not shift a single outcome in the walk. Proved separately: with ENGINE_NOW=48 all seven fingerprints are IDENTICAL to the published build, so every released career is untouched."
   }
  ],
  "result": {
@@ -378,8 +383,8 @@
     "poll": "e8b13d9c04768df5",
     "heis": "6c27f298531415b4",
     "history": "939ea98248785ad7",
-    "universe": "5e07896838e5d107",
-    "screens": "26f308f3676aebda"
+    "universe": "5a3ef30e685b5f1d",
+    "screens": "05a97fce3fb07fea"
    }
   ]
  }
