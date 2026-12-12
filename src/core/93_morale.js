@@ -662,22 +662,30 @@ function rivBefore(team,opp,g){
     return {w:w, l:l, d:d, n:n} }catch(e){ return null } }
 /* Round 150 build 3, engine 50: ONE REAL FACT ABOUT HOW THEY BEAT YOU.
    Muse asked for "one real mismatch from the series" in the scout, and round 149 answered
-   with an aggregate score. Its own triage says a score is not a mismatch: a goals-for
-   total is the same KIND of fact as the W-L already on the card, only bigger. This reads
-   the box scores instead and names the man who did the damage.
+   with an aggregate score. Its own triage says a score is not a mismatch: a goals-for total
+   is the same KIND of fact as the W-L already on the card, only bigger. This reads the box
+   scores instead and names the man who did the damage.
    No new state is needed to find him. Every player already carries pl.gl, a flat per-game
    log written by logGame: step, the opponent's index in NAMES, flags (bit 0 home, bit 1
-   cup), points for, points against, his position index, then his stat line. MEASURED,
-   though: gl is a SEASON log. After the summer no player has one and it rebuilds from
-   step 0, so this can only speak for the season in progress, and it says so. The standout
-   is banked into the h2h ledger alongside the aggregate, which is what carries it into
-   later seasons for a club you keep meeting. */
+   cup), points for, points against, his position index, then his stat line.
+   MEASURED, and it bounds what the sentence may claim: gl is a SEASON log. After the summer
+   no player has one and it rebuilds from step 0, so this speaks for the season in progress
+   and says so. Nothing banks it, so at the first meeting of a new season against a club you
+   met last year there is no man named yet, which is honest rather than wrong.
+   RANKING, and the first version of this got it wrong twice over. statProd is a TOTAL, not
+   a per-game rate: an RB line doubled scores exactly double (nfl 10.80 -> 21.60, mlb 4.71
+   -> 9.42), so the first fix's rate*games squared the games and was right only by accident.
+   The real fault is that statProd is not comparable ACROSS positions: a closer's single
+   good appearance scores 33.2 where a designated hitter's whole series of .308 with 3 home
+   runs and 9 RBI scores 15.2. A man who appeared in one of seven meetings is not how they
+   beat you, whatever he scores, so he must have turned up for at least half of them; among
+   those who did, the plain total decides. */
 function nemManOf(opp,my){
   try{ if(!decV50())return null;                       /* on engine 49 the fact does not exist at all */
     if(!opp||!my||typeof glStride!=="function"||typeof NAMES==="undefined")return null;
     const R=(SEA.roster||{})[opp]; if(!R)return null;
     const w=glStride(), oi=NAMES.indexOf(my); if(oi<0)return null;
-    let best=null;
+    const men=[];
     R.forEach(p=>{ if(!p||!p.gl)return;
       let n=0, agg=null, pos=null;
       for(let j=0;j+w<=p.gl.length;j+=w){
@@ -689,18 +697,17 @@ function nemManOf(opp,my){
         n++ }
       if(!n||!agg||!pos)return;
       agg.g=n;
-      /* MEASURED, and it changed the answer: statProd is a per-game RATE, so ranking by it
-         named a closer who pitched one good inning (33.2) over the designated hitter who
-         went .308 with 3 home runs and 9 RBI across all seven meetings (15.2). The question
-         is who did the most damage over the series, so the rate is multiplied by the games
-         he played in it. A man whose line renders empty is skipped: his own sport has no
-         words for what he did, and a fact with no words is not a fact. */
       let v=0; try{ v=statProd(pos,agg) }catch(e){ v=0 }
+      if(!(v>0))return;
+      /* a man whose line his own sport has no words for cannot carry the fact */
       let words=""; try{ words=(typeof statLine==="function"&&statLine(pos,agg))||"" }catch(e){ words="" }
       if(!words.trim())return;
-      const dmg=v*n;
-      if(!best||dmg>best.dmg)best={n:p.n,pos:pos,g:n,v:v,dmg:dmg,line:agg,words:words} });
-    return best&&best.dmg>0?best:null }catch(e){ return null } }
+      men.push({n:p.n,pos:pos,g:n,v:v,line:agg,words:words}) });
+    if(!men.length)return null;
+    const most=men.reduce((m,x)=>x.g>m?x.g:m,0), need=Math.max(1,Math.ceil(most/2));
+    const turned=men.filter(x=>x.g>=need);
+    const pool=turned.length?turned:men;
+    return pool.reduce((b,x)=>!b||x.v>b.v?x:b,null) }catch(e){ return null } }
 function rivOwned(r){ return !!(r&&r.l>=NEM_MIN_L&&r.l>=r.n*NEM_SHARE) }
 function rivOwner(r){ return !!(r&&r.w>=NEM_MIN_L&&r.w>=r.n*NEM_SHARE) }
 
