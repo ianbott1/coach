@@ -38,6 +38,15 @@ invisible in the first place, and tonight it becomes the feature.
 ## Running
 Nothing.
 
+## Builds 1 to 3 are DONE, measured and committed, by 22:52
+All three gated on engine 49, all three with a counted test that is silent under `ENGINE_NOW=48`.
+1. **The rivalry answers back** (`55f2d6fb`). The fixture card says a club owns you instead of reciting a record;
+   the result card marks the night a streak ends, in the banner slot the title nights use. `test/rivalry.js`.
+2. **Your word is your reputation** (`20758617`). The same promise is worth +6 with no record, +3 from a coach who
+   broke one (and no trust at all), +8 from one who kept one. `test/reputation.js`, identical in two leagues.
+3. **The press asks about the rivalry you earned** (`b5fb5bd4`). It only ever chased the league's scripted derbies;
+   now a club that keeps beating you is a question, naming the number. 26 cases measured.
+
 ## Done tonight
 - **Round 149 thread one, the promise**: a receipt the career keeps, following the man when his roster slot moves,
   said on his contract row, named on the plan card when the plan breaks it, settled kept or broken by the summer.
