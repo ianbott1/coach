@@ -211,7 +211,26 @@ const PLAN_PICK_MIN=12;
    The card says what he'd pick; Sim ahead plays it. */
 function staffReadQ(t){ try{ const o=U&&U.oc&&U.oc[t], d=U&&U.dc&&U.dc[t]; if(!o&&!d)return 0; return ((o?o.q:0)+(d?d.q:0))/((o?1:0)+(d?1:0)) }catch(e){ return 0 } }
 const ASST_K=+((typeof process!=="undefined"&&process.env&&process.env.ASST_K)||1);
-function staffReadSD(t){ const q=Math.max(-52,Math.min(62,staffReadQ(t))), cap=typeof sportPlanCap==="function"?sportPlanCap():40; return ASST_K*cap*(0.9-0.6*(q+52)/114) }   // as a share of the sport's plan cap: 0.9 of it for the worst staff, 0.3 for the best
+/* ===== Round 149 build 4, engine 49: A NEW COORDINATOR IS NEW =====
+   Both reviewers of 11 December reported the same thing in college basketball: an assistant who had been fired
+   kept giving named scouting advice all season. There is no way to dismiss a staff-room voice, so the likeliest
+   truth, written up in the triage, is that a COORDINATOR was poached to a head job, the offseason news said so,
+   and his replacement read your opponents exactly as well from his first week, with nobody mentioning it. A
+   stranger was simply in the chair, as good as the man who spent three years learning your system.
+
+   Coordinator tenure was already counted every offseason (`st[t].t` in 20_engine.js) and nothing ever read it.
+   So: in his first season a coordinator's read is measurably less certain, and the scouting card says who he is
+   and that he is new. The quality channel it widens is the one that already existed, on your own club only, so
+   no league-wide calibration target can move. */
+function stV49(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=49 }
+function staffNew(t){ try{ const o=U&&U.oc&&U.oc[t], d=U&&U.dc&&U.dc[t];
+    let n=0; if(o&&!(o.t>0))n++; if(d&&!(d.t>0))n++; return n }catch(e){ return 0 } }
+function staffReadSD(t){ const q=Math.max(-52,Math.min(62,staffReadQ(t))), cap=typeof sportPlanCap==="function"?sportPlanCap():40;
+  const base=ASST_K*cap*(0.9-0.6*(q+52)/114);   // as a share of the sport's plan cap: 0.9 of it for the worst staff, 0.3 for the best
+  /* engine 49: a coordinator in his first season has not learned your system, so his read is less certain.
+     Three tenths wider for one new man and six for two, which is the difference between a settled room and a
+     rebuilt one, and it fades of its own accord once the offseason counts his first year. */
+  return stV49()?base*(1+0.3*Math.min(2,staffNew(t))):base }
 function assistantPlan(t,gap,opp,step){
   const sd=staffReadSD(t), r=mulberry32(strHash("asst|"+t+"|"+(SEA&&SEA.year)+"|"+(step!=null?step:SEA&&SEA.step)+"|"+(opp||""))>>>0), g=()=>{ let u=0,v=0; while(!u)u=r(); while(!v)v=r(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v) };
   let best="balanced", bv=g()*sd*0.5;

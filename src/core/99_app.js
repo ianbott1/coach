@@ -2911,7 +2911,10 @@ function planScoutHTML(){ if(!PLANS.safe||!PLANS.aggressive)return null; const C
     return `<div class="scoutrow"><b>${esc(PLANS[k].l)}</b><span>${mine}${them}</span></div>` }).join("")+(ev?`<div class="scoutrow"><b>Their starter</b><span>${ev}</span></div>`:"");
   const g=cardGame(my), pick=ENGINE_V>=24&&typeof assistantPlan==="function"?assistantPlan(my,C.gap,o,g?g.week:SEA.step):null;
   const who=(U&&U.oc&&U.oc[my]&&U.oc[my].n)||"Your assistant";
-  const asst=pick?`<div class="scoutasst"><b>${esc(who)}</b>, your assistant: ${pick==="balanced"?"I'd keep it balanced tonight.":`I'd go with ${esc(PLANS[pick].l)}.`}</div>`:"";
+  /* round 149 engine 49: say who he is AND that he is new, because a stranger who reads your opponents exactly
+     as well as the man who spent three years at it is what both reviewers noticed and called a ghost */
+  const fresh=(typeof stV49==="function"&&stV49()&&U&&U.oc&&U.oc[my]&&!(U.oc[my].t>0))?", new to your system":"";
+  const asst=pick?`<div class="scoutasst"><b>${esc(who)}</b>, your assistant${fresh}: ${pick==="balanced"?"I'd keep it balanced tonight.":`I'd go with ${esc(PLANS[pick].l)}.`}</div>`:"";
   return `<div class="pland planfit scout"><div class="scouthead">Scouting tonight</div>${rows}${asst}</div>` }
 /* round 95 (Grokbot's point 3: after the game, what the plan did): the plan you started on, its worth as the card
    showed it before the game, and why: kept with the game when it starts (doAdvance), so the line after the game reads the
