@@ -1,5 +1,5 @@
 {
- "fp": "5a6efb454aa28f7c",
+ "fp": "df8a5bd86fad4b51",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -510,6 +510,11 @@
    "fp": "5a6efb454aa28f7c",
    "from": "6ec0ac46dd0aea88",
    "note": "Round 149, engine 49, the full records. Same two fields as the fast records and nothing else, now measured across whole careers in all seven: screens carries the five builds' new lines, and universe moves because ENGINE_NOW went 48 to 49. No result field moved in any sport over any season: not games, post, champion, rec, poll, heis or history. So the morale, trust and assistant-read changes of builds 2, 4 and 5 did not shift a single outcome, and no calibration target can have moved. With ENGINE_NOW=48 all seven fingerprints are IDENTICAL to the published build."
+  },
+  {
+   "fp": "df8a5bd86fad4b51",
+   "from": "5a6efb454aa28f7c",
+   "note": "Round 150, engine 50: four builds. Milestones the game recorded and discarded now reach the\nnews desk; the night before an elimination game gets the room and the captain you named; the\nscout names the man who did the damage out of his own box scores; and a man closing on a\ncareer milestone can no longer be crowded off his own team page by a better player's good\nweek. universe moves because uStart carries engV, 49 to 50, and nothing else: forced to\nENGINE_NOW=49 this same build is hash-identical to round 149's record in all seven sports,\nevery field, screens included."
   }
  ],
  "result": {
@@ -523,8 +528,8 @@
     "poll": "e8b13d9c04768df5",
     "heis": "6c27f298531415b4",
     "history": "939ea98248785ad7",
-    "universe": "5a3ef30e685b5f1d",
-    "screens": "05a97fce3fb07fea"
+    "universe": "e79d513ad8d8ec0c",
+    "screens": "34a86aee138b0413"
    },
    {
     "year": 2027,
@@ -535,8 +540,8 @@
     "poll": "9c2641587d3ab154",
     "heis": "177297313c4a04f7",
     "history": "8917e80ded4f268c",
-    "universe": "b3e22a4fb3c3506e",
-    "screens": "3f84dcc9b4e962e2"
+    "universe": "7884546976adbfbf",
+    "screens": "4d2a27b00eee958c"
    }
   ],
   "Colorado#777": [
@@ -549,8 +554,8 @@
     "poll": "6df44458dcb8c8c6",
     "heis": "77d5767c1aa104ee",
     "history": "420ab2961ea0efba",
-    "universe": "11c01c71bf65ada2",
-    "screens": "e7375c4d65310c74"
+    "universe": "26ea6b5e228a1a05",
+    "screens": "4cdc9ec96edd87ed"
    },
    {
     "year": 2027,
@@ -561,8 +566,8 @@
     "poll": "0c006ed82cfabb8b",
     "heis": "5345a41575029350",
     "history": "d89ffa4236aaedad",
-    "universe": "9eb08de9ae843f2a",
-    "screens": "1fced460f368b49f"
+    "universe": "25c2559874d17991",
+    "screens": "b2bb8913fa5a50c5"
    }
   ],
   "schedules#60": [

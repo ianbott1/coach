@@ -1,5 +1,5 @@
 {
- "fp": "8394fc1bcdb51cec",
+ "fp": "59072d479b925cce",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -825,6 +825,11 @@
    "fp": "8394fc1bcdb51cec",
    "from": "4f0c2f342f5ede9f",
    "note": "Round 149, engine 49, the full records. Same two fields as the fast records and nothing else, now measured across whole careers in all seven: screens carries the five builds' new lines, and universe moves because ENGINE_NOW went 48 to 49. No result field moved in any sport over any season: not games, post, champion, rec, poll, heis or history. So the morale, trust and assistant-read changes of builds 2, 4 and 5 did not shift a single outcome, and no calibration target can have moved. With ENGINE_NOW=48 all seven fingerprints are IDENTICAL to the published build."
+  },
+  {
+   "fp": "59072d479b925cce",
+   "from": "8394fc1bcdb51cec",
+   "note": "Round 150, engine 50: four builds. Milestones the game recorded and discarded now reach the\nnews desk; the night before an elimination game gets the room and the captain you named; the\nscout names the man who did the damage out of his own box scores; and a man closing on a\ncareer milestone can no longer be crowded off his own team page by a better player's good\nweek. universe moves because uStart carries engV, 49 to 50, and nothing else: forced to\nENGINE_NOW=49 this same build is hash-identical to round 149's record in all seven sports,\nevery field, screens included."
   }
  ],
  "result": {
@@ -838,8 +843,8 @@
     "poll": "4e3c4ea2d85d9c52",
     "heis": "1fcefcf270480801",
     "history": "452d60c167fd8df2",
-    "universe": "40fd36b6bfcfa67e",
-    "screens": "f8c3d41aed2df990"
+    "universe": "58b5e1e5d447b168",
+    "screens": "810cc48d89563188"
    },
    {
     "year": 2027,
@@ -850,8 +855,8 @@
     "poll": "0ccabd7b10a58025",
     "heis": "6d1b62dc8e383ec3",
     "history": "76565e6d30e48c79",
-    "universe": "665f9e1c881facb5",
-    "screens": "c564709b6fbfff84"
+    "universe": "ff76519d9fd9d45d",
+    "screens": "408ae5b7e62855dd"
    }
   ],
   "Wrexham#777": [
@@ -864,7 +869,7 @@
     "poll": "b3fa46be91456a2e",
     "heis": "2a3fef42c61f17a3",
     "history": "fc91d6fe31d50b0f",
-    "universe": "fc5268439a78208d",
+    "universe": "d87c1668da053f28",
     "screens": "64c7f08267f40417"
    },
    {
@@ -876,8 +881,8 @@
     "poll": "b50dfd703af3e65a",
     "heis": "675d3d7ece922b5c",
     "history": "741f64fecbc91d30",
-    "universe": "4cef7418fc920f89",
-    "screens": "cf40e480c748a118"
+    "universe": "864855cdd8a37353",
+    "screens": "5123da8297864fd8"
    }
   ],
   "schedules#60": [

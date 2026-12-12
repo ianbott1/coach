@@ -1,5 +1,5 @@
 {
- "fp": "3a87371a5fd08099",
+ "fp": "c04bcf0df8fd1d35",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -805,6 +805,11 @@
    "fp": "3a87371a5fd08099",
    "from": "5cc85c291ff7155b",
    "note": "Round 149, engine 49, the full records. Same two fields as the fast records and nothing else, now measured across whole careers in all seven: screens carries the five builds' new lines, and universe moves because ENGINE_NOW went 48 to 49. No result field moved in any sport over any season: not games, post, champion, rec, poll, heis or history. So the morale, trust and assistant-read changes of builds 2, 4 and 5 did not shift a single outcome, and no calibration target can have moved. With ENGINE_NOW=48 all seven fingerprints are IDENTICAL to the published build."
+  },
+  {
+   "fp": "c04bcf0df8fd1d35",
+   "from": "3a87371a5fd08099",
+   "note": "Round 150, engine 50: four builds. Milestones the game recorded and discarded now reach the\nnews desk; the night before an elimination game gets the room and the captain you named; the\nscout names the man who did the damage out of his own box scores; and a man closing on a\ncareer milestone can no longer be crowded off his own team page by a better player's good\nweek. universe moves because uStart carries engV, 49 to 50, and nothing else: forced to\nENGINE_NOW=49 this same build is hash-identical to round 149's record in all seven sports,\nevery field, screens included."
   }
  ],
  "result": {
@@ -818,8 +823,8 @@
     "poll": "b29d73a01235ee21",
     "heis": "518d1b18f940a574",
     "history": "60e1b716d1343705",
-    "universe": "f7efd6cc6c5bb456",
-    "screens": "f1c4fce8e005a75e"
+    "universe": "7b7c11d560f23425",
+    "screens": "6b85b5f7f2ef0f14"
    },
    {
     "year": 2027,
@@ -830,8 +835,8 @@
     "poll": "d0b98423bb444c3e",
     "heis": "7d3b9cad2000ab73",
     "history": "74c5ddacd1bf6296",
-    "universe": "6201023e06b8602e",
-    "screens": "b5b08d35c719bb22"
+    "universe": "c11e74c89c8f2e0a",
+    "screens": "eec40cc0eacbece0"
    }
   ],
   "Detroit#777": [
@@ -844,7 +849,7 @@
     "poll": "dc434da5e7886ed2",
     "heis": "607a5b3f4f977d3b",
     "history": "ef9ea743b8f9fa15",
-    "universe": "014631c01eeb5bbf",
+    "universe": "e12e68dd32876d65",
     "screens": "096b5d6f32e11fb2"
    },
    {
@@ -856,8 +861,8 @@
     "poll": "b8d0b26c10d8865f",
     "heis": "62473e6c8ce221e3",
     "history": "dcbad3bc08f79d54",
-    "universe": "adefba28a2730267",
-    "screens": "c563499b09774c74"
+    "universe": "6c60a6a68ad2ced1",
+    "screens": "5edc29a2679bb563"
    }
   ],
   "schedules#60": [

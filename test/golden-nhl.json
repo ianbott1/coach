@@ -1,5 +1,5 @@
 {
- "fp": "81d4566c4a0ca255",
+ "fp": "0865ab07a1ff75f9",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -870,6 +870,11 @@
    "fp": "81d4566c4a0ca255",
    "from": "5f177273517a199d",
    "note": "Round 149, engine 49, the full records. Same two fields as the fast records and nothing else, now measured across whole careers in all seven: screens carries the five builds' new lines, and universe moves because ENGINE_NOW went 48 to 49. No result field moved in any sport over any season: not games, post, champion, rec, poll, heis or history. So the morale, trust and assistant-read changes of builds 2, 4 and 5 did not shift a single outcome, and no calibration target can have moved. With ENGINE_NOW=48 all seven fingerprints are IDENTICAL to the published build."
+  },
+  {
+   "fp": "0865ab07a1ff75f9",
+   "from": "81d4566c4a0ca255",
+   "note": "Round 150, engine 50: four builds. Milestones the game recorded and discarded now reach the\nnews desk; the night before an elimination game gets the room and the captain you named; the\nscout names the man who did the damage out of his own box scores; and a man closing on a\ncareer milestone can no longer be crowded off his own team page by a better player's good\nweek. universe moves because uStart carries engV, 49 to 50, and nothing else: forced to\nENGINE_NOW=49 this same build is hash-identical to round 149's record in all seven sports,\nevery field, screens included."
   }
  ],
  "result": {
@@ -883,8 +888,8 @@
     "poll": "ca5a509f9dff74e0",
     "heis": "3dc0750b4ab31def",
     "history": "ee8938dd59e441d6",
-    "universe": "760ba3ad9ac38c24",
-    "screens": "9cc06255c5d505b2"
+    "universe": "9347d9686a901fa3",
+    "screens": "89c3c6dce8407aa7"
    },
    {
     "year": 2027,
@@ -895,8 +900,8 @@
     "poll": "063b17a4b5b6b958",
     "heis": "cd839f7b90beb34b",
     "history": "b237279241f7204c",
-    "universe": "282b30e10418b7b5",
-    "screens": "24b19e8a20f67f88"
+    "universe": "a0a22847709c565a",
+    "screens": "3080b50a2eca3961"
    }
   ],
   "Edmonton#777": [
@@ -909,8 +914,8 @@
     "poll": "7e96a06c0713a53f",
     "heis": "472f75d66a9679ae",
     "history": "0cf8089053bee851",
-    "universe": "2f8715c798304224",
-    "screens": "35e2da33f7633f0d"
+    "universe": "490e2481c2db1807",
+    "screens": "c583416edeea1dd5"
    },
    {
     "year": 2027,
@@ -921,8 +926,8 @@
     "poll": "727895fbcc0f40dd",
     "heis": "04629d5023b75736",
     "history": "7c9783bf31975ce7",
-    "universe": "134130e379955291",
-    "screens": "92b83111a5f604a7"
+    "universe": "4087ebda853d8857",
+    "screens": "d4d6268ed4e3da02"
    }
   ],
   "schedules#60": [
