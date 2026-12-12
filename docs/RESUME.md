@@ -69,8 +69,14 @@ the call never comes" and had nothing that could remember.
 - No false positives: an unpromised row never claims a promise.
 
 ## Next action
-1. **The nemesis** (thread two of "the season remembers", FEEDBACK item 2). A club that has beaten you repeatedly
-   is never mentioned before the rematch. Muse's sharper test is the gate: the rematch carries ONE REAL MISMATCH
+1. **The nemesis** (thread two, FEEDBACK item 2), NARROWED by measurement. The record half is built and
+   committed (`nemSeason`, `nemBank`, `nemOf`, `nemTop` in `93_morale.js`): one club is named as the nemesis from
+   the career and the season together, measured as hockey Toronto 0-4, baseball NY Yankees 3-10, soccer
+   Manchester City 0-3, none in pro football.
+   **The card already carries the head-to-head record**, which corrects the triage item: facing a side that had
+   beaten it twice, `nextUpHTML` drew "0-2 against them in your games, last time they won, 3-4" unprompted in
+   hockey, soccer and baseball. So do NOT add a second W-L line. What is left is only Muse's actual test: ONE
+   REAL MISMATCH out of the series' box scores, in words, shown against that one club and no other. Then: Muse's sharper test is the gate: the rematch carries ONE REAL MISMATCH
    from the series into what the player is shown, and every other opponent gets nothing. Before any code:
    - read what `P.duel` and `G.duels` already hold, since they may be half of it;
    - derive the record from played games, including the cup and postseason containers, and remember soccer plays
