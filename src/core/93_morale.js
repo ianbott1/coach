@@ -660,6 +660,47 @@ function rivBefore(team,opp,g){
       if(w<0||l<0||d<0)return null }                      // the game is not in this record: say nothing
     const n=w+l+d; if(!n)return null;
     return {w:w, l:l, d:d, n:n} }catch(e){ return null } }
+/* Round 150 build 3, engine 50: ONE REAL FACT ABOUT HOW THEY BEAT YOU.
+   Muse asked for "one real mismatch from the series" in the scout, and round 149 answered
+   with an aggregate score. Its own triage says a score is not a mismatch: a goals-for
+   total is the same KIND of fact as the W-L already on the card, only bigger. This reads
+   the box scores instead and names the man who did the damage.
+   No new state is needed to find him. Every player already carries pl.gl, a flat per-game
+   log written by logGame: step, the opponent's index in NAMES, flags (bit 0 home, bit 1
+   cup), points for, points against, his position index, then his stat line. MEASURED,
+   though: gl is a SEASON log. After the summer no player has one and it rebuilds from
+   step 0, so this can only speak for the season in progress, and it says so. The standout
+   is banked into the h2h ledger alongside the aggregate, which is what carries it into
+   later seasons for a club you keep meeting. */
+function nemManOf(opp,my){
+  try{ if(!decV50())return null;                       /* on engine 49 the fact does not exist at all */
+    if(!opp||!my||typeof glStride!=="function"||typeof NAMES==="undefined")return null;
+    const R=(SEA.roster||{})[opp]; if(!R)return null;
+    const w=glStride(), oi=NAMES.indexOf(my); if(oi<0)return null;
+    let best=null;
+    R.forEach(p=>{ if(!p||!p.gl)return;
+      let n=0, agg=null, pos=null;
+      for(let j=0;j+w<=p.gl.length;j+=w){
+        if(p.gl[j+1]!==oi)continue;                        /* only his games against you */
+        const P=POS[p.gl[j+5]]; if(!P)continue;
+        const keys=(typeof STAT_KEYS!=="undefined"&&STAT_KEYS[P.p])||[];
+        if(!agg){ agg={}; pos=P.p }
+        keys.forEach((k,i)=>{ agg[k]=(agg[k]||0)+(p.gl[j+6+i]||0) });
+        n++ }
+      if(!n||!agg||!pos)return;
+      agg.g=n;
+      /* MEASURED, and it changed the answer: statProd is a per-game RATE, so ranking by it
+         named a closer who pitched one good inning (33.2) over the designated hitter who
+         went .308 with 3 home runs and 9 RBI across all seven meetings (15.2). The question
+         is who did the most damage over the series, so the rate is multiplied by the games
+         he played in it. A man whose line renders empty is skipped: his own sport has no
+         words for what he did, and a fact with no words is not a fact. */
+      let v=0; try{ v=statProd(pos,agg) }catch(e){ v=0 }
+      let words=""; try{ words=(typeof statLine==="function"&&statLine(pos,agg))||"" }catch(e){ words="" }
+      if(!words.trim())return;
+      const dmg=v*n;
+      if(!best||dmg>best.dmg)best={n:p.n,pos:pos,g:n,v:v,dmg:dmg,line:agg,words:words} });
+    return best&&best.dmg>0?best:null }catch(e){ return null } }
 function rivOwned(r){ return !!(r&&r.l>=NEM_MIN_L&&r.l>=r.n*NEM_SHARE) }
 function rivOwner(r){ return !!(r&&r.w>=NEM_MIN_L&&r.w>=r.n*NEM_SHARE) }
 
@@ -720,21 +761,29 @@ function nemFact(team,opp){
     if(!cov||theirs<=mine)return null;             // nothing to report unless they have actually outscored you
     return {mine:mine, theirs:theirs, cov:cov, worst:worst} }
   catch(e){ return null } }
+/* the one real mismatch, in words, from the man's own box scores */
+function nemManLine(opp,my){
+  try{ const m=nemManOf(opp,my); if(!m)return "";
+    const words=m.words; if(!words)return "";
+    return `<div class="nemman"><b>${esc(m.n)}</b> (${esc(m.pos)}) is where it goes wrong: `
+      +`${esc(words)}${m.g>1?` across your ${m.g} meetings this season`:` in that game`}.</div>`;
+  }catch(e){ return "" } }
 function nemLine(opp){
   try{ if(typeof S==="undefined"||!S||!S.myTeam||!opp)return "";
     const my=S.myTeam, top=nemTop(my);
     if(!top||top.opp!==opp)return "";
     const f=nemFact(my,opp); if(!f)return "";
     const word=rivV49()?rivWord(my,opp):null;
+    const man=nemManLine(opp,my);
     if(word==="owned")return `<div class="nemline"><b>This club owns you.</b> `
       +`${esc(opp)} have outscored you ${f.theirs}-${f.mine} across ${f.cov===1?"the one meeting counted":"the "+f.cov+" meetings counted"}`
-      +(f.worst>1?`, the worst of them by ${f.worst}`:``)+`.</div>`;
+      +(f.worst>1?`, the worst of them by ${f.worst}`:``)+`.</div>`+man;
     /* the count is the meetings the aggregate ACCOUNTS FOR, never the record's own total: an older career has no
        banked aggregate, and saying "your four meetings" over two games' worth of goals would be a false fact */
     return `<div class="nemline"><b>This is the one that keeps beating you.</b> `
       +`${esc(opp)} have outscored you ${f.theirs}-${f.mine} across `
       +`${f.cov===1?"the one meeting counted":"the "+f.cov+" meetings counted"}`
-      +(f.worst>1?`, the worst of them by ${f.worst}`:``)+`.</div>`;
+      +(f.worst>1?`, the worst of them by ${f.worst}`:``)+`.</div>`+man;
   }catch(e){ return "" } }
 function prBook(){ const G=sagaOf(); return G.prom=G.prom||{} }
 function prKey(team,slot){ return team+"|"+slot }
