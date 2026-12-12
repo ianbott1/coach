@@ -521,13 +521,34 @@ function prMake(sea,team,slot,p,kind){
     const B=prBook(), k=prKey(team,slot);
     B[k]={who:p.n, slot:slot, team:team, kind:kind||"contract", y:sea&&sea.year, step:sea&&sea.step, status:"open"};
     return B[k] }catch(e){ return null } }
-/* the promise for the man in this slot, or null. A slot whose man has changed is NOT his promise: the thread
-   is closed instead, which is Muse's "close the thread when the relevant person leaves". */
+/* The open promise for the man in this slot, or null.
+
+   This function must never destroy the record it reads, and two measured faults in the first version did exactly
+   that. A roster reorder (a promotion, a benching) moves a man to another slot, and the first version then saw a
+   stranger in slot 3, wrote status="gone" and returned null: the promise vanished silently, which is the very
+   failure this round exists to fix. It also overwrote a SETTLED outcome, so a record reading "kept" became "gone"
+   the next time a screen was drawn. Measured both ways before this rewrite.
+
+   So: follow the man by name across the roster when his slot has moved, and re-point the receipt at the slot he
+   is in now, which is repair rather than loss. Two namesakes mean we do not guess (this repo's notes warn that a
+   club can carry two men of one name), and a man who is not on the roster at all is left for the summer to
+   settle: `prSummer` closes open promises once a season, which is the right place for an outcome, not a render. */
 function prFor(team,slot){
-  try{ const B=prBook(), r=B[prKey(team,slot)]; if(!r)return null;
-    const R=(typeof U!=="undefined"&&U.roster&&U.roster[team])||[], m=R[slot];
-    if(!m||m.n!==r.who){ r.status="gone"; return null }
-    return r.status==="open"?r:null }catch(e){ return null } }
+  try{ const B=prBook(), R=(typeof U!=="undefined"&&U.roster&&U.roster[team])||[], m=R[slot];
+    if(!m)return null;
+    const k=prKey(team,slot), r=B[k];
+    if(r&&r.status==="open"&&r.who===m.n)return r;          // the common case: he is where he was
+    /* He has moved. Ask the question the other way round: is there an open promise for THE MAN standing in this
+       slot, whatever slot it was written against? Looking the record up by slot alone was not enough, and the
+       measurement is why this is written this way: the first version only repaired itself when something
+       happened to query the OLD slot, and the contract row iterates the slots men are in NOW, so a promised man
+       who had been promoted or benched was still silently skipped. */
+    let found=null, count=0;
+    Object.keys(B).forEach(kk=>{ const x=B[kk];
+      if(x&&x.status==="open"&&x.team===team&&x.who===m.n){ found=x; count++ } });
+    if(count!==1)return null;      // two men of one name, both promised: do not guess (this repo's own warning)
+    if(found.slot!==slot){ const old=prKey(team,found.slot); found.slot=slot; B[prKey(team,slot)]=found; if(old!==prKey(team,slot))delete B[old] }
+    return found }catch(e){ return null } }
 /* how it ended, written where the career can read it back */
 function prClose(team,slot,how){ try{ const r=prBook()[prKey(team,slot)]; if(r&&r.status==="open")r.status=how }catch(e){} }
 /* the summer settles every open promise, so the career's book records how each one ended rather than losing it.

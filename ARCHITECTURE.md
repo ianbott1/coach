@@ -6427,8 +6427,10 @@ Built: `prMake` / `prFor` / `prClose` / `prSummer` (`93_morale.js`), `prTag` (`9
 contract row beside the staff's recommendation, the plan card naming any promise the plan would break, and the
 summer settling every open promise against the roster after the summer's moves.
 
-Measured (`test/promise.js`, MATCH: 5 shown, 5 controls clean, 7 reloads survived, the two college games skipped
-because they recruit rather than contract):
+Measured (`test/promise.js`, MATCH over eight counted groups: let-go rows 5, keep rows 5, cards naming a break 5,
+controls clean 5, reloads survived 7, slot moves followed 7, settled outcomes untouched 7, summers settled 5; the
+two college games skip because they recruit rather than contract). The same test on the published 148 build fails
+with every group at 0:
 
 | what | round 149 | published 148, same seed, same 20 advances |
 |---|---|---|
@@ -6442,8 +6444,25 @@ said "Your plan lets him go" for any promised man, including four of the five sp
 years to run and the plan was not deciding him at all. It now judges the plan only where his contract is actually
 up (`P.asks[i]!==undefined`) and otherwise says the call is not due yet.
 
-A fault caught before it shipped, by checking scope instead of assuming it: in `applyTalk`, `t` is
-`traitsOf(p)`, not the team. The first write passed the traits object where the team belongs.
+Three faults in my own work on this thread, all found by measurement and all fixed before the piece was called
+done. They are recorded because each one would have put the round's own headline back:
+
+1. **In `applyTalk`, `t` is `traitsOf(p)`, not the team.** The first write passed the traits object where the team
+   belongs. Caught by reading the enclosing function's declarations instead of assuming them.
+2. **The promise vanished when the man changed slot.** A roster reorder (a promotion, a benching) left a stranger
+   in his slot, and the first `prFor` wrote `status="gone"` and returned null: the promise disappeared silently,
+   which is exactly the failure this round exists to fix. Worse, the first REPAIR for it only worked when
+   something happened to query the OLD slot, and the contract row iterates the slots men are in NOW, so a
+   promoted man was still skipped. My standalone probe had queried the old slot first and so reported the fix
+   working; the test, which asks only about his new slot, reported 0 of 7. `prFor` now asks the question the
+   other way round: is there an open promise for THE MAN standing in this slot, whatever slot it was written
+   against, with two namesakes refused rather than guessed.
+3. **A render destroyed the career's record.** The first `prFor` mutated on read, so a promise settled as "kept"
+   became "gone" the next time a screen was drawn. Outcomes are now settled once a season by `prSummer`, and no
+   read writes a status.
+
+The lesson of 2 is the one worth keeping: a probe that reaches the state by a different route than the real
+caller can report a fix that is not there. Drive it the way the screen does.
 
 **All seven fast goldens MATCH, and that is the point rather than a formality.** The first version of the plan-card
 row sat on its own lines inside the template, which moved `screens` in the two pro games measured and left the two
