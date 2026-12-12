@@ -26,6 +26,29 @@
 ## Running
 - Nothing.
 
+## Thread two (the nemesis): built, and ONE GATE LEFT
+Committed on `round149`. The headline is not the feature, it is a bug in shipped code that the feature uncovered.
+- **`h2hBank` never ran in a solo career.** It is reached only from `writeSeasonHistory`, which is called only
+  inside the hot-seat branch of the offseason. Measured: a hockey season finishing 0-4 against Toronto had
+  `S.h2h` empty and `S.h2hY` undefined, and `h2hWith` returned the record live before the summer and null after
+  it. So the card's own "against them in your games", which prints the year of older meetings and plainly means
+  the career, could only ever show the season in progress, and every rivalry reset each summer. That is Bich's
+  Cleveland. Fixed in the same window as the story bank: 31 clubs banked, Toronto carried at 0-4.
+- `nemRec` / `nemTop` / `nemFact` / `nemLine` name ONE club and give one factual mismatch (the aggregate across
+  the meetings it can account for). Floor of three defeats, because at two, baseball called Houston "the one that
+  keeps beating you" in April on 0-2 while the real tormentor was the Yankees at 3-10.
+- `h2hAdd` now carries the aggregate (`gf`, `ga`, `gn`, `worst`), additive, so an older career accumulates from
+  its next banked season and the line never claims meetings it has no goals for.
+- Measured over two seasons: the line fired on 4 fixtures against the carried nemesis in hockey and 1 in soccer,
+  and 0 of 80 and 0 of 50 OTHER opponents showed it, which is Muse's condition.
+- Deliberately NOT done: a second W-L line. The card already carries the record and the last result.
+
+**THE GATE LEFT, and nothing should be re-recorded before it.** Seven fast goldens run once: 5 of 7 moved, all of
+them in `screens` only and no result field anywhere (soccer and college basketball unmoved), so the simulation is
+untouched. But the TEXT of that move has not been read. It is expected to be the new line plus the h2h line now
+carrying career data, which is the fix working, and it must be proved rather than assumed: build `HEAD~1` into its
+own directory, dump `SCREENS` for both, and read the diff. If it contains anything else, that is a real finding.
+
 ## Done since (11 December, evening)
 - Thread one of round 149 is complete and committed on `round149`: the contract promise is a receipt the career
   keeps, it follows the man when his slot moves, and it is said on his own contract row. Eight counted groups
@@ -69,25 +92,8 @@ the call never comes" and had nothing that could remember.
 - No false positives: an unpromised row never claims a promise.
 
 ## Next action
-1. **The nemesis** (thread two, FEEDBACK item 2), NARROWED by measurement. The record half is built and
-   committed (`nemSeason`, `nemBank`, `nemOf`, `nemTop` in `93_morale.js`): one club is named as the nemesis from
-   the career and the season together, measured as hockey Toronto 0-4, baseball NY Yankees 3-10, soccer
-   Manchester City 0-3, none in pro football.
-   **The card already carries the head-to-head record**, which corrects the triage item: facing a side that had
-   beaten it twice, `nextUpHTML` drew "0-2 against them in your games, last time they won, 3-4" unprompted in
-   hockey, soccer and baseball. So do NOT add a second W-L line. What is left is only Muse's actual test: ONE
-   REAL MISMATCH out of the series' box scores, in words, shown against that one club and no other. Then: Muse's sharper test is the gate: the rematch carries ONE REAL MISMATCH
-   from the series into what the player is shown, and every other opponent gets nothing. Before any code:
-   - read what `P.duel` and `G.duels` already hold, since they may be half of it;
-   - derive the record from played games, including the cup and postseason containers, and remember soccer plays
-     two games on one step;
-   - no fixed loss count: baseball meets a rival 13 times and college once, so define it per meetings, and make
-     an empty group FAIL;
-   - land it on the next-game panel a simming player sees, not only the live scout;
-   - the mismatch is a fact out of those box scores, in words, never a plan hint (CLAUDE.md: the game never tells
-     the player which plan is best);
-   - it WILL fire in the golden walk, so `screens` moves and the RAW diff must be only the new lines;
-   - display needs no engine gate; a press question changes the talk log and needs engine 49.
+1. Read the screens text diff for thread two (above), then re-record the five moved fast goldens with a note
+   saying what moved. Only after the diff.
 2. The fired assistant: looked for and NOT located as written (see FEEDBACK). Needs Ian's call on the mechanism,
    or the reviewers' own words from the PDFs, before anything is built. My search was also cut by `head` and
    mostly limited to `src/core`, so it is not a proof of absence: `grep -rn "staffOpenBy" src/` uncut and the
