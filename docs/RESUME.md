@@ -40,9 +40,20 @@ git checkout main && git merge --ff-only round149 && git push origin main
 - **Build 3 `e7571ed2`, one real fact about HOW they beat you.** The scout names the man out
   of his own box scores, from `pl.gl`, which already existed. Muse's ask, wrongly marked met
   this morning, reopened, and now actually met. `test/nemman.js`: man 2, volume 2, words 2.
-- **Next**: Tier 1's last thread is the milestone CHASE on the hub (`nextMilestone` exists and
-  the hub stopped showing it), then the gate: goldens for all three builds, the engine-49
-  proof, the tier.
+- **Build 3 corrected `e3f01f8b`.** Two faults the advisor found, both mine. `statProd` is a
+  TOTAL, not a rate (measured: an nfl RB line doubled scores exactly double), so build 3's
+  rate*games squared the games and named the right man by accident; the real fault is that
+  statProd is not comparable across positions, and the fix is a turned-up-for-the-series
+  floor with no multiply. And the volume group tested one club per sport, where no
+  higher-scoring man existed to exclude, so it would have passed on the faulty ranking: the
+  trap CLAUDE.md records. It now sweeps every club met (78 checks a group) and FAILS if no
+  discriminating case appears. A false claim in the source comment, that the standout is
+  banked into the h2h ledger, is struck; nothing banks it.
+- **Next**: the milestone CHASE (triage item 3's open half). My first diagnosis was WRONG and
+  the advisor caught it: 15,000 IS in the RB list, so that crossing is recorded and the chase
+  ending afterwards is correct. The open parts are the man who finished six short of 200 with
+  no word, and the countdown that ticked 16, 12, 7, 2 and then stopped. Read the tester's own
+  report before building. Then the gate: goldens for all builds, the engine-49 proof, the tier.
 - **Not yet run for round 150**: goldens (both builds move `screens`), the tier, the
   engine-49 proof against the round 149 build.
 
