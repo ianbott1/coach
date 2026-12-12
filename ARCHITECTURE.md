@@ -6429,8 +6429,15 @@ for the same stated reason: the finished season is still in SEA.
 club actually played, and the aggregate's own `gn` must agree. Pro football 17, 34, 51 and college football 13, 26,
 39, exact, aggregate agreeing at every step; every figure is 0 on the published build.
 
-- **Old careers, the proof that matters**: with `ENGINE_NOW=48`, all seven fingerprints are **IDENTICAL** to the
-  published build. Not similar: identical, in all seven.
+- **Old careers, measured properly on the second attempt**: with `ENGINE_NOW=48`, **no result field moved in any of
+  the seven**, so a released career plays identically. `screens` differs in five (nfl, cfb, nba, nhl, mlb) and
+  nothing at all differs in college basketball or soccer. The five are the h2h card line, because **the `h2hBank`
+  fix is deliberately NOT engine-gated**: gating it would leave every released career permanently unable to
+  remember a rival, which is the bug itself. An old career therefore starts banking from its next game.
+  **The first run of this proof was wrong and I reported it to Ian as "identical in all seven".** Both sides ran
+  `--check` against the same golden file, and the extraction took the first hash on each line, which on a MISMATCH
+  line is the EXPECTED hash: it compared the golden to itself. A comparison whose two sides share a reference is
+  not a comparison. Read the `got` hash, or dump both builds.
 - **Goldens**: `screens` and `universe` moved in all seven, fast and full, and **no result field moved in any sport
   over any season** (not games, post, champion, rec, poll, heis, history). So builds 2, 4 and 5, which do change
   morale, trust and the assistant's read spread, shifted not one outcome, and no calibration target can have moved.

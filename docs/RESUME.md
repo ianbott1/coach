@@ -19,7 +19,10 @@ Plus the bug the night turned on: `h2hBank` was reached only from the hot-seat b
 club record and every rivalry reset each summer. Counted by `test/h2h-bank.js`.
 
 ### The gate, closed
-- **Old careers**: `ENGINE_NOW=48`, all seven fingerprints **IDENTICAL** to the published build. 7 identical, 0 differ.
+- **Old careers**: `ENGINE_NOW=48`, **no result field moved in any of the seven**; `screens` differs in five
+  (nfl, cfb, nba, nhl, mlb) and nothing differs in ncaab or epl. The five are the h2h line, because the `h2hBank`
+  fix is intentionally ungated so released careers also start remembering rivals. An earlier run of this proof
+  compared the golden file to itself and wrongly reported "identical in all seven"; corrected 12 December.
 - **Goldens**: all seven fast and all seven full re-recorded. `screens` and `universe` moved; **no result field
   moved in any sport over any season**, so builds 2, 4 and 5 shifted no outcome and no calibration target can have
   moved. `universe` moves because ENGINE_NOW went 48 to 49.
