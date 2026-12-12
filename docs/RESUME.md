@@ -58,12 +58,28 @@ git checkout main && git merge --ff-only round149 && git push origin main
   (their own countdown) and Isaiah Hoffmann at one from 10 interceptions. Half the slots are
   now reserved for the chase, closest first. `test/chase.js`: closest 0 on 50 against 99
   steps on 49, cap held, variety on every step.
-- **Next**: the gate for all four builds, nothing else outstanding in tier 1. Seven fast
-  goldens and seven full, the engine-49 proof against the round 149 build (every build moves
-  `screens`; build 4 moves core, so all seven), then the fast tier with
-  `WORKERS=4 BROWSERS=2`. `test/known-failures.json` separates the five known from anything
-  new. Still open from the triage: whether "against them in your games" is the career's
-  record or this season's.
+- **The gate, three of four steps closed.**
+  - **Engine 49: 7 of 7 MATCH.** Forced to `ENGINE_NOW=49`, this build is hash-identical to
+    round 149's record in every sport and every field, `screens` included. All four builds
+    are fully gated; nothing leaks into a tester's career. Stronger than round 149's own
+    proof, which had `screens` moving in five on engine 48.
+  - **The `universe` alarm, explained by measurement not argument.** All seven moved
+    `universe`, which is not a display field. `S.uStart` carries `engV`: forcing 49 returned
+    the exact hash the golden expected (hockey `1c8602dfffbe3faf`). The engine stamp, nothing
+    more.
+  - **Goldens re-recorded, fast and full, all seven.** Only `screens` and `universe` move,
+    over every season of a multi-season career, NO RESULT FIELD in any sport. The free
+    staleness check passes in all seven: each full record's first season is field-for-field
+    EQUAL to its fast record's only season.
+- **Running**: the fast tier, started 15:55, `WORKERS=4 BROWSERS=2`, log
+  `/private/tmp/claude-501/s/085514742691/scratchpad/tier150.log`. About two hours.
+  `test/known-failures.json` separates the five known from anything new; the tier exits
+  non-zero only on a NEW failure.
+- **Next action after the tier**: if it shows only the five known failures, write round 150's
+  ARCHITECTURE.md entry and the tester-facing summary, then STOP. Ian merges and tells the
+  testers; he has said he is holding the tester message, and round 149 is already live on
+  main (`origin/main` = `a0fc916f`). Still open from the triage: whether "against them in
+  your games" is the career's record or this season's.
 - **Not yet run for round 150**: goldens (both builds move `screens`), the tier, the
   engine-49 proof against the round 149 build.
 
