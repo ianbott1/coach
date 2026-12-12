@@ -65,7 +65,33 @@ function starsHTML(team){
   // round 120 (Ian: "you should be able to take action at times or ignore"): a story you dismiss stays gone until it changes
   const sig=i=>{ const p=R[i], P=POS[i%POS.length].p, nm=nextMilestone(p,P); return p.n+"|"+(formOf(p,P)||"")+"|"+moodOf(p,i,team).t+"|"+(lastYear(p)||"")+"|"+(nm&&nm.left<=Math.max(3,nm.at*0.15)?nm.at:"") };
   const H=(S.newsHide=S.newsHide||{});
-  const idx=R.map((p,i)=>i).filter(i=>R[i]&&!hurt[i]&&news(i)&&H[R[i].n]!==sig(i)).sort((a,b)=>R[b].r-R[a].r).filter(i=>!only(i)||lyOnly++<1).slice(0,LEAGUE.id==="nfl"?2:4);   // round 136 (Ian): pro football's forty-man roster filled it every week: two there
+  /* Round 150 build 4, engine 50: THE CHASE OUTRANKS THE CHATTER.
+     The testers reported a man who finished six short of 200 home runs with no word said,
+     and a 250-point countdown that ticked 16, 12, 7, 2 and then went quiet. The cause is
+     here, and it is not the milestone code: this page shows four stories (two in pro
+     football) sorted by the player's RATING, so a career milestone competes with a hot
+     streak and a mood and loses to any four better-rated team-mates who have anything at
+     all to say. MEASURED over one baseball season, 120 steps: 470 player-steps where a man
+     of yours sat inside the page's own chase window, 122 of them named, 348 crowded out,
+     74 per cent. The worst was Micah Villa, ONE home run from 50, never shown once.
+     So half the slots are reserved for the chase, closest first, and the rest go to form
+     and mood by rating as before. A man one away can no longer be beaten to the page by a
+     better player's good week, and the page keeps its variety: with fewer chasers than
+     reserved slots the spare ones go back to the chatter. */
+  const chase=i=>{ const p=R[i], P=POS[i%POS.length].p, nm=nextMilestone(p,P);
+    return nm&&nm.left<=Math.max(3,nm.at*0.15)?nm.left:null };
+  const cap=LEAGUE.id==="nfl"?2:4;
+  let idx;
+  if(mileV50()){
+    const live=R.map((p,i)=>i).filter(i=>R[i]&&!hurt[i]&&news(i)&&H[R[i].n]!==sig(i))
+      .sort((a,b)=>R[b].r-R[a].r).filter(i=>!only(i)||lyOnly++<1);
+    const hunt=live.filter(i=>chase(i)!=null).sort((a,b)=>chase(a)-chase(b));
+    const rest=live.filter(i=>chase(i)==null);
+    const keepH=Math.min(hunt.length,Math.ceil(cap/2));
+    idx=hunt.slice(0,keepH).concat(rest.slice(0,cap-keepH));
+    if(idx.length<cap)idx=idx.concat(hunt.slice(keepH,keepH+(cap-idx.length)));
+    idx=idx.slice(0,cap);
+  }else idx=R.map((p,i)=>i).filter(i=>R[i]&&!hurt[i]&&news(i)&&H[R[i].n]!==sig(i)).sort((a,b)=>R[b].r-R[a].r).filter(i=>!only(i)||lyOnly++<1).slice(0,cap);   // round 136 (Ian): pro football's forty-man roster filled it every week: two there
   if(!idx.length)return "";
   const tag=(t,c)=>`<span class="ptag ${c||""}">${esc(t)}</span>`;
   return `<div class="grouphead">Squad news</div>`+idx.map(i=>{
