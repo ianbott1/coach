@@ -6442,6 +6442,16 @@ club actually played, and the aggregate's own `gn` must agree. Pro football 17, 
   over any season** (not games, post, champion, rec, poll, heis, history). So builds 2, 4 and 5, which do change
   morale, trust and the assistant's read spread, shifted not one outcome, and no calibration target can have moved.
   `universe` moves because ENGINE_NOW went 48 to 49.
+- **The fast tier on the released build**: **158 of 163 passed, 4382s**, and the five failures are round 148's
+  known list (longrun, polish, fb-full, boxscores, injury-games), all of which fail on the published build.
+  Round 149 also made that checkable: `test/known-failures.json` plus a change to `run-all.js`, so a tier now
+  prints NEW failures with their tails, names the known ones, and exits 1 only for something new. Ian's words
+  on 12 December: "it feels like you just keep running these tests and we get the same failures that we already
+  know and we waste time."
+- **regressions on the root build**: `MISMATCH 5 of 11183`, and the five FAIL lines are IDENTICAL, line for
+  line, to the run of 11 December from before any of this round's builds. `confirm-taps`: MATCH 195 checks.
+- **Build 5 at engine 48**: hash-identical to the build without it in all seven, so the engine-48 result above
+  covers all five builds and not only the first four.
 - **Five new tests**, each with counted groups that are silent or inverted under `ENGINE_NOW=48`: `rivalry.js`
   (owned 4, quiet 25, broke 14, screen 14, press 26), `reputation.js`, `staffnew.js`, `grudge.js`, `h2h-bank.js`.
 

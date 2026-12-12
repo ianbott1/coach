@@ -1031,6 +1031,17 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .plancard .seedraw{margin-top:10px}
 .stafftag{font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:var(--muted);margin-top:6px}
 .stafftag.ok{color:var(--turf)}
+/* round 149: the promise on a contract row. It is deliberately louder than the staff's note beside it, because
+   it is the player's own word being called in and not a recommendation. */
+.prtag{font-size:12px;line-height:1.45;margin-top:8px;padding:7px 9px;border-radius:7px;border-left:3px solid var(--turf);background:rgba(127,127,127,.09);color:var(--ink)}
+/* round 149: the one club that keeps beating you, on the card for that fixture only */
+.nemline{font-size:12px;line-height:1.45;margin-top:7px;padding:7px 9px;border-radius:7px;border-left:3px solid #c2410c;background:rgba(194,65,12,.08);color:var(--ink)}
+/* round 149 engine 49: the night the club that owned you finally loses */
+.rivbreak{font-size:13px;line-height:1.5;margin:0 0 8px;padding:9px 11px;border-radius:8px;background:linear-gradient(135deg,rgba(194,65,12,.16),rgba(194,65,12,.06));border:1px solid rgba(194,65,12,.35);color:var(--ink)}
+.rivbreak b{letter-spacing:.04em}
+.prtag.broke{border-left-color:#c2410c}
+.prtag b{letter-spacing:.01em}
+.planrow.planbroke{color:#c2410c}
 .ptags{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
 .ptag{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border:1px solid var(--line);color:var(--muted);border-radius:3px}
 .ptag.ok{color:var(--turf);border-color:currentColor}
@@ -1090,7 +1101,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .setbtn .pface{vertical-align:middle}
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="dfccbc7";
+<script>const BUILD_ID="12a739d";
 /* ============ league: pro hockey ============ */
 /* Thirty franchises, named by city, in six divisions of five. Players are
    fictional. The structure is the real league's: an 84-game schedule (2026-27),
@@ -1886,7 +1897,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||48);   // 48 (round 148): the moment budget: three staged moments a game, and the stretch that changed the lead always among them. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||49);   // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -8024,7 +8035,26 @@ const PLAN_PICK_MIN=12;
    The card says what he'd pick; Sim ahead plays it. */
 function staffReadQ(t){ try{ const o=U&&U.oc&&U.oc[t], d=U&&U.dc&&U.dc[t]; if(!o&&!d)return 0; return ((o?o.q:0)+(d?d.q:0))/((o?1:0)+(d?1:0)) }catch(e){ return 0 } }
 const ASST_K=+((typeof process!=="undefined"&&process.env&&process.env.ASST_K)||1);
-function staffReadSD(t){ const q=Math.max(-52,Math.min(62,staffReadQ(t))), cap=typeof sportPlanCap==="function"?sportPlanCap():40; return ASST_K*cap*(0.9-0.6*(q+52)/114) }   // as a share of the sport's plan cap: 0.9 of it for the worst staff, 0.3 for the best
+/* ===== Round 149 build 4, engine 49: A NEW COORDINATOR IS NEW =====
+   Both reviewers of 11 December reported the same thing in college basketball: an assistant who had been fired
+   kept giving named scouting advice all season. There is no way to dismiss a staff-room voice, so the likeliest
+   truth, written up in the triage, is that a COORDINATOR was poached to a head job, the offseason news said so,
+   and his replacement read your opponents exactly as well from his first week, with nobody mentioning it. A
+   stranger was simply in the chair, as good as the man who spent three years learning your system.
+
+   Coordinator tenure was already counted every offseason (`st[t].t` in 20_engine.js) and nothing ever read it.
+   So: in his first season a coordinator's read is measurably less certain, and the scouting card says who he is
+   and that he is new. The quality channel it widens is the one that already existed, on your own club only, so
+   no league-wide calibration target can move. */
+function stV49(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=49 }
+function staffNew(t){ try{ const o=U&&U.oc&&U.oc[t], d=U&&U.dc&&U.dc[t];
+    let n=0; if(o&&!(o.t>0))n++; if(d&&!(d.t>0))n++; return n }catch(e){ return 0 } }
+function staffReadSD(t){ const q=Math.max(-52,Math.min(62,staffReadQ(t))), cap=typeof sportPlanCap==="function"?sportPlanCap():40;
+  const base=ASST_K*cap*(0.9-0.6*(q+52)/114);   // as a share of the sport's plan cap: 0.9 of it for the worst staff, 0.3 for the best
+  /* engine 49: a coordinator in his first season has not learned your system, so his read is less certain.
+     Three tenths wider for one new man and six for two, which is the difference between a settled room and a
+     rebuilt one, and it fades of its own accord once the offseason counts his first year. */
+  return stV49()?base*(1+0.3*Math.min(2,staffNew(t))):base }
 function assistantPlan(t,gap,opp,step){
   const sd=staffReadSD(t), r=mulberry32(strHash("asst|"+t+"|"+(SEA&&SEA.year)+"|"+(step!=null?step:SEA&&SEA.step)+"|"+(opp||""))>>>0), g=()=>{ let u=0,v=0; while(!u)u=r(); while(!v)v=r(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v) };
   let best="balanced", bv=g()*sd*0.5;
@@ -8400,11 +8430,17 @@ function talkNext(sea,games,phase){
   const reg=phase==="week", run=P.run[my], RN=n=>n+(P.G>50?2:P.G>20?1:0), g=g0(games), won=g.w===my, lost=!!g.w&&!won;
   const once=(k,n)=>!P.asked[k+"|"+(n||"")], mk=(k,o)=>{ P.asked[k+"|"+(o.n||"")]=1; P.last=sea.step; P.n++; P.pend=Object.assign({id:sea.step,y:sea.year,k:k,done:null},o) };
   const opp=g.h===my?g.a:g.h, riv=LEAGUE.rivals&&LEAGUE.rivals.name?!!LEAGUE.rivals.name(my,opp):false;
+  /* Round 149 build 3, engine 49: THE PRESS ASKS ABOUT THE RIVALRY YOU EARNED.
+     The press already chased rivalries, but only the ones the league wrote into LEAGUE.rivals, so a club that
+     had beaten you four times running was never a question. The ledger knows better. Only after a defeat,
+     because the night you break the streak is the result card's banner and does not need a microphone too,
+     and on its own gate at a higher chance than the scripted derby, which comes round every season anyway. */
+  const ownRec=rivV49()&&lost?rivBefore(my,opp,null):null, owned=rivOwned(ownRec);
   // the press: after a play-off game, a run of three (or six), a rivalry, sometimes an upset. The players' own questions
   // come first in the season; in the play-offs the press does
   const streak=run.n===RN(3)||run.n===RN(6);
-  const press=g.w&&(g.po||streak&&!g.cup||riv&&talkGate(sea,"pressr",opp,25)||g.up&&talkGate(sea,"pressu",opp,20));
-  const doPress=()=>mk("press",{won:won,lost:lost,opp:opp,po:!!g.po,up:!!g.up,run:streak?run.n:0,riv:riv,m:g.m});
+  const press=g.w&&(g.po||streak&&!g.cup||riv&&talkGate(sea,"pressr",opp,25)||owned&&talkGate(sea,"pressn",opp,60)||g.up&&talkGate(sea,"pressu",opp,20));
+  const doPress=()=>mk("press",{won:won,lost:lost,opp:opp,po:!!g.po,up:!!g.up,run:streak?run.n:0,riv:riv,m:g.m,owned:owned,ol:owned&&ownRec?ownRec.l:0,on:owned&&ownRec?ownRec.n:0});
   if(press&&!reg){ if((P.ppress||0)<2){ P.ppress=(P.ppress||0)+1; doPress() } return }   // two in a play-off run at most
   if(!reg)return;
   const hurt=new Set(sea.talent.active(my).map(e=>e.idx)), live=R.map((p,i)=>({p:p,i:i})).filter(x=>x.p&&!hurt.has(x.i));
@@ -8490,7 +8526,20 @@ function applyTalk(sea,T,a){
     else if(a==="meeting"){ const L=R.some(x=>x&&traitsOf(x).le>=14); chem(L?7:2); all(L?2:-1); out=L?"It got loud, then it got better. The senior players carried it.":"It didn't clear the air much. Nobody in there leads the room."; tone=L?"ok":"" }
     else { out="You let the senior players sort it out."; tone="" }
   }else if(T.k==="contract"){
-    if(a==="promise"){ add(p,6); trust(p,1); P.asked["promised|"+p.n]=1; out=`${p.n} is happy to wait for the ${typeof OFFW==="function"?OFFW():"summer"}. He'll remember if the call never comes.`; tone="ok" }
+    if(a==="promise"){
+      /* Round 149 build 2, engine 49: YOUR WORD IS YOUR REPUTATION.
+         The receipts recorded kept and broke all night and nothing ever read them. Now the record decides what
+         a promise is worth. A man who has watched you break your word takes less from the same sentence and
+         gives you no trust for it; a man who has seen you keep it takes more. Same words, different value,
+         which is the point: the promise stops being free. Confined to your own club and run through the
+         existing add and trust channels, so no league-wide calibration target can move. */
+      const rep=rivV49()?repOf(my):null, doubt=!!(rep&&rep.broke), good=!!(rep&&rep.kept&&!rep.broke);
+      add(p, doubt?3:good?8:6); trust(p, doubt?0:1);
+      P.asked["promised|"+p.n]=1; prMake(sea,my,R.indexOf(p),p,"contract");
+      out=`${p.n} is happy to wait for the ${typeof OFFW==="function"?OFFW():"summer"}. He'll remember if the call never comes.`
+        +(doubt?` So does the room: ${rep.broke===1?"you made this promise once before and broke it":`you have broken this promise ${rep.broke} times`}.`
+         :good?` Your word has been good before, and he knows it.`:``);
+      tone="ok" }
     else { if(t.pr>=12){ add(p,1); out=`${p.n} understands. The season first.`; tone="" } else { add(p,-5); out=`${p.n} took that as a no.`; tone="no" } }
   }else if(T.k==="mentor"){
     if(a==="pair"){ add(p,6); p.mentor=1; if(q){ const v=traitsOf(q); add(q,v.le>=12?3:v.am>=14?-3:0) } out=`${p.n} is with ${q?q.n:"a veteran"} now.${q&&traitsOf(q).am>=14&&traitsOf(q).le<12?" The veteran would rather be worrying about his own game.":""}`; tone="ok" }
@@ -8535,8 +8584,9 @@ function talkText(T){
   if(T.n&&!p&&T.k!=="press")return {h:"",b:""};
   const res=T.won?"win":T.lost?(LEAGUE.draws?"defeat":"loss"):"draw";
   switch(T.k){
-    case "press": return {h:T.po?"The press, after a play-off game":T.up?(T.won?"The press want the upset story":"The press smell a crisis"):T.run?`The press, after ${T.run} straight ${T.won?"wins":"defeats"}`:`The press, after the ${esc(T.opp)} game`,
-      b:`Microphones after the ${res} against ${esc(T.opp)}. What you say reaches the dressing room and the stands.`};
+    case "press": return {h:T.owned?`The press, after ${esc(T.opp)} again`:T.po?"The press, after a play-off game":T.up?(T.won?"The press want the upset story":"The press smell a crisis"):T.run?`The press, after ${T.run} straight ${T.won?"wins":"defeats"}`:`The press, after the ${esc(T.opp)} game`,
+      b:T.owned?`Microphones after the ${res} against ${esc(T.opp)}, who have now taken ${T.ol} of your ${T.on} meetings. Everyone in the room knows the number. What you say reaches them and the stands.`
+        :`Microphones after the ${res} against ${esc(T.opp)}. What you say reaches the dressing room and the stands.`};
     case "trade": return {h:college?`${nm(T.n)} is thinking about transferring`:`${nm(T.n)} wants out`,
       b:`${who}, and ${moWord(p.mo)}. He wants a ${college?"fresh start somewhere else":"trade"}.${ch}`};
     case "bench": return {h:`${nm(T.n)} isn't taking the bench well`,
@@ -8690,6 +8740,252 @@ function staffLineOf(who,line){
    Lines go into the season's history entry (entry.people) and the team page's season story. Nothing here moves a game. */
 const SAGA_DUELS=40;
 function sagaOf(){ return S.saga=S.saga||{duels:{},caps:{},chase:{},gone:{}} }
+/* ===== Round 149: THE PROMISE IS A RECEIPT, NOT A FEELING =====
+   Both full-season reviews of 11 December found the same thing. Bich: the promise made in Week 3 is never said
+   out loud. Muse: "the promise disappears at the contract screen", and her pass condition is that a save and
+   reload must preserve the choice, the reason and the status even when the man has moved.
+
+   What was there before, and why none of it could have worked. The answer wrote P.asked["promised|"+name]=1
+   and that was the whole of it:
+     - NOTHING read it back. One grep over src/, one hit, and it is the write.
+     - It could not survive a reload. sea.ppl is non-enumerable (93_morale.js:59 says so, and the measurement
+       agrees: a 977KB save contains no "promised|", no "asked", no "ppl").
+     - It was keyed by name, which this codebase's own notes warn against, because a club can carry two men of
+       one name.
+   So the game said "He'll remember if the call never comes" and then nothing in it could remember anything.
+
+   The receipt lives on the saga (S.saga), which is the career's own story book: it already carries duels, the
+   captaincies, the chases and the men who left, it is saved (measured: a value written there appears in the
+   save text), and it is what the Dynasty pages read. It is keyed by SLOT, the same identity the contract row
+   uses (94_staffplan.js: R=U.roster[my], rows by index), with the name kept beside it so a slot that has
+   changed hands can be spotted rather than silently mistaken for the man who was promised. */
+/* ===== Round 149, thread two: THE NEMESIS =====
+   Bich: "The game remembered my calls; it did not remember my nemesis." Cleveland beat his Orlando five times
+   and knocked them out of the Cup without the game naming it. Muse found the same and set the test: the rematch
+   carries ONE REAL MISMATCH from the series, and other games get nothing.
+
+   Two measurements changed this build, and both are the reason it is small.
+
+   First, the card is NOT silent. `nextUpHTML` already draws the career head-to-head and the last result: facing a
+   side that had beaten it twice it said "0-2 against them in your games, last time they won, 3-4" in hockey,
+   soccer and baseball, unprompted. So nothing here adds a second W-L line.
+
+   Second, the rivalry framing that does exist is keyed to the opposing COACH, not the club: `S.rivals` is
+   documented at `95_story.js:7` as "each opposing head coach you've met", and `rivalLine` returns nothing unless
+   that man has a record against you. A CLUB that keeps beating you under different coaches is never named. That
+   is the actual gap behind Bich's Cleveland, and it is what these two functions fill.
+
+   And no new store: `S.h2h` is already the career record club by club (in COACH_FIELDS, banked once a season by
+   `h2hBank`, walked by `h2hGames` over the weeks AND the postseason containers, so a cup exit counts). An
+   earlier version of this code banked its own copy on the saga, which was a duplicate of a ledger that was
+   already right; it is gone. Reading the existing ledger also means an old career has its rivalries on load.
+
+   The rule came from the data, one season in each of the seven. A fixed loss count cannot work, because baseball
+   meets a rival 13 times and college football once. A share of the meetings with a floor of two defeats picks
+   hockey's Toronto 0-4, baseball's NY Yankees 3-10 and soccer's Manchester City 0-3, and refuses pro football's
+   Denver 1-1, which is the row that should be refused. The share alone qualified 15 of 31 clubs in hockey, so
+   ONE club is named and the rest stay silent, which is Muse's condition and both reviewers' own word, singular. */
+/* The floor is THREE defeats, not two, and the measurement is why. At two, baseball's card called Houston "the
+   one that keeps beating you" in April on an 0-2 record, while that season's real tormentor was the Yankees at
+   3-10: a sentence that strong has to be earned, and two defeats does not earn it. At three, the clubs the
+   reviewers actually named still qualify (Toronto 0-4, Manchester City 0-3, the Yankees 3-10) and the thin ones
+   do not. A club met once or twice a season reaches three across seasons instead, out of the career ledger,
+   which is the whole point of a career remembering. */
+/* ===== Round 149, engine 49: THE RIVALRY ANSWERS BACK =====
+   Round 149 wrote three ledgers and read none of them. S.h2h now holds every club you have played, banked
+   correctly across seasons (test/h2h-bank.js counts it), and all it does is print a record on a fixture card.
+   A record is not a rivalry. What a player tells a friend about is the night the club that has owned him for
+   three seasons finally loses, and nothing in the game marks that night at all.
+
+   So: a club you have played enough times has a STATE, read from the ledger, and the game acts on it. The
+   fixture card says which of you owns the other instead of reciting a number. The result card marks the night a
+   streak ends, in the banner slot the title nights use, because that is the same kind of night.
+
+   Every surface here is a pure read. Nothing in this block writes to the save, because a render that wrote a
+   status destroyed a settled promise earlier tonight (a kept receipt came back as "gone"), and the rule that
+   came out of it is that no read may write. The year a streak broke is therefore derived from the ledger, not
+   stored, which also means an older career gets it the moment it adopts engine 49.
+
+   Gated on 49, so a released career plays its current season exactly as it did and picks this up at its summer. */
+function rivV49(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=49 }
+
+/* The record against one club BEFORE a given game. h2hWith counts the season under way, so by the time a result
+   card draws, the win it is announcing is already inside the record: a card that read the record straight would
+   say the streak was alive while showing the scoreline that ended it. Subtracting the game is what lets the
+   banner be true. */
+function rivBefore(team,opp,g){
+  try{ if(!opp||opp===team)return null;
+    const H=(typeof h2hWith==="function")?h2hWith(opp):null; if(!H)return null;
+    let w=H.w||0, l=H.l||0, d=H.d||0;
+    if(g){ if(g.winner===team)w--; else if(g.winner&&g.winner!==team&&!g.draw)l--; else d--;
+      if(w<0||l<0||d<0)return null }                      // the game is not in this record: say nothing
+    const n=w+l+d; if(!n)return null;
+    return {w:w, l:l, d:d, n:n} }catch(e){ return null } }
+function rivOwned(r){ return !!(r&&r.l>=NEM_MIN_L&&r.l>=r.n*NEM_SHARE) }
+function rivOwner(r){ return !!(r&&r.w>=NEM_MIN_L&&r.w>=r.n*NEM_SHARE) }
+
+/* Which of you owns the other, in a word, or null when the series says nothing yet. */
+function rivWord(team,opp){
+  try{ const r=rivBefore(team,opp,null); if(!r)return null;
+    if(rivOwned(r))return "owned";
+    if(rivOwner(r))return "owner";
+    if(r.n>=4&&Math.abs(r.w-r.l)<=1&&r.l>=2)return "even";
+    return null }catch(e){ return null } }
+
+/* The night it ends. Drawn in the hero banner, where the title nights go, and only for a club that owned you
+   going in: three defeats at minimum and two thirds of the series. */
+function rivBreakHTML(g,team){
+  try{ if(!rivV49()||!g||!team||g.winner!==team)return "";
+    const opp=g.home===team?g.away:g.home; if(!opp)return "";
+    const b=rivBefore(team,opp,g); if(!rivOwned(b))return "";
+    const run=b.l, since=(typeof h2hWith==="function"&&h2hWith(opp)||{}).y;
+    return `<div class="rivbreak"><b>THAT IS THE ONE.</b> ${esc(opp)} had taken ${run===b.n?`every one of your ${run} meetings`:`${run} of your ${b.n}`}`
+      +`${since!=null?` since ${esc(String(since))}`:``}. Not tonight.</div>`;
+  }catch(e){ return "" } }
+const NEM_MIN_L=3, NEM_SHARE=2/3;
+/* every club this coach has a record against: the career ledger, plus this season where it is not banked yet */
+function nemRec(team,opp){
+  try{ if(!opp||opp===team)return null;
+    const H=(typeof h2hWith==="function")?h2hWith(opp):null;    // career + this season, the card's own source
+    if(!H)return null;
+    const n=(H.w||0)+(H.l||0)+(H.d||0); if(!n)return null;
+    return {opp:opp, n:n, w:H.w||0, l:H.l||0, d:H.d||0, s:H.s, y:H.y,
+            nemesis:(H.l||0)>=NEM_MIN_L&&(H.l||0)>=n*NEM_SHARE} }catch(e){ return null } }
+/* THE nemesis, singular: the club that has actually done the most damage, or null */
+function nemTop(team){
+  try{ const seen={};
+    try{ Object.keys((typeof S!=="undefined"&&S&&S.h2h)||{}).forEach(o=>seen[o]=1) }catch(e){}
+    try{ (SEA&&SEA.weeks||[]).forEach(W=>(W&&W.games||[]).forEach(g=>{
+      if(!g||g.hp===undefined)return; if(g.home===team)seen[g.away]=1; else if(g.away===team)seen[g.home]=1 })) }catch(e){}
+    let best=null;
+    Object.keys(seen).forEach(opp=>{ const r=nemRec(team,opp); if(!r||!r.nemesis)return;
+      if(!best){ best=r; return }
+      if(r.l!==best.l){ if(r.l>best.l)best=r; return }
+      const rs=r.l/r.n, bs=best.l/best.n;
+      if(rs!==bs){ if(rs>bs)best=r; return }
+      if(r.opp<best.opp)best=r });                    // a tie settled by name, so the answer never wobbles
+    return best }catch(e){ return null } }
+/* ONE real mismatch out of the series' own box scores, in words. Muse's test, and it must stay a FACT: the
+   aggregate score across the meetings, which is sport-neutral and says how they beat you rather than only that
+   they did. Never a plan hint, which CLAUDE.md forbids ("the game never tells the player which plan is best"). */
+function nemFact(team,opp){
+  try{ const live=(typeof h2hGames==="function"?h2hGames(team):[]).filter(g=>g&&(g.home===opp||g.away===opp));
+    const B=((typeof S!=="undefined"&&S&&S.h2h)||{})[opp]||null;
+    const banked=(typeof S!=="undefined"&&S&&S.h2hY!==undefined&&typeof SEA!=="undefined"&&SEA&&S.h2hY===SEA.year);
+    /* the banked aggregate, plus this season's games when the season is not banked yet, which is exactly how
+       h2hWith counts the record itself: the two must agree or the line contradicts the line above it */
+    let mine=B&&B.gf!=null?B.gf:0, theirs=B&&B.ga!=null?B.ga:0, cov=B&&B.gn!=null?B.gn:0,
+        worst=B&&B.worst!=null?B.worst:0;
+    if(!banked)live.forEach(g=>{ const m=g.home===team?g.hp:g.ap, o=g.home===team?g.ap:g.hp;
+      if(m===undefined||o===undefined)return; mine+=m; theirs+=o; cov++; if(o>m&&o-m>worst)worst=o-m });
+    if(!cov||theirs<=mine)return null;             // nothing to report unless they have actually outscored you
+    return {mine:mine, theirs:theirs, cov:cov, worst:worst} }
+  catch(e){ return null } }
+function nemLine(opp){
+  try{ if(typeof S==="undefined"||!S||!S.myTeam||!opp)return "";
+    const my=S.myTeam, top=nemTop(my);
+    if(!top||top.opp!==opp)return "";
+    const f=nemFact(my,opp); if(!f)return "";
+    const word=rivV49()?rivWord(my,opp):null;
+    if(word==="owned")return `<div class="nemline"><b>This club owns you.</b> `
+      +`${esc(opp)} have outscored you ${f.theirs}-${f.mine} across ${f.cov===1?"the one meeting counted":"the "+f.cov+" meetings counted"}`
+      +(f.worst>1?`, the worst of them by ${f.worst}`:``)+`.</div>`;
+    /* the count is the meetings the aggregate ACCOUNTS FOR, never the record's own total: an older career has no
+       banked aggregate, and saying "your four meetings" over two games' worth of goals would be a false fact */
+    return `<div class="nemline"><b>This is the one that keeps beating you.</b> `
+      +`${esc(opp)} have outscored you ${f.theirs}-${f.mine} across `
+      +`${f.cov===1?"the one meeting counted":"the "+f.cov+" meetings counted"}`
+      +(f.worst>1?`, the worst of them by ${f.worst}`:``)+`.</div>`;
+  }catch(e){ return "" } }
+function prBook(){ const G=sagaOf(); return G.prom=G.prom||{} }
+function prKey(team,slot){ return team+"|"+slot }
+/* record a promise the moment it is made, so a reload cannot lose it */
+function prMake(sea,team,slot,p,kind){
+  try{ if(!p||slot==null||slot<0)return null;
+    const B=prBook(), k=prKey(team,slot), y=sea&&sea.year, kd=kind||"contract";
+    /* An UPSERT, not a write, and that is not a nicety: your answers live in S.talks and are replayed by the
+       rebuild at the same point (93_morale.js:23, 99_app.js:823), so this runs again on every load. Keyed by
+       the man, the team and the year, a replay finds the record it wrote last time instead of adding a second
+       open promise for the same word, which would then be settled twice. */
+    let found=null;
+    Object.keys(B).forEach(kk=>{ const x=B[kk];
+      if(x&&x.team===team&&x.who===p.n&&x.y===y&&x.kind===kd)found=x });
+    if(found){ found.slot=slot; return found }
+    B[k]={who:p.n, slot:slot, team:team, kind:kd, y:y, step:sea&&sea.step, status:"open"};
+    return B[k] }catch(e){ return null } }
+/* The open promise for the man in this slot, or null.
+
+   This function must never destroy the record it reads, and two measured faults in the first version did exactly
+   that. A roster reorder (a promotion, a benching) moves a man to another slot, and the first version then saw a
+   stranger in slot 3, wrote status="gone" and returned null: the promise vanished silently, which is the very
+   failure this round exists to fix. It also overwrote a SETTLED outcome, so a record reading "kept" became "gone"
+   the next time a screen was drawn. Measured both ways before this rewrite.
+
+   So: follow the man by name across the roster when his slot has moved, and re-point the receipt at the slot he
+   is in now, which is repair rather than loss. Two namesakes mean we do not guess (this repo's notes warn that a
+   club can carry two men of one name), and a man who is not on the roster at all is left for the summer to
+   settle: `prSummer` closes open promises once a season, which is the right place for an outcome, not a render. */
+/* What your word has been worth, out of the receipts the summers settled. */
+function repOf(team){
+  try{ const B=prBook(); let kept=0, broke=0, gone=0;
+    Object.keys(B).forEach(k=>{ const r=B[k]; if(!r||r.team!==team)return;
+      if(r.status==="kept")kept++; else if(r.status==="broke")broke++; else if(r.status==="gone")gone++ });
+    return {kept:kept, broke:broke, gone:gone} }catch(e){ return {kept:0, broke:0, gone:0} } }
+function prFor(team,slot){
+  try{ const B=prBook(), R=(typeof U!=="undefined"&&U.roster&&U.roster[team])||[], m=R[slot];
+    if(!m)return null;
+    const k=prKey(team,slot), r=B[k];
+    if(r&&r.status==="open"&&r.who===m.n)return r;          // the common case: he is where he was
+    /* He has moved. Ask the question the other way round: is there an open promise for THE MAN standing in this
+       slot, whatever slot it was written against? Looking the record up by slot alone was not enough, and the
+       measurement is why this is written this way: the first version only repaired itself when something
+       happened to query the OLD slot, and the contract row iterates the slots men are in NOW, so a promised man
+       who had been promoted or benched was still silently skipped. */
+    let found=null, count=0;
+    Object.keys(B).forEach(kk=>{ const x=B[kk];
+      if(x&&x.status==="open"&&x.team===team&&x.who===m.n){ found=x; count++ } });
+    if(count!==1)return null;      // two men of one name, both promised: do not guess (this repo's own warning)
+    if(found.slot!==slot){ const old=prKey(team,found.slot); found.slot=slot; B[prKey(team,slot)]=found; if(old!==prKey(team,slot))delete B[old] }
+    return found }catch(e){ return null } }
+/* how it ended, written where the career can read it back */
+/* Round 149 build 5, engine 49: A BROKEN PROMISE IS A GRUDGE.
+   The game already had the beat, and well: a man who left on bad terms is marked bitter, the fixture card says he
+   faces the club he left and hasn't forgotten how it ended, and peopleMet writes "came back with Houston and beat
+   you" into the season's story. It was keyed on morale and trust alone, so the one thing most likely to make a
+   professional leave angry did not count at all: you told him the call would come in the summer, and then it
+   didn't. He walks out with his morale intact and the game treats it as an ordinary departure.
+   peopleDepart runs before the summer settles the receipts, so an unkept promise is still open here, which is
+   exactly the state that says you owed him and he is leaving anyway. */
+function prOpenFor(team,name){
+  try{ if(!team||!name)return false;
+    const B=prBook(); let hit=false;
+    Object.keys(B).forEach(k=>{ const r=B[k];
+      if(r&&r.status==="open"&&r.team===team&&r.who===name)hit=true });
+    return hit }catch(e){ return false } }
+function prClose(team,slot,how){ try{ const r=prBook()[prKey(team,slot)]; if(r&&r.status==="open")r.status=how }catch(e){} }
+/* the summer settles every open promise, so the career's book records how each one ended rather than losing it.
+   Called once as the summer is committed (99_app.js), after the roster has taken the summer's moves: the man is
+   either still in his slot, which is the call made, or he is not, which is the call that never came. */
+function prSummer(team){
+  try{ const B=prBook(), R=(typeof U!=="undefined"&&U.roster&&U.roster[team])||[],
+      P=(typeof S!=="undefined"&&S&&S.off&&S.off.picks)||null,
+      yr=(typeof SEA!=="undefined"&&SEA)?SEA.year:null, out={kept:0,broke:0,open:0,gone:0};
+    Object.keys(B).forEach(k=>{ const r=B[k];
+      if(!r||r.status!=="open"||r.team!==team)return;
+      /* Find the man by NAME, not by the slot the record carries. The first version trusted r.slot and so wrote
+         a FALSE "broke" into the save for a man still on the roster whose slot had moved: measured, a promise
+         kept came out as broken. Nothing is worse here than telling a player he broke his word when he kept it. */
+      let hits=0, at=-1; for(let i=0;i<R.length;i++) if(R[i]&&R[i].n===r.who){ hits++; at=i }
+      const here=hits===1;
+      if(here)r.slot=at;
+      const up=!!(P&&P.asks&&at>=0&&P.asks[at]!==undefined);
+      /* a promise to a man with years still to run is not due, so it stays open for the summer that is */
+      if(here&&!up){ out.open++; return }
+      if(!here){ r.status="gone"; r.endY=yr; out.gone++; return }   // traded or retired: nothing left at stake
+      /* settled by the DECISION, which is what the player actually did, not by the roster afterwards */
+      const kept=!!(P&&P.resign&&P.resign[at]);
+      r.status=kept?"kept":"broke"; r.endY=yr; if(kept)out.kept++; else out.broke++ });
+    return out }catch(e){ return {kept:0,broke:0,open:0,gone:0} } }
 function homegrown(p,team){ const H=p&&p.hist||[]; return H.length>=2&&H.every(x=>x.t===team) }
 /* this season's stories, before the summer moves anyone: the entry gets its lines */
 function peopleBank(entry,team){
@@ -8726,7 +9022,8 @@ function peopleDepart(before,entry,team){
   const G=sagaOf(), my=team||S.myTeam, now=new Set((U.roster[my]||[]).filter(Boolean).map(p=>p.n)), out=[];
   const top=before.filter(Boolean).sort((a,b)=>b.r-a.r).slice(0,5).map(p=>p.n);
   before.forEach(p=>{ if(!p||now.has(p.n))return; const live=findLive(p.n), mo=live&&live.mo!=null?live.mo:60, tr=live&&live.tr||0;
-    const bitter=mo<40||tr<0; if(!bitter&&top.indexOf(p.n)<0)return;
+    const owed=rivV49()&&prOpenFor(my,p.n);          // engine 49: you promised him the call, and he is leaving without it
+    const bitter=mo<40||tr<0||!!owed; if(!bitter&&top.indexOf(p.n)<0)return;
     G.gone[p.n]={from:my,y:SEA.year,bitter:bitter,r:p.r};
     if(bitter&&!pplCollege())out.push(`${p.n} left on bad terms`) });
   const K=Object.keys(G.gone); if(K.length>30)K.sort((a,b)=>G.gone[a].y-G.gone[b].y).slice(0,K.length-30).forEach(k=>delete G.gone[k]);
@@ -9257,7 +9554,7 @@ function staffPlanHTML(P){
   const changed=staffPlanChanged(P);
   return `<div class="plancard"><div class="bkick">${changed?"Your plan":"Your staff's plan"}</div>
     <div class="planlead">${changed?"The staff's plan, with your changes marked.":"Everything below is already set to this. Change what you like, or nothing at all, and carry on."}</div>
-    <div class="planrow"><b>Re-sign</b> ${keep.length?keep.map(nm).join(", "):"nobody"}</div>
+    <div class="planrow"><b>Re-sign</b> ${keep.length?keep.map(nm).join(", "):"nobody"}</div>${(()=>{ try{ const br=go.filter(x=>typeof prFor==="function"&&prFor(my,x)); if(!br.length)return ""; return `<div class="planrow planbroke"><b>${br.length===1?"A promise":"Promises"} this plan breaks</b> `+br.map(x=>plSafe(my,R[x].n)).join(", ")+`. You told ${br.length===1?"him":"them"} the call would come.</div>` }catch(e){ return "" } })()}
     ${go.length?`<div class="planrow"><b>Let go</b> ${go.map(i=>nm(i)+(mine(i)?"":` <span class="planwhy">(${esc(staffWhy(R[i],i,false))})</span>`)).join(", ")}</div>`:""}
     <div class="planrow"><b>${LEAGUE.draws?"Free transfers":"Free agency"}</b> ${esc(FA[fa].l)}${fa!==D.fa?` <span class="planyou">your change</span>`:`: ${esc(FA[fa].d.replace(/^Free transfers: (.)/,(m,c)=>c.toUpperCase()))}`}${tg?` &middot; ${tg} target${tg===1?"":"s"} of yours first`:""}</div>
     ${LEAGUE.draws?`<div class="planrow"><b>Transfers</b> ${(P.bids||[]).length?(P.bids.length+" bid"+(P.bids.length===1?"":"s")+" of yours"):"none: the staff spend only on free transfers. Bid below if a player is worth the fee."}${(P.sales||[]).length?` &middot; ${P.sales.length} sale${P.sales.length===1?"":"s"}`:""}</div>`
@@ -9266,10 +9563,25 @@ function staffPlanHTML(P){
     ${changed?`<button class="rewatch seedraw" data-staffplan="1">Back to the staff's plan</button>`:""}</div>`;
 }
 /* on a contract row: what the staff would do with him */
+/* Round 149: the promise, said out loud on the row where the call is actually made.
+   The receipt is written when the promise is given (93_morale.js, prMake) and lives on the career's saga, so it
+   survives the reload that lost it before. Here it is read back by SLOT, the same identity this screen uses for
+   every other row, and it sits beside the staff's recommendation rather than in a news card, because this is the
+   screen where the player decides whether to keep his word. */
+function prTag(i){
+  try{ const r=typeof prFor==="function"?prFor(S.myTeam,i):null; if(!r)return "";
+    const P=S.off&&S.off.picks, up=!!(P&&P.asks&&P.asks[i]!==undefined), keep=up&&!!(P.resign&&P.resign[i]);
+    /* only judge the plan where his contract is actually up: a promise to a man with years left is still
+       standing, and saying "your plan lets him go" about him would not be true. */
+    const verdict=!up?`His deal still has time to run, so the call is not due yet.`
+      :keep?`Your plan keeps your word.`:`Your plan lets him go.`;
+    return `<div class="prtag ${!up?'':keep?'ok':'broke'}"><b>You promised him.</b> You told him the call would come`
+      +(r.y!=null?` in ${esc(String(r.y))}`:``)+`. ${verdict}</div>`;
+  }catch(e){ return "" } }
 function staffTag(i){
   const R=U.roster[S.myTeam], p=R[i]; if(!p)return "";
   const k=!!staffResignPlan()[i];
-  return `<div class="stafftag ${k?'ok':''}">Staff: ${k?"keep":"let go"} &middot; ${esc(staffWhy(p,i,k))}</div>`;
+  return prTag(i)+`<div class="stafftag ${k?'ok':''}">Staff: ${k?"keep":"let go"} &middot; ${esc(staffWhy(p,i,k))}</div>`;
 }
 function staffPlanReset(){
   const P=S.off.picks, D=staffPlanDefaults();
@@ -10958,20 +11270,26 @@ function hlAmbient(){
    "key", 5 in "all"). Nothing ever looked at the GAME. So a quiet game staged almost nothing, and the stretch
    that decided it was staged no differently from any other, because no stretch knows it is the important one.
 
-   WHAT THIS DOES. It gives the game a moment budget and spends it where the game actually turned. Leverage is
-   not a new model: it is the swing in the game's OWN live win chance (liveChance, 94_staffplan), the number
-   the bar already draws, so a staged moment and the bar can never disagree. That was Grokbot's complaint about
-   one consistent number, and it is why nothing here invents a second one.
+   WHAT THIS DOES. It gives the game a moment budget, three staged stretches, and raises the staging only where
+   the game has fallen behind that pace. Nothing here invents a second model of the game: the only number it
+   reads is `liveTau`, the fraction of the game still to play, which is how "behind the pace" is worked out.
+
+   A correction worth keeping, because the first version of this header described a mechanism that was not here.
+   It said leverage was the swing in the game's own live win chance (`liveChance`). It never was: `hlWP` and
+   `hlSwing` were written, described in the notes and in a commit, and then never called by anything. They are
+   deleted. The rule below is the whole of it, and it reads the clock and the score, not the win chance.
 
    THE RULE, and why it is shaped like this:
-     - a stretch that changed the lead is always staged richly. That is Muse's "the decisive play always
-       shown": online we cannot know which lead change is the last one, but the last one IS the decisive play,
-       so staging every one of them stages it without foresight.
-     - otherwise, while the game is behind its pace of three, EVERY stretch is staged richly, whether or not it
-       scored. Uniformly, and that is the point. Raising the staging only where a goal had just gone in would
-       make the richer staging itself announce the goal, which is exactly the suspense rule in CLAUDE.md
-       ("never reveal a goal or whose chance it is before the ball arrives"). Uniform means a 0-0 game gets its
-       three out of saves and misses, which is the game that needed them most.
+     - a stretch that CHANGED THE LEAD is lifted when the player's own mode left it empty. That is Muse's "the
+       decisive play always shown": online we cannot know which lead change is the last one, but the last one IS
+       the decisive play, so covering every one of them covers it without foresight. It is a FLOOR and not an
+       override: a stretch the player's mode already staged is left exactly as it was, which is why hockey and
+       both footballs show the same clip counts on this build as on the one before it.
+     - while the game is behind its pace of three, a stretch the player's mode left EMPTY is lifted, whether or
+       not it scored. Uniformly, and that is the point. Lifting it only where a goal had just gone in would make
+       the richer staging itself announce the goal, which is exactly the suspense rule in CLAUDE.md ("never
+       reveal a goal or whose chance it is before the ball arrives"). Uniform means a 0-0 game gets its three out
+       of saves and misses, which is the game that needed them most.
      - otherwise the player's own setting, untouched.
 
    ADDITIVE ONLY. The richer mode is "all", never "full": in all seven pickers "all" is a superset of "key"
@@ -13878,6 +14196,11 @@ function h2hAdd(H,team,g){
   const ms=g.home===team?g.hp:g.ap, os=g.home===team?g.ap:g.hp;
   if(g.winner===team)r.w++; else if(g.winner&&g.winner!=="draw"&&!g.draw)r.l++; else r.d++;
   r.y=SEA.year; r.s=`${ms}-${os}`; r.won=g.winner===team?1:g.winner&&!g.draw&&g.winner!=="draw"?0:0.5;
+  /* round 149: the aggregate across the meetings, so a rivalry can say HOW it has gone and not only that it has.
+     Additive: a career that predates this starts accumulating from its next banked season, and nemFact words
+     itself from the meetings it can actually account for rather than claiming the lot. */
+  if(ms!==undefined&&os!==undefined){ r.gf=(r.gf||0)+ms; r.ga=(r.ga||0)+os; r.gn=(r.gn||0)+1;
+    if(os>ms&&os-ms>(r.worst||0))r.worst=os-ms }
 }
 function h2hBank(team){
   if(S.h2hY===SEA.year)return; S.h2hY=SEA.year;
@@ -13918,6 +14241,15 @@ function endSeason(rng,choices,act,seasonTeam){
      European field would be unknowable. Gated inside on the career's own engine. */
   if(LEAGUE.euro&&LEAGUE.euro.bank)try{ LEAGUE.euro.bank(U,SEA) }catch(e){}
   if(typeof bankStory==="function")bankStory(entry);   // its comeback and collapse; the head-to-head with each coach (round 41)
+  /* round 149: and the head-to-head with each CLUB, which was banked only in a shared seat. writeSeasonHistory
+     calls h2hBank, and it is reached only from the hot-seat branch above, so a solo career never banked a club
+     record at all: measured, a season that finished 0-4 against Toronto had S.h2h empty and S.h2hY undefined,
+     and h2hWith("Toronto") returned the record live before the summer and null after it. The card's own line
+     says "against them in your games" and shows the year of the last meeting, so it always meant to be the
+     career's record; in a solo career it could only ever show the season in progress. This is the asymmetry
+     behind Bich's Cleveland, who beat his club five times and was never remembered. Banked here, in the same
+     window as the story and for the same reason: the finished season is still in SEA. */
+  try{ h2hBank(my) }catch(e){}
   const known=new Set(); NAMES.forEach(t=>(U.roster[t]||[]).forEach(p=>{ if(p)known.add(p) }));   // who was on a roster before the summer
   if(typeof peopleBank==="function"&&!isHotSeat())peopleBank(entry,my);   // round 111: the room's stories (core 93_morale)
   const before=!isHotSeat()&&U.roster&&U.roster[my]?U.roster[my].filter(Boolean).map(p=>({n:p.n,r:p.r})):null;
@@ -13959,6 +14291,7 @@ function endSeason(rng,choices,act,seasonTeam){
   });
   distinctLeague(U); distinctNewcomers(U,known);   // college: the summer's unmet newcomers take names free on their roster
   U.schedV=4;                                            // (schedOrder; 3: round 71; 4: round 79)
+  try{ if(typeof prSummer==="function")prSummer(S.myTeam) }catch(e){}  // round 149: the summer settles every promise
   U.engV=ENGINE_NOW;                                     // a new season on the current engine (round 71)
   delete S.schedLock;                                    // a new season draws its own, the same way every time
   attrSync(U,trainFocus(),true);                              // round 87: the summer's change, spread across each player's attributes
@@ -14347,7 +14680,7 @@ function heroResult(){
     <div class="hopp">${haWord(g,my)} ${esc(opp)}</div>
     <div class="hfoot">Second half under way&hellip;</div></div>`;
   // the big nights in order (Instinct, round 15): what happened, what it means, and then, a tap away, the audit
-  const banner=(won&&SEA.champion===my&&/Champions/.test(move||"")&&typeof titleNightHTML==="function"?titleNightHTML(my):"")+(typeof clinchHTML==="function"&&!(won&&SEA.champion===my)?clinchHTML(my):"");
+  const banner=(won&&SEA.champion===my&&/Champions/.test(move||"")&&typeof titleNightHTML==="function"?titleNightHTML(my):"")+(typeof clinchHTML==="function"&&!(won&&SEA.champion===my)?clinchHTML(my):"")+(typeof rivBreakHTML==="function"?rivBreakHTML(g,my):"");
   const moment=!!banner||/Season over|Out of the|out of the|beaten in the|Champions|WINNERS|winners/.test(move||"");
   const audit=(()=>{ const st=flash&&flash.step; if(st===undefined||st===null)return "";
       const pl=planLineHTML(st,!!(LEAGUE.splitCup&&flash&&flash.cup)); if(!S.played)return pl;   // round 95: a simmed game has its plan line too
@@ -15149,7 +15482,10 @@ function planScoutHTML(){ if(!PLANS.safe||!PLANS.aggressive)return null; const C
     return `<div class="scoutrow"><b>${esc(PLANS[k].l)}</b><span>${mine}${them}</span></div>` }).join("")+(ev?`<div class="scoutrow"><b>Their starter</b><span>${ev}</span></div>`:"");
   const g=cardGame(my), pick=ENGINE_V>=24&&typeof assistantPlan==="function"?assistantPlan(my,C.gap,o,g?g.week:SEA.step):null;
   const who=(U&&U.oc&&U.oc[my]&&U.oc[my].n)||"Your assistant";
-  const asst=pick?`<div class="scoutasst"><b>${esc(who)}</b>, your assistant: ${pick==="balanced"?"I'd keep it balanced tonight.":`I'd go with ${esc(PLANS[pick].l)}.`}</div>`:"";
+  /* round 149 engine 49: say who he is AND that he is new, because a stranger who reads your opponents exactly
+     as well as the man who spent three years at it is what both reviewers noticed and called a ghost */
+  const fresh=(typeof stV49==="function"&&stV49()&&U&&U.oc&&U.oc[my]&&!(U.oc[my].t>0))?", new to your system":"";
+  const asst=pick?`<div class="scoutasst"><b>${esc(who)}</b>, your assistant${fresh}: ${pick==="balanced"?"I'd keep it balanced tonight.":`I'd go with ${esc(PLANS[pick].l)}.`}</div>`:"";
   return `<div class="pland planfit scout"><div class="scouthead">Scouting tonight</div>${rows}${asst}</div>` }
 /* round 95 (Grokbot's point 3: after the game, what the plan did): the plan you started on, its worth as the card
    showed it before the game, and why: kept with the game when it starts (doAdvance), so the line after the game reads the
@@ -15306,7 +15642,7 @@ function nextUpHTML(my,rk){
           ? "you've won "+ser.streak.n+" straight"
           : esc(ser.streak.team)+" has won "+ser.streak.n+" straight"}`:""}
         ${ser.games[0]?` &middot; last year ${ser.games[0].w===my?"you won":esc(ser.games[0].w)+" won"} ${ser.games[0].s}`:""}
-      </div>`:(H=>H?`<div class="series"><b>${H.w}-${LEAGUE.draws?H.d+"-":""}${H.l}${!LEAGUE.draws&&H.d?"-"+H.d:""}</b> against them in your games${H.s?` &middot; last time ${H.won===1?"you won":H.won===0?"they won":"a draw"}, ${H.s}${H.y!==SEA.year?" ("+H.y+")":""}`:""}</div>`:"")(h2hWith(opp))}${typeof rivalLine==="function"?rivalLine(opp):""}${typeof filmLine==="function"?filmLine(opp):""}
+      </div>`:(H=>H?`<div class="series"><b>${H.w}-${LEAGUE.draws?H.d+"-":""}${H.l}${!LEAGUE.draws&&H.d?"-"+H.d:""}</b> against them in your games${H.s?` &middot; last time ${H.won===1?"you won":H.won===0?"they won":"a draw"}, ${H.s}${H.y!==SEA.year?" ("+H.y+")":""}`:""}</div>`:"")(h2hWith(opp))}${typeof nemLine==="function"?nemLine(opp):""}${typeof rivalLine==="function"?rivalLine(opp):""}${typeof filmLine==="function"?filmLine(opp):""}
       ${oddsHTML(my,opp,ng.home===my,ng.neutral,wp)}
       ${typeof peopleNextLine==="function"?peopleNextLine(opp):""}
       ${typeof sportNextExtra==="function"?sportNextExtra(ng,my,ngStep):""}
