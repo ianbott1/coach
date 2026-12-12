@@ -545,6 +545,57 @@ function sagaOf(){ return S.saga=S.saga||{duels:{},caps:{},chase:{},gone:{}} }
    reviewers actually named still qualify (Toronto 0-4, Manchester City 0-3, the Yankees 3-10) and the thin ones
    do not. A club met once or twice a season reaches three across seasons instead, out of the career ledger,
    which is the whole point of a career remembering. */
+/* ===== Round 149, engine 49: THE RIVALRY ANSWERS BACK =====
+   Round 149 wrote three ledgers and read none of them. S.h2h now holds every club you have played, banked
+   correctly across seasons (test/h2h-bank.js counts it), and all it does is print a record on a fixture card.
+   A record is not a rivalry. What a player tells a friend about is the night the club that has owned him for
+   three seasons finally loses, and nothing in the game marks that night at all.
+
+   So: a club you have played enough times has a STATE, read from the ledger, and the game acts on it. The
+   fixture card says which of you owns the other instead of reciting a number. The result card marks the night a
+   streak ends, in the banner slot the title nights use, because that is the same kind of night.
+
+   Every surface here is a pure read. Nothing in this block writes to the save, because a render that wrote a
+   status destroyed a settled promise earlier tonight (a kept receipt came back as "gone"), and the rule that
+   came out of it is that no read may write. The year a streak broke is therefore derived from the ledger, not
+   stored, which also means an older career gets it the moment it adopts engine 49.
+
+   Gated on 49, so a released career plays its current season exactly as it did and picks this up at its summer. */
+function rivV49(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=49 }
+
+/* The record against one club BEFORE a given game. h2hWith counts the season under way, so by the time a result
+   card draws, the win it is announcing is already inside the record: a card that read the record straight would
+   say the streak was alive while showing the scoreline that ended it. Subtracting the game is what lets the
+   banner be true. */
+function rivBefore(team,opp,g){
+  try{ if(!opp||opp===team)return null;
+    const H=(typeof h2hWith==="function")?h2hWith(opp):null; if(!H)return null;
+    let w=H.w||0, l=H.l||0, d=H.d||0;
+    if(g){ if(g.winner===team)w--; else if(g.winner&&g.winner!==team&&!g.draw)l--; else d--;
+      if(w<0||l<0||d<0)return null }                      // the game is not in this record: say nothing
+    const n=w+l+d; if(!n)return null;
+    return {w:w, l:l, d:d, n:n} }catch(e){ return null } }
+function rivOwned(r){ return !!(r&&r.l>=NEM_MIN_L&&r.l>=r.n*NEM_SHARE) }
+function rivOwner(r){ return !!(r&&r.w>=NEM_MIN_L&&r.w>=r.n*NEM_SHARE) }
+
+/* Which of you owns the other, in a word, or null when the series says nothing yet. */
+function rivWord(team,opp){
+  try{ const r=rivBefore(team,opp,null); if(!r)return null;
+    if(rivOwned(r))return "owned";
+    if(rivOwner(r))return "owner";
+    if(r.n>=4&&Math.abs(r.w-r.l)<=1&&r.l>=2)return "even";
+    return null }catch(e){ return null } }
+
+/* The night it ends. Drawn in the hero banner, where the title nights go, and only for a club that owned you
+   going in: three defeats at minimum and two thirds of the series. */
+function rivBreakHTML(g,team){
+  try{ if(!rivV49()||!g||!team||g.winner!==team)return "";
+    const opp=g.home===team?g.away:g.home; if(!opp)return "";
+    const b=rivBefore(team,opp,g); if(!rivOwned(b))return "";
+    const run=b.l, since=(typeof h2hWith==="function"&&h2hWith(opp)||{}).y;
+    return `<div class="rivbreak"><b>THAT IS THE ONE.</b> ${esc(opp)} had taken ${run===b.n?`every one of your ${run} meetings`:`${run} of your ${b.n}`}`
+      +`${since!=null?` since ${esc(String(since))}`:``}. Not tonight.</div>`;
+  }catch(e){ return "" } }
 const NEM_MIN_L=3, NEM_SHARE=2/3;
 /* every club this coach has a record against: the career ledger, plus this season where it is not banked yet */
 function nemRec(team,opp){
@@ -589,6 +640,10 @@ function nemLine(opp){
     const my=S.myTeam, top=nemTop(my);
     if(!top||top.opp!==opp)return "";
     const f=nemFact(my,opp); if(!f)return "";
+    const word=rivV49()?rivWord(my,opp):null;
+    if(word==="owned")return `<div class="nemline"><b>This club owns you.</b> `
+      +`${esc(opp)} have outscored you ${f.theirs}-${f.mine} across ${f.cov===1?"the one meeting counted":"the "+f.cov+" meetings counted"}`
+      +(f.worst>1?`, the worst of them by ${f.worst}`:``)+`.</div>`;
     /* the count is the meetings the aggregate ACCOUNTS FOR, never the record's own total: an older career has no
        banked aggregate, and saying "your four meetings" over two games' worth of goals would be a false fact */
     return `<div class="nemline"><b>This is the one that keeps beating you.</b> `
