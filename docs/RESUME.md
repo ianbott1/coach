@@ -24,7 +24,7 @@
   `regressions` and `confirm-taps`. The rule to apply first: ask what a check could discover before running it.
 
 ## Running
-- `test/promise.js` on the round 149 build (log: /private/tmp/claude-501/s/085514742691/scratchpad/prom149b.log).
+- Nothing.
 
 ## Round 149: THE SEASON REMEMBERS (branch: still `round148`, cut `round149` before the next commit)
 Both 11 December reviews reached the same sentence from opposite directions: the engine remembers numbers, not the
@@ -57,13 +57,22 @@ the call never comes" and had nothing that could remember.
 - No false positives: an unpromised row never claims a promise.
 
 ## Next action
-1. Read `test/promise.js`'s run. Baseball's team name was wrong ('Los Angeles'); it is 'Boston' now.
-2. DONE: all seven fast goldens MATCH, no re-record needed (the row is inline, so it adds no markup when no promise is in play).
+1. The fired assistant who keeps scouting: both reviewers raised it and it is in two of Muse's pass conditions.
+   This is the next thread of "the season remembers" and needs no engine gate if it is a record and a screen.
+2. Making a broken promise cost something in the simulation. That moves results, so it is gated on engine 49 and
+   checked against the calibration targets.
+3. Round 148's stale source comments (`20_engine.js:18` still says "always"; the `97_highlights.js` header still
+   describes leverage and the every-stretch rule). Fix on `round149`, not on the tested 148 build.
+4. The FEEDBACK item for thread one marked done with its measurement.
+5. Not yet done anywhere: the full goldens for this batch (CLAUDE.md: once per batch, not per item) and a tier.
+   Both belong at the end of the round 149 batch, not now.
 
-3. ARCHITECTURE entry for round 149, the triage item marked done with its measurement.
-4. Cut `round149` and commit there. Nothing is committed on this work yet.
-5. Still to come in this thread: the fired assistant who keeps scouting (both reviewers raised it, and it is in
-   two of Muse's pass conditions), and making a broken promise cost something in the sim, which needs engine 49.
+## For Ian
+- `round148` is ready and ends with its release commit (`c240bd7`), a fast-forward away from main. Everything in
+  the procedure is done and clean: tier 206 tests with the same five failures as round 147 name for name,
+  regressions 5 of 11183 (the baseline), confirm-taps MATCH 195, root pages byte-identical to dist/site, stamps
+  MATCH, old careers proved by the measurement the goldens cannot make.
+- `round149` sits on top of it with thread one of "the season remembers".
 
 ## Standing
 Never push to main, never publish, never merge: Ian does those. Cap four workers and two browsers, nothing beside
