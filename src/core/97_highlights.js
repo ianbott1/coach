@@ -58,20 +58,26 @@ function hlAmbient(){
    "key", 5 in "all"). Nothing ever looked at the GAME. So a quiet game staged almost nothing, and the stretch
    that decided it was staged no differently from any other, because no stretch knows it is the important one.
 
-   WHAT THIS DOES. It gives the game a moment budget and spends it where the game actually turned. Leverage is
-   not a new model: it is the swing in the game's OWN live win chance (liveChance, 94_staffplan), the number
-   the bar already draws, so a staged moment and the bar can never disagree. That was Grokbot's complaint about
-   one consistent number, and it is why nothing here invents a second one.
+   WHAT THIS DOES. It gives the game a moment budget, three staged stretches, and raises the staging only where
+   the game has fallen behind that pace. Nothing here invents a second model of the game: the only number it
+   reads is `liveTau`, the fraction of the game still to play, which is how "behind the pace" is worked out.
+
+   A correction worth keeping, because the first version of this header described a mechanism that was not here.
+   It said leverage was the swing in the game's own live win chance (`liveChance`). It never was: `hlWP` and
+   `hlSwing` were written, described in the notes and in a commit, and then never called by anything. They are
+   deleted. The rule below is the whole of it, and it reads the clock and the score, not the win chance.
 
    THE RULE, and why it is shaped like this:
-     - a stretch that changed the lead is always staged richly. That is Muse's "the decisive play always
-       shown": online we cannot know which lead change is the last one, but the last one IS the decisive play,
-       so staging every one of them stages it without foresight.
-     - otherwise, while the game is behind its pace of three, EVERY stretch is staged richly, whether or not it
-       scored. Uniformly, and that is the point. Raising the staging only where a goal had just gone in would
-       make the richer staging itself announce the goal, which is exactly the suspense rule in CLAUDE.md
-       ("never reveal a goal or whose chance it is before the ball arrives"). Uniform means a 0-0 game gets its
-       three out of saves and misses, which is the game that needed them most.
+     - a stretch that CHANGED THE LEAD is lifted when the player's own mode left it empty. That is Muse's "the
+       decisive play always shown": online we cannot know which lead change is the last one, but the last one IS
+       the decisive play, so covering every one of them covers it without foresight. It is a FLOOR and not an
+       override: a stretch the player's mode already staged is left exactly as it was, which is why hockey and
+       both footballs show the same clip counts on this build as on the one before it.
+     - while the game is behind its pace of three, a stretch the player's mode left EMPTY is lifted, whether or
+       not it scored. Uniformly, and that is the point. Lifting it only where a goal had just gone in would make
+       the richer staging itself announce the goal, which is exactly the suspense rule in CLAUDE.md ("never
+       reveal a goal or whose chance it is before the ball arrives"). Uniform means a 0-0 game gets its three out
+       of saves and misses, which is the game that needed them most.
      - otherwise the player's own setting, untouched.
 
    ADDITIVE ONLY. The richer mode is "all", never "full": in all seven pickers "all" is a superset of "key"
