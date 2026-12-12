@@ -22,12 +22,16 @@ git checkout main && git merge --ff-only round149 && git push origin main
   pre-round-149 run. `confirm-taps` MATCH 195 checks.
 
 ## Running
-Nothing.
+Nothing. Round 150 build 1 is committed (`fe065ff5`): the milestone the game recorded and
+threw away, measured in baseball (48 headlines to 52) and hockey (22 to 37), silent on 49.
 
 ## Next action: round 150, engine 50, the two unbuilt Tier 1 threads
 Ian said "yes, start it" on 12 December.
 
-1. **The milestone.** MEASURED, and it is the same no-reader fault as the h2h bug: `noteGame` records every
+1. ~~**The milestone.**~~ DONE, build 1, `fe065ff5`. Kept below because the diagnosis is the
+   point: the first fix read the digest range and measurement killed it (the jumps are plain
+   advances with no range, not sim-aheads).
+   MEASURED, and it is the same no-reader fault as the h2h bug: `noteGame` records every
    milestone into `SEA.miles`, but `milestoneNews` filters to `x.step===SEA.step-1`, the single step just
    played. A sim-ahead of five steps silently discards four steps' milestones. Probe on baseball, 120 stops:
    **168 milestones recorded, 48 headlines shown, and 1 of the coach's own 4 never shown at all**

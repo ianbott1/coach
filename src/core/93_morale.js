@@ -197,6 +197,46 @@ const TALK_KINDS={
   role:   {h:"wants a bigger role"},
   captain:{h:"A leader in the room"}
 };
+/* Round 150 build 2, engine 50: THE NIGHT BEFORE THE ONE THAT ENDS IT.
+   Both testers asked for this and neither got it: "No Game 7 dressing room, no senior
+   night, no veteran's last game", and Muse's Winnipeg, whose Game 6 elimination "looked
+   exactly like a November game". The result card already says where a series stands AFTER
+   a game. Nothing ever said what the next one is.
+   The night before Game 7 IS the night after Game 6, and talkNext already runs after
+   games, so this needs no new hook: after a play-off game, if one more defeat ends your
+   season, the room gets the moment and you pick one line. No stat bonus beyond what any
+   team talk does; the point, in the testers' words, is that the night gets a face. The
+   face is the captain YOU named if he is still here (P.cap), else your senior veteran,
+   which is what makes it yours rather than a generic card.
+   The win target is not hardcoded: each built page carries only its own league's code, so
+   ROUND_WIN is there in baseball, where rounds are best-of-3, 5 and 7, and absent in
+   basketball and hockey, which are first to 4. */
+function decV50(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=50 }
+function serNeed(r){ try{ if(typeof ROUND_WIN!=="undefined"&&ROUND_WIN&&ROUND_WIN[r]!=null)return ROUND_WIN[r] }catch(e){} return 4 }
+/* The game this is handed is a SUMMARY the morale queue builds, {h,a,w,d,m,cup,po,up}
+   (93_morale line 101), not the game object the postseason keeps in series.games. The
+   first version looked the series up by g.series and by identity in x.games, and it could
+   never match: it fired 0 times in a career that reached the conference finals. So find
+   the series by the two clubs instead, and do not trust x.w to name a club on 0 wins,
+   because it only gains a key when a club first wins. */
+function inSeries(x,t){ return x&&(x.hi===t||x.lo===t||(x.w&&x.w[t]!=null)) }
+function deciderOf(sea,g,my,opp){
+  try{ if(!decV50()||!g||!g.po||!opp||!sea.series)return null;
+    let X=null, rk=null;
+    Object.keys(sea.series).forEach(r=>{ (sea.series[r]||[]).forEach(x=>{
+      if(X||!x||x.winner)return;
+      if(inSeries(x,my)&&inSeries(x,opp)){ X=x; rk=r } }) });
+    if(!X)return null;
+    const need=serNeed(rk), yw=(X.w&&X.w[my])||0, ow=(X.w&&X.w[opp])||0;
+    if(ow!==need-1)return null;                      /* one more defeat and it is over */
+    return {need:need,yw:yw,ow:ow,both:yw===need-1,round:rk} }catch(e){ return null } }
+function decFace(P,R,my){
+  try{ const cap=P.cap&&P.cap[my]&&R.find(p=>p&&p.n===P.cap[my]);
+    if(cap)return {p:cap,cap:true};
+    const starters=R.slice(0,POS.length).filter(Boolean);
+    const vet=starters.filter(isVet).sort((a,b)=>(traitsOf(b).le-traitsOf(a).le)||b.r-a.r)[0];
+    const any=vet||starters.sort((a,b)=>(traitsOf(b).le-traitsOf(a).le)||b.r-a.r)[0];
+    return any?{p:any,cap:false}:null }catch(e){ return null } }
 function talkGate(sea,k,n,pct){ return (strHash(sea.year+"|"+sea.step+"|"+k+"|"+(n||""))%100)<pct }
 function talkNext(sea,games,phase){
   const P=sea.ppl, my=sea.userTeam, R=sea.roster[my]; if(!R||P.pend&&!P.pend.done)return;
@@ -215,6 +255,13 @@ function talkNext(sea,games,phase){
   const streak=run.n===RN(3)||run.n===RN(6);
   const press=g.w&&(g.po||streak&&!g.cup||riv&&talkGate(sea,"pressr",opp,25)||owned&&talkGate(sea,"pressn",opp,60)||g.up&&talkGate(sea,"pressu",opp,20));
   const doPress=()=>mk("press",{won:won,lost:lost,opp:opp,po:!!g.po,up:!!g.up,run:streak?run.n:0,riv:riv,m:g.m,owned:owned,ol:owned&&ownRec?ownRec.l:0,on:owned&&ownRec?ownRec.n:0});
+  /* the night before the one that ends it comes before any microphone */
+  const dec=deciderOf(sea,g,my,opp);
+  if(dec){ const dk="decider|"+sea.year+"|"+dec.round;
+    if(!P.asked[dk]){ const F=decFace(P,R,my);
+      if(F){ P.asked[dk]=1;
+        mk("decider",{n:F.p.n,opp:opp,yw:dec.yw,ow:dec.ow,both:dec.both,cap:F.cap});
+        return } } }
   if(press&&!reg){ if((P.ppress||0)<2){ P.ppress=(P.ppress||0)+1; doPress() } return }   // two in a play-off run at most
   if(!reg)return;
   const hurt=new Set(sea.talent.active(my).map(e=>e.idx)), live=R.map((p,i)=>({p:p,i:i})).filter(x=>x.p&&!hurt.has(x.i));
@@ -262,10 +309,11 @@ function talkOpts(T){
     contract:[["promise","Promise talks in the "+(typeof OFFW==="function"?OFFW():"summer")],["focus","Ask him to focus on the season"]],
     mentor:[["pair","Pair him with a veteran"],["staff","Extra sessions with the staff"]],
     captain:[["name","Name him captain"],["wait","Not yet"]],
-    role:[["feature","Run more through him"],["buyin","Tell him to buy in"]]
+    role:[["feature","Run more through him"],["buyin","Tell him to buy in"]],
+    decider:[["believe","Tell them you believe"],["calm","Keep it simple"],["everything","Ask for everything"]]
   };
   return O[T.k]||[] }
-const TALK_DEF={role:"assist",press:"deflect",trade:"assist",bench:"assist",minutes:"assist",rift:"captain",contract:"assist",mentor:"assist",captain:"wait"};
+const TALK_DEF={decider:"calm",role:"assist",press:"deflect",trade:"assist",bench:"assist",minutes:"assist",rift:"captain",contract:"assist",mentor:"assist",captain:"wait"};
 function talkFind(sea,n){ const R=sea.roster[sea.userTeam]||[]; return R.find(p=>p&&p.n===n)||null }
 /* apply an answer: what changes, and a line saying how it landed. Deterministic from the men and the moment. */
 function applyTalk(sea,T,a){
@@ -283,6 +331,18 @@ function applyTalk(sea,T,a){
       out=avg("pr")>=11?"Your professionals took it as it was meant. The fans loved it.":"It stung. Not everyone in there took it as a challenge."; tone=avg("pr")>=11?"ok":"no" }
     else { out="Nothing to see. The story moves on."; tone="" }
   }else if(assist){ out="Your assistant had a quiet word. Nothing changes, for better or worse."; tone="" }
+  else if(T.k==="decider"){
+    const sN=R.slice(0,POS.length).filter(Boolean), le=p?traitsOf(p).le:10;
+    if(a==="believe"){ all(le>=13?5:3); chem(le>=13?4:2); if(p)trust(p,1);
+      out=le>=13?`${T.n} said his piece after you. They go out believing it.`
+        :`They heard it. ${T.n} nodded along, and the room is steadier for it.`; tone="ok" }
+    else if(a==="calm"){ sN.forEach(x=>add(x,traitsOf(x).te>=12?4:2)); chem(3);
+      out=`No speeches. ${T.n} liked that; the nervous ones in there needed it.`; tone="ok" }
+    else { sN.forEach(x=>{ const y=traitsOf(x); add(x,y.pr>=13?4:y.te<=7?-5:0) }); chem(-1); fan(2);
+      out=sN.filter(x=>traitsOf(x).te<=7).length>=2
+        ? `You asked for everything. ${T.n} is with you; one or two in there went quiet.`
+        : `You asked for everything, and ${T.n} made sure they heard it.`; tone="" }
+  }
   else if(T.k==="trade"){
     if(a==="promise"){ add(p,12); P.prom[p.n]={t:my,by:sea.step+P.gap*2}; out=`${p.n} will hold you to it. If he isn't starting soon, it gets worse.`; tone="ok" }
     else if(a==="refuse"){ if(t.te>=12){ add(p,-2); out=`${p.n} took it like a pro. He isn't happy, but he'll play.`; tone="" } else { add(p,-10); chem(-4); trust(p,-1); out=`${p.n} took it badly, and the room heard about it.`; tone="no" } }
@@ -361,6 +421,11 @@ function talkText(T){
     case "press": return {h:T.owned?`The press, after ${esc(T.opp)} again`:T.po?"The press, after a play-off game":T.up?(T.won?"The press want the upset story":"The press smell a crisis"):T.run?`The press, after ${T.run} straight ${T.won?"wins":"defeats"}`:`The press, after the ${esc(T.opp)} game`,
       b:T.owned?`Microphones after the ${res} against ${esc(T.opp)}, who have now taken ${T.ol} of your ${T.on} meetings. Everyone in the room knows the number. What you say reaches them and the stands.`
         :`Microphones after the ${res} against ${esc(T.opp)}. What you say reaches the dressing room and the stands.`};
+    case "decider": return {
+      h:T.both?`The night before the last one`:`Lose and the season is over`,
+      b:(T.both?`It is level at ${T.yw}&ndash;${T.ow} against ${esc(T.opp)} and the next one is the last one.`
+         :`${esc(T.opp)} lead the series ${T.ow}&ndash;${T.yw}. One more defeat and the season is over.`)
+        +` ${who}${T.cap?", the captain you named,":", your senior man,"} is on his feet in there, and the room is waiting on you.${ch}`};
     case "trade": return {h:college?`${nm(T.n)} is thinking about transferring`:`${nm(T.n)} wants out`,
       b:`${who}, and ${moWord(p.mo)}. He wants a ${college?"fresh start somewhere else":"trade"}.${ch}`};
     case "bench": return {h:`${nm(T.n)} isn't taking the bench well`,
