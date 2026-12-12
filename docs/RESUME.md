@@ -1,5 +1,12 @@
 # RESUME
 
+## TWO BRANCHES. Round 149 is what Ian merges; round 150 is where work continues.
+`round149` ends at its release commit `a0fc916f`, 31 commits above main. `round150` sits on
+top of it with engine 50's builds. **Round 150's first two builds were committed onto
+round149 by mistake and split off on 12 December**: the round 142 trap this repo already
+records, caught by checking the branch before telling Ian the work was separate. Check the
+branch before every first commit.
+
 ## Round 149 is release-ready, 12 December 2026
 Branch `round149`, engine 49. Ian merges; never me.
 
@@ -20,6 +27,20 @@ git checkout main && git merge --ff-only round149 && git push origin main
   `_stampcheck` MATCH on all seven title screens.
 - **Smoke**: `regressions` MISMATCH 5 of 11183, the five FAIL lines IDENTICAL line for line to 11 December's
   pre-round-149 run. `confirm-taps` MATCH 195 checks.
+
+## Round 150 so far, on branch `round150`, engine 50
+- **Build 1 `fe065ff5`, the milestone the game recorded and threw away.** noteGame writes
+  every crossed milestone to SEA.miles; milestoneNews showed only the single step just
+  played, and a plain advance covers several steps whenever the league has off days
+  (hockey: 65 multi-step advances in 90 stops). Baseball 48 headlines to 52, hockey 22 to
+  37, 0 of the coach's own unshown against 1 each on 49. `test/milestones.js`.
+- **Build 2 `193809d6`, the night before the one that ends it.** One more defeat and the
+  room gets the moment, with the captain you named on his feet and one line to pick.
+  Three sports, fires 9, quiet 3, last 3, face 3. `test/decider.js`.
+- **Next**: the per-opponent box-score ledger, so the scout carries one real fact about HOW
+  they beat you. That is Muse's ask, which this round's triage wrongly marked met.
+- **Not yet run for round 150**: goldens (both builds move `screens`), the tier, the
+  engine-49 proof against the round 149 build.
 
 ## Running
 Nothing. Round 150 build 1 is committed (`fe065ff5`): the milestone the game recorded and
