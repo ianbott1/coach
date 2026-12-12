@@ -26,6 +26,18 @@
 ## Running
 - Nothing.
 
+## Done since (11 December, evening)
+- Thread one of round 149 is complete and committed on `round149`: the contract promise is a receipt the career
+  keeps, it follows the man when his slot moves, and it is said on his own contract row. Eight counted groups
+  MATCH; every group is 0 on the published 148 build.
+- Round 148's release commit is on `round148` where it belongs (`c240bd7`). My `git add -A` had swept the nine
+  root pages onto `round149`; the commit was split and the branches rebased. The root pages were verified to be
+  the clean engine-48 build (0 occurrences of round 149's code in them).
+- Two stale source comments corrected, both of which ship inside every page: the engine's "always" (it is a
+  floor) and the highlights header's leverage/liveChance mechanism (`hlWP`/`hlSwing` were never called and are
+  deleted). Goldens unmoved, because JS comments are not markup.
+- FEEDBACK's promise item marked done, naming what is still open under it.
+
 ## Round 149: THE SEASON REMEMBERS (branch: still `round148`, cut `round149` before the next commit)
 Both 11 December reviews reached the same sentence from opposite directions: the engine remembers numbers, not the
 season. Thread one is the contract promise, and its root cause was one grep:
@@ -61,9 +73,6 @@ the call never comes" and had nothing that could remember.
    This is the next thread of "the season remembers" and needs no engine gate if it is a record and a screen.
 2. Making a broken promise cost something in the simulation. That moves results, so it is gated on engine 49 and
    checked against the calibration targets.
-3. Round 148's stale source comments (`20_engine.js:18` still says "always"; the `97_highlights.js` header still
-   describes leverage and the every-stretch rule). Fix on `round149`, not on the tested 148 build.
-4. The FEEDBACK item for thread one marked done with its measurement.
 5. Not yet done anywhere: the full goldens for this batch (CLAUDE.md: once per batch, not per item) and a tier.
    Both belong at the end of the round 149 batch, not now.
 
