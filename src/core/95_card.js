@@ -30,6 +30,13 @@ function seasonCardSVG(h, team){
       font-family="ui-monospace,Menlo,Consolas,monospace" letter-spacing="3">${esc(label)}</text>`;
 
   const bw = c.bestWin;
+  /* round 151: the biggest night, on the card the player actually SEES. The first version
+     of this build put the line in seasonCardText only, which is the clipboard copy
+     (99_app.js:4527); the card on screen is seasonCardSVG (99_app.js:4401), so the claim
+     "the season card prints it" was half true and the triage said MET too early. */
+  let nightLine="";
+  try{ const N=(S.nights||{})[h.year]; if(N&&N.lab)nightLine=`On the brink, you told them: \u201C${N.lab}\u201D` }catch(e){}
+
   const bwLine = bw
     ? `Beat ${bw.rank?"No. "+bw.rank+" ":""}${bw.opp}, ${bw.score}`
     : (h.result||"");
@@ -64,6 +71,9 @@ function seasonCardSVG(h, team){
     ${stat(540,(LEAGUE.text.rank||"Poll").toUpperCase(), h.pos?ordinal(h.pos):h.rank?("#"+h.rank):"NR")}
     ${stat(870,"TITLES", String(c.titles||0))}
 
+    ${nightLine?`<text x="${CARD_W/2}" y="676" text-anchor="middle" fill="#C9A227" font-size="30"
+      font-style="italic"
+      font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">${esc(nightLine)}</text>`:""}
     <rect x="64" y="838" width="${CARD_W-128}" height="3" fill="#2A3145"/>
     <text x="${CARD_W/2}" y="896" text-anchor="middle" fill="#B4BCCB" font-size="34"
       font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">${esc(bwLine)}</text>

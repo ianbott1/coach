@@ -1402,6 +1402,10 @@ function doAdvance(){
   /* signing day never wedges a career or a test walk: any advance closes it. The screen is
      a moment, not a gate. */
   try{ if(S&&S.sign&&!S.sign.done)S.sign.done=true }catch(e){}
+  /* round 151: senior night comes BEFORE the last home game, so it does not pre-empt the
+     result card. It returns true when it fires, and then this advance does not happen:
+     the night's own "Play the game" button calls doAdvance again. */
+  try{ if(typeof seniorCapture==="function"&&seniorCapture()){ save(); render(); return } }catch(e){}
   if(liveAway&&live&&!live.done){ backToLive(); return }   // round 120: a paused game comes first
   scoreWk=null;                                   // Scores follows the new week
   skipIdleDays();
