@@ -1,5 +1,5 @@
 {
- "fp": "002fa58db0f1b69d",
+ "fp": "cc85cd627435c4ab",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -899,6 +899,11 @@
    "fp": "002fa58db0f1b69d",
    "from": "e96bb2ab02d4147b",
    "note": "Round 151, 13 December: football's roster screen shows the starting elevens. rosterOf's starters group was\nR.slice(0,POS.length), one man per position type, which is the ten Ian counted (and soccer's six, fixed in\nbuild 8 through the same sportXISlots contract). Football now lists 20 men, 9 on offence and a true eleven on\ndefence (2 EDGE, 2 DT, 3 LB, 2 CB, 2 S), read through fbFit, which is what the game uses to pick who plays.\nDisplay only: no weight moves and nothing is gated. The offence stops at nine because POS carries no TE and\none line label where a line needs five men; those two are a roster-shape change for a later engine."
+  },
+  {
+   "fp": "cc85cd627435c4ab",
+   "from": "002fa58db0f1b69d",
+   "note": "Round 151, 13 December: three faults in the missed tackle, fixed. (1) Gating the whole rule on 51 took round\n114's broken tackle off the pitch for engine-50 careers, which is what the testers hold; below 51 it draws\nwith round 114's own fixed slot again and the record stays gated. (2) The touchdown clip recorded the man and\nnever drew him, so the box and feed named someone the player never saw beaten; its frame now draws it.\n(3) The weight table listed only FB44_DF's six clip slots, every one a second or third choice, so the\nfirst-choice EDGE, DT, LB, CB and S could never miss a tackle; measured with defMap, all eleven defensive\nslots hold real men, and the table now covers all eleven. Pro football, 20 games: distinct men 51 to 67,\nfirst-choice men credited 0 to 71 of 160."
   }
  ],
  "result": {
@@ -911,9 +916,9 @@
     "rec": "a5ea692eea29de9a",
     "poll": "230fb67eb133f3c4",
     "heis": "730b5a62dc96c65a",
-    "history": "1d9d8b9de7dec326",
-    "universe": "eb84c697b844658f",
-    "screens": "3287c71ac9ec2f55"
+    "history": "f07dd707a803106e",
+    "universe": "4df65a12f3b6971f",
+    "screens": "104383d6f82830c1"
    },
    {
     "year": 2027,
@@ -924,8 +929,8 @@
     "poll": "0fa623da3792bf9c",
     "heis": "86a1b9b1dade0a0d",
     "history": "f64ded78f28bfc6d",
-    "universe": "c826cb2564213c57",
-    "screens": "11706dd14e2a03c4"
+    "universe": "789302d3fb2deb3f",
+    "screens": "385fe762d4807395"
    },
    {
     "year": 2028,
@@ -935,9 +940,9 @@
     "rec": "3efc0204890f88aa",
     "poll": "066cf3d0b3a0677a",
     "heis": "9af797e7428dfa17",
-    "history": "1e841c5c2ab9c3c8",
-    "universe": "e0478f355920c6e3",
-    "screens": "1a80408bb1bb8241"
+    "history": "70f1a0d26529c117",
+    "universe": "447d14268b24ecec",
+    "screens": "4e9772260f72748f"
    },
    {
     "year": 2029,
@@ -947,9 +952,9 @@
     "rec": "2d8850528a52680c",
     "poll": "07514d2cb1a543fc",
     "heis": "b579937bf3c5c54e",
-    "history": "5f2a8a6ac8e7ac34",
-    "universe": "56575be337eb5722",
-    "screens": "cf86385a27213d59"
+    "history": "6ad6bc7b8bb6c760",
+    "universe": "f91db26e5fd92111",
+    "screens": "ef30ab885cdad9a3"
    }
   ],
   "Rice#2024": [
@@ -962,8 +967,8 @@
     "poll": "766a1c1870bdfeb7",
     "heis": "ade06936a6996af7",
     "history": "752206cb3a3e4fef",
-    "universe": "a2925d2f1330472d",
-    "screens": "fae27e92f9ff8bcd"
+    "universe": "3ced8cfaeb3e8120",
+    "screens": "613c95ca8c5b9a02"
    },
    {
     "year": 2027,
@@ -974,8 +979,8 @@
     "poll": "a1cff5001da49010",
     "heis": "60c9c68a78aff79f",
     "history": "850d674d0e85cd58",
-    "universe": "ef186568784f6dd6",
-    "screens": "a33c06dab0c5b533"
+    "universe": "9fb7f892e6734093",
+    "screens": "d5f0910d2eec8c26"
    },
    {
     "year": 2028,
@@ -986,8 +991,8 @@
     "poll": "8dffd0f2fddbb1c9",
     "heis": "d2d42e4d4712bf8a",
     "history": "542a7b55acdb93aa",
-    "universe": "a1a6a68831ebbb6d",
-    "screens": "35a2b001bfdbf361"
+    "universe": "d15b7a3ae84a7f06",
+    "screens": "32b84945d43d1fa5"
    },
    {
     "year": 2029,
@@ -998,8 +1003,8 @@
     "poll": "f48776f6d19a3681",
     "heis": "6bdf0cef1bbab352",
     "history": "7e0f1f6e349e8086",
-    "universe": "027facea3827d051",
-    "screens": "c03bfce8953b0f01"
+    "universe": "15a6338f2a7035b3",
+    "screens": "1219693df467d6e5"
    }
   ],
   "Oregon#777": [
@@ -1011,9 +1016,9 @@
     "rec": "0c2a87bffacc8a7a",
     "poll": "356834378b2e4e70",
     "heis": "593ba7a5e634f848",
-    "history": "a4be8c4d8c2912a8",
-    "universe": "4220aa714e835e38",
-    "screens": "95cdd79c5414cd96"
+    "history": "1f4b75c636cfa0ce",
+    "universe": "be39e692afc3d07c",
+    "screens": "d7e339900876cf57"
    },
    {
     "year": 2027,
@@ -1023,9 +1028,9 @@
     "rec": "57bc4aab68b8bcfa",
     "poll": "c4ccd156a0420763",
     "heis": "109c2b416493e17c",
-    "history": "f31ca8a6b9ddc7de",
-    "universe": "ea19380225e49673",
-    "screens": "186165499d70f5e5"
+    "history": "8d10c79068e13581",
+    "universe": "6276a95ecef868f8",
+    "screens": "a35e6e2456c5f296"
    },
    {
     "year": 2028,
@@ -1035,9 +1040,9 @@
     "rec": "dc61468514fb5494",
     "poll": "529fd2c59361ab88",
     "heis": "7610ba4fedd64f88",
-    "history": "97b4c7b4fda7a966",
-    "universe": "098ae14eeb57a91a",
-    "screens": "2a9f322310d9c390"
+    "history": "d47d3382324dcddb",
+    "universe": "55e7bd5e202924e8",
+    "screens": "d83c5170a6e5b33f"
    }
   ],
   "Kent State#31337": [
@@ -1050,8 +1055,8 @@
     "poll": "f320eb0cc214f111",
     "heis": "ce7c66fb77a43064",
     "history": "6a7698e5598a312b",
-    "universe": "a7959b422e13ced2",
-    "screens": "a21b9b07728fc904"
+    "universe": "286b7ab780e6bfaf",
+    "screens": "e599082b6f32a242"
    },
    {
     "year": 2027,
@@ -1062,8 +1067,8 @@
     "poll": "91e5142bc17ebec9",
     "heis": "702e32603cd14584",
     "history": "6caaa1a106dea940",
-    "universe": "15d7b59a6bdc5388",
-    "screens": "6935e8a02c40949d"
+    "universe": "56ce85e3f8b59cda",
+    "screens": "199fce144ee17a70"
    },
    {
     "year": 2028,
@@ -1074,8 +1079,8 @@
     "poll": "bc450ac2880847e6",
     "heis": "633cfb880a0e7862",
     "history": "596247a74f13e673",
-    "universe": "4f299294f9d60a2c",
-    "screens": "9a9fd1feedcfe524"
+    "universe": "393ae9f7062c925d",
+    "screens": "9eb472fa04344423"
    }
   ],
   "schedules#60": [
