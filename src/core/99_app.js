@@ -1399,6 +1399,9 @@ function newerHTML(){ return window.__newer?`<div class="savefail"><b>A newer ve
 /* soccer: a title, promotion or relegation settled by the week just played (95_story clinchCheck) */
 function clinchAfter(){ if(typeof clinchCheck==="function"&&S.myTeam)try{ clinchCheck(S.myTeam) }catch(e){} }
 function doAdvance(){
+  /* signing day never wedges a career or a test walk: any advance closes it. The screen is
+     a moment, not a gate. */
+  try{ if(S&&S.sign&&!S.sign.done)S.sign.done=true }catch(e){}
   if(liveAway&&live&&!live.done){ backToLive(); return }   // round 120: a paused game comes first
   scoreWk=null;                                   // Scores follows the new week
   skipIdleDays();
@@ -1596,9 +1599,13 @@ function commitOffseason(){
   { const fp=(S.featured!==null&&S.featured!==undefined&&SEA.roster&&SEA.roster[oldTeam])?SEA.roster[oldTeam][S.featured]:null;
     S.featuredLast=fp?{n:fp.n,year:SEA.year,team:oldTeam}:null;
     if(oldTeam!==S.myTeam){ S.featured=null; users[S.myTeam]&&(users[S.myTeam].featured=null) } }
+  /* round 151: the names the roster held BEFORE the class arrives, so signing day can
+     name the newcomers. Read only; endSeason is untouched. */
+  const _sgBefore=((SEA&&SEA.roster&&SEA.roster[S.myTeam])||[]).map(p=>p&&p.n);
   endSeason(rng,Object.assign({userTeam:S.myTeam,users:users,coach:null},
     LEAGUE.offseason.choices(P),{phil:P.phil,
     featured:(S.featured!==undefined?S.featured:null), deploy:S.deploy||null}), A, oldTeam);
+  try{ signingCapture(_sgBefore) }catch(e){}
   S.featured=null;
 }
 
@@ -4513,6 +4520,11 @@ function render0(){
     };
     const bk=el("cback"); if(bk)bk.onclick=()=>{cardFor=null;cardMsg="";render()};
     return;
+  }
+  /* round 151: signing day. An early return like handoff and the season card, so the
+     class gets the screen to itself. It never blocks play: doAdvance closes it. */
+  if(typeof signingOn==="function"&&signingOn()&&S.myTeam){
+    el("app").innerHTML=signingHTML(); bindSigning(); return;
   }
   { const old=document.getElementById("tocall"); if(old&&old.remove)old.remove() }
   if(live&&S.myTeam&&!live.done&&!liveAway){

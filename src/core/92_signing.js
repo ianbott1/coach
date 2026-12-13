@@ -1,0 +1,120 @@
+/* SIGNING DAY. Round 151, the offseason becomes a night rather than a form.
+
+   The testers' sentence, which is about the whole offseason and not only the draft:
+   "outcomes resolve the instant you click, so there is no signing-day suspense anywhere".
+   College football and college basketball have no draft at all: their class simply appears
+   on the roster when the summer commits, with no moment at all. MEASURED before building:
+   a committed class is 19 NAMED men in cfb (Devonte Lockhart QB 74, Makai Song WR2 79) and
+   7 in ncaab, so there is something to name.
+
+   DISPLAY ONLY, and that is measured, not asserted: the class is built in ONE pass inside
+   endSeason, and this file reads the result afterwards. Nothing here feeds the engine, the
+   order of reveals changes nothing, and revealing all of them at once gives the identical
+   class. So it is ungated, like the draft room's lines (Ian, 12 December 2026), and reaches
+   a career at its very next summer instead of the one after.
+
+   The reveal position is SAVED STATE moved by a handler, never a timer: a timer that
+   changes the DOM makes the `screens` hash flaky, and nothing here is waited on by
+   doAdvance or by the commit. */
+
+function signingOn(){ const G=S.sign; return !!(G&&G.men&&G.men.length&&!G.done) }
+
+/* Called straight after endSeason, with the names the roster held before it.
+   Diffed as a MULTISET, so a newcomer who happens to share a name with a man who left is
+   still counted (CLAUDE.md: a club can carry two men of one name). */
+function signingCapture(beforeNames){
+  try{
+    if(typeof LEAGUE==="undefined"||!LEAGUE.offseason)return;
+    if(!(LEAGUE.id==="cfb"||LEAGUE.id==="ncaab"))return;   /* the two games with no draft */
+    if(!SEA||!SEA.roster)return;
+    const R=SEA.roster[S.myTeam]||[]; if(!R.length)return;
+    const had={}; (beforeNames||[]).forEach(n=>{ had[n]=(had[n]||0)+1 });
+    const men=[];
+    R.forEach((p,i)=>{ if(!p||!p.n)return;
+      if(had[p.n]){ had[p.n]--; return }
+      men.push({n:p.n,p:p.p||"",r:p.r||0,i:i}) });
+    if(!men.length)return;
+    /* best first is a worse night: the class is revealed in roster order, and the room
+       says when the man on screen is the best of it */
+    S.sign={y:SEA.year,team:S.myTeam,men:men,at:0,done:false};   /* _rank is derived, rebuilt on demand, never saved */
+  }catch(e){}
+}
+function signingAdvance(all){
+  const G=S.sign; if(!G)return;
+  G.at=all?G.men.length:Math.min(G.men.length,(G.at|0)+1);
+}
+function signingClose(){ if(S.sign)S.sign.done=true }
+
+/* What the room says about the man just revealed. Every fact comes from the class itself
+   or from the roster he has joined, so there is nothing here the engine does not already
+   know. */
+/* A room that says something about every man says nothing. MEASURED on a real 19-man
+   class: the first version spoke 17 times and six of its first six lines were "He is
+   already your best X", because a 19-man class on a 40-man roster outranks whoever is
+   left at most positions. It read as a template, not a night. So the room is rationed:
+   the best man always, then at most three who genuinely walk in (by a clear margin, the
+   biggest margins first), at most two who push a returner, and one line for a run. Every
+   other name passes in silence, which is what makes the ones that speak land. */
+function signingRank(G){
+  if(G._rank)return G._rank;
+  const R=(SEA.roster||{})[G.team]||[];
+  const mineAt=p=>R.filter((q,i)=>q&&q.p===p&&G.men.every(x=>x.i!==i));
+  const best=G.men.reduce((b,x)=>!b||x.r>b.r?x:b,null);
+  const walk=[], push=[];
+  G.men.forEach(m=>{
+    if(best&&m.n===best.n)return;
+    const at=mineAt(m.p), top=at.length?at.reduce((b,p)=>!b||p.r>b.r?p:b,null):null;
+    if(!top){ walk.push({n:m.n,by:99,none:true}); return }
+    if(m.r-top.r>=5)walk.push({n:m.n,by:m.r-top.r,pos:m.p});
+    else if(m.r>=top.r-2)push.push({n:m.n,who:top.n}); });
+  walk.sort((a,b)=>b.by-a.by);
+  const runPos=(()=>{ const c={}; G.men.forEach(m=>{ c[m.p]=(c[m.p]||0)+1 });
+    let k=null; Object.keys(c).forEach(x=>{ if(c[x]>=3&&(!k||c[x]>c[k]))k=x }); return k?{p:k,n:c[k]}:null })();
+  const said={};
+  if(best)said[best.n]=`The best of the class.`;
+  walk.slice(0,3).forEach(w=>{ if(!said[w.n])said[w.n]=w.none
+    ? `Nobody else is left at ${esc(w.pos||"the spot")}; the job is his.`
+    : `He is already your best ${esc(w.pos)}, by ${w.by}.` });
+  push.slice(0,2).forEach(w=>{ if(!said[w.n])said[w.n]=`He pushes ${esc(w.who)} from day one.` });
+  if(runPos){ const lastOfRun=G.men.filter(m=>m.p===runPos.p).slice(-1)[0];
+    if(lastOfRun&&!said[lastOfRun.n])said[lastOfRun.n]=`${nOf(runPos.n,esc(runPos.p))} in this class. That is a plan.` }
+  G._rank=said; return said;
+}
+function signingSay(G,k){
+  try{
+    const m=G.men[k]; if(!m)return "";
+    const said=signingRank(G)[m.n];
+    return said?`<div class="sgsay">${said}</div>`:"";
+  }catch(e){ return "" } }
+
+function signingHTML(){
+  const G=S.sign, R=(SEA.roster||{})[G.team]||[];
+  const shown=G.men.slice(0,G.at), left=G.men.length-G.at;
+  let h=`<div class="dateline"><h2>Signing day</h2><span>${G.y}</span></div>`;
+  h+=`<div class="banner"><div class="bkick">${esc(G.team)}</div>`
+   + `<div class="btitle">${G.at>=G.men.length?"Your class is in.":G.at?"They keep coming.":"The first fax is through."}</div>`
+   + `<div class="bsub">${G.at>=G.men.length
+       ? `${nOf(G.men.length,"man","men")} signed. They are on the roster for ${G.y}.`
+       : `${nOf(left,"name")} still to come.`}</div></div>`;
+  if(shown.length){
+    h+=`<div class="grouphead">Signed</div>`;
+    h+=shown.map((m,k)=>`<div class="sgrow${k===G.at-1?" sgnew":""}">`
+      + `<div class="fmain"><div class="fname">${esc(m.n)} <span class="dpos">${esc(m.p)}</span></div>`
+      + `<div class="fnote">scouts say ~${m.r}</div>${signingSay(G,k)}</div></div>`).join("");
+  }
+  if(G.at<G.men.length){
+    h+=`<button class="skip" data-sgnext="1">Next name</button>`;
+    h+=`<button class="skip" data-sgall="1">Show the whole class</button>`;
+  }else{
+    h+=`<button class="skip" data-sgdone="1">On to ${G.y}</button>`;
+  }
+  return h;
+}
+function bindSigning(){
+  try{
+    const go=(f)=>{ f(); save(); render() };
+    document.querySelectorAll("[data-sgnext]").forEach(b=>b.onclick=()=>go(()=>signingAdvance(false)));
+    document.querySelectorAll("[data-sgall]").forEach(b=>b.onclick=()=>go(()=>signingAdvance(true)));
+    document.querySelectorAll("[data-sgdone]").forEach(b=>b.onclick=()=>go(()=>signingClose()));
+  }catch(e){}
+}

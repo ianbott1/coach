@@ -1,5 +1,37 @@
 # RESUME
 
+## OVERNIGHT PLAN, 12-13 December 2026. Clock, defaults, drop order.
+
+**Headline: the offseason becomes a night, not a form.** The testers' sentence is
+"outcomes resolve the instant you click, so there is no signing-day suspense anywhere",
+and it is about the WHOLE offseason, not the draft: free agency, re-signings, recruiting,
+transfers. One stager in core, fed by each league. Not seven rooms.
+
+Ian, 12 December 19:12: "I don't think that you are being ambitious enough." He is right.
+The evening produced two sentences of text in a room that already existed, and the rest was
+measurement and self-correction. Build big tonight.
+
+| Time | Phase | Drop first? |
+|---|---|---|
+| 19:15-20:00 | Measure: offseason stage inventory all seven, burial check through the real control | no, blocks design |
+| 20:00-23:30 | Stager in core + the pro draft wired to it (replaces the CSS delay) | no, the headline |
+| 23:30-02:30 | College signing day: cfb, then ncaab | drop ncaab if late |
+| 02:30-05:00 | Contracts and free agency staged + tier 4's named defects | drop first |
+| 05:00-06:00 | Seven full goldens (4 at a time) | no |
+| 06:00-07:15 | ONE fast tier, 73 min measured (4358s and 4382s were the last two), nothing beside it | no |
+| 07:15-08:00 | Notes, branch pushed, release-ready for Ian | no |
+
+**Drop order when a phase overruns: (1) tier 4 defects, (2) contracts staging, (3) ncaab
+signing day. Keep the stager, the pro draft and cfb signing day. Never drop the freeze.**
+
+**Defaults, no need to ask Ian:** build on `round151`; ungated where measurement shows
+display only, gated on 51 where it moves a result; commit per build; targeted tests per
+build and ONE tier at the end (Ian, 19:10: "minimize the time we waste on tiers").
+
+**Waits on Ian, never me:** merging, pushing to main, publishing, the tester message.
+
+---
+
 ## Where things are, 12 December 2026, 18:46
 
 **Rounds 149 and 150 are LIVE.** Ian merged both and pushed; `origin/main` is at `899f7719`,
