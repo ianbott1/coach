@@ -68,28 +68,37 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
-The fast tier on the 13 December batch, started 10:44, about two hours, so it reports around
-12:45. `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, log
-`/private/tmp/claude-501/s/085514742691/scratchpad/tier4.log`. It builds the seven pages itself at
-its start, so it is testing the current source. Do not start a second copy, and write nothing to
-dist/ while it runs. Known failures to expect, all five proven on the published build: longrun,
-polish, fb-full, boxscores, injury-games.
 
-Done today (13 December), six of Ian's items, all committed on `round151` and pushed:
-MISSED TACKLE on the pitch (the label is drawn on the CANVAS, which is why two searches of the
-built pages missed it); missed tackles as a real per-defender stat with a Missed column in the box
-score and "Missed tackles" on the season line; soccer's shots, on target, corners, fouls and
-offsides moved below and shown once; hockey's live panel gains assists, team and per player;
-basketball's abbreviations spelled out; baseball's card can no longer read "0 for 1" and
-"no at-bats" at once; the bare objective chip says "Target missed". Goldens: all seven fast and
-all seven full re-recorded, then football's four again for the stat. Old careers proved untouched:
-engine 50 gives 754419b0b12e45b3 (cfb) and 5d9246dfd891c843 (nfl), identical to the runs taken
-before the stat existed.
+Nothing. The fast tier of 13:38 is the last gate on round 151's second batch.
 
-Open and honest: the path by which a drive's TEXT moved a receiver's season yards (1,245 to 1,255)
-is still unnamed, so that narration ships gated on 51. Ian's own judgement on the time I spent
-measuring it: "That is an absolutely tiny change 1245 to 1255 for you to waste so much time on."
-Baseball's exact card was not reproduced; Ian has been asked where he saw it.
+## Done, 13 December (second half)
+
+- **The ten yards, named.** fb-ledger failed in the tier with six `scorer ""`, and MATCHes on the published
+  build, so it was mine. `src/football/72_highlights.js:169` builds the touchdown CLIP by parsing the drive's
+  own text with anchored regexes; my appended clause broke the match, so the clip kept `who:""` and a RANDOM
+  `len` instead of the real yards. The drive text is a parsed field, not prose. The missed tackle now rides in
+  its own `miss` field on the script row and the feed draws it after the text. Proved on one build: narration
+  suppressed and narration on both give cfb fast `71d3d6ace20246ad`, so the engine gate is gone.
+- **Flags instead of codes** (Ian: "Flags not codes"). Measured on the real rosters: soccer 4,608 of 4,680 men,
+  baseball 780 of 780, hockey 768 of 768, basketball 450 of 450. Only Northern Ireland keeps its letters, because
+  no flag emoji exists for it. Verified in a browser at 390px by LOOKING at the pixels, since width cannot tell
+  England's flag from a black flag: St George's Cross, the Saltire, the dragon, Portugal's own, no page errors.
+  `tools/measure/flag-render.js`.
+- **sc-ledger follows Ian's move**: the panel carries the five and equals the box, the strip draws none of them,
+  and reaching the strip is its own assertion. MATCH, 28,702 checks.
+- **real.js** on pro football: MATCH. **fb-ledger**: MATCH, 0 name failures.
+- **All fourteen goldens** re-recorded, exit 0 each.
+- **Engine 50 proved for all seven**: `screens` differs and every result field is identical, so old careers play
+  exactly as they did.
+
+## Next action
+
+1. Read the 13:38 fast tier. Known failures: longrun, polish, fb-full, boxscores, injury-games. Anything else is new.
+2. Then the next headline build, which does not wait on Ian: credit the missed tackle from round 114's own
+   deterministic rule (`d.pn` carries kind, roster index, yards and the passer's place for any game watched in
+   full) so the pitch, the play feed and the box score name the SAME man on the same play. Today's stat is drawn
+   from a seeded count per game; this would make it the real one.
+3. Waits on Ian only: the merge, the push to main, the release.
 
 ## Next action, in order. None of it waits on Ian.
 
