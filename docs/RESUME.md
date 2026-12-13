@@ -61,34 +61,30 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
-- **Engine-50 proof, batch 1**, started 19:05, the four games that draw a draft:
-  `ENGINE_NOW=50 node test/golden.js dist/<f>.html --fast --check`, logs
-  `/private/tmp/claude-501/s/085514742691/scratchpad/e50-<f>.gold`.
-  At 19:06: football-coach-pro MATCH, hockey-coach-pro MATCH, basketball-coach-pro and
-  baseball-coach-pro still running. Do not start a second copy; read the logs.
-  **Expected, and so far borne out: the FAST golden walks one season and never reaches a
-  summer draft, so the room is never drawn in it and nothing moves.** The full goldens do
-  reach drafts, so that is where `screens` should move, and where it must be measured.
+(nothing)
 
-### Done since the last heartbeat
-- **Room ungated** (Ian's call). `dnRoomV51()` returns true on every engine. Measured: an
-  `ENGINE_NOW=50` career draws both lines in pro football and hockey, so testers get it at
-  their next draft, not the one after.
-- **`test/draftroom.js` passes**: raid 4, count 4, plural 4, fallback 4, run 4, MATCH, in
-  nfl, nhl, nba and mlb. The published build scores 0 in every group and exits non-zero,
-  which is the control now that there is no engine axis to fail against.
-- Commits on `round151`: `3e4c2621` (build 1), `d5e91ebc` (ungate + RESUME), `1cef4063` (test).
+### Done tonight, round 151 on branch `round151`, engine 51
+All five builds committed. Tier 2 of the triage is COMPLETE.
+1. **The draft room reacts** (`91_draftnight.js`): a man off your board taken, a run at a
+   position, or who just went. Ungated at Ian's call.
+2. **Signing day** (`92_signing.js`, new): cfb and ncaab had no offseason moment at all.
+   19 named men in cfb, 7 in ncaab, revealed one at a time, 3 to 6 beats a night.
+3. **The draft arrives** one pick at a time, replacing a CSS fade that put every name in
+   the DOM at once. Rows go 1,2,3,4,5,6; the board waits its turn; Skip is identical.
+4. **Deadline day** in soccer on the same stager: men go OUT as well as in.
+5. **The biggest night is recorded**: `S.nights[year]` keeps the chosen words, and the
+   season card and career page print them. Tier 1 thread 4's record is now MET.
 
-### Five false negatives today, all mine, none the game's
-Each reported broken code that was working, which is the dangerous direction: it sends me
-rewriting something correct. The pattern is building the case from what I assume the data
-looks like instead of looking first.
-- A `head -12` hid nhl, so I said hockey had no draft room.
-- A `cut -c1-120` truncated the line that appends the ticker, so I misread which branch draws it.
-- The room probe built a board of men still AVAILABLE, which can never be raided.
-- The run group mutated `dnState().picks`, but `dnState()` builds a NEW object per call.
-- The run guard demanded five picks; baseball has four before yours.
-Before the next probe: print the shape of the data first, then assert on it.
+Tests: `test/draftroom.js` 8 groups x 4 sports MATCH; `test/signingday.js` 7 groups x 3
+leagues MATCH. Both score 0 on the published build and exit non-zero there.
+Old careers: **engine-50 fast goldens MATCH in all seven.**
+
+### Next action, in order
+1. `test/night.js` for build 5, then run it on this build and the published one.
+2. Senior night and the veteran's last game: thread 4's last two, absent from the source.
+3. Tier 3's seven book contradictions, each reproduced on today's build before fixing.
+4. Tier 4's eight named defects (tight ends do not exist in pro football is the big one).
+5. 05:00 seven full goldens; 06:00 ONE fast tier (73 min measured); 07:15 notes and push.
 
 ### Waits on Ian
 - The URL question (his name in `ianbott1.github.io/coach`, and hardcoded in five pages).
