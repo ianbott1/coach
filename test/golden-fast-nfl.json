@@ -1,5 +1,5 @@
 {
- "fp": "da39ec9301f2c667",
+ "fp": "5f94f42b4a13ddbf",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -390,6 +390,11 @@
    "fp": "da39ec9301f2c667",
    "from": "1baf11c0dfb8df91",
    "note": "Round 151, 13 December: football's offence reaches eleven. The tight end and the centre arrive as named men in\nthe universe (u.off51), from their own hash stream, with no rating and no weight and POS.length untouched, the\nway round 136's kicker and punter did; they are not in u.spec, because pro football's spec belongs to its front\noffice and its ratings feed kicking. Both games now read \"Starters, 22 men, 11 on offence, 11 on defence\".\nGated on 51 and engine 50 proved: screens differs and every result field is identical."
+  },
+  {
+   "fp": "5f94f42b4a13ddbf",
+   "from": "da39ec9301f2c667",
+   "note": "Round 151, 13 December: the tight end and the centre are computed, not stored. Keeping them on u.off51 was a real\ndefect: 99_app.js:1749 re-snapshots S.uStart from the live universe at the summer commit, so a man created the\nfirst time a roster screen was drawn reached the SAVED universe, and two saves of one career differed by whether\nthe player had opened that screen. They are now pure, cached in the module. Each club's two also run on their own\nclock (a hash of club and role offsets the generation), so pro ages spread 24 to 31 instead of every club sharing\none age, and college keeps its four classes."
   }
  ],
  "result": {
@@ -403,8 +408,8 @@
     "poll": "ba9e3899b85863f9",
     "heis": "062af502c87fd1fb",
     "history": "7b769b52de6004ae",
-    "universe": "bb9d55d47e5c2832",
-    "screens": "d71826d24421da3a"
+    "universe": "aa7ff82145bea1d9",
+    "screens": "4f7c13f4833d1999"
    }
   ]
  }

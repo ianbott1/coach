@@ -154,30 +154,44 @@ function sportXISlots(t){ return fbXIFlat(t) }
    own hash stream, carrying NO rating and NO weight, with POS.length untouched and nothing the games play out
    moved. The defect round 136 exists to have fixed was men on no roster, so they are put in the universe and
    drawn, not named at render time.
-   They are kept in u.off51, NOT in u.spec: pro football's spec belongs to its front office (it exists only once
-   contracts convert) and its ratings feed fbKickCtx, so adding to it would change kicking. u.off51 is read by
-   nothing else.
+   They are NOT in u.spec, and not in the universe at all: pro football's spec belongs to its front office (it
+   exists only once contracts convert) and its ratings feed fbKickCtx, so adding to it would change kicking. They
+   are computed from the club, the role and the year, and cached in this module (see fbOff51 for why storing them
+   on the universe was a defect).
    No summer hook, and none needed: the man is a function of the club, the role and a four-year generation, so
    he ages with the calendar and his successor is already decided. Nothing is stored that a save must carry, and
    a career that adopts 51 at its summer finds the same two men a new career would.
    The honest limit is the kicker's: NAMED, not simulated. Giving the line real weight is a separate build. */
 const FB_OFF51=[["TE","Tight end"],["C","Centre"]];
 const FB_OFF51_GEN=4;                                   /* a four-year generation, as a college career runs */
+const FB_OFF51_CACHE={};                                /* computed, never stored on the universe: see fbOff51 */
 function fbOff51On(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=51 }
 function fbOff51Make(t,role,gen){
   const R=new RNG(strHash("fboff51|"+t+"|"+role+"|"+gen));
   return {n:(typeof playerName==="function"?playerName(R):role+" "+gen),p:role,gen:gen} }
-/* the club's two, for the universe's current year; made once and kept on u.off51 so every screen reads one man */
+/* the club's two, for the universe's current year. PURE: it computes and caches in this module, and writes
+   NOTHING to the universe. It used to keep them on u.off51, and that was a real defect, not a tidiness point:
+   99_app.js:1749 re-snapshots S.uStart from the live universe at the summer commit, so a man created the first
+   time a roster screen was drawn ended up in the SAVED universe, and two saves of the same career differed by
+   whether the player had ever opened that screen. Measured: `universe` moved in all four football goldens across
+   the commit that added them. The determinism is what makes the man real and consistent on every screen, which
+   is what round 136's defect (men on no roster) was about; storing him is not. */
 function fbOff51(t){
   try{
     if(!fbOff51On())return null;
     const u=(typeof U!=="undefined")?U:null; if(!u||!t)return null;
-    const yr=u.year||0, gen=Math.floor(yr/FB_OFF51_GEN);
-    if(!u.off51)u.off51={};
-    let S=u.off51[t];
-    if(!S||S.gen!==gen){ S={gen:gen}; FB_OFF51.forEach(([k])=>{ S[k]=fbOff51Make(t,k,gen) }); u.off51[t]=S }
-    /* his year within the generation is his class and his years in the side */
-    const inGen=yr-gen*FB_OFF51_GEN;
-    FB_OFF51.forEach(([k])=>{ if(S[k]){ S[k].c=inGen; S[k].age=21+inGen } });
+    const yr=u.year||0;
+    /* each club's two run on their own clock, so a league does not replace every tight end in one summer and
+       they are not all the same age: the offset is a hash of the club and the role */
+    const off=k=>Math.abs(strHash("fboff51gen|"+t+"|"+k))%FB_OFF51_GEN;
+    const key=t+"|"+yr;
+    if(FB_OFF51_CACHE[key])return FB_OFF51_CACHE[key];
+    const S={};
+    FB_OFF51.forEach(([k])=>{
+      const o=off(k), gen=Math.floor((yr+o)/FB_OFF51_GEN), inGen=(yr+o)-gen*FB_OFF51_GEN;
+      const m=fbOff51Make(t,k,gen);
+      m.c=inGen; m.age=(typeof LEAGUE!=="undefined"&&LEAGUE&&LEAGUE.id==="nfl"?24+inGen*2+(Math.abs(strHash("fboff51age|"+t+"|"+k+"|"+gen))%5):21+inGen);
+      S[k]=m });
+    FB_OFF51_CACHE[key]=S;
     return S;
   }catch(e){ return null } }
