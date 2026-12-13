@@ -1,5 +1,5 @@
 {
- "fp": "71d3d6ace20246ad",
+ "fp": "008c1c37cc621000",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -380,6 +380,11 @@
    "fp": "71d3d6ace20246ad",
    "from": "701e4b599281b35e",
    "note": "Round 151 batch 2 (13 December): football names the man who missed a tackle on a run to the\nend zone, gated on engine 51 (its text moves results: measured, one receiver 1,245 to 1,255\nyards, and the path from text to credit is not yet named, so it is gated); soccer's shots, on\ntarget, corners, fouls and offsides move from the strip above into the team stats panel below,\nshown once (Ian's decision, repeated from round 136); the season objective chip says \"Target\nmissed\" instead of a bare \"Missed\", in all seven; basketball's stat abbreviations are spelled\nout (3P made, FG att and the rest) because the live panel draws one beside a single number;\nhockey's live panel gains assists, in the team block and per player, ordered by points, with an\nassister who did not shoot now appearing at all; baseball's card can no longer read \"0 for 1\"\nand \"no at-bats this season\" at once. Old careers: college football at ENGINE_NOW=50 is\ne7a062b9f7e5d594 with only the chip's wording reverted, which is last night's engine-50 proof\nexactly, so a career on 50 sees nothing from this batch but those three words."
+  },
+  {
+   "fp": "008c1c37cc621000",
+   "from": "71d3d6ace20246ad",
+   "note": "Round 151, 13 December: one missed tackle, one man. The play now carries the man who missed the tackle on it\n(d.pn's fifth element, a roster place in the defending club), stamped where the plays are built, and the pitch,\nthe play feed and the box score all read it instead of each drawing its own. Round 114's own rule still decides\nWHETHER; what is new is WHO, which it left as a fixed clip slot (4 on every run, 6 on every pass, both mapping\nto roster spot 7), so every missed tackle a club conceded all season fell on two linebackers: now 51 men in pro\nfootball and 52 in college over the measured run. The scoring play has one for the first time, since a touchdown\nis its own clip and the rule never reached it. Measured by test/fb-miss.js: stamp 160 of 160, the man real 160\nof 160, the box credits the record 110 of 110, the feed names the same man 20 of 20, and MISMATCH with no cases\non the published build. Only `universe` moves, which is the open oddity ARCHITECTURE.md records: uStart shares\nits player objects with the live universe, so a man gaining a season stat moves that hash. Every result field\n(games, post, champion, rec, poll, heis, history) is identical, so the seasons played exactly as they did."
   }
  ],
  "result": {
@@ -393,8 +398,8 @@
     "poll": "230fb67eb133f3c4",
     "heis": "730b5a62dc96c65a",
     "history": "1d9d8b9de7dec326",
-    "universe": "e5a05a3634d549e0",
-    "screens": "ea5e3a20dba651d1"
+    "universe": "eb84c697b844658f",
+    "screens": "1389ac2fe9806e55"
    }
   ]
  }

@@ -69,7 +69,37 @@ waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
 
-Nothing. The fast tier of 13:38 is the last gate on round 151's second batch.
+Nothing.
+
+## Done, 13 December (third piece: one missed tackle, one man)
+
+Ian said "Flags not codes", then "Yes, build it" for crediting the missed tackle to the real man.
+
+Reading the source first showed the premise was not reachable as stated, and why:
+  - a touchdown is its own CLIP, not one of the drive's plays, so round 114's rule never fired on a scoring
+    play: the pitch's label and the feed's line were about different plays;
+  - FB44_DF maps clip slot 4 and slot 6 both to roster spot 7 (LB), and round 114 picks 4 on every run and 6
+    on every pass, so every missed tackle a club conceded all season fell on two linebackers;
+  - the frame's play index runs over P.plays unfiltered while the record is mapped after a filter, so the rule
+    cannot be re-derived from the record.
+
+So it is ONE fact, stamped where the plays are built and read by all three. Measured, test/fb-miss.js:
+  pro      160 missed tackles, 44 on the scoring play, 51 men | stamp 160/160, man real 160/160,
+           box credits the record 110/110, feed names the same man 20/20       MATCH
+  college  177, 43 on the scoring play, 52 men | 177/177, 177/177, 115/115, 19/19                MATCH
+  published build   MISMATCH, every group with no cases, which is what it must do
+Goldens re-recorded: cfb fast 008c1c37cc621000 full e96bb2ab02d4147b, nfl fast e9af5aa00467dfd6 full
+d6dcc1c87fa49969. Only `universe` moved, which is ARCHITECTURE.md's open oddity (uStart shares its player
+objects with the live universe, so a man gaining a season stat moves that hash); every result field is
+identical, so the seasons played exactly as they did.
+
+## Next action
+
+1. The targeted football tests on this build (fb-*.js plus boxscores, statsum, attrs, real, live-stats,
+   highlights, rewatch), NOT another full tier: the 13:33 tier was stopped at 37 passed because a second
+   two-hour gate over a batch that already passed one was over-insurance, and it was blocking every build.
+2. One fast tier at the end, over everything in round 151 together.
+3. Waits on Ian only: the merge, the push to main, the release.
 
 ## Done, 13 December (second half)
 

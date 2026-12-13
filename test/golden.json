@@ -1,5 +1,5 @@
 {
- "fp": "7c78fb8e1669eafd",
+ "fp": "e96bb2ab02d4147b",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -889,6 +889,11 @@
    "fp": "7c78fb8e1669eafd",
    "from": "b19c668c9f09a93d",
    "note": "Round 151, 13 December, second half: the missed tackle moves OUT of the drive text (which is a parsed\nfield: 72_highlights.js:169 builds the touchdown clip from it with anchored regexes, so appending to it\nleft the clip with no scorer and a random length, which is the ten yards on Tanner Leone this morning)\nand rides in its own `miss` field on the script row, drawn by the play feed. Proved display only on the\nsame build: suppressed and on both give cfb fast 71d3d6ace20246ad, so the engine gate is gone.\nFlags replace country codes wherever a country has one: measured on the real rosters, soccer 4,608 of\n4,680 men, baseball 780 of 780, hockey 768 of 768, basketball 450 of 450, with only Northern Ireland\nkeeping its three letters because no flag emoji exists for it; verified in a browser at 390px by looking\nat the pixels, England's St George's Cross, Scotland's Saltire, the Welsh dragon, Portugal's own."
+  },
+  {
+   "fp": "e96bb2ab02d4147b",
+   "from": "7c78fb8e1669eafd",
+   "note": "Round 151, 13 December: one missed tackle, one man. The play now carries the man who missed the tackle on it\n(d.pn's fifth element, a roster place in the defending club), stamped where the plays are built, and the pitch,\nthe play feed and the box score all read it instead of each drawing its own. Round 114's own rule still decides\nWHETHER; what is new is WHO, which it left as a fixed clip slot (4 on every run, 6 on every pass, both mapping\nto roster spot 7), so every missed tackle a club conceded all season fell on two linebackers: now 51 men in pro\nfootball and 52 in college over the measured run. The scoring play has one for the first time, since a touchdown\nis its own clip and the rule never reached it. Measured by test/fb-miss.js: stamp 160 of 160, the man real 160\nof 160, the box credits the record 110 of 110, the feed names the same man 20 of 20, and MISMATCH with no cases\non the published build. Only `universe` moves, which is the open oddity ARCHITECTURE.md records: uStart shares\nits player objects with the live universe, so a man gaining a season stat moves that hash. Every result field\n(games, post, champion, rec, poll, heis, history) is identical, so the seasons played exactly as they did."
   }
  ],
  "result": {
@@ -902,8 +907,8 @@
     "poll": "230fb67eb133f3c4",
     "heis": "730b5a62dc96c65a",
     "history": "1d9d8b9de7dec326",
-    "universe": "e5a05a3634d549e0",
-    "screens": "ea5e3a20dba651d1"
+    "universe": "eb84c697b844658f",
+    "screens": "1389ac2fe9806e55"
    },
    {
     "year": 2027,
@@ -913,9 +918,9 @@
     "rec": "86bfb100f5f60b00",
     "poll": "0fa623da3792bf9c",
     "heis": "86a1b9b1dade0a0d",
-    "history": "021301f12f5c3e89",
-    "universe": "d6e50486cad754ee",
-    "screens": "c1d81e0802deeabb"
+    "history": "f64ded78f28bfc6d",
+    "universe": "c826cb2564213c57",
+    "screens": "76360548aad7f7da"
    },
    {
     "year": 2028,
@@ -926,8 +931,8 @@
     "poll": "066cf3d0b3a0677a",
     "heis": "9af797e7428dfa17",
     "history": "1e841c5c2ab9c3c8",
-    "universe": "0882d92f51ba112f",
-    "screens": "10096e977ddd1323"
+    "universe": "e0478f355920c6e3",
+    "screens": "9b77757d3659e119"
    },
    {
     "year": 2029,
@@ -937,9 +942,9 @@
     "rec": "2d8850528a52680c",
     "poll": "07514d2cb1a543fc",
     "heis": "b579937bf3c5c54e",
-    "history": "b138d6f605447367",
-    "universe": "3cb6fca4d7579418",
-    "screens": "a14f6c02c5fb603e"
+    "history": "5f2a8a6ac8e7ac34",
+    "universe": "56575be337eb5722",
+    "screens": "d290aba1abe035de"
    }
   ],
   "Rice#2024": [
@@ -952,8 +957,8 @@
     "poll": "766a1c1870bdfeb7",
     "heis": "ade06936a6996af7",
     "history": "752206cb3a3e4fef",
-    "universe": "fce5f04f0093f29b",
-    "screens": "12cebb0a2e260d2e"
+    "universe": "a2925d2f1330472d",
+    "screens": "4832e655ca0b1c00"
    },
    {
     "year": 2027,
@@ -964,8 +969,8 @@
     "poll": "a1cff5001da49010",
     "heis": "60c9c68a78aff79f",
     "history": "850d674d0e85cd58",
-    "universe": "f16b7c5a6eb0de6f",
-    "screens": "fa5984ce40636afc"
+    "universe": "ef186568784f6dd6",
+    "screens": "baa8dd9e14b9a74e"
    },
    {
     "year": 2028,
@@ -976,8 +981,8 @@
     "poll": "8dffd0f2fddbb1c9",
     "heis": "d2d42e4d4712bf8a",
     "history": "542a7b55acdb93aa",
-    "universe": "f68e44d3378f92c6",
-    "screens": "b9ee5263b8c7df3a"
+    "universe": "a1a6a68831ebbb6d",
+    "screens": "f1a0fbeaeb9e94aa"
    },
    {
     "year": 2029,
@@ -988,8 +993,8 @@
     "poll": "f48776f6d19a3681",
     "heis": "6bdf0cef1bbab352",
     "history": "7e0f1f6e349e8086",
-    "universe": "78f805584a766aed",
-    "screens": "687e8cb752e5ce5e"
+    "universe": "027facea3827d051",
+    "screens": "3a03cc1a42b9a151"
    }
   ],
   "Oregon#777": [
@@ -1001,9 +1006,9 @@
     "rec": "0c2a87bffacc8a7a",
     "poll": "356834378b2e4e70",
     "heis": "593ba7a5e634f848",
-    "history": "9701d6779a8352f7",
-    "universe": "af4a595162c3d31a",
-    "screens": "cc19c6622dc0b199"
+    "history": "a4be8c4d8c2912a8",
+    "universe": "4220aa714e835e38",
+    "screens": "7fbe116a08bf52a5"
    },
    {
     "year": 2027,
@@ -1013,9 +1018,9 @@
     "rec": "57bc4aab68b8bcfa",
     "poll": "c4ccd156a0420763",
     "heis": "109c2b416493e17c",
-    "history": "fc72b01a7b551015",
-    "universe": "bf5f26368b2ad2a2",
-    "screens": "3b8d33209904305e"
+    "history": "f31ca8a6b9ddc7de",
+    "universe": "ea19380225e49673",
+    "screens": "ff5acec2f21bce49"
    },
    {
     "year": 2028,
@@ -1025,9 +1030,9 @@
     "rec": "dc61468514fb5494",
     "poll": "529fd2c59361ab88",
     "heis": "7610ba4fedd64f88",
-    "history": "29f0f7c2568d8ac8",
-    "universe": "0b46f69e1f160e22",
-    "screens": "bd26aed7981bcc09"
+    "history": "97b4c7b4fda7a966",
+    "universe": "098ae14eeb57a91a",
+    "screens": "37010fb09ab72286"
    }
   ],
   "Kent State#31337": [
@@ -1040,8 +1045,8 @@
     "poll": "f320eb0cc214f111",
     "heis": "ce7c66fb77a43064",
     "history": "6a7698e5598a312b",
-    "universe": "81c5df039c2d6157",
-    "screens": "c77007ca4b9a8451"
+    "universe": "a7959b422e13ced2",
+    "screens": "c68768ef19bf95b9"
    },
    {
     "year": 2027,
@@ -1052,8 +1057,8 @@
     "poll": "91e5142bc17ebec9",
     "heis": "702e32603cd14584",
     "history": "6caaa1a106dea940",
-    "universe": "f0aca6fe810b13ff",
-    "screens": "0da158d006d52627"
+    "universe": "15d7b59a6bdc5388",
+    "screens": "366ae29b424e0a43"
    },
    {
     "year": 2028,
@@ -1064,8 +1069,8 @@
     "poll": "bc450ac2880847e6",
     "heis": "633cfb880a0e7862",
     "history": "596247a74f13e673",
-    "universe": "56f2f97accdf18ef",
-    "screens": "901e94a3f1f24633"
+    "universe": "4f299294f9d60a2c",
+    "screens": "c50fd4cac66f6542"
    }
   ],
   "schedules#60": [

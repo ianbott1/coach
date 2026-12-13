@@ -1,5 +1,5 @@
 {
- "fp": "e252fcba1770f478",
+ "fp": "d6dcc1c87fa49969",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -900,6 +900,11 @@
    "fp": "e252fcba1770f478",
    "from": "e49a30e7cc6b67e5",
    "note": "Round 151, 13 December, second half: the missed tackle moves OUT of the drive text (which is a parsed\nfield: 72_highlights.js:169 builds the touchdown clip from it with anchored regexes, so appending to it\nleft the clip with no scorer and a random length, which is the ten yards on Tanner Leone this morning)\nand rides in its own `miss` field on the script row, drawn by the play feed. Proved display only on the\nsame build: suppressed and on both give cfb fast 71d3d6ace20246ad, so the engine gate is gone.\nFlags replace country codes wherever a country has one: measured on the real rosters, soccer 4,608 of\n4,680 men, baseball 780 of 780, hockey 768 of 768, basketball 450 of 450, with only Northern Ireland\nkeeping its three letters because no flag emoji exists for it; verified in a browser at 390px by looking\nat the pixels, England's St George's Cross, Scotland's Saltire, the Welsh dragon, Portugal's own."
+  },
+  {
+   "fp": "d6dcc1c87fa49969",
+   "from": "e252fcba1770f478",
+   "note": "Round 151, 13 December: one missed tackle, one man. The play now carries the man who missed the tackle on it\n(d.pn's fifth element, a roster place in the defending club), stamped where the plays are built, and the pitch,\nthe play feed and the box score all read it instead of each drawing its own. Round 114's own rule still decides\nWHETHER; what is new is WHO, which it left as a fixed clip slot (4 on every run, 6 on every pass, both mapping\nto roster spot 7), so every missed tackle a club conceded all season fell on two linebackers: now 51 men in pro\nfootball and 52 in college over the measured run. The scoring play has one for the first time, since a touchdown\nis its own clip and the rule never reached it. Measured by test/fb-miss.js: stamp 160 of 160, the man real 160\nof 160, the box credits the record 110 of 110, the feed names the same man 20 of 20, and MISMATCH with no cases\non the published build. Only `universe` moves, which is the open oddity ARCHITECTURE.md records: uStart shares\nits player objects with the live universe, so a man gaining a season stat moves that hash. Every result field\n(games, post, champion, rec, poll, heis, history) is identical, so the seasons played exactly as they did."
   }
  ],
  "result": {
@@ -913,7 +918,7 @@
     "poll": "ba9e3899b85863f9",
     "heis": "062af502c87fd1fb",
     "history": "7b769b52de6004ae",
-    "universe": "7512a0313201035e",
+    "universe": "dab555c82859d109",
     "screens": "462b590b80ed8b96"
    },
    {
@@ -925,8 +930,8 @@
     "poll": "6164c87123a3d7ce",
     "heis": "4b68b067b32bd15a",
     "history": "80ccb7b86d3c4b4a",
-    "universe": "0d2a233a8b9dda4e",
-    "screens": "03a2647d92c37a7f"
+    "universe": "1f4e817a89f74815",
+    "screens": "763ab0d2467e639e"
    },
    {
     "year": 2028,
@@ -937,8 +942,8 @@
     "poll": "a3391837517f8930",
     "heis": "6a5f019e044c4718",
     "history": "a0a172434557d8e8",
-    "universe": "0c07da3743c697cc",
-    "screens": "3b46d90c1c3d5fb9"
+    "universe": "13650dfd79197659",
+    "screens": "194a71b3edc0f0b5"
    },
    {
     "year": 2029,
@@ -949,8 +954,8 @@
     "poll": "11085b523a2ae1e9",
     "heis": "dd112de471817cd5",
     "history": "f27eaa219a418768",
-    "universe": "4b25f21297903b6b",
-    "screens": "bd8957c9da56ab98"
+    "universe": "8afe3ebbb720ff58",
+    "screens": "d6876091eee6cf37"
    }
   ],
   "Tennessee#2024": [
@@ -963,7 +968,7 @@
     "poll": "dad329ec41ab0181",
     "heis": "eb6e2a04db4695d4",
     "history": "5236603b8f5e0d8c",
-    "universe": "62f5167440a83f08",
+    "universe": "cc1247046f3c670d",
     "screens": "6e29795330125696"
    },
    {
@@ -975,7 +980,7 @@
     "poll": "da03a09e2a6035f3",
     "heis": "6aa7e2299eb13625",
     "history": "331e4e370111ff70",
-    "universe": "7e08c865d482bb72",
+    "universe": "1cbc20cf93268a0e",
     "screens": "1f38c3fee2c21c2b"
    },
    {
@@ -987,7 +992,7 @@
     "poll": "b9b2e0d910c8ff99",
     "heis": "c218ba00c86ea5f1",
     "history": "518bb728ac5ffe27",
-    "universe": "d863ede678f46466",
+    "universe": "07f9e85f825f7d02",
     "screens": "2c4713f1319f20cd"
    },
    {
@@ -999,8 +1004,8 @@
     "poll": "d1377d4e275bd8f9",
     "heis": "1d5005da7072e345",
     "history": "a5cf6ccf472bad24",
-    "universe": "af46e19f41013a57",
-    "screens": "7e6889cbea1f7cb7"
+    "universe": "057e9a836a7ee101",
+    "screens": "7bbce7b0204c3e4e"
    }
   ],
   "Detroit#777": [
@@ -1013,7 +1018,7 @@
     "poll": "0886e270fd113fa0",
     "heis": "43018e792e496189",
     "history": "0cc950edb8df409e",
-    "universe": "1053b9616584a019",
+    "universe": "dee18a7929536b7c",
     "screens": "8b473fe6871648f0"
    },
    {
@@ -1025,7 +1030,7 @@
     "poll": "1067297855b61095",
     "heis": "ac563e6396ddf5c3",
     "history": "aa20995aa3f9ba3e",
-    "universe": "dda31df7ffc7ca07",
+    "universe": "31c70834964b3bf8",
     "screens": "eee5fc7ea7c0ab77"
    },
    {
@@ -1037,7 +1042,7 @@
     "poll": "f2a8a215ccc3ebbe",
     "heis": "6e7bdfc5fc499e48",
     "history": "4f0e60488f9c38bf",
-    "universe": "d142a8e99207db72",
+    "universe": "c2bcad027f3f0d51",
     "screens": "ad6d6611eba0655c"
    }
   ],
@@ -1051,8 +1056,8 @@
     "poll": "04056506ae8dd63d",
     "heis": "ba5b958c4e361e74",
     "history": "8b479cd457c51935",
-    "universe": "d888a8fcc0c7d382",
-    "screens": "bd81f11572a94f62"
+    "universe": "8508245433d34545",
+    "screens": "d9ae65316205ac85"
    },
    {
     "year": 2027,
@@ -1063,7 +1068,7 @@
     "poll": "d7f793cced96f327",
     "heis": "085fbd6232aa2eb9",
     "history": "2adcd5f7af2f44a6",
-    "universe": "ca3c8f192a9cb620",
+    "universe": "4ac0b5f374774bb6",
     "screens": "30dfc2eacea554ab"
    },
    {
@@ -1075,8 +1080,8 @@
     "poll": "e8c8b2adcbfb8e95",
     "heis": "fdf81192d9596fa9",
     "history": "dec511bba90b1698",
-    "universe": "f4137c87dc224a93",
-    "screens": "55da5386e9fe8078"
+    "universe": "3d7f7617f6d975b1",
+    "screens": "dfb8b17ced3ef3e9"
    }
   ],
   "schedules#60": [
