@@ -61,7 +61,17 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
-Nothing. (The seven fast goldens finished at 23:11: six MATCH, soccer MISMATCH in `screens`
+**Soccer's 22 targeted tests on builds 8 and 9** (its own 14 sc-*, plus boxscores, statsum,
+attrs, real, storage, live-stats, highlights, rewatch), 4 at a time inside the cap. Results
+append to /private/tmp/claude-501/s/085514742691/scratchpad/sct/results.txt, one line per
+test, ALLDONE last; per-test logs beside it as <test>.log.
+WHY it blocks the tier: no existing test had run on either build, and the eleven new rows
+carry `data-feat`, which CLAUDE.md records as the shape that makes a parser read a non-depth
+row as a depth row. At 23:36: 10 of 22 done, 9 MATCH and sc-engine NO-VERDICT (its log needs
+reading; it may simply print a different verdict word).
+Do not start a second copy.
+
+(The seven fast goldens finished at 23:11: six MATCH, soccer MISMATCH in `screens`
 alone -- the check named the field, "differs: Arsenal#1 season 1 screens" -- and soccer's was
 re-recorded, fcc57942606a7f21 to 0ef24922b5bc3b8d. The six MATCHes are the measurement that
 the core change is inert where a sport cannot name an eleven.)
