@@ -76,17 +76,23 @@ git checkout main && git merge --ff-only round149 && git push origin main
 - **Notes written**: round 150's ARCHITECTURE.md entry (the four builds, the gate, five
   faults of mine) and `docs/ROUND150-TESTERS.md`.
 - **Running**: nothing.
-- **Next action: WAITS ON IAN.** Round 150's gate is fully closed, 14 commits above
-  `round149`. He merges and he decides when the testers hear; he has said he is holding the
-  tester message, and round 149 is already live on main (`origin/main` = `a0fc916f`).
-  `git checkout main && git merge --ff-only round150 && git push origin main`
-  NOTE: round 150 has NOT had the release procedure's steps 5 to 8 (phone shots, copy to the
-  repo root, byte-compare, `_stampcheck`, `regressions`, `confirm-taps`). Those are a release,
-  and round 149's release is what sits at the root now. Do them when Ian says round 150 ships.
-- **Still open**: `known-failures.json` matches on test NAME, so a new failing check inside a
-  listed test would still print as known. Whether the scout's "against them in your games" is
-  the career's record or this season's. Soccer's empty bordered box under "NEEDS A DECISION"
-  on the phone.
+- **Round 150 RELEASE prepared, branch `round150-release`, commit `d9426ada`, 1 above main.**
+  Ian pushes; never me. `git checkout main && git merge --ff-only round150-release && git push origin main`
+  - Root byte-identical to the tested build in all seven, `version.json` too, all seven
+    stamps matching their page's own BUILD_ID, `_stampcheck` MATCH.
+  - `confirm-taps` MATCH 195. `regressions` MISMATCH 5 of 11321, the five FAIL lines
+    IDENTICAL line for line to round 149's run AND the 11 December pre-round-149 baseline.
+  - Phone: SHOTS 28 no MISSING, plus `tools/phone-round150.js`, new, because the standard 28
+    open FRESH careers at 0-0 and draw none of this round's rows. Targeted: baseball 4 rows
+    2 chase, hockey 4/2, football 2/1. Micah Villa leads at "1 FROM 50 CAREER HOME RUNS".
+- **Next action: WAITS ON IAN.** The push is his. He asked separately whether the URL must
+  carry his name (`ianbott1.github.io/coach`): it need not. Recommended a custom domain
+  (CNAME file plus DNS, about 15 minutes of my work once he buys one); the free route is a
+  GitHub org. His name is also hardcoded in links inside the seven pages and the landing
+  page, so that is two jobs. NOT started: he has not chosen.
+- **Still open**: `known-failures.json` matches on test NAME. Whether the scout's "against
+  them in your games" is the career's record or this season's. Soccer's empty bordered box
+  under "NEEDS A DECISION" on the phone.
 - **Not yet run for round 150**: goldens (both builds move `screens`), the tier, the
   engine-49 proof against the round 149 build.
 
