@@ -460,7 +460,11 @@ const HL_SPORT=(function(){
     const pw=T.pW!=null?Math.round(T.pW*100):null;
     const wbar=pw!=null?`<span class="posbar win"><span style="width:${pw}%;background:${K[0]}"></span><span style="width:${100-pw}%;background:${K[1]}"></span></span><span class="poswin">Last 15' ${pw}&ndash;${100-pw}</span>`:"";
     const pbar=ph!=null?`<span class="sct sctpos"><b>${ph}%</b><i>Possession<span class="posbar"><span style="width:${ph}%;background:${K[0]}"></span><span style="width:${100-ph}%;background:${K[1]}"></span></span>${wbar}</i><b>${100-ph}%</b></span>`:"";
-    return pbar+row("Shots",o[0].sh,o[1].sh)+row("On target",o[0].sot,o[1].sot)+row("Corners",o[0].corner,o[1].corner)+row("Fouls",o[0].foul,o[1].foul)+row("Offsides",o[0].off,o[1].off) }
+    /* round 151 (Ian, 13 Dec: "it's better to have them below than above for soccer stats. They should only be
+       shown once"). The possession bar stays here, where he asked for it in round 114. Shots, On target, Corners,
+       Fouls and Offsides move down to the team stats panel, which showed Saves alone until now. Shown ONCE, as he
+       has now said twice, so they are removed here rather than repeated. */
+    return pbar }
   function spText(P,mv,k){ const X=P.XI[mv.side], Xo=P.XI[1-mv.side], t=mv.T[k], a=spWho(X,t.s), nx=mv.T[k+1], b=nx?spWho(X,nx.s):"";
     if(k===mv.T.length-1){ const by=mv.m.by!=null?spWho(Xo,mv.m.by):"";
       if(mv.end==="clip")return "";
@@ -794,10 +798,11 @@ const HL_SPORT=(function(){
     (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>one(d,9));
     const P=L.pb; if(P&&P.d&&!L.done)one(P.d,hlEvCurF(P.d));
     // round 121 (Ian: team stats; goalies' saves): each side's goals and shots from the same clips, and its goalie's saves
+    let TLY=null; try{ if(typeof spTally==="function")TLY=spTally(L) }catch(e){ TLY=null }   /* round 151: the strip's own numbers, for the panel */
     const TT={}, tms=[L.g.home,L.g.away], tot=tm=>{ const R=Object.values(rows).filter(r=>r.tm===tm); return {g:R.reduce((t,r)=>t+r.g,0),s:R.reduce((t,r)=>t+r.s,0)} };
     tms.forEach((tm,i)=>{ const me=tot(tm), op=tot(tms[1-i]), sv=V44?SV[tms[1-i]]||0:Math.max(0,op.s-op.g), R=(SEA.roster&&SEA.roster[tm])||[], gi=POS.findIndex(P=>/^(G|GK)$/.test(P.p)),
         ON=V44&&typeof scOnAt==="function"?scOnAt(L.drives,i?"away":"home",null):null, kj=ON&&Array.isArray(ON[0])&&ON[0].length?ON[0][0]:gi, gk=kj>=0&&R[kj]?sur(R[kj].n):null;
-      TT[tm]=[["Saves",sv]];   /* round 136 (Ian: shots and on target shown once): the strip above shows the shots and the score bug the goals, so the panel's team line is the saves */ if(gk)rows[tm+"|GK|"+gk]={tm,nm:gk,g:0,s:0,gk:1,sv,ga:op.g} });
+      TT[tm]=(TLY&&TLY.o&&TLY.o[i])?[["Shots",TLY.o[i].sh],["On target",TLY.o[i].sot],["Corners",TLY.o[i].corner],["Fouls",TLY.o[i].foul],["Offsides",TLY.o[i].off],["Saves",sv]]:[["Saves",sv]];   /* round 136 (Ian: shots and on target shown once): the strip above shows the shots and the score bug the goals, so the panel's team line is the saves */ if(gk)rows[tm+"|GK|"+gk]={tm,nm:gk,g:0,s:0,gk:1,sv,ga:op.g} });
     const T=lsOut(rows,(a,b)=>(a.gk||0)-(b.gk||0)||b.g-a.g||b.s-a.s,r=>r.gk?`${r.sv} saves, ${r.ga} against`:`${r.g?(r.g>1?r.g+" goals, ":"goal, "):""}${r.s} shot${r.s>1?"s":""}`); T.__team=TT; return T }
   return {liveStats, spText, reveal:0.85, ambient:true, aspect:0.62, clips, pitch, idle, frame, headClock, evPB, amb:(x,W,H,d,f)=>d&&f!=null&&d.seg!=null&&!d.ot?spDraw(x,W,H,d,f):ambient(x,W,H), playback:(L,d)=>hlEvPlayback(L,d), spPlan, spCounts, spShape, spCtxSet:c=>{ spCtx=c }, spDrawPos:()=>spDraw.pos||null, frameDbg:()=>frame.dbg||null, spDrawDbg:()=>spDraw.dbg, spXI, spTally, spTallyHTML};
 })();

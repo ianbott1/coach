@@ -57,19 +57,19 @@ function objStatus(o,my){
       return {s:"on",t:`${w} of ${o.need} won, ${o.n-m.length} to play`} }
     if(m.some(g=>g.winner===my))return {s:"met",t:"Done"};
     const left=myLeagueGames(my).filter(g=>(g.home===o.opp||g.away===o.opp)&&g.week>=SEA.step).length;
-    return left&&!done?{s:"on",t:`${left} meeting${left===1?"":"s"} to come`}:{s:"miss",t:"Missed"} }
+    return left&&!done?{s:"on",t:`${left} meeting${left===1?"":"s"} to come`}:{s:"miss",t:"Target missed"} }
   if(o.k==="cup"){ const C=SEA.cup; if(!C)return {s:"on",t:""};
     if(C.draws[o.round]&&C.draws[o.round].some(p=>p.indexOf(my)>=0))return {s:"met",t:"Done"};
     if(C.out[my]!==undefined&&C.out[my]<o.round)return {s:"miss",t:"Knocked out"};
     return {s:"on",t:"Still in it"} }
   if(o.k==="above"){ const pos=t=>LEAGUE.position?LEAGUE.position(t):standRank(t);
     const a=pos(my), b=pos(o.opp);
-    if(done)return a<b?{s:"met",t:"Done"}:{s:"miss",t:"Missed"};
+    if(done)return a<b?{s:"met",t:"Done"}:{s:"miss",t:"Target missed"};
     // level on record (0-0 in week one sorts one of you first): say level, not behind (Grokbot)
     const rw=t=>SEA.rec&&SEA.rec[t]?SEA.rec[t][0]-SEA.rec[t][1]:0, lvl=rw(my)===rw(o.opp)&&!LEAGUE.position;
     return {s:"on",t:lvl?"Level with them now":a<b?"Ahead of them now":"Behind them now"} }
   if(o.k==="top"){ const pos=LEAGUE.position?LEAGUE.position(my):standRank(my);
-    if(done)return pos===1?{s:"met",t:"Done"}:{s:"miss",t:"Missed"};
+    if(done)return pos===1?{s:"met",t:"Done"}:{s:"miss",t:"Target missed"};
     return {s:"on",t:pos===1?"Top now":"Not top now"} }
   if(o.k==="streak"){ let best=0,cur=0; played.slice().sort((a,b)=>(a.week||0)-(b.week||0)).forEach(g=>{ if(g.winner===my){cur++;best=Math.max(best,cur)} else cur=0 });
     // played is in week order already: SEA.weeks

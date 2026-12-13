@@ -40,6 +40,30 @@ function fbClock(q,idx,total){ if(q>=5)return ""; const left=3600*(total-idx)/to
 function fbScriptSeed(g){ return ENGINE_V>=7?strHash([g.home,g.away,(typeof SEA!=="undefined"&&SEA&&SEA.year)||0].join("|")):watchSeed(g) }
 /* the man who played slot i on drive d (d.by names him: an injured starter's backup), for the leans */
 function pOf(R,d,i,def){ if(!R)return null; const n=d.by&&d.by[(def?"d":"")+i]; return n?(R.find(p=>p&&p.n===n)||R[i]):R[i] }
+/* round 151 (Ian, 13 Dec: "There is 'Missed' for missed tackle" and "it should ideally say Missed tackle!").
+   Football had no missed tackle anywhere. The only "Missed" in any of the seven built pages is the season objective
+   chip (96_goals.js, now "Target missed"), and MISS in football is a missed FIELD GOAL, drawn as "NO GOOD". Meanwhile
+   the attributes for breaking a tackle already existed and nothing in the run of play used them: Juke move, Spin move,
+   Stiff arm, Elusiveness, Balance, whose own words are "makes men miss in space" and "spins out of tackles". So a run
+   to the end zone can now break one, and the man who missed it is NAMED.
+   On its OWN rng stream (fb-mt), seeded from the game, the year and the drive, so not one existing draw moves and
+   every line before it stays byte for byte what it was. Narration only, no result and no stat change, so it is
+   ungated and an old career sees it on runs it already had. */
+function fbMissedTackle(g,d,di,carrier,dn){
+  try{
+    if(typeof RNG!=="function"||typeof strHash!=="function")return "";
+    const yr=(typeof SEA!=="undefined"&&SEA&&SEA.year)||0;
+    const r=new RNG(strHash("fb-mt|"+g.home+"|"+g.away+"|"+yr+"|"+di));
+    /* his own elusiveness sets how often, inside a band: a back who breaks them does it about twice as often as one who does not */
+    const lean=(typeof fbLean==="function"&&carrier)?fbLean(carrier,["elu","jkm","spn","stf","bal"]):1;
+    if(!(r.r()<Math.max(0.22,Math.min(0.58,0.38*lean))))return "";   /* measured: the first band gave 11% of scoring runs, which reads as never */
+    /* who missed him: the men in front of the runner, the linebacker most often */
+    const I=[7,8,9], W=[0.5,0.28,0.22]; let u=r.r(), j=I[0];
+    for(let x=0;x<I.length;x++){ if(u<W[x]){ j=I[x]; break } u-=W[x] }
+    const who=typeof dn==="function"?dn(j):null;
+    if(!who||who==="the defense")return "";
+    return ", "+who+" missed the tackle";
+  }catch(e){ return "" } }
 function driveScript(g,drives,rosters){
   const rng=new RNG(fbScriptSeed(g));
   const RH=rosters?rosters[0]:SEA.roster[g.home], RA=rosters?rosters[1]:SEA.roster[g.away];
@@ -83,8 +107,8 @@ function driveScript(g,drives,rosters){
         else { const I=[2,3,BK(2),BK(3)], W=(v26?[0.31,0.24,0.24,0.21]:[0.42,0.26,0.18,0.14]).map((w,j)=>w*fbLean(pl(I[j]),fbK(["hnd","spd"],["sep","rte","hnd"]))*(v26&&I[j]>=POS.length&&d.by&&!d.by[I[j]]?0:1)), T=W.reduce((a,b)=>a+b,0); let x=u*T, j=0; while(j<3&&x>=W[j]){ x-=W[j]; j++ } ri=I[j] }
         who={k:"pass",i:ri,y:y}; text=`${nm(0)} ${y}-yd TD pass to ${nm(ri)}` }   // round 74: the backups catch some (a tight end, the slot): one receiver caught 30 in a season
       else if(rng.r()<0.8){ const ri=v26&&d.by&&d.by[BK(1)]&&(((d.n||0)*0.7548776662+(di%7)*0.5698402910)%1)<0.3?BK(1):1;   // engine 26: the second back gets some (no draw)
-        who={k:"run",i:ri,y:y}; text=`${nm(ri)} ${y}-yd TD run` }
-      else { const yq=Math.round(rng.range(1,12)), yy=v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yq,100-d.start)):yq; who=v26?{k:"run",i:0,y:yy}:{k:"run",i:0}; text=`${nm(0)} ${yy}-yd TD run` }
+        who={k:"run",i:ri,y:y}; text=`${nm(ri)} ${y}-yd TD run`+fbMissedTackle(g,d,di,pl(ri),dn) }
+      else { const yq=Math.round(rng.range(1,12)), yy=v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yq,100-d.start)):yq; who=v26?{k:"run",i:0,y:yy}:{k:"run",i:0}; text=`${nm(0)} ${yy}-yd TD run`+fbMissedTackle(g,d,di,pl(0),dn) }
     } else if(d.kind==="FG"){ const r=Math.round(rng.range(19,52)); text=`${kickerName(d.home?g.home:g.away)} ${d.stall?fgDistance(d.stall):r}-yd field goal`; }   // the kick's own length (it was made up: 72 on one screen, 63 on another)
     else if(d.kind==="INT"){ let di=typeof ENGINE_V!=="undefined"&&ENGINE_V<4?8:FB_PICKER[(d.n||0)%FB_PICKER.length];
       if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=14){ const I=v26?[8,9,18,19,7]:[8,9,18,19], W=(v26?[2.2,2.0,1.4,0.9,1.1]:[2,3,2,1]).map((w,j)=>w*fbLean(pOf(def,d,I[j],true),fbK("cov",["bsk","cov","zcv"]))*(v26&&I[j]>=POS.length&&d.by&&!d.by["d"+I[j]]?0:1)), T=W.reduce((a,b)=>a+b,0); let x=(((d.n||0)*0.6180339887)%1)*T, j=0; while(j<I.length-1&&x>=W[j]){ x-=W[j]; j++ } di=I[j] }   // round 91: Coverage, by the drive's number (no draw)
