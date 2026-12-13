@@ -250,6 +250,56 @@ function dnRowHTML(p,t,label,canPick){
     ${!x.wk&&wk.length<dnWorkouts()?`<button class="skip small" data-dnwork="${p.pid}">Work out</button>`:""}
     ${canPick?`<button class="skip small dnpick" data-dnpick="${p.pid}" data-dnname="${esc(p.n||"")}">Draft</button>`:""}</div>`;
 }
+/* Round 151 build 1, engine 51: THE ROOM REACTS.
+   Tier 2, from the testers: hockey's draft is "a list with a timer", and across the games
+   "outcomes resolve the instant you click, so there is no signing-day suspense anywhere".
+   MEASURED, not read, and it corrected me twice. The room exists in four games, hockey
+   included, and a staged reveal exists too, but this file's own comment says what it is:
+   the delay is CSS and nothing waits on it, so six names land in the DOM at once and fade
+   in over 1.8 seconds. Nothing is withheld and nothing reacts. A phone shot found the
+   second half of it: the offseason page draws training focus first, so draft night opens
+   on a wall of training chips with "You're on the clock" below the fold.
+   What a list cannot tell you is what the picks MEAN for you, and every fact needed is
+   already here: your board (P.board, in your order), your scouts' read of each man
+   (dnRead), and the picks themselves. So the room now says it.
+   Presentation only: these lines describe picks ALREADY made. The draft computes in
+   batches up to your pick and stops (measured: 6 of a 32-long order in pro football, 5 in
+   hockey), so no result field moves and letting your staff pick gives the identical class. */
+function dnRoomV51(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=51 }
+/* the run: three of a position in the last few picks is a run, and it is what a room notices */
+function dnRun(since){
+  try{ if(since.length<3)return null;
+    const tail=since.slice(-5), c={};
+    tail.forEach(d=>{ c[d.p]=(c[d.p]||0)+1 });
+    let best=null; Object.keys(c).forEach(k=>{ if(!best||c[k]>c[best])best=k });
+    return best&&c[best]>=3?{pos:best,n:c[best],of:tail.length}:null }catch(e){ return null } }
+/* the men off YOUR board, in your own order, taken since you last picked */
+function dnRaided(since,board){
+  try{ if(!board||!board.length)return [];
+    return since.map(d=>({d:d,at:board.indexOf(d.pid)})).filter(x=>x.at>=0).sort((a,b)=>a.at-b.at) }catch(e){ return [] } }
+function dnRoomLines(D,t,since,boardList){
+  try{ if(!dnRoomV51()||!since||!since.length)return "";
+    const out=[];
+    const raid=dnRaided(since,boardList||[]);
+    if(raid.length){ const top=raid[0], d=top.d;
+      out.push(top.at===0
+        ? `<b>${esc(d.n)}</b> was top of your board. ${esc(d.team)} took him at #${d.overall}.`
+        : `<b>${esc(d.n)}</b> was ${nth(top.at+1)} on your board, gone at #${d.overall}.`);
+      /* nOf takes the plural as its THIRD argument, or it appends an s: this read
+         "2 mans off your board", which reading the rendered line caught and a count never
+         would have. */
+      if(raid.length>1)out.push(`${nOf(raid.length,"man","men")} off your board are gone since your last pick.`); }
+    const run=dnRun(since);
+    if(run)out.push(`${cap(nOf(run.n,posWord(run.pos)))} in the last ${run.of} picks. It is a run.`);
+    if(!out.length){
+      /* nothing of yours touched: say what the room is doing anyway, from the picks */
+      const last=since[since.length-1];
+      if(last)out.push(`${esc(last.team)} take <b>${esc(last.n)}</b> at #${last.overall}.`); }
+    return `<div class="dnroom">`+out.slice(0,2).map(x=>`<div class="dnsay">${x}</div>`).join("")+`</div>` }
+  catch(e){ return "" } }
+function nth(n){ const s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]) }
+function cap(x){ return String(x||"").charAt(0).toUpperCase()+String(x||"").slice(1) }
+function posWord(p){ return String(p||"player") }
 function draftNightHTML(){
   const t=dnTeam(), D=dnState(), P=S.off.picks, mine=D.picks.filter(d=>d.team===t), wk=P.workouts||[];
   const last=mine.length?mine[mine.length-1].overall:0;
@@ -265,7 +315,9 @@ function draftNightHTML(){
   if(since.length){ const SHOW=6, old=since.slice(0,-SHOW), now=since.slice(-SHOW), step=Math.min(220,1800/now.length);
     tk=`<div class="grouphead">${last?"Since your last pick":"The picks before yours"}</div>`
       +(old.length?`<details class="dnfold"><summary>${nOf(old.length,"earlier pick")}</summary>${old.map(d=>tick(d,0,null)).join("")}</details>`:"")
-      +now.map((d,i)=>tick(d,i,step)).join("")+`<div class="note">Beside each name: your scouts' read of him now, then his ceiling.</div>` }
+      +now.map((d,i)=>tick(d,i,step)).join("")
+      +dnRoomLines(D,t,since,P.board||[])
+      +`<div class="note">Beside each name: your scouts' read of him now, then his ceiling.</div>` }
   if(D.stop){
     const s=D.stop, avail=D.prospects.filter(p=>!p.taken).map(p=>{ const x=dnRead(p.pid,t); return Object.assign({},p,{v:dnVal(x),sr:x.sr,spot:x.spot}) }).sort((a,b)=>b.v-a.v);
     const ahead=s.next?s.next-s.overall-1:0, gone=dnMock(avail,ahead,(U.seed||0)*2246822519^SEA.year*31337^s.overall,dnTeamsBetween(D.order,s.overall,s.next||s.overall));

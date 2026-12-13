@@ -6398,6 +6398,53 @@ seasons, 2 pro and 4 college careers): see CHANGELOG-review/integrity.md.
 - Soccer: the Premier League is a little too predictable (rank corr ~0.9).
 - Pro hockey: year-to-year correlation of records 0.40 (NHL ~0.5).
 
+## Round 151: the room reacts (branch `round151`, engine 51)
+
+Tier 2 of the 11 December triage. Engine 50 is published, so new behaviour gates on
+`ENGINE_V>=51` (`dnRoomV51()`) and the old-career proof becomes `ENGINE_NOW=50`.
+
+**Build 1: draft night says what the picks mean (`src/core/91_draftnight.js`).**
+The room now interleaves up to two lines with the ticker, built from facts that already
+existed: your board in your own order (`P.board`), your scouts' read (`dnRead`), and the
+picks. Three kinds, measured on real careers:
+  "Kobe Gross was top of your board. Arizona took him at #2."
+  "2 men off your board are gone since your last pick."
+  a run, when three of the last five picks share a position
+  and, when nothing of yours is touched, who just went.
+Presentation only: the draft computes in batches up to your pick and stops (measured: 6 of
+a 32-long order in pro football, 5 in hockey), so every line describes a pick already made,
+no result field moves, and letting your staff pick gives the identical class.
+
+**Four things I got wrong this round, each corrected by a measurement, not by reading.**
+1. "Hockey has no draft room." It has one. A truncated `head -12` hid `nhl` from the grep.
+   Four games reach `draftNightHTML`: nfl, nba, mlb, nhl. cfb, ncaab and epl do not.
+2. "Outcomes resolve the instant you click, so staging is the build." A staged reveal was
+   already there. This file's own comment says what it is: the delay is CSS and nothing
+   waits on it, so six names land in the DOM at once and fade in over 1.8s. That is why it
+   reads as "a list with a timer": nothing is withheld and nothing reacts. Hence the build
+   above is reaction, not staging.
+3. "Draft night opens buried under training focus." FALSE, and I told Ian before checking.
+   A phone shot showed training focus above the room, but the probe had never set
+   `view='off'`, so it rendered the TEAM page: `view=team` in the dump. The trap is already
+   in CLAUDE.md, that three pages outrank `view` in the render chain. Measured properly,
+   `offseasonScreen()` returns `draftNightHTML()` alone, "Draft night" at character 26 and
+   no training focus in it at all. The room is not buried.
+4. The first room probe reported only the fallback line, which read as a dead feature. The
+   probe had built the board from men still AVAILABLE, so nothing on it could have been
+   raided. Built with drafted men on it, both lines fire in both sports.
+Reading the rendered line also caught "2 mans off your board", since `nOf` takes the plural
+as its third argument. A count would have passed it.
+
+**Also corrected: tier 1 is not finished.** I told Ian on 12 December that it had nothing
+left unbuilt. Thread 4 asks for the elimination-night room AND senior night AND the
+veteran's last game AND the choice recorded on the season card and Dynasty page. Round 150
+build 2 delivered the first. Measured: senior night and the veteran's last game appear
+nowhere in the source, and `95_card.js` has zero talk mentions, so the choice is applied and
+then invisible. The triage item now reads PARTLY MET and names each piece.
+
+**Open:** no test yet for the room (`test/draftroom.js`), no engine-50 proof run, no tier.
+cfb, ncaab and epl still have no room at all, which is tier 2's second half.
+
 ## Round 150: the game says what it knew (branch `round150`, engine 50)
 
 Four builds, each on `ENGINE_V>=50`, each with a counted test that FAILS on engine 49. The
