@@ -22,7 +22,7 @@ const say=(...a)=>console.log(...a);
 for(const [file,team,lg] of CASES){
   let A;
   try{ A=load({file:path.resolve(DIST,file),
-    expose:['S','SEA','U','newDynasty','doAdvance','live','liveTick','answerLive','dnOn','dnState','draftNightHTML','ENGINE_V','LEAGUE']}) }
+    expose:['S','SEA','U','newDynasty','doAdvance','live','liveTick','answerLive','dnOn','dnState','dnTeam','dnRoomLines','draftNightHTML','ENGINE_V','LEAGUE']}) }
   catch(e){ bad.push(`${lg}: load failed ${e.message}`); continue }
   A.newDynasty(team,5,'T');
   let n=0;
@@ -54,17 +54,25 @@ for(const [file,team,lg] of CASES){
   const fb=lines.find(x=>/#\d+/.test(x));
   if(fb)G.fallback++; else bad.push(`${lg}: with no board the room said nothing; lines: ${JSON.stringify(lines)}`);
 
-  /* case 3: a run, CONSTRUCTED. Three of the last five picks made one position. */
+  /* case 3: a run, CONSTRUCTED, fed straight to the renderer.
+     The obvious version of this mutated dnState().picks and rendered the page, and it
+     reported 0 in all four sports on a build where the run works. MEASURED why: dnState()
+     builds a NEW object on every call (dnState()!==dnState()), so draftNightHTML re-reads
+     its own copy and no mutation of a throwaway can reach it. So hand the renderer the
+     picks directly, which exercises the same code the page runs. */
   const picks=D.picks||[];
-  if(picks.length>=3){
-    const keep=picks.slice(-5).map(d=>d.p);
-    picks.slice(-3).forEach(d=>{ d.p=picks[picks.length-1].p });
-    h=A.draftNightHTML();
-    lines=(h.match(/<div class="dnsay">([\s\S]*?)<\/div>/g)||[]).map(x=>x.replace(/<[^>]*>/g,'').trim());
-    const run=lines.find(x=>/It is a run/.test(x));
-    if(run)G.run++; else bad.push(`${lg}: three of the last picks shared a position and no run was called; lines: ${JSON.stringify(lines)}`);
-    picks.slice(-5).forEach((d,i)=>{ d.p=keep[i] });
-  }
+  if(typeof A.dnRoomLines!=='function'){ bad.push(`${lg}: no dnRoomLines on this build`) }
+  else if(picks.length>=3){
+    /* baseball has only 4 picks before yours, so a flat >=5 could not construct the case
+       there and the group failed on a build where the run works. Take what the sport has
+       (dnRun reads a tail of five) and force its last three to one position. */
+    const n=Math.min(5,picks.length);
+    const fake=picks.slice(0,n).map((d,i)=>Object.assign({},d,{p:i>=n-3?picks[0].p:d.p}));
+    let rh=''; try{ rh=A.dnRoomLines(D,A.dnTeam?A.dnTeam():null,fake,[]) }catch(e){ bad.push(`${lg}: dnRoomLines threw ${e.message}`) }
+    const rl=(rh.match(/<div class="dnsay">([\s\S]*?)<\/div>/g)||[]).map(x=>x.replace(/<[^>]*>/g,'').trim());
+    const run=rl.find(x=>/It is a run/.test(x));
+    if(run)G.run++; else bad.push(`${lg}: three of five picks shared a position and no run was called; lines: ${JSON.stringify(rl)}`);
+  } else bad.push(`${lg}: only ${picks.length} picks before yours, fewer than the three a run needs`);
   say(`  ${lg}: engine ${A.ENGINE_V}, ${taken.length} picks before yours, room checked`);
 }
 say(`  groups: raid ${G.raid}, count ${G.count}, plural ${G.plural}, fallback ${G.fallback}, run ${G.run}`);
