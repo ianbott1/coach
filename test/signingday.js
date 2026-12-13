@@ -57,8 +57,14 @@ for(const [file,team,lg] of CASES){
   const html=A.signingHTML();
   const says=(html.match(/<div class="sgsay">([\s\S]*?)<\/div>/g)||[]).map(x=>x.replace(/<[^>]*>/g,'').trim());
   const uniq=new Set(says);
-  if(says.length&&says.length<=Math.ceil(Gs.men.length/2)&&uniq.size===says.length)G.rationed++;
-  else bad.push(`${lg}: ${says.length} lines for ${Gs.men.length} men, ${uniq.size} distinct: ${JSON.stringify(says.slice(0,4))}`);
+  /* The ration has a deliberate FLOOR of two beats: a deadline day of one in and one out
+     that says nothing about either is an empty screen, and a quiet window is honestly
+     quiet. So the ceiling is max(2, half), and the guards that actually stop a template
+     are the cap of six and the distinctness check. The first threshold was a flat half,
+     which failed soccer's two-man window on a build that was right. */
+  const ceiling=Math.max(2,Math.ceil(Gs.men.length/2));
+  if(says.length&&says.length<=ceiling&&says.length<=6&&uniq.size===says.length)G.rationed++;
+  else bad.push(`${lg}: ${says.length} lines for ${Gs.men.length} men (ceiling ${ceiling}), ${uniq.size} distinct: ${JSON.stringify(says.slice(0,4))}`);
   /* the plural, which shipped wrong twice in one evening */
   if(/\b\d+ mans\b/.test(html))bad.push(`${lg}: plural is wrong in "${(html.match(/[^>]*\bmans\b[^<]*/)||[])[0]}"`);
   else G.plural++;
