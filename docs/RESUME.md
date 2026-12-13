@@ -93,9 +93,32 @@ d6dcc1c87fa49969. Only `universe` moved, which is ARCHITECTURE.md's open oddity 
 objects with the live universe, so a man gaining a season stat moves that hash); every result field is
 identical, so the seasons played exactly as they did.
 
+## Done, 13 December (fourth piece: football's starting elevens, tier 0.1)
+
+Ian, pro: "I only count 10 total players starting but shouldn't it be 11 starters on offense and 11 on
+defense?" College: "Only six players are making tackles in a game which seems wrong."
+
+Both counts were one expression: rosterOf's starters group was `R.slice(0,POS.length)`, the first man of each
+position TYPE. Soccer's six was the same line and shipped in build 8; this is the other half, through the same
+sportXISlots contract. Measured first on a live pro game: the record names SEVEN distinct men on offence and
+spreads missed tackles over three to four defenders, because FB44_DF maps only six clip slots to real roster
+spots. That is his six tacklers.
+
+Now: Starters, 20 men, 9 on offence and a TRUE ELEVEN on defence (2 EDGE, 2 DT, 3 LB, 2 CB, 2 S), 20 distinct
+men with 0 repeated slots in both games, read through fbFit, which is what the game uses to pick who plays.
+The offence stops at NINE and says nine rather than padding it: POS carries no TE and one line label where a
+line needs five men. Display only, proved field by field against the previous goldens: `screens` moved and
+nothing else, over 1 and 14 seasons in all four files. Goldens: cfb fast 85fac9fad086a31b full
+002fa58db0f1b69d, nfl fast 62cd2ebd115f3382 full 690bbc38a9ccbd07.
+
 ## Next action
 
-1. DONE, 15:42, eight targeted football tests, about 25 minutes against a tier's two hours:
+1. NEXT BUILD, and it is the ambitious one: football's offence cannot reach eleven from the roster it has.
+   POS has no TE at all and ONE line label (OT, four deep) where a line needs five men. That is a roster-shape
+   change on a new engine (52), with every position reader handling both shapes because a career adopts an
+   engine only at its summer, and the ten weights resummed to 1.00. Consult the advisor before committing to
+   an approach: CLAUDE.md requires it for engine work.
+2. DONE, 15:42, eight targeted football tests, about 25 minutes against a tier's two hours:
      fb-ledger PASS | real PASS | statsum PASS | attrs-fb PASS | live-stats PASS | highlights PASS
      boxscores FAIL and fb-full FAIL, both KNOWN: boxscores on a basketball three-point band (3.2 against
      3.7-4.5, nothing to do with football), and fb-full on Clemson, which the PUBLISHED build fails on the

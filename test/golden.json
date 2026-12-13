@@ -1,5 +1,5 @@
 {
- "fp": "e96bb2ab02d4147b",
+ "fp": "002fa58db0f1b69d",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -894,6 +894,11 @@
    "fp": "e96bb2ab02d4147b",
    "from": "7c78fb8e1669eafd",
    "note": "Round 151, 13 December: one missed tackle, one man. The play now carries the man who missed the tackle on it\n(d.pn's fifth element, a roster place in the defending club), stamped where the plays are built, and the pitch,\nthe play feed and the box score all read it instead of each drawing its own. Round 114's own rule still decides\nWHETHER; what is new is WHO, which it left as a fixed clip slot (4 on every run, 6 on every pass, both mapping\nto roster spot 7), so every missed tackle a club conceded all season fell on two linebackers: now 51 men in pro\nfootball and 52 in college over the measured run. The scoring play has one for the first time, since a touchdown\nis its own clip and the rule never reached it. Measured by test/fb-miss.js: stamp 160 of 160, the man real 160\nof 160, the box credits the record 110 of 110, the feed names the same man 20 of 20, and MISMATCH with no cases\non the published build. Only `universe` moves, which is the open oddity ARCHITECTURE.md records: uStart shares\nits player objects with the live universe, so a man gaining a season stat moves that hash. Every result field\n(games, post, champion, rec, poll, heis, history) is identical, so the seasons played exactly as they did."
+  },
+  {
+   "fp": "002fa58db0f1b69d",
+   "from": "e96bb2ab02d4147b",
+   "note": "Round 151, 13 December: football's roster screen shows the starting elevens. rosterOf's starters group was\nR.slice(0,POS.length), one man per position type, which is the ten Ian counted (and soccer's six, fixed in\nbuild 8 through the same sportXISlots contract). Football now lists 20 men, 9 on offence and a true eleven on\ndefence (2 EDGE, 2 DT, 3 LB, 2 CB, 2 S), read through fbFit, which is what the game uses to pick who plays.\nDisplay only: no weight moves and nothing is gated. The offence stops at nine because POS carries no TE and\none line label where a line needs five men; those two are a roster-shape change for a later engine."
   }
  ],
  "result": {
@@ -908,7 +913,7 @@
     "heis": "730b5a62dc96c65a",
     "history": "1d9d8b9de7dec326",
     "universe": "eb84c697b844658f",
-    "screens": "1389ac2fe9806e55"
+    "screens": "3287c71ac9ec2f55"
    },
    {
     "year": 2027,
@@ -920,7 +925,7 @@
     "heis": "86a1b9b1dade0a0d",
     "history": "f64ded78f28bfc6d",
     "universe": "c826cb2564213c57",
-    "screens": "76360548aad7f7da"
+    "screens": "11706dd14e2a03c4"
    },
    {
     "year": 2028,
@@ -932,7 +937,7 @@
     "heis": "9af797e7428dfa17",
     "history": "1e841c5c2ab9c3c8",
     "universe": "e0478f355920c6e3",
-    "screens": "9b77757d3659e119"
+    "screens": "1a80408bb1bb8241"
    },
    {
     "year": 2029,
@@ -944,7 +949,7 @@
     "heis": "b579937bf3c5c54e",
     "history": "5f2a8a6ac8e7ac34",
     "universe": "56575be337eb5722",
-    "screens": "d290aba1abe035de"
+    "screens": "cf86385a27213d59"
    }
   ],
   "Rice#2024": [
@@ -958,7 +963,7 @@
     "heis": "ade06936a6996af7",
     "history": "752206cb3a3e4fef",
     "universe": "a2925d2f1330472d",
-    "screens": "4832e655ca0b1c00"
+    "screens": "fae27e92f9ff8bcd"
    },
    {
     "year": 2027,
@@ -970,7 +975,7 @@
     "heis": "60c9c68a78aff79f",
     "history": "850d674d0e85cd58",
     "universe": "ef186568784f6dd6",
-    "screens": "baa8dd9e14b9a74e"
+    "screens": "a33c06dab0c5b533"
    },
    {
     "year": 2028,
@@ -982,7 +987,7 @@
     "heis": "d2d42e4d4712bf8a",
     "history": "542a7b55acdb93aa",
     "universe": "a1a6a68831ebbb6d",
-    "screens": "f1a0fbeaeb9e94aa"
+    "screens": "35a2b001bfdbf361"
    },
    {
     "year": 2029,
@@ -994,7 +999,7 @@
     "heis": "6bdf0cef1bbab352",
     "history": "7e0f1f6e349e8086",
     "universe": "027facea3827d051",
-    "screens": "3a03cc1a42b9a151"
+    "screens": "c03bfce8953b0f01"
    }
   ],
   "Oregon#777": [
@@ -1008,7 +1013,7 @@
     "heis": "593ba7a5e634f848",
     "history": "a4be8c4d8c2912a8",
     "universe": "4220aa714e835e38",
-    "screens": "7fbe116a08bf52a5"
+    "screens": "95cdd79c5414cd96"
    },
    {
     "year": 2027,
@@ -1020,7 +1025,7 @@
     "heis": "109c2b416493e17c",
     "history": "f31ca8a6b9ddc7de",
     "universe": "ea19380225e49673",
-    "screens": "ff5acec2f21bce49"
+    "screens": "186165499d70f5e5"
    },
    {
     "year": 2028,
@@ -1032,7 +1037,7 @@
     "heis": "7610ba4fedd64f88",
     "history": "97b4c7b4fda7a966",
     "universe": "098ae14eeb57a91a",
-    "screens": "37010fb09ab72286"
+    "screens": "2a9f322310d9c390"
    }
   ],
   "Kent State#31337": [
@@ -1046,7 +1051,7 @@
     "heis": "ce7c66fb77a43064",
     "history": "6a7698e5598a312b",
     "universe": "a7959b422e13ced2",
-    "screens": "c68768ef19bf95b9"
+    "screens": "a21b9b07728fc904"
    },
    {
     "year": 2027,
@@ -1058,7 +1063,7 @@
     "heis": "702e32603cd14584",
     "history": "6caaa1a106dea940",
     "universe": "15d7b59a6bdc5388",
-    "screens": "366ae29b424e0a43"
+    "screens": "6935e8a02c40949d"
    },
    {
     "year": 2028,
@@ -1070,7 +1075,7 @@
     "heis": "633cfb880a0e7862",
     "history": "596247a74f13e673",
     "universe": "4f299294f9d60a2c",
-    "screens": "c50fd4cac66f6542"
+    "screens": "9a9fd1feedcfe524"
    }
   ],
   "schedules#60": [

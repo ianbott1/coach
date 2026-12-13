@@ -1,5 +1,5 @@
 {
- "fp": "d6dcc1c87fa49969",
+ "fp": "690bbc38a9ccbd07",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -905,6 +905,11 @@
    "fp": "d6dcc1c87fa49969",
    "from": "e252fcba1770f478",
    "note": "Round 151, 13 December: one missed tackle, one man. The play now carries the man who missed the tackle on it\n(d.pn's fifth element, a roster place in the defending club), stamped where the plays are built, and the pitch,\nthe play feed and the box score all read it instead of each drawing its own. Round 114's own rule still decides\nWHETHER; what is new is WHO, which it left as a fixed clip slot (4 on every run, 6 on every pass, both mapping\nto roster spot 7), so every missed tackle a club conceded all season fell on two linebackers: now 51 men in pro\nfootball and 52 in college over the measured run. The scoring play has one for the first time, since a touchdown\nis its own clip and the rule never reached it. Measured by test/fb-miss.js: stamp 160 of 160, the man real 160\nof 160, the box credits the record 110 of 110, the feed names the same man 20 of 20, and MISMATCH with no cases\non the published build. Only `universe` moves, which is the open oddity ARCHITECTURE.md records: uStart shares\nits player objects with the live universe, so a man gaining a season stat moves that hash. Every result field\n(games, post, champion, rec, poll, heis, history) is identical, so the seasons played exactly as they did."
+  },
+  {
+   "fp": "690bbc38a9ccbd07",
+   "from": "d6dcc1c87fa49969",
+   "note": "Round 151, 13 December: football's roster screen shows the starting elevens. rosterOf's starters group was\nR.slice(0,POS.length), one man per position type, which is the ten Ian counted (and soccer's six, fixed in\nbuild 8 through the same sportXISlots contract). Football now lists 20 men, 9 on offence and a true eleven on\ndefence (2 EDGE, 2 DT, 3 LB, 2 CB, 2 S), read through fbFit, which is what the game uses to pick who plays.\nDisplay only: no weight moves and nothing is gated. The offence stops at nine because POS carries no TE and\none line label where a line needs five men; those two are a roster-shape change for a later engine."
   }
  ],
  "result": {
@@ -919,7 +924,7 @@
     "heis": "062af502c87fd1fb",
     "history": "7b769b52de6004ae",
     "universe": "dab555c82859d109",
-    "screens": "462b590b80ed8b96"
+    "screens": "132aa2a11fe97030"
    },
    {
     "year": 2027,
@@ -931,7 +936,7 @@
     "heis": "4b68b067b32bd15a",
     "history": "80ccb7b86d3c4b4a",
     "universe": "1f4e817a89f74815",
-    "screens": "763ab0d2467e639e"
+    "screens": "c24ed9c9b8309e75"
    },
    {
     "year": 2028,
@@ -943,7 +948,7 @@
     "heis": "6a5f019e044c4718",
     "history": "a0a172434557d8e8",
     "universe": "13650dfd79197659",
-    "screens": "194a71b3edc0f0b5"
+    "screens": "142be43b3b887f82"
    },
    {
     "year": 2029,
@@ -955,7 +960,7 @@
     "heis": "dd112de471817cd5",
     "history": "f27eaa219a418768",
     "universe": "8afe3ebbb720ff58",
-    "screens": "d6876091eee6cf37"
+    "screens": "07f9cac506c61eda"
    }
   ],
   "Tennessee#2024": [
@@ -969,7 +974,7 @@
     "heis": "eb6e2a04db4695d4",
     "history": "5236603b8f5e0d8c",
     "universe": "cc1247046f3c670d",
-    "screens": "6e29795330125696"
+    "screens": "f94135b78e034fc4"
    },
    {
     "year": 2027,
@@ -981,7 +986,7 @@
     "heis": "6aa7e2299eb13625",
     "history": "331e4e370111ff70",
     "universe": "1cbc20cf93268a0e",
-    "screens": "1f38c3fee2c21c2b"
+    "screens": "d2500105c092b7ea"
    },
    {
     "year": 2028,
@@ -993,7 +998,7 @@
     "heis": "c218ba00c86ea5f1",
     "history": "518bb728ac5ffe27",
     "universe": "07f9e85f825f7d02",
-    "screens": "2c4713f1319f20cd"
+    "screens": "e4652975c66edc28"
    },
    {
     "year": 2029,
@@ -1005,7 +1010,7 @@
     "heis": "1d5005da7072e345",
     "history": "a5cf6ccf472bad24",
     "universe": "057e9a836a7ee101",
-    "screens": "7bbce7b0204c3e4e"
+    "screens": "3ef387a34602f5bc"
    }
   ],
   "Detroit#777": [
@@ -1019,7 +1024,7 @@
     "heis": "43018e792e496189",
     "history": "0cc950edb8df409e",
     "universe": "dee18a7929536b7c",
-    "screens": "8b473fe6871648f0"
+    "screens": "d4fef2929abfe13d"
    },
    {
     "year": 2027,
@@ -1031,7 +1036,7 @@
     "heis": "ac563e6396ddf5c3",
     "history": "aa20995aa3f9ba3e",
     "universe": "31c70834964b3bf8",
-    "screens": "eee5fc7ea7c0ab77"
+    "screens": "8fcf7e64223a3d64"
    },
    {
     "year": 2028,
@@ -1043,7 +1048,7 @@
     "heis": "6e7bdfc5fc499e48",
     "history": "4f0e60488f9c38bf",
     "universe": "c2bcad027f3f0d51",
-    "screens": "ad6d6611eba0655c"
+    "screens": "2c7c60a1ded3eb6e"
    }
   ],
   "NY Giants#31337": [
@@ -1057,7 +1062,7 @@
     "heis": "ba5b958c4e361e74",
     "history": "8b479cd457c51935",
     "universe": "8508245433d34545",
-    "screens": "d9ae65316205ac85"
+    "screens": "a02ed0b3d2c942c8"
    },
    {
     "year": 2027,
@@ -1069,7 +1074,7 @@
     "heis": "085fbd6232aa2eb9",
     "history": "2adcd5f7af2f44a6",
     "universe": "4ac0b5f374774bb6",
-    "screens": "30dfc2eacea554ab"
+    "screens": "32920dc96112b5ac"
    },
    {
     "year": 2028,
@@ -1081,7 +1086,7 @@
     "heis": "fdf81192d9596fa9",
     "history": "dec511bba90b1698",
     "universe": "3d7f7617f6d975b1",
-    "screens": "dfb8b17ced3ef3e9"
+    "screens": "b198d07c1a2df7e6"
    }
   ],
   "schedules#60": [

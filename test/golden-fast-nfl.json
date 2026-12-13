@@ -1,5 +1,5 @@
 {
- "fp": "e9af5aa00467dfd6",
+ "fp": "62cd2ebd115f3382",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -375,6 +375,11 @@
    "fp": "e9af5aa00467dfd6",
    "from": "df9a63ef5c8b5e90",
    "note": "Round 151, 13 December: one missed tackle, one man. The play now carries the man who missed the tackle on it\n(d.pn's fifth element, a roster place in the defending club), stamped where the plays are built, and the pitch,\nthe play feed and the box score all read it instead of each drawing its own. Round 114's own rule still decides\nWHETHER; what is new is WHO, which it left as a fixed clip slot (4 on every run, 6 on every pass, both mapping\nto roster spot 7), so every missed tackle a club conceded all season fell on two linebackers: now 51 men in pro\nfootball and 52 in college over the measured run. The scoring play has one for the first time, since a touchdown\nis its own clip and the rule never reached it. Measured by test/fb-miss.js: stamp 160 of 160, the man real 160\nof 160, the box credits the record 110 of 110, the feed names the same man 20 of 20, and MISMATCH with no cases\non the published build. Only `universe` moves, which is the open oddity ARCHITECTURE.md records: uStart shares\nits player objects with the live universe, so a man gaining a season stat moves that hash. Every result field\n(games, post, champion, rec, poll, heis, history) is identical, so the seasons played exactly as they did."
+  },
+  {
+   "fp": "62cd2ebd115f3382",
+   "from": "e9af5aa00467dfd6",
+   "note": "Round 151, 13 December: football's roster screen shows the starting elevens. rosterOf's starters group was\nR.slice(0,POS.length), one man per position type, which is the ten Ian counted (and soccer's six, fixed in\nbuild 8 through the same sportXISlots contract). Football now lists 20 men, 9 on offence and a true eleven on\ndefence (2 EDGE, 2 DT, 3 LB, 2 CB, 2 S), read through fbFit, which is what the game uses to pick who plays.\nDisplay only: no weight moves and nothing is gated. The offence stops at nine because POS carries no TE and\none line label where a line needs five men; those two are a roster-shape change for a later engine."
   }
  ],
  "result": {
@@ -389,7 +394,7 @@
     "heis": "062af502c87fd1fb",
     "history": "7b769b52de6004ae",
     "universe": "dab555c82859d109",
-    "screens": "462b590b80ed8b96"
+    "screens": "132aa2a11fe97030"
    }
   ]
  }
