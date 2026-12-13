@@ -318,14 +318,34 @@ function draftNightHTML(){
     return `<div class="dnline${step!==null?" dnrev":""}"${step!==null?` style="animation-delay:${Math.round(i*step)}ms"`:""}><span class="dpick">#${d.overall}</span>
       <span class="dnwho"><b style="color:${teamInk(d.team)}">${esc(d.team)}</b> ${plSafe("#draft:"+d.pid,d.n)} <span class="dpos">${esc(d.p)}</span>${board.has(d.pid)?` <span class="dgone">off your board</span>`:""}</span>
       <span class="dnsc">~${x.sr} / ~${x.spot}</span></div>` };
+  /* ROUND 151: the picks ARRIVE, one at a time. What was here before was a CSS fade whose
+     own comment admitted it: "the delay is CSS; nothing waits on it". Every name was in the
+     DOM the instant you clicked and simply faded in over 1.8 seconds, which is why the
+     testers called this "a list with a timer". Nothing was withheld, so nothing could
+     surprise you.
+     The reveal is SAVED STATE moved by a handler, never a timer: a timer that changes the
+     DOM makes the `screens` hash flaky, and nothing here is waited on by doAdvance or by
+     the commit. It is keyed to the last pick of the batch, so a new batch starts closed
+     and a revisit of the same batch stays where you left it.
+     Display only: these picks were computed before you clicked (the draft runs in batches
+     up to your pick and stops), so withholding the DRAWING of them moves no result, and
+     "Skip to my pick" gives the identical class. */
+  const revKey=since.length?since[since.length-1].overall:0;
+  if(!S.dnRev||S.dnRev.k===undefined||S.dnRev.key!==revKey)S.dnRev={key:revKey,k:0};
+  const shownN=Math.min(since.length,S.dnRev.k|0), waiting=since.length-shownN;
   let tk="";
-  if(since.length){ const SHOW=6, old=since.slice(0,-SHOW), now=since.slice(-SHOW), step=Math.min(220,1800/now.length);
+  if(since.length){ const seen=since.slice(0,shownN), SHOW=6,
+      old=seen.slice(0,-SHOW), now=seen.slice(-SHOW);
     tk=`<div class="grouphead">${last?"Since your last pick":"The picks before yours"}</div>`
       +(old.length?`<details class="dnfold"><summary>${nOf(old.length,"earlier pick")}</summary>${old.map(d=>tick(d,0,null)).join("")}</details>`:"")
-      +now.map((d,i)=>tick(d,i,step)).join("")
-      +dnRoomLines(D,t,since,P.board||[])
-      +`<div class="note">Beside each name: your scouts' read of him now, then his ceiling.</div>` }
-  if(D.stop){
+      +now.map((d,i)=>tick(d,i,null)).join("")
+      +(seen.length?dnRoomLines(D,t,seen,P.board||[]):"")
+      +(waiting
+        ? `<div class="dnwait">${nOf(waiting,"pick")} still to come before you are up.</div>`
+          +`<button class="skip" data-dnone="1">${shownN?"Next pick":"Start the draft"}</button>`
+          +`<button class="skip" data-dnskip="1">Skip to my pick</button>`
+        : `<div class="note">Beside each name: your scouts' read of him now, then his ceiling.</div>`) }
+  if(D.stop&&!waiting){
     const s=D.stop, avail=D.prospects.filter(p=>!p.taken).map(p=>{ const x=dnRead(p.pid,t); return Object.assign({},p,{v:dnVal(x),sr:x.sr,spot:x.spot}) }).sort((a,b)=>b.v-a.v);
     const ahead=s.next?s.next-s.overall-1:0, gone=dnMock(avail,ahead,(U.seed||0)*2246822519^SEA.year*31337^s.overall,dnTeamsBetween(D.order,s.overall,s.next||s.overall));
     const lab=p=>!s.next?"":dnLabel(gone[p.pid]||0,s.next);
@@ -342,6 +362,11 @@ function draftNightHTML(){
         +(pin.length?`<div class="grouphead">Worked out, further down your list</div>`+pin.map(p=>dnRowHTML(p,t,lab(p),true)).join(""):""); }
     if(s.next)h+=`<div class="note">"Likely there" is a mock of the picks before your next one, from your scouts' numbers; other teams see the class their own way.</div>`;
     h+=`<button class="skip" data-dnrest="1">Let my staff make the rest of my picks</button>`;
+  }else if(waiting){
+    /* the room is still filling: the picks lead, your board waits its turn */
+    h+=`<div class="banner"><div class="bkick">Round ${D.stop?D.stop.round:1}</div>`
+     + `<div class="btitle">${shownN?"On the clock, elsewhere.":"The draft is under way."}</div>`
+     + `<div class="bsub">${D.stop?`You pick at #${D.stop.overall}.`:""}</div></div>`+tk;
   }else{
     h+=`<div class="banner"><div class="bkick">${SEA.year} draft</div><div class="btitle">Your class is in.</div>
       <div class="bsub">They join the roster when the new season's rosters are set.</div></div>`+tk;
@@ -354,6 +379,14 @@ function draftNightHTML(){
 }
 let dnArmed=null; const DN_ARM=1e12;   // round 120: the second tap's ask doesn't expire
 function bindDraftNight(){
+  /* round 151: the reveal's two controls. Saved state moved by a handler, so a reload
+     keeps your place and nothing is on a clock. "Skip to my pick" is always offered, so
+     the ceremony can never hold anyone up. */
+  try{
+    const go=f=>{ f(); try{ save() }catch(e){} render() };
+    document.querySelectorAll("[data-dnone]").forEach(b=>b.onclick=()=>go(()=>{ S.dnRev=S.dnRev||{k:0}; S.dnRev.k=(S.dnRev.k|0)+1 }));
+    document.querySelectorAll("[data-dnskip]").forEach(b=>b.onclick=()=>go(()=>{ S.dnRev=S.dnRev||{k:0}; S.dnRev.k=9999 }));
+  }catch(e){}
   const P=S.off.picks, go=()=>{ save(); render(); window.scrollTo({top:0,behavior:"auto"}) };
   // the pick you've tapped once lives in the game, not on the button: the board redraws as picks land, and a redraw
   // between the two taps quietly reset it (Instinct). Tapped again within fifteen seconds, it's yours (round 72: five went
