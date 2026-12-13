@@ -1,5 +1,5 @@
 {
- "fp": "fcc57942606a7f21",
+ "fp": "0ef24922b5bc3b8d",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -380,6 +380,11 @@
    "fp": "fcc57942606a7f21",
    "from": "d61c0d298c48448b",
    "note": "Round 151, engine 51. Two fields move and nothing else, measured field by field on all seven before this re-record: universe and screens. universe is the engine stamp (S.uStart carries engV, 50 to 51), the same move round 150 saw. screens is round 151's new nights drawing in the walk: senior night before the last home game in the colleges, the veteran's farewell after it in the pro leagues, the staged draft, signing day, soccer's deadline day, and the elimination-night line on the season card. games, rec, history, post, champion and poll all MATCH, so the early return the nights put in doAdvance costs the walk one loop iteration and changes no result. Hockey moves universe alone, so its farewell never draws in the fast walk."
+  },
+  {
+   "fp": "0ef24922b5bc3b8d",
+   "from": "fcc57942606a7f21",
+   "note": "Round 151 build 9, engine 51: soccer's starters group shows the ELEVEN. Only `screens` moves,\nand the check named the field itself: \"differs: Arsenal#1 season 1 screens\". games, rec,\nhistory, post, champion and poll all MATCH, so no result changed. rosterOf's starters group\nwas R.slice(0,POS.length), the first man of each position TYPE (six in soccer, ten in\nfootball, which were both of Ian's counts); soccer now lists the eleven the engine already\nfields, from one source: the sheet for the player's own club, the automatic sheet for\nanyone else's, since opponents' pages use the same function. Display only, nothing gated.\nThe other six pages MATCHed on this same build, which is the measurement that the core\nchange is inert where a sport cannot name an eleven (football still draws 10 men under the\nold wording)."
   }
  ],
  "result": {
@@ -394,7 +399,7 @@
     "heis": "1fcefcf270480801",
     "history": "452d60c167fd8df2",
     "universe": "599c55c56bb95369",
-    "screens": "459fad2045ee6d1b"
+    "screens": "f17d0fae0a383563"
    }
   ]
  }

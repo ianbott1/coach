@@ -61,8 +61,11 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
-`test/signingday.js` and `test/draftroom.js` re-runs (their code changed many times tonight).
-Logs: /private/tmp/claude-501/s/085514742691/scratchpad/t-sgd.log and t-drm.log
+The seven fast goldens, `--fast --check` on all seven after builds 8 and 9.
+Logs: /private/tmp/claude-501/s/085514742691/scratchpad/g9/<page>.log
+Expect soccer to MISMATCH on `screens` (its starters group changed, and that is meant) and
+the other six to MATCH (the core change is inert where a sport cannot name an eleven, which
+was measured: football still draws 10 men under the old wording). Re-record only what moved.
 
 ### Clock for the rest of the night (Ian asleep from 22:20, back at 08:00)
 | 22:20-23:00 re-record fast goldens (measured) | 23:00-01:00 tier 0: what does the engine
@@ -71,7 +74,30 @@ full goldens | 05:30-07:00 ONE fast tier (73 min measured) | 07:00-08:00 notes, 
 **Nothing in this list needs an answer from Ian.** Only the merge, the push to main and the
 release are his, and those are not tonight's work.
 
-### Done tonight, round 151 on branch `round151`, engine 51
+### Done tonight, round 151
+- **Build 9 (23:05): the starting ELEVEN on the screen Ian reads.** `rosterOf`'s starters
+  group was `R.slice(0,POS.length)`, the first man of each position TYPE: six in soccer, ten
+  in football. That one expression is both of his counts. Soccer now shows eleven from one
+  source (the sheet for my club, the automatic sheet for anyone else's, since opponents'
+  pages use the same function). Measured on that screen: published 6 men, now 11 men
+  "Starters - 11 men, 4-1-4-1 - average rating 85", Depth 18 to 13; football unchanged at 10
+  under the old wording, so the fallback holds for the other six. A real click on Gabriel
+  Wallin sets playerSel and draws the back button. Display only, nothing gated.
+- **Build 8 (22:40) was the wrong screen, and two of its claims were false.** It edited
+  `rosterView` (the team > roster subtab), not the screen Ian was on; a detached call gave
+  eleven while the app's own screen gave ZERO. `data-pl` was an attribute I invented, so its
+  "11 clickable" was eleven dead anchors counted in my own markup; the app binds
+  `data-player` via `plLink`. Both fixed in build 9. Featuring was fine and was checked, not
+  assumed: `S.featured` is a roster slot.
+- **The engine already fields eleven** (the measurement that resized the whole build):
+  `scOnAt` on a live Arsenal match gives a 4-3-3, GK 1 CB 2 FB 2 CM 3 W 2 ST 1, eleven
+  distinct men. The triage had said this needed engine 52, redistributed weights and a
+  recalibration. That was wrong, and `docs/FEEDBACK-2026-12-12.md` records the correction.
+- **Seven fast goldens re-recorded** (22:31), each with a `from` pointer and the round 151
+  note in its `log` array. Two naming traps recorded: college football's fast golden is the
+  UNSUFFIXED `test/golden-fast.json`, so a glob on `golden-fast-*.json` silently returns six
+  and skips it; and the note lives in the `log` array, not a top-level `note` key, so a check
+  for the latter reported NO NOTE on seven records that all had one. on branch `round151`, engine 51
 Seven builds, tier 2 COMPLETE, tier 1 thread 4 COMPLETE.
 1. The draft room reacts to your board. 2. Signing day (cfb 19 men, ncaab 7).
 3. The draft arrives one pick at a time. 4. Soccer's deadline day, men out as well as in.
