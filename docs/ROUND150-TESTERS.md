@@ -79,3 +79,15 @@ mood. The man closest to a milestone cannot be beaten to his own team page any m
   than the career's. Not yet established, so do not read it as the career.
 - Soccer draws an empty bordered box under "NEEDS A DECISION" on a phone.
 - Five tests have failed since before this round and are not yet fixed.
+
+## Build stamps
+
+The title screen of each game shows its stamp; these are round 150:
+
+- baseball-coach-pro  `2071f4f`
+- basketball-coach-pro  `e10989d`
+- basketball-coach  `3cc71e4`
+- football-coach-pro  `e1347dc`
+- football-coach  `364e77d`
+- hockey-coach-pro  `5907327`
+- soccer-coach  `d6bf32c`
