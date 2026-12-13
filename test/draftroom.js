@@ -99,13 +99,18 @@ for(const [file,team,lg] of CASES){
       const first=A.draftNightHTML();
       if(rows(first)===0&&!clock(first))G.waits++;
       else bad.push(`${lg}: at k=0 the screen drew ${rows(first)} rows, on-the-clock ${clock(first)}`);
+      /* Every revealed pick is DRAWN: the older ones sit inside a collapsed <details>, but
+         they keep the dnline class, so the count is the revealed count and not a capped
+         six. The first version expected min(6,i+1) and so passed in pro football, where
+         six picks make the two the same, and failed in basketball's twelve. The fold
+         hides rows from the eye, not from the markup. */
       const seq=[];
       for(let i=1;i<=since.length;i++){ A.S.dnRev.k=i; seq.push(rows(A.draftNightHTML())) }
-      const climbs=seq.every((v,i)=>v===Math.min(6,i+1));
+      const climbs=seq.every((v,i)=>v===i+1);
       if(climbs)G.arrives++; else bad.push(`${lg}: rows went ${seq.join(',')} for ${since.length} picks`);
       A.S.dnRev.k=9999; const sk=A.draftNightHTML();
-      if(rows(sk)===Math.min(6,since.length)&&clock(sk))G.skip++;
-      else bad.push(`${lg}: after Skip, ${rows(sk)} rows and on-the-clock ${clock(sk)}`);
+      if(rows(sk)===since.length&&clock(sk))G.skip++;
+      else bad.push(`${lg}: after Skip, ${rows(sk)} rows for ${since.length} picks and on-the-clock ${clock(sk)}`);
     } }
   say(`  ${lg}: engine ${A.ENGINE_V}, ${taken.length} picks before yours, room and arrival checked`);
 }
