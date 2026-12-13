@@ -21,7 +21,7 @@ const ONLY=process.argv.find(a=>a==='pro'||a==='college');
 const RUNS=[['football-coach-pro.html','pro','Green Bay',[5,11],10],['football-coach.html','college','Alabama',[5,11],8]].filter(r=>!ONLY||r[1]===ONLY);
 const sur=n=>String(n||'').split(' ').slice(-1)[0];
 let bad=0;
-const C={rec:0,stamp:0,stampBad:0,real:0,realBad:0,box:0,boxBad:0,feed:0,feedBad:0,men:new Set(),games:0,plays:0,td:0};
+const C={first:0,rec:0,stamp:0,stampBad:0,real:0,realBad:0,box:0,boxBad:0,feed:0,feedBad:0,men:new Set(),games:0,plays:0,td:0};
 const ex={}; const note=(k,s)=>{ (ex[k]=ex[k]||[]); if(ex[k].length<3)ex[k].push(s) };
 const ok=(c,k,s)=>{ if(!c){ C[k+'Bad']++; note(k,s) } };
 
@@ -65,6 +65,11 @@ for(const [f,lab,team,seeds,N] of RUNS){
           const m=R[ri], pos=m&&m.p, keys=pos?(A.STAT_KEYS[pos]||[]):[];
           ok(!!m&&keys.indexOf('mt')>=0,'real',`${tag}: roster place ${ri} of ${def} is ${m?m.n+' ('+pos+')':'nobody'}`);
           byMan[def]=byMan[def]||{}; byMan[def][ri]=(byMan[def][ri]||0)+1;
+          /* the credit must reach the FIRST-CHOICE men, not only their running mates. Measured on the build of
+             13 December 16:12, every credited slot was a second or third choice (the weight table listed only
+             FB44_DF's six clip slots), so Benitez, Padilla, Shepherd, Winter and Dupont could never miss a
+             tackle all season. A roster slot below POS.length is a first-choice man. */
+          if(ri<A.POS.length)C.first++;
           if(m)C.men.add(def+'|'+m.n);
           if(q[0]===5||q[0]===6)C.td++;
         });
@@ -109,6 +114,8 @@ console.log(`  games ${C.games}, recorded with plays ${C.rec}, plays with a miss
   if(!n){ console.log(`  ${lab}: NO CASES, which fails`); bad++ }
   else { console.log(`  ${lab}: ${n-b} of ${n}`); if(b){ bad++; (ex[k]||[]).forEach(s=>console.log('      '+s)) } }
 });
+if(C.plays&&!C.first){ console.log('  the first-choice men never miss: every credit went to a backup, which is the 16:12 fault'); bad++ }
+else if(C.plays)console.log(`  first-choice men credited: ${C.first} of ${C.plays}`);
 if(C.men.size&&C.men.size<6){ console.log(`  the credit is spread: only ${C.men.size} men, which is round 114's two-linebacker fault again`); bad++ }
 else if(C.men.size)console.log(`  the credit is spread: ${C.men.size} men`);
 console.log(bad?'MISMATCH':'MATCH');

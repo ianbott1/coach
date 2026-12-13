@@ -75,12 +75,24 @@ const HL_SPORT=(function(){
      on the same two linebackers. The man now follows the play: inside runs find the front and the backers, long
      passes the corner and the safety. Stamped where the plays are built, read by the pitch, the feed and the box.
        slot: 2 DT, 3 EDGE, 4 LB, 6 LB, 8 CB, 10 S (FB44_DF above, against POS in 10_players.js) */
-  const FB_MISS_W={run:[[4,34],[3,22],[2,16],[6,13],[10,9],[8,6]], pass:[[8,30],[10,24],[6,20],[4,14],[3,7],[2,5]]};
+  /* MEASURED (defMap on a live pro game), the eleven defensive clip slots and who stands in each:
+       0 EDGE(1st)  1 DT(1st)  2 DT(2nd)  3 EDGE(2nd)  4 LB(2nd)  5 LB(1st)  6 LB(3rd)
+       7 CB(1st)    8 CB(2nd)  9 S(1st)  10 S(2nd)
+     All eleven are real roster men. The first table here listed only FB44_DF's six (2,3,4,6,8,10), which are
+     every second and third choice and NOT ONE first-choice man: Benitez, Padilla, Shepherd, Winter and Dupont
+     could never miss a tackle all season. So the table covers all eleven, leaning the way the play does: the
+     backers and the front on a run, the corners and the safeties on a long pass, and a first-choice man a
+     little more often than his running mate because he plays more. */
+  const FB_MISS_W={run: [[5,16],[4,12],[6,10],[0,11],[3,9],[1,9],[2,7],[9,9],[10,7],[7,5],[8,5]],
+                   pass:[[7,16],[8,14],[9,14],[10,12],[5,10],[4,8],[6,8],[0,6],[3,5],[1,4],[2,3]]};
   function fbMissSlot(t,i,from,g){
-    if(typeof ENGINE_V==="undefined"||ENGINE_V<51)return -1;
     if(!(t==="run"||t==="pass"))return -1;
     if(!((g||0)>=15))return -1;
     if(((i*13+Math.round(from||0))%3)===0)return -1;          /* round 114's own two-in-three, by the play */
+    /* a career on an older engine keeps round 114's own fixed slot: the broken tackle it has always drawn must
+       not vanish from the pitch because a newer career picks the man differently. Gating the WHOLE rule on 51
+       did exactly that, and the testers are on 50. */
+    if(typeof ENGINE_V==="undefined"||ENGINE_V<51)return t==="run"?4:6;
     const W=FB_MISS_W[t], tot=W.reduce((a,b)=>a+b[1],0);
     let z=Math.abs(Math.round((i*7919+(from||0)*131+(g||0)*37)))%tot;
     for(let k=0;k<W.length;k++){ if(z<W[k][1])return W[k][0]; z-=W[k][1] }
@@ -395,7 +407,9 @@ const HL_SPORT=(function(){
       /* round 151: a fifth element, the roster place of the man who missed the tackle on this play, in the
          DEFENDING club's roster (B.dri is the opponent's), or -1. Appended, so every older reader of pn, which
          indexes 0..3, is untouched. */
-      const mri=p=>{ const k=p&&p._mk; if(!(k>=0))return -1; const q=B.dri&&B.dri[k]; return q==null?-1:q };
+      /* the record gains the man only at 51: an older career's pn keeps the four it has always held */
+      const mri=p=>{ if(typeof ENGINE_V==="undefined"||ENGINE_V<51)return -1;
+        const k=p&&p._mk; if(!(k>=0))return -1; const q=B.dri&&B.dri[k]; return q==null?-1:q };
       const rec=P.plays.filter(p=>p.t!=="pen").map(p=>{ const e=[K[p.t],p.alt?B.rb2:(B.ori&&B.ori[p.rc]!=null?B.ori[p.rc]:-1),p.g,qi,mri(p)]; p._r=e; return e });
       out.forEach(c=>{ if(c.kind==="td")rec.push([c.pass?5:6,at(c.whoN),c.len,qi,mri({_mk:c.mk})]); else if(c.kind==="int")rec.push([7,-1,0,qi]); else if(c.kind==="fum"||c.kind==="downs")rec.push([0,B.ori?B.ori[1]:-1,c.len||0,qi]) });
       return rec }
@@ -610,7 +624,12 @@ const HL_SPORT=(function(){
         .forEach(([d,i],q)=>{ const ang=q*Math.PI/2+0.6, tg=[sp[0]+Math.cos(ang)*1.4,sp[1]+Math.sin(ang)*0.03]; off[i]=[hlLerp(off[i][0],tg[0],e*0.85),hlLerp(off[i][1],tg[1],e*0.85)] }) }
     const r=Math.max(4.5,W/100), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
     const tag=i=>c.kind==="int"&&t>tEnd&&c._tk===i?"TACKLE":!(c.kind==="int"&&t>tEnd)&&t>snap&&((c.pass&&i===c.rcv&&t>=throwT)||(!c.pass&&i===1)||(c.pass&&i===0&&t<throwT))?["QB","RB","WR","WR"][i]:"";   // round 120 (Ian: the scorer was ringed from the snap, so you knew): the receiver lights up when the ball is thrown to him
-    const dtag=i=>c.kind==="int"&&t>tEnd&&i===(c.rcv===2?7:8)?"INT":"";   // round 80: the man running it back
+    /* round 151: the scoring play's own missed tackle, drawn on the man the record names (c.mk). Without this
+       the touchdown carried the fact in its record and showed nothing on the pitch, so the box score and the
+       feed named a man the player never saw beaten. It is drawn while the carrier is running away from him,
+       after the catch or the handoff and before he reaches the end zone. */
+    const mkOn=c.mk!=null&&c.mk>=0&&t>(c.pass?throwT:snap)+0.08&&t<tEnd;
+    const dtag=i=>mkOn&&i===c.mk?"MISSED TACKLE":(c.kind==="int"&&t>tEnd&&i===(c.rcv===2?7:8)?"INT":"");   // round 80: the man running it back
     def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)",dtag(i),c.defN?{num:c.defN[i]}:null) });
     off.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)",tag(i),c.offN?{num:c.offN[i]}:null) });
     const [qx,qy]=P(W,H,c,bx,by); hlBall(x,qx,qy,r*0.55,z*W,null,{kind:"oval",fill:"#8A5428",ring:"#2a1406"});
@@ -702,7 +721,11 @@ const HL_SPORT=(function(){
   /* round 136 (engine 44): what a live game keeps of each drive for the box score: what the page showed (d._pb), or for a
      drive it didn't show, its plays as the full match draws them */
   const recAll=(L,d)=>{ if(Array.isArray(d._pb))return d._pb; if(!d||d.start==null)return null; try{ const c=(clips(L,d,"full")||[]).find(x=>x.kind==="drive"); return c?c.rec:null }catch(e){ return null } };
-  return {liveStats, recAll, stNums, drivePos:()=>driveFrame.pos||null, replaces:".field", collapseIdle:true, ambient:true, fullMs:700, aspect:0.46,   // round 99: Full match offered (each drive played snap by snap); nothing drawn between drives
+  return {liveStats, recAll, stNums, drivePos:()=>driveFrame.pos||null,
+    /* round 151, for measurement only (as drivePos is): which roster man stands in each defensive clip slot,
+       so a test can say whether the missed tackle can ever fall on the first-choice men */
+    defMap:(L,d)=>{ try{ const c=(clips(L,d,"full")||[]).find(x=>x.kind==="drive");
+      return c?{dri:(c.dri||[]).slice(),dnm:(c.dnm||[]).slice(),opp:c.opp}:null }catch(e){ return null } }, replaces:".field", collapseIdle:true, ambient:true, fullMs:700, aspect:0.46,   // round 99: Full match offered (each drive played snap by snap); nothing drawn between drives
            clips, pitch, idle, frame, headClock, footText, headLive, allLabel:"Every big play", fullLabel:"Full game", goalsLabel:"Late touchdowns",
            namesOf:(L,d)=>d&&Array.isArray(d._pb)?d._pb:null, playText, leadUp, playsFor:(L,d)=>{ const out=clips0(L,d,"full"); const c=mkDrive(L,d,out); return c?{plays:c.plays,start:c.start,end:c.end,left:c.left,forced:c.forced,conv:c.conv,rec:c.rec,next:out.map(o=>({kind:o.kind,los:o.los,togo:o.togo,len:o.len}))}:null }};
 })();
