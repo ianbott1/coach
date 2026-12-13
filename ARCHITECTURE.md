@@ -6442,8 +6442,50 @@ build 2 delivered the first. Measured: senior night and the veteran's last game 
 nowhere in the source, and `95_card.js` has zero talk mentions, so the choice is applied and
 then invisible. The triage item now reads PARTLY MET and names each piece.
 
-**Open:** no test yet for the room (`test/draftroom.js`), no engine-50 proof run, no tier.
-cfb, ncaab and epl still have no room at all, which is tier 2's second half.
+**Build 1 is UNGATED** (Ian's call, 12 December): `dnRoomV51()` returns true on every
+engine. Gating would have cost testers a whole draft, since the engine is adopted when the
+summer commits and the draft runs before it. Measured: an `ENGINE_NOW=50` career draws the
+lines in both sports.
+
+**Build 2: signing day in the two college games (`src/core/92_signing.js`).**
+cfb and ncaab had no offseason moment at all: the class simply appeared on the roster when
+the summer committed. Measured first, then built: a committed class is 19 NAMED men in cfb
+and 7 in ncaab, so there was something to name. Now it arrives one name at a time on its
+own screen, and the room says what each man means ("He is already your best OT, by 14",
+"He pushes Diego Barker from day one").
+Display only: the class is built in ONE pass inside `endSeason` and this reads the result
+afterwards, so reveal order changes nothing and showing the lot at once gives an identical
+roster. The reveal position is saved state moved by a handler, never a timer. Any
+`doAdvance` closes it, so no career, walk or golden can wedge on it.
+`test/signingday.js`: fires, named, paced, rationed, plural, identical, all 2, MATCH; the
+published build scores 0 in every group.
+
+**Build 3: the draft arrives, one pick at a time (`src/core/91_draftnight.js`).**
+Replaces the CSS fade whose own comment admitted it: "the delay is CSS; nothing waits on
+it". Every name sat in the DOM the instant you clicked, which is why the testers called it
+"a list with a timer". Measured: rows now go 1,2,3,4,5,6 in pro football and 1,2,3,4,5 in
+hockey; at k=0 there are no rows and no board; Skip lands on the identical end state.
+Keyed to the batch's last pick, so a new batch opens closed. Checked before building that
+no test or tool presses `dnstaff` or `dnrest`.
+
+**The gate so far.** Engine-50 fast goldens: **MATCH in all seven**, so old careers are
+untouched by all three builds. On the CURRENT engine the four draft sports MISMATCH on
+`universe` ALONE, with no `screens` and no result field: that is the engine stamp
+(`S.uStart` carries `engV`, bumped to 51), the same alarm round 150 raised. The fast walk
+plays one season and never reaches a summer, so it never renders a draft or signing screen;
+the full goldens do, and are where these screens are actually exercised.
+
+**Three faults of mine, all found by reading rendered output rather than counting it:**
+"19 mans signed", the same `nOf` plural bug fixed in the draft room earlier the same
+evening and then written again in new code; a room that said something about every man, six
+of its first six lines being "He is already your best X"; and a ration that scaled with
+class size, so a 7-man class still spoke 5 times. The night now has a fixed 3 to 6 beats
+whatever the class size.
+
+**Open:** soccer's transfer market (`targets`, `bids`, `sales`, `kitty`) still resolves the
+instant you click, which is tier 2's last piece. Tier 3's seven book contradictions and
+tier 4's eight named defects are untouched. Tier 1's thread 4 (senior night, the veteran's
+last game, the choice recorded on the season card) is still open.
 
 ## Round 150: the game says what it knew (branch `round150`, engine 50)
 

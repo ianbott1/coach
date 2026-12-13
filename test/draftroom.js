@@ -17,7 +17,7 @@ const CASES=[['football-coach-pro.html','Kansas City','nfl'],
              ['hockey-coach-pro.html','Boston','nhl'],
              ['basketball-coach-pro.html','Boston','nba'],
              ['baseball-coach-pro.html','Seattle','mlb']];
-let G={raid:0,count:0,run:0,fallback:0,plural:0}, bad=[], reached=0;
+let G={raid:0,count:0,run:0,fallback:0,plural:0,arrives:0,waits:0,skip:0}, bad=[], reached=0;
 const say=(...a)=>console.log(...a);
 for(const [file,team,lg] of CASES){
   let A;
@@ -35,6 +35,12 @@ for(const [file,team,lg] of CASES){
   if(taken.length<2){ bad.push(`${lg}: only ${taken.length} picks before yours, cannot build the case`); continue }
   const avail=(D.prospects||[]).filter(p=>!p.taken).map(p=>p.pid);
 
+  /* ROUND 151: the room only speaks about picks that have ARRIVED, which is the point of
+     the staging. So reveal the batch before reading its lines, or every group reports 0 on
+     a build where the room works. (It did exactly that the first time: raid, count,
+     fallback and plural all fell to 0 together, which is the signature of a precondition,
+     not four separate faults.) */
+  A.S.dnRev={key:9e9,k:9999};
   /* case 1: a man who WAS taken sits top of your board */
   P.board=[taken[1],avail[0],taken[0],avail[1]].filter(x=>x!=null);
   let h=A.draftNightHTML();
@@ -73,9 +79,32 @@ for(const [file,team,lg] of CASES){
     const run=rl.find(x=>/It is a run/.test(x));
     if(run)G.run++; else bad.push(`${lg}: three of five picks shared a position and no run was called; lines: ${JSON.stringify(rl)}`);
   } else bad.push(`${lg}: only ${picks.length} picks before yours, fewer than the three a run needs`);
-  say(`  ${lg}: engine ${A.ENGINE_V}, ${taken.length} picks before yours, room checked`);
+  /* ROUND 151: the picks ARRIVE. Before, a CSS fade put every name in the DOM at once.
+     Three claims: they come one at a time, the board waits its turn, and Skip lands on
+     the identical end state (which is what makes the ceremony safe to skip). */
+  { const t2=A.dnTeam?A.dnTeam():null;
+    const mine=(D.picks||[]).filter(d=>d.team===t2);
+    const lastMine=mine.length?mine[mine.length-1].overall:0;
+    const since=(D.picks||[]).filter(d=>d.overall>lastMine&&d.team!==t2);
+    const rows=h=>(h.match(/class="dnline/g)||[]).length;
+    const clock=h=>/You're on the clock/.test(h);
+    if(since.length<2){ bad.push(`${lg}: only ${since.length} picks before yours, cannot measure an arrival`) }
+    else{
+      A.S.dnRev={key:since[since.length-1].overall,k:0};
+      const first=A.draftNightHTML();
+      if(rows(first)===0&&!clock(first))G.waits++;
+      else bad.push(`${lg}: at k=0 the screen drew ${rows(first)} rows, on-the-clock ${clock(first)}`);
+      const seq=[];
+      for(let i=1;i<=since.length;i++){ A.S.dnRev.k=i; seq.push(rows(A.draftNightHTML())) }
+      const climbs=seq.every((v,i)=>v===Math.min(6,i+1));
+      if(climbs)G.arrives++; else bad.push(`${lg}: rows went ${seq.join(',')} for ${since.length} picks`);
+      A.S.dnRev.k=9999; const sk=A.draftNightHTML();
+      if(rows(sk)===Math.min(6,since.length)&&clock(sk))G.skip++;
+      else bad.push(`${lg}: after Skip, ${rows(sk)} rows and on-the-clock ${clock(sk)}`);
+    } }
+  say(`  ${lg}: engine ${A.ENGINE_V}, ${taken.length} picks before yours, room and arrival checked`);
 }
-say(`  groups: raid ${G.raid}, count ${G.count}, plural ${G.plural}, fallback ${G.fallback}, run ${G.run}`);
+say(`  groups: raid ${G.raid}, count ${G.count}, plural ${G.plural}, fallback ${G.fallback}, run ${G.run}, arrives ${G.arrives}, waits ${G.waits}, skip ${G.skip}`);
 const empty=Object.keys(G).filter(k=>!G[k]);
 if(!reached){ say('MISMATCH: no sport reached a draft'); process.exit(1) }
 if(empty.length){ say(`MISMATCH: ${empty.join(', ')} never ran, so ${empty.length>1?'those groups assert':'that group asserts'} nothing`); process.exit(1) }
