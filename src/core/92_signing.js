@@ -93,9 +93,16 @@ function signingRank(G){
   const cap=Math.max(2,Math.min(6,Math.ceil(G.men.length/3)));
   const queue=[];
   if(G.kind==="farewell"){
+    /* The words must be TRUE of the man named, not merely evocative. These men are
+       filtered on RAW age, while the retirement curve runs on an age adjusted for position
+       and engine, so a man of 33 here can carry odds of zero. The first version said "Few
+       play on from here", which is a probability claim this does not know: at an adjusted
+       33 the shared curve is 0.18, so most of them DO play on. What is verifiable is the
+       order, since the list is sorted oldest first, and the age itself. Same fault as the
+       "was the last time" line: nothing fails, and the screen is simply wrong. */
     const o=G.men[0];
-    if(o)queue.push([o.n,`${o.age} years old. Few play on from here.`]);
-    if(G.men[1])queue.push([G.men[1].n,`${G.men[1].age} as well, and on the same road.`]);
+    if(o)queue.push([o.n,`The oldest man in your squad, at ${o.age}.`]);
+    if(G.men[1])queue.push([G.men[1].n,`${G.men[1].age}, and not far behind him.`]);
   }
   if(G.kind==="senior"){
     const best=G.men[0];                      /* already sorted by rating */

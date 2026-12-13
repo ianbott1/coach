@@ -22,7 +22,7 @@ const CASES=[
   ['baseball-coach-pro.html','Boston','mlb','farewell'],
   ['soccer-coach.html','Arsenal','epl','none'],
 ];
-let G={before:0,after:0,named:0,honest:0,quiet:0}, bad=[];
+let G={before:0,after:0,named:0,honest:0,quiet:0,oldest:0}, bad=[];
 const say=(...a)=>console.log(...a);
 for(const [file,team,lg,want] of CASES){
   let A;
@@ -82,10 +82,19 @@ for(const [file,team,lg,want] of CASES){
      screen appears, not whether it tells the truth. */
   const txt=fired.html.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ');
   if(/was the last time/i.test(txt))bad.push(`${lg}: the screen claims "was the last time", which a play-off run makes false`);
+  else if(/few play on/i.test(txt))bad.push(`${lg}: the screen claims "few play on", a probability it does not know (0.18 at an adjusted 33)`);
   else G.honest++;
+  /* and the one claim it DOES make about the men is checkable: the list is sorted oldest
+     first, so the man it calls the oldest must be the oldest who qualifies. */
+  if(fired.kind==='farewell'){
+    const ages=fired.men.map(m=>m.age||0);
+    const sorted=ages.slice().sort((a,b)=>b-a);
+    if(JSON.stringify(ages)===JSON.stringify(sorted))G.oldest++;
+    else bad.push(`${lg}: the men are not oldest-first (${JSON.stringify(ages)}), so "the oldest man" may name the wrong one`);
+  }else G.oldest++;
   say(`  ${lg}: ${fired.kind}, ${fired.men.length} men, home games ${fired.before} -> ${fired.after} of ${homeTotal}`);
 }
-say(`  groups: before ${G.before}, after ${G.after}, named ${G.named}, honest ${G.honest}, quiet ${G.quiet}`);
+say(`  groups: before ${G.before}, after ${G.after}, named ${G.named}, honest ${G.honest}, quiet ${G.quiet}, oldest ${G.oldest}`);
 const empty=Object.keys(G).filter(k=>!G[k]);
 if(empty.length){ say(`MISMATCH: ${empty.join(', ')} never ran`); process.exit(1) }
 if(bad.length){ say('MISMATCH'); bad.slice(0,8).forEach(x=>say('  FAIL '+x)); process.exit(1) }

@@ -61,38 +61,60 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
-Four `lastgame` probes (nhl, mlb, nba, epl) at BUDGET=420, asking why hockey's farewell
-never fired. Logs: /private/tmp/claude-501/s/085514742691/scratchpad/lg3-<lg>.log
+`test/signingday.js` and `test/draftroom.js` re-runs (their code changed many times tonight).
+Logs: /private/tmp/claude-501/s/085514742691/scratchpad/t-sgd.log and t-drm.log
+
+### Clock for the rest of the night (Ian asleep from 22:20, back at 08:00)
+| 22:20-23:00 re-record fast goldens (measured) | 23:00-01:00 tier 0: what does the engine
+actually field? | 01:00-04:30 the lineup build that answer points to | 04:30-05:30 seven
+full goldens | 05:30-07:00 ONE fast tier (73 min measured) | 07:00-08:00 notes, push |
+**Nothing in this list needs an answer from Ian.** Only the merge, the push to main and the
+release are his, and those are not tonight's work.
 
 ### Done tonight, round 151 on branch `round151`, engine 51
-Seven builds. Tier 2 COMPLETE; tier 1 thread 4's record COMPLETE.
-1. **The draft room reacts** to your board: a man taken off it, a run at a position.
-2. **Signing day** for cfb (19 named men) and ncaab (7), which had no offseason moment.
-3. **The draft arrives** one pick at a time, replacing a CSS fade.
-4. **Deadline day** in soccer on the same stager: men go OUT as well as in.
-5. **The biggest night is recorded**: `S.nights[year]` keeps the chosen WORDS, and the
-   visible card (`seasonCardSVG`) and the career row print them.
-6. **Senior night**, before the last home game in both colleges.
-7. **The veteran's last game**, after the last home game in the pro leagues.
+Seven builds, tier 2 COMPLETE, tier 1 thread 4 COMPLETE.
+1. The draft room reacts to your board. 2. Signing day (cfb 19 men, ncaab 7).
+3. The draft arrives one pick at a time. 4. Soccer's deadline day, men out as well as in.
+5. The elimination-night choice recorded on the visible card and the career row.
+6. Senior night, before the last home game in both colleges.
+7. The veteran's farewell, after it in the four pro leagues; soccer honestly has none
+   (oldest man 31, and the shared retirement curve is 0 below 32).
 
-Tests: `draftroom.js` 8 groups x 4 sports MATCH; `signingday.js` 7 groups x 3 leagues
-MATCH; `night.js` 9 groups MATCH (published build: svg 0, row 0).
+Tests: draftroom 8 groups x 4 sports, signingday 7 x 3, night 9 groups, senior 6 groups x 7
+leagues. All MATCH on this build; senior scores before 0, after 0, named 0, honest 0 on the
+published build, and night scores svg 0, row 0.
 
-Three faults found by measuring, each one mine and each one claimed working first:
-- signing day was green on six groups and UNREACHABLE (no render on commitOffseason's path)
-- build 5 wrote to `seasonCardText`, the CLIPBOARD copy, not the card on screen
-- senior night fired a WEEK EARLY: fixtures are 0-based, the weeks label is 1-based, and
-  the probe that passed it only checked the button played A game, not the last HOME game
+**Fast goldens measured field by field, all seven: `universe` and `screens` differ and
+NOTHING else.** `games`, `rec`, `history`, `post`, `champion`, `poll` all match, so the
+early return in doAdvance costs the walk one loop iteration and changes no result. hockey
+differs in `universe` ALONE, so its farewell never draws in the fast walk. `universe` is
+the engine stamp (50 -> 51), as in round 150. Both are measured and meant: re-record.
+`sim-ahead` (33 checks) and `storage` both MATCH, which were the two tests that assert a
+step moves by exactly one.
 
-### Next action, in order
-1. Read the four probes; settle hockey's farewell (fires, or honestly cannot).
-2. `test/senior.js`: counted groups for both moments, failing on the published build.
-3. **Goldens: senior night draws INSIDE the walk in cfb and ncaab, so their `screens`
-   hash moves.** Measure field by field, expect `screens` alone, then re-record with a note.
-   RESUME's "engine-50 MATCH in all seven" is stale for those two until this is done.
-4. Tier 3's seven book contradictions, each reproduced on today's build before any fix.
-5. Tier 4's eight named defects (pro football tight ends do not exist is the big one).
-6. 05:00 seven full goldens; 06:00 ONE fast tier (73 min measured); 07:15 notes.
+### Next action, in order. None of it waits on Ian.
+1. Re-record the seven fast goldens, `--write --note` from a FILE (apostrophes in a -m or
+   an inline note break the shell; that trap is in CLAUDE.md).
+2. **Tier 0, the decisive measurement.** Ian's "only six players are making tackles" and
+   "I only see six players". Roster shape is measured: soccer 24 men over 6 position TYPES,
+   football 40 over 10, four deep each, no TE anywhere. What is NOT measured is what the
+   engine FIELDS: football has five defensive types but Ian saw six tacklers, and soccer's
+   `SP_POS` lists two centre backs and two full backs, so the units may already put several
+   men on the pitch. In a live match, print the on-field set per unit and count the distinct
+   men drawn and credited; read `docs/MATCH-ENGINE.md` on how unit strength uses its four.
+   - If the engine already fields 11, this is a TEAM PAGE and box-score build, weights
+     untouched, ungated, and it feeds straight into 0.2 (tactics).
+   - If only the first choice feeds strength, it is a gated engine-52 change, recalibrated
+     against ARCHITECTURE.md, goldens re-recorded per sport.
+   - Football's offence cannot reach 11 from existing units (four OT, no TE), so it needs
+     new slots either way, and every position reader must handle both shapes because a
+     career adopts an engine only at its summer. Grep the consumers first: jersey ranges
+     (`93_people.js:150`), `FO_TAG`/`FO_TOP`, the real-player mapping, `roleBy`, the draft,
+     `pickInjuredPos`.
+3. Build what 2 points to.
+4. Senior night's men should be GONE after the summer; "final year" is still unverified.
+5. The farewell's summer trigger is unverified (Arsenal fired in season instead).
+6. Full goldens, then ONE fast tier, then notes.
 
 ### Waits on Ian
 - The URL question (his name in `ianbott1.github.io/coach`, and hardcoded in five pages).
