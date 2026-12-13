@@ -61,13 +61,16 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
-**Build 11's targeted tests** (football's 13 plus boxscores, statsum, attrs-fb, real, storage,
-live-stats, highlights, rewatch), started 03:32, four at a time, 15 of 22 finished at 03:37.
-Logs: /private/tmp/claude-501/s/085514742691/scratchpad/t11/<test>.log, verdicts collected in
-t11/exits.txt, T11DONE in t11/done.txt.
-After it: fast goldens for cfb and nfl (build 11 moves `screens` in both footballs; the other
-five are untouched and must MATCH as the free control), then ONE fast tier, which is the
-plan's own 06:00-07:15 slot.
+**THE FAST TIER on build 11**, started 04:07, 164 tests (163 plus the new fb-topperf), about
+73 minutes, so due about 05:20. Log:
+/private/tmp/claude-501/s/085514742691/scratchpad/tier2.log, exit in tier2done.txt.
+Cap verified while it ran, not assumed: 4 test scripts concurrent at WORKERS=4, load 4.27,
+and the other node processes are Playwright's own helpers.
+Nothing beside it, and nothing writes to dist/ until it is done. The tree is clean and the
+pages carry build 11 (`sportTopPerformers` twice in each football page).
+
+Known failures to expect, all proven on the published build tonight: longrun, polish, fb-full,
+boxscores (its only FAIL is a basketball three-point band), injury-games. Anything else is new.
 
 ### Clock for the rest of the night (Ian asleep from 22:20, back at 08:00)
 | 22:20-23:00 re-record fast goldens (measured) | 23:00-01:00 tier 0: what does the engine
