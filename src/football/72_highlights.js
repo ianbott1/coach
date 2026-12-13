@@ -134,6 +134,20 @@ const HL_SPORT=(function(){
       F44.forEach(([k,sp])=>{ const F=fbFit(R,sp,H), j=F.find(x=>!taken.has(x)&&!(rest&&x===F[0])); if(j==null){ holes.push([k,sp]); nm[k]=""; return }
         taken.add(j); nums[k]=shirtNo(team,j); used[nums[k]]=1; nm[k]=String(R[j].n).split(" ").slice(-1)[0]; ri[k]=j; if(fill===FILL_O&&(k===4||k===5))list.push([nums[k],nm[k]]) });
       holes.forEach(([k,sp])=>{ nums[k]=freeNo(sp,k) });
+      /* round 151: the tight end and the centre are the club's own NAMED men now (fbOff51), the two the roster
+         screen shows, so the pitch draws the same eleven that screen does. Before this the eleventh man was
+         invented by fillNames (round 113) and the tight-end slot held a fourth receiver, so the screen named two
+         men the player never saw on the field. Slot 4 is the tight end's spot (see the note above) and the hole
+         the roster leaves is the fifth lineman, the centre. Their ri is cleared: nobody is credited for a dot that
+         is not a roster man, which is the fault this round has already fixed once on the defensive side. */
+      if(fill===FILL_O&&typeof ENGINE_V!=="undefined"&&ENGINE_V>=51&&typeof fbOff51==="function"){
+        const X51=fbOff51(team);
+        if(X51&&X51.TE&&X51.C){
+          const seat=(k,man)=>{ if(k==null||!man)return; const sn=String(man.n).split(" ").slice(-1)[0];
+            nm[k]=sn; ri[k]=null; const e=list.find(z=>z[0]===nums[k]); if(e)e[1]=sn };
+          seat(4,X51.TE);
+          const hole=holes.length?(holes.find(h=>h[0]===10)||holes[0])[0]:null;
+          seat(hole,X51.C); } }
       fillNames(team,nums,nm,R);                  /* he has a number; round 113 says he has a name too */
       return {nums,list,nm,ri} }
     nums.forEach((v,k)=>{ if(SL[k]===undefined&&v!=null){ let w=v; while(used[w])w++; nums[k]=w; used[w]=1 } });
@@ -725,7 +739,7 @@ const HL_SPORT=(function(){
     /* round 151, for measurement only (as drivePos is): which roster man stands in each defensive clip slot,
        so a test can say whether the missed tackle can ever fall on the first-choice men */
     defMap:(L,d)=>{ try{ const c=(clips(L,d,"full")||[]).find(x=>x.kind==="drive");
-      return c?{dri:(c.dri||[]).slice(),dnm:(c.dnm||[]).slice(),opp:c.opp}:null }catch(e){ return null } }, replaces:".field", collapseIdle:true, ambient:true, fullMs:700, aspect:0.46,   // round 99: Full match offered (each drive played snap by snap); nothing drawn between drives
+      return c?{dri:(c.dri||[]).slice(),dnm:(c.dnm||[]).slice(),opp:c.opp,ori:(c.ori||[]).slice(),onm:(c.onm||[]).slice(),offN:(c.offN||[]).slice(),tm:c.tm}:null }catch(e){ return null } }, replaces:".field", collapseIdle:true, ambient:true, fullMs:700, aspect:0.46,   // round 99: Full match offered (each drive played snap by snap); nothing drawn between drives
            clips, pitch, idle, frame, headClock, footText, headLive, allLabel:"Every big play", fullLabel:"Full game", goalsLabel:"Late touchdowns",
            namesOf:(L,d)=>d&&Array.isArray(d._pb)?d._pb:null, playText, leadUp, playsFor:(L,d)=>{ const out=clips0(L,d,"full"); const c=mkDrive(L,d,out); return c?{plays:c.plays,start:c.start,end:c.end,left:c.left,forced:c.forced,conv:c.conv,rec:c.rec,next:out.map(o=>({kind:o.kind,los:o.los,togo:o.togo,len:o.len}))}:null }};
 })();
