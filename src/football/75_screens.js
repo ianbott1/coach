@@ -51,11 +51,32 @@ function pOf(R,d,i,def){ if(!R)return null; const n=d.by&&d.by[(def?"d":"")+i]; 
    ungated and an old career sees it on runs it already had. */
 function fbMissedTackle(g,d,di,carrier,dn){
   try{
+    /* GATED on engine 51. Measured, and it surprised me: the CALL is free (with the text suppressed, cfb's fast
+       golden moved `screens` alone, hash identical to the build without the call at all), but the TEXT moves
+       results - one receiver, Tanner Leone of Tennessee, went 1,245 to 1,255 receiving yards on the same 64
+       catches and 18 touchdowns. So a drive's text reaches the stat credit by a path I have not found yet
+       (10_players.js:176 and :292 do call driveScript, but they read rows[k].who, not the text). Until that path
+       is named, this ships the way anything that moves results ships here: gated, so a career on 50 or below is
+       untouched and only a new career sees it. */
+    if(typeof ENGINE_V==="undefined"||ENGINE_V<51)return "";
     if(typeof RNG!=="function"||typeof strHash!=="function")return "";
     const yr=(typeof SEA!=="undefined"&&SEA&&SEA.year)||0;
     const r=new RNG(strHash("fb-mt|"+g.home+"|"+g.away+"|"+yr+"|"+di));
-    /* his own elusiveness sets how often, inside a band: a back who breaks them does it about twice as often as one who does not */
-    const lean=(typeof fbLean==="function"&&carrier)?fbLean(carrier,["elu","jkm","spn","stf","bal"]):1;
+    /* His own elusiveness sets how often, inside a band: a back who breaks them does it about twice as often as one
+       who does not. Read from p.at ONLY where it is already there and current. fbLean would call attrOf, and attrOf
+       GENERATES and caches a man's attributes into the player object (93_attrs.js:100, `attrGen` when p.at is absent
+       or p.ar!==p.r), so asking from narration mutates the universe: measured, cfb's fast golden moved `universe` and
+       `history` with one receiver's season line going 1,245 yds -> 1,255. Narration must never ask a question that
+       writes. Where the attributes are not there, his rating stands in. */
+    let lean=1;
+    try{
+      const A=(carrier&&Array.isArray(carrier.at)&&carrier.ar===carrier.r)?carrier.at:null;
+      if(A&&typeof attrKeys==="function"&&typeof attrGrp==="function"){
+        const K=attrKeys(attrGrp(carrier))||[], W=["elu","jkm","spn","stf","bal"];
+        const v=W.map(k=>{ const j=K.indexOf(k); return j>=0?A[j]:null }).filter(x=>x!=null);
+        if(v.length)lean=Math.max(0.6,Math.min(1.7,Math.exp((v.reduce((t,x)=>t+x,0)/v.length-carrier.r)/14)));
+      } else if(carrier&&carrier.r>0) lean=Math.max(0.7,Math.min(1.5,1+(carrier.r-60)/90));
+    }catch(e){ lean=1 }
     if(!(r.r()<Math.max(0.22,Math.min(0.58,0.38*lean))))return "";   /* measured: the first band gave 11% of scoring runs, which reads as never */
     /* who missed him: the men in front of the runner, the linebacker most often */
     const I=[7,8,9], W=[0.5,0.28,0.22]; let u=r.r(), j=I[0];
