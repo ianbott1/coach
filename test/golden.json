@@ -1,5 +1,5 @@
 {
- "fp": "cc85cd627435c4ab",
+ "fp": "b109ab57889402b4",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -904,6 +904,11 @@
    "fp": "cc85cd627435c4ab",
    "from": "002fa58db0f1b69d",
    "note": "Round 151, 13 December: three faults in the missed tackle, fixed. (1) Gating the whole rule on 51 took round\n114's broken tackle off the pitch for engine-50 careers, which is what the testers hold; below 51 it draws\nwith round 114's own fixed slot again and the record stays gated. (2) The touchdown clip recorded the man and\nnever drew him, so the box and feed named someone the player never saw beaten; its frame now draws it.\n(3) The weight table listed only FB44_DF's six clip slots, every one a second or third choice, so the\nfirst-choice EDGE, DT, LB, CB and S could never miss a tackle; measured with defMap, all eleven defensive\nslots hold real men, and the table now covers all eleven. Pro football, 20 games: distinct men 51 to 67,\nfirst-choice men credited 0 to 71 of 160."
+  },
+  {
+   "fp": "b109ab57889402b4",
+   "from": "cc85cd627435c4ab",
+   "note": "Round 151, 13 December: football's offence reaches eleven. The tight end and the centre arrive as named men in\nthe universe (u.off51), from their own hash stream, with no rating and no weight and POS.length untouched, the\nway round 136's kicker and punter did; they are not in u.spec, because pro football's spec belongs to its front\noffice and its ratings feed kicking. Both games now read \"Starters, 22 men, 11 on offence, 11 on defence\".\nGated on 51 and engine 50 proved: screens differs and every result field is identical."
   }
  ],
  "result": {
@@ -917,8 +922,8 @@
     "poll": "230fb67eb133f3c4",
     "heis": "730b5a62dc96c65a",
     "history": "f07dd707a803106e",
-    "universe": "4df65a12f3b6971f",
-    "screens": "104383d6f82830c1"
+    "universe": "730d90f6e0542a4c",
+    "screens": "2109802aecf8b650"
    },
    {
     "year": 2027,
@@ -929,8 +934,8 @@
     "poll": "0fa623da3792bf9c",
     "heis": "86a1b9b1dade0a0d",
     "history": "f64ded78f28bfc6d",
-    "universe": "789302d3fb2deb3f",
-    "screens": "385fe762d4807395"
+    "universe": "6a0787fb1f200f95",
+    "screens": "30abb0088005d25e"
    },
    {
     "year": 2028,
@@ -941,8 +946,8 @@
     "poll": "066cf3d0b3a0677a",
     "heis": "9af797e7428dfa17",
     "history": "70f1a0d26529c117",
-    "universe": "447d14268b24ecec",
-    "screens": "4e9772260f72748f"
+    "universe": "7f6ece31383151e2",
+    "screens": "3970477600a5e5be"
    },
    {
     "year": 2029,
@@ -953,8 +958,8 @@
     "poll": "07514d2cb1a543fc",
     "heis": "b579937bf3c5c54e",
     "history": "6ad6bc7b8bb6c760",
-    "universe": "f91db26e5fd92111",
-    "screens": "ef30ab885cdad9a3"
+    "universe": "386e7d5e82a4bd94",
+    "screens": "7d7865355f27a89b"
    }
   ],
   "Rice#2024": [
@@ -967,8 +972,8 @@
     "poll": "766a1c1870bdfeb7",
     "heis": "ade06936a6996af7",
     "history": "752206cb3a3e4fef",
-    "universe": "3ced8cfaeb3e8120",
-    "screens": "613c95ca8c5b9a02"
+    "universe": "4c79e0cdf294b124",
+    "screens": "0af6d4a071824db7"
    },
    {
     "year": 2027,
@@ -979,8 +984,8 @@
     "poll": "a1cff5001da49010",
     "heis": "60c9c68a78aff79f",
     "history": "850d674d0e85cd58",
-    "universe": "9fb7f892e6734093",
-    "screens": "d5f0910d2eec8c26"
+    "universe": "496c869b35f15a12",
+    "screens": "c2a6c495b7a31fa9"
    },
    {
     "year": 2028,
@@ -991,8 +996,8 @@
     "poll": "8dffd0f2fddbb1c9",
     "heis": "d2d42e4d4712bf8a",
     "history": "542a7b55acdb93aa",
-    "universe": "d15b7a3ae84a7f06",
-    "screens": "32b84945d43d1fa5"
+    "universe": "c5e403b50b800ac4",
+    "screens": "088ee9c130bf3db5"
    },
    {
     "year": 2029,
@@ -1003,8 +1008,8 @@
     "poll": "f48776f6d19a3681",
     "heis": "6bdf0cef1bbab352",
     "history": "7e0f1f6e349e8086",
-    "universe": "15a6338f2a7035b3",
-    "screens": "1219693df467d6e5"
+    "universe": "8259e124608feab8",
+    "screens": "365655bacad4528d"
    }
   ],
   "Oregon#777": [
@@ -1017,8 +1022,8 @@
     "poll": "356834378b2e4e70",
     "heis": "593ba7a5e634f848",
     "history": "1f4b75c636cfa0ce",
-    "universe": "be39e692afc3d07c",
-    "screens": "d7e339900876cf57"
+    "universe": "fed4211151413882",
+    "screens": "7efef4c2d4411539"
    },
    {
     "year": 2027,
@@ -1029,8 +1034,8 @@
     "poll": "c4ccd156a0420763",
     "heis": "109c2b416493e17c",
     "history": "8d10c79068e13581",
-    "universe": "6276a95ecef868f8",
-    "screens": "a35e6e2456c5f296"
+    "universe": "d4ecf8a5cce0c1ad",
+    "screens": "8f4eba2e63871edc"
    },
    {
     "year": 2028,
@@ -1041,8 +1046,8 @@
     "poll": "529fd2c59361ab88",
     "heis": "7610ba4fedd64f88",
     "history": "d47d3382324dcddb",
-    "universe": "55e7bd5e202924e8",
-    "screens": "d83c5170a6e5b33f"
+    "universe": "b720cb4cce2262d8",
+    "screens": "302c7d4610eb06b1"
    }
   ],
   "Kent State#31337": [
@@ -1055,8 +1060,8 @@
     "poll": "f320eb0cc214f111",
     "heis": "ce7c66fb77a43064",
     "history": "6a7698e5598a312b",
-    "universe": "286b7ab780e6bfaf",
-    "screens": "e599082b6f32a242"
+    "universe": "96506210dc3fe484",
+    "screens": "ffbeddcddef6a2d2"
    },
    {
     "year": 2027,
@@ -1067,8 +1072,8 @@
     "poll": "91e5142bc17ebec9",
     "heis": "702e32603cd14584",
     "history": "6caaa1a106dea940",
-    "universe": "56ce85e3f8b59cda",
-    "screens": "199fce144ee17a70"
+    "universe": "bbdc2ca9478338ad",
+    "screens": "0f201d1c3ba635ff"
    },
    {
     "year": 2028,
@@ -1079,8 +1084,8 @@
     "poll": "bc450ac2880847e6",
     "heis": "633cfb880a0e7862",
     "history": "596247a74f13e673",
-    "universe": "393ae9f7062c925d",
-    "screens": "9eb472fa04344423"
+    "universe": "3803cc76cf49c0ae",
+    "screens": "6db970f6bdbbfeea"
    }
   ],
   "schedules#60": [

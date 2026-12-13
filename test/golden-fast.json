@@ -1,5 +1,5 @@
 {
- "fp": "28387b853f8aa885",
+ "fp": "b1b740af7ac3a4df",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -395,6 +395,11 @@
    "fp": "28387b853f8aa885",
    "from": "85fac9fad086a31b",
    "note": "Round 151, 13 December: three faults in the missed tackle, fixed. (1) Gating the whole rule on 51 took round\n114's broken tackle off the pitch for engine-50 careers, which is what the testers hold; below 51 it draws\nwith round 114's own fixed slot again and the record stays gated. (2) The touchdown clip recorded the man and\nnever drew him, so the box and feed named someone the player never saw beaten; its frame now draws it.\n(3) The weight table listed only FB44_DF's six clip slots, every one a second or third choice, so the\nfirst-choice EDGE, DT, LB, CB and S could never miss a tackle; measured with defMap, all eleven defensive\nslots hold real men, and the table now covers all eleven. Pro football, 20 games: distinct men 51 to 67,\nfirst-choice men credited 0 to 71 of 160."
+  },
+  {
+   "fp": "b1b740af7ac3a4df",
+   "from": "28387b853f8aa885",
+   "note": "Round 151, 13 December: football's offence reaches eleven. The tight end and the centre arrive as named men in\nthe universe (u.off51), from their own hash stream, with no rating and no weight and POS.length untouched, the\nway round 136's kicker and punter did; they are not in u.spec, because pro football's spec belongs to its front\noffice and its ratings feed kicking. Both games now read \"Starters, 22 men, 11 on offence, 11 on defence\".\nGated on 51 and engine 50 proved: screens differs and every result field is identical."
   }
  ],
  "result": {
@@ -408,8 +413,8 @@
     "poll": "230fb67eb133f3c4",
     "heis": "730b5a62dc96c65a",
     "history": "f07dd707a803106e",
-    "universe": "4df65a12f3b6971f",
-    "screens": "104383d6f82830c1"
+    "universe": "730d90f6e0542a4c",
+    "screens": "2109802aecf8b650"
    }
   ]
  }
