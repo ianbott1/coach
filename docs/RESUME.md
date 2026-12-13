@@ -61,10 +61,13 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
-Nothing. The tier (158 of 163, no new failures), the seven fast goldens and the seven full
-goldens are all done, and the source tree is clean at the committed state with dist rebuilt
-to match (cfb and nfl gate51=1, gate52=0). No further tier is needed: the A/B below changed
-no source.
+**Build 11's targeted tests** (football's 13 plus boxscores, statsum, attrs-fb, real, storage,
+live-stats, highlights, rewatch), started 03:32, four at a time, 15 of 22 finished at 03:37.
+Logs: /private/tmp/claude-501/s/085514742691/scratchpad/t11/<test>.log, verdicts collected in
+t11/exits.txt, T11DONE in t11/done.txt.
+After it: fast goldens for cfb and nfl (build 11 moves `screens` in both footballs; the other
+five are untouched and must MATCH as the free control), then ONE fast tier, which is the
+plan's own 06:00-07:15 slot.
 
 ### Clock for the rest of the night (Ian asleep from 22:20, back at 08:00)
 | 22:20-23:00 re-record fast goldens (measured) | 23:00-01:00 tier 0: what does the engine
@@ -74,6 +77,22 @@ full goldens | 05:30-07:00 ONE fast tier (73 min measured) | 07:00-08:00 notes, 
 release are his, and those are not tonight's work.
 
 ### Done tonight, round 151
+- **Build 11: top performers is the top man at each role, across both sides** (Ian: "it shows
+  my quarterback in a game even when he had a weak performance ... top quarterback, top
+  running back, top wide receiver, and defensive player combined from both teams"). The cause
+  was gpRecap taking the best TWO of EACH SIDE on its own. Measured on the same game before
+  and after (LA Chargers at Kansas City 23-28): published QB, WR, QB, EDGE (two quarterbacks,
+  one a side, no running back) -> new QB, RB, WR, EDGE. College on the same build: QB Georgia
+  374 yds, RB Alabama 92, WR Georgia, CB Alabama 7 tkl, so both clubs appear and the
+  defender's tackles show. Football only, via a sport hook; the row markup is unchanged, so
+  the screens diff is the selection alone. Display only, ungated.
+- **Two items triaged rather than built, each for a reason worth keeping.** Ian's "the
+  'Missed' in the game engine ... maybe 'Missed Tackle'" cannot be done as worded: football's
+  MISS is a missed FIELD GOAL, drawn as "NO GOOD", and all 13 distinct "Missed" strings in the
+  built pro page are about the playoffs or a season goal, so his wording would put a false
+  label on screen. And soccer's "team stats below only shows saves" is a REVERSAL of his own
+  round 136 request that shots be shown once (72_highlights.js:800 says so), which makes the
+  fix a move rather than an addition.
 - **CORRECTION, found by the full goldens: build 10 DOES move football's results, from season
   2 on.** I had said no result changed; that was true for season 1, which is all the
   one-season fast golden covers, and wrong for a career. The full records show `games`,
