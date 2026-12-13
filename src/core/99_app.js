@@ -2541,6 +2541,20 @@ function rosterOf(t){
             inj?` &middot; <span class="outtag">out ${((u)=>u.n+" "+u.w)(outUnit(inj.w,t))}</span>`:""}</div></div>
         ${starBar(p.r)}<span class="prate">${p.r}</span></div>
         ${p.st2&&p.st2.g?`<div class="sline2">${esc(statLine(p.p,p.st2))}</div>`:""}`};
+  /* round 151, Ian: "In my starters I only see six players - this should be 11 players who
+     are starters". The starters group was R.slice(0,POS.length), the first man of each
+     position TYPE, which is six in soccer and ten in football while the engine fields
+     eleven. Where a sport can say which slots actually start, use that; the rest is depth.
+     Display only: no weights, no engine change, nothing gated. */
+  let XI=null; try{ if(typeof sportXISlots==="function")XI=sportXISlots(t) }catch(e){}
+  if(XI&&XI.men&&XI.men.length){
+    const on=XI.men.map(m=>m.j), onSet={}; on.forEach(j=>onSet[j]=1);
+    const sr=XI.men.map(m=>row(R[m.j],m.j)).join("");
+    const sa=(()=>{ let v=0,c=0; on.forEach(j=>{ const p=R[j]; if(p&&p.r){ v+=p.r; c++ } }); return c?Math.round(v/c):0 })();
+    const rest=R.map((p,i)=>onSet[i]?"":row(p,i)).join("");
+    return `<div class="grouphead">Starters &middot; ${XI.men.length} men${XI.fm?`, ${esc(XI.fm)}`:""} &middot; average rating ${sa}</div>`+sr
+      +(rest?`<div class="grouphead">Depth</div>`+rest:"");
+  }
   return `<div class="grouphead">Starters &middot; average rating ${avg}</div>`+R.slice(0,POS.length).map((p,i)=>row(p,i)).join("")
     +(R.length>POS.length?`<div class="grouphead">Depth</div>`+R.slice(POS.length).map((p,i)=>row(p,i+POS.length)).join(""):"");
 }
@@ -2590,7 +2604,7 @@ function rosterView(){
      the engine fields eleven. The unit rows stay below as the depth they always were. */
   let _xi=""; try{ if(typeof sportStartersHTML==="function")_xi=sportStartersHTML() }catch(e){}
   if(_xi)h+=_xi;
-  h+=`<div class="grouphead">${_xi?"Who is behind them":(typeof scDeep==="function"&&scDeep(R))?"First and second in each unit (the team sheet starts the formation's numbers from each)":(typeof hkDeep==="function"&&hkDeep(R))||(typeof bbDeep==="function"&&bbDeep(R))?"First and second at each spot":(LEAGUE.text&&LEAGUE.text.depthHead)||"First team and backups"} &middot; starters average ${avg}</div>`;   // round 115: hockey's full squad (the rest below)
+  h+=`<div class="grouphead">${_xi?"Who is behind them":(typeof scDeep==="function"&&scDeep(R))?"First and second in each unit (the team sheet starts the formation's numbers from each)":(typeof hkDeep==="function"&&hkDeep(R))||(typeof bbDeep==="function"&&bbDeep(R))?"First and second at each spot":(LEAGUE.text&&LEAGUE.text.depthHead)||"First team and backups"}${_xi?"":` &middot; starters average ${avg}`}</div>`;   // round 115: hockey's full squad (the rest below)
   if(typeof attrShapeHTML==="function")h+=attrShapeHTML(my);   // round 87: the team's shape
   h+=POS.map((P,i)=>{
     const s=R[i], b=R[BK(i)], inj=hurt[i];

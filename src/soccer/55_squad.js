@@ -331,57 +331,71 @@ function REAL_SHAPE(u,p,str){ if(typeof scV43!=="function"||!scV43()||typeof att
   const mean=K.reduce((t,k,j)=>t+W[k]*d[j],0); d=d.map(x=>x-mean);
   p.at=attrFix(K.map((k,j)=>Math.max(1,Math.round(p.r+d[j]))),W,K,p.r); p.ar=p.r }
 
-/* THE STARTING ELEVEN, on the roster screen. Round 151, Ian's tier 0.1:
+/* THE STARTING ELEVEN. Round 151, Ian's tier 0.1:
    "In my starters I only see six players - this should be 11 players who are starters."
-   He was reading `rosterView`, which draws one row per POS entry (`POS.map` in
-   99_app.js), and soccer's POS has SIX units, so six rows. MEASURED: the engine fields
-   ELEVEN (scOnAt on a live Arsenal match: GK 1, CB 2, FB 2, CM 3, W 2, ST 1, eleven
-   distinct men in a 4-3-3), and the tactics panel already draws eleven dots. Only this
-   screen disagreed with both.
-   This reuses the panel's own path, scMine -> scSheet -> Q.u[u].on, so one source decides
-   who starts and the screen cannot drift from the pitch. No weights, no engine change,
-   nothing gated: old careers draw the same eleven they already played.
-   Back to front, the way a team sheet reads. Each man opens his player page, which Ian
-   also asked for, and carries his face, which he noticed was missing. */
-function scStartersRows(){
+   MEASURED, and the measurement moved the fix twice. First: the engine already fields
+   ELEVEN (scOnAt on a live Arsenal match, a 4-3-3: GK 1, CB 2, FB 2, CM 3, W 2, ST 1), so
+   this is display, not engine, and nothing is gated. Second: the screen he reads is
+   `rosterOf`, whose starters group is `R.slice(0,POS.length)` -- the first man of each
+   position TYPE. That one expression is both of his counts: six in soccer, ten in
+   football. A detached call to rosterView() gave eleven while the real screen gave zero,
+   which is what sent me looking for the right one.
+   ONE source for who starts, so no screen can drift from the pitch: the sheet for my own
+   club (what the player actually picked), the automatic sheet for anyone else's, since a
+   roster page is drawn for opponents too and they have no sheet. */
+function scXISlots(t){
+  try{
+    if(!SEA||!SEA.roster||!SEA.roster[t])return null;
+    /* my own club: the sheet the player set for the next match */
+    if(t===S.myTeam&&typeof scMine==="function"){
+      const M=scMine();
+      if(M&&M.n){
+        const Q=scSheet(SEA,t,M.n.opp,M.n.step,M.n.half);
+        if(Q&&Q.v===30&&Q.u)return {fm:Q.fm||"",units:Q.u.map((q,u)=>({u:u,slots:(q.on||[]).slice()}))};
+      }
+    }
+    /* anyone else's, and my own before a fixture exists: the automatic sheet */
+    const day=(typeof scDayOf==="function")?scDayOf(SEA.step||0,0):0;
+    const U=scUnits30(SEA,t,day); if(!U)return null;
+    const fm=scBestFm30(U); const on=scAutoOn30(U,fm,false); if(!on)return null;
+    U.forEach((q,u)=>{ q.n=Math.min(scN(fm,u),q.m.length) });
+    return {fm:fm,units:U.map((q,u)=>({u:u,slots:(on[u]||[]).slice()}))};
+  }catch(e){ return null } }
+/* the flat list of starting roster slots, back to front, with each man's unit label */
+function scXIFlat(t){
+  const X=scXISlots(t); if(!X)return null;
+  const out=[];
+  X.units.forEach(g=>g.slots.forEach(j=>out.push({j:j,u:g.u,lab:SC_UNITL[g.u]||""})));
+  return out.length?{fm:X.fm,men:out}:null; }
+/* what the core asks every sport: which slots start, or nothing if the sport cannot say */
+function sportXISlots(t){ const X=scXIFlat(t); return X?X:null }
+/* the roster screen's own starters group (team and tactics reach the same answer) */
+function sportStartersHTML(){
   try{
     const my=S.myTeam, R=(SEA&&SEA.roster&&SEA.roster[my])||[];
-    if(!R.length)return null;
-    const M=(typeof scMine==="function")?scMine():null;
-    if(!M||!M.n)return null;
-    const Q=scSheet(SEA,my,M.n.opp,M.n.step,M.n.half);
-    if(!Q||Q.v!==30||!Q.u)return null;
+    const X=scXIFlat(my); if(!X||!R.length)return "";
     const hurt={}; try{ SEA.talent.active(my).forEach(e=>hurt[e.idx]=e) }catch(e){}
     const ink=teamColor(my);
-    let n=0;
-    const rows=Q.u.map((q,u)=>{
-      const men=(q.on||[]).map(j=>q.m.find(x=>x.j===j)).filter(Boolean);
-      return men.map(x=>{
-        const p=R[x.j]; if(!p)return "";
-        n++;
-        const inj=hurt[x.j];
-        const feat=S.featured===x.j;
-        return `<div class="depth sc11${inj?' out':''}">`
-          + `<div class="dpos">${esc(SC_UNITL[u]||"")}</div>`
-          + `<div class="dbody"><div class="prow2${feat?' feat':''}" data-feat="${x.j}">`
-          + (typeof faceSVG==="function"?faceSVG(p.n,ink,34,p.age):"")
-          + `<div class="pmain"><div class="pname">`
-          + `<a href="#" data-pl="${x.j}">${esc(p.n)}</a>`
-          + ` <span class="dpos2">${esc(p.p||"")}</span>`
-          + (inj?` <span class="outtag">OUT ${outFor(inj.w,my)}</span>`
-                :` <span class="startag">STARTS</span>`)
-          + (feat?` <span class="feattag">FEATURED</span>`:"")
-          + `</div><div class="fnote">${p.r} overall${p.age?`, ${p.age}`:""}</div></div>`
-          + `</div></div></div>`;
-      }).join("");
+    let av=0,ac=0;
+    X.men.forEach(m=>{ const p=R[m.j]; if(p&&p.r){ av+=p.r; ac++ } });
+    const rows=X.men.map(m=>{
+      const p=R[m.j]; if(!p)return "";
+      const inj=hurt[m.j], feat=S.featured===m.j;
+      return `<div class="depth sc11${inj?' out':''}">`
+        + `<div class="dpos">${esc(m.lab)}</div>`
+        + `<div class="dbody"><div class="prow2${feat?' feat':''}" data-feat="${m.j}">`
+        + (typeof faceSVG==="function"?faceSVG(p.n,ink,34,p.age):"")
+        + `<div class="pmain"><div class="pname">${plLink(my,p.n)}`
+        + ` <span class="dpos2">${esc(p.p||"")}</span>`
+        + (inj?` <span class="outtag">OUT ${outFor(inj.w,my)}</span>`
+              :` <span class="startag">STARTS</span>`)
+        + (feat?` <span class="feattag">FEATURED</span>`:"")
+        + `</div><div class="fnote">${p.r} overall${p.age?`, ${p.age}`:""}</div></div>`
+        + `</div></div></div>`;
     }).join("");
-    if(!n)return null;
-    return {n:n, fm:Q.fm||"", html:rows};
-  }catch(e){ return null } }
-/* the heading the screen shows above them, naming the formation it came from */
-function sportStartersHTML(){
-  const X=scStartersRows(); if(!X)return "";
-  return `<div class="grouphead">Your starting ${X.n===11?"eleven":nOf(X.n,"man","men")}`
-    + `${X.fm?` &middot; ${esc(X.fm)}`:""}</div>`
-    + `<div class="note">The eleven who start the next match, back to front. Tap a name for his page.</div>`
-    + X.html; }
+    if(!rows)return "";
+    return `<div class="grouphead">Your starting ${X.men.length===11?"eleven":nOf(X.men.length,"man","men")}`
+      + `${X.fm?` &middot; ${esc(X.fm)}`:""}${ac?` &middot; they average ${Math.round(av/ac)}`:""}</div>`
+      + `<div class="note">The eleven who start the next match, back to front. Tap a name for his page.</div>`
+      + rows;
+  }catch(e){ return "" } }
