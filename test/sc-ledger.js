@@ -69,7 +69,21 @@ function check(G){ const c=G.c, g={home:c.home,away:c.away,drives:c.drives}; N.g
       ok(!!l&&l.sv===o.line.sv&&l.ga===o.line.ga,'keeper live vs box',`${tag} ${o.n}: live ${l?l.sv+' saves '+l.ga+' against':'no line'}, box ${o.line.sv} saves ${o.line.ga} against`);
       ok(o.line.sv===want&&B.sv===o.line.sv&&o.line.ga===BO.g,'keeper box = on target less goals',`${tag} ${o.n}: box ${o.line.sv} saves ${o.line.ga} against; the team box ${B.sv} saves, their ${BO.sot} on target and ${BO.g} goals`) });
     // the live page shows each team figure once (round 136): the strip its shots and on target, the panel its saves
-    const tt=TT[tm]; if(tt){ const m=Object.fromEntries(tt); ok(m.Saves===B.sv&&m.Shots===undefined&&m.Goals===undefined,'team live vs box',`${tag}: the panel's team line ${JSON.stringify(tt)}; box saves ${B.sv}`) }
+    /* round 151 (Ian, 13 December: "it's better to have them below than above for soccer stats. They should only be
+       shown once"). Round 136 put shots in the strip above and asserted here that the panel did NOT carry them.
+       Ian has now moved them the other way, so the claim moves with him: the PANEL carries Shots, On target,
+       Corners, Fouls and Offsides, each equal to the box, and the STRIP no longer draws them. "Shown once" is still
+       a real assertion, it just points at the other place; the check below reads the strip's own markup to prove it. */
+    const tt=TT[tm]; if(tt){ const m=Object.fromEntries(tt);
+      ok(m.Saves===B.sv&&m.Goals===undefined,'team live vs box',`${tag}: the panel's team line ${JSON.stringify(tt)}; box saves ${B.sv}`);
+      ok(m.Shots===B.sh&&m['On target']===B.sot,'panel team shots = box',`${tag}: the panel ${m.Shots} shots ${m['On target']} on target; box ${B.sh}, ${B.sot}`);
+      ok(m.Corners!=null&&m.Fouls!=null&&m.Offsides!=null,'panel carries the five',`${tag}: ${JSON.stringify(tt)}`);
+      /* it must REACH the strip to judge it: an error or an empty string here would let the next check pass on
+         nothing, which is the vacuous-group trap, so reaching it is its own assertion */
+      let sh=null; try{ sh=A.HL_SPORT.spTallyHTML(G.strip) }catch(e){ sh=null }
+      ok(typeof sh==="string"&&sh.length>0,'shown once: the strip was read',`${tag}: spTallyHTML gave ${sh===null?"an error or nothing":typeof sh}`);
+      if(typeof sh==="string"&&sh.length>0)
+        ok(!/shots|on target|corners|fouls|offsides/i.test(sh),'shown once: not in the strip too',`${tag}: the strip drew ${sh.replace(/<[^>]+>/g," ").replace(/\s+/g," ").slice(0,120)}`) }
     const so=G.strip&&G.strip.o[sd==='home'?0:1]; ok(!!so&&so.sh===B.sh&&so.sot===B.sot,'strip vs box',`${tag}: the strip ${so?so.sh+' shots '+so.sot+' on target':'none'}; box ${B.sh}, ${B.sot}`)
     const ms=outf.reduce((t,o)=>t+o.line.shots,0); ok(ms===B.sh,'men vs team box',`${tag}: the men's shots ${ms}, the team box ${B.sh}`);
     // a man sent off
