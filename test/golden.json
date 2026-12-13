@@ -1,5 +1,5 @@
 {
- "fp": "4188c7d44be5d2f5",
+ "fp": "267608ae997365b8",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -869,6 +869,11 @@
    "fp": "4188c7d44be5d2f5",
    "from": "9bb8b51302251e63",
    "note": "Round 150, engine 50: four builds. Milestones the game recorded and discarded now reach the\nnews desk; the night before an elimination game gets the room and the captain you named; the\nscout names the man who did the damage out of his own box scores; and a man closing on a\ncareer milestone can no longer be crowded off his own team page by a better player's good\nweek. universe moves because uStart carries engV, 49 to 50, and nothing else: forced to\nENGINE_NOW=49 this same build is hash-identical to round 149's record in all seven sports,\nevery field, screens included."
+  },
+  {
+   "fp": "267608ae997365b8",
+   "from": "4188c7d44be5d2f5",
+   "note": "Round 151, engine 51. Five sports move in `universe` and `screens` ONLY: universe is the engine\nstamp 50 to 51 and screens is the round's drawing (senior night, the veteran's farewell, soccer's\ndeadline day and starting eleven, the staged draft, the elimination-night line on the season card),\nnone of it engine-gated. ISOLATED BY MEASUREMENT on cfb's full record: with round 151's football\ncredit change switched off, 28 fields differ and all of them are universe or screens; with it on, 79\ndiffer and `games`, `rec`, `post`, `poll`, `heis` and `champion` are among them. So FOOTBALL'S LONG\nCAREERS DO CHANGE RESULTS from season 2 on, and the one-season fast golden did not show it. The\ncarrier is not form: suppressing noteGame still left 79 fields. It is that a credited man gets\n`pl.last` and `st2`, which 93_morale.js:107 reads through statProd, and morale feeds development, so\nrosters and then results diverge. A defender cannot have season stats in this engine without feeding\nmorale, so the change cannot be made result-neutral without gutting it; it is a real engine change\nand that is why it is gated. Season 1 is identical, and engine 50 is byte-identical before and after\nthe edit (nfl 7144ebdda913ab39, cfb e7a062b9f7e5d594), so careers on 50 are untouched. The fast tier\npassed 158 of 163 with no new failures, and the bands this could have broken held (boxscores'\ntackles leader 155 in 145-205, statsum MATCH). OPEN, and flagged for Ian: the long-career league\nshape is NOT independently verified, because `longrun` is a known failure on the published build too."
   }
  ],
  "result": {
@@ -881,95 +886,95 @@
     "rec": "a5ea692eea29de9a",
     "poll": "230fb67eb133f3c4",
     "heis": "730b5a62dc96c65a",
-    "history": "b0e69de0e8515f2d",
-    "universe": "596c1bb8cc277e05",
-    "screens": "639c2e429a5680ba"
+    "history": "0e1c49cfd9e5d221",
+    "universe": "6435fc5799caed5c",
+    "screens": "2581ab98750d9204"
    },
    {
     "year": 2027,
-    "games": "c3199b2cc3aa4e48",
-    "post": "db30aaa79289c44b",
-    "champion": "Oregon",
-    "rec": "c20aa5b9d30e6ddb",
-    "poll": "a2824fc813b4795e",
-    "heis": "602396efd366ad26",
-    "history": "0b03d98d5f20e942",
-    "universe": "5d49d3780ce35473",
-    "screens": "80a8998e34e6fb68"
+    "games": "5ee1d821af00e735",
+    "post": "e41f8cae5fac961e",
+    "champion": "Ohio State",
+    "rec": "86bfb100f5f60b00",
+    "poll": "0fa623da3792bf9c",
+    "heis": "86a1b9b1dade0a0d",
+    "history": "a0a526691c958de6",
+    "universe": "327194ffb57ebb84",
+    "screens": "46728ce25cf2ac8a"
    },
    {
     "year": 2028,
-    "games": "aa04615d7a927db0",
-    "post": "f39e8dfad5000bc6",
-    "champion": "Miami",
-    "rec": "bbc88af4497300f3",
-    "poll": "affd7cb487331912",
-    "heis": "6a75ced4e3e8d430",
-    "history": "39c302252d51398e",
-    "universe": "4f4ab9de29c2eb04",
-    "screens": "36c3e6b2c5b6ea8b"
+    "games": "8d61ee216d597c1a",
+    "post": "377a27571206f0e1",
+    "champion": "Oregon",
+    "rec": "3efc0204890f88aa",
+    "poll": "066cf3d0b3a0677a",
+    "heis": "9af797e7428dfa17",
+    "history": "40f40043e9281933",
+    "universe": "0d5f85bd0b3afad1",
+    "screens": "e205a90c94d8f782"
    },
    {
     "year": 2029,
-    "games": "8ffcd190c4f1e1e9",
-    "post": "196c7f1cfb5bb821",
-    "champion": "Oregon",
-    "rec": "b8fe0bce1ecced23",
-    "poll": "f18d40f7d5c7ed6b",
-    "heis": "6fa39948e6edb606",
-    "history": "7edef3a357c364d2",
-    "universe": "18f3a45ed10a9c60",
-    "screens": "e1d4e84a0f6c5bcf"
+    "games": "f139775e986333a0",
+    "post": "0668195bab5238de",
+    "champion": "Notre Dame",
+    "rec": "2d8850528a52680c",
+    "poll": "07514d2cb1a543fc",
+    "heis": "b579937bf3c5c54e",
+    "history": "56fe7004e58b4d20",
+    "universe": "1c885fff39459525",
+    "screens": "e44451239c796830"
    }
   ],
   "Rice#2024": [
    {
     "year": 2026,
-    "games": "7d1b8636f21c0e2e",
+    "games": "fed0d527b2f2f293",
     "post": "1cf52f2f4e50d709",
     "champion": "Oregon",
     "rec": "c25db2c38d91c90c",
     "poll": "766a1c1870bdfeb7",
     "heis": "ade06936a6996af7",
     "history": "0a8d43d80960c853",
-    "universe": "5c5288ba158b5542",
-    "screens": "b20662b9d5ce1e7d"
+    "universe": "d74af94b2908a5cd",
+    "screens": "698ca6cd13924f4d"
    },
    {
     "year": 2027,
-    "games": "0d0a312f6478ecfe",
-    "post": "eae74a8de28aac20",
-    "champion": "Ohio State",
-    "rec": "dba622c412425407",
-    "poll": "1707b64b51574740",
-    "heis": "3f250a087397d3a9",
-    "history": "4af1cfcf596ed3b1",
-    "universe": "46bb445bd14ad79d",
-    "screens": "fd5c1fbb6d2b5d1f"
+    "games": "d6a6be8465e535b9",
+    "post": "cb64bf891081b85c",
+    "champion": "LSU",
+    "rec": "3eb2b64a9eede7aa",
+    "poll": "a1cff5001da49010",
+    "heis": "60c9c68a78aff79f",
+    "history": "f68828f909716c34",
+    "universe": "37c41e48d765db65",
+    "screens": "50a97ab0e3783f4f"
    },
    {
     "year": 2028,
-    "games": "3a2d46ca7714aebd",
-    "post": "5bbf45115d5a6636",
-    "champion": "Georgia",
-    "rec": "f3c567716bb0457c",
-    "poll": "1ea742a17d9d0263",
-    "heis": "b149378abe452db2",
-    "history": "7e32f8a8892d7198",
-    "universe": "5be3624a8cfc0302",
-    "screens": "b5c07d210dc9c55d"
+    "games": "251b90ad986e64ba",
+    "post": "1c280d6d42769f0a",
+    "champion": "Indiana",
+    "rec": "caaaf66eee8af9e4",
+    "poll": "8dffd0f2fddbb1c9",
+    "heis": "d2d42e4d4712bf8a",
+    "history": "9ef7294de286f53f",
+    "universe": "e6594991ba1c26e3",
+    "screens": "9ae288548f90352e"
    },
    {
     "year": 2029,
-    "games": "52b67dd5c985b7ea",
-    "post": "cf4846715165e3d2",
-    "champion": "LSU",
-    "rec": "1fb91f3d0e58b5ca",
-    "poll": "f3b0dc6edd8c6752",
-    "heis": "f7e53eea8130e5de",
-    "history": "1eb0e3a124381c89",
-    "universe": "b9351d1741ef29c2",
-    "screens": "6efca02a23df4967"
+    "games": "1b8da655a1c32963",
+    "post": "c53281668cc9cb01",
+    "champion": "USC",
+    "rec": "8af767ba1a58bff1",
+    "poll": "f48776f6d19a3681",
+    "heis": "6bdf0cef1bbab352",
+    "history": "2edc4d4513805400",
+    "universe": "437f3b69dc715243",
+    "screens": "8b27e9b4e4967b49"
    }
   ],
   "Oregon#777": [
@@ -981,33 +986,33 @@
     "rec": "0c2a87bffacc8a7a",
     "poll": "356834378b2e4e70",
     "heis": "593ba7a5e634f848",
-    "history": "f825aa4961292315",
-    "universe": "37e46fe5d7bba22f",
-    "screens": "e2b432d7ded3fcca"
+    "history": "b4f23aad5af2b919",
+    "universe": "55e4541ac311e930",
+    "screens": "ca89e219686d141f"
    },
    {
     "year": 2027,
-    "games": "5f4292c7dbeaeb5d",
-    "post": "b81d3f5dac6a3183",
-    "champion": "LSU",
-    "rec": "f5074580e8d7ec49",
-    "poll": "433fdc1e4e600ab4",
-    "heis": "0e1d52aba019e16d",
-    "history": "841621f2d4409f62",
-    "universe": "b5549a59f3c1a9f7",
-    "screens": "8ae6670f1c41e496"
+    "games": "62a586ebfa10051d",
+    "post": "e12fd7185c61320c",
+    "champion": "Oklahoma",
+    "rec": "57bc4aab68b8bcfa",
+    "poll": "c4ccd156a0420763",
+    "heis": "109c2b416493e17c",
+    "history": "bf4b2e62d2990a19",
+    "universe": "981c08b071c3a461",
+    "screens": "67a89e0990ccd0c8"
    },
    {
     "year": 2028,
-    "games": "ff0d6a615f2ab812",
-    "post": "113f20c23818ccfc",
-    "champion": "Texas",
-    "rec": "880b27304c41bce9",
-    "poll": "aa70ae6eb19eda43",
-    "heis": "abac6e42c6f05e61",
-    "history": "1d2eca58991a26b5",
-    "universe": "4ad0f032b6bca027",
-    "screens": "7ce7559f59c3bd9d"
+    "games": "2925a5ee47cb7269",
+    "post": "a9ba6997ff069271",
+    "champion": "Ohio State",
+    "rec": "dc61468514fb5494",
+    "poll": "529fd2c59361ab88",
+    "heis": "7610ba4fedd64f88",
+    "history": "dbfd8cbe14d94694",
+    "universe": "34bb8bff7c0386de",
+    "screens": "64fc9290fd7a1d9e"
    }
   ],
   "Kent State#31337": [
@@ -1020,8 +1025,8 @@
     "poll": "f320eb0cc214f111",
     "heis": "ce7c66fb77a43064",
     "history": "db6902f7f7a0f1b1",
-    "universe": "7b4554ff46ffba39",
-    "screens": "2dccd630c7eb830b"
+    "universe": "04dd87692af3d027",
+    "screens": "20d2dc97daaff03c"
    },
    {
     "year": 2027,
@@ -1032,8 +1037,8 @@
     "poll": "91e5142bc17ebec9",
     "heis": "702e32603cd14584",
     "history": "ec711f66dc6d1a1e",
-    "universe": "d3565c9d536f5902",
-    "screens": "07542d64a477a2a9"
+    "universe": "65ceba28e0c4b6bc",
+    "screens": "f9e1a91a0b950244"
    },
    {
     "year": 2028,
@@ -1043,9 +1048,9 @@
     "rec": "0b087f0b85485262",
     "poll": "bc450ac2880847e6",
     "heis": "633cfb880a0e7862",
-    "history": "d6221552e1c1731b",
-    "universe": "3d7f1d19f40f02a6",
-    "screens": "cacfbb3504803137"
+    "history": "bb94f61c61e6318f",
+    "universe": "149731590af42f22",
+    "screens": "c3af21485bceb878"
    }
   ],
   "schedules#60": [

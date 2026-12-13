@@ -61,13 +61,9 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
-**The seven FULL goldens, `--check` (no --fast)**, started 01:52, about 5 minutes each, four
-at a time inside the cap. Logs: /private/tmp/claude-501/s/085514742691/scratchpad/gf/<page>.log,
-GFDONE in gf/done.txt.
-Expect soccer, nfl and cfb to MISMATCH (their fast records were re-recorded tonight and the
-changes are meant) and the other four to MATCH. CLAUDE.md's free staleness check applies: a
-full record's FIRST season is the same club, seed and walk as its fast record's only season,
-so their per-field hashes must agree; six of seven were found stale that way in round 137.
+**Re-recording the seven FULL goldens** (`--write`), started 02:28, four at a time, about 14
+minutes for all seven. Logs: /private/tmp/claude-501/s/085514742691/scratchpad/gfw/<page>.log,
+GFWDONE in gfw/done.txt. The `--check` pass before it finished at 02:06.
 
 ### Clock for the rest of the night (Ian asleep from 22:20, back at 08:00)
 | 22:20-23:00 re-record fast goldens (measured) | 23:00-01:00 tier 0: what does the engine
@@ -77,6 +73,27 @@ full goldens | 05:30-07:00 ONE fast tier (73 min measured) | 07:00-08:00 notes, 
 release are his, and those are not tonight's work.
 
 ### Done tonight, round 151
+- **CORRECTION, found by the full goldens: build 10 DOES move football's results, from season
+  2 on.** I had said no result changed; that was true for season 1, which is all the
+  one-season fast golden covers, and wrong for a career. The full records show `games`,
+  `rec`, `post`, `poll`, `heis` and `champion` moving in both footballs.
+  ISOLATED BY MEASUREMENT, not inference: with the credit change switched off, cfb's full
+  record differs in 28 fields and every one is `universe` or `screens`; with it on, 79, the
+  result fields among them. So it is my change, and the rest of tonight's work is clean.
+  The carrier is NOT form. I assumed noteGame pushing form entries was responsible and
+  suppressed it, which took the diff only from 88 fields to 79: a half-measure that bought
+  nothing and added an inconsistency (men with stats but no form), so it was reverted and the
+  working tree is back to the committed change. The real route is that any credited man gets
+  `pl.last` and `st2`, `93_morale.js:107` reads those through statProd, and morale feeds
+  development, so rosters and then results diverge. A defender cannot have season stats in
+  this engine without feeding morale, so this cannot be made result-neutral without gutting
+  what Ian asked for. It is a real engine change, which is what the gate is for: season 1 is
+  identical and engine 50 is byte-identical before and after (nfl 7144ebdda913ab39, cfb
+  e7a062b9f7e5d594), so careers on 50 are untouched.
+  **OPEN FOR IAN: the long-career league shape is NOT independently verified**, because
+  `longrun` is a known failure on the published build too. The fast tier passed 158 of 163
+  and the bands this could have broken held (boxscores' tackles leader 155 in 145-205,
+  statsum MATCH), but that covers a season, not fifteen. Written into the golden notes too.
 - **THE FAST TIER PASSED on build 10 (01:50): 158 of 163, "MATCH no new failures".** 4371s,
   the 73 minutes measured. The five failures are exactly ARCHITECTURE.md's known list and
   every one fails on the published build too: longrun, polish, fb-full, boxscores,
