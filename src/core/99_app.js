@@ -1908,7 +1908,12 @@ function gpRecap(g,w){ let h=""; try{
     const bsTxt=r=>{ const L=r.s||{}; return isPitcher(r.pos)?`${ip(L.ip||0)} IP, ${L.k||0} K, ${L.er||0} ER`:`${L.h||0} for ${L.ab||0}${L.hr?", "+(L.hr>1?L.hr+" HR":"HR"):""}${L.rbi?", "+L.rbi+" RBI":""}${L.bb?", "+L.bb+" BB":""}` };
     const top=sd=>(BL[sd]||[]).map(r=>({r,v:gs(r)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,2);
     const row=(sd,x)=>`<div class="fnote" style="display:flex;align-items:center;gap:8px;margin:3px 0">${typeof faceSVG==="function"?faceSVG(x.r.n,teamColor(g[sd]),30):""}<span><b>${esc(x.r.n)}</b> <span class="dpos">${esc(String(x.r.pos).replace(/\d+$/,""))}</span> ${tNm(g[sd])}: ${esc(String(BS?bsTxt(x.r):statLine(x.r.pos,Object.assign({g:1},x.r.s))).replace(/ in 1 games?$/,"").replace(/,? (\d+ games?|1 game)$/,"").replace(/(\d+)(?:\.0)? (PPG|RPG|APG|BPG|SPG)/g,(m,n,k)=>n+" "+({PPG:"pts",RPG:"reb",APG:"ast",BPG:"blk",SPG:"stl"}[k])))}</span></div>`;   // one game's line, not a season's averages
-    const T=["away","home"].map(sd=>top(sd).map(x=>row(sd,x)).join("")).join("");
+    /* round 151: a sport may name its own top performers (football picks the best at each role across BOTH
+       sides, after Ian saw his own weak quarterback listed for leading his club). The other six keep the
+       best two of each side. */
+    let P=null; try{ if(typeof sportTopPerformers==="function")P=sportTopPerformers(g,BL,gs) }catch(e){ P=null }
+    const T=(P&&P.length)?P.map(x=>row(x.sd,x)).join("")
+      :["away","home"].map(sd=>top(sd).map(x=>row(sd,x)).join("")).join("");
     if(T)h+=`<div class="grouphead">Top performers</div>${T}` }
   }catch(e){} return h }
 function gamePageView(){ const G=gamePageGame(); if(!G)return `<button class="skip small" data-gameback>&larr; Back</button><p>That game isn't in this season's record.</p>`;

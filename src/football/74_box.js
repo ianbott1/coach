@@ -35,3 +35,23 @@ function fbBoxOff44(R,nm,out){ const sub=t=>` <span style="color:var(--muted)">$
   (Q.length?Q:q0?[q0]:[]).forEach(q=>{ if(z(q.s.att)||!Q.length)out.push({c:[nm(q)+sub("passing"),`${z(q.s.cmp)}/${z(q.s.att)}`,z(q.s.pyd),z(q.s.ptd),z(q.s.int)].map(String)}) });
   Q.concat(R.filter(x=>x.pos==="RB")).filter(x=>z(x.s.car)||z(x.s.rtd)).forEach(x=>out.push({c:[nm(x)+sub("rushing"),`${z(x.s.car)} car`,z(x.s.ryd),z(x.s.rtd),""].map(String)}));
   R.filter(x=>(x.pos==="WR"||x.pos==="WR2"||x.pos==="RB")&&(z(x.s.rec)||z(x.s.ctd))).sort((a,b)=>z(b.s.cyd)-z(a.s.cyd)).forEach(x=>out.push({c:[nm(x)+sub("receiving"),`${z(x.s.rec)} rec`,z(x.s.cyd),z(x.s.ctd),""].map(String)})) }
+
+/* round 151 (Ian: "In top performers on the game page, it shows my quarterback in a game even when he had a weak
+   performance. Probably this should show the top quarterback, top running back, top wide receiver, and defensive
+   player combined from both teams"). The old selection took the best TWO of EACH SIDE on its own, so your man was
+   there for leading his own club however the other side's played, which is exactly what Ian saw. Best at each role
+   across both sides instead. That is also the sounder comparison, not just the one asked for: statProd is a total
+   and is not comparable ACROSS positions (the note at 93_morale.js:689), and this only ever ranks a man against
+   men of his own role. Core keeps its own two-a-side selection for the other six sports; this is football only.
+   `gs` is passed in so the score is the page's own, not a second definition of it. */
+function sportTopPerformers(g,BL,gs){
+  const ROLE=[p=>p==="QB", p=>p==="RB", p=>p==="WR"||p==="WR2",
+              p=>p==="EDGE"||p==="DT"||p==="LB"||p==="CB"||p==="S"];
+  const all=[];
+  ["away","home"].forEach(sd=>(BL[sd]||[]).forEach(r=>{ if(r)all.push({sd:sd,r:r,v:gs(r)}) }));
+  const out=[];
+  ROLE.forEach(is=>{ let best=null;
+    all.forEach(x=>{ if(!is(String(x.r.pos)))return; if(!(x.v>0))return; if(!best||x.v>best.v)best=x });
+    if(best)out.push(best) });
+  return out;
+}
