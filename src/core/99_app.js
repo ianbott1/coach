@@ -3866,6 +3866,7 @@ function seasonRowsFor(t){
     // yours only where you coached this club that year (after a move it showed your other job's grades)
     const mine=(h.team||S.myTeam)===t;
     return {year:h.year,hi:mine?hi:-1,rec:histRec((h.teams&&h.teams[t])?r:null,h,t)||wdl(r[0],r[1],r[3]),rank:r[2],res:res,grade:(mine?h.grade:null),
+            night:(mine&&(S.nights||{})[h.year])||null,
             champ:h.champion===t,conf:cc?(LEAGUE.conf.names[cc]||cc.replace(/ champions$/,"")):null,
             coach:!!(h.coaching&&h.coaching.firedList.indexOf(t)>=0)};
   }).reverse();
@@ -3979,7 +3980,8 @@ function teamCard(t){
     <div class="ymain"><div class="yrec">${r.rec}
       <span class="yrank">${r.rank<=RANK_TOP?"final #"+r.rank:"unranked"}</span></div>
     <div class="yres">${esc(r.res)}${r.conf?" &middot; "+esc(r.conf)+" champion":""}${
-      r.coach?' &middot; <span class="coachtag">new coach hired</span>':""}</div></div>
+      r.coach?' &middot; <span class="coachtag">new coach hired</span>':""}</div>${
+      r.night&&r.night.lab?`<div class="ynight">On the brink, you told them: &ldquo;${esc(r.night.lab)}&rdquo;</div>`:""}</div>
     ${has?`<button class="ycard" data-card="${idx}" title="Season card">&#8599;</button>`:""}
     </div>`}).join("");
   return h;

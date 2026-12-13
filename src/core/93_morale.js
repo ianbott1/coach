@@ -397,6 +397,20 @@ function answerTalk(a){
   const T=SEA&&SEA.ppl&&SEA.ppl.pend; if(!T||T.done)return;
   if(!talkOpts(T).some(o=>o[0]===a))return;
   S.talks=S.talks||{}; S.talks[T.y+":"+T.id]=a; SEA.talkLog=S.talks;
+  /* ROUND 151, tier 1 thread 4: THE NIGHT IS RECORDED.
+     The triage asks for the biggest night to be "recorded on the season card and in the
+     Dynasty page", and round 150 built the room but not the record: `S.talks` keeps only
+     "year:id" -> answer, with no trace of WHICH kind of night it was, so nothing
+     downstream could report it and `95_card.js` had no mention of a talk at all. The
+     choice was applied and then invisible.
+     Kept additively, so a career that predates this simply has no night for its past
+     seasons. Only the decider is kept: it is the one the triage names, and a card that
+     listed every team talk would say nothing. */
+  try{ if(T.k==="decider"){
+    const lab=(talkOpts(T).find(o=>o[0]===a)||[])[1]||"";
+    S.nights=S.nights||{};
+    S.nights[T.y]={a:a,lab:lab,n:T.n||"",opp:T.opp||"",yw:T.yw,ow:T.ow};
+  } }catch(e){}
   if(T.k==="minutes"&&a==="start"&&T.slot!=null){ const R=SEA.roster[S.myTeam]; if(R&&R[BK(T.slot)]&&R[BK(T.slot)].n===T.n&&typeof promote==="function"){ applyTalk(SEA,T,a); promote(T.slot); return } }
   applyTalk(SEA,T,a); save(); render() }
 

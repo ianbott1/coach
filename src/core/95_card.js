@@ -89,6 +89,9 @@ function seasonCardText(h, team){
   else if(h.rank)bits.push(`finished No. ${h.rank}`);
   if(LEAGUE.cardLine){ const x=LEAGUE.cardLine(h,team); if(x)bits.push(x) }   // a league's own honour (soccer: the FA Cup)
   if(c.bestWin)bits.push(`beat ${c.bestWin.rank?"No. "+c.bestWin.rank+" ":""}${c.bestWin.opp} ${c.bestWin.score}`);
+  /* round 151: the biggest night, if there was one. The triage asked for the choice to be
+     recorded here and it was not kept at all until now. */
+  try{ const N=(S.nights||{})[h.year]; if(N&&N.lab)bits.push(`on the brink: "${N.lab}"`) }catch(e){}
   return `${c.coach}, ${h.year}. ${bits.join(" \u2014 ")}. ${LEAGUE.text.site}`;
 }
 
