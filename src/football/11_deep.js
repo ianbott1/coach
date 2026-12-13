@@ -132,10 +132,52 @@ function fbXIFlat(t){
     const men=[], take=(T)=>T.forEach(([i,n,lab])=>{
       const F=fbFit(R,i,H);                       /* the fit men at that spot, the game's own order */
       for(let k=0;k<n;k++){ const j=F[k]; if(j!=null&&R[j])men.push({j:j,u:i,lab:lab}) } });
-    take(FB_XI_OFF); const nOff=men.length; take(FB_XI_DEF);
+    take(FB_XI_OFF);
+    /* round 151: the tight end and the centre, who are not on the roster grid (see FB_OFF51 above). They carry
+       no slot, so they ride as `spec` and the roster screen draws them beside the nine. */
+    const X=fbOff51(t);
+    if(X)FB_OFF51.forEach(([k,lab])=>{ if(X[k])men.push({j:null,spec:X[k],u:4,lab:lab==="Tight end"?"TE":"C"}) });
+    const nOff=men.length; take(FB_XI_DEF);
     if(!men.length)return null;
     const nDef=men.length-nOff;
     return {fm:`${nOff} on offence, ${nDef} on defence`, men:men, off:nOff, def:nDef};
   }catch(e){ return null } }
 /* what the core asks every sport: which slots start, or nothing if the sport cannot say */
 function sportXISlots(t){ return fbXIFlat(t) }
+
+/* ============ round 151 (engine 51): the tight end and the centre ============
+   Ian, tier 0.1: "There should be 11 starters on offense and 11 on defense no?"
+   The offence could field only NINE real men. POS carries no tight end at all and ONE line label (OT) where a
+   line needs five, and adding POS entries is the expensive route: fbSlots is s+k*POS.length and BK(i) is
+   i+POS.length, so a new entry renumbers every stored index (S.featured, injury idx, the stat slots, the draft).
+   So these two arrive the way round 136's kicker and punter did: named men who exist in the universe, from their
+   own hash stream, carrying NO rating and NO weight, with POS.length untouched and nothing the games play out
+   moved. The defect round 136 exists to have fixed was men on no roster, so they are put in the universe and
+   drawn, not named at render time.
+   They are kept in u.off51, NOT in u.spec: pro football's spec belongs to its front office (it exists only once
+   contracts convert) and its ratings feed fbKickCtx, so adding to it would change kicking. u.off51 is read by
+   nothing else.
+   No summer hook, and none needed: the man is a function of the club, the role and a four-year generation, so
+   he ages with the calendar and his successor is already decided. Nothing is stored that a save must carry, and
+   a career that adopts 51 at its summer finds the same two men a new career would.
+   The honest limit is the kicker's: NAMED, not simulated. Giving the line real weight is a separate build. */
+const FB_OFF51=[["TE","Tight end"],["C","Centre"]];
+const FB_OFF51_GEN=4;                                   /* a four-year generation, as a college career runs */
+function fbOff51On(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=51 }
+function fbOff51Make(t,role,gen){
+  const R=new RNG(strHash("fboff51|"+t+"|"+role+"|"+gen));
+  return {n:(typeof playerName==="function"?playerName(R):role+" "+gen),p:role,gen:gen} }
+/* the club's two, for the universe's current year; made once and kept on u.off51 so every screen reads one man */
+function fbOff51(t){
+  try{
+    if(!fbOff51On())return null;
+    const u=(typeof U!=="undefined")?U:null; if(!u||!t)return null;
+    const yr=u.year||0, gen=Math.floor(yr/FB_OFF51_GEN);
+    if(!u.off51)u.off51={};
+    let S=u.off51[t];
+    if(!S||S.gen!==gen){ S={gen:gen}; FB_OFF51.forEach(([k])=>{ S[k]=fbOff51Make(t,k,gen) }); u.off51[t]=S }
+    /* his year within the generation is his class and his years in the side */
+    const inGen=yr-gen*FB_OFF51_GEN;
+    FB_OFF51.forEach(([k])=>{ if(S[k]){ S[k].c=inGen; S[k].age=21+inGen } });
+    return S;
+  }catch(e){ return null } }
