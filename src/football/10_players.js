@@ -328,6 +328,35 @@ function teamLines44(rng,c){
   c.drives.forEach((d,k)=>{ const w=rows[k]&&rows[k].who; if(!w||d.home===home||w.k!=="int")return; const o=ln(byN(d.by&&d.by["d"+w.i])); if(o){ if("ints" in o)o.ints++; else o.pd=(o.pd||0)+1 } });
   // the nickel and dime backs (review round): a few tackles a game, a pass broken up now and then
   [8,9].forEach(i=>{ const p=bkOf(i); if(!p||!slot[i])return; const o=ln(p); o.tkl+=Math.round(rng.r()*3.4); if(rng.r()<0.18)o.pd++; if(o.ints&&o.tkl<1)o.tkl=1 });
+  /* round 151 (engine 51). Ian, 12 December: "Only six players are making tackles in a game
+     which seems wrong" and "There are no defensive players in the in game stats".
+     MEASURED on the published build, all 40 slots unfiltered, three pro games: SEVEN
+     defenders carry a tackle -- the five starters plus the CB and S backups the line above
+     has always credited (EDGE@5:12 DT@6:12 LB@7:18 CB@8:16 S@9:19 CB@18:6 S@19:4). A
+     defence fields ELEVEN, so the four it never named are the second edge rusher, the
+     second interior lineman and the second and third linebacker: half the front seven's
+     rotation was invisible, and a pass rusher's understudy could record nothing at all.
+     This is `teamLines44`, which is the path that RUNS: teamLines dispatches here whenever
+     ENGINE_V>=44 and the roster is four deep, so the same four lines added to fbBenchLines
+     would have been dead code.
+     Men are chosen with kth(i,k) (fbOn underneath) so injuries flow, and skipped when
+     already on the field. ADDITIVE and on its OWN rng stream, so every line the old code
+     writes stays byte-identical and the season leaders the calibration bands watch
+     (boxscores' tackles leader, statsum's sacks leader among EDGE and DT) do not move.
+     Gated because 80_season.js:120 keeps a season on the credits it began with. */
+  if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=51){
+    const r2=new RNG(strHash("fb-d11|"+((c.sea&&c.sea.year)||0)+"|"+((c.sea&&c.sea.step)||0)+"|"+c.tm+"|"+(c.side||"")));
+    const give=(i,k,tk,sk)=>{ const p=kth(i,k); if(!p||onF.has(p))return;
+      const o=ln(p); if(!o)return;
+      o.tkl=(o.tkl||0)+Math.round(r2.r()*tk);
+      if(sk&&r2.r()<sk)o.sck=(o.sck||0)+1;
+      if(o.sck&&!(o.tkl>0))o.tkl=1;                 /* a sack is a tackle */
+    };
+    give(5,1,3.0,0.20);   /* the second edge rusher: he rushes, so he gets sacks */
+    give(6,1,2.8,0.12);   /* the second interior lineman */
+    give(7,1,2.6,0.05);   /* the second linebacker */
+    give(7,2,1.8,0);      /* the third linebacker, on the field in a base front */
+  }
   return c.act.map(x=>({pl:x.pl,pos:x.P,line:L[x.i]})).concat([...X.values()]);
 }
 function addStats(dst,src){
