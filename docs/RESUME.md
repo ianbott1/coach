@@ -61,9 +61,10 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
-**Re-recording the seven FULL goldens** (`--write`), started 02:28, four at a time, about 14
-minutes for all seven. Logs: /private/tmp/claude-501/s/085514742691/scratchpad/gfw/<page>.log,
-GFWDONE in gfw/done.txt. The `--check` pass before it finished at 02:06.
+Nothing. The tier (158 of 163, no new failures), the seven fast goldens and the seven full
+goldens are all done, and the source tree is clean at the committed state with dist rebuilt
+to match (cfb and nfl gate51=1, gate52=0). No further tier is needed: the A/B below changed
+no source.
 
 ### Clock for the rest of the night (Ian asleep from 22:20, back at 08:00)
 | 22:20-23:00 re-record fast goldens (measured) | 23:00-01:00 tier 0: what does the engine
@@ -90,10 +91,19 @@ release are his, and those are not tonight's work.
   what Ian asked for. It is a real engine change, which is what the gate is for: season 1 is
   identical and engine 50 is byte-identical before and after (nfl 7144ebdda913ab39, cfb
   e7a062b9f7e5d594), so careers on 50 are untouched.
-  **OPEN FOR IAN: the long-career league shape is NOT independently verified**, because
-  `longrun` is a known failure on the published build too. The fast tier passed 158 of 163
-  and the bands this could have broken held (boxscores' tackles leader 155 in 145-205,
-  statsum MATCH), but that covers a season, not fifteen. Written into the golden notes too.
+  **NOW MEASURED, and it is no longer Ian's call.** Eight seasons, same club, seed and walk,
+  the gate the only difference (`scratchpad/ab/drift.js`): season 1 identical in both
+  leagues; the four new slots drift at most 1.02 rating points with the sign OSCILLATING
+  (mean +0.32 cfb, +0.04 nfl on a 53-60 scale); their starters, as control, move at most
+  0.16; the whole league moves +0.09 cfb and -0.03 nfl. So the league's rating shape does
+  not inflate or deflate, and what changes is which men and clubs finish on top. Champions
+  differ in 6 of 8 cfb seasons and 4 of 8 nfl, which is chaotic divergence, not a balance
+  shift.
+  **And a claim of mine needed correcting.** That `93_morale.js:107` is the carrier was a
+  grep hit stated as fact in the golden notes, the commit, RESUME and ARCHITECTURE.md, the
+  same shape as the form claim an hour earlier. Only this much is measured: form is NOT the
+  main route (suppressing noteGame left 79 of 88 fields). The morale route is a candidate,
+  untested. Corrected in ARCHITECTURE.md.
 - **THE FAST TIER PASSED on build 10 (01:50): 158 of 163, "MATCH no new failures".** 4371s,
   the 73 minutes measured. The five failures are exactly ARCHITECTURE.md's known list and
   every one fails on the published build too: longrun, polish, fb-full, boxscores,

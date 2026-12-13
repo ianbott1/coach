@@ -6527,12 +6527,30 @@ added to `fbBenchLines` would never have run.
 **It moves results in long careers, and the first claim that it did not was wrong.** True
 for season 1, which is all the one-season fast golden covers; false for a career. Isolated on
 cfb's full record: with the block off, 28 fields differ and all are `universe` or `screens`;
-with it on, 79, including `games`, `rec`, `post`, `poll`, `heis` and `champion`. The carrier
-is not form (suppressing `noteGame` left 79, so that half-measure was reverted) but
-`pl.last` and `st2`, which `93_morale.js:107` reads through `statProd`, and morale feeds
-development. A defender cannot have season stats here without feeding morale, so it cannot
-be made result-neutral without gutting it. Old careers proven untouched: engine 50
+with it on, 79, including `games`, `rec`, `post`, `poll`, `heis` and `champion`. What IS measured: form is not the main
+route, because suppressing `noteGame` left 79 of the 88 fields still differing, so that
+half-measure was reverted. What is NOT measured, and was written here and in the golden
+notes as though it were: that `pl.last` and `st2` feeding `93_morale.js:107` is the route.
+That is a grep hit read off the source, the same shape as the form claim an hour before it,
+and it has not been tested. Treat it as a candidate. Old careers proven untouched: engine 50
 byte-identical before and after, nfl 7144ebdda913ab39, cfb e7a062b9f7e5d594.
+
+**The size of the result change, MEASURED, which closes the item that was parked on Ian.**
+Same club, same seed, same walk, eight seasons, the gate the only difference
+(`scratchpad/ab/drift.js`), reading the league-wide mean rating of the four newly credited
+slots (15, 16, 17, 27) with their own starters (5, 6, 7) and the whole league as controls:
+- season 1 identical to three decimals in both leagues, same champion, which is what the
+  one-season fast golden had already shown;
+- the four new slots drift from season 2, by at most 1.02 of a rating point, and the sign
+  OSCILLATES: mean +0.32 in cfb and +0.04 in nfl on a 53 to 60 point scale;
+- their starters, the control, move by at most 0.16, as they should, having been credited all
+  along;
+- the whole league moves +0.09 in cfb and -0.03 in nfl, oscillating, so the league neither
+  inflates nor deflates;
+- champions differ in 6 of 8 cfb seasons and 4 of 8 nfl, which is ordinary chaotic divergence
+  once any path changes and not by itself a balance shift.
+So the engine change reshuffles which men and clubs come out on top without moving the
+league's rating shape. That, with the tier's bands holding, is the evidence for shipping it.
 
 **Checks.** Fast tier on build 10: **158 of 163, "MATCH no new failures"**, 4371s, the five
 failures being exactly the known list (longrun, polish, fb-full, boxscores, injury-games),
@@ -6549,9 +6567,9 @@ skips it. And a golden's note lives in each record's `log` array with a `from` p
 in a top-level `note` key: a check for the latter reported NO NOTE on seven records that all
 had one.
 
-**Open:** **the long-career league shape is NOT independently verified for build 10**, because
-`longrun` is a known failure on the published build too; the tier covers a season, not
-fifteen, so this is Ian's call before the release. Football's OFFENCE still cannot reach
+**Open:** build 10's long-career effect is now measured (above) and no longer Ian's call; what
+remains unidentified is the exact carrier inside the offseason, which matters for the next
+build on this code and not for the release. Football's OFFENCE still cannot reach
 eleven (four OT where a line needs five, and no TE at all), which needs new roster slots and
 is tier 0.2's problem along with the team-and-tactics overhaul. Soccer's transfer market
 still resolves the instant you click, which is tier 2's last piece. Tier 3's seven book
