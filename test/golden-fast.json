@@ -1,5 +1,5 @@
 {
- "fp": "d73a0f3291c877aa",
+ "fp": "2d23766af60769e5",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -360,6 +360,11 @@
    "fp": "d73a0f3291c877aa",
    "from": "adea3c8aff4479f3",
    "note": "Round 151, engine 51. Two fields move and nothing else, measured field by field on all seven before this re-record: universe and screens. universe is the engine stamp (S.uStart carries engV, 50 to 51), the same move round 150 saw. screens is round 151's new nights drawing in the walk: senior night before the last home game in the colleges, the veteran's farewell after it in the pro leagues, the staged draft, signing day, soccer's deadline day, and the elimination-night line on the season card. games, rec, history, post, champion and poll all MATCH, so the early return the nights put in doAdvance costs the walk one loop iteration and changes no result. Hockey moves universe alone, so its farewell never draws in the fast walk."
+  },
+  {
+   "fp": "2d23766af60769e5",
+   "from": "d73a0f3291c877aa",
+   "note": "Round 151 build 10, engine 51: football's defensive ELEVEN. Measured on both builds, same seed\nand walk, all 40 slots unfiltered: the published build credits SEVEN defenders with a tackle\nand this one credits ELEVEN, with the original seven byte-identical (EDGE@5:12/3sk DT@6:12/1sk\nLB@7:18 CB@8:16 S@9:19 CB@18:6 S@19:4) plus the four a defence fields and this game never named\n(EDGE@15:6/1sk DT@16:6 LB@17:4 LB@27:2). Men with a season line 16 of 40 to 20 of 40, and the\nsecond edge rusher now records sacks. Additive on its own rng stream, in teamLines44, which is\nthe path that runs (teamLines dispatches there whenever ENGINE_V>=44 and the roster is four\ndeep). Three fields move, `history`, `universe` and `screens`, all three of which carry season\nstat lines; `games`, `rec`, `post`, `champion` and `poll` all MATCH, so no result changed. Old\ncareers proven identical at engine 50, before and after the edit: nfl 7144ebdda913ab39, cfb\ne7a062b9f7e5d594. Calibration held: boxscores' tackles leader 155 in band 145-205 and statsum\nMATCH. The two failing tests, boxscores and fb-full, fail with identical text on the published\nbuild."
   }
  ],
  "result": {
@@ -372,9 +377,9 @@
     "rec": "a5ea692eea29de9a",
     "poll": "230fb67eb133f3c4",
     "heis": "730b5a62dc96c65a",
-    "history": "b0e69de0e8515f2d",
-    "universe": "8609c28ff6903f38",
-    "screens": "28c18f17b49b5b35"
+    "history": "0e1c49cfd9e5d221",
+    "universe": "6435fc5799caed5c",
+    "screens": "2581ab98750d9204"
    }
   ]
  }
