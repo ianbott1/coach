@@ -1607,6 +1607,11 @@ function commitOffseason(){
     featured:(S.featured!==undefined?S.featured:null), deploy:S.deploy||null}), A, oldTeam);
   try{ signingCapture(_sgBefore) }catch(e){}
   S.featured=null;
+  /* commitOffseason's main path does not render, so signing day would depend on whatever
+     happens to draw next. MEASURED by pressing the real control: after a commit the
+     screen still showed the offseason. The capture is the only entry point this feature
+     has, so it draws itself. */
+  try{ if(typeof signingOn==="function"&&signingOn()){ save(); render() } }catch(e){}
 }
 
 /* One coach's year, written into their own book. In a hot seat every coach

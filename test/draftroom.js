@@ -40,7 +40,12 @@ for(const [file,team,lg] of CASES){
      a build where the room works. (It did exactly that the first time: raid, count,
      fallback and plural all fell to 0 together, which is the signature of a precondition,
      not four separate faults.) */
-  A.S.dnRev={key:9e9,k:9999};
+  /* Set the cursor the way the VIEW does, not with a sentinel: draftNightHTML keys
+     S.dnRev to the batch's last pick and resets to k:0 whenever the key does not match,
+     so {key:9e9} was silently overwritten and every group still read a closed room. Draw
+     once to let the view key it, then open it. */
+  A.draftNightHTML();
+  if(A.S.dnRev)A.S.dnRev.k=9999;
   /* case 1: a man who WAS taken sits top of your board */
   P.board=[taken[1],avail[0],taken[0],avail[1]].filter(x=>x!=null);
   let h=A.draftNightHTML();
