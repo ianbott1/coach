@@ -1,5 +1,5 @@
 {
- "fp": "d8b416dd4d06f1d7",
+ "fp": "c51384f94ea82946",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -345,6 +345,11 @@
    "fp": "d8b416dd4d06f1d7",
    "from": "544019f2fe1b7406",
    "note": "Round 150, engine 50: four builds. Milestones the game recorded and discarded now reach the\nnews desk; the night before an elimination game gets the room and the captain you named; the\nscout names the man who did the damage out of his own box scores; and a man closing on a\ncareer milestone can no longer be crowded off his own team page by a better player's good\nweek. universe moves because uStart carries engV, 49 to 50, and nothing else: forced to\nENGINE_NOW=49 this same build is hash-identical to round 149's record in all seven sports,\nevery field, screens included."
+  },
+  {
+   "fp": "c51384f94ea82946",
+   "from": "d8b416dd4d06f1d7",
+   "note": "Round 151, engine 51. Two fields move and nothing else, measured field by field on all seven before this re-record: universe and screens. universe is the engine stamp (S.uStart carries engV, 50 to 51), the same move round 150 saw. screens is round 151's new nights drawing in the walk: senior night before the last home game in the colleges, the veteran's farewell after it in the pro leagues, the staged draft, signing day, soccer's deadline day, and the elimination-night line on the season card. games, rec, history, post, champion and poll all MATCH, so the early return the nights put in doAdvance costs the walk one loop iteration and changes no result. Hockey moves universe alone, so its farewell never draws in the fast walk."
   }
  ],
  "result": {
@@ -358,8 +363,8 @@
     "poll": "ba9e3899b85863f9",
     "heis": "062af502c87fd1fb",
     "history": "5b8a0dfcd1f48076",
-    "universe": "7251f64c1dfd6103",
-    "screens": "679420c8225ee8c1"
+    "universe": "ae40c0f130b590cc",
+    "screens": "eecaec0937275189"
    }
   ]
  }
