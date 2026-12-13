@@ -61,30 +61,38 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
-(nothing)
+Four `lastgame` probes (nhl, mlb, nba, epl) at BUDGET=420, asking why hockey's farewell
+never fired. Logs: /private/tmp/claude-501/s/085514742691/scratchpad/lg3-<lg>.log
 
 ### Done tonight, round 151 on branch `round151`, engine 51
-All five builds committed. Tier 2 of the triage is COMPLETE.
-1. **The draft room reacts** (`91_draftnight.js`): a man off your board taken, a run at a
-   position, or who just went. Ungated at Ian's call.
-2. **Signing day** (`92_signing.js`, new): cfb and ncaab had no offseason moment at all.
-   19 named men in cfb, 7 in ncaab, revealed one at a time, 3 to 6 beats a night.
-3. **The draft arrives** one pick at a time, replacing a CSS fade that put every name in
-   the DOM at once. Rows go 1,2,3,4,5,6; the board waits its turn; Skip is identical.
+Seven builds. Tier 2 COMPLETE; tier 1 thread 4's record COMPLETE.
+1. **The draft room reacts** to your board: a man taken off it, a run at a position.
+2. **Signing day** for cfb (19 named men) and ncaab (7), which had no offseason moment.
+3. **The draft arrives** one pick at a time, replacing a CSS fade.
 4. **Deadline day** in soccer on the same stager: men go OUT as well as in.
-5. **The biggest night is recorded**: `S.nights[year]` keeps the chosen words, and the
-   season card and career page print them. Tier 1 thread 4's record is now MET.
+5. **The biggest night is recorded**: `S.nights[year]` keeps the chosen WORDS, and the
+   visible card (`seasonCardSVG`) and the career row print them.
+6. **Senior night**, before the last home game in both colleges.
+7. **The veteran's last game**, after the last home game in the pro leagues.
 
-Tests: `test/draftroom.js` 8 groups x 4 sports MATCH; `test/signingday.js` 7 groups x 3
-leagues MATCH. Both score 0 on the published build and exit non-zero there.
-Old careers: **engine-50 fast goldens MATCH in all seven.**
+Tests: `draftroom.js` 8 groups x 4 sports MATCH; `signingday.js` 7 groups x 3 leagues
+MATCH; `night.js` 9 groups MATCH (published build: svg 0, row 0).
+
+Three faults found by measuring, each one mine and each one claimed working first:
+- signing day was green on six groups and UNREACHABLE (no render on commitOffseason's path)
+- build 5 wrote to `seasonCardText`, the CLIPBOARD copy, not the card on screen
+- senior night fired a WEEK EARLY: fixtures are 0-based, the weeks label is 1-based, and
+  the probe that passed it only checked the button played A game, not the last HOME game
 
 ### Next action, in order
-1. `test/night.js` for build 5, then run it on this build and the published one.
-2. Senior night and the veteran's last game: thread 4's last two, absent from the source.
-3. Tier 3's seven book contradictions, each reproduced on today's build before fixing.
-4. Tier 4's eight named defects (tight ends do not exist in pro football is the big one).
-5. 05:00 seven full goldens; 06:00 ONE fast tier (73 min measured); 07:15 notes and push.
+1. Read the four probes; settle hockey's farewell (fires, or honestly cannot).
+2. `test/senior.js`: counted groups for both moments, failing on the published build.
+3. **Goldens: senior night draws INSIDE the walk in cfb and ncaab, so their `screens`
+   hash moves.** Measure field by field, expect `screens` alone, then re-record with a note.
+   RESUME's "engine-50 MATCH in all seven" is stale for those two until this is done.
+4. Tier 3's seven book contradictions, each reproduced on today's build before any fix.
+5. Tier 4's eight named defects (pro football tight ends do not exist is the big one).
+6. 05:00 seven full goldens; 06:00 ONE fast tier (73 min measured); 07:15 notes.
 
 ### Waits on Ian
 - The URL question (his name in `ianbott1.github.io/coach`, and hardcoded in five pages).

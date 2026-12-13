@@ -74,7 +74,7 @@ function signingRank(G){
   if(G._rank)return G._rank;
   const R=(SEA.roster||{})[G.team]||[];
   const mineAt=p=>R.filter((q,i)=>q&&q.p===p&&G.men.every(x=>x.i!==i));
-  const inOnly=G.kind==="senior"?[]:G.men.filter(m=>!m.out);
+  const inOnly=(G.kind==="senior"||G.kind==="farewell")?[]:G.men.filter(m=>!m.out);
   const best=inOnly.reduce((b,x)=>!b||x.r>b.r?x:b,null);
   const walk=[], push=[];
   inOnly.forEach(m=>{
@@ -92,6 +92,11 @@ function signingRank(G){
      in priority order and then cut to the cap. */
   const cap=Math.max(2,Math.min(6,Math.ceil(G.men.length/3)));
   const queue=[];
+  if(G.kind==="farewell"){
+    const o=G.men[0];
+    if(o)queue.push([o.n,`${o.age} years old. Few play on from here.`]);
+    if(G.men[1])queue.push([G.men[1].n,`${G.men[1].age} as well, and on the same road.`]);
+  }
   if(G.kind==="senior"){
     const best=G.men[0];                      /* already sorted by rating */
     if(best)queue.push([best.n,`The best of them, and the loudest cheer of the night.`]);
@@ -125,15 +130,15 @@ function signingSay(G,k){
   }catch(e){ return "" } }
 
 function signingHTML(){
-  const G=S.sign, mkt=G.kind==="market", sen=G.kind==="senior";
+  const G=S.sign, mkt=G.kind==="market", sen=G.kind==="senior", fw=G.kind==="farewell";
   const shown=G.men.slice(0,G.at), left=G.men.length-G.at;
   const ins=G.men.filter(m=>!m.out).length, outs=G.men.length-ins;
-  let h=`<div class="dateline"><h2>${sen?"Senior night":mkt?"Deadline day":"Signing day"}</h2><span>${G.y}</span></div>`;
+  let h=`<div class="dateline"><h2>${fw?"The last home game":sen?"Senior night":mkt?"Deadline day":"Signing day"}</h2><span>${G.y}</span></div>`;
   const done=G.at>=G.men.length;
   h+=`<div class="banner"><div class="bkick">${esc(G.team)}</div>`
-   + `<div class="btitle">${done?(sen?"They walk off for the last time.":mkt?"The window is shut.":"Your class is in.")
-       :G.at?(sen?"The next name is called.":mkt?"The phone is still going.":"They keep coming.")
-       :(sen?"Their last night in this building.":mkt?"The window is open.":"The first fax is through.")}</div>`
+   + `<div class="btitle">${done?(fw?"That may have been the last time this crowd sees him.":sen?"They walk off for the last time.":mkt?"The window is shut.":"Your class is in.")
+       :G.at?(fw?"And he may not be the only one.":sen?"The next name is called.":mkt?"The phone is still going.":"They keep coming.")
+       :(fw?"The home crowd stood for him at the end of the regular season.":sen?"Their last night in this building.":mkt?"The window is open.":"The first fax is through.")}</div>`
    + `<div class="bsub">${done
        ? (sen
           ? `${nOf(G.men.length,"man","men")} in their final year, honoured before kickoff.`
@@ -142,16 +147,16 @@ function signingHTML(){
           : `${nOf(G.men.length,"man","men")} signed. They are on the roster for ${G.y}.`)
        : `${nOf(left,"name")} still to come.`}</div></div>`;
   if(shown.length){
-    h+=`<div class="grouphead">${sen?"Called out tonight":mkt?"Business done":"Signed"}</div>`;
+    h+=`<div class="grouphead">${fw?"Into his last years":sen?"Called out tonight":mkt?"Business done":"Signed"}</div>`;
     h+=shown.map((m,k)=>`<div class="sgrow${k===G.at-1?" sgnew":""}${m.out?" sgout":""}">`
       + `<div class="fmain"><div class="fname">${m.out?`<span class="sgtag">OUT</span> `:""}${esc(m.n)} <span class="dpos">${esc(m.p)}</span></div>`
-      + `<div class="fnote">${sen?`${m.r} overall, final year`:m.out?"leaves the club":`scouts say ~${m.r}`}</div>${signingSay(G,k)}</div></div>`).join("");
+      + `<div class="fnote">${fw?`${m.age}, and ${m.r} overall`:sen?`${m.r} overall, final year`:m.out?"leaves the club":`scouts say ~${m.r}`}</div>${signingSay(G,k)}</div></div>`).join("");
   }
   if(!done){
     h+=`<button class="skip" data-sgnext="1">Next name</button>`;
-    h+=`<button class="skip" data-sgall="1">${sen?"Call them all":mkt?"Show the whole window":"Show the whole class"}</button>`;
+    h+=`<button class="skip" data-sgall="1">${fw?"Who else":sen?"Call them all":mkt?"Show the whole window":"Show the whole class"}</button>`;
   }else{
-    h+=`<button class="skip" data-sgdone="1">${sen?"Play the game":`On to ${G.y}`}</button>`;
+    h+=`<button class="skip" data-sgdone="1">${fw?"Carry on":sen?"Play the game":`On to ${G.y}`}</button>`;
   }
   return h;
 }
@@ -177,19 +182,44 @@ function bindSigning(){
    check that re-reads the last week would fire again at every postseason step. That trap
    is already in CLAUDE.md and it is why `S.senY` exists.
    Display only, and skippable, like signing day: it names men the season already decided. */
+/* A fixture's number: college numbers by `week`, and the pro leagues are measured rather
+   than assumed, since assuming cost senior night its first run. Returns null when a
+   league numbers its fixtures by neither, and then no night fires there at all. */
+function seniorFixNo(g){ return !g?undefined:g.week!==undefined?g.week:g.day!==undefined?g.day:undefined }
 function seniorLastHomeWeek(sea,team){
   try{ const S2=sea.sched; if(!Array.isArray(S2))return null;
     let w=null;
-    S2.forEach(g=>{ if(!g||g.home!==team)return; if(g.week===undefined)return;
-      if(w===null||g.week>w)w=g.week });
+    S2.forEach(g=>{ if(!g||g.home!==team)return; const no=seniorFixNo(g); if(no===undefined)return;
+      if(w===null||no>w)w=no });
     return w }catch(e){ return null } }
+/* THE VETERAN'S LAST GAME. Tier 1 thread 4's other half: "no veteran's last game". A man
+   of 36 plays his last home game and the crowd is told nothing; in the summer he is simply
+   gone from the roster.
+   MEASURED: all five pro leagues share one retirement curve, on an age adjusted for
+   position and engine: 0.9 at 36, 0.6 at 35, 0.35 at 34, 0.18 at 33, 0.08 at 32. This
+   names men of 34 and over, oldest first, and says it in WORDS: Ian's design rule is that
+   the engine's numbers stay hidden, and the adjustment means a raw age is not the odds
+   anyway. So the screen says "may", never a percentage. */
+function farewellMen(sea,team){
+  const R=(sea.roster[team]||[]).filter(Boolean);
+  return R.map((p,i)=>({p:p,i:i}))
+    /* 33 and over, which is where the shared curve puts a man at 0.18 or more. MEASURED:
+       hockey's oldest man is 33 and soccer's is 31, so soccer never has a farewell at all
+       and hockey's only just qualifies. A threshold of 34 fired in two leagues of five. */
+    .filter(x=>(x.p.age||0)>=33)
+    .sort((a,b)=>((b.p.age||0)-(a.p.age||0))||((b.p.r||0)-(a.p.r||0)))
+    .map(x=>({n:x.p.n,p:x.p.p||"",r:x.p.r||0,age:x.p.age||0,i:x.i,out:true})); }
 function seniorCapture(){
   try{
     if(typeof LEAGUE==="undefined")return false;
-    if(!(LEAGUE.id==="cfb"||LEAGUE.id==="ncaab"))return false;
+    const coll=(LEAGUE.id==="cfb"||LEAGUE.id==="ncaab");
     if(!SEA||!SEA.roster||!S.myTeam)return false;
     if(S.senY===SEA.year)return false;                   /* once a season */
-    if(SEA.phase!=="week")return false;                  /* regular season only */
+    /* The college ceremony is a regular-season moment and keeps that guard. The pro
+       farewell cannot: MEASURED, hockey's last home game is its last regular-season day,
+       so by the next advance the phase has already left "week" and the night was blocked
+       (42 of 42 home games played, never fired). */
+    if(coll&&SEA.phase!=="week")return false;
     /* BEFORE the game, not after. The ceremony is pre-kickoff, and a night that fired at
        the end of the advance pre-empted the result card, which is the whole payoff for
        playing the game. So this runs at the TOP of doAdvance and looks at the week about
@@ -199,18 +229,52 @@ function seniorCapture(){
        hrec, arec); only the FIXTURE in SEA.sched is numbered. The first version compared
        a played game's `week` and so returned every time: senior night fired 0 times in
        both colleges. */
-    const wk=(SEA.weeks||[]).length+1;                   /* the week about to be played */
-    const lastHome=seniorLastHomeWeek(SEA,S.myTeam);
-    if(lastHome===null||wk!==lastHome)return false;
-    /* and you must actually be at home that week */
-    const fix=(SEA.sched||[]).find(g=>g&&g.week===wk&&g.home===S.myTeam);
-    if(!fix)return false;
-    const R=(SEA.roster[S.myTeam]||[]).filter(Boolean);
-    const sen=R.map((p,i)=>({p:p,i:i})).filter(x=>x.p.c===3)
-      .sort((a,b)=>(b.p.r||0)-(a.p.r||0))
-      .map(x=>({n:x.p.n,p:x.p.p||"",r:x.p.r||0,i:x.i,out:true}));
+    /* WHEN. Two different answers, each measured, because one does not fit both.
+       COLLEGE, before the game, which is where the ceremony belongs. Fixtures are 0-BASED
+       while the weeks label is 1-based: after 5 played weeks the label reads "Week 5" and
+       the fixture played was numbered 4, so the fixture ABOUT to be played is the label's
+       own number. The first version used `weeks.length+1` and fired a week early, before
+       the second-to-last home game; the probe that passed it had only checked that the
+       button played A game, never that it was the last HOME game. Verified both ways now:
+       cfb 5 -> 6 of 6 home games, ncaab 17 -> 18 of 18.
+       PRO, after the game. The same parse does NOT identify a fixture there: pro football
+       plays 17 fixtures across 18 weeks and hockey labels by day up to 191, and both fired
+       on an advance that played no home game at all (nfl 8 -> 8 of 9, nhl 41 -> 41 of 42).
+       So the pros count what has actually been PLAYED, which needs no numbering and is
+       exact in every league: the farewell comes once the last home game is behind him. */
+    let fix=null;
+    if(coll){
+      const W0=SEA.weeks||[];
+      const lab0=String((W0[W0.length-1]||{}).label||"");
+      const m0=lab0.match(/(\d+)/);
+      const wk=W0.length?(m0?+m0[1]:W0.length):0;
+      const lastHome=seniorLastHomeWeek(SEA,S.myTeam);
+      if(lastHome===null||wk!==lastHome)return false;
+      fix=(SEA.sched||[]).find(g=>g&&seniorFixNo(g)===wk&&g.home===S.myTeam);
+      if(!fix)return false;
+    }else{
+      const homeTotal=(SEA.sched||[]).filter(g=>g&&g.home===S.myTeam).length;
+      if(!homeTotal)return false;
+      let homePlayed=0;
+      (SEA.weeks||[]).forEach(w=>(w.games||[]).forEach(g=>{ if(g&&g.home===S.myTeam)homePlayed++ }));
+      /* MEASURED: soccer played 27 home games against 19 home FIXTURES, because cup ties
+         are not in SEA.sched at all. An equality test never matches there, so this asks
+         whether any home fixture is still to come, not for an exact count. */
+      if(homePlayed<homeTotal)return false;
+    }
+    let sen, kind;
+    if(coll){
+      const R=(SEA.roster[S.myTeam]||[]).filter(Boolean);
+      sen=R.map((p,i)=>({p:p,i:i})).filter(x=>x.p.c===3)
+        .sort((a,b)=>(b.p.r||0)-(a.p.r||0))
+        .map(x=>({n:x.p.n,p:x.p.p||"",r:x.p.r||0,i:x.i,out:true}));
+      kind="senior";
+    }else{
+      sen=farewellMen(SEA,S.myTeam);
+      kind="farewell";
+    }
     if(!sen.length)return false;
     S.senY=SEA.year;
-    S.sign={y:SEA.year,team:S.myTeam,men:sen,at:0,done:false,kind:"senior",opp:(fix.away||"")};
+    S.sign={y:SEA.year,team:S.myTeam,men:sen,at:0,done:false,kind:kind,opp:(fix&&fix.away)||""};
     return true;
   }catch(e){ return false } }
