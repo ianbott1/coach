@@ -108,6 +108,19 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   measured and meant.
 
 ## Traps when writing a test (each one cost real time)
+- **A failing check is a claim about the check too. Verify the check before believing it.**
+  (12 December 2026, after FIVE false negatives in one evening, every one reporting working
+  code as broken, which is the dangerous direction: it sends you rewriting something
+  correct.) They were: a `head -12` that hid nhl, so "hockey has no draft room"; a
+  `cut -c1-120` that truncated the line appending the ticker, so the wrong branch was
+  blamed; a probe whose board held only men still AVAILABLE, which can never be raided; a
+  run case that mutated `dnState().picks` when `dnState()` builds a NEW object per call; and
+  a guard demanding five picks where baseball has four. The feature was right all five
+  times. So, before asserting on a structure: PRINT ITS SHAPE and read it (the array, its
+  length, one element), then write the assertion against what printed. Never pipe the
+  evidence for a claim through `head`, `cut` or a width limit: count first, then look. And
+  when a check fails, run it against a case known to pass before touching the code it
+  accuses.
 - An expectation computed with the code's own formula is not a measurement. Three times in round 137 I sized the
   injury wording by recomputing the same window `outGamesIn` uses, and an error in the window itself passed every
   time: the first set of figures in FEEDBACK was wrong, the correction to it was wrong, and the test said MATCH on
