@@ -107,3 +107,35 @@ let FB_SUR=null;
 function fbLeagueSurnames(){ const k=(typeof SEA!=="undefined"&&SEA)?SEA.year+"|"+SEA.step:"";
   if(FB_SUR&&FB_SUR.k===k)return FB_SUR.s; const s=[]; if(typeof SEA!=="undefined"&&SEA&&SEA.roster)NAMES.forEach(t=>(SEA.roster[t]||[]).forEach(p=>{ if(p&&p.n)s.push(String(p.n).split(" ").slice(-1)[0]) }));
   FB_SUR={k:k,s:s}; return s }
+
+/* THE STARTING ELEVENS. Round 151, Ian's tier 0.1:
+   college: "There should be 11 starters on offense and 11 on defense no? Only six players are making tackles"
+   pro:     "I only count 10 total players starting but shouldn't it be 11 starters on offense and 11 on defense?"
+   MEASURED before building, both of his counts exactly:
+     - the roster screen's starters group was `R.slice(0,POS.length)`, one man per position TYPE, which is the
+       ten he counted (and the six soccer showed, fixed in build 8 by the same contract);
+     - a live pro game's own record named SEVEN distinct men on offence and spread its missed tackles over
+       three to four defenders, because FB44_DF maps only six clip slots to real roster spots. Six tacklers.
+   The roster carries ten types four deep, so the DEFENCE reaches a true eleven out of its twenty men with
+   nobody invented: two EDGE, two DT, three LB, two CB, two S, which is the 4-2-5 nickel the clip already
+   draws. The OFFENCE cannot: there is no TE anywhere in POS and ONE line label where a line needs five men,
+   so it fields nine real men and the last two are the roster-shape change (a new engine), not a display one.
+   Saying nine honestly beats padding it with men who do not exist.
+   Display only: it reads the roster through fbFit, which is what the game itself uses to pick who plays, so
+   no weight moves, nothing is gated, and a career on any engine shows the men it was already fielding. */
+const FB_XI_OFF=[[0,1,"QB"],[1,1,"RB"],[2,2,"WR"],[3,1,"WR"],[4,4,"OL"]];
+const FB_XI_DEF=[[5,2,"EDGE"],[6,2,"DT"],[7,3,"LB"],[8,2,"CB"],[9,2,"S"]];
+function fbXIFlat(t){
+  try{
+    const R=(typeof SEA!=="undefined"&&SEA&&SEA.roster&&SEA.roster[t])||null; if(!R||!R.length)return null;
+    let H=new Set(); try{ H=new Set(SEA.talent.active(t).map(x=>x.idx)) }catch(e){ H=new Set() }
+    const men=[], take=(T)=>T.forEach(([i,n,lab])=>{
+      const F=fbFit(R,i,H);                       /* the fit men at that spot, the game's own order */
+      for(let k=0;k<n;k++){ const j=F[k]; if(j!=null&&R[j])men.push({j:j,u:i,lab:lab}) } });
+    take(FB_XI_OFF); const nOff=men.length; take(FB_XI_DEF);
+    if(!men.length)return null;
+    const nDef=men.length-nOff;
+    return {fm:`${nOff} on offence, ${nDef} on defence`, men:men, off:nOff, def:nDef};
+  }catch(e){ return null } }
+/* what the core asks every sport: which slots start, or nothing if the sport cannot say */
+function sportXISlots(t){ return fbXIFlat(t) }
