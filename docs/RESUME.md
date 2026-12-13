@@ -61,16 +61,19 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
-**THE FAST TIER on build 11**, started 04:07, 164 tests (163 plus the new fb-topperf), about
-73 minutes, so due about 05:20. Log:
-/private/tmp/claude-501/s/085514742691/scratchpad/tier2.log, exit in tier2done.txt.
-Cap verified while it ran, not assumed: 4 test scripts concurrent at WORKERS=4, load 4.27,
-and the other node processes are Playwright's own helpers.
-Nothing beside it, and nothing writes to dist/ until it is done. The tree is clean and the
-pages carry build 11 (`sportTopPerformers` twice in each football page).
+**Nothing. Round 151 is verified and the branch is pushed.** The freeze holds: no code has
+changed since the tier passed, so what Ian wakes to is exactly what was tested.
 
-Known failures to expect, all proven on the published build tonight: longrun, polish, fb-full,
-boxscores (its only FAIL is a basketball three-point band), injury-games. Anything else is new.
+  second fast tier, build 11     159 passed, 5 known, "MATCH no new failures"   04:07-05:26
+  both football fast goldens     MATCH                                          05:26
+  both football FULL goldens     MATCH                                          05:29
+  the other five, fast goldens   MATCH (core's gpRecap edit proven inert)       05:34
+  seven fast + seven full        recorded on build 10, staleness check passes
+  working tree                   clean, HEAD pushed to round151
+
+The five known failures are the same list, each proven on the published build tonight:
+longrun, polish, fb-full, boxscores (its only FAIL is a basketball three-point band) and
+injury-games.
 
 ### Clock for the rest of the night (Ian asleep from 22:20, back at 08:00)
 | 22:20-23:00 re-record fast goldens (measured) | 23:00-01:00 tier 0: what does the engine
