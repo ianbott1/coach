@@ -1,5 +1,5 @@
 {
- "fp": "f84e498bad778bd1",
+ "fp": "e49a30e7cc6b67e5",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -890,6 +890,11 @@
    "fp": "f84e498bad778bd1",
    "from": "59fb9652b0d36a1a",
    "note": "Round 151 batch 2 (13 December): football names the man who missed a tackle on a run to the\nend zone, gated on engine 51 (its text moves results: measured, one receiver 1,245 to 1,255\nyards, and the path from text to credit is not yet named, so it is gated); soccer's shots, on\ntarget, corners, fouls and offsides move from the strip above into the team stats panel below,\nshown once (Ian's decision, repeated from round 136); the season objective chip says \"Target\nmissed\" instead of a bare \"Missed\", in all seven; basketball's stat abbreviations are spelled\nout (3P made, FG att and the rest) because the live panel draws one beside a single number;\nhockey's live panel gains assists, in the team block and per player, ordered by points, with an\nassister who did not shoot now appearing at all; baseball's card can no longer read \"0 for 1\"\nand \"no at-bats this season\" at once. Old careers: college football at ENGINE_NOW=50 is\ne7a062b9f7e5d594 with only the chip's wording reverted, which is last night's engine-50 proof\nexactly, so a career on 50 sees nothing from this batch but those three words."
+  },
+  {
+   "fp": "e49a30e7cc6b67e5",
+   "from": "f84e498bad778bd1",
+   "note": "Round 151, the missed tackle made real (13 December): round 114 drew a broken tackle on the pitch\nand said in its own note \"drawing only: the gain is the engine's\", so the label the carrier ran\npast stood for nothing a defender carried. Now it reads MISSED TACKLE and he carries it: a\nper-defender stat drawn against the tackles he actually made, about one in nine, on its own stream\n(fb-mt2) so build 10's tackle and sack draws are untouched, with a Missed column in the box score's\ndefence table and \"Missed tackles\" on the season line. The stat key is APPENDED to each defensive\nposition and gated with a getter per position, the way round 136 gated the running back's catches,\nso a log written on 50 or below still reads at the same offsets. Proved: college football and pro\nfootball at ENGINE_NOW=50 fingerprint 754419b0b12e45b3 and 5d9246dfd891c843, identical to this\nmorning's runs before the stat existed, so a career on 50 sees none of it."
   }
  ],
  "result": {
@@ -903,7 +908,7 @@
     "poll": "ba9e3899b85863f9",
     "heis": "c6bad519ac7cc251",
     "history": "e4ba1a538455cb85",
-    "universe": "7c2c1f2b139d2b3c",
+    "universe": "54a41ffb37672ffa",
     "screens": "8e7b6836fee9cd5c"
    },
    {
@@ -915,7 +920,7 @@
     "poll": "6164c87123a3d7ce",
     "heis": "3a6d9c5aba8777b2",
     "history": "f5f8592eacd7509c",
-    "universe": "6d425e5fdc8c66ec",
+    "universe": "b376d780b9a5e92e",
     "screens": "6599c285b3a76f69"
    },
    {
@@ -927,7 +932,7 @@
     "poll": "a3391837517f8930",
     "heis": "5932927ac683e2d1",
     "history": "57e76923d2c47766",
-    "universe": "10e963193d35d57a",
+    "universe": "7d2c6533d5a813d7",
     "screens": "cf8b646c26a5aa9f"
    },
    {
@@ -939,7 +944,7 @@
     "poll": "11085b523a2ae1e9",
     "heis": "4675ad22b08f0133",
     "history": "f27eaa219a418768",
-    "universe": "88a00cf95f585c5c",
+    "universe": "1f22c3489af94dc8",
     "screens": "30e55d167e3436e6"
    }
   ],
@@ -953,7 +958,7 @@
     "poll": "dad329ec41ab0181",
     "heis": "c94f77ad8c1053ff",
     "history": "beb1d38da83fb333",
-    "universe": "dc743cbbf4bfd5f4",
+    "universe": "268601229d6a9481",
     "screens": "c62b6fb38ee33251"
    },
    {
@@ -965,7 +970,7 @@
     "poll": "da03a09e2a6035f3",
     "heis": "52a36b8422cb63c8",
     "history": "9f8b83910603f8c3",
-    "universe": "e351062b6db44ddd",
+    "universe": "79b1251bccd76000",
     "screens": "29cfefd0e685fbe4"
    },
    {
@@ -977,7 +982,7 @@
     "poll": "b9b2e0d910c8ff99",
     "heis": "c218ba00c86ea5f1",
     "history": "c1f91e2d6dbb1ed9",
-    "universe": "def2328dd88c30a4",
+    "universe": "c25f6fbe2e248a3b",
     "screens": "98e6b08be6ef7c7a"
    },
    {
@@ -989,7 +994,7 @@
     "poll": "d1377d4e275bd8f9",
     "heis": "427fe991994b2bca",
     "history": "c1a3d3ecb8038668",
-    "universe": "c1bec46104a19a2e",
+    "universe": "77b9fd476ae32668",
     "screens": "7996e091431f4f84"
    }
   ],
@@ -1003,7 +1008,7 @@
     "poll": "0886e270fd113fa0",
     "heis": "14a81118bb7456bf",
     "history": "83b76b374a6c5ade",
-    "universe": "f3e7f159b568b226",
+    "universe": "fdc409ad484cd62b",
     "screens": "6b2a231aa5db99cb"
    },
    {
@@ -1015,7 +1020,7 @@
     "poll": "1067297855b61095",
     "heis": "3bb1d58ed70d61bc",
     "history": "94b418d8f5675d4a",
-    "universe": "685154483dd80c3c",
+    "universe": "3541b4c85a92bf85",
     "screens": "253f98b18aed9fc8"
    },
    {
@@ -1027,7 +1032,7 @@
     "poll": "f2a8a215ccc3ebbe",
     "heis": "58743ef0579f1f79",
     "history": "e0f5ccd4c54d6bc6",
-    "universe": "ab3fe9ed71d7974c",
+    "universe": "d7eedc9277102742",
     "screens": "a35988ca705f7320"
    }
   ],
@@ -1041,7 +1046,7 @@
     "poll": "04056506ae8dd63d",
     "heis": "fc6a16604895f947",
     "history": "c89f1c2d0491a049",
-    "universe": "4b9eff3d4dea4cc5",
+    "universe": "61ab2e67dec427bd",
     "screens": "4ff1c5aec7c04d7f"
    },
    {
@@ -1053,7 +1058,7 @@
     "poll": "d7f793cced96f327",
     "heis": "eab709c87b01649c",
     "history": "80a263a51e6d6cf4",
-    "universe": "88d27afdb198bf8e",
+    "universe": "f9bb5d2644a6e4db",
     "screens": "6809a249f94d0783"
    },
    {
@@ -1065,7 +1070,7 @@
     "poll": "e8c8b2adcbfb8e95",
     "heis": "bff71584d1a5a913",
     "history": "8b822c9b20117bb4",
-    "universe": "26245bbe32a86b58",
+    "universe": "14d4f5fe8c17d44c",
     "screens": "310265273b08e3b6"
    }
   ],

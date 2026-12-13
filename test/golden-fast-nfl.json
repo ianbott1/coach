@@ -1,5 +1,5 @@
 {
- "fp": "04639422412bf9e4",
+ "fp": "6636bc21026914f0",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -360,6 +360,11 @@
    "fp": "04639422412bf9e4",
    "from": "3794918c32c05195",
    "note": "Round 151 batch 2 (13 December): football names the man who missed a tackle on a run to the\nend zone, gated on engine 51 (its text moves results: measured, one receiver 1,245 to 1,255\nyards, and the path from text to credit is not yet named, so it is gated); soccer's shots, on\ntarget, corners, fouls and offsides move from the strip above into the team stats panel below,\nshown once (Ian's decision, repeated from round 136); the season objective chip says \"Target\nmissed\" instead of a bare \"Missed\", in all seven; basketball's stat abbreviations are spelled\nout (3P made, FG att and the rest) because the live panel draws one beside a single number;\nhockey's live panel gains assists, in the team block and per player, ordered by points, with an\nassister who did not shoot now appearing at all; baseball's card can no longer read \"0 for 1\"\nand \"no at-bats this season\" at once. Old careers: college football at ENGINE_NOW=50 is\ne7a062b9f7e5d594 with only the chip's wording reverted, which is last night's engine-50 proof\nexactly, so a career on 50 sees nothing from this batch but those three words."
+  },
+  {
+   "fp": "6636bc21026914f0",
+   "from": "04639422412bf9e4",
+   "note": "Round 151, the missed tackle made real (13 December): round 114 drew a broken tackle on the pitch\nand said in its own note \"drawing only: the gain is the engine's\", so the label the carrier ran\npast stood for nothing a defender carried. Now it reads MISSED TACKLE and he carries it: a\nper-defender stat drawn against the tackles he actually made, about one in nine, on its own stream\n(fb-mt2) so build 10's tackle and sack draws are untouched, with a Missed column in the box score's\ndefence table and \"Missed tackles\" on the season line. The stat key is APPENDED to each defensive\nposition and gated with a getter per position, the way round 136 gated the running back's catches,\nso a log written on 50 or below still reads at the same offsets. Proved: college football and pro\nfootball at ENGINE_NOW=50 fingerprint 754419b0b12e45b3 and 5d9246dfd891c843, identical to this\nmorning's runs before the stat existed, so a career on 50 sees none of it."
   }
  ],
  "result": {
@@ -373,7 +378,7 @@
     "poll": "ba9e3899b85863f9",
     "heis": "c6bad519ac7cc251",
     "history": "e4ba1a538455cb85",
-    "universe": "7c2c1f2b139d2b3c",
+    "universe": "54a41ffb37672ffa",
     "screens": "8e7b6836fee9cd5c"
    }
   ]

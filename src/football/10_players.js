@@ -69,17 +69,21 @@ function injuryCost(roster,idx,H){
    player puts up are consistent with how good he is and how the game went. */
 
 const FB_RB0=["car","ryd","rtd"], FB_RB44=["car","ryd","rtd","rec","cyd"];
+function fbMT51(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=51 }   /* round 151: missed tackles are an engine-51 stat */
 const STAT_KEYS={
   QB  :["cmp","att","pyd","ptd","int","car","ryd","rtd"],   // engine 26: and his runs (a season begun before keeps the passing five: blankStats)
   get RB(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=44?FB_RB44:FB_RB0 },   // round 136 (engine 44): and his catches (the plays throw to him: one ledger)
   WR  :["rec","cyd","ctd"],
   WR2 :["rec","cyd","ctd"],
   OT  :["pan","ska"],
-  EDGE:["tkl","sck","tfl"],
-  DT  :["tkl","sck","tfl"],
-  LB  :["tkl","tfl","pd","ints"],
-  CB  :["tkl","pd","ints"],
-  S   :["tkl","pd","ints"]
+  /* round 151: missed tackles (mt) join the defensive lines, APPENDED so a log written before 51 still reads at the
+     same offsets (the log packs STAT_KEYS in order and reads gl[j+6+q] by index). Gated the way the running back's
+     catches were in round 136, with a getter per position, so a season begun on 50 or below keeps its own layout. */
+  get EDGE(){ return fbMT51()?["tkl","sck","tfl","mt"]:["tkl","sck","tfl"] },
+  get DT  (){ return fbMT51()?["tkl","sck","tfl","mt"]:["tkl","sck","tfl"] },
+  get LB  (){ return fbMT51()?["tkl","tfl","pd","ints","mt"]:["tkl","tfl","pd","ints"] },
+  get CB  (){ return fbMT51()?["tkl","pd","ints","mt"]:["tkl","pd","ints"] },
+  get S   (){ return fbMT51()?["tkl","pd","ints","mt"]:["tkl","pd","ints"] }
 };
 
 /* engine 26 (stats): the keys a season begun before didn't keep (a quarterback's runs, a linebacker's picks), so its
@@ -357,6 +361,23 @@ function teamLines44(rng,c){
     give(7,1,2.6,0.05);   /* the second linebacker */
     give(7,2,1.8,0);      /* the third linebacker, on the field in a base front */
   }
+   /* round 151 (Ian: "There is 'Missed' for missed tackle" and "Missed for Missed Tackle"). Round 114 made the broken
+      tackle real on the pitch and said so in its own note: "drawing only: the gain is the engine's". The label the
+      carrier runs past (72_highlights.js, now "MISSED TACKLE") therefore stood for nothing a defender carried. Now he
+      carries it: a missed tackle is a per-defender stat, drawn against the tackles he actually made, so a man with
+      eight tackles misses about one and a man with none misses none. Its OWN stream (fb-mt2), so build 10's tackle
+      and sack draws above are untouched, and gated with them on 51 because 80_season.js:120 keeps a season on the
+      credits it began with. */
+   if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=51){
+     const r4=new RNG(strHash("fb-mt2|"+((c.sea&&c.sea.year)||0)+"|"+((c.sea&&c.sea.step)||0)+"|"+c.tm+"|"+(c.side||"")));
+     /* the starters at the five defensive positions, then the backups build 10 put on the field */
+     [[5,0],[6,0],[7,0],[8,0],[9,0],[5,1],[6,1],[7,1],[7,2]].forEach(function(s){
+       const p=kth(s[0],s[1]); if(!p)return; const o=ln(p); if(!o)return;
+       const t=o.tkl||0; if(!(t>0))return;
+       let m=0; for(let j=0;j<t;j++)if(r4.r()<0.11)m++;   /* about one in nine, which is roughly the real rate */
+       if(m)o.mt=(o.mt||0)+m;
+     });
+   }
   return c.act.map(x=>({pl:x.pl,pos:x.P,line:L[x.i]})).concat([...X.values()]);
 }
 function addStats(dst,src){
@@ -396,7 +417,7 @@ function statProd(pos,s){
 /* round 137 (Grokbot, "wrong or misleading labels"): a quarterback's table had two columns headed "Yds" and two
    headed "TD" (passing beside rushing), and a back's had two of each as well (rushing beside receiving), with no
    column group to tell them apart. Each one now says which. */
-const STAT_ABBR={cmp:"Cmp",att:"Att",pyd:"Pass Yds",ptd:"Pass TD",int:"Int",car:"Car",ryd:"Rush Yds",rtd:"Rush TD",rec:"Rec",cyd:"Rec Yds",ctd:"Rec TD",pan:"Pancakes",ska:"Sacks allowed",tkl:"Tkl",sck:"Sacks",tfl:"TFL",pd:"PD",ints:"Int"};
+const STAT_ABBR={cmp:"Cmp",att:"Att",pyd:"Pass Yds",ptd:"Pass TD",int:"Int",car:"Car",ryd:"Rush Yds",rtd:"Rush TD",rec:"Rec",cyd:"Rec Yds",ctd:"Rec TD",pan:"Pancakes",ska:"Sacks allowed",tkl:"Tkl",sck:"Sacks",tfl:"TFL",pd:"PD",ints:"Int",mt:"Missed tackles"};
 const LEADERS=[
   {l:"Passing yards",pos:["QB"],v:s=>s.pyd||0},{l:"Passing touchdowns",pos:["QB"],v:s=>s.ptd||0},
   {l:"Rushing yards",pos:["RB","QB"],v:s=>s.ryd||0},{l:"Rushing touchdowns",pos:["RB","QB"],v:s=>s.rtd||0},
