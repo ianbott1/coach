@@ -1601,7 +1601,7 @@ function commitOffseason(){
     if(oldTeam!==S.myTeam){ S.featured=null; users[S.myTeam]&&(users[S.myTeam].featured=null) } }
   /* round 151: the names the roster held BEFORE the class arrives, so signing day can
      name the newcomers. Read only; endSeason is untouched. */
-  const _sgBefore=((SEA&&SEA.roster&&SEA.roster[S.myTeam])||[]).map(p=>p&&p.n);
+  const _sgBefore=((SEA&&SEA.roster&&SEA.roster[S.myTeam])||[]).map(p=>p&&{n:p.n,p:p.p,r:p.r});
   endSeason(rng,Object.assign({userTeam:S.myTeam,users:users,coach:null},
     LEAGUE.offseason.choices(P),{phil:P.phil,
     featured:(S.featured!==undefined?S.featured:null), deploy:S.deploy||null}), A, oldTeam);

@@ -9,8 +9,9 @@
 const path=require('path');
 const {load}=require('./harness.js');
 const DIST=process.env.DIST||'dist';
-const CASES=[['football-coach.html','Alabama','cfb'],['basketball-coach.html','Duke','ncaab']];
-let G={fires:0,named:0,paced:0,rationed:0,plural:0,identical:0}, bad=[];
+const CASES=[['football-coach.html','Alabama','cfb'],['basketball-coach.html','Duke','ncaab'],
+             ['soccer-coach.html','Arsenal','epl']];
+let G={fires:0,named:0,paced:0,rationed:0,plural:0,identical:0,market:0}, bad=[];
 const say=(...a)=>console.log(...a);
 for(const [file,team,lg] of CASES){
   let A;
@@ -28,10 +29,20 @@ for(const [file,team,lg] of CASES){
   const Gs=A.S.sign;
   if(!Gs||!Gs.men||!Gs.men.length){ bad.push(`${lg}: signing day did not fire after a commit`); continue }
   G.fires++;
-  /* the men are real: each name is on the roster now */
+  /* the men are real. Arrivals are on the roster now; departures must NOT be, which is
+     the half a class-only reveal would miss. Soccer's window moves men both ways. */
   const now=((A.SEA.roster||{})[Gs.team]||[]).map(p=>p.n);
-  const missing=Gs.men.filter(m=>now.indexOf(m.n)<0);
-  if(!missing.length)G.named++; else bad.push(`${lg}: ${missing.length} signed men are not on the roster`);
+  const ins=Gs.men.filter(m=>!m.out), outs=Gs.men.filter(m=>m.out);
+  const missing=ins.filter(m=>now.indexOf(m.n)<0);
+  const stayed=outs.filter(m=>now.indexOf(m.n)>=0);
+  if(!missing.length&&!stayed.length)G.named++;
+  else bad.push(`${lg}: ${missing.length} arrivals absent, ${stayed.length} departures still on the roster`);
+  if(lg==='epl'){
+    const html0=A.signingHTML();
+    if(!/Deadline day/i.test(html0))bad.push(`${lg}: the market screen is not called Deadline day`);
+    else if(!outs.length)bad.push(`${lg}: a window with no departures; the OUT half is unmeasured`);
+    else G.market++;
+  } else { if(outs.length)bad.push(`${lg}: a class should not carry departures`); else G.market++ }
   /* paced: one name per press, and the screen names exactly as many as have been revealed */
   let okPace=true;
   for(let k=1;k<=Gs.men.length;k++){
@@ -58,7 +69,7 @@ for(const [file,team,lg] of CASES){
   else bad.push(`${lg}: revealing all changed the class`);
   say(`  ${lg}: class of ${Gs.men.length}, room spoke ${says.length} times`);
 }
-say(`  groups: fires ${G.fires}, named ${G.named}, paced ${G.paced}, rationed ${G.rationed}, plural ${G.plural}, identical ${G.identical}`);
+say(`  groups: fires ${G.fires}, named ${G.named}, paced ${G.paced}, rationed ${G.rationed}, plural ${G.plural}, identical ${G.identical}, market ${G.market}`);
 const empty=Object.keys(G).filter(k=>!G[k]);
 if(empty.length){ say(`MISMATCH: ${empty.join(', ')} never ran, so nothing is asserted there`); process.exit(1) }
 if(bad.length){ say('MISMATCH'); bad.slice(0,8).forEach(x=>say('  FAIL '+x)); process.exit(1) }

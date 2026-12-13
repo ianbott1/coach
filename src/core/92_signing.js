@@ -22,21 +22,31 @@ function signingOn(){ const G=S.sign; return !!(G&&G.men&&G.men.length&&!G.done)
 /* Called straight after endSeason, with the names the roster held before it.
    Diffed as a MULTISET, so a newcomer who happens to share a name with a man who left is
    still counted (CLAUDE.md: a club can carry two men of one name). */
-function signingCapture(beforeNames){
+function signingCapture(before){
   try{
     if(typeof LEAGUE==="undefined"||!LEAGUE.offseason)return;
-    if(!(LEAGUE.id==="cfb"||LEAGUE.id==="ncaab"))return;   /* the two games with no draft */
+    /* cfb and ncaab sign a class; epl works a market, where men go OUT as well as in and a
+       deadline day that only showed arrivals would miss half of what the window is.
+       MEASURED on a quiet Arsenal window: 1 in (Nathan Lewis GK 73), 1 OUT (Hugo Bernard). */
+    const kind=(LEAGUE.id==="cfb"||LEAGUE.id==="ncaab")?"class":(LEAGUE.id==="epl"?"market":null);
+    if(!kind)return;
     if(!SEA||!SEA.roster)return;
     const R=SEA.roster[S.myTeam]||[]; if(!R.length)return;
-    const had={}; (beforeNames||[]).forEach(n=>{ had[n]=(had[n]||0)+1 });
+    const prev=(before||[]).filter(x=>x&&x.n);
+    const had={}; prev.forEach(p=>{ had[p.n]=(had[p.n]||0)+1 });
     const men=[];
     R.forEach((p,i)=>{ if(!p||!p.n)return;
       if(had[p.n]){ had[p.n]--; return }
-      men.push({n:p.n,p:p.p||"",r:p.r||0,i:i}) });
+      men.push({n:p.n,p:p.p||"",r:p.r||0,i:i,out:false}) });
+    if(kind==="market"){
+      const now={}; R.forEach(p=>{ if(p&&p.n)now[p.n]=(now[p.n]||0)+1 });
+      prev.forEach(p=>{ if(now[p.n]){ now[p.n]--; return }
+        men.push({n:p.n,p:p.p||"",r:p.r||0,i:-1,out:true}) });
+    }
     if(!men.length)return;
     /* best first is a worse night: the class is revealed in roster order, and the room
        says when the man on screen is the best of it */
-    S.sign={y:SEA.year,team:S.myTeam,men:men,at:0,done:false};   /* _rank is derived, rebuilt on demand, never saved */
+    S.sign={y:SEA.year,team:S.myTeam,men:men,at:0,done:false,kind:kind};   /* _rank is derived, rebuilt on demand, never saved */
   }catch(e){}
 }
 function signingAdvance(all){
@@ -59,9 +69,10 @@ function signingRank(G){
   if(G._rank)return G._rank;
   const R=(SEA.roster||{})[G.team]||[];
   const mineAt=p=>R.filter((q,i)=>q&&q.p===p&&G.men.every(x=>x.i!==i));
-  const best=G.men.reduce((b,x)=>!b||x.r>b.r?x:b,null);
+  const inOnly=G.men.filter(m=>!m.out);
+  const best=inOnly.reduce((b,x)=>!b||x.r>b.r?x:b,null);
   const walk=[], push=[];
-  G.men.forEach(m=>{
+  inOnly.forEach(m=>{
     if(best&&m.n===best.n)return;
     const at=mineAt(m.p), top=at.length?at.reduce((b,p)=>!b||p.r>b.r?p:b,null):null;
     if(!top){ walk.push({n:m.n,by:99,none:true}); return }
@@ -76,7 +87,14 @@ function signingRank(G){
      in priority order and then cut to the cap. */
   const cap=Math.max(2,Math.min(6,Math.ceil(G.men.length/3)));
   const queue=[];
-  if(best)queue.push([best.n,`The best of the class.`]);
+  /* a market says goodbye as well as hello, and the man you lose is the news */
+  if(G.kind==="market"){
+    const left=G.men.filter(m=>m.out).sort((a,b)=>b.r-a.r);
+    if(left.length)queue.push([left[0].n,left.length>1
+      ? `The biggest of ${nOf(left.length,"departure")}.`
+      : `He leaves after his contract ran down.`]);
+  }
+  if(best)queue.push([best.n,G.kind==="market"?`The best of your business.`:`The best of the class.`]);
   walk.slice(0,3).forEach(w=>queue.push([w.n,w.none
     ? `Nobody else is left at ${esc(w.pos||"the spot")}; the job is his.`
     : `He is already your best ${esc(w.pos)}, by ${w.by}.`]));
@@ -95,23 +113,27 @@ function signingSay(G,k){
   }catch(e){ return "" } }
 
 function signingHTML(){
-  const G=S.sign, R=(SEA.roster||{})[G.team]||[];
+  const G=S.sign, mkt=G.kind==="market";
   const shown=G.men.slice(0,G.at), left=G.men.length-G.at;
-  let h=`<div class="dateline"><h2>Signing day</h2><span>${G.y}</span></div>`;
+  const ins=G.men.filter(m=>!m.out).length, outs=G.men.length-ins;
+  let h=`<div class="dateline"><h2>${mkt?"Deadline day":"Signing day"}</h2><span>${G.y}</span></div>`;
+  const done=G.at>=G.men.length;
   h+=`<div class="banner"><div class="bkick">${esc(G.team)}</div>`
-   + `<div class="btitle">${G.at>=G.men.length?"Your class is in.":G.at?"They keep coming.":"The first fax is through."}</div>`
-   + `<div class="bsub">${G.at>=G.men.length
-       ? `${nOf(G.men.length,"man","men")} signed. They are on the roster for ${G.y}.`
+   + `<div class="btitle">${done?(mkt?"The window is shut.":"Your class is in."):G.at?(mkt?"The phone is still going.":"They keep coming."):(mkt?"The window is open.":"The first fax is through.")}</div>`
+   + `<div class="bsub">${done
+       ? (mkt
+          ? `${nOf(ins,"man","men")} in, ${outs} out.`
+          : `${nOf(G.men.length,"man","men")} signed. They are on the roster for ${G.y}.`)
        : `${nOf(left,"name")} still to come.`}</div></div>`;
   if(shown.length){
-    h+=`<div class="grouphead">Signed</div>`;
-    h+=shown.map((m,k)=>`<div class="sgrow${k===G.at-1?" sgnew":""}">`
-      + `<div class="fmain"><div class="fname">${esc(m.n)} <span class="dpos">${esc(m.p)}</span></div>`
-      + `<div class="fnote">scouts say ~${m.r}</div>${signingSay(G,k)}</div></div>`).join("");
+    h+=`<div class="grouphead">${mkt?"Business done":"Signed"}</div>`;
+    h+=shown.map((m,k)=>`<div class="sgrow${k===G.at-1?" sgnew":""}${m.out?" sgout":""}">`
+      + `<div class="fmain"><div class="fname">${m.out?`<span class="sgtag">OUT</span> `:""}${esc(m.n)} <span class="dpos">${esc(m.p)}</span></div>`
+      + `<div class="fnote">${m.out?"leaves the club":`scouts say ~${m.r}`}</div>${signingSay(G,k)}</div></div>`).join("");
   }
-  if(G.at<G.men.length){
+  if(!done){
     h+=`<button class="skip" data-sgnext="1">Next name</button>`;
-    h+=`<button class="skip" data-sgall="1">Show the whole class</button>`;
+    h+=`<button class="skip" data-sgall="1">${mkt?"Show the whole window":"Show the whole class"}</button>`;
   }else{
     h+=`<button class="skip" data-sgdone="1">On to ${G.y}</button>`;
   }
