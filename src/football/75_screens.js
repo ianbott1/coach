@@ -51,14 +51,16 @@ function pOf(R,d,i,def){ if(!R)return null; const n=d.by&&d.by[(def?"d":"")+i]; 
    ungated and an old career sees it on runs it already had. */
 function fbMissedTackle(g,d,di,carrier,dn){
   try{
-    /* GATED on engine 51. Measured, and it surprised me: the CALL is free (with the text suppressed, cfb's fast
-       golden moved `screens` alone, hash identical to the build without the call at all), but the TEXT moves
-       results - one receiver, Tanner Leone of Tennessee, went 1,245 to 1,255 receiving yards on the same 64
-       catches and 18 touchdowns. So a drive's text reaches the stat credit by a path I have not found yet
-       (10_players.js:176 and :292 do call driveScript, but they read rows[k].who, not the text). Until that path
-       is named, this ships the way anything that moves results ships here: gated, so a career on 50 or below is
-       untouched and only a new career sees it. */
-    if(typeof ENGINE_V==="undefined"||ENGINE_V<51)return "";
+    /* Round 151. The first version of this appended its clause to the drive's TEXT, and that moved results: one
+       receiver went 1,245 to 1,255 yards. The path is now NAMED, by fb-ledger failing on `scorer ""`:
+       72_highlights.js:169 builds the touchdown CLIP by parsing the drive text with anchored regexes,
+       /^(.*?) (\d+)-yd TD run$/ and the pass one. A clause after "TD run" breaks the match, so `who` stays "" AND
+       `len` keeps its random fallback (Math.round(1+r()*30)) instead of the touchdown's real yards, which is the
+       ten yards. fb-ledger on the published build: 0 name failures; on mine: 6, every one `scorer ""`.
+       So the drive text is a PARSED FIELD, not prose, and nothing may be appended to it. The missed tackle now
+       rides in its own field (`miss`) on the script row and the play feed draws it after the text. The text is
+       byte for byte what it was, so the parse is whole and the gate is gone: this is display only again, and this
+       time that claim is backed by a golden. */
     if(typeof RNG!=="function"||typeof strHash!=="function")return "";
     const yr=(typeof SEA!=="undefined"&&SEA&&SEA.year)||0;
     const r=new RNG(strHash("fb-mt|"+g.home+"|"+g.away+"|"+yr+"|"+di));
@@ -114,7 +116,7 @@ function driveScript(g,drives,rosters){
     // round 74: the names the season credited, if it has (d.by: whoever played that day, an injured starter's backup)
     const nm=i=>d.by&&d.by[i]?d.by[i]:off&&off[i]?off[i].n:"the offense";
     const dn=i=>d.by&&d.by["d"+i]?d.by["d"+i]:def&&def[i]?def[i].n:"the defense";
-    let text, who=null;
+    let text, who=null, miss="";   /* round 151: the missed tackle rides BESIDE the text, never inside it (see the note on fbMissedTackle) */
     if(d.kind==="TD"){
       // round 101 (engine 19): never longer than the field the drive had (a 64-yard touchdown from their 30 read in the full match
       // as a play that began behind where the drive did); the same draw
@@ -128,8 +130,8 @@ function driveScript(g,drives,rosters){
         else { const I=[2,3,BK(2),BK(3)], W=(v26?[0.31,0.24,0.24,0.21]:[0.42,0.26,0.18,0.14]).map((w,j)=>w*fbLean(pl(I[j]),fbK(["hnd","spd"],["sep","rte","hnd"]))*(v26&&I[j]>=POS.length&&d.by&&!d.by[I[j]]?0:1)), T=W.reduce((a,b)=>a+b,0); let x=u*T, j=0; while(j<3&&x>=W[j]){ x-=W[j]; j++ } ri=I[j] }
         who={k:"pass",i:ri,y:y}; text=`${nm(0)} ${y}-yd TD pass to ${nm(ri)}` }   // round 74: the backups catch some (a tight end, the slot): one receiver caught 30 in a season
       else if(rng.r()<0.8){ const ri=v26&&d.by&&d.by[BK(1)]&&(((d.n||0)*0.7548776662+(di%7)*0.5698402910)%1)<0.3?BK(1):1;   // engine 26: the second back gets some (no draw)
-        who={k:"run",i:ri,y:y}; text=`${nm(ri)} ${y}-yd TD run`+fbMissedTackle(g,d,di,pl(ri),dn) }
-      else { const yq=Math.round(rng.range(1,12)), yy=v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yq,100-d.start)):yq; who=v26?{k:"run",i:0,y:yy}:{k:"run",i:0}; text=`${nm(0)} ${yy}-yd TD run`+fbMissedTackle(g,d,di,pl(0),dn) }
+        who={k:"run",i:ri,y:y}; text=`${nm(ri)} ${y}-yd TD run`; miss=fbMissedTackle(g,d,di,pl(ri),dn) }
+      else { const yq=Math.round(rng.range(1,12)), yy=v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yq,100-d.start)):yq; who=v26?{k:"run",i:0,y:yy}:{k:"run",i:0}; text=`${nm(0)} ${yy}-yd TD run`; miss=fbMissedTackle(g,d,di,pl(0),dn) }
     } else if(d.kind==="FG"){ const r=Math.round(rng.range(19,52)); text=`${kickerName(d.home?g.home:g.away)} ${d.stall?fgDistance(d.stall):r}-yd field goal`; }   // the kick's own length (it was made up: 72 on one screen, 63 on another)
     else if(d.kind==="INT"){ let di=typeof ENGINE_V!=="undefined"&&ENGINE_V<4?8:FB_PICKER[(d.n||0)%FB_PICKER.length];
       if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=14){ const I=v26?[8,9,18,19,7]:[8,9,18,19], W=(v26?[2.2,2.0,1.4,0.9,1.1]:[2,3,2,1]).map((w,j)=>w*fbLean(pOf(def,d,I[j],true),fbK("cov",["bsk","cov","zcv"]))*(v26&&I[j]>=POS.length&&d.by&&!d.by["d"+I[j]]?0:1)), T=W.reduce((a,b)=>a+b,0); let x=(((d.n||0)*0.6180339887)%1)*T, j=0; while(j<I.length-1&&x>=W[j]){ x-=W[j]; j++ } di=I[j] }   // round 91: Coverage, by the drive's number (no draw)
@@ -140,7 +142,7 @@ function driveScript(g,drives,rosters){
     const sec=Math.max(5,Math.round(890-((d.n-1)%6+1)*140-rng.range(0,50)));   // (still drawn: the next row's draws stay as they were)
     const ck=ENGINE_V>=7?(fbClock(d.q,di,tot)||"OT"):Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
     return {n:d.n,q:d.q,clock:ck,
-      team:d.home?g.home:g.away, pts:d.pts, outcome:d.kind, text:text, who:who,
+      team:d.home?g.home:g.away, pts:d.pts, outcome:d.kind, text:text, who:who, miss:miss,
       start:d.start, end:d.pts>0?100:Math.min(95,d.start+20),
       yards:d.pts>0?100-d.start:Math.max(0,20),
       ball: d.home ? 100-(d.pts>0?100:d.start+18) : (d.pts>0?100:d.start+18),
@@ -180,7 +182,7 @@ function watchView(){
     <div class="grouphead">Drive chart</div>
     <div class="plays">${upto.slice().reverse().map(e=>`<div class="play ${e.team===my?'mine':''}">
       <span class="pq">Q${e.q} ${e.clock}</span>
-      <div class="ptxt"><b>${esc(e.team)}</b> ${esc(e.text)}
+      <div class="ptxt"><b>${esc(e.team)}</b> ${esc(e.text)}${e.miss?esc(e.miss):""}
         <span class="dtag ${e.pts?'sc':''}">${OUT[e.outcome]||e.outcome}</span></div>
       <span class="pscore">${e.a}&ndash;${e.h}</span></div>`).join("")
       ||`<div class="empty">${owlMark(40)}<span>Waiting for the opening drive&hellip;</span></div>`}</div>
