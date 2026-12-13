@@ -75,6 +75,14 @@ The five known failures are the same list, each proven on the published build to
 longrun, polish, fb-full, boxscores (its only FAIL is a basketball three-point band) and
 injury-games.
 
+**One thing to watch at release time, not a defect.** The seven game pages in dist/ are stamped
+04:05, before the tier started at 04:07, so they ARE the pages the tier tested. But
+`index.html` and `version.json` are from the 02:39 `build.py site` and so predate builds 10
+and 11, because `build.py cfb` and `build.py nfl` do not rebuild the landing page. The release
+procedure already starts with `build.py site`, which fixes it; the thing to actually check is
+step 7, that each root page is byte for byte the build the tests ran, since a rebuild restamps
+every page. If the stamps move, the tier's evidence is against the earlier bytes.
+
 ### Clock for the rest of the night (Ian asleep from 22:20, back at 08:00)
 | 22:20-23:00 re-record fast goldens (measured) | 23:00-01:00 tier 0: what does the engine
 actually field? | 01:00-04:30 the lineup build that answer points to | 04:30-05:30 seven
