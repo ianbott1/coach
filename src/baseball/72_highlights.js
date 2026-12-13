@@ -71,6 +71,12 @@ const HL_SPORT=(function(){
   const bsBatLine=r=>`${r.h} for ${r.ab}${r.hr?", "+(r.hr>1?r.hr+" HR":"HR"):""}${r.rbi?", "+r.rbi+" RBI":""}${r.bb?", "+r.bb+" BB":""}${r.k?", "+r.k+" K":""}`;
   const bsPitLine=r=>`${Math.floor(r.outs/3)}.${r.outs%3} IP, ${r.k} K, ${r.h} H, ${r.r} R${r.bb?", "+r.bb+" BB":""}`;
   const bsBatDay=r=>r&&(r.ab||r.bb)?bsBatLine(r):"first time up";
+  /* round 151 (Ian, 12 Dec: "'0 for 1' vs 'No at bats this season'"). The card draws today's line beside the
+     season's, and the season record (st2) counts FINISHED games only, so a man batting in the season's first game
+     read "0 for 1" and "No at-bats yet this season" at once, which contradicted itself on the same card. The season
+     figure is right; only its words were. Now it says what is true: he has not batted BEFORE today. */
+  const bsSeasonBat=(bl,r)=>bl&&bl.ab?`${(bl.h/bl.ab).toFixed(3).replace(/^0/,"")} \u00b7 ${bl.hr||0} HR \u00b7 ${bl.rbi||0} RBI`
+    :(r&&(r.ab||r.bb))?"No at-bats before today":"No at-bats yet this season";
   const bsPitDay=r=>r&&(r.outs||r.h||r.bb)?bsPitLine(r):"just in";
   function mk(L,e,d){
     const g=L.g, fieldEv=e.k==="dp"||e.k==="kk"||e.k==="cs", bat=e.k==="end"?e.bat:fieldEv?(e.side==="home"?"away":"home"):e.side, tm=bat==="home"?g.home:g.away, u=e.u||0;
@@ -87,7 +93,7 @@ const HL_SPORT=(function(){
     // round 137: today's line beside the season's, on both men (Ian). day: the game's own log; line: the season.
     const DAY=(()=>{ try{ return bsRows(L) }catch(er){ return {} } })();
     const panels={bat:{nm:sur(nm),team:tm,day:bsBatDay(DAY[tm+"|"+nm]),
-        line:bl&&bl.ab?`${(bl.h/bl.ab).toFixed(3).replace(/^0/,"")} \u00b7 ${bl.hr||0} HR \u00b7 ${bl.rbi||0} RBI`:"No at-bats yet this season"},
+        line:bsSeasonBat(bl,DAY[tm+"|"+nm])},
       pit:{nm:pit?sur(pit.n):e.p==="bullpen"?"Bullpen":"",team:fteam,day:bsPitDay(DAY[fteam+"|P|"+e.p]),
         line:pl&&pl.ip?(e.p==="closer"?`${pl.sv||0} SV \u00b7 ${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 ${pl.k||0} K`:`${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 ${pl.w||0}-${pl.l||0} \u00b7 ${pl.k||0} K`):pit?"0.00 ERA \u00b7 0-0 \u00b7 0 K":"In relief"}};
     // round 61: each one its own flight (a high fly or a line drive) and its distance (Instinct). A deep fly that's
@@ -359,7 +365,7 @@ const HL_SPORT=(function(){
     if(C.k==="pa"&&q&&batOn&&q.nm&&W>=360){ const RW=(()=>{ try{ return bsRows(live) }catch(er){ return {} } })();
       const bp=bsPlayer(btm,q.nm), bl=bp&&bp.st2;
       const pp=pn&&pn!=="bullpen"?bsPlayer(ftm,pn):null, pl2=pp&&pp.st2;
-      bsCards(x,W,H,{nm:sur(q.nm),day:bsBatDay(RW[btm+"|"+q.nm]),line:bl&&bl.ab?`${(bl.h/bl.ab).toFixed(3).replace(/^0/,"")} \u00b7 ${bl.hr||0} HR \u00b7 ${bl.rbi||0} RBI`:"No at-bats yet this season"},
+      bsCards(x,W,H,{nm:sur(q.nm),day:bsBatDay(RW[btm+"|"+q.nm]),line:bsSeasonBat(bl,RW[btm+"|"+q.nm])},
         {nm:pn==="bullpen"?"Bullpen":sur(pn),day:bsPitDay(RW[ftm+"|P|"+(q.p||"")]),line:pl2&&pl2.ip?`${(pl2.er*27/pl2.ip).toFixed(2)} ERA \u00b7 ${pl2.w||0}-${pl2.l||0} \u00b7 ${pl2.k||0} K`:pp?"0.00 ERA \u00b7 0-0 \u00b7 0 K":"In relief"},ink,dink) }
     if(ball){ const [qx,qy]=Pp(ball[0],ball[1]); hlBall(x,qx,qy,r*0.55,lift*H,null,{ring:"#C8102E"}) }
     // the pitcher's count, as a manager watches it (every pitch he has thrown this game as shown)
@@ -473,5 +479,5 @@ const HL_SPORT=(function(){
     const TT={}; [g.home,g.away].forEach(tm=>{ const R=Object.values(rows).filter(r=>r.tm===tm&&!r.pit), P=Object.values(rows).filter(r=>r.tm===tm&&r.pit), s=(A,k)=>A.reduce((t,r)=>t+(r[k]||0),0);
       TT[tm]=[["Hits",s(R,"h")],["Home runs",s(R,"hr")],["Walks",s(R,"bb")],["Strikeouts (pitchers)",s(P,"k")]] });   // round 121: team totals
     const T=lsOut(rows,(a,b)=>(b.pit||0)-(a.pit||0)||(a.pit?b.outs-a.outs:b.h-a.h||b.rbi-a.rbi||b.bb-a.bb),r=>r.pit?"P: "+bsPitLine(r):r.ab+r.bb?bsBatLine(r):""); T.__team=TT; return T }
-  return {liveStats, bsRows, bsShownPA, bsBatDay, drawPos:()=>pbDraw.pos||null, reveal:0.72, collapseIdle:true, ambient:true, aspect:0.62, clips, pitch, idle, frame, sound, headClock, playback, allLabel:"Every big hit", fullLabel:"Full game", goalsLabel:"Big home runs", bsPitches, bsCount};
+  return {liveStats, bsRows, bsShownPA, bsBatDay, bsSeasonBat, drawPos:()=>pbDraw.pos||null, reveal:0.72, collapseIdle:true, ambient:true, aspect:0.62, clips, pitch, idle, frame, sound, headClock, playback, allLabel:"Every big hit", fullLabel:"Full game", goalsLabel:"Big home runs", bsPitches, bsCount};
 })();
