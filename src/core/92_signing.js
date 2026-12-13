@@ -70,14 +70,21 @@ function signingRank(G){
   walk.sort((a,b)=>b.by-a.by);
   const runPos=(()=>{ const c={}; G.men.forEach(m=>{ c[m.p]=(c[m.p]||0)+1 });
     let k=null; Object.keys(c).forEach(x=>{ if(c[x]>=3&&(!k||c[x]>c[k]))k=x }); return k?{p:k,n:c[k]}:null })();
-  const said={};
-  if(best)said[best.n]=`The best of the class.`;
-  walk.slice(0,3).forEach(w=>{ if(!said[w.n])said[w.n]=w.none
+  /* A NIGHT HAS A FIXED NUMBER OF BEATS, whatever the class size. Rationing per man was
+     not enough: a 7-man class still spoke 5 times, so nearly every name had a line and it
+     read as a template again, which test/signingday.js caught. Three to six beats, built
+     in priority order and then cut to the cap. */
+  const cap=Math.max(2,Math.min(6,Math.ceil(G.men.length/3)));
+  const queue=[];
+  if(best)queue.push([best.n,`The best of the class.`]);
+  walk.slice(0,3).forEach(w=>queue.push([w.n,w.none
     ? `Nobody else is left at ${esc(w.pos||"the spot")}; the job is his.`
-    : `He is already your best ${esc(w.pos)}, by ${w.by}.` });
-  push.slice(0,2).forEach(w=>{ if(!said[w.n])said[w.n]=`He pushes ${esc(w.who)} from day one.` });
+    : `He is already your best ${esc(w.pos)}, by ${w.by}.`]));
   if(runPos){ const lastOfRun=G.men.filter(m=>m.p===runPos.p).slice(-1)[0];
-    if(lastOfRun&&!said[lastOfRun.n])said[lastOfRun.n]=`${nOf(runPos.n,esc(runPos.p))} in this class. That is a plan.` }
+    if(lastOfRun)queue.push([lastOfRun.n,`${nOf(runPos.n,esc(runPos.p))} in this class. That is a plan.`]) }
+  push.slice(0,2).forEach(w=>queue.push([w.n,`He pushes ${esc(w.who)} from day one.`]));
+  const said={}; let said_n=0;
+  queue.forEach(([n,line])=>{ if(said_n>=cap||said[n])return; said[n]=line; said_n++ });
   G._rank=said; return said;
 }
 function signingSay(G,k){

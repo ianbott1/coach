@@ -1,0 +1,65 @@
+/* Round 151 build 2: signing day in the two college games.
+
+   HOW THIS FAILS: on the PUBLISHED build there is no signingOn at all, so every group
+   reports 0 and the run exits non-zero. Run with DIST=<dir of published pages>.
+
+   It also asserts the two faults that reading the rendered strings caught, because a
+   count would have passed both: the plural ("19 mans signed") and the room saying
+   something about every man, which read as a template rather than a night. */
+const path=require('path');
+const {load}=require('./harness.js');
+const DIST=process.env.DIST||'dist';
+const CASES=[['football-coach.html','Alabama','cfb'],['basketball-coach.html','Duke','ncaab']];
+let G={fires:0,named:0,paced:0,rationed:0,plural:0,identical:0}, bad=[];
+const say=(...a)=>console.log(...a);
+for(const [file,team,lg] of CASES){
+  let A;
+  try{ A=load({file:path.resolve(DIST,file),
+    expose:['S','SEA','U','newDynasty','doAdvance','live','liveTick','answerLive','LEAGUE','commitOffseason','signingOn','signingHTML','signingAdvance','signingCapture']}) }
+  catch(e){ bad.push(`${lg}: load failed ${e.message}`); continue }
+  if(typeof A.signingOn!=='function'){ bad.push(`${lg}: no signingOn on this build`); continue }
+  A.newDynasty(team,5,'T');
+  let n=0;
+  while(n<500&&!A.S.off){ try{ A.doAdvance() }catch(e){ break } n++;
+    let g=0; while(A.live&&!A.live.done&&g<9000){ try{ A.live.ask?A.answerLive(A.live.ask.dp.opts[0][0]):A.liveTick() }catch(e){ break } g++ } }
+  if(!A.S.off){ bad.push(`${lg}: no summer in ${n} advances`); continue }
+  const rosterBefore=((A.SEA.roster||{})[A.S.myTeam]||[]).map(p=>p.n).slice();
+  A.commitOffseason();
+  const Gs=A.S.sign;
+  if(!Gs||!Gs.men||!Gs.men.length){ bad.push(`${lg}: signing day did not fire after a commit`); continue }
+  G.fires++;
+  /* the men are real: each name is on the roster now */
+  const now=((A.SEA.roster||{})[Gs.team]||[]).map(p=>p.n);
+  const missing=Gs.men.filter(m=>now.indexOf(m.n)<0);
+  if(!missing.length)G.named++; else bad.push(`${lg}: ${missing.length} signed men are not on the roster`);
+  /* paced: one name per press, and the screen names exactly as many as have been revealed */
+  let okPace=true;
+  for(let k=1;k<=Gs.men.length;k++){
+    A.signingAdvance(false);
+    if(Gs.at!==k){ okPace=false; bad.push(`${lg}: press ${k} left at=${Gs.at}`); break }
+    const rows=(A.signingHTML().match(/class="sgrow/g)||[]).length;
+    if(rows!==k){ okPace=false; bad.push(`${lg}: ${k} revealed but ${rows} rows drawn`); break }
+  }
+  if(okPace)G.paced++;
+  /* rationed: a room that speaks for every man is a template. At most half, and never
+     the same sentence twice. */
+  const html=A.signingHTML();
+  const says=(html.match(/<div class="sgsay">([\s\S]*?)<\/div>/g)||[]).map(x=>x.replace(/<[^>]*>/g,'').trim());
+  const uniq=new Set(says);
+  if(says.length&&says.length<=Math.ceil(Gs.men.length/2)&&uniq.size===says.length)G.rationed++;
+  else bad.push(`${lg}: ${says.length} lines for ${Gs.men.length} men, ${uniq.size} distinct: ${JSON.stringify(says.slice(0,4))}`);
+  /* the plural, which shipped wrong twice in one evening */
+  if(/\b\d+ mans\b/.test(html))bad.push(`${lg}: plural is wrong in "${(html.match(/[^>]*\bmans\b[^<]*/)||[])[0]}"`);
+  else G.plural++;
+  /* showing the lot at once must give the identical class: the reveal is display */
+  const all=Gs.men.map(m=>m.n).join('|');
+  Gs.at=0; A.signingAdvance(true);
+  if(Gs.men.map(m=>m.n).join('|')===all&&Gs.at===Gs.men.length)G.identical++;
+  else bad.push(`${lg}: revealing all changed the class`);
+  say(`  ${lg}: class of ${Gs.men.length}, room spoke ${says.length} times`);
+}
+say(`  groups: fires ${G.fires}, named ${G.named}, paced ${G.paced}, rationed ${G.rationed}, plural ${G.plural}, identical ${G.identical}`);
+const empty=Object.keys(G).filter(k=>!G[k]);
+if(empty.length){ say(`MISMATCH: ${empty.join(', ')} never ran, so nothing is asserted there`); process.exit(1) }
+if(bad.length){ say('MISMATCH'); bad.slice(0,8).forEach(x=>say('  FAIL '+x)); process.exit(1) }
+say('MATCH');
