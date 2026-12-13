@@ -1,5 +1,5 @@
 {
- "fp": "59fb9652b0d36a1a",
+ "fp": "f84e498bad778bd1",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -885,6 +885,11 @@
    "fp": "59fb9652b0d36a1a",
    "from": "af3a5f2f95e71643",
    "note": "Round 151, engine 51. Five sports move in `universe` and `screens` ONLY: universe is the engine\nstamp 50 to 51 and screens is the round's drawing (senior night, the veteran's farewell, soccer's\ndeadline day and starting eleven, the staged draft, the elimination-night line on the season card),\nnone of it engine-gated. ISOLATED BY MEASUREMENT on cfb's full record: with round 151's football\ncredit change switched off, 28 fields differ and all of them are universe or screens; with it on, 79\ndiffer and `games`, `rec`, `post`, `poll`, `heis` and `champion` are among them. So FOOTBALL'S LONG\nCAREERS DO CHANGE RESULTS from season 2 on, and the one-season fast golden did not show it. The\ncarrier is not form: suppressing noteGame still left 79 fields. It is that a credited man gets\n`pl.last` and `st2`, which 93_morale.js:107 reads through statProd, and morale feeds development, so\nrosters and then results diverge. A defender cannot have season stats in this engine without feeding\nmorale, so the change cannot be made result-neutral without gutting it; it is a real engine change\nand that is why it is gated. Season 1 is identical, and engine 50 is byte-identical before and after\nthe edit (nfl 7144ebdda913ab39, cfb e7a062b9f7e5d594), so careers on 50 are untouched. The fast tier\npassed 158 of 163 with no new failures, and the bands this could have broken held (boxscores'\ntackles leader 155 in 145-205, statsum MATCH). OPEN, and flagged for Ian: the long-career league\nshape is NOT independently verified, because `longrun` is a known failure on the published build too."
+  },
+  {
+   "fp": "f84e498bad778bd1",
+   "from": "59fb9652b0d36a1a",
+   "note": "Round 151 batch 2 (13 December): football names the man who missed a tackle on a run to the\nend zone, gated on engine 51 (its text moves results: measured, one receiver 1,245 to 1,255\nyards, and the path from text to credit is not yet named, so it is gated); soccer's shots, on\ntarget, corners, fouls and offsides move from the strip above into the team stats panel below,\nshown once (Ian's decision, repeated from round 136); the season objective chip says \"Target\nmissed\" instead of a bare \"Missed\", in all seven; basketball's stat abbreviations are spelled\nout (3P made, FG att and the rest) because the live panel draws one beside a single number;\nhockey's live panel gains assists, in the team block and per player, ordered by points, with an\nassister who did not shoot now appearing at all; baseball's card can no longer read \"0 for 1\"\nand \"no at-bats this season\" at once. Old careers: college football at ENGINE_NOW=50 is\ne7a062b9f7e5d594 with only the chip's wording reverted, which is last night's engine-50 proof\nexactly, so a career on 50 sees nothing from this batch but those three words."
   }
  ],
  "result": {
@@ -896,10 +901,10 @@
     "champion": "Detroit",
     "rec": "1a3ff8859f8368a8",
     "poll": "ba9e3899b85863f9",
-    "heis": "062af502c87fd1fb",
-    "history": "7b769b52de6004ae",
-    "universe": "947d3009990bb5d4",
-    "screens": "0dbc1b61e6580759"
+    "heis": "c6bad519ac7cc251",
+    "history": "e4ba1a538455cb85",
+    "universe": "7c2c1f2b139d2b3c",
+    "screens": "8e7b6836fee9cd5c"
    },
    {
     "year": 2027,
@@ -908,10 +913,10 @@
     "champion": "Cincinnati",
     "rec": "84238025e28a0e7b",
     "poll": "6164c87123a3d7ce",
-    "heis": "4b68b067b32bd15a",
-    "history": "80ccb7b86d3c4b4a",
-    "universe": "01e4c5975c510872",
-    "screens": "03a2647d92c37a7f"
+    "heis": "3a6d9c5aba8777b2",
+    "history": "f5f8592eacd7509c",
+    "universe": "6d425e5fdc8c66ec",
+    "screens": "6599c285b3a76f69"
    },
    {
     "year": 2028,
@@ -920,10 +925,10 @@
     "champion": "Cincinnati",
     "rec": "10825bf7e2a6d4c0",
     "poll": "a3391837517f8930",
-    "heis": "6a5f019e044c4718",
-    "history": "a0a172434557d8e8",
-    "universe": "16fce39307e5f652",
-    "screens": "3b46d90c1c3d5fb9"
+    "heis": "5932927ac683e2d1",
+    "history": "57e76923d2c47766",
+    "universe": "10e963193d35d57a",
+    "screens": "cf8b646c26a5aa9f"
    },
    {
     "year": 2029,
@@ -932,10 +937,10 @@
     "champion": "New England",
     "rec": "ab9b7498346e8f41",
     "poll": "11085b523a2ae1e9",
-    "heis": "dd112de471817cd5",
+    "heis": "4675ad22b08f0133",
     "history": "f27eaa219a418768",
-    "universe": "9c0bcb54879275bd",
-    "screens": "6e0ce893fe7d2dfe"
+    "universe": "88a00cf95f585c5c",
+    "screens": "30e55d167e3436e6"
    }
   ],
   "Tennessee#2024": [
@@ -946,10 +951,10 @@
     "champion": "Houston",
     "rec": "eae26d00dd52ef76",
     "poll": "dad329ec41ab0181",
-    "heis": "eb6e2a04db4695d4",
-    "history": "5236603b8f5e0d8c",
-    "universe": "aabfbcb2673662fa",
-    "screens": "b5b29c389ff141b2"
+    "heis": "c94f77ad8c1053ff",
+    "history": "beb1d38da83fb333",
+    "universe": "dc743cbbf4bfd5f4",
+    "screens": "c62b6fb38ee33251"
    },
    {
     "year": 2027,
@@ -958,10 +963,10 @@
     "champion": "Chicago",
     "rec": "dbcb494d6f348a7e",
     "poll": "da03a09e2a6035f3",
-    "heis": "6aa7e2299eb13625",
-    "history": "331e4e370111ff70",
-    "universe": "1256ba32ad78e044",
-    "screens": "acf915cca7ba570c"
+    "heis": "52a36b8422cb63c8",
+    "history": "9f8b83910603f8c3",
+    "universe": "e351062b6db44ddd",
+    "screens": "29cfefd0e685fbe4"
    },
    {
     "year": 2028,
@@ -971,9 +976,9 @@
     "rec": "dc511f3fa30467b9",
     "poll": "b9b2e0d910c8ff99",
     "heis": "c218ba00c86ea5f1",
-    "history": "518bb728ac5ffe27",
-    "universe": "86eba7b7de135b4a",
-    "screens": "c021b92b5441e529"
+    "history": "c1f91e2d6dbb1ed9",
+    "universe": "def2328dd88c30a4",
+    "screens": "98e6b08be6ef7c7a"
    },
    {
     "year": 2029,
@@ -982,10 +987,10 @@
     "champion": "San Francisco",
     "rec": "3691b87da024d2c8",
     "poll": "d1377d4e275bd8f9",
-    "heis": "1d5005da7072e345",
-    "history": "a5cf6ccf472bad24",
-    "universe": "48c8f538eacbe193",
-    "screens": "a937b2c11a59d771"
+    "heis": "427fe991994b2bca",
+    "history": "c1a3d3ecb8038668",
+    "universe": "c1bec46104a19a2e",
+    "screens": "7996e091431f4f84"
    }
   ],
   "Detroit#777": [
@@ -996,10 +1001,10 @@
     "champion": "NY Giants",
     "rec": "7c4e5857cc80e171",
     "poll": "0886e270fd113fa0",
-    "heis": "43018e792e496189",
-    "history": "0cc950edb8df409e",
-    "universe": "feffdba59357a61a",
-    "screens": "c70154f78641fafd"
+    "heis": "14a81118bb7456bf",
+    "history": "83b76b374a6c5ade",
+    "universe": "f3e7f159b568b226",
+    "screens": "6b2a231aa5db99cb"
    },
    {
     "year": 2027,
@@ -1008,10 +1013,10 @@
     "champion": "New Orleans",
     "rec": "c426a4430f3289b6",
     "poll": "1067297855b61095",
-    "heis": "ac563e6396ddf5c3",
-    "history": "aa20995aa3f9ba3e",
-    "universe": "93cd97368df734c3",
-    "screens": "84db117004bdbfeb"
+    "heis": "3bb1d58ed70d61bc",
+    "history": "94b418d8f5675d4a",
+    "universe": "685154483dd80c3c",
+    "screens": "253f98b18aed9fc8"
    },
    {
     "year": 2028,
@@ -1020,10 +1025,10 @@
     "champion": "Atlanta",
     "rec": "e431a8e6f76bf28c",
     "poll": "f2a8a215ccc3ebbe",
-    "heis": "6e7bdfc5fc499e48",
-    "history": "4f0e60488f9c38bf",
-    "universe": "f589f68718532489",
-    "screens": "ad6d6611eba0655c"
+    "heis": "58743ef0579f1f79",
+    "history": "e0f5ccd4c54d6bc6",
+    "universe": "ab3fe9ed71d7974c",
+    "screens": "a35988ca705f7320"
    }
   ],
   "NY Giants#31337": [
@@ -1034,10 +1039,10 @@
     "champion": "NY Giants",
     "rec": "b8abe68b274e9af0",
     "poll": "04056506ae8dd63d",
-    "heis": "ba5b958c4e361e74",
-    "history": "8b479cd457c51935",
-    "universe": "0d41597b1de471f7",
-    "screens": "bd81f11572a94f62"
+    "heis": "fc6a16604895f947",
+    "history": "c89f1c2d0491a049",
+    "universe": "4b9eff3d4dea4cc5",
+    "screens": "4ff1c5aec7c04d7f"
    },
    {
     "year": 2027,
@@ -1046,10 +1051,10 @@
     "champion": "Denver",
     "rec": "d903e1270b09dd99",
     "poll": "d7f793cced96f327",
-    "heis": "085fbd6232aa2eb9",
-    "history": "2adcd5f7af2f44a6",
-    "universe": "db4da7c1c2942bdf",
-    "screens": "00223fccf1bdb7d5"
+    "heis": "eab709c87b01649c",
+    "history": "80a263a51e6d6cf4",
+    "universe": "88d27afdb198bf8e",
+    "screens": "6809a249f94d0783"
    },
    {
     "year": 2028,
@@ -1058,10 +1063,10 @@
     "champion": "Green Bay",
     "rec": "ff8ed6c19db2a194",
     "poll": "e8c8b2adcbfb8e95",
-    "heis": "fdf81192d9596fa9",
-    "history": "dec511bba90b1698",
-    "universe": "88f24847ae21559f",
-    "screens": "1d5295ccc55aff66"
+    "heis": "bff71584d1a5a913",
+    "history": "8b822c9b20117bb4",
+    "universe": "26245bbe32a86b58",
+    "screens": "310265273b08e3b6"
    }
   ],
   "schedules#60": [

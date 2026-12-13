@@ -1,5 +1,5 @@
 {
- "fp": "1fb2c96581567194",
+ "fp": "2ef4d8dd1d1b69ed",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -520,6 +520,11 @@
    "fp": "1fb2c96581567194",
    "from": "df8a5bd86fad4b51",
    "note": "Round 151, engine 51. Five sports move in `universe` and `screens` ONLY: universe is the engine\nstamp 50 to 51 and screens is the round's drawing (senior night, the veteran's farewell, soccer's\ndeadline day and starting eleven, the staged draft, the elimination-night line on the season card),\nnone of it engine-gated. ISOLATED BY MEASUREMENT on cfb's full record: with round 151's football\ncredit change switched off, 28 fields differ and all of them are universe or screens; with it on, 79\ndiffer and `games`, `rec`, `post`, `poll`, `heis` and `champion` are among them. So FOOTBALL'S LONG\nCAREERS DO CHANGE RESULTS from season 2 on, and the one-season fast golden did not show it. The\ncarrier is not form: suppressing noteGame still left 79 fields. It is that a credited man gets\n`pl.last` and `st2`, which 93_morale.js:107 reads through statProd, and morale feeds development, so\nrosters and then results diverge. A defender cannot have season stats in this engine without feeding\nmorale, so the change cannot be made result-neutral without gutting it; it is a real engine change\nand that is why it is gated. Season 1 is identical, and engine 50 is byte-identical before and after\nthe edit (nfl 7144ebdda913ab39, cfb e7a062b9f7e5d594), so careers on 50 are untouched. The fast tier\npassed 158 of 163 with no new failures, and the bands this could have broken held (boxscores'\ntackles leader 155 in 145-205, statsum MATCH). OPEN, and flagged for Ian: the long-career league\nshape is NOT independently verified, because `longrun` is a known failure on the published build too."
+  },
+  {
+   "fp": "2ef4d8dd1d1b69ed",
+   "from": "1fb2c96581567194",
+   "note": "Round 151 batch 2 (13 December): football names the man who missed a tackle on a run to the\nend zone, gated on engine 51 (its text moves results: measured, one receiver 1,245 to 1,255\nyards, and the path from text to credit is not yet named, so it is gated); soccer's shots, on\ntarget, corners, fouls and offsides move from the strip above into the team stats panel below,\nshown once (Ian's decision, repeated from round 136); the season objective chip says \"Target\nmissed\" instead of a bare \"Missed\", in all seven; basketball's stat abbreviations are spelled\nout (3P made, FG att and the rest) because the live panel draws one beside a single number;\nhockey's live panel gains assists, in the team block and per player, ordered by points, with an\nassister who did not shoot now appearing at all; baseball's card can no longer read \"0 for 1\"\nand \"no at-bats this season\" at once. Old careers: college football at ENGINE_NOW=50 is\ne7a062b9f7e5d594 with only the chip's wording reverted, which is last night's engine-50 proof\nexactly, so a career on 50 sees nothing from this batch but those three words."
   }
  ],
  "result": {
@@ -534,7 +539,7 @@
     "heis": "6c27f298531415b4",
     "history": "939ea98248785ad7",
     "universe": "5d0681dfc53a9181",
-    "screens": "61454466f8fa3c8b"
+    "screens": "0ca99b4974204b6f"
    },
    {
     "year": 2027,
@@ -546,7 +551,7 @@
     "heis": "177297313c4a04f7",
     "history": "8917e80ded4f268c",
     "universe": "bcad616f1c09e133",
-    "screens": "4d2a27b00eee958c"
+    "screens": "3195d8a9429ca7b6"
    }
   ],
   "Colorado#777": [
@@ -560,7 +565,7 @@
     "heis": "77d5767c1aa104ee",
     "history": "420ab2961ea0efba",
     "universe": "fa5143e0c987a829",
-    "screens": "b4cd94fb6a0a6d97"
+    "screens": "460a3532fe877636"
    },
    {
     "year": 2027,
@@ -572,7 +577,7 @@
     "heis": "5345a41575029350",
     "history": "d89ffa4236aaedad",
     "universe": "88bdda8047939d77",
-    "screens": "b2bb8913fa5a50c5"
+    "screens": "135c36f8eb5c23b1"
    }
   ],
   "schedules#60": [

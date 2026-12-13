@@ -1,5 +1,5 @@
 {
- "fp": "0ef24922b5bc3b8d",
+ "fp": "1514ef740beee6bc",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -385,6 +385,11 @@
    "fp": "0ef24922b5bc3b8d",
    "from": "fcc57942606a7f21",
    "note": "Round 151 build 9, engine 51: soccer's starters group shows the ELEVEN. Only `screens` moves,\nand the check named the field itself: \"differs: Arsenal#1 season 1 screens\". games, rec,\nhistory, post, champion and poll all MATCH, so no result changed. rosterOf's starters group\nwas R.slice(0,POS.length), the first man of each position TYPE (six in soccer, ten in\nfootball, which were both of Ian's counts); soccer now lists the eleven the engine already\nfields, from one source: the sheet for the player's own club, the automatic sheet for\nanyone else's, since opponents' pages use the same function. Display only, nothing gated.\nThe other six pages MATCHed on this same build, which is the measurement that the core\nchange is inert where a sport cannot name an eleven (football still draws 10 men under the\nold wording)."
+  },
+  {
+   "fp": "1514ef740beee6bc",
+   "from": "0ef24922b5bc3b8d",
+   "note": "Round 151 batch 2 (13 December): football names the man who missed a tackle on a run to the\nend zone, gated on engine 51 (its text moves results: measured, one receiver 1,245 to 1,255\nyards, and the path from text to credit is not yet named, so it is gated); soccer's shots, on\ntarget, corners, fouls and offsides move from the strip above into the team stats panel below,\nshown once (Ian's decision, repeated from round 136); the season objective chip says \"Target\nmissed\" instead of a bare \"Missed\", in all seven; basketball's stat abbreviations are spelled\nout (3P made, FG att and the rest) because the live panel draws one beside a single number;\nhockey's live panel gains assists, in the team block and per player, ordered by points, with an\nassister who did not shoot now appearing at all; baseball's card can no longer read \"0 for 1\"\nand \"no at-bats this season\" at once. Old careers: college football at ENGINE_NOW=50 is\ne7a062b9f7e5d594 with only the chip's wording reverted, which is last night's engine-50 proof\nexactly, so a career on 50 sees nothing from this batch but those three words."
   }
  ],
  "result": {
@@ -399,7 +404,7 @@
     "heis": "1fcefcf270480801",
     "history": "452d60c167fd8df2",
     "universe": "599c55c56bb95369",
-    "screens": "f17d0fae0a383563"
+    "screens": "9a65fcba0a9a806a"
    }
   ]
  }

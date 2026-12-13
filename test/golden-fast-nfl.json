@@ -1,5 +1,5 @@
 {
- "fp": "3794918c32c05195",
+ "fp": "04639422412bf9e4",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -355,6 +355,11 @@
    "fp": "3794918c32c05195",
    "from": "c51384f94ea82946",
    "note": "Round 151 build 10, engine 51: football's defensive ELEVEN. Measured on both builds, same seed\nand walk, all 40 slots unfiltered: the published build credits SEVEN defenders with a tackle\nand this one credits ELEVEN, with the original seven byte-identical (EDGE@5:12/3sk DT@6:12/1sk\nLB@7:18 CB@8:16 S@9:19 CB@18:6 S@19:4) plus the four a defence fields and this game never named\n(EDGE@15:6/1sk DT@16:6 LB@17:4 LB@27:2). Men with a season line 16 of 40 to 20 of 40, and the\nsecond edge rusher now records sacks. Additive on its own rng stream, in teamLines44, which is\nthe path that runs (teamLines dispatches there whenever ENGINE_V>=44 and the roster is four\ndeep). Three fields move, `history`, `universe` and `screens`, all three of which carry season\nstat lines; `games`, `rec`, `post`, `champion` and `poll` all MATCH, so no result changed. Old\ncareers proven identical at engine 50, before and after the edit: nfl 7144ebdda913ab39, cfb\ne7a062b9f7e5d594. Calibration held: boxscores' tackles leader 155 in band 145-205 and statsum\nMATCH. The two failing tests, boxscores and fb-full, fail with identical text on the published\nbuild."
+  },
+  {
+   "fp": "04639422412bf9e4",
+   "from": "3794918c32c05195",
+   "note": "Round 151 batch 2 (13 December): football names the man who missed a tackle on a run to the\nend zone, gated on engine 51 (its text moves results: measured, one receiver 1,245 to 1,255\nyards, and the path from text to credit is not yet named, so it is gated); soccer's shots, on\ntarget, corners, fouls and offsides move from the strip above into the team stats panel below,\nshown once (Ian's decision, repeated from round 136); the season objective chip says \"Target\nmissed\" instead of a bare \"Missed\", in all seven; basketball's stat abbreviations are spelled\nout (3P made, FG att and the rest) because the live panel draws one beside a single number;\nhockey's live panel gains assists, in the team block and per player, ordered by points, with an\nassister who did not shoot now appearing at all; baseball's card can no longer read \"0 for 1\"\nand \"no at-bats this season\" at once. Old careers: college football at ENGINE_NOW=50 is\ne7a062b9f7e5d594 with only the chip's wording reverted, which is last night's engine-50 proof\nexactly, so a career on 50 sees nothing from this batch but those three words."
   }
  ],
  "result": {
@@ -366,10 +371,10 @@
     "champion": "Detroit",
     "rec": "1a3ff8859f8368a8",
     "poll": "ba9e3899b85863f9",
-    "heis": "062af502c87fd1fb",
-    "history": "7b769b52de6004ae",
-    "universe": "947d3009990bb5d4",
-    "screens": "0dbc1b61e6580759"
+    "heis": "c6bad519ac7cc251",
+    "history": "e4ba1a538455cb85",
+    "universe": "7c2c1f2b139d2b3c",
+    "screens": "8e7b6836fee9cd5c"
    }
   ]
  }
