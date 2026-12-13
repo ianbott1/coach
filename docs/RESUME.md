@@ -39,6 +39,52 @@ build and ONE tier at the end (Ian, 19:10: "minimize the time we waste on tiers"
 
 ---
 
+## Where things are, 13 December 2026, 17:52
+
+**No clock is in force.** The plan at the top of this file is 12-13 December's and is spent. A
+heartbeat may still name its 06:15 fallback: there is none, Ian struck it, and it must not come back.
+
+**Running:** nothing.
+
+### Done today on `round151` (17 commits, all pushed, none merged)
+- **Flags, not codes** (Ian: "Flags not codes"): measured on real rosters, soccer 4,608 of 4,680 men,
+  baseball 780/780, hockey 768/768, basketball 450/450; NIR alone keeps letters (no emoji exists).
+  Checked in a browser at 390px: ENG, SCO, WAL, PT, IE all 16x13px, no page errors.
+- **The missed tackle is the real man.** `d.pn` carries the defender's place, so the pitch, the feed
+  and the box name the same man. Pro: 160 missed tackles over 20 games, 44 on the scoring play.
+  Then THREE faults the advisor found in it, all fixed and measured:
+  (1) gating it on 51 took round 114's broken tackle off the pitch for engine-50 careers, which is
+  what the testers hold; (2) the touchdown recorded the man and never drew him, so the box and feed
+  named someone the player never saw beaten; (3) the weight table listed only six clip slots, every
+  one a second or third choice, so the first-choice EDGE, DT, LB, CB and S could never miss a tackle
+  all season. First-choice men credited went 0 to 71 of 160, distinct men 51 to 67.
+- **Football's offence fields eleven** (Ian, tier 0.1). The tight end and the centre are named men
+  computed from the club, the role and a four-year generation, no rating, no weight, POS.length
+  untouched. Both games read "22 men, 11 on offence, 11 on defence", and the PITCH draws them: slot 4
+  held a fourth receiver and slot 10 an invented man called Merritt, and both now carry the two the
+  roster screen names.
+- **A save defect caught and fixed.** Keeping them on `u.off51` was not untidiness: `99_app.js:1749`
+  re-snapshots `S.uStart` from the live universe at the summer commit, so a man created the first time
+  a roster screen was drawn reached the SAVED universe, and two saves of one career differed by whether
+  the player had opened that screen. They are computed now; `universe` is identical to the
+  pre-tight-end record in all 32 season slots.
+- **Engine 50 proved three times** on both football games: `screens` differs, every result field
+  identical. The other five sports MATCH their goldens unchanged after the core edit.
+- **At engine 51, pro football's later seasons DO move** (champion, games, poll, post, rec, heis over
+  14 seasons) while its one-season walk moves no result. The only season-one difference in the whole
+  history entry is one key in 609, `cbw.lo`, 0.0857034 to 0.0857084: the lowest live win probability
+  in a comeback, which rounds to the same 8% on screen, but live win probability is the one number the
+  games act on, so a shift that small can flip a borderline call later. Unreleased engine, so allowed,
+  and written down rather than called display only.
+
+### Next action, none of it waiting on Ian
+1. **The tight end does not catch passes.** He stands in the formation and is named on the roster, and
+   the box score has no row for him because a man with no roster slot has no stat line. Ian's "Yes,
+   build it" covers this; it is the unfinished half of the same piece. Starting it now.
+2. Football's live in-game stats panel (FEEDBACK 0.3c), specified below.
+3. One fast tier over all of round 151, once the building stops.
+4. Waits on Ian only: the merge, the push to main, the release, the tester message.
+
 ## Where things are, 12 December 2026, 18:46
 
 **Rounds 149 and 150 are LIVE.** Ian merged both and pushed; `origin/main` is at `899f7719`,
