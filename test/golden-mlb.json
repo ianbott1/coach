@@ -1,5 +1,5 @@
 {
- "fp": "df8a5bd86fad4b51",
+ "fp": "1fb2c96581567194",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -515,6 +515,11 @@
    "fp": "df8a5bd86fad4b51",
    "from": "5a6efb454aa28f7c",
    "note": "Round 150, engine 50: four builds. Milestones the game recorded and discarded now reach the\nnews desk; the night before an elimination game gets the room and the captain you named; the\nscout names the man who did the damage out of his own box scores; and a man closing on a\ncareer milestone can no longer be crowded off his own team page by a better player's good\nweek. universe moves because uStart carries engV, 49 to 50, and nothing else: forced to\nENGINE_NOW=49 this same build is hash-identical to round 149's record in all seven sports,\nevery field, screens included."
+  },
+  {
+   "fp": "1fb2c96581567194",
+   "from": "df8a5bd86fad4b51",
+   "note": "Round 151, engine 51. Five sports move in `universe` and `screens` ONLY: universe is the engine\nstamp 50 to 51 and screens is the round's drawing (senior night, the veteran's farewell, soccer's\ndeadline day and starting eleven, the staged draft, the elimination-night line on the season card),\nnone of it engine-gated. ISOLATED BY MEASUREMENT on cfb's full record: with round 151's football\ncredit change switched off, 28 fields differ and all of them are universe or screens; with it on, 79\ndiffer and `games`, `rec`, `post`, `poll`, `heis` and `champion` are among them. So FOOTBALL'S LONG\nCAREERS DO CHANGE RESULTS from season 2 on, and the one-season fast golden did not show it. The\ncarrier is not form: suppressing noteGame still left 79 fields. It is that a credited man gets\n`pl.last` and `st2`, which 93_morale.js:107 reads through statProd, and morale feeds development, so\nrosters and then results diverge. A defender cannot have season stats in this engine without feeding\nmorale, so the change cannot be made result-neutral without gutting it; it is a real engine change\nand that is why it is gated. Season 1 is identical, and engine 50 is byte-identical before and after\nthe edit (nfl 7144ebdda913ab39, cfb e7a062b9f7e5d594), so careers on 50 are untouched. The fast tier\npassed 158 of 163 with no new failures, and the bands this could have broken held (boxscores'\ntackles leader 155 in 145-205, statsum MATCH). OPEN, and flagged for Ian: the long-career league\nshape is NOT independently verified, because `longrun` is a known failure on the published build too."
   }
  ],
  "result": {
@@ -528,8 +533,8 @@
     "poll": "e8b13d9c04768df5",
     "heis": "6c27f298531415b4",
     "history": "939ea98248785ad7",
-    "universe": "e79d513ad8d8ec0c",
-    "screens": "34a86aee138b0413"
+    "universe": "5d0681dfc53a9181",
+    "screens": "61454466f8fa3c8b"
    },
    {
     "year": 2027,
@@ -540,7 +545,7 @@
     "poll": "9c2641587d3ab154",
     "heis": "177297313c4a04f7",
     "history": "8917e80ded4f268c",
-    "universe": "7884546976adbfbf",
+    "universe": "bcad616f1c09e133",
     "screens": "4d2a27b00eee958c"
    }
   ],
@@ -554,8 +559,8 @@
     "poll": "6df44458dcb8c8c6",
     "heis": "77d5767c1aa104ee",
     "history": "420ab2961ea0efba",
-    "universe": "26ea6b5e228a1a05",
-    "screens": "4cdc9ec96edd87ed"
+    "universe": "fa5143e0c987a829",
+    "screens": "b4cd94fb6a0a6d97"
    },
    {
     "year": 2027,
@@ -566,7 +571,7 @@
     "poll": "0c006ed82cfabb8b",
     "heis": "5345a41575029350",
     "history": "d89ffa4236aaedad",
-    "universe": "25c2559874d17991",
+    "universe": "88bdda8047939d77",
     "screens": "b2bb8913fa5a50c5"
    }
   ],

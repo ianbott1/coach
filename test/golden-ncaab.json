@@ -1,5 +1,5 @@
 {
- "fp": "1084d3954a93466b",
+ "fp": "b9ddacb18e71a790",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -835,6 +835,11 @@
    "fp": "1084d3954a93466b",
    "from": "60a9e7cda5633cfa",
    "note": "Round 150, engine 50: four builds. Milestones the game recorded and discarded now reach the\nnews desk; the night before an elimination game gets the room and the captain you named; the\nscout names the man who did the damage out of his own box scores; and a man closing on a\ncareer milestone can no longer be crowded off his own team page by a better player's good\nweek. universe moves because uStart carries engV, 49 to 50, and nothing else: forced to\nENGINE_NOW=49 this same build is hash-identical to round 149's record in all seven sports,\nevery field, screens included."
+  },
+  {
+   "fp": "b9ddacb18e71a790",
+   "from": "1084d3954a93466b",
+   "note": "Round 151, engine 51. Five sports move in `universe` and `screens` ONLY: universe is the engine\nstamp 50 to 51 and screens is the round's drawing (senior night, the veteran's farewell, soccer's\ndeadline day and starting eleven, the staged draft, the elimination-night line on the season card),\nnone of it engine-gated. ISOLATED BY MEASUREMENT on cfb's full record: with round 151's football\ncredit change switched off, 28 fields differ and all of them are universe or screens; with it on, 79\ndiffer and `games`, `rec`, `post`, `poll`, `heis` and `champion` are among them. So FOOTBALL'S LONG\nCAREERS DO CHANGE RESULTS from season 2 on, and the one-season fast golden did not show it. The\ncarrier is not form: suppressing noteGame still left 79 fields. It is that a credited man gets\n`pl.last` and `st2`, which 93_morale.js:107 reads through statProd, and morale feeds development, so\nrosters and then results diverge. A defender cannot have season stats in this engine without feeding\nmorale, so the change cannot be made result-neutral without gutting it; it is a real engine change\nand that is why it is gated. Season 1 is identical, and engine 50 is byte-identical before and after\nthe edit (nfl 7144ebdda913ab39, cfb e7a062b9f7e5d594), so careers on 50 are untouched. The fast tier\npassed 158 of 163 with no new failures, and the bands this could have broken held (boxscores'\ntackles leader 155 in 145-205, statsum MATCH). OPEN, and flagged for Ian: the long-career league\nshape is NOT independently verified, because `longrun` is a known failure on the published build too."
   }
  ],
  "result": {
@@ -848,8 +853,8 @@
     "poll": "f4079b3d7926b4ea",
     "heis": "f893f22fc4107a7a",
     "history": "71c362e832211997",
-    "universe": "d5290aa2404f0c82",
-    "screens": "f5eaf8ef1d0b5c96"
+    "universe": "6cc2fce234c4d594",
+    "screens": "72f8708dc51e409b"
    },
    {
     "year": 2027,
@@ -860,8 +865,8 @@
     "poll": "5e5f42f18754474f",
     "heis": "2f220416e83d2a43",
     "history": "01c5a87309b19679",
-    "universe": "7447b83e31a27373",
-    "screens": "be9db5cc32f0fbb4"
+    "universe": "a46f96e30451ef6b",
+    "screens": "63761be7f647b00f"
    }
   ],
   "Coppin State#2024": [
@@ -874,8 +879,8 @@
     "poll": "d34ee007aa2a776d",
     "heis": "749d438ac26015d9",
     "history": "e6bfe0b9bb9a4b8e",
-    "universe": "c008062289ff5eaa",
-    "screens": "67e9ddb3a5b47725"
+    "universe": "812388b60665984d",
+    "screens": "936931884e317784"
    },
    {
     "year": 2027,
@@ -886,8 +891,8 @@
     "poll": "26eb772d33d0440a",
     "heis": "4f16265f639e336a",
     "history": "55981d78f2740af4",
-    "universe": "b6dd67afc1d28fd6",
-    "screens": "d0ac98e55428dfd7"
+    "universe": "ed87a16b8a5b41ed",
+    "screens": "bd3c146273ebf887"
    }
   ],
   "Gonzaga#777": [
@@ -900,8 +905,8 @@
     "poll": "ff039326591cface",
     "heis": "3bbc2bb7f552d4db",
     "history": "03be212d817fccb7",
-    "universe": "ac9218cb0f3681ba",
-    "screens": "ebbdee4433e7f2a4"
+    "universe": "7e755851d148cc28",
+    "screens": "193a8355f21ad264"
    },
    {
     "year": 2027,
@@ -912,8 +917,8 @@
     "poll": "c8b4629c18de3a82",
     "heis": "37a7a78dbdd72509",
     "history": "3c6b8dbbdde91fd1",
-    "universe": "01b7eec4191fb196",
-    "screens": "c8681ac3fa7fbdb7"
+    "universe": "11ab9c1e459caf73",
+    "screens": "74555b011248a755"
    }
   ],
   "schedules#60": [
