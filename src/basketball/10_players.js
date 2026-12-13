@@ -362,7 +362,13 @@ function statProd(pos,s){
 }
 
 /* ---- stats pages (round 69): column labels and the league's leader boards (per game, at least a third of the games) ---- */
-const STAT_ABBR={pts:"Pts",reb:"Reb",ast:"Ast",stl:"Stl",blk:"Blk",tpm:"3PM",min:"Min",fgm:"FGM",fga:"FGA",tpa:"3PA",ftm:"FTM",fta:"FTA",to:"TO",pf:"PF",pm:"+/-"};
+/* round 151 (Ian, 12 Dec: "In stats '1 3PM' is kind of confusing and didn't know what it meant at first even though I
+   worked it out. I think that actual stats might show field goals made, field goals attempted, free throws made and
+   attempted? Not sure though will let you decide"). The stats were all there already (BB_K26 carries fgm, fga, tpa,
+   ftm and fta since engine 26); it was the abbreviations that had to be read twice, above all in the live panel,
+   which draws them as a label beside one number, so "1 3PM" arrived with nothing next to it to explain it. Spelled
+   out instead. The tables they sit in already scroll sideways, so the extra width costs nothing. */
+const STAT_ABBR={pts:"Pts",reb:"Reb",ast:"Ast",stl:"Stl",blk:"Blk",tpm:"3P made",min:"Min",fgm:"FG made",fga:"FG att",tpa:"3P att",ftm:"FT made",fta:"FT att",to:"TO",pf:"PF",pm:"+/-"};
 const STAT_FMT={pm:v=>(v>0?"+":"")+Math.round(v)};
 const PERG=k=>({v:s=>s.g?(s[k]||0)/s.g:0,f:v=>v.toFixed(1),min:(s,G)=>s.g>=Math.max(1,G/3)});
 const LEADERS=[Object.assign({l:"Points per game"},PERG("pts")),Object.assign({l:"Rebounds per game"},PERG("reb")),Object.assign({l:"Assists per game"},PERG("ast")),

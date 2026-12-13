@@ -586,17 +586,26 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
      the rink has shown (overtime's too, the shootout not), each stop and each goal against (not into an empty net) the
      goalie in net's (the backup once he's in), the empty-net goals named; each man by his full name, so a tap opens his
      page (Muse: a goalie's surname opened a skater's who shared it) and two of one surname read apart (surnameIn) */
-  function liveStats44(L){ const rows={}, g=L.g, sides=["home","away"], tmOf=sd=>sd==="home"?g.home:g.away, G={home:{},away:{}}, en={home:0,away:0}, sh={home:0,away:0}, gl={home:0,away:0}, svN={home:0,away:0};
+  function liveStats44(L){ const rows={}, g=L.g, sides=["home","away"], tmOf=sd=>sd==="home"?g.home:g.away, G={home:{},away:{}}, en={home:0,away:0}, sh={home:0,away:0}, gl={home:0,away:0}, svN={home:0,away:0}, asT={home:0,away:0};   /* round 151: assists, per side, for the panel Ian reads */
     let cur=null; const keeper=sd=>{ const R=(SEA.roster&&SEA.roster[tmOf(sd)])||[]; return R[hkNetIdx(g,L.drives,cur||L.drives[L.drives.length-1],sd,L)] };
     const one=(d,fl)=>{ if(!d||typeof d.seg!=="number")return; cur=d; let E=null; try{ E=hlEvPlan(L,d) }catch(e){ return }
       (E.clips||[]).forEach(c=>{ if(c.f>=fl||!c.who||!c.tm||c.kind==="red"||c.so)return; const at=c.home?"home":"away", df=at==="home"?"away":"home", key=c.tm+"|"+c.who;
-        const r=rows[key]=rows[key]||{tm:c.tm,nm:surnameIn(c.who,g),full:c.who,g:0,s:0}; r.s++; sh[at]++; if(c.kind==="goal"){ r.g++; gl[at]++ } else svN[df]++;
+        const r=rows[key]=rows[key]||{tm:c.tm,nm:surnameIn(c.who,g),full:c.who,g:0,s:0,a:0}; r.s++; sh[at]++; if(c.kind==="goal"){ r.g++; gl[at]++ } else svN[df]++;
+          /* round 151 (Ian, 12 Dec: "In stats I'm seeing goals and shots but not assists, this should be being tracked as
+             well as ideally minutes played"). The clip already carried the assist (an) and its event carries the second
+             (e.an2); the panel simply threw them away. Each assister gets his own row, which is also how he appears at
+             all when he has not had a shot. Unnamed men ("a forward") are skipped. */
+          if(c.kind==="goal"){ const AS=[c.e&&c.e.an,c.e&&c.e.an2].filter(x=>typeof x==="string"&&x&&x!=="a forward"&&x!==c.who);   /* measured: the clip's own `an` is the array of skaters on the ice, not the assist; the assist is on the event (e.an, e.an2) */
+            AS.forEach(an=>{ const ak=c.tm+"|"+an, q=rows[ak]=rows[ak]||{tm:c.tm,nm:surnameIn(an,g),full:an,g:0,s:0,a:0}; q.a=(q.a||0)+1; asT[at]++ }) }
         if(c.kind==="goal"&&c.en){ en[at]++; return } const k=keeper(df); if(!k)return; const q=G[df][k.n]=G[df][k.n]||{tm:tmOf(df),nm:surnameIn(k.n,g),full:k.n,g:0,s:0,gk:1,sv:0,ga:0}; if(c.kind==="goal")q.ga++; else q.sv++ }) };
     (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>one(d,9));
     const P=L.pb; if(P&&P.d&&!L.done)one(P.d,hlEvCurF(P.d));
-    const TT={}, EN=en.home||en.away; sides.forEach(sd=>{ const o=sd==="home"?"away":"home"; TT[tmOf(sd)]=[["Goals",gl[sd]],["Shots on goal",sh[sd]],["Saves",svN[sd]]].concat(EN?[["Empty-net goals",en[sd]]]:[]);
+    const TT={}, EN=en.home||en.away; sides.forEach(sd=>{ const o=sd==="home"?"away":"home"; TT[tmOf(sd)]=[["Goals",gl[sd]],["Assists",asT[sd]],["Shots on goal",sh[sd]],["Saves",svN[sd]]].concat(EN?[["Empty-net goals",en[sd]]]:[]);
       const ks=Object.values(G[sd]); if(!ks.length){ const k=keeper(sd); if(k)ks.push({tm:tmOf(sd),nm:surnameIn(k.n,g),full:k.n,g:0,s:0,gk:1,sv:0,ga:0}) } ks.forEach((q,i)=>rows[tmOf(sd)+"|GK|"+q.full]=q) });
-    const T=lsOut(rows,(a,b)=>(a.gk||0)-(b.gk||0)||b.g-a.g||b.s-a.s,r=>r.gk?`${r.sv} saves, ${r.ga} against`:`${r.g?(r.g>1?r.g+" goals, ":"goal, "):""}${r.s} shot${r.s>1?"s":""}`); T.__team=TT; return T }
+    /* round 151: assists and minutes in the live panel. TOI is the game's own record (drives[0].toi), the same
+       place the box score reads it, so the two cannot disagree. Shown only when the game kept it. */
+    const TOI=(g.drives&&g.drives[0]&&g.drives[0].toi)||{};
+    const T=lsOut(rows,(a,b)=>(a.gk||0)-(b.gk||0)||(b.g+(b.a||0))-(a.g+(a.a||0))||b.g-a.g||b.s-a.s,r=>r.gk?`${r.sv} saves, ${r.ga} against`:`${r.g?(r.g>1?r.g+" goals, ":"goal, "):""}${r.a?r.a+" assist"+(r.a>1?"s":""):""}${r.a&&r.s?", ":""}${r.s?r.s+" shot"+(r.s>1?"s":""):(r.a||r.g?"":"0 shots")}${TOI[r.full]>0?", "+TOI[r.full]+" min":""}`); T.__team=TT; return T }
   function liveStats(L){ if(hkV44())return liveStats44(L); const rows={}, sur=n=>n?String(n).split(" ").slice(-1)[0]:"?";
     const one=(d,fl)=>{ if(!d||typeof d.seg!=="number"||d.so)return; let E=null; try{ E=hlEvPlan(L,d) }catch(e){ return } (E.clips||[]).forEach(c=>{ if(c.f>=fl||!c.who||!c.tm||c.kind==="red"||c.so)return; const key=c.tm+"|"+c.who, r=rows[key]=rows[key]||{tm:c.tm,nm:sur(c.who),g:0,s:0}; r.s++; if(c.kind==="goal")r.g++ }) };
     (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>one(d,9));
