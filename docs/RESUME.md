@@ -61,20 +61,7 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
-**Soccer's 22 targeted tests on builds 8 and 9** (its own 14 sc-*, plus boxscores, statsum,
-attrs, real, storage, live-stats, highlights, rewatch), 4 at a time inside the cap. Results
-append to /private/tmp/claude-501/s/085514742691/scratchpad/sct/results.txt, one line per
-test, ALLDONE last; per-test logs beside it as <test>.log.
-WHY it blocks the tier: no existing test had run on either build, and the eleven new rows
-carry `data-feat`, which CLAUDE.md records as the shape that makes a parser read a non-depth
-row as a depth row. At 23:36: 10 of 22 done, 9 MATCH and sc-engine NO-VERDICT (its log needs
-reading; it may simply print a different verdict word).
-Do not start a second copy.
-
-(The seven fast goldens finished at 23:11: six MATCH, soccer MISMATCH in `screens`
-alone -- the check named the field, "differs: Arsenal#1 season 1 screens" -- and soccer's was
-re-recorded, fcc57942606a7f21 to 0ef24922b5bc3b8d. The six MATCHes are the measurement that
-the core change is inert where a sport cannot name an eleven.)
+Nothing.
 
 ### Clock for the rest of the night (Ian asleep from 22:20, back at 08:00)
 | 22:20-23:00 re-record fast goldens (measured) | 23:00-01:00 tier 0: what does the engine
@@ -84,6 +71,22 @@ full goldens | 05:30-07:00 ONE fast tier (73 min measured) | 07:00-08:00 notes, 
 release are his, and those are not tonight's work.
 
 ### Done tonight, round 151
+- **Builds 8 and 9 verified end to end (00:05), every blocking claim closed.** The advisor
+  found four unverified or wrong claims in them and all four are now measured:
+  - The eleven IS drawn by the app. `view='team'` offers Overview/Roster/Trades (`data-m`);
+    pressing Roster gives teamTab=roster and "Your starting eleven - 4-1-4-1 - they average
+    85" with ELEVEN rows, all 11 carrying a link and data-feat. My earlier presses failed
+    because they were on `view='dyn'`, the DYNASTY view (You/Coaches/Teams, `data-d`), a
+    different screen; its "You" tab is where `rosterOf` draws, which is build 9's fix.
+  - Featuring a second-choice starter picks the right man: Clement Roux at slot 7 ->
+    S.featured=7, roster[7]=Clement Roux. Verified by a real click, not by reading.
+  - The tap-through works: data-pl was an attribute I invented, now plLink/data-player, and
+    a real click on Gabriel Wallin sets playerSel and draws the back button.
+  - Soccer's 22 targeted tests on these builds: 20 MATCH, 1 MISMATCH, 1 NO-VERDICT. The
+    MISMATCH is `boxscores`, a BASKETBALL three-point band ("3.2, band 3.7-4.5", 1 of 51),
+    which ARCHITECTURE.md lists among the known failures that "all fail on the published
+    build"; a soccer display change cannot touch it. sc-engine prints calibration readings
+    and no verdict word, hence NO-VERDICT.
 - **Build 9 (23:05): the starting ELEVEN on the screen Ian reads.** `rosterOf`'s starters
   group was `R.slice(0,POS.length)`, the first man of each position TYPE: six in soccer, ten
   in football. That one expression is both of his counts. Soccer now shows eleven from one
