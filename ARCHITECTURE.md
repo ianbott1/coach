@@ -6552,6 +6552,39 @@ slots (15, 16, 17, 27) with their own starters (5, 6, 7) and the whole league as
 So the engine change reshuffles which men and clubs come out on top without moving the
 league's rating shape. That, with the tier's bands holding, is the evidence for shipping it.
 
+**Build 11: top performers is the top man at each role, across both sides** (Ian: "it shows my
+quarterback in a game even when he had a weak performance ... top quarterback, top running
+back, top wide receiver, and defensive player combined from both teams"). `gpRecap` took the
+best TWO of EACH SIDE on its own, so his man was there for leading his own club however the
+other side played. A sport may now name its own; football picks the best at each of four roles
+over both line-ups, and the other six keep core's selection. The row markup is unchanged, so
+the move is the SELECTION alone. Display only, ungated.
+Measured on the same game before and after (LA Chargers at Kansas City 23-28, seed 5):
+published QB, WR, **QB**, EDGE, two quarterbacks and no running back; new QB, RB, WR, EDGE.
+College on the same build (Georgia at Alabama 24-41): QB Georgia 374 yds, RB Alabama 92, WR
+Georgia, CB Alabama 7 tkl, so both clubs appear and the defender's tackles show. It is the
+sounder comparison as well as the one asked for: statProd is a total and is not comparable
+ACROSS positions (93_morale.js:689), and this only ranks a man against men of his own role.
+**Nothing covered this surface, and the goldens cannot see it.** Measured, not inferred:
+`SCREENS=` dumped college football's fast walk and it holds 0 "Top performers" and 0 "Box
+score" in 79201 chars, so the golden walk never draws the game page; both football goldens
+MATCH on build 11 and that is not evidence about it, and no test mentioned `gpRecap`. Hence
+`test/fb-topperf.js`, three counted groups (the block is drawn, no role named twice, and each
+named man really is the best of his role over BOTH line-ups, recomputed from the box lines
+with the page's own statProd). Without build 11 it FAILS in both leagues: a role named twice
+in 12 of 12 games, and 16 (cfb) / 8 (nfl) men shown who were not the best of their role, with
+college drawing QB/WR/QB/WR, two quarterbacks and two receivers and no running back or
+defender at all. With it, MATCH in both. It is in the fast tier, which uses an explicit list
+and would not have picked it up.
+
+**Two of Ian's items were triaged instead of built, each for a reason.** His "the 'Missed' in
+the game engine ... maybe 'Missed Tackle'" cannot be done as worded: football's MISS is a
+missed FIELD GOAL, drawn as "NO GOOD" or "missed the field goal", and all 13 distinct "Missed"
+strings in the built pro page are about the playoffs or a season goal, so his words would put
+a false label on screen. And soccer's "team stats below only shows saves" is a REVERSAL of his
+own round 136 request that shots be shown once (`72_highlights.js:800` says so), which makes
+the fix a move and not an addition. Both need his word, and neither is a defect.
+
 **Checks.** Fast tier on build 10: **158 of 163, "MATCH no new failures"**, 4371s, the five
 failures being exactly the known list (longrun, polish, fb-full, boxscores, injury-games),
 each proven on the published build, two of them re-run there tonight to prove the specific
@@ -6560,6 +6593,12 @@ with provenance; CLAUDE.md's free staleness check passes in all seven (each full
 first season agrees field for field with its fast record's only season). Full goldens:
 cfb 267608ae997365b8, nfl 59fb9652b0d36a1a, ncaab b9ddacb18e71a790, nba 510db46157ae67ad,
 nhl 61166dbd71ef9c88, epl 6b1040d84cab49a0, mlb 1fb2c96581567194.
+
+**The second fast tier, on build 11: 159 passed, "MATCH no new failures (5 known)"**, 04:07 to
+05:26, one test more than the first because fb-topperf was added. The five known are the same
+list, each proven on the published build tonight: longrun, polish, fb-full, boxscores and
+injury-games. The cap was verified while it ran rather than assumed: 4 test scripts concurrent
+at WORKERS=4, load 4.27, the other node processes Playwright's own helpers.
 
 **Two traps worth the ink.** College football's fast golden is the UNSUFFIXED
 `test/golden-fast.json`, so a glob on `golden-fast-*.json` returns six files and silently
