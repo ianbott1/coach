@@ -108,12 +108,19 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   measured and meant.
 
 ## Traps when writing a test (each one cost real time)
-- **Never put backticks in a `-m` commit message.** (12 December 2026.) zsh runs them as
-  command substitution, so `` `week` `` became "command not found: week" and the commit
-  landed with the field names cut out of its own explanation. The commit SUCCEEDS, so
-  nothing warns you; the note is just quietly wrong where it mattered most. Put the
-  message in a file and use `-F`, the way the note-in-a-file rule above already says for
-  `--note`. The same evening, a `python3` edit whose match string did not exist in the file
+- **Write every commit message to a FILE and use `-F`. Never `-m`.** (12 December 2026,
+  after FOUR failures of one shape in one night.) Backticks in a `-m` message are run by
+  zsh as command substitution, so `` `week` `` became "command not found: week" and the
+  commit landed with the field names cut out of its own explanation. Double quotes inside
+  the message end the string, and then `git commit` reads the rest as pathspecs: "error:
+  pathspec 'play' did not match any file(s)" and NO COMMIT HAPPENED, while the `git push`
+  on the same line reported success for the previous commit. That is the whole trap: the
+  shell fails, the next command succeeds, and the output looks like a clean run. The other
+  two that night were a `python3` edit whose match string did not exist in the file, and a
+  source hook whose anchor did not exist, both of which changed nothing while the build
+  and the commit around them reported success.
+  So: message in a file, `-F`, and after any edit print what it DID (the count, the diff,
+  the call sites in the built page) rather than trusting an exit code. The same evening, a `python3` edit whose match string did not exist in the file
   silently changed nothing while the commit that carried it reported success: an operation
   that claims success without doing the thing is the shape to watch for, so print what an
   edit did, not whether it exited 0.
