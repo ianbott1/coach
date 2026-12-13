@@ -191,45 +191,30 @@ step moves by exactly one.
 
 ### Next action, in order. None of it waits on Ian.
 
-**1. Football's tacklers: measure the real source before building (no answer needed).**
-`by` is a per-drive LINEUP STAMP, not a credit ledger: all 24 men carry exactly 10 entries,
-one per drive per side. So "EDGE and DT are never credited" is NOT established and 0.3 says
-so. The two real candidates, both already printed and unread: `gameStats(rng,x.pl,x.i,...)`
-over `c.act` at `10_players.js:293` (box-score lines), and the tackler pool `ti` in
-`72_highlights.js` around 560-571 (the tackle on screen). Measure, printing shapes first:
-`c.act.map(x=>x.i)`; an EDGE's and a DT's `st2` after three games; distinct defenders with a
-tackle in a played box score; dots per side in the watch view. Only then choose the build.
-Gate decision comes from the golden: after the change read the `differs:` line on nfl and
-cfb. `screens` alone means ungated; anything else means gate on 51, which costs nothing
-since 51 is unreleased, and `v26` on those same lines is the pattern to copy.
+1. **Football's live in-game stats panel**, measured and specified in FEEDBACK 0.3c. Give
+   `liveStats` (src/football/72_highlights.js:611) defensive rows from the ledger the box
+   score now uses, so the live panel, the box score and the season line agree. This is the
+   SECOND HALF of Ian's football complaint: build 10 fixed the box score and season line,
+   and measurement showed the live panel carries no defensive field at all (7 fields on a
+   row, none defensive; 5899 chars of markup with no "tackle", "sack" or "INT" in it).
+   It moves `screens` in both footballs, so it needs the fast goldens and a tier behind it:
+   start it with a full clock ahead, not at the end of a night.
+2. **Flags, not country codes** (FEEDBACK Overall 2), groundwork measured tonight: football
+   shows NO country tags at all (`natOn=false` in both), so this touches five sports. The
+   code set on real universes is about 58, well past `NAT_NAME`'s 37, so names are missing
+   too (POR's hover title is "POR" today). Decide the four UK home nations FIRST: ENG, SCO,
+   WAL and NIR are 3,078 of soccer's 4,680 men, none has a regional-indicator pair, three
+   exist only as emoji tag sequences and NIR has no emoji at all. Emit flag AND code in
+   platform-independent markup so the `screens` hash cannot depend on the machine, and
+   verify in a browser, since the harness cannot tell whether a glyph renders.
+3. **Football's offence**, design path proven in FEEDBACK 0.2a: add the guard, centre and
+   tight end the way the kicker and punter already exist (`U.spec`, their own hash stream,
+   no weight, drawn under their own heading), so `POS.length` and every stored index stay
+   put. That gives Ian his eleven on offence without renumbering `S.featured`, injury `idx`
+   or the stat slots.
+4. Tier 0.2's team-and-tactics overhaul across the seven, then tier 3's book contradictions
+   and tier 4's eight named defects.
 
-**2. Football's offence: check the Specialists precedent first.** The roster screen already
-prints a "Specialists" heading, so men live outside the POS grid today. How they are stored,
-and whether their generation draws from the RNG, decides whether G, C and TE can be named
-without touching `POS.length` (which would renumber every stored index: `S.featured`, injury
-`idx`, stats).
-1. Re-record the seven fast goldens, `--write --note` from a FILE (apostrophes in a -m or
-   an inline note break the shell; that trap is in CLAUDE.md).
-2. **Tier 0, the decisive measurement.** Ian's "only six players are making tackles" and
-   "I only see six players". Roster shape is measured: soccer 24 men over 6 position TYPES,
-   football 40 over 10, four deep each, no TE anywhere. What is NOT measured is what the
-   engine FIELDS: football has five defensive types but Ian saw six tacklers, and soccer's
-   `SP_POS` lists two centre backs and two full backs, so the units may already put several
-   men on the pitch. In a live match, print the on-field set per unit and count the distinct
-   men drawn and credited; read `docs/MATCH-ENGINE.md` on how unit strength uses its four.
-   - If the engine already fields 11, this is a TEAM PAGE and box-score build, weights
-     untouched, ungated, and it feeds straight into 0.2 (tactics).
-   - If only the first choice feeds strength, it is a gated engine-52 change, recalibrated
-     against ARCHITECTURE.md, goldens re-recorded per sport.
-   - Football's offence cannot reach 11 from existing units (four OT, no TE), so it needs
-     new slots either way, and every position reader must handle both shapes because a
-     career adopts an engine only at its summer. Grep the consumers first: jersey ranges
-     (`93_people.js:150`), `FO_TAG`/`FO_TOP`, the real-player mapping, `roleBy`, the draft,
-     `pickInjuredPos`.
-3. Build what 2 points to.
-4. Senior night's men should be GONE after the summer; "final year" is still unverified.
-5. The farewell's summer trigger is unverified (Arsenal fired in season instead).
-6. Full goldens, then ONE fast tier, then notes.
 
 ### Waits on Ian
 - The URL question (his name in `ianbott1.github.io/coach`, and hardcoded in five pages).
