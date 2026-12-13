@@ -1546,6 +1546,10 @@ function openOffseason(){
        ledger reads S.off.move). Before this the offers list was the only choice on the summer screen with no
        staff default, so a player who trusted the plan bid for nobody. Engine 47; he can change any of it. */
     try{ if(typeof pxSeedOffers==="function")pxSeedOffers() }catch(e){}
+    /* round 151: the veteran's farewell, for a team whose last home game ended its season
+       and so never met the in-season trigger. MEASURED: Arsenal's last league home game is
+       its final fixture, so no further advance exists for that trigger to run in. */
+    try{ if(typeof farewellAtSeasonEnd==="function")farewellAtSeasonEnd() }catch(e){}
   /* round 137: and the page you had open at the end of the season does not come with you. The offseason draws a
      player page when playerSel is set (that is how a name on an offseason screen opens his page), so a man opened
      in the last week of the season was the summer's first screen. The clear at the end of the summer, in

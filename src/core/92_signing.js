@@ -209,12 +209,30 @@ function farewellMen(sea,team){
     .filter(x=>(x.p.age||0)>=33)
     .sort((a,b)=>((b.p.age||0)-(a.p.age||0))||((b.p.r||0)-(a.p.r||0)))
     .map(x=>({n:x.p.n,p:x.p.p||"",r:x.p.r||0,age:x.p.age||0,i:x.i,out:true})); }
+/* MEASURED: Arsenal's last LEAGUE home game is its final fixture, so the next advance
+   opens the summer and the pro trigger below never gets an advance to run in. Any team
+   whose last home game ends its season would miss the farewell, which is about half of
+   them. This is the second trigger, fired as the summer opens, and `S.senY` keeps the two
+   from both landing in one season. College keeps one trigger only: its ceremony is
+   pre-kickoff by definition. */
+function farewellAtSeasonEnd(){
+  try{
+    if(typeof LEAGUE==="undefined")return false;
+    if(LEAGUE.id==="cfb"||LEAGUE.id==="ncaab")return false;
+    if(!SEA||!SEA.roster||!S.myTeam)return false;
+    if(S.senY===SEA.year)return false;
+    const men=farewellMen(SEA,S.myTeam);
+    if(!men.length)return false;
+    S.senY=SEA.year;
+    S.sign={y:SEA.year,team:S.myTeam,men:men,at:0,done:false,kind:"farewell",opp:""};
+    return true;
+  }catch(e){ return false } }
 function seniorCapture(){
   try{
     if(typeof LEAGUE==="undefined")return false;
     const coll=(LEAGUE.id==="cfb"||LEAGUE.id==="ncaab");
     if(!SEA||!SEA.roster||!S.myTeam)return false;
-    if(S.senY===SEA.year)return false;                   /* once a season */
+    if(S.senY===SEA.year)return false;                   /* once a season, either trigger */
     /* The college ceremony is a regular-season moment and keeps that guard. The pro
        farewell cannot: MEASURED, hockey's last home game is its last regular-season day,
        so by the next advance the phase has already left "week" and the night was blocked
@@ -256,10 +274,14 @@ function seniorCapture(){
       const homeTotal=(SEA.sched||[]).filter(g=>g&&g.home===S.myTeam).length;
       if(!homeTotal)return false;
       let homePlayed=0;
-      (SEA.weeks||[]).forEach(w=>(w.games||[]).forEach(g=>{ if(g&&g.home===S.myTeam)homePlayed++ }));
+      (SEA.weeks||[]).forEach(w=>(w.games||[]).forEach(g=>{
+        if(g&&g.home===S.myTeam&&!g.cup)homePlayed++ }));
       /* MEASURED: soccer played 27 home games against 19 home FIXTURES, because cup ties
-         are not in SEA.sched at all. An equality test never matches there, so this asks
-         whether any home fixture is still to come, not for an exact count. */
+         are NOT in SEA.sched. Counting every home game therefore overshoots and the
+         farewell can fire with league home games still to come. The previous version of
+         this said so in a comment and changed nothing, which is the trap CLAUDE.md names:
+         an operation that claims success without doing the thing. So count LEAGUE home
+         games only, the same `cup` flag the rest of the code picks games by. */
       if(homePlayed<homeTotal)return false;
     }
     let sen, kind;
