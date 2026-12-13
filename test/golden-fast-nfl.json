@@ -1,5 +1,5 @@
 {
- "fp": "5f94f42b4a13ddbf",
+ "fp": "edb94d629aaab2c8",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -395,6 +395,11 @@
    "fp": "5f94f42b4a13ddbf",
    "from": "da39ec9301f2c667",
    "note": "Round 151, 13 December: the tight end and the centre are computed, not stored. Keeping them on u.off51 was a real\ndefect: 99_app.js:1749 re-snapshots S.uStart from the live universe at the summer commit, so a man created the\nfirst time a roster screen was drawn reached the SAVED universe, and two saves of one career differed by whether\nthe player had opened that screen. They are now pure, cached in the module. Each club's two also run on their own\nclock (a hash of club and role offsets the generation), so pro ages spread 24 to 31 instead of every club sharing\none age, and college keeps its four classes."
+  },
+  {
+   "fp": "edb94d629aaab2c8",
+   "from": "5f94f42b4a13ddbf",
+   "note": "Round 151, 13 December: the pitch draws the tight end and the centre. Slot 4 held a fourth receiver and slot 10 an\ninvented man (fillNames, round 113), so the roster screen named two men the player never saw on the field; both\nslots now carry the club's own named men, with ri cleared so nobody is credited for a dot that is not a roster man.\nThe tight end does not catch passes yet."
   }
  ],
  "result": {
@@ -407,9 +412,9 @@
     "rec": "1a3ff8859f8368a8",
     "poll": "ba9e3899b85863f9",
     "heis": "062af502c87fd1fb",
-    "history": "7b769b52de6004ae",
-    "universe": "aa7ff82145bea1d9",
-    "screens": "4f7c13f4833d1999"
+    "history": "a9b41f0f6f8d3c30",
+    "universe": "1d159e41c8a7155c",
+    "screens": "75d97b132aca11eb"
    }
   ]
  }
