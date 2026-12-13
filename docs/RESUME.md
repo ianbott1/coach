@@ -29,23 +29,34 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
-- `test/draftroom.js` on BOTH builds, started 18:45, logs
-  `/private/tmp/claude-501/s/085514742691/scratchpad/dr-new.log` (DIST=dist, must MATCH) and
-  `/private/tmp/claude-501/s/085514742691/scratchpad/dr-pub.log` (DIST=., the published
-  build, must exit non-zero: it has no `.dnsay` at all). Each walks four sports to a summer,
-  so it is slow. Do not start a second copy; read the logs.
+- **Engine-50 proof, batch 1**, started 19:05, the four games that draw a draft:
+  `ENGINE_NOW=50 node test/golden.js dist/<f>.html --fast --check`, logs
+  `/private/tmp/claude-501/s/085514742691/scratchpad/e50-<f>.gold`.
+  At 19:06: football-coach-pro MATCH, hockey-coach-pro MATCH, basketball-coach-pro and
+  baseball-coach-pro still running. Do not start a second copy; read the logs.
+  **Expected, and so far borne out: the FAST golden walks one season and never reaches a
+  summer draft, so the room is never drawn in it and nothing moves.** The full goldens do
+  reach drafts, so that is where `screens` should move, and where it must be measured.
 
-### Next action, in order
-1. Read both draftroom logs. New build MATCH, published build non-zero, or fix whichever is wrong.
-2. Engine-50 proof: `ENGINE_NOW=50 node test/golden.js dist/<file> --fast --check` for all
-   seven. Expect `screens` to move ONLY where a draft is drawn (nfl, nba, mlb, nhl) and no
-   result field to move anywhere. Name the exact fields in the round notes.
-3. Fast goldens re-recorded where the move is meant, then the seven full goldens once.
-4. Fast tier, `WORKERS=4 BROWSERS=2 node test/run-all.js --fast`, nothing beside it.
-5. Tier 2's second half, still unbuilt: cfb, ncaab and epl have no draft room at all.
-6. Tier 1 is NOT finished, contrary to what I told Ian: thread 4's senior night, the
-   veteran's last game, and the choice recorded on the season card (`95_card.js` has zero
-   talk mentions) are all still open. The triage item says PARTLY MET and names each.
+### Done since the last heartbeat
+- **Room ungated** (Ian's call). `dnRoomV51()` returns true on every engine. Measured: an
+  `ENGINE_NOW=50` career draws both lines in pro football and hockey, so testers get it at
+  their next draft, not the one after.
+- **`test/draftroom.js` passes**: raid 4, count 4, plural 4, fallback 4, run 4, MATCH, in
+  nfl, nhl, nba and mlb. The published build scores 0 in every group and exits non-zero,
+  which is the control now that there is no engine axis to fail against.
+- Commits on `round151`: `3e4c2621` (build 1), `d5e91ebc` (ungate + RESUME), `1cef4063` (test).
+
+### Five false negatives today, all mine, none the game's
+Each reported broken code that was working, which is the dangerous direction: it sends me
+rewriting something correct. The pattern is building the case from what I assume the data
+looks like instead of looking first.
+- A `head -12` hid nhl, so I said hockey had no draft room.
+- A `cut -c1-120` truncated the line that appends the ticker, so I misread which branch draws it.
+- The room probe built a board of men still AVAILABLE, which can never be raided.
+- The run group mutated `dnState().picks`, but `dnState()` builds a NEW object per call.
+- The run guard demanded five picks; baseball has four before yours.
+Before the next probe: print the shape of the data first, then assert on it.
 
 ### Waits on Ian
 - The URL question (his name in `ianbott1.github.io/coach`, and hardcoded in five pages).
