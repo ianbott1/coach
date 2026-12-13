@@ -61,7 +61,17 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
-Nothing.
+**Football's 21 targeted tests on build 10** (its 13 fb-*, plus boxscores, statsum, attrs,
+real, storage, live-stats, highlights, rewatch), 4 at a time inside the cap. Results append
+to /private/tmp/claude-501/s/085514742691/scratchpad/fbt/results.txt, one line per test,
+ALLDONE last; per-test logs beside it.
+At 00:14: 14 of 21 done, 12 MATCH, 1 NO-VERDICT (fb-verdicts, a reporter) and 1 MISMATCH.
+The MISMATCH is `boxscores`, and its ONLY failure is the basketball three-point band that
+ARCHITECTURE.md lists as failing on the published build too. The two checks that my change
+could have broken both PASS: "tackles leader (173-183): 155 (band 145-205)" and "no backup
+corner with 4+ interceptions and no tackles (0)".
+Still wanted from this batch: statsum's sacks leader among EDGE and DT.
+Do not start a second copy.
 
 ### Clock for the rest of the night (Ian asleep from 22:20, back at 08:00)
 | 22:20-23:00 re-record fast goldens (measured) | 23:00-01:00 tier 0: what does the engine
@@ -71,6 +81,20 @@ full goldens | 05:30-07:00 ONE fast tier (73 min measured) | 07:00-08:00 notes, 
 release are his, and those are not tonight's work.
 
 ### Done tonight, round 151
+- **Build 10 (engine 51): football's defensive ELEVEN.** Ian's "only six players are making
+  tackles" and "no defensive players in the in game stats". Measured on both builds, same
+  seed and walk, all 40 slots unfiltered: published engine 50 credits SEVEN defenders with a
+  tackle, this build credits ELEVEN, and the original seven are byte-identical
+  (EDGE@5:12/3sk DT@6:12/1sk LB@7:18 CB@8:16 S@9:19 CB@18:6 S@19:4, plus the new
+  EDGE@15:6/1sk DT@16:6 LB@17:4 LB@27:2). Men with a season line 16 of 40 -> 20 of 40. The
+  second edge rusher now records sacks. Additive on its OWN rng stream, so no old line and
+  no calibration leader moves. Old careers proven identical: nfl engine 50
+  7144ebdda913ab39 before and after, cfb e7a062b9f7e5d594 before and after. At engine 51
+  only `history`, `universe` and `screens` move; `games`, `rec`, `post`, `champion` and
+  `poll` all MATCH, so no result changed.
+  **It nearly went in as dead code**: `teamLines` dispatches to `teamLines44` whenever
+  ENGINE_V>=44 and the roster is four deep, which is every modern career, so the same lines
+  added to `fbBenchLines` would never have run. Found by reading the dispatch.
 - **Builds 8 and 9 verified end to end (00:05), every blocking claim closed.** The advisor
   found four unverified or wrong claims in them and all four are now measured:
   - The eleven IS drawn by the app. `view='team'` offers Overview/Roster/Trades (`data-m`);
