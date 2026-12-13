@@ -265,7 +265,14 @@ function dnRowHTML(p,t,label,canPick){
    Presentation only: these lines describe picks ALREADY made. The draft computes in
    batches up to your pick and stops (measured: 6 of a 32-long order in pro football, 5 in
    hockey), so no result field moves and letting your staff pick gives the identical class. */
-function dnRoomV51(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=51 }
+/* UNGATED, Ian's decision, 12 December 2026. The lines are display over picks already
+   made, so no result moves on any engine, and gating would have cost testers a whole
+   draft: the engine is adopted when the summer commits and the draft runs before that, so
+   an engine-50 career would not have seen the room until its SECOND summer. Round 149 set
+   the precedent with the h2h line for the same reason. The cost is paid in the old-career
+   proof, where `screens` now moves wherever a draft is drawn; that is measured and named
+   in the round notes rather than waved through. */
+function dnRoomV51(){ return true }
 /* the run: three of a position in the last few picks is a run, and it is what a room notices */
 function dnRun(since){
   try{ if(since.length<3)return null;
