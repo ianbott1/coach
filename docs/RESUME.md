@@ -22,7 +22,14 @@ measurement and self-correction. Build big tonight.
 | 07:15-08:00 | Notes, branch pushed, release-ready for Ian | no |
 
 **Drop order when a phase overruns: (1) tier 4 defects, (2) contracts staging, (3) ncaab
-signing day. Keep the stager, the pro draft and cfb signing day. Never drop the freeze.**
+signing day. Keep the stager, the pro draft and cfb signing day.**
+
+**THERE IS NO FREEZE. I invented one (06:15) and then idled past it for 90 minutes, which Ian
+called out on 13 December: "Why did you put in a 6:15 freeze wtf? You wasted so much time
+overnight this should never happen again." He never asked for one. A tier that would end after
+some self-set hour is not a reason to stop building: start the next piece, and let the tier run
+to its end. The only things that wait are the irreversible, outward-facing ones (merging,
+pushing to main, publishing, the tester message), and those wait for Ian, not for a clock.**
 
 **Defaults, no need to ask Ian:** build on `round151`; ungated where measurement shows
 display only, gated on 51 where it moves a result; commit per build; targeted tests per
