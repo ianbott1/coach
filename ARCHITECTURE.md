@@ -6482,10 +6482,80 @@ of its first six lines being "He is already your best X"; and a ration that scal
 class size, so a 7-man class still spoke 5 times. The night now has a fixed 3 to 6 beats
 whatever the class size.
 
-**Open:** soccer's transfer market (`targets`, `bids`, `sales`, `kitty`) still resolves the
-instant you click, which is tier 2's last piece. Tier 3's seven book contradictions and
-tier 4's eight named defects are untouched. Tier 1's thread 4 (senior night, the veteran's
-last game, the choice recorded on the season card) is still open.
+**Builds 4 to 7: thread 4, which that Open paragraph used to list.** Deadline day for
+soccer (`signingCapture` kind "market", departures as `{out:true}`), the elimination night
+recorded and shown ("On the brink, you told them: ...", in `S.nights`, on the career row and
+drawn on the season card's SVG, not only the clipboard copy), college senior night BEFORE
+the last home game, and the pro veteran's farewell AFTER it. One stager, `92_signing.js`,
+now serves four kinds. Measured per league: cfb senior 22 men at week 5 of 6, ncaab 5 men at
+17 of 18, nfl 3 men at 9 of 9, nhl 1 man at 42 of 42, nba 2 at 41, mlb 4 at 81, soccer
+silent because its oldest man is 31.
+
+**Build 8 and 9: the starting ELEVEN (Ian, 12 December, his loudest item).** "In my starters
+I only see six players - this should be 11 players who are starters." The cause was one
+expression: `rosterOf`'s starters group is `R.slice(0,POS.length)`, the first man of each
+position TYPE, which is six in soccer and ten in football, and those were both of his
+counts. MEASURED FIRST, and it resized the build: `scOnAt` on a live Arsenal match fields
+ELEVEN distinct men in a 4-3-3 (GK 1, CB 2, FB 2, CM 3, W 2, ST 1), and the tactics panel
+already drew eleven dots, so only the screens disagreed. The triage had said this needed
+engine 52, redistributed weights and a recalibration; that was wrong, and the correction is
+in `docs/FEEDBACK-2026-12-12.md`. So it is DISPLAY, ungated, and old careers draw the eleven
+they already played. One source decides who starts (the sheet for your own club, the
+automatic sheet for anyone else's, since opponents' pages use the same function), so a
+screen cannot drift from the pitch.
+Build 8 went to the WRONG screen first, and two of its claims were false: a detached call to
+`rosterView()` returned eleven rows while the app's own screen returned zero, and `data-pl`
+was an attribute I invented, so "11 clickable" was eleven dead anchors counted in my own
+markup (`plLink` writes the real `data-player`). Verified afterwards by clicking, not
+reading: on `view='team'` the Roster subtab draws eleven rows, Gabriel Wallin's name opens
+his page, and featuring the second-choice centre back Roux lands on slot 7, the correct man.
+Soccer's 22 targeted tests: 20 MATCH, with `boxscores` (a basketball band) and `sc-engine`
+(a reporter, no verdict word) accounted for.
+
+**Build 10: football's defensive ELEVEN, gated on 51 (`fb-d11` in `teamLines44`).** Ian:
+"Only six players are making tackles in a game which seems wrong" and "There are no
+defensive players in the in game stats". MEASURED on the published build, all 40 slots
+unfiltered, three pro games: SEVEN defenders carry a tackle (EDGE@5:12 DT@6:12 LB@7:18
+CB@8:16 S@9:19 CB@18:6 S@19:4). A defence fields eleven, and the four never named were the
+second edge rusher, the second interior lineman and the second and third linebacker. Now
+eleven are credited, the original seven byte-identical, and the second edge rusher records
+sacks; men with a season line go 16 of 40 to 20 of 40. Men are chosen with `kth(i,k)`
+(`fbOn` underneath) so injuries flow.
+It nearly shipped as DEAD CODE: `teamLines` dispatches to `teamLines44` whenever
+`ENGINE_V>=44` and the roster is four deep, which is every modern career, so the same lines
+added to `fbBenchLines` would never have run.
+**It moves results in long careers, and the first claim that it did not was wrong.** True
+for season 1, which is all the one-season fast golden covers; false for a career. Isolated on
+cfb's full record: with the block off, 28 fields differ and all are `universe` or `screens`;
+with it on, 79, including `games`, `rec`, `post`, `poll`, `heis` and `champion`. The carrier
+is not form (suppressing `noteGame` left 79, so that half-measure was reverted) but
+`pl.last` and `st2`, which `93_morale.js:107` reads through `statProd`, and morale feeds
+development. A defender cannot have season stats here without feeding morale, so it cannot
+be made result-neutral without gutting it. Old careers proven untouched: engine 50
+byte-identical before and after, nfl 7144ebdda913ab39, cfb e7a062b9f7e5d594.
+
+**Checks.** Fast tier on build 10: **158 of 163, "MATCH no new failures"**, 4371s, the five
+failures being exactly the known list (longrun, polish, fb-full, boxscores, injury-games),
+each proven on the published build, two of them re-run there tonight to prove the specific
+failure and not just the test name. Seven fast goldens and seven full goldens re-recorded
+with provenance; CLAUDE.md's free staleness check passes in all seven (each full record's
+first season agrees field for field with its fast record's only season). Full goldens:
+cfb 267608ae997365b8, nfl 59fb9652b0d36a1a, ncaab b9ddacb18e71a790, nba 510db46157ae67ad,
+nhl 61166dbd71ef9c88, epl 6b1040d84cab49a0, mlb 1fb2c96581567194.
+
+**Two traps worth the ink.** College football's fast golden is the UNSUFFIXED
+`test/golden-fast.json`, so a glob on `golden-fast-*.json` returns six files and silently
+skips it. And a golden's note lives in each record's `log` array with a `from` pointer, not
+in a top-level `note` key: a check for the latter reported NO NOTE on seven records that all
+had one.
+
+**Open:** **the long-career league shape is NOT independently verified for build 10**, because
+`longrun` is a known failure on the published build too; the tier covers a season, not
+fifteen, so this is Ian's call before the release. Football's OFFENCE still cannot reach
+eleven (four OT where a line needs five, and no TE at all), which needs new roster slots and
+is tier 0.2's problem along with the team-and-tactics overhaul. Soccer's transfer market
+still resolves the instant you click, which is tier 2's last piece. Tier 3's seven book
+contradictions and tier 4's eight named defects are untouched.
 
 ## Round 150: the game says what it knew (branch `round150`, engine 50)
 
