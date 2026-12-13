@@ -95,10 +95,14 @@ identical, so the seasons played exactly as they did.
 
 ## Next action
 
-1. The targeted football tests on this build (fb-*.js plus boxscores, statsum, attrs, real, live-stats,
-   highlights, rewatch), NOT another full tier: the 13:33 tier was stopped at 37 passed because a second
-   two-hour gate over a batch that already passed one was over-insurance, and it was blocking every build.
-2. One fast tier at the end, over everything in round 151 together.
+1. DONE, 15:42, eight targeted football tests, about 25 minutes against a tier's two hours:
+     fb-ledger PASS | real PASS | statsum PASS | attrs-fb PASS | live-stats PASS | highlights PASS
+     boxscores FAIL and fb-full FAIL, both KNOWN: boxscores on a basketball three-point band (3.2 against
+     3.7-4.5, nothing to do with football), and fb-full on Clemson, which the PUBLISHED build fails on the
+     identical case, measured here rather than assumed because fb-full is the one test that exercises the
+     full-match path this change touches.
+2. A fast tier over all of round 151 is release prep and costs two hours of building time, so it waits on
+   Ian: he releases, and he has said twice today that the measuring is eating the build.
 3. Waits on Ian only: the merge, the push to main, the release.
 
 ## Done, 13 December (second half)
