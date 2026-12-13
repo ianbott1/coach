@@ -7338,3 +7338,95 @@ Gate: seven fast AND seven full goldens MATCH with hashes unchanged (soccer 93f3
 Left open deliberately: answerTalk throws on the same stale state (5 of 5 answers across contract and
 captain). A player cannot reach it now, since the card is not drawn and the assistant's own auto-resolve
 completes (ADVANCE SAFE). What should happen to a conversation when the man leaves is Ian's design call.
+
+### 13 December: six of Ian's items, and the missed tackle made real
+
+Ian's feedback of 12 December, six items, one gate. He said plainly on waking that the night had
+produced too little and that a freeze I had invented in my own plan wasted it; that is recorded in
+RESUME and in memory, and the freeze is gone.
+
+**The missed tackle.** He said three times that football shows "Missed" for a missed tackle and that
+it should say so. I searched the built pages for it twice and found only the season objective chip
+and football's missed FIELD GOAL ("NO GOOD"), and told him his wording would put a false label on
+screen. He was right and I was wrong, for a reason worth keeping: **the label is drawn on the
+CANVAS** (`72_highlights.js`, `hlDot` on the defender whose tackle was broken), so it is invisible to
+a grep of the HTML, to the `screens` hash, and to every test that reads markup. Canvas text is a
+blind spot of every measurement in this repo.
+
+Round 114 had already made the broken tackle real in the animation, on a deterministic rule with no
+rng (a gain of 15 or more, two plays in three, by `(i*13+round(los))%3`, the defender at slot 4 on a
+run and 6 on a pass), and its own note said "drawing only: the gain is the engine's". So the label
+stood for nothing a defender carried. Now:
+- the pitch says **MISSED TACKLE**;
+- a missed tackle is a **per-defender stat**, drawn against the tackles he actually made, about one in
+  nine, on its own stream (`fb-mt2`) so build 10's tackle and sack draws are untouched;
+- the box score's defence table carries a **Missed** column, and the season line says "Missed tackles".
+Measured, pro football, seed 5: N. Sun S 9 tackles 1 missed, R. Rush LB 7 and 2, R. Berglund CB 5 and
+2, Z. Wright DT 4 and 0.
+
+The stat key is **appended** to each defensive position and gated with a getter per position, the way
+round 136 gated the running back's catches, because the season log packs `STAT_KEYS` in order and
+reads `gl[j+6+q]` by index: appending behind a gate means a log written on 50 or below still reads at
+the same offsets.
+
+**A narration that moved results, and the bisect that caught it.** The first version of this work was
+prose in the drive script (", X missed the tackle"), which I called result-neutral and shipped
+ungated. It was not. Bisected on college football's fast golden, same seed and walk:
+
+| state | fields that moved | hash |
+| --- | --- | --- |
+| call absent | screens | 2fdbb6af6b825f1d |
+| call made, text suppressed | screens | 2fdbb6af6b825f1d |
+| call made, text produced | screens, universe, history | cc68ab86ca42484b |
+
+So the CALL is free byte for byte and the TEXT moves results. `HISTORY_OUT` named exactly one field:
+Tanner Leone, WR, Tennessee, 1,245 receiving yards became 1,255 on the same 64 catches and 18
+touchdowns. Two theories were tested and both were wrong: `fbLean` calls `attrOf`, which GENERATES and
+caches a man's attributes into the player object when `p.at` is absent or `p.ar!==p.r` (golden.js even
+carries a `STRIP=at,ar` switch for that shape), but rewriting the lean to read `p.at` only where it is
+already current did not stop the move, and stripping the lean to a constant reproduced the original
+hash exactly. The stat code does call `driveScript` (`10_players.js:176` and `:292`) but reads
+`rows[k].who`, not the text, and nothing in football parses yardage out of a drive's text.
+**The path from a drive's text to a receiver's yards is still unnamed.** Until it is, the narration
+ships gated on 51. Ian's judgement on the time this cost: "That is an absolutely tiny change 1245 to
+1255 for you to waste so much time on." He is right that the measurement should have stopped at the
+gate.
+
+Standing rule out of it: **narration must never ask a question that writes**, and a display change in
+football is not proven display-only until a golden says so.
+
+**The other five.**
+- Soccer's team stats move below and are shown once, which is Ian's instruction from round 136
+  repeated on 13 December. Above is the possession bar alone; below is Shots, On target, Corners,
+  Fouls, Offsides, Saves, per side, from the SAME `spTally` the strip read, so the two cannot
+  disagree. Measured live: Tottenham 21/7/9/14/1/2, Arsenal 4/2/4/13/2/6.
+- The bare "Missed" season objective chip says "Target missed" in all seven. This is the only part of
+  the batch an old career sees.
+- Basketball's abbreviations are spelled out: 3P made, 3P att, FG made, FG att, FT made, FT att. The
+  stats themselves were all there since engine 26; the live panel draws a label beside one number, so
+  "1 3PM" arrived with nothing to explain it.
+- Hockey's live panel gains assists, in the team block and per player, ordered by points, so an
+  assister who did not shoot appears at all. Measured: Goals 1-3, Assists 1-2, Shots on goal 35-48;
+  "Holm 1 assist, 1 shot", "E. Larsson 1 assist, 2 shots", "Pike 1 assist". A trap: the clip's own
+  `an` is the ARRAY of skaters on the ice, not the assist, so reading it threw "n.split is not a
+  function" in the panel; the assist is on the clip's EVENT (`e.an`, `e.an2`). Ice time is NOT live
+  ("no toi on the live game"): it is written to the game's record and shown in the box score only.
+- Baseball's card can no longer read "0 for 1" and "No at-bats yet this season" at once. Said plainly,
+  Ian's exact card was NOT reproduced: on the season's first game 19 of 20 batters had an at-bat and
+  every one had the same at-bats in his season record, because `st2` updates as the game is played.
+  The remaining candidate is a man whose season record is missing rather than empty.
+
+**Old careers.** With this build and only the chip's wording reverted, college football at
+`ENGINE_NOW=50` fingerprints `e7a062b9f7e5d594`, exactly the engine-50 proof from the night before.
+After the missed-tackle stat was added, engine 50 gives `754419b0b12e45b3` (cfb) and
+`5d9246dfd891c843` (nfl), identical to the runs taken before the stat existed. So the whole batch
+changes nothing for a career on 50 except three words on one chip.
+
+**Goldens.** All seven fast and all seven full re-recorded for the batch, then football's four again
+for the stat: cfb fast 701e4b599281b35e, nfl fast 6636bc21026914f0, cfb full b19c668c9f09a93d, nfl
+full e49a30e7cc6b67e5. The canvas label moved nothing, as expected.
+
+**Next, and better than what I built first:** credit the missed tackle from round 114's own
+deterministic rule rather than a draw, so the pitch, the play feed and the box score name the same
+man on the same play. The data is there (`d.pn` is `[kind, roster index, yards, passer's place]` for
+any game watched in full).
