@@ -330,3 +330,58 @@ function REAL_SHAPE(u,p,str){ if(typeof scV43!=="function"||!scV43()||typeof att
   const sd=attrScale().s*ATTR_SPREAD, R=attrRng(u,p,g); let d=K.map(k=>{ const x=R.gauss(0,sd); return Z[k]!=null&&isFinite(Z[k])?Z[k]*sd*REAL_SHAPE_K:x });
   const mean=K.reduce((t,k,j)=>t+W[k]*d[j],0); d=d.map(x=>x-mean);
   p.at=attrFix(K.map((k,j)=>Math.max(1,Math.round(p.r+d[j]))),W,K,p.r); p.ar=p.r }
+
+/* THE STARTING ELEVEN, on the roster screen. Round 151, Ian's tier 0.1:
+   "In my starters I only see six players - this should be 11 players who are starters."
+   He was reading `rosterView`, which draws one row per POS entry (`POS.map` in
+   99_app.js), and soccer's POS has SIX units, so six rows. MEASURED: the engine fields
+   ELEVEN (scOnAt on a live Arsenal match: GK 1, CB 2, FB 2, CM 3, W 2, ST 1, eleven
+   distinct men in a 4-3-3), and the tactics panel already draws eleven dots. Only this
+   screen disagreed with both.
+   This reuses the panel's own path, scMine -> scSheet -> Q.u[u].on, so one source decides
+   who starts and the screen cannot drift from the pitch. No weights, no engine change,
+   nothing gated: old careers draw the same eleven they already played.
+   Back to front, the way a team sheet reads. Each man opens his player page, which Ian
+   also asked for, and carries his face, which he noticed was missing. */
+function scStartersRows(){
+  try{
+    const my=S.myTeam, R=(SEA&&SEA.roster&&SEA.roster[my])||[];
+    if(!R.length)return null;
+    const M=(typeof scMine==="function")?scMine():null;
+    if(!M||!M.n)return null;
+    const Q=scSheet(SEA,my,M.n.opp,M.n.step,M.n.half);
+    if(!Q||Q.v!==30||!Q.u)return null;
+    const hurt={}; try{ SEA.talent.active(my).forEach(e=>hurt[e.idx]=e) }catch(e){}
+    const ink=teamColor(my);
+    let n=0;
+    const rows=Q.u.map((q,u)=>{
+      const men=(q.on||[]).map(j=>q.m.find(x=>x.j===j)).filter(Boolean);
+      return men.map(x=>{
+        const p=R[x.j]; if(!p)return "";
+        n++;
+        const inj=hurt[x.j];
+        const feat=S.featured===x.j;
+        return `<div class="depth sc11${inj?' out':''}">`
+          + `<div class="dpos">${esc(SC_UNITL[u]||"")}</div>`
+          + `<div class="dbody"><div class="prow2${feat?' feat':''}" data-feat="${x.j}">`
+          + (typeof faceSVG==="function"?faceSVG(p.n,ink,34,p.age):"")
+          + `<div class="pmain"><div class="pname">`
+          + `<a href="#" data-pl="${x.j}">${esc(p.n)}</a>`
+          + ` <span class="dpos2">${esc(p.p||"")}</span>`
+          + (inj?` <span class="outtag">OUT ${outFor(inj.w,my)}</span>`
+                :` <span class="startag">STARTS</span>`)
+          + (feat?` <span class="feattag">FEATURED</span>`:"")
+          + `</div><div class="fnote">${p.r} overall${p.age?`, ${p.age}`:""}</div></div>`
+          + `</div></div></div>`;
+      }).join("");
+    }).join("");
+    if(!n)return null;
+    return {n:n, fm:Q.fm||"", html:rows};
+  }catch(e){ return null } }
+/* the heading the screen shows above them, naming the formation it came from */
+function sportStartersHTML(){
+  const X=scStartersRows(); if(!X)return "";
+  return `<div class="grouphead">Your starting ${X.n===11?"eleven":nOf(X.n,"man","men")}`
+    + `${X.fm?` &middot; ${esc(X.fm)}`:""}</div>`
+    + `<div class="note">The eleven who start the next match, back to front. Tap a name for his page.</div>`
+    + X.html; }
