@@ -1035,6 +1035,8 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
    it is the player's own word being called in and not a recommendation. */
 .prtag{font-size:12px;line-height:1.45;margin-top:8px;padding:7px 9px;border-radius:7px;border-left:3px solid var(--turf);background:rgba(127,127,127,.09);color:var(--ink)}
 /* round 149: the one club that keeps beating you, on the card for that fixture only */
+.nemman{font-size:12px;color:#c9d2e0;margin:3px 0 0;line-height:1.35}
+.nemman b{color:#f0b429}
 .nemline{font-size:12px;line-height:1.45;margin-top:7px;padding:7px 9px;border-radius:7px;border-left:3px solid #c2410c;background:rgba(194,65,12,.08);color:var(--ink)}
 /* round 149 engine 49: the night the club that owned you finally loses */
 .rivbreak{font-size:13px;line-height:1.5;margin:0 0 8px;padding:9px 11px;border-radius:8px;background:linear-gradient(135deg,rgba(194,65,12,.16),rgba(194,65,12,.06));border:1px solid rgba(194,65,12,.35);color:var(--ink)}
@@ -1101,7 +1103,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .setbtn .pface{vertical-align:middle}
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="43a6eea";
+<script>const BUILD_ID="e10989d";
 /* ============ league: pro basketball ============ */
 /* Thirty franchises, named by city, in six divisions of five. Players are
    fictional. The structure is the real league's: an 82-game schedule,
@@ -1948,7 +1950,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||49);   // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||50);   // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -8531,6 +8533,46 @@ const TALK_KINDS={
   role:   {h:"wants a bigger role"},
   captain:{h:"A leader in the room"}
 };
+/* Round 150 build 2, engine 50: THE NIGHT BEFORE THE ONE THAT ENDS IT.
+   Both testers asked for this and neither got it: "No Game 7 dressing room, no senior
+   night, no veteran's last game", and Muse's Winnipeg, whose Game 6 elimination "looked
+   exactly like a November game". The result card already says where a series stands AFTER
+   a game. Nothing ever said what the next one is.
+   The night before Game 7 IS the night after Game 6, and talkNext already runs after
+   games, so this needs no new hook: after a play-off game, if one more defeat ends your
+   season, the room gets the moment and you pick one line. No stat bonus beyond what any
+   team talk does; the point, in the testers' words, is that the night gets a face. The
+   face is the captain YOU named if he is still here (P.cap), else your senior veteran,
+   which is what makes it yours rather than a generic card.
+   The win target is not hardcoded: each built page carries only its own league's code, so
+   ROUND_WIN is there in baseball, where rounds are best-of-3, 5 and 7, and absent in
+   basketball and hockey, which are first to 4. */
+function decV50(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=50 }
+function serNeed(r){ try{ if(typeof ROUND_WIN!=="undefined"&&ROUND_WIN&&ROUND_WIN[r]!=null)return ROUND_WIN[r] }catch(e){} return 4 }
+/* The game this is handed is a SUMMARY the morale queue builds, {h,a,w,d,m,cup,po,up}
+   (93_morale line 101), not the game object the postseason keeps in series.games. The
+   first version looked the series up by g.series and by identity in x.games, and it could
+   never match: it fired 0 times in a career that reached the conference finals. So find
+   the series by the two clubs instead, and do not trust x.w to name a club on 0 wins,
+   because it only gains a key when a club first wins. */
+function inSeries(x,t){ return x&&(x.hi===t||x.lo===t||(x.w&&x.w[t]!=null)) }
+function deciderOf(sea,g,my,opp){
+  try{ if(!decV50()||!g||!g.po||!opp||!sea.series)return null;
+    let X=null, rk=null;
+    Object.keys(sea.series).forEach(r=>{ (sea.series[r]||[]).forEach(x=>{
+      if(X||!x||x.winner)return;
+      if(inSeries(x,my)&&inSeries(x,opp)){ X=x; rk=r } }) });
+    if(!X)return null;
+    const need=serNeed(rk), yw=(X.w&&X.w[my])||0, ow=(X.w&&X.w[opp])||0;
+    if(ow!==need-1)return null;                      /* one more defeat and it is over */
+    return {need:need,yw:yw,ow:ow,both:yw===need-1,round:rk} }catch(e){ return null } }
+function decFace(P,R,my){
+  try{ const cap=P.cap&&P.cap[my]&&R.find(p=>p&&p.n===P.cap[my]);
+    if(cap)return {p:cap,cap:true};
+    const starters=R.slice(0,POS.length).filter(Boolean);
+    const vet=starters.filter(isVet).sort((a,b)=>(traitsOf(b).le-traitsOf(a).le)||b.r-a.r)[0];
+    const any=vet||starters.sort((a,b)=>(traitsOf(b).le-traitsOf(a).le)||b.r-a.r)[0];
+    return any?{p:any,cap:false}:null }catch(e){ return null } }
 function talkGate(sea,k,n,pct){ return (strHash(sea.year+"|"+sea.step+"|"+k+"|"+(n||""))%100)<pct }
 function talkNext(sea,games,phase){
   const P=sea.ppl, my=sea.userTeam, R=sea.roster[my]; if(!R||P.pend&&!P.pend.done)return;
@@ -8549,6 +8591,13 @@ function talkNext(sea,games,phase){
   const streak=run.n===RN(3)||run.n===RN(6);
   const press=g.w&&(g.po||streak&&!g.cup||riv&&talkGate(sea,"pressr",opp,25)||owned&&talkGate(sea,"pressn",opp,60)||g.up&&talkGate(sea,"pressu",opp,20));
   const doPress=()=>mk("press",{won:won,lost:lost,opp:opp,po:!!g.po,up:!!g.up,run:streak?run.n:0,riv:riv,m:g.m,owned:owned,ol:owned&&ownRec?ownRec.l:0,on:owned&&ownRec?ownRec.n:0});
+  /* the night before the one that ends it comes before any microphone */
+  const dec=deciderOf(sea,g,my,opp);
+  if(dec){ const dk="decider|"+sea.year+"|"+dec.round;
+    if(!P.asked[dk]){ const F=decFace(P,R,my);
+      if(F){ P.asked[dk]=1;
+        mk("decider",{n:F.p.n,opp:opp,yw:dec.yw,ow:dec.ow,both:dec.both,cap:F.cap});
+        return } } }
   if(press&&!reg){ if((P.ppress||0)<2){ P.ppress=(P.ppress||0)+1; doPress() } return }   // two in a play-off run at most
   if(!reg)return;
   const hurt=new Set(sea.talent.active(my).map(e=>e.idx)), live=R.map((p,i)=>({p:p,i:i})).filter(x=>x.p&&!hurt.has(x.i));
@@ -8596,10 +8645,11 @@ function talkOpts(T){
     contract:[["promise","Promise talks in the "+(typeof OFFW==="function"?OFFW():"summer")],["focus","Ask him to focus on the season"]],
     mentor:[["pair","Pair him with a veteran"],["staff","Extra sessions with the staff"]],
     captain:[["name","Name him captain"],["wait","Not yet"]],
-    role:[["feature","Run more through him"],["buyin","Tell him to buy in"]]
+    role:[["feature","Run more through him"],["buyin","Tell him to buy in"]],
+    decider:[["believe","Tell them you believe"],["calm","Keep it simple"],["everything","Ask for everything"]]
   };
   return O[T.k]||[] }
-const TALK_DEF={role:"assist",press:"deflect",trade:"assist",bench:"assist",minutes:"assist",rift:"captain",contract:"assist",mentor:"assist",captain:"wait"};
+const TALK_DEF={decider:"calm",role:"assist",press:"deflect",trade:"assist",bench:"assist",minutes:"assist",rift:"captain",contract:"assist",mentor:"assist",captain:"wait"};
 function talkFind(sea,n){ const R=sea.roster[sea.userTeam]||[]; return R.find(p=>p&&p.n===n)||null }
 /* apply an answer: what changes, and a line saying how it landed. Deterministic from the men and the moment. */
 function applyTalk(sea,T,a){
@@ -8617,6 +8667,18 @@ function applyTalk(sea,T,a){
       out=avg("pr")>=11?"Your professionals took it as it was meant. The fans loved it.":"It stung. Not everyone in there took it as a challenge."; tone=avg("pr")>=11?"ok":"no" }
     else { out="Nothing to see. The story moves on."; tone="" }
   }else if(assist){ out="Your assistant had a quiet word. Nothing changes, for better or worse."; tone="" }
+  else if(T.k==="decider"){
+    const sN=R.slice(0,POS.length).filter(Boolean), le=p?traitsOf(p).le:10;
+    if(a==="believe"){ all(le>=13?5:3); chem(le>=13?4:2); if(p)trust(p,1);
+      out=le>=13?`${T.n} said his piece after you. They go out believing it.`
+        :`They heard it. ${T.n} nodded along, and the room is steadier for it.`; tone="ok" }
+    else if(a==="calm"){ sN.forEach(x=>add(x,traitsOf(x).te>=12?4:2)); chem(3);
+      out=`No speeches. ${T.n} liked that; the nervous ones in there needed it.`; tone="ok" }
+    else { sN.forEach(x=>{ const y=traitsOf(x); add(x,y.pr>=13?4:y.te<=7?-5:0) }); chem(-1); fan(2);
+      out=sN.filter(x=>traitsOf(x).te<=7).length>=2
+        ? `You asked for everything. ${T.n} is with you; one or two in there went quiet.`
+        : `You asked for everything, and ${T.n} made sure they heard it.`; tone="" }
+  }
   else if(T.k==="trade"){
     if(a==="promise"){ add(p,12); P.prom[p.n]={t:my,by:sea.step+P.gap*2}; out=`${p.n} will hold you to it. If he isn't starting soon, it gets worse.`; tone="ok" }
     else if(a==="refuse"){ if(t.te>=12){ add(p,-2); out=`${p.n} took it like a pro. He isn't happy, but he'll play.`; tone="" } else { add(p,-10); chem(-4); trust(p,-1); out=`${p.n} took it badly, and the room heard about it.`; tone="no" } }
@@ -8695,6 +8757,11 @@ function talkText(T){
     case "press": return {h:T.owned?`The press, after ${esc(T.opp)} again`:T.po?"The press, after a play-off game":T.up?(T.won?"The press want the upset story":"The press smell a crisis"):T.run?`The press, after ${T.run} straight ${T.won?"wins":"defeats"}`:`The press, after the ${esc(T.opp)} game`,
       b:T.owned?`Microphones after the ${res} against ${esc(T.opp)}, who have now taken ${T.ol} of your ${T.on} meetings. Everyone in the room knows the number. What you say reaches them and the stands.`
         :`Microphones after the ${res} against ${esc(T.opp)}. What you say reaches the dressing room and the stands.`};
+    case "decider": return {
+      h:T.both?`The night before the last one`:`Lose and the season is over`,
+      b:(T.both?`It is level at ${T.yw}&ndash;${T.ow} against ${esc(T.opp)} and the next one is the last one.`
+         :`${esc(T.opp)} lead the series ${T.ow}&ndash;${T.yw}. One more defeat and the season is over.`)
+        +` ${who}${T.cap?", the captain you named,":", your senior man,"} is on his feet in there, and the room is waiting on you.${ch}`};
     case "trade": return {h:college?`${nm(T.n)} is thinking about transferring`:`${nm(T.n)} wants out`,
       b:`${who}, and ${moWord(p.mo)}. He wants a ${college?"fresh start somewhere else":"trade"}.${ch}`};
     case "bench": return {h:`${nm(T.n)} isn't taking the bench well`,
@@ -8929,6 +8996,54 @@ function rivBefore(team,opp,g){
       if(w<0||l<0||d<0)return null }                      // the game is not in this record: say nothing
     const n=w+l+d; if(!n)return null;
     return {w:w, l:l, d:d, n:n} }catch(e){ return null } }
+/* Round 150 build 3, engine 50: ONE REAL FACT ABOUT HOW THEY BEAT YOU.
+   Muse asked for "one real mismatch from the series" in the scout, and round 149 answered
+   with an aggregate score. Its own triage says a score is not a mismatch: a goals-for total
+   is the same KIND of fact as the W-L already on the card, only bigger. This reads the box
+   scores instead and names the man who did the damage.
+   No new state is needed to find him. Every player already carries pl.gl, a flat per-game
+   log written by logGame: step, the opponent's index in NAMES, flags (bit 0 home, bit 1
+   cup), points for, points against, his position index, then his stat line.
+   MEASURED, and it bounds what the sentence may claim: gl is a SEASON log. After the summer
+   no player has one and it rebuilds from step 0, so this speaks for the season in progress
+   and says so. Nothing banks it, so at the first meeting of a new season against a club you
+   met last year there is no man named yet, which is honest rather than wrong.
+   RANKING, and the first version of this got it wrong twice over. statProd is a TOTAL, not
+   a per-game rate: an RB line doubled scores exactly double (nfl 10.80 -> 21.60, mlb 4.71
+   -> 9.42), so the first fix's rate*games squared the games and was right only by accident.
+   The real fault is that statProd is not comparable ACROSS positions: a closer's single
+   good appearance scores 33.2 where a designated hitter's whole series of .308 with 3 home
+   runs and 9 RBI scores 15.2. A man who appeared in one of seven meetings is not how they
+   beat you, whatever he scores, so he must have turned up for at least half of them; among
+   those who did, the plain total decides. */
+function nemManOf(opp,my){
+  try{ if(!decV50())return null;                       /* on engine 49 the fact does not exist at all */
+    if(!opp||!my||typeof glStride!=="function"||typeof NAMES==="undefined")return null;
+    const R=(SEA.roster||{})[opp]; if(!R)return null;
+    const w=glStride(), oi=NAMES.indexOf(my); if(oi<0)return null;
+    const men=[];
+    R.forEach(p=>{ if(!p||!p.gl)return;
+      let n=0, agg=null, pos=null;
+      for(let j=0;j+w<=p.gl.length;j+=w){
+        if(p.gl[j+1]!==oi)continue;                        /* only his games against you */
+        const P=POS[p.gl[j+5]]; if(!P)continue;
+        const keys=(typeof STAT_KEYS!=="undefined"&&STAT_KEYS[P.p])||[];
+        if(!agg){ agg={}; pos=P.p }
+        keys.forEach((k,i)=>{ agg[k]=(agg[k]||0)+(p.gl[j+6+i]||0) });
+        n++ }
+      if(!n||!agg||!pos)return;
+      agg.g=n;
+      let v=0; try{ v=statProd(pos,agg) }catch(e){ v=0 }
+      if(!(v>0))return;
+      /* a man whose line his own sport has no words for cannot carry the fact */
+      let words=""; try{ words=(typeof statLine==="function"&&statLine(pos,agg))||"" }catch(e){ words="" }
+      if(!words.trim())return;
+      men.push({n:p.n,pos:pos,g:n,v:v,line:agg,words:words}) });
+    if(!men.length)return null;
+    const most=men.reduce((m,x)=>x.g>m?x.g:m,0), need=Math.max(1,Math.ceil(most/2));
+    const turned=men.filter(x=>x.g>=need);
+    const pool=turned.length?turned:men;
+    return pool.reduce((b,x)=>!b||x.v>b.v?x:b,null) }catch(e){ return null } }
 function rivOwned(r){ return !!(r&&r.l>=NEM_MIN_L&&r.l>=r.n*NEM_SHARE) }
 function rivOwner(r){ return !!(r&&r.w>=NEM_MIN_L&&r.w>=r.n*NEM_SHARE) }
 
@@ -8989,21 +9104,29 @@ function nemFact(team,opp){
     if(!cov||theirs<=mine)return null;             // nothing to report unless they have actually outscored you
     return {mine:mine, theirs:theirs, cov:cov, worst:worst} }
   catch(e){ return null } }
+/* the one real mismatch, in words, from the man's own box scores */
+function nemManLine(opp,my){
+  try{ const m=nemManOf(opp,my); if(!m)return "";
+    const words=m.words; if(!words)return "";
+    return `<div class="nemman"><b>${esc(m.n)}</b> (${esc(m.pos)}) is where it goes wrong: `
+      +`${esc(words)}${m.g>1?` across your ${m.g} meetings this season`:` in that game`}.</div>`;
+  }catch(e){ return "" } }
 function nemLine(opp){
   try{ if(typeof S==="undefined"||!S||!S.myTeam||!opp)return "";
     const my=S.myTeam, top=nemTop(my);
     if(!top||top.opp!==opp)return "";
     const f=nemFact(my,opp); if(!f)return "";
     const word=rivV49()?rivWord(my,opp):null;
+    const man=nemManLine(opp,my);
     if(word==="owned")return `<div class="nemline"><b>This club owns you.</b> `
       +`${esc(opp)} have outscored you ${f.theirs}-${f.mine} across ${f.cov===1?"the one meeting counted":"the "+f.cov+" meetings counted"}`
-      +(f.worst>1?`, the worst of them by ${f.worst}`:``)+`.</div>`;
+      +(f.worst>1?`, the worst of them by ${f.worst}`:``)+`.</div>`+man;
     /* the count is the meetings the aggregate ACCOUNTS FOR, never the record's own total: an older career has no
        banked aggregate, and saying "your four meetings" over two games' worth of goals would be a false fact */
     return `<div class="nemline"><b>This is the one that keeps beating you.</b> `
       +`${esc(opp)} have outscored you ${f.theirs}-${f.mine} across `
       +`${f.cov===1?"the one meeting counted":"the "+f.cov+" meetings counted"}`
-      +(f.worst>1?`, the worst of them by ${f.worst}`:``)+`.</div>`;
+      +(f.worst>1?`, the worst of them by ${f.worst}`:``)+`.</div>`+man;
   }catch(e){ return "" } }
 function prBook(){ const G=sagaOf(); return G.prom=G.prom||{} }
 function prKey(team,slot){ return team+"|"+slot }
@@ -9229,7 +9352,33 @@ function starsHTML(team){
   // round 120 (Ian: "you should be able to take action at times or ignore"): a story you dismiss stays gone until it changes
   const sig=i=>{ const p=R[i], P=POS[i%POS.length].p, nm=nextMilestone(p,P); return p.n+"|"+(formOf(p,P)||"")+"|"+moodOf(p,i,team).t+"|"+(lastYear(p)||"")+"|"+(nm&&nm.left<=Math.max(3,nm.at*0.15)?nm.at:"") };
   const H=(S.newsHide=S.newsHide||{});
-  const idx=R.map((p,i)=>i).filter(i=>R[i]&&!hurt[i]&&news(i)&&H[R[i].n]!==sig(i)).sort((a,b)=>R[b].r-R[a].r).filter(i=>!only(i)||lyOnly++<1).slice(0,LEAGUE.id==="nfl"?2:4);   // round 136 (Ian): pro football's forty-man roster filled it every week: two there
+  /* Round 150 build 4, engine 50: THE CHASE OUTRANKS THE CHATTER.
+     The testers reported a man who finished six short of 200 home runs with no word said,
+     and a 250-point countdown that ticked 16, 12, 7, 2 and then went quiet. The cause is
+     here, and it is not the milestone code: this page shows four stories (two in pro
+     football) sorted by the player's RATING, so a career milestone competes with a hot
+     streak and a mood and loses to any four better-rated team-mates who have anything at
+     all to say. MEASURED over one baseball season, 120 steps: 470 player-steps where a man
+     of yours sat inside the page's own chase window, 122 of them named, 348 crowded out,
+     74 per cent. The worst was Micah Villa, ONE home run from 50, never shown once.
+     So half the slots are reserved for the chase, closest first, and the rest go to form
+     and mood by rating as before. A man one away can no longer be beaten to the page by a
+     better player's good week, and the page keeps its variety: with fewer chasers than
+     reserved slots the spare ones go back to the chatter. */
+  const chase=i=>{ const p=R[i], P=POS[i%POS.length].p, nm=nextMilestone(p,P);
+    return nm&&nm.left<=Math.max(3,nm.at*0.15)?nm.left:null };
+  const cap=LEAGUE.id==="nfl"?2:4;
+  let idx;
+  if(mileV50()){
+    const live=R.map((p,i)=>i).filter(i=>R[i]&&!hurt[i]&&news(i)&&H[R[i].n]!==sig(i))
+      .sort((a,b)=>R[b].r-R[a].r).filter(i=>!only(i)||lyOnly++<1);
+    const hunt=live.filter(i=>chase(i)!=null).sort((a,b)=>chase(a)-chase(b));
+    const rest=live.filter(i=>chase(i)==null);
+    const keepH=Math.min(hunt.length,Math.ceil(cap/2));
+    idx=hunt.slice(0,keepH).concat(rest.slice(0,cap-keepH));
+    if(idx.length<cap)idx=idx.concat(hunt.slice(keepH,keepH+(cap-idx.length)));
+    idx=idx.slice(0,cap);
+  }else idx=R.map((p,i)=>i).filter(i=>R[i]&&!hurt[i]&&news(i)&&H[R[i].n]!==sig(i)).sort((a,b)=>R[b].r-R[a].r).filter(i=>!only(i)||lyOnly++<1).slice(0,cap);   // round 136 (Ian): pro football's forty-man roster filled it every week: two there
   if(!idx.length)return "";
   const tag=(t,c)=>`<span class="ptag ${c||""}">${esc(t)}</span>`;
   return `<div class="grouphead">Squad news</div>`+idx.map(i=>{
@@ -9245,8 +9394,31 @@ function starsHTML(team){
   }).join("");
 }
 /* the news desk: milestones this week, yours first */
+function mileV50(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=50 }
+/* Round 150. Every milestone IS recorded, by noteGame, into SEA.miles. This desk then
+   showed only x.step===SEA.step-1, the single step just played, so a sim-ahead over five
+   steps threw four steps of them away: the 50th home run, the 1,000th strikeout and the
+   500th career point all "passed with no announcement" exactly as the testers reported.
+   Measured on baseball over 120 stops before the fix: 168 recorded, and one of the coach's
+   OWN four never shown at all (Jordan Fitzpatrick's 100th home run, step 52, lost to a
+   five-step jump).
+   The first fix tried to read the range off the digest flash that simAhead sets, and
+   MEASUREMENT KILLED IT: the jumps are not sim-aheads at all. A plain advance covers
+   several steps whenever the league has off days, and it leaves flash.type="week" with
+   no range on it. The diagnostic printed the exact loss: JUMP 5 from 52 to 57,
+   flash.type=week, from=undefined, while the milestone sat at step 52. Baseball is the
+   sport the testers complained about and the sport most full of off days.
+   So there is no window to read, and each milestone carries whether it has been shown.
+   Tagging with the STEP it was shown at, rather than a boolean, is what makes it safe to
+   call from a render: the news desk runs on every render, so a plain "seen" flag would
+   be set by the first draw and the second draw would show nothing. Tagged with the step,
+   every draw at the same stop shows the same set, and the next stop drops them. It also
+   survives a reload, because SEA.miles is saved. */
 function milestoneNews(my){
-  const M=(SEA.miles||[]).filter(x=>x.step===SEA.step-1); if(!M.length)return [];
+  const all=SEA.miles||[];
+  const M=mileV50()?all.filter(x=>x.sh==null||x.sh===SEA.step):all.filter(x=>x.step===SEA.step-1);
+  if(mileV50())M.forEach(x=>{ x.sh=SEA.step });
+  if(!M.length)return [];
   const mine=M.filter(x=>x.team===my), other=M.filter(x=>x.team!==my).sort((a,b)=>b.at-a.at||b.r-a.r);
   const out=[];
   mine.forEach(x=>out.push({p:87,k:"mile",tone:"gold",h:`${x.n} reaches ${x.at} career ${x.label}`,
