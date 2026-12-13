@@ -163,7 +163,62 @@ const NAT_NAME={CAN:"Canada",USA:"United States",SWE:"Sweden",RUS:"Russia",BLR:"
   SRB:"Serbia",CRO:"Croatia",MNE:"Montenegro",BIH:"Bosnia and Herzegovina",CMR:"Cameroon",COD:"DR Congo",SEN:"Senegal",GUI:"Guinea",MLI:"Mali",
   GBR:"Great Britain",BAH:"Bahamas",JAM:"Jamaica",GRE:"Greece",LTU:"Lithuania",ESP:"Spain",DOM:"Dominican Republic",NGA:"Nigeria",SSD:"South Sudan",
   BEL:"Belgium",NZL:"New Zealand"};
-function natTag(n){ if(!natOn())return ""; const c=natOf(n); return c?`<span class="nattag" title="${esc(NAT_NAME[c]||c)}">${c}</span>`:"" }
+/* round 151 (Ian, 12 December: "someone from portugal should not say 'Por', it should show a portugese flag").
+   The code is the IOC-style three letters the pools use, which is NOT the ISO two letters a flag is built from
+   (GER is DE, SUI is CH, NED is NL, POR is PT, DEN is DK, SLO is SI), so the map below is explicit rather than
+   derived. A flag emoji is the two regional indicator letters, U+1F1E6 + (letter - 'A').
+   The home nations are the awkward ones and they are most of soccer: measured, ENG, SCO, WAL and NIR are 3,078 of
+   the 4,680 men in the English league. England, Scotland and Wales have no regional-indicator pair at all, only a
+   tag sequence (black flag plus gbeng / gbsct / gbwls plus a cancel tag), and NORTHERN IRELAND HAS NO EMOJI OF ANY
+   KIND. So natFlag answers "" for anything it cannot draw honestly, and natTag falls back to the three letters
+   there: a man from Belfast keeps NIR rather than being given a flag that is not his. */
+const NAT_ISO={CAN:"CA",USA:"US",SWE:"SE",RUS:"RU",BLR:"BY",FIN:"FI",CZE:"CZ",SVK:"SK",SUI:"CH",GER:"DE",AUT:"AT",
+  DEN:"DK",NOR:"NO",LAT:"LV",SLO:"SI",FRA:"FR",AUS:"AU",SRB:"RS",CRO:"HR",MNE:"ME",BIH:"BA",CMR:"CM",COD:"CD",
+  SEN:"SN",GUI:"GN",MLI:"ML",GBR:"GB",BAH:"BS",JAM:"JM",GRE:"GR",LTU:"LT",ESP:"ES",DOM:"DO",NGA:"NG",SSD:"SS",
+  BEL:"BE",NZL:"NZ",IRL:"IE",POR:"PT",NED:"NL",ITA:"IT",ARG:"AR",BRA:"BR",URU:"UY",CHI:"CL",COL:"CO",PAR:"PY",
+  PER:"PE",VEN:"VE",ECU:"EC",BOL:"BO",MEX:"MX",CUB:"CU",PUR:"PR",CUW:"CW",PAN:"PA",CRC:"CR",HON:"HN",NCA:"NI",
+  JPN:"JP",KOR:"KR",CHN:"CN",TPE:"TW",PHI:"PH",IND:"IN",ISR:"IL",TUR:"TR",UKR:"UA",POL:"PL",ROU:"RO",BUL:"BG",
+  HUN:"HU",EST:"EE",ISL:"IS",ALB:"AL",MKD:"MK",KOS:"XK",GEO:"GE",ARM:"AM",AZE:"AZ",KAZ:"KZ",UZB:"UZ",MAR:"MA",
+  ALG:"DZ",TUN:"TN",EGY:"EG",GHA:"GH",CIV:"CI",BFA:"BF",TOG:"TG",BEN:"BJ",GAB:"GA",CGO:"CG",ANG:"AO",ZAM:"ZM",
+  ZIM:"ZW",RSA:"ZA",KEN:"KE",ETH:"ET",NAM:"NA",CPV:"CV",GAM:"GM",SLE:"SL",LBR:"LR",MTN:"MR",SUD:"SD",SOM:"SO",
+  JOR:"JO",LBN:"LB",SYR:"SY",IRQ:"IQ",IRN:"IR",KSA:"SA",UAE:"AE",QAT:"QA",KUW:"KW",BRN:"BH",OMA:"OM",LUX:"LU",
+  MLT:"MT",CYP:"CY",MDA:"MD",LIE:"LI",MON:"MC",AND:"AD",SMR:"SM",FRO:"FO",GIB:"GI",THA:"TH",VIE:"VN",INA:"ID",
+  MAS:"MY",SIN:"SG",HKG:"HK",NGR:"NG",SKN:"KN",TTO:"TT",BAR:"BB",HAI:"HT",GUY:"GY",SUR:"SR",BLZ:"BZ",GUA:"GT",
+  ESA:"SV",JAP:"JP",SVN:"SI",SCG:"RS"};
+/* round 151: the names NAT_NAME never carried, so a flag always has a country behind it on hover. NAT_NAME is
+   left exactly as it was: it is read by name GENERATION as well as by this label, and round 145 records what
+   happens when that list is touched (English name generation moved, because natName falls back on mix). */
+const NAT_MORE={ENG:"England",SCO:"Scotland",WAL:"Wales",NIR:"Northern Ireland",IRL:"Republic of Ireland",
+  POR:"Portugal",NED:"Netherlands",ITA:"Italy",ARG:"Argentina",BRA:"Brazil",URU:"Uruguay",CHI:"Chile",
+  COL:"Colombia",PAR:"Paraguay",PER:"Peru",VEN:"Venezuela",ECU:"Ecuador",BOL:"Bolivia",MEX:"Mexico",
+  CUB:"Cuba",PUR:"Puerto Rico",CUW:"Curacao",PAN:"Panama",CRC:"Costa Rica",HON:"Honduras",JPN:"Japan",
+  KOR:"South Korea",CHN:"China",ISR:"Israel",TUR:"Turkey",UKR:"Ukraine",POL:"Poland",ROU:"Romania",
+  BUL:"Bulgaria",HUN:"Hungary",EST:"Estonia",ISL:"Iceland",ALB:"Albania",MKD:"North Macedonia",KOS:"Kosovo",
+  GEO:"Georgia",ARM:"Armenia",AZE:"Azerbaijan",KAZ:"Kazakhstan",MAR:"Morocco",ALG:"Algeria",TUN:"Tunisia",
+  EGY:"Egypt",GHA:"Ghana",CIV:"Ivory Coast",BFA:"Burkina Faso",TOG:"Togo",BEN:"Benin",GAB:"Gabon",
+  CGO:"Congo",ANG:"Angola",ZAM:"Zambia",ZIM:"Zimbabwe",RSA:"South Africa",KEN:"Kenya",ETH:"Ethiopia",
+  NAM:"Namibia",CPV:"Cape Verde",GAM:"Gambia",SLE:"Sierra Leone",LBR:"Liberia",JOR:"Jordan",LBN:"Lebanon",
+  IRQ:"Iraq",IRN:"Iran",KSA:"Saudi Arabia",UAE:"United Arab Emirates",LUX:"Luxembourg",MLT:"Malta",
+  CYP:"Cyprus",MDA:"Moldova",FRO:"Faroe Islands",GIB:"Gibraltar",THA:"Thailand",VIE:"Vietnam",
+  INA:"Indonesia",MAS:"Malaysia",SIN:"Singapore",HKG:"Hong Kong",TTO:"Trinidad and Tobago",
+  BAR:"Barbados",HAI:"Haiti",GUY:"Guyana",SUR:"Suriname",GUA:"Guatemala",ESA:"El Salvador",TPE:"Chinese Taipei"};
+/* the three with a tag sequence and no pair of their own */
+const NAT_SUBFLAG={ENG:"\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}",
+  SCO:"\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}",
+  WAL:"\u{1F3F4}\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}"};
+function natFlag(c){ if(!c)return "";
+  if(NAT_SUBFLAG[c])return NAT_SUBFLAG[c];
+  const i=NAT_ISO[c]; if(!i||i.length!==2||!/^[A-Z]{2}$/.test(i))return "";
+  return String.fromCodePoint(0x1F1E6+i.charCodeAt(0)-65, 0x1F1E6+i.charCodeAt(1)-65) }
+function natTag(n){ if(!natOn())return ""; const c=natOf(n); if(!c)return "";
+  const t=esc(NAT_NAME[c]||NAT_MORE[c]||c), f=natFlag(c);
+  /* the flag carries the code as its label for anyone who cannot see it, and for a country with no flag of its own
+     the three letters stay on screen, which is the only honest thing to draw */
+  /* the flag is marked with a data attribute, NOT a second class: four squad tests assert /class="nattag"/ exactly
+     (bb-squad, sc-squad, bs-squad, hk-squad) and class="nattag natflag" fails that regex. Their claim, that the
+     country is drawn on the roster page, is still the right claim, so the markup bends and the tests do not. */
+  return f?`<span class="nattag" data-flag="1" title="${t}" aria-label="${t}">${f}</span>`
+          :`<span class="nattag" title="${t}">${c}</span>` }
 /* the first names of the surname's pool (a shared name in the league renamed keeps his country) */
 /* the first names of every other pool in the league that has the surname (round 117: a rename when the first pool is used up) */
 function natFirstPools(n){ const sp=n.indexOf(" "), MP=natMixPools(), L=natIdx().l[n.slice(sp+1)], K=L?[...L].filter(k=>MP.has(k)).sort():[]; return [].concat(...K.slice(1).map(k=>NAT_POOLS[k].f)) }

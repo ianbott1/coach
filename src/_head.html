@@ -680,6 +680,11 @@ article.game[data-gamepage]:hover,article.game[data-gamepage]:focus-visible{outl
 .prow2.feat{background:rgba(139,159,232,.12)}
 .feattag{color:var(--vote)}
 .nattag{font:600 10px/1 var(--mono);color:var(--muted);border:1px solid rgba(255,255,255,.18);border-radius:3px;padding:1px 3px;margin-left:6px;vertical-align:1px;letter-spacing:.04em}
+/* round 151 (Ian: a flag, not "Por"): a flag is a picture, so it drops the code's box, its letter spacing and its
+   mono face, and sits a little larger to read at a glance on a phone. The three letters keep the box, which is what
+   Northern Ireland and anywhere else with no flag of its own still shows. */
+.nattag[data-flag]{font:400 13px/1 -apple-system,"Segoe UI Emoji","Noto Color Emoji",system-ui,sans-serif;border:0;padding:0;
+  letter-spacing:0;vertical-align:-1px}
 .venue{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:9px;
  padding-top:9px;border-top:1px solid var(--line);line-height:1.5;letter-spacing:.03em}
 .series{font-family:var(--mono);font-size:10.5px;color:var(--flag);margin-top:9px;
