@@ -11,7 +11,7 @@ const path=require('path');
 const {load}=require('./harness.js');
 const DIST=process.env.DIST||'dist';
 const CASES=[['hockey-coach-pro.html','Boston','nhl'],['basketball-coach-pro.html','Boston','nba']];
-let G={raised:0,kept:0,words:0,card:0,quiet:0}, bad=[];
+let G={raised:0,kept:0,words:0,card:0,quiet:0,join:0,svg:0,row:0,saved:0}, bad=[];
 const say=(...a)=>console.log(...a);
 for(const [file,team,lg] of CASES){
   let A;
@@ -55,7 +55,54 @@ for(const [file,team,lg] of CASES){
   else bad.push(`${lg}: a night was recorded two defeats from the end`);
   say(`  ${lg}: engine ${A.ENGINE_V}, chose "${label}", card carries it`);
 }
-say(`  groups: raised ${G.raised}, kept ${G.kept}, words ${G.words}, card ${G.card}, quiet ${G.quiet}`);
+
+/* The night has to SURVIVE into the record, which is the half build 5 claimed and did not
+   measure. Decomposed: the decider's write is proven above, so this writes the night the
+   way the decider does and plays a real season out.
+   Two measurements shaped this: staging a fake playoff series mid-season breaks the
+   postseason (120 advances, 0 history), and a history entry is written when the OFFSEASON
+   IS COMMITTED, not when the season ends (60 cfb advances, 0 history). College football is
+   the cheap case: 18 advances to a committed season. */
+{
+  const LAB="Keep it simple";
+  let A;
+  try{ A=load({file:path.resolve(DIST,'football-coach.html'),
+    expose:['S','SEA','U','newDynasty','doAdvance','live','liveTick','answerLive','LEAGUE',
+            'seasonCardText','seasonCardSVG','seasonRowsFor','save','signingOn','signingClose','signingPlay','commitOffseason']}) }
+  catch(e){ bad.push(`record: load failed ${e.message}`) }
+  if(A){
+    A.newDynasty('Alabama',5,'T');
+    const yr=A.SEA.year;
+    A.S.nights={}; A.S.nights[yr]={a:"calm",lab:LAB,n:"Owen Pike",opp:"Auburn",yw:2,ow:3};
+    let n=0;
+    for(let i=0;i<60;i++){
+      try{ A.doAdvance() }catch(e){ break }
+      let g=0; while(A.live&&!A.live.done&&g<6000){ try{ A.live.ask?A.answerLive(A.live.ask.dp.opts[0][0]):A.liveTick() }catch(e){ break } g++ }
+      if(A.signingOn&&A.signingOn())A.signingPlay();
+      if(A.S.off){ try{ A.commitOffseason() }catch(e){}
+        if(A.signingOn&&A.signingOn())A.signingClose() }
+      n++; if((A.S.history||[]).length)break;
+    }
+    const H=A.S.history||[], my=A.S.myTeam;
+    if(!H.length)bad.push(`record: ${n} advances and no history entry, so nothing below was measured`);
+    else{
+      const h=H[H.length-1];
+      if(h.year===yr)G.join++; else bad.push(`record: history year ${h.year} does not meet the night's ${yr}`);
+      /* the card the player SEES, not the clipboard copy */
+      const svg=A.seasonCardSVG(h,my);
+      if(svg.indexOf(LAB)>=0)G.svg++; else bad.push(`record: seasonCardSVG does not carry the night`);
+      if(A.seasonCardText(h,my).indexOf(LAB)>=0)G.card++; else bad.push(`record: the share text does not carry it`);
+      const row=(A.seasonRowsFor(my)||[]).find(r=>r.year===h.year);
+      if(row&&row.night&&row.night.lab===LAB)G.row++; else bad.push(`record: the career row has no night (${row?JSON.stringify(row.night):'no row'})`);
+      try{ A.save(); const back=JSON.parse(JSON.stringify(A.S));
+        if(back.nights&&back.nights[yr]&&back.nights[yr].lab===LAB)G.saved++;
+        else bad.push(`record: a save round trip loses the night`) }
+      catch(e){ bad.push(`record: save threw ${e.message}`) }
+      say(`  record: ${n} advances to a committed season, card ${svg.length} chars, night kept`);
+    }
+  }
+}
+say(`  groups: raised ${G.raised}, kept ${G.kept}, words ${G.words}, card ${G.card}, quiet ${G.quiet}, join ${G.join}, svg ${G.svg}, row ${G.row}, saved ${G.saved}`);
 const empty=Object.keys(G).filter(k=>!G[k]);
 if(empty.length){ say(`MISMATCH: ${empty.join(', ')} never ran`); process.exit(1) }
 if(bad.length){ say('MISMATCH'); bad.slice(0,6).forEach(x=>say('  FAIL '+x)); process.exit(1) }

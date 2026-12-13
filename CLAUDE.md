@@ -108,6 +108,15 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   measured and meant.
 
 ## Traps when writing a test (each one cost real time)
+- **Never put backticks in a `-m` commit message.** (12 December 2026.) zsh runs them as
+  command substitution, so `` `week` `` became "command not found: week" and the commit
+  landed with the field names cut out of its own explanation. The commit SUCCEEDS, so
+  nothing warns you; the note is just quietly wrong where it mattered most. Put the
+  message in a file and use `-F`, the way the note-in-a-file rule above already says for
+  `--note`. The same evening, a `python3` edit whose match string did not exist in the file
+  silently changed nothing while the commit that carried it reported success: an operation
+  that claims success without doing the thing is the shape to watch for, so print what an
+  edit did, not whether it exited 0.
 - **A failing check is a claim about the check too. Verify the check before believing it.**
   (12 December 2026, after FIVE false negatives in one evening, every one reporting working
   code as broken, which is the dangerous direction: it sends you rewriting something
