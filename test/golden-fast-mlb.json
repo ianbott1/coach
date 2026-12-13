@@ -1,5 +1,5 @@
 {
- "fp": "a2750114fdc0d212",
+ "fp": "44affdcbbc4fdf11",
  "log": [
   {
    "fp": "7796a9d9893f209f",
@@ -385,6 +385,11 @@
    "fp": "a2750114fdc0d212",
    "from": "443200b74649c120",
    "note": "Round 151 batch 2 (13 December): football names the man who missed a tackle on a run to the\nend zone, gated on engine 51 (its text moves results: measured, one receiver 1,245 to 1,255\nyards, and the path from text to credit is not yet named, so it is gated); soccer's shots, on\ntarget, corners, fouls and offsides move from the strip above into the team stats panel below,\nshown once (Ian's decision, repeated from round 136); the season objective chip says \"Target\nmissed\" instead of a bare \"Missed\", in all seven; basketball's stat abbreviations are spelled\nout (3P made, FG att and the rest) because the live panel draws one beside a single number;\nhockey's live panel gains assists, in the team block and per player, ordered by points, with an\nassister who did not shoot now appearing at all; baseball's card can no longer read \"0 for 1\"\nand \"no at-bats this season\" at once. Old careers: college football at ENGINE_NOW=50 is\ne7a062b9f7e5d594 with only the chip's wording reverted, which is last night's engine-50 proof\nexactly, so a career on 50 sees nothing from this batch but those three words."
+  },
+  {
+   "fp": "44affdcbbc4fdf11",
+   "from": "a2750114fdc0d212",
+   "note": "Round 151 batch 2 (13 December): football names the man who missed a tackle on a run to the\nend zone, gated on engine 51 (its text moves results: measured, one receiver 1,245 to 1,255\nyards, and the path from text to credit is not yet named, so it is gated); soccer's shots, on\ntarget, corners, fouls and offsides move from the strip above into the team stats panel below,\nshown once (Ian's decision, repeated from round 136); the season objective chip says \"Target\nmissed\" instead of a bare \"Missed\", in all seven; basketball's stat abbreviations are spelled\nout (3P made, FG att and the rest) because the live panel draws one beside a single number;\nhockey's live panel gains assists, in the team block and per player, ordered by points, with an\nassister who did not shoot now appearing at all; baseball's card can no longer read \"0 for 1\"\nand \"no at-bats this season\" at once. Old careers: college football at ENGINE_NOW=50 is\ne7a062b9f7e5d594 with only the chip's wording reverted, which is last night's engine-50 proof\nexactly, so a career on 50 sees nothing from this batch but those three words."
   }
  ],
  "result": {
@@ -399,7 +404,7 @@
     "heis": "6c27f298531415b4",
     "history": "939ea98248785ad7",
     "universe": "5d0681dfc53a9181",
-    "screens": "0ca99b4974204b6f"
+    "screens": "a67aa67735b7d270"
    }
   ]
  }

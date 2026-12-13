@@ -1,5 +1,5 @@
 {
- "fp": "e49a30e7cc6b67e5",
+ "fp": "e252fcba1770f478",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -895,6 +895,11 @@
    "fp": "e49a30e7cc6b67e5",
    "from": "f84e498bad778bd1",
    "note": "Round 151, the missed tackle made real (13 December): round 114 drew a broken tackle on the pitch\nand said in its own note \"drawing only: the gain is the engine's\", so the label the carrier ran\npast stood for nothing a defender carried. Now it reads MISSED TACKLE and he carries it: a\nper-defender stat drawn against the tackles he actually made, about one in nine, on its own stream\n(fb-mt2) so build 10's tackle and sack draws are untouched, with a Missed column in the box score's\ndefence table and \"Missed tackles\" on the season line. The stat key is APPENDED to each defensive\nposition and gated with a getter per position, the way round 136 gated the running back's catches,\nso a log written on 50 or below still reads at the same offsets. Proved: college football and pro\nfootball at ENGINE_NOW=50 fingerprint 754419b0b12e45b3 and 5d9246dfd891c843, identical to this\nmorning's runs before the stat existed, so a career on 50 sees none of it."
+  },
+  {
+   "fp": "e252fcba1770f478",
+   "from": "e49a30e7cc6b67e5",
+   "note": "Round 151, 13 December, second half: the missed tackle moves OUT of the drive text (which is a parsed\nfield: 72_highlights.js:169 builds the touchdown clip from it with anchored regexes, so appending to it\nleft the clip with no scorer and a random length, which is the ten yards on Tanner Leone this morning)\nand rides in its own `miss` field on the script row, drawn by the play feed. Proved display only on the\nsame build: suppressed and on both give cfb fast 71d3d6ace20246ad, so the engine gate is gone.\nFlags replace country codes wherever a country has one: measured on the real rosters, soccer 4,608 of\n4,680 men, baseball 780 of 780, hockey 768 of 768, basketball 450 of 450, with only Northern Ireland\nkeeping its three letters because no flag emoji exists for it; verified in a browser at 390px by looking\nat the pixels, England's St George's Cross, Scotland's Saltire, the Welsh dragon, Portugal's own."
   }
  ],
  "result": {
@@ -906,10 +911,10 @@
     "champion": "Detroit",
     "rec": "1a3ff8859f8368a8",
     "poll": "ba9e3899b85863f9",
-    "heis": "c6bad519ac7cc251",
-    "history": "e4ba1a538455cb85",
-    "universe": "54a41ffb37672ffa",
-    "screens": "8e7b6836fee9cd5c"
+    "heis": "062af502c87fd1fb",
+    "history": "7b769b52de6004ae",
+    "universe": "7512a0313201035e",
+    "screens": "462b590b80ed8b96"
    },
    {
     "year": 2027,
@@ -918,10 +923,10 @@
     "champion": "Cincinnati",
     "rec": "84238025e28a0e7b",
     "poll": "6164c87123a3d7ce",
-    "heis": "3a6d9c5aba8777b2",
-    "history": "f5f8592eacd7509c",
-    "universe": "b376d780b9a5e92e",
-    "screens": "6599c285b3a76f69"
+    "heis": "4b68b067b32bd15a",
+    "history": "80ccb7b86d3c4b4a",
+    "universe": "0d2a233a8b9dda4e",
+    "screens": "03a2647d92c37a7f"
    },
    {
     "year": 2028,
@@ -930,10 +935,10 @@
     "champion": "Cincinnati",
     "rec": "10825bf7e2a6d4c0",
     "poll": "a3391837517f8930",
-    "heis": "5932927ac683e2d1",
-    "history": "57e76923d2c47766",
-    "universe": "7d2c6533d5a813d7",
-    "screens": "cf8b646c26a5aa9f"
+    "heis": "6a5f019e044c4718",
+    "history": "a0a172434557d8e8",
+    "universe": "0c07da3743c697cc",
+    "screens": "3b46d90c1c3d5fb9"
    },
    {
     "year": 2029,
@@ -942,10 +947,10 @@
     "champion": "New England",
     "rec": "ab9b7498346e8f41",
     "poll": "11085b523a2ae1e9",
-    "heis": "4675ad22b08f0133",
+    "heis": "dd112de471817cd5",
     "history": "f27eaa219a418768",
-    "universe": "1f22c3489af94dc8",
-    "screens": "30e55d167e3436e6"
+    "universe": "4b25f21297903b6b",
+    "screens": "bd8957c9da56ab98"
    }
   ],
   "Tennessee#2024": [
@@ -956,10 +961,10 @@
     "champion": "Houston",
     "rec": "eae26d00dd52ef76",
     "poll": "dad329ec41ab0181",
-    "heis": "c94f77ad8c1053ff",
-    "history": "beb1d38da83fb333",
-    "universe": "268601229d6a9481",
-    "screens": "c62b6fb38ee33251"
+    "heis": "eb6e2a04db4695d4",
+    "history": "5236603b8f5e0d8c",
+    "universe": "62f5167440a83f08",
+    "screens": "6e29795330125696"
    },
    {
     "year": 2027,
@@ -968,10 +973,10 @@
     "champion": "Chicago",
     "rec": "dbcb494d6f348a7e",
     "poll": "da03a09e2a6035f3",
-    "heis": "52a36b8422cb63c8",
-    "history": "9f8b83910603f8c3",
-    "universe": "79b1251bccd76000",
-    "screens": "29cfefd0e685fbe4"
+    "heis": "6aa7e2299eb13625",
+    "history": "331e4e370111ff70",
+    "universe": "7e08c865d482bb72",
+    "screens": "1f38c3fee2c21c2b"
    },
    {
     "year": 2028,
@@ -981,9 +986,9 @@
     "rec": "dc511f3fa30467b9",
     "poll": "b9b2e0d910c8ff99",
     "heis": "c218ba00c86ea5f1",
-    "history": "c1f91e2d6dbb1ed9",
-    "universe": "c25f6fbe2e248a3b",
-    "screens": "98e6b08be6ef7c7a"
+    "history": "518bb728ac5ffe27",
+    "universe": "d863ede678f46466",
+    "screens": "2c4713f1319f20cd"
    },
    {
     "year": 2029,
@@ -992,10 +997,10 @@
     "champion": "San Francisco",
     "rec": "3691b87da024d2c8",
     "poll": "d1377d4e275bd8f9",
-    "heis": "427fe991994b2bca",
-    "history": "c1a3d3ecb8038668",
-    "universe": "77b9fd476ae32668",
-    "screens": "7996e091431f4f84"
+    "heis": "1d5005da7072e345",
+    "history": "a5cf6ccf472bad24",
+    "universe": "af46e19f41013a57",
+    "screens": "7e6889cbea1f7cb7"
    }
   ],
   "Detroit#777": [
@@ -1006,10 +1011,10 @@
     "champion": "NY Giants",
     "rec": "7c4e5857cc80e171",
     "poll": "0886e270fd113fa0",
-    "heis": "14a81118bb7456bf",
-    "history": "83b76b374a6c5ade",
-    "universe": "fdc409ad484cd62b",
-    "screens": "6b2a231aa5db99cb"
+    "heis": "43018e792e496189",
+    "history": "0cc950edb8df409e",
+    "universe": "1053b9616584a019",
+    "screens": "8b473fe6871648f0"
    },
    {
     "year": 2027,
@@ -1018,10 +1023,10 @@
     "champion": "New Orleans",
     "rec": "c426a4430f3289b6",
     "poll": "1067297855b61095",
-    "heis": "3bb1d58ed70d61bc",
-    "history": "94b418d8f5675d4a",
-    "universe": "3541b4c85a92bf85",
-    "screens": "253f98b18aed9fc8"
+    "heis": "ac563e6396ddf5c3",
+    "history": "aa20995aa3f9ba3e",
+    "universe": "dda31df7ffc7ca07",
+    "screens": "eee5fc7ea7c0ab77"
    },
    {
     "year": 2028,
@@ -1030,10 +1035,10 @@
     "champion": "Atlanta",
     "rec": "e431a8e6f76bf28c",
     "poll": "f2a8a215ccc3ebbe",
-    "heis": "58743ef0579f1f79",
-    "history": "e0f5ccd4c54d6bc6",
-    "universe": "d7eedc9277102742",
-    "screens": "a35988ca705f7320"
+    "heis": "6e7bdfc5fc499e48",
+    "history": "4f0e60488f9c38bf",
+    "universe": "d142a8e99207db72",
+    "screens": "ad6d6611eba0655c"
    }
   ],
   "NY Giants#31337": [
@@ -1044,10 +1049,10 @@
     "champion": "NY Giants",
     "rec": "b8abe68b274e9af0",
     "poll": "04056506ae8dd63d",
-    "heis": "fc6a16604895f947",
-    "history": "c89f1c2d0491a049",
-    "universe": "61ab2e67dec427bd",
-    "screens": "4ff1c5aec7c04d7f"
+    "heis": "ba5b958c4e361e74",
+    "history": "8b479cd457c51935",
+    "universe": "d888a8fcc0c7d382",
+    "screens": "bd81f11572a94f62"
    },
    {
     "year": 2027,
@@ -1056,10 +1061,10 @@
     "champion": "Denver",
     "rec": "d903e1270b09dd99",
     "poll": "d7f793cced96f327",
-    "heis": "eab709c87b01649c",
-    "history": "80a263a51e6d6cf4",
-    "universe": "f9bb5d2644a6e4db",
-    "screens": "6809a249f94d0783"
+    "heis": "085fbd6232aa2eb9",
+    "history": "2adcd5f7af2f44a6",
+    "universe": "ca3c8f192a9cb620",
+    "screens": "30dfc2eacea554ab"
    },
    {
     "year": 2028,
@@ -1068,10 +1073,10 @@
     "champion": "Green Bay",
     "rec": "ff8ed6c19db2a194",
     "poll": "e8c8b2adcbfb8e95",
-    "heis": "bff71584d1a5a913",
-    "history": "8b822c9b20117bb4",
-    "universe": "14d4f5fe8c17d44c",
-    "screens": "310265273b08e3b6"
+    "heis": "fdf81192d9596fa9",
+    "history": "dec511bba90b1698",
+    "universe": "f4137c87dc224a93",
+    "screens": "55da5386e9fe8078"
    }
   ],
   "schedules#60": [

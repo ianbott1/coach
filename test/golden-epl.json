@@ -1,5 +1,5 @@
 {
- "fp": "0e7a3dd95ba02182",
+ "fp": "ac9f9ea7ad3f839a",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -840,6 +840,11 @@
    "fp": "0e7a3dd95ba02182",
    "from": "6b1040d84cab49a0",
    "note": "Round 151 batch 2 (13 December): football names the man who missed a tackle on a run to the\nend zone, gated on engine 51 (its text moves results: measured, one receiver 1,245 to 1,255\nyards, and the path from text to credit is not yet named, so it is gated); soccer's shots, on\ntarget, corners, fouls and offsides move from the strip above into the team stats panel below,\nshown once (Ian's decision, repeated from round 136); the season objective chip says \"Target\nmissed\" instead of a bare \"Missed\", in all seven; basketball's stat abbreviations are spelled\nout (3P made, FG att and the rest) because the live panel draws one beside a single number;\nhockey's live panel gains assists, in the team block and per player, ordered by points, with an\nassister who did not shoot now appearing at all; baseball's card can no longer read \"0 for 1\"\nand \"no at-bats this season\" at once. Old careers: college football at ENGINE_NOW=50 is\ne7a062b9f7e5d594 with only the chip's wording reverted, which is last night's engine-50 proof\nexactly, so a career on 50 sees nothing from this batch but those three words."
+  },
+  {
+   "fp": "ac9f9ea7ad3f839a",
+   "from": "0e7a3dd95ba02182",
+   "note": "Round 151, 13 December, second half: the missed tackle moves OUT of the drive text (which is a parsed\nfield: 72_highlights.js:169 builds the touchdown clip from it with anchored regexes, so appending to it\nleft the clip with no scorer and a random length, which is the ten yards on Tanner Leone this morning)\nand rides in its own `miss` field on the script row, drawn by the play feed. Proved display only on the\nsame build: suppressed and on both give cfb fast 71d3d6ace20246ad, so the engine gate is gone.\nFlags replace country codes wherever a country has one: measured on the real rosters, soccer 4,608 of\n4,680 men, baseball 780 of 780, hockey 768 of 768, basketball 450 of 450, with only Northern Ireland\nkeeping its three letters because no flag emoji exists for it; verified in a browser at 390px by looking\nat the pixels, England's St George's Cross, Scotland's Saltire, the Welsh dragon, Portugal's own."
   }
  ],
  "result": {
@@ -854,7 +859,7 @@
     "heis": "1fcefcf270480801",
     "history": "452d60c167fd8df2",
     "universe": "599c55c56bb95369",
-    "screens": "9a65fcba0a9a806a"
+    "screens": "cb31e76412c164aa"
    },
    {
     "year": 2027,
@@ -866,7 +871,7 @@
     "heis": "6d1b62dc8e383ec3",
     "history": "76565e6d30e48c79",
     "universe": "2e6f9b3522ce02c7",
-    "screens": "34053e5c01f16188"
+    "screens": "f3ac85f2aad6214a"
    }
   ],
   "Wrexham#777": [
@@ -880,7 +885,7 @@
     "heis": "2a3fef42c61f17a3",
     "history": "fc91d6fe31d50b0f",
     "universe": "7f1c964e3792d40c",
-    "screens": "adbd3227198cb132"
+    "screens": "191586cfcb23c710"
    },
    {
     "year": 2027,
@@ -892,7 +897,7 @@
     "heis": "675d3d7ece922b5c",
     "history": "741f64fecbc91d30",
     "universe": "29c476f45de521cf",
-    "screens": "0454c7e11b7ed754"
+    "screens": "2bb61ecbd53242ee"
    }
   ],
   "schedules#60": [

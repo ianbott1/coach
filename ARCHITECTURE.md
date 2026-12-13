@@ -7430,3 +7430,59 @@ full e49a30e7cc6b67e5. The canvas label moved nothing, as expected.
 deterministic rule rather than a draw, so the pitch, the play feed and the box score name the same
 man on the same play. The data is there (`d.pn` is `[kind, roster index, yards, passer's place]` for
 any game watched in full).
+
+### 13 December, later: the drive text is a parsed field, and flags replace the codes
+
+**The ten yards, named.** This morning a narration change I had called display only moved one field of one career:
+a receiver's season line went 1,245 to 1,255 yards. I gated it on engine 51 and moved on without the cause. The
+tier then failed `fb-ledger` with six `scorer ""`, and that named it.
+
+`src/football/72_highlights.js:169` builds the TOUCHDOWN CLIP by parsing the drive's own text:
+
+```js
+const T=rowText(L,d), mp=/^(.*?) (\d+)-yd TD pass to (.*)$/.exec(T), mr=/^(.*?) (\d+)-yd TD run$/.exec(T);
+if(mp){ pass=true; len=+mp[2]; who=mp[3]; ... } else if(mr){ pass=false; len=+mr[2]; who=mr[1]; ... }
+```
+
+Both regexes are anchored. My clause after "TD run" broke the match, so `who` stayed `""` **and `len` kept its
+random fallback**, `Math.round(1+r()*30)`, instead of the touchdown's real yards. The clip's length is the play the
+game then records, so the yards moved. fb-ledger on the published build: 0 name failures. On mine: 6.
+
+**So the drive text is a PARSED FIELD, not prose.** Nothing may be appended to it. It is read by at least two
+places with anchored patterns, the clip builder above and fb-ledger's own run-of-play check. This belongs beside
+the canvas-label blind spot recorded earlier today: both are cases where a change looks like display and is not.
+
+The missed tackle now rides in its own field, `miss`, on the script row, and the play feed draws it after the text.
+The text is byte for byte what it was. Proved on one build rather than asserted: narration suppressed gives cfb
+fast `71d3d6ace20246ad`, narration on gives `71d3d6ace20246ad`. Identical, so the engine gate is gone and the
+feature is ungated for every career.
+
+**Flags instead of country codes** (Ian: a man from Portugal should not read "Por"). `natTag` draws the country's
+flag where one exists, with the country's name on hover, and keeps the three letters where it does not. 147 codes
+are mapped to ISO-2 explicitly, because IOC and ISO disagree too often to derive (GER/DE, SUI/CH, NED/NL, POR/PT),
+and 92 country names were added for hover text. `NAT_NAME` itself is untouched: round 145 recorded that editing it
+moves English name generation, since `natName` falls back on `mix`.
+
+Measured on the real rosters, not inferred:
+
+| sport | men with a country | drawn as a flag | kept as letters |
+|---|---|---|---|
+| soccer | 4,680 across 31 codes | 4,608 | 72 (NIR only) |
+| baseball | 780 | 780 | 0 |
+| hockey | 768 | 768 | 0 |
+| basketball | 450 | 450 | 0 |
+
+England, Scotland and Wales need emoji tag sequences; **Northern Ireland has no flag emoji at all**, so its 72 men
+keep NIR rather than being handed a flag that is not theirs. Verified in a browser at 390px by looking at the
+pixels, because width alone cannot tell England's flag from a plain black flag: both are one glyph. England draws
+the St George's Cross, Scotland the Saltire, Wales the dragon, Portugal its own. No page errors.
+`tools/measure/flag-render.js` keeps that check.
+
+One trap avoided before building: four squad tests assert `class="nattag"` exactly, so adding a class would have
+failed all four. The flag is marked with `data-flag="1"` and the class is unchanged.
+
+**The soccer ledger followed Ian's move rather than being deleted.** Round 136 put shots in the strip above and
+`sc-ledger.js` asserted the panel did NOT carry them. Ian moved them the other way ("better to have them below
+than above ... They should only be shown once"), so the claim moved with him: the panel carries all five and
+equals the box, the strip draws none of them, and reaching the strip's markup is its own assertion, because an
+error there would let "shown once" pass on nothing. MATCH, 28,702 checks.

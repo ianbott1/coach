@@ -1,5 +1,5 @@
 {
- "fp": "b19c668c9f09a93d",
+ "fp": "7c78fb8e1669eafd",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -884,6 +884,11 @@
    "fp": "b19c668c9f09a93d",
    "from": "04c17667b7f7b634",
    "note": "Round 151, the missed tackle made real (13 December): round 114 drew a broken tackle on the pitch\nand said in its own note \"drawing only: the gain is the engine's\", so the label the carrier ran\npast stood for nothing a defender carried. Now it reads MISSED TACKLE and he carries it: a\nper-defender stat drawn against the tackles he actually made, about one in nine, on its own stream\n(fb-mt2) so build 10's tackle and sack draws are untouched, with a Missed column in the box score's\ndefence table and \"Missed tackles\" on the season line. The stat key is APPENDED to each defensive\nposition and gated with a getter per position, the way round 136 gated the running back's catches,\nso a log written on 50 or below still reads at the same offsets. Proved: college football and pro\nfootball at ENGINE_NOW=50 fingerprint 754419b0b12e45b3 and 5d9246dfd891c843, identical to this\nmorning's runs before the stat existed, so a career on 50 sees none of it."
+  },
+  {
+   "fp": "7c78fb8e1669eafd",
+   "from": "b19c668c9f09a93d",
+   "note": "Round 151, 13 December, second half: the missed tackle moves OUT of the drive text (which is a parsed\nfield: 72_highlights.js:169 builds the touchdown clip from it with anchored regexes, so appending to it\nleft the clip with no scorer and a random length, which is the ten yards on Tanner Leone this morning)\nand rides in its own `miss` field on the script row, drawn by the play feed. Proved display only on the\nsame build: suppressed and on both give cfb fast 71d3d6ace20246ad, so the engine gate is gone.\nFlags replace country codes wherever a country has one: measured on the real rosters, soccer 4,608 of\n4,680 men, baseball 780 of 780, hockey 768 of 768, basketball 450 of 450, with only Northern Ireland\nkeeping its three letters because no flag emoji exists for it; verified in a browser at 390px by looking\nat the pixels, England's St George's Cross, Scotland's Saltire, the Welsh dragon, Portugal's own."
   }
  ],
  "result": {
@@ -896,9 +901,9 @@
     "rec": "a5ea692eea29de9a",
     "poll": "230fb67eb133f3c4",
     "heis": "730b5a62dc96c65a",
-    "history": "ae4c5c3aa6d52394",
-    "universe": "2f1037e47d8ad435",
-    "screens": "fa64f762a299e380"
+    "history": "1d9d8b9de7dec326",
+    "universe": "e5a05a3634d549e0",
+    "screens": "ea5e3a20dba651d1"
    },
    {
     "year": 2027,
@@ -908,9 +913,9 @@
     "rec": "86bfb100f5f60b00",
     "poll": "0fa623da3792bf9c",
     "heis": "86a1b9b1dade0a0d",
-    "history": "29e10e3332c97bed",
-    "universe": "55ab379e26a4cd81",
-    "screens": "488ab3260e60b2ae"
+    "history": "021301f12f5c3e89",
+    "universe": "d6e50486cad754ee",
+    "screens": "c1d81e0802deeabb"
    },
    {
     "year": 2028,
@@ -920,9 +925,9 @@
     "rec": "3efc0204890f88aa",
     "poll": "066cf3d0b3a0677a",
     "heis": "9af797e7428dfa17",
-    "history": "00ffce2b28a21207",
-    "universe": "0938b2040cdc01f8",
-    "screens": "3e7a135c083518da"
+    "history": "1e841c5c2ab9c3c8",
+    "universe": "0882d92f51ba112f",
+    "screens": "10096e977ddd1323"
    },
    {
     "year": 2029,
@@ -932,9 +937,9 @@
     "rec": "2d8850528a52680c",
     "poll": "07514d2cb1a543fc",
     "heis": "b579937bf3c5c54e",
-    "history": "38254c62496e64a3",
-    "universe": "f8e5e75e9237b4c7",
-    "screens": "2f63fba5ec969ae6"
+    "history": "b138d6f605447367",
+    "universe": "3cb6fca4d7579418",
+    "screens": "a14f6c02c5fb603e"
    }
   ],
   "Rice#2024": [
@@ -947,8 +952,8 @@
     "poll": "766a1c1870bdfeb7",
     "heis": "ade06936a6996af7",
     "history": "752206cb3a3e4fef",
-    "universe": "2b6ff3bed5d60669",
-    "screens": "43ea115f58b9cbf4"
+    "universe": "fce5f04f0093f29b",
+    "screens": "12cebb0a2e260d2e"
    },
    {
     "year": 2027,
@@ -958,9 +963,9 @@
     "rec": "3eb2b64a9eede7aa",
     "poll": "a1cff5001da49010",
     "heis": "60c9c68a78aff79f",
-    "history": "cb5a93a9917b9a6a",
-    "universe": "4fc1500c88f47069",
-    "screens": "7c052477bfef6de5"
+    "history": "850d674d0e85cd58",
+    "universe": "f16b7c5a6eb0de6f",
+    "screens": "fa5984ce40636afc"
    },
    {
     "year": 2028,
@@ -970,9 +975,9 @@
     "rec": "caaaf66eee8af9e4",
     "poll": "8dffd0f2fddbb1c9",
     "heis": "d2d42e4d4712bf8a",
-    "history": "478a195ecde8e30d",
-    "universe": "e788f8a0f4d61da0",
-    "screens": "2303f928f091d3ae"
+    "history": "542a7b55acdb93aa",
+    "universe": "f68e44d3378f92c6",
+    "screens": "b9ee5263b8c7df3a"
    },
    {
     "year": 2029,
@@ -982,9 +987,9 @@
     "rec": "8af767ba1a58bff1",
     "poll": "f48776f6d19a3681",
     "heis": "6bdf0cef1bbab352",
-    "history": "ef8301e9757c6357",
-    "universe": "985a43300c18131c",
-    "screens": "64e0ef566553916e"
+    "history": "7e0f1f6e349e8086",
+    "universe": "78f805584a766aed",
+    "screens": "687e8cb752e5ce5e"
    }
   ],
   "Oregon#777": [
@@ -996,9 +1001,9 @@
     "rec": "0c2a87bffacc8a7a",
     "poll": "356834378b2e4e70",
     "heis": "593ba7a5e634f848",
-    "history": "bd7b98f053f04dff",
-    "universe": "57042a3b925ace06",
-    "screens": "30b428e135e1c4ad"
+    "history": "9701d6779a8352f7",
+    "universe": "af4a595162c3d31a",
+    "screens": "cc19c6622dc0b199"
    },
    {
     "year": 2027,
@@ -1007,10 +1012,10 @@
     "champion": "Oklahoma",
     "rec": "57bc4aab68b8bcfa",
     "poll": "c4ccd156a0420763",
-    "heis": "a25c54ee43a89056",
-    "history": "f2e9b6104e0caa07",
-    "universe": "88d3bbd40889d07b",
-    "screens": "199e2d073b04ffb6"
+    "heis": "109c2b416493e17c",
+    "history": "fc72b01a7b551015",
+    "universe": "bf5f26368b2ad2a2",
+    "screens": "3b8d33209904305e"
    },
    {
     "year": 2028,
@@ -1019,10 +1024,10 @@
     "champion": "Ohio State",
     "rec": "dc61468514fb5494",
     "poll": "529fd2c59361ab88",
-    "heis": "7035fa81c6b07995",
-    "history": "ef9026b6c6781006",
-    "universe": "974f0496357ff387",
-    "screens": "9509b575b924324a"
+    "heis": "7610ba4fedd64f88",
+    "history": "29f0f7c2568d8ac8",
+    "universe": "0b46f69e1f160e22",
+    "screens": "bd26aed7981bcc09"
    }
   ],
   "Kent State#31337": [
@@ -1034,9 +1039,9 @@
     "rec": "6a3619c9f871ea28",
     "poll": "f320eb0cc214f111",
     "heis": "ce7c66fb77a43064",
-    "history": "7fafa57fa6e2ad8b",
-    "universe": "afaffa0751053523",
-    "screens": "b68e651a3ca3df4d"
+    "history": "6a7698e5598a312b",
+    "universe": "81c5df039c2d6157",
+    "screens": "c77007ca4b9a8451"
    },
    {
     "year": 2027,
@@ -1046,9 +1051,9 @@
     "rec": "62c26ed3dc63b100",
     "poll": "91e5142bc17ebec9",
     "heis": "702e32603cd14584",
-    "history": "f5669d6cb48b6475",
-    "universe": "c386e0db012a8592",
-    "screens": "dcedc276c5fed5ff"
+    "history": "6caaa1a106dea940",
+    "universe": "f0aca6fe810b13ff",
+    "screens": "0da158d006d52627"
    },
    {
     "year": 2028,
@@ -1058,9 +1063,9 @@
     "rec": "0b087f0b85485262",
     "poll": "bc450ac2880847e6",
     "heis": "633cfb880a0e7862",
-    "history": "bbe35104359502d8",
-    "universe": "8a4511a6412faa9e",
-    "screens": "ed0ffce70ad99bee"
+    "history": "596247a74f13e673",
+    "universe": "56f2f97accdf18ef",
+    "screens": "901e94a3f1f24633"
    }
   ],
   "schedules#60": [

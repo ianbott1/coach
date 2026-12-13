@@ -1,5 +1,5 @@
 {
- "fp": "bb20af76204201fd",
+ "fp": "9ef34f225eaeace0",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -845,6 +845,11 @@
    "fp": "bb20af76204201fd",
    "from": "b9ddacb18e71a790",
    "note": "Round 151 batch 2 (13 December): football names the man who missed a tackle on a run to the\nend zone, gated on engine 51 (its text moves results: measured, one receiver 1,245 to 1,255\nyards, and the path from text to credit is not yet named, so it is gated); soccer's shots, on\ntarget, corners, fouls and offsides move from the strip above into the team stats panel below,\nshown once (Ian's decision, repeated from round 136); the season objective chip says \"Target\nmissed\" instead of a bare \"Missed\", in all seven; basketball's stat abbreviations are spelled\nout (3P made, FG att and the rest) because the live panel draws one beside a single number;\nhockey's live panel gains assists, in the team block and per player, ordered by points, with an\nassister who did not shoot now appearing at all; baseball's card can no longer read \"0 for 1\"\nand \"no at-bats this season\" at once. Old careers: college football at ENGINE_NOW=50 is\ne7a062b9f7e5d594 with only the chip's wording reverted, which is last night's engine-50 proof\nexactly, so a career on 50 sees nothing from this batch but those three words."
+  },
+  {
+   "fp": "9ef34f225eaeace0",
+   "from": "bb20af76204201fd",
+   "note": "Round 151, 13 December, second half: the missed tackle moves OUT of the drive text (which is a parsed\nfield: 72_highlights.js:169 builds the touchdown clip from it with anchored regexes, so appending to it\nleft the clip with no scorer and a random length, which is the ten yards on Tanner Leone this morning)\nand rides in its own `miss` field on the script row, drawn by the play feed. Proved display only on the\nsame build: suppressed and on both give cfb fast 71d3d6ace20246ad, so the engine gate is gone.\nFlags replace country codes wherever a country has one: measured on the real rosters, soccer 4,608 of\n4,680 men, baseball 780 of 780, hockey 768 of 768, basketball 450 of 450, with only Northern Ireland\nkeeping its three letters because no flag emoji exists for it; verified in a browser at 390px by looking\nat the pixels, England's St George's Cross, Scotland's Saltire, the Welsh dragon, Portugal's own."
   }
  ],
  "result": {
@@ -859,7 +864,7 @@
     "heis": "f893f22fc4107a7a",
     "history": "71c362e832211997",
     "universe": "6cc2fce234c4d594",
-    "screens": "0fbf82c3a2e35950"
+    "screens": "1a81b0a83aa9ce5a"
    },
    {
     "year": 2027,
@@ -871,7 +876,7 @@
     "heis": "2f220416e83d2a43",
     "history": "01c5a87309b19679",
     "universe": "a46f96e30451ef6b",
-    "screens": "9941ecf54efa64db"
+    "screens": "d175955bc0a84dc6"
    }
   ],
   "Coppin State#2024": [
@@ -885,7 +890,7 @@
     "heis": "749d438ac26015d9",
     "history": "e6bfe0b9bb9a4b8e",
     "universe": "812388b60665984d",
-    "screens": "936931884e317784"
+    "screens": "f713ed6cbf1e26a9"
    },
    {
     "year": 2027,
@@ -897,7 +902,7 @@
     "heis": "4f16265f639e336a",
     "history": "55981d78f2740af4",
     "universe": "ed87a16b8a5b41ed",
-    "screens": "7f0bb939fb9fd2a5"
+    "screens": "c0a1f0a5a26e23c0"
    }
   ],
   "Gonzaga#777": [
@@ -911,7 +916,7 @@
     "heis": "3bbc2bb7f552d4db",
     "history": "03be212d817fccb7",
     "universe": "7e755851d148cc28",
-    "screens": "c6d524ac599c7fe5"
+    "screens": "55965803b65c15c2"
    },
    {
     "year": 2027,
@@ -923,7 +928,7 @@
     "heis": "37a7a78dbdd72509",
     "history": "3c6b8dbbdde91fd1",
     "universe": "11ab9c1e459caf73",
-    "screens": "c7cb3f4dfe2738a1"
+    "screens": "6ce17fc6e7f1f628"
    }
   ],
   "schedules#60": [
