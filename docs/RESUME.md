@@ -61,11 +61,10 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
-The seven fast goldens, `--fast --check` on all seven after builds 8 and 9.
-Logs: /private/tmp/claude-501/s/085514742691/scratchpad/g9/<page>.log
-Expect soccer to MISMATCH on `screens` (its starters group changed, and that is meant) and
-the other six to MATCH (the core change is inert where a sport cannot name an eleven, which
-was measured: football still draws 10 men under the old wording). Re-record only what moved.
+Nothing. (The seven fast goldens finished at 23:11: six MATCH, soccer MISMATCH in `screens`
+alone -- the check named the field, "differs: Arsenal#1 season 1 screens" -- and soccer's was
+re-recorded, fcc57942606a7f21 to 0ef24922b5bc3b8d. The six MATCHes are the measurement that
+the core change is inert where a sport cannot name an eleven.)
 
 ### Clock for the rest of the night (Ian asleep from 22:20, back at 08:00)
 | 22:20-23:00 re-record fast goldens (measured) | 23:00-01:00 tier 0: what does the engine
@@ -119,6 +118,24 @@ the engine stamp (50 -> 51), as in round 150. Both are measured and meant: re-re
 step moves by exactly one.
 
 ### Next action, in order. None of it waits on Ian.
+
+**1. Football's tacklers: measure the real source before building (no answer needed).**
+`by` is a per-drive LINEUP STAMP, not a credit ledger: all 24 men carry exactly 10 entries,
+one per drive per side. So "EDGE and DT are never credited" is NOT established and 0.3 says
+so. The two real candidates, both already printed and unread: `gameStats(rng,x.pl,x.i,...)`
+over `c.act` at `10_players.js:293` (box-score lines), and the tackler pool `ti` in
+`72_highlights.js` around 560-571 (the tackle on screen). Measure, printing shapes first:
+`c.act.map(x=>x.i)`; an EDGE's and a DT's `st2` after three games; distinct defenders with a
+tackle in a played box score; dots per side in the watch view. Only then choose the build.
+Gate decision comes from the golden: after the change read the `differs:` line on nfl and
+cfb. `screens` alone means ungated; anything else means gate on 51, which costs nothing
+since 51 is unreleased, and `v26` on those same lines is the pattern to copy.
+
+**2. Football's offence: check the Specialists precedent first.** The roster screen already
+prints a "Specialists" heading, so men live outside the POS grid today. How they are stored,
+and whether their generation draws from the RNG, decides whether G, C and TE can be named
+without touching `POS.length` (which would renumber every stored index: `S.featured`, injury
+`idx`, stats).
 1. Re-record the seven fast goldens, `--write --note` from a FILE (apostrophes in a -m or
    an inline note break the shell; that trap is in CLAUDE.md).
 2. **Tier 0, the decisive measurement.** Ian's "only six players are making tackles" and
