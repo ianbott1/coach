@@ -369,14 +369,27 @@ function teamLines44(rng,c){
       and sack draws above are untouched, and gated with them on 51 because 80_season.js:120 keeps a season on the
       credits it began with. */
    if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=51){
-     const r4=new RNG(strHash("fb-mt2|"+((c.sea&&c.sea.year)||0)+"|"+((c.sea&&c.sea.step)||0)+"|"+c.tm+"|"+(c.side||"")));
-     /* the starters at the five defensive positions, then the backups build 10 put on the field */
-     [[5,0],[6,0],[7,0],[8,0],[9,0],[5,1],[6,1],[7,1],[7,2]].forEach(function(s){
-       const p=kth(s[0],s[1]); if(!p)return; const o=ln(p); if(!o)return;
-       const t=o.tkl||0; if(!(t>0))return;
-       let m=0; for(let j=0;j<t;j++)if(r4.r()<0.11)m++;   /* about one in nine, which is roughly the real rate */
-       if(m)o.mt=(o.mt||0)+m;
-     });
+     /* round 151, second pass: where the game was WATCHED the missed tackle is the real one. Every drive carries
+        its plays (d.pn) and each play now carries a fifth element, the roster place of the man who missed the
+        tackle on it (72_highlights.js), so the pitch's MISSED TACKLE, the play feed's line and this column are
+        one fact about one play. The drives nobody watched keep their share of the draw below, which is round
+        101's own pattern for the offence, so a game simmed start to finish counts exactly what it counted
+        before this change and nothing already recorded moves. */
+     const opp=c.drives.filter(d=>d.home!==home&&d.start!=null), seenD=opp.filter(d=>Array.isArray(d.pn));
+     if(seenD.length){ const real={};
+       seenD.forEach(d=>d.pn.forEach(q=>{ const ri=q[4]; if(ri!=null&&ri>=0)real[ri]=(real[ri]||0)+1 }));
+       Object.keys(real).forEach(k=>{ const pl=c.R[+k], o=pl&&ln(pl); if(o)o.mt=(o.mt||0)+real[k] }); }
+     const sh=opp.length?(opp.length-seenD.length)/opp.length:1;
+     if(sh>0){
+       const r4=new RNG(strHash("fb-mt2|"+((c.sea&&c.sea.year)||0)+"|"+((c.sea&&c.sea.step)||0)+"|"+c.tm+"|"+(c.side||"")));
+       /* the starters at the five defensive positions, then the backups build 10 put on the field */
+       [[5,0],[6,0],[7,0],[8,0],[9,0],[5,1],[6,1],[7,1],[7,2]].forEach(function(s){
+         const pl=kth(s[0],s[1]); if(!pl)return; const o=ln(pl); if(!o)return;
+         const t=o.tkl||0; if(!(t>0))return;
+         let m=0; for(let q=0;q<t;q++)if(r4.r()<0.11)m++;   /* about one in nine, which is roughly the real rate */
+         if(m){ const v=sh===1?m:Math.round(m*sh); if(v)o.mt=(o.mt||0)+v }
+       });
+     }
    }
   return c.act.map(x=>({pl:x.pl,pos:x.P,line:L[x.i]})).concat([...X.values()]);
 }

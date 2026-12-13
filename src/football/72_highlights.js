@@ -65,7 +65,26 @@ const HL_SPORT=(function(){
   // linebacker, corner, safety); the rest of the eleven take free numbers in their position's range. Key below.
   const OFF_SL={0:0,1:1,2:2,3:3,8:4}, DEF_SL={0:5,1:6,5:7,7:8,9:9};
   const FILL_O=[null,null,null,null,85,11,72,64,null,61,77], FILL_D=[null,null,97,94,52,null,45,null,24,null,31];
-  const FB44_OF=[[5,2],[4,3],[6,4],[7,4],[9,4],[10,4]], FB44_DF=[[2,6],[3,5],[4,7],[6,7],[8,8],[10,9]];   // engine 44: [clip spot, roster spot] for the rest of the eleven
+  const FB44_OF=[[5,2],[4,3],[6,4],[7,4],[9,4],[10,4]], FB44_DF=[[2,6],[3,5],[4,7],[6,7],[8,8],[10,9]];
+  /* round 151 (Ian: the missed tackle should be one fact, not three). Round 114 draws MISSED TACKLE on the pitch,
+     the play feed named a man from its own draw and the box score counted from a third. They could not agree,
+     and two of them were not even about the same play. This is the one fact: WHETHER a tackle was missed is
+     round 114's own rule, unchanged (a run or pass gaining 15+, two plays in three, chosen by the play's index
+     and its spot); WHO missed it is new, because round 114 left it as a fixed clip slot, 4 on every run and 6 on
+     every pass, and FB44_DF maps both to roster spot 7, so every missed tackle a club conceded all season fell
+     on the same two linebackers. The man now follows the play: inside runs find the front and the backers, long
+     passes the corner and the safety. Stamped where the plays are built, read by the pitch, the feed and the box.
+       slot: 2 DT, 3 EDGE, 4 LB, 6 LB, 8 CB, 10 S (FB44_DF above, against POS in 10_players.js) */
+  const FB_MISS_W={run:[[4,34],[3,22],[2,16],[6,13],[10,9],[8,6]], pass:[[8,30],[10,24],[6,20],[4,14],[3,7],[2,5]]};
+  function fbMissSlot(t,i,from,g){
+    if(typeof ENGINE_V==="undefined"||ENGINE_V<51)return -1;
+    if(!(t==="run"||t==="pass"))return -1;
+    if(!((g||0)>=15))return -1;
+    if(((i*13+Math.round(from||0))%3)===0)return -1;          /* round 114's own two-in-three, by the play */
+    const W=FB_MISS_W[t], tot=W.reduce((a,b)=>a+b[1],0);
+    let z=Math.abs(Math.round((i*7919+(from||0)*131+(g||0)*37)))%tot;
+    for(let k=0;k<W.length;k++){ if(z<W[k][1])return W[k][0]; z-=W[k][1] }
+    return W[0][0] }   // engine 44: [clip spot, roster spot] for the rest of the eleven
   /* round 99 (Muse: after "rest your starters" the clips still named the starters): from the drive after you rest them,
      your side's tracked men are their backups */
   let REST=false;
@@ -123,7 +142,7 @@ const HL_SPORT=(function(){
     if(ENGINE_V>=44&&typeof fbFit==="function"){ const H=new Set(SEA.talent.active(team).map(x=>x.idx)), big=[4,6,5].flatMap(sp=>fbFit(R,sp,H)).slice(0,9).map(j=>shirtNo(team,j)); while(big.length<9)big.push(pick(50,79,20+big.length)); return {k:k,h:hh,line:big} }   /* round 137: was null, so the kicking unit's line could be drawn a man short of numbers */
     return {k:k, h:hh, line:[0,1,2,3,4,5,6,7,8].map(j=>pick(50,79,3+j))} }
   function base(L,d){ if(typeof HL_CUR_L!=="undefined")HL_CUR_L=L; REST=!!(L&&L.restAt!=null&&L.drives&&L.drives.indexOf(d)>=L.restAt); const g=L.g, tm=d.home?g.home:g.away, opp=d.home?g.away:g.home, K=hlKits(g.home,g.away), O=numbers(tm,OFF_SL,FILL_O), D=numbers(opp,DEF_SL,FILL_D);
-    return {offN:O.nums,defN:D.nums,onm:O.nm,ori:O.ri,dnm:D.nm,legend:[{team:tm,kit:K[d.home?0:1],list:O.list},{team:opp,kit:K[d.home?1:0],list:D.list}],d,tm:d.home?g.home:g.away,opp:d.home?g.away:g.home,home:!!d.home,q:d.q,inks:hlKits(g.home,g.away).map(k=>k.fill),kits:hlKits(g.home,g.away),hm:g.home,aw:g.away,ot:d.q>=5} }
+    return {offN:O.nums,defN:D.nums,onm:O.nm,ori:O.ri,dnm:D.nm,dri:D.ri,legend:[{team:tm,kit:K[d.home?0:1],list:O.list},{team:opp,kit:K[d.home?1:0],list:D.list}],d,tm:d.home?g.home:g.away,opp:d.home?g.away:g.home,home:!!d.home,q:d.q,inks:hlKits(g.home,g.away).map(k=>k.fill),kits:hlKits(g.home,g.away),hm:g.home,aw:g.away,ot:d.q>=5} }
   function mkKick(L,d){ const r=mulberry32(((d.n||1)*7919+(d.stall||0)*131+(d.home?17:29))>>>0), los=Math.max(25,Math.min(99,d.stall||75));
     // the kick's own length, as the run of play gives it; some hook, some start wide and curl back (round 70: Ian)
     const good=d.kind==="FG", hook=r()<0.45, wide=r()<0.5?-1:1;
@@ -174,7 +193,12 @@ const HL_SPORT=(function(){
     const tight=pass&&r()<0.7;
     const catchY=pass?Math.min(104,100+Math.round(r()*6)):104, lane=pass?(rcv===2?0.15:0.85)+(r()-0.5)*0.1:0.4+r()*0.2;
     const inks=hlKits(g.home,g.away).map(k=>k.fill);
-    return Object.assign(base(L,d),{kind:"td",pass,len,los,rcv,catchY,lane,who:surname(who),whoN:who,qbRun,tight,base:4800,reveal:0.86*FB_TD_F,f:0.86*FB_TD_F});   // round 114: the play as long as before, then the celebration
+    /* round 151: the touchdown is its own clip, NOT one of the drive's plays, so round 114's missed tackle could
+       never fire on it: the pitch's broken tackles and the feed's scoring line were about different plays. The
+       scoring play gets one too, by the same rule and the same slot table. Drawn LAST, after every existing draw
+       off `r`, so the clip's own values (pass, rcv, tight, catchY, lane) keep the sequence they had. */
+    const mk=fbMissSlot(pass?"pass":"run",Math.round(los),los,len);
+    return Object.assign(base(L,d),{kind:"td",pass,len,los,rcv,catchY,lane,who:surname(who),whoN:who,qbRun,tight,mk,base:4800,reveal:0.86*FB_TD_F,f:0.86*FB_TD_F});   // round 114: the play as long as before, then the celebration
   }
   const P=(W,H,c,yd,y)=>{ const f=Y(yd), X=c.home?1-f:f, YY=c.home?1-y:y; return [W*PADX+X*W*(1-2*PADX), H*PADY+YY*H*(1-2*PADY)] };
   function pitch(x,W,H){
@@ -368,8 +392,12 @@ const HL_SPORT=(function(){
   // touchdown pass and 6 the touchdown run as the run of play names them, 7 a pick)
   function record(B,P,out){ const K={run:0,pass:1,inc:2,sack:3,scr:4};
     if(ENGINE_V>=44){ const qi=B.ori&&B.ori[0]!=null?B.ori[0]:-1, R=(SEA.roster&&SEA.roster[B.tm])||[], at=n=>R.findIndex(p=>p&&p.n===n);   /* round 136: the passer too, and the scorer by name: one ledger */
-      const rec=P.plays.filter(p=>p.t!=="pen").map(p=>{ const e=[K[p.t],p.alt?B.rb2:(B.ori&&B.ori[p.rc]!=null?B.ori[p.rc]:-1),p.g,qi]; p._r=e; return e });
-      out.forEach(c=>{ if(c.kind==="td")rec.push([c.pass?5:6,at(c.whoN),c.len,qi]); else if(c.kind==="int")rec.push([7,-1,0,qi]); else if(c.kind==="fum"||c.kind==="downs")rec.push([0,B.ori?B.ori[1]:-1,c.len||0,qi]) });
+      /* round 151: a fifth element, the roster place of the man who missed the tackle on this play, in the
+         DEFENDING club's roster (B.dri is the opponent's), or -1. Appended, so every older reader of pn, which
+         indexes 0..3, is untouched. */
+      const mri=p=>{ const k=p&&p._mk; if(!(k>=0))return -1; const q=B.dri&&B.dri[k]; return q==null?-1:q };
+      const rec=P.plays.filter(p=>p.t!=="pen").map(p=>{ const e=[K[p.t],p.alt?B.rb2:(B.ori&&B.ori[p.rc]!=null?B.ori[p.rc]:-1),p.g,qi,mri(p)]; p._r=e; return e });
+      out.forEach(c=>{ if(c.kind==="td")rec.push([c.pass?5:6,at(c.whoN),c.len,qi,mri({_mk:c.mk})]); else if(c.kind==="int")rec.push([7,-1,0,qi]); else if(c.kind==="fum"||c.kind==="downs")rec.push([0,B.ori?B.ori[1]:-1,c.len||0,qi]) });
       return rec }
     const rec=P.plays.filter(p=>p.t!=="pen").map(p=>[K[p.t],p.alt?B.rb2:(B.ori&&B.ori[p.rc]!=null?B.ori[p.rc]:-1),p.g]);
     out.forEach(c=>{ if(c.kind==="td")rec.push([c.pass?5:6,-1,c.len]); else if(c.kind==="int")rec.push([7,-1,0]); else if(c.kind==="fum"||c.kind==="downs")rec.push([0,B.ori?B.ori[1]:-1,c.len||0]) });
@@ -398,6 +426,10 @@ const HL_SPORT=(function(){
     if(LS&&LS.plays){ LS.B=B; P=afterLead(L,d,next,LS) } else P=playsFor(L,d,next,B);
     if(!P)return null;
     const nx=(next||[]).find(c=>c.kind==="downs"); if(nx&&P.left!=null&&P.left!==nx.togo){ nx.togo=P.left; nx.len=Math.min(nx.len,P.left-1) }   // (the engine's own fourth and N is what it left, unless the data can't get there)
+    /* round 151: stamp the missed tackle on the play itself, with the index over P.plays UNFILTERED, which is the
+       index the frame uses (`i` into c.plays); the record below is built after a filter, so its index is a
+       different one and the rule must never be re-derived from it. */
+    P.plays.forEach((p,k)=>{ p._mk=fbMissSlot(p.t,k,p.from,p.g) });
     const c=Object.assign(B,{kind:"drive",plays:P.plays,start:P.start,end:P.end,left:P.left,forced:P.forced,conv:P.conv,base:Math.min(16500,Math.max(1,P.plays.length)*1100),reveal:0.999});
     fbTimes(c);
     c.rec=record(B,P,next||[]); return c }
@@ -497,7 +529,7 @@ const HL_SPORT=(function(){
        closes on the carrier, the carrier cuts away from him and he goes down where he missed (marked MISSED). Drawing
        only: the gain is the engine's. */
     let missK=-1;
-    if(u>=snap&&(pl.t==="run"||pl.t==="pass")&&gain>=15&&((i*13+Math.round(los))%3)!==0){ const bk=pl.t==="run"?4:6, mT=pl.t==="run"?0.45:0.76, kk=pl.t==="run"?1.5:1.3,
+    if(u>=snap&&pl._mk>=0){ const bk=pl._mk, mT=pl.t==="run"?0.45:0.76, kk=pl.t==="run"?1.5:1.3,
         mp=[hlLerp(los+st[0],tgt,hlEase(mT)),hlLerp(st[1],lane,Math.min(1,hlEase(mT)*kk))], side=mp[1]<0.5?1:-1;
       if(s<mT){ const w=hlEase(Math.max(0,Math.min(1,(s-(pl.t==="run"?0.08:0.55))/(mT-(pl.t==="run"?0.08:0.55))))); def[bk]=[hlLerp(def[bk][0],mp[0]+0.5,w),hlLerp(def[bk][1],mp[1]-side*0.012,w)] }
       else { const w=hlEase(Math.min(1,(s-mT)/0.1)); def[bk]=[hlLerp(mp[0]+0.5,mp[0]-0.5,w),mp[1]-side*0.02]; if(s<mT+0.3)missK=bk }

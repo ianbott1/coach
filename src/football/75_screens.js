@@ -40,52 +40,24 @@ function fbClock(q,idx,total){ if(q>=5)return ""; const left=3600*(total-idx)/to
 function fbScriptSeed(g){ return ENGINE_V>=7?strHash([g.home,g.away,(typeof SEA!=="undefined"&&SEA&&SEA.year)||0].join("|")):watchSeed(g) }
 /* the man who played slot i on drive d (d.by names him: an injured starter's backup), for the leans */
 function pOf(R,d,i,def){ if(!R)return null; const n=d.by&&d.by[(def?"d":"")+i]; return n?(R.find(p=>p&&p.n===n)||R[i]):R[i] }
-/* round 151 (Ian, 13 Dec: "There is 'Missed' for missed tackle" and "it should ideally say Missed tackle!").
-   Football had no missed tackle anywhere. The only "Missed" in any of the seven built pages is the season objective
-   chip (96_goals.js, now "Target missed"), and MISS in football is a missed FIELD GOAL, drawn as "NO GOOD". Meanwhile
-   the attributes for breaking a tackle already existed and nothing in the run of play used them: Juke move, Spin move,
-   Stiff arm, Elusiveness, Balance, whose own words are "makes men miss in space" and "spins out of tackles". So a run
-   to the end zone can now break one, and the man who missed it is NAMED.
-   On its OWN rng stream (fb-mt), seeded from the game, the year and the drive, so not one existing draw moves and
-   every line before it stays byte for byte what it was. Narration only, no result and no stat change, so it is
-   ungated and an old career sees it on runs it already had. */
-function fbMissedTackle(g,d,di,carrier,dn){
+/* round 151, second pass (Ian: the pitch, the feed and the box score should name the same man on the same play).
+   The first pass had this line draw its own defender from its own stream, while the pitch drew a different one
+   from round 114's fixed slot and the box counted a third from a seeded rate: three men, and two of them were
+   not even about the same play, because a touchdown is its own clip and round 114's rule only ever fired on a
+   drive's ordinary plays. Now there is ONE fact. The play carries the man who missed the tackle on it, stamped
+   where the plays are built (d.pn's fifth element, a roster place in the DEFENDING club), and this reads it.
+   So the feed names the man the pitch drew and the box credits, or says nothing: on a drive nobody watched there
+   are no plays, and a name invented here would contradict the box score beside it. */
+function fbMissedTackle(d,def){
   try{
-    /* Round 151. The first version of this appended its clause to the drive's TEXT, and that moved results: one
-       receiver went 1,245 to 1,255 yards. The path is now NAMED, by fb-ledger failing on `scorer ""`:
-       72_highlights.js:169 builds the touchdown CLIP by parsing the drive text with anchored regexes,
-       /^(.*?) (\d+)-yd TD run$/ and the pass one. A clause after "TD run" breaks the match, so `who` stays "" AND
-       `len` keeps its random fallback (Math.round(1+r()*30)) instead of the touchdown's real yards, which is the
-       ten yards. fb-ledger on the published build: 0 name failures; on mine: 6, every one `scorer ""`.
-       So the drive text is a PARSED FIELD, not prose, and nothing may be appended to it. The missed tackle now
-       rides in its own field (`miss`) on the script row and the play feed draws it after the text. The text is
-       byte for byte what it was, so the parse is whole and the gate is gone: this is display only again, and this
-       time that claim is backed by a golden. */
-    if(typeof RNG!=="function"||typeof strHash!=="function")return "";
-    const yr=(typeof SEA!=="undefined"&&SEA&&SEA.year)||0;
-    const r=new RNG(strHash("fb-mt|"+g.home+"|"+g.away+"|"+yr+"|"+di));
-    /* His own elusiveness sets how often, inside a band: a back who breaks them does it about twice as often as one
-       who does not. Read from p.at ONLY where it is already there and current. fbLean would call attrOf, and attrOf
-       GENERATES and caches a man's attributes into the player object (93_attrs.js:100, `attrGen` when p.at is absent
-       or p.ar!==p.r), so asking from narration mutates the universe: measured, cfb's fast golden moved `universe` and
-       `history` with one receiver's season line going 1,245 yds -> 1,255. Narration must never ask a question that
-       writes. Where the attributes are not there, his rating stands in. */
-    let lean=1;
-    try{
-      const A=(carrier&&Array.isArray(carrier.at)&&carrier.ar===carrier.r)?carrier.at:null;
-      if(A&&typeof attrKeys==="function"&&typeof attrGrp==="function"){
-        const K=attrKeys(attrGrp(carrier))||[], W=["elu","jkm","spn","stf","bal"];
-        const v=W.map(k=>{ const j=K.indexOf(k); return j>=0?A[j]:null }).filter(x=>x!=null);
-        if(v.length)lean=Math.max(0.6,Math.min(1.7,Math.exp((v.reduce((t,x)=>t+x,0)/v.length-carrier.r)/14)));
-      } else if(carrier&&carrier.r>0) lean=Math.max(0.7,Math.min(1.5,1+(carrier.r-60)/90));
-    }catch(e){ lean=1 }
-    if(!(r.r()<Math.max(0.22,Math.min(0.58,0.38*lean))))return "";   /* measured: the first band gave 11% of scoring runs, which reads as never */
-    /* who missed him: the men in front of the runner, the linebacker most often */
-    const I=[7,8,9], W=[0.5,0.28,0.22]; let u=r.r(), j=I[0];
-    for(let x=0;x<I.length;x++){ if(u<W[x]){ j=I[x]; break } u-=W[x] }
-    const who=typeof dn==="function"?dn(j):null;
-    if(!who||who==="the defense")return "";
-    return ", "+who+" missed the tackle";
+    if(typeof ENGINE_V==="undefined"||ENGINE_V<51)return "";
+    if(!d||!Array.isArray(d.pn)||!Array.isArray(def))return "";
+    for(let k=d.pn.length-1;k>=0;k--){ const q=d.pn[k], t=q&&q[0];
+      if(t===5||t===6){ const ri=q[4];
+        if(ri==null||ri<0)return "";
+        const m=def[ri]; if(!m||!m.n)return "";
+        return ", "+String(m.n).split(" ").slice(-1)[0]+" missed the tackle" } }
+    return "";
   }catch(e){ return "" } }
 function driveScript(g,drives,rosters){
   const rng=new RNG(fbScriptSeed(g));
@@ -130,8 +102,8 @@ function driveScript(g,drives,rosters){
         else { const I=[2,3,BK(2),BK(3)], W=(v26?[0.31,0.24,0.24,0.21]:[0.42,0.26,0.18,0.14]).map((w,j)=>w*fbLean(pl(I[j]),fbK(["hnd","spd"],["sep","rte","hnd"]))*(v26&&I[j]>=POS.length&&d.by&&!d.by[I[j]]?0:1)), T=W.reduce((a,b)=>a+b,0); let x=u*T, j=0; while(j<3&&x>=W[j]){ x-=W[j]; j++ } ri=I[j] }
         who={k:"pass",i:ri,y:y}; text=`${nm(0)} ${y}-yd TD pass to ${nm(ri)}` }   // round 74: the backups catch some (a tight end, the slot): one receiver caught 30 in a season
       else if(rng.r()<0.8){ const ri=v26&&d.by&&d.by[BK(1)]&&(((d.n||0)*0.7548776662+(di%7)*0.5698402910)%1)<0.3?BK(1):1;   // engine 26: the second back gets some (no draw)
-        who={k:"run",i:ri,y:y}; text=`${nm(ri)} ${y}-yd TD run`; miss=fbMissedTackle(g,d,di,pl(ri),dn) }
-      else { const yq=Math.round(rng.range(1,12)), yy=v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yq,100-d.start)):yq; who=v26?{k:"run",i:0,y:yy}:{k:"run",i:0}; text=`${nm(0)} ${yy}-yd TD run`; miss=fbMissedTackle(g,d,di,pl(0),dn) }
+        who={k:"run",i:ri,y:y}; text=`${nm(ri)} ${y}-yd TD run`; miss=fbMissedTackle(d,def) }
+      else { const yq=Math.round(rng.range(1,12)), yy=v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yq,100-d.start)):yq; who=v26?{k:"run",i:0,y:yy}:{k:"run",i:0}; text=`${nm(0)} ${yy}-yd TD run`; miss=fbMissedTackle(d,def) }
     } else if(d.kind==="FG"){ const r=Math.round(rng.range(19,52)); text=`${kickerName(d.home?g.home:g.away)} ${d.stall?fgDistance(d.stall):r}-yd field goal`; }   // the kick's own length (it was made up: 72 on one screen, 63 on another)
     else if(d.kind==="INT"){ let di=typeof ENGINE_V!=="undefined"&&ENGINE_V<4?8:FB_PICKER[(d.n||0)%FB_PICKER.length];
       if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=14){ const I=v26?[8,9,18,19,7]:[8,9,18,19], W=(v26?[2.2,2.0,1.4,0.9,1.1]:[2,3,2,1]).map((w,j)=>w*fbLean(pOf(def,d,I[j],true),fbK("cov",["bsk","cov","zcv"]))*(v26&&I[j]>=POS.length&&d.by&&!d.by["d"+I[j]]?0:1)), T=W.reduce((a,b)=>a+b,0); let x=(((d.n||0)*0.6180339887)%1)*T, j=0; while(j<I.length-1&&x>=W[j]){ x-=W[j]; j++ } di=I[j] }   // round 91: Coverage, by the drive's number (no draw)
