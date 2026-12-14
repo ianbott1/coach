@@ -86,11 +86,20 @@ break the credit: they moved the play mix, and a hole that 129 draws had missed 
 What is measured:
 - Neither man was hurt in that game (`SEA.talent.active('Detroit')` held places 6 and 5).
 - Detroit carry no two men of one name, so the test's name-keyed snapshot is not the cause here.
-- `ln()` returns a line from `c.act`, and for a man who is not in it, builds one in an extra map `X`.
-  `10_players.js:265` concatenates `Object.values(X)` into the BOX, but the season column (`st2`) is accumulated by
-  `80_season.js`'s own `POS.forEach` loop, which walks the starters and their backups when hurt. So a credit to a man
-  outside that loop reaches the box score and never reaches his season total. That explains Carrasco at place 16.
-- It does NOT explain Nygaard at place 8, which is inside POS. That is open.
+- A HYPOTHESIS, from reading and not from a measurement, so it is written as one: `ln()` returns a line from
+  `c.act` and for a man who is not in it builds one in an extra map `X`; `10_players.js:265` concatenates
+  `Object.values(X)` into the BOX, while the season column (`st2`) is accumulated by `80_season.js`'s own
+  `POS.forEach` loop, which walks the starters and their backups when hurt. If that is the carrier, a credit to a man
+  outside that loop reaches the box and never reaches his season total.
+- Two things cut against it and neither is settled: Nygaard sits at place 8, INSIDE POS, and one probe showed place
+  27, also past POS, credited twice in the same game. That probe is the double-advance one disowned below, so it is
+  not evidence either way, which is the point: nothing here has been measured, and the next session should measure
+  before touching the credit.
+- The untested lead worth taking first: the test recomputes the record with `recAll`, while the season credits from
+  the STORED `d.pn` written onto the season's copy at the whistle. Since this round the play script also reads
+  `tacOf(SEA, club)`, which reads the roster as it is at call time. Print `tacOf` for both clubs and `recAll` per
+  drive at kickoff, on the final tick, and after the whistle: if they differ, the credit is sound and the RECOMPUTE
+  is the defect, which would mean the test is wrong and not the game.
 
 Two of my own probes gave false findings on the way, both recorded here so the next session does not repeat them:
 - reading `live.drives` for the stamp. The stamp is written onto the SEASON's copy at the whistle

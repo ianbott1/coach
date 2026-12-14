@@ -6724,8 +6724,12 @@ on both walks, the same two either way, so no record was stale going in.
 they moved the play mix and a hole that 129 draws had missed came up twice in 123). Measured:
 `10_players.js:265` concatenates the extra-line map into the BOX while the season column is
 accumulated by `80_season`'s own `POS` loop, so a credit to a man outside that loop reaches the
-box and never reaches his season total, which explains the backup at place 16 and does NOT
-explain the starter at place 8. Two of my own probes gave false findings on the way, both
+box and never reaches his season total. That is a HYPOTHESIS from reading and not a measurement,
+and two things cut against it: the man who lost a credit at place 8 is INSIDE the POS loop, and
+one probe showed place 27, also past POS, credited twice in the same game (that probe is the
+disowned one, so it is not evidence either way, which is the point). The lead worth taking first
+is that the test RECOMPUTES the record with `recAll` while the season credits from the stored
+stamp, so the defect may be in the test rather than in the game. Two of my own probes gave false findings on the way, both
 written up in `docs/RESUME.md`: reading `live.drives` for a stamp that is written onto the
 season's copy at the whistle, and adding an extra advance per game, which moves the season two
 steps an iteration and diverges the schedule from the test's.
