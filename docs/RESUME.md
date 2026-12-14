@@ -188,6 +188,51 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
+Nothing. Round 151 is released: merged to main as a fast-forward (fbfccb3b), pushed, and all seven pages verified
+live and byte-identical at ianbott1.github.io/coach. Work continues on branch `round152`.
+
+## Next action: round 152, the headline build
+**Breaks are decision points** (Tier 1 item 3, Ian's own words: "At breaks in the game, like end of quarter, half
+time, between periods, you should be able to make decisions"). It is the right next build because it turns the
+tactics system round 151 just shipped into something used DURING a match rather than only before one: at the break
+you see what the half actually did to your men, you change an axis or your shape, and you watch it take effect.
+Gate it on engine 52.
+
+Everything else in Tier 1 (attribute movement, flags, all-star games and real awards, weather, players clickable
+everywhere, a card and offside indicator, why a game is game of the week, local character) is smaller and folds in
+around it.
+
+docs/TESTERS-round151.md is drafted for Ian to send. Sending it is his.
+
+## Where things are, 12 December 2026, 18:46
+
+**Rounds 149 and 150 are LIVE.** Ian merged both and pushed; `origin/main` is at `899f7719`,
+which is round 150's release commit. Nothing below is waiting on either of them. The older
+sections of this file describe those rounds and are history now, kept for their measurements.
+
+**No overnight plan or clock is in force.** A heartbeat may refer to one at the top of this
+file; there isn't one tonight. Work is proceeding piece by piece on round 151, and the
+standing rules still hold: Ian merges, pushes, publishes and releases.
+
+## Round 151 is in progress, branch `round151`, engine 51
+
+Branched off main (`899f7719`) after the advisor caught this checkout sitting ON main, which
+is the round 142 trap. Check the branch before every first commit.
+
+**Build 1, committed `3e4c2621`: draft night's room reacts to the picks.**
+`dnRoomLines` in `src/core/91_draftnight.js` interleaves up to two lines with the pick
+ticker, from facts that already existed (your board in your order, your scouts' reads, the
+picks): a man off your board taken, a run when three of the last five share a position, and
+failing both, who just went. Measured in pro football and hockey.
+
+**UNGATED, Ian's decision, 12 December 2026.** `dnRoomV51()` returns true on every engine.
+Gating would have cost testers a whole draft, since the engine is adopted when the summer
+commits and the draft runs before that. Verified by measurement: an `ENGINE_NOW=50` career
+draws the room in both sports. The cost is that the old-career proof will show `screens`
+moving wherever a draft is drawn; that is expected and must be measured and named, not
+waved through. Round 149 set the precedent with the h2h line.
+
+### Running
 Nothing. Round 151 is finished and measured.
 
 ## Next action: Ian merges
