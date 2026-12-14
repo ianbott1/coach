@@ -347,7 +347,13 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   // a side's system: the better side forechecks, the weaker traps
   const pickSys=(side)=>{
     const m=st.mode[side];
-    if(humans[side]){ if(m==="safe")return "forecheck"; if(m==="aggressive")return "trap"; return "cycle" }
+    /* round 151: your own standing system, if you have set one. Before this a human side's system came from its
+       PLAN alone (safe meant forecheck, aggressive meant trap, anything else cycle), so choosing to trap meant
+       choosing to play for a coin flip and the two could not be set apart. With none set, the old mapping stands. */
+    if(humans[side]){
+      const own=(typeof hkTacSys==="function"&&ctx&&ctx.tm)?hkTacSys(side==="home"?ctx.tm[0]:ctx.tm[1]):null;
+      if(own)return own;
+      if(m==="safe")return "forecheck"; if(m==="aggressive")return "trap"; return "cycle" }
     const e=side==="home"?gap:-gap, w=(e>60?[3,1,2]:e<-60?[1,3,2]:[2,2,2]).map((x,i)=>SYSTEM_KEYS[i]===fav[side]?x*HK.favW:x);
     let x=rng.r()*w.reduce((a,b)=>a+b), i=0; while(x>w[i]){x-=w[i];i++} return SYSTEM_KEYS[i];
   };
@@ -655,7 +661,8 @@ function gkCtx(t,step){
 const HK_BK_ELO=4.45;
 function sportTonightEdge(t){ if(!planAmpV()||!HK_GSTART||typeof SEA==="undefined"||!SEA)return 0; const G=gkCtx(t,SEA.step); if(!G||!G.b2b)return 0;
   return -HK_BK_ELO*(G.gap!==undefined?Math.max(0,G.gap):HK.backup/HK.backupPer) }
-function gameCtx(h,a,year,step){ return {fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, gk:HK_GSTART?{home:gkCtx(h,step),away:gkCtx(a,step)}:undefined, seed:strHash(h+"|"+a+"|"+year+"|"+step),
+function gameCtx(h,a,year,step){ return {tm:[h,a,year,step],   /* round 151: which club is which, for the tactical system */
+  fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, gk:HK_GSTART?{home:gkCtx(h,step),away:gkCtx(a,step)}:undefined, seed:strHash(h+"|"+a+"|"+year+"|"+step),
   sh:hkV12()?{home:hkShapeT(h),away:hkShapeT(a)}:undefined, ln:hkGdV()?{home:hkLnT(h),away:hkLnT(a)}:undefined} }
 /* engine 26: what tonight's lines work with: the top line's and pair's gap over the men behind them (rating points by
    position weight; a hurt man's place taken as his minutes are: the backup up, a walk-on behind him, POS drop down), and

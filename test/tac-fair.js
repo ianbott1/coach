@@ -23,6 +23,8 @@ const gaps=G.LEAGUE.id==='nfl'?[-120,0,120]:[-300,0,300];
 const MY='__me__', OPP='__them__';
 /* ctx.tm is how the engine learns which club is which, and playGame forwards opts.ctx. Without it every option
    came out at exactly 10.9 / 52.2 / 89.3 and the test said MATCH on nothing. */
+/* decide/userIsHome mark the home side as the player's. Hockey reads a human side's system in pickSys and nowhere
+   else, so without this its four systems all came out at 26.6 / 51.0 / 74.9: another MATCH on nothing. */
 /* the smallest season the axes need: who you are and what you have chosen. No roster, so FIT is zero for every
    option and the only thing being measured is the axis itself, which is the point: a fair axis is fair before fit. */
 const seaFor=(k,o)=>({userTeam:MY, tac:(k?{[k]:o}:{}), roster:null, talent:null, year:2026, step:1});
@@ -35,7 +37,7 @@ Object.keys(TT).forEach(k=>{
     gaps.forEach((gap,i)=>{
       G.setSEA(seaFor(k,o));
       const rng=new G.RNG(4242+i); let w=0; const m=gap===0?2*n:n;
-      for(let q=0;q<m;q++){ const r=G.playGame(rng,1700+gap,1700,'balanced','balanced',{ctx:{tm:[MY,OPP,2026,1]}}); if(r.h>r.a)w++ }
+      for(let q=0;q<m;q++){ const r=G.playGame(rng,1700+gap,1700,'balanced','balanced',{ctx:{tm:[MY,OPP,2026,1]},decide:()=>null,userIsHome:true}); if(r.h>r.a)w++ }
       line.push(100*w/m); checks++;
     });
     rows.push(line);

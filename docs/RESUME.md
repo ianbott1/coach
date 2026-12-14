@@ -39,6 +39,26 @@ control for a sport whose engine does not yet read it.**
 **No freeze.** A heartbeat may name a 06:15 fallback; Ian struck it on 13 December and it must not come back. Only
 merging, pushing to main, publishing and the tester message wait, and they wait for Ian.
 
+### Where the build is, 13 December 22:50. Running: nothing. Ahead of the plan.
+
+Done tonight, each measured and committed on `round151`:
+- The standing order, all seven, applied where a plan is chosen.
+- The team page draws the whole side (22 men in football, where Ian counted ten); a man's face opens his page.
+- The core tactics contract: `S.tac` in COACH_FIELDS, recorded per step beside `deploy`, replayed, and `tacEdge`
+  at both `80_season.js` sim sites.
+- **Football's three axes** (attack, the ball, pressure), wired to the pass rate, the receiving share and the sack
+  rate. Pass rate 49 / 57 / 65 per cent; sacks 8 / 13 / 16; record identical in all nine runs.
+- **Basketball's three axes** (pace, shot selection, defence), wired to possessions, the three-point share, the
+  turnover rate, the rim and the line. 106.9 / 119.5 / 124.9 points a game; 33 / 47 / 56 per cent of shots from
+  three. Calibrated over four rounds to a real choice: `test/tac-fair.js` MATCHes at 5,000 games a column.
+- Engine 50 proved untouched, field by field against the published build: only `screens` differs.
+
+Next action, none of it waiting on Ian:
+1. Hockey's axes, on top of the ice time it already has (forecheck, line matching), then soccer's and baseball's.
+2. Tap a man on and off for substitutes (`data-promo`, `swapDepth`, `coachMoves` already record and replay).
+3. The fb-miss credit defect below.
+4. Seven full goldens, then ONE fast tier, then notes.
+
 ### KNOWN DEFECT, open: fb-miss 121 of 123 after the axes
 
 `test/fb-miss.js pro` MATCHed at 129 of 129 on the build before the tactical axes (b28b0a8c^, built into

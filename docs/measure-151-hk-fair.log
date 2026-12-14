@@ -1,0 +1,9 @@
+  engine under test: 51
+hockey-coach-pro.html — your win % by axis option; columns = your rating minus theirs (2000 games each)
+                         -300       0     300
+  sys forecheck         23.1    49.5    72.7 
+  sys bal               25.6    50.5    75.0 
+  sys cycle             25.6    50.5    75.0 
+  sys trap              25.9    50.0    73.5 
+  options checked: 4, columns 12
+MATCH
