@@ -1,5 +1,5 @@
 {
- "fp": "44affdcbbc4fdf11",
+ "fp": "a95de27006e2d60f",
  "log": [
   {
    "fp": "7796a9d9893f209f",
@@ -390,21 +390,26 @@
    "fp": "44affdcbbc4fdf11",
    "from": "a2750114fdc0d212",
    "note": "Round 151 batch 2 (13 December): football names the man who missed a tackle on a run to the\nend zone, gated on engine 51 (its text moves results: measured, one receiver 1,245 to 1,255\nyards, and the path from text to credit is not yet named, so it is gated); soccer's shots, on\ntarget, corners, fouls and offsides move from the strip above into the team stats panel below,\nshown once (Ian's decision, repeated from round 136); the season objective chip says \"Target\nmissed\" instead of a bare \"Missed\", in all seven; basketball's stat abbreviations are spelled\nout (3P made, FG att and the rest) because the live panel draws one beside a single number;\nhockey's live panel gains assists, in the team block and per player, ordered by points, with an\nassister who did not shoot now appearing at all; baseball's card can no longer read \"0 for 1\"\nand \"no at-bats this season\" at once. Old careers: college football at ENGINE_NOW=50 is\ne7a062b9f7e5d594 with only the chip's wording reverted, which is last night's engine-50 proof\nexactly, so a career on 50 sees nothing from this batch but those three words."
+  },
+  {
+   "fp": "a95de27006e2d60f",
+   "from": "44affdcbbc4fdf11",
+   "note": "Round 151, engine 51: the tactical axes. A computer manager now picks a shape for its club (football: attack, the ball, pressure; basketball: pace, shot selection, defence; baseball: the plate and the bases), which moves the play mix and the stat lines of every simmed game at 51. Each sport's axes were measured for effect and calibrated to be a choice and not a buff, at even strength, by test/tac-fair.js. Engine 50 is untouched, proved field by field against the published build: only screens differs, every result field identical."
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "f5c443abb0a7c118",
-    "post": "2f12ca9aefddee33",
-    "champion": "NY Mets",
-    "rec": "6d45379791046774",
-    "poll": "e8b13d9c04768df5",
-    "heis": "6c27f298531415b4",
-    "history": "939ea98248785ad7",
-    "universe": "5d0681dfc53a9181",
-    "screens": "a67aa67735b7d270"
+    "games": "4a996774a0a4c8c4",
+    "post": "1b6ac8b2f0fea9a2",
+    "champion": "Detroit",
+    "rec": "3bf54f16738f3991",
+    "poll": "d958e9f3b3bff10d",
+    "heis": "4a38d399ed251a34",
+    "history": "1a8ce2aea87896d7",
+    "universe": "71ec8da5e0e93355",
+    "screens": "a67c8486e54a7fc3"
    }
   ]
  }

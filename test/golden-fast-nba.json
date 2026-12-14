@@ -1,5 +1,5 @@
 {
- "fp": "a6074549e6880515",
+ "fp": "32ce05e794e233b0",
  "log": [
   {
    "fp": "4b280136fbac3641",
@@ -365,21 +365,26 @@
    "fp": "a6074549e6880515",
    "from": "c5636ee0a6b02d01",
    "note": "Round 151 batch 2 (13 December): football names the man who missed a tackle on a run to the\nend zone, gated on engine 51 (its text moves results: measured, one receiver 1,245 to 1,255\nyards, and the path from text to credit is not yet named, so it is gated); soccer's shots, on\ntarget, corners, fouls and offsides move from the strip above into the team stats panel below,\nshown once (Ian's decision, repeated from round 136); the season objective chip says \"Target\nmissed\" instead of a bare \"Missed\", in all seven; basketball's stat abbreviations are spelled\nout (3P made, FG att and the rest) because the live panel draws one beside a single number;\nhockey's live panel gains assists, in the team block and per player, ordered by points, with an\nassister who did not shoot now appearing at all; baseball's card can no longer read \"0 for 1\"\nand \"no at-bats this season\" at once. Old careers: college football at ENGINE_NOW=50 is\ne7a062b9f7e5d594 with only the chip's wording reverted, which is last night's engine-50 proof\nexactly, so a career on 50 sees nothing from this batch but those three words."
+  },
+  {
+   "fp": "32ce05e794e233b0",
+   "from": "a6074549e6880515",
+   "note": "Round 151, engine 51: the tactical axes. A computer manager now picks a shape for its club (football: attack, the ball, pressure; basketball: pace, shot selection, defence; baseball: the plate and the bases), which moves the play mix and the stat lines of every simmed game at 51. Each sport's axes were measured for effect and calibrated to be a choice and not a buff, at even strength, by test/tac-fair.js. Engine 50 is untouched, proved field by field against the published build: only screens differs, every result field identical."
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "5357b22b6702a79f",
-    "post": "49993fa0568c2454",
+    "games": "ac07f60877842897",
+    "post": "04ec4975e64573e3",
     "champion": "Philadelphia",
-    "rec": "c45932947744eea7",
-    "poll": "b29d73a01235ee21",
-    "heis": "518d1b18f940a574",
-    "history": "60e1b716d1343705",
-    "universe": "055807ad9fc0afe3",
-    "screens": "97734b4616b9ea1c"
+    "rec": "8b01072c8230b853",
+    "poll": "3808a8417434f1d0",
+    "heis": "9ac33cf63623ba6b",
+    "history": "3f88246c1a68015f",
+    "universe": "0d01ada36c14650b",
+    "screens": "ee4e1168dd690216"
    }
   ]
  }

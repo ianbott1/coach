@@ -1,5 +1,5 @@
 {
- "fp": "470bb1d9ab049915",
+ "fp": "7356da15341f7d07",
  "log": [
   {
    "fp": "50b6ced4602cd001",
@@ -355,21 +355,26 @@
    "fp": "470bb1d9ab049915",
    "from": "54c1fade3eaae5f0",
    "note": "Round 151 batch 2 (13 December): football names the man who missed a tackle on a run to the\nend zone, gated on engine 51 (its text moves results: measured, one receiver 1,245 to 1,255\nyards, and the path from text to credit is not yet named, so it is gated); soccer's shots, on\ntarget, corners, fouls and offsides move from the strip above into the team stats panel below,\nshown once (Ian's decision, repeated from round 136); the season objective chip says \"Target\nmissed\" instead of a bare \"Missed\", in all seven; basketball's stat abbreviations are spelled\nout (3P made, FG att and the rest) because the live panel draws one beside a single number;\nhockey's live panel gains assists, in the team block and per player, ordered by points, with an\nassister who did not shoot now appearing at all; baseball's card can no longer read \"0 for 1\"\nand \"no at-bats this season\" at once. Old careers: college football at ENGINE_NOW=50 is\ne7a062b9f7e5d594 with only the chip's wording reverted, which is last night's engine-50 proof\nexactly, so a career on 50 sees nothing from this batch but those three words."
+  },
+  {
+   "fp": "7356da15341f7d07",
+   "from": "470bb1d9ab049915",
+   "note": "Round 151, engine 51: the tactical axes. A computer manager now picks a shape for its club (football: attack, the ball, pressure; basketball: pace, shot selection, defence; baseball: the plate and the bases), which moves the play mix and the stat lines of every simmed game at 51. Each sport's axes were measured for effect and calibrated to be a choice and not a buff, at even strength, by test/tac-fair.js. Engine 50 is untouched, proved field by field against the published build: only screens differs, every result field identical."
   }
  ],
  "result": {
   "Duke#1": [
    {
     "year": 2026,
-    "games": "65a991bf728c6225",
-    "post": "9add907f66cec7b3",
-    "champion": "Texas Tech",
-    "rec": "ed2d640404eaa7d8",
-    "poll": "f4079b3d7926b4ea",
-    "heis": "f893f22fc4107a7a",
-    "history": "71c362e832211997",
-    "universe": "6cc2fce234c4d594",
-    "screens": "1a81b0a83aa9ce5a"
+    "games": "beaf8c5baf7230aa",
+    "post": "cc61433df4c7ac5f",
+    "champion": "Missouri",
+    "rec": "c70fc80372ad7cbe",
+    "poll": "23958fccc2d584c8",
+    "heis": "bef11d0c0682c88e",
+    "history": "c64276fad8a38be5",
+    "universe": "bcc9f272611eca1c",
+    "screens": "fd262bd5be8bb476"
    }
   ]
  }

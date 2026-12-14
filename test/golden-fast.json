@@ -1,5 +1,5 @@
 {
- "fp": "d31460e653375c79",
+ "fp": "d8a1525a5e841b57",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -420,21 +420,26 @@
    "fp": "d31460e653375c79",
    "from": "d31460e653375c79",
    "note": "Round 151, 13 December: defensive players in football's in-game stats. The panel was offence-only; it now names\nthe man who missed the tackle and the man who made the sack or took the ball away, both from the record the box\nscore reads, and the record carries the sacker as a sixth element at 51. Measured live: pro 11 defensive lines of\n25, college 13 of 27, and the panel's markup carries sacks and missed tackles in both."
+  },
+  {
+   "fp": "d8a1525a5e841b57",
+   "from": "d31460e653375c79",
+   "note": "Round 151, engine 51: the tactical axes. A computer manager now picks a shape for its club (football: attack, the ball, pressure; basketball: pace, shot selection, defence; baseball: the plate and the bases), which moves the play mix and the stat lines of every simmed game at 51. Each sport's axes were measured for effect and calibrated to be a choice and not a buff, at even strength, by test/tac-fair.js. Engine 50 is untouched, proved field by field against the published build: only screens differs, every result field identical."
   }
  ],
  "result": {
   "Alabama#1": [
    {
     "year": 2026,
-    "games": "c0f509943bf33408",
-    "post": "36d53f22687aaa1d",
-    "champion": "Ohio State",
-    "rec": "a5ea692eea29de9a",
-    "poll": "230fb67eb133f3c4",
-    "heis": "730b5a62dc96c65a",
-    "history": "f07dd707a803106e",
-    "universe": "4df65a12f3b6971f",
-    "screens": "26bab8bd0c28f455"
+    "games": "be323c580383ac05",
+    "post": "2ae9b21475f8e65b",
+    "champion": "Miami",
+    "rec": "277aa236b81fcb43",
+    "poll": "c3456d09b70b814a",
+    "heis": "4dcb055d3fdd06bc",
+    "history": "4e1fb1409a328df4",
+    "universe": "140e1472dbfa6850",
+    "screens": "6bed8c292b3ca36e"
    }
   ]
  }
