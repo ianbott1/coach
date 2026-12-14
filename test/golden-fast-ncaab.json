@@ -1,5 +1,5 @@
 {
- "fp": "a018f654fd9eac44",
+ "fp": "2c6bfd96b6b1bcb0",
  "log": [
   {
    "fp": "50b6ced4602cd001",
@@ -375,21 +375,26 @@
    "fp": "a018f654fd9eac44",
    "from": "474f1599867ed6bb",
    "note": "Round 151, engine 51: a computer club's tactical axes come from the squad it starts the season with, picked once when the season is built and held off the save as styleTable's _styles is. A reload rebuilds the season from the same universe before replaying a coach move, so the table comes out the same, which is what makes a fit-based pick safe to replay. Reading the roster at call time was the break the round's gate caught: a trade changed the axis that a game played before it replayed under, and test/trades.js failed on exactly that. The injury set is empty on purpose, since a season is built before anyone is hurt. Measured: test/tac-cpu.js MATCH (the table is built in all five pages with axes, a reload moves none of it, and the fit decides rather than the even draw: football pro leaves only 4 of 32 clubs on the middle for targeting), tac-trade MATCH, tac-replay MATCH, trades MATCH in all five, bs-manager MATCH over three seed pairs, fb-miss pro MATCH. Hockey is untouched, since a computer side there keeps the engine's own rng-seeded picker."
+  },
+  {
+   "fp": "2c6bfd96b6b1bcb0",
+   "from": "a018f654fd9eac44",
+   "note": "Round 151, engine 51: a computer club's tactical axes come from the squad it starts the season with, picked once when the season is built and held off the save as styleTable's _styles is, so a reload rebuilds the same table and a fit-based pick is safe to replay. Reading the roster at call time was the break the round's gate caught, where a trade changed the axis a game played before it replayed under. Two defects of my own were found and fixed on top of that: the even draw used a signed shift, so a large hash went negative and fifteen of baseball's thirty clubs held an undefined axis that the reader took for the middle, and the three axes drew from three bits of one hash, which left baseball's run axis on the middle for 24 of 30 clubs where an even draw gives 15. Each axis now has its own hash. Measured: test/tac-cpu.js MATCH in all five pages with axes (no club holds an axis the table does not know, a reload moves none of it, and the fit decides rather than the draw: football pro leaves 5 of 32 clubs on the middle for targeting), tac-trade MATCH, tac-replay MATCH, trades MATCH in all five, bs-manager MATCH over three seed pairs, fb-miss pro MATCH."
   }
  ],
  "result": {
   "Duke#1": [
    {
     "year": 2026,
-    "games": "b2643be56e7908ce",
-    "post": "a2d985f489050340",
-    "champion": "Illinois",
-    "rec": "6b8fc18b7fee8b41",
-    "poll": "41cdc5d12d279967",
-    "heis": "926e444eb6ee0081",
-    "history": "eea0e6c74e4a301b",
-    "universe": "cc1c6bf965a8e341",
-    "screens": "edbc1cbc5a476620"
+    "games": "409e551bcb393ab5",
+    "post": "0df815f06ac8fe13",
+    "champion": "Colorado",
+    "rec": "51da03851019e7dc",
+    "poll": "e9fca754d44cd37e",
+    "heis": "8c9f120bba9b4187",
+    "history": "8c09d8d1620f2057",
+    "universe": "cd9526b1351ee95f",
+    "screens": "68e1427bbc175950"
    }
   ]
  }
