@@ -47,7 +47,13 @@ class Season{
     this.poll=new LEAGUE.Ranking(Object.assign({},u.perceived));
     SCHED_V=u.schedV||1;                    // see schedOrder
     ENGINE_V=u.engV||1;                     // round 71 (core 20_engine)
-    Object.defineProperty(this,"_styles",{value:typeof styleTable==="function"?styleTable(this):null,writable:true,enumerable:false});   // round 92: club styles from the opening rosters
+    Object.defineProperty(this,"_styles",{value:typeof styleTable==="function"?styleTable(this):null,writable:true,enumerable:false});
+    /* round 151: every computer club's tactical axes for this season, from the squad it starts with, held off the
+       save exactly as _styles is. Built HERE, before a single coach move is replayed, which is the whole point: a
+       reload rebuilds the season from the same universe, so the table comes out the same and a fit-based pick is
+       safe to replay. Reading the roster at call time was the break the round's gate caught, where a trade changed
+       the axis a game played before it replayed under. */
+    Object.defineProperty(this,"_tacCpu",{value:typeof sportTacCpu==="function"?sportTacCpu(this):null,writable:true,enumerable:false});   // round 92: club styles from the opening rosters
     this.sched=LEAGUE.buildSchedule(this.rng,u.perceived,u.year);
     // a season begun before the deterministic draw (schedV 1) can come out differently on each load:
     // the first load on this build keeps its schedule and the dice after it (rebuild saves the lock),

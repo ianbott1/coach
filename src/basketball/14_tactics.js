@@ -49,19 +49,45 @@ function tacOf(sea,team){
   const out={pace:"bal",shot:"bal",def:"bal"};
   if(!bbTacOn()||!sea||!team)return out;
   if(sea.userTeam===team){ const T=sea.tac||{}; Object.keys(out).forEach(k=>{ if(BB_TAC[k]&&BB_TAC[k].opts[T[k]])out[k]=T[k] }); return out }
-  /* A computer club's shape is fixed for the SEASON, from its name and the year alone, never from the roster and the
-     injury list as they stand when this is called. Round 151 measured why, in baseball first: it read the current
-     men, a trade changes them, and the axis feeds tacEdge, which feeds the edge that decides a simmed score. So a
-     game played BEFORE a trade replayed afterwards under a different axis, and test/trades.js failed exactly there.
-     Football's and basketball's trades tests passed, but they read the roster the same way, so the break was latent
-     in both. A career's replay is the one thing in this codebase that may never drift. */
+  /* The season's own table, built once when the season was (core 80_season), from the squad as it stood then.
+     A reload rebuilds the season from the same universe before replaying a single coach move, so every load reads
+     the same table, which is what makes a fit-based pick safe to replay: round 151 measured the alternative, where
+     reading the roster at call time let a trade change the axis a game played BEFORE it replayed under. */
+  const C0=sea._tacCpu&&sea._tacCpu[team];
+  if(C0){ Object.keys(out).forEach(k=>{ if(C0[k]&&BB_TAC[k]&&BB_TAC[k].opts[C0[k]])out[k]=C0[k] }); return out }
+  /* no table: a season object built straight by a test, or a career from before this engine. The even draw, which
+     depends on nothing that moves. */
   try{
     const h=Math.abs(typeof strHash==="function"?strHash("bbtac|"+team+"|"+(sea.year||0)):0);
     Object.keys(BB_TAC).forEach((k,q)=>{ const ks=Object.keys(BB_TAC[k].opts).filter(o=>BB_TAC[k].opts[o].fit);
       if(!ks.length)return;
-      const pick=(h>>(q*3))%(ks.length+2);          /* two chances in (n+2) of staying on the middle */
+      const pick=(h>>(q*3))%(ks.length+2);
       out[k]=pick<ks.length?ks[pick]:"bal" });
   }catch(e){}
+  return out }
+
+/* Every computer club's axes for THIS season, from the squad it starts with and nobody hurt yet. Each axis goes to
+   the option its men fit best; a club whose shape says nothing takes the even draw, so no option is a league
+   default. Called once from the Season constructor and held off the save (non-enumerable), exactly as styleTable is.
+   The injury set is empty on purpose: a season is built before anyone is hurt, so this reads the same on every load,
+   and a club that loses a man mid-season keeps the tactics it set out with, which is what a real staff does. */
+function sportTacCpu(sea){
+  if(!bbTacOn()||!sea||!sea.roster)return null;
+  const T=Object.keys(sea.roster).filter(t=>Array.isArray(sea.roster[t])&&(typeof NAMES==="undefined"||NAMES.indexOf(t)>=0));
+  if(!T.length)return null;
+  const out={};
+  T.forEach(t=>{ const o={pace:"bal",shot:"bal",def:"bal"};
+    try{
+      const S0=bbTacShape(sea,t);
+      const h=Math.abs(typeof strHash==="function"?strHash("bbtac|"+t+"|"+(sea.year||0)):0);
+      Object.keys(BB_TAC).forEach((k,q)=>{ const ks=Object.keys(BB_TAC[k].opts).filter(x=>BB_TAC[k].opts[x].fit);
+        if(!ks.length)return;
+        let best="bal", bv=0;
+        if(S0)ks.forEach(x=>{ const v=bbTacFit(S0,BB_TAC[k].opts[x]); if(v>bv+0.04){ bv=v; best=x } });
+        if(best==="bal"){ const pick=(h>>(q*3))%(ks.length+2); best=pick<ks.length?ks[pick]:"bal" }
+        o[k]=best });
+    }catch(e){}
+    out[t]=o });
   return out }
 function bbTacShape(sea,team){
   try{ const R=sea&&sea.roster&&sea.roster[team]; if(!R)return null;

@@ -35,33 +35,46 @@ function tacOf(sea,team){
   if(!bsTacOn()||!sea||!team)return out;
   if(sea.userTeam===team){ const T=sea.tac||{};
     Object.keys(BS_TAC).forEach(k=>{ if(BS_TAC[k].opts[T[k]])out[k]=T[k] }); return out }
-  /* a computer club leans on what its men are, from its own roster and a hash of its name: no new dice draw, so a
-     replay is identical (the same contract football's and basketball's CPU picks use). */
-  /* The plate axis is at the strength it was calibrated to. It was briefly softened on a wrong reading: bs-manager
-     reported switch-hitters' split at .020 against its .020 cap on this build and .016 on the published one, which
-     looked like the axis bending the league's platoon shape. Measuring the PUBLISHED build on two more seed pairs
-     answered it: with no axis at all it reads .016, .012 and .010, so the test swings about .006 on seed alone and
-     the single comparison proved nothing. The numbers are measured across the same three pairs below. */
-  /* A computer club's shape is fixed for the SEASON, from its name and the year alone, and never from the roster
-     as it stands when this is called. Round 151 measured why: it read the current nine, a trade changes the nine,
-     and the axis feeds tacEdge, which feeds the edge that decides a simmed score. So replaying a game played BEFORE
-     a trade gave it a different axis and a different result, and test/trades.js failed exactly there ("Boston's
-     games before the trade still replay to their scores, 2 of 3"), in baseball alone of the five. A career's
-     replay is the one thing in this codebase that may never drift. */
+  /* The season's own table, built once when the season was (core 80_season), from the squad as it stood then.
+     A reload rebuilds the season from the same universe before replaying a single coach move, so every load reads
+     the same table, which is what makes a fit-based pick safe to replay: round 151 measured the alternative, where
+     reading the roster at call time let a trade change the axis a game played BEFORE it replayed under. */
+  const C0=sea._tacCpu&&sea._tacCpu[team];
+  if(C0){ Object.keys(out).forEach(k=>{ if(C0[k]&&BS_TAC[k]&&BS_TAC[k].opts[C0[k]])out[k]=C0[k] }); return out }
+  /* no table: a season object built straight by a test, or a career from before this engine. The even draw, which
+     depends on nothing that moves. */
   try{
     const h=Math.abs(typeof strHash==="function"?strHash("bstac|"+team+"|"+(sea.year||0)):0);
-    /* the same even draw football and basketball use: each option once, the middle twice, so no option is the
-       league's default. The first table here was 40 per cent green, and green is 2.10x on the steal, which would
-       have lifted league steal attempts by about a third by construction rather than by any club's choice. */
     Object.keys(BS_TAC).forEach((k,q)=>{ const ks=Object.keys(BS_TAC[k].opts).filter(o=>BS_TAC[k].opts[o].fit);
       if(!ks.length)return;
       const pick=(h>>(q*3))%(ks.length+2);
       out[k]=pick<ks.length?ks[pick]:"bal" });
   }catch(e){}
-  return out;
-}
+  return out }
 
-const BS_SHK=["con","pow","eye","dis","spd","arm","fld","gap","stl","bsr","avk","clu"];   /* baseball's own names (ATTRS) */
+/* Every computer club's axes for THIS season, from the squad it starts with and nobody hurt yet. Each axis goes to
+   the option its men fit best; a club whose shape says nothing takes the even draw, so no option is a league
+   default. Called once from the Season constructor and held off the save (non-enumerable), exactly as styleTable is.
+   The injury set is empty on purpose: a season is built before anyone is hurt, so this reads the same on every load,
+   and a club that loses a man mid-season keeps the tactics it set out with, which is what a real staff does. */
+function sportTacCpu(sea){
+  if(!bsTacOn()||!sea||!sea.roster)return null;
+  const T=Object.keys(sea.roster).filter(t=>Array.isArray(sea.roster[t])&&(typeof NAMES==="undefined"||NAMES.indexOf(t)>=0));
+  if(!T.length)return null;
+  const out={};
+  T.forEach(t=>{ const o={plate:"bal",run:"bal"};
+    try{
+      const S0=bsTacShape(sea,t);
+      const h=Math.abs(typeof strHash==="function"?strHash("bstac|"+t+"|"+(sea.year||0)):0);
+      Object.keys(BS_TAC).forEach((k,q)=>{ const ks=Object.keys(BS_TAC[k].opts).filter(x=>BS_TAC[k].opts[x].fit);
+        if(!ks.length)return;
+        let best="bal", bv=0;
+        if(S0)ks.forEach(x=>{ const v=bsTacFit(S0,BS_TAC[k].opts[x]); if(v>bv+0.04){ bv=v; best=x } });
+        if(best==="bal"){ const pick=(h>>(q*3))%(ks.length+2); best=pick<ks.length?ks[pick]:"bal" }
+        o[k]=best });
+    }catch(e){}
+    out[t]=o });
+  return out }
 function bsTacShape(sea,team){
   try{ const R=sea&&sea.roster&&sea.roster[team]; if(!R)return null;
     const T={}, n={}; BS_SHK.forEach(k=>{ T[k]=0; n[k]=0 });

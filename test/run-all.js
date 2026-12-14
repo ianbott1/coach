@@ -19,6 +19,9 @@ const add=(name,args,opt={})=>{ if(!done0.has(name))T.push(Object.assign({name,a
 /* round 151: a game already played must not move when an axis changes afterwards, a reload must replay every game
    to the same result, and the choice must survive. One run covers every game with axes. */
 add('tac-replay',['tac-replay.js'],{fast:true,timeout:1800000});
+/* round 151: a computer club's axes come from the squad it starts the season with, so they must be the same table
+   on every load of that season and must not be the even draw in disguise. */
+add('tac-cpu',['tac-cpu.js'],{fast:true,timeout:1800000});
 // in every game
 for(const [lg,f] of Object.entries(G)){
   add(`golden ${lg}`,['golden.js',D(f)],{timeout:1500000});   /* round 115: mlb at 1151-1196 s of 1200 */   /* round 79: mlb passed 600s beside the browser tests */
