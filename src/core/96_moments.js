@@ -59,7 +59,7 @@ function liveStatsHTML(){
      the box led the scoreboard, in a mode where the published build drew no box at all. That was mine, from
      opening this panel in every mode. */
   const DR=(typeof liveShown==="function")?liveShown():live.drives.slice();
-  let b=""; try{ b=sportBox(Object.assign({},live.g,{drives:DR,h:H,a:A,hp:H,ap:A,live:true}))||"" }catch(e){ b="" } if(!b)return "";
+  let b=""; try{ b=sportBox(Object.assign({},live.g,{drives:DR,h:H,a:A,hp:H,ap:A,live:true}))||"" }catch(e){ b="" }
   /* round 152 (Ian, Tier 1 item 3): "At breaks in the game (like end of quarter, half time) you should always be
      able to see not only team stats but also player stats." The men's lines existed and were drawn only inside
      hlFeedHTML, which returns nothing unless the play-by-play is on or the mode is Full match, so the two panels
@@ -67,6 +67,10 @@ function liveStatsHTML(){
      without the men in key, goals and all, and the men without the team table in full. They travel together now,
      in the panel every live render appends. */
   const men=(typeof hlStatHTML==="function")?hlStatHTML(true):"";
+  /* round 152: the box can be empty with men already on the page. Baseball in Full match does exactly this,
+     because liveShown() holds back the play being narrated and its line score needs something to draw: returning
+     "" there dropped the men as well, and live-both caught it (baseball/full, team stats NO, player stats NO). */
+  if(!b&&!men)return "";
   /* round 152: the men sit OUTSIDE the panel, which is where Full match always drew them, and the collapsible
      panel keeps the team table alone. They cannot go inside it: a closed <details> hides its children through the
      UA stylesheet, and these carry their own display (.lstats is display:grid), so they were laid out and then

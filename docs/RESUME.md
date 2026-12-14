@@ -803,7 +803,22 @@ git checkout main && git merge --ff-only round149 && git push origin main
   - Phone: SHOTS 28 no MISSING, plus `tools/phone-round150.js`, new, because the standard 28
     open FRESH careers at 0-0 and draw none of this round's rows. Targeted: baseball 4 rows
     2 chase, hockey 4/2, football 2/1. Micah Villa leads at "1 FROM 50 CAREER HOME RUNS".
-- **Next action: WAITS ON IAN.** The push is his. He asked separately whether the URL must
+- **The one tier ran (15:20, WORKERS=4 BROWSERS=4): 5 new failures, 5 known.** Two are fixed and verified alone:
+- `live-both` failed on baseball/full: with the box built from `liveShown()` the held drives leave the line score
+  empty, and `liveStatsHTML` returned "" on an empty box, which dropped the MEN as well. An empty box no longer
+  takes the men with it. Back to 20 of 20.
+- `livepanel` ran 0 checks in every group, then failed on content and typography. Both were real:
+  (a) it looks inside `#lstats`, where the team table no longer sits; it now reads the whole panel.
+  (b) I had suppressed the live TEAM SUMMARY in the panel as a duplicate of the box. Measured, it is not one:
+      the two share only Turnovers and Drives, while the summary alone carries total yards, passing, rushing and
+      possession. Suppressing it had quietly removed those from the live UI. The summary is back.
+  (c) mono beside proportional "reads as two screens", which is Ian's own words from round 137 about this very
+      block. Merging the box into the panel reintroduced it; the box in the panel now takes Barlow, the fix round
+      137 made for `.lstable`. livepanel MATCHes with every group running.
+
+**Running:** test/call-pixel.js, then hl-hurt.js, then game-page.js, each ALONE. Logs in the scratchpad as re4-*.log, done marker re4.done. Started 15:34. Do not start a second copy.
+
+**Next action: WAITS ON IAN.** The push is his. He asked separately whether the URL must
   carry his name (`ianbott1.github.io/coach`): it need not. Recommended a custom domain
   (CNAME file plus DNS, about 15 minutes of my work once he buys one); the free route is a
   GitHub org. His name is also hardcoded in links inside the seven pages and the landing

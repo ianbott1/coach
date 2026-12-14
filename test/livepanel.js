@@ -38,7 +38,9 @@ for(const [f,t,id] of G){
       if(!live)return 'nolive'; if(live.done)return 'done';
       if(live.ask)answerLive(live.ask.dp.opts[0][0]); else liveTick();
       render(); if(typeof hlStatNow==='function')hlStatNow();
-      const box=document.getElementById('lstats'); if(!box)return null;
+      /* round 152: the team table and the men now sit in ONE panel, the table in .lsbox and the men in
+         #lstats, each patched on its own. Look at the panel, not at #lstats, which no longer holds the table. */
+      const box=document.querySelector('details.livestats')||document.getElementById('lstats'); if(!box)return null;
       const rows=[...box.querySelectorAll('.lsteam')];
       const tbl=box.querySelector('.lstable')||box.querySelector('table');
       const men=rows.filter(r=>!r.querySelector('table'));
