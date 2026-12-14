@@ -1,5 +1,5 @@
 {
- "fp": "70a60c55fdbeb912",
+ "fp": "545cc71931a1d072",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -919,6 +919,11 @@
    "fp": "70a60c55fdbeb912",
    "from": "20d7cd9940ca68fa",
    "note": "Round 151, 13 December: the pitch draws the tight end and the centre. Slot 4 held a fourth receiver and slot 10 an\ninvented man (fillNames, round 113), so the roster screen named two men the player never saw on the field; both\nslots now carry the club's own named men, with ri cleared so nobody is credited for a dot that is not a roster man.\nThe tight end does not catch passes yet."
+  },
+  {
+   "fp": "545cc71931a1d072",
+   "from": "70a60c55fdbeb912",
+   "note": "Round 151, 13 December: the tight end is a roster man. He is the receiver spot's second man, the one the clip\nalready stands at slot 4, so he carries a rating, a player page, season stats and development. Measured with the\nrule I had written for him switched off: 18 of 78 catches, 23%, so he was already catching from the game's own\ntarget weights and the rule was deleted. Nothing is reassigned and no stat moves. Also fixed: the first version\nput the WR2 starter in the eleven twice; both games now read 22 distinct men of 22."
   }
  ],
  "result": {
@@ -931,9 +936,9 @@
     "rec": "a5ea692eea29de9a",
     "poll": "230fb67eb133f3c4",
     "heis": "730b5a62dc96c65a",
-    "history": "00e82d3c9b36a85d",
-    "universe": "652cc5ccb7db8c8c",
-    "screens": "3506032f0c1fd6f0"
+    "history": "f07dd707a803106e",
+    "universe": "4df65a12f3b6971f",
+    "screens": "26bab8bd0c28f455"
    },
    {
     "year": 2027,
@@ -943,9 +948,9 @@
     "rec": "86bfb100f5f60b00",
     "poll": "0fa623da3792bf9c",
     "heis": "86a1b9b1dade0a0d",
-    "history": "5d1278abe5045a75",
-    "universe": "40b50d5865250b8b",
-    "screens": "0d16c782868d7f47"
+    "history": "f64ded78f28bfc6d",
+    "universe": "789302d3fb2deb3f",
+    "screens": "29850d3529fa741e"
    },
    {
     "year": 2028,
@@ -955,9 +960,9 @@
     "rec": "3efc0204890f88aa",
     "poll": "066cf3d0b3a0677a",
     "heis": "9af797e7428dfa17",
-    "history": "8a336f91570173d4",
-    "universe": "f4bef6c9d2998946",
-    "screens": "fba5335f9a92e51a"
+    "history": "70f1a0d26529c117",
+    "universe": "447d14268b24ecec",
+    "screens": "acd530bcf1e3f7bb"
    },
    {
     "year": 2029,
@@ -967,9 +972,9 @@
     "rec": "2d8850528a52680c",
     "poll": "07514d2cb1a543fc",
     "heis": "b579937bf3c5c54e",
-    "history": "79f824a1fd31a592",
-    "universe": "8a621b726bd39d30",
-    "screens": "b7190f0d2a409c6e"
+    "history": "6ad6bc7b8bb6c760",
+    "universe": "f91db26e5fd92111",
+    "screens": "d6cc4801bf396655"
    }
   ],
   "Rice#2024": [
@@ -980,10 +985,10 @@
     "champion": "Oregon",
     "rec": "c25db2c38d91c90c",
     "poll": "766a1c1870bdfeb7",
-    "heis": "79c976d366d12483",
+    "heis": "ade06936a6996af7",
     "history": "752206cb3a3e4fef",
-    "universe": "2b37eff7c9e96f86",
-    "screens": "12ef44d58e83f459"
+    "universe": "3ced8cfaeb3e8120",
+    "screens": "9f96a8051441f163"
    },
    {
     "year": 2027,
@@ -994,8 +999,8 @@
     "poll": "a1cff5001da49010",
     "heis": "60c9c68a78aff79f",
     "history": "850d674d0e85cd58",
-    "universe": "77dec878054fe842",
-    "screens": "34f320b22c596d5d"
+    "universe": "9fb7f892e6734093",
+    "screens": "fc2899f86e47c0be"
    },
    {
     "year": 2028,
@@ -1005,9 +1010,9 @@
     "rec": "caaaf66eee8af9e4",
     "poll": "8dffd0f2fddbb1c9",
     "heis": "d2d42e4d4712bf8a",
-    "history": "bac37771958d716a",
-    "universe": "e77a922fdf3c0d62",
-    "screens": "a038453d1a13b3c9"
+    "history": "542a7b55acdb93aa",
+    "universe": "d15b7a3ae84a7f06",
+    "screens": "60628d191a9c7f28"
    },
    {
     "year": 2029,
@@ -1016,10 +1021,10 @@
     "champion": "USC",
     "rec": "8af767ba1a58bff1",
     "poll": "f48776f6d19a3681",
-    "heis": "d9954044e6d9ab75",
-    "history": "0acab3548eadbb87",
-    "universe": "f56710b1cce5cc93",
-    "screens": "37f1bb01bf89b38e"
+    "heis": "6bdf0cef1bbab352",
+    "history": "7e0f1f6e349e8086",
+    "universe": "15a6338f2a7035b3",
+    "screens": "a89271f9b9a97c6a"
    }
   ],
   "Oregon#777": [
@@ -1031,9 +1036,9 @@
     "rec": "0c2a87bffacc8a7a",
     "poll": "356834378b2e4e70",
     "heis": "593ba7a5e634f848",
-    "history": "bdb45081df931e64",
-    "universe": "64bd3e970172fc38",
-    "screens": "05a2524010b2bdc2"
+    "history": "1f4b75c636cfa0ce",
+    "universe": "be39e692afc3d07c",
+    "screens": "f9a03b3405ca25fd"
    },
    {
     "year": 2027,
@@ -1043,9 +1048,9 @@
     "rec": "57bc4aab68b8bcfa",
     "poll": "c4ccd156a0420763",
     "heis": "109c2b416493e17c",
-    "history": "2195229f1ed0f4dc",
-    "universe": "c8d582b4587dd6fa",
-    "screens": "459396f3782ef0e1"
+    "history": "8d10c79068e13581",
+    "universe": "6276a95ecef868f8",
+    "screens": "fc744f55f05a2533"
    },
    {
     "year": 2028,
@@ -1055,9 +1060,9 @@
     "rec": "dc61468514fb5494",
     "poll": "529fd2c59361ab88",
     "heis": "7610ba4fedd64f88",
-    "history": "184356e675e66396",
-    "universe": "92ad47fad55e5cfe",
-    "screens": "796c9ebe145d2cb4"
+    "history": "d47d3382324dcddb",
+    "universe": "55e7bd5e202924e8",
+    "screens": "175cf1f67f8ba857"
    }
   ],
   "Kent State#31337": [
@@ -1070,8 +1075,8 @@
     "poll": "f320eb0cc214f111",
     "heis": "ce7c66fb77a43064",
     "history": "6a7698e5598a312b",
-    "universe": "f0992da674a865c4",
-    "screens": "f509120586220e91"
+    "universe": "286b7ab780e6bfaf",
+    "screens": "46f0b78b7b823497"
    },
    {
     "year": 2027,
@@ -1082,8 +1087,8 @@
     "poll": "91e5142bc17ebec9",
     "heis": "702e32603cd14584",
     "history": "6caaa1a106dea940",
-    "universe": "06c09326676c6815",
-    "screens": "9ff9bb109036ddae"
+    "universe": "56ce85e3f8b59cda",
+    "screens": "f68a6f535bd67523"
    },
    {
     "year": 2028,
@@ -1093,9 +1098,9 @@
     "rec": "0b087f0b85485262",
     "poll": "bc450ac2880847e6",
     "heis": "633cfb880a0e7862",
-    "history": "5d143da296186d08",
-    "universe": "b4dd951d2a53b309",
-    "screens": "8af1c17502d2f673"
+    "history": "596247a74f13e673",
+    "universe": "393ae9f7062c925d",
+    "screens": "9fa7f0bd0214591c"
    }
   ],
   "schedules#60": [

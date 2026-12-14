@@ -1,5 +1,5 @@
 {
- "fp": "fc9e40c6f314aa26",
+ "fp": "d31460e653375c79",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -410,6 +410,11 @@
    "fp": "fc9e40c6f314aa26",
    "from": "4f8b823810ace791",
    "note": "Round 151, 13 December: the pitch draws the tight end and the centre. Slot 4 held a fourth receiver and slot 10 an\ninvented man (fillNames, round 113), so the roster screen named two men the player never saw on the field; both\nslots now carry the club's own named men, with ri cleared so nobody is credited for a dot that is not a roster man.\nThe tight end does not catch passes yet."
+  },
+  {
+   "fp": "d31460e653375c79",
+   "from": "fc9e40c6f314aa26",
+   "note": "Round 151, 13 December: the tight end is a roster man. He is the receiver spot's second man, the one the clip\nalready stands at slot 4, so he carries a rating, a player page, season stats and development. Measured with the\nrule I had written for him switched off: 18 of 78 catches, 23%, so he was already catching from the game's own\ntarget weights and the rule was deleted. Nothing is reassigned and no stat moves. Also fixed: the first version\nput the WR2 starter in the eleven twice; both games now read 22 distinct men of 22."
   }
  ],
  "result": {
@@ -422,9 +427,9 @@
     "rec": "a5ea692eea29de9a",
     "poll": "230fb67eb133f3c4",
     "heis": "730b5a62dc96c65a",
-    "history": "00e82d3c9b36a85d",
-    "universe": "652cc5ccb7db8c8c",
-    "screens": "3506032f0c1fd6f0"
+    "history": "f07dd707a803106e",
+    "universe": "4df65a12f3b6971f",
+    "screens": "26bab8bd0c28f455"
    }
   ]
  }
