@@ -1105,7 +1105,14 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .tacpitch:before{content:"";position:absolute;left:20%;right:20%;bottom:0;height:16%;border:2px solid rgba(255,255,255,.45);border-bottom:0}
 .tacpitch:after{content:"";position:absolute;left:0;right:0;top:0;height:0;border-top:2px solid rgba(255,255,255,.45);top:0}
 .tacman{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:2px;cursor:pointer;color:#fff;min-width:64px}
-.tacman .tacnm{font:600 11px/1.1 var(--sans,sans-serif);text-shadow:0 1px 2px rgba(0,0,0,.8);white-space:nowrap}
+.tacman .tacnm{font:600 11px/1.1 var(--sans,sans-serif);text-shadow:0 1px 2px rgba(0,0,0,.8);white-space:nowrap;max-width:76px;overflow:hidden;text-overflow:ellipsis}
+/* round 151: on a phone the pitch is about 374px wide, so two men standing close together had their names run
+   together and read as one word ("HoffmanMakinen", "LefebvreSpearman"), which the phone shot of the new team page
+   showed at once. Each label is held inside its own man's column instead. CSS only, so no golden moves. */
+@media (max-width:460px){ .tacman{min-width:52px} .tacman .tacnm{font-size:10px;max-width:58px} .tacman .tacsub{font-size:9px}
+  /* two men of a pair (the safeties, the corners) stand about 32 CSS px apart on a phone, so no label width keeps
+     them off each other. Every second man's name and line drop below the one beside him instead. */
+  .tacman:nth-of-type(even) .tacnm,.tacman:nth-of-type(even) .tacsub{transform:translateY(13px)} }
 .tacman .tacsub{font:10px/1.1 var(--mono,monospace);opacity:.85;text-shadow:0 1px 2px rgba(0,0,0,.8)}
 .tppitch{position:relative;width:100%;max-width:520px;aspect-ratio:68/90;margin:8px auto;border-radius:10px;overflow:hidden;border:2px solid rgba(255,255,255,.45)}
 .tp-fb{background:repeating-linear-gradient(0deg,#2f6b3a 0 9.09%,#2a6334 9.09% 18.18%)}

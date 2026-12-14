@@ -680,6 +680,13 @@ article.game[data-gamepage]:hover,article.game[data-gamepage]:focus-visible{outl
 .prow2.feat{background:rgba(139,159,232,.12)}
 .feattag{color:var(--vote)}
 .nattag{font:600 10px/1 var(--mono);color:var(--muted);border:1px solid rgba(255,255,255,.18);border-radius:3px;padding:1px 3px;margin-left:6px;vertical-align:1px;letter-spacing:.04em}
+/* round 151 (Ian: a flag, not "Por"): a flag is a picture, so it drops the code's box, its letter spacing and its
+   mono face, and sits a little larger to read at a glance on a phone. The three letters keep the box, which is what
+   Northern Ireland and anywhere else with no flag of its own still shows. */
+.tpcmp{position:absolute;top:2px;right:2px;width:16px;height:16px;line-height:14px;text-align:center;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.tacman{position:absolute}
+.nattag[data-flag]{font:400 13px/1 -apple-system,"Segoe UI Emoji","Noto Color Emoji",system-ui,sans-serif;border:0;padding:0;
+  letter-spacing:0;vertical-align:-1px}
 .venue{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:9px;
  padding-top:9px;border-top:1px solid var(--line);line-height:1.5;letter-spacing:.03em}
 .series{font-family:var(--mono);font-size:10.5px;color:var(--flag);margin-top:9px;
@@ -1035,6 +1042,20 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
    it is the player's own word being called in and not a recommendation. */
 .prtag{font-size:12px;line-height:1.45;margin-top:8px;padding:7px 9px;border-radius:7px;border-left:3px solid var(--turf);background:rgba(127,127,127,.09);color:var(--ink)}
 /* round 149: the one club that keeps beating you, on the card for that fixture only */
+.dnwait{margin:10px 0 6px;padding:8px 10px;border-radius:6px;background:rgba(255,255,255,.05);color:#9fb0c3;font-size:13px}
+.ynight{margin-top:3px;font-size:12px;color:#c9a227;font-style:italic}
+.depth.sc11 .dpos{font-size:11px;letter-spacing:.04em;color:#8fa3b8}
+.dpos2{font-family:var(--mono);font-size:11px;color:#7c879c}
+.depth.sc11 .pname a{color:inherit;text-decoration:none;border-bottom:1px dotted #5b6b7f}
+.sgrow{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sgrow.sgnew{background:rgba(240,180,41,.08);border-left:3px solid #f0b429}
+.sgrow.sgout{opacity:.72;border-left:3px solid #5b6b7f}
+.sgtag{font-size:11px;letter-spacing:.06em;color:#8fa3b8;border:1px solid #42505f;border-radius:3px;padding:1px 4px;margin-right:4px}
+.sgsay{margin-top:4px;font-size:13px;color:#f0b429}
+.dnroom{margin:8px 0 4px;padding:8px 10px;border-left:3px solid #f0b429;background:rgba(240,180,41,.06);border-radius:0 4px 4px 0}
+.dnsay{font-size:13px;color:#e8ecf2;line-height:1.45}
+.dnsay+.dnsay{margin-top:4px}
+.dnsay b{color:#f0b429}
 .nemman{font-size:12px;color:#c9d2e0;margin:3px 0 0;line-height:1.35}
 .nemman b{color:#f0b429}
 .nemline{font-size:12px;line-height:1.45;margin-top:7px;padding:7px 9px;border-radius:7px;border-left:3px solid #c2410c;background:rgba(194,65,12,.08);color:var(--ink)}
@@ -1084,7 +1105,14 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .tacpitch:before{content:"";position:absolute;left:20%;right:20%;bottom:0;height:16%;border:2px solid rgba(255,255,255,.45);border-bottom:0}
 .tacpitch:after{content:"";position:absolute;left:0;right:0;top:0;height:0;border-top:2px solid rgba(255,255,255,.45);top:0}
 .tacman{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:2px;cursor:pointer;color:#fff;min-width:64px}
-.tacman .tacnm{font:600 11px/1.1 var(--sans,sans-serif);text-shadow:0 1px 2px rgba(0,0,0,.8);white-space:nowrap}
+.tacman .tacnm{font:600 11px/1.1 var(--sans,sans-serif);text-shadow:0 1px 2px rgba(0,0,0,.8);white-space:nowrap;max-width:76px;overflow:hidden;text-overflow:ellipsis}
+/* round 151: on a phone the pitch is about 374px wide, so two men standing close together had their names run
+   together and read as one word ("HoffmanMakinen", "LefebvreSpearman"), which the phone shot of the new team page
+   showed at once. Each label is held inside its own man's column instead. CSS only, so no golden moves. */
+@media (max-width:460px){ .tacman{min-width:52px} .tacman .tacnm{font-size:10px;max-width:58px} .tacman .tacsub{font-size:9px}
+  /* two men of a pair (the safeties, the corners) stand about 32 CSS px apart on a phone, so no label width keeps
+     them off each other. Every second man's name and line drop below the one beside him instead. */
+  .tacman:nth-of-type(even) .tacnm,.tacman:nth-of-type(even) .tacsub{transform:translateY(13px)} }
 .tacman .tacsub{font:10px/1.1 var(--mono,monospace);opacity:.85;text-shadow:0 1px 2px rgba(0,0,0,.8)}
 .tppitch{position:relative;width:100%;max-width:520px;aspect-ratio:68/90;margin:8px auto;border-radius:10px;overflow:hidden;border:2px solid rgba(255,255,255,.45)}
 .tp-fb{background:repeating-linear-gradient(0deg,#2f6b3a 0 9.09%,#2a6334 9.09% 18.18%)}
@@ -1103,7 +1131,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .setbtn .pface{vertical-align:middle}
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="5907327";
+<script>const BUILD_ID="15d047f";
 /* ============ league: pro hockey ============ */
 /* Thirty franchises, named by city, in six divisions of five. Players are
    fictional. The structure is the real league's: an 84-game schedule (2026-27),
@@ -1708,6 +1736,78 @@ ATTRS.arch={
      {l:"Big-game goalie",k:["cmp","con"]},{l:"Breakaway specialist",k:["brk","sho"]},{l:"Puck-moving goalie",k:["gph","com"]},{l:"Workhorse",k:["gst","rcv"]},{l:"Sees through traffic",k:["scr","ant"]}]};
 /* the goalie's list by his engine's attributes (a 43 goalie has five) */
 Object.defineProperty(ATTRS.arch,"G",{get(){ return typeof hkV44==="function"&&hkV44()?ATTRS.arch.G44:ATTRS.arch.G43 },configurable:true});
+/* Round 151: hockey's tactical axis (engine 51). Ian, 0.2: team and tactics should be a real lever in every game.
+
+   Hockey already has the deepest tactical mechanic in the seven and the player could barely touch it: every side
+   plays a SYSTEM (an aggressive forecheck, a neutral-zone trap, a grinding cycle), each scaling the shots it takes
+   and the shots it allows; a club has a usual one; reading theirs and answering it is worth real goals (SYSTEM,
+   HK.counter, HK.misprep in 50_game). A human side's system was picked from its PLAN: safe meant forecheck,
+   aggressive meant trap, anything else meant cycle. So choosing to trap meant choosing to play for a coin flip, and
+   the two could not be set apart.
+
+   This makes the system its own standing choice, set outside a game and carried into every one. No new engine work:
+   the engine has read it since engine 43. The ice time (S.deploy, engine 28) stays as it is. */
+
+const HK_TAC={
+  sys:{l:"System", q:"How do you want to play the game?", idx:0,
+    opts:{
+      forecheck:{l:"Forecheck",  d:"Pressure them in their own end. More shots at both ends and a quicker game.",
+                 sys:"forecheck", fit:{up:["skt","chk"],dn:["def"]}},
+      bal:      {l:"Your usual", d:"Whatever the week's plan calls for."},
+      cycle:    {l:"Cycle it",   d:"Hold the puck down low and grind them. A little more for you, a little less for them.",
+                 sys:"cycle", fit:{up:["pas","sht"],dn:["skt"]}},
+      trap:     {l:"Trap",       d:"Clog the neutral zone. Few shots either way, and a one-goal game all night.",
+                 sys:"trap", fit:{up:["def","chk"],dn:["sht"]}}
+    }}
+};
+
+function hkTacOn(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=51 }
+
+function tacOf(sea,team){
+  const out={sys:"bal"};
+  if(!hkTacOn()||!sea||!team)return out;
+  if(sea.userTeam===team){ const T=sea.tac||{}; if(HK_TAC.sys.opts[T.sys])out.sys=T.sys; return out }
+  return out;        /* a computer side keeps the engine's own picker, which already favours its usual system */
+}
+
+function hkTacShape(sea,team){
+  try{ const R=sea&&sea.roster&&sea.roster[team]; if(!R)return null;
+    const H=sea.talent?new Set(sea.talent.active(team).map(x=>x.idx)):null;
+    /* hkShapeOf answers {sk:{...skaters}, g:[...goalies], gl:[...]}, so the skater deviations are under .sk: read
+       flat, every fit came out 0 and the page said "Your men take this either way" whatever the side was built for. */
+    const Z=typeof hkShapeOf==="function"?hkShapeOf(R,H,null):null;
+    return (Z&&Z.sk)||null }catch(e){ return null } }
+
+function hkTacFit(S0,O){
+  if(!O||!O.fit||!S0)return 0;
+  const avg=L=>{ const xs=(L||[]).map(k=>S0[k]).filter(v=>typeof v==="number"); return xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null };
+  const up=avg(O.fit.up), dn=avg(O.fit.dn);
+  return up==null?0:up-(dn==null?0:dn) }
+
+const HK_TAC_K=0.5, HK_TAC_CAP=0.30;
+function tacEdge(sea,team){
+  if(!hkTacOn()||!sea||!team)return 0;
+  try{ const T=tacOf(sea,team); const O=HK_TAC.sys.opts[T.sys]; if(!O||!O.fit)return 0;
+    const S0=hkTacShape(sea,team); if(!S0)return 0;
+    return HK_TAC_K*R_SLOPE*Math.max(-HK_TAC_CAP,Math.min(HK_TAC_CAP,hkTacFit(S0,O))) }catch(e){ return 0 } }
+
+/* what the engine asks: the system this side is set to play, or null to leave it to the plan as before */
+function hkTacSys(team){ if(!hkTacOn()||typeof SEA==="undefined"||!SEA||!team)return null;
+  const O=HK_TAC.sys.opts[tacOf(SEA,team).sys]; return (O&&O.sys)||null }
+
+/* what core draws */
+function sportTacTable(){ return hkTacOn()?HK_TAC:null }
+function sportTacNow(){ const T=(typeof SEA!=="undefined"&&SEA&&SEA.userTeam)?tacOf(SEA,SEA.userTeam):null; return T||{sys:"bal"} }
+function sportTacFit(k,o){
+  try{
+    if(!hkTacOn()||typeof SEA==="undefined"||!SEA||!SEA.userTeam)return "";
+    const A=HK_TAC[k]; if(!A||!A.opts[o]||!A.opts[o].fit)return "";
+    const S0=hkTacShape(SEA,SEA.userTeam); if(!S0)return "";
+    const v=hkTacFit(S0,A.opts[o]);
+    return v>0.12?"Your men are built for this.":v>0.04?"This suits your side.":
+           v<-0.12?"This asks your men for what they haven't got.":v<-0.04?"Your side is better suited to something else.":
+           "Your men take this either way.";
+  }catch(e){ return "" } }
 /* round 124 (generated by tools/real/nhl.py from public data; do not edit by hand): each club's real men at
    the six spots, four deep (goalies three): [spot, rank at the spot across the league (0 best), age, id, seasons
    [year, club, games, goals ast pts sog | sv ga so], birth country if the game has names for it]. core 21_real
@@ -1899,7 +1999,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||50);   // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||51);   // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -2877,7 +2977,62 @@ const NAT_NAME={CAN:"Canada",USA:"United States",SWE:"Sweden",RUS:"Russia",BLR:"
   SRB:"Serbia",CRO:"Croatia",MNE:"Montenegro",BIH:"Bosnia and Herzegovina",CMR:"Cameroon",COD:"DR Congo",SEN:"Senegal",GUI:"Guinea",MLI:"Mali",
   GBR:"Great Britain",BAH:"Bahamas",JAM:"Jamaica",GRE:"Greece",LTU:"Lithuania",ESP:"Spain",DOM:"Dominican Republic",NGA:"Nigeria",SSD:"South Sudan",
   BEL:"Belgium",NZL:"New Zealand"};
-function natTag(n){ if(!natOn())return ""; const c=natOf(n); return c?`<span class="nattag" title="${esc(NAT_NAME[c]||c)}">${c}</span>`:"" }
+/* round 151 (Ian, 12 December: "someone from portugal should not say 'Por', it should show a portugese flag").
+   The code is the IOC-style three letters the pools use, which is NOT the ISO two letters a flag is built from
+   (GER is DE, SUI is CH, NED is NL, POR is PT, DEN is DK, SLO is SI), so the map below is explicit rather than
+   derived. A flag emoji is the two regional indicator letters, U+1F1E6 + (letter - 'A').
+   The home nations are the awkward ones and they are most of soccer: measured, ENG, SCO, WAL and NIR are 3,078 of
+   the 4,680 men in the English league. England, Scotland and Wales have no regional-indicator pair at all, only a
+   tag sequence (black flag plus gbeng / gbsct / gbwls plus a cancel tag), and NORTHERN IRELAND HAS NO EMOJI OF ANY
+   KIND. So natFlag answers "" for anything it cannot draw honestly, and natTag falls back to the three letters
+   there: a man from Belfast keeps NIR rather than being given a flag that is not his. */
+const NAT_ISO={CAN:"CA",USA:"US",SWE:"SE",RUS:"RU",BLR:"BY",FIN:"FI",CZE:"CZ",SVK:"SK",SUI:"CH",GER:"DE",AUT:"AT",
+  DEN:"DK",NOR:"NO",LAT:"LV",SLO:"SI",FRA:"FR",AUS:"AU",SRB:"RS",CRO:"HR",MNE:"ME",BIH:"BA",CMR:"CM",COD:"CD",
+  SEN:"SN",GUI:"GN",MLI:"ML",GBR:"GB",BAH:"BS",JAM:"JM",GRE:"GR",LTU:"LT",ESP:"ES",DOM:"DO",NGA:"NG",SSD:"SS",
+  BEL:"BE",NZL:"NZ",IRL:"IE",POR:"PT",NED:"NL",ITA:"IT",ARG:"AR",BRA:"BR",URU:"UY",CHI:"CL",COL:"CO",PAR:"PY",
+  PER:"PE",VEN:"VE",ECU:"EC",BOL:"BO",MEX:"MX",CUB:"CU",PUR:"PR",CUW:"CW",PAN:"PA",CRC:"CR",HON:"HN",NCA:"NI",
+  JPN:"JP",KOR:"KR",CHN:"CN",TPE:"TW",PHI:"PH",IND:"IN",ISR:"IL",TUR:"TR",UKR:"UA",POL:"PL",ROU:"RO",BUL:"BG",
+  HUN:"HU",EST:"EE",ISL:"IS",ALB:"AL",MKD:"MK",KOS:"XK",GEO:"GE",ARM:"AM",AZE:"AZ",KAZ:"KZ",UZB:"UZ",MAR:"MA",
+  ALG:"DZ",TUN:"TN",EGY:"EG",GHA:"GH",CIV:"CI",BFA:"BF",TOG:"TG",BEN:"BJ",GAB:"GA",CGO:"CG",ANG:"AO",ZAM:"ZM",
+  ZIM:"ZW",RSA:"ZA",KEN:"KE",ETH:"ET",NAM:"NA",CPV:"CV",GAM:"GM",SLE:"SL",LBR:"LR",MTN:"MR",SUD:"SD",SOM:"SO",
+  JOR:"JO",LBN:"LB",SYR:"SY",IRQ:"IQ",IRN:"IR",KSA:"SA",UAE:"AE",QAT:"QA",KUW:"KW",BRN:"BH",OMA:"OM",LUX:"LU",
+  MLT:"MT",CYP:"CY",MDA:"MD",LIE:"LI",MON:"MC",AND:"AD",SMR:"SM",FRO:"FO",GIB:"GI",THA:"TH",VIE:"VN",INA:"ID",
+  MAS:"MY",SIN:"SG",HKG:"HK",NGR:"NG",SKN:"KN",TTO:"TT",BAR:"BB",HAI:"HT",GUY:"GY",SUR:"SR",BLZ:"BZ",GUA:"GT",
+  ESA:"SV",JAP:"JP",SVN:"SI",SCG:"RS"};
+/* round 151: the names NAT_NAME never carried, so a flag always has a country behind it on hover. NAT_NAME is
+   left exactly as it was: it is read by name GENERATION as well as by this label, and round 145 records what
+   happens when that list is touched (English name generation moved, because natName falls back on mix). */
+const NAT_MORE={ENG:"England",SCO:"Scotland",WAL:"Wales",NIR:"Northern Ireland",IRL:"Republic of Ireland",
+  POR:"Portugal",NED:"Netherlands",ITA:"Italy",ARG:"Argentina",BRA:"Brazil",URU:"Uruguay",CHI:"Chile",
+  COL:"Colombia",PAR:"Paraguay",PER:"Peru",VEN:"Venezuela",ECU:"Ecuador",BOL:"Bolivia",MEX:"Mexico",
+  CUB:"Cuba",PUR:"Puerto Rico",CUW:"Curacao",PAN:"Panama",CRC:"Costa Rica",HON:"Honduras",JPN:"Japan",
+  KOR:"South Korea",CHN:"China",ISR:"Israel",TUR:"Turkey",UKR:"Ukraine",POL:"Poland",ROU:"Romania",
+  BUL:"Bulgaria",HUN:"Hungary",EST:"Estonia",ISL:"Iceland",ALB:"Albania",MKD:"North Macedonia",KOS:"Kosovo",
+  GEO:"Georgia",ARM:"Armenia",AZE:"Azerbaijan",KAZ:"Kazakhstan",MAR:"Morocco",ALG:"Algeria",TUN:"Tunisia",
+  EGY:"Egypt",GHA:"Ghana",CIV:"Ivory Coast",BFA:"Burkina Faso",TOG:"Togo",BEN:"Benin",GAB:"Gabon",
+  CGO:"Congo",ANG:"Angola",ZAM:"Zambia",ZIM:"Zimbabwe",RSA:"South Africa",KEN:"Kenya",ETH:"Ethiopia",
+  NAM:"Namibia",CPV:"Cape Verde",GAM:"Gambia",SLE:"Sierra Leone",LBR:"Liberia",JOR:"Jordan",LBN:"Lebanon",
+  IRQ:"Iraq",IRN:"Iran",KSA:"Saudi Arabia",UAE:"United Arab Emirates",LUX:"Luxembourg",MLT:"Malta",
+  CYP:"Cyprus",MDA:"Moldova",FRO:"Faroe Islands",GIB:"Gibraltar",THA:"Thailand",VIE:"Vietnam",
+  INA:"Indonesia",MAS:"Malaysia",SIN:"Singapore",HKG:"Hong Kong",TTO:"Trinidad and Tobago",
+  BAR:"Barbados",HAI:"Haiti",GUY:"Guyana",SUR:"Suriname",GUA:"Guatemala",ESA:"El Salvador",TPE:"Chinese Taipei"};
+/* the three with a tag sequence and no pair of their own */
+const NAT_SUBFLAG={ENG:"\u{1F3F4}\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}",
+  SCO:"\u{1F3F4}\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}",
+  WAL:"\u{1F3F4}\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}"};
+function natFlag(c){ if(!c)return "";
+  if(NAT_SUBFLAG[c])return NAT_SUBFLAG[c];
+  const i=NAT_ISO[c]; if(!i||i.length!==2||!/^[A-Z]{2}$/.test(i))return "";
+  return String.fromCodePoint(0x1F1E6+i.charCodeAt(0)-65, 0x1F1E6+i.charCodeAt(1)-65) }
+function natTag(n){ if(!natOn())return ""; const c=natOf(n); if(!c)return "";
+  const t=esc(NAT_NAME[c]||NAT_MORE[c]||c), f=natFlag(c);
+  /* the flag carries the code as its label for anyone who cannot see it, and for a country with no flag of its own
+     the three letters stay on screen, which is the only honest thing to draw */
+  /* the flag is marked with a data attribute, NOT a second class: four squad tests assert /class="nattag"/ exactly
+     (bb-squad, sc-squad, bs-squad, hk-squad) and class="nattag natflag" fails that regex. Their claim, that the
+     country is drawn on the roster page, is still the right claim, so the markup bends and the tests do not. */
+  return f?`<span class="nattag" data-flag="1" title="${t}" aria-label="${t}">${f}</span>`
+          :`<span class="nattag" title="${t}">${c}</span>` }
 /* the first names of the surname's pool (a shared name in the league renamed keeps his country) */
 /* the first names of every other pool in the league that has the surname (round 117: a rename when the first pool is used up) */
 function natFirstPools(n){ const sp=n.indexOf(" "), MP=natMixPools(), L=natIdx().l[n.slice(sp+1)], K=L?[...L].filter(k=>MP.has(k)).sort():[]; return [].concat(...K.slice(1).map(k=>NAT_POOLS[k].f)) }
@@ -4243,7 +4398,13 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   // a side's system: the better side forechecks, the weaker traps
   const pickSys=(side)=>{
     const m=st.mode[side];
-    if(humans[side]){ if(m==="safe")return "forecheck"; if(m==="aggressive")return "trap"; return "cycle" }
+    /* round 151: your own standing system, if you have set one. Before this a human side's system came from its
+       PLAN alone (safe meant forecheck, aggressive meant trap, anything else cycle), so choosing to trap meant
+       choosing to play for a coin flip and the two could not be set apart. With none set, the old mapping stands. */
+    if(humans[side]){
+      const own=(typeof hkTacSys==="function"&&ctx&&ctx.tm)?hkTacSys(side==="home"?ctx.tm[0]:ctx.tm[1]):null;
+      if(own)return own;
+      if(m==="safe")return "forecheck"; if(m==="aggressive")return "trap"; return "cycle" }
     const e=side==="home"?gap:-gap, w=(e>60?[3,1,2]:e<-60?[1,3,2]:[2,2,2]).map((x,i)=>SYSTEM_KEYS[i]===fav[side]?x*HK.favW:x);
     let x=rng.r()*w.reduce((a,b)=>a+b), i=0; while(x>w[i]){x-=w[i];i++} return SYSTEM_KEYS[i];
   };
@@ -4551,7 +4712,8 @@ function gkCtx(t,step){
 const HK_BK_ELO=4.45;
 function sportTonightEdge(t){ if(!planAmpV()||!HK_GSTART||typeof SEA==="undefined"||!SEA)return 0; const G=gkCtx(t,SEA.step); if(!G||!G.b2b)return 0;
   return -HK_BK_ELO*(G.gap!==undefined?Math.max(0,G.gap):HK.backup/HK.backupPer) }
-function gameCtx(h,a,year,step){ return {fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, gk:HK_GSTART?{home:gkCtx(h,step),away:gkCtx(a,step)}:undefined, seed:strHash(h+"|"+a+"|"+year+"|"+step),
+function gameCtx(h,a,year,step){ return {tm:[h,a,year,step],   /* round 151: which club is which, for the tactical system */
+  fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, gk:HK_GSTART?{home:gkCtx(h,step),away:gkCtx(a,step)}:undefined, seed:strHash(h+"|"+a+"|"+year+"|"+step),
   sh:hkV12()?{home:hkShapeT(h),away:hkShapeT(a)}:undefined, ln:hkGdV()?{home:hkLnT(h),away:hkLnT(a)}:undefined} }
 /* engine 26: what tonight's lines work with: the top line's and pair's gap over the men behind them (rating points by
    position weight; a hurt man's place taken as his minutes are: the backup up, a walk-on behind him, POS drop down), and
@@ -5473,17 +5635,26 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
      the rink has shown (overtime's too, the shootout not), each stop and each goal against (not into an empty net) the
      goalie in net's (the backup once he's in), the empty-net goals named; each man by his full name, so a tap opens his
      page (Muse: a goalie's surname opened a skater's who shared it) and two of one surname read apart (surnameIn) */
-  function liveStats44(L){ const rows={}, g=L.g, sides=["home","away"], tmOf=sd=>sd==="home"?g.home:g.away, G={home:{},away:{}}, en={home:0,away:0}, sh={home:0,away:0}, gl={home:0,away:0}, svN={home:0,away:0};
+  function liveStats44(L){ const rows={}, g=L.g, sides=["home","away"], tmOf=sd=>sd==="home"?g.home:g.away, G={home:{},away:{}}, en={home:0,away:0}, sh={home:0,away:0}, gl={home:0,away:0}, svN={home:0,away:0}, asT={home:0,away:0};   /* round 151: assists, per side, for the panel Ian reads */
     let cur=null; const keeper=sd=>{ const R=(SEA.roster&&SEA.roster[tmOf(sd)])||[]; return R[hkNetIdx(g,L.drives,cur||L.drives[L.drives.length-1],sd,L)] };
     const one=(d,fl)=>{ if(!d||typeof d.seg!=="number")return; cur=d; let E=null; try{ E=hlEvPlan(L,d) }catch(e){ return }
       (E.clips||[]).forEach(c=>{ if(c.f>=fl||!c.who||!c.tm||c.kind==="red"||c.so)return; const at=c.home?"home":"away", df=at==="home"?"away":"home", key=c.tm+"|"+c.who;
-        const r=rows[key]=rows[key]||{tm:c.tm,nm:surnameIn(c.who,g),full:c.who,g:0,s:0}; r.s++; sh[at]++; if(c.kind==="goal"){ r.g++; gl[at]++ } else svN[df]++;
+        const r=rows[key]=rows[key]||{tm:c.tm,nm:surnameIn(c.who,g),full:c.who,g:0,s:0,a:0}; r.s++; sh[at]++; if(c.kind==="goal"){ r.g++; gl[at]++ } else svN[df]++;
+          /* round 151 (Ian, 12 Dec: "In stats I'm seeing goals and shots but not assists, this should be being tracked as
+             well as ideally minutes played"). The clip already carried the assist (an) and its event carries the second
+             (e.an2); the panel simply threw them away. Each assister gets his own row, which is also how he appears at
+             all when he has not had a shot. Unnamed men ("a forward") are skipped. */
+          if(c.kind==="goal"){ const AS=[c.e&&c.e.an,c.e&&c.e.an2].filter(x=>typeof x==="string"&&x&&x!=="a forward"&&x!==c.who);   /* measured: the clip's own `an` is the array of skaters on the ice, not the assist; the assist is on the event (e.an, e.an2) */
+            AS.forEach(an=>{ const ak=c.tm+"|"+an, q=rows[ak]=rows[ak]||{tm:c.tm,nm:surnameIn(an,g),full:an,g:0,s:0,a:0}; q.a=(q.a||0)+1; asT[at]++ }) }
         if(c.kind==="goal"&&c.en){ en[at]++; return } const k=keeper(df); if(!k)return; const q=G[df][k.n]=G[df][k.n]||{tm:tmOf(df),nm:surnameIn(k.n,g),full:k.n,g:0,s:0,gk:1,sv:0,ga:0}; if(c.kind==="goal")q.ga++; else q.sv++ }) };
     (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>one(d,9));
     const P=L.pb; if(P&&P.d&&!L.done)one(P.d,hlEvCurF(P.d));
-    const TT={}, EN=en.home||en.away; sides.forEach(sd=>{ const o=sd==="home"?"away":"home"; TT[tmOf(sd)]=[["Goals",gl[sd]],["Shots on goal",sh[sd]],["Saves",svN[sd]]].concat(EN?[["Empty-net goals",en[sd]]]:[]);
+    const TT={}, EN=en.home||en.away; sides.forEach(sd=>{ const o=sd==="home"?"away":"home"; TT[tmOf(sd)]=[["Goals",gl[sd]],["Assists",asT[sd]],["Shots on goal",sh[sd]],["Saves",svN[sd]]].concat(EN?[["Empty-net goals",en[sd]]]:[]);
       const ks=Object.values(G[sd]); if(!ks.length){ const k=keeper(sd); if(k)ks.push({tm:tmOf(sd),nm:surnameIn(k.n,g),full:k.n,g:0,s:0,gk:1,sv:0,ga:0}) } ks.forEach((q,i)=>rows[tmOf(sd)+"|GK|"+q.full]=q) });
-    const T=lsOut(rows,(a,b)=>(a.gk||0)-(b.gk||0)||b.g-a.g||b.s-a.s,r=>r.gk?`${r.sv} saves, ${r.ga} against`:`${r.g?(r.g>1?r.g+" goals, ":"goal, "):""}${r.s} shot${r.s>1?"s":""}`); T.__team=TT; return T }
+    /* round 151: assists and minutes in the live panel. TOI is the game's own record (drives[0].toi), the same
+       place the box score reads it, so the two cannot disagree. Shown only when the game kept it. */
+    const TOI=(g.drives&&g.drives[0]&&g.drives[0].toi)||{};
+    const T=lsOut(rows,(a,b)=>(a.gk||0)-(b.gk||0)||(b.g+(b.a||0))-(a.g+(a.a||0))||b.g-a.g||b.s-a.s,r=>r.gk?`${r.sv} saves, ${r.ga} against`:`${r.g?(r.g>1?r.g+" goals, ":"goal, "):""}${r.a?r.a+" assist"+(r.a>1?"s":""):""}${r.a&&r.s?", ":""}${r.s?r.s+" shot"+(r.s>1?"s":""):(r.a||r.g?"":"0 shots")}${TOI[r.full]>0?", "+TOI[r.full]+" min":""}`); T.__team=TT; return T }
   function liveStats(L){ if(hkV44())return liveStats44(L); const rows={}, sur=n=>n?String(n).split(" ").slice(-1)[0]:"?";
     const one=(d,fl)=>{ if(!d||typeof d.seg!=="number"||d.so)return; let E=null; try{ E=hlEvPlan(L,d) }catch(e){ return } (E.clips||[]).forEach(c=>{ if(c.f>=fl||!c.who||!c.tm||c.kind==="red"||c.so)return; const key=c.tm+"|"+c.who, r=rows[key]=rows[key]||{tm:c.tm,nm:sur(c.who),g:0,s:0}; r.s++; if(c.kind==="goal")r.g++ }) };
     (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>one(d,9));
@@ -6062,7 +6233,11 @@ function logGame(pl,pos,line,step,tm,a,b,pa,pb){
   gl.push(step,NAMES.indexOf(home?b:a),(home?1:0)|(LOG_CUP?2:0),home?pa:pb,home?pb:pa,POS.findIndex(P=>P.p===pos));
   for(let i=0;i<w-6;i++)gl.push(i<keys.length?(line[keys[i]]||0):0) }
 /* round 74: the old way, a line per player drawn from his rating and the score (a sport's fallback) */
-function statLinesOld(rng,c){ return c.act.map(x=>({pl:x.pl,pos:x.P,line:gameStats(rng,x.pl,x.i,c.pf,c.pa,c.pf>c.pa)})) }
+/* round 151: the axes live in a module global that the two main stat sites set per club. This older path sets
+   none, so it would have read whichever club was set last. It clears them instead, which is what an older engine
+   should see: no axes at all. */
+function statLinesOld(rng,c){ try{ if(typeof fbTacSimSet==="function")fbTacSimSet(null,null); if(typeof bsTacSimSet==="function")bsTacSimSet(null,null) }catch(e){}
+  return c.act.map(x=>({pl:x.pl,pos:x.P,line:gameStats(rng,x.pl,x.i,c.pf,c.pa,c.pf>c.pa)})) }
 /* a whole number split among weights, one unit at a time (a weight of "rest" takes what the tracked players don't) */
 function splitDraw(rng,n,w){ const out=w.map(()=>0), T=w.reduce((t,x)=>t+Math.max(0,x),0); if(!(T>0))return out;
   for(let k=0;k<n;k++){ let u=rng.r()*T; for(let i=0;i<w.length;i++){ u-=Math.max(0,w[i]); if(u<0||i===w.length-1){ out[i]++; break } } } return out }
@@ -6085,7 +6260,13 @@ class Season{
     this.poll=new LEAGUE.Ranking(Object.assign({},u.perceived));
     SCHED_V=u.schedV||1;                    // see schedOrder
     ENGINE_V=u.engV||1;                     // round 71 (core 20_engine)
-    Object.defineProperty(this,"_styles",{value:typeof styleTable==="function"?styleTable(this):null,writable:true,enumerable:false});   // round 92: club styles from the opening rosters
+    Object.defineProperty(this,"_styles",{value:typeof styleTable==="function"?styleTable(this):null,writable:true,enumerable:false});
+    /* round 151: every computer club's tactical axes for this season, from the squad it starts with, held off the
+       save exactly as _styles is. Built HERE, before a single coach move is replayed, which is the whole point: a
+       reload rebuilds the season from the same universe, so the table comes out the same and a fit-based pick is
+       safe to replay. Reading the roster at call time was the break the round's gate caught, where a trade changed
+       the axis a game played before it replayed under. */
+    Object.defineProperty(this,"_tacCpu",{value:typeof sportTacCpu==="function"?sportTacCpu(this):null,writable:true,enumerable:false});   // round 92: club styles from the opening rosters
     this.sched=LEAGUE.buildSchedule(this.rng,u.perceived,u.year);
     // a season begun before the deterministic draw (schedV 1) can come out differently on each load:
     // the first load on this build keeps its schedule and the dice after it (rebuild saves the lock),
@@ -6128,6 +6309,7 @@ class Season{
     }
     // hockey: how you split the ice time (lines and pairings)
     if(typeof deployEdge==="function"&&(this.userTeam===a||this.userTeam===b))edge+=(this.userTeam===a?1:-1)*deployEdge(this,this.userTeam);
+    if(typeof tacEdge==="function"&&(this.userTeam===a||this.userTeam===b))edge+=(this.userTeam===a?1:-1)*tacEdge(this,this.userTeam);   // round 151
     const venue=neutral?0:((this.hfa&&this.hfa[a])||LEAGUE.tuning.hfa)-LEAGUE.tuning.hfa;
     const mh=typeof moraleEdge==="function"?moraleEdge(this,a,!neutral):0, ma=typeof moraleEdge==="function"?moraleEdge(this,b,false):0;   // round 111
     return {
@@ -6200,6 +6382,9 @@ class Season{
         if(pl&&!hurt)edge+=(this.userTeam===a?1:-1)*featureEdge(this,this.userTeam,this.featured);
       }
       if(typeof deployEdge==="function")edge+=(this.userTeam===a?1:-1)*deployEdge(this,this.userTeam);   // hockey: the ice time
+      /* round 151: your tactical axes, the same way, so the win probability the screen shows and the game the
+         engine plays cannot disagree. A sport with no axes defines no tacEdge and nothing changes. */
+      if(typeof tacEdge==="function")edge+=(this.userTeam===a?1:-1)*tacEdge(this,this.userTeam);
     }
     const venue=neutral?0:((this.hfa&&this.hfa[a])||LEAGUE.tuning.hfa)-LEAGUE.tuning.hfa;
     const w=Math.min(this.step,LEAGUE.weeks);
@@ -6258,6 +6443,7 @@ class Season{
           const LC=F.drives&&LCf?LCf(tm,tm===a?"home":"away",F.drives):null, done=new Set();
           // baseball (round 56): the hitters the log named get its home runs, RBI and hits ("0 HOME RUNS" after a three-run homer: Muse)
           const BL=F.drives&&typeof bsLogCredit==="function"?bsLogCredit(tm,tm===a?"home":"away",F.drives):null;
+          try{ if(typeof fbTacSimSet==="function")fbTacSimSet(this,tm); if(typeof bsTacSimSet==="function")bsTacSimSet(this,tm) }catch(e){}   /* round 151: this club's axes */
           POS.forEach((P,i)=>{
             const pl=hurt.has(i)?this.roster[tm][BK(i)]:this.roster[tm][i];
             if(!pl)return;
@@ -6325,6 +6511,7 @@ class Season{
         const tm=pair[0], pf=pair[1], pa=pair[2];
         const hurt=new Set(this.talent.active(tm).map(x=>x.idx));
         if(typeof statDeploy==="function")statDeploy(this,tm);   // hockey: the box score follows the ice time
+        try{ if(typeof fbTacSimSet==="function")fbTacSimSet(this,tm); if(typeof bsTacSimSet==="function")bsTacSimSet(this,tm) }catch(e){}   /* round 151: this club's axes */
         POS.forEach((P,i)=>{
           // an injured starter's snaps go to his backup
           const pl=hurt.has(i)?this.roster[tm][BK(i)]:this.roster[tm][i];
@@ -7178,6 +7365,63 @@ function dnRowHTML(p,t,label,canPick){
     ${!x.wk&&wk.length<dnWorkouts()?`<button class="skip small" data-dnwork="${p.pid}">Work out</button>`:""}
     ${canPick?`<button class="skip small dnpick" data-dnpick="${p.pid}" data-dnname="${esc(p.n||"")}">Draft</button>`:""}</div>`;
 }
+/* Round 151 build 1, engine 51: THE ROOM REACTS.
+   Tier 2, from the testers: hockey's draft is "a list with a timer", and across the games
+   "outcomes resolve the instant you click, so there is no signing-day suspense anywhere".
+   MEASURED, not read, and it corrected me twice. The room exists in four games, hockey
+   included, and a staged reveal exists too, but this file's own comment says what it is:
+   the delay is CSS and nothing waits on it, so six names land in the DOM at once and fade
+   in over 1.8 seconds. Nothing is withheld and nothing reacts. A phone shot found the
+   second half of it: the offseason page draws training focus first, so draft night opens
+   on a wall of training chips with "You're on the clock" below the fold.
+   What a list cannot tell you is what the picks MEAN for you, and every fact needed is
+   already here: your board (P.board, in your order), your scouts' read of each man
+   (dnRead), and the picks themselves. So the room now says it.
+   Presentation only: these lines describe picks ALREADY made. The draft computes in
+   batches up to your pick and stops (measured: 6 of a 32-long order in pro football, 5 in
+   hockey), so no result field moves and letting your staff pick gives the identical class. */
+/* UNGATED, Ian's decision, 12 December 2026. The lines are display over picks already
+   made, so no result moves on any engine, and gating would have cost testers a whole
+   draft: the engine is adopted when the summer commits and the draft runs before that, so
+   an engine-50 career would not have seen the room until its SECOND summer. Round 149 set
+   the precedent with the h2h line for the same reason. The cost is paid in the old-career
+   proof, where `screens` now moves wherever a draft is drawn; that is measured and named
+   in the round notes rather than waved through. */
+function dnRoomV51(){ return true }
+/* the run: three of a position in the last few picks is a run, and it is what a room notices */
+function dnRun(since){
+  try{ if(since.length<3)return null;
+    const tail=since.slice(-5), c={};
+    tail.forEach(d=>{ c[d.p]=(c[d.p]||0)+1 });
+    let best=null; Object.keys(c).forEach(k=>{ if(!best||c[k]>c[best])best=k });
+    return best&&c[best]>=3?{pos:best,n:c[best],of:tail.length}:null }catch(e){ return null } }
+/* the men off YOUR board, in your own order, taken since you last picked */
+function dnRaided(since,board){
+  try{ if(!board||!board.length)return [];
+    return since.map(d=>({d:d,at:board.indexOf(d.pid)})).filter(x=>x.at>=0).sort((a,b)=>a.at-b.at) }catch(e){ return [] } }
+function dnRoomLines(D,t,since,boardList){
+  try{ if(!dnRoomV51()||!since||!since.length)return "";
+    const out=[];
+    const raid=dnRaided(since,boardList||[]);
+    if(raid.length){ const top=raid[0], d=top.d;
+      out.push(top.at===0
+        ? `<b>${esc(d.n)}</b> was top of your board. ${esc(d.team)} took him at #${d.overall}.`
+        : `<b>${esc(d.n)}</b> was ${nth(top.at+1)} on your board, gone at #${d.overall}.`);
+      /* nOf takes the plural as its THIRD argument, or it appends an s: this read
+         "2 mans off your board", which reading the rendered line caught and a count never
+         would have. */
+      if(raid.length>1)out.push(`${nOf(raid.length,"man","men")} off your board are gone since your last pick.`); }
+    const run=dnRun(since);
+    if(run)out.push(`${cap(nOf(run.n,posWord(run.pos)))} in the last ${run.of} picks. It is a run.`);
+    if(!out.length){
+      /* nothing of yours touched: say what the room is doing anyway, from the picks */
+      const last=since[since.length-1];
+      if(last)out.push(`${esc(last.team)} take <b>${esc(last.n)}</b> at #${last.overall}.`); }
+    return `<div class="dnroom">`+out.slice(0,2).map(x=>`<div class="dnsay">${x}</div>`).join("")+`</div>` }
+  catch(e){ return "" } }
+function nth(n){ const s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]) }
+function cap(x){ return String(x||"").charAt(0).toUpperCase()+String(x||"").slice(1) }
+function posWord(p){ return String(p||"player") }
 function draftNightHTML(){
   const t=dnTeam(), D=dnState(), P=S.off.picks, mine=D.picks.filter(d=>d.team===t), wk=P.workouts||[];
   const last=mine.length?mine[mine.length-1].overall:0;
@@ -7189,12 +7433,34 @@ function draftNightHTML(){
     return `<div class="dnline${step!==null?" dnrev":""}"${step!==null?` style="animation-delay:${Math.round(i*step)}ms"`:""}><span class="dpick">#${d.overall}</span>
       <span class="dnwho"><b style="color:${teamInk(d.team)}">${esc(d.team)}</b> ${plSafe("#draft:"+d.pid,d.n)} <span class="dpos">${esc(d.p)}</span>${board.has(d.pid)?` <span class="dgone">off your board</span>`:""}</span>
       <span class="dnsc">~${x.sr} / ~${x.spot}</span></div>` };
+  /* ROUND 151: the picks ARRIVE, one at a time. What was here before was a CSS fade whose
+     own comment admitted it: "the delay is CSS; nothing waits on it". Every name was in the
+     DOM the instant you clicked and simply faded in over 1.8 seconds, which is why the
+     testers called this "a list with a timer". Nothing was withheld, so nothing could
+     surprise you.
+     The reveal is SAVED STATE moved by a handler, never a timer: a timer that changes the
+     DOM makes the `screens` hash flaky, and nothing here is waited on by doAdvance or by
+     the commit. It is keyed to the last pick of the batch, so a new batch starts closed
+     and a revisit of the same batch stays where you left it.
+     Display only: these picks were computed before you clicked (the draft runs in batches
+     up to your pick and stops), so withholding the DRAWING of them moves no result, and
+     "Skip to my pick" gives the identical class. */
+  const revKey=since.length?since[since.length-1].overall:0;
+  if(!S.dnRev||S.dnRev.k===undefined||S.dnRev.key!==revKey)S.dnRev={key:revKey,k:0};
+  const shownN=Math.min(since.length,S.dnRev.k|0), waiting=since.length-shownN;
   let tk="";
-  if(since.length){ const SHOW=6, old=since.slice(0,-SHOW), now=since.slice(-SHOW), step=Math.min(220,1800/now.length);
+  if(since.length){ const seen=since.slice(0,shownN), SHOW=6,
+      old=seen.slice(0,-SHOW), now=seen.slice(-SHOW);
     tk=`<div class="grouphead">${last?"Since your last pick":"The picks before yours"}</div>`
       +(old.length?`<details class="dnfold"><summary>${nOf(old.length,"earlier pick")}</summary>${old.map(d=>tick(d,0,null)).join("")}</details>`:"")
-      +now.map((d,i)=>tick(d,i,step)).join("")+`<div class="note">Beside each name: your scouts' read of him now, then his ceiling.</div>` }
-  if(D.stop){
+      +now.map((d,i)=>tick(d,i,null)).join("")
+      +(seen.length?dnRoomLines(D,t,seen,P.board||[]):"")
+      +(waiting
+        ? `<div class="dnwait">${nOf(waiting,"pick")} still to come before you are up.</div>`
+          +`<button class="skip" data-dnone="1">${shownN?"Next pick":"Start the draft"}</button>`
+          +`<button class="skip" data-dnskip="1">Skip to my pick</button>`
+        : `<div class="note">Beside each name: your scouts' read of him now, then his ceiling.</div>`) }
+  if(D.stop&&!waiting){
     const s=D.stop, avail=D.prospects.filter(p=>!p.taken).map(p=>{ const x=dnRead(p.pid,t); return Object.assign({},p,{v:dnVal(x),sr:x.sr,spot:x.spot}) }).sort((a,b)=>b.v-a.v);
     const ahead=s.next?s.next-s.overall-1:0, gone=dnMock(avail,ahead,(U.seed||0)*2246822519^SEA.year*31337^s.overall,dnTeamsBetween(D.order,s.overall,s.next||s.overall));
     const lab=p=>!s.next?"":dnLabel(gone[p.pid]||0,s.next);
@@ -7211,6 +7477,11 @@ function draftNightHTML(){
         +(pin.length?`<div class="grouphead">Worked out, further down your list</div>`+pin.map(p=>dnRowHTML(p,t,lab(p),true)).join(""):""); }
     if(s.next)h+=`<div class="note">"Likely there" is a mock of the picks before your next one, from your scouts' numbers; other teams see the class their own way.</div>`;
     h+=`<button class="skip" data-dnrest="1">Let my staff make the rest of my picks</button>`;
+  }else if(waiting){
+    /* the room is still filling: the picks lead, your board waits its turn */
+    h+=`<div class="banner"><div class="bkick">Round ${D.stop?D.stop.round:1}</div>`
+     + `<div class="btitle">${shownN?"On the clock, elsewhere.":"The draft is under way."}</div>`
+     + `<div class="bsub">${D.stop?`You pick at #${D.stop.overall}.`:""}</div></div>`+tk;
   }else{
     h+=`<div class="banner"><div class="bkick">${SEA.year} draft</div><div class="btitle">Your class is in.</div>
       <div class="bsub">They join the roster when the new season's rosters are set.</div></div>`+tk;
@@ -7223,6 +7494,14 @@ function draftNightHTML(){
 }
 let dnArmed=null; const DN_ARM=1e12;   // round 120: the second tap's ask doesn't expire
 function bindDraftNight(){
+  /* round 151: the reveal's two controls. Saved state moved by a handler, so a reload
+     keeps your place and nothing is on a clock. "Skip to my pick" is always offered, so
+     the ceremony can never hold anyone up. */
+  try{
+    const go=f=>{ f(); try{ save() }catch(e){} render() };
+    document.querySelectorAll("[data-dnone]").forEach(b=>b.onclick=()=>go(()=>{ S.dnRev=S.dnRev||{k:0}; S.dnRev.k=(S.dnRev.k|0)+1 }));
+    document.querySelectorAll("[data-dnskip]").forEach(b=>b.onclick=()=>go(()=>{ S.dnRev=S.dnRev||{k:0}; S.dnRev.k=9999 }));
+  }catch(e){}
   const P=S.off.picks, go=()=>{ save(); render(); window.scrollTo({top:0,behavior:"auto"}) };
   // the pick you've tapped once lives in the game, not on the button: the board redraws as picks land, and a redraw
   // between the two taps quietly reset it (Instinct). Tapped again within fifteen seconds, it's yours (round 72: five went
@@ -7824,6 +8103,315 @@ function rbBannerHTML(B){
   const got=B.filter(x=>x.got), lost=B.filter(x=>!x.got);
   return `<div class="bnews small"><b>Your board:</b> ${got.length?"signed "+got.map(x=>`${esc(x.n)} (${esc(x.p)}, ${x.stars}\u2605)`).join(", "):"nobody signed"}${lost.length?`; lost ${lost.map(x=>`${esc(x.n)} (${esc(x.p)}) to ${esc(x.to||"another program")}`).join(", ")}`:""}.</div>`;
 }
+/* SIGNING DAY. Round 151, the offseason becomes a night rather than a form.
+
+   The testers' sentence, which is about the whole offseason and not only the draft:
+   "outcomes resolve the instant you click, so there is no signing-day suspense anywhere".
+   College football and college basketball have no draft at all: their class simply appears
+   on the roster when the summer commits, with no moment at all. MEASURED before building:
+   a committed class is 19 NAMED men in cfb (Devonte Lockhart QB 74, Makai Song WR2 79) and
+   7 in ncaab, so there is something to name.
+
+   DISPLAY ONLY, and that is measured, not asserted: the class is built in ONE pass inside
+   endSeason, and this file reads the result afterwards. Nothing here feeds the engine, the
+   order of reveals changes nothing, and revealing all of them at once gives the identical
+   class. So it is ungated, like the draft room's lines (Ian, 12 December 2026), and reaches
+   a career at its very next summer instead of the one after.
+
+   The reveal position is SAVED STATE moved by a handler, never a timer: a timer that
+   changes the DOM makes the `screens` hash flaky, and nothing here is waited on by
+   doAdvance or by the commit. */
+
+function signingOn(){ const G=S.sign; return !!(G&&G.men&&G.men.length&&!G.done) }
+
+/* Called straight after endSeason, with the names the roster held before it.
+   Diffed as a MULTISET, so a newcomer who happens to share a name with a man who left is
+   still counted (CLAUDE.md: a club can carry two men of one name). */
+function signingCapture(before){
+  try{
+    if(typeof LEAGUE==="undefined"||!LEAGUE.offseason)return;
+    /* cfb and ncaab sign a class; epl works a market, where men go OUT as well as in and a
+       deadline day that only showed arrivals would miss half of what the window is.
+       MEASURED on a quiet Arsenal window: 1 in (Nathan Lewis GK 73), 1 OUT (Hugo Bernard). */
+    const kind=(LEAGUE.id==="cfb"||LEAGUE.id==="ncaab")?"class":(LEAGUE.id==="epl"?"market":null);
+    if(!kind)return;
+    if(!SEA||!SEA.roster)return;
+    const R=SEA.roster[S.myTeam]||[]; if(!R.length)return;
+    const prev=(before||[]).filter(x=>x&&x.n);
+    const had={}; prev.forEach(p=>{ had[p.n]=(had[p.n]||0)+1 });
+    const men=[];
+    R.forEach((p,i)=>{ if(!p||!p.n)return;
+      if(had[p.n]){ had[p.n]--; return }
+      men.push({n:p.n,p:p.p||"",r:p.r||0,i:i,out:false}) });
+    if(kind==="market"){
+      const now={}; R.forEach(p=>{ if(p&&p.n)now[p.n]=(now[p.n]||0)+1 });
+      prev.forEach(p=>{ if(now[p.n]){ now[p.n]--; return }
+        men.push({n:p.n,p:p.p||"",r:p.r||0,i:-1,out:true}) });
+    }
+    if(!men.length)return;
+    /* best first is a worse night: the class is revealed in roster order, and the room
+       says when the man on screen is the best of it */
+    S.sign={y:SEA.year,team:S.myTeam,men:men,at:0,done:false,kind:kind};   /* _rank is derived, rebuilt on demand, never saved */
+  }catch(e){}
+}
+function signingAdvance(all){
+  const G=S.sign; if(!G)return;
+  G.at=all?G.men.length:Math.min(G.men.length,(G.at|0)+1);
+}
+/* a senior night is closed by kicking off: the button says "Play the game" and means it */
+function signingPlay(){
+  const wasSenior=S.sign&&S.sign.kind==="senior";
+  signingClose();
+  if(wasSenior){ try{ if(typeof doAdvance==="function")doAdvance() }catch(e){} } }
+function signingClose(){ if(S.sign)S.sign.done=true }
+
+/* What the room says about the man just revealed. Every fact comes from the class itself
+   or from the roster he has joined, so there is nothing here the engine does not already
+   know. */
+/* A room that says something about every man says nothing. MEASURED on a real 19-man
+   class: the first version spoke 17 times and six of its first six lines were "He is
+   already your best X", because a 19-man class on a 40-man roster outranks whoever is
+   left at most positions. It read as a template, not a night. So the room is rationed:
+   the best man always, then at most three who genuinely walk in (by a clear margin, the
+   biggest margins first), at most two who push a returner, and one line for a run. Every
+   other name passes in silence, which is what makes the ones that speak land. */
+function signingRank(G){
+  if(G._rank)return G._rank;
+  const R=(SEA.roster||{})[G.team]||[];
+  const mineAt=p=>R.filter((q,i)=>q&&q.p===p&&G.men.every(x=>x.i!==i));
+  const inOnly=(G.kind==="senior"||G.kind==="farewell")?[]:G.men.filter(m=>!m.out);
+  const best=inOnly.reduce((b,x)=>!b||x.r>b.r?x:b,null);
+  const walk=[], push=[];
+  inOnly.forEach(m=>{
+    if(best&&m.n===best.n)return;
+    const at=mineAt(m.p), top=at.length?at.reduce((b,p)=>!b||p.r>b.r?p:b,null):null;
+    if(!top){ walk.push({n:m.n,by:99,none:true}); return }
+    if(m.r-top.r>=5)walk.push({n:m.n,by:m.r-top.r,pos:m.p});
+    else if(m.r>=top.r-2)push.push({n:m.n,who:top.n}); });
+  walk.sort((a,b)=>b.by-a.by);
+  const runPos=(()=>{ const c={}; G.men.forEach(m=>{ c[m.p]=(c[m.p]||0)+1 });
+    let k=null; Object.keys(c).forEach(x=>{ if(c[x]>=3&&(!k||c[x]>c[k]))k=x }); return k?{p:k,n:c[k]}:null })();
+  /* A NIGHT HAS A FIXED NUMBER OF BEATS, whatever the class size. Rationing per man was
+     not enough: a 7-man class still spoke 5 times, so nearly every name had a line and it
+     read as a template again, which test/signingday.js caught. Three to six beats, built
+     in priority order and then cut to the cap. */
+  const cap=Math.max(2,Math.min(6,Math.ceil(G.men.length/3)));
+  const queue=[];
+  if(G.kind==="farewell"){
+    /* The words must be TRUE of the man named, not merely evocative. These men are
+       filtered on RAW age, while the retirement curve runs on an age adjusted for position
+       and engine, so a man of 33 here can carry odds of zero. The first version said "Few
+       play on from here", which is a probability claim this does not know: at an adjusted
+       33 the shared curve is 0.18, so most of them DO play on. What is verifiable is the
+       order, since the list is sorted oldest first, and the age itself. Same fault as the
+       "was the last time" line: nothing fails, and the screen is simply wrong. */
+    const o=G.men[0];
+    if(o)queue.push([o.n,`The oldest man in your squad, at ${o.age}.`]);
+    if(G.men[1])queue.push([G.men[1].n,`${G.men[1].age}, and not far behind him.`]);
+  }
+  if(G.kind==="senior"){
+    const best=G.men[0];                      /* already sorted by rating */
+    if(best)queue.push([best.n,`The best of them, and the loudest cheer of the night.`]);
+    if(G.men[1]&&G.men[1].r>=60)queue.push([G.men[1].n,`A ${G.men[1].r}-rated man you will have to replace.`]);
+    const thin=G.men.length;
+    if(thin>=6&&G.men[2])queue.push([G.men[2].n,`${nOf(thin,"man","men")} walk tonight. Next year is a rebuild.`]);
+  }
+  /* a market says goodbye as well as hello, and the man you lose is the news */
+  if(G.kind==="market"){
+    const left=G.men.filter(m=>m.out).sort((a,b)=>b.r-a.r);
+    if(left.length)queue.push([left[0].n,left.length>1
+      ? `The biggest of ${nOf(left.length,"departure")}.`
+      : `He leaves the club.`]);
+  }
+  if(best)queue.push([best.n,G.kind==="market"?`The best of your business.`:`The best of the class.`]);
+  walk.slice(0,3).forEach(w=>queue.push([w.n,w.none
+    ? `Nobody else is left at ${esc(w.pos||"the spot")}; the job is his.`
+    : `He is already your best ${esc(w.pos)}, by ${w.by}.`]));
+  if(runPos){ const lastOfRun=G.men.filter(m=>m.p===runPos.p).slice(-1)[0];
+    if(lastOfRun)queue.push([lastOfRun.n,`${nOf(runPos.n,esc(runPos.p))} in this class. That is a plan.`]) }
+  push.slice(0,2).forEach(w=>queue.push([w.n,`He pushes ${esc(w.who)} from day one.`]));
+  const said={}; let said_n=0;
+  queue.forEach(([n,line])=>{ if(said_n>=cap||said[n])return; said[n]=line; said_n++ });
+  G._rank=said; return said;
+}
+function signingSay(G,k){
+  try{
+    const m=G.men[k]; if(!m)return "";
+    const said=signingRank(G)[m.n];
+    return said?`<div class="sgsay">${said}</div>`:"";
+  }catch(e){ return "" } }
+
+function signingHTML(){
+  const G=S.sign, mkt=G.kind==="market", sen=G.kind==="senior", fw=G.kind==="farewell";
+  const shown=G.men.slice(0,G.at), left=G.men.length-G.at;
+  const ins=G.men.filter(m=>!m.out).length, outs=G.men.length-ins;
+  let h=`<div class="dateline"><h2>${fw?"The last home game":sen?"Senior night":mkt?"Deadline day":"Signing day"}</h2><span>${G.y}</span></div>`;
+  const done=G.at>=G.men.length;
+  h+=`<div class="banner"><div class="bkick">${esc(G.team)}</div>`
+   + `<div class="btitle">${done?(fw?"That may have been the last time this crowd sees him.":sen?"They walk off for the last time.":mkt?"The window is shut.":"Your class is in.")
+       :G.at?(fw?"And he may not be the only one.":sen?"The next name is called.":mkt?"The phone is still going.":"They keep coming.")
+       :(fw?"The home crowd stood for him at the end of the regular season.":sen?"Their last night in this building.":mkt?"The window is open.":"The first fax is through.")}</div>`
+   + `<div class="bsub">${done
+       ? (sen
+          ? `${nOf(G.men.length,"man","men")} in their final year, honoured before kickoff.`
+          : mkt
+          ? `${nOf(ins,"man","men")} in, ${outs} out.`
+          : `${nOf(G.men.length,"man","men")} signed. They are on the roster for ${G.y}.`)
+       : `${nOf(left,"name")} still to come.`}</div></div>`;
+  if(shown.length){
+    h+=`<div class="grouphead">${fw?"Into his last years":sen?"Called out tonight":mkt?"Business done":"Signed"}</div>`;
+    h+=shown.map((m,k)=>`<div class="sgrow${k===G.at-1?" sgnew":""}${m.out?" sgout":""}">`
+      + `<div class="fmain"><div class="fname">${m.out?`<span class="sgtag">OUT</span> `:""}${esc(m.n)} <span class="dpos">${esc(m.p)}</span></div>`
+      + `<div class="fnote">${fw?`${m.age}, and ${m.r} overall`:sen?`${m.r} overall, final year`:m.out?"leaves the club":`scouts say ~${m.r}`}</div>${signingSay(G,k)}</div></div>`).join("");
+  }
+  if(!done){
+    h+=`<button class="skip" data-sgnext="1">Next name</button>`;
+    h+=`<button class="skip" data-sgall="1">${fw?"Who else":sen?"Call them all":mkt?"Show the whole window":"Show the whole class"}</button>`;
+  }else{
+    h+=`<button class="skip" data-sgdone="1">${fw?"Carry on":sen?"Play the game":`On to ${G.y}`}</button>`;
+  }
+  return h;
+}
+function bindSigning(){
+  try{
+    const go=(f)=>{ f(); save(); render() };
+    document.querySelectorAll("[data-sgnext]").forEach(b=>b.onclick=()=>go(()=>signingAdvance(false)));
+    document.querySelectorAll("[data-sgall]").forEach(b=>b.onclick=()=>go(()=>signingAdvance(true)));
+    document.querySelectorAll("[data-sgdone]").forEach(b=>b.onclick=()=>go(()=>signingPlay()));
+  }catch(e){}
+}
+
+/* SENIOR NIGHT. Round 151, tier 1 thread 4: "no senior night, no veteran's last game".
+   The college games say goodbye to nobody: a man in his final year plays his last home
+   game and the screen never mentions it, then he is simply gone from the roster in the
+   summer. MEASURED before building: players carry `c`, the class year, spread
+   {0:2, 1:6, 2:10, 3:22} on a 40-man cfb roster, so c===3 is the final year and there is
+   something real to name. The schedule is a flat array of fixtures each carrying its own
+   `week`, and the user has 12 fixtures of which 6 are at home.
+
+   Fires ONCE per season, on the last home fixture, in the regular season only. The
+   once-a-year flag matters: `SEA.weeks` stops growing when the postseason starts, so a
+   check that re-reads the last week would fire again at every postseason step. That trap
+   is already in CLAUDE.md and it is why `S.senY` exists.
+   Display only, and skippable, like signing day: it names men the season already decided. */
+/* A fixture's number: college numbers by `week`, and the pro leagues are measured rather
+   than assumed, since assuming cost senior night its first run. Returns null when a
+   league numbers its fixtures by neither, and then no night fires there at all. */
+function seniorFixNo(g){ return !g?undefined:g.week!==undefined?g.week:g.day!==undefined?g.day:undefined }
+function seniorLastHomeWeek(sea,team){
+  try{ const S2=sea.sched; if(!Array.isArray(S2))return null;
+    let w=null;
+    S2.forEach(g=>{ if(!g||g.home!==team)return; const no=seniorFixNo(g); if(no===undefined)return;
+      if(w===null||no>w)w=no });
+    return w }catch(e){ return null } }
+/* THE VETERAN'S LAST GAME. Tier 1 thread 4's other half: "no veteran's last game". A man
+   of 36 plays his last home game and the crowd is told nothing; in the summer he is simply
+   gone from the roster.
+   MEASURED: all five pro leagues share one retirement curve, on an age adjusted for
+   position and engine: 0.9 at 36, 0.6 at 35, 0.35 at 34, 0.18 at 33, 0.08 at 32. This
+   names men of 34 and over, oldest first, and says it in WORDS: Ian's design rule is that
+   the engine's numbers stay hidden, and the adjustment means a raw age is not the odds
+   anyway. So the screen says "may", never a percentage. */
+function farewellMen(sea,team){
+  const R=(sea.roster[team]||[]).filter(Boolean);
+  return R.map((p,i)=>({p:p,i:i}))
+    /* 33 and over, which is where the shared curve puts a man at 0.18 or more. MEASURED:
+       hockey's oldest man is 33 and soccer's is 31, so soccer never has a farewell at all
+       and hockey's only just qualifies. A threshold of 34 fired in two leagues of five. */
+    .filter(x=>(x.p.age||0)>=33)
+    .sort((a,b)=>((b.p.age||0)-(a.p.age||0))||((b.p.r||0)-(a.p.r||0)))
+    .map(x=>({n:x.p.n,p:x.p.p||"",r:x.p.r||0,age:x.p.age||0,i:x.i,out:true})); }
+/* MEASURED: Arsenal's last LEAGUE home game is its final fixture, so the next advance
+   opens the summer and the pro trigger below never gets an advance to run in. Any team
+   whose last home game ends its season would miss the farewell, which is about half of
+   them. This is the second trigger, fired as the summer opens, and `S.senY` keeps the two
+   from both landing in one season. College keeps one trigger only: its ceremony is
+   pre-kickoff by definition. */
+function farewellAtSeasonEnd(){
+  try{
+    if(typeof LEAGUE==="undefined")return false;
+    if(LEAGUE.id==="cfb"||LEAGUE.id==="ncaab")return false;
+    if(!SEA||!SEA.roster||!S.myTeam)return false;
+    if(S.senY===SEA.year)return false;
+    const men=farewellMen(SEA,S.myTeam);
+    if(!men.length)return false;
+    S.senY=SEA.year;
+    S.sign={y:SEA.year,team:S.myTeam,men:men,at:0,done:false,kind:"farewell",opp:""};
+    return true;
+  }catch(e){ return false } }
+function seniorCapture(){
+  try{
+    if(typeof LEAGUE==="undefined")return false;
+    const coll=(LEAGUE.id==="cfb"||LEAGUE.id==="ncaab");
+    if(!SEA||!SEA.roster||!S.myTeam)return false;
+    if(S.senY===SEA.year)return false;                   /* once a season, either trigger */
+    /* The college ceremony is a regular-season moment and keeps that guard. The pro
+       farewell cannot: MEASURED, hockey's last home game is its last regular-season day,
+       so by the next advance the phase has already left "week" and the night was blocked
+       (42 of 42 home games played, never fired). */
+    if(coll&&SEA.phase!=="week")return false;
+    /* BEFORE the game, not after. The ceremony is pre-kickoff, and a night that fired at
+       the end of the advance pre-empted the result card, which is the whole payoff for
+       playing the game. So this runs at the TOP of doAdvance and looks at the week about
+       to be played.
+       MEASURED: a PLAYED game in SEA.weeks carries no `week` at all (its keys are home,
+       away, hp, ap, hh, ah, neutral, winner, loser, margin, shift, conf, hrank, arank,
+       hrec, arec); only the FIXTURE in SEA.sched is numbered. The first version compared
+       a played game's `week` and so returned every time: senior night fired 0 times in
+       both colleges. */
+    /* WHEN. Two different answers, each measured, because one does not fit both.
+       COLLEGE, before the game, which is where the ceremony belongs. Fixtures are 0-BASED
+       while the weeks label is 1-based: after 5 played weeks the label reads "Week 5" and
+       the fixture played was numbered 4, so the fixture ABOUT to be played is the label's
+       own number. The first version used `weeks.length+1` and fired a week early, before
+       the second-to-last home game; the probe that passed it had only checked that the
+       button played A game, never that it was the last HOME game. Verified both ways now:
+       cfb 5 -> 6 of 6 home games, ncaab 17 -> 18 of 18.
+       PRO, after the game. The same parse does NOT identify a fixture there: pro football
+       plays 17 fixtures across 18 weeks and hockey labels by day up to 191, and both fired
+       on an advance that played no home game at all (nfl 8 -> 8 of 9, nhl 41 -> 41 of 42).
+       So the pros count what has actually been PLAYED, which needs no numbering and is
+       exact in every league: the farewell comes once the last home game is behind him. */
+    let fix=null;
+    if(coll){
+      const W0=SEA.weeks||[];
+      const lab0=String((W0[W0.length-1]||{}).label||"");
+      const m0=lab0.match(/(\d+)/);
+      const wk=W0.length?(m0?+m0[1]:W0.length):0;
+      const lastHome=seniorLastHomeWeek(SEA,S.myTeam);
+      if(lastHome===null||wk!==lastHome)return false;
+      fix=(SEA.sched||[]).find(g=>g&&seniorFixNo(g)===wk&&g.home===S.myTeam);
+      if(!fix)return false;
+    }else{
+      const homeTotal=(SEA.sched||[]).filter(g=>g&&g.home===S.myTeam).length;
+      if(!homeTotal)return false;
+      let homePlayed=0;
+      (SEA.weeks||[]).forEach(w=>(w.games||[]).forEach(g=>{
+        if(g&&g.home===S.myTeam&&!g.cup)homePlayed++ }));
+      /* MEASURED: soccer played 27 home games against 19 home FIXTURES, because cup ties
+         are NOT in SEA.sched. Counting every home game therefore overshoots and the
+         farewell can fire with league home games still to come. The previous version of
+         this said so in a comment and changed nothing, which is the trap CLAUDE.md names:
+         an operation that claims success without doing the thing. So count LEAGUE home
+         games only, the same `cup` flag the rest of the code picks games by. */
+      if(homePlayed<homeTotal)return false;
+    }
+    let sen, kind;
+    if(coll){
+      const R=(SEA.roster[S.myTeam]||[]).filter(Boolean);
+      sen=R.map((p,i)=>({p:p,i:i})).filter(x=>x.p.c===3)
+        .sort((a,b)=>(b.p.r||0)-(a.p.r||0))
+        .map(x=>({n:x.p.n,p:x.p.p||"",r:x.p.r||0,i:x.i,out:true}));
+      kind="senior";
+    }else{
+      sen=farewellMen(SEA,S.myTeam);
+      kind="farewell";
+    }
+    if(!sen.length)return false;
+    S.senY=SEA.year;
+    S.sign={y:SEA.year,team:S.myTeam,men:sen,at:0,done:false,kind:kind,opp:(fix&&fix.away)||""};
+    return true;
+  }catch(e){ return false } }
 /* round 87 (Ian, the player attributes design): a player is a shape, not one number. Each sport names 7-10
    attributes (ATTRS, in its 10_players.js); each player carries the ones of his group (ATTRS.group: a stable group
    from his position, so a job change mid-season never changes which he has or how they weigh). They are kept on the
@@ -8625,6 +9213,20 @@ function answerTalk(a){
   const T=SEA&&SEA.ppl&&SEA.ppl.pend; if(!T||T.done)return;
   if(!talkOpts(T).some(o=>o[0]===a))return;
   S.talks=S.talks||{}; S.talks[T.y+":"+T.id]=a; SEA.talkLog=S.talks;
+  /* ROUND 151, tier 1 thread 4: THE NIGHT IS RECORDED.
+     The triage asks for the biggest night to be "recorded on the season card and in the
+     Dynasty page", and round 150 built the room but not the record: `S.talks` keeps only
+     "year:id" -> answer, with no trace of WHICH kind of night it was, so nothing
+     downstream could report it and `95_card.js` had no mention of a talk at all. The
+     choice was applied and then invisible.
+     Kept additively, so a career that predates this simply has no night for its past
+     seasons. Only the decider is kept: it is the one the triage names, and a card that
+     listed every team talk would say nothing. */
+  try{ if(T.k==="decider"){
+    const lab=(talkOpts(T).find(o=>o[0]===a)||[])[1]||"";
+    S.nights=S.nights||{};
+    S.nights[T.y]={a:a,lab:lab,n:T.n||"",opp:T.opp||"",yw:T.yw,ow:T.ow};
+  } }catch(e){}
   if(T.k==="minutes"&&a==="start"&&T.slot!=null){ const R=SEA.roster[S.myTeam]; if(R&&R[BK(T.slot)]&&R[BK(T.slot)].n===T.n&&typeof promote==="function"){ applyTalk(SEA,T,a); promote(T.slot); return } }
   applyTalk(SEA,T,a); save(); render() }
 
@@ -9473,6 +10075,12 @@ function leadersView(){
    tap one to see him against the man behind him and hand the job over (the roster's own Start him, promote). Display
    only: it changes nothing the roster page couldn't. Soccer keeps its own (sportTacticsView, 55_squad). */
 let tpPick=null;
+/* round 151 (Ian, 0.2: "in football manager you can drag players to the appropriate position and click players on
+   and off to make substitutes"). Two taps, not a drag: a drag is unreliable on a phone and this page is read on
+   one. In Make changes, tapping a man picks him up and tapping a second exchanges the two, through swapRoles,
+   which has recorded and replayed a two-slot exchange since round 82 (baseball's staff), so a reload replays every
+   change at the step it was made. Tap the same man twice to put him back down. */
+let tpMode="open", tpSwap=null;
 function tpKind(){ const p=POS.map(x=>x.p); return p.includes("QB")?"fb":p.includes("PG")?"bb":p.includes("LW")?"hk":p.includes("SS")?"bs":null }
 const TP_AT={
   fb:{S:[50,9],CB:[14,20],LB:[50,25],EDGE:[30,37],DT:[62,37],OT:[38,55],WR:[9,52],WR2:[91,52],QB:[50,67],RB:[50,82]},
@@ -9485,20 +10093,112 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
   if(!kind||!R.length)return back+`<p class="fnote">No team page for this game.</p>`;
   const hurt={}; try{ SEA.talent.active(my).forEach(e=>hurt[e.idx]=e) }catch(e){}
   const ink=teamColor(my), sn=n=>esc(String(n||"").split(" ").slice(-1)[0]), AT=TP_AT[kind], playing=typeof live!=="undefined"&&live&&!live.done;
-  const man=(i,x,y)=>{ const p=R[i]; if(!p)return ""; const h=hurt[i];
-    return `<button class="tacman${tpPick===i?" sel":""}${h?" tpout":""}" data-tpon="${i}" style="left:${x}%;top:${y}%">${typeof faceSVG==="function"?faceSVG(p.n,ink,40,p.age):""}<span class="tacnm">${sn(p.n)}</span><span class="tacsub">${esc(POS[i].p.replace(/2$/,""))} &middot; ${p.r}${h?` &middot; OUT`:""}</span></button>` };
-  const on=[], off=[]; POS.forEach((P,i)=>{ const a=AT[P.p]; if(a)on.push(man(i,a[0],a[1])); else off.push(i) });
+  /* lab: round 151. A man is drawn at his ROSTER place now, not at a POS index, because the eleven holds the
+     second receiver and the third backer (places 13, 27 and the like), and POS[13] does not exist: the page threw
+     "Cannot read properties of undefined (reading 'p')" on both football games and drew nothing at all. The
+     sport's own label for the job is passed in, and POS is only the fallback. */
+  const man=(i,x,y,lab)=>{ const p=R[i]; if(!p)return ""; const h=hurt[i], L0=lab||((POS[i%POS.length]||{}).p)||"";
+    return `<button class="tacman${tpPick===i?" sel":""}${h?" tpout":""}" data-tpon="${i}" style="left:${x}%;top:${y}%">${typeof faceSVG==="function"?faceSVG(p.n,ink,40,p.age):""}<span class="tpcmp" data-tpcmp="${i}" title="Compare with the man behind him">&rsaquo;</span><span class="tacnm">${sn(p.n)}</span><span class="tacsub">${esc(String(L0).replace(/2$/,""))} &middot; ${p.r}${h?` &middot; OUT`:""}</span></button>` };
+    /* a man the sport names who has no roster place: he carries no rating, and the page says so by not offering him */
+    const specMan=(m,x,y)=>{ const nm=(m.spec&&m.spec.n)||""; if(!nm)return "";
+      return `<button class="tacman tpspec" style="left:${x}%;top:${y}%" disabled>${typeof faceSVG==="function"?faceSVG(nm,ink,40,24):""}<span class="tacnm">${sn(nm)}<i>${esc(m.lab||"")}</i></span></button>` };
+    /* round 151 (Ian, 0.1: "I only count 10 total players starting but shouldn't it be 11 starters on offense and
+       11 on defense?"). He counted them HERE, and he was right: this drew one man per POS entry, which is ten for
+       football however many the side really fields. It now draws the sport's own starting eleven (sportXISlots,
+       the same contract the roster screen's header counts), and men who share a spot are spread across it so two
+       receivers or four linemen do not sit on one dot. The POS loop stays as the fallback for a sport with no
+       starters contract. */
+    const on=[], off=[];
+    let XI=null; try{ XI=typeof sportXISlots==="function"?sportXISlots(my):null }catch(e){ XI=null }
+    if(XI&&XI.men&&XI.men.length){
+      const at={}, spread=11;
+      XI.men.forEach(m=>{ const lab=m.lab||((POS[m.u]||{}).p)||"", a=AT[lab]||AT[(POS[m.u]||{}).p]; if(!a)return;
+        const key=a[0]+","+a[1]; (at[key]=at[key]||{a:a,men:[]}).men.push(m) });
+      Object.keys(at).forEach(k=>{ const g=at[k], n=g.men.length;
+        g.men.forEach((m,q)=>{ const dx=n>1?(q-(n-1)/2)*spread:0, x=Math.max(3,Math.min(97,g.a[0]+dx));
+          on.push(m.j==null?specMan(m,x,g.a[1]):man(m.j,x,g.a[1],m.lab)) }) });
+      const used=new Set(XI.men.map(m=>m.j).filter(j=>j!=null));
+      POS.forEach((P,q)=>{ if(!used.has(q)&&!AT[P.p])off.push(q) });
+    }
+    else POS.forEach((P,q)=>{ const a=AT[P.p]; if(a)on.push(man(q,a[0],a[1])); else off.push(q) });
+  /* the bench: each starter's own backup, so there is somebody to bring on. BK is the roster's own backup slot. */
+  const benchOf=[]; try{ if(typeof BK==="function"){ const seen={};
+    (XI&&XI.men?XI.men.map(m=>m.j):POS.map((P,q)=>AT[P.p]?q:null)).forEach(j=>{ if(j==null)return; const k=BK(j);
+      if(k!=null&&R[k]&&!seen[k]){ seen[k]=1; benchOf.push({j:k,fr:j}) } }) } }catch(e){}
+  const benchRow=benchOf.length?`<div class="grouphead">On the bench</div>`
+    +`<div class="fnote">${tpMode==="swap"?"Tap a man here to send him on for whoever you picked up.":"Tap a man to open his page."}</div>`
+    +`<div class="setrow">${benchOf.map(e=>{ const p=R[e.j], lb=((POS[e.fr%POS.length]||{}).p)||"";
+        return `<button class="skip small${tpSwap===e.j?" on":""}" data-tpon="${e.j}">${esc(lb)} ${sn(p.n)} <i>${p.r}</i></button>` }).join("")}</div>`:"";
+  const modeRow=`<div class="setrow"><button class="skip small${tpMode==="open"?" on":""}" data-tpmode="open">Open a man</button>`
+    +`<button class="skip small${tpMode==="swap"?" on":""}" data-tpmode="swap">Make changes</button></div>`
+    +(tpMode==="swap"?`<div class="fnote">${playing?"Changes wait until your game is over."
+      :tpSwap!=null&&R[tpSwap]?`You have ${esc(R[tpSwap].n)}. Tap the man he swaps with.`
+      :"Tap a man to pick him up, then tap the man he swaps with."}</div>`:"");
   const offRow=off.length?`<div class="grouphead">${kind==="bs"?"Also in the lineup, the rotation and the closer":"Also starting"}</div><div class="setrow">${off.map(i=>{ const p=R[i]; return p?`<button class="setbtn" data-tpon="${i}" aria-pressed="${tpPick===i}">${typeof faceSVG==="function"?faceSVG(p.n,ink,24,p.age):""} ${esc(POS[i].p)} ${sn(p.n)} ${p.r}${hurt[i]?" OUT":""}</button>`:"" }).join("")}</div>`:"";
-  let det=`<div class="fnote">Tap a man to see him against the man behind him.</div>`;
+    /* round 151 (Ian, 0.2: "so you can set your default team and tactics going into each game"). The plans are
+       the sport's own (PLANS), in its own words, and the page never says which is best (CLAUDE.md). */
+    const cur=typeof planDef==="function"?planDef():null;
+    const plans=typeof PLANS!=="undefined"?Object.keys(PLANS).filter(k=>PLANS[k]&&PLANS[k].l):[];
+    const tac=plans.length?`<div class="grouphead">Your standing order</div>`
+      +`<div class="fnote">The plan every game starts on, until you change it or call something else for one game.</div>`
+      +`<div class="setrow">${plans.map(k=>`<button class="skip small${cur===k?" on":""}" data-tacdef="${k}">${esc(PLANS[k].l)}</button>`).join("")}`
+      +`<button class="skip small${cur?"":" on"}" data-tacdef="">Leave it to your assistant</button></div>`
+      +(cur&&PLANS[cur]&&PLANS[cur].d?`<div class="fnote">${esc(PLANS[cur].d)}</div>`:"")
+      :"";
+    /* round 151: the sport's own tactical axes, each described in its own words with what it asks of your men,
+       and never which one is best (CLAUDE.md). A sport whose engine does not read them defines no table and this
+       draws nothing. */
+    let axes="";
+    try{
+      const TT=typeof sportTacTable==="function"?sportTacTable():null, TN=typeof sportTacNow==="function"?sportTacNow():null;
+      if(TT&&TN)axes=Object.keys(TT).sort((x,y)=>(TT[x].idx||0)-(TT[y].idx||0)).map(k=>{ const A=TT[k], cur=TN[k];
+        return `<div class="grouphead">${esc(A.l)}</div><div class="fnote">${esc(A.q||"")}</div>`
+          +`<div class="setrow">${Object.keys(A.opts).map(o=>`<button class="skip small${cur===o?" on":""}" data-tacax="${k}" data-tacopt="${o}">${esc(A.opts[o].l)}</button>`).join("")}</div>`
+          +(A.opts[cur]&&A.opts[cur].d?`<div class="fnote">${esc(A.opts[cur].d)}`+(typeof sportTacFit==="function"&&sportTacFit(k,cur)?` ${esc(sportTacFit(k,cur))}`:"")+`</div>`:"") }).join("");
+    }catch(e){ axes="" }
+    let det=`<div class="fnote">Tap a man to open his player page. The chevron compares him with the man behind him.</div>`;
   if(tpPick!=null&&R[tpPick]){ const i=tpPick, s=R[i], b=typeof BK==="function"?R[BK(i)]:null, line=(p)=>p&&p.st2&&p.st2.g&&typeof statLine==="function"?`<div class="sline2">${esc(statLine(POS[i].p,p.st2))}</div>`:"";
     const row=(p,lab,bi)=>p?`<div class="prow2">${typeof faceSVG==="function"?faceSVG(p.n,ink,34,p.age):""}<div class="pmain"><div class="pname">${plLink(my,p.n)}${hurt[bi]?` <span class="outtag">OUT ${typeof outFor==="function"?outFor(hurt[bi].w,my):""}</span>`:` <span class="${lab==="STARTER"?"startag":"psub"}">${lab}</span>`}</div><div class="psub">${p.age} &middot; ${p.pot>p.r?"ceiling "+p.pot:"at ceiling"}</div></div><span class="prate">${p.r}</span></div>${line(p)}`:"";
-    det=`<div class="depth"><div class="dpos">${esc(POS[i].p)}</div><div class="dbody">${row(s,"STARTER",i)}${row(b,b&&s?(s.r-b.r>0?(s.r-b.r)+" behind":"even"):"",typeof BK==="function"?BK(i):-1)}
+    det=`<div class="depth"><div class="dpos">${esc(((POS[i%POS.length]||{}).p)||"")}</div><div class="dbody">${row(s,"STARTER",i)}${row(b,b&&s?(s.r-b.r>0?(s.r-b.r)+" behind":"even"):"",typeof BK==="function"?BK(i):-1)}
       ${b?(playing?`<div class="fnote">Changes wait until your game is over.</div>`:`<button class="promo" data-promo="${i}">Start ${esc(b.n)} over ${esc(s.n)}</button>`):""}</div></div>` }
   return `${back}<div class="dateline"><h2>Team page</h2><span>${esc(my)}</span></div><div class="fnote">${TP_NOTE[kind]}</div>
-    <div class="tppitch tp-${kind}">${on.join("")}</div>${det}${offRow}` }
+    ${modeRow}<div class="tppitch tp-${kind}">${on.join("")}</div>${benchRow}${tpMode==="swap"?"":det}${offRow}${tac}${axes}` }
 function teamPageBind(){ if(typeof document==="undefined")return;
   document.querySelectorAll("[data-tpback]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; tpPick=null; render() });
-  document.querySelectorAll("[data-tpon]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.tpon; tpPick=tpPick===i?null:i; render() }) }
+  /* round 151: an axis is a coach's own choice, kept with the step it was made at and replayed, exactly as the ice
+     time is (noteChoice), so a reload replays every game under the axes it was played on. */
+  document.querySelectorAll("[data-tacax]").forEach(b=>b.onclick=()=>{ const k=b.dataset.tacax, v=b.dataset.tacopt;
+    const was=S.tac?JSON.parse(JSON.stringify(S.tac)):null;
+    S.tac=Object.assign({},S.tac||{}); S.tac[k]=v;
+    if(typeof SEA!=="undefined"&&SEA)SEA.tac=S.tac;
+    try{ if(typeof noteChoice==="function")noteChoice("t",was,S.tac) }catch(e){}
+    if(typeof save==="function")save(); render() });
+  document.querySelectorAll("[data-tacdef]").forEach(b=>b.onclick=()=>{ S.planDef=b.dataset.tacdef||null;
+    /* round 151: the live game reads the module variable `plan`, so a standing order set between games has to move
+       it as well, or the order is stored and shown and then ignored at kickoff. Never while a game is on: that
+       game keeps the plan it was played under. */
+    try{ if(!(typeof live!=="undefined"&&live&&!live.done))plan=S.planDef||"balanced" }catch(e){}
+    if(typeof save==="function")save(); render() });
+  /* round 151 (Ian, 0.2: "When you click on a player it should go to their player page so i can see more
+     details about their attributes"). His face opens his player page, which already carries his attributes AND
+     the promote action (93_people), so nothing the compare panel did is lost. The panel stays on the chevron,
+     for handing the job over without leaving the field. tacticsOpen must be cleared or the team page outranks
+     the player page in the render chain (99_app's <main>). */
+  document.querySelectorAll("[data-tpmode]").forEach(b=>b.onclick=()=>{ tpMode=b.dataset.tpmode==="swap"?"swap":"open"; tpSwap=null; tpPick=null; render() });
+  document.querySelectorAll("[data-tpon]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.tpon, R=(SEA.roster&&SEA.roster[S.myTeam])||[], p=R[i];
+    /* making changes: pick a man up, then tap the man he swaps with. Never while a game is on, which is the rule
+       the compare panel's Start him has carried since round 121. */
+    if(tpMode==="swap"&&p){
+      if(typeof live!=="undefined"&&live&&!live.done)return;
+      if(tpSwap===null){ tpSwap=i; render(); return }
+      if(tpSwap===i){ tpSwap=null; render(); return }
+      const a=tpSwap; tpSwap=null;
+      if(typeof swapRoles==="function")swapRoles(a,i); else render();
+      return }
+    if(!p){ tpPick=tpPick===i?null:i; render(); return }
+    tacticsOpen=false; tpPick=null; playerSel={team:S.myTeam,name:p.n};
+    render(); try{ window.scrollTo(0,0) }catch(e){} if(typeof atTopNext==="function")atTopNext() });
+  document.querySelectorAll("[data-tpcmp]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const i=+b.dataset.tpcmp; tpPick=tpPick===i?null:i; render() }) }
 /* ============ the staff's voices, varied across games (round 47) ============ */
 /* Muse (round 20): Pearl's pre-kickoff line and the capybara's half-time line were word for word the same in all
    four matches. Within a game staffFresh (94_staffplan) already stops a voice repeating itself; across games the fixed
@@ -10233,6 +10933,13 @@ function seasonCardSVG(h, team){
       font-family="ui-monospace,Menlo,Consolas,monospace" letter-spacing="3">${esc(label)}</text>`;
 
   const bw = c.bestWin;
+  /* round 151: the biggest night, on the card the player actually SEES. The first version
+     of this build put the line in seasonCardText only, which is the clipboard copy
+     (99_app.js:4527); the card on screen is seasonCardSVG (99_app.js:4401), so the claim
+     "the season card prints it" was half true and the triage said MET too early. */
+  let nightLine="";
+  try{ const N=(S.nights||{})[h.year]; if(N&&N.lab)nightLine=`On the brink, you told them: \u201C${N.lab}\u201D` }catch(e){}
+
   const bwLine = bw
     ? `Beat ${bw.rank?"No. "+bw.rank+" ":""}${bw.opp}, ${bw.score}`
     : (h.result||"");
@@ -10267,6 +10974,9 @@ function seasonCardSVG(h, team){
     ${stat(540,(LEAGUE.text.rank||"Poll").toUpperCase(), h.pos?ordinal(h.pos):h.rank?("#"+h.rank):"NR")}
     ${stat(870,"TITLES", String(c.titles||0))}
 
+    ${nightLine?`<text x="${CARD_W/2}" y="676" text-anchor="middle" fill="#C9A227" font-size="30"
+      font-style="italic"
+      font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">${esc(nightLine)}</text>`:""}
     <rect x="64" y="838" width="${CARD_W-128}" height="3" fill="#2A3145"/>
     <text x="${CARD_W/2}" y="896" text-anchor="middle" fill="#B4BCCB" font-size="34"
       font-family="'Helvetica Neue',Helvetica,Arial,sans-serif">${esc(bwLine)}</text>
@@ -10292,6 +11002,9 @@ function seasonCardText(h, team){
   else if(h.rank)bits.push(`finished No. ${h.rank}`);
   if(LEAGUE.cardLine){ const x=LEAGUE.cardLine(h,team); if(x)bits.push(x) }   // a league's own honour (soccer: the FA Cup)
   if(c.bestWin)bits.push(`beat ${c.bestWin.rank?"No. "+c.bestWin.rank+" ":""}${c.bestWin.opp} ${c.bestWin.score}`);
+  /* round 151: the biggest night, if there was one. The triage asked for the choice to be
+     recorded here and it was not kept at all until now. */
+  try{ const N=(S.nights||{})[h.year]; if(N&&N.lab)bits.push(`on the brink: "${N.lab}"`) }catch(e){}
   return `${c.coach}, ${h.year}. ${bits.join(" \u2014 ")}. ${LEAGUE.text.site}`;
 }
 
@@ -10688,19 +11401,19 @@ function objStatus(o,my){
       return {s:"on",t:`${w} of ${o.need} won, ${o.n-m.length} to play`} }
     if(m.some(g=>g.winner===my))return {s:"met",t:"Done"};
     const left=myLeagueGames(my).filter(g=>(g.home===o.opp||g.away===o.opp)&&g.week>=SEA.step).length;
-    return left&&!done?{s:"on",t:`${left} meeting${left===1?"":"s"} to come`}:{s:"miss",t:"Missed"} }
+    return left&&!done?{s:"on",t:`${left} meeting${left===1?"":"s"} to come`}:{s:"miss",t:"Target missed"} }
   if(o.k==="cup"){ const C=SEA.cup; if(!C)return {s:"on",t:""};
     if(C.draws[o.round]&&C.draws[o.round].some(p=>p.indexOf(my)>=0))return {s:"met",t:"Done"};
     if(C.out[my]!==undefined&&C.out[my]<o.round)return {s:"miss",t:"Knocked out"};
     return {s:"on",t:"Still in it"} }
   if(o.k==="above"){ const pos=t=>LEAGUE.position?LEAGUE.position(t):standRank(t);
     const a=pos(my), b=pos(o.opp);
-    if(done)return a<b?{s:"met",t:"Done"}:{s:"miss",t:"Missed"};
+    if(done)return a<b?{s:"met",t:"Done"}:{s:"miss",t:"Target missed"};
     // level on record (0-0 in week one sorts one of you first): say level, not behind (Grokbot)
     const rw=t=>SEA.rec&&SEA.rec[t]?SEA.rec[t][0]-SEA.rec[t][1]:0, lvl=rw(my)===rw(o.opp)&&!LEAGUE.position;
     return {s:"on",t:lvl?"Level with them now":a<b?"Ahead of them now":"Behind them now"} }
   if(o.k==="top"){ const pos=LEAGUE.position?LEAGUE.position(my):standRank(my);
-    if(done)return pos===1?{s:"met",t:"Done"}:{s:"miss",t:"Missed"};
+    if(done)return pos===1?{s:"met",t:"Done"}:{s:"miss",t:"Target missed"};
     return {s:"on",t:pos===1?"Top now":"Not top now"} }
   if(o.k==="streak"){ let best=0,cur=0; played.slice().sort((a,b)=>(a.week||0)-(b.week||0)).forEach(g=>{ if(g.winner===my){cur++;best=Math.max(best,cur)} else cur=0 });
     // played is in week order already: SEA.weeks
@@ -12792,7 +13505,7 @@ function lateFloorDue(L,any){
    Several people can share one save, each coaching their own program in the
    same world. Only one is "active" at a time: their state is swapped onto S so
    the rest of the game needs no changes at all. */
-const COACH_FIELDS=["myTeam","keepStaff","career","plans","calls","promos","fires","featured","featuredLast","callLedger","deploy","chLog",
+const COACH_FIELDS=["myTeam","keepStaff","career","plans","calls","promos","fires","featured","featuredLast","callLedger","deploy","planDef","tac","chLog",
                     "history","expNow","readTally","film","lifeCalls","storyYr","rivals","callCareer","train","saga"];   // round 111: the people's stories   // round 87: training focus   // round 41: the season story
 
 function coachCount(){ return (S.coaches&&S.coaches.length)||1 }
@@ -12835,13 +13548,13 @@ function opponentOf(g){ return g?(g.home===S.myTeam?g.away:g.home):null }
 /* Both coaches' plans and featured players, applied to one game. */
 function h2hElo(g,step,oj){
   const keepU=SEA.userTeam, keepF=SEA.featured, oc=S.coaches[oj];
-  SEA.userTeam=null; SEA.featured=null; const keepDep=SEA.deploy; SEA.deploy=null;
+  SEA.userTeam=null; SEA.featured=null; const keepDep=SEA.deploy, keepTac=SEA.tac; SEA.deploy=null; SEA.tac=null;
   const e0=SEA.matchupElo(g,"balanced");
-  SEA.userTeam=S.myTeam; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;
+  SEA.userTeam=S.myTeam; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;
   const e1=SEA.matchupElo(g,plan);
-  SEA.userTeam=oc.myTeam; SEA.featured=(oc.featured===undefined?null:oc.featured); SEA.deploy=oc.deploy||null;
+  SEA.userTeam=oc.myTeam; SEA.featured=(oc.featured===undefined?null:oc.featured); SEA.deploy=oc.deploy||null; SEA.tac=oc.tac||null;
   const e2=SEA.matchupElo(g,(oc.plans&&oc.plans[step])||"balanced");
-  SEA.userTeam=keepU; SEA.featured=keepF; SEA.deploy=keepDep;
+  SEA.userTeam=keepU; SEA.featured=keepF; SEA.deploy=keepDep; SEA.tac=keepTac;
   return {h:e1.h+e2.h-e0.h, a:e1.a+e2.a-e0.a};
 }
 
@@ -12864,6 +13577,16 @@ function sideWord(){ return typeof LEAGUE!=="undefined"&&LEAGUE.text&&LEAGUE.tex
 function clubWord(){ return typeof LEAGUE!=="undefined"&&LEAGUE.text&&LEAGUE.text.unit==="club"?"club":"team" }
 function hlAllLabel(){ return (typeof HL_SPORT!=="undefined"&&HL_SPORT.allLabel)||"Every chance" }
 function hlFullLabel(){ return (typeof HL_SPORT!=="undefined"&&HL_SPORT.fullLabel)||"Full match" }
+/* round 151 (Ian, 0.2: "Team and tactics should be available outside of the game so you can set your default
+   team and tactics going into each game"). Before this a plan was yours for ONE game and the next kickoff went
+   back to the assistant, so a coach who always plays it safe had to say so every week. S.planDef is the standing
+   order, and it lives in S, never in the universe: a season already recorded keeps the plan it was played on,
+   because the engine still reads S.plans and nothing else, so a rewatch of an old game is unchanged when the
+   default changes later. S.plans is cleared each summer (the summer commit below); the standing order is not. */
+function planDef(){ const d=S.planDef; return d&&typeof PLANS!=="undefined"&&PLANS[d]?d:null }
+/* planFor is the REPLAY reader: line 819 replays every recorded step through it, so it answers with the record and
+   nothing else. A step with no stored key replaying under today's standing order would be the round-110 fault over
+   again, where a 3-1 came back 0-0. The standing order is applied where a plan is CHOSEN, not where one is read. */
 function planFor(step,half){ const P=S.plans||{}; return (half&&P[step+"#1"]!==undefined?P[step+"#1"]:P[step])||"balanced" }
 
 function liveSeed(step){
@@ -13351,7 +14074,7 @@ function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".
     paneToResult();                               /* round 137: the second handover site, the one that hands on with a
                                                      game still to play. The other is in doAdvance. */
     stashCoach();
-    live=null; plan="balanced";
+    live=null; plan=planDef()||"balanced";   /* round 151: the next game starts on your standing order */
     loadCoach((S.turn||0)+1);
     handoff=true; save(); render(); return;
   }
@@ -13376,7 +14099,7 @@ function resolveWeek(step){
   S.steps++;
   skipCupNight();
   skipOffDaysNow();
-  if(isHotSeat())plan="balanced";               // one coach: your gameplan stays as you set it
+  if(isHotSeat())plan=planDef()||"balanced";               // one coach: your gameplan stays as you set it
   paneToResult();
   flash={type:wasPost?"post":"week",step:step,cup:wasCup};     // a live playoff game gets its result card too
   // on a phone the result card is on the Team view: a game finished from Scores showed only the bracket (Instinct,
@@ -13465,7 +14188,8 @@ function noteChoice(k,was,now){
   if(!SEA)return;
   // (called after the change: "was" is what held since the season began)
   if(!S.chLog||S.chLog.year!==SEA.year)S.chLog={year:SEA.year, ch:[],
-    f0:k==="f"?(was===undefined?null:was):(S.featured===undefined?null:S.featured), d0:k==="d"?(was||null):(S.deploy||null)};
+    f0:k==="f"?(was===undefined?null:was):(S.featured===undefined?null:S.featured), d0:k==="d"?(was||null):(S.deploy||null),
+      t0:k==="t"?(was||null):(S.tac||null)};   /* round 151: your tactical axes, kept the same way */
   S.chLog.ch.push({s:SEA.step, k:k, v:now===undefined?null:JSON.parse(JSON.stringify(now))});
 }
 /* round 110 (Grokbot: "Plans carry over silently, and PLAY can bypass the plan card": a game started on Work it inside
@@ -13533,16 +14257,18 @@ function rebuild(){
   if(SEA._lock&&!(S.schedLock&&S.schedLock.year===U.year)){ S.schedLock=SEA._lock; lockNew=true }   // kept from now on
   delete U.schedLock;
   SEA.userTeam=S.myTeam;
-  SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;
+  SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;
   SEA.talkLog=S.talks||null;   // round 111: your answers to the people's questions, replayed where they were given (core 93_morale)
   // a save from before Nov 2026 past its first season can't tell this season's promotions and firings from last
   // season's: they're dropped (a lost one is redone in a tap; a stale one fired a coordinator for a whole season)
   if(S.choiceYear!==SEA.year){ if(S.choiceYear!==undefined||(S.history&&S.history.length)){ S.promos={}; S.fires={} } S.choiceYear=SEA.year }
   const CL=S.chLog&&S.chLog.year===SEA.year?S.chLog:null;   // the choices as they were made (noteChoice)
-  if(CL){ SEA.featured=CL.f0; SEA.deploy=CL.d0 }
+  if(CL){ SEA.featured=CL.f0; SEA.deploy=CL.d0; SEA.tac=CL.t0 }
   for(let n=0;n<S.steps;n++){
     const i=SEA.step, first=!SEA.half;          // the step being played (a cup week's two parts share one)
-    if(CL&&first)CL.ch.forEach(c=>{ if(c.s===i){ if(c.k==="f")SEA.featured=c.v; else SEA.deploy=c.v } });
+    if(CL&&first)CL.ch.forEach(c=>{ if(c.s===i){ if(c.k==="f")SEA.featured=c.v; else if(c.k==="t")SEA.tac=c.v; else SEA.deploy=c.v } });
+      /* round 151: the kinds are named now. The old `else` took everything that was not "f", so a tactical change
+         would have been applied to the ice time and every game after it replayed on the wrong shares. */
     // round 84: every coach's promotions, trades and firings, in turn order (a shared seat dropped the other coach's
     // on a reload: measured, his strength came back 19 elo off in pro basketball)
     if(first)coachMoves().forEach(([tm,P,F])=>{ if(P&&P[i])P[i].forEach(k=>swapDepth(SEA,k,tm)); if(F&&F[i])F[i].forEach(sd=>SEA.fireCoordinator(tm,sd)) });
@@ -13561,10 +14287,16 @@ function rebuild(){
   // week's game): the loop replays each day's moves only before playing it, so these were lost on a reload and the depth
   // chart went back (measured: ten promotions before week 1, none there after a reload)
   { const i=SEA.step; if(!SEA.half)coachMoves().forEach(([tm,P,F])=>{ if(P&&P[i])P[i].forEach(k=>swapDepth(SEA,k,tm)); if(F&&F[i])F[i].forEach(sd=>SEA.fireCoordinator(tm,sd)) }) }
-  SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;   // and now, what's chosen now
+  SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;   // and now, what's chosen now
   // round 111: a question already answered on the day still to play (the loop answers each when its step is played)
   if(SEA.ppl&&SEA.ppl.pend&&!SEA.ppl.pend.done){ const T=SEA.ppl.pend, a=S.talks&&S.talks[T.y+":"+T.id]; if(a)applyTalk(SEA,T,a) }
-  SEA.plan=plan;
+    /* round 151: the live game's plan comes from this module variable, and planFor is what knows the order of
+       precedence: the choice you made for THIS step, else your standing order, else balanced. Before this the two
+       disagreed, so a standing order was stored, shown as set, and then ignored at kickoff. */
+    /* round 151: a career opens on its standing order unless a plan was already chosen for the step in hand. Read
+       the record directly, never through planFor, which is the replay reader and has to stay a pure read. */
+    plan=(S.plans&&S.plans[planKey(SEA.step,SEA.half)])||planDef()||"balanced";
+    SEA.plan=plan;
   replayCarousel();
   auditTrophies();
   carryTrades();   // round 85: a reload after the season's end, the same
@@ -14040,7 +14772,7 @@ function skipIdleDays(){
   let g=0;
   while(SEA.phase==="week"&&!SEA.nextGame(S.myTeam)&&g++<30){
     // the same bookkeeping as any advance: a reload replays exactly S.steps steps
-    SEA.userTeam=S.myTeam; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;
+    SEA.userTeam=S.myTeam; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;
     SEA.advance(); clinchAfter(); S.steps++;
   }
 }
@@ -14054,7 +14786,7 @@ function skipOffDaysNow(){
   let g=0;
   while(SEA.phase==="week"&&!SEA.nextGame(S.myTeam)&&g++<30){
     try{ if(typeof tdState==="function"&&tdState().open&&((typeof tdLastOpen==="function"&&SEA.step===tdLastOpen())||(typeof tdIncoming==="function"&&tdIncoming())))break }catch(e){}
-    SEA.userTeam=S.myTeam; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;
+    SEA.userTeam=S.myTeam; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;
     SEA.advance(); clinchAfter(); S.steps++;
   }
 }
@@ -14142,6 +14874,13 @@ function newerHTML(){ return window.__newer?`<div class="savefail"><b>A newer ve
 /* soccer: a title, promotion or relegation settled by the week just played (95_story clinchCheck) */
 function clinchAfter(){ if(typeof clinchCheck==="function"&&S.myTeam)try{ clinchCheck(S.myTeam) }catch(e){} }
 function doAdvance(){
+  /* signing day never wedges a career or a test walk: any advance closes it. The screen is
+     a moment, not a gate. */
+  try{ if(S&&S.sign&&!S.sign.done)S.sign.done=true }catch(e){}
+  /* round 151: senior night comes BEFORE the last home game, so it does not pre-empt the
+     result card. It returns true when it fires, and then this advance does not happen:
+     the night's own "Play the game" button calls doAdvance again. */
+  try{ if(typeof seniorCapture==="function"&&seniorCapture()){ save(); render(); return } }catch(e){}
   if(liveAway&&live&&!live.done){ backToLive(); return }   // round 120: a paused game comes first
   scoreWk=null;                                   // Scores follows the new week
   skipIdleDays();
@@ -14152,8 +14891,11 @@ function doAdvance(){
   if(live&&live.done)live=null;               // last game is over; don't block the next
   ensureCoaches();
   SEA.userTeam=S.myTeam;
-  SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;
-  SEA.plan=plan;
+  SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;
+    /* round 151: the live game's plan comes from this module variable, and planFor is what knows the order of
+       precedence: the choice you made for THIS step, else your standing order, else balanced. Before this the two
+       disagreed, so a standing order was stored, shown as set, and then ignored at kickoff. */
+    SEA.plan=plan;
   // your first game this step not yet played (a cup week has two; a reload
   // between them picks up at the second)
   const doneN=(S.played&&S.played[callKey(before)]||[]).filter(p=>p.team===S.myTeam&&(!LEAGUE.splitCup||!!p.cup===!!SEA.half)).length;
@@ -14174,7 +14916,7 @@ function doAdvance(){
   // no live game to play (a bye, or watching turned off): still hand over
   if(isHotSeat() && (S.turn||0) < coachCount()-1){
     S.plans[before]=plan;
-    paneToResult(); stashCoach(); live=null; plan="balanced";
+    paneToResult(); stashCoach(); live=null; plan=planDef()||"balanced";   /* round 151: the next game starts on your standing order */
     loadCoach((S.turn||0)+1);
     handoff=true; save(); render(); return;
   }
@@ -14185,7 +14927,7 @@ function doAdvance(){
   S.steps++;
   skipCupNight();
   skipOffDaysNow();
-  if(isHotSeat())plan="balanced";
+  if(isHotSeat())plan=planDef()||"balanced";
   if(isHotSeat()){ stashCoach(); loadCoach(0) }
   LEAGUE.ui.afterAdvance(ph);
   paneToResult();
@@ -14282,6 +15024,10 @@ function openOffseason(){
        ledger reads S.off.move). Before this the offers list was the only choice on the summer screen with no
        staff default, so a player who trusted the plan bid for nobody. Engine 47; he can change any of it. */
     try{ if(typeof pxSeedOffers==="function")pxSeedOffers() }catch(e){}
+    /* round 151: the veteran's farewell, for a team whose last home game ended its season
+       and so never met the in-season trigger. MEASURED: Arsenal's last league home game is
+       its final fixture, so no further advance exists for that trigger to run in. */
+    try{ if(typeof farewellAtSeasonEnd==="function")farewellAtSeasonEnd() }catch(e){}
   /* round 137: and the page you had open at the end of the season does not come with you. The offseason draws a
      player page when playerSel is set (that is how a name on an offseason screen opens his page), so a man opened
      in the last week of the season was the summer's first screen. The clear at the end of the summer, in
@@ -14339,10 +15085,19 @@ function commitOffseason(){
   { const fp=(S.featured!==null&&S.featured!==undefined&&SEA.roster&&SEA.roster[oldTeam])?SEA.roster[oldTeam][S.featured]:null;
     S.featuredLast=fp?{n:fp.n,year:SEA.year,team:oldTeam}:null;
     if(oldTeam!==S.myTeam){ S.featured=null; users[S.myTeam]&&(users[S.myTeam].featured=null) } }
+  /* round 151: the names the roster held BEFORE the class arrives, so signing day can
+     name the newcomers. Read only; endSeason is untouched. */
+  const _sgBefore=((SEA&&SEA.roster&&SEA.roster[S.myTeam])||[]).map(p=>p&&{n:p.n,p:p.p,r:p.r});
   endSeason(rng,Object.assign({userTeam:S.myTeam,users:users,coach:null},
     LEAGUE.offseason.choices(P),{phil:P.phil,
     featured:(S.featured!==undefined?S.featured:null), deploy:S.deploy||null}), A, oldTeam);
+  try{ signingCapture(_sgBefore) }catch(e){}
   S.featured=null;
+  /* commitOffseason's main path does not render, so signing day would depend on whatever
+     happens to draw next. MEASURED by pressing the real control: after a commit the
+     screen still showed the offseason. The capture is the only entry point this feature
+     has, so it draws itself. */
+  try{ if(typeof signingOn==="function"&&signingOn()){ save(); render() } }catch(e){}
 }
 
 /* One coach's year, written into their own book. In a hot seat every coach
@@ -14631,7 +15386,12 @@ function gpRecap(g,w){ let h=""; try{
     const bsTxt=r=>{ const L=r.s||{}; return isPitcher(r.pos)?`${ip(L.ip||0)} IP, ${L.k||0} K, ${L.er||0} ER`:`${L.h||0} for ${L.ab||0}${L.hr?", "+(L.hr>1?L.hr+" HR":"HR"):""}${L.rbi?", "+L.rbi+" RBI":""}${L.bb?", "+L.bb+" BB":""}` };
     const top=sd=>(BL[sd]||[]).map(r=>({r,v:gs(r)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,2);
     const row=(sd,x)=>`<div class="fnote" style="display:flex;align-items:center;gap:8px;margin:3px 0">${typeof faceSVG==="function"?faceSVG(x.r.n,teamColor(g[sd]),30):""}<span><b>${esc(x.r.n)}</b> <span class="dpos">${esc(String(x.r.pos).replace(/\d+$/,""))}</span> ${tNm(g[sd])}: ${esc(String(BS?bsTxt(x.r):statLine(x.r.pos,Object.assign({g:1},x.r.s))).replace(/ in 1 games?$/,"").replace(/,? (\d+ games?|1 game)$/,"").replace(/(\d+)(?:\.0)? (PPG|RPG|APG|BPG|SPG)/g,(m,n,k)=>n+" "+({PPG:"pts",RPG:"reb",APG:"ast",BPG:"blk",SPG:"stl"}[k])))}</span></div>`;   // one game's line, not a season's averages
-    const T=["away","home"].map(sd=>top(sd).map(x=>row(sd,x)).join("")).join("");
+    /* round 151: a sport may name its own top performers (football picks the best at each role across BOTH
+       sides, after Ian saw his own weak quarterback listed for leading his club). The other six keep the
+       best two of each side. */
+    let P=null; try{ if(typeof sportTopPerformers==="function")P=sportTopPerformers(g,BL,gs) }catch(e){ P=null }
+    const T=(P&&P.length)?P.map(x=>row(x.sd,x)).join("")
+      :["away","home"].map(sd=>top(sd).map(x=>row(sd,x)).join("")).join("");
     if(T)h+=`<div class="grouphead">Top performers</div>${T}` }
   }catch(e){} return h }
 function gamePageView(){ const G=gamePageGame(); if(!G)return `<button class="skip small" data-gameback>&larr; Back</button><p>That game isn't in this season's record.</p>`;
@@ -15264,6 +16024,27 @@ function rosterOf(t){
             inj?` &middot; <span class="outtag">out ${((u)=>u.n+" "+u.w)(outUnit(inj.w,t))}</span>`:""}</div></div>
         ${starBar(p.r)}<span class="prate">${p.r}</span></div>
         ${p.st2&&p.st2.g?`<div class="sline2">${esc(statLine(p.p,p.st2))}</div>`:""}`};
+  /* round 151, Ian: "In my starters I only see six players - this should be 11 players who
+     are starters". The starters group was R.slice(0,POS.length), the first man of each
+     position TYPE, which is six in soccer and ten in football while the engine fields
+     eleven. Where a sport can say which slots actually start, use that; the rest is depth.
+     Display only: no weights, no engine change, nothing gated. */
+  let XI=null; try{ if(typeof sportXISlots==="function")XI=sportXISlots(t) }catch(e){}
+  if(XI&&XI.men&&XI.men.length){
+    const on=XI.men.map(m=>m.j).filter(j=>j!=null), onSet={}; on.forEach(j=>onSet[j]=1);
+    /* round 151: a sport may put a man in its eleven who is not on the roster grid (football's tight end and
+       centre, as the kicker and punter are). He carries `spec` instead of a slot, and no rating, so his row
+       says what he is and nothing it cannot know. */
+    const specRow=m=>{ const x=m.spec||{};
+      return `<div class="prow2"><span class="ppos">${esc(m.lab||x.p||"")}</span>`
+        +`<div class="pmain"><div class="pname">${esc(x.n||"")}</div>`
+        +`<div class="psub">${x.c!=null&&typeof classTag==="function"?classTag(x.c):""} &middot; not rated</div></div></div>` };
+    const sr=XI.men.map(m=>m.j==null?specRow(m):row(R[m.j],m.j)).join("");
+    const sa=(()=>{ let v=0,c=0; on.forEach(j=>{ const p=R[j]; if(p&&p.r){ v+=p.r; c++ } }); return c?Math.round(v/c):0 })();   /* the average is of the men who carry a rating, which is what it always was */
+    const rest=R.map((p,i)=>onSet[i]?"":row(p,i)).join("");
+    return `<div class="grouphead">Starters &middot; ${XI.men.length} men${XI.fm?`, ${esc(XI.fm)}`:""} &middot; average rating ${sa}</div>`+sr
+      +(rest?`<div class="grouphead">Depth</div>`+rest:"");
+  }
   return `<div class="grouphead">Starters &middot; average rating ${avg}</div>`+R.slice(0,POS.length).map((p,i)=>row(p,i)).join("")
     +(R.length>POS.length?`<div class="grouphead">Depth</div>`+R.slice(POS.length).map((p,i)=>row(p,i+POS.length)).join(""):"");
 }
@@ -15295,7 +16076,11 @@ function rosterView(){
   const college=!!(LEAGUE.classes&&LEAGUE.classes.length), more=SPORT.featureMore||"gives a player the ball more";
   // what featuring does, in words: the sizes stay under the hood (Ian, Nov 2026)
   let h=coachMark("roster",`Each position shows your starter and the man behind him. Featuring ${more}: the team plays a little better while he's healthy (more so the better he is), and he develops faster over the offseason. You can also hand the job to a backup \u2014 costly now if he isn't ready, but he develops far faster once he's playing.`);
-  if(typeof sportTacticsView!=="function"&&typeof teamPageView==="function")h+=`<div style="margin:6px 0"><button class="skip small" data-tactics="1">Team Page</button></div>`;   // round 121
+  /* round 151 (Ian, 0.2: "Team and tactics should be available outside of the game so you can set your default
+     team and tactics going into each game"). The condition used to exclude any sport with its own tactics view,
+     which meant SOCCER, the one sport that has a real tactics surface, could reach it only from inside a live
+     game (#wtactics in the leave bar). Now every sport reaches it from the roster screen. */
+  if(typeof sportTacticsView==="function"||typeof teamPageView==="function")h+=`<div style="margin:6px 0"><button class="skip small" data-tactics="1">${typeof sportTacticsView==="function"?"Team and tactics":"Team Page"}</button></div>`;   // round 121, widened in 151
   const F=(S.featured!==null&&S.featured!==undefined)?R[S.featured]:null;
   // college players are seniors and declare early; pros are just older or younger
   h+=`<div class="note">${F?`Featuring <b>${esc(F.n)}</b>${college&&F.c>=3
@@ -15308,7 +16093,12 @@ function rosterView(){
       :"Nobody featured. Tap a starter to feature him."}${F&&S.off?` <span class="planwhy">Featuring resets when the new season starts: pick again then.</span>`:""}</div>`;
   if(typeof linesHTML==="function")h+=linesHTML();   // hockey: lines and ice time
   if(typeof staffRolesHTML==="function")h+=staffRolesHTML();   // baseball: the rotation and the bullpen's roles (round 82)
-  h+=`<div class="grouphead">${(typeof scDeep==="function"&&scDeep(R))?"First and second in each unit (the team sheet starts the formation's numbers from each)":(typeof hkDeep==="function"&&hkDeep(R))||(typeof bbDeep==="function"&&bbDeep(R))?"First and second at each spot":(LEAGUE.text&&LEAGUE.text.depthHead)||"First team and backups"} &middot; starters average ${avg}</div>`;   // round 115: hockey's full squad (the rest below)
+  /* round 151, Ian's tier 0.1: where a sport can say who its ELEVEN are, show them first.
+     This screen drew one row per POS entry, so soccer showed six and football ten, while
+     the engine fields eleven. The unit rows stay below as the depth they always were. */
+  let _xi=""; try{ if(typeof sportStartersHTML==="function")_xi=sportStartersHTML() }catch(e){}
+  if(_xi)h+=_xi;
+  h+=`<div class="grouphead">${_xi?"Who is behind them":(typeof scDeep==="function"&&scDeep(R))?"First and second in each unit (the team sheet starts the formation's numbers from each)":(typeof hkDeep==="function"&&hkDeep(R))||(typeof bbDeep==="function"&&bbDeep(R))?"First and second at each spot":(LEAGUE.text&&LEAGUE.text.depthHead)||"First team and backups"}${_xi?"":` &middot; starters average ${avg}`}</div>`;   // round 115: hockey's full squad (the rest below)
   if(typeof attrShapeHTML==="function")h+=attrShapeHTML(my);   // round 87: the team's shape
   h+=POS.map((P,i)=>{
     const s=R[i], b=R[BK(i)], inj=hurt[i];
@@ -16597,6 +17387,7 @@ function seasonRowsFor(t){
     // yours only where you coached this club that year (after a move it showed your other job's grades)
     const mine=(h.team||S.myTeam)===t;
     return {year:h.year,hi:mine?hi:-1,rec:histRec((h.teams&&h.teams[t])?r:null,h,t)||wdl(r[0],r[1],r[3]),rank:r[2],res:res,grade:(mine?h.grade:null),
+            night:(mine&&(S.nights||{})[h.year])||null,
             champ:h.champion===t,conf:cc?(LEAGUE.conf.names[cc]||cc.replace(/ champions$/,"")):null,
             coach:!!(h.coaching&&h.coaching.firedList.indexOf(t)>=0)};
   }).reverse();
@@ -16710,7 +17501,8 @@ function teamCard(t){
     <div class="ymain"><div class="yrec">${r.rec}
       <span class="yrank">${r.rank<=RANK_TOP?"final #"+r.rank:"unranked"}</span></div>
     <div class="yres">${esc(r.res)}${r.conf?" &middot; "+esc(r.conf)+" champion":""}${
-      r.coach?' &middot; <span class="coachtag">new coach hired</span>':""}</div></div>
+      r.coach?' &middot; <span class="coachtag">new coach hired</span>':""}</div>${
+      r.night&&r.night.lab?`<div class="ynight">On the brink, you told them: &ldquo;${esc(r.night.lab)}&rdquo;</div>`:""}</div>
     ${has?`<button class="ycard" data-card="${idx}" title="Season card">&#8599;</button>`:""}
     </div>`}).join("");
   return h;
@@ -16930,7 +17722,7 @@ function simAhead(){
   const from=SEA.step, snap=digestSnap();
   S.plans=S.plans||{};
   while(SEA.step<sk.to&&SEA.phase==="week"){
-    { const ap=ENGINE_V>=12?"auto":"balanced"; S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap }   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
+    { const ap=planDef()||(ENGINE_V>=12?"auto":"balanced"); S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap }   /* round 151: your standing order, if you set one */   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
     SEA.advance(); clinchAfter(); S.steps++;
   }
   paneToResult(); flash={type:"digest",from:from,to:SEA.step,snap:snap};
@@ -17011,8 +17803,8 @@ function simRun(to){
        missing. tdLastOpen() already knew which step that is; guard on LEAGUE.trade, which both colleges lack. */
     if(SEA.step>from&&LEAGUE.trade&&simStops().deadline!==false&&typeof tdLastOpen==="function"&&SEA.step===tdLastOpen()){why="deadline";break}
     const h0=hurtCount(my), st0=streakOf(my), so0=starsOutForSeason(my); if(SEA.step===from)newDecision(my);   // what's on screen now isn't news
-    { const ap=ENGINE_V>=12?"auto":"balanced"; S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap }   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
-    SEA.userTeam=my; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;
+    { const ap=planDef()||(ENGINE_V>=12?"auto":"balanced"); S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap }   /* round 151: your standing order, if you set one */   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
+    SEA.userTeam=my; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;
     SEA.advance(); clinchAfter(); S.steps++;
     if(SEA.phase!=="week")break;
     // after it: did something happen you'd want to know about now?
@@ -17256,6 +18048,11 @@ function render0(){
     };
     const bk=el("cback"); if(bk)bk.onclick=()=>{cardFor=null;cardMsg="";render()};
     return;
+  }
+  /* round 151: signing day. An early return like handoff and the season card, so the
+     class gets the screen to itself. It never blocks play: doAdvance closes it. */
+  if(typeof signingOn==="function"&&signingOn()&&S.myTeam){
+    el("app").innerHTML=signingHTML(); bindSigning(); return;
   }
   { const old=document.getElementById("tocall"); if(old&&old.remove)old.remove() }
   if(live&&S.myTeam&&!live.done&&!liveAway){
