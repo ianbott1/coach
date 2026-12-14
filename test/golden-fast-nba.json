@@ -1,5 +1,5 @@
 {
- "fp": "32ce05e794e233b0",
+ "fp": "36b382030078cf37",
  "log": [
   {
    "fp": "4b280136fbac3641",
@@ -370,21 +370,26 @@
    "fp": "32ce05e794e233b0",
    "from": "a6074549e6880515",
    "note": "Round 151, engine 51: the tactical axes. A computer manager now picks a shape for its club (football: attack, the ball, pressure; basketball: pace, shot selection, defence; baseball: the plate and the bases), which moves the play mix and the stat lines of every simmed game at 51. Each sport's axes were measured for effect and calibrated to be a choice and not a buff, at even strength, by test/tac-fair.js. Engine 50 is untouched, proved field by field against the published build: only screens differs, every result field identical."
+  },
+  {
+   "fp": "36b382030078cf37",
+   "from": "32ce05e794e233b0",
+   "note": "Round 151, engine 51: basketball's axes recalibrated. The first calibration was measured against a single seeded baseline a cell, and at 2,400 games the standard error on a 50% rate is about a point, so the baseline sat three points high and every option looked level with it. Over four seeds a cell the engine with no axis set wins 49.2 at even strength while nearly every option sat at 52 to 53: the compensations were flat buffs, not trades, and they are out. A shifted three-point share is now compensated from the league's own numbers (a two is worth 2*BB.two and a three 3*BB.three, and they are not equal), which is why the college page failed while the pro page passed, and packing the paint pays in the turnovers it no longer forces. Both basketball pages now MATCH test/tac-fair.js over both paths, four seeds a cell, with a stacked row."
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "ac07f60877842897",
-    "post": "04ec4975e64573e3",
+    "games": "4d82195690874a95",
+    "post": "535e79cd887519c9",
     "champion": "Philadelphia",
-    "rec": "8b01072c8230b853",
-    "poll": "3808a8417434f1d0",
-    "heis": "9ac33cf63623ba6b",
-    "history": "3f88246c1a68015f",
-    "universe": "0d01ada36c14650b",
-    "screens": "ee4e1168dd690216"
+    "rec": "4e8a208776dcdd3e",
+    "poll": "28b9259f32246430",
+    "heis": "3a1abd0d8f84afb1",
+    "history": "f0591f34b70492a7",
+    "universe": "f45d8a3e0b2c6346",
+    "screens": "ac8b1b76c6ac0bf1"
    }
   ]
  }

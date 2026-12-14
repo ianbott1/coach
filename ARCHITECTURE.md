@@ -6644,16 +6644,44 @@ game under the axes it was played on, and nothing recorded moves.
 
 **What each one does, measured.**
   football: pass rate 49 / 57 / 65 per cent (attempts 291 / 355 / 417), the first receiver's
-    share 43 / 51 / 67, sacks 8 / 13 / 16, over 12 advances a run and nine runs.
-  basketball: 106.9 / 119.5 / 124.9 points a game on pace, 33 / 47 / 56 per cent of shots from
-    three, and the turnovers move on defence.
+    share 43 / 51 / 67, sacks 8 / 13 / 16, over 12 advances a run and nine runs. Said plainly, because the triage
+    could be read as promising more: in FOOTBALL the axes move the stat lines and the fit edge, NOT the scoreline.
+    The record was 3-7 in all nine runs and all nine options are flat in tac-fair. The drive engine reads the axes
+    for the play mix; the result comes from the rating and the plan.
+  basketball, after the recalibration: 112.6 / 120.6 / 122.3 points a game on pace, 31 / 46 / 55 per cent of shots
+    from three, turnovers 523 / 504 / 565 on defence, and the records level at 24-15 / 20-19 / 22-17 where the
+    buffed numbers had read 26-13 / 21-18 / 17-22.
   hockey: the four systems differ in a watched game and are fair at even strength.
   baseball: walks 778 / 752 / 703 and stolen bases 29 / 83 / 171 over 149 games.
   substitutes: five games in a browser, all PASS (picked up, swapped, recorded, and the club's
     strength moved with it).
   the standing order: set "safe" and the next game plays safe, in all seven.
 
-**`test/tac-fair.js`, the new test, and what it caught.** An axis must be a CHOICE: at even
+**The calibration was wrong the first time, and the test was the thing at fault.** Every cell of tac-fair was a
+SINGLE seeded sample. At 2,400 games the standard error on a 50 per cent rate is about a point, so the baseline sat
+three points high and every option looked level with it. Over four seeds a cell the picture inverts: the engine with
+no axis set wins 49.2 at even strength and nearly every option of mine sat at 52 to 53, in BOTH directions of every
+axis, which is not a trade but a flat buff. The compensations I had added to "offset a structural cost" were the
+buff. They are out. What is left is calibrated three ways:
+  a shifted three-point share is compensated from the league's own numbers (a two is worth 2*`BB.two` and a three
+    3*`BB.three`, and they are not equal: 1.066 against 1.080 in the pro game), so a share shift is a style choice
+    and not free points. This is why the COLLEGE page failed tac-fair while the pro page passed, at +3.2 against
+    +1.5, and why the fix needed no per-league number;
+  packing the paint pays in the turnovers it no longer forces, because the share compensation removed the cost it
+    used to pay in open threes;
+  the test now runs BOTH paths every time (watched, where the engine asks you, and simmed, where both sides are left
+    to it) and adds a STACKED row, every axis away from its middle at once, which is what a coach can actually set.
+    The stack was +7 before this pass.
+Both basketball pages, both football pages, hockey, baseball and soccer MATCH over four seeds a cell, both paths,
+stack included.
+
+**`test/tac-replay.js`, the other new test.** Nothing had measured an axis CHANGING: every probe set it once before
+game one. It plays five steps on one setting, changes it through `noteChoice`, plays five more, then rebuilds the
+career from the save. Three things must hold and do, in all six games with axes: a game already played does not move,
+a reload replays every game to the same result (1,638 games in college basketball), and the choice survives. It is
+in the fast tier; tac-fair, at minutes a page, is in the full one.
+
+**`test/tac-fair.js`, what it caught besides its own fault.** An axis must be a CHOICE: at even
 strength every option wins about as often, measured the way `plans.js` measures the plans,
 with `playGame` at a spread of rating gaps and the axes injected through a minimal season
 object. It found three real faults and two of its own:

@@ -7,6 +7,7 @@ const fs=require('fs'),path=require('path');
 const args=process.argv.slice(2);
 const file=args.find(a=>a.endsWith('.html'))||path.join(__dirname,'..','dist','basketball-coach-pro.html');
 const n=+(args.find(a=>/^\d+$/.test(a))||4000);
+const SEEDS=+(process.env.SEEDS||4);   /* runs a cell, so a cell is not one sample */
 let js=fs.readFileSync(file,'utf8').split('<script>')[1].split('</script>')[0].replace(/\(async function\(\)\{[\s\S]*?\}\)\(\);\s*$/,'');
 global.setTimeout=()=>0;global.window={storage:{get:async()=>null,set:async()=>({})},addEventListener(){},matchMedia:()=>({matches:false})};
 const nd=()=>({innerHTML:'',dataset:{},classList:{toggle(){},add(){},remove(){}},setAttribute(){}});
@@ -28,39 +29,76 @@ const MY='__me__', OPP='__them__';
 /* the smallest season the axes need: who you are and what you have chosen. No roster, so FIT is zero for every
    option and the only thing being measured is the axis itself, which is the point: a fair axis is fair before fit. */
 const seaFor=(k,o)=>({userTeam:MY, tac:(k?{[k]:o}:{}), roster:null, talent:null, year:2026, step:1});
+const mid=1+Math.floor(gaps.length/2);
 let bad=0, checks=0;
-const rows=[];
-Object.keys(TT).forEach(k=>{
-  const opts=Object.keys(TT[k].opts);
-  opts.forEach(o=>{
-    const line=[k+' '+o];
-    gaps.forEach((gap,i)=>{
-      G.setSEA(seaFor(k,o));
-      const rng=new G.RNG(4242+i); let w=0; const m=gap===0?2*n:n;
-      for(let q=0;q<m;q++){ const r=G.playGame(rng,1700+gap,1700,'balanced','balanced',{ctx:{tm:[MY,OPP,2026,1]},decide:()=>null,userIsHome:true}); if(r.h>r.a)w++ }
-      line.push(100*w/m); checks++;
+/* BOTH paths, every run, because they are different engines for this purpose and a log that does not say which it
+   measured is worthless. "watched" marks the home side as the player's (decide + userIsHome), which is the only way
+   hockey reads a human side's system; "simmed" leaves both sides to the engine, which is the path a plan-and-sim
+   player lives on and the one basketball's calibration was measured in before the decider was added for hockey. */
+const MODES=[['watched',{ctx:{tm:[MY,OPP,2026,1]},decide:()=>null,userIsHome:true}],['simmed',{ctx:{tm:[MY,OPP,2026,1]}}]];
+const byMode={};
+MODES.forEach(([mode,opts])=>{
+  const rows=[];
+  Object.keys(TT).forEach(k=>{
+    Object.keys(TT[k].opts).forEach(o=>{
+      const line=[k+' '+o];
+      gaps.forEach((gap,i)=>{
+        /* SEEDS runs a cell, not one. A cell is a single sample otherwise, and at 2,400 games the standard error on
+           a 50% rate is about a point, so the first version read a 3.3-point gap between balanced and EVERY option
+           in both directions of every axis, which is not a trade but one unlucky baseline. Each option now meets a
+           baseline averaged over the same seeds. */
+        let w=0, m=0;
+        for(let sd=0;sd<SEEDS;sd++){
+          G.setSEA(seaFor(k,o));
+          const rng=new G.RNG(4242+i+sd*977), mm=gap===0?2*n:n;
+          for(let q=0;q<mm;q++){ const r=G.playGame(rng,1700+gap,1700,'balanced','balanced',opts); if(r.h>r.a)w++ }
+          m+=mm;
+        }
+        line.push(100*w/m); checks++;
+      });
+      rows.push(line);
     });
-    rows.push(line);
   });
+  /* one stacked row: every axis away from its middle at once, which is what a coach can actually set */
+  const stack={}; Object.keys(TT).forEach(k=>{ const o=Object.keys(TT[k].opts).filter(x=>x!=="bal"); if(o.length)stack[k]=o[o.length-1] });
+  const line=['STACKED all'];
+  gaps.forEach((gap,i)=>{ let w=0, m=0;
+    for(let sd=0;sd<SEEDS;sd++){ G.setSEA({userTeam:MY, tac:stack, roster:null, talent:null, year:2026, step:1});
+      const rng=new G.RNG(4242+i+sd*977), mm=gap===0?2*n:n;
+      for(let q=0;q<mm;q++){ const r=G.playGame(rng,1700+gap,1700,'balanced','balanced',opts); if(r.h>r.a)w++ }
+      m+=mm; }
+    line.push(100*w/m); checks++; });
+  rows.push(line);
+  byMode[mode]=rows;
 });
 console.log(path.basename(file)+' — your win % by axis option; columns = your rating minus theirs ('+n+' games each)');
-console.log('                     '+gaps.map(x=>String(x).padStart(8)).join(''));
-const base={};
-rows.forEach(r=>{ if(/ bal$/.test(r[0]))base[r[0].split(' ')[0]]=r.slice(1) });
-rows.forEach(r=>{ const k=r[0].split(' ')[0], b=base[k];
-  const marks=r.slice(1).map((v,i)=>{ const d=b?v-b[i]:0; return (v.toFixed(1)+(b&&Math.abs(d)>2.5?'*':' ')).padStart(8) });
-  console.log('  '+r[0].padEnd(19)+marks.join('')); });
-/* even strength is the delicate one: an option worth more than 2.5 points there is a buff, not a choice */
-rows.forEach(r=>{ const k=r[0].split(' ')[0], b=base[k], mid=Math.floor(gaps.length/2);
-  if(b&&Math.abs(r[1+mid]-b[mid])>2.5){ bad++; console.log('    BUFF: '+r[0]+' wins '+r[1+mid].toFixed(1)+'% at even strength against balanced\'s '+b[mid].toFixed(1)+'%') } });
-/* An honest note on what a trivial pass means. There is no roster here, so FIT is zero for every option: what is
-   being measured is whatever an axis does inside playGame on its own. Football's axes carry nothing there (they
-   move the stat lines and the fit edge, not the scoreline), so all nine of its options come out identical, and that
-   is a pass by construction rather than a calibration. Basketball's carry real effects and needed four rounds of
-   calibration to come inside tolerance. */
-const mid=1+Math.floor(gaps.length/2);
-const axes={}; rows.forEach(r=>{ const k=r[0].split(' ')[0]; (axes[k]=axes[k]||[]).push(r[mid]) });
-Object.keys(axes).forEach(k=>{ const v=axes[k];
-  if(v.every(x=>Math.abs(x-v[0])<0.05))console.log('  '+k+': every option identical, so this axis does nothing inside playGame. It is fair by construction, not by calibration, and whatever it does it does elsewhere (a simmed box score, the fit edge).') });
-console.log('  options checked: '+rows.length+', columns '+checks);
+Object.keys(byMode).forEach(mode=>{
+  const rows=byMode[mode];
+  console.log('  --- '+mode+(mode==='watched'?' (you are the home side and the engine asks you)':' (both sides left to the engine, the plan-and-sim path)'));
+  console.log('                     '+gaps.map(x=>String(x).padStart(8)).join(''));
+  const base={};
+  rows.forEach(r=>{ if(/ bal$/.test(r[0]))base[r[0].split(' ')[0]]=r.slice(1) });
+  const mids=[]; rows.forEach(r=>{ if(/ bal$/.test(r[0]))mids.push(r[mid]) });
+  const anyBase=mids.length?mids[0]:null;
+  rows.forEach(r=>{ const k=r[0].split(' ')[0], b=base[k]||(r[0]==='STACKED all'&&anyBase!=null?gaps.map((g,i)=>(base[Object.keys(base)[0]]||[])[i]):null);
+    const marks=r.slice(1).map((v,i)=>{ const d=b&&b[i]!=null?v-b[i]:0; return (v.toFixed(1)+(b&&b[i]!=null&&Math.abs(d)>2.5?'*':' ')).padStart(8) });
+    console.log('    '+r[0].padEnd(17)+marks.join('')); });
+});
+/* the verdict, over BOTH paths: an option (or the stack) worth more than 2.5 points at even strength in either one
+   is a buff, not a choice. Basketball's first calibration was measured on the simmed path alone, before the decider
+   was added for hockey, so judging one path and printing the other is exactly how a wrong "calibrated" gets told. */
+Object.keys(byMode).forEach(mode=>{
+  const rows=byMode[mode], base={};
+  rows.forEach(r=>{ if(/ bal$/.test(r[0]))base[r[0].split(' ')[0]]=r.slice(1) });
+  const anyBal=Object.keys(base).length?base[Object.keys(base)[0]]:null;
+  rows.forEach(r=>{ const k=r[0].split(' ')[0], b=r[0]==='STACKED all'?anyBal:base[k];
+    if(!b||b[mid-1]==null)return;
+    const d=r[mid]-b[mid-1];
+    if(Math.abs(d)>2.5){ bad++; console.log('    BUFF ('+mode+'): '+r[0]+' wins '+r[mid].toFixed(1)+'% at even strength against balanced\'s '+b[mid-1].toFixed(1)+'%') } });
+  /* and say when an axis does nothing on this path, so "measured nothing" cannot read as "measured fair" */
+  const axes={}; rows.forEach(r=>{ if(r[0]==='STACKED all')return; const k=r[0].split(' ')[0]; (axes[k]=axes[k]||[]).push(r[mid]) });
+  Object.keys(axes).forEach(k=>{ const v=axes[k];
+    if(v.every(x=>Math.abs(x-v[0])<0.05))console.log('    '+k+' ('+mode+'): every option identical, so this axis does nothing on this path. Whatever it does, it does elsewhere (a simmed box score, the fit edge).') });
+});
+console.log('  columns measured: '+checks);
 console.log(bad?'MISMATCH':'MATCH');

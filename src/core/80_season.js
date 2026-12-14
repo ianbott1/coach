@@ -20,7 +20,11 @@ function logGame(pl,pos,line,step,tm,a,b,pa,pb){
   gl.push(step,NAMES.indexOf(home?b:a),(home?1:0)|(LOG_CUP?2:0),home?pa:pb,home?pb:pa,POS.findIndex(P=>P.p===pos));
   for(let i=0;i<w-6;i++)gl.push(i<keys.length?(line[keys[i]]||0):0) }
 /* round 74: the old way, a line per player drawn from his rating and the score (a sport's fallback) */
-function statLinesOld(rng,c){ return c.act.map(x=>({pl:x.pl,pos:x.P,line:gameStats(rng,x.pl,x.i,c.pf,c.pa,c.pf>c.pa)})) }
+/* round 151: the axes live in a module global that the two main stat sites set per club. This older path sets
+   none, so it would have read whichever club was set last. It clears them instead, which is what an older engine
+   should see: no axes at all. */
+function statLinesOld(rng,c){ try{ if(typeof fbTacSimSet==="function")fbTacSimSet(null,null); if(typeof bsTacSimSet==="function")bsTacSimSet(null,null) }catch(e){}
+  return c.act.map(x=>({pl:x.pl,pos:x.P,line:gameStats(rng,x.pl,x.i,c.pf,c.pa,c.pf>c.pa)})) }
 /* a whole number split among weights, one unit at a time (a weight of "rest" takes what the tracked players don't) */
 function splitDraw(rng,n,w){ const out=w.map(()=>0), T=w.reduce((t,x)=>t+Math.max(0,x),0); if(!(T>0))return out;
   for(let k=0;k<n;k++){ let u=rng.r()*T; for(let i=0;i<w.length;i++){ u-=Math.max(0,w[i]); if(u<0||i===w.length-1){ out[i]++; break } } } return out }

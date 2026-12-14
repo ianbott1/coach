@@ -1,5 +1,5 @@
 {
- "fp": "7356da15341f7d07",
+ "fp": "e4b2a9823127f9da",
  "log": [
   {
    "fp": "50b6ced4602cd001",
@@ -360,21 +360,26 @@
    "fp": "7356da15341f7d07",
    "from": "470bb1d9ab049915",
    "note": "Round 151, engine 51: the tactical axes. A computer manager now picks a shape for its club (football: attack, the ball, pressure; basketball: pace, shot selection, defence; baseball: the plate and the bases), which moves the play mix and the stat lines of every simmed game at 51. Each sport's axes were measured for effect and calibrated to be a choice and not a buff, at even strength, by test/tac-fair.js. Engine 50 is untouched, proved field by field against the published build: only screens differs, every result field identical."
+  },
+  {
+   "fp": "e4b2a9823127f9da",
+   "from": "7356da15341f7d07",
+   "note": "Round 151, engine 51: basketball's axes recalibrated. The first calibration was measured against a single seeded baseline a cell, and at 2,400 games the standard error on a 50% rate is about a point, so the baseline sat three points high and every option looked level with it. Over four seeds a cell the engine with no axis set wins 49.2 at even strength while nearly every option sat at 52 to 53: the compensations were flat buffs, not trades, and they are out. A shifted three-point share is now compensated from the league's own numbers (a two is worth 2*BB.two and a three 3*BB.three, and they are not equal), which is why the college page failed while the pro page passed, and packing the paint pays in the turnovers it no longer forces. Both basketball pages now MATCH test/tac-fair.js over both paths, four seeds a cell, with a stacked row."
   }
  ],
  "result": {
   "Duke#1": [
    {
     "year": 2026,
-    "games": "beaf8c5baf7230aa",
-    "post": "cc61433df4c7ac5f",
-    "champion": "Missouri",
-    "rec": "c70fc80372ad7cbe",
-    "poll": "23958fccc2d584c8",
-    "heis": "bef11d0c0682c88e",
-    "history": "c64276fad8a38be5",
-    "universe": "bcc9f272611eca1c",
-    "screens": "fd262bd5be8bb476"
+    "games": "5335a90ab5c6ee7c",
+    "post": "d27c973ad4ca7ed7",
+    "champion": "Oklahoma",
+    "rec": "4fba83823f591d9b",
+    "poll": "d82175ef18b58c8b",
+    "heis": "634ea26d8e66b351",
+    "history": "299157f16fce9de9",
+    "universe": "ea6bab1a8d1468a1",
+    "screens": "c8e884ef4e43dfdc"
    }
   ]
  }

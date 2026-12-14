@@ -422,7 +422,16 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     /* round 151: shot selection, and what the other end does about it. share moves where the shots come from and to
        moves how often a possession is given away; neither changes how well a shot goes in. */
     if(typeof bbTacShare==="function"&&ctx.tm){
-      modH.share=(modH.share||0)+bbTacShare(ctx.tm[0],ctx.tm[1]); modA.share=(modA.share||0)+bbTacShare(ctx.tm[1],ctx.tm[0]);
+      /* A shifted share is a STYLE choice and must not be free points. This league's own numbers say a two is worth
+         2*BB.two and a three 3*BB.three, and they are not equal (the pro game: 1.066 against 1.080), so moving the
+         share moves expected points, by more in the college game than the pro one. Measured before this: taking more
+         threes was worth +1.5 points of win rate in the pro game and +3.2 in the college one, and the college page
+         failed tac-fair while the pro page passed. The compensation comes from the same constants, so it is right in
+         both leagues without a per-league number. */
+      const shH=bbTacShare(ctx.tm[0],ctx.tm[1]), shA=bbTacShare(ctx.tm[1],ctx.tm[0]), gap3=3*BB.three-2*BB.two;
+      modH.share=(modH.share||0)+shH; modA.share=(modA.share||0)+shA;
+      if(shH){ const b=Math.max(0.08,(bbAggr(planH).three||0.38)+shH); modH.p3=(modH.p3||0)-shH*gap3/(3*b) }
+      if(shA){ const b=Math.max(0.08,(bbAggr(planA).three||0.38)+shA); modA.p3=(modA.p3||0)-shA*gap3/(3*b) }
       modH.to=(modH.to||0)+bbTacTO(ctx.tm[0],ctx.tm[1]);          modA.to=(modA.to||0)+bbTacTO(ctx.tm[1],ctx.tm[0]);
       modH.p2=(modH.p2||0)+bbTacP2(ctx.tm[0],ctx.tm[1])+(typeof bbTacSelfP2==="function"?bbTacSelfP2(ctx.tm[0]):0);
       modA.p2=(modA.p2||0)+bbTacP2(ctx.tm[1],ctx.tm[0])+(typeof bbTacSelfP2==="function"?bbTacSelfP2(ctx.tm[1]):0);

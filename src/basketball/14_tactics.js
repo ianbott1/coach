@@ -7,10 +7,10 @@ const BB_TAC={
   pace:{l:"Pace", q:"How fast do you want to play?", idx:0,
     opts:{
       slow:{l:"Slow it down", d:"Fewer possessions. A close game stays close, and a bad night stays survivable.",
-            tempo:0.90, sp2:+0.008, fit:{up:["id","pd"],dn:["ath","sta"]}},
+            tempo:0.90, fit:{up:["id","pd"],dn:["ath","sta"]}},
       bal: {l:"Normal",       d:"Take the game as it comes."},
       run: {l:"Run",          d:"Get out and go. More possessions for both sides, and the ball looser at both ends.",
-            tempo:1.12, sp2:+0.012, fit:{up:["ath","sta"],dn:["id"]}}
+            tempo:1.12, fit:{up:["ath","sta"],dn:["id"]}}
     }},
   shot:{l:"Shot selection", q:"Where do you want your shots from?", idx:1,
     opts:{
@@ -20,22 +20,26 @@ const BB_TAC={
          gives the ball away less, since nobody is driving into traffic, and an inside one gives it away more. That
          is the trade, and it is true of the real game. */
       paint:{l:"Pound it inside", d:"Get to the rim and to the line. Fewer cold nights, a lower ceiling, and the ball in traffic.",
-             share:-0.16, sto:-0.002, fit:{up:["fin","reb"],dn:["sht"]}},
+             share:-0.16, fit:{up:["fin","reb"],dn:["sht"]}},
       bal:  {l:"Mixed",         d:"Take what the defence gives you."},
       three:{l:"Let it fly",    d:"Hunt threes. More blowouts, in both directions, and fewer balls lost inside.",
-             share:+0.18, sto:-0.007, fit:{up:["sht","ply"],dn:["fin","reb"]}}
+             share:+0.18, fit:{up:["sht","ply"],dn:["fin","reb"]}}
     }},
   def:{l:"Defence", q:"How do you want to guard them?", idx:2,
     opts:{
-      /* Measured and recalibrated (test/tac-fair.js, 2400 games at even strength): the first numbers made press a
-         4.6-point BUFF and pack a 6.9-point nerf, because press forced turnovers with no cost wired at all while
-         pack gave away threes and got nothing back. Press pays for it at the line (f2, the foul rate on a two) and
-         pack is paid for at the rim (dp2, how often their twos go in). */
+      /* Calibrated twice. The first numbers made press a 4.6-point BUFF and pack a 6.9-point nerf, so each got the
+         other side wired: press pays at the line (f2, the foul rate on a two) and pack is paid at the rim (dp2, how
+         often their twos go in). The SECOND pass found that round wrong: every cell of tac-fair was a single
+         seeded sample, and at 2,400 games the standard error on a 50% rate is about a point, so the baseline sat
+         3 points high and every option looked level with it. Over four seeds a cell the engine with no axis set
+         wins 49.2 at even strength and nearly every option of mine sat at 52 to 53: the compensations were flat
+         buffs, not trades. They are out, and what remains is a choice whose benefit and cost are in the same
+         currency as each other. */
       pack: {l:"Pack the paint", d:"Wall off the rim and live with the open three. They shoot it from outside; inside, they have to earn it.",
-             dto:-0.004, dshare:+0.15, dp2:-0.026, fit:{up:["id","reb"],dn:["pd"]}, td:-0.008, to:-0.010},
+             dto:-0.012, dshare:+0.15, dp2:-0.008, fit:{up:["id","reb"],dn:["pd"]}, td:-0.008, to:-0.010},
       bal:  {l:"Normal",         d:"Guard your man and help where you can."},
       press:{l:"Press",          d:"Pick them up full court. More turnovers, and more trips to the line for them.",
-             dto:+0.011, dshare:-0.03, dfoul:1.14, fit:{up:["pd","ath","sta"],dn:["id"]}, td:+0.010, to:+0.022}
+             dto:+0.004, dshare:-0.03, dfoul:1.22, fit:{up:["pd","ath","sta"],dn:["id"]}, td:+0.010, to:+0.022}
     }}
 };
 

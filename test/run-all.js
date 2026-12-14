@@ -16,11 +16,17 @@ const T=[];
 // --resume LOG: skip the tests a previous run of the same build logged as ok (a restarted machine lost the rest)
 const resumeLog=(i=>i>=0&&process.argv[i+1])(process.argv.indexOf('--resume')), done0=new Set(resumeLog?require('fs').readFileSync(resumeLog,'utf8').split('\n').map(l=>(l.match(/^  ok   (.*) \(\d+s\)$/)||[])[1]).filter(Boolean):[]);
 const add=(name,args,opt={})=>{ if(!done0.has(name))T.push(Object.assign({name,args,timeout:600000},opt)) };   // one CPU, four at a time
+/* round 151: a game already played must not move when an axis changes afterwards, a reload must replay every game
+   to the same result, and the choice must survive. One run covers every game with axes. */
+add('tac-replay',['tac-replay.js'],{fast:true,timeout:1800000});
 // in every game
 for(const [lg,f] of Object.entries(G)){
   add(`golden ${lg}`,['golden.js',D(f)],{timeout:1500000});   /* round 115: mlb at 1151-1196 s of 1200 */   /* round 79: mlb passed 600s beside the browser tests */
   add(`hotseat ${lg}`,['hotseat.js',D(f)],{timeout:2400000});   // round 56: baseball's is 4 min alone, past 600s beside the browser tests (round 77: 10 min alone, past 1200s beside them)
   add(`storage ${lg}`,['storage.js',D(f)],{fast:true});
+  /* round 151: an axis must be a CHOICE at even strength, measured per sport. Four seeds a cell and both paths,
+     so it is minutes a page: the full tier, not the fast one. */
+  add(`tac-fair ${lg}`,['tac-fair.js',D(f),'450'],{timeout:1800000});
   add(`golden in short ${lg}`,['golden.js',D(f),'--fast'],{fast:true,only:'fast',timeout:1200000});   // round 80: one career, one season: the quick tier's fingerprint
   /* round 146: these ran on the 600000 default and soccer's TIMED OUT in the tier, which reads in the log
      exactly like a fingerprint mismatch and is not one. Measured after: 255 s alone (real 255.21, MATCH
