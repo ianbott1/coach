@@ -218,6 +218,17 @@ and come back to the same break. test/live-access.js is in the fast tier and fai
   and the same drives. Football 0-14 after 5 drives, basketball 39-38 after 2, hockey 1-1 after 4, baseball 2-3
   after 3, soccer 0-1 after 5.
 
+**DONE, the panel reworked after reading it on screen.** The first version was wrong in a way no assertion caught:
+the men went INSIDE a `<details>` that starts closed, and a closed panel's children are hidden by the UA stylesheet
+only where they do not carry their own display. `.lstats` is `display:grid`, so the block was laid out and then
+left outside the document's own scroll height: panel 26px, the block 213px at y=1375, document 1115 tall, drawn
+where no scroll could reach it. A rect-based probe called that "visible", which is the exact trap this repo's notes
+record. Drawn as a sibling instead it sat flush to the page's left edge under a second heading with its last row
+behind the action bar. What ships: ONE panel, open while a match is on (`liveStatsOpen` starts true), holding the
+team table and then the men, and the men's block drops the team totals it was repeating. Read on screen at 1280.
+- test/live-both.js now counts MEN WITH A LINE, not just the block: 3 to 8 a side in football, basketball, hockey
+  and baseball, 2 in soccer, in all four modes. 20 of 20 here, 18 of 20 fail on the published build.
+
 **Then, once the round is frozen:** the seven fast goldens (this changed markup inside the app, so the `screens`
 hash may move; CSS would not have), the five fulls, and ONE fast tier at `WORKERS=4 BROWSERS=4`. Not before the
 build list is closed: that is the rule Ian set on 14 December and it is in CLAUDE.md.

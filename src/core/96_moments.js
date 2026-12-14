@@ -44,7 +44,7 @@ function momentHTML(g,my,seed){
    drawn per player rather than counted in the game (they would not add up). Each sport: sportBox(g) -> HTML. */
 /* round 79: the game's numbers so far, a tap away while it's on (Ian: "in-game stats"): the box score's team table from
    the stretches played. It stays open, or shut, as you left it, through the game's redraws. */
-let liveStatsOpen=false;
+let liveStatsOpen=true;   /* round 152: open while a match is on, so a break shows the team table and the men without a tap (Ian, item 3). The player's own toggle still sticks for the rest of the session. */
 function liveStatsHTML(){
   if(!MOMENTS_ON||typeof live==="undefined"||!live||!live.g||!live.drives||!live.drives.length||typeof sportBox!=="function")return "";
   const H=typeof liveH==="function"?liveH():0, A=typeof liveA==="function"?liveA():0;
@@ -55,7 +55,19 @@ function liveStatsHTML(){
      were mutually exclusive: measured on the published build at 20 of 20 (five games, four modes), the team table
      without the men in key, goals and all, and the men without the team table in full. They travel together now,
      in the panel every live render appends. */
-  const men=(typeof hlStatHTML==="function")?hlStatHTML():"";
+  const men=(typeof hlStatHTML==="function")?hlStatHTML(true):"";
+  /* round 152: the men sit OUTSIDE the panel, which is where Full match always drew them, and the collapsible
+     panel keeps the team table alone. They cannot go inside it: a closed <details> hides its children through the
+     UA stylesheet, and these carry their own display (.lstats is display:grid), so they were laid out and then
+     left outside the document's own scroll height. Measured: panel 26px and closed, the men's block 213px at
+     y=1375 with the document 1115 tall, so it was drawn where no scroll could reach it. The earlier probe called
+     that "visible" off its rect, which is the trap this repo's notes already record. */
+  /* round 152: ONE panel, holding the team table and the men, and open while a match is on (liveStatsOpen starts
+     true) so a break shows both without a tap, which is what Ian asked for. The men cannot sit outside it: drawn
+     as a sibling they landed flush to the page's left edge, under a second heading of their own, with the last row
+     behind the action bar. Inside a CLOSED panel they were worse, laid out past the document's own scroll height
+     where nothing could reach them (panel 26px, the block 213px at y=1375, document 1115 tall), because .lstats
+     carries display:grid and defeats the UA rule that hides a closed panel's children. Open, both are in flow. */
   return `<details class="boxscore livestats"${liveStatsOpen?" open":""}><summary>Game stats so far</summary><div class="lsbox">${b}</div>${men}</details>` }
 /* round 136 (Muse: "stats a stretch behind"): the live box score patched in place as the court plays (a sport that
    counts what the court has shown: HL_SPORT.liveLines; the page drew it once a stretch, at the stretch's start) */
@@ -72,7 +84,7 @@ function liveBoxPatch(){ try{ /* round 152: in Full match the live screen patche
      summary plus the table, which wiped the men's lines beside it: measured in basketball's Full match, the one
      game whose court patches a box as it plays. */
   const bx=d.querySelector(".lsbox"); if(bx){ bx.innerHTML=b; return }
-  const sm=d.querySelector("summary"); d.innerHTML=(sm?sm.outerHTML:"<summary>Game stats so far</summary>")+`<div class="lsbox">${b}</div>`+((typeof hlStatHTML==="function")?hlStatHTML():"") }catch(e){} }
+  const sm=d.querySelector("summary"); d.innerHTML=(sm?sm.outerHTML:"<summary>Game stats so far</summary>")+`<div class="lsbox">${b}</div>`+((typeof hlStatHTML==="function")?hlStatHTML(true):"") }catch(e){} }
 function boxHTML(g,open,step){
   if(!MOMENTS_ON||!g||!g.drives||!g.drives.length||typeof sportBox!=="function")return "";
   let b=""; try{ b=sportBox(g)||"" }catch(e){ b="" } if(!b)return "";
