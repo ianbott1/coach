@@ -226,7 +226,13 @@ body{background:var(--ink);color:var(--bone);font-family:var(--body);
 .minibar .mt.lead{color:#fff;font-weight:700}
 .minibar .mn{font-weight:700;color:#fff;font-size:17px}
 .minibar .mc{color:rgba(255,226,92,.95);font-family:var(--mono);font-size:11px;text-transform:uppercase}
-.watchwrap{max-width:640px;margin:0 auto;padding-bottom:calc(var(--barh,96px) + 24px)}   /* round 72: the bar's measured height */
+.watchwrap{max-width:640px;margin:0 auto;padding-bottom:calc(var(--barh,96px) + 24px)}
+/* round 152: the stats panel is a direct child of #app, which on the live screen is 1340px wide, while the match
+   sits in .watchwrap. That never showed while the panel was a collapsed line; now that it stays open through a
+   match it was a full-width table against inset content. Same column as the match, and declared HERE so the wide
+   breakpoint's 900 below wins the tie: a media query adds no specificity, so a later 640 would beat it. CSS only,
+   so no golden moves. */
+details.livestats{max-width:640px;margin-left:auto;margin-right:auto}   /* round 72: the bar's measured height */
 .linescore{overflow-x:auto;margin:10px 0 2px}.linescore table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12px}
 .linescore th{text-align:left;font-weight:600;color:var(--bone);padding:2px 6px 2px 0;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis}
 .linescore td{text-align:center;padding:2px 3px;color:var(--muted);min-width:14px}.linescore td.b{color:var(--bone);font-weight:700}
@@ -569,6 +575,10 @@ article.game[data-gamepage]:hover,article.game[data-gamepage]:focus-visible{outl
 /* and one type treatment across the panel: the table was mono where the lines beside it are not, so the two halves
    read as two screens. The page's own font, with figures that line up (Ian) */
 .lstable{width:100%;border-collapse:collapse;font:13px/1.5 'Barlow',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+/* round 152: the same fix round 137 made for .lstable, for the box now sitting in the same panel. Mono beside
+   proportional reads as two screens (Ian's screenshot, round 137), and merging the box and the men into one panel
+   put IBM Plex Mono next to Barlow. test/livepanel.js checks the two fonts match. */
+details.livestats .lsbox table{font:13px/1.5 'Barlow',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .lstable th{font-weight:600;color:var(--bone);padding:0 0 2px}.lstable td{padding:1px 0}
 .lstable th.n,.lstable td.n{text-align:right;padding-left:10px}.lstable td.k{color:var(--muted)}.lsteam b{color:var(--bone);font-weight:600;margin-bottom:2px}.lsteam.mine b{color:var(--sodium)}.lsrow i{font-style:normal;color:#E9ECF2}@media(max-width:480px){.lstats{grid-template-columns:1fr}}
 /* round 137 (Ian: "team names in their colour everywhere"): every name TL or tNm writes takes its club's ink.
@@ -803,6 +813,7 @@ article.game[data-gamepage]:hover,article.game[data-gamepage]:focus-visible{outl
   #app{max-width:1340px}
   /* the live game uses the width (Muse, rounds 14-20: a narrow column with dark margins on a wide screen) */
   .watchwrap{max-width:900px}
+  details.livestats{max-width:900px}
   .watchwrap .callopts .advance{max-width:none}
   .watchwrap .play .ptxt{font-size:16px}
   .livewp{max-width:900px}
@@ -1131,7 +1142,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .setbtn .pface{vertical-align:middle}
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="9247df2";
+<script>const BUILD_ID="607070c";
 /* ============ league: pro baseball ============ */
 /* Thirty clubs, named by city (two cities have two), in two leagues of three divisions. Players are fictional. The
    structure is the real league's: the balanced 162-game schedule, a twelve-team postseason (three division winners
@@ -2019,7 +2030,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||51);   // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||52);   // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -10071,10 +10082,18 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
     let axes="";
     try{
       const TT=typeof sportTacTable==="function"?sportTacTable():null, TN=typeof sportTacNow==="function"?sportTacNow():null;
+      /* round 152: hockey's system and basketball's pace only reach a match in progress from engine 52 on
+         (src/hockey/50_game.js, src/basketball/50_game.js). Every tester is on 51 until their summer, so for
+         them a change to these two at a break does nothing to the game they are watching, while football's lean,
+         baseball's plate and basketball's shot and def always did. Say so rather than let it look broken. */
+      const NEW52={sys:1,pace:1};
+      const old52=(typeof live!=="undefined"&&live&&!live.done&&typeof liveAway!=="undefined"&&liveAway
+        &&typeof ENGINE_V!=="undefined"&&ENGINE_V<52);
       if(TT&&TN)axes=Object.keys(TT).sort((x,y)=>(TT[x].idx||0)-(TT[y].idx||0)).map(k=>{ const A=TT[k], cur=TN[k];
         return `<div class="grouphead">${esc(A.l)}</div><div class="fnote">${esc(A.q||"")}</div>`
           +`<div class="setrow">${Object.keys(A.opts).map(o=>`<button class="skip small${cur===o?" on":""}" data-tacax="${k}" data-tacopt="${o}">${esc(A.opts[o].l)}</button>`).join("")}</div>`
-          +(A.opts[cur]&&A.opts[cur].d?`<div class="fnote">${esc(A.opts[cur].d)}`+(typeof sportTacFit==="function"&&sportTacFit(k,cur)?` ${esc(sportTacFit(k,cur))}`:"")+`</div>`:"") }).join("");
+          +(A.opts[cur]&&A.opts[cur].d?`<div class="fnote">${esc(A.opts[cur].d)}`+(typeof sportTacFit==="function"&&sportTacFit(k,cur)?` ${esc(sportTacFit(k,cur))}`:"")+`</div>`:"")
+          +((old52&&NEW52[k])?`<div class="fnote">From your next game: this career plays its matches on an older engine, so a change here does not reach the game in progress.</div>`:"") }).join("");
     }catch(e){ axes="" }
     let det=`<div class="fnote">Tap a man to open his player page. The chevron compares him with the man behind him.</div>`;
   if(tpPick!=null&&R[tpPick]){ const i=tpPick, s=R[i], b=typeof BK==="function"?R[BK(i)]:null, line=(p)=>p&&p.st2&&p.st2.g&&typeof statLine==="function"?`<div class="sline2">${esc(statLine(POS[i].p,p.st2))}</div>`:"";
@@ -10084,7 +10103,12 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
   return `${back}<div class="dateline"><h2>Team page</h2><span>${esc(my)}</span></div><div class="fnote">${TP_NOTE[kind]}</div>
     ${modeRow}<div class="tppitch tp-${kind}">${on.join("")}</div>${benchRow}${tpMode==="swap"?"":det}${offRow}${tac}${axes}` }
 function teamPageBind(){ if(typeof document==="undefined")return;
-  document.querySelectorAll("[data-tpback]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; tpPick=null; render() });
+  /* round 152 (Ian, item 3: "easy to access that page or leave the game and come back"). Back used to clear the
+     page and render, leaving a parked match parked: you landed on the team page and had to find "Back to the game"
+     there, measured at 4 of 4 sports with this page. With a match waiting, Back now goes straight back to it. */
+  document.querySelectorAll("[data-tpback]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; tpPick=null;
+    if(typeof liveAway!=="undefined"&&liveAway&&typeof live!=="undefined"&&live&&!live.done){ backToLive(); return }
+    render() });
   /* round 151: an axis is a coach's own choice, kept with the step it was made at and replayed, exactly as the ice
      time is (noteChoice), so a reload replays every game under the axes it was played on. */
   document.querySelectorAll("[data-tacax]").forEach(b=>b.onclick=()=>{ const k=b.dataset.tacax, v=b.dataset.tacopt;
@@ -11548,19 +11572,62 @@ function momentHTML(g,my,seed){
    drawn per player rather than counted in the game (they would not add up). Each sport: sportBox(g) -> HTML. */
 /* round 79: the game's numbers so far, a tap away while it's on (Ian: "in-game stats"): the box score's team table from
    the stretches played. It stays open, or shut, as you left it, through the game's redraws. */
-let liveStatsOpen=false;
+let liveStatsOpen=true;   /* round 152: open while a match is on, so a break shows the team table and the men without a tap (Ian, item 3). The player's own toggle still sticks for the rest of the session. */
 function liveStatsHTML(){
   if(!MOMENTS_ON||typeof live==="undefined"||!live||!live.g||!live.drives||!live.drives.length||typeof sportBox!=="function")return "";
-  const H=typeof liveH==="function"?liveH():0, A=typeof liveA==="function"?liveA():0;
-  let b=""; try{ b=sportBox(Object.assign({},live.g,{drives:live.drives.slice(),h:H,a:A,hp:H,ap:A,live:true}))||"" }catch(e){ b="" } if(!b)return "";
-  return `<details class="boxscore livestats"${liveStatsOpen?" open":""}><summary>Game stats so far</summary>${b}</details>` }
+  /* round 152: hold the score exactly as liveBoxPatch does. liveH() does NOT read live.hold (measured: in soccer
+     it returned 0-1 while the hold, and the screen, said 0-0), and this panel is now open through every highlight,
+     so building it from the unheld score could put a goal in the box before the ball arrived. Ian: highlights keep
+     the suspense. Not while a call is up, where the hold does not apply, which is what the patch path does too. */
+  const Hd=(live.hold&&!live.ask)?live.hold:null;
+  const H=Hd?Hd.h:(typeof liveH==="function"?liveH():0), A=Hd?Hd.a:(typeof liveA==="function"?liveA():0);
+  /* round 152: liveShown(), the drives the player has actually been shown, exactly as liveBoxPatch has always
+     built its box. This line used live.drives, which in Full match holds the play being narrated, so the panel
+     put a goal in the box before the board showed it: measured, 753 frames in hockey and 1338 in baseball where
+     the box led the scoreboard, in a mode where the published build drew no box at all. That was mine, from
+     opening this panel in every mode. */
+  const DR=(typeof liveShown==="function")?liveShown():live.drives.slice();
+  let b=""; try{ b=sportBox(Object.assign({},live.g,{drives:DR,h:H,a:A,hp:H,ap:A,live:true}))||"" }catch(e){ b="" }
+  /* round 152 (Ian, Tier 1 item 3): "At breaks in the game (like end of quarter, half time) you should always be
+     able to see not only team stats but also player stats." The men's lines existed and were drawn only inside
+     hlFeedHTML, which returns nothing unless the play-by-play is on or the mode is Full match, so the two panels
+     were mutually exclusive: measured on the published build at 20 of 20 (five games, four modes), the team table
+     without the men in key, goals and all, and the men without the team table in full. They travel together now,
+     in the panel every live render appends. */
+  const men=(typeof hlStatHTML==="function")?hlStatHTML(true):"";
+  /* round 152: the box can be empty with men already on the page. Baseball in Full match does exactly this,
+     because liveShown() holds back the play being narrated and its line score needs something to draw: returning
+     "" there dropped the men as well, and live-both caught it (baseball/full, team stats NO, player stats NO). */
+  if(!b&&!men)return "";
+  /* round 152: the men sit OUTSIDE the panel, which is where Full match always drew them, and the collapsible
+     panel keeps the team table alone. They cannot go inside it: a closed <details> hides its children through the
+     UA stylesheet, and these carry their own display (.lstats is display:grid), so they were laid out and then
+     left outside the document's own scroll height. Measured: panel 26px and closed, the men's block 213px at
+     y=1375 with the document 1115 tall, so it was drawn where no scroll could reach it. The earlier probe called
+     that "visible" off its rect, which is the trap this repo's notes already record. */
+  /* round 152: ONE panel, holding the team table and the men, and open while a match is on (liveStatsOpen starts
+     true) so a break shows both without a tap, which is what Ian asked for. The men cannot sit outside it: drawn
+     as a sibling they landed flush to the page's left edge, under a second heading of their own, with the last row
+     behind the action bar. Inside a CLOSED panel they were worse, laid out past the document's own scroll height
+     where nothing could reach them (panel 26px, the block 213px at y=1375, document 1115 tall), because .lstats
+     carries display:grid and defeats the UA rule that hides a closed panel's children. Open, both are in flow. */
+  return `<details class="boxscore livestats"${liveStatsOpen?" open":""}><summary>Game stats so far</summary><div class="lsbox">${b}</div>${men}</details>` }
 /* round 136 (Muse: "stats a stretch behind"): the live box score patched in place as the court plays (a sport that
    counts what the court has shown: HL_SPORT.liveLines; the page drew it once a stretch, at the stretch's start) */
 let liveBoxK="";
-function liveBoxPatch(){ try{ if(typeof document==="undefined"||typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveLines!=="function"||typeof live==="undefined"||!live||live.done||typeof sportBox!=="function")return;
+function liveBoxPatch(){ try{ /* round 152: in Full match the live screen patches in place instead of re-rendering, so the panel that core
+     99 appends on a render was never there at all once play began: measured, details.livestats absent in all five
+     games in that mode while liveStatsHTML() was returning 2,124 characters. Put it up if it is missing. */
+  if(typeof document!=="undefined"&&typeof live!=="undefined"&&live&&!live.done&&!document.querySelector("details.livestats")){
+    const A=document.getElementById("app"), h=liveStatsHTML(); if(A&&h)A.insertAdjacentHTML("beforeend",h) }
+  if(typeof document==="undefined"||typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveLines!=="function"||typeof live==="undefined"||!live||live.done||typeof sportBox!=="function")return;
   const d=document.querySelector("details.livestats"); if(!d||!d.querySelector)return; const Hd=live.hold&&!live.ask?live.hold:null, H=Hd?Hd.h:liveH(), A=Hd?Hd.a:liveA();
   const b=sportBox(Object.assign({},live.g,{drives:typeof liveShown==="function"?liveShown():live.drives.slice(),h:H,a:A,hp:H,ap:A,live:true}))||""; if(!b||(b===liveBoxK&&d.querySelector("table")))return; liveBoxK=b;
-  const sm=d.querySelector("summary"); d.innerHTML=(sm?sm.outerHTML:"<summary>Game stats so far</summary>")+b }catch(e){} }
+  /* round 152: write ONLY the team table's own container. This used to set the whole panel's innerHTML to the
+     summary plus the table, which wiped the men's lines beside it: measured in basketball's Full match, the one
+     game whose court patches a box as it plays. */
+  const bx=d.querySelector(".lsbox"); if(bx){ bx.innerHTML=b; return }
+  const sm=d.querySelector("summary"); d.innerHTML=(sm?sm.outerHTML:"<summary>Game stats so far</summary>")+`<div class="lsbox">${b}</div>`+((typeof hlStatHTML==="function")?hlStatHTML(true):"") }catch(e){} }
 function boxHTML(g,open,step){
   if(!MOMENTS_ON||!g||!g.drives||!g.drives.length||typeof sportBox!=="function")return "";
   let b=""; try{ b=sportBox(g)||"" }catch(e){ b="" } if(!b)return "";
@@ -12521,10 +12588,10 @@ function hlFeedRows(){ const F=(typeof live!=="undefined"&&live&&live.feed)||[],
 let hlStatT=0;
 /* round 136: the panel and the live box score's team table patched now (basketball calls it as a basket drops, a board
    is taken, a free throw goes in: the stats moved a second after the score) */
-function hlStatNow(){ if(typeof live==="undefined"||!live)return; hlStatT=Date.now(); try{ const el=document.getElementById("lstats"); if(el){ const h=hlStatRows(); if(h!==el.innerHTML)el.innerHTML=h } }catch(e){} if(typeof liveBoxPatch==="function")liveBoxPatch() }
+function hlStatNow(){ if(typeof live==="undefined"||!live)return; hlStatT=Date.now(); try{ const el=document.getElementById("lstats"); if(el){ const h=hlStatRows(false);   /* round 152: the team summary stays. It is not the box: measured, the two share only Turnovers and Drives, while the summary alone carries total yards, passing, rushing and possession. */   /* round 152: the panel's flag, or the second-by-second patch puts the duplicated team totals straight back */ if(h!==el.innerHTML)el.innerHTML=h } }catch(e){} if(typeof liveBoxPatch==="function")liveBoxPatch() }
 function hlEvCurF(d){ try{ const P=live.pb; if(!P||P.d!==d)return 1; const E=hlEvPlan(live,d), el=P.frozen!=null?P.frozen:Date.now()-P.at; let i=E.seg.findIndex(q=>el<q.at+q.ms+(q.k==="clip"?250:0)); if(i<0)return 1; const q=E.seg[i];
   return q.k==="clip"?q.f-0.0001:q.f0+(q.f1-q.f0)*Math.min(1,(el-q.at)/Math.max(1,q.ms)) }catch(e){ return 1 } }
-function hlStatRows(){ if(typeof live==="undefined"||!live||typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveStats!=="function")return "";
+function hlStatRows(noTeam){ if(typeof live==="undefined"||!live||typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveStats!=="function")return "";
   let T=null; try{ T=HL_SPORT.liveStats(live) }catch(e){ return "" } if(!T)return "";
   const g=live.g, my=typeof S!=="undefined"?S.myTeam:null, n=typeof S!=="undefined"&&S.lsAll?99:typeof S!=="undefined"&&S.pbpOpen?8:4;   // round 120 (Ian: only four a side): every man, on a tap
   // round 121: the two sides' totals first, side by side
@@ -12534,11 +12601,12 @@ function hlStatRows(){ if(typeof live==="undefined"||!live||typeof HL_SPORT==="u
      men to the row below. lsfull spans both columns (see _head: .lsteam.lsfull), and lstable gives the table the
      page's own font with lined-up figures, because mono beside proportional read as two screens. */
   const TT=T.__team, team=TT&&TT[g.home]&&TT[g.away]?`<div class="lsteam lsfull"><table class="lstable"><tr><th></th><th class="n">${esc(g.away)}</th><th class="n">${esc(g.home)}</th></tr>${TT[g.home].map((r,i)=>`<tr><td class="k">${esc(r[0])}</td><td class="n">${esc(String((TT[g.away][i]||[])[1]))}</td><td class="n">${esc(String(r[1]))}</td></tr>`).join("")}</table></div>`:"";
-  return team+[g.away,g.home].map(tm=>{ const R=(T[tm]||[]).slice(0,n); return `<div class="lsteam ${tm===my?"mine":""}"><b>${esc(tm)}</b>${R.length?R.map(r=>`<span class="lsrow"><i data-lsp="${esc(tm)}|${esc(r.nm)}"${r.full?` data-lsn="${esc(r.full)}"`:""} role="button" tabindex="0" style="cursor:pointer;text-decoration:underline dotted">${esc(r.nm)}</i> ${esc(r.line)}</span>`).join(""):`<span class="lsrow">&mdash;</span>`}</div>` }).join("") }
-function hlStatHTML(){ if(typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveStats!=="function")return ""; return `<div class="grouphead" style="display:flex;justify-content:space-between;align-items:center">Stats, so far<button class="spbtn" data-lsall="1" style="flex:0 0 auto;padding:2px 10px">${S.lsAll?"The leaders":"Every player"}</button></div><div class="lstats" id="lstats">${hlStatRows()}</div>` }
+  return (noTeam?"":team)+[g.away,g.home].map(tm=>{ const R=(T[tm]||[]).slice(0,n); return `<div class="lsteam ${tm===my?"mine":""}"><b>${esc(tm)}</b>${R.length?R.map(r=>`<span class="lsrow"><i data-lsp="${esc(tm)}|${esc(r.nm)}"${r.full?` data-lsn="${esc(r.full)}"`:""} role="button" tabindex="0" style="cursor:pointer;text-decoration:underline dotted">${esc(r.nm)}</i> ${esc(r.line)}</span>`).join(""):`<span class="lsrow">&mdash;</span>`}</div>` }).join("") }
+function hlStatHTML(inPanel){ if(typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveStats!=="function")return ""; return `<div class="grouphead" style="display:flex;justify-content:space-between;align-items:center">${inPanel?"The players":"Stats, so far"}<button class="spbtn" data-lsall="1" style="flex:0 0 auto;padding:2px 10px">${S.lsAll?"The leaders":"Every player"}</button></div><div class="lstats" id="lstats">${hlStatRows(false)}</div>` }   /* round 152: inside the live panel the team table sits directly above, so the men are drawn without the
+     team totals they repeat, under their own short heading. The Every player toggle stays either way. */
 function hlFeedHTML(){ if(typeof live==="undefined"||!live||!((typeof pbOn==="function"&&pbOn())||(typeof hlMode==="function"&&hlMode()==="full"&&typeof hlCan==="function"&&hlCan())))return "";   // round 111: every sport's full match (football's drives aren't a playback)
   // round 108: the pitch tells it; the feed is one line, the latest, unless you open it (Ian: "I'm not sure how necessary the text is")
-  return `<div class="grouphead" style="display:flex;justify-content:space-between;align-items:center">Play by play<button class="spbtn" data-pbp="1" style="flex:0 0 auto;padding:2px 10px">${S.pbpOpen?"Just the latest":"Show more"}</button></div><div class="pbp" id="pbp" aria-live="polite">${hlFeedRows()}</div>${hlStatHTML()}` }
+  return `<div class="grouphead" style="display:flex;justify-content:space-between;align-items:center">Play by play<button class="spbtn" data-pbp="1" style="flex:0 0 auto;padding:2px 10px">${S.pbpOpen?"Just the latest":"Show more"}</button></div><div class="pbp" id="pbp" aria-live="polite">${hlFeedRows()}</div>` }   /* round 152: the men moved into the live stats panel (core 96), which every mode draws; two #lstats would break hlStatNow. */
 /* ============ views: pro baseball ============ */
 /* Power rankings, the playoff picture (three per division and two wild cards), the
    stakes line, and the playoffs: a drawn series bracket for each conference,
@@ -14799,9 +14867,20 @@ let liveAway=false, tacticsOpen=false;
 if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("click",e=>{ const x=e.target&&e.target.closest?e.target.closest("[data-lsp]"):null; if(!x||!live||live.done)return;
   const [tm,sn]=x.dataset.lsp.split("|"), R=(SEA.roster&&SEA.roster[tm])||[], p=x.dataset.lsn?R.find(q=>q&&q.n===x.dataset.lsn):R.find(q=>q&&String(q.n).split(" ").slice(-1)[0]===sn); if(!p)return;   /* round 136: by his full name where the panel gives it (hockey 44: a goalie's surname opened a skater's page) */
   leaveLive(); try{ window.scrollTo(0,0) }catch(e2){} playerSel={team:tm,name:p.n}; render(); try{ window.scrollTo(0,0) }catch(e2){} atTopNext(); });   // round 121: the team page (sportTacticsView); round 137: at the top before the draw as well as after
-function leaveLive(){ if(!live||live.done)return; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at;
+function leaveLive(){ if(!live||live.done)return; live.leavePause=!live.paused; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at;
   liveAway=true; if(view!=="team"&&view!=="stand"&&view!=="scores")view="team"; render(); try{ window.scrollTo(0,0) }catch(e){} }
-function backToLive(){ if(!live||live.done){ liveAway=false; render(); return } liveAway=false; tacticsOpen=false; gameSel=null; playerSel=null; render(); try{ window.scrollTo(0,0) }catch(e){} }
+/* round 152 (Ian, item 3: "leave the game and come back"). Leaving pauses the match, which is what the button
+   promises ("The game waits, paused, until you come back"), but coming back only put the pages back: live.paused
+   stayed true, the timer stayed cleared and the playback clock stayed frozen, so the match sat there. Measured at
+   a break in football: paused true and no timer after backToLive, still so 1.5s later, and answering the call
+   moved one drive and stopped again. Coming back now resumes exactly as the Pause button does, and only when the
+   pause was the leaving and not the player's own. */
+function backToLive(){ if(!live||live.done){ liveAway=false; render(); return } liveAway=false; tacticsOpen=false; gameSel=null; playerSel=null;
+  if(live.leavePause){ live.leavePause=false; live.paused=false; S.watchStep=false; try{ if(typeof save==="function")save() }catch(e){}
+    /* a break IS a call, so coming back to one lands on the call and waits for the answer: unpause, but let
+       answerLive start the clock again. Ticking here played a drive with the call still on screen. */
+    if(!live.ask){ try{ window.scrollTo(0,0) }catch(e){} liveTick(); return } }
+  render(); try{ window.scrollTo(0,0) }catch(e){} }
 /* round 137: when a result arrives, the pane it lands in has to be the result's, not whatever page was open when you
    pressed Play. The game page, the player page and the team page all outrank `view` in the render chain, so a box
    score opened before an advance stayed up with the new result beside it in the side panel. Grokbot reported it in
@@ -18055,7 +18134,26 @@ function render0(){
     try{
     el("app").innerHTML=live.ask?liveCallView().replace('<div class="callbox">',(typeof liveWPHTML==="function"?liveWPHTML(true):"")+guideForCall(live.ask.dp)+(typeof filmMemoryHTML==="function"?filmMemoryHTML(live.ask.dp):"")+'<div class="callbox">'):autoNoteIn(liveView()).replace('<div class="actionbar">',livePlanBarHTML()+'<div class="actionbar">');
       el("app").innerHTML+=liveStatsHTML();
-      if(!live.ask&&!live.h2h){ const A=el("app"), bar=`<div class="leavebar" style="display:flex;justify-content:flex-end;margin:4px 0">${typeof sportTacticsView==="function"&&live.eng&&live.eng.XI?`<button class="spbtn" id="wtactics" style="margin-right:6px">Team and tactics</button>`:""}<button class="spbtn" id="wleave" title="The game waits, paused, until you come back">Leave the game for now</button></div>`; if(A.insertAdjacentHTML)A.insertAdjacentHTML("afterbegin",bar); else A.innerHTML=bar+A.innerHTML }
+      /* round 152 (Ian, Tier 1 item 3): "These are also natural points to change team and tactics so it should be
+         easy to access that page or leave the game and come back." Two things were wrong, both measured. The
+         Team and tactics button asked for `sportTacticsView` AND `live.eng.XI`, which is SOCCER and nothing else,
+         though every sport has had a tactics page since round 151 and the roster screen's own button allows
+         `sportTacticsView || teamPageView`: the live bar kept soccer's old condition. And the whole bar was hidden
+         while `live.ask` was set, which is exactly what a break is, so at a break there was no way to the tactics
+         page and no way to leave either. Measured on the published build: 9 of 10 cases missing a control, the
+         break missing both in all five games. CALL_HOT_SEL has listed #wleave and #wtactics since they were
+         written, so a press on them at a call was always meant to count. */
+      if(!live.h2h){   /* round 152: at a break too (see below) */ const A=el("app"), bar=`<div class="leavebar" style="display:flex;justify-content:flex-end;margin:4px 0">${(typeof sportTacticsView==="function"||typeof teamPageView==="function")?`<button class="spbtn" id="wtactics" style="margin-right:6px">Team and tactics</button>`:""}<button class="spbtn" id="wleave" title="The game waits, paused, until you come back">Leave the game for now</button></div>`; if(A.insertAdjacentHTML)A.insertAdjacentHTML("afterbegin",bar); else A.innerHTML=bar+A.innerHTML }
+      /* round 152: bind them HERE, not only in the no-call branch below. The onPress pass at the foot of this
+         function sits inside `else` (line 4636's `}else{`), so once the bar was allowed at a break its buttons
+         were drawn and never wired: measured, 10 of 10 presses at a break moved nothing. Same press-then-click
+         shape as onPress, so a redraw between a tap's press and its release cannot swallow it. */
+      if(!live.h2h){ const PA={};
+        [["wleave",()=>leaveLive()],["wtactics",()=>{ leaveLive(); tacticsOpen=true; render() }]].forEach(([id,fn])=>{
+          const b=el(id); if(!b)return;
+          const go=()=>{ PLAN_ARM=null; fn() };
+          b.onpointerdown=e=>{ if(e.button>0)return; PA[id]=Date.now(); go() };
+          b.onclick=()=>{ if(Date.now()-(PA[id]||0)>600)go() } }) }
     }finally{ if(sv){ live.drives=sv[0]; live.eng.h=sv[1]; live.eng.a=sv[2] } }
     { const d=document.querySelector("details.livestats"); if(d)d.ontoggle=()=>{ liveStatsOpen=d.open } }
     bindGuide();
