@@ -78,3 +78,13 @@ function wxWords(w){
   if(w.kind==="cold")return (w.sev>1?"Bitter cold":"Cold")+", "+t;
   if(w.kind==="wind")return (w.sev>1?"A strong wind":"Windy")+", "+t;
   return "Clear, "+t }
+
+/* The conditions as a line for the live screen. Drawn from core rather than from each sport's board, so one
+   insertion serves football, baseball and soccer and the three indoor games are untouched by construction. */
+function wxLiveHTML(){
+  if(typeof live==="undefined"||!live||!live.g)return "";
+  const g=live.g, at=(g.neutral&&g.site)?g.site:g.home;
+  const step=(live.w!=null)?live.w:((typeof SEA!=="undefined"&&SEA)?SEA.step:0);
+  const year=(typeof SEA!=="undefined"&&SEA)?SEA.year:0;
+  const w=wxFor(at,g.away,year,step);
+  return w?`<div class="wxline wxlive">${wxWords(w)}</div>`:"" }

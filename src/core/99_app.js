@@ -1955,7 +1955,12 @@ function gamePageView(){ const G=gamePageGame(); if(!G)return `<button class="sk
   let box=""; try{ box=boxHTML(g,true,G.w).replace('<details class="boxscore" open><summary>Box score</summary>','<div class="boxscore gpbox">').replace(/<\/details>$/,"</div>") }catch(e){}
   const canWatch=!!(g0.drives||(SEA._rp&&SEA._rp.has([G.w,g0.home,g0.away,g0.cup?1:0].join("|"))));
   return `<div class="gpage"><button class="skip small" data-gameback>&larr; Back</button>
-    <div class="gphead"><div class="gpteam"><span>${TL(g0.away)}</span><b>${g0.ap}</b></div><div class="gpmeta">FINAL${esc(tail)}<br><span>${esc(when)}${g0.title?" &middot; "+esc(g0.title):""}</span></div><div class="gpteam"><b>${g0.hp}</b><span>${TL(g0.home)}</span></div></div>   <!-- round 137 (Ian: "from the Game page to the team"): both sides open their club page, in its own ink -->
+    <div class="gphead"><div class="gpteam"><span>${TL(g0.away)}</span><b>${g0.ap}</b></div><div class="gpmeta">FINAL${esc(tail)}<br><span>${esc(when)}${(()=>{ /* round 153: the conditions the match was played in. Same pure
+          call as the forecast, so the game page and the card before kick-off always agree. */
+          if(typeof wxFor!=="function")return "";
+          const at=(g0.neutral&&g0.site)?g0.site:g0.home;
+          const w=wxFor(at,g0.away,SEA.year,G.w);
+          return w?" &middot; "+esc(wxWords(w)):"" })()}${g0.title?" &middot; "+esc(g0.title):""}</span></div><div class="gpteam"><b>${g0.hp}</b><span>${TL(g0.home)}</span></div></div>   <!-- round 137 (Ian: "from the Game page to the team"): both sides open their club page, in its own ink -->
     ${gpLineScore(g)}${gpRecap(g,G.w)}${gpWinChart(g,G.w)}
     ${canWatch?`<button class="rewatch" data-gpwatch="1">Watch game highlights</button>`:""}
     ${box||`<p class="fnote">No box score was kept for this game.</p>`}</div>` }
@@ -3160,7 +3165,14 @@ function nextUpHTML(my,rk){
           : esc(ser.streak.team)+" has won "+ser.streak.n+" straight"}`:""}
         ${ser.games[0]?` &middot; last year ${ser.games[0].w===my?"you won":esc(ser.games[0].w)+" won"} ${ser.games[0].s}`:""}
       </div>`:(H=>H?`<div class="series"><b>${H.w}-${LEAGUE.draws?H.d+"-":""}${H.l}${!LEAGUE.draws&&H.d?"-"+H.d:""}</b> against them in your games${H.s?` &middot; last time ${H.won===1?"you won":H.won===0?"they won":"a draw"}, ${H.s}${H.y!==SEA.year?" ("+H.y+")":""}`:""}</div>`:"")(h2hWith(opp))}${typeof nemLine==="function"?nemLine(opp):""}${typeof rivalLine==="function"?rivalLine(opp):""}${typeof filmLine==="function"?filmLine(opp):""}
-      ${oddsHTML(my,opp,ng.home===my,ng.neutral,wp)}
+      ${(()=>{ /* round 153: the forecast. wxFor is pure, so the sky shown here is the sky the match is played in.
+            A neutral tie is keyed on its site where there is one, and an unlisted ground reads as mild rather
+            than borrowing the home club's climate, which would be a quiet lie. */
+          if(typeof wxFor!=="function")return "";
+          const at=(ng.neutral&&ng.site)?ng.site:ng.home;
+          const w=wxFor(at,ng.away,SEA.year,ngStep);
+          return w?`<div class="wxline">${esc(wxWords(w))}</div>`:"" })()}
+        ${oddsHTML(my,opp,ng.home===my,ng.neutral,wp)}
       ${typeof peopleNextLine==="function"?peopleNextLine(opp):""}
       ${typeof sportNextExtra==="function"?sportNextExtra(ng,my,ngStep):""}
       ${cupNight?`<div class="stake"><span class="stag">${esc(cupTagFor(ng))}</span><span class="sline">${LEAGUE.cup.stake(my,opp,ng)} ${esc(cupRuleFor(ng))}</span></div>
@@ -4617,6 +4629,11 @@ function render0(){
     try{
     el("app").innerHTML=live.ask?liveCallView().replace('<div class="callbox">',(typeof liveWPHTML==="function"?liveWPHTML(true):"")+guideForCall(live.ask.dp)+(typeof filmMemoryHTML==="function"?filmMemoryHTML(live.ask.dp):"")+'<div class="callbox">'):autoNoteIn(liveView()).replace('<div class="actionbar">',livePlanBarHTML()+'<div class="actionbar">');
       el("app").innerHTML+=liveStatsHTML();
+        /* round 153: the conditions, put in just above the score. One site in core covers football, baseball and
+           soccer; the indoor games get nothing because wxFor returns null for them. The bindings below run after
+           this, so rewriting innerHTML here is safe, which is also why round 152's append above is safe. */
+        if(typeof wxLiveHTML==="function"){ const wb=wxLiveHTML();
+          if(wb)el("app").innerHTML=el("app").innerHTML.replace('<div class="wscore">',wb+'<div class="wscore">') }
       /* round 152 (Ian, Tier 1 item 3): "These are also natural points to change team and tactics so it should be
          easy to access that page or leave the game and come back." Two things were wrong, both measured. The
          Team and tactics button asked for `sportTacticsView` AND `live.eng.XI`, which is SOCCER and nothing else,
