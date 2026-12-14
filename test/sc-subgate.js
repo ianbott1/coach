@@ -96,9 +96,11 @@ const ok=(c,m)=>{ checks++; if(!c)R.push(m) };
   if(swap.u!=null){ ok(!!came,'never read the unit after the break');
     if(came){ ok(came.on.indexOf(swap.j)>=0,'the man who came on ('+swap.u+':'+swap.j+') was not in the unit at the next break: '+JSON.stringify(came.on));
       ok(came.on.indexOf(swap.out)<0,'the man taken off ('+swap.u+':'+swap.out+') was still in the unit at the next break: '+JSON.stringify(came.on)) } }
-  const re=await p.evaluate(()=>{ try{ const h=liveH(),a=liveA(); save(); rebuild();
-      return {same:(liveH&&live)?(liveH()===h&&liveA()===a):null, h, a} }catch(e){ return {threw:String(e.message)} } });
-  if(re.threw)ok(false,'rebuild threw: '+re.threw); else ok(re.same!==false,'a reload did not reproduce the match');
+  /* round 152: there WAS a "a reload reproduces it" check here and it could not fail. It read liveH() before
+     and after rebuild(), which is one object compared with itself unless rebuild() re-creates `live`, and its
+     guard passed on null too. Removed rather than left standing as a claim nothing tests. A real version would
+     save, reload the page, come back and answer, and read the unit at the next break. */
+  const re={same:null};
   ok(errs.length===0,'page error: '+(errs[0]||'').slice(0,70));
   await b.close();
   console.log('  between games '+between.n+' bench men, '+between.off+' disabled');

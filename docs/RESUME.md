@@ -335,7 +335,7 @@ a swap in unit 1 records `live.pm` `[]` -> `[[1,"away","act:s1:13:1"]]`. It regi
   engine agree on all 13 bench men in three states, fresh, with a swap pending, and with the substitutions used
   up; the keeper's 3 are dead with "No change at Keeper while the game is on." on the page; a swap records
   `live.pm` `[[5,"away","act:s1:13:1"]]`; AT THE NEXT BREAK that unit reads `[13,7]`, so the man I sent on is on
-  and the man I took off is off; the match finishes and a reload reproduces it.
+  and the man I took off is off; and the match finishes. (There was a "a reload reproduces it" line here; the check behind it could not fail, so it is struck and the check removed rather than left standing.)
   Read the unit at the next break and not at the final whistle: the assistant keeps making changes of its own,
   and the first run of this test read `[19,7]` at full time and called a change that had happened a failure.
   On the published build the test stops at once: there is no tactics button at a break there at all.
@@ -815,6 +815,22 @@ git checkout main && git merge --ff-only round149 && git push origin main
   (c) mono beside proportional "reads as two screens", which is Ian's own words from round 137 about this very
       block. Merging the box into the panel reintroduced it; the box in the panel now takes Barlow, the fix round
       137 made for `.lstable`. livepanel MATCHes with every group running.
+
+**The tier is triaged and the round is closed.** 5 new failures, 5 known.
+- Two were mine and are fixed and verified alone: `live-both` (an empty box dropped the men in baseball/full) and
+  `livepanel` (it reads the whole panel now; the live team summary is back, since measured it shares only
+  Turnovers and Drives with the box while carrying total yards, passing, rushing and possession on its own; and
+  the box in the panel takes Barlow, because mono beside proportional "reads as two screens", Ian's words from
+  round 137 about this same block).
+- Three fail IDENTICALLY on the published build, so they are not this round's: `call-pixel` (2 failed),
+  `game-page` (7 of 4583), `hl-hurt`. Not investigated, same rule as the other known failures.
+- The men's lines do NOT leak a goal: measured with the parser verified (427 frames parsed in hockey, 533 in
+  soccer), 0 spoilers. They read `live.drives` rather than `liveShown()`, so this was worth checking, and the
+  answer is that nothing shows.
+- The "From your next game" line is DRAWN, not just coded: `test/eng51-note.js`, 10 checks. Hockey carries it on
+  `sys` alone, basketball on `pace` alone and not on `shot` or `def`, and neither carries it at engine 52.
+- Goldens: seven fast and seven full (cfb's full was missed first time and is now recorded), all MATCH the final
+  build, so nothing went stale behind the last fixes.
 
 **Running:** test/call-pixel.js, then hl-hurt.js, then game-page.js, each ALONE. Logs in the scratchpad as re4-*.log, done marker re4.done. Started 15:34. Do not start a second copy.
 

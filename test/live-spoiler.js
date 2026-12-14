@@ -19,7 +19,7 @@ const GAMES=[['football-coach-pro.html','Green Bay','Points'],['basketball-coach
       await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(400);
       await p.evaluate(([t,mm])=>{ newDynasty(t,7,'T'); S.title=false; S.guide=false; S.highlights=mm; render() },[team,m]);
       for(let i=0;i<8;i++){ if(await p.evaluate(()=>typeof live!=="undefined"&&!!live))break; await p.evaluate(()=>doAdvance()); await p.waitForTimeout(350) }
-      let hFrames=0, lk=[], fr=0;
+      let hFrames=0, lk=[], fr=0, menFrames=0;
       for(let i=0;i<1400;i++){ await p.waitForTimeout(80);
         const st=await p.evaluate(L=>{ if(!live)return {gone:1}; if(live.done)return {done:1};
           /* THE SCREEN ITSELF: .wside .wn is the live scoreboard in all five sports, so this reads what the
@@ -40,20 +40,26 @@ const GAMES=[['football-coach-pro.html','Green Bay','Points'],['basketball-coach
               if(r&&r.children.length>=3){ const x=[...r.children].slice(1,3).map(c=>+c.textContent.trim());
                 if(x.every(v=>!isNaN(v)))panel={a:x[0],h:x[1]} } } }
           /* the men: a tally that includes an unrevealed goal is the same spoiler */
-          let menGoals=null;
-          if(L==='Goals'){ const txt=[...document.querySelectorAll('.lsrow')].map(r=>r.textContent).join(' ');
-            const g=[...txt.matchAll(/(\d+)\s+goals?\b/g)].map(x=>+x[1]); if(g.length)menGoals=g.reduce((s,v)=>s+v,0) }
-          return {ask:!!live.ask, hold:!!Hd, sh, panel, menGoals, eng:{h:live.eng.h,a:live.eng.a}} },label);
+          /* a man's line reads "C. Russo goal, 1 shot" for one and "2 goals" for more, so count both forms.
+             menRows says how many rows were parsed: a check that never parsed a row proves nothing. */
+          let menGoals=null, menRows=0;
+          if(L==='Goals'){ menGoals=0;
+            [...document.querySelectorAll('.lsrow')].forEach(r=>{ const t=r.textContent; menRows++;
+              const m=t.match(/(\d+)\s+goals\b/); if(m)menGoals+=+m[1]; else if(/\bgoal\b/.test(t))menGoals+=1 }) }
+          return {ask:!!live.ask, hold:!!Hd, sh, panel, menGoals, menRows, eng:{h:live.eng.h,a:live.eng.a}} },label);
         if(st.gone||st.done)break;
         fr++; if(st.sh.board)hFrames++;   /* a frame whose board we actually read: anything else proves nothing */
         if(st.panel){ const tot=st.sh.h+st.sh.a, pt=st.panel.h+st.panel.a;
           if(pt>tot)lk.push('box '+st.panel.a+'-'+st.panel.h+' over the board '+st.sh.a+'-'+st.sh.h) }
-        if(st.menGoals!=null&&st.menGoals>st.sh.h+st.sh.a)lk.push('men '+st.menGoals+' goals over screen '+st.sh.a+'-'+st.sh.h);
+        if(st.menRows)menFrames++;
+        if(st.menGoals!=null&&st.menGoals>st.sh.h+st.sh.a)lk.push('men credit '+st.menGoals+' goals over a board of '+st.sh.a+'-'+st.sh.h);
         if(st.ask)await p.evaluate(()=>{ try{ answerLive(live.ask.dp.opts[0][0]) }catch(e){} }) }
       runs++; frames+=fr; held+=hFrames; leaks+=lk.length;
       if(!hFrames)empty.push(f.replace('-coach','').replace('.html','')+'/'+m);
       console.log('  '+f.replace('-coach','').replace('.html','').padEnd(12)+m.padEnd(6)+'frames '+String(fr).padStart(4)
-        +'  board read '+String(hFrames).padStart(4)+'  spoilers '+lk.length+(lk.length?'   '+lk[0].slice(0,70):''));
+        +'  board read '+String(hFrames).padStart(4)+'  men parsed '+String(menFrames).padStart(4)
+        +'  spoilers '+lk.length+(lk.length?'   '+lk[0].slice(0,70):''));
+      if(label==='Goals'&&!menFrames)empty.push(f.replace('-coach','').replace('.html','')+'/'+m+' (no men parsed)');
       await p.close() } }
   await b.close();
   console.log('  '+runs+' runs, '+frames+' frames, '+held+' with the scoreboard read off the screen, '+leaks+' spoilers');

@@ -1,5 +1,5 @@
 {
- "fp": "54cd3658ebdeb42c",
+ "fp": "b6b9c735aae50a38",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -939,6 +939,11 @@
    "fp": "54cd3658ebdeb42c",
    "from": "34c19748af75768b",
    "note": "Round 151, engine 51: a computer club's tactical axes come from the squad it starts the season with, picked once when the season is built and held off the save as styleTable's _styles is, so a reload rebuilds the same table and a fit-based pick is safe to replay. Reading the roster at call time was the break the round's gate caught, where a trade changed the axis a game played before it replayed under. Two defects of my own were found and fixed on top of that: the even draw used a signed shift, so a large hash went negative and fifteen of baseball's thirty clubs held an undefined axis that the reader took for the middle, and the three axes drew from three bits of one hash, which left baseball's run axis on the middle for 24 of 30 clubs where an even draw gives 15. Each axis now has its own hash. Measured: test/tac-cpu.js MATCH in all five pages with axes (no club holds an axis the table does not know, a reload moves none of it, and the fit decides rather than the draw: football pro leaves 5 of 32 clubs on the middle for targeting), tac-trade MATCH, tac-replay MATCH, trades MATCH in all five, bs-manager MATCH over three seed pairs, fb-miss pro MATCH."
+  },
+  {
+   "fp": "b6b9c735aae50a38",
+   "from": "54cd3658ebdeb42c",
+   "note": "Round 152. screens: the live stats panel now carries the team table and the men in one panel, open while a match is on, and sits in the match's own column (Ian, Tier 1 item 3: at a break you should see team stats and player stats, and be able to reach the tactics page and come back). universe: the engine stamp alone, engV 51 to 52, measured with tools/measure/_unidiff.js, which shows uStart differing in that one key and nothing else. games, post, champion, rec, poll and history all match."
   }
  ],
  "result": {
@@ -952,8 +957,8 @@
     "poll": "c3456d09b70b814a",
     "heis": "1b3634af908d0232",
     "history": "7fc773ec2e50725d",
-    "universe": "08c1948432cff3df",
-    "screens": "58a697c55af55ebf"
+    "universe": "f778d4c0015297d3",
+    "screens": "325d5f286706ea85"
    },
    {
     "year": 2027,
@@ -964,8 +969,8 @@
     "poll": "3ff850e79c803fa5",
     "heis": "1588e77f64aae47b",
     "history": "90897305e333dd79",
-    "universe": "5998e4ae428bfded",
-    "screens": "5644c1f5dd8c38e9"
+    "universe": "70c620f4d4b3e591",
+    "screens": "1b619e42feebd8ef"
    },
    {
     "year": 2028,
@@ -976,8 +981,8 @@
     "poll": "15b8d930fabc72ac",
     "heis": "62a8fe382f27b42f",
     "history": "975593f009bd3617",
-    "universe": "e434c7743d1650b9",
-    "screens": "6f187e65b6367cbc"
+    "universe": "c73611992cae9a6a",
+    "screens": "ada0894c4e079db1"
    },
    {
     "year": 2029,
@@ -988,8 +993,8 @@
     "poll": "0681f3225c6d6384",
     "heis": "8416f151c26725d2",
     "history": "d57107810f94717a",
-    "universe": "cb6e1903f5cbc54d",
-    "screens": "57b7100f89f7b66c"
+    "universe": "0886bd0f9252e0e4",
+    "screens": "cec6e0f1fb251900"
    }
   ],
   "Rice#2024": [
@@ -1002,8 +1007,8 @@
     "poll": "766a1c1870bdfeb7",
     "heis": "6d63b088f8adebd6",
     "history": "57433e7e025bc3b3",
-    "universe": "7ee69d2c6bb2c6f8",
-    "screens": "46b7f5239a4dc80d"
+    "universe": "6e6d6084044a3828",
+    "screens": "39af153ea7db1172"
    },
    {
     "year": 2027,
@@ -1014,8 +1019,8 @@
     "poll": "e9237ecbb1dc7fc6",
     "heis": "f0c36c0bbd5934b4",
     "history": "a4516c1ef3a6c07f",
-    "universe": "44b2a11ee660c806",
-    "screens": "8198f86c8d83d43b"
+    "universe": "2a0ab607414c74cd",
+    "screens": "93806a8aa5793f3f"
    },
    {
     "year": 2028,
@@ -1026,8 +1031,8 @@
     "poll": "dd4d2adc80c21186",
     "heis": "a665e6758f0b7dd7",
     "history": "44bb2dba5de2f6b9",
-    "universe": "8402713d5e8daab5",
-    "screens": "b8c37b90d0f7ebdd"
+    "universe": "4829c58911d71c2a",
+    "screens": "43ebc4eb70e03f82"
    },
    {
     "year": 2029,
@@ -1038,8 +1043,8 @@
     "poll": "2bd8b64ec37ab40f",
     "heis": "191450c85c1a8a59",
     "history": "81e2acb72b119a69",
-    "universe": "9343e7a927353cf6",
-    "screens": "ef9d414159e9e9bc"
+    "universe": "cc8e93234de61632",
+    "screens": "6dcdbe836e3bc4d8"
    }
   ],
   "Oregon#777": [
@@ -1052,8 +1057,8 @@
     "poll": "59ca0b83e3e8766a",
     "heis": "5c5c8e36bda248c3",
     "history": "d5b0bcecbcdacb1d",
-    "universe": "58a38c19aa3fc848",
-    "screens": "d13357393a0926d7"
+    "universe": "da64c5f20d24affc",
+    "screens": "0ecd544b069cf3f5"
    },
    {
     "year": 2027,
@@ -1064,8 +1069,8 @@
     "poll": "a11005db05765159",
     "heis": "51fab22875f0a2b5",
     "history": "276b5103c7aa0a32",
-    "universe": "ca80f673211a8444",
-    "screens": "197660244c6455cc"
+    "universe": "d2e6b2feff6538f9",
+    "screens": "b50fd0811cb229b3"
    },
    {
     "year": 2028,
@@ -1076,8 +1081,8 @@
     "poll": "19d75e1a40a50e42",
     "heis": "03de09ad56e23fba",
     "history": "77d09626e1d9e9db",
-    "universe": "6383653b32a77854",
-    "screens": "ab1995e7bba176b8"
+    "universe": "32d5ef1a522a160a",
+    "screens": "9759e3e7800e3b18"
    }
   ],
   "Kent State#31337": [
@@ -1090,8 +1095,8 @@
     "poll": "ae6012645b07a89d",
     "heis": "e3b038e14b1d1201",
     "history": "61085886c3e044a3",
-    "universe": "34348264867afa2f",
-    "screens": "10964244d7035b5f"
+    "universe": "feaaf72e64e92369",
+    "screens": "2080059c91539c8a"
    },
    {
     "year": 2027,
@@ -1102,8 +1107,8 @@
     "poll": "deb86aa880210d47",
     "heis": "72eb496a4b83f6fc",
     "history": "e22211c0afa4c235",
-    "universe": "f9eeed1b5ee55eb6",
-    "screens": "e4bcff091d8fcc3f"
+    "universe": "0d3e2f184794a59a",
+    "screens": "3fbe290e54861d26"
    },
    {
     "year": 2028,
@@ -1114,8 +1119,8 @@
     "poll": "9ab09836ea5d140a",
     "heis": "4cc8e9e3f56ea4f8",
     "history": "074e4dccaee9d5bd",
-    "universe": "55ca321b1d93a48b",
-    "screens": "88eee397b7c29b71"
+    "universe": "6faf6f01cae86394",
+    "screens": "a3e514770d51e415"
    }
   ],
   "schedules#60": [

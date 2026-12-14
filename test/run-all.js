@@ -32,6 +32,9 @@ add('live-access',['live-access.js','dist'],{fast:true,browser:true,timeout:2700
    bench must not be pressable and the page must say why; a real swap must still register. The published build
    offers the keeper, says nothing, and the press does nothing. */
 add('sc-subgate',['sc-subgate.js','dist'],{fast:true,browser:true,timeout:1800000});
+/* round 152: hockey's system and basketball's pace reach a match in progress only from engine 52, and every
+   tester is on 51 until their summer, so the team page must SAY so on those two axes and nowhere else. */
+add('the older-engine line is drawn on the two axes engine 52 added',['eng51-note.js','dist'],{fast:true,browser:true,timeout:1800000});
 // in every game
 for(const [lg,f] of Object.entries(G)){
   add(`golden ${lg}`,['golden.js',D(f)],{timeout:1500000});   /* round 115: mlb at 1151-1196 s of 1200 */   /* round 79: mlb passed 600s beside the browser tests */
