@@ -63,7 +63,12 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
     <div class="tppitch tp-${kind}">${on.join("")}</div>${det}${offRow}${tac}` }
 function teamPageBind(){ if(typeof document==="undefined")return;
   document.querySelectorAll("[data-tpback]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; tpPick=null; render() });
-  document.querySelectorAll("[data-tacdef]").forEach(b=>b.onclick=()=>{ S.planDef=b.dataset.tacdef||null; if(typeof save==="function")save(); render() });
+  document.querySelectorAll("[data-tacdef]").forEach(b=>b.onclick=()=>{ S.planDef=b.dataset.tacdef||null;
+    /* round 151: the live game reads the module variable `plan`, so a standing order set between games has to move
+       it as well, or the order is stored and shown and then ignored at kickoff. Never while a game is on: that
+       game keeps the plan it was played under. */
+    try{ if(!(typeof live!=="undefined"&&live&&!live.done))plan=S.planDef||"balanced" }catch(e){}
+    if(typeof save==="function")save(); render() });
   /* round 151 (Ian, 0.2: "When you click on a player it should go to their player page so i can see more
      details about their attributes"). His face opens his player page, which already carries his attributes AND
      the promote action (93_people), so nothing the compare panel did is lost. The panel stays on the chevron,

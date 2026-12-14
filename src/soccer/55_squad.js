@@ -281,6 +281,20 @@ function scMinutes30(d0,drives,sd,len){ const on0=d0.xi0[sd], M={}, sg={};
 let scPick=null;   // {u, j}: the man on the pitch you tapped
 const SC_ROWY=[91,77,69,48,30,13], SC_SIDE={2:[11,89],4:[13,87]};
 function scTacticsLive(){ return typeof live!=="undefined"&&live&&!live.done&&live.eng&&live.eng.XI&&typeof liveAway!=="undefined"&&liveAway }
+/* round 151 (Ian, 0.2: "so you can set your default team and tactics going into each game"). Soccer's own surface
+   gets the standing order the other six get from the team page. Its own words for its own plans, and it never says
+   which is best (CLAUDE.md). */
+function scPlanDefHTML(){
+  try{
+    const cur=typeof planDef==="function"?planDef():null;
+    const ks=typeof PLANS!=="undefined"?Object.keys(PLANS).filter(k=>PLANS[k]&&PLANS[k].l):[];
+    if(!ks.length)return "";
+    return `<div class="grouphead">Your standing order</div>`
+      +`<div class="fnote">The plan every match starts on, until you change it or call something else for one match.</div>`
+      +`<div class="setrow">${ks.map(k=>`<button class="skip small${cur===k?" on":""}" data-tacdef="${k}">${esc(PLANS[k].l)}</button>`).join("")}`
+      +`<button class="skip small${cur?"":" on"}" data-tacdef="">Leave it to your assistant</button></div>`
+      +(cur&&PLANS[cur]&&PLANS[cur].d?`<div class="fnote">${esc(PLANS[cur].d)}</div>`:"");
+  }catch(e){ return "" } }
 function sportTacticsView(){ const my=S.myTeam, back=`<button class="skip small" data-tacback="1">&larr; Back</button>`;
   const L=scTacticsLive(); let Q=null, on=null;
   if(L){ const side=live.userIsHome?"home":"away", X=live.eng.S[side]; Q={v:30,fm:X.fm||null,u:live.eng.XI[side].u.map((q,u)=>({m:q.m,on:X.on[u].slice(),off:(X.off&&X.off[u])||[]}))}; }
@@ -295,7 +309,7 @@ function sportTacticsView(){ const my=S.myTeam, back=`<button class="skip small"
   const bench=Q.u.map((q,u)=>{ const B=benchFor(u); if(!B.length)return ""; return `<div class="nrec"><b>${SC_UNITL[u]}</b> ${B.map(x=>`<button class="setbtn${pu===u?" armed":""}" data-tacin="${u}:${x.j}"${pu!==null&&pu!==u?" disabled":""}>${typeof faceSVG==="function"?faceSVG(x.n,ink,22,(R[x.j]||{}).age):""} ${sn(x.n)} ${x.r} &middot; ${C(x)}%</button>`).join(" ")}</div>` }).join("");
   const fmB=L?"":`<div class="setrow">${FM_KEYS.map(k=>`<button class="setbtn" data-scfm="${esc(k)}" aria-pressed="${Q.fm===k}">${esc(k)}</button>`).join("")}</div><div class="fnote">${esc(Q.fm)}: ${esc(FORMATIONS[Q.fm].l)}. It asks most of your ${esc(FORMATIONS[Q.fm].lean)}.${Q.afm&&Q.afm!==Q.fm?` Your assistant would play ${esc(Q.afm)}.`:""}</div>`;
   const left=L?(()=>{ const side=live.userIsHome?"home":"away"; return `<div class="fnote">Changes left: ${live.eng.subsLeft(side)}${typeof live.eng.windowsLeft==="function"?`, windows ${live.eng.windowsLeft(side)} (half-time is free)`:""}. A change is made at the next stoppage.</div>` })():"";
-  return `${back}<div class="dateline"><h2>Team and tactics</h2><span>${L?"your game is paused":"next game"}</span></div>${fmB}${left}
+  return `${back}${scPlanDefHTML()}<div class="dateline"><h2>Team and tactics</h2><span>${L?"your game is paused":"next game"}</span></div>${fmB}${left}
     <div class="tacpitch">${pitch}</div>
     <div class="fnote">${scPick?`Now pick who comes on for ${sn((Q.u[scPick.u].m.find(x=>x.j===scPick.j)||{}).n)}.`:"Tap a man on the pitch, then a man on the bench to bring on in his place. Each shows his rating and his legs."}</div>
     <div class="grouphead">Bench</div>${bench||`<p class="fnote">Nobody on the bench.</p>`}
@@ -307,6 +321,13 @@ function scCmNow(L){ if(L&&live&&live.pm){ const side=live.userIsHome?"home":"aw
 function scCmHTML(L){ if(typeof SC_CM==="undefined"||!(ENGINE_V>=35))return ""; const cur=scCmNow(L);
   return `<div class="grouphead">Who makes your changes</div><div class="setrow">${Object.keys(SC_CM).map(k=>`<button class="setbtn" data-tacm="${k}" aria-pressed="${k===cur}">${esc(SC_CM[k].l)}</button>`).join("")}</div><div class="fnote">${esc(SC_CM[cur].d)}${L?" From the next stoppage.":""}</div>` }
 function sportTacticsBind(){ if(typeof document==="undefined")return;
+  /* round 151: the standing order is set on this surface too (the other six wire it in teamPageBind) */
+  document.querySelectorAll("[data-tacdef]").forEach(b=>b.onclick=()=>{ S.planDef=b.dataset.tacdef||null;
+    /* round 151: the live game reads the module variable `plan`, so a standing order set between games has to move
+       it as well, or the order is stored and shown and then ignored at kickoff. Never while a game is on: that
+       game keeps the plan it was played under. */
+    try{ if(!(typeof live!=="undefined"&&live&&!live.done))plan=S.planDef||"balanced" }catch(e){}
+    if(typeof save==="function")save(); render() });
   document.querySelectorAll("[data-tacm]").forEach(b=>b.onclick=()=>{ const k=b.dataset.tacm; if(!SC_CM[k])return;
     if(scTacticsLive()){ setActMidGame("cm:"+k); render(); return } S.subMode=k; save(); render() });
   document.querySelectorAll("[data-tacback]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; scPick=null; render() });

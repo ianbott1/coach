@@ -49,7 +49,7 @@ function lateFloorDue(L,any){
    Several people can share one save, each coaching their own program in the
    same world. Only one is "active" at a time: their state is swapped onto S so
    the rest of the game needs no changes at all. */
-const COACH_FIELDS=["myTeam","keepStaff","career","plans","calls","promos","fires","featured","featuredLast","callLedger","deploy","chLog",
+const COACH_FIELDS=["myTeam","keepStaff","career","plans","calls","promos","fires","featured","featuredLast","callLedger","deploy","planDef","chLog",
                     "history","expNow","readTally","film","lifeCalls","storyYr","rivals","callCareer","train","saga"];   // round 111: the people's stories   // round 87: training focus   // round 41: the season story
 
 function coachCount(){ return (S.coaches&&S.coaches.length)||1 }
@@ -128,7 +128,10 @@ function hlFullLabel(){ return (typeof HL_SPORT!=="undefined"&&HL_SPORT.fullLabe
    because the engine still reads S.plans and nothing else, so a rewatch of an old game is unchanged when the
    default changes later. S.plans is cleared each summer (the summer commit below); the standing order is not. */
 function planDef(){ const d=S.planDef; return d&&typeof PLANS!=="undefined"&&PLANS[d]?d:null }
-function planFor(step,half){ const P=S.plans||{}; const v=(half&&P[step+"#1"]!==undefined?P[step+"#1"]:P[step]); return v||planDef()||"balanced" }
+/* planFor is the REPLAY reader: line 819 replays every recorded step through it, so it answers with the record and
+   nothing else. A step with no stored key replaying under today's standing order would be the round-110 fault over
+   again, where a 3-1 came back 0-0. The standing order is applied where a plan is CHOSEN, not where one is read. */
+function planFor(step,half){ const P=S.plans||{}; return (half&&P[step+"#1"]!==undefined?P[step+"#1"]:P[step])||"balanced" }
 
 function liveSeed(step){
   return ((S.seasonSeed^0x9E37)+step*7919)>>>0;
@@ -615,7 +618,7 @@ function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".
     paneToResult();                               /* round 137: the second handover site, the one that hands on with a
                                                      game still to play. The other is in doAdvance. */
     stashCoach();
-    live=null; plan="balanced";
+    live=null; plan=planDef()||"balanced";   /* round 151: the next game starts on your standing order */
     loadCoach((S.turn||0)+1);
     handoff=true; save(); render(); return;
   }
@@ -640,7 +643,7 @@ function resolveWeek(step){
   S.steps++;
   skipCupNight();
   skipOffDaysNow();
-  if(isHotSeat())plan="balanced";               // one coach: your gameplan stays as you set it
+  if(isHotSeat())plan=planDef()||"balanced";               // one coach: your gameplan stays as you set it
   paneToResult();
   flash={type:wasPost?"post":"week",step:step,cup:wasCup};     // a live playoff game gets its result card too
   // on a phone the result card is on the Team view: a game finished from Scores showed only the bracket (Instinct,
@@ -828,7 +831,13 @@ function rebuild(){
   SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;   // and now, what's chosen now
   // round 111: a question already answered on the day still to play (the loop answers each when its step is played)
   if(SEA.ppl&&SEA.ppl.pend&&!SEA.ppl.pend.done){ const T=SEA.ppl.pend, a=S.talks&&S.talks[T.y+":"+T.id]; if(a)applyTalk(SEA,T,a) }
-  SEA.plan=plan;
+    /* round 151: the live game's plan comes from this module variable, and planFor is what knows the order of
+       precedence: the choice you made for THIS step, else your standing order, else balanced. Before this the two
+       disagreed, so a standing order was stored, shown as set, and then ignored at kickoff. */
+    /* round 151: a career opens on its standing order unless a plan was already chosen for the step in hand. Read
+       the record directly, never through planFor, which is the replay reader and has to stay a pure read. */
+    plan=(S.plans&&S.plans[planKey(SEA.step,SEA.half)])||planDef()||"balanced";
+    SEA.plan=plan;
   replayCarousel();
   auditTrophies();
   carryTrades();   // round 85: a reload after the season's end, the same
@@ -1424,7 +1433,10 @@ function doAdvance(){
   ensureCoaches();
   SEA.userTeam=S.myTeam;
   SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;
-  SEA.plan=plan;
+    /* round 151: the live game's plan comes from this module variable, and planFor is what knows the order of
+       precedence: the choice you made for THIS step, else your standing order, else balanced. Before this the two
+       disagreed, so a standing order was stored, shown as set, and then ignored at kickoff. */
+    SEA.plan=plan;
   // your first game this step not yet played (a cup week has two; a reload
   // between them picks up at the second)
   const doneN=(S.played&&S.played[callKey(before)]||[]).filter(p=>p.team===S.myTeam&&(!LEAGUE.splitCup||!!p.cup===!!SEA.half)).length;
@@ -1445,7 +1457,7 @@ function doAdvance(){
   // no live game to play (a bye, or watching turned off): still hand over
   if(isHotSeat() && (S.turn||0) < coachCount()-1){
     S.plans[before]=plan;
-    paneToResult(); stashCoach(); live=null; plan="balanced";
+    paneToResult(); stashCoach(); live=null; plan=planDef()||"balanced";   /* round 151: the next game starts on your standing order */
     loadCoach((S.turn||0)+1);
     handoff=true; save(); render(); return;
   }
@@ -1456,7 +1468,7 @@ function doAdvance(){
   S.steps++;
   skipCupNight();
   skipOffDaysNow();
-  if(isHotSeat())plan="balanced";
+  if(isHotSeat())plan=planDef()||"balanced";
   if(isHotSeat()){ stashCoach(); loadCoach(0) }
   LEAGUE.ui.afterAdvance(ph);
   paneToResult();

@@ -1,43 +1,46 @@
 # RESUME
 
-## OVERNIGHT PLAN, 13-14 December 2026. Clock, defaults, drop order.
+## OVERNIGHT PLAN, 13-14 December 2026. Rewritten at 22:15 after Ian: "The plan seems not nearly ambitious enough, no?"
 
-**Headline: Team and tactics becomes the key lever, in all seven.** Ian, 0.2: "This team and
-tactics should be improved across all games and not just soccer it is a key lever in controlling
-the game", "There should also be many more tactics that you can set that impact gameplay (as
-football manager does)", "in football manager you can drag players to the appropriate position
-and click players on and off to make substitutes", "When you click on a player it should go to
-their player page". The aim in CLAUDE.md is to beat Football Manager, and this is the item where
-Ian says so directly.
+He was right, and it is the fault CLAUDE.md names: I took a real constraint (the standing order was broken) and let
+it become the night's work. A default setting and three dials is plumbing.
 
-| Time | Phase | Drop first? |
-|---|---|---|
-| 22:30-23:30 | The standing order: a default plan carried into every game, all seven (in flight) | no |
-| 23:30-02:30 | **Tactics that bite**: three or four dials a sport, wired to each engine as TRADES, gated on 51, held equal at even strength by test/plans.js | no, the headline |
-| 02:30-04:30 | Drag a man to a position, tap men on and off for substitutes, all seven | drop drag, keep the toggle |
-| 04:30-05:30 | Hockey's Lines and Ice time folded into Team and tactics (Ian asked); the panel-and-box sack and pick agreement | drop the fold-in |
-| 05:30-06:30 | Seven full goldens, four at a time | no |
-| 06:30-07:45 | ONE fast tier, nothing beside it | no |
-| 07:45-08:15 | Notes, branch pushed, release-ready for Ian | no |
+**THE BUILD: a real tactical system, engine 51, in all seven. Shape, fit and counter.**
 
-**Drop order when a phase overruns: (1) right-click runs into areas with their dotted lines,
-not attempted tonight and said so, (2) the hockey fold-in, (3) drag, keeping the tap-to-toggle.
-Keep the standing order and the dials: those are the lever.**
+Ian, 0.2: "This team and tactics should be improved across all games and not just soccer it is a key lever in
+controlling the game", "There should also be many more tactics that you can set that impact gameplay (as football
+manager does)". The aim in CLAUDE.md is to beat Football Manager at bottom-up play, and this is the lever.
 
-**THERE IS NO FREEZE.** A heartbeat may name a 06:15 fallback. Ian struck it on 13 December
-("Why did you put in a 6:15 freeze wtf?") and it must not come back. Only the irreversible,
-outward-facing steps wait, and they wait for Ian, not a clock: merging, pushing to main,
-publishing, the tester message.
+**The pattern already exists and is proven: hockey's ice time (engine 28).** `S.deploy` is a coach's own persistent
+setting, saved in COACH_FIELDS, recorded per step as a change (`CL.ch`, kind "d") and replayed, which reaches the
+SIM through `deployEdge(sea,team)` in `80_season.js:88` and `:160` and carries a real cost through
+`deployHazard(t)` in `20_engine.js:308`. The edge is computed from the actual roster: the units' ratings at the
+chosen shares against balanced's, less the legs it costs the top unit. That is exactly what a tactic should be, and
+six sports do not have it.
 
-**The gate goes at the END, once.** Ian, 13 December 21:30: "we wasted 70 minutes, let's try to
-avoid these wasteful tests in the future". Tonight's tier found no new failure in the middle of
-a round that is still being built. So: targeted tests and fast goldens per build, the seven full
-goldens once, and ONE tier at 06:30 before he merges. Not one per piece.
+So: generalise it. `S.tac`, the same recorded-and-replayed contract, named axes per sport, each option a TRADE with
+its edge computed from the roster, and the engine reading the axes where they belong.
 
-**Defaults, no need to ask Ian:** build on `round151`; a dial that only changes how a game looks
-ships ungated where measurement shows it, and anything that moves a result is gated on 51; commit
-per build; a dial is a TRADE and never a buff, as AGGR already is.
+| Phase | What |
+|---|---|
+| 1 | The standing order, finished and measured in all seven. It is the state the system persists in. |
+| 2 | **The core contract**: `S.tac` in COACH_FIELDS, recorded per step beside `deploy`, replayed, and `tacEdge` in the two `80_season.js` sites so the sim and the engine never disagree. |
+| 3 | **Football first, both games, depth not breadth**: axes wired to `FB14.pw` and the unused `B.tw` target-share hook, so the run and pass mix and who gets the ball really move. Measured in the box score. |
+| 4 | **Fit**: an axis asks for particular attributes, and each sport already has about 24 a man. Your men fit your system or they do not, said in words on the team page, never as a number and never as "this one is best". This is the part Football Manager has and Coach does not: a reason to play the second receiver, and a reason to sign a man. |
+| 5 | **The counter**: computer managers pick axes from their own roster and counter yours, through the same picker, with no new draw on the game's dice so simmers are not punished. |
+| 6 | Basketball next (pace, three-point lean), then hockey, soccer, baseball, each only where its engine really reads it. |
+| 7 | Tap a man on and off for substitutes: its own build, on `data-promo`, `swapDepth` and `coachMoves`, which already record and replay. |
+| 8 | Seven full goldens; ONE fast tier at the end; notes; branch pushed, release-ready for Ian. |
 
+**Rules for every phase: a tactic is a TRADE, never a buff, and `test/plans.js` holds the axes equal at even
+strength. Gate on 51. Run the `ENGINE_NOW=50` fp-compare after the core contract and again at the end. Draw no
+control for a sport whose engine does not yet read it.**
+
+**No freeze.** A heartbeat may name a 06:15 fallback; Ian struck it on 13 December and it must not come back. Only
+merging, pushing to main, publishing and the tester message wait, and they wait for Ian.
+
+**The gate goes at the END, once.** Ian, 21:30: "we wasted 70 minutes, let's try to avoid these wasteful tests in
+the future."
 
 ## OVERNIGHT PLAN, 12-13 December 2026. Clock, defaults, drop order.
 
