@@ -6451,6 +6451,16 @@ read off the screen: **753 frames in hockey and 1338 in baseball** where the box
 a mode where the published build draws no box at all. After the fix, **0 spoilers in 7000 frames**,
 five sports, four modes. `test/live-spoiler.js`.
 
+**The tier, and an honest note about what it covered.** One tier at WORKERS=4 BROWSERS=4: five new failures and
+five known. Two of the new ones were mine (`live-both`, `livepanel`) and are fixed and verified alone. Three fail
+on the published build too and are not this round's: `call-pixel` (2 failed, checked against the round-151 pages
+extracted from this branch, where the failure text names a different control, so the run really did read them),
+`game-page` (7 of 4583) and `hl-hurt`. **Three display fixes landed AFTER the tier** (the empty-box fix, the
+restored team summary, the panel's font and column), so the root pages are byte-identical to the final build and
+NOT to the build the tier ran. The release commit's message says the latter and is wrong. The targeted tests were
+re-run on the final build and the seven fast and seven full goldens all MATCH it; no second tier, by the 14
+December rule.
+
 **Goldens.** Only two fields moved: `screens` in six (this round's markup; soccer's did not move)
 and `universe` in all seven, which is the engine stamp alone. `tools/measure/_unidiff.js` loads one
 page at 51 and 52 and diffs `S.uStart`: the one key that differs is `engV`. The published build
