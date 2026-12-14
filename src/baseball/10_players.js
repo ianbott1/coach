@@ -80,7 +80,12 @@ function gameStats(rng,pl,posIdx,forPts,oppPts,won){
   const ab=3+(rng.r()<0.55?1:0)+(forPts>=7&&rng.r()<0.5?1:0), p=Math.min(0.42,Math.max(0.15,0.245+q*0.035+(forPts-4.4)*0.012));
   let h=0; for(let i=0;i<ab;i++)if(rng.r()<p)h++;
   const hr=h&&rng.r()<0.14+q*0.05?1:0, rbi=Math.min(forPts,Math.max(0,Math.round(forPts/9+hr+(h?rng.gauss(0.2,0.5):0)))), r=Math.min(forPts,Math.max(hr,Math.round(forPts/9+rng.gauss(0,0.5))));
-  return {ab:ab,h:h,hr:hr,rbi:rbi,r:r,bb:rng.r()<0.32?1:0,sb:rng.r()<0.03?1:0};
+  /* round 151: the axes reach the box score of a SIMMED game, which is where a player sees them. The running axis
+     cannot work through the live engine for a human side, because there each chance is offered to him as a call
+     (st.asked), so a standing green light would be overruled by the ask every time; here it decides, as a standing
+     instruction should. BSTS is null unless a club has set an axis, and then these are the engine's own numbers. */
+  const go=(typeof BSTS!=="undefined"&&BSTS)?BSTS.go:1, bbm=(typeof BSTS!=="undefined"&&BSTS)?BSTS.bb:1;
+  return {ab:ab,h:h,hr:hr,rbi:rbi,r:r,bb:rng.r()<0.32*bbm?1:0,sb:rng.r()<0.03*go?1:0};
 }
 function addStats(dst,src){dst.g=(dst.g||0)+1; Object.keys(src).forEach(k=>dst[k]=(dst[k]||0)+src[k])}
 const ipStr=outs=>Math.floor(outs/3)+(outs%3?"."+(outs%3):"");

@@ -409,11 +409,17 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   // the plan's effect on their bats: right read, wrong read
   const readEdge=(bat,fs)=>{ const A=st.S[bat].app, X=st.S[fs]; if(!X.ans)return 0; return ANSWERS[X.ans].beats===A?BS.read.right:(APPROACH[A].counter===X.ans?0:BS.read.wrong) };
   const modeMul=sd=>{ const m=st.mode[sd]; return m==="aggressive"?{hr:1.25,k:1.12,s1:0.94,bb:1}:m==="safe"?{hr:0.82,k:0.88,s1:1.06,bb:1.04}:{hr:1,k:1,s1:1,bb:1} };
+  /* round 151: the plate axis multiplies the plan's own factors, so a coach's standing approach and the week's plan
+     stack instead of one replacing the other. With no axis set every factor is 1 and this is the plan alone. */
+  const bsTacM=(M,sd,c)=>{ try{ if(typeof bsTacPlate!=="function"||!c||!c.tm)return M;
+    const T=bsTacPlate(sd==="home"?c.tm[0]:c.tm[1]);
+    return {hr:M.hr, k:M.k*T.k, s1:M.s1*T.s1, bb:M.bb*T.bb} }catch(e){ return M } };
   /* one plate appearance: the batting side (bat), the side in the field (fs) */
+  const bsTacG=(sd)=>{ try{ return (typeof bsTacGo==="function"&&ctx&&ctx.tm)?bsTacGo(sd==="home"?ctx.tm[0]:ctx.tm[1]):1 }catch(e){ return 1 } };
   let paNm=null;   // engine 26: the batter, for the platoon
   const thOf=(fs,n)=>{ const X=st.S[fs]; return X.th&&X.th[n]||bsThrows(n) };
   function pa(bat,fs,extra,hx){
-    const e=(bat==="home"?gap26:-gap26)*BS.edge, pe=pitEdge(fs), re=readEdge(bat,fs), M=modeMul(bat);
+    const e=(bat==="home"?gap26:-gap26)*BS.edge, pe=pitEdge(fs), re=readEdge(bat,fs), M0=modeMul(bat), M=bsTacM(M0,bat,ctx);
     const x=e-pe+re+(extra||0)+(st.S[fs].v26?bsPlat(bsBats(paNm),thOf(fs,pNow)):0)+(bsV5()?BS5.x:0)+(bsV6()?BS6.x:0)+(bsV26()?BS26R.x:0)+(AT&&bsV44()?lean44x(bat,fs):0), up=Math.exp(x*2.2), dn=Math.exp(-x*1.6);
     const p={k:BS.k*dn*M.k, bb:(bsV26()?BS26R.bb:BS.bb)*up*M.bb, hbp:BS.hbp, s1:BS.s1*up*M.s1, s2:BS.s2*up, s3:BS.s3, hr:BS.hr*up*M.hr};
     // engine 17 (round 94): the plan your lineup suits, through its own outcomes (one-sided: twice the gap's log-odds a point)
@@ -696,7 +702,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       cpuCloser(fs) }
     // the computer's steal: a chance like any other, taken only when the runner should make it (round 58)
     // (yours too, wherever you weren't asked: your assistant plays the computer's rule)
-    if((!humans[bat]||!st.asked["steal"+inn()+bat])&&H.b[0]&&!H.b[1]&&H.outs<2&&(bsV6()?rng.r()<bsTryRate(onFirst[bat],atOf(bat,onFirst[bat]))&&bsStealP(onFirst[bat],catcherOf(fs),atOf(bat,onFirst[bat]),atOf(fs,catcherOf(fs)),false)>=BS6.send:rng.r()<BS.stealTry&&bsStealP(onFirst[bat],catcherOf(fs))>=BS_SEND))steal(bat);
+    if((!humans[bat]||!st.asked["steal"+inn()+bat])&&H.b[0]&&!H.b[1]&&H.outs<2&&(bsV6()?rng.r()<bsTryRate(onFirst[bat],atOf(bat,onFirst[bat]))*bsTacG(bat)&&bsStealP(onFirst[bat],catcherOf(fs),atOf(bat,onFirst[bat]),atOf(fs,catcherOf(fs)),false)>=BS6.send:rng.r()<bsTacG(bat)*BS.stealTry&&bsStealP(onFirst[bat],catcherOf(fs))>=BS_SEND))steal(bat);
     // and its pinch hitter, in the spots you're asked about (round 58: it never pinch-hit, while your assistant did)
     if(inn()>=7&&Math.abs(lead(bat))<=2&&(H.b[1]||H.b[2])&&(st.S[bat].bat%9)>=(st.S[bat].v26?5:6)&&!st.asked["pinch"+inn()+bat]){ st.asked["pinch"+inn()+bat]=true;
       if(st.S[bat].v26&&ctx.bench26){ const p=phPick(bat,st.S[bat].bat%9); if(p)st.late[bat+"ph"]=p }   // engine 26: the best bat on the bench against this pitcher
@@ -802,10 +808,12 @@ function sportPlanEvidence(o){ try{ const sp=spCtx(o,cardStepFor(o)), R=SEA.rost
   return `${plSafe(o,sp.n)} starts for ${esc(o)}: Stuff ${attrShowP(p,'stf',A.stf)}, Control ${attrShowP(p,'ctl',A.ctl)}, ${lean} (${esc(bsSeasonLine(o,sp.n))})` }catch(e){ return null } }   // round 94: the reason line
 function sportPlanFitLine(t,pl){ return planAmpV()?planFitWords(t,pl,{safe:"contact and eye",aggressive:"power"}):"" }
 function gameCtx(h,a,year,step){ const K26=bsV26()?[bsLineup26(h,step,a),bsLineup26(a,step,h)]:null;   // engine 26: the lineup card
+  /* round 151: which club is which, for the tactical axes */
+  const TM=[h,a,year,step];
   const LH=K26&&K26[0]?K26[0].lu:lineupOf(h), LA=K26&&K26[1]?K26[1].lu:lineupOf(a), BH=benchBat(h), BA=benchBat(a);
   // engine 26: each bullpen by name with its rest, and each bench
   const G26=bsV26()?{ph:bsPen26(h,step),pa:bsPen26(a,step),bh:bsBench26(h,LH),ba:bsBench26(a,LA)}:null; if(G26&&!G26.ph&&!G26.pa)G26.ph=G26.pa=undefined;
-  return {lz:planAmpV()?{home:Math.round(bsLeanZ(h)*1000)/1000,away:Math.round(bsLeanZ(a)*1000)/1000}:undefined, spz:planVsV()?{home:bsSpZ(h,step),away:bsSpZ(a,step)}:undefined, fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, sp:{home:spCtx(h,step),away:spCtx(a,step)},
+  return {tm:TM, lz:planAmpV()?{home:Math.round(bsLeanZ(h)*1000)/1000,away:Math.round(bsLeanZ(a)*1000)/1000}:undefined, spz:planVsV()?{home:bsSpZ(h,step),away:bsSpZ(a,step)}:undefined, fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, sp:{home:spCtx(h,step),away:spCtx(a,step)},
   lineup:{home:LH,away:LA}, bench:{home:BH,away:BA}, team:{home:h,away:a}, catcher:{home:K26&&K26[0]?K26[0].c:catcherName(h),away:K26&&K26[1]?K26[1].c:catcherName(a)},
   rate:{home:ratesOf(h),away:ratesOf(a)}, pen:{home:penCtx(h),away:penCtx(a)}, seed:strHash(h+"|"+a+"|"+year+"|"+step), at:bsV10()?{home:bsAttrs(h,step,LH,BH,G26&&G26.bh),away:bsAttrs(a,step,LA,BA,G26&&G26.ba)}:undefined,
   pen26:G26?{home:G26.ph,away:G26.pa}:undefined, bench26:G26?{home:G26.bh,away:G26.ba}:undefined} }

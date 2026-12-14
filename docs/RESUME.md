@@ -53,11 +53,17 @@ Done tonight, each measured and committed on `round151`:
   three. Calibrated over four rounds to a real choice: `test/tac-fair.js` MATCHes at 5,000 games a column.
 - Engine 50 proved untouched, field by field against the published build: only `screens` differs.
 
+- **Hockey's system is the player's to set**: forecheck / cycle / trap, which the engine has read since engine 43
+  and a human side could only reach through its plan. Fair at even strength: 49.5 / 50.5 / 50.5 / 50.0 over 4,000.
+- **Substitutes**: tap a man to pick him up, tap another to exchange them, with a bench row of each starter's
+  backup. Measured in five games, all PASS.
+- **The standing order is fixed, measured in all seven**: set "safe" and the next game plays safe
+  (docs/measure-151-tac-def.log). Three runs before the fix reported it ignored at kickoff.
+
 Next action, none of it waiting on Ian:
-1. Hockey's axes, on top of the ice time it already has (forecheck, line matching), then soccer's and baseball's.
-2. Tap a man on and off for substitutes (`data-promo`, `swapDepth`, `coachMoves` already record and replay).
-3. The fb-miss credit defect below.
-4. Seven full goldens, then ONE fast tier, then notes.
+1. Baseball's axes, the last sport without any (soccer has its own formations and now the standing order).
+2. The fb-miss credit defect below.
+3. Seven full goldens, then ONE fast tier, then notes.
 
 ### KNOWN DEFECT, open: fb-miss 121 of 123 after the axes
 

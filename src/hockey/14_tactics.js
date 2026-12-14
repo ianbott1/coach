@@ -35,7 +35,10 @@ function tacOf(sea,team){
 function hkTacShape(sea,team){
   try{ const R=sea&&sea.roster&&sea.roster[team]; if(!R)return null;
     const H=sea.talent?new Set(sea.talent.active(team).map(x=>x.idx)):null;
-    return typeof hkShapeOf==="function"?hkShapeOf(R,H,null):null }catch(e){ return null } }
+    /* hkShapeOf answers {sk:{...skaters}, g:[...goalies], gl:[...]}, so the skater deviations are under .sk: read
+       flat, every fit came out 0 and the page said "Your men take this either way" whatever the side was built for. */
+    const Z=typeof hkShapeOf==="function"?hkShapeOf(R,H,null):null;
+    return (Z&&Z.sk)||null }catch(e){ return null } }
 
 function hkTacFit(S0,O){
   if(!O||!O.fit||!S0)return 0;

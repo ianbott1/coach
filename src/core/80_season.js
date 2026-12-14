@@ -220,7 +220,7 @@ class Season{
           const LC=F.drives&&LCf?LCf(tm,tm===a?"home":"away",F.drives):null, done=new Set();
           // baseball (round 56): the hitters the log named get its home runs, RBI and hits ("0 HOME RUNS" after a three-run homer: Muse)
           const BL=F.drives&&typeof bsLogCredit==="function"?bsLogCredit(tm,tm===a?"home":"away",F.drives):null;
-          try{ if(typeof fbTacSimSet==="function")fbTacSimSet(this,tm) }catch(e){}   /* round 151: this club's axes */
+          try{ if(typeof fbTacSimSet==="function")fbTacSimSet(this,tm); if(typeof bsTacSimSet==="function")bsTacSimSet(this,tm) }catch(e){}   /* round 151: this club's axes */
           POS.forEach((P,i)=>{
             const pl=hurt.has(i)?this.roster[tm][BK(i)]:this.roster[tm][i];
             if(!pl)return;
@@ -288,7 +288,7 @@ class Season{
         const tm=pair[0], pf=pair[1], pa=pair[2];
         const hurt=new Set(this.talent.active(tm).map(x=>x.idx));
         if(typeof statDeploy==="function")statDeploy(this,tm);   // hockey: the box score follows the ice time
-        try{ if(typeof fbTacSimSet==="function")fbTacSimSet(this,tm) }catch(e){}   /* round 151: this club's axes */
+        try{ if(typeof fbTacSimSet==="function")fbTacSimSet(this,tm); if(typeof bsTacSimSet==="function")bsTacSimSet(this,tm) }catch(e){}   /* round 151: this club's axes */
         POS.forEach((P,i)=>{
           // an injured starter's snaps go to his backup
           const pl=hurt.has(i)?this.roster[tm][BK(i)]:this.roster[tm][i];

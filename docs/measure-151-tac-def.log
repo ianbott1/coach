@@ -1,0 +1,28 @@
+  football-coach-pro
+    plans offered: ["safe","balanced","aggressive",""]
+    set "safe" -> S.planDef "safe", the next game plays "safe"  (SEA.plan "safe", module plan "safe", order still set "safe")
+    page errors: none
+  football-coach
+    plans offered: ["safe","balanced","aggressive",""]
+    set "safe" -> S.planDef "safe", the next game plays "safe"  (SEA.plan "safe", module plan "safe", order still set "safe")
+    page errors: none
+  soccer-coach
+    plans offered: ["safe","balanced","aggressive",""]
+    set "safe" -> S.planDef "safe", the next game plays "safe"  (SEA.plan "safe", module plan "safe", order still set "safe")
+    page errors: none
+  basketball-coach-pro
+    plans offered: ["safe","balanced","aggressive",""]
+    set "safe" -> S.planDef "safe", the next game plays "safe"  (SEA.plan "safe", module plan "safe", order still set "safe")
+    page errors: none
+  basketball-coach
+    plans offered: ["safe","balanced","aggressive",""]
+    set "safe" -> S.planDef "safe", the next game plays "safe"  (SEA.plan "safe", module plan "safe", order still set "safe")
+    page errors: none
+  hockey-coach-pro
+    plans offered: ["safe","balanced","aggressive",""]
+    set "safe" -> S.planDef "safe", the next game plays "safe"  (SEA.plan "safe", module plan "safe", order still set "safe")
+    page errors: none
+  baseball-coach-pro
+    plans offered: ["safe","balanced","aggressive",""]
+    set "safe" -> S.planDef "safe", the next game plays "safe"  (SEA.plan "safe", module plan "safe", order still set "safe")
+    page errors: none

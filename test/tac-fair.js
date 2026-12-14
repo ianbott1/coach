@@ -58,7 +58,9 @@ rows.forEach(r=>{ const k=r[0].split(' ')[0], b=base[k], mid=Math.floor(gaps.len
    move the stat lines and the fit edge, not the scoreline), so all nine of its options come out identical, and that
    is a pass by construction rather than a calibration. Basketball's carry real effects and needed four rounds of
    calibration to come inside tolerance. */
-const flat=rows.every(r=>Math.abs(r[1+Math.floor(gaps.length/2)]-rows[0][1+Math.floor(gaps.length/2)])<0.05);
-if(flat)console.log('  every option identical: this game\'s axes do nothing inside playGame, so they are fair by construction, not by calibration');
+const mid=1+Math.floor(gaps.length/2);
+const axes={}; rows.forEach(r=>{ const k=r[0].split(' ')[0]; (axes[k]=axes[k]||[]).push(r[mid]) });
+Object.keys(axes).forEach(k=>{ const v=axes[k];
+  if(v.every(x=>Math.abs(x-v[0])<0.05))console.log('  '+k+': every option identical, so this axis does nothing inside playGame. It is fair by construction, not by calibration, and whatever it does it does elsewhere (a simmed box score, the fit edge).') });
 console.log('  options checked: '+rows.length+', columns '+checks);
 console.log(bad?'MISMATCH':'MATCH');

@@ -1,0 +1,11 @@
+  engine under test: 51
+baseball-coach-pro.html — your win % by axis option; columns = your rating minus theirs (1500 games each)
+                         -300       0     300
+  plate work            39.1    52.4    67.8*
+  plate bal             38.6    52.2    64.9 
+  plate early           39.6    51.6    66.9 
+  run hold              38.6    52.2    64.9 
+  run bal               38.6    52.2    64.9 
+  run green             38.6    52.2    64.9 
+  options checked: 6, columns 18
+MATCH
