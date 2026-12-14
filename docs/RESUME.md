@@ -237,21 +237,30 @@ resumes exactly as the Pause button does, and only when the pause was the leavin
 back to a call lands ON the call and lets the answer start the clock, because ticking there played a drive with the
 call still on screen.
 
-**MEASURED, the engine question, and it does not need engine 52 yet** (tools/measure/tac-midmatch.js, A/B on the
-same seed, flipping one axis through the page's own button at the first in-game break):
-- football `lean=run` after 5 drives: the whole match is IDENTICAL (20-34 both runs). It does not follow.
-- basketball `pace=slow` after 2: identical (139-130). hockey `sys=forecheck` after 4: identical (1-4).
-- baseball `plate=work` after 3: the match MOVES, 2-8 to 2-7. It follows.
-- soccer: its tactics page is `sportTacticsView`, a different surface, and carries no `[data-tacax]` buttons at all.
-- Play before the flip is identical in all five, so opening the page mid-match disturbs nothing already played.
-- **No reload drift** (tools/measure/tac-mid-reload.js): after baseball's mid-match flip, `rebuild()` reproduces all
-  15 games of the step, yours included at 2-7, 0 moved. So the recorded-choice path holds and there is no shipped
-  fault here.
+**MEASURED, the engine question. One of my earlier readings was wrong and is corrected here.**
+I first reported that football, basketball and hockey all ignore an axis changed mid-match. That came from
+comparing the TEAM BOX, and football's axes never move the team box: a football drive stores no plays at all
+(its keys are home, q, start, pts, kind, h, a, n, aggr, note, converted, togo, lost, retTo), so the box is built
+from drive summaries while the axes shape the plays the highlight layer makes under FBTAC, and through them the
+men's lines. Measured on the right instrument, football follows a mid-match change in 3 of 3 seeds.
 
-**NEXT:** three sports where a change at a break does nothing (football, basketball, hockey) and soccer where the
-page offers no axes at all. Either wire the change into the rest of the match on engine 52, which baseball already
-shows replays safely, or say on the page that it applies from the next game. Wiring it is the ambitious answer and
-the one that makes a break a real decision point.
+Where each sport stands, axis set BEFORE KICKOFF against AT A BREAK:
+- **football** (`lean=run`): the men's lines move both ways, 3 of 3 seeds. The team box never moves either way,
+  by design (round 151: the axes move the stat lines and the fit edge, not the scoreline). WORKS.
+- **baseball** (`plate=work`): the team box moves both ways, and `rebuild()` reproduces all 15 games of the step,
+  yours included at 2-7, 0 moved. WORKS, and replays.
+- **basketball** (`pace=slow`): the box moves when set before kickoff and NOTHING moves when set at a break,
+  neither the box nor the men. DOES NOT FOLLOW.
+- **hockey** (`sys=forecheck`): the same, moves before kickoff, nothing at a break. DOES NOT FOLLOW.
+- **soccer**: its live tactics page is `sportTacticsView`, a different surface from the shared `teamPageView`, and
+  carries no `[data-tacax]` buttons at all, so there is no axis to change from a match.
+- Play before the flip is identical in all five, so opening the page mid-match disturbs nothing already played.
+
+**NEXT:** the gap is narrower and sharper than I first wrote: **basketball and hockey** ignore an axis changed
+mid-match, and **soccer** offers no axes from a match at all. Football and baseball already work. So: have those
+two re-read their axes during a match, gated on engine 52, with football and baseball as the proof that a
+mid-match change replays safely; and give soccer's live page its axes. Everything needed to judge the result is
+in tools/measure/tac-three.js, fb-lean-break.js and tac-break-men.js.
 
 **Then, once the round is frozen:** the seven fast goldens (this changed markup inside the app, so the `screens`
 hash may move; CSS would not have), the five fulls, and ONE fast tier at `WORKERS=4 BROWSERS=4`. Not before the
