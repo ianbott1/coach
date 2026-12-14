@@ -1,5 +1,5 @@
 {
- "fp": "62231ca28aab922f",
+ "fp": "074c5866f92a9e08",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -830,59 +830,64 @@
    "fp": "62231ca28aab922f",
    "from": "d4c4fb23da2d48e0",
    "note": "Round 151, engine 51: the tactical axes. A computer manager now picks a shape for its club (football: attack, the ball, pressure; basketball: pace, shot selection, defence; baseball: the plate and the bases), which moves the play mix and the stat lines of every simmed game at 51. Each sport's axes were measured for effect and calibrated to be a choice and not a buff, at even strength, by test/tac-fair.js. Engine 50 is untouched, proved field by field against the published build: only screens differs, every result field identical."
+  },
+  {
+   "fp": "074c5866f92a9e08",
+   "from": "62231ca28aab922f",
+   "note": "Round 151, engine 51: basketball's axes recalibrated. The first calibration was measured against a single seeded baseline a cell, and at 2,400 games the standard error on a 50% rate is about a point, so the baseline sat three points high and every option looked level with it. Over four seeds a cell the engine with no axis set wins 49.2 at even strength while nearly every option sat at 52 to 53: the compensations were flat buffs, not trades, and they are out. A shifted three-point share is now compensated from the league's own numbers (a two is worth 2*BB.two and a three 3*BB.three, and they are not equal), which is why the college page failed while the pro page passed, and packing the paint pays in the turnovers it no longer forces. Both basketball pages now MATCH test/tac-fair.js over both paths, four seeds a cell, with a stacked row."
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "ac07f60877842897",
-    "post": "04ec4975e64573e3",
+    "games": "4d82195690874a95",
+    "post": "535e79cd887519c9",
     "champion": "Philadelphia",
-    "rec": "8b01072c8230b853",
-    "poll": "3808a8417434f1d0",
-    "heis": "9ac33cf63623ba6b",
-    "history": "3f88246c1a68015f",
-    "universe": "0d01ada36c14650b",
-    "screens": "ee4e1168dd690216"
+    "rec": "4e8a208776dcdd3e",
+    "poll": "28b9259f32246430",
+    "heis": "3a1abd0d8f84afb1",
+    "history": "f0591f34b70492a7",
+    "universe": "f45d8a3e0b2c6346",
+    "screens": "ac8b1b76c6ac0bf1"
    },
    {
     "year": 2027,
-    "games": "ec718e0be6e3452e",
-    "post": "76c75f02df0a91c6",
-    "champion": "Atlanta",
-    "rec": "a0be055495c454d5",
-    "poll": "3da9a9e9a3613101",
-    "heis": "b1c92393b409a2d0",
-    "history": "b039b4fc19fc9a59",
-    "universe": "43cc3d66660e6e3d",
-    "screens": "0eafcda8308c73b4"
+    "games": "5c40cc6ca10c850a",
+    "post": "1c8197bdeb00df4e",
+    "champion": "Oklahoma City",
+    "rec": "0c9553bd5474b821",
+    "poll": "c144c99bbdae8f41",
+    "heis": "5f308102aef0897e",
+    "history": "0c474c5ce49a7da5",
+    "universe": "97e5ff66b8f4c598",
+    "screens": "164a67b87ddc0d98"
    }
   ],
   "Detroit#777": [
    {
     "year": 2026,
-    "games": "ef7ca28148ee640d",
-    "post": "480175396a950d61",
-    "champion": "Denver",
-    "rec": "8b7e4f0b16bfbc43",
-    "poll": "84c614537ce16080",
-    "heis": "e7f4c229133debc2",
-    "history": "8fbcddfc0aecd936",
-    "universe": "428b5c4453e6a279",
-    "screens": "864f711a68238a15"
+    "games": "1565042fc8ab50de",
+    "post": "82204b6514a09dfb",
+    "champion": "Golden State",
+    "rec": "18282aca24cce999",
+    "poll": "7eb456972732856e",
+    "heis": "296b70c64afd9e40",
+    "history": "98156c855fb12152",
+    "universe": "0f2dddb79eca0c2a",
+    "screens": "c7386ed993f83297"
    },
    {
     "year": 2027,
-    "games": "59eab17695c9fc06",
-    "post": "08a2f4b3b210ea3a",
-    "champion": "New York",
-    "rec": "684214ee3d934a22",
-    "poll": "47945f2a2bd42109",
-    "heis": "93c1fa304640a47c",
-    "history": "bb65b622c7f81797",
-    "universe": "aff68e1775b66719",
-    "screens": "b032a7a87119952a"
+    "games": "722bcd60642d6664",
+    "post": "ca281ae6c6676152",
+    "champion": "Houston",
+    "rec": "7bb3e9e4b69100e0",
+    "poll": "58b4671f065078d6",
+    "heis": "7662c654baca71a3",
+    "history": "82118c76a1164d0a",
+    "universe": "896932576c14ca59",
+    "screens": "67d444be51b503e2"
    }
   ],
   "schedules#60": [
