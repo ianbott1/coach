@@ -297,6 +297,22 @@ The gap was far narrower than I first reported, and finding that out took correc
 **NEXT:** the one real gap left is **soccer**, whose live tactics page is its own surface and carries no axis
 buttons at all. Then the round is closed and it is freeze, re-record, one tier.
 
+**DONE, a spoiler I introduced and then fixed (the advisor asked for this check; it was right to).** Opening the
+stats panel for the whole match put it on screen during every highlight, and Ian's rule is that a highlight never
+reveals a goal before the ball arrives. test/live-spoiler.js samples the panel against the LIVE SCOREBOARD read
+off the screen (`.wside .wn`, the same markup in all five sports), 1400 frames a run, five sports, four modes.
+- Full match, before the fix: the box led the board in **753 frames in hockey and 1338 in baseball**. Mine: the
+  published build draws no team box in Full match at all, and I added one. `liveStatsHTML` built it from
+  `live.drives`, which in Full match holds the play being narrated, while `liveBoxPatch` has always used
+  `liveShown()` (the drives the player has been shown: `99_app.js:230`, capped by `live.hold.n` and the
+  play-by-play's own drive). One word, and the two paths now agree. Also holds the SCORE as the patch does, since
+  `liveH()` does not read `live.hold` at all (measured: it returned 0-1 in soccer while the hold and the board
+  both said 0-0).
+- After: **0 spoilers in 7000 frames** in Full match, all five sports.
+- Instrument note, in the file: the first version compared the panel against `live.hold`, which in Full match is
+  set in 1396 frames of 1400 and is NOT what the board shows. It reported 2104 spoilers that were its own fault.
+  Read the scoreboard off the screen.
+
 **WRONG, and corrected: soccer's mid-match substitution WORKS.** I reported it as a shipped bug. It is not one.
 The engine has handled a specific pair since engine 30 (`st.act`, soccer 50_game.js:895: `s<unit>:<in>:<out>` ->
 `doSub30x`), and `setActMidGame` accepts it through `actOk`. Measured on dist AND on the published root build:

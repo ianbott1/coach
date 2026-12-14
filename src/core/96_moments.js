@@ -47,8 +47,19 @@ function momentHTML(g,my,seed){
 let liveStatsOpen=true;   /* round 152: open while a match is on, so a break shows the team table and the men without a tap (Ian, item 3). The player's own toggle still sticks for the rest of the session. */
 function liveStatsHTML(){
   if(!MOMENTS_ON||typeof live==="undefined"||!live||!live.g||!live.drives||!live.drives.length||typeof sportBox!=="function")return "";
-  const H=typeof liveH==="function"?liveH():0, A=typeof liveA==="function"?liveA():0;
-  let b=""; try{ b=sportBox(Object.assign({},live.g,{drives:live.drives.slice(),h:H,a:A,hp:H,ap:A,live:true}))||"" }catch(e){ b="" } if(!b)return "";
+  /* round 152: hold the score exactly as liveBoxPatch does. liveH() does NOT read live.hold (measured: in soccer
+     it returned 0-1 while the hold, and the screen, said 0-0), and this panel is now open through every highlight,
+     so building it from the unheld score could put a goal in the box before the ball arrived. Ian: highlights keep
+     the suspense. Not while a call is up, where the hold does not apply, which is what the patch path does too. */
+  const Hd=(live.hold&&!live.ask)?live.hold:null;
+  const H=Hd?Hd.h:(typeof liveH==="function"?liveH():0), A=Hd?Hd.a:(typeof liveA==="function"?liveA():0);
+  /* round 152: liveShown(), the drives the player has actually been shown, exactly as liveBoxPatch has always
+     built its box. This line used live.drives, which in Full match holds the play being narrated, so the panel
+     put a goal in the box before the board showed it: measured, 753 frames in hockey and 1338 in baseball where
+     the box led the scoreboard, in a mode where the published build drew no box at all. That was mine, from
+     opening this panel in every mode. */
+  const DR=(typeof liveShown==="function")?liveShown():live.drives.slice();
+  let b=""; try{ b=sportBox(Object.assign({},live.g,{drives:DR,h:H,a:A,hp:H,ap:A,live:true}))||"" }catch(e){ b="" } if(!b)return "";
   /* round 152 (Ian, Tier 1 item 3): "At breaks in the game (like end of quarter, half time) you should always be
      able to see not only team stats but also player stats." The men's lines existed and were drawn only inside
      hlFeedHTML, which returns nothing unless the play-by-play is on or the mode is Full match, so the two panels

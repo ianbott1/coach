@@ -79,10 +79,18 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
     let axes="";
     try{
       const TT=typeof sportTacTable==="function"?sportTacTable():null, TN=typeof sportTacNow==="function"?sportTacNow():null;
+      /* round 152: hockey's system and basketball's pace only reach a match in progress from engine 52 on
+         (src/hockey/50_game.js, src/basketball/50_game.js). Every tester is on 51 until their summer, so for
+         them a change to these two at a break does nothing to the game they are watching, while football's lean,
+         baseball's plate and basketball's shot and def always did. Say so rather than let it look broken. */
+      const NEW52={sys:1,pace:1};
+      const old52=(typeof live!=="undefined"&&live&&!live.done&&typeof liveAway!=="undefined"&&liveAway
+        &&typeof ENGINE_V!=="undefined"&&ENGINE_V<52);
       if(TT&&TN)axes=Object.keys(TT).sort((x,y)=>(TT[x].idx||0)-(TT[y].idx||0)).map(k=>{ const A=TT[k], cur=TN[k];
         return `<div class="grouphead">${esc(A.l)}</div><div class="fnote">${esc(A.q||"")}</div>`
           +`<div class="setrow">${Object.keys(A.opts).map(o=>`<button class="skip small${cur===o?" on":""}" data-tacax="${k}" data-tacopt="${o}">${esc(A.opts[o].l)}</button>`).join("")}</div>`
-          +(A.opts[cur]&&A.opts[cur].d?`<div class="fnote">${esc(A.opts[cur].d)}`+(typeof sportTacFit==="function"&&sportTacFit(k,cur)?` ${esc(sportTacFit(k,cur))}`:"")+`</div>`:"") }).join("");
+          +(A.opts[cur]&&A.opts[cur].d?`<div class="fnote">${esc(A.opts[cur].d)}`+(typeof sportTacFit==="function"&&sportTacFit(k,cur)?` ${esc(sportTacFit(k,cur))}`:"")+`</div>`:"")
+          +((old52&&NEW52[k])?`<div class="fnote">From your next game: this career plays its matches on an older engine, so a change here does not reach the game in progress.</div>`:"") }).join("");
     }catch(e){ axes="" }
     let det=`<div class="fnote">Tap a man to open his player page. The chevron compares him with the man behind him.</div>`;
   if(tpPick!=null&&R[tpPick]){ const i=tpPick, s=R[i], b=typeof BK==="function"?R[BK(i)]:null, line=(p)=>p&&p.st2&&p.st2.g&&typeof statLine==="function"?`<div class="sline2">${esc(statLine(POS[i].p,p.st2))}</div>`:"";
