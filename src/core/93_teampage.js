@@ -16,7 +16,7 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
   const hurt={}; try{ SEA.talent.active(my).forEach(e=>hurt[e.idx]=e) }catch(e){}
   const ink=teamColor(my), sn=n=>esc(String(n||"").split(" ").slice(-1)[0]), AT=TP_AT[kind], playing=typeof live!=="undefined"&&live&&!live.done;
   const man=(i,x,y)=>{ const p=R[i]; if(!p)return ""; const h=hurt[i];
-    return `<button class="tacman${tpPick===i?" sel":""}${h?" tpout":""}" data-tpon="${i}" style="left:${x}%;top:${y}%">${typeof faceSVG==="function"?faceSVG(p.n,ink,40,p.age):""}<span class="tacnm">${sn(p.n)}</span><span class="tacsub">${esc(POS[i].p.replace(/2$/,""))} &middot; ${p.r}${h?` &middot; OUT`:""}</span></button>` };
+    return `<button class="tacman${tpPick===i?" sel":""}${h?" tpout":""}" data-tpon="${i}" style="left:${x}%;top:${y}%">${typeof faceSVG==="function"?faceSVG(p.n,ink,40,p.age):""}<span class="tpcmp" data-tpcmp="${i}" title="Compare with the man behind him">&rsaquo;</span><span class="tacnm">${sn(p.n)}</span><span class="tacsub">${esc(POS[i].p.replace(/2$/,""))} &middot; ${p.r}${h?` &middot; OUT`:""}</span></button>` };
   const on=[], off=[]; POS.forEach((P,i)=>{ const a=AT[P.p]; if(a)on.push(man(i,a[0],a[1])); else off.push(i) });
   const offRow=off.length?`<div class="grouphead">${kind==="bs"?"Also in the lineup, the rotation and the closer":"Also starting"}</div><div class="setrow">${off.map(i=>{ const p=R[i]; return p?`<button class="setbtn" data-tpon="${i}" aria-pressed="${tpPick===i}">${typeof faceSVG==="function"?faceSVG(p.n,ink,24,p.age):""} ${esc(POS[i].p)} ${sn(p.n)} ${p.r}${hurt[i]?" OUT":""}</button>`:"" }).join("")}</div>`:"";
   let det=`<div class="fnote">Tap a man to see him against the man behind him.</div>`;
@@ -28,4 +28,13 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
     <div class="tppitch tp-${kind}">${on.join("")}</div>${det}${offRow}` }
 function teamPageBind(){ if(typeof document==="undefined")return;
   document.querySelectorAll("[data-tpback]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; tpPick=null; render() });
-  document.querySelectorAll("[data-tpon]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.tpon; tpPick=tpPick===i?null:i; render() }) }
+  /* round 151 (Ian, 0.2: "When you click on a player it should go to their player page so i can see more
+     details about their attributes"). His face opens his player page, which already carries his attributes AND
+     the promote action (93_people), so nothing the compare panel did is lost. The panel stays on the chevron,
+     for handing the job over without leaving the field. tacticsOpen must be cleared or the team page outranks
+     the player page in the render chain (99_app's <main>). */
+  document.querySelectorAll("[data-tpon]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.tpon, R=(SEA.roster&&SEA.roster[S.myTeam])||[], p=R[i];
+    if(!p){ tpPick=tpPick===i?null:i; render(); return }
+    tacticsOpen=false; tpPick=null; playerSel={team:S.myTeam,name:p.n};
+    render(); try{ window.scrollTo(0,0) }catch(e){} if(typeof atTopNext==="function")atTopNext() });
+  document.querySelectorAll("[data-tpcmp]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); const i=+b.dataset.tpcmp; tpPick=tpPick===i?null:i; render() }) }

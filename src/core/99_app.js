@@ -2598,7 +2598,11 @@ function rosterView(){
   const college=!!(LEAGUE.classes&&LEAGUE.classes.length), more=SPORT.featureMore||"gives a player the ball more";
   // what featuring does, in words: the sizes stay under the hood (Ian, Nov 2026)
   let h=coachMark("roster",`Each position shows your starter and the man behind him. Featuring ${more}: the team plays a little better while he's healthy (more so the better he is), and he develops faster over the offseason. You can also hand the job to a backup \u2014 costly now if he isn't ready, but he develops far faster once he's playing.`);
-  if(typeof sportTacticsView!=="function"&&typeof teamPageView==="function")h+=`<div style="margin:6px 0"><button class="skip small" data-tactics="1">Team Page</button></div>`;   // round 121
+  /* round 151 (Ian, 0.2: "Team and tactics should be available outside of the game so you can set your default
+     team and tactics going into each game"). The condition used to exclude any sport with its own tactics view,
+     which meant SOCCER, the one sport that has a real tactics surface, could reach it only from inside a live
+     game (#wtactics in the leave bar). Now every sport reaches it from the roster screen. */
+  if(typeof sportTacticsView==="function"||typeof teamPageView==="function")h+=`<div style="margin:6px 0"><button class="skip small" data-tactics="1">${typeof sportTacticsView==="function"?"Team and tactics":"Team Page"}</button></div>`;   // round 121, widened in 151
   const F=(S.featured!==null&&S.featured!==undefined)?R[S.featured]:null;
   // college players are seniors and declare early; pros are just older or younger
   h+=`<div class="note">${F?`Featuring <b>${esc(F.n)}</b>${college&&F.c>=3
