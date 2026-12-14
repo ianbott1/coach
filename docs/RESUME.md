@@ -39,7 +39,10 @@ control for a sport whose engine does not yet read it.**
 **No freeze.** A heartbeat may name a 06:15 fallback; Ian struck it on 13 December and it must not come back. Only
 merging, pushing to main, publishing and the tester message wait, and they wait for Ian.
 
-### Where the build is, 13 December 22:50. Running: nothing. Ahead of the plan.
+### Where the build is, 14 December 02:00. Running: the round's ONE fast tier, started 01:57
+(`WORKERS=4 BROWSERS=2`, log `/private/tmp/claude-501/s/085514742691/scratchpad/tier151.log`,
+about two hours). Nothing else runs beside it. Known failures to expect: longrun, polish,
+fb-full, boxscores, injury-games, and `fb-miss`, which is the open defect below.
 
 Done tonight, each measured and committed on `round151`:
 - The standing order, all seven, applied where a plan is chosen.
@@ -60,10 +63,17 @@ Done tonight, each measured and committed on `round151`:
 - **The standing order is fixed, measured in all seven**: set "safe" and the next game plays safe
   (docs/measure-151-tac-def.log). Three runs before the fix reported it ignored at kickoff.
 
-Next action, none of it waiting on Ian:
-1. Baseball's axes, the last sport without any (soccer has its own formations and now the standing order).
-2. The fb-miss credit defect below.
-3. Seven full goldens, then ONE fast tier, then notes.
+Done since: **baseball's axes** (walks 778 / 752 / 703, stolen bases 29 / 83 / 171 over 149 games, fair at even
+strength), **two fits that were reading nothing** (baseball's attributes are an indexed array read by `attrOf`;
+hockey's skater deviations are under `.sk`), **engine 50 proved untouched** field by field against the published
+build in all five changed pages (only `screens` differs), **fast and full goldens re-recorded** for those five
+(hockey and soccer MATCH on both walks), and **the round notes** (ARCHITECTURE.md build 12, 0.2 marked done in the
+triage with the four pieces that are NOT built said plainly).
+
+Next action:
+1. Read the tier when it finishes. Anything failing that is not on the known list gets investigated.
+2. The fb-miss credit defect below, which is the one thing this round leaves broken.
+3. Ian merges, pushes and releases. Nothing of that is mine.
 
 ### KNOWN DEFECT, open: fb-miss credits 121 of 123 (football, engine 51, unreleased)
 
