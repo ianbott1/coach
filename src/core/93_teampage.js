@@ -3,6 +3,12 @@
    tap one to see him against the man behind him and hand the job over (the roster's own Start him, promote). Display
    only: it changes nothing the roster page couldn't. Soccer keeps its own (sportTacticsView, 55_squad). */
 let tpPick=null;
+/* round 151 (Ian, 0.2: "in football manager you can drag players to the appropriate position and click players on
+   and off to make substitutes"). Two taps, not a drag: a drag is unreliable on a phone and this page is read on
+   one. In Make changes, tapping a man picks him up and tapping a second exchanges the two, through swapRoles,
+   which has recorded and replayed a two-slot exchange since round 82 (baseball's staff), so a reload replays every
+   change at the step it was made. Tap the same man twice to put him back down. */
+let tpMode="open", tpSwap=null;
 function tpKind(){ const p=POS.map(x=>x.p); return p.includes("QB")?"fb":p.includes("PG")?"bb":p.includes("LW")?"hk":p.includes("SS")?"bs":null }
 const TP_AT={
   fb:{S:[50,9],CB:[14,20],LB:[50,25],EDGE:[30,37],DT:[62,37],OT:[38,55],WR:[9,52],WR2:[91,52],QB:[50,67],RB:[50,82]},
@@ -43,6 +49,19 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
       POS.forEach((P,q)=>{ if(!used.has(q)&&!AT[P.p])off.push(q) });
     }
     else POS.forEach((P,q)=>{ const a=AT[P.p]; if(a)on.push(man(q,a[0],a[1])); else off.push(q) });
+  /* the bench: each starter's own backup, so there is somebody to bring on. BK is the roster's own backup slot. */
+  const benchOf=[]; try{ if(typeof BK==="function"){ const seen={};
+    (XI&&XI.men?XI.men.map(m=>m.j):POS.map((P,q)=>AT[P.p]?q:null)).forEach(j=>{ if(j==null)return; const k=BK(j);
+      if(k!=null&&R[k]&&!seen[k]){ seen[k]=1; benchOf.push({j:k,fr:j}) } }) } }catch(e){}
+  const benchRow=benchOf.length?`<div class="grouphead">On the bench</div>`
+    +`<div class="fnote">${tpMode==="swap"?"Tap a man here to send him on for whoever you picked up.":"Tap a man to open his page."}</div>`
+    +`<div class="setrow">${benchOf.map(e=>{ const p=R[e.j], lb=((POS[e.fr%POS.length]||{}).p)||"";
+        return `<button class="skip small${tpSwap===e.j?" on":""}" data-tpon="${e.j}">${esc(lb)} ${sn(p.n)} <i>${p.r}</i></button>` }).join("")}</div>`:"";
+  const modeRow=`<div class="setrow"><button class="skip small${tpMode==="open"?" on":""}" data-tpmode="open">Open a man</button>`
+    +`<button class="skip small${tpMode==="swap"?" on":""}" data-tpmode="swap">Make changes</button></div>`
+    +(tpMode==="swap"?`<div class="fnote">${playing?"Changes wait until your game is over."
+      :tpSwap!=null&&R[tpSwap]?`You have ${esc(R[tpSwap].n)}. Tap the man he swaps with.`
+      :"Tap a man to pick him up, then tap the man he swaps with."}</div>`:"");
   const offRow=off.length?`<div class="grouphead">${kind==="bs"?"Also in the lineup, the rotation and the closer":"Also starting"}</div><div class="setrow">${off.map(i=>{ const p=R[i]; return p?`<button class="setbtn" data-tpon="${i}" aria-pressed="${tpPick===i}">${typeof faceSVG==="function"?faceSVG(p.n,ink,24,p.age):""} ${esc(POS[i].p)} ${sn(p.n)} ${p.r}${hurt[i]?" OUT":""}</button>`:"" }).join("")}</div>`:"";
     /* round 151 (Ian, 0.2: "so you can set your default team and tactics going into each game"). The plans are
        the sport's own (PLANS), in its own words, and the page never says which is best (CLAUDE.md). */
@@ -71,7 +90,7 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
     det=`<div class="depth"><div class="dpos">${esc(((POS[i%POS.length]||{}).p)||"")}</div><div class="dbody">${row(s,"STARTER",i)}${row(b,b&&s?(s.r-b.r>0?(s.r-b.r)+" behind":"even"):"",typeof BK==="function"?BK(i):-1)}
       ${b?(playing?`<div class="fnote">Changes wait until your game is over.</div>`:`<button class="promo" data-promo="${i}">Start ${esc(b.n)} over ${esc(s.n)}</button>`):""}</div></div>` }
   return `${back}<div class="dateline"><h2>Team page</h2><span>${esc(my)}</span></div><div class="fnote">${TP_NOTE[kind]}</div>
-    <div class="tppitch tp-${kind}">${on.join("")}</div>${det}${offRow}${tac}${axes}` }
+    ${modeRow}<div class="tppitch tp-${kind}">${on.join("")}</div>${benchRow}${tpMode==="swap"?"":det}${offRow}${tac}${axes}` }
 function teamPageBind(){ if(typeof document==="undefined")return;
   document.querySelectorAll("[data-tpback]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; tpPick=null; render() });
   /* round 151: an axis is a coach's own choice, kept with the step it was made at and replayed, exactly as the ice
@@ -93,7 +112,17 @@ function teamPageBind(){ if(typeof document==="undefined")return;
      the promote action (93_people), so nothing the compare panel did is lost. The panel stays on the chevron,
      for handing the job over without leaving the field. tacticsOpen must be cleared or the team page outranks
      the player page in the render chain (99_app's <main>). */
+  document.querySelectorAll("[data-tpmode]").forEach(b=>b.onclick=()=>{ tpMode=b.dataset.tpmode==="swap"?"swap":"open"; tpSwap=null; tpPick=null; render() });
   document.querySelectorAll("[data-tpon]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.tpon, R=(SEA.roster&&SEA.roster[S.myTeam])||[], p=R[i];
+    /* making changes: pick a man up, then tap the man he swaps with. Never while a game is on, which is the rule
+       the compare panel's Start him has carried since round 121. */
+    if(tpMode==="swap"&&p){
+      if(typeof live!=="undefined"&&live&&!live.done)return;
+      if(tpSwap===null){ tpSwap=i; render(); return }
+      if(tpSwap===i){ tpSwap=null; render(); return }
+      const a=tpSwap; tpSwap=null;
+      if(typeof swapRoles==="function")swapRoles(a,i); else render();
+      return }
     if(!p){ tpPick=tpPick===i?null:i; render(); return }
     tacticsOpen=false; tpPick=null; playerSel={team:S.myTeam,name:p.n};
     render(); try{ window.scrollTo(0,0) }catch(e){} if(typeof atTopNext==="function")atTopNext() });
