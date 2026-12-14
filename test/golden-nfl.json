@@ -1,5 +1,5 @@
 {
- "fp": "3265001d0dc57f87",
+ "fp": "fa493cfebeee1c34",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -950,6 +950,11 @@
    "fp": "3265001d0dc57f87",
    "from": "6040aebf2e8d17a6",
    "note": "Round 151, engine 51: a computer club's tactical axes come from the squad it starts the season with, picked once when the season is built and held off the save as styleTable's _styles is, so a reload rebuilds the same table and a fit-based pick is safe to replay. Reading the roster at call time was the break the round's gate caught, where a trade changed the axis a game played before it replayed under. Two defects of my own were found and fixed on top of that: the even draw used a signed shift, so a large hash went negative and fifteen of baseball's thirty clubs held an undefined axis that the reader took for the middle, and the three axes drew from three bits of one hash, which left baseball's run axis on the middle for 24 of 30 clubs where an even draw gives 15. Each axis now has its own hash. Measured: test/tac-cpu.js MATCH in all five pages with axes (no club holds an axis the table does not know, a reload moves none of it, and the fit decides rather than the draw: football pro leaves 5 of 32 clubs on the middle for targeting), tac-trade MATCH, tac-replay MATCH, trades MATCH in all five, bs-manager MATCH over three seed pairs, fb-miss pro MATCH."
+  },
+  {
+   "fp": "fa493cfebeee1c34",
+   "from": "3265001d0dc57f87",
+   "note": "Round 152. screens: the live stats panel now carries the team table and the men in one panel, open while a match is on, and sits in the match's own column (Ian, Tier 1 item 3: at a break you should see team stats and player stats, and be able to reach the tactics page and come back). universe: the engine stamp alone, engV 51 to 52, measured with tools/measure/_unidiff.js, which shows uStart differing in that one key and nothing else. games, post, champion, rec, poll and history all match."
   }
  ],
  "result": {
@@ -963,8 +968,8 @@
     "poll": "ba9e3899b85863f9",
     "heis": "66501f08fe73ff16",
     "history": "42cff5b4785d5dc6",
-    "universe": "5a9c9f53a7b1f925",
-    "screens": "26521e471183cb3f"
+    "universe": "774724f3189fc22b",
+    "screens": "09fce5e122d7a8fe"
    },
    {
     "year": 2027,
@@ -975,8 +980,8 @@
     "poll": "78fc9979ebf0eb3b",
     "heis": "6c8a240fd276e844",
     "history": "d691fb16a7ec0d44",
-    "universe": "15367410a7bfe3d6",
-    "screens": "21a2431687537135"
+    "universe": "8328831673eac48d",
+    "screens": "418c856c20a532bb"
    },
    {
     "year": 2028,
@@ -987,8 +992,8 @@
     "poll": "7f8b456e12674a9f",
     "heis": "93df694c3ea97221",
     "history": "2e79a0de323e7d0f",
-    "universe": "7ad88bc17c8763bd",
-    "screens": "e6d807d43fb56ae0"
+    "universe": "dd52745d81fedeaa",
+    "screens": "7e50145157faa0f2"
    },
    {
     "year": 2029,
@@ -999,8 +1004,8 @@
     "poll": "627c488dd9ee311e",
     "heis": "753407812f9636c7",
     "history": "0c276fcf8098bc78",
-    "universe": "3cbac1ed0594d7db",
-    "screens": "a5114c46c154440e"
+    "universe": "502575a742e7ad4e",
+    "screens": "10902baf5c31e290"
    }
   ],
   "Tennessee#2024": [
@@ -1013,8 +1018,8 @@
     "poll": "dad329ec41ab0181",
     "heis": "cc00853bf3e20670",
     "history": "1aae39d7cc01f9cc",
-    "universe": "1b88715082d0ddc4",
-    "screens": "37e0500b002389cf"
+    "universe": "ac18c158380caa62",
+    "screens": "4e8993af145f3f80"
    },
    {
     "year": 2027,
@@ -1025,8 +1030,8 @@
     "poll": "e4e2b0861b606704",
     "heis": "7f4d8cbd072cb5b5",
     "history": "072036392b408fd8",
-    "universe": "e6785f9e5d8dbea0",
-    "screens": "db952c64aa93d2df"
+    "universe": "ca05d61d8d342259",
+    "screens": "a4c544a50bf7b981"
    },
    {
     "year": 2028,
@@ -1037,8 +1042,8 @@
     "poll": "35c86ebcb4819099",
     "heis": "e55cc411c5cd9380",
     "history": "391a573604afd5be",
-    "universe": "db22661aa8ebcb81",
-    "screens": "8cac30a124186844"
+    "universe": "194d95797d83674e",
+    "screens": "399fddeae56f9675"
    },
    {
     "year": 2029,
@@ -1049,8 +1054,8 @@
     "poll": "6a52c38fcb0de5b7",
     "heis": "b5726786ceed566e",
     "history": "81bf69d8a92c6117",
-    "universe": "8bdd03a6bcf4beb5",
-    "screens": "2eb68703af50e15f"
+    "universe": "22ec80886d2664df",
+    "screens": "ac774890efaafb7b"
    }
   ],
   "Detroit#777": [
@@ -1063,8 +1068,8 @@
     "poll": "53da9a182664a28f",
     "heis": "ff4d20977bd6633a",
     "history": "aea3304dd61b40b0",
-    "universe": "e253c10668dbf8e0",
-    "screens": "b1cb1d93d8d8ec60"
+    "universe": "f69b21dc041ed78a",
+    "screens": "00e93f906c7421f6"
    },
    {
     "year": 2027,
@@ -1075,8 +1080,8 @@
     "poll": "b4ebcc919f8f1837",
     "heis": "c3f3997703933ea7",
     "history": "cf0c39d8eca64fd7",
-    "universe": "26585421058e97fa",
-    "screens": "51bf6cc1d8baf5f2"
+    "universe": "2cc11e469a451b20",
+    "screens": "7082f64ce96f3955"
    },
    {
     "year": 2028,
@@ -1087,8 +1092,8 @@
     "poll": "fbc06c4abd7a14a4",
     "heis": "f1428538a7f159e5",
     "history": "99561a34ae4a0ddc",
-    "universe": "1dfc5922ad677a62",
-    "screens": "242a8dfb2da605d3"
+    "universe": "c98996002d740ef2",
+    "screens": "54e3d3d7b79f0dc9"
    }
   ],
   "NY Giants#31337": [
@@ -1101,8 +1106,8 @@
     "poll": "ab242c290da34492",
     "heis": "a3c3b713b7783e39",
     "history": "eabfb6586e8af806",
-    "universe": "e0f31bec1c9ff24b",
-    "screens": "4a1ac7dd1d3bedfd"
+    "universe": "02def449cb00964a",
+    "screens": "06b84a752d025fc6"
    },
    {
     "year": 2027,
@@ -1113,8 +1118,8 @@
     "poll": "a56466aa41eb0a13",
     "heis": "1f21ae1c836d7f03",
     "history": "91c99743c0a8aa93",
-    "universe": "33e60dc365807814",
-    "screens": "a0258d463afe1c22"
+    "universe": "ea9d22d9277c3ffb",
+    "screens": "e30bf98efee5124e"
    },
    {
     "year": 2028,
@@ -1125,8 +1130,8 @@
     "poll": "bf1eb5b9f4ec7c65",
     "heis": "36f1546c9209bc5d",
     "history": "1c779d88a5ff0daf",
-    "universe": "698f44ee67459372",
-    "screens": "6891c7cead431d11"
+    "universe": "89cb22105d0b63fc",
+    "screens": "0188bbaef8b0a6f3"
    }
   ],
   "schedules#60": [

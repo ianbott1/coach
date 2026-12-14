@@ -1,5 +1,5 @@
 {
- "fp": "a06c51d37375a4d1",
+ "fp": "3ad5a0ebbe1a6ac3",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -430,6 +430,11 @@
    "fp": "a06c51d37375a4d1",
    "from": "857f6213d99f7596",
    "note": "Round 151, engine 51: a computer club's tactical axes come from the squad it starts the season with, picked once when the season is built and held off the save as styleTable's _styles is, so a reload rebuilds the same table and a fit-based pick is safe to replay. Reading the roster at call time was the break the round's gate caught, where a trade changed the axis a game played before it replayed under. Two defects of my own were found and fixed on top of that: the even draw used a signed shift, so a large hash went negative and fifteen of baseball's thirty clubs held an undefined axis that the reader took for the middle, and the three axes drew from three bits of one hash, which left baseball's run axis on the middle for 24 of 30 clubs where an even draw gives 15. Each axis now has its own hash. Measured: test/tac-cpu.js MATCH in all five pages with axes (no club holds an axis the table does not know, a reload moves none of it, and the fit decides rather than the draw: football pro leaves 5 of 32 clubs on the middle for targeting), tac-trade MATCH, tac-replay MATCH, trades MATCH in all five, bs-manager MATCH over three seed pairs, fb-miss pro MATCH."
+  },
+  {
+   "fp": "3ad5a0ebbe1a6ac3",
+   "from": "a06c51d37375a4d1",
+   "note": "Round 152. screens: the live stats panel now carries the team table and the men in one panel, open while a match is on, and sits in the match's own column (Ian, Tier 1 item 3: at a break you should see team stats and player stats, and be able to reach the tactics page and come back). universe: the engine stamp alone, engV 51 to 52, measured with tools/measure/_unidiff.js, which shows uStart differing in that one key and nothing else. games, post, champion, rec, poll and history all match."
   }
  ],
  "result": {
@@ -443,8 +448,8 @@
     "poll": "ba9e3899b85863f9",
     "heis": "66501f08fe73ff16",
     "history": "42cff5b4785d5dc6",
-    "universe": "5a9c9f53a7b1f925",
-    "screens": "26521e471183cb3f"
+    "universe": "774724f3189fc22b",
+    "screens": "09fce5e122d7a8fe"
    }
   ]
  }

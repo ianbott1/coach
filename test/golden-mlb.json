@@ -1,5 +1,5 @@
 {
- "fp": "8bc7213d0fd915f7",
+ "fp": "b13b1fc090a686ac",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -540,6 +540,11 @@
    "fp": "8bc7213d0fd915f7",
    "from": "f6e06ca838bcea15",
    "note": "Round 151, engine 51: a computer club's tactical axes come from the squad it starts the season with, picked once when the season is built and held off the save as styleTable's _styles is, so a reload rebuilds the same table and a fit-based pick is safe to replay. Reading the roster at call time was the break the round's gate caught, where a trade changed the axis a game played before it replayed under. Two defects of my own were found and fixed on top of that: the even draw used a signed shift, so a large hash went negative and fifteen of baseball's thirty clubs held an undefined axis that the reader took for the middle, and the three axes drew from three bits of one hash, which left baseball's run axis on the middle for 24 of 30 clubs where an even draw gives 15. Each axis now has its own hash. Measured: test/tac-cpu.js MATCH in all five pages with axes (no club holds an axis the table does not know, a reload moves none of it, and the fit decides rather than the draw: football pro leaves 5 of 32 clubs on the middle for targeting), tac-trade MATCH, tac-replay MATCH, trades MATCH in all five, bs-manager MATCH over three seed pairs, fb-miss pro MATCH."
+  },
+  {
+   "fp": "b13b1fc090a686ac",
+   "from": "8bc7213d0fd915f7",
+   "note": "Round 152. screens: the live stats panel now carries the team table and the men in one panel, open while a match is on, and sits in the match's own column (Ian, Tier 1 item 3: at a break you should see team stats and player stats, and be able to reach the tactics page and come back). universe: the engine stamp alone, engV 51 to 52, measured with tools/measure/_unidiff.js, which shows uStart differing in that one key and nothing else. games, post, champion, rec, poll and history all match."
   }
  ],
  "result": {
@@ -553,8 +558,8 @@
     "poll": "f4a67c925cce1b9e",
     "heis": "04d1dc96d369f7a0",
     "history": "7023f268c6910662",
-    "universe": "6229a8bb41757c43",
-    "screens": "2322806311eb5ff8"
+    "universe": "09c063b555b3168e",
+    "screens": "8162f953c3157d26"
    },
    {
     "year": 2027,
@@ -565,8 +570,8 @@
     "poll": "9a32849fdc5abf15",
     "heis": "27d6047bf6eeea89",
     "history": "b618a9e2fc55a9ed",
-    "universe": "d9bdc1ad257faac7",
-    "screens": "758bb2fd2b4b5cea"
+    "universe": "d11f70f145c8a2a9",
+    "screens": "bb6a82dcbf422754"
    }
   ],
   "Colorado#777": [
@@ -579,8 +584,8 @@
     "poll": "03c9b1fa9e1eb141",
     "heis": "53499d06f25b1609",
     "history": "bcea0c5f9641b59d",
-    "universe": "2ca29213e6b5fd91",
-    "screens": "a3e3ce2d888c6c7e"
+    "universe": "adaab175e013824e",
+    "screens": "055a331c26c32f21"
    },
    {
     "year": 2027,
@@ -591,8 +596,8 @@
     "poll": "b01f66b07bfeb031",
     "heis": "2334c55c4cc25f8e",
     "history": "a7a9db581ff5b226",
-    "universe": "f9c69da93a6cce97",
-    "screens": "dc10ae6898185d33"
+    "universe": "a38939ad08c13211",
+    "screens": "b80e569fea586565"
    }
   ],
   "schedules#60": [

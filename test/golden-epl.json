@@ -1,5 +1,5 @@
 {
- "fp": "ac9f9ea7ad3f839a",
+ "fp": "c057027708e1eef0",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -845,6 +845,11 @@
    "fp": "ac9f9ea7ad3f839a",
    "from": "0e7a3dd95ba02182",
    "note": "Round 151, 13 December, second half: the missed tackle moves OUT of the drive text (which is a parsed\nfield: 72_highlights.js:169 builds the touchdown clip from it with anchored regexes, so appending to it\nleft the clip with no scorer and a random length, which is the ten yards on Tanner Leone this morning)\nand rides in its own `miss` field on the script row, drawn by the play feed. Proved display only on the\nsame build: suppressed and on both give cfb fast 71d3d6ace20246ad, so the engine gate is gone.\nFlags replace country codes wherever a country has one: measured on the real rosters, soccer 4,608 of\n4,680 men, baseball 780 of 780, hockey 768 of 768, basketball 450 of 450, with only Northern Ireland\nkeeping its three letters because no flag emoji exists for it; verified in a browser at 390px by looking\nat the pixels, England's St George's Cross, Scotland's Saltire, the Welsh dragon, Portugal's own."
+  },
+  {
+   "fp": "c057027708e1eef0",
+   "from": "ac9f9ea7ad3f839a",
+   "note": "Round 152. screens: the live stats panel now carries the team table and the men in one panel, open while a match is on, and sits in the match's own column (Ian, Tier 1 item 3: at a break you should see team stats and player stats, and be able to reach the tactics page and come back). universe: the engine stamp alone, engV 51 to 52, measured with tools/measure/_unidiff.js, which shows uStart differing in that one key and nothing else. games, post, champion, rec, poll and history all match."
   }
  ],
  "result": {
@@ -858,7 +863,7 @@
     "poll": "4e3c4ea2d85d9c52",
     "heis": "1fcefcf270480801",
     "history": "452d60c167fd8df2",
-    "universe": "599c55c56bb95369",
+    "universe": "fdb38c83cbcf6315",
     "screens": "cb31e76412c164aa"
    },
    {
@@ -870,7 +875,7 @@
     "poll": "0ccabd7b10a58025",
     "heis": "6d1b62dc8e383ec3",
     "history": "76565e6d30e48c79",
-    "universe": "2e6f9b3522ce02c7",
+    "universe": "34e0416171191c0e",
     "screens": "f3ac85f2aad6214a"
    }
   ],
@@ -884,7 +889,7 @@
     "poll": "b3fa46be91456a2e",
     "heis": "2a3fef42c61f17a3",
     "history": "fc91d6fe31d50b0f",
-    "universe": "7f1c964e3792d40c",
+    "universe": "53e8a310236432dd",
     "screens": "191586cfcb23c710"
    },
    {
@@ -896,7 +901,7 @@
     "poll": "b50dfd703af3e65a",
     "heis": "675d3d7ece922b5c",
     "history": "741f64fecbc91d30",
-    "universe": "29c476f45de521cf",
+    "universe": "5a88e062938b8ca9",
     "screens": "2bb61ecbd53242ee"
    }
   ],
