@@ -1,5 +1,44 @@
 # RESUME
 
+## OVERNIGHT PLAN, 13-14 December 2026. Clock, defaults, drop order.
+
+**Headline: Team and tactics becomes the key lever, in all seven.** Ian, 0.2: "This team and
+tactics should be improved across all games and not just soccer it is a key lever in controlling
+the game", "There should also be many more tactics that you can set that impact gameplay (as
+football manager does)", "in football manager you can drag players to the appropriate position
+and click players on and off to make substitutes", "When you click on a player it should go to
+their player page". The aim in CLAUDE.md is to beat Football Manager, and this is the item where
+Ian says so directly.
+
+| Time | Phase | Drop first? |
+|---|---|---|
+| 22:30-23:30 | The standing order: a default plan carried into every game, all seven (in flight) | no |
+| 23:30-02:30 | **Tactics that bite**: three or four dials a sport, wired to each engine as TRADES, gated on 51, held equal at even strength by test/plans.js | no, the headline |
+| 02:30-04:30 | Drag a man to a position, tap men on and off for substitutes, all seven | drop drag, keep the toggle |
+| 04:30-05:30 | Hockey's Lines and Ice time folded into Team and tactics (Ian asked); the panel-and-box sack and pick agreement | drop the fold-in |
+| 05:30-06:30 | Seven full goldens, four at a time | no |
+| 06:30-07:45 | ONE fast tier, nothing beside it | no |
+| 07:45-08:15 | Notes, branch pushed, release-ready for Ian | no |
+
+**Drop order when a phase overruns: (1) right-click runs into areas with their dotted lines,
+not attempted tonight and said so, (2) the hockey fold-in, (3) drag, keeping the tap-to-toggle.
+Keep the standing order and the dials: those are the lever.**
+
+**THERE IS NO FREEZE.** A heartbeat may name a 06:15 fallback. Ian struck it on 13 December
+("Why did you put in a 6:15 freeze wtf?") and it must not come back. Only the irreversible,
+outward-facing steps wait, and they wait for Ian, not a clock: merging, pushing to main,
+publishing, the tester message.
+
+**The gate goes at the END, once.** Ian, 13 December 21:30: "we wasted 70 minutes, let's try to
+avoid these wasteful tests in the future". Tonight's tier found no new failure in the middle of
+a round that is still being built. So: targeted tests and fast goldens per build, the seven full
+goldens once, and ONE tier at 06:30 before he merges. Not one per piece.
+
+**Defaults, no need to ask Ian:** build on `round151`; a dial that only changes how a game looks
+ships ungated where measurement shows it, and anything that moves a result is gated on 51; commit
+per build; a dial is a TRADE and never a buff, as AGGR already is.
+
+
 ## OVERNIGHT PLAN, 12-13 December 2026. Clock, defaults, drop order.
 
 **Headline: the offseason becomes a night, not a form.** The testers' sentence is

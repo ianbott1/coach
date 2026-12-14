@@ -121,7 +121,14 @@ function sideWord(){ return typeof LEAGUE!=="undefined"&&LEAGUE.text&&LEAGUE.tex
 function clubWord(){ return typeof LEAGUE!=="undefined"&&LEAGUE.text&&LEAGUE.text.unit==="club"?"club":"team" }
 function hlAllLabel(){ return (typeof HL_SPORT!=="undefined"&&HL_SPORT.allLabel)||"Every chance" }
 function hlFullLabel(){ return (typeof HL_SPORT!=="undefined"&&HL_SPORT.fullLabel)||"Full match" }
-function planFor(step,half){ const P=S.plans||{}; return (half&&P[step+"#1"]!==undefined?P[step+"#1"]:P[step])||"balanced" }
+/* round 151 (Ian, 0.2: "Team and tactics should be available outside of the game so you can set your default
+   team and tactics going into each game"). Before this a plan was yours for ONE game and the next kickoff went
+   back to the assistant, so a coach who always plays it safe had to say so every week. S.planDef is the standing
+   order, and it lives in S, never in the universe: a season already recorded keeps the plan it was played on,
+   because the engine still reads S.plans and nothing else, so a rewatch of an old game is unchanged when the
+   default changes later. S.plans is cleared each summer (the summer commit below); the standing order is not. */
+function planDef(){ const d=S.planDef; return d&&typeof PLANS!=="undefined"&&PLANS[d]?d:null }
+function planFor(step,half){ const P=S.plans||{}; const v=(half&&P[step+"#1"]!==undefined?P[step+"#1"]:P[step]); return v||planDef()||"balanced" }
 
 function liveSeed(step){
   return ((S.seasonSeed^0x9E37)+step*7919)>>>0;
@@ -4244,7 +4251,7 @@ function simAhead(){
   const from=SEA.step, snap=digestSnap();
   S.plans=S.plans||{};
   while(SEA.step<sk.to&&SEA.phase==="week"){
-    { const ap=ENGINE_V>=12?"auto":"balanced"; S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap }   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
+    { const ap=planDef()||(ENGINE_V>=12?"auto":"balanced"); S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap }   /* round 151: your standing order, if you set one */   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
     SEA.advance(); clinchAfter(); S.steps++;
   }
   paneToResult(); flash={type:"digest",from:from,to:SEA.step,snap:snap};
@@ -4325,7 +4332,7 @@ function simRun(to){
        missing. tdLastOpen() already knew which step that is; guard on LEAGUE.trade, which both colleges lack. */
     if(SEA.step>from&&LEAGUE.trade&&simStops().deadline!==false&&typeof tdLastOpen==="function"&&SEA.step===tdLastOpen()){why="deadline";break}
     const h0=hurtCount(my), st0=streakOf(my), so0=starsOutForSeason(my); if(SEA.step===from)newDecision(my);   // what's on screen now isn't news
-    { const ap=ENGINE_V>=12?"auto":"balanced"; S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap }   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
+    { const ap=planDef()||(ENGINE_V>=12?"auto":"balanced"); S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap }   /* round 151: your standing order, if you set one */   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
     SEA.userTeam=my; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;
     SEA.advance(); clinchAfter(); S.steps++;
     if(SEA.phase!=="week")break;
