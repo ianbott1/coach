@@ -25,6 +25,26 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
     reading the screen once on each build is enough.
   - The known risk, which Ian accepted: a fault found later sits behind more changes than it would have.
   - Ask before raising the parallel cap; he may be using the Mac.
+- **Gate narrowly, and never twice** (Ian, 14 December 2026, after round 151 ran a two-hour tier at 05:18, fixed
+  what it found, changed the engine again at 07:30 and faced a second one: "It's very frustrating that we take so
+  long", "we run these tier tests and that shortly after we have to run them again", "it just feels like a waste",
+  "the testers notice any major bugs anyway", "Yes whatever stops redundant stuff... Just stop wasting time"). The
+  measured shape of the problem: 171 tests, 24,654 test-seconds, 6.8 hours of work compressed into 103 minutes, and
+  the binding constraint is the BROWSER cap, not the worker cap (10,428 of those seconds are browser tests, so two
+  at a time is 87 minutes on its own, essentially the whole tier). So:
+  - **Browsers 4, not 2** (Ian, same message). `WORKERS=4 BROWSERS=4`, which roughly halves a tier.
+  - **The full tier only when the ENGINE changed**, and then once, at the end, after the engine is frozen. For
+    display, wording and navigation work, the targeted tests plus reading the screen are the gate; the testers
+    catch what those miss, and anything they report gets revisited then. That is Ian's call and his risk, taken
+    knowingly.
+  - **Freeze, then record, then gate.** Round 151 recorded goldens three times because it recorded while more
+    engine work was still possible. Never record a golden while the build list is open, and ask whether anything
+    else is going in before starting a run measured in hours.
+  - A gate that finds a real engine fault has earned its second run; a gate re-run because the build moved
+    underneath it has not.
+  - Run long jobs at full width: round 151 queued basketball pro's full golden to run ALONE after the other four
+    and made a 55-minute phase into two hours. Five node goldens sit inside the eight-process cap.
+
 - **Be ambitious, not incremental** (Ian, 10 December 2026, after the third time: "Once again you seem to be
   tinkering at the edges and running tests rather than taking on any ambitious builds. Is this really the best
   you can do?", then "I want a timestamp of all the ambitious things you will be building over the night. Every

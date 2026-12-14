@@ -1,5 +1,5 @@
 {
- "fp": "f6e06ca838bcea15",
+ "fp": "8bc7213d0fd915f7",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -535,59 +535,64 @@
    "fp": "f6e06ca838bcea15",
    "from": "833e06834ef5a21f",
    "note": "Round 151, engine 51: the tactical axes. A computer manager now picks a shape for its club (football: attack, the ball, pressure; basketball: pace, shot selection, defence; baseball: the plate and the bases), which moves the play mix and the stat lines of every simmed game at 51. Each sport's axes were measured for effect and calibrated to be a choice and not a buff, at even strength, by test/tac-fair.js. Engine 50 is untouched, proved field by field against the published build: only screens differs, every result field identical."
+  },
+  {
+   "fp": "8bc7213d0fd915f7",
+   "from": "f6e06ca838bcea15",
+   "note": "Round 151, engine 51: a computer club's tactical axes come from the squad it starts the season with, picked once when the season is built and held off the save as styleTable's _styles is, so a reload rebuilds the same table and a fit-based pick is safe to replay. Reading the roster at call time was the break the round's gate caught, where a trade changed the axis a game played before it replayed under. Two defects of my own were found and fixed on top of that: the even draw used a signed shift, so a large hash went negative and fifteen of baseball's thirty clubs held an undefined axis that the reader took for the middle, and the three axes drew from three bits of one hash, which left baseball's run axis on the middle for 24 of 30 clubs where an even draw gives 15. Each axis now has its own hash. Measured: test/tac-cpu.js MATCH in all five pages with axes (no club holds an axis the table does not know, a reload moves none of it, and the fit decides rather than the draw: football pro leaves 5 of 32 clubs on the middle for targeting), tac-trade MATCH, tac-replay MATCH, trades MATCH in all five, bs-manager MATCH over three seed pairs, fb-miss pro MATCH."
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "4a996774a0a4c8c4",
-    "post": "1b6ac8b2f0fea9a2",
-    "champion": "Detroit",
-    "rec": "3bf54f16738f3991",
-    "poll": "d958e9f3b3bff10d",
-    "heis": "4a38d399ed251a34",
-    "history": "1a8ce2aea87896d7",
-    "universe": "71ec8da5e0e93355",
-    "screens": "a67c8486e54a7fc3"
+    "games": "19b8689d2d0b805c",
+    "post": "d22cd04e5ce7f7fb",
+    "champion": "Cincinnati",
+    "rec": "b8fb56d3ff6da49b",
+    "poll": "f4a67c925cce1b9e",
+    "heis": "04d1dc96d369f7a0",
+    "history": "7023f268c6910662",
+    "universe": "6229a8bb41757c43",
+    "screens": "2322806311eb5ff8"
    },
    {
     "year": 2027,
-    "games": "5999114ffce255a4",
-    "post": "5de383bd4390a1c9",
-    "champion": "Pittsburgh",
-    "rec": "3afd39e8e4127e71",
-    "poll": "7b42b9cd22ce63dc",
-    "heis": "c62c23a042ddc95a",
-    "history": "8328b1628fde55f5",
-    "universe": "048c98675008c5b2",
-    "screens": "27ddb77cacdeb9cd"
+    "games": "5fb67395937a8205",
+    "post": "71a935a7493c857b",
+    "champion": "St. Louis",
+    "rec": "7a78052cf323fb19",
+    "poll": "9a32849fdc5abf15",
+    "heis": "27d6047bf6eeea89",
+    "history": "b618a9e2fc55a9ed",
+    "universe": "d9bdc1ad257faac7",
+    "screens": "758bb2fd2b4b5cea"
    }
   ],
   "Colorado#777": [
    {
     "year": 2026,
-    "games": "61b5e8e9a4141934",
-    "post": "5173de7d61603c4a",
-    "champion": "Boston",
-    "rec": "d459040363c48f7f",
-    "poll": "941a4e697fbe0c15",
-    "heis": "7c76f160a6e20ef3",
-    "history": "8d62184b11e04018",
-    "universe": "f347cd0f989533f5",
-    "screens": "5d7b5850e96029b5"
+    "games": "4a252c0d2896a58f",
+    "post": "ff003a721c392782",
+    "champion": "Toronto",
+    "rec": "190b62b875ae9548",
+    "poll": "03c9b1fa9e1eb141",
+    "heis": "53499d06f25b1609",
+    "history": "bcea0c5f9641b59d",
+    "universe": "2ca29213e6b5fd91",
+    "screens": "a3e3ce2d888c6c7e"
    },
    {
     "year": 2027,
-    "games": "6179502778b65f0e",
-    "post": "0346a963573dc5b9",
-    "champion": "Sacramento",
-    "rec": "36380776b7cfb1c9",
-    "poll": "81ba493a22f61f2a",
-    "heis": "9e1ac91d70a1d167",
-    "history": "155f20fb2b02757b",
-    "universe": "dcb476f0feb19a32",
-    "screens": "1f968427a71c5f82"
+    "games": "648777e8a3048920",
+    "post": "b42810bf7f66894a",
+    "champion": "Arizona",
+    "rec": "07cdc3bc22f37e21",
+    "poll": "b01f66b07bfeb031",
+    "heis": "2334c55c4cc25f8e",
+    "history": "a7a9db581ff5b226",
+    "universe": "f9c69da93a6cce97",
+    "screens": "dc10ae6898185d33"
    }
   ],
   "schedules#60": [
