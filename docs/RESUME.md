@@ -203,9 +203,20 @@ published root build.
   patcher writes only into the team table's own container, where it used to set the whole panel's innerHTML and wipe
   the men beside it (basketball's court patches a box as it plays, which is why it showed there alone).
 
-**NEXT, the access half**, which is the rest of his sentence: "it should be easy to access that page or leave the
-game and come back". There is already a `leavebar` at 99_app.js:4609 that mentions `sportTacticsView`, so check what
-it does today before building anything.
+**DONE, the access half.** At a break you can now reach the team and tactics page or leave the game, in all five,
+and come back to the same break. test/live-access.js is in the fast tier and fails 10 of 10 on the published build.
+- Two faults, both measured: the Team and tactics button asked for `sportTacticsView` AND `live.eng.XI`, which is
+  soccer and nothing else, though every sport has had a tactics page since round 151 and the roster screen's own
+  button allows `sportTacticsView || teamPageView`. And the whole bar was hidden while `live.ask` was set, which is
+  exactly what a break is, so a break offered neither the tactics page nor a way out. 9 of 10 cases on the
+  published build were missing a control, the break missing both in all five.
+- A third fault was mine, caught by the test and not by reading: the `onPress` pass sits inside the no-call branch
+  (`}else{`), so once the bar was allowed at a break its buttons were drawn and never wired. 10 of 10 presses moved
+  nothing. They are bound where the bar is built now, in both branches.
+- What the test asserts, at a REAL in-game break and not the pre-match plan: the button is there, pressing tactics
+  opens the tactics page, pressing leave parks the game, and coming back restores the same call with the same score
+  and the same drives. Football 0-14 after 5 drives, basketball 39-38 after 2, hockey 1-1 after 4, baseball 2-3
+  after 3, soccer 0-1 after 5.
 
 **Then, once the round is frozen:** the seven fast goldens (this changed markup inside the app, so the `screens`
 hash may move; CSS would not have), the five fulls, and ONE fast tier at `WORKERS=4 BROWSERS=4`. Not before the

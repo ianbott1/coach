@@ -4606,7 +4606,26 @@ function render0(){
     try{
     el("app").innerHTML=live.ask?liveCallView().replace('<div class="callbox">',(typeof liveWPHTML==="function"?liveWPHTML(true):"")+guideForCall(live.ask.dp)+(typeof filmMemoryHTML==="function"?filmMemoryHTML(live.ask.dp):"")+'<div class="callbox">'):autoNoteIn(liveView()).replace('<div class="actionbar">',livePlanBarHTML()+'<div class="actionbar">');
       el("app").innerHTML+=liveStatsHTML();
-      if(!live.ask&&!live.h2h){ const A=el("app"), bar=`<div class="leavebar" style="display:flex;justify-content:flex-end;margin:4px 0">${typeof sportTacticsView==="function"&&live.eng&&live.eng.XI?`<button class="spbtn" id="wtactics" style="margin-right:6px">Team and tactics</button>`:""}<button class="spbtn" id="wleave" title="The game waits, paused, until you come back">Leave the game for now</button></div>`; if(A.insertAdjacentHTML)A.insertAdjacentHTML("afterbegin",bar); else A.innerHTML=bar+A.innerHTML }
+      /* round 152 (Ian, Tier 1 item 3): "These are also natural points to change team and tactics so it should be
+         easy to access that page or leave the game and come back." Two things were wrong, both measured. The
+         Team and tactics button asked for `sportTacticsView` AND `live.eng.XI`, which is SOCCER and nothing else,
+         though every sport has had a tactics page since round 151 and the roster screen's own button allows
+         `sportTacticsView || teamPageView`: the live bar kept soccer's old condition. And the whole bar was hidden
+         while `live.ask` was set, which is exactly what a break is, so at a break there was no way to the tactics
+         page and no way to leave either. Measured on the published build: 9 of 10 cases missing a control, the
+         break missing both in all five games. CALL_HOT_SEL has listed #wleave and #wtactics since they were
+         written, so a press on them at a call was always meant to count. */
+      if(!live.h2h){   /* round 152: at a break too (see below) */ const A=el("app"), bar=`<div class="leavebar" style="display:flex;justify-content:flex-end;margin:4px 0">${(typeof sportTacticsView==="function"||typeof teamPageView==="function")?`<button class="spbtn" id="wtactics" style="margin-right:6px">Team and tactics</button>`:""}<button class="spbtn" id="wleave" title="The game waits, paused, until you come back">Leave the game for now</button></div>`; if(A.insertAdjacentHTML)A.insertAdjacentHTML("afterbegin",bar); else A.innerHTML=bar+A.innerHTML }
+      /* round 152: bind them HERE, not only in the no-call branch below. The onPress pass at the foot of this
+         function sits inside `else` (line 4636's `}else{`), so once the bar was allowed at a break its buttons
+         were drawn and never wired: measured, 10 of 10 presses at a break moved nothing. Same press-then-click
+         shape as onPress, so a redraw between a tap's press and its release cannot swallow it. */
+      if(!live.h2h){ const PA={};
+        [["wleave",()=>leaveLive()],["wtactics",()=>{ leaveLive(); tacticsOpen=true; render() }]].forEach(([id,fn])=>{
+          const b=el(id); if(!b)return;
+          const go=()=>{ PLAN_ARM=null; fn() };
+          b.onpointerdown=e=>{ if(e.button>0)return; PA[id]=Date.now(); go() };
+          b.onclick=()=>{ if(Date.now()-(PA[id]||0)>600)go() } }) }
     }finally{ if(sv){ live.drives=sv[0]; live.eng.h=sv[1]; live.eng.a=sv[2] } }
     { const d=document.querySelector("details.livestats"); if(d)d.ontoggle=()=>{ liveStatsOpen=d.open } }
     bindGuide();

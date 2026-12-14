@@ -25,6 +25,9 @@ add('tac-cpu',['tac-cpu.js'],{fast:true,timeout:1800000});
 /* round 152: at a break you must see the men's lines as well as the team table, whatever you are watching. The
    published build shows one or the other and never both, in all five games and all four modes. */
 add('live-both',['live-both.js','dist'],{fast:true,browser:true,timeout:2700000});
+/* round 152: at a break you must also be able to reach the tactics page or leave, and come back to the same break.
+   The published build carries neither button at a break: 10 of 10 fail there. */
+add('live-access',['live-access.js','dist'],{fast:true,browser:true,timeout:2700000});
 // in every game
 for(const [lg,f] of Object.entries(G)){
   add(`golden ${lg}`,['golden.js',D(f)],{timeout:1500000});   /* round 115: mlb at 1151-1196 s of 1200 */   /* round 79: mlb passed 600s beside the browser tests */
