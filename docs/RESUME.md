@@ -832,7 +832,7 @@ git checkout main && git merge --ff-only round149 && git push origin main
 - Goldens: seven fast and seven full (cfb's full was missed first time and is now recorded), all MATCH the final
   build, so nothing went stale behind the last fixes.
 
-**Running:** test/call-pixel.js, then hl-hurt.js, then game-page.js, each ALONE. Logs in the scratchpad as re4-*.log, done marker re4.done. Started 15:34. Do not start a second copy.
+**Running:** Nothing.
 
 **Next action: WAITS ON IAN.** The push is his. He asked separately whether the URL must
   carry his name (`ianbott1.github.io/coach`): it need not. Recommended a custom domain
