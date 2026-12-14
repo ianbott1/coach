@@ -192,11 +192,40 @@ Nothing. Round 151 is released: merged to main as a fast-forward (fbfccb3b), pus
 live and byte-identical at ianbott1.github.io/coach. Work continues on branch `round152`.
 
 ## Next action: round 152, the headline build
-**Breaks are decision points** (Tier 1 item 3, Ian's own words: "At breaks in the game, like end of quarter, half
-time, between periods, you should be able to make decisions"). It is the right next build because it turns the
-tactics system round 151 just shipped into something used DURING a match rather than only before one: at the break
-you see what the half actually did to your men, you change an axis or your shape, and you watch it take effect.
-Gate it on engine 52.
+**Breaks are decision points** (Tier 1 item 3). Ian's words, read in full and not from the truncated line I first
+quoted: "At breaks in the game (like end of quarter, half time) you should always be able to see not only team stats
+but also player stats. These are also natural points to change team and tactics so it should be easy to access that
+page or leave the game and come back". So the ask is mostly ACCESS, and it is narrower than a new in-match decision
+system: at a break, the player stats as well as the team ones; from the break, the team and tactics page a tap away;
+and leaving a match and coming back to it. The engine part is only what follows from changing an axis mid-match:
+the rest of the match plays on it and a reload reproduces it. Gate it on engine 52.
+
+Measured before starting (tools/measure/rewatch-tac.js, against the RELEASED root build): changing your tactics does
+NOT change a game you already played when you watch it again. Football, basketball and baseball all come back with
+the same drives and the same events. replayGame refuses a replay whose score differs, and the rest holds too.
+
+### What the orientation established, so the build starts from fact
+- **Why player stats are missing at a break, measured by reading the two paths.** `boxHTML` draws the team table
+  (`sportBox`) AND the players' lines (`boxLines` -> `sportBoxPlayers`). `liveStatsHTML` ("Game stats so far")
+  draws the team table ONLY. The reason is real and not an oversight: `boxLines` reads each man's packed game log,
+  which is written at the whistle, so mid-match there is nothing for it to read. Basketball alone solves it, with
+  `HL_SPORT.liveLines` (src/basketball/72_highlights.js:415), which builds the lines from the stretches shown.
+- **So the build is a live line builder per sport**, on basketball's model: walk the drives played so far and tally
+  each man, for football, hockey, baseball and soccer. That is the substance of Ian's item 3 and it is per-sport
+  work, not a core tweak.
+- **The access half is separate and small**: a way to the team and tactics page from the live screen, and back to
+  the match, plus leaving a match and returning to it. `tacticsOpen` already outranks `view` in the render chain.
+- **The replay contract, read in full.** `S.calls[ckey]` is an ordered per-game array of the coach's answers,
+  replayed through `SEA.decideHook`, but line 821 says that hook runs only for old saves with no stored result: a
+  watched game reloads from `S.played` through `forcedList`, and a computer game is re-played by `replayGame` from
+  its own dice, which REFUSES a replay whose score differs. `SEA.half` is soccer's cup week, not a match half, so
+  `planKey(step,half)` is two games in one step and NOT an existing mid-match decision point. There is none today.
+- **If a break is ever allowed to change an axis mid-match**, the change must be match-scoped and recorded against
+  the break it was made at, never written to `S.tac` through `noteChoice`, which is per step and replays BEFORE the
+  step's game, so it cannot hold "first half A, second half B". Check each sport's reader first: football sets
+  FBTAC per drive, so it would follow a mid-match change, while basketball's modifiers look computed once at tip-off.
+
+
 
 Everything else in Tier 1 (attribute movement, flags, all-star games and real awards, weather, players clickable
 everywhere, a card and offside indicator, why a game is game of the week, local character) is smaller and folds in
