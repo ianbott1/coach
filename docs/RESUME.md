@@ -229,6 +229,30 @@ team table and then the men, and the men's block drops the team totals it was re
 - test/live-both.js now counts MEN WITH A LINE, not just the block: 3 to 8 a side in football, basketball, hockey
   and baseball, 2 in soccer, in all four modes. 20 of 20 here, 18 of 20 fail on the published build.
 
+**DONE, coming back actually resumes the match.** Leaving pauses it, which is what the button promises ("The
+game waits, paused, until you come back"), but `backToLive` only restored the pages: `live.paused` stayed true, the
+timer stayed cleared and the playback clock stayed frozen. Measured at a break in football: paused with no timer
+after coming back, still so 1.5 seconds later, and answering the call moved one drive and stopped again. It now
+resumes exactly as the Pause button does, and only when the pause was the leaving and not the player's own; coming
+back to a call lands ON the call and lets the answer start the clock, because ticking there played a drive with the
+call still on screen.
+
+**MEASURED, the engine question, and it does not need engine 52 yet** (tools/measure/tac-midmatch.js, A/B on the
+same seed, flipping one axis through the page's own button at the first in-game break):
+- football `lean=run` after 5 drives: the whole match is IDENTICAL (20-34 both runs). It does not follow.
+- basketball `pace=slow` after 2: identical (139-130). hockey `sys=forecheck` after 4: identical (1-4).
+- baseball `plate=work` after 3: the match MOVES, 2-8 to 2-7. It follows.
+- soccer: its tactics page is `sportTacticsView`, a different surface, and carries no `[data-tacax]` buttons at all.
+- Play before the flip is identical in all five, so opening the page mid-match disturbs nothing already played.
+- **No reload drift** (tools/measure/tac-mid-reload.js): after baseball's mid-match flip, `rebuild()` reproduces all
+  15 games of the step, yours included at 2-7, 0 moved. So the recorded-choice path holds and there is no shipped
+  fault here.
+
+**NEXT:** three sports where a change at a break does nothing (football, basketball, hockey) and soccer where the
+page offers no axes at all. Either wire the change into the rest of the match on engine 52, which baseball already
+shows replays safely, or say on the page that it applies from the next game. Wiring it is the ambitious answer and
+the one that makes a break a real decision point.
+
 **Then, once the round is frozen:** the seven fast goldens (this changed markup inside the app, so the `screens`
 hash may move; CSS would not have), the five fulls, and ONE fast tier at `WORKERS=4 BROWSERS=4`. Not before the
 build list is closed: that is the rule Ian set on 14 December and it is in CLAUDE.md.

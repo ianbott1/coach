@@ -1350,9 +1350,20 @@ let liveAway=false, tacticsOpen=false;
 if(typeof document!=="undefined"&&document.addEventListener)document.addEventListener("click",e=>{ const x=e.target&&e.target.closest?e.target.closest("[data-lsp]"):null; if(!x||!live||live.done)return;
   const [tm,sn]=x.dataset.lsp.split("|"), R=(SEA.roster&&SEA.roster[tm])||[], p=x.dataset.lsn?R.find(q=>q&&q.n===x.dataset.lsn):R.find(q=>q&&String(q.n).split(" ").slice(-1)[0]===sn); if(!p)return;   /* round 136: by his full name where the panel gives it (hockey 44: a goalie's surname opened a skater's page) */
   leaveLive(); try{ window.scrollTo(0,0) }catch(e2){} playerSel={team:tm,name:p.n}; render(); try{ window.scrollTo(0,0) }catch(e2){} atTopNext(); });   // round 121: the team page (sportTacticsView); round 137: at the top before the draw as well as after
-function leaveLive(){ if(!live||live.done)return; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at;
+function leaveLive(){ if(!live||live.done)return; live.leavePause=!live.paused; live.paused=true; if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at;
   liveAway=true; if(view!=="team"&&view!=="stand"&&view!=="scores")view="team"; render(); try{ window.scrollTo(0,0) }catch(e){} }
-function backToLive(){ if(!live||live.done){ liveAway=false; render(); return } liveAway=false; tacticsOpen=false; gameSel=null; playerSel=null; render(); try{ window.scrollTo(0,0) }catch(e){} }
+/* round 152 (Ian, item 3: "leave the game and come back"). Leaving pauses the match, which is what the button
+   promises ("The game waits, paused, until you come back"), but coming back only put the pages back: live.paused
+   stayed true, the timer stayed cleared and the playback clock stayed frozen, so the match sat there. Measured at
+   a break in football: paused true and no timer after backToLive, still so 1.5s later, and answering the call
+   moved one drive and stopped again. Coming back now resumes exactly as the Pause button does, and only when the
+   pause was the leaving and not the player's own. */
+function backToLive(){ if(!live||live.done){ liveAway=false; render(); return } liveAway=false; tacticsOpen=false; gameSel=null; playerSel=null;
+  if(live.leavePause){ live.leavePause=false; live.paused=false; S.watchStep=false; try{ if(typeof save==="function")save() }catch(e){}
+    /* a break IS a call, so coming back to one lands on the call and waits for the answer: unpause, but let
+       answerLive start the clock again. Ticking here played a drive with the call still on screen. */
+    if(!live.ask){ try{ window.scrollTo(0,0) }catch(e){} liveTick(); return } }
+  render(); try{ window.scrollTo(0,0) }catch(e){} }
 /* round 137: when a result arrives, the pane it lands in has to be the result's, not whatever page was open when you
    pressed Play. The game page, the player page and the team page all outrank `view` in the render chain, so a box
    score opened before an advance stayed up with the new result beside it in the side panel. Grokbot reported it in
