@@ -15,9 +15,34 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
   if(!kind||!R.length)return back+`<p class="fnote">No team page for this game.</p>`;
   const hurt={}; try{ SEA.talent.active(my).forEach(e=>hurt[e.idx]=e) }catch(e){}
   const ink=teamColor(my), sn=n=>esc(String(n||"").split(" ").slice(-1)[0]), AT=TP_AT[kind], playing=typeof live!=="undefined"&&live&&!live.done;
-  const man=(i,x,y)=>{ const p=R[i]; if(!p)return ""; const h=hurt[i];
-    return `<button class="tacman${tpPick===i?" sel":""}${h?" tpout":""}" data-tpon="${i}" style="left:${x}%;top:${y}%">${typeof faceSVG==="function"?faceSVG(p.n,ink,40,p.age):""}<span class="tpcmp" data-tpcmp="${i}" title="Compare with the man behind him">&rsaquo;</span><span class="tacnm">${sn(p.n)}</span><span class="tacsub">${esc(POS[i].p.replace(/2$/,""))} &middot; ${p.r}${h?` &middot; OUT`:""}</span></button>` };
-  const on=[], off=[]; POS.forEach((P,i)=>{ const a=AT[P.p]; if(a)on.push(man(i,a[0],a[1])); else off.push(i) });
+  /* lab: round 151. A man is drawn at his ROSTER place now, not at a POS index, because the eleven holds the
+     second receiver and the third backer (places 13, 27 and the like), and POS[13] does not exist: the page threw
+     "Cannot read properties of undefined (reading 'p')" on both football games and drew nothing at all. The
+     sport's own label for the job is passed in, and POS is only the fallback. */
+  const man=(i,x,y,lab)=>{ const p=R[i]; if(!p)return ""; const h=hurt[i], L0=lab||((POS[i%POS.length]||{}).p)||"";
+    return `<button class="tacman${tpPick===i?" sel":""}${h?" tpout":""}" data-tpon="${i}" style="left:${x}%;top:${y}%">${typeof faceSVG==="function"?faceSVG(p.n,ink,40,p.age):""}<span class="tpcmp" data-tpcmp="${i}" title="Compare with the man behind him">&rsaquo;</span><span class="tacnm">${sn(p.n)}</span><span class="tacsub">${esc(String(L0).replace(/2$/,""))} &middot; ${p.r}${h?` &middot; OUT`:""}</span></button>` };
+    /* a man the sport names who has no roster place: he carries no rating, and the page says so by not offering him */
+    const specMan=(m,x,y)=>{ const nm=(m.spec&&m.spec.n)||""; if(!nm)return "";
+      return `<button class="tacman tpspec" style="left:${x}%;top:${y}%" disabled>${typeof faceSVG==="function"?faceSVG(nm,ink,40,24):""}<span class="tacnm">${sn(nm)}<i>${esc(m.lab||"")}</i></span></button>` };
+    /* round 151 (Ian, 0.1: "I only count 10 total players starting but shouldn't it be 11 starters on offense and
+       11 on defense?"). He counted them HERE, and he was right: this drew one man per POS entry, which is ten for
+       football however many the side really fields. It now draws the sport's own starting eleven (sportXISlots,
+       the same contract the roster screen's header counts), and men who share a spot are spread across it so two
+       receivers or four linemen do not sit on one dot. The POS loop stays as the fallback for a sport with no
+       starters contract. */
+    const on=[], off=[];
+    let XI=null; try{ XI=typeof sportXISlots==="function"?sportXISlots(my):null }catch(e){ XI=null }
+    if(XI&&XI.men&&XI.men.length){
+      const at={}, spread=11;
+      XI.men.forEach(m=>{ const lab=m.lab||((POS[m.u]||{}).p)||"", a=AT[lab]||AT[(POS[m.u]||{}).p]; if(!a)return;
+        const key=a[0]+","+a[1]; (at[key]=at[key]||{a:a,men:[]}).men.push(m) });
+      Object.keys(at).forEach(k=>{ const g=at[k], n=g.men.length;
+        g.men.forEach((m,q)=>{ const dx=n>1?(q-(n-1)/2)*spread:0, x=Math.max(3,Math.min(97,g.a[0]+dx));
+          on.push(m.j==null?specMan(m,x,g.a[1]):man(m.j,x,g.a[1],m.lab)) }) });
+      const used=new Set(XI.men.map(m=>m.j).filter(j=>j!=null));
+      POS.forEach((P,q)=>{ if(!used.has(q)&&!AT[P.p])off.push(q) });
+    }
+    else POS.forEach((P,q)=>{ const a=AT[P.p]; if(a)on.push(man(q,a[0],a[1])); else off.push(q) });
   const offRow=off.length?`<div class="grouphead">${kind==="bs"?"Also in the lineup, the rotation and the closer":"Also starting"}</div><div class="setrow">${off.map(i=>{ const p=R[i]; return p?`<button class="setbtn" data-tpon="${i}" aria-pressed="${tpPick===i}">${typeof faceSVG==="function"?faceSVG(p.n,ink,24,p.age):""} ${esc(POS[i].p)} ${sn(p.n)} ${p.r}${hurt[i]?" OUT":""}</button>`:"" }).join("")}</div>`:"";
   let det=`<div class="fnote">Tap a man to see him against the man behind him.</div>`;
   if(tpPick!=null&&R[tpPick]){ const i=tpPick, s=R[i], b=typeof BK==="function"?R[BK(i)]:null, line=(p)=>p&&p.st2&&p.st2.g&&typeof statLine==="function"?`<div class="sline2">${esc(statLine(POS[i].p,p.st2))}</div>`:"";
