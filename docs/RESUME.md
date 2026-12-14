@@ -39,6 +39,23 @@ control for a sport whose engine does not yet read it.**
 **No freeze.** A heartbeat may name a 06:15 fallback; Ian struck it on 13 December and it must not come back. Only
 merging, pushing to main, publishing and the tester message wait, and they wait for Ian.
 
+### KNOWN DEFECT, open: fb-miss 121 of 123 after the axes
+
+`test/fb-miss.js pro` MATCHed at 129 of 129 on the build before the tactical axes (b28b0a8c^, built into
+the scratchpad and run there) and MISMATCHes at 121 of 123 after them. Same 20 games both times; the record
+itself holds 152 missed tackles instead of 160, which is the pressure axis changing the play mix as it is
+meant to. Two credits are lost, both in ONE game: pro seed 11 game 6, Amari Nygaard and DeAndre Carrasco of
+Detroit, each missing 1 in the record with their season line gaining 0.
+
+Checked and NOT the cause: `addStats` creates a key the season line lacks, so a missing `mt` column is not it;
+`ln()` builds a line for a man who has none, so he cannot be lineless; `teamLines44` returns the backup map's
+entries alongside the active list, so an X man does reach `addStats`; and a fallback reading the place against
+the roster's own stride (kept, harmless) did not change the count. So the hole is somewhere between the record's
+`pn[4]` and `SEA.roster[def][ri].st2.mt`, and the old play mix never reached it.
+
+It is two credits in 123 on a column no tester has seen (engine 51 is unreleased), so it does not stop the
+night, but it is a real fault found by measurement and it is not fixed.
+
 **The gate goes at the END, once.** Ian, 21:30: "we wasted 70 minutes, let's try to avoid these wasteful tests in
 the future."
 

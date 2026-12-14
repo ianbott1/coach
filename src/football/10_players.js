@@ -405,7 +405,12 @@ function teamLines44(rng,c){
      const opp=c.drives.filter(d=>d.home!==home&&d.start!=null), seenD=opp.filter(d=>Array.isArray(d.pn));
      if(seenD.length){ const real={};
        seenD.forEach(d=>d.pn.forEach(q=>{ const ri=q[4]; if(ri!=null&&ri>=0)real[ri]=(real[ri]||0)+1 }));
-       Object.keys(real).forEach(k=>{ const pl=c.R[+k], o=pl&&ln(pl); if(o)o.mt=(o.mt||0)+real[k] }); }
+       /* round 151: ln() builds a line for a man who has none, so the only way a recorded missed tackle was lost is
+          c.R[k] being empty: a place this club's roster does not hold. Measured after the tactical axes moved the
+          play mix: 121 of 123 credited, the two lost both in one game (pro seed 11 game 6, Detroit). The place is
+          read against the roster's own stride, the way the backup path above reads it. */
+       Object.keys(real).forEach(k=>{ const i=+k, pl=c.R[i]||c.R[i%POS.length]||null, o=pl&&ln(pl);
+         if(o)o.mt=(o.mt||0)+real[k] }); }
      const sh=opp.length?(opp.length-seenD.length)/opp.length:1;
      if(sh>0){
        const r4=new RNG(strHash("fb-mt2|"+((c.sea&&c.sea.year)||0)+"|"+((c.sea&&c.sea.step)||0)+"|"+c.tm+"|"+(c.side||"")));
