@@ -1,5 +1,5 @@
 {
- "fp": "f5bedbb913ba7789",
+ "fp": "2adc7f1e9358fe1d",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -415,21 +415,26 @@
    "fp": "f5bedbb913ba7789",
    "from": "1ec1cb73b16fe5bd",
    "note": "Round 151, engine 51: the tactical axes. A computer manager now picks a shape for its club (football: attack, the ball, pressure; basketball: pace, shot selection, defence; baseball: the plate and the bases), which moves the play mix and the stat lines of every simmed game at 51. Each sport's axes were measured for effect and calibrated to be a choice and not a buff, at even strength, by test/tac-fair.js. Engine 50 is untouched, proved field by field against the published build: only screens differs, every result field identical."
+  },
+  {
+   "fp": "2adc7f1e9358fe1d",
+   "from": "f5bedbb913ba7789",
+   "note": "Round 151, engine 51: a computer club's tactical shape is fixed for the season, from its name and the year alone, and is no longer read from the roster and the injury list as they stand when the pick is made. The round's gate caught why: a trade changes a club's men, the axis feeds tacEdge, and tacEdge feeds the edge that decides a simmed score, so a game played before a trade replayed afterwards under a different axis and test/trades.js failed on exactly that in baseball. Football and basketball read the roster the same way, so the break was latent in both. The same change closes fb-miss, where the test's recompute disagreed with the credit stored at the whistle whenever the roster had moved. Baseball's pick also uses the same even draw as the other two now, each option once and the middle twice, where its first table was 40 per cent green and green is 2.10x on the steal. Measured: trades MATCH in all five, tac-replay MATCH in all six, tools/measure/tac-trade.js MATCH (a real trade moves none of the 12 to 13 games played before it), bs-manager MATCH over three seed pairs with the platoon split at .014 / .013 / .017, and fb-miss pro MATCH."
   }
  ],
  "result": {
   "Kansas City#1": [
    {
     "year": 2026,
-    "games": "9f1d6f36292e8433",
-    "post": "d4c448cb34f164a3",
-    "champion": "San Francisco",
-    "rec": "36d730ab68ce28c6",
-    "poll": "6b1b2530ceeff256",
-    "heis": "45013dc27a9097f2",
-    "history": "1c682c2629a43016",
-    "universe": "aa5b57870c74717d",
-    "screens": "d5d0927f55c7274d"
+    "games": "0e7a8c752dc4ddc6",
+    "post": "41cc1b4f55c0de6b",
+    "champion": "Detroit",
+    "rec": "1a3ff8859f8368a8",
+    "poll": "ba9e3899b85863f9",
+    "heis": "0926da851691a28b",
+    "history": "10a61e5d78991336",
+    "universe": "95fb9c45e5a0840c",
+    "screens": "c57d1b90ff807219"
    }
   ]
  }

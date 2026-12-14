@@ -1,5 +1,5 @@
 {
- "fp": "a95de27006e2d60f",
+ "fp": "6e74f1ec05582684",
  "log": [
   {
    "fp": "7796a9d9893f209f",
@@ -395,21 +395,26 @@
    "fp": "a95de27006e2d60f",
    "from": "44affdcbbc4fdf11",
    "note": "Round 151, engine 51: the tactical axes. A computer manager now picks a shape for its club (football: attack, the ball, pressure; basketball: pace, shot selection, defence; baseball: the plate and the bases), which moves the play mix and the stat lines of every simmed game at 51. Each sport's axes were measured for effect and calibrated to be a choice and not a buff, at even strength, by test/tac-fair.js. Engine 50 is untouched, proved field by field against the published build: only screens differs, every result field identical."
+  },
+  {
+   "fp": "6e74f1ec05582684",
+   "from": "a95de27006e2d60f",
+   "note": "Round 151, engine 51: a computer club's tactical shape is fixed for the season, from its name and the year alone, and is no longer read from the roster and the injury list as they stand when the pick is made. The round's gate caught why: a trade changes a club's men, the axis feeds tacEdge, and tacEdge feeds the edge that decides a simmed score, so a game played before a trade replayed afterwards under a different axis and test/trades.js failed on exactly that in baseball. Football and basketball read the roster the same way, so the break was latent in both. The same change closes fb-miss, where the test's recompute disagreed with the credit stored at the whistle whenever the roster had moved. Baseball's pick also uses the same even draw as the other two now, each option once and the middle twice, where its first table was 40 per cent green and green is 2.10x on the steal. Measured: trades MATCH in all five, tac-replay MATCH in all six, tools/measure/tac-trade.js MATCH (a real trade moves none of the 12 to 13 games played before it), bs-manager MATCH over three seed pairs with the platoon split at .014 / .013 / .017, and fb-miss pro MATCH."
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "4a996774a0a4c8c4",
-    "post": "1b6ac8b2f0fea9a2",
-    "champion": "Detroit",
-    "rec": "3bf54f16738f3991",
-    "poll": "d958e9f3b3bff10d",
-    "heis": "4a38d399ed251a34",
-    "history": "1a8ce2aea87896d7",
-    "universe": "71ec8da5e0e93355",
-    "screens": "a67c8486e54a7fc3"
+    "games": "b68283dfda349238",
+    "post": "d1c27b1660b8ab6a",
+    "champion": "NY Yankees",
+    "rec": "e2ff1ec52637620a",
+    "poll": "bf20376aacb1510f",
+    "heis": "7e92f7984ad3f79f",
+    "history": "c57c8154ceb74a20",
+    "universe": "47bb7f53912a99d2",
+    "screens": "330fbba6b2795d01"
    }
   ]
  }

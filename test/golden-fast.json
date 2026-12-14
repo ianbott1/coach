@@ -1,5 +1,5 @@
 {
- "fp": "d8a1525a5e841b57",
+ "fp": "804fb95d49114073",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -425,6 +425,11 @@
    "fp": "d8a1525a5e841b57",
    "from": "d31460e653375c79",
    "note": "Round 151, engine 51: the tactical axes. A computer manager now picks a shape for its club (football: attack, the ball, pressure; basketball: pace, shot selection, defence; baseball: the plate and the bases), which moves the play mix and the stat lines of every simmed game at 51. Each sport's axes were measured for effect and calibrated to be a choice and not a buff, at even strength, by test/tac-fair.js. Engine 50 is untouched, proved field by field against the published build: only screens differs, every result field identical."
+  },
+  {
+   "fp": "804fb95d49114073",
+   "from": "d8a1525a5e841b57",
+   "note": "Round 151, engine 51: a computer club's tactical shape is fixed for the season, from its name and the year alone, and is no longer read from the roster and the injury list as they stand when the pick is made. The round's gate caught why: a trade changes a club's men, the axis feeds tacEdge, and tacEdge feeds the edge that decides a simmed score, so a game played before a trade replayed afterwards under a different axis and test/trades.js failed on exactly that in baseball. Football and basketball read the roster the same way, so the break was latent in both. The same change closes fb-miss, where the test's recompute disagreed with the credit stored at the whistle whenever the roster had moved. Baseball's pick also uses the same even draw as the other two now, each option once and the middle twice, where its first table was 40 per cent green and green is 2.10x on the steal. Measured: trades MATCH in all five, tac-replay MATCH in all six, tools/measure/tac-trade.js MATCH (a real trade moves none of the 12 to 13 games played before it), bs-manager MATCH over three seed pairs with the platoon split at .014 / .013 / .017, and fb-miss pro MATCH."
   }
  ],
  "result": {
@@ -436,10 +441,10 @@
     "champion": "Miami",
     "rec": "277aa236b81fcb43",
     "poll": "c3456d09b70b814a",
-    "heis": "4dcb055d3fdd06bc",
-    "history": "4e1fb1409a328df4",
-    "universe": "140e1472dbfa6850",
-    "screens": "6bed8c292b3ca36e"
+    "heis": "aa9467dfbf586de0",
+    "history": "240a2974aecf8388",
+    "universe": "72ac9f2001a423b4",
+    "screens": "2cb951e45080cfd8"
    }
   ]
  }

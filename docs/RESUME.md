@@ -188,6 +188,54 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
+The five FULL goldens for the sports whose engine moved (nfl, cfb, ncaab, mlb together, then nba alone),
+started 07:27, logs /private/tmp/claude-501/s/085514742691/scratchpad/F5-<page>.log, done flag F5.done.
+Nothing else runs beside them.
+
+## Next action: round 151, engine 51, the one re-gate
+1. When the five full goldens report, check each wrote (git status test/) and that none is empty: a note with
+   apostrophes inside a nested `sh -c` kills the shell before node runs and writes an empty log, which happened
+   twice tonight. The note goes in a file and the runs are background jobs with `wait`, never `xargs sh -c`.
+2. Then ONE fast tier on the final build, nothing beside it:
+   `WORKERS=4 BROWSERS=2 node test/run-all.js --fast` (about two hours). Expect the five known failures
+   (longrun, polish, fb-full, boxscores, injury-games) and nothing else. The four new ones the 05:18 tier found
+   are all resolved: trades and bs-manager were real faults, now fixed and measured; gamepage-click and
+   bs-call-hold pass (the second only when run alone, which is the browser-test-in-a-tier hazard).
+3. Waits on Ian, and only this: whether to restore fit-based tactics for COMPUTER clubs. They now pick by name
+   and year, which is replay-safe but a step back from the round's own promise of shape, fit and counter for the
+   opposition. The replay-safe way to restore it is to compute each club's shape once when the season is built,
+   which a reload reproduces exactly. Your own fit and counter are untouched either way.
+4. Ian merges, pushes and releases. None of that is mine.
+
+## Where things are, 12 December 2026, 18:46
+
+**Rounds 149 and 150 are LIVE.** Ian merged both and pushed; `origin/main` is at `899f7719`,
+which is round 150's release commit. Nothing below is waiting on either of them. The older
+sections of this file describe those rounds and are history now, kept for their measurements.
+
+**No overnight plan or clock is in force.** A heartbeat may refer to one at the top of this
+file; there isn't one tonight. Work is proceeding piece by piece on round 151, and the
+standing rules still hold: Ian merges, pushes, publishes and releases.
+
+## Round 151 is in progress, branch `round151`, engine 51
+
+Branched off main (`899f7719`) after the advisor caught this checkout sitting ON main, which
+is the round 142 trap. Check the branch before every first commit.
+
+**Build 1, committed `3e4c2621`: draft night's room reacts to the picks.**
+`dnRoomLines` in `src/core/91_draftnight.js` interleaves up to two lines with the pick
+ticker, from facts that already existed (your board in your order, your scouts' reads, the
+picks): a man off your board taken, a run when three of the last five share a position, and
+failing both, who just went. Measured in pro football and hockey.
+
+**UNGATED, Ian's decision, 12 December 2026.** `dnRoomV51()` returns true on every engine.
+Gating would have cost testers a whole draft, since the engine is adopted when the summer
+commits and the draft runs before that. Verified by measurement: an `ENGINE_NOW=50` career
+draws the room in both sports. The cost is that the old-career proof will show `screens`
+moving wherever a draft is drawn; that is expected and must be measured and named, not
+waved through. Round 149 set the precedent with the h2h line.
+
+### Running
 
 Nothing.
 

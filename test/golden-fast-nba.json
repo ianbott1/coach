@@ -1,5 +1,5 @@
 {
- "fp": "36b382030078cf37",
+ "fp": "8da2300fd6df1237",
  "log": [
   {
    "fp": "4b280136fbac3641",
@@ -375,21 +375,26 @@
    "fp": "36b382030078cf37",
    "from": "32ce05e794e233b0",
    "note": "Round 151, engine 51: basketball's axes recalibrated. The first calibration was measured against a single seeded baseline a cell, and at 2,400 games the standard error on a 50% rate is about a point, so the baseline sat three points high and every option looked level with it. Over four seeds a cell the engine with no axis set wins 49.2 at even strength while nearly every option sat at 52 to 53: the compensations were flat buffs, not trades, and they are out. A shifted three-point share is now compensated from the league's own numbers (a two is worth 2*BB.two and a three 3*BB.three, and they are not equal), which is why the college page failed while the pro page passed, and packing the paint pays in the turnovers it no longer forces. Both basketball pages now MATCH test/tac-fair.js over both paths, four seeds a cell, with a stacked row."
+  },
+  {
+   "fp": "8da2300fd6df1237",
+   "from": "36b382030078cf37",
+   "note": "Round 151, engine 51: a computer club's tactical shape is fixed for the season, from its name and the year alone, and is no longer read from the roster and the injury list as they stand when the pick is made. The round's gate caught why: a trade changes a club's men, the axis feeds tacEdge, and tacEdge feeds the edge that decides a simmed score, so a game played before a trade replayed afterwards under a different axis and test/trades.js failed on exactly that in baseball. Football and basketball read the roster the same way, so the break was latent in both. The same change closes fb-miss, where the test's recompute disagreed with the credit stored at the whistle whenever the roster had moved. Baseball's pick also uses the same even draw as the other two now, each option once and the middle twice, where its first table was 40 per cent green and green is 2.10x on the steal. Measured: trades MATCH in all five, tac-replay MATCH in all six, tools/measure/tac-trade.js MATCH (a real trade moves none of the 12 to 13 games played before it), bs-manager MATCH over three seed pairs with the platoon split at .014 / .013 / .017, and fb-miss pro MATCH."
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "4d82195690874a95",
-    "post": "535e79cd887519c9",
+    "games": "397e06c8769687f4",
+    "post": "90ae34ad79e279ce",
     "champion": "Philadelphia",
-    "rec": "4e8a208776dcdd3e",
-    "poll": "28b9259f32246430",
-    "heis": "3a1abd0d8f84afb1",
-    "history": "f0591f34b70492a7",
-    "universe": "f45d8a3e0b2c6346",
-    "screens": "ac8b1b76c6ac0bf1"
+    "rec": "7c310fe3ad212562",
+    "poll": "bb62408b4899a3ec",
+    "heis": "69c3718340ef0f24",
+    "history": "a64f7b0f26046705",
+    "universe": "a415064787b317ee",
+    "screens": "e6f23fae5da939cb"
    }
   ]
  }
