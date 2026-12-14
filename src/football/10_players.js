@@ -108,6 +108,18 @@ function fbLean(p,k){ if(typeof ENGINE_V==="undefined"||ENGINE_V<14||!p||typeof 
   const K=[].concat(k).filter(x=>A[x]!=null); if(!K.length)return 1; const l=K.reduce((t,x)=>t+(A[x]-p.r),0)/K.length;
   return Math.max(FB_LMIN,Math.min(FB_LMAX,Math.exp(FB_LK*l/(attrScale().s*ATTR_SPREAD)))) }
 /* One game's production for one starter. */
+/* Round 151: the tactical axes for the side whose line is being built. gameStats takes a man and not a club, so
+   the axes are set beside it, the way the drive engine sets FBT: fbTacSimSet before a side's men, cleared after.
+   Null, and every line below is exactly what it was, which is what engine 50 and a balanced side both get.
+   Measured first without this: the box score was identical under all nine axis settings (355 attempts, 265 rushes,
+   29% to the top receiver), because the axes reached only the watched clip and never a simmed game. */
+let FBTS=null;
+function fbTacSimSet(sea,tm){ try{ FBTS=(typeof fbTacOn==="function"&&fbTacOn()&&sea&&tm)?
+  {pp:fbTacPass(sea,tm),tw:fbTacTw(sea,tm),prs:fbTacPrs(sea,tm)}:null }catch(e){ FBTS=null } }
+function fbTacSimClear(){ FBTS=null }
+/* what each axis is worth to a stat line, set so the shift is visible in a box score without leaving the
+   calibration targets: a full lean moves about a sixth of the attempts */
+const FBTS_ATT=1.6, FBTS_CAR=1.5, FBTS_SK=1.0;
 function gameStats(rng,pl,posIdx,forPts,oppPts,won){
   const pos=POS[posIdx].p;
   const q=(pl.r-58)/22;                 // roughly -1.3 (poor) .. +1.8 (elite)
@@ -118,7 +130,7 @@ function gameStats(rng,pl,posIdx,forPts,oppPts,won){
   const V=fb26();
   if(pos==="QB"){
     const P43=fbV43()&&LEAGUE.id==="nfl";   // round 135 (engine 43): the NFL's volume (33.6 attempts a game, 10.7 yards a completion in 2024); the leader read 4,150 against 4,624-5,250
-    s.att=Math.max(8,Math.round(R(24,38)+(won?-2:4)+(P43?2:0)));
+    s.att=Math.max(8,Math.round((R(24,38)+(won?-2:4)+(P43?2:0))*(1+(FBTS?FBTS.pp*FBTS_ATT:0))));   /* round 151: the attack axis */
     const pct=Math.max(0.38,Math.min(0.78,(V?V.pct+0.012*(Lr(fbK("acc",["acc","rel"],["sac","mac","ant","rel"]))-1)*4:0.545)+q*0.055+rng.gauss(0,0.05)));
     s.cmp=Math.round(s.att*pct);
     s.pyd=Math.max(0,Math.round(s.cmp*((V?V.ypc:10.4)+(P43?0.4:0)+q*1.5+rng.gauss(0,1.4))*Lr(fbK(null,null,["dac","arm","tou"]))));
@@ -127,12 +139,15 @@ function gameStats(rng,pl,posIdx,forPts,oppPts,won){
     if(V){ const sp=fbLean(pl,fbK("spd",["spd","agl"],["spd","agl","elu"])); s.car=Math.max(0,Math.round(R(V.qcar[0],V.qcar[1])*sp*sp)); s.ryd=Math.round(s.car*(V.ycar+rng.gauss(0,1.6))*sp); s.rtd=0 }
   } else if(pos==="RB"){
     // engine 26: the backs' carries (the lead back's share is drawn in teamLines)
-    s.car=Math.max(4,Math.round(V?R(19,29)+(won?3:-3):R(13,23)+(won?4:-3)));
+    s.car=Math.max(4,Math.round((V?R(19,29)+(won?3:-3):R(13,23)+(won?4:-3))*(1-(FBTS?FBTS.pp*FBTS_CAR:0))));   /* round 151: and the other side of it */
     s.ryd=Math.max(-5,Math.round(s.car*(3.9+q*0.85+rng.gauss(0,0.9))*Lr(fbK(["spd","str"],["elu","vis","str"],["elu","vis","pat","brk","jkm"]))));
     s.rtd=Math.max(0,Math.round(run/7*R(0.45,0.95)));
   } else if(pos==="WR"||pos==="WR2"){
     const share=pos==="WR"?R(0.26,0.38):R(0.15,0.24);
-    s.rec=Math.max(0,Math.round(R(3,9)*(0.8+q*0.22)));
+    /* round 151: who the ball goes to. The first receiver gains what the second loses and the side's catches stay
+       where they were, so this is a share and not a buff. */
+    const tw=FBTS&&FBTS.tw!==1?FBTS.tw:1, tgt=tw===1?1:(pos==="WR"?1+(tw-1)*0.30:1-(tw-1)*0.42);
+    s.rec=Math.max(0,Math.round(R(3,9)*(0.8+q*0.22)*Math.max(0.35,tgt)));
     s.cyd=Math.max(0,Math.round(s.rec*(12.8+q*2.4+rng.gauss(0,2))));
     s.ctd=Math.max(0,Math.round(pass/7*share*R(0.8,1.6)));
   } else if(pos==="OT"){
@@ -140,11 +155,12 @@ function gameStats(rng,pl,posIdx,forPts,oppPts,won){
     s.ska=Math.max(0,Math.round((R(0,2.2)-q*0.6)/Lr(fbK(null,null,["pbk","anc","pst"]))));
   } else if(pos==="EDGE"){
     s.tkl=Math.max(0,Math.round((R(2,5.5)+q*0.7)*Lr(fbK("tkl",["tkl","rdf"],["tkl","shd","rdf"]))));
-    const ER=fbK("rsh","rsh",["rsh","bul","fin","fst","bnd"]); s.sck=(rng.r()<(0.34+q*0.15)*Lr(ER)?1:0)+(rng.r()<(0.09+q*0.06)*Lr(ER)?1:0);
+    const ER=fbK("rsh","rsh",["rsh","bul","fin","fst","bnd"]), PR=1+(FBTS?FBTS.prs*FBTS_SK:0);   /* round 151: the pressure axis */
+      s.sck=(rng.r()<(0.34+q*0.15)*Lr(ER)*PR?1:0)+(rng.r()<(0.09+q*0.06)*Lr(ER)*PR?1:0);
     s.tfl=s.sck+(rng.r()<(0.30+q*0.12)*Lr(fbK(null,null,["fst","gap","rdf"]))?1:0);
   } else if(pos==="DT"){
     s.tkl=Math.max(0,Math.round((R(2,5)+q*0.6)*Lr(fbK("tkl",["tkl","rdf"],["tkl","shd","rdf"]))));
-    s.sck=(rng.r()<(0.20+q*0.09)*Lr(fbK("rsh","rsh",["rsh","bul","hus","fst"]))?1:0);
+    s.sck=(rng.r()<(0.20+q*0.09)*Lr(fbK("rsh","rsh",["rsh","bul","hus","fst"]))*(1+(FBTS?FBTS.prs*FBTS_SK:0))?1:0);   /* round 151 */
     s.tfl=s.sck+(rng.r()<(0.24+q*0.10)*Lr(fbK(null,null,["fst","gap","rdf"]))?1:0);
   } else if(pos==="LB"){
     s.tkl=Math.max(1,Math.round(V?(R(4,9.5)+q*1.0)*Math.min(1.3,Lr(fbK("tkl",["tkl","pur"],["tkl","pur","fil","shd"]))):(R(5,11)+q*1.3)*Lr("tkl")));
@@ -178,6 +194,7 @@ function teamLines(rng,c){
   const bkOk=i=>{ const p=c.R[i]; return p&&!c.act.some(x=>x.pl===p)&&!hurt26.has(i) };
   c.drives.forEach(d=>{ d.by=d.by||{}; if(d.home===home){ [0,1,2,3].forEach(i=>{ if(slot[i])d.by[i]=slot[i].pl.n }); (v26?[BK(1),BK(2),BK(3)]:[BK(2),BK(3)]).forEach(i=>{ const p=c.R[i]; if(bkOk(i))d.by[i]=p.n }) } else { [7,8,9].forEach(i=>{ if(slot[i])d.by["d"+i]=slot[i].pl.n }); [BK(8),BK(9)].forEach(i=>{ const p=c.R[i]; if(bkOk(i))d.by["d"+i]=p.n }) } });
   const rows=typeof driveScript==="function"?driveScript(g,c.drives,[c.sea.roster[c.home],c.sea.roster[c.away]]):[];
+  try{ if(typeof fbTacSimSet==="function")fbTacSimSet(typeof SEA!=="undefined"?SEA:null,c.tm) }catch(e){}   /* round 151 */
   const L={}; c.act.forEach(x=>{ L[x.i]=gameStats(rng,x.pl,x.i,c.pf,c.pa,c.pf>c.pa) });
   const X={};   // backups the log named (a nickel back's pick)
   const has=i=>!!L[i];
@@ -203,7 +220,9 @@ function teamLines(rng,c){
   if(has(0)){ const Q=L[0]; Q.cmp=Math.max(Q.cmp,Q.ptd); Q.att=Math.max(Q.att,Q.cmp); Q.pyd=Math.max(Q.pyd,bkYd);
     const rc=[2,3].filter(has), q=i=>(slot[i].pl.r-58)/22, star=i=>Math.max(0.5,1+q(i)*0.25)*fbLean(slot[i].pl,fbK("hnd",["rte","hnd"],["rte","hnd","cth","rls"]));
     const ws=i=>i===2?(v26?0.27:0.30):(v26?0.18:0.20);   // engine 26: the completions are more, the top two's share a little less
-    const w=rc.map(i=>ws(i)*star(i)).concat([1-rc.reduce((t,i)=>t+ws(i),0)]);
+    const tw26=(typeof FBTS!=="undefined"&&FBTS&&FBTS.tw!==1)?FBTS.tw:1;   /* round 151: the ball axis, older path */
+      const w26=rc.map(i=>ws(i)*star(i)).concat([1-rc.reduce((t,i)=>t+ws(i),0)]);
+      const w=tw26===1?w26:w26.map(v=>v?Math.pow(v,tw26):0);
     const n=splitDraw(rng,Math.max(0,Q.cmp-bkRec),w);
     rc.forEach((i,j)=>{ L[i].rec=Math.max(n[j],L[i].ctd) });
     let over=rc.reduce((t,i)=>t+L[i].rec,0)+bkRec-Q.cmp; if(over>0)Q.cmp+=over, Q.att=Math.max(Q.att,Q.cmp);
@@ -294,6 +313,7 @@ function teamLines44(rng,c){
     if(d.home===home){ [0,1,2,3].forEach(i=>{ const p=rs?(kth(i,1)||slot[i]&&slot[i].pl):slot[i]&&slot[i].pl; if(p)d.by[i]=p.n }); [1,2,3].forEach(i=>{ const p=rs?kth(i,2):bkOf(i); if(p)d.by[BK(i)]=p.n }) }
     else { [7,8,9].forEach(i=>{ const p=rs?(kth(i,1)||slot[i]&&slot[i].pl):slot[i]&&slot[i].pl; if(p)d.by["d"+i]=p.n }); [8,9].forEach(i=>{ const p=rs?kth(i,2):bkOf(i); if(p)d.by["d"+BK(i)]=p.n }) } });
   const rows=typeof driveScript==="function"?driveScript(g,c.drives,[sea.roster[c.home],sea.roster[c.away]]):[];
+  try{ if(typeof fbTacSimSet==="function")fbTacSimSet(typeof SEA!=="undefined"?SEA:null,c.tm) }catch(e){}   /* round 151 */
   const L={}; c.act.forEach(x=>{ L[x.i]=gameStats(rng,x.pl,x.i,c.pf,c.pa,c.pf>c.pa) });
   const X=new Map(), posOf=p=>POS[Math.max(0,R0.indexOf(p))%POS.length].p;
   const ln=p=>{ if(!p)return null; const a=c.act.find(x=>x.pl===p); if(a)return L[a.i]; let e=X.get(p); if(!e){ const pos=posOf(p), o={}; (STAT_KEYS[pos]||[]).forEach(k=>o[k]=0); e={pl:p,pos:pos,line:o}; X.set(p,e) } return e.line };
@@ -319,7 +339,14 @@ function teamLines44(rng,c){
     c.drives.forEach((d,k)=>{ const w=rows[k]&&rows[k].who; if(!w||d.home!==home)return; const p=byN(d.by&&d.by[w.i]); if(!p)return;
       if(w.k==="pass"){ inc(Q0,"ptd"); inc(ln(p),"ctd"); add(tdY,p,w.y||0) } else if(w.k==="run"){ const o=ln(p); inc(o,"rtd"); o.car=Math.max(o.car||0,o.rtd); if(w.y!=null)add(tdR,p,w.y) } });
     if(Q0){ c.drives.forEach(d=>{ if(d.home===home&&d.kind==="INT")Q0.int++ }); Q0.cmp=Math.max(Q0.cmp,Q0.ptd); Q0.att=Math.max(Q0.att,Q0.cmp);
-      const M=fbTgtMen(V), w=M.map((p,j)=>p?FB44_TGT[j]*fbTgtLean(p):0), n=splitDraw(rng,Q0.cmp,w);
+      const M=fbTgtMen(V), w0=M.map((p,j)=>p?FB44_TGT[j]*fbTgtLean(p):0);
+        /* round 151: the ball axis. Raising every weight to a power sharpens the share onto the best hands (feed
+           your best) or flattens it across the side (spread it around); the completions are unchanged, so this is
+           a share and not a buff. This is where a SIMMED game decides who catches: gameStats's own s.rec is
+           overwritten here, which is why setting it there alone moved nothing (measured: 45 and 38 both ways). */
+        const tw44=(typeof FBTS!=="undefined"&&FBTS&&FBTS.tw!==1)?FBTS.tw:1;
+        const w=tw44===1?w0:w0.map(v=>v?Math.pow(v,tw44):0);
+        const n=splitDraw(rng,Q0.cmp,w);
       const rec=M.map((p,j)=>p?Math.max(n[j],(ln(p).ctd)||0):0), got=rec.reduce((t,x)=>t+x,0); if(got>Q0.cmp){ Q0.cmp=got; Q0.att=Math.max(Q0.att,Q0.cmp) }
       const base=[12.8,11.6,10.8,11.0,7.8], wy=M.map((p,j)=>p&&rec[j]?rec[j]*Math.max(4,(base[j]+(p.r-58)/22*2.2+rng.gauss(0,1.5))*fbLean(p,fbK("spd",["sep","spd"],["sep","spd","drt","elu"]))):0), T=wy.reduce((t,x)=>t+x,0);
       const yd=wy.map(v=>T>0?Math.floor(Q0.pyd*v/T):0); let top=wy.indexOf(Math.max(...wy)); if(top>=0&&T>0)yd[top]+=Q0.pyd-yd.reduce((t,x)=>t+x,0);

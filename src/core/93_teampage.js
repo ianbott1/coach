@@ -54,15 +54,34 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
       +`<button class="skip small${cur?"":" on"}" data-tacdef="">Leave it to your assistant</button></div>`
       +(cur&&PLANS[cur]&&PLANS[cur].d?`<div class="fnote">${esc(PLANS[cur].d)}</div>`:"")
       :"";
+    /* round 151: the sport's own tactical axes, each described in its own words with what it asks of your men,
+       and never which one is best (CLAUDE.md). A sport whose engine does not read them defines no table and this
+       draws nothing. */
+    let axes="";
+    try{
+      const TT=typeof sportTacTable==="function"?sportTacTable():null, TN=typeof sportTacNow==="function"?sportTacNow():null;
+      if(TT&&TN)axes=Object.keys(TT).sort((x,y)=>(TT[x].idx||0)-(TT[y].idx||0)).map(k=>{ const A=TT[k], cur=TN[k];
+        return `<div class="grouphead">${esc(A.l)}</div><div class="fnote">${esc(A.q||"")}</div>`
+          +`<div class="setrow">${Object.keys(A.opts).map(o=>`<button class="skip small${cur===o?" on":""}" data-tacax="${k}" data-tacopt="${o}">${esc(A.opts[o].l)}</button>`).join("")}</div>`
+          +(A.opts[cur]&&A.opts[cur].d?`<div class="fnote">${esc(A.opts[cur].d)}`+(typeof sportTacFit==="function"&&sportTacFit(k,cur)?` ${esc(sportTacFit(k,cur))}`:"")+`</div>`:"") }).join("");
+    }catch(e){ axes="" }
     let det=`<div class="fnote">Tap a man to open his player page. The chevron compares him with the man behind him.</div>`;
   if(tpPick!=null&&R[tpPick]){ const i=tpPick, s=R[i], b=typeof BK==="function"?R[BK(i)]:null, line=(p)=>p&&p.st2&&p.st2.g&&typeof statLine==="function"?`<div class="sline2">${esc(statLine(POS[i].p,p.st2))}</div>`:"";
     const row=(p,lab,bi)=>p?`<div class="prow2">${typeof faceSVG==="function"?faceSVG(p.n,ink,34,p.age):""}<div class="pmain"><div class="pname">${plLink(my,p.n)}${hurt[bi]?` <span class="outtag">OUT ${typeof outFor==="function"?outFor(hurt[bi].w,my):""}</span>`:` <span class="${lab==="STARTER"?"startag":"psub"}">${lab}</span>`}</div><div class="psub">${p.age} &middot; ${p.pot>p.r?"ceiling "+p.pot:"at ceiling"}</div></div><span class="prate">${p.r}</span></div>${line(p)}`:"";
     det=`<div class="depth"><div class="dpos">${esc(((POS[i%POS.length]||{}).p)||"")}</div><div class="dbody">${row(s,"STARTER",i)}${row(b,b&&s?(s.r-b.r>0?(s.r-b.r)+" behind":"even"):"",typeof BK==="function"?BK(i):-1)}
       ${b?(playing?`<div class="fnote">Changes wait until your game is over.</div>`:`<button class="promo" data-promo="${i}">Start ${esc(b.n)} over ${esc(s.n)}</button>`):""}</div></div>` }
   return `${back}<div class="dateline"><h2>Team page</h2><span>${esc(my)}</span></div><div class="fnote">${TP_NOTE[kind]}</div>
-    <div class="tppitch tp-${kind}">${on.join("")}</div>${det}${offRow}${tac}` }
+    <div class="tppitch tp-${kind}">${on.join("")}</div>${det}${offRow}${tac}${axes}` }
 function teamPageBind(){ if(typeof document==="undefined")return;
   document.querySelectorAll("[data-tpback]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; tpPick=null; render() });
+  /* round 151: an axis is a coach's own choice, kept with the step it was made at and replayed, exactly as the ice
+     time is (noteChoice), so a reload replays every game under the axes it was played on. */
+  document.querySelectorAll("[data-tacax]").forEach(b=>b.onclick=()=>{ const k=b.dataset.tacax, v=b.dataset.tacopt;
+    const was=S.tac?JSON.parse(JSON.stringify(S.tac)):null;
+    S.tac=Object.assign({},S.tac||{}); S.tac[k]=v;
+    if(typeof SEA!=="undefined"&&SEA)SEA.tac=S.tac;
+    try{ if(typeof noteChoice==="function")noteChoice("t",was,S.tac) }catch(e){}
+    if(typeof save==="function")save(); render() });
   document.querySelectorAll("[data-tacdef]").forEach(b=>b.onclick=()=>{ S.planDef=b.dataset.tacdef||null;
     /* round 151: the live game reads the module variable `plan`, so a standing order set between games has to move
        it as well, or the order is stored and shown and then ignored at kickoff. Never while a game is on: that

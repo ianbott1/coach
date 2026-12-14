@@ -1,0 +1,14 @@
+  football-coach-pro.html  engine gate, 12 advances a run
+  --- lean
+    run     pass  49%  (att 291 rush 304)  sacks taken 13  first receiver takes 50% of the two   sacks made 13   edge -0.158   hooks pp=-0.11 tw=1 prs=0   record 3-7
+    bal     pass  57%  (att 355 rush 265)  sacks taken 13  first receiver takes 51% of the two   sacks made 13   edge 0   hooks pp=0 tw=1 prs=0   record 3-7
+    pass    pass  65%  (att 417 rush 229)  sacks taken 13  first receiver takes 49% of the two   sacks made 13   edge -0.111   hooks pp=0.11 tw=1 prs=0   record 3-7
+  --- tgt
+    spread  pass  57%  (att 355 rush 265)  sacks taken 13  first receiver takes 48% of the two   sacks made 13   edge -0.559   hooks pp=0 tw=0.55 prs=0   record 3-7
+    bal     pass  57%  (att 355 rush 265)  sacks taken 13  first receiver takes 51% of the two   sacks made 13   edge 0   hooks pp=0 tw=1 prs=0   record 3-7
+    star    pass  57%  (att 355 rush 265)  sacks taken 13  first receiver takes 55% of the two   sacks made 13   edge 0.194   hooks pp=0 tw=1.85 prs=0   record 3-7
+  --- prs
+    sit     pass  57%  (att 355 rush 265)  sacks taken 8  first receiver takes 51% of the two   sacks made 8   edge -0.559   hooks pp=0 tw=1 prs=-0.3   record 3-7
+    bal     pass  57%  (att 355 rush 265)  sacks taken 13  first receiver takes 51% of the two   sacks made 13   edge 0   hooks pp=0 tw=1 prs=0   record 3-7
+    blitz   pass  57%  (att 355 rush 265)  sacks taken 16  first receiver takes 51% of the two   sacks made 16   edge 0.055   hooks pp=0 tw=1 prs=0.42   record 3-7
+  groups run: 9

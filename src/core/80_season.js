@@ -86,6 +86,7 @@ class Season{
     }
     // hockey: how you split the ice time (lines and pairings)
     if(typeof deployEdge==="function"&&(this.userTeam===a||this.userTeam===b))edge+=(this.userTeam===a?1:-1)*deployEdge(this,this.userTeam);
+    if(typeof tacEdge==="function"&&(this.userTeam===a||this.userTeam===b))edge+=(this.userTeam===a?1:-1)*tacEdge(this,this.userTeam);   // round 151
     const venue=neutral?0:((this.hfa&&this.hfa[a])||LEAGUE.tuning.hfa)-LEAGUE.tuning.hfa;
     const mh=typeof moraleEdge==="function"?moraleEdge(this,a,!neutral):0, ma=typeof moraleEdge==="function"?moraleEdge(this,b,false):0;   // round 111
     return {
@@ -158,6 +159,9 @@ class Season{
         if(pl&&!hurt)edge+=(this.userTeam===a?1:-1)*featureEdge(this,this.userTeam,this.featured);
       }
       if(typeof deployEdge==="function")edge+=(this.userTeam===a?1:-1)*deployEdge(this,this.userTeam);   // hockey: the ice time
+      /* round 151: your tactical axes, the same way, so the win probability the screen shows and the game the
+         engine plays cannot disagree. A sport with no axes defines no tacEdge and nothing changes. */
+      if(typeof tacEdge==="function")edge+=(this.userTeam===a?1:-1)*tacEdge(this,this.userTeam);
     }
     const venue=neutral?0:((this.hfa&&this.hfa[a])||LEAGUE.tuning.hfa)-LEAGUE.tuning.hfa;
     const w=Math.min(this.step,LEAGUE.weeks);
@@ -216,6 +220,7 @@ class Season{
           const LC=F.drives&&LCf?LCf(tm,tm===a?"home":"away",F.drives):null, done=new Set();
           // baseball (round 56): the hitters the log named get its home runs, RBI and hits ("0 HOME RUNS" after a three-run homer: Muse)
           const BL=F.drives&&typeof bsLogCredit==="function"?bsLogCredit(tm,tm===a?"home":"away",F.drives):null;
+          try{ if(typeof fbTacSimSet==="function")fbTacSimSet(this,tm) }catch(e){}   /* round 151: this club's axes */
           POS.forEach((P,i)=>{
             const pl=hurt.has(i)?this.roster[tm][BK(i)]:this.roster[tm][i];
             if(!pl)return;
@@ -283,6 +288,7 @@ class Season{
         const tm=pair[0], pf=pair[1], pa=pair[2];
         const hurt=new Set(this.talent.active(tm).map(x=>x.idx));
         if(typeof statDeploy==="function")statDeploy(this,tm);   // hockey: the box score follows the ice time
+        try{ if(typeof fbTacSimSet==="function")fbTacSimSet(this,tm) }catch(e){}   /* round 151: this club's axes */
         POS.forEach((P,i)=>{
           // an injured starter's snaps go to his backup
           const pl=hurt.has(i)?this.roster[tm][BK(i)]:this.roster[tm][i];

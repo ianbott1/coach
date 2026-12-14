@@ -49,7 +49,7 @@ function lateFloorDue(L,any){
    Several people can share one save, each coaching their own program in the
    same world. Only one is "active" at a time: their state is swapped onto S so
    the rest of the game needs no changes at all. */
-const COACH_FIELDS=["myTeam","keepStaff","career","plans","calls","promos","fires","featured","featuredLast","callLedger","deploy","planDef","chLog",
+const COACH_FIELDS=["myTeam","keepStaff","career","plans","calls","promos","fires","featured","featuredLast","callLedger","deploy","planDef","tac","chLog",
                     "history","expNow","readTally","film","lifeCalls","storyYr","rivals","callCareer","train","saga"];   // round 111: the people's stories   // round 87: training focus   // round 41: the season story
 
 function coachCount(){ return (S.coaches&&S.coaches.length)||1 }
@@ -92,13 +92,13 @@ function opponentOf(g){ return g?(g.home===S.myTeam?g.away:g.home):null }
 /* Both coaches' plans and featured players, applied to one game. */
 function h2hElo(g,step,oj){
   const keepU=SEA.userTeam, keepF=SEA.featured, oc=S.coaches[oj];
-  SEA.userTeam=null; SEA.featured=null; const keepDep=SEA.deploy; SEA.deploy=null;
+  SEA.userTeam=null; SEA.featured=null; const keepDep=SEA.deploy, keepTac=SEA.tac; SEA.deploy=null; SEA.tac=null;
   const e0=SEA.matchupElo(g,"balanced");
-  SEA.userTeam=S.myTeam; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;
+  SEA.userTeam=S.myTeam; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;
   const e1=SEA.matchupElo(g,plan);
-  SEA.userTeam=oc.myTeam; SEA.featured=(oc.featured===undefined?null:oc.featured); SEA.deploy=oc.deploy||null;
+  SEA.userTeam=oc.myTeam; SEA.featured=(oc.featured===undefined?null:oc.featured); SEA.deploy=oc.deploy||null; SEA.tac=oc.tac||null;
   const e2=SEA.matchupElo(g,(oc.plans&&oc.plans[step])||"balanced");
-  SEA.userTeam=keepU; SEA.featured=keepF; SEA.deploy=keepDep;
+  SEA.userTeam=keepU; SEA.featured=keepF; SEA.deploy=keepDep; SEA.tac=keepTac;
   return {h:e1.h+e2.h-e0.h, a:e1.a+e2.a-e0.a};
 }
 
@@ -732,7 +732,8 @@ function noteChoice(k,was,now){
   if(!SEA)return;
   // (called after the change: "was" is what held since the season began)
   if(!S.chLog||S.chLog.year!==SEA.year)S.chLog={year:SEA.year, ch:[],
-    f0:k==="f"?(was===undefined?null:was):(S.featured===undefined?null:S.featured), d0:k==="d"?(was||null):(S.deploy||null)};
+    f0:k==="f"?(was===undefined?null:was):(S.featured===undefined?null:S.featured), d0:k==="d"?(was||null):(S.deploy||null),
+      t0:k==="t"?(was||null):(S.tac||null)};   /* round 151: your tactical axes, kept the same way */
   S.chLog.ch.push({s:SEA.step, k:k, v:now===undefined?null:JSON.parse(JSON.stringify(now))});
 }
 /* round 110 (Grokbot: "Plans carry over silently, and PLAY can bypass the plan card": a game started on Work it inside
@@ -800,16 +801,18 @@ function rebuild(){
   if(SEA._lock&&!(S.schedLock&&S.schedLock.year===U.year)){ S.schedLock=SEA._lock; lockNew=true }   // kept from now on
   delete U.schedLock;
   SEA.userTeam=S.myTeam;
-  SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;
+  SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;
   SEA.talkLog=S.talks||null;   // round 111: your answers to the people's questions, replayed where they were given (core 93_morale)
   // a save from before Nov 2026 past its first season can't tell this season's promotions and firings from last
   // season's: they're dropped (a lost one is redone in a tap; a stale one fired a coordinator for a whole season)
   if(S.choiceYear!==SEA.year){ if(S.choiceYear!==undefined||(S.history&&S.history.length)){ S.promos={}; S.fires={} } S.choiceYear=SEA.year }
   const CL=S.chLog&&S.chLog.year===SEA.year?S.chLog:null;   // the choices as they were made (noteChoice)
-  if(CL){ SEA.featured=CL.f0; SEA.deploy=CL.d0 }
+  if(CL){ SEA.featured=CL.f0; SEA.deploy=CL.d0; SEA.tac=CL.t0 }
   for(let n=0;n<S.steps;n++){
     const i=SEA.step, first=!SEA.half;          // the step being played (a cup week's two parts share one)
-    if(CL&&first)CL.ch.forEach(c=>{ if(c.s===i){ if(c.k==="f")SEA.featured=c.v; else SEA.deploy=c.v } });
+    if(CL&&first)CL.ch.forEach(c=>{ if(c.s===i){ if(c.k==="f")SEA.featured=c.v; else if(c.k==="t")SEA.tac=c.v; else SEA.deploy=c.v } });
+      /* round 151: the kinds are named now. The old `else` took everything that was not "f", so a tactical change
+         would have been applied to the ice time and every game after it replayed on the wrong shares. */
     // round 84: every coach's promotions, trades and firings, in turn order (a shared seat dropped the other coach's
     // on a reload: measured, his strength came back 19 elo off in pro basketball)
     if(first)coachMoves().forEach(([tm,P,F])=>{ if(P&&P[i])P[i].forEach(k=>swapDepth(SEA,k,tm)); if(F&&F[i])F[i].forEach(sd=>SEA.fireCoordinator(tm,sd)) });
@@ -828,7 +831,7 @@ function rebuild(){
   // week's game): the loop replays each day's moves only before playing it, so these were lost on a reload and the depth
   // chart went back (measured: ten promotions before week 1, none there after a reload)
   { const i=SEA.step; if(!SEA.half)coachMoves().forEach(([tm,P,F])=>{ if(P&&P[i])P[i].forEach(k=>swapDepth(SEA,k,tm)); if(F&&F[i])F[i].forEach(sd=>SEA.fireCoordinator(tm,sd)) }) }
-  SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;   // and now, what's chosen now
+  SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;   // and now, what's chosen now
   // round 111: a question already answered on the day still to play (the loop answers each when its step is played)
   if(SEA.ppl&&SEA.ppl.pend&&!SEA.ppl.pend.done){ const T=SEA.ppl.pend, a=S.talks&&S.talks[T.y+":"+T.id]; if(a)applyTalk(SEA,T,a) }
     /* round 151: the live game's plan comes from this module variable, and planFor is what knows the order of
@@ -1313,7 +1316,7 @@ function skipIdleDays(){
   let g=0;
   while(SEA.phase==="week"&&!SEA.nextGame(S.myTeam)&&g++<30){
     // the same bookkeeping as any advance: a reload replays exactly S.steps steps
-    SEA.userTeam=S.myTeam; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;
+    SEA.userTeam=S.myTeam; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;
     SEA.advance(); clinchAfter(); S.steps++;
   }
 }
@@ -1327,7 +1330,7 @@ function skipOffDaysNow(){
   let g=0;
   while(SEA.phase==="week"&&!SEA.nextGame(S.myTeam)&&g++<30){
     try{ if(typeof tdState==="function"&&tdState().open&&((typeof tdLastOpen==="function"&&SEA.step===tdLastOpen())||(typeof tdIncoming==="function"&&tdIncoming())))break }catch(e){}
-    SEA.userTeam=S.myTeam; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;
+    SEA.userTeam=S.myTeam; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;
     SEA.advance(); clinchAfter(); S.steps++;
   }
 }
@@ -1432,7 +1435,7 @@ function doAdvance(){
   if(live&&live.done)live=null;               // last game is over; don't block the next
   ensureCoaches();
   SEA.userTeam=S.myTeam;
-  SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;
+  SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;
     /* round 151: the live game's plan comes from this module variable, and planFor is what knows the order of
        precedence: the choice you made for THIS step, else your standing order, else balanced. Before this the two
        disagreed, so a standing order was stored, shown as set, and then ignored at kickoff. */
@@ -4345,7 +4348,7 @@ function simRun(to){
     if(SEA.step>from&&LEAGUE.trade&&simStops().deadline!==false&&typeof tdLastOpen==="function"&&SEA.step===tdLastOpen()){why="deadline";break}
     const h0=hurtCount(my), st0=streakOf(my), so0=starsOutForSeason(my); if(SEA.step===from)newDecision(my);   // what's on screen now isn't news
     { const ap=planDef()||(ENGINE_V>=12?"auto":"balanced"); S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap }   /* round 151: your standing order, if you set one */   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
-    SEA.userTeam=my; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null;
+    SEA.userTeam=my; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;
     SEA.advance(); clinchAfter(); S.steps++;
     if(SEA.phase!=="week")break;
     // after it: did something happen you'd want to know about now?

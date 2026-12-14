@@ -361,8 +361,12 @@ const HL_SPORT=(function(){
      23.1 of 35.0 for 236 and 24.9 for 117; college 22.5 of 34.6 for 273 and 30.6 for 140 */
   const FBT44={nfl:{pp:0.05,f10:0.82,f18:0.88,inc:0.41,dn:[0.15,0.55]},cfb:{pp:-0.05,f10:0.85,f18:0.92,inc:0.5,dn:[0.32,0.78]}};
   let FBT=null;
-  const PASS_P=(down,dist)=>Math.min(0.95,(down>=3&&dist>=5?0.85:down>=3?0.5:down===2&&dist>=8?0.62:0.52)+(FBT?FBT.pp:0));
-  function kindFor(r,down,dist){ if(r()>=PASS_P(down,dist))return "run"; const u=r(); return u<0.045?"sack":u<0.075?"scr":u<(FBT?FBT.inc:0.41)?"inc":"pass" }
+  /* round 151: the side's tactical axes for the drive in hand, read once in mkDrive the way FBT is. Null when the
+     axes are off (engine 50 and below) or every axis is balanced, so nothing in an old career can move. */
+  let FBTAC=null;
+  const PASS_P=(down,dist)=>Math.max(0.12,Math.min(0.95,(down>=3&&dist>=5?0.85:down>=3?0.5:down===2&&dist>=8?0.62:0.52)+(FBT?FBT.pp:0)+(FBTAC?FBTAC.pp:0)));   // round 151: +the attack axis
+  function kindFor(r,down,dist){ if(r()>=PASS_P(down,dist))return "run"; const u=r(); const sk=0.045*(1+(FBTAC?FBTAC.prs:0));   /* round 151: the pressure axis */
+      return u<sk?"sack":u<sk+0.03?"scr":u<(FBT?FBT.inc:0.41)?"inc":"pass" }
   function gainOf(r,t){ return t==="run"?gRun(r):t==="pass"?gCmp(r):t==="inc"?0:t==="sack"?-(3+Math.floor(r()*7)):1+Math.floor(r()*9) }
   // a play that must not move the chains (cum+g short of the line), and must not go back past his own goal line
   function freePlay(r,down,tg,cum,spot){ for(let k=0;k<8;k++){ const t=kindFor(r,down,tg-cum); let g=gainOf(r,t); if(spot+g<1)g=1-spot; if(cum+g<tg)return {t,g} }
@@ -454,12 +458,17 @@ const HL_SPORT=(function(){
       const Bz=stretch(r,bs,e1,fail,fail?d.togo:null); Bz.plays.forEach(p=>sideOf(r,p,LS.B)); plays.push(p4,...Bz.plays); left=Bz.left; forced=forced||Bz.forced; conv=true; end=e1 }
     return {plays,start:d.start,end,left,forced,conv} }
   function mkDrive(L,d,next){ const B=base(L,d), tm=B.tm, R=(SEA.roster&&SEA.roster[tm])||[]; B.cfb=typeof LEAGUE!=="undefined"&&LEAGUE.id==="cfb"; PENS=B.cfb?[10,15]:[5,15]; FBT=ENGINE_V>=44?FBT44[B.cfb?"cfb":"nfl"]:null;
+    FBTAC=(typeof fbTacOn==="function"&&fbTacOn())?{pp:fbTacPass(SEA,tm),tw:fbTacTw(SEA,tm),prs:fbTacPrs(SEA,B.opp)}:null;
     // the second back: a carry in five or so (the starter's number swapped for his); not when he's already the starter
     // (never a hurt man: hlFit gives the starter back when the backup is out, and then there's no second back)
     const r2=typeof BK==="function"?hlFit(tm,BK(1)):null;
     if(r2!=null&&B.ori&&B.ori[1]!==r2&&R[r2]){ B.rb2=r2; B.rb2n=shirtNo(tm,r2); B.rb2nm=String(R[r2].n).split(" ").slice(-1)[0] }
     // round 136 (engine 44): who's thrown to, by the club's men's shares (their Route running and Hands), as the box's
     if(ENGINE_V>=44&&B.ori&&typeof fbTgtLean==="function")B.tw=RC.map((rc,j)=>{ const p=B.ori[rc]!=null?R[B.ori[rc]]:null; return p?RCW[j]*fbTgtLean(p):0 });
+    /* round 151: and who the ball goes to. Raising every weight to a power sharpens the share onto the best hands
+       (feed your best) or flattens it across the side (spread it around), without changing who is on the field. */
+    if(FBTAC&&FBTAC.tw!==1&&B.tw){ const q=FBTAC.tw, w=B.tw.map(v=>Math.pow(Math.max(1e-6,v),q)), t=w.reduce((a,b)=>a+b,0)||1;
+      B.tw=w.map(v=>v/t*B.tw.reduce((a,b)=>a+b,0)) }
     const LS=leadFor(L,d); let P;
     if(LS&&LS.plays){ LS.B=B; P=afterLead(L,d,next,LS) } else P=playsFor(L,d,next,B);
     if(!P)return null;
