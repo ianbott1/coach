@@ -305,9 +305,15 @@ a swap in unit 1 records `live.pm` `[]` -> `[[1,"away","act:s1:13:1"]]`. It regi
   (50_game.js:887), so the engine refused, correctly, and I read a correct refusal as a silent failure. That is
   the fifth instrument error of this round and the one that cost most, because I reported it to Ian as something
   his testers were holding.
-- **The narrow fault that IS real**: the squad page still OFFERS that swap. During a match you can pick the
-  goalkeeper and a bench keeper, press, and nothing happens and nothing says why. Measured: `s0:6:0` leaves
-  `live.pm` empty on both builds. A control that cannot work should not be live.
+- **DONE, the narrow fault that was real**: the squad page OFFERED that swap. During a match you could pick the
+  goalkeeper and a bench keeper, press, and nothing happened and nothing said why (`s0:6:0` leaves `live.pm`
+  empty on both builds). Now, while a match is on, the page asks the engine which units it will change
+  (`actsFor` -> s1..s5) and a bench man it would refuse is not pressable, with the reason on the page: "No
+  change at Keeper while the game is on."
+  test/sc-subgate.js, in the fast tier: between games 13 bench men and 0 disabled, so nothing is lost there;
+  during a match the keeper's 3 are disabled and units 1 to 5 all stay pressable; and a real swap still records
+  `live.pm` `[]` -> `[[1,"away","act:s1:13:1"]]`. On the published build the keeper is pressable, the page says
+  nothing, and the press does nothing. Soccer's golden still MATCHes on engine 51, so no re-record is owed.
 
 **DONE meanwhile, soccer's Back.** Its page uses `[data-tacback]`, not the shared `[data-tpback]`, so the Back fix
 earlier in the round missed it and a match parked behind the squad page stayed parked. Fixed the same way, and a

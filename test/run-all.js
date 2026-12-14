@@ -28,6 +28,10 @@ add('live-both',['live-both.js','dist'],{fast:true,browser:true,timeout:2700000}
 /* round 152: at a break you must also be able to reach the tactics page or leave, and come back to the same break.
    The published build carries neither button at a break: 10 of 10 fail there. */
 add('live-access',['live-access.js','dist'],{fast:true,browser:true,timeout:2700000});
+/* round 152: soccer's squad page during a match. The engine changes units 1 to 5 and never the keeper, so his
+   bench must not be pressable and the page must say why; a real swap must still register. The published build
+   offers the keeper, says nothing, and the press does nothing. */
+add('sc-subgate',['sc-subgate.js','dist'],{fast:true,browser:true,timeout:1800000});
 // in every game
 for(const [lg,f] of Object.entries(G)){
   add(`golden ${lg}`,['golden.js',D(f)],{timeout:1500000});   /* round 115: mlb at 1151-1196 s of 1200 */   /* round 79: mlb passed 600s beside the browser tests */
