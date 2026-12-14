@@ -83,6 +83,12 @@ const HL_SPORT=(function(){
      could never miss a tackle all season. So the table covers all eleven, leaning the way the play does: the
      backers and the front on a run, the corners and the safeties on a long pass, and a first-choice man a
      little more often than his running mate because he plays more. */
+  /* round 151, and the measurement that deleted a whole rule: the man the clip stands at slot 4 IS the tight end
+     (11_deep: FB_XI_TE picks the receiver spot's second man, the one FB44_OF seats there), and he was ALREADY
+     catching his share all along. Measured with my own rule switched off: 18 of 78 catches, 23%, which is where a
+     real tight end sits. The "slot 4 never catches" I measured first was an artifact of my own change, which had
+     cleared that slot's roster place. So nothing is reassigned, no dice move, and no stat moves: the whole of the
+     tight end is that the eleven and the pitch now call him what he is. */
   const FB_MISS_W={run: [[5,16],[4,12],[6,10],[0,11],[3,9],[1,9],[2,7],[9,9],[10,7],[7,5],[8,5]],
                    pass:[[7,16],[8,14],[9,14],[10,12],[5,10],[4,8],[6,8],[0,6],[3,5],[1,4],[2,3]]};
   function fbMissSlot(t,i,from,g){
@@ -142,10 +148,9 @@ const HL_SPORT=(function(){
          is not a roster man, which is the fault this round has already fixed once on the defensive side. */
       if(fill===FILL_O&&typeof ENGINE_V!=="undefined"&&ENGINE_V>=51&&typeof fbOff51==="function"){
         const X51=fbOff51(team);
-        if(X51&&X51.TE&&X51.C){
+        if(X51&&X51.C){
           const seat=(k,man)=>{ if(k==null||!man)return; const sn=String(man.n).split(" ").slice(-1)[0];
             nm[k]=sn; ri[k]=null; const e=list.find(z=>z[0]===nums[k]); if(e)e[1]=sn };
-          seat(4,X51.TE);
           const hole=holes.length?(holes.find(h=>h[0]===10)||holes[0])[0]:null;
           seat(hole,X51.C); } }
       fillNames(team,nums,nm,R);                  /* he has a number; round 113 says he has a name too */
@@ -462,7 +467,8 @@ const HL_SPORT=(function(){
     fbTimes(c);
     c.rec=record(B,P,next||[]); return c }
   // round 113 (Muse: "#undefined runs for 2 yards", a second back's run with no second back named): a name always
-  const who=(c,pl)=>{ if(pl.alt&&c.rb2nm)return c.rb2nm; const r=pl.alt?1:pl.rc; if(c.onm&&c.onm[r])return c.onm[r];
+  const who=(c,pl)=>{ if(pl.alt&&c.rb2nm)return c.rb2nm;
+    const r=pl.alt?1:pl.rc; if(c.onm&&c.onm[r])return c.onm[r];
     const n=c.offN&&c.offN[r]!=null?" #"+c.offN[r]:""; return (r===4?"the tight end":r===5?"the slot receiver":r===1?"the running back":"the receiver")+n };
   // round 120 (Ian: "passes should at some frequency be dropped or deflected"): an incompletion's kind, by hash (no draw,
   // so the play and the box are unchanged): about one in eight dropped and three in ten broken up, as the NFL's are (drops

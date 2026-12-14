@@ -124,15 +124,23 @@ function fbLeagueSurnames(){ const k=(typeof SEA!=="undefined"&&SEA)?SEA.year+"|
    Display only: it reads the roster through fbFit, which is what the game itself uses to pick who plays, so
    no weight moves, nothing is gated, and a career on any engine shows the men it was already fielding. */
 const FB_XI_OFF=[[0,1,"QB"],[1,1,"RB"],[2,2,"WR"],[3,1,"WR"],[4,4,"OL"]];
+/* round 151: the second man at the receiver's own spot is the tight end, the man the clip already stands at
+   slot 4. He is a roster man, so he carries a rating and the starters' average counts him. */
+const FB_XI_TE=[3,1,"TE",1];   /* the SECOND man at the receiver's spot: the one FB44_OF seats at clip slot 4 */
 const FB_XI_DEF=[[5,2,"EDGE"],[6,2,"DT"],[7,3,"LB"],[8,2,"CB"],[9,2,"S"]];
 function fbXIFlat(t){
   try{
     const R=(typeof SEA!=="undefined"&&SEA&&SEA.roster&&SEA.roster[t])||null; if(!R||!R.length)return null;
     let H=new Set(); try{ H=new Set(SEA.talent.active(t).map(x=>x.idx)) }catch(e){ H=new Set() }
-    const men=[], take=(T)=>T.forEach(([i,n,lab])=>{
+    const seen=new Set();
+    const men=[], take=(T)=>T.forEach(([i,n,lab,from])=>{
       const F=fbFit(R,i,H);                       /* the fit men at that spot, the game's own order */
-      for(let k=0;k<n;k++){ const j=F[k]; if(j!=null&&R[j])men.push({j:j,u:i,lab:lab}) } });
+      /* from: start past the men this spot has already given the eleven, so the tight end is the receiver's
+         SECOND man and not the starter over again (measured: both read slot 3, so one man stood in it twice) */
+      let k=from||0, put=0;
+      while(put<n&&k<F.length){ const x=F[k++]; if(x==null||!R[x]||seen.has(x))continue; seen.add(x); men.push({j:x,u:i,lab:lab}); put++ } });
     take(FB_XI_OFF);
+    if(fbOff51On())take([FB_XI_TE]);
     /* round 151: the tight end and the centre, who are not on the roster grid (see FB_OFF51 above). They carry
        no slot, so they ride as `spec` and the roster screen draws them beside the nine. */
     const X=fbOff51(t);
@@ -162,7 +170,12 @@ function sportXISlots(t){ return fbXIFlat(t) }
    he ages with the calendar and his successor is already decided. Nothing is stored that a save must carry, and
    a career that adopts 51 at its summer finds the same two men a new career would.
    The honest limit is the kicker's: NAMED, not simulated. Giving the line real weight is a separate build. */
-const FB_OFF51=[["TE","Tight end"],["C","Centre"]];
+/* MEASURED, and it changed this design: the roster already carries extra receivers at the tight end's clip
+   slot who are NEVER targeted (108 catches over four pro games went to slots 2, 3, 1 and 5 and none to slot 4).
+   Those men have ratings, player pages, season stats and development. So the tight end is one of THEM, not an
+   invented man, and only the fifth lineman is invented, which costs nothing: no football game here records a
+   stat for a lineman. */
+const FB_OFF51=[["C","Centre"]];
 const FB_OFF51_GEN=4;                                   /* a four-year generation, as a college career runs */
 const FB_OFF51_CACHE={};                                /* computed, never stored on the universe: see fbOff51 */
 function fbOff51On(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=51 }
