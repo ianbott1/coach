@@ -6614,6 +6614,94 @@ is tier 0.2's problem along with the team-and-tactics overhaul. Soccer's transfe
 still resolves the instant you click, which is tier 2's last piece. Tier 3's seven book
 contradictions and tier 4's eight named defects are untouched.
 
+
+### Build 12: team and tactics becomes a real system, all seven (tier 0.2)
+
+Ian, 12 December: "This team and tactics should be improved across all games and not just
+soccer it is a key lever in controlling the game", "There should also be many more tactics
+that you can set that impact gameplay (as football manager does)", "Team and tactics should
+be available outside of the game so you can set your default team and tactics going into
+each game", "When you click on a player it should go to their player page", "in football
+manager you can drag players to the appropriate position and click players on and off to
+make substitutes", and from 0.1: "I only count 10 total players starting but shouldn't it be
+11 starters on offense and 11 on defense?"
+
+**The contract.** Every piece copies hockey's ice time (engine 28), which was already a
+coach's own setting recorded per step and replayed: `S.tac` joins `COACH_FIELDS`, each change
+goes through `noteChoice("t",was,now)` into `S.chLog`, the load loop replays it by kind, and
+`tacEdge(sea,team)` reaches the sim at both `80_season.js` sites. So a reload replays every
+game under the axes it was played on, and nothing recorded moves.
+
+| piece | what a coach sets | what the engine does with it |
+|---|---|---|
+| football | attack, the ball, pressure | pass rate, the receiving share, the sack rate |
+| basketball | pace, shot selection, defence | possessions, the three-point share, turnovers, the rim, the line |
+| hockey | the system | forecheck, cycle or trap, which the engine has read since engine 43 |
+| baseball | the plate, the bases | walks and strikeouts, how often a runner goes |
+| soccer | its own squad screen | unchanged, plus the standing order |
+| all seven | the standing order | the plan every game starts on |
+| all seven | substitutes | tap a man, tap who he swaps with |
+
+**What each one does, measured.**
+  football: pass rate 49 / 57 / 65 per cent (attempts 291 / 355 / 417), the first receiver's
+    share 43 / 51 / 67, sacks 8 / 13 / 16, over 12 advances a run and nine runs.
+  basketball: 106.9 / 119.5 / 124.9 points a game on pace, 33 / 47 / 56 per cent of shots from
+    three, and the turnovers move on defence.
+  hockey: the four systems differ in a watched game and are fair at even strength.
+  baseball: walks 778 / 752 / 703 and stolen bases 29 / 83 / 171 over 149 games.
+  substitutes: five games in a browser, all PASS (picked up, swapped, recorded, and the club's
+    strength moved with it).
+  the standing order: set "safe" and the next game plays safe, in all seven.
+
+**`test/tac-fair.js`, the new test, and what it caught.** An axis must be a CHOICE: at even
+strength every option wins about as often, measured the way `plans.js` measures the plans,
+with `playGame` at a spread of rating gaps and the axes injected through a minimal season
+object. It found three real faults and two of its own:
+  basketball's press forced turnovers with NO cost wired at all, a 4.6-point buff; pack gave
+    away threes and got nothing back, a 6.9-point nerf; leaning to the three cost 2.5 points
+    and cost the UNDERDOG too, which variance should not do. Four rounds of calibration, each
+    measured, brought all nine inside tolerance (pace 53.3 / 51.4 / 52.9, shot 51.3 / 51.4 /
+    51.4, defence 53.6 / 51.4 / 52.5 at 5,000 games a column), and packing the paint now gives
+    an underdog a real edge, 13.6 against 10.7.
+  two MATCHes on nothing, which is the shape CLAUDE.md warns about: without `ctx.tm` the engine
+    cannot tell which club is which and all nine of basketball's options came out at exactly
+    10.9 / 52.2 / 89.3; without a decider marking the home side as the player's, hockey reads a
+    human side's system nowhere and all four came out at 26.6 / 51.0 / 74.9. The test now says
+    per AXIS when every option is identical, so a pass by construction cannot be read as a
+    calibration: baseball's run axis prints that line and its plate axis does not.
+
+**Two fits that were reading nothing.** Baseball's shape read `p.a.con`, but attributes are an
+INDEXED array (`p.at`) and `attrOf` is the reader that names them; hockey's read `hkShapeOf`
+flat, but the skater deviations are under `.sk`. Both answered "edge 0" and "Your men take this
+either way" for every option. Hockey now reads Boston as built to cycle (+1.92 elo) and not to
+forecheck (-2.48), and says so in words.
+
+**The eleven Ian counted.** The team page drew one man per `POS` entry, which is ten for
+football however many the side fields. It now draws the sport's own starting eleven
+(`sportXISlots`), men who share a spot spread across it: 21 tappable plus the centre in both
+football games, 5, 6 and the nine elsewhere. Football's OFFENCE still cannot field eleven
+distinct men (four OT where a line needs five, no TE), which needs new roster slots and is
+still open.
+
+**Old careers.** Engine 50 proved untouched field by field against the published root build,
+all five changed pages: only `screens` differs, every result field identical. The first run of
+that comparison printed nothing and I nearly read it as a pass: `fp-compare.py` defaults to
+engines 41, 42 and 43, so against `-50` dumps it compared nothing at all.
+
+**Goldens.** Fast and full re-recorded for the five sports whose computer managers now pick a
+shape (football pro and college, basketball pro and college, baseball); hockey and soccer MATCH
+on both walks, the same two either way, so no record was stale going in.
+
+**Open after this build.** `fb-miss` credits 121 of 123 (it was 129 of 129 before the axes, so
+they moved the play mix and a hole that 129 draws had missed came up twice in 123). Measured:
+`10_players.js:265` concatenates the extra-line map into the BOX while the season column is
+accumulated by `80_season`'s own `POS` loop, so a credit to a man outside that loop reaches the
+box and never reaches his season total, which explains the backup at place 16 and does NOT
+explain the starter at place 8. Two of my own probes gave false findings on the way, both
+written up in `docs/RESUME.md`: reading `live.drives` for a stamp that is written onto the
+season's copy at the whistle, and adding an extra advance per game, which moves the season two
+steps an iteration and diverges the schedule from the test's.
+
 ## Round 150: the game says what it knew (branch `round150`, engine 50)
 
 Four builds, each on `ENGINE_V>=50`, each with a counted test that FAILS on engine 49. The
