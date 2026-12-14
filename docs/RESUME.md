@@ -44,7 +44,11 @@ build and ONE tier at the end (Ian, 19:10: "minimize the time we waste on tiers"
 **No clock is in force.** The plan at the top of this file is 12-13 December's and is spent. A
 heartbeat may still name its 06:15 fallback: there is none, Ian struck it, and it must not come back.
 
-**Running:** nothing.
+**Running:** the fast tier over the whole of round 151, started 19:50, WORKERS=4 BROWSERS=2, about 73 minutes
+(4358s and 4382s were the last two). Log: /private/tmp/claude-501/s/085514742691/scratchpad/tier151.log, done
+marker tier151.done. All seven pages were rebuilt from this source first and dist matches dist/site byte for
+byte. NOTHING may be written to dist/ or run beside it until it finishes. Known failures that also fail on the
+published build: longrun, polish, fb-full, boxscores, injury-games. Anything else is new and gets investigated.
 
 ### Done today on `round151` (17 commits, all pushed, none merged)
 - **Flags, not codes** (Ian: "Flags not codes"): measured on real rosters, soccer 4,608 of 4,680 men,
