@@ -49,17 +49,20 @@ function tacOf(sea,team){
   const out={pace:"bal",shot:"bal",def:"bal"};
   if(!bbTacOn()||!sea||!team)return out;
   if(sea.userTeam===team){ const T=sea.tac||{}; Object.keys(out).forEach(k=>{ if(BB_TAC[k]&&BB_TAC[k].opts[T[k]])out[k]=T[k] }); return out }
+  /* A computer club's shape is fixed for the SEASON, from its name and the year alone, never from the roster and the
+     injury list as they stand when this is called. Round 151 measured why, in baseball first: it read the current
+     men, a trade changes them, and the axis feeds tacEdge, which feeds the edge that decides a simmed score. So a
+     game played BEFORE a trade replayed afterwards under a different axis, and test/trades.js failed exactly there.
+     Football's and basketball's trades tests passed, but they read the roster the same way, so the break was latent
+     in both. A career's replay is the one thing in this codebase that may never drift. */
   try{
-    const S0=bbTacShape(sea,team); if(!S0)return out;
-    Object.keys(BB_TAC).forEach(k=>{
-      const ks=Object.keys(BB_TAC[k].opts).filter(o=>BB_TAC[k].opts[o].fit);
-      let best="bal", bv=0;
-      ks.forEach(o=>{ const v=bbTacFit(S0,BB_TAC[k].opts[o]); if(v>bv+0.04){ bv=v; best=o } });
-      if(best==="bal"){ const h=Math.abs(strHash("bbtac|"+team+"|"+k+"|"+(sea.year||0)))%10; if(h<3)best=ks[h%ks.length] }
-      out[k]=best });
+    const h=Math.abs(typeof strHash==="function"?strHash("bbtac|"+team+"|"+(sea.year||0)):0);
+    Object.keys(BB_TAC).forEach((k,q)=>{ const ks=Object.keys(BB_TAC[k].opts).filter(o=>BB_TAC[k].opts[o].fit);
+      if(!ks.length)return;
+      const pick=(h>>(q*3))%(ks.length+2);          /* two chances in (n+2) of staying on the middle */
+      out[k]=pick<ks.length?ks[pick]:"bal" });
   }catch(e){}
   return out }
-
 function bbTacShape(sea,team){
   try{ const R=sea&&sea.roster&&sea.roster[team]; if(!R)return null;
     const H=sea.talent?new Set(sea.talent.active(team).map(x=>x.idx)):null;

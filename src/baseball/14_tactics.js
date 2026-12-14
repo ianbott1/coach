@@ -37,14 +37,26 @@ function tacOf(sea,team){
     Object.keys(BS_TAC).forEach(k=>{ if(BS_TAC[k].opts[T[k]])out[k]=T[k] }); return out }
   /* a computer club leans on what its men are, from its own roster and a hash of its name: no new dice draw, so a
      replay is identical (the same contract football's and basketball's CPU picks use). */
-  /* attributes are an INDEXED array on a player (p.at), not named keys: attrOf is the reader that names them, on
-     the 1-20 scale the grids show. Reading p.a.spd returned nothing and every fit came out 0, which the first
-     measurement reported as "edge 0" in all six rows. */
+  /* The plate axis is at the strength it was calibrated to. It was briefly softened on a wrong reading: bs-manager
+     reported switch-hitters' split at .020 against its .020 cap on this build and .016 on the published one, which
+     looked like the axis bending the league's platoon shape. Measuring the PUBLISHED build on two more seed pairs
+     answered it: with no axis at all it reads .016, .012 and .010, so the test swings about .006 on seed alone and
+     the single comparison proved nothing. The numbers are measured across the same three pairs below. */
+  /* A computer club's shape is fixed for the SEASON, from its name and the year alone, and never from the roster
+     as it stands when this is called. Round 151 measured why: it read the current nine, a trade changes the nine,
+     and the axis feeds tacEdge, which feeds the edge that decides a simmed score. So replaying a game played BEFORE
+     a trade gave it a different axis and a different result, and test/trades.js failed exactly there ("Boston's
+     games before the trade still replay to their scores, 2 of 3"), in baseball alone of the five. A career's
+     replay is the one thing in this codebase that may never drift. */
   try{
-    const S0=bsTacShape(sea,team); if(!S0)return out;
-    const h=(typeof strHash==="function"?strHash(team+"|bstac"):0)%3;
-    out.run=S0.spd>0.03?"green":S0.spd<-0.03?"hold":(h===0?"green":h===1?"hold":"bal");
-    out.plate=S0.eye>0.03?"work":S0.eye<-0.03?"early":(h===0?"work":h===1?"early":"bal");
+    const h=Math.abs(typeof strHash==="function"?strHash("bstac|"+team+"|"+(sea.year||0)):0);
+    /* the same even draw football and basketball use: each option once, the middle twice, so no option is the
+       league's default. The first table here was 40 per cent green, and green is 2.10x on the steal, which would
+       have lifted league steal attempts by about a third by construction rather than by any club's choice. */
+    Object.keys(BS_TAC).forEach((k,q)=>{ const ks=Object.keys(BS_TAC[k].opts).filter(o=>BS_TAC[k].opts[o].fit);
+      if(!ks.length)return;
+      const pick=(h>>(q*3))%(ks.length+2);
+      out[k]=pick<ks.length?ks[pick]:"bal" });
   }catch(e){}
   return out;
 }

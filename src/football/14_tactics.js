@@ -46,23 +46,20 @@ function tacOf(sea,team){
   const out={lean:"bal",tgt:"bal",prs:"bal"};
   if(!fbTacOn()||!sea||!team)return out;
   if(sea.userTeam===team){ const T=sea.tac||{}; Object.keys(out).forEach(k=>{ if(FB_TAC[k]&&FB_TAC[k].opts[T[k]])out[k]=T[k] }); return out }
+  /* A computer club's shape is fixed for the SEASON, from its name and the year alone, never from the roster and the
+     injury list as they stand when this is called. Round 151 measured why, in baseball first: it read the current
+     men, a trade changes them, and the axis feeds tacEdge, which feeds the edge that decides a simmed score. So a
+     game played BEFORE a trade replayed afterwards under a different axis, and test/trades.js failed exactly there.
+     Football's and basketball's trades tests passed, but they read the roster the same way, so the break was latent
+     in both. A career's replay is the one thing in this codebase that may never drift. */
   try{
-    const R=sea.roster&&sea.roster[team]; if(!R)return out;
-    const H=sea.talent?new Set(sea.talent.active(team).map(x=>x.idx)):new Set();
-    const S0=typeof fbShapeOf==="function"?fbShapeOf(R,H):null; if(!S0)return out;
-    Object.keys(FB_TAC).forEach(k=>{
-      const ks=Object.keys(FB_TAC[k].opts).filter(o=>FB_TAC[k].opts[o].fit);
-      let best="bal", bv=0;
-      ks.forEach(o=>{ const v=fbTacFit(S0,FB_TAC[k].opts[o]); if(v>bv+0.04){ bv=v; best=o } });
-      /* a club whose shape says nothing leans a little anyway, the way a real staff has a preference */
-      if(best==="bal"){ const h=Math.abs(strHash("fbtac|"+team+"|"+k+"|"+(sea.year||0)))%10;
-        if(h<3)best=ks[h%ks.length] }
-      out[k]=best });
+    const h=Math.abs(typeof strHash==="function"?strHash("fbtac|"+team+"|"+(sea.year||0)):0);
+    Object.keys(FB_TAC).forEach((k,q)=>{ const ks=Object.keys(FB_TAC[k].opts).filter(o=>FB_TAC[k].opts[o].fit);
+      if(!ks.length)return;
+      const pick=(h>>(q*3))%(ks.length+2);          /* two chances in (n+2) of staying on the middle */
+      out[k]=pick<ks.length?ks[pick]:"bal" });
   }catch(e){}
   return out }
-
-/* How well a side's shape fits an option: what it leans towards against what it leans away from, as a share of the
-   side's own level, so a balanced roster scores 0 and the number does not grow with a better team. */
 function fbTacFit(S0,O){
   if(!O||!O.fit)return 0;
   const pick=k=>{ const v=(S0.o&&S0.o[k]!=null)?S0.o[k]:(S0.d&&S0.d[k]!=null?S0.d[k]:null); return v };
