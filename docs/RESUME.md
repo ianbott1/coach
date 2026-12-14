@@ -297,6 +297,25 @@ The gap was far narrower than I first reported, and finding that out took correc
 **NEXT:** the one real gap left is **soccer**, whose live tactics page is its own surface and carries no axis
 buttons at all. Then the round is closed and it is freeze, re-record, one tier.
 
+**FOUND, a shipped bug in soccer, and NOT yet fixed: a substitution made from the squad page during a match
+silently does nothing.** (tools/measure/sc-subreg.js, which fails on dist AND on the published root build.)
+- Soccer has no tactical axes at all (no `14_tactics.js`, no `SC_TAC`); its tactical surface is the squad page,
+  where a swap is picking a man on the pitch and then one on the bench IN THE SAME UNIT.
+- With a match on, that handler calls `setActMidGame("s"+u+":"+j+":"+out)`, for example **s0:6:0**. The engine's
+  own mid-game acts are **s1, s2, s3, s4, s5** (one per unit, each already naming who comes on for whom) and
+  **app:press, app:block, app:wing, app:direct**. `setActMidGame` takes an id only if `actsFor` holds it or
+  `actOk` accepts it, and neither does, so nothing is recorded: `live.pm` goes `[]` -> `[]` on both builds.
+- The fix is NOT a one-liner and should not be rushed at the end of a session. Firing the engine's own `"s"+u`
+  would make a substitution happen but with the engine's choice of man, not the player's, which is a different
+  lie. Doing it properly means teaching soccer's `actsFor`/`actOk` to accept a specific pair, and that id goes
+  into `live.pm` and `S.planMid`, which replay. Engine 52 is already open, so it has a home. Advisor first.
+- Soccer's approach changes (`app:press` and friends) are offered on the live screen itself and are untested here.
+
+**DONE meanwhile, soccer's Back.** Its page uses `[data-tacback]`, not the shared `[data-tpback]`, so the Back fix
+earlier in the round missed it and a match parked behind the squad page stayed parked. Fixed the same way, and a
+match now runs to the final whistle after a visit (18 drives in both the control and the visited run, where the
+visited one used to stop at 6).
+
 **Then, once the round is frozen:** the seven fast goldens (this changed markup inside the app, so the `screens`
 hash may move; CSS would not have), the five fulls, and ONE fast tier at `WORKERS=4 BROWSERS=4`. Not before the
 build list is closed: that is the rule Ian set on 14 December and it is in CLAUDE.md.

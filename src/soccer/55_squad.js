@@ -330,7 +330,12 @@ function sportTacticsBind(){ if(typeof document==="undefined")return;
     if(typeof save==="function")save(); render() });
   document.querySelectorAll("[data-tacm]").forEach(b=>b.onclick=()=>{ const k=b.dataset.tacm; if(!SC_CM[k])return;
     if(scTacticsLive()){ setActMidGame("cm:"+k); render(); return } S.subMode=k; save(); render() });
-  document.querySelectorAll("[data-tacback]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; scPick=null; render() });
+  /* round 152: the same fix the shared team page got. Back cleared the page and rendered, so a match parked
+     while you looked at the squad stayed parked and you landed on the team screen; soccer uses its own
+     [data-tacback], so the first fix missed it. With a match waiting, Back goes straight back to it. */
+  document.querySelectorAll("[data-tacback]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; scPick=null;
+    if(typeof liveAway!=="undefined"&&liveAway&&typeof live!=="undefined"&&live&&!live.done){ backToLive(); return }
+    render() });
   document.querySelectorAll("[data-tacgame]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; scPick=null; backToLive() });
   document.querySelectorAll("[data-tacon]").forEach(b=>b.onclick=()=>{ const [u,j]=b.dataset.tacon.split(":").map(Number); scPick=scPick&&scPick.j===j?null:{u,j}; render() });
   document.querySelectorAll("[data-tacin]").forEach(b=>b.onclick=()=>{ if(!scPick)return; const [u,j]=b.dataset.tacin.split(":").map(Number); if(u!==scPick.u)return; const out=scPick.j; scPick=null;
