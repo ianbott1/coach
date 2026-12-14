@@ -49,14 +49,30 @@ function liveStatsHTML(){
   if(!MOMENTS_ON||typeof live==="undefined"||!live||!live.g||!live.drives||!live.drives.length||typeof sportBox!=="function")return "";
   const H=typeof liveH==="function"?liveH():0, A=typeof liveA==="function"?liveA():0;
   let b=""; try{ b=sportBox(Object.assign({},live.g,{drives:live.drives.slice(),h:H,a:A,hp:H,ap:A,live:true}))||"" }catch(e){ b="" } if(!b)return "";
-  return `<details class="boxscore livestats"${liveStatsOpen?" open":""}><summary>Game stats so far</summary>${b}</details>` }
+  /* round 152 (Ian, Tier 1 item 3): "At breaks in the game (like end of quarter, half time) you should always be
+     able to see not only team stats but also player stats." The men's lines existed and were drawn only inside
+     hlFeedHTML, which returns nothing unless the play-by-play is on or the mode is Full match, so the two panels
+     were mutually exclusive: measured on the published build at 20 of 20 (five games, four modes), the team table
+     without the men in key, goals and all, and the men without the team table in full. They travel together now,
+     in the panel every live render appends. */
+  const men=(typeof hlStatHTML==="function")?hlStatHTML():"";
+  return `<details class="boxscore livestats"${liveStatsOpen?" open":""}><summary>Game stats so far</summary><div class="lsbox">${b}</div>${men}</details>` }
 /* round 136 (Muse: "stats a stretch behind"): the live box score patched in place as the court plays (a sport that
    counts what the court has shown: HL_SPORT.liveLines; the page drew it once a stretch, at the stretch's start) */
 let liveBoxK="";
-function liveBoxPatch(){ try{ if(typeof document==="undefined"||typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveLines!=="function"||typeof live==="undefined"||!live||live.done||typeof sportBox!=="function")return;
+function liveBoxPatch(){ try{ /* round 152: in Full match the live screen patches in place instead of re-rendering, so the panel that core
+     99 appends on a render was never there at all once play began: measured, details.livestats absent in all five
+     games in that mode while liveStatsHTML() was returning 2,124 characters. Put it up if it is missing. */
+  if(typeof document!=="undefined"&&typeof live!=="undefined"&&live&&!live.done&&!document.querySelector("details.livestats")){
+    const A=document.getElementById("app"), h=liveStatsHTML(); if(A&&h)A.insertAdjacentHTML("beforeend",h) }
+  if(typeof document==="undefined"||typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveLines!=="function"||typeof live==="undefined"||!live||live.done||typeof sportBox!=="function")return;
   const d=document.querySelector("details.livestats"); if(!d||!d.querySelector)return; const Hd=live.hold&&!live.ask?live.hold:null, H=Hd?Hd.h:liveH(), A=Hd?Hd.a:liveA();
   const b=sportBox(Object.assign({},live.g,{drives:typeof liveShown==="function"?liveShown():live.drives.slice(),h:H,a:A,hp:H,ap:A,live:true}))||""; if(!b||(b===liveBoxK&&d.querySelector("table")))return; liveBoxK=b;
-  const sm=d.querySelector("summary"); d.innerHTML=(sm?sm.outerHTML:"<summary>Game stats so far</summary>")+b }catch(e){} }
+  /* round 152: write ONLY the team table's own container. This used to set the whole panel's innerHTML to the
+     summary plus the table, which wiped the men's lines beside it: measured in basketball's Full match, the one
+     game whose court patches a box as it plays. */
+  const bx=d.querySelector(".lsbox"); if(bx){ bx.innerHTML=b; return }
+  const sm=d.querySelector("summary"); d.innerHTML=(sm?sm.outerHTML:"<summary>Game stats so far</summary>")+`<div class="lsbox">${b}</div>`+((typeof hlStatHTML==="function")?hlStatHTML():"") }catch(e){} }
 function boxHTML(g,open,step){
   if(!MOMENTS_ON||!g||!g.drives||!g.drives.length||typeof sportBox!=="function")return "";
   let b=""; try{ b=sportBox(g)||"" }catch(e){ b="" } if(!b)return "";

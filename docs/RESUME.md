@@ -188,6 +188,58 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
+Nothing.
+
+## Next action: round 152, the rest of Ian's item 3
+**DONE, the player-stats half.** At a break you now see the men's lines as well as the team table, in all five games
+with a live match and in all four viewing modes. test/live-both.js is in the fast tier and fails 19 of 20 on the
+published root build.
+- What was wrong, measured rather than guessed: the men's lines already existed in every sport (`HL_SPORT.liveStats`)
+  and core already rendered them (`hlStatHTML` -> `#lstats`), but that was called only from `hlFeedHTML`, which
+  returns nothing unless the play-by-play is on or the mode is Full match. So the two panels were mutually
+  exclusive: the team table without the men in key, goals and all, and the men without the team table in full.
+- Three things fixed it: the men now ride inside the live stats panel that every render appends; the panel is put up
+  in Full match, where the screen patches in place instead of re-rendering and so never had it at all; and the
+  patcher writes only into the team table's own container, where it used to set the whole panel's innerHTML and wipe
+  the men beside it (basketball's court patches a box as it plays, which is why it showed there alone).
+
+**NEXT, the access half**, which is the rest of his sentence: "it should be easy to access that page or leave the
+game and come back". There is already a `leavebar` at 99_app.js:4609 that mentions `sportTacticsView`, so check what
+it does today before building anything.
+
+**Then, once the round is frozen:** the seven fast goldens (this changed markup inside the app, so the `screens`
+hash may move; CSS would not have), the five fulls, and ONE fast tier at `WORKERS=4 BROWSERS=4`. Not before the
+build list is closed: that is the rule Ian set on 14 December and it is in CLAUDE.md.
+
+## Where things are, 12 December 2026, 18:46
+
+**Rounds 149 and 150 are LIVE.** Ian merged both and pushed; `origin/main` is at `899f7719`,
+which is round 150's release commit. Nothing below is waiting on either of them. The older
+sections of this file describe those rounds and are history now, kept for their measurements.
+
+**No overnight plan or clock is in force.** A heartbeat may refer to one at the top of this
+file; there isn't one tonight. Work is proceeding piece by piece on round 151, and the
+standing rules still hold: Ian merges, pushes, publishes and releases.
+
+## Round 151 is in progress, branch `round151`, engine 51
+
+Branched off main (`899f7719`) after the advisor caught this checkout sitting ON main, which
+is the round 142 trap. Check the branch before every first commit.
+
+**Build 1, committed `3e4c2621`: draft night's room reacts to the picks.**
+`dnRoomLines` in `src/core/91_draftnight.js` interleaves up to two lines with the pick
+ticker, from facts that already existed (your board in your order, your scouts' reads, the
+picks): a man off your board taken, a run when three of the last five share a position, and
+failing both, who just went. Measured in pro football and hockey.
+
+**UNGATED, Ian's decision, 12 December 2026.** `dnRoomV51()` returns true on every engine.
+Gating would have cost testers a whole draft, since the engine is adopted when the summer
+commits and the draft runs before that. Verified by measurement: an `ENGINE_NOW=50` career
+draws the room in both sports. The cost is that the old-career proof will show `screens`
+moving wherever a draft is drawn; that is expected and must be measured and named, not
+waved through. Round 149 set the precedent with the h2h line.
+
+### Running
 Nothing. Round 151 is released: merged to main as a fast-forward (fbfccb3b), pushed, and all seven pages verified
 live and byte-identical at ianbott1.github.io/coach. Work continues on branch `round152`.
 
