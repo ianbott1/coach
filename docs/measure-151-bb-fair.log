@@ -1,0 +1,14 @@
+  engine under test: 51
+basketball-coach-pro.html — your win % by axis option; columns = your rating minus theirs (2500 games each)
+                         -300       0     300
+  pace slow             11.6    53.3    88.8 
+  pace bal              10.7    51.4    89.6 
+  pace run              10.7    52.9    90.6 
+  shot paint            10.0    51.3    89.1 
+  shot bal              10.7    51.4    89.6 
+  shot three            11.8    51.4    90.5 
+  def pack              13.6*   53.6    90.5 
+  def bal               10.7    51.4    89.6 
+  def press             11.9    52.5    90.6 
+  options checked: 9, columns 27
+MATCH

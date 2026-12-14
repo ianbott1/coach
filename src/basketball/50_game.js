@@ -423,7 +423,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
        moves how often a possession is given away; neither changes how well a shot goes in. */
     if(typeof bbTacShare==="function"&&ctx.tm){
       modH.share=(modH.share||0)+bbTacShare(ctx.tm[0],ctx.tm[1]); modA.share=(modA.share||0)+bbTacShare(ctx.tm[1],ctx.tm[0]);
-      modH.to=(modH.to||0)+bbTacTO(ctx.tm[0],ctx.tm[1]);          modA.to=(modA.to||0)+bbTacTO(ctx.tm[1],ctx.tm[0]); }
+      modH.to=(modH.to||0)+bbTacTO(ctx.tm[0],ctx.tm[1]);          modA.to=(modA.to||0)+bbTacTO(ctx.tm[1],ctx.tm[0]);
+      modH.p2=(modH.p2||0)+bbTacP2(ctx.tm[0],ctx.tm[1])+(typeof bbTacSelfP2==="function"?bbTacSelfP2(ctx.tm[0]):0);
+      modA.p2=(modA.p2||0)+bbTacP2(ctx.tm[1],ctx.tm[0])+(typeof bbTacSelfP2==="function"?bbTacSelfP2(ctx.tm[1]):0);
+      modH.f2=(modH.f2==null?1:modH.f2)*bbTacFoul(ctx.tm[0],ctx.tm[1]); modA.f2=(modA.f2==null?1:modA.f2)*bbTacFoul(ctx.tm[1],ctx.tm[0]); }
     if(SH){ shAdd(modH,"home",s); shAdd(modA,"away",s) }   // engine 11: each side's shape against the other's
     let dh=0,da=0, nA=n;
     const pressH=st.late.home==="press", pressA=st.late.away==="press";

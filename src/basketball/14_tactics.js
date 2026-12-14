@@ -7,26 +7,35 @@ const BB_TAC={
   pace:{l:"Pace", q:"How fast do you want to play?", idx:0,
     opts:{
       slow:{l:"Slow it down", d:"Fewer possessions. A close game stays close, and a bad night stays survivable.",
-            tempo:0.90, fit:{up:["id","pd"],dn:["ath","sta"]}, td:-0.010, to:-0.012},
+            tempo:0.90, sp2:+0.008, fit:{up:["id","pd"],dn:["ath","sta"]}},
       bal: {l:"Normal",       d:"Take the game as it comes."},
-      run: {l:"Run",          d:"Get out and go. More possessions for both sides, and your legs have to last.",
-            tempo:1.12, fit:{up:["ath","sta"],dn:["id"]}, td:+0.012, to:+0.016}
+      run: {l:"Run",          d:"Get out and go. More possessions for both sides, and the ball looser at both ends.",
+            tempo:1.12, sp2:+0.012, fit:{up:["ath","sta"],dn:["id"]}}
     }},
   shot:{l:"Shot selection", q:"Where do you want your shots from?", idx:1,
     opts:{
-      paint:{l:"Pound it inside", d:"Get to the rim and to the line. Fewer cold nights, and a lower ceiling.",
-             share:-0.16, fit:{up:["fin","reb"],dn:["sht"]}, td:-0.014, to:-0.010},
+      /* sto: what the side itself gives away. Measured (tac-fair, 2400 games at even strength): leaning to the
+         three cost 2.5 points of win rate and cost the UNDERDOG too, which variance should not do, because pushing
+         past the engine's efficient mix loses expected points with nothing paying it back. A three-point offence
+         gives the ball away less, since nobody is driving into traffic, and an inside one gives it away more. That
+         is the trade, and it is true of the real game. */
+      paint:{l:"Pound it inside", d:"Get to the rim and to the line. Fewer cold nights, a lower ceiling, and the ball in traffic.",
+             share:-0.16, sto:-0.002, fit:{up:["fin","reb"],dn:["sht"]}},
       bal:  {l:"Mixed",         d:"Take what the defence gives you."},
-      three:{l:"Let it fly",    d:"Hunt threes. More blowouts, in both directions.",
-             share:+0.18, fit:{up:["sht","ply"],dn:["fin","reb"]}, td:+0.016, to:+0.020}
+      three:{l:"Let it fly",    d:"Hunt threes. More blowouts, in both directions, and fewer balls lost inside.",
+             share:+0.18, sto:-0.007, fit:{up:["sht","ply"],dn:["fin","reb"]}}
     }},
   def:{l:"Defence", q:"How do you want to guard them?", idx:2,
     opts:{
-      pack: {l:"Pack the paint", d:"Wall off the rim and live with the open three.",
-             dto:-0.012, dshare:+0.10, fit:{up:["id","reb"],dn:["pd"]}, td:-0.008, to:-0.010},
+      /* Measured and recalibrated (test/tac-fair.js, 2400 games at even strength): the first numbers made press a
+         4.6-point BUFF and pack a 6.9-point nerf, because press forced turnovers with no cost wired at all while
+         pack gave away threes and got nothing back. Press pays for it at the line (f2, the foul rate on a two) and
+         pack is paid for at the rim (dp2, how often their twos go in). */
+      pack: {l:"Pack the paint", d:"Wall off the rim and live with the open three. They shoot it from outside; inside, they have to earn it.",
+             dto:-0.004, dshare:+0.15, dp2:-0.026, fit:{up:["id","reb"],dn:["pd"]}, td:-0.008, to:-0.010},
       bal:  {l:"Normal",         d:"Guard your man and help where you can."},
-      press:{l:"Press",          d:"Pick them up full court. More turnovers, more fouls, tired legs.",
-             dto:+0.020, dshare:-0.06, fit:{up:["pd","ath","sta"],dn:["id"]}, td:+0.010, to:+0.022}
+      press:{l:"Press",          d:"Pick them up full court. More turnovers, and more trips to the line for them.",
+             dto:+0.011, dshare:-0.03, dfoul:1.14, fit:{up:["pd","ath","sta"],dn:["id"]}, td:+0.010, to:+0.022}
     }}
 };
 
@@ -75,8 +84,23 @@ function bbTacTempo(team){ if(!bbTacOn()||typeof SEA==="undefined"||!SEA||!team)
 function bbTacShare(team,oppTeam){ if(!bbTacOn()||typeof SEA==="undefined"||!SEA||!team)return 0;
   const O=BB_TAC.shot.opts[tacOf(SEA,team).shot], D=oppTeam?BB_TAC.def.opts[tacOf(SEA,oppTeam).def]:null;
   return ((O&&O.share)||0)+((D&&D.dshare)||0) }       /* their defence pushes you out or walls you off */
-function bbTacTO(team,oppTeam){ if(!bbTacOn()||typeof SEA==="undefined"||!SEA||!oppTeam)return 0;
-  const D=BB_TAC.def.opts[tacOf(SEA,oppTeam).def]; return (D&&D.dto)||0 }
+function bbTacTO(team,oppTeam){ if(!bbTacOn()||typeof SEA==="undefined"||!SEA)return 0;
+  let v=0;
+  if(oppTeam){ const D=BB_TAC.def.opts[tacOf(SEA,oppTeam).def]; v+=(D&&D.dto)||0 }           /* their press */
+  if(team){ const T=tacOf(SEA,team); Object.keys(BB_TAC).forEach(k=>{ const O=BB_TAC[k].opts[T[k]]; if(O&&O.sto)v+=O.sto }) }   /* your own shape */
+  return v }
+/* sp2: your own shape's effect on how often your twos go in. Pace costs win rate in BOTH directions, because the
+   engine's per-possession efficiency is tuned at the default pace, so each end is paid back with something true of
+   the real game: running produces easier early shots, slowing it down produces better execution.
+   what their defence does to your two-point shooting, and what their press gives you at the line */
+function bbTacSelfP2(team){ if(!bbTacOn()||typeof SEA==="undefined"||!SEA||!team)return 0;
+  const T=tacOf(SEA,team); let v=0;
+  Object.keys(BB_TAC).forEach(k=>{ const O=BB_TAC[k].opts[T[k]]; if(O&&O.sp2)v+=O.sp2 });
+  return v }
+function bbTacP2(team,oppTeam){ if(!bbTacOn()||typeof SEA==="undefined"||!SEA||!oppTeam)return 0;
+  const D=BB_TAC.def.opts[tacOf(SEA,oppTeam).def]; return (D&&D.dp2)||0 }
+function bbTacFoul(team,oppTeam){ if(!bbTacOn()||typeof SEA==="undefined"||!SEA||!oppTeam)return 1;
+  const D=BB_TAC.def.opts[tacOf(SEA,oppTeam).def]; return (D&&D.dfoul)||1 }
 
 /* what core draws */
 function sportTacTable(){ return bbTacOn()?BB_TAC:null }
