@@ -690,7 +690,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
       return own*makeF(side,m[side],m[other(side)])*lateF(side,s)*ampF(side);
     };
     const fH=finF("home"), fA=finF("away");
-    const G0=(scV12()?SC.goals*SC12.g:SC.goals)*(XI&&XI.gf||1);   // engine 26: the division's own scoring
+    const G0=(scV12()?SC.goals*SC12.g:SC.goals)*(XI&&XI.gf||1)*scWxMul();   /* round 153: the weather */   // engine 26: the division's own scoring
     let lamH=G0/SEGS*Math.exp(e/2)*rateOf("home")*fH;
     let lamA=G0/SEGS*Math.exp(-e/2)*rateOf("away")*fA;
     if(s>=12&&st.h!==st.a){ if(st.h<st.a){lamH*=1+SC.chase;lamA*=1+SC.exposed} else {lamA*=1+SC.chase;lamH*=1+SC.exposed} }
@@ -776,7 +776,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
   const extraTime=()=>{
     if(XI)["home","away"].forEach(sd=>{ if(humans[sd]&&benchMine(sd))return; st.seg=SEGS; autoSubs(sd,1) });   // engine 26: one more change, in its own window
     const e=(gap+(XI?(xiE("home")-xiE("away"))*GS:0))*SC.edge; st.ot=1;
-    const G0=(scV12()?SC.goals*SC12.g:SC.goals)*(XI&&XI.gf||1);
+    const G0=(scV12()?SC.goals*SC12.g:SC.goals)*(XI&&XI.gf||1)*scWxMul();   /* round 153: the weather */
     let gH, gA, chE=null; const ev=[];
     if(scV42()&&D30){   // engine 42: extra time as six more stretches of chains, the same expected goals
       const LH=G0*SC.etGoals*Math.exp(e/2)*makeF("home","balanced","balanced")*finF("home"), LA=G0*SC.etGoals*Math.exp(-e/2)*makeF("away","balanced","balanced")*finF("away");
@@ -905,9 +905,20 @@ function clubStyle(t,year){ return rosterStyle(t,year)||APPROACH_KEYS[strHash(t+
 /* round 92: the press from Stamina and Tackling, the low block from Positioning, the flanks from Pace, going direct from Heading */
 const sportStyleAttrs={press:"Stamina and Tackling",block:"Positioning",wing:"Pace",direct:"Heading"};
 function sportStyleScores(R){ const T=scShapeOf(R,null); return {press:T.sta+T.tck, block:T.pos, wing:T.pac, direct:T.hed} }
+/* Round 153, engine 53: the weather. One multiplier on the scoring rate, the same for both sides, because a heavy
+   pitch is heavy for everyone. Rain and wind take the most off, which is what a wet English afternoon looks like;
+   nothing here tells the player what to do about it. */
+let SC_WX=null;
+const SC_WX_M={ rain:[0.96,0.91], snow:[0.93,0.87], wind:[0.95,0.90], heat:[0.97,0.94], cold:[0.98,0.96] };
+function scWxMul(){
+  if(!SC_WX||typeof ENGINE_V==="undefined"||ENGINE_V<53)return 1;
+  const row=SC_WX_M[SC_WX.kind]; if(!row)return 1;
+  return row[Math.max(0,Math.min(row.length-1,(SC_WX.sev||1)-1))] }
+
 function gameCtx(h,a,year,step,sea){ return {fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
   sh:scV12()?{home:scShapeT(h),away:scShapeT(a)}:undefined, xi:typeof scXiCtx==="function"?scXiCtx(h,a,sea,step):undefined} }   // engine 26: the team sheets (55_squad)
 function playGame(rng, eloH, eloA, planH, planA, opts){
+  SC_WX=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=53&&opts&&opts.wx&&!opts.wx.dome)?opts.wx:null;   /* round 153 */
   opts=opts||{};
   const humans=opts.decide?{home:!!opts.userIsHome,away:!opts.userIsHome}:{home:false,away:false};
   const e=makeLiveGame(rng,eloH,eloA,planH,planA,humans,opts.playoff,opts.ctx);

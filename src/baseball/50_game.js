@@ -424,6 +424,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     const p={k:BS.k*dn*M.k, bb:(bsV26()?BS26R.bb:BS.bb)*up*M.bb, hbp:BS.hbp, s1:BS.s1*up*M.s1, s2:BS.s2*up, s3:BS.s3, hr:BS.hr*up*M.hr};
     // engine 17 (round 94): the plan your lineup suits, through its own outcomes (one-sided: twice the gap's log-odds a point)
     if(planAmpV()){ p.s1*=BS17.g; p.s2*=BS17.g; p.s3*=BS17.g; p.hr*=BS17.g; p.bb*=BS17.g }
+    bsWxP(p);   /* round 153: the weather, on how far the ball carries */
     if(ctx.lz&&planAmpV()){ const pl=st.mode[bat], E=ctx.spz&&humans[bat]&&planVsV()?planVsTot(bsFitZ(ctx.lz[bat],pl),-bsVsZ(ctx.spz[fs],pl),BS17.cap):bsFitZ(ctx.lz[bat],pl), xe=2*E*BS.edge,   /* engine 23: a person's plan against the day's starter */ w=BS17.w, Ef=ctx.spz&&humans[fs]&&planVsV()?planVsTot(bsFitZ(ctx.lz[fs],st.mode[fs]),-bsVsZ(ctx.spz[bat],st.mode[fs]),BS17.cap):bsFitZ(ctx.lz[fs],st.mode[fs]),
         xg=(1-w)*BS17.u*((1-BS17.d)*xe-BS17.d*2*Ef*BS.edge);
       if(xg){ p.s1*=Math.exp(xg*2.2); p.s2*=Math.exp(xg*2.2); p.hr*=Math.exp(xg*2.2); p.bb*=Math.exp(xg*2.2); p.k*=Math.exp(-xg*1.6) }
@@ -807,6 +808,23 @@ function sportPlanEvidence(o){ try{ const sp=spCtx(o,cardStepFor(o)), R=SEA.rost
   const z=bsSpZ(o,cardStepFor(o)), lean=z>0.25?"leans to Stuff: misses bats, which hurts Swing for the fences":z<-0.25?"leans to Control: walks few, which hurts Small ball":"no strong lean";
   return `${plSafe(o,sp.n)} starts for ${esc(o)}: Stuff ${attrShowP(p,'stf',A.stf)}, Control ${attrShowP(p,'ctl',A.ctl)}, ${lean} (${esc(bsSeasonLine(o,sp.n))})` }catch(e){ return null } }   // round 94: the reason line
 function sportPlanFitLine(t,pl){ return planAmpV()?planFitWords(t,pl,{safe:"contact and eye",aggressive:"power"}):"" }
+/* Round 153, engine 53: the weather. Baseball's weather is mostly about carry: a ball leaves the park in the heat
+   and dies in the cold or against a wind, which is the real game's best known weather effect. Rain takes a little
+   off everything. Both sides alike, and no postponements: the schedule fit is fragile and a dropped fixture would
+   be a far bigger change than Ian asked for. */
+let BS_WX=null;
+const BS_WX_M={
+  cold:[{hr:0.85,hit:0.98},{hr:0.74,hit:0.96}],
+  heat:[{hr:1.08,hit:1.01},{hr:1.16,hit:1.02}],
+  wind:[{hr:0.88,hit:0.99},{hr:0.79,hit:0.98}],
+  rain:[{hr:0.95,hit:0.97},{hr:0.90,hit:0.94}],
+  snow:[{hr:0.85,hit:0.95},{hr:0.78,hit:0.92}] };
+function bsWxP(p){
+  if(!BS_WX||typeof ENGINE_V==="undefined"||ENGINE_V<53)return;
+  const row=BS_WX_M[BS_WX.kind]; if(!row)return;
+  const w=row[Math.max(0,Math.min(row.length-1,(BS_WX.sev||1)-1))];
+  p.hr*=w.hr; p.s1*=w.hit; p.s2*=w.hit; p.s3*=w.hit }
+
 function gameCtx(h,a,year,step){ const K26=bsV26()?[bsLineup26(h,step,a),bsLineup26(a,step,h)]:null;   // engine 26: the lineup card
   /* round 151: which club is which, for the tactical axes */
   const TM=[h,a,year,step];
@@ -947,6 +965,7 @@ function bsBoxDone26(st,box){
   return box;
 }
 function playGame(rng, eloH, eloA, planH, planA, opts){
+  BS_WX=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=53&&opts&&opts.wx&&!opts.wx.dome)?opts.wx:null;   /* round 153 */
   opts=opts||{};
   const humans=opts.decide?{home:!!opts.userIsHome,away:!opts.userIsHome}:{home:false,away:false};
   const e=makeLiveGame(rng,eloH,eloA,planH,planA,humans,opts.playoff,opts.ctx);
