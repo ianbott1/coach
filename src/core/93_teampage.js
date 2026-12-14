@@ -92,7 +92,12 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
   return `${back}<div class="dateline"><h2>Team page</h2><span>${esc(my)}</span></div><div class="fnote">${TP_NOTE[kind]}</div>
     ${modeRow}<div class="tppitch tp-${kind}">${on.join("")}</div>${benchRow}${tpMode==="swap"?"":det}${offRow}${tac}${axes}` }
 function teamPageBind(){ if(typeof document==="undefined")return;
-  document.querySelectorAll("[data-tpback]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; tpPick=null; render() });
+  /* round 152 (Ian, item 3: "easy to access that page or leave the game and come back"). Back used to clear the
+     page and render, leaving a parked match parked: you landed on the team page and had to find "Back to the game"
+     there, measured at 4 of 4 sports with this page. With a match waiting, Back now goes straight back to it. */
+  document.querySelectorAll("[data-tpback]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; tpPick=null;
+    if(typeof liveAway!=="undefined"&&liveAway&&typeof live!=="undefined"&&live&&!live.done){ backToLive(); return }
+    render() });
   /* round 151: an axis is a coach's own choice, kept with the step it was made at and replayed, exactly as the ice
      time is (noteChoice), so a reload replays every game under the axes it was played on. */
   document.querySelectorAll("[data-tacax]").forEach(b=>b.onclick=()=>{ const k=b.dataset.tacax, v=b.dataset.tacopt;

@@ -262,6 +262,22 @@ two re-read their axes during a match, gated on engine 52, with football and bas
 mid-match change replays safely; and give soccer's live page its axes. Everything needed to judge the result is
 in tools/measure/tac-three.js, fb-lean-break.js and tac-break-men.js.
 
+**DONE, Back returns to the match, and two checks the advisor asked for.**
+- **A mid-match change never rewrites what was already watched** (tools/measure/tac-rewrite.js). At the break,
+  snapshot the men's lines and the team box, flip an axis through the page, come back, snapshot again before any
+  further play: identical in football, baseball, basketball and hockey, with the drive count and score unmoved. So
+  football's "follows" is a real effect on what is still to come, not the match being regenerated under the new
+  axis. That was worth proving: my A/B could not have told the two apart.
+- **Back used to leave a parked match parked** (tools/measure/tac-back.js). Pressing the tactics page's own
+  "Back" cleared the page and rendered, landing you on the team page with the match still waiting: 4 of 4 sports
+  that use the shared page. There was always a way on from there, a "Back to the game" button, so it was two taps
+  and not a dead end, but Back now returns straight to a waiting match. 5 of 5 land back in the match or on a page
+  that offers it. (An earlier run of this probe reported soccer as having NO way back: that was the probe reading
+  state after a click it never made, and soccer's own page carries "Back to the game".)
+- **The second-by-second patch was undoing the panel's trim**: `hlStatNow` called `hlStatRows()` with no flag, so
+  the duplicated team totals would have come back within a second of every redraw. It passes the flag now, and
+  live-both is still 20 of 20.
+
 **Then, once the round is frozen:** the seven fast goldens (this changed markup inside the app, so the `screens`
 hash may move; CSS would not have), the five fulls, and ONE fast tier at `WORKERS=4 BROWSERS=4`. Not before the
 build list is closed: that is the rule Ian set on 14 December and it is in CLAUDE.md.
