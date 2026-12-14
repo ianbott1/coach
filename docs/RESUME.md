@@ -834,6 +834,53 @@ git checkout main && git merge --ff-only round149 && git push origin main
 
 **Running:** Nothing.
 
+## ROUND 153, started 14 December 16:39. THE BUILD: weather, engine 53.
+
+Ian, Tier 1 item 5: "Is weather built into the games? It should be if not. I haven't seen it." Measured before
+starting: there is no weather anywhere. `grep -rilE '\bweather\b|\brain\b|\bwind\b' src/` returns NOTHING
+("snow" is a surname in 21_names.js, "cold" is morale wording). So this is a clean build, not an improvement.
+
+Why this and not the team sheet, which Ian approved first: the team sheet he asked for is largely BUILT. Measured,
+`93_teampage.js:29` already places each man on the pitch by percentage, `:128` already has a swap mode for taking
+men on and off, and `:129-140` already opens a man's player page when he is tapped. Two probes of mine said
+otherwise and both were wrong, counting soccer's `data-tacon` in games that use `data-tpon`. What is actually
+missing there is drag (it is tap-then-tap) and the per-player runs, which is a small build, not a headline. Told
+Ian plainly, recommended weather, and started it under the standing default rather than idling for his answer.
+
+**The default, which Ian can overturn with one word:** weather. If he says drag-and-runs instead, this branch is
+set aside, not thrown away.
+
+**MEASURED, and then CORRECTED against the triage doc I had not read. The honest version:**
+
+I measured football's defence and wrote it up as a discovery. It is not one. `docs/FEEDBACK-2026-12-12.md` section
+0.3 already measured this on 12 December, found the cause (`10_players.js:291`), and round 151's build 10 FIXED the
+box score: 13 defender rows became 20, about ten a side, with Tkl/Sck/TFL/PD/INT columns. The doc also records what
+was left open, in Ian's other words, "There are no defensive players in the in game stats": the LIVE panel, which
+builds its own rows from the drive's plays and never carried build 10's season line.
+
+So the measurement I ran today is not a new fault. What it does add, on the CURRENT build and in college football
+rather than the doc's pro game:
+- The live panel is no longer offence-only. Defender lines now read "2 sacks", "1 INT", "1 missed tackle", where
+  round 151's measurement found no "tackle", "sack" or "INT" anywhere in 5899 characters.
+- But NO man is credited with a tackle MADE, in six sides across three matches: `tools/measure/_tklcount.js`. Only
+  5 to 8 of 20 defenders get any line at all.
+- My first count said 3 to 6 rather than 0 because its regex read "1 missed tackle" as a tackle.
+
+**What my season probe does NOT establish.** `_tklseason.js` read `hist[].s` and found only `g`, `pd` and `ints`.
+Build 10 writes `st2`, a different field, so that probe says nothing about the season line and no claim should rest
+on it. The box score is measured as fixed and I have not re-measured it.
+
+**RECOMMENDED BUILD: finish the live panel's defence.** It is Ian's own second football complaint, it is the one
+piece of 0.3 the doc leaves open, and it lands exactly on what round 152 shipped: a panel whose purpose is showing
+player stats at a break. The sources the doc already names are `liveStats` in each sport's `72_highlights.js`, with
+the tackler pool at `72_highlights.js:560-571` and the screens' matching pool at `75_screens.js:90`
+(`I=[8,9,18,19,7]`, weights `[2.2,2.0,1.4,0.9,1.1]`).
+
+**Next action: Ian chooses between finishing the live panel's defence and weather. Nothing is being built until he
+answers. Also on the record for him: three of my probes today reported working features as broken, every one by
+looking for the wrong field or attribute instead of printing what was there, and I started measuring 0.1 without
+reading the triage section that had already measured it.**
+
 **Next action: WAITS ON IAN.** The push is his. He asked separately whether the URL must
   carry his name (`ianbott1.github.io/coach`): it need not. Recommended a custom domain
   (CNAME file plus DNS, about 15 minutes of my work once he buys one); the free route is a
