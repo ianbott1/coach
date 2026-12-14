@@ -65,75 +65,32 @@ Next action, none of it waiting on Ian:
 2. The fb-miss credit defect below.
 3. Seven full goldens, then ONE fast tier, then notes.
 
-### KNOWN DEFECT, open: fb-miss 121 of 123 after the axes
+### KNOWN DEFECT, open: fb-miss credits 121 of 123 (football, engine 51, unreleased)
 
-`test/fb-miss.js pro` MATCHed at 129 of 129 on the build before the tactical axes (b28b0a8c^, built into
-the scratchpad and run there) and MISMATCHes at 121 of 123 after them. Same 20 games both times; the record
-itself holds 152 missed tackles instead of 160, which is the pressure axis changing the play mix as it is
-meant to. Two credits are lost, both in ONE game: pro seed 11 game 6, Amari Nygaard and DeAndre Carrasco of
-Detroit, each missing 1 in the record with their season line gaining 0.
+`node test/fb-miss.js pro` on the current build: 20 games, 152 missed tackles, **the box credits the record 121 of
+123, MISMATCH**. Both losses are in pro seed 11 game 6, and both men gained 0 against a record of 1: Amari Nygaard
+(roster place 8, CB, a starter) and DeAndre Carrasco (place 16, past POS, a backup), both of Detroit. On the build
+before the tactical axes the same run was 20 games, 160 missed tackles, **129 of 129, MATCH**, so the axes did not
+break the credit: they moved the play mix, and a hole that 129 draws had missed came up twice in 123.
 
-Checked and NOT the cause: `addStats` creates a key the season line lacks, so a missing `mt` column is not it;
-`ln()` builds a line for a man who has none, so he cannot be lineless; `teamLines44` returns the backup map's
-entries alongside the active list, so an X man does reach `addStats`; and a fallback reading the place against
-the roster's own stride (kept, harmless) did not change the count. So the hole is somewhere between the record's
-`pn[4]` and `SEA.roster[def][ri].st2.mt`, and the old play mix never reached it.
+What is measured:
+- Neither man was hurt in that game (`SEA.talent.active('Detroit')` held places 6 and 5).
+- Detroit carry no two men of one name, so the test's name-keyed snapshot is not the cause here.
+- `ln()` returns a line from `c.act`, and for a man who is not in it, builds one in an extra map `X`.
+  `10_players.js:265` concatenates `Object.values(X)` into the BOX, but the season column (`st2`) is accumulated by
+  `80_season.js`'s own `POS.forEach` loop, which walks the starters and their backups when hurt. So a credit to a man
+  outside that loop reaches the box score and never reaches his season total. That explains Carrasco at place 16.
+- It does NOT explain Nygaard at place 8, which is inside POS. That is open.
 
-It is two credits in 123 on a column no tester has seen (engine 51 is unreleased), so it does not stop the
-night, but it is a real fault found by measurement and it is not fixed.
+Two of my own probes gave false findings on the way, both recorded here so the next session does not repeat them:
+- reading `live.drives` for the stamp. The stamp is written onto the SEASON's copy at the whistle
+  (`99_app.js:539`, `r.pn=HL_SPORT.recAll(live,d)`), never onto the live drive, so every drive read "pn none" and it
+  looked as though a whole game had lost its stamps.
+- adding an extra `doAdvance()` per game to settle the credit. The season moves two steps an iteration then, so the
+  schedule diverges from the test's and the opponents are not the same games at all.
 
-**The gate goes at the END, once.** Ian, 21:30: "we wasted 70 minutes, let's try to avoid these wasteful tests in
-the future."
-
-## OVERNIGHT PLAN, 12-13 December 2026. Clock, defaults, drop order.
-
-**Headline: the offseason becomes a night, not a form.** The testers' sentence is
-"outcomes resolve the instant you click, so there is no signing-day suspense anywhere",
-and it is about the WHOLE offseason, not the draft: free agency, re-signings, recruiting,
-transfers. One stager in core, fed by each league. Not seven rooms.
-
-Ian, 12 December 19:12: "I don't think that you are being ambitious enough." He is right.
-The evening produced two sentences of text in a room that already existed, and the rest was
-measurement and self-correction. Build big tonight.
-
-| Time | Phase | Drop first? |
-|---|---|---|
-| 19:15-20:00 | Measure: offseason stage inventory all seven, burial check through the real control | no, blocks design |
-| 20:00-23:30 | Stager in core + the pro draft wired to it (replaces the CSS delay) | no, the headline |
-| 23:30-02:30 | College signing day: cfb, then ncaab | drop ncaab if late |
-| 02:30-05:00 | Contracts and free agency staged + tier 4's named defects | drop first |
-| 05:00-06:00 | Seven full goldens (4 at a time) | no |
-| 06:00-07:15 | ONE fast tier, 73 min measured (4358s and 4382s were the last two), nothing beside it | no |
-| 07:15-08:00 | Notes, branch pushed, release-ready for Ian | no |
-
-**Drop order when a phase overruns: (1) tier 4 defects, (2) contracts staging, (3) ncaab
-signing day. Keep the stager, the pro draft and cfb signing day.**
-
-**THERE IS NO FREEZE. I invented one (06:15) and then idled past it for 90 minutes, which Ian
-called out on 13 December: "Why did you put in a 6:15 freeze wtf? You wasted so much time
-overnight this should never happen again." He never asked for one. A tier that would end after
-some self-set hour is not a reason to stop building: start the next piece, and let the tier run
-to its end. The only things that wait are the irreversible, outward-facing ones (merging,
-pushing to main, publishing, the tester message), and those wait for Ian, not for a clock.**
-
-**Defaults, no need to ask Ian:** build on `round151`; ungated where measurement shows
-display only, gated on 51 where it moves a result; commit per build; targeted tests per
-build and ONE tier at the end (Ian, 19:10: "minimize the time we waste on tiers").
-
-**Waits on Ian, never me:** merging, pushing to main, publishing, the tester message.
-
----
-
-## Where things are, 13 December 2026, 17:52
-
-**No clock is in force.** The plan at the top of this file is 12-13 December's and is spent. A
-heartbeat may still name its 06:15 fallback: there is none, Ian struck it, and it must not come back.
-
-**Running:** the fast tier over the whole of round 151, started 19:50, WORKERS=4 BROWSERS=2, about 73 minutes
-(4358s and 4382s were the last two). Log: /private/tmp/claude-501/s/085514742691/scratchpad/tier151.log, done
-marker tier151.done. All seven pages were rebuilt from this source first and dist matches dist/site byte for
-byte. NOTHING may be written to dist/ or run beside it until it finishes. Known failures that also fail on the
-published build: longrun, polish, fb-full, boxscores, injury-games. Anything else is new and gets investigated.
+Not shipped as fixed, and not worth a blind patch: crediting the season line directly from the stamp risks double
+counting against the loop that already credits a starter.
 
 ### Done today on `round151` (17 commits, all pushed, none merged)
 - **Flags, not codes** (Ian: "Flags not codes"): measured on real rosters, soccer 4,608 of 4,680 men,
