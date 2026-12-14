@@ -77,11 +77,18 @@ heartbeat may still name its 06:15 fallback: there is none, Ian struck it, and i
   games act on, so a shift that small can flip a borderline call later. Unreleased engine, so allowed,
   and written down rather than called display only.
 
+- **The tight end plays, and he is a roster man.** He is the receiver spot's SECOND man, the one the
+  clip already stands at slot 4, so he carries a rating, a player page, season stats and development.
+  Measured with the rule I had written for him switched OFF: 18 of 78 catches, 23%, so he was already
+  catching from the game's own target weights and the rule was deleted. The first version also put the
+  WR2 starter in the eleven twice (21 distinct of 22); both games now read 22 of 22.
+- **The whole offence piece is display only after all.** Against the record from before the pitch change,
+  all four football goldens differ in `screens` and NOTHING else: every result field, the universe and
+  the stats are back where they were. The champion/games/poll movement I reported earlier was caused by
+  my own cleared roster place at slot 4, and the redesign removed it.
+
 ### Next action, none of it waiting on Ian
-1. **The tight end does not catch passes.** He stands in the formation and is named on the roster, and
-   the box score has no row for him because a man with no roster slot has no stat line. Ian's "Yes,
-   build it" covers this; it is the unfinished half of the same piece. Starting it now.
-2. Football's live in-game stats panel (FEEDBACK 0.3c), specified below.
+1. Football's live in-game stats panel (FEEDBACK 0.3c), specified below.
 3. One fast tier over all of round 151, once the building stops.
 4. Waits on Ian only: the merge, the push to main, the release, the tester message.
 
