@@ -1,5 +1,5 @@
 {
- "fp": "474f1599867ed6bb",
+ "fp": "a018f654fd9eac44",
  "log": [
   {
    "fp": "50b6ced4602cd001",
@@ -370,21 +370,26 @@
    "fp": "474f1599867ed6bb",
    "from": "e4b2a9823127f9da",
    "note": "Round 151, engine 51: a computer club's tactical shape is fixed for the season, from its name and the year alone, and is no longer read from the roster and the injury list as they stand when the pick is made. The round's gate caught why: a trade changes a club's men, the axis feeds tacEdge, and tacEdge feeds the edge that decides a simmed score, so a game played before a trade replayed afterwards under a different axis and test/trades.js failed on exactly that in baseball. Football and basketball read the roster the same way, so the break was latent in both. The same change closes fb-miss, where the test's recompute disagreed with the credit stored at the whistle whenever the roster had moved. Baseball's pick also uses the same even draw as the other two now, each option once and the middle twice, where its first table was 40 per cent green and green is 2.10x on the steal. Measured: trades MATCH in all five, tac-replay MATCH in all six, tools/measure/tac-trade.js MATCH (a real trade moves none of the 12 to 13 games played before it), bs-manager MATCH over three seed pairs with the platoon split at .014 / .013 / .017, and fb-miss pro MATCH."
+  },
+  {
+   "fp": "a018f654fd9eac44",
+   "from": "474f1599867ed6bb",
+   "note": "Round 151, engine 51: a computer club's tactical axes come from the squad it starts the season with, picked once when the season is built and held off the save as styleTable's _styles is. A reload rebuilds the season from the same universe before replaying a coach move, so the table comes out the same, which is what makes a fit-based pick safe to replay. Reading the roster at call time was the break the round's gate caught: a trade changed the axis that a game played before it replayed under, and test/trades.js failed on exactly that. The injury set is empty on purpose, since a season is built before anyone is hurt. Measured: test/tac-cpu.js MATCH (the table is built in all five pages with axes, a reload moves none of it, and the fit decides rather than the even draw: football pro leaves only 4 of 32 clubs on the middle for targeting), tac-trade MATCH, tac-replay MATCH, trades MATCH in all five, bs-manager MATCH over three seed pairs, fb-miss pro MATCH. Hockey is untouched, since a computer side there keeps the engine's own rng-seeded picker."
   }
  ],
  "result": {
   "Duke#1": [
    {
     "year": 2026,
-    "games": "99240860ca29a127",
-    "post": "74f8de7167bd8665",
-    "champion": "St. John's",
-    "rec": "a21847953ce333a9",
-    "poll": "88f5050304dd75d4",
-    "heis": "3a665bdea2413a32",
-    "history": "2c8a4eb50c40208a",
-    "universe": "92229520fce97337",
-    "screens": "44ac97a328bc72bd"
+    "games": "b2643be56e7908ce",
+    "post": "a2d985f489050340",
+    "champion": "Illinois",
+    "rec": "6b8fc18b7fee8b41",
+    "poll": "41cdc5d12d279967",
+    "heis": "926e444eb6ee0081",
+    "history": "eea0e6c74e4a301b",
+    "universe": "cc1c6bf965a8e341",
+    "screens": "edbc1cbc5a476620"
    }
   ]
  }

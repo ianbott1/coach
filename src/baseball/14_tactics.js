@@ -44,17 +44,22 @@ function tacOf(sea,team){
   /* no table: a season object built straight by a test, or a career from before this engine. The even draw, which
      depends on nothing that moves. */
   try{
-    const h=Math.abs(typeof strHash==="function"?strHash("bstac|"+team+"|"+(sea.year||0)):0);
+    const hx=k=>Math.abs(typeof strHash==="function"?strHash("bstac|"+team+"|"+k+"|"+(sea.year||0)):0);
     Object.keys(BS_TAC).forEach((k,q)=>{ const ks=Object.keys(BS_TAC[k].opts).filter(o=>BS_TAC[k].opts[o].fit);
       if(!ks.length)return;
-      const pick=(h>>(q*3))%(ks.length+2);
-      out[k]=pick<ks.length?ks[pick]:"bal" });
+      const pick=hx(k)%(ks.length+2);
+      out[k]=(pick<ks.length?ks[pick]:"bal")||"bal" });
   }catch(e){}
   return out }
 
 /* Every computer club's axes for THIS season, from the squad it starts with and nobody hurt yet. Each axis goes to
    the option its men fit best; a club whose shape says nothing takes the even draw, so no option is a league
-   default. Called once from the Season constructor and held off the save (non-enumerable), exactly as styleTable is.
+   default. The shift is UNSIGNED: with a signed one a large hash goes negative, ks[negative] is undefined, and
+   15 of baseball's 30 clubs were handed an undefined axis that the reader then took for the middle. Object.keys
+   counted two keys and JSON.stringify printed {}, which is how it hid from the first measurement. Each axis then
+   got its OWN hash, with the axis name in it, rather than three bits of a shared one: on shared bits baseball's
+   run axis came out on the middle for 24 of 30 clubs where an even draw gives 15.
+   Called once from the Season constructor and held off the save (non-enumerable), exactly as styleTable is.
    The injury set is empty on purpose: a season is built before anyone is hurt, so this reads the same on every load,
    and a club that loses a man mid-season keeps the tactics it set out with, which is what a real staff does. */
 function sportTacCpu(sea){
@@ -65,12 +70,12 @@ function sportTacCpu(sea){
   T.forEach(t=>{ const o={plate:"bal",run:"bal"};
     try{
       const S0=bsTacShape(sea,t);
-      const h=Math.abs(typeof strHash==="function"?strHash("bstac|"+t+"|"+(sea.year||0)):0);
+      const hx=k=>Math.abs(typeof strHash==="function"?strHash("bstac|"+t+"|"+k+"|"+(sea.year||0)):0);
       Object.keys(BS_TAC).forEach((k,q)=>{ const ks=Object.keys(BS_TAC[k].opts).filter(x=>BS_TAC[k].opts[x].fit);
         if(!ks.length)return;
         let best="bal", bv=0;
         if(S0)ks.forEach(x=>{ const v=bsTacFit(S0,BS_TAC[k].opts[x]); if(v>bv+0.04){ bv=v; best=x } });
-        if(best==="bal"){ const pick=(h>>(q*3))%(ks.length+2); best=pick<ks.length?ks[pick]:"bal" }
+        if(best==="bal"){ const pick=hx(k)%(ks.length+2); best=(pick<ks.length?ks[pick]:"bal")||"bal" }
         o[k]=best });
     }catch(e){}
     out[t]=o });
