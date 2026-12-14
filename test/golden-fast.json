@@ -415,6 +415,11 @@
    "fp": "d31460e653375c79",
    "from": "fc9e40c6f314aa26",
    "note": "Round 151, 13 December: the tight end is a roster man. He is the receiver spot's second man, the one the clip\nalready stands at slot 4, so he carries a rating, a player page, season stats and development. Measured with the\nrule I had written for him switched off: 18 of 78 catches, 23%, so he was already catching from the game's own\ntarget weights and the rule was deleted. Nothing is reassigned and no stat moves. Also fixed: the first version\nput the WR2 starter in the eleven twice; both games now read 22 distinct men of 22."
+  },
+  {
+   "fp": "d31460e653375c79",
+   "from": "d31460e653375c79",
+   "note": "Round 151, 13 December: defensive players in football's in-game stats. The panel was offence-only; it now names\nthe man who missed the tackle and the man who made the sack or took the ball away, both from the record the box\nscore reads, and the record carries the sacker as a sixth element at 51. Measured live: pro 11 defensive lines of\n25, college 13 of 27, and the panel's markup carries sacks and missed tackles in both."
   }
  ],
  "result": {

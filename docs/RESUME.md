@@ -87,8 +87,18 @@ heartbeat may still name its 06:15 fallback: there is none, Ian struck it, and i
   the stats are back where they were. The champion/games/poll movement I reported earlier was caused by
   my own cleared roster place at slot 4, and the redesign removed it.
 
+- **Defensive players are in football's in-game stats** (Ian: "There are no defensive players in the
+  in game stats"). The panel named men on offence only and carried no defensive field at all. It now
+  names the man who missed the tackle and the man who made the sack or took the ball away, both from
+  the RECORD the box score reads, so the two cannot disagree; the record carries the sacker as a sixth
+  element at 51. Measured live: pro 11 defensive lines of 25, college 13 of 27, and the panel's own
+  markup carries sacks and missed tackles in both. Tackles are deliberately absent: the record has no
+  tackler and an invented count would not match the box. Moved NOTHING in any golden field.
+  Two faults the measurement caught: my first edit went into the fallback path and did nothing, and
+  once the rows existed the panel still showed no defender, because it draws four men a side and every
+  defensive line is shorter than a receiver's yardage. The best two a side are lifted in now.
+
 ### Next action, none of it waiting on Ian
-1. Football's live in-game stats panel (FEEDBACK 0.3c), specified below.
 3. One fast tier over all of round 151, once the building stops.
 4. Waits on Ian only: the merge, the push to main, the release, the tester message.
 
