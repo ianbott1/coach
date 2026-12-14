@@ -304,7 +304,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   ctx=ctx||{}; const fav=ctx.fav||{};
   const NM43=ctx.nm43||(ctx.tm&&typeof bbV43==="function"&&bbV43()&&typeof SEA!=="undefined"&&SEA&&SEA.roster?bbNm43(ctx.tm[0],ctx.tm[1],ctx.tm[2],ctx.tm[3],SEA):null);
   if(typeof humans!=="object"||humans===null)humans={home:!!humans, away:!humans};
-  const tempo=(bbAggr(planH).tempo+bbAggr(planA).tempo)/2;
+  /* round 151: each side's pace axis multiplies its own plan's tempo, and the possessions stay shared, so one side
+     running speeds the game up for both, as it does in a real one. */
+  const tcH=(typeof bbTacTempo==="function"&&ctx.tm)?bbTacTempo(ctx.tm[0]):1, tcA=(typeof bbTacTempo==="function"&&ctx.tm)?bbTacTempo(ctx.tm[1]):1;
+  const tempo=(bbAggr(planH).tempo*tcH+bbAggr(planA).tempo*tcA)/2;
   const poss=Math.max(50,Math.round(rng.gauss(BB.pace*tempo,BB.paceSd)));
   // a mismatch past BB.softGap counts half: the better side rests and coasts, so
   // even a great team loses some (unset: no change). Pro: 82-0 happened.
@@ -416,6 +419,11 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(GD&&!gbR&&(st.rot.home!=="normal"||st.rot.away!=="normal"||st.xm.home||st.xm.away))moE+=(rotElo("home",s)-rotElo("away",s))*BB.gapPerPoss/2;
     const ehH=g.eH-(onH?0:so)+(onA?0:sd)-rH+rA+moE, ehA=-g.eH-(onA?0:so)+(onH?0:sd)-rA+rH-moE;
     const modH=styleMod(H.off,A.def,A.prepd), modA=styleMod(A.off,H.def,H.prepd);
+    /* round 151: shot selection, and what the other end does about it. share moves where the shots come from and to
+       moves how often a possession is given away; neither changes how well a shot goes in. */
+    if(typeof bbTacShare==="function"&&ctx.tm){
+      modH.share=(modH.share||0)+bbTacShare(ctx.tm[0],ctx.tm[1]); modA.share=(modA.share||0)+bbTacShare(ctx.tm[1],ctx.tm[0]);
+      modH.to=(modH.to||0)+bbTacTO(ctx.tm[0],ctx.tm[1]);          modA.to=(modA.to||0)+bbTacTO(ctx.tm[1],ctx.tm[0]); }
     if(SH){ shAdd(modH,"home",s); shAdd(modA,"away",s) }   // engine 11: each side's shape against the other's
     let dh=0,da=0, nA=n;
     const pressH=st.late.home==="press", pressA=st.late.away==="press";

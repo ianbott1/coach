@@ -1,0 +1,94 @@
+/* Round 151: basketball's tactical axes (engine 51), on the same contract as football's and hockey's ice time:
+   a coach's own choice, recorded with the step it was made at and replayed, reaching the sim through tacEdge as
+   well as the engine. Every axis is a TRADE. Basketball's three plans already carried a tempo and a three-point
+   rate together; these pull them apart and add what you do at the other end. */
+
+const BB_TAC={
+  pace:{l:"Pace", q:"How fast do you want to play?", idx:0,
+    opts:{
+      slow:{l:"Slow it down", d:"Fewer possessions. A close game stays close, and a bad night stays survivable.",
+            tempo:0.90, fit:{up:["id","pd"],dn:["ath","sta"]}, td:-0.010, to:-0.012},
+      bal: {l:"Normal",       d:"Take the game as it comes."},
+      run: {l:"Run",          d:"Get out and go. More possessions for both sides, and your legs have to last.",
+            tempo:1.12, fit:{up:["ath","sta"],dn:["id"]}, td:+0.012, to:+0.016}
+    }},
+  shot:{l:"Shot selection", q:"Where do you want your shots from?", idx:1,
+    opts:{
+      paint:{l:"Pound it inside", d:"Get to the rim and to the line. Fewer cold nights, and a lower ceiling.",
+             share:-0.16, fit:{up:["fin","reb"],dn:["sht"]}, td:-0.014, to:-0.010},
+      bal:  {l:"Mixed",         d:"Take what the defence gives you."},
+      three:{l:"Let it fly",    d:"Hunt threes. More blowouts, in both directions.",
+             share:+0.18, fit:{up:["sht","ply"],dn:["fin","reb"]}, td:+0.016, to:+0.020}
+    }},
+  def:{l:"Defence", q:"How do you want to guard them?", idx:2,
+    opts:{
+      pack: {l:"Pack the paint", d:"Wall off the rim and live with the open three.",
+             dto:-0.012, dshare:+0.10, fit:{up:["id","reb"],dn:["pd"]}, td:-0.008, to:-0.010},
+      bal:  {l:"Normal",         d:"Guard your man and help where you can."},
+      press:{l:"Press",          d:"Pick them up full court. More turnovers, more fouls, tired legs.",
+             dto:+0.020, dshare:-0.06, fit:{up:["pd","ath","sta"],dn:["id"]}, td:+0.010, to:+0.022}
+    }}
+};
+
+function bbTacOn(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=51 }
+
+function tacOf(sea,team){
+  const out={pace:"bal",shot:"bal",def:"bal"};
+  if(!bbTacOn()||!sea||!team)return out;
+  if(sea.userTeam===team){ const T=sea.tac||{}; Object.keys(out).forEach(k=>{ if(BB_TAC[k]&&BB_TAC[k].opts[T[k]])out[k]=T[k] }); return out }
+  try{
+    const S0=bbTacShape(sea,team); if(!S0)return out;
+    Object.keys(BB_TAC).forEach(k=>{
+      const ks=Object.keys(BB_TAC[k].opts).filter(o=>BB_TAC[k].opts[o].fit);
+      let best="bal", bv=0;
+      ks.forEach(o=>{ const v=bbTacFit(S0,BB_TAC[k].opts[o]); if(v>bv+0.04){ bv=v; best=o } });
+      if(best==="bal"){ const h=Math.abs(strHash("bbtac|"+team+"|"+k+"|"+(sea.year||0)))%10; if(h<3)best=ks[h%ks.length] }
+      out[k]=best });
+  }catch(e){}
+  return out }
+
+function bbTacShape(sea,team){
+  try{ const R=sea&&sea.roster&&sea.roster[team]; if(!R)return null;
+    const H=sea.talent?new Set(sea.talent.active(team).map(x=>x.idx)):null;
+    return typeof bbShapeOf==="function"?bbShapeOf(R,H):null }catch(e){ return null } }
+
+/* bbShapeOf answers in deviations about zero, as football's does, so the lean is the difference and nothing is
+   divided (football's first version divided by their mean, which is ~0.001, and the edge came out at -241 elo). */
+function bbTacFit(S0,O){
+  if(!O||!O.fit||!S0)return 0;
+  const avg=L=>{ const xs=(L||[]).map(k=>S0[k]).filter(v=>typeof v==="number"); return xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null };
+  const up=avg(O.fit.up), dn=avg(O.fit.dn);
+  return up==null?0:up-(dn==null?0:dn) }
+
+const BB_TAC_K=0.5, BB_TAC_CAP=0.30;
+function tacEdge(sea,team){
+  if(!bbTacOn()||!sea||!team)return 0;
+  try{ const S0=bbTacShape(sea,team); if(!S0)return 0;
+    const T=tacOf(sea,team); let e=0;
+    Object.keys(BB_TAC).forEach(k=>{ const o=T[k]; if(!o||o==="bal")return; const O=BB_TAC[k].opts[o]; if(!O)return;
+      e+=BB_TAC_K*R_SLOPE*Math.max(-BB_TAC_CAP,Math.min(BB_TAC_CAP,bbTacFit(S0,O))) });
+    return e }catch(e){ return 0 } }
+
+/* the engine's reads */
+function bbTacTempo(team){ if(!bbTacOn()||typeof SEA==="undefined"||!SEA||!team)return 1;
+  const O=BB_TAC.pace.opts[tacOf(SEA,team).pace]; return (O&&O.tempo)||1 }
+function bbTacShare(team,oppTeam){ if(!bbTacOn()||typeof SEA==="undefined"||!SEA||!team)return 0;
+  const O=BB_TAC.shot.opts[tacOf(SEA,team).shot], D=oppTeam?BB_TAC.def.opts[tacOf(SEA,oppTeam).def]:null;
+  return ((O&&O.share)||0)+((D&&D.dshare)||0) }       /* their defence pushes you out or walls you off */
+function bbTacTO(team,oppTeam){ if(!bbTacOn()||typeof SEA==="undefined"||!SEA||!oppTeam)return 0;
+  const D=BB_TAC.def.opts[tacOf(SEA,oppTeam).def]; return (D&&D.dto)||0 }
+
+/* what core draws */
+function sportTacTable(){ return bbTacOn()?BB_TAC:null }
+function sportTacNow(){ const T=(typeof SEA!=="undefined"&&SEA&&SEA.userTeam)?tacOf(SEA,SEA.userTeam):null;
+  return T||{pace:"bal",shot:"bal",def:"bal"} }
+function sportTacFit(k,o){
+  try{
+    if(!bbTacOn()||typeof SEA==="undefined"||!SEA||!SEA.userTeam)return "";
+    const A=BB_TAC[k]; if(!A||!A.opts[o]||!A.opts[o].fit)return "";
+    const S0=bbTacShape(SEA,SEA.userTeam); if(!S0)return "";
+    const v=bbTacFit(S0,A.opts[o]);
+    return v>0.12?"Your men are built for this.":v>0.04?"This suits your side.":
+           v<-0.12?"This asks your men for what they haven't got.":v<-0.04?"Your side is better suited to something else.":
+           "Your men take this either way.";
+  }catch(e){ return "" } }
