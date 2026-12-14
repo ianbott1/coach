@@ -1,5 +1,5 @@
 {
- "fp": "074c5866f92a9e08",
+ "fp": "5aa7e1cc3b58114a",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -835,59 +835,69 @@
    "fp": "074c5866f92a9e08",
    "from": "62231ca28aab922f",
    "note": "Round 151, engine 51: basketball's axes recalibrated. The first calibration was measured against a single seeded baseline a cell, and at 2,400 games the standard error on a 50% rate is about a point, so the baseline sat three points high and every option looked level with it. Over four seeds a cell the engine with no axis set wins 49.2 at even strength while nearly every option sat at 52 to 53: the compensations were flat buffs, not trades, and they are out. A shifted three-point share is now compensated from the league's own numbers (a two is worth 2*BB.two and a three 3*BB.three, and they are not equal), which is why the college page failed while the pro page passed, and packing the paint pays in the turnovers it no longer forces. Both basketball pages now MATCH test/tac-fair.js over both paths, four seeds a cell, with a stacked row."
+  },
+  {
+   "fp": "5aa7e1cc3b58114a",
+   "from": "074c5866f92a9e08",
+   "note": "Round 151, engine 51: a computer club's tactical axes come from the squad it starts the season with, picked once when the season is built and held off the save as styleTable's _styles is, so a reload rebuilds the same table and a fit-based pick is safe to replay. Reading the roster at call time was the break the round's gate caught, where a trade changed the axis a game played before it replayed under. Two defects of my own were found and fixed on top of that: the even draw used a signed shift, so a large hash went negative and fifteen of baseball's thirty clubs held an undefined axis that the reader took for the middle, and the three axes drew from three bits of one hash, which left baseball's run axis on the middle for 24 of 30 clubs where an even draw gives 15. Each axis now has its own hash. Measured: test/tac-cpu.js MATCH in all five pages with axes (no club holds an axis the table does not know, a reload moves none of it, and the fit decides rather than the draw: football pro leaves 5 of 32 clubs on the middle for targeting), tac-trade MATCH, tac-replay MATCH, trades MATCH in all five, bs-manager MATCH over three seed pairs, fb-miss pro MATCH."
+  },
+  {
+   "fp": "5aa7e1cc3b58114a",
+   "from": "5aa7e1cc3b58114a",
+   "note": "Round 151, engine 51: a computer club's tactical axes come from the squad it starts the season with, picked once when the season is built and held off the save as styleTable's _styles is, so a reload rebuilds the same table and a fit-based pick is safe to replay. Reading the roster at call time was the break the round's gate caught, where a trade changed the axis a game played before it replayed under. Two defects of my own were found and fixed on top of that: the even draw used a signed shift, so a large hash went negative and fifteen of baseball's thirty clubs held an undefined axis that the reader took for the middle, and the three axes drew from three bits of one hash, which left baseball's run axis on the middle for 24 of 30 clubs where an even draw gives 15. Each axis now has its own hash. Measured: test/tac-cpu.js MATCH in all five pages with axes (no club holds an axis the table does not know, a reload moves none of it, and the fit decides rather than the draw: football pro leaves 5 of 32 clubs on the middle for targeting), tac-trade MATCH, tac-replay MATCH, trades MATCH in all five, bs-manager MATCH over three seed pairs, fb-miss pro MATCH."
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "4d82195690874a95",
-    "post": "535e79cd887519c9",
-    "champion": "Philadelphia",
-    "rec": "4e8a208776dcdd3e",
-    "poll": "28b9259f32246430",
-    "heis": "3a1abd0d8f84afb1",
-    "history": "f0591f34b70492a7",
-    "universe": "f45d8a3e0b2c6346",
-    "screens": "ac8b1b76c6ac0bf1"
+    "games": "a5449f7449b4bb6c",
+    "post": "837736f6e5e641d3",
+    "champion": "Toronto",
+    "rec": "6720d559f6bff593",
+    "poll": "b0e212270d3ac2b2",
+    "heis": "98ff9dcfcbe70221",
+    "history": "5f3ab2188ee6d997",
+    "universe": "80fc21fe1c89a430",
+    "screens": "5e0bd26a24d70ec6"
    },
    {
     "year": 2027,
-    "games": "5c40cc6ca10c850a",
-    "post": "1c8197bdeb00df4e",
-    "champion": "Oklahoma City",
-    "rec": "0c9553bd5474b821",
-    "poll": "c144c99bbdae8f41",
-    "heis": "5f308102aef0897e",
-    "history": "0c474c5ce49a7da5",
-    "universe": "97e5ff66b8f4c598",
-    "screens": "164a67b87ddc0d98"
+    "games": "76a4ff5539551b6c",
+    "post": "946f1134b6bdd41d",
+    "champion": "Phoenix",
+    "rec": "3c5f5ca7a73ff28a",
+    "poll": "b13370ca1930a983",
+    "heis": "fd1b4d65b7a5576a",
+    "history": "fe1dda3d348f8455",
+    "universe": "c9c16e6375b06ad0",
+    "screens": "12fb5ff8c2937901"
    }
   ],
   "Detroit#777": [
    {
     "year": 2026,
-    "games": "1565042fc8ab50de",
-    "post": "82204b6514a09dfb",
-    "champion": "Golden State",
-    "rec": "18282aca24cce999",
-    "poll": "7eb456972732856e",
-    "heis": "296b70c64afd9e40",
-    "history": "98156c855fb12152",
-    "universe": "0f2dddb79eca0c2a",
-    "screens": "c7386ed993f83297"
+    "games": "1dbd16ee70649ab4",
+    "post": "160fa089b9b47a9b",
+    "champion": "Philadelphia",
+    "rec": "6f306285ecf33c71",
+    "poll": "0469a5a5756bd986",
+    "heis": "1203d14c00fac3a4",
+    "history": "685e12c616e6fe42",
+    "universe": "b7a24b2aba104390",
+    "screens": "31dcb77586d81380"
    },
    {
     "year": 2027,
-    "games": "722bcd60642d6664",
-    "post": "ca281ae6c6676152",
-    "champion": "Houston",
-    "rec": "7bb3e9e4b69100e0",
-    "poll": "58b4671f065078d6",
-    "heis": "7662c654baca71a3",
-    "history": "82118c76a1164d0a",
-    "universe": "896932576c14ca59",
-    "screens": "67d444be51b503e2"
+    "games": "3d1d00cd7b91dc5b",
+    "post": "c39b3645e29ed4ae",
+    "champion": "New York",
+    "rec": "1475c0bfb7e50239",
+    "poll": "c00dddf764531a46",
+    "heis": "a598a5cb20bfb888",
+    "history": "39290685b8d62b5e",
+    "universe": "689f3a10dc034c3b",
+    "screens": "ab381208fc0bcc6e"
    }
   ],
   "schedules#60": [

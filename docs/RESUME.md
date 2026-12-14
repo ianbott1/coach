@@ -188,6 +188,52 @@ moving wherever a draft is drawn; that is expected and must be measured and name
 waved through. Round 149 set the precedent with the h2h line.
 
 ### Running
+Nothing. Round 151 is finished and measured.
+
+## Next action: Ian merges
+Nothing waits on me. The round is on `round151`, pushed, not merged.
+- Built: team and tactics as a real tactical system in all seven (the eleven on the pitch, a man taps through to
+  his player page, two-tap substitutes, tactics outside a game, a standing order that holds at kickoff, and axes
+  that move football, basketball, hockey and baseball), plus computer clubs picking from their own squads, decided
+  once when a season is built so a reload reproduces the table exactly.
+- Measured: test/tac-cpu.js, tools/measure/tac-trade.js, test/tac-replay.js, test/trades.js, test/bs-manager.js over
+  three seed pairs, test/fb-miss.js pro, and all seven fast goldens (five re-recorded, nhl and epl MATCH untouched).
+  The five full goldens are recorded: nfl, cfb, ncaab, mlb and nba 5aa7e1cc3b58114a.
+- Two engine faults the 05:18 tier caught, both fixed: a trade moved the score of a game already played, and the
+  even draw handed 15 of 30 clubs an undefined axis that read as the middle. The same fix closed fb-miss.
+- NO second tier, on Ian's instruction of 14 December: the full tier only when the engine changed and then once at
+  the end, browsers at 4, and the testers carry the risk on display and wording work. Everything a second tier
+  would add here is display and wording that nothing in this round touched. CLAUDE.md records the rule.
+
+## Where things are, 12 December 2026, 18:46
+
+**Rounds 149 and 150 are LIVE.** Ian merged both and pushed; `origin/main` is at `899f7719`,
+which is round 150's release commit. Nothing below is waiting on either of them. The older
+sections of this file describe those rounds and are history now, kept for their measurements.
+
+**No overnight plan or clock is in force.** A heartbeat may refer to one at the top of this
+file; there isn't one tonight. Work is proceeding piece by piece on round 151, and the
+standing rules still hold: Ian merges, pushes, publishes and releases.
+
+## Round 151 is in progress, branch `round151`, engine 51
+
+Branched off main (`899f7719`) after the advisor caught this checkout sitting ON main, which
+is the round 142 trap. Check the branch before every first commit.
+
+**Build 1, committed `3e4c2621`: draft night's room reacts to the picks.**
+`dnRoomLines` in `src/core/91_draftnight.js` interleaves up to two lines with the pick
+ticker, from facts that already existed (your board in your order, your scouts' reads, the
+picks): a man off your board taken, a run when three of the last five share a position, and
+failing both, who just went. Measured in pro football and hockey.
+
+**UNGATED, Ian's decision, 12 December 2026.** `dnRoomV51()` returns true on every engine.
+Gating would have cost testers a whole draft, since the engine is adopted when the summer
+commits and the draft runs before that. Verified by measurement: an `ENGINE_NOW=50` career
+draws the room in both sports. The cost is that the old-career proof will show `screens`
+moving wherever a draft is drawn; that is expected and must be measured and named, not
+waved through. Round 149 set the precedent with the h2h line.
+
+### Running
 The five FULL goldens for the sports with axes (nfl, cfb, ncaab, mlb together, then nba alone, then nhl and epl
 checked untouched), started 08:08, logs /private/tmp/claude-501/s/085514742691/scratchpad/M5-<page>.log and
 M5c-<page>.log, done flag M5.done. Nothing runs beside them.
