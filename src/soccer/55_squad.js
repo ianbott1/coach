@@ -306,16 +306,23 @@ function sportTacticsView(){ const my=S.myTeam, back=`<button class="skip small"
   const pitch=Q.u.map((q,u)=>{ const M=q.on.map(j=>q.m.find(x=>x.j===j)).filter(Boolean); return M.map((x,k)=>dot(x,u,k,M.length,scPick&&scPick.j===x.j)).join("") }).join("");
   const benchFor=u=>{ const q=Q.u[u]; return q.m.filter(x=>q.on.indexOf(x.j)<0&&!(q.off||[]).includes(x.j)) };
   const pu=scPick?scPick.u:null;
-  /* round 152 (Ian, Tier 1 item 3). While a match is on the engine offers a change only where it can make one:
-     units 1 to 5, never the goalkeeper (50_game.js actsFor). The page offered every unit anyway, so picking the
-     keeper and a bench keeper pressed a control that could do nothing and said nothing: measured, the act id
-     s0:6:0 left live.pm empty on this build and on the published one. A control that cannot work is not live. */
-  const liveU=L?(()=>{ try{ const side=live.userIsHome?"home":"away";
-      return new Set((live.eng.actsFor(side)||[]).map(a=>a.id).filter(x=>/^s[0-9]+$/.test(x)).map(x=>+x.slice(1))) }catch(e){ return null } })():null;
+  /* round 152 (Ian, Tier 1 item 3). While a match is on the page offered swaps the engine cannot make, so
+     picking the keeper and a bench keeper pressed a control that did nothing and said nothing: measured, the act
+     id s0:6:0 left live.pm empty on this build and on the published one.
+       Ask the engine about the PAIR, through the same actOk the act itself goes through (50_game.js:643), not
+     the actsFor list: the two genuinely disagree, since actOk takes any legal pair (u>0, a sub and a window
+     left, the man on, the man in and not already used) while actsFor also drops a unit it has changed. Gating
+     on the list would disable a swap the engine would accept. Fails open, so a throw never hides a live
+     control. */
+  const engOk=(u,j,outs)=>{ try{ if(typeof live.eng.actOk!=="function")return true; const side=live.userIsHome?"home":"away";
+      return outs.some(o=>!!live.eng.actOk(side,"s"+u+":"+j+":"+o)) }catch(e){ return true } };
+  const pu0=scPick?scPick.u:null;
+  const pairLive=(u,j)=>!L||engOk(u,j,(pu0===u&&scPick)?[scPick.j]:Q.u[u].on);
+  const unitLive=u=>!L||benchFor(u).some(x=>engOk(u,x.j,Q.u[u].on));
   const blockedU=[];
-  const bench=Q.u.map((q,u)=>{ const B=benchFor(u); if(!B.length)return ""; if(liveU&&!liveU.has(u))blockedU.push(u); return `<div class="nrec"><b>${SC_UNITL[u]}</b> ${B.map(x=>`<button class="setbtn${pu===u?" armed":""}" data-tacin="${u}:${x.j}"${(pu!==null&&pu!==u)||(liveU&&!liveU.has(u))?" disabled":""}>${typeof faceSVG==="function"?faceSVG(x.n,ink,22,(R[x.j]||{}).age):""} ${sn(x.n)} ${x.r} &middot; ${C(x)}%</button>`).join(" ")}</div>` }).join("");
+  const bench=Q.u.map((q,u)=>{ const B=benchFor(u); if(!B.length)return ""; if(L&&!unitLive(u))blockedU.push(u); return `<div class="nrec"><b>${SC_UNITL[u]}</b> ${B.map(x=>`<button class="setbtn${pu===u?" armed":""}" data-tacin="${u}:${x.j}"${(pu!==null&&pu!==u)||!pairLive(u,x.j)?" disabled":""}>${typeof faceSVG==="function"?faceSVG(x.n,ink,22,(R[x.j]||{}).age):""} ${sn(x.n)} ${x.r} &middot; ${C(x)}%</button>`).join(" ")}</div>` }).join("");
   const fmB=L?"":`<div class="setrow">${FM_KEYS.map(k=>`<button class="setbtn" data-scfm="${esc(k)}" aria-pressed="${Q.fm===k}">${esc(k)}</button>`).join("")}</div><div class="fnote">${esc(Q.fm)}: ${esc(FORMATIONS[Q.fm].l)}. It asks most of your ${esc(FORMATIONS[Q.fm].lean)}.${Q.afm&&Q.afm!==Q.fm?` Your assistant would play ${esc(Q.afm)}.`:""}</div>`;
-  const left=L?(()=>{ const side=live.userIsHome?"home":"away"; return `<div class="fnote">Changes left: ${live.eng.subsLeft(side)}${typeof live.eng.windowsLeft==="function"?`, windows ${live.eng.windowsLeft(side)} (half-time is free)`:""}. ${blockedU.length?`No change at ${blockedU.map(u=>SC_UNITL[u]).join(", ")} while the game is on. `:""}A change is made at the next stoppage.</div>` })():"";
+  const left=L?(()=>{ const side=live.userIsHome?"home":"away"; return `<div class="fnote">Changes left: ${live.eng.subsLeft(side)}${typeof live.eng.windowsLeft==="function"?`, windows ${live.eng.windowsLeft(side)} (half-time is free)`:""}. ${blockedU.length&&blockedU.length<Q.u.filter((q,u)=>benchFor(u).length).length?`No change at ${blockedU.map(u=>SC_UNITL[u]).join(", ")} while the game is on. `:""}A change is made at the next stoppage.</div>` })():"";
   return `${back}${scPlanDefHTML()}<div class="dateline"><h2>Team and tactics</h2><span>${L?"your game is paused":"next game"}</span></div>${fmB}${left}
     <div class="tacpitch">${pitch}</div>
     <div class="fnote">${scPick?`Now pick who comes on for ${sn((Q.u[scPick.u].m.find(x=>x.j===scPick.j)||{}).n)}.`:"Tap a man on the pitch, then a man on the bench to bring on in his place. Each shows his rating and his legs."}</div>

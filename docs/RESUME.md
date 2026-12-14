@@ -310,10 +310,20 @@ a swap in unit 1 records `live.pm` `[]` -> `[[1,"away","act:s1:13:1"]]`. It regi
   empty on both builds). Now, while a match is on, the page asks the engine which units it will change
   (`actsFor` -> s1..s5) and a bench man it would refuse is not pressable, with the reason on the page: "No
   change at Keeper while the game is on."
-  test/sc-subgate.js, in the fast tier: between games 13 bench men and 0 disabled, so nothing is lost there;
-  during a match the keeper's 3 are disabled and units 1 to 5 all stay pressable; and a real swap still records
-  `live.pm` `[]` -> `[[1,"away","act:s1:13:1"]]`. On the published build the keeper is pressable, the page says
-  nothing, and the press does nothing. Soccer's golden still MATCHes on engine 51, so no re-record is owed.
+  The gate asks `actOk` about the PAIR, which is what the act itself goes through, not the `actsFor` list: the
+  two disagree, since actOk takes any legal pair while actsFor also drops a unit it has already changed, so
+  gating on the list would have hidden a swap the engine would accept. That was the advisor's catch, and the
+  first version of this fix had it wrong.
+  test/sc-subgate.js, in the fast tier, 18 checks AT A REAL BREAK (not open play, which is all the first version
+  tested): between games 13 bench men and 0 disabled, so nothing is lost there; at the break the page and the
+  engine agree on all 13 bench men in three states, fresh, with a swap pending, and with the substitutions used
+  up; the keeper's 3 are dead with "No change at Keeper while the game is on." on the page; a swap records
+  `live.pm` `[[5,"away","act:s1:13:1"]]`; AT THE NEXT BREAK that unit reads `[13,7]`, so the man I sent on is on
+  and the man I took off is off; the match finishes and a reload reproduces it.
+  Read the unit at the next break and not at the final whistle: the assistant keeps making changes of its own,
+  and the first run of this test read `[19,7]` at full time and called a change that had happened a failure.
+  On the published build the test stops at once: there is no tactics button at a break there at all.
+  Soccer's golden still MATCHes on engine 51, so no re-record is owed.
 
 **DONE meanwhile, soccer's Back.** Its page uses `[data-tacback]`, not the shared `[data-tpback]`, so the Back fix
 earlier in the round missed it and a match parked behind the squad page stayed parked. Fixed the same way, and a
