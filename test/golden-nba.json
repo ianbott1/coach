@@ -1,5 +1,5 @@
 {
- "fp": "d4c4fb23da2d48e0",
+ "fp": "62231ca28aab922f",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -825,59 +825,64 @@
    "fp": "d4c4fb23da2d48e0",
    "from": "2c7421b1fdea00bd",
    "note": "Round 151, 13 December, second half: the missed tackle moves OUT of the drive text (which is a parsed\nfield: 72_highlights.js:169 builds the touchdown clip from it with anchored regexes, so appending to it\nleft the clip with no scorer and a random length, which is the ten yards on Tanner Leone this morning)\nand rides in its own `miss` field on the script row, drawn by the play feed. Proved display only on the\nsame build: suppressed and on both give cfb fast 71d3d6ace20246ad, so the engine gate is gone.\nFlags replace country codes wherever a country has one: measured on the real rosters, soccer 4,608 of\n4,680 men, baseball 780 of 780, hockey 768 of 768, basketball 450 of 450, with only Northern Ireland\nkeeping its three letters because no flag emoji exists for it; verified in a browser at 390px by looking\nat the pixels, England's St George's Cross, Scotland's Saltire, the Welsh dragon, Portugal's own."
+  },
+  {
+   "fp": "62231ca28aab922f",
+   "from": "d4c4fb23da2d48e0",
+   "note": "Round 151, engine 51: the tactical axes. A computer manager now picks a shape for its club (football: attack, the ball, pressure; basketball: pace, shot selection, defence; baseball: the plate and the bases), which moves the play mix and the stat lines of every simmed game at 51. Each sport's axes were measured for effect and calibrated to be a choice and not a buff, at even strength, by test/tac-fair.js. Engine 50 is untouched, proved field by field against the published build: only screens differs, every result field identical."
   }
  ],
  "result": {
   "Boston#1": [
    {
     "year": 2026,
-    "games": "5357b22b6702a79f",
-    "post": "49993fa0568c2454",
+    "games": "ac07f60877842897",
+    "post": "04ec4975e64573e3",
     "champion": "Philadelphia",
-    "rec": "c45932947744eea7",
-    "poll": "b29d73a01235ee21",
-    "heis": "518d1b18f940a574",
-    "history": "60e1b716d1343705",
-    "universe": "055807ad9fc0afe3",
-    "screens": "97734b4616b9ea1c"
+    "rec": "8b01072c8230b853",
+    "poll": "3808a8417434f1d0",
+    "heis": "9ac33cf63623ba6b",
+    "history": "3f88246c1a68015f",
+    "universe": "0d01ada36c14650b",
+    "screens": "ee4e1168dd690216"
    },
    {
     "year": 2027,
-    "games": "4dea5c8e86940cbd",
-    "post": "2c668818d23a0a5f",
-    "champion": "Cleveland",
-    "rec": "cdc8a072c8b49b3a",
-    "poll": "d0b98423bb444c3e",
-    "heis": "7d3b9cad2000ab73",
-    "history": "74c5ddacd1bf6296",
-    "universe": "03286d1b80dfcf4a",
-    "screens": "4649be9d40f2c2ef"
+    "games": "ec718e0be6e3452e",
+    "post": "76c75f02df0a91c6",
+    "champion": "Atlanta",
+    "rec": "a0be055495c454d5",
+    "poll": "3da9a9e9a3613101",
+    "heis": "b1c92393b409a2d0",
+    "history": "b039b4fc19fc9a59",
+    "universe": "43cc3d66660e6e3d",
+    "screens": "0eafcda8308c73b4"
    }
   ],
   "Detroit#777": [
    {
     "year": 2026,
-    "games": "bc941a95700383d1",
-    "post": "39bd1bfee20f0233",
+    "games": "ef7ca28148ee640d",
+    "post": "480175396a950d61",
     "champion": "Denver",
-    "rec": "1d6e49e26c60b53b",
-    "poll": "dc434da5e7886ed2",
-    "heis": "607a5b3f4f977d3b",
-    "history": "ef9ea743b8f9fa15",
-    "universe": "958d13ce72eac5d2",
-    "screens": "7a042d4807eed531"
+    "rec": "8b7e4f0b16bfbc43",
+    "poll": "84c614537ce16080",
+    "heis": "e7f4c229133debc2",
+    "history": "8fbcddfc0aecd936",
+    "universe": "428b5c4453e6a279",
+    "screens": "864f711a68238a15"
    },
    {
     "year": 2027,
-    "games": "8df183b177c9fdfe",
-    "post": "86aca56b29f17ee6",
-    "champion": "Oklahoma City",
-    "rec": "6fa51db2c6ff87c2",
-    "poll": "b8d0b26c10d8865f",
-    "heis": "62473e6c8ce221e3",
-    "history": "dcbad3bc08f79d54",
-    "universe": "bea5af7dfea1a31e",
-    "screens": "a904efee615206ff"
+    "games": "59eab17695c9fc06",
+    "post": "08a2f4b3b210ea3a",
+    "champion": "New York",
+    "rec": "684214ee3d934a22",
+    "poll": "47945f2a2bd42109",
+    "heis": "93c1fa304640a47c",
+    "history": "bb65b622c7f81797",
+    "universe": "aff68e1775b66719",
+    "screens": "b032a7a87119952a"
    }
   ],
   "schedules#60": [

@@ -1,5 +1,5 @@
 {
- "fp": "9ef34f225eaeace0",
+ "fp": "a1ab701fb1dc8808",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -850,85 +850,90 @@
    "fp": "9ef34f225eaeace0",
    "from": "bb20af76204201fd",
    "note": "Round 151, 13 December, second half: the missed tackle moves OUT of the drive text (which is a parsed\nfield: 72_highlights.js:169 builds the touchdown clip from it with anchored regexes, so appending to it\nleft the clip with no scorer and a random length, which is the ten yards on Tanner Leone this morning)\nand rides in its own `miss` field on the script row, drawn by the play feed. Proved display only on the\nsame build: suppressed and on both give cfb fast 71d3d6ace20246ad, so the engine gate is gone.\nFlags replace country codes wherever a country has one: measured on the real rosters, soccer 4,608 of\n4,680 men, baseball 780 of 780, hockey 768 of 768, basketball 450 of 450, with only Northern Ireland\nkeeping its three letters because no flag emoji exists for it; verified in a browser at 390px by looking\nat the pixels, England's St George's Cross, Scotland's Saltire, the Welsh dragon, Portugal's own."
+  },
+  {
+   "fp": "a1ab701fb1dc8808",
+   "from": "9ef34f225eaeace0",
+   "note": "Round 151, engine 51: the tactical axes. A computer manager now picks a shape for its club (football: attack, the ball, pressure; basketball: pace, shot selection, defence; baseball: the plate and the bases), which moves the play mix and the stat lines of every simmed game at 51. Each sport's axes were measured for effect and calibrated to be a choice and not a buff, at even strength, by test/tac-fair.js. Engine 50 is untouched, proved field by field against the published build: only screens differs, every result field identical."
   }
  ],
  "result": {
   "Duke#1": [
    {
     "year": 2026,
-    "games": "65a991bf728c6225",
-    "post": "9add907f66cec7b3",
-    "champion": "Texas Tech",
-    "rec": "ed2d640404eaa7d8",
-    "poll": "f4079b3d7926b4ea",
-    "heis": "f893f22fc4107a7a",
-    "history": "71c362e832211997",
-    "universe": "6cc2fce234c4d594",
-    "screens": "1a81b0a83aa9ce5a"
+    "games": "beaf8c5baf7230aa",
+    "post": "cc61433df4c7ac5f",
+    "champion": "Missouri",
+    "rec": "c70fc80372ad7cbe",
+    "poll": "23958fccc2d584c8",
+    "heis": "bef11d0c0682c88e",
+    "history": "c64276fad8a38be5",
+    "universe": "bcc9f272611eca1c",
+    "screens": "fd262bd5be8bb476"
    },
    {
     "year": 2027,
-    "games": "677654936dbc9f99",
-    "post": "8a76cebdb152da87",
-    "champion": "Clemson",
-    "rec": "2c6cfd576c98c56e",
-    "poll": "5e5f42f18754474f",
-    "heis": "2f220416e83d2a43",
-    "history": "01c5a87309b19679",
-    "universe": "a46f96e30451ef6b",
-    "screens": "d175955bc0a84dc6"
+    "games": "8dc342689fe176fd",
+    "post": "68a4e218d71176dc",
+    "champion": "Texas A&M",
+    "rec": "8494389f91d34e61",
+    "poll": "fb9d6d8eacb822c3",
+    "heis": "4a8330f926b5a281",
+    "history": "18880a8d10bf6bf1",
+    "universe": "8bb45d40fd881fc8",
+    "screens": "ab71876601d478d6"
    }
   ],
   "Coppin State#2024": [
    {
     "year": 2026,
-    "games": "8b584a46b2bfad16",
-    "post": "54eae4ca4cd8d97c",
-    "champion": "Grand Canyon",
-    "rec": "822e9a2ec1b49647",
-    "poll": "d34ee007aa2a776d",
-    "heis": "749d438ac26015d9",
-    "history": "e6bfe0b9bb9a4b8e",
-    "universe": "812388b60665984d",
-    "screens": "f713ed6cbf1e26a9"
+    "games": "1c21e491b375071c",
+    "post": "ff4f5e8194d177ea",
+    "champion": "Kansas",
+    "rec": "9c7c666ae02caac2",
+    "poll": "a4cdd3c3aadb6723",
+    "heis": "de82473cbc83dbe8",
+    "history": "f1f80b27831575d9",
+    "universe": "417c61f69709a760",
+    "screens": "2098e7230194878f"
    },
    {
     "year": 2027,
-    "games": "581a939627d1eb47",
-    "post": "108657cdfc932d67",
-    "champion": "TCU",
-    "rec": "357659f8f2986e52",
-    "poll": "26eb772d33d0440a",
-    "heis": "4f16265f639e336a",
-    "history": "55981d78f2740af4",
-    "universe": "ed87a16b8a5b41ed",
-    "screens": "c0a1f0a5a26e23c0"
+    "games": "e2966b8085cf1e49",
+    "post": "3c540669f9a2dd0a",
+    "champion": "Michigan",
+    "rec": "9195d2b74c6a4dbd",
+    "poll": "52a2043325038c99",
+    "heis": "fc77127a8ef4cd3a",
+    "history": "94ce3f92e013ac29",
+    "universe": "c75231fbdf1d9f3d",
+    "screens": "ef6586c6168536ea"
    }
   ],
   "Gonzaga#777": [
    {
     "year": 2026,
-    "games": "20f19bd95d44211b",
-    "post": "b779c8b6ac843888",
+    "games": "11f0c92e1cd55990",
+    "post": "2756b818bc9c4dd6",
     "champion": "Kansas",
-    "rec": "8338d090b6149179",
-    "poll": "ff039326591cface",
-    "heis": "3bbc2bb7f552d4db",
-    "history": "03be212d817fccb7",
-    "universe": "7e755851d148cc28",
-    "screens": "55965803b65c15c2"
+    "rec": "019a90f851ee620e",
+    "poll": "cc6d93455c31f8d1",
+    "heis": "970d8e06f7d6c5a7",
+    "history": "eff6b3b301ed8d6b",
+    "universe": "a0cba60531dae025",
+    "screens": "0240861cacb8f175"
    },
    {
     "year": 2027,
-    "games": "7878fc8df934ebfa",
-    "post": "138bd860567c2221",
-    "champion": "Utah",
-    "rec": "688290a1bfc2f33f",
-    "poll": "c8b4629c18de3a82",
-    "heis": "37a7a78dbdd72509",
-    "history": "3c6b8dbbdde91fd1",
-    "universe": "11ab9c1e459caf73",
-    "screens": "6ce17fc6e7f1f628"
+    "games": "c1d674e07c94ad64",
+    "post": "a68c0b787a76d594",
+    "champion": "Mississippi State",
+    "rec": "eff8e5b8e22bb140",
+    "poll": "ef45ef44d8a3218e",
+    "heis": "8994a7a64ba7b453",
+    "history": "71ca48945624903e",
+    "universe": "9837632129941ce0",
+    "screens": "f8c9bd06c04d49a3"
    }
   ],
   "schedules#60": [

@@ -1,5 +1,5 @@
 {
- "fp": "833e06834ef5a21f",
+ "fp": "f6e06ca838bcea15",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -530,59 +530,64 @@
    "fp": "833e06834ef5a21f",
    "from": "2ef4d8dd1d1b69ed",
    "note": "Round 151, 13 December, second half: the missed tackle moves OUT of the drive text (which is a parsed\nfield: 72_highlights.js:169 builds the touchdown clip from it with anchored regexes, so appending to it\nleft the clip with no scorer and a random length, which is the ten yards on Tanner Leone this morning)\nand rides in its own `miss` field on the script row, drawn by the play feed. Proved display only on the\nsame build: suppressed and on both give cfb fast 71d3d6ace20246ad, so the engine gate is gone.\nFlags replace country codes wherever a country has one: measured on the real rosters, soccer 4,608 of\n4,680 men, baseball 780 of 780, hockey 768 of 768, basketball 450 of 450, with only Northern Ireland\nkeeping its three letters because no flag emoji exists for it; verified in a browser at 390px by looking\nat the pixels, England's St George's Cross, Scotland's Saltire, the Welsh dragon, Portugal's own."
+  },
+  {
+   "fp": "f6e06ca838bcea15",
+   "from": "833e06834ef5a21f",
+   "note": "Round 151, engine 51: the tactical axes. A computer manager now picks a shape for its club (football: attack, the ball, pressure; basketball: pace, shot selection, defence; baseball: the plate and the bases), which moves the play mix and the stat lines of every simmed game at 51. Each sport's axes were measured for effect and calibrated to be a choice and not a buff, at even strength, by test/tac-fair.js. Engine 50 is untouched, proved field by field against the published build: only screens differs, every result field identical."
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "f5c443abb0a7c118",
-    "post": "2f12ca9aefddee33",
-    "champion": "NY Mets",
-    "rec": "6d45379791046774",
-    "poll": "e8b13d9c04768df5",
-    "heis": "6c27f298531415b4",
-    "history": "939ea98248785ad7",
-    "universe": "5d0681dfc53a9181",
-    "screens": "a67aa67735b7d270"
+    "games": "4a996774a0a4c8c4",
+    "post": "1b6ac8b2f0fea9a2",
+    "champion": "Detroit",
+    "rec": "3bf54f16738f3991",
+    "poll": "d958e9f3b3bff10d",
+    "heis": "4a38d399ed251a34",
+    "history": "1a8ce2aea87896d7",
+    "universe": "71ec8da5e0e93355",
+    "screens": "a67c8486e54a7fc3"
    },
    {
     "year": 2027,
-    "games": "8d2f2189b5d910a5",
-    "post": "461fb774e8cdca49",
-    "champion": "Tampa Bay",
-    "rec": "ef96de53e27f686c",
-    "poll": "9c2641587d3ab154",
-    "heis": "177297313c4a04f7",
-    "history": "8917e80ded4f268c",
-    "universe": "bcad616f1c09e133",
-    "screens": "0d9f3f11d4eb09f8"
+    "games": "5999114ffce255a4",
+    "post": "5de383bd4390a1c9",
+    "champion": "Pittsburgh",
+    "rec": "3afd39e8e4127e71",
+    "poll": "7b42b9cd22ce63dc",
+    "heis": "c62c23a042ddc95a",
+    "history": "8328b1628fde55f5",
+    "universe": "048c98675008c5b2",
+    "screens": "27ddb77cacdeb9cd"
    }
   ],
   "Colorado#777": [
    {
     "year": 2026,
-    "games": "99de069e08842232",
-    "post": "920e000e5baca104",
-    "champion": "Cleveland",
-    "rec": "56a0a277c0ae2a0f",
-    "poll": "6df44458dcb8c8c6",
-    "heis": "77d5767c1aa104ee",
-    "history": "420ab2961ea0efba",
-    "universe": "fa5143e0c987a829",
-    "screens": "1f1234e1253d21a7"
+    "games": "61b5e8e9a4141934",
+    "post": "5173de7d61603c4a",
+    "champion": "Boston",
+    "rec": "d459040363c48f7f",
+    "poll": "941a4e697fbe0c15",
+    "heis": "7c76f160a6e20ef3",
+    "history": "8d62184b11e04018",
+    "universe": "f347cd0f989533f5",
+    "screens": "5d7b5850e96029b5"
    },
    {
     "year": 2027,
-    "games": "89bc3e5f691c65cb",
-    "post": "192ed31888f94532",
-    "champion": "Cincinnati",
-    "rec": "f38c59fc83e7614e",
-    "poll": "0c006ed82cfabb8b",
-    "heis": "5345a41575029350",
-    "history": "d89ffa4236aaedad",
-    "universe": "88bdda8047939d77",
-    "screens": "61b2fd3114455fa1"
+    "games": "6179502778b65f0e",
+    "post": "0346a963573dc5b9",
+    "champion": "Sacramento",
+    "rec": "36380776b7cfb1c9",
+    "poll": "81ba493a22f61f2a",
+    "heis": "9e1ac91d70a1d167",
+    "history": "155f20fb2b02757b",
+    "universe": "dcb476f0feb19a32",
+    "screens": "1f968427a71c5f82"
    }
   ],
   "schedules#60": [
