@@ -289,3 +289,24 @@ const LEAGUE={
 ]
   }
 };
+
+/* Round 153, engine 53: weather (core 16_weather.js). Keyed by school rather than city, since that is what the
+   league calls its clubs. Anything not listed reads as the mild default, so a missing school is unremarkable
+   weather and never an error. College football runs September to January, so the cold arrives in the last weeks
+   and the bowls. No roofed grounds worth the exception. */
+LEAGUE.outdoor=true;
+LEAGUE.climate=(function(){ const C={}, put=(z,xs)=>xs.forEach(t=>C[t]=z);
+  put("N",["Ohio State","Michigan","Michigan State","Penn State","Iowa","Illinois","Minnesota","Nebraska","Wisconsin",
+           "Northwestern","Purdue","Indiana","Notre Dame","Boston College","Syracuse","Pittsburgh","West Virginia",
+           "Buffalo","Bowling Green","Toledo","Ohio","Central Mich","Eastern Mich","Western Mich","Ball State","Akron",
+           "Kent State","Northern Ill","Iowa State","Rutgers","Delaware"]);
+  put("S",["Georgia","Florida","Florida State","Miami","LSU","Alabama","Auburn","South Carolina","Clemson",
+           "Georgia Tech","Ole Miss","Mississippi St","Arkansas","Arkansas State","Texas A&M","Texas","Houston",
+           "Baylor","TCU","SMU","Rice","UCF","South Florida","FAU","FIU","UAB","Tulane","Louisiana","Louisiana Tech",
+           "South Alabama","Troy","Coastal Car","Kennesaw State","Sam Houston","Texas State","North Texas","UTSA",
+           "East Carolina","Jacksonville St","Georgia South","Ga State","Hawaii"]);
+  put("D",["Arizona","Arizona State","UNLV","Nevada","New Mexico","New Mexico St","UTEP","Fresno State","San Diego St",
+           "Texas Tech"]);
+  put("W",["Oregon","Oregon State","Washington","Washington St","California","Stanford","San Jose State"]);
+  put("C",["Colorado","Colorado State","Utah","Utah State","BYU","Wyoming","Air Force","Boise State"]);
+  return C })();

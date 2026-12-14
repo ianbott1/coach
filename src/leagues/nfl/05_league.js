@@ -148,3 +148,15 @@ const LEAGUE={
     ]
   }
 };
+
+/* Round 153, engine 53: weather. Zones are one letter per city (core 16_weather.js): N cold north, M mild,
+   S warm south, D desert, W wet maritime, C dry continental. Roofed grounds get no weather at all, which is
+   why the dome list is separate rather than a zone. */
+LEAGUE.outdoor=true;
+LEAGUE.domes=["Minnesota","Detroit","New Orleans","Atlanta","Houston","Dallas","Arizona","Las Vegas","Indianapolis","LA Chargers","LA Rams"];
+LEAGUE.climate={
+  "Buffalo":"N","New England":"N","Cleveland":"N","Pittsburgh":"N","Chicago":"N","Green Bay":"N",
+  "NY Jets":"M","NY Giants":"M","Philadelphia":"M","Washington":"M","Baltimore":"M","Cincinnati":"M",
+  "Kansas City":"M","Tennessee":"M","Carolina":"M",
+  "Miami":"S","Jacksonville":"S","Tampa Bay":"S",
+  "Denver":"C","Seattle":"W","San Francisco":"W" };

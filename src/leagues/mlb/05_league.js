@@ -123,3 +123,13 @@ const LEAGUE={
     ]
   }
 };
+
+/* Round 153, engine 53: weather (core 16_weather.js). Baseball runs April to October, so the cold matters at
+   both ends of the season rather than in midwinter. Retractable roofs count as roofed. */
+LEAGUE.outdoor=true;
+LEAGUE.domes=["Toronto","Houston","Seattle","Miami","Milwaukee","Arizona","Texas","Tampa Bay"];
+LEAGUE.climate={
+  "Boston":"N","Cleveland":"N","Detroit":"N","Minnesota":"N","Chicago White Sox":"N","Chicago Cubs":"N","Pittsburgh":"N",
+  "Baltimore":"M","NY Yankees":"M","NY Mets":"M","Philadelphia":"M","Washington":"M","Cincinnati":"M","St. Louis":"M",
+  "Kansas City":"M","LA Angels":"M","LA Dodgers":"M","San Diego":"M",
+  "Atlanta":"S","Sacramento":"D","Colorado":"C","San Francisco":"W" };

@@ -159,3 +159,8 @@ const LEAGUE={
     ]
   }
 };
+
+/* Round 153, engine 53: weather (core 16_weather.js). England is maritime almost everywhere, so the whole league
+   reads as the wet zone and needs no per-club table. No roofed grounds. */
+LEAGUE.outdoor=true;
+LEAGUE.climateDefault="W";

@@ -263,6 +263,10 @@ class Season{
     if(LEAGUE.tracksOT||LEAGUE.draws||LEAGUE.postFull)gopts=Object.assign({},gopts||{},{playoff:this.phase!=="week"||cup});   // hockey: sudden death; soccer: extra time and penalties
     // what the sport knows about the two sides before kick-off (soccer: each club's usual approach)
     if(typeof gameCtx==="function")gopts=Object.assign({},gopts||{},{ctx:gameCtx(a,b,this.year,this.step,this)});
+    /* round 153: the weather, for the outdoor games only. It goes in HERE, beside ctx, so one site serves all seven
+       and so it rides into the replay copy below without a second thought. wxFor draws no random number (core
+       16_weather.js explains why it must not), so the same fixture always gets the same sky. */
+    if(typeof wxFor==="function"){ const wx=wxFor(a,b,this.year,this.step); if(wx)gopts=Object.assign({},gopts||{},{wx:wx}) }
     /* round 81: any game in the league can be watched (Ian: "Football Manager ... you can watch the full game"). Before a
        computer game is played, where the dice stood and what it was played with are kept (the season's own copy, not
        saved: a load replays the season and keeps them again), so it can be played again from the same dice on a tap

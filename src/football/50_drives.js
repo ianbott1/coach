@@ -159,6 +159,23 @@ function sportPlanShiftH(pl,gap){ return fbV14()?planShiftAt(fbLg(FB14_SHIFTH)[p
 function sportShape(t){ if(!fbV14())return null; const T=fbShapeT(t); return {arm:T.o.arm,acc:T.o.acc,hnd:T.o.hnd,blk:T.o.blk,spd:T.o.spd+T.d.spd,str:T.o.str+T.d.str,cov:T.d.cov,tkl:T.d.tkl,rsh:T.d.rsh} }
 const PLAN_LEAN={safe:"accuracy, hands and blocking",aggressive:"arm and speed"};   // round 94: the reason line
 function sportPlanFitLine(t,pl){ return fbV14()?planFitWords(t,pl,{safe:"accuracy, hands and blocking",aggressive:"arm and speed"}):"" }
+/* Round 153, engine 53: the weather. It moves the same three numbers the plans move, and it moves them for BOTH
+   sides, since a wet ball is wet for everyone. No home edge is added here: LEAGUE.venues already pays Green Bay,
+   Buffalo and Denver for their cold, and paying it twice would be a thumb on the scale. Roofed grounds never
+   reach this, because wxFor returns a dome with no conditions. Kicking suffers most in wind, which is the effect
+   a watching player will recognise straight away. */
+let FB_WX=null;
+const FB_WX_D={
+  rain:[{td:-0.010,fg:-0.012,to:+0.008},{td:-0.020,fg:-0.025,to:+0.018}],
+  snow:[{td:-0.016,fg:-0.020,to:+0.014},{td:-0.030,fg:-0.040,to:+0.026}],
+  wind:[{td:-0.004,fg:-0.018,to:+0.003},{td:-0.010,fg:-0.035,to:+0.007}],
+  cold:[{td:-0.008,fg:-0.010,to:+0.005},{td:-0.016,fg:-0.020,to:+0.010}],
+  heat:[{td:-0.006,fg:-0.004,to:+0.004},{td:-0.012,fg:-0.008,to:+0.008}] };
+function fbWxDelta(){
+  if(!FB_WX||typeof ENGINE_V==="undefined"||ENGINE_V<53)return null;
+  const row=FB_WX_D[FB_WX.kind]; if(!row)return null;
+  return row[Math.max(0,Math.min(row.length-1,(FB_WX.sev||1)-1))] }
+
 function driveOdds(offElo, defElo, startYd, aggr, dmode, sm){
   const A0 = AGGR[aggr] || AGGR.balanced, D = typeof dmode==="string" ? DEF_MODE[dmode] : dmode;
   const A = D ? {td:A0.td+D.td, fg:A0.fg+D.fg, to:A0.to+D.to, gap:A0.gap} : A0;
@@ -175,6 +192,7 @@ function driveOdds(offElo, defElo, startYd, aggr, dmode, sm){
   if(sm){ td+=sm.td+sm.brk*(100-startYd)/73; to+=sm.to; td*=1+sm.sus; fg*=1+sm.sus }
   if(sm||fbV14()){ td*=FB14.g; fg*=FB14.g; if(planAmpV()){ td*=FB17.g; fg*=FB17.g } }
   if(sm&&typeof fbV43==="function"&&fbV43()){ const g43=FB43G(); td*=g43; fg*=g43 }   // engine 43 (round 134): real men's shapes lean less than the drawn ones did, so suited plans score a little less; held to the league's level   // engine 17: suited plans everywhere score more; held to the league's level   // engine 14: the computer's clubs now pick plans, and taking risks scores more; held to the league's level
+  const W=fbWxDelta(); if(W){ td+=W.td; fg+=W.fg; to+=W.to }   /* round 153: the weather, before the clamps */
   td = Math.max(0.02, Math.min(0.62, td));
   fg = Math.max(0.03, Math.min(0.30, fg));
   to = Math.max(0.03, Math.min(0.30, to));
@@ -322,6 +340,7 @@ function nextStart(rng, prevKind, at){
    pause; otherwise the game runs start to finish. */
 function playGame(rng, eloH, eloA, planH, planA, opts){
   opts=opts||{};
+  FB_WX=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=53&&opts.wx&&!opts.wx.dome)?opts.wx:null;   /* round 153 */
   const st={
     h:0, a:0, drives:[], prev:"TD", idx:0,
     total:DRIVES_PER_TEAM*2,
