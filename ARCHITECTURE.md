@@ -6398,6 +6398,74 @@ seasons, 2 pro and 4 college careers): see CHANGELOG-review/integrity.md.
 - Soccer: the Premier League is a little too predictable (rank corr ~0.9).
 - Pro hockey: year-to-year correlation of records 0.40 (NHL ~0.5).
 
+## Round 152: a break is a decision point (branch `round152`, engine 52)
+
+Tier 1 item 3 of the 12 December triage, in Ian's words: "At breaks in the game (like end of
+quarter, half time) you should always be able to see not only team stats but also player stats.
+These are also natural points to change team and tactics so it should be easy to access that page
+or leave the game and come back." Three things, plus the engine consequence that follows from
+"natural points to change team and tactics": a change made at a break has to reach the rest of
+the match.
+
+**1. Player stats at a break (`96_moments.js`, `97_highlights.js`).** The men's lines existed but
+were drawn only inside `hlFeedHTML`, which returns nothing unless the play-by-play is on or the
+mode is Full match, so a player at a break saw the team table and no men, or in Full match the men
+and no team table. One panel now carries both and is open while a match is on. Measured over five
+games and four modes: the published build misses something in **20 of 20** cases; this build shows
+both in 20 of 20, with 3 to 8 men holding real lines (2 in soccer). `test/live-both.js`.
+
+**2. Access at a break (`99_app.js`).** The leave bar was hidden whenever a call was up, which is
+exactly when a break happens, and the tactics button needed `live.eng.XI`, which only soccer has.
+The bar now shows at a break in every sport and the button opens whichever page the sport has.
+The binding had to move: the `onPress` pass is inside the `else` of `if(live.ask)`, so the first
+version drew the bar and bound nothing, and 10 of 10 presses moved nothing. **9 of 10** cases miss
+a control on the published build, 0 of 10 here. `test/live-access.js`.
+
+**3. Leave and come back (`99_app.js`, `93_teampage.js`, `55_squad.js`).** `leaveLive` paused the
+match and `backToLive` never unpaused it, so a visit left the match parked with no timer: measured,
+it stayed paused 1.5s later and answering moved one drive and stopped. Back now resumes, and a
+break IS a call, so coming back to one lands on the call and waits rather than playing a drive
+under it. Both Back controls were wrong in the same way and the second was missed first time
+round: the shared team page uses `[data-tpback]` and soccer its own `[data-tacback]`. With
+soccer's fixed, a visited match runs to the final whistle, 18 drives, where it used to stop at 6.
+
+**4. Engine 52: a change at a break reaches the match.** Hockey re-reads the system at the second
+and fourth break, basketball rescales the remaining possessions when the tempo moves. Before this,
+football's lean, baseball's plate and basketball's shot and def already carried; hockey's system
+and basketball's pace were dead mid-match. The team box is the wrong instrument for football,
+whose drives store no plays: its axes never move the box and do move the men's lines, 3 of 3 seeds.
+Careers below 52 are told, on the two axes it added, that the change applies from their next game.
+
+**5. Soccer's own surface (`55_squad.js`).** Soccer has no axes at all; a change inside a match is
+a substitution. The page offered swaps the engine cannot make, so picking the keeper and a bench
+keeper pressed a control that did nothing and said nothing. The bench is now gated on the engine's
+own `actOk` for the PAIR, not on the `actsFor` list: the two disagree, and gating on the list
+would hide a swap the engine would accept. 18 checks at a real break in `test/sc-subgate.js`,
+including the man coming on at the next break, read there rather than at the final whistle because
+the assistant keeps making changes of its own.
+
+**A spoiler I introduced and fixed.** An open panel is on screen during every highlight.
+`liveStatsHTML` built its box from `live.drives`, which in Full match holds the play being
+narrated, while `liveBoxPatch` has always used `liveShown()`. Measured against the live scoreboard
+read off the screen: **753 frames in hockey and 1338 in baseball** where the box led the board, in
+a mode where the published build draws no box at all. After the fix, **0 spoilers in 7000 frames**,
+five sports, four modes. `test/live-spoiler.js`.
+
+**Goldens.** Only two fields moved: `screens` in six (this round's markup; soccer's did not move)
+and `universe` in all seven, which is the engine stamp alone. `tools/measure/_unidiff.js` loads one
+page at 51 and 52 and diffs `S.uStart`: the one key that differs is `engV`. The published build
+does the same when forced to 52. `games`, `post`, `champion`, `rec`, `poll` and `history` all match.
+
+**What this round cost, and why.** Five times a probe reported working code as broken, and one of
+those reached Ian as a shipped bug that did not exist: a substitution refused for the GOALKEEPER,
+whom the engine never changes, read as a silent failure. The others: a closed `<details>` whose
+`display:grid` child was laid out beyond the document's scroll height and which a rect probe called
+visible (a screenshot found it); a box read at the final whistle instead of the next break; a
+comparison against `live.hold`, set in 1396 frames of 1400 in Full match and not what the board
+shows, which invented 2104 spoilers; and `STRIP=engV`, which strips one side only and so can never
+match a stored hash. Every one was found by printing the shape before asserting on it, which this
+file already told me to do.
+
 ## Round 151: the room reacts (branch `round151`, engine 51)
 
 Tier 2 of the 11 December triage. Engine 50 is published, so new behaviour gates on
