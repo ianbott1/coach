@@ -297,19 +297,17 @@ The gap was far narrower than I first reported, and finding that out took correc
 **NEXT:** the one real gap left is **soccer**, whose live tactics page is its own surface and carries no axis
 buttons at all. Then the round is closed and it is freeze, re-record, one tier.
 
-**FOUND, a shipped bug in soccer, and NOT yet fixed: a substitution made from the squad page during a match
-silently does nothing.** (tools/measure/sc-subreg.js, which fails on dist AND on the published root build.)
-- Soccer has no tactical axes at all (no `14_tactics.js`, no `SC_TAC`); its tactical surface is the squad page,
-  where a swap is picking a man on the pitch and then one on the bench IN THE SAME UNIT.
-- With a match on, that handler calls `setActMidGame("s"+u+":"+j+":"+out)`, for example **s0:6:0**. The engine's
-  own mid-game acts are **s1, s2, s3, s4, s5** (one per unit, each already naming who comes on for whom) and
-  **app:press, app:block, app:wing, app:direct**. `setActMidGame` takes an id only if `actsFor` holds it or
-  `actOk` accepts it, and neither does, so nothing is recorded: `live.pm` goes `[]` -> `[]` on both builds.
-- The fix is NOT a one-liner and should not be rushed at the end of a session. Firing the engine's own `"s"+u`
-  would make a substitution happen but with the engine's choice of man, not the player's, which is a different
-  lie. Doing it properly means teaching soccer's `actsFor`/`actOk` to accept a specific pair, and that id goes
-  into `live.pm` and `S.planMid`, which replay. Engine 52 is already open, so it has a home. Advisor first.
-- Soccer's approach changes (`app:press` and friends) are offered on the live screen itself and are untested here.
+**WRONG, and corrected: soccer's mid-match substitution WORKS.** I reported it as a shipped bug. It is not one.
+The engine has handled a specific pair since engine 30 (`st.act`, soccer 50_game.js:895: `s<unit>:<in>:<out>` ->
+`doSub30x`), and `setActMidGame` accepts it through `actOk`. Measured on dist AND on the published root build:
+a swap in unit 1 records `live.pm` `[]` -> `[[1,"away","act:s1:13:1"]]`. It registers.
+- What I actually did was pick **unit 0, the goalkeeper**. `actsFor` offers changes for units 1 to 5 only
+  (50_game.js:887), so the engine refused, correctly, and I read a correct refusal as a silent failure. That is
+  the fifth instrument error of this round and the one that cost most, because I reported it to Ian as something
+  his testers were holding.
+- **The narrow fault that IS real**: the squad page still OFFERS that swap. During a match you can pick the
+  goalkeeper and a bench keeper, press, and nothing happens and nothing says why. Measured: `s0:6:0` leaves
+  `live.pm` empty on both builds. A control that cannot work should not be live.
 
 **DONE meanwhile, soccer's Back.** Its page uses `[data-tacback]`, not the shared `[data-tpback]`, so the Back fix
 earlier in the round missed it and a match parked behind the squad page stayed parked. Fixed the same way, and a

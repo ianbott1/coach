@@ -19,16 +19,19 @@ const DIST=process.argv[2]||'dist';
  if(!ready){ console.log('  '+DIST+': never found open play with the tactics button'); console.log('MISMATCH'); await b.close(); return }
  const out=await p.evaluate(()=>{ document.getElementById('wtactics').click();
    const on=[...document.querySelectorAll('[data-tacon]')], inn=[...document.querySelectorAll('[data-tacin]')];
-   const units=new Set(inn.map(x=>x.dataset.tacin.split(':')[0]));
+   /* units 1..5 only: unit 0 is the goalkeeper and actsFor never offers a change there (soccer 50_game:887),
+      so an earlier run of this probe picked 0:0 and called a correct refusal a bug. */
+   const units=new Set(inn.map(x=>x.dataset.tacin.split(':')[0]).filter(u=>u!=='0'));
    const o=on.find(x=>units.has(x.dataset.tacon.split(':')[0]));
-   if(!o)return {no:'no shared unit'};
+   if(!o)return {no:'no shared unit in 1..5', bench:inn.map(x=>x.dataset.tacin), pitch:on.map(x=>x.dataset.tacon).slice(0,8)};
    o.click();
    const u=String(scPick.u), i2=inn.find(x=>x.dataset.tacin.split(':')[0]===u);
    if(!i2)return {no:'no bench man in that unit'};
    const before=JSON.stringify(live.pm||[]);
    i2.click();
-   const side=live.userIsHome?'home':'away';
-   return { swap:'s'+u+':'+i2.dataset.tacin.split(':')[1]+':'+o.dataset.tacon.split(':')[1],
+   const side=live.userIsHome?'home':'away'; function side0(){ return live.userIsHome?'home':'away' }
+   const id='s'+u+':'+i2.dataset.tacin.split(':')[1]+':'+o.dataset.tacon.split(':')[1];
+   return { swap:id, actOk:(live.eng&&typeof live.eng.actOk==='function')?!!live.eng.actOk(side0(),id):'no actOk',
             engineIds:(live.eng&&live.eng.actsFor)?live.eng.actsFor(side).map(a=>a.id):null,
             pmBefore:before, pmAfter:JSON.stringify(live.pm||[]) } });
  console.log('  '+DIST.padEnd(5)+' tried '+(out.swap||out.no)+'   engine offers '+JSON.stringify(out.engineIds)
