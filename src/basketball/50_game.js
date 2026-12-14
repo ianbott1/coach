@@ -308,7 +308,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
      running speeds the game up for both, as it does in a real one. */
   const tcH=(typeof bbTacTempo==="function"&&ctx.tm)?bbTacTempo(ctx.tm[0]):1, tcA=(typeof bbTacTempo==="function"&&ctx.tm)?bbTacTempo(ctx.tm[1]):1;
   const tempo=(bbAggr(planH).tempo*tcH+bbAggr(planA).tempo*tcA)/2;
-  const poss=Math.max(50,Math.round(rng.gauss(BB.pace*tempo,BB.paceSd)));
+  let poss=Math.max(50,Math.round(rng.gauss(BB.pace*tempo,BB.paceSd)));
+  let tempo0=tempo;   /* round 152: the tempo these possessions were drawn at, so a pace changed mid-game can scale what is left */
   // a mismatch past BB.softGap counts half: the better side rests and coasts, so
   // even a great team loses some (unset: no change). Pro: 82-0 happened.
   const rawGap=(eloH-eloA)*(typeof GAP_SCALE!=="undefined"?GAP_SCALE:1), sg=playoff&&LEAGUE.postFull?0:BB.softGap;   // the playoffs: full strength (round 49)
@@ -392,6 +393,17 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     return M[pl]=(planAmp(f,BB17)-f)*(humans[sd]?BB17.hg:1) };   // hg: a person's plan also sets his offence, so his path plays the extra louder (scratch r94 person.js: the pros 1.61x the shown change at 1, college 1.14x)
   const starOn=(X,s)=>!X.out&&!(s<X.sitTo);
   const playSeg=(s)=>{
+    /* round 152 (Ian, Tier 1 item 3), ENGINE 52: your pace axis, re-read at a quarter break. The other two axes
+       already followed a mid-match change, because styleMod and bbTacShare are recomputed in this function every
+       segment; pace alone did not, because the game's possessions are drawn ONCE at the tip (rng.gauss above) and
+       a count already drawn cannot be redrawn without moving every later draw with it. So nothing is redrawn: the
+       possessions still to play are scaled by the new tempo over the old, which is exactly 1 when nothing changed,
+       and the segments already played keep the possessions they had. Measured on 51: pace set at a break moved
+       nothing at all, while the same change before the tip moved both the box and the men. */
+    if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=52&&s>0&&s<SEGS&&ctx.tm&&typeof bbTacTempo==="function"){
+      const t2=(bbAggr(planH).tempo*bbTacTempo(ctx.tm[0])+bbAggr(planA).tempo*bbTacTempo(ctx.tm[1]))/2;
+      if(t2>0&&t2!==tempo0){ const done=s/SEGS;
+        poss=Math.max(50,Math.round(poss*(done+(1-done)*(t2/tempo0)))); tempo0=t2 } }
     let n=s<SEGS?Math.floor(poss/SEGS)+(s<poss%SEGS?1:0):Math.round(poss/SEGS);
     const g=gameState(Math.min(s,SEGS-1),st.h-st.a,eH,planH,planA);
     let mH=g.mH, mA=g.mA;

@@ -3,8 +3,8 @@
      node tools/measure/tac-break-men.js [dist] */
 const {chromium}=require('playwright'), path=require('path');
 const DIST=process.argv[2]||'dist';
-const GAMES=[['basketball-coach-pro.html','Boston','pace'],['hockey-coach-pro.html','Boston','sys'],
-             ['soccer-coach.html','Arsenal',null]];
+const GAMES=(process.argv[3]?[[process.argv[3],process.argv[4]||'Boston',process.argv[5]||null]]
+  :[['basketball-coach-pro.html','Boston','pace'],['hockey-coach-pro.html','Boston','sys'],['soccer-coach.html','Arsenal',null]]);
 (async()=>{
   const b=await chromium.launch(); let bad=0, n=0;
   for(const [f,team,axis] of GAMES){

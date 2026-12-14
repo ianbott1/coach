@@ -587,6 +587,15 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(s>=2&&s<4&&!st.i1){ ["home","away"].forEach(sd=>{ if(!humans[sd]||lead(sd)>-2||(st.r1e||{})[sd])return; (st.r1e=st.r1e||{})[sd]=true;
         const O=st.S[other(sd)]; queueCall(sd,readCall(O.tell,O.lastCue,`Timeout: ${downWord(-lead(sd))} down, ${s*5} minutes in`)) });   // the real gap: "two down" at 0-3 (Muse)
       if(st.queue.length)return st.next()}
+    /* round 152 (Ian, Tier 1 item 3: a break is a decision point). ENGINE 52: your own system, re-read at an
+       intermission, so a system changed at the break is the one the rest of the game is played on. Measured on 51:
+       a change made mid-match moved nothing at all in hockey, neither the team box nor the men's lines, while the
+       same change set before the opening face-off moved both. Only a HUMAN side, and never through pickSys, whose
+       computer branch draws from rng: an assignment here adds no draw, so a game where nothing is changed is the
+       game engine 51 played. */
+    if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=52&&(s===4||s===8)){ ["home","away"].forEach(sd=>{ if(!humans[sd])return;
+      const own=(typeof hkTacSys==="function"&&ctx&&ctx.tm)?hkTacSys(sd==="home"?ctx.tm[0]:ctx.tm[1]):null;
+      if(own&&own!==st.S[sd].sys)st.S[sd].sys=own }) }
     if(s===4&&!st.i1){st.i1=true; ["home","away"].forEach(sd=>{ const X=st.S[sd], O=st.S[other(sd)];
         if(!humans[sd]){ readIt(sd,0.45); cpuGoalie(sd); return }
         if(!(st.r1e||{})[sd])queueCall(sd,readCall(O.tell,O.lastCue));

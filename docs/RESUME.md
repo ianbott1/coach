@@ -278,6 +278,25 @@ in tools/measure/tac-three.js, fb-lean-break.js and tac-break-men.js.
   the duplicated team totals would have come back within a second of every redraw. It passes the flag now, and
   live-both is still 20 of 20.
 
+**DONE, engine 52: a change at a break reaches the rest of the match in every sport that has axes.**
+The gap was far narrower than I first reported, and finding that out took correcting myself twice.
+- **Basketball already followed on two of its three axes.** `styleMod` and `bbTacShare` are recomputed inside
+  `playSeg` every segment, so `shot=paint` and `def=pack` set at a break both move the box AND the men. Only
+  `pace` did not, because the game's possessions are drawn ONCE at the tip from `rng.gauss(BB.pace*tempo,...)`.
+  I had flipped `pace` and written off the whole sport.
+- **basketball, pace (engine 52):** nothing is redrawn. At a quarter break the possessions STILL TO PLAY are
+  scaled by the new tempo over the old, which is exactly 1 when nothing changed, and the segments already played
+  keep theirs. Measured: pace at a break now moves the box and the men.
+- **hockey, sys (engine 52):** your own system is re-read at each intermission (segments 4 and 8) and assigned
+  directly, never through `pickSys`, whose computer branch draws from rng. Measured: moves the box and the men.
+- **The invariant holds.** `ENGINE_NOW=51` against the committed goldens, six leagues: nfl, nhl, nba, ncaab and
+  mlb differ in `screens` ALONE, which is this round's panel markup, and epl MATCHes outright. Every simulated
+  field (universe, games, post, champion, rec, poll, history) matches, so neither change costs a draw.
+- A mid-match change still never rewrites what was already watched (tac-rewrite.js, re-run after this work).
+
+**NEXT:** the one real gap left is **soccer**, whose live tactics page is its own surface and carries no axis
+buttons at all. Then the round is closed and it is freeze, re-record, one tier.
+
 **Then, once the round is frozen:** the seven fast goldens (this changed markup inside the app, so the `screens`
 hash may move; CSS would not have), the five fulls, and ONE fast tier at `WORKERS=4 BROWSERS=4`. Not before the
 build list is closed: that is the rule Ian set on 14 December and it is in CLAUDE.md.
