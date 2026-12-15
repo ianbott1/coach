@@ -7,36 +7,29 @@ the root pages serve the new stamps (pro football `25c6ca2`, college `bef543f`).
 
 ## Running
 
-Nothing.
+`test/regressions.js` on the fixed build (started 16:53, log reg7.log), to confirm 4 -> 3.
 
-## Corrected: round 161 was WRONG and is reverted (15 December, 16:20)
+## Done 15 December, late: pro basketball's shown chance was the SIXTH artifact test
 
-**I told Ian a real bug: that a sacked coach was shown next year's recruits instead of being told. It does not
-hold up, and the product change is reverted (`src/core/92_signing.js` is byte-identical to main again).**
+`basketball-coach-pro.html: a backup 24 worse moved the chance shown 0.261 -> 0.161, the engine's to 0.159`.
+The game is right; the check's hand-built `eng()` was missing a step.
 
-The error: my walk played seasons with `SEA.advance()`. `doAdvance()` is what a player presses, and `doAdvance`
-is what closes signing day (the comments at `99_app.js:1440` and `:4646` say so). Measured both ways on Duke,
-seed 1:
-- `SEA.advance()` (my walk): sacked after 2027, and `S.sign` is `kind=class, at=0, done=false, men=15`, the
-  recruiting class left open because nothing ever pressed through it. THAT is what covered the pane.
-- `doAdvance()` (a real walk): `S.sign` is `kind=senior, done=true` at every offseason, closed before the
-  offseason opens; and Duke is never sacked at all across 2-10, 5-7, 5-7, 9-4.
+Reproduced exactly once the check's real setup was used, which took two corrections of my own: Detroit (not Orlando)
+and seed **11** (not 5, which I assumed twice). With those, backup 24 worse, shown 0.2615 then 0.1605, matching the
+reported 0.261 and 0.161.
 
-So the screen I reported came from a state a player cannot reach. Also wrong in what I wrote: `newDynasty`'s
-second argument is the SEED, not stars (`newDynasty(team,seed,coachName,roster)`, `99_app.js:1145`), so "Duke at
-1 star" was meaningless.
+    stage         real gameEdge   past 200   shown    P(edge)   P(wpSoft(edge))
+    before swap        -126.3       no       0.2615   0.2615       0.2615
+    after swap         -202.3      YES       0.1605   0.1592       0.1605
 
-NOT established either way: whether signing day covers the sacking for a real player. I never observed a genuine
-firing on a `doAdvance` walk, because Duke seed 1 is not sacked on one. That combination is untested.
+`winProb` applies the league's own softening (`wpSoft`, core): pro basketball halves a gap past 200
+(`softWp:[200,0.5]`) so its top chances do not overstate, which round 39 measured. The check's replica omitted it.
+The gap crosses 200 only AFTER the swap, which is exactly why the first assertion passed and the second failed, and
+why this looked like a product fault. The shown number is `P(wpSoft(edge))` to five decimals, zero error, both
+before and after.
 
-What this makes the ORIGINAL check: another artifact test, the fifth of the day. `college football: a milestone
-under "has fired you"` fails because its own walk uses `SEA.advance()` and leaves signing day open over the pane
-it asserts on, so `/fired you/` is false. The check has never reached its case. My replacement walked the same
-shortcut and so measured the same artifact; it PASSED only because my guard suppressed signing day in that
-artificial state, which is a test passing for the wrong reason. Both are removed.
-
-To settle it properly: find a club and seed that IS sacked on a `doAdvance` walk, then read the pane. A real walk
-plays every game live, so this is minutes per season, not seconds.
+Fixed by giving the replica the same softening. This is a test fix, not a product change: `src/` on `round162` is
+still identical to `round160`.
 
 ## Round 162: the fitted term does NOT close the gap. Measured, 72 cells, held-out validation.
 

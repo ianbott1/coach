@@ -657,7 +657,15 @@ for(const [f,team] of [['basketball-coach-pro.html','Detroit'],['basketball-coac
   // round 89 (engine 12): the computer's club plays the plan its roster suits, and the game charges that fit
   const oppFit=()=>{ if(typeof A.cpuPlanOf!=='function')return 0; const e=A.SEA.matchupElo(g,'balanced'), d=home?e.h-e.a:e.a-e.h, op=A.cpuPlanOf(opp,-d); return op==='balanced'?0:(A.sportPlanFitC||A.sportPlanFit)(opp,op)+(A.ENGINE_V>=15&&A.sportPlanShift?A.sportPlanShift(op,-d):0) };   // round 92: and that plan's own worth at their gap
   const tonight=()=>typeof A.sportTonightEdge==='function'?A.sportTonightEdge(my)-A.sportTonightEdge(opp):0;   // round 117: soccer's engine 30 plays the sheet's eleven, so a backup moved up can change the shape (a second striker in a 3-5-2) and the game charges that sheet against the usual, as gameEdge does
-  const eng=()=>{ A.SEA.userTeam=my; const e=A.SEA.matchupElo(g,'balanced'), d=(home?e.h-e.a:e.a-e.h)-oppFit()+tonight(); return 1/(1+Math.pow(10,-d/A.wpScale('balanced'))) };
+    /* Round 162: the league's own softening, which winProb applies (core wpSoft) and this replica did not.
+       Pro basketball softens a gap past 200 to half weight (softWp:[200,0.5]) so its top chances do not overstate.
+       Measured on this very case, Detroit seed 11 after three advances, the backup 24 worse: the gap goes -126.3
+       to -202.3 and crosses 200 only AFTER the swap, which is why the first assertion passed and the second
+       failed. The shown 0.1605 is P(wpSoft(edge)) to five decimals, while this replica's 0.159 was P(edge)
+       unsoftened. The game was right and the replica was missing a step. */
+    const sw=x=>{ const s=A.LEAGUE&&A.LEAGUE.tuning&&A.LEAGUE.tuning.softWp; if(!s)return x;
+      const a=Math.abs(x); return a<=s[0]?x:Math.sign(x)*(s[0]+(a-s[0])*s[1]) };
+  const eng=()=>{ A.SEA.userTeam=my; const e=A.SEA.matchupElo(g,'balanced'), d=(home?e.h-e.a:e.a-e.h)-oppFit()+tonight(); return 1/(1+Math.pow(10,-sw(d)/A.wpScale('balanced'))) };
   const R=A.SEA.roster[my]; let bi=-1,gap=0; for(let i=0;i<A.POS.length;i++){ const a=R[i],b=R[A.BK(i)]; if(a&&b&&a.r-b.r>gap){gap=a.r-b.r;bi=i} }
   const w0=A.winProb(my,opp,home,g.neutral); ok(Math.abs(w0-eng())<1e-9,`${f}: the chance shown (${w0.toFixed(3)}) isn't the engine's (${eng().toFixed(3)})`);
   A.swapDepth(A.SEA,bi); const w1=A.winProb(my,opp,home,g.neutral);
