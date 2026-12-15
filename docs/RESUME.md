@@ -38,29 +38,36 @@ Nothing.
 
 ## Next action
 
-**The timeout card has a BEST BUTTON and that is the open fault.** Measured paired by seed over 177 cards: "run"
-finished with a better margin in 4 games, "stop" in 36, identical in 137, and behind by a score "run" was better in
-0 of 87. Stopping bought 106 extra drives across 177 games. My earlier "neither dominates" reading was the wrong
-measurement (two pooled win rates, a three-win gap called noise) while the points in that same run said +108 for
-and +10 against. The correction is in ARCHITECTURE.md.
+**The ledger's part one landed at 08:16** (commit 9938a35c): pro football's drives carry the clock the game
+RECORDED and the rewatch reads it, instead of `fbClock(q,idx,total)` interpolating from a drive's position. Every
+drive carries it, the durations sum to the hour, the clock never runs backwards, and a game reads Q1 11:01 down to
+Q4 0:00. `test/fb-ledger.js`, four counted groups, in the fast tier, exit 1 on the published build AND on HEAD with
+the clock but no record. Engine 54 byte-identical to a build of HEAD.
 
-Why it is free, in the engine rather than the wording: nothing downstream reads `toH`/`toA`, the card fires once a
-game, and `st.total+FB55_EXTRA` caps the finish so the opponent never answers the drive the saved clock buys.
+**The open fault, and it ships in round 156 as things stand: the timeout card is a BEST BUTTON.** Paired by seed
+over 177 cards, "run" finished better in 4, "stop" in 36, identical in 137, and behind by a score "run" was better
+in 0 of 87.
 
-1. Charge the cost. A KEPT timeout buys clock on your own drive the way a spent one takes clock off theirs (the
-   side with the ball spends what it has, so its drive costs less of the clock), and the clock rather than a fixed
-   possession cap decides how many drives still fit, so saved seconds can hand the opponent a reply.
-2. Re-measure paired by seed. The bar: "run" must win a real share, including when behind by a score. Then
-   re-check against engine 54's baseline of 44.7 points a game, 43.0% one-score, 0.3% overtime, since raising the
-   cap was measured at 45.8 before the 90-second floor went in.
-3. Re-record pro football's two goldens only, since nothing else moves.
-4. Then the tier.
+The cause, now that the ledger is in: `st.total+FB55_EXTRA` with EXTRA=1 lets the finish run only ONE possession
+past the old count, so the drive a stopped clock buys can never be answered. Stopping is therefore free.
+
+1. Let the CLOCK bind rather than the cap: `FB55_EXTRA=2`, keeping the 90-second floor. Then the seconds a stop
+   saves can also hand the opponent a reply, which is the cost the card's text already promises.
+   The two bars, both measured, both required:
+   - paired by seed, "run" wins a real share including when behind by a score;
+   - scoring stays near engine 54's baseline of 44.7 points a game, 43.0% one-score, 0.3% overtime. EXTRA=2 was
+     measured at 45.8 BEFORE the 90-second floor existed, so this needs re-measuring, not assuming.
+   An earlier attempt at this (the offence spending its own timeouts automatically) was reverted: it cut the card
+   from 177 firings in 900 seeds to 6, because the auto-spend ate the player's timeouts before the decision existed.
+2. If neither bar can be met this morning, CUT THE CARD from round 156 and keep the clock. Shipping a best button
+   breaks Ian's design rule; shipping the clock alone breaks nothing.
+3. Then: quarters emerging from the recorded clock, Instinct #5 (the spoiler), Instinct #1 (both footballs' real
+   overtime, 110 of 177 college and 124 of 190 pro OT games ending on one possession).
+4. Re-record pro football's two goldens, then the tier.
 
 ## Waiting on Ian
 
-- **The fast tier.** Two launches were refused by the permission classifier (07:56), so it cannot run without his
+- **The fast tier.** Two launches refused by the permission classifier at 07:56. It cannot run without his
   approval. Do not try a third launch form.
-- **Browsers.** This heartbeat says two; CLAUDE.md records his 14 December decision of four, with the measurement
-  that browsers are the binding constraint. Asked, not assumed.
-- Rounds 153, 154, 155 and 156 are all built, frozen and pushed, and all four are unmerged. Merging, publishing and
-  releasing are his.
+- **Browsers.** The heartbeat says two; CLAUDE.md records his 14 December decision of four. Asked, not assumed.
+- Rounds 153, 154, 155 and 156 are built, frozen and pushed, and all four are unmerged.
