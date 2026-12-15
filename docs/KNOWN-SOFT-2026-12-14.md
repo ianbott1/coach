@@ -157,23 +157,32 @@ The football items are the football session's own words; the weather ones are mi
 
 ## The one thing in round 154 I would look at next, and it is not what the tier called it
 
-28. **Soccer's late-career win spread has drifted down across rounds 153 and 154, and that is worth more than the
-    band the tier flagged.** The tier reported "1 band out", soccer's late/early wins spread at 0.799 against a
-    floor of 0.800, which looks like a rounding miss. Measured properly it is neither noise nor a round 154
-    regression on its own:
+28. **SETTLED, at three times the sample. Soccer's late-career win spread narrows, and ROUND 154's ADDED TIME
+    is the cause, not round 153's weather.** I attributed this twice from four-career runs and was wrong both
+    times, first blaming both rounds evenly, then "correcting" that to blame the weather. Four careers is too
+    noisy to attribute anything: at that size the early figure wandered between 6.1 and 7.1 and I read the wander
+    as a finding.
 
-        seeds        published (52)   engine 53   engine 54
-        0 to 3           0.874          0.825       0.799
-        4 to 7             -            0.917       0.887
-        8 to 11          0.880          0.789       0.772
+    Twelve careers, the test's own reported numbers. Engine 52 is the published build; 53 and 54 are the SAME
+    round 155 build with ENGINE_NOW forced, so the only difference between those two is the engine gate:
 
-    CORRECTED reading of my own table: the rounds are NOT equal contributors. Published to engine 53 is -0.05 and
-    -0.09; engine 53 to 54 is -0.02 and -0.03. So most of the drift is round 153's WEATHER, not round 154's added
-    time, and my first wording ("about 0.02 to 0.03 a round") spread the blame evenly when the table in front of
-    me did not. Round 154 adds to it; round 153 caused most of it. That matters, because round 153 is also sitting
-    unmerged and would be the thing to look at first. Nothing here says the game is worse, and more goals a match is what Ian asked for, but a league
-    whose spread of wins keeps tightening late in a career is the shape of careers becoming less competitive over
-    time, and it is a trend rather than a blip.
+        engine 52 (published)   early 6.2   late 5.4   ratio 0.881
+        engine 53 (weather)     early 6.3   late 5.4   ratio 0.868
+        engine 54 (added time)  early 6.2   late 5.1   ratio 0.821
+
+    Early-career spread is flat across all three, 6.2, 6.3, 6.2. Weather moved the ratio by 0.013, which is
+    nothing. Added time moved it by 0.047, and it did so entirely by narrowing the LATE figure, 5.4 to 5.1, about
+    6%. That is the whole effect, and it is mechanical rather than mysterious: more minutes at the end of a match
+    means more late equalisers, and a late equaliser takes points off the better side more often than it gives
+    them.
+
+    **Every build passes the band at twelve careers** (0.881, 0.868, 0.821 against a floor of 0.800). The band
+    misses that started this, including round 154's 0.799, were sample noise at four careers, on the published
+    build as much as ours. Nothing here needs fixing, and no band should be touched.
+
+    What it is worth knowing for the next round: added time flattens the late-career table by about 6%, and a
+    third change pushing the same way would start to matter. Goals a match went from 2.60 to 2.72 against a 2.67
+    target in exchange, which is the trade Ian asked for.
 
 29. **That test is not a clean pass or fail, so do not read a single run of it either way.** The PUBLISHED build
     fails two soccer bands on both seed sets I tried: starters' 99th percentile at -4.3 and -3.1 against a -3..3
