@@ -146,3 +146,28 @@ The football items are the football session's own words; the weather ones are mi
     and 51 and soccer at 50 and 51 all parse and all match; its reader failed on them. A false negative in the
     tool that checks the engine rule is worth more care than most, so trust a hand comparison until it is fixed,
     and do not read its MISSING/ERROR as a difference.
+
+## The one thing in round 154 I would look at next, and it is not what the tier called it
+
+28. **Soccer's late-career win spread has drifted down across rounds 153 and 154, and that is worth more than the
+    band the tier flagged.** The tier reported "1 band out", soccer's late/early wins spread at 0.799 against a
+    floor of 0.800, which looks like a rounding miss. Measured properly it is neither noise nor a round 154
+    regression on its own:
+
+        seeds        published (52)   engine 53   engine 54
+        0 to 3           0.874          0.825       0.799
+        4 to 7             -            0.917       0.887
+        8 to 11          0.880          0.789       0.772
+
+    Each round narrows it a little, about 0.02 to 0.03 at a time, and the distance from the PUBLISHED build to
+    now is about 0.09, which is not a rounding miss. Round 153's weather and round 154's added time both move it
+    the same way. Nothing here says the game is worse, and more goals a match is what Ian asked for, but a league
+    whose spread of wins keeps tightening late in a career is the shape of careers becoming less competitive over
+    time, and it is a trend rather than a blip.
+
+29. **That test is not a clean pass or fail, so do not read a single run of it either way.** The PUBLISHED build
+    fails two soccer bands on both seed sets I tried: starters' 99th percentile at -4.3 and -3.1 against a -3..3
+    band, best player at -4.3 against -4..4, and scoring a game at 0.949 against a 0.95 floor. Engine 53 fails the
+    very band round 154 was accused of, 0.789, on seeds 8 to 11. Which band fails depends on the seed, on every
+    build including the one that is live. I have deliberately NOT widened any band to make round 154 pass, and I
+    have NOT added it to known-failures, because that would bury item 28.
