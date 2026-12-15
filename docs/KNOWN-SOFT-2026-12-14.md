@@ -55,3 +55,11 @@ The football items are the football session's own words; the weather ones are mi
 14. **Most men have no stable id.** `rid` is set in one place, for men loaded from real data; every generated man
     has none. So an event ledger keyed by id identifies some men and not others. The first step for a later round
     is giving every man an id at creation, with a migration for saved careers.
+
+## One decision of Ian's that a tester asked us to reverse
+
+15. **The graded calls now arrive OPEN after a game.** Instinct asked for it ("put the graded calls where they are
+    seen"), and it was all seven sports, not the two he played. But round 136's own comment records that the shut
+    dropdown was IAN'S decision: "no right/wrong rows after a game, only the dropdown". The change keeps his single
+    surface and keeps it collapsible, so nothing is re-added outside the panel, but he should know a tester
+    overruled him and it is one word to put back.
