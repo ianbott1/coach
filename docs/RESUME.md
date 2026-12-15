@@ -9,9 +9,10 @@ Round 153 (engine 53) is also built and frozen and also unmerged.
 Ian merges and publishes. That is his, and it is not what this session waits on.
 
 ## Running
-Soccer's five browser tests at -P 2 (background bgsy0z2bb, logs sc155-*.log in the scratchpad), started 03:48.
-sc-watch alone takes about 20 minutes, so the set runs roughly half an hour. Do not start a second copy.
-Still to run after it: sc-motion, ALONE, because it counts frames.
+Nothing. Round 155 item 1 (the cup wording) is DONE and fully gated: soccer's SIXTEEN targeted tests all MATCH
+(ten node, five browser, sc-motion alone because it counts frames), and both goldens show `screens` only once the
+round's engine bump is forced back out. Item 3 (the empty guard) is DONE.
+
 
 ## Round 155 so far: Instinct's three cup slips, measured and fixed
 All three reproduced on real screens first, fixed, and measured again after. The gate so far:
