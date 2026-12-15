@@ -287,3 +287,13 @@ not a fault. The right form is `node test/boxscores.js football-coach`, which co
 Left for a round of its own: pulling the receiving leader back into band is a calibration change to pro football's
 passing game, with the usual knock-on to the other twelve checks.
 
+## 38. confirm-taps fails 11 of 195 on the published build and on this one
+Release prep for rounds 153 to 156. `node test/confirm-taps.js .` on the root build: `MISMATCH 11 of 195 checks
+failed`. Measured on the published build the same hour: the SAME verdict, 11 of 195, and the same FAIL lines.
+So it is pre-existing and none of it comes from these four rounds.
+The shapes, both footballs and both basketballs: `workouts missing`, `nothing to draft`, `0 picks recorded after
+one`, and `after a reload draft night is {"dn":true,"hand":0,"clock":""}, was {"hand":0,"clock":""}`. They cluster
+on draft night and the workouts screen, which suggests one cause rather than eleven.
+Not investigated here: it is pre-existing, the release does not change it, and chasing it would have held up the
+hand-off. Worth a round of its own, starting with the reload shape, which names the exact key that appears.
+

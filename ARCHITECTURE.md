@@ -7911,4 +7911,22 @@ failed all four. The flag is marked with `data-flag="1"` and the class is unchan
 `sc-ledger.js` asserted the panel did NOT carry them. Ian moved them the other way ("better to have them below
 than above ... They should only be shown once"), so the claim moved with him: the panel carries all five and
 equals the box, the strip draws none of them, and reaching the strip's markup is its own assertion, because an
-error there would let "shown once" pass on nothing. MATCH, 28,702 checks.
+error there would let "shown once" pass on nothing. MATCH, 28,702 checks.## Release of rounds 153 to 156 (15 December 2026)
+
+Built from `release156`, which is main at round 156's tip. Rounds 153, 154 and 156 are in it; round155's one extra
+commit is six lines of `docs/RESUME.md` that round 156 has since rewritten, so nothing of substance is outside it.
+
+What was measured on the exact bytes to be published (`dist/site`), not on a sibling build:
+- All seven fast goldens `--check` against `dist/site/*.html`: MATCH, all seven.
+- `tools/parse-check.sh dist/site`: ok for all seven, index.html skipped as it has no inline script.
+- Phone shots retaken from `dist/site` after clearing the folder: `SHOTS 28`, its own last line, not a file count.
+- Root copy verified byte for byte both ways: `dist/site` against the root, 0 differences; and every title screen
+  shows its own stamp (`tools/_stampcheck.js .` MATCH, all seven).
+- `test/confirm-taps.js .`: MISMATCH 11 of 195, IDENTICAL on the published build, same FAIL lines. Known-soft 38.
+
+What was NOT run, and should be said plainly rather than implied: **the fast tier did not run on this build.** Two
+launches were refused by the permission classifier earlier in the session and Ian's rule is that a tier runs only
+when it is clearly a good use of the time. The gate here is the seven goldens on the published bytes plus
+football's own targeted set, which is where every change in these four rounds sits.
+
+
