@@ -49,7 +49,7 @@ const HL_SPORT=(function(){
             land=tb?104:Math.min(100,96+Math.floor(r()*5));
       out.unshift(Object.assign(base(L,Object.assign({},d,{home:!d.home})),{kind:"punt",ko:true,los:35,land:land,end:end,
         ret:tb?0:Math.max(0,land-end),tb:tb,fair:false,lane:0.35+r()*0.3,who:"",base:3600+Math.max(0,land-end)*35,reveal:0.95})) }
-    out.forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+(di+1); c.scores=d.kind==="TD"||d.kind==="FG"; if(c.kind==="drive"&&d.q<5){ c.ck={q:d.q,x0:di+(afterCall?0.7:0),n:di+1} } }); return out }
+    out.forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+(di+1); c.scores=d.kind==="TD"||d.kind==="FG"||((d.kind==="TWO"||d.kind==="SAF")&&(d.pts>0||d.saf>0));   /* round 154 */ if(c.kind==="drive"&&d.q<5){ c.ck={q:d.q,x0:di+(afterCall?0.7:0),n:di+1} } }); return out }
   function clips0(L,d,mode){
     const k=d.kind; if(d.q===5&&!d.pts&&k==="TD")return [];
     const close=Math.abs((d.h||0)-(d.a||0))<=8;
@@ -66,7 +66,9 @@ const HL_SPORT=(function(){
     if(k==="DOWNS"&&ENGINE_V>=7)return conv.concat([mkDowns(L,d)]);
     // round 81: punts and their returns (Ian), from where it was kicked to where they took over (d.retTo, read ahead):
     // every punt in "every chance" and the full game, a long return (15+) in key moments
-    if(k==="PUNT"&&retTo(L,d)!=null&&(d.lost!=null||d.stall!=null)){ const c=mkPunt(L,d); if(all||c.ret>=15)return conv.concat([c]) }   // round 79: a fourth-down try that fails is shown (Ian: "fourth-down plays always shown")
+    if(k==="PUNT"&&retTo(L,d)!=null&&(d.lost!=null||d.stall!=null)){ const c=mkPunt(L,d); if(all||c.ret>=15)return conv.concat([c]) }
+    if(k==="TWO"&&ENGINE_V>=54)return conv.concat([mkTwo(L,d)]);     // round 154: college, from the third overtime
+    if(k==="SAF"&&ENGINE_V>=54)return conv.concat([mkSaf(L,d)]);     // round 154: a pro overtime's one exception   // round 79: a fourth-down try that fails is shown (Ian: "fourth-down plays always shown")
     return conv;
   }
   // round 67: numbers. The tracked man at each position wears his own (QB, RB, both WRs, a lineman; edge, tackle,
@@ -198,6 +200,21 @@ const HL_SPORT=(function(){
   function mkConv(L,d){ const r=mulberry32(((d.n||1)*7919+(d.start||0)*131+(d.home?41:43))>>>0), tg=Math.max(1,Math.min(9,+(/converted on fourth and (\d+)/.exec(d.note||"")||[0,2])[1])),
       los=Math.max(25,Math.min(90,(d.start||25)+12+Math.round(r()*30))), len=tg+Math.round(r()*Math.min(6,95-los-tg));
     return Object.assign(base(L,d),{kind:"conv",pass:false,los,rcv:1,len,togo:tg,catchY:Math.min(99,los+len),lane:0.38+r()*0.24,who:"",base:3000,reveal:0.86}) }
+  /* round 154 (engine 54): the two shapes the new overtime puts on the field. Without these a college THIRD
+     overtime showed nothing at all in the Full game view: the drive chart, the box score and the play feed all
+     named the two-point try and the pitch stayed empty, which is the hole this closes. A try is a play from the
+     three, so it borrows the shapes already there: good goes in as a conversion, no good is stopped short of the
+     line, and the caption names it rather than calling it a first down. */
+  function mkTwo(L,d){ const r=mulberry32(((d.n||1)*7919+(d.home?47:53))>>>0), good=d.pts>0, pass=r()<0.55,
+      rcv=pass?(r()<0.6?2:3):1, los=97, len=good?3:Math.max(0,Math.round(r()*2));
+    return Object.assign(base(L,d),{kind:good?"conv":"downs",two:true,good:good,pass:pass,los:los,rcv:rcv,len:len,togo:3,
+      catchY:Math.min(100,los+len),lane:0.38+r()*0.24,who:"",base:3000,reveal:0.86}) }
+  /* and the safety, the one thing that ends a pro overtime before the other side has had the ball: the offense
+     put down in its own end, so it is drawn from where it was pinned. */
+  function mkSaf(L,d){ const r=mulberry32(((d.n||1)*7919+(d.stall||0)*131+(d.home?59:61))>>>0),
+      los=Math.max(2,Math.min(9,d.stall!=null?d.stall:4));
+    return Object.assign(base(L,d),{kind:"downs",saf:true,pass:false,los:los,rcv:1,len:0,togo:Math.max(1,12-los),
+      catchY:los,lane:0.4+r()*0.2,who:"",base:3000,reveal:0.86}) }
   // round 80: the pick from where the ball was lost (d.lost), run back to where they took over (d.retTo: the next drive's
   // start, read ahead in the engine), with the passing side chasing him; the catch comes earlier to leave the run room
   // where they took over: read ahead in the engine, or (a game played before round 80, or simmed) the next drive's start
@@ -678,7 +695,9 @@ const HL_SPORT=(function(){
     if(cheer>=0){ const [cx,cy]=P(W,H,c,off[cheer][0],off[cheer][1]); hlCheer(x,cx,cy,r,ink,cu) }
     const top=`${c.ot?"Overtime":"Q"+c.q} \u00b7 ${c.tm} ball`;   // round 67: no "12 yards out" before it's done
     const te=c.kind==="fum"?c.reveal:tEnd;
-    const end=t>=te&&c.kind==="conv"?`FIRST DOWN! ${c.len} yards on fourth and ${c.togo}`:t>=te&&c.kind==="int"&&c.ret!=null&&t>=0.97?`INTERCEPTED!${c.who?" "+c.who+",":""} ${c.ret?"returned "+c.ret+" yard"+(c.ret===1?"":"s"):"no return"}`:t>=te&&c.kind==="downs"?`STOPPED! ${c.len?c.len+" yard"+(c.len===1?"":"s")+",":"No gain,"} ${c.togo} needed`:t>=te?(c.kind==="int"?`INTERCEPTED!${c.who?" "+c.who:""}`:c.kind==="fum"?`FUMBLE!${c.who?" Recovered by "+c.who:""}`:`TOUCHDOWN! ${c.who?c.who+", ":""}${c.len}-yard ${c.pass?"pass":"run"}`):null;
+    const end=t>=te&&c.two?(c.good?"TWO-POINT CONVERSION IS GOOD!":"NO GOOD! The two-point try is stopped")
+      :t>=te&&c.saf?"SAFETY! Put down in his own end zone"
+      :t>=te&&c.kind==="conv"?`FIRST DOWN! ${c.len} yards on fourth and ${c.togo}`:t>=te&&c.kind==="int"&&c.ret!=null&&t>=0.97?`INTERCEPTED!${c.who?" "+c.who+",":""} ${c.ret?"returned "+c.ret+" yard"+(c.ret===1?"":"s"):"no return"}`:t>=te&&c.kind==="downs"?`STOPPED! ${c.len?c.len+" yard"+(c.len===1?"":"s")+",":"No gain,"} ${c.togo} needed`:t>=te?(c.kind==="int"?`INTERCEPTED!${c.who?" "+c.who:""}`:c.kind==="fum"?`FUMBLE!${c.who?" Recovered by "+c.who:""}`:`TOUCHDOWN! ${c.who?c.who+", ":""}${c.len}-yard ${c.pass?"pass":"run"}`):null;
     if(c.kind==="downs"||c.kind==="conv"){ const [mx,my]=P(W,H,c,Math.min(99.5,c.los+c.togo),0), [mx2,my2]=P(W,H,c,Math.min(99.5,c.los+c.togo),1); x.save(); x.strokeStyle="#F2D24B"; x.lineWidth=2; x.beginPath(); x.moveTo(mx,my); x.lineTo(mx2,my2); x.stroke(); x.restore() }   // the line to gain
     hlCaption(x,W,H,top,end,c.kind==="int"||c.kind==="fum"||c.kind==="downs"?dink:ink); fbFeedEnd(c,end);
   }

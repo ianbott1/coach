@@ -66,10 +66,15 @@ for(const [lg,file] of [['cfb','football-coach.html'],['nfl','football-coach-pro
     ok(openFG.length===0, `${lg} ${where}: ${openFG.length} overtimes were won by an opening field goal`);
 
     /* 2. every overtime ends decided, and the drives add up to the score */
-    runs.forEach((r,i)=>{ const last=r[r.length-1];
-      if(last.h===last.a&&r.length<24&&!(pro&&last.saf))
-        ok(false, `${lg} ${where}: overtime ${i} stopped level at ${last.h}-${last.a} after ${r.length}`) });
-    ok(true, `${lg} ${where}: every overtime in the sample ended decided`);
+    /* round 154: a pro regular-season overtime MAY stop level once the ten-minute tie is on, and only then, and
+       only at or past the budget. Anything else stopping level is the bug this test is here for. */
+    const tie=pro&&G.LEAGUE.tuning&&G.LEAGUE.tuning.otTie;
+    let level=0;
+    runs.forEach((r,i)=>{ const last=r[r.length-1]; if(last.h!==last.a)return; level++;
+      const allowed=tie&&r.length>=G.FB_OT_POS&&r.length<24;
+      if(!allowed)ok(false, `${lg} ${where}: overtime ${i} stopped level at ${last.h}-${last.a} after ${r.length} series`) });
+    ok(true, `${lg} ${where}: ${level} overtimes ended level, every one of them inside the rule`);
+    if(!tie)ok(level===0, `${lg} ${where}: ${level} overtimes ended level with no tie rule to allow it`);
 
     if(!pro){
       /* 3. college: a round is two series, and the game never stops half way through one */
