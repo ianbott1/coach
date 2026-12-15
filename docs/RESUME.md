@@ -308,8 +308,8 @@ reading the triage section that had already measured it.**
   engine-49 proof against the round 149 build.
 
 ## Running
-Nothing. Round 150 build 1 is committed (`fe065ff5`): the milestone the game recorded and
-threw away, measured in baseball (48 headlines to 52) and hockey (22 to 37), silent on 49.
+Nothing. Football is frozen at 92ee3a80 and is making ONE more change, the end-zone weather fix I approved
+(wxPaintTintRect, core d251d638). No golden gets recorded until they report it green.
 
 ## Next action: round 150, engine 50, the two unbuilt Tier 1 threads
 Ian said "yes, start it" on 12 December.

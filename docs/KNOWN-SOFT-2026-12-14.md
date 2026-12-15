@@ -82,3 +82,18 @@ The football items are the football session's own words; the weather ones are mi
 
     So neither method is the trump card. Tonight each one caught what the other missed, and the two faults above
     would both have shipped under a policy of trusting either alone.
+
+## Two of the triaged stat gaps were already fixed, and one is real but costs a save format
+
+19. **Baseball's "0 for 1" beside "No at bats this season" is FIXED, in round 151.** The card now says "No at-bats
+    before today" when a man has batted only in today's game. The triage item was stale; nothing to build.
+20. **Hockey DOES have minutes played, on the player page.** Measured over 40 advances: 21 Boston skaters played,
+    19 of them carry season ice time, and a sample line reads 294 minutes over 14 games, which the page draws as
+    21:00 a game. Two of the 21 carry none, which is worth a look but is not "no minutes played".
+21. **The real gap is ice time in a FINISHED game's box score, and it is not cheap.** Measured: a finished game
+    carries no drives, so the box score's ice-time column does not appear at all; it is there only while a game is
+    live. The per-game logs keep STAT_KEYS only, and hockey's skater keys are goals, ast, pts and sog, with no ice
+    time. Adding it means either a new slot in the per-game log, which changes glStride and so misreads every
+    existing hockey save's history, or storing a name-to-minutes map on each game record, which is roughly 900KB a
+    season. Neither is a 23:00 decision before a freeze, so it is IAN'S CALL for round 155, with the measurement
+    above as the evidence.
