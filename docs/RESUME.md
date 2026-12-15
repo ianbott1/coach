@@ -9,6 +9,26 @@ the root pages serve the new stamps (pro football `25c6ca2`, college `bef543f`).
 
 `test/regressions.js` on the fixed build (started 16:53, log reg7.log), to confirm 4 -> 3.
 
+## Next: round 109's experiment, harness written and NOT yet run (Ian approved 15 December)
+
+`tools/_elo109.js`. Equal clubs, vary ONE piece of tonight's context, read its Elo worth from the win rate.
+Deliberately includes the STARTER as a control: the harness has to reproduce round 109's 853 Elo a unit before any
+new number it prints is worth anything.
+
+Two design faults found and one fixed while writing it:
+- At level 0 the sides were not equal (win 0.5675, an 80 Elo offset under every number) because home and away
+  differ in lineup, catcher and ratings. Fixed by copying the home side's whole context onto the away side, which
+  took the baseline to 0.5227 at N=1500. That is still 1.8 standard errors off 0.5, so it is either noise or a
+  residual asymmetry (the context's `tm` array still names the real away club). A constant offset does not bias a
+  SLOPE, which is what is being read, but level 0 gets re-checked at full N before the numbers are used.
+- N=400 and N=1500 are not measurements: the slope read 1673 then 1223. Only the 20,000-game run counts.
+
+Held deliberately: nothing heavy runs beside the regressions run, so the experiment starts when reg7 reports.
+
+**An interpretive risk to state before the numbers arrive:** round 109 measured 853 on engine 23 and we are on 55,
+so a mismatch would not by itself mean the harness is wrong. If the control comes back far from 853 I will say I
+cannot tell which of the two it indicts, rather than pick whichever reading suits the build.
+
 ## Done 15 December, late: pro basketball's shown chance was the SIXTH artifact test
 
 `basketball-coach-pro.html: a backup 24 worse moved the chance shown 0.261 -> 0.161, the engine's to 0.159`.
