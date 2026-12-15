@@ -36,6 +36,33 @@ NOTE FOR IAN AT 08:00: the two sessions commit to their OWN branches in their ow
 round154 needs his word, since merging is his. If he has not given it, their work sits on its branches and the
 tier covers only what is here.
 
+## ADDED TIME: BUILT AND MEASURED. The football session's tie is ON and proven.
+
+SOCCER'S ADDED TIME (commit 10cd7d43, engine 54). Regulation ended at 90:00 flat. Now every game gets 3 to 8
+minutes, mean near 4.8, from a pure function of what happened: goals, bookings, changes and a sending off each stop
+the clock, with the official's judgement taken from the fixture's seed rather than a roll, so a replay adds exactly
+the same time. One stretch scaled to its own length, played BEFORE anything is settled because a goal in it changes
+the result. The board reads 92 rather than sitting dead at 90.
+THE NUMBER: goals a game 2.601 at engine 53, 2.724 at 54, against a calibration target of 2.67, so added time moved
+soccer CLOSER to its target. The two runs saw 2,897 and 2,579 games on the same 46 advances, because added-time
+goals change cup progression, so the rate is the comparison and the totals are not.
+SOFT EDGE, recorded rather than hidden: the 1 to 2 minute floor never appears, so the base is a shade high, and
+added time is played at the end of the match only, not at the end of each half.
+
+THE PRO TIE IS ON. The football session measured seven seasons, 1,904 games, 4 ties (0.21%), and asserted the
+standings order rather than printing it: 0 clubs out of order across 28 division tables. 2032 NFC East is the case
+that proves it right, Philadelphia 11-5-1 above Washington 11-6 on .676 against .647, exactly as the real rule has
+it, while 2029 AFC North shows a tie NOT jumping a better club. Core's confrec third column and their _tb change
+agree on counting a tie as half a win in both numerator and games played.
+
+FOOTBALL'S OVERTIMES, measured by that session: one-possession endings 108 of 178 college and 119 of 188 pro, down
+to 0 and 0, with 0 opening field goals, and engine 53 reproducing the before counts exactly down to the same seeds.
+Super Bowl LXI reads off the screen, and a real college third overtime prints its two-point tries on the drive
+chart with the box crediting the conversion.
+
+STILL MINE BEFORE THE FREEZE: the words-only batch, then fourteen goldens and the one tier at 06:00. Both football
+builds move and that is mine to record, not theirs.
+
 ## SOCCER'S OFFSIDES: MEASURED, AND INSTINCT'S REPORT DOES NOT REPRODUCE AS "MISSING". 23:05.
 
 Instinct: "3.43 offsides a match produced, two full hands-on matches showed zero, no offside commentary, while
