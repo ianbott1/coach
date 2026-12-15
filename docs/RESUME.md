@@ -834,6 +834,29 @@ git checkout main && git merge --ff-only round149 && git push origin main
 
 **Running:** THE FAST TIER on round 153 (engine 53, weather), WORKERS=4 BROWSERS=4, started 18:18. Log: /private/tmp/claude-501/s/085514742691/scratchpad/tier153.log, done marker tier153.done. Nothing else runs beside it. Known failures to expect: call-pixel, game-page, hl-hurt and the five older ones, all of which fail on the published build too.
 
+## ROUND 154 (Ian chose it, 14 December ~18:40): the match record. NOT STARTED, and here is why.
+
+The build is Tier 3, "stats and screens that are wrong or incomplete". Before writing anything I checked the ten
+items against the record, and the TRIAGE IS STALE: at least two are already done and still listed as open.
+- "Football, top performers is not top performers" -> DONE. ARCHITECTURE line 6689, round 151's build 11: "top
+  performers is the top man at each role, across both sides", and `src/football/74_box.js:39` quotes Ian's own
+  sentence back.
+- "Hockey, missing stats ... not assists" -> the assists half is DONE. ARCHITECTURE line 7662: "Hockey's live panel
+  gains assists, in the team block and per player, ordered by points". Hockey has tracked assists since round 74
+  (`10_players.js:63-68`). The "minutes played" half is unmeasured.
+- "Football, no defenders in the live stats" -> PARTLY. Measured today: the panel now shows sacks, interceptions
+  and missed tackles where round 151 found none of those words in it, but no man is credited with a tackle MADE,
+  and only 5 to 8 of 20 defenders get any line.
+
+So the first step is NOT a build. It is one measurement pass over all ten items on the current build, marking each
+done, partly done or open with the figure that says so, and only then choosing the build from what is genuinely
+broken. This is the third time today that reading the record first would have saved work, and the first two cost
+Ian an hour between them.
+
+That pass needs browsers, and nothing runs beside a tier, so it waits for round 153's tier (due about 19:50).
+
+**Next action: when the tier lands, read it; then measure all ten Tier 3 items and mark the triage honestly.**
+
 **ROUND 152 IS FULLY MERGED AND LIVE.** main was already at the release commit 9cd13966 before today's last
 heartbeat, so Ian had merged it earlier; the games the testers load have been round 152 since then. The one commit
 left on the branch was 66be5ef1, ten lines of ARCHITECTURE.md correcting the record about the tier, with no page and
