@@ -121,7 +121,7 @@ const WX_SKIN={
   clear:[{tint:"#FFF3C4",a:0.00,fall:null,n:0},{tint:"#FFF3C4",a:0.00,fall:null,n:0}],
   dome: [{tint:"#FFFFFF",a:0.00,fall:null,n:0},{tint:"#FFFFFF",a:0.00,fall:null,n:0}],
   rain: [{tint:"#1B3A52",a:0.22,fall:"rain",n:44},{tint:"#10273A",a:0.36,fall:"rain",n:96}],
-  snow: [{tint:"#DCE8F2",a:0.26,fall:"snow",n:54},{tint:"#EAF2F8",a:0.42,fall:"snow",n:120}],
+  snow: [{tint:"#E4EDF6",a:0.34,fall:"snow",n:90},{tint:"#F2F7FB",a:0.56,fall:"snow",n:190}],   /* round 154: looked at, not just counted. Snow SETTLES, so the ground goes white; at 0.26 and 0.42 the pitch still read as an ordinary green day with white dots on it. */
   heat: [{tint:"#FFB24D",a:0.10,fall:"haze",n:7},{tint:"#FF8A2B",a:0.17,fall:"haze",n:11}],
   cold: [{tint:"#9FC2E8",a:0.13,fall:null,n:0},{tint:"#7FAEE0",a:0.21,fall:null,n:0}],
   wind: [{tint:"#CBD8C9",a:0.07,fall:"gust",n:5},{tint:"#BCCCBA",a:0.12,fall:"gust",n:9}] };
@@ -170,7 +170,13 @@ function wxLayerSVG(w,W,H,tag){
 function wxFallAt(w,W,H,t){
   const s=wxSkin(w); if(!s||!s.fall)return [];
   const key=(w.kind||"")+"|"+(w.sev||0)+"|"+(w.temp||0)+"|"+(w.wind||0)+"|wxfx";
-  const rnd=(i,k,n)=>(strHash(key+"|"+i+"|"+k)>>>0)%n;
+  /* Round 154, found by LOOKING at it rather than counting pixels: strHash(key|i|"x") and strHash(key|i|"y") differ
+     by one character, so for sequential i the two came out correlated and the flakes fell on a visible diagonal
+     corridor across the pitch. One hash per particle, scrambled per field, decorrelates them. */
+  const mix=(v,k)=>{ let z=(v+Math.imul(0x9E3779B9,k+1))>>>0;
+    z=Math.imul(z^(z>>>16),0x21F0AAAD)>>>0; z=Math.imul(z^(z>>>15),0x735A2D97)>>>0; return (z^(z>>>15))>>>0 };
+  const H0=strHash(key+"|"+0)>>>0;
+  const rnd=(i,k,n)=>mix((H0+Math.imul(i,0x27D4EB2F))>>>0, k.charCodeAt(0))%n;
   const lean=Math.max(-0.55,Math.min(0.55,((w.wind||0)-10)/40));
   const T=(typeof t==="number"&&isFinite(t))?t:0, out=[];
   for(let i=0;i<s.n;i++){
@@ -178,10 +184,15 @@ function wxFallAt(w,W,H,t){
     let f=y0;
     if(s.fall==="rain")f=(y0+T*2.1*sp)%1;
     else if(s.fall==="snow")f=(y0+T*0.42*sp)%1;
-    const sway=s.fall==="snow"?Math.sin((T*1.3+i)*1.7)*(W*0.012):0;
+    /* round 154: the sway phase was Math.sin((T*1.3+i)*1.7), keyed to the INDEX, so neighbouring flakes moved
+       together and the snow banded into visible diagonal stripes. The phase is now the flake's own hash. */
+    const ph=rnd(i,"p",628)/100, sway=s.fall==="snow"?Math.sin(T*1.3+ph)*(W*0.012):0;
     out.push({ x:x0*W+sway+(s.fall==="rain"?f*H*lean:0), y:f*H,
                len:s.fall==="rain"?H*0.055*(1+rnd(i,"l",60)/100):0,
-               r:s.fall==="snow"?H*0.008*(1+rnd(i,"r",120)/100):0, lean:lean, i:i }) }
+               r:s.fall==="snow"?H*0.0035*(1+rnd(i,"r",170)/100):0,
+               /* depth: a flake near the camera is bigger and brighter, one far off is small and faint. Uniformly
+                  opaque circles of one size read as scattered dots rather than as falling snow. */
+               o:s.fall==="snow"?0.38+rnd(i,"o",55)/100:1, lean:lean, i:i }) }
   return out }
 
 /* The tint, laid straight after the surface, so the players are drawn on top of the weather and not under it. */
@@ -199,8 +210,8 @@ function wxPaintFall(x,W,H,t){
   try{ x.save();
     if(s.fall==="rain"){ x.strokeStyle="rgba(207,230,255,0.55)"; x.lineWidth=Math.max(0.8,H*0.004); x.lineCap="round";
       x.beginPath(); ps.forEach(p=>{ x.moveTo(p.x,p.y); x.lineTo(p.x+p.len*p.lean,p.y+p.len) }); x.stroke() }
-    else if(s.fall==="snow"){ x.fillStyle="rgba(255,255,255,0.80)";
-      ps.forEach(p=>{ x.beginPath(); x.arc(p.x,p.y,p.r,0,6.2832); x.fill() }) }
+    else if(s.fall==="snow"){
+      ps.forEach(p=>{ x.globalAlpha=p.o; x.fillStyle="#FFFFFF"; x.beginPath(); x.arc(p.x,p.y,p.r,0,6.2832); x.fill() }); x.globalAlpha=1 }
     else if(s.fall==="haze"){ x.fillStyle="rgba(255,217,160,0.13)";
       ps.forEach(p=>{ x.beginPath(); x.ellipse(p.x,p.y,W*0.09,H*0.012,0,0,6.2832); x.fill() }) }
     else if(s.fall==="gust"){ x.strokeStyle="rgba(255,255,255,0.22)"; x.lineWidth=Math.max(0.6,H*0.003); x.lineCap="round";
