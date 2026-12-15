@@ -32,6 +32,19 @@ let bad=0, checks=0; const ok=(c,m)=>{ checks++; if(!c){ bad++; console.log('  F
        thirdCol:rows.filter(r=>/-\d+-\d+/.test(r.txt)).map(r=>r.t+' '+r.txt),
        withTies:rows.filter(r=>r.d>0).map(r=>r.t+' '+r.txt+' seed '+r.seed),
        champ:SEA.champion||null, seeded:Object.keys(SEA.seeds||{}).length });
+     /* the thing a player would actually notice: the ORDER. Every division table as the screen builds it, with
+        each club's win percentage counting a tie as half a win, and any club standing above one with a better
+        percentage reported by name. */
+     const pct=r=>(r.w+r.d/2)/Math.max(1,r.w+r.l+r.d);
+     const byDiv={}; rows.forEach(r=>{ const c=CONF[r.t]; (byDiv[c]=byDiv[c]||[]).push(r) });
+     const order=[], wrong=[];
+     Object.keys(byDiv).forEach(c=>{ const list=byDiv[c].slice().sort((x,y)=>SEA._tb(x.t,y.t));
+       order.push(c+': '+list.map(r=>r.t+' '+r.txt).join(', '));
+       for(let i=1;i<list.length;i++) if(pct(list[i])>pct(list[i-1])+1e-9)
+         wrong.push(`${c}: ${list[i].t} ${list[i].txt} is below ${list[i-1].t} ${list[i-1].txt}`) });
+     const tiedDivs=order.filter(o=>/-\d+-\d+/.test(o));
+     Object.assign(out.years[out.years.length-1],{order:tiedDivs,wrong:wrong,
+       seedList:rows.filter(r=>r.seed).sort((x,y)=>x.seed-y.seed).map(r=>r.seed+' '+r.t+' '+r.txt)});
      out.ties+=tied.length; out.games+=played.length;
      if(y<YEARS-1){ try{ openOffseason(); commitOffseason() }catch(e){ out.errs.push('summer: '+String(e.message)); break } }
    }
@@ -63,6 +76,9 @@ let bad=0, checks=0; const ok=(c,m)=>{ checks++; if(!c){ bad++; console.log('  F
    ok(y.seeded===14, `${y.year}: ${y.seeded} clubs were seeded, not 14`);
    ok(!!y.champ, `${y.year}: no champion`);
    if(y.tied>0)ok(y.withTies.length>0, `${y.year}: ${y.tied} games were tied and no club's record shows a third column`);
+   ok((y.wrong||[]).length===0, `${y.year}: the division table is out of order: ${(y.wrong||[]).slice(0,2).join('; ')}`);
+   if(y.tied>0){ (y.order||[]).forEach(o=>console.log(`    ${y.year} ${o}`));
+     console.log(`    ${y.year} seeds: ${(y.seedList||[]).join(' | ')}`) }
  });
  ok(R.errs.length===0, `season errors: ${R.errs[0]}`);
  ok(errs.length===0, `page errors: ${errs[0]}`);

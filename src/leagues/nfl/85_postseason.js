@@ -38,7 +38,11 @@ extendSeason({
   _tb(x,y){
     const dr=t=>(this.drw&&this.drw[t])||0;
     const p=t=>(this.rec[t][0]+dr(t)/2)/Math.max(1,this.rec[t][0]+this.rec[t][1]+dr(t));
-    const d=t=>this.confrec[t][0]/Math.max(1,this.confrec[t][0]+this.confrec[t][1]);
+    /* round 154: core gave confrec a third slot for a tied division game, so the division term counts a tie as
+       half a win too, the same way the standings screen orders it. A career saved before tonight carries two
+       slots, hence the ||0. */
+    const cd=t=>(this.confrec[t][2]||0);
+    const d=t=>(this.confrec[t][0]+cd(t)/2)/Math.max(1,this.confrec[t][0]+this.confrec[t][1]+cd(t));
     return p(y)-p(x)||d(y)-d(x)||this.elo[y]-this.elo[x];
   },
   sideOf(t){return Object.keys(LEAGUE.conf.sides).find(s=>LEAGUE.conf.sides[s].indexOf(CONF[t])>=0)},
