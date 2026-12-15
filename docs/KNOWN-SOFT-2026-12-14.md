@@ -97,3 +97,16 @@ The football items are the football session's own words; the weather ones are mi
     existing hockey save's history, or storing a name-to-minutes map on each game record, which is roughly 900KB a
     season. Neither is a 23:00 decision before a freeze, so it is IAN'S CALL for round 155, with the measurement
     above as the evidence.
+
+## A taste call in the weather that is yours, not ours
+
+22. **Football's end zones now go as pale as the rest of the field in heavy snow.** Before the fix the snow stopped
+    dead at the goal lines: the field whitened 47.5% while the end zones whitened 7.7% and 10.9%, a pale snowy
+    field between two bookends in full summer colour. That was indefensible and it is fixed; all four strips now
+    move together, 42.1% / 47.5% / 37.0% / 42.3%.
+
+    What it costs: at the heaviest snow an end zone's separation from the grass falls to 32.5 for a dark kit and 34
+    for a light one, where before it was 142.7 and 85.6. Both club names stay readable and severity 1 barely moves.
+    The football session and I both think this is right, because it is what weather doing its job looks like, but
+    it is a judgement and you may want the end zones to hold more of their colour. One number in the skin changes
+    it.
