@@ -34,23 +34,33 @@ dead code. The player does see the true clock where the decision is made, becaus
 
 ## Running
 
-The seven FULL goldens, recorded four at a time (background id `brg700s3b`, output under the session's tasks
-folder). Four are in: football-coach-pro `bbddfcc485b70cdf`, football-coach `0314273790b63072`, hockey-coach-pro
-`5a10a3538929ba84`, basketball-coach-pro `b5372d772d902849`. Three were still going: basketball-coach,
-baseball-coach-pro, soccer-coach. **Do not start a second copy.** The seven FAST goldens are already recorded.
+Nothing.
 
 ## Next action
 
-1. Read the three remaining full goldens out of that run.
-2. Then the fast tier, ONCE, now the engine is frozen: `WORKERS=4 BROWSERS=4 node test/run-all.js --fast`, about
-   100 minutes. Nothing else runs beside it, and nothing writes to dist/ while it runs.
-3. Triage its failures against the known-failure list in ARCHITECTURE.md and docs/KNOWN-SOFT-2026-12-14.md.
-   Known already, and NOT round 156's doing: `tools/measure/nfl-ties.js` (known-soft 34), which fails identically
-   on the published build.
-4. The advisor once, on the finished round.
-5. A tester note for round 156.
+**The timeout card has a BEST BUTTON and that is the open fault.** Measured paired by seed over 177 cards: "run"
+finished with a better margin in 4 games, "stop" in 36, identical in 137, and behind by a score "run" was better in
+0 of 87. Stopping bought 106 extra drives across 177 games. My earlier "neither dominates" reading was the wrong
+measurement (two pooled win rates, a three-win gap called noise) while the points in that same run said +108 for
+and +10 against. The correction is in ARCHITECTURE.md.
+
+Why it is free, in the engine rather than the wording: nothing downstream reads `toH`/`toA`, the card fires once a
+game, and `st.total+FB55_EXTRA` caps the finish so the opponent never answers the drive the saved clock buys.
+
+1. Charge the cost. A KEPT timeout buys clock on your own drive the way a spent one takes clock off theirs (the
+   side with the ball spends what it has, so its drive costs less of the clock), and the clock rather than a fixed
+   possession cap decides how many drives still fit, so saved seconds can hand the opponent a reply.
+2. Re-measure paired by seed. The bar: "run" must win a real share, including when behind by a score. Then
+   re-check against engine 54's baseline of 44.7 points a game, 43.0% one-score, 0.3% overtime, since raising the
+   cap was measured at 45.8 before the 90-second floor went in.
+3. Re-record pro football's two goldens only, since nothing else moves.
+4. Then the tier.
 
 ## Waiting on Ian
 
-Rounds 153, 154, 155 and 156 are all built, frozen and pushed, and all four are unmerged. Merging, publishing and
-releasing are his.
+- **The fast tier.** Two launches were refused by the permission classifier (07:56), so it cannot run without his
+  approval. Do not try a third launch form.
+- **Browsers.** This heartbeat says two; CLAUDE.md records his 14 December decision of four, with the measurement
+  that browsers are the binding constraint. Asked, not assumed.
+- Rounds 153, 154, 155 and 156 are all built, frozen and pushed, and all four are unmerged. Merging, publishing and
+  releasing are his.
