@@ -1,5 +1,5 @@
 {
- "fp": "c057027708e1eef0",
+ "fp": "a5aa31cccf2fec99",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -850,59 +850,64 @@
    "fp": "c057027708e1eef0",
    "from": "ac9f9ea7ad3f839a",
    "note": "Round 152. screens: the live stats panel now carries the team table and the men in one panel, open while a match is on, and sits in the match's own column (Ian, Tier 1 item 3: at a break you should see team stats and player stats, and be able to reach the tactics page and come back). universe: the engine stamp alone, engV 51 to 52, measured with tools/measure/_unidiff.js, which shows uStart differing in that one key and nothing else. games, post, champion, rec, poll and history all match."
+  },
+  {
+   "fp": "a5aa31cccf2fec99",
+   "from": "c057027708e1eef0",
+   "note": "Round 153, engine 53: weather in the four outdoor games (Ian, Tier 1 item 5: \"Is weather built into the games? It\nshould be if not\"). Generated purely from the clubs, the year, the step and the career seed, so a reload and a\nreplay get the same sky; it reaches play through the same numbers the plans move, for both sides alike. The four\noutdoor records move in games, post, champion, rec, poll, heis, history and screens because results genuinely\nchange; the three indoor records move in universe alone, which is the engine stamp, since basketball and hockey are\nplayed inside and wxFor returns null for them. Calibration held: college football 52.03 to 51.89 points a game\nagainst a target of about 54, baseball 8.88 to 8.82 runs, soccer measured directly at 2.862 clear to 2.516 in heavy\nrain. Severe weather is rare (72% of college games clear, 0.6% heavy snow), which is why a 15% effect on the day is\na 0.3% effect on the season."
   }
  ],
  "result": {
   "Arsenal#1": [
    {
     "year": 2026,
-    "games": "9edfdbff1aee157f",
-    "post": "d2e3d72d653fe318",
-    "champion": "Arsenal",
-    "rec": "8d27e4fc433b86d2",
-    "poll": "4e3c4ea2d85d9c52",
-    "heis": "1fcefcf270480801",
-    "history": "452d60c167fd8df2",
-    "universe": "fdb38c83cbcf6315",
-    "screens": "cb31e76412c164aa"
+    "games": "a333e701f7083fbf",
+    "post": "a2d6287768b9c293",
+    "champion": "Manchester City",
+    "rec": "e8a406169af7b34c",
+    "poll": "afd9148bc4208814",
+    "heis": "629b2a96754daabb",
+    "history": "eeebd25d60eaac41",
+    "universe": "9955ecdf4db34311",
+    "screens": "f9a40bae6b5e7e1c"
    },
    {
     "year": 2027,
-    "games": "6630e9d58bbe35c6",
-    "post": "1b7238d04c24460c",
-    "champion": "Liverpool",
-    "rec": "99824c1da66c5ec3",
-    "poll": "0ccabd7b10a58025",
-    "heis": "6d1b62dc8e383ec3",
-    "history": "76565e6d30e48c79",
-    "universe": "34e0416171191c0e",
-    "screens": "f3ac85f2aad6214a"
+    "games": "c137310361a0967b",
+    "post": "7709fe420e563762",
+    "champion": "Chelsea",
+    "rec": "a3539ea2bec1b867",
+    "poll": "ab60ad985738d624",
+    "heis": "82fc67d8d5b16001",
+    "history": "7b866d8306cea71a",
+    "universe": "bc5f95bc8b5d358c",
+    "screens": "a1268a048827d6fd"
    }
   ],
   "Wrexham#777": [
    {
     "year": 2026,
-    "games": "7379858bbef61da4",
-    "post": "77bb1a9633709c40",
+    "games": "41abc7304ff8528a",
+    "post": "83f8e6dd678263a2",
     "champion": "Arsenal",
-    "rec": "661ca78cdc9a0ef9",
-    "poll": "b3fa46be91456a2e",
-    "heis": "2a3fef42c61f17a3",
-    "history": "fc91d6fe31d50b0f",
-    "universe": "53e8a310236432dd",
-    "screens": "191586cfcb23c710"
+    "rec": "186ab3fe8f345787",
+    "poll": "7495c8125934db0d",
+    "heis": "e15b13d7af20728c",
+    "history": "43c4a7b142fc1ae9",
+    "universe": "d7af0277b87edbb9",
+    "screens": "0456fa447e09ca16"
    },
    {
     "year": 2027,
-    "games": "3ade494e3a5f102b",
-    "post": "7afefa3abe54b2f3",
-    "champion": "Manchester City",
-    "rec": "f6c1692b9bb50a7c",
-    "poll": "b50dfd703af3e65a",
-    "heis": "675d3d7ece922b5c",
-    "history": "741f64fecbc91d30",
-    "universe": "5a88e062938b8ca9",
-    "screens": "2bb61ecbd53242ee"
+    "games": "ea94e59ac256c3b8",
+    "post": "d519741f81760571",
+    "champion": "Manchester United",
+    "rec": "b29abaf60a76475b",
+    "poll": "b39c8ea8fe979e58",
+    "heis": "69e1c122fb340244",
+    "history": "170fdf471dba4110",
+    "universe": "7fa961cb3258d192",
+    "screens": "2211b94558c12baf"
    }
   ],
   "schedules#60": [

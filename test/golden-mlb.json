@@ -1,5 +1,5 @@
 {
- "fp": "b13b1fc090a686ac",
+ "fp": "1d2578009dd39366",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -545,59 +545,64 @@
    "fp": "b13b1fc090a686ac",
    "from": "8bc7213d0fd915f7",
    "note": "Round 152. screens: the live stats panel now carries the team table and the men in one panel, open while a match is on, and sits in the match's own column (Ian, Tier 1 item 3: at a break you should see team stats and player stats, and be able to reach the tactics page and come back). universe: the engine stamp alone, engV 51 to 52, measured with tools/measure/_unidiff.js, which shows uStart differing in that one key and nothing else. games, post, champion, rec, poll and history all match."
+  },
+  {
+   "fp": "1d2578009dd39366",
+   "from": "b13b1fc090a686ac",
+   "note": "Round 153, engine 53: weather in the four outdoor games (Ian, Tier 1 item 5: \"Is weather built into the games? It\nshould be if not\"). Generated purely from the clubs, the year, the step and the career seed, so a reload and a\nreplay get the same sky; it reaches play through the same numbers the plans move, for both sides alike. The four\noutdoor records move in games, post, champion, rec, poll, heis, history and screens because results genuinely\nchange; the three indoor records move in universe alone, which is the engine stamp, since basketball and hockey are\nplayed inside and wxFor returns null for them. Calibration held: college football 52.03 to 51.89 points a game\nagainst a target of about 54, baseball 8.88 to 8.82 runs, soccer measured directly at 2.862 clear to 2.516 in heavy\nrain. Severe weather is rare (72% of college games clear, 0.6% heavy snow), which is why a 15% effect on the day is\na 0.3% effect on the season."
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "19b8689d2d0b805c",
-    "post": "d22cd04e5ce7f7fb",
-    "champion": "Cincinnati",
-    "rec": "b8fb56d3ff6da49b",
-    "poll": "f4a67c925cce1b9e",
-    "heis": "04d1dc96d369f7a0",
-    "history": "7023f268c6910662",
-    "universe": "09c063b555b3168e",
-    "screens": "8162f953c3157d26"
+    "games": "58bb662f0a2557e3",
+    "post": "238d18461fb915ce",
+    "champion": "Detroit",
+    "rec": "a687d8851de0ed11",
+    "poll": "2fbd485b0fa62ba9",
+    "heis": "553398c3ff5357c3",
+    "history": "1f1cba570ec1e1ea",
+    "universe": "6521b98198198fe6",
+    "screens": "c54378b6c738cfdf"
    },
    {
     "year": 2027,
-    "games": "5fb67395937a8205",
-    "post": "71a935a7493c857b",
-    "champion": "St. Louis",
-    "rec": "7a78052cf323fb19",
-    "poll": "9a32849fdc5abf15",
-    "heis": "27d6047bf6eeea89",
-    "history": "b618a9e2fc55a9ed",
-    "universe": "d11f70f145c8a2a9",
-    "screens": "bb6a82dcbf422754"
+    "games": "c6fd370dd335c08c",
+    "post": "520461697caebf0f",
+    "champion": "Atlanta",
+    "rec": "63567470912bf282",
+    "poll": "f207200f0df205ae",
+    "heis": "ebb34343f41abe40",
+    "history": "61b2b32cb41f8fd2",
+    "universe": "572b06096c4172bc",
+    "screens": "61676a48f7085192"
    }
   ],
   "Colorado#777": [
    {
     "year": 2026,
-    "games": "4a252c0d2896a58f",
-    "post": "ff003a721c392782",
-    "champion": "Toronto",
-    "rec": "190b62b875ae9548",
-    "poll": "03c9b1fa9e1eb141",
-    "heis": "53499d06f25b1609",
-    "history": "bcea0c5f9641b59d",
-    "universe": "adaab175e013824e",
-    "screens": "055a331c26c32f21"
+    "games": "86437fed679a2735",
+    "post": "7f1a87234174cd1a",
+    "champion": "Pittsburgh",
+    "rec": "9d41df22960fbd3a",
+    "poll": "2d1e832cabe3e77e",
+    "heis": "50e1b88b61523d81",
+    "history": "bcbd187c31aba461",
+    "universe": "8186211d6bf4d9de",
+    "screens": "3bcf4a593c36d88a"
    },
    {
     "year": 2027,
-    "games": "648777e8a3048920",
-    "post": "b42810bf7f66894a",
-    "champion": "Arizona",
-    "rec": "07cdc3bc22f37e21",
-    "poll": "b01f66b07bfeb031",
-    "heis": "2334c55c4cc25f8e",
-    "history": "a7a9db581ff5b226",
-    "universe": "a38939ad08c13211",
-    "screens": "b80e569fea586565"
+    "games": "07931721ce768d5c",
+    "post": "b3fc371f5ffc3346",
+    "champion": "Baltimore",
+    "rec": "fc14a62370c2d636",
+    "poll": "393b83b56a12ab60",
+    "heis": "9f874fae61370677",
+    "history": "ae32bd9e8dab0434",
+    "universe": "f966968155ed339e",
+    "screens": "acf7fd3aa9c387ee"
    }
   ],
   "schedules#60": [

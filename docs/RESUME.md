@@ -832,7 +832,18 @@ git checkout main && git merge --ff-only round149 && git push origin main
 - Goldens: seven fast and seven full (cfb's full was missed first time and is now recorded), all MATCH the final
   build, so nothing went stale behind the last fixes.
 
-**Running:** Nothing.
+**Running:** THE FAST TIER on round 153 (engine 53, weather), WORKERS=4 BROWSERS=4, started 18:18. Log: /private/tmp/claude-501/s/085514742691/scratchpad/tier153.log, done marker tier153.done. Nothing else runs beside it. Known failures to expect: call-pixel, game-page, hl-hurt and the five older ones, all of which fail on the published build too.
+
+## ROUND 153 IS BUILT AND FROZEN. Engine 53, weather, in the four outdoor games.
+
+Done: the pure generator (core/16_weather.js), climate per league with roofed grounds listed apart, effects in
+football, soccer and baseball, three surfaces (the card before kick-off, the live board, the game page),
+test/weather.js with eight counted groups in the tier, all fourteen goldens recorded, and the round's notes.
+
+Measured and recorded in ARCHITECTURE: engine 52 MATCHES OUTRIGHT in all seven, the three indoor games differ in
+the engine stamp alone, and the season drift is 0.14 points a game against a target of about 54.
+
+Left: read the tier, then Ian merges. Nothing else is owed.
 
 ## ROUND 153, started 14 December 16:39. THE BUILD: weather, engine 53.
 
