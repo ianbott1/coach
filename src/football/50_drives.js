@@ -370,7 +370,7 @@ const FB_OT_TIE=!!(LEAGUE.tuning&&LEAGUE.tuning.otTie);
    The first cut keyed it on where the drive STALLED (<=6), and the probe showed why that was wrong: rollDrive's
    stall is at least startYd-6, so a possession from the 26 can never stall on its own 6 and the exception fired 0
    times in 4,000 games. Keyed on the START it is reachable, and the measured share is in the report. */
-const FB_OT_SAF_AT=10, FB_OT_SAF_P=0.10;
+const FB_OT_SAF_AT=10, FB_OT_SAF_P=+(FB14_ENV("OTSAF")||0.10);   // OTSAF forces the branch in test/fb-ot.js: it is too rare to reach from a sample
 /* a two-point try: a little under half, with the rating gap counting as it does on fourth down */
 function fbTwoOdds(offElo,defElo){ return Math.max(0.18,Math.min(0.74,0.455+(offElo-defElo)*GAP_SCALE/3400)) }
 /* Who has the ball in series n (1 up). Pro alternates from the side that took the kickoff. College alternates the
