@@ -1,33 +1,53 @@
 # Resume
 
-## Where things stand, 15 December 2026, midday
+## Where things stand, 15 December 2026, evening
 
-**Rounds 153 to 156 are released and live.** Ian merged and pushed; `origin/main` carries the release commit and
-the root pages serve the new stamps (pro football `25c6ca2`, college `bef543f`).
+**Rounds 159 and 160 are built, verified and copied to the repo root, waiting on Ian's merge and push.** Nothing has
+changed for players since this morning's round 156 release until he pushes. Testers are on the round 156 build.
+
+**The baseball win-chance work is DROPPED**, on Ian's instruction, after he asked what was taking so long and whether
+it mattered. The honest answer was mostly no: six of the day's seven investigations found faults in the TESTS, not
+the games, and the remaining baseball work was hours of compute to move a displayed percentage by a few points in
+one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian asking for it by name.
 
 ## Running
 
-`test/regressions.js` on the fixed build (started 16:53, log reg7.log), to confirm 4 -> 3.
+Nothing.
 
-## Next: round 109's experiment, harness written and NOT yet run (Ian approved 15 December)
+## Next action
 
-`tools/_elo109.js`. Equal clubs, vary ONE piece of tonight's context, read its Elo worth from the win rate.
-Deliberately includes the STARTER as a control: the harness has to reproduce round 109's 853 Elo a unit before any
-new number it prints is worth anything.
+1. **Waits on Ian: the merge and push.** The release is committed and the branch pushed. He needs
+   `git reset --hard origin/main` on main first (see the branch note below), then `git merge --ff-only round162`.
+   **Never merge or push main.**
+2. **The next build, recommended to Ian and awaiting his word: THE EVENT LEDGER, on engine 56.** Both testers ranked
+   it first independently on 14 December (Instinct #2, Muse #1) and the evidence is theirs: the ticker invents sacks,
+   highlights credit threes to players who did not score, a power-play goal is timestamped before its penalty, and
+   soccer reveals goals in a list. Rounds 156, 157 (reverted) and 159 are already ledger work in football; this
+   extends it to the other sports. Do NOT start another display-and-fixes batch: that is the shape Ian has rebuked
+   three times and the shape today took.
 
-Two design faults found and one fixed while writing it:
-- At level 0 the sides were not equal (win 0.5675, an 80 Elo offset under every number) because home and away
-  differ in lineup, catcher and ratings. Fixed by copying the home side's whole context onto the away side, which
-  took the baseline to 0.5227 at N=1500. That is still 1.8 standard errors off 0.5, so it is either noise or a
-  residual asymmetry (the context's `tm` array still names the real away club). A constant offset does not bias a
-  SLOPE, which is what is being read, but level 0 gets re-checked at full N before the numbers are used.
-- N=400 and N=1500 are not measurements: the slope read 1673 then 1223. Only the 20,000-game run counts.
+## Open, not chased
 
-Held deliberately: nothing heavy runs beside the regressions run, so the experiment starts when reg7 reports.
+- **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header
+  `BOS 1  NR 0`, every row `0-1`, third period just started so no goal sits between them. Same family as round 159.
+  UNMEASURED. It may just be that the rows use the opposite club order. Measure before calling it anything.
+- Two pre-existing known-soft items, untouched for weeks: college basketball's healthy backup costing strength
+  (1703 to 1675), and soccer's sim-ahead stops start ticked.
+- **`baseball-coach-pro: the chance shown against the engine` STILL FAILS and that is expected.** Ian dropped the
+  work; the test was left as it is. It is KNOWN, not new. Do not reopen it, and do not let a heartbeat treat it as a
+  fresh finding. What was measured before it was dropped: the gap follows the club (Seattle +5.5, LA Dodgers +2.0,
+  Colorado -4.1, Cincinnati -2.1), the parts of the context are not additive, and a fitted term closed at most a
+  fifth on held-out clubs while wanting a coefficient twice the build's.
 
-**An interpretive risk to state before the numbers arrive:** round 109 measured 853 on engine 23 and we are on 55,
-so a mismatch would not by itself mean the harness is wrong. If the control comes back far from 853 I will say I
-cannot tell which of the two it indicts, rather than pick whichever reading suits the build.
+## The branch, and the one thing Ian must know before merging
+
+`round162` carries the release. It fast-forwards from `origin/main` and contains `round160`.
+
+**Local `main` is NOT an ancestor of it.** It has one stray commit of mine, `f968f19f` (15 Dec 13:07), a
+`docs/RESUME.md` note and nothing else, which never reached the remote and whose content is entirely superseded
+(0 occurrences of its figure in today's file). So a plain `git merge --ff-only` from local main FAILS. Ian needs
+`git reset --hard origin/main` on main first. This is the round 142 trap again: a commit landed on local main
+because nobody checked the branch.
 
 ## Done 15 December, late: pro basketball's shown chance was the SIXTH artifact test
 
@@ -108,22 +128,13 @@ Also fixed: soccer's reads card summed BOTH matches of a cup week against the on
 college football sacking check set its flag after the fact and had never reached its own case. It now drives a
 real firing and requires it.
 
-## Next action
+## The four known-soft items, as they stood before today (superseded by the top of this file)
 
-Four left, all pre-existing, in known-soft 39. Ian's order (15 December): the two win-chance ones together next,
-since they are the same family and may share a cause, then the healthy-backup promotion, leaving sim-ahead last.
-- `baseball-coach-pro: the chance shown against the engine, mean 5.1 points, worst Cincinnati 31 points` and
-  `basketball-coach-pro: a backup 24 worse moved the chance shown 0.261 -> 0.161, the engine's to 0.159`. Live win
-  probability is the ONE place the design allows showing the engine's own number, so a drift between the two is
-  worth getting right. Measure what each side computes before theorising.
-- `college basketball: promoting the healthy backup cost strength (1703 to 1675)`: most likely of the four to be a
-  real engine bug rather than a display one.
-- `soccer: sim-ahead stops start ticked`: deadline arrives pre-ticked where all five should start clear.
-
-**Not released:** rounds 159, 160 and 161 are source only. Nothing has changed for players since this morning;
-testers are still on the round 156 build. Worth one release for the batch rather than paying the gate three times.
+Two of the four turned out to be TESTS being wrong, not games: pro basketball's replica was missing the softening
+step the product applies, and baseball's gap follows the club rather than running one way. The remaining two are
+untouched and listed under "Open, not chased" at the top.
 
 ## Standing
 
 The "06:15 fallback" was my own invention, Ian rebuked it, it is deleted, and it must never come back.
-Ian merges and pushes. `round158` carries both pieces above and is waiting on him.
+Ian merges and pushes, always. `round162` carries the release and is waiting on him.

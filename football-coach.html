@@ -1167,7 +1167,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
   25%{opacity:0.22} 75%{opacity:0.22} to{transform:translateX(calc(var(--wxh) * 1.4));opacity:0}}
 @media (prefers-reduced-motion:reduce){ .wxfx .wxp{animation:none} }
 </style>
-<script>const BUILD_ID="bef543f";
+<script>const BUILD_ID="d95fee3";
 /* ============ league: college football ============ */
 /* Everything that makes this game college football rather than some other
    league: who plays, how they are grouped, how long the season runs, where
@@ -6673,6 +6673,12 @@ function playGame(rng, eloH, eloA, planH, planA, opts){
                      sec:fbClockAt(st,i), toH:st.toH, toA:st.toA, cHome:home,   /* round 156: the finish's real clock */
                    mine: opts.userIsHome?st.h:st.a, theirs: opts.userIsHome?st.a:st.h};
         const dp=decisionPoint(ctx,true);
+        /* round 159, the one ledger on the LIVE header. The card's time is ctx.sec (fbClockAt): the number
+           possLeft renders as "M:SS left". The header beside it was building its own time with fbClock, an
+           interpolation, so the screen and the card could disagree in the SAME frame. Carrying the number on the
+           decision itself is what makes them agree, and it is available exactly when a card is up, which a
+           drive's recorded `left` is not: measured, that fired in 35 of 1092 frames and every one at 0:00. */
+        if(dp&&ctx.sec!=null&&dp.sec==null)dp.sec=ctx.sec;
         if(dp){
           const choice=opts.decide(dp,ctx);
           st.used[dp.k]=true;
@@ -7102,7 +7108,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
       if(!oUsed.onside&&(st.prev==="TD"||st.prev==="FG")&&d<0&&d>=-16&&left<=4){
         oUsed.onside=true; if(home)st.callsA++; else st.callsH++; st.lateAsked=true;
         st.stage="onside"; st.pend={q:q};
-        return {ask:onsideCall(d,left,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
+        return {ask:Object.assign(onsideCall(d,left,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),{sec:st.sec}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
       /* round 156: their late drive with the clock live. Offered whether you lead or trail, because the timeout
          matters either way, and only while you still have one to spend. */
       /* round 156: THE CARD IS NOT ASKED. It was built, measured and withdrawn in the same round, and the reason is
@@ -7129,7 +7135,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
       if(!oUsed.defend&&d>=0&&d<=8&&left<=3){
         oUsed.defend=true; if(home)st.callsA++; else st.callsH++; st.lateAsked=true;
         st.stage="defend"; st.pend={q:q};
-        return {ask:defendCall(d,left,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
+        return {ask:Object.assign(defendCall(d,left,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),{sec:st.sec}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
     }
     if(!st.stage)st.lateAsked=false;
 
@@ -7157,8 +7163,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     if(isUser&&!st.stage&&restNow&&!(home?st.usedH:st.usedA).rest){
       (home?st.usedH:st.usedA).rest=true; st.stage="rest"; st.pend={q:q}; st.startHold=start;
       return {ask:{k:"rest",h:`Up ${mine-theirs} in the ${q>=4?"fourth":"third"} quarter`,
-        b:`Rest your starters? The backups run the clock out: a lead this size usually holds, though not always, and nobody gets hurt on the sideline. ${(c=>c?c+" left in the "+(q>=4?"game":"third quarter")+".":"")(fbClock(q,i,st.total))}`,
-        opts:[["rest","Rest the starters"],["keep","Keep them in until it's safe"],["normal","Leave it to your assistant"]]},mine:mine,theirs:theirs,q:q,side:side} }
+        b:`Rest your starters? The backups run the clock out: a lead this size usually holds, though not always, and nobody gets hurt on the sideline. ${(c=>c?c+" left in the "+(q>=4?"game":"third quarter")+".":"")(st._clk=st.sec!=null?fbSecSay(st.sec):fbClock(q,i,st.total))}`,
+        opts:[["rest","Rest the starters"],["keep","Keep them in until it's safe"],["normal","Leave it to your assistant"]],sec:st.sec,clk:fbClockV()?st._clk:null},mine:mine,theirs:theirs,q:q,side:side} }
 
     // ---- strategic call before the snap ----
     if(isUser&&calls()<MAX_CALLS&&!st.stage){
@@ -7166,6 +7172,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
                      sec:fbClockAt(st,i), toH:st.toH, toA:st.toA, cHome:home,   /* round 156: the finish's real clock */
                  mine:mine,theirs:theirs};
       const dp=decisionPoint(ctx,true);
+      if(dp&&ctx.sec!=null&&dp.sec==null)dp.sec=ctx.sec;
       if(dp){
         used[dp.k]=true; called();
         st.stage="strategy"; st.pend={q:q,start:start,k:dp.k};
@@ -9054,7 +9061,7 @@ function liveScoreboard(){
   const q=ask&&live.ask.q?live.ask.q:last?last.q:1;
   const kick=!live.drives.length&&!ask;
   return `<div class="wtop">
-    <div class="wlabel"><span class="live"></span>${live.hold&&!ask&&live.hold.clock?esc(live.hold.clock):kick?"KICKOFF":(q>=5?"OT":"Q"+q)+(ENGINE_V>=7&&q<5?" "+(ask?fbClock(q,Math.max(0,live.drives.length)+(live.ask.dp&&(live.ask.dp.k==="fourth"||live.ask.dp.k==="two")?0.7:0),DRIVES_PER_TEAM*2):fbClockF(q,live.drives.length,DRIVES_PER_TEAM*2)):"")+" &middot; drive "+(live.drives.length+(ask?1:0))}
+    <div class="wlabel"><span class="live"></span>${live.hold&&!ask&&live.hold.clock?esc(live.hold.clock):kick?"KICKOFF":(q>=5?"OT":"Q"+q)+(ENGINE_V>=7&&q<5?" "+((ask&&live.ask.dp&&live.ask.dp.sec!=null)?fbSecSay(live.ask.dp.sec):(ask&&live.ask.dp&&live.ask.dp.clk)?live.ask.dp.clk:(ask?fbClock(q,Math.max(0,live.drives.length)+(live.ask.dp&&(live.ask.dp.k==="fourth"||live.ask.dp.k==="two")?0.7:0),DRIVES_PER_TEAM*2):fbClockF(q,live.drives.length,DRIVES_PER_TEAM*2))):"")+" &middot; drive "+(live.drives.length+(ask?1:0))}
       ${fbVenueTag()}</div>
     <div class="wscore">
       <div class="wside ${A>H?'lead':''}"><span class="wt">${esc(g.away)}</span>
@@ -10813,7 +10820,7 @@ function draftNightHTML(){
       +(old.length?`<details class="dnfold"><summary>${nOf(old.length,"earlier pick")}</summary>${old.map(d=>tick(d,0,null)).join("")}</details>`:"")
       +now.map((d,i)=>tick(d,i,null)).join("")
       +(seen.length?dnRoomLines(D,t,seen,P.board||[]):"")
-      +(waiting
+      +((waiting&&D.stop)
         ? `<div class="dnwait">${nOf(waiting,"pick")} still to come before you are up.</div>`
           +`<button class="skip" data-dnone="1">${shownN?"Next pick":"Start the draft"}</button>`
           +`<button class="skip" data-dnskip="1">Skip to my pick</button>`
@@ -10835,7 +10842,13 @@ function draftNightHTML(){
         +(pin.length?`<div class="grouphead">Worked out, further down your list</div>`+pin.map(p=>dnRowHTML(p,t,lab(p),true)).join(""):""); }
     if(s.next)h+=`<div class="note">"Likely there" is a mock of the picks before your next one, from your scouts' numbers; other teams see the class their own way.</div>`;
     h+=`<button class="skip" data-dnrest="1">Let my staff make the rest of my picks</button>`;
-  }else if(waiting){
+    /* round 160: ...and only while one is. `waiting` counts the picks since your last one that you have not
+     revealed yet, and it never asked whether you still had a pick coming. So once your class was complete the
+     room still said "The draft is under way" and "N picks still to come BEFORE YOU ARE UP", when you were not up
+     again. Measured in all three sports that hold a draft: every pick made, dnState().stop null, and the banner
+     still reading "under way". dnState().stop is the right signal, since it runs the draft up to your next pick
+     and returns nothing when you have none. */
+  }else if(waiting&&D.stop){
     /* the room is still filling: the picks lead, your board waits its turn */
     h+=`<div class="banner"><div class="bkick">Round ${D.stop?D.stop.round:1}</div>`
      + `<div class="btitle">${shownN?"On the clock, elsewhere.":"The draft is under way."}</div>`

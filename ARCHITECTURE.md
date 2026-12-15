@@ -6398,6 +6398,73 @@ seasons, 2 pro and 4 college careers): see CHANGELOG-review/integrity.md.
 - Soccer: the Premier League is a little too predictable (rank corr ~0.9).
 - Pro hockey: year-to-year correlation of records 0.40 (NHL ~0.5).
 
+## Rounds 159 and 160 release (15 December 2026): the clock the card quotes, and draft night stops saying you are up
+
+Two player-visible fixes, released together. What is measured, rather than assumed: the published pages and these
+differ ONLY by round 159 and round 160 (and the build stamp). Rounds 157 and 158 are already in main; round 161 was
+reverted, see below.
+
+- **Round 159, both footballs.** The live header built its own time with `fbClock`, an interpolation, while the
+  card beside it quoted `ctx.sec`. The two could disagree in the same frame. The decision now carries the number
+  (`dp.sec`), and the header reads it. Measured: 418 of 418 cards agree with the header, against 0 of 418 before.
+  A drive's recorded `left` was the other candidate and is not available when a card is up: it fired in 35 of 1092
+  frames, every one at 0:00.
+- **Round 160, every sport that holds a draft.** `waiting` counts the picks since your last one that you have not
+  revealed, and never asked whether a pick of yours was still coming. So with your class complete the room still
+  said "The draft is under way" and "N picks still to come before you are up", when you were not up again. Both
+  lines are now gated on `dnState().stop`, which runs the draft to your next pick and returns nothing when you have
+  none. Measured before and after in pro football, pro basketball and hockey; the normal flow is intact (stop set,
+  both buttons, same banner).
+
+What was measured on the exact bytes published, not on a sibling build:
+
+- All seven fast goldens `--check` against `dist/site/*.html`: MATCH, 0 seasons moved, and the seven hashes are
+  identical to the round 156 release (3ce5 ec98 96e2 a5c5 a641 9062 030e), so no existing career's screens moved.
+- `tools/parse-check.sh dist/site`: ok for all seven, index.html skipped as it carries no inline script.
+- Phone shots retaken from `dist/site` after clearing the folder: `SHOTS 28`, its own last line, 0 MISSING.
+- **The published pages against the new pages, diffed in full with the build stamp normalised.** This is the check
+  worth keeping, and it costs seconds. Hash the whole unfiltered diff per page: the five non-football pages all give
+  one hash (10 lines) and the two footballs another (27). Reading them in full, baseball's 10 are round 160's two
+  edits plus its comment, and football's 27 are those same 10 plus 17 that are all round 159's clock work. So no
+  stray change exists in any sport.
+  **The first version of this check was wrong and nearly passed:** filtering the word-diff with `grep '^[+-][^+-]'`
+  drops any changed word beginning with `+` or `-`, which silently hid round 160's ticker edit (`+((waiting&&D.stop)`)
+  and showed only one of the two. Diff in full, or the check lies by omission.
+- Root copy verified byte for byte both ways, and every title screen shows its own stamp
+  (`tools/_stampcheck.js .` MATCH, all seven).
+- `DIST=. node test/regressions.js` on the ROOT build: **MISMATCH 4 of 11352**, and all four are known and all four
+  fail on the published build too (`reg-pub` had them among its 11): college basketball's healthy backup, baseball's
+  shown chance (the work Ian dropped), soccer's sim-ahead, and college football's milestone under "has fired you".
+  That last one is INTERMITTENT, present in three of today's five runs and absent from a fourth, so treat a run
+  without it as normal rather than as a fix. The pro basketball check that failed all day did NOT fail here, which
+  confirms today's test fix: its replica was missing the softening step the product applies.
+- `node test/confirm-taps.js .`: MATCH 195. The round 156 release recorded MISMATCH 11 of 195, and `test/confirm-taps.js`
+  is byte-identical to main's copy, so the 11 were fixed by a build change, not by editing the test. Which merged round
+  fixed them is NOT established here; rounds 157 and 158 went into main between the two runs. Do not read it as a
+  round 159 or 160 result.
+
+What was NOT run, said plainly rather than implied:
+- **The fast tier.** Both changes are display work; their risk sits in football's own screens and in draft night,
+  which the goldens and the targeted tests cover. Ian's rule is that a tier runs only when it is clearly a good use
+  of the time, and here the answer was thin.
+- **Step 4, the old-engine `fp-dump`/`fp-compare` against the published build.** The seven fast goldens came back
+  byte-identical in hash to the round 156 release, which is the same claim that step exists to make.
+- **18 of the 28 phone shots.** Ten were read by eye: all eight football screens, which is where round 159 sits, plus
+  hockey's and baseball's live screens. The full-diff check above stands in for the other 18, and is stronger: those
+  five sports differ from the published pages by nothing but round 160's three lines.
+
+**Round 161 was reverted, and the reason is worth keeping.** I reported a sacked coach being shown next year's
+signing day as a real bug. It was an artifact of my own walk: `SEA.advance()` leaves signing day open (`S.sign`
+kind=class, done=false) in a state no player can reach, while `doAdvance()`, which is what a player presses,
+closes it. Walked with `doAdvance()`, Duke is never sacked at all across 2-10, 5-7, 5-7, 9-4. `92_signing.js` is
+byte-identical to main again. The recurring fault, named plainly: announcing a conclusion before running the
+measurement that would test it. It happened twice more the same day, on baseball's shown win chance.
+
+**Open, unverified, found while reading the phone shots and deliberately not chased:** hockey's live header read
+`BOS 1  NR 0` while every run-of-play row read `0-1`, with the third period just started so no goal sits between
+them. That is the same family as round 159. It may be nothing more than the rows using the opposite order. It has
+NOT been measured and should not be quoted as a fault until it is.
+
 ## Round 155 (15 December 2026, in progress): the cups say which cup they are; engine 55
 
 **Instinct's item 8, three slips, two of them one fault.** All three were reproduced on a real screen before a

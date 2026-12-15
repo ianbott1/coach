@@ -1167,7 +1167,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
   25%{opacity:0.22} 75%{opacity:0.22} to{transform:translateX(calc(var(--wxh) * 1.4));opacity:0}}
 @media (prefers-reduced-motion:reduce){ .wxfx .wxp{animation:none} }
 </style>
-<script>const BUILD_ID="8daf334";
+<script>const BUILD_ID="077f1b1";
 /* ============ league: pro baseball ============ */
 /* Thirty clubs, named by city (two cities have two), in two leagues of three divisions. Players are fictional. The
    structure is the real league's: the balanced 162-game schedule, a twelve-team postseason (three division winners
@@ -7718,7 +7718,7 @@ function draftNightHTML(){
       +(old.length?`<details class="dnfold"><summary>${nOf(old.length,"earlier pick")}</summary>${old.map(d=>tick(d,0,null)).join("")}</details>`:"")
       +now.map((d,i)=>tick(d,i,null)).join("")
       +(seen.length?dnRoomLines(D,t,seen,P.board||[]):"")
-      +(waiting
+      +((waiting&&D.stop)
         ? `<div class="dnwait">${nOf(waiting,"pick")} still to come before you are up.</div>`
           +`<button class="skip" data-dnone="1">${shownN?"Next pick":"Start the draft"}</button>`
           +`<button class="skip" data-dnskip="1">Skip to my pick</button>`
@@ -7740,7 +7740,13 @@ function draftNightHTML(){
         +(pin.length?`<div class="grouphead">Worked out, further down your list</div>`+pin.map(p=>dnRowHTML(p,t,lab(p),true)).join(""):""); }
     if(s.next)h+=`<div class="note">"Likely there" is a mock of the picks before your next one, from your scouts' numbers; other teams see the class their own way.</div>`;
     h+=`<button class="skip" data-dnrest="1">Let my staff make the rest of my picks</button>`;
-  }else if(waiting){
+    /* round 160: ...and only while one is. `waiting` counts the picks since your last one that you have not
+     revealed yet, and it never asked whether you still had a pick coming. So once your class was complete the
+     room still said "The draft is under way" and "N picks still to come BEFORE YOU ARE UP", when you were not up
+     again. Measured in all three sports that hold a draft: every pick made, dnState().stop null, and the banner
+     still reading "under way". dnState().stop is the right signal, since it runs the draft up to your next pick
+     and returns nothing when you have none. */
+  }else if(waiting&&D.stop){
     /* the room is still filling: the picks lead, your board waits its turn */
     h+=`<div class="banner"><div class="bkick">Round ${D.stop?D.stop.round:1}</div>`
      + `<div class="btitle">${shownN?"On the clock, elsewhere.":"The draft is under way."}</div>`
