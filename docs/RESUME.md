@@ -7,33 +7,42 @@ the root pages serve the new stamps (pro football `25c6ca2`, college `bef543f`).
 
 ## Running
 
-Nothing.
+`test/regressions.js` on the new build (started 15:13, log reg6.log), to confirm 5 -> 4.
 
 ## Measured today, each figure from a run
 
-`regressions` on the root build: **12 of 11350** -> **9** (two stale checks fixed) -> **6 of 11352** (round 160's
-draft-night fix). The three `draft night not finished after every pick` lines are gone in pro football, pro
-basketball and hockey, and comparing the FAIL lists by name shows the fix introduced NO new failure.
+`regressions`: **12 of 11350** -> **9** (two stale checks) -> **6 of 11352** (round 160, draft night) -> **5**
+(soccer's reads card). Each step compared by name: nothing new introduced at any of them.
 
-Round 160 (branch `round160`, pushed, UNMERGED): with your class complete, draft night still said "The draft is
-under way" and "N picks still to come before you are up" when you were not up again. `waiting` counts the picks
-you have not revealed and never asked whether a pick of yours was still coming; `dnState().stop` is that signal.
-The normal flow is untouched, which was the thing worth proving: before any pick all three sports still have the
-stop set, both buttons and the same banner, and confirm-taps in a real browser is MATCH 195 on the fixed build as
-on the unchanged one. All three fast goldens unmoved, which is why only regressions ever saw it.
+Round 160 (pushed): draft night said "N picks still to come before you are up" with your class complete. Fixed;
+confirm-taps MATCH 195 in a browser, normal flow and all three goldens untouched.
+
+Round 161 (pushed, UNMERGED): **a real bug, found only by driving a real firing.** Duke at 1 star, sacked after a
+5-7 2027, saw "Signing day 2027 Duke. The first fax is through." and was NEVER told they were sacked. Signing day
+is an early return in the render chain and covered the sacking; `signingOn()` had no guard for a coach out of a
+job, where draft night (`dnOn`) has had one all along. Same condition now. After: the sacking screen shows,
+signing day gone. All seven fast goldens MATCH, moved 0, hashes identical to the published build.
+Left alone deliberately: whether the old club's class should show after you take a new job.
+Still unproven: the milestone half, since Duke at 5-7 may have no milestone to show.
+
+Also fixed: soccer's reads card summed BOTH matches of a cup week against the one match the card draws, and the
+college football sacking check set its flag after the fact and had never reached its own case. It now drives a
+real firing and requires it.
 
 ## Next action
 
-The six left are in known-soft 39, all pre-existing. Take **`soccer: 8 reads but 4 lines on the card`** next: a
-gap between what the engine reads and what the card shows is the kind a player notices, and the numbers (8 and 4)
-are concrete enough to measure straight away. Find the check in `test/regressions.js`, then measure what the card
-actually draws rather than reading the code for a theory.
-Then, in rough order of what a player would notice: `college football: a milestone under "has fired you"`,
-`soccer: sim-ahead stops start ticked`, and the three calibration ones (baseball's shown chance 5.1 points off the
-engine, basketball's backup moving the shown chance, college basketball's healthy-backup promotion).
+Four left, all pre-existing, in known-soft 39. Ian's order (15 December): the two win-chance ones together next,
+since they are the same family and may share a cause, then the healthy-backup promotion, leaving sim-ahead last.
+- `baseball-coach-pro: the chance shown against the engine, mean 5.1 points, worst Cincinnati 31 points` and
+  `basketball-coach-pro: a backup 24 worse moved the chance shown 0.261 -> 0.161, the engine's to 0.159`. Live win
+  probability is the ONE place the design allows showing the engine's own number, so a drift between the two is
+  worth getting right. Measure what each side computes before theorising.
+- `college basketball: promoting the healthy backup cost strength (1703 to 1675)`: most likely of the four to be a
+  real engine bug rather than a display one.
+- `soccer: sim-ahead stops start ticked`: deadline arrives pre-ticked where all five should start clear.
 
-**Not released:** rounds 159 and 160 are source only. Nothing has changed for players since this morning's release;
-testers are still on the round 156 build. Worth batching into one release rather than paying the half hour twice.
+**Not released:** rounds 159, 160 and 161 are source only. Nothing has changed for players since this morning;
+testers are still on the round 156 build. Worth one release for the batch rather than paying the gate three times.
 
 ## Standing
 
