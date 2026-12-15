@@ -1,5 +1,5 @@
 {
- "fp": "de238cfc52165a2a",
+ "fp": "a6413670e2e52764",
  "log": [
   {
    "fp": "4b280136fbac3641",
@@ -410,6 +410,11 @@
    "fp": "de238cfc52165a2a",
    "from": "e5b67854d2a5dc90",
    "note": "Round 154 (engine 54). Visible weather on every outdoor surface: the sky tints the pitch and rain and snow fall over the play, seeded from the weather's own hash, gated so indoors and under a roof nothing changes. Soccer gains added time at the end of a match. Football's overtimes follow the real rules in both codes, a regular-season tie is possible, and ties count half a win in the table and the seeding. The scouting card now counts the opponent's real games instead of quoting six that were never played. The graded calls arrive open after a game. Markup moved in all seven, so screens moves everywhere."
+  },
+  {
+   "fp": "a6413670e2e52764",
+   "from": "de238cfc52165a2a",
+   "note": "Round 156, engine 55. Pro football's finish runs on a real clock (four possessions out, 150 seconds a possession, each drive spending its own duration) and the finish ends on the clock rather than the possession count; the timeout is its own decision card in the last two minutes. Pro football's season record moves broadly, which is what the engine change does. The other six sports move `universe` alone, from the engine bump itself. Also in this round: the age-1 placeholder centre on pro football's roster screen, which showed a generation index through a classTag that formats ages."
   }
  ],
  "result": {
@@ -423,7 +428,7 @@
     "poll": "b0e212270d3ac2b2",
     "heis": "98ff9dcfcbe70221",
     "history": "5f3ab2188ee6d997",
-    "universe": "d953bd78a980c496",
+    "universe": "08c22aab6461b77f",
     "screens": "b6703bf6eeebbf55"
    }
   ]

@@ -1,5 +1,5 @@
 {
- "fp": "2731586b08446e0e",
+ "fp": "ec983da16ced3035",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -450,21 +450,26 @@
    "fp": "2731586b08446e0e",
    "from": "f3af5fed167a0943",
    "note": "Round 154 (engine 54). Visible weather on every outdoor surface: the sky tints the pitch and rain and snow fall over the play, seeded from the weather's own hash, gated so indoors and under a roof nothing changes. Soccer gains added time at the end of a match. Football's overtimes follow the real rules in both codes, a regular-season tie is possible, and ties count half a win in the table and the seeding. The scouting card now counts the opponent's real games instead of quoting six that were never played. The graded calls arrive open after a game. Markup moved in all seven, so screens moves everywhere."
+  },
+  {
+   "fp": "ec983da16ced3035",
+   "from": "2731586b08446e0e",
+   "note": "Round 156, engine 55. Pro football's finish runs on a real clock (four possessions out, 150 seconds a possession, each drive spending its own duration) and the finish ends on the clock rather than the possession count; the timeout is its own decision card in the last two minutes. Pro football's season record moves broadly, which is what the engine change does. The other six sports move `universe` alone, from the engine bump itself. Also in this round: the age-1 placeholder centre on pro football's roster screen, which showed a generation index through a classTag that formats ages."
   }
  ],
  "result": {
   "Kansas City#1": [
    {
     "year": 2026,
-    "games": "88c6873b4a7cb6d9",
-    "post": "acb9762e15ec648d",
-    "champion": "Detroit",
-    "rec": "eb5f17e4aac3f93d",
-    "poll": "735c369ea5c7b877",
-    "heis": "299b65a5bf752171",
-    "history": "651051924873cf3f",
-    "universe": "2cc2b8d26b9e3c7b",
-    "screens": "afc114e7c6985785"
+    "games": "7f3373e3b8e28a3e",
+    "post": "1b59435a72b1f3b3",
+    "champion": "Dallas",
+    "rec": "cfcfd5f6b2a3e8b9",
+    "poll": "6c547ff0fd8976d5",
+    "heis": "88d102fabfcf480a",
+    "history": "66cdea3d0be1f5dd",
+    "universe": "05abd695aa6945ff",
+    "screens": "6b10766b5c8e96d3"
    }
   ]
  }

@@ -1,5 +1,5 @@
 {
- "fp": "f5b9485096baf6dd",
+ "fp": "50bd3b6232260b87",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -865,6 +865,11 @@
    "fp": "f5b9485096baf6dd",
    "from": "75e311497ca722f2",
    "note": "Round 155: the cup wording. A Carabao tie no longer carries the FA Cup's tag and rule, winning a Carabao round\nno longer announces an FA Cup qualifying round (the two round tables are two apart, because the FA Cup opens with\ntwo qualifying rounds the Carabao does not have), and a club outside Europe is no longer shown a Champions League\npanel. Display only: measured screens-only in the fast walk and in the full walk across both clubs and every\nseason, with the other six games MATCHing exactly and no engine change in the round."
+  },
+  {
+   "fp": "50bd3b6232260b87",
+   "from": "f5b9485096baf6dd",
+   "note": "Round 156, engine 55. Pro football's finish runs on a real clock (four possessions out, 150 seconds a possession, each drive spending its own duration) and the finish ends on the clock rather than the possession count; the timeout is its own decision card in the last two minutes. Pro football's season record moves broadly, which is what the engine change does. The other six sports move `universe` alone, from the engine bump itself. Also in this round: the age-1 placeholder centre on pro football's roster screen, which showed a generation index through a classTag that formats ages."
   }
  ],
  "result": {
@@ -878,7 +883,7 @@
     "poll": "5ec0c384fa210492",
     "heis": "92792027912974a0",
     "history": "c687cbea027c92b2",
-    "universe": "24b190f03fe9156f",
+    "universe": "4282d3a1276a26a9",
     "screens": "78a8b80757949fa1"
    },
    {
@@ -890,7 +895,7 @@
     "poll": "e2c102c83a2af2d5",
     "heis": "f0e4057b4ad17fe5",
     "history": "9976ac217bfb1f0d",
-    "universe": "b0c82dee9dda6d06",
+    "universe": "63e1b183ff0e8ff5",
     "screens": "c1ba68005510e8c2"
    }
   ],
@@ -904,7 +909,7 @@
     "poll": "3418cea0e2841c1e",
     "heis": "d5c73aacf63bf98e",
     "history": "54f22ced9b85b12e",
-    "universe": "a28d0abea3735518",
+    "universe": "50f6bcef336ad43e",
     "screens": "22ba9822a4c5b998"
    },
    {
@@ -916,7 +921,7 @@
     "poll": "0c86b384562cc860",
     "heis": "fbc8b7e7da4c3c75",
     "history": "82eb08d4b09f2114",
-    "universe": "1c0d7bd91dbee8cd",
+    "universe": "a8f33a225c8f98a5",
     "screens": "fc166c9e7322769c"
    }
   ],

@@ -1,5 +1,5 @@
 {
- "fp": "a02dce983c123dc9",
+ "fp": "0314273790b63072",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -954,6 +954,11 @@
    "fp": "a02dce983c123dc9",
    "from": "a409ed7f562671aa",
    "note": "Round 154 (engine 54). Visible weather on every outdoor surface: the sky tints the pitch and rain and snow fall over the play, seeded from the weather's own hash, gated so indoors and under a roof nothing changes. Soccer gains added time at the end of a match. Football's overtimes follow the real rules in both codes, a regular-season tie is possible, and ties count half a win in the table and the seeding. The scouting card now counts the opponent's real games instead of quoting six that were never played. The graded calls arrive open after a game. Markup moved in all seven, so screens moves everywhere."
+  },
+  {
+   "fp": "0314273790b63072",
+   "from": "a02dce983c123dc9",
+   "note": "Round 156, engine 55. Pro football's finish runs on a real clock (four possessions out, 150 seconds a possession, each drive spending its own duration) and the finish ends on the clock rather than the possession count; the timeout is its own decision card in the last two minutes. Pro football's season record moves broadly, which is what the engine change does. The other six sports move `universe` alone, from the engine bump itself. Also in this round: the age-1 placeholder centre on pro football's roster screen, which showed a generation index through a classTag that formats ages."
   }
  ],
  "result": {
@@ -967,7 +972,7 @@
     "poll": "12ef03816086b31c",
     "heis": "ce3fd066c7f83c10",
     "history": "8d4934e417336fba",
-    "universe": "0dd7bc1ee41e9350",
+    "universe": "baa9ed0a67a9a9f0",
     "screens": "f15f7aa833e68b7d"
    },
    {
@@ -979,7 +984,7 @@
     "poll": "0d7e56a5f76333e5",
     "heis": "2d2b3ab3b845d1c5",
     "history": "6b273ffe7f92150e",
-    "universe": "523e62de74ac72d4",
+    "universe": "7d67bb764bc7e421",
     "screens": "4b50d4b9771292c6"
    },
    {
@@ -991,7 +996,7 @@
     "poll": "b741e96ef67dc131",
     "heis": "b63adeb77ed2816e",
     "history": "1592a9bd39005875",
-    "universe": "8a244aa18df22051",
+    "universe": "0facea00d6ee68e9",
     "screens": "0c09c8c5a1cc4bf1"
    },
    {
@@ -1003,7 +1008,7 @@
     "poll": "0a9cf0e379f2cdf6",
     "heis": "149337cb8fc62702",
     "history": "6900d436e50bdb23",
-    "universe": "60468b6c17bee77a",
+    "universe": "9a524ee360511567",
     "screens": "596727211ebe4601"
    }
   ],
@@ -1017,7 +1022,7 @@
     "poll": "9a2ab99ddbd4d959",
     "heis": "cbd2e072e7c7ef84",
     "history": "2aa9c1848e1e26cf",
-    "universe": "652379bfd893b24d",
+    "universe": "60385bf83d0e9182",
     "screens": "bf182ce0f78e72d5"
    },
    {
@@ -1029,7 +1034,7 @@
     "poll": "409355ea2ee1909a",
     "heis": "cff6a84331db09a0",
     "history": "47f7a75a9b70985d",
-    "universe": "c135c65586734fb7",
+    "universe": "c003d68a9754cab0",
     "screens": "d6f7ac0e8910468e"
    },
    {
@@ -1041,7 +1046,7 @@
     "poll": "11f778f6f77ebdbe",
     "heis": "592354f8101934f0",
     "history": "a9551241cd522b65",
-    "universe": "63dde2f5e1152a11",
+    "universe": "6e106deb7d854e99",
     "screens": "3bf4166300cf5703"
    },
    {
@@ -1053,7 +1058,7 @@
     "poll": "b33dd18227d005b0",
     "heis": "593fc1c54759b8ff",
     "history": "8ac431d825951aaf",
-    "universe": "b93fcea0411d4d23",
+    "universe": "6cf8e09efb89e42f",
     "screens": "c50a67c26b5dca13"
    }
   ],
@@ -1067,7 +1072,7 @@
     "poll": "da12ed0473618797",
     "heis": "6e5ae9302e1b4494",
     "history": "47024083f6cfeb26",
-    "universe": "a22c702270f8064b",
+    "universe": "a80fe17adf4e60f4",
     "screens": "fc77ea5a1e71958b"
    },
    {
@@ -1079,7 +1084,7 @@
     "poll": "5ef4a8ef0a80b8f1",
     "heis": "54dd67309bd1a39d",
     "history": "58d2c8761c7d484f",
-    "universe": "2a17beb66f473add",
+    "universe": "1d5d7ead71a6c387",
     "screens": "134e452d5ea262bf"
    },
    {
@@ -1091,7 +1096,7 @@
     "poll": "69e8f0f9d1cc1969",
     "heis": "946af51b71fee386",
     "history": "2ca10ade5f4e5969",
-    "universe": "52c0c82b0a75a3de",
+    "universe": "0dd465fc74d3724d",
     "screens": "f25c9cde8800d3e6"
    }
   ],
@@ -1105,7 +1110,7 @@
     "poll": "269c3af84b5ecb2e",
     "heis": "277179c61098edfe",
     "history": "0e64f3b8488a8494",
-    "universe": "afdd83dbc60f051a",
+    "universe": "e3b9267304f9f621",
     "screens": "86a9d5148ce516d6"
    },
    {
@@ -1117,7 +1122,7 @@
     "poll": "b30ca7ac1f740fe2",
     "heis": "4531748e91ee547e",
     "history": "b5317916628b9291",
-    "universe": "187a619cf459db36",
+    "universe": "5e284b91a3d34682",
     "screens": "ee43e060c433b2cc"
    },
    {
@@ -1129,7 +1134,7 @@
     "poll": "2844beb4a0082f23",
     "heis": "0e7320ce2076a5c7",
     "history": "4b0488ef732a0182",
-    "universe": "36cda9f4a3d756ba",
+    "universe": "e0e8b7ce42c57e8b",
     "screens": "61644b2f5d0491ca"
    }
   ],

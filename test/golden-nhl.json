@@ -1,5 +1,5 @@
 {
- "fp": "38d23ad2b6449011",
+ "fp": "5a10a3538929ba84",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -905,6 +905,11 @@
    "fp": "38d23ad2b6449011",
    "from": "28583b3c74b4f0be",
    "note": "Round 154 (engine 54). Visible weather on every outdoor surface: the sky tints the pitch and rain and snow fall over the play, seeded from the weather's own hash, gated so indoors and under a roof nothing changes. Soccer gains added time at the end of a match. Football's overtimes follow the real rules in both codes, a regular-season tie is possible, and ties count half a win in the table and the seeding. The scouting card now counts the opponent's real games instead of quoting six that were never played. The graded calls arrive open after a game. Markup moved in all seven, so screens moves everywhere."
+  },
+  {
+   "fp": "5a10a3538929ba84",
+   "from": "38d23ad2b6449011",
+   "note": "Round 156, engine 55. Pro football's finish runs on a real clock (four possessions out, 150 seconds a possession, each drive spending its own duration) and the finish ends on the clock rather than the possession count; the timeout is its own decision card in the last two minutes. Pro football's season record moves broadly, which is what the engine change does. The other six sports move `universe` alone, from the engine bump itself. Also in this round: the age-1 placeholder centre on pro football's roster screen, which showed a generation index through a classTag that formats ages."
   }
  ],
  "result": {
@@ -918,7 +923,7 @@
     "poll": "ca5a509f9dff74e0",
     "heis": "3dc0750b4ab31def",
     "history": "ee8938dd59e441d6",
-    "universe": "894c759fe60e3729",
+    "universe": "11c022d392eb2a9a",
     "screens": "751f77f856daf47c"
    },
    {
@@ -930,7 +935,7 @@
     "poll": "063b17a4b5b6b958",
     "heis": "cd839f7b90beb34b",
     "history": "b237279241f7204c",
-    "universe": "76ccb3397bd5fe8c",
+    "universe": "ca8fbc53a95f4cfd",
     "screens": "a2973e90c85c0c84"
    }
   ],
@@ -944,7 +949,7 @@
     "poll": "7e96a06c0713a53f",
     "heis": "472f75d66a9679ae",
     "history": "0cf8089053bee851",
-    "universe": "72cde5f25c964cc4",
+    "universe": "c36756ac1405ef6d",
     "screens": "734a1d76ee799c68"
    },
    {
@@ -956,7 +961,7 @@
     "poll": "727895fbcc0f40dd",
     "heis": "04629d5023b75736",
     "history": "7c9783bf31975ce7",
-    "universe": "6ede6dad0acd1597",
+    "universe": "09412dc7498a2fd1",
     "screens": "7e43481677e2b684"
    }
   ],
