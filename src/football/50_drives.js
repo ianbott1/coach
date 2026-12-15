@@ -213,7 +213,11 @@ function rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm){
   if (r < o.td + o.fg){
     if(ENGINE_V<2)return {pts:3, kind:"FG", stall:Math.min(92,startYd+Math.round(rng.range(12,40)))};
     // round 71: a drive that ends in a kick, from where real kicks come (about 36 yards, rarely past 55), made at its odds
-    const dist=Math.round(Math.max(19,Math.min(60,rng.gauss(38,9)))), stall=117-dist;
+    /* round 154 (engine 54): the ceiling was 60 and it was a WALL, not a tail. Measured on the round 153 build
+       (tools/measure/fb-kicks.js, 40,000 drives): 50 of 7,999 attempts came out at exactly 60 yards, nothing was
+       ever longer, and the longest made kick in the sample was 60. The real record is 68. Same draw, same mean,
+       same spread: only the clamp moves, so the 0.6% that used to pile up on 60 now spread out behind it. */
+    const dist=Math.round(Math.max(19,Math.min(ENGINE_V>=54?68:60,rng.gauss(38,9)))), stall=117-dist;
     // engine 20: the fourth and N a kick is asked at follows the drive too (it read "fourth and 3" whatever the drive; no draw)
     const kt=ENGINE_V>=20?fbTogo(3,startYd,stall):undefined;
     return rng.r()<fgOdds(stall)?{pts:3,kind:"FG",stall:stall,togo:kt}:{pts:0,kind:"MISS",stall:stall,togo:kt} }
@@ -336,6 +340,80 @@ function nextStart(rng, prevKind, at){
   return Math.round(rng.gauss(26, 6));
 }
 
+/* ============ round 154 (engine 54): the overtimes the two sports really play ============
+   Instinct, 14 December, ranked this first of everything in all seven games, and measured it: both titles played
+   the SAME overtime, one alternating possession from the opponent's 25, and the loop below stopped the moment the
+   scores differed. Reproduced here before anything was changed (tools/measure/fb-overtime.js, 4,000 seeded
+   equal-strength games a title, round 153 build): 108 of 178 college overtime games and 119 of 188 pro ones ended
+   after ONE possession, 35 of each on an opening field goal, because the side that kicked first won it before the
+   other side had the ball at all.
+
+   College plays the NCAA rule: both sides get their series in a round, a touchdown from the SECOND overtime
+   carries a mandatory two-point try, and from the third the rounds are two-point tries alone.
+   Pro plays the NFL rule: a kickoff starts it, the other side is guaranteed its possession, and only a safety ends
+   it before that; after both have had the ball it is sudden death.
+
+   Engine 54 and above. A career on 53 or below keeps the old loop, which is still here, unchanged. */
+function fbOTv54(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=54 }
+const FB_OT_STYLE=(LEAGUE.tuning&&LEAGUE.tuning.otStyle)||"college";
+/* the pro ten minutes, counted in possessions: a 60-minute game is DRIVES_PER_TEAM*2 of them, so ten minutes is a
+   sixth (pro football's 20 drives -> 3, at its own pace, which is the point of counting it this way) */
+const FB_OT_POS=Math.max(2,Math.round(DRIVES_PER_TEAM*2/6));
+/* THE ONE PIECE OF THE REAL RULE THAT IS NOT ON. Core cannot record a level game outside soccer: 80_season.js:280
+   puts three points on one side at random unless LEAGUE.draws, and LEAGUE.draws is also the switch that makes a
+   league keep its books in pounds and call free agency the transfer window. So a pro regular-season overtime plays
+   to a winner for now, and LEAGUE.tuning.otTie turns the ten-minute tie on once a league can say it keeps ties
+   without saying it is soccer. The probe measures the share it would be. */
+const FB_OT_TIE=!!(LEAGUE.tuning&&LEAGUE.tuning.otTie);
+/* A safety is the exception the NFL rule names, and the only way a pro overtime ends before the other side has had
+   the ball. It is tied to the thing that causes one: a possession pinned inside its own ten that scores nothing.
+   The first cut keyed it on where the drive STALLED (<=6), and the probe showed why that was wrong: rollDrive's
+   stall is at least startYd-6, so a possession from the 26 can never stall on its own 6 and the exception fired 0
+   times in 4,000 games. Keyed on the START it is reachable, and the measured share is in the report. */
+const FB_OT_SAF_AT=10, FB_OT_SAF_P=0.10;
+/* a two-point try: a little under half, with the rating gap counting as it does on fourth down */
+function fbTwoOdds(offElo,defElo){ return Math.max(0.18,Math.min(0.74,0.455+(offElo-defElo)*GAP_SCALE/3400)) }
+/* Who has the ball in series n (1 up). Pro alternates from the side that took the kickoff. College alternates the
+   round's FIRST series as well, which is the NCAA rule: the side that went second goes first the next round. */
+function fbOTHome(n){
+  if(FB_OT_STYLE==="pro")return n%2===1;
+  const r=Math.ceil(n/2), firstHome=(r%2===1);
+  return (n%2===1)?firstHome:!firstHome;
+}
+/* Is the overtime finished after n series have been played? Called BEFORE playing series n+1, so it is the same
+   question in the simmed game and in the one being coached a drive at a time. */
+function fbOTOver(n,h,a,post){
+  if(n<=0)return h!==a;
+  if(FB_OT_STYLE==="pro"){
+    if(n<2)return false;                                  // the other side is guaranteed its possession
+    if(h!==a)return true;                                 // level after both: sudden death, the next score wins
+    return FB_OT_TIE&&!post&&n>=FB_OT_POS;                // ten minutes, and never a tied playoff game
+  }
+  if(n%2)return false;                                    // a round is not over until both sides have had a series
+  return h!==a;
+}
+/* One overtime series, played with the dice it is handed. Returns the drive record; the caller puts the points on
+   the board, because only the caller knows the running score. A safety's two points go to the side WITHOUT the
+   ball, which is why they ride on `saf` and not on `pts`. */
+function fbOTPlay(n,rng,eloH,eloA,mods,total,prev,at,post){
+  const pro=FB_OT_STYLE==="pro", home=fbOTHome(n), rnd=Math.ceil(n/2);
+  const offE=home?eloH:eloA, defE=home?eloA:eloH, sm=home?mods.home:mods.away;
+  const d={home:home,q:5,start:75,pts:0,kind:"PUNT",n:total+n,aggr:"aggressive",note:"overtime",ot:true,
+           converted:null,togo:null,otn:n};
+  if(!pro&&rnd>=3){                                       // the third overtime on: two-point tries and nothing else
+    const good=rng.r()<fbTwoOdds(offE,defE);
+    return Object.assign(d,{kind:"TWO",pts:good?2:0,start:97,two:good,stall:97}) }
+  const start=pro?(n===1?nextStart(rng,"TD"):nextStart(rng,prev,at)):75;
+  d.start=start; if(pro&&n===1)d.ko=true;                 // the kickoff that starts a pro overtime
+  const r=rollDrive(rng,offE,defE,start,"urgent",null,sm);
+  if(pro&&r.pts===0&&start<=FB_OT_SAF_AT&&rng.r()<FB_OT_SAF_P)
+    return Object.assign(d,{kind:"SAF",pts:0,saf:2,stall:r.stall,togo:r.togo||null});
+  if(!pro&&rnd>=2&&r.kind==="TD"){                        // the mandatory try, from the second overtime
+    const good=rng.r()<fbTwoOdds(offE,defE);
+    return Object.assign(d,{kind:"TD",pts:6+(good?2:0),stall:100,two:good,mand:true}) }
+  return Object.assign(d,{pts:r.pts,kind:r.kind,stall:r.stall,togo:r.togo||null});
+}
+
 /* Play a whole game out, drive by drive. If a decision hook is supplied it may
    pause; otherwise the game runs start to finish. */
 function playGame(rng, eloH, eloA, planH, planA, opts){
@@ -394,11 +472,34 @@ function playGame(rng, eloH, eloA, planH, planA, opts){
       res = rollDrive(rng, home?eloH:eloA, home?eloA:eloH, start, aggr, null, home?M.home:M.away);
     }
     if(home)st.h+=res.pts; else st.a+=res.pts;
-    st.drives.push({home:home,q:q,start:start,pts:res.pts,kind:res.kind,
-                    h:st.h,a:st.a,n:i+1,aggr:aggr});
+    /* round 154 (engine 54): a simmed game keeps where the kick was taken from, as a coached game always has
+       (the live push below). Without it every field goal in a simmed league was shown at a length the DISPLAY
+       invented: 19 to 52 yards in the drive chart and the box score, and 42 yards in every single highlight clip,
+       because mkKick falls back to the 75 when there is no stall. Kicks only: nothing else changes shape. */
+    const dst=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=54&&(res.kind==="FG"||res.kind==="MISS"))?{stall:res.stall}:null;
+    st.drives.push(Object.assign({home:home,q:q,start:start,pts:res.pts,kind:res.kind,
+                    h:st.h,a:st.a,n:i+1,aggr:aggr},dst||{}));
     st.prev=res.kind; st.at=res.stall;
   }
   // overtime rather than an arbitrary tiebreak
+  if(st.h===st.a&&fbOTv54()){
+    /* round 154: each sport's own overtime, played series by series (fbOTPlay). The end test is asked BEFORE the
+       next series, which is what guarantees the other side its possession: the old loop asked it after, so an
+       opening score ended the game. */
+    const post=!!(opts.ctx&&opts.ctx.post);
+    let n=0, prev=st.prev, at=st.at;
+    while(n<24&&!fbOTOver(n,st.h,st.a,post)){
+      n++;
+      fbSpecSet(opts.ctx,fbOTHome(n));
+      const d=fbOTPlay(n,rng,eloH,eloA,M,st.total,prev,at,post);
+      if(d.saf){ if(d.home)st.a+=d.saf; else st.h+=d.saf }
+      else if(d.home)st.h+=d.pts; else st.a+=d.pts;
+      d.h=st.h; d.a=st.a; st.drives.push(d);
+      prev=d.kind; at=d.stall;
+      if(d.saf)break;                       // a safety ends it where it happens
+    }
+    if(st.h===st.a)st.draw=true;            // the pro ten minutes ran out level (see FB_OT_TIE)
+  } else {
   let ot=0;
   while(st.h===st.a&&ot<24){
     ot++;
@@ -407,6 +508,7 @@ function playGame(rng, eloH, eloA, planH, planA, opts){
     if(home)st.h+=r.pts; else st.a+=r.pts;
     st.drives.push({home:home,q:5,start:75,pts:r.pts,kind:r.kind,
                     h:st.h,a:st.a,n:st.total+ot,aggr:"aggressive",note:"overtime",ot:true});
+  }
   }
   return st;
 }
@@ -461,7 +563,11 @@ function sportSeasonNorms(sea){ const o={}; Object.keys(FB_ANS_TERM).forEach(a=>
   const m=v.reduce((x,y)=>x+y,0)/v.length; o[a]={m:m, s:Math.sqrt(v.reduce((x,y)=>x+(y-m)**2,0)/v.length)} }); return o }
 const sportStyleAttrs={blitz:"Pass rush",shell:"Coverage",box:"Strength and Tackling"};
 function sportStyleScores(R){ const T=fbShapeOf(R,null).d; return {blitz:T.rsh, shell:T.cov, box:T.str+T.tkl} }
-function gameCtx(h,a,year,step){ return {fav:{home:clubScheme(h,year),away:clubScheme(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
+/* round 154: `sea` is the season, passed by both call sites (core 80_season.js:265 and 99_app.js:160). The pro
+   overtime needs to know a playoff game from a regular-season one, because only one of them may end level.
+   Gated so that an engine-53 game's stored options are byte for byte what they were. */
+function gameCtx(h,a,year,step,sea){ return {fav:{home:clubScheme(h,year),away:clubScheme(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
+  post:(typeof ENGINE_V!=="undefined"&&ENGINE_V>=54&&sea&&sea.phase&&sea.phase!=="week")?true:undefined,
   sh:fbV14()?{home:fbShapeT(h),away:fbShapeT(a)}:undefined, fbn:ENGINE_V>=15&&typeof SEA!=="undefined"&&SEA&&SEA._styles?SEA._styles.norm:undefined,
   kp:typeof fbKickCtx==="function"?fbKickCtx(h,a):undefined} }
 function fbReport(fav,seed){
@@ -592,6 +698,21 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
   st.next=function(){
     const regOver = st.i>=st.total||(st.endAfter!==undefined&&st.i>st.endAfter);
     if(regOver){
+      if(fbOTv54()){
+        /* round 154: the same overtime the simmed game plays, one series per call of st.next, so a game being
+           coached and a game being simmed end the same way. */
+        const post=!!(ctx&&ctx.post), n0=st.otGuard||0;
+        if(st.otEnd||n0>=24||fbOTOver(n0,st.h,st.a,post))
+          return {done:true,h:st.h,a:st.a,drives:st.drives};
+        const n=st.otGuard=n0+1;
+        fbSpecSet(ctx,fbOTHome(n));
+        const d=fbOTPlay(n,rng,eloH,eloA,{home:smOf(true),away:smOf(false)},st.total,st.prev,st.at,post);
+        if(d.saf){ if(d.home)st.a+=d.saf; else st.h+=d.saf; st.otEnd=true }
+        else if(d.home)st.h+=d.pts; else st.a+=d.pts;
+        d.h=st.h; d.a=st.a; st.drives.push(d);
+        st.prev=d.kind; st.at=d.stall;
+        return {drive:d,h:st.h,a:st.a};
+      }
       if(st.h!==st.a||st.otGuard>24)
         return {done:true,h:st.h,a:st.a,drives:st.drives};
       // overtime, both teams from the opponent's 25

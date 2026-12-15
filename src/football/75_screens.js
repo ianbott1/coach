@@ -64,7 +64,9 @@ function driveScript(g,drives,rosters){
   const RH=rosters?rosters[0]:SEA.roster[g.home], RA=rosters?rosters[1]:SEA.roster[g.away];
   const OUTTXT={PUNT:["three and out","forced to punt","stalls out, punt","goes backwards, punt"],
                 DOWNS:["turned over on downs"],MISS:["the field goal is no good"],   // a field goal: "the kick" read as a missed extra point (Grokbot)
-                INT:["threw an interception"],FUM:["fumble, recovered by the defense"]};
+                INT:["threw an interception"],FUM:["fumble, recovered by the defense"],
+                /* round 154: the overtime's own outcomes. A TWO that scored and a SAF are handled above, by name. */
+                TWO:["the two-point try is no good"],SAF:["tackled in the end zone \u2014 safety"]};
   const tot=typeof DRIVES_PER_TEAM!=="undefined"?DRIVES_PER_TEAM*2:24;
   // round 100: a game being played has no d.by yet (the season credits it at the end), so the line named an injured
   // starter while the box score named his backup (Grokbot: a receiver out for 14 weeks caught a 64-yard touchdown).
@@ -104,12 +106,16 @@ function driveScript(g,drives,rosters){
       else if(rng.r()<0.8){ const ri=v26&&d.by&&d.by[BK(1)]&&(((d.n||0)*0.7548776662+(di%7)*0.5698402910)%1)<0.3?BK(1):1;   // engine 26: the second back gets some (no draw)
         who={k:"run",i:ri,y:y}; text=`${nm(ri)} ${y}-yd TD run`; miss=fbMissedTackle(d,def) }
       else { const yq=Math.round(rng.range(1,12)), yy=v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yq,100-d.start)):yq; who=v26?{k:"run",i:0,y:yy}:{k:"run",i:0}; text=`${nm(0)} ${yy}-yd TD run`; miss=fbMissedTackle(d,def) }
-    } else if(d.kind==="FG"){ const r=Math.round(rng.range(19,52)); text=`${kickerName(d.home?g.home:g.away)} ${d.stall?fgDistance(d.stall):r}-yd field goal`; }   // the kick's own length (it was made up: 72 on one screen, 63 on another)
+    } else if(d.kind==="FG"){ const r=Math.round(rng.range(19,ENGINE_V>=54?59:52));   /* round 154: no 52-yard wall on a save with no stall to read */ text=`${kickerName(d.home?g.home:g.away)} ${d.stall?fgDistance(d.stall):r}-yd field goal`; }   // the kick's own length (it was made up: 72 on one screen, 63 on another)
     else if(d.kind==="INT"){ let di=typeof ENGINE_V!=="undefined"&&ENGINE_V<4?8:FB_PICKER[(d.n||0)%FB_PICKER.length];
       if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=14){ const I=v26?[8,9,18,19,7]:[8,9,18,19], W=(v26?[2.2,2.0,1.4,0.9,1.1]:[2,3,2,1]).map((w,j)=>w*fbLean(pOf(def,d,I[j],true),fbK("cov",["bsk","cov","zcv"]))*(v26&&I[j]>=POS.length&&d.by&&!d.by["d"+I[j]]?0:1)), T=W.reduce((a,b)=>a+b,0); let x=(((d.n||0)*0.6180339887)%1)*T, j=0; while(j<I.length-1&&x>=W[j]){ x-=W[j]; j++ } di=I[j] }   // round 91: Coverage, by the drive's number (no draw)
       who={k:"int",i:di}; text=`intercepted by ${dn(di)}`; }   // engine 26: the linebacker too (a pick in five or so is a linebacker's)   // round 74: a corner or a safety (it was always the corner)
     else if(d.kind==="FUM"){ text=`fumble, recovered by ${dn(7)}`; }
-    else if(d.kind==="MISS"){ const r=Math.round(rng.range(38,56)); text=`${kickerName(d.home?g.home:g.away)}'s ${d.stall?fgDistance(d.stall):r}-yd attempt is no good`; }
+    else if(d.kind==="MISS"){ const r=Math.round(rng.range(38,ENGINE_V>=54?66:56));   /* round 154 */ text=`${kickerName(d.home?g.home:g.away)}'s ${d.stall?fgDistance(d.stall):r}-yd attempt is no good`; }
+    /* round 154: the overtime's own plays. The two-point try is college's from the third overtime; the safety is
+       the exception that ends a pro overtime before the other side has had the ball. */
+    else if(d.kind==="TWO"&&d.pts>0){ text="two-point conversion is good"; }
+    else if(d.kind==="SAF"){ text=`${dn(0)} brings him down in the end zone \u2014 safety`; }   // no new draw here: the rows after it must not move
     else { text=rng.pick(OUTTXT[d.kind]||["punt"]); }
     const sec=Math.max(5,Math.round(890-((d.n-1)%6+1)*140-rng.range(0,50)));   // (still drawn: the next row's draws stay as they were)
     const ck=ENGINE_V>=7?(fbClock(d.q,di,tot)||"OT"):Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
@@ -133,7 +139,7 @@ function watchView(){
   const q=cur?cur.q:1;
   const venue=g.neutral?(g.site||"neutral site"):g.home;
   const OUT={TD:"TD",FG:"FG",SAF:"SAFETY",PUNT:"PUNT",DOWNS:"DOWNS",MISS:"NO GOOD",
-             INT:"INT",FUM:"FUMBLE",HALF:"HALF",END:"END"};
+             INT:"INT",FUM:"FUMBLE",HALF:"HALF",END:"END",TWO:"TWO-POINT"};   // round 154: college's third overtime on
   return `<div class="watchwrap">
     <div class="wtop ${done?(mine>theirs?'win':'loss'):''}">
       <div class="wlabel">${done?`FINAL &middot; ${watchRes(g,mine,theirs)}`
@@ -197,7 +203,7 @@ function liveScoreboard(){
 /* round 120 (Ian: "in actual football it says who got the touchdown, the interception, the field goal"): a scoring drive
    or a turnover names the man, from the same script the box score and the watched game use (driveScript over the drives
    so far: its draws run in order, so a drive's line never changes as later drives come in) */
-function fbChartLine(g,d){ if(!/^(TD|FG|MISS|INT|FUM)$/.test(d.kind))return driveWord(d);
+function fbChartLine(g,d){ if(!/^(TD|FG|MISS|INT|FUM)$/.test(d.kind))return driveWord(d);   /* round 154: TWO and SAF fall to driveWord, which names them */
   try{ const D=live&&live.drives&&live.drives.indexOf(d)>=0?live.drives:null; if(!D)return driveWord(d); const k=D.indexOf(d);
     const c=fbChartLine.c&&fbChartLine.c.g===g&&fbChartLine.c.n>=k+1?fbChartLine.c:(fbChartLine.c={g:g,n:D.length,R:driveScript(g,D)}); const t=c.R[k]&&c.R[k].text;
     return t?t:driveWord(d) }catch(e){ return driveWord(d) } }
@@ -243,6 +249,8 @@ function driveWord(d){
   // "Denver overtime": Grokbot); an overtime drive is told by how it ended
   if(d.note&&d.note!=="overtime")return d.note;
   if(d.kind==="TD")return "touchdown";
+  if(d.kind==="TWO")return d.pts>0?"two-point conversion":"missed the two-point try";   // round 154: college, from the third overtime
+  if(d.kind==="SAF")return "tackled in the end zone, safety";                            // round 154: a pro overtime's one exception
   if(d.kind==="FG")return "field goal";
   if(d.kind==="INT")return "threw an interception";   // after the team's name ("TCU intercepted" read as TCU's catch: Grokbot)
   if(d.kind==="FUM")return "fumbled, recovered by the defense";

@@ -84,7 +84,7 @@ extendSeason({
     });
     if(round==="sb"){
       const c=this.rounds.conf.map(g=>g.winner);
-      out.push([c[0],c[1],true,"Super Bowl "+SB_NUM(this.year+1)]);
+      out.push([c[0],c[1],true,"Super Bowl "+SB_NUM(this.year)]);   /* round 154 (Instinct): the 2026 SEASON ends in Super Bowl LXI, and SB_NUM already counts from the season (y-1965); passing year+1 made it LXII */
     }
     return out;
   },

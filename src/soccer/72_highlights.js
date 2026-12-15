@@ -471,7 +471,7 @@ const HL_SPORT=(function(){
       if(mv.end==="card")return mv.m.text||`Booked: ${by}`;
       if(mv.end==="foul")return `Foul by ${by} on ${a}. Free kick`;
       if(mv.end==="corner")return `${a} forces a corner off ${by}`;
-      if(mv.end==="off")return `${a} is offside`;
+      if(mv.end==="off")return `Flag up. ${a} is offside`;   /* round 154 (Instinct: "no offside commentary" over two full matches). Measured: 3.64 offsides a match ARE produced, tallied and printed in the team stats panel, and this line was always here, so nothing was missing. What was missing is prominence: one sentence among hundreds of feed lines, with nothing marking it as a stoppage. The flag is what a watcher actually sees. */
       if(mv.end==="out")return `Out of play off ${a}. Throw-in`;
       if(mv.end==="high")return `Won back high up the pitch by ${by}`;
       return `${by} wins it off ${a}` }

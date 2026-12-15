@@ -196,7 +196,10 @@ const LEAGUE={
 
   tuning:{wpK:{safe:380,balanced:440,aggressive:580}, fb14g:0.94, fb14gap:1.12, wpK14:{safe:355,balanced:411,aggressive:542}, wpK25:{safe:401,balanced:464,aggressive:612},   /* engine 25 (review round): refit on 16 seasons (13,500 games, test/realism.js + likelihood): shown 88% won 83%, 82% won 79%; the plans in proportion */   /* engine 14's own curve (scratch r91 fitk.js: 457 -> 427 on the same fit, the plans in proportion) */   /* round 91 (engine 14): scoring, favourites and margin held where they were once computer clubs pick plans (underdogs take risks) */   /* the engine's own win chance per rating gap, by your gameplan (measured Nov 2026: p=1/(1+10^(-gap/k))) */
     
-    hfa:62            // baseline home-field edge, Elo
+    hfa:62,           // baseline home-field edge, Elo
+    /* round 154 (engine 54): the NCAA overtime. Both sides get their series in a round, a touchdown from the
+       second overtime carries a mandatory two-point try, and from the third the rounds are two-point tries alone. */
+    otStyle:"college"
   },
 
   /* Not every stadium is the same place. A handful are genuinely miserable to

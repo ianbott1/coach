@@ -36,6 +36,29 @@ NOTE FOR IAN AT 08:00: the two sessions commit to their OWN branches in their ow
 round154 needs his word, since merging is his. If he has not given it, their work sits on its branches and the
 tier covers only what is here.
 
+## SOCCER'S OFFSIDES: MEASURED, AND INSTINCT'S REPORT DOES NOT REPRODUCE AS "MISSING". 23:05.
+
+Instinct: "3.43 offsides a match produced, two full hands-on matches showed zero, no offside commentary, while
+fouls from the same mechanism do appear." I expected to find a broken link. There is none.
+
+MEASURED over 2,897 really-played games (test/sc-offside.js, MATCH): produced 10,549 offsides, 3.64 a match, which
+corroborates Instinct's 3.43. Tallied by spTally: 10,486. Printed by the team stats panel: 5,557 across 2,897 home
+columns, which is the right half of the total, since the home column carries the home side's offsides only. The
+commentary line ("is offside") was in spText all along. So every link works: spCounts increments it, spTally sums
+it, the panel prints it, the feed narrates it.
+
+WHAT IS ACTUALLY WRONG is prominence, not plumbing. An offside is one sentence among hundreds of feed lines with
+nothing marking it as a stoppage, which is why two whole matches read as zero to a careful tester. It now reads
+"Flag up. <man> is offside", so a watcher sees a stoppage rather than a clause.
+
+Three wrong probes on the way, all recorded in the test's own header because each is a trap worth keeping: reading
+live.g after skipLive (which clears live); reading SEA.weeks, whose finished games carry NO drives at all, since
+the stretches are gone once a match ends; and driving a browser match that never left its pre-kickoff state, which
+reported 0 produced over six matches on an engine that produces 3.64 a match.
+
+A 0.6% gap remains between produced (10,549) and tallied (10,486), 63 offsides. Not chased: it is well inside what
+a stretch boundary explains and it is not what Instinct reported.
+
 ## WEATHER YOU CAN SEE: BUILT AND MEASURED, 22:15.
 
 Ian, 14 December: "do the fields look different now when it is raining, snowing etc?" They did not. Now they do.

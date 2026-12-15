@@ -41,6 +41,14 @@ const HL_SPORT=(function(){
     if((mode==="full"||mode==="all")&&(d.kind==="TD"||d.kind==="FG")&&ENGINE_V>=34){ const i=(L.drives||[]).indexOf(d), nx=i>=0?L.drives[i+1]:null;
       if(nx&&nx.start!=null&&!(nx.q===5&&d.q<5)){ const r=mulberry32(((d.n||1)*7919+nx.start*131+(d.home?61:67))>>>0), end=100-nx.start, tb=Math.abs(nx.start-25)<=1, land=tb?104:Math.min(100,96+Math.floor(r()*5));
         out.push(Object.assign(base(L,d),{kind:"punt",ko:true,los:35,land:land,end:end,ret:tb?0:Math.max(0,land-end),tb:tb,fair:false,lane:0.35+r()*0.3,who:"",base:3600+Math.max(0,land-end)*35,reveal:0.95})) } }
+    /* round 154 (engine 54): a pro overtime BEGINS with a kickoff, which is the rule's own first line, so the kick
+       is the first thing the overtime shows. fbOTPlay marks that possession `ko`. The clip belongs to the side
+       KICKING, which is the side without the ball, hence the flipped copy. */
+    if((mode==="full"||mode==="all")&&d.ko&&(d.ot||d.q>=5)&&ENGINE_V>=54&&d.start!=null){
+      const r=mulberry32(((d.n||1)*7919+d.start*131+(d.home?71:73))>>>0), end=100-d.start, tb=Math.abs(d.start-25)<=1,
+            land=tb?104:Math.min(100,96+Math.floor(r()*5));
+      out.unshift(Object.assign(base(L,Object.assign({},d,{home:!d.home})),{kind:"punt",ko:true,los:35,land:land,end:end,
+        ret:tb?0:Math.max(0,land-end),tb:tb,fair:false,lane:0.35+r()*0.3,who:"",base:3600+Math.max(0,land-end)*35,reveal:0.95})) }
     out.forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+(di+1); c.scores=d.kind==="TD"||d.kind==="FG"; if(c.kind==="drive"&&d.q<5){ c.ck={q:d.q,x0:di+(afterCall?0.7:0),n:di+1} } }); return out }
   function clips0(L,d,mode){
     const k=d.kind; if(d.q===5&&!d.pts&&k==="TD")return [];

@@ -37,7 +37,7 @@ const PUNT_LINES=["three and out","forced to punt","stalls out, punt",
 function scoreText(rng,off,def,pts){
   const nm=i=>off&&off[i]?off[i].n:"the offense";
   const dn=i=>def&&def[i]?def[i].n:"the defense";
-  if(pts===3)return `${Math.round(rng.range(19,52))}-yd field goal`;
+  if(pts===3)return `${Math.round(rng.range(19,(typeof ENGINE_V!=="undefined"&&ENGINE_V>=54)?59:52))}-yd field goal`;   /* round 154: the kicking wall */
   if(pts===2)return rng.r()<0.5?`tackled in the end zone \u2014 safety`
     :`snap sails out of the end zone \u2014 safety`;
   if(pts===6&&rng.r()<0.5)return `${dn(8)} ${Math.round(rng.range(18,88))}-yd pick six`;
@@ -105,7 +105,7 @@ function gameScript(g,rosterHome,rosterAway,seed){
       else if(roll<0.64){outcome="DOWNS"; end=Math.min(95,start+Math.round(rng.range(8,48)));
         text="turned over on downs";}
       else if(roll<0.75){outcome="MISS"; end=Math.min(88,start+Math.round(rng.range(20,55)));
-        text=`${Math.round(rng.range(38,56))}-yd attempt is no good`;}
+        text=`${Math.round(rng.range(38,(typeof ENGINE_V!=="undefined"&&ENGINE_V>=54)?66:56))}-yd attempt is no good`;}   /* round 154 */
       else if(roll<0.87){outcome="INT"; end=Math.min(96,start+Math.round(rng.range(0,45)));
         text=`intercepted by ${def&&def[8]?def[8].n:"the defense"}`;}
       else if(roll<0.95){outcome="FUM"; end=Math.min(96,start+Math.round(rng.range(0,42)));
