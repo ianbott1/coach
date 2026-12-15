@@ -35,7 +35,9 @@ const out=JSON.parse(ev(`JSON.stringify((()=>{
   const o={games:0, ot:0, one:0, oneFG:0, oneTD:0, oneOther:0, openFG:0, tie:0, cap:0, pos:{}, kinds:{}, firstKinds:{}, pts:{}, eng:(typeof ENGINE_V!=='undefined'?ENGINE_V:null), lg:LEAGUE.id, examples:[]};
   for(let i=0;i<N;i++){
     const rng=new RNG((i*2654435761)>>>0);
-    const ctx=(typeof gameCtx==='function')?gameCtx(H,A,2026,(i%12),null):undefined;
+    /* POST=1 plays every game as a PLAYOFF game: post true, which must forbid a level finish outright.
+       With sea null, post is undefined, so every other run of this probe is a REGULAR-season game. */
+    const ctx=(typeof gameCtx==='function')?gameCtx(H,A,2026,(i%12),${process.env.POST?'{phase:"playoffs"}':'null'}):undefined;
     let gs; try{ gs=playGame(rng,ELO,ELO,'balanced','balanced',{ctx:ctx}) }catch(e){ o.err=(o.err||'')+String(e.message)+'|'; break }
     o.games++;
     const ots=gs.drives.filter(d=>d.ot||d.q>=5);
