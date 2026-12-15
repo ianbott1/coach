@@ -834,6 +834,14 @@ git checkout main && git merge --ff-only round149 && git push origin main
 
 **Running:** THE FAST TIER on round 153 (engine 53, weather), WORKERS=4 BROWSERS=4, started 18:18. Log: /private/tmp/claude-501/s/085514742691/scratchpad/tier153.log, done marker tier153.done. Nothing else runs beside it. Known failures to expect: call-pixel, game-page, hl-hurt and the five older ones, all of which fail on the published build too.
 
+**ROUND 152 IS FULLY MERGED AND LIVE.** main was already at the release commit 9cd13966 before today's last
+heartbeat, so Ian had merged it earlier; the games the testers load have been round 152 since then. The one commit
+left on the branch was 66be5ef1, ten lines of ARCHITECTURE.md correcting the record about the tier, with no page and
+no version.json in it. Ian asked for it to be pushed and then said to push it, so it went up as a fast-forward
+(9cd13966..66be5ef1) with `git push origin round152:main`, deliberately WITHOUT a checkout: round 153's tier is
+running on this working tree and switching branches under it would have thrown away the run. Nothing on the site
+changed, since the commit carries no built page.
+
 ## ROUND 153 IS BUILT AND FROZEN. Engine 53, weather, in the four outdoor games.
 
 Done: the pure generator (core/16_weather.js), climate per league with roofed grounds listed apart, effects in
