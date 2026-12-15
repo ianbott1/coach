@@ -38,38 +38,42 @@ artificial state, which is a test passing for the wrong reason. Both are removed
 To settle it properly: find a club and seed that IS sacked on a `doAdvance` walk, then read the pane. A real walk
 plays every game live, so this is minutes per season, not seconds.
 
-## Round 162: what Ian approved ALREADY EXISTS. The build needs restating before any code.
+## Round 162: the fitted term does NOT close the gap. Measured, 72 cells, held-out validation.
 
-**Correction, the third today.** I said the shown chance ignores tonight's starter and Ian approved a build on
-that. It does not ignore him. `sportTonightEdge` (`src/baseball/50_game.js:801`) has carried today's starter since
-**round 109, engine 23**, scaled by `BS23_SPQ=853`, and its own comment records the fit: "a starter's q is worth
-853 Elo a unit, so ten rating points over his rotation's mean about 43 Elo, 4 points of chance". `gameEdge`
-(`99_app.js:2385`) calls it for both clubs. That is why gameEdge moved per night, which I had already measured and
-should have read as the answer rather than as a warning about double counting.
+Ian chose "fit one term" on 15 December. I built it and it does not work, and the reason is instructive.
 
-What IS missing, decomposed at turn 4 against Seattle, N=1500 a cell (error ~1.3):
+Method: six clubs, four rotation turns each, N=1000 games a cell, 72 cells. For each cell the engine's own
+full-context win rate was converted back through the real pipeline to the Elo edge that would produce it. The
+pipeline inversion was validated first and reproduces the shown number to five decimals
+(`shown = 1/(1+10^(-(0.72*gameEdge)/680))`, no softWp in baseball), so the target is exact. Fitted on four clubs,
+validated on two the fit never saw.
 
-    opponent      gap  shown | engine: full  bare  +starter  +lineup  +pen/catcher
-    Colorado      206   54.0          40.7  54.1      45.6     53.3          58.1
-    LA Dodgers    -41   45.0          39.3  49.7      45.4     49.1          48.7
+    term                     fit     held-out    coefficients
+    baseline (nothing)      67.1       74.4      mean Elo the shown edge is missing
+    constant only            3%         5%
+    starter only            18%        22%       +1063*dSp
+    starter + setup man     27%        21%       +1156*dSp -514*dSetup
+    all five pieces         28%        12%       +1213*dSp +84*dLong -971*dSetup -11*dLu +0*dCat
 
-- The starter is worth about 43 Elo, roughly 4 points, and the shown chance has it.
-- Tonight's FULL context is worth up to 13.3 points, so most of the gap is the rest of it: the lineup card, the
-  bullpen and the catcher, none of which the shown chance carries.
-- **The parts are NOT additive.** Starter alone 45.6, lineup alone 53.3, bullpen and catcher alone 58.1, yet all
-  together 40.7, below every one of them. So a term per component, fitted separately, will not compose.
+**Only the starter generalizes.** It is the one variant whose held-out score beats its fit score. Everything
+richer overfits: at five predictors on 48 rows the held-out share collapses to 12%, and the signs stop making
+sense (a better setup man coming out NEGATIVE at -971). This is the non-additivity already measured at turn 4
+showing up again, and it is not a defect of the data: the parts genuinely do not compose linearly.
 
-Checked and cleared, because it would have invalidated the baseline: baseball's `gameCtx(h,a,year,step)` takes four
-parameters and falls back to the global `SEA`, so the fifth argument the real game passes (`80_season.js:265`,
-`99_app.js:160`) is ignored for baseball and the context I measured IS the one the real game plays.
+**And the one signal that holds must NOT be used.** A starter-only fit wants about 1916 Elo a unit against the
+853 in the build. That coefficient is not comparable: round 109 obtained 853 by EXPERIMENT (its own comment: 20,000
+games a cell, equal clubs, varying the starter), while mine is a regression on observational data where every
+unexplained thing correlated with the starter is attributed to him. The careful number is 853 and mine is inflated.
+Changing it on this evidence would be replacing a measured constant with a confounded one.
 
-**The decision this needs, and it is Ian's, not mine:** a linear term cannot close a non-additive 13 points, so the
-honest options are (a) fit a single combined "tonight" term against full-context win rates over many clubs and
-turns, accepting it will be approximate, or (b) have the shown chance come from a short simulation with tonight's
-real context, which is exact but costs time in a render path. (a) is a day's calibration; (b) is an architectural
-change to the one number the design lets show the engine's figure.
+So the fitted-term approach closes at most a fifth of the gap, using a coefficient I do not believe. Nothing was
+committed to `src/`, which is still identical to `round160`.
 
-Nothing is built. `round162` carries only measurements and notes, and `src/` on it is identical to `round160`.
+**What the evidence says to do instead, and it is still "fit one term":** run round 109's design for the pieces
+that have no coefficient. Hold the clubs equal, vary ONE piece of tonight's context at a time (lineup card, long
+man, setup man, catcher), 20,000 games a cell, and read each piece's Elo worth directly. That is a causal
+measurement rather than a regression, it is how the starter's 853 was obtained, and it is the only way these
+coefficients will mean anything. It is a few hours of compute, mostly unattended.
 
 ## Measured today, each figure from a run
 
