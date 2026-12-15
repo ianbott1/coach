@@ -287,6 +287,29 @@ not a fault. The right form is `node test/boxscores.js football-coach`, which co
 Left for a round of its own: pulling the receiving leader back into band is a calibration change to pro football's
 passing game, with the usual knock-on to the other twelve checks.
 
+## 37. FIXED in round 159: the live header interpolated while the card quoted the real clock
+(The original of this item was written on `round157`, which was cut before the release and is still unmerged, so
+it never reached this file. Recorded here whole.)
+Round 156 gave pro football a recorded clock and the rewatch showed it. The LIVE header did not: `75_screens.js`
+built its time with `fbClock` when a card was up and `fbClockF` otherwise, both interpolations, so the screen and
+the card could disagree about the time in the same frame. Measured over 400 games: 418 cards quote a time and the
+header agreed with **0** of them.
+Now 418 of 418. The card's number is `ctx.sec` (fbClockAt), so it travels on the decision itself, where it exists
+exactly when a card is up.
+Three things this turned up that reading the code had not:
+- `onside`, `defend` and `rest` never go through `decisionPoint`; they are returned straight off the live path as
+  `{ask:...}`, which is 278 of the 418. An edit at the decisionPoint call sites alone misses two thirds of them.
+- The `rest` card quoted `fbClock(q,i,st.total)`, an interpolation of its own. That is the "11:28 left" I flagged
+  as impossible earlier: it is coherent as time left in the THIRD quarter and simply was not the game's clock.
+- Where there is no recorded clock, the card and header now share the card's own string, so they agree without
+  either claiming a precision neither has.
+My FIRST attempt (round 157) read the latest drive's recorded `left` and was reverted: measured, it fired in 35 of
+1092 frames, every one at 0:00, because the ask response carries no drives.
+`test/fb-headclock.js` is in the fast tier and FAILS on the build before this, 341 of 341 disagreeing. The goldens
+cannot see any of this, which is why it went unnoticed: all seven stay unmoved either way.
+Gated on `fbClockV()`, so engine 54 is untouched BY CONSTRUCTION and not merely by a walk that never draws this
+screen. Both footballs byte-identical at 54.
+
 ## 38. RESOLVED, and it was the TEST, not draft night (15 December, round 158)
 The 11 failures below are gone and the cause was never in the game. `confirm-taps` opened draft night and then
 waited for a Draft button. The draft board, and with it every `[data-dnpick]` and `[data-dnwork]`, is drawn only
