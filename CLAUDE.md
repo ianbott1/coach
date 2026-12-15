@@ -373,14 +373,20 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   after it invalidated two experiments in a row and nearly produced a false headline). Measured: read `pbk` 63,
   set it to 99, called `attrOf` again, got 63, and the two objects are not the same object. The first experiment
   set `p.r=99` on football's four linemen and the season came back bit-identical; the second set 76 of their
-  ATTRIBUTES to 99 and the club's shape did not move by a thousandth (`blk` 0.191 both times). I read the first as
-  "the offensive line carries no weight in the simulation" and was about to build weight for it. It already has
-  weight: `POS` gives OT `w:0.12`, `ATTRS.w.OL` carries 19 attributes from pass blocking to anchor, and
-  `fbShapeOf` feeds `O.blk` into `fbDriveMod`'s `gain` term as a gap against the man's own rating
-  (`P.w*W[k]*(A[k]-p.r)`). To change a man's attributes, change what SEEDS them, not the object you were handed.
-  And the control that should have caught this did not: boosting the quarterbacks DID move the season, which I
-  read as "the probe works", when all it showed was that `.r` perturbs a season. A control has to exercise the
-  same lever as the experiment.
+  ATTRIBUTES to 99 and the club's shape did not move by a thousandth (`blk` 0.191 both times).
+  **And `.r` is no lever either, for a deeper reason worth keeping.** `fbShapeOf` sums `P.w*W[k]*(A[k]-p.r)`: the
+  shape is a GAP between an attribute and the man's own rating, and `attrOf` DERIVES the attributes from that
+  rating, so the gap is invariant to it. Measured: `R[4].r` 62 to 99 left the club's shape byte-identical, `blk`
+  0.191 both ways. So raising a man's rating moves his attributes with it and the shape not at all.
+  I read my first run as "the offensive line carries no weight in the simulation" and was about to build weight
+  for it. **That conclusion was unfounded, and so is its opposite: whether the line's men change what a simmed
+  game produces is UNMEASURED.** What is only a code reading, not a measurement: `POS` gives OT `w:0.12`,
+  `ATTRS.w.OL` carries 19 attributes, and `fbShapeOf` feeds `O.blk` into `fbDriveMod`'s `gain` term. To test it
+  properly, change what SEEDS the attributes, or compare clubs whose linemen genuinely differ. Do not quote this
+  paragraph as evidence either way.
+  The control that should have caught all this did not: boosting the quarterbacks DID move the season, which I
+  read as "the probe works", when all it showed was that `.r` perturbs a season somehow. A control has to
+  exercise the same lever as the experiment.
 - Round 151's note that "no football game here records a stat for a lineman" is OUT OF DATE. Measured on the
   published build: `STAT_KEYS.OT` is `["pan","ska"]` and the starter records them (slot 4 after a pro season: 16
   games, 76 pancakes, 12 sacks allowed). The backups at 14, 24 and 34 record nothing, which is the usual
