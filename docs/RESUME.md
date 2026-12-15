@@ -1,3 +1,41 @@
+# OVERNIGHT PLAN, 14 December 20:35 to 15 December 08:00. Clock, scope and defaults.
+
+HEADLINE: **ROUND 154, ENGINE 54, THE MATCH RECORD IS ONE LEDGER.** Both testers put this at the top of their
+lists this evening, independently, and round 153's own tier found the same fault from the other end. The game
+already simulates events honestly; what is broken is that the screens do not all read from them. That is the build.
+
+Defaults while Ian sleeps, so nothing waits on him:
+- Work on round154, branched off round153. NEVER merge, never push main, never release. Those stay Ian's.
+- Four workers, four browsers (CLAUDE.md records Ian's own 14 December decision; the heartbeat text still says two).
+- Nothing runs beside a tier. Nothing is written to dist/ once a tier has started.
+- Every background wait carries a timeout. Every claim comes from a run, never from reading code.
+- If a phase overruns, DROP SCOPE FROM THE BACK, never the freeze and never the tier.
+
+THE CLOCK
+- 20:35-22:00  Phase 1, the spoiler fix, all seven. Instinct's #5, aimed at round 152, which we have merged and
+  testers are playing. The board's two numbers are the only score surface that ignores live.hold: the clock, the
+  stats strip and the momentum bars all honour it. One line per sport file. test/board-hold.js is written and its
+  BEFORE run is going now, so the fix has a number on both sides.
+- 22:00-02:00  Phase 2, THE LEDGER. _creditV4 (80_season.js:140) is teamLines' only caller and it hands over the
+  LIVE roster, so on reload a past match is recredited against today's squad and a man sold in January stops having
+  played in October. Fix: the game's own record carries the men who played, by something stable, not by roster
+  slot. Then the stat gaps that are the same fault seen from the screens: football credits no man a TACKLE MADE
+  (measured: 0 in six sides, only 5-8 of 20 defenders get any line), hockey has no minutes played, baseball shows
+  "0 for 1" beside "No at bats this season".
+- 02:00-03:30  Phase 3, soccer. Show the offsides the engine already makes (Instinct measured 3.43 a match produced,
+  0 shown, while fouls from the same mechanism do show), and move team stats below, which is Ian's own Tier 3 note:
+  "shots and shots on target, corners, fouls, offsides etc are all above right now, i don't read them above".
+- 03:30-05:00  Phase 4, freeze, then record all fourteen goldens, then start the ONE tier for engine 54.
+- 05:00-08:00  Phase 5, read the tier, fix what is genuinely new, write ARCHITECTURE and the tester note for 153+154.
+
+STRETCH, only if the tier is clean and it is before 04:00: Instinct's #1, both footballs' real overtimes (they
+measured 110 of 177 college and 124 of 190 pro OT games ending on ONE possession), plus Super Bowl LXI not LXII and
+the 55-yard kicking wall against a real record of 68. If there is any doubt, this becomes round 155 and the night
+ends with a clean engine 54 instead of two half-built ones.
+
+At 08:00 Ian should find: round 153 ready to merge as it is now, round 154 built, tested and frozen with its tier
+read, both tester notes written, and a plain list of what was dropped and why.
+
 # RESUME
 
 ## OVERNIGHT PLAN, 13-14 December 2026. Rewritten at 22:15 after Ian: "The plan seems not nearly ambitious enough, no?"
