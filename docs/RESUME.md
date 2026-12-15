@@ -34,7 +34,17 @@ dead code. The player does see the true clock where the decision is made, becaus
 
 ## Running
 
-Nothing.
+`test/fb-full.js` against the PUBLISHED build and against HEAD, two at a time (background id `blt0xehtn`). This is
+triage, not a gate: fb-full MISMATCHed on this build and the question is whether it is mine. Do not start a second
+copy.
+
+**The failure:** `FAIL football-coach.html (Clemson): 24 of 24 drives kept their plays, plays off the engine's spot
+0, score went down 0, final [20,0]; 0 calls shown with the drive up to them`. Pro football passes the same check
+with 1 call shown. So COLLEGE football drew no call card at all. `decisionPoint` is shared by both footballs and
+round 156 edited it (the `_C` clock chain), so this has to be attributed before anything else is done.
+
+If it fails the same way on the published build, it is a known-soft item and not this round's. If it passes there
+and fails here, round 156 broke college football's call cards and that blocks the round.
 
 ## Verified this morning, rather than rebuilt
 
