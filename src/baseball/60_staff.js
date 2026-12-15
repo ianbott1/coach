@@ -129,7 +129,7 @@ function staffTake(dp, ctx){
   if(dp.k==="prep"){
     const top=Object.keys(dp.report).reduce((a,k)=>dp.report[k]>dp.report[a]?k:a,"pull");
     R.push({who:"bears", pick:"zone", line:bearYell("read",seed)});
-    R.push({who:"pearl", pick:APPROACH[top]?APPROACH[top].counter:"normal", line:pearlSay(`${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior():{full:true}, L=APPROACH[top].l.toLowerCase(); return P.full?"They were "+L+" in "+dp.report[top]+" of their last six!" : P.none?"They have not batted yet, but this lineup is built to be "+L+"!" : "Only "+P.few+" game"+(P.few>1?"s":"")+" on them, but this lineup is built to be "+L+"!"; })()} Let's plan for that!`,seed)});
+    R.push({who:"pearl", pick:APPROACH[top]?APPROACH[top].counter:"normal", line:pearlSay(`${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}, L=APPROACH[top].l.toLowerCase(); return P.full?"They were "+L+" in "+dp.report[top]+" of their last six!" : P.none?"They have not batted yet, but this lineup is built to be "+L+"!" : "Only "+P.few+" game"+(P.few>1?"s":"")+" on them, but this lineup is built to be "+L+"!"; })()} Let's plan for that!`,seed)});
     R.push({who:"capy", pick:"normal", line:"I would rather see an inning or two first. One finds lineups are not always who they were last week."});
   }
   else if(dp.k==="read"){

@@ -343,10 +343,10 @@ function scoutReport(fav,seed){
   for(let g=0;g<SC.scouted;g++){ let x=r.r()*tot, i=0; while(x>w[i]){x-=w[i];i++} n[APPROACH_KEYS[i]]++ }
   return n;
 }
-function prepCall(rep){
+function prepCall(rep,gp){
   const top=APPROACH_KEYS.reduce((a,k)=>rep[k]>rep[a]?k:a,APPROACH_KEYS[0]);
   const opts=Object.keys(COUNTERS).map(c=>[c,COUNTERS[c].l]).concat([["normal","Wait and see: leave it to your assistant"]]);
-  return {k:"prep",h:"Before kick-off: the scouting report",q:"Set up for how they usually play, or wait and see?",
+  return {k:"prep",gp:gp,h:"Before kick-off: the scouting report",q:"Set up for how they usually play, or wait and see?",
     opts:opts, report:Object.assign({},rep), n:SC.scouted, pearl:top};
 }
 /* engine 42 (round 129; docs/MATCH-ENGINE.md, Ian Dec 1: "go ahead ... attributes from their own stats wherever
@@ -866,7 +866,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
       st.waiting=r; return r}
     const s=st.seg;
     if(s===0&&!st.p0){st.p0=true; ["home","away"].forEach(sd=>{ const o=other(sd);
-      if(humans[sd]&&!humans[o]&&fav[o])queueCall(sd,prepCall(scoutReport(fav[o],(ctx.seed||0)+(o==="home"?1:2)))) });
+      if(humans[sd]&&!humans[o]&&fav[o])queueCall(sd,prepCall(scoutReport(fav[o],(ctx.seed||0)+(o==="home"?1:2)),ctx&&ctx.gp?ctx.gp[o]:null)) });
       if(st.queue.length)return st.next()}
     // two down before the first read: it comes now, not at 25' (Instinct: 0-3 and nothing to decide)
     if(s>=3&&s<5&&!st.r1){ ["home","away"].forEach(sd=>{ if(!humans[sd]||lead(sd)>-2||(st.r1e||{})[sd])return; (st.r1e=st.r1e||{})[sd]=true;
@@ -956,7 +956,8 @@ function scWxMul(){
   const row=SC_WX_M[SC_WX.kind]; if(!row)return 1;
   return row[Math.max(0,Math.min(row.length-1,(SC_WX.sev||1)-1))] }
 
-function gameCtx(h,a,year,step,sea){ return {tm:{home:h,away:a},   /* round 154: makeLiveGame never knew which clubs were playing, which is why the XI could only ever hold roster slots */
+function gameCtx(h,a,year,step,sea){ const _S=(typeof sea!=="undefined"&&sea)||(typeof SEA!=="undefined"?SEA:null), _gp={home:gamesPlayedBy(_S,h),away:gamesPlayedBy(_S,a)};  /* round 154: the opponent's real games, for the scouting prior */
+   return {tm:{home:h,away:a}, gp:_gp,   /* round 154: makeLiveGame never knew which clubs were playing, which is why the XI could only ever hold roster slots */
     fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
   sh:scV12()?{home:scShapeT(h),away:scShapeT(a)}:undefined, xi:typeof scXiCtx==="function"?scXiCtx(h,a,sea,step):undefined} }   // engine 26: the team sheets (55_squad)
 function playGame(rng, eloH, eloA, planH, planA, opts){

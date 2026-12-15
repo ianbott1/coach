@@ -130,8 +130,8 @@ const ASSIST=["normal","Leave it to your assistant"];
 function scoutReport(fav,seed){
   const r=mulberry32(seed>>>0), rep={pull:0,patient:0,contact:0};
   for(let i=0;i<6;i++){ rep[r()<0.55?fav:APPROACH_KEYS[Math.floor(r()*3)]]++ } return rep }
-function prepCall(rep){
-  return {k:"prep",h:"Before the first pitch: the scouting report",q:((typeof scoutPrior==="function")?scoutPrior():{full:true}).full?"Their last six games, by how their hitters went at it. Set the plan, or wait and see?":"How this lineup is built, since there is no form on them yet. Set the plan, or wait and see?",
+function prepCall(rep,gp){
+  return {k:"prep",gp:gp,h:"Before the first pitch: the scouting report",q:((typeof scoutPrior==="function")?scoutPrior(gp):{full:true}).full?"Their last six games, by how their hitters went at it. Set the plan, or wait and see?":"How this lineup is built, since there is no form on them yet. Set the plan, or wait and see?",
     opts:Object.keys(ANSWERS).map(a=>[a,ANSWERS[a].l]).concat([["normal","Wait and see: leave it to your assistant"]]),report:Object.assign({},rep)};
 }
 function readCall(T,cur){
@@ -720,7 +720,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(st.queue.length){ const Q=st.queue.shift(); st.pendingSide=Q;
       const r={ask:Q.dp,mine:Q.side==="home"?st.h:st.a,theirs:Q.side==="home"?st.a:st.h,q:st.seg,side:Q.side}; st.waiting=r; return r }
     if(st.seg===0&&!st.p0){ st.p0=true; ["home","away"].forEach(sd=>{ const o=other(sd);
-      if(humans[sd]&&!humans[o]&&fav[o])queueCall(sd,prepCall(scoutReport(fav[o],(ctx.seed||0)+(o==="home"?1:2)))) });
+      if(humans[sd]&&!humans[o]&&fav[o])queueCall(sd,prepCall(scoutReport(fav[o],(ctx.seed||0)+(o==="home"?1:2)),ctx&&ctx.gp?ctx.gp[o]:null)) });
       if(st.queue.length)return st.next() }
     if(st.seg===3&&!st.r1&&!H){ st.r1=true; ["home","away"].forEach(sd=>{ if(!humans[sd]){ readIt(sd,0.45); return } const O=st.S[other(sd)]; O.tell.n=1; queueCall(sd,readCall(O.tell,st.S[sd].ans)) });
       if(st.queue.length)return st.next() }
@@ -825,13 +825,14 @@ function bsWxP(p){
   const w=row[Math.max(0,Math.min(row.length-1,(BS_WX.sev||1)-1))];
   p.hr*=w.hr; p.s1*=w.hit; p.s2*=w.hit; p.s3*=w.hit }
 
-function gameCtx(h,a,year,step){ const K26=bsV26()?[bsLineup26(h,step,a),bsLineup26(a,step,h)]:null;   // engine 26: the lineup card
+function gameCtx(h,a,year,step){ const _S=(typeof sea!=="undefined"&&sea)||(typeof SEA!=="undefined"?SEA:null), _gp={home:gamesPlayedBy(_S,h),away:gamesPlayedBy(_S,a)};  /* round 154: the opponent's real games, for the scouting prior */
+   const K26=bsV26()?[bsLineup26(h,step,a),bsLineup26(a,step,h)]:null;   // engine 26: the lineup card
   /* round 151: which club is which, for the tactical axes */
   const TM=[h,a,year,step];
   const LH=K26&&K26[0]?K26[0].lu:lineupOf(h), LA=K26&&K26[1]?K26[1].lu:lineupOf(a), BH=benchBat(h), BA=benchBat(a);
   // engine 26: each bullpen by name with its rest, and each bench
   const G26=bsV26()?{ph:bsPen26(h,step),pa:bsPen26(a,step),bh:bsBench26(h,LH),ba:bsBench26(a,LA)}:null; if(G26&&!G26.ph&&!G26.pa)G26.ph=G26.pa=undefined;
-  return {tm:TM, lz:planAmpV()?{home:Math.round(bsLeanZ(h)*1000)/1000,away:Math.round(bsLeanZ(a)*1000)/1000}:undefined, spz:planVsV()?{home:bsSpZ(h,step),away:bsSpZ(a,step)}:undefined, fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, sp:{home:spCtx(h,step),away:spCtx(a,step)},
+  return {tm:TM, gp:_gp, lz:planAmpV()?{home:Math.round(bsLeanZ(h)*1000)/1000,away:Math.round(bsLeanZ(a)*1000)/1000}:undefined, spz:planVsV()?{home:bsSpZ(h,step),away:bsSpZ(a,step)}:undefined, fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, sp:{home:spCtx(h,step),away:spCtx(a,step)},
   lineup:{home:LH,away:LA}, bench:{home:BH,away:BA}, team:{home:h,away:a}, catcher:{home:K26&&K26[0]?K26[0].c:catcherName(h),away:K26&&K26[1]?K26[1].c:catcherName(a)},
   rate:{home:ratesOf(h),away:ratesOf(a)}, pen:{home:penCtx(h),away:penCtx(a)}, seed:strHash(h+"|"+a+"|"+year+"|"+step), at:bsV10()?{home:bsAttrs(h,step,LH,BH,G26&&G26.bh),away:bsAttrs(a,step,LA,BA,G26&&G26.ba)}:undefined,
   pen26:G26?{home:G26.ph,away:G26.pa}:undefined, bench26:G26?{home:G26.bh,away:G26.ba}:undefined} }

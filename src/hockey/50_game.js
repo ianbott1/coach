@@ -289,9 +289,9 @@ function scoutReport(fav,seed){
   for(let g=0;g<HK.scouted;g++){ let x=r.r()*tot, i=0; while(x>w[i]){x-=w[i];i++} n[SYSTEM_KEYS[i]]++ }
   return n;
 }
-function prepCall(rep){
+function prepCall(rep,gp){
   const top=SYSTEM_KEYS.reduce((a,k)=>rep[k]>rep[a]?k:a,SYSTEM_KEYS[0]);
-  return {k:"prep",h:"Before the puck drops: the scouting report",q:"Set up for how they usually play, or wait and see?",
+  return {k:"prep",gp:gp,h:"Before the puck drops: the scouting report",q:"Set up for how they usually play, or wait and see?",
     opts:Object.keys(ANSWERS).map(a=>[a,ANSWERS[a].l]).concat([["normal","Wait and see: leave it to your assistant"]]),
     report:Object.assign({},rep), n:HK.scouted, pearl:top};
 }
@@ -569,7 +569,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     const s=st.seg;
     if(HK_GSTART&&s===0&&!st.gq){ st.gq=true; ["home","away"].forEach(sd=>{ if(humans[sd]&&GK[sd]&&GK[sd].b2b)queueCall(sd,goalStartCall(GK[sd])) }); if(st.queue.length)return st.next() }
     if(s===0&&!st.p0){st.p0=true; ["home","away"].forEach(sd=>{ const o=other(sd);
-      if(humans[sd]&&!humans[o]&&fav[o])queueCall(sd,prepCall(scoutReport(fav[o],(ctx.seed||0)+(o==="home"?1:2)))) });
+      if(humans[sd]&&!humans[o]&&fav[o])queueCall(sd,prepCall(scoutReport(fav[o],(ctx.seed||0)+(o==="home"?1:2)),ctx&&ctx.gp?ctx.gp[o]:null)) });
       if(st.queue.length)return st.next()}
     /* your goalie: asked only when the evidence is split, a soft goal or goals
        well over what the shots were worth, and after two only if something
@@ -670,7 +670,8 @@ function gkCtx(t,step){
 const HK_BK_ELO=4.45;
 function sportTonightEdge(t){ if(!planAmpV()||!HK_GSTART||typeof SEA==="undefined"||!SEA)return 0; const G=gkCtx(t,SEA.step); if(!G||!G.b2b)return 0;
   return -HK_BK_ELO*(G.gap!==undefined?Math.max(0,G.gap):HK.backup/HK.backupPer) }
-function gameCtx(h,a,year,step){ return {tm:[h,a,year,step],   /* round 151: which club is which, for the tactical system */
+function gameCtx(h,a,year,step){ const _S=(typeof sea!=="undefined"&&sea)||(typeof SEA!=="undefined"?SEA:null), _gp={home:gamesPlayedBy(_S,h),away:gamesPlayedBy(_S,a)};  /* round 154: the opponent's real games, for the scouting prior */
+   return {tm:[h,a,year,step], gp:_gp,   /* round 151: which club is which, for the tactical system */
   fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, gk:HK_GSTART?{home:gkCtx(h,step),away:gkCtx(a,step)}:undefined, seed:strHash(h+"|"+a+"|"+year+"|"+step),
   sh:hkV12()?{home:hkShapeT(h),away:hkShapeT(a)}:undefined, ln:hkGdV()?{home:hkLnT(h),away:hkLnT(a)}:undefined} }
 /* engine 26: what tonight's lines work with: the top line's and pair's gap over the men behind them (rating points by

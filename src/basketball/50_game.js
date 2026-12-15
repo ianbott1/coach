@@ -246,9 +246,9 @@ function restCall(lead){
     b:"Rest your starters? The bench finishes it: a lead this size usually holds, though not always, and nobody gets hurt sitting down. Keep them in and they close it out, at the usual risk.",
     opts:[["rest","Rest the starters"],["keep","Keep them in until it's safe"],["normal","Leave it to your assistant"]]};
 }
-function closeCall(lead,rep,n,cur){
+function closeCall(lead,rep,n,cur,gp){
   const top=STYLE_KEYS.reduce((a,k)=>rep[k]>rep[a]?k:a,STYLE_KEYS[0]);
-  return {k:"close",h:`${lead>0?"Up "+lead:lead<0?"Down "+(-lead):"Tied"}, ${BB.lateLeft||"five"} minutes left`,
+  return {k:"close",gp:gp,h:`${lead>0?"Up "+lead:lead<0?"Down "+(-lead):"Tied"}, ${BB.lateLeft||"five"} minutes left`,
     b:"Timeout. They'll go to their closing play, or stay with what's worked tonight. What do you take away?",
     opts:(cur&&DEFENSES[cur]?[["keep","Keep your setup: "+DEFENSES[cur].l]]:[]).concat(Object.keys(DEFENSES).filter(d=>d!==cur).map(d=>[d,DEFENSES[d].l])).concat([ASSIST]),
     report:Object.assign({},rep), n:n, pearl:top};
@@ -294,9 +294,9 @@ function scoutReport(fav,seed){
   for(let g=0;g<BB.scouted;g++){ let x=r.r()*tot, i=0; while(x>w[i]){x-=w[i];i++} n[STYLE_KEYS[i]]++ }
   return n;
 }
-function prepCall(rep){
+function prepCall(rep,gp){
   const top=STYLE_KEYS.reduce((a,k)=>rep[k]>rep[a]?k:a,STYLE_KEYS[0]);
-  return {k:"prep",h:"Before tip-off: the scouting report",b:"Game-plan for how they usually score, or wait and see?",
+  return {k:"prep",gp:gp,h:"Before tip-off: the scouting report",b:"Game-plan for how they usually score, or wait and see?",
     opts:Object.keys(DEFENSES).map(d=>[d,DEFENSES[d].l]).concat([["normal","Wait and see: leave it to your assistant"]]),
     report:Object.assign({},rep), n:BB.scouted, pearl:top};
 }
@@ -360,7 +360,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       else if(when==="late"&&L<0&&L>=-CLOSE_FLOOR){ const o=other(side), O=st.S[o];
         if(!humans[o]){ const cp=(ctx.close&&ctx.close[o])||fav[o]||O.off;
           O.closeTo=rng.r()<(BB.closePref||0.6)?cp:O.off;
-          dp=closeCall(L,scoutReport(cp,(ctx.seed||0)+(o==="home"?11:12)),BB.scouted,st.S[side].def) } }
+          dp=closeCall(L,scoutReport(cp,(ctx.seed||0)+(o==="home"?11:12)),BB.scouted,st.S[side].def,ctx&&ctx.gp?ctx.gp[o]:null) } }
       else if(when==="late"&&L<0&&L>=-9)dp=lateCall(L);
       else if(when==="late"&&L>=10&&L<BB.garbage)dp=restCall(L);
       else if(when==="late"&&L>=0&&L<=9){
@@ -368,7 +368,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
         const o=other(side), O=st.S[o];
         if(!humans[o]){ const cp=(ctx.close&&ctx.close[o])||fav[o]||O.off;
           O.closeTo=rng.r()<(BB.closePref||0.6)?cp:O.off;
-          dp=closeCall(L,scoutReport(cp,(ctx.seed||0)+(o==="home"?11:12)),BB.scouted,st.S[side].def) } }
+          dp=closeCall(L,scoutReport(cp,(ctx.seed||0)+(o==="home"?11:12)),BB.scouted,st.S[side].def,ctx&&ctx.gp?ctx.gp[o]:null) } }
       else if(when==="last"&&L===-2)dp=lastCall(GD?st.TO[side]:undefined);
       if(dp)queueCall(side,dp);
     });
@@ -611,7 +611,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(st.lpFinish){ const f=st.lpFinish; st.lpFinish=null; st.lpD=null; const d=f(); st.seg++; return {drive:d,h:st.h,a:st.a} }
     const s=st.seg;
     if(s===0&&!st.p0){st.p0=true; ["home","away"].forEach(sd=>{ const o=other(sd);
-      if(humans[sd]&&!humans[o]&&fav[o])queueCall(sd,prepCall(scoutReport(fav[o],(ctx.seed||0)+(o==="home"?1:2)))) });
+      if(humans[sd]&&!humans[o]&&fav[o])queueCall(sd,prepCall(scoutReport(fav[o],(ctx.seed||0)+(o==="home"?1:2)),ctx&&ctx.gp?ctx.gp[o]:null)) });
       if(st.queue.length)return st.next()}
     // round 111 (engine 25): a run against a side. A period's end stops it by itself (the half; the pros' quarters);
     // otherwise the computer, and your assistant, call a timeout while they have one; a person is asked (not when
@@ -683,8 +683,9 @@ function clubClose(t,year){ return STYLE_KEYS[strHash(t+"|close|"+year)%STYLE_KE
 // engine 43: the men each side can name (bbNameMen), made with the context but kept off its text (a computer game's
 // context is kept as text for its replay: 30 men's objects a game); a replay makes them again from the two clubs
 function bbNm43(h,a,year,step,sea){ const sd=strHash(h+"|"+a+"|"+year+"|"+step); return {home:bbNameMen(h,sea,strHash(sd+"|h")),away:bbNameMen(a,sea,strHash(sd+"|a"))} }
-function gameCtx(h,a,year,step,sea){ sea=sea||(typeof SEA!=="undefined"?SEA:null);
-  const on43=typeof bbV43==="function"&&bbV43()&&sea&&sea.roster, C=gameCtx0(h,a,year,step); if(on43){ C.tm=[h,a,year,step]; Object.defineProperty(C,"nm43",{value:bbNm43(h,a,year,step,sea),enumerable:false}) } return C }
+function gameCtx(h,a,year,step,sea){ const _S=(typeof sea!=="undefined"&&sea)||(typeof SEA!=="undefined"?SEA:null), _gp={home:gamesPlayedBy(_S,h),away:gamesPlayedBy(_S,a)};  /* round 154: the opponent's real games, for the scouting prior */
+   sea=sea||(typeof SEA!=="undefined"?SEA:null);
+  const on43=typeof bbV43==="function"&&bbV43()&&sea&&sea.roster, C=gameCtx0(h,a,year,step); C.gp=_gp; if(on43){ C.tm=[h,a,year,step]; Object.defineProperty(C,"nm43",{value:bbNm43(h,a,year,step,sea),enumerable:false}) } return C }
 function gameCtx0(h,a,year,step){
   return {fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, close:{home:clubClose(h,year),away:clubClose(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
   sh:bbV11()?{home:bbShapeT(h),away:bbShapeT(a)}:undefined, rot:bbGdV()?{home:bbRotT(h),away:bbRotT(a)}:undefined} }

@@ -3,10 +3,20 @@
 /* Round 154 (Instinct, 14 December: "label scouting priors until real history exists: hockey, baseball and college
    basketball all show a specific last 6 games split for opponents who are 0-0"). He is right and the report itself
    is sound: scoutReport builds its six observations from the club's ROSTER, so it is a real read of how a lineup is
-   built. What was false was calling it their last six games when they had played none. This returns the clause that
-   describes where the read actually came from; each sport supplies its own ending. */
-function scoutPrior(){
-  const n=(typeof SEA!=="undefined"&&SEA&&SEA.step!=null)?SEA.step:6;
+   built. What was false was calling it their last six games when they had played none.
+
+   The count has to be the OPPONENT'S GAMES, not the season's step. Measured: hockey reaches step 25 after 11 games
+   and soccer step 9 after 10, so a day count says "their last six" while a club has played three. And it cannot be
+   the record either: soccer's rec holds league games only, so at 10 played it sums to 4. The club's own games in
+   SEA.weeks agree with the truth in all five leagues measured, so that is what gameCtx hands the call. */
+function gamesPlayedBy(sea,t){
+  const W=(sea&&sea.weeks)||[]; let n=0;
+  for(let i=0;i<W.length;i++){ const gs=(W[i]&&W[i].games)||[];
+    for(let j=0;j<gs.length;j++){ const g=gs[j]; if(g&&(g.home===t||g.away===t))n++ } }
+  return n }
+
+function scoutPrior(n){
+  if(n==null)n=6;              /* no count supplied: say nothing new, which is the old wording */
   if(n<=0)return {none:true, lead:"No games on them yet, so this is your scouts' read of how the side is built"};
   if(n<6)return {few:n, lead:`Only ${n} game${n>1?"s":""} on them so far, so this leans on how the side is built`};
   return {full:true, lead:null} }

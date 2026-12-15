@@ -147,7 +147,7 @@ function staffTake(dp, ctx){
   if(dp.k==="prep"){
     const top=dp.pearl;
     R.push({who:"bears", pick:"trap", line:bearYell("read",seed)});
-    R.push({who:"pearl", pick:STYLE[top]?STYLE[top].answer:"normal", line:pearlSay(`${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior():{full:true}; return P.full?"They were "+STYLE[top].l+" in "+dp.report[top]+" of their last "+dp.n+"!" : P.none?"They have not played yet, but this squad is built to be "+STYLE[top].l+"!" : "Only "+P.few+" game"+(P.few>1?"s":"")+" on them, but this squad is built to be "+STYLE[top].l+"!"; })()} Let's practise for that!`,seed)});
+    R.push({who:"pearl", pick:STYLE[top]?STYLE[top].answer:"normal", line:pearlSay(`${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}; return P.full?"They were "+STYLE[top].l+" in "+dp.report[top]+" of their last "+dp.n+"!" : P.none?"They have not played yet, but this squad is built to be "+STYLE[top].l+"!" : "Only "+P.few+" game"+(P.few>1?"s":"")+" on them, but this squad is built to be "+STYLE[top].l+"!"; })()} Let's practise for that!`,seed)});
     R.push({who:"capy", pick:"normal", line:"I would want to see "+(BB.quarters?"a quarter":"ten minutes")+" first, myself. Teams are not always who the tape says they are."});
   }
   else if(dp.k==="read"){
@@ -207,7 +207,7 @@ function staffTake(dp, ctx){
   else if(dp.k==="close"){
     const top=dp.pearl, ans=STYLE[top]?STYLE[top].answer:"normal";
     R.push({who:"bears", pick:"trap", line:bearYell("read",seed)});
-    R.push({who:"pearl", pick:ans, line:pearlSay(`In their last ${dp.n} close finishes they went ${STYLE[top].l} ${dp.report[top]} times! Take that away!`,seed)});
+    R.push({who:"pearl", pick:ans, line:pearlSay(`${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}, L=STYLE[top].l; return P.full?"In their last "+dp.n+" close finishes they went "+L+" "+dp.report[top]+" times!" : P.none?"They have not played yet, but this side is built to go "+L+" when it is tight!" : "Only "+P.few+" game"+(P.few>1?"s":"")+" on them, but this side is built to go "+L+" when it is tight!"; })()} Take that away!`,seed)});
     R.push({who:"capy", pick:dp.opts[0]&&dp.opts[0][0]==="keep"?"keep":"normal", line:`Whatever got us here seems to me worth keeping. Though I couldn't tell you what they do late; I haven't watched them close.`});
   }
   // round 111: a run against you. The capybara has read that runs mostly end by themselves (they do)
