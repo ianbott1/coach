@@ -255,3 +255,17 @@ Left alone deliberately. Making ties reachable is an engine change with its own 
 round, and the honest fix may instead be for the tool to CONSTRUCT a tie rather than wait for one, which is what
 this repo's own trap list says to do with a rare case.
 
+## 35. `test/fb-full.js` fails on COLLEGE football, on the published build too
+Round 156, measured three ways. `FAIL football-coach.html (Clemson): 24 of 24 drives kept their plays, plays off
+the engine's spot 0, score went down 0, final [20,0]; 0 calls shown with the drive up to them`. So the walk is
+sound and the fault is narrow: college football drew NO call card at all in that match, while pro football passes
+the same check in the same run with one call shown.
+NOT round 156's doing, which mattered because `decisionPoint` is shared by both footballs and this round edited it.
+Identical failure, same team, same final score, on all three builds: the published build (engine 52), HEAD with
+round 156's clock but not its ledger, and the finished round.
+One trap worth recording, because it nearly produced the wrong verdict: an earlier line in the same run reads `ok
+football-coach.html (Alabama)`, so reading the log before it finished showed a PASS on a different team. The test
+walks several teams and only Clemson fails. Read the whole log, not the first college line.
+Left for a round of its own. Finding why one team draws no call needs the call-eligibility path walked for that
+match, which is its own piece of work, not a line in a frozen round.
+
