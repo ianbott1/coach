@@ -27,15 +27,17 @@ Nothing.
 
 ## Next action
 
-**Triage `test/regressions.js`, which finished MISMATCH 12 of 11350 against the root build.** Log:
-`/private/tmp/claude-501/s/085514742691/scratchpad/reg.log`. Nothing here is triaged yet, so none of it is known to
-be new. Run the same test against the PUBLISHED build (`$S/mainsrc/dist`) and compare FAIL lines, exactly as
-confirm-taps and boxscores were triaged; only what fails here and NOT there is this week's doing.
-Worth looking at first, because a player sees them:
-- `football-coach.html: Georgia's starters average shown null, true 78` and the same for soccer's Aston Villa (71).
-- `football-coach-pro.html: draft night not finished after every pick`.
-The rest: college basketball's healthy-backup promotion costing strength, baseball's win chance 5.1 points off the
-engine, soccer's sim-ahead stops, a college football milestone under "has fired you".
+The twelve are triaged (known-soft 39). **Nothing in rounds 153 to 156 broke anything regressions can see:** 11 of
+the 12 fail on the published build too, and the twelfth was a test contradicting round 156 on purpose. Both stale
+checks are fixed and committed.
+
+Not yet done, and the honest gap: `regressions` has NOT been re-run end to end since those two checks changed, so
+"it should now be 10 of 11350" is arithmetic, not a measurement. Run it once (about 35 minutes, and it wants
+`--max-old-space-size=8192`) before quoting a new figure to anyone.
+
+After that, the pre-existing list in known-soft 39 is the work. `draft night not finished after every pick` fails
+in pro football, pro basketball AND hockey, which looks like one cause in shared code and is the place to start.
+Note it is a DIFFERENT check from the confirm-taps one closed in item 38.
 
 ## Standing
 

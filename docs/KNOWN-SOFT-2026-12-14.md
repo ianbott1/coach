@@ -333,3 +333,28 @@ on draft night and the workouts screen, which suggests one cause rather than ele
 Not investigated here: it is pre-existing, the release does not change it, and chasing it would have held up the
 hand-off. Worth a round of its own, starting with the reload shape, which names the exact key that appears.
 
+## 39. regressions: 11 of its 12 failures are pre-existing, and the twelfth was a stale check
+Triaged 15 December against the published build, the way CLAUDE.md asks: only what fails on the new build and NOT
+on the old one is this week's doing. Root build MISMATCH 12 of 11350; published build MISMATCH 11 of 11332; the
+FAIL lines were compared by name, not by count.
+
+**Pre-existing, on both builds, none of them this week's:**
+- `draft night not finished after every pick`, in pro football, pro basketball and hockey. Note this is a
+  DIFFERENT check from the confirm-taps one closed in item 38; do not assume item 38 covers it.
+- `baseball-coach-pro: the chance shown against the engine over 5 opponents, mean 5.1 points`
+- `basketball-coach-pro: a backup 24 worse moved the chance shown 0.261 -> 0.161, the engine's to 0.159`
+- `college basketball: promoting the healthy backup cost strength (1703 to 1675)`
+- `college football: a milestone under "has fired you"`
+- `soccer: 8 reads but 4 lines on the card`
+- `soccer: sim-ahead stops start ticked`
+- the two starters-average lines, which were a stale check and are fixed (same day, see the commit).
+
+**The only one new, and it was the test:** `football-coach-pro: 8 of 8 late calls without the possessions left`.
+It required the literal "Possessions left: N for you, N for them."; round 156 replaced that with the recorded
+clock, and `test/fb-clock.js` asserts the opposite, so the two tests contradicted each other. Measured over 300
+games: 245 late calls, 245 quoting the recorded clock, 0 with the old wording, 0 with neither. The check takes
+either form now.
+
+So nothing in rounds 153 to 156 broke anything regressions can see. The nine real pre-existing items above are
+each worth a round; the draft-night one in three sports looks like one cause and would be the place to start.
+
