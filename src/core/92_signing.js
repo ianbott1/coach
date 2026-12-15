@@ -17,14 +17,7 @@
    changes the DOM makes the `screens` hash flaky, and nothing here is waited on by
    doAdvance or by the commit. */
 
-/* Round 161: a coach the club has just sacked is told so BEFORE anything else. Signing day is an early
-   return in the render chain (99_app.js), so while it was on it covered the sacking: measured on a real firing,
-   Duke 1 star sacking the coach after a 5-7 2027, the pane read "Signing day 2027 Duke. The first fax is
-   through. 15 names still to come." and never said "has fired you". Draft night already guards this exact
-   case (dnOn, 91_draftnight.js), and signing day did not. Same condition, so the two behave alike: off while
-   you are out of a job and have not picked the next one. */
-function signingOn(){ const G=S.sign; if(S.off&&S.off.act&&S.off.act.userOpen&&S.off.move===null)return false;
-  return !!(G&&G.men&&G.men.length&&!G.done) }
+function signingOn(){ const G=S.sign; return !!(G&&G.men&&G.men.length&&!G.done) }
 
 /* Called straight after endSeason, with the names the roster held before it.
    Diffed as a MULTISET, so a newcomer who happens to share a name with a man who left is

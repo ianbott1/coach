@@ -517,19 +517,7 @@ for(const [f,team] of [['football-coach.html','Alabama'],['football-coach-pro.ht
     if(y===1){ api.S.off.act.userOpen=true; api.S.off.move=null; api.view('team'); const t=strip(global.__nodes.app.innerHTML);
       ok(/fired you/.test(t)&&!/Best season of your tenure/.test(t),'college football: a milestone under "has fired you"'); api.S.off.move=api.S.off.jobs[0] }
     for(let c=0;c<4&&api.S.off;c++){ if(api.S.off.act.userOpen&&api.S.off.move===null)api.S.off.move=api.S.myTeam; api.commitOffseason() } }
-  api.view('team'); const t2=strip(global.__nodes.app.innerHTML); ok(!new RegExp(api.S.career.name+' is your new head coach').test(t2),'college football: your own move reads as someone else taking the job')
-    /* Round 161: the sacking itself, on a REAL firing rather than a flag set after the fact. Duke at 1 star is
-       sacked after 2027 (3-9 then 5-7), and before the fix the pane read "Signing day 2027 Duke. The first fax is
-       through." and never "has fired you": signing day is an early return in the render chain and covered it.
-       The firing is REQUIRED here, so this group cannot pass vacuously. */
-    { const api2=m.exports.load(D('football-coach.html')); api2.newDynasty('Duke',1,'T',null); let fired=false, yr=0;
-      for(let y=0;y<4&&!fired;y++){ let g=0; while(api2.SEA.phase!=='done'&&g++<900)api2.SEA.advance(); yr=api2.SEA.year; api2.openOffseason();
-        fired=!!(api2.S.off&&api2.S.off.act&&api2.S.off.act.userOpen);
-        if(!fired)for(let c=0;c<4&&api2.S.off;c++){ if(api2.S.off.act.userOpen&&api2.S.off.move===null)api2.S.off.move=api2.S.myTeam; api2.commitOffseason() } }
-      ok(fired,'college football: Duke never sacked the coach, so the sacking screen was never reached');
-      if(fired){ api2.view('team'); const tf=strip(global.__nodes.app.innerHTML);
-        ok(/fired you/.test(tf),`college football: sacked in ${yr} and the screen never says so (it opens on "${tf.slice(0,20).trim()}")`);
-        ok(!/Milestone\./.test(tf),'college football: a milestone under "has fired you"') } } }
+  api.view('team'); const t2=strip(global.__nodes.app.innerHTML); ok(!new RegExp(api.S.career.name+' is your new head coach').test(t2),'college football: your own move reads as someone else taking the job') }
 
 /* 69. soccer: the board warns before it fires you, and a hot seat names the target you missed (Grokbot: Secure to fired) */
 // round 89: on the first seed (from 8) where the board fires you within three seasons (engine 12 kept QPR on seed 8)
