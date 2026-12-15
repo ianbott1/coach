@@ -4,35 +4,39 @@ Engine **55**. Pro football only, for the new behaviour. A career you are alread
 the season in progress and picks 55 up at its next summer, so nothing in a season you have going will change under
 you.
 
-## The headline: the last two minutes of a pro football game are now real
+## The headline: pro football's clock is recorded, not guessed
 
 Until now the end of a close game spoke in possessions. A card would tell you "Possessions left: 1 for you, 1 for
 them", and the clock behind it was not a clock at all, it was a count. One of you caught the older version of this,
 where the game said "About 6 minutes" and the figure was a guess laid over that count.
 
-So now it is a real clock. In the last stretch of a pro football game the finish carries seconds, each drive spends
-its own time, and **the game ends when the clock runs out, not when the possession count does**. A drive that eats
-three and a half minutes really has eaten it.
+So now the game RECORDS how long each drive took, and every screen reads that record. In the last stretch the
+finish carries real seconds, each drive spends its own time, and **the game ends when the clock runs out, not when
+the possession count does**. A drive that eats three and a half minutes really has eaten it.
 
-## The decision we would most like you to push on
+**And the rewatch now shows the game's own clock.** This is the part worth checking hardest. Until now every drive
+line took its time from where that drive sat in the list, interpolated and jittered, which is the same guess as the
+"About 6 minutes" one of you caught before. A game's lines now read Q1 11:01 down to Q4 0:00 off the record, the
+durations add up to the hour, and the clock never runs backwards. If you see a drive line whose time disagrees with
+the game you just watched, that is exactly the bug we want.
 
-When they have the ball late and you are within reach, you get a card of its own:
+Late cards quote that clock too. One of our own tests caught a card still saying "Possessions left: 2 for you, 2
+for them" in a game that was already running on recorded seconds; that is fixed.
 
-> **2:15 left, they have the ball**
-> You are down 10. Stopping the clock keeps time for a drive of your own; every timeout you spend here is one you
-> will not have to stop it with later. You have all three timeouts.
->
-> Use your timeouts / Let it run, as your assistant would
+## The timeout decision we built, measured, and did NOT ship
 
-It will not tell you which is better, and that is deliberate. What we measured is that it genuinely matters: taking
-the timeouts cut the opponent's last drive from about 195 seconds to 81 and spent all three. We also measured that
-neither answer wins everywhere, which is the thing we care most about getting right: over 500 games with the same
-98 cards both ways, using them won 51.2% and letting it run 50.6%, a gap of three wins in 500. If you find a game
-state where one button is obviously always right, that is a bug and we want it.
+We built a card for the last two minutes: they have the ball, you are within reach, use your timeouts or let it
+run. It is not in this build, and the reason is worth telling you because it is the rule we hold ourselves to.
 
-**What to try.** Take the timeouts when you are two scores down and see whether the extra possession is worth
-having. Let it run when you are ahead and see whether you regret the clock you gave away. Watch a finish rather
-than simming it, and tell us whether the time the card quotes matches what the game then does.
+Playing the same 177 games both ways, using the timeouts finished with a better margin in 36 of them and letting
+it run in 4. Behind by a score, letting it run was better in 0 games out of 87. That is a best button, and this
+game is not supposed to have one: if a card has a right answer it is not a decision, it is a chore. We tried three
+fixes and measured each. None of them worked, for one structural reason: stopping the clock saves about 114
+seconds and a possession costs about 150, so stopping can only ever buy you one more drive and the other side can
+never answer it. A free extra possession is always worth taking.
+
+So the card is out until we can make the extra possession answerable. The clock it was built on is in, and that is
+the real change.
 
 ## What this round does NOT do, so you are not surprised
 
