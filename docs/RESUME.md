@@ -7,7 +7,27 @@ the root pages serve the new stamps (pro football `25c6ca2`, college `bef543f`).
 
 ## Running
 
-`test/regressions.js` on the new build (started 15:13, log reg6.log), to confirm 5 -> 4.
+Nothing.
+
+## Open: baseball's shown win chance (measured 15 December, 16:30, probe `tools/_wp.js`, N=1200 a cell, error ~1.4pt)
+
+Two separate findings, both from runs, neither yet fixed.
+
+1. **The number the game shows disagrees with the game's own engine, always in your favour.** Over five opponents
+   the shown chance was ABOVE the engine's measured win rate every time: +2.2, +5.3, +5.5, +7.0, +7.3, mean +5.5
+   points. Pro football, run identically as a control, is within sampling noise: signed mean -0.1, mean absolute
+   1.5 points. So this is baseball's, not a shared winProb fault.
+
+2. **Baseball's sim barely turns a talent edge into wins.** Seattle 212 points better than Colorado wins 49.3% of
+   1200 games, under a coin flip; the same probe in pro football has a 175-point favourite winning 77.3% and a
+   97-point underdog winning 31.4%. Baseball's shown numbers span only 41.4 to 54.6 across gaps of -49 to +212.
+   Round 112's note in the test says a 200-point favourite then won 56% with context and showed 57, so this may
+   have moved since; that comparison is NOT yet made on the same clubs and is only a lead.
+
+Not yet established: whether elo means the same thing across these sports, which decides whether finding 2 is a
+fault or baseball being baseball. Finding 1 does not depend on that: the shown number and the engine behind it
+should agree whatever the scale, and live win probability is the ONE place the design allows showing the engine's
+own number.
 
 ## Measured today, each figure from a run
 
