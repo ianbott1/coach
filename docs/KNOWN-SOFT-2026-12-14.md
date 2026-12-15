@@ -63,3 +63,22 @@ The football items are the football session's own words; the weather ones are mi
     dropdown was IAN'S decision: "no right/wrong rows after a game, only the dropdown". The change keeps his single
     surface and keeps it collapsible, so nothing is re-added outside the panel, but he should know a tester
     overruled him and it is one word to put back.
+
+## How we found things, which is worth more than any single item here
+
+16. **The count was green and the eye caught it.** Every weather claim was a pixel count: present, heavier when
+    worse, deterministic, absent under a roof. All passing. Drawing the real surface and LOOKING showed snow
+    falling on a diagonal corridor with a bare stripe through the middle, because two coordinates per flake came
+    from hashes of strings differing by one character and so came out correlated. A count of pixels cannot see
+    where they are.
+17. **The eye overstated and the count corrected it.** The football session looked at the same field, judged that
+    the light blue end zone was washing into the snowy grass, and then measured: its separation from the grass
+    holds at 85.6 at heaviest snow, and at its worst, 66.2, it is still better separated than the dark navy end
+    zone on a perfectly clear day at 51.7. The impression was wrong.
+18. **And the pair found a real one together.** The count showed the field whitening 41 to 52% in heavy snow while
+    the end zones whitened 1 to 14%, so the snow stopped dead at the goal lines; the eye confirmed it at a glance
+    as a pale snowy field between two end zones in full summer colour. The cause is draw order, not colour: the
+    end zones are painted after the weather and paint it back off.
+
+    So neither method is the trump card. Tonight each one caught what the other missed, and the two faults above
+    would both have shipped under a policy of trusting either alone.
