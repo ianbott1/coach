@@ -453,7 +453,7 @@ function playGame(rng, eloH, eloA, planH, planA, opts){
       const isUser = home ? opts.userIsHome : !opts.userIsHome;
       if(isUser){
         const ctx={q:q, idx:i, total:st.total, startYd:start, used:st.used, rng:rng,
-                     sec:st.sec, toH:st.toH, toA:st.toA, cHome:home,   /* round 156: the finish's real clock, undefined before the window opens */
+                     sec:fbClockAt(st,i), toH:st.toH, toA:st.toA, cHome:home,   /* round 156: the finish's real clock */
                    mine: opts.userIsHome?st.h:st.a, theirs: opts.userIsHome?st.a:st.h};
         const dp=decisionPoint(ctx,true);
         if(dp){
@@ -888,7 +888,23 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
         return {ask:onsideCall(d,left,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
       /* round 156: their late drive with the clock live. Offered whether you lead or trail, because the timeout
          matters either way, and only while you still have one to spend. */
-      if(fbClockV()&&!oUsed.clock&&st.sec!=null&&st.sec<=FB55_ASK&&st.sec>=30&&d>=-16&&d<=8&&((!home?st.toH:st.toA)>0)){
+      /* round 156: THE CARD IS NOT ASKED. It was built, measured and withdrawn in the same round, and the reason is
+         recorded here so nobody rebuilds it the same way. Paired by seed over 177 cards it was a BEST BUTTON:
+         "Use your timeouts" finished with a better margin in 36 games, "let it run" in 4, and behind by a score
+         "let it run" was better in 0 of 87. Three fixes were measured and none worked:
+           - FB55_EXTRA 1 to 2, so the opponent could answer the drive a stop buys: changed NOTHING, the same 4 to
+             36 and the same 106 extra drives, because the 90-second floor binds first;
+           - the offence spending its own timeouts to shorten its own drive: cut the card from 177 firings in 900
+             seeds to 6, because the auto-spend ate the player's timeouts before the decision existed;
+           - urgency following the timeouts (a side holding one plays `aggr:"urgent"`, which is this file's own
+             two-minute-drill model): 4 to 29, barely moved.
+         The structural reason they all fail: a stopped clock saves 114 seconds and a possession costs about 150,
+         so stopping can only ever add YOUR last drive and the opponent can never reply. Until a possession can be
+         answered, any way of adding one is free, and a free option is a best button.
+         The clock itself stays, and it is the round's real feature: the finish runs on recorded seconds and the
+         cards that do exist quote them. Ian's rule is that the game never tells the player which plan is best, so
+         a card with a right answer does not ship. */
+      if(false&&fbClockV()&&!oUsed.clock&&st.sec!=null&&st.sec<=FB55_ASK&&st.sec>=30&&d>=-16&&d<=8&&((!home?st.toH:st.toA)>0)){
         oUsed.clock=true; if(home)st.callsA++; else st.callsH++; st.lateAsked=true;
         st.stage="clock"; st.pend={q:q};
         return {ask:clockCall(d,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
@@ -930,7 +946,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     // ---- strategic call before the snap ----
     if(isUser&&calls()<MAX_CALLS&&!st.stage){
       const ctx={q:q,idx:i,total:st.total,startYd:start,used:used,rng:rng,
-                     sec:st.sec, toH:st.toH, toA:st.toA, cHome:home,   /* round 156: the finish's real clock, undefined before the window opens */
+                     sec:fbClockAt(st,i), toH:st.toH, toA:st.toA, cHome:home,   /* round 156: the finish's real clock */
                  mine:mine,theirs:theirs};
       const dp=decisionPoint(ctx,true);
       if(dp){
@@ -1021,6 +1037,17 @@ const FB55_DUR={TD:172,FG:158,PUNT:138,DOWNS:124,TO:96};
    games, engine 55 came in at 44.4 points a game against 54's 44.7, one-score finishes 41.8% against 43.0%, and
    overtime 0.0% against 0.3%. A finish whose drives ran quick now fits another possession, which is what gives
    those back. Capped, so a pathological run cannot go on for ever. */
+/* round 156: the clock a card should quote. The window seeds itself inside the drive (push, on the live path),
+   which runs AFTER the decision, so the first card of the finish saw no clock and fell back to counting
+   possessions: "Tied late ... Possessions left: 2 for you, 2 for them", caught by test/fb-clock.js. This returns
+   the value the window is about to take, the same arithmetic the window itself uses, so the card and the game
+   cannot disagree. */
+function fbClockAt(st,i){
+  if(!fbClockV()||!st)return undefined;
+  if(st.sec!==undefined)return st.sec;
+  const lf=st.total-i;
+  return (lf<=FB55_WIN&&lf>0)?lf*FB55_SEC:undefined;
+}
 function fbClockMore(st,i){ return fbClockV()&&st&&st.sec!==undefined&&st.sec>=FB55_MINPOSS&&i<st.total+FB55_EXTRA }
 function fbClockV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=FB55_V&&typeof LEAGUE!=="undefined"&&LEAGUE&&LEAGUE.id==="nfl" }
 function fbClockNext(){ return typeof ENGINE_NOW!=="undefined"&&ENGINE_NOW>=FB55_V }
@@ -1115,7 +1142,14 @@ function decisionPoint(state, isUser){
   // before the fourth it's the quarter's clock: "About 18 minutes left" at "end of the third" read as wrong (Grokbot;
   // it was 3 in the quarter plus the fourth)
   const left = Math.max(1, Math.round(60*(total-idx)/total)), inQ = Math.min(15, Math.max(1, left-(4-Math.min(4,q))*15)),
-        clock = q>=4 ? " "+possLeft(total-idx,true) : ` About ${inQ} minute${inQ===1?"":"s"} left in the ${["first","second","third"][q-1]||"third"} quarter.`;
+        _C = (state.sec!=null)?{sec:state.sec,toH:state.toH,toA:state.toA,cHome:state.cHome}:null,
+        /* round 156, the one ledger: where the game HAS a clock, every card quotes it. This line counted
+           possessions in the fourth quarter even once the finish was running on recorded seconds, which is the
+           exact disagreement the ledger exists to end; test/fb-clock.js caught it ("a card still counts
+           possessions while the game has a clock"). Outside the finish there is no live clock, so the quarter
+           wording stays. */
+        clock = _C ? " "+possLeft(total-idx,true,_C)
+              : q>=4 ? " "+possLeft(total-idx,true) : ` About ${inQ} minute${inQ===1?"":"s"} left in the ${["first","second","third"][q-1]||"third"} quarter.`;
 
   // asked on your last possession, when what you need is known: a field
   // goal to win or tie, or nothing less than a touchdown

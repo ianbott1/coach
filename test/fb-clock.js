@@ -1,6 +1,8 @@
-/* Engine 55 (round 156): pro football's finish runs on a real clock and the timeout is a real decision.
-   Five counted groups. It FAILS on the published build, which has no clock at all, and a group that never
-   runs is itself a failure (this file's own rule). */
+/* Engine 55 (round 156): pro football's FINISH runs on a real clock, and the cards that exist quote it rather than
+   counting possessions. Four counted groups. It FAILS on the published build, which has no clock at all, and a
+   group that never runs is itself a failure (this repo's own rule).
+   NOTE: the timeout CARD was built in this round and withdrawn, because paired by seed it was a best button (36
+   games to 4). 50_drives.js records why and what was measured. This file tests the clock, not a decision. */
 const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'golden.js'),'utf8');const m={exports:{}};
 new Function('require','module',src.slice(0,src.indexOf('const args'))+'\nmodule.exports={load};')(require,m);
@@ -12,64 +14,56 @@ const tmp=path.join(require('os').tmpdir(),'fbclk-'+process.pid+'.html'); fs.wri
 m.exports.load(tmp); fs.unlinkSync(tmp); const ev=globalThis.__ev;
 ev('newDynasty("Dallas",5,"T")');
 
-const G={clock:0, spend:0, honest:0, same:0, bounded:0};
-let bad=0;
+const G={finish:0, falling:0, replay:0, words:0}; let bad=0;
 const fail=(g,msg)=>{ console.log('MISMATCH ['+g+'] '+msg); bad++ };
 
 const r=JSON.parse(ev(`(function(){
-  function play(sd,ans){
+  function play(sd){
     const rng=new RNG(1000+sd*7919);
     let G; try{ G=makeLiveGame(rng,1500,1500,"balanced","balanced",{home:true,away:false},null,null) }catch(e){ return null }
     if(!G||!G.next)return null;
-    let guard=0,last=null,cards=[],after=0,seen=false;
-    while(guard++<80){
+    let guard=0,last=null,said=[];
+    while(guard++<90){
       let r; try{ r=G.next() }catch(e){ break }
       if(!r)break; last=r;
-      if(r.drive&&seen)after++;
-      if(r.ask){ if(r.ask.k==="clock"){ cards.push({sec:r.ask.h, body:r.ask.b, opts:(r.ask.opts||[]).length}); seen=true }
-                 if(G.reply)G.reply(ans) }
+      if(r.ask&&r.ask.b&&/left\\./.test(String(r.ask.b)))said.push(String(r.ask.b).match(/[0-9]+:[0-9][0-9] left\\./)[0]);
+      if(r.ask&&r.ask.b&&/Possessions left/.test(String(r.ask.b)))said.push("POSSESSIONS");
       if(r.done||r.final)break;
     }
-    if(!last)return null;
-    const ds=((last.drives)||[]);
-    return {cards:cards, after:after, score:(last.h)+"-"+(last.a),
-      timed:ds.filter(d=>d.secs!=null).map(d=>({took:d.secs,left:d.left,toH:d.toH,toA:d.toA})),
-      sig:ds.map(d=>[d.kind,d.pts,d.secs==null?'-':d.secs].join(':')).join('|')};
+    if(!last||last.h==null)return null;
+    const ds=(last.drives)||[];
+    /* every drive carries a duration now that the ledger records one, so the FINISH's drives are the ones that
+       really spent the live clock: those carry both sides' timeouts. */
+    return {timed:ds.filter(d=>d.toH!=null).map(d=>({took:d.secs,left:d.left})), said:said,
+      sig:ds.map(d=>[d.kind,d.pts,d.secs==null?'-':d.secs].join(':')).join('|'), score:last.h+'-'+last.a};
   }
   const out=[];
-  for(let sd=1; sd<=220 && out.length<6; sd++){
-    const a=play(sd,"stop"); if(!a||!a.cards.length)continue;
-    const a2=play(sd,"stop"), b=play(sd,"run");
-    out.push({seed:sd, stop:a, stopAgain:a2, run:b});
+  for(let sd=1; sd<=140 && out.length<8; sd++){
+    const a=play(sd); if(!a||!a.timed.length)continue;
+    out.push({seed:sd, a:a, again:play(sd)});
   }
   return JSON.stringify(out) })()`));
 
-if(!r.length)fail('clock','no pro game in 220 reached the timeout card: the finish is not running a clock');
+if(!r.length)fail('finish','no pro game in 140 produced a timed finish: the clock is not running');
 r.forEach(c=>{
-  // 1: the card came up and says a time and the timeouts, in words
-  G.clock++;
-  if(!/\d:\d\d left/.test(c.stop.cards[0].sec))fail('clock','the card does not state a time: '+c.stop.cards[0].sec);
-  if(!/timeout/.test(c.stop.cards[0].body))fail('clock','the card does not mention timeouts');
-  if(c.stop.cards[0].opts!==2)fail('clock','the card should offer two answers, not '+c.stop.cards[0].opts);
-  // 2: taking the timeouts really spends them and really saves clock
-  G.spend++;
-  const sp=c.stop.timed.filter(d=>d.toH===0||d.toA===0);
-  if(!sp.length)fail('spend','seed '+c.seed+': answering "stop" spent no timeouts');
-  // 3: the clock never lies - it only ever runs down, and the drive that follows a card fits the time it stated
-  G.honest++;
-  let prev=null, okOrder=true;
-  c.stop.timed.forEach(d=>{ if(prev!=null&&d.left>prev)okOrder=false; prev=d.left });
-  if(!okOrder)fail('honest','seed '+c.seed+': the clock went UP between drives: '+JSON.stringify(c.stop.timed));
-  // 4: the same answers replay the same finish
-  G.same++;
-  if(c.stop.sig!==c.stopAgain.sig||c.stop.score!==c.stopAgain.score)
-    fail('same','seed '+c.seed+': the same answers gave a different finish');
-  // 5: the finish stays inside its cap, and the two answers are not identical in every game
-  G.bounded++;
-  if(c.stop.timed.length>6)fail('bounded','seed '+c.seed+': the finish ran '+c.stop.timed.length+' timed drives');
+  G.finish++;
+  if(c.a.timed.length<2||c.a.timed.length>8)
+    fail('finish','seed '+c.seed+': '+c.a.timed.length+' timed drives, which is not a finish');
+  if(!c.a.timed.every(d=>d.took>=18&&d.took<=320))
+    fail('finish','seed '+c.seed+': a drive spent '+JSON.stringify(c.a.timed));
+  G.falling++;
+  let prev=null, ok=true;
+  c.a.timed.forEach(d=>{ if(prev!=null&&d.left>prev)ok=false; prev=d.left });
+  if(!ok)fail('falling','seed '+c.seed+': the clock went UP: '+JSON.stringify(c.a.timed));
+  G.replay++;
+  if(!c.again||c.again.sig!==c.a.sig||c.again.score!==c.a.score)
+    fail('replay','seed '+c.seed+': the same game played twice gave a different finish');
+  /* the wording: where a late card speaks, it must quote the clock and never count possessions */
+  if(c.a.said.length){ G.words++;
+    if(c.a.said.indexOf("POSSESSIONS")>=0)
+      fail('words','seed '+c.seed+': a card still counts possessions while the game has a clock'); }
 });
-const differ=r.filter(c=>c.run&&c.stop.sig!==c.run.sig).length;
-if(r.length&&!differ)fail('spend','the answer changed nothing in any of the '+r.length+' games measured');
+if(!G.words)fail('words','no late card spoke in any game measured, so the wording is untested');
 Object.keys(G).forEach(k=>{ if(!G[k])fail(k,'this group never ran, so it proves nothing') });
-console.log((bad?'MISMATCH ':'MATCH ')+JSON.stringify(G)+' games='+r.length+' answersDiffered='+differ);
+console.log((bad?'MISMATCH ':'MATCH ')+JSON.stringify(G)+' games='+r.length);
 process.exit(bad?1:0);
