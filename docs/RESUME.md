@@ -9,9 +9,37 @@ Round 153 (engine 53) is also built and frozen and also unmerged.
 Ian merges and publishes. That is his, and it is not what this session waits on.
 
 ## Running
-Nothing. Round 155 item 1 (the cup wording) is DONE and fully gated: soccer's SIXTEEN targeted tests all MATCH
-(ten node, five browser, sc-motion alone because it counts frames), and both goldens show `screens` only once the
-round's engine bump is forced back out. Item 3 (the empty guard) is DONE.
+Nothing.
+
+## Round 155: three of its four items are DONE and gated
+1. **Cup wording (Instinct item 8): DONE.** All three slips measured on real screens, fixed, measured again.
+   Soccer's sixteen targeted tests MATCH.
+2. **Ice time in a finished hockey box score: DONE.** The minutes are made in the lines pass and written onto
+   drives[0]; that pass runs only when the game is first played, and a finished game keeps no drives, so nobody
+   recomputed them. 96_moments now calls sportReplayFill on the replayed copy and hockey re-runs the pass, seeded
+   as the season seeds it. test/hk-toi.js, five groups on three games: the column appears, 36 men, 7.8 to 24
+   minutes, stable across two replays, and the per-game logs are untouched so nothing is double-credited. It
+   FAILS on the published build (9 of 15), which is what makes it evidence. Hockey's ten gate tests and three
+   browser tests MATCH.
+3. **The empty guard: DONE.** Three tests that reported MATCH over zero work now fail instead.
+
+**The core change was checked across all seven.** 96_moments is shared, so all seven fast goldens were run at
+ENGINE_NOW=54 (the round's engine bump forced back out): six MATCH exactly and only soccer moves, by one field,
+`screens`, from the cup wording. Hockey's own golden does not move, because its walk never opens a box score.
+
+## Next action
+4. **Soccer's win-spread drift**, the one open question carried over from round 154. Published to engine 53 is
+   -0.05 and -0.09, 53 to 54 a further -0.02 and -0.03, so most of it belongs to round 153's weather rather than
+   to added time. Worth understanding before a third round pushes the same way.
+
+Then: freeze round 155, re-record soccer's two goldens and hockey's if they move, and gate. NOT before, because
+the build list is only closed once item 4 is decided.
+
+## Found in passing, not fixed
+`test/hk-engine.js` and `test/hk-decisions.js` both crash outright, on this build and on the published one
+(`planAmpV is not defined`, `R_SLOPE is not defined`). Neither is registered in the tier, so neither is a gate:
+they are hand-run calibration tools that have bit-rotted. `test/sc-engine.js` is likewise unregistered, though it
+still runs.
 
 
 ## Round 155 so far: Instinct's three cup slips, measured and fixed
