@@ -832,7 +832,42 @@ git checkout main && git merge --ff-only round149 && git push origin main
 - Goldens: seven fast and seven full (cfb's full was missed first time and is now recorded), all MATCH the final
   build, so nothing went stale behind the last fixes.
 
-**Running:** THE FAST TIER on round 153 (engine 53, weather), WORKERS=4 BROWSERS=4, started 18:18. Log: /private/tmp/claude-501/s/085514742691/scratchpad/tier153.log, done marker tier153.done. Nothing else runs beside it. Known failures to expect: call-pixel, game-page, hl-hurt and the five older ones, all of which fail on the published build too.
+**Running:** nothing.
+
+## THE TIER ON ROUND 153: read, 19:26. 5 new failures, 4 known. Here is every one, measured.
+
+The five were re-run against the PUBLISHED root build (BUILD_ID 607070c, zero weather markup) to separate mine from
+pre-existing. That control run is the evidence for each line below.
+
+PRE-EXISTING (fail on the published build too; now written into test/known-failures.json so no tier re-reads them):
+- every played game opens its own page: published MISMATCH 7 of 4583 checks, mine 8 of 4530.
+- a tap where a live control was is not a call (390px): published MISMATCH 2 failed, mine the same 2.
+- a hurt man is never in a clip (six games): published MISMATCH, mine the same, baseball's leg.
+Also taken OUT of known-failures.json: "long careers hold the league's shape" now PASSES, so the tier said so.
+
+MINE, FIXED: a baseball call inside an inning, the score never steps back. The guard this file exists for,
+back===0, passed with 0 violations in 72 calls. It failed on `mid>=2`, a SAMPLE FLOOR: 24 games gave 6 calls inside
+an inning on the published build and only 1 on mine, because weather takes hits off and fewer men reach base, so
+fewer calls arrive mid-inning (8.6% of calls down to 1.7%). The test now plays 100 games: 266 calls, 4 inside an
+inning, 143 held, 0 stepped back, MATCH. 44 games landed exactly on the floor of 2 and would have flaked again.
+
+MINE, NOT FIXED, and the honest statement of it: soccer's one ledger, 2 of 28,394 checks, one fixture.
+Everton v Arsenal, step 28, in the live panel Everton's row reads "Morgan, 2 goals, 2 shots". Measured:
+- Everton's 24-man roster contains NO Morgan. Its 14 men in the box account for 3 goals and 8 shots.
+- The team box says 10 shots. The 2 missing shots are exactly Morgan's.
+- Arsenal, the OPPONENT in that fixture, is #17 Joe Morgan. So the panel credits an opponent with two Everton goals.
+- Soccer has no own goals (the only "own goal" in the source is a goal LINE), so that explanation is dead.
+- The panel names men from the highlight CLIPS, not from the goal events: the events carry no player index at all
+  (j=undefined on all 7 goals). `liveStats` keys a row on c.tm+"|"+c.who, so a clip arrived carrying Everton as its
+  team and an Arsenal man as its who.
+What I can and cannot claim: the code I wrote for weather does not touch clip naming, rosters or sides at all; it
+multiplies the scoring rate. Weather changed the course of this match and the new course hits a defect in how a clip
+names its man. I have NOT proven that defect predates weather, only that my own change does not contain it, and the
+published build passed all 28,702 of its checks on its own seed.
+
+**Next action: Ian's call. Either dig out the clip-naming defect now, or carry it as the first item of round 154,
+whose whole subject is the game reporting what it simulated. The defect sits in highlight code shared by all seven
+games, so it deserves a round rather than a patch onto a frozen build.**
 
 ## ROUND 154 (Ian chose it, 14 December ~18:40): the match record. NOT STARTED, and here is why.
 
