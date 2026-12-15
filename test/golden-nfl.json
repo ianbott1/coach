@@ -1,5 +1,5 @@
 {
- "fp": "bbddfcc485b70cdf",
+ "fp": "9338fadb6d0755c2",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -970,6 +970,11 @@
    "fp": "bbddfcc485b70cdf",
    "from": "d99e06fc51f1f42c",
    "note": "Round 156, engine 55. Pro football's finish runs on a real clock (four possessions out, 150 seconds a possession, each drive spending its own duration) and the finish ends on the clock rather than the possession count; the timeout is its own decision card in the last two minutes. Pro football's season record moves broadly, which is what the engine change does. The other six sports move `universe` alone, from the engine bump itself. Also in this round: the age-1 placeholder centre on pro football's roster screen, which showed a generation index through a classTag that formats ages."
+  },
+  {
+   "fp": "9338fadb6d0755c2",
+   "from": "bbddfcc485b70cdf",
+   "note": "Round 156, after the build list closed. Pro football's longer careers move because the timeout CARD was withdrawn: it was measured as a best button (36 paired games to 4) and removing it removes a decision that fired from season 2 on, which changes call counts and the games after them. The fast golden did not move, because the card does not come up in season 1's walk, which is this repo's own warning that a short golden says nothing about a long one. The recorded clock and the drive ledger are also in this build and were measured to change no result on their own (both footballs MATCHed their engine-55 goldens before the withdrawal)."
   }
  ],
  "result": {
@@ -1008,19 +1013,19 @@
     "heis": "9a139684a7c4d4db",
     "history": "5d73a1091b13d0b9",
     "universe": "ab6ebbcdf4768426",
-    "screens": "b670bacc2c9fda90"
+    "screens": "52c1c6c1e0eade16"
    },
    {
     "year": 2029,
-    "games": "db336cd7cdc81fcf",
-    "post": "b4645788125714aa",
+    "games": "2104405b3435d379",
+    "post": "2c9d57acef9b9d63",
     "champion": "New England",
-    "rec": "a473a322884ee4ad",
-    "poll": "8e5d0d752b41e065",
-    "heis": "78eec361ac2f3bb6",
-    "history": "fef08a1122592d97",
-    "universe": "db4b803415fbd389",
-    "screens": "a6f6e2d2fe040864"
+    "rec": "ef36e10de2f247c5",
+    "poll": "01eff9a88fc4cd31",
+    "heis": "6a9ff63aaeb33728",
+    "history": "dcada58b80c55248",
+    "universe": "8065f79efa8d8d29",
+    "screens": "3b6603f642e57222"
    }
   ],
   "Tennessee#2024": [
@@ -1034,43 +1039,43 @@
     "heis": "e802246f74a3941f",
     "history": "f9711d02ac54caf9",
     "universe": "b583663ff42466d6",
-    "screens": "5128834793a6fe84"
+    "screens": "1e5a5f9015f4ad8b"
    },
    {
     "year": 2027,
-    "games": "c26606cf2a23237e",
+    "games": "1eaf3d12b4b1a210",
     "post": "48e5d59c331031a9",
     "champion": "Cincinnati",
     "rec": "a6cdded845121fa4",
-    "poll": "b25a52ac9c6cffc5",
+    "poll": "e9706aed456bf257",
     "heis": "2e177849cf5ac95d",
-    "history": "436d9ab2b5d4f82c",
-    "universe": "fddc67cb40c5ce56",
-    "screens": "d139363c8eb1d843"
+    "history": "1ce38a8e0119799e",
+    "universe": "2ab5212fda3c0a7c",
+    "screens": "07be91befd100f93"
    },
    {
     "year": 2028,
-    "games": "2a0ae81b65020e97",
+    "games": "b406b91f4fe526da",
     "post": "279dbdd0172cf3fe",
     "champion": "San Francisco",
     "rec": "a9e812681060ade6",
     "poll": "2e1e4c6db789b04d",
-    "heis": "b7eb0ce7ee93215c",
-    "history": "c38bc1ea6c4c79dc",
-    "universe": "a1e87d630635d5f7",
-    "screens": "b255b4c8a6f502b4"
+    "heis": "3d0973db88b132af",
+    "history": "767fe5d0bb57af69",
+    "universe": "7d043079d4e9f768",
+    "screens": "5d431b0be13c5d7a"
    },
    {
     "year": 2029,
-    "games": "741ecf564fa0672b",
-    "post": "f5e00531f74cebf8",
-    "champion": "Green Bay",
-    "rec": "646f1160489583b8",
-    "poll": "7c187b6bb3289b21",
-    "heis": "72d5e922a4ef8588",
-    "history": "68f3749045043a50",
-    "universe": "b1c7634172a52f03",
-    "screens": "2acc3b3bd64177d6"
+    "games": "d74e77984065981d",
+    "post": "ea5d1b267308a7ea",
+    "champion": "NY Jets",
+    "rec": "37457c712ced9b06",
+    "poll": "6f5007006016e96c",
+    "heis": "ad830535706e4cb5",
+    "history": "1da8186ec9a14911",
+    "universe": "837cc6f4c2370fb0",
+    "screens": "c804e5303fe1d9f8"
    }
   ],
   "Detroit#777": [
@@ -1083,8 +1088,8 @@
     "poll": "dbdd71d156d5fa68",
     "heis": "b23121cfa3f14088",
     "history": "16e2531fbf8ef3a8",
-    "universe": "bf10e6b28e61d2ba",
-    "screens": "0255e4aab0839b43"
+    "universe": "b22bbc4c7e07dc18",
+    "screens": "286d5578851e7c0b"
    },
    {
     "year": 2027,
@@ -1095,8 +1100,8 @@
     "poll": "298ea3d324b56727",
     "heis": "a43fc57202509f8c",
     "history": "b3203f98a3035242",
-    "universe": "07378ef7f085bfa9",
-    "screens": "a50596d4a11641af"
+    "universe": "3600434c3cb4b37f",
+    "screens": "56eedc7eb20a188e"
    },
    {
     "year": 2028,
@@ -1107,8 +1112,8 @@
     "poll": "fdc2646a4d8c6ff9",
     "heis": "ada0ddea33d78d31",
     "history": "0eb63a5f81edab2d",
-    "universe": "f37331042ab92de7",
-    "screens": "33e0a0506382b0c0"
+    "universe": "d3c8467515baa662",
+    "screens": "5d3b61bdd83ae39a"
    }
   ],
   "NY Giants#31337": [
@@ -1120,33 +1125,33 @@
     "rec": "57e9554f9466ae1b",
     "poll": "c8521888124844ae",
     "heis": "7e6a5fce0af22679",
-    "history": "fb569df097ed3a4b",
-    "universe": "01691b985833b52b",
-    "screens": "6cec58230f71ccd8"
+    "history": "1e6a9128c08058ea",
+    "universe": "fc8b95f929551e9e",
+    "screens": "21c8d4985ef4fa74"
    },
    {
     "year": 2027,
-    "games": "db4fa28956e8e2d5",
+    "games": "435c0789b2e40875",
     "post": "1490542e0ce1795e",
     "champion": "Dallas",
     "rec": "d7c52db8f6163be7",
-    "poll": "d028fd114803447d",
+    "poll": "82076e7d1dd091a6",
     "heis": "c55da93b327d4fe2",
-    "history": "13961f1170a76867",
-    "universe": "47027bf51e908db3",
-    "screens": "9ed42ea9d51c080b"
+    "history": "f33c6841ccfa24f7",
+    "universe": "c7dfe59382ff87bf",
+    "screens": "69e8432b44259433"
    },
    {
     "year": 2028,
-    "games": "fc12622955512bc0",
+    "games": "deb2fbf07685d4eb",
     "post": "ee89b821d1deded5",
     "champion": "Carolina",
     "rec": "26851dfd60098114",
     "poll": "f869804c2b1ad681",
     "heis": "1cc98da6f5df807b",
     "history": "af2f12f1aca52241",
-    "universe": "bf711bfd8dd5f53e",
-    "screens": "9b1f1258c799c814"
+    "universe": "420cc8725a9e017d",
+    "screens": "b4c408471180da44"
    }
   ],
   "schedules#60": [

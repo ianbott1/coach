@@ -6457,19 +6457,42 @@ timeouts" is a BEST BUTTON, which breaks this repo's own design rule.
 The cause is in the engine, not the wording: nothing downstream reads `toH`/`toA`, the card fires once a game, and
 `st.total+FB55_EXTRA` caps the finish so the opponent never answers the drive the saved clock buys. The card's own
 text promises a cost ("one you will not have to stop it with later") that the engine does not charge.
-Fix, not yet built: make a KEPT timeout buy clock on the user's own drive the same way a spent one takes clock off
-theirs, and let the clock rather than a fixed possession cap decide how many more drives fit, so saved seconds can
-also hand the opponent a reply.
+**OUTCOME: the card was WITHDRAWN in the same round.** Three fixes were built and measured and none worked.
+Raising FB55_EXTRA from 1 to 2, so the opponent could answer the drive a stop buys, changed NOTHING: the same 4
+paired wins to 36 and the same 106 extra drives, because the 90-second floor binds before the cap does. Having the
+offence spend its own timeouts to shorten its own drive cut the card from 177 firings in 900 seeds to 6, because
+the auto-spend ate the player's timeouts before the decision existed. Urgency following the timeouts, using this
+file's own `aggr:"urgent"` two-minute-drill odds, gave 4 to 29.
+The structural reason all three fail: a stopped clock saves 114 seconds and a possession costs about 150, so
+stopping can only ever add YOUR last drive and the opponent can never reply. Any way of adding a free possession is
+a best button. The trigger is left in the code behind `if(false&&...)` with the measurements beside it, so nobody
+rebuilds it the same way, and `test/fb-clock.js` now tests the clock rather than the card.
+Withdrawing it moved pro football's FULL golden (games, poll, history, screens) while its fast one still matched,
+because the card fired from season 2 on and not in season 1's walk. Re-recorded once, after the list closed.
 
 Three faults found by measurement, each of which made the feature do nothing: the clock ran only on the SIMMED
 path while the cards are asked on the LIVE one; the live game still ended on the possession count, so saved
 seconds bought nothing (either answer gave bit-identical 205-193-2); and the card first came up at 7:16, which is
 late but is not the two-minute drill.
-**What it does NOT do, measured.** A rewatch still shows a fabricated clock. `gameScript` (`70_watch.js`) builds
-its drive sequence from the FINAL SCORE through `scoreParts` and never reads `g.drives`: it produced 24 rows for a
-game the engine played in 20. So the real clock cannot reach that screen without Muse's one-ledger build, and an
-edit there to prefer `drive.left` was written, measured as unable to ever fire, and reverted rather than left as
-dead code. The player does see the true clock where the decision is made, because the card quotes it.
+**The one ledger, part one** (Instinct #2, Muse #1, the only item both reviewers rank at the top). A claim I made
+first and withdrew: that the rewatch reconstructs a game from its final score. It does not. `startWatch`
+(`75_screens.js:11`) picks `driveScript(g,drives)` whenever a game carries drives and only falls back to
+`gameScript`, which does reconstruct from `g.hp`/`g.ap` through `scoreParts`, when it does not. The drives were
+real; the CLOCK was not. `driveScript` took it from `fbClock(q,idx,total)`, which interpolates
+`3600*(total-idx)/total` with an `((idx*37)%40)` jitter, the same shape as the "About 6 minutes" guess a tester
+already caught.
+So the game now RECORDS a duration for every drive and the screen reads the record (`fbClockLedger`, and
+`fbClockOf` in place of `fbClock` where a drive carries it). The finish's drives keep the exact seconds they spent,
+so the decision and the display cannot disagree; the earlier drives fill the rest of the hour. Measured: every
+drive carries it, the durations sum to the hour (3598 to 3601), the clock never runs backwards, and a game reads
+Q1 11:01 down to Q4 0:00.
+One real bug, found by measurement. The pass first drew from the GAME'S OWN rng and moved nine golden fields at
+engine 55 (games, rec, history, champion among them): it consumed from the shared stream, so every later game in
+the season came out different. It has its own seed now, from the game's own record. A clock written after the fact
+must not touch the stream that decided the game.
+**What it does NOT do.** `d.q` is still an even split of the drive list rather than a quarter derived from the
+recorded clock, so a drive near a boundary can read a time belonging to the quarter next door. That is the rest of
+the piece. The other six sports are untouched: this record is pro football only.
 
 **Ice time in a finished game's box score (hockey).** Testers had season ice time on the player page and none
 in a finished game's box. The minutes are made in the LINES pass (`hockey/10_players.js`, engine 34 and up),

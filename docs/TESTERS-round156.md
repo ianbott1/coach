@@ -40,10 +40,17 @@ the real change.
 
 ## What this round does NOT do, so you are not surprised
 
-A rewatch of a finished game still shows a made-up clock. That screen reconstructs the game from its final score
-rather than from what the engine actually played, so its times and its drive count can both differ from the real
-ones. We know, we measured it (it drew 24 drives for a game played in 20), and fixing it means rebuilding that
-screen on the engine's own record, which is its own piece of work. The clock the DECISION quotes is the real one.
+**The quarter a drive is listed under is still an even split of the drive list, not the clock.** The TIME on each
+line is now the real one, but which quarter it sits in is worked out from where the drive falls in the game rather
+than from the recorded clock. So a drive near a quarter boundary can read a time that belongs to the quarter next
+door. That is the rest of this piece and it is not in this build.
+
+**The other six games still show a clock laid over their play.** This round's record is pro football only. Hockey's
+periods, basketball's stretches and soccer's minutes are unchanged, so the things Muse listed for them (a
+power-play goal stamped before the penalty, a three credited to a scoreless player) are still there.
+
+**A game with no stored drives still falls back to a reconstruction.** If a game in your save has no drive record,
+the rewatch rebuilds a plausible one from the final score, as it always has. New games carry the record.
 
 ## Also in this round
 
