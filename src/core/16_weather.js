@@ -82,11 +82,8 @@ function wxWords(w){
 /* The conditions as a line for the live screen. Drawn from core rather than from each sport's board, so one
    insertion serves football, baseball and soccer and the three indoor games are untouched by construction. */
 function wxLiveHTML(){
-  if(typeof live==="undefined"||!live||!live.g)return "";
-  const g=live.g, at=(g.neutral&&g.site)?g.site:g.home;
-  const step=(live.w!=null)?live.w:((typeof SEA!=="undefined"&&SEA)?SEA.step:0);
-  const year=(typeof SEA!=="undefined"&&SEA)?SEA.year:0;
-  const w=wxFor(at,g.away,year,step);
+  /* round 154: the same resolver the field is painted from, so the words and the sky always agree */
+  const w=(typeof wxLiveNow==="function")?wxLiveNow():null;
   return w?`<div class="wxline wxlive">${wxWords(w)}</div>`:"" }
 
 /* ---- Round 154: weather you can SEE ------------------------------------------------------------------------
@@ -103,11 +100,20 @@ function wxV54(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=54 }
 
 /* The live match's weather, or null. Shared by the text line and the drawing so the two can never disagree. */
 function wxLiveNow(){
-  if(typeof live==="undefined"||!live||!live.g)return null;
-  const g=live.g, at=(g.neutral&&g.site)?g.site:g.home;
-  const step=(live.w!=null)?live.w:((typeof SEA!=="undefined"&&SEA)?SEA.step:0);
-  const year=(typeof SEA!=="undefined"&&SEA)?SEA.year:0;
-  return wxFor(at,g.away,year,step) }
+  /* Round 154, and a fault the football session measured, not me: this read `live` alone, so a REWATCH or another
+     club's replay drew a clear field while the line of text above it still named snow. A contradiction on screen is
+     worse than drawing nothing, so the text line and the painters now resolve through this one function and cannot
+     disagree. A rewatch carries its own step (watch.step, set right after startWatch at every call site). The year
+     is the season in progress, which is right for a replay of this season's games, and replayGame only replays
+     those; a rewatch of an older season would name the wrong sky, and no path reaches one. */
+  const pick=(g,step)=>{ if(!g)return null;
+    const at=(g.neutral&&g.site)?g.site:g.home;
+    const year=(typeof SEA!=="undefined"&&SEA)?SEA.year:0;
+    return wxFor(at,g.away,year,step) };
+  if(typeof live!=="undefined"&&live&&live.g)
+    return pick(live.g,(live.w!=null)?live.w:((typeof SEA!=="undefined"&&SEA)?SEA.step:0));
+  if(typeof watch!=="undefined"&&watch&&watch.g&&watch.step!=null)return pick(watch.g,watch.step);
+  return null }
 
 /* How the sky sits on the ground. tint is laid over the playing surface at alpha a; fall is the particle kind.
    Severity 2 is plainly heavier than severity 1 in every row, which is the thing a player actually notices. */

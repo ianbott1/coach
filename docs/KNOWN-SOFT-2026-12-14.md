@@ -1,0 +1,57 @@
+# Round 154: what is proven, and what is not
+
+Written for Ian before the freeze, so the tester note claims only what was measured. Worst first.
+The football items are the football session's own words; the weather ones are mine.
+
+## Football
+
+1. **The two-point conversion rate is not fitted to anything.** 0.455 taken from the real college rate and scaled
+   by the Elo gap the way fourth down is. From the third overtime it decides college games outright, so it is the
+   number with the most weight and the least evidence behind it. All that is measured is that it fires: 42 tries in
+   178 overtime games over 4,000, 20 of them good. Nobody has checked what it does to who wins a long overtime.
+2. **The pro safety rate is a chosen number.** A possession starting inside its own ten that scores nothing becomes
+   a safety at 0.10, giving 5 safeties in 1,035 overtimes over 20,000 games, never compared against the real rate
+   per drive. The first version was unreachable and fired 0 times in 4,000 games before it was caught; the branch
+   is proven only because the test forces it.
+3. **A college third overtime and a pro safety draw NO highlight clip.** Those series appear in the drive chart,
+   the box score and the play feed, and nothing is animated in the Full game view. Measured: 6 two-point series
+   across 22 overtime games in one replayed college season, so a player will hit this. The clearest known hole in
+   round 154's football work.
+4. **The ten-minute pro budget is a calibration, not the rule.** Three possessions gives 64 ties in 188 overtimes,
+   1.6% of games against a real 0.5%, because the engine's overtime possessions are whole drives with no clock in
+   them. It is set to five to hit the real rate. The honest statement is that the TIE RATE is right, not the clock.
+5. **The tie is measured on standings, division order, seeding, champion and page errors over seven seasons.** It
+   is NOT measured on the dynasty history pages, the board's season grade arithmetic, or the pregame win-chance
+   panel, which shows no tie column because that panel is gated on the soccer draws flag rather than the new one.
+   If a tie breaks anything it will be in one of those three.
+6. **The coached overtime path has never ASKED the player anything.** It is asserted over 400 games a title with
+   the first option always taken, because the decision points are driven by regulation drive indexes and do not
+   reach past them. A person coaching a game gets the right overtime, but is never offered a call inside it, and
+   whether he should be was not measured.
+7. **The kicking ceiling moves the clamp only**, keeping the old mean and spread, giving about one made kick of 65
+   to 69 yards per 272 pro games. About right by eye, not measured against a real rate of 60-plus attempts.
+
+## Weather, and these are mine
+
+8. **A rewatch drew a clear field while the text above it named snow.** Found by the football session, not by me,
+   because my resolver read the live match alone. Fixed: the words and the sky now come from one function and
+   cannot disagree, and a wet rewatch paints 96 particles with its tint. Baseball's rewatch found no replayable
+   game in the probe, so that leg is soccer-proven only.
+9. **A rewatch of an OLDER season would name the wrong sky**, since the year is taken as the season in progress.
+   No path reaches one today, because only this season's games are replayable.
+10. **Weather is seen on the clip surface and the football field, not on every surface.** Soccer's and baseball's
+    `fieldSVG` is dead code and was never skinned; football's is live and takes the SVG layer.
+
+## Soccer
+
+11. **Added time has no 1 to 2 minute floor in practice**, so the base is a shade high: the spread runs 3 to 8 with
+    a mean near 4.8.
+12. **Added time is played at the end of the match only**, not at the end of each half.
+13. **A 0.6% gap between offsides produced and tallied** (10,549 against 10,486 over 2,897 games), inside what a
+    stretch boundary explains and not chased.
+
+## The ledger, which did not ship
+
+14. **Most men have no stable id.** `rid` is set in one place, for men loaded from real data; every generated man
+    has none. So an event ledger keyed by id identifies some men and not others. The first step for a later round
+    is giving every man an id at creation, with a migration for saved careers.
