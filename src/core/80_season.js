@@ -277,8 +277,16 @@ class Season{
     let hp=gs.h, ap=gs.a, m=hp-ap;
     // a level score: a draw (soccer), a shoot-out's winner, or (other sports) never
     const pens=LEAGUE.draws&&gs.pens?gs.pens:null;
-    if(m===0&&!(LEAGUE.draws&&(gs.draw||pens))){ if(this.rng.r()<0.5)hp+=3; else ap+=3; m=hp-ap; }   // safety net only
-    const draw=LEAGUE.draws&&m===0&&!pens;
+    /* Round 154: a level final score is allowed by TWO different things. LEAGUE.draws is soccer's whole
+       settlement (a point for a draw, three for a win) and it also switches the books to pounds and calls free
+       agency the transfer window, so pro football cannot use it to play a ten-minute regular-season tie.
+       LEAGUE.ties says only this: a level score stands. No league sets it yet, so with it unset the expression
+       below is exactly LEAGUE.draws and nothing moves, which the hockey fast golden at engine 53 proves either
+       side of this commit. A league that opts in also needs its record to carry a third column (LEAGUE.recText)
+       and its tiebreakers to count a tie as half a win, which is that league's own work and not core's. */
+    const level=LEAGUE.draws||LEAGUE.ties;
+    if(m===0&&!(level&&(gs.draw||pens))){ if(this.rng.r()<0.5)hp+=3; else ap+=3; m=hp-ap; }   // safety net only
+    const draw=level&&m===0&&!pens;
     this.lastDrives=gs.drives;
     if(isUser)this._userDrives=gs.drives;
     const win=draw?null:pens?(pens==="home"?a:b):(m>0?a:b), lose=draw?null:(win===a?b:a);
