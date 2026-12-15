@@ -9,8 +9,7 @@ Round 153 (engine 53) is also built and frozen and also unmerged.
 Ian merges and publishes. That is his, and it is not what this session waits on.
 
 ## Running
-Soccer's FULL golden `--check` (background btozj3qae, log gf155-full.log). Started 04:53, takes about 20 minutes.
-Do not start a second copy. Expected: `screens` only. Then re-record soccer's two goldens, fast and full.
+Nothing. ROUND 155 IS DONE AND FROZEN on branch `round155`, engine 54 (unchanged, deliberately).
 
 
 ## Round 155: three of its four items are DONE and gated
@@ -30,12 +29,24 @@ ENGINE_NOW=54 (the round's engine bump forced back out): six MATCH exactly and o
 `screens`, from the cup wording. Hockey's own golden does not move, because its walk never opens a box score.
 
 ## Next action
-4. **Soccer's win-spread drift**, the one open question carried over from round 154. Published to engine 53 is
-   -0.05 and -0.09, 53 to 54 a further -0.02 and -0.03, so most of it belongs to round 153's weather rather than
-   to added time. Worth understanding before a third round pushes the same way.
+Ian's: he merges round 153, round 154 and round 155, pushes main and publishes. None of that is mine.
 
-Then: freeze round 155, re-record soccer's two goldens and hockey's if they move, and gate. NOT before, because
-the build list is only closed once item 4 is decided.
+Round 155's gate, for the record. No tier: the engine did not change, and CLAUDE.md's rule is that display and
+wording work is gated by the targeted tests plus reading the screen. What ran:
+- soccer: SIXTEEN targeted tests MATCH (ten node, five browser at two at a time, sc-motion alone)
+- hockey: THIRTEEN MATCH (ten node, three browser, hk-ot alone because it counts frames)
+- all seven fast goldens MATCH; soccer's two re-recorded after being proved screens-only in both walks
+- the shared change (96_moments) was checked on all seven, not just hockey
+
+## For round 156, with the evidence already gathered
+1. **Tackles made**: nobody is credited one. Football's files, measured but not built.
+2. **test/hk-engine.js and test/hk-decisions.js crash outright** on this build and the published one
+   (`planAmpV is not defined`, `R_SLOPE is not defined`). Neither is in any tier, so they are hand-run
+   calibration tools that have bit-rotted. `test/sc-engine.js` is likewise unregistered.
+3. **Instinct's items 7, 9 and 10**: pro football's last two minutes as a real decision, assistant coherence,
+   rematches asking new questions. None has been started.
+4. **Soccer's late-career spread**: settled as added time's doing and inside the band, but a third change pushing
+   the same way would start to matter. Worth a look before the next simulation change to soccer.
 
 ## Found in passing, not fixed
 `test/hk-engine.js` and `test/hk-decisions.js` both crash outright, on this build and on the published one
