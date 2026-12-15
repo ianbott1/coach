@@ -33,10 +33,19 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   the binding constraint is the BROWSER cap, not the worker cap (10,428 of those seconds are browser tests, so two
   at a time is 87 minutes on its own, essentially the whole tier). So:
   - **Browsers 4, not 2** (Ian, same message). `WORKERS=4 BROWSERS=4`, which roughly halves a tier.
-  - **The full tier only when the ENGINE changed**, and then once, at the end, after the engine is frozen. For
-    display, wording and navigation work, the targeted tests plus reading the screen are the gate; the testers
-    catch what those miss, and anything they report gets revisited then. That is Ian's call and his risk, taken
-    knowingly.
+  - **A tier runs only when it is clearly a good use of the time** (Ian, 15 December 2026, correcting me: "It's
+    NOT my rule that's a rule you created. We should only run the tiers if necessary and clearly a good use of
+    time"). What IS his, in his own words above, is that tier time was being wasted and that the testers catch the
+    major bugs anyway. "The full tier whenever the ENGINE changed" was MY formulation written into this file as
+    though it were his, and it is not: an engine change is not by itself a reason. Before starting one, say what it
+    could discover that the goldens and the targeted tests cannot, and if the answer is thin, do not run it. For
+    display, wording and navigation work the targeted tests plus reading the screen are the gate.
+    Worked example, round 156 (engine 55, pro football's recorded clock): five of the seven sports changed only in
+    the engine NUMBER, which the goldens already cover; both footballs were byte-identical at engine 54, so no
+    existing career could be touched; and all seven fast and full goldens were recorded and matching. All the risk
+    sat in football's own screens and drive handling, which its own 17 tests cover in about half an hour, against
+    roughly 50 minutes for a full tier at four browsers and 100 at two. The targeted set was the good use of time
+    and the tier was not.
   - **Freeze, then record, then gate.** Round 151 recorded goldens three times because it recorded while more
     engine work was still possible. Never record a golden while the build list is open, and ask whether anything
     else is going in before starting a run measured in hours.
