@@ -227,7 +227,15 @@ const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(
     ok(n>R*30,`${f}: draft class of ${n} in a browser`);
     // selectors, not element handles: each tap re-renders the page, and a held handle can point at the old one
     const open=await p.$('[data-dnopen]'); ok(!!open,`${f}: no way into draft night`); if(!open){ await ctx.close(); continue }
-    await p.click('[data-dnopen]'); await p.waitForSelector('[data-dnpick]',{timeout:5000}).catch(()=>{}); await p.waitForTimeout(300);
+    await p.click('[data-dnopen]'); await p.waitForTimeout(300);
+      // The room opens on the picks BEFORE yours. "Start the draft" / "Next pick" advance one at a time and
+      // "Skip to my pick" jumps to your turn. The draft board, and with it every [data-dnpick] and [data-dnwork],
+      // is drawn only while you are on the clock (91_draftnight.js: if(D.stop&&!waiting)), so waiting for a Draft
+      // button straight after opening the room waits for something that cannot be there yet. That is what made all
+      // 11 of these checks fail on the PUBLISHED build in a shape that reads exactly like a broken draft night.
+      // Measured: pressing this one button turns 0 Draft buttons into 25, in football and hockey alike.
+      if(await p.$('[data-dnskip]')) await p.click('[data-dnskip]');
+      await p.waitForSelector('[data-dnpick]',{timeout:5000}).catch(()=>{}); await p.waitForTimeout(300);
     const wid=await p.$eval('[data-dnwork]',b=>b.dataset.dnwork).catch(()=>null); ok(!!wid===wk,`${f}: workouts ${wid?"offered":"missing"}`);
     if(wid){ await p.click(`[data-dnwork="${wid}"]`); await p.waitForTimeout(400) }
     const d=await p.$('[data-dnpick]'); ok(!!d,`${f}: nothing to draft`);
