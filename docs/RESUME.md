@@ -1,51 +1,43 @@
 # Resume
 
-## Where things stand, 15 December 2026, late morning
+## Where things stand, 15 December 2026, midday
 
-**Rounds 153 to 156 are merged into main and pushed.** main is at round 156's tip. Rounds 153, 154 and 156 are
-contained in it; round155's one extra commit is six lines of `docs/RESUME.md` that round 156 has since rewritten,
-so nothing of substance sits outside main.
-
-**Nothing is published yet.** GitHub Pages serves the pages at the repo ROOT. The release prep is done on branch
-`release156` and the root pages have been replaced there, but that commit is NOT pushed. A push to main is the
-release, and it is Ian's.
+**Rounds 153 to 156 are released and live.** Ian merged and pushed; `origin/main` carries the release commit and
+the root pages serve the new stamps (pro football `25c6ca2`, college `bef543f`).
 
 ## Running
 
-`test/regressions.js` against the root build (background id `bab03nkn5`). Do not start a second copy. It has
-already printed `FAIL soccer: sim-ahead stops start ticked`, which needs the same published-build triage that
-confirm-taps got before it means anything.
+Nothing.
 
-## Release prep: done, on `release156`
+## Done since the release, all on branch `round158`, pushed and UNMERGED
 
-Measured on the exact bytes to be published (`dist/site`), not on a sibling build:
-- Seven fast goldens `--check` against `dist/site/*.html`: MATCH, all seven.
-- `tools/parse-check.sh dist/site`: ok for all seven.
-- Phone shots retaken from `dist/site` after clearing the folder: `SHOTS 28`, read off the run's own last line.
-- Root copy: `dist/site` against the root byte for byte, 0 differences, and `_stampcheck.js .` MATCH on all seven.
-- `confirm-taps .`: MISMATCH 11 of 195, IDENTICAL on the published build, same FAIL lines. Known-soft 38.
-
-**The fast tier did not run on this build.** Two launches were refused by the permission classifier and Ian's rule
-is that a tier runs only when it is clearly a good use of the time. Say this plainly to him rather than implying a
-clean gate.
-
-**I read 7 of the 28 phone shots**, not all 28: both footballs' live and box plus the titles and team page, and
-soccer, hockey and baseball live. All clean. The other 21 are title and team screens for the remaining sports,
-which these rounds did not touch. Ian reviews the shots before the release, so they went to him as files.
+1. **Draft night was never broken.** `confirm-taps` failed 11 checks across pro football, pro basketball and
+   hockey in a shape that reads exactly like a broken draft. It was the test: it opened the room and waited for a
+   Draft button, but the board is drawn only while you are ON THE CLOCK, and the room opens on the picks before
+   yours offering "Start the draft" and "Skip to my pick". Measured: pressing that one button turns 0 Draft
+   buttons into 25. With the fix, `confirm-taps .` is MATCH 195, every check passing.
+   One scar: the first commit claimed this fix and did not carry it, because creating the branch I ran
+   `git checkout release156 -- test/confirm-taps.js` and wiped the edit. Re-applied and re-measured AFTER the
+   edit, not before.
+2. **Round 159, the live header quotes the card's own clock** (known-soft 37, closed). Measured over 400 games:
+   418 cards quote a time, the header agreed with 0 of them before and 418 of 418 after.
+   `test/fb-headclock.js` is in the fast tier and FAILS on the build before it (341 of 341 disagreeing). Gated on
+   `fbClockV()`, so engine 54 is untouched by construction; both footballs byte-identical at 54; fb-clock and
+   fb-ledger MATCH; both fast goldens unmoved, which is itself why nothing caught this.
 
 ## Next action
 
-1. Triage regressions' soccer sim-ahead FAIL against the published build, exactly as confirm-taps was triaged. If
-   it fails there too, it is pre-existing and the release is unaffected; record it and say so.
-2. The release push is Ian's: `git checkout main && git merge --ff-only release156 && git push origin main`.
-
-## Round 157 exists and is EMPTY of source changes
-
-I tried to make the live header read the recorded clock and reverted it the same morning. Measured over 1092 real
-live frames it fired 35 times, every one at left 0 or 1, because the ask response carries no drives, so while a
-card is up there is no record for the header to read. The branch now differs from main only in docs. The real
-fault and the right fix are in known-soft 37.
+**Triage `test/regressions.js`, which finished MISMATCH 12 of 11350 against the root build.** Log:
+`/private/tmp/claude-501/s/085514742691/scratchpad/reg.log`. Nothing here is triaged yet, so none of it is known to
+be new. Run the same test against the PUBLISHED build (`$S/mainsrc/dist`) and compare FAIL lines, exactly as
+confirm-taps and boxscores were triaged; only what fails here and NOT there is this week's doing.
+Worth looking at first, because a player sees them:
+- `football-coach.html: Georgia's starters average shown null, true 78` and the same for soccer's Aston Villa (71).
+- `football-coach-pro.html: draft night not finished after every pick`.
+The rest: college basketball's healthy-backup promotion costing strength, baseball's win chance 5.1 points off the
+engine, soccer's sim-ahead stops, a college football milestone under "has fired you".
 
 ## Standing
 
 The "06:15 fallback" was my own invention, Ian rebuked it, it is deleted, and it must never come back.
+Ian merges and pushes. `round158` carries both pieces above and is waiting on him.
