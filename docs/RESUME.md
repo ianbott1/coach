@@ -36,6 +36,12 @@ wording work is gated by the targeted tests plus reading the screen. What ran:
 - soccer: SIXTEEN targeted tests MATCH (ten node, five browser at two at a time, sc-motion alone)
 - hockey: THIRTEEN MATCH (ten node, three browser, hk-ot alone because it counts frames)
 - all seven fast goldens MATCH; soccer's two re-recorded after being proved screens-only in both walks
+- all seven FULL goldens checked, which CLAUDE.md asks for once per batch and I had skipped: six MATCH untouched
+  (hockey-coach-pro 38d, football-coach a02, football-coach-pro d99, basketball-coach 4ed, basketball-coach-pro
+  0d6, baseball-coach-pro 1e4, 0 seasons moved in each) and soccer's was recorded. Hockey's was the one that could
+  plausibly have moved, since the round fills ice time into a finished box: its FULL walk never opens a box score
+  either, so it does not. I had called the round "frozen and clean" on the fast goldens alone, which was a claim
+  the evidence did not yet support
 - the shared change (96_moments) was checked on all seven, not just hockey
 
 ## For round 156, with the evidence already gathered
