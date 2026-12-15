@@ -90,13 +90,21 @@ The football items are the football session's own words; the weather ones are mi
 20. **Hockey DOES have minutes played, on the player page.** Measured over 40 advances: 21 Boston skaters played,
     19 of them carry season ice time, and a sample line reads 294 minutes over 14 games, which the page draws as
     21:00 a game. Two of the 21 carry none, which is worth a look but is not "no minutes played".
-21. **The real gap is ice time in a FINISHED game's box score, and it is not cheap.** Measured: a finished game
-    carries no drives, so the box score's ice-time column does not appear at all; it is there only while a game is
-    live. The per-game logs keep STAT_KEYS only, and hockey's skater keys are goals, ast, pts and sog, with no ice
-    time. Adding it means either a new slot in the per-game log, which changes glStride and so misreads every
-    existing hockey save's history, or storing a name-to-minutes map on each game record, which is roughly 900KB a
-    season. Neither is a 23:00 decision before a freeze, so it is IAN'S CALL for round 155, with the measurement
-    above as the evidence.
+21. **CORRECTED. The real gap is ice time in a FINISHED game's box score, and it is CHEAPER than I first said.**
+    My first note here claimed it needed either a new slot in the per-game log, which changes glStride and misreads
+    every existing hockey save, or a name-to-minutes map on each game at roughly 900KB a season. That rested on a
+    probe leg that printed "drives none" and which I never looked into. The leg was wrong, not the engine: I had
+    passed the wrong week index. Measured properly, replayGame(game, weekIndex) returns a full 12 drives for a
+    finished game.
+
+    So the drives come back. What does not come back is the ice time on them. The minutes are worked out inside
+    the lines pass (hockey 10_players.js, gated on engine 34 and up) and written onto drives[0], and the replay
+    path never runs that pass, so a replayed game has its drives and no toi. That points at a small change on the
+    replay path, with NO save-format change, NO stride change and NO storage cost at all, which is a completely
+    different proposition from the one I put in front of Ian an hour ago.
+
+    Not built, because the engine is frozen for round 154. It is a round 155 item and a cheap one. Season ice time
+    already exists and is already drawn on the player page, so this is only the per-game column.
 
 ## A taste call in the weather that is yours, not ours
 
