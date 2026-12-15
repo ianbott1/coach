@@ -34,38 +34,39 @@ dead code. The player does see the true clock where the decision is made, becaus
 
 ## Running
 
-`test/live-spoiler.js` on this build, alone (background id `b65mkejhk`, output under the session's tasks folder).
-It is a frame-counting browser test, so NOTHING runs beside it. Do not start a second copy.
+Nothing.
+
+## Verified this morning, rather than rebuilt
+
+Two of Instinct's top items turned out to be ALREADY BUILT in rounds that are still unmerged. Both were checked by
+running them on this build, not by reading the code:
+
+- **#5, the spoiler.** `test/live-spoiler.js`: 20 runs, 18,067 frames, 18,067 with the scoreboard read off the
+  screen, **0 spoilers**; soccer specifically 705 and 1,400 frames, 0 each. MATCH. Round 154 fixed it and
+  `99_app.js:203` carries Instinct's exact words. **The gap I am NOT claiming**: that harness compares the stats
+  PANEL against the board, not the board against the NARRATION, which is the precise thing his #5 describes. It
+  cannot be measured outside a browser, because at rapid speed no hold is ever set and the case disappears.
+- **#1, both footballs' real overtime.** `tools/measure/fb-overtime.js`, which is round 154's own acceptance test:
+  178 overtimes in 4,000 games and **0 of them ended on one possession**, against the 124 of 190 he reported.
+  Possessions per overtime game {2:127, 4:41, 6:4, 8:4, 10:1, 16:1}, so both sides always get the ball. It is a
+  measurement tool, not a pass/fail test (exit 0, no verdict line), so the numbers are the evidence.
 
 ## Next action
 
-**Round 156's own build list is closed and all of it is pushed.** Done and measured this morning:
-- The one ledger, part one (commit 9938a35c): pro football's drives carry the clock the game RECORDED and the
-  rewatch reads it, instead of `fbClock(q,idx,total)` interpolating from a drive's position with a jitter. Durations
-  sum to the hour, the clock never runs backwards, a game reads Q1 11:01 down to Q4 0:00. One real bug found and
-  fixed on the way: the pass first drew from the game's own rng and moved NINE golden fields at 55 (`games`, `rec`,
-  `history`, `champion`), because it consumed from the shared stream.
-- The timeout card is WITHDRAWN (commit 21c3cd66). It was a best button: paired by seed over 177 cards, "stop"
-  better in 36, "run" in 4, and behind by a score "run" better in 0 of 87. Three fixes measured, none worked
-  (the cap: no change at all; the offence spending its own: card fell to 6 firings in 900 seeds; urgency following
-  the timeouts: 4 to 29). Structural reason, kept in the code: a stop saves 114 seconds, a possession costs 150, so
-  stopping only ever adds YOUR last drive and cannot be answered.
-- Every card now quotes the clock. `test/fb-clock.js` caught "Tied late ... Possessions left: 2 for you, 2 for
-  them" in a game already on recorded seconds; the window seeded itself after the decision, so `fbClockAt` returns
-  the value it is about to take.
-- Both footballs: engine 54 byte-identical to a build of HEAD, and both MATCH their engine-55 goldens.
+**Nothing more should go into round 156, and that is a decision, not idling.** The engine is frozen, the seven
+goldens were recorded after the freeze, and the tier has not run. Starting another engine change now would force a
+third re-record, which is exactly what round 151 was rebuked for ("we run these tier tests and shortly after we
+have to run them again"). CLAUDE.md's rule: freeze, then record, then gate, once.
 
-**Instinct #5, the spoiler, appears to be ROUND 154'S WORK, already in this build.** `99_app.js:203` carries his
-exact words from 14 December and `liveH`/`liveA` read `live.tailShow`. So the step is to VERIFY, not rebuild:
-1. Read `live-spoiler.js`'s verdict from the run above. It samples the STATS PANEL against the held score.
-2. That test may not cover the HEADER, which is what Instinct's #5 is about. If it does not, measure the header
-   directly: play a soccer match and check whether `scoreTop`'s score ever leads the narration.
-3. Then Instinct #1, both footballs' real overtime: 110 of 177 college and 124 of 190 pro overtime games end on
-   ONE possession, out of 4,000 seeded games each.
+So the gate is the next action and it waits on Ian.
 
 ## Waiting on Ian
 
-- **The fast tier.** Two launches refused by the permission classifier at 07:56; it cannot run without his
-  approval. Do not try a third launch form.
-- **Browsers.** The heartbeat says two; CLAUDE.md records his 14 December decision of four.
-- Rounds 153, 154, 155 and 156 are built, frozen and pushed, and all four are unmerged.
+1. **The fast tier.** Two launches were refused by the permission classifier at 07:56. It cannot run without his
+   approval. Do not try a third launch form.
+2. **Browsers.** The heartbeat says two; CLAUDE.md records his 14 December decision of four, with the measurement
+   that browsers are the binding constraint (10,428 of 24,654 test-seconds).
+3. **Four rounds are built, frozen, pushed and unmerged: 153, 154, 155, 156.** This is now the main thing in the
+   way. The top of the tester feedback is sitting in them: Instinct's #1 (overtime), #5 (the spoiler), #7 (the
+   clock) and part of #3 are all built and none of it is live. More building adds to a queue that is already four
+   rounds deep.
