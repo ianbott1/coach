@@ -110,3 +110,18 @@ The football items are the football session's own words; the weather ones are mi
     The football session and I both think this is right, because it is what weather doing its job looks like, but
     it is a judgement and you may want the end zones to hold more of their colour. One number in the skin changes
     it.
+
+## The rule the night actually taught us, in the football session's words
+
+23. **A full group is not evidence, because a group is full when SOME of its members ran.** The thing to assert is
+    that EVERY member ran. Our old empty-group rule catches a group nobody reached; it does not catch a league
+    nobody reached inside a group the other leagues filled. That is why "reach" is now a counted group of its own
+    in test/scout-prior.js rather than a printed note: my version printed "never reached a prep card" and carried
+    on, so football could sit out the test entirely while the group still read 5 and the file still said MATCH.
+
+24. **Three checks tonight said nothing while testing nothing, and not one was found by the check itself.** My
+    scouting test asserted a helper no screen renders and passed while every card lied. The football session's
+    playoff check passed a context its loader never exported, silently became a regular-season run, and failed
+    loudly with a false result. My scouting test then skipped a whole league in silence. Every one was caught by
+    something OUTSIDE the check disagreeing with it. Neither of us can prove the rest of the suite is free of the
+    same thing, and that is the honest version of it.

@@ -308,10 +308,15 @@ reading the triage section that had already measured it.**
   engine-49 proof against the round 149 build.
 
 ## Running
-The seven FULL goldens, started 23:28, all seven at once. The seven fast ones are recorded and MATCH.
-Engine 54 is FROZEN: football closed at 1b87d2e5, my last source commit is b575fa05, and dist rebuilds
-byte-identical from HEAD (8 pages, 0 moved). Next after the goldens: ONE tier, WORKERS=4 BROWSERS=4.
-Nothing else goes into round 154.
+THE ONE TIER, started 00:10, WORKERS=4 BROWSERS=4, about 67 minutes. Nothing runs beside it and nothing is
+written to dist/ while it runs.
+
+Engine 54 is FROZEN and all fourteen goldens are recorded AND re-checked against a rebuild from HEAD that
+carries football's final commits (9e6d65f9). Round 154 is closed to source changes.
+
+Next after the tier: read it, write the round entry in ARCHITECTURE.md and the two tester notes, and give
+Ian the plain list of what landed and what was dropped. Ian merges, pushes main and publishes; none of that
+is mine.
 
 ## Next action: round 150, engine 50, the two unbuilt Tier 1 threads
 Ian said "yes, start it" on 12 December.
