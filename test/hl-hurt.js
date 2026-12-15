@@ -6,8 +6,9 @@ const path=require('path'); const {load}=require('./harness.js');
 const D=f=>path.join(process.env.DIST||path.join(__dirname,'..','dist'),f);
 const GAMES=[['hockey-coach-pro.html','Vegas',30],['soccer-coach.html','Arsenal',30],['football-coach-pro.html','Denver',14],['football-coach.html','Alabama',12],
   ['basketball-coach-pro.html','Orlando',20],['baseball-coach-pro.html','Seattle',30]];
-const only=process.argv[2]; let bad=0;
+const only=process.argv[2]; let bad=0, ranN=0;
 for(const [f,team,N] of GAMES){ if(only&&!f.startsWith(only))continue;
+  ranN++;
   const A=load({file:D(f),settable:['live'],expose:['S','SEA','newDynasty','doAdvance','live','liveTick','answerLive','HL_SPORT']});
   A.newDynasty(team,5,'T'); let games=0,clips=0,hit=0,hurtG=0,made=0; const ex=[];
   /* round 146: this group's case used to arrive on its own and stopped. Soccer walked 27 games with nobody
@@ -56,4 +57,8 @@ for(const [f,team,N] of GAMES){ if(only&&!f.startsWith(only))continue;
         cs.forEach(c=>{ clips++; (c.legend||[]).forEach((l,li)=>(c.st&&li===0?[]:l.list||[]).forEach(x=>{   /* round 135: a kick's unit is the kicker and holder, off the roster (Kansas City's kicker shares a hurt tackle's surname) */ const n=Array.isArray(x)?x[1]:x; if(n&&hurt[l.team]&&hurt[l.team].has(n)){ hit++; if(ex.length<3)ex.push(l.team+' '+n) } })) }) } } }
   const ok=hit===0&&hurtG>0&&clips>50&&(!build||made>0); if(!ok)bad++;
   console.log(`${ok?'  ok  ':'  FAIL'} ${f}: ${games} games (${hurtG} with someone hurt, ${made} of them a man I marked hurt myself), ${clips} clips, ${hit} naming a hurt man${ex.length?' | '+ex.join(', '):''}`) }
+/* round 155: a run that examined no game must FAIL. argv[2] here is a FILE FILTER, and given one that matches
+   nothing this printed a bare "MATCH" having opened not one game. In round 154 I passed a directory as that
+   filter, read the bare MATCH as a pass on two builds, and wrote up a headline from it. */
+if(!ranN){ console.log('MISMATCH 0 games examined, so this proves nothing'); process.exit(1) }
 console.log(bad?'MISMATCH':'MATCH');

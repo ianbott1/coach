@@ -264,5 +264,9 @@ check('no "Pin them deep" inside their 35 (college and pro football)',()=>{
   }
 });
 
-if(require.main===module){ (async()=>{ for(const [name,fn] of checks){ if(only&&!name.includes(only))continue; console.log('--',name); try{ await fn() }catch(e){ bad++; console.log('FAIL',name,'crashed:',e.stack.split('\n').slice(0,3).join(' | ')) } }
-  console.log(bad?`MISMATCH ${bad} check(s) failed`:'MATCH every playtest slip stays fixed'); process.exit(bad?1:0) })() }
+let ranN=0;
+if(require.main===module){ (async()=>{ for(const [name,fn] of checks){ if(only&&!name.includes(only))continue; ranN++; console.log('--',name); try{ await fn() }catch(e){ bad++; console.log('FAIL',name,'crashed:',e.stack.split('\n').slice(0,3).join(' | ')) } }
+  /* round 155: a run that checked nothing must FAIL. With a filter matching no check this printed MATCH over
+     zero work, which is how I mistook it for passing in round 154. */
+    if(!ranN){ console.log('MISMATCH 0 checks ran, so this proves nothing'); process.exit(1) }
+    console.log(bad?`MISMATCH ${bad} check(s) failed`:'MATCH every playtest slip stays fixed'); process.exit(bad?1:0) })() }

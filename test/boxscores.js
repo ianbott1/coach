@@ -165,4 +165,8 @@ run('baseball-coach-pro.html',A=>{
   inBand(top(H,r=>r.s.hr),40,64,'home run leader (54, 58, 60)');
 });
 console.log(`${checks} checks`);
+/* round 155: a run that checked nothing must FAIL, not pass. Given a filter that matches no league this printed
+   "0 checks" and then MATCH, and in round 154 I read exactly that output as proof the test passed on two builds
+   and built an hour of wrong conclusions on it. This file's own rule, applied to the file. */
+if(!checks){ console.log('MISMATCH 0 checks: nothing ran, so this proves nothing'); process.exit(1) }
 console.log(bad?`MISMATCH ${bad} of ${checks}`:'MATCH box scores, leaders and awards look like the real leagues\''); process.exit(bad?1:0);
