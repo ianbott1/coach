@@ -70,7 +70,13 @@ else { const bw=B.SEA.rec[bt][0];
    what told Muse's 5-7 team it needed a run; by bowl season selection has closed and the old line was already right. */
 { const C=load({file:path.join(DIST,PAGES.cfb),settable:['flash','live'],
     expose:['S','SEA','NAMES','newDynasty','doAdvance','teamCardHTML','expectations','live','liveTick','answerLive','flash']});
-  C.newDynasty('Purdue',3,'T');
+  /* Round 154: Purdue at 3 stars USED to finish 5-7 under this walk, which is why it was Muse's case. Football's
+     real overtimes changed who wins a tight game and it now finishes 7-5, bowl eligible, so every assertion below
+     was about a club that no longer has the state the case needs. Measured on engine 54 under THIS walk, playing
+     every game and answering with the last option: Purdue at 2 stars finishes 3-9 and Northwestern at 2 stars 4-8,
+     both with no bowl and in no pool, while Vanderbilt and Rutgers both land on 6-6. Same club, one star lower,
+     a record it really earns. */
+  C.newDynasty('Purdue',2,'T');
   const step=()=>{ C.doAdvance(); let m=0;
     while(C.live&&!C.live.done&&m++<6000){ C.live.ask?C.answerLive(C.live.ask.dp.opts[C.live.ask.dp.opts.length-1][0]):C.liveTick() } };
   let n=0; while(C.SEA.phase==='week'&&n++<40)step();
