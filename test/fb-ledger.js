@@ -35,11 +35,22 @@ r.forEach((g,i)=>{
   G.sums++;   if(Math.abs(g.sum-3600)>90)fail('sums','game '+i+': the drives sum to '+g.sum+', not an hour');
   G.falling++;if(!g.mono)fail('falling','game '+i+': the recorded clock went UP between drives');
   if(g.rows&&g.rows.length){ G.screen++;
-    /* the screen must READ the record: its last row has to be at or near zero, which an interpolation is not */
-    const last=g.rows[g.rows.length-1];
-    if(!/^\d+:\d\d$/.test(String(last.clock)))fail('screen','game '+i+': last row clock is "'+last.clock+'"');
-    const mm=+String(last.clock).split(':')[0];
-    if(last.q<=4&&mm>3)fail('screen','game '+i+': the last drive of regulation reads '+last.clock+' left, so the screen is not reading the record');
+    /* The row on screen must EQUAL the record, exactly, not merely look plausible. An interpolation can pass a
+       loose check: fbClock on the last of 20 drives gives about 2:37, which any "near zero" test waves through.
+       So: for a regulation row, (4-q)*900 + mm*60 + ss has to be the drive's own `left`, to the second. This is
+       also what catches the quarter drifting away from the clock, which it did: 18 of 142 rows once carried a time
+       that did not belong to the quarter they claimed, hidden by fbClockOf's clamp pinning them to 0:00 or 15:00. */
+    g.rows.forEach((r,ri)=>{
+      const lf=g.lefts[ri]; if(lf==null)return;
+      if(r.q>=5){ if(!/OT/.test(String(r.clock)))fail('screen','game '+i+' row '+ri+': overtime row reads "'+r.clock+'", not OT'); return }
+      const mm=String(r.clock).match(/^(\d+):(\d\d)$/);
+      if(!mm){ fail('screen','game '+i+' row '+ri+': clock is "'+r.clock+'"'); return }
+      const inQ=(+mm[1])*60+(+mm[2]), want=lf-(4-Math.min(4,r.q))*900;
+      if(want<0||want>900)
+        fail('screen','game '+i+' row '+ri+': Q'+r.q+' claims '+r.clock+' but the record says '+lf+' left in the GAME, which is not in that quarter');
+      else if(inQ!==Math.round(want))
+        fail('screen','game '+i+' row '+ri+': the row reads '+r.clock+' and the record wants '+Math.round(want)+'s');
+    });
   }
 });
 Object.keys(G).forEach(k=>{ if(!G[k])fail(k,'this group never ran, so it proves nothing') });

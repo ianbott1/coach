@@ -1080,7 +1080,13 @@ function fbClockLedger(st,rng){
     loose.forEach((d,i)=>{ d.secs=Math.max(24,Math.round(raw[i]*k)) });
   }
   let el=0;
-  ds.forEach(d=>{ el+=d.secs; d.left=Math.max(0,GAME-el); d.clocked=true });
+  ds.forEach(d=>{ el+=d.secs; d.left=Math.max(0,GAME-el); d.clocked=true;
+    /* and the QUARTER comes off the clock, not off an even split of the drive list. Measured before this: 18 of 142
+       rows carried a time that did not belong to the quarter the row claimed, and 23 sat pinned at 0:00 or 15:00
+       because fbClockOf clamps to 0..900 and the clamp hid the disagreement. A drive that ENDS exactly on a
+       boundary belongs to the quarter it was played in, hence the -1. Overtime keeps its own numbering. */
+    if(!(d.q>=5)){ const endQ=Math.min(4,Math.max(1,4-Math.floor(Math.max(0,d.left-1)/900)));
+      d.q=endQ; } });
 }
 function fbSecSay(sec){ const v=Math.max(0,Math.round(sec)); const m=Math.floor(v/60), ss=v%60;
   return m+":"+(ss<10?"0":"")+ss }
