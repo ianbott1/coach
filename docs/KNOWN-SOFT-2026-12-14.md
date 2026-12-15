@@ -179,3 +179,21 @@ The football items are the football session's own words; the weather ones are mi
     very band round 154 was accused of, 0.789, on seeds 8 to 11. Which band fails depends on the seed, on every
     build including the one that is live. I have deliberately NOT widened any band to make round 154 pass, and I
     have NOT added it to known-failures, because that would bury item 28.
+
+## Snow with the players on, which is the check that was still missing
+
+30. **Snow WITH the players on reads fine, and this is now done rather than assumed.** Every earlier weather check
+    was a pixel count, and the one visual pass I had done was of an EMPTY pitch: no ball, no players, no
+    scoreboard. That is not the question. The question is whether you can follow the play in a blizzard.
+
+    Drawn through the app's own path (hlDraw on a real clip from a real match) at snow severity 2, with twenty-two
+    players on: every shirt number and every name is legible, the two kits stay apart, both goalkeepers stand out
+    against the pale ground, and the flakes fall over the play without settling on anyone. The GOAL! overlay reads
+    normally. Ian has the shot, next to the same clip in clear weather.
+
+    It took three wrong probes to get there. The first drew a clip that rendered nothing, the second never found a
+    frame with players in it, and the third failed to capture the canvas it had just drawn. The first two reported
+    "no players" in a way that could easily have been written up as "checked".
+
+    Still NOT looked at with players on: baseball, and football's yard-numbered field, which the football session
+    measured for contrast but nobody has viewed mid-play.
