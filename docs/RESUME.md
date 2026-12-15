@@ -9,7 +9,19 @@ Round 153 (engine 53) is also built and frozen and also unmerged.
 Ian merges and publishes. That is his, and it is not what this session waits on.
 
 ## Running
-Nothing. Round 156 is OPEN on branch `round156`, engine 54 (no engine change in it so far).
+Nothing. Round 156 is OPEN on `round156`, engine **55** (it gates new behaviour, unlike round 155).
+
+## Next action
+Instinct item 7, piece B: the timeout as a real decision. Piece A (the clock) is committed and gated.
+The two limits piece B has to clear, both measured and written into the code:
+- the window is seeded with exactly the time its possessions need, so the count never changed (4 of 4 in all 16
+  games of a measured season), and
+- the loop can only END a finish early, never extend it.
+So the clock is real and spoken but is NOT yet a decision. Piece B lets possessions EMERGE from the time (the
+window may run a further possession while seconds remain) and gives the defending side timeouts to spend.
+**The calibration risk is the whole risk**: with the assistant's defaults on both sides, engine 55 must reproduce
+54's league totals (possessions a game, points, one-score finishes). Measure that BEFORE tuning anything.
+
 
 ## Done in round 156
 1. Hockey's two dead calibration tools fixed, with a 15-second guard registered in the fast tier.
