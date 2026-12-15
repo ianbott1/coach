@@ -202,6 +202,17 @@ function wxPaintTint(x,W,H){
   try{ x.save(); x.globalAlpha=s.a; x.fillStyle=s.tint; x.fillRect(0,0,W,H); x.restore() }catch(e){ return false }
   return true }
 
+/* Round 154: re-lay the sky on a piece of the surface that was drawn LATE. The tint goes down straight after the
+   pitch so the players are on top of the weather, but a sport that paints part of its own surface from frame(),
+   after the tint, paints the weather off it again. Football's end zones do exactly that: measured by the football
+   session, the field whitened 41 to 52% in heavy snow while the end zones whitened 1 to 14%, so the snow stopped
+   dead at the goal lines. Any surface piece drawn after the tint calls this on its own rect. */
+function wxPaintTintRect(x,X,Y,W,H){
+  const w=(typeof wxLiveNow==="function")?wxLiveNow():null, s=wxSkin(w);
+  if(!s||!(s.a>0)||!x)return false;
+  try{ x.save(); x.globalAlpha=s.a; x.fillStyle=s.tint; x.fillRect(X,Y,W,H); x.restore() }catch(e){ return false }
+  return true }
+
 /* The falling, laid over everything, because rain between the camera and the pitch is what reads as rain. */
 function wxPaintFall(x,W,H,t){
   const w=(typeof wxLiveNow==="function")?wxLiveNow():null, s=wxSkin(w);
