@@ -702,7 +702,7 @@ for(const [f,team] of [['football-coach-pro.html','Green Bay'],['football-coach.
   const A=load({settable:SET,file:D(f),expose:EXP}); A.newDynasty(team,12,'T'); const K={}; let games=0, clock=0, late=0, graded=0;
   for(let w=0;w<40&&A.SEA.phase!=='done';w++){ A.doAdvance(); if(!A.live)continue; games++; let m=0;
     while(A.live&&!A.live.done&&m++<900){ const q=A.live.ask; if(q){ K[q.dp.k]=(K[q.dp.k]||0)+1;
-        if(/^(onside|defend|chase)$/.test(q.dp.k)||(q.dp.k==='protect'&&/late$/.test(q.dp.h))){ late++; if(/Possessions left: \d+ for you, \d+ for them\./.test(q.dp.b))clock++ }
+        if(/^(onside|defend|chase)$/.test(q.dp.k)||(q.dp.k==='protect'&&/late$/.test(q.dp.h))){ late++; if(/Possessions left: \d+ for you, \d+ for them\.|\d+:\d\d left/.test(q.dp.b))clock++ }
         A.answerLive(q.dp.opts[0][0]) } else A.liveTick() }
     if(A.live&&A.live.eng&&A.live.eng.log)graded+=A.live.eng.log.filter(x=>x.k==='read'||x.k==='prep').length }
   console.log(`  ${f}: ${games} games, calls ${JSON.stringify(K)}`);
@@ -710,7 +710,11 @@ for(const [f,team] of [['football-coach-pro.html','Green Bay'],['football-coach.
   ok((K.read||0)>=games*0.8,`${f}: ${K.read||0} reads in ${games} games`);
   // round 49: the onside kick goes to your assistant in both football games (measured: 0 of 29 truly worth 3 points
   // on his choice), and late defense is asked only when it is (Ian's rule: calls under about 3 points are cut). What
-  // stays checked: a late call that is asked gives the clock in possessions (below).
+    // stays checked: a late call that is asked gives the clock (below). Round 156 changed HOW it gives it:
+    // where the game has a recorded clock the card quotes it ("2:36 left") instead of counting possessions, and
+    // test/fb-clock.js now asserts the opposite of the old wording, so the two tests contradicted each other and
+    // this was the stale one. It failed on the RELEASED build for that reason alone, 8 of 8. Either form counts:
+    // the check is that a late call tells you the time, not which words it uses.
   ok(late===clock,`${f}: ${late-clock} of ${late} late calls without the possessions left`);
   ok(graded>0,`${f}: reads never graded`) }
 
