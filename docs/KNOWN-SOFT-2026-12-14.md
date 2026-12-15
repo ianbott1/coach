@@ -269,3 +269,16 @@ walks several teams and only Clemson fails. Read the whole log, not the first co
 Left for a round of its own. Finding why one team draws no call needs the call-eligibility path walked for that
 match, which is its own piece of work, not a line in a frozen round.
 
+## 36. Pro football's receiving yards leader runs far over its band, on the published build too
+Round 156. `test/boxscores.js football-coach`: `FAIL receiving yards leader (1,708-1,799; the median of 32 seasons):
+2499 (band 1450-2000)`. One check of thirteen; the other twelve pass, both footballs.
+NOT round 156's doing. Measured on all three builds: the published build 2533, HEAD with the round's clock 2499,
+the finished round 2499. Same check, same direction, about 25% over the top of the band in each.
+The two numbers differ a little because the engine change moves pro football's seasons, which is expected and
+gated; the FAILURE is in all three.
+One trap: `argv[2]` here is a filename PREFIX filter, not a path, so `node test/boxscores.js dist/football-coach-pro.html`
+matches nothing and reports `0 checks: nothing ran, so this proves nothing`. That guard is the test being honest,
+not a fault. The right form is `node test/boxscores.js football-coach`, which covers both footballs.
+Left for a round of its own: pulling the receiving leader back into band is a calibration change to pro football's
+passing game, with the usual knock-on to the other twelve checks.
+
