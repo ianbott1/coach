@@ -9,7 +9,19 @@ Round 153 (engine 53) is also built and frozen and also unmerged.
 Ian merges and publishes. That is his, and it is not what this session waits on.
 
 ## Running
-Nothing. ROUND 155 IS DONE AND FROZEN on branch `round155`, engine 54 (unchanged, deliberately).
+Nothing. Round 156 is OPEN on branch `round156`, engine 54 (no engine change in it so far).
+
+## Done in round 156
+1. Hockey's two dead calibration tools fixed, with a 15-second guard registered in the fast tier.
+2. **Muse's "age-1 placeholder centre" found and fixed.** He was never a placeholder: he is a real named man with
+   a real age, computed from club, role and a four-year generation. `rosterOf`'s `specRow` drew `classTag(x.c)`,
+   and `x.c` is his GENERATION index 0..3. College is right by accident (there that index IS a class year, so it
+   reads Fr/So/Jr/Sr); pro football's classTag is `c=>"Age "+c`, so a 29-year-old read "Age 2", and at c=1, "Age 1".
+   Fixed by showing his age where a league's `classes` list is empty. Proved both ways on the screen (pro "Age 2"
+   to "Age 29", college still "Jr") and by goldens: football-coach-pro moves `screens` alone, football-coach
+   MATCHes untouched.
+   **Pro football's fast golden needs re-recording when the round freezes.** Not done, because the build list is
+   open and CLAUDE.md says freeze first.
 
 
 ## Round 155: three of its four items are DONE and gated
