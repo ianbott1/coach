@@ -1,5 +1,5 @@
 {
- "fp": "75e311497ca722f2",
+ "fp": "f5b9485096baf6dd",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -860,6 +860,11 @@
    "fp": "75e311497ca722f2",
    "from": "a5aa31cccf2fec99",
    "note": "Round 154 (engine 54). Visible weather on every outdoor surface: the sky tints the pitch and rain and snow fall over the play, seeded from the weather's own hash, gated so indoors and under a roof nothing changes. Soccer gains added time at the end of a match. Football's overtimes follow the real rules in both codes, a regular-season tie is possible, and ties count half a win in the table and the seeding. The scouting card now counts the opponent's real games instead of quoting six that were never played. The graded calls arrive open after a game. Markup moved in all seven, so screens moves everywhere."
+  },
+  {
+   "fp": "f5b9485096baf6dd",
+   "from": "75e311497ca722f2",
+   "note": "Round 155: the cup wording. A Carabao tie no longer carries the FA Cup's tag and rule, winning a Carabao round\nno longer announces an FA Cup qualifying round (the two round tables are two apart, because the FA Cup opens with\ntwo qualifying rounds the Carabao does not have), and a club outside Europe is no longer shown a Champions League\npanel. Display only: measured screens-only in the fast walk and in the full walk across both clubs and every\nseason, with the other six games MATCHing exactly and no engine change in the round."
   }
  ],
  "result": {
@@ -874,7 +879,7 @@
     "heis": "92792027912974a0",
     "history": "c687cbea027c92b2",
     "universe": "24b190f03fe9156f",
-    "screens": "ef3b6f20076b5f2b"
+    "screens": "78a8b80757949fa1"
    },
    {
     "year": 2027,
@@ -900,7 +905,7 @@
     "heis": "d5c73aacf63bf98e",
     "history": "54f22ced9b85b12e",
     "universe": "a28d0abea3735518",
-    "screens": "43bd267351acbeaf"
+    "screens": "22ba9822a4c5b998"
    },
    {
     "year": 2027,
@@ -912,7 +917,7 @@
     "heis": "fbc8b7e7da4c3c75",
     "history": "82eb08d4b09f2114",
     "universe": "1c0d7bd91dbee8cd",
-    "screens": "9aee09474d9e2260"
+    "screens": "fc166c9e7322769c"
    }
   ],
   "schedules#60": [

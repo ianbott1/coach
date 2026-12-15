@@ -1,5 +1,5 @@
 {
- "fp": "bf5296775b8defd6",
+ "fp": "c0a3d10f331b10d5",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -415,6 +415,11 @@
    "fp": "bf5296775b8defd6",
    "from": "affb6780c5bc39ef",
    "note": "Round 154 (engine 54). Visible weather on every outdoor surface: the sky tints the pitch and rain and snow fall over the play, seeded from the weather's own hash, gated so indoors and under a roof nothing changes. Soccer gains added time at the end of a match. Football's overtimes follow the real rules in both codes, a regular-season tie is possible, and ties count half a win in the table and the seeding. The scouting card now counts the opponent's real games instead of quoting six that were never played. The graded calls arrive open after a game. Markup moved in all seven, so screens moves everywhere."
+  },
+  {
+   "fp": "c0a3d10f331b10d5",
+   "from": "bf5296775b8defd6",
+   "note": "Round 155: the cup wording. A Carabao tie no longer carries the FA Cup's tag and rule, winning a Carabao round\nno longer announces an FA Cup qualifying round (the two round tables are two apart, because the FA Cup opens with\ntwo qualifying rounds the Carabao does not have), and a club outside Europe is no longer shown a Champions League\npanel. Display only: measured screens-only in the fast walk and in the full walk across both clubs and every\nseason, with the other six games MATCHing exactly and no engine change in the round."
   }
  ],
  "result": {
@@ -429,7 +434,7 @@
     "heis": "92792027912974a0",
     "history": "c687cbea027c92b2",
     "universe": "24b190f03fe9156f",
-    "screens": "ef3b6f20076b5f2b"
+    "screens": "78a8b80757949fa1"
    }
   ]
  }
