@@ -9,12 +9,22 @@ Round 153 (engine 53) is also built and frozen and also unmerged.
 Ian merges and publishes. That is his, and it is not what this session waits on.
 
 ## Running
-Soccer's two goldens, fast and full, `--check` against the round 155 build (background task bwlsdzal5, logs
-g155-fast.log and g155-full.log in the scratchpad). Started 03:25. Do not start a second copy.
+Soccer's five browser tests at -P 2 (background bgsy0z2bb, logs sc155-*.log in the scratchpad), started 03:48.
+sc-watch alone takes about 20 minutes, so the set runs roughly half an hour. Do not start a second copy.
+Still to run after it: sc-motion, ALONE, because it counts frames.
 
-Expected: `screens` moves in both, because the cup wording changed, and NOTHING else may. A moved `games`,
-`post`, `champion` or `rec` would mean a display fix reached the simulation and has to be understood before
-anything is re-recorded.
+## Round 155 so far: Instinct's three cup slips, measured and fixed
+All three reproduced on real screens first, fixed, and measured again after. The gate so far:
+- Soccer's ten node tests: ALL MATCH. sc-engine reports goals a game 2.68 against the 2.67 target.
+- Both goldens at ENGINE_NOW=54 (the same build, the engine bump forced back out): `screens` ONLY, in the fast
+  walk and in the full one across both clubs and every season. Nothing else moves, so the change is display only.
+- At engine 55 `universe` also moves, in both walks. That is the engine number itself, not the cup fix, which is
+  exactly what forcing 54 on the same build was for.
+
+**The goldens are NOT re-recorded and must not be yet.** Round 155's build list is still open (ice time, the
+empty guard, the drift), and recording while it is open is the round 151 mistake CLAUDE.md records: it cost three
+re-records in one night. Freeze the round first, then record, then gate. They will read MISMATCH until then and
+that is correct.
 
 
 ## Next action: round 155, branch `round155`, engine 55 (already cut and bumped)
