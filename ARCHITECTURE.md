@@ -6432,6 +6432,32 @@ no extra time (`lcupPlay` sets `r.pens` straight from `r.hp===r.ap`), and two le
 Cup winners", the FA Cup and Europe are untouched, and the Europe row is true for Arsenal and false for
 Birmingham. Soccer's ten node tests all MATCH, `sc-engine` reporting goals a game 2.68 against the 2.67 target.
 
+**Engine 55: pro football's finish on a real clock, and the timeout as a decision** (Instinct: "the last two
+minutes as a real decision: clock and timeouts, not possessions left"). The trap this file already recorded is
+that "About 6 minutes" was once a GUESS laid over possessions, a tester caught it, and the fix then was to speak
+in exact possessions. Converting possessions back into minutes would have been that guess again, so the clock is
+real: four possessions out, the window carries seconds, each drive spends its own duration, and the finish ENDS
+ON THE CLOCK rather than on the possession count. Anchored on this file's own pace: a side holds the ball about
+30 minutes over 12 drives, so 150 seconds a possession. Measured, 64 of 320 drives timed, exactly four a game,
+mean 148.
+Centring it on engine 54 took three measured passes, which are in the code: any leftover second granted a whole
+extra possession (45.7 points a game against 54's 44.7); a 20-second floor did not bite, because four drives leave
+that much about half the time (45.8); 90 seconds lands at 44.8, with one-score finishes 42.8% against 43.0% and
+overtime 0.2% against 0.3%.
+The decision is its own card, since the defend card already asks how to defend. Taking the timeouts cut the
+opponent's last drive from about 195 seconds to 81 and spent all three. Neither answer dominates: isolated to that
+card alone, same 98 cards both ways over 500 games, 51.2% against 50.6%, which is three wins in 500 and inside
+noise, so the edge is about three points of win probability where it is asked, less than this file's other calls.
+Three faults found by measurement, each of which made the feature do nothing: the clock ran only on the SIMMED
+path while the cards are asked on the LIVE one; the live game still ended on the possession count, so saved
+seconds bought nothing (either answer gave bit-identical 205-193-2); and the card first came up at 7:16, which is
+late but is not the two-minute drill.
+**What it does NOT do, measured.** A rewatch still shows a fabricated clock. `gameScript` (`70_watch.js`) builds
+its drive sequence from the FINAL SCORE through `scoreParts` and never reads `g.drives`: it produced 24 rows for a
+game the engine played in 20. So the real clock cannot reach that screen without Muse's one-ledger build, and an
+edit there to prefer `drive.left` was written, measured as unable to ever fire, and reverted rather than left as
+dead code. The player does see the true clock where the decision is made, because the card quotes it.
+
 **Ice time in a finished game's box score (hockey).** Testers had season ice time on the player page and none
 in a finished game's box. The minutes are made in the LINES pass (`hockey/10_players.js`, engine 34 and up),
 which writes them onto `drives[0]`, and that pass runs only inside `Season._creditV4`, when the game is first
