@@ -38,36 +38,38 @@ artificial state, which is a test passing for the wrong reason. Both are removed
 To settle it properly: find a club and seed that IS sacked on a `doAdvance` walk, then read the pane. A real walk
 plays every game live, so this is minutes per season, not seconds.
 
-## Open: baseball's shown win chance (re-measured 15 December 16:27, four clubs, probe `tools/_wp.js`)
+## Building: the shown win chance carries tonight's starter (branch `round162`, engine 56)
 
-**My earlier claim of "a systematic bias, always in your favour" was WRONG.** It came from one club and from
-comparing mean ABSOLUTE values, which hid the signs. Corrected by running four clubs, N=1200 a cell:
+Ian approved this build on 15 December. It was blocked first on a fair challenge: my four-club table was all
+opening night, so a club-constant cause (lineup, bullpen, catcher) fitted it as well as the starter did. Settled
+by measuring one club over five consecutive rotation turns, N=1200 a cell (`tools/_wpturn.js`):
 
-    club          shown minus full   shown minus bare   per-row shown-full
-    Seattle              +5.5              +0.4         +2 +5 +6 +7 +7
-    LA Dodgers           +2.0              +2.3         +5 +8 +1 -4 -0
-    Colorado             -4.1              +2.4         -3 -1 -2 -6 -8
-    Cincinnati           -2.1              +5.7         -5 +4 -3 -4 -2
+    turn  opponent      gap   shown   engine   diff   starter (home)
+    0     Colorado      212    54.6     49.3   +5.3   Deshaun Frost
+    1     Colorado      212    58.2     54.3   +3.9   Kyler Reilly
+    2     Colorado      217    59.0     62.8   -3.7   Quinn Esposito
+    3     Colorado      202    58.4     51.1   +7.3   Raul Hernandez
+    4     Colorado      206    54.0     40.8  +13.3   Ezra Hendricks
+                                      swing 17.0 points, sampling error about 1.4
 
-The sign FOLLOWS THE CLUB, so there is no bias in the player's favour. What stands instead is the plain reading,
-which is what the check's own comments have said since round 112 and which I wrongly announced I had ruled out:
-**the shown chance does not carry tonight's context.** `gameCtx` holds `sp` (the starting pitcher), `spz`,
-`lineup`, `bench`, `pen`, `catcher`, `rate`, each home and away; the "bare" run keeps only `lz`. The gap between
-shown and the engine is the size and direction of that context on the night, which for Seattle's opening night
-happens to run against it by 5.5 points and for Colorado's with it by 4.1.
+The starter changes every turn and the gap swings with it, so the cause is tonight's context and NOT a
+club-constant term. The signature is plain: across these five turns the engine's real win rate moves from 40.8%
+to 62.8% while the number shown to the player stays between 54 and 59. Who is pitching tonight is the biggest
+single factor in a baseball game and the shown chance is nearly blind to it.
 
-So the check fails for baseball because Seattle's opening-night context is worse than the mean bound of 3 allows,
-not because anything drifts in one direction.
+Also measured, both needed before touching a render path: `gameCtx` is pure on repeat (same seed, same starter),
+and `gameEdge` ALREADY moves per night (Colorado 75.6, 136.2, 149.4, 138.5, 66.2 at a near-constant gap), so
+whatever it carries must be understood before a starter term is added or the two will double count.
 
-Still NOT established, and not to be quoted as a finding: whether baseball's sim turns a talent edge into wins at
-the right rate. The 212-point favourite winning 49.3% was the FULL-context figure for one club on one night; bare
-it was 53.4%, and bare is not even monotonic in the gap (94 points wins 39.4%, 31 points wins 51.3%), so
-something other than the gap drives those games and I have not found what.
+Plan, in order, none of it started: find what `gameEdge`'s per-night movement already is; pass the clubs into
+`sportWpEdge`, which cannot currently see them; add the starter term gated on engine 56 so no live career moves;
+refit `BS26_WP` (0.72, fitted with the starter unmodelled) alongside it; accept only on per-club signed means near
+zero against today's +5.5, +2.0, -4.1, -2.1, holding several turns in, plus `test/realism.js mlb`; and prove all
+seven byte-identical at engine 55 against today's hashes.
 
-The real question for a build: should the shown chance carry tonight's starter? In baseball the starting pitcher
-is the biggest single factor in a game, so a player reading 46% while the opposition's ace warms up is being told
-something the game itself does not believe. That is worth a build, and it is calibration work on the one number
-the design allows to show the engine's own figure, so it goes past the advisor before any code.
+Scope limit to decide, not yet decided: "tonight" exists only for a fixture at the current step, so a preview of a
+game weeks out cannot know its starter. The eleven `winProb` call sites need classifying by which game each is
+about before the term is wired in.
 
 ## Measured today, each figure from a run
 
