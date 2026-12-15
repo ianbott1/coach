@@ -2618,10 +2618,14 @@ function rosterOf(t){
     /* round 151: a sport may put a man in its eleven who is not on the roster grid (football's tight end and
        centre, as the kicker and punter are). He carries `spec` instead of a slot, and no rating, so his row
        says what he is and nothing it cannot know. */
-    const specRow=m=>{ const x=m.spec||{};
+    /* round 156 (Muse: "an age-1 placeholder centre"). The row showed classTag(x.c), and x.c is the man's
+       GENERATION index 0..3, not his age. College is right by accident, because there that index IS a class year
+       (Fr/So/Jr/Sr); pro football's classTag is c=>"Age "+c, so a 29-year-old centre read "Age 2". Where a league
+       keeps ages rather than class years (its `classes` list is empty), show his age. */
+    const specRow=m=>{ const x=m.spec||{}; const _sv=(((LEAGUE&&LEAGUE.classes)||[]).length?x.c:x.age);
       return `<div class="prow2"><span class="ppos">${esc(m.lab||x.p||"")}</span>`
         +`<div class="pmain"><div class="pname">${esc(x.n||"")}</div>`
-        +`<div class="psub">${x.c!=null&&typeof classTag==="function"?classTag(x.c):""} &middot; not rated</div></div></div>` };
+        +`<div class="psub">${_sv!=null&&typeof classTag==="function"?classTag(_sv):""} &middot; not rated</div></div></div>` };
     const sr=XI.men.map(m=>m.j==null?specRow(m):row(R[m.j],m.j)).join("");
     const sa=(()=>{ let v=0,c=0; on.forEach(j=>{ const p=R[j]; if(p&&p.r){ v+=p.r; c++ } }); return c?Math.round(v/c):0 })();   /* the average is of the men who carry a rating, which is what it always was */
     const rest=R.map((p,i)=>onSet[i]?"":row(p,i)).join("");
