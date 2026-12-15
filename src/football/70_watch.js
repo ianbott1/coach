@@ -157,8 +157,17 @@ function fieldSVG(g,drive,homeColor,awayColor,venue){
     nums.push(`<text x="${x(y)}" y="90" fill="rgba(233,229,218,.24)" font-size="6.5"
       font-family="monospace" text-anchor="middle">${Math.min(y,100-y)}</text>`);
   });
+  /* Round 154: the weather, on the field a player with Highlights off actually looks at. Measured before this
+     was written: with S.highlights "off" both football pages render this svg.field and NO canvas, so core's
+     canvas painters (97_highlights.js:252) never run and the field was drawn the same in a blizzard as in sun,
+     under a line of text that said "Heavy snow". The layer is core's own (wxLayerSVG), the same one the pitch and
+     the diamond take, so a snowy night looks the same in every sport. Clipped to the playing area or the sky
+     tints the page around it; drawn under the venue name and the ball so both stay legible. */
+  const WX=(typeof wxLiveNow==="function")?wxLiveNow():null;
+  const wxl=(typeof wxLayerSVG==="function")?wxLayerSVG(WX,200,104,"fbfield"):"";
   return `<svg class="field" viewBox="0 0 200 104" xmlns="http://www.w3.org/2000/svg"
       role="img" aria-label="field position">
+    ${wxl?`<defs><clipPath id="fbwxclip"><rect x="17" y="9" width="166" height="86"/></clipPath></defs>`:""}
     <rect x="17" y="9" width="166" height="86" fill="rgba(70,181,131,.10)"/>
     <rect x="1" y="9" width="16" height="86" fill="${awayColor}" opacity="0.85"/>
     <rect x="183" y="9" width="16" height="86" fill="${homeColor}" opacity="0.85"/>
@@ -170,6 +179,7 @@ function fieldSVG(g,drive,homeColor,awayColor,venue){
       font-weight="700" letter-spacing="0.6" text-anchor="middle"
       transform="rotate(90 191 52)">${H.t}</text>`})()}
     ${marks.join("")}${nums.join("")}
+    ${wxl?`<g clip-path="url(#fbwxclip)">${wxl}</g>`:""}
     <text x="100" y="60" fill="rgba(233,229,218,.26)" font-size="${venueLabelSize(venue)}"
       font-family="'Barlow Condensed',Impact,sans-serif" font-weight="700"
       text-anchor="middle" letter-spacing="1.5">${String(venue).toUpperCase()}</text>

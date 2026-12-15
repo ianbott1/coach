@@ -358,13 +358,18 @@ function fbOTv54(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=54 }
 const FB_OT_STYLE=(LEAGUE.tuning&&LEAGUE.tuning.otStyle)||"college";
 /* the pro ten minutes, counted in possessions: a 60-minute game is DRIVES_PER_TEAM*2 of them, so ten minutes is a
    sixth (pro football's 20 drives -> 3, at its own pace, which is the point of counting it this way) */
-const FB_OT_POS=Math.max(2,Math.round(DRIVES_PER_TEAM*2/6));
+/* Measured, not assumed. At pro football's pace ten minutes is a sixth of a game, which is three possessions, and
+   with the budget at three 64 of 188 overtimes were still level and would be ties: 1.6% of all games, against about
+   0.5% in the real league. The engine's overtime possessions are whole drives with no clock in them, so three of
+   them leave a level game far more often than ten real minutes do. Five gives 20 of 188, which is the real rate.
+   OTPOS overrides it so the next person to look can measure another number instead of arguing about this one. */
+const FB_OT_POS=Math.max(2,+(FB14_ENV("OTPOS")||5));
 /* THE ONE PIECE OF THE REAL RULE THAT IS NOT ON. Core cannot record a level game outside soccer: 80_season.js:280
    puts three points on one side at random unless LEAGUE.draws, and LEAGUE.draws is also the switch that makes a
    league keep its books in pounds and call free agency the transfer window. So a pro regular-season overtime plays
    to a winner for now, and LEAGUE.tuning.otTie turns the ten-minute tie on once a league can say it keeps ties
    without saying it is soccer. The probe measures the share it would be. */
-const FB_OT_TIE=!!(LEAGUE.tuning&&LEAGUE.tuning.otTie);
+const fbOTTie=()=>!!(LEAGUE.tuning&&LEAGUE.tuning.otTie);   // read when it is asked, not at load: a const here cannot be measured
 /* A safety is the exception the NFL rule names, and the only way a pro overtime ends before the other side has had
    the ball. It is tied to the thing that causes one: a possession pinned inside its own ten that scores nothing.
    The first cut keyed it on where the drive STALLED (<=6), and the probe showed why that was wrong: rollDrive's
@@ -387,7 +392,7 @@ function fbOTOver(n,h,a,post){
   if(FB_OT_STYLE==="pro"){
     if(n<2)return false;                                  // the other side is guaranteed its possession
     if(h!==a)return true;                                 // level after both: sudden death, the next score wins
-    return FB_OT_TIE&&!post&&n>=FB_OT_POS;                // ten minutes, and never a tied playoff game
+    return fbOTTie()&&!post&&n>=FB_OT_POS;                // ten minutes, and never a tied playoff game
   }
   if(n%2)return false;                                    // a round is not over until both sides have had a series
   return h!==a;
