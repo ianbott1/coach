@@ -32,8 +32,12 @@ extendSeason({
     }
   },
   /* tiebreaks: win %, then division record, then rating */
+  /* round 154: a tie counts half a win, as the real league counts it. Ties live in this.drw, outside the
+     won-lost record, so they have to be added back into both the numerator and the games played or a tied team
+     would be seeded on a record of one game fewer. */
   _tb(x,y){
-    const p=t=>this.rec[t][0]/Math.max(1,this.rec[t][0]+this.rec[t][1]);
+    const dr=t=>(this.drw&&this.drw[t])||0;
+    const p=t=>(this.rec[t][0]+dr(t)/2)/Math.max(1,this.rec[t][0]+this.rec[t][1]+dr(t));
     const d=t=>this.confrec[t][0]/Math.max(1,this.confrec[t][0]+this.confrec[t][1]);
     return p(y)-p(x)||d(y)-d(x)||this.elo[y]-this.elo[x];
   },
@@ -63,7 +67,8 @@ extendSeason({
     const r=this._resolve(h,a,neutral,{title:label,round:round});
     // playoff games don't change a team's record (the season counts only regular-season games: countsInRecord)
     r.hseed=this.seeds[h]; r.aseed=this.seeds[a];
-    r.hrec=this.rec[h][0]+"-"+this.rec[h][1]; r.arec=this.rec[a][0]+"-"+this.rec[a][1];
+    const rt=t=>LEAGUE.recText?LEAGUE.recText(t,this,this.rec[t]):this.rec[t][0]+"-"+this.rec[t][1];   /* round 154: a tie shows on a playoff card too */
+    r.hrec=rt(h); r.arec=rt(a);
     return r;
   },
   /* the games a round will play, [home, away, neutral, label] */

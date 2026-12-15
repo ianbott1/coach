@@ -72,7 +72,7 @@ const LEAGUE={
      /* round 154 (engine 54): the NFL overtime. A kickoff starts it, the other side is guaranteed its possession
         (only a safety ends it sooner) and then it is sudden death. otTie would allow the ten-minute regular-season
         tie and is OFF, because core cannot record a level game outside soccer: see FB_OT_TIE in football/50_drives. */
-     otStyle:"pro"},   // round 91 (engine 14): scoring held where it was once computer clubs pick plans                  // less home field than on campus; fewer, longer drives
+     otStyle:"pro", otTie:false},   /* round 154: OFF until core carries `draw` on the result record under LEAGUE.ties (80_season.js:260 and :331 still gate it on LEAGUE.draws, so a tie crashes _week on confrec[null]). Everything else for the tie is written below. */   // round 91 (engine 14): scoring held where it was once computer clubs pick plans                  // less home field than on campus; fewer, longer drives
   venues:{"Seattle":10,"Kansas City":9,"Green Bay":9,"Buffalo":8,"Denver":8,"Philadelphia":7,
     "New Orleans":7,"Baltimore":6,"Pittsburgh":6,"Minnesota":5,"LA Chargers":-6,"LA Rams":-4,
     "Las Vegas":-3,"Jacksonville":-2,"Tampa Bay":-2,"Arizona":-2},
@@ -156,6 +156,13 @@ const LEAGUE={
 /* Round 153, engine 53: weather. Zones are one letter per city (core 16_weather.js): N cold north, M mild,
    S warm south, D desert, W wet maritime, C dry continental. Roofed grounds get no weather at all, which is
    why the dome list is separate rather than a zone. */
+/* Round 154: the ten-minute regular-season tie. LEAGUE.ties says only that a level score stands (core
+   80_season.js:287); none of soccer's settlement comes with it. A tie is kept in sea.drw, outside the won-lost
+   record, so the record needs its third column here and the tiebreakers need to count a tie as half a win
+   (85_postseason _tb). Measured: about 20 of 188 overtimes, which is half a percent of all games, the real rate. */
+LEAGUE.ties=false;   /* see otTie above: one line to flip, once core attaches `draw` under ties */
+LEAGUE.recText=function(t,sea,r){ const R=r||(sea.regRec||sea.rec)[t]||[0,0], d=(sea.drw&&sea.drw[t])||0;
+  return d?`${R[0]}-${R[1]}-${d}`:`${R[0]}-${R[1]}` };
 LEAGUE.outdoor=true;
 LEAGUE.domes=["Minnesota","Detroit","New Orleans","Atlanta","Houston","Dallas","Arizona","Las Vegas","Indianapolis","LA Chargers","LA Rams"];
 LEAGUE.climate={
