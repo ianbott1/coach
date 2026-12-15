@@ -36,6 +36,29 @@ NOTE FOR IAN AT 08:00: the two sessions commit to their OWN branches in their ow
 round154 needs his word, since merging is his. If he has not given it, their work sits on its branches and the
 tier covers only what is here.
 
+## BLOCK 3 REVERTED, 21:35, and the finding that makes it worth more than the code was.
+
+The number was sc-ledger at 0 failures. Three attempts, still 2 of 28,394, so by this night's own rule the block is
+reverted rather than debugged. `src/soccer/10_players.js` and `src/soccer/50_game.js` are back as they were.
+
+WHY IT CANNOT WORK AS DESIGNED, which is the real result: **only REAL players have a stable id.** `rid` is set in
+exactly one place, `src/core/21_real.js:57`, where men loaded from real data get `rid:e[3]`. Every generated man,
+which is most of the league after a few seasons, has NO id at all. So a record that keys men by rid can identify
+some of them and not others, and a resolver built on it swaps an identified man in and an unidentified one out:
+that is exactly what happened, the failure moving from Morgan (real, found at Leeds) to Sharp (generated, no id),
+with the men's shots going 8 to 9 against a team box of 10.
+
+Two further things learned, both measured:
+- The goal event carries the scorer as a NAME (`nm`), never an index: `j` is undefined on all seven goals of that
+  fixture. A name survives a transfer, which is why the live panel was right all along and the box was wrong.
+- My first attempt wrote EMPTY records without throwing, because at that line `g` is a local scoring array, not the
+  game, so the clubs were never in scope. `makeLiveGame` never knew which clubs were playing, which is the root
+  reason the XI could only ever hold roster slots.
+
+SO THE LEDGER'S REAL FIRST STEP, for a later round: give EVERY man a stable id at creation, not just the real ones.
+That is a one-line change where men are generated plus a migration for saved careers, and until it exists no
+event ledger can name who played. Written up rather than attempted at 21:35 with three sports still to build.
+
 ## WHERE THE LEDGER FAULT LIVES, traced 20:25. One call site, and the code states the intent it breaks.
 
 teamLines has exactly ONE caller in the whole engine: `_creditV4` at src/core/80_season.js:140, and it hands over
