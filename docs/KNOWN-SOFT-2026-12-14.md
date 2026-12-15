@@ -287,7 +287,20 @@ not a fault. The right form is `node test/boxscores.js football-coach`, which co
 Left for a round of its own: pulling the receiving leader back into band is a calibration change to pro football's
 passing game, with the usual knock-on to the other twelve checks.
 
-## 38. confirm-taps fails 11 of 195 on the published build and on this one
+## 38. RESOLVED, and it was the TEST, not draft night (15 December, round 158)
+The 11 failures below are gone and the cause was never in the game. `confirm-taps` opened draft night and then
+waited for a Draft button. The draft board, and with it every `[data-dnpick]` and `[data-dnwork]`, is drawn only
+while you are ON THE CLOCK (`91_draftnight.js`, `if(D.stop&&!waiting)`). The room opens on the picks BEFORE yours,
+offering "Start the draft" (one pick at a time) and "Skip to my pick". The test pressed neither, so it waited for
+something that could not be there yet, in a shape that reads exactly like a broken draft night in three games.
+Measured, pressing that one button turns 0 Draft buttons into 25 in pro football and 25 in hockey, with 25 Work
+out buttons in football and none in hockey, which is correct since hockey has no workouts.
+With `[data-dnskip]` pressed first, `node test/confirm-taps.js .` on the root build is `MATCH 195 checks`, every
+one passing. So the test now really covers draft night in all three pro games instead of failing before it starts.
+My own first probe repeated the same error in miniature: it queried five selectors and missed the two buttons the
+room actually offers, which made the room look empty. Query every `data-dn*` in the DOM, not a list you guessed.
+
+## 38a. The original report, kept because the shape is the lesson
 Release prep for rounds 153 to 156. `node test/confirm-taps.js .` on the root build: `MISMATCH 11 of 195 checks
 failed`. Measured on the published build the same hour: the SAME verdict, 11 of 195, and the same FAIL lines.
 So it is pre-existing and none of it comes from these four rounds.
