@@ -41,23 +41,28 @@ and the gate is CLOSED. Nothing is in flight.
 
 ## Running
 
-Nothing.
+`test/statsum.js` (background id `bhkaxik1f`). Do not start a second copy. `rewatch` and `storage` are already in,
+both MATCH.
 
 ## Next action
 
-Still open, in the advisor's order, none of it blocking the round:
-1. **Verify the rewatch clock as DISPLAYED, not just as recorded.** `d.q` is still an even split of the drive list
-   while `d.left` is real, and `fbClockOf` clamps to 0..900, so a disagreement would show as a pinned 0:00 or
-   15:00. For every row with q<=4 require `(4-q)*900 + mm*60 + ss === d.left`, and for q>=5 require "OT" (line 121
-   lost its `||"OT"` fallback and `fbClockOf` returns "" above the fourth). `fb-ledger`'s `screen` group cannot yet
-   tell the record from an interpolation.
-2. **The live view**, where the ledger does not run: read the header clock off the markup while a late card is up
-   and compare it with the card's time.
-3. CLAUDE.md's targeted set also names rewatch, storage, live-stats, highlights and boxscores. Three fields were
-   added to every drive, so run those five on nfl and cfb.
-4. With the card off, nothing decrements the timeouts, so every late card may say "all three timeouts". Count the
-   distinct phrases; if there is only one, drop the sentence.
-5. Known-soft 34's stated cause is contradicted by fb-overtime (4.5% reach overtime, 0 of 178 end level, 51 run
+**DONE since: the rewatch clock is now verified as DISPLAYED** (commit c46e00fb). The advisor predicted a real
+defect and it was there: the TIME was the record but the QUARTER was still an even split of the drive list, so the
+two disagreed and `fbClockOf`'s 0..900 clamp hid it. Measured, 18 of 142 rows carried a time that did not belong to
+the quarter they claimed and 23 sat pinned at exactly 0:00 or 15:00. The quarter now comes off the recorded clock:
+0 rows out of range, pinned rows 23 to 5, and those five genuinely end on a boundary. `fb-ledger`'s screen group
+now requires `(4-q)*900 + mm*60 + ss === d.left` to the second for every regulation row and OT above the fourth,
+which an interpolation cannot pass. Both footballs byte-identical at 54 and MATCHing at 55, fast AND full.
+
+Still open, none of it blocking the round:
+1. **The live view**, where the ledger does not run (it runs at `done`): read the header clock off the markup while
+   a late card is up and compare it with the card's time. Needs a browser.
+2. The rest of CLAUDE.md's targeted set: live-stats, highlights, boxscores, real, each of which takes the page as
+   `argv[2]`, on nfl and cfb.
+3. With the card off, nothing decrements the timeouts, so every late card may say "all three timeouts". Count the
+   distinct phrases; if there is only one, drop the sentence from `possLeft`. Note `fb-clock`'s finish filter keys
+   on `toH`.
+4. Known-soft 34's stated cause is contradicted by fb-overtime (4.5% reach overtime, 0 of 178 end level, 51 run
    past the ten-minute budget). Rewrite the reason.
 
 ## Waiting on Ian
