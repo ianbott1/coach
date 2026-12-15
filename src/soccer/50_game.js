@@ -775,8 +775,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
          panel, which reads the events, still named him. So the record now also carries WHO PLAYED: his stable rid
          and his name, which no transfer changes. Old careers have no .men and fall back to the indices. */
       if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=54&&s===0&&typeof SEA!=="undefined"&&SEA&&SEA.roster){
-        const mk=t=>{ const R=SEA.roster[t]||[], o={}; R.forEach((m,i)=>{ if(m&&m.rid)o[i]={rid:m.rid,n:m.n,p:m.p} }); return o };
-        try{ d.xi0.men={home:mk(g.home),away:mk(g.away)} }catch(e){} }
+        const TM=ctx&&ctx.tm, mk=t=>{ const R=(t&&SEA.roster[t])||[], o={}; R.forEach((m,i)=>{ if(m&&m.rid)o[i]={rid:m.rid,n:m.n,p:m.p} }); return o };
+        if(TM&&TM.home&&TM.away)d.xi0.men={home:mk(TM.home),away:mk(TM.away)} }
       ["home","away"].forEach(sd=>{ const L=st.S[sd].slog.filter(x=>x[0]===s); if(L.length){ d.sb=d.sb||{home:[],away:[]}; d.sb[sd]=L.map(x=>D30?x.slice(1):x[1]) } }) }   // engine 30: a change is [unit, the man off, the man on] (slots)   // engine 26: who started, and the changes as this stretch began (55_squad's minutes)
     if(ch42){ Object.defineProperty(d,"ch",{value:ch42.ch,enumerable:false,writable:true}); d.cz=sc42Pack(ch42.ch) }   // engine 42: the chains, and packed (kept with your games)
     st.drives.push(d); return d;
@@ -923,7 +923,8 @@ function scWxMul(){
   const row=SC_WX_M[SC_WX.kind]; if(!row)return 1;
   return row[Math.max(0,Math.min(row.length-1,(SC_WX.sev||1)-1))] }
 
-function gameCtx(h,a,year,step,sea){ return {fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
+function gameCtx(h,a,year,step,sea){ return {tm:{home:h,away:a},   /* round 154: makeLiveGame never knew which clubs were playing, which is why the XI could only ever hold roster slots */
+    fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
   sh:scV12()?{home:scShapeT(h),away:scShapeT(a)}:undefined, xi:typeof scXiCtx==="function"?scXiCtx(h,a,sea,step):undefined} }   // engine 26: the team sheets (55_squad)
 function playGame(rng, eloH, eloA, planH, planA, opts){
   SC_WX=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=53&&opts&&opts.wx&&!opts.wx.dome)?opts.wx:null;   /* round 153 */

@@ -1,37 +1,40 @@
-# OVERNIGHT PLAN v2, 14 December 21:05 to 15 December 08:00. Blocks, each with a number it must hit.
+# OVERNIGHT PLAN v3, from 21:25. Ian: the end was too long, and the weather has to be VISIBLE.
 
-v1 was too small and the advisor said so: 4.5 of 11.5 hours went to freeze, goldens, tier and reading, when the
-measured costs today were 35 minutes for all fourteen goldens and 67 for the tier. So the freeze moves to 05:15,
-ARCHITECTURE and the tester note get written WHILE the goldens record, and the night buys three builds instead of one.
+v2 gave 2h45m to freeze, goldens, tier and reading. Measured, that work is 35 minutes of goldens and 67 of tier, so
+the end is cut to two hours and the building runs to 06:00. The hour that buys, plus the session split, pays for
+the one thing a player actually notices: Ian asked whether the fields look different in rain and snow. THEY DO NOT.
+Weather is three lines of text and an effect on play; the pitch, the field and the ballpark are drawn the same in a
+blizzard as in clear sun. That is now a block, not a someday.
 
-RULE FOR EVERY BLOCK: one commit, behind ENGINE_V>=54. The only gate inside the night is the prior-engine fast golden
-for the sport just touched. A block that misses its number by its end time is REVERTED, not debugged.
-TEST RULE: reproduce a reported case in ONE sport in under three minutes before writing any all-seven test. The
-end-of-night tier IS the all-seven run. Never replay a whole season to learn one fact (Morgan cost five runs).
+VISIBLE WEATHER, the spec, same in all four outdoor games: the surface takes the sky's colour (rain darkens and
+desaturates, snow lightens and flattens, heat warms and hazes, cold goes blue), and rain and snow fall over the
+play as particles seeded from the same hash as the weather itself, so a replay of a match snows exactly as it
+snowed. Severity 2 is plainly heavier than severity 1. Indoors and under a roof: nothing changes at all, which is
+the control group that proves it is gated.
 
-- 21:05-21:40  BLOCK 1, close two loose ends that are mine and wrong. (a) Baseball: prove what actually moved the
-  mid-inning calls, by running bs-call-hold at 24 games with bsWxP made a no-op. "Fewer men reach base" cannot be
-  it: my own drift figure is 8.88 to 8.82 runs, 0.7%, against a 5x fall in mid-inning calls. (b) The spoiler:
-  soccer only, DEFAULT highlights mode, sitting about 2 seconds on each call, because my instrument answered every
-  call inside one 80ms frame and never ran the view Instinct played. liveScoreboard drops the hold whenever
-  live.ask is set, which is exactly a call.
-- 21:40-22:00  BLOCK 2, the ledger census, READING ONLY. Per sport: do events carry the man, and which of the
-  ticker, clips, panel, box and season line read events rather than teamLines allocation. Muse named a failing cell
-  in four sports. Also: do basketball and baseball have a ledger test at all.
-- 22:00-01:00  BLOCK 3, THE LEDGER. Events carry rid, and lines come from events wherever the census allows.
-  NUMBER: sc-ledger at 0 failures. That is the acceptance, so no further Morgan probes.
-- 01:00-03:00  BLOCK 4, FOOTBALL. Both overtimes to their real rules, Super Bowl LXI, and the kicking wall against
-  a real 68-yard record. NUMBER: Instinct's own headless 4,000-game count, today 110 of 177 college and 124 of 190
-  pro ending on one possession. If the fixed 12 and 10 drives a side is a replaceable constant, drives from a clock.
-- 03:00-04:30  BLOCK 5, SOCCER. Added time, offsides shown (3.43 a match produced, 0 shown), cup vocabulary.
-- 04:30-05:15  BLOCK 6, words only: label the 0-0 scouting priors, open the graded-calls panel on arrival.
-- 05:15-08:00  Freeze, fourteen goldens, the one tier, and ARCHITECTURE plus both tester notes written while they run.
+- 21:25-23:00  BLOCK 3, THE LEDGER (here). NUMBER: sc-ledger 0 failures. One silent bug of mine already found and
+  fixed: the write used `g`, a local scoring array, so the clubs were never in scope and it wrote empty records.
+- 23:00         SPLIT. Two sessions start, each owning its sport's files end to end:
+    * FOOTBALL session: both overtimes to real rules, Super Bowl LXI, the kicking wall, AND the visible weather on
+      the football field. NUMBER: Instinct's own headless 4,000-game count.
+    * SOCCER session: added time, offsides shown, cup vocabulary, AND the visible weather on the pitch.
+      NUMBER: the shown offside count matches the engine's chains (3.43 a match produced, 0 shown today).
+- 23:00-01:00  BLOCK 4 (here, in parallel): BASEBALL's visible weather, the ballpark and the falling sky.
+- 01:00-02:00  BLOCK 5 (here): the words-only trust batch. Label the 0-0 scouting priors in hockey, baseball and
+  college basketball; open the graded-calls panel on arrival in soccer and basketball.
+- 02:00-06:00  BLOCK 6 (here): whatever the two sessions have not covered, then the stat gaps the ledger exposes:
+  football credits no man a TACKLE MADE (measured 0 in six sides), hockey has no minutes played, baseball shows
+  "0 for 1" beside "No at bats this season".
+- 06:00-06:40  Freeze. Fourteen goldens.
+- 06:40-07:50  The one tier for engine 54. ARCHITECTURE and both tester notes written WHILE it runs.
+- 07:50-08:00  Read it, and write the plain list of what was dropped.
 
-Standing: branch round154, never merge, never push main, never release. Four workers, four browsers. Nothing beside
-a tier. Nothing into dist/ once a tier starts. Every wait has a timeout. Every claim comes from a run.
+Unchanged: one commit per block, a number per block, a block that misses its number by its end time is REVERTED
+rather than debugged. Branch round154. Never merge, never push main, never release.
 
-FOOTBALL, SOCCER AND HOCKEY WORK IS FILE-DISJOINT. If Ian says "use sessions", blocks 4 and 5 can run in parallel
-worktrees with headless probes only.
+NOTE FOR IAN AT 08:00: the two sessions commit to their OWN branches in their own worktrees. Combining them into
+round154 needs his word, since merging is his. If he has not given it, their work sits on its branches and the
+tier covers only what is here.
 
 ## WHERE THE LEDGER FAULT LIVES, traced 20:25. One call site, and the code states the intent it breaks.
 
