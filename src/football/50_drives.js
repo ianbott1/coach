@@ -432,7 +432,7 @@ function playGame(rng, eloH, eloA, planH, planA, opts){
     used:{}, rng:rng
   };
   const M=fbSideMods(opts.ctx,planH||"balanced",planA||"balanced",opts.decide?{home:!!opts.userIsHome,away:!opts.userIsHome}:null);   // engine 14: each side's shape against the other's
-  for(let i=0;i<st.total;i++){
+  for(let i=0;i<st.total||fbClockMore(st,i);i++){
     if(st.endAfter!==undefined&&i>st.endAfter)break;   // clock ran out
     /* round 155/156: the finish on a real clock. The window opens once (FB55_WIN possessions to go) and from
        there the game ends when the SECONDS run out, not when the possessions do. */
@@ -962,8 +962,23 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
    Body of the game untouched: before the window nothing is timed and nothing is drawn, so any drift is capped to
    the finish. Pro only (college shares this file and has its own clock rules) and gated on ENGINE_V>=55, so a
    season already in progress plays out exactly as it would have. */
-const FB55_V=55, FB55_SEC=150, FB55_TO=3, FB55_WIN=4;   /* the window: the last four possessions, the same point onsideCall already treats as late */
+const FB55_V=55, FB55_SEC=150, FB55_TO=3, FB55_WIN=4
+const FB55_EXTRA=1;    /* the finish may run this many possessions past the old count, if the clock still has time in it */
+const FB55_MINPOSS=90; /* and only if there is time for a possession at all: eight seconds on the clock is not a drive.
+                          Measured without this: the leftover from four drives (600 seconds seeded, mean 148 spent) is a
+                          few seconds, which granted a whole fifth possession in almost every game and put scoring a
+                          point high (45.7 a game against 54's 44.7). Nor is twenty enough: the spread on four drives
+                          leaves that much about half the time, and 45.8 said so. Ninety is both the closest to the
+                          baseline and the honest number, since a possession that has to produce a score takes about
+                          that long. Measured over 1024 games against 54's 44.7 points, 43.0% one-score, 0.3% overtime:
+                          at 20, 45.8 / 42.8 / 0.4; at 60, 44.9 / 43.0 / 0.6; at 90, 44.8 / 42.8 / 0.2. */   /* the window: the last four possessions, the same point onsideCall already treats as late */
 const FB55_DUR={TD:172,FG:158,PUNT:138,DOWNS:124,TO:96};
+/* round 156: inside the finish the game ENDS ON THE CLOCK, not on the possession count. Without this the window
+   could only ever end a finish EARLY, never extend one, and that asymmetry cost real points: measured over 1024
+   games, engine 55 came in at 44.4 points a game against 54's 44.7, one-score finishes 41.8% against 43.0%, and
+   overtime 0.0% against 0.3%. A finish whose drives ran quick now fits another possession, which is what gives
+   those back. Capped, so a pathological run cannot go on for ever. */
+function fbClockMore(st,i){ return fbClockV()&&st&&st.sec!==undefined&&st.sec>=FB55_MINPOSS&&i<st.total+FB55_EXTRA }
 function fbClockV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=FB55_V&&typeof LEAGUE!=="undefined"&&LEAGUE&&LEAGUE.id==="nfl" }
 function fbClockNext(){ return typeof ENGINE_NOW!=="undefined"&&ENGINE_NOW>=FB55_V }
 /* a drive's own duration. Deterministic from the game's rng, so a replay spends the same seconds. */
