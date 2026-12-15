@@ -241,3 +241,17 @@ The football items are the football session's own words; the weather ones are mi
     instead of asking why a test that takes 159 seconds had finished in forty. The advisor caught it from my own
     pasted logs. A finding that says everyone before me was careless deserves more suspicion than one that says
     they were right, not less.
+
+## 34. `tools/measure/nfl-ties.js` fails on the published build too, and pro football makes no ties at all
+Round 156, measured three ways. The tool reports `0 ties in 816 games (0.00%)` and then `FAIL 3 seasons produced no
+tie at all, so none of this was exercised`, so its 15 checks on a tie standing, showing in the record and not
+breaking the seeding are all vacuous.
+NOT caused by round 156's clock. Identical on the published build (engine 52), on this build forced to engine 54,
+and on this build at 55: zero ties, same MISMATCH, all three.
+Why it is structural rather than a bug: a tie needs overtime to finish level, and overtime is 0.2 to 0.3% of games
+by measurement, so 816 games is nowhere near enough to see one. The tool is in the same family as hockey's two dead
+calibration tools that round 156 fixed: it has been asserting nothing for as long as it has existed.
+Left alone deliberately. Making ties reachable is an engine change with its own calibration, not part of this
+round, and the honest fix may instead be for the tool to CONSTRUCT a tie rather than wait for one, which is what
+this repo's own trap list says to do with a rare case.
+
