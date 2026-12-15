@@ -66,14 +66,23 @@ wording work is gated by the targeted tests plus reading the screen. What ran:
    and planAmpV (core/93_attrs.js). The prelude now lifts the real definitions out of the real files by pattern and
    THROWS at startup if one cannot be found. `test/hk-tools-run.js`, about 15 seconds, is registered in the fast
    tier and proved both ways (exit 1 on the crashing version from HEAD, exit 0 on the fixed one).
-   Hockey's figures, first read in an unknown number of rounds: goals/team 3.03 (target 3.0-3.1), shots 29.4
-   (28-29), save% .897 (.900), PP 20.9% (21), OT 23.5% (23), shootouts 8.0% (7), **home edge 56.9% against 54**,
-   which is the one figure out. The underdog's best plan is to clog it up, by 1.5 points.
-   A sweep of the other eight calibration tools found NO further dead ones. Two looked broken and were my own
+   Hockey's figures, first read in an unknown number of rounds: goals/team 3.03, shots 29.4, save% .897, PP 20.9%,
+   OT 23.5%, shootouts 8.0%, home edge 56.9%. The underdog's best plan is to clog it up, by 1.5 points.
+   READ THESE AS A SMOKE TEST, NOT A CALIBRATION. I ran 2000 games where the tool's own default is 20000, and the
+   targets in brackets beside them are the tool's inline labels, not ARCHITECTURE.md's. The home figure is also a
+   function of the tool's own HFA=30 default, so "56.9 against 54" says nothing about what the GAME does. I first
+   wrote that up as "the one figure out", which is the same four-careers mistake I made twice earlier tonight: a
+   small sample read as a finding. Anyone calibrating hockey should run it at the default and compare against
+   ARCHITECTURE.md.
+   A sweep of EIGHT calibration tools found no further dead ones. Eight, not all of them: the list I picked from
+   was cut off by a `head -12`, which is the very trap CLAUDE.md records, so "no other dead tools" is not a claim
+   I can make. Two looked broken and were my own
    fault: I passed `300` to all of them, and `board-hold.js` reads argv[2] as the BUILD DIRECTORY, so it went
    looking for `./300/`. That is the same argument trap that cost real time earlier in the night.
-   Worth knowing for a soccer round: `sc-engine.js` runs and reports **home wins 37.9% against a Premier League
-   45%**, with goals/game 2.68 against 2.8-2.9. Not investigated.
+   `sc-engine.js` runs. Its printed line reads "home 37.9% (PL ~45%)" and "goals/game 2.68 (PL ~2.8-2.9)", but
+   those brackets are the TOOL'S OWN stale labels: we have held soccer to 2.67 goals all night and it reports 2.68,
+   so the label disagrees with the target we actually use. Do not treat 45% as a target without checking
+   ARCHITECTURE.md, and measure real seasons with tools/measure/sc-* rather than the sandbox.
 
 
 5. **Instinct's items 7, 9 and 10**: pro football's last two minutes as a real decision, assistant coherence,
