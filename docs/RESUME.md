@@ -48,7 +48,21 @@ wording work is gated by the targeted tests plus reading the screen. What ran:
    The newer note, Muse's "pro football fields four tackles, an age-1 placeholder centre and NO tight ends", uses
    "tackles" to mean the OFFENSIVE LINE position, not tackles made. I conflated the two and carried a false item
    for two rounds.
-2. **The real open item, and it needs an engine: football's offensive line has no shape.** `POS` is ten types
+2. **MEASURED THIS MORNING, and it narrows Muse's report to one testable cause.** `fbXIFlat` returns
+   `{fm,men,off,def}` and says "11 on offence, 11 on defence". Both football games draw 22 men. The offence is
+   QB 1, RB 1, WR 3, OL 4, TE 1, C 1, and their slots are `[0,1,2,12,3,4,14,24,34,13,null]`.
+   - **Ten of the eleven are roster men. The centre has slot `null`.** Round 151 added him deliberately
+     (`src/football/11_deep.js:147`, `FB_OFF51`): he is not on the roster grid, he rides as a `spec`, and the
+     screen draws him beside the others.
+   - **On a NEW career he is a real man, not a placeholder**: pro "Tanner Downs", position C, age 29, contract 2;
+     college "Makai Kristensen", age 23. So **Muse's "age-1 placeholder centre" does not reproduce on a new
+     career**, and that is the finding. It points at an OLD career whose specialists store predates round 151 and
+     so carries no centre, with something then defaulting his age. Muse holds old careers. **That is the next
+     measurement**, and it is the engine seam, not the drawing.
+   - "Fields four tackles" is the `OL` label appearing four times: the four men at the single OT spot, slots 4, 14,
+     24 and 34. That part of the report is exactly right.
+
+3. **The headline build, and the constraint that shapes it: football's offensive line has no shape.** `POS` is ten types
    four deep: QB, RB, WR, WR2, OT, EDGE, DT, LB, CB, S. There is no centre, no guard and no tight end anywhere in
    the game, and the whole offensive line is the single "OT" type, which is why a line-up screen shows four men
    from that slot ("four tackles"). Round 151 already faced this and chose honestly (`src/football/11_deep.js`):
@@ -56,10 +70,20 @@ wording work is gated by the targeted tests plus reading the screen. What ran:
    draws), the OFFENCE fields NINE real men, and round 151's note says plainly that the last two "are the
    roster-shape change (a new engine), not a display one. Saying nine honestly beats padding it with men who do
    not exist."
-   So this is the ambitious build, not a fix: new positions, their ratings, their stat keys (which moves
-   `glStride` and so misreads every existing football save unless it is gated per position the way round 151
-   gated missed tackles), roster generation, the draft, and the formation drawing. It is a round of its own and
-   it should be named as one, not slipped into a batch. I did NOT start it at 06:00 with three rounds unmerged.
+   **The mechanism, from hockey's precedent, measured rather than recalled.** Engine 28 (`src/hockey/11_deep.js`)
+   took hockey from 12 men to 24 WITHOUT disturbing a single old slot, because a roster is "slot i + k x POS.length
+   is the (k+1)th man at spot i": it grew the DEPTH k and left the stride POS.length alone, gated on
+   `ENGINE_V>=28 && R.length>=4*POS.length`, with `hkDeepNext()` deciding what a new or summered roster gets, and a
+   per-spot cap `HK28_CAP`.
+   **Football's fifth lineman is the same shape of change, and the new-position route is not.** Adding C, G and TE
+   as new POS types changes POS.length, which IS the stride, so every existing football save's slots would be
+   reinterpreted: slot 7 would stop meaning what it means. Measured reach of that contract: **305 references to
+   `POS.length` across src/, 237 to `BK(`, 15 to `slice(0,POS`, in every sport and in 13 core files.** It is a
+   shared core contract, not football's own, which is why this is a round of its own.
+   So the cheap, save-safe route to a true eleven is hockey's: a per-spot cap that makes the OL spot FIVE deep
+   (slot 4 + k x 10 for k=0..4, i.e. a man appended past the current 40), gated the way `hkDeep` is gated, with no
+   stride change and no new type. Not built, and not started an hour before Ian wakes: it needs its own round, and
+   the reader count above says why.
 
 3. **DONE. test/hk-engine.js and test/hk-decisions.js were dead; both now run, and a guard stops it recurring.**
    Each builds a sandbox from hockey's engine file alone, and that file came to need R_SLOPE (hockey/10_players.js)
