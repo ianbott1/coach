@@ -191,7 +191,7 @@ const HL_SPORT=(function(){
       P2.forEach((p,i)=>{ let [sx,sy]=toS(home,p); if(i===ni){ sx=hlLerp(sx,qx,0.8); sy=hlLerp(sy,qy,0.8) } hlPlayer(x,sx,sy,r,i?k:gk,Object.assign({num:X.nums[i],dir:Math.atan2(qy-sy,qx-sx)},X.nm[i]&&(W>=520||i===ni)?{sub:X.nm[i]}:{})) }) });
     hlBall(x,qx,qy,r*0.55,0,null);
     const Hd=live.hold, hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a;
-    hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||Math.min(90,live.drives.length*5)+"'"});
+    hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||(function(){ /* round 154: added time. The clock stopped dead at 90 while play went on, so the minutes the fourth official put up were invisible. The added stretch carries add:<minutes>, so the board reads 92 rather than sitting at 90. */ const L=live.drives, D=L&&L[L.length-1]; return (D&&D.add)?90+D.add:Math.min(90,(L?L.length:0)*5) })()+"'"});
   }
   function idle(x,W,H){ if(typeof live!=="undefined"&&live&&live.pb&&live.pb.d&&!live.done&&typeof hlEvDraw==="function"){ hlEvDraw(x,W,H); return }
     if(typeof hlAmbOn==="function"?hlAmbOn():typeof hlMode==="function"&&hlMode()==="full")ambient(x,W,H) }

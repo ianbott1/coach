@@ -371,6 +371,30 @@ function scV43(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=SC43_V }
    in, the same in the live panel, the box and the season. And keepers carry about 20 attributes (10_players ATTRS.w44). */
 const SC44_V=44;
 function scV44(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=SC44_V }
+
+/* ---- Round 154, engine 54: added time ------------------------------------------------------------------------
+   Regulation ended at 90:00 flat, with no added time and no last restart. Instinct and Muse both asked for it, and
+   it is the one part of a real match where the clock itself is the drama.
+
+   The minutes are a pure function of what HAPPENED, with no RNG at all, so a replay adds exactly the same time:
+   the fourth official's board is not a dice roll. Goals, bookings and changes are what stop the clock in a real
+   match, and they are what stop it here. The jitter is the fixture's own hash, not a roll, for the same reason.
+   A floor of one minute and a ceiling of eight, which is roughly the real spread outside the freak cases. */
+const SC54_V=54;
+function scV54(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=SC54_V }
+function scAddedMins(st,seed){
+  if(!scV54())return 0;
+  let secs=30;                                                   /* the restarts nobody counts */
+  secs+=((st.h|0)+(st.a|0))*30;                                   /* a goal: the celebration and the walk back */
+  const SS=[st.S&&st.S.home,st.S&&st.S.away].filter(Boolean);     /* side0(): booked is a COUNT, red a flag, subs a count */
+  SS.forEach(X=>{ secs+=((X.booked|0))*25;                        /* a booking stops it while the name goes down */
+    secs+=((X.subs|0))*20;                                        /* every change */
+    if(X.red)secs+=45 });                                         /* a sending off takes longer than a booking */
+  /* the fixture's own seed, which gameCtx already built from home, away, year and step. makeLiveGame is never
+     told which clubs are playing: that is the same scope trap that cost me the ledger earlier tonight. */
+  const h=(typeof strHash==="function")?strHash(String(seed||0)+"|added"):0;
+  secs+=((h>>>7)%91)-30;                                          /* the official's own judgement, deterministic */
+  return Math.max(1,Math.min(8,Math.round(secs/60))) }
 /* engine 43, the contests. Each man's attributes against his rating, each weighed by its weight in his rating (so a
    man's weighted leans sum to nothing: a lean changes what he is good at, not how good he is), are shared out among
    the chains' contests, and a point of the team's term for any attribute is worth about the same (measured: worth.js):
@@ -666,7 +690,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
   const assistantRead=(side,stage)=>readIt(side,stage===2?0.3:0.45);
   // the flank: spotted about four times in ten
   const aimIt=(side)=>{ if(rng.r()<0.4)st.S[side].aim=st.S[other(side)].weak };
-  const segment=(s)=>{
+  const segment=(s,lenF)=>{   /* round 154: lenF scales a stretch to a part of the usual five minutes, which is what added time is */
     const H=st.S.home, A=st.S.away, e=(gap+(XI?(xiE("home")-xiE("away"))*GS:0))*SC.edge, ev=[];
     if(st.subEv){ st.subEv.forEach(x=>ev.push(Object.assign({m:Math.max(1,s*5)},x))); st.subEv=null }   // engine 26: the changes made as this stretch starts
     const m={home:modeOf(s,"home"), away:modeOf(s,"away")};
@@ -691,8 +715,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     };
     const fH=finF("home"), fA=finF("away");
     const G0=(scV12()?SC.goals*SC12.g:SC.goals)*(XI&&XI.gf||1)*scWxMul();   /* round 153: the weather */   // engine 26: the division's own scoring
-    let lamH=G0/SEGS*Math.exp(e/2)*rateOf("home")*fH;
-    let lamA=G0/SEGS*Math.exp(-e/2)*rateOf("away")*fA;
+    const LF=(typeof lenF==="number"&&lenF>0)?lenF:1;   /* round 154: a short stretch makes proportionally fewer chances */
+    let lamH=G0/SEGS*LF*Math.exp(e/2)*rateOf("home")*fH;
+    let lamA=G0/SEGS*LF*Math.exp(-e/2)*rateOf("away")*fA;
     if(s>=12&&st.h!==st.a){ if(st.h<st.a){lamH*=1+SC.chase;lamA*=1+SC.exposed} else {lamA*=1+SC.chase;lamH*=1+SC.exposed} }
     const C42=scV42()&&D30;   // engine 42: the stretch as possessions by named men (sc42Stretch)
     const t0=s*5;
@@ -872,6 +897,14 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
         queueCall(sd,finalCall18(lead(sd),st.playoff,{mine:rd(st.S[sd]),theirs:rd(st.S[other(sd)])})) }
       else queueCall(sd,finalCall(lead(sd),st.playoff)) }); if(st.queue.length)return st.next()}
     if(s===LATE_SEG&&!st.lt){st.lt=true; ["home","away"].forEach(sd=>{ if(Math.abs(lead(sd))<=1)queueCall(sd,lateCall(lead(sd),st.playoff)) }); if(st.queue.length)return st.next()}   // at 75', within one goal: 2.4 points a call (test/call-weight.js); at 70' with the modes below sharpened: 5.5. Two up or down, nothing either way
+    /* Round 154, engine 54: added time, played before anything is settled, because a goal in it changes the result.
+       One stretch scaled to its own minutes, so three added minutes make three minutes' worth of chances and not a
+       whole five. The drive carries add:<minutes> so the board can read 90+n and the box can tell it apart from
+       extra time, which is a different thing and already carries ot. */
+    if(s>=SEGS&&scV54()&&!st.addT&&!st.playoffET){
+      const n=scAddedMins(st,ctx&&ctx.seed);
+      st.addT=n;
+      if(n>0){ const d=segment(s,n/5); if(d)d.add=n; st.seg++; return {drive:d,h:st.h,a:st.a} } }
     if(s>=SEGS){ if(st.h===st.a){ if(st.playoff)extraTime(); else st.draw=true } st.done=true; return fin() }
     const d=segment(s); st.seg++;
     return {drive:d,h:st.h,a:st.a};
