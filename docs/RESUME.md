@@ -38,25 +38,36 @@ artificial state, which is a test passing for the wrong reason. Both are removed
 To settle it properly: find a club and seed that IS sacked on a `doAdvance` walk, then read the pane. A real walk
 plays every game live, so this is minutes per season, not seconds.
 
-## Open: baseball's shown win chance (measured 15 December, 16:30, probe `tools/_wp.js`, N=1200 a cell, error ~1.4pt)
+## Open: baseball's shown win chance (re-measured 15 December 16:27, four clubs, probe `tools/_wp.js`)
 
-Two separate findings, both from runs, neither yet fixed.
+**My earlier claim of "a systematic bias, always in your favour" was WRONG.** It came from one club and from
+comparing mean ABSOLUTE values, which hid the signs. Corrected by running four clubs, N=1200 a cell:
 
-1. **The number the game shows disagrees with the game's own engine, always in your favour.** Over five opponents
-   the shown chance was ABOVE the engine's measured win rate every time: +2.2, +5.3, +5.5, +7.0, +7.3, mean +5.5
-   points. Pro football, run identically as a control, is within sampling noise: signed mean -0.1, mean absolute
-   1.5 points. So this is baseball's, not a shared winProb fault.
+    club          shown minus full   shown minus bare   per-row shown-full
+    Seattle              +5.5              +0.4         +2 +5 +6 +7 +7
+    LA Dodgers           +2.0              +2.3         +5 +8 +1 -4 -0
+    Colorado             -4.1              +2.4         -3 -1 -2 -6 -8
+    Cincinnati           -2.1              +5.7         -5 +4 -3 -4 -2
 
-2. **Baseball's sim barely turns a talent edge into wins.** Seattle 212 points better than Colorado wins 49.3% of
-   1200 games, under a coin flip; the same probe in pro football has a 175-point favourite winning 77.3% and a
-   97-point underdog winning 31.4%. Baseball's shown numbers span only 41.4 to 54.6 across gaps of -49 to +212.
-   Round 112's note in the test says a 200-point favourite then won 56% with context and showed 57, so this may
-   have moved since; that comparison is NOT yet made on the same clubs and is only a lead.
+The sign FOLLOWS THE CLUB, so there is no bias in the player's favour. What stands instead is the plain reading,
+which is what the check's own comments have said since round 112 and which I wrongly announced I had ruled out:
+**the shown chance does not carry tonight's context.** `gameCtx` holds `sp` (the starting pitcher), `spz`,
+`lineup`, `bench`, `pen`, `catcher`, `rate`, each home and away; the "bare" run keeps only `lz`. The gap between
+shown and the engine is the size and direction of that context on the night, which for Seattle's opening night
+happens to run against it by 5.5 points and for Colorado's with it by 4.1.
 
-Not yet established: whether elo means the same thing across these sports, which decides whether finding 2 is a
-fault or baseball being baseball. Finding 1 does not depend on that: the shown number and the engine behind it
-should agree whatever the scale, and live win probability is the ONE place the design allows showing the engine's
-own number.
+So the check fails for baseball because Seattle's opening-night context is worse than the mean bound of 3 allows,
+not because anything drifts in one direction.
+
+Still NOT established, and not to be quoted as a finding: whether baseball's sim turns a talent edge into wins at
+the right rate. The 212-point favourite winning 49.3% was the FULL-context figure for one club on one night; bare
+it was 53.4%, and bare is not even monotonic in the gap (94 points wins 39.4%, 31 points wins 51.3%), so
+something other than the gap drives those games and I have not found what.
+
+The real question for a build: should the shown chance carry tonight's starter? In baseball the starting pitcher
+is the biggest single factor in a game, so a player reading 46% while the opposition's ace warms up is being told
+something the game itself does not believe. That is worth a build, and it is calibration work on the one number
+the design allows to show the engine's own figure, so it goes past the advisor before any code.
 
 ## Measured today, each figure from a run
 
