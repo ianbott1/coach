@@ -1,5 +1,5 @@
 {
- "fp": "38b937b2f41b4d8d",
+ "fp": "0d94404eb7e653b0",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -850,6 +850,11 @@
    "fp": "38b937b2f41b4d8d",
    "from": "5aa7e1cc3b58114a",
    "note": "Round 152. screens: the live stats panel now carries the team table and the men in one panel, open while a match is on, and sits in the match's own column (Ian, Tier 1 item 3: at a break you should see team stats and player stats, and be able to reach the tactics page and come back). universe: the engine stamp alone, engV 51 to 52, measured with tools/measure/_unidiff.js, which shows uStart differing in that one key and nothing else. games, post, champion, rec, poll and history all match."
+  },
+  {
+   "fp": "0d94404eb7e653b0",
+   "from": "38b937b2f41b4d8d",
+   "note": "Round 153, engine 53: weather in the four outdoor games (Ian, Tier 1 item 5: \"Is weather built into the games? It\nshould be if not\"). Generated purely from the clubs, the year, the step and the career seed, so a reload and a\nreplay get the same sky; it reaches play through the same numbers the plans move, for both sides alike. The four\noutdoor records move in games, post, champion, rec, poll, heis, history and screens because results genuinely\nchange; the three indoor records move in universe alone, which is the engine stamp, since basketball and hockey are\nplayed inside and wxFor returns null for them. Calibration held: college football 52.03 to 51.89 points a game\nagainst a target of about 54, baseball 8.88 to 8.82 runs, soccer measured directly at 2.862 clear to 2.516 in heavy\nrain. Severe weather is rare (72% of college games clear, 0.6% heavy snow), which is why a 15% effect on the day is\na 0.3% effect on the season."
   }
  ],
  "result": {
@@ -863,7 +868,7 @@
     "poll": "b0e212270d3ac2b2",
     "heis": "98ff9dcfcbe70221",
     "history": "5f3ab2188ee6d997",
-    "universe": "c49b6e7c29de4039",
+    "universe": "78b58e4e25dbafcc",
     "screens": "b6703bf6eeebbf55"
    },
    {
@@ -875,7 +880,7 @@
     "poll": "b13370ca1930a983",
     "heis": "fd1b4d65b7a5576a",
     "history": "fe1dda3d348f8455",
-    "universe": "18720c3dbd04c785",
+    "universe": "f2941d199637eb02",
     "screens": "c2347111849794f7"
    }
   ],
@@ -889,7 +894,7 @@
     "poll": "0469a5a5756bd986",
     "heis": "1203d14c00fac3a4",
     "history": "685e12c616e6fe42",
-    "universe": "1c26f550264c7b15",
+    "universe": "36d8f49382f59ff3",
     "screens": "3840213aef109469"
    },
    {
@@ -901,7 +906,7 @@
     "poll": "c00dddf764531a46",
     "heis": "a598a5cb20bfb888",
     "history": "39290685b8d62b5e",
-    "universe": "6468831d43e693d7",
+    "universe": "10862c356281b3f9",
     "screens": "74b51faede151fdf"
    }
   ],

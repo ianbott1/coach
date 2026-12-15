@@ -1,5 +1,5 @@
 {
- "fp": "10b240f2280b66a0",
+ "fp": "44393572a5731b5d",
  "log": [
   {
    "fp": "8dd825c749242721",
@@ -420,6 +420,16 @@
    "fp": "10b240f2280b66a0",
    "from": "42b76dfc27c58f62",
    "note": "Round 152. screens: the live stats panel now carries the team table and the men in one panel, open while a match is on, and sits in the match's own column (Ian, Tier 1 item 3: at a break you should see team stats and player stats, and be able to reach the tactics page and come back). universe: the engine stamp alone, engV 51 to 52, measured with tools/measure/_unidiff.js, which shows uStart differing in that one key and nothing else. games, post, champion, rec, poll and history all match."
+  },
+  {
+   "fp": "44393572a5731b5d",
+   "from": "10b240f2280b66a0",
+   "note": "Round 153, engine 53: weather in the four outdoor games (Ian, Tier 1 item 5: \"Is weather built into the games? It\nshould be if not\"). Generated purely from the clubs, the year, the step and the career seed, so a reload and a\nreplay get the same sky; it reaches play through the same numbers the plans move, for both sides alike. The four\noutdoor records move in games, post, champion, rec, poll, heis, history and screens because results genuinely\nchange; the three indoor records move in universe alone, which is the engine stamp, since basketball and hockey are\nplayed inside and wxFor returns null for them. Calibration held: college football 52.03 to 51.89 points a game\nagainst a target of about 54, baseball 8.88 to 8.82 runs, soccer measured directly at 2.862 clear to 2.516 in heavy\nrain. Severe weather is rare (72% of college games clear, 0.6% heavy snow), which is why a 15% effect on the day is\na 0.3% effect on the season."
+  },
+  {
+   "fp": "44393572a5731b5d",
+   "from": "44393572a5731b5d",
+   "note": "Round 153, engine 53: weather in the four outdoor games (Ian, Tier 1 item 5: \"Is weather built into the games? It\nshould be if not\"). Generated purely from the clubs, the year, the step and the career seed, so a reload and a\nreplay get the same sky; it reaches play through the same numbers the plans move, for both sides alike. The four\noutdoor records move in games, post, champion, rec, poll, heis, history and screens because results genuinely\nchange; the three indoor records move in universe alone, which is the engine stamp, since basketball and hockey are\nplayed inside and wxFor returns null for them. Calibration held: college football 52.03 to 51.89 points a game\nagainst a target of about 54, baseball 8.88 to 8.82 runs, soccer measured directly at 2.862 clear to 2.516 in heavy\nrain. Severe weather is rare (72% of college games clear, 0.6% heavy snow), which is why a 15% effect on the day is\na 0.3% effect on the season."
   }
  ],
  "result": {
@@ -433,7 +443,7 @@
     "poll": "ca5a509f9dff74e0",
     "heis": "3dc0750b4ab31def",
     "history": "ee8938dd59e441d6",
-    "universe": "3bed388ee9e27b24",
+    "universe": "0d3327764a0e2f6e",
     "screens": "751f77f856daf47c"
    }
   ]

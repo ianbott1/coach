@@ -3171,8 +3171,7 @@ function nextUpHTML(my,rk){
           if(typeof wxFor!=="function")return "";
           const at=(ng.neutral&&ng.site)?ng.site:ng.home;
           const w=wxFor(at,ng.away,SEA.year,ngStep);
-          return w?`<div class="wxline">${esc(wxWords(w))}</div>`:"" })()}
-        ${oddsHTML(my,opp,ng.home===my,ng.neutral,wp)}
+          return w?`<div class="wxline">${esc(wxWords(w))}</div>`:"" })()}${oddsHTML(my,opp,ng.home===my,ng.neutral,wp)}
       ${typeof peopleNextLine==="function"?peopleNextLine(opp):""}
       ${typeof sportNextExtra==="function"?sportNextExtra(ng,my,ngStep):""}
       ${cupNight?`<div class="stake"><span class="stag">${esc(cupTagFor(ng))}</span><span class="sline">${LEAGUE.cup.stake(my,opp,ng)} ${esc(cupRuleFor(ng))}</span></div>

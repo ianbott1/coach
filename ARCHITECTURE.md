@@ -6398,6 +6398,62 @@ seasons, 2 pro and 4 college careers): see CHANGELOG-review/integrity.md.
 - Soccer: the Premier League is a little too predictable (rank corr ~0.9).
 - Pro hockey: year-to-year correlation of records 0.40 (NHL ~0.5).
 
+## Round 153 (14 December 2026): weather, engine 53
+
+Ian, Tier 1 item 5: "Is weather built into the games? It should be if not. I haven't seen it." Measured before a line
+was written: there was no weather anywhere. `grep -rilE '\bweather\b|\brain\b|\bwind\b' src/` returned nothing
+("snow" is a surname, "cold" is morale wording).
+
+**The contract, and why the generator draws no random number.** A computer game is replayed from a stored copy of its
+options (`80_season.js` keeps `{ra,rs,eh,ea,go,ph,pa}` in `_rp`; `96_moments.js:311` plays it again from `go`). That
+copy is NOT saved: a load replays the season and keeps it again. So anything in `go` must be a pure function of what
+survives a reload, or the sky would change under a replay and the replay would no longer match the game it replays.
+`core/16_weather.js` therefore hashes the clubs, the year, the step and the career seed and touches neither `this.rng`
+nor `Math.random` nor `Date`. The same fixture always gets the same sky, which is also what lets a forecast be shown
+before kick-off and lets the board, the card and the game page agree.
+
+It enters at the ONE site in `80_season.js` that already assembles the options for all seven games, beside `ctx`, so it
+rides into the replay copy without a second thought.
+
+**Where it reaches play.** Football moves the same three numbers the plans move (`driveOdds`'s td, fg and to); soccer
+takes one multiplier on its scoring rate; baseball takes it on how far the ball carries. Both sides alike in every
+case, and NO home-weather edge, because `LEAGUE.venues` already pays Green Bay, Buffalo and Denver for their cold and
+paying it twice would be a thumb on the scale. No postponements in baseball: the schedule fit is fragile.
+
+**Measured, on the same dice, 400 to 500 games a condition.** Football: clear, dome and no-weather all 49.64 points,
+heavy rain 44.47, heavy snow 42.07, strong wind 45.70, field goals 3.62 down to 3.03 in snow, turnovers 3.05 up to
+3.98. Soccer: clear and dome 2.862 goals, light rain 2.712, heavy rain 2.516. Baseball: clear and dome 8.996 runs,
+heavy rain 7.758, bitter cold 7.444, fierce heat 10.106. Heat is the only condition that RAISES scoring, which is the
+real game's own effect.
+
+**Calibration held.** Whole seasons on the same seed, 52 against 53: college football 52.03 to 51.89 points a game
+(target about 54), baseball 8.88 to 8.82 runs (target 4.4 a side). The reason a 15% effect on the day is a 0.3% effect
+on the season is that severe weather is rare: 72% of college games clear, 18.6% light rain, 6.8% heavy, 0.6% heavy
+snow; pro football 34% of games under a roof; baseball heat rather than snow; soccer wet 39% of the time in England.
+
+**The indoor games are the control group, and the goldens prove it.** Basketball and hockey return null from `wxFor`
+and their fast records differ from round 152's in `universe` ALONE, the engine stamp. Their games, postseason,
+champions, records, polls and screens all match. That became true only after a fix: the first version added a newline
+and indentation BETWEEN two template expressions in the next-game card, which is literal markup, and moved `screens`
+in two indoor sports with no visible change. The repo's own notes warn about exactly that.
+
+At `ENGINE_NOW=52` all seven fast goldens MATCH OUTRIGHT, so a career on the engine every tester holds is byte-identical
+with weather in the build.
+
+**Surfaces.** The forecast on the card before kick-off, the conditions on the live board above the score, and on the
+game page afterwards. The live line is inserted once from core, so one site covers football, baseball and soccer and
+the indoor games are untouched by construction. Styling is CSS only, which the `screens` hash cannot see.
+
+**Climate** is one letter a city, set per league: N cold north, M mild, S warm south, D desert, W wet maritime, C dry
+continental. England needs no table and reads as wet throughout. An unlisted club reads as mild rather than failing.
+Roofed grounds are a separate list, not a zone, because they have no weather at all.
+
+**test/weather.js**, in the fast tier: eight counted groups, each required to be non-empty (forecast, gamepage, live,
+agree, indoor, e52, stable, dome). 35 checks, 0 failures here; 22 of 31 fail on round 152's build. Four of its groups
+accused working code before they were fixed: it read the live screen while a match was on (a live match outranks every
+page in the render chain), required the forecast inside `.nextcard` which soccer does not use, asserted a forecast on
+an OPEN DATE card which correctly has none, and compared the board of one match with the page of another.
+
 ## Round 152: a break is a decision point (branch `round152`, engine 52)
 
 Tier 1 item 3 of the 12 December triage, in Ian's words: "At breaks in the game (like end of
