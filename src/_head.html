@@ -1147,4 +1147,23 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .wxline{font:12px/1.5 'Barlow',system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ash,#9aa);text-align:center;padding:2px 0}
 .wxlive{padding-bottom:6px}
 .nextcard .wxline{text-align:left;padding-top:4px}
+
+/* Round 154: weather on the playing surface. CSS only, so the screens hash does not move for these rules; the
+   markup that carries them does move it, and that re-record is budgeted. Each surface sets --wxh to its own height
+   in user units, so one loop is exactly one field and the particles never jump. Honour reduced motion: the tint and
+   the particles stay, the falling stops, because a still blizzard still reads as a blizzard. */
+.wxfx{pointer-events:none}
+.wxfx .wxp{will-change:transform}
+.wxrain{stroke:#CFE6FF;stroke-width:0.9;stroke-linecap:round;opacity:0.55;animation:wxfall 0.62s linear infinite}
+.wxsnow{fill:#FFFFFF;opacity:0.80;animation:wxdrift 3.4s linear infinite}
+.wxhaze{fill:#FFD9A0;opacity:0.16;animation:wxshimmer 2.6s ease-in-out infinite alternate}
+.wxgust{stroke:#FFFFFF;stroke-width:0.7;stroke-linecap:round;opacity:0.22;animation:wxblow 1.5s linear infinite}
+@keyframes wxfall{from{transform:translateY(calc(var(--wxh) * -1))}to{transform:translateY(var(--wxh))}}
+@keyframes wxdrift{from{transform:translateY(calc(var(--wxh) * -1)) translateX(-2px)}
+  50%{transform:translateY(0) translateX(2px)}
+  to{transform:translateY(var(--wxh)) translateX(-2px)}}
+@keyframes wxshimmer{from{transform:translateY(-1px) scaleY(1)}to{transform:translateY(1px) scaleY(1.25)}}
+@keyframes wxblow{from{transform:translateX(calc(var(--wxh) * -1.4));opacity:0}
+  25%{opacity:0.22} 75%{opacity:0.22} to{transform:translateX(calc(var(--wxh) * 1.4));opacity:0}}
+@media (prefers-reduced-motion:reduce){ .wxfx .wxp{animation:none} }
 </style>

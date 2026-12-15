@@ -28,7 +28,12 @@ function segClock(s){
 /* the pitch: each half in its side's colour, the clock as six bars */
 function fieldSVG(g,cur,homeColor,awayColor,venue){
   const segs=cur&&typeof cur.seg==="number"?Math.min(SEGS,cur.seg+1):cur?SEGS:0;
+  /* Round 154: the weather, drawn on the pitch. Clipped to the playing area so the sky does not tint the
+     name plates beneath it. */
+  const WX=(typeof wxLiveNow==="function")?wxLiveNow():null;
+  const wxl=(typeof wxLayerSVG==="function")?wxLayerSVG(WX,320,170,"scpitch"):"";
   return `<svg class="field" viewBox="0 0 320 170" role="img" aria-label="Pitch">
+    ${wxl?`<defs><clipPath id="scwxclip"><rect x="6" y="8" width="308" height="134" rx="4"/></clipPath></defs>`:""}
     <rect x="6" y="8" width="308" height="134" rx="4" fill="#3E8E48"/>
     <rect x="6" y="8" width="154" height="134" fill="${homeColor}" opacity=".12"/>
     <rect x="160" y="8" width="154" height="134" fill="${awayColor}" opacity=".12"/>
@@ -37,6 +42,7 @@ function fieldSVG(g,cur,homeColor,awayColor,venue){
       <circle cx="160" cy="75" r="17"/><rect x="10" y="45" width="36" height="60"/><rect x="274" y="45" width="36" height="60"/>
       <rect x="10" y="61" width="12" height="28"/><rect x="298" y="61" width="12" height="28"/>
     </g>
+    ${wxl?`<g clip-path="url(#scwxclip)">${wxl}</g>`:""}
     <text x="52" y="160" fill="var(--bone)" font-size="10" font-family="var(--mono),monospace" text-anchor="middle">${esc(g.home).slice(0,16)}</text>
     <text x="268" y="160" fill="var(--bone)" font-size="10" font-family="var(--mono),monospace" text-anchor="middle">${esc(g.away).slice(0,16)}</text>
     ${Array.from({length:SEGS},(_,i)=>`<rect x="${113+i*16}" y="154" width="13" height="6" rx="2"

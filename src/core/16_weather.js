@@ -88,3 +88,61 @@ function wxLiveHTML(){
   const year=(typeof SEA!=="undefined"&&SEA)?SEA.year:0;
   const w=wxFor(at,g.away,year,step);
   return w?`<div class="wxline wxlive">${wxWords(w)}</div>`:"" }
+
+/* ---- Round 154: weather you can SEE ------------------------------------------------------------------------
+   Ian, 14 December: "do the fields look different now when it is raining, snowing etc?" They did not. Weather was
+   three lines of text and an effect on play, while the pitch, field and ballpark were drawn the same in a blizzard
+   as in clear sun. This is the shared skin all four outdoor games draw, so a snowy night looks like the same night
+   in every sport.
+
+   Determinism matters as much as the look. The match record (_rp) is NOT saved: a load replays the season, so
+   anything drawn from a match must be a pure function of what survives a reload. These particles are placed from
+   strHash over the same inputs the weather itself uses, never from Math.random, never from a clock. A replay of a
+   February match in Buffalo snows exactly as it snowed. */
+function wxV54(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=54 }
+
+/* The live match's weather, or null. Shared by the text line and the drawing so the two can never disagree. */
+function wxLiveNow(){
+  if(typeof live==="undefined"||!live||!live.g)return null;
+  const g=live.g, at=(g.neutral&&g.site)?g.site:g.home;
+  const step=(live.w!=null)?live.w:((typeof SEA!=="undefined"&&SEA)?SEA.step:0);
+  const year=(typeof SEA!=="undefined"&&SEA)?SEA.year:0;
+  return wxFor(at,g.away,year,step) }
+
+/* How the sky sits on the ground. tint is laid over the playing surface at alpha a; fall is the particle kind.
+   Severity 2 is plainly heavier than severity 1 in every row, which is the thing a player actually notices. */
+const WX_SKIN={
+  clear:[{tint:"#FFF3C4",a:0.00,fall:null,n:0},{tint:"#FFF3C4",a:0.00,fall:null,n:0}],
+  dome: [{tint:"#FFFFFF",a:0.00,fall:null,n:0},{tint:"#FFFFFF",a:0.00,fall:null,n:0}],
+  rain: [{tint:"#1B3A52",a:0.22,fall:"rain",n:44},{tint:"#10273A",a:0.36,fall:"rain",n:96}],
+  snow: [{tint:"#DCE8F2",a:0.26,fall:"snow",n:54},{tint:"#EAF2F8",a:0.42,fall:"snow",n:120}],
+  heat: [{tint:"#FFB24D",a:0.10,fall:"haze",n:7},{tint:"#FF8A2B",a:0.17,fall:"haze",n:11}],
+  cold: [{tint:"#9FC2E8",a:0.13,fall:null,n:0},{tint:"#7FAEE0",a:0.21,fall:null,n:0}],
+  wind: [{tint:"#CBD8C9",a:0.07,fall:"gust",n:5},{tint:"#BCCCBA",a:0.12,fall:"gust",n:9}] };
+
+function wxSkin(w){ if(!w||!wxV54())return null;
+  const row=WX_SKIN[w.kind]; if(!row)return null;
+  const s=row[Math.max(0,Math.min(1,(w.sev||1)-1))];
+  return (s&&s.a>0)||(s&&s.fall)?s:null }
+
+/* The layer itself, for an SVG of W by H user units. Call it LAST so it sits over the surface and under nothing.
+   `tag` separates one surface's particles from another's on the same screen, so a diamond and an inset do not get
+   identical snow. Wind leans the rain: a 30mph crosswind is visible in the streaks. */
+function wxLayerSVG(w,W,H,tag){
+  const s=wxSkin(w); if(!s)return "";
+  const key=(w.kind||"")+"|"+(w.sev||0)+"|"+(w.temp||0)+"|"+(w.wind||0)+"|"+(tag||"")+"|wxfx";
+  const h0=strHash(key), rnd=(i,k,n)=>{ const v=strHash(key+"|"+i+"|"+k); return (v>>>0)%n };
+  const lean=Math.max(-0.55,Math.min(0.55,((w.wind||0)-10)/40));
+  let out=`<g class="wxfx" aria-hidden="true" style="--wxh:${H}px">`;
+  if(s.a>0)out+=`<rect x="0" y="0" width="${W}" height="${H}" fill="${s.tint}" opacity="${s.a}"/>`;
+  for(let i=0;i<s.n;i++){
+    const x=rnd(i,"x",1000)/1000*W, y=rnd(i,"y",1000)/1000*H, d=(rnd(i,"d",900)/1000).toFixed(2);
+    if(s.fall==="rain"){ const len=(H*0.055)*(1+rnd(i,"l",60)/100);
+      out+=`<line class="wxp wxrain" x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x+len*lean).toFixed(1)}" y2="${(y+len).toFixed(1)}" style="animation-delay:-${d}s"/>` }
+    else if(s.fall==="snow"){ const r=(H*0.008)*(1+rnd(i,"r",120)/100);
+      out+=`<circle class="wxp wxsnow" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" style="animation-delay:-${d}s"/>` }
+    else if(s.fall==="haze"){ const ry=H*0.012;
+      out+=`<ellipse class="wxp wxhaze" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(W*0.09).toFixed(1)}" ry="${ry.toFixed(1)}" style="animation-delay:-${d}s"/>` }
+    else if(s.fall==="gust"){ const len=W*0.16;
+      out+=`<line class="wxp wxgust" x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x+len).toFixed(1)}" y2="${(y-len*0.08).toFixed(1)}" style="animation-delay:-${d}s"/>` } }
+  return out+"</g>" }

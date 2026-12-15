@@ -18,10 +18,16 @@ function isBigGame(g,team,seaRankMap,rivalName){
 /* the diamond: the infield in grass and dirt, the innings as nine bars */
 function fieldSVG(g,cur,homeColor,awayColor,venue){
   const segs=cur&&typeof cur.seg==="number"?Math.min(SEGS,cur.seg+1):cur?SEGS:0;
+  /* Round 154: the weather, drawn on the park. Clipped to the field itself so the sky lands on the grass and
+     not on the page around it, laid over the surface and under the base markers. */
+  const WX=(typeof wxLiveNow==="function")?wxLiveNow():null;
+  const wxl=(typeof wxLayerSVG==="function")?wxLayerSVG(WX,320,170,"bsfield"):"";
   return `<svg class="field" viewBox="0 0 320 170" role="img" aria-label="Diamond">
+    ${wxl?`<defs><clipPath id="bswxclip"><path d="M160 140 L40 40 A170 170 0 0 1 280 40 Z"/></clipPath></defs>`:""}
     <path d="M160 140 L40 40 A170 170 0 0 1 280 40 Z" fill="#2F7A3B"/>
     <path d="M160 140 L118 98 L160 56 L202 98 Z" fill="#B9875A"/>
     <path d="M160 132 L124 98 L160 64 L196 98 Z" fill="#348442"/>
+    ${wxl?`<g clip-path="url(#bswxclip)">${wxl}</g>`:""}
     ${[[160,140],[202,98],[160,56],[118,98]].map(([x,y])=>`<rect x="${x-3}" y="${y-3}" width="6" height="6" fill="#F4F1E8" transform="rotate(45 ${x} ${y})"/>`).join("")}
     ${Array.from({length:SEGS},(_,i)=>`<rect x="${106+i*12}" y="154" width="10" height="6" rx="2"
       fill="${i<segs?'var(--sodium)':'var(--line)'}"/>`).join("")}
