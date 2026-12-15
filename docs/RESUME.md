@@ -39,13 +39,34 @@ wording work is gated by the targeted tests plus reading the screen. What ran:
 - the shared change (96_moments) was checked on all seven, not just hockey
 
 ## For round 156, with the evidence already gathered
-1. **Tackles made**: nobody is credited one. Football's files, measured but not built.
-2. **test/hk-engine.js and test/hk-decisions.js crash outright** on this build and the published one
+1. **CORRECTED, and NOT a job. "Tackles made: nobody is credited one" was false, and I wrote it.** Measured on
+   this build and on the published one, both the same:
+   - Season: 13 of 13 defenders carry tackles, 528 in a pro season, best man 111 in 17 games.
+   - Per game, which is what Ian actually asked about ("only six players are making tackles in a game which seems
+     wrong", 12 December): pro football 9 to 11 distinct tacklers a game, mean 10.2; college 8 to 11, mean 9.7.
+     It is not six, and it is not six on the PUBLISHED build either, so this was fixed before release.
+   The newer note, Muse's "pro football fields four tackles, an age-1 placeholder centre and NO tight ends", uses
+   "tackles" to mean the OFFENSIVE LINE position, not tackles made. I conflated the two and carried a false item
+   for two rounds.
+2. **The real open item, and it needs an engine: football's offensive line has no shape.** `POS` is ten types
+   four deep: QB, RB, WR, WR2, OT, EDGE, DT, LB, CB, S. There is no centre, no guard and no tight end anywhere in
+   the game, and the whole offensive line is the single "OT" type, which is why a line-up screen shows four men
+   from that slot ("four tackles"). Round 151 already faced this and chose honestly (`src/football/11_deep.js`):
+   the DEFENCE reaches a true eleven with nobody invented (2 EDGE, 2 DT, 3 LB, 2 CB, 2 S, the 4-2-5 the clip
+   draws), the OFFENCE fields NINE real men, and round 151's note says plainly that the last two "are the
+   roster-shape change (a new engine), not a display one. Saying nine honestly beats padding it with men who do
+   not exist."
+   So this is the ambitious build, not a fix: new positions, their ratings, their stat keys (which moves
+   `glStride` and so misreads every existing football save unless it is gated per position the way round 151
+   gated missed tackles), roster generation, the draft, and the formation drawing. It is a round of its own and
+   it should be named as one, not slipped into a batch. I did NOT start it at 06:00 with three rounds unmerged.
+
+3. **test/hk-engine.js and test/hk-decisions.js crash outright** on this build and the published one
    (`planAmpV is not defined`, `R_SLOPE is not defined`). Neither is in any tier, so they are hand-run
    calibration tools that have bit-rotted. `test/sc-engine.js` is likewise unregistered.
-3. **Instinct's items 7, 9 and 10**: pro football's last two minutes as a real decision, assistant coherence,
+4. **Instinct's items 7, 9 and 10**: pro football's last two minutes as a real decision, assistant coherence,
    rematches asking new questions. None has been started.
-4. **Soccer's late-career spread**: settled as added time's doing and inside the band, but a third change pushing
+5. **Soccer's late-career spread**: settled as added time's doing and inside the band, but a third change pushing
    the same way would start to matter. Worth a look before the next simulation change to soccer.
 
 ## Found in passing, not fixed
