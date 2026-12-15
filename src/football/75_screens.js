@@ -33,18 +33,6 @@ function fbClockF(q,x,total){ if(q>=5)return ""; const j=k=>((Math.floor(k)*37)%
   return Math.floor(inQ/60)+":"+String(inQ%60).padStart(2,"0") }
 /* round 156: the recorded clock, read off the drive's own `left` (seconds remaining in the game) and shown as the
    time left in its quarter, which is what a scoreboard shows. */
-/* round 156, the one ledger, on the LIVE header. While the finish is running the game HAS a real clock (50_drives
-   sets drive.left on each of its drives), and a late card quotes it. The header beside that card was still
-   interpolating with fbClock/fbClockF, so the screen and the card could disagree about the time in the same frame,
-   which is the whole fault the ledger exists to end. Where the game has the real thing, show the real thing;
-   outside the finish there is none yet, so the interpolation stays. */
-function fbLiveReal(){
-  if(typeof live==="undefined"||!live||!live.drives||!live.drives.length)return "";
-  const d=live.drives[live.drives.length-1];
-  if(!d||d.left==null)return "";
-  const q=d.q||4; if(q>=5)return "";
-  return fbClockOf(q,d.left);
-}
 function fbClockOf(q,left){ if(q>=5)return "";
   const inQ=Math.max(0,Math.min(900,Math.round(left-(4-Math.min(4,q))*900)));
   return Math.floor(inQ/60)+":"+String(inQ%60).padStart(2,"0") }
@@ -211,7 +199,7 @@ function liveScoreboard(){
   const q=ask&&live.ask.q?live.ask.q:last?last.q:1;
   const kick=!live.drives.length&&!ask;
   return `<div class="wtop">
-    <div class="wlabel"><span class="live"></span>${live.hold&&!ask&&live.hold.clock?esc(live.hold.clock):kick?"KICKOFF":(q>=5?"OT":"Q"+q)+(ENGINE_V>=7&&q<5?" "+(fbLiveReal()||(ask?fbClock(q,Math.max(0,live.drives.length)+(live.ask.dp&&(live.ask.dp.k==="fourth"||live.ask.dp.k==="two")?0.7:0),DRIVES_PER_TEAM*2):fbClockF(q,live.drives.length,DRIVES_PER_TEAM*2))):"")+" &middot; drive "+(live.drives.length+(ask?1:0))}
+    <div class="wlabel"><span class="live"></span>${live.hold&&!ask&&live.hold.clock?esc(live.hold.clock):kick?"KICKOFF":(q>=5?"OT":"Q"+q)+(ENGINE_V>=7&&q<5?" "+(ask?fbClock(q,Math.max(0,live.drives.length)+(live.ask.dp&&(live.ask.dp.k==="fourth"||live.ask.dp.k==="two")?0.7:0),DRIVES_PER_TEAM*2):fbClockF(q,live.drives.length,DRIVES_PER_TEAM*2)):"")+" &middot; drive "+(live.drives.length+(ask?1:0))}
       ${fbVenueTag()}</div>
     <div class="wscore">
       <div class="wside ${A>H?'lead':''}"><span class="wt">${esc(g.away)}</span>
