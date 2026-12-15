@@ -9,7 +9,9 @@ Round 153 (engine 53) is also built and frozen and also unmerged.
 Ian merges and publishes. That is his, and it is not what this session waits on.
 
 ## Running
-Nothing.
+Soccer's FULL golden `--check` (background btozj3qae, log gf155-full.log). Started 04:53, takes about 20 minutes.
+Do not start a second copy. Expected: `screens` only. Then re-record soccer's two goldens, fast and full.
+
 
 ## Round 155: three of its four items are DONE and gated
 1. **Cup wording (Instinct item 8): DONE.** All three slips measured on real screens, fixed, measured again.
