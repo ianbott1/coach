@@ -834,6 +834,24 @@ git checkout main && git merge --ff-only round149 && git push origin main
 
 **Running:** nothing.
 
+## WHERE THE LEDGER FAULT LIVES, traced 20:25. One call site, and the code states the intent it breaks.
+
+teamLines has exactly ONE caller in the whole engine: `_creditV4` at src/core/80_season.js:140, and it hands over
+`R: R` where `const R=this.roster[tm]` on line 135, the roster AS IT IS WHEN THE CREDIT RUNS.
+
+Its own comment, line 127, states the intent: "the players' lines come from the game's own record ... They draw on
+their own numbers (seeded by the game), never the season's: a change to how lines are drawn moves no result." The
+seeding is honoured, `new RNG(strHash(year|step|a|b|side))`. The ROSTER is not: it is read live, and it is not part
+of the game's own record.
+
+Now put that beside the replay contract already written up in ARCHITECTURE: `_rp` is NOT saved, so a load replays
+the season. So on every reload a past match's lines are recomputed against TODAY's squad. A man sold in January
+stops having played in October. That is the whole of it, and it is one line of data flow, not a redesign.
+
+What is measured: the game's own teamLines returns 14 Everton men with no Morgan, while the panel built from events
+names him with 2 goals and the team box counts his 2 shots. What is reasoned from the source, not yet run: that the
+game page a player opens shows the same gap, since this is the only caller.
+
 ## CORRECTION, and what soccer's ledger failure actually is. 20:16, measured.
 
 I told Ian earlier that Everton's live panel "credits an opponent with two Everton goals". THAT WAS WRONG, and the
