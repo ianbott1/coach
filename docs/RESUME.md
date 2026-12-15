@@ -308,15 +308,24 @@ reading the triage section that had already measured it.**
   engine-49 proof against the round 149 build.
 
 ## Running
-THE ONE TIER, started 00:10, WORKERS=4 BROWSERS=4, about 67 minutes. Nothing runs beside it and nothing is
-written to dist/ while it runs.
+Nothing. Round 154 is DONE and frozen. Engine 54, branch round154, fourteen goldens recorded and re-checked,
+the one tier run and all three of its new failures run down, old careers proven at engines 52, 51 and 50.
 
-Engine 54 is FROZEN and all fourteen goldens are recorded AND re-checked against a rebuild from HEAD that
-carries football's final commits (9e6d65f9). Round 154 is closed to source changes.
+## What was DROPPED from round 154, and why
+- **Knockout vocabulary (Instinct item 8)**: a Carabao tie labelled "FA CUP", a cup win sending you "into the
+  fourth qualifying round", a Championship club shown a Champions League panel. Not built. It is wording, and
+  wording moves the screens hash, which would mean re-recording fourteen goldens and re-running the tier after
+  the gate had already closed. Round 155's first item.
+- **Football's tackles made (nobody is credited one)**: belongs to football's files and that session had closed.
+- **Hockey ice time in a finished box score**: not built, and the note about it was CORRECTED. A replay does
+  return the drives, so this is a small change on the replay path with no save change at all.
+- **Pro football's last two minutes as a real decision (Instinct item 7)**, assistant coherence (item 9) and
+  rematches asking new questions (item 10): never in tonight's plan, still open.
 
-Next after the tier: read it, write the round entry in ARCHITECTURE.md and the two tester notes, and give
-Ian the plain list of what landed and what was dropped. Ian merges, pushes main and publishes; none of that
-is mine.
+## Next action
+Ian's. He merges round 153 and round 154, pushes main and publishes; none of that is mine. The one judgement
+waiting for him is in docs/KNOWN-SOFT-2026-12-14.md: the end zones going as pale as the field in heavy snow
+(item 22), and the soccer win-spread drift (item 28), which is the thing to look at first in round 155.
 
 ## Next action: round 150, engine 50, the two unbuilt Tier 1 threads
 Ian said "yes, start it" on 12 December.

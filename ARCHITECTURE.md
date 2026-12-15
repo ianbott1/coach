@@ -6398,6 +6398,56 @@ seasons, 2 pro and 4 college careers): see CHANGELOG-review/integrity.md.
 - Soccer: the Premier League is a little too predictable (rank corr ~0.9).
 - Pro hockey: year-to-year correlation of records 0.40 (NHL ~0.5).
 
+## Round 154 (15 December 2026): weather you can see, real overtimes, added time; engine 54
+
+Built in two sessions at once: football (both overtimes, ties, the Super Bowl's number, the kicking ceiling, and
+weather on the football field) in its own session, everything else here. Fourteen goldens recorded on the frozen
+build and then RE-CHECKED against a rebuild carrying the other session's final commits, all fourteen MATCH.
+
+**Ian asked whether the fields look different in rain and snow. They did not.** Weather was three lines of text and
+an effect on play; the pitch was drawn the same in a blizzard as in clear sun. It is now drawn. The surface takes
+the sky's colour and rain and snow fall over the play, seeded from the same hash as the weather itself, so a replay
+of a match snows exactly as it snowed. Indoors and under a roof nothing changes at all, which is the control that
+proves it is gated. Measured: 30 of 30 wet matches paint, severity 2 heavier than severity 1 everywhere, clear and
+indoor paint nothing, the same frame twice is identical and consecutive frames differ.
+
+**The two faults in it that no count could see.** Every weather claim was a pixel count, all green, and both faults
+were found by LOOKING. Snow fell on a visible diagonal corridor because `strHash(key|i|"x")` and `strHash(key|i|"y")`
+differ by one character, so for sequential particles the two coordinates came out correlated; one hash per particle,
+scrambled per field, fixes it. And it did not read as snow, because snow settles: the ground now goes pale and the
+flakes carry their own opacity. Separately, football's end zones were painted AFTER the tint, at 0.78, so the snow
+stopped dead at the goal lines (field 47.5% whitened, end zones 7.7% and 10.9%); `wxPaintTintRect` lets a surface
+piece drawn late re-lay the sky on itself. That one cost the end zones their colour at heaviest snow (32.5 and 34
+separation, from 142.7 and 85.6), which is a taste call for Ian, not a measurement.
+
+**Soccer: added time.** From engine 54 a match plays a nineteenth stretch, its length from the goals, bookings,
+substitutions and a red card, clamped to 1..8 minutes and deterministic from the fixture's seed. Measured over
+2,579 games: every one gets added time, a mean of 4.8 minutes, and goals a game 2.724 against 2.601 on engine 53,
+with the calibration target at 2.67. So it moved soccer CLOSER to target.
+
+**The scouting card counts the opponent's real games.** It quoted "their last 6 games" at clubs who had played none
+(Instinct). The count is now the opponent's own games, carried on the call from `gameCtx`. It cannot be the season's
+step, a DAY count: hockey reaches step 25 after 11 games. It cannot be the record either: soccer's holds league
+games only and sums to 4 at 10 played.
+
+**Old careers.** Both builds made on this machine and compared field by field at engines 52, 51 and 50, all seven
+games, 21 pairs: fifteen identical in every field, no game result, record, poll, champion or leader moves anywhere.
+The one movement is pro football's `post`, and it is one string: the published build says Super Bowl LXII and this
+one says LXI. The numbering fix is not engine-gated, so an existing career's past season is renamed.
+
+**The tier** (165 ok, 7 known, 3 new, 80 minutes at WORKERS=4 BROWSERS=4). All three new ones run down: `sc-watch`
+passed its assertions and blew its own timeout, because added time made the match about 5% longer (1233s against a
+1200s limit, raised); `bowl-gate`'s Purdue finished 7-5 instead of 5-7 because the new overtimes changed who wins a
+tight game, so the case was rebuilt on a club that really finishes without a bowl; and `longrun` soccer is in the
+notes below rather than here.
+
+**What the night taught us, which is worth more than any item above.** Three checks said nothing while testing
+nothing, and NOT ONE was caught by the check itself: a test asserting a helper no screen renders, a playoff check
+whose context its loader never exported so it silently became a regular-season run, and a test that printed "never
+reached a prep card" and carried on while its group still read full from the other leagues. The rule that came out
+of it: a full group is not evidence, because a group is full when SOME of its members ran; assert that EVERY member
+ran. See docs/KNOWN-SOFT-2026-12-14.md, which is written for Ian and leads with what is least proven.
+
 ## Round 153 (14 December 2026): weather, engine 53
 
 Ian, Tier 1 item 5: "Is weather built into the games? It should be if not. I haven't seen it." Measured before a line
