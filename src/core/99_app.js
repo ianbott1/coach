@@ -2300,7 +2300,12 @@ function readsHTML(step){
   const full=closeLines+lines.map(x=>`<div class="read ${cls(x)}">${mk(x)}<div>${x.lb.length?`<b class="readlab">${esc(x.lb.join(" and "))}:</b> `:""}${esc(x.t)}</div></div>`).join("")+anyway+auLine;
   // round 136 (Ian): no right/wrong rows after a game, only the dropdown; the season's reading is on the Dynasty page (tallyHTML)
   return SHORT_READS?`<div class="reads">${short}${full?`<details class="readmore"><summary>Why</summary>${full}</details>`:""}${Y&&Y.n>=3?`<div class="readtally">${typeof TALLY_LABEL!=="undefined"?TALLY_LABEL:"Reading the game this season"}: ${tallyWords(Y)}</div>`:""}</div>`
-    :full?`<div class="reads"><details class="readmore"><summary>Your calls this game</summary>${full}</details></div>`:"";
+    /* Round 154 (Instinct, 14 December: "put the graded calls where they are seen: soccer and basketball hide
+       the verdicts behind a collapsed panel"). It is all seven, not two: SHORT_READS is false everywhere. NOTE
+       FOR IAN, because this reverses his own round 136 call ("no right/wrong rows after a game, only the
+       dropdown"): the dropdown is still the only surface and is still collapsible, it simply arrives open, so
+       the verdicts are seen without a tap. If he wants it shut again, it is the one word "open" below. */
+    :full?`<div class="reads"><details class="readmore" open><summary>Your calls this game</summary>${full}</details></div>`:"";
 }
 /* a cup tie in the same week as the headline game: one line under it */
 function cupLineHTML(g,my){
