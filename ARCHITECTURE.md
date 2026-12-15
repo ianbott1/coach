@@ -6437,7 +6437,8 @@ one says LXI. The numbering fix is not engine-gated, so an existing career's pas
 
 **The tier** (165 ok, 7 known, 3 new, 80 minutes at WORKERS=4 BROWSERS=4). All three new ones run down: `sc-watch`
 passed its assertions and blew its own timeout, because added time made the match about 5% longer (1233s against a
-1200s limit, raised); `bowl-gate`'s Purdue finished 7-5 instead of 5-7 because the new overtimes changed who wins a
+1200s limit, raised); `bowl-gate`'s Purdue finished 7-5 instead of 5-7, which the measurement puts on engine 54 as a whole (the
+previous test MATCHes at ENGINE_NOW=53) and not specifically on the
 tight game, so the case was rebuilt on a club that really finishes without a bowl; and `longrun` soccer is in the
 notes below rather than here.
 

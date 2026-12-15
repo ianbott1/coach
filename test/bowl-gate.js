@@ -71,7 +71,8 @@ else { const bw=B.SEA.rec[bt][0];
 { const C=load({file:path.join(DIST,PAGES.cfb),settable:['flash','live'],
     expose:['S','SEA','NAMES','newDynasty','doAdvance','teamCardHTML','expectations','live','liveTick','answerLive','flash']});
   /* Round 154: Purdue at 3 stars USED to finish 5-7 under this walk, which is why it was Muse's case. Football's
-     real overtimes changed who wins a tight game and it now finishes 7-5, bowl eligible, so every assertion below
+     an engine 54 change moved it and it now finishes 7-5, bowl eligible (measured: this test's previous version
+     MATCHes at ENGINE_NOW=53, so the cause is in engine 54; NOT isolated to the overtimes), so every assertion below
      was about a club that no longer has the state the case needs. Measured on engine 54 under THIS walk, playing
      every game and answering with the last option: Purdue at 2 stars finishes 3-9 and Northwestern at 2 stars 4-8,
      both with no bowl and in no pool, while Vanderbilt and Rutgers both land on 6-6. Same club, one star lower,

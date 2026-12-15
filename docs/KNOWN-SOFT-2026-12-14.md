@@ -167,9 +167,11 @@ The football items are the football session's own words; the weather ones are mi
         4 to 7             -            0.917       0.887
         8 to 11          0.880          0.789       0.772
 
-    Each round narrows it a little, about 0.02 to 0.03 at a time, and the distance from the PUBLISHED build to
-    now is about 0.09, which is not a rounding miss. Round 153's weather and round 154's added time both move it
-    the same way. Nothing here says the game is worse, and more goals a match is what Ian asked for, but a league
+    CORRECTED reading of my own table: the rounds are NOT equal contributors. Published to engine 53 is -0.05 and
+    -0.09; engine 53 to 54 is -0.02 and -0.03. So most of the drift is round 153's WEATHER, not round 154's added
+    time, and my first wording ("about 0.02 to 0.03 a round") spread the blame evenly when the table in front of
+    me did not. Round 154 adds to it; round 153 caused most of it. That matters, because round 153 is also sitting
+    unmerged and would be the thing to look at first. Nothing here says the game is worse, and more goals a match is what Ian asked for, but a league
     whose spread of wins keeps tightening late in a career is the shape of careers becoming less competitive over
     time, and it is a trend rather than a blip.
 
