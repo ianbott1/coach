@@ -1142,7 +1142,32 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .setbtn .pface{vertical-align:middle}
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="ee6fea2";
+<style>
+/* round 153: the weather line. CSS is invisible to the screens hash, so this costs no re-record. */
+.wxline{font:12px/1.5 'Barlow',system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ash,#9aa);text-align:center;padding:2px 0}
+.wxlive{padding-bottom:6px}
+.nextcard .wxline{text-align:left;padding-top:4px}
+
+/* Round 154: weather on the playing surface. CSS only, so the screens hash does not move for these rules; the
+   markup that carries them does move it, and that re-record is budgeted. Each surface sets --wxh to its own height
+   in user units, so one loop is exactly one field and the particles never jump. Honour reduced motion: the tint and
+   the particles stay, the falling stops, because a still blizzard still reads as a blizzard. */
+.wxfx{pointer-events:none}
+.wxfx .wxp{will-change:transform}
+.wxrain{stroke:#CFE6FF;stroke-width:0.9;stroke-linecap:round;opacity:0.55;animation:wxfall 0.62s linear infinite}
+.wxsnow{fill:#FFFFFF;opacity:0.80;animation:wxdrift 3.4s linear infinite}
+.wxhaze{fill:#FFD9A0;opacity:0.16;animation:wxshimmer 2.6s ease-in-out infinite alternate}
+.wxgust{stroke:#FFFFFF;stroke-width:0.7;stroke-linecap:round;opacity:0.22;animation:wxblow 1.5s linear infinite}
+@keyframes wxfall{from{transform:translateY(calc(var(--wxh) * -1))}to{transform:translateY(var(--wxh))}}
+@keyframes wxdrift{from{transform:translateY(calc(var(--wxh) * -1)) translateX(-2px)}
+  50%{transform:translateY(0) translateX(2px)}
+  to{transform:translateY(var(--wxh)) translateX(-2px)}}
+@keyframes wxshimmer{from{transform:translateY(-1px) scaleY(1)}to{transform:translateY(1px) scaleY(1.25)}}
+@keyframes wxblow{from{transform:translateX(calc(var(--wxh) * -1.4));opacity:0}
+  25%{opacity:0.22} 75%{opacity:0.22} to{transform:translateX(calc(var(--wxh) * 1.4));opacity:0}}
+@media (prefers-reduced-motion:reduce){ .wxfx .wxp{animation:none} }
+</style>
+<script>const BUILD_ID="25c6ca2";
 /* ============ league: pro football ============ */
 /* Thirty-two franchises, named by city, in eight divisions of four. Players
    are fictional. The structure is the real league's: a 17-game schedule over
@@ -1213,7 +1238,11 @@ const LEAGUE={
     wpK14:{safe:265,balanced:309,aggressive:405},
     wpK25:{safe:249,balanced:290,aggressive:380},   // engine 25 (review round): with gap25 1.2 (below), refit on 80 seasons (22,800 games, test/realism.js + likelihood, k 288 best); the plans in proportion to wpK14
     gap25:+((typeof process!=="undefined"&&process.env&&process.env.GAP25)||1.2),   /* engine 25 (review round): a rating gap counts 1.2 of itself on a drive (core gapScale25). Pro football played too even: favourites won 64.4% (NFL ~66%), wins sd 2.7 (2024: 3.65), home 52.3% (2024: 53.3%); now 65.7%, 2.9, 53.1%, margin 11.5 -> 11.8 */
-     hfa:20, drives:10, gapScale:1.6, gameState:true, fb14g:0.962},   // round 91 (engine 14): scoring held where it was once computer clubs pick plans                  // less home field than on campus; fewer, longer drives
+     hfa:20, drives:10, gapScale:1.6, gameState:true, fb14g:0.962,
+     /* round 154 (engine 54): the NFL overtime. A kickoff starts it, the other side is guaranteed its possession
+        (only a safety ends it sooner) and then it is sudden death. otTie would allow the ten-minute regular-season
+        tie and is OFF, because core cannot record a level game outside soccer: see FB_OT_TIE in football/50_drives. */
+     otStyle:"pro", otTie:true},   // round 91 (engine 14): scoring held where it was once computer clubs pick plans                  // less home field than on campus; fewer, longer drives
   venues:{"Seattle":10,"Kansas City":9,"Green Bay":9,"Buffalo":8,"Denver":8,"Philadelphia":7,
     "New Orleans":7,"Baltimore":6,"Pittsburgh":6,"Minnesota":5,"LA Chargers":-6,"LA Rams":-4,
     "Las Vegas":-3,"Jacksonville":-2,"Tampa Bay":-2,"Arizona":-2},
@@ -1293,6 +1322,25 @@ const LEAGUE={
     ]
   }
 };
+
+/* Round 153, engine 53: weather. Zones are one letter per city (core 16_weather.js): N cold north, M mild,
+   S warm south, D desert, W wet maritime, C dry continental. Roofed grounds get no weather at all, which is
+   why the dome list is separate rather than a zone. */
+/* Round 154: the ten-minute regular-season tie. LEAGUE.ties says only that a level score stands (core
+   80_season.js:287); none of soccer's settlement comes with it. A tie is kept in sea.drw, outside the won-lost
+   record, so the record needs its third column here and the tiebreakers need to count a tie as half a win
+   (85_postseason _tb). Measured: about 20 of 188 overtimes, which is half a percent of all games, the real rate. */
+LEAGUE.ties=true;
+LEAGUE.recText=function(t,sea,r){ const R=r||(sea.regRec||sea.rec)[t]||[0,0], d=(sea.drw&&sea.drw[t])||0;
+  return d?`${R[0]}-${R[1]}-${d}`:`${R[0]}-${R[1]}` };
+LEAGUE.outdoor=true;
+LEAGUE.domes=["Minnesota","Detroit","New Orleans","Atlanta","Houston","Dallas","Arizona","Las Vegas","Indianapolis","LA Chargers","LA Rams"];
+LEAGUE.climate={
+  "Buffalo":"N","New England":"N","Cleveland":"N","Pittsburgh":"N","Chicago":"N","Green Bay":"N",
+  "NY Jets":"M","NY Giants":"M","Philadelphia":"M","Washington":"M","Baltimore":"M","Cincinnati":"M",
+  "Kansas City":"M","Tennessee":"M","Carolina":"M",
+  "Miami":"S","Jacksonville":"S","Tampa Bay":"S",
+  "Denver":"C","Seattle":"W","San Francisco":"W" };
 /* ============ sport: football ============ */
 /* What the core needs to know about the sport itself, as words: the two
    assistants every staff has (one for each side of the ball), and the kind
@@ -2507,8 +2555,260 @@ function lzwUnpack(s){
   }
   return decodeURIComponent(escape(out.join("")));
 }
+/* Weather, engine 53. Ian, Tier 1 item 5: "Is weather built into the games? It should be if not. I haven't seen it."
+   Measured before this was written: there was no weather anywhere in the source.
+
+   THE CONTRACT THIS HAS TO KEEP, and the reason it draws no random number.
+   A computer game is replayed from a stored copy of its options (core 80_season.js:271 keeps
+   {ra,rs,eh,ea,go,ph,pa} in `_rp`, and core 96_moments.js:311 plays it again from `go`). That copy is NOT saved: a
+   load replays the season and keeps it again. So anything in `go` must be a pure function of things that survive a
+   reload, or the weather would change under a replay and the replay would no longer match the game it is replaying.
+   Hence: no `this.rng`, no Math.random, no Date. The only inputs are the clubs, the year, the step and the career's
+   own seed, hashed. The same call for the same fixture always gives the same sky, which is also what lets a
+   forecast be shown before the match is played.
+
+   Indoor sports get nothing at all: basketball and hockey are played inside, and they are the control group that
+   proves this build did not disturb a sport it never touched. */
+
+const WX_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+/* A city's climate is one letter, set per league in src/leagues/<lg>/05_league.js. Unknown cities read as "M",
+   which is the mild default, so a league with no table still works and simply has unremarkable weather.
+      N cold north      M mild            S warm south      D desert
+      W wet maritime    C dry continental */
+const WX_ZONE={
+  /* [ coldest month mean F, warmest month mean F, wet 0-3, windy 0-3 ] */
+  N:[22,71,2,2], M:[34,78,2,1], S:[54,88,2,1], D:[48,100,0,1], W:[40,66,3,2], C:[20,76,1,3] };
+
+function wxEngine(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=53 }
+
+/* The month a step is played in. LEAGUE.dates is "Sep 10" style and covers the regular season only, so a
+   postseason step reads as the month after the last listed date rather than falling off the end. */
+function wxMonth(step){
+  const D=(typeof LEAGUE!=="undefined"&&LEAGUE.dates)||[];
+  const d=String(D[step]||"");
+  let m=WX_MON.indexOf(d.split(" ")[0]);
+  if(m>=0)return m;
+  const last=String(D[D.length-1]||"");
+  const lm=WX_MON.indexOf(last.split(" ")[0]);
+  if(lm<0)return 6;
+  const over=Math.max(0,step-(D.length-1));
+  return (lm+Math.min(3,over))%12 }
+
+/* Pure. Returns null where there is no weather to have: an indoor sport, or an engine below 53. */
+function wxFor(home,away,year,step){
+  if(!wxEngine())return null;
+  if(typeof LEAGUE==="undefined"||!LEAGUE.outdoor)return null;
+  const dome=(LEAGUE.domes||[]).indexOf(home)>=0;
+  const mon=wxMonth(step);
+  const seed=(typeof S!=="undefined"&&S&&S.seed)||0;
+  const h=strHash(home+"|"+away+"|"+year+"|"+step+"|"+seed+"|wx");
+  const pick=(k,n)=>Math.floor(((h>>>(k*5))%1024)/1024*n);       /* separate bits per question, so one roll does not drag the rest */
+  if(dome)return {kind:"dome",sev:0,temp:70,wind:0,mon:mon,dome:true};
+
+  const z=(LEAGUE.climate&&LEAGUE.climate[home])||LEAGUE.climateDefault||"M";
+  const Z=WX_ZONE[z]||WX_ZONE.M;
+  /* temperature: a cosine over the year between the zone's coldest and warmest means, then a few degrees of day
+     to day variation. July is the peak, January the trough. */
+  const mid=(Z[0]+Z[1])/2, amp=(Z[1]-Z[0])/2;
+  const season=-Math.cos((mon-0)/12*2*Math.PI);                   /* -1 in January, +1 in July */
+  const temp=Math.round(mid+amp*season+(pick(0,15)-7));
+  const wind=Math.round(2+pick(1,9)+Z[3]*2);                      /* mph, a touch windier in windy zones */
+  const wet=pick(2,100)<12+Z[2]*9;                                /* does precipitation fall at all */
+
+  let kind="clear", sev=0;
+  if(wet){ kind=temp<=34?"snow":"rain"; sev=pick(3,100)<28?2:1 }
+  else if(temp>=93){ kind="heat"; sev=temp>=100?2:1 }
+  else if(temp<=20){ kind="cold"; sev=temp<=8?2:1 }
+  else if(wind>=20){ kind="wind"; sev=wind>=26?2:1 }
+  return {kind:kind,sev:sev,temp:temp,wind:wind,mon:mon,dome:false} }
+
+/* What the player is told. No numbers beyond the thermometer, and nothing about what it suits: CLAUDE.md says the
+   game never tells the player which plan is best. */
+function wxWords(w){
+  if(!w)return "";
+  if(w.dome)return "Indoors, under the roof";
+  const t=w.temp+"°F";
+  if(w.kind==="snow")return (w.sev>1?"Heavy snow":"Snow")+", "+t;
+  if(w.kind==="rain")return (w.sev>1?"Heavy rain":"Rain")+", "+t;
+  if(w.kind==="heat")return (w.sev>1?"Fierce heat":"Hot")+", "+t;
+  if(w.kind==="cold")return (w.sev>1?"Bitter cold":"Cold")+", "+t;
+  if(w.kind==="wind")return (w.sev>1?"A strong wind":"Windy")+", "+t;
+  return "Clear, "+t }
+
+/* The conditions as a line for the live screen. Drawn from core rather than from each sport's board, so one
+   insertion serves football, baseball and soccer and the three indoor games are untouched by construction. */
+function wxLiveHTML(){
+  /* round 154: the same resolver the field is painted from, so the words and the sky always agree */
+  const w=(typeof wxLiveNow==="function")?wxLiveNow():null;
+  return w?`<div class="wxline wxlive">${wxWords(w)}</div>`:"" }
+
+/* ---- Round 154: weather you can SEE ------------------------------------------------------------------------
+   Ian, 14 December: "do the fields look different now when it is raining, snowing etc?" They did not. Weather was
+   three lines of text and an effect on play, while the pitch, field and ballpark were drawn the same in a blizzard
+   as in clear sun. This is the shared skin all four outdoor games draw, so a snowy night looks like the same night
+   in every sport.
+
+   Determinism matters as much as the look. The match record (_rp) is NOT saved: a load replays the season, so
+   anything drawn from a match must be a pure function of what survives a reload. These particles are placed from
+   strHash over the same inputs the weather itself uses, never from Math.random, never from a clock. A replay of a
+   February match in Buffalo snows exactly as it snowed. */
+function wxV54(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=54 }
+
+/* The live match's weather, or null. Shared by the text line and the drawing so the two can never disagree. */
+function wxLiveNow(){
+  /* Round 154, and a fault the football session measured, not me: this read `live` alone, so a REWATCH or another
+     club's replay drew a clear field while the line of text above it still named snow. A contradiction on screen is
+     worse than drawing nothing, so the text line and the painters now resolve through this one function and cannot
+     disagree. A rewatch carries its own step (watch.step, set right after startWatch at every call site). The year
+     is the season in progress, which is right for a replay of this season's games, and replayGame only replays
+     those; a rewatch of an older season would name the wrong sky, and no path reaches one. */
+  const pick=(g,step)=>{ if(!g)return null;
+    const at=(g.neutral&&g.site)?g.site:g.home;
+    const year=(typeof SEA!=="undefined"&&SEA)?SEA.year:0;
+    return wxFor(at,g.away,year,step) };
+  if(typeof live!=="undefined"&&live&&live.g)
+    return pick(live.g,(live.w!=null)?live.w:((typeof SEA!=="undefined"&&SEA)?SEA.step:0));
+  if(typeof watch!=="undefined"&&watch&&watch.g&&watch.step!=null)return pick(watch.g,watch.step);
+  return null }
+
+/* How the sky sits on the ground. tint is laid over the playing surface at alpha a; fall is the particle kind.
+   Severity 2 is plainly heavier than severity 1 in every row, which is the thing a player actually notices. */
+const WX_SKIN={
+  clear:[{tint:"#FFF3C4",a:0.00,fall:null,n:0},{tint:"#FFF3C4",a:0.00,fall:null,n:0}],
+  dome: [{tint:"#FFFFFF",a:0.00,fall:null,n:0},{tint:"#FFFFFF",a:0.00,fall:null,n:0}],
+  rain: [{tint:"#1B3A52",a:0.22,fall:"rain",n:44},{tint:"#10273A",a:0.36,fall:"rain",n:96}],
+  snow: [{tint:"#E4EDF6",a:0.34,fall:"snow",n:90},{tint:"#F2F7FB",a:0.56,fall:"snow",n:190}],   /* round 154: looked at, not just counted. Snow SETTLES, so the ground goes white; at 0.26 and 0.42 the pitch still read as an ordinary green day with white dots on it. */
+  heat: [{tint:"#FFB24D",a:0.10,fall:"haze",n:7},{tint:"#FF8A2B",a:0.17,fall:"haze",n:11}],
+  cold: [{tint:"#9FC2E8",a:0.13,fall:null,n:0},{tint:"#7FAEE0",a:0.21,fall:null,n:0}],
+  wind: [{tint:"#CBD8C9",a:0.07,fall:"gust",n:5},{tint:"#BCCCBA",a:0.12,fall:"gust",n:9}] };
+
+function wxSkin(w){ if(!w||!wxV54())return null;
+  const row=WX_SKIN[w.kind]; if(!row)return null;
+  const s=row[Math.max(0,Math.min(1,(w.sev||1)-1))];
+  return (s&&s.a>0)||(s&&s.fall)?s:null }
+
+/* The layer itself, for an SVG of W by H user units. Call it LAST so it sits over the surface and under nothing.
+   `tag` separates one surface's particles from another's on the same screen, so a diamond and an inset do not get
+   identical snow. Wind leans the rain: a 30mph crosswind is visible in the streaks. */
+function wxLayerSVG(w,W,H,tag){
+  const s=wxSkin(w); if(!s)return "";
+  const key=(w.kind||"")+"|"+(w.sev||0)+"|"+(w.temp||0)+"|"+(w.wind||0)+"|"+(tag||"")+"|wxfx";
+  const h0=strHash(key), rnd=(i,k,n)=>{ const v=strHash(key+"|"+i+"|"+k); return (v>>>0)%n };
+  const lean=Math.max(-0.55,Math.min(0.55,((w.wind||0)-10)/40));
+  let out=`<g class="wxfx" aria-hidden="true" style="--wxh:${H}px">`;
+  if(s.a>0)out+=`<rect x="0" y="0" width="${W}" height="${H}" fill="${s.tint}" opacity="${s.a}"/>`;
+  for(let i=0;i<s.n;i++){
+    const x=rnd(i,"x",1000)/1000*W, y=rnd(i,"y",1000)/1000*H, d=(rnd(i,"d",900)/1000).toFixed(2);
+    if(s.fall==="rain"){ const len=(H*0.055)*(1+rnd(i,"l",60)/100);
+      out+=`<line class="wxp wxrain" x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x+len*lean).toFixed(1)}" y2="${(y+len).toFixed(1)}" style="animation-delay:-${d}s"/>` }
+    else if(s.fall==="snow"){ const r=(H*0.008)*(1+rnd(i,"r",120)/100);
+      out+=`<circle class="wxp wxsnow" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" style="animation-delay:-${d}s"/>` }
+    else if(s.fall==="haze"){ const ry=H*0.012;
+      out+=`<ellipse class="wxp wxhaze" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(W*0.09).toFixed(1)}" ry="${ry.toFixed(1)}" style="animation-delay:-${d}s"/>` }
+    else if(s.fall==="gust"){ const len=W*0.16;
+      out+=`<line class="wxp wxgust" x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x+len).toFixed(1)}" y2="${(y-len*0.08).toFixed(1)}" style="animation-delay:-${d}s"/>` } }
+  return out+"</g>" }
+
+/* WHERE THE WEATHER IS ACTUALLY DRAWN, and a correction to my own first cut.
+
+   I put the SVG layer above into fieldSVG in soccer and baseball, rebuilt, and measured: 26 live matches with
+   precipitation, 0 of them drawing it. The check was right and the code was in the wrong place. fieldSVG has NO
+   CALLERS in either sport, so I had skinned a screen nobody draws, and the live surface is a 2D CANVAS (HL.cv in
+   core/97_highlights.js, painted by HL_SPORT.pitch). The SVG helper is kept because it is correct and cheap and
+   the two fieldSVG call sites guard it with typeof, but the canvas is what a player sees.
+
+   Painting on the canvas has a real advantage: core/97_highlights.js:252 is the ONE place every sport's clip draws
+   its surface, so all four outdoor games are covered by a single call, and the indoor games are covered for free
+   because wxFor already returns null wherever LEAGUE.outdoor is false.
+
+   Particle positions are a pure function of (weather, index, t), so the same frame of the same match draws the same
+   sky twice. wxFallAt is separated from the painting so that determinism can be measured without reading pixels. */
+function wxFallAt(w,W,H,t){
+  const s=wxSkin(w); if(!s||!s.fall)return [];
+  const key=(w.kind||"")+"|"+(w.sev||0)+"|"+(w.temp||0)+"|"+(w.wind||0)+"|wxfx";
+  /* Round 154, found by LOOKING at it rather than counting pixels: strHash(key|i|"x") and strHash(key|i|"y") differ
+     by one character, so for sequential i the two came out correlated and the flakes fell on a visible diagonal
+     corridor across the pitch. One hash per particle, scrambled per field, decorrelates them. */
+  const mix=(v,k)=>{ let z=(v+Math.imul(0x9E3779B9,k+1))>>>0;
+    z=Math.imul(z^(z>>>16),0x21F0AAAD)>>>0; z=Math.imul(z^(z>>>15),0x735A2D97)>>>0; return (z^(z>>>15))>>>0 };
+  const H0=strHash(key+"|"+0)>>>0;
+  const rnd=(i,k,n)=>mix((H0+Math.imul(i,0x27D4EB2F))>>>0, k.charCodeAt(0))%n;
+  const lean=Math.max(-0.55,Math.min(0.55,((w.wind||0)-10)/40));
+  const T=(typeof t==="number"&&isFinite(t))?t:0, out=[];
+  for(let i=0;i<s.n;i++){
+    const x0=rnd(i,"x",1000)/1000, y0=rnd(i,"y",1000)/1000, sp=0.55+rnd(i,"s",80)/100;
+    let f=y0;
+    if(s.fall==="rain")f=(y0+T*2.1*sp)%1;
+    else if(s.fall==="snow")f=(y0+T*0.42*sp)%1;
+    /* round 154: the sway phase was Math.sin((T*1.3+i)*1.7), keyed to the INDEX, so neighbouring flakes moved
+       together and the snow banded into visible diagonal stripes. The phase is now the flake's own hash. */
+    const ph=rnd(i,"p",628)/100, sway=s.fall==="snow"?Math.sin(T*1.3+ph)*(W*0.012):0;
+    out.push({ x:x0*W+sway+(s.fall==="rain"?f*H*lean:0), y:f*H,
+               len:s.fall==="rain"?H*0.055*(1+rnd(i,"l",60)/100):0,
+               r:s.fall==="snow"?H*0.0035*(1+rnd(i,"r",170)/100):0,
+               /* depth: a flake near the camera is bigger and brighter, one far off is small and faint. Uniformly
+                  opaque circles of one size read as scattered dots rather than as falling snow. */
+               o:s.fall==="snow"?0.38+rnd(i,"o",55)/100:1, lean:lean, i:i }) }
+  return out }
+
+/* The tint, laid straight after the surface, so the players are drawn on top of the weather and not under it. */
+function wxPaintTint(x,W,H){
+  const w=(typeof wxLiveNow==="function")?wxLiveNow():null, s=wxSkin(w);
+  if(!s||!(s.a>0)||!x)return false;
+  try{ x.save(); x.globalAlpha=s.a; x.fillStyle=s.tint; x.fillRect(0,0,W,H); x.restore() }catch(e){ return false }
+  return true }
+
+/* Round 154: re-lay the sky on a piece of the surface that was drawn LATE. The tint goes down straight after the
+   pitch so the players are on top of the weather, but a sport that paints part of its own surface from frame(),
+   after the tint, paints the weather off it again. Football's end zones do exactly that: measured by the football
+   session, the field whitened 41 to 52% in heavy snow while the end zones whitened 1 to 14%, so the snow stopped
+   dead at the goal lines. Any surface piece drawn after the tint calls this on its own rect. */
+function wxPaintTintRect(x,X,Y,W,H){
+  const w=(typeof wxLiveNow==="function")?wxLiveNow():null, s=wxSkin(w);
+  if(!s||!(s.a>0)||!x)return false;
+  try{ x.save(); x.globalAlpha=s.a; x.fillStyle=s.tint; x.fillRect(X,Y,W,H); x.restore() }catch(e){ return false }
+  return true }
+
+/* The falling, laid over everything, because rain between the camera and the pitch is what reads as rain. */
+function wxPaintFall(x,W,H,t){
+  const w=(typeof wxLiveNow==="function")?wxLiveNow():null, s=wxSkin(w);
+  if(!s||!s.fall||!x)return 0;
+  const ps=wxFallAt(w,W,H,t); if(!ps.length)return 0;
+  try{ x.save();
+    if(s.fall==="rain"){ x.strokeStyle="rgba(207,230,255,0.55)"; x.lineWidth=Math.max(0.8,H*0.004); x.lineCap="round";
+      x.beginPath(); ps.forEach(p=>{ x.moveTo(p.x,p.y); x.lineTo(p.x+p.len*p.lean,p.y+p.len) }); x.stroke() }
+    else if(s.fall==="snow"){
+      ps.forEach(p=>{ x.globalAlpha=p.o; x.fillStyle="#FFFFFF"; x.beginPath(); x.arc(p.x,p.y,p.r,0,6.2832); x.fill() }); x.globalAlpha=1 }
+    else if(s.fall==="haze"){ x.fillStyle="rgba(255,217,160,0.13)";
+      ps.forEach(p=>{ x.beginPath(); x.ellipse(p.x,p.y,W*0.09,H*0.012,0,0,6.2832); x.fill() }) }
+    else if(s.fall==="gust"){ x.strokeStyle="rgba(255,255,255,0.22)"; x.lineWidth=Math.max(0.6,H*0.003); x.lineCap="round";
+      x.beginPath(); ps.forEach(p=>{ const L=W*0.16; x.moveTo(p.x,p.y); x.lineTo(p.x+L,p.y-L*0.08) }); x.stroke() }
+    x.restore() }catch(e){ return 0 }
+  return ps.length }
 /* ============ RNG ============ */
 /* a string to a 32-bit number (FNV-1a): names to stable seeds */
+/* Round 154 (Instinct, 14 December: "label scouting priors until real history exists: hockey, baseball and college
+   basketball all show a specific last 6 games split for opponents who are 0-0"). He is right and the report itself
+   is sound: scoutReport builds its six observations from the club's ROSTER, so it is a real read of how a lineup is
+   built. What was false was calling it their last six games when they had played none.
+
+   The count has to be the OPPONENT'S GAMES, not the season's step. Measured: hockey reaches step 25 after 11 games
+   and soccer step 9 after 10, so a day count says "their last six" while a club has played three. And it cannot be
+   the record either: soccer's rec holds league games only, so at 10 played it sums to 4. The club's own games in
+   SEA.weeks agree with the truth in all five leagues measured, so that is what gameCtx hands the call. */
+function gamesPlayedBy(sea,t){
+  const W=(sea&&sea.weeks)||[]; let n=0;
+  for(let i=0;i<W.length;i++){ const gs=(W[i]&&W[i].games)||[];
+    for(let j=0;j<gs.length;j++){ const g=gs[j]; if(g&&(g.home===t||g.away===t))n++ } }
+  return n }
+
+function scoutPrior(n){
+  if(n==null)n=6;              /* no count supplied: say nothing new, which is the old wording */
+  if(n<=0)return {none:true, lead:"No games on them yet, so this is your scouts' read of how the side is built"};
+  if(n<6)return {few:n, lead:`Only ${n} game${n>1?"s":""} on them so far, so this leans on how the side is built`};
+  return {full:true, lead:null} }
+
 function strHash(x){ let h=2166136261; x=String(x); for(let i=0;i<x.length;i++)h=Math.imul(h^x.charCodeAt(i),16777619)>>>0; return h }
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
   t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -2524,7 +2824,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||52);   // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||55);   // 54 (round 154): the match record carries WHO PLAYED by stable id, so a transfer cannot rewrite a past box. 53 (round 153): weather in the four outdoor games, generated purely so a replay and a reload get the same sky (core 16_weather.js). // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -4863,6 +5163,23 @@ function sportPlanShiftH(pl,gap){ return fbV14()?planShiftAt(fbLg(FB14_SHIFTH)[p
 function sportShape(t){ if(!fbV14())return null; const T=fbShapeT(t); return {arm:T.o.arm,acc:T.o.acc,hnd:T.o.hnd,blk:T.o.blk,spd:T.o.spd+T.d.spd,str:T.o.str+T.d.str,cov:T.d.cov,tkl:T.d.tkl,rsh:T.d.rsh} }
 const PLAN_LEAN={safe:"accuracy, hands and blocking",aggressive:"arm and speed"};   // round 94: the reason line
 function sportPlanFitLine(t,pl){ return fbV14()?planFitWords(t,pl,{safe:"accuracy, hands and blocking",aggressive:"arm and speed"}):"" }
+/* Round 153, engine 53: the weather. It moves the same three numbers the plans move, and it moves them for BOTH
+   sides, since a wet ball is wet for everyone. No home edge is added here: LEAGUE.venues already pays Green Bay,
+   Buffalo and Denver for their cold, and paying it twice would be a thumb on the scale. Roofed grounds never
+   reach this, because wxFor returns a dome with no conditions. Kicking suffers most in wind, which is the effect
+   a watching player will recognise straight away. */
+let FB_WX=null;
+const FB_WX_D={
+  rain:[{td:-0.010,fg:-0.012,to:+0.008},{td:-0.020,fg:-0.025,to:+0.018}],
+  snow:[{td:-0.016,fg:-0.020,to:+0.014},{td:-0.030,fg:-0.040,to:+0.026}],
+  wind:[{td:-0.004,fg:-0.018,to:+0.003},{td:-0.010,fg:-0.035,to:+0.007}],
+  cold:[{td:-0.008,fg:-0.010,to:+0.005},{td:-0.016,fg:-0.020,to:+0.010}],
+  heat:[{td:-0.006,fg:-0.004,to:+0.004},{td:-0.012,fg:-0.008,to:+0.008}] };
+function fbWxDelta(){
+  if(!FB_WX||typeof ENGINE_V==="undefined"||ENGINE_V<53)return null;
+  const row=FB_WX_D[FB_WX.kind]; if(!row)return null;
+  return row[Math.max(0,Math.min(row.length-1,(FB_WX.sev||1)-1))] }
+
 function driveOdds(offElo, defElo, startYd, aggr, dmode, sm){
   const A0 = AGGR[aggr] || AGGR.balanced, D = typeof dmode==="string" ? DEF_MODE[dmode] : dmode;
   const A = D ? {td:A0.td+D.td, fg:A0.fg+D.fg, to:A0.to+D.to, gap:A0.gap} : A0;
@@ -4879,6 +5196,7 @@ function driveOdds(offElo, defElo, startYd, aggr, dmode, sm){
   if(sm){ td+=sm.td+sm.brk*(100-startYd)/73; to+=sm.to; td*=1+sm.sus; fg*=1+sm.sus }
   if(sm||fbV14()){ td*=FB14.g; fg*=FB14.g; if(planAmpV()){ td*=FB17.g; fg*=FB17.g } }
   if(sm&&typeof fbV43==="function"&&fbV43()){ const g43=FB43G(); td*=g43; fg*=g43 }   // engine 43 (round 134): real men's shapes lean less than the drawn ones did, so suited plans score a little less; held to the league's level   // engine 17: suited plans everywhere score more; held to the league's level   // engine 14: the computer's clubs now pick plans, and taking risks scores more; held to the league's level
+  const W=fbWxDelta(); if(W){ td+=W.td; fg+=W.fg; to+=W.to }   /* round 153: the weather, before the clamps */
   td = Math.max(0.02, Math.min(0.62, td));
   fg = Math.max(0.03, Math.min(0.30, fg));
   to = Math.max(0.03, Math.min(0.30, to));
@@ -4899,7 +5217,11 @@ function rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm){
   if (r < o.td + o.fg){
     if(ENGINE_V<2)return {pts:3, kind:"FG", stall:Math.min(92,startYd+Math.round(rng.range(12,40)))};
     // round 71: a drive that ends in a kick, from where real kicks come (about 36 yards, rarely past 55), made at its odds
-    const dist=Math.round(Math.max(19,Math.min(60,rng.gauss(38,9)))), stall=117-dist;
+    /* round 154 (engine 54): the ceiling was 60 and it was a WALL, not a tail. Measured on the round 153 build
+       (tools/measure/fb-kicks.js, 40,000 drives): 50 of 7,999 attempts came out at exactly 60 yards, nothing was
+       ever longer, and the longest made kick in the sample was 60. The real record is 68. Same draw, same mean,
+       same spread: only the clamp moves, so the 0.6% that used to pile up on 60 now spread out behind it. */
+    const dist=Math.round(Math.max(19,Math.min(ENGINE_V>=54?68:60,rng.gauss(38,9)))), stall=117-dist;
     // engine 20: the fourth and N a kick is asked at follows the drive too (it read "fourth and 3" whatever the drive; no draw)
     const kt=ENGINE_V>=20?fbTogo(3,startYd,stall):undefined;
     return rng.r()<fgOdds(stall)?{pts:3,kind:"FG",stall:stall,togo:kt}:{pts:0,kind:"MISS",stall:stall,togo:kt} }
@@ -5022,10 +5344,90 @@ function nextStart(rng, prevKind, at){
   return Math.round(rng.gauss(26, 6));
 }
 
+/* ============ round 154 (engine 54): the overtimes the two sports really play ============
+   Instinct, 14 December, ranked this first of everything in all seven games, and measured it: both titles played
+   the SAME overtime, one alternating possession from the opponent's 25, and the loop below stopped the moment the
+   scores differed. Reproduced here before anything was changed (tools/measure/fb-overtime.js, 4,000 seeded
+   equal-strength games a title, round 153 build): 108 of 178 college overtime games and 119 of 188 pro ones ended
+   after ONE possession, 35 of each on an opening field goal, because the side that kicked first won it before the
+   other side had the ball at all.
+
+   College plays the NCAA rule: both sides get their series in a round, a touchdown from the SECOND overtime
+   carries a mandatory two-point try, and from the third the rounds are two-point tries alone.
+   Pro plays the NFL rule: a kickoff starts it, the other side is guaranteed its possession, and only a safety ends
+   it before that; after both have had the ball it is sudden death.
+
+   Engine 54 and above. A career on 53 or below keeps the old loop, which is still here, unchanged. */
+function fbOTv54(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=54 }
+const FB_OT_STYLE=(LEAGUE.tuning&&LEAGUE.tuning.otStyle)||"college";
+/* the pro ten minutes, counted in possessions: a 60-minute game is DRIVES_PER_TEAM*2 of them, so ten minutes is a
+   sixth (pro football's 20 drives -> 3, at its own pace, which is the point of counting it this way) */
+/* Measured, not assumed. At pro football's pace ten minutes is a sixth of a game, which is three possessions, and
+   with the budget at three 64 of 188 overtimes were still level and would be ties: 1.6% of all games, against about
+   0.5% in the real league. The engine's overtime possessions are whole drives with no clock in them, so three of
+   them leave a level game far more often than ten real minutes do. Five gives 20 of 188, which is the real rate.
+   OTPOS overrides it so the next person to look can measure another number instead of arguing about this one. */
+const FB_OT_POS=Math.max(2,+(FB14_ENV("OTPOS")||5));
+/* THE ONE PIECE OF THE REAL RULE THAT IS NOT ON. Core cannot record a level game outside soccer: 80_season.js:280
+   puts three points on one side at random unless LEAGUE.draws, and LEAGUE.draws is also the switch that makes a
+   league keep its books in pounds and call free agency the transfer window. So a pro regular-season overtime plays
+   to a winner for now, and LEAGUE.tuning.otTie turns the ten-minute tie on once a league can say it keeps ties
+   without saying it is soccer. The probe measures the share it would be. */
+const fbOTTie=()=>!!(LEAGUE.tuning&&LEAGUE.tuning.otTie);   // read when it is asked, not at load: a const here cannot be measured
+/* A safety is the exception the NFL rule names, and the only way a pro overtime ends before the other side has had
+   the ball. It is tied to the thing that causes one: a possession pinned inside its own ten that scores nothing.
+   The first cut keyed it on where the drive STALLED (<=6), and the probe showed why that was wrong: rollDrive's
+   stall is at least startYd-6, so a possession from the 26 can never stall on its own 6 and the exception fired 0
+   times in 4,000 games. Keyed on the START it is reachable, and the measured share is in the report. */
+const FB_OT_SAF_AT=10, FB_OT_SAF_P=+(FB14_ENV("OTSAF")||0.10);   // OTSAF forces the branch in test/fb-ot.js: it is too rare to reach from a sample
+/* a two-point try: a little under half, with the rating gap counting as it does on fourth down */
+function fbTwoOdds(offElo,defElo){ return Math.max(0.18,Math.min(0.74,0.455+(offElo-defElo)*GAP_SCALE/3400)) }
+/* Who has the ball in series n (1 up). Pro alternates from the side that took the kickoff. College alternates the
+   round's FIRST series as well, which is the NCAA rule: the side that went second goes first the next round. */
+function fbOTHome(n){
+  if(FB_OT_STYLE==="pro")return n%2===1;
+  const r=Math.ceil(n/2), firstHome=(r%2===1);
+  return (n%2===1)?firstHome:!firstHome;
+}
+/* Is the overtime finished after n series have been played? Called BEFORE playing series n+1, so it is the same
+   question in the simmed game and in the one being coached a drive at a time. */
+function fbOTOver(n,h,a,post){
+  if(n<=0)return h!==a;
+  if(FB_OT_STYLE==="pro"){
+    if(n<2)return false;                                  // the other side is guaranteed its possession
+    if(h!==a)return true;                                 // level after both: sudden death, the next score wins
+    return fbOTTie()&&!post&&n>=FB_OT_POS;                // ten minutes, and never a tied playoff game
+  }
+  if(n%2)return false;                                    // a round is not over until both sides have had a series
+  return h!==a;
+}
+/* One overtime series, played with the dice it is handed. Returns the drive record; the caller puts the points on
+   the board, because only the caller knows the running score. A safety's two points go to the side WITHOUT the
+   ball, which is why they ride on `saf` and not on `pts`. */
+function fbOTPlay(n,rng,eloH,eloA,mods,total,prev,at,post){
+  const pro=FB_OT_STYLE==="pro", home=fbOTHome(n), rnd=Math.ceil(n/2);
+  const offE=home?eloH:eloA, defE=home?eloA:eloH, sm=home?mods.home:mods.away;
+  const d={home:home,q:5,start:75,pts:0,kind:"PUNT",n:total+n,aggr:"aggressive",note:"overtime",ot:true,
+           converted:null,togo:null,otn:n};
+  if(!pro&&rnd>=3){                                       // the third overtime on: two-point tries and nothing else
+    const good=rng.r()<fbTwoOdds(offE,defE);
+    return Object.assign(d,{kind:"TWO",pts:good?2:0,start:97,two:good,stall:97}) }
+  const start=pro?(n===1?nextStart(rng,"TD"):nextStart(rng,prev,at)):75;
+  d.start=start; if(pro&&n===1)d.ko=true;                 // the kickoff that starts a pro overtime
+  const r=rollDrive(rng,offE,defE,start,"urgent",null,sm);
+  if(pro&&r.pts===0&&start<=FB_OT_SAF_AT&&rng.r()<FB_OT_SAF_P)
+    return Object.assign(d,{kind:"SAF",pts:0,saf:2,stall:r.stall,togo:r.togo||null});
+  if(!pro&&rnd>=2&&r.kind==="TD"){                        // the mandatory try, from the second overtime
+    const good=rng.r()<fbTwoOdds(offE,defE);
+    return Object.assign(d,{kind:"TD",pts:6+(good?2:0),stall:100,two:good,mand:true}) }
+  return Object.assign(d,{pts:r.pts,kind:r.kind,stall:r.stall,togo:r.togo||null});
+}
+
 /* Play a whole game out, drive by drive. If a decision hook is supplied it may
    pause; otherwise the game runs start to finish. */
 function playGame(rng, eloH, eloA, planH, planA, opts){
   opts=opts||{};
+  FB_WX=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=53&&opts.wx&&!opts.wx.dome)?opts.wx:null;   /* round 153 */
   const st={
     h:0, a:0, drives:[], prev:"TD", idx:0,
     total:DRIVES_PER_TEAM*2,
@@ -5034,8 +5436,15 @@ function playGame(rng, eloH, eloA, planH, planA, opts){
     used:{}, rng:rng
   };
   const M=fbSideMods(opts.ctx,planH||"balanced",planA||"balanced",opts.decide?{home:!!opts.userIsHome,away:!opts.userIsHome}:null);   // engine 14: each side's shape against the other's
-  for(let i=0;i<st.total;i++){
+  for(let i=0;i<st.total||fbClockMore(st,i);i++){
     if(st.endAfter!==undefined&&i>st.endAfter)break;   // clock ran out
+    /* round 155/156: the finish on a real clock. The window opens once (FB55_WIN possessions to go) and from
+       there the game ends when the SECONDS run out, not when the possessions do. */
+    if(fbClockV()){
+      const _lf=st.total-i;
+      if(st.sec===undefined&&_lf<=FB55_WIN){ st.sec=_lf*FB55_SEC; st.toH=FB55_TO; st.toA=FB55_TO; st.winAt=i }
+      if(st.sec!==undefined&&st.sec<=0)break;
+    }
     const home=i%2===0;
     fbSpecSet(opts.ctx,home);
     const start=nextStart(rng,st.prev,st.at);
@@ -5048,6 +5457,7 @@ function playGame(rng, eloH, eloA, planH, planA, opts){
       const isUser = home ? opts.userIsHome : !opts.userIsHome;
       if(isUser){
         const ctx={q:q, idx:i, total:st.total, startYd:start, used:st.used, rng:rng,
+                     sec:fbClockAt(st,i), toH:st.toH, toA:st.toA, cHome:home,   /* round 156: the finish's real clock */
                    mine: opts.userIsHome?st.h:st.a, theirs: opts.userIsHome?st.a:st.h};
         const dp=decisionPoint(ctx,true);
         if(dp){
@@ -5079,11 +5489,36 @@ function playGame(rng, eloH, eloA, planH, planA, opts){
       res = rollDrive(rng, home?eloH:eloA, home?eloA:eloH, start, aggr, null, home?M.home:M.away);
     }
     if(home)st.h+=res.pts; else st.a+=res.pts;
-    st.drives.push({home:home,q:q,start:start,pts:res.pts,kind:res.kind,
-                    h:st.h,a:st.a,n:i+1,aggr:aggr});
+    /* round 154 (engine 54): a simmed game keeps where the kick was taken from, as a coached game always has
+       (the live push below). Without it every field goal in a simmed league was shown at a length the DISPLAY
+       invented: 19 to 52 yards in the drive chart and the box score, and 42 yards in every single highlight clip,
+       because mkKick falls back to the 75 when there is no stall. Kicks only: nothing else changes shape. */
+    const dst=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=54&&(res.kind==="FG"||res.kind==="MISS"))?{stall:res.stall}:null;
+    let _sp=null;
+    if(fbClockV()&&st.sec!==undefined){ _sp=fbDriveSecs(res.kind,rng); st.sec-=_sp }
+    st.drives.push(Object.assign({home:home,q:q,start:start,pts:res.pts,kind:res.kind,
+                    h:st.h,a:st.a,n:i+1,aggr:aggr},_sp!=null?{secs:_sp,left:Math.max(0,Math.round(st.sec))}:{},dst||{}));
     st.prev=res.kind; st.at=res.stall;
   }
   // overtime rather than an arbitrary tiebreak
+  if(st.h===st.a&&fbOTv54()){
+    /* round 154: each sport's own overtime, played series by series (fbOTPlay). The end test is asked BEFORE the
+       next series, which is what guarantees the other side its possession: the old loop asked it after, so an
+       opening score ended the game. */
+    const post=!!(opts.ctx&&opts.ctx.post);
+    let n=0, prev=st.prev, at=st.at;
+    while(n<24&&!fbOTOver(n,st.h,st.a,post)){
+      n++;
+      fbSpecSet(opts.ctx,fbOTHome(n));
+      const d=fbOTPlay(n,rng,eloH,eloA,M,st.total,prev,at,post);
+      if(d.saf){ if(d.home)st.a+=d.saf; else st.h+=d.saf }
+      else if(d.home)st.h+=d.pts; else st.a+=d.pts;
+      d.h=st.h; d.a=st.a; st.drives.push(d);
+      prev=d.kind; at=d.stall;
+      if(d.saf)break;                       // a safety ends it where it happens
+    }
+    if(st.h===st.a)st.draw=true;            // the pro ten minutes ran out level (see FB_OT_TIE)
+  } else {
   let ot=0;
   while(st.h===st.a&&ot<24){
     ot++;
@@ -5093,6 +5528,8 @@ function playGame(rng, eloH, eloA, planH, planA, opts){
     st.drives.push({home:home,q:5,start:75,pts:r.pts,kind:r.kind,
                     h:st.h,a:st.a,n:st.total+ot,aggr:"aggressive",note:"overtime",ot:true});
   }
+  }
+  fbClockLedger(st,rng);
   return st;
 }
 
@@ -5146,7 +5583,13 @@ function sportSeasonNorms(sea){ const o={}; Object.keys(FB_ANS_TERM).forEach(a=>
   const m=v.reduce((x,y)=>x+y,0)/v.length; o[a]={m:m, s:Math.sqrt(v.reduce((x,y)=>x+(y-m)**2,0)/v.length)} }); return o }
 const sportStyleAttrs={blitz:"Pass rush",shell:"Coverage",box:"Strength and Tackling"};
 function sportStyleScores(R){ const T=fbShapeOf(R,null).d; return {blitz:T.rsh, shell:T.cov, box:T.str+T.tkl} }
-function gameCtx(h,a,year,step){ return {fav:{home:clubScheme(h,year),away:clubScheme(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
+/* round 154: `sea` is the season, passed by both call sites (core 80_season.js:265 and 99_app.js:160). The pro
+   overtime needs to know a playoff game from a regular-season one, because only one of them may end level.
+   Gated so that an engine-53 game's stored options are byte for byte what they were. */
+function gameCtx(h,a,year,step,sea){ const _S=(typeof sea!=="undefined"&&sea)||(typeof SEA!=="undefined"?SEA:null);  /* round 154: the opponent's real games, for the scouting prior */
+  return {fav:{home:clubScheme(h,year),away:clubScheme(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
+  gp:{home:(typeof gamesPlayedBy==="function")?gamesPlayedBy(_S,h):null, away:(typeof gamesPlayedBy==="function")?gamesPlayedBy(_S,a):null},
+  post:(typeof ENGINE_V!=="undefined"&&ENGINE_V>=54&&sea&&sea.phase&&sea.phase!=="week")?true:undefined,
   sh:fbV14()?{home:fbShapeT(h),away:fbShapeT(a)}:undefined, fbn:ENGINE_V>=15&&typeof SEA!=="undefined"&&SEA&&SEA._styles?SEA._styles.norm:undefined,
   kp:typeof fbKickCtx==="function"?fbKickCtx(h,a):undefined} }
 function fbReport(fav,seed){
@@ -5156,9 +5599,12 @@ function fbReport(fav,seed){
   return n;
 }
 const FB_ASSIST=["normal","Leave it to your assistant"];
-function fbPrepCall(rep){
+/* round 154: gp is the OPPONENT's real games played. The report itself is unchanged and sound, because it is
+   built from how the side is put together; what was false was the card calling it their last six games when
+   they had played none. scoutPrior(gp) in core decides the wording wherever this descriptor is read. */
+function fbPrepCall(rep,gp){
   const top=SCHEME_KEYS.reduce((a,k)=>rep[k]>rep[a]?k:a,SCHEME_KEYS[0]);
-  return {k:"prep",h:"Before kickoff: the scouting report",b:"Game-plan your offense for how they usually defend, or wait and see?",
+  return {k:"prep",gp:gp,h:"Before kickoff: the scouting report",b:"Game-plan your offense for how they usually defend, or wait and see?",
     opts:Object.keys(FB_ANSWERS).map(a=>[a,FB_ANSWERS[a].l]).concat([["normal","Wait and see: leave it to your assistant"]]),
     report:Object.assign({},rep), n:FB_READ.scouted, pearl:top};
 }
@@ -5257,10 +5703,28 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
 
   function push(home,q,start,res,aggr){
     if(home)st.h+=res.pts; else st.a+=res.pts;
+    /* round 156: the finish's clock on the LIVE path too. This is the path a WATCHED game takes and it is where
+       the cards are asked, so without it the clock would run only in simmed games and every card would still be
+       speaking possessions. Same window, same durations and same seeding as the simmed loop. */
+    let _cs=null;
+    if(fbClockV()){
+      const _lf=st.total-st.i;
+      if(st.sec===undefined&&_lf<=FB55_WIN){ st.sec=_lf*FB55_SEC; if(st.toH==null)st.toH=FB55_TO; if(st.toA==null)st.toA=FB55_TO }
+      if(st.sec!==undefined){
+        _cs=fbDriveSecs(res.kind,rng);
+        /* timeouts the OTHER side called on this drive: each stops the clock, so the drive spends less of it */
+        if(st.toSpend>0){ const n=Math.min(st.toSpend,FB55_TO);
+          _cs=Math.max(18,_cs-n*FB55_TOSEC);
+          if(home){ st.toA=Math.max(0,(st.toA==null?FB55_TO:st.toA)-n) } else { st.toH=Math.max(0,(st.toH==null?FB55_TO:st.toH)-n) }
+          st.toSpend=0 }
+        st.sec-=_cs;
+      }
+    }
     const drive={home:home,q:q,start:start,pts:res.pts,kind:res.kind,
                  h:st.h,a:st.a,n:st.i+1,aggr:aggr,note:res.note||null,
                  converted:(res.converted===undefined?null:res.converted),
                  togo:res.togo||null};
+    if(_cs!=null){ drive.secs=_cs; drive.left=Math.max(0,Math.round(st.sec)); drive.toH=st.toH; drive.toA=st.toA }
     if(res.kind==="FG"||res.kind==="MISS")drive.stall=res.stall;   // where the kick was from: the box score says how long
     // round 101: where a turnover on downs happened and where a fourth down was made, for the full match's plays
     if(res.kind==="DOWNS"&&res.stall!=null)drive.stall=res.stall; if(res.cv)drive.cv=res.cv;
@@ -5275,10 +5739,34 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
   }
 
   st.next=function(){
-    const regOver = st.i>=st.total||(st.endAfter!==undefined&&st.i>st.endAfter);
+    /* round 156: in the finish the LIVE game ends on the clock too, exactly as the simmed loop does. Without this
+       the live path still ended on the possession count, so the seconds a timeout saved bought nothing and the
+       card had no effect at all: measured, always taking one answer gave results bit-identical to always taking
+       the other, 205-193-2 either way. */
+    const _clk = fbClockV()&&st.sec!==undefined;
+    const regOver = (_clk ? (st.sec<FB55_MINPOSS&&st.i>=st.total) || st.i>=st.total+FB55_EXTRA
+                          : st.i>=st.total)
+                    ||(st.endAfter!==undefined&&st.i>st.endAfter);
     if(regOver){
-      if(st.h!==st.a||st.otGuard>24)
-        return {done:true,h:st.h,a:st.a,drives:st.drives};
+      if(fbOTv54()){
+        /* round 154: the same overtime the simmed game plays, one series per call of st.next, so a game being
+           coached and a game being simmed end the same way. */
+        const post=!!(ctx&&ctx.post), n0=st.otGuard||0;
+        if(st.otEnd||n0>=24||fbOTOver(n0,st.h,st.a,post)){
+          fbClockLedger(st,rng);
+          return {done:true,h:st.h,a:st.a,drives:st.drives} }
+        const n=st.otGuard=n0+1;
+        fbSpecSet(ctx,fbOTHome(n));
+        const d=fbOTPlay(n,rng,eloH,eloA,{home:smOf(true),away:smOf(false)},st.total,st.prev,st.at,post);
+        if(d.saf){ if(d.home)st.a+=d.saf; else st.h+=d.saf; st.otEnd=true }
+        else if(d.home)st.h+=d.pts; else st.a+=d.pts;
+        d.h=st.h; d.a=st.a; st.drives.push(d);
+        st.prev=d.kind; st.at=d.stall;
+        return {drive:d,h:st.h,a:st.a};
+      }
+      if(st.h!==st.a||st.otGuard>24){
+        fbClockLedger(st,rng);
+        return {done:true,h:st.h,a:st.a,drives:st.drives} }
       // overtime, both teams from the opponent's 25
       st.otGuard=(st.otGuard||0)+1;
       const home=(st.otGuard%2===1); fbSpecSet(ctx,home);
@@ -5369,6 +5857,11 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
             st.prev="ONSIDE"; st.at=null; st.i++; return {drive:st.drives[st.drives.length-1],h:st.h,a:st.a} }
           st.prev="ONSIDEX"; st.at=null; st.onsideMiss=true }
         // fall through: their possession, from wherever the kick left it
+      } else if(stage==="clock"){
+        /* round 156: the answer rides the same path every other call does, so a replay spends the same timeouts.
+           push() reads st.toSpend on the drive it is about to time. */
+        st.stage=null; st.toSpend=(choice==="stop")?FB55_TO:0;
+        // fall through and play their drive with the clock stopped or running
       } else if(stage==="defend"){
         st.stage=null; st.dmode=(choice==="prevent"||choice==="pressure")?choice:null;
         // fall through and play their drive against it
@@ -5396,12 +5889,34 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
       if(!oUsed.onside&&(st.prev==="TD"||st.prev==="FG")&&d<0&&d>=-16&&left<=4){
         oUsed.onside=true; if(home)st.callsA++; else st.callsH++; st.lateAsked=true;
         st.stage="onside"; st.pend={q:q};
-        return {ask:onsideCall(d,left),mine:oMine,theirs:oTheirs,q:q,side:oth} }
+        return {ask:onsideCall(d,left,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
+      /* round 156: their late drive with the clock live. Offered whether you lead or trail, because the timeout
+         matters either way, and only while you still have one to spend. */
+      /* round 156: THE CARD IS NOT ASKED. It was built, measured and withdrawn in the same round, and the reason is
+         recorded here so nobody rebuilds it the same way. Paired by seed over 177 cards it was a BEST BUTTON:
+         "Use your timeouts" finished with a better margin in 36 games, "let it run" in 4, and behind by a score
+         "let it run" was better in 0 of 87. Three fixes were measured and none worked:
+           - FB55_EXTRA 1 to 2, so the opponent could answer the drive a stop buys: changed NOTHING, the same 4 to
+             36 and the same 106 extra drives, because the 90-second floor binds first;
+           - the offence spending its own timeouts to shorten its own drive: cut the card from 177 firings in 900
+             seeds to 6, because the auto-spend ate the player's timeouts before the decision existed;
+           - urgency following the timeouts (a side holding one plays `aggr:"urgent"`, which is this file's own
+             two-minute-drill model): 4 to 29, barely moved.
+         The structural reason they all fail: a stopped clock saves 114 seconds and a possession costs about 150,
+         so stopping can only ever add YOUR last drive and the opponent can never reply. Until a possession can be
+         answered, any way of adding one is free, and a free option is a best button.
+         The clock itself stays, and it is the round's real feature: the finish runs on recorded seconds and the
+         cards that do exist quote them. Ian's rule is that the game never tells the player which plan is best, so
+         a card with a right answer does not ship. */
+      if(false&&fbClockV()&&!oUsed.clock&&st.sec!=null&&st.sec<=FB55_ASK&&st.sec>=30&&d>=-16&&d<=8&&((!home?st.toH:st.toA)>0)){
+        oUsed.clock=true; if(home)st.callsA++; else st.callsH++; st.lateAsked=true;
+        st.stage="clock"; st.pend={q:q};
+        return {ask:clockCall(d,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
       // their late drive, you ahead by a score or level
       if(!oUsed.defend&&d>=0&&d<=8&&left<=3){
         oUsed.defend=true; if(home)st.callsA++; else st.callsH++; st.lateAsked=true;
         st.stage="defend"; st.pend={q:q};
-        return {ask:defendCall(d,left),mine:oMine,theirs:oTheirs,q:q,side:oth} }
+        return {ask:defendCall(d,left,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
     }
     if(!st.stage)st.lateAsked=false;
 
@@ -5414,10 +5929,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     // round 113 (Ian: "your call before the first drive happens into the first quarter... have it before the game starts"):
     // when they have the ball first, the scouting report still comes before kickoff (the same report, the same draws)
     if(ENGINE_V>=27&&i===0&&!isUser&&othUser&&!st.stage&&st.D[oth]&&!st.D[oth].asked.prep&&st.D[oth].fav){ const D=st.D[oth]; D.asked.prep=true;   /* engine 27: a season begun before replays its calls in their order */
-      const dp=fbPrepCall(fbReport(D.fav,(ctx.seed||0)+(oth==="home"?2:1)));
+      const dp=fbPrepCall(fbReport(D.fav,(ctx.seed||0)+(oth==="home"?2:1)),(ctx.gp||{})[oth==="home"?"away":"home"]);
       st.stage="fbread"; st.pend={q:q,dp:dp,side:oth}; st.startHold=start; return {ask:dp,mine:theirs,theirs:mine,q:q,side:oth} }
     if(isUser&&!st.stage&&st.D[side]){ const D=st.D[side]; let dp=null;
-      if(!D.asked.prep&&D.fav){ D.asked.prep=true; dp=fbPrepCall(fbReport(D.fav,(ctx.seed||0)+(side==="home"?2:1))); if(i>0)dp.h="Before your first drive: the scouting report" }   // round 79: they had the ball first ("Before kickoff" came after their score: Ian)
+      if(!D.asked.prep&&D.fav){ D.asked.prep=true; dp=fbPrepCall(fbReport(D.fav,(ctx.seed||0)+(side==="home"?2:1)),(ctx.gp||{})[side==="home"?"away":"home"]); if(i>0)dp.h="Before your first drive: the scouting report" }   // round 79: they had the ball first ("Before kickoff" came after their score: Ian)
       else if(!D.asked.r1&&q>=2&&D.T.n>=2){ D.asked.r1=true; dp=fbReadCall(1,D.T,null,D.last,st.ans[side],q) }
       else if(!D.asked.r2&&D.half&&D.T2.n>=2&&callMatters(q,mine-theirs)){ D.asked.r2=true; dp=fbReadCall(2,D.T,D.T2,D.last,st.ans[side],q) }
       if(dp){ st.stage="fbread"; st.pend={q:q,dp:dp}; st.startHold=start; return {ask:dp,mine:mine,theirs:theirs,q:q,side:side} } }
@@ -5435,6 +5950,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     // ---- strategic call before the snap ----
     if(isUser&&calls()<MAX_CALLS&&!st.stage){
       const ctx={q:q,idx:i,total:st.total,startYd:start,used:used,rng:rng,
+                     sec:fbClockAt(st,i), toH:st.toH, toA:st.toA, cHome:home,   /* round 156: the finish's real clock */
                  mine:mine,theirs:theirs};
       const dp=decisionPoint(ctx,true);
       if(dp){
@@ -5491,14 +6007,114 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
   return st;
 }
 
+/* ============ engine 55 (round 156): pro football's finish on a real clock ============
+   Instinct: "Pro football's last two minutes as a real decision: clock and timeouts, not possessions left."
+   The trap this file already records is that "About 6 minutes" used to be a GUESS laid over possessions, which a
+   tester caught, so the fix was to speak in exact possessions. Converting possessions back into minutes for the
+   card would be that same guess again. So the clock here is REAL: once the finish opens, the window carries
+   seconds, every drive in it spends its own duration, and how many possessions still fit EMERGES from the time
+   rather than being counted out in advance.
+   Anchored, not invented: a pro side holds the ball about 30 minutes a game over DRIVES_PER_TEAM drives, which is
+   150 seconds a possession, and that is this file's own pace (12 a team, 24 a game, 3600 seconds). The split
+   BETWEEN kinds is modelled, not measured: a scoring drive runs longer than a three-and-out, and the averages are
+   set so the mean still lands on 150 and a 60-minute game still holds.
+   Body of the game untouched: before the window nothing is timed and nothing is drawn, so any drift is capped to
+   the finish. Pro only (college shares this file and has its own clock rules) and gated on ENGINE_V>=55, so a
+   season already in progress plays out exactly as it would have. */
+const FB55_V=55, FB55_SEC=150, FB55_TO=3, FB55_WIN=4
+const FB55_EXTRA=1;    /* the finish may run this many possessions past the old count, if the clock still has time in it */
+const FB55_ASK=170;    /* Instinct asked for the LAST TWO MINUTES, so that is when the timeout is asked about, even
+                          though the clock itself runs from the start of the finish. Measured without this: the card
+                          came up at 7:16, which is late but is not the two-minute drill. */
+const FB55_TOSEC=38;   /* a timeout stops the clock: about what stopping it saves between plays late on */
+const FB55_MINPOSS=90; /* and only if there is time for a possession at all: eight seconds on the clock is not a drive.
+                          Measured without this: the leftover from four drives (600 seconds seeded, mean 148 spent) is a
+                          few seconds, which granted a whole fifth possession in almost every game and put scoring a
+                          point high (45.7 a game against 54's 44.7). Nor is twenty enough: the spread on four drives
+                          leaves that much about half the time, and 45.8 said so. Ninety is both the closest to the
+                          baseline and the honest number, since a possession that has to produce a score takes about
+                          that long. Measured over 1024 games against 54's 44.7 points, 43.0% one-score, 0.3% overtime:
+                          at 20, 45.8 / 42.8 / 0.4; at 60, 44.9 / 43.0 / 0.6; at 90, 44.8 / 42.8 / 0.2. */   /* the window: the last four possessions, the same point onsideCall already treats as late */
+const FB55_DUR={TD:172,FG:158,PUNT:138,DOWNS:124,TO:96};
+/* round 156: inside the finish the game ENDS ON THE CLOCK, not on the possession count. Without this the window
+   could only ever end a finish EARLY, never extend one, and that asymmetry cost real points: measured over 1024
+   games, engine 55 came in at 44.4 points a game against 54's 44.7, one-score finishes 41.8% against 43.0%, and
+   overtime 0.0% against 0.3%. A finish whose drives ran quick now fits another possession, which is what gives
+   those back. Capped, so a pathological run cannot go on for ever. */
+/* round 156: the clock a card should quote. The window seeds itself inside the drive (push, on the live path),
+   which runs AFTER the decision, so the first card of the finish saw no clock and fell back to counting
+   possessions: "Tied late ... Possessions left: 2 for you, 2 for them", caught by test/fb-clock.js. This returns
+   the value the window is about to take, the same arithmetic the window itself uses, so the card and the game
+   cannot disagree. */
+function fbClockAt(st,i){
+  if(!fbClockV()||!st)return undefined;
+  if(st.sec!==undefined)return st.sec;
+  const lf=st.total-i;
+  return (lf<=FB55_WIN&&lf>0)?lf*FB55_SEC:undefined;
+}
+function fbClockMore(st,i){ return fbClockV()&&st&&st.sec!==undefined&&st.sec>=FB55_MINPOSS&&i<st.total+FB55_EXTRA }
+function fbClockV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=FB55_V&&typeof LEAGUE!=="undefined"&&LEAGUE&&LEAGUE.id==="nfl" }
+function fbClockNext(){ return typeof ENGINE_NOW!=="undefined"&&ENGINE_NOW>=FB55_V }
+/* a drive's own duration. Deterministic from the game's rng, so a replay spends the same seconds. */
+function fbDriveSecs(kind,rng){
+  const b=(FB55_DUR[kind]!=null)?FB55_DUR[kind]:FB55_SEC;
+  return Math.max(18, Math.round(b+(rng?rng.range(-34,34):0))) }
+/* round 156, the one ledger (Instinct #2, Muse #1: "one event record feeds all three surfaces"). Until now every
+   drive line on the rewatch took its clock from `fbClock(q,idx,total)`, which INTERPOLATES: 3600*(total-idx)/total
+   with a ((idx*37)%40) jitter on top. That is the same shape as the "About 6 minutes" guess a tester already caught,
+   laid over possessions. So the game now RECORDS how long each drive took, and the screen reads that record.
+   The finish's drives keep the exact seconds they really spent, so the decision and the display cannot disagree;
+   the earlier drives are scaled to fill what is left of the hour. Durations do not feed any outcome outside the
+   finish's own window, so this moves no result: proved by the forced-54 goldens and the engine-55 point totals. */
+function fbClockLedger(st,rng){
+  if(!fbClockV()||!st||!st.drives||!st.drives.length)return;
+  const ds=st.drives, GAME=3600;
+  /* Its OWN rng, seeded from this game's own record. Drawing from the game's rng here moved NINE golden fields at
+     engine 55, `games`, `rec`, `history` and `champion` among them: the pass consumed from the shared stream and
+     every game after it in the season came out different. Measured, not reasoned: the forced-54 fingerprints were
+     identical throughout, which is what hid it. A clock written after the fact must not touch the stream that
+     decided the game. */
+  const lrng=new RNG(1+(((st.h|0)*73856093)^(((st.a|0)*19349663)>>>0)^((ds.length*83492791)>>>0)));
+  let spent=0, loose=[];
+  ds.forEach(d=>{ if(d.secs!=null)spent+=d.secs; else loose.push(d) });
+  if(loose.length){
+    const raw=loose.map(d=>fbDriveSecs(d.kind,lrng));
+    const want=Math.max(loose.length*24, GAME-spent), sum=raw.reduce((t,v)=>t+v,0)||1;
+    const k=want/sum;
+    loose.forEach((d,i)=>{ d.secs=Math.max(24,Math.round(raw[i]*k)) });
+  }
+  let el=0;
+  ds.forEach(d=>{ el+=d.secs; d.left=Math.max(0,GAME-el); d.clocked=true;
+    /* and the QUARTER comes off the clock, not off an even split of the drive list. Measured before this: 18 of 142
+       rows carried a time that did not belong to the quarter the row claimed, and 23 sat pinned at 0:00 or 15:00
+       because fbClockOf clamps to 0..900 and the clamp hid the disagreement. A drive that ENDS exactly on a
+       boundary belongs to the quarter it was played in, hence the -1. Overtime keeps its own numbering. */
+    if(!(d.q>=5)){ const endQ=Math.min(4,Math.max(1,4-Math.floor(Math.max(0,d.left-1)/900)));
+      d.q=endQ; } });
+}
+function fbSecSay(sec){ const v=Math.max(0,Math.round(sec)); const m=Math.floor(v/60), ss=v%60;
+  return m+":"+(ss<10?"0":"")+ss }
+function fbTOSay(n){ return n<=0?"no timeouts":n===1?"one timeout":n===2?"two timeouts":"all three timeouts" }
+
 /* how much game is left, in the engine's own clock: possessions. "About 6 minutes" was a guess on top of it
    (Grokbot: late calls without the exact time); the drives left are exact. left counts this one. */
-function possLeft(left,mineNext){
+function possLeft(left,mineNext,C){
+  /* round 156: inside the finish the game really is carrying seconds, so the card says the time and the timeouts.
+     Outside it, and on engine 54 and below, it still says possessions, which is this file's older exact answer. */
+  if(C&&C.sec!=null){
+    const yours=C.cHome?C.toH:C.toA;
+    /* round 156: the timeouts are NOT spoken here. With the card withdrawn nothing spends them, and measured over
+       400 games the sentence had exactly one form: 352 cards, 352 of them "all three timeouts". A line that is
+       always the same tells the player nothing, so the card says the clock and stops. The timeouts stay on the
+       drive record (`drive.toH`/`toA`), which is what test/fb-clock.js keys the finish on, so they are there for
+       the day a decision spends them again. */
+    return `${fbSecSay(C.sec)} left.`;
+  }
   const you=mineNext?Math.ceil(left/2):Math.floor(left/2), them=left-you;
   return `Possessions left: ${you} for you, ${them} for them.`;
 }
 const ONSIDE_P=(LEAGUE.tuning&&LEAGUE.tuning.onside)||0.12;   // about one in eight recovered, under today's kickoff rules
-function onsideCall(diff,left){
+function onsideCall(diff,left,C){
   // left: possessions to go, theirs next. Kick deep and they get theirs; recover it and theirs is gone.
   const need=-diff<=3?"a field goal":-diff<=8?"a touchdown":"two scores", you=Math.floor(left/2);
   // round 93: with no possession left for you, a deep kick hands them the game (a tester: the advice said "one more stop")
@@ -5506,14 +6122,25 @@ function onsideCall(diff,left){
     :-diff>8&&you<2?"Kick it deep and you get one more possession for the two scores you need: the onside kick buys another."
     :"Kick it deep and make a stop, or try the onside kick?";
   return {k:"onside",h:`Down ${-diff} after your score`,
-    b:`You need ${need}. ${ask} About one in eight is recovered; a miss hands them a short field. ${possLeft(left,false)}`,
+    b:`You need ${need}. ${ask} About one in eight is recovered; a miss hands them a short field. ${possLeft(left,false,C)}`,
     opts:[["onside","Onside kick"],["normal","Kick it deep, as your assistant would"]],left:left,diff:diff,you:you};
 }
-function defendCall(diff,left){
+/* round 156 (Instinct: the last two minutes as a real decision). Its own card, because the defend card is already
+   asking how to defend and a card carries one intent. The trade is the real one: a timeout spent stopping their
+   clock now is one you will not have to stop it with later, and the clock you save is the clock your own drive
+   needs. It never says which is better. */
+function clockCall(diff,C){
+  const yours=C&&(C.cHome?C.toH:C.toA), n=(yours==null?FB55_TO:yours);
+  const need=diff===0?"You are level.":diff<0?`You are down ${-diff}.`:`You are up ${diff}.`;
+  return {k:"clock", h:`${fbSecSay(C&&C.sec)} left, they have the ball`,
+    b:`${need} Stopping the clock keeps time for a drive of your own; every timeout you spend here is one you will not have to stop it with later. You have ${fbTOSay(n)}.`,
+    opts:[["stop","Use your timeouts"],["run","Let it run, as your assistant would"]], left:null, diff:diff};
+}
+function defendCall(diff,left,C){
   // round 93: up 7 a touchdown ties it, up 8 it takes a touchdown and two (a tester: "only a touchdown beats a seven-point lead")
   const what=diff===0?"Any score beats you.":diff<=3?"A field goal "+(diff===3?"ties it":"beats you")+".":diff<=6?"Only a touchdown beats you.":diff===7?"Only a touchdown ties it.":"Only a touchdown and a two-point try tie it.";
   return {k:"defend",h:diff===0?"Tied, and they have the ball":`Up ${diff}, and they have the ball`,
-    b:`${what} Prevent defense gives up yards and field goals to stop the big play; pressure takes the ball away more often and gives up more touchdowns. ${possLeft(left,false)}`,
+    b:`${what} Prevent defense gives up yards and field goals to stop the big play; pressure takes the ball away more often and gives up more touchdowns. ${possLeft(left,false,C)}`,
     opts:[["prevent","Prevent: nothing deep"],["pressure","Bring pressure"],["normal","Play it straight, as your assistant would"]],left:left,diff:diff};
 }
 
@@ -5530,7 +6157,14 @@ function decisionPoint(state, isUser){
   // before the fourth it's the quarter's clock: "About 18 minutes left" at "end of the third" read as wrong (Grokbot;
   // it was 3 in the quarter plus the fourth)
   const left = Math.max(1, Math.round(60*(total-idx)/total)), inQ = Math.min(15, Math.max(1, left-(4-Math.min(4,q))*15)),
-        clock = q>=4 ? " "+possLeft(total-idx,true) : ` About ${inQ} minute${inQ===1?"":"s"} left in the ${["first","second","third"][q-1]||"third"} quarter.`;
+        _C = (state.sec!=null)?{sec:state.sec,toH:state.toH,toA:state.toA,cHome:state.cHome}:null,
+        /* round 156, the one ledger: where the game HAS a clock, every card quotes it. This line counted
+           possessions in the fourth quarter even once the finish was running on recorded seconds, which is the
+           exact disagreement the ledger exists to end; test/fb-clock.js caught it ("a card still counts
+           possessions while the game has a clock"). Outside the finish there is no live clock, so the quarter
+           wording stays. */
+        clock = _C ? " "+possLeft(total-idx,true,_C)
+              : q>=4 ? " "+possLeft(total-idx,true) : ` About ${inQ} minute${inQ===1?"":"s"} left in the ${["first","second","third"][q-1]||"third"} quarter.`;
 
   // asked on your last possession, when what you need is known: a field
   // goal to win or tie, or nothing less than a touchdown
@@ -5800,7 +6434,7 @@ function staffTake(dp, ctx){
   else if(dp.k==="prep"){
     const top=dp.pearl;
     R.push({who:"bears", pick:"deep", line:bearYell("chase",seed)});
-    R.push({who:"pearl", pick:SCHEMES[top]?SCHEMES[top].counter:"normal", line:pearlSay(`They were ${SCHEMES[top].l} in ${dp.report[top]} of their last ${dp.n}! Let's practise for that!`,seed)});
+    R.push({who:"pearl", pick:SCHEMES[top]?SCHEMES[top].counter:"normal", line:pearlSay(`${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}; return P.full?"They were "+SCHEMES[top].l+" in "+dp.report[top]+" of their last "+dp.n+"!" : P.none?"They have not played yet, but this defense is built to be "+SCHEMES[top].l+"!" : "Only "+P.few+" game"+(P.few>1?"s":"")+" on them, but this defense is built to be "+SCHEMES[top].l+"!"; })()} Let's practise for that!`,seed)});
     R.push({who:"capy", pick:"normal", line:`I'd want to see a few of our drives first. Teams aren't always who the tape says.`});
   }
   else if(dp.k==="read"){
@@ -5916,7 +6550,7 @@ const PUNT_LINES=["three and out","forced to punt","stalls out, punt",
 function scoreText(rng,off,def,pts){
   const nm=i=>off&&off[i]?off[i].n:"the offense";
   const dn=i=>def&&def[i]?def[i].n:"the defense";
-  if(pts===3)return `${Math.round(rng.range(19,52))}-yd field goal`;
+  if(pts===3)return `${Math.round(rng.range(19,(typeof ENGINE_V!=="undefined"&&ENGINE_V>=54)?59:52))}-yd field goal`;   /* round 154: the kicking wall */
   if(pts===2)return rng.r()<0.5?`tackled in the end zone \u2014 safety`
     :`snap sails out of the end zone \u2014 safety`;
   if(pts===6&&rng.r()<0.5)return `${dn(8)} ${Math.round(rng.range(18,88))}-yd pick six`;
@@ -5984,7 +6618,7 @@ function gameScript(g,rosterHome,rosterAway,seed){
       else if(roll<0.64){outcome="DOWNS"; end=Math.min(95,start+Math.round(rng.range(8,48)));
         text="turned over on downs";}
       else if(roll<0.75){outcome="MISS"; end=Math.min(88,start+Math.round(rng.range(20,55)));
-        text=`${Math.round(rng.range(38,56))}-yd attempt is no good`;}
+        text=`${Math.round(rng.range(38,(typeof ENGINE_V!=="undefined"&&ENGINE_V>=54)?66:56))}-yd attempt is no good`;}   /* round 154 */
       else if(roll<0.87){outcome="INT"; end=Math.min(96,start+Math.round(rng.range(0,45)));
         text=`intercepted by ${def&&def[8]?def[8].n:"the defense"}`;}
       else if(roll<0.95){outcome="FUM"; end=Math.min(96,start+Math.round(rng.range(0,42)));
@@ -6036,8 +6670,17 @@ function fieldSVG(g,drive,homeColor,awayColor,venue){
     nums.push(`<text x="${x(y)}" y="90" fill="rgba(233,229,218,.24)" font-size="6.5"
       font-family="monospace" text-anchor="middle">${Math.min(y,100-y)}</text>`);
   });
+  /* Round 154: the weather, on the field a player with Highlights off actually looks at. Measured before this
+     was written: with S.highlights "off" both football pages render this svg.field and NO canvas, so core's
+     canvas painters (97_highlights.js:252) never run and the field was drawn the same in a blizzard as in sun,
+     under a line of text that said "Heavy snow". The layer is core's own (wxLayerSVG), the same one the pitch and
+     the diamond take, so a snowy night looks the same in every sport. Clipped to the playing area or the sky
+     tints the page around it; drawn under the venue name and the ball so both stay legible. */
+  const WX=(typeof wxLiveNow==="function")?wxLiveNow():null;
+  const wxl=(typeof wxLayerSVG==="function")?wxLayerSVG(WX,200,104,"fbfield"):"";
   return `<svg class="field" viewBox="0 0 200 104" xmlns="http://www.w3.org/2000/svg"
       role="img" aria-label="field position">
+    ${wxl?`<defs><clipPath id="fbwxclip"><rect x="17" y="9" width="166" height="86"/></clipPath></defs>`:""}
     <rect x="17" y="9" width="166" height="86" fill="rgba(70,181,131,.10)"/>
     <rect x="1" y="9" width="16" height="86" fill="${awayColor}" opacity="0.85"/>
     <rect x="183" y="9" width="16" height="86" fill="${homeColor}" opacity="0.85"/>
@@ -6049,6 +6692,7 @@ function fieldSVG(g,drive,homeColor,awayColor,venue){
       font-weight="700" letter-spacing="0.6" text-anchor="middle"
       transform="rotate(90 191 52)">${H.t}</text>`})()}
     ${marks.join("")}${nums.join("")}
+    ${wxl?`<g clip-path="url(#fbwxclip)">${wxl}</g>`:""}
     <text x="100" y="60" fill="rgba(233,229,218,.26)" font-size="${venueLabelSize(venue)}"
       font-family="'Barlow Condensed',Impact,sans-serif" font-weight="700"
       text-anchor="middle" letter-spacing="1.5">${String(venue).toUpperCase()}</text>
@@ -6126,7 +6770,15 @@ const HL_SPORT=(function(){
     if((mode==="full"||mode==="all")&&(d.kind==="TD"||d.kind==="FG")&&ENGINE_V>=34){ const i=(L.drives||[]).indexOf(d), nx=i>=0?L.drives[i+1]:null;
       if(nx&&nx.start!=null&&!(nx.q===5&&d.q<5)){ const r=mulberry32(((d.n||1)*7919+nx.start*131+(d.home?61:67))>>>0), end=100-nx.start, tb=Math.abs(nx.start-25)<=1, land=tb?104:Math.min(100,96+Math.floor(r()*5));
         out.push(Object.assign(base(L,d),{kind:"punt",ko:true,los:35,land:land,end:end,ret:tb?0:Math.max(0,land-end),tb:tb,fair:false,lane:0.35+r()*0.3,who:"",base:3600+Math.max(0,land-end)*35,reveal:0.95})) } }
-    out.forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+(di+1); c.scores=d.kind==="TD"||d.kind==="FG"; if(c.kind==="drive"&&d.q<5){ c.ck={q:d.q,x0:di+(afterCall?0.7:0),n:di+1} } }); return out }
+    /* round 154 (engine 54): a pro overtime BEGINS with a kickoff, which is the rule's own first line, so the kick
+       is the first thing the overtime shows. fbOTPlay marks that possession `ko`. The clip belongs to the side
+       KICKING, which is the side without the ball, hence the flipped copy. */
+    if((mode==="full"||mode==="all")&&d.ko&&(d.ot||d.q>=5)&&ENGINE_V>=54&&d.start!=null){
+      const r=mulberry32(((d.n||1)*7919+d.start*131+(d.home?71:73))>>>0), end=100-d.start, tb=Math.abs(d.start-25)<=1,
+            land=tb?104:Math.min(100,96+Math.floor(r()*5));
+      out.unshift(Object.assign(base(L,Object.assign({},d,{home:!d.home})),{kind:"punt",ko:true,los:35,land:land,end:end,
+        ret:tb?0:Math.max(0,land-end),tb:tb,fair:false,lane:0.35+r()*0.3,who:"",base:3600+Math.max(0,land-end)*35,reveal:0.95})) }
+    out.forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+(di+1); c.scores=d.kind==="TD"||d.kind==="FG"||((d.kind==="TWO"||d.kind==="SAF")&&(d.pts>0||d.saf>0));   /* round 154 */ if(c.kind==="drive"&&d.q<5){ c.ck={q:d.q,x0:di+(afterCall?0.7:0),n:di+1} } }); return out }
   function clips0(L,d,mode){
     const k=d.kind; if(d.q===5&&!d.pts&&k==="TD")return [];
     const close=Math.abs((d.h||0)-(d.a||0))<=8;
@@ -6143,7 +6795,9 @@ const HL_SPORT=(function(){
     if(k==="DOWNS"&&ENGINE_V>=7)return conv.concat([mkDowns(L,d)]);
     // round 81: punts and their returns (Ian), from where it was kicked to where they took over (d.retTo, read ahead):
     // every punt in "every chance" and the full game, a long return (15+) in key moments
-    if(k==="PUNT"&&retTo(L,d)!=null&&(d.lost!=null||d.stall!=null)){ const c=mkPunt(L,d); if(all||c.ret>=15)return conv.concat([c]) }   // round 79: a fourth-down try that fails is shown (Ian: "fourth-down plays always shown")
+    if(k==="PUNT"&&retTo(L,d)!=null&&(d.lost!=null||d.stall!=null)){ const c=mkPunt(L,d); if(all||c.ret>=15)return conv.concat([c]) }
+    if(k==="TWO"&&ENGINE_V>=54)return conv.concat([mkTwo(L,d)]);     // round 154: college, from the third overtime
+    if(k==="SAF"&&ENGINE_V>=54)return conv.concat([mkSaf(L,d)]);     // round 154: a pro overtime's one exception   // round 79: a fourth-down try that fails is shown (Ian: "fourth-down plays always shown")
     return conv;
   }
   // round 67: numbers. The tracked man at each position wears his own (QB, RB, both WRs, a lineman; edge, tackle,
@@ -6275,6 +6929,21 @@ const HL_SPORT=(function(){
   function mkConv(L,d){ const r=mulberry32(((d.n||1)*7919+(d.start||0)*131+(d.home?41:43))>>>0), tg=Math.max(1,Math.min(9,+(/converted on fourth and (\d+)/.exec(d.note||"")||[0,2])[1])),
       los=Math.max(25,Math.min(90,(d.start||25)+12+Math.round(r()*30))), len=tg+Math.round(r()*Math.min(6,95-los-tg));
     return Object.assign(base(L,d),{kind:"conv",pass:false,los,rcv:1,len,togo:tg,catchY:Math.min(99,los+len),lane:0.38+r()*0.24,who:"",base:3000,reveal:0.86}) }
+  /* round 154 (engine 54): the two shapes the new overtime puts on the field. Without these a college THIRD
+     overtime showed nothing at all in the Full game view: the drive chart, the box score and the play feed all
+     named the two-point try and the pitch stayed empty, which is the hole this closes. A try is a play from the
+     three, so it borrows the shapes already there: good goes in as a conversion, no good is stopped short of the
+     line, and the caption names it rather than calling it a first down. */
+  function mkTwo(L,d){ const r=mulberry32(((d.n||1)*7919+(d.home?47:53))>>>0), good=d.pts>0, pass=r()<0.55,
+      rcv=pass?(r()<0.6?2:3):1, los=97, len=good?3:Math.max(0,Math.round(r()*2));
+    return Object.assign(base(L,d),{kind:good?"conv":"downs",two:true,good:good,pass:pass,los:los,rcv:rcv,len:len,togo:3,
+      catchY:Math.min(100,los+len),lane:0.38+r()*0.24,who:"",base:3000,reveal:0.86}) }
+  /* and the safety, the one thing that ends a pro overtime before the other side has had the ball: the offense
+     put down in its own end, so it is drawn from where it was pinned. */
+  function mkSaf(L,d){ const r=mulberry32(((d.n||1)*7919+(d.stall||0)*131+(d.home?59:61))>>>0),
+      los=Math.max(2,Math.min(9,d.stall!=null?d.stall:4));
+    return Object.assign(base(L,d),{kind:"downs",saf:true,pass:false,los:los,rcv:1,len:0,togo:Math.max(1,12-los),
+      catchY:los,lane:0.4+r()*0.2,who:"",base:3000,reveal:0.86}) }
   // round 80: the pick from where the ball was lost (d.lost), run back to where they took over (d.retTo: the next drive's
   // start, read ahead in the engine), with the passing side chasing him; the catch comes earlier to leave the run room
   // where they took over: read ahead in the engine, or (a game played before round 80, or simmed) the next drive's start
@@ -6351,7 +7020,16 @@ const HL_SPORT=(function(){
     [[-10,c.home?c.hm:c.aw],[100,c.home?c.aw:c.hm]].forEach(([y0,team])=>{ const a=P(W,H,c,y0,0), b=P(W,H,c,y0+10,1), l=Math.min(a[0],b[0]), w=Math.abs(b[0]-a[0]), tp=Math.min(a[1],b[1]), h=Math.abs(b[1]-a[1]);
       const k=c.kits[team===c.hm?0:1]; x.save(); x.globalAlpha=0.78; x.fillStyle=k.fill; x.fillRect(l,tp,w,h); x.globalAlpha=1;
       const nm=String(team).toUpperCase(), fs=Math.max(8,Math.min(w*0.62,h/Math.max(4,nm.length)*1.25)); x.translate(l+w/2,tp+h/2); x.rotate(l<W/2?-Math.PI/2:Math.PI/2);
-      x.font=`800 ${fs}px 'Barlow Condensed',Impact,sans-serif`; x.textAlign="center"; x.textBaseline="middle"; x.fillStyle=k.num; x.globalAlpha=0.9; x.fillText(nm,0,1,h*0.92); x.restore() }) }
+      x.font=`800 ${fs}px 'Barlow Condensed',Impact,sans-serif`; x.textAlign="center"; x.textBaseline="middle"; x.fillStyle=k.num; x.globalAlpha=0.9; x.fillText(nm,0,1,h*0.92); x.restore();
+      /* round 154: the end zones are the one piece of the surface football paints per-clip, from frame(), which
+         core runs AFTER wxPaintTint. So the sky landed on the whole canvas and then these two rects were painted
+         back over it at 0.78, and the snow stopped dead at the goal lines: measured at severity 2, the field
+         whitened 41 to 52% and these whitened 7 to 14%, with x=10 (base green 30) at 43% against x=20 (base
+         green 28) at 8% proving it was draw order and not the blend. Re-lay the sky on the rect just painted,
+         after the restore so it covers the club's name too, exactly as the tint covers the yard numbers. The
+         core helper reads the same skin as the rest of the surface, so the two cannot drift apart, and it is a
+         no-op indoors, on a clear day and below engine 54. */
+      if(typeof wxPaintTintRect==="function")wxPaintTintRect(x,l,tp,w,h); }) }
   // a punt: the snap back to the punter, the ball up and away, the coverage team down the field, the returner under it and
   // back to where they take over (or a fair catch, or a touchback)
   function puntFrame(x,W,H,c,t){
@@ -6755,7 +7433,9 @@ const HL_SPORT=(function(){
     if(cheer>=0){ const [cx,cy]=P(W,H,c,off[cheer][0],off[cheer][1]); hlCheer(x,cx,cy,r,ink,cu) }
     const top=`${c.ot?"Overtime":"Q"+c.q} \u00b7 ${c.tm} ball`;   // round 67: no "12 yards out" before it's done
     const te=c.kind==="fum"?c.reveal:tEnd;
-    const end=t>=te&&c.kind==="conv"?`FIRST DOWN! ${c.len} yards on fourth and ${c.togo}`:t>=te&&c.kind==="int"&&c.ret!=null&&t>=0.97?`INTERCEPTED!${c.who?" "+c.who+",":""} ${c.ret?"returned "+c.ret+" yard"+(c.ret===1?"":"s"):"no return"}`:t>=te&&c.kind==="downs"?`STOPPED! ${c.len?c.len+" yard"+(c.len===1?"":"s")+",":"No gain,"} ${c.togo} needed`:t>=te?(c.kind==="int"?`INTERCEPTED!${c.who?" "+c.who:""}`:c.kind==="fum"?`FUMBLE!${c.who?" Recovered by "+c.who:""}`:`TOUCHDOWN! ${c.who?c.who+", ":""}${c.len}-yard ${c.pass?"pass":"run"}`):null;
+    const end=t>=te&&c.two?(c.good?"TWO-POINT CONVERSION IS GOOD!":"NO GOOD! The two-point try is stopped")
+      :t>=te&&c.saf?"SAFETY! Put down in his own end zone"
+      :t>=te&&c.kind==="conv"?`FIRST DOWN! ${c.len} yards on fourth and ${c.togo}`:t>=te&&c.kind==="int"&&c.ret!=null&&t>=0.97?`INTERCEPTED!${c.who?" "+c.who+",":""} ${c.ret?"returned "+c.ret+" yard"+(c.ret===1?"":"s"):"no return"}`:t>=te&&c.kind==="downs"?`STOPPED! ${c.len?c.len+" yard"+(c.len===1?"":"s")+",":"No gain,"} ${c.togo} needed`:t>=te?(c.kind==="int"?`INTERCEPTED!${c.who?" "+c.who:""}`:c.kind==="fum"?`FUMBLE!${c.who?" Recovered by "+c.who:""}`:`TOUCHDOWN! ${c.who?c.who+", ":""}${c.len}-yard ${c.pass?"pass":"run"}`):null;
     if(c.kind==="downs"||c.kind==="conv"){ const [mx,my]=P(W,H,c,Math.min(99.5,c.los+c.togo),0), [mx2,my2]=P(W,H,c,Math.min(99.5,c.los+c.togo),1); x.save(); x.strokeStyle="#F2D24B"; x.lineWidth=2; x.beginPath(); x.moveTo(mx,my); x.lineTo(mx2,my2); x.stroke(); x.restore() }   // the line to gain
     hlCaption(x,W,H,top,end,c.kind==="int"||c.kind==="fum"||c.kind==="downs"?dink:ink); fbFeedEnd(c,end);
   }
@@ -6881,12 +7561,16 @@ const HL_SPORT=(function(){
 function sportMoments(g,my,meHome){
   const out=[], D=g.drives||[];
   if(g.winner!==my)return out;
-  let k=-1; D.forEach((d,i)=>{ if(d.pts>0)k=i });
-  const d=D[k]; if(!d||d.home!==meHome||d.q<4)return out;
-  const before=meHome?(d.h-d.pts)-d.a:(d.a-d.pts)-d.h;
+  /* round 154: a pro overtime can end on a safety, whose two points belong to the side WITHOUT the ball, so the
+     last scoring play is not always the last drive with points on it. */
+  let k=-1; D.forEach((d,i)=>{ if(d.pts>0||d.saf>0)k=i });
+  const d=D[k]; if(!d)return out;
+  const scored=d.saf?!d.home:d.home, got=d.saf||d.pts;
+  if(scored!==meHome||d.q<4)return out;
+  const before=meHome?(d.h-got)-d.a:(d.a-got)-d.h;
   if(before>0)return out;
   let txt=""; try{ const R=driveScript(g,D); txt=R[k]&&R[k].text||"" }catch(e){}
-  const ot=d.q>=5||d.ot, what=txt?(d.kind==="FG"?txt.replace(/^(.*?) (\d+)-yd field goal$/,"a $2-yard field goal by $1"):txt):(d.kind==="FG"?"a field goal":"a touchdown");
+  const ot=d.q>=5||d.ot, what=d.kind==="SAF"?"a safety":d.kind==="TWO"?"a two-point conversion":txt?(d.kind==="FG"?txt.replace(/^(.*?) (\d+)-yd field goal$/,"a $2-yard field goal by $1"):txt):(d.kind==="FG"?"a field goal":"a touchdown");
   out.push({k:"winner", h:ot?"Overtime winner":"Game-winning drive",
     l:`${before<0?`Down ${-before}`:"Level"} ${ot?"in overtime":"in the fourth quarter"}: ${esc(what)}. That won it.`});
   return out;
@@ -6896,11 +7580,19 @@ function sportMoments(g,my,meHome){
 function sportBox(g){
   const D=g.drives||[]; let R=[]; try{ R=driveScript(g,D) }catch(e){ R=[] }
   const side=h=>D.filter(d=>d.home===h), cnt=(h,k)=>side(h).filter(d=>k.indexOf(d.kind)>=0).length;
-  const rows=[["Points",side(false).reduce((t,d)=>t+(d.pts||0),0),side(true).reduce((t,d)=>t+(d.pts||0),0)],
+  /* round 154: a safety's two points go to the side WITHOUT the ball (fbOTPlay keeps them on `saf`, not on
+     `pts`), so each side's total is its own drives' points plus the safeties its defense scored. */
+  const pf=h=>side(h).reduce((t,d)=>t+(d.pts||0),0)+side(!h).reduce((t,d)=>t+(d.saf||0),0);
+  const rows=[["Points",pf(false),pf(true)],
     ["Drives",side(false).filter(d=>d.kind!=="ONSIDE").length,side(true).filter(d=>d.kind!=="ONSIDE").length],
     ["Touchdowns",cnt(false,["TD"]),cnt(true,["TD"])],["Field goals",`${cnt(false,["FG"])} of ${cnt(false,["FG","MISS"])}`,`${cnt(true,["FG"])} of ${cnt(true,["FG","MISS"])}`],
     ["Turnovers",cnt(false,["INT","FUM"]),cnt(true,["INT","FUM"])],["Punts",cnt(false,["PUNT"]),cnt(true,["PUNT"])],["Stopped on downs",cnt(false,["DOWNS"]),cnt(true,["DOWNS"])]];
-  const list=D.map((d,i)=>[d,i]).filter(([d])=>d.pts>0).map(([d,i])=>({c:[d.q>=5||d.ot?"OT":"Q"+d.q,esc(tAb(d.home?g.home:g.away)),esc(R[i]&&R[i].text||(d.kind==="FG"?"field goal":"touchdown"))+(d.kind==="TD"&&d.pts!==7?` <span style="color:var(--muted)">(${d.pts===8?"two-point try good":d.pts===6?"no extra point":d.pts+" pts"})</span>`:""),`${d.a}&ndash;${d.h}`]}));
+  /* round 154: the overtime's own scores. A safety is credited to the side that scored it, not the side that was
+     tackled; a two-point try alone (college, from the third overtime) says what it was. */
+  const word=d=>d.kind==="SAF"?"safety":d.kind==="TWO"?"two-point conversion":d.kind==="FG"?"field goal":"touchdown";
+  const list=D.map((d,i)=>[d,i]).filter(([d])=>d.pts>0||d.saf>0).map(([d,i])=>({c:[d.q>=5||d.ot?"OT":"Q"+d.q,
+    esc(tAb((d.saf?!d.home:d.home)?g.home:g.away)),
+    esc(d.kind==="SAF"||d.kind==="TWO"?word(d):(R[i]&&R[i].text||word(d)))+(d.kind==="TD"&&d.pts!==7?` <span style="color:var(--muted)">(${d.pts===8?"two-point try good":d.pts===6?"no extra point":d.pts+" pts"})</span>`:""),`${d.a}&ndash;${d.h}`]}));
   return boxTeams(g,rows,false)+(list.length?`<div class="boxhead">Scoring</div>`+statTable(["","","",""],list,3):"");
 }
 
@@ -6981,6 +7673,11 @@ function kickerName(team){ if(typeof fbSpecName==="function"){ const n=fbSpecNam
 function fbClockF(q,x,total){ if(q>=5)return ""; const j=k=>((Math.floor(k)*37)%40), f=x-Math.floor(x), jit=j(x)*(1-f)+j(x+1)*f;
   const left=3600*(total-x)/total, inQ=Math.max(0,Math.min(900,Math.round(left-(4-q)*900-jit)));
   return Math.floor(inQ/60)+":"+String(inQ%60).padStart(2,"0") }
+/* round 156: the recorded clock, read off the drive's own `left` (seconds remaining in the game) and shown as the
+   time left in its quarter, which is what a scoreboard shows. */
+function fbClockOf(q,left){ if(q>=5)return "";
+  const inQ=Math.max(0,Math.min(900,Math.round(left-(4-Math.min(4,q))*900)));
+  return Math.floor(inQ/60)+":"+String(inQ%60).padStart(2,"0") }
 function fbClock(q,idx,total){ if(q>=5)return ""; const left=3600*(total-idx)/total, inQ=Math.max(5,Math.min(900,Math.round(left-(4-q)*900-((idx*37)%40))));
   return Math.floor(inQ/60)+":"+String(inQ%60).padStart(2,"0") }
 /* round 79 (engine 7): the run of play's draw is seeded by the fixture, not the final score. Seeded by the score, a live
@@ -7014,7 +7711,9 @@ function driveScript(g,drives,rosters){
   const RH=rosters?rosters[0]:SEA.roster[g.home], RA=rosters?rosters[1]:SEA.roster[g.away];
   const OUTTXT={PUNT:["three and out","forced to punt","stalls out, punt","goes backwards, punt"],
                 DOWNS:["turned over on downs"],MISS:["the field goal is no good"],   // a field goal: "the kick" read as a missed extra point (Grokbot)
-                INT:["threw an interception"],FUM:["fumble, recovered by the defense"]};
+                INT:["threw an interception"],FUM:["fumble, recovered by the defense"],
+                /* round 154: the overtime's own outcomes. A TWO that scored and a SAF are handled above, by name. */
+                TWO:["the two-point try is no good"],SAF:["tackled in the end zone \u2014 safety"]};
   const tot=typeof DRIVES_PER_TEAM!=="undefined"?DRIVES_PER_TEAM*2:24;
   // round 100: a game being played has no d.by yet (the season credits it at the end), so the line named an injured
   // starter while the box score named his backup (Grokbot: a receiver out for 14 weeks caught a 64-yard touchdown).
@@ -7054,15 +7753,23 @@ function driveScript(g,drives,rosters){
       else if(rng.r()<0.8){ const ri=v26&&d.by&&d.by[BK(1)]&&(((d.n||0)*0.7548776662+(di%7)*0.5698402910)%1)<0.3?BK(1):1;   // engine 26: the second back gets some (no draw)
         who={k:"run",i:ri,y:y}; text=`${nm(ri)} ${y}-yd TD run`; miss=fbMissedTackle(d,def) }
       else { const yq=Math.round(rng.range(1,12)), yy=v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yq,100-d.start)):yq; who=v26?{k:"run",i:0,y:yy}:{k:"run",i:0}; text=`${nm(0)} ${yy}-yd TD run`; miss=fbMissedTackle(d,def) }
-    } else if(d.kind==="FG"){ const r=Math.round(rng.range(19,52)); text=`${kickerName(d.home?g.home:g.away)} ${d.stall?fgDistance(d.stall):r}-yd field goal`; }   // the kick's own length (it was made up: 72 on one screen, 63 on another)
+    } else if(d.kind==="FG"){ const r=Math.round(rng.range(19,ENGINE_V>=54?59:52));   /* round 154: no 52-yard wall on a save with no stall to read */ text=`${kickerName(d.home?g.home:g.away)} ${d.stall?fgDistance(d.stall):r}-yd field goal`; }   // the kick's own length (it was made up: 72 on one screen, 63 on another)
     else if(d.kind==="INT"){ let di=typeof ENGINE_V!=="undefined"&&ENGINE_V<4?8:FB_PICKER[(d.n||0)%FB_PICKER.length];
       if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=14){ const I=v26?[8,9,18,19,7]:[8,9,18,19], W=(v26?[2.2,2.0,1.4,0.9,1.1]:[2,3,2,1]).map((w,j)=>w*fbLean(pOf(def,d,I[j],true),fbK("cov",["bsk","cov","zcv"]))*(v26&&I[j]>=POS.length&&d.by&&!d.by["d"+I[j]]?0:1)), T=W.reduce((a,b)=>a+b,0); let x=(((d.n||0)*0.6180339887)%1)*T, j=0; while(j<I.length-1&&x>=W[j]){ x-=W[j]; j++ } di=I[j] }   // round 91: Coverage, by the drive's number (no draw)
       who={k:"int",i:di}; text=`intercepted by ${dn(di)}`; }   // engine 26: the linebacker too (a pick in five or so is a linebacker's)   // round 74: a corner or a safety (it was always the corner)
     else if(d.kind==="FUM"){ text=`fumble, recovered by ${dn(7)}`; }
-    else if(d.kind==="MISS"){ const r=Math.round(rng.range(38,56)); text=`${kickerName(d.home?g.home:g.away)}'s ${d.stall?fgDistance(d.stall):r}-yd attempt is no good`; }
+    else if(d.kind==="MISS"){ const r=Math.round(rng.range(38,ENGINE_V>=54?66:56));   /* round 154 */ text=`${kickerName(d.home?g.home:g.away)}'s ${d.stall?fgDistance(d.stall):r}-yd attempt is no good`; }
+    /* round 154: the overtime's own plays. The two-point try is college's from the third overtime; the safety is
+       the exception that ends a pro overtime before the other side has had the ball. */
+    else if(d.kind==="TWO"&&d.pts>0){ text="two-point conversion is good"; }
+    else if(d.kind==="SAF"){ text=`${dn(0)} brings him down in the end zone \u2014 safety`; }   // no new draw here: the rows after it must not move
     else { text=rng.pick(OUTTXT[d.kind]||["punt"]); }
     const sec=Math.max(5,Math.round(890-((d.n-1)%6+1)*140-rng.range(0,50)));   // (still drawn: the next row's draws stay as they were)
-    const ck=ENGINE_V>=7?(fbClock(d.q,di,tot)||"OT"):Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
+    /* round 156, the one ledger: where the game RECORDED how long each drive took (engine 55), show the recorded
+       clock. fbClock below only interpolates from the drive's position, so for a game that carries the record the
+       two could disagree, and the timeout card quotes the record. */
+    const ck=(d.clocked&&d.left!=null)?fbClockOf(d.q,d.left)
+            :ENGINE_V>=7?(fbClock(d.q,di,tot)||"OT"):Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
     return {n:d.n,q:d.q,clock:ck,
       team:d.home?g.home:g.away, pts:d.pts, outcome:d.kind, text:text, who:who, miss:miss,
       start:d.start, end:d.pts>0?100:Math.min(95,d.start+20),
@@ -7083,7 +7790,7 @@ function watchView(){
   const q=cur?cur.q:1;
   const venue=g.neutral?(g.site||"neutral site"):g.home;
   const OUT={TD:"TD",FG:"FG",SAF:"SAFETY",PUNT:"PUNT",DOWNS:"DOWNS",MISS:"NO GOOD",
-             INT:"INT",FUM:"FUMBLE",HALF:"HALF",END:"END"};
+             INT:"INT",FUM:"FUMBLE",HALF:"HALF",END:"END",TWO:"TWO-POINT"};   // round 154: college's third overtime on
   return `<div class="watchwrap">
     <div class="wtop ${done?(mine>theirs?'win':'loss'):''}">
       <div class="wlabel">${done?`FINAL &middot; ${watchRes(g,mine,theirs)}`
@@ -7147,7 +7854,7 @@ function liveScoreboard(){
 /* round 120 (Ian: "in actual football it says who got the touchdown, the interception, the field goal"): a scoring drive
    or a turnover names the man, from the same script the box score and the watched game use (driveScript over the drives
    so far: its draws run in order, so a drive's line never changes as later drives come in) */
-function fbChartLine(g,d){ if(!/^(TD|FG|MISS|INT|FUM)$/.test(d.kind))return driveWord(d);
+function fbChartLine(g,d){ if(!/^(TD|FG|MISS|INT|FUM)$/.test(d.kind))return driveWord(d);   /* round 154: TWO and SAF fall to driveWord, which names them */
   try{ const D=live&&live.drives&&live.drives.indexOf(d)>=0?live.drives:null; if(!D)return driveWord(d); const k=D.indexOf(d);
     const c=fbChartLine.c&&fbChartLine.c.g===g&&fbChartLine.c.n>=k+1?fbChartLine.c:(fbChartLine.c={g:g,n:D.length,R:driveScript(g,D)}); const t=c.R[k]&&c.R[k].text;
     return t?t:driveWord(d) }catch(e){ return driveWord(d) } }
@@ -7193,6 +7900,8 @@ function driveWord(d){
   // "Denver overtime": Grokbot); an overtime drive is told by how it ended
   if(d.note&&d.note!=="overtime")return d.note;
   if(d.kind==="TD")return "touchdown";
+  if(d.kind==="TWO")return d.pts>0?"two-point conversion":"missed the two-point try";   // round 154: college, from the third overtime
+  if(d.kind==="SAF")return "tackled in the end zone, safety";                            // round 154: a pro overtime's one exception
   if(d.kind==="FG")return "field goal";
   if(d.kind==="INT")return "threw an interception";   // after the team's name ("TCU intercepted" read as TCU's catch: Grokbot)
   if(d.kind==="FUM")return "fumbled, recovered by the defense";
@@ -7205,7 +7914,7 @@ function driveWord(d){
 function fbEvidenceHTML(g,my,dp){
   const opp=g.home===my?g.away:g.home;
   if(dp.k==="prep"){ const R=dp.report, n=dp.n||6;
-    return `<div class="evid"><div class="evh">${esc(opp)}: their last ${n} games on defense</div>${styleRosterLine(opp)}
+    return `<div class="evid"><div class="evh">${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}; return P.full?esc(opp)+": their last "+n+" games on defense" : P.none?esc(opp)+": how this defense is built" : esc(opp)+": how this defense is built, with only "+P.few+" game"+(P.few>1?"s":"")+" on them"; })()}</div>${styleRosterLine(opp)}
       ${SCHEME_KEYS.map(k=>`<div class="evr"><span class="evk">${esc(SCHEMES[k].l)}</span><span class="evv">${R[k]} of ${n}</span></div>`).join("")}
       <div class="evn">Most defenses have a way they like to play, but not every week. Get it right and the week's work shows; get it wrong and your offense plays into their hands until you change it.</div>${splitNote(R)}${prepExtraHTML()}</div>` }
   if(dp.k!=="read"||!dp.tell)return "";
@@ -7415,7 +8124,7 @@ class Season{
       this.sched=JSON.parse(JSON.stringify(u.schedLock.sched)); this.rng.a=u.schedLock.a; this.rng.sp=u.schedLock.sp;
     }else if(SCHED_V<2)this._lock={year:u.year,sched:JSON.parse(JSON.stringify(this.sched)),a:this.rng.a,sp:this.rng.sp};
     this.rec={};this.confrec={};
-    NAMES.forEach(t=>{this.rec[t]=[0,0];this.confrec[t]=[0,0]});
+    NAMES.forEach(t=>{this.rec[t]=[0,0];this.confrec[t]=[0,0,0]});   /* round 154: a third slot for ties in the conference record. It stays 0 in every league that cannot tie, and a career saved before tonight carries two slots, which the reads below guard. */
     this.step=0; this.weeks=[]; this.champion=null;
     LEAGUE.post.init(this);                // the league's postseason state
     this.userTeam=null; this.featured=null;
@@ -7610,12 +8319,16 @@ class Season{
       return this._noted(Object.assign({home:a,away:b,hp:fh,ap:fa,hh:hf(fh,fa),ah:hf(fa,fh),
         neutral:neutral,winner:win,loser:lose,margin:Math.abs(fm),
         shift:Math.round(fsh),drives:F.drives},LEAGUE.tracksOT?{ot:F.ot||0,so:!!F.so}:{},
-        LEAGUE.draws?{draw:fdraw,pens:fpens}:{},extra||{}));
+        (LEAGUE.draws||LEAGUE.ties)?{draw:fdraw,pens:fpens}:{},extra||{}));   /* round 154: the record must carry draw wherever a level score can STAND, not only where LEAGUE.draws is set, or a tie yields a record with no draw field and confrec is indexed by a null winner */
     }
     let gopts=isUser&&this.decideHook?{decide:this.decideHook,userIsHome:this.userTeam===a}:null;
     if(LEAGUE.tracksOT||LEAGUE.draws||LEAGUE.postFull)gopts=Object.assign({},gopts||{},{playoff:this.phase!=="week"||cup});   // hockey: sudden death; soccer: extra time and penalties
     // what the sport knows about the two sides before kick-off (soccer: each club's usual approach)
     if(typeof gameCtx==="function")gopts=Object.assign({},gopts||{},{ctx:gameCtx(a,b,this.year,this.step,this)});
+    /* round 153: the weather, for the outdoor games only. It goes in HERE, beside ctx, so one site serves all seven
+       and so it rides into the replay copy below without a second thought. wxFor draws no random number (core
+       16_weather.js explains why it must not), so the same fixture always gets the same sky. */
+    if(typeof wxFor==="function"){ const wx=wxFor(a,b,this.year,this.step); if(wx)gopts=Object.assign({},gopts||{},{wx:wx}) }
     /* round 81: any game in the league can be watched (Ian: "Football Manager ... you can watch the full game"). Before a
        computer game is played, where the dice stood and what it was played with are kept (the season's own copy, not
        saved: a load replays the season and keeps them again), so it can be played again from the same dice on a tap
@@ -7626,8 +8339,16 @@ class Season{
     let hp=gs.h, ap=gs.a, m=hp-ap;
     // a level score: a draw (soccer), a shoot-out's winner, or (other sports) never
     const pens=LEAGUE.draws&&gs.pens?gs.pens:null;
-    if(m===0&&!(LEAGUE.draws&&(gs.draw||pens))){ if(this.rng.r()<0.5)hp+=3; else ap+=3; m=hp-ap; }   // safety net only
-    const draw=LEAGUE.draws&&m===0&&!pens;
+    /* Round 154: a level final score is allowed by TWO different things. LEAGUE.draws is soccer's whole
+       settlement (a point for a draw, three for a win) and it also switches the books to pounds and calls free
+       agency the transfer window, so pro football cannot use it to play a ten-minute regular-season tie.
+       LEAGUE.ties says only this: a level score stands. No league sets it yet, so with it unset the expression
+       below is exactly LEAGUE.draws and nothing moves, which the hockey fast golden at engine 53 proves either
+       side of this commit. A league that opts in also needs its record to carry a third column (LEAGUE.recText)
+       and its tiebreakers to count a tie as half a win, which is that league's own work and not core's. */
+    const level=LEAGUE.draws||LEAGUE.ties;
+    if(m===0&&!(level&&(gs.draw||pens))){ if(this.rng.r()<0.5)hp+=3; else ap+=3; m=hp-ap; }   // safety net only
+    const draw=level&&m===0&&!pens;
     this.lastDrives=gs.drives;
     if(isUser)this._userDrives=gs.drives;
     const win=draw?null:pens?(pens==="home"?a:b):(m>0?a:b), lose=draw?null:(win===a?b:a);
@@ -7669,7 +8390,7 @@ class Season{
     return this._noted(Object.assign({home:a,away:b,hp:hp,ap:ap,
       hh:hf(hp,ap),ah:hf(ap,hp),neutral:neutral,
       winner:win,loser:lose,margin:Math.abs(m),shift:Math.round(sh)},LEAGUE.tracksOT?{ot:gs.ot||0,so:!!gs.so}:{},
-      LEAGUE.draws?{draw:draw,pens:pens}:{},extra||{}));
+      (LEAGUE.draws||LEAGUE.ties)?{draw:draw,pens:pens}:{},extra||{}));   /* round 154: see the note at the sibling site above */
   }
   /* round 111: every result to the people (core 93_morale), read at the step's end */
   /* round 146: an isolated European tie tells the people nothing. pplNote writes squad morale from a result,
@@ -7767,6 +8488,10 @@ class Season{
     this.sched.filter(g=>g.week===w&&!(part==="league"&&g.cup)).forEach(g=>{
       const r=this._resolve(g.home,g.away,g.neutral,g.cup?{conf:false,cup:true,title:g.title,site:g.site,round:g.round}:{conf:g.conf});
       if(g.conf&&!r.draw){this.confrec[r.winner][0]++;this.confrec[r.loser][1]++}
+      /* round 154: a tied conference game used to fall out of the conference record altogether, so a club's
+         division line did not add up to the games it played there. It now counts in a third column. */
+      else if(g.conf&&r.draw&&this.confrec[g.home]&&this.confrec[g.away]){
+        this.confrec[g.home][2]=(this.confrec[g.home][2]||0)+1; this.confrec[g.away][2]=(this.confrec[g.away][2]||0)+1 }
       if(g.conf&&!r.draw&&r.ot&&LEAGUE.tracksOT){this.confotl=this.confotl||{}; this.confotl[r.loser]=(this.confotl[r.loser]||0)+1}   // hockey's division record keeps its overtime losses (Grokbot: "14-14")
       r.hrank=prev[g.home];r.arank=prev[g.away];
       r.hrec=this._rs(g.home);
@@ -7802,10 +8527,13 @@ class Season{
     LEAGUE.conf.order.forEach(c=>{
       // a league can order its own standings; college goes by conference record
       out[c]=NAMES.filter(t=>CONF[t]===c).sort(LEAGUE.standingsCompare?(x,y)=>LEAGUE.standingsCompare(this,x,y):(x,y)=>{
-        const px=this.confrec[x][0]/Math.max(1,this.confrec[x][0]+this.confrec[x][1]);
-        const py=this.confrec[y][0]/Math.max(1,this.confrec[y][0]+this.confrec[y][1]);
+        /* round 154: a tie is half a win in both the numerator and the games played, which is how every league
+           that has ties counts it. With no ties the third slot is 0 and this is the old expression exactly. */
+        const cw=t=>this.confrec[t][0]+(this.confrec[t][2]||0)/2, cg=t=>this.confrec[t][0]+this.confrec[t][1]+(this.confrec[t][2]||0);
+        const px=cw(x)/Math.max(1,cg(x));
+        const py=cw(y)/Math.max(1,cg(y));
         return py-px||this.confrec[y][0]-this.confrec[x][0]||this.elo[y]-this.elo[x];
-      }).map(t=>({team:t,cr:LEAGUE.standingsCol?String(LEAGUE.standingsCol.val(t,this)):this.confrec[t][0]+"-"+this.confrec[t][1],
+      }).map(t=>({team:t,cr:LEAGUE.standingsCol?String(LEAGUE.standingsCol.val(t,this)):this.confrec[t][0]+"-"+this.confrec[t][1]+((this.confrec[t][2]||0)?"-"+this.confrec[t][2]:""),   /* round 154: the third number only where a tie actually happened, so no league without ties changes */
                   rec:LEAGUE.recText?LEAGUE.recText(t,this):this.rec[t][0]+"-"+this.rec[t][1],rank:prev?prev[t]:0}));
     });
     return out;
@@ -7892,9 +8620,17 @@ extendSeason({
     }
   },
   /* tiebreaks: win %, then division record, then rating */
+  /* round 154: a tie counts half a win, as the real league counts it. Ties live in this.drw, outside the
+     won-lost record, so they have to be added back into both the numerator and the games played or a tied team
+     would be seeded on a record of one game fewer. */
   _tb(x,y){
-    const p=t=>this.rec[t][0]/Math.max(1,this.rec[t][0]+this.rec[t][1]);
-    const d=t=>this.confrec[t][0]/Math.max(1,this.confrec[t][0]+this.confrec[t][1]);
+    const dr=t=>(this.drw&&this.drw[t])||0;
+    const p=t=>(this.rec[t][0]+dr(t)/2)/Math.max(1,this.rec[t][0]+this.rec[t][1]+dr(t));
+    /* round 154: core gave confrec a third slot for a tied division game, so the division term counts a tie as
+       half a win too, the same way the standings screen orders it. A career saved before tonight carries two
+       slots, hence the ||0. */
+    const cd=t=>(this.confrec[t][2]||0);
+    const d=t=>(this.confrec[t][0]+cd(t)/2)/Math.max(1,this.confrec[t][0]+this.confrec[t][1]+cd(t));
     return p(y)-p(x)||d(y)-d(x)||this.elo[y]-this.elo[x];
   },
   sideOf(t){return Object.keys(LEAGUE.conf.sides).find(s=>LEAGUE.conf.sides[s].indexOf(CONF[t])>=0)},
@@ -7923,7 +8659,8 @@ extendSeason({
     const r=this._resolve(h,a,neutral,{title:label,round:round});
     // playoff games don't change a team's record (the season counts only regular-season games: countsInRecord)
     r.hseed=this.seeds[h]; r.aseed=this.seeds[a];
-    r.hrec=this.rec[h][0]+"-"+this.rec[h][1]; r.arec=this.rec[a][0]+"-"+this.rec[a][1];
+    const rt=t=>LEAGUE.recText?LEAGUE.recText(t,this,this.rec[t]):this.rec[t][0]+"-"+this.rec[t][1];   /* round 154: a tie shows on a playoff card too */
+    r.hrec=rt(h); r.arec=rt(a);
     return r;
   },
   /* the games a round will play, [home, away, neutral, label] */
@@ -7944,7 +8681,7 @@ extendSeason({
     });
     if(round==="sb"){
       const c=this.rounds.conf.map(g=>g.winner);
-      out.push([c[0],c[1],true,"Super Bowl "+SB_NUM(this.year+1)]);
+      out.push([c[0],c[1],true,"Super Bowl "+SB_NUM(this.year)]);   /* round 154 (Instinct): the 2026 SEASON ends in Super Bowl LXI, and SB_NUM already counts from the season (y-1965); passing year+1 made it LXII */
     }
     return out;
   },
@@ -13067,7 +13804,17 @@ function replayGame(g,step){
     const h=gs.h, a=gs.a, hp=g.hp!==undefined?g.hp:g.h, ap=g.ap!==undefined?g.ap:g.a;
     if(h!==hp||a!==ap)return null;
     if(E.st){ const st=JSON.parse(E.st); (gs.drives||[]).forEach((d,i)=>{ const x=st[i]; if(!x)return; if(x[0])d.by=x[0]; (d.ev||[]).forEach((e,j)=>{ const y=x[1]&&x[1][j]; if(!y)return; if(y[0])e.nm=y[0]; if(y[1])e.an=y[1]; if(y[2])e.dp=y[2]; if(y[3])e.un=y[3] }) }) }
-    return Object.assign({},g,{drives:gs.drives,replayed:true}) }catch(e){ return null } }
+    const out=Object.assign({},g,{drives:gs.drives,replayed:true});
+    /* round 155: a sport may need one more pass before its box can be drawn. Hockey's ice time is worked out in
+       the LINES pass (hockey 10_players.js, engine 34 and up), which writes it onto drives[0], and that pass
+       runs only inside Season._creditV4 when the game is first played. A finished game keeps no drives, so the
+       minutes went with them: a finished game's box score had no ice-time column while the season totals and the
+       player page carried the same numbers all along. Measured on a replayed game: with the pass re-run over the
+       replayed drives the box goes from 1103 to 1321 characters and the column appears, 36 men filled.
+       The hook gets the REPLAYED game, never the stored one, and must credit nothing: crediting is _creditV4's
+       own loop over what teamLines RETURNS, and this throws that return value away. */
+    if(typeof sportReplayFill==="function")try{ sportReplayFill(out,step) }catch(e){}
+    return out }catch(e){ return null } }
 /* round 119 (engine 32): the rest of the forty on your roster page: the third and fourth men at each spot, each with his
    season and a button to move him up a place (core promote swaps a man with the one ahead of him at his spot). */
 LEAGUE.reservesHTML=function(my,hurt){
@@ -13562,7 +14309,14 @@ function hlDraw(c,t){
   const cv=HL.cv, x=HL.x; if(!cv||!x)return; const dpr=cv.width/(parseFloat(cv.style.width)||cv.width);
   x.setTransform(dpr,0,0,dpr,0,0); const W=cv.width/dpr, H=cv.height/dpr;
   HLK.t=t; if(!(typeof live!=="undefined"&&live&&live.pb&&live.pb.frozen!=null&&HLK.now))HLK.now=Date.now();   // round 103: a full match paused mid-stretch holds still (the ring round the man on the ball stops pulsing too); stepping plays on
-  try{ hlPitch(x,W,H,dpr); if(c)HL_SPORT.frame(x,W,H,c,t); else HL_SPORT.idle(x,W,H); hlFinish(x,W,H) }catch(e){}
+  try{ hlPitch(x,W,H,dpr);
+    /* round 154: the weather. The tint sits between the surface and the players, so a side is drawn ON the
+       wet pitch rather than under the rain; the falling goes over everything at the end, because rain between
+       the camera and the pitch is what reads as rain. Both are no-ops indoors and before engine 54. This is
+       the one place every sport draws its surface, so all four outdoor games are covered here. */
+    if(typeof wxPaintTint==="function")wxPaintTint(x,W,H);
+    if(c)HL_SPORT.frame(x,W,H,c,t); else HL_SPORT.idle(x,W,H); hlFinish(x,W,H);
+    if(typeof wxPaintFall==="function")wxPaintFall(x,W,H,(HL.wxT=(HL.wxT||0)+0.033)) }catch(e){}
 }
 /* ---- round 101: the full match as events in time (soccer, hockey) ----
    Their engines play a stretch of minutes at once, with its goals and chances at their own minutes and the home side's
@@ -14877,6 +15631,14 @@ function syncTail(r){ if(r&&Array.isArray(r.drives)&&r.drives.length>live.drives
    showed an overtime result nobody watched: Muse, 3 of 10) */
 function liveH(){ return live&&live.tailShow?live.tailShow.h:live.eng.h }
 function liveA(){ return live&&live.tailShow?live.tailShow.a:live.eng.a }
+/* Round 154 (Instinct, 14 December evening: "the header showed a new score one step before the narration and stats,
+   while the panel still read 0-0 and 1-0"). While a stretch is being played back, live.pb.d is a SYNTHETIC partial
+   object that is not in live.drives, so indexOf gives -1 and a panel cutting at it drew nothing while the board
+   read the real score. Measured in hockey: 130 of 884 frames with the board at 1 and the panel at 0. Core already
+   guarded this with if(i>=0); soccer and hockey did not. -1 now means every completed drive, which is what
+   live.hold.n holds, so the two surfaces agree. */
+function pbUpto(){ if(!live||!live.pb||!live.pb.d)return live&&live.drives?live.drives.length:0;
+  const i=live.drives.indexOf(live.pb.d); return i>=0?i:live.drives.length }
 function presentAsk(r,floorCall){
       if(lateFloorDue(live,true))live.lateShown=true;   // round 71: the late window has had its call
       live.ff=false;                            // skipping stops at your next call
@@ -16558,6 +17320,16 @@ function cupViewLabel(g){ const C=LEAGUE&&LEAGUE.cup;
   return (C&&C.viewLabelFor&&C.viewLabelFor(g))||(C&&C.groups?"See the Cup":"See the draw") }
 function cupTagFor(g){ const C=LEAGUE&&LEAGUE.cup;
   return (C&&C.tagFor&&C.tagFor(g))||(C&&C.tag)||"CUP" }
+/* round 155 (Instinct: a Carabao tie labelled "FA CUP", and a Carabao win sending you "into the fourth
+   qualifying round"). Round 146 gave a cup a per-game tag/rule/tab for Europe but left the ROUND TABLE and the
+   NAME hard-wired to LEAGUE.cup, which in soccer is the FA Cup. A Carabao round index then read the FA Cup's
+   table, whose first two entries are qualifying rounds, so winning the Carabao FIRST round announced the fourth
+   qualifying round (measured: CUP_ROUNDS[1].name is "fourth qualifying round" where LCUP_ROUNDS[0].name is
+   "first round"), and winning the thing would have said "FA Cup winners". Same shape as tagFor, same fallback. */
+function cupRoundsFor(g){ const C=LEAGUE&&LEAGUE.cup;
+  return (C&&C.roundsFor&&C.roundsFor(g))||(C&&C.rounds)||[] }
+function cupNameFor(g){ const C=LEAGUE&&LEAGUE.cup;
+  return (C&&C.nameFor&&C.nameFor(g))||(C&&C.name)||"Cup" }
 function cupRuleFor(g){ const C=LEAGUE&&LEAGUE.cup;
   const r=(C&&C.ruleFor&&C.ruleFor(g)); return (r!=null?r:((C&&C.rule)||"")) }
 function gamePageGame(){ if(!gameSel||!SEA)return null;
@@ -16632,7 +17404,12 @@ function gamePageView(){ const G=gamePageGame(); if(!G)return `<button class="sk
   let box=""; try{ box=boxHTML(g,true,G.w).replace('<details class="boxscore" open><summary>Box score</summary>','<div class="boxscore gpbox">').replace(/<\/details>$/,"</div>") }catch(e){}
   const canWatch=!!(g0.drives||(SEA._rp&&SEA._rp.has([G.w,g0.home,g0.away,g0.cup?1:0].join("|"))));
   return `<div class="gpage"><button class="skip small" data-gameback>&larr; Back</button>
-    <div class="gphead"><div class="gpteam"><span>${TL(g0.away)}</span><b>${g0.ap}</b></div><div class="gpmeta">FINAL${esc(tail)}<br><span>${esc(when)}${g0.title?" &middot; "+esc(g0.title):""}</span></div><div class="gpteam"><b>${g0.hp}</b><span>${TL(g0.home)}</span></div></div>   <!-- round 137 (Ian: "from the Game page to the team"): both sides open their club page, in its own ink -->
+    <div class="gphead"><div class="gpteam"><span>${TL(g0.away)}</span><b>${g0.ap}</b></div><div class="gpmeta">FINAL${esc(tail)}<br><span>${esc(when)}${(()=>{ /* round 153: the conditions the match was played in. Same pure
+          call as the forecast, so the game page and the card before kick-off always agree. */
+          if(typeof wxFor!=="function")return "";
+          const at=(g0.neutral&&g0.site)?g0.site:g0.home;
+          const w=wxFor(at,g0.away,SEA.year,G.w);
+          return w?" &middot; "+esc(wxWords(w)):"" })()}${g0.title?" &middot; "+esc(g0.title):""}</span></div><div class="gpteam"><b>${g0.hp}</b><span>${TL(g0.home)}</span></div></div>   <!-- round 137 (Ian: "from the Game page to the team"): both sides open their club page, in its own ink -->
     ${gpLineScore(g)}${gpRecap(g,G.w)}${gpWinChart(g,G.w)}
     ${canWatch?`<button class="rewatch" data-gpwatch="1">Watch game highlights</button>`:""}
     ${box||`<p class="fnote">No box score was kept for this game.</p>`}</div>` }
@@ -16834,10 +17611,10 @@ function heroResult(){
     else if(won&&SEA.champion===my)move=`<div class="hmove up">Champions</div>` }
   const cupRes=LEAGUE.cup&&LEAGUE.cup.result?LEAGUE.cup.result(Object.assign({week:flash&&flash.step},g),my):null;   // a league's own line (the NBA Cup's group games, league games too)
   if(cupRes)move=g.cup?cupRes:(move||"")+cupRes;
-  else if(g.cup&&LEAGUE.cup){ const nx=LEAGUE.cup.rounds[g.round+1];
+  else if(g.cup&&LEAGUE.cup){ const _RS=cupRoundsFor(g), _CN=cupNameFor(g), nx=_RS[g.round+1];
     // a level tie says how it was settled: a 0-0 "into the second round" read as a mystery (Ian)
     const how=g.pens?(won?"Won on penalties: ":"Lost on penalties: "):g.ot?(won?"Won in extra time: ":"Lost in extra time: "):"";
-    move=`<div class="hmove ${won?'up':'dn'}">${how}${won?(nx?(how?"into the ":"Into the ")+esc(nx.name):(how?LEAGUE.cup.name+" winners":LEAGUE.cup.name.toUpperCase()+" WINNERS")):(how?"out of the "+LEAGUE.cup.name:"Out of the "+LEAGUE.cup.name)}</div><button class="rewatch seedraw" data-cupview="${cupViewTab(g)}">${esc(cupViewLabel(g))}</button>` }
+    move=`<div class="hmove ${won?'up':'dn'}">${how}${won?(nx?(how?"into the ":"Into the ")+esc(nx.name):(how?_CN+" winners":_CN.toUpperCase()+" WINNERS")):(how?"out of the "+LEAGUE.cup.name:"Out of the "+LEAGUE.cup.name)}</div><button class="rewatch seedraw" data-cupview="${cupViewTab(g)}">${esc(cupViewLabel(g))}</button>` }
   if(half)return `<div class="hero half">
     <div class="hlabel"><span class="live"></span>HALFTIME${label?" &middot; "+esc(label):""}</div>
     <div class="hscore">${ms}<span>&ndash;</span>${os}</div>
@@ -16964,7 +17741,12 @@ function readsHTML(step){
   const full=closeLines+lines.map(x=>`<div class="read ${cls(x)}">${mk(x)}<div>${x.lb.length?`<b class="readlab">${esc(x.lb.join(" and "))}:</b> `:""}${esc(x.t)}</div></div>`).join("")+anyway+auLine;
   // round 136 (Ian): no right/wrong rows after a game, only the dropdown; the season's reading is on the Dynasty page (tallyHTML)
   return SHORT_READS?`<div class="reads">${short}${full?`<details class="readmore"><summary>Why</summary>${full}</details>`:""}${Y&&Y.n>=3?`<div class="readtally">${typeof TALLY_LABEL!=="undefined"?TALLY_LABEL:"Reading the game this season"}: ${tallyWords(Y)}</div>`:""}</div>`
-    :full?`<div class="reads"><details class="readmore"><summary>Your calls this game</summary>${full}</details></div>`:"";
+    /* Round 154 (Instinct, 14 December: "put the graded calls where they are seen: soccer and basketball hide
+       the verdicts behind a collapsed panel"). It is all seven, not two: SHORT_READS is false everywhere. NOTE
+       FOR IAN, because this reverses his own round 136 call ("no right/wrong rows after a game, only the
+       dropdown"): the dropdown is still the only surface and is still collapsible, it simply arrives open, so
+       the verdicts are seen without a tap. If he wants it shut again, it is the one word "open" below. */
+    :full?`<div class="reads"><details class="readmore" open><summary>Your calls this game</summary>${full}</details></div>`:"";
 }
 /* a cup tie in the same week as the headline game: one line under it */
 function cupLineHTML(g,my){
@@ -17267,10 +18049,14 @@ function rosterOf(t){
     /* round 151: a sport may put a man in its eleven who is not on the roster grid (football's tight end and
        centre, as the kicker and punter are). He carries `spec` instead of a slot, and no rating, so his row
        says what he is and nothing it cannot know. */
-    const specRow=m=>{ const x=m.spec||{};
+    /* round 156 (Muse: "an age-1 placeholder centre"). The row showed classTag(x.c), and x.c is the man's
+       GENERATION index 0..3, not his age. College is right by accident, because there that index IS a class year
+       (Fr/So/Jr/Sr); pro football's classTag is c=>"Age "+c, so a 29-year-old centre read "Age 2". Where a league
+       keeps ages rather than class years (its `classes` list is empty), show his age. */
+    const specRow=m=>{ const x=m.spec||{}; const _sv=(((LEAGUE&&LEAGUE.classes)||[]).length?x.c:x.age);
       return `<div class="prow2"><span class="ppos">${esc(m.lab||x.p||"")}</span>`
         +`<div class="pmain"><div class="pname">${esc(x.n||"")}</div>`
-        +`<div class="psub">${x.c!=null&&typeof classTag==="function"?classTag(x.c):""} &middot; not rated</div></div></div>` };
+        +`<div class="psub">${_sv!=null&&typeof classTag==="function"?classTag(_sv):""} &middot; not rated</div></div></div>` };
     const sr=XI.men.map(m=>m.j==null?specRow(m):row(R[m.j],m.j)).join("");
     const sa=(()=>{ let v=0,c=0; on.forEach(j=>{ const p=R[j]; if(p&&p.r){ v+=p.r; c++ } }); return c?Math.round(v/c):0 })();   /* the average is of the men who carry a rating, which is what it always was */
     const rest=R.map((p,i)=>onSet[i]?"":row(p,i)).join("");
@@ -17837,7 +18623,13 @@ function nextUpHTML(my,rk){
           : esc(ser.streak.team)+" has won "+ser.streak.n+" straight"}`:""}
         ${ser.games[0]?` &middot; last year ${ser.games[0].w===my?"you won":esc(ser.games[0].w)+" won"} ${ser.games[0].s}`:""}
       </div>`:(H=>H?`<div class="series"><b>${H.w}-${LEAGUE.draws?H.d+"-":""}${H.l}${!LEAGUE.draws&&H.d?"-"+H.d:""}</b> against them in your games${H.s?` &middot; last time ${H.won===1?"you won":H.won===0?"they won":"a draw"}, ${H.s}${H.y!==SEA.year?" ("+H.y+")":""}`:""}</div>`:"")(h2hWith(opp))}${typeof nemLine==="function"?nemLine(opp):""}${typeof rivalLine==="function"?rivalLine(opp):""}${typeof filmLine==="function"?filmLine(opp):""}
-      ${oddsHTML(my,opp,ng.home===my,ng.neutral,wp)}
+      ${(()=>{ /* round 153: the forecast. wxFor is pure, so the sky shown here is the sky the match is played in.
+            A neutral tie is keyed on its site where there is one, and an unlisted ground reads as mild rather
+            than borrowing the home club's climate, which would be a quiet lie. */
+          if(typeof wxFor!=="function")return "";
+          const at=(ng.neutral&&ng.site)?ng.site:ng.home;
+          const w=wxFor(at,ng.away,SEA.year,ngStep);
+          return w?`<div class="wxline">${esc(wxWords(w))}</div>`:"" })()}${oddsHTML(my,opp,ng.home===my,ng.neutral,wp)}
       ${typeof peopleNextLine==="function"?peopleNextLine(opp):""}
       ${typeof sportNextExtra==="function"?sportNextExtra(ng,my,ngStep):""}
       ${cupNight?`<div class="stake"><span class="stag">${esc(cupTagFor(ng))}</span><span class="sline">${LEAGUE.cup.stake(my,opp,ng)} ${esc(cupRuleFor(ng))}</span></div>
@@ -19294,6 +20086,11 @@ function render0(){
     try{
     el("app").innerHTML=live.ask?liveCallView().replace('<div class="callbox">',(typeof liveWPHTML==="function"?liveWPHTML(true):"")+guideForCall(live.ask.dp)+(typeof filmMemoryHTML==="function"?filmMemoryHTML(live.ask.dp):"")+'<div class="callbox">'):autoNoteIn(liveView()).replace('<div class="actionbar">',livePlanBarHTML()+'<div class="actionbar">');
       el("app").innerHTML+=liveStatsHTML();
+        /* round 153: the conditions, put in just above the score. One site in core covers football, baseball and
+           soccer; the indoor games get nothing because wxFor returns null for them. The bindings below run after
+           this, so rewriting innerHTML here is safe, which is also why round 152's append above is safe. */
+        if(typeof wxLiveHTML==="function"){ const wb=wxLiveHTML();
+          if(wb)el("app").innerHTML=el("app").innerHTML.replace('<div class="wscore">',wb+'<div class="wscore">') }
       /* round 152 (Ian, Tier 1 item 3): "These are also natural points to change team and tactics so it should be
          easy to access that page or leave the game and come back." Two things were wrong, both measured. The
          Team and tactics button asked for `sportTacticsView` AND `live.eng.XI`, which is SOCCER and nothing else,

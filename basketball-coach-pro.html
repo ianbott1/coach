@@ -1142,7 +1142,32 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .setbtn .pface{vertical-align:middle}
 </style></head>
 <body><div id="app"></div>
-<script>const BUILD_ID="d142605";
+<style>
+/* round 153: the weather line. CSS is invisible to the screens hash, so this costs no re-record. */
+.wxline{font:12px/1.5 'Barlow',system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ash,#9aa);text-align:center;padding:2px 0}
+.wxlive{padding-bottom:6px}
+.nextcard .wxline{text-align:left;padding-top:4px}
+
+/* Round 154: weather on the playing surface. CSS only, so the screens hash does not move for these rules; the
+   markup that carries them does move it, and that re-record is budgeted. Each surface sets --wxh to its own height
+   in user units, so one loop is exactly one field and the particles never jump. Honour reduced motion: the tint and
+   the particles stay, the falling stops, because a still blizzard still reads as a blizzard. */
+.wxfx{pointer-events:none}
+.wxfx .wxp{will-change:transform}
+.wxrain{stroke:#CFE6FF;stroke-width:0.9;stroke-linecap:round;opacity:0.55;animation:wxfall 0.62s linear infinite}
+.wxsnow{fill:#FFFFFF;opacity:0.80;animation:wxdrift 3.4s linear infinite}
+.wxhaze{fill:#FFD9A0;opacity:0.16;animation:wxshimmer 2.6s ease-in-out infinite alternate}
+.wxgust{stroke:#FFFFFF;stroke-width:0.7;stroke-linecap:round;opacity:0.22;animation:wxblow 1.5s linear infinite}
+@keyframes wxfall{from{transform:translateY(calc(var(--wxh) * -1))}to{transform:translateY(var(--wxh))}}
+@keyframes wxdrift{from{transform:translateY(calc(var(--wxh) * -1)) translateX(-2px)}
+  50%{transform:translateY(0) translateX(2px)}
+  to{transform:translateY(var(--wxh)) translateX(-2px)}}
+@keyframes wxshimmer{from{transform:translateY(-1px) scaleY(1)}to{transform:translateY(1px) scaleY(1.25)}}
+@keyframes wxblow{from{transform:translateX(calc(var(--wxh) * -1.4));opacity:0}
+  25%{opacity:0.22} 75%{opacity:0.22} to{transform:translateX(calc(var(--wxh) * 1.4));opacity:0}}
+@media (prefers-reduced-motion:reduce){ .wxfx .wxp{animation:none} }
+</style>
+<script>const BUILD_ID="40c2e04";
 /* ============ league: pro basketball ============ */
 /* Thirty franchises, named by city, in six divisions of five. Players are
    fictional. The structure is the real league's: an 82-game schedule,
@@ -2134,8 +2159,260 @@ function lzwUnpack(s){
   }
   return decodeURIComponent(escape(out.join("")));
 }
+/* Weather, engine 53. Ian, Tier 1 item 5: "Is weather built into the games? It should be if not. I haven't seen it."
+   Measured before this was written: there was no weather anywhere in the source.
+
+   THE CONTRACT THIS HAS TO KEEP, and the reason it draws no random number.
+   A computer game is replayed from a stored copy of its options (core 80_season.js:271 keeps
+   {ra,rs,eh,ea,go,ph,pa} in `_rp`, and core 96_moments.js:311 plays it again from `go`). That copy is NOT saved: a
+   load replays the season and keeps it again. So anything in `go` must be a pure function of things that survive a
+   reload, or the weather would change under a replay and the replay would no longer match the game it is replaying.
+   Hence: no `this.rng`, no Math.random, no Date. The only inputs are the clubs, the year, the step and the career's
+   own seed, hashed. The same call for the same fixture always gives the same sky, which is also what lets a
+   forecast be shown before the match is played.
+
+   Indoor sports get nothing at all: basketball and hockey are played inside, and they are the control group that
+   proves this build did not disturb a sport it never touched. */
+
+const WX_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+/* A city's climate is one letter, set per league in src/leagues/<lg>/05_league.js. Unknown cities read as "M",
+   which is the mild default, so a league with no table still works and simply has unremarkable weather.
+      N cold north      M mild            S warm south      D desert
+      W wet maritime    C dry continental */
+const WX_ZONE={
+  /* [ coldest month mean F, warmest month mean F, wet 0-3, windy 0-3 ] */
+  N:[22,71,2,2], M:[34,78,2,1], S:[54,88,2,1], D:[48,100,0,1], W:[40,66,3,2], C:[20,76,1,3] };
+
+function wxEngine(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=53 }
+
+/* The month a step is played in. LEAGUE.dates is "Sep 10" style and covers the regular season only, so a
+   postseason step reads as the month after the last listed date rather than falling off the end. */
+function wxMonth(step){
+  const D=(typeof LEAGUE!=="undefined"&&LEAGUE.dates)||[];
+  const d=String(D[step]||"");
+  let m=WX_MON.indexOf(d.split(" ")[0]);
+  if(m>=0)return m;
+  const last=String(D[D.length-1]||"");
+  const lm=WX_MON.indexOf(last.split(" ")[0]);
+  if(lm<0)return 6;
+  const over=Math.max(0,step-(D.length-1));
+  return (lm+Math.min(3,over))%12 }
+
+/* Pure. Returns null where there is no weather to have: an indoor sport, or an engine below 53. */
+function wxFor(home,away,year,step){
+  if(!wxEngine())return null;
+  if(typeof LEAGUE==="undefined"||!LEAGUE.outdoor)return null;
+  const dome=(LEAGUE.domes||[]).indexOf(home)>=0;
+  const mon=wxMonth(step);
+  const seed=(typeof S!=="undefined"&&S&&S.seed)||0;
+  const h=strHash(home+"|"+away+"|"+year+"|"+step+"|"+seed+"|wx");
+  const pick=(k,n)=>Math.floor(((h>>>(k*5))%1024)/1024*n);       /* separate bits per question, so one roll does not drag the rest */
+  if(dome)return {kind:"dome",sev:0,temp:70,wind:0,mon:mon,dome:true};
+
+  const z=(LEAGUE.climate&&LEAGUE.climate[home])||LEAGUE.climateDefault||"M";
+  const Z=WX_ZONE[z]||WX_ZONE.M;
+  /* temperature: a cosine over the year between the zone's coldest and warmest means, then a few degrees of day
+     to day variation. July is the peak, January the trough. */
+  const mid=(Z[0]+Z[1])/2, amp=(Z[1]-Z[0])/2;
+  const season=-Math.cos((mon-0)/12*2*Math.PI);                   /* -1 in January, +1 in July */
+  const temp=Math.round(mid+amp*season+(pick(0,15)-7));
+  const wind=Math.round(2+pick(1,9)+Z[3]*2);                      /* mph, a touch windier in windy zones */
+  const wet=pick(2,100)<12+Z[2]*9;                                /* does precipitation fall at all */
+
+  let kind="clear", sev=0;
+  if(wet){ kind=temp<=34?"snow":"rain"; sev=pick(3,100)<28?2:1 }
+  else if(temp>=93){ kind="heat"; sev=temp>=100?2:1 }
+  else if(temp<=20){ kind="cold"; sev=temp<=8?2:1 }
+  else if(wind>=20){ kind="wind"; sev=wind>=26?2:1 }
+  return {kind:kind,sev:sev,temp:temp,wind:wind,mon:mon,dome:false} }
+
+/* What the player is told. No numbers beyond the thermometer, and nothing about what it suits: CLAUDE.md says the
+   game never tells the player which plan is best. */
+function wxWords(w){
+  if(!w)return "";
+  if(w.dome)return "Indoors, under the roof";
+  const t=w.temp+"°F";
+  if(w.kind==="snow")return (w.sev>1?"Heavy snow":"Snow")+", "+t;
+  if(w.kind==="rain")return (w.sev>1?"Heavy rain":"Rain")+", "+t;
+  if(w.kind==="heat")return (w.sev>1?"Fierce heat":"Hot")+", "+t;
+  if(w.kind==="cold")return (w.sev>1?"Bitter cold":"Cold")+", "+t;
+  if(w.kind==="wind")return (w.sev>1?"A strong wind":"Windy")+", "+t;
+  return "Clear, "+t }
+
+/* The conditions as a line for the live screen. Drawn from core rather than from each sport's board, so one
+   insertion serves football, baseball and soccer and the three indoor games are untouched by construction. */
+function wxLiveHTML(){
+  /* round 154: the same resolver the field is painted from, so the words and the sky always agree */
+  const w=(typeof wxLiveNow==="function")?wxLiveNow():null;
+  return w?`<div class="wxline wxlive">${wxWords(w)}</div>`:"" }
+
+/* ---- Round 154: weather you can SEE ------------------------------------------------------------------------
+   Ian, 14 December: "do the fields look different now when it is raining, snowing etc?" They did not. Weather was
+   three lines of text and an effect on play, while the pitch, field and ballpark were drawn the same in a blizzard
+   as in clear sun. This is the shared skin all four outdoor games draw, so a snowy night looks like the same night
+   in every sport.
+
+   Determinism matters as much as the look. The match record (_rp) is NOT saved: a load replays the season, so
+   anything drawn from a match must be a pure function of what survives a reload. These particles are placed from
+   strHash over the same inputs the weather itself uses, never from Math.random, never from a clock. A replay of a
+   February match in Buffalo snows exactly as it snowed. */
+function wxV54(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=54 }
+
+/* The live match's weather, or null. Shared by the text line and the drawing so the two can never disagree. */
+function wxLiveNow(){
+  /* Round 154, and a fault the football session measured, not me: this read `live` alone, so a REWATCH or another
+     club's replay drew a clear field while the line of text above it still named snow. A contradiction on screen is
+     worse than drawing nothing, so the text line and the painters now resolve through this one function and cannot
+     disagree. A rewatch carries its own step (watch.step, set right after startWatch at every call site). The year
+     is the season in progress, which is right for a replay of this season's games, and replayGame only replays
+     those; a rewatch of an older season would name the wrong sky, and no path reaches one. */
+  const pick=(g,step)=>{ if(!g)return null;
+    const at=(g.neutral&&g.site)?g.site:g.home;
+    const year=(typeof SEA!=="undefined"&&SEA)?SEA.year:0;
+    return wxFor(at,g.away,year,step) };
+  if(typeof live!=="undefined"&&live&&live.g)
+    return pick(live.g,(live.w!=null)?live.w:((typeof SEA!=="undefined"&&SEA)?SEA.step:0));
+  if(typeof watch!=="undefined"&&watch&&watch.g&&watch.step!=null)return pick(watch.g,watch.step);
+  return null }
+
+/* How the sky sits on the ground. tint is laid over the playing surface at alpha a; fall is the particle kind.
+   Severity 2 is plainly heavier than severity 1 in every row, which is the thing a player actually notices. */
+const WX_SKIN={
+  clear:[{tint:"#FFF3C4",a:0.00,fall:null,n:0},{tint:"#FFF3C4",a:0.00,fall:null,n:0}],
+  dome: [{tint:"#FFFFFF",a:0.00,fall:null,n:0},{tint:"#FFFFFF",a:0.00,fall:null,n:0}],
+  rain: [{tint:"#1B3A52",a:0.22,fall:"rain",n:44},{tint:"#10273A",a:0.36,fall:"rain",n:96}],
+  snow: [{tint:"#E4EDF6",a:0.34,fall:"snow",n:90},{tint:"#F2F7FB",a:0.56,fall:"snow",n:190}],   /* round 154: looked at, not just counted. Snow SETTLES, so the ground goes white; at 0.26 and 0.42 the pitch still read as an ordinary green day with white dots on it. */
+  heat: [{tint:"#FFB24D",a:0.10,fall:"haze",n:7},{tint:"#FF8A2B",a:0.17,fall:"haze",n:11}],
+  cold: [{tint:"#9FC2E8",a:0.13,fall:null,n:0},{tint:"#7FAEE0",a:0.21,fall:null,n:0}],
+  wind: [{tint:"#CBD8C9",a:0.07,fall:"gust",n:5},{tint:"#BCCCBA",a:0.12,fall:"gust",n:9}] };
+
+function wxSkin(w){ if(!w||!wxV54())return null;
+  const row=WX_SKIN[w.kind]; if(!row)return null;
+  const s=row[Math.max(0,Math.min(1,(w.sev||1)-1))];
+  return (s&&s.a>0)||(s&&s.fall)?s:null }
+
+/* The layer itself, for an SVG of W by H user units. Call it LAST so it sits over the surface and under nothing.
+   `tag` separates one surface's particles from another's on the same screen, so a diamond and an inset do not get
+   identical snow. Wind leans the rain: a 30mph crosswind is visible in the streaks. */
+function wxLayerSVG(w,W,H,tag){
+  const s=wxSkin(w); if(!s)return "";
+  const key=(w.kind||"")+"|"+(w.sev||0)+"|"+(w.temp||0)+"|"+(w.wind||0)+"|"+(tag||"")+"|wxfx";
+  const h0=strHash(key), rnd=(i,k,n)=>{ const v=strHash(key+"|"+i+"|"+k); return (v>>>0)%n };
+  const lean=Math.max(-0.55,Math.min(0.55,((w.wind||0)-10)/40));
+  let out=`<g class="wxfx" aria-hidden="true" style="--wxh:${H}px">`;
+  if(s.a>0)out+=`<rect x="0" y="0" width="${W}" height="${H}" fill="${s.tint}" opacity="${s.a}"/>`;
+  for(let i=0;i<s.n;i++){
+    const x=rnd(i,"x",1000)/1000*W, y=rnd(i,"y",1000)/1000*H, d=(rnd(i,"d",900)/1000).toFixed(2);
+    if(s.fall==="rain"){ const len=(H*0.055)*(1+rnd(i,"l",60)/100);
+      out+=`<line class="wxp wxrain" x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x+len*lean).toFixed(1)}" y2="${(y+len).toFixed(1)}" style="animation-delay:-${d}s"/>` }
+    else if(s.fall==="snow"){ const r=(H*0.008)*(1+rnd(i,"r",120)/100);
+      out+=`<circle class="wxp wxsnow" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" style="animation-delay:-${d}s"/>` }
+    else if(s.fall==="haze"){ const ry=H*0.012;
+      out+=`<ellipse class="wxp wxhaze" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(W*0.09).toFixed(1)}" ry="${ry.toFixed(1)}" style="animation-delay:-${d}s"/>` }
+    else if(s.fall==="gust"){ const len=W*0.16;
+      out+=`<line class="wxp wxgust" x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x+len).toFixed(1)}" y2="${(y-len*0.08).toFixed(1)}" style="animation-delay:-${d}s"/>` } }
+  return out+"</g>" }
+
+/* WHERE THE WEATHER IS ACTUALLY DRAWN, and a correction to my own first cut.
+
+   I put the SVG layer above into fieldSVG in soccer and baseball, rebuilt, and measured: 26 live matches with
+   precipitation, 0 of them drawing it. The check was right and the code was in the wrong place. fieldSVG has NO
+   CALLERS in either sport, so I had skinned a screen nobody draws, and the live surface is a 2D CANVAS (HL.cv in
+   core/97_highlights.js, painted by HL_SPORT.pitch). The SVG helper is kept because it is correct and cheap and
+   the two fieldSVG call sites guard it with typeof, but the canvas is what a player sees.
+
+   Painting on the canvas has a real advantage: core/97_highlights.js:252 is the ONE place every sport's clip draws
+   its surface, so all four outdoor games are covered by a single call, and the indoor games are covered for free
+   because wxFor already returns null wherever LEAGUE.outdoor is false.
+
+   Particle positions are a pure function of (weather, index, t), so the same frame of the same match draws the same
+   sky twice. wxFallAt is separated from the painting so that determinism can be measured without reading pixels. */
+function wxFallAt(w,W,H,t){
+  const s=wxSkin(w); if(!s||!s.fall)return [];
+  const key=(w.kind||"")+"|"+(w.sev||0)+"|"+(w.temp||0)+"|"+(w.wind||0)+"|wxfx";
+  /* Round 154, found by LOOKING at it rather than counting pixels: strHash(key|i|"x") and strHash(key|i|"y") differ
+     by one character, so for sequential i the two came out correlated and the flakes fell on a visible diagonal
+     corridor across the pitch. One hash per particle, scrambled per field, decorrelates them. */
+  const mix=(v,k)=>{ let z=(v+Math.imul(0x9E3779B9,k+1))>>>0;
+    z=Math.imul(z^(z>>>16),0x21F0AAAD)>>>0; z=Math.imul(z^(z>>>15),0x735A2D97)>>>0; return (z^(z>>>15))>>>0 };
+  const H0=strHash(key+"|"+0)>>>0;
+  const rnd=(i,k,n)=>mix((H0+Math.imul(i,0x27D4EB2F))>>>0, k.charCodeAt(0))%n;
+  const lean=Math.max(-0.55,Math.min(0.55,((w.wind||0)-10)/40));
+  const T=(typeof t==="number"&&isFinite(t))?t:0, out=[];
+  for(let i=0;i<s.n;i++){
+    const x0=rnd(i,"x",1000)/1000, y0=rnd(i,"y",1000)/1000, sp=0.55+rnd(i,"s",80)/100;
+    let f=y0;
+    if(s.fall==="rain")f=(y0+T*2.1*sp)%1;
+    else if(s.fall==="snow")f=(y0+T*0.42*sp)%1;
+    /* round 154: the sway phase was Math.sin((T*1.3+i)*1.7), keyed to the INDEX, so neighbouring flakes moved
+       together and the snow banded into visible diagonal stripes. The phase is now the flake's own hash. */
+    const ph=rnd(i,"p",628)/100, sway=s.fall==="snow"?Math.sin(T*1.3+ph)*(W*0.012):0;
+    out.push({ x:x0*W+sway+(s.fall==="rain"?f*H*lean:0), y:f*H,
+               len:s.fall==="rain"?H*0.055*(1+rnd(i,"l",60)/100):0,
+               r:s.fall==="snow"?H*0.0035*(1+rnd(i,"r",170)/100):0,
+               /* depth: a flake near the camera is bigger and brighter, one far off is small and faint. Uniformly
+                  opaque circles of one size read as scattered dots rather than as falling snow. */
+               o:s.fall==="snow"?0.38+rnd(i,"o",55)/100:1, lean:lean, i:i }) }
+  return out }
+
+/* The tint, laid straight after the surface, so the players are drawn on top of the weather and not under it. */
+function wxPaintTint(x,W,H){
+  const w=(typeof wxLiveNow==="function")?wxLiveNow():null, s=wxSkin(w);
+  if(!s||!(s.a>0)||!x)return false;
+  try{ x.save(); x.globalAlpha=s.a; x.fillStyle=s.tint; x.fillRect(0,0,W,H); x.restore() }catch(e){ return false }
+  return true }
+
+/* Round 154: re-lay the sky on a piece of the surface that was drawn LATE. The tint goes down straight after the
+   pitch so the players are on top of the weather, but a sport that paints part of its own surface from frame(),
+   after the tint, paints the weather off it again. Football's end zones do exactly that: measured by the football
+   session, the field whitened 41 to 52% in heavy snow while the end zones whitened 1 to 14%, so the snow stopped
+   dead at the goal lines. Any surface piece drawn after the tint calls this on its own rect. */
+function wxPaintTintRect(x,X,Y,W,H){
+  const w=(typeof wxLiveNow==="function")?wxLiveNow():null, s=wxSkin(w);
+  if(!s||!(s.a>0)||!x)return false;
+  try{ x.save(); x.globalAlpha=s.a; x.fillStyle=s.tint; x.fillRect(X,Y,W,H); x.restore() }catch(e){ return false }
+  return true }
+
+/* The falling, laid over everything, because rain between the camera and the pitch is what reads as rain. */
+function wxPaintFall(x,W,H,t){
+  const w=(typeof wxLiveNow==="function")?wxLiveNow():null, s=wxSkin(w);
+  if(!s||!s.fall||!x)return 0;
+  const ps=wxFallAt(w,W,H,t); if(!ps.length)return 0;
+  try{ x.save();
+    if(s.fall==="rain"){ x.strokeStyle="rgba(207,230,255,0.55)"; x.lineWidth=Math.max(0.8,H*0.004); x.lineCap="round";
+      x.beginPath(); ps.forEach(p=>{ x.moveTo(p.x,p.y); x.lineTo(p.x+p.len*p.lean,p.y+p.len) }); x.stroke() }
+    else if(s.fall==="snow"){
+      ps.forEach(p=>{ x.globalAlpha=p.o; x.fillStyle="#FFFFFF"; x.beginPath(); x.arc(p.x,p.y,p.r,0,6.2832); x.fill() }); x.globalAlpha=1 }
+    else if(s.fall==="haze"){ x.fillStyle="rgba(255,217,160,0.13)";
+      ps.forEach(p=>{ x.beginPath(); x.ellipse(p.x,p.y,W*0.09,H*0.012,0,0,6.2832); x.fill() }) }
+    else if(s.fall==="gust"){ x.strokeStyle="rgba(255,255,255,0.22)"; x.lineWidth=Math.max(0.6,H*0.003); x.lineCap="round";
+      x.beginPath(); ps.forEach(p=>{ const L=W*0.16; x.moveTo(p.x,p.y); x.lineTo(p.x+L,p.y-L*0.08) }); x.stroke() }
+    x.restore() }catch(e){ return 0 }
+  return ps.length }
 /* ============ RNG ============ */
 /* a string to a 32-bit number (FNV-1a): names to stable seeds */
+/* Round 154 (Instinct, 14 December: "label scouting priors until real history exists: hockey, baseball and college
+   basketball all show a specific last 6 games split for opponents who are 0-0"). He is right and the report itself
+   is sound: scoutReport builds its six observations from the club's ROSTER, so it is a real read of how a lineup is
+   built. What was false was calling it their last six games when they had played none.
+
+   The count has to be the OPPONENT'S GAMES, not the season's step. Measured: hockey reaches step 25 after 11 games
+   and soccer step 9 after 10, so a day count says "their last six" while a club has played three. And it cannot be
+   the record either: soccer's rec holds league games only, so at 10 played it sums to 4. The club's own games in
+   SEA.weeks agree with the truth in all five leagues measured, so that is what gameCtx hands the call. */
+function gamesPlayedBy(sea,t){
+  const W=(sea&&sea.weeks)||[]; let n=0;
+  for(let i=0;i<W.length;i++){ const gs=(W[i]&&W[i].games)||[];
+    for(let j=0;j<gs.length;j++){ const g=gs[j]; if(g&&(g.home===t||g.away===t))n++ } }
+  return n }
+
+function scoutPrior(n){
+  if(n==null)n=6;              /* no count supplied: say nothing new, which is the old wording */
+  if(n<=0)return {none:true, lead:"No games on them yet, so this is your scouts' read of how the side is built"};
+  if(n<6)return {few:n, lead:`Only ${n} game${n>1?"s":""} on them so far, so this leans on how the side is built`};
+  return {full:true, lead:null} }
+
 function strHash(x){ let h=2166136261; x=String(x); for(let i=0;i<x.length;i++)h=Math.imul(h^x.charCodeAt(i),16777619)>>>0; return h }
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
   t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -2151,7 +2428,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||52);   // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||55);   // 54 (round 154): the match record carries WHO PLAYED by stable id, so a transfer cannot rewrite a past box. 53 (round 153): weather in the four outdoor games, generated purely so a replay and a reload get the same sky (core 16_weather.js). // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -4579,9 +4856,9 @@ function restCall(lead){
     b:"Rest your starters? The bench finishes it: a lead this size usually holds, though not always, and nobody gets hurt sitting down. Keep them in and they close it out, at the usual risk.",
     opts:[["rest","Rest the starters"],["keep","Keep them in until it's safe"],["normal","Leave it to your assistant"]]};
 }
-function closeCall(lead,rep,n,cur){
+function closeCall(lead,rep,n,cur,gp){
   const top=STYLE_KEYS.reduce((a,k)=>rep[k]>rep[a]?k:a,STYLE_KEYS[0]);
-  return {k:"close",h:`${lead>0?"Up "+lead:lead<0?"Down "+(-lead):"Tied"}, ${BB.lateLeft||"five"} minutes left`,
+  return {k:"close",gp:gp,h:`${lead>0?"Up "+lead:lead<0?"Down "+(-lead):"Tied"}, ${BB.lateLeft||"five"} minutes left`,
     b:"Timeout. They'll go to their closing play, or stay with what's worked tonight. What do you take away?",
     opts:(cur&&DEFENSES[cur]?[["keep","Keep your setup: "+DEFENSES[cur].l]]:[]).concat(Object.keys(DEFENSES).filter(d=>d!==cur).map(d=>[d,DEFENSES[d].l])).concat([ASSIST]),
     report:Object.assign({},rep), n:n, pearl:top};
@@ -4627,9 +4904,9 @@ function scoutReport(fav,seed){
   for(let g=0;g<BB.scouted;g++){ let x=r.r()*tot, i=0; while(x>w[i]){x-=w[i];i++} n[STYLE_KEYS[i]]++ }
   return n;
 }
-function prepCall(rep){
+function prepCall(rep,gp){
   const top=STYLE_KEYS.reduce((a,k)=>rep[k]>rep[a]?k:a,STYLE_KEYS[0]);
-  return {k:"prep",h:"Before tip-off: the scouting report",b:"Game-plan for how they usually score, or wait and see?",
+  return {k:"prep",gp:gp,h:"Before tip-off: the scouting report",b:"Game-plan for how they usually score, or wait and see?",
     opts:Object.keys(DEFENSES).map(d=>[d,DEFENSES[d].l]).concat([["normal","Wait and see: leave it to your assistant"]]),
     report:Object.assign({},rep), n:BB.scouted, pearl:top};
 }
@@ -4693,7 +4970,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       else if(when==="late"&&L<0&&L>=-CLOSE_FLOOR){ const o=other(side), O=st.S[o];
         if(!humans[o]){ const cp=(ctx.close&&ctx.close[o])||fav[o]||O.off;
           O.closeTo=rng.r()<(BB.closePref||0.6)?cp:O.off;
-          dp=closeCall(L,scoutReport(cp,(ctx.seed||0)+(o==="home"?11:12)),BB.scouted,st.S[side].def) } }
+          dp=closeCall(L,scoutReport(cp,(ctx.seed||0)+(o==="home"?11:12)),BB.scouted,st.S[side].def,ctx&&ctx.gp?ctx.gp[o]:null) } }
       else if(when==="late"&&L<0&&L>=-9)dp=lateCall(L);
       else if(when==="late"&&L>=10&&L<BB.garbage)dp=restCall(L);
       else if(when==="late"&&L>=0&&L<=9){
@@ -4701,7 +4978,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
         const o=other(side), O=st.S[o];
         if(!humans[o]){ const cp=(ctx.close&&ctx.close[o])||fav[o]||O.off;
           O.closeTo=rng.r()<(BB.closePref||0.6)?cp:O.off;
-          dp=closeCall(L,scoutReport(cp,(ctx.seed||0)+(o==="home"?11:12)),BB.scouted,st.S[side].def) } }
+          dp=closeCall(L,scoutReport(cp,(ctx.seed||0)+(o==="home"?11:12)),BB.scouted,st.S[side].def,ctx&&ctx.gp?ctx.gp[o]:null) } }
       else if(when==="last"&&L===-2)dp=lastCall(GD?st.TO[side]:undefined);
       if(dp)queueCall(side,dp);
     });
@@ -4944,7 +5221,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(st.lpFinish){ const f=st.lpFinish; st.lpFinish=null; st.lpD=null; const d=f(); st.seg++; return {drive:d,h:st.h,a:st.a} }
     const s=st.seg;
     if(s===0&&!st.p0){st.p0=true; ["home","away"].forEach(sd=>{ const o=other(sd);
-      if(humans[sd]&&!humans[o]&&fav[o])queueCall(sd,prepCall(scoutReport(fav[o],(ctx.seed||0)+(o==="home"?1:2)))) });
+      if(humans[sd]&&!humans[o]&&fav[o])queueCall(sd,prepCall(scoutReport(fav[o],(ctx.seed||0)+(o==="home"?1:2)),ctx&&ctx.gp?ctx.gp[o]:null)) });
       if(st.queue.length)return st.next()}
     // round 111 (engine 25): a run against a side. A period's end stops it by itself (the half; the pros' quarters);
     // otherwise the computer, and your assistant, call a timeout while they have one; a person is asked (not when
@@ -5016,8 +5293,9 @@ function clubClose(t,year){ return STYLE_KEYS[strHash(t+"|close|"+year)%STYLE_KE
 // engine 43: the men each side can name (bbNameMen), made with the context but kept off its text (a computer game's
 // context is kept as text for its replay: 30 men's objects a game); a replay makes them again from the two clubs
 function bbNm43(h,a,year,step,sea){ const sd=strHash(h+"|"+a+"|"+year+"|"+step); return {home:bbNameMen(h,sea,strHash(sd+"|h")),away:bbNameMen(a,sea,strHash(sd+"|a"))} }
-function gameCtx(h,a,year,step,sea){ sea=sea||(typeof SEA!=="undefined"?SEA:null);
-  const on43=typeof bbV43==="function"&&bbV43()&&sea&&sea.roster, C=gameCtx0(h,a,year,step); if(on43){ C.tm=[h,a,year,step]; Object.defineProperty(C,"nm43",{value:bbNm43(h,a,year,step,sea),enumerable:false}) } return C }
+function gameCtx(h,a,year,step,sea){ const _S=(typeof sea!=="undefined"&&sea)||(typeof SEA!=="undefined"?SEA:null), _gp={home:gamesPlayedBy(_S,h),away:gamesPlayedBy(_S,a)};  /* round 154: the opponent's real games, for the scouting prior */
+   sea=sea||(typeof SEA!=="undefined"?SEA:null);
+  const on43=typeof bbV43==="function"&&bbV43()&&sea&&sea.roster, C=gameCtx0(h,a,year,step); C.gp=_gp; if(on43){ C.tm=[h,a,year,step]; Object.defineProperty(C,"nm43",{value:bbNm43(h,a,year,step,sea),enumerable:false}) } return C }
 function gameCtx0(h,a,year,step){
   return {fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, close:{home:clubClose(h,year),away:clubClose(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
   sh:bbV11()?{home:bbShapeT(h),away:bbShapeT(a)}:undefined, rot:bbGdV()?{home:bbRotT(h),away:bbRotT(a)}:undefined} }
@@ -5261,7 +5539,7 @@ function staffTake(dp, ctx){
   if(dp.k==="prep"){
     const top=dp.pearl;
     R.push({who:"bears", pick:"trap", line:bearYell("read",seed)});
-    R.push({who:"pearl", pick:STYLE[top]?STYLE[top].answer:"normal", line:pearlSay(`They were ${STYLE[top].l} in ${dp.report[top]} of their last ${dp.n}! Let's practise for that!`,seed)});
+    R.push({who:"pearl", pick:STYLE[top]?STYLE[top].answer:"normal", line:pearlSay(`${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}; return P.full?"They were "+STYLE[top].l+" in "+dp.report[top]+" of their last "+dp.n+"!" : P.none?"They have not played yet, but this squad is built to be "+STYLE[top].l+"!" : "Only "+P.few+" game"+(P.few>1?"s":"")+" on them, but this squad is built to be "+STYLE[top].l+"!"; })()} Let's practise for that!`,seed)});
     R.push({who:"capy", pick:"normal", line:"I would want to see "+(BB.quarters?"a quarter":"ten minutes")+" first, myself. Teams are not always who the tape says they are."});
   }
   else if(dp.k==="read"){
@@ -5321,7 +5599,7 @@ function staffTake(dp, ctx){
   else if(dp.k==="close"){
     const top=dp.pearl, ans=STYLE[top]?STYLE[top].answer:"normal";
     R.push({who:"bears", pick:"trap", line:bearYell("read",seed)});
-    R.push({who:"pearl", pick:ans, line:pearlSay(`In their last ${dp.n} close finishes they went ${STYLE[top].l} ${dp.report[top]} times! Take that away!`,seed)});
+    R.push({who:"pearl", pick:ans, line:pearlSay(`${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}, L=STYLE[top].l; return P.full?"In their last "+dp.n+" close finishes they went "+L+" "+dp.report[top]+" times!" : P.none?"They have not played yet, but this side is built to go "+L+" when it is tight!" : "Only "+P.few+" game"+(P.few>1?"s":"")+" on them, but this side is built to go "+L+" when it is tight!"; })()} Take that away!`,seed)});
     R.push({who:"capy", pick:dp.opts[0]&&dp.opts[0][0]==="keep"?"keep":"normal", line:`Whatever got us here seems to me worth keeping. Though I couldn't tell you what they do late; I haven't watched them close.`});
   }
   // round 111: a run against you. The capybara has read that runs mostly end by themselves (they do)
@@ -6059,7 +6337,7 @@ function liveScoreboard(){
 /* ---- the evidence ---- */
 function evidenceHTML(g,my,d,dp){
   if(dp.k==="prep"){ const opp=g.home===my?"away":"home", R=dp.report, n=dp.n||6;
-    return `<div class="evid"><div class="evh">${esc(g[opp])}: their last ${n} games</div>${styleRosterLine(g[opp])}
+    return `<div class="evid"><div class="evh">${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}; return P.full?esc(g[opp])+": their last "+n+" games" : P.none?esc(g[opp])+": how this side is built" : esc(g[opp])+": how this side is built, with only "+P.few+" game"+(P.few>1?"s":"")+" on them"; })()}</div>${styleRosterLine(g[opp])}
       ${STYLE_KEYS.map(k=>`<div class="evr"><span class="evk">${esc(STYLE[k].l)}</span><span class="evv">${R[k]} of ${n}</span></div>`).join("")}
       <div class="evn">Most teams have a way they like to score, but not every night. Get it right and the work you did in practice shows; get it wrong and you're out of position until you change it.</div>${splitNote(R)}${prepExtraHTML()}</div>`; }
   // crunch time: their close finishes beside what they've run tonight
@@ -6299,7 +6577,7 @@ class Season{
       this.sched=JSON.parse(JSON.stringify(u.schedLock.sched)); this.rng.a=u.schedLock.a; this.rng.sp=u.schedLock.sp;
     }else if(SCHED_V<2)this._lock={year:u.year,sched:JSON.parse(JSON.stringify(this.sched)),a:this.rng.a,sp:this.rng.sp};
     this.rec={};this.confrec={};
-    NAMES.forEach(t=>{this.rec[t]=[0,0];this.confrec[t]=[0,0]});
+    NAMES.forEach(t=>{this.rec[t]=[0,0];this.confrec[t]=[0,0,0]});   /* round 154: a third slot for ties in the conference record. It stays 0 in every league that cannot tie, and a career saved before tonight carries two slots, which the reads below guard. */
     this.step=0; this.weeks=[]; this.champion=null;
     LEAGUE.post.init(this);                // the league's postseason state
     this.userTeam=null; this.featured=null;
@@ -6494,12 +6772,16 @@ class Season{
       return this._noted(Object.assign({home:a,away:b,hp:fh,ap:fa,hh:hf(fh,fa),ah:hf(fa,fh),
         neutral:neutral,winner:win,loser:lose,margin:Math.abs(fm),
         shift:Math.round(fsh),drives:F.drives},LEAGUE.tracksOT?{ot:F.ot||0,so:!!F.so}:{},
-        LEAGUE.draws?{draw:fdraw,pens:fpens}:{},extra||{}));
+        (LEAGUE.draws||LEAGUE.ties)?{draw:fdraw,pens:fpens}:{},extra||{}));   /* round 154: the record must carry draw wherever a level score can STAND, not only where LEAGUE.draws is set, or a tie yields a record with no draw field and confrec is indexed by a null winner */
     }
     let gopts=isUser&&this.decideHook?{decide:this.decideHook,userIsHome:this.userTeam===a}:null;
     if(LEAGUE.tracksOT||LEAGUE.draws||LEAGUE.postFull)gopts=Object.assign({},gopts||{},{playoff:this.phase!=="week"||cup});   // hockey: sudden death; soccer: extra time and penalties
     // what the sport knows about the two sides before kick-off (soccer: each club's usual approach)
     if(typeof gameCtx==="function")gopts=Object.assign({},gopts||{},{ctx:gameCtx(a,b,this.year,this.step,this)});
+    /* round 153: the weather, for the outdoor games only. It goes in HERE, beside ctx, so one site serves all seven
+       and so it rides into the replay copy below without a second thought. wxFor draws no random number (core
+       16_weather.js explains why it must not), so the same fixture always gets the same sky. */
+    if(typeof wxFor==="function"){ const wx=wxFor(a,b,this.year,this.step); if(wx)gopts=Object.assign({},gopts||{},{wx:wx}) }
     /* round 81: any game in the league can be watched (Ian: "Football Manager ... you can watch the full game"). Before a
        computer game is played, where the dice stood and what it was played with are kept (the season's own copy, not
        saved: a load replays the season and keeps them again), so it can be played again from the same dice on a tap
@@ -6510,8 +6792,16 @@ class Season{
     let hp=gs.h, ap=gs.a, m=hp-ap;
     // a level score: a draw (soccer), a shoot-out's winner, or (other sports) never
     const pens=LEAGUE.draws&&gs.pens?gs.pens:null;
-    if(m===0&&!(LEAGUE.draws&&(gs.draw||pens))){ if(this.rng.r()<0.5)hp+=3; else ap+=3; m=hp-ap; }   // safety net only
-    const draw=LEAGUE.draws&&m===0&&!pens;
+    /* Round 154: a level final score is allowed by TWO different things. LEAGUE.draws is soccer's whole
+       settlement (a point for a draw, three for a win) and it also switches the books to pounds and calls free
+       agency the transfer window, so pro football cannot use it to play a ten-minute regular-season tie.
+       LEAGUE.ties says only this: a level score stands. No league sets it yet, so with it unset the expression
+       below is exactly LEAGUE.draws and nothing moves, which the hockey fast golden at engine 53 proves either
+       side of this commit. A league that opts in also needs its record to carry a third column (LEAGUE.recText)
+       and its tiebreakers to count a tie as half a win, which is that league's own work and not core's. */
+    const level=LEAGUE.draws||LEAGUE.ties;
+    if(m===0&&!(level&&(gs.draw||pens))){ if(this.rng.r()<0.5)hp+=3; else ap+=3; m=hp-ap; }   // safety net only
+    const draw=level&&m===0&&!pens;
     this.lastDrives=gs.drives;
     if(isUser)this._userDrives=gs.drives;
     const win=draw?null:pens?(pens==="home"?a:b):(m>0?a:b), lose=draw?null:(win===a?b:a);
@@ -6553,7 +6843,7 @@ class Season{
     return this._noted(Object.assign({home:a,away:b,hp:hp,ap:ap,
       hh:hf(hp,ap),ah:hf(ap,hp),neutral:neutral,
       winner:win,loser:lose,margin:Math.abs(m),shift:Math.round(sh)},LEAGUE.tracksOT?{ot:gs.ot||0,so:!!gs.so}:{},
-      LEAGUE.draws?{draw:draw,pens:pens}:{},extra||{}));
+      (LEAGUE.draws||LEAGUE.ties)?{draw:draw,pens:pens}:{},extra||{}));   /* round 154: see the note at the sibling site above */
   }
   /* round 111: every result to the people (core 93_morale), read at the step's end */
   /* round 146: an isolated European tie tells the people nothing. pplNote writes squad morale from a result,
@@ -6651,6 +6941,10 @@ class Season{
     this.sched.filter(g=>g.week===w&&!(part==="league"&&g.cup)).forEach(g=>{
       const r=this._resolve(g.home,g.away,g.neutral,g.cup?{conf:false,cup:true,title:g.title,site:g.site,round:g.round}:{conf:g.conf});
       if(g.conf&&!r.draw){this.confrec[r.winner][0]++;this.confrec[r.loser][1]++}
+      /* round 154: a tied conference game used to fall out of the conference record altogether, so a club's
+         division line did not add up to the games it played there. It now counts in a third column. */
+      else if(g.conf&&r.draw&&this.confrec[g.home]&&this.confrec[g.away]){
+        this.confrec[g.home][2]=(this.confrec[g.home][2]||0)+1; this.confrec[g.away][2]=(this.confrec[g.away][2]||0)+1 }
       if(g.conf&&!r.draw&&r.ot&&LEAGUE.tracksOT){this.confotl=this.confotl||{}; this.confotl[r.loser]=(this.confotl[r.loser]||0)+1}   // hockey's division record keeps its overtime losses (Grokbot: "14-14")
       r.hrank=prev[g.home];r.arank=prev[g.away];
       r.hrec=this._rs(g.home);
@@ -6686,10 +6980,13 @@ class Season{
     LEAGUE.conf.order.forEach(c=>{
       // a league can order its own standings; college goes by conference record
       out[c]=NAMES.filter(t=>CONF[t]===c).sort(LEAGUE.standingsCompare?(x,y)=>LEAGUE.standingsCompare(this,x,y):(x,y)=>{
-        const px=this.confrec[x][0]/Math.max(1,this.confrec[x][0]+this.confrec[x][1]);
-        const py=this.confrec[y][0]/Math.max(1,this.confrec[y][0]+this.confrec[y][1]);
+        /* round 154: a tie is half a win in both the numerator and the games played, which is how every league
+           that has ties counts it. With no ties the third slot is 0 and this is the old expression exactly. */
+        const cw=t=>this.confrec[t][0]+(this.confrec[t][2]||0)/2, cg=t=>this.confrec[t][0]+this.confrec[t][1]+(this.confrec[t][2]||0);
+        const px=cw(x)/Math.max(1,cg(x));
+        const py=cw(y)/Math.max(1,cg(y));
         return py-px||this.confrec[y][0]-this.confrec[x][0]||this.elo[y]-this.elo[x];
-      }).map(t=>({team:t,cr:LEAGUE.standingsCol?String(LEAGUE.standingsCol.val(t,this)):this.confrec[t][0]+"-"+this.confrec[t][1],
+      }).map(t=>({team:t,cr:LEAGUE.standingsCol?String(LEAGUE.standingsCol.val(t,this)):this.confrec[t][0]+"-"+this.confrec[t][1]+((this.confrec[t][2]||0)?"-"+this.confrec[t][2]:""),   /* round 154: the third number only where a tie actually happened, so no league without ties changes */
                   rec:LEAGUE.recText?LEAGUE.recText(t,this):this.rec[t][0]+"-"+this.rec[t][1],rank:prev?prev[t]:0}));
     });
     return out;
@@ -12134,7 +12431,17 @@ function replayGame(g,step){
     const h=gs.h, a=gs.a, hp=g.hp!==undefined?g.hp:g.h, ap=g.ap!==undefined?g.ap:g.a;
     if(h!==hp||a!==ap)return null;
     if(E.st){ const st=JSON.parse(E.st); (gs.drives||[]).forEach((d,i)=>{ const x=st[i]; if(!x)return; if(x[0])d.by=x[0]; (d.ev||[]).forEach((e,j)=>{ const y=x[1]&&x[1][j]; if(!y)return; if(y[0])e.nm=y[0]; if(y[1])e.an=y[1]; if(y[2])e.dp=y[2]; if(y[3])e.un=y[3] }) }) }
-    return Object.assign({},g,{drives:gs.drives,replayed:true}) }catch(e){ return null } }
+    const out=Object.assign({},g,{drives:gs.drives,replayed:true});
+    /* round 155: a sport may need one more pass before its box can be drawn. Hockey's ice time is worked out in
+       the LINES pass (hockey 10_players.js, engine 34 and up), which writes it onto drives[0], and that pass
+       runs only inside Season._creditV4 when the game is first played. A finished game keeps no drives, so the
+       minutes went with them: a finished game's box score had no ice-time column while the season totals and the
+       player page carried the same numbers all along. Measured on a replayed game: with the pass re-run over the
+       replayed drives the box goes from 1103 to 1321 characters and the column appears, 36 men filled.
+       The hook gets the REPLAYED game, never the stored one, and must credit nothing: crediting is _creditV4's
+       own loop over what teamLines RETURNS, and this throws that return value away. */
+    if(typeof sportReplayFill==="function")try{ sportReplayFill(out,step) }catch(e){}
+    return out }catch(e){ return null } }
 /* ============ feel: sound, touch, motion ============ */
 /* Everything here is a flourish on top of the game: nothing in it changes a
    result, and every part of it fails quietly where it isn't available (no
@@ -12613,7 +12920,14 @@ function hlDraw(c,t){
   const cv=HL.cv, x=HL.x; if(!cv||!x)return; const dpr=cv.width/(parseFloat(cv.style.width)||cv.width);
   x.setTransform(dpr,0,0,dpr,0,0); const W=cv.width/dpr, H=cv.height/dpr;
   HLK.t=t; if(!(typeof live!=="undefined"&&live&&live.pb&&live.pb.frozen!=null&&HLK.now))HLK.now=Date.now();   // round 103: a full match paused mid-stretch holds still (the ring round the man on the ball stops pulsing too); stepping plays on
-  try{ hlPitch(x,W,H,dpr); if(c)HL_SPORT.frame(x,W,H,c,t); else HL_SPORT.idle(x,W,H); hlFinish(x,W,H) }catch(e){}
+  try{ hlPitch(x,W,H,dpr);
+    /* round 154: the weather. The tint sits between the surface and the players, so a side is drawn ON the
+       wet pitch rather than under the rain; the falling goes over everything at the end, because rain between
+       the camera and the pitch is what reads as rain. Both are no-ops indoors and before engine 54. This is
+       the one place every sport draws its surface, so all four outdoor games are covered here. */
+    if(typeof wxPaintTint==="function")wxPaintTint(x,W,H);
+    if(c)HL_SPORT.frame(x,W,H,c,t); else HL_SPORT.idle(x,W,H); hlFinish(x,W,H);
+    if(typeof wxPaintFall==="function")wxPaintFall(x,W,H,(HL.wxT=(HL.wxT||0)+0.033)) }catch(e){}
 }
 /* ---- round 101: the full match as events in time (soccer, hockey) ----
    Their engines play a stretch of minutes at once, with its goals and chances at their own minutes and the home side's
@@ -14302,6 +14616,14 @@ function syncTail(r){ if(r&&Array.isArray(r.drives)&&r.drives.length>live.drives
    showed an overtime result nobody watched: Muse, 3 of 10) */
 function liveH(){ return live&&live.tailShow?live.tailShow.h:live.eng.h }
 function liveA(){ return live&&live.tailShow?live.tailShow.a:live.eng.a }
+/* Round 154 (Instinct, 14 December evening: "the header showed a new score one step before the narration and stats,
+   while the panel still read 0-0 and 1-0"). While a stretch is being played back, live.pb.d is a SYNTHETIC partial
+   object that is not in live.drives, so indexOf gives -1 and a panel cutting at it drew nothing while the board
+   read the real score. Measured in hockey: 130 of 884 frames with the board at 1 and the panel at 0. Core already
+   guarded this with if(i>=0); soccer and hockey did not. -1 now means every completed drive, which is what
+   live.hold.n holds, so the two surfaces agree. */
+function pbUpto(){ if(!live||!live.pb||!live.pb.d)return live&&live.drives?live.drives.length:0;
+  const i=live.drives.indexOf(live.pb.d); return i>=0?i:live.drives.length }
 function presentAsk(r,floorCall){
       if(lateFloorDue(live,true))live.lateShown=true;   // round 71: the late window has had its call
       live.ff=false;                            // skipping stops at your next call
@@ -15983,6 +16305,16 @@ function cupViewLabel(g){ const C=LEAGUE&&LEAGUE.cup;
   return (C&&C.viewLabelFor&&C.viewLabelFor(g))||(C&&C.groups?"See the Cup":"See the draw") }
 function cupTagFor(g){ const C=LEAGUE&&LEAGUE.cup;
   return (C&&C.tagFor&&C.tagFor(g))||(C&&C.tag)||"CUP" }
+/* round 155 (Instinct: a Carabao tie labelled "FA CUP", and a Carabao win sending you "into the fourth
+   qualifying round"). Round 146 gave a cup a per-game tag/rule/tab for Europe but left the ROUND TABLE and the
+   NAME hard-wired to LEAGUE.cup, which in soccer is the FA Cup. A Carabao round index then read the FA Cup's
+   table, whose first two entries are qualifying rounds, so winning the Carabao FIRST round announced the fourth
+   qualifying round (measured: CUP_ROUNDS[1].name is "fourth qualifying round" where LCUP_ROUNDS[0].name is
+   "first round"), and winning the thing would have said "FA Cup winners". Same shape as tagFor, same fallback. */
+function cupRoundsFor(g){ const C=LEAGUE&&LEAGUE.cup;
+  return (C&&C.roundsFor&&C.roundsFor(g))||(C&&C.rounds)||[] }
+function cupNameFor(g){ const C=LEAGUE&&LEAGUE.cup;
+  return (C&&C.nameFor&&C.nameFor(g))||(C&&C.name)||"Cup" }
 function cupRuleFor(g){ const C=LEAGUE&&LEAGUE.cup;
   const r=(C&&C.ruleFor&&C.ruleFor(g)); return (r!=null?r:((C&&C.rule)||"")) }
 function gamePageGame(){ if(!gameSel||!SEA)return null;
@@ -16057,7 +16389,12 @@ function gamePageView(){ const G=gamePageGame(); if(!G)return `<button class="sk
   let box=""; try{ box=boxHTML(g,true,G.w).replace('<details class="boxscore" open><summary>Box score</summary>','<div class="boxscore gpbox">').replace(/<\/details>$/,"</div>") }catch(e){}
   const canWatch=!!(g0.drives||(SEA._rp&&SEA._rp.has([G.w,g0.home,g0.away,g0.cup?1:0].join("|"))));
   return `<div class="gpage"><button class="skip small" data-gameback>&larr; Back</button>
-    <div class="gphead"><div class="gpteam"><span>${TL(g0.away)}</span><b>${g0.ap}</b></div><div class="gpmeta">FINAL${esc(tail)}<br><span>${esc(when)}${g0.title?" &middot; "+esc(g0.title):""}</span></div><div class="gpteam"><b>${g0.hp}</b><span>${TL(g0.home)}</span></div></div>   <!-- round 137 (Ian: "from the Game page to the team"): both sides open their club page, in its own ink -->
+    <div class="gphead"><div class="gpteam"><span>${TL(g0.away)}</span><b>${g0.ap}</b></div><div class="gpmeta">FINAL${esc(tail)}<br><span>${esc(when)}${(()=>{ /* round 153: the conditions the match was played in. Same pure
+          call as the forecast, so the game page and the card before kick-off always agree. */
+          if(typeof wxFor!=="function")return "";
+          const at=(g0.neutral&&g0.site)?g0.site:g0.home;
+          const w=wxFor(at,g0.away,SEA.year,G.w);
+          return w?" &middot; "+esc(wxWords(w)):"" })()}${g0.title?" &middot; "+esc(g0.title):""}</span></div><div class="gpteam"><b>${g0.hp}</b><span>${TL(g0.home)}</span></div></div>   <!-- round 137 (Ian: "from the Game page to the team"): both sides open their club page, in its own ink -->
     ${gpLineScore(g)}${gpRecap(g,G.w)}${gpWinChart(g,G.w)}
     ${canWatch?`<button class="rewatch" data-gpwatch="1">Watch game highlights</button>`:""}
     ${box||`<p class="fnote">No box score was kept for this game.</p>`}</div>` }
@@ -16259,10 +16596,10 @@ function heroResult(){
     else if(won&&SEA.champion===my)move=`<div class="hmove up">Champions</div>` }
   const cupRes=LEAGUE.cup&&LEAGUE.cup.result?LEAGUE.cup.result(Object.assign({week:flash&&flash.step},g),my):null;   // a league's own line (the NBA Cup's group games, league games too)
   if(cupRes)move=g.cup?cupRes:(move||"")+cupRes;
-  else if(g.cup&&LEAGUE.cup){ const nx=LEAGUE.cup.rounds[g.round+1];
+  else if(g.cup&&LEAGUE.cup){ const _RS=cupRoundsFor(g), _CN=cupNameFor(g), nx=_RS[g.round+1];
     // a level tie says how it was settled: a 0-0 "into the second round" read as a mystery (Ian)
     const how=g.pens?(won?"Won on penalties: ":"Lost on penalties: "):g.ot?(won?"Won in extra time: ":"Lost in extra time: "):"";
-    move=`<div class="hmove ${won?'up':'dn'}">${how}${won?(nx?(how?"into the ":"Into the ")+esc(nx.name):(how?LEAGUE.cup.name+" winners":LEAGUE.cup.name.toUpperCase()+" WINNERS")):(how?"out of the "+LEAGUE.cup.name:"Out of the "+LEAGUE.cup.name)}</div><button class="rewatch seedraw" data-cupview="${cupViewTab(g)}">${esc(cupViewLabel(g))}</button>` }
+    move=`<div class="hmove ${won?'up':'dn'}">${how}${won?(nx?(how?"into the ":"Into the ")+esc(nx.name):(how?_CN+" winners":_CN.toUpperCase()+" WINNERS")):(how?"out of the "+LEAGUE.cup.name:"Out of the "+LEAGUE.cup.name)}</div><button class="rewatch seedraw" data-cupview="${cupViewTab(g)}">${esc(cupViewLabel(g))}</button>` }
   if(half)return `<div class="hero half">
     <div class="hlabel"><span class="live"></span>HALFTIME${label?" &middot; "+esc(label):""}</div>
     <div class="hscore">${ms}<span>&ndash;</span>${os}</div>
@@ -16389,7 +16726,12 @@ function readsHTML(step){
   const full=closeLines+lines.map(x=>`<div class="read ${cls(x)}">${mk(x)}<div>${x.lb.length?`<b class="readlab">${esc(x.lb.join(" and "))}:</b> `:""}${esc(x.t)}</div></div>`).join("")+anyway+auLine;
   // round 136 (Ian): no right/wrong rows after a game, only the dropdown; the season's reading is on the Dynasty page (tallyHTML)
   return SHORT_READS?`<div class="reads">${short}${full?`<details class="readmore"><summary>Why</summary>${full}</details>`:""}${Y&&Y.n>=3?`<div class="readtally">${typeof TALLY_LABEL!=="undefined"?TALLY_LABEL:"Reading the game this season"}: ${tallyWords(Y)}</div>`:""}</div>`
-    :full?`<div class="reads"><details class="readmore"><summary>Your calls this game</summary>${full}</details></div>`:"";
+    /* Round 154 (Instinct, 14 December: "put the graded calls where they are seen: soccer and basketball hide
+       the verdicts behind a collapsed panel"). It is all seven, not two: SHORT_READS is false everywhere. NOTE
+       FOR IAN, because this reverses his own round 136 call ("no right/wrong rows after a game, only the
+       dropdown"): the dropdown is still the only surface and is still collapsible, it simply arrives open, so
+       the verdicts are seen without a tap. If he wants it shut again, it is the one word "open" below. */
+    :full?`<div class="reads"><details class="readmore" open><summary>Your calls this game</summary>${full}</details></div>`:"";
 }
 /* a cup tie in the same week as the headline game: one line under it */
 function cupLineHTML(g,my){
@@ -16692,10 +17034,14 @@ function rosterOf(t){
     /* round 151: a sport may put a man in its eleven who is not on the roster grid (football's tight end and
        centre, as the kicker and punter are). He carries `spec` instead of a slot, and no rating, so his row
        says what he is and nothing it cannot know. */
-    const specRow=m=>{ const x=m.spec||{};
+    /* round 156 (Muse: "an age-1 placeholder centre"). The row showed classTag(x.c), and x.c is the man's
+       GENERATION index 0..3, not his age. College is right by accident, because there that index IS a class year
+       (Fr/So/Jr/Sr); pro football's classTag is c=>"Age "+c, so a 29-year-old centre read "Age 2". Where a league
+       keeps ages rather than class years (its `classes` list is empty), show his age. */
+    const specRow=m=>{ const x=m.spec||{}; const _sv=(((LEAGUE&&LEAGUE.classes)||[]).length?x.c:x.age);
       return `<div class="prow2"><span class="ppos">${esc(m.lab||x.p||"")}</span>`
         +`<div class="pmain"><div class="pname">${esc(x.n||"")}</div>`
-        +`<div class="psub">${x.c!=null&&typeof classTag==="function"?classTag(x.c):""} &middot; not rated</div></div></div>` };
+        +`<div class="psub">${_sv!=null&&typeof classTag==="function"?classTag(_sv):""} &middot; not rated</div></div></div>` };
     const sr=XI.men.map(m=>m.j==null?specRow(m):row(R[m.j],m.j)).join("");
     const sa=(()=>{ let v=0,c=0; on.forEach(j=>{ const p=R[j]; if(p&&p.r){ v+=p.r; c++ } }); return c?Math.round(v/c):0 })();   /* the average is of the men who carry a rating, which is what it always was */
     const rest=R.map((p,i)=>onSet[i]?"":row(p,i)).join("");
@@ -17262,7 +17608,13 @@ function nextUpHTML(my,rk){
           : esc(ser.streak.team)+" has won "+ser.streak.n+" straight"}`:""}
         ${ser.games[0]?` &middot; last year ${ser.games[0].w===my?"you won":esc(ser.games[0].w)+" won"} ${ser.games[0].s}`:""}
       </div>`:(H=>H?`<div class="series"><b>${H.w}-${LEAGUE.draws?H.d+"-":""}${H.l}${!LEAGUE.draws&&H.d?"-"+H.d:""}</b> against them in your games${H.s?` &middot; last time ${H.won===1?"you won":H.won===0?"they won":"a draw"}, ${H.s}${H.y!==SEA.year?" ("+H.y+")":""}`:""}</div>`:"")(h2hWith(opp))}${typeof nemLine==="function"?nemLine(opp):""}${typeof rivalLine==="function"?rivalLine(opp):""}${typeof filmLine==="function"?filmLine(opp):""}
-      ${oddsHTML(my,opp,ng.home===my,ng.neutral,wp)}
+      ${(()=>{ /* round 153: the forecast. wxFor is pure, so the sky shown here is the sky the match is played in.
+            A neutral tie is keyed on its site where there is one, and an unlisted ground reads as mild rather
+            than borrowing the home club's climate, which would be a quiet lie. */
+          if(typeof wxFor!=="function")return "";
+          const at=(ng.neutral&&ng.site)?ng.site:ng.home;
+          const w=wxFor(at,ng.away,SEA.year,ngStep);
+          return w?`<div class="wxline">${esc(wxWords(w))}</div>`:"" })()}${oddsHTML(my,opp,ng.home===my,ng.neutral,wp)}
       ${typeof peopleNextLine==="function"?peopleNextLine(opp):""}
       ${typeof sportNextExtra==="function"?sportNextExtra(ng,my,ngStep):""}
       ${cupNight?`<div class="stake"><span class="stag">${esc(cupTagFor(ng))}</span><span class="sline">${LEAGUE.cup.stake(my,opp,ng)} ${esc(cupRuleFor(ng))}</span></div>
@@ -18719,6 +19071,11 @@ function render0(){
     try{
     el("app").innerHTML=live.ask?liveCallView().replace('<div class="callbox">',(typeof liveWPHTML==="function"?liveWPHTML(true):"")+guideForCall(live.ask.dp)+(typeof filmMemoryHTML==="function"?filmMemoryHTML(live.ask.dp):"")+'<div class="callbox">'):autoNoteIn(liveView()).replace('<div class="actionbar">',livePlanBarHTML()+'<div class="actionbar">');
       el("app").innerHTML+=liveStatsHTML();
+        /* round 153: the conditions, put in just above the score. One site in core covers football, baseball and
+           soccer; the indoor games get nothing because wxFor returns null for them. The bindings below run after
+           this, so rewriting innerHTML here is safe, which is also why round 152's append above is safe. */
+        if(typeof wxLiveHTML==="function"){ const wb=wxLiveHTML();
+          if(wb)el("app").innerHTML=el("app").innerHTML.replace('<div class="wscore">',wb+'<div class="wscore">') }
       /* round 152 (Ian, Tier 1 item 3): "These are also natural points to change team and tactics so it should be
          easy to access that page or leave the game and come back." Two things were wrong, both measured. The
          Team and tactics button asked for `sportTacticsView` AND `live.eng.XI`, which is SOCCER and nothing else,
