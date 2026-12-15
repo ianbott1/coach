@@ -308,8 +308,10 @@ reading the triage section that had already measured it.**
   engine-49 proof against the round 149 build.
 
 ## Running
-Nothing. Football is frozen at 92ee3a80 and is making ONE more change, the end-zone weather fix I approved
-(wxPaintTintRect, core d251d638). No golden gets recorded until they report it green.
+The seven FULL goldens, started 23:28, all seven at once. The seven fast ones are recorded and MATCH.
+Engine 54 is FROZEN: football closed at 1b87d2e5, my last source commit is b575fa05, and dist rebuilds
+byte-identical from HEAD (8 pages, 0 moved). Next after the goldens: ONE tier, WORKERS=4 BROWSERS=4.
+Nothing else goes into round 154.
 
 ## Next action: round 150, engine 50, the two unbuilt Tier 1 threads
 Ian said "yes, start it" on 12 December.
