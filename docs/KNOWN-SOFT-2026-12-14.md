@@ -125,3 +125,24 @@ The football items are the football session's own words; the weather ones are mi
     loudly with a false result. My scouting test then skipped a whole league in silence. Every one was caught by
     something OUTSIDE the check disagreeing with it. Neither of us can prove the rest of the suite is free of the
     same thing, and that is the honest version of it.
+
+## Old careers: proven on the frozen build, and one string moved
+
+25. **Old careers hold.** The published build (main, engine 52) and the round 154 build were both built on this
+    machine and fingerprinted field by field at engines 52, 51 and 50, all seven games, 21 pairs. Fifteen are
+    IDENTICAL in every field. No game result, record, poll, champion or leader moves anywhere, in any sport, on
+    any old engine. College football moves `screens` only, which is markup and expected, since round 154's UI work
+    is not engine-gated.
+
+26. **The one real movement: pro football's Super Bowl is renamed in old careers too.** Its `post` hash moves on
+    all three old engines, and `post` hashes home, away, both scores and the game's TITLE. Every score and the
+    champion are identical (Detroit, Super Bowl 34-44, all thirteen playoff games the same). The only difference
+    is the name: the published build calls it Super Bowl LXII and round 154 calls it LXI. Football's numbering fix
+    is not engine-gated, so a tester with an engine 52 career will see their Super Bowl renumbered. The new number
+    is the right one, which is why the fix was made, but IAN SHOULD KNOW a past season's title changes under an
+    existing career rather than only new ones.
+
+27. **tools/fp-compare.py reported four of those files as MISSING/ERROR when they were identical.** Baseball at 50
+    and 51 and soccer at 50 and 51 all parse and all match; its reader failed on them. A false negative in the
+    tool that checks the engine rule is worth more care than most, so trust a hand comparison until it is fixed,
+    and do not read its MISSING/ERROR as a difference.
