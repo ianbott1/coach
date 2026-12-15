@@ -38,38 +38,38 @@ artificial state, which is a test passing for the wrong reason. Both are removed
 To settle it properly: find a club and seed that IS sacked on a `doAdvance` walk, then read the pane. A real walk
 plays every game live, so this is minutes per season, not seconds.
 
-## Building: the shown win chance carries tonight's starter (branch `round162`, engine 56)
+## Round 162: what Ian approved ALREADY EXISTS. The build needs restating before any code.
 
-Ian approved this build on 15 December. It was blocked first on a fair challenge: my four-club table was all
-opening night, so a club-constant cause (lineup, bullpen, catcher) fitted it as well as the starter did. Settled
-by measuring one club over five consecutive rotation turns, N=1200 a cell (`tools/_wpturn.js`):
+**Correction, the third today.** I said the shown chance ignores tonight's starter and Ian approved a build on
+that. It does not ignore him. `sportTonightEdge` (`src/baseball/50_game.js:801`) has carried today's starter since
+**round 109, engine 23**, scaled by `BS23_SPQ=853`, and its own comment records the fit: "a starter's q is worth
+853 Elo a unit, so ten rating points over his rotation's mean about 43 Elo, 4 points of chance". `gameEdge`
+(`99_app.js:2385`) calls it for both clubs. That is why gameEdge moved per night, which I had already measured and
+should have read as the answer rather than as a warning about double counting.
 
-    turn  opponent      gap   shown   engine   diff   starter (home)
-    0     Colorado      212    54.6     49.3   +5.3   Deshaun Frost
-    1     Colorado      212    58.2     54.3   +3.9   Kyler Reilly
-    2     Colorado      217    59.0     62.8   -3.7   Quinn Esposito
-    3     Colorado      202    58.4     51.1   +7.3   Raul Hernandez
-    4     Colorado      206    54.0     40.8  +13.3   Ezra Hendricks
-                                      swing 17.0 points, sampling error about 1.4
+What IS missing, decomposed at turn 4 against Seattle, N=1500 a cell (error ~1.3):
 
-The starter changes every turn and the gap swings with it, so the cause is tonight's context and NOT a
-club-constant term. The signature is plain: across these five turns the engine's real win rate moves from 40.8%
-to 62.8% while the number shown to the player stays between 54 and 59. Who is pitching tonight is the biggest
-single factor in a baseball game and the shown chance is nearly blind to it.
+    opponent      gap  shown | engine: full  bare  +starter  +lineup  +pen/catcher
+    Colorado      206   54.0          40.7  54.1      45.6     53.3          58.1
+    LA Dodgers    -41   45.0          39.3  49.7      45.4     49.1          48.7
 
-Also measured, both needed before touching a render path: `gameCtx` is pure on repeat (same seed, same starter),
-and `gameEdge` ALREADY moves per night (Colorado 75.6, 136.2, 149.4, 138.5, 66.2 at a near-constant gap), so
-whatever it carries must be understood before a starter term is added or the two will double count.
+- The starter is worth about 43 Elo, roughly 4 points, and the shown chance has it.
+- Tonight's FULL context is worth up to 13.3 points, so most of the gap is the rest of it: the lineup card, the
+  bullpen and the catcher, none of which the shown chance carries.
+- **The parts are NOT additive.** Starter alone 45.6, lineup alone 53.3, bullpen and catcher alone 58.1, yet all
+  together 40.7, below every one of them. So a term per component, fitted separately, will not compose.
 
-Plan, in order, none of it started: find what `gameEdge`'s per-night movement already is; pass the clubs into
-`sportWpEdge`, which cannot currently see them; add the starter term gated on engine 56 so no live career moves;
-refit `BS26_WP` (0.72, fitted with the starter unmodelled) alongside it; accept only on per-club signed means near
-zero against today's +5.5, +2.0, -4.1, -2.1, holding several turns in, plus `test/realism.js mlb`; and prove all
-seven byte-identical at engine 55 against today's hashes.
+Checked and cleared, because it would have invalidated the baseline: baseball's `gameCtx(h,a,year,step)` takes four
+parameters and falls back to the global `SEA`, so the fifth argument the real game passes (`80_season.js:265`,
+`99_app.js:160`) is ignored for baseball and the context I measured IS the one the real game plays.
 
-Scope limit to decide, not yet decided: "tonight" exists only for a fixture at the current step, so a preview of a
-game weeks out cannot know its starter. The eleven `winProb` call sites need classifying by which game each is
-about before the term is wired in.
+**The decision this needs, and it is Ian's, not mine:** a linear term cannot close a non-additive 13 points, so the
+honest options are (a) fit a single combined "tonight" term against full-context win rates over many clubs and
+turns, accepting it will be approximate, or (b) have the shown chance come from a short simulation with tonight's
+real context, which is exact but costs time in a render path. (a) is a day's calibration; (b) is an architectural
+change to the one number the design lets show the engine's figure.
+
+Nothing is built. `round162` carries only measurements and notes, and `src/` on it is identical to `round160`.
 
 ## Measured today, each figure from a run
 
