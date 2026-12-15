@@ -88,6 +88,7 @@ add('a public post is deliberate, named by the player and reversible',['board-po
 add("hockey's goal log is the engine's order on a clock that counts down",['hk-goal-order.js'],{fast:true,timeout:900000});
 add("a finished hockey game shows the ice time that was played",['hk-toi.js'],{fast:true,timeout:900000});
 add("hockey's two calibration tools still start",['hk-tools-run.js'],{fast:true,timeout:900000});
+add("pro football's last two minutes run on a real clock",['fb-clock.js'],{fast:true,timeout:900000});
 add('migrate old saves (college football)',['migrate.js']);
 // round 111: watchability (real-time pacing, the play by play, live stats, the race the log decided)
 add('a speed change takes hold mid-stretch',['pb-rescale.js'],{timeout:900000}); add('the play by play in every sport',['pbp-feed.js'],{timeout:1200000});
