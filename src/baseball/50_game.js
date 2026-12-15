@@ -131,7 +131,7 @@ function scoutReport(fav,seed){
   const r=mulberry32(seed>>>0), rep={pull:0,patient:0,contact:0};
   for(let i=0;i<6;i++){ rep[r()<0.55?fav:APPROACH_KEYS[Math.floor(r()*3)]]++ } return rep }
 function prepCall(rep){
-  return {k:"prep",h:"Before the first pitch: the scouting report",q:"Their last six games, by how their hitters went at it. Set the plan, or wait and see?",
+  return {k:"prep",h:"Before the first pitch: the scouting report",q:((typeof scoutPrior==="function")?scoutPrior():{full:true}).full?"Their last six games, by how their hitters went at it. Set the plan, or wait and see?":"How this lineup is built, since there is no form on them yet. Set the plan, or wait and see?",
     opts:Object.keys(ANSWERS).map(a=>[a,ANSWERS[a].l]).concat([["normal","Wait and see: leave it to your assistant"]]),report:Object.assign({},rep)};
 }
 function readCall(T,cur){

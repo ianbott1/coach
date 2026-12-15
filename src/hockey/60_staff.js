@@ -134,7 +134,7 @@ function staffTake(dp, ctx){
   if(dp.k==="prep"){
     const top=dp.pearl;
     R.push({who:"bears", pick:"stretch", line:bearYell("read",seed)});
-    R.push({who:"pearl", pick:SYSTEM[top]?SYSTEM[top].counter:"normal", line:pearlSay(`They played ${SYSTEM[top].l} in ${dp.report[top]} of their last ${dp.n}! Let's practise for that!`,seed)});
+    R.push({who:"pearl", pick:SYSTEM[top]?SYSTEM[top].counter:"normal", line:pearlSay(`${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior():{full:true}; return P.full?"They played "+SYSTEM[top].l+" in "+dp.report[top]+" of their last "+dp.n+"!" : P.none?"They have not played yet, but this squad is built to be "+SYSTEM[top].l+"!" : "Only "+P.few+" game"+(P.few>1?"s":"")+" on them, but this squad is built to be "+SYSTEM[top].l+"!"; })()} Let's practise for that!`,seed)});
     R.push({who:"capy", pick:"normal", line:"I would rather watch a period first. One finds teams are not always who they were last week."});
   }
   else if(dp.k==="read"){

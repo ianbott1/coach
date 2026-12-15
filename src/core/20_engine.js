@@ -1,5 +1,16 @@
 /* ============ RNG ============ */
 /* a string to a 32-bit number (FNV-1a): names to stable seeds */
+/* Round 154 (Instinct, 14 December: "label scouting priors until real history exists: hockey, baseball and college
+   basketball all show a specific last 6 games split for opponents who are 0-0"). He is right and the report itself
+   is sound: scoutReport builds its six observations from the club's ROSTER, so it is a real read of how a lineup is
+   built. What was false was calling it their last six games when they had played none. This returns the clause that
+   describes where the read actually came from; each sport supplies its own ending. */
+function scoutPrior(){
+  const n=(typeof SEA!=="undefined"&&SEA&&SEA.step!=null)?SEA.step:6;
+  if(n<=0)return {none:true, lead:"No games on them yet, so this is your scouts' read of how the side is built"};
+  if(n<6)return {few:n, lead:`Only ${n} game${n>1?"s":""} on them so far, so this leans on how the side is built`};
+  return {full:true, lead:null} }
+
 function strHash(x){ let h=2166136261; x=String(x); for(let i=0;i<x.length;i++)h=Math.imul(h^x.charCodeAt(i),16777619)>>>0; return h }
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
   t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
