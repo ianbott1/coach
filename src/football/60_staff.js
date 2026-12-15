@@ -220,7 +220,7 @@ function staffTake(dp, ctx){
   else if(dp.k==="prep"){
     const top=dp.pearl;
     R.push({who:"bears", pick:"deep", line:bearYell("chase",seed)});
-    R.push({who:"pearl", pick:SCHEMES[top]?SCHEMES[top].counter:"normal", line:pearlSay(`They were ${SCHEMES[top].l} in ${dp.report[top]} of their last ${dp.n}! Let's practise for that!`,seed)});
+    R.push({who:"pearl", pick:SCHEMES[top]?SCHEMES[top].counter:"normal", line:pearlSay(`${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}; return P.full?"They were "+SCHEMES[top].l+" in "+dp.report[top]+" of their last "+dp.n+"!" : P.none?"They have not played yet, but this defense is built to be "+SCHEMES[top].l+"!" : "Only "+P.few+" game"+(P.few>1?"s":"")+" on them, but this defense is built to be "+SCHEMES[top].l+"!"; })()} Let's practise for that!`,seed)});
     R.push({who:"capy", pick:"normal", line:`I'd want to see a few of our drives first. Teams aren't always who the tape says.`});
   }
   else if(dp.k==="read"){

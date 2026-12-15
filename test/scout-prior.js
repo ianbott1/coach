@@ -19,13 +19,19 @@
 const {chromium}=require('playwright'), path=require('path');
 const DIST=process.argv[2]||'dist';
 const GAMES=[['hockey-coach-pro.html','Boston'],['baseball-coach-pro.html','Boston'],
-             ['basketball-coach-pro.html','Boston'],['basketball-coach.html','Duke'],['soccer-coach.html','Arsenal']];
-const SPLIT=/their last \d+ game|last six games|In their last \d+ close finishes/i;
-const BUILT=/built to (be|go)|how this side is built|how this lineup is built|no form on them/i;
+             ['basketball-coach-pro.html','Boston'],['basketball-coach.html','Duke'],['soccer-coach.html','Arsenal'],
+             ['football-coach-pro.html','Chicago',9],['football-coach.html','Alabama',9]];
+/* The walk is per league because a season's length is. 26 advances suits the long seasons, but a football
+   season is 17 games and 26 runs clean past it into the playoffs, where a knocked-out club has no next game
+   and the hunt below never finds a prep card. Both football legs came back "never reached a prep card" while
+   the later group still showed 5 from the other leagues, which is a leg quietly not running rather than a
+   failure. 9 leaves football mid-season with the opponent six or more games in. */
+const SPLIT=/their last \d+ game|last six games|In their last \d+ close finishes|of their last \d+/i;
+const BUILT=/built to (be|go)|how this side is built|how this lineup is built|how this defense is built|no form on them/i;
 const G={}, fails=[]; const ok=(g,c,m)=>{ G[g]=(G[g]||0)+1; if(!c)fails.push(g+': '+m) };
 (async()=>{
   const b=await chromium.launch();
-  for(const [f,team] of GAMES){
+  for(const [f,team,walk] of GAMES){
     const name=f.replace('-coach','').replace('.html','');
     for(const phase of ['first','later']){
       const p=await (await b.newContext({viewport:{width:1280,height:900}})).newPage();
@@ -37,7 +43,7 @@ const G={}, fails=[]; const ok=(g,c,m)=>{ G[g]=(G[g]||0)+1; if(!c)fails.push(g+'
            second cleared `live` to force a fresh one and stopped the season advancing at all, so the case never
            happened and the group came out empty, which is the failure that found it. This one plays the games
            out, then checks the opponent really has a history before the card is read. */
-        for(let i=0;i<26;i++){ await p.evaluate(()=>{ try{
+        for(let i=0;i<(walk||26);i++){ await p.evaluate(()=>{ try{
             /* the match SITS at its prep call until it is answered, so skipLive() left the first game on screen
                while doAdvance() simmed the rest of the league around it: 26 games into the season the card still
                said puck drop, 0-0, against the same club. Answer the call, then skip, then advance. */
@@ -68,7 +74,12 @@ const G={}, fails=[]; const ok=(g,c,m)=>{ G[g]=(G[g]||0)+1; if(!c)fails.push(g+'
             if((g.home===opp||g.away===opp)&&(g.winner||g.hp!=null&&g.ap!=null))played++ }));
           return { k:dp.k, gp:dp.gp, opp:opp, played:played, text:(card.innerText||"").replace(/\s+/g," ") } });
         if(!got||!got.wait)break }
-      if(!got||got.wait){ console.log('  '+name.padEnd(13)+phase.padEnd(6)+' never reached a prep card'); await p.close(); continue }
+      /* A leg that never reaches a card used to print a note and carry on, so a league could be silently absent
+         from a group that still looked full because of the others. That is a check not running, not a check
+         passing, so it fails here. */
+      if(!got||got.wait){ ok('reach', false, `${name}/${phase}: never reached a prep card, so this leg tested nothing`);
+        console.log('  '+name.padEnd(13)+phase.padEnd(6)+' never reached a prep card'); await p.close(); continue }
+      ok('reach', true, '');
       const splits=SPLIT.test(got.text), built=BUILT.test(got.text);
       console.log('  '+name.padEnd(13)+phase.padEnd(6)+' opponent '+String(got.opp).padEnd(12)+' played before tonight '+String(got.played).padStart(2)
         +'  '+String(got.k).padEnd(6)+' gp '+String(got.gp).padStart(3)+'  split claimed '+String(splits).padEnd(5)+' built-to '+built);
@@ -85,6 +96,6 @@ const G={}, fails=[]; const ok=(g,c,m)=>{ G[g]=(G[g]||0)+1; if(!c)fails.push(g+'
       await p.close() } }
   await b.close();
   console.log('  groups '+JSON.stringify(G));
-  const empty=['first','built','later','count'].filter(k=>!G[k]); if(empty.length)fails.push('EMPTY GROUPS: '+empty.join(', '));
+  const empty=['first','built','later','count','reach'].filter(k=>!G[k]); if(empty.length)fails.push('EMPTY GROUPS: '+empty.join(', '));
   if(fails.length){ fails.forEach(f=>console.log('  FAIL '+f)); console.log('MISMATCH '+fails.length) } else console.log('MATCH');
 })();

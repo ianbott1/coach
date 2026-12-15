@@ -571,7 +571,9 @@ function sportStyleScores(R){ const T=fbShapeOf(R,null).d; return {blitz:T.rsh, 
 /* round 154: `sea` is the season, passed by both call sites (core 80_season.js:265 and 99_app.js:160). The pro
    overtime needs to know a playoff game from a regular-season one, because only one of them may end level.
    Gated so that an engine-53 game's stored options are byte for byte what they were. */
-function gameCtx(h,a,year,step,sea){ return {fav:{home:clubScheme(h,year),away:clubScheme(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
+function gameCtx(h,a,year,step,sea){ const _S=(typeof sea!=="undefined"&&sea)||(typeof SEA!=="undefined"?SEA:null);  /* round 154: the opponent's real games, for the scouting prior */
+  return {fav:{home:clubScheme(h,year),away:clubScheme(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
+  gp:{home:(typeof gamesPlayedBy==="function")?gamesPlayedBy(_S,h):null, away:(typeof gamesPlayedBy==="function")?gamesPlayedBy(_S,a):null},
   post:(typeof ENGINE_V!=="undefined"&&ENGINE_V>=54&&sea&&sea.phase&&sea.phase!=="week")?true:undefined,
   sh:fbV14()?{home:fbShapeT(h),away:fbShapeT(a)}:undefined, fbn:ENGINE_V>=15&&typeof SEA!=="undefined"&&SEA&&SEA._styles?SEA._styles.norm:undefined,
   kp:typeof fbKickCtx==="function"?fbKickCtx(h,a):undefined} }
@@ -582,9 +584,12 @@ function fbReport(fav,seed){
   return n;
 }
 const FB_ASSIST=["normal","Leave it to your assistant"];
-function fbPrepCall(rep){
+/* round 154: gp is the OPPONENT's real games played. The report itself is unchanged and sound, because it is
+   built from how the side is put together; what was false was the card calling it their last six games when
+   they had played none. scoutPrior(gp) in core decides the wording wherever this descriptor is read. */
+function fbPrepCall(rep,gp){
   const top=SCHEME_KEYS.reduce((a,k)=>rep[k]>rep[a]?k:a,SCHEME_KEYS[0]);
-  return {k:"prep",h:"Before kickoff: the scouting report",b:"Game-plan your offense for how they usually defend, or wait and see?",
+  return {k:"prep",gp:gp,h:"Before kickoff: the scouting report",b:"Game-plan your offense for how they usually defend, or wait and see?",
     opts:Object.keys(FB_ANSWERS).map(a=>[a,FB_ANSWERS[a].l]).concat([["normal","Wait and see: leave it to your assistant"]]),
     report:Object.assign({},rep), n:FB_READ.scouted, pearl:top};
 }
@@ -855,10 +860,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     // round 113 (Ian: "your call before the first drive happens into the first quarter... have it before the game starts"):
     // when they have the ball first, the scouting report still comes before kickoff (the same report, the same draws)
     if(ENGINE_V>=27&&i===0&&!isUser&&othUser&&!st.stage&&st.D[oth]&&!st.D[oth].asked.prep&&st.D[oth].fav){ const D=st.D[oth]; D.asked.prep=true;   /* engine 27: a season begun before replays its calls in their order */
-      const dp=fbPrepCall(fbReport(D.fav,(ctx.seed||0)+(oth==="home"?2:1)));
+      const dp=fbPrepCall(fbReport(D.fav,(ctx.seed||0)+(oth==="home"?2:1)),(ctx.gp||{})[oth==="home"?"away":"home"]);
       st.stage="fbread"; st.pend={q:q,dp:dp,side:oth}; st.startHold=start; return {ask:dp,mine:theirs,theirs:mine,q:q,side:oth} }
     if(isUser&&!st.stage&&st.D[side]){ const D=st.D[side]; let dp=null;
-      if(!D.asked.prep&&D.fav){ D.asked.prep=true; dp=fbPrepCall(fbReport(D.fav,(ctx.seed||0)+(side==="home"?2:1))); if(i>0)dp.h="Before your first drive: the scouting report" }   // round 79: they had the ball first ("Before kickoff" came after their score: Ian)
+      if(!D.asked.prep&&D.fav){ D.asked.prep=true; dp=fbPrepCall(fbReport(D.fav,(ctx.seed||0)+(side==="home"?2:1)),(ctx.gp||{})[side==="home"?"away":"home"]); if(i>0)dp.h="Before your first drive: the scouting report" }   // round 79: they had the ball first ("Before kickoff" came after their score: Ian)
       else if(!D.asked.r1&&q>=2&&D.T.n>=2){ D.asked.r1=true; dp=fbReadCall(1,D.T,null,D.last,st.ans[side],q) }
       else if(!D.asked.r2&&D.half&&D.T2.n>=2&&callMatters(q,mine-theirs)){ D.asked.r2=true; dp=fbReadCall(2,D.T,D.T2,D.last,st.ans[side],q) }
       if(dp){ st.stage="fbread"; st.pend={q:q,dp:dp}; st.startHold=start; return {ask:dp,mine:mine,theirs:theirs,q:q,side:side} } }
