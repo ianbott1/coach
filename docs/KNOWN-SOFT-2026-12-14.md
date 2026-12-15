@@ -198,61 +198,35 @@ The football items are the football session's own words; the weather ones are mi
     Still NOT looked at with players on: baseball, and football's yard-numbered field, which the football session
     measured for contrast but nobody has viewed mid-play.
 
-> **UNVERIFIED, BEING RE-RUN (items 31 to 36). Do not act on these.** I ran each test with a directory as
-> argv[2]; the tier runs them with no argument. The logs show the runs did no work: hl-hurt printed a single
-> "MATCH" where it prints a line per game, boxscores printed "0 checks", game-page finished with every count at
-> zero. So the "MATCH on both builds" rows below are most likely tests that ran nothing, not tests that passed,
-> and the conclusions drawn from them are not supported. Being re-run exactly as the tier runs them.
+## I claimed the known-failures list was wrong. It is right, and I was wrong.
 
-## The known-failures list is wrong, and one entry has been hiding a dead test since round 153
+31. **WITHDRAWN AND CORRECTED. Items 31 to 36 as first written were false, and I had pushed them as "the headline
+    finding of the night".** I ran each test with a directory as argv[2]. In all four of them argv[2] is `only`, a
+    LEAGUE FILTER. A path matches no league, so every case was filtered out and the test exited reporting success
+    over nothing: hl-hurt printed one bare "MATCH", boxscores printed "0 checks", game-page printed every count at
+    zero. I read those as "passes alone on both builds" and built a conclusion on them.
 
-31. **Two of the three round 153 entries do not belong there, measured one at a time on both builds.** The file's
-    own rule is that a name on it "must have been seen failing on the released build". That rule is not being kept,
-    and the effect is that a tier can print "7 known" over something nobody has checked.
+    Re-run exactly as the tier runs them, no argument and the build by environment only, ALL FOUR fail on the
+    PUBLISHED build:
 
-        call-pixel.js   published MISMATCH, 2 failed   CORRECTLY listed, a real failure on the live build
-        hl-hurt.js      published MATCH, ours MATCH    WRONGLY listed: it passes alone on BOTH builds
-        game-page.js    published MISMATCH, ours MISMATCH, and every count zero on both
+        hl-hurt.js     MISMATCH   baseball: 30 games, 0 with someone hurt, 273 clips
+        polish.js      MISMATCH   1 check failed, 68 lines of real output
+        boxscores.js   MISMATCH   6 of 51 checks. Not "0 checks": 51.
+        game-page.js   MISMATCH   7 of 4583 checks (lookup 7 of 1491, body 33, screens 3045)
 
-32. **hl-hurt only fails inside a tier.** Alone it MATCHes on the published build and on ours. That is the trap
-    CLAUDE.md already records for hk-ot: a browser test run beside others gets a starved render loop and reports
-    what looks exactly like a regression. It does not belong on the known list at all; it belongs on the run-alone
-    list beside hk-ot.
+    So every name on the known list earns its place, the file's rule has been kept, and "7 known" was accurate.
+    There is no dead test, game-page is not hiding anything, and the tier is not partly noise. I invented all of
+    that from four runs that did nothing, and the warning sign was in my own logs: a 159-second test finishing in
+    under a minute with every count at zero.
 
-33. **game-page is a dead test, and this is the fourth of its kind tonight.** On BOTH builds it reports "the lookup
-    check never ran (lookup 0, clicked 0, body 0, season2 0, screens 0)". Every count is zero, so it is not failing
-    a check, it is running none. It has sat on the known list since round 153 looking like a known behavioural
-    failure, which means "every played game opens its own page" has in truth been unchecked since then. That is
-    exactly the shape of item 24, and it is the one that found a real hole: this test exists because round 137 found
-    31 bowl cards and 27 playoff cards carrying no button at all, and nothing has verified that since round 153.
+32. **The one real finding that survives, and it is small.** Given a filter that matches nothing, these tests
+    report MATCH rather than failing. boxscores literally prints "0 checks" and then MATCH. That is the rule this
+    very file states as item 23, unapplied to the tests themselves: a run that checks nothing must fail, not pass.
+    It did not cost anything tonight because the tier never passes a filter, but it is what let my mistake look
+    like a result for an hour. A one-line empty guard in each, for round 155.
 
-    NOT fixed tonight, because fixing it means finding out what it is really meant to reach and that is a build, not
-    a note. It is the first item of round 155, ahead of the cup wording.
-
-## The headline finding of the night: the gate is partly noise, and the known list legitimises it
-
-34. **The headline. Of tonight's seven "known failures, not investigated", only two are known failures.** Each was
-    run ALONE against the published build and against ours. The line the tier prints is not true:
-
-        call-pixel.js    published MISMATCH (2 failed)        a real failure on the live build. Correct.
-        injury-games.js  published MISMATCH (1114 failed)     a real failure on the live build. Correct.
-        polish.js        MATCH on published, MATCH on ours    passes alone on both. Fails only in a tier.
-        boxscores.js     MATCH on published, MATCH on ours    passes alone on both, AND runs 0 checks.
-        hl-hurt.js       MATCH on published, MATCH on ours    passes alone on both. Fails only in a tier.
-        game-page.js     MISMATCH on both, every count zero   runs no checks at all, on either build.
-        fit.js           not checked
-
-    So three tests fail ONLY inside the tier, and two run no checks whatever. Four of the seven have been waved
-    through under a line that says someone checked them against the live build. Nobody had.
-
-35. **And the tier throws away the evidence.** run-all.js writes `timings.json` and nothing else: a failing test's
-    own output is discarded. So "known, not investigated" cannot be investigated afterwards, by me or by anyone.
-    The only way to find out why polish failed tonight at 284s is to run the whole thing again. That is why four
-    failures could sit behind one reassuring line for several rounds.
-
-36. **What this costs Ian, plainly.** He pays about 80 minutes for a tier whose headline number includes three
-    results that are not findings and two tests that check nothing, and the list that is supposed to separate real
-    from known is itself unverified. The two real ones are real and both are old. Round 155's first job is not the
-    cup wording: it is to keep each failure's output, re-verify every name on the known list against the published
-    build, and move the ones that only fail under load onto the run-alone list beside hk-ot. Until that is done,
-    read "N known" as "N unexamined".
+33. **What this says about me, which Ian should weigh.** The fault was not the wrong flag. It was that I got a
+    result that overturned several rounds of other people's work, found it exciting, and wrote it up as a headline
+    instead of asking why a test that takes 159 seconds had finished in forty. The advisor caught it from my own
+    pasted logs. A finding that says everyone before me was careless deserves more suspicion than one that says
+    they were right, not less.
