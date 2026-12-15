@@ -698,10 +698,28 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
 
   function push(home,q,start,res,aggr){
     if(home)st.h+=res.pts; else st.a+=res.pts;
+    /* round 156: the finish's clock on the LIVE path too. This is the path a WATCHED game takes and it is where
+       the cards are asked, so without it the clock would run only in simmed games and every card would still be
+       speaking possessions. Same window, same durations and same seeding as the simmed loop. */
+    let _cs=null;
+    if(fbClockV()){
+      const _lf=st.total-st.i;
+      if(st.sec===undefined&&_lf<=FB55_WIN){ st.sec=_lf*FB55_SEC; if(st.toH==null)st.toH=FB55_TO; if(st.toA==null)st.toA=FB55_TO }
+      if(st.sec!==undefined){
+        _cs=fbDriveSecs(res.kind,rng);
+        /* timeouts the OTHER side called on this drive: each stops the clock, so the drive spends less of it */
+        if(st.toSpend>0){ const n=Math.min(st.toSpend,FB55_TO);
+          _cs=Math.max(18,_cs-n*FB55_TOSEC);
+          if(home){ st.toA=Math.max(0,(st.toA==null?FB55_TO:st.toA)-n) } else { st.toH=Math.max(0,(st.toH==null?FB55_TO:st.toH)-n) }
+          st.toSpend=0 }
+        st.sec-=_cs;
+      }
+    }
     const drive={home:home,q:q,start:start,pts:res.pts,kind:res.kind,
                  h:st.h,a:st.a,n:st.i+1,aggr:aggr,note:res.note||null,
                  converted:(res.converted===undefined?null:res.converted),
                  togo:res.togo||null};
+    if(_cs!=null){ drive.secs=_cs; drive.left=Math.max(0,Math.round(st.sec)); drive.toH=st.toH; drive.toA=st.toA }
     if(res.kind==="FG"||res.kind==="MISS")drive.stall=res.stall;   // where the kick was from: the box score says how long
     // round 101: where a turnover on downs happened and where a fourth down was made, for the full match's plays
     if(res.kind==="DOWNS"&&res.stall!=null)drive.stall=res.stall; if(res.cv)drive.cv=res.cv;
@@ -716,7 +734,14 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
   }
 
   st.next=function(){
-    const regOver = st.i>=st.total||(st.endAfter!==undefined&&st.i>st.endAfter);
+    /* round 156: in the finish the LIVE game ends on the clock too, exactly as the simmed loop does. Without this
+       the live path still ended on the possession count, so the seconds a timeout saved bought nothing and the
+       card had no effect at all: measured, always taking one answer gave results bit-identical to always taking
+       the other, 205-193-2 either way. */
+    const _clk = fbClockV()&&st.sec!==undefined;
+    const regOver = (_clk ? (st.sec<FB55_MINPOSS&&st.i>=st.total) || st.i>=st.total+FB55_EXTRA
+                          : st.i>=st.total)
+                    ||(st.endAfter!==undefined&&st.i>st.endAfter);
     if(regOver){
       if(fbOTv54()){
         /* round 154: the same overtime the simmed game plays, one series per call of st.next, so a game being
@@ -825,6 +850,11 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
             st.prev="ONSIDE"; st.at=null; st.i++; return {drive:st.drives[st.drives.length-1],h:st.h,a:st.a} }
           st.prev="ONSIDEX"; st.at=null; st.onsideMiss=true }
         // fall through: their possession, from wherever the kick left it
+      } else if(stage==="clock"){
+        /* round 156: the answer rides the same path every other call does, so a replay spends the same timeouts.
+           push() reads st.toSpend on the drive it is about to time. */
+        st.stage=null; st.toSpend=(choice==="stop")?FB55_TO:0;
+        // fall through and play their drive with the clock stopped or running
       } else if(stage==="defend"){
         st.stage=null; st.dmode=(choice==="prevent"||choice==="pressure")?choice:null;
         // fall through and play their drive against it
@@ -853,6 +883,12 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
         oUsed.onside=true; if(home)st.callsA++; else st.callsH++; st.lateAsked=true;
         st.stage="onside"; st.pend={q:q};
         return {ask:onsideCall(d,left,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
+      /* round 156: their late drive with the clock live. Offered whether you lead or trail, because the timeout
+         matters either way, and only while you still have one to spend. */
+      if(fbClockV()&&!oUsed.clock&&st.sec!=null&&st.sec<=FB55_ASK&&st.sec>=30&&d>=-16&&d<=8&&((!home?st.toH:st.toA)>0)){
+        oUsed.clock=true; if(home)st.callsA++; else st.callsH++; st.lateAsked=true;
+        st.stage="clock"; st.pend={q:q};
+        return {ask:clockCall(d,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
       // their late drive, you ahead by a score or level
       if(!oUsed.defend&&d>=0&&d<=8&&left<=3){
         oUsed.defend=true; if(home)st.callsA++; else st.callsH++; st.lateAsked=true;
@@ -964,6 +1000,10 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
    season already in progress plays out exactly as it would have. */
 const FB55_V=55, FB55_SEC=150, FB55_TO=3, FB55_WIN=4
 const FB55_EXTRA=1;    /* the finish may run this many possessions past the old count, if the clock still has time in it */
+const FB55_ASK=170;    /* Instinct asked for the LAST TWO MINUTES, so that is when the timeout is asked about, even
+                          though the clock itself runs from the start of the finish. Measured without this: the card
+                          came up at 7:16, which is late but is not the two-minute drill. */
+const FB55_TOSEC=38;   /* a timeout stops the clock: about what stopping it saves between plays late on */
 const FB55_MINPOSS=90; /* and only if there is time for a possession at all: eight seconds on the clock is not a drive.
                           Measured without this: the leftover from four drives (600 seconds seeded, mean 148 spent) is a
                           few seconds, which granted a whole fifth possession in almost every game and put scoring a
@@ -1012,6 +1052,17 @@ function onsideCall(diff,left,C){
   return {k:"onside",h:`Down ${-diff} after your score`,
     b:`You need ${need}. ${ask} About one in eight is recovered; a miss hands them a short field. ${possLeft(left,false,C)}`,
     opts:[["onside","Onside kick"],["normal","Kick it deep, as your assistant would"]],left:left,diff:diff,you:you};
+}
+/* round 156 (Instinct: the last two minutes as a real decision). Its own card, because the defend card is already
+   asking how to defend and a card carries one intent. The trade is the real one: a timeout spent stopping their
+   clock now is one you will not have to stop it with later, and the clock you save is the clock your own drive
+   needs. It never says which is better. */
+function clockCall(diff,C){
+  const yours=C&&(C.cHome?C.toH:C.toA), n=(yours==null?FB55_TO:yours);
+  const need=diff===0?"You are level.":diff<0?`You are down ${-diff}.`:`You are up ${diff}.`;
+  return {k:"clock", h:`${fbSecSay(C&&C.sec)} left, they have the ball`,
+    b:`${need} Stopping the clock keeps time for a drive of your own; every timeout you spend here is one you will not have to stop it with later. You have ${fbTOSay(n)}.`,
+    opts:[["stop","Use your timeouts"],["run","Let it run, as your assistant would"]], left:null, diff:diff};
 }
 function defendCall(diff,left,C){
   // round 93: up 7 a touchdown ties it, up 8 it takes a touchdown and two (a tester: "only a touchdown beats a seven-point lead")
