@@ -814,11 +814,11 @@ function sportPlanFitLine(t,pl){ return planAmpV()?planFitWords(t,pl,{safe:"cont
    be a far bigger change than Ian asked for. */
 let BS_WX=null;
 const BS_WX_M={
-  cold:[{hr:0.85,hit:0.98},{hr:0.74,hit:0.96}],
-  heat:[{hr:1.08,hit:1.01},{hr:1.16,hit:1.02}],
-  wind:[{hr:0.88,hit:0.99},{hr:0.79,hit:0.98}],
-  rain:[{hr:0.95,hit:0.97},{hr:0.90,hit:0.94}],
-  snow:[{hr:0.85,hit:0.95},{hr:0.78,hit:0.92}] };
+  cold:[{hr:0.85,hit:1.00},{hr:0.74,hit:1.00}],
+  heat:[{hr:1.08,hit:1.00},{hr:1.16,hit:1.00}],
+  wind:[{hr:0.88,hit:1.00},{hr:0.79,hit:1.00}],
+  rain:[{hr:0.95,hit:0.99},{hr:0.90,hit:0.98}],
+  snow:[{hr:0.85,hit:0.98},{hr:0.78,hit:0.96}] };
 function bsWxP(p){
   if(!BS_WX||typeof ENGINE_V==="undefined"||ENGINE_V<53)return;
   const row=BS_WX_M[BS_WX.kind]; if(!row)return;

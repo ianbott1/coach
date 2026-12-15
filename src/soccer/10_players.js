@@ -85,15 +85,27 @@ const SC_ASSISTED=0.72;
    sheet had on in the scorer's unit at that minute, its assist to a team-mate on the pitch then, the shots by minutes;
    the keeper who started gets the saves (a rested starter scored and the keeper was never rotated because the names
    didn't follow the sheet). */
+/* Round 154, engine 54: resolve a stored XI slot through the man's stable rid, because a roster re-packs when a
+   man leaves and the raw index then points at whoever took the slot. Squad first, which is almost always the same
+   slot, then the league, so a man sold in January still owns the goals he scored in October. A man who has left
+   the league entirely resolves to nothing, exactly as before, so this cannot credit a stranger. */
+function scManOf(c,d0,i){
+  const rec=d0&&d0.xi0&&d0.xi0.men&&d0.xi0.men[c.side]&&d0.xi0.men[c.side][i];
+  if(!rec||!rec.rid)return c.R[i];
+  if(c.R[i]&&c.R[i].rid===rec.rid)return c.R[i];
+  const j=c.R.findIndex(m=>m&&m.rid===rec.rid); if(j>=0)return c.R[j];
+  if(typeof SEA!=="undefined"&&SEA&&SEA.roster){ const ks=Object.keys(SEA.roster);
+    for(let q=0;q<ks.length;q++){ const R=SEA.roster[ks[q]]||[], z=R.findIndex(m=>m&&m.rid===rec.rid); if(z>=0)return R[z] } }
+  return null }
 function scLines26(rng,c,d0){
   const o=c.side==="home"?"away":"home", tm=c.tm, xs=d0.xi0[c.side], star=p=>Math.max(0.5,1+(p.r-60)/20*0.45);
   const len=90+(c.drives.some(d=>d&&d.seg>=SEGS)?30:0), sg={};
   c.drives.forEach(d=>{ const L=d&&d.sb&&d.sb[c.side]; if(L)L.forEach(u=>{ if(!Array.isArray(u)&&sg[u]==null)sg[u]=d.seg }) });
   const men=[];
   if(d0.xi0.v===30){ const M=scMinutes30(d0,c.drives,c.side,len);   // engine 30 (round 117): every man on, by his minutes
-    Object.keys(M).map(Number).sort((x,y)=>x-y).forEach(i=>{ const x=M[i], p=c.R[i], m=x.to-x.from; if(p&&m>0)men.push({p:p,i:i,u:x.u,P:POS[x.u].p,min:m,from:x.from,to:x.to}) }) }
+    Object.keys(M).map(Number).sort((x,y)=>x-y).forEach(i=>{ const x=M[i], p=scManOf(c,d0,i), m=x.to-x.from; if(p&&m>0)men.push({p:p,i:i,u:x.u,P:POS[x.u].p,min:m,from:x.from,to:x.to}) }) }
   else POS.forEach((P,u)=>{ const a=xs[u]?BK(u):u, b=xs[u]?u:BK(u), m1=sg[u]!=null?Math.min(len,sg[u]*5):len;
-    [[a,m1,0],[b,len-m1,m1]].forEach(([i,m,from])=>{ const p=c.R[i]; if(p&&m>0)men.push({p:p,i:i,u:u,P:P.p,min:m,from:from,to:from+m}) }) });
+    [[a,m1,0],[b,len-m1,m1]].forEach(([i,m,from])=>{ const p=scManOf(c,d0,i); if(p&&m>0)men.push({p:p,i:i,u:u,P:P.p,min:m,from:from,to:from+m}) }) });
   const on=men.filter(x=>x.P!=="GK"), L=new Map(); on.forEach(x=>L.set(x.p.n,{goals:0,ast:0,shots:0,min:x.min}));
   const onAt=(x,m)=>x.from<m&&m<=x.to+(x.to>=len?60:0);   // stoppage and a long extra time stay with the man on at the end
   const ev=[]; c.drives.forEach(d=>(d.ev||[]).forEach(e=>{ if(e.k==="goal")ev.push(e) }));

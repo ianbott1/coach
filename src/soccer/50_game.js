@@ -769,6 +769,14 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
       st:{home:[H.sh,H.sot],away:[A.sh,A.sot]}};
     if(ENGINE_V>=22){ d.ap={home:H.app,away:A.app}; d.md={home:m.home,away:m.away}; if(st.subQ&&(st.subQ.home.length||st.subQ.away.length)){ d.sub=st.subQ; st.subQ=null } }   // round 108: how each side is playing and the mode it played the stretch in (the computer's late push or sit too), for the pitch (no draws)   // round 108: how each side is playing, for the pitch (no draws)
     if(XI){ if(s===0){ d.xi0={home:D30?H.on0.map(a=>a.slice()):H.on0.slice(),away:D30?A.on0.map(a=>a.slice()):A.on0.slice(),fm:{home:XI.home.fm,away:XI.away.fm}}; if(D30)d.xi0.v=30 }
+      /* Round 154, engine 54: the XI above is ROSTER INDICES, and a roster re-packs when a man leaves, so a box
+         built from it credits whoever now holds the slot, or drops him. Measured: Everton's Marcus Morgan scored
+         twice at step 28, moved to Leeds, and his two goals and two shots fell out of that match's box while the
+         panel, which reads the events, still named him. So the record now also carries WHO PLAYED: his stable rid
+         and his name, which no transfer changes. Old careers have no .men and fall back to the indices. */
+      if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=54&&s===0&&typeof SEA!=="undefined"&&SEA&&SEA.roster){
+        const mk=t=>{ const R=SEA.roster[t]||[], o={}; R.forEach((m,i)=>{ if(m&&m.rid)o[i]={rid:m.rid,n:m.n,p:m.p} }); return o };
+        try{ d.xi0.men={home:mk(g.home),away:mk(g.away)} }catch(e){} }
       ["home","away"].forEach(sd=>{ const L=st.S[sd].slog.filter(x=>x[0]===s); if(L.length){ d.sb=d.sb||{home:[],away:[]}; d.sb[sd]=L.map(x=>D30?x.slice(1):x[1]) } }) }   // engine 30: a change is [unit, the man off, the man on] (slots)   // engine 26: who started, and the changes as this stretch began (55_squad's minutes)
     if(ch42){ Object.defineProperty(d,"ch",{value:ch42.ch,enumerable:false,writable:true}); d.cz=sc42Pack(ch42.ch) }   // engine 42: the chains, and packed (kept with your games)
     st.drives.push(d); return d;

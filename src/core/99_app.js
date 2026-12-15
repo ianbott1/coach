@@ -200,6 +200,14 @@ function syncTail(r){ if(r&&Array.isArray(r.drives)&&r.drives.length>live.drives
    showed an overtime result nobody watched: Muse, 3 of 10) */
 function liveH(){ return live&&live.tailShow?live.tailShow.h:live.eng.h }
 function liveA(){ return live&&live.tailShow?live.tailShow.a:live.eng.a }
+/* Round 154 (Instinct, 14 December evening: "the header showed a new score one step before the narration and stats,
+   while the panel still read 0-0 and 1-0"). While a stretch is being played back, live.pb.d is a SYNTHETIC partial
+   object that is not in live.drives, so indexOf gives -1 and a panel cutting at it drew nothing while the board
+   read the real score. Measured in hockey: 130 of 884 frames with the board at 1 and the panel at 0. Core already
+   guarded this with if(i>=0); soccer and hockey did not. -1 now means every completed drive, which is what
+   live.hold.n holds, so the two surfaces agree. */
+function pbUpto(){ if(!live||!live.pb||!live.pb.d)return live&&live.drives?live.drives.length:0;
+  const i=live.drives.indexOf(live.pb.d); return i>=0?i:live.drives.length }
 function presentAsk(r,floorCall){
       if(lateFloorDue(live,true))live.lateShown=true;   // round 71: the late window has had its call
       live.ff=false;                            // skipping stops at your next call
