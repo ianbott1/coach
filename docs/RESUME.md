@@ -834,6 +834,30 @@ git checkout main && git merge --ff-only round149 && git push origin main
 
 **Running:** nothing.
 
+## CORRECTION, and what soccer's ledger failure actually is. 20:16, measured.
+
+I told Ian earlier that Everton's live panel "credits an opponent with two Everton goals". THAT WAS WRONG, and the
+error was mine: my probe matched men by SURNAME, Arsenal happen to have a Joe Morgan, so I read a false positive as
+proof. Measured properly, Marcus Morgan's own record says {"y":2025,"t":"Everton","p":"ST","s":{"g":17,"goals":9}}.
+He was EVERTON'S OWN STRIKER. He scored those two goals, and he is now at Leeds United #5.
+
+So the game recorded the match correctly. What loses him is the BOX SCORE. At engine 26 and up, soccer's teamLines
+takes the XI stored in the game's own drives (d.xi0) and that XI holds ROSTER INDICES, then resolves them against
+the roster handed in as c.R. When a man leaves the club the roster re-packs, so the stored indices no longer point
+at the men who played, and a transferred scorer falls out of the box of a match he played in.
+
+That is CLAUDE.md's named roster-slot trap: "match a man by his roster slot, not his name" cuts both ways, because
+a slot is only stable while the squad is. It is also exactly what BOTH testers put at the top of their lists this
+evening (see docs/FEEDBACK-2026-12-14-evening.md): one event ledger that every screen reads from.
+
+MEASURED: the test calls the game's OWN teamLines and gets 14 men for Everton, none of them Morgan, while the live
+panel (built from events) names him with 2 goals and the team box counts his 2 shots. NOT YET MEASURED: whether the
+game page a player can open shows the same gap. It calls the same function with the current roster, so it should,
+but I have not run it and will not claim it until I have.
+
+Weather did not cause this and does not touch it. Weather changed the course of that match, and the new course put
+a transferred man's goals into a fixture the test checks.
+
 ## THE TIER ON ROUND 153: read, 19:26. 5 new failures, 4 known. Here is every one, measured.
 
 The five were re-run against the PUBLISHED root build (BUILD_ID 607070c, zero weather markup) to separate mine from
