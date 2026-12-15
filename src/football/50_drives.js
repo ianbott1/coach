@@ -525,6 +525,7 @@ function playGame(rng, eloH, eloA, planH, planA, opts){
                     h:st.h,a:st.a,n:st.total+ot,aggr:"aggressive",note:"overtime",ot:true});
   }
   }
+  fbClockLedger(st,rng);
   return st;
 }
 
@@ -747,8 +748,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
         /* round 154: the same overtime the simmed game plays, one series per call of st.next, so a game being
            coached and a game being simmed end the same way. */
         const post=!!(ctx&&ctx.post), n0=st.otGuard||0;
-        if(st.otEnd||n0>=24||fbOTOver(n0,st.h,st.a,post))
-          return {done:true,h:st.h,a:st.a,drives:st.drives};
+        if(st.otEnd||n0>=24||fbOTOver(n0,st.h,st.a,post)){
+          fbClockLedger(st,rng);
+          return {done:true,h:st.h,a:st.a,drives:st.drives} }
         const n=st.otGuard=n0+1;
         fbSpecSet(ctx,fbOTHome(n));
         const d=fbOTPlay(n,rng,eloH,eloA,{home:smOf(true),away:smOf(false)},st.total,st.prev,st.at,post);
@@ -758,8 +760,9 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
         st.prev=d.kind; st.at=d.stall;
         return {drive:d,h:st.h,a:st.a};
       }
-      if(st.h!==st.a||st.otGuard>24)
-        return {done:true,h:st.h,a:st.a,drives:st.drives};
+      if(st.h!==st.a||st.otGuard>24){
+        fbClockLedger(st,rng);
+        return {done:true,h:st.h,a:st.a,drives:st.drives} }
       // overtime, both teams from the opponent's 25
       st.otGuard=(st.otGuard||0)+1;
       const home=(st.otGuard%2===1); fbSpecSet(ctx,home);
@@ -1025,6 +1028,33 @@ function fbClockNext(){ return typeof ENGINE_NOW!=="undefined"&&ENGINE_NOW>=FB55
 function fbDriveSecs(kind,rng){
   const b=(FB55_DUR[kind]!=null)?FB55_DUR[kind]:FB55_SEC;
   return Math.max(18, Math.round(b+(rng?rng.range(-34,34):0))) }
+/* round 156, the one ledger (Instinct #2, Muse #1: "one event record feeds all three surfaces"). Until now every
+   drive line on the rewatch took its clock from `fbClock(q,idx,total)`, which INTERPOLATES: 3600*(total-idx)/total
+   with a ((idx*37)%40) jitter on top. That is the same shape as the "About 6 minutes" guess a tester already caught,
+   laid over possessions. So the game now RECORDS how long each drive took, and the screen reads that record.
+   The finish's drives keep the exact seconds they really spent, so the decision and the display cannot disagree;
+   the earlier drives are scaled to fill what is left of the hour. Durations do not feed any outcome outside the
+   finish's own window, so this moves no result: proved by the forced-54 goldens and the engine-55 point totals. */
+function fbClockLedger(st,rng){
+  if(!fbClockV()||!st||!st.drives||!st.drives.length)return;
+  const ds=st.drives, GAME=3600;
+  /* Its OWN rng, seeded from this game's own record. Drawing from the game's rng here moved NINE golden fields at
+     engine 55, `games`, `rec`, `history` and `champion` among them: the pass consumed from the shared stream and
+     every game after it in the season came out different. Measured, not reasoned: the forced-54 fingerprints were
+     identical throughout, which is what hid it. A clock written after the fact must not touch the stream that
+     decided the game. */
+  const lrng=new RNG(1+(((st.h|0)*73856093)^(((st.a|0)*19349663)>>>0)^((ds.length*83492791)>>>0)));
+  let spent=0, loose=[];
+  ds.forEach(d=>{ if(d.secs!=null)spent+=d.secs; else loose.push(d) });
+  if(loose.length){
+    const raw=loose.map(d=>fbDriveSecs(d.kind,lrng));
+    const want=Math.max(loose.length*24, GAME-spent), sum=raw.reduce((t,v)=>t+v,0)||1;
+    const k=want/sum;
+    loose.forEach((d,i)=>{ d.secs=Math.max(24,Math.round(raw[i]*k)) });
+  }
+  let el=0;
+  ds.forEach(d=>{ el+=d.secs; d.left=Math.max(0,GAME-el); d.clocked=true });
+}
 function fbSecSay(sec){ const v=Math.max(0,Math.round(sec)); const m=Math.floor(v/60), ss=v%60;
   return m+":"+(ss<10?"0":"")+ss }
 function fbTOSay(n){ return n<=0?"no timeouts":n===1?"one timeout":n===2?"two timeouts":"all three timeouts" }

@@ -31,6 +31,11 @@ function kickerName(team){ if(typeof fbSpecName==="function"){ const n=fbSpecNam
 function fbClockF(q,x,total){ if(q>=5)return ""; const j=k=>((Math.floor(k)*37)%40), f=x-Math.floor(x), jit=j(x)*(1-f)+j(x+1)*f;
   const left=3600*(total-x)/total, inQ=Math.max(0,Math.min(900,Math.round(left-(4-q)*900-jit)));
   return Math.floor(inQ/60)+":"+String(inQ%60).padStart(2,"0") }
+/* round 156: the recorded clock, read off the drive's own `left` (seconds remaining in the game) and shown as the
+   time left in its quarter, which is what a scoreboard shows. */
+function fbClockOf(q,left){ if(q>=5)return "";
+  const inQ=Math.max(0,Math.min(900,Math.round(left-(4-Math.min(4,q))*900)));
+  return Math.floor(inQ/60)+":"+String(inQ%60).padStart(2,"0") }
 function fbClock(q,idx,total){ if(q>=5)return ""; const left=3600*(total-idx)/total, inQ=Math.max(5,Math.min(900,Math.round(left-(4-q)*900-((idx*37)%40))));
   return Math.floor(inQ/60)+":"+String(inQ%60).padStart(2,"0") }
 /* round 79 (engine 7): the run of play's draw is seeded by the fixture, not the final score. Seeded by the score, a live
@@ -118,7 +123,11 @@ function driveScript(g,drives,rosters){
     else if(d.kind==="SAF"){ text=`${dn(0)} brings him down in the end zone \u2014 safety`; }   // no new draw here: the rows after it must not move
     else { text=rng.pick(OUTTXT[d.kind]||["punt"]); }
     const sec=Math.max(5,Math.round(890-((d.n-1)%6+1)*140-rng.range(0,50)));   // (still drawn: the next row's draws stay as they were)
-    const ck=ENGINE_V>=7?(fbClock(d.q,di,tot)||"OT"):Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
+    /* round 156, the one ledger: where the game RECORDED how long each drive took (engine 55), show the recorded
+       clock. fbClock below only interpolates from the drive's position, so for a game that carries the record the
+       two could disagree, and the timeout card quotes the record. */
+    const ck=(d.clocked&&d.left!=null)?fbClockOf(d.q,d.left)
+            :ENGINE_V>=7?(fbClock(d.q,di,tot)||"OT"):Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
     return {n:d.n,q:d.q,clock:ck,
       team:d.home?g.home:g.away, pts:d.pts, outcome:d.kind, text:text, who:who, miss:miss,
       start:d.start, end:d.pts>0?100:Math.min(95,d.start+20),
