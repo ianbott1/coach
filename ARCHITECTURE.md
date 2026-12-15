@@ -6398,6 +6398,47 @@ seasons, 2 pro and 4 college careers): see CHANGELOG-review/integrity.md.
 - Soccer: the Premier League is a little too predictable (rank corr ~0.9).
 - Pro hockey: year-to-year correlation of records 0.40 (NHL ~0.5).
 
+## Round 155 (15 December 2026, in progress): the cups say which cup they are; engine 55
+
+**Instinct's item 8, three slips, two of them one fault.** All three were reproduced on a real screen before a
+line changed, which is what found the shared root.
+
+The screen dump of soccer's own golden walk (`SCREENS=<dir> node test/golden.js dist/soccer-coach.html --fast`)
+showed a tie headed `CARABAO CUP QUARTER-FINAL · AWAY at Chelsea` carrying, directly beneath it,
+`FA CUP  A tie between equals. Level after ninety: extra time, then penalties.` Every cup tie is drawn through
+`LEAGUE.cup`, and in this league `LEAGUE.cup` IS the FA Cup: its tag, its rule, its round table and its name.
+Round 146 added per-game hooks (`tagFor`, `ruleFor`, `viewTabFor`, `viewLabelFor`) when the European ties hit the
+same wall, and Europe implemented `tagFor` only, so a Carabao tie fell through to the FA Cup's answers.
+
+The second slip is the same fault reaching further, and is the one worth remembering. The progression line in
+`99_app.js` read `LEAGUE.cup.rounds[g.round+1]` with a CARABAO round index. The FA Cup's table opens with two
+qualifying rounds that the Carabao does not have, so the indexes are two apart the whole way down: measured,
+`CUP_ROUNDS[1].name` is "fourth qualifying round" where `LCUP_ROUNDS[0].name` is "first round". Winning the
+Carabao first round therefore announced a qualifying round of a different competition, and winning the trophy
+would have read "FA Cup winners".
+
+The third was a gate on the wrong subject: the Cups and Europe panel asked whether the SEASON has a European
+competition (`if(E&&E.comp)`), not whether this club is in it, and `SEA.euro.comp` is set in every career.
+Measured on Birmingham City, a tier 2 club: `SEA.euro` is `{"comp":"ucl"}` while the club has 0 European ties in
+`SEA.sched` and is not one of the 36 in `SEA.euro.clubs`.
+
+**The fixes keep round 146's shape.** `cupRoundsFor(g)` and `cupNameFor(g)` sit beside `cupTagFor`, same
+fallback. `89b_lcup.js` loads after `88_euro.js` and WRAPS what Europe set rather than replacing it, so a
+European tie keeps Europe's answers and an FA Cup tie keeps the FA Cup's; only a fixture carrying `lcup` is
+answered by the Carabao. Its rule line states what the code really does to a level tie, which is penalties with
+no extra time (`lcupPlay` sets `r.pens` straight from `r.hp===r.ap`), and two legs on aggregate in the semi-final.
+
+**Measured after:** the Carabao first round now leads to the second round, its final falls through to "Carabao
+Cup winners", the FA Cup and Europe are untouched, and the Europe row is true for Arsenal and false for
+Birmingham. Soccer's ten node tests all MATCH, `sc-engine` reporting goals a game 2.68 against the 2.67 target.
+
+**Proving a display change is a display change, with the engine number in the way.** Both goldens moved
+`universe` as well as `screens`, which wording must never do. Run on the same build with `ENGINE_NOW=54`, forcing
+the round's own engine bump back out, ONLY `screens` differs, in the fast walk and in the full one across both
+clubs and every season. So the `universe` move is the engine number and nothing else. The goldens are
+deliberately NOT re-recorded: the round's build list is still open, and recording into an open list is the round
+151 mistake that cost three re-records in one night.
+
 ## Round 154 (15 December 2026): weather you can see, real overtimes, added time; engine 54
 
 Built in two sessions at once: football (both overtimes, ties, the Super Bowl's number, the kicking ceiling, and
