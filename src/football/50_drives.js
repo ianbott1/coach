@@ -456,6 +456,12 @@ function playGame(rng, eloH, eloA, planH, planA, opts){
                      sec:fbClockAt(st,i), toH:st.toH, toA:st.toA, cHome:home,   /* round 156: the finish's real clock */
                    mine: opts.userIsHome?st.h:st.a, theirs: opts.userIsHome?st.a:st.h};
         const dp=decisionPoint(ctx,true);
+        /* round 159, the one ledger on the LIVE header. The card's time is ctx.sec (fbClockAt): the number
+           possLeft renders as "M:SS left". The header beside it was building its own time with fbClock, an
+           interpolation, so the screen and the card could disagree in the SAME frame. Carrying the number on the
+           decision itself is what makes them agree, and it is available exactly when a card is up, which a
+           drive's recorded `left` is not: measured, that fired in 35 of 1092 frames and every one at 0:00. */
+        if(dp&&ctx.sec!=null&&dp.sec==null)dp.sec=ctx.sec;
         if(dp){
           const choice=opts.decide(dp,ctx);
           st.used[dp.k]=true;
@@ -885,7 +891,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
       if(!oUsed.onside&&(st.prev==="TD"||st.prev==="FG")&&d<0&&d>=-16&&left<=4){
         oUsed.onside=true; if(home)st.callsA++; else st.callsH++; st.lateAsked=true;
         st.stage="onside"; st.pend={q:q};
-        return {ask:onsideCall(d,left,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
+        return {ask:Object.assign(onsideCall(d,left,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),{sec:st.sec}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
       /* round 156: their late drive with the clock live. Offered whether you lead or trail, because the timeout
          matters either way, and only while you still have one to spend. */
       /* round 156: THE CARD IS NOT ASKED. It was built, measured and withdrawn in the same round, and the reason is
@@ -912,7 +918,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
       if(!oUsed.defend&&d>=0&&d<=8&&left<=3){
         oUsed.defend=true; if(home)st.callsA++; else st.callsH++; st.lateAsked=true;
         st.stage="defend"; st.pend={q:q};
-        return {ask:defendCall(d,left,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
+        return {ask:Object.assign(defendCall(d,left,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),{sec:st.sec}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
     }
     if(!st.stage)st.lateAsked=false;
 
@@ -940,8 +946,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     if(isUser&&!st.stage&&restNow&&!(home?st.usedH:st.usedA).rest){
       (home?st.usedH:st.usedA).rest=true; st.stage="rest"; st.pend={q:q}; st.startHold=start;
       return {ask:{k:"rest",h:`Up ${mine-theirs} in the ${q>=4?"fourth":"third"} quarter`,
-        b:`Rest your starters? The backups run the clock out: a lead this size usually holds, though not always, and nobody gets hurt on the sideline. ${(c=>c?c+" left in the "+(q>=4?"game":"third quarter")+".":"")(fbClock(q,i,st.total))}`,
-        opts:[["rest","Rest the starters"],["keep","Keep them in until it's safe"],["normal","Leave it to your assistant"]]},mine:mine,theirs:theirs,q:q,side:side} }
+        b:`Rest your starters? The backups run the clock out: a lead this size usually holds, though not always, and nobody gets hurt on the sideline. ${(c=>c?c+" left in the "+(q>=4?"game":"third quarter")+".":"")(st._clk=st.sec!=null?fbSecSay(st.sec):fbClock(q,i,st.total))}`,
+        opts:[["rest","Rest the starters"],["keep","Keep them in until it's safe"],["normal","Leave it to your assistant"]],sec:st.sec,clk:fbClockV()?st._clk:null},mine:mine,theirs:theirs,q:q,side:side} }
 
     // ---- strategic call before the snap ----
     if(isUser&&calls()<MAX_CALLS&&!st.stage){
@@ -949,6 +955,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
                      sec:fbClockAt(st,i), toH:st.toH, toA:st.toA, cHome:home,   /* round 156: the finish's real clock */
                  mine:mine,theirs:theirs};
       const dp=decisionPoint(ctx,true);
+      if(dp&&ctx.sec!=null&&dp.sec==null)dp.sec=ctx.sec;
       if(dp){
         used[dp.k]=true; called();
         st.stage="strategy"; st.pend={q:q,start:start,k:dp.k};
