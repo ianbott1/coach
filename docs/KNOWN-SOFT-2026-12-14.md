@@ -248,8 +248,13 @@ tie at all, so none of this was exercised`, so its 15 checks on a tie standing, 
 breaking the seeding are all vacuous.
 NOT caused by round 156's clock. Identical on the published build (engine 52), on this build forced to engine 54,
 and on this build at 55: zero ties, same MISMATCH, all three.
-Why it is structural rather than a bug: a tie needs overtime to finish level, and overtime is 0.2 to 0.3% of games
-by measurement, so 816 games is nowhere near enough to see one. The tool is in the same family as hockey's two dead
+**CORRECTED, 15 December.** The reason I first gave was wrong. I wrote that overtime is 0.2 to 0.3% of games, so
+816 would never show a tie. That figure came from the simmed finish baseline, not from overtime itself.
+`tools/measure/fb-overtime.js` measures it directly over 4,000 games: **4.5% reach overtime** (178 games), which is
+ten to twenty times what I claimed, so the sample is not the explanation. What that tool also shows is the real
+reason: **0 of those 178 ended level**, 0 hit the 24-series cap, and 51 ran past the ten-minute budget. Since round
+154 both sides always get the ball (possessions per overtime game {2:127, 4:41, 6:4, 8:4, 10:1, 16:1}), and
+overtime keeps going until somebody is ahead, so a tie is close to unreachable BY DESIGN rather than by rarity. The tool is in the same family as hockey's two dead
 calibration tools that round 156 fixed: it has been asserting nothing for as long as it has existed.
 Left alone deliberately. Making ties reachable is an engine change with its own calibration, not part of this
 round, and the honest fix may instead be for the tool to CONSTRUCT a tie rather than wait for one, which is what

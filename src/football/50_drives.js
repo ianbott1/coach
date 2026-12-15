@@ -1099,7 +1099,12 @@ function possLeft(left,mineNext,C){
      Outside it, and on engine 54 and below, it still says possessions, which is this file's older exact answer. */
   if(C&&C.sec!=null){
     const yours=C.cHome?C.toH:C.toA;
-    return `${fbSecSay(C.sec)} left. You have ${fbTOSay(yours==null?FB55_TO:yours)}.`;
+    /* round 156: the timeouts are NOT spoken here. With the card withdrawn nothing spends them, and measured over
+       400 games the sentence had exactly one form: 352 cards, 352 of them "all three timeouts". A line that is
+       always the same tells the player nothing, so the card says the clock and stops. The timeouts stay on the
+       drive record (`drive.toH`/`toA`), which is what test/fb-clock.js keys the finish on, so they are there for
+       the day a decision spends them again. */
+    return `${fbSecSay(C.sec)} left.`;
   }
   const you=mineNext?Math.ceil(left/2):Math.floor(left/2), them=left-you;
   return `Possessions left: ${you} for you, ${them} for them.`;
