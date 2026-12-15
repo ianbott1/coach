@@ -198,6 +198,12 @@ The football items are the football session's own words; the weather ones are mi
     Still NOT looked at with players on: baseball, and football's yard-numbered field, which the football session
     measured for contrast but nobody has viewed mid-play.
 
+> **UNVERIFIED, BEING RE-RUN (items 31 to 36). Do not act on these.** I ran each test with a directory as
+> argv[2]; the tier runs them with no argument. The logs show the runs did no work: hl-hurt printed a single
+> "MATCH" where it prints a line per game, boxscores printed "0 checks", game-page finished with every count at
+> zero. So the "MATCH on both builds" rows below are most likely tests that ran nothing, not tests that passed,
+> and the conclusions drawn from them are not supported. Being re-run exactly as the tier runs them.
+
 ## The known-failures list is wrong, and one entry has been hiding a dead test since round 153
 
 31. **Two of the three round 153 entries do not belong there, measured one at a time on both builds.** The file's
