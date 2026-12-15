@@ -61,12 +61,24 @@ wording work is gated by the targeted tests plus reading the screen. What ran:
    gated missed tackles), roster generation, the draft, and the formation drawing. It is a round of its own and
    it should be named as one, not slipped into a batch. I did NOT start it at 06:00 with three rounds unmerged.
 
-3. **test/hk-engine.js and test/hk-decisions.js crash outright** on this build and the published one
-   (`planAmpV is not defined`, `R_SLOPE is not defined`). Neither is in any tier, so they are hand-run
-   calibration tools that have bit-rotted. `test/sc-engine.js` is likewise unregistered.
-4. **Instinct's items 7, 9 and 10**: pro football's last two minutes as a real decision, assistant coherence,
+3. **DONE. test/hk-engine.js and test/hk-decisions.js were dead; both now run, and a guard stops it recurring.**
+   Each builds a sandbox from hockey's engine file alone, and that file came to need R_SLOPE (hockey/10_players.js)
+   and planAmpV (core/93_attrs.js). The prelude now lifts the real definitions out of the real files by pattern and
+   THROWS at startup if one cannot be found. `test/hk-tools-run.js`, about 15 seconds, is registered in the fast
+   tier and proved both ways (exit 1 on the crashing version from HEAD, exit 0 on the fixed one).
+   Hockey's figures, first read in an unknown number of rounds: goals/team 3.03 (target 3.0-3.1), shots 29.4
+   (28-29), save% .897 (.900), PP 20.9% (21), OT 23.5% (23), shootouts 8.0% (7), **home edge 56.9% against 54**,
+   which is the one figure out. The underdog's best plan is to clog it up, by 1.5 points.
+   A sweep of the other eight calibration tools found NO further dead ones. Two looked broken and were my own
+   fault: I passed `300` to all of them, and `board-hold.js` reads argv[2] as the BUILD DIRECTORY, so it went
+   looking for `./300/`. That is the same argument trap that cost real time earlier in the night.
+   Worth knowing for a soccer round: `sc-engine.js` runs and reports **home wins 37.9% against a Premier League
+   45%**, with goals/game 2.68 against 2.8-2.9. Not investigated.
+
+
+5. **Instinct's items 7, 9 and 10**: pro football's last two minutes as a real decision, assistant coherence,
    rematches asking new questions. None has been started.
-5. **Soccer's late-career spread**: settled as added time's doing and inside the band, but a third change pushing
+6. **Soccer's late-career spread**: settled as added time's doing and inside the band, but a third change pushing
    the same way would start to matter. Worth a look before the next simulation change to soccer.
 
 ## Found in passing, not fixed
