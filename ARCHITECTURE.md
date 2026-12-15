@@ -6432,6 +6432,24 @@ no extra time (`lcupPlay` sets `r.pens` straight from `r.hp===r.ap`), and two le
 Cup winners", the FA Cup and Europe are untouched, and the Europe row is true for Arsenal and false for
 Birmingham. Soccer's ten node tests all MATCH, `sc-engine` reporting goals a game 2.68 against the 2.67 target.
 
+**Ice time in a finished game's box score (hockey).** Testers had season ice time on the player page and none
+in a finished game's box. The minutes are made in the LINES pass (`hockey/10_players.js`, engine 34 and up),
+which writes them onto `drives[0]`, and that pass runs only inside `Season._creditV4`, when the game is first
+played. A finished game keeps no drives, so the box replays it (`96_moments.replayGame`) and the minutes were
+recomputed by nobody, while the same numbers sat in the season totals the whole time. `replayGame` now calls a
+per-sport `sportReplayFill` on the REPLAYED copy, and hockey re-runs the lines pass for both sides, seeded as the
+season seeds it (`year|step|home|away|side`) so the minutes shown are the minutes played. It credits nothing:
+crediting is `_creditV4`'s own loop over what `teamLines` RETURNS, and that return value is discarded here.
+Measured (`test/hk-toi.js`, five groups on three games): the box goes 1103 to 1321 characters and the column
+appears, 36 men, 7.8 to 24 minutes, identical across two replays, per-game logs untouched. On the published build
+the test FAILS 9 of 15, which is what makes the pass evidence. Note why this survived so long: the golden walk
+never opens a hockey box score, so no golden could ever have caught it.
+
+**The engine number: round 155 stays on 54.** It was bumped to 55 out of habit when the round opened and then
+put back, because the diff adds ZERO lines gated on 55. The number exists to gate new behaviour and this round
+has none. The bump bought nothing and cost a `universe` move in every golden, which would have meant re-recording
+all seven for no behavioural reason.
+
 **Proving a display change is a display change, with the engine number in the way.** Both goldens moved
 `universe` as well as `screens`, which wording must never do. Run on the same build with `ENGINE_NOW=54`, forcing
 the round's own engine bump back out, ONLY `screens` differs, in the fast walk and in the full one across both
