@@ -222,3 +222,31 @@ The football items are the football session's own words; the weather ones are mi
 
     NOT fixed tonight, because fixing it means finding out what it is really meant to reach and that is a build, not
     a note. It is the first item of round 155, ahead of the cup wording.
+
+## The headline finding of the night: the gate is partly noise, and the known list legitimises it
+
+34. **The headline. Of tonight's seven "known failures, not investigated", only two are known failures.** Each was
+    run ALONE against the published build and against ours. The line the tier prints is not true:
+
+        call-pixel.js    published MISMATCH (2 failed)        a real failure on the live build. Correct.
+        injury-games.js  published MISMATCH (1114 failed)     a real failure on the live build. Correct.
+        polish.js        MATCH on published, MATCH on ours    passes alone on both. Fails only in a tier.
+        boxscores.js     MATCH on published, MATCH on ours    passes alone on both, AND runs 0 checks.
+        hl-hurt.js       MATCH on published, MATCH on ours    passes alone on both. Fails only in a tier.
+        game-page.js     MISMATCH on both, every count zero   runs no checks at all, on either build.
+        fit.js           not checked
+
+    So three tests fail ONLY inside the tier, and two run no checks whatever. Four of the seven have been waved
+    through under a line that says someone checked them against the live build. Nobody had.
+
+35. **And the tier throws away the evidence.** run-all.js writes `timings.json` and nothing else: a failing test's
+    own output is discarded. So "known, not investigated" cannot be investigated afterwards, by me or by anyone.
+    The only way to find out why polish failed tonight at 284s is to run the whole thing again. That is why four
+    failures could sit behind one reassuring line for several rounds.
+
+36. **What this costs Ian, plainly.** He pays about 80 minutes for a tier whose headline number includes three
+    results that are not findings and two tests that check nothing, and the list that is supposed to separate real
+    from known is itself unverified. The two real ones are real and both are old. Round 155's first job is not the
+    cup wording: it is to keep each failure's output, re-verify every name on the known list against the published
+    build, and move the ones that only fail under load onto the run-alone list beside hk-ot. Until that is done,
+    read "N known" as "N unexamined".
