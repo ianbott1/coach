@@ -434,6 +434,13 @@ function playGame(rng, eloH, eloA, planH, planA, opts){
   const M=fbSideMods(opts.ctx,planH||"balanced",planA||"balanced",opts.decide?{home:!!opts.userIsHome,away:!opts.userIsHome}:null);   // engine 14: each side's shape against the other's
   for(let i=0;i<st.total;i++){
     if(st.endAfter!==undefined&&i>st.endAfter)break;   // clock ran out
+    /* round 155/156: the finish on a real clock. The window opens once (FB55_WIN possessions to go) and from
+       there the game ends when the SECONDS run out, not when the possessions do. */
+    if(fbClockV()){
+      const _lf=st.total-i;
+      if(st.sec===undefined&&_lf<=FB55_WIN){ st.sec=_lf*FB55_SEC; st.toH=FB55_TO; st.toA=FB55_TO; st.winAt=i }
+      if(st.sec!==undefined&&st.sec<=0)break;
+    }
     const home=i%2===0;
     fbSpecSet(opts.ctx,home);
     const start=nextStart(rng,st.prev,st.at);
@@ -446,6 +453,7 @@ function playGame(rng, eloH, eloA, planH, planA, opts){
       const isUser = home ? opts.userIsHome : !opts.userIsHome;
       if(isUser){
         const ctx={q:q, idx:i, total:st.total, startYd:start, used:st.used, rng:rng,
+                     sec:st.sec, toH:st.toH, toA:st.toA, cHome:home,   /* round 156: the finish's real clock, undefined before the window opens */
                    mine: opts.userIsHome?st.h:st.a, theirs: opts.userIsHome?st.a:st.h};
         const dp=decisionPoint(ctx,true);
         if(dp){
@@ -482,8 +490,10 @@ function playGame(rng, eloH, eloA, planH, planA, opts){
        invented: 19 to 52 yards in the drive chart and the box score, and 42 yards in every single highlight clip,
        because mkKick falls back to the 75 when there is no stall. Kicks only: nothing else changes shape. */
     const dst=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=54&&(res.kind==="FG"||res.kind==="MISS"))?{stall:res.stall}:null;
+    let _sp=null;
+    if(fbClockV()&&st.sec!==undefined){ _sp=fbDriveSecs(res.kind,rng); st.sec-=_sp }
     st.drives.push(Object.assign({home:home,q:q,start:start,pts:res.pts,kind:res.kind,
-                    h:st.h,a:st.a,n:i+1,aggr:aggr},dst||{}));
+                    h:st.h,a:st.a,n:i+1,aggr:aggr},_sp!=null?{secs:_sp,left:Math.max(0,Math.round(st.sec))}:{},dst||{}));
     st.prev=res.kind; st.at=res.stall;
   }
   // overtime rather than an arbitrary tiebreak
@@ -842,12 +852,12 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
       if(!oUsed.onside&&(st.prev==="TD"||st.prev==="FG")&&d<0&&d>=-16&&left<=4){
         oUsed.onside=true; if(home)st.callsA++; else st.callsH++; st.lateAsked=true;
         st.stage="onside"; st.pend={q:q};
-        return {ask:onsideCall(d,left),mine:oMine,theirs:oTheirs,q:q,side:oth} }
+        return {ask:onsideCall(d,left,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
       // their late drive, you ahead by a score or level
       if(!oUsed.defend&&d>=0&&d<=8&&left<=3){
         oUsed.defend=true; if(home)st.callsA++; else st.callsH++; st.lateAsked=true;
         st.stage="defend"; st.pend={q:q};
-        return {ask:defendCall(d,left),mine:oMine,theirs:oTheirs,q:q,side:oth} }
+        return {ask:defendCall(d,left,{sec:st.sec,toH:st.toH,toA:st.toA,cHome:!home}),mine:oMine,theirs:oTheirs,q:q,side:oth} }
     }
     if(!st.stage)st.lateAsked=false;
 
@@ -881,6 +891,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
     // ---- strategic call before the snap ----
     if(isUser&&calls()<MAX_CALLS&&!st.stage){
       const ctx={q:q,idx:i,total:st.total,startYd:start,used:used,rng:rng,
+                     sec:st.sec, toH:st.toH, toA:st.toA, cHome:home,   /* round 156: the finish's real clock, undefined before the window opens */
                  mine:mine,theirs:theirs};
       const dp=decisionPoint(ctx,true);
       if(dp){
@@ -937,14 +948,46 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
   return st;
 }
 
+/* ============ engine 55 (round 156): pro football's finish on a real clock ============
+   Instinct: "Pro football's last two minutes as a real decision: clock and timeouts, not possessions left."
+   The trap this file already records is that "About 6 minutes" used to be a GUESS laid over possessions, which a
+   tester caught, so the fix was to speak in exact possessions. Converting possessions back into minutes for the
+   card would be that same guess again. So the clock here is REAL: once the finish opens, the window carries
+   seconds, every drive in it spends its own duration, and how many possessions still fit EMERGES from the time
+   rather than being counted out in advance.
+   Anchored, not invented: a pro side holds the ball about 30 minutes a game over DRIVES_PER_TEAM drives, which is
+   150 seconds a possession, and that is this file's own pace (12 a team, 24 a game, 3600 seconds). The split
+   BETWEEN kinds is modelled, not measured: a scoring drive runs longer than a three-and-out, and the averages are
+   set so the mean still lands on 150 and a 60-minute game still holds.
+   Body of the game untouched: before the window nothing is timed and nothing is drawn, so any drift is capped to
+   the finish. Pro only (college shares this file and has its own clock rules) and gated on ENGINE_V>=55, so a
+   season already in progress plays out exactly as it would have. */
+const FB55_V=55, FB55_SEC=150, FB55_TO=3, FB55_WIN=4;   /* the window: the last four possessions, the same point onsideCall already treats as late */
+const FB55_DUR={TD:172,FG:158,PUNT:138,DOWNS:124,TO:96};
+function fbClockV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=FB55_V&&typeof LEAGUE!=="undefined"&&LEAGUE&&LEAGUE.id==="nfl" }
+function fbClockNext(){ return typeof ENGINE_NOW!=="undefined"&&ENGINE_NOW>=FB55_V }
+/* a drive's own duration. Deterministic from the game's rng, so a replay spends the same seconds. */
+function fbDriveSecs(kind,rng){
+  const b=(FB55_DUR[kind]!=null)?FB55_DUR[kind]:FB55_SEC;
+  return Math.max(18, Math.round(b+(rng?rng.range(-34,34):0))) }
+function fbSecSay(sec){ const v=Math.max(0,Math.round(sec)); const m=Math.floor(v/60), ss=v%60;
+  return m+":"+(ss<10?"0":"")+ss }
+function fbTOSay(n){ return n<=0?"no timeouts":n===1?"one timeout":n===2?"two timeouts":"all three timeouts" }
+
 /* how much game is left, in the engine's own clock: possessions. "About 6 minutes" was a guess on top of it
    (Grokbot: late calls without the exact time); the drives left are exact. left counts this one. */
-function possLeft(left,mineNext){
+function possLeft(left,mineNext,C){
+  /* round 156: inside the finish the game really is carrying seconds, so the card says the time and the timeouts.
+     Outside it, and on engine 54 and below, it still says possessions, which is this file's older exact answer. */
+  if(C&&C.sec!=null){
+    const yours=C.cHome?C.toH:C.toA;
+    return `${fbSecSay(C.sec)} left. You have ${fbTOSay(yours==null?FB55_TO:yours)}.`;
+  }
   const you=mineNext?Math.ceil(left/2):Math.floor(left/2), them=left-you;
   return `Possessions left: ${you} for you, ${them} for them.`;
 }
 const ONSIDE_P=(LEAGUE.tuning&&LEAGUE.tuning.onside)||0.12;   // about one in eight recovered, under today's kickoff rules
-function onsideCall(diff,left){
+function onsideCall(diff,left,C){
   // left: possessions to go, theirs next. Kick deep and they get theirs; recover it and theirs is gone.
   const need=-diff<=3?"a field goal":-diff<=8?"a touchdown":"two scores", you=Math.floor(left/2);
   // round 93: with no possession left for you, a deep kick hands them the game (a tester: the advice said "one more stop")
@@ -952,14 +995,14 @@ function onsideCall(diff,left){
     :-diff>8&&you<2?"Kick it deep and you get one more possession for the two scores you need: the onside kick buys another."
     :"Kick it deep and make a stop, or try the onside kick?";
   return {k:"onside",h:`Down ${-diff} after your score`,
-    b:`You need ${need}. ${ask} About one in eight is recovered; a miss hands them a short field. ${possLeft(left,false)}`,
+    b:`You need ${need}. ${ask} About one in eight is recovered; a miss hands them a short field. ${possLeft(left,false,C)}`,
     opts:[["onside","Onside kick"],["normal","Kick it deep, as your assistant would"]],left:left,diff:diff,you:you};
 }
-function defendCall(diff,left){
+function defendCall(diff,left,C){
   // round 93: up 7 a touchdown ties it, up 8 it takes a touchdown and two (a tester: "only a touchdown beats a seven-point lead")
   const what=diff===0?"Any score beats you.":diff<=3?"A field goal "+(diff===3?"ties it":"beats you")+".":diff<=6?"Only a touchdown beats you.":diff===7?"Only a touchdown ties it.":"Only a touchdown and a two-point try tie it.";
   return {k:"defend",h:diff===0?"Tied, and they have the ball":`Up ${diff}, and they have the ball`,
-    b:`${what} Prevent defense gives up yards and field goals to stop the big play; pressure takes the ball away more often and gives up more touchdowns. ${possLeft(left,false)}`,
+    b:`${what} Prevent defense gives up yards and field goals to stop the big play; pressure takes the ball away more often and gives up more touchdowns. ${possLeft(left,false,C)}`,
     opts:[["prevent","Prevent: nothing deep"],["pressure","Bring pressure"],["normal","Play it straight, as your assistant would"]],left:left,diff:diff};
 }
 
