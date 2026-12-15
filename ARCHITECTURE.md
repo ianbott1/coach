@@ -6448,6 +6448,19 @@ The decision is its own card, since the defend card already asks how to defend. 
 opponent's last drive from about 195 seconds to 81 and spent all three. Neither answer dominates: isolated to that
 card alone, same 98 cards both ways over 500 games, 51.2% against 50.6%, which is three wins in 500 and inside
 noise, so the edge is about three points of win probability where it is asked, less than this file's other calls.
+**CORRECTION, 15 December, before the round was gated.** The claim above that neither answer dominates is WRONG,
+and the 500-game win-rate reading that produced it was the wrong measurement: it compared two pooled rates and
+called a three-win gap noise, while the points in the same run already said otherwise (+108 for, +10 against).
+Paired by seed over 177 cards: "run" finished with a better margin in 4 games, "stop" in 36, identical in 137, and
+behind by a score "run" was better in 0 of 87. Stopping bought 106 extra drives across 177 games. So "Use your
+timeouts" is a BEST BUTTON, which breaks this repo's own design rule.
+The cause is in the engine, not the wording: nothing downstream reads `toH`/`toA`, the card fires once a game, and
+`st.total+FB55_EXTRA` caps the finish so the opponent never answers the drive the saved clock buys. The card's own
+text promises a cost ("one you will not have to stop it with later") that the engine does not charge.
+Fix, not yet built: make a KEPT timeout buy clock on the user's own drive the same way a spent one takes clock off
+theirs, and let the clock rather than a fixed possession cap decide how many more drives fit, so saved seconds can
+also hand the opponent a reply.
+
 Three faults found by measurement, each of which made the feature do nothing: the clock ran only on the SIMMED
 path while the cards are asked on the LIVE one; the live game still ended on the possession count, so saved
 seconds bought nothing (either answer gave bit-identical 205-193-2); and the card first came up at 7:16, which is
