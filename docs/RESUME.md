@@ -34,40 +34,38 @@ dead code. The player does see the true clock where the decision is made, becaus
 
 ## Running
 
-Nothing.
+`test/live-spoiler.js` on this build, alone (background id `b65mkejhk`, output under the session's tasks folder).
+It is a frame-counting browser test, so NOTHING runs beside it. Do not start a second copy.
 
 ## Next action
 
-**The ledger's part one landed at 08:16** (commit 9938a35c): pro football's drives carry the clock the game
-RECORDED and the rewatch reads it, instead of `fbClock(q,idx,total)` interpolating from a drive's position. Every
-drive carries it, the durations sum to the hour, the clock never runs backwards, and a game reads Q1 11:01 down to
-Q4 0:00. `test/fb-ledger.js`, four counted groups, in the fast tier, exit 1 on the published build AND on HEAD with
-the clock but no record. Engine 54 byte-identical to a build of HEAD.
+**Round 156's own build list is closed and all of it is pushed.** Done and measured this morning:
+- The one ledger, part one (commit 9938a35c): pro football's drives carry the clock the game RECORDED and the
+  rewatch reads it, instead of `fbClock(q,idx,total)` interpolating from a drive's position with a jitter. Durations
+  sum to the hour, the clock never runs backwards, a game reads Q1 11:01 down to Q4 0:00. One real bug found and
+  fixed on the way: the pass first drew from the game's own rng and moved NINE golden fields at 55 (`games`, `rec`,
+  `history`, `champion`), because it consumed from the shared stream.
+- The timeout card is WITHDRAWN (commit 21c3cd66). It was a best button: paired by seed over 177 cards, "stop"
+  better in 36, "run" in 4, and behind by a score "run" better in 0 of 87. Three fixes measured, none worked
+  (the cap: no change at all; the offence spending its own: card fell to 6 firings in 900 seeds; urgency following
+  the timeouts: 4 to 29). Structural reason, kept in the code: a stop saves 114 seconds, a possession costs 150, so
+  stopping only ever adds YOUR last drive and cannot be answered.
+- Every card now quotes the clock. `test/fb-clock.js` caught "Tied late ... Possessions left: 2 for you, 2 for
+  them" in a game already on recorded seconds; the window seeded itself after the decision, so `fbClockAt` returns
+  the value it is about to take.
+- Both footballs: engine 54 byte-identical to a build of HEAD, and both MATCH their engine-55 goldens.
 
-**The open fault, and it ships in round 156 as things stand: the timeout card is a BEST BUTTON.** Paired by seed
-over 177 cards, "run" finished better in 4, "stop" in 36, identical in 137, and behind by a score "run" was better
-in 0 of 87.
-
-The cause, now that the ledger is in: `st.total+FB55_EXTRA` with EXTRA=1 lets the finish run only ONE possession
-past the old count, so the drive a stopped clock buys can never be answered. Stopping is therefore free.
-
-1. Let the CLOCK bind rather than the cap: `FB55_EXTRA=2`, keeping the 90-second floor. Then the seconds a stop
-   saves can also hand the opponent a reply, which is the cost the card's text already promises.
-   The two bars, both measured, both required:
-   - paired by seed, "run" wins a real share including when behind by a score;
-   - scoring stays near engine 54's baseline of 44.7 points a game, 43.0% one-score, 0.3% overtime. EXTRA=2 was
-     measured at 45.8 BEFORE the 90-second floor existed, so this needs re-measuring, not assuming.
-   An earlier attempt at this (the offence spending its own timeouts automatically) was reverted: it cut the card
-   from 177 firings in 900 seeds to 6, because the auto-spend ate the player's timeouts before the decision existed.
-2. If neither bar can be met this morning, CUT THE CARD from round 156 and keep the clock. Shipping a best button
-   breaks Ian's design rule; shipping the clock alone breaks nothing.
-3. Then: quarters emerging from the recorded clock, Instinct #5 (the spoiler), Instinct #1 (both footballs' real
-   overtime, 110 of 177 college and 124 of 190 pro OT games ending on one possession).
-4. Re-record pro football's two goldens, then the tier.
+**Instinct #5, the spoiler, appears to be ROUND 154'S WORK, already in this build.** `99_app.js:203` carries his
+exact words from 14 December and `liveH`/`liveA` read `live.tailShow`. So the step is to VERIFY, not rebuild:
+1. Read `live-spoiler.js`'s verdict from the run above. It samples the STATS PANEL against the held score.
+2. That test may not cover the HEADER, which is what Instinct's #5 is about. If it does not, measure the header
+   directly: play a soccer match and check whether `scoreTop`'s score ever leads the narration.
+3. Then Instinct #1, both footballs' real overtime: 110 of 177 college and 124 of 190 pro overtime games end on
+   ONE possession, out of 4,000 seeded games each.
 
 ## Waiting on Ian
 
-- **The fast tier.** Two launches refused by the permission classifier at 07:56. It cannot run without his
+- **The fast tier.** Two launches refused by the permission classifier at 07:56; it cannot run without his
   approval. Do not try a third launch form.
-- **Browsers.** The heartbeat says two; CLAUDE.md records his 14 December decision of four. Asked, not assumed.
+- **Browsers.** The heartbeat says two; CLAUDE.md records his 14 December decision of four.
 - Rounds 153, 154, 155 and 156 are built, frozen and pushed, and all four are unmerged.
