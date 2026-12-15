@@ -146,3 +146,58 @@ function wxLayerSVG(w,W,H,tag){
     else if(s.fall==="gust"){ const len=W*0.16;
       out+=`<line class="wxp wxgust" x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x+len).toFixed(1)}" y2="${(y-len*0.08).toFixed(1)}" style="animation-delay:-${d}s"/>` } }
   return out+"</g>" }
+
+/* WHERE THE WEATHER IS ACTUALLY DRAWN, and a correction to my own first cut.
+
+   I put the SVG layer above into fieldSVG in soccer and baseball, rebuilt, and measured: 26 live matches with
+   precipitation, 0 of them drawing it. The check was right and the code was in the wrong place. fieldSVG has NO
+   CALLERS in either sport, so I had skinned a screen nobody draws, and the live surface is a 2D CANVAS (HL.cv in
+   core/97_highlights.js, painted by HL_SPORT.pitch). The SVG helper is kept because it is correct and cheap and
+   the two fieldSVG call sites guard it with typeof, but the canvas is what a player sees.
+
+   Painting on the canvas has a real advantage: core/97_highlights.js:252 is the ONE place every sport's clip draws
+   its surface, so all four outdoor games are covered by a single call, and the indoor games are covered for free
+   because wxFor already returns null wherever LEAGUE.outdoor is false.
+
+   Particle positions are a pure function of (weather, index, t), so the same frame of the same match draws the same
+   sky twice. wxFallAt is separated from the painting so that determinism can be measured without reading pixels. */
+function wxFallAt(w,W,H,t){
+  const s=wxSkin(w); if(!s||!s.fall)return [];
+  const key=(w.kind||"")+"|"+(w.sev||0)+"|"+(w.temp||0)+"|"+(w.wind||0)+"|wxfx";
+  const rnd=(i,k,n)=>(strHash(key+"|"+i+"|"+k)>>>0)%n;
+  const lean=Math.max(-0.55,Math.min(0.55,((w.wind||0)-10)/40));
+  const T=(typeof t==="number"&&isFinite(t))?t:0, out=[];
+  for(let i=0;i<s.n;i++){
+    const x0=rnd(i,"x",1000)/1000, y0=rnd(i,"y",1000)/1000, sp=0.55+rnd(i,"s",80)/100;
+    let f=y0;
+    if(s.fall==="rain")f=(y0+T*2.1*sp)%1;
+    else if(s.fall==="snow")f=(y0+T*0.42*sp)%1;
+    const sway=s.fall==="snow"?Math.sin((T*1.3+i)*1.7)*(W*0.012):0;
+    out.push({ x:x0*W+sway+(s.fall==="rain"?f*H*lean:0), y:f*H,
+               len:s.fall==="rain"?H*0.055*(1+rnd(i,"l",60)/100):0,
+               r:s.fall==="snow"?H*0.008*(1+rnd(i,"r",120)/100):0, lean:lean, i:i }) }
+  return out }
+
+/* The tint, laid straight after the surface, so the players are drawn on top of the weather and not under it. */
+function wxPaintTint(x,W,H){
+  const w=(typeof wxLiveNow==="function")?wxLiveNow():null, s=wxSkin(w);
+  if(!s||!(s.a>0)||!x)return false;
+  try{ x.save(); x.globalAlpha=s.a; x.fillStyle=s.tint; x.fillRect(0,0,W,H); x.restore() }catch(e){ return false }
+  return true }
+
+/* The falling, laid over everything, because rain between the camera and the pitch is what reads as rain. */
+function wxPaintFall(x,W,H,t){
+  const w=(typeof wxLiveNow==="function")?wxLiveNow():null, s=wxSkin(w);
+  if(!s||!s.fall||!x)return 0;
+  const ps=wxFallAt(w,W,H,t); if(!ps.length)return 0;
+  try{ x.save();
+    if(s.fall==="rain"){ x.strokeStyle="rgba(207,230,255,0.55)"; x.lineWidth=Math.max(0.8,H*0.004); x.lineCap="round";
+      x.beginPath(); ps.forEach(p=>{ x.moveTo(p.x,p.y); x.lineTo(p.x+p.len*p.lean,p.y+p.len) }); x.stroke() }
+    else if(s.fall==="snow"){ x.fillStyle="rgba(255,255,255,0.80)";
+      ps.forEach(p=>{ x.beginPath(); x.arc(p.x,p.y,p.r,0,6.2832); x.fill() }) }
+    else if(s.fall==="haze"){ x.fillStyle="rgba(255,217,160,0.13)";
+      ps.forEach(p=>{ x.beginPath(); x.ellipse(p.x,p.y,W*0.09,H*0.012,0,0,6.2832); x.fill() }) }
+    else if(s.fall==="gust"){ x.strokeStyle="rgba(255,255,255,0.22)"; x.lineWidth=Math.max(0.6,H*0.003); x.lineCap="round";
+      x.beginPath(); ps.forEach(p=>{ const L=W*0.16; x.moveTo(p.x,p.y); x.lineTo(p.x+L,p.y-L*0.08) }); x.stroke() }
+    x.restore() }catch(e){ return 0 }
+  return ps.length }

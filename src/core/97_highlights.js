@@ -249,7 +249,14 @@ function hlDraw(c,t){
   const cv=HL.cv, x=HL.x; if(!cv||!x)return; const dpr=cv.width/(parseFloat(cv.style.width)||cv.width);
   x.setTransform(dpr,0,0,dpr,0,0); const W=cv.width/dpr, H=cv.height/dpr;
   HLK.t=t; if(!(typeof live!=="undefined"&&live&&live.pb&&live.pb.frozen!=null&&HLK.now))HLK.now=Date.now();   // round 103: a full match paused mid-stretch holds still (the ring round the man on the ball stops pulsing too); stepping plays on
-  try{ hlPitch(x,W,H,dpr); if(c)HL_SPORT.frame(x,W,H,c,t); else HL_SPORT.idle(x,W,H); hlFinish(x,W,H) }catch(e){}
+  try{ hlPitch(x,W,H,dpr);
+    /* round 154: the weather. The tint sits between the surface and the players, so a side is drawn ON the
+       wet pitch rather than under the rain; the falling goes over everything at the end, because rain between
+       the camera and the pitch is what reads as rain. Both are no-ops indoors and before engine 54. This is
+       the one place every sport draws its surface, so all four outdoor games are covered here. */
+    if(typeof wxPaintTint==="function")wxPaintTint(x,W,H);
+    if(c)HL_SPORT.frame(x,W,H,c,t); else HL_SPORT.idle(x,W,H); hlFinish(x,W,H);
+    if(typeof wxPaintFall==="function")wxPaintFall(x,W,H,(HL.wxT=(HL.wxT||0)+0.033)) }catch(e){}
 }
 /* ---- round 101: the full match as events in time (soccer, hockey) ----
    Their engines play a stretch of minutes at once, with its goals and chances at their own minutes and the home side's

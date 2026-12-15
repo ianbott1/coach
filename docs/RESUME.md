@@ -36,6 +36,27 @@ NOTE FOR IAN AT 08:00: the two sessions commit to their OWN branches in their ow
 round154 needs his word, since merging is his. If he has not given it, their work sits on its branches and the
 tier covers only what is here.
 
+## WEATHER YOU CAN SEE: BUILT AND MEASURED, 22:15.
+
+Ian, 14 December: "do the fields look different now when it is raining, snowing etc?" They did not. Now they do.
+
+MEASURED (test/wx-visible.js, MATCH): 60 live matches read, 30 with precipitation, 30 of those painting it. Rain at
+severity 1 paints 44 particles and changes 54,400 pixels of the surface; severity 2 paints 96, so heavier weather
+is plainly heavier. A clear sky paints nothing. Basketball and hockey paint nothing at all. The same frame drawn
+twice is identical and consecutive frames differ, so it falls and a replay snows exactly as it snowed.
+
+A CORRECTION TO MY OWN FIRST CUT, which is the reason this has a test. I wrote an SVG layer and wired it into
+fieldSVG in soccer and baseball, rebuilt, and measured 26 wet matches drawing NOTHING. The check was right and my
+code was in the wrong place: **fieldSVG has no callers in either sport**, so I had skinned a screen nobody draws,
+and the live surface is a 2D CANVAS (HL.cv, painted by HL_SPORT.pitch). Without the measurement this would have
+shipped as "visible weather" on dead code. The canvas turned out to be the better place anyway, because
+core/97_highlights.js:252 is the ONE place every sport draws its surface: all four outdoor games are covered by a
+single call and the indoor games are covered for free, since wxFor already returns null where LEAGUE.outdoor is
+false.
+
+The tint sits between the surface and the players, so a side is drawn ON the wet pitch rather than under the rain;
+the falling goes over everything, because rain between the camera and the pitch is what reads as rain.
+
 ## BLOCK 3 REVERTED, 21:35, and the finding that makes it worth more than the code was.
 
 The number was sc-ledger at 0 failures. Three attempts, still 2 of 28,394, so by this night's own rule the block is
