@@ -23,17 +23,22 @@ function load(file){
   const nd=()=>({innerHTML:'',dataset:{},classList:{toggle(){},add(){},remove(){}},setAttribute(){},scrollIntoView(){}});
   global.document={getElementById:nd,querySelector:nd,querySelectorAll:()=>[],createElement:nd,body:{classList:{toggle(){}}},addEventListener(){}};
   return new Function(js+`return {playGame,makeLiveGame,RNG,LEAGUE,fbOTPlay,fbOTOver,fbOTHome,FB_OT_STYLE,
+    gameCtx,NAMES,
     get ENGINE_V(){return ENGINE_V}, setEngine(n){ENGINE_V=n}, ENGINE_NOW, FB_OT_POS, fbTwoOdds};`)();
 }
 
 /* every overtime of a seeded run, as drive records */
-function otRuns(G,n,sim){
+/* post true plays every game as a PLAYOFF game. It is built through the real gameCtx, from a season object
+   carrying a playoff phase, because a hand-made ctx would be missing the rest of what a game reads from it. */
+function otRuns(G,n,sim,post){
   const out=[];
   for(let i=0;i<n;i++){
+    const ctx=(typeof G.gameCtx==='function')
+      ? G.gameCtx(G.NAMES[0],G.NAMES[1],2026,(i%12),post?{phase:'playoffs'}:null) : undefined;
     let drives;
-    if(sim) drives=G.playGame(new G.RNG((i*2654435761)>>>0),1500,1500,'balanced','balanced',{}).drives;
+    if(sim) drives=G.playGame(new G.RNG((i*2654435761)>>>0),1500,1500,'balanced','balanced',{ctx:ctx}).drives;
     else {
-      const e=G.makeLiveGame(new G.RNG((i*2654435761)>>>0),1500,1500,'balanced','balanced',true);
+      const e=G.makeLiveGame(new G.RNG((i*2654435761)>>>0),1500,1500,'balanced','balanced',true,false,ctx);
       let g=0, r; while(g++<4000){ r=e.next(); if(r.done)break; if(r.ask)e.reply(r.ask.opts[0][0]) }
       drives=r&&r.drives||e.drives||[];
     }
@@ -51,6 +56,21 @@ for(const [lg,file] of [['cfb','football-coach.html'],['nfl','football-coach-pro
   const pro=G.FB_OT_STYLE==='pro';
   ok(G.FB_OT_STYLE===(lg==='nfl'?'pro':'college'), `${lg}: otStyle reads "${G.FB_OT_STYLE}"`);
   ok(G.ENGINE_V>=54, `${lg}: built at engine ${G.ENGINE_V}, below 54, so none of this is reachable`);
+
+  /* round 154: a PLAYOFF game must never be left level, whatever the tie rule does in the regular season.
+     This rests on post reaching the game, which tools/measure/fb-post.js measures end to end in a real season
+     (39 of 39 playoff games, 0 of 816 regular ones, both call sites). Here it is the behaviour, kept so that a
+     later change to the tie cannot quietly let a playoff game stand level. */
+  ok(typeof G.gameCtx==='function', `${lg}: gameCtx is not exported, so the playoff runs below would test nothing`);
+  ok(G.gameCtx(G.NAMES[0],G.NAMES[1],2026,0,{phase:'playoffs'}).post===true,
+     `${lg}: gameCtx gave post=${JSON.stringify(G.gameCtx(G.NAMES[0],G.NAMES[1],2026,0,{phase:'playoffs'}).post)} for a playoff phase`);
+  ok(G.gameCtx(G.NAMES[0],G.NAMES[1],2026,0,{phase:'week'}).post===undefined, `${lg}: a regular-season ctx carried post`);
+  for(const sim of [true,false]){
+    const pr=otRuns(G,sim?800:300,sim,true);
+    ok(pr.length>=8, `${lg} ${sim?'simmed':'coached'} playoff: only ${pr.length} overtimes, too few to assert on`);
+    const lvl=pr.filter(r=>{ const l=r[r.length-1]; return l.h===l.a });
+    ok(lvl.length===0, `${lg} ${sim?'simmed':'coached'} playoff: ${lvl.length} of ${pr.length} playoff overtimes ended LEVEL`);
+  }
 
   for(const sim of [true,false]){
     const where=sim?'simmed':'coached';
