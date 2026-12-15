@@ -291,7 +291,16 @@ const HL_SPORT=(function(){
     [[-10,c.home?c.hm:c.aw],[100,c.home?c.aw:c.hm]].forEach(([y0,team])=>{ const a=P(W,H,c,y0,0), b=P(W,H,c,y0+10,1), l=Math.min(a[0],b[0]), w=Math.abs(b[0]-a[0]), tp=Math.min(a[1],b[1]), h=Math.abs(b[1]-a[1]);
       const k=c.kits[team===c.hm?0:1]; x.save(); x.globalAlpha=0.78; x.fillStyle=k.fill; x.fillRect(l,tp,w,h); x.globalAlpha=1;
       const nm=String(team).toUpperCase(), fs=Math.max(8,Math.min(w*0.62,h/Math.max(4,nm.length)*1.25)); x.translate(l+w/2,tp+h/2); x.rotate(l<W/2?-Math.PI/2:Math.PI/2);
-      x.font=`800 ${fs}px 'Barlow Condensed',Impact,sans-serif`; x.textAlign="center"; x.textBaseline="middle"; x.fillStyle=k.num; x.globalAlpha=0.9; x.fillText(nm,0,1,h*0.92); x.restore() }) }
+      x.font=`800 ${fs}px 'Barlow Condensed',Impact,sans-serif`; x.textAlign="center"; x.textBaseline="middle"; x.fillStyle=k.num; x.globalAlpha=0.9; x.fillText(nm,0,1,h*0.92); x.restore();
+      /* round 154: the end zones are the one piece of the surface football paints per-clip, from frame(), which
+         core runs AFTER wxPaintTint. So the sky landed on the whole canvas and then these two rects were painted
+         back over it at 0.78, and the snow stopped dead at the goal lines: measured at severity 2, the field
+         whitened 41 to 52% and these whitened 7 to 14%, with x=10 (base green 30) at 43% against x=20 (base
+         green 28) at 8% proving it was draw order and not the blend. Re-lay the sky on the rect just painted,
+         after the restore so it covers the club's name too, exactly as the tint covers the yard numbers. The
+         core helper reads the same skin as the rest of the surface, so the two cannot drift apart, and it is a
+         no-op indoors, on a clear day and below engine 54. */
+      if(typeof wxPaintTintRect==="function")wxPaintTintRect(x,l,tp,w,h); }) }
   // a punt: the snap back to the punter, the ball up and away, the coverage team down the field, the returner under it and
   // back to where they take over (or a fair catch, or a touchback)
   function puntFrame(x,W,H,c,t){

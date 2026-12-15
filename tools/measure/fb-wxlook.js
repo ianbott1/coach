@@ -84,7 +84,21 @@ let bad=0, checks=0; const ok=(c,m)=>{ checks++; if(!c){ bad++; console.log('  F
        if(here-Math.max(left,right)>18)kept++ });
      return Math.round(kept/marks.length*1000)/10 };
 
-   const out={marks:marks.length, band:{}, bandT:{}, contrast:{}, zones:{}, thin:{}, imgs:{}};
+   /* THE GOAL LINE. Round 154's fault: football paints its end zones per-clip from frame(), which core runs
+      AFTER wxPaintTint, so the sky landed on the canvas and the end zones were painted back over it and the
+      snow stopped dead at the goal lines. No count caught it, because the field as a whole still changed by
+      every measure. This compares how far toward white each STRIP of the surface moves, so a piece of it that
+      the weather skips shows up however green the rest is. Flakes are dropped: a flake is a white pixel and
+      would make any strip look fully covered. */
+   const strip=(g0,g1,x0,x1)=>{ let t=0,c=0;
+     for(let yy=120;yy<340;yy++)for(let xx=x0;xx<x1;xx++){ const i=(yy*900+xx)*4; const a0=g0[i+1], a1=g1[i+1];
+       if(a0>=250)continue; const w=(a1-a0)/(255-a0); if(w>0.90)continue; t+=w; c++ }
+     return c?Math.round(t/c*1000)/10:null };
+   const goal=(w)=>{ draw(W.none,0.5); const b=px().slice(); draw(w,0.5); const g=px();
+     return {ezL:strip(b,g,20,85), ezR:strip(b,g,815,880), field:strip(b,g,150,780), border:strip(b,g,0,14)} };
+
+   const out={marks:marks.length, band:{}, bandT:{}, contrast:{}, zones:{}, thin:{}, goal:{}, imgs:{}};
+   ['clear','rain2','snow1','snow2'].forEach(k=>{ out.goal[k]=goal(W[k]) });
    ['none','clear','rain2','snow1','snow2'].forEach(k=>{ out.zones[k]=zones(W[k]); out.thin[k]=thin(W[k]) });
    ['clear','rain1','rain2','snow1','snow2'].forEach(k=>{ out.band[k]=band(W[k]); out.bandT[k]=bandT(W[k]); });
    ['none','clear','rain2','snow1','snow2'].forEach(k=>{ out.contrast[k]=contrast(W[k]); });
@@ -107,6 +121,10 @@ let bad=0, checks=0; const ok=(c,m)=>{ checks++; if(!c){ bad++; console.log('  F
  Object.keys(R.contrast).forEach(k=>{ const c=R.contrast[k]; if(c)
    console.log(`    ${k.padEnd(6)} marks ${c.mark}, grass ${c.grass}, gap ${c.gap}`) });
 
+ console.log('  HOW FAR TOWARD WHITE EACH STRIP MOVES (the goal-line check: the end zones must not be skipped):');
+ Object.keys(R.goal).forEach(k=>{ const g=R.goal[k];
+   console.log(`    ${k.padEnd(6)} left end zone ${String(g.ezL).padStart(5)}%  field ${String(g.field).padStart(5)}%  right end zone ${String(g.ezR).padStart(5)}%  border ${String(g.border).padStart(5)}%`) });
+
  console.log('  END ZONE SEPARATION, each end zone against the grass (colour distance, 0 = indistinguishable):');
  Object.keys(R.zones).forEach(k=>{ const z=R.zones[k];
    console.log(`    ${k.padEnd(6)} dark(Chicago) ${String(z.dark).padStart(6)} rgb ${z.darkRGB.join(',').padEnd(12)} light(Carolina) ${String(z.light).padStart(6)} rgb ${z.lightRGB.join(',').padEnd(12)} grass rgb ${z.fieldRGB.join(',')}`) });
@@ -117,6 +135,13 @@ let bad=0, checks=0; const ok=(c,m)=>{ checks++; if(!c){ bad++; console.log('  F
  ['rain2','snow1','snow2'].forEach(k=>{ const t=R.bandT[k];
    ok(t.empty===0, `${k}: ${t.empty} of 24 cells of the field got no particle at all over 40 frames`);
    ok(t.cv<0.35, `${k}: particles spread unevenly over 40 frames, cv ${t.cv}, which is what a corridor looks like`) });
+ /* the fault, as a standing check: an end zone that the weather skips sits far below the field beside it.
+    Before the fix the heaviest snow moved the field 46% and the end zones 8%, a ratio of 0.17. */
+ ['rain2','snow1','snow2'].forEach(k=>{ const g=R.goal[k]; if(!g.field)return;
+   ok(g.ezL/g.field>=0.6, `${k}: the LEFT end zone moved ${g.ezL}% toward white against the field's ${g.field}%, so the weather is stopping at the goal line`);
+   ok(g.ezR/g.field>=0.6, `${k}: the RIGHT end zone moved ${g.ezR}% against the field's ${g.field}%, so the weather is stopping at the goal line`) });
+ ok((R.goal.clear.field||0)===0&&(R.goal.clear.ezL||0)===0, `a clear sky moved the field ${R.goal.clear.field}% and the end zone ${R.goal.clear.ezL}%, when it must move nothing`);
+
  const c0=R.contrast.none, cs=R.contrast.snow2;
  ok(cs.gap>0, `heaviest snow leaves the yard numbers DARKER than the grass (gap ${cs.gap})`);
  ok(cs.gap>=c0.gap*0.35, `heaviest snow leaves only ${cs.gap} of the clear field's ${c0.gap} contrast on the yard numbers`);
