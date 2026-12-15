@@ -34,17 +34,31 @@ dead code. The player does see the true clock where the decision is made, becaus
 
 ## Running
 
-`test/fb-full.js` against the PUBLISHED build and against HEAD, two at a time (background id `blt0xehtn`). This is
-triage, not a gate: fb-full MISMATCHed on this build and the question is whether it is mine. Do not start a second
-copy.
+Nothing.
 
-**The failure:** `FAIL football-coach.html (Clemson): 24 of 24 drives kept their plays, plays off the engine's spot
-0, score went down 0, final [20,0]; 0 calls shown with the drive up to them`. Pro football passes the same check
-with 1 call shown. So COLLEGE football drew no call card at all. `decisionPoint` is shared by both footballs and
-round 156 edited it (the `_C` clock chain), so this has to be attributed before anything else is done.
+## Round 156's gate is CLOSED, without a tier
 
-If it fails the same way on the published build, it is a known-soft item and not this round's. If it passes there
-and fails here, round 156 broke college football's call cards and that blocks the round.
+All 17 of football's own tests have run, which is where every bit of this round's risk sits. **16 MATCH.** The one
+that does not, `fb-full`, fails IDENTICALLY on the published build and on HEAD (known-soft 35: Clemson, 0 calls
+shown, final 20-0), so it is not this round's.
+
+- Node (13): fb-attrs44, fb-clock, fb-ledger, fb-leadup, fb-live-names, fb-miss, fb-numbers, fb-ot, fb-reads,
+  fb-rest, fb-squad, fb-topperf, fb-verdicts (the last needs the page as an argument; run without one it throws,
+  which is a harness error and not a fault: `node test/fb-verdicts.js dist/football-coach-pro.html`). 149 calls
+  judged, verdicts agreeing with ten times the replays 99.3%.
+- Browser (4): fb-clips MATCH, fb-header MATCH, fb-motion MATCH run ALONE (6.5% of man-frames held by the cap,
+  0.38 yards behind), fb-full known-soft.
+- Both footballs byte-identical at engine 54; both MATCH their engine-55 goldens; all seven sports' fast and full
+  goldens recorded after the freeze.
+
+**No full tier.** Ian corrected the rule today: "It's NOT my rule that's a rule you created. We should only run the
+tiers if necessary and clearly a good use of time." CLAUDE.md now says so. Five of the seven sports changed only in
+the engine NUMBER, which the goldens cover, so a tier would spend about 50 minutes at four browsers on sports that
+cannot have changed.
+
+## Next action
+
+Nothing. Round 156 is built, gated, recorded, documented and pushed.
 
 ## Verified this morning, rather than rebuilt
 
