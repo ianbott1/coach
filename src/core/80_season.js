@@ -62,7 +62,7 @@ class Season{
       this.sched=JSON.parse(JSON.stringify(u.schedLock.sched)); this.rng.a=u.schedLock.a; this.rng.sp=u.schedLock.sp;
     }else if(SCHED_V<2)this._lock={year:u.year,sched:JSON.parse(JSON.stringify(this.sched)),a:this.rng.a,sp:this.rng.sp};
     this.rec={};this.confrec={};
-    NAMES.forEach(t=>{this.rec[t]=[0,0];this.confrec[t]=[0,0]});
+    NAMES.forEach(t=>{this.rec[t]=[0,0];this.confrec[t]=[0,0,0]});   /* round 154: a third slot for ties in the conference record. It stays 0 in every league that cannot tie, and a career saved before tonight carries two slots, which the reads below guard. */
     this.step=0; this.weeks=[]; this.champion=null;
     LEAGUE.post.init(this);                // the league's postseason state
     this.userTeam=null; this.featured=null;
@@ -257,7 +257,7 @@ class Season{
       return this._noted(Object.assign({home:a,away:b,hp:fh,ap:fa,hh:hf(fh,fa),ah:hf(fa,fh),
         neutral:neutral,winner:win,loser:lose,margin:Math.abs(fm),
         shift:Math.round(fsh),drives:F.drives},LEAGUE.tracksOT?{ot:F.ot||0,so:!!F.so}:{},
-        LEAGUE.draws?{draw:fdraw,pens:fpens}:{},extra||{}));
+        (LEAGUE.draws||LEAGUE.ties)?{draw:fdraw,pens:fpens}:{},extra||{}));   /* round 154: the record must carry draw wherever a level score can STAND, not only where LEAGUE.draws is set, or a tie yields a record with no draw field and confrec is indexed by a null winner */
     }
     let gopts=isUser&&this.decideHook?{decide:this.decideHook,userIsHome:this.userTeam===a}:null;
     if(LEAGUE.tracksOT||LEAGUE.draws||LEAGUE.postFull)gopts=Object.assign({},gopts||{},{playoff:this.phase!=="week"||cup});   // hockey: sudden death; soccer: extra time and penalties
@@ -328,7 +328,7 @@ class Season{
     return this._noted(Object.assign({home:a,away:b,hp:hp,ap:ap,
       hh:hf(hp,ap),ah:hf(ap,hp),neutral:neutral,
       winner:win,loser:lose,margin:Math.abs(m),shift:Math.round(sh)},LEAGUE.tracksOT?{ot:gs.ot||0,so:!!gs.so}:{},
-      LEAGUE.draws?{draw:draw,pens:pens}:{},extra||{}));
+      (LEAGUE.draws||LEAGUE.ties)?{draw:draw,pens:pens}:{},extra||{}));   /* round 154: see the note at the sibling site above */
   }
   /* round 111: every result to the people (core 93_morale), read at the step's end */
   /* round 146: an isolated European tie tells the people nothing. pplNote writes squad morale from a result,
@@ -426,6 +426,10 @@ class Season{
     this.sched.filter(g=>g.week===w&&!(part==="league"&&g.cup)).forEach(g=>{
       const r=this._resolve(g.home,g.away,g.neutral,g.cup?{conf:false,cup:true,title:g.title,site:g.site,round:g.round}:{conf:g.conf});
       if(g.conf&&!r.draw){this.confrec[r.winner][0]++;this.confrec[r.loser][1]++}
+      /* round 154: a tied conference game used to fall out of the conference record altogether, so a club's
+         division line did not add up to the games it played there. It now counts in a third column. */
+      else if(g.conf&&r.draw&&this.confrec[g.home]&&this.confrec[g.away]){
+        this.confrec[g.home][2]=(this.confrec[g.home][2]||0)+1; this.confrec[g.away][2]=(this.confrec[g.away][2]||0)+1 }
       if(g.conf&&!r.draw&&r.ot&&LEAGUE.tracksOT){this.confotl=this.confotl||{}; this.confotl[r.loser]=(this.confotl[r.loser]||0)+1}   // hockey's division record keeps its overtime losses (Grokbot: "14-14")
       r.hrank=prev[g.home];r.arank=prev[g.away];
       r.hrec=this._rs(g.home);
@@ -461,10 +465,13 @@ class Season{
     LEAGUE.conf.order.forEach(c=>{
       // a league can order its own standings; college goes by conference record
       out[c]=NAMES.filter(t=>CONF[t]===c).sort(LEAGUE.standingsCompare?(x,y)=>LEAGUE.standingsCompare(this,x,y):(x,y)=>{
-        const px=this.confrec[x][0]/Math.max(1,this.confrec[x][0]+this.confrec[x][1]);
-        const py=this.confrec[y][0]/Math.max(1,this.confrec[y][0]+this.confrec[y][1]);
+        /* round 154: a tie is half a win in both the numerator and the games played, which is how every league
+           that has ties counts it. With no ties the third slot is 0 and this is the old expression exactly. */
+        const cw=t=>this.confrec[t][0]+(this.confrec[t][2]||0)/2, cg=t=>this.confrec[t][0]+this.confrec[t][1]+(this.confrec[t][2]||0);
+        const px=cw(x)/Math.max(1,cg(x));
+        const py=cw(y)/Math.max(1,cg(y));
         return py-px||this.confrec[y][0]-this.confrec[x][0]||this.elo[y]-this.elo[x];
-      }).map(t=>({team:t,cr:LEAGUE.standingsCol?String(LEAGUE.standingsCol.val(t,this)):this.confrec[t][0]+"-"+this.confrec[t][1],
+      }).map(t=>({team:t,cr:LEAGUE.standingsCol?String(LEAGUE.standingsCol.val(t,this)):this.confrec[t][0]+"-"+this.confrec[t][1]+((this.confrec[t][2]||0)?"-"+this.confrec[t][2]:""),   /* round 154: the third number only where a tie actually happened, so no league without ties changes */
                   rec:LEAGUE.recText?LEAGUE.recText(t,this):this.rec[t][0]+"-"+this.rec[t][1],rank:prev?prev[t]:0}));
     });
     return out;
