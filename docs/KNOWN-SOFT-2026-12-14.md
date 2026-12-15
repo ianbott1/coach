@@ -287,3 +287,21 @@ not a fault. The right form is `node test/boxscores.js football-coach`, which co
 Left for a round of its own: pulling the receiving leader back into band is a calibration change to pro football's
 passing game, with the usual knock-on to the other twelve checks.
 
+## 37. The live HEADER still interpolates while a card quotes the recorded clock
+Round 157, attempted and REVERTED the same morning. Round 156 gave pro football a recorded clock and the rewatch
+shows it (`75_screens.js:171`). The LIVE header does not: `75_screens.js:202` builds its time with `fbClock` when a
+card is up and `fbClockF` otherwise, both interpolations. So during the finish the screen can show one time while
+the card beside it quotes another, which is the exact fault the ledger exists to end.
+What I tried and why it failed, measured: `fbLiveReal()` read the latest drive's recorded `left`. Over 1092 real
+live frames only 40 carry a drive with `left` at all, it fired in 35, and every one was at left 0 or 1 (headers
+"0:00", "0:00", "0:01"). The ask response carries no drives, so while a card is up there is no record to read and
+the interpolation runs exactly as before. The change touched only the final frame, where both paths already agree.
+The synthetic check I ran first (`live={drives:[{q:4,left:44}]}` to "0:44") proved the FORMULA and not that any
+real frame reaches it. That is the trap this file already records in another form: a test that cannot fail on the
+build it exists to fail.
+The fix for a round that can measure it: the header must read what the CARD reads, `st.sec` via `fbClockAt`, not a
+drive's `left`. Gate it on the finish window and prove it by rendering a frame and comparing the `.wlabel` text
+with the card's own "M:SS left" in that same frame.
+Also unexplained and worth tracing first: a `rest` card quoted "11:28 left" when the finish window maxes at 10:00
+(FB55_WIN 4 times FB55_SEC 150), so some other path builds that wording.
+
