@@ -1889,6 +1889,16 @@ function cupViewLabel(g){ const C=LEAGUE&&LEAGUE.cup;
   return (C&&C.viewLabelFor&&C.viewLabelFor(g))||(C&&C.groups?"See the Cup":"See the draw") }
 function cupTagFor(g){ const C=LEAGUE&&LEAGUE.cup;
   return (C&&C.tagFor&&C.tagFor(g))||(C&&C.tag)||"CUP" }
+/* round 155 (Instinct: a Carabao tie labelled "FA CUP", and a Carabao win sending you "into the fourth
+   qualifying round"). Round 146 gave a cup a per-game tag/rule/tab for Europe but left the ROUND TABLE and the
+   NAME hard-wired to LEAGUE.cup, which in soccer is the FA Cup. A Carabao round index then read the FA Cup's
+   table, whose first two entries are qualifying rounds, so winning the Carabao FIRST round announced the fourth
+   qualifying round (measured: CUP_ROUNDS[1].name is "fourth qualifying round" where LCUP_ROUNDS[0].name is
+   "first round"), and winning the thing would have said "FA Cup winners". Same shape as tagFor, same fallback. */
+function cupRoundsFor(g){ const C=LEAGUE&&LEAGUE.cup;
+  return (C&&C.roundsFor&&C.roundsFor(g))||(C&&C.rounds)||[] }
+function cupNameFor(g){ const C=LEAGUE&&LEAGUE.cup;
+  return (C&&C.nameFor&&C.nameFor(g))||(C&&C.name)||"Cup" }
 function cupRuleFor(g){ const C=LEAGUE&&LEAGUE.cup;
   const r=(C&&C.ruleFor&&C.ruleFor(g)); return (r!=null?r:((C&&C.rule)||"")) }
 function gamePageGame(){ if(!gameSel||!SEA)return null;
@@ -2170,10 +2180,10 @@ function heroResult(){
     else if(won&&SEA.champion===my)move=`<div class="hmove up">Champions</div>` }
   const cupRes=LEAGUE.cup&&LEAGUE.cup.result?LEAGUE.cup.result(Object.assign({week:flash&&flash.step},g),my):null;   // a league's own line (the NBA Cup's group games, league games too)
   if(cupRes)move=g.cup?cupRes:(move||"")+cupRes;
-  else if(g.cup&&LEAGUE.cup){ const nx=LEAGUE.cup.rounds[g.round+1];
+  else if(g.cup&&LEAGUE.cup){ const _RS=cupRoundsFor(g), _CN=cupNameFor(g), nx=_RS[g.round+1];
     // a level tie says how it was settled: a 0-0 "into the second round" read as a mystery (Ian)
     const how=g.pens?(won?"Won on penalties: ":"Lost on penalties: "):g.ot?(won?"Won in extra time: ":"Lost in extra time: "):"";
-    move=`<div class="hmove ${won?'up':'dn'}">${how}${won?(nx?(how?"into the ":"Into the ")+esc(nx.name):(how?LEAGUE.cup.name+" winners":LEAGUE.cup.name.toUpperCase()+" WINNERS")):(how?"out of the "+LEAGUE.cup.name:"Out of the "+LEAGUE.cup.name)}</div><button class="rewatch seedraw" data-cupview="${cupViewTab(g)}">${esc(cupViewLabel(g))}</button>` }
+    move=`<div class="hmove ${won?'up':'dn'}">${how}${won?(nx?(how?"into the ":"Into the ")+esc(nx.name):(how?_CN+" winners":_CN.toUpperCase()+" WINNERS")):(how?"out of the "+LEAGUE.cup.name:"Out of the "+LEAGUE.cup.name)}</div><button class="rewatch seedraw" data-cupview="${cupViewTab(g)}">${esc(cupViewLabel(g))}</button>` }
   if(half)return `<div class="hero half">
     <div class="hlabel"><span class="live"></span>HALFTIME${label?" &middot; "+esc(label):""}</div>
     <div class="hscore">${ms}<span>&ndash;</span>${os}</div>

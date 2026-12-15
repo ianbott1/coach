@@ -215,3 +215,27 @@ const _lcupAfter=LEAGUE.afterWeek;
 LEAGUE.afterWeek=function(sea,w){ if(_lcupAfter)_lcupAfter.call(this,sea,w);
   try{ if(typeof U!=="undefined"&&U)lcupWeek(U,sea,w) }catch(e){ if(sea.lcup){ sea.lcup.err=(sea.lcup.err||0)+1; sea.lcup.note=(sea.lcup.note||"")+" week: "+e.message } }
   try{ lcupOpen(sea) }catch(e){ if(sea.lcup){ sea.lcup.err=(sea.lcup.err||0)+1; sea.lcup.note=(sea.lcup.note||"")+" open: "+e.message } } };
+
+/* round 155 (Instinct, three cup-wording slips, two of them rooted here). Every cup tie is drawn through
+   LEAGUE.cup, which in this league IS the FA Cup: its tag, its rule, its round table and its name. Round 146
+   added per-game hooks for the European ties and Europe filled in tagFor only, so a Carabao tie fell through to
+   the FA Cup's answers. Measured on the walk's own screens: a Carabao quarter-final at Chelsea carried the
+   banner "CARABAO CUP QUARTER-FINAL" and, directly under it, "FA CUP  A tie between equals. Level after ninety:
+   extra time, then penalties."
+   This file loads after 88_euro, so it WRAPS what Europe set rather than replacing it: a European tie still
+   gets Europe's answers, an FA Cup tie still falls through to the FA Cup's, and only a tie carrying `lcup`
+   (89b's fixtures carry lcup and never euro) is answered here.
+   The rule line is what this file really does to a level tie: lcupPlay sets r.pens straight from r.hp===r.ap
+   with no extra time, and the semi-final is two legs on aggregate. */
+(function(){
+  if(typeof LEAGUE==="undefined"||!LEAGUE.cup)return;
+  const isL=g=>!!(g&&g.lcup!==undefined);
+  const prevTag=LEAGUE.cup.tagFor, prevRule=LEAGUE.cup.ruleFor, prevRounds=LEAGUE.cup.roundsFor, prevName=LEAGUE.cup.nameFor;
+  LEAGUE.cup.tagFor=function(g){ if(isL(g))return "CARABAO CUP"; return prevTag?prevTag.call(this,g):null };
+  LEAGUE.cup.ruleFor=function(g){ if(isL(g)){ const R=(typeof LCUP_ROUNDS!=="undefined")&&LCUP_ROUNDS[g.round];
+      return (R&&/^semi-final/.test(R.name))?"Two legs. Level on aggregate: penalties.":"Level after ninety: penalties." }
+    return prevRule?prevRule.call(this,g):null };
+  LEAGUE.cup.roundsFor=function(g){ if(isL(g)&&typeof LCUP_ROUNDS!=="undefined")return LCUP_ROUNDS;
+    return prevRounds?prevRounds.call(this,g):null };
+  LEAGUE.cup.nameFor=function(g){ if(isL(g))return "Carabao Cup"; return prevName?prevName.call(this,g):null };
+})();

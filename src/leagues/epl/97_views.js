@@ -270,7 +270,14 @@ function cupsAheadHTML(){
   if(typeof LCUP_ROUNDS!=="undefined")dom(SEA.lcup,LCUP_ROUNDS,"res",k=>lcupEntrants(k,U),
     typeof lcupFate==="function"?lcupFate:null,"Carabao Cup","LCUP");
   const E=SEA.euro;                                   // Europe: the user's own ties are real fixtures, so read them
-  if(E&&E.comp){
+  /* round 155 (Instinct: a Championship club shown a Champions League panel). The gate was that the SEASON has a
+     European competition, not that THIS CLUB is in it, and SEA.euro.comp is set for every career. Measured on
+     Birmingham City, a tier 2 club: SEA.euro is {"comp":"ucl"} while the club has 0 European ties in SEA.sched
+     and is not one of the 36 in SEA.euro.clubs, and it was shown a Champions League row saying "the draw is to
+     come". Gate on the club, through that 36-club field where the save has it, else on having a tie at all. */
+  const inEuro=!!E&&(E.clubs?E.clubs.indexOf(my)>=0
+    :(SEA.sched||[]).some(g=>g.euro!==undefined&&(g.home===my||g.away===my)));
+  if(E&&E.comp&&inEuro){
     const nm=(typeof EURO2_COMPS!=="undefined"&&EURO2_COMPS[E.comp]&&(EURO2_COMPS[E.comp].l||EURO2_COMPS[E.comp].short))||"Europe";
     let fate=null; try{ if(typeof euroFate==="function")fate=euroFate(SEA,my) }catch(e){}
     const nx=(SEA.sched||[]).filter(g=>g.euro!==undefined&&g.week>=step&&(g.home===my||g.away===my))

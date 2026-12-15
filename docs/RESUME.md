@@ -9,7 +9,13 @@ Round 153 (engine 53) is also built and frozen and also unmerged.
 Ian merges and publishes. That is his, and it is not what this session waits on.
 
 ## Running
-Nothing.
+Soccer's two goldens, fast and full, `--check` against the round 155 build (background task bwlsdzal5, logs
+g155-fast.log and g155-full.log in the scratchpad). Started 03:25. Do not start a second copy.
+
+Expected: `screens` moves in both, because the cup wording changed, and NOTHING else may. A moved `games`,
+`post`, `champion` or `rec` would mean a display fix reached the simulation and has to be understood before
+anything is re-recorded.
+
 
 ## Next action: round 155, branch `round155`, engine 55 (already cut and bumped)
 In order, each a real build rather than a note:
