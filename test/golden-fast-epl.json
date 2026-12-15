@@ -1,5 +1,5 @@
 {
- "fp": "affb6780c5bc39ef",
+ "fp": "bf5296775b8defd6",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -410,21 +410,26 @@
    "fp": "affb6780c5bc39ef",
    "from": "affb6780c5bc39ef",
    "note": "Round 153, engine 53: weather in the four outdoor games (Ian, Tier 1 item 5: \"Is weather built into the games? It\nshould be if not\"). Generated purely from the clubs, the year, the step and the career seed, so a reload and a\nreplay get the same sky; it reaches play through the same numbers the plans move, for both sides alike. The four\noutdoor records move in games, post, champion, rec, poll, heis, history and screens because results genuinely\nchange; the three indoor records move in universe alone, which is the engine stamp, since basketball and hockey are\nplayed inside and wxFor returns null for them. Calibration held: college football 52.03 to 51.89 points a game\nagainst a target of about 54, baseball 8.88 to 8.82 runs, soccer measured directly at 2.862 clear to 2.516 in heavy\nrain. Severe weather is rare (72% of college games clear, 0.6% heavy snow), which is why a 15% effect on the day is\na 0.3% effect on the season."
+  },
+  {
+   "fp": "bf5296775b8defd6",
+   "from": "affb6780c5bc39ef",
+   "note": "Round 154 (engine 54). Visible weather on every outdoor surface: the sky tints the pitch and rain and snow fall over the play, seeded from the weather's own hash, gated so indoors and under a roof nothing changes. Soccer gains added time at the end of a match. Football's overtimes follow the real rules in both codes, a regular-season tie is possible, and ties count half a win in the table and the seeding. The scouting card now counts the opponent's real games instead of quoting six that were never played. The graded calls arrive open after a game. Markup moved in all seven, so screens moves everywhere."
   }
  ],
  "result": {
   "Arsenal#1": [
    {
     "year": 2026,
-    "games": "a333e701f7083fbf",
-    "post": "a2d6287768b9c293",
-    "champion": "Manchester City",
-    "rec": "e8a406169af7b34c",
-    "poll": "afd9148bc4208814",
-    "heis": "629b2a96754daabb",
-    "history": "eeebd25d60eaac41",
-    "universe": "9955ecdf4db34311",
-    "screens": "f9a40bae6b5e7e1c"
+    "games": "4c022fd890403e4d",
+    "post": "e7b7f7ecf8b5fdc6",
+    "champion": "Chelsea",
+    "rec": "6f7b291790549021",
+    "poll": "5ec0c384fa210492",
+    "heis": "92792027912974a0",
+    "history": "c687cbea027c92b2",
+    "universe": "24b190f03fe9156f",
+    "screens": "ef3b6f20076b5f2b"
    }
   ]
  }

@@ -1,5 +1,5 @@
 {
- "fp": "a940c3efff78d1df",
+ "fp": "22a1d9c8f5ea22d4",
  "log": [
   {
    "fp": "7796a9d9893f209f",
@@ -425,21 +425,26 @@
    "fp": "a940c3efff78d1df",
    "from": "a940c3efff78d1df",
    "note": "Round 153, engine 53: weather in the four outdoor games (Ian, Tier 1 item 5: \"Is weather built into the games? It\nshould be if not\"). Generated purely from the clubs, the year, the step and the career seed, so a reload and a\nreplay get the same sky; it reaches play through the same numbers the plans move, for both sides alike. The four\noutdoor records move in games, post, champion, rec, poll, heis, history and screens because results genuinely\nchange; the three indoor records move in universe alone, which is the engine stamp, since basketball and hockey are\nplayed inside and wxFor returns null for them. Calibration held: college football 52.03 to 51.89 points a game\nagainst a target of about 54, baseball 8.88 to 8.82 runs, soccer measured directly at 2.862 clear to 2.516 in heavy\nrain. Severe weather is rare (72% of college games clear, 0.6% heavy snow), which is why a 15% effect on the day is\na 0.3% effect on the season."
+  },
+  {
+   "fp": "22a1d9c8f5ea22d4",
+   "from": "a940c3efff78d1df",
+   "note": "Round 154 (engine 54). Visible weather on every outdoor surface: the sky tints the pitch and rain and snow fall over the play, seeded from the weather's own hash, gated so indoors and under a roof nothing changes. Soccer gains added time at the end of a match. Football's overtimes follow the real rules in both codes, a regular-season tie is possible, and ties count half a win in the table and the seeding. The scouting card now counts the opponent's real games instead of quoting six that were never played. The graded calls arrive open after a game. Markup moved in all seven, so screens moves everywhere."
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "58bb662f0a2557e3",
-    "post": "238d18461fb915ce",
-    "champion": "Detroit",
-    "rec": "a687d8851de0ed11",
-    "poll": "2fbd485b0fa62ba9",
-    "heis": "553398c3ff5357c3",
-    "history": "1f1cba570ec1e1ea",
-    "universe": "6521b98198198fe6",
-    "screens": "c54378b6c738cfdf"
+    "games": "ea9c4c0a90407bb0",
+    "post": "18090fd3d9964e82",
+    "champion": "Atlanta",
+    "rec": "ad441fbb1e4f5113",
+    "poll": "8d8c0447661a05ed",
+    "heis": "aa771f1b0ffb89f0",
+    "history": "60f227079bae9bea",
+    "universe": "708ff720169e3de3",
+    "screens": "9c4468e397a621e5"
    }
   ]
  }

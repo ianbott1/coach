@@ -1,5 +1,5 @@
 {
- "fp": "1d2578009dd39366",
+ "fp": "1e45781a9bd2990a",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -550,59 +550,64 @@
    "fp": "1d2578009dd39366",
    "from": "b13b1fc090a686ac",
    "note": "Round 153, engine 53: weather in the four outdoor games (Ian, Tier 1 item 5: \"Is weather built into the games? It\nshould be if not\"). Generated purely from the clubs, the year, the step and the career seed, so a reload and a\nreplay get the same sky; it reaches play through the same numbers the plans move, for both sides alike. The four\noutdoor records move in games, post, champion, rec, poll, heis, history and screens because results genuinely\nchange; the three indoor records move in universe alone, which is the engine stamp, since basketball and hockey are\nplayed inside and wxFor returns null for them. Calibration held: college football 52.03 to 51.89 points a game\nagainst a target of about 54, baseball 8.88 to 8.82 runs, soccer measured directly at 2.862 clear to 2.516 in heavy\nrain. Severe weather is rare (72% of college games clear, 0.6% heavy snow), which is why a 15% effect on the day is\na 0.3% effect on the season."
+  },
+  {
+   "fp": "1e45781a9bd2990a",
+   "from": "1d2578009dd39366",
+   "note": "Round 154 (engine 54). Visible weather on every outdoor surface: the sky tints the pitch and rain and snow fall over the play, seeded from the weather's own hash, gated so indoors and under a roof nothing changes. Soccer gains added time at the end of a match. Football's overtimes follow the real rules in both codes, a regular-season tie is possible, and ties count half a win in the table and the seeding. The scouting card now counts the opponent's real games instead of quoting six that were never played. The graded calls arrive open after a game. Markup moved in all seven, so screens moves everywhere."
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "58bb662f0a2557e3",
-    "post": "238d18461fb915ce",
-    "champion": "Detroit",
-    "rec": "a687d8851de0ed11",
-    "poll": "2fbd485b0fa62ba9",
-    "heis": "553398c3ff5357c3",
-    "history": "1f1cba570ec1e1ea",
-    "universe": "6521b98198198fe6",
-    "screens": "c54378b6c738cfdf"
+    "games": "ea9c4c0a90407bb0",
+    "post": "18090fd3d9964e82",
+    "champion": "Atlanta",
+    "rec": "ad441fbb1e4f5113",
+    "poll": "8d8c0447661a05ed",
+    "heis": "aa771f1b0ffb89f0",
+    "history": "60f227079bae9bea",
+    "universe": "708ff720169e3de3",
+    "screens": "9c4468e397a621e5"
    },
    {
     "year": 2027,
-    "games": "c6fd370dd335c08c",
-    "post": "520461697caebf0f",
+    "games": "85acd026253445b2",
+    "post": "0a6da3dda116613d",
     "champion": "Atlanta",
-    "rec": "63567470912bf282",
-    "poll": "f207200f0df205ae",
-    "heis": "ebb34343f41abe40",
-    "history": "61b2b32cb41f8fd2",
-    "universe": "572b06096c4172bc",
-    "screens": "61676a48f7085192"
+    "rec": "7c9325b2d43a1344",
+    "poll": "b3845a2d561774fa",
+    "heis": "e2baaa9a1b081c5d",
+    "history": "5b9ee75f4c21c3f3",
+    "universe": "d8badc9aafa8eefe",
+    "screens": "deb0f3971b8ec622"
    }
   ],
   "Colorado#777": [
    {
     "year": 2026,
-    "games": "86437fed679a2735",
-    "post": "7f1a87234174cd1a",
-    "champion": "Pittsburgh",
-    "rec": "9d41df22960fbd3a",
-    "poll": "2d1e832cabe3e77e",
-    "heis": "50e1b88b61523d81",
-    "history": "bcbd187c31aba461",
-    "universe": "8186211d6bf4d9de",
-    "screens": "3bcf4a593c36d88a"
+    "games": "ac628153bf4f4213",
+    "post": "4fa29cb00b94f693",
+    "champion": "Cleveland",
+    "rec": "0c6d3288ba4d90a4",
+    "poll": "69d78a5c6ed2c6aa",
+    "heis": "ec8f3ece52fc0ce5",
+    "history": "edee7a5d6e521c55",
+    "universe": "af5af0781274a2ff",
+    "screens": "6e4348f3d649920b"
    },
    {
     "year": 2027,
-    "games": "07931721ce768d5c",
-    "post": "b3fc371f5ffc3346",
-    "champion": "Baltimore",
-    "rec": "fc14a62370c2d636",
-    "poll": "393b83b56a12ab60",
-    "heis": "9f874fae61370677",
-    "history": "ae32bd9e8dab0434",
-    "universe": "f966968155ed339e",
-    "screens": "acf7fd3aa9c387ee"
+    "games": "e01f40bec02ae423",
+    "post": "28b2bc258329c98b",
+    "champion": "Sacramento",
+    "rec": "e149b0432a2676a2",
+    "poll": "f45bab8582e9a708",
+    "heis": "4c4f2aa10fbc4b5e",
+    "history": "3e08e1fffab6e8c9",
+    "universe": "138b07462183ddc2",
+    "screens": "687ef1583384705e"
    }
   ],
   "schedules#60": [

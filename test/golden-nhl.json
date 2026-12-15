@@ -1,5 +1,5 @@
 {
- "fp": "28583b3c74b4f0be",
+ "fp": "38d23ad2b6449011",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -900,6 +900,11 @@
    "fp": "28583b3c74b4f0be",
    "from": "9e983b687d0a5a38",
    "note": "Round 153, engine 53: weather in the four outdoor games (Ian, Tier 1 item 5: \"Is weather built into the games? It\nshould be if not\"). Generated purely from the clubs, the year, the step and the career seed, so a reload and a\nreplay get the same sky; it reaches play through the same numbers the plans move, for both sides alike. The four\noutdoor records move in games, post, champion, rec, poll, heis, history and screens because results genuinely\nchange; the three indoor records move in universe alone, which is the engine stamp, since basketball and hockey are\nplayed inside and wxFor returns null for them. Calibration held: college football 52.03 to 51.89 points a game\nagainst a target of about 54, baseball 8.88 to 8.82 runs, soccer measured directly at 2.862 clear to 2.516 in heavy\nrain. Severe weather is rare (72% of college games clear, 0.6% heavy snow), which is why a 15% effect on the day is\na 0.3% effect on the season."
+  },
+  {
+   "fp": "38d23ad2b6449011",
+   "from": "28583b3c74b4f0be",
+   "note": "Round 154 (engine 54). Visible weather on every outdoor surface: the sky tints the pitch and rain and snow fall over the play, seeded from the weather's own hash, gated so indoors and under a roof nothing changes. Soccer gains added time at the end of a match. Football's overtimes follow the real rules in both codes, a regular-season tie is possible, and ties count half a win in the table and the seeding. The scouting card now counts the opponent's real games instead of quoting six that were never played. The graded calls arrive open after a game. Markup moved in all seven, so screens moves everywhere."
   }
  ],
  "result": {
@@ -913,7 +918,7 @@
     "poll": "ca5a509f9dff74e0",
     "heis": "3dc0750b4ab31def",
     "history": "ee8938dd59e441d6",
-    "universe": "0d3327764a0e2f6e",
+    "universe": "894c759fe60e3729",
     "screens": "751f77f856daf47c"
    },
    {
@@ -925,7 +930,7 @@
     "poll": "063b17a4b5b6b958",
     "heis": "cd839f7b90beb34b",
     "history": "b237279241f7204c",
-    "universe": "007fc4528dfa3c73",
+    "universe": "76ccb3397bd5fe8c",
     "screens": "a2973e90c85c0c84"
    }
   ],
@@ -939,7 +944,7 @@
     "poll": "7e96a06c0713a53f",
     "heis": "472f75d66a9679ae",
     "history": "0cf8089053bee851",
-    "universe": "aff91c6a87c96265",
+    "universe": "72cde5f25c964cc4",
     "screens": "734a1d76ee799c68"
    },
    {
@@ -951,7 +956,7 @@
     "poll": "727895fbcc0f40dd",
     "heis": "04629d5023b75736",
     "history": "7c9783bf31975ce7",
-    "universe": "93037148537c3c80",
+    "universe": "6ede6dad0acd1597",
     "screens": "7e43481677e2b684"
    }
   ],
