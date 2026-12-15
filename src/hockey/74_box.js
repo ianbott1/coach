@@ -45,3 +45,29 @@ function sportBoxPlayers(g,BL){
       .concat(gk.map(x=>({c:[esc(boxName(x.n))+' <span style="color:var(--muted)">G</span>',`${x.s.sv} sv`,`${x.s.ga} ga`,x.s.sv+x.s.ga?(x.s.sv/(x.s.sv+x.s.ga)).toFixed(3).replace(/^0/,""):"",""].concat(T?[""]:[])})));
     return boxSide(g,sd,["","G","A","Pts","SOG"].concat(T?["TOI"]:[]),rows) }).join("");
 }
+
+/* round 155: ice time in a FINISHED game's box score. The minutes are worked out in the lines pass
+   (10_players.js, gated on engine 34) and written onto drives[0]; that pass runs only inside Season._creditV4,
+   when the game is first played. A finished game keeps no drives (96_moments replays it), so the minutes were
+   recomputed by nobody and the column was simply absent, while the SAME numbers were on the player page and in
+   the season totals the whole time. Testers reported the gap; this fills it where the box reads it from.
+   It runs on the replayed copy only, credits nothing (teamLines' return value, which is what _creditV4 credits
+   from, is deliberately discarded here), and is a pure function of the stored game, so a replay of a replay
+   gives the same minutes. Both sides, because a box has two. */
+function sportReplayFill(g,step){
+  if(!g||!g.drives||!g.drives.length||typeof teamLines!=="function")return;
+  if(typeof SEA==="undefined"||!SEA||!SEA.roster)return;
+  [["home",g.home,g.hp,g.ap],["away",g.away,g.ap,g.hp]].forEach(([side,tm,pf,pa])=>{
+    const R=SEA.roster[tm]; if(!R)return;
+    try{
+      const hurt=new Set(SEA.talent?SEA.talent.active(tm).map(x=>x.idx):[]);
+      if(typeof statDeploy==="function")statDeploy(SEA,tm);
+      const act=(typeof sportActOf==="function"&&sportActOf(R,hurt))||
+        POS.map((P,i)=>({pl:hurt.has(i)?R[BK(i)]:R[i],i:i,P:P.p})).filter(x=>x.pl);
+      /* the same seed the season used for this side, so the minutes a replay shows are the minutes that were
+         played: Season._creditV4 keys its RNG on year|step|home|away|side. */
+      const rng=new RNG(strHash(SEA.year+"|"+step+"|"+g.home+"|"+g.away+"|"+side));
+      teamLines(rng,{tm:tm,side:side,pf:pf,pa:pa,drives:g.drives,R:R,act:act,home:g.home,away:g.away,sea:SEA});
+    }catch(e){}
+  });
+}

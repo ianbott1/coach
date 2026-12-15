@@ -86,6 +86,7 @@ add('the board names one grade and one win target',['board-verdict.js'],{fast:tr
 add('an absence reads the same wherever it is shown',['inj-lines.js'],{fast:true,timeout:900000});
 add('a public post is deliberate, named by the player and reversible',['board-post.js'],{fast:true,timeout:600000});
 add("hockey's goal log is the engine's order on a clock that counts down",['hk-goal-order.js'],{fast:true,timeout:900000});
+add("a finished hockey game shows the ice time that was played",['hk-toi.js'],{fast:true,timeout:900000});
 add('migrate old saves (college football)',['migrate.js']);
 // round 111: watchability (real-time pacing, the play by play, live stats, the race the log decided)
 add('a speed change takes hold mid-stretch',['pb-rescale.js'],{timeout:900000}); add('the play by play in every sport',['pbp-feed.js'],{timeout:1200000});
