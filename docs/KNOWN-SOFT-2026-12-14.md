@@ -197,3 +197,28 @@ The football items are the football session's own words; the weather ones are mi
 
     Still NOT looked at with players on: baseball, and football's yard-numbered field, which the football session
     measured for contrast but nobody has viewed mid-play.
+
+## The known-failures list is wrong, and one entry has been hiding a dead test since round 153
+
+31. **Two of the three round 153 entries do not belong there, measured one at a time on both builds.** The file's
+    own rule is that a name on it "must have been seen failing on the released build". That rule is not being kept,
+    and the effect is that a tier can print "7 known" over something nobody has checked.
+
+        call-pixel.js   published MISMATCH, 2 failed   CORRECTLY listed, a real failure on the live build
+        hl-hurt.js      published MATCH, ours MATCH    WRONGLY listed: it passes alone on BOTH builds
+        game-page.js    published MISMATCH, ours MISMATCH, and every count zero on both
+
+32. **hl-hurt only fails inside a tier.** Alone it MATCHes on the published build and on ours. That is the trap
+    CLAUDE.md already records for hk-ot: a browser test run beside others gets a starved render loop and reports
+    what looks exactly like a regression. It does not belong on the known list at all; it belongs on the run-alone
+    list beside hk-ot.
+
+33. **game-page is a dead test, and this is the fourth of its kind tonight.** On BOTH builds it reports "the lookup
+    check never ran (lookup 0, clicked 0, body 0, season2 0, screens 0)". Every count is zero, so it is not failing
+    a check, it is running none. It has sat on the known list since round 153 looking like a known behavioural
+    failure, which means "every played game opens its own page" has in truth been unchecked since then. That is
+    exactly the shape of item 24, and it is the one that found a real hole: this test exists because round 137 found
+    31 bowl cards and 27 playoff cards carrying no button at all, and nothing has verified that since round 153.
+
+    NOT fixed tonight, because fixing it means finding out what it is really meant to reach and that is a build, not
+    a note. It is the first item of round 155, ahead of the cup wording.
