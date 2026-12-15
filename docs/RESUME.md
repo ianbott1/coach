@@ -9,35 +9,31 @@ the root pages serve the new stamps (pro football `25c6ca2`, college `bef543f`).
 
 Nothing.
 
-## Done since the release, all on branch `round158`, pushed and UNMERGED
+## Measured today, each figure from a run
 
-1. **Draft night was never broken.** `confirm-taps` failed 11 checks across pro football, pro basketball and
-   hockey in a shape that reads exactly like a broken draft. It was the test: it opened the room and waited for a
-   Draft button, but the board is drawn only while you are ON THE CLOCK, and the room opens on the picks before
-   yours offering "Start the draft" and "Skip to my pick". Measured: pressing that one button turns 0 Draft
-   buttons into 25. With the fix, `confirm-taps .` is MATCH 195, every check passing.
-   One scar: the first commit claimed this fix and did not carry it, because creating the branch I ran
-   `git checkout release156 -- test/confirm-taps.js` and wiped the edit. Re-applied and re-measured AFTER the
-   edit, not before.
-2. **Round 159, the live header quotes the card's own clock** (known-soft 37, closed). Measured over 400 games:
-   418 cards quote a time, the header agreed with 0 of them before and 418 of 418 after.
-   `test/fb-headclock.js` is in the fast tier and FAILS on the build before it (341 of 341 disagreeing). Gated on
-   `fbClockV()`, so engine 54 is untouched by construction; both footballs byte-identical at 54; fb-clock and
-   fb-ledger MATCH; both fast goldens unmoved, which is itself why nothing caught this.
+`regressions` on the root build: **12 of 11350** -> **9** (two stale checks fixed) -> **6 of 11352** (round 160's
+draft-night fix). The three `draft night not finished after every pick` lines are gone in pro football, pro
+basketball and hockey, and comparing the FAIL lists by name shows the fix introduced NO new failure.
+
+Round 160 (branch `round160`, pushed, UNMERGED): with your class complete, draft night still said "The draft is
+under way" and "N picks still to come before you are up" when you were not up again. `waiting` counts the picks
+you have not revealed and never asked whether a pick of yours was still coming; `dnState().stop` is that signal.
+The normal flow is untouched, which was the thing worth proving: before any pick all three sports still have the
+stop set, both buttons and the same banner, and confirm-taps in a real browser is MATCH 195 on the fixed build as
+on the unchanged one. All three fast goldens unmoved, which is why only regressions ever saw it.
 
 ## Next action
 
-The twelve are triaged (known-soft 39). **Nothing in rounds 153 to 156 broke anything regressions can see:** 11 of
-the 12 fail on the published build too, and the twelfth was a test contradicting round 156 on purpose. Both stale
-checks are fixed and committed.
+The six left are in known-soft 39, all pre-existing. Take **`soccer: 8 reads but 4 lines on the card`** next: a
+gap between what the engine reads and what the card shows is the kind a player notices, and the numbers (8 and 4)
+are concrete enough to measure straight away. Find the check in `test/regressions.js`, then measure what the card
+actually draws rather than reading the code for a theory.
+Then, in rough order of what a player would notice: `college football: a milestone under "has fired you"`,
+`soccer: sim-ahead stops start ticked`, and the three calibration ones (baseball's shown chance 5.1 points off the
+engine, basketball's backup moving the shown chance, college basketball's healthy-backup promotion).
 
-Not yet done, and the honest gap: `regressions` has NOT been re-run end to end since those two checks changed, so
-"it should now be 10 of 11350" is arithmetic, not a measurement. Run it once (about 35 minutes, and it wants
-`--max-old-space-size=8192`) before quoting a new figure to anyone.
-
-After that, the pre-existing list in known-soft 39 is the work. `draft night not finished after every pick` fails
-in pro football, pro basketball AND hockey, which looks like one cause in shared code and is the place to start.
-Note it is a DIFFERENT check from the confirm-taps one closed in item 38.
+**Not released:** rounds 159 and 160 are source only. Nothing has changed for players since this morning's release;
+testers are still on the round 156 build. Worth batching into one release rather than paying the half hour twice.
 
 ## Standing
 
