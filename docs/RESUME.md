@@ -930,34 +930,47 @@ whose men are already fit enough gets nothing from more fitness, which is how fi
 not a dead field, and taking it away bites hard. Worth telling a player, since a manager who invests above average
 there is buying nothing.
 
-### Round 164: hockey and soccer swept the same way, and football was the outlier (16 December 2026)
+### Round 164: hockey and soccer swept the same way (16 December 2026)
 
-Same instrument as basketball: one shape field moved by 12 rating points, every other field held (measured, the worst
-any other field moved was 0.000 in hockey and 0.072 in soccer), four paired seeds, against the same club untouched.
+Same instrument as basketball: one shape field moved by 12 rating points, every other field held (the worst any other
+field moved was 0.000 in hockey and 0.072 in soccer), four paired seeds, against the same club untouched.
 
-**Hockey, all five skater fields pay, both ways:** shooting +34 wins up and -33 down, passing +34 and -30, skating
-+20 and -18, checking +7 and -23, defending +32 and -24. **Do not quote hockey's goal columns from this run:** goals
-for came out as exactly +0 on all ten rows, which cannot be true if the wins moved, so something in how the probe
-reads a hockey score is wrong and only the win figures are sound.
+**I published the wrong columns first.** `_shf.js` prints `w l d pf pa` and my reader took the draws as "goals for"
+and the goals for as "against", never reading goals against at all. That is what made hockey's "goals for" come out
+as exactly +0 on all ten rows: hockey has no draws. Nothing needed re-running, the numbers were in the file. Read
+properly, and judged on GOAL DIFFERENCE rather than wins, since a win total of 150-odd games carries about six wins
+to a standard deviation:
 
-**Soccer, every field moves the season in at least one direction:** finishing +16 up and -22 down, passing +10 and
--37, pace +8 and -18, tackling +14 and -22, handling +11 and -11 all pay both ways. Heading is -2 up and -19 down,
-and possession is +21 up and -4 down, so each has a ceiling on one side. Stamina reads -14 up and -13 down, which is
-both directions hurting and is inside the noise (about 6 wins to a standard deviation on 152 league games, so 12 at
-two sigma): it is not evidence of anything and wants more seeds if anyone cares.
+    hockey (untouched 138-198, 1020 for, 1170 against)      +12 of it: GF / GA / GD      -12 of it: GF / GA / GD
+      sht  shooting                                            +136  -24  +160             -243  -12  -231
+      pas  passing                                             +230  +14  +216             -269  -40  -229
+      skt  skating                                              +28 -138  +166              -85 +108  -193
+      chk  checking                                            -116 -159   +43              -42 +129  -171
+      def  defending                                             -9 -223  +214              -39 +169  -208
 
-Soccer's goal columns barely move at all, within about 10 either way, while its win columns move by 20 and 30. That
-fits a low-scoring game, where a goal's worth is in which result it turns rather than in the total.
+    soccer (untouched 121-63-54, 438 for, 292 against)
+      fin  finishing                                            +34  -40   +74              -93  -76   -17
+      pas  passing                                              +67  +17   +50             -135   -4  -131
+      pac  pace                                                 +41   +4   +37             -108  -52   -56
+      tck  tackling                                             -23  -41   +18              -48  +48   -96
+      hed  heading                                               -4  -18   +14              -74  -28   -46
+      sta  stamina                                              -37  -12   -25              -48  -32   -16
+      pos  possession                                           +15  -53   +68              +16  +18    -2
+      han  handling                                              -2  -43   +41              -31  -18   -13
 
-**So the answer to the question this sweep exists for: no other sport has football's defect.** Twenty-one fields were
-moved one at a time across three sports and every one of them changes what the season does. Football's blocking, which
-moved yards and not scoring, was the outlier, and engine 57 was the fix it needed.
+**The defensive fields pay through the column they should**, which is the check that made basketball convincing and
+that my first reading could not see at all: hockey's defending takes 223 goals off what the club concedes and barely
+touches what it scores, skating 138, checking 159; soccer's possession 53 and the goalkeeper's handling 43. Checking
+costs 116 goals at the other end while saving 159, which is what a checking side should look like.
+
+**Twelve of the thirteen are correctly signed on goal difference in both directions. Soccer's stamina is not:** it
+reads -25 up and -16 down, both ways hurting, which is the shape football's blocking had. Four seeds is too few to
+call it, and it is the one field here that has NOT been cleared.
 
 ## Open, not chased
 
-- **Hockey goals read +0 in the field sweep.** `_shf.js` sums `g.hp`/`g.ap` and got an identical total for every
-  arm in all ten hockey rows while the wins moved by 30. Either those fields are not the goals in hockey or the probe
-  reads the wrong side. Baseball was not swept at all.
+- **Soccer's stamina is the one shape field not cleared**: -25 goal difference when raised and -16 when lowered, over
+  four seeds. Needs more seeds before anyone says soccer is clean. Baseball was not swept at all.
 
 - **A quarterback line in eight shows negative rushing yards** once the football ledger is on (engine 56), with a
   tail at -32 and -26. Measured not to be engine 57 protection (inert factor gives the same figures). Cause unknown:
