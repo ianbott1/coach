@@ -19,12 +19,48 @@ Nothing.
 1. **Waits on Ian: the merge and push.** The release is committed and the branch pushed. He needs
    `git reset --hard origin/main` on main first (see the branch note below), then `git merge --ff-only round162`.
    **Never merge or push main.**
-2. **The next build, recommended to Ian and awaiting his word: THE EVENT LEDGER, on engine 56.** Both testers ranked
+2. **IN PROGRESS, Ian said "start the ledger" on 15 December: THE EVENT LEDGER, on engine 56, branch `round163`.** Both testers ranked
    it first independently on 14 December (Instinct #2, Muse #1) and the evidence is theirs: the ticker invents sacks,
    highlights credit threes to players who did not score, a power-play goal is timestamped before its penalty, and
    soccer reveals goals in a list. Rounds 156, 157 (reverted) and 159 are already ledger work in football; this
    extends it to the other sports. Do NOT start another display-and-fixes batch: that is the shape Ian has rebuked
    three times and the shape today took.
+
+## Round 163, the ledger: what is measured, and why the target is FOOTBALL
+
+Ian approved "the ledger" as the engine 56 headline on 15 December. The first finding changed its shape, so it is
+written down before any code.
+
+**Basketball already HAS a ledger, and has since engine 43.** `d.nm` holds one string per possession, tokens
+`<side h/a><kind><roster index>`, and `10_players.js:338` tallies the box score from those tokens, which is the same
+record the clips read (`72_highlights.js:155 pbNamed`). Measured on engine 55, pro basketball, one full season,
+82 games and 2131 player rows: a three but zero points 0, threes worth more than his points 0, threes made beyond
+threes tried 0.
+
+**Every sport's box score is internally consistent.** Same probe across all seven on engine 55: roughly 9,000 player
+rows, 0 negatives and 0 made-beyond-tried. So the testers' fault is NOT arithmetic inside the box. My first
+invariants were too weak to find it, which is worth saying plainly.
+
+**The fault is football, and it is real on engine 55.** A stored football drive carries no play list at all. Its keys
+are `home,q,start,pts,kind,h,a,n,aggr,secs,left,clocked,by`, where `by` is a map of role codes to names. Nothing
+records who made a tackle or a sack. The box score INVENTS them with a coin flip, `10_players.js:386`:
+
+    give(5,1,3.0,0.20);   /* the second edge rusher: he rushes, so he gets sacks */
+    const give=(i,k,tk,sk)=>{ ... if(sk&&r2.r()<sk)o.sck=(o.sck||0)+1; ... }
+
+and the play-by-play invents its own sacks at watch time from the drive, since the drive holds none. The two have no
+common record, so they agree only by luck. That is exactly Muse's "the ticker invents sacks", still live.
+
+**So the build is: give football the ledger basketball already has.** The engine names the man on every play, the box
+folds from that record, and the feed and clips read the same one. Allocation is not called on 56.
+
+Constraints to hold, from the advisor and from CLAUDE.md:
+- The actor key must survive a roster re-pack (round 153's soccer XI trap: stored indices move when a man leaves).
+- If the ledger only records WHO, football's team-level fingerprint fields on 56 must equal 55's, with only stat
+  fields moving. If the actor's attributes start deciding outcomes, it is a calibration change and needs the targets.
+- Gate the READERS too: a game stored on 55 has no ledger and must still draw. Prove ENGINE_NOW=55 identical in all
+  seven, and budget a `screens` re-record.
+- Check the save size: whether computer games store drives, and a season's save weighed before and after.
 
 ## Open, not chased
 
