@@ -612,6 +612,9 @@ details.livestats .lsbox table{font:13px/1.5 'Barlow',system-ui,sans-serif;font-
 .advance.ghost{background:none;border:1px solid var(--line);color:var(--bone)}
 .advance.ghost:hover{border-color:var(--sodium);color:var(--sodium)}
 .introskip.wide{width:100%;text-align:center}
+/* the post asks players to say where they stopped, and the title screen is where they are when they do */
+.tellme{display:block;margin-top:16px;text-align:center;font-family:var(--mono);font-size:11px;line-height:1.6;color:var(--sodium);text-decoration:underline;text-decoration-color:rgba(244,166,58,.38);text-underline-offset:3px}
+.tellme:hover,.tellme:focus-visible{text-decoration-color:var(--sodium);outline:none}
 .buildid{margin-top:14px;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .titlefoot{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
  color:var(--muted);margin-top:30px;opacity:.7}
@@ -1167,7 +1170,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
   25%{opacity:0.22} 75%{opacity:0.22} to{transform:translateX(calc(var(--wxh) * 1.4));opacity:0}}
 @media (prefers-reduced-motion:reduce){ .wxfx .wxp{animation:none} }
 </style>
-<script>const BUILD_ID="8daf334";
+<script>const BUILD_ID="c2ea9de";
 /* ============ league: pro baseball ============ */
 /* Thirty clubs, named by city (two cities have two), in two leagues of three divisions. Players are fictional. The
    structure is the real league's: the balanced 162-game schedule, a twelve-team postseason (three division winners
@@ -19058,6 +19061,7 @@ function renderTitle(){
         : `<button class="introskip wide" id="tnew">Start a new career</button>` })()}
     <button class="introskip wide" id="thow">How to play</button>
     <label class="introskip wide restorelbl">Restore a career from a backup file<input type="file" id="restorefile" accept=".coach,.txt,text/plain" hidden></label>
+    <a class="tellme" href="mailto:ianlawrencebott@gmail.com?subject=Coach">Played a season? Tell me where you wanted to stop.</a>
     <div class="buildid">Build ${typeof BUILD_ID!=="undefined"?BUILD_ID:"dev"}</div>
   </div>`;
   // Erase is its own button beside the slot (it was text inside the slot's button: anything that
