@@ -8173,3 +8173,38 @@ ignored `DIST` and always read `dist/`, which is why the first comparison printe
 
 **Open:** soccer's stamina; football's rushing-yards leader now eight yards above its band floor; baseball unswept;
 the fast tier did not run.
+
+## Round 164 release, 16 December 2026
+
+Rounds 159 to 164 ship together: `round162` is an ancestor of `round163`, so one fast-forward carries them all.
+
+**What a player gets.** The rewatch of a finished game gained a Back button and a scrubber: you can go back, drag to
+any moment, and a moment you scrub back to plays its clip again, in all seven games. Football's offensive line stopped
+being decoration (engine 57): best blocking against worst is +19 wins and +397 points over 12 paired seeds in pro,
++368 points and 95 fewer sacks in college. Hockey's power-play goals no longer appear above the penalty that caused
+them. Basketball's highlights no longer credit a three to a man who did not hit one.
+
+**Caught before release.** The branch was five commits behind main, which had the hub feedback line and the
+title-screen "where you stopped" line. A release built from the unmerged branch would have silently dropped that line
+from the hub and all seven games, and it is a tester's only route to Ian. Merged first; verified 1 on every page.
+
+**A quarterback box-score bug** fixed before testers saw it: negative quarterback rushing lines fell from 11-12% to
+2-3%, worst line from 3 carries for -32 to 4 for -3.
+
+**Measured, published build vs this one**, same seed and the same 46 clips: the published build names a man with no
+three in 9 of them, this build in 0 of 46, and 0 across 195 clips over three seeds and both basketballs.
+
+**Known failures that also fail on the published build**, all four already on the list: college basketball promoting
+the healthy backup, baseball's shown chance against the engine (improved, mean 6.1 to 5.1 points), soccer's sim-ahead
+stops, college football's milestone under "has fired you".
+
+**Gate.** All seven fast and full goldens re-recorded and matching; the five non-football sports differed in
+`universe` alone, in every season and club. Football's own 18 targeted tests: 17 pass, `fb-full` fails one case of
+four on this build and on the published one. The scrubber's own tests pass in all seven games (49 checks and 21) and
+fail on the published build. `confirm-taps` on the root build: MATCH, 195 checks. No tier was run: the engine change
+is football's and football's own tests cover it.
+
+**Open.** `fb-full`'s Clemson case is called a test fault on the strength of one output line and has not been
+measured. Soccer's stamina is the one shape field the one-field instrument cannot move far enough to settle.
+Baseball's shape was never swept. Basketball's three-point fix names a man who hit a three in that period, not the
+man who hit that one.
