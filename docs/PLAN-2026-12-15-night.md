@@ -1,55 +1,40 @@
-# Round 164, overnight plan (written 21:50, 15 December 2026, at Ian's request, for 08:00)
+# Round 164, overnight plan (rewritten 22:4x, 15 December 2026, after Ian corrected me)
 
-Ian asked for this schedule tonight, so the hours below are his ask and not the self-imposed clock he rebuked
-earlier in this round. The 06:15 fallback stays deleted.
+**The first plan was wrong and is replaced.** I claimed a finished match "is gone and all that remains is a box
+score", and used that to justify five and a half hours on a timeline. Ian pointed out there is a Watch Game button.
+He is right: `99_app.js:1983` draws "Watch game highlights", it replays the stored record through `startWatch`, and
+clicking the canvas calls `hlSkip()` to jump forward a clip. `test/rewatch.js` passes tonight and says so. What is
+actually missing is going BACKWARDS and landing on a chosen minute, which is about an hour's work on top of what
+exists, not a night's.
 
-## The headline: scrub any game you have played
+## The headline: do the attributes actually drive the match?
 
-A timeline under the pitch. Drag it to any moment of any game in your save and the pitch, the clock, the box score
-and the run of play all redraw at that moment, from the stored record.
+The aim of these games is bottom-up play where about 24 attributes per man drive what happens. **This repo already
+records that the claim is unmeasured.** CLAUDE.md's own note, from 15 December: setting 76 of the offensive line's
+attributes to 99 left the club's blocking shape identical to a thousandth, a man's rating is no lever because
+`attrOf` derives the attributes FROM it, and the note says in terms that whether the line's men change a simmed
+game is UNMEASURED and that neither conclusion may be quoted.
 
-Today a game is watched once, live, and afterwards it collapses into a box score and a static summary. After this,
-every game in the save becomes something you can explore: jump to the 75th minute, see who was on the pitch, what
-the score was, who had just come on, what happened next. **That is the feature a player tells a friend about.**
+That is the most important open question in the project and it sits inside the central promise. So:
 
-It is buildable tonight because round 163 built exactly the data it needs. The ledger now holds, per stretch, what
-happened and who did it, and the playback machinery already walks a stored game stretch by stretch (`live.pb`,
-`live.hold`, `pbUpto`, `replayGame`). What is missing is seeking to an arbitrary position and a control to do it
-with. This is the feature the ledger was for.
+1. Measure, per sport, whether a club's men change what the simulation produces, by changing what SEEDS the
+   attributes rather than the derived attributes, and by comparing clubs whose players genuinely differ.
+2. Wherever a position turns out to be decoration, give it real weight, gated on engine 57.
 
-Gated on engine 57 where behaviour changes; the reading of a stored record is display work and is not gated, so
-careers that already exist get the timeline too.
+A player notices when signings and development start to change results, and tells a friend. That is the test from
+CLAUDE.md, and the scrubber fails it where this passes.
 
 ## Order of work
 
-- **21:50-22:20  The basketball dot, which is live and unverified.** I pushed a fix tonight that names the right
-  shooter, but `idx` in `mk` is probably a floor spot (0-4) and I passed a roster index. The name is right; the
-  DRAWN man may now be wrong, and my probes only read the name. Verify, and if it fails pass the spot as `pbNamed`
-  does. This comes first because it is already in the branch.
-- **22:20-22:50  Hockey's clock surfaces.** My grep went through `head -6`. List every `hkClk` call site
-  untruncated and check the box and feed, not only the drawn clock, or Muse's surface may be untouched.
-- **22:50-00:00  Soccer, properly.** Read Muse's own words rather than the paraphrase, look at the screen once per
-  highlight mode before asserting anything, then find and fix the leak. Three probes failed tonight because I
-  asserted a format I had never seen.
-- **00:00-03:00  The scrubber, in football.** Today a match plays forward once and you can only pause it. When it
-  ends the match is gone and a box score is all that is left, so a goal you looked away for cannot be seen again.
-  This builds the bar under the pitch, like the progress bar on a video: drag it to any minute of the game and the
-  pitch redraws at that moment, with the players where they stood and the score as it was then. Backwards as well
-  as forwards. Football first because its record is the richest, so a wrong approach breaks there first and cheaply.
-- **03:00-05:30  The scrubber across the other six.** The seeking is written once in the shared code; what takes the
-  time is teaching each sport's own drawing to rebuild itself at an arbitrary moment rather than only at the next
-  one. At the end of it, every game in the save, in all seven sports, is something you can go back into.
-
-  **Why this and not something else:** everything round 163 built is plumbing a player cannot see. The ledger fixed
-  wrong names in the highlights, which matters, but nobody will ever say "the record is now the single source of
-  truth". The scrubber is the first thing players actually see from it, and the reason the ledger was worth
-  building. Against it: it is a navigation feature, not a deeper simulation. It does not make the football better,
-  it makes the football rewatchable. On balance it is worth the night, and Ian can redirect it.
-- **05:30-06:45  The box and the run of play follow the scrub.** The box shows the game as it stood at that moment,
-  not the final one, and the commentary shows what had been said by then.
-- **06:45-07:40  Verification.** Targeted tests per sport, the seven fast goldens re-recorded once the build list
-  closes, engine 55 and 56 proved untouched for old careers.
-- **07:40-08:00  Notes and push.** ARCHITECTURE entry, the tester-facing summary, branch pushed.
+- **Now  Hockey's repair, committed and verified.** The clamp reached only the clock drawn over the play. The feed,
+  which is a LIST of timestamped lines and so the surface a tester actually reads, still used the raw formula. Both
+  share the helper now. I broke this page once while doing it, so it does not get left unverified.
+- **Then  Soccer and baseball.** The two sports whose records I have not checked at all this round. Three of the
+  five I did check were lying about who did what, and we know only because Muse told us.
+- **The bulk of the night  The attributes question above.** Measurement first. No engine change until a run says
+  which positions are decoration.
+- **Last, if the night allows  The scrubber, cut to size.** Backwards, and jump to a chosen minute, on top of the
+  rewatch that already exists. About an hour, not five and a half.
 
 ## Standing rules that hold all night
 

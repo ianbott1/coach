@@ -581,12 +581,15 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const end=t>=ts?(c.so?(c.e&&c.e.last?`${c.nm} wins the shoot-out!`:c.kind==="goal"?`${c.nm} scores!`:"Saved!"):c.kind==="goal"?(c.en&&(c.gno||1)<3?`EMPTY NET! ${c.nm}`:hlGoalWord(c.gno||1,c.nm)):"Saved!"):null;
     // round 113: overtime and the shoot-out in the play by play too (they weren't: it went from the third to the result)
     if(t>=ts&&(c.so||c.otSv)&&typeof hlFeedTick==="function"&&typeof live!=="undefined"&&live&&!live.done){ const k="so|"+(c.soI!=null?c.soI:"o"+c.m+"|"+c.e.u);
-      hlFeedTick(()=>[{k,m:c.so?"SO":hkClk(c.m+(c.e.u%60)/60),team:c.tm||"",text:c.so?soTxt:`${c.nm||"A shot"}, saved`,big:c.so&&c.kind==="goal"?"goal":null}]) }
+      hlFeedTick(()=>[{k,m:c.so?"SO":hkClk(hkShownAt(c)),team:c.tm||"",text:c.so?soTxt:`${c.nm||"A shot"}, saved`,big:c.so&&c.kind==="goal"?"goal":null}]) }
     hlCaption(x,W,H,t>=ts&&c.text?`${c.m}' ${c.text}`:top,end,c.kind==="goal"?ink:null);
   }
   // round 72: the header's clock while a clip plays, in its words: the period and the game minute
   const hkShownAt=c=>{ const t=c.m+((c.e&&c.e.u!=null?c.e.u:50)%60)/60;
-    return (c.ppAt!=null&&t<c.ppAt+1/60)?c.ppAt+1/60:t };   // round 163: never ahead of the penalty that made the power play
+    return (c.ppAt!=null&&t<c.ppAt+1/60)?c.ppAt+1/60:t };   /* round 163: never drawn ahead of the penalty that made the
+       power play. It sits at this scope, beside headClock, because the feed below uses it from INSIDE a function body,
+       which runs long after this line, so the order on the page is not the order of execution: moving it up to satisfy
+       a static read of the line numbers put it inside that function and broke headClock outright. */
   const headClock=c=>c?(c.so?"Shootout":c.m!=null?hkClk(hkShownAt(c)):null):null;
   /* round 111: live player stats from the log, as far as the screen has shown: goals and shots */
   const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>({nm:r.nm,line:line(r),full:r.full})).filter(r=>r.line) }); return T };
