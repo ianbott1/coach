@@ -21,7 +21,28 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-Nothing.
+Nothing. Waiting on Ian: how much of the release procedure he wants before he merges (asked 16 December, after he
+said the golden work was taking a very long time).
+
+## Round 164's release prep, done 16 December
+
+- **main was merged in, and this was the real find.** The branch was five commits behind: Ian had published the hub
+  feedback line and the title-screen "where you stopped" line. CLAUDE.md records that a branch cut before those
+  rebuilds both files from its own source and SILENTLY DROPS the line from the hub and all seven games, and that
+  line is a tester's only route to him. Merged as `a9a21c1a`: no conflict under `src/` at all, the only seven were
+  built root pages plus version.json, which took main's copies so the root stays the published build until release
+  step 6. Verified after rebuilding: `grep -c "wanted to stop"` is 1 on the hub and all seven games.
+- **One fast-forward ships rounds 159 to 164**, since `round162` is an ancestor of `round163`.
+- All seven pages rebuilt and parse-checked; all seven fast and full goldens re-recorded and matching. The five
+  non-football sports differed in `universe` ALONE, in every season and club, hockey's screens included over four
+  seasons. Which also corrects an earlier note of mine: the five are nhl, nba, ncaab, epl and mlb with both
+  footballs matching, not CLAUDE.md's documented set.
+- **The full re-record was not a good use of the time and Ian said so.** Its own check had already shown the only
+  difference was the engine number, so the record could not discover anything. Pay that gate once, at the release,
+  not twice.
+
+NOT done, and waiting on his answer: phone shots, the stamp check, the smoke test, the release notes and the
+tester-facing summary.
 
 ## Next action
 
