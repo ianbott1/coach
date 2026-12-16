@@ -97,7 +97,27 @@ drive the match? Measurement first; no engine change until a run says which posi
 2. Football's own remaining shape fields (only `blk` and `rsh` were measured).
 3. Then, and only then, give weight to whatever turns out to be decoration, gated on engine 58.
 
-## THE BUILD: the result card reveals a score the game never reached
+## Baseball's at-bat IS attribute-driven. My note said otherwise and it was wrong.
+
+Measured in the source, with the keys themselves rather than one spelling of them. `lean44p` and `lean44x`
+(`src/baseball/50_game.js:496-507`, engine 44) read, through the batter's and pitcher's own accessors: the batter's
+split against the pitcher's hand (`vsl`/`vsr`), his contact (`avk`, `prc`), pull and bat speed (`pul`, `bsp`), clutch
+late and close (`clu`), the pitcher's `vel`, `fbl`, `brk`, `put`, `spn`, `mov`, `cmd`, `gbr`, `dec`, his changeup and
+composure, and the CATCHER's framing (`frm`). Line 438 reads `stf` and `ctl`; line 511 reads `gbr` for the double
+play; `hitEdge` (line 485) has read `pow`, `con` and `eye` since engine 10 and the nine's fielding per man since the
+same.
+
+**The note that said "only 5 attrOf call sites in baseball, none in the at-bat" was true of the string `attrOf(` and
+false about the at-bat**, which reaches attributes through local accessors (`atOf`, `dOf`, `v()`, `q()`). Four of
+today's wrong premises had this one shape: a grep for a single spelling, read as a fact about behaviour. Hockey's
+ledger, `hh` as hits, the inning-boundary score path, and this. **Before claiming a sport lacks something, search for
+the thing itself, not for one name of it.**
+
+So there is no "wire the at-bat to attributes" build: it is wired. What is genuinely open is unchanged and is the
+INSTRUMENT: baseball has no fold map, so no one can dose one attribute and hold the rest, which is why this
+morning's sweep was chaos-dominated and withdrawn. That, or a ruling that baseball cannot be swept this way.
+
+## The result card reveals a score the game never reached
 
 Measured, 162 baseball games on one seed, walking the innings' own EVENT ledger (`d.ev`, each scoring event with its
 runs, its man and the runners): the score the result card shows during its half-reveal is one the game really stood at
