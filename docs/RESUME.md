@@ -1073,6 +1073,11 @@ count whether the code ran, not to run a third probe of the same shape.
 
 ## Open, not chased
 
+- **`fb-full` fails on Clemson, on this build and on the published one.** Run alone: 24 of 24 drives kept their plays,
+  0 off the engine's spot, the score never fell, and the ONLY failing clause is "0 calls shown with the drive up to
+  them", where the other three cases show 1. That game had no coaching call and the test demands one, so the fix is
+  in the test: skip the case when the game offers no call, and say so, rather than failing a clean game.
+
 - (CLOSED, same night) Does `fbProtSet` run when a finished game is rebuilt? Counted: 339 calls live, 0 opening a
   rewatch, 0 playing it. It never runs on a finished game.
 
