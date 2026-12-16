@@ -695,6 +695,48 @@ keeps drives alive, and in a protection path, not only in the consolation yardag
 spend is already there. Gate on engine 57, and the acceptance test, which must fail on today's build, is that across
 clubs sacks allowed track `o.blk` and points scored respond to it at all.
 
+### Round 164: engine 57. The line now keeps drives alive (15 December 2026, night)
+
+**The change, in one line:** `fbDriveMod`'s `sus` term, which multiplies both touchdowns and field goals
+(`50_drives.js:192`), now pays blocking as well, at `c.blkS` 0.178 in the pros and 0.1258 in college, matching the
+`c.str` each league already pays in that same term. Gated `fbV57()`; nothing else moved.
+
+**Why that and not more weight.** `c.blk` is already 31.58, several hundred times any other coefficient. All of it
+went into `gain`, which `50_drives.js:229` computes only after the scoring branches have returned, under the engine's
+own comment "the drive stalled: where it died". So the line was paid lavishly, in a currency that buys nothing.
+
+**Measured, twelve paired seeds, the club's line given the profile of the league's best and worst blocking club,
+ranked BY `o.blk` and with the shape printed per arm to prove the dose landed (+0.254 against -0.280 in both builds):**
+
+    published (engine 55)   best 102-101  4213 for   worst 106-97   4478 for    the best line: -4 wins, -265 points
+    engine 57               best 110-93   4701 for   worst  91-113  4304 for    the best line: +19 wins, +397 points
+
+So a great offensive line goes from worth nothing, and slightly backwards, to worth about 1.6 wins a season.
+
+**The league's level is held**, which is the property the whole design turns on: `o.blk` is a GAP from each man's own
+rating, so its league mean sits at ~0 and adding it to `sus` moves the clubs apart without moving the total. Twelve
+seasons across both footballs: **48.78 points a game published, 48.65 on engine 57**, a difference of 0.27%.
+
+**Old careers untouched:** forced to engine 55 and 56 the new build fingerprints `e5d88ca357d79b8b` and
+`c57dae796f0ee291`, byte-identical to this session's re-recorded goldens.
+
+**A probe fault worth keeping, because it nearly buried the result.** The first sweep ranked clubs by each group's
+MEAN attribute gap, not by the shape field the group drives, and never printed the shape it actually got. The mean
+gap across 19 attributes is not the blocking shape, which weights particular attributes, so the "best line" arm was
+often not better at blocking at all: that sweep reported the line at -13 wins on engine 56 and -2 on 57, and both
+figures are meaningless. Ranked by `o.blk` and printing the dose, the same twelve seeds give -4 and +19. **Rank by
+the field the change touches, and print the dose beside the verdict.**
+
+**The gate.** Nineteen of football's twenty-one targeted tests MATCH (fb-attrs44, fb-clips, fb-clock, fb-headclock,
+fb-header, fb-leadup, fb-ledger, fb-live-names, fb-miss, fb-motion, fb-numbers, fb-ot, fb-reads, fb-rest, fb-squad,
+fb-topperf, attrs 287882 checks, statsum, live-stats). The two that do not both fail on the PUBLISHED build:
+`boxscores` 5 of 51 against its 6 of 51, where the five are basketball's scoring bands with identical values on both
+(tenth scorer 28.3, men at 25+ ppg 19, fewest threes 21.8, most threes 55.4, threes made leader 400.5) and football's
+receiving yards leader, failing at 2499 there, now passes at 1871; and `fb-full`, which fails the SAME case on both
+(football-coach.html, Clemson) with every clause clean on mine (24 of 24 drives kept their plays, 0 off the engine's
+spot, clips aligned, 42 box figures with 0 differing) and only the final score differing, which engine 57 is meant to
+change. Checked alone, as a browser test must be.
+
 ## Open, not chased
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header

@@ -8081,4 +8081,38 @@ launches were refused by the permission classifier earlier in the session and Ia
 when it is clearly a good use of the time. The gate here is the seven goldens on the published bytes plus
 football's own targeted set, which is where every change in these four rounds sits.
 
+### Round 164 (15 December 2026, night): engine 57, the offensive line keeps drives alive
 
+**The build.** `fbDriveMod`'s `sus` term, which multiplies both touchdowns and field goals (`50_drives.js:192`), now
+pays blocking as well: `c.blkS` 0.178 in the pros, 0.1258 in college, matching the `c.str` each league already pays in
+that same term. Gated `fbV57()`. `ENGINE_NOW` 56 to 57.
+
+**Why, measured before building.** `FB14.c.blk` is 31.58 against 0.038 to 0.18 for every other coefficient, so the
+line was never underweighted. Its whole weight went into `gain`, which `50_drives.js:229` computes only after the
+scoring branches have returned, under the engine's own comment "the drive stalled: where it died". A stalled drive
+does not score, so the line was paid several hundred times any other coefficient in a currency that buys nothing.
+
+**What it is worth,** twelve paired seeds, one club's line given the attribute profile of the league's best and worst
+blocking club as offsets from each man's own rating, clubs ranked by `o.blk` and the shape printed per arm to prove
+the dose landed (+0.254 against -0.280, identical on both builds):
+
+    published (engine 55)  best 102-101 4213 for | worst 106-97  4478 for | the best line: -4 wins, -265 points
+    engine 57              best 110-93  4701 for | worst  91-113 4304 for | the best line: +19 wins, +397 points
+
+About 1.6 wins a season, from nothing.
+
+**Held to the league's level,** which is what the design turns on: `o.blk` is a GAP from each man's own rating, so its
+league mean sits near zero and adding it to `sus` moves clubs apart without moving the total. Twelve seasons across
+both footballs: 48.78 points a game published, 48.65 on engine 57.
+
+**Gates.** Forced to engines 55 and 56 the new build fingerprints `e5d88ca357d79b8b` and `c57dae796f0ee291`,
+byte-identical to this session's re-recorded goldens, so no existing career moves.
+
+**Calibration.** `boxscores` MISMATCH 5 of 51 against the published build's 6 of 51: the five are basketball's scoring
+bands with identical values on both builds (tenth scorer 28.3, men at 25+ ppg 19, fewest threes 21.8, most threes
+55.4, threes made leader 400.5), so they are pre-existing, and football's receiving yards leader, which the published
+build fails at 2499, now passes at 1871.
+
+**Also this round:** hockey's run of play no longer lists a power-play goal above the penalty that made it (6 of 38
+and 7 of 47 before, 0 and 0 after, the published build still failing the same check), and the records of all five
+sports were measured, which killed five false findings of mine. See docs/RESUME.md for each measurement.

@@ -77,11 +77,11 @@ const DEF_MODE = {
    breakaways, 25% turnovers. College's gaps are worth less a point (its win curve is flatter), so its terms are smaller.
    On a person's path (a live game, calls to the assistant: marg3.js) Blocking, Pass rush and the turnover terms are worth
    up to 16% more than on the computer's; those are set midway, so both paths are within about 7%. */
-const FB14_C0={nfl:{arm:0.05344,acc:0.09618,accS:0.1212,spd:0.05574,hnd:0.09618,hndS:0.1212,blk:31.58,str:0.1779,covT:0.03803,covI:0.09751,tklB:0.03961,tklF:0.09681,rsh:34.21,strD:0.1721,spdD:0.05438},
-               cfb:{arm:0.03667,acc:0.06155,accS:0.08418,spd:0.03811,hnd:0.06155,hndS:0.08418,blk:18.77,str:0.1258,covT:0.02667,covI:0.06124,tklB:0.02791,tklF:0.06058,rsh:19.26,strD:0.1248,spdD:0.03914}};
+const FB14_C0={nfl:{arm:0.05344,acc:0.09618,accS:0.1212,spd:0.05574,hnd:0.09618,hndS:0.1212,blk:31.58, blkS:0.178,str:0.1779,covT:0.03803,covI:0.09751,tklB:0.03961,tklF:0.09681,rsh:34.21,strD:0.1721,spdD:0.05438},
+               cfb:{arm:0.03667,acc:0.06155,accS:0.08418,spd:0.03811,hnd:0.06155,hndS:0.08418,blk:18.77, blkS:0.1258,str:0.1258,covT:0.02667,covI:0.06124,tklB:0.02791,tklF:0.06058,rsh:19.26,strD:0.1248,spdD:0.03914}};
 const FB14_ENV=k=>(typeof process!=="undefined"&&process.env&&process.env[k]);
 const FB14=Object.assign({a:+(FB14_ENV("FB14_A")||2.5),
-  c:Object.assign({arm:0,acc:0,accS:0,spd:0,hnd:0,hndS:0,blk:0,str:0,covT:0,covI:0,tklB:0,tklF:0,rsh:0,strD:0,spdD:0},
+  c:Object.assign({arm:0,acc:0,accS:0,spd:0,hnd:0,hndS:0,blk:0,blkS:0,str:0,covT:0,covI:0,tklB:0,tklF:0,rsh:0,strD:0,spdD:0},
     (FB14_C0[LEAGUE.id]||FB14_C0.cfb), FB14_ENV("FB14_C")?JSON.parse(FB14_ENV("FB14_C")):{}),
   g:+(FB14_ENV("FB14_G")||((LEAGUE.tuning&&LEAGUE.tuning.fb14g)||1)),
   gap:+(FB14_ENV("FB14_GAP")||((LEAGUE.tuning&&LEAGUE.tuning.fb14gap)||1)),
@@ -93,6 +93,7 @@ const FB43G=()=>+((typeof process!=="undefined"&&process.env&&process.env.FB43_G
 // Pass rush come up to stay worth what the other terms are (test/attrs-fb.js at engine 43: college 0.80 to 0.93)
 const FB43BR=()=>typeof fbV43==="function"&&fbV43()?+((typeof process!=="undefined"&&process.env&&process.env.FB43_BR)||({nfl:1.04,cfb:1.15}[LEAGUE.id]||1)):1;
 function fbV14(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=14 }
+function fbV57(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=57 }
 function fbShapeOf(R,H){ const O={}, D={}; FB_OK.forEach(k=>O[k]=0); FB_DK.forEach(k=>D[k]=0);
   if(!R||typeof attrOf!=="function")return {o:O,d:D};
   // round 119: the first fit man (two deep as before; four deep the next one in)
@@ -109,7 +110,15 @@ function fbShapeT(t){ try{ const H=SEA.talent?new Set(SEA.talent.active(t).map(x
 function fbDriveMod(O,D,plan){ if(!O||!D)return null; const c=FB14.c, w=FB14.pw[plan]||{}, m=k=>w[k]!=null?w[k]:1;
   return {td:c.arm*m("arm")*O.arm-c.covT*D.cov, to:-c.acc*m("acc")*O.acc-c.hnd*m("hnd")*O.hnd+c.covI*D.cov+c.tklF*D.tkl,
     brk:c.spd*m("spd")*O.spd-c.tklB*D.tkl-c.spdD*D.spd, gain:(c.blk*m("blk")*O.blk-c.rsh*D.rsh)*FB43BR(),
-    sus:c.str*m("str")*O.str+c.accS*m("acc")*O.acc+c.hndS*m("hnd")*O.hnd-c.strD*D.str} }
+    sus:c.str*m("str")*O.str+c.accS*m("acc")*O.acc+c.hndS*m("hnd")*O.hnd-c.strD*D.str
+        /* engine 57 (round 164): the line keeps drives ALIVE, not just the consolation yardage of dead ones.
+           Measured first: c.blk is 31.58 against 0.038-0.18 for every other coefficient, so blocking was never
+           underweighted; its whole weight went into `gain`, which 50_drives.js:229 computes only after the scoring
+           branches have returned ("the drive stalled: where it died"). Hence the night's figures: the league's best
+           line beat its worst by 7.5% on the ground and by nothing at all in points or wins. o.blk is a GAP from
+           each man's own rating, so its league mean sits at ~0 and adding it here moves the clubs apart without
+           moving the league's scoring level. The coefficient matches c.str, which this same term already pays. */
+        +(fbV57()?c.blkS*m("blk")*O.blk:0)} }
 function fbSideMods(ctx,planH,planA,hum){ const S=ctx&&ctx.sh; if(!fbV14()||!S||!S.home||!S.away)return {home:null,away:null};
   const M={home:fbDriveMod(S.home.o,S.away.d,planH), away:fbDriveMod(S.away.o,S.home.d,planA)};
   // engine 17 (round 94): the plan's fit amplified, the extra (Elo) through its channel: taking risks scores more touchdowns,
