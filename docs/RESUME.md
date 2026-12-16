@@ -616,6 +616,39 @@ The gap is between the attributes and the result: the spread exists in the men, 
 then buys almost nothing once `fbDriveMod` has it, because `O.blk` enters a single term, `gain`, yards on a stalled
 drive. **That is the build: the shape reaches the engine and the engine barely spends it.**
 
+### Round 164: the position sweep, and WHY the attributes cannot matter (15 December 2026, night)
+
+Same honest experiment per position group: give one club's group the attribute profile of the league's best club at
+that group, and of its worst, as offsets from each man's own rating, and play the season. Twelve paired seeds for
+QB, DB, WR and OL (about 203 games an arm), four for the rest.
+
+    group  seeds       best            worst          wins   pts for   pts against
+    QB      12     92-111 4162/4594   88-115 4087/4664   +4      +75        -70
+    DB      12     98-106 4220/4672   90-113 4190/4618   +8      +30        +54
+    LB       4     40-28  1579/1402   40-28  1676/1518   +0      -97       -116
+    RB       4     35-33  1526/1430   37-31  1555/1464   -2      -29        -34
+    WR      12     91-111 4049/4576   93-110 4189/4559   -2     -140        +17
+    DL       4     40-28  1581/1447   45-23  1552/1375   -5      +29        +72
+    OL      12     99-104 4460/4554  112-92  4442/4427  -13      +18       +127
+
+Over 200 games one standard deviation is about 7 wins, so **no group shows a clear, correctly-signed effect on
+winning**, and the largest is the offensive line pointing BACKWARDS at about two sigma. At four seeds the quarterback
+looked like +9; at twelve it is +4. That shrinkage is the signature of noise, and it is why the four-seed table should
+not have been believed.
+
+**And there is a structural reason, which makes this a design fact rather than a bug to hunt.** `fbShapeOf` sums
+`P.w*W[k]*(A[k]-p.r)`: the shape is each attribute's GAP from the man's own rating. `attrGen` DERIVES his attributes
+centred on that rating. So a club's mean gap is near zero BY CONSTRUCTION, which is exactly what the league spread
+shows: `o.blk` from -0.257 to 0.338 about a mean of ~0, while the club's real strength travels through `.r` into
+`teamRating` and Elo. The attributes are defined as zero-sum decoration around the rating, so no reweighting of one
+term can make them carry much: a better `pbk` is always paid for by a worse something else.
+
+**That is the build, and it is an engine change, not a tuning pass.** The design principle in CLAUDE.md is that about
+24 attributes per sport drive what happens. Today they drive the screens, they make each man a genuine specialist
+(his own spread is 10 to 16 points best to worst), and they decide almost nothing about the result. Making them
+matter means letting the attributes carry part of the club's strength rather than only its flavour, which touches
+what every engine term reads. Gate on engine 57.
+
 ## Open, not chased
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header
