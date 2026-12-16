@@ -12,7 +12,12 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-Nothing.
+The soccer goal-leak probe, in the background as task bkl8u9ove, output at
+/private/tmp/claude-501/-Users-ianbott/b8058027-2cfc-4043-a286-04087cfe91e1/tasks/bkl8u9ove.output. It drives one
+soccer match in a browser and samples the live screen against how far the play has got, looking for the minute of a
+goal still to come. It passed 600s in the foreground without finishing, so the match loop is not terminating: suspect
+the `live.done` wait at rapid speed, or the `live.ask` answer looping. Do NOT start a second copy. If it has to be
+killed, shorten it to sample a fixed number of ticks and exit rather than waiting for the match to end.
 
 ## Next action
 
