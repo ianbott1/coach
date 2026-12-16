@@ -62,6 +62,29 @@ Constraints to hold, from the advisor and from CLAUDE.md:
   seven, and budget a `screens` re-record.
 - Check the save size: whether computer games store drives, and a season's save weighed before and after.
 
+### The gap, located exactly (15 December, round 163)
+
+Football has TWO stat paths and only one of them is a ledger.
+
+- **Watched games record.** `72_highlights.js:462 record(B,P,out)` builds `[kind, roster index, yards]` per play, the
+  comment above it saying "what the box score credits", and engine 51 added a sixth element, the man who made the
+  sack. That record is `d._pb` (`72_highlights.js:828 namesOf`).
+- **Simmed games record nothing.** Measured: a stored simmed drive's keys are
+  `home,q,start,pts,kind,h,a,n,aggr,secs,left,clocked,by`. There is no `_pb`. So the box falls back to
+  `10_players.js:386`, which invents sacks with `r2.r()<0.20`.
+
+So the same drive, watched or simmed, is credited by two different mechanisms. That is the ledger fault in one line,
+and it is why the ticker can name a sacker the box does not have.
+
+**The build for engine 56:** run the existing play generator at SIM time, store its record, and have the box fold
+from that record for every game, watched or simmed. The generator already works "all from the drive's own numbers"
+(`72_highlights.js:382`), so the data it needs is present.
+
+**The risk, named before building:** this MOVES simmed box stats from allocation to record, so season leaders move
+and the calibration bands in ARCHITECTURE.md must be re-checked. It is a calibration change, not a display change,
+and it cannot be gated away by only touching readers. Save size needs weighing too, since every drive would carry a
+play list.
+
 ## Open, not chased
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header
