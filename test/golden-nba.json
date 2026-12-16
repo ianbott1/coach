@@ -1,5 +1,5 @@
 {
- "fp": "b5372d772d902849",
+ "fp": "564c8d3418ffbf51",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -865,6 +865,11 @@
    "fp": "b5372d772d902849",
    "from": "0d613a725bb87a04",
    "note": "Round 156, engine 55. Pro football's finish runs on a real clock (four possessions out, 150 seconds a possession, each drive spending its own duration) and the finish ends on the clock rather than the possession count; the timeout is its own decision card in the last two minutes. Pro football's season record moves broadly, which is what the engine change does. The other six sports move `universe` alone, from the engine bump itself. Also in this round: the age-1 placeholder centre on pro football's roster screen, which showed a generation index through a classTag that formats ages."
+  },
+  {
+   "fp": "564c8d3418ffbf51",
+   "from": "b5372d772d902849",
+   "note": "Round 164: engine 57. The five sports whose only difference is the universe field, re-recorded at the freeze after main was merged in. Football's own goldens were recorded earlier in the round and match. Main's title-screen feedback line does not reach the walk's screens, which is why both footballs match in every field."
   }
  ],
  "result": {
@@ -878,7 +883,7 @@
     "poll": "b0e212270d3ac2b2",
     "heis": "98ff9dcfcbe70221",
     "history": "5f3ab2188ee6d997",
-    "universe": "08c22aab6461b77f",
+    "universe": "9f34ac99df5ab97c",
     "screens": "b6703bf6eeebbf55"
    },
    {
@@ -890,7 +895,7 @@
     "poll": "b13370ca1930a983",
     "heis": "fd1b4d65b7a5576a",
     "history": "fe1dda3d348f8455",
-    "universe": "715b0f8fc0e40fe1",
+    "universe": "4d9f27cc37feed22",
     "screens": "c2347111849794f7"
    }
   ],
@@ -904,7 +909,7 @@
     "poll": "0469a5a5756bd986",
     "heis": "1203d14c00fac3a4",
     "history": "685e12c616e6fe42",
-    "universe": "879b53f5d70359c1",
+    "universe": "1cc806ed0351c4a1",
     "screens": "3840213aef109469"
    },
    {
@@ -916,7 +921,7 @@
     "poll": "c00dddf764531a46",
     "heis": "a598a5cb20bfb888",
     "history": "39290685b8d62b5e",
-    "universe": "d545cc6a9e66dd74",
+    "universe": "3678279ad03cd88b",
     "screens": "74b51faede151fdf"
    }
   ],
