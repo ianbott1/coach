@@ -151,7 +151,13 @@ const HL_SPORT=(function(){
       if(aSlot!=null&&aSlot!==sIdx)rec[rec.length-2]=aSlot }
     const OD=hpOut(nD), legend=[{team:tm,kit:kits[attSide==="home"?0:1],list:an.filter((x,i)=>x&&!(ot&&OA.has(i)))},{team:opp,kit:kits[attSide==="home"?1:0],list:dn.filter((x,i)=>x&&!(ot&&OD.has(i)))}];
     const gno=kind==="goal"&&!e.so?hlGoalNo(L,e,x=>{ const N=hkGoalNames(x.side==="home"?g.home:g.away,x); return N.depth?null:N.n }):0;
-    return {shortA,shortD:!!penD||!!e.pp,nA,nD,ot,who:shooter,gno,an,dn,legend:e.so?null:legend,kind,so:!!e.so,e,tm,home:attSide==="home",W,rec,end,nm,text:e.so?"":text,plan,m:e.m,base:kind==="goal"&&!e.so?HK_CEL_BASE:3200,inks,gk:gks,en:!!e.en,pp:!!e.pp};
+    return {shortA,shortD:!!penD||!!e.pp,nA,nD,ot,who:shooter,gno,an,dn,legend:e.so?null:legend,kind,so:!!e.so,e,tm,home:attSide==="home",W,rec,end,nm,text:e.so?"":text,plan,m:e.m,base:kind==="goal"&&!e.so?HK_CEL_BASE:3200,inks,gk:gks,en:!!e.en,pp:!!e.pp,/* round 163 (Muse: "a power-play goal is timestamped before the penalty"). The engine decides a power play by WHOLE
+        minutes (Math.floor in 50_game.js), while the clock drawn over the play adds a sub-minute offset invented from
+        each event's own seed. So a goal and the penalty that justified it can share a minute and be drawn out of
+        order: measured, 6 of 38 and 7 of 47 power-play goals were shown AHEAD of their own penalty. This carries the
+        penalty's drawn time so the clock can hold the goal behind it. Display only: no stored value changes, so
+        careers that already exist are corrected too. */
+        ppAt:(e.k==="goal"&&e.pp&&penD&&penD.m!=null)?penD.m+((penD.u!=null?penD.u:50)%60)/60:null};
   }
   // the home side attacks left: flip the attack frame for it
   const P=(W,H,c,a,y)=>{ const X=c.home?1-a:a, Y=c.home?1-y:y; return [W*PADX+X*W*(1-2*PADX), H*PADY+Y*H*(1-2*PADY)] };
@@ -579,7 +585,9 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     hlCaption(x,W,H,t>=ts&&c.text?`${c.m}' ${c.text}`:top,end,c.kind==="goal"?ink:null);
   }
   // round 72: the header's clock while a clip plays, in its words: the period and the game minute
-  const headClock=c=>c?(c.so?"Shootout":c.m!=null?hkClk(c.m+((c.e&&c.e.u!=null?c.e.u:50)%60)/60):null):null;
+  const hkShownAt=c=>{ const t=c.m+((c.e&&c.e.u!=null?c.e.u:50)%60)/60;
+    return (c.ppAt!=null&&t<c.ppAt+1/60)?c.ppAt+1/60:t };   // round 163: never ahead of the penalty that made the power play
+  const headClock=c=>c?(c.so?"Shootout":c.m!=null?hkClk(hkShownAt(c)):null):null;
   /* round 111: live player stats from the log, as far as the screen has shown: goals and shots */
   const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>({nm:r.nm,line:line(r),full:r.full})).filter(r=>r.line) }); return T };
   /* round 136 (engine 44): one ledger. The panel counts what the box counts, from the same shots: every goal and every stop

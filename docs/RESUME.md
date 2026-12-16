@@ -466,6 +466,37 @@ build, so it is pre-existing and not this change.
 is the same field CLAUDE.md records as differing in five of the seven sports, but here it is on one engine against its
 own record, which that note does not cover. Not chased.
 
+### Round 163: hockey's power-play goal is no longer drawn before its penalty (15 December 2026, late)
+
+Muse: "a power-play goal is timestamped before the penalty." True, and the cause is a mismatch of GRANULARITY, not a
+wrong rule. `50_game.js` decides a power play in whole minutes (`F(x.m)>=F(q.m)&&F(x.m)<=F(q.m)+2`, `F=Math.floor`),
+while the clock drawn over the play adds a sub-minute offset invented from each event's own seed
+(`hkClk(c.m+(u%60)/60)`). A goal and the penalty that justified it can therefore share a minute and be drawn out of
+order, since nothing tied the two offsets together.
+
+    published   6 of 38 and 7 of 47 power-play goals drawn AHEAD of their own penalty (16%, 15%)
+    fixed       0 of 38 and 0 of 47, with the clip and goal counts identical (759 and 754 clips)
+
+The fix carries the justifying penalty's drawn time onto the clip (`ppAt`) and has the clock hold the goal one second
+behind it. Display only, so no stored value changes and careers that already exist are corrected too, which is the
+same choice as basketball's threes this round.
+
+**Three corrections to my own work on the way, all caught by measurement before anything was reported:**
+
+1. I first measured the SEGMENT's `d.pp` flag and got "only 47 to 53% of power-play goals sit in a real window",
+   which would have been a false headline. `pp` is also a flag on the goal event, and on that surface every flagged
+   goal is inside a proper window: 38 of 38 and 47 of 47. The engine's rule was right all along.
+2. My first version of the fixed probe keyed on `ppAt`, which the published build does not carry, so it would have
+   reported a clean pass there. It now falls back to finding the penalty itself, which is how the before-and-after
+   above comes from one probe on both builds.
+3. The fast golden's differing `universe` field is NOT this change: a clean build of HEAD differs identically. The
+   round moved `ENGINE_NOW` 55 to 56, football's goldens were re-recorded on 56 and match, and the other sports'
+   were recorded on 55 and differ in exactly that one field. Re-recording all seven at the round's end settles it.
+
+**Neither of hockey's two on-point tests covered this.** `hk-pp-goal` asserts no even-strength goal sits inside a
+penalty, the opposite direction, and `hk-goal-order` checks the order of box-score rows, not the drawn clock. So the
+clock had no guard, which is why the fault survived to a tester.
+
 ## Open, not chased
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header
