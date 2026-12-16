@@ -131,6 +131,11 @@ class Season{
      appear get no line. Seasons begun before keep the old per-player lines (gameStats, on the season's numbers), so
      a save replays as it was played. */
   _creditV4(a,b,hp,ap,drives){
+    /* round 163 (engine 56): the ledger is attached HERE, before teamLines, because this is the only point where
+       it can reach the box. Measured with the hook placed later, after the result was assembled: all 340 drives
+       carried pn and EVERY box total was byte-identical to engine 55, because boxLines reads the player game logs
+       that teamLines has already written. The record has to exist before the lines are drawn, not after. */
+    this._ledgerOn(a,b,drives);
     [[a,hp,ap,"home"],[b,ap,hp,"away"]].forEach(([tm,pf,pa,side])=>{
       const R=this.roster[tm]; if(!R)return;
       const hurt=new Set(this.talent.active(tm).map(x=>x.idx));
@@ -364,6 +369,23 @@ class Season{
      postseason only where the sport counts it (college: bowls and the
      tournament are part of the record; the pros and English play-offs aren't) */
   countsInRecord(){ return this.phase==="week"||!!LEAGUE.postRecord }
+  /* round 163 (engine 56): ONE LEDGER, for a simmed game too. A game the player watched kept its plays
+     (99_app.js:547, round 136's recAll at engine 44) and the box credited them; a SIMMED game kept none, so
+     football/10_players.js fell back to inventing tackles and sacks with a coin flip (its give(), r2.r()<0.20).
+     The two surfaces then had no record in common and agreed only by luck, which is the testers' "the ticker
+     invents sacks". Measured before building: recAll produced a record for 20 of 20 simmed drives, naming the
+     sacker, and only the user's own games store drives at all (17 of 272 in a season), so this is cheap.
+     Gated at 56, so a season already in progress is untouched. Sport-neutral: any sport whose HL_SPORT offers
+     recAll gets the same treatment, and one that does not is left exactly as it was. */
+  _ledgerOn(home,away,drives){
+    if(typeof ENGINE_V==="undefined"||ENGINE_V<56)return drives;
+    if(!Array.isArray(drives)||!drives.length)return drives;
+    if(typeof HL_SPORT==="undefined"||!HL_SPORT||typeof HL_SPORT.recAll!=="function")return drives;
+    const L={g:{home:home,away:away},drives:drives,restAt:null};
+    drives.forEach(d=>{ if(!d||Array.isArray(d.pn))return;
+      try{ const pn=HL_SPORT.recAll(L,d); if(pn&&pn.length)d.pn=pn }catch(e){} });
+    return drives }
+  _ledger(r){ if(r&&Array.isArray(r.drives))this._ledgerOn(r.home,r.away,r.drives); return r }
   _rs(t){ return LEAGUE.recText?LEAGUE.recText(t,this,this.rec[t]):this.rec[t][0]+"-"+this.rec[t][1] }   // the record a game line shows: hockey keeps its overtime losses, soccer its draws (Grokbot)
   cupWeek(w){ return this.sched.some(g=>g.week===w&&g.cup) }
   _week(part){
@@ -415,7 +437,7 @@ class Season{
         }
         r.hrank=prev[g.home];r.arank=prev[g.away];
         r.hrec=this._rs(g.home); r.arec=this._rs(g.away);
-        if((this.userTeam===g.home||this.userTeam===g.away)&&!r.drives)r.drives=this._userDrives;   // a played game keeps its own drives (an earlier game's replaced them, and Rewatch showed a different game: Muse)
+        if((this.userTeam===g.home||this.userTeam===g.away)&&!r.drives)r.drives=this._userDrives; this._ledger(r);   // a played game keeps its own drives (an earlier game's replaced them, and Rewatch showed a different game: Muse)
         out.push(r) });
       } finally { this.rng=keepRng }
       this.poll.update(out,this.elo);
@@ -434,7 +456,7 @@ class Season{
       r.hrank=prev[g.home];r.arank=prev[g.away];
       r.hrec=this._rs(g.home);
       r.arec=this._rs(g.away);
-      if((this.userTeam===g.home||this.userTeam===g.away)&&!r.drives)r.drives=this._userDrives;   // a played game keeps its own drives (an earlier game's replaced them, and Rewatch showed a different game: Muse)
+      if((this.userTeam===g.home||this.userTeam===g.away)&&!r.drives)r.drives=this._userDrives; this._ledger(r);   // a played game keeps its own drives (an earlier game's replaced them, and Rewatch showed a different game: Muse)
       out.push(r);
     });
     /* a European tie is Europe's business only: it is in the week so it can be watched, and it is kept out of
