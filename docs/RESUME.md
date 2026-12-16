@@ -110,6 +110,27 @@ also name `stl` and `bsr`, which no hitter has, so they read nothing and are lef
   - runs a game stays in band: 8.75 and 8.85 at 58 against 8.74 and 8.91 at 57, target 8.82.
   - `test/bs-tactics.js` passes here and FAILS on the published root forced to 58 (every shape null, no band fires).
 
+**The gate, on this build (dist/site), baseball's own targeted set:**
+  - node, 8 tests: `bs-pitch` MATCH 9263 checks, `bs-ledger`, `bs-reliever`, `bs-squad`, `bs-tactics`, `bs-calibrate`
+    ("baseball plays like MLB") all MATCH. `bs-manager` and `bs-players` ("2 out of MLB's range") MISMATCH, and both
+    give the IDENTICAL verdict on the published root, so they are pre-existing, not this change.
+  - browser, 6 tests at two at a time: `bs-call-head`, `bs-call-hold`, `bs-order`, `bs-plays`, `bs-staff`, `bs-watch`
+    all MATCH.
+  - `bs-motion` run ALONE (it counts frames): MATCH, 0 of 233098 man-frames past the cap.
+  - the seven fast goldens are recorded on 58 and all seven verify MATCH.
+
+**The shared cross-sport set, on the same build:** `real`, `storage`, `attrs` (287882 checks: attributes sum to
+ratings, shapes held, development by age), `statsum`, and the three browser ones `live-stats`, `highlights`,
+`rewatch` all MATCH. `boxscores` MISMATCHes 5 of 51 and gives the IDENTICAL verdict on the published root, so it is
+pre-existing too.
+
+**Three pre-existing failures in all, each confirmed by running it on the published root and getting the same
+verdict: `bs-manager`, `bs-players` (2 out of MLB's range), `boxscores` (5 of 51). Nothing new.**
+
+## Running
+
+Nothing.
+
 ## The bug it fixes, shipped and live since engine 51
 
 Measured on the published build, engine 57. `BS_SHK` is **undefined at runtime**: it is read in `bsTacShape`
