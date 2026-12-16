@@ -164,7 +164,13 @@ Restored here after an earlier slice edit of mine silently deleted this whole se
   - **The gate re-run after the repair reached 51 and up**, on dist/site: node 7 of 8 MATCH (`bs-pitch` 9263 checks,
     `bs-ledger`, `bs-reliever`, `bs-squad`, `bs-tactics`, `bs-calibrate`, `bs-manager`), all 6 browser tests MATCH,
     `bs-motion` alone MATCH. `trades` and `storage` MATCH, which are the replay-drift tests that matter here. All
-    seven fast goldens MATCH with baseball re-recorded at `3b9740771923d249`.
+    seven fast goldens MATCH with baseball re-recorded at `3b9740771923d249`. The shared set re-run after the
+    repair: `real`, `storage`, `attrs` (287882 checks), `statsum` MATCH; `boxscores` MISMATCHes 5 of 51, the same
+    count as before and the same on the published root.
+
+**This piece is DONE and gated.** What is open on the branch: the two pre-existing failures above, the full goldens
+(not recorded, and the 58 list can be frozen now that the gate question is settled), and the two strongest advice
+bands never firing at the shipped `/20`, which is a calibration choice rather than a bug.
   - **Six of the seven fast goldens are recorded on 58 and verify MATCH. BASEBALL'S IS KNOWINGLY STALE** and
     MISMATCHes (`09e997cf9b40702e` recorded, `3b9740771923d24...` now): it was recorded against the six-key `/10`
     version before the history was read, and the source has since been restored to b48ae3f6's twelve keys and `/20`.
