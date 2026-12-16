@@ -21,8 +21,14 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-Nothing. Waiting on Ian: how much of the release procedure he wants before he merges (asked 16 December, after he
-said the golden work was taking a very long time).
+**`DIST=. node test/regressions.js` against the ROOT build**, started 16 December, log
+`/private/tmp/claude-501/s/085514742691/scratchpad/reg2.out`. Do not start a second copy. An earlier attempt was
+killed by its own 30-minute `timeout` before printing a verdict, and the `confirm-taps` chained after it never ran
+at all, so neither counts; `confirm-taps` was then run alone and MATCHes on 195 checks. The four failures the killed
+run surfaced are all on the known list.
+
+Waiting on Ian: whether to merge and push now or wait for that run. The release itself is staged at the root and
+pushed (`db401971`), and `git merge --ff-only round163` will work.
 
 ## Round 164's release prep, done 16 December
 
