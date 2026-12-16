@@ -49,7 +49,10 @@ const HL_SPORT=(function(){
       if(!k0)return null; const cand=[];
       d.nm.forEach(s=>{ if(!s)return; String(s).split(" ").forEach(t=>{ if(t&&t[0]===sd&&t[1]===k0){ const j=+t.slice(2); if(j>=0)cand.push(j) } }) });
       return cand.length?cand[(u*7+13)%cand.length]:null })();
-    const idx=bbLedNm!=null?bbLedNm:kind==="three"||kind==="inside"?bbSlot(tm,kind,u):(u%2?0:1);
+    const idx=bbLedNm!=null?(bbLedNm%((typeof POS!=="undefined"&&POS.length)||5)):kind==="three"||kind==="inside"?bbSlot(tm,kind,u):(u%2?0:1);   /* the SPOT, as pbNamed does with j%5: idx indexes the five drawn (rec ends on it and the dot is labelled there),
+        so a roster index for a bench man put the label outside the five. Measured after I first got this wrong and
+        pushed it: 43 of 187 and 47 of 158 clips labelled a dot that was not on the floor, against 0 of 187 and 0 of
+        158 on the published build. The exact man still comes from the roster for the NAME, just below. */
     const bnA=!!(d&&d.bn&&d.bn[e.side]), bnD=!!(d&&d.bn&&d.bn[e.side==="home"?"away":"home"]);
     const offA=typeof bbOff==="function"?bbOff(d,e.side,tm):null, offD=typeof bbOff==="function"?bbOff(d,e.side==="home"?"away":"home",e.side==="home"?g.away:g.home):null;
     let nm=""; try{ const RL=(typeof SEA!=="undefined"&&SEA.roster&&SEA.roster[tm])||null;
@@ -71,6 +74,10 @@ const HL_SPORT=(function(){
     const opp=e.side==="home"?g.away:g.home, seg=d&&typeof d.seg==="number"?d.seg:-1;
     const floor=(team,salt,shooter,bn)=>onFloor(team,salt,seg,bn,shooter?idx:-1,nm,shooter?offA:offD);
     const an=hlNamed(tm,floor(tm,"a",true,bnA)), dn=hlNamed(opp,floor(opp,"d",false,bnD)), kits=hlKits(g.home,g.away);
+    /* the dot the clip labels sits at idx, and onFloor fills the five by rotation without honouring the name, so a man
+       the record names off the bench could be labelled with the starter who shares his spot: 7 of 187 and 6 of 158
+       before this line. The man named and the man drawn are one by construction after it. */
+    if(bbLedNm!=null&&an&&idx>=0&&idx<an.length){ try{ const one=hlNamed(tm,[bbLedNm]); if(one&&one[0])an[idx]=one[0] }catch(er){} }
     const legend=[{team:tm,kit:kits[e.side==="home"?0:1],list:an.filter(Boolean)},{team:opp,kit:kits[e.side==="home"?1:0],list:dn.filter(Boolean)}];
     return {kind,made,last,e,tm,home:e.side==="home",W,rec,nm:nm?String(nm).split(" ").slice(-1)[0]:"",m:e.m,base:(last?3600:2600)+(made?BB_CEL:0),inks,an,dn,legend,
       andOne:kind==="inside",text:""};
