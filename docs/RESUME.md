@@ -140,6 +140,39 @@ trap the CLAUDE.md list already names twice ("an expectation of zero is a claim 
 "as it was played", when a season played between 13 and 14 December did have one. It now asserts only what this
 build does below 58.
 
+## STOP: ungating to 51 REWRITES a career's played season. Measured, with a control.
+
+`test/bs-upgrade.js` (new) plays a baseball career 30 days on the PUBLISHED page, saves it to localStorage, then
+boots THIS page against the same localStorage and loads the slot. The career opens at the same point (year 2026,
+step 32) and then:
+
+      published -> this build:   454 played games CHANGED, the record CHANGED
+      published -> published:    454 played games identical, the record identical   (the control)
+
+So it is the build difference, not the test. A save does not carry the finished scores; `rebuild()` re-derives the
+season, so a build whose tactics differ replays the past differently. A tester mid-season would open the page and
+find games they watched had other scores and their record had moved.
+
+**And the premise I gave Ian for this decision was wrong.** I told him gating at 58 would leave those careers with a
+dead tactics screen "for good". It would not: a career adopts the build's engine at its NEXT SUMMER
+(`src/core/99_app.js:1785`, `U.engV=ENGINE_NOW`, measured in `tools/_engmove.js` and recorded in CLAUDE.md). So the
+58 gate costs a live career its tactics screen only until its next season, and costs nobody their played past. That
+is exactly the mechanism this project uses to ship new behaviour safely, and I argued against it from a false
+premise.
+
+**Recommendation: restore the `bsV58()` gate.** Ian decided on 51-to-57 from my wrong framing, so it is his call to
+confirm or change; the branch is left as he asked meanwhile, and nothing is released.
+
+Also measured while chasing this:
+  - `S.uStart` at dynasty creation is BYTE-IDENTICAL on both builds at engine 57 (`e6f79265067add9f`, Seattle seed 1
+    and Boston seed 5). The `universe` DIFF in fp-compare is hashed AFTER `commitOffseason()` and holds live player
+    references, so it moves because the GAMES moved. Downstream, not drift.
+  - My first version of that probe measured nothing: `A.advance is not a function`, so its loop broke on the first
+    step and "identical after 400 steps" was vacuous. The creation comparison is the part that holds.
+  - **Engine 58 now gates NOTHING.** Every remaining `>=58` in `src/` is a player-rating threshold; my gate line was
+    the only `ENGINE_V>=58` and the ungate removed it. If the 58 gate is not restored, the bump is vacuous and the
+    six non-baseball goldens were re-recorded for nothing.
+
 ## What the engine 58 build actually achieved, and what it cost
 
 Restored here after an earlier slice edit of mine silently deleted this whole section along with the ruling below it
@@ -148,8 +181,9 @@ Restored here after an earlier slice edit of mine silently deleted this whole se
   - **The tactical shape isolates exactly.** Dosing one attribute by 12 across the nine who bat moves its own field
     by precisely 1.200 and every other field by **0.0000**, on all four keys tried. That is basketball's own
     standard and the thing baseball's mean-centred average could never give.
-  - **Engine 57 is untouched in all seven games**, proven field by field with `tools/fp-dump.sh` and
-    `tools/fp-compare.py` against the published root: seven IDENTICAL.
+  - **Engine 57 was untouched in all seven games WHILE THE 58 GATE HELD**, proven field by field with
+    `tools/fp-dump.sh` and `tools/fp-compare.py` against the published root: seven IDENTICAL. **This is no longer
+    true for baseball** since the ungate: six sports stay IDENTICAL at 57 and baseball differs by design.
   - **Scoring stays in band:** 8.75 and 8.85 runs a game at 58 against 8.74 and 8.91 at 57, target 8.82.
   - **The gate is clean.** Baseball's own set: 6 of 8 node tests MATCH, all 6 browser tests MATCH, `bs-motion` run
     alone MATCHes with 0 of 233098 man-frames past the cap. Shared set: `real`, `storage`, `attrs` (287882 checks),
