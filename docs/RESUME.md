@@ -1056,15 +1056,25 @@ written at sim time, and the clips are built from those. Neither a 20-point nor 
 the league moved a box score or a clip of a game already played, and nine weeks of squad changes moved nothing. That
 is consistent with a finished game being frozen by its records, which is what the design says.
 
-**What is NOT known**, and must not be written up as if it were: whether `fbProtSet` runs at all on that path. Both
-probes are blind, so they cannot tell "the game is frozen" from "my probe never reached the code". The way to settle
-it is to instrument `fbProtSet` itself in the built page and count its calls during a rewatch, which I did not do.
+**SETTLED, by instrumenting `fbProtSet` and counting.** A counter put inside it, the page rebuilt, a game played
+and then rewatched:
+
+    339 calls while the game was LIVE
+      0 calls on opening the rewatch
+      0 calls playing six rows of it
+
+So protection runs at sim time and **never on a finished game**, which is why neither probe could make one move and
+why a 40-point shove of every lineman changed nothing. The count carries its own control: the 339 proves the counter
+works, so the two zeros are evidence and not silence. The instrumentation was removed, the page rebuilt, and the fast
+golden MATCHes `3467be4224431c57` again.
+
+The lesson is the one this file keeps relearning: when two probes both say "nothing changed", the next move is to
+count whether the code ran, not to run a third probe of the same shape.
 
 ## Open, not chased
 
-- **Does `fbProtSet` run when a finished game is rebuilt?** Two probes said a finished game never changes and BOTH
-  failed their positive control (128 linemen shifted by 20, then 40, moved no box and no clip). Instrument
-  `fbProtSet` in the built page and count its calls during a rewatch.
+- (CLOSED, same night) Does `fbProtSet` run when a finished game is rebuilt? Counted: 339 calls live, 0 opening a
+  rewatch, 0 playing it. It never runs on a finished game.
 
 - **Soccer's stamina is the one shape field not cleared**: -25 goal difference when raised and -16 when lowered, over
   four seeds. Needs more seeds before anyone says soccer is clean. Baseball was not swept at all.
