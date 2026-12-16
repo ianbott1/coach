@@ -1038,7 +1038,33 @@ none, then reported "0 covered". The second filtered by size and picked up the S
 2 covered and the "last row" was `input.wscrub`. Only the third, which excluded `.actionbar` and took the chart's own
 `.play` rows, measured anything. Print the shape, then assert against what printed.
 
+### Round 164: the protection-reads-today's-roster question, HONESTLY still open (16 December 2026)
+
+`fbProtSet` calls `fbShapeT`, which reads `SEA.roster` and current injuries whenever plays are built, so the worry was
+that a finished game would be rebuilt differently later. I reported it clear. **That report was worthless, and the
+thing that showed it was a positive control I should have written first.**
+
+- The box-score probe said 48 of 48 games identical on both builds. Positive control: shift all 128 linemen in the
+  league by 20 rating points and re-read at once. **0 of 48 boxes moved.** A probe that cannot see that cannot see
+  anything, so its clean answer said nothing.
+- So I went to the surface that rebuilds, the clips a rewatch builds, and read them nine weeks on: 28 clips, 111
+  stored records, every label identical. Positive control on the same probe: shove the linemen by 40. **The clips do
+  not move either.**
+
+**What is actually known.** A finished game's plays live in the stored records (`d.pn`, 111 of them in that game),
+written at sim time, and the clips are built from those. Neither a 20-point nor a 40-point shove of every lineman in
+the league moved a box score or a clip of a game already played, and nine weeks of squad changes moved nothing. That
+is consistent with a finished game being frozen by its records, which is what the design says.
+
+**What is NOT known**, and must not be written up as if it were: whether `fbProtSet` runs at all on that path. Both
+probes are blind, so they cannot tell "the game is frozen" from "my probe never reached the code". The way to settle
+it is to instrument `fbProtSet` itself in the built page and count its calls during a rewatch, which I did not do.
+
 ## Open, not chased
+
+- **Does `fbProtSet` run when a finished game is rebuilt?** Two probes said a finished game never changes and BOTH
+  failed their positive control (128 linemen shifted by 20, then 40, moved no box and no clip). Instrument
+  `fbProtSet` in the built page and count its calls during a rewatch.
 
 - **Soccer's stamina is the one shape field not cleared**: -25 goal difference when raised and -16 when lowered, over
   four seeds. Needs more seeds before anyone says soccer is clean. Baseball was not swept at all.
