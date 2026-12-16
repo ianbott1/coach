@@ -21,14 +21,15 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**`DIST=. node test/regressions.js` against the ROOT build**, started 16 December, log
-`/private/tmp/claude-501/s/085514742691/scratchpad/reg2.out`. Do not start a second copy. An earlier attempt was
-killed by its own 30-minute `timeout` before printing a verdict, and the `confirm-taps` chained after it never ran
-at all, so neither counts; `confirm-taps` was then run alone and MATCHes on 195 checks. The four failures the killed
-run surfaced are all on the known list.
+Nothing.
 
-Waiting on Ian: whether to merge and push now or wait for that run. The release itself is staged at the root and
-pushed (`db401971`), and `git merge --ff-only round163` will work.
+**The root build's regressions run FINISHED: MISMATCH, 4 of 11371 checks failed, and all four are on the known
+list** (college basketball promoting the healthy backup; baseball's shown chance against the engine, improved from
+mean 6.1 points to 5.1; soccer's sim-ahead stops; college football's milestone under "has fired you"). `confirm-taps`
+on the same build MATCHes on 195 checks. So the release gate is clean and the release is staged at the root and
+pushed (`db401971`).
+
+Waiting on Ian, and only on him: `git checkout main && git merge --ff-only round163 && git push origin main`.
 
 ## Round 164's release prep, done 16 December
 

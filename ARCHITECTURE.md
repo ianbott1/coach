@@ -8201,8 +8201,9 @@ stops, college football's milestone under "has fired you".
 **Gate.** All seven fast and full goldens re-recorded and matching; the five non-football sports differed in
 `universe` alone, in every season and club. Football's own 18 targeted tests: 17 pass, `fb-full` fails one case of
 four on this build and on the published one. The scrubber's own tests pass in all seven games (49 checks and 21) and
-fail on the published build. `confirm-taps` on the root build: MATCH, 195 checks. No tier was run: the engine change
-is football's and football's own tests cover it.
+fail on the published build. `confirm-taps` on the root build: MATCH, 195 checks. `DIST=. node test/regressions.js`
+on the root build: MISMATCH, 4 of 11371 checks failed, and all four are the known ones above. No tier was run: the
+engine change is football's and football's own tests cover it.
 
 **Open.** `fb-full`'s Clemson case is called a test fault on the strength of one output line and has not been
 measured. Soccer's stamina is the one shape field the one-field instrument cannot move far enough to settle.
