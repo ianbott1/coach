@@ -884,6 +884,52 @@ side, and the slider is 44px tall in all seven. The live bar shares `.wctl` with
 scoped to `.wctls`, which the rewatch bar alone carries; football's rewatch bar is the EARLIER of its two, which I had
 wrong at first and caught by checking which bar each marked div preceded.
 
+### Round 164: basketball's shape fields, moved one at a time (16 December 2026)
+
+The advisor's step 8, and it caught a bad instrument of mine first.
+
+**The instrument that does not work.** My first sweep ranked the league by each shape field, copied the top club's
+whole attribute profile onto mine and played four paired seasons. It produced apparently alarming results, rebounding
+at -35 wins and interior defence at -16, both pointing backwards like football's line. They are artefacts. Copying a
+club's profile moves EVERY field at once, so nothing in that table can be credited to the field it ranked by. It is
+the same fault as ranking by mean attribute gap, one level further in, and the dose column that showed the ranked
+field moving is not evidence that it moved alone.
+
+**The instrument that works.** `BB_FOLD43` says which attributes fold into which shape field, so a dose can move one
+field and leave the rest untouched: measured, the ranked field moves by about 1.1 to 2.4 and **every other field
+moves by exactly 0.000**. Four paired seeds, 328 games an arm, against the same club left as the league made it:
+
+    field   +12 rating points             -12 rating points
+    reb     +26 wins, +980 points         -57 wins, -1086 points
+    id      +66 wins, +432 for, 1923 FEWER against   -53 wins, +2206 more against
+    fin     +43 wins, +2941 points        -81 wins, -3444 points
+
+All three are monotonic, correctly signed and large, and interior defence pays through the column it should, points
+conceded, and the backwards signs in the transplant sweep were the method, not the game.
+
+**All eight fields, same instrument, four paired seeds, against the untouched club at 174-154, 38153 for, 37776
+against.** Each line moves one field and holds the other seven at exactly 0.000:
+
+    field  +12 points of it                        -12 points of it                      what it does
+    sht     +64 wins  +3282 for   +614 against      -80 wins  -3445 for   -204 against    scores
+    fin     +43 wins  +2941 for  +1100 against      -81 wins  -3444 for   -128 against    scores
+    ply     +28 wins  +2791 for  +1319 against      -81 wins  -3599 for    +41 against    scores
+    reb     +26 wins   +980 for    -98 against      -57 wins  -1086 for  +1052 against    both ends, modestly
+    pd      +32 wins    +90 for  -1639 against      -49 wins    +55 for  +1848 against    DEFENDS
+    id      +66 wins   +432 for  -1923 against      -53 wins   +281 for  +2206 against    DEFENDS
+    ath     +28 wins   +985 for    -82 against      -51 wins   -489 for  +1477 against    both ends
+    sta      +4 wins   +712 for   +558 against      -31 wins   -658 for   +476 against    only downward
+
+**Basketball has no decoration.** Every one of the eight moves the season, seven of them in both directions, and the
+two defensive fields move the column they should: perimeter defence and interior defence each take about 1700 to 1900
+points a season off what the club concedes, while barely touching what it scores. That is the contrast with football,
+where blocking moved yards and not scoring at all.
+
+**The one asymmetry worth a note, and it is probably right:** stamina is worth 31 wins to lose and 4 to gain. A club
+whose men are already fit enough gets nothing from more fitness, which is how fitness should behave; it is a ceiling,
+not a dead field, and taking it away bites hard. Worth telling a player, since a manager who invests above average
+there is buying nothing.
+
 ## Open, not chased
 
 - **A quarterback line in eight shows negative rushing yards** once the football ledger is on (engine 56), with a
