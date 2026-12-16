@@ -2065,11 +2065,34 @@ function stepWatch(){
    the rewatch is stateless: every sport draws `watch.script.slice(0,watch.i+1)` and each row carries its own clock and
    its own score, so any index renders on its own and seeking is a re-slice, not a replay. Seeking pauses, because a
    scrub that then ran on would take the moment away again. */
+/* round 164: going BACK has to bring the clips back with it. hlWatchAt walks a one-way counter (P.next), so a drive
+   whose clips have played is finished for ever, and the first measurement of the scrubber found exactly that: six clips
+   going forward through a stretch and none at all the second time, the words returning without the pitch. Rewinding the
+   counter to the drive the row you land on belongs to lets it play again. The staging budget is left alone on purpose:
+   hlSeen holds the drive objects, so a replayed drive is already in it and counts once, however often it is watched. */
+function watchRewind(n){
+  const P=watch&&watch.hl; if(!P||!P.end||!P.end.length)return;
+  let own=P.end.findIndex(e=>e>n); if(own<0)own=P.end.length-1;
+  while(own>0&&P.end[own-1]===P.end[own])own--;   // a drive that added no row of its own belongs with the one before it
+  if(P.next<=own)return;
+  P.next=own;
+  /* the counter alone was not enough: soccer still played its moment once and then nothing, because a sport's own
+     clips() reads the staging budget, and a drive already in hlSeen had spent its share. Put the drives being
+     rewound back to unseen, so watching a moment a second time is the first showing again. The count stays bounded
+     by the number of drives, since a drive leaves the list before it can be added to it twice. */
+  if(watch.g&&watch.g.drives&&P.seen&&P.seen.length){
+    const back=watch.g.drives.slice(own);
+    P.seen=P.seen.filter(d=>back.indexOf(d)<0);
+    P.staged=P.seen.length;
+    if(P.clipped!=null)P.clipped=Math.max(0,Math.round(P.clipped*P.staged/Math.max(1,P.staged+back.length)));
+  }
+}
 function backWatch(){
   if(!watch)return;
   if(typeof hlSkip==="function"&&HL.cur&&(!live||live.done)){ watch.hlWait=false; hlSkip() }
   watch.paused=true; S.watchStep=true;
   watch.i=Math.max(0,(watch.i||0)-1);
+  watchRewind(watch.i);
   tickWatch();
 }
 /* the moment under the thumb, in whatever words the sport's own row carries */
@@ -2085,6 +2108,7 @@ function seekWatch(n){
   if(typeof hlSkip==="function"&&HL.cur&&(!live||live.done)){ watch.hlWait=false; hlSkip() }
   watch.paused=true; S.watchStep=true;
   watch.i=Math.max(0,Math.min(watch.script.length-1,Math.round(+n||0)));
+  watchRewind(watch.i);
   tickWatch();
 }
 const PRESS_AT={};

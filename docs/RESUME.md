@@ -855,6 +855,35 @@ Same shape as the pros, both before and after: on the published build the points
 not exist; on engine 57 points respond and the best line concedes 95 fewer sacks over eight seasons. The analogy
 holds, now measured.
 
+### Round 164: going back now brings the clips back with it (16 December 2026)
+
+The first version of the scrubber let you land on any moment and showed you its words, and that is all it did. Measured
+in a browser with the highlight player's own hook wrapped: six clips played going forward through a stretch of pro
+football and **none at all** the second time through. The rewatch was re-reading its script, not re-playing the game.
+
+Two separate things were stopping it, and the first fix was not enough on its own:
+
+1. `hlWatchAt` walks a one-way counter (`P.next=own+1`), so a drive whose clips had played was finished for ever.
+   `watchRewind(n)` now pulls the counter back to the drive the row you land on belongs to, and both ways of going
+   back call it.
+2. Soccer still played its moment once and then nothing, with the counter correctly rewound to drive 4 and the moment
+   in drive 5. The cause is the staging budget: a sport's own `clips()` reads it, and a drive already in `hlSeen` has
+   spent its share. The rewind now puts the drives it rewinds back to unseen, so watching a moment again is the first
+   showing again. The count cannot run away, because a drive leaves the list before it can be added twice.
+
+All seven sports, after: 21 checks, replay 7, phone 7, slider 7. Before: football 6 clips then 0, soccer 1 then 0.
+
+**And a quiet match is not a broken rewatch.** Wrexham's match on seed 7 plays 0 clips while LIVE and 0 in the
+rewatch, so there was nothing there to replay and the case could not run; on seed 11 the same club plays 5 and 5, on
+23 it plays 3 and 3. `test/wreplay.js` carries seed 11 for soccer and that measurement in a comment, and it FAILS
+rather than passes when a sport reaches no clip at all, which is how the first version of it quietly reported MATCH
+on zero checks.
+
+**The phone, measured at 390px under touch emulation:** both bars fit, with 6 controls on screen and none off the
+side, and the slider is 44px tall in all seven. The live bar shares `.wctl` with the rewatch bar, so the wrap rule is
+scoped to `.wctls`, which the rewatch bar alone carries; football's rewatch bar is the EARLIER of its two, which I had
+wrong at first and caught by checking which bar each marked div preceded.
+
 ## Open, not chased
 
 - **A quarterback line in eight shows negative rushing yards** once the football ledger is on (engine 56), with a
