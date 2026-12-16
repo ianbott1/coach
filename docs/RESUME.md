@@ -123,6 +123,23 @@ actually PLAYED with before 14 December, but changes engine-57 behaviour against
 `test/bs-tactics.js` asserts "engine 57 gives no edge, as it was played", and that assertion is wrong for any season
 played before 14 December.
 
+## Why the regression shipped: three tactics tests, none of which can see a dead system
+
+Measured on the published root, where baseball's tactics return null and 0 for every option: `tac-cpu`, `tac-fair`
+and `tac-replay` **all MATCH**. Two of them cover baseball by name (`tac-cpu` twice, `tac-replay` once). They pass
+because of what they assert:
+  - `tac-fair` ("a tactical axis must be a CHOICE, not a buff: at even strength every option wins about as often")
+    is satisfied PERFECTLY by a dead system. Every option winning equally is exactly what zero edge produces.
+  - `tac-replay` asserts a choice is kept and replayed; a zero edge replays identically.
+  - `tac-cpu` asserts the computer's pick is made once and is replay-safe, not that it is fit-based.
+Nothing in the suite asserted that tactics are worth anything, so a sport's tactics could die silently. This is the
+trap the CLAUDE.md list already names twice ("an expectation of zero is a claim that needs its own evidence"), and
+`test/bs-tactics.js` is the assertion that was missing.
+
+**`test/bs-tactics.js` also carried a false claim of mine** and is corrected: it asserted engine 57 gives no edge
+"as it was played", when a season played between 13 and 14 December did have one. It now asserts only what this
+build does below 58.
+
 ## What the engine 58 build actually achieved, and what it cost
 
 Restored here after an earlier slice edit of mine silently deleted this whole section along with the ruling below it
