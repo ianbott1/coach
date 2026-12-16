@@ -660,6 +660,41 @@ term can make them carry much: a better `pbk` is always paid for by a worse some
 matter means letting the attributes carry part of the club's strength rather than only its flavour, which touches
 what every engine term reads. Gate on engine 57.
 
+### Round 164: WHERE the line's weight goes. It is paid into stalled drives (15 December 2026, night)
+
+The no-dice measurement, which is the one that should have been run first. `fbDriveMod`'s coefficients:
+
+    FB14.c = arm 0.053, acc 0.096, accS 0.121, spd 0.056, hnd 0.096, hndS 0.121,
+             blk 31.58, str 0.178, covT 0.038, covI 0.098, tklB 0.040, tklF 0.097,
+             rsh 34.21, strD 0.172, spdD 0.054      (FB14.a 2.5, R_SLOPE 24.3)
+
+**Blocking is not underweighted. Its coefficient is 31.58 against 0.038 to 0.18 for everything else**, several hundred
+times larger, and the pass rush's is 34.21. So "give the line weight", which is what I was about to build twice
+tonight, would have been exactly wrong.
+
+Every club's five drive rates against ONE median defence, so only the offence varies:
+
+    td     -0.0174 .. 0.0090   span 0.0264     1.60 rating points across the league
+    to     -0.0140 .. 0.0452   span 0.0592     3.59
+    brk    -0.0114 .. 0.0129   span 0.0242     1.47
+    sus    -0.0526 .. 0.0587   span 0.1113     6.76
+    gain   -8.6186 .. 10.9231  span 19.5417    (yards, not a rate: the conversion does not apply)
+
+**`gain` is the one term the line touches, and the engine's own comment at `50_drives.js:107` defines it as "yards on
+a stalled drive".** A stalled drive does not score. So the whole of the offensive line's designed contribution, a
+weight several hundred times any other coefficient, is paid out as yardage on drives that have already failed.
+
+That explains every measurement of the night at once, which is why it is the real finding and the sweep was not:
+
+* rushing rose about 7.5% between the league's best and worst line, because `gain` works exactly as written;
+* points and wins did not move at all, because `gain` is spent where no points are available;
+* sacks allowed did not move, because no term resists a sack and `fitPlay` only LABELS negative yardage as one.
+
+**So the build, and it is small and precise rather than a reweighting.** Blocking belongs in `sus`, the term that
+keeps drives alive, and in a protection path, not only in the consolation yardage of drives that died. The weight to
+spend is already there. Gate on engine 57, and the acceptance test, which must fail on today's build, is that across
+clubs sacks allowed track `o.blk` and points scored respond to it at all.
+
 ## Open, not chased
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header
