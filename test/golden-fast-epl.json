@@ -1,5 +1,5 @@
 {
- "fp": "f15189f32e8eef77",
+ "fp": "3a0a51e1b57f6155",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -430,6 +430,11 @@
    "fp": "f15189f32e8eef77",
    "from": "030e75af4d35dff1",
    "note": "Round 164: engine 57. The five sports whose only difference is the universe field, re-recorded at the freeze after main was merged in. Football's own goldens were recorded earlier in the round and match. Main's title-screen feedback line does not reach the walk's screens, which is why both footballs match in every field."
+  },
+  {
+   "fp": "3a0a51e1b57f6155",
+   "from": "f15189f32e8eef77",
+   "note": "Engine 58 (round 165): baseball's tactical shape exists for the first time. BS_SHK was read in bsTacShape and defined nowhere, so the function threw and every consumer took a null branch; tacEdge gave 0 for all six options and the advice line gave \"\". Six sports move only in the engine number; baseball moves in behaviour too, and its tactics now carry an edge. Engine 57 is byte-identical to the published build in all seven, proven with fp-dump and fp-compare."
   }
  ],
  "result": {
@@ -443,7 +448,7 @@
     "poll": "5ec0c384fa210492",
     "heis": "92792027912974a0",
     "history": "c687cbea027c92b2",
-    "universe": "9c934f948490934a",
+    "universe": "8bf1c38ee89385c9",
     "screens": "78a8b80757949fa1"
    }
   ]

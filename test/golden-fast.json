@@ -1,5 +1,5 @@
 {
- "fp": "8ab542e6fb8f2ed3",
+ "fp": "c527f737466124fb",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -500,6 +500,11 @@
    "fp": "8ab542e6fb8f2ed3",
    "from": "9f98fccd0b5a1226",
    "note": "Engine 57 (round 164), final: the offensive line keeps drives alive (sus pays blocking at c.blkS, 0.178 pro and 0.1258 college, both measured against the league's own best and worst blocking clubs); pass protection exists (fitPlay's sack share leans on blocking against the opposing pass rush, centred so the league's rate holds at about 2.82 a team-game, with a denied shallow loss becoming a scramble); and no quarterback is credited a carry that lost more than four yards, which took negative quarterback lines from 11-12 per cent to 2-3 and the worst line from 3 carries for -32 to 4 for -3. Designed worth of the line, no dice in it: 9.5 per cent on both touchdowns and field goals between the best and worst blocking club. Measured over twelve paired seeds: 4701 points against 4304, sacks allowed 535 against 695. Engines 55 and 56 are byte-identical to the published build and to this session's own recordings."
+  },
+  {
+   "fp": "c527f737466124fb",
+   "from": "8ab542e6fb8f2ed3",
+   "note": "Engine 58 (round 165): baseball's tactical shape exists for the first time. BS_SHK was read in bsTacShape and defined nowhere, so the function threw and every consumer took a null branch; tacEdge gave 0 for all six options and the advice line gave \"\". Six sports move only in the engine number; baseball moves in behaviour too, and its tactics now carry an edge. Engine 57 is byte-identical to the published build in all seven, proven with fp-dump and fp-compare."
   }
  ],
  "result": {
@@ -513,7 +518,7 @@
     "poll": "de4f987bad9fc034",
     "heis": "a883f2374ad47857",
     "history": "cf4714fbbb8f2b8e",
-    "universe": "001424a1c5da3025",
+    "universe": "9fda5d8f3c0c492d",
     "screens": "df0e18d6c7bbf139"
    }
   ]
