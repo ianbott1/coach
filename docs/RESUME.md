@@ -97,6 +97,28 @@ drive the match? Measurement first; no engine change until a run says which posi
 2. Football's own remaining shape fields (only `blk` and `rsh` were measured).
 3. Then, and only then, give weight to whatever turns out to be decoration, gated on engine 58.
 
+## BUG, shipped and live: baseball's tactics do nothing, because BS_SHK does not exist
+
+Measured on the published build, engine 57. `BS_SHK` is **undefined at runtime**: it is read in `bsTacShape`
+(`src/baseball/14_tactics.js:85`) and defined nowhere in `src/`. So `bsTacShape` throws on its first line, its own
+try/catch returns `null`, and every consumer takes its null branch:
+  - `tacEdge` (`:101`) returns **0**, so a baseball club's tactics have NO effect on results. Measured: `tacEdge`
+    for my club returns 0.
+  - the advice line (`:126`) returns **""**, so the player is never told "Your men are built for this" or "This asks
+    your men for what they haven't got".
+  - the AI's own pick (`:72`) falls back to a hash of the club and year instead of fitting its squad.
+`bsTacOn()` is `ENGINE_V>=51` and returns **true**, so this has been live since engine 51 and does nothing.
+
+The two tactic groups are `plate` and `run`. This is Ian's own design principle unmet ("about 24 attributes per sport
+drive what happens"), and it is the reason baseball's attributes could not be swept: the shape that would carry them
+is null.
+
+The fix is the fold map Ian asked for, not a resurrection of the old average. `bsTacShape` centred every field on the
+club's own mean (`T[k]=(T[k]-m)/20`), so raising one attribute lowered every other field: no isolated lever, which is
+exactly this morning's chaos. Basketball's `bbShapeOf` sums `m*W[k]*(A[k]-p.r)` per field through `BB_FOLD43` with no
+centring, which is why its control held at `worstOther=0.000`. Baseball's weighted keys are `con pow eye spd fld arm`
+for position players and `stf ctl sta` for pitchers (`ATTRS.w`: C 6, IF 5, OF 5, DH 3, P 3).
+
 ## Baseball's at-bat IS attribute-driven. My note said otherwise and it was wrong.
 
 Measured in the source, with the keys themselves rather than one spelling of them. `lean44p` and `lean44x`
