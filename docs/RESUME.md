@@ -127,6 +127,25 @@ pre-existing too.
 **Three pre-existing failures in all, each confirmed by running it on the published root and getting the same
 verdict: `bs-manager`, `bs-players` (2 out of MLB's range), `boxscores` (5 of 51). Nothing new.**
 
+## RULING, with a control that holds: baseball's attributes CANNOT be swept by dosing a season
+
+The fold map gives an isolated TACTICAL shape and nothing more. Measured on this build, Boston seed 5, a full 162
+games a column, reading home runs per 1000 plate appearances rather than wins:
+  - `pow` +1: 27.39 -> 27.54.  `pow` +12: 27.39 -> **25.44**, fewer home runs from more power, and the plate
+    appearances themselves moved 6572 -> 6367, so the season had diverged.
+  - **The control:** `bnt` +12 on two men moved it 27.39 -> **29.41** (+2.02), and `ld` +12 on nine moved it to
+    **25.41** (-1.98), which is `pow` +12's own figure to within 0.03. Bunting ability cannot create home runs.
+  - So dosing a key the at-bat never reads for power moves the home-run rate by the SAME magnitude as dosing power.
+    There is no signal above the noise, because any change to an attribute re-rolls the game's dice stream.
+
+**This is the ruling the open question asked for, and it is now earned rather than assumed. Do not spend seeds on
+dosing baseball attributes and comparing seasons, by any key or any rate.** It also explains this morning's
+withdrawn table (fielding +1 moving 36 wins, further than +12's +9) as chaos and not a mystery.
+
+What the fold map DID buy, proven separately: `worstOther` 0.0000 on four keys, so the tactical shape isolates
+exactly, the advice bands fire, and `tacEdge` is real. That was the build; the sweep was never going to follow from
+it, and the advisor said so before I ran this.
+
 ## Running
 
 Nothing.
