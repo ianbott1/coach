@@ -123,6 +123,41 @@ whenever the gain is negative, so the effective rate is roughly triple the nomin
 box folds from the record; then re-run the bands. Do NOT credit `q[5]` first, which would put 100 sacks a season on
 one defence.
 
+### Round 163, the sack rate: what was actually wrong (15 December, evening)
+
+**Correction to the previous entry.** It said the rate came from `freePlay` re-rolling the kind up to eight times.
+My own measurement falsifies that. Drawing the kind once instead moved the sack rate by 0.2 points (13.8% to 13.6%)
+and cost TEN points of completion % (65.2 to 75.0, band 61-68), because a pass that cannot fit short of the marker
+then stays a completion instead of being redrawn. `freePlay` is left exactly as it was.
+
+**About three quarters of the sacks were `fitPlay`'s negative residual.** A series' last play is given the exact
+yards still owed, and the old rule made EVERY loss of more than four yards a sack. Behind the 56 gate a big loss is
+a sack a third of the time and a small one a tenth, college a fifth and a twentieth, because college loses more
+yards a drive. Measured per dropback on four pro seeds and two college:
+
+    published   13.8% per dropback   5.82 sacks a team-game
+    engine 56    6.8-8.5% pro        2.65-3.24 a team-game
+    engine 56    6.7-8.8% college    2.63-3.08 a team-game
+    real NFL     6-7%                about 2.4
+
+**The bands, new build against published, both footballs:**
+
+    published pro   FAIL receiving yards leader 2499 (band 1450-2000)
+    published cfb   FAIL receiving yards leader 2499 (band 1450-2000)
+    new pro         FAIL MVP to a quarterback 97 (band 60-96)
+    new cfb         FAIL MVP to a quarterback 97 (band 60-96)
+
+So the receiving-yards failure is FIXED in both sports and one new failure is introduced, one point over a ceiling.
+It is not noise and it is worth naming: the published build's MVPs were QB 26, WR 4, RB 1, EDGE 1, and engine 56's
+are QB 31, RB 1. The ledger removed the WR and EDGE winners, because the WR ones came from the 2,499-yard seasons
+it just fixed, and a pass rusher has no case at 18 sacks a season. The next step, crediting the sacker, is what
+should give the defence its case back, so the band is re-checked after it rather than tuned now.
+
+**The gate covers watched games as well.** The season fingerprint does not prove this file, because `doAdvance` at
+engine 55 never calls `recAll`. Generating the record directly on 340 fixed drives at `ENGINE_NOW=55` gives hash
+`cbc60a93f94bbe3f` on the published page and the same on the new one. Completion % and the rushing leader are both
+back in band.
+
 ## Open, not chased
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header

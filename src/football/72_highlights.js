@@ -406,7 +406,18 @@ const HL_SPORT=(function(){
   function freePlay(r,down,tg,cum,spot){ for(let k=0;k<8;k++){ const t=kindFor(r,down,tg-cum); let g=gainOf(r,t); if(spot+g<1)g=1-spot; if(cum+g<tg)return {t,g} }
     return {t:"inc",g:0} }
   // a play of exactly g yards: what kind it was follows from the yards
-  function fitPlay(r,down,dist,g){ if(g===0)return {t:r()<0.75?"inc":"run",g}; if(g<0)return {t:g<-4||r()<0.4?"sack":"run",g};
+  /* round 163 (engine 56): a play that loses yards is not always a sack. The old rule made EVERY loss of more
+     than four yards one, and that is where the sack rate came from: measured on the published build, 13.8% of
+     dropbacks ended in a sack against a real 6-7%, and 5.82 a team-game against a real 2.4, while the BOX showed
+     18 for the season against a real 40. Both surfaces wrong, in opposite directions. In real football a run
+     stuffed for a loss is the commoner play, so behind the 56 gate a big loss is a sack a third of the time and
+     a small one a tenth, and college, which loses more yards a drive, a fifth and a twentieth. Each share was
+     MEASURED per dropback on four seeds, never assumed. freePlay is deliberately left alone: redrawing its kind
+     once instead of up to eight times moved the sack rate by 0.2 points and cost ten points of completion %,
+     because a pass that cannot fit short of the marker then stays a completion. */
+  const fbLedgerV=()=>typeof ENGINE_V!=="undefined"&&ENGINE_V>=56;
+  const fbCfbNow=()=>typeof LEAGUE!=="undefined"&&LEAGUE&&LEAGUE.id==="cfb";
+  function fitPlay(r,down,dist,g){ if(g===0)return {t:r()<0.75?"inc":"run",g}; if(g<0)return {t:(fbLedgerV()?(r()<(fbCfbNow()?(g<-4?0.18:0.05):(g<-4?0.33:0.10))):(g<-4||r()<0.4))?"sack":"run",g};
     return r()<(g>=18?(FBT?FBT.f18:0.72):FBT&&g>=10?Math.max(FBT.f10,PASS_P(down,dist)):PASS_P(down,dist))?{t:r()<0.06?"scr":"pass",g}:{t:"run",g} }
   // n downs from a first down at spot (tg to go) coming to exactly T yards; conv: the last one moves the chains
   function series(r,spot,tg,n,T,conv){ let P=[];
