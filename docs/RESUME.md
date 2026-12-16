@@ -12,10 +12,7 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-The 23 targeted football tests for round 163, at four workers (`xargs -P 4`), started 19:0x.
-Log per test: `/private/tmp/claude-501/s/085514742691/scratchpad/t-<name>.log`; exit codes accumulate in
-`t-exit.log` (one line per test, 23 when complete). `test/fb-motion.js` is deliberately NOT in the batch: it counts
-drawn men per animation frame and CLAUDE.md requires it alone. Do not start a second copy; read the logs.
+Nothing.
 
 ## Next action
 
@@ -199,6 +196,37 @@ only check that covers a WATCHED game in an old career, since `doAdvance` at 55 
 
 **Still to do before this ships:** both footballs' goldens need re-recording, because engine 56 is meant to move the
 lines. Nothing else in the round is open.
+
+### Round 163's gate, run and read (15 December 2026, evening)
+
+**Targeted football set, 23 tests at four workers, one browser instance up at a time: 22 clean.**
+The two that were not:
+
+- `fb-full` MISMATCH. The failing case is college, Clemson: "24 of 24 drives kept their plays, plays off the engine's
+  spot 0, score went down 0, final [20,0]; 0 calls shown with the drive up to them; kept plays exactly where a clip
+  started: true; box 42 figures checked, 0 differ". Every number in it reads as a pass; what is empty is "0 calls
+  shown", a case the career never reached, which this codebase's own rule makes a FAIL rather than a silent pass.
+  **Pre-existing**: the published build fails it with the identical line, the same final score and the same 0.
+- `fb-verdicts` threw `ERR_INVALID_ARG_TYPE` and never ran. That was MY invocation: it takes the page as `argv[2]`
+  and the batch gave it none. Run properly it is MATCH on both footballs.
+
+**Goldens.** Both footballs' fast goldens re-recorded (pro `ec983da16ced3035` to `01d8665575be16a5`, college
+`3ce561efcbc713c9` to `ddfc931f841781b4`). Fields that moved: `heis`, `history`, `screens`, `universe`. Fields that
+did NOT: `games`, `post`, `champion`, `rec`, `poll`. The full goldens are deliberately left for the batch, per
+CLAUDE.md's "fast goldens per piece, the seven full ones once per batch".
+
+**The scope of the ledger, measured, and it is narrower than the round's own notes implied.** Only the player's own
+games store their drives: 272 games in a season, 17 carrying drives, 17 carrying a record, and **0 of the other 255**.
+So the other clubs' box scores still come from allocation and still invent their sacks. The player sees the record on
+the games his club plays, which are the ones whose ticker and box he actually watches.
+
+That also resolves what looked like two measurements disagreeing. The golden says `games` did not move; a probe says
+engine 56 changes every score in the season. Both are right: the stat feedback reaches the player's own club alone,
+so it tips a result only where one was close. On Kansas City seed 1, the golden's own case, all 272 scores are
+IDENTICAL between 55 and 56; on seed 5 some tip.
+
+**Open, and Ian's call:** extending the record to all 272 games would make every club's box honest, and would cost
+roughly 2MB a save (drives measured at 125KB for 17 games, against a 3.8MB save). Not started.
 
 ## Open, not chased
 

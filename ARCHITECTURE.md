@@ -6398,6 +6398,69 @@ seasons, 2 pro and 4 college careers): see CHANGELOG-review/integrity.md.
 - Soccer: the Premier League is a little too predictable (rank corr ~0.9).
 - Pro hockey: year-to-year correlation of records 0.40 (NHL ~0.5).
 
+## Round 163 (15 December 2026): football's event ledger; engine 56
+
+Muse's first tester item and Instinct's second were the same thing: one event ledger that every screen reads from.
+Muse's evidence began "the ticker invents sacks". It did, and this round makes the ticker and the box one record for
+football. Gated on engine 56, so no season already in progress moves.
+
+**What a game kept before.** A game the player WATCHED has carried its plays since engine 44 (round 136's `recAll`,
+stored as `d.pn` by `99_app.js:547`). A SIMMED game kept none, so `teamLines44` fell back to allocating stats from a
+coin flip per man per game. Same drive, two mechanisms, which is why no two surfaces agreed. My first note this round
+said football recorded nothing at all; that was wrong, and `recAll` had existed for 27 rounds.
+
+**Three changes, each measured.**
+
+1. `_ledgerOn` in `80_season.js` builds the record for a simmed game with the sport's own `recAll` and attaches it to
+   the drives BEFORE `teamLines` draws the lines. The placement was found by measurement: with the hook after the
+   result was assembled, all 340 drives carried `pn` and every box total was byte-identical to engine 55, because
+   `boxLines` reads the player game logs that `teamLines` has already written.
+2. `fitPlay`'s negative residual. A series' last play is given the exact yards still owed, and the old rule made
+   EVERY loss of more than four yards a sack. That, not the sampling loop, is where the rate came from.
+3. `teamLines44` credits `q[5]`, the man who made the sack, and REPLACES the draw where the record covers every
+   opposing drive, `tfl` with it since `tfl` is built from `sck`.
+
+**The sack rate, per dropback, on four pro seeds and two college.**
+
+    published   13.8%   5.82 sacks a team-game   box showed 18 a season
+    engine 56    6.8-8.5% pro, 6.7-8.8% college  2.47-2.94 and 3.33 a team-game
+    real NFL     6-7%    about 2.4               about 40 a season
+
+**Acceptance test, the tester's complaint itself: box sacks equal ledger sacks, per club, per game, exactly.**
+17 of 17 games on pro seeds 5, 11 and 23; 12 of 12 college. Season totals 43=43, 42=42, 50=50, 40=40.
+
+**Calibration.** Every band passes in both footballs, where the published build fails one in each:
+
+    published pro   MISMATCH 1 of 9    FAIL receiving yards leader 2499 (band 1450-2000)
+    published cfb   MISMATCH 1 of 13   FAIL receiving yards leader 2499 (band 1450-2000)
+    engine 56 pro   MATCH 9 of 9,  statsum MATCH
+    engine 56 cfb   MATCH 13 of 13, statsum MATCH
+
+Allocation had been handing the top receiver 2,499 yards against a real 1,708 to 1,799; the record gives 1,825.
+MVP-to-a-quarterback went 81 (published) to 97 (FAIL, band 60-96) when the ledger landed, because the ledger removed
+the freak WR seasons that had been winning it, and back to 94 (ok) when the sacker was credited and a pass rusher had
+a case again. It was not tuned.
+
+**Old careers, two gates.** Engine 55's whole-season score fingerprint is `2e3476e17bd2eab8` on the published build
+and on this one. The season fingerprint does NOT cover the generator, because `doAdvance` at engine 55 never calls
+`recAll`, so the record was also generated directly on 340 fixed drives at `ENGINE_NOW=55`: hash `cbc60a93f94bbe3f`
+on both pages. That is the only measurement covering a watched game in an old career.
+
+**Two traps worth keeping.**
+
+- **`X` in `teamLines44` holds `{pl,pos,line}` wrappers, not bare lines.** Zeroing the wrapper read `sck` off an
+  object that has none, so the draw survived the replacement. It surfaced as exactly three of 17 games at ledger+1,
+  every one a BACKUP carrying `sck 1` with `tfl 0`: the signature of the zeroing taking the tfl and the sack coming
+  back after. A `+1` is small enough to pass as noise, which is why the acceptance test is exact agreement per game
+  and not a season total inside a band.
+- **Attribution of a rate to a sampling loop, falsified by its own fix.** `freePlay` re-draws the play's kind up to
+  eight times and accepts the first that stays short of the marker, which a sack always does and a good pass does
+  not. That reads exactly like the cause of an inflated sack rate, and I committed a note saying so. Drawing the
+  kind once moved the rate by 0.2 points (13.8% to 13.6%) and cost TEN points of completion % (65.2 to 75.0, band
+  61-68), because a pass that cannot fit short of the marker then stays a completion. `freePlay` is untouched. The
+  lesson is the usual one in this file, in a new place: the fix that proves a cause is the measurement, and a cause
+  that merely sounds right survives until something runs.
+
 ## Rounds 159 and 160 release (15 December 2026): the clock the card quotes, and draft night stops saying you are up
 
 Two player-visible fixes, released together. What is measured, rather than assumed: the published pages and these

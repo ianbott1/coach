@@ -1,5 +1,5 @@
 {
- "fp": "ec983da16ced3035",
+ "fp": "01d8665575be16a5",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -455,6 +455,11 @@
    "fp": "ec983da16ced3035",
    "from": "2731586b08446e0e",
    "note": "Round 156, engine 55. Pro football's finish runs on a real clock (four possessions out, 150 seconds a possession, each drive spending its own duration) and the finish ends on the clock rather than the possession count; the timeout is its own decision card in the last two minutes. Pro football's season record moves broadly, which is what the engine change does. The other six sports move `universe` alone, from the engine bump itself. Also in this round: the age-1 placeholder centre on pro football's roster screen, which showed a generation index through a classTag that formats ages."
+  },
+  {
+   "fp": "01d8665575be16a5",
+   "from": "ec983da16ced3035",
+   "note": "Round 163, engine 56: football's event ledger. A simmed game now keeps its play record and the box folds from it, so box sacks equal ledger sacks exactly (17 of 17 games on three pro seeds, 12 of 12 college). Moved: heis, history, screens, universe. NOT moved: games, post, champion, rec, poll. The record is attached only to the player's own games, the 17 that store their drives, so the stat feedback reaches his club alone: on Kansas City seed 1 all 272 scores are identical between 55 and 56. Engine 55 is byte-identical to the published build, both by season fingerprint (2e3476e17bd2eab8) and by generating the record on 340 fixed drives (cbc60a93f94bbe3f)."
   }
  ],
  "result": {
@@ -466,10 +471,10 @@
     "champion": "Dallas",
     "rec": "cfcfd5f6b2a3e8b9",
     "poll": "6c547ff0fd8976d5",
-    "heis": "88d102fabfcf480a",
-    "history": "66cdea3d0be1f5dd",
-    "universe": "05abd695aa6945ff",
-    "screens": "6b10766b5c8e96d3"
+    "heis": "fecb7bfb7f8af2b8",
+    "history": "d1aa83336113d849",
+    "universe": "44aaa41d24b84c54",
+    "screens": "246c3c1d07817d55"
    }
   ]
  }
