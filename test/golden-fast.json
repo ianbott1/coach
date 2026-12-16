@@ -1,5 +1,5 @@
 {
- "fp": "75198952d772ad30",
+ "fp": "9f98fccd0b5a1226",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -490,6 +490,11 @@
    "fp": "75198952d772ad30",
    "from": "3c3ecd92246dac64",
    "note": "Engine 57 (round 164), both halves: the offensive line keeps drives alive (sus pays blocking at c.blkS) and pass protection exists (fitPlay's sack share leans on blocking against the opposing pass rush, a denied sack becoming a scramble so the backs' yardage is untouched). Measured over twelve paired seeds: the league's best line goes from -4 wins and -265 points to +19 wins and +397 points, and from conceding 1 more sack than the worst line to 160 fewer. The league's own levels hold: 48.65 points a game against 48.78 published, and about 2.82 sacks a team-game against engine 56's 2.81."
+  },
+  {
+   "fp": "9f98fccd0b5a1226",
+   "from": "75198952d772ad30",
+   "note": "Engine 57 (round 164) as it finally stands: the offensive line keeps drives alive (sus pays blocking at c.blkS, 0.178 pro and 0.1258 college, matching the c.str that term already pays), and pass protection exists (fitPlay's sack share leans on blocking against the opposing pass rush, centred so the league's rate holds, with a denied SHALLOW loss becoming a scramble). Designed worth, no dice in it: 9.5% on both touchdowns and field goals between the league's best and worst blocking club, since sus multiplies each. Measured over twelve paired seeds: 4701 points against 4304, and sacks allowed 535 against 695. The league's levels hold, 48.65 points a game against 48.78 published and about 2.82 sacks a team-game."
   }
  ],
  "result": {
@@ -501,9 +506,9 @@
     "champion": "Oregon",
     "rec": "6309a91e4e5b66b1",
     "poll": "de4f987bad9fc034",
-    "heis": "e458b2bbf0f35f94",
-    "history": "aab5965da1aa25fa",
-    "universe": "d5fb4fa393bd1711",
+    "heis": "f594146e7cd4622d",
+    "history": "169564c4db58ea34",
+    "universe": "3e3ba73790760c88",
     "screens": "9b00cedf5f331043"
    }
   ]

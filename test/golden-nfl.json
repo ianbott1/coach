@@ -1,5 +1,5 @@
 {
- "fp": "c882e37ae59f98c5",
+ "fp": "bb8b8efead07eb7b",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -985,6 +985,11 @@
    "fp": "c882e37ae59f98c5",
    "from": "aba09d380d891147",
    "note": "Engine 57 (round 164), both halves: the offensive line keeps drives alive (sus pays blocking at c.blkS) and pass protection exists (fitPlay's sack share leans on blocking against the opposing pass rush, a denied sack becoming a scramble so the backs' yardage is untouched). Measured over twelve paired seeds: the league's best line goes from -4 wins and -265 points to +19 wins and +397 points, and from conceding 1 more sack than the worst line to 160 fewer. The league's own levels hold: 48.65 points a game against 48.78 published, and about 2.82 sacks a team-game against engine 56's 2.81."
+  },
+  {
+   "fp": "bb8b8efead07eb7b",
+   "from": "c882e37ae59f98c5",
+   "note": "Engine 57 (round 164) as it finally stands: the offensive line keeps drives alive (sus pays blocking at c.blkS, 0.178 pro and 0.1258 college, matching the c.str that term already pays), and pass protection exists (fitPlay's sack share leans on blocking against the opposing pass rush, centred so the league's rate holds, with a denied SHALLOW loss becoming a scramble). Designed worth, no dice in it: 9.5% on both touchdowns and field goals between the league's best and worst blocking club, since sus multiplies each. Measured over twelve paired seeds: 4701 points against 4304, and sacks allowed 535 against 695. The league's levels hold, 48.65 points a game against 48.78 published and about 2.82 sacks a team-game."
   }
  ],
  "result": {
@@ -997,9 +1002,9 @@
     "rec": "e51d6c5d168d61ed",
     "poll": "829d587169a11ddf",
     "heis": "dea9f7b9e8dcd089",
-    "history": "287f8f38f1d4b2af",
-    "universe": "648bc7ab49eab090",
-    "screens": "cdd12d8bde627693"
+    "history": "6abe9b5afe4490d6",
+    "universe": "8e1df39e80ed98d2",
+    "screens": "bb7bea7d9eabd664"
    },
    {
     "year": 2027,
@@ -1010,8 +1015,8 @@
     "poll": "f263f7b82ecb5086",
     "heis": "a807564c8e9731b0",
     "history": "5eac9ec9486d502d",
-    "universe": "cb9955110c15ff09",
-    "screens": "3dd86408cd710794"
+    "universe": "3b77a281a67f0ff8",
+    "screens": "3991fc74adb48285"
    },
    {
     "year": 2028,
@@ -1022,8 +1027,8 @@
     "poll": "0214a610294c4a5a",
     "heis": "7a2b346d690d2838",
     "history": "14bc9c337135a0c3",
-    "universe": "2a243a620c02cab2",
-    "screens": "365a21da72a744fc"
+    "universe": "586e783304586efb",
+    "screens": "cd3bfbf20af6662b"
    },
    {
     "year": 2029,
@@ -1034,8 +1039,8 @@
     "poll": "9148d55dfda1b09f",
     "heis": "f21225993afe1f8b",
     "history": "a2779fbecf3eb203",
-    "universe": "4a0fa894b424da71",
-    "screens": "ca9550633030434a"
+    "universe": "6a605654b2eb13c2",
+    "screens": "baa23e1b61990658"
    }
   ],
   "Tennessee#2024": [
@@ -1048,7 +1053,7 @@
     "poll": "749c18612ad8a88f",
     "heis": "db41c05dae684f34",
     "history": "ce5751e6cf8c3f83",
-    "universe": "97aa0061b9364cbb",
+    "universe": "0f5cdd555f7de248",
     "screens": "f9f0950351d15e39"
    },
    {
@@ -1059,9 +1064,9 @@
     "rec": "314b6aac5ff4fc55",
     "poll": "dc233644745c07d7",
     "heis": "46a2609d38bbae3f",
-    "history": "4863a59ce3092faf",
-    "universe": "6624f0088e2afaac",
-    "screens": "87f54bd20e1a3c99"
+    "history": "d68ea92e4c50b3d9",
+    "universe": "9bcef7b941c4fd75",
+    "screens": "f16abf7c24aea6d2"
    },
    {
     "year": 2028,
@@ -1072,8 +1077,8 @@
     "poll": "52185da5c73dbad3",
     "heis": "9d3bf0e7b6d2676b",
     "history": "82da9dfa64e79b58",
-    "universe": "44a19e1e17309c06",
-    "screens": "cb00ecc6dace15c8"
+    "universe": "b1019192d167b3fb",
+    "screens": "9b4b139f17971fa7"
    },
    {
     "year": 2029,
@@ -1084,8 +1089,8 @@
     "poll": "90b4e369570ae647",
     "heis": "7d6f0c5c81765934",
     "history": "ae41d4b54ba01654",
-    "universe": "c6d0b90e82358390",
-    "screens": "377ad45f38235fb2"
+    "universe": "056dc4bde2f8d524",
+    "screens": "ac151c5efff0455c"
    }
   ],
   "Detroit#777": [
@@ -1098,7 +1103,7 @@
     "poll": "9de8069edc993140",
     "heis": "fc4ac3fe59593b99",
     "history": "2cea8fda00f85f07",
-    "universe": "666d0698d4f58c89",
+    "universe": "6be31bb47fee2b45",
     "screens": "a511536be50ae446"
    },
    {
@@ -1110,7 +1115,7 @@
     "poll": "714a9688ad0b0222",
     "heis": "db980a491727308f",
     "history": "326c9b63bbc61e7b",
-    "universe": "d115cbd4064be38e",
+    "universe": "e92da93862387459",
     "screens": "f772f437d157d1c3"
    },
    {
@@ -1122,46 +1127,46 @@
     "poll": "b8da7d383b6ef98e",
     "heis": "459e099dfb4852d3",
     "history": "1dff559beb55e8b1",
-    "universe": "5fce51d2f601a328",
-    "screens": "562e08eecaea609b"
+    "universe": "66ffd9ef7d8c2943",
+    "screens": "ed88d9774eaa20bd"
    }
   ],
   "NY Giants#31337": [
    {
     "year": 2026,
-    "games": "1821d0a4dc124c7b",
-    "post": "dbab9ff0fb910075",
-    "champion": "NY Giants",
-    "rec": "6258cb817f727dbb",
-    "poll": "3bd424c5c8689981",
-    "heis": "c08a900f36f79ada",
-    "history": "c474b2fd7b9651b4",
-    "universe": "f3928a0816be60ef",
-    "screens": "aeabb2e45405e90c"
+    "games": "4c86c03fd0609974",
+    "post": "0fb53f0e87b135a1",
+    "champion": "LA Chargers",
+    "rec": "835522f6901dc800",
+    "poll": "fd0f90498cdcac18",
+    "heis": "891bc072895d66b9",
+    "history": "bc94b44002b2338a",
+    "universe": "65e7abd05de2dbeb",
+    "screens": "ad710842812f7146"
    },
    {
     "year": 2027,
-    "games": "3ec9362a55662201",
-    "post": "bc6b9fb048088c8e",
-    "champion": "Philadelphia",
-    "rec": "9bf00592048682d3",
-    "poll": "6de46be7ebe032e7",
-    "heis": "51f3374af99d2cc8",
-    "history": "e6e9b4c6baff622b",
-    "universe": "f23acbdcb07b201e",
-    "screens": "d29bbba4c3cd7304"
+    "games": "a255b1dce712b9d6",
+    "post": "0c445684d69ce1c9",
+    "champion": "Denver",
+    "rec": "66ebfccef570f6a1",
+    "poll": "ea7bcac8219942d5",
+    "heis": "4cdf70448e35d639",
+    "history": "26020d546ed46b3e",
+    "universe": "81d14dea4887c202",
+    "screens": "c148d2bbab94c6e0"
    },
    {
     "year": 2028,
-    "games": "fc9df0abc5f15820",
-    "post": "9b6f761de9738177",
-    "champion": "Houston",
-    "rec": "f9ae7b4a8759d534",
-    "poll": "bea3e1ba92db26df",
-    "heis": "609824be38763c97",
-    "history": "3a7b91e83025a0b6",
-    "universe": "56c819b43136b1f8",
-    "screens": "e2060c8a64858917"
+    "games": "5c24f9b15850dfd9",
+    "post": "529443aca4be0496",
+    "champion": "NY Jets",
+    "rec": "d98190e3a0de35ae",
+    "poll": "c08d6a085305b109",
+    "heis": "ce476129adce8eee",
+    "history": "1913b4dcd7f48beb",
+    "universe": "daaf3fd0c0d6de5a",
+    "screens": "af19b0688d8d9909"
    }
   ],
   "schedules#60": [
