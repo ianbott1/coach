@@ -44,9 +44,26 @@ published build. What is left needs Ian.
    (6 of 38 and 7 of 47 above their own penalty before, 0 and 0 after, the published build still failing at 6).
    Soccer's goals revealed in a list is NOT started.
 
-   **Basketball's threes: STARTED, nothing proved, and the honest state is written out below.** Three instruments
-   were tried in one sitting and every one of them was caught by its own guard before it could claim anything. That
-   is the only good news here; no fault has been shown and none has been ruled out.
+   **Basketball's threes: MEASURED, and the fault is real on the PUBLISHED build and fixed on this branch.**
+   `tools/measure/bb-three-credit.js` checks every made-three clip against that game's own box score: a man shown
+   hitting a three must be credited with at least one. Same seed, same club, the same 46 clips on both builds:
+
+   - **published (engine 55, BUILD_ID aa05fd0): 9 of 46 name a man the box gives no three all game** (Meza,
+     Wilkins, Breckenridge, Sinclair and five more).
+   - **this branch (engine 57, BUILD_ID 49e8103): 0 of 46.** Widened to seeds 11 and 23 and to college: 195
+     made-three clips in all, 0 bad.
+
+   So Muse's report was right, it is what testers are playing now, and `1eec7cf7` ("basketball's highlights read the
+   ledger") fixed it. The added lines carry NO `bbV..()` or `ENGINE_V>=` gate, so on the evidence of the diff it is
+   a display fix that reaches every career at once rather than at its next summer. That is read off the diff and NOT
+   measured against an engine-55 career, which is the one check still owed here.
+
+   **What this probe cannot catch:** a swap between two men who each made a three in the same game. It tests that
+   the man named made one, not that he made THAT one. `CONTROL=1` is its positive control, looking the named man up
+   in the opposing side's book; it duly fails.
+
+   Three earlier instruments were each stopped by their own guard before claiming anything, and the notes on their
+   faults are kept below because the mapping traps they hit are real.
 
    **Try three, which is the one to finish:** compare the engine's OWN two records for a possession rather than
    anything a clip carries. `pbPlan(d).P[pi].acts` is what the screen draws, with `a.j` the man's slot on a make;
