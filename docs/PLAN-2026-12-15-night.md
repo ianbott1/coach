@@ -31,10 +31,20 @@ careers that already exist get the timeline too.
 - **22:50-00:00  Soccer, properly.** Read Muse's own words rather than the paraphrase, look at the screen once per
   highlight mode before asserting anything, then find and fix the leak. Three probes failed tonight because I
   asserted a format I had never seen.
-- **00:00-03:00  The scrubber, in football.** Seeking: hold the playback at an arbitrary stretch and frame, both
-  forwards and back. The control under the pitch. Football first because its record is the deepest.
-- **03:00-05:30  The scrubber across the other six.** One shared control in core, each sport's own pitch redrawing
-  from its own record.
+- **00:00-03:00  The scrubber, in football.** Today a match plays forward once and you can only pause it. When it
+  ends the match is gone and a box score is all that is left, so a goal you looked away for cannot be seen again.
+  This builds the bar under the pitch, like the progress bar on a video: drag it to any minute of the game and the
+  pitch redraws at that moment, with the players where they stood and the score as it was then. Backwards as well
+  as forwards. Football first because its record is the richest, so a wrong approach breaks there first and cheaply.
+- **03:00-05:30  The scrubber across the other six.** The seeking is written once in the shared code; what takes the
+  time is teaching each sport's own drawing to rebuild itself at an arbitrary moment rather than only at the next
+  one. At the end of it, every game in the save, in all seven sports, is something you can go back into.
+
+  **Why this and not something else:** everything round 163 built is plumbing a player cannot see. The ledger fixed
+  wrong names in the highlights, which matters, but nobody will ever say "the record is now the single source of
+  truth". The scrubber is the first thing players actually see from it, and the reason the ledger was worth
+  building. Against it: it is a navigation feature, not a deeper simulation. It does not make the football better,
+  it makes the football rewatchable. On balance it is worth the night, and Ian can redirect it.
 - **05:30-06:45  The box and the run of play follow the scrub.** The box shows the game as it stood at that moment,
   not the final one, and the commentary shows what had been said by then.
 - **06:45-07:40  Verification.** Targeted tests per sport, the seven fast goldens re-recorded once the build list
