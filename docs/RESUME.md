@@ -841,6 +841,20 @@ live, and the season sack leader stayed at 21. The real league's leader is about
 was meant to stop the -32 lines and did not move them at all, because the cause is elsewhere. It stays because a
 quarterback wriggling out for a yard is football and one losing nine on a scramble is not, but it is not a fix.
 
+### Round 164: college football measured, not assumed (16 December 2026)
+
+`c.blkS` for college was set to 0.1258 by analogy with the `c.str` that league already pays in the same term, which is
+a reading, not a measurement. Eight paired seeds, the club's line given the profile of the league's best and worst
+blocking club, ranked by `o.blk` with the dose printed (+0.728 against -0.787, a wider spread than the pros' +0.254
+and -0.280, as college should be):
+
+    engine 55 (published)  best 76-25 3074 pts, 138 sacks allowed | worst 70-28 3212 pts, 137 | the best line: +6 wins, -138 points, +1 sack
+    engine 57              best 70-28 3187 pts, 169 sacks allowed | worst 66-31 2819 pts, 264 | the best line: +4 wins, +368 points, -95 sacks
+
+Same shape as the pros, both before and after: on the published build the points go the WRONG way and protection does
+not exist; on engine 57 points respond and the best line concedes 95 fewer sacks over eight seasons. The analogy
+holds, now measured.
+
 ## Open, not chased
 
 - **A quarterback line in eight shows negative rushing yards** once the football ledger is on (engine 56), with a
