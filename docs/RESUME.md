@@ -534,6 +534,39 @@ the same: I assert the shape of the data, write a check against the shape, and t
 rather than the game. The one guard that worked every time was printing the case count beside the verdict, which is
 why `leaks found: 0` next to `cases checked: 0` was caught instead of reported.
 
+### Round 164: ANSWERED. The attributes do drive the match, and the lever is p.at (15 December 2026, night)
+
+CLAUDE.md has carried an open question since 15 December: setting 76 of the offensive line's attributes to 99 left the
+club's blocking shape identical, `.r` is no lever because `attrOf` derives the attributes FROM the rating, and the note
+says in terms that whether the line's men change a simmed game is UNMEASURED and that neither conclusion may be quoted.
+
+**The lever was never found, and it is `p.at`.** `93_attrs.js:99`: `attrOf` returns the STORED array `p.at` when
+`p.ar===p.r`, and only derives when that cache is stale. Every earlier experiment mutated the object `attrOf` returns,
+which is thrown away, or moved `.r`, which the shape is invariant to. Writing `p.at` and setting `p.ar=p.r` is read by
+the engine: a lineman's `pbk` went 60 to 99 and stayed.
+
+**The club's shape, with the four linemen's 19 attributes at 99:**
+
+    o.blk  0.019 -> 3.12      a factor of 164
+    o.str  0.009 -> 1.695
+    the other nine fields of the shape did not move at all
+
+Which is exactly right: an offensive line should touch blocking and strength and nothing else.
+
+**The season, same club, same seed, one run each way (30 advances):**
+
+    its own line    12-5, 458 for / 363 against, rushing 1629, sacks allowed 36
+    the line at 99  16-1, 642 for / 344 against, rushing 2599, sacks allowed 37
+
+So the line is worth about four wins, 184 points and 970 rushing yards. **The answer to the open question is yes: the
+men on the line change what a simmed season produces, and substantially.** CLAUDE.md's paragraph can now be replaced
+by this measurement instead of its two forbidden conclusions.
+
+**And a specific defect it exposes: pass blocking does not protect the quarterback.** Sacks allowed went 36 to 37 while
+rushing rose 60%. `pbk` (pass blocking), `anc` (anchor) and `hnt` are among the OL's 19 attributes, so a club whose
+line is perfect should be sacked far less and is not. Signing a great left tackle is, today, worth a great deal on the
+ground and nothing at all in protection. That is player-visible and worth building.
+
 ## Open, not chased
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header
