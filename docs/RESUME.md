@@ -97,7 +97,22 @@ drive the match? Measurement first; no engine change until a run says which posi
 2. Football's own remaining shape fields (only `blk` and `rsh` were measured).
 3. Then, and only then, give weight to whatever turns out to be decoration, gated on engine 58.
 
-**Fold-ins when the engine opens:** soccer's goals revealed in a list (Muse's report, breaks the suspense principle,
+**Soccer's revealed goals: DOES NOT REPRODUCE, on Muse's own build or this one.** `test/sc-reveal.js` (new, a
+browser test, Arsenal seeds 1 and 11) measures the two surfaces that could break the suspense rule: for every goal
+the match produces it records the tick the GOAL row first appears in the run of play and the tick a clip for that
+minute starts (hooking `hlStart`, as `test/highlights.js` does), and separately every change of the top scoreline
+(`.wscore .wn`) against the same clips. On this build: 8 goals judged, 0 rows beat their clip, 8 scoreline changes
+judged, 0 moved early. **Built e622a4ce, the page live when Muse reported on 14 December, and it passes identically.**
+
+So either Muse meant a different list (the results or fixtures list, a match summary, the half-time screen) or a
+surface this test does not read. Worth asking them which screen before any more hunting. The test is kept either
+way: it guards the rule on both surfaces now, and it would catch a regression.
+
+One fault of mine on the way: the first scoreline capture fell back to scraping the page text when its selector
+missed, matched a minute and a stat, and reported a "37-6362" scoreline with 4 false leaks. The real element is
+`.wscore .wn`, one number a side.
+
+**Other fold-ins when the engine opens:** soccer's goals revealed in a list (Muse's report, breaks the suspense principle,
 round 163's own unfinished goal); basketball naming the man who hit THAT three rather than one who hit a three in
 the period; college football's Heisman QB at 94% against a 60-70 target and 49.5 points a game against about 54.
 
