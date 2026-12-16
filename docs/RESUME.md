@@ -963,9 +963,21 @@ that my first reading could not see at all: hockey's defending takes 223 goals o
 touches what it scores, skating 138, checking 159; soccer's possession 53 and the goalkeeper's handling 43. Checking
 costs 116 goals at the other end while saving 159, which is what a checking side should look like.
 
-**Twelve of the thirteen are correctly signed on goal difference in both directions. Soccer's stamina is not:** it
-reads -25 up and -16 down, both ways hurting, which is the shape football's blocking had. Four seeds is too few to
-call it, and it is the one field here that has NOT been cleared.
+**Twelve of the thirteen are correctly signed on goal difference in both directions.** Soccer's stamina read -25 up
+and -16 down on four seeds, which is the shape football's blocking had, and that alarm is now REFUTED by more seeds.
+
+**Soccer's stamina, settled as far as this instrument can settle it.** Twelve paired seeds: raised, -0.3 goal
+difference a season against a standard error of 4.2; lowered, -3.6 against 4.2. Both inside the noise, and the
+per-season spread is 14.7, so the four-seed reading was noise and nothing more. Pushed harder (a dose of 36 rather
+than 12, eight seeds) it trends the right way: +12.4 a season raised, against a standard error of 6.8, which is under
+two and so still not a finding, and -3.0 lowered.
+
+**But the instrument cannot settle it, and here is why, which matters for any future sweep.** Only ONE attribute
+folds into stamina where three fold into finishing, so the same dose in rating points moves the field a third as far:
++12 moves `sta` by 0.39 where it moves `fin` by 1.14. Raising the dose to 36 does not fix that, because the attribute
+caps at 99 and saturates: the field still only reaches 0.478. So stamina was never given a push comparable to the
+others, and "no effect" here is a statement about the test, not about the game. It is neither shown to be decoration
+nor cleared.
 
 ### Round 164: the quarterback's negative rushing, found and fixed, and the pass rush checked (16 December 2026)
 

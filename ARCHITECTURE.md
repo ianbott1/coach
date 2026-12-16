@@ -8162,8 +8162,10 @@ only in `universe`, which is the pre-existing difference. Three re-records happe
 other sport's fields were moved ONE AT A TIME (each sport's own fold map), four paired seeds, with every other field
 held at 0.000. Basketball's eight all pay, and its two defensive fields take 1700 to 1900 points a season off what the
 club concedes. Hockey's five all pay on goal difference, defending alone taking 223 goals off. Soccer: seven of eight.
-**Soccer's stamina is the one field not cleared** (-25 goal difference raised, -16 lowered, which is football's shape)
-and baseball was not swept at all.
+Soccer's stamina looked like football's shape on four seeds (-25 raised, -16 lowered) and that alarm is refuted: over
+twelve seeds it is -0.3 and -3.6 a season against a standard error of 4.2. It is still not CLEARED, because only one
+attribute folds into stamina where three fold into finishing, so the same dose moves the field a third as far and
+raising the dose saturates at the attribute cap. Baseball was not swept at all.
 
 **Calibration** (200 seasons, both builds): identical, so points a game at 49.5 against a 54 target and 94%
 quarterback Heismans against 60-70 are PRE-EXISTING on the published build, not this round's. `test/calibrate.js`
