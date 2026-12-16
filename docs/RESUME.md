@@ -584,6 +584,38 @@ rushing rose 60%. `pbk` (pass blocking), `anc` (anchor) and `hnt` are among the 
 line is perfect should be sacked far less and is not. Signing a great left tackle is, today, worth a great deal on the
 ground and nothing at all in protection. That is player-visible and worth building.
 
+### Round 164: the dose-response. The offensive line is very nearly decoration (15 December 2026, night)
+
+The 99s earlier in the night were a dose no roster reaches. Measured across the 32 clubs of one league, `o.blk`
+runs from **-0.257 to 0.338**, a span of 0.595; the 99s produced **3.12**, nearly ten times the whole league's range.
+So that run showed the path is wired and nothing about what a signing is worth.
+
+**The honest experiment.** Give one club's line the attribute PROFILE of the league's best blocking club, and of its
+worst, as offsets from each man's own rating so nothing else moves, and play the same season. Eight paired seeds,
+one run each arm, 30 advances:
+
+    arm          record     points   sacks allowed   rushing
+    best line    73-62       2913         381         13264
+    worst line   74-62       3015         362         12340
+
+**The best line in the league is worth, against the worst: nothing in wins, nothing in points (slightly backwards),
+nothing in protection (backwards), and about 7.5% on the ground.** Per seed the sign flips freely: at seed 5 the best
+line went 7-10 while the club's own line went 12-5; at seed 123 the worst line went 12-5 against the best line's 6-11.
+
+So the answer to Ian's question, for this position group, is that **the line's men barely reach the result.** Eight
+seasons of noise is wider than the whole effect, which bounds it at well under half a win a season.
+
+**What is NOT true, and I published both before measuring properly.** Not that the attributes are unwired: `p.at`
+with `p.ar=p.r` is read, and a null write reproduces the baseline exactly (12-5, 458/363, cache still current at
+season's end). Not that they are starved either, which was the next guess: within one man his own attributes spread
+**10 to 16 points** between his best and his worst (median; up to 32 in hockey), and a sample lineman rated 59 runs
+from `vis` 53 to `fns` 62. Men genuinely are specialists. Only the MEAN tracks the rating, which is `attrGen`
+centring a man on it, and that is correct design.
+
+The gap is between the attributes and the result: the spread exists in the men, survives into the club's shape, and
+then buys almost nothing once `fbDriveMod` has it, because `O.blk` enters a single term, `gain`, yards on a stalled
+drive. **That is the build: the shape reaches the engine and the engine barely spends it.**
+
 ## Open, not chased
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header
