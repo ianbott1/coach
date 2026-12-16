@@ -70,6 +70,11 @@ function injuryCost(roster,idx,H){
 
 const FB_RB0=["car","ryd","rtd"], FB_RB44=["car","ryd","rtd","rec","cyd"];
 function fbMT51(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=51 }   /* round 151: missed tackles are an engine-51 stat */
+/* round 163: a sack is a stat a LINEBACKER and the secondary can hold, from engine 56. Appended, the way mt was at
+   51, so a log written before 56 reads at the same offsets. Measured before adding it: glStride is 14, set by the
+   quarterback's 8 keys, and LB goes 5 to 6 with CB and S 4 to 5, so the stride does NOT move and no saved log's
+   layout changes. Without it the position-weighted sacker draw loses every credit it gives a linebacker. */
+function fbSck56(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=56 }
 const STAT_KEYS={
   QB  :["cmp","att","pyd","ptd","int","car","ryd","rtd"],   // engine 26: and his runs (a season begun before keeps the passing five: blankStats)
   get RB(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=44?FB_RB44:FB_RB0 },   // round 136 (engine 44): and his catches (the plays throw to him: one ledger)
@@ -81,9 +86,9 @@ const STAT_KEYS={
      catches were in round 136, with a getter per position, so a season begun on 50 or below keeps its own layout. */
   get EDGE(){ return fbMT51()?["tkl","sck","tfl","mt"]:["tkl","sck","tfl"] },
   get DT  (){ return fbMT51()?["tkl","sck","tfl","mt"]:["tkl","sck","tfl"] },
-  get LB  (){ return fbMT51()?["tkl","tfl","pd","ints","mt"]:["tkl","tfl","pd","ints"] },
-  get CB  (){ return fbMT51()?["tkl","pd","ints","mt"]:["tkl","pd","ints"] },
-  get S   (){ return fbMT51()?["tkl","pd","ints","mt"]:["tkl","pd","ints"] }
+  get LB  (){ return fbSck56()?["tkl","tfl","pd","ints","mt","sck"]:fbMT51()?["tkl","tfl","pd","ints","mt"]:["tkl","tfl","pd","ints"] },
+  get CB  (){ return fbSck56()?["tkl","pd","ints","mt","sck"]:fbMT51()?["tkl","pd","ints","mt"]:["tkl","pd","ints"] },
+  get S   (){ return fbSck56()?["tkl","pd","ints","mt","sck"]:fbMT51()?["tkl","pd","ints","mt"]:["tkl","pd","ints"] }
 };
 
 /* engine 26 (stats): the keys a season begun before didn't keep (a quarterback's runs, a linebacker's picks), so its
@@ -439,7 +444,12 @@ function teamLines44(rng,c){
               BACKUP carrying sck 1 with tfl 0, which is the draw surviving after the zeroing had taken its tfl. */
            c.act.forEach(x=>zero(L[x.i])); X.forEach(e=>zero(e&&e.line));
            const realS={};
-           seenS.forEach(d=>d.pn.forEach(q=>{ const ri=q[5]; if(ri!=null&&ri>=0)realS[ri]=(realS[ri]||0)+1 }));
+           /* ONLY a sack. Slot 5 does not mean one thing: on a sack (kind 3) it is the man who made it, but on a
+              PICK (kind 7) it is the interceptor, and 29 plays in a measured season carry one. Reading it on every
+              play credited interceptions as sacks. It stayed hidden because a pick is caught by a corner and the
+              box gives CB no "sck" key to land in, so the bad credits were silently dropped; the moment that key
+              was added they appeared as phantom cornerback sacks, box 59 against a ledger of 47. */
+           seenS.forEach(d=>d.pn.forEach(q=>{ if(q[0]!==3)return; const ri=q[5]; if(ri!=null&&ri>=0)realS[ri]=(realS[ri]||0)+1 }));
            Object.keys(realS).forEach(k=>{ const i=+k, pl=c.R[i]||c.R[i%POS.length]||null, o=pl&&ln(pl);
              if(o){ o.sck=(o.sck||0)+realS[k]; o.tfl=(o.tfl||0)+realS[k]; if(!(o.tkl>0))o.tkl=1 } });
          }

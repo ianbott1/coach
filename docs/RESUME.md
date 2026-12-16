@@ -304,9 +304,54 @@ is not the backup draw: `give` is called for positions 5, 6 and 7 only, never 8 
 **Reverted** to the committed state, which measures 16 of 17 games agreeing, ledger 43 against box 42, 2.47 sacks a
 game. The branch is unchanged from `6db02040` apart from this note.
 
-**Next session: find who writes offset 10 for a corner BEFORE adding the key again.** Dump the line object that
+**ANSWERED, see the entry above: it was picks credited as sacks, not the key.** Original note kept: Dump the line object that
 `teamLines44` returns for a CB in a game with no recorded sack, and compare it with what lands in the log. The
 stride work is done and sound; only the phantom writer is in the way.
+
+### Round 163: the sacks are RIGHT, and the cause was two faults tangled together (15 December 2026, late)
+
+The previous entry said the LB/CB/S stat key had been attempted and reverted with the phantom writer unidentified.
+It is identified, and it was not the key at all.
+
+**Slot 5 of a play record does not mean one thing.** On a sack (kind 3) it is the man who made it. On a PICK (kind 7)
+it is the interceptor, and a measured season carries 29 of them. My credit loop read slot 5 on EVERY play, so it was
+crediting interceptions as sacks.
+
+**That is why it hid for so long.** A pick is caught by a corner, and the box gave CB no `sck` key for the bad credit
+to land in, so it was silently dropped. The moment the key was added the dropped credits appeared, as phantom
+cornerback sacks: box 59 against a ledger of 47. I read that as the key being wrong and reverted the key, which was
+the one part that was right.
+
+**Two faults, pulling opposite ways, which is why no single change ever closed the gap:**
+
+    picks credited as sacks        pushed the box UP    (hidden while CB had no key)
+    sacks credited to a linebacker pushed the box DOWN  (dropped: LB, CB and S had no key)
+
+Fixing one alone looked like a partial fix and was really two errors netting out. Both fixed:
+
+    seed 5    17 of 17 games agree   47 = 47
+    seed 11   17 of 17 games agree   38 = 38
+    seed 23   17 of 17 games agree   ledger = box
+    college   12 of 12 games agree   40 = 40
+
+**And the distribution is now real**, which it could not be while three of the five defensive positions could not hold
+the stat:
+
+    engine 55            leader 17, 0 men over 20, 1.14 a team-game
+    56 as first folded   leader 53, 35 men over 25, 3.20
+    56 now               leader 17, 1 man over 20, 2.81
+    real NFL             leader 15-22 (record 22.5), about 2.4
+
+The league rate only became visible once the dropped credits landed: it read 2.15 while 572 sacks a season were going
+on the floor. The `fitPlay` share was then scaled to about three quarters (pro 0.25/0.075, college 0.135/0.037).
+
+**Bands and gates, all passing:** `boxscores` MATCH for pro and college, `statsum` MATCH for both. Engine 55's score
+fingerprint `2e3476e17bd2eab8`, the generator's record on 340 fixed drives `cbc60a93f94bbe3f`, and the stat keys at 55
+still LB 5, CB 4, S 4 with `glStride` 14. Nothing in an old career moves.
+
+**Still open, named not hidden:** the pitch still drives slot 0 or 3 at the quarterback (`72_highlights.js:458`), so on
+a WATCHED game the man the animation drives and the man the box credits need not be the same. The box is what players
+read as a record, so it was made right first.
 
 ## Open, not chased
 

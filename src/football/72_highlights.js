@@ -417,7 +417,7 @@ const HL_SPORT=(function(){
      because a pass that cannot fit short of the marker then stays a completion. */
   const fbLedgerV=()=>typeof ENGINE_V!=="undefined"&&ENGINE_V>=56;
   const fbCfbNow=()=>typeof LEAGUE!=="undefined"&&LEAGUE&&LEAGUE.id==="cfb";
-  function fitPlay(r,down,dist,g){ if(g===0)return {t:r()<0.75?"inc":"run",g}; if(g<0)return {t:(fbLedgerV()?(r()<(fbCfbNow()?(g<-4?0.18:0.05):(g<-4?0.33:0.10))):(g<-4||r()<0.4))?"sack":"run",g};
+  function fitPlay(r,down,dist,g){ if(g===0)return {t:r()<0.75?"inc":"run",g}; if(g<0)return {t:(fbLedgerV()?(r()<(fbCfbNow()?(g<-4?0.135:0.037):(g<-4?0.25:0.075))):(g<-4||r()<0.4))?"sack":"run",g};
     return r()<(g>=18?(FBT?FBT.f18:0.72):FBT&&g>=10?Math.max(FBT.f10,PASS_P(down,dist)):PASS_P(down,dist))?{t:r()<0.06?"scr":"pass",g}:{t:"run",g} }
   // n downs from a first down at spot (tg to go) coming to exactly T yards; conv: the last one moves the chains
   function series(r,spot,tg,n,T,conv){ let P=[];
@@ -503,7 +503,7 @@ const HL_SPORT=(function(){
                    every lost credit at an LB index. The published build's own draw has the same two positions, so
                    this keeps behaviour and does not narrow it. Real shares are about EDGE 50%, DT 22% and the rest
                    to linebackers and the secondary; with those two carrying all of it they renormalise to 70/30. */
-                const W={EDGE:0.70,DT:0.30}, cand=[];
+                const W={EDGE:0.50,DT:0.22,LB:0.15,S:0.07,CB:0.06}, cand=[];
                 let tw=0;
                 for(let k=0;k<B.dri.length;k++){ const q=B.dri[k]; if(q==null)continue;
                   const pos=POS[q%POS.length]&&POS[q%POS.length].p, w=W[pos]!=null?W[pos]:0.02;
