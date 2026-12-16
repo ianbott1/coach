@@ -215,7 +215,7 @@ The two that were not:
 did NOT: `games`, `post`, `champion`, `rec`, `poll`. The full goldens are deliberately left for the batch, per
 CLAUDE.md's "fast goldens per piece, the seven full ones once per batch".
 
-**The scope of the ledger, measured, and it is narrower than the round's own notes implied.** Only the player's own
+**WITHDRAWN, see the corrections below: this paragraph is wrong.** It measured stored drives, not credited ones. Only the player's own
 games store their drives: 272 games in a season, 17 carrying drives, 17 carrying a record, and **0 of the other 255**.
 So the other clubs' box scores still come from allocation and still invent their sacks. The player sees the record on
 the games his club plays, which are the ones whose ticker and box he actually watches.
@@ -227,6 +227,48 @@ IDENTICAL between 55 and 56; on seed 5 some tip.
 
 **Open, and Ian's call:** extending the record to all 272 games would make every club's box honest, and would cost
 roughly 2MB a save (drives measured at 125KB for 17 games, against a 3.8MB save). Not started.
+
+### Round 163: TWO CORRECTIONS and an open defect (15 December 2026, late evening)
+
+**Correction 1: the fold is league-wide, not the player's club alone.** This file said "272 games, 17 carrying a
+record, 0 of the other 255, so other clubs' boxes still allocate". That measured what is STORED, not what is
+CREDITED. `_creditV4` receives the drives at `80_season.js:226` and `:308` for every game, `_ledgerOn` attaches the
+record there, `teamLines44` folds it, and only then are the drives discarded for games that are not the player's.
+Measured on Kansas City seed 1, the other 255 games' box sacks: **574 at engine 55, 1634 at engine 56.** Every club's
+box folds. The golden note, `c79a90ee` and the ARCHITECTURE entry all carry the wrong version and are corrected here.
+The seed-5 score change therefore has NO measured cause, and the claim that it was my club's form feeding back is
+withdrawn.
+
+**Correction 2: "every band passes in both footballs" counted pro twice.** `test/boxscores.js football-coach` prints
+13 checks that include "NFL 65.3 in 2024" and the same AP MVP figures as pro, so college's own checks are a subset
+and the two runs are not independent evidence.
+
+**The open defect: the sack DISTRIBUTION, which no band covers.** `boxscores` has bands for the passing, rushing,
+receiving, tackles and interception leaders and NONE for sacks, and `statsum` only checks that lines add up, so
+every run said MATCH while this was true:
+
+    engine 55            leader 17 sacks, 0 men over 20, 1.14 a team-game
+    engine 56, as first   leader 53 sacks, 35 men over 25, 3.20 a team-game
+      folded
+    real NFL             leader 15-22 (record 22.5), about 2.4 a team-game
+
+The cause is `72_highlights.js:458`: `if(pl.t==="sack")pl.by=r()<0.6?0:3`, two pitch slots and nothing else, so 60%
+of a club's sacks went to one man and 40% to another. Invisible while only watched games used the record.
+
+Drawing the sacker from the defenders on the field, weighted by position, brings the leader to 23 with 6 men over 20
+and 2.15 a team-game, which is right. But it then LOST sacks: box 30 against a ledger of 47, every lost credit at a
+linebacker index, because `STAT_KEYS` gives EDGE and DT `["tkl","sck","tfl","mt"]` and gives **LB, CB and S no "sck"
+at all**. Narrowing the draw to EDGE and DT (70/30) gets agreement back to 16 of 17 and 14 of 17 games, with the
+leader at 26 and 10 men over 25.
+
+**So the trade-off is structural, not a constant to tune: a realistic spread needs positions that cannot hold the
+stat.** The fix is to append `sck` to LB, CB and S at engine 56, exactly as round 151 appended `mt`, with a getter
+per position so an older season keeps its layout. Then the draw can use the real shares (EDGE 50, DT 22, the rest to
+the linebackers and the secondary) AND agree exactly. **Not started. This is the next step and it is the last thing
+between round 163 and a release.**
+
+Current tree: the weighted draw is IN, because a 26-sack leader is a far smaller fault than a 53-sack one, and the
+remaining disagreement is named above rather than hidden. Nothing here is merged, pushed to main or released.
 
 ## Open, not chased
 

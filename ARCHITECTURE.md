@@ -6441,6 +6441,15 @@ MVP-to-a-quarterback went 81 (published) to 97 (FAIL, band 60-96) when the ledge
 the freak WR seasons that had been winning it, and back to 94 (ok) when the sacker was credited and a pass rusher had
 a case again. It was not tuned.
 
+**Corrected after this entry was first written (measured, see docs/RESUME.md).** The fold is LEAGUE-WIDE, not the
+player's club alone: `_creditV4` receives the drives for every game and the record is attached there, then discarded
+for games that are not his, so measuring stored drives understated it. Other clubs' 255 games carry 574 box sacks at
+engine 55 and 1634 at 56. **And the sack DISTRIBUTION is an open defect**: no calibration band covers the sack leader,
+so every run said MATCH while the league leader had 53 in a season against a real record of 22.5. The cause is
+`72_highlights.js:458` giving a sack one of two pitch slots. A position-weighted draw fixes the spread but loses
+credits, because `STAT_KEYS` gives LB, CB and S no `sck` key at all. The real fix, not started, is to append `sck`
+to those three at engine 56 the way round 151 appended `mt`.
+
 **Old careers, two gates.** Engine 55's whole-season score fingerprint is `2e3476e17bd2eab8` on the published build
 and on this one. The season fingerprint does NOT cover the generator, because `doAdvance` at engine 55 never calls
 `recAll`, so the record was also generated directly on 340 fixed drives at `ENGINE_NOW=55`: hash `cbc60a93f94bbe3f`
