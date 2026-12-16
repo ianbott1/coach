@@ -817,7 +817,36 @@ where it was put, the rows never fall as the index rises, and the end shows more
 show only the pre-existing `universe`, because the golden walk never enters a rewatch, so the new markup is invisible
 to `screens`.
 
+### Round 164: what protection did and did not cause, and an open defect it uncovered (16 December 2026)
+
+Chasing the advisor's worry that a denied sack would look absurd, I found 12% of quarterback game lines carrying
+NEGATIVE rushing yards, worst 3 carries for -32, against 0% on the published build, and nearly blamed my own change.
+
+**It is not the protection change.** With `FB_PROT_K` set to 0, which leaves protection inert and every other part of
+engine 57 in place, the figures are unchanged: 11% negative, worst still -32. The published build shows 0% because it
+has no football ledger at all, so it DRAWS a quarterback's line (`10_players.js:148`, floored at -5) rather than
+playing it. The record-based box arrived with engine 56, earlier the same night.
+
+**So an open defect, from engine 56 and not yet chased:** once a game's plays are real records, about one quarterback
+line in eight shows negative rushing, with a tail at -32 and -26. Whatever the cause, no real box score looks like
+that, and a tester will see it. `10_players.js:331-335` counts kinds 0, 6 and 4 as carries and NOTHING for a sack, so
+the sack is not being counted as a carry directly; my attempt to trace it through `d.pn` attributed 9 carries for -7
+where the box said 3 for -32, which means the index I read is not the index the box tallies (`R0[q[1]]`), so that
+trace proved nothing and the cause is still unknown.
+
+**What protection DID move, the tail:** men past 20 sacks in a season went from 1 with the factor inert to 3 with it
+live, and the season sack leader stayed at 21. The real league's leader is about 20 to 22, so that tail is right.
+
+**And a change that did nothing, kept anyway:** only a SHALLOW loss (down to four yards) now becomes a scramble. It
+was meant to stop the -32 lines and did not move them at all, because the cause is elsewhere. It stays because a
+quarterback wriggling out for a yard is football and one losing nine on a scramble is not, but it is not a fix.
+
 ## Open, not chased
+
+- **A quarterback line in eight shows negative rushing yards** once the football ledger is on (engine 56), with a
+  tail at -32 and -26. Measured not to be engine 57 protection (inert factor gives the same figures). Cause unknown:
+  the tally at `10_players.js:331-335` credits a sack with nothing, and a trace through `d.pn` disagreed with the box,
+  so the index read there is not the one the box uses.
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header
   `BOS 1  NR 0`, every row `0-1`, third period just started so no goal sits between them. Same family as round 159.

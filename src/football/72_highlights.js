@@ -436,7 +436,10 @@ const HL_SPORT=(function(){
   function fitPlay(r,down,dist,g){ if(g===0)return {t:r()<0.75?"inc":"run",g}; if(g<0){ if(!fbLedgerV())return {t:(g<-4||r()<0.4)?"sack":"run",g};
       const base=fbCfbNow()?(g<-4?0.135:0.037):(g<-4?0.25:0.075), u=r();
       if(u<base*(fbV57()?fbProtNow:1))return {t:"sack",g};
-      return {t:(fbV57()&&u<base)?"scr":"run",g} }
+      /* only a SHALLOW loss becomes a scramble. Routing every denied sack there gave 12% of quarterback game lines
+         negative rushing, worst 3 carries for -32, against 0% on the published build: a quarterback wriggling out for
+         a yard or two is football, one losing nine on a scramble is a broken box. Deeper denied losses stay runs. */
+      return {t:(fbV57()&&u<base&&g>=-4)?"scr":"run",g} }
     return r()<(g>=18?(FBT?FBT.f18:0.72):FBT&&g>=10?Math.max(FBT.f10,PASS_P(down,dist)):PASS_P(down,dist))?{t:r()<0.06?"scr":"pass",g}:{t:"run",g} }
   // n downs from a first down at spot (tg to go) coming to exactly T yards; conv: the last one moves the chains
   function series(r,spot,tg,n,T,conv){ let P=[];
