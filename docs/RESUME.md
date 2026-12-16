@@ -42,7 +42,17 @@ published build. What is left needs Ian.
    26 of 26.
 3. **Part done:** the other sports. Hockey's power-play goal timestamped before its penalty is FIXED and measured
    (6 of 38 and 7 of 47 above their own penalty before, 0 and 0 after, the published build still failing at 6).
-   Basketball's threes credited to men who did not score, and soccer's goals revealed in a list, are NOT started.
+   Soccer's goals revealed in a list is NOT started.
+
+   **Basketball's threes: STARTED, and the first probe is not to be believed.** `tools/measure/bb-three-credit.js`
+   checks every made-three clip against the engine's own record for that possession (`d.nm[i]`, tokens
+   `<side h/a><kind><roster index>`, kind 3 a made three, a an assist). It reports one case where the clip says
+   Etheridge and the record's three is Thompson (`h37 ha4 hx7 hr0`). **Do not quote that as a fault.** It checked
+   only 2 clips of 46 and SKIPPED 44 for want of a `3` token at the possession it looked at, which is the signature
+   of a wrong index, not of a wrong game: if the mapping were right nearly every made-three clip would find one. The
+   probe uses the clip's `e.u` as the index into `d.nm`, and `72_highlights.js:451` maps a possession by its PLAN
+   index (`tok(d.nm[pi])`). Fix the mapping first, confirm the skip count falls to near zero, and only then read the
+   mismatches. The tester's report may well be right; this run is no evidence either way.
 4. **DONE:** the goldens are re-recorded and the full records checked. Both footballs MATCH; the other five differ
    only in `universe`, the long-standing difference.
 5. **Open, small, and not this round's:** `fb-full` fails one case of four (Clemson) on this build and on the
