@@ -123,6 +123,47 @@ actually PLAYED with before 14 December, but changes engine-57 behaviour against
 `test/bs-tactics.js` asserts "engine 57 gives no edge, as it was played", and that assertion is wrong for any season
 played before 14 December.
 
+## What the engine 58 build actually achieved, and what it cost
+
+Restored here after an earlier slice edit of mine silently deleted this whole section along with the ruling below it
+(commit b26bc3ec; I did not check the line count, which is the rule I keep for every other kind of edit).
+
+  - **The tactical shape isolates exactly.** Dosing one attribute by 12 across the nine who bat moves its own field
+    by precisely 1.200 and every other field by **0.0000**, on all four keys tried. That is basketball's own
+    standard and the thing baseball's mean-centred average could never give.
+  - **Engine 57 is untouched in all seven games**, proven field by field with `tools/fp-dump.sh` and
+    `tools/fp-compare.py` against the published root: seven IDENTICAL.
+  - **Scoring stays in band:** 8.75 and 8.85 runs a game at 58 against 8.74 and 8.91 at 57, target 8.82.
+  - **The gate is clean.** Baseball's own set: 6 of 8 node tests MATCH, all 6 browser tests MATCH, `bs-motion` run
+    alone MATCHes with 0 of 233098 man-frames past the cap. Shared set: `real`, `storage`, `attrs` (287882 checks),
+    `statsum`, `live-stats`, `highlights`, `rewatch` all MATCH. Three failures, each confirmed pre-existing by the
+    identical verdict on the published root: `bs-manager`, `bs-players`, `boxscores`.
+  - **The seven fast goldens are recorded on 58** and all seven verify MATCH. The FULL goldens are deliberately not
+    recorded while the 58 list is open.
+
+## RULING, re-measured with controls: one season is far too noisy to sweep baseball's attributes
+
+The conclusion stands; the mechanism I first gave was wrong, and this is now eleven runs and two controls instead of
+three runs. Boston seed 5, 162 games a column, the club's own runs, baseline **667**:
+
+      pow  +1  667   (a byte-identical season: the same 5727 ab, 845 bb, 667 runs, with one more homer)
+      pow +12  559      pow -12  613
+      con  +1  646      con  +3  656      con  -3  624
+      eye  +1  618      eye  +3  576      eye  -3  682
+      ld  +12  567
+
+  - **`eye` -3 scores MORE than baseline (682) while `eye` +3 scores less (576)**, so this is not "more attributes
+    make a club worse". It is noise with no monotone relation to the dose in either direction, spanning 559 to 682.
+  - **Nothing re-rolls the dice**, which my first note claimed: `pow` +1 gave a byte-identical season. The
+    divergence is one changed at-bat outcome cascading through the sequence after it.
+  - **Two controls, both clean.** Writing `p.at` back UNCHANGED reproduces the season exactly, so the act of writing
+    is innocent and only the values matter; and the `attrOf` contract held in all eleven runs, with
+    attributes-sum-to-rating holding before and after a +12 dose (mean 55.75 -> 56.35 against a rating of 56).
+
+**Do not sweep baseball by dosing attributes and comparing ONE season.** The noise is about +-60 runs a season. Many
+seasons averaged per column would work; one will not. My earlier "by any key or any rate" was too strong, and is
+withdrawn.
+
 ## Baseball's at-bat IS attribute-driven. My note said otherwise and it was wrong.
 
 Measured in the source, with the keys themselves rather than one spelling of them. `lean44p` and `lean44x`
