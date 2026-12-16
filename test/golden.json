@@ -1,5 +1,5 @@
 {
- "fp": "6caa7507c64defc4",
+ "fp": "0a4d5ace4cf2d3bf",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -974,6 +974,11 @@
    "fp": "6caa7507c64defc4",
    "from": "622ca9d3517d8a40",
    "note": "Engine 57 (round 164) as it finally stands: the offensive line keeps drives alive (sus pays blocking at c.blkS, 0.178 pro and 0.1258 college, matching the c.str that term already pays), and pass protection exists (fitPlay's sack share leans on blocking against the opposing pass rush, centred so the league's rate holds, with a denied SHALLOW loss becoming a scramble). Designed worth, no dice in it: 9.5% on both touchdowns and field goals between the league's best and worst blocking club, since sus multiplies each. Measured over twelve paired seeds: 4701 points against 4304, and sacks allowed 535 against 695. The league's levels hold, 48.65 points a game against 48.78 published and about 2.82 sacks a team-game."
+  },
+  {
+   "fp": "0a4d5ace4cf2d3bf",
+   "from": "6caa7507c64defc4",
+   "note": "Engine 57 (round 164), final: the offensive line keeps drives alive (sus pays blocking at c.blkS, 0.178 pro and 0.1258 college, both measured against the league's own best and worst blocking clubs); pass protection exists (fitPlay's sack share leans on blocking against the opposing pass rush, centred so the league's rate holds at about 2.82 a team-game, with a denied shallow loss becoming a scramble); and no quarterback is credited a carry that lost more than four yards, which took negative quarterback lines from 11-12 per cent to 2-3 and the worst line from 3 carries for -32 to 4 for -3. Designed worth of the line, no dice in it: 9.5 per cent on both touchdowns and field goals between the best and worst blocking club. Measured over twelve paired seeds: 4701 points against 4304, sacks allowed 535 against 695. Engines 55 and 56 are byte-identical to the published build and to this session's own recordings."
   }
  ],
  "result": {
@@ -985,46 +990,46 @@
     "champion": "Oregon",
     "rec": "6309a91e4e5b66b1",
     "poll": "de4f987bad9fc034",
-    "heis": "f594146e7cd4622d",
-    "history": "169564c4db58ea34",
-    "universe": "3e3ba73790760c88",
-    "screens": "9b00cedf5f331043"
+    "heis": "a883f2374ad47857",
+    "history": "cf4714fbbb8f2b8e",
+    "universe": "001424a1c5da3025",
+    "screens": "df0e18d6c7bbf139"
    },
    {
     "year": 2027,
-    "games": "e43637d2810ba23a",
+    "games": "918c9b8738a0f929",
     "post": "3431f5091c91b9f0",
     "champion": "Ohio State",
     "rec": "81074296a96715e7",
     "poll": "d3677b3fff28bba5",
-    "heis": "f4183dec25a2d7b5",
-    "history": "0a6f0406fd21b59a",
-    "universe": "cbeec88a745115af",
-    "screens": "1a536004cb2cf421"
+    "heis": "3347f4485d62e712",
+    "history": "143519d969d6a9ee",
+    "universe": "5f12b390a718209b",
+    "screens": "a16f9d2e8dfef24c"
    },
    {
     "year": 2028,
-    "games": "d60a04012bb29070",
-    "post": "ecf7d3e1bf19cb4e",
-    "champion": "Indiana",
-    "rec": "3f5d4d2f2eb95385",
-    "poll": "7e96581786a80e05",
-    "heis": "3566d305b7e2e8f2",
-    "history": "4f64cbf113214451",
-    "universe": "81a4f6716e1f8504",
-    "screens": "eae67becf0e2ae97"
+    "games": "173b03a9b1febb9a",
+    "post": "e58da86ae2f1d57a",
+    "champion": "Notre Dame",
+    "rec": "ae682f0a390053f6",
+    "poll": "cf78d4c6430c1236",
+    "heis": "6bf72d828b7ce4fd",
+    "history": "3589ddf80f3c7ecb",
+    "universe": "6cb6316f2a6f296e",
+    "screens": "64d1cd48fdee03d4"
    },
    {
     "year": 2029,
-    "games": "6d588004007c8093",
-    "post": "1134da548b060ff7",
-    "champion": "Indiana",
-    "rec": "4705ea3a3aeec525",
-    "poll": "4c6f4f06104c7ba6",
-    "heis": "13244c7386b65c34",
-    "history": "9b1c65eb845652de",
-    "universe": "ec30a02e6d5d1835",
-    "screens": "7621fc7c5044caa2"
+    "games": "20cfe4dc2bce596c",
+    "post": "e61bdc57a6b04fc7",
+    "champion": "Penn State",
+    "rec": "c21e556dfab6ddc5",
+    "poll": "3d673c58da75004a",
+    "heis": "a613fc85d92cb933",
+    "history": "e21ba5661180d4f3",
+    "universe": "cb4f8d30b06f9555",
+    "screens": "1cff88e5e729247b"
    }
   ],
   "Rice#2024": [
@@ -1035,10 +1040,10 @@
     "champion": "Clemson",
     "rec": "2d662b0fc5085321",
     "poll": "44a51588f497d84f",
-    "heis": "352e587ea1e9fb80",
-    "history": "33f8b37a95d2037c",
-    "universe": "53f29ba799b5827d",
-    "screens": "198dc8e5a5c35bc6"
+    "heis": "9d1531fa34a81efb",
+    "history": "e3ab907f7e0a27d1",
+    "universe": "18767440e012c0b4",
+    "screens": "f7fe229433342624"
    },
    {
     "year": 2027,
@@ -1047,10 +1052,10 @@
     "champion": "Georgia",
     "rec": "07f8592e7bf0291d",
     "poll": "e3a8501a3aec24c2",
-    "heis": "91b7a75111804774",
-    "history": "60393a5397baa5e5",
-    "universe": "77d529506413bd6d",
-    "screens": "e5ab5f38cdc5286d"
+    "heis": "fd38bc1f5b35aead",
+    "history": "42b187770109e0ca",
+    "universe": "f9ff550fcc25e8f9",
+    "screens": "8c31cd0ec5c050ec"
    },
    {
     "year": 2028,
@@ -1059,10 +1064,10 @@
     "champion": "Georgia",
     "rec": "d3bcedcfaaeecaba",
     "poll": "c77b675ac94c9079",
-    "heis": "fc34c331a9aba0d5",
-    "history": "a364369be6412746",
-    "universe": "927284a4e1ea30e7",
-    "screens": "7d818bbec3623675"
+    "heis": "edf2e0c530e19920",
+    "history": "accb856573ad0583",
+    "universe": "13771564b324287d",
+    "screens": "b17c00ff43767b46"
    },
    {
     "year": 2029,
@@ -1071,10 +1076,10 @@
     "champion": "Indiana",
     "rec": "39c236d83ccbe06d",
     "poll": "4d3fe5422a784a4e",
-    "heis": "55a44e7b6a646160",
-    "history": "b47627ab416750a1",
-    "universe": "4742204490525531",
-    "screens": "3d6f07bfe469561d"
+    "heis": "67eaa1f753867239",
+    "history": "a623b1c0b3bfd24e",
+    "universe": "2490a39276858a6f",
+    "screens": "6611d42de55f5b5b"
    }
   ],
   "Oregon#777": [
@@ -1086,9 +1091,9 @@
     "rec": "3483b8568ced70aa",
     "poll": "0af794b0582a5260",
     "heis": "87b7d736a9010e05",
-    "history": "7ab8549fa37ae2b8",
-    "universe": "38f1dc2b3b875b2d",
-    "screens": "3fc074819648f3df"
+    "history": "ebc01f3f708c124d",
+    "universe": "46322b68ad51af3b",
+    "screens": "35f208ff75743f1f"
    },
    {
     "year": 2027,
@@ -1097,10 +1102,10 @@
     "champion": "Georgia",
     "rec": "128e39e4ffb44f45",
     "poll": "e92fad5f6ed5fc5b",
-    "heis": "325d867c0642bd19",
-    "history": "15aaca76586631e1",
-    "universe": "1debc42877be6c13",
-    "screens": "b77c1bb3c2e21f95"
+    "heis": "d68dbabd38f77951",
+    "history": "d759d2c744bfc25a",
+    "universe": "2f4f3a60e8c5c5e8",
+    "screens": "bdbb468ff971d486"
    },
    {
     "year": 2028,
@@ -1110,47 +1115,47 @@
     "rec": "e918af8a2e689132",
     "poll": "2281424e5d0843e5",
     "heis": "be28781cf7fb4f0d",
-    "history": "5fef70ae83d7695d",
-    "universe": "8b0235ae22bf598a",
-    "screens": "182bc458dc6e1a51"
+    "history": "df6bbe82d254bc7e",
+    "universe": "5f684cc5510a1d56",
+    "screens": "9e27127e890ac69c"
    }
   ],
   "Kent State#31337": [
    {
     "year": 2026,
-    "games": "1b6c7b3aa2c362be",
+    "games": "7eadbfa1e820d0d6",
     "post": "2f3784e9f2afe947",
     "champion": "Miami",
     "rec": "a03f9085cc99d5e9",
-    "poll": "d2a94456a686c736",
-    "heis": "52d5f0507fa63c68",
-    "history": "9bd62eb8841429ba",
-    "universe": "d071a0975af96bb9",
-    "screens": "bbd8d7bf57051672"
+    "poll": "170b0ee20f0c727b",
+    "heis": "cf322caa1fbd51b3",
+    "history": "29c3f57e6d8f9c6f",
+    "universe": "1da05cc3c5f83a97",
+    "screens": "f19da1a744c06992"
    },
    {
     "year": 2027,
-    "games": "a65c09163bed3835",
-    "post": "779a6bdfaaf00f1d",
-    "champion": "Ohio State",
-    "rec": "145f37f822ef0aed",
-    "poll": "84f7aa952e7be64f",
-    "heis": "212a71a8ffc2f044",
-    "history": "91083fe3e57a4988",
-    "universe": "c8d753b1cde9037b",
-    "screens": "85fb3788a9e7bb70"
+    "games": "0d1236680f115433",
+    "post": "5e5dbf6a76021c47",
+    "champion": "Indiana",
+    "rec": "566699c961bc04e6",
+    "poll": "9478d361e16279cd",
+    "heis": "5a5f409b7a60d8f3",
+    "history": "5711c15fefa299ee",
+    "universe": "0b5e1442c47c7c24",
+    "screens": "2f908566ed43a7ec"
    },
    {
     "year": 2028,
-    "games": "3ba2211cbb599827",
-    "post": "0994f67b99fc96c3",
-    "champion": "Ole Miss",
-    "rec": "1283d21c68f2f3ff",
-    "poll": "e1703dc84dc39c9b",
-    "heis": "a02cf59d79a20089",
-    "history": "be3eb956dd465779",
-    "universe": "1d13b793830362f5",
-    "screens": "5596824b10f969db"
+    "games": "546946f35dfb2c9d",
+    "post": "acf7090f8351c800",
+    "champion": "Notre Dame",
+    "rec": "f40b2cfd64d1ea85",
+    "poll": "479aec9b0b521be7",
+    "heis": "1f6537ffa7675d1f",
+    "history": "6621a53df4f5b463",
+    "universe": "3028709868f58d43",
+    "screens": "44144e894e769a3d"
    }
   ],
   "schedules#60": [
