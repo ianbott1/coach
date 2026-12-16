@@ -12,7 +12,10 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-Nothing.
+The 23 targeted football tests for round 163, at four workers (`xargs -P 4`), started 19:0x.
+Log per test: `/private/tmp/claude-501/s/085514742691/scratchpad/t-<name>.log`; exit codes accumulate in
+`t-exit.log` (one line per test, 23 when complete). `test/fb-motion.js` is deliberately NOT in the batch: it counts
+drawn men per animation frame and CLAUDE.md requires it alone. Do not start a second copy; read the logs.
 
 ## Next action
 
