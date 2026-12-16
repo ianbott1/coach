@@ -476,7 +476,8 @@ const HL_SPORT=(function(){
     if(fail)plays.push(...series(r,fd,c.tg,3,c.F,false));
     else { const m=c.F===0?(r()<0.4?0:r()<0.6?1:2):(r()<0.55?1:2); if(m)plays.push(...series(r,fd,c.tg,m,c.F,false)) }
     return {plays,left:fail?c.left:null,forced} }
-  function sideOf(r,pl,B){ if(pl.t==="pen")return pl; if(pl.t==="run"){ pl.rc=r()<(B.cfb?0.17:0.1)?0:1; if(pl.rc===1&&B.rb2&&r()<(B.cfb?0.33:0.25))pl.alt=1 } else if(pl.t==="sack"||pl.t==="scr")pl.rc=0; else pl.rc=RC[wpick(r,B.tw||RCW)];
+  function sideOf(r,pl,B){ if(pl.t==="pen")return pl; /* engine 57 (round 164): a DEEP loss is never the quarterback's carry. The keeper draw below puts him on one run in ten (one in six in college), and on a play that lost eight or twelve yards that is what made a box read "3 carries for -32", measured in 11% of quarterback game lines once the ledger is on. A back losing twelve is an ordinary tackle for loss; a quarterback doing it three times is not a box score. The draw is still taken either way, so engines 55 and 56 keep their stream exactly. */
+    if(pl.t==="run"){ const u=r(); pl.rc=(fbV57()&&pl.g<-4)?1:(u<(B.cfb?0.17:0.1)?0:1); if(pl.rc===1&&B.rb2&&r()<(B.cfb?0.33:0.25))pl.alt=1 } else if(pl.t==="sack"||pl.t==="scr")pl.rc=0; else pl.rc=RC[wpick(r,B.tw||RCW)];
     /* round 163 (engine 56): ONE draw, here, for both surfaces. pl.by is the pitch slot driven at the quarterback
        AND the slot record() reads to name the sacker, so picking it once is what makes the animation and the box
        name the same man. The old rule gave a sack slot 0 or slot 3 and nothing else: 60% of a club's sacks to one

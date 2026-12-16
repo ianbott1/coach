@@ -967,15 +967,47 @@ costs 116 goals at the other end while saving 159, which is what a checking side
 reads -25 up and -16 down, both ways hurting, which is the shape football's blocking had. Four seeds is too few to
 call it, and it is the one field here that has NOT been cleared.
 
+### Round 164: the quarterback's negative rushing, found and fixed, and the pass rush checked (16 December 2026)
+
+**The defect, and it was this branch's, not a past release's.** Engine 56 never shipped (published is 55), so the
+football ledger reaches testers for the first time with this work, and with it one quarterback game line in eight
+showing NEGATIVE rushing yards, worst 3 carries for -32. I had filed it as pre-existing from engine 56, which is true
+of the engine and false of what a tester would see.
+
+**The trace that worked.** My first one tallied records from both clubs' drives, and a slot index is per roster, so it
+credited the other side's men to him: 9 carries for -7 where the box said 3 for -32. Restricted to the drives his own
+side had the ball on, it AGREES with the box, and the cause is plain: three kind-0 `run` records for -8, -12 and -12.
+
+**Why.** `sideOf` (`72_highlights.js:479`) makes the quarterback the carrier on one run in ten, one in six in college:
+the keeper. On a play that lost eight or twelve yards that keeper draw produces a box no real game has. Engine 57 now
+never gives him a carry that lost more than four; it goes to the back, which is an ordinary tackle for loss. The
+draw is still taken either way, so the older engines keep their stream exactly, and they do: forced to 55 and 56 the
+build still fingerprints `ec983da16ced3035`/`3ce561efcbc713c9` and `e5d88ca357d79b8b`/`c57dae796f0ee291`.
+
+    negative quarterback lines   11-12%  ->  2-3%
+    the worst single line        3 for -32, 5 for -26  ->  4 for -3, 6 for -6
+    season sack leader           21, 22  ->  21, 22 (unchanged)
+
+**One thing to watch:** football's rushing-yards leader now passes at 1358 against a band floor of 1350, eight yards
+clear, where it was 1871 before. Those deep losses now land on the backs, and the leader carries some of them.
+
+**The mirror field, the pass rush, checked because blocking was dead.** `c.rsh` carries the other giant coefficient
+(34.21) and `sus` has no `D.rsh` term at all, so it was the obvious candidate for the same fault. Eight paired seeds,
+ranked by `d.rsh`, the club given the best and worst EDGE profile:
+
+    engine 55 (published)  best 76-58, 2889 allowed, 150 sacks | worst 71-65, 2788 allowed, 139 | +5 wins, +101 points ALLOWED, +11 sacks
+    engine 57              best 77-57, 2749 allowed, 354 sacks | worst 71-65, 2824 allowed, 321 | +6 wins, -75 points allowed, +33 sacks
+
+So the published build's better pass rush lets in MORE points and takes eleven more sacks over eight seasons; engine
+57's lets in 75 fewer and takes 33 more. It is not dead and it needs no separate fix, which closes the engine work.
+
 ## Open, not chased
 
 - **Soccer's stamina is the one shape field not cleared**: -25 goal difference when raised and -16 when lowered, over
   four seeds. Needs more seeds before anyone says soccer is clean. Baseball was not swept at all.
 
-- **A quarterback line in eight shows negative rushing yards** once the football ledger is on (engine 56), with a
-  tail at -32 and -26. Measured not to be engine 57 protection (inert factor gives the same figures). Cause unknown:
-  the tally at `10_players.js:331-335` credits a sack with nothing, and a trace through `d.pn` disagreed with the box,
-  so the index read there is not the one the box uses.
+- **Football's rushing-yards leader sits eight yards above its band floor** (1358 against 1350) now that deep losses
+  go to the backs. One band away from a failure; worth a wider check before release.
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header
   `BOS 1  NR 0`, every row `0-1`, third period just started so no goal sits between them. Same family as round 159.
