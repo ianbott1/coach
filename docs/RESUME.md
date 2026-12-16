@@ -609,8 +609,14 @@ one run each arm, 30 advances:
     best line    73-62       2913         381         13264
     worst line   74-62       3015         362         12340
 
-**The best line in the league is worth, against the worst: nothing in wins, nothing in points (slightly backwards),
-nothing in protection (backwards), and about 7.5% on the ground.** Per seed the sign flips freely: at seed 5 the best
+**SUPERSEDED, read the engine 57 entries below instead.** Two faults in this run, both found later the same night.
+The arms were ranked by each group's MEAN attribute gap rather than by `o.blk`, the field the line actually drives, so
+the "best line" arm was often not better at blocking; ranked properly the same twelve seeds give -4 wins, not nothing.
+And twelve seeds carry about +/-15 wins of noise, so no figure this size means anything on its own. What survives is
+the direction, which the no-dice measurement then explained.
+
+**As it read at the time: the best line in the league is worth, against the worst: nothing in wins, nothing in points
+(slightly backwards), nothing in protection (backwards), and about 7.5% on the ground.** Per seed the sign flips freely: at seed 5 the best
 line went 7-10 while the club's own line went 12-5; at seed 123 the worst line went 12-5 against the best line's 6-11.
 
 So the answer to Ian's question, for this position group, is that **the line's men barely reach the result.** Eight
@@ -642,8 +648,14 @@ QB, DB, WR and OL (about 203 games an arm), four for the rest.
     DL       4     40-28  1581/1447   45-23  1552/1375   -5      +29        +72
     OL      12     99-104 4460/4554  112-92  4442/4427  -13      +18       +127
 
-Over 200 games one standard deviation is about 7 wins, so **no group shows a clear, correctly-signed effect on
-winning**, and the largest is the offensive line pointing BACKWARDS at about two sigma. At four seeds the quarterback
+**SUPERSEDED in two ways.** Every row here ranks clubs by the group's MEAN attribute gap, not by the shape field the
+group drives, which I later measured to be a different thing and called meaningless for the line; the other six groups
+were never re-run the honest way, so treat the whole table as untested. And the claim below that "no reweighting of one
+term can make them carry much" is REFUTED by engine 57, which moved the line from -4 wins to +19 by paying blocking
+into `sus` and nothing else.
+
+As it read: over 200 games one standard deviation is about 7 wins, so no group shows a clear, correctly-signed effect
+on winning, and the largest is the offensive line pointing BACKWARDS at about two sigma. At four seeds the quarterback
 looked like +9; at twelve it is +4. That shrinkage is the signature of noise, and it is why the four-seed table should
 not have been believed.
 
@@ -711,7 +723,11 @@ ranked BY `o.blk` and with the shape printed per arm to prove the dose landed (+
     published (engine 55)   best 102-101  4213 for   worst 106-97   4478 for    the best line: -4 wins, -265 points
     engine 57               best 110-93   4701 for   worst  91-113  4304 for    the best line: +19 wins, +397 points
 
-So a great offensive line goes from worth nothing, and slightly backwards, to worth about 1.6 wins a season.
+So a great offensive line goes from worth nothing to worth something. **Do not quote "+19 wins" or "1.6 wins a
+season" to Ian: twelve paired seeds carry about +/-15 wins of noise, so the measured win figure is barely outside it.**
+The figure that is not noise is the designed one, which has no dice in it at all: `c.blkS` 0.178 against an `o.blk`
+span of 0.534 between those two clubs is 9.5% on both touchdowns and field goals, since `sus` multiplies each. The
+season runs agree with that in points, 4701 against 4304, which is the number to quote.
 
 **The league's level is held**, which is the property the whole design turns on: `o.blk` is a GAP from each man's own
 rating, so its league mean sits at ~0 and adding it to `sus` moves the clubs apart without moving the total. Twelve

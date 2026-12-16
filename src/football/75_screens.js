@@ -174,11 +174,11 @@ function watchView(){
       <span class="pscore">${e.a}&ndash;${e.h}</span></div>`).join("")
       ||`<div class="empty">${owlMark(40)}<span>Waiting for the opening drive&hellip;</span></div>`}</div>
     <div class="actionbar">
-      ${done?`<button class="advance" id="wdone">Back to the season</button>`
+      ${done?`<button class="wbtn" id="wrew" title="Or press the left arrow">&larr; Back into the game</button><button class="advance" id="wdone">Back to the season</button>`
       :`<div class="wspeed">${SPEEDS.map(s=>
           `<button class="spbtn" data-speed="${s[0]}"
             aria-pressed="${(S.watchSpeed||"normal")===s[0]}">${s[2]}</button>`).join("")}</div>
-        <div class="wctl">
+        <div class="wctl wctls">
           <button class="wbtn" id="wrew" title="Or press the left arrow">&larr; Back</button>
           <button class="wbtn" id="wpause">${watch.paused?"&#9654; Play":"&#10073;&#10073; Pause"}</button>
           <button class="wbtn ${watch.paused?'hot':''}" id="wstep" title="Or press the right arrow">Next drive &rarr;</button>

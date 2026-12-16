@@ -2,7 +2,9 @@
    ARCHITECTURE.md.   node test/calibrate.js [file.html] [nSeasons=200] */
 const fs = require('fs'), path = require('path');
 const args = process.argv.slice(2);
-const file = args.find(a => a.endsWith('.html')) || path.join(__dirname,'..','dist','football-coach.html');
+/* round 164: DIST was ignored here, so `DIST=. node test/calibrate.js` read dist/ and a comparison of two builds
+   printed the same build twice, line for line. That is the documented trap, and this was another instance of it. */
+const file = args.find(a => a.endsWith('.html')) || path.resolve(process.env.DIST || path.join(__dirname,'..','dist'),'football-coach.html');
 const N = +(args.find(a => /^\d+$/.test(a)) || 200);
 let js = fs.readFileSync(file,'utf8').split('<script>')[1].split('</script>')[0]
   .replace(/\(async function\(\)\{[\s\S]*?\}\)\(\);\s*$/, '');

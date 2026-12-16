@@ -11,7 +11,7 @@ const GAMES=[['soccer-coach.html','Wrexham'],['hockey-coach-pro.html','Winnipeg'
              ['basketball-coach.html','Duke'],['football-coach-pro.html','Denver'],['football-coach.html','Alabama'],
              ['baseball-coach-pro.html','Boston']];
 const only=process.argv.slice(2).find(a=>!a.startsWith('--'));
-let bad=0, checks={back:0,scrub:0,drag:0,paused:0,rows:0};
+let bad=0, checks={back:0,scrub:0,drag:0,paused:0,rows:0,ended:0};
 (async()=>{ const b=await chromium.launch();
  for(const [f,team] of GAMES.filter(x=>!only||x[0].indexOf(only)===0)){
   const p=await (await b.newContext({viewport:{width:1265,height:900}})).newPage();
@@ -79,12 +79,23 @@ let bad=0, checks={back:0,scrub:0,drag:0,paused:0,rows:0};
   await p.waitForTimeout(160);
   const paused=await p.evaluate(()=>!!(watch&&watch.paused));
   if(paused)checks.paused++; else { console.log(`  FAIL ${f}: a scrub did not pause the rewatch`); bad++ }
+  /* 5. a FINISHED rewatch. The done branch swapped the whole control block for "Back to the season", so a game
+        watched to the end could not be gone back through at all: it now carries a Back button, and one press has to
+        return the full bar, scrubber included. */
+  await p.evaluate(()=>{ watch.i=watch.script.length; watch.paused=true; tickWatch() }); await p.waitForTimeout(180);
+  const endHasBack=await p.evaluate(()=>!!document.getElementById('wrew'));
+  if(!endHasBack){ console.log(`  FAIL ${f}: a finished rewatch has no way back into the game`); bad++ }
+  else { await p.evaluate(()=>document.getElementById('wrew').click()); await p.waitForTimeout(200);
+    const back=await p.evaluate(()=>({i:watch?watch.i:null, sc:!!document.getElementById('wscrub'), len:watch?watch.script.length:0}));
+    if(back.i===back.len-1&&back.sc)checks.ended++;
+    else { console.log(`  FAIL ${f}: from the end, Back left the index at ${back.i} of ${back.len} and the scrubber ${back.sc?'present':'gone'}`); bad++ } }
+
   if(errs.length){ console.log(`  FAIL ${f}: page errors ${JSON.stringify(errs.slice(0,2))}`); bad++ }
   console.log(`  ok   ${f}: ${len} rows, Back ${i0}->${i1}, scrubbed to 0/1/${Math.floor(len/3)}/${len-1}, dragged to ${di}, seek pauses ${paused}`);
   await p.close();
  }
  await b.close();
- const tot=checks.back+checks.scrub+checks.drag+checks.paused;
+ const tot=checks.back+checks.scrub+checks.drag+checks.paused+checks.ended;
  if(!tot){ console.log('MISMATCH no sport was checked at all'); process.exit(1) }
  console.log(bad?`MISMATCH ${bad} failures`:`MATCH the rewatch goes back and lands where you put it ${JSON.stringify(checks)}`);
  process.exit(bad?1:0);
