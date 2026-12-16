@@ -97,6 +97,25 @@ drive the match? Measurement first; no engine change until a run says which posi
 2. Football's own remaining shape fields (only `blk` and `rsh` were measured).
 3. Then, and only then, give weight to whatever turns out to be decoration, gated on engine 58.
 
+## THE BUILD: the result card reveals a score the game never reached
+
+Measured, 162 baseball games on one seed: the score the result card shows during its half-reveal is a score the game
+actually passed through **34 times**; in **128** it shows one that never happened. Example: the card shows 3-3 in a
+game that went 0-0, 0-1, 0-1, 0-1, 2-1, 2-4, 2-4, 6-4, 6-5, 6-5, so it was never tied at 3.
+
+Why: `hh`/`ah` are not hits (my earlier note said hits; **that was wrong**) and not the half-time score. They are a
+partial score for the reveal, derived by formula from the FINAL score in core:
+`hf=(x,o)=>Math.max(0,Math.min(x,Math.round(x*(0.38+((x*7+o*3+hp+ap)%11)/34))))` (`src/core/80_season.js:260` and
+`:332`), read at `src/core/99_app.js:2193` under `reveal==="half"`.
+
+This is Muse's #1 ask exactly ("one event ledger every screen reads from; delete allocated stats") on the surface a
+player sees after every single game. `hf` is in CORE, so it likely touches all seven, but **that is not measured**:
+the cross-sport probe summed `d.h` per stretch, which means different things per sport (football came out at
+"92-186" against a 31-31 final), and three of the four runs crashed. Baseball alone is measured.
+
+The intended fix, which needs no engine gate and cannot touch a stored career: at DISPLAY time, where the game has
+per-play data, show a score it really passed through; fall back to `hh`/`ah` only where it has none.
+
 **Soccer's revealed goals: DOES NOT REPRODUCE, on Muse's own build or this one.** `test/sc-reveal.js` (new, a
 browser test, Arsenal seeds 1 and 11) measures the two surfaces that could break the suspense rule: for every goal
 the match produces it records the tick the GOAL row first appears in the run of play and the tick a clip for that
