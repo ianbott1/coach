@@ -417,7 +417,26 @@ const HL_SPORT=(function(){
      because a pass that cannot fit short of the marker then stays a completion. */
   const fbLedgerV=()=>typeof ENGINE_V!=="undefined"&&ENGINE_V>=56;
   const fbCfbNow=()=>typeof LEAGUE!=="undefined"&&LEAGUE&&LEAGUE.id==="cfb";
-  function fitPlay(r,down,dist,g){ if(g===0)return {t:r()<0.75?"inc":"run",g}; if(g<0)return {t:(fbLedgerV()?(r()<(fbCfbNow()?(g<-4?0.135:0.037):(g<-4?0.25:0.075))):(g<-4||r()<0.4))?"sack":"run",g};
+  /* engine 57 (round 164): pass protection. A negative play became a sack at a FIXED share (pro 0.25 past four yards,
+     else 0.075; college 0.135 and 0.037), so a club whose line was the best in the league conceded 584 sacks against
+     the worst line's 589 over twelve seasons: protection did not exist. The share now leans on the matchup, blocking
+     against the opposing pass rush. Both are GAPS from each man's own rating, so their difference has a league mean
+     near zero and the factor is centred on 1: the clubs move apart and the league's sack rate stays where it was
+     fitted. A denied sack becomes a SCRAMBLE, not a run, because the drive's yardage is already fixed and routing
+     those losses onto the backs would drag the rushing leader, which sits at 1401 against a band floor of 1350. A
+     quarterback has carried car/ryd/rtd since engine 26, so the loss lands on him, which is what a scramble is. */
+  const FB_PROT_K=1.2;
+  let fbProtNow=1;
+  const fbProtSet=(L,d)=>{ fbProtNow=1; if(!fbV57()||!L||!d)return;
+    try{ const g=L.g; if(!g||typeof fbShapeT!=="function")return;
+      const off=d.home?g.home:g.away, def=d.home?g.away:g.home;
+      const O=fbShapeT(off), D=fbShapeT(def); if(!O||!O.o||!D||!D.d)return;
+      const x=(O.o.blk||0)-(D.d.rsh||0);
+      fbProtNow=Math.max(0.45,Math.min(1.75,1-FB_PROT_K*x)) }catch(e){ fbProtNow=1 } };
+  function fitPlay(r,down,dist,g){ if(g===0)return {t:r()<0.75?"inc":"run",g}; if(g<0){ if(!fbLedgerV())return {t:(g<-4||r()<0.4)?"sack":"run",g};
+      const base=fbCfbNow()?(g<-4?0.135:0.037):(g<-4?0.25:0.075), u=r();
+      if(u<base*(fbV57()?fbProtNow:1))return {t:"sack",g};
+      return {t:(fbV57()&&u<base)?"scr":"run",g} }
     return r()<(g>=18?(FBT?FBT.f18:0.72):FBT&&g>=10?Math.max(FBT.f10,PASS_P(down,dist)):PASS_P(down,dist))?{t:r()<0.06?"scr":"pass",g}:{t:"run",g} }
   // n downs from a first down at spot (tg to go) coming to exactly T yards; conv: the last one moves the chains
   function series(r,spot,tg,n,T,conv){ let P=[];
@@ -482,7 +501,7 @@ const HL_SPORT=(function(){
       pl.by=picked!=null?picked:keep;
     }
     return pl }
-  function playsFor(L,d,next,B){ if(d.start==null)return null; const nx=(next||[]).find(c=>c.kind!=="conv"), start=Math.max(1,Math.min(99,d.start)), k=d.kind;
+  function playsFor(L,d,next,B){ if(d.start==null)return null; fbProtSet(L,d); const nx=(next||[]).find(c=>c.kind!=="conv"), start=Math.max(1,Math.min(99,d.start)), k=d.kind;
     let end=nx&&nx.los!=null&&nx.kind!=="conv"?nx.los:k==="TD"?100:(d.stall!=null?d.stall:d.lost!=null?d.lost:start); end=Math.max(1,Math.min(99,end));
     const fail=k==="PUNT"||k==="FG"||k==="MISS"||k==="DOWNS", r=mulberry32(((d.n||1)*104729+start*131+(d.home?7:13))>>>0);
     let plays=[], left=null, forced=false, conv=false;
@@ -523,7 +542,7 @@ const HL_SPORT=(function(){
   /* the drive after a call: what the lead-up showed, then from where it ended: nothing more for a kick, a punt or a
      turnover on downs; for a fourth down made, the play that made it (a flag on the defense when it was fourth and goal:
      a made fourth and goal the engine carries on with, short of the line) and the rest of the drive from there */
-  function afterLead(L,d,next,LS){ const r=mulberry32(((d.n||1)*104729+(d.start||0)*131+(d.home?7:13)+977)>>>0), k=d.kind, fail=k==="PUNT"||k==="FG"||k==="MISS"||k==="DOWNS";
+  function afterLead(L,d,next,LS){ fbProtSet(L,d); const r=mulberry32(((d.n||1)*104729+(d.start||0)*131+(d.home?7:13)+977)>>>0), k=d.kind, fail=k==="PUNT"||k==="FG"||k==="MISS"||k==="DOWNS";
     const plays=LS.plays.slice(); let end=LS.end, left=LS.left, conv=false, forced=!!LS.forced;
     if(!LS.all&&d.cv){ const e0=LS.end, tg4=LS.left||d.cv[1], nx=(next||[]).find(c=>c.kind!=="conv"); let p4;
       if(e0+tg4<100){ const g4=Math.min(99-e0,Math.max(tg4,Math.min(90,e0+Math.max(2,d.cv[1]))-e0)); p4=Object.assign(fitPlay(r,4,tg4,g4),{down:4,togo:tg4,from:e0,fd:true,fourth:true}); if(p4.g<=0)p4.t="run" }

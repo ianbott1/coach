@@ -737,6 +737,36 @@ receiving yards leader, failing at 2499 there, now passes at 1871; and `fb-full`
 spot, clips aligned, 42 box figures with 0 differing) and only the final score differing, which engine 57 is meant to
 change. Checked alone, as a browser test must be.
 
+### Round 164: engine 57, part two. Pass protection now exists (16 December 2026, early)
+
+The `sus` change gave the line the result; it did not give the quarterback protection. Measured on it: the league's
+best line conceded 584 sacks over twelve seasons against the worst line's 589, because `fitPlay` turned a negative
+play into a sack at a FIXED share (pro 0.25 past four yards else 0.075; college 0.135 and 0.037) and a sack is only a
+LABEL on yardage the drive engine already decided.
+
+**The change.** That share now leans on the matchup, the club's blocking against the opposing pass rush, both of them
+gaps from each man's own rating so their difference has a league mean near zero and the factor is centred on 1
+(`FB_PROT_K` 1.2, clamped 0.45 to 1.75). One draw decides all three outcomes, so the drive's RNG stream is untouched.
+
+**A denied sack becomes a SCRAMBLE, not a run.** The drive's yardage is fixed, so the loss has to land on somebody,
+and the rushing yards leader sits at 1401 against a band floor of 1350, 51 yards of margin. A quarterback has carried
+`car`, `ryd` and `rtd` since engine 26 and `10_players.js:335` tallies kind 4 with kinds 0 and 6, so the loss lands on
+him, which is what a scramble is.
+
+**Measured, the same twelve paired seeds:**
+
+    sus only          best line 110-93  4701 pts  sacks allowed 584 | worst 91-113 4304 pts  589   (the best line: -5)
+    with protection   best line 110-93  4701 pts  sacks allowed 535 | worst 91-113 4304 pts  695   (the best line: -160)
+
+44.6 sacks a season against 57.9. **Wins and points are identical between the two**, which is the proof that this
+touches only the labelling: `fitPlay` names plays, it does not decide them, and the single draw kept the stream.
+
+**The league's rate is held:** about 2.82 sacks a team-game over four seeds (2.74, 2.75, 2.88, 2.92) against the 2.81
+measured on engine 56 earlier the same night. The published build's 1.1 is the old attribution, not this change.
+
+**Gate:** statsum MATCH (so the scramble yards land where the box can find them), fb-ledger MATCH, fb-clips MATCH,
+boxscores 5 of 51 against the published build's 6, the five being basketball's bands with identical values on both.
+
 ## Open, not chased
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header
