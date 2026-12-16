@@ -501,6 +501,39 @@ same choice as basketball's threes this round.
 penalty, the opposite direction, and `hk-goal-order` checks the order of box-score rows, not the drawn clock. So the
 clock had no guard, which is why the fault survived to a tester.
 
+### Round 164: the records checked in all five sports, and three of my own alarms killed (15 December 2026, night)
+
+Muse's four complaints are evidence for one claim, "one event ledger every screen reads from". The soccer item,
+"reveals goals in a list", is not a UI leak: the same section names the measured fault round 153's own tier found
+independently, a man who played in a match being lost from its box score because the stored XI holds roster indices.
+
+**What is REAL, measured in all five sports.** A man who leaves the club is erased from the box score of a match he
+played in: soccer, football, basketball, hockey and baseball all say NO to "is he still in that match's box". Your
+record of a season loses its players as the squad turns over.
+
+**Three alarms of mine that measurement killed, in order.**
+
+1. *"A departure rewrites every man below him."* My first probe compared ROW ORDER, which of course shifts when a man
+   is removed. Compared properly, by each man's line against his name, every remaining man keeps his own: 14, 18, 14,
+   18 and 11 unchanged, 0 changed, 0 vanished. I was one step from reporting five-sport data corruption that does
+   not exist.
+2. *"A trade credits the newcomer with the departed man's line."* `98_trades.js:71` and `tdAfter` do put a different
+   man at the SAME roster index, so this looked certain. Measured: the newcomer appears in no match he did not play,
+   and no other line moves, in all three sports tried. The record keys well enough to survive it.
+3. *"The engine's own claim is unbacked."* `20_engine.js:39` says engine 54 made the record carry who played by
+   stable id "so a transfer cannot rewrite a past box", while round 154's ARCHITECTURE entry never mentions it and no
+   `>=54` code implements it. That looked like a false claim in the engine log. It is not: measurements 1 and 2 show
+   a transfer genuinely cannot rewrite a past box. The claim is true and only its erasure case was left open.
+
+**Also killed earlier the same night:** that soccer's live screen leaks future goals (`live.drives` holds only
+finished stretches, so my check never ran: 10338 samples, 0 cases), and that the segment-level `d.pp` flag showed
+half of hockey's power-play goals outside a real window (the goal's own flag is right 38 of 38 and 47 of 47).
+
+**Five false findings in one night, every one from a probe that measured the wrong surface.** The pattern is always
+the same: I assert the shape of the data, write a check against the shape, and the check answers about my assumption
+rather than the game. The one guard that worked every time was printing the case count beside the verdict, which is
+why `leaks found: 0` next to `cases checked: 0` was caught instead of reported.
+
 ## Open, not chased
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header
