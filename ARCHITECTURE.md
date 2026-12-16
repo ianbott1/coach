@@ -8116,3 +8116,58 @@ build fails at 2499, now passes at 1871.
 **Also this round:** hockey's run of play no longer lists a power-play goal above the penalty that made it (6 of 38
 and 7 of 47 before, 0 and 0 after, the published build still failing the same check), and the records of all five
 sports were measured, which killed five false findings of mine. See docs/RESUME.md for each measurement.
+
+### Round 164, the rest of the night (16 December 2026): the rewatch you can move through, and the quarterback's box
+
+**The rewatch.** Ian: "a Watch Game button that I thought let you watch the whole thing as you want." It played
+forward and stepped forward, and that was all. It now carries a Back button, a scrubber and a readout of the moment
+under the thumb, in all five sports' rewatch bars (never the live bar), plus the left arrow key. Seeking pauses.
+
+Three faults were found by measuring rather than by looking:
+- Seeking on `input` destroyed the slider mid-drag, because a seek renders and a render replaces `app.innerHTML`. A
+  real ten-step pointer drag to three quarters ended on index 1 of 20. Dragging now writes only the readout and the
+  seek happens on `change`. After: it lands on 14.
+- A moment you scrubbed back to showed its words and never played its clip again: six clips going forward through a
+  stretch, none the second time. `hlWatchAt` walks a one-way counter, and a sport's own `clips()` reads the staging
+  budget, so a drive already seen had spent its share. `watchRewind` now pulls the counter back AND returns those
+  drives to unseen.
+- A game watched to the end had no way back at all: the done branch swapped the whole control block for "Back to the
+  season". It now carries a Back button that returns the full bar.
+
+Measured, all seven sports: `test/wscrub.js` 49 checks (back, scrub, a real pointer drag, pause, rows, the finished
+state), `test/wreplay.js` 21 checks (the clip plays again, both bars fit 390px, the slider is 44px). Both FAIL on the
+published build. Forward scrubbing was measured too and needed no change: the staging budget bounds it to one clip,
+the same as an ordinary step.
+
+**The quarterback's box, which is this branch's and not a past release's.** Engine 56 never shipped, so the football
+ledger reaches testers for the first time here, and with it one quarterback game line in eight showing negative
+rushing, worst 3 carries for -32. The cause is `sideOf`, which makes him the carrier on one run in ten (one in six in
+college): on a play that lost twelve yards that keeper draw writes a box no real game has. Engine 57 gives a carry
+past -4 to the back. Negative lines 11-12% to 2-3%, worst line 4 for -3, sack leader unchanged at 21 and 22.
+
+**Engine 57 also now:** pass protection in `fitPlay` (best line 535 sacks allowed against the worst's 695 over twelve
+seasons, where the `sus` change alone gave 584 against 589, and the wins and points are identical between those two
+runs, so it labels and does not score), and a denied shallow loss becomes a scramble.
+
+**Old careers.** Forced to 55 and 56 the build fingerprints `ec983da16ced3035`/`3ce561efcbc713c9` and
+`e5d88ca357d79b8b`/`c57dae796f0ee291`, the first pair identical to the published build's and the second to this
+session's own recordings, re-measured after every engine edit including the last. The earlier version of this claim
+was WRONG and is corrected in RESUME: `golden.js --check` prints "MISMATCH <expected> expected, got <actual>" and I
+had been reading the first hash, which is the golden file's own.
+
+**Goldens.** Both footballs re-recorded (fast and full) and matching, their full records checked; the other five differ
+only in `universe`, which is the pre-existing difference. Three re-records happened this round where one was meant.
+
+**The shape-field sweep, three sports.** Football's defect was a field read for yards and not for scoring, so every
+other sport's fields were moved ONE AT A TIME (each sport's own fold map), four paired seeds, with every other field
+held at 0.000. Basketball's eight all pay, and its two defensive fields take 1700 to 1900 points a season off what the
+club concedes. Hockey's five all pay on goal difference, defending alone taking 223 goals off. Soccer: seven of eight.
+**Soccer's stamina is the one field not cleared** (-25 goal difference raised, -16 lowered, which is football's shape)
+and baseball was not swept at all.
+
+**Calibration** (200 seasons, both builds): identical, so points a game at 49.5 against a 54 target and 94%
+quarterback Heismans against 60-70 are PRE-EXISTING on the published build, not this round's. `test/calibrate.js`
+ignored `DIST` and always read `dist/`, which is why the first comparison printed the same build twice; fixed.
+
+**Open:** soccer's stamina; football's rushing-yards leader now eight yards above its band floor; baseball unswept;
+the fast tier did not run.
