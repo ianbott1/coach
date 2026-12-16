@@ -1,6 +1,15 @@
 # Resume
 
-## Where things stand, 15 December 2026, evening
+## Where things stand, 16 December 2026, morning
+
+**Round 164 is built, measured and pushed to `round163`, 67 commits ahead of main, waiting on Ian.** Nothing has
+changed for players: testers are still on the round 156 build. Engine 57 is football's (blocking keeps drives alive,
+pass protection exists, and no quarterback is credited a carry that lost more than four yards); the rewatch gained a
+Back button and a scrubber in all seven games, and a moment you scrub back to plays its clip again. Both footballs'
+goldens are re-recorded and matching, fast and full, and engines 55 and 56 are byte-identical to the published build
+after every engine edit including the last. Ian's own summary of the night is `docs/MORNING-2026-12-16.md`.
+
+## Where things stood, 15 December 2026, evening
 
 **Rounds 159 and 160 are built, verified and copied to the repo root, waiting on Ian's merge and push.** Nothing has
 changed for players since this morning's round 156 release until he pushes. Testers are on the round 156 build.
@@ -12,24 +21,35 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-Nothing. (The soccer leak probe finished: 10338 samples, but its check never ran, so its zero means nothing.)
+Nothing.
 
 ## Next action
 
-Tonight's plan, at Ian's request, is docs/PLAN-2026-12-15-night.md: the headline is a timeline you can
-drag to any moment of any game you have played, built on round 163's ledger. The three live faults come first.
+The night's plan (docs/PLAN-2026-12-15-night.md) is BUILT: the timeline you can drag to any moment is in all seven
+games, with two tests of its own (`test/wscrub.js` 49 checks, `test/wreplay.js` 21), both of which fail on the
+published build. What is left needs Ian.
 
-
-1. **Waits on Ian: the round 162 merge and push.** He needs `git reset --hard origin/main` on main first, then
-   `git merge --ff-only round162`. **Never merge or push main.**
+1. **Waits on Ian: the round 162 merge and push**, and now round 164 behind it. He needs `git reset --hard
+   origin/main` on main first, then `git merge --ff-only round162`. **Never merge or push main.**
+0. **Waits on Ian's answer: soccer's stamina.** The only shape field in three sports that this method could not test,
+   because one attribute folds into it where three fold into finishing, so the same dose moves it a third as far and
+   a bigger dose saturates at the attribute cap. Settling it needs a different instrument, which is a design choice
+   worth his steer rather than a run to start unasked. The four-seed alarm that it was BACKWARDS is refuted (-0.3 and
+   -3.6 goal difference a season over twelve seeds, against a standard error of 4.2).
 2. **DONE, Ian chose it: the pitch.** The sacker is picked once, in `sideOf`, so the animation and the box name the
    same man, measured 28 of 28, 18 of 18 and 27 of 27. The residual is CLOSED and was my probe, not the product: generated in
    the same moment, as a watched game does, the credited man is among the defenders drawn 29 of 29, 19 of 19 and
    26 of 26.
-3. **Not started, and the round's original goal:** the other sports. Muse's evidence also named basketball
-   (highlights credit threes to players who did not score), hockey (a power-play goal timestamped before its penalty)
-   and soccer (goals revealed in a list). Football was taken first because it was the worst.
-4. The seven full goldens, once the build list for the round is closed.
+3. **Part done:** the other sports. Hockey's power-play goal timestamped before its penalty is FIXED and measured
+   (6 of 38 and 7 of 47 above their own penalty before, 0 and 0 after, the published build still failing at 6).
+   Basketball's threes credited to men who did not score, and soccer's goals revealed in a list, are NOT started.
+4. **DONE:** the goldens are re-recorded and the full records checked. Both footballs MATCH; the other five differ
+   only in `universe`, the long-standing difference.
+5. **Open, small, and not this round's:** `fb-full` fails one case of four (Clemson) on this build and on the
+   published one, and the only failing clause is "0 calls shown with the drive up to them" where the other three show
+   1. That game had no coaching call and the test demands one, so the fix belongs in the test.
+6. **Not swept:** baseball's shape fields. Its shape is built differently from the other three (a deviation from the
+   club's own mean over the lineup), so the instrument used on the others does not carry across unchanged.
 
 
 ## Round 163, the ledger: what is measured, and why the target is FOOTBALL
