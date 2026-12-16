@@ -930,7 +930,34 @@ whose men are already fit enough gets nothing from more fitness, which is how fi
 not a dead field, and taking it away bites hard. Worth telling a player, since a manager who invests above average
 there is buying nothing.
 
+### Round 164: hockey and soccer swept the same way, and football was the outlier (16 December 2026)
+
+Same instrument as basketball: one shape field moved by 12 rating points, every other field held (measured, the worst
+any other field moved was 0.000 in hockey and 0.072 in soccer), four paired seeds, against the same club untouched.
+
+**Hockey, all five skater fields pay, both ways:** shooting +34 wins up and -33 down, passing +34 and -30, skating
++20 and -18, checking +7 and -23, defending +32 and -24. **Do not quote hockey's goal columns from this run:** goals
+for came out as exactly +0 on all ten rows, which cannot be true if the wins moved, so something in how the probe
+reads a hockey score is wrong and only the win figures are sound.
+
+**Soccer, every field moves the season in at least one direction:** finishing +16 up and -22 down, passing +10 and
+-37, pace +8 and -18, tackling +14 and -22, handling +11 and -11 all pay both ways. Heading is -2 up and -19 down,
+and possession is +21 up and -4 down, so each has a ceiling on one side. Stamina reads -14 up and -13 down, which is
+both directions hurting and is inside the noise (about 6 wins to a standard deviation on 152 league games, so 12 at
+two sigma): it is not evidence of anything and wants more seeds if anyone cares.
+
+Soccer's goal columns barely move at all, within about 10 either way, while its win columns move by 20 and 30. That
+fits a low-scoring game, where a goal's worth is in which result it turns rather than in the total.
+
+**So the answer to the question this sweep exists for: no other sport has football's defect.** Twenty-one fields were
+moved one at a time across three sports and every one of them changes what the season does. Football's blocking, which
+moved yards and not scoring, was the outlier, and engine 57 was the fix it needed.
+
 ## Open, not chased
+
+- **Hockey goals read +0 in the field sweep.** `_shf.js` sums `g.hp`/`g.ap` and got an identical total for every
+  arm in all ten hockey rows while the wins moved by 30. Either those fields are not the goals in hockey or the probe
+  reads the wrong side. Baseball was not swept at all.
 
 - **A quarterback line in eight shows negative rushing yards** once the football ledger is on (engine 56), with a
   tail at -32 and -26. Measured not to be engine 57 protection (inert factor gives the same figures). Cause unknown:
