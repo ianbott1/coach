@@ -19,8 +19,9 @@ Nothing.
 1. **Waits on Ian: the round 162 merge and push.** He needs `git reset --hard origin/main` on main first, then
    `git merge --ff-only round162`. **Never merge or push main.**
 2. **DONE, Ian chose it: the pitch.** The sacker is picked once, in `sideOf`, so the animation and the box name the
-   same man, measured 28 of 28, 18 of 18 and 27 of 27. One or two sacks in twenty-five still credit a man the drive's
-   clips do not draw; that residual is open.
+   same man, measured 28 of 28, 18 of 18 and 27 of 27. The residual is CLOSED and was my probe, not the product: generated in
+   the same moment, as a watched game does, the credited man is among the defenders drawn 29 of 29, 19 of 19 and
+   26 of 26.
 3. **Not started, and the round's original goal:** the other sports. Muse's evidence also named basketball
    (highlights credit threes to players who did not score), hockey (a power-play goal timestamped before its penalty)
    and soccer (goals revealed in a list). Football was taken first because it was the worst.
@@ -392,6 +393,23 @@ mechanism is the stream and not the rule.
     statsum                  MATCH both
     engine 55                fingerprint 2e3476e17bd2eab8, record hash cbc60a93f94bbe3f,
                              stat keys still LB 5, CB 4, S 4 at stride 14
+
+### Round 163: the residual was my probe, and it turned up a real thing next door (15 December 2026, late)
+
+**Closed.** The one or two sacks in twenty-five that credited a man the drive's clips did not draw are a probe
+artifact. My probe rebuilt the clips AFTER the season while the record had been written DURING it, and `base()`
+builds its list of eleven defenders from club state that moves across a season. The failing case was DT third-string
+(roster 26) credited while the rebuilt clips drew DT 6 and 16; he was not injured, so it was not fitness.
+
+Generating the record and the clips in the SAME moment, which is what a watched game does, the credited man is among
+the defenders drawn **29 of 29, 19 of 19 and 26 of 26, zero misses**. So the pitch and the box agree; the earlier
+number was measuring my own staleness. That is this file's own trap again, in a new place: a probe that reconstructs
+state later is not measuring the moment the thing happened.
+
+**What it turned up next door, which is real and separate.** A stored record from a simmed game and the clips rebuilt
+for a REWATCH are generated at different moments, so they can disagree about which man was on the field. The box is
+unaffected, because it reads the stored record, and `test/rewatch.js` passes. What could differ is which defender the
+animation draws when an OLD game is rewatched. Small, and it only touches the picture, not any number. Not chased.
 
 ## Open, not chased
 
