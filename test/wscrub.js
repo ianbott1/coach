@@ -11,7 +11,7 @@ const GAMES=[['soccer-coach.html','Wrexham'],['hockey-coach-pro.html','Winnipeg'
              ['basketball-coach.html','Duke'],['football-coach-pro.html','Denver'],['football-coach.html','Alabama'],
              ['baseball-coach-pro.html','Boston']];
 const only=process.argv.slice(2).find(a=>!a.startsWith('--'));
-let bad=0, checks={back:0,scrub:0,paused:0,rows:0};
+let bad=0, checks={back:0,scrub:0,drag:0,paused:0,rows:0};
 (async()=>{ const b=await chromium.launch();
  for(const [f,team] of GAMES.filter(x=>!only||x[0].indexOf(only)===0)){
   const p=await (await b.newContext({viewport:{width:1265,height:900}})).newPage();
@@ -49,7 +49,7 @@ let bad=0, checks={back:0,scrub:0,paused:0,rows:0};
      working. What must hold is that the index lands where it was put, that the rows never go DOWN as the index goes
      up, and that the far end shows strictly more than the near end. */
   for(const target of [0,1,Math.floor(len/3),len-1]){
-    await p.evaluate(t=>{ const s=document.getElementById('wscrub'); s.value=String(t); s.dispatchEvent(new Event('input',{bubbles:true})) },target);
+    await p.evaluate(t=>{ const s=document.getElementById('wscrub'); s.value=String(t); s.dispatchEvent(new Event('change',{bubbles:true})) },target);
     await p.waitForTimeout(160);
     const ii=await iAt(), rr=await rowsAt();
     if(ii!==target){ console.log(`  FAIL ${f}: a scrub to ${target} left the index at ${ii}`); seekBad++; continue }
@@ -61,17 +61,30 @@ let bad=0, checks={back:0,scrub:0,paused:0,rows:0};
     console.log(`  FAIL ${f}: the end of the game draws no more than its start, ${seen[0][1]} and ${seen[seen.length-1][1]}`); seekBad++ }
   else if(seen.length>1)checks.rows++;
   if(seekBad)bad++;
-  // 3. a seek pauses, so the moment stays on the screen
-  await p.evaluate(()=>{ watch.paused=false; const s=document.getElementById('wscrub'); s.value="2"; s.dispatchEvent(new Event('input',{bubbles:true})) });
+  /* 3. a REAL drag, with the pointer, not a synthetic event. seekWatch renders and render replaces app.innerHTML, so
+        seeking on `input` destroyed the slider the finger was holding: a ten-step drag ended on index 1 of 20 instead
+        of 14, and the synthetic-event checks above could not see it, because they hand a fresh node each time. */
+  await p.evaluate(()=>{ watch.paused=true; watch.i=0; tickWatch() }); await p.waitForTimeout(150);
+  const bx=await p.evaluate(()=>{ const s=document.getElementById('wscrub'); const r=s.getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height} });
+  if(bx.w<40||bx.h<20){ console.log(`  FAIL ${f}: the scrubber is ${Math.round(bx.w)}x${Math.round(bx.h)}, too small to drag`); bad++ }
+  await p.mouse.move(bx.x+4,bx.y+bx.h/2); await p.mouse.down();
+  for(let k=1;k<=10;k++){ await p.mouse.move(bx.x+4+(bx.w-8)*0.75*k/10, bx.y+bx.h/2); await p.waitForTimeout(35) }
+  await p.mouse.up(); await p.waitForTimeout(250);
+  const di=await iAt(), want=Math.round((len-1)*0.75), slack=Math.max(1,Math.round(len*0.12));
+  if(di!=null&&Math.abs(di-want)<=slack)checks.drag++;
+  else { console.log(`  FAIL ${f}: a ten-step drag to three quarters ended at ${di}, not near ${want}`); bad++ }
+
+  // 4. a seek pauses, so the moment stays on the screen
+  await p.evaluate(()=>{ watch.paused=false; const s=document.getElementById('wscrub'); s.value="2"; s.dispatchEvent(new Event('change',{bubbles:true})) });
   await p.waitForTimeout(160);
   const paused=await p.evaluate(()=>!!(watch&&watch.paused));
   if(paused)checks.paused++; else { console.log(`  FAIL ${f}: a scrub did not pause the rewatch`); bad++ }
   if(errs.length){ console.log(`  FAIL ${f}: page errors ${JSON.stringify(errs.slice(0,2))}`); bad++ }
-  console.log(`  ok   ${f}: ${len} rows, Back ${i0}->${i1}, scrubbed to 0/1/${Math.floor(len/3)}/${len-1}, seek pauses ${paused}`);
+  console.log(`  ok   ${f}: ${len} rows, Back ${i0}->${i1}, scrubbed to 0/1/${Math.floor(len/3)}/${len-1}, dragged to ${di}, seek pauses ${paused}`);
   await p.close();
  }
  await b.close();
- const tot=checks.back+checks.scrub+checks.paused;
+ const tot=checks.back+checks.scrub+checks.drag+checks.paused;
  if(!tot){ console.log('MISMATCH no sport was checked at all'); process.exit(1) }
  console.log(bad?`MISMATCH ${bad} failures`:`MATCH the rewatch goes back and lands where you put it ${JSON.stringify(checks)}`);
  process.exit(bad?1:0);

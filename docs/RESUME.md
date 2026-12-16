@@ -717,8 +717,13 @@ So a great offensive line goes from worth nothing, and slightly backwards, to wo
 rating, so its league mean sits at ~0 and adding it to `sus` moves the clubs apart without moving the total. Twelve
 seasons across both footballs: **48.78 points a game published, 48.65 on engine 57**, a difference of 0.27%.
 
-**Old careers untouched:** forced to engine 55 and 56 the new build fingerprints `e5d88ca357d79b8b` and
-`c57dae796f0ee291`, byte-identical to this session's re-recorded goldens.
+**Old careers untouched, and my first reading of this was WRONG.** `golden.js --check` prints
+"MISMATCH <expected> expected, got <actual>", and my grep took the FIRST hash, which is the golden FILE's, not the
+run's: so "byte-identical to this session's goldens" was the file quoting itself, and it moved the moment I
+re-recorded. Measured properly, taking `got`: at engine 56 the build gives `e5d88ca357d79b8b` and `c57dae796f0ee291`,
+which ARE this session's engine-56 recordings; and at engine 55 the new build and the published build give the same
+pair, `ec983da16ced3035` and `3ce561efcbc713c9`. The gate does hold. **Take the number after "got", never the first
+hash on the line.**
 
 **A probe fault worth keeping, because it nearly buried the result.** The first sweep ranked clubs by each group's
 MEAN attribute gap, not by the shape field the group drives, and never printed the shape it actually got. The mean

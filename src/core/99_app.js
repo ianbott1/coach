@@ -2072,6 +2072,14 @@ function backWatch(){
   watch.i=Math.max(0,(watch.i||0)-1);
   tickWatch();
 }
+/* the moment under the thumb, in whatever words the sport's own row carries */
+function watchAtLabel(r,n){
+  if(!r)return "";
+  if(r.clock!=null)return (r.q!=null?"Q"+r.q+" ":"")+r.clock;
+  if(r.m!=null)return String(r.m)+(typeof LEAGUE!=="undefined"&&LEAGUE&&LEAGUE.id==="epl"?"'":"");
+  if(r.half!=null)return String(r.half);
+  return "#"+(n+1);
+}
 function seekWatch(n){
   if(!watch||!watch.script)return;
   if(typeof hlSkip==="function"&&HL.cur&&(!live||live.done)){ watch.hlWait=false; hlSkip() }
@@ -4759,7 +4767,14 @@ function render0(){
     const pz=el("wpause"); if(pz)pz.onclick=()=>togglePause();
     const st=el("wstep"); if(st)st.onclick=()=>{watch.paused=true;S.watchStep=true;stepWatch()};
     const bk=el("wrew"); if(bk)bk.onclick=()=>backWatch();
-    const sb=el("wscrub"); if(sb){ sb.oninput=e=>seekWatch(e.target.value); sb.onchange=e=>seekWatch(e.target.value) }
+    /* round 164: `input` must NOT seek. seekWatch renders, render replaces app.innerHTML, and that destroys the very
+       slider the finger is holding: measured with a real ten-step drag, which ended on index 1 of 20 instead of 14.
+       So dragging only writes the readout, which is a textContent change and leaves the DOM alone, and the seek
+       happens on `change`, when the finger comes off. */
+    const sb=el("wscrub");
+    if(sb){ sb.oninput=e=>{ const n=Math.round(+e.target.value||0), r=watch&&watch.script?watch.script[n]:null, lab=el("wat");
+              if(lab)lab.textContent=watchAtLabel(r,n) };
+            sb.onchange=e=>seekWatch(e.target.value) }
     const sk=el("wskip"); if(sk)sk.onclick=()=>stopWatch(true);
     document.querySelectorAll("[data-speed]").forEach(x=>x.onclick=()=>{
       S.watchSpeed=x.dataset.speed; save(); tickWatch();});
