@@ -1,5 +1,5 @@
 {
- "fp": "c57dae796f0ee291",
+ "fp": "3c3ecd92246dac64",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -480,21 +480,26 @@
    "fp": "c57dae796f0ee291",
    "from": "c57dae796f0ee291",
    "note": "Round 163, engine 56: football's event ledger, and the pitch and the box now name the same sacker. One draw in sideOf serves both, so pl.by is the slot the animation drives AND the slot the record reads: measured 28 of 28, 18 of 18 and 27 of 27 matching the pitch's own name. The old draw is still spent and kept as the fallback, so the drive's dice are untouched and no yardage moves. Box sacks equal ledger sacks exactly, 17 of 17 games. League sack leader 17 with one man over 20 at 2.81 a team-game, against engine 55's 17 at 1.14. boxscores and statsum MATCH both footballs. Engine 55 byte-identical on all three gates."
+  },
+  {
+   "fp": "3c3ecd92246dac64",
+   "from": "c57dae796f0ee291",
+   "note": "Engine 57 (round 164): the offensive line now keeps drives alive. fbDriveMod's sus term, which multiplies both touchdowns and field goals, pays blocking at c.blkS (0.178 pro, 0.1258 college), matching the c.str that term already pays. Measured: c.blk was already 31.58 against 0.038-0.18 elsewhere, but all of it went into gain, which 50_drives.js:229 computes only after the scoring branches return, so the line was paid lavishly in a currency that buys nothing. Over twelve paired seeds the league's best line goes from -4 wins and -265 points to +19 wins and +397 points, while the league's own scoring holds at 48.65 a game against 48.78 published."
   }
  ],
  "result": {
   "Alabama#1": [
    {
     "year": 2026,
-    "games": "544bf4e9e1014f39",
-    "post": "f79a5a0b3eb4c997",
-    "champion": "Ohio State",
-    "rec": "620268540f27f8cc",
-    "poll": "c677f29eff3f3388",
-    "heis": "f7ae8270075ddd89",
-    "history": "17788faa4ac903bf",
-    "universe": "4a701640f30a43bb",
-    "screens": "3c25d2f7d8019ff0"
+    "games": "e6f166404d533a0d",
+    "post": "ed01ae03f1632820",
+    "champion": "Oregon",
+    "rec": "6309a91e4e5b66b1",
+    "poll": "de4f987bad9fc034",
+    "heis": "bf956a6f29b5b225",
+    "history": "5846692430cc17cc",
+    "universe": "820895fd20c18ac3",
+    "screens": "e8548750fca2fc3b"
    }
   ]
  }
