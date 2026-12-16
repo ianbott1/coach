@@ -455,7 +455,33 @@ const HL_SPORT=(function(){
     else { const m=c.F===0?(r()<0.4?0:r()<0.6?1:2):(r()<0.55?1:2); if(m)plays.push(...series(r,fd,c.tg,m,c.F,false)) }
     return {plays,left:fail?c.left:null,forced} }
   function sideOf(r,pl,B){ if(pl.t==="pen")return pl; if(pl.t==="run"){ pl.rc=r()<(B.cfb?0.17:0.1)?0:1; if(pl.rc===1&&B.rb2&&r()<(B.cfb?0.33:0.25))pl.alt=1 } else if(pl.t==="sack"||pl.t==="scr")pl.rc=0; else pl.rc=RC[wpick(r,B.tw||RCW)];
-    if(pl.t==="sack")pl.by=r()<0.6?0:3; return pl }
+    /* round 163 (engine 56): ONE draw, here, for both surfaces. pl.by is the pitch slot driven at the quarterback
+       AND the slot record() reads to name the sacker, so picking it once is what makes the animation and the box
+       name the same man. The old rule gave a sack slot 0 or slot 3 and nothing else: 60% of a club's sacks to one
+       man and 40% to another, which put the league's leader on 53 in a season against a real record of 22.5. The
+       man is drawn from the defenders actually on the field, weighted by how much each POSITION really rushes
+       rather than by his place in the list, so it stays right whatever order dri comes in, and it spends exactly
+       one r() the way the old line did, leaving the rest of the drive's stream untouched. */
+    if(pl.t==="sack"){
+      /* the old draw is still SPENT, and its result kept as the fallback, so the drive's own stream is left exactly
+         where it was and no yardage moves. Measured the other way, with the weighted pick spending the stream
+         instead: the rushing-yards leader fell from inside its band to 1327 against a floor of 1350, because the
+         drive's later draws all shifted. Only WHICH defender is named changes here; the dice do not. */
+      const keep=r()<0.6?0:3;
+      let picked=null;
+      if(fbLedgerV()&&Array.isArray(B.dri)&&B.dri.length&&typeof POS!=="undefined"){
+        const W={EDGE:0.50,DT:0.22,LB:0.15,S:0.07,CB:0.06}, cand=[]; let tw=0;
+        for(let k=0;k<B.dri.length;k++){ const q=B.dri[k]; if(q==null)continue;
+          const pos=POS[q%POS.length]&&POS[q%POS.length].p, wt=W[pos]!=null?W[pos]:0.02;
+          cand.push([k,wt]); tw+=wt }
+        if(cand.length&&tw>0){
+          const rr=mulberry32(((((B.d&&B.d.n)||1)*7919)+(((B.d&&B.d.start)||0)*131)+((pl.g||0)*17)+((B.d&&B.d.home)?83:89))>>>0);
+          let u=rr()*tw;
+          for(const [k,wt] of cand){ u-=wt; if(u<=0){ picked=k; break } }
+          if(picked==null)picked=cand[cand.length-1][0] } }
+      pl.by=picked!=null?picked:keep;
+    }
+    return pl }
   function playsFor(L,d,next,B){ if(d.start==null)return null; const nx=(next||[]).find(c=>c.kind!=="conv"), start=Math.max(1,Math.min(99,d.start)), k=d.kind;
     let end=nx&&nx.los!=null&&nx.kind!=="conv"?nx.los:k==="TD"?100:(d.stall!=null?d.stall:d.lost!=null?d.lost:start); end=Math.max(1,Math.min(99,end));
     const fail=k==="PUNT"||k==="FG"||k==="MISS"||k==="DOWNS", r=mulberry32(((d.n||1)*104729+start*131+(d.home?7:13))>>>0);
@@ -480,39 +506,10 @@ const HL_SPORT=(function(){
         const k=p&&p._mk; if(!(k>=0))return -1; const q=B.dri&&B.dri[k]; return q==null?-1:q };
       /* a sixth element at 51: the man who made the sack, in the DEFENDING club, so the panel can name him as it
            names the missed tackle. The sacker is the slot the pitch drives at the quarterback (p.by). */
+            /* round 163: the sacker is simply the slot the pitch drives at the quarterback. sideOf picks that slot
+               once, weighted by position at engine 56, so this reads the SAME man the animation shows. The weighted
+               draw used to live here instead, which made the box right and left the animation driving slot 0 or 3. */
             const dfi=p=>{ if(typeof ENGINE_V==="undefined"||ENGINE_V<51||!p||p.t!=="sack")return -1;
-              /* round 163 (engine 56): p.by is the slot the PITCH drives at the quarterback, so a simmed drive, which
-                 has no pitch, left it undefined and `p.by||0` gave EVERY sack to defender slot 0, the first edge
-                 rusher. That was invisible while only watched games used the record. Measured on the first build that
-                 folded the box from it: the league's sack leader had 53 in a season against a real record of 22.5, and
-                 35 men were over 25, while engine 55's leader was 17 with nobody over 20. No calibration band covers
-                 the sack leader, which is why boxscores still said MATCH.
-                 Where the pitch did not name the man he is drawn from the defenders actually on the field, weighted by
-                 how much each POSITION really rushes rather than by his place in the list, which keeps it right
-                 whatever order dri comes in, and seeded from the drive so a replay names the same man. */
-              /* p.by is ALWAYS set: 72_highlights.js:458 gives a sack `r()<0.6?0:3`, two pitch slots and nothing
-                 else, so 60% of a club's sacks went to one man and 40% to another. That is the concentration, and a
-                 guard on p.by being unset never fired. At 56 the weighted draw REPLACES it. Known open, named rather
-                 than hidden: the pitch still drives slot 0 or 3 at the quarterback, so on a watched game the man the
-                 animation drives and the man the box credits need not be the same. The box is the one players read
-                 as a record, so it is the one made right first. */
-              if(fbLedgerV()&&Array.isArray(B.dri)&&B.dri.length&&typeof POS!=="undefined"){
-                /* ONLY the two positions whose box can hold a sack. STAT_KEYS (10_players.js) gives EDGE and DT
-                   ["tkl","sck","tfl","mt"] and gives LB, CB and S no "sck" at all, so a sack credited to a
-                   linebacker is dropped on the floor: measured, box 30 against a ledger of 47 with LB in the draw,
-                   every lost credit at an LB index. The published build's own draw has the same two positions, so
-                   this keeps behaviour and does not narrow it. Real shares are about EDGE 50%, DT 22% and the rest
-                   to linebackers and the secondary; with those two carrying all of it they renormalise to 70/30. */
-                const W={EDGE:0.50,DT:0.22,LB:0.15,S:0.07,CB:0.06}, cand=[];
-                let tw=0;
-                for(let k=0;k<B.dri.length;k++){ const q=B.dri[k]; if(q==null)continue;
-                  const pos=POS[q%POS.length]&&POS[q%POS.length].p, w=W[pos]!=null?W[pos]:0.02;
-                  cand.push([q,w]); tw+=w }
-                if(cand.length&&tw>0){
-                  const r=mulberry32((((B.d&&B.d.n)||1)*7919+(((B.d&&B.d.start)||0)*131)+((p.g||0)*17)+((B.d&&B.d.home)?83:89))>>>0);
-                  let u=r()*tw;
-                  for(const [q,w] of cand){ u-=w; if(u<=0)return q }
-                  return cand[cand.length-1][0] } }
               const q=B.dri&&B.dri[p.by||0]; return q==null?-1:q };
         const rec=P.plays.filter(p=>p.t!=="pen").map(p=>{ const e=[K[p.t],p.alt?B.rb2:(B.ori&&B.ori[p.rc]!=null?B.ori[p.rc]:-1),p.g,qi,mri(p),dfi(p)]; p._r=e; return e });
       out.forEach(c=>{ if(c.kind==="td")rec.push([c.pass?5:6,at(c.whoN),c.len,qi,mri({_mk:c.mk})]); else if(c.kind==="int"){ const j=c.rcv===2?7:8, q=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=51&&B.dri)?B.dri[j]:null;   /* the man who took it: the back the pitch puts on that route */

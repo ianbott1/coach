@@ -18,10 +18,9 @@ Nothing.
 
 1. **Waits on Ian: the round 162 merge and push.** He needs `git reset --hard origin/main` on main first, then
    `git merge --ff-only round162`. **Never merge or push main.**
-2. **Waits on Ian: scope for round 163.** The sacks are finished and measured (exact box-to-ledger agreement, real
-   distribution, every band passing, engine 55 untouched on all three gates). What is still OPEN in football is the
-   pitch: `72_highlights.js:458` drives slot 0 or 3 at the quarterback, so on a WATCHED game the animation and the
-   box can name different men. Fixing it is a change to what players SEE and it will move the goldens again.
+2. **DONE, Ian chose it: the pitch.** The sacker is picked once, in `sideOf`, so the animation and the box name the
+   same man, measured 28 of 28, 18 of 18 and 27 of 27. One or two sacks in twenty-five still credit a man the drive's
+   clips do not draw; that residual is open.
 3. **Not started, and the round's original goal:** the other sports. Muse's evidence also named basketball
    (highlights credit threes to players who did not score), hockey (a power-play goal timestamped before its penalty)
    and soccer (goals revealed in a list). Football was taken first because it was the worst.
@@ -358,6 +357,41 @@ still LB 5, CB 4, S 4 with `glStride` 14. Nothing in an old career moves.
 **Still open, named not hidden:** the pitch still drives slot 0 or 3 at the quarterback (`72_highlights.js:458`), so on
 a WATCHED game the man the animation drives and the man the box credits need not be the same. The box is what players
 read as a record, so it was made right first.
+
+### Round 163: the pitch and the box now name the same man (15 December 2026, late)
+
+Ian asked for this before the other sports. The sacker is now picked ONCE, in `sideOf` where the play is finished,
+and `pl.by` is both the pitch slot driven at the quarterback and the slot `record()` reads, so the two agree by
+construction rather than by two draws that happen to match. `dfi` is a single line again.
+
+**Measured: where a comparison is possible the animation and the box name the same man, every time.**
+
+    seed 5    28 of 28 match the pitch's own name   1 credited man not among the defenders drawn
+    seed 11   18 of 18 match                        1 not drawn
+    seed 23   27 of 27 match                        1 not drawn
+
+The residual is real and NOT explained: one or two sacks in twenty-five credit a man the drive's clips do not draw.
+Checked against every clip of the drive, not just the first, so it is not the probe reading one clip. Left open.
+
+**A fault of mine worth keeping: spending the drive's own dice moves the yardage.** The first version drew the
+rusher with `r()`, the drive's stream, in place of the old `r()<0.6?0:3`. Same number of calls, and still the
+rushing-yards leader fell out of its band, 1327 then 1341 against a floor of 1350, because every later draw in the
+drive shifted. Raising the sack share to compensate pushed the leader to 1341 and the sack rate to 3.06, which is
+one knob against two constraints and the wrong fix.
+
+The right one: **keep spending the old draw and keep its result as the fallback, then override only the choice**,
+with the weighted pick on its own `mulberry32` seeded from the drive. The dice are untouched, so no yardage moves,
+and only the name changes. A change to who is NAMED should cost nothing in what HAPPENS, and when it does, the
+mechanism is the stream and not the rule.
+
+**Everything re-checked after the move:**
+
+    box equals ledger        17 of 17 games, seeds 5 and 11, 43=43 and 38=38
+    sack leader              17, one man over 20, 2.81 a team-game (real 15-22, about 2.4)
+    boxscores                MATCH pro, MATCH college
+    statsum                  MATCH both
+    engine 55                fingerprint 2e3476e17bd2eab8, record hash cbc60a93f94bbe3f,
+                             stat keys still LB 5, CB 4, S 4 at stride 14
 
 ## Open, not chased
 
