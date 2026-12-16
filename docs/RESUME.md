@@ -140,6 +140,27 @@ trap the CLAUDE.md list already names twice ("an expectation of zero is a claim 
 "as it was played", when a season played between 13 and 14 December did have one. It now asserts only what this
 build does below 58.
 
+## The repair's edge DOES reach the simulation. Three seasons, tactic carried properly.
+
+The earlier gate ran entirely on `bal`/`bal`, where the user's edge is exactly 0, so this is the first run on the
+path that carries it. Boston seed 5, engine 58, a full season each:
+
+      bal / bal            edge  0.0000     72-90    688 for, 789 against
+      plate=early          edge  0.3375     56-106   593 for, 868 against
+      plate=work,run=green edge -0.3178     65-97    612 for, 824 against
+
+  - **The first version of this measured nothing**, and said so only because I instrumented it: setting `SEA.tac`
+    gave three IDENTICAL seasons, because `99_app.js` re-derives `SEA.tac=S.tac||null` on every advance (lines 97,
+    812, 842) and the tactic was wiped by the first step. `S.tac` is the source of truth, the way the team page sets
+    it (`93_teampage.js:113`). The test header now carries this.
+  - **Do not read "early is 16 wins worse" off this.** Today's own ruling says one season swings about 120 runs from
+    any perturbation, and 688 to 593 sits inside that. What these three show is that the edge reaches results at
+    all, which is what the gate had never tested. Whether an option HELPS is `tac-fair`'s question, over its own
+    sample, and it MATCHes on the live shape.
+  - **The three tactics tests all MATCH at 58 on the live shape** (`tac-cpu`, `tac-fair`, `tac-replay`). They pass on
+    a dead system too, so they do not discriminate, but `tac-fair` passing with a real edge in place is its own
+    result: the restored shape is a CHOICE, not a buff.
+
 ## STOP: ungating to 51 REWRITES a career's played season. Measured, with a control.
 
 `test/bs-upgrade.js` (new) plays a baseball career 30 days on the PUBLISHED page, saves it to localStorage, then

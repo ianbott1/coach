@@ -2,7 +2,10 @@
    function threw, its catch returned null, and tacEdge gave 0 for every option while the advice line gave "". This
    fails on the published build by design: at engine 57 the shape is null and every edge is 0.
      node test/bs-tactics.js [file.html]      last line: MATCH or MISMATCH
-   tacOf builds a NEW object per call, so set SEA.tac to choose a tactic; mutating tacOf's result changes nothing
+   tacOf builds a NEW object per call, so set SEA.tac to choose a tactic; mutating tacOf's result changes nothing.
+   SEA.tac is enough HERE, where the edge is read without advancing. To carry a tactic THROUGH a season, set S.tac:
+   99_app.js re-derives SEA.tac=S.tac||null on every advance, so SEA.tac alone is wiped by the first step (measured:
+   three seasons on three tactics came out identical, with SEA.tac null at the end).
    and reports 0 for a working build. */
 const path=require('path');const {load}=require('./harness.js');
 const F=process.argv.slice(2).find(a=>a.endsWith('.html'))||path.join(path.resolve(process.env.DIST||path.join(__dirname,'..','dist')),'baseball-coach-pro.html');
