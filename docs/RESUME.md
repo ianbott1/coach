@@ -99,9 +99,15 @@ drive the match? Measurement first; no engine change until a run says which posi
 
 ## THE BUILD: the result card reveals a score the game never reached
 
-Measured, 162 baseball games on one seed: the score the result card shows during its half-reveal is a score the game
-actually passed through **34 times**; in **128** it shows one that never happened. Example: the card shows 3-3 in a
-game that went 0-0, 0-1, 0-1, 0-1, 2-1, 2-4, 2-4, 6-4, 6-5, 6-5, so it was never tied at 3.
+Measured, 162 baseball games on one seed, walking the innings' own EVENT ledger (`d.ev`, each scoring event with its
+runs, its man and the runners): the score the result card shows during its half-reveal is one the game really stood at
+**51 times**; in **111** it shows a score that never happened. Example: the card shows 2-1 in a game that stood at
+0-0, 0-1, 0-2, 1-2, 3-2, 4-2. The event ledger reproduces the final score in 161 of the 162, so the ledger is sound
+and the card is the part that is not reading it.
+
+**A first pass said 34 and 128 and that was my instrument, not the game**: it took the score only at each inning's
+END, so a score reached mid-inning counted as never reached (2-1 sits between 1-1 and 3-1). Walk `d.ev`, never the
+inning boundaries.
 
 Why: `hh`/`ah` are not hits (my earlier note said hits; **that was wrong**) and not the half-time score. They are a
 partial score for the reveal, derived by formula from the FINAL score in core:

@@ -5,7 +5,7 @@
      The invariants, the same shape as hockey's "saves + goals against = shots":
        the batting lines' runs sum to the scoreboard's runs (g.hp/g.ap, NOT hs/as, which baseball does not use)
        a batting line's hits never exceed its at-bats
-       a man's season line is the sum of his logged games
+       a batting line's hits are the innings' own (d.hits)
      node test/bs-ledger.js [file.html] [seasons=1]      last line: MATCH or MISMATCH
    boxLines(g,step,true) needs the WEEK INDEX as step: passed undefined it returns null for every game, which read
    as "baseball keeps no box score" for half an hour. */
@@ -35,6 +35,11 @@ for(let s=0;s<NS;s++){
       /* NOT g.hh/g.ah: those are the result card's partial reveal score, derived from the FINAL score by hf()
          in core, not hits. Asserting hits against them failed 324 of 324 on a correct box. */
       chk('box: a batting line never shows more hits than at-bats',bat.every(x=>(+x.s.h||0)<=(+x.s.ab||0)),`${tag} ${g[sd]}`);
+      /* the innings carry the real hits in d.hits=[home,away], as a RUNNING TOTAL like sh/sa, not a per-inning
+         count: summing them gave "box 9, innings 51" on a box that was right. Take the last inning's. */
+      const last=(g.drives||[]).filter(d=>d&&d.hits).pop();
+      const ih=last?(+last.hits[sd==='home'?0:1]||0):0;
+      if(ih)chk('box: the batting lines\' hits are the innings\' own',sh===ih,`${tag} ${g[sd]}: box ${sh}, innings ${ih}`);
     });
   }));
   if(s<NS-1){ let g2=0; while(A.SEA.phase==='done'&&g2++<40)A.doAdvance() }
