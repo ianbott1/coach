@@ -34,8 +34,19 @@ had one unpushed RESUME commit (`f968f19f`) whose figure was already on the bran
 **Now: the headline from docs/PLAN-2026-12-15-night.md, which is the plan Ian approved.** Do the attributes actually
 drive the match? Measurement first; no engine change until a run says which positions are decoration.
 
-1. **Baseball, the one sport never tested: MEASURED, and the headline answer is that its attributes are NOT
-   decoration.** `tools/measure/bs-attrs-pay.js`, one attribute at a time across all nine hitters, 3 seeds, 486
+1. **Baseball: NOT ANSWERED. The table below is REFUTED by its own control, and the "fielding pays cleanly"
+   conclusion drawn from it was wrong.** A dose of +1 on the same nine men moves the season as follows, 3 seeds:
+   fielding **-36 wins** (-125 runs for, +99 against), power -15, contact -12, eye -3. A ONE-POINT nudge moves
+   fielding further than the +12 dose's +9, so the instrument is chaos-dominated: changing any attribute reroutes
+   the random stream and the season diverges on its own, and none of these differences measure what an attribute is
+   worth. Nothing in the table is evidence either way.
+
+   **What a real measurement needs**, and it is the design the soccer stamina work already used: many paired seeds
+   with a computed standard error, an effect counting only when it clears about 2 SE. With per-seed swings of
+   roughly 12 wins a season, 3 seeds cannot see anything. Budget for 12+ seeds a column, or accept that an effect
+   this size is below what this instrument can detect.
+
+   Superseded, kept so nobody re-derives it: `tools/measure/bs-attrs-pay.js`, one attribute at a time across all nine hitters, 3 seeds, 486
    games a column, +12 against -12, wins first:
 
    | attribute | +12 | -12 | runs for +12 | runs for -12 |
