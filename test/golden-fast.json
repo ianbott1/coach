@@ -1,5 +1,5 @@
 {
- "fp": "ddfc931f841781b4",
+ "fp": "c57dae796f0ee291",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -470,21 +470,26 @@
    "fp": "ddfc931f841781b4",
    "from": "3ce561efcbc713c9",
    "note": "Round 163, engine 56: football's event ledger. A simmed game now keeps its play record and the box folds from it, so box sacks equal ledger sacks exactly (17 of 17 games on three pro seeds, 12 of 12 college). Moved: heis, history, screens, universe. NOT moved: games, post, champion, rec, poll. The record is attached only to the player's own games, the 17 that store their drives, so the stat feedback reaches his club alone: on Kansas City seed 1 all 272 scores are identical between 55 and 56. Engine 55 is byte-identical to the published build, both by season fingerprint (2e3476e17bd2eab8) and by generating the record on 340 fixed drives (cbc60a93f94bbe3f)."
+  },
+  {
+   "fp": "c57dae796f0ee291",
+   "from": "ddfc931f841781b4",
+   "note": "Round 163, engine 56: football's event ledger. A simmed game keeps its play record and the box folds from it, so box sacks equal ledger sacks exactly (17 of 17 games on pro seeds 5, 11 and 23; 12 of 12 college). Two faults were tangled: slot 5 of a record is the sacker on a sack and the INTERCEPTOR on a pick, so reading it on every play credited picks as sacks, while sacks credited to a linebacker were dropped because LB, CB and S had no sck key. Both fixed, the key appended at 56 the way mt was at 51 with glStride unchanged at 14. League sack leader 17 with one man over 20 and 2.81 a team-game, against engine 55's leader 17 at 1.14 and the first folded build's 53 with 35 men over 25. boxscores and statsum MATCH for both footballs. Engine 55 is byte-identical to the published build on all three gates: score fingerprint 2e3476e17bd2eab8, the generator's record on 340 fixed drives cbc60a93f94bbe3f, and stat keys still LB 5 CB 4 S 4."
   }
  ],
  "result": {
   "Alabama#1": [
    {
     "year": 2026,
-    "games": "b82d97ac41efae9c",
-    "post": "d62abb417f97abf8",
-    "champion": "Ole Miss",
-    "rec": "c4d9e09a5bbf96cf",
-    "poll": "12ef03816086b31c",
-    "heis": "eaaff74b13eb23de",
-    "history": "4809cc50df6be3bd",
-    "universe": "87594222a161f98d",
-    "screens": "af6b3db127dbee62"
+    "games": "544bf4e9e1014f39",
+    "post": "f79a5a0b3eb4c997",
+    "champion": "Ohio State",
+    "rec": "620268540f27f8cc",
+    "poll": "c677f29eff3f3388",
+    "heis": "f7ae8270075ddd89",
+    "history": "17788faa4ac903bf",
+    "universe": "4a701640f30a43bb",
+    "screens": "3c25d2f7d8019ff0"
    }
   ]
  }

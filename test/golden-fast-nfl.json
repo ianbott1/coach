@@ -1,5 +1,5 @@
 {
- "fp": "01d8665575be16a5",
+ "fp": "e5d88ca357d79b8b",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -460,6 +460,11 @@
    "fp": "01d8665575be16a5",
    "from": "ec983da16ced3035",
    "note": "Round 163, engine 56: football's event ledger. A simmed game now keeps its play record and the box folds from it, so box sacks equal ledger sacks exactly (17 of 17 games on three pro seeds, 12 of 12 college). Moved: heis, history, screens, universe. NOT moved: games, post, champion, rec, poll. The record is attached only to the player's own games, the 17 that store their drives, so the stat feedback reaches his club alone: on Kansas City seed 1 all 272 scores are identical between 55 and 56. Engine 55 is byte-identical to the published build, both by season fingerprint (2e3476e17bd2eab8) and by generating the record on 340 fixed drives (cbc60a93f94bbe3f)."
+  },
+  {
+   "fp": "e5d88ca357d79b8b",
+   "from": "01d8665575be16a5",
+   "note": "Round 163, engine 56: football's event ledger. A simmed game keeps its play record and the box folds from it, so box sacks equal ledger sacks exactly (17 of 17 games on pro seeds 5, 11 and 23; 12 of 12 college). Two faults were tangled: slot 5 of a record is the sacker on a sack and the INTERCEPTOR on a pick, so reading it on every play credited picks as sacks, while sacks credited to a linebacker were dropped because LB, CB and S had no sck key. Both fixed, the key appended at 56 the way mt was at 51 with glStride unchanged at 14. League sack leader 17 with one man over 20 and 2.81 a team-game, against engine 55's leader 17 at 1.14 and the first folded build's 53 with 35 men over 25. boxscores and statsum MATCH for both footballs. Engine 55 is byte-identical to the published build on all three gates: score fingerprint 2e3476e17bd2eab8, the generator's record on 340 fixed drives cbc60a93f94bbe3f, and stat keys still LB 5 CB 4 S 4."
   }
  ],
  "result": {
@@ -471,10 +476,10 @@
     "champion": "Dallas",
     "rec": "cfcfd5f6b2a3e8b9",
     "poll": "6c547ff0fd8976d5",
-    "heis": "fecb7bfb7f8af2b8",
-    "history": "d1aa83336113d849",
-    "universe": "44aaa41d24b84c54",
-    "screens": "246c3c1d07817d55"
+    "heis": "945aff63a69dc5a5",
+    "history": "c75eb5f24dd709b0",
+    "universe": "478e6ab1196f87a7",
+    "screens": "c9d80a4e6d28e9fb"
    }
   ]
  }

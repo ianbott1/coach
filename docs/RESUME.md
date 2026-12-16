@@ -16,15 +16,17 @@ Nothing.
 
 ## Next action
 
-1. **Waits on Ian: the merge and push.** The release is committed and the branch pushed. He needs
-   `git reset --hard origin/main` on main first (see the branch note below), then `git merge --ff-only round162`.
-   **Never merge or push main.**
-2. **IN PROGRESS, Ian said "start the ledger" on 15 December: THE EVENT LEDGER, on engine 56, branch `round163`.** Both testers ranked
-   it first independently on 14 December (Instinct #2, Muse #1) and the evidence is theirs: the ticker invents sacks,
-   highlights credit threes to players who did not score, a power-play goal is timestamped before its penalty, and
-   soccer reveals goals in a list. Rounds 156, 157 (reverted) and 159 are already ledger work in football; this
-   extends it to the other sports. Do NOT start another display-and-fixes batch: that is the shape Ian has rebuked
-   three times and the shape today took.
+1. **Waits on Ian: the round 162 merge and push.** He needs `git reset --hard origin/main` on main first, then
+   `git merge --ff-only round162`. **Never merge or push main.**
+2. **Waits on Ian: scope for round 163.** The sacks are finished and measured (exact box-to-ledger agreement, real
+   distribution, every band passing, engine 55 untouched on all three gates). What is still OPEN in football is the
+   pitch: `72_highlights.js:458` drives slot 0 or 3 at the quarterback, so on a WATCHED game the animation and the
+   box can name different men. Fixing it is a change to what players SEE and it will move the goldens again.
+3. **Not started, and the round's original goal:** the other sports. Muse's evidence also named basketball
+   (highlights credit threes to players who did not score), hockey (a power-play goal timestamped before its penalty)
+   and soccer (goals revealed in a list). Football was taken first because it was the worst.
+4. The seven full goldens, once the build list for the round is closed.
+
 
 ## Round 163, the ledger: what is measured, and why the target is FOOTBALL
 
@@ -270,7 +272,11 @@ between round 163 and a release.**
 Current tree: the weighted draw is IN, because a 26-sack leader is a far smaller fault than a 53-sack one, and the
 remaining disagreement is named above rather than hidden. Nothing here is merged, pushed to main or released.
 
-**The committed fast goldens are STALE and must not be trusted.** I recorded them at `c79a90ee`, before the sacker
+**SUPERSEDED: the fast goldens were re-recorded once the sack work was finished** (pro `01d8665575be16a5` to
+`e5d88ca357d79b8b`, college `ddfc931f841781b4` to `c57dae796f0ee291`). The warning below stands as the record of why
+the first recording was wrong. ORIGINAL NOTE:
+
+**The committed fast goldens were STALE and must not be trusted.** I recorded them at `c79a90ee`, before the sacker
 draw changed, which is exactly the mistake CLAUDE.md warns about: never record a golden while the build list is
 still open. Measured: pro's fast golden now reads MISMATCH, `01d8665575be16a5` expected against `2d31a6ec1e529c88`.
 They are deliberately NOT re-recorded, because the stat-key fix above will move them again. Re-record both footballs,
