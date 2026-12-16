@@ -23,13 +23,58 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 Nothing.
 
-**The root build's regressions run FINISHED: MISMATCH, 4 of 11371 checks failed, and all four are on the known
-list** (college basketball promoting the healthy backup; baseball's shown chance against the engine, improved from
-mean 6.1 points to 5.1; soccer's sim-ahead stops; college football's milestone under "has fired you"). `confirm-taps`
-on the same build MATCHes on 195 checks. So the release gate is clean and the release is staged at the root and
-pushed (`db401971`).
+## Next action
 
-Waiting on Ian, and only on him: `git checkout main && git merge --ff-only round163 && git push origin main`.
+**Round 164 IS RELEASED AND LIVE** (16 December 2026). `origin/main` is `c7fdebb6`, a clean fast-forward, linear
+first-parent history. Verified on the live site, not assumed: all seven stamps in the served `version.json` match
+what was published, `football-coach.html` serves `3523357`, `basketball-coach-pro.html` serves `b68aa19`, and the
+feedback line is on the hub and the games. Football caught up from being held back on 15 December. Ian's local main
+had one unpushed RESUME commit (`f968f19f`) whose figure was already on the branch, so resetting it lost nothing.
+
+**Now: the headline from docs/PLAN-2026-12-15-night.md, which is the plan Ian approved.** Do the attributes actually
+drive the match? Measurement first; no engine change until a run says which positions are decoration.
+
+1. **Baseball, the one sport never tested: MEASURED, and the headline answer is that its attributes are NOT
+   decoration.** `tools/measure/bs-attrs-pay.js`, one attribute at a time across all nine hitters, 3 seeds, 486
+   games a column, +12 against -12, wins first:
+
+   | attribute | +12 | -12 | runs for +12 | runs for -12 |
+   |---|---|---|---|---|
+   | fld (fielding) | **+9** | **-55** | -29 | -213 |
+   | pow (power) | -12 | -46 | -25 | -153 |
+   | eye | -17 | -17 | -29 | -68 |
+   | con (contact) | -28 | -8 | -104 | -48 |
+   | spd (speed) | -12 | -3 | +61 | -38 |
+
+   **Only FIELDING reads cleanly**: monotone, correctly signed, and large (nine men at +12 is worth 9 wins and 170
+   fewer runs against; at -12 it costs 55 wins and 338 more). The other four are not interpretable from this
+   instrument: `eye` moves -17 in BOTH directions, which is a noise signature, and `con` costs more when raised than
+   when lowered.
+
+   **The likely mechanism, and the next instrument.** Baseball's shape is a deviation from the club's OWN MEAN
+   (`src/baseball/14_tactics.js:88`, `T[k]=(T[k]-m)/20`), so dosing one attribute across all nine hitters raises
+   that key AND lowers every other key, which is not the experiment anyone means. Dose ONE MAN next, where the
+   club's mean barely moves. **The noise floor is still unmeasured**, so no figure above except fielding's should be
+   quoted.
+
+   Two faults of mine on the way, both caught by the probe's own guards: `attrOf` takes `p.at` only as an ARRAY of
+   `attrKeys(attrGrp(p)).length` with `p.ar===p.r` (`93_attrs.js:100`), so the object I first stored was silently
+   ignored and the attributes re-derived; and baseball scores in `hp`/`ap`, not `hs`/`as`, so the first run counted
+   0 games. A third: the lever guard demanded the dosed sum be HIGHER, so every negative-dose run reported "the
+   lever did not take" until it was fixed to expect the sign of the dose.
+
+   Superseded, for the record: `tools/measure/bs-attrs-pay.js` doses a club's hitters'
+   attributes and compares the season. **Its first run proves nothing and must not be quoted** (it reported the
+   dosed club 13 wins WORSE over four seeds, backwards for a positive dose). Two faults of mine, both caught by the
+   probe's own guards: the lever check read the first attribute rising by 2 across 176 values set at +12, so
+   `attrOf` is mostly not returning the stored `p.at`; and the run counting found 0 games, because baseball is a
+   DAILY league and its games are not in `SEA.weeks[].games`. Fix both before reading any number.
+2. Football's own remaining shape fields (only `blk` and `rsh` were measured).
+3. Then, and only then, give weight to whatever turns out to be decoration, gated on engine 58.
+
+**Fold-ins when the engine opens:** soccer's goals revealed in a list (Muse's report, breaks the suspense principle,
+round 163's own unfinished goal); basketball naming the man who hit THAT three rather than one who hit a three in
+the period; college football's Heisman QB at 94% against a 60-70 target and 49.5 points a game against about 54.
 
 ## Round 164's release prep, done 16 December
 
