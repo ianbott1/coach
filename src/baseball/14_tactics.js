@@ -99,9 +99,11 @@ const BS_SHK=["con","pow","eye","dis","spd","arm","fld","gap","stl","bsr","avk",
    30 clubs x 4 fitted options at 20, the fits spanned -0.117..+0.117 and the two strong bands (|v|>0.12, "Your men
    are built for this" / "This asks your men for what they haven't got") NEVER fired, with 75 of 120 flat. */
 const BS_SHK_DIV=20;   /* the scale this ran on while it worked, 13-14 December */
-function bsV58(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=58 }
 function bsTacShape(sea,team){
-  if(!bsV58())return null;        /* a 51-to-57 season keeps the behaviour it was played with: no edge, no advice */
+  /* Ian's call, 16 December: the repair reaches 51 to 57 as well. Those careers were PLAYED with a working shape
+     until 08f3e2bb removed BS_SHK on 14 December, so gating the fix at 58 would have left them with a dead tactics
+     screen for good. The shape exists wherever tactics do. */
+  if(!bsTacOn())return null;
   try{ const R=sea&&sea.roster&&sea.roster[team]; if(!R)return null;
     const hurt=sea.talent?new Set(sea.talent.active(team).map(x=>x.idx)):null;
     const T={}, n={}; BS_SHK.forEach(k=>{ T[k]=0; n[k]=0 });

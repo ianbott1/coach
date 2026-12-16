@@ -1,5 +1,5 @@
 {
- "fp": "09e997cf9b40702e",
+ "fp": "3b9740771923d249",
  "log": [
   {
    "fp": "7796a9d9893f209f",
@@ -445,21 +445,26 @@
    "fp": "09e997cf9b40702e",
    "from": "f6f72b5e4ed83d18",
    "note": "Engine 58 (round 165): baseball's tactical shape exists for the first time. BS_SHK was read in bsTacShape and defined nowhere, so the function threw and every consumer took a null branch; tacEdge gave 0 for all six options and the advice line gave \"\". Six sports move only in the engine number; baseball moves in behaviour too, and its tactics now carry an edge. Engine 57 is byte-identical to the published build in all seven, proven with fp-dump and fp-compare."
+  },
+  {
+   "fp": "3b9740771923d249",
+   "from": "09e997cf9b40702e",
+   "note": "Round 165: baseball's tactical shape is restored (BS_SHK, removed by 08f3e2bb on 14 December, defined again as b48ae3f6 had it: twelve keys, divisor 20) and the repair reaches engines 51 and up on Ian's call, since those careers were played with a working shape until that commit. Measured before recording: six sports IDENTICAL at engine 57 against the published build, baseball alone changed, and a club's players are byte-identical on both builds, so no squad moves. trades and storage both MATCH, which are the replay-drift tests 08f3e2bb was written for."
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "8dda6be1d28e09cd",
-    "post": "3ccc791012be6f54",
-    "champion": "Detroit",
-    "rec": "52d99c89b4bd5de9",
-    "poll": "35706a87a5ec76d3",
-    "heis": "eee9086961983311",
-    "history": "3ffbaea4f47f4778",
-    "universe": "702cd3903822e4dc",
-    "screens": "94bf134555c2630f"
+    "games": "3d44f466b7876586",
+    "post": "436161e9304a40db",
+    "champion": "Atlanta",
+    "rec": "da2fce2bbdb6169c",
+    "poll": "2eff5987bfe48fc3",
+    "heis": "f06d05632952c91c",
+    "history": "d2dc1b8afc565319",
+    "universe": "0fed5a70d2a052d2",
+    "screens": "a60ae9ca5a4949d3"
    }
   ]
  }
