@@ -474,6 +474,48 @@ Ian merges and releases. Everything below up to the merge is mine; the last step
     A push to main is the release: Pages deploys within minutes, so say "live once Pages deploys". Give the testers the
     build stamps with the release.
 
+### Step 6 publishes everything in src/, not just this round (15 December 2026)
+
+`cp dist/site/*.html dist/site/version.json .` copies every page, so it releases any earlier round that was built but
+never published. Measured that night, publishing a one-line change to the hub: the live football pages were bef543f
+and 25c6ca2, while a build of the same main added 17 chunks of round 159's clock work. The root had been a round
+behind its own source since then and nothing said so.
+
+So the root can be older than its own source. Check before building, not after:
+`for f in *.html; do cmp -s "$f" "dist/site/$f" || echo "$f differs"; done`
+Run on the 15 December root this names football-coach.html, football-coach-pro.html and index.html: the two football
+pages because the root is a round behind them, and index.html because its Builds line still carries football's live
+stamps. A held-back game always shows up twice in that list, as itself and through index.html.
+
+**version.json is the trap.** Every game fetches it on load (`99_app.js` `versionCheck`), and a page whose own
+BUILD_ID differs from its entry draws "A newer version of this game is out" with a reload button that fetches the
+same page again. Publishing a fresh version.json while a game's live page is behind banners that game until it is
+rebuilt too, and the button never clears it.
+
+To publish a subset: copy only the pages you mean to publish, then write version.json with the new stamps for those
+and the LIVE stamps for the rest. index.html's Builds line is rendered at build time, so the held-back games' live
+stamps go back into it as well. Then prove no page can banner, which is the check that matters:
+
+    for f in *-coach*.html; do
+      p=$(grep -oE 'const BUILD_ID="[0-9a-f]+"' "$f" | grep -oE '[0-9a-f]{6,}')
+      v=$(python3 -c "import json;print(json.load(open('version.json'))['$f'])")
+      [ "$p" = "$v" ] || echo "$f WOULD BANNER: page $p, version.json $v"
+    done
+
+### A branch cut before 15 December erases the feedback line
+
+The hub footer and every title screen carry one line asking a player where they wanted to stop, which is the only
+route a player has to reach Ian and the thing the Substack post asks them to do. It lives in `src/landing.html` and
+in `renderTitle()` in `src/core/99_app.js` (commits 7735b246 and 659e46ef, on main). A round branched before these
+landed rebuilds both files from its own source, so **its release build silently drops the line from the hub and all
+seven games**. Merge main before the release build, and check the built pages:
+`grep -c "wanted to stop" dist/site/index.html dist/site/*-coach*.html` (every one must be 1).
+
+Football is the exception, and only on the LIVE site: a build of main has the line in all seven, but the two football
+pages were held back on 15 December so the round 159 work above would not go live unguarded. So that grep returns 1
+for football while ianbott1.github.io/coach/football-coach.html has no line. It gets one on the first release that
+rebuilds football.
+
 ## Design principles (Ian's decisions)
 - The aim is to beat Football Manager: bottom-up play where about 24 attributes per sport drive what happens, and full
   matches worth watching (visual, realistic, real-time feel) over text play-by-play.

@@ -612,6 +612,9 @@ details.livestats .lsbox table{font:13px/1.5 'Barlow',system-ui,sans-serif;font-
 .advance.ghost{background:none;border:1px solid var(--line);color:var(--bone)}
 .advance.ghost:hover{border-color:var(--sodium);color:var(--sodium)}
 .introskip.wide{width:100%;text-align:center}
+/* the post asks players to say where they stopped, and the title screen is where they are when they do */
+.tellme{display:block;margin-top:16px;text-align:center;font-family:var(--mono);font-size:11px;line-height:1.6;color:var(--sodium);text-decoration:underline;text-decoration-color:rgba(244,166,58,.38);text-underline-offset:3px}
+.tellme:hover,.tellme:focus-visible{text-decoration-color:var(--sodium);outline:none}
 .buildid{margin-top:14px;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .titlefoot{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
  color:var(--muted);margin-top:30px;opacity:.7}
@@ -1167,7 +1170,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
   25%{opacity:0.22} 75%{opacity:0.22} to{transform:translateX(calc(var(--wxh) * 1.4));opacity:0}}
 @media (prefers-reduced-motion:reduce){ .wxfx .wxp{animation:none} }
 </style>
-<script>const BUILD_ID="aa05fd0";
+<script>const BUILD_ID="1819f29";
 /* ============ league: pro basketball ============ */
 /* Thirty franchises, named by city, in six divisions of five. Players are
    fictional. The structure is the real league's: an 82-game schedule,
@@ -7977,7 +7980,7 @@ function draftNightHTML(){
       +(old.length?`<details class="dnfold"><summary>${nOf(old.length,"earlier pick")}</summary>${old.map(d=>tick(d,0,null)).join("")}</details>`:"")
       +now.map((d,i)=>tick(d,i,null)).join("")
       +(seen.length?dnRoomLines(D,t,seen,P.board||[]):"")
-      +((waiting&&D.stop)
+      +(waiting
         ? `<div class="dnwait">${nOf(waiting,"pick")} still to come before you are up.</div>`
           +`<button class="skip" data-dnone="1">${shownN?"Next pick":"Start the draft"}</button>`
           +`<button class="skip" data-dnskip="1">Skip to my pick</button>`
@@ -7999,13 +8002,7 @@ function draftNightHTML(){
         +(pin.length?`<div class="grouphead">Worked out, further down your list</div>`+pin.map(p=>dnRowHTML(p,t,lab(p),true)).join(""):""); }
     if(s.next)h+=`<div class="note">"Likely there" is a mock of the picks before your next one, from your scouts' numbers; other teams see the class their own way.</div>`;
     h+=`<button class="skip" data-dnrest="1">Let my staff make the rest of my picks</button>`;
-    /* round 160: ...and only while one is. `waiting` counts the picks since your last one that you have not
-     revealed yet, and it never asked whether you still had a pick coming. So once your class was complete the
-     room still said "The draft is under way" and "N picks still to come BEFORE YOU ARE UP", when you were not up
-     again. Measured in all three sports that hold a draft: every pick made, dnState().stop null, and the banner
-     still reading "under way". dnState().stop is the right signal, since it runs the draft up to your next pick
-     and returns nothing when you have none. */
-  }else if(waiting&&D.stop){
+  }else if(waiting){
     /* the room is still filling: the picks lead, your board waits its turn */
     h+=`<div class="banner"><div class="bkick">Round ${D.stop?D.stop.round:1}</div>`
      + `<div class="btitle">${shownN?"On the clock, elsewhere.":"The draft is under way."}</div>`
@@ -19614,6 +19611,7 @@ function renderTitle(){
         : `<button class="introskip wide" id="tnew">Start a new career</button>` })()}
     <button class="introskip wide" id="thow">How to play</button>
     <label class="introskip wide restorelbl">Restore a career from a backup file<input type="file" id="restorefile" accept=".coach,.txt,text/plain" hidden></label>
+    <a class="tellme" href="mailto:ianlawrencebott@gmail.com?subject=Coach">Played a season? Tell me where you wanted to stop.</a>
     <div class="buildid">Build ${typeof BUILD_ID!=="undefined"?BUILD_ID:"dev"}</div>
   </div>`;
   // Erase is its own button beside the slot (it was text inside the slot's button: anything that
