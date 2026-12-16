@@ -108,12 +108,15 @@ So either Muse meant a different list (the results or fixtures list, a match sum
 surface this test does not read. Worth asking them which screen before any more hunting. The test is kept either
 way: it guards the rule on both surfaces now, and it would catch a regression.
 
-**Hockey, checked on the same instrument because three of Muse's four examples were real and the sport could be
-misattributed: NOT MEASURABLE this way.** Hockey shares the markup, but in `highlights='on'` all 5 goals across two
-matches had NO clip staged at all, so there was nothing to judge a row against; its scoreline check judged 6 changes
-with 0 early. In `'full'` the match is too slow for the harness to reach a goal inside 2400 ticks. **That hockey
-stages no goal clip at all in `'on'` may itself be worth a look** (soccer staged all 8 of its goals in the same mode),
-but it is a different question from Muse's and nobody has asked for it.
+**Hockey: THERE IS NO FAULT, and my report of one was wrong.** I told Ian hockey "stages no goal clip at all" and
+that this might matter more than the thing I went looking for. Measured directly with `HL_SPORT.clips` in the live
+mode (`_mode.js`): hockey produces **5 goal clips for 5 goal events** in `'on'`, 19 clips in `'key'`, 21 in `'all'`;
+soccer produces 2 for 2. Every goal gets a clip in both. So hockey stages them correctly and the browser test's
+hockey arm simply cannot see them: its `hlStart` hook keys clips by `e.m` and never matched hockey's rows, though
+`hlStart` takes a single clip, which the hook handles, so the fault is in the hook's key matching.
+
+**`test/sc-reveal.js` is therefore SOCCER-ONLY until that hook is fixed.** Its `SPORT=hockey` arm reports nothing
+trustworthy. Do not quote it.
 
 Two faults of mine on the way. The first scoreline capture fell back to scraping the page text when its selector
 missed, matched a minute against a stat, and reported a "37-6362" scoreline with 4 false leaks; the real element is
