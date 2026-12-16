@@ -1,5 +1,5 @@
 {
- "fp": "3c3ecd92246dac64",
+ "fp": "75198952d772ad30",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -485,6 +485,11 @@
    "fp": "3c3ecd92246dac64",
    "from": "c57dae796f0ee291",
    "note": "Engine 57 (round 164): the offensive line now keeps drives alive. fbDriveMod's sus term, which multiplies both touchdowns and field goals, pays blocking at c.blkS (0.178 pro, 0.1258 college), matching the c.str that term already pays. Measured: c.blk was already 31.58 against 0.038-0.18 elsewhere, but all of it went into gain, which 50_drives.js:229 computes only after the scoring branches return, so the line was paid lavishly in a currency that buys nothing. Over twelve paired seeds the league's best line goes from -4 wins and -265 points to +19 wins and +397 points, while the league's own scoring holds at 48.65 a game against 48.78 published."
+  },
+  {
+   "fp": "75198952d772ad30",
+   "from": "3c3ecd92246dac64",
+   "note": "Engine 57 (round 164), both halves: the offensive line keeps drives alive (sus pays blocking at c.blkS) and pass protection exists (fitPlay's sack share leans on blocking against the opposing pass rush, a denied sack becoming a scramble so the backs' yardage is untouched). Measured over twelve paired seeds: the league's best line goes from -4 wins and -265 points to +19 wins and +397 points, and from conceding 1 more sack than the worst line to 160 fewer. The league's own levels hold: 48.65 points a game against 48.78 published, and about 2.82 sacks a team-game against engine 56's 2.81."
   }
  ],
  "result": {
@@ -496,10 +501,10 @@
     "champion": "Oregon",
     "rec": "6309a91e4e5b66b1",
     "poll": "de4f987bad9fc034",
-    "heis": "bf956a6f29b5b225",
-    "history": "5846692430cc17cc",
-    "universe": "820895fd20c18ac3",
-    "screens": "e8548750fca2fc3b"
+    "heis": "e458b2bbf0f35f94",
+    "history": "aab5965da1aa25fa",
+    "universe": "d5fb4fa393bd1711",
+    "screens": "9b00cedf5f331043"
    }
   ]
  }
