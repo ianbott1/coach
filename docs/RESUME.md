@@ -270,6 +270,12 @@ between round 163 and a release.**
 Current tree: the weighted draw is IN, because a 26-sack leader is a far smaller fault than a 53-sack one, and the
 remaining disagreement is named above rather than hidden. Nothing here is merged, pushed to main or released.
 
+**The committed fast goldens are STALE and must not be trusted.** I recorded them at `c79a90ee`, before the sacker
+draw changed, which is exactly the mistake CLAUDE.md warns about: never record a golden while the build list is
+still open. Measured: pro's fast golden now reads MISMATCH, `01d8665575be16a5` expected against `2d31a6ec1e529c88`.
+They are deliberately NOT re-recorded, because the stat-key fix above will move them again. Re-record both footballs,
+fast and full, once that lands and not before.
+
 ## Open, not chased
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header
