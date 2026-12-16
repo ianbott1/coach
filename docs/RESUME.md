@@ -276,6 +276,38 @@ still open. Measured: pro's fast golden now reads MISMATCH, `01d8665575be16a5` e
 They are deliberately NOT re-recorded, because the stat-key fix above will move them again. Re-record both footballs,
 fast and full, once that lands and not before.
 
+### Round 163: the stat-key fix ATTEMPTED and reverted (15 December 2026, late)
+
+I built the fix this file called for, measured it, found a new fault and took it back out. Recording it so the next
+session does not repeat the attempt blind.
+
+**What was built.** `fbSck56()` in `10_players.js` and `"sck"` appended to the `LB`, `CB` and `S` key getters behind
+it, the way round 151 appended `mt`, plus the sacker draw restored to the real position shares (EDGE 50, DT 22, LB 15,
+S 7, CB 6).
+
+**The safety check passed.** `glStride` is 14 at both engines, set by the quarterback's 8 keys; LB goes 5 to 6 and CB
+and S 4 to 5 at engine 56 and stay 5, 4 and 4 at 55. So the stride does not move, no saved log's layout changes, and
+the gate works.
+
+**What it broke.** The box came out ABOVE the ledger: 59 against 47 on pro seed 5, 55 against 42 on seed 11, 51
+against 40 in college. The extra sacks are all on CORNERBACKS, in games the record credited nothing at all. Raw log
+for CB#8, stride 14, keys `["tkl","pd","ints","mt","sck"]` so the keys sit at offsets 6 to 10:
+
+    game 1  [0,8,0,7,41,8, 7,1,0,0, 0,0,0,0]   tkl 7 pd 1 ints 0 mt 0 sck 0
+    game 2  [1,21,1,7,24,8, 6,2,1,1, 1,0,0,0]  tkl 6 pd 2 ints 1 mt 1 sck 1
+    game 3  [2,15,1,17,38,8, 5,0,0,4, 1,0,0,0] tkl 5 pd 0 ints 0 mt 4 sck 1
+
+So a 1 is really written at offset 10 for a corner whom the record never credited. **The writer is unidentified.** It
+is not the backup draw: `give` is called for positions 5, 6 and 7 only, never 8 or 9. Candidates not yet checked: the
+`CB, S` branch of `gameStats`, `blankStats` with the widened key list, and whatever else packs a line into the log.
+
+**Reverted** to the committed state, which measures 16 of 17 games agreeing, ledger 43 against box 42, 2.47 sacks a
+game. The branch is unchanged from `6db02040` apart from this note.
+
+**Next session: find who writes offset 10 for a corner BEFORE adding the key again.** Dump the line object that
+`teamLines44` returns for a CB in a game with no recorded sack, and compare it with what lands in the log. The
+stride work is done and sound; only the phantom writer is in the way.
+
 ## Open, not chased
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header
