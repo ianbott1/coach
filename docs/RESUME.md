@@ -155,8 +155,12 @@ Restored here after an earlier slice edit of mine silently deleted this whole se
     alone MATCHes with 0 of 233098 man-frames past the cap. Shared set: `real`, `storage`, `attrs` (287882 checks),
     `statsum`, `live-stats`, `highlights`, `rewatch` all MATCH. Three failures, each confirmed pre-existing by the
     identical verdict on the published root: `bs-manager`, `bs-players`, `boxscores`.
-  - **The seven fast goldens are recorded on 58** and all seven verify MATCH. The FULL goldens are deliberately not
-    recorded while the 58 list is open.
+  - **Six of the seven fast goldens are recorded on 58 and verify MATCH. BASEBALL'S IS KNOWINGLY STALE** and
+    MISMATCHes (`09e997cf9b40702e` recorded, `3b9740771923d24...` now): it was recorded against the six-key `/10`
+    version before the history was read, and the source has since been restored to b48ae3f6's twelve keys and `/20`.
+    **Held deliberately, not forgotten**: the gate question below would move it again, and round 151's lesson is not
+    to record while the list is open. Re-record baseball's fast golden once the gate is settled. The FULL goldens
+    are not recorded for the same reason.
 
 ## RULING, re-measured with controls: one season is far too noisy to sweep baseball's attributes
 
