@@ -1001,6 +1001,31 @@ ranked by `d.rsh`, the club given the best and worst EDGE profile:
 So the published build's better pass rush lets in MORE points and takes eleven more sacks over eight seasons; engine
 57's lets in 75 fewer and takes 33 more. It is not dead and it needs no separate fix, which closes the engine work.
 
+### Round 164: scrubbing FORWARD, measured rather than assumed (16 December 2026)
+
+The worry was that `watchRewind` returns early when the counter is already behind the row you land on, so a long
+forward scrub would leave every skipped drive unplayed and then dump all of them onto the next row. Measured in a
+browser with the clip hook wrapped, pro football, scrubbing from row 2 to row 15 of 20:
+
+    P.next 0 -> 0 (the counter is indeed left behind)
+    clips on the first row after the scrub: 1
+    clips on an ordinary step right after:  1
+
+**So the dump does not happen**, because the staging budget bounds what any one row can play, whatever the counter
+says. The rule was not changed: there was nothing to fix, and changing it on a hypothesis would have cost the backward
+replay, since setting the counter one PAST the row you land on stops a moment in the same drive from playing again.
+
+**And the bar on a phone, looked at rather than measured.** The screenshot shows the speed buttons sitting over a
+drive-chart row, which looked like my taller bar (129px after a game, 211px in a rewatch) burying content. It is not.
+Scrolled to the bottom at 390px: 13 chart rows, **0 under the bar**, the last ending at 180 with the bar starting at
+633, because `fitBar()` measures the bar after every draw and `.watchwrap` reserves `--barh + 24`, which came out at
+235px. What the picture shows is ordinary mid-scroll content passing under a fixed bar.
+
+**Two of my own checks said nothing before that one did.** The first looked for rows by guessing class names and found
+none, then reported "0 covered". The second filtered by size and picked up the SLIDER, inside the bar, so it reported
+2 covered and the "last row" was `input.wscrub`. Only the third, which excluded `.actionbar` and took the chart's own
+`.play` rows, measured anything. Print the shape, then assert against what printed.
+
 ## Open, not chased
 
 - **Soccer's stamina is the one shape field not cleared**: -25 goal difference when raised and -16 when lowered, over
