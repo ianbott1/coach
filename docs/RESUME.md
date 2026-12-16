@@ -54,9 +54,21 @@ published build. What is left needs Ian.
      made-three clips in all, 0 bad.
 
    So Muse's report was right, it is what testers are playing now, and `1eec7cf7` ("basketball's highlights read the
-   ledger") fixed it. The added lines carry NO `bbV..()` or `ENGINE_V>=` gate, so on the evidence of the diff it is
-   a display fix that reaches every career at once rather than at its next summer. That is read off the diff and NOT
-   measured against an engine-55 career, which is the one check still owed here.
+   ledger") fixed it.
+
+   **Does it reach careers already on engine 55? READ, NOT MEASURED, and the attempt to measure it failed.**
+   Read: the whole of `bbLedNm` (`src/basketball/72_highlights.js:47-51`) is guarded by
+   `if(!d||!Array.isArray(d.nm))return null` and nothing else, with no `bbV..()` or `ENGINE_V>=` anywhere in it, so
+   it turns on for any career whose seasons carry `d.nm`, which is engine 43 and up. Attempted: `ENG=55` on the
+   probe sets `A.ENGINE_V` before `newDynasty`, and the run printed **eng=57 anyway**, so the assignment never took
+   and its clean result is worth nothing. Same shape as the `attrOf` trap. To measure it properly, build the page
+   with `ENGINE_NOW=55` rather than assigning to the global.
+
+   **A real limit of the FIX itself, found while reading it.** Line 51 picks the man with
+   `cand[(u*7+13)%cand.length]` where `cand` is every three-token in the WHOLE PERIOD, so the clip is guaranteed to
+   name a man who made a three in that stretch, not the man who made THIS one. That is a genuine improvement over
+   naming a man with none, and it is not the same as naming the right man. Worth telling Ian before he reads the
+   fix as complete.
 
    **What this probe cannot catch:** a swap between two men who each made a three in the same game. It tests that
    the man named made one, not that he made THAT one. `CONTROL=1` is its positive control, looking the named man up

@@ -6,6 +6,7 @@
 const {load}=require('/Users/ianbott/football-coach-new/test/harness.js');
 const F='/Users/ianbott/football-coach-new/'+(process.env.ROOT?'':'dist/')+(process.env.LG||'basketball-coach-pro')+'.html';
 const A=load({file:F, expose:['NAMES','newDynasty','doAdvance','SEA','S','HL_SPORT','boxLines','ENGINE_V']});
+if(process.env.ENG)A.ENGINE_V=Number(process.env.ENG);   /* emulate a build whose ENGINE_NOW is older, to see whether the fix is gated */
 A.newDynasty(A.NAMES[0],Number(process.env.SEED||7),'T');
 for(let i=0;i<Number(process.env.ADV||10);i++){ try{A.doAdvance()}catch(e){break} }
 const my=A.S.myTeam, last=n=>String(n||'').trim().split(/\s+/).pop();
