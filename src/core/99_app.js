@@ -2060,6 +2060,25 @@ function stepWatch(){
   if(watch.i<watch.script.length){ if(watch.i+1<watch.script.length&&typeof hlWatchAt==="function")hlWatchAt(watch.i+1); watch.i++;}
   tickWatch();
 }
+/* round 164 (Ian: "a Watch Game button that I thought let you watch the whole thing as you want"). It did let you
+   watch it and step forward; what it could not do was go BACK or land on a chosen moment. Both are cheap here because
+   the rewatch is stateless: every sport draws `watch.script.slice(0,watch.i+1)` and each row carries its own clock and
+   its own score, so any index renders on its own and seeking is a re-slice, not a replay. Seeking pauses, because a
+   scrub that then ran on would take the moment away again. */
+function backWatch(){
+  if(!watch)return;
+  if(typeof hlSkip==="function"&&HL.cur&&(!live||live.done)){ watch.hlWait=false; hlSkip() }
+  watch.paused=true; S.watchStep=true;
+  watch.i=Math.max(0,(watch.i||0)-1);
+  tickWatch();
+}
+function seekWatch(n){
+  if(!watch||!watch.script)return;
+  if(typeof hlSkip==="function"&&HL.cur&&(!live||live.done)){ watch.hlWait=false; hlSkip() }
+  watch.paused=true; S.watchStep=true;
+  watch.i=Math.max(0,Math.min(watch.script.length-1,Math.round(+n||0)));
+  tickWatch();
+}
 const PRESS_AT={};
 function togglePause(){
   if(!watch)return;
@@ -4739,6 +4758,8 @@ function render0(){
     const wx=el("wexit"); if(wx)wx.onclick=()=>stopWatch(false);
     const pz=el("wpause"); if(pz)pz.onclick=()=>togglePause();
     const st=el("wstep"); if(st)st.onclick=()=>{watch.paused=true;S.watchStep=true;stepWatch()};
+    const bk=el("wrew"); if(bk)bk.onclick=()=>backWatch();
+    const sb=el("wscrub"); if(sb){ sb.oninput=e=>seekWatch(e.target.value); sb.onchange=e=>seekWatch(e.target.value) }
     const sk=el("wskip"); if(sk)sk.onclick=()=>stopWatch(true);
     document.querySelectorAll("[data-speed]").forEach(x=>x.onclick=()=>{
       S.watchSpeed=x.dataset.speed; save(); tickWatch();});
@@ -5453,6 +5474,7 @@ window.addEventListener("keydown",e=>{
       if(watch.i>=watch.script.length)stopWatch(false); else togglePause(); return}
     if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();
       watch.paused=true;S.watchStep=true;stepWatch();return}
+    if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault(); backWatch(); return}   /* round 164: and back the other way */
     if(["1","2","3","4"].indexOf(e.key)>=0){e.preventDefault();
       S.watchSpeed=SPEEDS[+e.key-1][0]; save(); tickWatch(); return}
     if(e.key==="Enter"){e.preventDefault();

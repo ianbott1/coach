@@ -767,6 +767,35 @@ measured on engine 56 earlier the same night. The published build's 1.1 is the o
 **Gate:** statsum MATCH (so the scramble yards land where the box can find them), fb-ledger MATCH, fb-clips MATCH,
 boxscores 5 of 51 against the published build's 6, the five being basketball's bands with identical values on both.
 
+### Round 164: the rewatch goes back, and lands where you put it (16 December 2026, early)
+
+Ian's correction stands as the reason this was small: the Watch game highlights button already replays a finished
+match, and `hlSkip()` already jumps forward, so what was actually missing was going BACKWARDS and landing on a chosen
+moment. Not five and a half hours of scrubber, about an hour.
+
+**Why it was cheap.** The rewatch is stateless. All five sports draw the same line,
+`watch.script.slice(0,Math.max(0,Math.min(watch.i+1,watch.script.length)))`, and every row carries its own clock and
+its own score, so any index renders on its own: seeking is a re-slice, not a replay.
+
+**What it is.** `backWatch()` and `seekWatch(n)` in core beside `stepWatch`, a Back button and a range scrubber in
+each sport's rewatch bar, the left arrow bound beside the right one, and styling in the shared head (44px of height on
+the control, which is the touch target the phone shots are read against). Both seek paths pause, because a scrub that
+then ran on would take the moment straight back off the screen.
+
+**Measured in a real browser, every sport** (`test/wscrub.js`, new): Back takes the index down exactly one and never
+leaves more of the run of play on screen; a scrub lands the index exactly where it was put, at 0, 1, a third of the
+way and the end; the rows rise as it goes forward; and a seek pauses. Seven sports, 7 Back checks, 28 scrubs, 7 pause
+checks, no page errors. **The published build fails it outright: "the rewatch has no Back button".**
+
+**A wrong assertion of mine, caught by soccer.** The first version demanded `index+1` drawn rows. Soccer's script is a
+row per five-minute stretch and only the stretches with something in them draw one, so at index 24 of 25 it draws 12,
+and a working rewatch failed four checks. The test now asserts what the screen legitimately shows: the index lands
+where it was put, the rows never fall as the index rises, and the end shows more than the start.
+
+**Gate:** rewatch, highlights and live-stats MATCH. No golden moved: both footballs check clean and the other five
+show only the pre-existing `universe`, because the golden walk never enters a rewatch, so the new markup is invisible
+to `screens`.
+
 ## Open, not chased
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header

@@ -1166,4 +1166,13 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 @keyframes wxblow{from{transform:translateX(calc(var(--wxh) * -1.4));opacity:0}
   25%{opacity:0.22} 75%{opacity:0.22} to{transform:translateX(calc(var(--wxh) * 1.4));opacity:0}}
 @media (prefers-reduced-motion:reduce){ .wxfx .wxp{animation:none} }
+/* round 164: the rewatch scrubber. Full width on its own line under the buttons, with a thumb big enough for a
+   thumb (44px of height on the control, the touch target the phone shots are read against). */
+.wctl{flex-wrap:wrap}
+.wscrub{flex:1 1 100%;min-width:180px;height:44px;margin:2px 0 0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+.wscrub:focus{outline:2px solid var(--ink,#8ab);outline-offset:2px}
+.wscrub::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:rgba(255,255,255,.22)}
+.wscrub::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.22)}
+.wscrub::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:none;margin-top:-8px;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.wscrub::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:none;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 </style>
