@@ -94,11 +94,11 @@ function sportTacCpu(sea){
    Basketball's bbShapeOf sums each man's gap to his OWN rating per field and nothing else, which is why its control
    holds at worstOther=0.000. This does the same: the mean over the nine who bat of (attribute - that man's rating),
    on the same /20 scale the advice bands were written for. */
-const BS_SHK=["con","gap","eye","dis","pow","spd"];
+const BS_SHK=["con","pow","eye","dis","spd","arm","fld","gap","stl","bsr","avk","clu"];   /* baseball's own names (ATTRS), as b48ae3f6 defined them */
 /* The scale the advice bands read. The old divisor was 20 and had never run, so nothing calibrated it: measured over
    30 clubs x 4 fitted options at 20, the fits spanned -0.117..+0.117 and the two strong bands (|v|>0.12, "Your men
    are built for this" / "This asks your men for what they haven't got") NEVER fired, with 75 of 120 flat. */
-const BS_SHK_DIV=10;
+const BS_SHK_DIV=20;   /* the scale this ran on while it worked, 13-14 December */
 function bsV58(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=58 }
 function bsTacShape(sea,team){
   if(!bsV58())return null;        /* a 51-to-57 season keeps the behaviour it was played with: no edge, no advice */

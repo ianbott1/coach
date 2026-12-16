@@ -97,82 +97,31 @@ drive the match? Measurement first; no engine change until a run says which posi
 2. Football's own remaining shape fields (only `blk` and `rsh` were measured).
 3. Then, and only then, give weight to whatever turns out to be decoration, gated on engine 58.
 
-## FIXED on this branch, engine 58: baseball's tactics now do something
+## CORRECTED: baseball's tactics are a TWO-DAY-OLD REGRESSION, not a thing that never worked
 
-Built and measured. `BS_SHK` is defined (`con gap eye dis pow spd`, the fit keys a hitter really carries; the fits
-also name `stl` and `bsr`, which no hitter has, so they read nothing and are left out rather than invented), and
-`bsTacShape` now sums each man's gap to his OWN rating over the nine who bat, the hurt excluded, with NO centring.
-  - engine 57 is untouched, proven: the fast golden is `f6f72b5e4ed83d18` on both this build and the published root.
-  - at 58 all 30 clubs have a shape; `tacEdge` for my club runs -0.30 (plate=work) to +0.34 (plate=early).
-  - the advice bands were never calibrated, because the old code never ran: at the old `/20` the two strong bands
-    NEVER fired and 75 of 120 club-options were flat. At `BS_SHK_DIV=10` the spread is +-0.233 and the bands run
-    16 / 26 / 38 / 24 / 16.
-  - runs a game stays in band: 8.75 and 8.85 at 58 against 8.74 and 8.91 at 57, target 8.82.
-  - `test/bs-tactics.js` passes here and FAILS on the published root forced to 58 (every shape null, no band fires).
+What I told Ian earlier today was wrong in its central claim and the commits carry it. The history, read at last
+(`git log -S'BS_SHK' --oneline -- src/`, then both commits opened):
+  - **13 Dec, `b48ae3f6`** ("Baseball's axes, and two fits that were reading nothing") DEFINED it:
+    `const BS_SHK=["con","pow","eye","dis","spd","arm","fld","gap","stl","bsr","avk","clu"];` Twelve keys. It worked.
+  - **14 Dec 07:41, `08f3e2bb`** (Ian's own "Computer clubs pick their tactics from their squad again,
+    replay-safely") REMOVED that line while rewriting the CPU pick to read a season-built `_tacCpu` table.
+    `bsTacShape` kept reading `BS_SHK`, so from that commit on it threw and returned null.
 
-**The gate, on this build (dist/site), baseball's own targeted set:**
-  - node, 8 tests: `bs-pitch` MATCH 9263 checks, `bs-ledger`, `bs-reliever`, `bs-squad`, `bs-tactics`, `bs-calibrate`
-    ("baseball plays like MLB") all MATCH. `bs-manager` and `bs-players` ("2 out of MLB's range") MISMATCH, and both
-    give the IDENTICAL verdict on the published root, so they are pre-existing, not this change.
-  - browser, 6 tests at two at a time: `bs-call-head`, `bs-call-hold`, `bs-order`, `bs-plays`, `bs-staff`, `bs-watch`
-    all MATCH.
-  - `bs-motion` run ALONE (it counts frames): MATCH, 0 of 233098 man-frames past the cap.
-  - the seven fast goldens are recorded on 58 and all seven verify MATCH.
+So: a regression dated 14 December, about two days old. **"Never worked", "since engine 51", "fourteen rounds" and
+"the constants have never run" are all WRONG**, and so is "the advice bands were never calibrated": they ran on
+`/20` for a day. Two smaller claims were wrong too: `stl` and `bsr` DO exist, on positions other than the one hitter
+I sampled, and the band frequencies at `/20` are the same for the original twelve keys as for the six I had picked
+(0 / 23 / 75 / 22 / 0, range -0.117..0.106), so my six-key list changed nothing but the scale.
 
-**The shared cross-sport set, on the same build:** `real`, `storage`, `attrs` (287882 checks: attributes sum to
-ratings, shapes held, development by age), `statsum`, and the three browser ones `live-stats`, `highlights`,
-`rewatch` all MATCH. `boxscores` MISMATCHes 5 of 51 and gives the IDENTICAL verdict on the published root, so it is
-pre-existing too.
+**The source is now restored to b48ae3f6's own line: twelve keys, divisor 20.** `tacEdge` for plate=early is 0.3375,
+half what my `/10` gave. What remains genuinely true: the top two advice bands never fire at `/20`, even in the day
+it worked.
 
-**Three pre-existing failures in all, each confirmed by running it on the published root and getting the same
-verdict: `bs-manager`, `bs-players` (2 out of MLB's range), `boxscores` (5 of 51). Nothing new.**
-
-## RULING, with a control that holds: baseball's attributes CANNOT be swept by dosing a season
-
-The fold map gives an isolated TACTICAL shape and nothing more. Measured on this build, Boston seed 5, a full 162
-games a column, reading home runs per 1000 plate appearances rather than wins:
-  - `pow` +1: 27.39 -> 27.54.  `pow` +12: 27.39 -> **25.44**, fewer home runs from more power, and the plate
-    appearances themselves moved 6572 -> 6367, so the season had diverged.
-  - **The control:** `bnt` +12 on two men moved it 27.39 -> **29.41** (+2.02), and `ld` +12 on nine moved it to
-    **25.41** (-1.98), which is `pow` +12's own figure to within 0.03. Bunting ability cannot create home runs.
-  - So dosing a key the at-bat never reads for power moves the home-run rate by the SAME magnitude as dosing power.
-    There is no signal above the noise, because any change to an attribute re-rolls the game's dice stream.
-
-**This is the ruling the open question asked for, and it is now earned rather than assumed. Do not spend seeds on
-dosing baseball attributes and comparing seasons, by any key or any rate.** It also explains this morning's
-withdrawn table (fielding +1 moving 36 wins, further than +12's +9) as chaos and not a mystery.
-
-What the fold map DID buy, proven separately: `worstOther` 0.0000 on four keys, so the tactical shape isolates
-exactly, the advice bands fire, and `tacEdge` is real. That was the build; the sweep was never going to follow from
-it, and the advisor said so before I ran this.
-
-## Running
-
-Nothing.
-
-## The bug it fixes, shipped and live since engine 51
-
-Measured on the published build, engine 57. `BS_SHK` is **undefined at runtime**: it is read in `bsTacShape`
-(`src/baseball/14_tactics.js:85`) and defined nowhere in `src/`. So `bsTacShape` throws on its first line, its own
-try/catch returns `null`, and every consumer takes its null branch:
-  - `tacEdge` (`:101`) returns **0**, so a baseball club's tactics have NO effect on results. Measured: `tacEdge`
-    for my club returns 0.
-  - the advice line (`:126`) returns **""**, so the player is never told "Your men are built for this" or "This asks
-    your men for what they haven't got".
-  - the AI's own pick (`:72`) falls back to a hash of the club and year instead of fitting its squad.
-`bsTacOn()` is `ENGINE_V>=51` and returns **true**, so this has been live since engine 51 and does nothing.
-
-The two tactic groups are `plate` and `run`. This is Ian's own design principle unmet ("about 24 attributes per sport
-drive what happens"), and it is the reason baseball's attributes could not be swept: the shape that would carry them
-is null.
-
-The fix is the fold map Ian asked for, not a resurrection of the old average. `bsTacShape` centred every field on
-the club's own mean (`T[k]=(T[k]-m)/20`), so even had it run, raising one attribute would have lowered every other
-field: no isolated lever. **It cannot explain this morning's chaos, though, and an earlier draft of this note said it
-could: a function that always returned null changed nothing at all.** Why a +1 dose moved fielding by 36 wins is
-still unexplained, and the shape was never in that path. Basketball's `bbShapeOf` sums `m*W[k]*(A[k]-p.r)` per field through `BB_FOLD43` with no
-centring, which is why its control held at `worstOther=0.000`. Baseball's weighted keys are `con pow eye spd fld arm`
-for position players and `stf ctl sta` for pitchers (`ATTRS.w`: C 6, IF 5, OF 5, DH 3, P 3).
+**OPEN, and Ian's call, because the rule and the repair point opposite ways.** The fix currently returns null below
+engine 58, so a career on 51 to 57 keeps a dead tactics screen for good. Ungating restores what those careers were
+actually PLAYED with before 14 December, but changes engine-57 behaviour against the build that is published now.
+`test/bs-tactics.js` asserts "engine 57 gives no edge, as it was played", and that assertion is wrong for any season
+played before 14 December.
 
 ## Baseball's at-bat IS attribute-driven. My note said otherwise and it was wrong.
 
