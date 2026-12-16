@@ -497,6 +497,15 @@ same choice as basketball's threes this round.
    round moved `ENGINE_NOW` 55 to 56, football's goldens were re-recorded on 56 and match, and the other sports'
    were recorded on 55 and differ in exactly that one field. Re-recording all seven at the round's end settles it.
 
+**CORRECTION (later the same night, the advisor again).** The claim above that the feed was fixed is WRONG. The line I
+patched at `72_highlights.js:584` sits inside `if(t>=ts&&(c.so||c.otSv)&&...)`, shootout attempts and overtime saves,
+which a power-play goal never reaches, so that patch does nothing for this fault. The surface Muse actually read is the
+RUN OF PLAY, `75_screens.js:227`, which pushes every event, goals and penalties together, with its time from
+`hkEvClk` and the raw offset. Measured on the build that already carried my headClock fix: 6 of 38 and 7 of 47
+power-play goals still sat above their own penalty there. `hkEvT` and `hkEvClk` now take the drives and hold a
+power-play goal one second behind the penalty that justifies it; after that, 0 of 38 and 0 of 47, while the published
+build still fails the same check with 6. Two surfaces were fixed in the end, and only the second one mattered.
+
 **Neither of hockey's two on-point tests covered this.** `hk-pp-goal` asserts no even-strength goal sits inside a
 penalty, the opposite direction, and `hk-goal-order` checks the order of box-score rows, not the drawn clock. So the
 clock had no guard, which is why the fault survived to a tester.
@@ -558,9 +567,17 @@ Which is exactly right: an offensive line should touch blocking and strength and
     its own line    12-5, 458 for / 363 against, rushing 1629, sacks allowed 36
     the line at 99  16-1, 642 for / 344 against, rushing 2599, sacks allowed 37
 
-So the line is worth about four wins, 184 points and 970 rushing yards. **The answer to the open question is yes: the
-men on the line change what a simmed season produces, and substantially.** CLAUDE.md's paragraph can now be replaced
-by this measurement instead of its two forbidden conclusions.
+**What this does and does not show, after the advisor pushed back.** It shows the path is WIRED and that `p.at` is the
+lever, which is what CLAUDE.md said was missing. It does NOT show that a great tackle is worth four wins: 99 across 19
+attributes is a dose no real roster reaches, and it drove `o.blk` to 3.12 when nothing else in that club's shape
+exceeds 0.14. So the headline stays "the attributes reach the simulation", not a figure for what a signing is worth,
+and CLAUDE.md's paragraph is NOT yet rewritten.
+
+Still to measure before any engine work, in this order: a NULL write (store each man's current values in `p.at` with
+`p.ar=p.r`; the season must match the baseline exactly, which also tests whether a mid-season change to `p.r` makes
+the cache stale and quietly drops the boost); the real SPREAD of attribute minus rating per position group across the
+league, because if it is a point or two then the attributes are wired but starved and the build is the spread rather
+than any one term; and only then a dose-response at +3, +6 and +12 over paired seeds, per position group, per sport.
 
 **And a specific defect it exposes: pass blocking does not protect the quarterback.** Sacks allowed went 36 to 37 while
 rushing rose 60%. `pbk` (pass blocking), `anc` (anchor) and `hnt` are among the OL's 19 attributes, so a club whose

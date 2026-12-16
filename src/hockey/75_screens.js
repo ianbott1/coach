@@ -212,7 +212,7 @@ function rowsOf(g,drives){
       return }
     (d.ev||[]).filter(shown).forEach(e=>{
       if(e.k==="goal"){ if(e.side==="home")sh++; else sa++ }
-      if(e.k==="swap"){ const t=hkEventText(g,e,sw); sw[e.side]=true; rows.push({m:hkEvClk(e),team:t.team,tag:"",text:t.text,h:sh,a:sa}); return }
+      if(e.k==="swap"){ const t=hkEventText(g,e,sw); sw[e.side]=true; rows.push({m:hkEvClk(e,g&&g.drives),team:t.team,tag:"",text:t.text,h:sh,a:sa}); return }
       let t=hkEventText(g,e,sw,used);
       // two goals by one side in the same minute read as one goal twice (Grokbot: the same scorer at
       // 42', near-identical text): the second gets another scorer and finish (names are words only)
@@ -224,7 +224,7 @@ function rowsOf(g,drives){
           const t2=hkEventText(g,Object.assign({},e,{w:((e.u||0)+37*k)%100}),sw);
           if(!sameAs(t2)){ t=t2; break } }
       if(e.k==="goal"){ last={m:e.m,side:e.side,text:t.text}; said.add(t.text) }
-      rows.push({m:hkEvClk(e),team:t.team,tag:t.tag,text:t.text,h:sh,a:sa,cue:t.cue,goal:e.k==="goal"}) });
+      rows.push({m:hkEvClk(e,g&&g.drives),team:t.team,tag:t.tag,text:t.text,h:sh,a:sa,cue:t.cue,goal:e.k==="goal"}) });
   });
   return rows;
 }
@@ -265,8 +265,19 @@ function hkClk(m){ m=Math.max(0,+m||0); const mmss=x=>{ const sc=Math.max(0,Math
    not by e.m: the seconds above are drawn per event and run to 59, so two goals less than a minute apart could be
    listed in one order and show times in the other ("Vegas 17:39 listed after Chicago 17:10": Instinct, round 136;
    measured at 69 of 3079 goals over 503 games, and none of them crossed a period). */
-const hkEvT=e=>e&&e.m!=null?e.m+((e.u!=null?e.u:50)%60)/60:0;
-const hkEvClk=e=>e&&e.m!=null?hkClk(hkEvT(e)):"";
+/* round 164 (Muse: "a power-play goal is timestamped before the penalty"). The engine decides a power play in WHOLE
+   minutes (50_game.js, Math.floor), while the time shown here adds a sub-minute offset taken from each event's own
+   seed, so a goal and the penalty that made it can share a minute and be LISTED out of order. Measured on the run of
+   play, which is the list the player reads: 6 of 38 and 7 of 47 power-play goals sat above their own penalty. Given
+   the drives, a power-play goal is held one second behind the penalty that justifies it. Display only. */
+const hkEvT=(e,drives)=>{ if(!e||e.m==null)return 0;
+  const t=e.m+((e.u!=null?e.u:50)%60)/60;
+  if(!(e.k==="goal"&&e.pp)||!Array.isArray(drives))return t;
+  const F=Math.floor, opp=e.side==="home"?"away":"home"; let at=null;
+  drives.forEach(d=>(d&&d.ev||[]).forEach(q=>{ if(q.k!=="pen"||q.side!==opp)return;
+    if(F(e.m)<F(q.m)||F(e.m)>F(q.m)+2)return; const qt=q.m+((q.u!=null?q.u:50)%60)/60; if(at==null||qt<at)at=qt }));
+  return (at!=null&&t<at+1/60)?at+1/60:t };
+const hkEvClk=(e,drives)=>e&&e.m!=null?hkClk(hkEvT(e,drives)):"";
 /* ---- the scoreboard: visitors first ---- */
 function scoreTop(g,H,A,label,cls,extra){
   return `<div class="wtop ${cls||""}">

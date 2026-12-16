@@ -92,7 +92,7 @@ const HL_SPORT=(function(){
     // round 136 (engine 44): a goal's words are its own side's (a goal at the same minute by the other side gave its words), and
     // a stop's are written from the stop itself (below: the shot's man first, the goalie in net), under the shooter's club as the
     // feed shows it (Muse: names under the wrong club; a stop took any big save's words at its minute, either side's)
-    const V44=hkV44(), row=V44&&kind!=="goal"?null:rows.find(x=>x.m===hkEvClk(e)&&(!V44||x.team===tm)&&(kind==="goal"?/GOAL|EMPTY/.test(x.tag):!x.tag&&/save|robs|denied|gloves|stretches/i.test(x.text)));
+    const V44=hkV44(), row=V44&&kind!=="goal"?null:rows.find(x=>x.m===hkEvClk(e,L&&L.drives)&&(!V44||x.team===tm)&&(kind==="goal"?/GOAL|EMPTY/.test(x.tag):!x.tag&&/save|robs|denied|gloves|stretches/i.test(x.text)));
     let text=row?row.text:""; const T=text.toLowerCase();
     let plan=e.so?"so":e.en?"en":e.pp?"pp":/tips|point/.test(T)?"point":/two-on-one|walks in alone/.test(T)?"rush":/jams|crease|loose puck|bats|skate/.test(T)?"cycle":/one-times|circle/.test(T)?"pp"
       :["rush","cycle","point","pp"][Math.floor(r()*4)];
