@@ -108,9 +108,18 @@ So either Muse meant a different list (the results or fixtures list, a match sum
 surface this test does not read. Worth asking them which screen before any more hunting. The test is kept either
 way: it guards the rule on both surfaces now, and it would catch a regression.
 
-One fault of mine on the way: the first scoreline capture fell back to scraping the page text when its selector
-missed, matched a minute and a stat, and reported a "37-6362" scoreline with 4 false leaks. The real element is
-`.wscore .wn`, one number a side.
+**Hockey, checked on the same instrument because three of Muse's four examples were real and the sport could be
+misattributed: NOT MEASURABLE this way.** Hockey shares the markup, but in `highlights='on'` all 5 goals across two
+matches had NO clip staged at all, so there was nothing to judge a row against; its scoreline check judged 6 changes
+with 0 early. In `'full'` the match is too slow for the harness to reach a goal inside 2400 ticks. **That hockey
+stages no goal clip at all in `'on'` may itself be worth a look** (soccer staged all 8 of its goals in the same mode),
+but it is a different question from Muse's and nobody has asked for it.
+
+Two faults of mine on the way. The first scoreline capture fell back to scraping the page text when its selector
+missed, matched a minute against a stat, and reported a "37-6362" scoreline with 4 false leaks; the real element is
+`.wscore .wn`, one number a side. And the test first counted a goal with NO clip as a leak, which reported hockey
+as broken on 5 goals that were nothing of the kind: where no clip plays, the row IS how the player learns of the
+goal, and only a row that beats its OWN clip is the fault.
 
 **Other fold-ins when the engine opens:** soccer's goals revealed in a list (Muse's report, breaks the suspense principle,
 round 163's own unfinished goal); basketball naming the man who hit THAT three rather than one who hit a three in

@@ -8,18 +8,23 @@
 const {chromium}=require('playwright'), path=require('path');
 let bad=0; const ok=(c,m)=>{ console.log((c?'  ok   ':'  FAIL ')+m); if(!c)bad++ };
 const DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','dist'));
-/* NOT Wrexham: CLAUDE.md records it plays 0 clips live on seed 7. Arsenal is the goldens' own case. */
-const CASES=[['soccer-coach.html','Arsenal',1],['soccer-coach.html','Arsenal',11]];
+/* NOT Wrexham: CLAUDE.md records it plays 0 clips live on seed 7. Arsenal is the goldens' own case.
+   Hockey shares the markup (.wscore, .play, a GOAL tag), so the same measurement transfers: Muse named soccer, and
+   three of their four examples were real, so the sport may simply be the wrong one in the report. */
+const SETS={soccer:[['soccer-coach.html','Arsenal',1],['soccer-coach.html','Arsenal',11]],
+            hockey:[['hockey-coach-pro.html','Boston',1],['hockey-coach-pro.html','Winnipeg',11]]};
+const CASES=SETS[process.env.SPORT||'soccer']||SETS.soccer;
 (async()=>{
   const b=await chromium.launch();
-  let judged=0, leaked=0, maxDrives=0, scoreJudged=0, scoreLeaked=0; const ex=[], exS=[];
+  let judged=0, leaked=0, noClip=0, maxDrives=0, scoreJudged=0, scoreLeaked=0; const ex=[], exS=[];
   for(const [f,team,seed] of CASES){
     const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();
     const errs=[]; p.on('pageerror',e=>errs.push(e.message));
     await p.goto('file://'+path.join(DIST,f));
     await p.waitForTimeout(400);
+    await p.evaluate(m=>{ window.__MODE=m }, process.env.MODE||'on');
     await p.evaluate(([t,sd])=>{
-      newDynasty(t,sd,'T'); S.title=false; S.guide=false; S.watchSpeed='rapid'; S.highlights='on';
+      newDynasty(t,sd,'T'); S.title=false; S.guide=false; S.watchSpeed='rapid'; S.highlights=window.__MODE||'on';
       window.__tick=0; window.__clipAt={}; window.__rowAt={}; window.__scoreAt=[]; window.__lastScore=null;
       if(typeof hlStart==='function'){
         const hs=hlStart;
@@ -69,20 +74,25 @@ const CASES=[['soccer-coach.html','Arsenal',1],['soccer-coach.html','Arsenal',11
     Object.keys(got.rows).forEach(m=>{
       const rowT=got.rows[m], clipT=got.clips[m];
       judged++;
-      if(clipT==null){ leaked++; if(ex.length<5)ex.push(`seed ${seed}: the goal at ${m}' got its GOAL row at tick ${rowT} and no clip ever played for it`) }
+      /* A goal with NO clip is not a suspense break: the staging budget does not pick every stretch, and where no
+         clip plays the row IS how the player learns of the goal. Only a row that beats its OWN clip is the fault.
+         Counting the no-clip case as a leak reported hockey as broken on 5 goals that were nothing of the kind. */
+      if(clipT==null){ noClip++ }
       else if(rowT<clipT){ leaked++; if(ex.length<5)ex.push(`seed ${seed}: the goal at ${m}' was a row at tick ${rowT}, its clip only started at tick ${clipT}`) } });
     if(errs.length)console.log('   page errors: '+errs.slice(0,2).join(' | '));
     await p.close();
   }
   console.log(`  matches reached ${maxDrives} stretches`);
   ok(judged>0, `judged ${judged} goals`);
+  console.log(`  ${noClip} of those goals had no clip staged at all, which is the budget doing its job, not a leak`);
+  ok(judged-noClip>0, `${judged-noClip} goals had a clip to judge against`);
   ok(leaked===0, `a GOAL row beat its own clip ${leaked} times`);
   ok(scoreJudged>0, `judged ${scoreJudged} scoreline changes against their clips`);
   ok(scoreLeaked===0, `the scoreline moved before the goal's clip ${scoreLeaked} times`);
   ex.forEach(e=>console.log('   '+e)); exS.forEach(e=>console.log('   '+e));
   await b.close();
-  console.log(bad ? (judged===0 ? 'MISMATCH the test judged no goals, so it measured nothing'
-                                : 'MISMATCH soccer reveals a goal in the list before its clip plays')
+  console.log(bad ? ((judged===0||judged-noClip===0) ? 'MISMATCH no goal had a clip to judge against, so this measured nothing'
+                                : `MISMATCH ${process.env.SPORT||'soccer'} reveals a goal in the list before its clip plays`)
                   : 'MATCH no goal reaches the list before its clip');
   process.exit(bad?1:0);
 })();
