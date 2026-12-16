@@ -411,6 +411,38 @@ for a REWATCH are generated at different moments, so they can disagree about whi
 unaffected, because it reads the stored record, and `test/rewatch.js` passes. What could differ is which defender the
 animation draws when an OLD game is rewatched. Small, and it only touches the picture, not any number. Not chased.
 
+### Round 163: basketball's highlights never read the ledger at all (15 December 2026, late)
+
+Muse's complaint, that the highlights credit threes to players who did not score, is REAL, and much bigger than my
+first measurement said. The cause is not an edge case: **the clip path was never wired to the ledger engine 43 added.**
+
+`mk(L,e,d)` at `72_highlights.js:36` builds a clip from an EVENT and picks the shooter itself:
+
+    const idx = kind==="three"||kind==="inside" ? bbSlot(tm,kind,u) : (u%2?0:1);
+    let nm = bbPlayer(tm,idx,u,bnA,offA) || ...
+
+`bbSlot` draws from the team, the kind and the event's own seed `u`. **`d.nm`, the record the box score tallies, is
+never consulted.** `pbNamed`, which does read it, serves the live playback path instead, which is why a probe looking
+for `a.t==="make"` matched 0 of 144 clips. I saw that zero and did not follow it, which cost three wrong hypotheses.
+
+**The size, measured two ways.** Against the whole game's box, 27 of 144 made threes name a man with no three: 19%.
+Against the segment the clip is in, which is the honest test, only 42 of 144 and 46 of 124 are named by the record for
+a made three there, so **63 to 71% are wrong**. The gap between the two numbers is coincidence doing the work:
+`bbSlot`'s weights favour the men who shoot threes, who are also the men with threes in the box, so a wholly invented
+shooter usually lands on somebody who made one somewhere in the game.
+
+**Why there is no quick fix: the two records share no key.** A segment carries 24 possessions in `pl`/`nm` and 2
+entries in `ev`. An event is `{side,k,n,u}` with no possession index, and `u` is a seed, not an index (95 against 24
+possessions). So the highlights and the ledger are parallel records with nothing joining them.
+
+**The join that does exist, and is already measured.** Per segment and per side the clips never show more made threes
+than the record names (0 cases of surplus over 315 segments). So the k-th made-three event for a side can take the
+k-th made-three token for that side. That needs no change to stored data, so it fixes OLD careers too, which an
+engine gate would not.
+
+Three hypotheses this killed, all mine, each by measurement: a coverage gap (8210 of 8210 possessions are named), a
+count surplus (0), and `pl` disagreeing with `nm` (8210 of 8210 agree).
+
 ## Open, not chased
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header
