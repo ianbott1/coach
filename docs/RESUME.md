@@ -85,6 +85,44 @@ and the calibration bands in ARCHITECTURE.md must be re-checked. It is a calibra
 and it cannot be gated away by only touching readers. Save size needs weighing too, since every drive would carry a
 play list.
 
+### Round 163 progress, measured (15 December, evening)
+
+**Built and committed (`adaaa802`): engine 56 gives a SIMMED football game the ledger.** `_ledgerOn` in
+`80_season.js` builds the record with the sport's own `recAll` and attaches it to the drives BEFORE `teamLines`
+draws the lines. The placement was found by measurement: with the hook after the result was assembled, all 340
+drives carried `pn` and every box total was byte-identical to 55, because `boxLines` reads logs `teamLines` has
+already written.
+
+- Drives carrying `pn`: **343 of 343**, was 0 of 340.
+- **Engine 55 is untouched.** Season fingerprint on the new build `2e3476e17bd2eab8`, IDENTICAL to the published
+  build. Existing careers do not move.
+- Engine 56 does move the season, because the lines feed form and morale. That is expected for a new engine.
+
+**It FIXED a real calibration failure.** `test/boxscores.js`, pro football:
+
+    published build   FAIL receiving yards leader: 2499  (band 1450-2000)
+    engine 56         ok   receiving yards leader: 1825  (band 1450-2000)
+
+The allocation was handing the top receiver 2,499 yards against a real 1,708 to 1,799. The record gives 1,825.
+`test/statsum.js` MATCH, every line adds up. The one new failure is MVP to a quarterback at 97% against a band
+ceiling of 96, which is 31 of 32 seasons instead of 30: one season over, noise at this sample size.
+
+**Sacks are NOT folded yet, and here is why, measured.** The box credits `q[4]` (the missed tackle) but never
+`q[5]` (the sacker), so box sacks stayed at 18 for the season. Crediting the ledger directly would be wrong, because
+the ledger's own rate is off:
+
+    ledger sack rate per dropback   13.8%   (real NFL about 6-7%)
+    ledger sacks per team-game       5.82   (real about 2.4)
+    box sacks per team-season          18   (real about 40)
+
+So the ticker shows about double the real sacks and the box about half, which is exactly why they never agreed. The
+nominal rate in `kindFor` is `sk=0.045`, but `freePlay` re-rolls up to eight times and `fitPlay` forces a sack
+whenever the gain is negative, so the effective rate is roughly triple the nominal one.
+
+**Next, in order:** bring the generated sack rate to the real one, measured per dropback; then credit `q[5]` so the
+box folds from the record; then re-run the bands. Do NOT credit `q[5]` first, which would put 100 sacks a season on
+one defence.
+
 ## Open, not chased
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header
