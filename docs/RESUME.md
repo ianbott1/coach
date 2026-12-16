@@ -61,8 +61,11 @@ published build. What is left needs Ian.
    `if(!d||!Array.isArray(d.nm))return null` and nothing else, with no `bbV..()` or `ENGINE_V>=` anywhere in it, so
    it turns on for any career whose seasons carry `d.nm`, which is engine 43 and up. Attempted: `ENG=55` on the
    probe sets `A.ENGINE_V` before `newDynasty`, and the run printed **eng=57 anyway**, so the assignment never took
-   and its clean result is worth nothing. Same shape as the `attrOf` trap. To measure it properly, build the page
-   with `ENGINE_NOW=55` rather than assigning to the global.
+   and its clean result is worth nothing. Same shape as the `attrOf` trap. Measuring it properly would mean building
+   the page with `ENGINE_NOW=55` rather than assigning to the global.
+
+   **DROPPED, on Ian's instruction, 16 December 2026 ("Leave it").** Do not restart this check without him asking
+   for it by name. The reading above stands as a reading.
 
    **A real limit of the FIX itself, found while reading it.** Line 51 picks the man with
    `cand[(u*7+13)%cand.length]` where `cand` is every three-token in the WHOLE PERIOD, so the clip is guaranteed to
