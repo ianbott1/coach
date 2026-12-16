@@ -158,6 +158,45 @@ engine 55 never calls `recAll`. Generating the record directly on 340 fixed driv
 `cbc60a93f94bbe3f` on the published page and the same on the new one. Completion % and the rushing leader are both
 back in band.
 
+### Round 163: the box now folds from the ledger (15 December, evening)
+
+**The testers' complaint is closed.** Muse's first item was "the ticker invents sacks". It did: the ticker read the
+play record and the box drew its own numbers from a coin flip per man per game, so the two could not agree. The box
+now credits `q[5]`, the roster place of the man who made the sack, and where the record covers EVERY opposing drive
+it REPLACES the draw rather than adding to it (the draw is zeroed first, and `tfl` with it, since `tfl` is built
+from `sck`).
+
+**Acceptance test, the complaint itself: box sacks equal ledger sacks, per club, per game, exactly.**
+
+    pro seed 5    17 of 17 games agree   season 43 = 43   2.53 a game
+    pro seed 11   17 of 17 games agree   season 42 = 42   2.47 a game
+    pro seed 23   17 of 17 games agree   season 50 = 50   2.94 a game
+    college       12 of 12 games agree   season 40 = 40   3.33 a game
+    real NFL                                              about 2.4
+
+**A trap worth keeping: `X` holds `{pl,pos,line}` wrappers, not bare lines.** Zeroing the wrapper read `sck` off an
+object that has none, so the draw survived. It showed up as exactly three of 17 games at ledger+1, every one a
+BACKUP carrying `sck 1` with `tfl 0`: the signature of the zeroing taking the tfl and the sack coming back. The
+`+1` was small enough to look like noise and was not, which is why the acceptance test is exact agreement per game
+rather than a season total inside a band.
+
+**Every calibration band now passes in both footballs**, where the published build fails one in each:
+
+    published pro   MISMATCH 1 of 9    FAIL receiving yards leader 2499 (band 1450-2000)
+    published cfb   MISMATCH 1 of 13   FAIL receiving yards leader 2499 (band 1450-2000)
+    engine 56 pro   MATCH 9 of 9       statsum MATCH
+    engine 56 cfb   MATCH 13 of 13     statsum MATCH
+
+The MVP band resolved itself when the sacker was credited, as expected rather than by tuning: 97 (FAIL) to 94,
+inside the 60-96 band, because a pass rusher now has a case. Published is 81.
+
+**Old careers, both gates:** engine 55's whole-season score fingerprint is `2e3476e17bd2eab8` on the published build
+and the new one, and the generator's own record on 340 fixed drives hashes `cbc60a93f94bbe3f` on both, which is the
+only check that covers a WATCHED game in an old career, since `doAdvance` at 55 never calls `recAll`.
+
+**Still to do before this ships:** both footballs' goldens need re-recording, because engine 56 is meant to move the
+lines. Nothing else in the round is open.
+
 ## Open, not chased
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header

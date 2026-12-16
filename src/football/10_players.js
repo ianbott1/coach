@@ -423,6 +423,27 @@ function teamLines44(rng,c){
        });
      }
    }
+       /* round 163 (engine 56): the sacker in the box is the sacker on the pitch. Every play of every drive carries the
+          roster place of the man who brought the quarterback down (72_highlights.js record() element 5, engine 51), so
+          where the record covers EVERY opposing drive it REPLACES the per-game draw above rather than adding to it:
+          the draw is zeroed first, tfl with it, since tfl is built from sck. Measured before this change: the box gave
+          one club 18 sacks in a 17-game season against a real 40 or so, while the ledger behind the same games held
+          102, which is exactly why the ticker and the box never agreed. Where the record does not cover every drive
+          the draw stands, which is round 101's own pattern for the offence. */
+       if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=56){
+         const oppS=c.drives.filter(d=>d.home!==home&&d.start!=null), seenS=oppS.filter(d=>Array.isArray(d.pn));
+         if(oppS.length&&seenS.length===oppS.length){
+           const zero=o=>{ if(!o)return; const had=o.sck||0; if(had){ o.sck=0; if(o.tfl!=null)o.tfl=Math.max(0,(o.tfl||0)-had) } };
+           /* X holds {pl,pos,line} wrappers, not bare lines (see ln above), so the line is what gets zeroed.
+              Measured with the wrapper passed by mistake: three of 17 games came out at ledger+1, every one a
+              BACKUP carrying sck 1 with tfl 0, which is the draw surviving after the zeroing had taken its tfl. */
+           c.act.forEach(x=>zero(L[x.i])); X.forEach(e=>zero(e&&e.line));
+           const realS={};
+           seenS.forEach(d=>d.pn.forEach(q=>{ const ri=q[5]; if(ri!=null&&ri>=0)realS[ri]=(realS[ri]||0)+1 }));
+           Object.keys(realS).forEach(k=>{ const i=+k, pl=c.R[i]||c.R[i%POS.length]||null, o=pl&&ln(pl);
+             if(o){ o.sck=(o.sck||0)+realS[k]; o.tfl=(o.tfl||0)+realS[k]; if(!(o.tkl>0))o.tkl=1 } });
+         }
+       }
   return c.act.map(x=>({pl:x.pl,pos:x.P,line:L[x.i]})).concat([...X.values()]);
 }
 function addStats(dst,src){
