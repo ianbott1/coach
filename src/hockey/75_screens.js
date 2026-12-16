@@ -212,7 +212,7 @@ function rowsOf(g,drives){
       return }
     (d.ev||[]).filter(shown).forEach(e=>{
       if(e.k==="goal"){ if(e.side==="home")sh++; else sa++ }
-      if(e.k==="swap"){ const t=hkEventText(g,e,sw); sw[e.side]=true; rows.push({m:hkEvClk(e,g&&g.drives),team:t.team,tag:"",text:t.text,h:sh,a:sa}); return }
+      if(e.k==="swap"){ const t=hkEventText(g,e,sw); sw[e.side]=true; rows.push({m:hkEvClk(e,drives),team:t.team,tag:"",text:t.text,h:sh,a:sa}); return }
       let t=hkEventText(g,e,sw,used);
       // two goals by one side in the same minute read as one goal twice (Grokbot: the same scorer at
       // 42', near-identical text): the second gets another scorer and finish (names are words only)
@@ -224,7 +224,7 @@ function rowsOf(g,drives){
           const t2=hkEventText(g,Object.assign({},e,{w:((e.u||0)+37*k)%100}),sw);
           if(!sameAs(t2)){ t=t2; break } }
       if(e.k==="goal"){ last={m:e.m,side:e.side,text:t.text}; said.add(t.text) }
-      rows.push({m:hkEvClk(e,g&&g.drives),team:t.team,tag:t.tag,text:t.text,h:sh,a:sa,cue:t.cue,goal:e.k==="goal"}) });
+      rows.push({m:hkEvClk(e,drives),team:t.team,tag:t.tag,text:t.text,h:sh,a:sa,cue:t.cue,goal:e.k==="goal"}) });
   });
   return rows;
 }

@@ -506,6 +506,12 @@ power-play goals still sat above their own penalty there. `hkEvT` and `hkEvClk` 
 power-play goal one second behind the penalty that justifies it; after that, 0 of 38 and 0 of 47, while the published
 build still fails the same check with 6. Two surfaces were fixed in the end, and only the second one mattered.
 
+A follow-up the advisor caught: the first version passed `g&&g.drives` inside `rowsOf(g,drives)`, which iterates its
+`drives` PARAMETER, so `g.drives` is a different thing and would leave the rows unclamped while the clip that joins
+to them by clock string is clamped, dropping exactly the clamped goals. Corrected to pass the parameter. Stated
+honestly: hk-clipjoin, highlights and rewatch MATCH, and they also MATCHed before the correction, so the argument was
+wrong in principle rather than a failure I observed.
+
 **Neither of hockey's two on-point tests covered this.** `hk-pp-goal` asserts no even-strength goal sits inside a
 penalty, the opposite direction, and `hk-goal-order` checks the order of box-score rows, not the drawn clock. So the
 clock had no guard, which is why the fault survived to a tester.
@@ -516,9 +522,14 @@ Muse's four complaints are evidence for one claim, "one event ledger every scree
 "reveals goals in a list", is not a UI leak: the same section names the measured fault round 153's own tier found
 independently, a man who played in a match being lost from its box score because the stored XI holds roster indices.
 
-**What is REAL, measured in all five sports.** A man who leaves the club is erased from the box score of a match he
-played in: soccer, football, basketball, hockey and baseball all say NO to "is he still in that match's box". Your
-record of a season loses its players as the squad turns over.
+**What reproduces, in all five sports.** A man who leaves the club is dropped from the box score of a match he
+played in: soccer, football, basketball, hockey and baseball all say NO to "is he still in that match's box", both
+when he is removed from the roster and when another club's man is put in his slot, which is the shape `tdAfter` uses.
+
+**How far that goes, and no further.** Both probes mutate `SEA.roster` by hand; neither went through the game's own
+trade call, so what a real transfer does end to end is still untested, and a man who moves to another club may well
+be drawn from THAT club's roster instead of vanishing. Until that is run, read this as "the box draws from the
+current roster, so a slot that changes hands changes the old match's list", not as "the game loses your players".
 
 **Three alarms of mine that measurement killed, in order.**
 
