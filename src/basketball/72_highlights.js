@@ -38,10 +38,22 @@ const HL_SPORT=(function(){
     const r=mulberry32((u*131+(typeof e.m==="string"?e.m.length*977:0)+(e.side==="home"?17:29))>>>0);
     const kind=e.k==="last"||e.k==="lastmiss"?(e.choice==="three"?"three":"two"):e.k;
     const made=e.k!=="lastmiss";
-    const idx=kind==="three"||kind==="inside"?bbSlot(tm,kind,u):(u%2?0:1);
+    /* round 163 (Muse): the man the RECORD names, not a man drawn from the event's seed. mk built its shooter with
+       bbSlot(tm,kind,u) and never read d.nm, the very record the box score tallies, so the highlights and the box
+       disagreed about who shot: measured against the segment the clip sits in, 63 to 71% of shown threes named a
+       man the record does not credit there. Not engine-gated on purpose: d.nm has been stored since engine 43, so
+       reading it fixes careers that already exist, and no number moves either way, only the name. Spends no new
+       dice: the choice is taken with the event's own u. */
+    const bbLedNm=(()=>{ if(!d||!Array.isArray(d.nm))return null;
+      const sd=e.side==="home"?"h":"a", k0=e.k==="lastmiss"?"x":e.k==="three"?"3":e.k==="inside"?"2":null;
+      if(!k0)return null; const cand=[];
+      d.nm.forEach(s=>{ if(!s)return; String(s).split(" ").forEach(t=>{ if(t&&t[0]===sd&&t[1]===k0){ const j=+t.slice(2); if(j>=0)cand.push(j) } }) });
+      return cand.length?cand[(u*7+13)%cand.length]:null })();
+    const idx=bbLedNm!=null?bbLedNm:kind==="three"||kind==="inside"?bbSlot(tm,kind,u):(u%2?0:1);
     const bnA=!!(d&&d.bn&&d.bn[e.side]), bnD=!!(d&&d.bn&&d.bn[e.side==="home"?"away":"home"]);
     const offA=typeof bbOff==="function"?bbOff(d,e.side,tm):null, offD=typeof bbOff==="function"?bbOff(d,e.side==="home"?"away":"home",e.side==="home"?g.away:g.home):null;
-    let nm=""; try{ nm=bbPlayer(tm,idx,u,bnA,offA)||(e.k==="last"||e.k==="lastmiss"?bbStar(tm):"") }catch(er){}
+    let nm=""; try{ const RL=(typeof SEA!=="undefined"&&SEA.roster&&SEA.roster[tm])||null;
+          nm=(bbLedNm!=null&&RL&&RL[bbLedNm]&&RL[bbLedNm].n)||bbPlayer(tm,idx,u,bnA,offA)||(e.k==="last"||e.k==="lastmiss"?bbStar(tm):"") }catch(er){}
     if(e.k==="last"||e.k==="lastmiss"){ try{ nm=bbStar(tm) }catch(er){} }
     // the spot: a three from the corner, the wing or the top; inside at the rim; a two from the elbow
     const spot=kind==="three"?[[0.92,0.035],[0.77,0.14],[0.69,0.5],[0.77,0.86],[0.92,0.965]][Math.floor(r()*5)]:kind==="inside"?[0.93,0.5+(r()-0.5)*0.12]:[0.84,0.38+r()*0.24];

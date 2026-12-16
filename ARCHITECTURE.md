@@ -6398,6 +6398,19 @@ seasons, 2 pro and 4 college careers): see CHANGELOG-review/integrity.md.
 - Soccer: the Premier League is a little too predictable (rank corr ~0.9).
 - Pro hockey: year-to-year correlation of records 0.40 (NHL ~0.5).
 
+## Round 163, second piece (15 December 2026): basketball's highlights read the ledger
+
+Muse reported that the highlights credit threes to players who did not score. Real, and the cause was that the clip
+path had never been wired to the ledger engine 43 added: `mk` picked its shooter with `bbSlot(tm,kind,u)` from the
+event's own seed and never consulted `d.nm`, the record the box score tallies. Measured against the segment each clip
+sits in, 63 to 71% of shown threes named a man the record does not credit there; against the whole game's box it looked
+like 19%, because `bbSlot` favours the men who shoot threes and so usually lands on somebody who made one somewhere.
+
+`mk` now reads the segment's tokens for that side and kind and takes one with the event's own `u`, with the drawn man
+and the named man following the same choice. After: 144 of 144 and 124 of 124 agree with the record, 0 with no three in
+the box. Not engine-gated, since `d.nm` has been stored since engine 43 and no number moves: the fast golden's only
+differing field is `universe`, which differs identically on a clean build of HEAD, so nothing was re-recorded.
+
 ## Round 163 (15 December 2026): football's event ledger; engine 56
 
 Muse's first tester item and Instinct's second were the same thing: one event ledger that every screen reads from.

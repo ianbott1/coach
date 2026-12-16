@@ -443,6 +443,29 @@ engine gate would not.
 Three hypotheses this killed, all mine, each by measurement: a coverage gap (8210 of 8210 possessions are named), a
 count surplus (0), and `pl` disagreeing with `nm` (8210 of 8210 agree).
 
+### Round 163: basketball's highlights now name the man the record names (15 December 2026, late)
+
+The fix is four lines in `mk`: before choosing a shooter, read the segment's own tokens for that side and that kind
+(`3` a made three, `2` inside, `x` a missed three) and take one with the event's own `u`. `idx` and the displayed name
+both follow it, so the man drawn and the man named are the same, which is football's pitch lesson applied here.
+
+    before   63 to 71% of shown threes named a man the record does not credit in that segment
+    after    144 of 144 and 124 of 124 match the record, and 0 of them lack a three in the box
+
+**Deliberately NOT engine-gated.** `d.nm` has been stored since engine 43, so reading it corrects careers that already
+exist, and nothing numeric moves either way. Measured: the fast golden's only differing field is `universe`, and
+**that difference is pre-existing** (HEAD's own build, with zero occurrences of the new code, differs identically), so
+the change moves no golden field at all, `screens` included. The goldens were therefore NOT re-recorded: re-recording
+would have baked the pre-existing difference in.
+
+Tests: bb-ledger, bb-reads, bb-gameday, bb-calibrate, highlights, rewatch and live-stats all pass. bb-screens
+MISMATCHes on "the record book has no basketball leaders or career lines", and fails identically on the published
+build, so it is pre-existing and not this change.
+
+**Open, and not mine:** basketball's fast golden differs from its record in `universe` on a clean build of HEAD. That
+is the same field CLAUDE.md records as differing in five of the seven sports, but here it is on one engine against its
+own record, which that note does not cover. Not chased.
+
 ## Open, not chased
 
 - **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header
