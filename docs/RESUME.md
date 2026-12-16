@@ -44,7 +44,19 @@ published build. What is left needs Ian.
    (6 of 38 and 7 of 47 above their own penalty before, 0 and 0 after, the published build still failing at 6).
    Soccer's goals revealed in a list is NOT started.
 
-   **Basketball's threes: STARTED, and the first probe is not to be believed.** `tools/measure/bb-three-credit.js`
+   **Basketball's threes: STARTED, nothing proved, and the honest state is written out below.** Three instruments
+   were tried in one sitting and every one of them was caught by its own guard before it could claim anything. That
+   is the only good news here; no fault has been shown and none has been ruled out.
+
+   **Try three, which is the one to finish:** compare the engine's OWN two records for a possession rather than
+   anything a clip carries. `pbPlan(d).P[pi].acts` is what the screen draws, with `a.j` the man's slot on a make;
+   `d.nm[pi]` is the token string the box tallies. If they disagree, the highlight names a man the box does not
+   credit, which is exactly the report. **It cannot run as written: `pbPlan` is not a global**, so the harness's
+   `expose` hands back `undefined` and the probe finds 0 makes and says so. Either expose it from
+   `src/basketball/72_highlights.js`, or walk the same tokens through `HL_SPORT.liveStats`, which IS reachable and
+   does the identical token walk at `72_highlights.js:449`.
+
+   **Try one, and do not quote it.** `tools/measure/bb-three-credit.js`
    checks every made-three clip against the engine's own record for that possession (`d.nm[i]`, tokens
    `<side h/a><kind><roster index>`, kind 3 a made three, a an assist). It reports one case where the clip says
    Etheridge and the record's three is Thompson (`h37 ha4 hx7 hr0`). **Do not quote that as a fault.** It checked
