@@ -97,7 +97,20 @@ drive the match? Measurement first; no engine change until a run says which posi
 2. Football's own remaining shape fields (only `blk` and `rsh` were measured).
 3. Then, and only then, give weight to whatever turns out to be decoration, gated on engine 58.
 
-## BUG, shipped and live: baseball's tactics do nothing, because BS_SHK does not exist
+## FIXED on this branch, engine 58: baseball's tactics now do something
+
+Built and measured. `BS_SHK` is defined (`con gap eye dis pow spd`, the fit keys a hitter really carries; the fits
+also name `stl` and `bsr`, which no hitter has, so they read nothing and are left out rather than invented), and
+`bsTacShape` now sums each man's gap to his OWN rating over the nine who bat, the hurt excluded, with NO centring.
+  - engine 57 is untouched, proven: the fast golden is `f6f72b5e4ed83d18` on both this build and the published root.
+  - at 58 all 30 clubs have a shape; `tacEdge` for my club runs -0.30 (plate=work) to +0.34 (plate=early).
+  - the advice bands were never calibrated, because the old code never ran: at the old `/20` the two strong bands
+    NEVER fired and 75 of 120 club-options were flat. At `BS_SHK_DIV=10` the spread is +-0.233 and the bands run
+    16 / 26 / 38 / 24 / 16.
+  - runs a game stays in band: 8.75 and 8.85 at 58 against 8.74 and 8.91 at 57, target 8.82.
+  - `test/bs-tactics.js` passes here and FAILS on the published root forced to 58 (every shape null, no band fires).
+
+## The bug it fixes, shipped and live since engine 51
 
 Measured on the published build, engine 57. `BS_SHK` is **undefined at runtime**: it is read in `bsTacShape`
 (`src/baseball/14_tactics.js:85`) and defined nowhere in `src/`. So `bsTacShape` throws on its first line, its own
@@ -113,9 +126,11 @@ The two tactic groups are `plate` and `run`. This is Ian's own design principle 
 drive what happens"), and it is the reason baseball's attributes could not be swept: the shape that would carry them
 is null.
 
-The fix is the fold map Ian asked for, not a resurrection of the old average. `bsTacShape` centred every field on the
-club's own mean (`T[k]=(T[k]-m)/20`), so raising one attribute lowered every other field: no isolated lever, which is
-exactly this morning's chaos. Basketball's `bbShapeOf` sums `m*W[k]*(A[k]-p.r)` per field through `BB_FOLD43` with no
+The fix is the fold map Ian asked for, not a resurrection of the old average. `bsTacShape` centred every field on
+the club's own mean (`T[k]=(T[k]-m)/20`), so even had it run, raising one attribute would have lowered every other
+field: no isolated lever. **It cannot explain this morning's chaos, though, and an earlier draft of this note said it
+could: a function that always returned null changed nothing at all.** Why a +1 dose moved fielding by 36 wins is
+still unexplained, and the shape was never in that path. Basketball's `bbShapeOf` sums `m*W[k]*(A[k]-p.r)` per field through `BB_FOLD43` with no
 centring, which is why its control held at `worstOther=0.000`. Baseball's weighted keys are `con pow eye spd fld arm`
 for position players and `stf ctl sta` for pitchers (`ATTRS.w`: C 6, IF 5, OF 5, DH 3, P 3).
 

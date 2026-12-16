@@ -80,14 +80,37 @@ function sportTacCpu(sea){
     }catch(e){}
     out[t]=o });
   return out }
+/* ENGINE 58: baseball's tactical shape, which until now did not exist.
+   `BS_SHK` was read on the line below and DEFINED NOWHERE in src/, so this function threw on its first statement,
+   its own catch returned null, and every consumer took a null branch: `tacEdge` returned 0 for all six options on
+   the published build (measured), the advice line returned "", and the computer clubs fell back to a hash of club
+   and year instead of their squads. `bsTacOn()` is ENGINE_V>=51, so baseball has carried visible tactics that did
+   nothing since engine 51.
+   The keys are the ones the options' own `fit` asks for, and only those a hitter really carries: `attrOf` gives a
+   hitter con avk bnt ld opp vsl vsr clu pow gap pul eye dis spd fld frm blk cal err arm, and the fits name
+   eye dis pow con gap spd stl bsr, so `stl` and `bsr` read nothing and are left out rather than invented.
+   NO MEAN-CENTRING, which is the point. The old line divided each field by the club's own mean across fields
+   (`(T[k]-m)/20`), so raising one attribute lowered every other field and no field could ever move alone.
+   Basketball's bbShapeOf sums each man's gap to his OWN rating per field and nothing else, which is why its control
+   holds at worstOther=0.000. This does the same: the mean over the nine who bat of (attribute - that man's rating),
+   on the same /20 scale the advice bands were written for. */
+const BS_SHK=["con","gap","eye","dis","pow","spd"];
+/* The scale the advice bands read. The old divisor was 20 and had never run, so nothing calibrated it: measured over
+   30 clubs x 4 fitted options at 20, the fits spanned -0.117..+0.117 and the two strong bands (|v|>0.12, "Your men
+   are built for this" / "This asks your men for what they haven't got") NEVER fired, with 75 of 120 flat. */
+const BS_SHK_DIV=10;
+function bsV58(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=58 }
 function bsTacShape(sea,team){
+  if(!bsV58())return null;        /* a 51-to-57 season keeps the behaviour it was played with: no edge, no advice */
   try{ const R=sea&&sea.roster&&sea.roster[team]; if(!R)return null;
+    const hurt=sea.talent?new Set(sea.talent.active(team).map(x=>x.idx)):null;
     const T={}, n={}; BS_SHK.forEach(k=>{ T[k]=0; n[k]=0 });
-    R.slice(0,9).forEach(p=>{ const A=typeof attrOf==="function"?attrOf(p):null; if(!A)return;
-      BS_SHK.forEach(k=>{ if(typeof A[k]==="number"){ T[k]+=A[k]; n[k]++ } }) });
-    let m=0,c=0; BS_SHK.forEach(k=>{ if(n[k]){ T[k]=T[k]/n[k]; m+=T[k]; c++ } });
-    m=c?m/c:0; BS_SHK.forEach(k=>T[k]=(T[k]-m)/20);     /* a deviation from this club's own mean, on the 1-20 scale */
-    return T }catch(e){ return null } }
+    R.slice(0,9).forEach((p,i)=>{ if(!p||(hurt&&hurt.has(i)))return;
+      const A=typeof attrOf==="function"?attrOf(p):null; if(!A)return;
+      const r=p.r||0;
+      BS_SHK.forEach(k=>{ if(typeof A[k]==="number"){ T[k]+=(A[k]-r); n[k]++ } }) });
+    let any=0; BS_SHK.forEach(k=>{ T[k]=n[k]?(T[k]/n[k])/BS_SHK_DIV:0; if(n[k])any=1 });
+    return any?T:null }catch(e){ return null } }
 
 function bsTacFit(S0,O){
   if(!O||!O.fit||!S0)return 0;
