@@ -1169,8 +1169,18 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 @keyframes wxblow{from{transform:translateX(calc(var(--wxh) * -1.4));opacity:0}
   25%{opacity:0.22} 75%{opacity:0.22} to{transform:translateX(calc(var(--wxh) * 1.4));opacity:0}}
 @media (prefers-reduced-motion:reduce){ .wxfx .wxp{animation:none} }
+/* round 164: the rewatch scrubber. Full width on its own line under the buttons, with a thumb big enough for a
+   thumb (44px of height on the control, the touch target the phone shots are read against). */
+.wctls{flex-wrap:wrap}   /* the REWATCH bar only: the live bar shares .wctl and its layout is left alone */
+.wscrub{flex:1 1 100%;min-width:180px;height:44px;margin:2px 0 0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+.wat{flex:0 0 auto;min-width:64px;text-align:center;font-variant-numeric:tabular-nums;opacity:.85;font-size:13px}
+.wscrub:focus{outline:2px solid var(--ink,#8ab);outline-offset:2px}
+.wscrub::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:rgba(255,255,255,.22)}
+.wscrub::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.22)}
+.wscrub::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:none;margin-top:-8px;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.wscrub::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:none;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 </style>
-<script>const BUILD_ID="1819f29";
+<script>const BUILD_ID="b68aa19";
 /* ============ league: pro basketball ============ */
 /* Thirty franchises, named by city, in six divisions of five. Players are
    fictional. The structure is the real league's: an 82-game schedule,
@@ -2431,7 +2441,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||55);   // 54 (round 154): the match record carries WHO PLAYED by stable id, so a transfer cannot rewrite a past box. 53 (round 153): weather in the four outdoor games, generated purely so a replay and a reload get the same sky (core 16_weather.js). // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||57);   // 54 (round 154): the match record carries WHO PLAYED by stable id, so a transfer cannot rewrite a past box. 53 (round 153): weather in the four outdoor games, generated purely so a replay and a reload get the same sky (core 16_weather.js). // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -5771,10 +5781,25 @@ const HL_SPORT=(function(){
     const r=mulberry32((u*131+(typeof e.m==="string"?e.m.length*977:0)+(e.side==="home"?17:29))>>>0);
     const kind=e.k==="last"||e.k==="lastmiss"?(e.choice==="three"?"three":"two"):e.k;
     const made=e.k!=="lastmiss";
-    const idx=kind==="three"||kind==="inside"?bbSlot(tm,kind,u):(u%2?0:1);
+    /* round 163 (Muse): the man the RECORD names, not a man drawn from the event's seed. mk built its shooter with
+       bbSlot(tm,kind,u) and never read d.nm, the very record the box score tallies, so the highlights and the box
+       disagreed about who shot: measured against the segment the clip sits in, 63 to 71% of shown threes named a
+       man the record does not credit there. Not engine-gated on purpose: d.nm has been stored since engine 43, so
+       reading it fixes careers that already exist, and no number moves either way, only the name. Spends no new
+       dice: the choice is taken with the event's own u. */
+    const bbLedNm=(()=>{ if(!d||!Array.isArray(d.nm))return null;
+      const sd=e.side==="home"?"h":"a", k0=e.k==="lastmiss"?"x":e.k==="three"?"3":e.k==="inside"?"2":null;
+      if(!k0)return null; const cand=[];
+      d.nm.forEach(s=>{ if(!s)return; String(s).split(" ").forEach(t=>{ if(t&&t[0]===sd&&t[1]===k0){ const j=+t.slice(2); if(j>=0)cand.push(j) } }) });
+      return cand.length?cand[(u*7+13)%cand.length]:null })();
+    const idx=bbLedNm!=null?(bbLedNm%((typeof POS!=="undefined"&&POS.length)||5)):kind==="three"||kind==="inside"?bbSlot(tm,kind,u):(u%2?0:1);   /* the SPOT, as pbNamed does with j%5: idx indexes the five drawn (rec ends on it and the dot is labelled there),
+        so a roster index for a bench man put the label outside the five. Measured after I first got this wrong and
+        pushed it: 43 of 187 and 47 of 158 clips labelled a dot that was not on the floor, against 0 of 187 and 0 of
+        158 on the published build. The exact man still comes from the roster for the NAME, just below. */
     const bnA=!!(d&&d.bn&&d.bn[e.side]), bnD=!!(d&&d.bn&&d.bn[e.side==="home"?"away":"home"]);
     const offA=typeof bbOff==="function"?bbOff(d,e.side,tm):null, offD=typeof bbOff==="function"?bbOff(d,e.side==="home"?"away":"home",e.side==="home"?g.away:g.home):null;
-    let nm=""; try{ nm=bbPlayer(tm,idx,u,bnA,offA)||(e.k==="last"||e.k==="lastmiss"?bbStar(tm):"") }catch(er){}
+    let nm=""; try{ const RL=(typeof SEA!=="undefined"&&SEA.roster&&SEA.roster[tm])||null;
+          nm=(bbLedNm!=null&&RL&&RL[bbLedNm]&&RL[bbLedNm].n)||bbPlayer(tm,idx,u,bnA,offA)||(e.k==="last"||e.k==="lastmiss"?bbStar(tm):"") }catch(er){}
     if(e.k==="last"||e.k==="lastmiss"){ try{ nm=bbStar(tm) }catch(er){} }
     // the spot: a three from the corner, the wing or the top; inside at the rim; a two from the elbow
     const spot=kind==="three"?[[0.92,0.035],[0.77,0.14],[0.69,0.5],[0.77,0.86],[0.92,0.965]][Math.floor(r()*5)]:kind==="inside"?[0.93,0.5+(r()-0.5)*0.12]:[0.84,0.38+r()*0.24];
@@ -5792,6 +5817,10 @@ const HL_SPORT=(function(){
     const opp=e.side==="home"?g.away:g.home, seg=d&&typeof d.seg==="number"?d.seg:-1;
     const floor=(team,salt,shooter,bn)=>onFloor(team,salt,seg,bn,shooter?idx:-1,nm,shooter?offA:offD);
     const an=hlNamed(tm,floor(tm,"a",true,bnA)), dn=hlNamed(opp,floor(opp,"d",false,bnD)), kits=hlKits(g.home,g.away);
+    /* the dot the clip labels sits at idx, and onFloor fills the five by rotation without honouring the name, so a man
+       the record names off the bench could be labelled with the starter who shares his spot: 7 of 187 and 6 of 158
+       before this line. The man named and the man drawn are one by construction after it. */
+    if(bbLedNm!=null&&an&&idx>=0&&idx<an.length){ try{ const one=hlNamed(tm,[bbLedNm]); if(one&&one[0])an[idx]=one[0] }catch(er){} }
     const legend=[{team:tm,kit:kits[e.side==="home"?0:1],list:an.filter(Boolean)},{team:opp,kit:kits[e.side==="home"?1:0],list:dn.filter(Boolean)}];
     return {kind,made,last,e,tm,home:e.side==="home",W,rec,nm:nm?String(nm).split(" ").slice(-1)[0]:"",m:e.m,base:(last?3600:2600)+(made?BB_CEL:0),inks,an,dn,legend,
       andOne:kind==="inside",text:""};
@@ -6478,13 +6507,16 @@ function watchView(){
       <span class="pscore">${e.a}&ndash;${e.h}</span></div>`).join("")
       ||`<div class="empty">${owlMark(40)}<span>Waiting for the tip&hellip;</span></div>`}</div>
     <div class="actionbar">
-      ${done?`<button class="advance" id="wdone">Back to the season</button>`
+      ${done?`<button class="wbtn" id="wrew" title="Or press the left arrow">&larr; Back into the game</button><button class="advance" id="wdone">Back to the season</button>`
       :`<div class="wspeed">${SPEEDS.map(s=>`<button class="spbtn" data-speed="${s[0]}"
           aria-pressed="${(S.watchSpeed||"normal")===s[0]}">${s[2]}</button>`).join("")}</div>
-        <div class="wctl">
+        <div class="wctl wctls">
+          <button class="wbtn" id="wrew" title="Or press the left arrow">&larr; Back</button>
           <button class="wbtn" id="wpause">${watch.paused?"&#9654; Play":"&#10073;&#10073; Pause"}</button>
           <button class="wbtn ${watch.paused?'hot':''}" id="wstep" title="Or press the right arrow">Next &rarr;</button>
           <button class="wbtn" id="wskip">Skip</button>
+          <input class="wscrub" id="wscrub" type="range" min="0" max="${Math.max(0,watch.script.length-1)}" value="${Math.max(0,Math.min(watch.i,watch.script.length-1))}" aria-label="Move through the game">
+          <span class="wat" id="wat">${typeof watchAtLabel==="function"?watchAtLabel(watch.script[Math.max(0,Math.min(watch.i,watch.script.length-1))],watch.i):""}</span>
         </div>`}
     </div></div>`;
 }
@@ -6649,6 +6681,11 @@ class Season{
      appear get no line. Seasons begun before keep the old per-player lines (gameStats, on the season's numbers), so
      a save replays as it was played. */
   _creditV4(a,b,hp,ap,drives){
+    /* round 163 (engine 56): the ledger is attached HERE, before teamLines, because this is the only point where
+       it can reach the box. Measured with the hook placed later, after the result was assembled: all 340 drives
+       carried pn and EVERY box total was byte-identical to engine 55, because boxLines reads the player game logs
+       that teamLines has already written. The record has to exist before the lines are drawn, not after. */
+    this._ledgerOn(a,b,drives);
     [[a,hp,ap,"home"],[b,ap,hp,"away"]].forEach(([tm,pf,pa,side])=>{
       const R=this.roster[tm]; if(!R)return;
       const hurt=new Set(this.talent.active(tm).map(x=>x.idx));
@@ -6882,6 +6919,23 @@ class Season{
      postseason only where the sport counts it (college: bowls and the
      tournament are part of the record; the pros and English play-offs aren't) */
   countsInRecord(){ return this.phase==="week"||!!LEAGUE.postRecord }
+  /* round 163 (engine 56): ONE LEDGER, for a simmed game too. A game the player watched kept its plays
+     (99_app.js:547, round 136's recAll at engine 44) and the box credited them; a SIMMED game kept none, so
+     football/10_players.js fell back to inventing tackles and sacks with a coin flip (its give(), r2.r()<0.20).
+     The two surfaces then had no record in common and agreed only by luck, which is the testers' "the ticker
+     invents sacks". Measured before building: recAll produced a record for 20 of 20 simmed drives, naming the
+     sacker, and only the user's own games store drives at all (17 of 272 in a season), so this is cheap.
+     Gated at 56, so a season already in progress is untouched. Sport-neutral: any sport whose HL_SPORT offers
+     recAll gets the same treatment, and one that does not is left exactly as it was. */
+  _ledgerOn(home,away,drives){
+    if(typeof ENGINE_V==="undefined"||ENGINE_V<56)return drives;
+    if(!Array.isArray(drives)||!drives.length)return drives;
+    if(typeof HL_SPORT==="undefined"||!HL_SPORT||typeof HL_SPORT.recAll!=="function")return drives;
+    const L={g:{home:home,away:away},drives:drives,restAt:null};
+    drives.forEach(d=>{ if(!d||Array.isArray(d.pn))return;
+      try{ const pn=HL_SPORT.recAll(L,d); if(pn&&pn.length)d.pn=pn }catch(e){} });
+    return drives }
+  _ledger(r){ if(r&&Array.isArray(r.drives))this._ledgerOn(r.home,r.away,r.drives); return r }
   _rs(t){ return LEAGUE.recText?LEAGUE.recText(t,this,this.rec[t]):this.rec[t][0]+"-"+this.rec[t][1] }   // the record a game line shows: hockey keeps its overtime losses, soccer its draws (Grokbot)
   cupWeek(w){ return this.sched.some(g=>g.week===w&&g.cup) }
   _week(part){
@@ -6933,7 +6987,7 @@ class Season{
         }
         r.hrank=prev[g.home];r.arank=prev[g.away];
         r.hrec=this._rs(g.home); r.arec=this._rs(g.away);
-        if((this.userTeam===g.home||this.userTeam===g.away)&&!r.drives)r.drives=this._userDrives;   // a played game keeps its own drives (an earlier game's replaced them, and Rewatch showed a different game: Muse)
+        if((this.userTeam===g.home||this.userTeam===g.away)&&!r.drives)r.drives=this._userDrives; this._ledger(r);   // a played game keeps its own drives (an earlier game's replaced them, and Rewatch showed a different game: Muse)
         out.push(r) });
       } finally { this.rng=keepRng }
       this.poll.update(out,this.elo);
@@ -6952,7 +7006,7 @@ class Season{
       r.hrank=prev[g.home];r.arank=prev[g.away];
       r.hrec=this._rs(g.home);
       r.arec=this._rs(g.away);
-      if((this.userTeam===g.home||this.userTeam===g.away)&&!r.drives)r.drives=this._userDrives;   // a played game keeps its own drives (an earlier game's replaced them, and Rewatch showed a different game: Muse)
+      if((this.userTeam===g.home||this.userTeam===g.away)&&!r.drives)r.drives=this._userDrives; this._ledger(r);   // a played game keeps its own drives (an earlier game's replaced them, and Rewatch showed a different game: Muse)
       out.push(r);
     });
     /* a European tie is Europe's business only: it is in the week so it can be watched, and it is kept out of
@@ -7980,7 +8034,7 @@ function draftNightHTML(){
       +(old.length?`<details class="dnfold"><summary>${nOf(old.length,"earlier pick")}</summary>${old.map(d=>tick(d,0,null)).join("")}</details>`:"")
       +now.map((d,i)=>tick(d,i,null)).join("")
       +(seen.length?dnRoomLines(D,t,seen,P.board||[]):"")
-      +(waiting
+      +((waiting&&D.stop)
         ? `<div class="dnwait">${nOf(waiting,"pick")} still to come before you are up.</div>`
           +`<button class="skip" data-dnone="1">${shownN?"Next pick":"Start the draft"}</button>`
           +`<button class="skip" data-dnskip="1">Skip to my pick</button>`
@@ -8002,7 +8056,13 @@ function draftNightHTML(){
         +(pin.length?`<div class="grouphead">Worked out, further down your list</div>`+pin.map(p=>dnRowHTML(p,t,lab(p),true)).join(""):""); }
     if(s.next)h+=`<div class="note">"Likely there" is a mock of the picks before your next one, from your scouts' numbers; other teams see the class their own way.</div>`;
     h+=`<button class="skip" data-dnrest="1">Let my staff make the rest of my picks</button>`;
-  }else if(waiting){
+    /* round 160: ...and only while one is. `waiting` counts the picks since your last one that you have not
+     revealed yet, and it never asked whether you still had a pick coming. So once your class was complete the
+     room still said "The draft is under way" and "N picks still to come BEFORE YOU ARE UP", when you were not up
+     again. Measured in all three sports that hold a draft: every pick made, dnState().stop null, and the banner
+     still reading "under way". dnState().stop is the right signal, since it runs the draft up to your next pick
+     and returns nothing when you have none. */
+  }else if(waiting&&D.stop){
     /* the room is still filling: the picks lead, your board waits its turn */
     h+=`<div class="banner"><div class="bkick">Round ${D.stop?D.stop.round:1}</div>`
      + `<div class="btitle">${shownN?"On the clock, elsewhere.":"The draft is under way."}</div>`
@@ -16479,6 +16539,57 @@ function stepWatch(){
   if(watch.i<watch.script.length){ if(watch.i+1<watch.script.length&&typeof hlWatchAt==="function")hlWatchAt(watch.i+1); watch.i++;}
   tickWatch();
 }
+/* round 164 (Ian: "a Watch Game button that I thought let you watch the whole thing as you want"). It did let you
+   watch it and step forward; what it could not do was go BACK or land on a chosen moment. Both are cheap here because
+   the rewatch is stateless: every sport draws `watch.script.slice(0,watch.i+1)` and each row carries its own clock and
+   its own score, so any index renders on its own and seeking is a re-slice, not a replay. Seeking pauses, because a
+   scrub that then ran on would take the moment away again. */
+/* round 164: going BACK has to bring the clips back with it. hlWatchAt walks a one-way counter (P.next), so a drive
+   whose clips have played is finished for ever, and the first measurement of the scrubber found exactly that: six clips
+   going forward through a stretch and none at all the second time, the words returning without the pitch. Rewinding the
+   counter to the drive the row you land on belongs to lets it play again. The staging budget is left alone on purpose:
+   hlSeen holds the drive objects, so a replayed drive is already in it and counts once, however often it is watched. */
+function watchRewind(n){
+  const P=watch&&watch.hl; if(!P||!P.end||!P.end.length)return;
+  let own=P.end.findIndex(e=>e>n); if(own<0)own=P.end.length-1;
+  while(own>0&&P.end[own-1]===P.end[own])own--;   // a drive that added no row of its own belongs with the one before it
+  if(P.next<=own)return;
+  P.next=own;
+  /* the counter alone was not enough: soccer still played its moment once and then nothing, because a sport's own
+     clips() reads the staging budget, and a drive already in hlSeen had spent its share. Put the drives being
+     rewound back to unseen, so watching a moment a second time is the first showing again. The count stays bounded
+     by the number of drives, since a drive leaves the list before it can be added to it twice. */
+  if(watch.g&&watch.g.drives&&P.seen&&P.seen.length){
+    const back=watch.g.drives.slice(own);
+    P.seen=P.seen.filter(d=>back.indexOf(d)<0);
+    P.staged=P.seen.length;
+    if(P.clipped!=null)P.clipped=Math.max(0,Math.round(P.clipped*P.staged/Math.max(1,P.staged+back.length)));
+  }
+}
+function backWatch(){
+  if(!watch)return;
+  if(typeof hlSkip==="function"&&HL.cur&&(!live||live.done)){ watch.hlWait=false; hlSkip() }
+  watch.paused=true; S.watchStep=true;
+  watch.i=Math.max(0,(watch.i||0)-1);
+  watchRewind(watch.i);
+  tickWatch();
+}
+/* the moment under the thumb, in whatever words the sport's own row carries */
+function watchAtLabel(r,n){
+  if(!r)return "";
+  if(r.clock!=null)return (r.q!=null?"Q"+r.q+" ":"")+r.clock;
+  if(r.m!=null)return String(r.m)+(typeof LEAGUE!=="undefined"&&LEAGUE&&LEAGUE.id==="epl"?"'":"");
+  if(r.half!=null)return String(r.half);
+  return "#"+(n+1);
+}
+function seekWatch(n){
+  if(!watch||!watch.script)return;
+  if(typeof hlSkip==="function"&&HL.cur&&(!live||live.done)){ watch.hlWait=false; hlSkip() }
+  watch.paused=true; S.watchStep=true;
+  watch.i=Math.max(0,Math.min(watch.script.length-1,Math.round(+n||0)));
+  watchRewind(watch.i);
+  tickWatch();
+}
 const PRESS_AT={};
 function togglePause(){
   if(!watch)return;
@@ -19158,6 +19269,15 @@ function render0(){
     const wx=el("wexit"); if(wx)wx.onclick=()=>stopWatch(false);
     const pz=el("wpause"); if(pz)pz.onclick=()=>togglePause();
     const st=el("wstep"); if(st)st.onclick=()=>{watch.paused=true;S.watchStep=true;stepWatch()};
+    const bk=el("wrew"); if(bk)bk.onclick=()=>backWatch();
+    /* round 164: `input` must NOT seek. seekWatch renders, render replaces app.innerHTML, and that destroys the very
+       slider the finger is holding: measured with a real ten-step drag, which ended on index 1 of 20 instead of 14.
+       So dragging only writes the readout, which is a textContent change and leaves the DOM alone, and the seek
+       happens on `change`, when the finger comes off. */
+    const sb=el("wscrub");
+    if(sb){ sb.oninput=e=>{ const n=Math.round(+e.target.value||0), r=watch&&watch.script?watch.script[n]:null, lab=el("wat");
+              if(lab)lab.textContent=watchAtLabel(r,n) };
+            sb.onchange=e=>seekWatch(e.target.value) }
     const sk=el("wskip"); if(sk)sk.onclick=()=>stopWatch(true);
     document.querySelectorAll("[data-speed]").forEach(x=>x.onclick=()=>{
       S.watchSpeed=x.dataset.speed; save(); tickWatch();});
@@ -19873,6 +19993,7 @@ window.addEventListener("keydown",e=>{
       if(watch.i>=watch.script.length)stopWatch(false); else togglePause(); return}
     if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();
       watch.paused=true;S.watchStep=true;stepWatch();return}
+    if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault(); backWatch(); return}   /* round 164: and back the other way */
     if(["1","2","3","4"].indexOf(e.key)>=0){e.preventDefault();
       S.watchSpeed=SPEEDS[+e.key-1][0]; save(); tickWatch(); return}
     if(e.key==="Enter"){e.preventDefault();

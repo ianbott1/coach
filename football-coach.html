@@ -612,6 +612,9 @@ details.livestats .lsbox table{font:13px/1.5 'Barlow',system-ui,sans-serif;font-
 .advance.ghost{background:none;border:1px solid var(--line);color:var(--bone)}
 .advance.ghost:hover{border-color:var(--sodium);color:var(--sodium)}
 .introskip.wide{width:100%;text-align:center}
+/* the post asks players to say where they stopped, and the title screen is where they are when they do */
+.tellme{display:block;margin-top:16px;text-align:center;font-family:var(--mono);font-size:11px;line-height:1.6;color:var(--sodium);text-decoration:underline;text-decoration-color:rgba(244,166,58,.38);text-underline-offset:3px}
+.tellme:hover,.tellme:focus-visible{text-decoration-color:var(--sodium);outline:none}
 .buildid{margin-top:14px;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .titlefoot{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
  color:var(--muted);margin-top:30px;opacity:.7}
@@ -1166,8 +1169,18 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 @keyframes wxblow{from{transform:translateX(calc(var(--wxh) * -1.4));opacity:0}
   25%{opacity:0.22} 75%{opacity:0.22} to{transform:translateX(calc(var(--wxh) * 1.4));opacity:0}}
 @media (prefers-reduced-motion:reduce){ .wxfx .wxp{animation:none} }
+/* round 164: the rewatch scrubber. Full width on its own line under the buttons, with a thumb big enough for a
+   thumb (44px of height on the control, the touch target the phone shots are read against). */
+.wctls{flex-wrap:wrap}   /* the REWATCH bar only: the live bar shares .wctl and its layout is left alone */
+.wscrub{flex:1 1 100%;min-width:180px;height:44px;margin:2px 0 0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
+.wat{flex:0 0 auto;min-width:64px;text-align:center;font-variant-numeric:tabular-nums;opacity:.85;font-size:13px}
+.wscrub:focus{outline:2px solid var(--ink,#8ab);outline-offset:2px}
+.wscrub::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:rgba(255,255,255,.22)}
+.wscrub::-moz-range-track{height:6px;border-radius:3px;background:rgba(255,255,255,.22)}
+.wscrub::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:none;margin-top:-8px;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.wscrub::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:none;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 </style>
-<script>const BUILD_ID="d95fee3";
+<script>const BUILD_ID="3523357";
 /* ============ league: college football ============ */
 /* Everything that makes this game college football rather than some other
    league: who plays, how they are grouped, how long the season runs, where
@@ -1599,6 +1612,11 @@ function injuryCost(roster,idx,H){
 
 const FB_RB0=["car","ryd","rtd"], FB_RB44=["car","ryd","rtd","rec","cyd"];
 function fbMT51(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=51 }   /* round 151: missed tackles are an engine-51 stat */
+/* round 163: a sack is a stat a LINEBACKER and the secondary can hold, from engine 56. Appended, the way mt was at
+   51, so a log written before 56 reads at the same offsets. Measured before adding it: glStride is 14, set by the
+   quarterback's 8 keys, and LB goes 5 to 6 with CB and S 4 to 5, so the stride does NOT move and no saved log's
+   layout changes. Without it the position-weighted sacker draw loses every credit it gives a linebacker. */
+function fbSck56(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=56 }
 const STAT_KEYS={
   QB  :["cmp","att","pyd","ptd","int","car","ryd","rtd"],   // engine 26: and his runs (a season begun before keeps the passing five: blankStats)
   get RB(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=44?FB_RB44:FB_RB0 },   // round 136 (engine 44): and his catches (the plays throw to him: one ledger)
@@ -1610,9 +1628,9 @@ const STAT_KEYS={
      catches were in round 136, with a getter per position, so a season begun on 50 or below keeps its own layout. */
   get EDGE(){ return fbMT51()?["tkl","sck","tfl","mt"]:["tkl","sck","tfl"] },
   get DT  (){ return fbMT51()?["tkl","sck","tfl","mt"]:["tkl","sck","tfl"] },
-  get LB  (){ return fbMT51()?["tkl","tfl","pd","ints","mt"]:["tkl","tfl","pd","ints"] },
-  get CB  (){ return fbMT51()?["tkl","pd","ints","mt"]:["tkl","pd","ints"] },
-  get S   (){ return fbMT51()?["tkl","pd","ints","mt"]:["tkl","pd","ints"] }
+  get LB  (){ return fbSck56()?["tkl","tfl","pd","ints","mt","sck"]:fbMT51()?["tkl","tfl","pd","ints","mt"]:["tkl","tfl","pd","ints"] },
+  get CB  (){ return fbSck56()?["tkl","pd","ints","mt","sck"]:fbMT51()?["tkl","pd","ints","mt"]:["tkl","pd","ints"] },
+  get S   (){ return fbSck56()?["tkl","pd","ints","mt","sck"]:fbMT51()?["tkl","pd","ints","mt"]:["tkl","pd","ints"] }
 };
 
 /* engine 26 (stats): the keys a season begun before didn't keep (a quarterback's runs, a linebacker's picks), so its
@@ -1952,6 +1970,32 @@ function teamLines44(rng,c){
        });
      }
    }
+       /* round 163 (engine 56): the sacker in the box is the sacker on the pitch. Every play of every drive carries the
+          roster place of the man who brought the quarterback down (72_highlights.js record() element 5, engine 51), so
+          where the record covers EVERY opposing drive it REPLACES the per-game draw above rather than adding to it:
+          the draw is zeroed first, tfl with it, since tfl is built from sck. Measured before this change: the box gave
+          one club 18 sacks in a 17-game season against a real 40 or so, while the ledger behind the same games held
+          102, which is exactly why the ticker and the box never agreed. Where the record does not cover every drive
+          the draw stands, which is round 101's own pattern for the offence. */
+       if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=56){
+         const oppS=c.drives.filter(d=>d.home!==home&&d.start!=null), seenS=oppS.filter(d=>Array.isArray(d.pn));
+         if(oppS.length&&seenS.length===oppS.length){
+           const zero=o=>{ if(!o)return; const had=o.sck||0; if(had){ o.sck=0; if(o.tfl!=null)o.tfl=Math.max(0,(o.tfl||0)-had) } };
+           /* X holds {pl,pos,line} wrappers, not bare lines (see ln above), so the line is what gets zeroed.
+              Measured with the wrapper passed by mistake: three of 17 games came out at ledger+1, every one a
+              BACKUP carrying sck 1 with tfl 0, which is the draw surviving after the zeroing had taken its tfl. */
+           c.act.forEach(x=>zero(L[x.i])); X.forEach(e=>zero(e&&e.line));
+           const realS={};
+           /* ONLY a sack. Slot 5 does not mean one thing: on a sack (kind 3) it is the man who made it, but on a
+              PICK (kind 7) it is the interceptor, and 29 plays in a measured season carry one. Reading it on every
+              play credited interceptions as sacks. It stayed hidden because a pick is caught by a corner and the
+              box gives CB no "sck" key to land in, so the bad credits were silently dropped; the moment that key
+              was added they appeared as phantom cornerback sacks, box 59 against a ledger of 47. */
+           seenS.forEach(d=>d.pn.forEach(q=>{ if(q[0]!==3)return; const ri=q[5]; if(ri!=null&&ri>=0)realS[ri]=(realS[ri]||0)+1 }));
+           Object.keys(realS).forEach(k=>{ const i=+k, pl=c.R[i]||c.R[i%POS.length]||null, o=pl&&ln(pl);
+             if(o){ o.sck=(o.sck||0)+realS[k]; o.tfl=(o.tfl||0)+realS[k]; if(!(o.tkl>0))o.tkl=1 } });
+         }
+       }
   return c.act.map(x=>({pl:x.pl,pos:x.P,line:L[x.i]})).concat([...X.values()]);
 }
 function addStats(dst,src){
@@ -2967,7 +3011,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||55);   // 54 (round 154): the match record carries WHO PLAYED by stable id, so a transfer cannot rewrite a past box. 53 (round 153): weather in the four outdoor games, generated purely so a replay and a reload get the same sky (core 16_weather.js). // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||57);   // 54 (round 154): the match record carries WHO PLAYED by stable id, so a transfer cannot rewrite a past box. 53 (round 153): weather in the four outdoor games, generated purely so a replay and a reload get the same sky (core 16_weather.js). // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -6294,11 +6338,11 @@ const DEF_MODE = {
    breakaways, 25% turnovers. College's gaps are worth less a point (its win curve is flatter), so its terms are smaller.
    On a person's path (a live game, calls to the assistant: marg3.js) Blocking, Pass rush and the turnover terms are worth
    up to 16% more than on the computer's; those are set midway, so both paths are within about 7%. */
-const FB14_C0={nfl:{arm:0.05344,acc:0.09618,accS:0.1212,spd:0.05574,hnd:0.09618,hndS:0.1212,blk:31.58,str:0.1779,covT:0.03803,covI:0.09751,tklB:0.03961,tklF:0.09681,rsh:34.21,strD:0.1721,spdD:0.05438},
-               cfb:{arm:0.03667,acc:0.06155,accS:0.08418,spd:0.03811,hnd:0.06155,hndS:0.08418,blk:18.77,str:0.1258,covT:0.02667,covI:0.06124,tklB:0.02791,tklF:0.06058,rsh:19.26,strD:0.1248,spdD:0.03914}};
+const FB14_C0={nfl:{arm:0.05344,acc:0.09618,accS:0.1212,spd:0.05574,hnd:0.09618,hndS:0.1212,blk:31.58, blkS:0.178,str:0.1779,covT:0.03803,covI:0.09751,tklB:0.03961,tklF:0.09681,rsh:34.21,strD:0.1721,spdD:0.05438},
+               cfb:{arm:0.03667,acc:0.06155,accS:0.08418,spd:0.03811,hnd:0.06155,hndS:0.08418,blk:18.77, blkS:0.1258,str:0.1258,covT:0.02667,covI:0.06124,tklB:0.02791,tklF:0.06058,rsh:19.26,strD:0.1248,spdD:0.03914}};
 const FB14_ENV=k=>(typeof process!=="undefined"&&process.env&&process.env[k]);
 const FB14=Object.assign({a:+(FB14_ENV("FB14_A")||2.5),
-  c:Object.assign({arm:0,acc:0,accS:0,spd:0,hnd:0,hndS:0,blk:0,str:0,covT:0,covI:0,tklB:0,tklF:0,rsh:0,strD:0,spdD:0},
+  c:Object.assign({arm:0,acc:0,accS:0,spd:0,hnd:0,hndS:0,blk:0,blkS:0,str:0,covT:0,covI:0,tklB:0,tklF:0,rsh:0,strD:0,spdD:0},
     (FB14_C0[LEAGUE.id]||FB14_C0.cfb), FB14_ENV("FB14_C")?JSON.parse(FB14_ENV("FB14_C")):{}),
   g:+(FB14_ENV("FB14_G")||((LEAGUE.tuning&&LEAGUE.tuning.fb14g)||1)),
   gap:+(FB14_ENV("FB14_GAP")||((LEAGUE.tuning&&LEAGUE.tuning.fb14gap)||1)),
@@ -6310,6 +6354,7 @@ const FB43G=()=>+((typeof process!=="undefined"&&process.env&&process.env.FB43_G
 // Pass rush come up to stay worth what the other terms are (test/attrs-fb.js at engine 43: college 0.80 to 0.93)
 const FB43BR=()=>typeof fbV43==="function"&&fbV43()?+((typeof process!=="undefined"&&process.env&&process.env.FB43_BR)||({nfl:1.04,cfb:1.15}[LEAGUE.id]||1)):1;
 function fbV14(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=14 }
+function fbV57(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=57 }
 function fbShapeOf(R,H){ const O={}, D={}; FB_OK.forEach(k=>O[k]=0); FB_DK.forEach(k=>D[k]=0);
   if(!R||typeof attrOf!=="function")return {o:O,d:D};
   // round 119: the first fit man (two deep as before; four deep the next one in)
@@ -6326,7 +6371,15 @@ function fbShapeT(t){ try{ const H=SEA.talent?new Set(SEA.talent.active(t).map(x
 function fbDriveMod(O,D,plan){ if(!O||!D)return null; const c=FB14.c, w=FB14.pw[plan]||{}, m=k=>w[k]!=null?w[k]:1;
   return {td:c.arm*m("arm")*O.arm-c.covT*D.cov, to:-c.acc*m("acc")*O.acc-c.hnd*m("hnd")*O.hnd+c.covI*D.cov+c.tklF*D.tkl,
     brk:c.spd*m("spd")*O.spd-c.tklB*D.tkl-c.spdD*D.spd, gain:(c.blk*m("blk")*O.blk-c.rsh*D.rsh)*FB43BR(),
-    sus:c.str*m("str")*O.str+c.accS*m("acc")*O.acc+c.hndS*m("hnd")*O.hnd-c.strD*D.str} }
+    sus:c.str*m("str")*O.str+c.accS*m("acc")*O.acc+c.hndS*m("hnd")*O.hnd-c.strD*D.str
+        /* engine 57 (round 164): the line keeps drives ALIVE, not just the consolation yardage of dead ones.
+           Measured first: c.blk is 31.58 against 0.038-0.18 for every other coefficient, so blocking was never
+           underweighted; its whole weight went into `gain`, which 50_drives.js:229 computes only after the scoring
+           branches have returned ("the drive stalled: where it died"). Hence the night's figures: the league's best
+           line beat its worst by 7.5% on the ground and by nothing at all in points or wins. o.blk is a GAP from
+           each man's own rating, so its league mean sits at ~0 and adding it here moves the clubs apart without
+           moving the league's scoring level. The coefficient matches c.str, which this same term already pays. */
+        +(fbV57()?c.blkS*m("blk")*O.blk:0)} }
 function fbSideMods(ctx,planH,planA,hum){ const S=ctx&&ctx.sh; if(!fbV14()||!S||!S.home||!S.away)return {home:null,away:null};
   const M={home:fbDriveMod(S.home.o,S.away.d,planH), away:fbDriveMod(S.away.o,S.home.d,planA)};
   // engine 17 (round 94): the plan's fit amplified, the extra (Elo) through its channel: taking risks scores more touchdowns,
@@ -8355,7 +8408,40 @@ const HL_SPORT=(function(){
   function freePlay(r,down,tg,cum,spot){ for(let k=0;k<8;k++){ const t=kindFor(r,down,tg-cum); let g=gainOf(r,t); if(spot+g<1)g=1-spot; if(cum+g<tg)return {t,g} }
     return {t:"inc",g:0} }
   // a play of exactly g yards: what kind it was follows from the yards
-  function fitPlay(r,down,dist,g){ if(g===0)return {t:r()<0.75?"inc":"run",g}; if(g<0)return {t:g<-4||r()<0.4?"sack":"run",g};
+  /* round 163 (engine 56): a play that loses yards is not always a sack. The old rule made EVERY loss of more
+     than four yards one, and that is where the sack rate came from: measured on the published build, 13.8% of
+     dropbacks ended in a sack against a real 6-7%, and 5.82 a team-game against a real 2.4, while the BOX showed
+     18 for the season against a real 40. Both surfaces wrong, in opposite directions. In real football a run
+     stuffed for a loss is the commoner play, so behind the 56 gate a big loss is a sack a third of the time and
+     a small one a tenth, and college, which loses more yards a drive, a fifth and a twentieth. Each share was
+     MEASURED per dropback on four seeds, never assumed. freePlay is deliberately left alone: redrawing its kind
+     once instead of up to eight times moved the sack rate by 0.2 points and cost ten points of completion %,
+     because a pass that cannot fit short of the marker then stays a completion. */
+  const fbLedgerV=()=>typeof ENGINE_V!=="undefined"&&ENGINE_V>=56;
+  const fbCfbNow=()=>typeof LEAGUE!=="undefined"&&LEAGUE&&LEAGUE.id==="cfb";
+  /* engine 57 (round 164): pass protection. A negative play became a sack at a FIXED share (pro 0.25 past four yards,
+     else 0.075; college 0.135 and 0.037), so a club whose line was the best in the league conceded 584 sacks against
+     the worst line's 589 over twelve seasons: protection did not exist. The share now leans on the matchup, blocking
+     against the opposing pass rush. Both are GAPS from each man's own rating, so their difference has a league mean
+     near zero and the factor is centred on 1: the clubs move apart and the league's sack rate stays where it was
+     fitted. A denied sack becomes a SCRAMBLE, not a run, because the drive's yardage is already fixed and routing
+     those losses onto the backs would drag the rushing leader, which sits at 1401 against a band floor of 1350. A
+     quarterback has carried car/ryd/rtd since engine 26, so the loss lands on him, which is what a scramble is. */
+  const FB_PROT_K=1.2;
+  let fbProtNow=1;
+  const fbProtSet=(L,d)=>{ fbProtNow=1; if(!fbV57()||!L||!d)return;
+    try{ const g=L.g; if(!g||typeof fbShapeT!=="function")return;
+      const off=d.home?g.home:g.away, def=d.home?g.away:g.home;
+      const O=fbShapeT(off), D=fbShapeT(def); if(!O||!O.o||!D||!D.d)return;
+      const x=(O.o.blk||0)-(D.d.rsh||0);
+      fbProtNow=Math.max(0.45,Math.min(1.75,1-FB_PROT_K*x)) }catch(e){ fbProtNow=1 } };
+  function fitPlay(r,down,dist,g){ if(g===0)return {t:r()<0.75?"inc":"run",g}; if(g<0){ if(!fbLedgerV())return {t:(g<-4||r()<0.4)?"sack":"run",g};
+      const base=fbCfbNow()?(g<-4?0.135:0.037):(g<-4?0.25:0.075), u=r();
+      if(u<base*(fbV57()?fbProtNow:1))return {t:"sack",g};
+      /* only a SHALLOW loss becomes a scramble. Routing every denied sack there gave 12% of quarterback game lines
+         negative rushing, worst 3 carries for -32, against 0% on the published build: a quarterback wriggling out for
+         a yard or two is football, one losing nine on a scramble is a broken box. Deeper denied losses stay runs. */
+      return {t:(fbV57()&&u<base&&g>=-4)?"scr":"run",g} }
     return r()<(g>=18?(FBT?FBT.f18:0.72):FBT&&g>=10?Math.max(FBT.f10,PASS_P(down,dist)):PASS_P(down,dist))?{t:r()<0.06?"scr":"pass",g}:{t:"run",g} }
   // n downs from a first down at spot (tg to go) coming to exactly T yards; conv: the last one moves the chains
   function series(r,spot,tg,n,T,conv){ let P=[];
@@ -8392,9 +8478,36 @@ const HL_SPORT=(function(){
     if(fail)plays.push(...series(r,fd,c.tg,3,c.F,false));
     else { const m=c.F===0?(r()<0.4?0:r()<0.6?1:2):(r()<0.55?1:2); if(m)plays.push(...series(r,fd,c.tg,m,c.F,false)) }
     return {plays,left:fail?c.left:null,forced} }
-  function sideOf(r,pl,B){ if(pl.t==="pen")return pl; if(pl.t==="run"){ pl.rc=r()<(B.cfb?0.17:0.1)?0:1; if(pl.rc===1&&B.rb2&&r()<(B.cfb?0.33:0.25))pl.alt=1 } else if(pl.t==="sack"||pl.t==="scr")pl.rc=0; else pl.rc=RC[wpick(r,B.tw||RCW)];
-    if(pl.t==="sack")pl.by=r()<0.6?0:3; return pl }
-  function playsFor(L,d,next,B){ if(d.start==null)return null; const nx=(next||[]).find(c=>c.kind!=="conv"), start=Math.max(1,Math.min(99,d.start)), k=d.kind;
+  function sideOf(r,pl,B){ if(pl.t==="pen")return pl; /* engine 57 (round 164): a DEEP loss is never the quarterback's carry. The keeper draw below puts him on one run in ten (one in six in college), and on a play that lost eight or twelve yards that is what made a box read "3 carries for -32", measured in 11% of quarterback game lines once the ledger is on. A back losing twelve is an ordinary tackle for loss; a quarterback doing it three times is not a box score. The draw is still taken either way, so engines 55 and 56 keep their stream exactly. */
+    if(pl.t==="run"){ const u=r(); pl.rc=(fbV57()&&pl.g<-4)?1:(u<(B.cfb?0.17:0.1)?0:1); if(pl.rc===1&&B.rb2&&r()<(B.cfb?0.33:0.25))pl.alt=1 } else if(pl.t==="sack"||pl.t==="scr")pl.rc=0; else pl.rc=RC[wpick(r,B.tw||RCW)];
+    /* round 163 (engine 56): ONE draw, here, for both surfaces. pl.by is the pitch slot driven at the quarterback
+       AND the slot record() reads to name the sacker, so picking it once is what makes the animation and the box
+       name the same man. The old rule gave a sack slot 0 or slot 3 and nothing else: 60% of a club's sacks to one
+       man and 40% to another, which put the league's leader on 53 in a season against a real record of 22.5. The
+       man is drawn from the defenders actually on the field, weighted by how much each POSITION really rushes
+       rather than by his place in the list, so it stays right whatever order dri comes in, and it spends exactly
+       one r() the way the old line did, leaving the rest of the drive's stream untouched. */
+    if(pl.t==="sack"){
+      /* the old draw is still SPENT, and its result kept as the fallback, so the drive's own stream is left exactly
+         where it was and no yardage moves. Measured the other way, with the weighted pick spending the stream
+         instead: the rushing-yards leader fell from inside its band to 1327 against a floor of 1350, because the
+         drive's later draws all shifted. Only WHICH defender is named changes here; the dice do not. */
+      const keep=r()<0.6?0:3;
+      let picked=null;
+      if(fbLedgerV()&&Array.isArray(B.dri)&&B.dri.length&&typeof POS!=="undefined"){
+        const W={EDGE:0.50,DT:0.22,LB:0.15,S:0.07,CB:0.06}, cand=[]; let tw=0;
+        for(let k=0;k<B.dri.length;k++){ const q=B.dri[k]; if(q==null)continue;
+          const pos=POS[q%POS.length]&&POS[q%POS.length].p, wt=W[pos]!=null?W[pos]:0.02;
+          cand.push([k,wt]); tw+=wt }
+        if(cand.length&&tw>0){
+          const rr=mulberry32(((((B.d&&B.d.n)||1)*7919)+(((B.d&&B.d.start)||0)*131)+((pl.g||0)*17)+((B.d&&B.d.home)?83:89))>>>0);
+          let u=rr()*tw;
+          for(const [k,wt] of cand){ u-=wt; if(u<=0){ picked=k; break } }
+          if(picked==null)picked=cand[cand.length-1][0] } }
+      pl.by=picked!=null?picked:keep;
+    }
+    return pl }
+  function playsFor(L,d,next,B){ if(d.start==null)return null; fbProtSet(L,d); const nx=(next||[]).find(c=>c.kind!=="conv"), start=Math.max(1,Math.min(99,d.start)), k=d.kind;
     let end=nx&&nx.los!=null&&nx.kind!=="conv"?nx.los:k==="TD"?100:(d.stall!=null?d.stall:d.lost!=null?d.lost:start); end=Math.max(1,Math.min(99,end));
     const fail=k==="PUNT"||k==="FG"||k==="MISS"||k==="DOWNS", r=mulberry32(((d.n||1)*104729+start*131+(d.home?7:13))>>>0);
     let plays=[], left=null, forced=false, conv=false;
@@ -8418,8 +8531,11 @@ const HL_SPORT=(function(){
         const k=p&&p._mk; if(!(k>=0))return -1; const q=B.dri&&B.dri[k]; return q==null?-1:q };
       /* a sixth element at 51: the man who made the sack, in the DEFENDING club, so the panel can name him as it
            names the missed tackle. The sacker is the slot the pitch drives at the quarterback (p.by). */
-        const dfi=p=>{ if(typeof ENGINE_V==="undefined"||ENGINE_V<51||!p||p.t!=="sack")return -1;
-          const q=B.dri&&B.dri[p.by||0]; return q==null?-1:q };
+            /* round 163: the sacker is simply the slot the pitch drives at the quarterback. sideOf picks that slot
+               once, weighted by position at engine 56, so this reads the SAME man the animation shows. The weighted
+               draw used to live here instead, which made the box right and left the animation driving slot 0 or 3. */
+            const dfi=p=>{ if(typeof ENGINE_V==="undefined"||ENGINE_V<51||!p||p.t!=="sack")return -1;
+              const q=B.dri&&B.dri[p.by||0]; return q==null?-1:q };
         const rec=P.plays.filter(p=>p.t!=="pen").map(p=>{ const e=[K[p.t],p.alt?B.rb2:(B.ori&&B.ori[p.rc]!=null?B.ori[p.rc]:-1),p.g,qi,mri(p),dfi(p)]; p._r=e; return e });
       out.forEach(c=>{ if(c.kind==="td")rec.push([c.pass?5:6,at(c.whoN),c.len,qi,mri({_mk:c.mk})]); else if(c.kind==="int"){ const j=c.rcv===2?7:8, q=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=51&&B.dri)?B.dri[j]:null;   /* the man who took it: the back the pitch puts on that route */
           rec.push([7,-1,0,qi,-1,q==null?-1:q]) } else if(c.kind==="fum"||c.kind==="downs")rec.push([0,B.ori?B.ori[1]:-1,c.len||0,qi]) });
@@ -8432,7 +8548,7 @@ const HL_SPORT=(function(){
   /* the drive after a call: what the lead-up showed, then from where it ended: nothing more for a kick, a punt or a
      turnover on downs; for a fourth down made, the play that made it (a flag on the defense when it was fourth and goal:
      a made fourth and goal the engine carries on with, short of the line) and the rest of the drive from there */
-  function afterLead(L,d,next,LS){ const r=mulberry32(((d.n||1)*104729+(d.start||0)*131+(d.home?7:13)+977)>>>0), k=d.kind, fail=k==="PUNT"||k==="FG"||k==="MISS"||k==="DOWNS";
+  function afterLead(L,d,next,LS){ fbProtSet(L,d); const r=mulberry32(((d.n||1)*104729+(d.start||0)*131+(d.home?7:13)+977)>>>0), k=d.kind, fail=k==="PUNT"||k==="FG"||k==="MISS"||k==="DOWNS";
     const plays=LS.plays.slice(); let end=LS.end, left=LS.left, conv=false, forced=!!LS.forced;
     if(!LS.all&&d.cv){ const e0=LS.end, tg4=LS.left||d.cv[1], nx=(next||[]).find(c=>c.kind!=="conv"); let p4;
       if(e0+tg4<100){ const g4=Math.min(99-e0,Math.max(tg4,Math.min(90,e0+Math.max(2,d.cv[1]))-e0)); p4=Object.assign(fitPlay(r,4,tg4,g4),{down:4,togo:tg4,from:e0,fd:true,fourth:true}); if(p4.g<=0)p4.t="run" }
@@ -9036,14 +9152,17 @@ function watchView(){
       <span class="pscore">${e.a}&ndash;${e.h}</span></div>`).join("")
       ||`<div class="empty">${owlMark(40)}<span>Waiting for the opening drive&hellip;</span></div>`}</div>
     <div class="actionbar">
-      ${done?`<button class="advance" id="wdone">Back to the season</button>`
+      ${done?`<button class="wbtn" id="wrew" title="Or press the left arrow">&larr; Back into the game</button><button class="advance" id="wdone">Back to the season</button>`
       :`<div class="wspeed">${SPEEDS.map(s=>
           `<button class="spbtn" data-speed="${s[0]}"
             aria-pressed="${(S.watchSpeed||"normal")===s[0]}">${s[2]}</button>`).join("")}</div>
-        <div class="wctl">
+        <div class="wctl wctls">
+          <button class="wbtn" id="wrew" title="Or press the left arrow">&larr; Back</button>
           <button class="wbtn" id="wpause">${watch.paused?"&#9654; Play":"&#10073;&#10073; Pause"}</button>
           <button class="wbtn ${watch.paused?'hot':''}" id="wstep" title="Or press the right arrow">Next drive &rarr;</button>
           <button class="wbtn" id="wskip">Skip</button>
+          <input class="wscrub" id="wscrub" type="range" min="0" max="${Math.max(0,watch.script.length-1)}" value="${Math.max(0,Math.min(watch.i,watch.script.length-1))}" aria-label="Move through the game">
+          <span class="wat" id="wat">${typeof watchAtLabel==="function"?watchAtLabel(watch.script[Math.max(0,Math.min(watch.i,watch.script.length-1))],watch.i):""}</span>
         </div>`}
     </div></div>`;
 }
@@ -9413,6 +9532,11 @@ class Season{
      appear get no line. Seasons begun before keep the old per-player lines (gameStats, on the season's numbers), so
      a save replays as it was played. */
   _creditV4(a,b,hp,ap,drives){
+    /* round 163 (engine 56): the ledger is attached HERE, before teamLines, because this is the only point where
+       it can reach the box. Measured with the hook placed later, after the result was assembled: all 340 drives
+       carried pn and EVERY box total was byte-identical to engine 55, because boxLines reads the player game logs
+       that teamLines has already written. The record has to exist before the lines are drawn, not after. */
+    this._ledgerOn(a,b,drives);
     [[a,hp,ap,"home"],[b,ap,hp,"away"]].forEach(([tm,pf,pa,side])=>{
       const R=this.roster[tm]; if(!R)return;
       const hurt=new Set(this.talent.active(tm).map(x=>x.idx));
@@ -9646,6 +9770,23 @@ class Season{
      postseason only where the sport counts it (college: bowls and the
      tournament are part of the record; the pros and English play-offs aren't) */
   countsInRecord(){ return this.phase==="week"||!!LEAGUE.postRecord }
+  /* round 163 (engine 56): ONE LEDGER, for a simmed game too. A game the player watched kept its plays
+     (99_app.js:547, round 136's recAll at engine 44) and the box credited them; a SIMMED game kept none, so
+     football/10_players.js fell back to inventing tackles and sacks with a coin flip (its give(), r2.r()<0.20).
+     The two surfaces then had no record in common and agreed only by luck, which is the testers' "the ticker
+     invents sacks". Measured before building: recAll produced a record for 20 of 20 simmed drives, naming the
+     sacker, and only the user's own games store drives at all (17 of 272 in a season), so this is cheap.
+     Gated at 56, so a season already in progress is untouched. Sport-neutral: any sport whose HL_SPORT offers
+     recAll gets the same treatment, and one that does not is left exactly as it was. */
+  _ledgerOn(home,away,drives){
+    if(typeof ENGINE_V==="undefined"||ENGINE_V<56)return drives;
+    if(!Array.isArray(drives)||!drives.length)return drives;
+    if(typeof HL_SPORT==="undefined"||!HL_SPORT||typeof HL_SPORT.recAll!=="function")return drives;
+    const L={g:{home:home,away:away},drives:drives,restAt:null};
+    drives.forEach(d=>{ if(!d||Array.isArray(d.pn))return;
+      try{ const pn=HL_SPORT.recAll(L,d); if(pn&&pn.length)d.pn=pn }catch(e){} });
+    return drives }
+  _ledger(r){ if(r&&Array.isArray(r.drives))this._ledgerOn(r.home,r.away,r.drives); return r }
   _rs(t){ return LEAGUE.recText?LEAGUE.recText(t,this,this.rec[t]):this.rec[t][0]+"-"+this.rec[t][1] }   // the record a game line shows: hockey keeps its overtime losses, soccer its draws (Grokbot)
   cupWeek(w){ return this.sched.some(g=>g.week===w&&g.cup) }
   _week(part){
@@ -9697,7 +9838,7 @@ class Season{
         }
         r.hrank=prev[g.home];r.arank=prev[g.away];
         r.hrec=this._rs(g.home); r.arec=this._rs(g.away);
-        if((this.userTeam===g.home||this.userTeam===g.away)&&!r.drives)r.drives=this._userDrives;   // a played game keeps its own drives (an earlier game's replaced them, and Rewatch showed a different game: Muse)
+        if((this.userTeam===g.home||this.userTeam===g.away)&&!r.drives)r.drives=this._userDrives; this._ledger(r);   // a played game keeps its own drives (an earlier game's replaced them, and Rewatch showed a different game: Muse)
         out.push(r) });
       } finally { this.rng=keepRng }
       this.poll.update(out,this.elo);
@@ -9716,7 +9857,7 @@ class Season{
       r.hrank=prev[g.home];r.arank=prev[g.away];
       r.hrec=this._rs(g.home);
       r.arec=this._rs(g.away);
-      if((this.userTeam===g.home||this.userTeam===g.away)&&!r.drives)r.drives=this._userDrives;   // a played game keeps its own drives (an earlier game's replaced them, and Rewatch showed a different game: Muse)
+      if((this.userTeam===g.home||this.userTeam===g.away)&&!r.drives)r.drives=this._userDrives; this._ledger(r);   // a played game keeps its own drives (an earlier game's replaced them, and Rewatch showed a different game: Muse)
       out.push(r);
     });
     /* a European tie is Europe's business only: it is in the week so it can be watched, and it is kept out of
@@ -19045,6 +19186,57 @@ function stepWatch(){
   if(watch.i<watch.script.length){ if(watch.i+1<watch.script.length&&typeof hlWatchAt==="function")hlWatchAt(watch.i+1); watch.i++;}
   tickWatch();
 }
+/* round 164 (Ian: "a Watch Game button that I thought let you watch the whole thing as you want"). It did let you
+   watch it and step forward; what it could not do was go BACK or land on a chosen moment. Both are cheap here because
+   the rewatch is stateless: every sport draws `watch.script.slice(0,watch.i+1)` and each row carries its own clock and
+   its own score, so any index renders on its own and seeking is a re-slice, not a replay. Seeking pauses, because a
+   scrub that then ran on would take the moment away again. */
+/* round 164: going BACK has to bring the clips back with it. hlWatchAt walks a one-way counter (P.next), so a drive
+   whose clips have played is finished for ever, and the first measurement of the scrubber found exactly that: six clips
+   going forward through a stretch and none at all the second time, the words returning without the pitch. Rewinding the
+   counter to the drive the row you land on belongs to lets it play again. The staging budget is left alone on purpose:
+   hlSeen holds the drive objects, so a replayed drive is already in it and counts once, however often it is watched. */
+function watchRewind(n){
+  const P=watch&&watch.hl; if(!P||!P.end||!P.end.length)return;
+  let own=P.end.findIndex(e=>e>n); if(own<0)own=P.end.length-1;
+  while(own>0&&P.end[own-1]===P.end[own])own--;   // a drive that added no row of its own belongs with the one before it
+  if(P.next<=own)return;
+  P.next=own;
+  /* the counter alone was not enough: soccer still played its moment once and then nothing, because a sport's own
+     clips() reads the staging budget, and a drive already in hlSeen had spent its share. Put the drives being
+     rewound back to unseen, so watching a moment a second time is the first showing again. The count stays bounded
+     by the number of drives, since a drive leaves the list before it can be added to it twice. */
+  if(watch.g&&watch.g.drives&&P.seen&&P.seen.length){
+    const back=watch.g.drives.slice(own);
+    P.seen=P.seen.filter(d=>back.indexOf(d)<0);
+    P.staged=P.seen.length;
+    if(P.clipped!=null)P.clipped=Math.max(0,Math.round(P.clipped*P.staged/Math.max(1,P.staged+back.length)));
+  }
+}
+function backWatch(){
+  if(!watch)return;
+  if(typeof hlSkip==="function"&&HL.cur&&(!live||live.done)){ watch.hlWait=false; hlSkip() }
+  watch.paused=true; S.watchStep=true;
+  watch.i=Math.max(0,(watch.i||0)-1);
+  watchRewind(watch.i);
+  tickWatch();
+}
+/* the moment under the thumb, in whatever words the sport's own row carries */
+function watchAtLabel(r,n){
+  if(!r)return "";
+  if(r.clock!=null)return (r.q!=null?"Q"+r.q+" ":"")+r.clock;
+  if(r.m!=null)return String(r.m)+(typeof LEAGUE!=="undefined"&&LEAGUE&&LEAGUE.id==="epl"?"'":"");
+  if(r.half!=null)return String(r.half);
+  return "#"+(n+1);
+}
+function seekWatch(n){
+  if(!watch||!watch.script)return;
+  if(typeof hlSkip==="function"&&HL.cur&&(!live||live.done)){ watch.hlWait=false; hlSkip() }
+  watch.paused=true; S.watchStep=true;
+  watch.i=Math.max(0,Math.min(watch.script.length-1,Math.round(+n||0)));
+  watchRewind(watch.i);
+  tickWatch();
+}
 const PRESS_AT={};
 function togglePause(){
   if(!watch)return;
@@ -21724,6 +21916,15 @@ function render0(){
     const wx=el("wexit"); if(wx)wx.onclick=()=>stopWatch(false);
     const pz=el("wpause"); if(pz)pz.onclick=()=>togglePause();
     const st=el("wstep"); if(st)st.onclick=()=>{watch.paused=true;S.watchStep=true;stepWatch()};
+    const bk=el("wrew"); if(bk)bk.onclick=()=>backWatch();
+    /* round 164: `input` must NOT seek. seekWatch renders, render replaces app.innerHTML, and that destroys the very
+       slider the finger is holding: measured with a real ten-step drag, which ended on index 1 of 20 instead of 14.
+       So dragging only writes the readout, which is a textContent change and leaves the DOM alone, and the seek
+       happens on `change`, when the finger comes off. */
+    const sb=el("wscrub");
+    if(sb){ sb.oninput=e=>{ const n=Math.round(+e.target.value||0), r=watch&&watch.script?watch.script[n]:null, lab=el("wat");
+              if(lab)lab.textContent=watchAtLabel(r,n) };
+            sb.onchange=e=>seekWatch(e.target.value) }
     const sk=el("wskip"); if(sk)sk.onclick=()=>stopWatch(true);
     document.querySelectorAll("[data-speed]").forEach(x=>x.onclick=()=>{
       S.watchSpeed=x.dataset.speed; save(); tickWatch();});
@@ -22177,6 +22378,7 @@ function renderTitle(){
         : `<button class="introskip wide" id="tnew">Start a new career</button>` })()}
     <button class="introskip wide" id="thow">How to play</button>
     <label class="introskip wide restorelbl">Restore a career from a backup file<input type="file" id="restorefile" accept=".coach,.txt,text/plain" hidden></label>
+    <a class="tellme" href="mailto:ianlawrencebott@gmail.com?subject=Coach">Played a season? Tell me where you wanted to stop.</a>
     <div class="buildid">Build ${typeof BUILD_ID!=="undefined"?BUILD_ID:"dev"}</div>
   </div>`;
   // Erase is its own button beside the slot (it was text inside the slot's button: anything that
@@ -22438,6 +22640,7 @@ window.addEventListener("keydown",e=>{
       if(watch.i>=watch.script.length)stopWatch(false); else togglePause(); return}
     if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();
       watch.paused=true;S.watchStep=true;stepWatch();return}
+    if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault(); backWatch(); return}   /* round 164: and back the other way */
     if(["1","2","3","4"].indexOf(e.key)>=0){e.preventDefault();
       S.watchSpeed=SPEEDS[+e.key-1][0]; save(); tickWatch(); return}
     if(e.key==="Enter"){e.preventDefault();
