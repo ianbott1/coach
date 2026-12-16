@@ -153,8 +153,18 @@ Restored here after an earlier slice edit of mine silently deleted this whole se
   - **Scoring stays in band:** 8.75 and 8.85 runs a game at 58 against 8.74 and 8.91 at 57, target 8.82.
   - **The gate is clean.** Baseball's own set: 6 of 8 node tests MATCH, all 6 browser tests MATCH, `bs-motion` run
     alone MATCHes with 0 of 233098 man-frames past the cap. Shared set: `real`, `storage`, `attrs` (287882 checks),
-    `statsum`, `live-stats`, `highlights`, `rewatch` all MATCH. Three failures, each confirmed pre-existing by the
-    identical verdict on the published root: `bs-manager`, `bs-players`, `boxscores`.
+    `statsum`, `live-stats`, `highlights`, `rewatch` all MATCH. Three failures at the time, each confirmed by the identical
+    verdict on the published root: `bs-manager`, `bs-players`, `boxscores`.
+  - **`bs-manager` now MATCHES, and that changes what it was.** Once the repair reached engines 51 and up it went
+    green. It had been failing on both builds, so I called it pre-existing and not mine, which was true of the
+    build but wrong about the cause: it was a SYMPTOM of the dead shape, not an independent failure. `08f3e2bb`'s
+    own message discusses `bs-manager`'s switch-hitter split against its cap, so the two were always connected.
+    **Two failures remain, both genuinely pre-existing: `bs-players` (2 out of MLB's range) and `boxscores`
+    (5 of 51).**
+  - **The gate re-run after the repair reached 51 and up**, on dist/site: node 7 of 8 MATCH (`bs-pitch` 9263 checks,
+    `bs-ledger`, `bs-reliever`, `bs-squad`, `bs-tactics`, `bs-calibrate`, `bs-manager`), all 6 browser tests MATCH,
+    `bs-motion` alone MATCH. `trades` and `storage` MATCH, which are the replay-drift tests that matter here. All
+    seven fast goldens MATCH with baseball re-recorded at `3b9740771923d249`.
   - **Six of the seven fast goldens are recorded on 58 and verify MATCH. BASEBALL'S IS KNOWINGLY STALE** and
     MISMATCHes (`09e997cf9b40702e` recorded, `3b9740771923d24...` now): it was recorded against the six-key `/10`
     version before the history was read, and the source has since been restored to b48ae3f6's twelve keys and `/20`.
