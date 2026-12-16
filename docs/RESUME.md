@@ -46,6 +46,20 @@ drive the match? Measurement first; no engine change until a run says which posi
    roughly 12 wins a season, 3 seeds cannot see anything. Budget for 12+ seeds a column, or accept that an effect
    this size is below what this instrument can detect.
 
+   **AND the control VINDICATES the three-sport sweep, which was the real worry.** Basketball's `sht`, same four
+   seeds, dosed through its fold map with isolation exact (`worstOther=0.000` in all eight runs): a dose of +1 takes
+   the field to 0.237 and the club to 169-141; a dose of +12 takes it to 1.999 and the club to 238-90. The effect
+   SCALES with the dose, 69 wins and 2942 points apart in the same direction, and the between-arm gap is bigger than
+   the within-arm spread across seeds. That is what a real effect looks like, and it is exactly what baseball did NOT
+   do (+1 gave -36 wins, +12 gave +9, no scaling). So the overnight finding that 20 of 21 shape fields pay STANDS,
+   and the broken instrument is the baseball one alone.
+
+   **Why baseball is the odd one out:** the other three sports dose a shape FIELD through a fold map, which moves one
+   field and provably holds the rest. Baseball has no fold map, so I dosed raw attributes, and its shape is a
+   deviation from the club's own mean, so every key moves at once and the result drowns in chaos. Either give
+   baseball an equivalent instrument (find which attributes its match engine actually reads, and dose through them
+   with an isolation check) or accept that it cannot be swept this way.
+
    Superseded, kept so nobody re-derives it: `tools/measure/bs-attrs-pay.js`, one attribute at a time across all nine hitters, 3 seeds, 486
    games a column, +12 against -12, wins first:
 
