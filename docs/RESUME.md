@@ -28,6 +28,17 @@ First pair, seed 5: -5 wins, -52 runs for, +41 against, the dose reaching 8 of 9
 
 ## Next action
 
+**TONIGHT'S PLAN IS `docs/PLAN-2026-12-16-night.md`** (Ian asked for it at 21:40, 16 December; ten hours to 08:00).
+Two headlines, both from the 14 December tester triage, both gated on engine 58, with a 06:30 freeze: the scoreboard
+never lies (the result card shows a score the game never reached, 111 of 162 baseball games), and soccer plays to the
+whistle (90:00 flat, 3.43 offsides a match produced and none shown). Football's overtimes are a stretch, cut whole if
+either slips. Every step needs no answer from Ian.
+
+Note on the old clock: `docs/RESUME.md:1198` records that a previous overnight plan with its own clock and 06:15
+fallback was deleted on Ian's instruction and must not come back. Ian's ask tonight replaces it; this one is his.
+
+
+
 **Round 164 IS RELEASED AND LIVE** (16 December 2026). `origin/main` is `c7fdebb6`, a clean fast-forward, linear
 first-parent history. Verified on the live site, not assumed: all seven stamps in the served `version.json` match
 what was published, `football-coach.html` serves `3523357`, `basketball-coach-pro.html` serves `b68aa19`, and the
