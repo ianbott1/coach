@@ -13,15 +13,41 @@ That is thin for an engine bump, and it is why the question "what is there to ke
 **Ian's words: "Every pixel of player movement and action should ultimately be determined by their rating. That's
 how the real world works."**
 
-**What is true today, measured.** A player's rating reaches a match result through exactly one aggregated channel:
-the club's Elo-like talent, `SEA.talent.eff(t,w)`, which tracks `teamRating` (a weighted sum of the starters'
-ratings) across the league. What each man *does* in a game comes from `fbShapeOf`, which sums
+**CORRECTED 17 December, after the advisor blocked me from designing on it.** I first wrote here that club
+strength is stored at universe creation and never recomputed from the roster. **That was wrong**, and it was the
+same mistake as the claim I had retracted an hour earlier: two lines of source read as a conclusion. The evidence
+against it was already in front of me, in Grokbot's report (a deadline trade moved the odds; "55% without McCoy,
+about 64% with him") and in ARCHITECTURE.md:3246 ("a 20-point worse keeper 4.2 points").
+
+**What is actually true, measured.** `u.trueBase[t] = rosterElo(roster) + noise` is set at universe creation
+(`20_engine.js:532`) **and recomputed at every offseason in every league** (`nfl/26_offseason.js:442`,
+`epl:529`, `nba:505`, `ncaab:385`, and `ncaab:399` updates it incrementally whenever a roster is touched). Injury
+cost reads a man's rating live within a season: `injuryCost32` charges `-P.w*gap*R_SLOPE` on the gap between a
+starter and his understudy. **So wins already answer to ratings**, and that also explains the "anomalous" negative
+deltas in my earlier probe: raising a star's rating makes losing him hurt more, which is correct behaviour.
+
+So the rating reaches a RESULT through the club's talent What each man *does* in a game comes from `fbShapeOf`, which sums
 `P.w * W[k] * (A[k] - p.r)` and is **rating-invariant by construction**: it reads the gap between a man's
 attributes and his own rating, and that gap is statistically independent of the rating in all seven sports
 (correlation -0.0013 over 1,280 men in pro football, -0.0084 over 5,280 in college, near zero in the other five).
 
 So a 90-rated guard and a 50-rated guard change your club's Elo and do **not** change how the line behaves. Rating
-sets how often you win; profile sets how you play. Ian wants rating to set both.
+sets how often you win; profile and SLOT set how you play. Ian wants rating to set all of it.
+
+**Measured where it actually bites** (`tools/measure/fb-target-share.js`). Across 32 clubs the two rated receivers
+differ by only about 10 rating points, too little to read, so the test was run with power: make the second receiver
+a 99 and the first a 48 to 51, then count their catches over a full season.
+
+| seed | as generated | with WR2 at 99 against a 48-51 |
+|---|---|---|
+| 5 | - | WR2 share **64.5%** |
+| 123456 | WR2 share 25.5% | WR2 share **30.1%** |
+| 7 | WR2 share 45.1% | WR2 share **53.9%** |
+
+So the ball does follow the better man, but weakly: fifty-one rating points between team-mates buys a share that in
+one seed is still only 30%. **A man's share of the action is dominated by his depth slot, not by how good he is**,
+and that is a precise statement of what Ian is asking to change. It is not "ratings do nothing": that claim is
+retracted and this one replaces it.
 
 **That is a real build and it is the biggest one available here.** Not started, and deliberately not started off my
 own judgment: it changes every sport's calibration at once.
