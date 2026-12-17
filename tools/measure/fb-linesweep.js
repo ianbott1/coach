@@ -12,7 +12,10 @@ const {load}=require('/Users/ianbott/football-coach-new/test/harness.js');
 const DIST=process.env.DIST||'/private/tmp/claude-501/s/085514742691/scratchpad/frozen';
 const PAGE=process.env.PAGE||'football-coach-pro.html';
 const DOSE=+(process.env.DOSE||36), SEEDS=+(process.env.SEEDS||6);
-const LINE=[4,14,24,34];                                  /* the four drawn as OL, measured via sportXISlots */
+/* Which of the four carries it? LINE=4 is the rated starter; LINE=14,24,34 are the three the XI draws beside
+   him, who record no stat of their own. If only slot 4 moves the sim, the other three are decorative and rating
+   them is a real feature; if all four move it, the line already has its weight and the work is labelling. */
+const LINE=(process.env.LINE||'4,14,24,34').split(',').map(Number);
 function season(seed,dose){
   const A=load({file:path.resolve(DIST,PAGE),
     expose:['newDynasty','SEA','S','doAdvance','POS','attrOf','attrKeys','attrGrp','ENGINE_V','live','answerLive','liveTick']});

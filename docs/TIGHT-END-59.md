@@ -111,3 +111,58 @@ So engine 59's real work is the piece round 151 explicitly deferred:
 3. **The TE's label away from the XI.** He is TE on the eleven and WR2 on the roster grid, which is the likeliest
    thing Instinct actually saw. Worth checking on the roster, the draft board and the box score before building
    anything.
+
+---
+
+## ANSWERED: the offensive line does move the simulation, and it sits on one man
+
+Measured 17 December, `tools/measure/fb-linesweep.js` against a frozen copy of the build. This settles the question
+CLAUDE.md records as UNMEASURED, with its warning against concluding either way.
+
+**The lever first, because CLAUDE.md records two earlier experiments invalidated by a fake one.** `attrOf` returns a
+stored `p.at` on exactly one branch, where `p.ar===p.r`; otherwise it re-derives, which is why mutating its return
+value proves nothing and why `.r` is no lever. Dosing that branch on the tackle moved `str` 73 to 109 and `rbk` 69
+to 105 at +36, and the club's blocking shape 0.146 to 2.954 (`tools/measure/fb-line-lever.js`). The control's own
+verdict line printed "the lever is fake" and was wrong: it checked `blk`, which is not one of the OL group's
+nineteen attributes but the name of the shape's output.
+
+**All four men drawn as the line, +36, six seeds, paired, one pro season each side, dose verified still live at the
+end of every season:**
+
+| | wins | points for |
+|---|---|---|
+| mean | **+7.0** | **+315** |
+| 2SE | 2.19 | 42 |
+| verdict | REAL | REAL |
+
+Per seed: wins +4, +10, +4, +7, +10, +7; points for +228, +368, +308, +361, +295, +330. Points against moved
+-82 to +65, mean about -1, which is noise. So the line is not a decorative attribute group: it is one of the
+strongest levers measured in this engine.
+
+**Split by slot, four seeds each, is the result that matters for the build:**
+
+| dosed | wins, mean | points for, mean |
+|---|---|---|
+| the rated starter alone, slot 4 | **+6.0** | **+310** |
+| the three drawn beside him, 14, 24, 34 | +1.75 | +98 |
+
+Slot 4 alone carries essentially the whole effect of all four. And on seed 5 the three beside him changed
+**nothing whatever**: 411 points to 411, 94 pancakes to 94, 10 sacks allowed to 10, a byte-identical season, while
+three other seeds moved.
+
+**A hypothesis of mine, disproved.** I proposed that the three only matter when the starter is hurt, which would
+have explained seed 5 exactly. Measured (`tools/measure/fb-line-inj.js`): the tackle at slot 4 carried an injury on
+**0 of 20, 0 of 20, 0 of 23 and 0 of 21 steps** in those four seeds. He was never hurt in any of them, so injury
+cover is not the mechanism and the inconsistency is **unexplained**. I am not putting a guess in its place.
+
+### What this means for engine 59
+
+1. The feature has a mechanism to attach to. "Rated guards and a centre" is real work, not decoration: there are
+   three men on the field drawn as linemen who contribute little or nothing of their own, beside one who moves the
+   season enormously.
+2. **The calibration risk is now the main risk, and it is large.** +36 on ONE lineman is worth about six wins. Making
+   three more men contribute on the same scale would multiply the line's influence several times over unless the
+   weights are rebalanced in the same change. Any build here is a calibration job first and a roster job second,
+   and it must be checked against ARCHITECTURE's targets.
+3. The unexplained seed-5 result should be understood before the three are given weight, because whatever path
+   carries their small effect today is probably the path a real one would use.
