@@ -21,7 +21,10 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-Nothing.
+**Baseball's paired-seed sweep on `fld`**, the Next action's own design: 12 paired seeds, each the SAME seed with and
+without a +1 dose on the nine who bat, so the seed's variance cancels and the statistic is the per-seed DIFFERENCE.
+`tools/measure/bs-sweep.js` (new), four at a time, about 20 minutes. An effect counts only if the mean clears 2 SE.
+First pair, seed 5: -5 wins, -52 runs for, +41 against, the dose reaching 8 of 9 (the DH carries no `fld`).
 
 ## Next action
 
