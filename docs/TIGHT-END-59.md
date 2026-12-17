@@ -314,3 +314,24 @@ are his call. The feature is built, gated, proved and calibration-checked, and s
 starters in AI draft needs, trades and contracts. Without it a user can buy line quality at backup prices. This
 does not affect the sim change but it blocks calling the whole feature finished. The rated centre is also not
 built: the fifth man is still named-only, and adding him is a roster change Ian should approve.
+
+## The label, measured at last (17 December)
+
+Instinct's brief said there are no tight ends anywhere in both footballs, and the engine does have one, so the open
+question was what the screens call him. Measured with `tools/measure/fb-te-label.js` on the published build, reading
+the roster grid's own markup (view `team`, tab `roster`, 89,550 chars, all 40 men named, so the probe is sound; an
+earlier version of it read a screen naming only 2 of 40 and proved nothing):
+
+- The tight end is roster slot 13. On seed 5 at Denver he is **Marcus Esparza, rating 59**.
+- `POS` calls slot 13's position **WR2**.
+- **"TE", "Tight end" and "tight end" appear ZERO times on the roster screen.**
+- His own row reads: **"#15 Marcus Esparza Possession receiver, Age 23"**.
+
+So the man exists, starts, catches passes, and is drawn and labelled TE on the eleven, while the roster grid calls
+him a possession receiver and the phrase "tight end" appears nowhere. **Instinct was right, and the fault is the
+label, not the player.** That is also the likeliest thing behind the brief's wording, since a player reading the
+roster has no way to know the position is represented at all.
+
+Not changed here. It is a visible product decision (what to call him, and on which screens), it moves the two
+football pages' `screens` hashes and so needs a golden re-record, and Ian has an open decision on engine 59 in front
+of him. The measurement is the deliverable; the wording is his.
