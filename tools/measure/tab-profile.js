@@ -21,18 +21,35 @@ const PAGES=(process.env.PAGES||'hockey-coach-pro.html,football-coach-pro.html')
     await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(600);
     await p.click('#qstart'); await p.waitForTimeout(800);
     const rows=[];
-    for(const seasons of [0,1,3]){
-      if(seasons){
-        await p.evaluate(n=>{ try{ S.watchMode='never' }catch(e){}
-          let guard=0;
+    const STEPS=(process.env.SEASONS||'0,1,3').split(',').map(Number);
+    for(const seasons of STEPS){
+      if(seasons){   /* ages by the difference, so the rows are cumulative rather than restarting */
+        /* a real summer: advance to phase "done", open the offseason the way the game does, then COMMIT it with
+           commitOffseason, which is the player's own path (99_app.js calls endSeason from inside it and sets
+           U.engV, S.off=null and a fresh seasonSeed). The earlier version ran doAdvance inside the offseason,
+           which never committed, so every row came back at year 2026 with history 0. */
+        const aged=await p.evaluate(n=>{
+          try{ S.watchMode='never' }catch(e){}
+          const log=[];
           for(let s=0;s<n;s++){
-            while(guard++<4000){ try{ doAdvance() }catch(e){ return }
-              if(typeof SEA!=="undefined"&&SEA&&SEA.phase==='done')break }
-            if(typeof openOffseason==="function"){ try{ openOffseason() }catch(e){} }
-            /* run the offseason out so the next season starts */
-            let g2=0; while(g2++<400&&typeof S!=="undefined"&&S&&S.off){ try{ doAdvance() }catch(e){ break } }
+            let guard=0, reachedDone=false;
+            while(guard++<6000){ try{ doAdvance() }catch(e){ log.push('advance threw: '+e.message); return log }
+              if(typeof SEA!=="undefined"&&SEA&&SEA.phase==='done'){ reachedDone=true; break } }
+            if(!reachedDone)log.push('season '+(s+1)+': never reached phase done in '+guard
+              +' advances (phase '+((typeof SEA!=="undefined"&&SEA)?SEA.phase:null)+', step '+((typeof SEA!=="undefined"&&SEA)?SEA.step:null)+', off '+!!(typeof S!=="undefined"&&S&&S.off)+')');
+            if(!(typeof S!=="undefined"&&S&&S.off)&&typeof openOffseason==="function"){
+              try{ openOffseason() }catch(e){ log.push('openOffseason threw: '+e.message) } }
+            const y0=(typeof U!=="undefined"&&U)?U.year:null;
+            if(typeof commitOffseason==="function"){
+              try{ commitOffseason() }catch(e){ log.push('commitOffseason threw: '+e.message) } }
+            else log.push('commitOffseason is not reachable');
+            const y1=(typeof U!=="undefined"&&U)?U.year:null;
+            log.push('season '+(s+1)+': year '+y0+' -> '+y1);
+            if(y1===y0){ log.push('the year did not move, stopping'); break }
           }
+          return log;
         }, seasons);
+        if(process.env.DBG)console.log('      ageing: '+aged.join(' | ').slice(0,200));
         await p.waitForTimeout(300);
       }
       const t=await p.evaluate(()=>{

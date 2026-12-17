@@ -88,6 +88,16 @@ the alternative named, and he is asleep, so nothing has been changed on this.
 
 ## Next action
 
+**The aged-career profile is DONE (Ian: "Yes, age it").** `tools/measure/tab-profile.js` now drives a real summer
+with `commitOffseason`. At the deepest career reached the draws are FASTER than fresh: pro football's roster 14ms
+at year 2029 with 3 seasons of history against 19ms fresh; hockey 20ms at year 2030 with 4. Never above 45ms
+anywhere. **So drawing these screens is not what took Grokbot 20 to 75 seconds**, and with his two game-breakers
+also failing to reproduce, the weight of the evidence is on his machine.
+
+**The tool's own limit, written into it**: the ageing loop manages one to four summers and then stalls with "the
+year did not move", so a ten-plus season career is not covered.
+
+
 **Grokbot's SECOND game-breaker also does not reproduce** (`tools/measure/fb-reflow-click.js`). The reflow is real,
 169 to 650px about 1.5s after a result, but the advance button never covers a point "Game page" held, and at that
 pixel during the half reveal the page holds a non-button element in all four configurations (both football pages,
