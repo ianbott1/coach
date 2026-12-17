@@ -21,7 +21,12 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-Nothing.
+**The long attribute sweeps, round 167**, resolving the three sports round 166 could not: soccer's finishing,
+college basketball's shooting and college football's awareness, all at +12 on 12 paired seeds each, 36 pairs, two
+at a time (soccer is the heaviest and four at once exhausted the Mac on 16 December). Output in the scratchpad at
+`long.out`. Hours, not minutes: soccer alone is about 20 minutes a pair.
+
+Round 166 is RELEASED and live (main 64a0628f). Round 167 is on branch `round167`.
 
 ## Next action
 
