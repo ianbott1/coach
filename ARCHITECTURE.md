@@ -6398,6 +6398,98 @@ seasons, 2 pro and 4 college careers): see CHANGELOG-review/integrity.md.
 - Soccer: the Premier League is a little too predictable (rank corr ~0.9).
 - Pro hockey: year-to-year correlation of records 0.40 (NHL ~0.5).
 
+## Round 166 (17 December 2026): the scoreboard never lies, and do the attributes drive the match?; engine 58
+
+### The result card flashed a score the game never stood at
+
+The card draws a partial score for 1500ms before the real one, to a player who has set live matches to "never"
+(`99_app.js:1498-1507`). It came from a hash over the FINAL score (`80_season.js:260`), each side shrunk
+independently, so the pair need not lie anywhere on the game's own progression. One card flashed 5-2 in a game that
+went 0-0, 5-1, 8-1, 10-1, 12-4.
+
+Measured on the published build, the user's own games, one season a club: **309 of 426 cards flashed a scoreline that
+never happened, including every card in both footballs and both basketballs.**
+
+Engine 58 takes a real scoreline from the game's own ledger instead (`drives`, which sits on the user's own games and
+so on exactly the games a card is drawn for), nearest 0.38 of the final total, and refuses to return the final score
+itself.
+
+      build              mlb      nba     nhl     epl     ncaab    nfl     cfb     total invented
+      published root     127/162  82/82   39/84   7/35    29/29    15/17   12/12   311 of 421
+      this build         2/162    0/82    0/84    0/35    0/29     0/17    0/12   2 of 421
+
+mlb's 2 are the designed fallback: where a game's only recorded scoreline IS the final, nothing true can be flashed
+without giving the result away, so the hash stands. `test/reveal-true.js` MATCHes here and MISMATCHes on the
+published root in all seven. All seven fast goldens MATCH, and all seven are IDENTICAL at engine 57 against the
+published root, field by field, so no career below 58 moves.
+
+**The bug this round found in its own fix, and the reason it hid.** The first version summed the ledger's `h`/`a`.
+Measured on all seven: those are the PERIOD's points in the five non-football codes (which also carry `sh`/`sa`, the
+running score) but the RUNNING SCORE itself in both footballs, which carry no `sh`/`sa` at all. So a 21-37 football
+game got a path ending 196-409, and football was handed a second invented scoreline in place of the first. The test
+missed it twice over: its default list named four sports, so football never ran, and it rebuilt the path with the
+engine's own formula, so the two would have agreed while both were wrong. Both now try both readings and keep only
+one that ARRIVES at the final score. **That arrival check is the whole guarantee**, and it is what makes the claim
+"a point the game provably stood at" true rather than hopeful.
+
+**Scope, stated plainly:** this reaches only players who turned live matches off, and lasts 1.5 seconds. It is a
+correctness fix, not a feature a player would tell a friend about.
+
+### Do the attributes drive the match? `tools/measure/sweep.js`
+
+The question from ROADMAP (about 24 attributes a sport driving play bottom up) now has an instrument: the SAME seed
+with and without a dose, keeping the per-seed DIFFERENCE, so the seed's own variance cancels. Its zero-dose control
+writes `p.at` back unchanged and comes back perfectly flat in every sport tried (0.00 on every measure, SD 0.00).
+
+**The rule the night paid for: significance at ONE dose proves nothing.** Baseball's fielding read -3.50 wins at
+SE 1.13 on +1, which clears 2 SE, and the opposite and correct way on +12. Pairing cancels the SEED's variance, not
+the variance the dose injects by rerouting the stream. So every column runs at two doses and an attribute counts as
+driving play only when the effect SCALES.
+
+      sport        attribute          +1         +12                                    verdict
+      basketball   sht               nothing     wins +9.00 (SE 1.98), 6/6 positive      DRIVES PLAY, right way
+                                                 points for +312.17 (SE 64.70), 6/6
+      hockey       the whole goalie  nothing     goals against -29.50 (SE 3.49), 6/6     DRIVES PLAY, right way
+                   (rfx,glv,blo,lat)             wins +4.67 (SE 1.20), 6/6
+      hockey       sht (5 skaters)   nothing     goals for +11.67 (SE 3.91)              DRIVES SCORING, right way
+      baseball     fld               -3.50 wins  runs against -98.00 (SE 17.98), 6/6     DRIVES PLAY, right way
+                                     (cascade)
+      football     awr (10 men)      nothing     points for +50.00 (SE 11.93), 6/6       DRIVES SCORING, right way
+      (pro)
+      soccer       fin (20 of 24)    not run     goals against -9.00 (SE 4.97), 3/4      right-signed, UNRESOLVED
+                                                 goals for +4.50, wins +2.25
+      cfb, ncaab   not run           not run     not run                                 not run
+
+**Dosing ONE attribute of a position understates that position.** Hockey's `glv` alone moved goals against -7.17 and
+did not clear; the same dose on all four goalie attributes moved it -29.50 and cleared easily. `KEY` takes a comma
+list for this.
+
+**Soccer is unresolved, and the first three soccer runs were void because of MY instrument, not the game.** Soccer's
+`POS` is six position TYPES and the engine folds the squad into six UNITS OF FOUR MEN at slots i, i+6, i+12, i+18
+(the structure `sportInjSlot` already documents). The sweep dosed slots 0..5, hitting one man of each unit's four, so
+a nominal +12 was about +3 in fold terms. Corrected to 20 of 24 men every measure moved the right way and much
+further, but a soccer season scores about 48 goals against hockey's 243 and basketball's 9800 points, so four paired
+seeds cannot resolve a +12 dose there. More seeds would settle it, at about 20 minutes a pair.
+
+### The planning failure worth keeping
+
+The night's first plan had three headlines, and ALL THREE were already built: soccer's added time and offsides and
+both footballs' real overtimes all shipped in **round 154**, eleven rounds earlier. They were drawn from the 14
+December tester triage, which was written against round 152. **A tester triage is a snapshot of the build it was
+written against:** read the ARCHITECTURE entries for every round since before planning from one.
+
+### Traps recorded (each cost real time tonight)
+
+- `tools/fp-dump.sh` takes its dist and out directories POSITIONALLY and its pages in `GAMES=`; env `DIST`/`OUT` do
+  nothing, and trailing arguments after the engine are read as MORE ENGINE NUMBERS.
+- `tools/fp-compare.py` filters to engines 41,42,43 unless the engine is passed as its third argument. Given `-57`
+  files it printed NOTHING and exited 0, which reads exactly like a clean pass.
+- A golden recorded at engine 58 checked with `ENGINE_NOW=57` mismatches on `universe` alone and means nothing about
+  the change: the authoritative old-engine check is a field-by-field dump against the published build.
+- Four parallel soccer seasons exhausted the Mac (13.1 GB of 14.3 GB swap, load 11 rising to 17) while macOS was
+  running `corespotlightd` at 128%, and five node processes sat at 0.0% CPU for 45 minutes. Soccer sweeps at half
+  width.
+
 ## Round 163, second piece (15 December 2026): basketball's highlights read the ledger
 
 Muse reported that the highlights credit threes to players who did not score. Real, and the cause was that the clip
