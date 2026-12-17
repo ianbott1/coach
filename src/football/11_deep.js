@@ -179,6 +179,19 @@ const FB_OFF51=[["C","Centre"]];
 const FB_OFF51_GEN=4;                                   /* a four-year generation, as a college career runs */
 const FB_OFF51_CACHE={};                                /* computed, never stored on the universe: see fbOff51 */
 function fbOff51On(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=51 }
+/* round 167 (Ian, 17 December: "Label him TE"): the roster grid groups by POSITION and prints ONE label per row,
+   P.p, covering the starter and the man behind him. At the receiver's second spot that label is "WR2", so the
+   tight end, who is the SECOND man there (FB_XI_TE) and whom the drawn eleven already seats and labels TE, was
+   called a "Possession receiver" on his own row and the words "tight end" appeared nowhere on the screen.
+   Measured before the change (tools/measure/fb-te-label.js): "TE", "Tight end" and "tight end" 0 times each on a
+   roster screen of 89,550 chars naming all 40 men.
+   Gated on fbOff51On, the SAME gate as the eleven's TE, so the roster agrees with the eleven for every career that
+   has one, and a career below 51, which has a TE in neither place, is unchanged. Returns null for every other man,
+   and the core caller emits nothing for a null, so the six other sports' markup does not move. */
+function fbDepthPos(i,k){
+  if(!fbOff51On()||typeof FB_XI_TE==="undefined")return null;
+  return (i===FB_XI_TE[0]&&k===FB_XI_TE[1])?FB_XI_TE[2]:null }
+const sportDepthPos=fbDepthPos;
 function fbOff51Make(t,role,gen){
   const R=new RNG(strHash("fboff51|"+t+"|"+role+"|"+gen));
   return {n:(typeof playerName==="function"?playerName(R):role+" "+gen),p:role,gen:gen} }

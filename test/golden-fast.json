@@ -1,5 +1,5 @@
 {
- "fp": "c527f737466124fb",
+ "fp": "798ca76ff859184e",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -505,6 +505,11 @@
    "fp": "c527f737466124fb",
    "from": "8ab542e6fb8f2ed3",
    "note": "Engine 58 (round 165): baseball's tactical shape exists for the first time. BS_SHK was read in bsTacShape and defined nowhere, so the function threw and every consumer took a null branch; tacEdge gave 0 for all six options and the advice line gave \"\". Six sports move only in the engine number; baseball moves in behaviour too, and its tactics now carry an edge. Engine 57 is byte-identical to the published build in all seven, proven with fp-dump and fp-compare."
+  },
+  {
+   "fp": "798ca76ff859184e",
+   "from": "c527f737466124fb",
+   "note": "Round 167: the tight end is labelled TE on the roster grid (Ian, 17 December: \"Label him TE\").\n\nThe roster grid groups by POSITION and prints one label per row, P.p, covering the starter and the man behind\nhim. At the receiver's second spot that label is WR2, so the tight end, who is the SECOND man there (FB_XI_TE)\nand whom the drawn eleven already seats and labels TE, showed on his own row as a \"Possession receiver\" with the\nwords \"tight end\" appearing nowhere on the screen. Measured before the change: TE, Tight end and tight end 0\ntimes each on a roster screen of 89,550 chars naming all 40 men; after it, TE once, on his row.\n\nDisplay only, and measured as such: the fast goldens move in screens alone, and only in college football, whose\nwalk draws that tab; pro football's fast golden MATCHes untouched. Hockey and pro basketball were built and\ngolden-checked as witnesses for the core edit and both MATCH, because the core caller emits nothing where a sport\nnames no second position. Gated on fbOff51On, the same gate as the eleven's TE, so the roster agrees with the\neleven for every career that has one.\n\nNOT re-recorded here: the two full goldens. They move in universe as well, and that move is PRE-EXISTING, not\nthis change: the committed fast and full records of pro football already differ in universe for the same case,\nwhich is the staleness check CLAUDE.md describes and the long-standing universe note. Re-recording them now would\nbury it."
   }
  ],
  "result": {
@@ -519,7 +524,7 @@
     "heis": "a883f2374ad47857",
     "history": "cf4714fbbb8f2b8e",
     "universe": "9fda5d8f3c0c492d",
-    "screens": "df0e18d6c7bbf139"
+    "screens": "0a6ce94ba30326ac"
    }
   ]
  }
