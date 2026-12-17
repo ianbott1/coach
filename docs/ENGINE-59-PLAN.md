@@ -148,7 +148,22 @@ Committed `e2b0fdd2` and `362e3c21`, detail in `docs/TIGHT-END-59.md`.
 - Calibration holds: 128 club-seasons a side, points per game 44.91 to 45.56, club win SD 3.20 to 3.30.
 - **Worth about 0.3 wins per SD of profile.** Modest, and honest about it.
 
-## 3. Starter-grade generation and pricing for the line's other three
+## 3. CLOSED: the pricing half was unnecessary, and the real limitation is elsewhere
+
+**Measured (`tools/measure/fb-line-price.js`) before building any of it.** `nflAsk` takes a rating, a position and
+an age, with no depth argument, and the measurement confirms it: a 70-rated lineman aged 25 asks **15.4 at every one
+of the four slots**. The men at 14, 24 and 34 are cheap because they are rated 59, 50 and 45, which is correct
+pricing, not an exploit. **So "a user buys line quality at backup prices" was wrong, and the pricing piece is not
+needed.** The AI's own re-sign rule does branch on depth (`i<POS.length` against `i>=POS.length`, with a 3*PAY cap
+for backups), but that governs which men the AI keeps, not what anything costs a user.
+
+**What IS a real limitation of the four-man line, and it is a design question for Ian, not a bug.** Engine 59 makes
+four men contribute to the line's shape, but those four are a STARTER AND HIS THREE UNDERSTUDIES at one position
+(measured by tier: 65.3, 57.3, 50.6, 46.4), not five linemen of comparable quality as in the real game. So a club's
+line reads as one good man and three backups. Making the other three starter-grade is a generation change that
+moves every club's roster and every club's `rosterElo`, so it needs Ian's decision rather than mine.
+
+## 3b. The old plan for this item, kept for the record
 
 Measured: slots 14, 24 and 34 are generated as backups, 57.3, 50.6 and 46.4 against the starter's 65.3, on the same
 curve as every other position. Now that they contribute, a user buys line quality at backup prices unless draft

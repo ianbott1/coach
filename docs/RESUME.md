@@ -88,6 +88,16 @@ the alternative named, and he is asleep, so nothing has been changed on this.
 
 ## Next action
 
+**Starter pricing for the line's other three is CLOSED as unnecessary, measured not assumed.** A 70-rated lineman
+aged 25 asks 15.4 at all four slots (`tools/measure/fb-line-price.js`), so the depth slot does not change the
+price and the men at 14, 24 and 34 are cheap only because they are rated 59, 50 and 45. My premise was wrong.
+
+**What it surfaced instead, and it is Ian's call:** engine 59's four-man line is a starter and his three
+understudies at one position (65.3, 57.3, 50.6, 46.4 by tier), not five linemen of comparable quality. Making the
+other three starter-grade changes every club's roster and every club's rosterElo, so it is a design decision, not
+a fix.
+
+
 **Grokbot's first game-breaker is CLOSED by measurement, not fixed, because it does not reproduce.**
 `test/bb-offseason-exit.js` is new and in the tier: 16 checks in 8 groups across both basketball pages, every group
 reached, all passing. The offseason screen draws, offers a way onward, and the slot card resumes the career with the
