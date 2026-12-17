@@ -21,11 +21,7 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**Football's 21 targeted tests** at 4 workers, started this turn, logs in
-`/private/tmp/claude-501/s/085514742691/scratchpad/tout/<test>.out`, one file per test. They are the gate for the
-tight-end label, which is display work, so no tier: CLAUDE.md's rule is targeted tests plus reading the screen.
-`fb-motion` is excluded and must run ALONE afterwards. Expect `boxscores` MISMATCH at 5 of 51, which is the known
-pre-existing failure, and `fb-full`, which has never produced a verdict.
+Nothing.
 
 
 ## Done while Ian slept (about 14:00 to 17:0x)
@@ -91,6 +87,21 @@ A player who drafts a 90 and sees nothing is the deepest flaw found here so far.
 the alternative named, and he is asleep, so nothing has been changed on this.
 
 ## Next action
+
+**The tight-end label is DONE and gated.** `#15 Marcus Esparza TE Possession receiver` on the roster grid, gated on
+`fbOff51On` so the roster agrees with the drawn eleven. College football's fast golden re-recorded with the reason;
+pro football's MATCHes untouched; hockey and pro basketball checked as witnesses for the core edit and both MATCH.
+Football's 22 targeted tests: **20 MATCH**, with `boxscores` at its known pre-existing 5 of 51 and `fb-full` at its
+known pre-existing Clemson case (24 of 24 drives kept their plays and the score assertions pass; only the
+calls-shown group fails, because that game offered no call, and the fix belongs in the test). `fb-motion` MATCHes,
+run alone.
+
+**fb-full is no longer a mystery**: it works and takes a long time, and my earlier timeouts were killing it. Its
+only failure is the known one.
+
+Everything else waits on Ian: engine 59's switch-on, starter pricing for line slots 14/24/34, the rated centre, and
+Grokbot's four game-breakers.
+
 
 **Measured this heartbeat, and it answers the tight-end question Ian asked twice.** The tight end is roster slot 13
 and the roster grid calls him a "Possession receiver"; "tight end" appears ZERO times on that screen, while the
