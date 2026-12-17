@@ -1,5 +1,48 @@
 # Engine 59: the build list
 
+## CORRECTED AGAIN, and this is the measurement that settles it (17 December)
+
+**The engine ALREADY sends the ball to the better man.** Measured on the published build with
+`tools/measure/fb-tgtlean.js`, over 384 receiving men across 32 clubs:
+
+| | |
+|---|---|
+| correlation of `fbTgtLean` with rating | **0.6985** |
+| slope | 0.0122 per rating point |
+| mean lean, men under 55 rating | 0.884 (193 men) |
+| mean lean, men over 75 rating | 1.220 (3 men) |
+| **a man 20 rating points better is targeted** | **about 25% more often** |
+
+The path is `72_highlights.js`: on engine 44 and up the drive clip sets
+`B.tw = RC.map((rc,j) => RCW[j] * fbTgtLean(p))`, the slot's base weight TIMES the man's own route running and
+hands, over all five receiving slots. Round 151 added a tactical lever on top of it ("feed your best" against
+"spread it around"). `attrOf` derives a man's attributes from his rating, so a better man's hands really are better
+and he really is thrown to more.
+
+**So Ian's premise is substantially false for receiving, and three readings of mine were wrong before this one**:
+first that ratings do nothing anywhere, then that club strength ignores the roster, then that a man's share is
+dominated by his depth slot. Each was a null result from a probe that could not reach the quantity it was testing.
+The thing that finally answered it was reading the builder that actually fills the box score, which the advisor had
+to point at twice.
+
+**What genuinely does NOT read a rating, and is what engine 59 now fixes:**
+- The touchdown credit text in `70_watch.js` `scoreText`: `nm(rng.r()<0.62?2:3)`, a flat coin flip deciding which
+  receiver is named as scoring. The most visible stat in the game, and it ignored both men.
+- The two-point clip (`mkTwo`) and the interception clip (`mkPick`): flat 60/40.
+- `splitDraw` in `10_players.js`, which governs the drives a game did NOT show, where a 22-point rating edge bought
+  only a 25% multiplier against a 50% slot gap.
+
+All four now read the rating through one shared `fbRcvTilt`, logistic on the rating gap, bounded, consuming the
+same draw. **Engine 58 is byte-identical, verified: MATCH on both footballs.** It was NOT byte-identical when I
+first claimed it was: `tm` was out of scope at three sites and the swallowed ReferenceError moved every field of
+the golden, which is recorded in the commit that fixed it.
+
+**Still not measured**: how much these four sites move a season on 59. The earlier attempt at that was invalid,
+because `ENGINE_NOW=59` also switches on the four-man line, so the two arms played different drives. The control is
+`FB_RCV_K=0` against a higher K, both at engine 59.
+
+---
+
 Written 17 December 2026, at Ian's request to clarify the plan. Branch `engine59`, `ENGINE_NOW` still 58, nothing
 switched on, nothing pushed to main.
 

@@ -206,7 +206,7 @@ const HL_SPORT=(function(){
      three, so it borrows the shapes already there: good goes in as a conversion, no good is stopped short of the
      line, and the caption names it rather than calling it a first down. */
   function mkTwo(L,d){ const r=mulberry32(((d.n||1)*7919+(d.home?47:53))>>>0), good=d.pts>0, pass=r()<0.55,
-      rcv=pass?fbRcvPick(fbRcvOff(typeof tm!=="undefined"?tm:null),r(),0.6):1, los=97, len=good?3:Math.max(0,Math.round(r()*2));
+      rcv=pass?fbRcvPick(fbRcvOff(d&&L&&L.g?(d.home?L.g.home:L.g.away):null),r(),0.6):1, los=97, len=good?3:Math.max(0,Math.round(r()*2));
     return Object.assign(base(L,d),{kind:good?"conv":"downs",two:true,good:good,pass:pass,los:los,rcv:rcv,len:len,togo:3,
       catchY:Math.min(100,los+len),lane:0.38+r()*0.24,who:"",base:3000,reveal:0.86}) }
   /* and the safety, the one thing that ends a pro overtime before the other side has had the ball: the offense
@@ -226,7 +226,7 @@ const HL_SPORT=(function(){
     const ret=tb||fair?0:Math.max(0,land-end);
     return Object.assign(base(L,d),{kind:"punt",los,land,end,ret,tb,fair,lane:0.35+r()*0.3,who:"",base:3600+ret*35,reveal:0.95}) }
   function mkPick(L,d){ const r=mulberry32(((d.n||1)*7919+(d.stall||0)*131+(d.home?17:29))>>>0), los=Math.max(3,Math.min(97,d.lost||d.stall||70));
-    const rcv=fbRcvPick(fbRcvOff(typeof tm!=="undefined"?tm:null),r(),0.6); let len=Math.round(8+r()*Math.min(25,100-los-2));
+    const rcv=fbRcvPick(fbRcvOff(d&&L&&L.g?(d.home?L.g.home:L.g.away):null),r(),0.6); let len=Math.round(8+r()*Math.min(25,100-los-2));
     let ret=null; const rtp=retTo(L,d); if(rtp!=null){ const end=100-rtp; len=Math.max(3,Math.min(len,Math.round(4+r()*10))); if(end>los+len)len=Math.min(99-los,end-los+1); ret=Math.max(0,Math.min(99,los+len)-end) }   // round 94: from where he catches it (a pick past 99 is caught at 99: the return ran 4 yards long)
     if(ret!=null){ const m=/intercepted by (.*)$/.exec(rowText(L,d)), f=ret>3?0.6:0.86;
       return Object.assign(base(L,d),{kind:"int",who:m?surname(m[1]):"",tight:true,pass:true,los,rcv,len,catchY:Math.min(99,los+len),lane:(rcv===2?0.18:0.82)+(r()-0.5)*0.1,base:3400+(f<0.86?1200+40*ret:0),reveal:f,f,ret,retEnd:100-rtp}) }
@@ -249,13 +249,15 @@ const HL_SPORT=(function(){
      FB_RCV59 is MEASURED, not chosen: tools/measure/fb-rcv-k.js sweeps it. */
   /* round 167 (engine 59): the tilt itself is fbRcvTilt in football/10_players, shared with the touchdown text
      in 70_watch so there is ONE formula and not two. */
+  /* the club whose offence is on the field. mkTwo, mkPick and mk all take (L,d), so d.home against L.g is the
+     same expression mk uses for tm; the earlier version read an outer tm that was not in scope and threw. */
   function fbRcvOff(tm){ try{ return (typeof SEA!=="undefined"&&SEA&&SEA.roster&&SEA.roster[tm])||[] }catch(e){ return [] } }
   function fbRcvPick(off,u,base){ return (typeof fbRcvTilt==="function")?fbRcvTilt(off,u,base):(u<base?2:3) }
   const surname=n=>String(n||"").split(" ").slice(-1)[0];
   function mk(L,d){
     const g=L.g, tm=d.home?g.home:g.away;
     const r=mulberry32(((d.n||1)*7919+(d.h||0)*131+(d.a||0)*37+(d.home?17:29))>>>0);
-    let pass=r()<0.56, len=pass?Math.round(4+r()*45):Math.round(1+r()*30), rcv=pass?fbRcvPick(fbRcvOff(typeof tm!=="undefined"?tm:null),r(),0.62):1, who="", qbRun=false;
+    let pass=r()<0.56, len=pass?Math.round(4+r()*45):Math.round(1+r()*30), rcv=pass?fbRcvPick(fbRcvOff(d&&L&&L.g?(d.home?L.g.home:L.g.away):null),r(),0.62):1, who="", qbRun=false;
     const T=rowText(L,d), off=(SEA.roster&&SEA.roster[tm])||[], mp=/^(.*?) (\d+)-yd TD pass to (.*)$/.exec(T), mr=/^(.*?) (\d+)-yd TD run$/.exec(T);
     if(mp){ pass=true; len=+mp[2]; who=mp[3]; rcv=off[3]&&off[3].n===who?3:2 }
     else if(mr){ pass=false; len=+mr[2]; who=mr[1]; qbRun=ENGINE_V>=44?off.findIndex(p=>p&&p.n===who)%POS.length===0:!!(off[0]&&off[0].n===who); rcv=1 }
