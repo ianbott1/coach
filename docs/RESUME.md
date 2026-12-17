@@ -21,16 +21,19 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-Two jobs, both started 12:52 on 17 December, both on the published root:
+**20 hockey games**, widening the overtime sample for `test/hk-goals-shown.js`, started 12:52 on the published
+root. The five already measured held only one game past regulation and Ian's report was about overtime.
+Log `/private/tmp/claude-501/s/085514742691/scratchpad/hkot20.out`; it prints only when it finishes, about 27
+minutes of game time, so an empty log is not a stall.
 
-- **20 hockey games**, widening the overtime sample for `test/hk-goals-shown.js`, since the five already measured
-  held only one game past regulation and Ian's report was about overtime.
-  Log `/private/tmp/claude-501/s/085514742691/scratchpad/hkot20.out`. It prints only when it finishes, about 27
-  minutes of game time, so an empty log is not a stall.
-- **One baseball sweep pair**, only to prove `tools/measure/bs-sweep.js` still runs after its dead HITS columns
-  came out. Log `/private/tmp/claude-501/s/085514742691/scratchpad/bssweep1.out`.
+The baseball sweep pair finished and the tool is sound after its dead HITS columns came out:
+`PAIR con +12 seed 5 Seattle: wins 62->57 (-5)  runs for 676->631 (-45)  against 840->864 (+24)  dosed 9`.
+One seed, so the direction means nothing; the point was that it runs and prints a clean line.
 
-One browser and two node jobs, inside the four-worker two-browser cap.
+**Grokbot's brief is integrated** (`docs/FEEDBACK-2026-12-17.md`). Two things came out of that:
+its attribution was wrong here, filed under Instinct because Ian's message attaching it said "Instinct and Muse
+feedback attached", and the triage had kept its eight rankings while dropping SIXTEEN of its twenty named faults,
+which is where its acceptance tests live. Both fixed; the brief now has a section of its own, item by item.
 
 **Round 167, engine 59's one-event-ledger build: three pieces in, all committed on `round167`, nothing pushed.**
 
