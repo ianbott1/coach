@@ -70,6 +70,17 @@ drive the match? Measurement first; no engine change until a run says which posi
    which is what the basketball note in this same plan already said. Measure at TWO doses and require monotonicity;
    significance at one dose proves nothing.
 
+   **Power, contact and eye, +12, 6 paired seeds each: all right-signed, none detectable at this power.**
+
+         pow  wins +1.00 (SE 2.50)   runs for +19.50 (SE 14.40)   runs against  +3.33
+         con  wins +3.33 (SE 2.40)   runs for +10.67 (SE 17.53)   runs against  -5.33
+         eye  wins +3.67 (SE 3.19)   runs for +29.17 (SE 16.00)   runs against -23.00
+
+   **This also kills the last suspicion**: `pow` at +12 raises runs for, four of six seeds positive, so the single
+   run this morning where power cut Boston from 667 to 559 was a fluke of that seed. Nothing is backwards.
+   **`fld` is far the strongest at equal dose** (-98 runs against, REAL) and these three sit below detection at six
+   seeds, which is "not measured at this power", NOT "decoration". **Baseball is cleared; do not add a second dose.**
+
    Not measured: the HITS columns added to `bs-sweep.js` read 0 everywhere, so the ledger extraction is wrong and
    nothing about hits was measured. The zeros are a broken probe, not a finding.
 
