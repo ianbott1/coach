@@ -23,22 +23,21 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 Nothing.
 
-**Engine 59, the one-event-ledger build, piece 1 is in and committed**: the half-reveal card now reads each
-sport's own periods and names its real break (`test/half-card.js`, MISMATCH 7 of 7 on the published root, MATCH
-7 of 7 here). The simulation is untouched; all four fast goldens sampled still MATCH.
+**Round 167, engine 59's one-event-ledger build: three pieces in, all committed on `round167`, nothing pushed.**
 
-**Piece 2 is in**: baseball's live card showed a season line that did not contain the game being watched, which
-is both halves of Ian's baseball report. The card's season line is finished games PLUS today now. Round 151 had
-renamed the empty case instead of joining it, and Ian quoted that very wording back on 17 December, so a rename
-is not a fix here.
+1. **The half card names its own break.** It called every sport HALFTIME, hockey included, and showed the recorded
+   point nearest 0.38 of the final rather than the break. It reads each sport's own periods now (GP_BREAK over
+   GP_PER/SEGS, football by its drives' `q`). `test/half-card.js`: MISMATCH 7 of 7 on the published root, MATCH 7
+   of 7 here.
+2. **The card no longer shows a score the ledger cannot stand behind.** Measured over 97 cards: every fallback to
+   the old hashed pair printed HALFTIME, and 1 printed the FINAL score as the half-time score, which gives the
+   result away. A game with no verified break goes straight to its result card now. Re-measured: 98 cards, 92 half
+   cards, all named right, 0 gave a final away, no page errors. `tools/measure/halfspoil.js`.
+3. **Baseball's live card joins today into the season line.** Both halves of Ian's baseball report were one fault:
+   the season figure counts FINISHED games, so the card put a season beside a day the season did not contain.
+   Round 151 had renamed the empty case and Ian quoted that wording back, so a rename was not a fix.
 
-**What I got wrong on the way, and what it means for the other two reports.** I nearly committed baseball as "does
-not reproduce": the player's own page was right, and I had tested the page rather than the live card Ian named.
-One failed edit anchor is the only reason that claim is not in the repository. The football and hockey entries have
-the same shape and are now marked OPEN, not cleared: the football probe compared the header against `live.ask.q`,
-which is the code's own source for it, and hockey's one check aimed at the goals SHOWN found 0 feed rows in 5 of 5
-games. Of the reports actually tested on the surface reported, both were real. The `stateAt(n)` accessor is parked:
-nothing measured supports it, since header and ledger agree over 240 samples.
+All seven fast goldens MATCH on the rebuilt pages. The simulation is untouched: these are display only.
 
 ## Next action
 
@@ -46,6 +45,17 @@ nothing measured supports it, since header and ledger agree over 240 samples.
 Ian merges and releases; nothing here has been pushed to main.
 
 ### What is open, in the order it is worth doing
+
+0. **The two reports still untested on the surface Ian and Instinct named** (neither needs an answer from him):
+   - **Hockey, the goals SHOWN against the score.** All three checks so far compared the score with the LEDGER,
+     which is self-consistent; the one check aimed at the goals shown found 0 feed rows in 5 of 5 games, so it
+     measured nothing. The likeliest home is the highlight layer drawing fewer goals than the score.
+   - **Pro football, the header CLOCK against the panel CLOCK.** The probe that found 0 divergences compared the
+     header's quarter with `live.ask.q`, which is what the header reads, so it compared the code with its own
+     source. Both clocks have to be read from markup, including post-play asks and the `live.hold` branch.
+   The lesson that put these here is worth keeping: baseball was one failed edit anchor away from a committed
+   "does not reproduce", and it was real. Testing the player's page instead of the live card Ian named is what
+   produced that near miss.
 
 1. ~~Resolve the three short-season sports~~ DONE at 12 paired seeds each, 36 pairs, 10:46 on 17 December.
    Raw lines kept in `docs/measure-2026-12-17-sweeps.txt`. **One of the three resolved and the other two did not,
