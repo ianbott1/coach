@@ -88,6 +88,18 @@ the alternative named, and he is asleep, so nothing has been changed on this.
 
 ## Next action
 
+**Grokbot's SECOND game-breaker also does not reproduce** (`tools/measure/fb-reflow-click.js`). The reflow is real,
+169 to 650px about 1.5s after a result, but the advance button never covers a point "Game page" held, and at that
+pixel during the half reveal the page holds a non-button element in all four configurations (both football pages,
+desktop and phone). A click aimed at "Game page" cannot land on "Play Week" by a reflow.
+
+**One explanation now covers both of his game-breakers: his clicks were landing 20 to 75 seconds late**, which his
+own hockey report describes. A click that lands 20 seconds after a 470px reflow lands on a different control, and
+it would also explain buttons that "did nothing" on the recruit page. **So the next piece on his reports is a
+profile of the roster and trades tabs, which he asked for himself**, to settle whether the slowness is the game or
+his machine. That needs no decision from Ian and is the obvious next step.
+
+
 **Starter pricing for the line's other three is CLOSED as unnecessary, measured not assumed.** A 70-rated lineman
 aged 25 asks 15.4 at all four slots (`tools/measure/fb-line-price.js`), so the depth slot does not change the
 price and the men at 14, 24 and 34 are cheap only because they are rated 59, 50 and 45. My premise was wrong.
