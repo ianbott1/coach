@@ -1,5 +1,31 @@
 # Engine 59: the build list
 
+## REVERTED: the receiver work was measured INERT and is out of the tree (17 December)
+
+The four flat draws were fixed, byte-identity proved, and then the acceptance test with the right control
+(`FB_RCV_K=0` against `FB_RCV_K=8`, BOTH at engine 59, so the four-man line is held constant) came back
+**byte-identical in every seed, touchdown catches included**:
+
+| seed | season catches, K=0 / K=8 | touchdown catches, K=0 / K=8 |
+|---|---|---|
+| 5 | 135/116 and 135/116 | 11/4 and 11/4 |
+| 7 | - | 7/7 and 7/7 |
+| 123456 | - | 5/6 and 5/6 |
+
+So none of the four sites reaches a box score. `scoreText` in `70_watch` only renders the summary TEXT, which `mk`
+then reads back, while the touchdown credit itself comes from the drive clip's own `who`, weighted by `B.tw`, which
+already reads route running and hands. `mkTwo` and `mkPick` are rare-event clips, and `splitDraw` governs only the
+drives a game did not show.
+
+**Reverted, because the source comments asserted "the ball goes to the better man" and the measurement says it does
+not.** Dead code carrying a false claim is the exact shape CLAUDE.md warns about: an operation that reports success
+without doing the thing. Engine 58 MATCHes on both footballs after the revert. The four-man line in `50_drives.js`
+is untouched, with its 6 gate sites still in place.
+
+**What engine 59 contains after this: the four-man offensive line, and nothing else.**
+
+---
+
 ## CORRECTED AGAIN, and this is the measurement that settles it (17 December)
 
 **The engine ALREADY sends the ball to the better man.** Measured on the published build with
