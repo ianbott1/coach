@@ -366,6 +366,16 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   written, and the bounded waiter sat looking for a completion line that could never come. Put the note in a file
   and pass `--note "$(cat file)"`, and parallelise with background jobs and `wait` rather than `sh -c`. The fast
   re-record in the same hour worked only because it called node directly in a loop.
+- **A SCREENSHOT IS ONE SCROLL POSITION, NOT A LAYOUT MEASUREMENT** (17 December, after reporting TWO faults from
+  the release phone shots that measurement then showed were not faults). The shots caught pro football's live screen
+  at scroll 270 of a possible 1801 and soccer's at 399 of 1902, so a drive-chart row sat under the action bar and the
+  win-probability bar was cut at the top. Scrolled to the end, 0 of 9 rows are under the bar (the last row's bottom
+  is 734px clear of it); scrolled to 0, the bar is fully on screen. `fitBar()` had measured the two-row bar correctly
+  at 135px the whole time. Both reports went to Ian and into a tester note before they were checked.
+  So: before calling anything in a phone shot cut off, hidden or clipped, drive the page to the scroll position where
+  it would have to be wrong (the end of the list, the top of the page) and read the rects there. The same session
+  also read hockey's live header as a bug from a shot, and the other sports' shots showed the header is away-first
+  and the rows home-first, so it was consistent. Three in one session, all from reading a picture as a layout.
 - A rect past the viewport is not a measurement of clipping. `tools/measure/box-overflow.js` compared element
   rects against `clientWidth` and reported four of the seven games clipping the game page at 390px, which I told
   Ian; the figures were real and the conclusion was wrong. The box tables sit in an `overflow-x:auto` wrapper
