@@ -37,6 +37,27 @@ had one unpushed RESUME commit (`f968f19f`) whose figure was already on the bran
 **Now: the headline from docs/PLAN-2026-12-15-night.md, which is the plan Ian approved.** Do the attributes actually
 drive the match? Measurement first; no engine change until a run says which positions are decoration.
 
+1. **BASEBALL: ANSWERED, 16 December, with the paired design this note asked for. Fielding drives the match the
+   WRONG WAY.** `tools/measure/bs-sweep.js` (new) runs the SAME seed with and without the dose and keeps the per-seed
+   DIFFERENCE, so the seed's own variance cancels. 12 paired seeds, Boston, +1 `fld` on the nine who bat (it reaches
+   8: the DH carries no `fld`):
+
+         wins           mean  -3.50   SD  3.92   SE 1.13   2SE  2.26   REAL
+         runs for       mean -14.83   SD 25.26   SE 7.29   2SE 14.58   REAL
+         runs against   mean  +7.67   SD 27.48   SE 7.93   2SE 15.87   not detectable
+
+   Ten of the twelve seeds lose wins or stay level; only seed 7 gains. **The control is perfectly flat**: the same 12
+   seeds with `p.at` written back UNCHANGED give 0.00 on all three with SD 0.00, so the harness is deterministic and
+   the act of writing is innocent. That control is what makes this a measurement and not another chaos reading.
+
+   **The diagnostic part is `runs for`.** Better fielders cost the club 15 runs of its OWN scoring, and fielding has
+   no business touching offence. A +1 dose moves the attribute mean by about 0.05, far too little for the
+   sum-to-rating invariant to explain it, so the likely route is that `fld` feeds the lineup or the shape and a
+   better fielder displaces a better hitter. **Unmeasured, and the next thing to run.**
+
+   The old table that follows is kept because its figures are quoted elsewhere, and it is refuted by its own control.
+
+
 1. **Baseball: NOT ANSWERED. The table below is REFUTED by its own control, and the "fielding pays cleanly"
    conclusion drawn from it was wrong.** A dose of +1 on the same nine men moves the season as follows, 3 seeds:
    fielding **-36 wins** (-125 runs for, +99 against), power -15, contact -12, eye -3. A ONE-POINT nudge moves
