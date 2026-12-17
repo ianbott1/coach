@@ -21,24 +21,38 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**`tools/measure/fb-linesweep.js`**, started 13:38, log
-`/private/tmp/claude-501/s/085514742691/scratchpad/linesweep.out`. Six seeds, paired, one pro season each side, a
-+36 dose on the four men drawn as the offensive line (slots 4, 14, 24, 34). It reads a FROZEN copy of the build in
-`scratchpad/frozen`, so a rebuild cannot contaminate it. Twelve seasons of watched games: allow a while.
+Nothing.
 
-It answers the question CLAUDE.md records as UNMEASURED and warns against concluding either way: **does the
-offensive line move the simulation at all?** Every version of the engine-59 line build depends on the answer, so it
-needed no decision from Ian.
+## Done since the last heartbeat (13:33 to 14:0x, Thursday afternoon)
 
-**The lever is real, and proved first** (`tools/measure/fb-line-lever.js`). `attrOf` returns a stored `p.at` only on
-the one branch where `p.ar===p.r`; otherwise it re-derives, which is why CLAUDE.md records two earlier experiments
-as invalidated. Dosing that branch on the tackle moved `str` 73 to 109 and `rbk` 69 to 105 at +36, and the club's
-blocking shape 0.146 to 2.954. My own verdict line in that control printed "the lever is fake" and was WRONG: it
-checked `blk`, which is not one of the OL group's 19 attributes (`pbk,hnt,anc,pst,pkp,lat,rcv,rbk,str,...`) but the
-name of the shape's output. The evidence was in the same output.
+**The open question CLAUDE.md flagged as UNMEASURED is answered: the offensive line DOES move the simulation, and
+the effect sits on one man.** Full numbers and method in `docs/TIGHT-END-59.md`, commit `bc0e577f`.
 
-The sweep discards any seed where the dose is not STILL live at the end of the season, because a dose silently
-dropped mid-season reads exactly like "the line does not matter".
+- Six seeds, paired, one pro season each side, +36 on the four men drawn as the line, dose verified still live at
+  the end of every season: **wins +7.0 (2SE 2.19), points for +315 (2SE 42)**, both real; points against is noise.
+- **Split by slot**: the rated starter at slot 4 alone gives **+6.0 wins and +310 points**, essentially the whole
+  effect. The three drawn beside him (14, 24, 34) give +1.75 and +98, and on seed 5 they changed nothing whatever,
+  a byte-identical season, while three other seeds moved.
+- The lever was proved before use, because CLAUDE.md records two earlier experiments invalidated by a fake one.
+- **A hypothesis of mine was disproved**: the three do NOT only matter when the starter is hurt. He was never hurt
+  in any of the four seeds (0 of 20, 0 of 20, 0 of 23, 0 of 21 steps). The inconsistency is unexplained and no
+  guess has been written in its place.
+
+## Next action
+
+0. **The calibration risk is now the main risk of the engine-59 line build, and it is large.** +36 on ONE lineman
+   is worth about six wins. Giving three more men weight on that scale multiplies the line's influence several
+   times unless the weights are rebalanced in the same change, so this is a calibration job first and a roster job
+   second, checked against ARCHITECTURE's targets. **Needs no answer from Ian to start measuring**, but the scope
+   of what to build does: the headline he picked is mostly already there.
+1. Understand the unexplained seed-5 result before giving the three any weight, since whatever path carries their
+   small effect today is probably the path a real one would use. Pure measurement, needs no answer.
+2. Still open and unmeasured, from the two reports: hockey's assists 0-0 beside a full scoring summary; pro
+   football's future drives shown completed and two passers credited with one touchdown (Grokbot saw this
+   independently); drafted players renamed on the roster, seen in BOTH reports in different sports, which sits on
+   the engine-59 acceptance path.
+3. Grokbot's four game-breakers, the first of which can lose a career. Ian chose tight ends over them, twice, with
+   the alternative named.
 
 ## Where engine 59 stands
 
