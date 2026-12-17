@@ -5,8 +5,12 @@
    slot's own 62/38 bias. Reports the better man's share of the pair's catches on each engine. */
 const path=require('path');
 const {load}=require('/Users/ianbott/football-coach-new/test/harness.js');
-function season(seed,eng,gap){
-  if(eng)process.env.ENGINE_NOW=String(eng); else delete process.env.ENGINE_NOW;
+/* CORRECTED: the earlier version compared engine 58 against 59, which also switches on the four-man line, so the
+   two arms played different drives and the reading was meaningless. The control is FB_RCV_K=0 against a higher K,
+   BOTH at engine 59: K=0 makes the logistic tilt reduce exactly to the old threshold, so the line change and
+   everything else is held constant and only the rating tilt varies. */
+function season(seed,K,gap){
+  process.env.ENGINE_NOW='59'; if(K!=null)process.env.FB_RCV_K=String(K); else delete process.env.FB_RCV_K;
   const A=load({file:path.resolve(process.env.DIST||'dist','football-coach-pro.html'),
     expose:['newDynasty','SEA','S','doAdvance','live','answerLive','liveTick','attrOf','attrKeys','attrGrp','ENGINE_V']});
   A.newDynasty('Denver',seed,'T'); A.S.watchMode='always';
@@ -23,11 +27,11 @@ const GAP=+(process.env.GAP||40), SEEDS=(process.env.SEEDS||'5,7,123456,99').spl
 console.log('    the BETTER man is at slot 3, against the slot\'s own 38% bias. gap '+GAP+' rating points.');
 const out={58:[],59:[]};
 SEEDS.forEach(s=>{
-  const x=season(s,null,GAP), y=season(s,59,GAP);
+  const x=season(s,0,GAP), y=season(s,8,GAP);
   out[58].push(x.share); out[59].push(y.share);
-  console.log('    seed '+String(s).padStart(6)+'   58: '+x.a+'/'+x.b+' = '+(x.share*100).toFixed(1)+'%'
-    +'    59: '+y.a+'/'+y.b+' = '+(y.share*100).toFixed(1)+'%');
+  console.log('    seed '+String(s).padStart(6)+'   K=0: '+x.a+'/'+x.b+' = '+(x.share*100).toFixed(1)+'%'
+    +'    K=8: '+y.a+'/'+y.b+' = '+(y.share*100).toFixed(1)+'%');
 });
 const m=v=>{ const f=v.filter(x=>x!=null); return f.length?f.reduce((a,b)=>a+b,0)/f.length*100:0 };
-console.log('    MEAN share for the better man:  engine 58 '+m(out[58]).toFixed(1)+'%   engine 59 '+m(out[59]).toFixed(1)+'%');
+console.log('    MEAN share for the better man:  K=0 '+m(out[58]).toFixed(1)+'%   K=8 '+m(out[59]).toFixed(1)+'%');
 console.log('    '+(m(out[59])>m(out[58])+3?'>>> the ball now follows the better man':'>>> NO CLEAR EFFECT: do not claim one'));

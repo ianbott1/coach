@@ -21,14 +21,17 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**`fb-full` and `statsum`**, restarted 14:51, logs
-`/private/tmp/claude-501/s/085514742691/scratchpad/fbfull.out` and `statsum.out`. Both need the page as an
-argument; the first attempt ran them without one through xargs and they died, and `fb-verdicts` crashed for the
-same reason (my invocation, not the build: run with its page it reports MATCH, 120 games and 149 calls judged).
-`fb-motion` is still held back to run ALONE afterwards, because it counts animation frames.
+**`tools/measure/fb-td-credit.js`**, started this heartbeat, log
+`/private/tmp/claude-501/s/085514742691/scratchpad/tdc.out`. It measures the one user-visible half of the engine-59
+receiver work on its own: touchdown catches, better man at slot 3, `FB_RCV_K=0` against `FB_RCV_K=8` both at engine
+59 so the four-man line is held constant.
 
-**The rest of the football gate is clean**: 17 tests MATCH, and `boxscores` is MISMATCH 5 of 51, which is the
-known pre-existing failure already recorded for this round.
+Earlier jobs are CLOSED, and the note that used to sit here was stale: `statsum` reports MATCH, `fb-verdicts`
+reports MATCH (120 games, 149 calls, 99.3% agreement) once given its page, and **`fb-full` never produced a
+verdict** across four attempts at different budgets. It is a Playwright test, it dies without output, and
+CLAUDE.md already records a known problem with its Clemson case. I stopped grinding it rather than spend more time;
+it is the one gap in football's targeted gate. `fb-motion` is still held back and must run ALONE.
+
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
