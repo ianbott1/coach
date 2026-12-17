@@ -251,3 +251,66 @@ So the three men drawn beside the tackle are generated as backups, on the same c
 Averaging the four as they exist would put a club's line at about 54.8 against today's 65.3. If they are given
 weight on 59 they need starter-grade generation, and AI draft needs, trades and contracts must price them as
 starters, or the user buys wins at backup prices. That does not block the sim change; it blocks calling it done.
+
+---
+
+## BUILT: engine 59's four-man offensive line
+
+Committed `e2b0fdd2`, on branch `engine59`. `ENGINE_NOW` is still 58, so nothing is switched on.
+
+**What changed.** `fbShapeOf` took `fbOn(R,i,H,0)`, the first fit man, so the line was one man and his understudy
+and slots 24 and 34 contributed nothing at all. On 59 four profiles count, each at a quarter of the position's
+weight times `FB_LINE59_SCALE`. One function, `fbLine59Men`, owns the list so every reader counts the same men. A
+man missing or unfit counts at replacement level rather than being dropped, because averaging only the fit men
+would mean losing your worst guard improves your line.
+
+**The scale constant is measured, not assumed** (`tools/measure/fb-line-scale.js`). Averaging four gaps shrinks the
+league spread, so the constant puts it back:
+
+| term | 58 | 59 at scale 2.14 |
+|---|---|---|
+| blk, league SD | 0.1440 | 0.1431 |
+| str, league SD | 0.1396 | 0.1408 |
+| arm, acc | unchanged | unchanged |
+
+Both inside 1%, and `arm`/`acc` untouched is the check that the change is confined to the two terms the line feeds.
+
+**The acceptance test, one probe run on both engines** (`tools/measure/fb-line59-proof.js`). Dosing slots 24 and 34,
+the two men who were drawn as linemen and did nothing:
+
+| engine | result |
+|---|---|
+| 58 | **UNMOVED 4 of 4**, byte-identical seasons |
+| 59 | **MOVED 4 of 4**: wins 7→17, 13→14, 13→16, 8→16 |
+
+**Engine 58 is byte-identical.** Both footballs' fast goldens MATCH with no re-record, `a27ce6e5dc8832de` and
+`c527f737466124fb`, the same hashes as before the change, checked again after the final rebuild. Nothing else in
+`src/` is gated on 59 (`grep -rnE ">=59|V59"`), so only this switches on.
+
+**Calibration holds** (`tools/measure/fb-line59-calib.js`, 128 club-seasons each side):
+
+| | 58 | 59 |
+|---|---|---|
+| league points per game | 44.91 | 45.56 |
+| club wins, mean | 8.48 | 8.48 |
+| club wins, SD | 3.20 | 3.30 |
+
+Scoring moves 1.4% and the win spread 3%, which at four seasons a side is about noise. Both engines sit below
+ARCHITECTURE's ~54 points target, which is pre-existing and not from this change: `test/calibrate.js` reports 43.1
+for pro football on the published build.
+
+**A check that measured nothing, recorded so it is not repeated.** I first compared the two engines with
+`test/calibrate.js` and got output identical line for line, which I nearly read as "calibration unchanged". It
+builds its season object directly and never creates a dynasty, so `ENGINE_V` stays at the page's initial 1 and no
+engine gate fires. That is the exact trap its own header records from round 164. The dynasty path is the only route
+that sets the engine.
+
+**What is NOT done, and why.** `ENGINE_NOW` is deliberately still 58 and no golden is re-recorded. Bumping it is
+what makes new careers use this, and CLAUDE.md says to freeze the build list before recording anything measured in
+hours. Ian may well want the ratings finding in engine 59 instead of or beside this, so the bump and the re-record
+are his call. The feature is built, gated, proved and calibration-checked, and switches on with a one-line change.
+
+**Still not done from the advisor's list**: starter-grade generation for slots 14, 24 and 34, and pricing them as
+starters in AI draft needs, trades and contracts. Without it a user can buy line quality at backup prices. This
+does not affect the sim change but it blocks calling the whole feature finished. The rated centre is also not
+built: the fifth man is still named-only, and adding him is a roster change Ian should approve.
