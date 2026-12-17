@@ -28,6 +28,32 @@ at a time (soccer is the heaviest and four at once exhausted the Mac on 16 Decem
 
 Round 166 is RELEASED and live (main 64a0628f). Round 167 is on branch `round167`.
 
+
+## The live header's order: CLOSED, no fault (17 December, round 167)
+
+Measured on the released build in all seven games (`tools/measure/headerorder.js`), each half checked against the
+MATCH's own home and away sides rather than against the other half:
+
+| sport | home / away | header | the row carrying that score |
+|---|---|---|---|
+| hockey | Boston / NY Rangers | NY Rangers 0 / Boston 1, away first | `0-1`, same way |
+| soccer | Ipswich / Arsenal | Ipswich 1 / Arsenal 0, **home first** | `1-0`, same way |
+| basketball pro | Washington / Boston | Boston 8 / Washington 5, away first | `8-5`, same way |
+| college basketball | Duke / Western Carolina | Western Carolina 5 / Duke 2, away first | `5-2`, same way |
+| football pro | Kansas City / Denver | Denver 7 / Kansas City 0, away first | `7-0`, same way |
+| college football | Alabama / East Carolina | East Carolina 7 / Alabama 0, away first | `7-0`, same way |
+| baseball | San Francisco / Seattle | Seattle 1 / San Francisco 3, away first | `1-3`, same way |
+
+Every sport agrees with itself. Soccer is home-first in BOTH halves because that is how football is written
+("Ipswich 1-0 Arsenal"); the six American sports are away-first in both for the same reason ("Denver at Kansas
+City"). The odd one out is the correct one. I nearly reported this as a bug twice from a phone shot.
+
+Two traps the probe itself fell into first, both now written into it: during play `live.g` carries ONLY the fixture
+and no score, so a probe reading `g.hp` measures nothing and runs the match to its end; and comparing the newest row
+against the current header is unsound, since they are from different moments. That race alone made the first run
+call baseball a fault (header 1-1 over a row of 1-0, which is the row written one run earlier). It now waits for an
+uneven scoreline and reads the row that carries that very pair.
+
 ## Next action
 
 **Round 166 is written up and frozen** (ARCHITECTURE entry at 71409c88). Branch `round165`, nothing uncommitted.
@@ -43,7 +69,6 @@ Ian merges and releases; nothing here has been pushed to main.
    fault and none should be quoted as one.**
 2. **Baseball's two dead advice bands** (strong 0 and against 0 at the shipped /20): they have never fired, in the
    day the system worked or now. Gate at 58 with a test that fails on the root.
-3. **Hockey's live header against its own rows**, still UNMEASURED: a release phone shot shows the header reading
    `BOS 1 NR 0` over rows reading `0-1`.
 4. **Soccer's header gating**, round 152's own unfinished fix.
 5. `fb-full`'s Clemson case: the fix belongs in the test, which should skip when the game offers no call.
@@ -79,7 +104,6 @@ most box scores, where truncation and overflow show.
 speed controls in BOTH footballs, and soccer's live screen has a cut-off element at the top (round 152's unfinished
 header gating).
 
-**Withdrawn:** I read hockey's live header (`BOS 1 NR 0` over rows of `0-1`) as the recorded header bug. The other
 sports' shots show the header is away-first and the rows home-first, which makes hockey consistent. Soccer appears to
 use the opposite row order. Still worth measuring, but it is NOT a confirmed fault and must not be quoted as one.
 
@@ -1714,7 +1738,6 @@ count whether the code ran, not to run a third probe of the same shape.
 - **Football's rushing-yards leader sits eight yards above its band floor** (1358 against 1350) now that deep losses
   go to the backs. One band away from a failure; worth a wider check before release.
 
-- **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header
   `BOS 1  NR 0`, every row `0-1`, third period just started so no goal sits between them. Same family as round 159.
   UNMEASURED. It may just be that the rows use the opposite club order. Measure before calling it anything.
 - Two pre-existing known-soft items, untouched for weeks: college basketball's healthy backup costing strength
