@@ -56,24 +56,30 @@ uneven scoreline and reads the row that carries that very pair.
 
 ## Next action
 
-**Round 166 is written up and frozen** (ARCHITECTURE entry at 71409c88). Branch `round165`, nothing uncommitted.
+**Round 166 is RELEASED and live** (main 64a0628f). Round 167 is on branch `round167`, nothing uncommitted.
 Ian merges and releases; nothing here has been pushed to main.
 
 ### What is open, in the order it is worth doing
 
-1. **Resolve the three short-season sports: soccer, college basketball, college football.** All seven are now
-   measured and every column is right-signed, but those three do not clear 2 SE at four seeds. The cause is the
-   instrument, not the game: power tracks season length and scoring volume (mlb 162 games, nhl 84, nba 82 and nfl 17
-   resolved; ncaab 29, cfb 12 and epl 40 with 48 goals did not). What settles them is 12 to 20 paired seeds a column,
-   about 20 minutes a pair at half width, so it wants a night rather than a slot. **No column here is evidence of a
-   fault and none should be quoted as one.**
-2. **Baseball's two dead advice bands** (strong 0 and against 0 at the shipped /20): they have never fired, in the
-   day the system worked or now. Gate at 58 with a test that fails on the root.
-   `BOS 1 NR 0` over rows reading `0-1`.
-4. **Soccer's header gating**, round 152's own unfinished fix.
+1. **Resolve the three short-season sports: soccer, college basketball, college football.** RUNNING NOW (see
+   Running above): 12 paired seeds a column at +12, two at a time, about 9 minutes a pair. Every column is
+   right-signed already; what is missing is power, because it tracks season length and scoring volume (mlb 162
+   games, nhl 84, nba 82 and nfl 17 resolved at four seeds; ncaab 29, cfb 12 and epl 40 with 48 goals did not).
+   **No column here is evidence of a fault and none should be quoted as one.**
+2. ~~Baseball's two advice bands~~ DONE, round 167, and the premise was wrong. They were never dead: measured on
+   360 fits they fired 4 and 6 times, where the 'never fires' note came from one seed's 120. At the shipped
+   0.12/0.04 a player met them on 1% and 2% of reads with 54% flat, so they were recalibrated to 0.08/0.03,
+   measured at 6% / 22% / 38% / 24% / 10%. `test/bs-bands.js` fails on the published build. Display only.
+3. ~~Hockey's live header against its own rows~~ CLOSED, no fault: see the section below, all seven measured.
+4. ~~The two layout faults from the phone shots~~ CLOSED, NOT FAULTS, both elements identified. Both are scroll
+   artefacts: pro football's shot at scroll 270 of 1801 (0 of 9 rows under the bar at the end; `--barh` 135px is
+   correct), soccer's at 399 of 1902, where the cut strip is the bottom edge of the live header block, `.wtop` at
+   top -283 with 23px of its 306 showing. At scroll 0 it sits at top 116, whole. `#minibar` is display:none there
+   and nothing fixed or sticky overlaps y=0, which is what rules out an overlay.
 5. `fb-full`'s Clemson case: the fix belongs in the test, which should skip when the game offers no call.
 6. The HITS columns in `tools/measure/bs-sweep.js` are broken (they look for `g.innings`; the field is `g.drives`).
    Fix or delete them; `sweep.js` supersedes that tool otherwise.
+7. **No headline build is named for engine 59 yet.** That is the gap: rounds 166 and 167 are both repair work.
 
 ### The release gate, run 17 December on the merged build (dist/site)
 
@@ -100,12 +106,9 @@ failing before it.
 **Not read by eye:** 17 of the 28 phone shots, the title and team screens. The 11 read were every live match and
 most box scores, where truncation and overflow show.
 
-**Two layout nits seen in the shots, both pre-existing and both live now:** the last drive-chart row sits under the
-speed controls in BOTH footballs, and soccer's live screen has a cut-off element at the top (round 152's unfinished
-header gating).
-
-sports' shots show the header is away-first and the rows home-first, which makes hockey consistent. Soccer appears to
-use the opposite row order. Still worth measuring, but it is NOT a confirmed fault and must not be quoted as one.
+**The two layout nits from the shots were measured on 17 December and are NOT faults** (scroll artefacts: pro
+football at scroll 270 of 1801, soccer at 399 of 1902). Soccer's top strip is not yet identified; see item 4 above.
+The header-order question is closed in its own section below, measured in all seven.
 
 ### The standing note on the clock
 

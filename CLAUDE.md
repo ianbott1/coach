@@ -368,14 +368,20 @@ docs/MATCH-ENGINE.md covers the bottom-up match engines; ROADMAP.md the plan.
   re-record in the same hour worked only because it called node directly in a loop.
 - **A SCREENSHOT IS ONE SCROLL POSITION, NOT A LAYOUT MEASUREMENT** (17 December, after reporting TWO faults from
   the release phone shots that measurement then showed were not faults). The shots caught pro football's live screen
-  at scroll 270 of a possible 1801 and soccer's at 399 of 1902, so a drive-chart row sat under the action bar and the
-  win-probability bar was cut at the top. Scrolled to the end, 0 of 9 rows are under the bar (the last row's bottom
-  is 734px clear of it); scrolled to 0, the bar is fully on screen. `fitBar()` had measured the two-row bar correctly
-  at 135px the whole time. Both reports went to Ian and into a tester note before they were checked.
+  at scroll 270 of a possible 1801 and soccer's at 399 of 1902, so a drive-chart row sat under the action bar and a
+  strip was cut off at the top of soccer's live screen. Scrolled to the end, 0 of 9 rows are under the bar (the last
+  row's bottom is 734px clear of it), and `fitBar()` had measured the two-row bar correctly at 135px throughout.
+  Soccer's strip is the BOTTOM EDGE of the live header block: at scroll 399 `.wtop` sits at top -283 with 23px of
+  its 306 showing and `span.poswin` at top -10, and at scroll 0 `.wtop` sits at top 116, whole. `#minibar` is
+  display:none with height 0 there and NO fixed or sticky element overlaps y=0, which is the check that separates
+  an overlay from scrolled content; without it "not a fault" would have rested on the wrong element, since the
+  win-probability bar I checked first (`.livewp`) is off screen entirely at that position.
+  Both reports went to Ian and into a tester note before they were checked.
   So: before calling anything in a phone shot cut off, hidden or clipped, drive the page to the scroll position where
   it would have to be wrong (the end of the list, the top of the page) and read the rects there. The same session
-  also read hockey's live header as a bug from a shot, and the other sports' shots showed the header is away-first
-  and the rows home-first, so it was consistent. Three in one session, all from reading a picture as a layout.
+  also read hockey's live header as a bug from a shot. Measured afterwards in all seven
+  (`tools/measure/headerorder.js`), every sport reads its header and its rows the SAME way: six away-first, soccer
+  home-first in both halves because that is how football is written. Three in one session from reading a picture.
 - A rect past the viewport is not a measurement of clipping. `tools/measure/box-overflow.js` compared element
   rects against `clientWidth` and reported four of the seven games clipping the game page at 390px, which I told
   Ian; the figures were real and the conclusion was wrong. The box tables sit in an `overflow-x:auto` wrapper
