@@ -1,0 +1,36 @@
+PAIR epl fin +12 seed 1: wins 10->11 (+1)  for 48->48 (+0)  against 78->63 (-15)  games 41  dosed 20 of 24, 4 lack the key
+PAIR epl fin +12 seed 2: wins 8->15 (+7)  for 52->52 (+0)  against 80->61 (-19)  games 43  dosed 20 of 24, 4 lack the key
+PAIR epl fin +12 seed 4: wins 5->6 (+1)  for 35->43 (+8)  against 95->90 (-5)  games 40  dosed 20 of 24, 4 lack the key
+PAIR epl fin +12 seed 3: wins 11->11 (+0)  for 57->67 (+10)  against 72->75 (+3)  games 42  dosed 20 of 24, 4 lack the key
+PAIR epl fin +12 seed 6: wins 14->12 (-2)  for 49->47 (-2)  against 64->77 (+13)  games 41  dosed 20 of 24, 4 lack the key
+PAIR epl fin +12 seed 5: wins 8->7 (-1)  for 32->46 (+14)  against 70->68 (-2)  games 45  dosed 20 of 24, 4 lack the key
+PAIR epl fin +12 seed 7: wins 13->10 (-3)  for 50->57 (+7)  against 64->66 (+2)  games 43  dosed 20 of 24, 4 lack the key
+PAIR epl fin +12 seed 8: wins 15->6 (-9)  for 64->46 (-18)  against 58->64 (+6)  games 42  dosed 20 of 24, 4 lack the key
+PAIR epl fin +12 seed 10: wins 12->14 (+2)  for 49->50 (+1)  against 81->67 (-14)  games 41  dosed 20 of 24, 4 lack the key
+PAIR epl fin +12 seed 9: wins 9->9 (+0)  for 49->44 (-5)  against 66->79 (+13)  games 41  dosed 20 of 24, 4 lack the key
+PAIR epl fin +12 seed 11: wins 12->15 (+3)  for 55->58 (+3)  against 64->62 (-2)  games 41  dosed 20 of 24, 4 lack the key
+PAIR epl fin +12 seed 12: wins 7->9 (+2)  for 48->53 (+5)  against 70->66 (-4)  games 45  dosed 20 of 24, 4 lack the key
+PAIR ncaab sht +12 seed 1: wins 11->13 (+2)  for 1993->2189 (+196)  against 2290->2353 (+63)  games 29  dosed 5 of 5
+PAIR ncaab sht +12 seed 2: wins 15->15 (+0)  for 2128->2130 (+2)  against 2137->2111 (-26)  games 29  dosed 5 of 5
+PAIR ncaab sht +12 seed 3: wins 8->7 (-1)  for 1919->1948 (+29)  against 2117->2222 (+105)  games 28  dosed 5 of 5
+PAIR ncaab sht +12 seed 4: wins 9->14 (+5)  for 1929->2008 (+79)  against 2175->2105 (-70)  games 28  dosed 5 of 5
+PAIR ncaab sht +12 seed 5: wins 11->11 (+0)  for 2039->2066 (+27)  against 2176->2155 (-21)  games 29  dosed 5 of 5
+PAIR ncaab sht +12 seed 6: wins 14->13 (-1)  for 2012->2136 (+124)  against 2033->2170 (+137)  games 29  dosed 5 of 5
+PAIR ncaab sht +12 seed 7: wins 11->13 (+2)  for 2004->2133 (+129)  against 2086->2194 (+108)  games 30  dosed 5 of 5
+PAIR ncaab sht +12 seed 8: wins 3->4 (+1)  for 1966->2007 (+41)  against 2257->2231 (-26)  games 28  dosed 5 of 5
+PAIR ncaab sht +12 seed 9: wins 10->14 (+4)  for 1968->2023 (+55)  against 2127->2007 (-120)  games 28  dosed 5 of 5
+PAIR ncaab sht +12 seed 10: wins 7->10 (+3)  for 1922->1944 (+22)  against 2113->2080 (-33)  games 28  dosed 5 of 5
+PAIR ncaab sht +12 seed 11: wins 12->10 (-2)  for 1933->1972 (+39)  against 2006->2158 (+152)  games 28  dosed 5 of 5
+PAIR ncaab sht +12 seed 12: wins 12->16 (+4)  for 1956->2075 (+119)  against 2028->2059 (+31)  games 29  dosed 5 of 5
+PAIR cfb awr +12 seed 1: wins 8->9 (+1)  for 321->367 (+46)  against 273->267 (-6)  games 12  dosed 10 of 10
+PAIR cfb awr +12 seed 2: wins 7->8 (+1)  for 356->386 (+30)  against 302->265 (-37)  games 12  dosed 10 of 10
+PAIR cfb awr +12 seed 3: wins 5->7 (+2)  for 300->291 (-9)  against 315->325 (+10)  games 12  dosed 10 of 10
+PAIR cfb awr +12 seed 4: wins 9->6 (-3)  for 342->315 (-27)  against 244->281 (+37)  games 12  dosed 10 of 10
+PAIR cfb awr +12 seed 5: wins 9->9 (+0)  for 302->393 (+91)  against 252->255 (+3)  games 12  dosed 10 of 10
+PAIR cfb awr +12 seed 6: wins 5->5 (+0)  for 318->288 (-30)  against 301->303 (+2)  games 12  dosed 10 of 10
+PAIR cfb awr +12 seed 7: wins 8->9 (+1)  for 370->377 (+7)  against 287->281 (-6)  games 12  dosed 10 of 10
+PAIR cfb awr +12 seed 8: wins 5->5 (+0)  for 300->292 (-8)  against 361->383 (+22)  games 12  dosed 10 of 10
+PAIR cfb awr +12 seed 9: wins 8->10 (+2)  for 359->451 (+92)  against 273->261 (-12)  games 12  dosed 10 of 10
+PAIR cfb awr +12 seed 10: wins 8->7 (-1)  for 335->281 (-54)  against 375->349 (-26)  games 12  dosed 10 of 10
+PAIR cfb awr +12 seed 11: wins 5->4 (-1)  for 325->270 (-55)  against 337->339 (+2)  games 12  dosed 10 of 10
+PAIR cfb awr +12 seed 12: wins 7->7 (+0)  for 345->266 (-79)  against 339->343 (+4)  games 12  dosed 10 of 10

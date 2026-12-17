@@ -21,38 +21,7 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**The long attribute sweeps, round 167**, resolving the three sports round 166 could not: soccer's finishing,
-college basketball's shooting and college football's awareness, all at +12 on 12 paired seeds each, 36 pairs, two
-at a time (soccer is the heaviest and four at once exhausted the Mac on 16 December). Output in the scratchpad at
-`long.out`. Hours, not minutes: soccer alone is about 20 minutes a pair.
-
-Round 166 is RELEASED and live (main 64a0628f). Round 167 is on branch `round167`.
-
-
-## The live header's order: CLOSED, no fault (17 December, round 167)
-
-Measured on the released build in all seven games (`tools/measure/headerorder.js`), each half checked against the
-MATCH's own home and away sides rather than against the other half:
-
-| sport | home / away | header | the row carrying that score |
-|---|---|---|---|
-| hockey | Boston / NY Rangers | NY Rangers 0 / Boston 1, away first | `0-1`, same way |
-| soccer | Ipswich / Arsenal | Ipswich 1 / Arsenal 0, **home first** | `1-0`, same way |
-| basketball pro | Washington / Boston | Boston 8 / Washington 5, away first | `8-5`, same way |
-| college basketball | Duke / Western Carolina | Western Carolina 5 / Duke 2, away first | `5-2`, same way |
-| football pro | Kansas City / Denver | Denver 7 / Kansas City 0, away first | `7-0`, same way |
-| college football | Alabama / East Carolina | East Carolina 7 / Alabama 0, away first | `7-0`, same way |
-| baseball | San Francisco / Seattle | Seattle 1 / San Francisco 3, away first | `1-3`, same way |
-
-Every sport agrees with itself. Soccer is home-first in BOTH halves because that is how football is written
-("Ipswich 1-0 Arsenal"); the six American sports are away-first in both for the same reason ("Denver at Kansas
-City"). The odd one out is the correct one. I nearly reported this as a bug twice from a phone shot.
-
-Two traps the probe itself fell into first, both now written into it: during play `live.g` carries ONLY the fixture
-and no score, so a probe reading `g.hp` measures nothing and runs the match to its end; and comparing the newest row
-against the current header is unsound, since they are from different moments. That race alone made the first run
-call baseball a fault (header 1-1 over a row of 1-0, which is the row written one run earlier). It now waits for an
-uneven scoreline and reads the row that carries that very pair.
+Nothing.
 
 ## Next action
 
@@ -61,11 +30,25 @@ Ian merges and releases; nothing here has been pushed to main.
 
 ### What is open, in the order it is worth doing
 
-1. **Resolve the three short-season sports: soccer, college basketball, college football.** RUNNING NOW (see
-   Running above): 12 paired seeds a column at +12, two at a time, about 9 minutes a pair. Every column is
-   right-signed already; what is missing is power, because it tracks season length and scoring volume (mlb 162
-   games, nhl 84, nba 82 and nfl 17 resolved at four seeds; ncaab 29, cfb 12 and epl 40 with 48 goals did not).
-   **No column here is evidence of a fault and none should be quoted as one.**
+1. ~~Resolve the three short-season sports~~ DONE at 12 paired seeds each, 36 pairs, 10:46 on 17 December.
+   Raw lines kept in `docs/measure-2026-12-17-sweeps.txt`. **One of the three resolved and the other two did not,
+   and the reading I had been giving soccer was wrong.**
+   - **College basketball, `sht` +12 on the five starters: RESOLVED, it drives play.** Wins +1.42 (SE 0.66, 2SE
+     1.31) and points for +71.83 (SE 16.79, 2SE 33.57), both clear; points against +25.00 (2SE 50.50) is noise, as
+     it should be for a shooting dose. That matches pro basketball's +312 points for and closes the sport.
+   - **Soccer, `fin` +12 on the 20 outfield men: NOT resolved, and not right-signed either.** Over 12 seeds wins
+     +0.08 (2SE 2.22), goals for +1.92 (2SE 4.78), goals against -2.00 (2SE 5.95): nothing detectable anywhere.
+     The earlier "right-signed, goals against -9.00" came from the first four seeds, and the first two of the
+     twelve were -15 and -19 before it washed out. **So the four-seed reading was two lucky seeds and I should not
+     have reported a sign from it.** What the twelve DO give is a bound: any effect of finishing on goals for is
+     under about +6.7 a season, under 14% of a 48-goal season, so finishing cannot be driving soccer strongly.
+   - **College football, `awr` +12 on the ten starters: NOT resolved.** Wins +0.17 (2SE 0.81), points for +0.33
+     (2SE 31.99), points against -0.58 (2SE 11.34). The seed spread on points for runs +92 to -79 on 12 games.
+     Worth noting beside it: PRO football's same `awr` +12 gave points for +50.00 (SE 11.93) on 17 games at six
+     seeds. Same attribute, same engine family, 12 games against 17, and one resolves easily while the other sits
+     at zero. That asymmetry is UNEXPLAINED and is the one thing in this table worth a look.
+   Settling epl and cfb needs a bigger dose rather than more seeds: 12 paired seeds at +12 is already 9 minutes a
+   pair and the bound did not close.
 2. ~~Baseball's two advice bands~~ DONE, round 167, and the premise was wrong. They were never dead: measured on
    360 fits they fired 4 and 6 times, where the 'never fires' note came from one seed's 120. At the shipped
    0.12/0.04 a player met them on 1% and 2% of reads with 54% flat, so they were recalibrated to 0.08/0.03,
