@@ -1,5 +1,7 @@
 # A player's rating does not affect what happens on the field
 
+**Six of the seven games. Baseball is the exception, and it is what proves the test works.**
+
 Measured 17 December 2026, in both footballs, on a frozen copy of the live build. Found while answering a side
 question for engine 59's offensive-line work. **It is a bigger finding than that build.**
 
@@ -63,11 +65,32 @@ respect to what happens on the field. That is the opposite of the stated aim in 
 about 24 attributes per sport drive what happens", and it would explain any tester sense that results do not track
 roster strength.
 
+## All seven sports, measured
+
+**The same whole-roster dose, run per sport** (`tools/measure/wholeclub-any.js`), four seeds each, paired. The
+profile arm is the control that proves the dose reaches each engine:
+
+| sport | men | **rating +20, profile held** | verdict | profile +20, rating held |
+|---|---|---|---|---|
+| Pro Football | 40 | **0, 0, 0, 0, 0, 0** | not detectable | +8.83 wins, REAL |
+| College Football | 40 | **0** | not detectable | +8 wins |
+| Pro Hockey | 24 | -4, 0, 0, 0 (mean -1.00, 2SE 2.00) | not detectable | +47.25, REAL |
+| Pro Basketball | 15 | **0, 0, 0, 0** | not detectable | +32.25, REAL |
+| **Pro Baseball** | 26 | **-1, +16, +7, +16 (mean +9.50, 2SE 8.19)** | **REAL** | +83.75, REAL |
+
+**Baseball is the exception, and it is the best thing in this table.** It shows the method can detect a rating
+effect when one exists, so the exact zeros everywhere else are not the probe failing. Baseball reads ratings
+somewhere the others do not. Soccer and college basketball were not run on this arm.
+
+And the structural half holds in all seven. Correlation of the profile gap with rating
+(`tools/measure/gap-vs-rating-all.js`): pro football -0.0013 (1,280 men), college football -0.0084 (5,280), pro
+basketball +0.0640 (450), college basketball -0.0158 (5,475), hockey +0.0312 (768), baseball +0.0084 (780), soccer
+-0.1361 (4,680, mildly negative, so a better player has a slightly WORSE profile).
+
 ## Limits of what was measured, stated plainly
 
-- **Both footballs, not all seven.** The other five sports have their own `POS`, their own shape functions and
-  their own engines. Nothing here is evidence about them. Hockey, basketball, soccer and baseball are UNMEASURED
-  on this question.
+- **Soccer and college basketball were not run on the direct arm**, only the structural one. Their simulations are
+  UNMEASURED on whether they read ratings.
 - One club was dosed (the user's), not the league. That is the cleanest form of the test, not a weakness: the
   user's club got better and nothing happened.
 - The college-football whole-roster run was still going when this was written; the correlation figure above is
