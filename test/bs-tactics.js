@@ -12,13 +12,13 @@ const F=process.argv.slice(2).find(a=>a.endsWith('.html'))||path.join(path.resol
 const A=load({file:F,expose:['newDynasty','SEA','S','tacEdge','BS_TAC','tacOf','bsTacShape','bsTacFit','ENGINE_V']});
 A.newDynasty(process.env.TEAM||'Boston',+(process.env.SEED||5),'T');
 const my=A.S.myTeam; A.SEA.userTeam=my;
-const V=A.ENGINE_V, on=V>=51;   /* Ian's call: the repair reaches 51 to 57 too, so the shape exists wherever tactics do */
+const V=A.ENGINE_V, on=V>=58;   /* gated at 58: ungating to 51 rewrote a live career's played season (test/bs-upgrade.js) */
 let bad=0; const tally={}, ex={};
 const chk=(k,c,m)=>{ tally[k]=(tally[k]||0)+1; if(!c){ bad++; ex[k]=ex[k]||{n:0,m:[]}; ex[k].n++; if(ex[k].m.length<3)ex[k].m.push(m) } };
 const clubs=Object.keys(A.SEA.roster);
 /* every club has a shape, and every field of it is a finite number */
 clubs.forEach(t=>{ const S0=A.bsTacShape(A.SEA,t);
-  chk(on?'every club has a tactical shape':'below 51 there are no tactics and no shape',on?!!S0:S0===null,`${t}: ${S0?'shape':'null'}`);
+  chk(on?'every club has a tactical shape':'below 58 the shape is gated off, so a live career is untouched',on?!!S0:S0===null,`${t}: ${S0?'shape':'null'}`);
   if(S0)chk('every field of the shape is a finite number',Object.keys(S0).every(k=>typeof S0[k]==='number'&&isFinite(S0[k])),`${t}: ${JSON.stringify(S0)}`) });
 /* a fitted option moves the edge off zero for somebody, and the spread is real */
 const edges=[];
@@ -39,7 +39,7 @@ if(on){
 } else {
   A.SEA.tac={plate:'bal',run:'bal'};
   let any=0; Object.keys(A.BS_TAC).forEach(k=>Object.keys(A.BS_TAC[k].opts).forEach(x=>{ A.SEA.tac={plate:'bal',run:'bal'}; A.SEA.tac[k]=x; if(A.tacEdge(A.SEA,my)!==0)any++ }));
-  chk('below 51 no option moves the edge',any===0,`${any} options moved the edge`);
+  chk('below 58 no option moves the edge',any===0,`${any} options moved the edge`);
 }
 Object.keys(tally).sort().forEach(k=>{ const e=ex[k];
   console.log(`  ${e?'FAIL':'ok  '} ${k}: ${e?e.n+' of '+tally[k]+' off':tally[k]+' checked'}`);

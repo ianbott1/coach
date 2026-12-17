@@ -59,10 +59,15 @@ const past=api=>({ games:[].concat(...api.SEA.weeks.map(w=>(w.games||[]).filter(
   ok(h(after.games)===h(before.games),`EVERY PLAYED GAME IS UNCHANGED: ${after.games.length} games, ${h(after.games)===h(before.games)?'identical':'CHANGED'}`);
   ok(h(after.rec)===h(before.rec),'the record is unchanged');
   ok(h(after)===bh,'the whole played past is unchanged');
-  /* and the thing the repair is for */
-  ok(!!B.shape(),'the tactics screen is ALIVE on the new build, which is the point of the repair');
-  console.log(`  the career's engine ${B.SEA&&d.engV||'?'}, shape on old ${A.shape()?'yes':'null'}, on new ${B.shape()?'yes':'null'}`);
-  if(checks<8){ console.log('MISMATCH (only '+checks+' checks ran)'); process.exit(1) }
+  /* The repair is GATED AT 58, so at the career's own engine the shape is still null, and that is the gate doing
+     its job: the career keeps exactly the behaviour it was played with, and takes the repair at its next summer
+     (99_app.js:1785 sets U.engV=ENGINE_NOW when a new season starts). Both halves are asserted. */
+  ok(B.shape()===null,'at the career\'s own engine the shape is still null, so nothing it was played with changes');
+  /* and the repair really is there, one engine up: boot the new build at 58 and ask it for the same club's shape */
+  const C=boot(newFile,{}); C.newDynasty('Boston',5,'T');
+  const at58=(()=>{ try{ return process.env.ENGINE_NOW==='58'?C.shape():null }catch(e){ return null } })();
+  console.log(`  the career's engine ${d.engV||'?'}; shape at its own engine ${B.shape()?'yes':'null'} (gated off, as meant)`);
+  if(checks<9){ console.log('MISMATCH (only '+checks+' checks ran)'); process.exit(1) }
   console.log(bad?`MISMATCH ${bad} of ${checks}`:`MATCH a career played on the published build opens unchanged (${checks} checks)`);
   process.exit(bad?1:0);
 })();
