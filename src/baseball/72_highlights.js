@@ -78,6 +78,16 @@ const HL_SPORT=(function(){
   const bsSeasonBat=(bl,r)=>bl&&bl.ab?`${(bl.h/bl.ab).toFixed(3).replace(/^0/,"")} \u00b7 ${bl.hr||0} HR \u00b7 ${bl.rbi||0} RBI`
     :(r&&(r.ab||r.bb))?"No at-bats before today":"No at-bats yet this season";
   const bsPitDay=r=>r&&(r.outs||r.h||r.bb)?bsPitLine(r):"just in";
+  /* round 167 (Ian, 17 Dec: "baseball's pitcher with 3 K in the game still showing 0 K on the season in the live
+     text"). The SAME contradiction round 151 fixed on the batter, left standing on the man on the mound: the season
+     figure counts FINISHED games, so a starter in the season's first game had a flat zero line printed beside
+     today's on the very same card, where today's could already read 4 K. The figure was right and its words were
+     not, exactly as before, so it says what is true now: he has not pitched BEFORE today. BOTH panels that draw a
+     pitcher take it, the live card and the replay; reading only the first would have left the replay lying. */
+  const bsSeasonPit=(pl,r,closer)=>pl&&pl.ip
+    ?(closer?`${pl.sv||0} SV \u00b7 ${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 ${pl.k||0} K`
+            :`${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 ${pl.w||0}-${pl.l||0} \u00b7 ${pl.k||0} K`)
+    :(r&&(r.outs||r.h||r.bb))?"No innings before today":"No innings yet this season";
   function mk(L,e,d){
     const g=L.g, fieldEv=e.k==="dp"||e.k==="kk"||e.k==="cs", bat=e.k==="end"?e.bat:fieldEv?(e.side==="home"?"away":"home"):e.side, tm=bat==="home"?g.home:g.away, u=e.u||0;
     const kind=e.k==="end"?"end":e.k==="hr"?"hr":e.k==="rbi"&&e.hit===0?"sf":e.k==="rbi"?"hit":e.k;
@@ -95,7 +105,7 @@ const HL_SPORT=(function(){
     const panels={bat:{nm:sur(nm),team:tm,day:bsBatDay(DAY[tm+"|"+nm]),
         line:bsSeasonBat(bl,DAY[tm+"|"+nm])},
       pit:{nm:pit?sur(pit.n):e.p==="bullpen"?"Bullpen":"",team:fteam,day:bsPitDay(DAY[fteam+"|P|"+e.p]),
-        line:pl&&pl.ip?(e.p==="closer"?`${pl.sv||0} SV \u00b7 ${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 ${pl.k||0} K`:`${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 ${pl.w||0}-${pl.l||0} \u00b7 ${pl.k||0} K`):pit?"0.00 ERA \u00b7 0-0 \u00b7 0 K":"In relief"}};
+        line:(pl&&pl.ip)||pit?bsSeasonPit(pl,DAY[fteam+"|P|"+e.p],e.p==="closer"):"In relief"}};
     // round 61: each one its own flight (a high fly or a line drive) and its distance (Instinct). A deep fly that's
     // caught climbs like a home run: you find out at the wall (round 67)
     const arc=hr||kind==="sf"?0.07+r()*0.11:0.03+r()*0.04, ft=hr&&typeof hrFeet==="function"?hrFeet(e):0;
@@ -366,7 +376,7 @@ const HL_SPORT=(function(){
       const bp=bsPlayer(btm,q.nm), bl=bp&&bp.st2;
       const pp=pn&&pn!=="bullpen"?bsPlayer(ftm,pn):null, pl2=pp&&pp.st2;
       bsCards(x,W,H,{nm:sur(q.nm),day:bsBatDay(RW[btm+"|"+q.nm]),line:bsSeasonBat(bl,RW[btm+"|"+q.nm])},
-        {nm:pn==="bullpen"?"Bullpen":sur(pn),day:bsPitDay(RW[ftm+"|P|"+(q.p||"")]),line:pl2&&pl2.ip?`${(pl2.er*27/pl2.ip).toFixed(2)} ERA \u00b7 ${pl2.w||0}-${pl2.l||0} \u00b7 ${pl2.k||0} K`:pp?"0.00 ERA \u00b7 0-0 \u00b7 0 K":"In relief"},ink,dink) }
+        {nm:pn==="bullpen"?"Bullpen":sur(pn),day:bsPitDay(RW[ftm+"|P|"+(q.p||"")]),line:(pl2&&pl2.ip)||pp?bsSeasonPit(pl2,RW[ftm+"|P|"+(q.p||"")],false):"In relief"},ink,dink) }
     if(ball){ const [qx,qy]=Pp(ball[0],ball[1]); hlBall(x,qx,qy,r*0.55,lift*H,null,{ring:"#C8102E"}) }
     // the pitcher's count, as a manager watches it (every pitch he has thrown this game as shown)
     let pcTxt=""; if((typeof ENGINE_V==="undefined"||ENGINE_V>=22)&&pn&&pn!=="bullpen"&&q){ const cnt=(dd,upto)=>{ let k=0; (dd.pl||[]).forEach((qq,ii)=>{ if(ii>=upto||!qq||qq.t!=="pa"||qq.ibb||qq.p!==q.p||qq.s!==batS)return; k+=bsPitches(qq,strHash("bs|"+dd.seg+"|"+ii+"|"+(qq.nm||""))).length }); return k };
