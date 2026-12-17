@@ -44,9 +44,12 @@ Ian merges and releases; nothing here has been pushed to main.
      under about +6.7 a season, under 14% of a 48-goal season, so finishing cannot be driving soccer strongly.
    - **College football, `awr` +12 on the ten starters: NOT resolved.** Wins +0.17 (2SE 0.81), points for +0.33
      (2SE 31.99), points against -0.58 (2SE 11.34). The seed spread on points for runs +92 to -79 on 12 games.
-     Worth noting beside it: PRO football's same `awr` +12 gave points for +50.00 (SE 11.93) on 17 games at six
-     seeds. Same attribute, same engine family, 12 games against 17, and one resolves easily while the other sits
-     at zero. That asymmetry is UNEXPLAINED and is the one thing in this table worth a look.
+     Beside it, PRO football's same `awr` +12 gave points for +50.00 (SE 11.93) on 17 games at six seeds, and the
+     dosing is identical in both (10 of 10 starters). I first wrote that asymmetry up as UNEXPLAINED, which
+     overstates it: +50.00 over 17 games is +2.9 a game, which over cfb's 12 is about +35, and cfb's measured
+     interval is roughly -32 to +32. So the twelve seeds only MARGINALLY disfavour a pro-football-sized effect and
+     cannot exclude a smaller one. The honest reading is low power, not a discrepancy. Running now at +36 to settle
+     whether the effect scales, which is the test that tells power from wiring.
    Settling epl and cfb needs a bigger dose rather than more seeds: 12 paired seeds at +12 is already 9 minutes a
    pair and the bound did not close.
 2. ~~Baseball's two advice bands~~ DONE, round 167, and the premise was wrong. They were never dead: measured on
