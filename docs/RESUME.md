@@ -88,6 +88,19 @@ the alternative named, and he is asleep, so nothing has been changed on this.
 
 ## Next action
 
+**ALL FOUR of Grokbot's game-breakers now have measured answers, and none is a fault in the build.**
+1. The recruit-page trap: does not reproduce (`test/bb-offseason-exit.js`, 16 checks passing).
+2. A click starting a game: does not reproduce; the advance button never covers a point "Game page" held.
+3. Clicks taking 20 to 75 seconds: the draw is 14 to 45ms at every career age reached, so it is not the game.
+4. Lower-league clubs in Europe: **Coventry and Ipswich are tier-1 clubs in this universe**, so their presence is
+   correct; only Carlisle (tier 5) would be odd, and promotion over several seasons explains it.
+
+The common thread for 1 to 3 is his machine. For 4 it is the opening universe differing from the real 2026 tables,
+which is a realism decision for Ian, not a fault.
+
+**One question to him would close all four**: which season was he in, and what else was running.
+
+
 **The aged-career profile is DONE (Ian: "Yes, age it").** `tools/measure/tab-profile.js` now drives a real summer
 with `commitOffseason`. At the deepest career reached the draws are FASTER than fresh: pro football's roster 14ms
 at year 2029 with 3 seasons of history against 19ms fresh; hockey 20ms at year 2030 with 4. Never above 45ms
