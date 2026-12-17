@@ -21,12 +21,27 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**Baseball's paired-seed sweep on `fld`**, the Next action's own design: 12 paired seeds, each the SAME seed with and
-without a +1 dose on the nine who bat, so the seed's variance cancels and the statistic is the per-seed DIFFERENCE.
-`tools/measure/bs-sweep.js` (new), four at a time, about 20 minutes. An effect counts only if the mean clears 2 SE.
-First pair, seed 5: -5 wins, -52 runs for, +41 against, the dose reaching 8 of 9 (the DH carries no `fld`).
+**Hockey's sweep at two doses** (next), after basketball's came in. See the table in Next action.
 
 ## Next action
+
+### The attributes table, built with `tools/measure/sweep.js` (paired seeds, TWO doses, flat control each time)
+
+An attribute counts as driving play only when its effect SCALES across the doses. Significance at one dose proves
+nothing: round 165's fielding read -3.50 wins at SE 1.13 on +1 and the opposite, correct way on +12.
+
+      sport        attribute   +1                      +12                              verdict
+      basketball   sht         nothing detectable      wins +9.00 (SE 1.98) REAL         DRIVES PLAY, right way
+                                                       points for +312.17 (SE 64.70)
+                                                       all six seeds positive on both
+      baseball     fld         wins -3.50 "REAL"       runs against -98.00 (SE 17.98)    DRIVES PLAY, right way
+                               (cascade, withdrawn)    all six seeds negative
+      baseball     pow/con/eye not run                 right-signed, below detection     unmeasured at this power
+                                                       at six seeds
+
+Controls, both perfectly flat (0.00 everywhere, SD 0.00): baseball over 12 seeds, basketball over its own run.
+
+
 
 **TONIGHT'S PLAN IS `docs/PLAN-2026-12-16-night.md`** (Ian asked for it at 21:40, 16 December; ten hours to 08:00).
 Two headlines, both from the 14 December tester triage, both gated on engine 58, with a 06:30 freeze: the scoreboard
