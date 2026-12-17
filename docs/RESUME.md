@@ -23,6 +23,16 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 Nothing.
 
+**Engine 59, the one-event-ledger build, piece 1 is in and committed**: the half-reveal card now reads each
+sport's own periods and names its real break (`test/half-card.js`, MISMATCH 7 of 7 on the published root, MATCH
+7 of 7 here). The simulation is untouched; all four fast goldens sampled still MATCH.
+
+**What the measurements then did to the rest of the plan.** Two of the three contradiction reports I could test
+DO NOT REPRODUCE on the published build: pro football's header against the call panel (80 moments with a call up,
+14 live games, 0 divergences) and hockey's score against its goals (three separate checks, all clean, see
+FEEDBACK). The one that was real was my own, from round 166. So the "one event ledger" headline may be a far
+smaller job than either brief claims, and the next move is a question for Ian rather than more building.
+
 ## Next action
 
 **Round 166 is RELEASED and live** (main 64a0628f). Round 167 is on branch `round167`, nothing uncommitted.
