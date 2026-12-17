@@ -157,6 +157,9 @@ path that carries it. Boston seed 5, engine 58, a full season each:
     any perturbation, and 688 to 593 sits inside that. What these three show is that the edge reaches results at
     all, which is what the gate had never tested. Whether an option HELPS is `tac-fair`'s question, over its own
     sample, and it MATCHes on the live shape.
+  - **`rewatch`, `live-stats` and `highlights` all MATCH at 58** on the restored build, which closes the last gap in
+    the gate: nothing untested remains behind the restore. `tac-replay` covers the replay-with-a-live-edge case the
+    advisor asked for, and it MATCHes at 58.
   - **The three tactics tests all MATCH at 58 on the live shape** (`tac-cpu`, `tac-fair`, `tac-replay`). They pass on
     a dead system too, so they do not discriminate, but `tac-fair` passing with a real edge in place is its own
     result: the restored shape is a CHOICE, not a buff.
