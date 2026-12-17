@@ -21,7 +21,11 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**Hockey's sweep at two doses** (next), after basketball's came in. See the table in Next action.
+**Soccer's finishing (`fin`) at +12, 4 seeds, TWO at a time** (not four). The first attempt at four hung: five node
+processes at 0.0% CPU for 45 minutes. Cause measured, and it was not the code: the Mac was swapping (13.1 GB of
+14.3 GB used, load 11 rising to 17) because macOS was running `corespotlightd` at 128%, `duetexpertd` at 79% and
+`mobileassetd` at 28% at the same time. Soccer is the heaviest sport to sweep (cup weeks, two matches a step), so
+it gets half width from now on.
 
 ## Next action
 
@@ -43,6 +47,23 @@ nothing: round 165's fielding read -3.50 wins at SE 1.13 on +1 and the opposite,
       baseball     fld              wins -3.50      runs against -98.00 (SE 17.98) REAL   DRIVES PLAY, right way
                                     "REAL", cascade six of six negative
       baseball     pow/con/eye      not run         right-signed, below detection          unmeasured at this power
+      football     awr (10 men)     nothing         points for +50.00 (SE 11.93) REAL      DRIVES SCORING, right way
+      (pro)                                         six of six positive
+                                                    wins +0.83, not detectable (17 games)
+      soccer       sta (5 units)    nothing         NOTHING DETECTABLE on any measure:     **CANDIDATE FAULT**
+                                                    wins -1.33 (SE 0.92)
+                                                    goals for +2.00 (SE 1.13)
+                                                    goals against +1.17 (SE 3.46)
+
+**Soccer's stamina is the night's one candidate fault.** At the dose that moved every other sport hard (basketball
++312 points, hockey -29.50 goals against, football +50 points, baseball -98 runs), soccer's stamina moves nothing
+that clears 2 SE, and the sign on wins is NEGATIVE. This matches what RESUME already recorded as never cleared:
+raising it cost 25 goal difference and lowering it cost 16, which is the cascade signature.
+
+**It is not yet a finding, and must not be reported as one.** "Below detection at six seeds" is not "does nothing".
+The control that decides it is soccer's FINISHING at the same dose: if `fin` moves goals clearly and `sta` moves
+nothing, stamina is the weak one; if `fin` moves nothing either, the fault is in how soccer's folded shape reaches
+its match engine, which is a bigger and better finding. That run is in Running above.
 
 **Dosing ONE attribute of a position understates that position.** Hockey's `glv` alone moved goals against -7.17 and
 did not clear 2 SE; the same dose on all four goalie attributes moved it -29.50 and cleared easily, with wins
