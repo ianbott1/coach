@@ -1,3 +1,42 @@
+# RETRACTED: this file's headline claim is WRONG
+
+**Retracted 17 December, within the hour, by Ian pushing back on it.** The claim below was that a player's rating
+does not affect what happens on the field in six of the seven games. **It is not established, and the experiment
+behind it could not have established it.** The body is kept in full because the error is instructive and because I
+had already told Ian the wrong thing.
+
+**What the experiment missed.** The engines do not read a player's `.r` for a match result directly. They read an
+Elo-like club talent, `SEA.talent.eff(t,w)`, described in `test/calibrate.js` as the effective rating "as the game
+engine reads it". Measured (`tools/measure/fb-talent-sees-dose.js`): dosing all 40 men +20 moves `teamRating` from
+69.42 to 89.42 and leaves `talent.eff` at **1744.75, unchanged**, in football AND in baseball. **So the dose never
+reached what the engine reads.** The byte-identical seasons were my lever missing its target, not the engine
+ignoring quality.
+
+**And ratings do feed it.** `talent.eff` tracks `teamRating` closely across the league
+(`tools/measure/fb-elo-link.js`): 68.44 to 1728.9, 61.80 to 1576.3, 70.17 to 1803.2, 66.71 to 1644.3, which is
+`ratingToElo` (56 + 24.3r) plus other terms, the worst club differing by 110 Elo. So a club with better players has
+higher talent and wins more, in normal play, which is the opposite of what this file said.
+
+**This is the trap CLAUDE.md names most often and I walked into it anyway**: a null result is a claim about the
+probe as much as the engine, and my null control (slot 39) only proved the method does not reshuffle the random
+stream, not that the method could reach the quantity being tested. The baseball exception should have warned me:
+if the probe were sound everywhere, one sport reading `.r` live and six not is a strange shape, and I wrote it up
+as a strength instead of interrogating it.
+
+**What survives, and is still measured:**
+- Profiles DO drive the engines. +8.83 wins in pro football, +47.25 in hockey, +32.25 in basketball, +24.50 in
+  soccer, +17.25 in college basketball, +83.75 in baseball. Solid, because `fbShapeOf` reads `attrOf` live.
+- `fbShapeOf` is rating-invariant by construction, summing `W[k]*(A[k]-p.r)`. Solid, from the source and confirmed.
+- The profile gap is uncorrelated with rating in all seven sports (-0.0013 over 1,280 men in pro football,
+  -0.0084 over 5,280 in college, and near zero elsewhere). Solid, and it means the SHAPE channel carries no
+  quality, which is a much narrower statement than this file's headline.
+- Engine 59's four-man line is unaffected: it was proved by a profile dose and by goldens, not by any of this.
+
+**What is now genuinely open**: how much of a result ratings drive through talent, whether a drafted 90 visibly
+helps, and when talent is recomputed from the roster. None of that is measured.
+
+---
+
 # A player's rating does not affect what happens on the field
 
 **Six of the seven games, measured on all seven. Baseball is the only exception, and it is what proves the test works.**
