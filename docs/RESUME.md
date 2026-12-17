@@ -45,9 +45,38 @@ Ian merges and releases; nothing here has been pushed to main.
 6. The HITS columns in `tools/measure/bs-sweep.js` are broken (they look for `g.innings`; the field is `g.drives`).
    Fix or delete them; `sweep.js` supersedes that tool otherwise.
 
-### Pre-existing failures, not from this round
+### The release gate, run 17 December on the merged build (dist/site)
 
-`bs-players`, and `boxscores` at 5 of 51. Both fail on the published build too.
+      check                 result
+      parse-check           ok, all seven
+      fast goldens          MATCH, all seven
+      engine 57 identity    IDENTICAL, all seven, field by field against the published root
+      reveal-true           MATCH here, MISMATCH on the root in all seven
+      highlights            MATCH
+      statsum               MATCH
+      rewatch               MATCH
+      live-stats            MATCH
+      confirm-taps          MATCH, 195 checks
+      boxscores             MISMATCH 5 of 51, and 5 of 51 on the published root too
+      regressions           MISMATCH 4 of 11376, and 4 of 11371 on the published root
+      phone shots           28 of 28 came up; 11 read by eye, the live and box screens
+
+**No new failure.** regressions fails the same four items on both builds: college basketball's healthy backup
+costing strength, baseball's chance-shown test, soccer's sim-ahead stops starting ticked, and college football's
+milestone under "has fired you". Three are byte-identical between the builds. Baseball's line alone moved (mean gap
+5.1 to 5.8 points, wins 37% to 36%), which is round 165's tactics repair doing something, and that test was already
+failing before it.
+
+**Not read by eye:** 17 of the 28 phone shots, the title and team screens. The 11 read were every live match and
+most box scores, where truncation and overflow show.
+
+**Two layout nits seen in the shots, both pre-existing and both live now:** the last drive-chart row sits under the
+speed controls in BOTH footballs, and soccer's live screen has a cut-off element at the top (round 152's unfinished
+header gating).
+
+**Withdrawn:** I read hockey's live header (`BOS 1 NR 0` over rows of `0-1`) as the recorded header bug. The other
+sports' shots show the header is away-first and the rows home-first, which makes hockey consistent. Soccer appears to
+use the opposite row order. Still worth measuring, but it is NOT a confirmed fault and must not be quoted as one.
 
 ### The standing note on the clock
 
