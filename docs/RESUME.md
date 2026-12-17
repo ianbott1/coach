@@ -21,7 +21,16 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-Nothing.
+Two jobs, both started 12:52 on 17 December, both on the published root:
+
+- **20 hockey games**, widening the overtime sample for `test/hk-goals-shown.js`, since the five already measured
+  held only one game past regulation and Ian's report was about overtime.
+  Log `/private/tmp/claude-501/s/085514742691/scratchpad/hkot20.out`. It prints only when it finishes, about 27
+  minutes of game time, so an empty log is not a stall.
+- **One baseball sweep pair**, only to prove `tools/measure/bs-sweep.js` still runs after its dead HITS columns
+  came out. Log `/private/tmp/claude-501/s/085514742691/scratchpad/bssweep1.out`.
+
+One browser and two node jobs, inside the four-worker two-browser cap.
 
 **Round 167, engine 59's one-event-ledger build: three pieces in, all committed on `round167`, nothing pushed.**
 
