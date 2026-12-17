@@ -61,6 +61,22 @@ const BK=i=>i+POS.length;
    NOT a change to who WINS: club strength already follows the roster (u.trueBase=rosterElo at creation and at
    every offseason) and injury cost already reads a man's rating live. This is about what a MAN does. */
 const FB_STAR58=0.25, FB_STAR59=0.95;
+/* round 167 (engine 59): the shared receiver tilt, used by the live clip builder (72_highlights) and by the
+   touchdown text (70_watch scoreText). Top level on purpose: both callers sit in their own closures, and a copy
+   in each is a copy to get wrong. Logistic on the rating gap, so it reduces EXACTLY to `base` when the two men
+   are equal, bounded so neither man ever disappears, and it takes the uniform the caller already drew, so the
+   draw count is unchanged and engine 58 stays byte-identical. */
+const FB_RCV59=0.6, FB_RCV_LO=0.12, FB_RCV_HI=0.88;
+function fbRcvK(){ const e=(typeof process!=="undefined"&&process.env&&process.env.FB_RCV_K);
+  return e?+e:FB_RCV59 }
+function fbRcvTilt(off,u,base){
+  if(!(typeof ENGINE_V!=="undefined"&&ENGINE_V>=59))return u<base?2:3;
+  const a=off&&off[2], b=off&&off[3];
+  if(!a||!b||a.r==null||b.r==null)return u<base?2:3;
+  const t=Math.exp(fbRcvK()*(a.r-b.r)/22)*(base/(1-base));
+  let p=t/(1+t); if(!(p>0))p=base;
+  p=Math.max(FB_RCV_LO,Math.min(FB_RCV_HI,p));
+  return u<p?2:3 }
 function fbStarK(){ const e=(typeof process!=="undefined"&&process.env&&process.env.FB_STAR_K);
   if(e)return +e;                                   /* measurement only: tools/measure/fb-star-k.js */
   return (typeof ENGINE_V!=="undefined"&&ENGINE_V>=59)?FB_STAR59:FB_STAR58 }

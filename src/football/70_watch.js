@@ -43,7 +43,7 @@ function scoreText(rng,off,def,pts){
   if(pts===6&&rng.r()<0.5)return `${dn(8)} ${Math.round(rng.range(18,88))}-yd pick six`;
   const yds=Math.round(rng.range(2,64));
   const two=pts===8?", two-point conversion good":"";
-  if(rng.r()<0.56)return `${nm(0)} ${yds}-yd TD pass to ${nm(rng.r()<0.62?2:3)}${two}`;
+  if(rng.r()<0.56)return `${nm(0)} ${yds}-yd TD pass to ${nm(typeof fbRcvTilt==="function"?fbRcvTilt(off,rng.r(),0.62):(rng.r()<0.62?2:3))}${two}`;
   if(rng.r()<0.82)return `${nm(1)} ${yds}-yd TD run${two}`;
   return `${nm(0)} ${Math.round(rng.range(1,14))}-yd TD run${two}`;
 }

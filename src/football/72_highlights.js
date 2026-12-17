@@ -247,19 +247,10 @@ const HL_SPORT=(function(){
      and it is bounded so neither man ever disappears. It consumes the SAME single r() draw, so engine 58 is
      byte-identical by construction and not by luck.
      FB_RCV59 is MEASURED, not chosen: tools/measure/fb-rcv-k.js sweeps it. */
-  const FB_RCV59=0.6, FB_RCV_LO=0.12, FB_RCV_HI=0.88;
-  function fbRcv59On(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=59 }
-  function fbRcvK(){ const e=(typeof process!=="undefined"&&process.env&&process.env.FB_RCV_K);
-    return e?+e:FB_RCV59 }
+  /* round 167 (engine 59): the tilt itself is fbRcvTilt in football/10_players, shared with the touchdown text
+     in 70_watch so there is ONE formula and not two. */
   function fbRcvOff(tm){ try{ return (typeof SEA!=="undefined"&&SEA&&SEA.roster&&SEA.roster[tm])||[] }catch(e){ return [] } }
-  function fbRcvPick(off,u,base){
-    if(!fbRcv59On())return u<base?2:3;
-    const a=off&&off[2], b=off&&off[3];
-    if(!a||!b||a.r==null||b.r==null)return u<base?2:3;
-    const t=Math.exp(fbRcvK()*(a.r-b.r)/22)*(base/(1-base));
-    let p=t/(1+t); if(!(p>0))p=base;
-    p=Math.max(FB_RCV_LO,Math.min(FB_RCV_HI,p));
-    return u<p?2:3 }
+  function fbRcvPick(off,u,base){ return (typeof fbRcvTilt==="function")?fbRcvTilt(off,u,base):(u<base?2:3) }
   const surname=n=>String(n||"").split(" ").slice(-1)[0];
   function mk(L,d){
     const g=L.g, tm=d.home?g.home:g.away;
