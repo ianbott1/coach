@@ -46,16 +46,19 @@ Ian merges and releases; nothing here has been pushed to main.
 
 ### What is open, in the order it is worth doing
 
-0. **The two reports still untested on the surface Ian and Instinct named** (neither needs an answer from him):
-   - **Hockey, the goals SHOWN against the score.** All three checks so far compared the score with the LEDGER,
-     which is self-consistent; the one check aimed at the goals shown found 0 feed rows in 5 of 5 games, so it
-     measured nothing. The likeliest home is the highlight layer drawing fewer goals than the score.
-   - **Pro football, the header CLOCK against the panel CLOCK.** The probe that found 0 divergences compared the
-     header's quarter with `live.ask.q`, which is what the header reads, so it compared the code with its own
-     source. Both clocks have to be read from markup, including post-play asks and the `live.hold` branch.
-   The lesson that put these here is worth keeping: baseball was one failed edit anchor away from a committed
-   "does not reproduce", and it was real. Testing the player's page instead of the live card Ian named is what
-   produced that near miss.
+0. ~~The two reports untested on the surface Ian and Instinct named~~ **BOTH NOW TESTED, 17 December.**
+   - **Hockey's goals shown: CLEAN.** `test/hk-goals-shown.js` counts goal CLIPS against the goals the ledger
+     holds, in whole watched games. Five on the published build, one past regulation: 8 and 8, 6 and 6, 10 and 10,
+     5 and 5, 5 and 5, with the goal count equal to the two scores added together every time. Thin where it
+     matters most: Ian's case was in overtime and one of the five went past regulation.
+   - **Pro football's header clock against the panel clock: NOT REPRODUCED.** Both read from markup, six whole
+     games across the two footballs, 28 moments where both name a quarter or a clock, 0 disagree, post-play asks
+     and the `live.hold` branch included. The panel names a clock about five times a game, so this is a modest
+     sample rather than a proof.
+   What put these here is worth keeping: the football probe that first "cleared" this compared the header with
+   `live.ask.q`, which is what the header reads, so it checked the code against its own source; and baseball was
+   one failed edit anchor away from a committed "does not reproduce" and turned out real, because I had tested the
+   player's page instead of the live card Ian named.
 
 1. ~~Resolve the three short-season sports~~ DONE at 12 paired seeds each, 36 pairs, 10:46 on 17 December.
    Raw lines kept in `docs/measure-2026-12-17-sweeps.txt`. **One of the three resolved and the other two did not,
