@@ -21,21 +21,34 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-Nothing. The 20-game hockey run finished: **every goal the ledger counts is shown, 20 games, 4 of them past
-regulation**, clips equal to goals equal to the two scores added together in all 20. Ian's hockey report does not
-reproduce on the surface he named, now with a real overtime sample. The baseball sweep pair also finished clean.
+**`tools/measure/fb-linesweep.js`**, started 13:38, log
+`/private/tmp/claude-501/s/085514742691/scratchpad/linesweep.out`. Six seeds, paired, one pro season each side, a
++36 dose on the four men drawn as the offensive line (slots 4, 14, 24, 34). It reads a FROZEN copy of the build in
+`scratchpad/frozen`, so a rebuild cannot contaminate it. Twelve seasons of watched games: allow a while.
 
-**Grokbot's real report is in** (`docs/FEEDBACK-2026-12-17.md`, its own section), and my attribution correction was
-itself wrong. The designer brief is Instinct's, as Ian first said; `round20-report.pdf` is Grokbot's and names its
-author on its own first line. I renamed sixteen items on an inference from one ambiguous line without opening the
-document that carries its author. Reverted.
+It answers the question CLAUDE.md records as UNMEASURED and warns against concluding either way: **does the
+offensive line move the simulation at all?** Every version of the engine-59 line build depends on the answer, so it
+needed no decision from Ian.
 
-**This changes the priority picture.** Grokbot's report carries FOUR GAME-BREAKERS, one of which can lose a
-player's career (college basketball's offseason recruit page traps you: BACK, the TEAM and SCORES tabs and Escape
-all dead, browser Back drops to the title screen, and the slot card then opens the new-career intro instead of
-resuming). Tight ends, which Ian picked as engine 59's headline, came from INSTINCT's brief, not Grokbot's: the
-menu I offered him was mislabelled. Tight ends are still a real gap, measured: `src/football/10_players.js:23`
-holds ten positions and no tight end, guard or rated centre.
+**The lever is real, and proved first** (`tools/measure/fb-line-lever.js`). `attrOf` returns a stored `p.at` only on
+the one branch where `p.ar===p.r`; otherwise it re-derives, which is why CLAUDE.md records two earlier experiments
+as invalidated. Dosing that branch on the tackle moved `str` 73 to 109 and `rbk` 69 to 105 at +36, and the club's
+blocking shape 0.146 to 2.954. My own verdict line in that control printed "the lever is fake" and was WRONG: it
+checked `blk`, which is not one of the OL group's 19 attributes (`pbk,hnt,anc,pst,pkp,lat,rcv,rbk,str,...`) but the
+name of the shape's output. The evidence was in the same output.
+
+The sweep discards any seed where the dose is not STILL live at the end of the season, because a dose silently
+dropped mid-season reads exactly like "the line does not matter".
+
+## Where engine 59 stands
+
+**The tight end is already built, since engine 51**, and my first design for it was wrong twice over; both errors
+and their corrections are in `docs/TIGHT-END-59.md` and commit `d46f9aac`. Measured on the live build, a pro
+offence fields QB, RB, WR, WR, WR, four OL, TE and C, with a rated tight end at roster slot 13 who starts and
+catches. So Instinct's "no tight ends anywhere in both footballs" is wrong as stated. What is left is the half
+round 151 deferred in its own comment: "Giving the line real weight is a separate build."
+
+`round167` is PUSHED (25 commits). Engine 59 work is on branch `engine59`.
 
 **Round 167, engine 59's one-event-ledger build: three pieces in, all committed on `round167`, nothing pushed.**
 
