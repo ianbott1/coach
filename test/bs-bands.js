@@ -13,11 +13,11 @@
    after a proposed set.
      node tools/measure/bs-bands.js            [SEEDS=3] */
 const path=require('path');
-const {load}=require(path.join(__dirname,'..','..','test','harness.js'));
+const {load}=require(path.join(__dirname,'harness.js'));
 const SEEDS=+(process.env.SEEDS||3);
 const vals=[]; const words={};
 for(let s=1;s<=SEEDS;s++){
-  const A=load({file:path.join(__dirname,'..','..',process.env.DIST||'dist/site','baseball-coach-pro.html'),
+  const A=load({file:path.resolve(__dirname,'..',process.env.DIST||'dist','baseball-coach-pro.html'),
     expose:['newDynasty','SEA','S','BS_TAC','bsTacShape','bsTacFit','sportTacFit','NAMES','ENGINE_V']});
   A.newDynasty('Seattle',s,'T');
   const teams=Object.keys(A.SEA.roster||{});

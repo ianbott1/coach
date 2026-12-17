@@ -2,7 +2,7 @@ const {chromium}=require('playwright'), path=require('path');
 const R='/Users/ianbott/football-coach-new';
 (async()=>{ const b=await chromium.launch();
  const p=await (await b.newContext({viewport:{width:1000,height:700}})).newPage();
- await p.goto('file://'+path.join(R,'dist','football-coach-pro.html')); await p.waitForTimeout(400);
+ await p.goto('file://'+path.resolve(R,'dist','football-coach-pro.html')); await p.waitForTimeout(400);
  const out=await p.evaluate(()=>{
    newDynasty('Chicago',7,'T'); S.title=false; S.guide=false; S.highlights='full'; render();
    for(let k=0;k<4&&!live;k++)doAdvance();

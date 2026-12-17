@@ -20,7 +20,7 @@ const CASES=SETS[process.env.SPORT||'soccer']||SETS.soccer;
   for(const [f,team,seed] of CASES){
     const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();
     const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-    await p.goto('file://'+path.join(DIST,f));
+    await p.goto('file://'+path.resolve(DIST,f));
     await p.waitForTimeout(400);
     await p.evaluate(m=>{ window.__MODE=m }, process.env.MODE||'on');
     await p.evaluate(([t,sd])=>{

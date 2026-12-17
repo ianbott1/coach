@@ -19,7 +19,7 @@ const ok=(c,m)=>{ checks++; if(!c){ bad++; console.log('  FAIL '+m) } };
  for(const [name,file,club] of PAGES){
   const p=await (await b.newContext({viewport:{width:1000,height:700}})).newPage();
   const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('file://'+path.join(DIST,file)); await p.waitForTimeout(400);
+  await p.goto('file://'+path.resolve(DIST,file)); await p.waitForTimeout(400);
   const R=await p.evaluate(club=>{
     newDynasty(club,7,'T'); S.title=false; S.guide=false; S.highlights='full'; render();
     for(let k=0;k<4&&!live;k++)doAdvance();

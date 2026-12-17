@@ -11,7 +11,7 @@ let bad=0, checks=0; const ok=(c,m)=>{ checks++; if(!c){ bad++; console.log('  F
  for(const [nm,f,club] of [['college football','football-coach.html','Alabama'],['pro football','football-coach-pro.html','Chicago']]){
   const p=await (await b.newContext({viewport:{width:1100,height:800}})).newPage();
   const errs=[]; p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('file://'+path.join(DIST,f)); await p.waitForTimeout(400);
+  await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(400);
   const r=await p.evaluate(club=>{
     newDynasty(club,7,'T'); S.title=false; S.guide=false; S.watchSpeed='instant'; S.highlights='off'; render();
     let g=0; while(g++<600){ if(live){ let n=0; while(live&&!live.done&&n++<4000){ if(live.ask){answerLive(live.ask.dp.opts[0][0]);continue} liveTick() } if(live)skipLive() }

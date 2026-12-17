@@ -20,7 +20,7 @@ const only=process.env.ONE||'';
  for(const [f,team,seed] of GAMES.filter(x=>!only||x[0].indexOf(only)===0)){
   const ctx=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:3});
   const p=await ctx.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(String(e.message).slice(0,110)));
-  await p.goto('file://'+path.join(DIST,f)); await p.waitForTimeout(400);
+  await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(400);
   /* highlights ON, because the whole question is whether the CLIP comes back */
   await p.evaluate(([t,sd])=>{ newDynasty(t,sd,'T'); S.title=false; S.guide=false; S.watchSpeed='rapid'; S.highlights='on'; render() },[team,seed||7]);
   for(let k=0;k<8;k++){ if(await p.evaluate(()=>!!live))break; await p.evaluate(()=>doAdvance()); await p.waitForTimeout(300) }
