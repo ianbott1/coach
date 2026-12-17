@@ -154,7 +154,14 @@ function sportTacFit(k,o){
     const A=BS_TAC[k]; if(!A||!A.opts[o]||!A.opts[o].fit)return "";
     const S0=bsTacShape(SEA,SEA.userTeam); if(!S0)return "";
     const v=bsTacFit(S0,A.opts[o]);
-    return v>0.12?"Your men are built for this.":v>0.04?"This suits your lineup.":
-           v<-0.12?"This asks your men for what they haven't got.":v<-0.04?"Your lineup is better suited to something else.":
+    /* Round 167, calibrated against the fits this actually produces (tools/measure/bs-bands.js, 360 fits over
+       3 seeds x 30 clubs x 4 fitted options): the span is -0.175..+0.206 with a median of -0.005, so the shipped
+       0.12 fired "built for this" 4 times in 360 (1%) and "haven't got" 6 (2%), while flat took 54%. A band a
+       player meets once in a hundred reads tells him nothing. These sit near the 10th and 90th percentile and the
+       35th and 65th, which gives 6% / 23% / 37% / 24% / 10%.
+       FOR THE RECORD: the earlier claim that the two strong bands NEVER fire was measured on 120 fits (one seed)
+       and is wrong. They fire, rarely. Display only: these thresholds are words, not the simulation's own fit. */
+    return v>0.08?"Your men are built for this.":v>0.03?"This suits your lineup.":
+           v<-0.08?"This asks your men for what they haven't got.":v<-0.03?"Your lineup is better suited to something else.":
            "Your men take this either way.";
   }catch(e){ return "" } }
