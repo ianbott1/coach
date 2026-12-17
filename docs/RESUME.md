@@ -21,12 +21,11 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-Nothing.
-
-`fb-full` is the one open gap in football's targeted gate: a Playwright test that dies without output across four
-attempts at different budgets, with a known problem already recorded against its Clemson case. `fb-motion` is still
-held back and must run ALONE. Everything else in football's 17 is clean apart from the known pre-existing
-`boxscores` 5 of 51.
+**Football's 21 targeted tests** at 4 workers, started this turn, logs in
+`/private/tmp/claude-501/s/085514742691/scratchpad/tout/<test>.out`, one file per test. They are the gate for the
+tight-end label, which is display work, so no tier: CLAUDE.md's rule is targeted tests plus reading the screen.
+`fb-motion` is excluded and must run ALONE afterwards. Expect `boxscores` MISMATCH at 5 of 51, which is the known
+pre-existing failure, and `fb-full`, which has never produced a verdict.
 
 
 ## Done while Ian slept (about 14:00 to 17:0x)
