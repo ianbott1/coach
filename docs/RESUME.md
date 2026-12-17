@@ -21,7 +21,10 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-Nothing.
+**College football at `awr` +36, 6 paired seeds, two at a time** (scratchpad `cfb36.out`), to see whether the
+effect SCALES from the +12 run's +0.33. Three times the dose: if points for comes out near +100 it was power all
+along and the engine is fine; if it stays at zero while pro football's +12 gives +50, the wiring is worth opening.
+Judging a single dose for significance proves nothing, which is the rule this run exists to honour.
 
 ## Next action
 
