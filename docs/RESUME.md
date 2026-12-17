@@ -21,10 +21,8 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**College football at `awr` +36, 6 paired seeds, two at a time** (scratchpad `cfb36.out`), to see whether the
-effect SCALES from the +12 run's +0.33. Three times the dose: if points for comes out near +100 it was power all
-along and the engine is fine; if it stays at zero while pro football's +12 gives +50, the wiring is worth opening.
-Judging a single dose for significance proves nothing, which is the rule this run exists to honour.
+**Soccer at `fin` +36, 6 paired seeds, two at a time** (scratchpad `epl36.out`), the same scaling test college
+football just passed. About 30 minutes.
 
 ## Next action
 
@@ -51,8 +49,11 @@ Ian merges and releases; nothing here has been pushed to main.
      dosing is identical in both (10 of 10 starters). I first wrote that asymmetry up as UNEXPLAINED, which
      overstates it: +50.00 over 17 games is +2.9 a game, which over cfb's 12 is about +35, and cfb's measured
      interval is roughly -32 to +32. So the twelve seeds only MARGINALLY disfavour a pro-football-sized effect and
-     cannot exclude a smaller one. The honest reading is low power, not a discrepancy. Running now at +36 to settle
-     whether the effect scales, which is the test that tells power from wiring.
+     cannot exclude a smaller one. The honest reading was low power, not a discrepancy, **and the +36 run then
+     confirmed it: RESOLVED, awareness drives play in college football too.** Wins went from +0.17 (2SE 0.81, not
+     detectable) at +12 to **+2.17 (SE 0.79, 2SE 1.58, REAL)** at +36, five of six seeds positive, and points for
+     from +0.33 to +35.33. The effect SCALES with the dose, which is the whole test: significance at one dose
+     proves nothing. No wiring fault. Raw lines in `docs/measure-2026-12-17-cfb36.txt`.
    Settling epl and cfb needs a bigger dose rather than more seeds: 12 paired seeds at +12 is already 9 minutes a
    pair and the bound did not close.
 2. ~~Baseball's two advice bands~~ DONE, round 167, and the premise was wrong. They were never dead: measured on

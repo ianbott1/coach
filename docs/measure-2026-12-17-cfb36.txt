@@ -1,0 +1,6 @@
+PAIR cfb awr +36 seed 2: wins 7->9 (+2)  for 356->345 (-11)  against 302->287 (-15)  games 12  dosed 10 of 10
+PAIR cfb awr +36 seed 1: wins 8->9 (+1)  for 321->344 (+23)  against 273->267 (-6)  games 12  dosed 10 of 10
+PAIR cfb awr +36 seed 3: wins 5->8 (+3)  for 300->285 (-15)  against 315->310 (-5)  games 12  dosed 10 of 10
+PAIR cfb awr +36 seed 4: wins 9->8 (-1)  for 342->360 (+18)  against 244->253 (+9)  games 12  dosed 10 of 10
+PAIR cfb awr +36 seed 5: wins 9->13 (+4)  for 302->458 (+156)  against 252->239 (-13)  games 13  dosed 10 of 10
+PAIR cfb awr +36 seed 6: wins 5->9 (+4)  for 318->359 (+41)  against 301->294 (-7)  games 12  dosed 10 of 10
