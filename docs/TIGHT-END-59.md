@@ -200,3 +200,54 @@ injury cover was not the mechanism. Wrong structure: availability comes from `SE
 
 So the offensive line in this simulation is **one man and his understudy**, and the three drawn beside him on the
 eleven are display only.
+
+## The quality question, and a finding bigger than the line
+
+The advisor asked the question that decides whether this feature can mean anything: `fbShapeOf` sums
+`W[k]*(A[k]-p.r)`, a GAP, which is invariant to the man's rating. So does a BETTER lineman win more games, or only
+a differently-shaped one? If only the shape matters, a player who drafts a 90 guard sees nothing.
+
+**First attempt, and why it could not answer.** Raising slot 4's rating by +20 with his profile held made the team
+WORSE in three seeds of four (-1, -6, -2 wins) and the quarterback control came back IDENTICAL in two. That is
+incoherent as a quality signal: one football season is a sample of one, and any perturbation can reshuffle the
+random stream.
+
+**Rebuilt with a null control** (`tools/measure/fb-quality.js`): a fourth-tier reserve at slot 39, who `fbShapeOf`
+provably never reaches, dosed the same way. Eight seeds, paired, rating and attributes raised together so the gap
+is unchanged:
+
+| dosed | wins, mean | 2SE | verdict | per-seed deltas |
+|---|---|---|---|---|
+| the line, slot 4 | -0.88 | 1.67 | not detectable | 0, -1, -6, -2, 0, +2, 0, 0 |
+| the quarterback, slot 0 | -0.25 | 1.18 | not detectable | +2, -4, 0, 0, 0, 0, 0, 0 |
+| **null, reserve slot 39** | **+0.00** | **0.00** | - | **0, 0, 0, 0, 0, 0, 0, 0** |
+
+**The null control is what makes this readable.** Slot 39 produced exactly zero in all eight seasons, so this method
+does not reshuffle anything: the engine moves only where the value is actually read. Against that baseline, raising
+a man's rating while holding his profile is **not detectable for the line OR for the quarterback**, with five and
+six of eight seasons byte-identical.
+
+So the engine appears to respond to a player's **profile** and not to his **rating**, and this is not a fact about
+the offensive line. It is a fact about the whole football simulation. A 90-rated guard and a 50-rated guard with
+the same profile would play the same. That is being tested directly: a whole roster of 40 men dosed +20 in rating
+with profiles held, against the same roster dosed +20 in profile with ratings held, which the first sweep says is
+worth about six wins.
+
+**If a club whose every man is twenty points better wins no more games, that is the headline for engine 59, not the
+tight end.**
+
+## The three understudies are generated as backups
+
+`tools/measure/fb-tiers.js`, across 32 clubs. Ratings by tier, the line against every position:
+
+| tier | slot | the line | all positions |
+|---|---|---|---|
+| 0, the starter | 4 | **65.3** | 66.2 |
+| 1 | 14 | 57.3 | 57.3 |
+| 2 | 24 | 50.6 | 50.2 |
+| 3 | 34 | **46.4** | 44.9 |
+
+So the three men drawn beside the tackle are generated as backups, on the same curve as every other position.
+Averaging the four as they exist would put a club's line at about 54.8 against today's 65.3. If they are given
+weight on 59 they need starter-grade generation, and AI draft needs, trades and contracts must price them as
+starters, or the user buys wins at backup prices. That does not block the sim change; it blocks calling it done.
