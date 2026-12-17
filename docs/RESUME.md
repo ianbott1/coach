@@ -21,8 +21,7 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**Soccer at `fin` +36, 6 paired seeds, two at a time** (scratchpad `epl36.out`), the same scaling test college
-football just passed. About 30 minutes.
+Nothing.
 
 ## Next action
 
@@ -37,7 +36,14 @@ Ian merges and releases; nothing here has been pushed to main.
    - **College basketball, `sht` +12 on the five starters: RESOLVED, it drives play.** Wins +1.42 (SE 0.66, 2SE
      1.31) and points for +71.83 (SE 16.79, 2SE 33.57), both clear; points against +25.00 (2SE 50.50) is noise, as
      it should be for a shooting dose. That matches pro basketball's +312 points for and closes the sport.
-   - **Soccer, `fin` +12 on the 20 outfield men: NOT resolved, and not right-signed either.** Over 12 seeds wins
+   - **Soccer: RESOLVED at +36, finishing drives scoring.** Wins went from +0.08 (not detectable) to **+2.33
+     (SE 1.09, 2SE 2.17, REAL)** and goals for from +1.92 to **+14.00 (SE 5.15, 2SE 10.30, REAL)** when the dose
+     tripled, with goals against staying noise, which is what a finishing dose should do. The effect SCALES, so
+     the +12 null was power and nothing else. Raw lines in `docs/measure-2026-12-17-epl36.txt`.
+     **ALL SEVEN SPORTS ARE NOW RESOLVED.** Every attribute tested drives play, and all three sports that looked
+     unresolved at four seeds were short of power, not faulty. The instrument, not the game, was the limit
+     throughout, exactly as the four-seed note said and against my own later wording.
+   - What the +12 run said before the dose was raised, kept because the reading was wrong and I reported it: Over 12 seeds wins
      +0.08 (2SE 2.22), goals for +1.92 (2SE 4.78), goals against -2.00 (2SE 5.95): nothing detectable anywhere.
      The earlier "right-signed, goals against -9.00" came from the first four seeds, and the first two of the
      twelve were -15 and -19 before it washed out. **So the four-seed reading was two lucky seeds and I should not
