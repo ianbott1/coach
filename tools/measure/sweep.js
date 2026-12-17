@@ -24,8 +24,13 @@ function season(dose){
   const TEAM=process.env.CLUB||(A.NAMES&&A.NAMES.length?A.NAMES[7]||A.NAMES[0]:'Boston');
   A.newDynasty(TEAM,SEED,'T'); const my=A.S.myTeam; A.SEA.userTeam=my;
   const R=A.SEA.roster[my]||[];
-  /* the starters are slots 0..POS.length-1 in every sport (CLAUDE.md: BK(i)=i+POS.length) */
-  const nStart=(A.POS&&A.POS.length)||9;
+  /* Slots 0..POS.length-1 are the starters in baseball, basketball, hockey and both footballs. **SOCCER IS NOT
+     LIKE THAT.** Its POS is six position TYPES (GK, CB, FB, CM, W, ST) and the engine folds the squad into six
+     UNITS OF FOUR MEN, at slots i, i+6, i+12 and i+18 (the same structure `sportInjSlot` spreads an injury over).
+     So dosing 0..5 there doses one man of each unit's four, which is a quarter of the dose it claims: three soccer
+     runs on 16 December read as nulls for exactly this reason and measured nothing. SLOTS says how many men the
+     sport's fold reads. */
+  const nStart=+(process.env.SLOTS||0)||(SP==='epl'?((A.POS&&A.POS.length)||6)*4:((A.POS&&A.POS.length)||9));
   let moved=0, absent=0;
   if(dose||process.env.WRITE){ R.slice(0,nStart).forEach(p=>{
     if(!p)return; const K=A.attrKeys(A.attrGrp(p)); if(!KEYS.some(x=>K.includes(x))){ absent++; return }

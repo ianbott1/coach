@@ -4412,13 +4412,28 @@ function simStops(){ if(!S.simStops||!S.simStopsV||S.simStopsV<3){ const o=(S.si
 function halfReveal58(g){
   if(typeof ENGINE_V==="undefined"||ENGINE_V<58)return null;
   const D=g&&g.drives; if(!D||!D.length||g.hp==null)return null;
-  const path=[]; let h=0,a=0;
-  for(const d of D){
-    if(d&&d.sh!=null&&d.sa!=null){ h=d.sh; a=d.sa } else if(d&&d.h!=null&&d.a!=null){ h+=d.h; a+=d.a } else continue;
-    if(h>g.hp||a>g.ap)break;                       /* never show more than the game finished with */
-    if(h||a)path.push([h,a]);                      /* 0-0 reveals nothing, so it is not a flash */
-  }
-  if(!path.length)return null;
+  /* The ledger's per-period fields mean DIFFERENT THINGS by sport, measured 17 December on all seven: the five
+     non-football codes carry sh/sa, the running score; both footballs carry neither, and their h/a ARE the running
+     score rather than the period's own points. A first version summed h/a and gave a 21-37 football game a path
+     ending 196-409, so it handed football a second invented scoreline in place of the first.
+     Build the path BOTH ways and keep only a reading that really ends at the final score. That check is the whole
+     guarantee: any point this returns is one the game provably stood at. */
+  const walk=mode=>{
+    const path=[]; let h=0,a=0;
+    for(const d of D){
+      if(!d)continue;
+      if(d.sh!=null&&d.sa!=null){ h=d.sh; a=d.sa }
+      else if(d.h!=null&&d.a!=null){ if(mode==="total"){ h=d.h; a=d.a } else { h+=d.h; a+=d.a } }
+      else continue;
+      if(h>g.hp||a>g.ap)return null;                 /* past the final: this reading is the wrong one */
+      if(h||a)path.push([h,a]);                      /* 0-0 reveals nothing, so it is not a flash */
+    }
+    if(!path.length)return null;
+    const last=path[path.length-1];
+    return (last[0]===g.hp&&last[1]===g.ap)?path:null;
+  };
+  const path=walk("total")||walk("add");
+  if(!path)return null;
   /* the hash aimed at roughly 0.38 of the final; take the recorded scoreline nearest that share of the total runs */
   const want=0.38*(g.hp+g.ap);
   let best=path[0], bd=Infinity;

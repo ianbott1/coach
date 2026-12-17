@@ -50,20 +50,17 @@ nothing: round 165's fielding read -3.50 wins at SE 1.13 on +1 and the opposite,
       football     awr (10 men)     nothing         points for +50.00 (SE 11.93) REAL      DRIVES SCORING, right way
       (pro)                                         six of six positive
                                                     wins +0.83, not detectable (17 games)
-      soccer       sta (5 units)    nothing         NOTHING DETECTABLE on any measure:     **CANDIDATE FAULT**
-                                                    wins -1.33 (SE 0.92)
-                                                    goals for +2.00 (SE 1.13)
-                                                    goals against +1.17 (SE 3.46)
+      soccer       sta, fin         nothing         nothing detectable                     **UNDER-DOSED, NOT MEASURED**
+      cfb, ncaab   not run          not run         not run                                not run
 
-**Soccer's stamina is the night's one candidate fault.** At the dose that moved every other sport hard (basketball
-+312 points, hockey -29.50 goals against, football +50 points, baseball -98 runs), soccer's stamina moves nothing
-that clears 2 SE, and the sign on wins is NEGATIVE. This matches what RESUME already recorded as never cleared:
-raising it cost 25 goal difference and lowering it cost 16, which is the cascade signature.
+**Soccer was not measured at all, and the fault was in my instrument.** Soccer's POS is six position TYPES, and
+the engine folds the squad into six UNITS OF FOUR MEN at slots i, i+6, i+12, i+18 (the structure `sportInjSlot`
+already documents). The sweep dosed slots 0..5, so it hit ONE man of each unit's four: a nominal +12 was about +3 in
+fold terms. All three soccer runs (`sta` +1/+12, `fin` +12) are void. `sweep.js` now doses 24 men in soccer, and
+`SLOTS` overrides it.
 
-**It is not yet a finding, and must not be reported as one.** "Below detection at six seeds" is not "does nothing".
-The control that decides it is soccer's FINISHING at the same dose: if `fin` moves goals clearly and `sta` moves
-nothing, stamina is the weak one; if `fin` moves nothing either, the fault is in how soccer's folded shape reaches
-its match engine, which is a bigger and better finding. That run is in Running above.
+The earlier "CANDIDATE FAULT" reading of stamina was wrong and is withdrawn. A null from an under-dosed run is not
+evidence of anything, and `fin` showing the same null should have been the tell before the advisor named it.
 
 **Dosing ONE attribute of a position understates that position.** Hockey's `glv` alone moved goals against -7.17 and
 did not clear 2 SE; the same dose on all four goalie attributes moved it -29.50 and cleared easily, with wins
