@@ -21,13 +21,41 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**Three whole-roster dose runs**, hockey, pro basketball and pro baseball, started about 15:1x, logs
-`/private/tmp/claude-501/s/085514742691/scratchpad/wc_<page>.out`. They print only at the end, so an empty log is
-not a stall. Baseball's 162-game seasons may take a long while. First attempt at these crashed at once because the
-script pointed at `scratchpad/frozen`, which holds only the two football pages; repointed at `frozen2`, which has
-all eight.
+**The football targeted tests**, 20 of them at 4 workers, log
+`/private/tmp/claude-501/s/085514742691/scratchpad/fbtests.log`. `fb-motion` is held back to run alone afterwards,
+because it counts animation frames and CLAUDE.md records that running it beside others reports a false regression.
 
-They answer whether the finding below is football-only or game-wide.
+## Done while Ian slept (about 14:00 to 17:0x)
+
+### 1. BUILT: engine 59's four-man offensive line (commits `e2b0fdd2`, `362e3c21`)
+
+What Ian asked for, built and proved, on branch `engine59`. **`ENGINE_NOW` is deliberately still 58, so nothing is
+switched on and no golden is re-recorded.** Details in `docs/TIGHT-END-59.md`.
+
+- `fbShapeOf` took the first fit man, so the line was ONE man and his understudy and slots 24 and 34 contributed
+  nothing. On 59 four profiles count, each at a quarter of the weight times a scale constant, with a missing man at
+  replacement level so losing your worst guard cannot improve your line. One function owns the list.
+- **The scale is measured**: 58's league SD is blk 0.1440 and str 0.1396; at 2.14 engine 59 gives 0.1431 and
+  0.1408, both inside 1%, with arm and acc untouched.
+- **Acceptance, one probe on both engines**: dosing slots 24 and 34 leaves engine 58 UNMOVED 4 of 4
+  (byte-identical) and moves engine 59 in 4 of 4 (wins 7->17, 13->14, 13->16, 8->16).
+- **Engine 58 byte-identical**: both fast goldens MATCH with no re-record, `a27ce6e5dc8832de` and
+  `c527f737466124fb`, re-checked after the final rebuild. Nothing else in `src/` is gated on 59.
+- **Calibration holds**: 128 club-seasons a side, points per game 44.91 to 45.56, club wins SD 3.20 to 3.30.
+
+**What Ian needs to decide**: whether to bump `ENGINE_NOW` to 59 and re-record, which is what makes new careers use
+it. Left alone because he may want the finding below in 59 instead of or beside this.
+
+**Not done, and it blocks calling the feature finished**: starter-grade generation for slots 14, 24 and 34 and
+starter pricing in draft needs, trades and contracts, or a user buys line quality at backup prices. The rated
+centre is also not built; the fifth man is still named-only.
+
+### 2. A check that measured nothing, recorded so nobody repeats it
+
+Comparing the engines with `test/calibrate.js` gave output identical line for line, which I nearly read as
+"calibration unchanged". It builds its season directly and never creates a dynasty, so `ENGINE_V` stays at the
+page's initial 1 and no gate fires. That is the trap its own header records from round 164. The dynasty path is
+the only route that sets the engine.
 
 ## THE FINDING OF THE AFTERNOON: a player's rating does not affect what happens on the field
 
