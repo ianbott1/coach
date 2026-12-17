@@ -1910,6 +1910,22 @@ function gamePageGame(){ if(!gameSel||!SEA)return null;
   for(const g of postGames())if(match(g))return {g,w:gameSel.w};
   return null }
 const GP_PER={nba:[4,"Q"],ncaab:[2,"H"],nhl:[3,"P"],epl:[2,"H"],mlb:[9,""]};
+/* WHERE a game's own half-way break is, and WHAT IT IS CALLED. Round 166 made the half-reveal card show a score
+   the game really stood at and left its LABEL lying: it picked the recorded point nearest 0.38 of the final total
+   and headed it HALFTIME, so Muse's 17 December review caught pro basketball showing 48-53 as halftime when the
+   second quarter had ended 66-76. Hockey has no half at all and was getting the same word.
+   Every sport's ledger already carries its periods, so nothing needs guessing: football's entries are drives with
+   their own `q`, and the other five carry `seg`, which maps to a period through GP_PER and SEGS exactly as the
+   line score above does. [period to break after, the label, the line under the score] */
+const GP_BREAK={nba:[2,"HALFTIME","Second half under way"],ncaab:[1,"HALFTIME","Second half under way"],
+  epl:[1,"HALF TIME","Second half under way"],nhl:[2,"SECOND INTERMISSION","Third period under way"],
+  mlb:[5,"AFTER FIVE","The sixth is under way"],
+  nfl:[2,"HALFTIME","Second half under way"],cfb:[2,"HALFTIME","Second half under way"]};
+function gpPeriodOf(d){ if(!d)return null;
+  if(d.q!==undefined)return d.q;                                  /* football: the drive's own quarter, 1-based */
+  const P=GP_PER[LEAGUE.id]; if(!P||typeof SEGS==="undefined")return null;
+  const per=SEGS/P[0]; if(!per)return null;
+  return Math.floor((d.seg||0)/per)+1 }
 function gpLineScore(g){ const D=g.drives||[]; if(!D.length)return "";
   let cols=[], H=[], A=[];
   if(D[0].q!==undefined){ cols=["1","2","3","4"]; H=[0,0,0,0]; A=[0,0,0,0]; let ot=0,oth=0,ota=0;
@@ -2197,7 +2213,7 @@ function heroResult(){
      with sh/sa running totals: the user's own games, which are exactly the ones a card is drawn for) take a real
      scoreline from it instead. Older engines keep the hash, so a played season is unchanged. */
   const hv=halfReveal58(g);
-  const hh=hv?hv[0]:g.hh, ah=hv?hv[1]:g.ah;
+  const hh=hv?hv.h:g.hh, ah=hv?hv.a:g.ah;
   const ms=half?(g.home===my?hh:ah):(g.home===my?g.hp:g.ap);
   const os=half?(g.home===my?ah:hh):(g.home===my?g.ap:g.hp);
   const cur=SEA.poll.rankMap(), pv=SEA.prevRank;
@@ -2244,10 +2260,10 @@ function heroResult(){
     const how=g.pens?(won?"Won on penalties: ":"Lost on penalties: "):g.ot?(won?"Won in extra time: ":"Lost in extra time: "):"";
     move=`<div class="hmove ${won?'up':'dn'}">${how}${won?(nx?(how?"into the ":"Into the ")+esc(nx.name):(how?_CN+" winners":_CN.toUpperCase()+" WINNERS")):(how?"out of the "+LEAGUE.cup.name:"Out of the "+LEAGUE.cup.name)}</div><button class="rewatch seedraw" data-cupview="${cupViewTab(g)}">${esc(cupViewLabel(g))}</button>` }
   if(half)return `<div class="hero half">
-    <div class="hlabel"><span class="live"></span>HALFTIME${label?" &middot; "+esc(label):""}</div>
+    <div class="hlabel"><span class="live"></span>${hv?esc(hv.label):"HALFTIME"}${label?" &middot; "+esc(label):""}</div>
     <div class="hscore">${ms}<span>&ndash;</span>${os}</div>
     <div class="hopp">${haWord(g,my)} ${esc(opp)}</div>
-    <div class="hfoot">Second half under way&hellip;</div></div>`;
+    <div class="hfoot">${hv?esc(hv.foot):"Second half under way"}&hellip;</div></div>`;
   // the big nights in order (Instinct, round 15): what happened, what it means, and then, a tap away, the audit
   const banner=(won&&SEA.champion===my&&/Champions/.test(move||"")&&typeof titleNightHTML==="function"?titleNightHTML(my):"")+(typeof clinchHTML==="function"&&!(won&&SEA.champion===my)?clinchHTML(my):"")+(typeof rivBreakHTML==="function"?rivBreakHTML(g,my):"");
   const moment=!!banner||/Season over|Out of the|out of the|beaten in the|Champions|WINNERS|winners/.test(move||"");
@@ -4410,37 +4426,32 @@ function simStops(){ if(!S.simStops||!S.simStopsV||S.simStopsV<3){ const o=(S.si
    at, so the suspense is unchanged and the number is true. Returns null when there is no ledger to read, when the
    career is on an older engine, or when the game's own path never left 0-0. */
 function halfReveal58(g){
+  /* The score at THIS game's own half-way break, and what that break is called, read off the ledger.
+     Round 166 replaced an invented scoreline here with a real one and left the label wrong: it took the recorded
+     point nearest 0.38 of the final total and called it HALFTIME in every sport, including hockey, which has no
+     half. Now the break comes from the ledger's own periods (GP_BREAK / gpPeriodOf), so the card shows the score
+     at the end of that period and names it.
+     The guarantee from round 166 is kept and is the whole safety of this: build the running score the way the
+     sport records it, and REFUSE the lot unless the walk arrives at the real final. That check is what caught
+     football carrying a running total in h/a where the other five carry per-period increments, which had a
+     21-37 game producing a path that ended 196-409. */
   if(typeof ENGINE_V==="undefined"||ENGINE_V<58)return null;
-  const D=g&&g.drives; if(!D||!D.length||g.hp==null)return null;
-  /* The ledger's per-period fields mean DIFFERENT THINGS by sport, measured 17 December on all seven: the five
-     non-football codes carry sh/sa, the running score; both footballs carry neither, and their h/a ARE the running
-     score rather than the period's own points. A first version summed h/a and gave a 21-37 football game a path
-     ending 196-409, so it handed football a second invented scoreline in place of the first.
-     Build the path BOTH ways and keep only a reading that really ends at the final score. That check is the whole
-     guarantee: any point this returns is one the game provably stood at. */
-  const walk=mode=>{
-    const path=[]; let h=0,a=0;
-    for(const d of D){
-      if(!d)continue;
-      if(d.sh!=null&&d.sa!=null){ h=d.sh; a=d.sa }
-      else if(d.h!=null&&d.a!=null){ if(mode==="total"){ h=d.h; a=d.a } else { h+=d.h; a+=d.a } }
-      else continue;
-      if(h>g.hp||a>g.ap)return null;                 /* past the final: this reading is the wrong one */
-      if(h||a)path.push([h,a]);                      /* 0-0 reveals nothing, so it is not a flash */
-    }
-    if(!path.length)return null;
-    const last=path[path.length-1];
-    return (last[0]===g.hp&&last[1]===g.ap)?path:null;
-  };
-  const path=walk("total")||walk("add");
-  if(!path)return null;
-  /* the hash aimed at roughly 0.38 of the final; take the recorded scoreline nearest that share of the total runs */
-  const want=0.38*(g.hp+g.ap);
-  let best=path[0], bd=Infinity;
-  path.forEach(p=>{ const d=Math.abs((p[0]+p[1])-want); if(d<bd){ bd=d; best=p } });
-  if(best[0]===g.hp&&best[1]===g.ap)return null;   /* that would give the final away */
-  return best;
-}
+  const D=g&&g.drives; if(!D||!D.length||g.hp==null||g.ap==null)return null;
+  const B=(typeof GP_BREAK!=="undefined"&&GP_BREAK)?GP_BREAK[LEAGUE.id]:null; if(!B)return null;
+  let h=0,a=0,seen=0,best=null;
+  for(const d of D){ if(!d)continue;
+    if(d.sh!=null&&d.sa!=null){ h=d.sh; a=d.sa }                 /* the five that carry a running score */
+    else if(d.h!=null&&d.a!=null){ h=d.h; a=d.a }                /* football: h/a ARE the running score */
+    else continue;
+    if(h>g.hp||a>g.ap)return null;                               /* past the final: this reading is the wrong one */
+    seen++;
+    const per=gpPeriodOf(d);
+    if(per!=null&&per<=B[0])best=[h,a];                          /* the last point still inside the break */
+  }
+  if(!seen||h!==g.hp||a!==g.ap)return null;                      /* the walk did not end at the final: refuse */
+  if(!best)return null;
+  if(best[0]===g.hp&&best[1]===g.ap)return null;                 /* the break score IS the final: it gives the game away */
+  return {h:best[0],a:best[1],label:B[1],foot:B[2]} }
 function advPlanTag(){ try{ if(typeof PLANS==="undefined"||!PLANS[plan]||S.off||(live&&!live.done)||!SEA||SEA.phase==="done")return "";
   const has=SEA.phase==="week"?myGamesIn(SEA.step).length>0:!!(SEA.postNext&&SEA.postNext(S.myTeam));
   return has?`<small class="advplan">on ${esc(PLANS[plan].l)}</small>`:"" }catch(e){ return "" } }
