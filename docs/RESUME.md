@@ -21,9 +21,14 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**The football targeted tests**, 20 of them at 4 workers, log
-`/private/tmp/claude-501/s/085514742691/scratchpad/fbtests.log`. `fb-motion` is held back to run alone afterwards,
-because it counts animation frames and CLAUDE.md records that running it beside others reports a false regression.
+**`fb-full` and `statsum`**, restarted 14:51, logs
+`/private/tmp/claude-501/s/085514742691/scratchpad/fbfull.out` and `statsum.out`. Both need the page as an
+argument; the first attempt ran them without one through xargs and they died, and `fb-verdicts` crashed for the
+same reason (my invocation, not the build: run with its page it reports MATCH, 120 games and 149 calls judged).
+`fb-motion` is still held back to run ALONE afterwards, because it counts animation frames.
+
+**The rest of the football gate is clean**: 17 tests MATCH, and `boxscores` is MISMATCH 5 of 51, which is the
+known pre-existing failure already recorded for this round.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
