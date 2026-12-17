@@ -1,6 +1,6 @@
 # A player's rating does not affect what happens on the field
 
-**Six of the seven games. Baseball is the exception, and it is what proves the test works.**
+**Six of the seven games, measured on all seven. Baseball is the only exception, and it is what proves the test works.**
 
 Measured 17 December 2026, in both footballs, on a frozen copy of the live build. Found while answering a side
 question for engine 59's offensive-line work. **It is a bigger finding than that build.**
@@ -76,7 +76,12 @@ profile arm is the control that proves the dose reaches each engine:
 | College Football | 40 | **0** | not detectable | +8 wins |
 | Pro Hockey | 24 | -4, 0, 0, 0 (mean -1.00, 2SE 2.00) | not detectable | +47.25, REAL |
 | Pro Basketball | 15 | **0, 0, 0, 0** | not detectable | +32.25, REAL |
+| College Basketball | - | **0, 0, 0, 0** | not detectable | REAL |
+| Soccer | - | **0, 0, 0, 0** | not detectable | REAL |
 | **Pro Baseball** | 26 | **-1, +16, +7, +16 (mean +9.50, 2SE 8.19)** | **REAL** | +83.75, REAL |
+
+**All seven are now run. Six ignore ratings; baseball alone reads them.** Five of the six return exactly zero in
+every seed, hockey returns three zeros and one -4.
 
 **Baseball is the exception, and it is the best thing in this table.** It shows the method can detect a rating
 effect when one exists, so the exact zeros everywhere else are not the probe failing. Baseball reads ratings
@@ -89,8 +94,9 @@ basketball +0.0640 (450), college basketball -0.0158 (5,475), hockey +0.0312 (76
 
 ## Limits of what was measured, stated plainly
 
-- **Soccer and college basketball were not run on the direct arm**, only the structural one. Their simulations are
-  UNMEASURED on whether they read ratings.
+- All seven are run on both arms now. What is NOT established is WHERE baseball reads ratings, or whether the other
+  six read them anywhere outside a match result (standings, awards, AI decisions and contracts were not probed).
+- The dose is large and artificial. It proves the direction, not a calibration figure.
 - One club was dosed (the user's), not the league. That is the cleanest form of the test, not a weakness: the
   user's club got better and nothing happened.
 - The college-football whole-roster run was still going when this was written; the correlation figure above is
