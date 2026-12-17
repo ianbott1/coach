@@ -21,19 +21,21 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**20 hockey games**, widening the overtime sample for `test/hk-goals-shown.js`, started 12:52 on the published
-root. The five already measured held only one game past regulation and Ian's report was about overtime.
-Log `/private/tmp/claude-501/s/085514742691/scratchpad/hkot20.out`; it prints only when it finishes, about 27
-minutes of game time, so an empty log is not a stall.
+Nothing. The 20-game hockey run finished: **every goal the ledger counts is shown, 20 games, 4 of them past
+regulation**, clips equal to goals equal to the two scores added together in all 20. Ian's hockey report does not
+reproduce on the surface he named, now with a real overtime sample. The baseball sweep pair also finished clean.
 
-The baseball sweep pair finished and the tool is sound after its dead HITS columns came out:
-`PAIR con +12 seed 5 Seattle: wins 62->57 (-5)  runs for 676->631 (-45)  against 840->864 (+24)  dosed 9`.
-One seed, so the direction means nothing; the point was that it runs and prints a clean line.
+**Grokbot's real report is in** (`docs/FEEDBACK-2026-12-17.md`, its own section), and my attribution correction was
+itself wrong. The designer brief is Instinct's, as Ian first said; `round20-report.pdf` is Grokbot's and names its
+author on its own first line. I renamed sixteen items on an inference from one ambiguous line without opening the
+document that carries its author. Reverted.
 
-**Grokbot's brief is integrated** (`docs/FEEDBACK-2026-12-17.md`). Two things came out of that:
-its attribution was wrong here, filed under Instinct because Ian's message attaching it said "Instinct and Muse
-feedback attached", and the triage had kept its eight rankings while dropping SIXTEEN of its twenty named faults,
-which is where its acceptance tests live. Both fixed; the brief now has a section of its own, item by item.
+**This changes the priority picture.** Grokbot's report carries FOUR GAME-BREAKERS, one of which can lose a
+player's career (college basketball's offseason recruit page traps you: BACK, the TEAM and SCORES tabs and Escape
+all dead, browser Back drops to the title screen, and the slot card then opens the new-career intro instead of
+resuming). Tight ends, which Ian picked as engine 59's headline, came from INSTINCT's brief, not Grokbot's: the
+menu I offered him was mislabelled. Tight ends are still a real gap, measured: `src/football/10_players.js:23`
+holds ten positions and no tight end, guard or rated centre.
 
 **Round 167, engine 59's one-event-ledger build: three pieces in, all committed on `round167`, nothing pushed.**
 
