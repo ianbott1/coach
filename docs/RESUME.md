@@ -30,14 +30,24 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 An attribute counts as driving play only when its effect SCALES across the doses. Significance at one dose proves
 nothing: round 165's fielding read -3.50 wins at SE 1.13 on +1 and the opposite, correct way on +12.
 
-      sport        attribute   +1                      +12                              verdict
-      basketball   sht         nothing detectable      wins +9.00 (SE 1.98) REAL         DRIVES PLAY, right way
-                                                       points for +312.17 (SE 64.70)
-                                                       all six seeds positive on both
-      baseball     fld         wins -3.50 "REAL"       runs against -98.00 (SE 17.98)    DRIVES PLAY, right way
-                               (cascade, withdrawn)    all six seeds negative
-      baseball     pow/con/eye not run                 right-signed, below detection     unmeasured at this power
-                                                       at six seeds
+      sport        attribute        +1              +12                                  verdict
+      basketball   sht              nothing         wins +9.00 (SE 1.98) REAL             DRIVES PLAY, right way
+                                                    points for +312.17 (SE 64.70) REAL
+                                                    six of six positive on both
+      hockey       sht (5 skaters)  nothing         goals for +11.67 (SE 3.91) REAL       DRIVES SCORING, right way
+                                                    wins +0.50, not detectable
+      hockey       the whole goalie nothing         goals against -29.50 (SE 3.49) REAL   DRIVES PLAY, right way
+                   (rfx,glv,blo,lat)                wins +4.67 (SE 1.20) REAL
+                                                    six of six on both
+      hockey       glv alone        nothing         goals against -7.17, NOT detectable   see the note below
+      baseball     fld              wins -3.50      runs against -98.00 (SE 17.98) REAL   DRIVES PLAY, right way
+                                    "REAL", cascade six of six negative
+      baseball     pow/con/eye      not run         right-signed, below detection          unmeasured at this power
+
+**Dosing ONE attribute of a position understates that position.** Hockey's `glv` alone moved goals against -7.17 and
+did not clear 2 SE; the same dose on all four goalie attributes moved it -29.50 and cleared easily, with wins
+clearing too. So a position's question ("does goaltending matter?") is asked of all its attributes at once. `KEY`
+takes a comma list for this.
 
 Controls, both perfectly flat (0.00 everywhere, SD 0.00): baseball over 12 seeds, basketball over its own run.
 

@@ -15,6 +15,9 @@ const path=require('path');
 const {load}=require(path.join(__dirname,'..','..','test','harness.js'));
 const PAGES={mlb:'baseball-coach-pro',nhl:'hockey-coach-pro',nba:'basketball-coach-pro',ncaab:'basketball-coach',epl:'soccer-coach',nfl:'football-coach-pro',cfb:'football-coach'};
 const SP=process.env.SPORT||'nba', KEY=process.env.KEY||'sht', DOSE=+(process.env.DOSE||12), SEED=+(process.env.SEED||5);
+/* KEY may be a comma list: dosing ONE of a position's several attributes understates that position. Hockey's goalie
+   carries rfx, glv, blo and lat, so "does goaltending matter" is a question about all four at once. */
+const KEYS=KEY.split(',').map(x=>x.trim()).filter(Boolean);
 const FILE=path.join(__dirname,'..','..',process.env.DIST||'dist/site',PAGES[SP]+'.html');
 function season(dose){
   const A=load({file:FILE,expose:['newDynasty','SEA','S','attrOf','attrKeys','attrGrp','doAdvance','live','liveTick','answerLive','NAMES','POS']});
@@ -25,9 +28,9 @@ function season(dose){
   const nStart=(A.POS&&A.POS.length)||9;
   let moved=0, absent=0;
   if(dose||process.env.WRITE){ R.slice(0,nStart).forEach(p=>{
-    if(!p)return; const K=A.attrKeys(A.attrGrp(p)); if(!K.includes(KEY)){ absent++; return }
+    if(!p)return; const K=A.attrKeys(A.attrGrp(p)); if(!KEYS.some(x=>K.includes(x))){ absent++; return }
     const a=A.attrOf(p); const at=K.map(k=>a[k]);
-    if(dose)K.forEach((k,j)=>{ if(k===KEY)at[j]=Math.max(1,Math.min(99,at[j]+dose)) });
+    if(dose)K.forEach((k,j)=>{ if(KEYS.includes(k))at[j]=Math.max(1,Math.min(99,at[j]+dose)) });
     p.at=at; p.ar=p.r; moved++ }) }
   if(dose&&!moved)throw new Error(`the dose reached nobody: ${KEY} is on none of ${nStart} starters in ${SP}`);
   let guard=0;
