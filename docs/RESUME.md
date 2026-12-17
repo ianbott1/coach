@@ -164,7 +164,22 @@ path that carries it. Boston seed 5, engine 58, a full season each:
     a dead system too, so they do not discriminate, but `tac-fair` passing with a real edge in place is its own
     result: the restored shape is a CHOICE, not a buff.
 
-## STOP: ungating to 51 REWRITES a career's played season. Measured, with a control.
+## SETTLED: the repair is gated at 58, and engine 57 is byte-identical in all seven again
+
+Ian's call of 16 December, taken once the measurement below was in, and verified:
+
+  - **Seven IDENTICAL at engine 57** (`tools/fp-dump.sh` + `tools/fp-compare.py` against the published root),
+    baseball included. No existing career in any sport changes.
+  - **`bs-upgrade` MATCH, 10 checks**: a career played on the published build opens with all 454 games and its
+    record untouched, and the shape is still null at its own engine, which is the gate doing its job.
+  - **`bs-tactics` MATCH at 50, 57 and 58**, and MISMATCH on the published root at 58, so it fails on the build the
+    repair is for.
+  - **All seven fast goldens MATCH**, baseball at `3b9740771923d249`: the golden is recorded at 58, where the shape
+    is live either way, so restoring the gate did not move it.
+  - **`bs-manager` MATCH** on the restored build, which holds up the earlier finding that its failure was a symptom
+    of the dead shape and not an independent one.
+
+## Why the gate is at 58: ungating to 51 REWRITES a career's played season. Measured, with a control.
 
 `test/bs-upgrade.js` (new) plays a baseball career 30 days on the PUBLISHED page, saves it to localStorage, then
 boots THIS page against the same localStorage and loads the slot. The career opens at the same point (year 2026,
