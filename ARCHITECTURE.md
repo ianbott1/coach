@@ -6458,11 +6458,21 @@ driving play only when the effect SCALES.
       (pro)
       soccer       fin (20 of 24)    not run     goals against -9.00 (SE 4.97), 3/4      right-signed, UNRESOLVED
                                                  goals for +4.50, wins +2.25
-      cfb, ncaab   not run           not run     not run                                 not run
+      college bb   sht (5 men)       not run     points for +76.50 (SE 42.91), 3/4        right-signed, UNRESOLVED
+      college fb   awr (10 men)      not run     points for +10.00 (SE 16.90)            right-signed, UNRESOLVED
 
 **Dosing ONE attribute of a position understates that position.** Hockey's `glv` alone moved goals against -7.17 and
 did not clear; the same dose on all four goalie attributes moved it -29.50 and cleared easily. `KEY` takes a comma
 list for this.
+
+**All seven are measured now, and the pattern in what resolved is the instrument's, not the engine's.** Power
+tracks how much a season scores and how many games it has, and nothing else:
+
+      resolved at 4 to 6 paired seeds   mlb 162 games   nhl 84   nba 82 (9805 points)   nfl 17
+      unresolved at 4 seeds             ncaab 29        cfb 12   epl 40 (48 goals)
+
+Every unresolved column is RIGHT-SIGNED; none of them is evidence of a fault, and none should be quoted as one. What
+settles them is seeds, not a code change: 12 to 20 paired seeds a column.
 
 **Soccer is unresolved, and the first three soccer runs were void because of MY instrument, not the game.** Soccer's
 `POS` is six position TYPES and the engine folds the squad into six UNITS OF FOUR MEN at slots i, i+6, i+12, i+18

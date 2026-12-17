@@ -30,9 +30,12 @@ Ian merges and releases; nothing here has been pushed to main.
 
 ### What is open, in the order it is worth doing
 
-1. **Finish the attributes table.** `cfb` and `ncaab` are not run at all, and soccer is unresolved: its seasons score
-   too few goals for four paired seeds to resolve a +12 dose. Both college codes share their engines with the pro
-   codes, which cleared, so the real work is soccer at 12 to 20 seeds, about 20 minutes a pair at half width.
+1. **Resolve the three short-season sports: soccer, college basketball, college football.** All seven are now
+   measured and every column is right-signed, but those three do not clear 2 SE at four seeds. The cause is the
+   instrument, not the game: power tracks season length and scoring volume (mlb 162 games, nhl 84, nba 82 and nfl 17
+   resolved; ncaab 29, cfb 12 and epl 40 with 48 goals did not). What settles them is 12 to 20 paired seeds a column,
+   about 20 minutes a pair at half width, so it wants a night rather than a slot. **No column here is evidence of a
+   fault and none should be quoted as one.**
 2. **Baseball's two dead advice bands** (strong 0 and against 0 at the shipped /20): they have never fired, in the
    day the system worked or now. Gate at 58 with a test that fails on the root.
 3. **Hockey's live header against its own rows**, still UNMEASURED: a release phone shot shows the header reading
