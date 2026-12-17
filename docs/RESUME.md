@@ -21,38 +21,54 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-Nothing.
+**Three whole-roster dose runs**, hockey, pro basketball and pro baseball, started about 15:1x, logs
+`/private/tmp/claude-501/s/085514742691/scratchpad/wc_<page>.out`. They print only at the end, so an empty log is
+not a stall. Baseball's 162-game seasons may take a long while. First attempt at these crashed at once because the
+script pointed at `scratchpad/frozen`, which holds only the two football pages; repointed at `frozen2`, which has
+all eight.
 
-## Done since the last heartbeat (13:33 to 14:0x, Thursday afternoon)
+They answer whether the finding below is football-only or game-wide.
 
-**The open question CLAUDE.md flagged as UNMEASURED is answered: the offensive line DOES move the simulation, and
-the effect sits on one man.** Full numbers and method in `docs/TIGHT-END-59.md`, commit `bc0e577f`.
+## THE FINDING OF THE AFTERNOON: a player's rating does not affect what happens on the field
 
-- Six seeds, paired, one pro season each side, +36 on the four men drawn as the line, dose verified still live at
-  the end of every season: **wins +7.0 (2SE 2.19), points for +315 (2SE 42)**, both real; points against is noise.
-- **Split by slot**: the rated starter at slot 4 alone gives **+6.0 wins and +310 points**, essentially the whole
-  effect. The three drawn beside him (14, 24, 34) give +1.75 and +98, and on seed 5 they changed nothing whatever,
-  a byte-identical season, while three other seeds moved.
-- The lever was proved before use, because CLAUDE.md records two earlier experiments invalidated by a fake one.
-- **A hypothesis of mine was disproved**: the three do NOT only matter when the starter is hurt. He was never hurt
-  in any of the four seeds (0 of 20, 0 of 20, 0 of 23, 0 of 21 steps). The inconsistency is unexplained and no
-  guess has been written in its place.
+Full write-up with method and limits in **`docs/FOOTBALL-RATINGS-2026-12-17.md`**, commit `41bed66f`. This came out
+of a side question for the line build and is far bigger than it.
+
+**Both footballs, proven two ways.**
+
+- **Directly**: every one of the user club's 40 men dosed +20 in rating with profiles held gives **exactly zero**
+  change, all six seeds in pro football, byte-identical seasons; college football the same. The control in the same
+  run, +20 applied as a PROFILE change with ratings held, is worth **+8.83 wins** (2SE 2.09) in pro and +8 in
+  college. So the dose reaches the engine; the rating simply is not read.
+- **Structurally**: `fbShapeOf` sums `P.w*W[k]*(A[k]-p.r)`, a gap, which is rating-invariant by construction, and
+  `attrGen` does not compensate. Correlation of gap with rating: **-0.0013** over 1,280 men in pro football,
+  **-0.0084** over 5,280 in college. Twenty rating points buys 0.000 of gap.
+
+**The gap is uncorrelated with rating in ALL SEVEN sports**: pro football -0.0013, college football -0.0084, pro
+basketball +0.0640, college basketball -0.0158, hockey +0.0312, baseball +0.0084, soccer -0.1361 (mildly negative,
+so a better player has a slightly worse profile). That is necessary but not sufficient: each sport has its own
+shape function and could read `.r` elsewhere, which is what the three runs above are testing.
+
+**A hypothesis of mine was wrong and is recorded as such.** I expected the game to SHOW a better club while playing
+the same one, a says-against-does defect tying to Grokbot's win% goal. Read off the rendered hub, 18,000 characters
+of real markup, the shown win probability does not move either: 54% to 54%, 39% to 39%, 66% to 66%, while
+`teamRating` rises by exactly 20.00. The game is consistent. It ignores ratings in both places.
+
+**Recommendation, which is Ian's call and not mine**: make ratings matter, and make THAT engine 59's headline. The
+tight end is already built; the interior line is worth about 0.3 wins per SD of profile. Neither is close to this.
+A player who drafts a 90 and sees nothing is the deepest flaw found here so far. Ian chose tight ends twice with
+the alternative named, and he is asleep, so nothing has been changed on this.
 
 ## Next action
 
-0. **The calibration risk is now the main risk of the engine-59 line build, and it is large.** +36 on ONE lineman
-   is worth about six wins. Giving three more men weight on that scale multiplies the line's influence several
-   times unless the weights are rebalanced in the same change, so this is a calibration job first and a roster job
-   second, checked against ARCHITECTURE's targets. **Needs no answer from Ian to start measuring**, but the scope
-   of what to build does: the headline he picked is mostly already there.
-1. Understand the unexplained seed-5 result before giving the three any weight, since whatever path carries their
-   small effect today is probably the path a real one would use. Pure measurement, needs no answer.
-2. Still open and unmeasured, from the two reports: hockey's assists 0-0 beside a full scoring summary; pro
-   football's future drives shown completed and two passers credited with one touchdown (Grokbot saw this
-   independently); drafted players renamed on the roster, seen in BOTH reports in different sports, which sits on
-   the engine-59 acceptance path.
-3. Grokbot's four game-breakers, the first of which can lose a career. Ian chose tight ends over them, twice, with
-   the alternative named.
+1. Read the three runs. If hockey, basketball and baseball also come back exactly zero, the finding is game-wide
+   and belongs at the top of everything.
+2. The line build as Ian asked: four men sharing the existing `P.w`, replacement level for an unfit man, one scale
+   constant chosen so the league SD of each term on 59 equals 58's. **Blocked on nothing**, but worth little until
+   the ratings question is settled, since rating a guard who cannot matter is rating nothing.
+3. Still unmeasured from the two reports: hockey's assists 0-0; pro football's future drives shown completed and
+   two passers on one touchdown (Grokbot saw this independently); drafted players renamed on the roster, in both
+   reports, in different sports.
 
 ## Where engine 59 stands
 
