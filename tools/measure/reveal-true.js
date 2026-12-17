@@ -11,14 +11,20 @@ const {load}=require(path.join(__dirname,'..','..','test','harness.js'));
 const PAGES={mlb:'baseball-coach-pro',nhl:'hockey-coach-pro',nba:'basketball-coach-pro',ncaab:'basketball-coach',epl:'soccer-coach',nfl:'football-coach-pro',cfb:'football-coach'};
 const SP=process.env.SPORT||'mlb', CLUB=process.env.CLUB||'', SEED=+(process.env.SEED||5);
 const FILE=path.join(__dirname,'..','..',process.env.DIST||'dist/site',PAGES[SP]+'.html');
-const A=load({file:FILE,expose:['newDynasty','SEA','S','doAdvance','live','liveTick','answerLive','firstTeam']});
-A.newDynasty(CLUB||(A.firstTeam?A.firstTeam():'Boston'),SEED,'T');
+const A=load({file:FILE,expose:['newDynasty','SEA','S','doAdvance','live','liveTick','answerLive','NAMES','halfReveal58']});
+/* each sport has its own clubs, so take one from the page's own NAMES rather than naming Boston everywhere */
+const TEAM=CLUB||(A.NAMES&&A.NAMES.length?A.NAMES[7]||A.NAMES[0]:'Boston');
+A.newDynasty(TEAM,SEED,'T');
 let guard=0;
 while(A.SEA.phase!=='done'&&guard++<700){ A.doAdvance();
   let n=0; while(A.live&&!A.live.done&&n++<900){ A.live.ask?A.answerLive(A.live.ask.dp.opts[0][0]):A.liveTick() } }
 /* every scoreline a game really passed through, from whatever per-period ledger it carries */
+/* The per-period ledger is `drives` in EVERY sport (the core name is shared; in baseball its segs are innings),
+   carrying seg,h,a,sh,sa,ev,hits. It sits ONLY on the user's own games, which are exactly the games whose result
+   card the player sees: a simmed league game carries a final score and nothing else, so its half score has nothing
+   to be checked against. */
 function pathOf(g){
-  const D=g.innings||g.periods||g.halves||g.quarters||g.segs||null;
+  const D=g.drives||null;
   if(!D||!D.length)return null;
   const seen=[[0,0]]; let h=0,a=0;
   for(const d of D){
@@ -29,13 +35,18 @@ function pathOf(g){
   return seen;
 }
 let withLedger=0,noLedger=0,reached=0,never=0; const misses=[];
+const MY=A.S.myTeam;
 A.SEA.weeks.forEach(W=>(W.games||[]).forEach(g=>{
   if(!g||g.hp==null||g.hh===undefined)return;
+  if(g.home!==MY&&g.away!==MY)return;   /* only the games the player is shown a card for */
   const P=pathOf(g);
   if(!P){ noLedger++; return }
   withLedger++;
-  const hit=P.some(([h,a])=>h===g.hh&&a===g.ah);
-  if(hit)reached++; else { never++; if(misses.length<4)misses.push(`${g.home} ${g.hh}-${g.ah} shown; the game went ${P.map(x=>x.join('-')).join(', ')} to ${g.hp}-${g.ap}`) }
+  /* read what the CARD now shows, not what is stored: at 58 the card takes a real scoreline from the ledger */
+  const hv=(typeof A.halfReveal58==='function')?A.halfReveal58(g):null;
+  const sh=hv?hv[0]:g.hh, sa=hv?hv[1]:g.ah;
+  const hit=P.some(([h,a])=>h===sh&&a===sa);
+  if(hit)reached++; else { never++; if(misses.length<4)misses.push(`${g.home} ${sh}-${sa} shown; the game went ${P.map(x=>x.join('-')).join(', ')} to ${g.hp}-${g.ap}`) }
 }));
 console.log(`  ${SP}: ${withLedger} games carry a ledger, ${noLedger} do not. Of those with one, the shown half score was REACHED ${reached}, NEVER reached ${never}.`);
 misses.forEach(m=>console.log('    never: '+m.slice(0,160)));

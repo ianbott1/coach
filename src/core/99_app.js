@@ -2190,8 +2190,16 @@ function heroResult(){
   const won=g.winner===my;
   const opp=g.home===my?g.away:g.home;
   const half=(reveal==="half"&&g.hh!==undefined);
-  const ms=half?(g.home===my?g.hh:g.ah):(g.home===my?g.hp:g.ap);
-  const os=half?(g.home===my?g.ah:g.hh):(g.home===my?g.ap:g.hp);
+  /* Engine 58: the flashed score must be one the game REALLY stood at. Stored hh/ah come from a hash over the FINAL
+     score (80_season.js:260), each side shrunk independently, so the pair need not lie on the game's own
+     progression: measured over a season a club, 309 of 426 games across the seven showed a scoreline that never
+     happened, every game in both footballs and both basketballs. Where the game carries its own ledger (`drives`,
+     with sh/sa running totals: the user's own games, which are exactly the ones a card is drawn for) take a real
+     scoreline from it instead. Older engines keep the hash, so a played season is unchanged. */
+  const hv=halfReveal58(g);
+  const hh=hv?hv[0]:g.hh, ah=hv?hv[1]:g.ah;
+  const ms=half?(g.home===my?hh:ah):(g.home===my?g.hp:g.ap);
+  const os=half?(g.home===my?ah:hh):(g.home===my?g.ap:g.hp);
   const cur=SEA.poll.rankMap(), pv=SEA.prevRank;
   let move="";
   if(pv&&pv[my]){
@@ -4398,6 +4406,26 @@ function simStops(){ if(!S.simStops||!S.simStopsV||S.simStopsV<3){ const o=(S.si
   return S.simStops }
 /* round 100: the plan the Play button will start on, under its label (Grokbot: the plan screens "silently carry the last
    plan", and Play week on a result card started the next game on it without a word) */
+/* Engine 58: a real scoreline from the game's own ledger, at about the same point through the game the hash aimed
+   at, so the suspense is unchanged and the number is true. Returns null when there is no ledger to read, when the
+   career is on an older engine, or when the game's own path never left 0-0. */
+function halfReveal58(g){
+  if(typeof ENGINE_V==="undefined"||ENGINE_V<58)return null;
+  const D=g&&g.drives; if(!D||!D.length||g.hp==null)return null;
+  const path=[]; let h=0,a=0;
+  for(const d of D){
+    if(d&&d.sh!=null&&d.sa!=null){ h=d.sh; a=d.sa } else if(d&&d.h!=null&&d.a!=null){ h+=d.h; a+=d.a } else continue;
+    if(h>g.hp||a>g.ap)break;                       /* never show more than the game finished with */
+    if(h||a)path.push([h,a]);                      /* 0-0 reveals nothing, so it is not a flash */
+  }
+  if(!path.length)return null;
+  /* the hash aimed at roughly 0.38 of the final; take the recorded scoreline nearest that share of the total runs */
+  const want=0.38*(g.hp+g.ap);
+  let best=path[0], bd=Infinity;
+  path.forEach(p=>{ const d=Math.abs((p[0]+p[1])-want); if(d<bd){ bd=d; best=p } });
+  if(best[0]===g.hp&&best[1]===g.ap)return null;   /* that would give the final away */
+  return best;
+}
 function advPlanTag(){ try{ if(typeof PLANS==="undefined"||!PLANS[plan]||S.off||(live&&!live.done)||!SEA||SEA.phase==="done")return "";
   const has=SEA.phase==="week"?myGamesIn(SEA.step).length>0:!!(SEA.postNext&&SEA.postNext(S.myTeam));
   return has?`<small class="advplan">on ${esc(PLANS[plan].l)}</small>`:"" }catch(e){ return "" } }
