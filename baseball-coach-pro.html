@@ -1180,7 +1180,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .wscrub::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:none;margin-top:-8px;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 .wscrub::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:none;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 </style>
-<script>const BUILD_ID="ef9fec6";
+<script>const BUILD_ID="4f34012";
 /* ============ league: pro baseball ============ */
 /* Thirty clubs, named by city (two cities have two), in two leagues of three divisions. Players are fictional. The
    structure is the real league's: the balanced 162-game schedule, a twelve-team postseason (three division winners
@@ -1786,6 +1786,7 @@ const BS_TAC={
     }}
 };
 
+function bsV58(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=58 }
 function bsTacOn(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=51 }
 
 function tacOf(sea,team){
@@ -1838,14 +1839,42 @@ function sportTacCpu(sea){
     }catch(e){}
     out[t]=o });
   return out }
+/* ENGINE 58: baseball's tactical shape, which until now did not exist.
+   `BS_SHK` was read on the line below and DEFINED NOWHERE in src/, so this function threw on its first statement,
+   its own catch returned null, and every consumer took a null branch: `tacEdge` returned 0 for all six options on
+   the published build (measured), the advice line returned "", and the computer clubs fell back to a hash of club
+   and year instead of their squads. `bsTacOn()` is ENGINE_V>=51, so baseball has carried visible tactics that did
+   nothing since engine 51.
+   The keys are the ones the options' own `fit` asks for, and only those a hitter really carries: `attrOf` gives a
+   hitter con avk bnt ld opp vsl vsr clu pow gap pul eye dis spd fld frm blk cal err arm, and the fits name
+   eye dis pow con gap spd stl bsr, so `stl` and `bsr` read nothing and are left out rather than invented.
+   NO MEAN-CENTRING, which is the point. The old line divided each field by the club's own mean across fields
+   (`(T[k]-m)/20`), so raising one attribute lowered every other field and no field could ever move alone.
+   Basketball's bbShapeOf sums each man's gap to his OWN rating per field and nothing else, which is why its control
+   holds at worstOther=0.000. This does the same: the mean over the nine who bat of (attribute - that man's rating),
+   on the same /20 scale the advice bands were written for. */
+const BS_SHK=["con","pow","eye","dis","spd","arm","fld","gap","stl","bsr","avk","clu"];   /* baseball's own names (ATTRS), as b48ae3f6 defined them */
+/* The scale the advice bands read. The old divisor was 20 and had never run, so nothing calibrated it: measured over
+   30 clubs x 4 fitted options at 20, the fits spanned -0.117..+0.117 and the two strong bands (|v|>0.12, "Your men
+   are built for this" / "This asks your men for what they haven't got") NEVER fired, with 75 of 120 flat. */
+const BS_SHK_DIV=20;   /* the scale this ran on while it worked, 13-14 December */
 function bsTacShape(sea,team){
+  /* Gated at 58, Ian's call of 16 December after the measurement below. Ungating to 51 was tried and reverted:
+     a career played on the published build has its ALREADY-PLAYED season rewritten when opened on the new one
+     (test/bs-upgrade.js: 454 games and the record changed, against a same-build control that left them identical).
+     A save carries no finished scores, so rebuild() re-derives the season and a build whose tactics differ replays
+     the past differently. The cost of this gate is small by comparison: a live career takes the repair at its next
+     summer, when 99_app.js:1785 sets U.engV=ENGINE_NOW. */
+  if(!bsV58())return null;
   try{ const R=sea&&sea.roster&&sea.roster[team]; if(!R)return null;
+    const hurt=sea.talent?new Set(sea.talent.active(team).map(x=>x.idx)):null;
     const T={}, n={}; BS_SHK.forEach(k=>{ T[k]=0; n[k]=0 });
-    R.slice(0,9).forEach(p=>{ const A=typeof attrOf==="function"?attrOf(p):null; if(!A)return;
-      BS_SHK.forEach(k=>{ if(typeof A[k]==="number"){ T[k]+=A[k]; n[k]++ } }) });
-    let m=0,c=0; BS_SHK.forEach(k=>{ if(n[k]){ T[k]=T[k]/n[k]; m+=T[k]; c++ } });
-    m=c?m/c:0; BS_SHK.forEach(k=>T[k]=(T[k]-m)/20);     /* a deviation from this club's own mean, on the 1-20 scale */
-    return T }catch(e){ return null } }
+    R.slice(0,9).forEach((p,i)=>{ if(!p||(hurt&&hurt.has(i)))return;
+      const A=typeof attrOf==="function"?attrOf(p):null; if(!A)return;
+      const r=p.r||0;
+      BS_SHK.forEach(k=>{ if(typeof A[k]==="number"){ T[k]+=(A[k]-r); n[k]++ } }) });
+    let any=0; BS_SHK.forEach(k=>{ T[k]=n[k]?(T[k]/n[k])/BS_SHK_DIV:0; if(n[k])any=1 });
+    return any?T:null }catch(e){ return null } }
 
 function bsTacFit(S0,O){
   if(!O||!O.fit||!S0)return 0;
@@ -2330,7 +2359,7 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||57);   // 54 (round 154): the match record carries WHO PLAYED by stable id, so a transfer cannot rewrite a past box. 53 (round 153): weather in the four outdoor games, generated purely so a replay and a reload get the same sky (core 16_weather.js). // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||58);   // 54 (round 154): the match record carries WHO PLAYED by stable id, so a transfer cannot rewrite a past box. 53 (round 153): weather in the four outdoor games, generated purely so a replay and a reload get the same sky (core 16_weather.js). // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -16100,8 +16129,16 @@ function heroResult(){
   const won=g.winner===my;
   const opp=g.home===my?g.away:g.home;
   const half=(reveal==="half"&&g.hh!==undefined);
-  const ms=half?(g.home===my?g.hh:g.ah):(g.home===my?g.hp:g.ap);
-  const os=half?(g.home===my?g.ah:g.hh):(g.home===my?g.ap:g.hp);
+  /* Engine 58: the flashed score must be one the game REALLY stood at. Stored hh/ah come from a hash over the FINAL
+     score (80_season.js:260), each side shrunk independently, so the pair need not lie on the game's own
+     progression: measured over a season a club, 309 of 426 games across the seven showed a scoreline that never
+     happened, every game in both footballs and both basketballs. Where the game carries its own ledger (`drives`,
+     with sh/sa running totals: the user's own games, which are exactly the ones a card is drawn for) take a real
+     scoreline from it instead. Older engines keep the hash, so a played season is unchanged. */
+  const hv=halfReveal58(g);
+  const hh=hv?hv[0]:g.hh, ah=hv?hv[1]:g.ah;
+  const ms=half?(g.home===my?hh:ah):(g.home===my?g.hp:g.ap);
+  const os=half?(g.home===my?ah:hh):(g.home===my?g.ap:g.hp);
   const cur=SEA.poll.rankMap(), pv=SEA.prevRank;
   let move="";
   if(pv&&pv[my]){
@@ -18308,6 +18345,41 @@ function simStops(){ if(!S.simStops||!S.simStopsV||S.simStopsV<3){ const o=(S.si
   return S.simStops }
 /* round 100: the plan the Play button will start on, under its label (Grokbot: the plan screens "silently carry the last
    plan", and Play week on a result card started the next game on it without a word) */
+/* Engine 58: a real scoreline from the game's own ledger, at about the same point through the game the hash aimed
+   at, so the suspense is unchanged and the number is true. Returns null when there is no ledger to read, when the
+   career is on an older engine, or when the game's own path never left 0-0. */
+function halfReveal58(g){
+  if(typeof ENGINE_V==="undefined"||ENGINE_V<58)return null;
+  const D=g&&g.drives; if(!D||!D.length||g.hp==null)return null;
+  /* The ledger's per-period fields mean DIFFERENT THINGS by sport, measured 17 December on all seven: the five
+     non-football codes carry sh/sa, the running score; both footballs carry neither, and their h/a ARE the running
+     score rather than the period's own points. A first version summed h/a and gave a 21-37 football game a path
+     ending 196-409, so it handed football a second invented scoreline in place of the first.
+     Build the path BOTH ways and keep only a reading that really ends at the final score. That check is the whole
+     guarantee: any point this returns is one the game provably stood at. */
+  const walk=mode=>{
+    const path=[]; let h=0,a=0;
+    for(const d of D){
+      if(!d)continue;
+      if(d.sh!=null&&d.sa!=null){ h=d.sh; a=d.sa }
+      else if(d.h!=null&&d.a!=null){ if(mode==="total"){ h=d.h; a=d.a } else { h+=d.h; a+=d.a } }
+      else continue;
+      if(h>g.hp||a>g.ap)return null;                 /* past the final: this reading is the wrong one */
+      if(h||a)path.push([h,a]);                      /* 0-0 reveals nothing, so it is not a flash */
+    }
+    if(!path.length)return null;
+    const last=path[path.length-1];
+    return (last[0]===g.hp&&last[1]===g.ap)?path:null;
+  };
+  const path=walk("total")||walk("add");
+  if(!path)return null;
+  /* the hash aimed at roughly 0.38 of the final; take the recorded scoreline nearest that share of the total runs */
+  const want=0.38*(g.hp+g.ap);
+  let best=path[0], bd=Infinity;
+  path.forEach(p=>{ const d=Math.abs((p[0]+p[1])-want); if(d<bd){ bd=d; best=p } });
+  if(best[0]===g.hp&&best[1]===g.ap)return null;   /* that would give the final away */
+  return best;
+}
 function advPlanTag(){ try{ if(typeof PLANS==="undefined"||!PLANS[plan]||S.off||(live&&!live.done)||!SEA||SEA.phase==="done")return "";
   const has=SEA.phase==="week"?myGamesIn(SEA.step).length>0:!!(SEA.postNext&&SEA.postNext(S.myTeam));
   return has?`<small class="advplan">on ${esc(PLANS[plan].l)}</small>`:"" }catch(e){ return "" } }
