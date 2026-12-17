@@ -136,8 +136,22 @@ end of every season:**
 | verdict | REAL | REAL |
 
 Per seed: wins +4, +10, +4, +7, +10, +7; points for +228, +368, +308, +361, +295, +330. Points against moved
--82 to +65, mean about -1, which is noise. So the line is not a decorative attribute group: it is one of the
-strongest levers measured in this engine.
+-82 to +65, mean about -1, which is noise.
+
+**CORRECTED: "one of the strongest levers measured in this engine" was an overclaim, and this is what it is worth.**
+That sentence stood here and went to Ian. The dose raised all nineteen attributes with the rating fixed, taking
+Denver's `blk` from 0.146 to 2.954, and the natural spread is far smaller. Measured across all 32 clubs
+(`tools/measure/fb-line-natural.js`), position 4 contributes to **only two terms** and nothing else:
+
+| term | mean | SD | range |
+|---|---|---|---|
+| blk | 0.029 | **0.143** | -0.229 to 0.352 |
+| str | -0.028 | **0.143** | -0.353 to 0.211 |
+| arm, acc, spd, hnd | 0.000 | 0.000 | exactly nothing |
+
+So the +36 dose is about **twenty standard deviations**, and six wins bought with 20 SD is roughly **0.3 wins per
+SD**. The league's entire spread of tackle profile, about four SD wide, is worth on the order of one win. That is a
+real effect and a modest one, not a dominant lever, and a calibration figure has to be quoted per SD.
 
 **Split by slot, four seeds each, is the result that matters for the build:**
 
@@ -166,3 +180,23 @@ cover is not the mechanism and the inconsistency is **unexplained**. I am not pu
    and it must be checked against ARCHITECTURE's targets.
 3. The unexplained seed-5 result should be understood before the three are given weight, because whatever path
    carries their small effect today is probably the path a real one would use.
+
+## The anomaly is explained: the line is ONE man with ONE understudy
+
+`fbShapeOf` takes `fbOn(R,i,H,0)`, the first FIT man at each position, so **exactly one man per position
+contributes**. Measured week by week (`tools/measure/fb-line-who.js`), which man the OL slot actually contributed:
+
+    seed      5: {"4":20}                 slot 4 every step
+    seed 123456: {"4":14,"14":6}
+    seed      7: {"4":9,"14":14}
+    seed     99: {"4":18,"14":3}
+
+The backup effect tracks this exactly: seed 5, where slot 4 never stepped aside, came back byte-identical, and
+seed 7, where slot 14 played 14 of 23 steps, moved most (+214 points). **Slots 24 and 34 never contribute at all.**
+
+This also corrects my own disproof two sections up. I checked `SEA.inj` and found zero injuries, and concluded that
+injury cover was not the mechanism. Wrong structure: availability comes from `SEA.talent.active(t)`, which is what
+`fbShapeT` itself reads. The man does step aside; I was reading the wrong list.
+
+So the offensive line in this simulation is **one man and his understudy**, and the three drawn beside him on the
+eleven are display only.
