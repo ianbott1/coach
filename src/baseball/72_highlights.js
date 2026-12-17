@@ -75,19 +75,25 @@ const HL_SPORT=(function(){
      season's, and the season record (st2) counts FINISHED games only, so a man batting in the season's first game
      read "0 for 1" and "No at-bats yet this season" at once, which contradicted itself on the same card. The season
      figure is right; only its words were. Now it says what is true: he has not batted BEFORE today. */
-  const bsSeasonBat=(bl,r)=>bl&&bl.ab?`${(bl.h/bl.ab).toFixed(3).replace(/^0/,"")} \u00b7 ${bl.hr||0} HR \u00b7 ${bl.rbi||0} RBI`
-    :(r&&(r.ab||r.bb))?"No at-bats before today":"No at-bats yet this season";
+  /* round 167 (Ian, 17 Dec, reporting BOTH halves of this again: "baseball's pitcher with 3 K in the game still
+     showing 0 K on the season in the live text" and '"no at-bats before today" for a man who is 0 for 1 that day').
+     Round 151 read the contradiction as a wording problem and renamed the empty case; that wording is what Ian has
+     now quoted back. The real fault is the JOIN: the season figure counts FINISHED games, so the card put a season
+     line beside a day the season did not contain. The line IS finished games plus today now, which is the season
+     the player is watching, and the empty case goes away on its own.
+     Innings, strikeouts, at-bats, hits, home runs and runs batted in all join exactly, because today's row carries
+     every one of them (bsRows above). EARNED RUNS DO NOT: the row keeps runs, not earned runs, so ERA stays the
+     finished-games figure and is left out until there are finished innings, rather than being quietly computed
+     from a number that is not the one it needs. */
+  const bsSeasonBat=(bl,r)=>{ const ab=((bl&&bl.ab)||0)+((r&&r.ab)||0), h=((bl&&bl.h)||0)+((r&&r.h)||0);
+    if(!ab)return (r&&r.bb)?`No at-bats yet, ${r.bb} on`:"No at-bats yet this season";
+    return `${(h/ab).toFixed(3).replace(/^0/,"")} \u00b7 ${((bl&&bl.hr)||0)+((r&&r.hr)||0)} HR \u00b7 ${((bl&&bl.rbi)||0)+((r&&r.rbi)||0)} RBI` };
+  const bsSeasonPit=(pl,r,closer)=>{ const o=((pl&&pl.ip)||0)+((r&&r.outs)||0), k=((pl&&pl.k)||0)+((r&&r.k)||0);
+    if(!o&&!k)return "No innings yet this season";
+    const era=(pl&&pl.ip)?`${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 `:"";
+    return closer?`${(pl&&pl.sv)||0} SV \u00b7 ${era}${k} K`
+                 :`${era}${(pl&&pl.w)||0}-${(pl&&pl.l)||0} \u00b7 ${Math.floor(o/3)}.${o%3} IP \u00b7 ${k} K` };
   const bsPitDay=r=>r&&(r.outs||r.h||r.bb)?bsPitLine(r):"just in";
-  /* round 167 (Ian, 17 Dec: "baseball's pitcher with 3 K in the game still showing 0 K on the season in the live
-     text"). The SAME contradiction round 151 fixed on the batter, left standing on the man on the mound: the season
-     figure counts FINISHED games, so a starter in the season's first game had a flat zero line printed beside
-     today's on the very same card, where today's could already read 4 K. The figure was right and its words were
-     not, exactly as before, so it says what is true now: he has not pitched BEFORE today. BOTH panels that draw a
-     pitcher take it, the live card and the replay; reading only the first would have left the replay lying. */
-  const bsSeasonPit=(pl,r,closer)=>pl&&pl.ip
-    ?(closer?`${pl.sv||0} SV \u00b7 ${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 ${pl.k||0} K`
-            :`${(pl.er*27/pl.ip).toFixed(2)} ERA \u00b7 ${pl.w||0}-${pl.l||0} \u00b7 ${pl.k||0} K`)
-    :(r&&(r.outs||r.h||r.bb))?"No innings before today":"No innings yet this season";
   function mk(L,e,d){
     const g=L.g, fieldEv=e.k==="dp"||e.k==="kk"||e.k==="cs", bat=e.k==="end"?e.bat:fieldEv?(e.side==="home"?"away":"home"):e.side, tm=bat==="home"?g.home:g.away, u=e.u||0;
     const kind=e.k==="end"?"end":e.k==="hr"?"hr":e.k==="rbi"&&e.hit===0?"sf":e.k==="rbi"?"hit":e.k;

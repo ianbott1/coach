@@ -27,11 +27,18 @@ Nothing.
 sport's own periods and names its real break (`test/half-card.js`, MISMATCH 7 of 7 on the published root, MATCH
 7 of 7 here). The simulation is untouched; all four fast goldens sampled still MATCH.
 
-**What the measurements then did to the rest of the plan.** Two of the three contradiction reports I could test
-DO NOT REPRODUCE on the published build: pro football's header against the call panel (80 moments with a call up,
-14 live games, 0 divergences) and hockey's score against its goals (three separate checks, all clean, see
-FEEDBACK). The one that was real was my own, from round 166. So the "one event ledger" headline may be a far
-smaller job than either brief claims, and the next move is a question for Ian rather than more building.
+**Piece 2 is in**: baseball's live card showed a season line that did not contain the game being watched, which
+is both halves of Ian's baseball report. The card's season line is finished games PLUS today now. Round 151 had
+renamed the empty case instead of joining it, and Ian quoted that very wording back on 17 December, so a rename
+is not a fix here.
+
+**What I got wrong on the way, and what it means for the other two reports.** I nearly committed baseball as "does
+not reproduce": the player's own page was right, and I had tested the page rather than the live card Ian named.
+One failed edit anchor is the only reason that claim is not in the repository. The football and hockey entries have
+the same shape and are now marked OPEN, not cleared: the football probe compared the header against `live.ask.q`,
+which is the code's own source for it, and hockey's one check aimed at the goals SHOWN found 0 feed rows in 5 of 5
+games. Of the reports actually tested on the surface reported, both were real. The `stateAt(n)` accessor is parked:
+nothing measured supports it, since header and ledger agree over 240 samples.
 
 ## Next action
 
