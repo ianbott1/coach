@@ -21,9 +21,38 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**The fast goldens at engine 57**, all seven, to prove the reveal fix touches no career below 58.
+Nothing.
 
 ## Next action
+
+**Round 166 is written up and frozen** (ARCHITECTURE entry at 71409c88). Branch `round165`, nothing uncommitted.
+Ian merges and releases; nothing here has been pushed to main.
+
+### What is open, in the order it is worth doing
+
+1. **Finish the attributes table.** `cfb` and `ncaab` are not run at all, and soccer is unresolved: its seasons score
+   too few goals for four paired seeds to resolve a +12 dose. Both college codes share their engines with the pro
+   codes, which cleared, so the real work is soccer at 12 to 20 seeds, about 20 minutes a pair at half width.
+2. **Baseball's two dead advice bands** (strong 0 and against 0 at the shipped /20): they have never fired, in the
+   day the system worked or now. Gate at 58 with a test that fails on the root.
+3. **Hockey's live header against its own rows**, still UNMEASURED: a release phone shot shows the header reading
+   `BOS 1 NR 0` over rows reading `0-1`.
+4. **Soccer's header gating**, round 152's own unfinished fix.
+5. `fb-full`'s Clemson case: the fix belongs in the test, which should skip when the game offers no call.
+6. The HITS columns in `tools/measure/bs-sweep.js` are broken (they look for `g.innings`; the field is `g.drives`).
+   Fix or delete them; `sweep.js` supersedes that tool otherwise.
+
+### Pre-existing failures, not from this round
+
+`bs-players`, and `boxscores` at 5 of 51. Both fail on the published build too.
+
+### The standing note on the clock
+
+The heartbeat's own "overnight plan / 06:15 fallback" was DELETED on Ian's instruction and must never come back.
+Tonight's clock was legitimate only because Ian asked for it in words on 16 December ("a full very ambitious plan for
+building through the night until 8am"). Absent such an ask there is no clock.
+
+
 
 ### The attributes table, built with `tools/measure/sweep.js` (paired seeds, TWO doses, flat control each time)
 
