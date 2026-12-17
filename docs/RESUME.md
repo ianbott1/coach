@@ -88,6 +88,17 @@ the alternative named, and he is asleep, so nothing has been changed on this.
 
 ## Next action
 
+**Grokbot's first game-breaker is CLOSED by measurement, not fixed, because it does not reproduce.**
+`test/bb-offseason-exit.js` is new and in the tier: 16 checks in 8 groups across both basketball pages, every group
+reached, all passing. The offseason screen draws, offers a way onward, and the slot card resumes the career with the
+same club. Three probes of mine measured nothing before that one worked, and a fourth hypothesis (that the game can
+enter the offseason with a live match open) was tested and REJECTED: the player's press leaves the match up with
+"LEAVE THE GAME FOR NOW" and 7 enabled buttons. Detail in `docs/FEEDBACK-2026-12-17.md`.
+
+**The one question for Ian on it**: ask Grokbot whether a match was on screen and what the big button said. That
+would settle in a line what three probes could not.
+
+
 **The tight-end label is DONE and gated.** `#15 Marcus Esparza TE Possession receiver` on the roster grid, gated on
 `fbOff51On` so the roster agrees with the drawn eleven. College football's fast golden re-recorded with the reason;
 pro football's MATCHes untouched; hockey and pro basketball checked as witnesses for the core edit and both MATCH.
