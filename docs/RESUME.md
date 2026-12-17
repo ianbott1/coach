@@ -21,11 +21,7 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**Soccer's finishing (`fin`) at +12, 4 seeds, TWO at a time** (not four). The first attempt at four hung: five node
-processes at 0.0% CPU for 45 minutes. Cause measured, and it was not the code: the Mac was swapping (13.1 GB of
-14.3 GB used, load 11 rising to 17) because macOS was running `corespotlightd` at 128%, `duetexpertd` at 79% and
-`mobileassetd` at 28% at the same time. Soccer is the heaviest sport to sweep (cup weeks, two matches a step), so
-it gets half width from now on.
+**The fast goldens at engine 57**, all seven, to prove the reveal fix touches no career below 58.
 
 ## Next action
 
@@ -50,8 +46,32 @@ nothing: round 165's fielding read -3.50 wins at SE 1.13 on +1 and the opposite,
       football     awr (10 men)     nothing         points for +50.00 (SE 11.93) REAL      DRIVES SCORING, right way
       (pro)                                         six of six positive
                                                     wins +0.83, not detectable (17 games)
-      soccer       sta, fin         nothing         nothing detectable                     **UNDER-DOSED, NOT MEASURED**
+      soccer       fin (20 of 24)   not run         goals against -9.00 (SE 4.97)          right-signed, UNRESOLVED
+                                                    goals for +4.50, wins +2.25
+                                                    all right-signed, none clears 2SE
       cfb, ncaab   not run          not run         not run                                not run
+
+**Soccer is unresolved at this power, and that is a limit of the instrument, not a fault in the game.** With the
+dose corrected to 20 of 24 men every measure moved the right way and moved much further than the under-dosed run
+(goals against -9.00 against -0.50, wins +2.25 against +0.50), but a soccer season scores about 48 goals against
+hockey's 243 and basketball's 9800 points, so four paired seeds cannot resolve a +12 dose. Raising the seed count
+is what would settle it, at about 20 minutes a pair at half width.
+
+### The result card's flashed score: FIXED AND GATED IN ALL SEVEN (engine 58)
+
+      build              mlb      nba     nhl     epl     ncaab    nfl     cfb     total invented
+      published root     127/162  82/82   39/84   7/35    29/29    15/17   12/12   311 of 421
+      this build         2/162    0/82    0/84    0/35    0/29     0/17    0/12    2 of 421
+
+`test/reveal-true.js` MATCHes here and MISMATCHes on the root in all seven. mlb's 2 are the designed fallback: in a
+game whose only recorded scoreline is the final, there is nothing true to flash that would not give the result away,
+so the hash stands. epl reports 5 games whose ledger reaches the final by neither reading, which also fall back.
+
+**The bug this round found in its own fix.** The first version summed the ledger's h/a, which are the PERIOD's points
+in five sports but the RUNNING SCORE in both footballs: a 21-37 game got a path ending 196-409, so football was
+handed a second invented scoreline. The test missed it twice, by defaulting to four sports and by rebuilding the path
+with the engine's own formula. Both now try both readings and keep only one that ARRIVES at the final score, which is
+what makes the guarantee real, and the test runs all seven.
 
 **Soccer was not measured at all, and the fault was in my instrument.** Soccer's POS is six position TYPES, and
 the engine folds the squad into six UNITS OF FOUR MEN at slots i, i+6, i+12, i+18 (the structure `sportInjSlot`
