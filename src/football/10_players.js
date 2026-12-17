@@ -47,6 +47,23 @@ function playerName(rng){ const f=rng.pick(PNAMES_F), l=rng.pick(PNAMES_L); retu
 
 /* Twenty players: indices 0-9 start, 10-19 are the backup at the same spot. */
 const BK=i=>i+POS.length;
+/* ============ round 167 (engine 59): the ball follows the better man ============
+   Ian, 17 December: "Every pixel of player movement and action should ultimately be determined by their rating.
+   That's how the real world works."
+   MEASURED on 58, which is what this changes. A receiver's share of the catches is ws(i)*star(i): the SLOT's base
+   share (0.27 for the first receiver, 0.18 for the second) times a rating multiplier 1+((r-58)/22)*0.25. So
+   twenty-two rating points buy a 25% multiplier while the slot gap alone is 50%, and the slot wins. Measured end
+   to end (tools/measure/fb-target-share.js): a 99 at the second spot opposite a 48 at the first took 64.5%, 53.9%
+   and only 30.1% of the pair's catches across three seeds.
+   On 59 the coefficient rises so the man outweighs the slot. FB_STAR59 is MEASURED, not chosen: see
+   tools/measure/fb-star-k.js, which sweeps it and reports both the extreme case and what the league's own
+   ten-point spread does, so the normal case stays sane.
+   NOT a change to who WINS: club strength already follows the roster (u.trueBase=rosterElo at creation and at
+   every offseason) and injury cost already reads a man's rating live. This is about what a MAN does. */
+const FB_STAR58=0.25, FB_STAR59=0.95;
+function fbStarK(){ const e=(typeof process!=="undefined"&&process.env&&process.env.FB_STAR_K);
+  if(e)return +e;                                   /* measurement only: tools/measure/fb-star-k.js */
+  return (typeof ENGINE_V!=="undefined"&&ENGINE_V>=59)?FB_STAR59:FB_STAR58 }
 
 function teamRating(roster){
   let s=0; POS.forEach((P,i)=>{s+=P.w*roster[i].r});
@@ -223,7 +240,7 @@ function teamLines(rng,c){
   // the catches and yards: a split of the passer's
   const bkRec=Object.values(X).reduce((t,e)=>t+(e.line.rec||0),0), bkYd=Object.values(X).reduce((t,e)=>t+(e.line.cyd||0),0);
   if(has(0)){ const Q=L[0]; Q.cmp=Math.max(Q.cmp,Q.ptd); Q.att=Math.max(Q.att,Q.cmp); Q.pyd=Math.max(Q.pyd,bkYd);
-    const rc=[2,3].filter(has), q=i=>(slot[i].pl.r-58)/22, star=i=>Math.max(0.5,1+q(i)*0.25)*fbLean(slot[i].pl,fbK("hnd",["rte","hnd"],["rte","hnd","cth","rls"]));
+    const rc=[2,3].filter(has), q=i=>(slot[i].pl.r-58)/22, star=i=>Math.max(0.5,1+q(i)*fbStarK())*fbLean(slot[i].pl,fbK("hnd",["rte","hnd"],["rte","hnd","cth","rls"]));
     const ws=i=>i===2?(v26?0.27:0.30):(v26?0.18:0.20);   // engine 26: the completions are more, the top two's share a little less
     const tw26=(typeof FBTS!=="undefined"&&FBTS&&FBTS.tw!==1)?FBTS.tw:1;   /* round 151: the ball axis, older path */
       const w26=rc.map(i=>ws(i)*star(i)).concat([1-rc.reduce((t,i)=>t+ws(i),0)]);
