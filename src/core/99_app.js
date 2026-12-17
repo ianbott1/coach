@@ -1921,6 +1921,12 @@ const GP_BREAK={nba:[2,"HALFTIME","Second half under way"],ncaab:[1,"HALFTIME","
   epl:[1,"HALF TIME","Second half under way"],nhl:[2,"SECOND INTERMISSION","Third period under way"],
   mlb:[5,"AFTER FIVE","The sixth is under way"],
   nfl:[2,"HALFTIME","Second half under way"],cfb:[2,"HALFTIME","Second half under way"]};
+/* The break's NAME does not depend on the walk succeeding. Measured on 97 cards across the seven, 5 fall back to
+   the old hashed pair because the walk finds no usable break point, and every one of those printed HALFTIME:
+   wrong in hockey, which has no half, and in baseball, and the wrong spelling in soccer. The sport always knows
+   what its own break is called, so the label comes from GP_BREAK whether or not a score could be read. */
+function gpBreakLabel(){ const B=(typeof GP_BREAK!=="undefined"&&GP_BREAK)?GP_BREAK[LEAGUE.id]:null; return B?B[1]:"" }
+function gpBreakFoot(){ const B=(typeof GP_BREAK!=="undefined"&&GP_BREAK)?GP_BREAK[LEAGUE.id]:null; return B?B[2]:"" }
 function gpPeriodOf(d){ if(!d)return null;
   if(d.q!==undefined)return d.q;                                  /* football: the drive's own quarter, 1-based */
   const P=GP_PER[LEAGUE.id]; if(!P||typeof SEGS==="undefined")return null;
@@ -2205,14 +2211,20 @@ function heroResult(){
   if(!g)return "";
   const won=g.winner===my;
   const opp=g.home===my?g.away:g.home;
-  const half=(reveal==="half"&&g.hh!==undefined);
+  /* The card draws ONLY when the ledger gave a break score. Round 166's whole point was that this card never shows
+   a score the game cannot be proven to have stood at, and the fallback to the old hashed pair (g.hh/g.ah) broke
+   that: measured over 97 cards in the seven, 5 fell back, and one of those five printed the FINAL score as the
+   half-time score, which gives the result away and is the one thing the suspense rule forbids outright. So a game
+   whose ledger yields no verified break now goes straight to its result card: 5 games in 97 lose the beat, and no
+   game is shown a number the ledger cannot stand behind. */
+  const hv=halfReveal58(g);
+  const half=(reveal==="half"&&!!hv);
   /* Engine 58: the flashed score must be one the game REALLY stood at. Stored hh/ah come from a hash over the FINAL
      score (80_season.js:260), each side shrunk independently, so the pair need not lie on the game's own
      progression: measured over a season a club, 309 of 426 games across the seven showed a scoreline that never
      happened, every game in both footballs and both basketballs. Where the game carries its own ledger (`drives`,
      with sh/sa running totals: the user's own games, which are exactly the ones a card is drawn for) take a real
      scoreline from it instead. Older engines keep the hash, so a played season is unchanged. */
-  const hv=halfReveal58(g);
   const hh=hv?hv.h:g.hh, ah=hv?hv.a:g.ah;
   const ms=half?(g.home===my?hh:ah):(g.home===my?g.hp:g.ap);
   const os=half?(g.home===my?ah:hh):(g.home===my?g.ap:g.hp);
@@ -2260,10 +2272,10 @@ function heroResult(){
     const how=g.pens?(won?"Won on penalties: ":"Lost on penalties: "):g.ot?(won?"Won in extra time: ":"Lost in extra time: "):"";
     move=`<div class="hmove ${won?'up':'dn'}">${how}${won?(nx?(how?"into the ":"Into the ")+esc(nx.name):(how?_CN+" winners":_CN.toUpperCase()+" WINNERS")):(how?"out of the "+LEAGUE.cup.name:"Out of the "+LEAGUE.cup.name)}</div><button class="rewatch seedraw" data-cupview="${cupViewTab(g)}">${esc(cupViewLabel(g))}</button>` }
   if(half)return `<div class="hero half">
-    <div class="hlabel"><span class="live"></span>${hv?esc(hv.label):"HALFTIME"}${label?" &middot; "+esc(label):""}</div>
+    <div class="hlabel"><span class="live"></span>${esc((hv&&hv.label)||gpBreakLabel()||"HALFTIME")}${label?" &middot; "+esc(label):""}</div>
     <div class="hscore">${ms}<span>&ndash;</span>${os}</div>
     <div class="hopp">${haWord(g,my)} ${esc(opp)}</div>
-    <div class="hfoot">${hv?esc(hv.foot):"Second half under way"}&hellip;</div></div>`;
+    <div class="hfoot">${esc((hv&&hv.foot)||gpBreakFoot()||"Second half under way")}&hellip;</div></div>`;
   // the big nights in order (Instinct, round 15): what happened, what it means, and then, a tap away, the audit
   const banner=(won&&SEA.champion===my&&/Champions/.test(move||"")&&typeof titleNightHTML==="function"?titleNightHTML(my):"")+(typeof clinchHTML==="function"&&!(won&&SEA.champion===my)?clinchHTML(my):"")+(typeof rivBreakHTML==="function"?rivBreakHTML(g,my):"");
   const moment=!!banner||/Season over|Out of the|out of the|beaten in the|Champions|WINNERS|winners/.test(move||"");
