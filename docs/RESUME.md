@@ -63,7 +63,14 @@ is what would settle it, at about 20 minutes a pair at half width.
       published root     127/162  82/82   39/84   7/35    29/29    15/17   12/12   311 of 421
       this build         2/162    0/82    0/84    0/35    0/29     0/17    0/12    2 of 421
 
-`test/reveal-true.js` MATCHes here and MISMATCHes on the root in all seven. mlb's 2 are the designed fallback: in a
+`test/reveal-true.js` MATCHes here and MISMATCHes on the root in all seven.
+
+**Old careers: ALL SEVEN IDENTICAL at engine 57** against the published root, field by field
+(`tools/fp-dump.sh <dist> <out> 57` on both, then `fp-compare.py <a> <b> 57`). So the gate holds and nothing below 58
+moves. Two traps on the way, both of which made a check examine nothing while exiting 0: `fp-dump.sh` takes its dist
+and out dirs POSITIONALLY and its pages in `GAMES=`, not as env vars or trailing arguments (trailing arguments are
+read as more ENGINE numbers), and `fp-compare.py` filters to engines 41,42,43 unless the engine is passed as its
+third argument, so it printed nothing at all and exited 0. mlb's 2 are the designed fallback: in a
 game whose only recorded scoreline is the final, there is nothing true to flash that would not give the result away,
 so the hash stands. epl reports 5 games whose ledger reaches the final by neither reading, which also fall back.
 
