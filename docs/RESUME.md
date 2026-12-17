@@ -37,8 +37,32 @@ had one unpushed RESUME commit (`f968f19f`) whose figure was already on the bran
 **Now: the headline from docs/PLAN-2026-12-15-night.md, which is the plan Ian approved.** Do the attributes actually
 drive the match? Measurement first; no engine change until a run says which positions are decoration.
 
-1. **BASEBALL: ANSWERED, 16 December, with the paired design this note asked for. Fielding drives the match the
-   WRONG WAY.** `tools/measure/bs-sweep.js` (new) runs the SAME seed with and without the dose and keeps the per-seed
+1. **BASEBALL: ANSWERED, 16 December. FIELDING WORKS. My "wrong way" reading was from the small dose alone and is
+   WITHDRAWN.** Two doses, paired seeds, same club:
+
+         fld +12, 6 seeds:   runs against  -98.00  SE 17.98  REAL   all six negative: -93 -57 -56 -143 -79 -160
+                             wins           +9.17  SE  4.15  REAL   five of six positive
+                             runs for       -3.17  SE 24.57  not detectable
+         fld  +1, 12 seeds:  wins           -3.50  SE  1.13  "REAL"
+                             runs for      -14.83  SE  7.29  "REAL"
+                             runs against   +7.67  SE  7.93  not detectable
+
+   **At a dose big enough to show, fielding does exactly what it should: 98 fewer runs allowed and 9 more wins.** The
+   engine's term is right where it can be read, `50_game.js:440`, `p.s1*=Math.exp(-BS10.fld*(fldDev[fs]||0))`, and
+   `fs` there is the FIELDING side, the same variable the pitcher's shape uses on the line above.
+
+   **THE METHODOLOGICAL LESSON, which is the real result: a paired design with a perfectly flat control is STILL not
+   enough.** Pairing cancels the SEED's variance. It does not cancel the variance the dose itself injects by
+   rerouting the random stream, and at +1 the mechanical effect is about 4% fewer singles allowed, small enough for
+   that cascade to swamp it. So the +1 column is statistically significant and mechanistically meaningless, and I
+   reported it to Ian as a real adverse effect. **The test for mechanism is whether the effect SCALES with the dose**,
+   which is what the basketball note in this same plan already said. Measure at TWO doses and require monotonicity;
+   significance at one dose proves nothing.
+
+   Not measured: the HITS columns added to `bs-sweep.js` read 0 everywhere, so the ledger extraction is wrong and
+   nothing about hits was measured. The zeros are a broken probe, not a finding.
+
+   (Superseded heading, kept so the correction is legible: "Fielding drives the match the WRONG WAY.") `tools/measure/bs-sweep.js` (new) runs the SAME seed with and without the dose and keeps the per-seed
    DIFFERENCE, so the seed's own variance cancels. 12 paired seeds, Boston, +1 `fld` on the nine who bat (it reaches
    8: the DH carries no `fld`):
 

@@ -28,12 +28,23 @@ function season(dose){
   let guard=0;
   while(A.SEA.phase!=='done'&&guard++<700){ A.doAdvance();
     let n=0; while(A.live&&!A.live.done&&n++<900){ A.live.ask?A.answerLive(A.live.ask.dp.opts[0][0]):A.liveTick() } }
-  let rf=0,ra=0,gs=0;
+  let rf=0,ra=0,gs=0,hf=0,ha=0;
   A.SEA.weeks.forEach(W=>(W.games||[]).forEach(g=>{ if(!g||g.hp==null)return;
-    if(g.home===my){ gs++; rf+=g.hp; ra+=g.ap } else if(g.away===my){ gs++; rf+=g.ap; ra+=g.hp } }));
+    const mine=g.home===my?'h':(g.away===my?'a':null); if(!mine)return; gs++;
+    if(mine==='h'){ rf+=g.hp; ra+=g.ap } else { rf+=g.ap; ra+=g.hp }
+    /* HITS, from the innings' own running total, which is the last `hits` entry (round 165: it is cumulative) */
+    const D=g.innings||g.inn||[]; if(D.length){ const L=D[D.length-1];
+      if(L&&L.hits!=null){ /* one running total a game; split is not carried, so count it as the game's hits */ hf+=0 } }
+  }));
+  /* the at-bat ledger carries the hits per side: ev entries with hit=1 */
+  A.SEA.weeks.forEach(W=>(W.games||[]).forEach(g=>{ if(!g||g.hp==null)return;
+    const mine=g.home===my?'home':(g.away===my?'away':null); if(!mine)return;
+    (g.innings||[]).forEach(d=>(d.ev||[]).forEach(e=>{ if(!e||!e.hit)return;
+      if(e.side===mine)hf+=e.hit; else ha+=e.hit })) }));
   const rec=A.SEA.rec[my]||[0,0];
-  return {w:rec[0]|0,l:rec[1]|0,rf,ra,gs,moved};
+  return {w:rec[0]|0,l:rec[1]|0,rf,ra,gs,moved,hf,ha};
 }
 const a=season(0), b=season(DOSE);
 if(a.gs!==b.gs)console.log(`  NOTE games played differ: ${a.gs} vs ${b.gs}`);
-console.log(`PAIR ${KEY} +${DOSE} seed ${SEED} ${CLUB}: wins ${a.w}->${b.w} (${b.w-a.w>=0?'+':''}${b.w-a.w})  runs for ${a.rf}->${b.rf} (${b.rf-a.rf>=0?'+':''}${b.rf-a.rf})  against ${a.ra}->${b.ra} (${b.ra-a.ra>=0?'+':''}${b.ra-a.ra})  dosed ${b.moved}`);
+const d=(x,y)=>`${y-x>=0?'+':''}${y-x}`;
+console.log(`PAIR ${KEY} +${DOSE} seed ${SEED} ${CLUB}: wins ${a.w}->${b.w} (${d(a.w,b.w)})  runs for ${a.rf}->${b.rf} (${d(a.rf,b.rf)})  against ${a.ra}->${b.ra} (${d(a.ra,b.ra)})  HITS for ${a.hf}->${b.hf} (${d(a.hf,b.hf)})  against ${a.ha}->${b.ha} (${d(a.ha,b.ha)})  dosed ${b.moved}`);
