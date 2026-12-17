@@ -93,6 +93,13 @@ the alternative named, and he is asleep, so nothing has been changed on this.
 
 ## Next action
 
+**Measured this heartbeat, and it answers the tight-end question Ian asked twice.** The tight end is roster slot 13
+and the roster grid calls him a "Possession receiver"; "tight end" appears ZERO times on that screen, while the
+drawn eleven labels him TE. So Instinct's "no tight ends anywhere" was right about the LABEL and wrong about the
+player, who exists, starts and catches. Detail and the self-checking probe in `docs/TIGHT-END-59.md`. Not changed:
+the wording is Ian's call and it needs a golden re-record on both football pages.
+
+
 **Waits on Ian.** He asked for ratings to drive player behaviour, that was built, measured inert and reverted, and
 engine 59 now holds the four-man offensive line and nothing else. The open question put to him is whether to keep
 going on engine 59 or stop and review what is there. Nothing starts until he answers: the remaining candidates all
