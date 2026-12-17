@@ -21,16 +21,12 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**`tools/measure/fb-td-credit.js`**, started this heartbeat, log
-`/private/tmp/claude-501/s/085514742691/scratchpad/tdc.out`. It measures the one user-visible half of the engine-59
-receiver work on its own: touchdown catches, better man at slot 3, `FB_RCV_K=0` against `FB_RCV_K=8` both at engine
-59 so the four-man line is held constant.
+Nothing.
 
-Earlier jobs are CLOSED, and the note that used to sit here was stale: `statsum` reports MATCH, `fb-verdicts`
-reports MATCH (120 games, 149 calls, 99.3% agreement) once given its page, and **`fb-full` never produced a
-verdict** across four attempts at different budgets. It is a Playwright test, it dies without output, and
-CLAUDE.md already records a known problem with its Clemson case. I stopped grinding it rather than spend more time;
-it is the one gap in football's targeted gate. `fb-motion` is still held back and must run ALONE.
+`fb-full` is the one open gap in football's targeted gate: a Playwright test that dies without output across four
+attempts at different budgets, with a known problem already recorded against its Clemson case. `fb-motion` is still
+held back and must run ALONE. Everything else in football's 17 is clean apart from the known pre-existing
+`boxscores` 5 of 51.
 
 
 ## Done while Ian slept (about 14:00 to 17:0x)
@@ -97,14 +93,19 @@ the alternative named, and he is asleep, so nothing has been changed on this.
 
 ## Next action
 
-1. Read the three runs. If hockey, basketball and baseball also come back exactly zero, the finding is game-wide
-   and belongs at the top of everything.
-2. The line build as Ian asked: four men sharing the existing `P.w`, replacement level for an unfit man, one scale
-   constant chosen so the league SD of each term on 59 equals 58's. **Blocked on nothing**, but worth little until
-   the ratings question is settled, since rating a guard who cannot matter is rating nothing.
-3. Still unmeasured from the two reports: hockey's assists 0-0; pro football's future drives shown completed and
-   two passers on one touchdown (Grokbot saw this independently); drafted players renamed on the roster, in both
-   reports, in different sports.
+**Waits on Ian.** He asked for ratings to drive player behaviour, that was built, measured inert and reverted, and
+engine 59 now holds the four-man offensive line and nothing else. The open question put to him is whether to keep
+going on engine 59 or stop and review what is there. Nothing starts until he answers: the remaining candidates all
+change behaviour or need his approval.
+
+Candidates, for when he does answer, none of them started:
+- `ENGINE_NOW` to 59 and re-record the goldens, which is the switch-on and is his call.
+- Starter-grade generation and starter pricing for line slots 14, 24 and 34, without which a user buys line quality
+  at backup prices. This blocks calling the line feature finished.
+- The rated centre, which adds a man to every club and needs his approval.
+- The tight end's label away from the drawn eleven, which is the likeliest thing Instinct actually saw.
+- Grokbot's four game-breakers, the first of which can lose a career.
+
 
 ## Where engine 59 stands
 
