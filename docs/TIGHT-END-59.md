@@ -56,3 +56,58 @@ a per-engine getter so a log written earlier reads at the same offsets):
    shortfall lands on whatever position is last. Print both sums.
 4. **The drafted-man rename.** Both reports saw drafted players renamed on the roster, in different sports. It sits
    directly on this build's acceptance path, so follow the man by `rid` and fix it here if his name moves.
+
+---
+
+## CORRECTION, measured an hour later: most of this is already built
+
+Everything above the line was written before I read `src/football/11_deep.js`, and two of its claims are wrong.
+I am leaving them in place rather than deleting them, because the mistake is the useful part of this file.
+
+**Round 151 (engine 51) already built the tight end and the centre.** The module says so at line 156 under its own
+heading, "the tight end and the centre", prompted by Ian in that round's tier 0.1: "There should be 11 starters on
+offense and 11 on defense no?"
+
+Measured on the live build, a new pro career at engine 58, asking the game itself who takes the field
+(`sportXISlots`):
+
+    slot  0  QB     slot  4  OL     slot 13  TE
+    slot  1  RB     slot 14  OL     slot (none)  C
+    slot  2  WR     slot 24  OL
+    slot 12  WR     slot 34  OL
+    slot  3  WR     slot  5  EDGE ...
+
+So **a tight end already exists, is already labelled TE, and is already a rated roster man**: slot 13, which is
+`FB_XI_TE=[3,1,"TE",1]`, the second man at the receiver's spot. And my own drive-log measurement earlier today
+credited slots 0, 1, 2, 3, 11, 12 and 13 with the ball, **slot 13 among them**, so he already catches.
+
+### The two things I got wrong
+
+1. **"Slots 14, 24 and 34 are not on the field" was wrong.** They ARE the offensive line, drawn as OL. What I
+   measured was that the drive log never credits them, which is a different claim and is correct for linemen: they
+   never touch the ball, and CLAUDE.md records that only the starter at slot 4 records pancakes and sacks allowed.
+   The advisor's hypothesis was right and my refutation of it confused "not credited with the ball" with "not on the
+   field". I committed that error in `1b30360b`.
+2. **The whole "append at slot 40" design is unnecessary.** Round 151 faced this exact problem and recorded the same
+   reasoning I did, in the same terms (`fbSlots` is `s+k*POS.length`, `BK(i)` is `i+POS.length`, "a new entry
+   renumbers every stored index: S.featured, injury idx, the stat slots, the draft"). Its answer was better than
+   mine: do not add slots at all. The tight end is **one of the men already there**, and only the fifth lineman is
+   invented, as a named man with no rating, the way round 136 did the kicker and punter.
+
+### What is therefore actually left, and it is NOT what the brief says
+
+Instinct's brief says "no tight ends anywhere in both footballs". On the live build that is **wrong as stated**: he
+is there, he starts, and he catches. What is true is narrower, and round 151 named it itself in the same comment:
+
+> "The honest limit is the kicker's: NAMED, not simulated. **Giving the line real weight is a separate build.**"
+
+So engine 59's real work is the piece round 151 explicitly deferred:
+
+1. **A rated interior line.** The centre is an invented man with no rating and no weight. The guards do not exist as
+   positions: slots 14, 24 and 34 are the OT's backups doing double duty as the drawn line. Only slot 4 is rated.
+2. **Whether the line moves the simulation at all**, which CLAUDE.md records as UNMEASURED and warns against
+   concluding either way. Until that is measured, "rated guards" has no mechanism to attach to, and this is the
+   first thing to settle.
+3. **The TE's label away from the XI.** He is TE on the eleven and WR2 on the roster grid, which is the likeliest
+   thing Instinct actually saw. Worth checking on the roster, the draft board and the box score before building
+   anything.
