@@ -174,10 +174,27 @@ the roster's quality into `pMake` and a league number would count the same ratin
   typical shooter is left exactly on `BB.two`.
 - `ctx.nm43` is NON-ENUMERABLE, so unlike `ctx.ft` it rides into no stored match record.
 
-**Running: four 2000-game cells**, started 07:51, two seed labels at each engine, log
-`/private/tmp/claude-501/s/085514742691/scratchpad/shot60/run.log`, ending `SHOT60DONE`. Do not start a second copy.
-They measure points, FT%, 2P%/3P% and **the favourite's win rate and mean margin**, which is the fourth criterion:
-a per-man shot can leave the league mean, the bands and engine 59 all correct while favourites quietly win more.
+**THE SHOT PASSES ALL FOUR CRITERIA**, two seed labels an engine, 2000 games a cell:
+
+| | engine 59 | engine 60 | drift |
+|---|---|---|---|
+| 2P% | 0.5350 | 0.5346 | **-0.0004** |
+| 3P% | 0.3571 | 0.3582 | +0.0011 |
+| points per team per game | 120.08 | 119.84 | -0.24 |
+| favourite's win rate | 0.6543 | 0.6505 | **-0.0038** |
+| favourite's mean margin | 5.024 | 4.755 | -0.27 |
+
+The pool-mean reference did its job: shooting percentages essentially unmoved. **Favourites do not win more**, which
+was the failure the other three criteria could not see. The only real drift is FT% at -0.0108, which is the free
+throw's known effect and not the shot.
+
+**Stated honestly about the fourth criterion:** the seed-to-seed spread in the favourite's win rate is about 0.021
+and the standard error on a 0.65 rate over 2000 games is about 0.011, so an effect smaller than roughly 0.02 is
+below what this can resolve. The right claim is **no detectable change at this power**, not "no change".
+
+**Running: the gate**, started 08:07: both basketball goldens, plus the free-throw and shot bands at both engines
+and college basketball at 60. Log `/private/tmp/claude-501/s/085514742691/scratchpad/shotgate/run.log`, ending
+`SHOTGATEDONE`. Do not start a second copy.
 
 ## Next action
 
