@@ -146,8 +146,7 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**Nothing.** The shot is wired, the man who takes it is the man the box score credits, and the whole gate passed at
-08:26 on 18 December.
+**Nothing.** The crediting is closed and the whole gate passed at 08:46 on 18 December.
 
 ## Next action
 
@@ -365,6 +364,53 @@ honest claim remains no detectable change at this power**, not that the effect i
 lookahead and reported a 2P% of 0.85, impossible against a 0.557 constant; the tokens are space-separated. And both
 band tests hardcoded 'Boston', which is not a college club, so on the college page the test died at load, the runner
 printed nothing, and that silence was nearly read as a pass.
+
+**THE REST OF THE CREDITING (Ian said "Do the rest" at about 08:28).** Reading it first separated the real gaps from
+what was never broken: **three gaps, not six.** Where the ENGINE decides a count and the NAMER picked who, the two
+were independent: free throws, offensive boards, turnovers. Assists, defensive boards, blocks and steals are decided
+BY the namer's own draws, so it already both decides and credits them with rating weights, and there was no mismatch
+to close there.
+
+- **Free throws now go as a TRIP**: one man takes every throw, which is how basketball works and how the namer
+  already credited it. The first version redrew the shooter per throw, so a two-shot trip could be taken by two men.
+- **The board and the turnover** record the engine's man, but there he is CREDITED and does not yet DECIDE: a board
+  is contested by five men a side and the turnover rate is still team-level. Commented as such in the source.
+- **`ctx.ft` is gone.** It was ENUMERABLE and would have ridden into every stored match record for nothing. Verified:
+  at engine 60 the serialising keys are now IDENTICAL to engine 59 (fav, close, seed, sh, rot, gp, tm), while nm43
+  stays reachable. **Engine 60 adds nothing to a stored match record.**
+
+**Per-man proof from real box scores**, 300 games a cell, all three monotonic across all six rating bands:
+
+| band | 2P% | 3P% | FT% at 59 | FT% at 60 |
+|---|---|---|---|---|
+| 0-47 | 0.4556 | 0.2864 | 0.7647 | **0.7103** |
+| 48-53 | 0.4906 | 0.3118 | 0.7883 | 0.7443 |
+| 54-58 | 0.5120 | 0.3512 | 0.8101 | 0.7820 |
+| 59-63 | 0.5485 | 0.3751 | 0.7762 | 0.8015 |
+| 64-70 | 0.5604 | 0.3976 | 0.7824 | 0.8275 |
+| 71-99 | 0.6103 | 0.4113 | 0.7645 | **0.8721** |
+
+Engine 59's free throws had NO gradient, just scatter. College basketball shows the same shape, spread 0.1255.
+
+**The gate at 08:46, two seeds an engine over 2000 games:** both goldens MATCH (b611af53, 47ad5b5b) though the namer
+and the free-throw path both changed; bands MATCH at both engines; two whole seasons still run at 60.
+
+| | engine 59 | engine 60 | drift |
+|---|---|---|---|
+| FT% | 0.7845 | 0.7831 | **-0.0014** |
+| 2P% | 0.5350 | 0.5338 | -0.0012 |
+| 3P% | 0.3571 | 0.3584 | +0.0013 |
+| points per team | 120.08 | 120.22 | +0.14 |
+| favourite's win rate | 0.6543 | 0.6410 | -0.0133 |
+
+**The trip fixed the free throw's drift**: -0.0108 before, -0.0014 now. Redrawing the shooter per throw had been
+the bias.
+
+**Said plainly about the favourite's win rate:** -0.0133 is the largest drift here and both engine-60 cells agree
+closely (0.6415, 0.6405) while engine 59's spread 0.0215. At a standard error near 0.011 that is about 1.2 SE, so it
+is NOT established. What can be said is that the direction is favourites winning slightly LESS, which is the
+opposite of the failure this criterion guards against, so the guarded risk did not appear. Resolving a drift this
+size would need more games than two cells.
 
 ## THE FINDING OF THE AFTERNOON: a player's rating does not affect what happens on the field
 
