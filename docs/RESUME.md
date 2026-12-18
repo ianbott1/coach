@@ -146,10 +146,12 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**THE FREEZE GATE: all seven fast goldens, four at a time**, started 03:36 on 18 December.
-Log `/private/tmp/claude-501/s/085514742691/scratchpad/freeze/run.log`, which ends with `GOLDENSDONE`.
-Every one must be MATCH: `ENGINE_NOW` is still 59 and every engine 60 piece is gated, so any move is a gate leak.
-Do not start a second copy.
+**Basketball's free throw: final acceptance and gate**, started 04:34 on 18 December.
+Log `/private/tmp/claude-501/s/085514742691/scratchpad/bbft/run.log`, which ends with `BBDONE`. It runs the bands at
+engine 59 (must be flat), the bands at 60 (must move, with the reference man exactly on `BB.ft`), and both
+basketball fast goldens (must be MATCH). Do not start a second copy.
+
+The seven fast goldens already passed the freeze gate at 03:46, before this wiring went in.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 

@@ -216,12 +216,21 @@ curve to the digit; league-wide drift over the 132 kickers is at worst 0.0155. T
 -6.6 to +6.9 yards with an average punter at exactly 0. Gate verified: at engine 59 there is no kick or punt context
 at all and the fast golden is MATCH.
 
-**OPEN, the purest case in any of the seven games: basketball's FREE THROW.**
+**DONE, engine 60, the purest case in any of the seven games: basketball's FREE THROW.**
 `basketball/50_game.js` makes every free throw at `rng.r()<BB.ft`, a constant, in three places (`:128` fouled in the
 act, `:135` the and-one, `:158` `foulTrip`). Measured on the built page (`tools/measure/bb-freethrow.js`):
 **`BB.ft` is 0.785, and 450 rated men across 30 clubs, rated 40 to 66, share that one rate.** A free throw has no
 defender, no team and no tactics in it, only the man and the basket, and the man is not consulted at all.
-**Why it is not done tonight, stated plainly:** `possession(rng, edge, mode, st, pressed, m)` has no men in it, and
+**BUILT, and the league check caught a real error.** bbFtCtx threads the men who could be at the line through the
+game context, where sea.roster is already in scope, riding on the modifier possession already receives. Measured at
+60,000 draws a band: engine 59 flat at 0.7850; engine 60 a 40-rated man shoots 0.7159 and a 66-rated man 0.8622,
+monotonic, gap 0.1464. The reference was first set to 50.6, basketball mean RATING, and the league rate rose to
+0.8430, a drift of +0.0580, because bbFtShooter weights towards the better men and the man who actually SHOOTS
+averages 56.68 pro and 58.49 college. Recentred on the typical SHOOTER and keyed by league, the drift is +0.0097
+pro and -0.0001 college. **Known gap, unwired:** foulTrip is called without a modifier at its sites, so deliberate
+late fouls still use the flat rate.
+
+**The original note on why it was deferred, kept for the record:** `possession(rng, edge, mode, st, pressed, m)` has no men in it, and
 `st.lines.h` is a team stat accumulator rather than a lineup, so the shooter must be threaded in first, exactly as
 football needed. That threading plus its calibration would not have finished before the freeze, and a sport whose
 scoring moved is not an acceptable result. **It is the first thing to build next.**
