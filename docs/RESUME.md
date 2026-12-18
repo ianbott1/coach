@@ -165,8 +165,19 @@ Reading it first changed the job, and two things came out of that before any cod
    total is rating-weighted.** The man whose rating would decide a shot and the man the box credits are two
    independent picks. This applies to the free throw wired last night too.
 
-**Current step:** whether `ctx.ft`'s indices correspond to the men `bbNameStretch` works with (`NM.P[j]`). That
-decides whether one pick can serve both the outcome and the box credit, and it is needed for either design.
+**THE SHOT IS WIRED** and its bands pass. `pMake` now asks the man through `bbShotMake`, picking him from
+`ctx.nm43` with the same weights the namer uses for a make (floor time, his rating for that shot, his scoring lean),
+referenced against **the pool's own weighted mean** rather than a league constant, because `edge` already carries
+the roster's quality into `pMake` and a league number would count the same ratings twice on ~90 attempts a game.
+- engine 59: flat at 0.5570, the gate holds whole.
+- engine 60: a 40-rated man shoots **0.4326** on twos and an 80-rated man **0.6746**, monotonic, gap 0.2419, and a
+  typical shooter is left exactly on `BB.two`.
+- `ctx.nm43` is NON-ENUMERABLE, so unlike `ctx.ft` it rides into no stored match record.
+
+**Running: four 2000-game cells**, started 07:51, two seed labels at each engine, log
+`/private/tmp/claude-501/s/085514742691/scratchpad/shot60/run.log`, ending `SHOT60DONE`. Do not start a second copy.
+They measure points, FT%, 2P%/3P% and **the favourite's win rate and mean margin**, which is the fourth criterion:
+a per-man shot can leave the league mean, the bands and engine 59 all correct while favourites quietly win more.
 
 ## Next action
 

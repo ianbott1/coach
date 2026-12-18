@@ -129,7 +129,7 @@ function possession(rng, edge, mode, st, pressed, m){
       return pts;
     }
     if(three)st.tpa++; else st.fga2++;
-    if(rng.r() < pMake){
+    if(bbShotMake(rng,m,three,pMake)){
       if(three)st.tpm++; else st.fgm2++;
       let pts=three?3:2;
       if(!three&&rng.r()<BB.and1){st.fta++; if(ftMake(rng,m)){pts++;st.ftm++}}
@@ -444,6 +444,14 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     /* engine 60: who can be at the line rides on the modifier the possession already receives, so no signature
        changes and no caller moves. Gated: below 60 ctx.ft does not exist and `ftr` is never set. */
     if(ctx&&ctx.ft){ modH.ftr=ctx.ft.home; modA.ftr=ctx.ft.away }
+    /* engine 60: the men themselves, for the shot. Built once a segment, not once a possession. The floor shares
+       use bbOnFr's plain reading, while the namer varies it by bench, star and rotation per stretch, so this is the
+       same weighting but not the identical one: recorded as a known difference rather than claimed as exact. */
+    if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=60&&ctx&&ctx.nm43&&typeof bbOnFr==="function"){
+      const mk=side=>{ const M=ctx.nm43[side]; if(!M||!M.P)return null;
+        const on=bbOnFr(M,false,false,false);
+        return {two:bbShotPool(M,on,"pts2"), three:bbShotPool(M,on,"tpm")} };
+      modH.sh=mk("home"); modA.sh=mk("away") }
     /* round 151: shot selection, and what the other end does about it. share moves where the shots come from and to
        moves how often a possession is given away; neither changes how well a shot goes in. */
     if(typeof bbTacShare==="function"&&ctx.tm){
@@ -722,6 +730,42 @@ function gameCtx(h,a,year,step,sea){ const _S=(typeof sea!=="undefined"&&sea)||(
 const BB_FT_MID_BY={nba:58.2, ncaab:58.8};
 function bbFtMid(){ return BB_FT_MID_BY[(typeof LEAGUE!=="undefined"&&LEAGUE)?LEAGUE.id:"nba"]||56.68 }
 const BB_FT_W=0.035;
+/* ============ round 169 (engine 60): the man who takes the shot ============
+   `pMake` was `BB.two+edge` or `BB.three+edge*2/3`: the TEAM's edge, with no man in it. Measured before building,
+   and the finding is sharper than "no draw names a player": the box score is NOT rating-blind. bbNameStretch
+   (10_players.js:314) credits made threes weighted by each man's R.tpm, free throws by R.pts1 and misses by his
+   efficiency, using its OWN dice after the fact. So how many shots went in was decided with no reference to any
+   man, and only the ATTRIBUTION of that fixed total followed anyone's rating. A 66-rated shooter was credited with
+   more of the makes without ever having caused one.
+
+   The men are already at the game: ctx.nm43 carries them with per-category ratings, and bbOnFr gives each one his
+   share of the floor (measured: 15 men, shares summing to exactly 5.000). nm43 is NON-ENUMERABLE, so unlike the
+   ctx.ft array added for the free throw it rides into no stored match record.
+
+   The reference is the pool's OWN weighted mean, not a league constant. `edge` already carries the roster's quality
+   into pMake, so a league number would count the same ratings twice, on about 90 attempts a game. Against the
+   team's own mean, a side whose shooters are typical of itself is left exactly where it was, and only the
+   DIFFERENCE between the men actually taking the shots moves anything. */
+const BB_SHOT_W=0.025;
+/* the same weights the namer uses for a make: time on the floor, his rating for THAT shot, his scoring lean */
+function bbShotPool(M,on,kind){ if(!M||!M.P)return null;
+  const w=M.P.map((x,j)=>(on[j]||0)*((x.R&&x.R[kind])||0)*(x.sc||1));
+  let T=0; for(const v of w)T+=v; if(!(T>0))return null;
+  let mean=0; for(let j=0;j<w.length;j++)mean+=w[j]/T*(M.P[j].pl?M.P[j].pl.r:0);
+  return {w:w,T:T,mean:mean,P:M.P} }
+/* who takes THIS one */
+function bbShotPick(rng,pool){ if(!pool)return null;
+  let u=rng.r()*pool.T; for(let j=0;j<pool.w.length;j++){ u-=pool.w[j]; if(u<0)return pool.P[j] }
+  return pool.P[pool.P.length-1] }
+/* the shot itself: the man against his own side's typical shooter, so an average night is the old number */
+function bbShotMake(rng,m,three,base){
+  if(typeof ENGINE_V==="undefined"||ENGINE_V<60||!m||!m.sh)return rng.r()<base;
+  const pool=three?m.sh.three:m.sh.two;
+  if(!pool)return rng.r()<base;
+  const man=bbShotPick(rng,pool);
+  if(!man||!man.pl||typeof man.pl.r!=="number")return rng.r()<base;
+  return (typeof actorRoll==="function")
+    ? actorRoll(rng,{r:man.pl.r},{r:pool.mean},base,BB_SHOT_W) : rng.r()<base }
 function bbFtCtx(sea,h,a){ if(typeof ENGINE_V==="undefined"||ENGINE_V<60)return undefined;
   const R=sea&&sea.roster; if(!R||!R[h]||!R[a])return undefined;
   /* the men who could be at the line: the rotation, by position weight, which is how the game already decides who
