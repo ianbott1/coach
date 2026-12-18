@@ -21,9 +21,9 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-Nothing. Soccer's gate finished: `sc-watch` exit 0 MATCH and `sc-motion` exit 0 MATCH, both run alone, so all 17
-soccer tests are accounted for (14 MATCH in the six-wide batch, `sc-engine`'s calibration figures at exit 0, and
-those two). `sc-watch`'s earlier exit 124 was a 900s timeout killing a slow browser test, not a failure.
+**Soccer's fast golden re-record**, the last of the seven for engine 59, started 17 December late evening, log
+`/private/tmp/claude-501/-Users-ianbott/b8058027-2cfc-4043-a286-04087cfe91e1/tasks/bm9njz0ak.output`. The other
+six are already recorded (hashes in the engine-59 section below). Do not start a second copy.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
