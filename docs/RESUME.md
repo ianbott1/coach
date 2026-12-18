@@ -146,8 +146,7 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**Hockey's whole-season check at engine 60**, started 09:07 on 18 December. Log
-`/private/tmp/claude-501/s/085514742691/scratchpad/hkseason/run.log`, ending `HKSEASONDONE`. Nothing else.
+**Nothing.** Hockey is done and its whole-season check passed at 09:26: two seasons, 32 of 32 clubs, 84 games each.
 
 ## Next action
 

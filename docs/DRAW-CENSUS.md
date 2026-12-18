@@ -225,6 +225,8 @@ monotonically, and engine 59 is untouched with its goldens MATCH.
 | basketball's free throw | `basketball/50_game.js` `bbFtCtx` / `ftMake`, three draws plus `foulTrip` | a 40 shoots 0.6588, a 66 shoots 0.8275; real-game drift **-0.0098** (the isolated +0.0097 had the sign wrong) |
 | basketball's SHOT, twos and threes | `bbShotMake` at `50_game.js:132`, the man from `ctx.nm43` | per-man 2P% from real box scores runs 0.4747 to 0.6213 across rating bands, monotonic, against 0.0313 and not monotonic at engine 59 |
 | and the man is CREDITED | `d.pw` to `bbNameStretch` (`10_players.js`) | the man who takes a shot is now the man the box score credits; before, those were two independent picks |
+| basketball's free-throw TRIP, board and turnover | `ftTrip`, `st.who` kinds 4/5/6 | per-man FT% runs 0.7103 to 0.8721 across bands, where engine 59 was pure scatter; the trip fix cut the aggregate drift from -0.0108 to -0.0014 |
+| hockey's shot | `hkShotP` at `50_game.js`, the man from `u` via `hkWPickO` | at engine 59 every band scored EXACTLY its share of the shooting weight (0.996, 1.030, 0.991, 0.996, 0.975); at 60 the top band scores 1.175 of it |
 
 Everything else below is still unwired.
 
