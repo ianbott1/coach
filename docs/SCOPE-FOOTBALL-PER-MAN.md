@@ -186,3 +186,57 @@ season stats from `p.s`, which football does not use (they live in `p.hist` and 
 carries"; and an edit meant to restore its accumulators deleted them instead. Both were caught only because the tool
 asserts that it reached something before it reports. **Every measuring tool in this repo should refuse to print a
 result until it can show it touched real data.**
+
+---
+
+## The live play-by-play was attempted, and the change is REVERTED
+
+Ian said "Do the live play-by-play" at about 12:00. **It was built, measured, and reverted, because measurement
+showed it made the game worse.** Nothing of it remains in `src/`; engine 59 is back to its recorded fingerprint and
+the rebuilt pages are byte-identical to the committed ones.
+
+### What was built
+
+Gated at `ENGINE_V>=60`, runs only: the ball carrier was drawn in `freePlay` **before** the gain instead of in
+`sideOf` afterwards, his lean on Speed, Strength, Elusiveness, Vision, Patience, Break tackles and Juke scaled the
+yards, and the pick was handed to `sideOf` so one draw still served both the animation and the box (engine 56's
+rule). `B.men` carried the roster; `B` was threaded through `stretch`, `series` and `freePlay`. The lean was
+referenced to the mean lean of the men who could have carried, so an average backfield scaled by 1.00, and the
+series' last play absorbed the remainder, so no drive's yardage moved.
+
+Both gate proofs passed: **engine 59 MATCHed `50cb67144a39d95e`** and **engine 60 differed** (`c04995e3d9e3efea`),
+and that difference is what proved the goldens reach `clips0` at all.
+
+### Why it was reverted
+
+The banded reading was useless and nearly misleading: it compares men across different drives, games and clubs, and
+at 60 to 75 carries a band the noise swamps everything. Engine 59's own bands run **2.76, 1.72, 2.97**, which is not
+even ordered. **A band test cannot answer this question.**
+
+The test that matches the mechanism is paired and within a drive, since this change splits a drive's fixed yards
+between team-mates. When two backs of different rating both carry in the same drive:
+
+| engine | better back | worse back | gap |
+|---|---|---|---|
+| 59, untouched | 3.45 a carry (247) | 2.03 a carry (130) | **1.42** |
+| 60, with the change | 3.42 a carry (219) | 2.58 a carry (118) | **0.83** |
+
+**Engine 59 already favours the better back by 1.42 yards a carry, and the change cut that to 0.83.** It did not add
+a per-man effect; it flattened one that was already there and larger. The likely cause is the reordering itself:
+drawing the carrier before the gain decouples him from the play context that previously decided who got which
+carry, and that correlation was doing more work than any rating multiplier.
+
+So the live play-by-play was **already per-man in the way that matters**, and the honest result of the build is a
+revert.
+
+### A false pass, caught
+
+The first version of `test/fb-carrier-bands.js` asserted only that the band spread exceeded 0.15. Engine 59's own
+scatter is 0.23, so it printed **MATCH at engine 60 while the page under test had never been rebuilt** and 60 was
+byte-identical to 59. It now asserts monotonicity and prints a fingerprint so the two engines are compared against
+each other rather than against a threshold. That is the fifth instrument tonight to fail silently, and the second
+that would have had me report success.
+
+Also recorded, because it cost an hour: **`python3 build.py` with no argument builds only the COLLEGE page.** The
+other six need `build.py <league>` (`nfl`, `ncaab`, `nba`, `nhl`, `epl`, `mlb`), or `build.py site` for all of them.
+Testing the pro page against a college-only rebuild is what made the change look inert when it was in fact live.
