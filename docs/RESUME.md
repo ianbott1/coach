@@ -146,19 +146,8 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**BLOCK 0, part two, retry of five football tests**, two at a time, started 23:48 on 17 December.
-Log `/private/tmp/claude-501/s/085514742691/scratchpad/fbt59b/run.log`, which ends with `ALLDONE`.
-
-**14 of football's 19 targeted tests already PASS at engine 59** (exit 0): fb-attrs44, fb-clock, fb-clips,
-fb-leadup, fb-ledger, fb-live-names, fb-motion, fb-numbers, fb-passer-td, fb-reads, fb-rest, fb-squad,
-fb-verdicts and **fb-full, which is the one with the known Clemson case, so that case did not bite tonight**.
-
-**The five "failures" were MY RUNNER, not the engine**, and the paths prove it: `fb-headclock` was handed
-`dist/dist/football-coach-pro.html` because it prepends `dist` itself, and `fb-miss` was handed
-`dist/football-coach-pro.html/football-coach-pro.html` because it appends the page. The runner guessed ONE
-convention per test from whether the file mentions playwright, and five take another. The retry tries each
-convention in turn and keeps the first that actually runs, and reports NOPATH if none does rather than calling a
-path error a test result.
+**BLOCK 1: `actorRoll` in core and the band probe.** Started 00:05 on 18 December. The census is already DONE
+(`docs/DRAW-CENSUS.md`), so block 1 is two thirds built before its slot.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
@@ -235,6 +224,21 @@ the corrected Champions League key and the corrected TE label, and plays and rec
 either one in a later round without asking him again: the two `screens` differences at engines 55 to 58 are expected
 and this is the record of why. A future run of `tools/fp-compare.py` that reports exactly these two, in `screens`
 alone, is a PASS.
+
+**BLOCK 0 IS COMPLETE. Engine 59 is a verified release candidate at commit `9c055303b02856bfe2a4d8fca8c14fdd67add7aa`.** Ian releases it; nothing here
+goes to the repo root, `version.json` or main.
+
+- **Engines 55 to 58 against the published build: PASS.** 8 differences in total, every one `screens`, no result
+  field moved at any engine, five of seven pages identical outright. The two that differ are soccer's standings key
+  and college football's TE label, both ungated on Ian's own instruction ("Leave the fixes in").
+- **All 19 of football's targeted tests PASS**, `fb-full` included, so its known Clemson case did not bite.
+
+**Two runner bugs on the way, neither an engine fault, and both worth remembering.** Five tests first "failed" on
+the path alone: `fb-headclock` was handed `dist/dist/football-coach-pro.html` because it prepends `dist` itself, and
+`fb-miss` got `dist/<page>/<page>` because it appends the page. The retry tried each convention in turn, but its
+guard looked only for `ENOENT|ENOTDIR` and **Playwright reports `ERR_FILE_NOT_FOUND` instead**, so `fb-header` was
+recorded as a genuine failure when it had not run at all. Run alone with the page name it passes: exit 0, MATCH,
+132 samples. **Any future runner must treat `ERR_FILE_NOT_FOUND` as a path error too.**
 
 ## THE FINDING OF THE AFTERNOON: a player's rating does not affect what happens on the field
 
