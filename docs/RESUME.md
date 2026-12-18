@@ -150,12 +150,23 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Next action
 
-**Ian releases engine 59.** Nothing goes to the repo root, `version.json` or main without him. **Note that `dist/` is
-gitignored** (`.gitignore:1`), so the built pages are NOT in the repo: the published copies live at the repo root and
-only Ian puts them there.
+**IAN RELEASES ENGINE 59. The payload is built and waiting in `dist/site/`; the copy to the repo root is his.**
 
-**Nothing is queued. Every per-man item is settled and hockey's weight is raised.** Basketball and hockey are wired
-at engine 60; soccer, baseball and football were already per-man; the live play-by-play was built and reverted.
+All seven fast goldens MATCH at engine 59, each verified against its OWN page for the first time (see Done for why
+that matters): football-coach `50cb67144a39d95e`, football-coach-pro `0b0ebaaf3f9564d2`, basketball-coach
+`47ad5b5bf0b3a42f`, basketball-coach-pro `b611af532b3d5a1e`, hockey-coach-pro `d06a1d4c9b6ecd31`, soccer-coach
+`4392f062c4e43481`, baseball-coach-pro `4ed9c78c1e1bf10f`.
+
+`python3 build.py site` has been run, so `dist/site/` holds the seven pages, `index.html` and `version.json`, all at
+`ENGINE_NOW` 59, with hockey's new 0.05 weight present but dormant because it is gated at 60. All seven differ from
+the copies published at the root, as they should after 113 commits. **`dist/` is gitignored** (`.gitignore:1`), so
+none of it is in the repo until it is copied to the root.
+
+The release, following `64a0628f` ("Round 166 release: published pages (dist/site to the root, version.json)"):
+merge `engine59` into main, copy `dist/site/*` to the root, commit the seven pages plus `index.html` and
+`version.json`, push. **Claude does none of that.**
+
+Engine 60 is NOT being released: it stays dormant until Ian moves `ENGINE_NOW`.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
@@ -605,6 +616,24 @@ real target of about 1.38 to 1.45.
 **A method note worth keeping: `test/golden.js` takes a FILE PATH, not a league name.** `node test/golden.js --fast
 nhl` silently tests `dist/football-coach.html`, the default. Every golden run earlier tonight that passed a league
 name was testing the college football page. Pass `dist/hockey-coach-pro.html` and so on.
+
+**ALL SEVEN GOLDENS VERIFIED AT ENGINE 59, properly this time.** Ian said he would release 59, so the gate was run
+again before handing it over, and the re-run mattered: `test/golden.js` takes a FILE PATH and ignores a league name,
+so every golden run earlier tonight that passed `nfl`, `cfb` or `nhl` was silently testing `dist/football-coach.html`,
+the default. Seven distinct hashes now prove seven distinct pages:
+
+| page | engine 59 |
+|---|---|
+| football-coach | `50cb67144a39d95e` |
+| football-coach-pro | `0b0ebaaf3f9564d2` |
+| basketball-coach | `47ad5b5bf0b3a42f` |
+| basketball-coach-pro | `b611af532b3d5a1e` |
+| hockey-coach-pro | `d06a1d4c9b6ecd31` |
+| soccer-coach | `4392f062c4e43481` |
+| baseball-coach-pro | `4ed9c78c1e1bf10f` |
+
+The hashes for basketball, hockey and soccer are the same ones recorded earlier tonight, so those records were real;
+the football and baseball ones are new.
 
 ## THE FINDING OF THE AFTERNOON: a player's rating does not affect what happens on the field
 
