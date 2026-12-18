@@ -21,7 +21,11 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-Nothing.
+**Soccer's 16 targeted tests**, started 17 December about 18:2x, six wide, log
+`/private/tmp/claude-501/-Users-ianbott/b8058027-2cfc-4043-a286-04087cfe91e1/tasks/brya0f0q9.output`.
+The gate for the standings-key fix (commit cfac3da0). `sc-motion` is held back to run ALONE afterwards, since it
+counts frames. Do not start a second copy; the log prints its verdicts only when every test has finished, because
+the pipeline sorts them.
 
 
 ## Done while Ian slept (about 14:00 to 17:0x)
