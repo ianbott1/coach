@@ -129,7 +129,7 @@ function possession(rng, edge, mode, st, pressed, m){
       return pts;
     }
     if(three)st.tpa++; else st.fga2++;
-    if(bbShotMake(rng,m,three,pMake)){
+    if(bbShotMake(rng,m,three,pMake,st)){
       if(three)st.tpm++; else st.fgm2++;
       let pts=three?3:2;
       if(!three&&rng.r()<BB.and1){st.fta++; if(ftMake(rng,m)){pts++;st.ftm++}}
@@ -483,7 +483,12 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     // lines before and after it (no draws, so no game moves): [side 0 home / 1 away, turnovers, free throws tried, made,
     // threes tried, made, twos tried, made, offensive boards, late foul (1)]
     const pl=st.plog||(typeof bbV43==="function"&&bbV43())?[]:null, snapL=L=>[L.to,L.fta,L.ftm,L.tpa,L.tpm,L.fga2,L.fgm2,L.oreb];
-    const plRec=(sd,L,b,f)=>{ const a=snapL(L); pl.push([sd].concat(a.map((v,i)=>v-b[i]),[f?1:0])) };
+    /* engine 60: the men who took each shot ride in a PARALLEL list, not in the row. The row is documented at
+       72_highlights.js:175 as [side,to,fta,ftm,tpa,tpm,fga2,fgm2,oreb,late] and is read positionally in several
+       places, so its shape is left exactly alone and old replays keep parsing. pw[i] belongs to pl[i]. */
+    const pw=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=60)?[]:null;
+    const plRec=(sd,L,b,f)=>{ const a=snapL(L); pl.push([sd].concat(a.map((v,i)=>v-b[i]),[f?1:0]));
+      if(pw){ pw.push(L.who&&L.who.length?L.who.slice():0); if(L.who)L.who.length=0 } };
     for(let i=0;i<Math.max(nn,nA);i++){
       let b0=pl?snapL(st.lines.h):null;
       dh+=possession(rng,ehH,mH,st.lines.h,pressA,modH); if(pl){ plRec(0,st.lines.h,b0); b0=snapL(st.lines.a) }
@@ -546,6 +551,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(bn)d.bn=bn;
     if(GD&&ENGINE_V>=34&&(st.rot.home!=="normal"||st.rot.away!=="normal"))d.rot={home:st.rot.home,away:st.rot.away};   // round 120: the rotation each stretch was played on (no draws), for the box's minutes
     if(pl)d.pl=pl;
+    /* engine 60: who took each shot, alongside d.pl and only when there is something to say */
+    if(pl&&pw&&pw.some(x=>x))d.pw=pw;
     if(pl&&NM43&&typeof bbNameStretch==="function")bbNameStretch(d,NM43,ctx.seed||0);   // engine 43: every possession named (10_players)
     st.drives.push(d); return d;
     };
@@ -753,19 +760,24 @@ function bbShotPool(M,on,kind){ if(!M||!M.P)return null;
   let T=0; for(const v of w)T+=v; if(!(T>0))return null;
   let mean=0; for(let j=0;j<w.length;j++)mean+=w[j]/T*(M.P[j].pl?M.P[j].pl.r:0);
   return {w:w,T:T,mean:mean,P:M.P} }
-/* who takes THIS one */
-function bbShotPick(rng,pool){ if(!pool)return null;
-  let u=rng.r()*pool.T; for(let j=0;j<pool.w.length;j++){ u-=pool.w[j]; if(u<0)return pool.P[j] }
-  return pool.P[pool.P.length-1] }
-/* the shot itself: the man against his own side's typical shooter, so an average night is the old number */
-function bbShotMake(rng,m,three,base){
+/* who takes THIS one: the INDEX into M.P, which is exactly what the namer needs (it reads M.P[j].j for the jersey) */
+function bbShotPick(rng,pool){ if(!pool)return -1;
+  let u=rng.r()*pool.T; for(let j=0;j<pool.w.length;j++){ u-=pool.w[j]; if(u<0)return j }
+  return pool.w.length-1 }
+/* The shot itself: the man against his own side's typical shooter, so an average night is the old number.
+   `L` is the team line the possession is accumulating into. The chosen man is RECORDED on it, in the order the
+   shots happened, so bbNameStretch can credit the very man who took each one instead of picking again with its own
+   dice. Without that the rating that decides a shot and the man the box score credits are two independent picks. */
+function bbShotMake(rng,m,three,base,L){
   if(typeof ENGINE_V==="undefined"||ENGINE_V<60||!m||!m.sh)return rng.r()<base;
   const pool=three?m.sh.three:m.sh.two;
   if(!pool)return rng.r()<base;
-  const man=bbShotPick(rng,pool);
+  const j=bbShotPick(rng,pool), man=j>=0?pool.P[j]:null;
   if(!man||!man.pl||typeof man.pl.r!=="number")return rng.r()<base;
-  return (typeof actorRoll==="function")
-    ? actorRoll(rng,{r:man.pl.r},{r:pool.mean},base,BB_SHOT_W) : rng.r()<base }
+  const made=(typeof actorRoll==="function")
+    ? actorRoll(rng,{r:man.pl.r},{r:pool.mean},base,BB_SHOT_W) : rng.r()<base;
+  if(L){ (L.who||(L.who=[])).push(three?(made?3:1):(made?2:0), j) }
+  return made }
 function bbFtCtx(sea,h,a){ if(typeof ENGINE_V==="undefined"||ENGINE_V<60)return undefined;
   const R=sea&&sea.roster; if(!R||!R[h]||!R[a])return undefined;
   /* the men who could be at the line: the rotation, by position weight, which is how the game already decides who

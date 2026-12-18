@@ -5,7 +5,10 @@ const path=require('path');
 const {load}=require('/Users/ianbott/football-coach-new/test/harness.js');
 const PAGE=process.argv[2]||'dist/basketball-coach-pro.html';
 const A=load({file:path.resolve(PAGE),expose:['newDynasty','SEA','S','NAMES','BB','ENGINE_V','ftMake','bbFtShooter','bbFtMid','BB_FT_W','actorRoll']});
-A.newDynasty('Boston',7,'T');
+/* the club must exist on the page: 'Boston' is not a college club, and passing it there made SEA.rec[team]
+   undefined and the whole test die at load. Taken as an argument, defaulting to the first club the page has. */
+const CLUB=process.argv[3]||A.NAMES[0];
+A.newDynasty(CLUB,7,'T');
 if(typeof A.ftMake!=='function'){ console.log('MISMATCH ftMake is not reachable, so this measures nothing'); process.exit(1) }
 const mk=()=>{ let i=0; const xs=[]; for(let k=0;k<200000;k++)xs.push((k*2654435761%4294967296)/4294967296);
   return { r:()=>xs[(i++)%xs.length] } };
