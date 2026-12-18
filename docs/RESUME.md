@@ -146,9 +146,9 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**Engine 60's first wiring, acceptance run**: the gate at engine 59 (college football's fast golden must stay MATCH),
-the kicker bands at 59 (must be FLAT) and at 60 (must MOVE). Started 01:50 on 18 December.
-Log `/private/tmp/claude-501/s/085514742691/scratchpad/cfbk/run.log`, which ends with `ALLDONE`.
+**THE FREEZE GATE: all seven fast goldens, four at a time**, started 03:36 on 18 December.
+Log `/private/tmp/claude-501/s/085514742691/scratchpad/freeze/run.log`, which ends with `GOLDENSDONE`.
+Every one must be MATCH: `ENGINE_NOW` is still 59 and every engine 60 piece is gated, so any move is a gate leak.
 Do not start a second copy.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
@@ -265,6 +265,29 @@ would have penalised every college kicker by half a band.
 **An earlier probe of mine nearly produced a false finding and the guard caught it:** `fbKickCtx` needs spec for
 BOTH clubs, and the first run passed `NAMES[0]` as the opponent, so `none` could have meant a broken probe rather
 than a flat sport. Checking showed all 132 clubs have spec and the function is not defined in that build at all.
+
+**BLOCK 2 ACCEPTED IN FULL: college football's kicker AND punter are rating-driven, gated on engine 60.**
+All three acceptance criteria measured, not argued.
+1. **An average man is an exact identity.** A 62-rated kicker (the measured college mean) gives 0.94, 0.87, 0.795,
+   0.6843, 0.5429 at 25, 32, 38, 45 and 52 yards, which are the engine 59 values to the digit. An average punter
+   moves the gross by exactly 0.
+2. **The rating moves the act, and better is always better.** From 45 yards a 40-rated kicker makes 0.3333 and an
+   85-rated one 0.9094, where both made 0.6843 before. The punter moves the gross from -6.6 to +6.9 yards.
+3. **The league holds.** Averaged over the 132 kickers the engine actually generates, the worst drift at any
+   distance is 0.0155: fewer short kicks, more long ones, which is what a spread through a logit does.
+Gate verified at engine 59: no kick or punt context at all, every band identical, fast golden MATCH 50cb6714.
+
+**Why basketball's free throw is NOT done, which is the honest limit of the night.** It is the purest case anywhere
+in the seven games: every free throw is `rng.r()<BB.ft`, a constant, and on the built page `BB.ft` is 0.785 with
+**450 rated men across 30 clubs, rated 40 to 66, sharing that one rate**. No defender, no team, no tactics, only the
+man and the basket, and the man is not consulted. It is not done because `possession(rng, edge, mode, st, pressed, m)`
+has no men in it and `st.lines.h` is a team stat accumulator rather than a lineup, so the shooter must be threaded in
+first, exactly as football needed. That plus calibration would not finish before the freeze, and the plan's own rule
+is that a sport whose scoring moved is not an acceptable result. **It is the first thing to build next.**
+
+**The clock, honestly: block 2 overran its 02:00 slot and finished at 03:32, so scope was dropped rather than the
+freeze**, which is what the plan says to do. Blocks 3 to 6, the other four sports, are NOT built. The census names
+every draw they need.
 
 ## THE FINDING OF THE AFTERNOON: a player's rating does not affect what happens on the field
 
