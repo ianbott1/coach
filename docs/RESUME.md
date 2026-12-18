@@ -21,10 +21,9 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**`sc-watch` then `sc-motion`, each ALONE**, started 17 December about 19:0x, 3000s each, log
-`/private/tmp/claude-501/s/085514742691/scratchpad/out/alone.log` (per-test output `<name>.alone.out` in the same
-folder). Both are browser tests and `sc-motion` counts frames, so neither may run beside anything. The log ends
-with `ALLDONE`.
+Nothing. Soccer's gate finished: `sc-watch` exit 0 MATCH and `sc-motion` exit 0 MATCH, both run alone, so all 17
+soccer tests are accounted for (14 MATCH in the six-wide batch, `sc-engine`'s calibration figures at exit 0, and
+those two). `sc-watch`'s earlier exit 124 was a 900s timeout killing a slow browser test, not a failure.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
