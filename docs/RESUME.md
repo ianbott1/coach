@@ -65,12 +65,18 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**The seven FULL golden CHECKS for engine 59**, four at a time, 3000s each, started 17 December late evening.
-Log `/private/tmp/claude-501/s/085514742691/scratchpad/chk59/run.log`, which ends with `ALLDONE`; per-page output
-`<name>.out` beside it. Do not start a second copy and run nothing beside them.
+**BLOCK 0 of tonight's plan: the engines 55 to 58 proof**, started 22:55 on 17 December, four workers.
+Log `/private/tmp/claude-501/s/085514742691/scratchpad/fp59/run.log`, which ends with `ALLDONE`. It dumps the
+PUBLISHED ROOT at engines 55, 56, 57 and 58, then the new `dist`, then compares field by field at each engine.
+Do not start a second copy and run nothing beside it.
 
-The seven full goldens were RE-RECORDED first (all exit 0) and are uncommitted in the working tree. **They are not
-to be committed until this check passes**, because a record that cannot reproduce itself is worse than none.
+Both traps are already handled in the command: `fp-dump.sh` takes its dist and out directories POSITIONALLY with
+pages in `GAMES=`, and `fp-compare.py` is given the engine as its THIRD argument, without which it filters to
+41, 42, 43 and exits 0 having compared nothing.
+
+All seven FULL goldens are recorded, CHECKED and committed (40ac86c4): pro football 682c4cb7, college football
+8fd671f2, hockey 4d8b967a, pro basketball 032a12af, college basketball b3c7c572, baseball f1b0ee33, soccer
+318a08cb. All seven FAST goldens likewise (757e35cc).
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
