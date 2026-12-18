@@ -222,7 +222,14 @@ function shotsIn(rng,lam){ return Math.max(0,Math.round(rng.gauss(lam,Math.sqrt(
    is the side's OWN weighted mean, as in basketball, because p already carries the team's quality. */
 function hkWPickO(L,x,not){ const T=L.reduce((t,o)=>t+(o.n===not?0:o.w),0); if(!(T>0))return null; let v=x*T;
   for(const o of L){ if(o.n===not)continue; v-=o.w; if(v<0)return o } const r=L.filter(o=>o.n!==not); return r.length?r[r.length-1]:null }
-const HK_SHOT_W=0.02;
+/* round 172: raised from 0.02 to 0.05, against REAL shooting percentages rather than a recollection. Hockey-Reference
+   2023-24, 355 skaters with 100 shots or more, pooled 11.17%: the 10th percentile man converts 0.48x the league rate,
+   the median 0.99x, the 90th 1.45x, the 95th 1.62x and the very best 2.19x. Those are OBSERVED rates, and at about
+   150 shots binomial noise alone is roughly 2.6 points on an 11.17 mean, so the true spread of ABILITY is narrower
+   than the table: deflating it gives a 90th percentile near 1.38x. At 0.02 the game's best band finished at 1.175x,
+   too flat. At 0.05 it finishes at 1.431x against a weighted-mean band of exactly 1.000, which is that corrected
+   target. The env override is kept for the next time this is tuned, as ENGINE_NOW does. */
+const HK_SHOT_W=+((typeof process!=="undefined"&&process.env&&process.env.HK_SHOT_W)||0.05);
 function hkShotPool(tm){ if(typeof hkDressed!=="function"||typeof HK_GW==="undefined")return null;
   const L=hkDressed(tm,HK_GW,"sht"); if(!L||!L.length)return null;
   let T=0; for(const o of L)T+=o.w; if(!(T>0))return null;
@@ -234,8 +241,23 @@ function hkShotP(pool,u,base){ if(!pool)return base;
   if(!man||!man.p||typeof man.p.r!=="number")return base;
   if(typeof actorScale!=="function"||typeof ENGINE_V==="undefined"||ENGINE_V<60)return base;
   const b=Math.max(1e-6,Math.min(1-1e-6,base));
+  /* round 172: the pool is renormalised on PROBABILITY, not on rating. The weighted mean rating was already the
+     typical shooter (hkShotPool), but centring the rating is not enough: at a base near 0.08 the logistic is convex,
+     so spreading the men in log-odds raises the AVERAGE conversion even when the centre is exactly right. Measured
+     at HK_SHOT_W 0.05 with rating-centring alone: 3.1507 goals a team a game against 3.0350 at 0.02, about +3.8%,
+     with the favourite's win rate unmoved (0.5882 to 0.5896), so it was pure scoring drift and not a competitive
+     change. Dividing through by the pool's own expected conversion makes the weighted mean exactly the base at ANY
+     weight, which is what lets the weight be raised without re-tuning HK.sh. Basketball's free throws failed the
+     same way and were fixed by recentring on the typical shooter; this carries that lesson one step further, to
+     the probability rather than the rating. */
+  const L0=Math.log(b/(1-b)), sg=x=>1/(1+Math.exp(-x));
+  let Tw=0, ex=0;
+  for(const o of pool.L){ const w=o.w||0; if(!(w>0))continue; Tw+=w;
+    const rr=(o.p&&typeof o.p.r==="number")?o.p.r:pool.mean;
+    ex+=w*sg(L0+(rr-pool.mean)*HK_SHOT_W) }
+  const corr=(Tw>0&&ex>0)?b/(ex/Tw):1;
   const z=Math.log(b/(1-b))+(man.p.r-pool.mean)*HK_SHOT_W;
-  return 1/(1+Math.exp(-z)) }
+  return Math.max(1e-6,Math.min(0.99,1/(1+Math.exp(-z))*corr)) }
 function goalsFrom(rng,n,p){ let g=0; for(let i=0;i<n;i++)if(rng.r()<p)g++; return g }
 function hkRead(T){
   const n=Math.max(1,T.n), out={};
