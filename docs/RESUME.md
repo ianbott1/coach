@@ -146,13 +146,18 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**Whole-season smoke at engine 60**, started 04:29 on 18 December, on all four pages the new code touches or
-neighbours: college football, both basketballs, pro football. Two seasons each, judged on reaching `phase==='done'`
-with every club having played. Log `/private/tmp/claude-501/s/085514742691/scratchpad/e60/run.log`, ending `E60DONE`.
-Do not start a second copy.
+**Whole-season smoke at engine 60, second attempt**, started 04:51 on 18 December. Four pages, two seasons each.
+Log `/private/tmp/claude-501/s/085514742691/scratchpad/e60b/run.log`, ending `E60BDONE`. Do not start a second copy.
 
-**Why this check:** every engine 60 measurement so far has been a mechanism in isolation. A thrown error inside
-`possession` or `fgOdds` would never appear in a band test, and no whole season had yet been played at 60.
+**The first attempt failed twice, both times in MY script and not in the engine**, which is worth knowing before
+reading its result:
+1. It called `simToEnd`, a function I invented. The real route is `doAdvance` in a loop, answering any live game,
+   exactly as `tools/measure/class-vs-roster.js` does it.
+2. It then read `SEA.rec[club]` as `{w,l,t}` and reported "0 of 30 clubs played" for a season where **every club
+   played 82 games**. `rec` is `[wins, losses]`, an ARRAY: Boston went 35-47. The engine was right and the
+   measurement was wrong.
+
+So nothing is yet known about whether a whole season runs at engine 60. That is what this run is for.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 

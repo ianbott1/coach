@@ -5,15 +5,21 @@
 const path=require('path');
 const {load}=require('/Users/ianbott/football-coach-new/test/harness.js');
 const PAGE=process.argv[2], CLUB=process.argv[3], YEARS=+(process.argv[4]||2);
-const A=load({file:path.resolve('dist',PAGE),expose:['newDynasty','SEA','S','NAMES','ENGINE_V','simToEnd','openOffseason']});
+const A=load({file:path.resolve('dist',PAGE),expose:['newDynasty','SEA','S','NAMES','ENGINE_V','doAdvance','openOffseason','live','answerLive','liveTick']});
 A.newDynasty(CLUB,7,'T');
 const out=[];
 for(let y=0;y<YEARS;y++){
-  A.simToEnd();
+  /* the real way a season is played here, taken from class-vs-roster.js: advance, and answer any live game */
+  let g=0; while(g++<8000){ A.doAdvance();
+    if(A.live&&!A.live.done){ let t=0; while(A.live&&!A.live.done&&t++<6000){ A.live.ask?A.answerLive(A.live.ask.dp.opts[0][0]):A.liveTick() } }
+    if(A.SEA.phase==='done')break }
   const S=A.SEA;
   if(!S||S.phase!=='done'){ console.log('MISMATCH season '+(y+1)+' did not reach done, phase='+(S&&S.phase)); process.exit(1) }
   const recs=A.NAMES.map(t=>S.rec&&S.rec[t]).filter(Boolean);
-  const gp=recs.map(r=>(r.w||0)+(r.l||0)+(r.t||0));
+  /* MEASURED, not assumed: SEA.rec[club] is [wins, losses], an ARRAY. An earlier version of this script read
+     r.w and r.l, got undefined, and reported "0 of 30 clubs played" for a season in which every club played 82
+     games. The engine was right and the measurement was wrong, which is the trap this repo's notes warn about. */
+  const gp=recs.map(r=>Array.isArray(r)?(r[0]||0)+(r[1]||0)+(r[2]||0):(r.w||0)+(r.l||0)+(r.t||0));
   const played=gp.filter(n=>n>0).length;
   const lo=Math.min.apply(null,gp), hi=Math.max.apply(null,gp);
   out.push('season '+(y+1)+': phase '+S.phase+', '+played+'/'+A.NAMES.length+' clubs played, games per club '+lo+' to '+hi);
