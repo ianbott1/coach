@@ -146,8 +146,10 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**BLOCK 1: `actorRoll` in core and the band probe.** Started 00:05 on 18 December. The census is already DONE
-(`docs/DRAW-CENSUS.md`), so block 1 is two thirds built before its slot.
+**Engine 60's first wiring, acceptance run**: the gate at engine 59 (college football's fast golden must stay MATCH),
+the kicker bands at 59 (must be FLAT) and at 60 (must MOVE). Started 01:50 on 18 December.
+Log `/private/tmp/claude-501/s/085514742691/scratchpad/cfbk/run.log`, which ends with `ALLDONE`.
+Do not start a second copy.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
@@ -239,6 +241,30 @@ the path alone: `fb-headclock` was handed `dist/dist/football-coach-pro.html` be
 guard looked only for `ENOENT|ENOTDIR` and **Playwright reports `ERR_FILE_NOT_FOUND` instead**, so `fb-header` was
 recorded as a genuine failure when it had not run at all. Run alone with the page name it passes: exit 0, MATCH,
 132 samples. **Any future runner must treat `ERR_FILE_NOT_FOUND` as a path error too.**
+
+**BLOCK 1 DONE at 00:10, ahead of its 00:45 slot.** `actorRoll` and `actorScale` in `src/core/20_engine.js`, gated
+`ENGINE_V>=60`, with `test/actor-bands.js` as the standing gate test. Measured at 40,000 draws a band: at engine 59
+every band is flat and `actorScale` is exactly 1, so the gate holds whole; at engine 60 equal men give 0.6000
+against a base of 0.6 and the outcome rises monotonically 0.489 to 0.760 across ratings 40 to 80, a gap of 0.2716.
+Football's fast golden stayed MATCH, so nothing leaked. They take the DIFFERENCE between two men, never a rating
+against a fixed reference, because the means differ by sport: football 54.57, baseball 53.85, hockey 50.79,
+basketball 50.60, soccer 41.27 with sd 14.15 over six tiers.
+
+**BLOCK 2, first wiring: the college kicker.** Two premise checks each saved a wasted build.
+1. **Pro football's kicker is ALREADY rating-driven** (`nfl/28_specialists.js fbKickCtx`), done in round 136. The
+   obvious first build did not need building.
+2. **College football's kicker is not flat because the game ignores his rating. He HAS no rating.** `cfbSpecMake`
+   returned `{n, c, p}`, and round 136's own record says "no rating: college's kicking is calibrated as it is".
+   Measured: a college season is identical at 9-4, play for play, with the club's kicker doped to 45 or to 90.
+
+So engine 60 gives him one, drawn from the same hash as his name, improving across his four years, plus a college
+`fbKickCtx` in the SAME shape pro football uses so one consumer serves both sports. **Centred on the college mean
+measured at engine 60** (132 of 132, mean 61.94, sd 8.67), so an average kicker shifts nothing; pro football's 70
+would have penalised every college kicker by half a band.
+
+**An earlier probe of mine nearly produced a false finding and the guard caught it:** `fbKickCtx` needs spec for
+BOTH clubs, and the first run passed `NAMES[0]` as the opponent, so `none` could have meant a broken probe rather
+than a flat sport. Checking showed all 132 clubs have spec and the function is not defined in that build at all.
 
 ## THE FINDING OF THE AFTERNOON: a player's rating does not affect what happens on the field
 
