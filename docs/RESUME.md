@@ -88,15 +88,27 @@ the alternative named, and he is asleep, so nothing has been changed on this.
 
 ## Next action
 
-**ALL FOUR of Grokbot's game-breakers now have measured answers, and none is a fault in the build.**
-1. The recruit-page trap: does not reproduce (`test/bb-offseason-exit.js`, 16 checks passing).
-2. A click starting a game: does not reproduce; the advance button never covers a point "Game page" held.
-3. Clicks taking 20 to 75 seconds: the draw is 14 to 45ms at every career age reached, so it is not the game.
-4. Lower-league clubs in Europe: **Coventry and Ipswich are tier-1 clubs in this universe**, so their presence is
-   correct; only Carlisle (tier 5) would be odd, and promotion over several seasons explains it.
+**Grokbot's four game-breakers: ONE IS REAL AND FIXED, three are not reproduced. "Not reproduced" is not "not a
+fault": each line says what was covered and what was not.**
+1. The recruit-page trap: not reproduced. COVERED: both basketball pages, the offseason reached the way the game
+   reaches it, 16 checks (`test/bb-offseason-exit.js`). NOT COVERED: his actual career state, and a session with
+   hundreds of real clicks behind it.
+2. A click starting a game: not reproduced. COVERED: the card's half-reveal growing to full, both football pages,
+   desktop and phone, with `elementFromPoint` at the pixel "Game page" ends up on. NOT COVERED: the reverse
+   transition, where a full card shrinks and content jumps UP, and on desktop the probe never observed the advance
+   button at all, so that viewport tested nothing.
+3. Clicks taking 20 to 75 seconds: the DRAW is not the cause. COVERED: `render()` timed in the page, 14 to 45ms at
+   every career age reached. NOT COVERED: everything else about a long session, which is what he described: real
+   clicks, live matches, timers, `save()`. Drop the "faster with age" reading too; the fresh row is a cold first
+   render.
+4. **Lower-league clubs in Europe: REAL, found, and FIXED.** `standingsNote` was a fixed string naming the
+   Champions League in EVERY division's key, the National League included, where Carlisle United plays. Measured on
+   both builds (`tools/measure/sc-notekey.js`). NOT COVERED: I could not drive the division tabs in the harness or
+   a browser, so the note's text per division is measured and a lower division's table has not been read on screen.
 
-The common thread for 1 to 3 is his machine. For 4 it is the opening universe differing from the real 2026 tables,
-which is a realism decision for Ian, not a fault.
+**My earlier line that "the common thread is his machine" was not supported and has been removed.** It rested on
+three probes that could not reach the thing they tested, which is the same error as the four ratings retractions.
+
 
 **One question to him would close all four**: which season was he in, and what else was running.
 
