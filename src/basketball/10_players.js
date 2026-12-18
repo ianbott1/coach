@@ -326,19 +326,20 @@ function bbNameStretch(d,NM,seed){ if(!NM||!Array.isArray(d.pl))return; const rn
        credited for it were two independent picks. Now the same man does both. Anything the engine did not record,
        and every rebound, assist, steal and block, still comes from the namer's own weighted pick. */
     const PW=Array.isArray(d.pw)&&Array.isArray(d.pw[qi])?d.pw[qi]:null;
-    const qs={3:[],1:[],2:[],0:[]};
+    const qs={3:[],1:[],2:[],0:[],4:[],5:[],6:[]};   /* 4 the free-throw trip, 5 the offensive board, 6 the turnover */
     if(PW)for(let z=0;z+1<PW.length;z+=2){ const k=PW[z]; if(qs[k])qs[k].push(PW[z+1]) }
     const said=k=>qs[k]&&qs[k].length?qs[k].shift():-1;
     const put=(si,k,X,j)=>{ if(j>=0)tk.push(ch[si]+k+X.M.P[j].j); return j };
     const ast=j=>{ if(rng.r()<BB_AST43)put(o,"a",A,pick(A.wa,j)) };
     for(let i=0;i<tpm;i++){ const e=said(3); ast(put(o,"3",A,e>=0?e:pick(A.w3))) }
     let j2=-1; for(let i=0;i<fgm2;i++){ const e=said(2); j2=put(o,"2",A,e>=0?e:pick(A.w2)); ast(j2) }
-    if(fta){ const j=fgm2&&fta===1&&j2>=0?j2:pick(A.w1); for(let i=0;i<ftm;i++)put(o,"F",A,j); for(let i=0;i<fta-ftm;i++)put(o,"f",A,j) }   // (an and-one's free throw is the scorer's)
+    if(fta){ const e4=said(4), j=(fgm2&&fta===1&&j2>=0)?j2:(e4>=0?e4:pick(A.w1));
+      for(let i=0;i<ftm;i++)put(o,"F",A,j); for(let i=0;i<fta-ftm;i++)put(o,"f",A,j) }   // (an and-one's free throw is the scorer's)
     for(let i=0;i<tpa-tpm;i++){ const e=said(1); put(o,"x",A,e>=0?e:pick(A.m3)); if(D&&fga2-fgm2===0&&i>=ob&&rng.r()<BB_REB)put(df,"r",D,pick(D.wr)) }
     for(let i=0;i<fga2-fgm2;i++){ const e=said(0); put(o,"y",A,e>=0?e:pick(A.m2)); if(D&&rng.r()<(bbV44()?BB_BLK44:BB_BLK26))put(df,"b",D,pick(D.wb)) }
-    for(let i=0;i<ob;i++)put(o,"r",A,pick(A.wo));
+    for(let i=0;i<ob;i++){ const e5=said(5); put(o,"r",A,e5>=0?e5:pick(A.wo)) }
     if(D&&fga2-fgm2>0){ const dr=Math.max(0,(tpa-tpm)+(fga2-fgm2)-ob); for(let i=0;i<dr;i++)if(rng.r()<BB_REB)put(df,"r",D,pick(D.wr)) }
-    for(let i=0;i<to;i++){ put(o,"t",A,pick(A.wt)); if(D&&rng.r()<BB_STL)put(df,"s",D,pick(D.ws)) }
+    for(let i=0;i<to;i++){ const e6=said(6); put(o,"t",A,e6>=0?e6:pick(A.wt)); if(D&&rng.r()<BB_STL)put(df,"s",D,pick(D.ws)) }
     return tk.join(" ") }) }
 // the box's tally of a side's named possessions (P: bbLines26's men, by roster index)
 function bbName43(rng,c,P,segs){ const me=c.side==="home"?"h":"a", R=c.R, byJ={};

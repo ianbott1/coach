@@ -8,7 +8,7 @@ const A=load({file:path.resolve('dist',PAGE),
   expose:['newDynasty','SEA','NAMES','BB','ENGINE_V','playGame','gameCtx','RNG','strHash']});
 A.newDynasty(CLUB||A.NAMES[0],7,'T');
 const by={};   /* rating -> {m2,a2,m3,a3} */
-const add=(r,k)=>{ const B=by[r]||(by[r]={m2:0,a2:0,m3:0,a3:0}); B[k]++ };
+const add=(r,k)=>{ const B=by[r]||(by[r]={m2:0,a2:0,m3:0,a3:0,fm:0,fa:0,rb:0,to:0,min:0}); B[k]++ };
 let drives=0, withPw=0, toks=0;
 for(let k=0;k<N;k++){
   const h=A.NAMES[(k*7)%A.NAMES.length], a=A.NAMES[(k*13+3)%A.NAMES.length];
@@ -27,17 +27,22 @@ for(let k=0;k<N;k++){
         const sd=t[0], kind=t[1], jj=t.slice(2); const r=jr[sd]&&jr[sd][jj];
         if(r==null)return; toks++;
         if(kind==='2'){ add(r,'m2'); add(r,'a2') } else if(kind==='y'){ add(r,'a2') }
-        else if(kind==='3'){ add(r,'m3'); add(r,'a3') } else if(kind==='x'){ add(r,'a3') } }) }) });
+        else if(kind==='3'){ add(r,'m3'); add(r,'a3') } else if(kind==='x'){ add(r,'a3') }
+        else if(kind==='F'){ add(r,'fm'); add(r,'fa') } else if(kind==='f'){ add(r,'fa') }
+        else if(kind==='r'){ add(r,'rb') } else if(kind==='t'){ add(r,'to') } }) }) });
 }
 console.log('    '+PAGE+'  engine '+A.ENGINE_V+'   '+drives+' stretches, '+withPw+' carrying the engine\'s men, '+toks+' tokens read');
 if(!toks){ console.log('MISMATCH no tokens could be matched to a man, so this measures nothing'); process.exit(1) }
 const BK=[[0,47],[48,53],[54,58],[59,63],[64,70],[71,99]];
-console.log('    rating band    attempts    2P%      3P%');
+console.log('    rating band   2P att     2P%      3P%      FT%      boards  turnovers');
 const pts=[];
 BK.forEach(([lo,hi])=>{ let m2=0,a2=0,m3=0,a3=0;
   Object.keys(by).forEach(r=>{ const v=+r; if(v>=lo&&v<=hi){ const B=by[r]; m2+=B.m2;a2+=B.a2;m3+=B.m3;a3+=B.a3 } });
+  let fm=0,fa=0,rb=0,tov=0;
+  Object.keys(by).forEach(r=>{ const v=+r; if(v>=lo&&v<=hi){ const B=by[r]; fm+=B.fm;fa+=B.fa;rb+=B.rb;tov+=B.to } });
   if(a2>40){ const p=m2/a2; pts.push([lo,p]);
-    console.log('    '+String(lo+'-'+hi).padEnd(14)+String(a2).padEnd(12)+p.toFixed(4)+'   '+(a3>40?(m3/a3).toFixed(4):'  -')) } });
+    console.log('    '+String(lo+'-'+hi).padEnd(14)+String(a2).padEnd(11)+p.toFixed(4)+'   '+(a3>40?(m3/a3).toFixed(4):'  -   ')
+      +'   '+(fa>40?(fm/fa).toFixed(4):'  -   ')+'   '+String(rb).padEnd(8)+String(tov)) } });
 if(pts.length>=3){
   const lowP=pts[0][1], hiP=pts[pts.length-1][1];
   console.log('    worst band '+pts[0][0]+' shoots '+lowP.toFixed(4)+', best band '+pts[pts.length-1][0]+' shoots '+hiP.toFixed(4)+', spread '+(hiP-lowP).toFixed(4));
