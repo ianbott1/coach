@@ -146,8 +146,13 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**Nothing.** The foulTrip gap is closed and VERIFIED at 04:26: both basketball goldens MATCH (b611af53, 47ad5b5b),
-the bands are right at engines 59 and 60, and the league free-throw drift is +0.0097 pro and -0.0001 college.
+**Whole-season smoke at engine 60**, started 04:29 on 18 December, on all four pages the new code touches or
+neighbours: college football, both basketballs, pro football. Two seasons each, judged on reaching `phase==='done'`
+with every club having played. Log `/private/tmp/claude-501/s/085514742691/scratchpad/e60/run.log`, ending `E60DONE`.
+Do not start a second copy.
+
+**Why this check:** every engine 60 measurement so far has been a mechanism in isolation. A thrown error inside
+`possession` or `fgOdds` would never appear in a band test, and no whole season had yet been played at 60.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
