@@ -150,16 +150,12 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Next action
 
-**Ian releases engine 59.** Nothing goes to the repo root, `version.json` or main without him.
+**Ian releases engine 59.** Nothing goes to the repo root, `version.json` or main without him. **Note that `dist/` is
+gitignored** (`.gitignore:1`), so the built pages are NOT in the repo: the published copies live at the repo root and
+only Ian puts them there.
 
-**Every per-man item is now settled, and there is nothing queued.** Basketball and hockey were flat and are wired at
-engine 60. Soccer, baseball and football were already per-man. The live play-by-play was the last open item: it was
-built, measured and **reverted**, because engine 59 already favours the better back by 1.42 yards a carry within a
-drive and the change cut that to 0.83. Nothing of it remains in `src/`.
-
-**Hockey's headroom is the one thing left anywhere, and it is Ian's game-feel call:** elite finishers end about 17%
-above their shot share where real hockey's best roughly double the league rate; `HK_SHOT_W` is 0.02 and the drift
-sits inside noise.
+**Nothing is queued. Every per-man item is settled and hockey's weight is raised.** Basketball and hockey are wired
+at engine 60; soccer, baseball and football were already per-man; the live play-by-play was built and reverted.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
@@ -569,6 +565,46 @@ and the rebuilt pages are byte-identical to the committed ones.
 - **A fifth silent instrument failure, and the second that would have reported success.** The first band test
   asserted only that the spread exceeded 0.15; engine 59's own scatter is 0.23, so it printed MATCH at engine 60
   while the page under test had never been rebuilt and 60 was byte-identical to 59.
+
+**HK_SHOT_W RAISED FROM 0.02 TO 0.05, with a real target and a bug fixed on the way. Ian said "Raise HK_SHOT_W" at
+about 13:50.**
+
+**The target is measured now, not recalled.** I had written that hockey's best "roughly double the league rate" and
+flagged it as my recollection. Hockey-Reference 2023-24, 355 skaters with 100 shots or more, pooled 11.17%:
+
+| percentile | shooting % | ratio to the league |
+|---|---|---|
+| 10th | 5.40 | 0.48x |
+| 50th | 11.10 | 0.99x |
+| 90th | 16.20 | **1.45x** |
+| 95th | 18.10 | 1.62x |
+| the best man | 24.5 | 2.19x |
+
+"Roughly double" is true only of the single best man. And these are OBSERVED rates: at about 150 shots, binomial
+noise alone is roughly 2.6 points on an 11.17 mean, so the true spread of ABILITY is narrower than the table.
+Deflating it puts the true 90th percentile near **1.38x**, which is the target the game's top band should hit.
+
+**A real bug was found doing it.** Raising the weight alone inflated scoring: at 0.05 with the old rating-centring,
+3.1507 goals a team a game against 3.0350 at 0.02, about +3.8%, while the favourite's win rate barely moved (0.5882
+to 0.5896). So it was pure scoring drift. The cause was NOT the centre, which `hkShotPool` already took as the
+shooting-weighted mean, but **logistic convexity**: near a base of 0.08 the curve is convex, so spreading men in
+log-odds lifts the average conversion however well centred they are.
+
+`hkShotP` now **renormalises on PROBABILITY**, dividing by the pool's own expected conversion so the weighted mean is
+exactly the base at any weight. Goals a team a game: 3.0130 at 0.02 and 3.0247 at 0.05 on one seed, 3.0840 against
+3.0943 on a second. A drift of about **0.011** where the seed-to-seed difference is 0.071. Basketball's free throws
+failed this way once and were fixed by recentring on the typical shooter; this carries that lesson one step further,
+from the rating to the probability.
+
+**Bands at the new default**, engine 60: 0.771, 0.812, **1.000**, 1.180, **1.431**. Monotonic, and the
+weighted-mean band sits at exactly 1.000, which is the renormalisation showing itself. 1.431 against a corrected
+real target of about 1.38 to 1.45.
+
+**Engine 59 untouched:** the hockey golden still MATCHes `d06a1d4c9b6ecd31`.
+
+**A method note worth keeping: `test/golden.js` takes a FILE PATH, not a league name.** `node test/golden.js --fast
+nhl` silently tests `dist/football-coach.html`, the default. Every golden run earlier tonight that passed a league
+name was testing the college football page. Pass `dist/hockey-coach-pro.html` and so on.
 
 ## THE FINDING OF THE AFTERNOON: a player's rating does not affect what happens on the field
 
