@@ -186,7 +186,14 @@ function nflDraftClass(u,team){
     const rng=new RNG((((u.seed||0)*2654435761)^(u.year*7919)^0x5bd1e995)>>>0);
     const list=nflProspects(rng,Math.round(Math.max(2,MLB_ROUNDS)*32*DRAFT_K.deep),new RNG((((u.seed||0)*2654435761)^(u.year*7919)^0x7ab1)>>>0),Math.round(2*32*DRAFT_K.deep)); list.forEach((p,i)=>p.pid=i);
     // no two prospects in one class share a name (two "Tanner Mbeki"s: Grokbot); renamed by hash, so no draw moves
-    { const seen=new Set(); list.forEach(p=>{ let n=p.n, k=0; while(seen.has(n)&&k<LAST.length){ n=n.split(" ")[0]+" "+LAST[(strHash(p.n+"|"+p.pid)+k)%LAST.length]; k++ } p.n=n; seen.add(n) }) }
+    { const seen=new Set();
+          /* round 167, engine 59, measured: the class was distinct within ITSELF but never against the league, so
+             48 of 211 drafted men in pro football carried a name the board had already shown and lost it to
+             distinctLeague at the summer commit, forename replaced, surname kept. Two testers hit it. Seeding
+             `seen` with every name already in the league means the class is drawn clear of them and no drafted man
+             is renamed afterwards. Gated, since it moves every class a new career draws. */
+          if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=59)NAMES.forEach(t=>(u.roster[t]||[]).forEach(p=>{ if(p&&p.n)seen.add(p.n) }));
+          list.forEach(p=>{ let n=p.n, k=0; while(seen.has(n)&&k<LAST.length){ n=n.split(" ")[0]+" "+LAST[(strHash(p.n+"|"+p.pid)+k)%LAST.length]; k++ } p.n=n; seen.add(n) }) }
     u.draftClass={year:u.year,list:list};
   }
   const C=u.draftClass;

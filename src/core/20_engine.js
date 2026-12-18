@@ -639,7 +639,14 @@ function distinctLeague(u){
     // (round 74, engine 4: a man who has played a season keeps it over one who joined the league this summer: a keeper you
     // sold was renamed at his new club because a squad-filler at yours was drawn with his name)
     const vet=x=>ENGINE_V>=4&&x.p.peak!==undefined?1:0;
-    list.sort((a,b)=>(vet(b)-vet(a))||((mine.has(b.t)?1:0)-(mine.has(a.t)?1:0))||((b.p.yrsHere||0)-(a.p.yrsHere||0))||((b.p.age||0)-(a.p.age||0)));
+    /* round 167, engine 59, measured: seeding the draft class against the league took the renamed draftees in pro
+       football from 48 of 211 to 9. The 9 left collide with men GENERATED LATER IN THE SUMMER (roster fillers and
+       the like), who are newcomers too, so `vet` cannot separate them and a squad-filler at another club could
+       take a name the draft board had already shown. A man drafted in this class has been seen by name, so he
+       outranks a later newcomer. It sits BELOW `vet`, so round 74's rule is untouched: a man who has played a
+       season still keeps his name over one who joined this summer. */
+    const seenAtDraft=x=>(ENGINE_V>=59&&x.p.drafted&&x.p.draft&&x.p.draft.year>=((u&&u.year)||0)-1)?1:0;
+    list.sort((a,b)=>(vet(b)-vet(a))||(seenAtDraft(b)-seenAtDraft(a))||((mine.has(b.t)?1:0)-(mine.has(a.t)?1:0))||((b.p.yrsHere||0)-(a.p.yrsHere||0))||((b.p.age||0)-(a.p.age||0)));
     list.slice(1).forEach(x=>{ const p=x.p, sp=p.n.indexOf(" "), last=sp>0?p.n.slice(sp):"", h=strHash(p.n+"|"+x.t+"|"+x.i);
       const NF=(natOn()||(LEAGUE.nat&&(u.engV||0)>=LEAGUE.nat.v))&&typeof natFirstPool==="function"?natFirstPool(p.n):null, G=NF||F;   // round 115: a first name from his country's pool (round 117: a new career's too, before its season sets the engine)
       let done=false; for(let k=0;k<G.length;k++){ const n=G[(h+k)%G.length]+last; if(!taken.has(n)&&!(NF&&natReal(n))){ p.n=n; taken.add(n); done=true; break } }

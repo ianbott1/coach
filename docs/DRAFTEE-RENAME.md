@@ -68,3 +68,32 @@ before that run. Nothing here is a measurement: it is a reading of the sort and 
 the protected set, and it stands or falls on a run. The reproduction has to come first, and the machine was busy
 with `sc-watch` when this was written. Do not build from this file until a run shows a drafted man being renamed
 and shows which branch did it.
+
+
+## FIXED, engine 59, measured in every sport that drafts
+
+Two halves, both gated on engine 59 so no existing career's class moves.
+
+1. **`nflDraftClass` seeds its de-duplication with the league** (`src/leagues/{nfl,nba,nhl,mlb,epl}/26_offseason.js`).
+   The block was already there, added for Grokbot's earlier "two Tanner Mbekis", but `seen` started empty, so the
+   class was distinct within itself and never against the 1,280 men already in the league. Seeding it with every
+   name on every roster took pro football from 48 of 211 to **9**.
+2. **`distinctLeague` ranks a man seen at the draft above a later newcomer** (`src/core/20_engine.js:641`). The 9
+   left collided with men generated LATER in the summer (roster fillers), who are newcomers too, so `vet` could not
+   separate them and a squad-filler at another club could take a name the board had shown. The new key sits BELOW
+   `vet`, so round 74's rule is untouched: a man who has played a season still keeps his name.
+
+| sport | engine 58 (an existing career) | engine 59 |
+|---|---|---|
+| pro football | **48 of 211** renamed | **0** |
+| pro hockey | **11 of 43** | **0** |
+| pro basketball | **8 of 53** | **0** |
+| pro baseball | **11 of 81** | **0** |
+| soccer | 0 of 0 | 0 of 0 |
+
+**78 of 388 drafted men renamed before, none after**, and engine 58 still reports 48 in pro football, so an
+existing career draws exactly the class it drew before.
+
+**Not covered:** soccer reports 0 of 0, meaning the probe found no man marked drafted in that class, so soccer is
+UNMEASURED rather than fixed; its file took the same edit. And the whole measurement is of the class against the
+roster, not of draft night's own screen, so it does not prove what a player reads on the board.
