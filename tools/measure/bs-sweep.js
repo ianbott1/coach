@@ -28,23 +28,24 @@ function season(dose){
   let guard=0;
   while(A.SEA.phase!=='done'&&guard++<700){ A.doAdvance();
     let n=0; while(A.live&&!A.live.done&&n++<900){ A.live.ask?A.answerLive(A.live.ask.dp.opts[0][0]):A.liveTick() } }
-  let rf=0,ra=0,gs=0,hf=0,ha=0;
+  let rf=0,ra=0,gs=0;
   A.SEA.weeks.forEach(W=>(W.games||[]).forEach(g=>{ if(!g||g.hp==null)return;
     const mine=g.home===my?'h':(g.away===my?'a':null); if(!mine)return; gs++;
     if(mine==='h'){ rf+=g.hp; ra+=g.ap } else { rf+=g.ap; ra+=g.hp }
-    /* HITS, from the innings' own running total, which is the last `hits` entry (round 165: it is cumulative) */
-    const D=g.innings||g.inn||[]; if(D.length){ const L=D[D.length-1];
-      if(L&&L.hits!=null){ /* one running total a game; split is not carried, so count it as the game's hits */ hf+=0 } }
+    /* The HITS columns went in round 167. They were dead twice over AND reported a confident zero: both
+       blocks walked `g.innings`, which this game does not have (the field is `g.drives`), and the first then
+       added a literal 0 whatever it found. A measuring tool that prints 0 for "no effect" is worse than one
+       that prints nothing, so these were removed rather than patched.
+       What a replacement must settle, measured 17 December: the per-entry `hits` IS there and is a cumulative
+       PAIR, the last entry carrying the game's total ([5,13] over [[1,0],[3,3],...]). Its ORDER is NOT
+       established. The events cannot settle it: `e.hit` is a flag on run-scoring events, not a hits counter,
+       and counting it gave 101 hits across 24 games where the true figure is an order higher. Establish the
+       order against the box score before trusting either element. */
   }));
-  /* the at-bat ledger carries the hits per side: ev entries with hit=1 */
-  A.SEA.weeks.forEach(W=>(W.games||[]).forEach(g=>{ if(!g||g.hp==null)return;
-    const mine=g.home===my?'home':(g.away===my?'away':null); if(!mine)return;
-    (g.innings||[]).forEach(d=>(d.ev||[]).forEach(e=>{ if(!e||!e.hit)return;
-      if(e.side===mine)hf+=e.hit; else ha+=e.hit })) }));
   const rec=A.SEA.rec[my]||[0,0];
-  return {w:rec[0]|0,l:rec[1]|0,rf,ra,gs,moved,hf,ha};
+  return {w:rec[0]|0,l:rec[1]|0,rf,ra,gs,moved};
 }
 const a=season(0), b=season(DOSE);
 if(a.gs!==b.gs)console.log(`  NOTE games played differ: ${a.gs} vs ${b.gs}`);
 const d=(x,y)=>`${y-x>=0?'+':''}${y-x}`;
-console.log(`PAIR ${KEY} +${DOSE} seed ${SEED} ${CLUB}: wins ${a.w}->${b.w} (${d(a.w,b.w)})  runs for ${a.rf}->${b.rf} (${d(a.rf,b.rf)})  against ${a.ra}->${b.ra} (${d(a.ra,b.ra)})  HITS for ${a.hf}->${b.hf} (${d(a.hf,b.hf)})  against ${a.ha}->${b.ha} (${d(a.ha,b.ha)})  dosed ${b.moved}`);
+console.log(`PAIR ${KEY} +${DOSE} seed ${SEED} ${CLUB}: wins ${a.w}->${b.w} (${d(a.w,b.w)})  runs for ${a.rf}->${b.rf} (${d(a.rf,b.rf)})  against ${a.ra}->${b.ra} (${d(a.ra,b.ra)})  dosed ${b.moved}`);

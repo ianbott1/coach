@@ -8311,3 +8311,28 @@ engine change is football's and football's own tests cover it.
 measured. Soccer's stamina is the one shape field the one-field instrument cannot move far enough to settle.
 Baseball's shape was never swept. Basketball's three-point fix names a man who hit a three in that period, not the
 man who hit that one.
+
+## Round 167 (engine 59, in progress): the four-man line, and the tight end's label
+
+- **The offensive line is four men, not one** (engine 59, `src/football/50_drives.js`). `fbShapeOf` took the first
+  fit man, so slots 24 and 34 contributed nothing though the drawn eleven shows them as linemen. Scale constant
+  2.14 measured so the league spread is unchanged (blk SD 0.1440 to 0.1431, str 0.1396 to 0.1408, arm and acc
+  untouched). Acceptance on both engines: dosing slots 24 and 34 leaves 58 UNMOVED 4 of 4 and moves 59 4 of 4.
+  Calibration over 128 club-seasons a side: points per game 44.91 to 45.56, club win SD 3.20 to 3.30. Worth about
+  0.3 wins per SD of profile. **Not switched on**: `ENGINE_NOW` is still 58.
+- **The tight end is labelled TE on the roster grid** (display, gated on `fbOff51On`). The grid prints one position
+  label per row covering both men, so the tight end, the second man at the receiver's spot, read as a "Possession
+  receiver" with "tight end" nowhere on the screen. Measured either side: TE 0 times before on 89,550 chars naming
+  all 40 men, once after. The core caller emits nothing where a sport names no second position, and hockey and pro
+  basketball MATCH as witnesses.
+- **Measured, not changed: ratings DO drive what happens.** `tools/measure/fb-tgtlean.js` over 384 receiving men
+  across 32 clubs: correlation 0.6985 between a man's target weight and his rating, so a man 20 points better is
+  targeted about 25% more often, through the drive clip's `B.tw = RCW[j]*fbTgtLean(p)` on engine 44 and up. Club
+  strength also follows the roster (`u.trueBase=rosterElo` at creation and at every offseason), and injury cost
+  reads a man's rating live. **Three earlier readings of mine said otherwise and all three were retracted**; they
+  were nulls from probes that could not reach what they tested. An attempt to add a rating tilt to four flat draws
+  was built, measured INERT (byte-identical at K=0 and K=8 in every seed, touchdown catches included) and reverted.
+- Targeted tests on the final build: 20 MATCH; `boxscores` 5 of 51 and `fb-full`'s Clemson case are both known
+  pre-existing. `fb-motion` MATCHes run alone. The two full football goldens move in `universe`, which is
+  pre-existing staleness: the committed fast and full records of pro football already differ there for the same
+  case.

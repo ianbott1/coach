@@ -27,7 +27,7 @@ for(const [f,t,id] of G){
   const hurtWas=bad;
   const p=await b.newPage({viewport:{width:1265,height:900}}), errs=[];
   p.on('pageerror',e=>errs.push(e.message));
-  await p.goto('file://'+path.join(DIST,f)); await p.waitForTimeout(400);
+  await p.goto('file://'+path.resolve(DIST,f)); await p.waitForTimeout(400);
   // the panel is the full match's: S.highlights="full" before the game starts
   await p.evaluate(([t])=>{ newDynasty(t,5,'T'); S.title=false; S.guide=false; S.highlights='full'; S.lsAll=true; S.pbpOpen=true; render(); for(let k=0;k<8&&!live;k++)doAdvance() },[t]);
   /* read every frame and keep the last one: the bar and a touchdown are not there in the first minute, and the

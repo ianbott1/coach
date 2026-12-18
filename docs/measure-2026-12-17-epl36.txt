@@ -1,0 +1,6 @@
+PAIR epl fin +36 seed 1: wins 10->13 (+3)  for 48->66 (+18)  against 78->73 (-5)  games 41  dosed 20 of 24, 4 lack the key
+PAIR epl fin +36 seed 2: wins 8->15 (+7)  for 52->57 (+5)  against 80->74 (-6)  games 43  dosed 20 of 24, 4 lack the key
+PAIR epl fin +36 seed 3: wins 11->11 (+0)  for 57->56 (-1)  against 72->71 (-1)  games 42  dosed 20 of 24, 4 lack the key
+PAIR epl fin +36 seed 4: wins 5->8 (+3)  for 35->66 (+31)  against 95->104 (+9)  games 45  dosed 20 of 24, 4 lack the key
+PAIR epl fin +36 seed 6: wins 14->14 (+0)  for 49->55 (+6)  against 64->81 (+17)  games 41  dosed 20 of 24, 4 lack the key
+PAIR epl fin +36 seed 5: wins 8->9 (+1)  for 32->57 (+25)  against 70->89 (+19)  games 46  dosed 20 of 24, 4 lack the key

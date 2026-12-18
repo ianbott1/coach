@@ -15,7 +15,7 @@ const GAMES=[['football-coach.html','Clemson'],['football-coach-pro.html','Detro
   for(const [file,team] of GAMES){
     const ctx=await b.newContext({...devices['iPhone 13']}); const p=await ctx.newPage();
     p.on('pageerror',()=>{});
-    await p.goto('file://'+path.join(DIST,file));
+    await p.goto('file://'+path.resolve(DIST,file));
     await p.waitForFunction(()=>typeof window.newDynasty==='function'||document.querySelector('#app'),{timeout:30000}).catch(()=>{});
     const ok=await p.evaluate(async(tm)=>{
       try{

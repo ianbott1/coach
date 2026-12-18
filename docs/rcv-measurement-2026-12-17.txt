@@ -1,0 +1,7 @@
+    the BETTER man is at slot 3, against the slot's own 38% bias. gap 40 rating points.
+    seed      5   58: 105/130 = 55.3%    59: 112/121 = 51.9%
+    seed      7   58: 101/153 = 60.2%    59: 98/129 = 56.8%
+    seed 123456   58: 75/145 = 65.9%    59: 103/147 = 58.8%
+    seed     99   58: 90/135 = 60.0%    59: 96/138 = 59.0%
+    MEAN share for the better man:  engine 58 60.4%   engine 59 56.6%
+    >>> NO CLEAR EFFECT: do not claim one

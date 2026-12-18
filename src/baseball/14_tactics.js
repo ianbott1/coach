@@ -96,9 +96,11 @@ function sportTacCpu(sea){
    holds at worstOther=0.000. This does the same: the mean over the nine who bat of (attribute - that man's rating),
    on the same /20 scale the advice bands were written for. */
 const BS_SHK=["con","pow","eye","dis","spd","arm","fld","gap","stl","bsr","avk","clu"];   /* baseball's own names (ATTRS), as b48ae3f6 defined them */
-/* The scale the advice bands read. The old divisor was 20 and had never run, so nothing calibrated it: measured over
-   30 clubs x 4 fitted options at 20, the fits spanned -0.117..+0.117 and the two strong bands (|v|>0.12, "Your men
-   are built for this" / "This asks your men for what they haven't got") NEVER fired, with 75 of 120 flat. */
+/* The scale the advice bands read. The old divisor was 20 and had never run, so nothing calibrated it.
+   CORRECTED 17 December on 360 fits (3 seeds; the earlier figure here came from ONE seed, 120 fits, and said the
+   two strong bands never fire): the fits span -0.175..+0.206 and |v|>0.12 fired 4 and 6 times in 360, so those
+   bands are RARE, NOT DEAD. They were recalibrated to 0.08/0.03 in sportTacFit below, measured there at
+   6% / 22% / 38% / 24% / 10%. The divisor is unchanged: it feeds the simulation's own fit, the bands are words. */
 const BS_SHK_DIV=20;   /* the scale this ran on while it worked, 13-14 December */
 function bsTacShape(sea,team){
   /* Gated at 58, Ian's call of 16 December after the measurement below. Ungating to 51 was tried and reverted:
@@ -154,7 +156,14 @@ function sportTacFit(k,o){
     const A=BS_TAC[k]; if(!A||!A.opts[o]||!A.opts[o].fit)return "";
     const S0=bsTacShape(SEA,SEA.userTeam); if(!S0)return "";
     const v=bsTacFit(S0,A.opts[o]);
-    return v>0.12?"Your men are built for this.":v>0.04?"This suits your lineup.":
-           v<-0.12?"This asks your men for what they haven't got.":v<-0.04?"Your lineup is better suited to something else.":
+    /* Round 167, calibrated against the fits this actually produces (tools/measure/bs-bands.js, 360 fits over
+       3 seeds x 30 clubs x 4 fitted options): the span is -0.175..+0.206 with a median of -0.005, so the shipped
+       0.12 fired "built for this" 4 times in 360 (1%) and "haven't got" 6 (2%), while flat took 54%. A band a
+       player meets once in a hundred reads tells him nothing. These sit near the 10th and 90th percentile and the
+       35th and 65th, which gives 6% / 23% / 37% / 24% / 10%.
+       FOR THE RECORD: the earlier claim that the two strong bands NEVER fire was measured on 120 fits (one seed)
+       and is wrong. They fire, rarely. Display only: these thresholds are words, not the simulation's own fit. */
+    return v>0.08?"Your men are built for this.":v>0.03?"This suits your lineup.":
+           v<-0.08?"This asks your men for what they haven't got.":v<-0.03?"Your lineup is better suited to something else.":
            "Your men take this either way.";
   }catch(e){ return "" } }

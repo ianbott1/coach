@@ -208,6 +208,56 @@ const ANSWERS = {
 const HK_TELL = { forecheck:[2.0,0.6,0.7], trap:[0.5,2.1,0.5], cycle:[0.6,0.6,2.0] };
 const HK_TELL_BASE=[0.7,0.7,0.7];
 function shotsIn(rng,lam){ return Math.max(0,Math.round(rng.gauss(lam,Math.sqrt(Math.max(lam,0.01))*HK.shotSd))) }
+/* ============ round 170 (engine 60): the man who takes the shot ============
+   Every shot was resolved at `rng.r()<p`, where p is HK.sh adjusted by the two TEAMS: the finishing edge, the lines,
+   the goalie. No skater was in it. Who SCORED was then chosen afterwards from `u`, a number the engine draws and
+   hkWPick maps to a dressed man weighted by shooting, so hockey already credited goals by rating. What it never did
+   was let the man taking the shot decide whether it went in.
+
+   Hockey can be done with ONE draw serving both, which basketball could not: `u` already picks the scorer, so if the
+   engine draws it BEFORE resolving the shot and uses that man's rating, the man who decided the shot is exactly the
+   man the namer will credit. No record changes and no new field: `u` was always on the event.
+
+   hkWPickO walks the list exactly as hkWPick does, so the engine and the namer land on the same man. The reference
+   is the side's OWN weighted mean, as in basketball, because p already carries the team's quality. */
+function hkWPickO(L,x,not){ const T=L.reduce((t,o)=>t+(o.n===not?0:o.w),0); if(!(T>0))return null; let v=x*T;
+  for(const o of L){ if(o.n===not)continue; v-=o.w; if(v<0)return o } const r=L.filter(o=>o.n!==not); return r.length?r[r.length-1]:null }
+/* round 172: raised from 0.02 to 0.05, against REAL shooting percentages rather than a recollection. Hockey-Reference
+   2023-24, 355 skaters with 100 shots or more, pooled 11.17%: the 10th percentile man converts 0.48x the league rate,
+   the median 0.99x, the 90th 1.45x, the 95th 1.62x and the very best 2.19x. Those are OBSERVED rates, and at about
+   150 shots binomial noise alone is roughly 2.6 points on an 11.17 mean, so the true spread of ABILITY is narrower
+   than the table: deflating it gives a 90th percentile near 1.38x. At 0.02 the game's best band finished at 1.175x,
+   too flat. At 0.05 it finishes at 1.431x against a weighted-mean band of exactly 1.000, which is that corrected
+   target. The env override is kept for the next time this is tuned, as ENGINE_NOW does. */
+const HK_SHOT_W=+((typeof process!=="undefined"&&process.env&&process.env.HK_SHOT_W)||0.05);
+function hkShotPool(tm){ if(typeof hkDressed!=="function"||typeof HK_GW==="undefined")return null;
+  const L=hkDressed(tm,HK_GW,"sht"); if(!L||!L.length)return null;
+  let T=0; for(const o of L)T+=o.w; if(!(T>0))return null;
+  let mean=0; for(const o of L)mean+=o.w/T*((o.p&&typeof o.p.r==="number")?o.p.r:0);
+  return {L:L,mean:mean} }
+/* the shot: his finishing against his own side's typical shooter, so an average night is the old number */
+function hkShotP(pool,u,base){ if(!pool)return base;
+  const man=hkWPickO(pool.L,(u+0.5)/100);
+  if(!man||!man.p||typeof man.p.r!=="number")return base;
+  if(typeof actorScale!=="function"||typeof ENGINE_V==="undefined"||ENGINE_V<60)return base;
+  const b=Math.max(1e-6,Math.min(1-1e-6,base));
+  /* round 172: the pool is renormalised on PROBABILITY, not on rating. The weighted mean rating was already the
+     typical shooter (hkShotPool), but centring the rating is not enough: at a base near 0.08 the logistic is convex,
+     so spreading the men in log-odds raises the AVERAGE conversion even when the centre is exactly right. Measured
+     at HK_SHOT_W 0.05 with rating-centring alone: 3.1507 goals a team a game against 3.0350 at 0.02, about +3.8%,
+     with the favourite's win rate unmoved (0.5882 to 0.5896), so it was pure scoring drift and not a competitive
+     change. Dividing through by the pool's own expected conversion makes the weighted mean exactly the base at ANY
+     weight, which is what lets the weight be raised without re-tuning HK.sh. Basketball's free throws failed the
+     same way and were fixed by recentring on the typical shooter; this carries that lesson one step further, to
+     the probability rather than the rating. */
+  const L0=Math.log(b/(1-b)), sg=x=>1/(1+Math.exp(-x));
+  let Tw=0, ex=0;
+  for(const o of pool.L){ const w=o.w||0; if(!(w>0))continue; Tw+=w;
+    const rr=(o.p&&typeof o.p.r==="number")?o.p.r:pool.mean;
+    ex+=w*sg(L0+(rr-pool.mean)*HK_SHOT_W) }
+  const corr=(Tw>0&&ex>0)?b/(ex/Tw):1;
+  const z=Math.log(b/(1-b))+(man.p.r-pool.mean)*HK_SHOT_W;
+  return Math.max(1e-6,Math.min(0.99,1/(1+Math.exp(-z))*corr)) }
 function goalsFrom(rng,n,p){ let g=0; for(let i=0;i<n;i++)if(rng.r()<p)g++; return g }
 function hkRead(T){
   const n=Math.max(1,T.n), out={};
@@ -429,16 +479,23 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     const sv=[];   // round 70: every shot stopped, for the highlights (Ian: "more saves"); placed by count, no draws
     let taken=0;   // engine 27: the shots a power play took before its goal ended it
     const shoot=(side,n,p,pp,xk,tm,tag)=>{ const G=st.S[other(side)]; let g=0; taken=0;
+      /* engine 60: the shooting side's men, so the one taking each shot decides it. Built once a spell, not a shot. */
+      const SP=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=60&&ctx&&ctx.tm)
+        ? hkShotPool(side==="home"?ctx.tm[0]:ctx.tm[1]) : null;
       for(let i=0;i<n;i++){ G.sa++; taken++; G.xga+=(pp?HK.ppSh:HK.sh)*(xk||1);
         // engine 20 (round 106): a power play's shots inside its two minutes (they were spread over the five, so the full
         // match drew a side short for up to five); no draw
         const pm=pp&&ENGINE_V>=20&&st.penAt?st.penAt[other(side)]:null, at=tm!=null?tm:pm!=null?Math.min(t0+span-0.01,pm+2*(i+0.5)/n):t0+span*(i+0.5)/n;
-        if(!(rng.r()<Math.max(0.01,p))){ sv.push(Object.assign({m:at,side:other(side),k:"sv",pp:!!pp,u:(s*31+i*13+sv.length*7+(side==="home"?3:5))%100},tag||{})); continue }
+            /* engine 60: draw the scorer's number FIRST and let that man's finishing decide the shot, then put the
+               same number on the event, so the man who decided it is the man the namer credits. Below 60 no draw is
+               taken here at all and the stream is untouched. */
+            const u60=SP?rng.int(100):null, pEff=SP?hkShotP(SP,u60,p):p;
+        if(!(rng.r()<Math.max(0.01,pEff))){ sv.push(Object.assign({m:at,side:other(side),k:"sv",pp:!!pp,u:(s*31+i*13+sv.length*7+(side==="home"?3:5))%100},tag||{})); continue }
         { g++; G.ga++;
           // was it soft? A goalie on a bad night lets in more that he should stop
           const bad=G.form>HK.offBy/2, zg=glOf(other(side),G.backupIn), soft=rng.r()<(bad?HK.softBad:HK.softOk)*(zg?Math.exp(-HK44.cm*zg.cm):1);
           if(soft){G.soft++; G.lastSoft=true} else G.lastSoft=false;
-          const gm=tm!=null?tm:minute(); ev.push(Object.assign({m:pm!=null?Math.min(t0+span-0.01,pm+(gm-t0)/span*2):gm,side:side,k:"goal",pp:!!pp,soft:soft,u:rng.int(100)},tag||{}));
+          const gm=tm!=null?tm:minute(); ev.push(Object.assign({m:pm!=null?Math.min(t0+span-0.01,pm+(gm-t0)/span*2):gm,side:side,k:"goal",pp:!!pp,soft:soft,u:(u60!=null?u60:rng.int(100))},tag||{}));
           // engine 27 (round 113; Muse: "Anaheim scored twice on a single holding minor"): a minor ends on the first
           // power-play goal, and the shots it would have had after it aren't taken
           if(pp&&ENGINE_V>=27)break } }

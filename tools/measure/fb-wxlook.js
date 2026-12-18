@@ -17,7 +17,7 @@ let bad=0, checks=0; const ok=(c,m)=>{ checks++; if(!c){ bad++; console.log('  F
  const b=await chromium.launch();
  const p=await (await b.newContext({viewport:{width:1000,height:700}})).newPage();
  const errs=[]; p.on('pageerror',e=>errs.push(e.message));
- await p.goto('file://'+path.join(DIST,'football-coach-pro.html')); await p.waitForTimeout(400);
+ await p.goto('file://'+path.resolve(DIST,'football-coach-pro.html')); await p.waitForTimeout(400);
  const R=await p.evaluate(()=>{
    newDynasty('Chicago',7,'T'); S.title=false; S.guide=false; S.highlights='full'; render();
    for(let k=0;k<4&&!live;k++)doAdvance();

@@ -106,12 +106,23 @@ const LEAGUE={
     champions:"champions",
     org:"Club", orgs:"clubs", group:"Division", rank:"Position",
     groupShort:"Div",
-    standingsNote:`<div class="note">Record W-D-L: three points a win, one a draw; then goal difference, then
-      goals scored (GD: goal difference). The edge marks each division's places:
-      <span class="zkey" style="background:var(--turf)"></span>promotion
-      <span class="zkey" style="background:var(--sodium)"></span>play-offs
-      <span class="zkey" style="background:#2F6FB5"></span>Champions League
-      <span class="zkey" style="background:var(--flag)"></span>relegation.</div>`,
+    /* round 167, measured: this was a fixed string, so EVERY division's table printed "Champions League" in its
+       key, the National League included, and a tester reported Carlisle and the rest as being in it. The note now
+       names only the places the divisions on screen actually have. */
+    standingsNote:(order)=>{
+      const ds=(order&&order.length?order:Object.keys(typeof DIVS!=="undefined"?DIVS:{}));
+      const tiers=ds.map(c=>(typeof DIVS!=="undefined"&&DIVS[c])?DIVS[c].tier:1);
+      const low=tiers.length?Math.min.apply(null,tiers):1, high=tiers.length?Math.max.apply(null,tiers):1;
+      const z=(col,lab)=>`<span class="zkey" style="background:${col}"></span>${lab}`;
+      const bits=[];
+      if(low>1)bits.push(z("var(--turf)","promotion"));
+      if(high>1)bits.push(z("var(--sodium)","play-offs"));
+      if(low===1)bits.push(z("#2F6FB5","Champions League"));
+      bits.push(z("var(--flag)","relegation"));
+      return `<div class="note">Record W-D-L: three points a win, one a draw; then goal difference, then
+      goals scored (GD: goal difference). The edge marks ${ds.length>1?"each division's":"this division's"} places:
+      ${bits.join("\n      ")}.</div>`;
+    },
     ranking:"the table", top:"the table", entered:"Up to ",
     orgNote:base=>`Club stature is the slow-moving baseline &mdash; support, revenue, history. Measured
       against where each club stood in ${base}.`,

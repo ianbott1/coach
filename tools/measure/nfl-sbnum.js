@@ -6,7 +6,7 @@ const {chromium}=require('playwright'), path=require('path');
 const DIST=path.resolve(process.argv[2]||'dist');
 (async()=>{ const b=await chromium.launch(); const p=await (await b.newContext({viewport:{width:1100,height:800}})).newPage();
  const errs=[]; p.on('pageerror',e=>errs.push(e.message));
- await p.goto('file://'+path.join(DIST,'football-coach-pro.html')); await p.waitForTimeout(400);
+ await p.goto('file://'+path.resolve(DIST,'football-coach-pro.html')); await p.waitForTimeout(400);
  const r=await p.evaluate(async()=>{
    newDynasty('Chicago',7,'T'); S.title=false; S.guide=false; S.watchSpeed='instant'; S.highlights='off'; render();
    /* The label itself, from the method that builds it, not scraped out of concatenated page text: the first cut

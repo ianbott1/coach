@@ -117,25 +117,33 @@ const NOMOD={share:0,p2:0,p3:0,to:0,f2:1};
 function possession(rng, edge, mode, st, pressed, m){
   const A=bbAggr(mode); m=m||NOMOD;
   if(pressed){ if(rng.r()<BB.pressTO){st.to++; return 0} edge+=BB.pressEasy }   // against the press
-  if(rng.r() < BB.toBase - edge*BB.toGap*0.1 + m.to){ st.to++; return 0 }
+  if(rng.r() < BB.toBase - edge*BB.toGap*0.1 + m.to){ st.to++;
+    /* engine 60: WHO lost it. The RATE is still team-level, so this is crediting only, and said so. */
+    if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=60&&m&&m.sh&&m.sh.to){
+      const jt=bbShotPick(rng,m.sh.to); if(jt>=0)(st.who||(st.who=[])).push(6,jt) }
+    return 0 }
   for(let tries=0;tries<3;tries++){
     const three = rng.r() < (bbV26()?Math.max(BB26_SHR[0],Math.min(BB26_SHR[1],A.three+m.share)):Math.max(0.05,Math.min(0.85,A.three+m.share)));
     // talent is worth the same per shot either way (2/3 of the edge on a
     // three), so taking more threes adds variance, not an edge
     const pMake = (three?BB.three+edge*2/3+m.p3:BB.two+edge+m.p2);
     if(rng.r() < (three?BB.foul3:BB.foul2*m.f2)){          // fouled in the act
-      const n=three?3:2; let pts=0; st.fta+=n;
-      for(let i=0;i<n;i++) if(rng.r()<BB.ft){pts++; st.ftm++}
-      return pts;
+      const n=three?3:2; st.fta+=n;
+      return ftTrip(rng,m,st,n,st);   /* engine 60: one man takes the whole trip, and he is recorded */
     }
     if(three)st.tpa++; else st.fga2++;
-    if(rng.r() < pMake){
+    if(bbShotMake(rng,m,three,pMake,st)){
       if(three)st.tpm++; else st.fgm2++;
       let pts=three?3:2;
-      if(!three&&rng.r()<BB.and1){st.fta++; if(rng.r()<BB.ft){pts++;st.ftm++}}
+      if(!three&&rng.r()<BB.and1){st.fta++; pts+=ftTrip(rng,m,st,1,st)}
       return pts;
     }
     if(rng.r() >= BB.oreb+(m.or||0)) return 0;        // defense rebounds (engine 11: the two sides' Rebounding)
+    /* engine 60: WHO got the offensive board. Whether it happened stays the team's business, since a rebound is
+       contested by five men a side. This records the engine's man so the box credits him instead of a second,
+       independent pick. He is CREDITED but does not yet DECIDE, which is stated rather than glossed. */
+    if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=60&&m&&m.sh&&m.sh.reb){
+      const jr=bbShotPick(rng,m.sh.reb); if(jr>=0)(st.who||(st.who=[])).push(5,jr) }
     st.oreb++;
   }
   return 0;
@@ -155,7 +163,39 @@ function gameState(seg,lead,eH,planH,planA){
 const blankTeamLine=()=>({to:0,fta:0,ftm:0,tpa:0,tpm:0,fga2:0,fgm2:0,oreb:0});
 /* Late, the team behind fouls: the leader goes to the line (two shots) and
    the trailer gets the ball back and hunts threes. */
-function foulTrip(rng,st){let p=0; st.fta+=2; for(let i=0;i<2;i++)if(rng.r()<BB.ft){p++;st.ftm++} return p}
+/* engine 60: the deliberate foul late in a close game. Its two call sites now pass the modifier (home takes modH,
+   away modA; both are in scope there, declared in the same block), so the man at the line decides these too. An
+   earlier version of this file left them flat and said so on the census; that gap is closed. Called without a
+   modifier it still falls back to the constant, which is what keeps every other caller safe. */
+function foulTrip(rng,st,m){ st.fta+=2; return ftTrip(rng,m,st,2,st) }
+/* A TRIP to the line: one man takes every throw of it, which is how basketball works and how the namer already
+   credits it. The first version redrew the shooter for each throw of the same trip, so a two-shot trip could be
+   taken by two different men; that is fixed here. He is recorded, so the namer credits the man who actually shot
+   rather than picking one again with its own dice. */
+function ftTrip(rng,m,L,n,st){
+  let made=0;
+  if(typeof ENGINE_V==="undefined"||ENGINE_V<60||!m||!m.sh||!m.sh.ft){
+    for(let i=0;i<n;i++)if(rng.r()<BB.ft){made++; if(st)st.ftm++} return made }
+  const pool=m.sh.ft, j=bbShotPick(rng,pool), man=j>=0?pool.P[j]:null;
+  if(!man||!man.pl||typeof man.pl.r!=="number"){
+    for(let i=0;i<n;i++)if(rng.r()<BB.ft){made++; if(st)st.ftm++} return made }
+  for(let i=0;i<n;i++){
+    const ok=(typeof actorRoll==="function")
+      ? actorRoll(rng,{r:man.pl.r},{r:pool.mean},BB.ft,BB_FT_W) : rng.r()<BB.ft;
+    if(ok){made++; if(st)st.ftm++} }
+  if(L)(L.who||(L.who=[])).push(4,j);
+  return made }
+/* kept for the band test and for any caller that still has only a list of ratings */
+function ftMake(rng,m){
+  if(typeof ENGINE_V==="undefined"||ENGINE_V<60)return rng.r()<BB.ft;
+  const pool=m&&m.sh&&m.sh.ft;
+  if(pool){ const j=bbShotPick(rng,pool), man=j>=0?pool.P[j]:null;
+    if(man&&man.pl&&typeof man.pl.r==="number")
+      return (typeof actorRoll==="function")?actorRoll(rng,{r:man.pl.r},{r:pool.mean},BB.ft,BB_FT_W):rng.r()<BB.ft }
+  if(!m||!m.ftr)return rng.r()<BB.ft;
+  const sh=bbFtShooter(rng,m.ftr);
+  if(sh===null)return rng.r()<BB.ft;
+  return (typeof actorRoll==="function")?actorRoll(rng,{r:sh},{r:bbFtMid()},BB.ft,BB_FT_W):rng.r()<BB.ft }
 
 /* Every side has a way of scoring: bombing threes, pounding the paint, or
    running pick-and-roll. Each leaves a mark on the shot chart (three-point
@@ -431,6 +471,20 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(GD&&!gbR&&(st.rot.home!=="normal"||st.rot.away!=="normal"||st.xm.home||st.xm.away))moE+=(rotElo("home",s)-rotElo("away",s))*BB.gapPerPoss/2;
     const ehH=g.eH-(onH?0:so)+(onA?0:sd)-rH+rA+moE, ehA=-g.eH-(onA?0:so)+(onH?0:sd)-rA+rH-moE;
     const modH=styleMod(H.off,A.def,A.prepd), modA=styleMod(A.off,H.def,H.prepd);
+    /* engine 60: who can be at the line rides on the modifier the possession already receives, so no signature
+       changes and no caller moves. Gated: below 60 ctx.ft does not exist and `ftr` is never set. */
+    if(ctx&&ctx.ft){ modH.ftr=ctx.ft.home; modA.ftr=ctx.ft.away }   /* kept for any career that stored a ctx.ft */
+    /* engine 60: the men themselves, for the shot. Built once a segment, not once a possession. The floor shares
+       use bbOnFr's plain reading, while the namer varies it by bench, star and rotation per stretch, so this is the
+       same weighting but not the identical one: recorded as a known difference rather than claimed as exact. */
+    if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=60&&ctx&&ctx.nm43&&typeof bbOnFr==="function"){
+      const mk=side=>{ const M=ctx.nm43[side]; if(!M||!M.P)return null;
+        const on=bbOnFr(M,false,false,false);
+        /* ft, reb and to use the same categories the namer weights those events by (w1, wo, wt), so the man the
+           engine picks is drawn from the same pool the namer would have drawn him from. */
+        return {two:bbShotPool(M,on,"pts2"), three:bbShotPool(M,on,"tpm"), ft:bbShotPool(M,on,"pts1"),
+                reb:bbShotPool(M,on,"reb"), to:bbShotPool(M,on,"ast")} };
+      modH.sh=mk("home"); modA.sh=mk("away") }
     /* round 151: shot selection, and what the other end does about it. share moves where the shots come from and to
        moves how often a possession is given away; neither changes how well a shot goes in. */
     if(typeof bbTacShare==="function"&&ctx.tm){
@@ -462,7 +516,12 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     // lines before and after it (no draws, so no game moves): [side 0 home / 1 away, turnovers, free throws tried, made,
     // threes tried, made, twos tried, made, offensive boards, late foul (1)]
     const pl=st.plog||(typeof bbV43==="function"&&bbV43())?[]:null, snapL=L=>[L.to,L.fta,L.ftm,L.tpa,L.tpm,L.fga2,L.fgm2,L.oreb];
-    const plRec=(sd,L,b,f)=>{ const a=snapL(L); pl.push([sd].concat(a.map((v,i)=>v-b[i]),[f?1:0])) };
+    /* engine 60: the men who took each shot ride in a PARALLEL list, not in the row. The row is documented at
+       72_highlights.js:175 as [side,to,fta,ftm,tpa,tpm,fga2,fgm2,oreb,late] and is read positionally in several
+       places, so its shape is left exactly alone and old replays keep parsing. pw[i] belongs to pl[i]. */
+    const pw=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=60)?[]:null;
+    const plRec=(sd,L,b,f)=>{ const a=snapL(L); pl.push([sd].concat(a.map((v,i)=>v-b[i]),[f?1:0]));
+      if(pw){ pw.push(L.who&&L.who.length?L.who.slice():0); if(L.who)L.who.length=0 } };
     for(let i=0;i<Math.max(nn,nA);i++){
       let b0=pl?snapL(st.lines.h):null;
       dh+=possession(rng,ehH,mH,st.lines.h,pressA,modH); if(pl){ plRec(0,st.lines.h,b0); b0=snapL(st.lines.a) }
@@ -492,8 +551,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       for(let k=0;k<4;k++){
         const behindH=foulH&&st.h+dh<st.a+da, behindA=foulA&&st.a+da<st.h+dh;
         if(!behindH&&!behindA)break;
-        if(behindA){ let b0=pl?snapL(st.lines.h):null; dh+=foulTrip(rng,st.lines.h); if(pl){ plRec(0,st.lines.h,b0,1); b0=snapL(st.lines.a) } da+=possession(rng,ehA,"push",st.lines.a); if(pl)plRec(1,st.lines.a,b0) }
-        else { let b0=pl?snapL(st.lines.a):null; da+=foulTrip(rng,st.lines.a); if(pl){ plRec(1,st.lines.a,b0,1); b0=snapL(st.lines.h) } dh+=possession(rng,ehH,"push",st.lines.h); if(pl)plRec(0,st.lines.h,b0) }
+        if(behindA){ let b0=pl?snapL(st.lines.h):null; dh+=foulTrip(rng,st.lines.h,modH); if(pl){ plRec(0,st.lines.h,b0,1); b0=snapL(st.lines.a) } da+=possession(rng,ehA,"push",st.lines.a); if(pl)plRec(1,st.lines.a,b0) }
+        else { let b0=pl?snapL(st.lines.a):null; da+=foulTrip(rng,st.lines.a,modA); if(pl){ plRec(1,st.lines.a,b0,1); b0=snapL(st.lines.h) } dh+=possession(rng,ehH,"push",st.lines.h); if(pl)plRec(0,st.lines.h,b0) }
       }
     }
     // the shot chart: attempts, points in the paint, ball screens; fouls called
@@ -525,6 +584,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(bn)d.bn=bn;
     if(GD&&ENGINE_V>=34&&(st.rot.home!=="normal"||st.rot.away!=="normal"))d.rot={home:st.rot.home,away:st.rot.away};   // round 120: the rotation each stretch was played on (no draws), for the box's minutes
     if(pl)d.pl=pl;
+    /* engine 60: who took each shot, alongside d.pl and only when there is something to say */
+    if(pl&&pw&&pw.some(x=>x))d.pw=pw;
     if(pl&&NM43&&typeof bbNameStretch==="function")bbNameStretch(d,NM43,ctx.seed||0);   // engine 43: every possession named (10_players)
     st.drives.push(d); return d;
     };
@@ -685,7 +746,85 @@ function clubClose(t,year){ return STYLE_KEYS[strHash(t+"|close|"+year)%STYLE_KE
 function bbNm43(h,a,year,step,sea){ const sd=strHash(h+"|"+a+"|"+year+"|"+step); return {home:bbNameMen(h,sea,strHash(sd+"|h")),away:bbNameMen(a,sea,strHash(sd+"|a"))} }
 function gameCtx(h,a,year,step,sea){ const _S=(typeof sea!=="undefined"&&sea)||(typeof SEA!=="undefined"?SEA:null), _gp={home:gamesPlayedBy(_S,h),away:gamesPlayedBy(_S,a)};  /* round 154: the opponent's real games, for the scouting prior */
    sea=sea||(typeof SEA!=="undefined"?SEA:null);
-  const on43=typeof bbV43==="function"&&bbV43()&&sea&&sea.roster, C=gameCtx0(h,a,year,step); C.gp=_gp; if(on43){ C.tm=[h,a,year,step]; Object.defineProperty(C,"nm43",{value:bbNm43(h,a,year,step,sea),enumerable:false}) } return C }
+  const on43=typeof bbV43==="function"&&bbV43()&&sea&&sea.roster, C=gameCtx0(h,a,year,step); C.gp=_gp; 
+      /* engine 60 once had `C.ft` here, an array of ratings for the free throw. It was ENUMERABLE, so it would
+         have ridden into every stored match record (`go`) and bloated careers for nothing. ctx.nm43 already carries
+         the men, with per-category ratings, and is non-enumerable, so the free throw now uses that instead and this
+         key is gone. The serialising keys are back to fav, close, seed, sh, rot, gp, tm. */ if(on43){ C.tm=[h,a,year,step]; Object.defineProperty(C,"nm43",{value:bbNm43(h,a,year,step,sea),enumerable:false}) } return C }
+/* ============ round 168 (engine 60): the man at the free-throw line ============
+   Ian: "Every pixel of player movement and action should ultimately be determined by their rating." A free throw is
+   the purest case anywhere in the seven games: no defender, no team, no tactics, only the man and the basket.
+   Measured before building (tools/measure/bb-freethrow.js): every free throw in both basketball games is made at
+   `rng.r()<BB.ft`, a constant, in three places (:128 fouled in the act, :135 the and-one, :158 foulTrip). On the
+   built page BB.ft is 0.785, and 450 rated men across 30 clubs, rated 40 to 66, share that one rate.
+   The men are reachable HERE, where the context is built, which is how pro football solved the same problem for its
+   kicker (leagues/nfl/28_specialists.js fbKickCtx threaded as ctx.kp). The key is gated, so below engine 60 the
+   context is byte-for-byte what it was and the replay records a career already holds do not change.
+   BB_FT_MID is basketball's MEASURED mean rating (tools/measure/rating-shape.js: 50.60 over 450 men), not a guess
+   and not 50: a man at the mean must shoot exactly BB.ft or the sport's free-throw rate moves on wiring alone. */
+/* MEASURED, and the first value here was WRONG in a way the league check caught. It was 50.6, basketball's mean
+   rating, and the league's free-throw rate rose from 0.785 to 0.8430, a drift of +0.0580, which is a clear scoring
+   change and fails this engine's own acceptance rule. The reason: bbFtShooter weights towards the better men, so
+   the man who actually SHOOTS averages 56.68 in the pro game and 58.49 in college, not 50.6. The reference must be
+   the typical SHOOTER, not the typical player. Keyed by league because the two pools differ by nearly two points. */
+/* Tuned once after measuring: at the raw weighted-pick averages the pro league still drifted +0.0195, which passes
+   the 0.02 rule but sits on its edge. Nudged up, which pulls the typical shooter back towards BB.ft. */
+const BB_FT_MID_BY={nba:58.2, ncaab:58.8};
+function bbFtMid(){ return BB_FT_MID_BY[(typeof LEAGUE!=="undefined"&&LEAGUE)?LEAGUE.id:"nba"]||56.68 }
+const BB_FT_W=0.035;
+/* ============ round 169 (engine 60): the man who takes the shot ============
+   `pMake` was `BB.two+edge` or `BB.three+edge*2/3`: the TEAM's edge, with no man in it. Measured before building,
+   and the finding is sharper than "no draw names a player": the box score is NOT rating-blind. bbNameStretch
+   (10_players.js:314) credits made threes weighted by each man's R.tpm, free throws by R.pts1 and misses by his
+   efficiency, using its OWN dice after the fact. So how many shots went in was decided with no reference to any
+   man, and only the ATTRIBUTION of that fixed total followed anyone's rating. A 66-rated shooter was credited with
+   more of the makes without ever having caused one.
+
+   The men are already at the game: ctx.nm43 carries them with per-category ratings, and bbOnFr gives each one his
+   share of the floor (measured: 15 men, shares summing to exactly 5.000). nm43 is NON-ENUMERABLE, so unlike the
+   ctx.ft array added for the free throw it rides into no stored match record.
+
+   The reference is the pool's OWN weighted mean, not a league constant. `edge` already carries the roster's quality
+   into pMake, so a league number would count the same ratings twice, on about 90 attempts a game. Against the
+   team's own mean, a side whose shooters are typical of itself is left exactly where it was, and only the
+   DIFFERENCE between the men actually taking the shots moves anything. */
+const BB_SHOT_W=0.025;
+/* the same weights the namer uses for a make: time on the floor, his rating for THAT shot, his scoring lean */
+function bbShotPool(M,on,kind){ if(!M||!M.P)return null;
+  const w=M.P.map((x,j)=>(on[j]||0)*((x.R&&x.R[kind])||0)*(x.sc||1));
+  let T=0; for(const v of w)T+=v; if(!(T>0))return null;
+  let mean=0; for(let j=0;j<w.length;j++)mean+=w[j]/T*(M.P[j].pl?M.P[j].pl.r:0);
+  return {w:w,T:T,mean:mean,P:M.P} }
+/* who takes THIS one: the INDEX into M.P, which is exactly what the namer needs (it reads M.P[j].j for the jersey) */
+function bbShotPick(rng,pool){ if(!pool)return -1;
+  let u=rng.r()*pool.T; for(let j=0;j<pool.w.length;j++){ u-=pool.w[j]; if(u<0)return j }
+  return pool.w.length-1 }
+/* The shot itself: the man against his own side's typical shooter, so an average night is the old number.
+   `L` is the team line the possession is accumulating into. The chosen man is RECORDED on it, in the order the
+   shots happened, so bbNameStretch can credit the very man who took each one instead of picking again with its own
+   dice. Without that the rating that decides a shot and the man the box score credits are two independent picks. */
+function bbShotMake(rng,m,three,base,L){
+  if(typeof ENGINE_V==="undefined"||ENGINE_V<60||!m||!m.sh)return rng.r()<base;
+  const pool=three?m.sh.three:m.sh.two;
+  if(!pool)return rng.r()<base;
+  const j=bbShotPick(rng,pool), man=j>=0?pool.P[j]:null;
+  if(!man||!man.pl||typeof man.pl.r!=="number")return rng.r()<base;
+  const made=(typeof actorRoll==="function")
+    ? actorRoll(rng,{r:man.pl.r},{r:pool.mean},base,BB_SHOT_W) : rng.r()<base;
+  if(L){ (L.who||(L.who=[])).push(three?(made?3:1):(made?2:0), j) }
+  return made }
+function bbFtCtx(sea,h,a){ if(typeof ENGINE_V==="undefined"||ENGINE_V<60)return undefined;
+  const R=sea&&sea.roster; if(!R||!R[h]||!R[a])return undefined;
+  /* the men who could be at the line: the rotation, by position weight, which is how the game already decides who
+     is on the floor. Ten a side keeps the context small enough to ride into the serialised replay copy. */
+  const side=t=>{ const men=(R[t]||[]).filter(p=>p&&typeof p.r==="number").slice(0,10).map(p=>p.r);
+    return men.length?men:null };
+  const H=side(h), A=side(a);
+  return (H&&A)?{home:H,away:A}:undefined }
+/* who takes this one: weighted towards the better men, since they are the ones with the ball when the foul comes */
+function bbFtShooter(rng,arr){ if(!arr||!arr.length)return null;
+  let T=0; for(const r of arr)T+=Math.max(1,r-30);
+  let v=rng.r()*T; for(const r of arr){ v-=Math.max(1,r-30); if(v<0)return r } return arr[0] }
 function gameCtx0(h,a,year,step){
   return {fav:{home:clubStyle(h,year),away:clubStyle(a,year)}, close:{home:clubClose(h,year),away:clubClose(a,year)}, seed:strHash(h+"|"+a+"|"+year+"|"+step),
   sh:bbV11()?{home:bbShapeT(h),away:bbShapeT(a)}:undefined, rot:bbGdV()?{home:bbRotT(h),away:bbRotT(a)}:undefined} }

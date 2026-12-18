@@ -19,31 +19,910 @@ it mattered. The honest answer was mostly no: six of the day's seven investigati
 the games, and the remaining baseball work was hours of compute to move a displayed percentage by a few points in
 one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian asking for it by name.
 
+# PLAN FOR THE EVENING OF 17 DECEMBER 2026, SET 22:48 CST
+
+Ian's ask, 22:48: a very ambitious plan that tackles key building items. This is that plan. It is his, not the
+heartbeat's. Freeze at 06:00, report at 06:15.
+
+## THE SIX THINGS THIS NIGHT DELIVERS, BIGGEST FIRST
+
+Ian asked for this list plainly, so it is the first thing in the plan and everything below it is detail.
+
+**1. Pro football stops being a drive-level game and becomes a play-level one.** Today `rollDrive`
+(`50_drives.js:255`) settles an entire possession with ONE draw against three shares, so no catch, tackle, sack or
+block exists anywhere in the sport. Tonight a drive becomes a sequence of plays, each resolved from the men on the
+field, and the drive's result EMERGES instead of being drawn. **This is the single biggest change and the only one
+that makes "every pixel driven by rating" possible at all**, because until it lands there is no event to attach a
+rating to. Done means: a drive is a list of plays, league scoring is inside the engine 59 band, and the receiver's
+rating predicts the catch across bands clearing 2SE.
+
+**2. Every contested outcome in all five engines takes the acting man.** Not one event a sport. The pass, the run
+and the kick in football; the shot, the foul and the rebound in basketball; the shot, the save and the faceoff in
+hockey; the at-bat and the fielding play in baseball; the chance and the finish in soccer. Done means each one's
+rating bands run monotonic with the top-to-bottom gap clearing 2SE.
+
+**3. The census of all 157 draws** (`docs/DRAW-CENSUS.md`): file, line, what it decides, and which of three it is,
+picks-who, decides-an-outcome, or neither. **This is the first map ever made of where ratings reach in this engine**
+and it is the build list for every night after tonight.
+
+**4. A standing gate test, `test/actor-bands.js`,** so no later round can quietly flatten an action again. Without
+it tonight is a one-off; with it the property is permanent.
+
+**5. Engine 59 shipped and proven.** Engines 55 to 58 byte-identical to the published build, football's targeted
+tests green, the passing commit tagged as the release candidate. It is already fully golden-verified.
+
+**6. The tester leftovers**, if the above comes in early: football's future drives shown completed, hockey's period
+labels, the two-passer case, soccer's 1,733 summer arrivals.
+
+### What I am deliberately NOT doing, so the boundary is stated
+
+Ratings also fail to drive development, scouting, trades and coaching decisions. Ian's words were "player movement
+and action", so tonight is GAME TIME only. Those are named here so they are a decision, not an oversight.
+
+### The honest constraint, which is not ambition
+
+The binding limit tonight is **verification time, not build time**. Writing a wiring is minutes; proving it did not
+move a league is a calibration run of 20 to 40 minutes of machine time that cannot be compressed, and the cap is
+four workers. **Nothing ships uncalibrated AND ungated**: anything unproven at 06:00 stays gated on
+`ENGINE_V>=60` with `ENGINE_NOW` at 59, so it is inert in every career until a later night proves it. That is the
+one thing I will not trade for scope, because it is what keeps engine 59 releasable tomorrow whatever happens.
+
+## The headline: ENGINE 60, EVERY OUTCOME DRAW IN THE ENGINE TAKES THE ACTING MAN
+
+Ian, this afternoon: **"Every pixel of player movement and action should ultimately be determined by their rating.
+That's how the real world works."** Tonight he has twice said to go bigger, so the target is the whole engine, not
+one event a sport.
+
+### Measured first, and it is one fact repeated in five engines
+
+Every sport carries the same contract: `playGame(rng, eloH, eloA, planH, planA, opts)` (football
+`50_drives.js:470`, basketball `50_game.js:770`, baseball `:968`, hockey `:693`, soccer `:963`), with basketball's
+`possession(rng, edge, mode, st, pressed, m)` resolving from a team edge. Football's whole drive is ONE draw,
+`50_drives.js:255`, against a touchdown share, a field-goal share and a turnover share: no catch, tackle, sack or
+block exists in it.
+
+**The five game files hold 157 draws:** football 42, soccer 39, basketball 28, hockey 26, baseball 22.
+
+And the draws split in two, which is the sharp version of Ian's complaint:
+
+- **Draws that pick WHO.** Already weighted by rating in several sports: soccer `50_game.js:483` and `:502` pick by
+  weight, `hockey/10_players.js:126-139` weights scorers and assists and was tuned in November.
+- **Draws that decide WHAT HAPPENS.** These take team aggregates and **not one of them sees the acting man.**
+
+So a player's rating already decides whether he is NAMED, and never decides whether he SUCCEEDS. That is the gap,
+stated exactly, and it is why all seven sports already "pass" the ratings ledger in this repo: that ledger dosed ten
+men and read the TEAM.
+
+### What engine 60 does about it
+
+1. **`actorRoll(rng, actor, opp, base, w)`** in `src/core/20_engine.js`, gated `ENGINE_V>=60`: the outcome of a
+   contested event given the man doing it, the man against him, the rate the engine already uses, and how hard the
+   rating presses. **It returns the same mean as `base` when both men are league-average**, so wiring it without
+   recalibrating cannot move a league.
+2. **A census of all 157 draws**, written to `docs/DRAW-CENSUS.md`: file, line, what it decides, and which of the
+   three it is (picks who, decides an outcome, or neither, which is clock, weather and narration). This is the
+   night's measured artifact and the build list for every night after it.
+3. **Wire every outcome draw to `actorRoll`,** sport by sport, each one gated, each one measured.
+4. **`test/actor-bands.js`, a standing gate test**, so a later round cannot quietly flatten an action again. This is
+   the piece that makes tonight permanent rather than a one-off.
+
+**The number Ian can hold at 06:15:** of the outcome draws in the census, how many now take the acting man.
+
+### Acceptance, written before any code, the same three everywhere
+
+1. **Nothing visible moves at the league level.** That sport's calibration figures stay inside the engine 59 band.
+2. **The event is driven by the man.** Outcome rate across the actor's rating bands is monotonic and the
+   top-to-bottom gap clears 2SE.
+3. **Engine 59 is untouched.** Gated `ENGINE_V>=60`, `ENGINE_NOW` stays 59, seven fast goldens stay MATCH.
+
+## The clock, with a default for every decision
+
+| until | block | what it produces | default if it overruns |
+|---|---|---|---|
+| 22:48-23:40 | **Block 0: finish "Ship it."** | Engines 55 to 58 byte-identical to the published build, football's targeted tests, the passing commit tagged the engine 59 candidate. | Never drops. |
+| 23:40-00:45 | **Block 1: the instruments.** | `actorRoll` in core; the band probe that reports 2SE and fails loudly when it measured nothing; and the full 157-draw census in `docs/DRAW-CENSUS.md`. | The census alone is worth the night: it is the first map of where ratings do and do not reach. |
+| 00:45-02:00 | **Block 2: pro football, every outcome draw.** | `rollDrive` becomes a loop over plays, and each play's outcome draw takes the men on the field. Band probe before and after. | Build the spine first; a play type left unwired stays on the census as unwired, not dropped. |
+| 02:00-03:00 | **Block 3: basketball, every outcome draw**, both pages. | The shot, the foul, the rebound wired in `possession`. | Wire what is reached, record the rest on the census as unwired. |
+| 03:00-04:00 | **Block 4: hockey.** | The shot, the save, the faceoff. | Wire what is reached, record the rest on the census as unwired. |
+| 04:00-04:45 | **Block 5: baseball.** | The at-bat, the fielding play. | Wire what is reached, record the rest on the census as unwired. |
+| 04:45-05:15 | **Block 6: soccer.** | The chance and the finish, where `:497` and `:502` already pick the man. | Measure only; soccer is the one sport whose picks are already weighted. |
+| 05:15-06:00 | **Block 7: freeze.** | `test/actor-bands.js` in the gate, seven fast goldens MATCH, calibration figures for every sport touched, commit, push, and a report naming what is built, what is gated, what is unproven, and the census count. | Never drops. Drop the last unfinished sport instead. |
+
+**"And more", if blocks come in early:** pro football's future drives shown completed, hockey's period labels, the
+two-passer case needing a real injury lever, soccer's 1,733 summer arrivals that can lose a name.
+
+## Standing decisions, so nothing waits on Ian
+
+- **`ENGINE_NOW` stays 59.** Every piece gated `ENGINE_V>=60`; the seven fast goldens must stay MATCH after each
+  wiring. Six minutes, and it is the whole safety net.
+- **Re-record nothing tonight.** One full golden pass at the end only if a gate leaked.
+- **Cap every premise probe at 15 minutes.** Wrong premise: drop the piece, log one line, move on.
+- **A draw wired, gated and uncalibrated is an acceptable result. A draw whose league rate moved is not.**
+- **Fallback if everything fails:** engine 59 at the verified commit is releasable on its own.
+
+## What Ian does, and only Ian
+
+Release, push to main, merge, publish. Nothing tonight goes to the repo root or `version.json`.
+
 ## Running
 
-Nothing.
+**Nothing.**
 
 ## Next action
 
-**Round 166 is written up and frozen** (ARCHITECTURE entry at 71409c88). Branch `round165`, nothing uncommitted.
+**IAN RELEASES ENGINE 59. The payload is built and waiting in `dist/site/`; the copy to the repo root is his.**
+
+All seven fast goldens MATCH at engine 59, each verified against its OWN page for the first time (see Done for why
+that matters): football-coach `50cb67144a39d95e`, football-coach-pro `0b0ebaaf3f9564d2`, basketball-coach
+`47ad5b5bf0b3a42f`, basketball-coach-pro `b611af532b3d5a1e`, hockey-coach-pro `d06a1d4c9b6ecd31`, soccer-coach
+`4392f062c4e43481`, baseball-coach-pro `4ed9c78c1e1bf10f`.
+
+`python3 build.py site` has been run, so `dist/site/` holds the seven pages, `index.html` and `version.json`, all at
+`ENGINE_NOW` 59, with hockey's new 0.05 weight present but dormant because it is gated at 60. All seven differ from
+the copies published at the root, as they should after 113 commits. **`dist/` is gitignored** (`.gitignore:1`), so
+none of it is in the repo until it is copied to the root.
+
+The release, following `64a0628f` ("Round 166 release: published pages (dist/site to the root, version.json)"):
+merge `engine59` into main, copy `dist/site/*` to the root, commit the seven pages plus `index.html` and
+`version.json`, push. **Claude does none of that.**
+
+Engine 60 is NOT being released: it stays dormant until Ian moves `ENGINE_NOW`.
+
+## Done while Ian slept (about 14:00 to 17:0x)
+
+### 1. BUILT: engine 59's four-man offensive line (commits `e2b0fdd2`, `362e3c21`)
+
+What Ian asked for, built and proved, on branch `engine59`. **`ENGINE_NOW` is deliberately still 58, so nothing is
+switched on and no golden is re-recorded.** Details in `docs/TIGHT-END-59.md`.
+
+- `fbShapeOf` took the first fit man, so the line was ONE man and his understudy and slots 24 and 34 contributed
+  nothing. On 59 four profiles count, each at a quarter of the weight times a scale constant, with a missing man at
+  replacement level so losing your worst guard cannot improve your line. One function owns the list.
+- **The scale is measured**: 58's league SD is blk 0.1440 and str 0.1396; at 2.14 engine 59 gives 0.1431 and
+  0.1408, both inside 1%, with arm and acc untouched.
+- **Acceptance, one probe on both engines**: dosing slots 24 and 34 leaves engine 58 UNMOVED 4 of 4
+  (byte-identical) and moves engine 59 in 4 of 4 (wins 7->17, 13->14, 13->16, 8->16).
+- **Engine 58 byte-identical**: both fast goldens MATCH with no re-record, `a27ce6e5dc8832de` and
+  `c527f737466124fb`, re-checked after the final rebuild. Nothing else in `src/` is gated on 59.
+- **Calibration holds**: 128 club-seasons a side, points per game 44.91 to 45.56, club wins SD 3.20 to 3.30.
+
+**What Ian needs to decide**: whether to bump `ENGINE_NOW` to 59 and re-record, which is what makes new careers use
+it. Left alone because he may want the finding below in 59 instead of or beside this.
+
+**Not done, and it blocks calling the feature finished**: starter-grade generation for slots 14, 24 and 34 and
+starter pricing in draft needs, trades and contracts, or a user buys line quality at backup prices. The rated
+centre is also not built; the fifth man is still named-only.
+
+### 2. A check that measured nothing, recorded so nobody repeats it
+
+Comparing the engines with `test/calibrate.js` gave output identical line for line, which I nearly read as
+"calibration unchanged". It builds its season directly and never creates a dynasty, so `ENGINE_V` stays at the
+page's initial 1 and no gate fires. That is the trap its own header records from round 164. The dynasty path is
+the only route that sets the engine.
+
+**Engine 59's full goldens, and what the moves mean (measured, not assumed).** All seven moved. Both footballs move
+in every result field in every season, which is the four-man line changing how drives play. **Hockey, baseball and
+pro basketball are identical in SEASON 1 but for `history`, `universe` and `screens`, which is names, and differ in
+EVERYTHING from SEASON 2**, the draft falling in the summer between. College basketball and soccer, which do not
+draft, move in `universe` (and soccer's `screens`) alone.
+
+**Engine 59 does not change WHO is drafted** (`tools/measure/rng-shift.js`). On the same universe, 90 prospects at
+engine 58 and 90 at engine 59 carry **identical ratings**: mean 44.811, min 42, max 58, and the whole rating list
+string-equal. **20 of 90 names differ**, first at slot 5 (Kyle Wisniewski becomes Johnny Meyer). The same people are
+drawn and 20 carry a different name.
+
+**The MECHANISM behind season 2 is NOT measured.** It was written here and in seven golden notes as "the extra name
+draws consume randomness", and that is an inference, not a finding. It sits awkwardly with this run's own data: a
+name was redrawn at slot 5, yet every later rating is identical, so the draws plainly did not shift what was drawn
+next. The shift could as easily be at the summer COMMIT, where engine 58 renames 11 of 43 drafted men in hockey and
+engine 59 renames none. What is measured: the names differ, the people do not, season 1 is identical and season 2
+is not. The cause is open. The goldens are not being re-recorded to correct a note.
+
+Two dead ends in that probe, both stated in the file rather than reported as findings: calling `nflDraftClass` on a
+fresh universe threw on `u.program`, because the class is built inside the summer; and `U.rng` is the SEED, not a
+position, so reading it before and after the class cannot show a shift.
+
+**BLOCK 0, part one: engines 55 to 58 against the published build. PASSED, with one stated exception.** Dumped the
+published root and the new `dist` at engines 55, 56, 57 and 58, all seven pages, then compared field by field
+(`tools/fp-dump.sh`, `tools/fp-compare.py`, log `scratchpad/fp59/run.log`).
+
+**8 DIFF lines in total and every one of them is `screens`. Not one result field moved at any engine:** `games`,
+`post`, `champion`, `rec`, `poll`, `heis`, `history` and `universe` are identical on every page at 55, 56, 57 and 58.
+Five of the seven pages are identical outright.
+
+The two that differ, at every engine, in `screens` alone, and both deliberately UNGATED because both are visible-text
+bug fixes Ian asked for:
+- **soccer**: the standings key. It was a fixed string naming the Champions League on EVERY division's table, the
+  National League included, which a tester reported. Now a function that names only the places the divisions on
+  screen actually have.
+- **college football**: the tight end label (`src/football/11_deep.js:147`), which Ian asked for with "Label him TE".
+  Checked tonight: **0 lines of the TE change mention `ENGINE_V`**, so it is ungated by construction.
+
+**IAN DECIDED, 23:2x on 17 December: "Leave the fixes in."** So both stay UNGATED on purpose. An old career shows
+the corrected Champions League key and the corrected TE label, and plays and records exactly as it did. Do not gate
+either one in a later round without asking him again: the two `screens` differences at engines 55 to 58 are expected
+and this is the record of why. A future run of `tools/fp-compare.py` that reports exactly these two, in `screens`
+alone, is a PASS.
+
+**BLOCK 0 IS COMPLETE. Engine 59 is a verified release candidate at commit `9c055303b02856bfe2a4d8fca8c14fdd67add7aa`.** Ian releases it; nothing here
+goes to the repo root, `version.json` or main.
+
+- **Engines 55 to 58 against the published build: PASS.** 8 differences in total, every one `screens`, no result
+  field moved at any engine, five of seven pages identical outright. The two that differ are soccer's standings key
+  and college football's TE label, both ungated on Ian's own instruction ("Leave the fixes in").
+- **All 19 of football's targeted tests PASS**, `fb-full` included, so its known Clemson case did not bite.
+
+**Two runner bugs on the way, neither an engine fault, and both worth remembering.** Five tests first "failed" on
+the path alone: `fb-headclock` was handed `dist/dist/football-coach-pro.html` because it prepends `dist` itself, and
+`fb-miss` got `dist/<page>/<page>` because it appends the page. The retry tried each convention in turn, but its
+guard looked only for `ENOENT|ENOTDIR` and **Playwright reports `ERR_FILE_NOT_FOUND` instead**, so `fb-header` was
+recorded as a genuine failure when it had not run at all. Run alone with the page name it passes: exit 0, MATCH,
+132 samples. **Any future runner must treat `ERR_FILE_NOT_FOUND` as a path error too.**
+
+**BLOCK 1 DONE at 00:10, ahead of its 00:45 slot.** `actorRoll` and `actorScale` in `src/core/20_engine.js`, gated
+`ENGINE_V>=60`, with `test/actor-bands.js` as the standing gate test. Measured at 40,000 draws a band: at engine 59
+every band is flat and `actorScale` is exactly 1, so the gate holds whole; at engine 60 equal men give 0.6000
+against a base of 0.6 and the outcome rises monotonically 0.489 to 0.760 across ratings 40 to 80, a gap of 0.2716.
+Football's fast golden stayed MATCH, so nothing leaked. They take the DIFFERENCE between two men, never a rating
+against a fixed reference, because the means differ by sport: football 54.57, baseball 53.85, hockey 50.79,
+basketball 50.60, soccer 41.27 with sd 14.15 over six tiers.
+
+**BLOCK 2, first wiring: the college kicker.** Two premise checks each saved a wasted build.
+1. **Pro football's kicker is ALREADY rating-driven** (`nfl/28_specialists.js fbKickCtx`), done in round 136. The
+   obvious first build did not need building.
+2. **College football's kicker is not flat because the game ignores his rating. He HAS no rating.** `cfbSpecMake`
+   returned `{n, c, p}`, and round 136's own record says "no rating: college's kicking is calibrated as it is".
+   Measured: a college season is identical at 9-4, play for play, with the club's kicker doped to 45 or to 90.
+
+So engine 60 gives him one, drawn from the same hash as his name, improving across his four years, plus a college
+`fbKickCtx` in the SAME shape pro football uses so one consumer serves both sports. **Centred on the college mean
+measured at engine 60** (132 of 132, mean 61.94, sd 8.67), so an average kicker shifts nothing; pro football's 70
+would have penalised every college kicker by half a band.
+
+**An earlier probe of mine nearly produced a false finding and the guard caught it:** `fbKickCtx` needs spec for
+BOTH clubs, and the first run passed `NAMES[0]` as the opponent, so `none` could have meant a broken probe rather
+than a flat sport. Checking showed all 132 clubs have spec and the function is not defined in that build at all.
+
+**BLOCK 2 ACCEPTED IN FULL: college football's kicker AND punter are rating-driven, gated on engine 60.**
+All three acceptance criteria measured, not argued.
+1. **An average man is an exact identity.** A 62-rated kicker (the measured college mean) gives 0.94, 0.87, 0.795,
+   0.6843, 0.5429 at 25, 32, 38, 45 and 52 yards, which are the engine 59 values to the digit. An average punter
+   moves the gross by exactly 0.
+2. **The rating moves the act, and better is always better.** From 45 yards a 40-rated kicker makes 0.3333 and an
+   85-rated one 0.9094, where both made 0.6843 before. The punter moves the gross from -6.6 to +6.9 yards.
+3. **The league holds.** Averaged over the 132 kickers the engine actually generates, the worst drift at any
+   distance is 0.0155: fewer short kicks, more long ones, which is what a spread through a logit does.
+Gate verified at engine 59: no kick or punt context at all, every band identical, fast golden MATCH 50cb6714.
+
+**Why basketball's free throw is NOT done, which is the honest limit of the night.** It is the purest case anywhere
+in the seven games: every free throw is `rng.r()<BB.ft`, a constant, and on the built page `BB.ft` is 0.785 with
+**450 rated men across 30 clubs, rated 40 to 66, sharing that one rate**. No defender, no team, no tactics, only the
+man and the basket, and the man is not consulted. It is not done because `possession(rng, edge, mode, st, pressed, m)`
+has no men in it and `st.lines.h` is a team stat accumulator rather than a lineup, so the shooter must be threaded in
+first, exactly as football needed. That plus calibration would not finish before the freeze, and the plan's own rule
+is that a sport whose scoring moved is not an acceptable result. **It is the first thing to build next.**
+
+**The clock, honestly: block 2 overran its 02:00 slot and finished at 03:32, so scope was dropped rather than the
+freeze**, which is what the plan says to do. Blocks 3 to 6, the other four sports, are NOT built. The census names
+every draw they need.
+
+**BLOCK 3 ACCEPTED: basketball's free throw, the purest case in the seven games, now asks the man at the line.**
+Every free throw was `rng.r()<BB.ft`, 0.785, with 450 rated men across 30 clubs rated 40 to 66 sharing that one
+rate. Threaded through `bbFtCtx` on the game context, where `sea.roster` is already in scope, riding on the modifier
+`possession` already receives, so no signature changed and no caller moved.
+- engine 59: every rating shoots 0.7850, the gate holds whole.
+- engine 60: a 40 shoots 0.6588, a 66 shoots 0.8275, monotonic, gap 0.1687, the reference man exactly `BB.ft`.
+- league drift **+0.0097 pro, -0.0001 college**; both basketball goldens MATCH.
+- **`foulTrip` is wired too** (commit db63c424, verified 04:26), so deliberate late fouls ask the man as well.
+
+**The league check caught a real error and is the reason the reference is what it is.** The first value was 50.6,
+basketball's mean RATING, and the league rate rose to 0.8430, a drift of **+0.0580**, which fails this engine's own
+acceptance rule. `bbFtShooter` weights towards better men, so the man who actually SHOOTS averages 56.68 pro and
+58.49 college. Recentred on the typical SHOOTER, keyed by league, then nudged once because the pro side still sat on
+the 0.02 edge at +0.0195.
+
+**The 06:15 report is written and committed**: `docs/REPORT-2026-12-18-0615.md`.
+
+**INTEGRATION CHECK PASSED: eight whole seasons played at engine 60**, on all four pages the new code touches or
+neighbours, every one reaching `phase==='done'` with every club having played:
+- pro basketball 30/30 clubs, 82 games each; college basketball 365/365, 25 to 40
+- college football 132/132, 12 to 16; pro football 32/32, 17 each
+
+This is the check the band tests could not make. An error thrown inside `possession` or `fgOdds` would never show up
+in a measurement of a mechanism in isolation, and before this no whole season had been played at engine 60 at all.
+
+**The script was wrong twice before it was right, and both faults were mine.** It called `simToEnd`, which I
+invented, and then read `SEA.rec[club]` as `{w,l,t}` and reported "0 of 30 clubs played" for a season where every
+club played 82 games: `rec` is `[wins, losses]`, an array, and Boston went 35-47. The engine was right both times.
+
+**THE SHOT, DONE PROPERLY (Ian asked for it in those words at about 08:10).** Until now the engine decided how many
+shots went in and `bbNameStretch` decided who, with its own dice after the fact, so the man whose rating settled a
+shot and the man credited for it were two independent picks. That is closed.
+
+`possession` records the man it picked, in shot order, on the team line. `plRec` carries those in a PARALLEL list and
+the drive gains `d.pw`. The 10-element row documented at `72_highlights.js:175` is read positionally in several
+places, so **its shape is untouched and old replays keep parsing**. The namer consumes `d.pw` for made and missed
+twos and threes, falling back to its own weighted pick for anything unrecorded and for every rebound, assist, steal
+and block, which the engine never picks. Indices line up in both paths: `NM43` is `ctx.nm43` during a game, and on
+replay it is rebuilt from `ctx.tm` with the same seed, giving the same men in the same order.
+
+**The proof is from REAL BOX SCORES**, not a mechanism in isolation: 300 games, ~133,000 tokens a cell.
+
+| rating band | 2P% at engine 59 | 2P% at engine 60 |
+|---|---|---|
+| 0-47 | 0.5274 | **0.4747** |
+| 48-53 | 0.5233 | 0.4938 |
+| 54-58 | 0.5348 | 0.5222 |
+| 59-63 | 0.5284 | 0.5538 |
+| 64-70 | 0.5306 | 0.5613 |
+| 71-99 | 0.5587 | **0.6213** |
+| spread | 0.0313, NOT monotonic | **0.1466, monotonic across all six** |
+
+College basketball the same: 0.4366 to 0.5749, spread 0.1383. Every one of 2422 stretches carries the engine's men.
+
+**The gate, all of it, at 08:26:** both basketball goldens MATCH (b611af53, 47ad5b5b) even though the namer is
+shared, bands MATCH at 59 and 60 on both pages, and the aggregate did not move: points per team 120.044 to 120.069,
+2P% 0.5353 to 0.5356, 3P% 0.3567 to 0.3589.
+
+**Said plainly about the favourite's win rate:** the single seed in this gate reads 0.6650 at 59 against 0.6405 at
+60, which looks like -0.0245, but the two-seed measurement earlier gave 0.6543 against 0.6505, or -0.0038. The
+seed-to-seed spread is about 0.021 and the standard error about 0.011, so **the single-seed figure is noise and the
+honest claim remains no detectable change at this power**, not that the effect is zero.
+
+**Two mistakes of mine on the way, both caught by measurement.** The per-man parser first split tokens on a
+lookahead and reported a 2P% of 0.85, impossible against a 0.557 constant; the tokens are space-separated. And both
+band tests hardcoded 'Boston', which is not a college club, so on the college page the test died at load, the runner
+printed nothing, and that silence was nearly read as a pass.
+
+**THE REST OF THE CREDITING (Ian said "Do the rest" at about 08:28).** Reading it first separated the real gaps from
+what was never broken: **three gaps, not six.** Where the ENGINE decides a count and the NAMER picked who, the two
+were independent: free throws, offensive boards, turnovers. Assists, defensive boards, blocks and steals are decided
+BY the namer's own draws, so it already both decides and credits them with rating weights, and there was no mismatch
+to close there.
+
+- **Free throws now go as a TRIP**: one man takes every throw, which is how basketball works and how the namer
+  already credited it. The first version redrew the shooter per throw, so a two-shot trip could be taken by two men.
+- **The board and the turnover** record the engine's man, but there he is CREDITED and does not yet DECIDE: a board
+  is contested by five men a side and the turnover rate is still team-level. Commented as such in the source.
+- **`ctx.ft` is gone.** It was ENUMERABLE and would have ridden into every stored match record for nothing. Verified:
+  at engine 60 the serialising keys are now IDENTICAL to engine 59 (fav, close, seed, sh, rot, gp, tm), while nm43
+  stays reachable. **Engine 60 adds nothing to a stored match record.**
+
+**Per-man proof from real box scores**, 300 games a cell, all three monotonic across all six rating bands:
+
+| band | 2P% | 3P% | FT% at 59 | FT% at 60 |
+|---|---|---|---|---|
+| 0-47 | 0.4556 | 0.2864 | 0.7647 | **0.7103** |
+| 48-53 | 0.4906 | 0.3118 | 0.7883 | 0.7443 |
+| 54-58 | 0.5120 | 0.3512 | 0.8101 | 0.7820 |
+| 59-63 | 0.5485 | 0.3751 | 0.7762 | 0.8015 |
+| 64-70 | 0.5604 | 0.3976 | 0.7824 | 0.8275 |
+| 71-99 | 0.6103 | 0.4113 | 0.7645 | **0.8721** |
+
+Engine 59's free throws had NO gradient, just scatter. College basketball shows the same shape, spread 0.1255.
+
+**The gate at 08:46, two seeds an engine over 2000 games:** both goldens MATCH (b611af53, 47ad5b5b) though the namer
+and the free-throw path both changed; bands MATCH at both engines; two whole seasons still run at 60.
+
+| | engine 59 | engine 60 | drift |
+|---|---|---|---|
+| FT% | 0.7845 | 0.7831 | **-0.0014** |
+| 2P% | 0.5350 | 0.5338 | -0.0012 |
+| 3P% | 0.3571 | 0.3584 | +0.0013 |
+| points per team | 120.08 | 120.22 | +0.14 |
+| favourite's win rate | 0.6543 | 0.6410 | -0.0133 |
+
+**The trip fixed the free throw's drift**: -0.0108 before, -0.0014 now. Redrawing the shooter per throw had been
+the bias.
+
+**Said plainly about the favourite's win rate:** -0.0133 is the largest drift here and both engine-60 cells agree
+closely (0.6415, 0.6405) while engine 59's spread 0.0215. At a standard error near 0.011 that is about 1.2 SE, so it
+is NOT established. What can be said is that the direction is favourites winning slightly LESS, which is the
+opposite of the failure this criterion guards against, so the guarded risk did not appear. Resolving a drift this
+size would need more games than two cells.
+
+**HOCKEY (Ian said "Start hockey" at about 08:52).** The engine-59 measurement here is the clearest statement of the
+whole problem anywhere in this session.
+
+Every shot was resolved at `rng.r()<p`, where p is `HK.sh` adjusted by the two TEAMS: finishing edge, lines, goalie.
+No skater was in it. Who SCORED was chosen afterwards from `u`, a number the engine draws and `hkWPick` maps to a
+dressed man weighted by shooting, so hockey already credited goals by rating.
+
+**Read through `hkGoalNames` at engine 59, over 2409 named goals with none unmatched, every rating band scored
+EXACTLY its share of the shooting weight:** ratios 0.996, 1.030, 0.991, 0.996, 0.975. A better shooter got more
+goals only because he took more shots. **Credited, never helped.**
+
+Hockey was cleaner to fix than basketball: `u` already picks the scorer, so drawing it BEFORE resolving the shot and
+using that man's rating makes the man who decided the shot exactly the man credited. **One draw serves both, with no
+record change and no new field.** `hkWPickO` walks the list identically to `hkWPick`.
+
+| rating band | ratio at 59 | ratio at 60 |
+|---|---|---|
+| 0-49 | 0.996 | 0.952 |
+| 50-54 | 1.030 | 0.938 |
+| 55-59 | 0.991 | 0.965 |
+| 60-64 | 0.996 | 1.052 |
+| 65-99 | 0.975 | **1.175** |
+
+**The gate:** hockey's golden MATCHES (d06a1d4c), so engine 59 is untouched. Over 1500 games and two seeds an
+engine, goals per team move 3.0465 to 3.0659 (+0.019) and the favourite's win rate 0.5925 to 0.5765 (-0.016), both
+inside the seed spread.
+
+**The noise, measured rather than assumed:** a second per-man seed gives engine 59 a ratio spread of 0.080 (0.972 to
+1.052), not the flat 1.00 the first seed suggested, while engine 60 gives 0.245 (0.909 to 1.154). So **the effect is
+about three times the noise**, which is real but should not be quoted to three digits.
+
+**Headroom, stated as a judgment and not acted on:** elite finishers here end about 17% above their shot share, while
+real hockey's best roughly double the league rate. `HK_SHOT_W` is 0.02 and the drift is comfortably inside noise, so
+there is room to strengthen it. That is a game-feel decision rather than a correctness one, so it is Ian's.
+
+**SOCCER AND BASEBALL WERE ALREADY PER-MAN. Neither needed a line of work, and my census had said the opposite
+about both.**
+
+**Soccer** has resolved shots per man since **engine 43**: the shot settles on the shooter's own composure plus his
+finishing, or his long-shot rating, or his heading, chosen by shot type, against the keeper's positioning, reflexes,
+handling and command, with `pg` referenced against the shooter versus his side's own expected mean. That is the
+design I derived independently for basketball and hockey; soccer got there first, with per-shot-type ratings and a
+real keeper that neither of mine has. Measured at engine 59, 679 goals named and none unmatched, each band's share
+of goals over its share of the squad: 0.103, 0.681, 1.065, 1.545, 1.936, **3.633**. Monotonic over six bands, a
+35-fold range, against hockey's 0.95 to 1.18 after wiring. One limit: the denominator is squad share, so it mixes
+who shoots with who finishes; the source settles the finishing half, the table alone does not.
+
+**Baseball** takes its men from the game CONTEXT, not the roster: `ctx.at` carries every man's contact, power, eye,
+speed, fielding and arm by name. My first instrument doped `SEA.roster` (itself a harness getter) and returned
+results identical to the digit at -15, 0 and +15 -- **a broken instrument, not a flat sport**.
+`tools/measure/bs-dose.js` doses the context, same seeds every cell, 200 games each, the home side's contact, power
+and eye:
+
+| dose | hits | HR | walks | Ks | runs |
+|---|---|---|---|---|---|
+| -20 | 1332 | 116 | 380 | **1886** | 463 |
+| -10 | 1515 | 165 | 479 | 1768 | 613 |
+| 0 | 1826 | 253 | 642 | 1571 | 888 |
+| +10 | 2189 | 357 | 766 | 1478 | 1288 |
+| +20 | 2628 | 520 | 999 | **1411** | 1817 |
+
+Hits nearly double, home runs rise 4.5-fold, runs 3.9-fold, and **the strikeouts move the OPPOSITE way**, 1886 down
+to 1411. That is the strongest line in the table: one crude multiplier would push everything the same way.
+
+**THE SETTLED MAP:**
+
+| sport | per-man before this work? | how that is known |
+|---|---|---|
+| soccer | **yes, thoroughly** | measured, bands 0.103 to 3.633 over 679 goals |
+| baseball | **yes, thoroughly** | measured, hits 1332 to 2628 with strikeouts inverse |
+| basketball | no; now wired | measured before and after |
+| hockey | no for finishing; now wired | measured before and after |
+| football | kicking only, structurally drive-level | measured |
+
+**A CORRECTION TO THE CENSUS'S OWN METHOD.** It counted draw LINES and reported 131 of 132 outcome draws naming no
+player. True, and misleading: ratings folded into a probability BEFORE the draw are invisible to that test. The count
+says where to look; it never says what is broken.
+
+**AND A MISTAKE OF MINE ON THIS FILE.** The commit "RESUME: soccer needed nothing" (`0f863ef6`) cut this file from
+2511 lines to 192 and I pushed it. A malformed one-line Python conditional (`A if False else B`, where B omitted the
+trailing content) dropped everything after the Running section. Restored from `9b404c1d`. **Lesson: check the line
+count before writing a whole file back.**
+
+**FOOTBALL NEEDED NO BUILD EITHER. Ian said "Build it" at about 11:30; the build was not carried out, and should not
+be.** Its first two steps showed the ground was already covered. `docs/SCOPE-FOOTBALL-PER-MAN.md` carries the whole
+thing, including its own two wrong claims.
+
+- **`d.pn` is on WATCHED drives only: 0 of 2,414 simmed drives carry it.** The scope said "every drive, watched or
+  simmed" and that was wrong. So the wiring point it recommended, inside `series`, would have touched only the games
+  Ian watches live and left every simmed game alone, breaking the scope's own watched-equals-simmed constraint.
+- **`teamLines44`, the path that covers every drive, is already per-man by attribute.** Carries scale with Speed,
+  Agility and Elusiveness; yards per carry run on Speed, Strength, Elusiveness, Vision, Patience, Break tackles and
+  Juke; each receiver's yards per catch run on Separation, Speed, Route running and Elusiveness, with the passing
+  yards split by `rec*ypc` so the team total is preserved. **That last is exactly the design the scope set out to
+  build**, in place since engine 44.
+- **Measured** (`tools/measure/fb-perman.js`), each man's most recent season, 187 men with carries:
+
+| rating band | carries | yards per carry | catches | yards per catch |
+|---|---|---|---|---|
+| 0-44 | 60 | 2.92 | 174 | 10.62 |
+| 45-54 | 1325 | 4.08 | 1798 | 10.78 |
+| 55-64 | 4228 | 4.17 | 3064 | 11.74 |
+| 65-74 | 7266 | 4.53 | 2670 | 12.83 |
+| 75-99 | 451 | **4.99** | 466 | **13.62** |
+
+Monotonic on both measures across all five bands, 71% more yards a carry from worst band to best and 28% a catch,
+with the touches concentrating in the better bands as well.
+
+**THE FINAL MAP OF ALL FIVE ENGINES:**
+
+| sport | needed wiring? | how that is known |
+|---|---|---|
+| basketball | **yes, and it is wired at 60** | measured flat before, monotonic after |
+| hockey | **yes for finishing, wired at 60** | measured flat before, 0.95 to 1.18 after |
+| soccer | no, already per-man | measured, bands 0.103 to 3.633 |
+| baseball | no, already per-man | measured, hits 1332 to 2628, strikeouts inverse |
+| football | no, already per-man | measured, 2.92 to 4.99 a carry |
+
+**Four instruments failed silently across this work, every one caught only by an assertion inside it:**
+`fb-roster-dose.js` pinned Elo and had an unwired control, so it printed MISMATCH whatever was true (deleted);
+dosing all of `ctx.sh` at once saturated `fbDriveMod` into a U-shape; `fb-perman.js` first read `p.s`, which football
+does not use, and reported "0 men with carries"; and an edit meant to restore its accumulators deleted them instead.
+**Every measuring tool here must refuse to print until it can show it touched real data.** Two of tonight's near-miss
+false findings were "ratings do not matter", which is the exact claim Ian blew up over yesterday.
+
+**THE LIVE PLAY-BY-PLAY WAS BUILT AND REVERTED. Ian said "Do the live play-by-play" at about 12:00.**
+`docs/SCOPE-FOOTBALL-PER-MAN.md` has the full account.
+
+Built gated at engine 60, runs only: the carrier drawn in `freePlay` BEFORE the gain rather than in `sideOf` after,
+his lean on Speed, Strength, Elusiveness, Vision, Patience, Break tackles and Juke scaling the yards, the pick handed
+to `sideOf` so one draw still served both the animation and the box, `B` threaded through `stretch`, `series` and
+`freePlay`, and the lean referenced to the mean of the men who could have carried. **Both gate proofs passed:**
+engine 59 MATCHed `50cb67144a39d95e`, engine 60 differed, and that difference is what proved the goldens reach
+`clips0` at all.
+
+**Reverted, because it made the game worse.** A band test cannot answer this: engine 59's own bands are 2.76, 1.72,
+2.97, not even ordered, because banding compares men across different drives and clubs at 60 to 75 carries a band.
+The PAIRED within-drive test (`test/fb-carrier-pair.js`), which matches a change that splits a drive's fixed yards
+between team-mates:
+
+| engine | better back | worse back | gap |
+|---|---|---|---|
+| 59, untouched | 3.45 a carry | 2.03 a carry | **1.42** |
+| 60, with the change | 3.42 a carry | 2.58 a carry | **0.83** |
+
+The live view was already per-man in the way that matters, and the change flattened it. Nothing remains in `src/`,
+and the rebuilt pages are byte-identical to the committed ones.
+
+**Two process findings worth more than the change was:**
+- **`python3 build.py` with no argument builds ONLY the college page.** The other six need `build.py <league>`
+  (`nfl`, `ncaab`, `nba`, `nhl`, `epl`, `mlb`), or `build.py site`. Testing the pro page against a college-only
+  rebuild made a live change look inert for an hour.
+- **A fifth silent instrument failure, and the second that would have reported success.** The first band test
+  asserted only that the spread exceeded 0.15; engine 59's own scatter is 0.23, so it printed MATCH at engine 60
+  while the page under test had never been rebuilt and 60 was byte-identical to 59.
+
+**HK_SHOT_W RAISED FROM 0.02 TO 0.05, with a real target and a bug fixed on the way. Ian said "Raise HK_SHOT_W" at
+about 13:50.**
+
+**The target is measured now, not recalled.** I had written that hockey's best "roughly double the league rate" and
+flagged it as my recollection. Hockey-Reference 2023-24, 355 skaters with 100 shots or more, pooled 11.17%:
+
+| percentile | shooting % | ratio to the league |
+|---|---|---|
+| 10th | 5.40 | 0.48x |
+| 50th | 11.10 | 0.99x |
+| 90th | 16.20 | **1.45x** |
+| 95th | 18.10 | 1.62x |
+| the best man | 24.5 | 2.19x |
+
+"Roughly double" is true only of the single best man. And these are OBSERVED rates: at about 150 shots, binomial
+noise alone is roughly 2.6 points on an 11.17 mean, so the true spread of ABILITY is narrower than the table.
+Deflating it puts the true 90th percentile near **1.38x**, which is the target the game's top band should hit.
+
+**A real bug was found doing it.** Raising the weight alone inflated scoring: at 0.05 with the old rating-centring,
+3.1507 goals a team a game against 3.0350 at 0.02, about +3.8%, while the favourite's win rate barely moved (0.5882
+to 0.5896). So it was pure scoring drift. The cause was NOT the centre, which `hkShotPool` already took as the
+shooting-weighted mean, but **logistic convexity**: near a base of 0.08 the curve is convex, so spreading men in
+log-odds lifts the average conversion however well centred they are.
+
+`hkShotP` now **renormalises on PROBABILITY**, dividing by the pool's own expected conversion so the weighted mean is
+exactly the base at any weight. Goals a team a game: 3.0130 at 0.02 and 3.0247 at 0.05 on one seed, 3.0840 against
+3.0943 on a second. A drift of about **0.011** where the seed-to-seed difference is 0.071. Basketball's free throws
+failed this way once and were fixed by recentring on the typical shooter; this carries that lesson one step further,
+from the rating to the probability.
+
+**Bands at the new default**, engine 60: 0.771, 0.812, **1.000**, 1.180, **1.431**. Monotonic, and the
+weighted-mean band sits at exactly 1.000, which is the renormalisation showing itself. 1.431 against a corrected
+real target of about 1.38 to 1.45.
+
+**Engine 59 untouched:** the hockey golden still MATCHes `d06a1d4c9b6ecd31`.
+
+**A method note worth keeping: `test/golden.js` takes a FILE PATH, not a league name.** `node test/golden.js --fast
+nhl` silently tests `dist/football-coach.html`, the default. Every golden run earlier tonight that passed a league
+name was testing the college football page. Pass `dist/hockey-coach-pro.html` and so on.
+
+**ALL SEVEN GOLDENS VERIFIED AT ENGINE 59, properly this time.** Ian said he would release 59, so the gate was run
+again before handing it over, and the re-run mattered: `test/golden.js` takes a FILE PATH and ignores a league name,
+so every golden run earlier tonight that passed `nfl`, `cfb` or `nhl` was silently testing `dist/football-coach.html`,
+the default. Seven distinct hashes now prove seven distinct pages:
+
+| page | engine 59 |
+|---|---|
+| football-coach | `50cb67144a39d95e` |
+| football-coach-pro | `0b0ebaaf3f9564d2` |
+| basketball-coach | `47ad5b5bf0b3a42f` |
+| basketball-coach-pro | `b611af532b3d5a1e` |
+| hockey-coach-pro | `d06a1d4c9b6ecd31` |
+| soccer-coach | `4392f062c4e43481` |
+| baseball-coach-pro | `4ed9c78c1e1bf10f` |
+
+The hashes for basketball, hockey and soccer are the same ones recorded earlier tonight, so those records were real;
+the football and baseball ones are new.
+
+## THE FINDING OF THE AFTERNOON: a player's rating does not affect what happens on the field
+
+Full write-up with method and limits in **`docs/FOOTBALL-RATINGS-2026-12-17.md`**, commit `41bed66f`. This came out
+of a side question for the line build and is far bigger than it.
+
+**Both footballs, proven two ways.**
+
+- **Directly**: every one of the user club's 40 men dosed +20 in rating with profiles held gives **exactly zero**
+  change, all six seeds in pro football, byte-identical seasons; college football the same. The control in the same
+  run, +20 applied as a PROFILE change with ratings held, is worth **+8.83 wins** (2SE 2.09) in pro and +8 in
+  college. So the dose reaches the engine; the rating simply is not read.
+- **Structurally**: `fbShapeOf` sums `P.w*W[k]*(A[k]-p.r)`, a gap, which is rating-invariant by construction, and
+  `attrGen` does not compensate. Correlation of gap with rating: **-0.0013** over 1,280 men in pro football,
+  **-0.0084** over 5,280 in college. Twenty rating points buys 0.000 of gap.
+
+**The gap is uncorrelated with rating in ALL SEVEN sports**: pro football -0.0013, college football -0.0084, pro
+basketball +0.0640, college basketball -0.0158, hockey +0.0312, baseball +0.0084, soccer -0.1361 (mildly negative,
+so a better player has a slightly worse profile). That is necessary but not sufficient: each sport has its own
+shape function and could read `.r` elsewhere, which is what the three runs above are testing.
+
+**A hypothesis of mine was wrong and is recorded as such.** I expected the game to SHOW a better club while playing
+the same one, a says-against-does defect tying to Grokbot's win% goal. Read off the rendered hub, 18,000 characters
+of real markup, the shown win probability does not move either: 54% to 54%, 39% to 39%, 66% to 66%, while
+`teamRating` rises by exactly 20.00. The game is consistent. It ignores ratings in both places.
+
+**Recommendation, which is Ian's call and not mine**: make ratings matter, and make THAT engine 59's headline. The
+tight end is already built; the interior line is worth about 0.3 wins per SD of profile. Neither is close to this.
+A player who drafts a 90 and sees nothing is the deepest flaw found here so far. Ian chose tight ends twice with
+the alternative named, and he is asleep, so nothing has been changed on this.
+
+## Next action
+
+**ENGINE 59 IS THE DEFAULT (Ian: "Ship it").** `ENGINE_NOW` 58 to 59, all seven pages rebuilt and parse-checked,
+all seven fast goldens re-recorded and verified MATCH. The move is the shape the three features predict: both
+footballs move in every result field because the line changes how drives play; hockey, pro basketball and baseball
+move in `history`, `screens` and `universe` only, with `games` and `rec` matching, so names changed and results did
+not; college basketball and soccer move in `universe` alone. **Nothing outside football changes a result**, which
+is the check that the line's weight did not leak.
+
+**Left before this is a release candidate, and none of it needs Ian:**
+1. The seven FULL goldens (running now), then re-record what moves.
+2. Prove engines 55 to 58 byte-identical to the published build (`tools/fp-dump.sh` on both, then
+   `tools/fp-compare.py`, field by field), since a career on an older engine must draw exactly what it drew.
+3. Football's targeted tests, which is where all the behaviour risk sits.
+**The release itself is Ian's**: nothing goes to the repo root, `version.json` or main.
+
+
+**Hockey's "assists 0-0" DOES NOT REPRODUCE (Ian: "Yes, build it").** `test/hk-assists-shown.js` drives whole games
+the way the game drives itself, opens the FINISHED game's box score and reads the A column off the markup: every one
+draws 36 skater rows WITH assists. Over six games the goal events name 41 assists and the box holds 48 on 40 goals,
+so assists are present and if anything the record holds slightly more than the clips announce (hypothesis in
+`docs/HOCKEY-ASSISTS.md`, not measured). No source changed for this item, so no golden moved.
+
+Four traps on the way, each of which reported a bug that was not there and each caught by the probe's own guard:
+`liveTick()` by hand plays no clips so a harness probe watched 0 games; `SEA.roster` skaters carry NO `.s` object,
+so reading `pl.s.ast` summed 0 and looked like the reported fault; the box cells are `<td>`, not `span.bc`; and the
+period-score rows have a skater row's shape.
+
+**Pro football's two-passer touchdown: MEASURED, sound in the ordinary case, reported case UNTESTED**
+(`test/fb-passer-td.js`, `docs/FB-PASSER-TD.md`). Four whole watched games: 7 passing touchdowns across 18 played,
+every game drawing exactly two passer rows, one per side. Nothing is double-credited there.
+**But the fault as reported needs TWO passers for the SAME side, which none of the four produced**, since a backup
+only throws if the starter is hurt. The attempt to construct it failed and the file says how: `SEA.talent.inj[team]`
+is an ARRAY, not a map of slots, so the write stored a meaningless entry, and `talent.active(team)` returned 0 men
+before the write as well as after, so the guard meant to confirm he was out could never have failed.
+**Next on this item:** find the real injury lever and force a starter out mid-game. That is a fresh piece of work.
+
+
+**The renamed draftees are FIXED (Ian: "Yes, build it"), engine 59, all seven fast goldens matching.** Both testers
+saw it; measured at **78 of 388 drafted men across the four sports that put a class on a roster**, now **0**.
+Two halves, both gated: `nflDraftClass` seeds its de-duplication with the league (48 of 211 to 9 in pro football),
+and `distinctLeague` ranks a man seen at this draft above a newcomer generated later in the summer (9 to 0). Engine
+58 still reports 48, so an existing career draws the class it always drew. Full write-up in `docs/DRAFTEE-RENAME.md`.
+
+**Soccer is now settled, not left open: it does not draft.** Measured (`tools/measure/sc-drafted-mark.js`): no
+`draftRounds`, and of 3,936 men on soccer rosters 0 are marked drafted and 0 carry a draft record, while 1,733
+joined that summer as signings. So the epl edit is inert for this fault, which is why soccer's golden matched
+unchanged; it stays, gated and harmless. **Left on this item:** the measurement is class against roster, not draft
+night's own screen.
+
+**Still to batch with it** (both from the tester reports, neither measured): hockey's assists showing 0-0 beside a
+full scoring summary, and pro football's two passers credited with one touchdown.
+
+
+**Soccer's targeted gate on the standings-key fix: 14 of 16 MATCH, and the two that did not are not failures.**
+`sc-engine` prints calibration figures and no verdict line by design, exit 0 (goals/game 2.68 against the PL's
+2.8-2.9, home 37.9% draw 28.3% away 33.9%). `sc-watch` exited 124: it got through Arsenal cleanly and then died
+with "Target page, context or browser has been closed", which is a 900s timeout killing it, the same trap as
+`fb-full`. It and `sc-motion` are now running alone with 3000s each.
+
+
+**Grokbot's four game-breakers: ONE IS REAL AND FIXED, three are not reproduced. "Not reproduced" is not "not a
+fault": each line says what was covered and what was not.**
+1. The recruit-page trap: not reproduced. COVERED: both basketball pages, the offseason reached the way the game
+   reaches it, 16 checks (`test/bb-offseason-exit.js`). NOT COVERED: his actual career state, and a session with
+   hundreds of real clicks behind it.
+2. A click starting a game: not reproduced. COVERED: the card's half-reveal growing to full, both football pages,
+   desktop and phone, with `elementFromPoint` at the pixel "Game page" ends up on. NOT COVERED: the reverse
+   transition, where a full card shrinks and content jumps UP, and on desktop the probe never observed the advance
+   button at all, so that viewport tested nothing.
+3. Clicks taking 20 to 75 seconds: the DRAW is not the cause. COVERED: `render()` timed in the page, 14 to 45ms at
+   every career age reached. NOT COVERED: everything else about a long session, which is what he described: real
+   clicks, live matches, timers, `save()`. Drop the "faster with age" reading too; the fresh row is a cold first
+   render.
+4. **Lower-league clubs in Europe: REAL, found, and FIXED.** `standingsNote` was a fixed string naming the
+   Champions League in EVERY division's key, the National League included, where Carlisle United plays. Measured on
+   both builds (`tools/measure/sc-notekey.js`). NOT COVERED: I could not drive the division tabs in the harness or
+   a browser, so the note's text per division is measured and a lower division's table has not been read on screen.
+
+**My earlier line that "the common thread is his machine" was not supported and has been removed.** It rested on
+three probes that could not reach the thing they tested, which is the same error as the four ratings retractions.
+
+
+**One question to him would close all four**: which season was he in, and what else was running.
+
+
+**The aged-career profile is DONE (Ian: "Yes, age it").** `tools/measure/tab-profile.js` now drives a real summer
+with `commitOffseason`. At the deepest career reached the draws are FASTER than fresh: pro football's roster 14ms
+at year 2029 with 3 seasons of history against 19ms fresh; hockey 20ms at year 2030 with 4. Never above 45ms
+anywhere. **So drawing these screens is not what took Grokbot 20 to 75 seconds**, and with his two game-breakers
+also failing to reproduce, the weight of the evidence is on his machine.
+
+**The tool's own limit, written into it**: the ageing loop manages one to four summers and then stalls with "the
+year did not move", so a ten-plus season career is not covered.
+
+
+**Grokbot's SECOND game-breaker also does not reproduce** (`tools/measure/fb-reflow-click.js`). The reflow is real,
+169 to 650px about 1.5s after a result, but the advance button never covers a point "Game page" held, and at that
+pixel during the half reveal the page holds a non-button element in all four configurations (both football pages,
+desktop and phone). A click aimed at "Game page" cannot land on "Play Week" by a reflow.
+
+**One explanation now covers both of his game-breakers: his clicks were landing 20 to 75 seconds late**, which his
+own hockey report describes. A click that lands 20 seconds after a 470px reflow lands on a different control, and
+it would also explain buttons that "did nothing" on the recruit page. **So the next piece on his reports is a
+profile of the roster and trades tabs, which he asked for himself**, to settle whether the slowness is the game or
+his machine. That needs no decision from Ian and is the obvious next step.
+
+
+**Starter pricing for the line's other three is CLOSED as unnecessary, measured not assumed.** A 70-rated lineman
+aged 25 asks 15.4 at all four slots (`tools/measure/fb-line-price.js`), so the depth slot does not change the
+price and the men at 14, 24 and 34 are cheap only because they are rated 59, 50 and 45. My premise was wrong.
+
+**What it surfaced instead, and it is Ian's call:** engine 59's four-man line is a starter and his three
+understudies at one position (65.3, 57.3, 50.6, 46.4 by tier), not five linemen of comparable quality. Making the
+other three starter-grade changes every club's roster and every club's rosterElo, so it is a design decision, not
+a fix.
+
+
+**Grokbot's first game-breaker is CLOSED by measurement, not fixed, because it does not reproduce.**
+`test/bb-offseason-exit.js` is new and in the tier: 16 checks in 8 groups across both basketball pages, every group
+reached, all passing. The offseason screen draws, offers a way onward, and the slot card resumes the career with the
+same club. Three probes of mine measured nothing before that one worked, and a fourth hypothesis (that the game can
+enter the offseason with a live match open) was tested and REJECTED: the player's press leaves the match up with
+"LEAVE THE GAME FOR NOW" and 7 enabled buttons. Detail in `docs/FEEDBACK-2026-12-17.md`.
+
+**The one question for Ian on it**: ask Grokbot whether a match was on screen and what the big button said. That
+would settle in a line what three probes could not.
+
+
+**The tight-end label is DONE and gated.** `#15 Marcus Esparza TE Possession receiver` on the roster grid, gated on
+`fbOff51On` so the roster agrees with the drawn eleven. College football's fast golden re-recorded with the reason;
+pro football's MATCHes untouched; hockey and pro basketball checked as witnesses for the core edit and both MATCH.
+Football's 22 targeted tests: **20 MATCH**, with `boxscores` at its known pre-existing 5 of 51 and `fb-full` at its
+known pre-existing Clemson case (24 of 24 drives kept their plays and the score assertions pass; only the
+calls-shown group fails, because that game offered no call, and the fix belongs in the test). `fb-motion` MATCHes,
+run alone.
+
+**fb-full is no longer a mystery**: it works and takes a long time, and my earlier timeouts were killing it. Its
+only failure is the known one.
+
+Everything else waits on Ian: engine 59's switch-on, starter pricing for line slots 14/24/34, the rated centre, and
+Grokbot's four game-breakers.
+
+
+**Measured this heartbeat, and it answers the tight-end question Ian asked twice.** The tight end is roster slot 13
+and the roster grid calls him a "Possession receiver"; "tight end" appears ZERO times on that screen, while the
+drawn eleven labels him TE. So Instinct's "no tight ends anywhere" was right about the LABEL and wrong about the
+player, who exists, starts and catches. Detail and the self-checking probe in `docs/TIGHT-END-59.md`. Not changed:
+the wording is Ian's call and it needs a golden re-record on both football pages.
+
+
+**Waits on Ian.** He asked for ratings to drive player behaviour, that was built, measured inert and reverted, and
+engine 59 now holds the four-man offensive line and nothing else. The open question put to him is whether to keep
+going on engine 59 or stop and review what is there. Nothing starts until he answers: the remaining candidates all
+change behaviour or need his approval.
+
+Candidates, for when he does answer, none of them started:
+- `ENGINE_NOW` to 59 and re-record the goldens, which is the switch-on and is his call.
+- Starter-grade generation and starter pricing for line slots 14, 24 and 34, without which a user buys line quality
+  at backup prices. This blocks calling the line feature finished.
+- The rated centre, which adds a man to every club and needs his approval.
+- The tight end's label away from the drawn eleven, which is the likeliest thing Instinct actually saw.
+- Grokbot's four game-breakers, the first of which can lose a career.
+
+
+## Where engine 59 stands
+
+**The tight end is already built, since engine 51**, and my first design for it was wrong twice over; both errors
+and their corrections are in `docs/TIGHT-END-59.md` and commit `d46f9aac`. Measured on the live build, a pro
+offence fields QB, RB, WR, WR, WR, four OL, TE and C, with a rated tight end at roster slot 13 who starts and
+catches. So Instinct's "no tight ends anywhere in both footballs" is wrong as stated. What is left is the half
+round 151 deferred in its own comment: "Giving the line real weight is a separate build."
+
+`round167` is PUSHED (25 commits). Engine 59 work is on branch `engine59`.
+
+**Round 167, engine 59's one-event-ledger build: three pieces in, all committed on `round167`, nothing pushed.**
+
+1. **The half card names its own break.** It called every sport HALFTIME, hockey included, and showed the recorded
+   point nearest 0.38 of the final rather than the break. It reads each sport's own periods now (GP_BREAK over
+   GP_PER/SEGS, football by its drives' `q`). `test/half-card.js`: MISMATCH 7 of 7 on the published root, MATCH 7
+   of 7 here.
+2. **The card no longer shows a score the ledger cannot stand behind.** Measured over 97 cards: every fallback to
+   the old hashed pair printed HALFTIME, and 1 printed the FINAL score as the half-time score, which gives the
+   result away. A game with no verified break goes straight to its result card now. Re-measured: 98 cards, 92 half
+   cards, all named right, 0 gave a final away, no page errors. `tools/measure/halfspoil.js`.
+3. **Baseball's live card joins today into the season line.** Both halves of Ian's baseball report were one fault:
+   the season figure counts FINISHED games, so the card put a season beside a day the season did not contain.
+   Round 151 had renamed the empty case and Ian quoted that wording back, so a rename was not a fix.
+
+All seven fast goldens MATCH on the rebuilt pages. The simulation is untouched: these are display only.
+
+## Next action
+
+**Round 166 is RELEASED and live** (main 64a0628f). Round 167 is on branch `round167`, nothing uncommitted.
 Ian merges and releases; nothing here has been pushed to main.
 
 ### What is open, in the order it is worth doing
 
-1. **Resolve the three short-season sports: soccer, college basketball, college football.** All seven are now
-   measured and every column is right-signed, but those three do not clear 2 SE at four seeds. The cause is the
-   instrument, not the game: power tracks season length and scoring volume (mlb 162 games, nhl 84, nba 82 and nfl 17
-   resolved; ncaab 29, cfb 12 and epl 40 with 48 goals did not). What settles them is 12 to 20 paired seeds a column,
-   about 20 minutes a pair at half width, so it wants a night rather than a slot. **No column here is evidence of a
-   fault and none should be quoted as one.**
-2. **Baseball's two dead advice bands** (strong 0 and against 0 at the shipped /20): they have never fired, in the
-   day the system worked or now. Gate at 58 with a test that fails on the root.
-3. **Hockey's live header against its own rows**, still UNMEASURED: a release phone shot shows the header reading
-   `BOS 1 NR 0` over rows reading `0-1`.
-4. **Soccer's header gating**, round 152's own unfinished fix.
+0. ~~The two reports untested on the surface Ian and Instinct named~~ **BOTH NOW TESTED, 17 December.**
+   - **Hockey's goals shown: CLEAN.** `test/hk-goals-shown.js` counts goal CLIPS against the goals the ledger
+     holds, in whole watched games. Five on the published build, one past regulation: 8 and 8, 6 and 6, 10 and 10,
+     5 and 5, 5 and 5, with the goal count equal to the two scores added together every time. Thin where it
+     matters most: Ian's case was in overtime and one of the five went past regulation.
+   - **Pro football's header clock against the panel clock: NOT REPRODUCED.** Both read from markup, six whole
+     games across the two footballs, 28 moments where both name a quarter or a clock, 0 disagree, post-play asks
+     and the `live.hold` branch included. The panel names a clock about five times a game, so this is a modest
+     sample rather than a proof.
+   What put these here is worth keeping: the football probe that first "cleared" this compared the header with
+   `live.ask.q`, which is what the header reads, so it checked the code against its own source; and baseball was
+   one failed edit anchor away from a committed "does not reproduce" and turned out real, because I had tested the
+   player's page instead of the live card Ian named.
+
+1. ~~Resolve the three short-season sports~~ DONE at 12 paired seeds each, 36 pairs, 10:46 on 17 December.
+   Raw lines kept in `docs/measure-2026-12-17-sweeps.txt`. **One of the three resolved and the other two did not,
+   and the reading I had been giving soccer was wrong.**
+   - **College basketball, `sht` +12 on the five starters: RESOLVED, it drives play.** Wins +1.42 (SE 0.66, 2SE
+     1.31) and points for +71.83 (SE 16.79, 2SE 33.57), both clear; points against +25.00 (2SE 50.50) is noise, as
+     it should be for a shooting dose. That matches pro basketball's +312 points for and closes the sport.
+   - **Soccer: RESOLVED at +36, finishing drives scoring.** Wins went from +0.08 (not detectable) to **+2.33
+     (SE 1.09, 2SE 2.17, REAL)** and goals for from +1.92 to **+14.00 (SE 5.15, 2SE 10.30, REAL)** when the dose
+     tripled, with goals against staying noise, which is what a finishing dose should do. The effect SCALES, so
+     the +12 null was power and nothing else. Raw lines in `docs/measure-2026-12-17-epl36.txt`.
+     **ALL SEVEN SPORTS ARE NOW RESOLVED.** Every attribute tested drives play, and all three sports that looked
+     unresolved at four seeds were short of power, not faulty. The instrument, not the game, was the limit
+     throughout, exactly as the four-seed note said and against my own later wording.
+   - What the +12 run said before the dose was raised, kept because the reading was wrong and I reported it: Over 12 seeds wins
+     +0.08 (2SE 2.22), goals for +1.92 (2SE 4.78), goals against -2.00 (2SE 5.95): nothing detectable anywhere.
+     The earlier "right-signed, goals against -9.00" came from the first four seeds, and the first two of the
+     twelve were -15 and -19 before it washed out. **So the four-seed reading was two lucky seeds and I should not
+     have reported a sign from it.** What the twelve DO give is a bound: any effect of finishing on goals for is
+     under about +6.7 a season, under 14% of a 48-goal season, so finishing cannot be driving soccer strongly.
+   - **College football, `awr` +12 on the ten starters: NOT resolved.** Wins +0.17 (2SE 0.81), points for +0.33
+     (2SE 31.99), points against -0.58 (2SE 11.34). The seed spread on points for runs +92 to -79 on 12 games.
+     Beside it, PRO football's same `awr` +12 gave points for +50.00 (SE 11.93) on 17 games at six seeds, and the
+     dosing is identical in both (10 of 10 starters). I first wrote that asymmetry up as UNEXPLAINED, which
+     overstates it: +50.00 over 17 games is +2.9 a game, which over cfb's 12 is about +35, and cfb's measured
+     interval is roughly -32 to +32. So the twelve seeds only MARGINALLY disfavour a pro-football-sized effect and
+     cannot exclude a smaller one. The honest reading was low power, not a discrepancy, **and the +36 run then
+     confirmed it: RESOLVED, awareness drives play in college football too.** Wins went from +0.17 (2SE 0.81, not
+     detectable) at +12 to **+2.17 (SE 0.79, 2SE 1.58, REAL)** at +36, five of six seeds positive, and points for
+     from +0.33 to +35.33. The effect SCALES with the dose, which is the whole test: significance at one dose
+     proves nothing. No wiring fault. Raw lines in `docs/measure-2026-12-17-cfb36.txt`.
+   Settling epl and cfb needs a bigger dose rather than more seeds: 12 paired seeds at +12 is already 9 minutes a
+   pair and the bound did not close.
+2. ~~Baseball's two advice bands~~ DONE, round 167, and the premise was wrong. They were never dead: measured on
+   360 fits they fired 4 and 6 times, where the 'never fires' note came from one seed's 120. At the shipped
+   0.12/0.04 a player met them on 1% and 2% of reads with 54% flat, so they were recalibrated to 0.08/0.03,
+   measured at 6% / 22% / 38% / 24% / 10%. `test/bs-bands.js` fails on the published build. Display only.
+3. ~~Hockey's live header against its own rows~~ CLOSED, no fault: see the section below, all seven measured.
+4. ~~The two layout faults from the phone shots~~ CLOSED, NOT FAULTS, both elements identified. Both are scroll
+   artefacts: pro football's shot at scroll 270 of 1801 (0 of 9 rows under the bar at the end; `--barh` 135px is
+   correct), soccer's at 399 of 1902, where the cut strip is the bottom edge of the live header block, `.wtop` at
+   top -283 with 23px of its 306 showing. At scroll 0 it sits at top 116, whole. `#minibar` is display:none there
+   and nothing fixed or sticky overlaps y=0, which is what rules out an overlay.
 5. `fb-full`'s Clemson case: the fix belongs in the test, which should skip when the game offers no call.
 6. The HITS columns in `tools/measure/bs-sweep.js` are broken (they look for `g.innings`; the field is `g.drives`).
    Fix or delete them; `sweep.js` supersedes that tool otherwise.
+7. **No headline build is named for engine 59 yet.** That is the gap: rounds 166 and 167 are both repair work.
 
 ### The release gate, run 17 December on the merged build (dist/site)
 
@@ -70,19 +949,19 @@ failing before it.
 **Not read by eye:** 17 of the 28 phone shots, the title and team screens. The 11 read were every live match and
 most box scores, where truncation and overflow show.
 
-**Two layout nits seen in the shots, both pre-existing and both live now:** the last drive-chart row sits under the
-speed controls in BOTH footballs, and soccer's live screen has a cut-off element at the top (round 152's unfinished
-header gating).
-
-**Withdrawn:** I read hockey's live header (`BOS 1 NR 0` over rows of `0-1`) as the recorded header bug. The other
-sports' shots show the header is away-first and the rows home-first, which makes hockey consistent. Soccer appears to
-use the opposite row order. Still worth measuring, but it is NOT a confirmed fault and must not be quoted as one.
+**The two layout nits from the shots were measured on 17 December and are NOT faults** (scroll artefacts: pro
+football at scroll 270 of 1801, soccer at 399 of 1902). Soccer's top strip is not yet identified; see item 4 above.
+The header-order question is closed in its own section below, measured in all seven.
 
 ### The standing note on the clock
 
-The heartbeat's own "overnight plan / 06:15 fallback" was DELETED on Ian's instruction and must never come back.
-Tonight's clock was legitimate only because Ian asked for it in words on 16 December ("a full very ambitious plan for
-building through the night until 8am"). Absent such an ask there is no clock.
+The heartbeat's own invented "overnight plan / 06:15 fallback" was DELETED on Ian's instruction and must never come
+back. A clock is legitimate ONLY when Ian asks for one in words, and then it is his, not the heartbeat's.
+
+**He asked again at 22:48 on 17 December: "What is the ambitious plan that you are going to set for this evening?
+Timestamp it and make it VERY ambitious to tackle key building items."** So THE PLAN BELOW IS HIS AND STANDS. Do not
+discard it on the strength of the deletion note above, and stop telling him at each heartbeat that no plan exists:
+from 22:48 on 17 December, one does.
 
 
 
@@ -1709,7 +2588,6 @@ count whether the code ran, not to run a third probe of the same shape.
 - **Football's rushing-yards leader sits eight yards above its band floor** (1358 against 1350) now that deep losses
   go to the backs. One band away from a failure; worth a wider check before release.
 
-- **Hockey's live header may disagree with its own run-of-play rows.** Seen in the release phone shot: header
   `BOS 1  NR 0`, every row `0-1`, third period just started so no goal sits between them. Same family as round 159.
   UNMEASURED. It may just be that the rows use the opposite club order. Measure before calling it anything.
 - Two pre-existing known-soft items, untouched for weeks: college basketball's healthy backup costing strength

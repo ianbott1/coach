@@ -1,5 +1,5 @@
 {
- "fp": "a27ce6e5dc8832de",
+ "fp": "0b0ebaaf3f9564d2",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -495,21 +495,26 @@
    "fp": "a27ce6e5dc8832de",
    "from": "3467be4224431c57",
    "note": "Engine 58 (round 165): baseball's tactical shape exists for the first time. BS_SHK was read in bsTacShape and defined nowhere, so the function threw and every consumer took a null branch; tacEdge gave 0 for all six options and the advice line gave \"\". Six sports move only in the engine number; baseball moves in behaviour too, and its tactics now carry an edge. Engine 57 is byte-identical to the published build in all seven, proven with fp-dump and fp-compare."
+  },
+  {
+   "fp": "0b0ebaaf3f9564d2",
+   "from": "a27ce6e5dc8832de",
+   "note": "Engine 59 becomes the default (round 167). Three measured features, all gated, so every older career is untouched.\n\n1. Football's four-man offensive line (src/football/50_drives.js). Position 4 spreads its weight over the starter\n   and his three understudies at scale 2.14, measured. Only football's play changes.\n2. The draft class is drawn clear of the league's names (the five 26_offseason.js files). The class already\n   de-duplicated within itself; `seen` now starts with every name on every roster, so a man the board shows keeps\n   that name.\n3. distinctLeague ranks a man seen at this draft above a newcomer generated later in the summer\n   (src/core/20_engine.js). Below the veteran rule, so round 74 is untouched.\n\nTogether 2 and 3 took drafted men renamed after the board showed them from 78 of 388 to 0, across pro football,\nhockey, pro basketball and baseball. Two testers reported that fault independently.\n\nWhat moved in this record, and it is the shape the features predict:\n- BOTH FOOTBALLS move in every result field (champion, games, heis, history, poll, post, rec, screens, universe),\n  because the line changes how drives play.\n- hockey, pro basketball and baseball move in history, screens and universe ONLY: names changed, results did not.\n  `games` and `rec` match.\n- college basketball and soccer move in universe alone.\nNothing outside football changes a result, which is the check that the line's weight did not leak into other sports."
   }
  ],
  "result": {
   "Kansas City#1": [
    {
     "year": 2026,
-    "games": "cb9452ae6ff1e490",
-    "post": "45edf5fa0242849e",
-    "champion": "Baltimore",
-    "rec": "e51d6c5d168d61ed",
-    "poll": "829d587169a11ddf",
-    "heis": "275aeabafaa0de66",
-    "history": "2e4f8bdbb68e1e38",
-    "universe": "be7ebf9d3d94f10a",
-    "screens": "b601036a4c007fd8"
+    "games": "68b312a8ca0caa91",
+    "post": "ab16323430f86b57",
+    "champion": "Detroit",
+    "rec": "2998ff3974c7c77c",
+    "poll": "b5c071c0f926737c",
+    "heis": "b8103d23f9762b99",
+    "history": "3b120575eb790f4b",
+    "universe": "874d6a5ae56312da",
+    "screens": "8c2e7ab453a0047d"
    }
   ]
  }

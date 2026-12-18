@@ -1,5 +1,5 @@
 {
- "fp": "3b9740771923d249",
+ "fp": "4ed9c78c1e1bf10f",
  "log": [
   {
    "fp": "7796a9d9893f209f",
@@ -450,6 +450,11 @@
    "fp": "3b9740771923d249",
    "from": "09e997cf9b40702e",
    "note": "Round 165: baseball's tactical shape is restored (BS_SHK, removed by 08f3e2bb on 14 December, defined again as b48ae3f6 had it: twelve keys, divisor 20) and the repair reaches engines 51 and up on Ian's call, since those careers were played with a working shape until that commit. Measured before recording: six sports IDENTICAL at engine 57 against the published build, baseball alone changed, and a club's players are byte-identical on both builds, so no squad moves. trades and storage both MATCH, which are the replay-drift tests 08f3e2bb was written for."
+  },
+  {
+   "fp": "4ed9c78c1e1bf10f",
+   "from": "3b9740771923d249",
+   "note": "Engine 59 becomes the default (round 167). Three measured features, all gated, so every older career is untouched.\n\n1. Football's four-man offensive line (src/football/50_drives.js). Position 4 spreads its weight over the starter\n   and his three understudies at scale 2.14, measured. Only football's play changes.\n2. The draft class is drawn clear of the league's names (the five 26_offseason.js files). The class already\n   de-duplicated within itself; `seen` now starts with every name on every roster, so a man the board shows keeps\n   that name.\n3. distinctLeague ranks a man seen at this draft above a newcomer generated later in the summer\n   (src/core/20_engine.js). Below the veteran rule, so round 74 is untouched.\n\nTogether 2 and 3 took drafted men renamed after the board showed them from 78 of 388 to 0, across pro football,\nhockey, pro basketball and baseball. Two testers reported that fault independently.\n\nWhat moved in this record, and it is the shape the features predict:\n- BOTH FOOTBALLS move in every result field (champion, games, heis, history, poll, post, rec, screens, universe),\n  because the line changes how drives play.\n- hockey, pro basketball and baseball move in history, screens and universe ONLY: names changed, results did not.\n  `games` and `rec` match.\n- college basketball and soccer move in universe alone.\nNothing outside football changes a result, which is the check that the line's weight did not leak into other sports."
   }
  ],
  "result": {
@@ -462,9 +467,9 @@
     "rec": "da2fce2bbdb6169c",
     "poll": "2eff5987bfe48fc3",
     "heis": "f06d05632952c91c",
-    "history": "d2dc1b8afc565319",
-    "universe": "0fed5a70d2a052d2",
-    "screens": "a60ae9ca5a4949d3"
+    "history": "7b7803f9054cb366",
+    "universe": "210a1cb7b091459b",
+    "screens": "af004d87dcf0f9be"
    }
   ]
  }

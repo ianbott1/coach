@@ -13,7 +13,7 @@ let bad=0, checks=0; const ok=(c,m)=>{ checks++; if(!c){ bad++; console.log('  F
 (async()=>{ const b=await chromium.launch();
  const p=await (await b.newContext({viewport:{width:1100,height:800}})).newPage();
  const errs=[]; p.on('pageerror',e=>errs.push(e.message));
- await p.goto('file://'+path.join(DIST,'football-coach-pro.html')); await p.waitForTimeout(400);
+ await p.goto('file://'+path.resolve(DIST,'football-coach-pro.html')); await p.waitForTimeout(400);
  const R=await p.evaluate(async YEARS=>{
    newDynasty('Chicago',7,'T'); S.title=false; S.guide=false; S.watchSpeed='instant'; S.highlights='off'; render();
    const seen=[], coached=[];
