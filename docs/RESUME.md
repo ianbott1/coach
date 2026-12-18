@@ -150,7 +150,45 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Next action
 
-**IAN RELEASES ENGINE 59. The payload is built and waiting in `dist/site/`; the copy to the repo root is his.**
+**IAN CHOOSES THE NEXT BUILD: the season archive, or the offseason scenes.** Branch `offseason-scenes` holds three
+commits, none merged. Nothing is running.
+
+Round 171 WAS RELEASED by Ian on 18 December as `41d37682`, verified live: `origin/main` and local `main` in sync, all
+seven root pages byte-identical to the payload at `ENGINE_NOW` 59, every page's `BUILD_ID` agreeing with
+`version.json`, and `ianbott1.github.io/coach` serving those stamps. Engine 60 shipped dormant.
+
+### What 18 December afternoon measured, and why it cancelled its own build
+
+The plan was the offseason as "a run of scenes". **Two readings were wrong and measurement killed both.**
+
+1. **"Scenes" is not pagination.** Grokbot means live beats: a watched Signing Day pick, a live draft night, an
+   elimination night before a game 7 (FEEDBACK-2026-12-17 lines 467, 476, 477, 483, 491). Splitting the existing
+   `grouphead` sections behind `offNav` would have built the wrong thing. His ranked list puts **names at 1** and the
+   offseason at 2.
+2. **Names are not broken.** His claim is that only pro basketball and soccer reach 10 of 10. Measured on the
+   published build: `deadnames` passes on ALL SEVEN (85, 107, 35, 85, 66, 71, 68 names on the offseason screens, 0
+   plain, no man plain on any roster); `gamepage-click` and `boxclick` already cover all seven and both MATCH.
+
+   **The gap was in our own gate, not the games.** `test/plclick.js`, the only test that taps a name in a REAL
+   BROWSER, covered two pages, so five of seven games, hockey included, had never had a name tapped. Extended to all
+   seven with Grokbot's 3-second bar: all MATCH, taps 30 to 111 ms.
+3. **His one testable clue, taps of 20 to 75 seconds "late in the session", does not reproduce.**
+   `tools/measure/name-latency.js`, hockey, 20 summers 2026 to 2045, every tap opening, no page errors: worst 224 ms.
+   State grows 1.22 MB to 1.87 MB over five summers then plateaus near 2.15 MB.
+
+**Two instruments lied today and both are recorded in the commits.** `name-latency.js` first called `doAdvance` once,
+which does NOT commit a summer (`commitOffseason` returns early while the user's job is open with no move picked, and
+while `LEAGUE.ui.offseasonBlock()` is non-null), so `SEA.year` sat at 2026 and it timed one summer six times, then
+printed MATCH; caught on the byte-identical state size. Then its six points, 101 to 267 ms, were read as 2.6x growth
+tracking state size; over twenty points that is flat scatter and the claim was wrong.
+
+**So Grokbot's number 1 item needs no build.** The evidence-led candidate is his number 3, the season archive: state
+plateaus near 2.15 MB while twenty seasons accumulate, which means past seasons are dropped, matching "College
+football and soccer lost 2026 entirely" and his acceptance test "nothing lost at rollover, 7 of 7". That is the one
+item where our own measurement points the same way his report does. **Ian's call, not started.**
+
+### The release that is already done
+
 
 All seven fast goldens MATCH at engine 59, each verified against its OWN page for the first time (see Done for why
 that matters): football-coach `50cb67144a39d95e`, football-coach-pro `0b0ebaaf3f9564d2`, basketball-coach
