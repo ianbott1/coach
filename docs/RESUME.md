@@ -21,9 +21,13 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**Soccer's fast golden re-record**, the last of the seven for engine 59, started 17 December late evening, log
-`/private/tmp/claude-501/-Users-ianbott/b8058027-2cfc-4043-a286-04087cfe91e1/tasks/bm9njz0ak.output`. The other
-six are already recorded (hashes in the engine-59 section below). Do not start a second copy.
+**The seven FULL golden checks for engine 59**, four at a time, 3000s each, started 17 December late evening.
+Log `/private/tmp/claude-501/s/085514742691/scratchpad/full59/run.log` (per-page output `<name>.out` beside it);
+the log ends with `ALLDONE`. Do not start a second copy and run nothing beside them.
+
+All seven FAST goldens are already re-recorded and verified MATCH at engine 59 (commit 757e35cc): pro football
+0b0ebaaf, college football 50cb6714, hockey d06a1d4c, pro basketball b611af53, college basketball 47ad5b5b,
+baseball 4ed9c78c, soccer 4392f062.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
@@ -88,6 +92,21 @@ A player who drafts a 90 and sees nothing is the deepest flaw found here so far.
 the alternative named, and he is asleep, so nothing has been changed on this.
 
 ## Next action
+
+**ENGINE 59 IS THE DEFAULT (Ian: "Ship it").** `ENGINE_NOW` 58 to 59, all seven pages rebuilt and parse-checked,
+all seven fast goldens re-recorded and verified MATCH. The move is the shape the three features predict: both
+footballs move in every result field because the line changes how drives play; hockey, pro basketball and baseball
+move in `history`, `screens` and `universe` only, with `games` and `rec` matching, so names changed and results did
+not; college basketball and soccer move in `universe` alone. **Nothing outside football changes a result**, which
+is the check that the line's weight did not leak.
+
+**Left before this is a release candidate, and none of it needs Ian:**
+1. The seven FULL goldens (running now), then re-record what moves.
+2. Prove engines 55 to 58 byte-identical to the published build (`tools/fp-dump.sh` on both, then
+   `tools/fp-compare.py`, field by field), since a career on an older engine must draw exactly what it drew.
+3. Football's targeted tests, which is where all the behaviour risk sits.
+**The release itself is Ian's**: nothing goes to the repo root, `version.json` or main.
+
 
 **Hockey's "assists 0-0" DOES NOT REPRODUCE (Ian: "Yes, build it").** `test/hk-assists-shown.js` drives whole games
 the way the game drives itself, opens the FINISHED game's box score and reads the A column off the markup: every one
