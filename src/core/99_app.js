@@ -1617,13 +1617,23 @@ function offseasonRng(){ return eng26()?new RNG(((S.seasonSeed^Math.imul(U.year|
    So the scores are kept for EVERY season at 0.05 to 0.66 MB over twenty, and the drives, which are the whole cost,
    are capped by BYTES and not by a count of seasons, because the sports differ fivefold. Newest seasons keep their
    drives; older ones keep the game without them, so the page still opens and only the scrubber goes. */
-/* MEASURED (test/archive-budget.js, college football, 10 summers): at a 1.4 MB drive budget the archive behaved
-   exactly as designed, holding every season and plateauing at 1365 KB of drives, but the WHOLE SAVE reached 4.71 MB
-   by 2035, because the base save itself grows to about 3.3 MB over ten seasons. localStorage is commonly 5 MB and
-   exceeding it throws, which loses the career: far worse than losing a scrubber. So the drive budget is set to leave
-   the save room to grow, and the scrubber covers the most recent seasons only (about four on football, one on
-   baseball, where a season of drives is 792 KB). */
-const ARCH_DRIVE_BUDGET=600000;   // bytes of drives kept across all archived seasons
+/* How this number was chosen, including the mistake, because the mistake is instructive.
+
+   It was first set to 600000 on the grounds that the whole save reached 4.71 MB over ten summers against a 5 MB
+   localStorage limit. BOTH HALVES OF THAT WERE WRONG, and measuring the right thing dissolved it:
+     - saves go to IndexedDB first (15_store.js: store.set calls idb.set, retries twice, and raises a banner carrying
+       the browser's reason and navigator.storage.estimate()); localStorage is only the fallback where no database
+       exists at all. IndexedDB's quota is a large share of the disk, not 5 MB.
+     - the payload is COMPRESSED: save() writes lzwPack(saveText(S)). Every figure above was the uncompressed
+       JSON.stringify length.
+   MEASURED on soccer, the heaviest save of the seven: JSON 3346.5 / 4101.1 / 4760.9 KB over 2026 to 2028, but
+   STORED 767.5 / 954.8 / 1141.0 KB. That is about 4.3x smaller and about 190 KB a season, so twenty seasons is
+   roughly 4.4 MB stored. There is no save-size ceiling to defend here.
+
+   So the budget is set for a bounded archive rather than against a limit: 4 MB of drives is about 25 football seasons
+   (157.5 KB a season) or 5 baseball ones (792.2 KB), and costs about 1 MB once packed. archTrim still drops drives
+   oldest-first past it, and never the games, so the oldest seasons keep their pages and lose only the scrubber. */
+const ARCH_DRIVE_BUDGET=4000000;   // bytes of drives kept across all archived seasons
 function archSize(o){ try{ return JSON.stringify(o).length }catch(e){ return 0 } }
 function archiveSeason(){
   try{
