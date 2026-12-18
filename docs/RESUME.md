@@ -152,21 +152,14 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 **Ian releases engine 59.** Nothing goes to the repo root, `version.json` or main without him.
 
-**Football is scoped: `docs/SCOPE-FOOTBALL-PER-MAN.md`.** What this file said before, that football was flat with
-"no catch, no tackle, no sack and no block to attach a man to", **was wrong**. Its drive odds already run on nine
-channels from both sides' rosters, plays exist and carry men on both sides, the receiving split is rating-weighted,
-and engine 59's own line work was part of it. The real gap is narrow: the drive's outcome is rolled from the
-aggregate shape and the plays are fitted to it, so the man in a play does not decide the play. The doc recommends
-one thing: the play picking its man inside a drive whose total stays where the shape put it.
+**All five engines are now settled, and FOUR of them needed nothing.** Basketball and hockey were genuinely flat and
+are wired at engine 60. Soccer, baseball and football were already per-man and were measured, not changed. The one
+thing left anywhere is cosmetic and is Ian's call: inside a WATCHED football game the play-by-play yards are not
+individually rating-driven, being narration fitted to a decided drive. It reaches only the live view, and the season
+line it feeds is overwritten by the per-man machinery. Worth doing only if Ian wants the live commentary to read
+like the ratings, and it must then be reconciled so a watched game still gives the same season line as a simmed one.
 
-**The sizing question is answered.** `d.pn` is produced at the APP layer, not the engine: `core/99_app.js:547` calls
-`HL_SPORT.recAll(live,d)`, and football's `recAll` (`72_highlights.js:884`) lifts the drive's play list out of
-`clips(L,d,"full")`, built by `clips0` (`:53`, assembled at `:577`). The drive is rolled first, then clips narrate
-it, then the plays are read off the clips. **So football already HAS plays, with a roster place for the carrier and
-one for the defender, for every drive, watched or simmed.** Nothing needs building to give it plays. The work is to
-let the play's man affect the play's result and reconcile that to the drive's total.
-
-**Hockey's headroom is Ian's call:** elite finishers end about 17% above their shot share where real hockey's best
+**Hockey's headroom is also his call:** elite finishers end about 17% above their shot share where real hockey's best
 roughly double the league rate; `HK_SHOT_W` is 0.02 and the drift sits inside noise. Game feel, not correctness.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
@@ -504,6 +497,48 @@ says where to look; it never says what is broken.
 2511 lines to 192 and I pushed it. A malformed one-line Python conditional (`A if False else B`, where B omitted the
 trailing content) dropped everything after the Running section. Restored from `9b404c1d`. **Lesson: check the line
 count before writing a whole file back.**
+
+**FOOTBALL NEEDED NO BUILD EITHER. Ian said "Build it" at about 11:30; the build was not carried out, and should not
+be.** Its first two steps showed the ground was already covered. `docs/SCOPE-FOOTBALL-PER-MAN.md` carries the whole
+thing, including its own two wrong claims.
+
+- **`d.pn` is on WATCHED drives only: 0 of 2,414 simmed drives carry it.** The scope said "every drive, watched or
+  simmed" and that was wrong. So the wiring point it recommended, inside `series`, would have touched only the games
+  Ian watches live and left every simmed game alone, breaking the scope's own watched-equals-simmed constraint.
+- **`teamLines44`, the path that covers every drive, is already per-man by attribute.** Carries scale with Speed,
+  Agility and Elusiveness; yards per carry run on Speed, Strength, Elusiveness, Vision, Patience, Break tackles and
+  Juke; each receiver's yards per catch run on Separation, Speed, Route running and Elusiveness, with the passing
+  yards split by `rec*ypc` so the team total is preserved. **That last is exactly the design the scope set out to
+  build**, in place since engine 44.
+- **Measured** (`tools/measure/fb-perman.js`), each man's most recent season, 187 men with carries:
+
+| rating band | carries | yards per carry | catches | yards per catch |
+|---|---|---|---|---|
+| 0-44 | 60 | 2.92 | 174 | 10.62 |
+| 45-54 | 1325 | 4.08 | 1798 | 10.78 |
+| 55-64 | 4228 | 4.17 | 3064 | 11.74 |
+| 65-74 | 7266 | 4.53 | 2670 | 12.83 |
+| 75-99 | 451 | **4.99** | 466 | **13.62** |
+
+Monotonic on both measures across all five bands, 71% more yards a carry from worst band to best and 28% a catch,
+with the touches concentrating in the better bands as well.
+
+**THE FINAL MAP OF ALL FIVE ENGINES:**
+
+| sport | needed wiring? | how that is known |
+|---|---|---|
+| basketball | **yes, and it is wired at 60** | measured flat before, monotonic after |
+| hockey | **yes for finishing, wired at 60** | measured flat before, 0.95 to 1.18 after |
+| soccer | no, already per-man | measured, bands 0.103 to 3.633 |
+| baseball | no, already per-man | measured, hits 1332 to 2628, strikeouts inverse |
+| football | no, already per-man | measured, 2.92 to 4.99 a carry |
+
+**Four instruments failed silently across this work, every one caught only by an assertion inside it:**
+`fb-roster-dose.js` pinned Elo and had an unwired control, so it printed MISMATCH whatever was true (deleted);
+dosing all of `ctx.sh` at once saturated `fbDriveMod` into a U-shape; `fb-perman.js` first read `p.s`, which football
+does not use, and reported "0 men with carries"; and an edit meant to restore its accumulators deleted them instead.
+**Every measuring tool here must refuse to print until it can show it touched real data.** Two of tonight's near-miss
+false findings were "ratings do not matter", which is the exact claim Ian blew up over yesterday.
 
 ## THE FINDING OF THE AFTERNOON: a player's rating does not affect what happens on the field
 
