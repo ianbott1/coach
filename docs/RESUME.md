@@ -24,6 +24,49 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 Ian's ask, 22:48: a very ambitious plan that tackles key building items. This is that plan. It is his, not the
 heartbeat's. Freeze at 06:00, report at 06:15.
 
+## THE SIX THINGS THIS NIGHT DELIVERS, BIGGEST FIRST
+
+Ian asked for this list plainly, so it is the first thing in the plan and everything below it is detail.
+
+**1. Pro football stops being a drive-level game and becomes a play-level one.** Today `rollDrive`
+(`50_drives.js:255`) settles an entire possession with ONE draw against three shares, so no catch, tackle, sack or
+block exists anywhere in the sport. Tonight a drive becomes a sequence of plays, each resolved from the men on the
+field, and the drive's result EMERGES instead of being drawn. **This is the single biggest change and the only one
+that makes "every pixel driven by rating" possible at all**, because until it lands there is no event to attach a
+rating to. Done means: a drive is a list of plays, league scoring is inside the engine 59 band, and the receiver's
+rating predicts the catch across bands clearing 2SE.
+
+**2. Every contested outcome in all five engines takes the acting man.** Not one event a sport. The pass, the run
+and the kick in football; the shot, the foul and the rebound in basketball; the shot, the save and the faceoff in
+hockey; the at-bat and the fielding play in baseball; the chance and the finish in soccer. Done means each one's
+rating bands run monotonic with the top-to-bottom gap clearing 2SE.
+
+**3. The census of all 157 draws** (`docs/DRAW-CENSUS.md`): file, line, what it decides, and which of three it is,
+picks-who, decides-an-outcome, or neither. **This is the first map ever made of where ratings reach in this engine**
+and it is the build list for every night after tonight.
+
+**4. A standing gate test, `test/actor-bands.js`,** so no later round can quietly flatten an action again. Without
+it tonight is a one-off; with it the property is permanent.
+
+**5. Engine 59 shipped and proven.** Engines 55 to 58 byte-identical to the published build, football's targeted
+tests green, the passing commit tagged as the release candidate. It is already fully golden-verified.
+
+**6. The tester leftovers**, if the above comes in early: football's future drives shown completed, hockey's period
+labels, the two-passer case, soccer's 1,733 summer arrivals.
+
+### What I am deliberately NOT doing, so the boundary is stated
+
+Ratings also fail to drive development, scouting, trades and coaching decisions. Ian's words were "player movement
+and action", so tonight is GAME TIME only. Those are named here so they are a decision, not an oversight.
+
+### The honest constraint, which is not ambition
+
+The binding limit tonight is **verification time, not build time**. Writing a wiring is minutes; proving it did not
+move a league is a calibration run of 20 to 40 minutes of machine time that cannot be compressed, and the cap is
+four workers. **Nothing ships uncalibrated AND ungated**: anything unproven at 06:00 stays gated on
+`ENGINE_V>=60` with `ENGINE_NOW` at 59, so it is inert in every career until a later night proves it. That is the
+one thing I will not trade for scope, because it is what keeps engine 59 releasable tomorrow whatever happens.
+
 ## The headline: ENGINE 60, EVERY OUTCOME DRAW IN THE ENGINE TAKES THE ACTING MAN
 
 Ian, this afternoon: **"Every pixel of player movement and action should ultimately be determined by their rating.
@@ -78,10 +121,10 @@ men and read the TEAM.
 |---|---|---|---|
 | 22:48-23:40 | **Block 0: finish "Ship it."** | Engines 55 to 58 byte-identical to the published build, football's targeted tests, the passing commit tagged the engine 59 candidate. | Never drops. |
 | 23:40-00:45 | **Block 1: the instruments.** | `actorRoll` in core; the band probe that reports 2SE and fails loudly when it measured nothing; and the full 157-draw census in `docs/DRAW-CENSUS.md`. | The census alone is worth the night: it is the first map of where ratings do and do not reach. |
-| 00:45-02:00 | **Block 2: pro football, every outcome draw.** | `rollDrive` becomes a loop over plays, and each play's outcome draw takes the men on the field. Band probe before and after. | The pass alone, gated. |
-| 02:00-03:00 | **Block 3: basketball, every outcome draw**, both pages. | The shot, the foul, the rebound wired in `possession`. | The shot alone. |
-| 03:00-04:00 | **Block 4: hockey.** | The shot, the save, the faceoff. | The save alone. |
-| 04:00-04:45 | **Block 5: baseball.** | The at-bat, the fielding play. | The at-bat alone. |
+| 00:45-02:00 | **Block 2: pro football, every outcome draw.** | `rollDrive` becomes a loop over plays, and each play's outcome draw takes the men on the field. Band probe before and after. | Build the spine first; a play type left unwired stays on the census as unwired, not dropped. |
+| 02:00-03:00 | **Block 3: basketball, every outcome draw**, both pages. | The shot, the foul, the rebound wired in `possession`. | Wire what is reached, record the rest on the census as unwired. |
+| 03:00-04:00 | **Block 4: hockey.** | The shot, the save, the faceoff. | Wire what is reached, record the rest on the census as unwired. |
+| 04:00-04:45 | **Block 5: baseball.** | The at-bat, the fielding play. | Wire what is reached, record the rest on the census as unwired. |
 | 04:45-05:15 | **Block 6: soccer.** | The chance and the finish, where `:497` and `:502` already pick the man. | Measure only; soccer is the one sport whose picks are already weighted. |
 | 05:15-06:00 | **Block 7: freeze.** | `test/actor-bands.js` in the gate, seven fast goldens MATCH, calibration figures for every sport touched, commit, push, and a report naming what is built, what is gated, what is unproven, and the census count. | Never drops. Drop the last unfinished sport instead. |
 
