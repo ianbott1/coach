@@ -146,9 +146,19 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**BLOCK 0, part two: football's 19 targeted tests**, two at a time for the browser cap, started 23:27 on
-17 December. Log `/private/tmp/claude-501/s/085514742691/scratchpad/fbt59/run.log`, which ends with `ALLDONE`;
-per-test output `<name>.out` beside it. Do not start a second copy.
+**BLOCK 0, part two, retry of five football tests**, two at a time, started 23:48 on 17 December.
+Log `/private/tmp/claude-501/s/085514742691/scratchpad/fbt59b/run.log`, which ends with `ALLDONE`.
+
+**14 of football's 19 targeted tests already PASS at engine 59** (exit 0): fb-attrs44, fb-clock, fb-clips,
+fb-leadup, fb-ledger, fb-live-names, fb-motion, fb-numbers, fb-passer-td, fb-reads, fb-rest, fb-squad,
+fb-verdicts and **fb-full, which is the one with the known Clemson case, so that case did not bite tonight**.
+
+**The five "failures" were MY RUNNER, not the engine**, and the paths prove it: `fb-headclock` was handed
+`dist/dist/football-coach-pro.html` because it prepends `dist` itself, and `fb-miss` was handed
+`dist/football-coach-pro.html/football-coach-pro.html` because it appends the page. The runner guessed ONE
+convention per test from whether the file mentions playwright, and five take another. The retry tries each
+convention in turn and keeps the first that actually runs, and reports NOPATH if none does rather than calling a
+path error a test result.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
