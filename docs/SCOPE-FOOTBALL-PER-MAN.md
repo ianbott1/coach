@@ -1,5 +1,10 @@
 # Scoping: what is left to make football per-man
 
+> **OUTCOME, written after the measurements below: almost nothing. Football is already per-man and the build this
+> doc recommended was NOT carried out, because measuring the ground first showed it would have double-counted
+> ratings that are already there. Section "What the build found" at the foot is the conclusion. The body is kept as
+> written so the reasoning, and two more wrong turns, stay on the record.**
+
 Written 18 December 2026. **Scope only. No code changed, nothing gated, nothing built.**
 
 ## The claim I had to withdraw first
@@ -118,3 +123,66 @@ Non-negotiable constraints, all of them learned the hard way earlier tonight:
 
 No work on soccer or baseball, which are already thoroughly per-man and would be damaged by a second rating term. No
 change to hockey's `HK_SHOT_W`, which is Ian's game-feel call. No release: engine 59 is still his to ship.
+
+---
+
+## What the build found, 18 December 2026
+
+Ian said "Build it". **The build was not carried out, and should not be**, because the first two steps of it showed
+the ground was already covered. Two claims in the body above are wrong and are corrected here.
+
+### Wrong claim 1: "for every drive, watched or simmed"
+
+**`d.pn` exists only on WATCHED drives.** Measured, `tools/measure/fb-pn-coverage.js`: of **2,414 simmed drives,
+0 carry `d.pn`** (0.0%). `10_players.js:238-241` says as much in words, that unseen drives keep their share of the
+draw, "all of it in a game not watched that way", and I had read it and still wrote the opposite.
+
+That matters because the wiring point this doc recommended, inside `series`, sits on the clip path. **A change there
+would have touched only the games Ian watches live and left every simmed game alone**, breaking this doc's own
+constraint that watched and simmed games share one distribution.
+
+### Wrong claim 2: that the play-level work was needed at all
+
+The path that covers every drive is `teamLines44`, and it is **already per-man, by attribute**:
+
+- **Rushing** (`10_players.js:144`, `:148`): carries scale with Speed, Agility and Elusiveness, and yards per carry
+  run on Speed, Strength, Elusiveness, Vision, Patience, Break tackles and Juke.
+- **Receiving** (`:234`): `ypc` per man runs on Separation, Speed, Route running and Elusiveness, and `cyd` then
+  splits the passing yards by `rec * ypc`, **preserving the team total**. That is precisely the "redistribute by
+  rating, keep the total fixed" design this doc set out to build, already in place since engine 44.
+
+Measured on the real code path, `tools/measure/fb-perman.js`, each man's most recent season, 187 men with carries:
+
+| rating band | carries | yards per carry | catches | yards per catch |
+|---|---|---|---|---|
+| 0-44 | 60 | 2.92 | 174 | 10.62 |
+| 45-54 | 1325 | 4.08 | 1798 | 10.78 |
+| 55-64 | 4228 | 4.17 | 3064 | 11.74 |
+| 65-74 | 7266 | 4.53 | 2670 | 12.83 |
+| 75-99 | 451 | **4.99** | 466 | **13.62** |
+
+Monotonic on both measures across all five bands: 71% more yards a carry from worst band to best, 28% more a catch.
+The touches concentrate in the better bands as well, so better men both get the ball more and do more with it.
+
+### So what IS left
+
+One thing, and it is cosmetic: **inside a watched game, the play-by-play yards are not individually rating-driven.**
+`freePlay` draws each gain from `gainOf` with no man, `sideOf` then attaches the carrier, and `fitPlay` absorbs the
+remainder so the series matches the drive. It is narration fitted to a decided drive, it reaches only the live view,
+and the season line it feeds is overwritten by the per-man machinery above.
+
+Wiring it would buy a more faithful live commentary and nothing else. It is worth doing only if Ian wants the live
+play-by-play to read like the ratings, and it must then be reconciled so that a watched game still produces the same
+season line as a simmed one.
+
+### Three more notes on method, since this is the third sport to do this
+
+Soccer, baseball and now football were all already per-man, and my census said the opposite about all three. The
+census counted draw LINES; every one of these engines folds its ratings into a rate or a weight **before** the draw,
+or distributes a fixed total by per-man rates afterwards. Neither shows up in a draw line.
+
+Two more instruments failed silently during this build, on top of the two the body records: `fb-perman.js` first read
+season stats from `p.s`, which football does not use (they live in `p.hist` and `p.car`), and reported "0 men with
+carries"; and an edit meant to restore its accumulators deleted them instead. Both were caught only because the tool
+asserts that it reached something before it reports. **Every measuring tool in this repo should refuse to print a
+result until it can show it touched real data.**
