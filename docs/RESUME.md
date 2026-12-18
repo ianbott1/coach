@@ -96,8 +96,11 @@ Two halves, both gated: `nflDraftClass` seeds its de-duplication with the league
 and `distinctLeague` ranks a man seen at this draft above a newcomer generated later in the summer (9 to 0). Engine
 58 still reports 48, so an existing career draws the class it always drew. Full write-up in `docs/DRAFTEE-RENAME.md`.
 
-**Left on this item:** soccer reports 0 of 0, so it is unmeasured rather than fixed, though its file took the same
-edit. And the measurement is class against roster, not draft night's own screen.
+**Soccer is now settled, not left open: it does not draft.** Measured (`tools/measure/sc-drafted-mark.js`): no
+`draftRounds`, and of 3,936 men on soccer rosters 0 are marked drafted and 0 carry a draft record, while 1,733
+joined that summer as signings. So the epl edit is inert for this fault, which is why soccer's golden matched
+unchanged; it stays, gated and harmless. **Left on this item:** the measurement is class against roster, not draft
+night's own screen.
 
 **Still to batch with it** (both from the tester reports, neither measured): hockey's assists showing 0-0 beside a
 full scoring summary, and pro football's two passers credited with one touchdown.

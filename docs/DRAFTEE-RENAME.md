@@ -94,6 +94,12 @@ Two halves, both gated on engine 59 so no existing career's class moves.
 **78 of 388 drafted men renamed before, none after**, and engine 58 still reports 48 in pro football, so an
 existing career draws exactly the class it drew before.
 
-**Not covered:** soccer reports 0 of 0, meaning the probe found no man marked drafted in that class, so soccer is
-UNMEASURED rather than fixed; its file took the same edit. And the whole measurement is of the class against the
+**Soccer, now settled** (`tools/measure/sc-drafted-mark.js`): it reports 0 of 0 because **soccer does not draft**.
+Measured: `LEAGUE.offseason.draftRounds` is absent, and of **3,936 men on soccer rosters, 0 are marked drafted and
+0 carry a draft record**, while 1,733 joined that summer as signings and youth. So the epl edit is INERT for this
+fault rather than fixing it, which is why soccer's fast golden matched unchanged. It is harmless and mildly useful
+(the 64-prospect list `nflDraftClass` still returns is now drawn clear of the league) and stays, gated.
+**What this leaves open for soccer, and it is a different item, not this one:** 1,733 men join every summer there,
+and the same de-duplication can take a name from one of them. Neither tester reported it, so it is not in scope
+here; it would need its own reproduction. And the whole measurement is of the class against the
 roster, not of draft night's own screen, so it does not prove what a player reads on the board.
