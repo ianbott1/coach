@@ -146,18 +146,9 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**BLOCK 0 of tonight's plan: the engines 55 to 58 proof**, started 22:55 on 17 December, four workers.
-Log `/private/tmp/claude-501/s/085514742691/scratchpad/fp59/run.log`, which ends with `ALLDONE`. It dumps the
-PUBLISHED ROOT at engines 55, 56, 57 and 58, then the new `dist`, then compares field by field at each engine.
-Do not start a second copy and run nothing beside it.
-
-Both traps are already handled in the command: `fp-dump.sh` takes its dist and out directories POSITIONALLY with
-pages in `GAMES=`, and `fp-compare.py` is given the engine as its THIRD argument, without which it filters to
-41, 42, 43 and exits 0 having compared nothing.
-
-All seven FULL goldens are recorded, CHECKED and committed (40ac86c4): pro football 682c4cb7, college football
-8fd671f2, hockey 4d8b967a, pro basketball 032a12af, college basketball b3c7c572, baseball f1b0ee33, soccer
-318a08cb. All seven FAST goldens likewise (757e35cc).
+**BLOCK 0, part two: football's 19 targeted tests**, two at a time for the browser cap, started 23:27 on
+17 December. Log `/private/tmp/claude-501/s/085514742691/scratchpad/fbt59/run.log`, which ends with `ALLDONE`;
+per-test output `<name>.out` beside it. Do not start a second copy.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
@@ -212,6 +203,26 @@ is not. The cause is open. The goldens are not being re-recorded to correct a no
 Two dead ends in that probe, both stated in the file rather than reported as findings: calling `nflDraftClass` on a
 fresh universe threw on `u.program`, because the class is built inside the summer; and `U.rng` is the SEED, not a
 position, so reading it before and after the class cannot show a shift.
+
+**BLOCK 0, part one: engines 55 to 58 against the published build. PASSED, with one stated exception.** Dumped the
+published root and the new `dist` at engines 55, 56, 57 and 58, all seven pages, then compared field by field
+(`tools/fp-dump.sh`, `tools/fp-compare.py`, log `scratchpad/fp59/run.log`).
+
+**8 DIFF lines in total and every one of them is `screens`. Not one result field moved at any engine:** `games`,
+`post`, `champion`, `rec`, `poll`, `heis`, `history` and `universe` are identical on every page at 55, 56, 57 and 58.
+Five of the seven pages are identical outright.
+
+The two that differ, at every engine, in `screens` alone, and both deliberately UNGATED because both are visible-text
+bug fixes Ian asked for:
+- **soccer**: the standings key. It was a fixed string naming the Champions League on EVERY division's table, the
+  National League included, which a tester reported. Now a function that names only the places the divisions on
+  screen actually have.
+- **college football**: the tight end label (`src/football/11_deep.js:147`), which Ian asked for with "Label him TE".
+  Checked tonight: **0 lines of the TE change mention `ENGINE_V`**, so it is ungated by construction.
+
+**This is a decision, not an oversight, and it is Ian's to overturn:** an old career now shows the corrected key and
+the corrected label. Nothing it plays or records changes. If he wants old careers to keep the wrong Champions League
+key and the "C" label, both need gating on `ENGINE_V>=59`, which is a ten-minute change.
 
 ## THE FINDING OF THE AFTERNOON: a player's rating does not affect what happens on the field
 
