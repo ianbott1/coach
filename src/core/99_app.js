@@ -1617,7 +1617,13 @@ function offseasonRng(){ return eng26()?new RNG(((S.seasonSeed^Math.imul(U.year|
    So the scores are kept for EVERY season at 0.05 to 0.66 MB over twenty, and the drives, which are the whole cost,
    are capped by BYTES and not by a count of seasons, because the sports differ fivefold. Newest seasons keep their
    drives; older ones keep the game without them, so the page still opens and only the scrubber goes. */
-const ARCH_DRIVE_BUDGET=1400000;   // bytes of drives kept across all archived seasons
+/* MEASURED (test/archive-budget.js, college football, 10 summers): at a 1.4 MB drive budget the archive behaved
+   exactly as designed, holding every season and plateauing at 1365 KB of drives, but the WHOLE SAVE reached 4.71 MB
+   by 2035, because the base save itself grows to about 3.3 MB over ten seasons. localStorage is commonly 5 MB and
+   exceeding it throws, which loses the career: far worse than losing a scrubber. So the drive budget is set to leave
+   the save room to grow, and the scrubber covers the most recent seasons only (about four on football, one on
+   baseball, where a season of drives is 792 KB). */
+const ARCH_DRIVE_BUDGET=600000;   // bytes of drives kept across all archived seasons
 function archSize(o){ try{ return JSON.stringify(o).length }catch(e){ return 0 } }
 function archiveSeason(){
   try{
