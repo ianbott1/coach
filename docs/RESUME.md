@@ -24,57 +24,83 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 Ian's ask, 22:48: a very ambitious plan that tackles key building items. This is that plan. It is his, not the
 heartbeat's. Freeze at 06:00, report at 06:15.
 
-## The headline: ENGINE 60, the engine resolves PLAYS, not drives
+## The headline: ENGINE 60, the acting man decides the event, in ALL SEVEN GAMES
 
 Ian, earlier today: **"Every pixel of player movement and action should ultimately be determined by their rating.
-That's how the real world works."**
+That's how the real world works."** And at 23:0x tonight: he expects all sports done overnight and more.
 
-**Measured tonight, before planning anything on top of it (`src/football/50_drives.js:255`).** Pro football does not
-resolve actions at all. `rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm)` takes TWO TEAM NUMBERS and
-settles a whole drive with ONE draw: `const r=rng.r()` against a touchdown share, then a field-goal share, then a
-turnover share. There is no catch, no tackle, no sack, no block anywhere in it. Individual players enter afterwards,
-in the narration, and in hockey and basketball in a credit-distribution pass (`src/hockey/10_players.js:126-139`
-picks scorers and assists weighted by rating, which was tuned in November).
+**Measured before planning anything on top of it, and it is ONE fact repeated, not five problems.** Every sport
+engine carries the same contract:
 
-So the architecture across the whole engine is: **a team aggregate decides the result, and ratings then distribute
-the credit.** A man's rating reaches the game only by moving his club's Elo and by making him likelier to be named
-afterwards. **Nothing a player does is resolved by what he is.** That is exactly the gap Ian named, and it cannot be
-closed by tuning: there is no event to attach a rating to.
+| sport | the resolver | what it is given |
+|---|---|---|
+| football | `50_drives.js:470 playGame(rng, eloH, eloA, planH, planA, opts)` | two team Elo numbers |
+| basketball | `50_game.js:770 playGame(...)`, and `:117 possession(rng, edge, mode, st, pressed, m)` | a team edge |
+| baseball | `50_game.js:968 playGame(...)` | two team Elo numbers |
+| hockey | `50_game.js:693 playGame(...)` | two team Elo numbers |
+| soccer | `50_game.js:963 playGame(...)` | two team Elo numbers |
 
-**Engine 60 is therefore the play-level spine for pro football:** a drive becomes a sequence of plays, each play
-resolved from the specific men on the field (the passer's accuracy against the coverage, the receiver's hands, the
-rusher's blocking against the front), and the drive's outcome EMERGES from the plays instead of being drawn.
+And football's drive is settled by ONE draw: `rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm)` at
+`50_drives.js:255` takes `const r=rng.r()` against a touchdown share, a field-goal share and a turnover share. No
+catch, tackle, sack or block exists in it. Players enter afterwards in the narration, and in a credit pass
+(`hockey/10_players.js:126-139` weights scorers and assists by rating).
 
-**This is not a one-night build and is not planned as one.** Tonight delivers the spine and ONE play type, measured.
+**So across all seven games: a team aggregate decides the result and ratings distribute the credit. Nothing any
+player does is resolved by what he is.** That is exactly the gap Ian named, it is the same gap everywhere, and it
+cannot be tuned away because there is no event to attach a rating to.
 
-**Acceptance, written before any code:**
-1. **Nothing visible moves at the league level.** Points per game, touchdown and field-goal shares, turnovers and
-   drive lengths all stay inside the engine 59 calibration band. A new spine that changes scoring is a failed spine.
-2. **The play is driven by the man.** For the one play type built, the outcome rate across the actor's rating bands
-   is monotonic and the top-to-bottom gap clears 2SE. This is the measure the old dose ledger never took, because
-   it dosed ten men and read the TEAM.
-3. **Engine 59 is untouched.** Gated `ENGINE_V>=60`, `ENGINE_NOW` stays 59, and the seven fast goldens stay MATCH.
+**Engine 60 therefore adds ONE mechanism in core and wires it into five existing loops.** Not five builds: one
+build, five wirings, seven games.
+
+### The mechanism
+
+`actorRoll(rng, actor, opp, base, w)` in `src/core/20_engine.js`, gated `ENGINE_V>=60`: the outcome of a contested
+event, given the man doing it, the man opposing it, the rate the engine already uses, and how hard the rating
+presses. It returns the SAME mean as `base` when the two men are league-average, so a sport that wires it without
+recalibrating does not move.
+
+### The event each sport wires first
+
+| sport | event | where |
+|---|---|---|
+| football | the pass: caught or not | inside `rollDrive`, which becomes a loop over plays |
+| basketball | the shot: made or not | `possession` already resolves shots |
+| hockey | the shot: saved or not | the goal pass in the lines code |
+| baseball | the at-bat: on base or not | the game loop's plate appearances |
+| soccer | the shot: scored or not | the chance pass |
+
+### Acceptance, written before any code, the same three in every sport
+
+1. **Nothing visible moves at the league level.** That sport's calibration figures stay inside the engine 59 band.
+2. **The event is driven by the man.** Outcome rate across the actor's rating bands is monotonic and the
+   top-to-bottom gap clears 2SE. This is the measure the old dose ledger never took: it dosed ten men and read the
+   TEAM, which is why all seven already "pass" and the gap stayed invisible.
+3. **Engine 59 is untouched.** Gated `ENGINE_V>=60`, `ENGINE_NOW` stays 59, seven fast goldens stay MATCH.
 
 ## The clock, with a default for every decision
 
-| until | block | what it actually produces | default if it overruns |
+| until | block | what it produces | default if it overruns |
 |---|---|---|---|
-| 22:48-23:40 | **Block 0: finish "Ship it."** | Engines 55 to 58 byte-identical to the published build, football's targeted tests, and the passing commit tagged the engine 59 candidate. | Never drops. |
-| 23:40-01:00 | **Block 1: the pass play, measured as it stands.** | A probe that drives whole pro football games and asks, for every completion and incompletion the engine narrates, whether the named receiver's rating predicts it. Expected answer from what is now measured: no, because the narration picks a name after the drive is settled. That null is the baseline the build is judged against. | Ship the baseline and go to block 2 on the strength of `50_drives.js:255` alone. |
-| 01:00-04:00 | **Block 2: build the spine, gated `ENGINE_V>=60`.** | `rollPlay(rng, off, def, down, togo, yd)` resolving ONE play from the men on the field, and `rollDrive` calling it in a loop until the drive ends, with the shares it used to draw becoming the emergent result. Then re-run block 1's probe: the receiver's rating must now predict the catch. | Keep the loop and build the pass alone. If the spine will not calibrate by 04:00, leave it gated, commit it unused, and say so. |
-| 04:00-05:30 | **Block 3: calibration.** | `fb-engine`'s figures inside the engine 59 band on both footballs, plus the seven fast goldens still MATCH. | Pro football alone; leave college football on the old path. |
-| 05:30-06:00 | **Block 4: freeze.** | Goldens, commit, push, and a report naming what is built, what is gated and what is unproven. | Never drops. Drop block 3 instead. |
+| 22:48-23:40 | **Block 0: finish "Ship it."** | Engines 55 to 58 byte-identical to the published build, football's targeted tests, the passing commit tagged the engine 59 candidate. | Never drops. |
+| 23:40-00:30 | **Block 1: `actorRoll` in core, plus the band probe.** | The mechanism, and ONE reusable probe that bands an event by the actor's rating and reports 2SE, built so it fails loudly when it measures nothing. | The probe is the deliverable; it is what every later block is judged with. |
+| 00:30-01:30 | **Block 2: pro football.** | `rollDrive` becomes a loop over plays; the pass wired to `actorRoll`; band probe before and after. | Leave it gated and uncalibrated, commit it unused, say so. |
+| 01:30-02:30 | **Block 3: basketball**, both pages. | The shot wired in `possession`. | Pro basketball alone. |
+| 02:30-03:30 | **Block 4: hockey.** | The save wired. | Measure only, wire tomorrow. |
+| 03:30-04:30 | **Block 5: baseball.** | The at-bat wired. | Measure only. |
+| 04:30-05:15 | **Block 6: soccer.** | The shot wired. | Measure only. |
+| 05:15-06:00 | **Block 7: freeze.** | Seven fast goldens MATCH, calibration figures for every sport touched, commit, push, and a report naming what is built, what is gated, what is unproven. | Never drops. Drop the last unfinished sport instead. |
+
+**"And more", if the blocks come in early:** pro football's future drives shown completed, hockey's period labels,
+the two-passer case needing a real injury lever, soccer's 1,733 summer arrivals that can lose a name.
 
 ## Standing decisions, so nothing waits on Ian
 
-- **`ENGINE_NOW` stays 59.** Every engine 60 piece is gated `ENGINE_V>=60`, so the seven fast goldens must stay
-  MATCH after each piece. That is a six-minute leak check and it is the whole safety net.
+- **`ENGINE_NOW` stays 59.** Every piece gated `ENGINE_V>=60`; the seven fast goldens must stay MATCH after each
+  wiring. Six minutes, and it is the whole safety net.
 - **Re-record nothing tonight.** One full golden pass at the end only if a gate leaked.
-- **Cap every premise probe at 15 minutes.** If the premise is wrong, drop the piece, log one line, move on.
-- **A gated, uncalibrated spine is an acceptable night's result.** A calibrated spine that moves scoring is not.
-- **The tester leftovers are fillers**, not blocks: pro football's future drives shown completed, hockey's period
-  labels, the two-passer case needing a real injury lever, soccer's 1,733 summer arrivals.
-- **Fallback if everything else fails:** engine 59 at the verified commit is releasable on its own.
+- **Cap every premise probe at 15 minutes.** Wrong premise: drop the piece, log one line, move on.
+- **A sport wired, gated and uncalibrated is an acceptable result. A sport whose scoring moved is not.**
+- **Fallback if everything fails:** engine 59 at the verified commit is releasable on its own.
 
 ## What Ian does, and only Ian
 
