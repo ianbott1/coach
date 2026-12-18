@@ -13,11 +13,19 @@ const FILES=[['football','src/football/50_drives.js'],['basketball','src/basketb
 const DRAW=/rng\.r\(\)|rng\.gauss\(|rng\.range\(|rng\.pick\(|\br\(\)/;
 /* a draw that lands on a PERSON: it indexes men, or picks from a list of them */
 const WHO=/\bpick\(|\.find\(|roster|dressed|XI\b|lineup|\bmen\b|shooters|skaters|batters|\bidx\b|\bj\b===/;
+/* a weighted walk down a list of options: `let x=rng.r()*tot; while(x>w[i])...`. It chooses WHICH THING, not whether
+   something succeeds, and several of these choose a scheme or a system rather than a man. Named so, rather than
+   filed under outcomes where it would inflate the build list. */
+const WALK=/\*\s*(tot|T\b|[A-Z_]*_T\b)|while\s*\(\s*[a-z]\s*>\s*w\[/;
 /* A first pass left 115 of 189 unclassified, 61 per cent, because it only caught a draw compared against a rate on
    its OWN line. Two things were missing. A MAGNITUDE draw decides an outcome too: rng.gauss(38,9) is how far the
    kick goes, and Ian's ask covers it, since a better kicker should kick further. And a binary draw's comparison is
    often on the next line or held in a variable. */
-const OUT=/<\s*[A-Za-z0-9_.$]*(odds|rate|pct|p[A-Z]|prob|share|chance|lam|o\.)|<\s*0?\.\d|<\s*[a-z]+(Odds|Rate|Pct)|\?|Math\.(min|max|round)|=\s*rng\.(r|gauss|range)/;
+/* A second pass still left 30 of 189 unclassified, and reading them showed two blind spots, both now closed:
+   the rule wanted `<` and missed `rng.r()>=goOdds(...)`, and it wanted a lowercase rate name and so missed
+   `rng.r()<BB.pressTO` and `rng.r()<FB_OT_SAF_P`, which are rates in capitals. A draw compared against ANY value
+   decides an outcome, whichever way the comparison runs. */
+const OUT=/rng\.r\(\)\s*(<|>=|>|<=)|\br\(\)\s*(<|>=|>|<=)|<\s*[A-Za-z0-9_.$]*(odds|rate|pct|p[A-Z]|prob|share|chance|lam|o\.)|<\s*0?\.\d|\?|Math\.(min|max|round)|=\s*rng\.(r|gauss|range)/;
 const MAG=/rng\.(gauss|range)\(/;
 /* neither: clock, weather, narration, ordering */
 const NEITHER=/clock|minute|\bsec\b|weather|wind|temp|shuffle|order|narrat|flavou?r|text|label/i;
@@ -30,6 +38,7 @@ FILES.forEach(([sport,rel])=>{
     let kind='unclassified';
     if(NEITHER.test(ln))kind='neither';
     else if(WHO.test(ln))kind='who';          /* a man is the most specific reading, so it wins */
+    else if(WALK.test(ln))kind='walk';        /* chooses which option, not whether it works */
     else if(MAG.test(ln))kind='magnitude';    /* how far, how long, how many: an outcome with a size */
     else if(OUT.test(ln))kind='outcome';      /* yes or no against a rate */
     rows.push({sport,file:rel,line:i+1,n,kind,src:ln.trim().slice(0,150)});
@@ -48,7 +57,8 @@ console.log('Made '+new Date().toISOString().slice(0,16).replace('T',' ')+' by `
 console.log('Ian asked that every action be determined by the acting man\'s rating. All five engines resolve a game');
 console.log('from two team numbers (`playGame(rng, eloH, eloA, planH, planA, opts)`), so the question is which draws');
 console.log('decide an OUTCOME and whether any of them sees the man. This is the count, not an impression.\n');
-console.log('**'+tot+' draws in all**: '+by('outcome')+' decide a yes or no against a rate, '+by('magnitude')
+console.log('**'+tot+' draws in all**: '+by('outcome')+' decide a yes or no against a rate, '+by('walk')
+  +' walk a weighted list to choose WHICH option (a scheme, a system, a bucket), '+by('magnitude')
   +' decide a SIZE (how far, how long, how many), '+by('who')+' pick a person, '+by('neither')
   +' are clock, weather or narration, and '+by('unclassified')+' are UNCLASSIFIED and need a human read.\n');
 const build=rows.filter(r=>r.kind==='outcome'||r.kind==='magnitude');
@@ -61,12 +71,12 @@ if(withMan.length){ console.log('The ones that DO mention a player, so the claim
   console.log('| sport | line | the line |'); console.log('|---|---|---|');
   withMan.forEach(r=>console.log('| '+r.sport+' | `'+r.file+':'+r.line+'` | `'+r.src.replace(/\|/g,'\\|')+'` |'));
   console.log(''); }
-console.log('| sport | draws | outcome | magnitude | picks who | neither | unclassified |');
-console.log('|---|---|---|---|---|---|---|');
+console.log('| sport | draws | outcome | magnitude | walk | picks who | neither | unclassified |');
+console.log('|---|---|---|---|---|---|---|---|');
 FILES.forEach(([s])=>{ const f=rows.filter(r=>r.sport===s), c=k=>f.filter(r=>r.kind===k).reduce((a,r)=>a+r.n,0);
-  console.log('| '+s+' | '+f.reduce((a,r)=>a+r.n,0)+' | '+c('outcome')+' | '+c('magnitude')+' | '+c('who')+' | '+c('neither')+' | '+c('unclassified')+' |') });
-['outcome','magnitude','who','unclassified','neither'].forEach(k=>{
-  console.log('\n## '+({outcome:'Draws that decide YES OR NO (the build list)',magnitude:'Draws that decide a SIZE (the build list too)',who:'Draws that pick a PERSON (already weighted in places)',
+  console.log('| '+s+' | '+f.reduce((a,r)=>a+r.n,0)+' | '+c('outcome')+' | '+c('magnitude')+' | '+c('walk')+' | '+c('who')+' | '+c('neither')+' | '+c('unclassified')+' |') });
+['outcome','magnitude','walk','who','unclassified','neither'].forEach(k=>{
+  console.log('\n## '+({outcome:'Draws that decide YES OR NO (the build list)',magnitude:'Draws that decide a SIZE (the build list too)',walk:'Draws that WALK a weighted list to choose which option',who:'Draws that pick a PERSON (already weighted in places)',
     unclassified:'UNCLASSIFIED: these need a human read, and are not counted as done',neither:'Neither: clock, weather, narration, ordering'})[k]+'\n');
   console.log('| sport | line | draws | the line |');
   console.log('|---|---|---|---|');
