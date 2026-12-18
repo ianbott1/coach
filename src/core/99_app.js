@@ -1380,7 +1380,7 @@ function backToLive(){ if(!live||live.done){ liveAway=false; render(); return } 
    that sets `flash` calls this. He asked for the pane to be repointed at the game just played: it is cleared
    instead, because your own result comes first by design (round 42) and a box score would give away a score the
    half reveal is still holding back. */
-function paneToResult(){ gameSel=null; playerSel=null; tacticsOpen=false }
+function paneToResult(){ gameSel=null; playerSel=null; archSel=null; tacticsOpen=false }
 function liveAwayBar(){ if(!liveAway||!live||live.done)return ""; const g=live.g, h=live.eng?live.eng.h:0, a=live.eng?live.eng.a:0;
   return `<div class="cand on" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0"><div><b>Your game is paused</b> &middot; ${esc(g.away)} ${a}&ndash;${h} ${esc(g.home)}</div><button class="advance" id="wback" style="flex:0 0 auto">Back to the game</button></div>` }
 function advLabel(){
@@ -1668,6 +1668,34 @@ function archTrim(){
     });
   }catch(e){}
 }
+/* round 172: the archived season's own screen. The archive kept the games from the summer commit, but until this
+   existed nothing emitted a link carrying a year, so a past game was reachable only by setting gameSel by hand.
+   Grokbot's wording is "open by in-game navigation", so this is what makes his test answerable at all. */
+function archSeasonView(){
+  const y=archSel, A=S.arch&&S.arch[y];
+  if(!A||!A.games||!A.games.length)
+    return `<button class="skip small" data-archback>&larr; Back</button><p class="fnote">No games were kept for ${esc(String(y))}.</p>`;
+  const my=A.team||S.myTeam;
+  const rows=A.games.slice().sort((a,b)=>(a._w===null?1e9:a._w)-(b._w===null?1e9:b._w));
+  const line=g=>{
+    const home=g.home===my, opp=home?g.away:g.home;
+    const us=home?g.hp:g.ap, them=home?g.ap:g.hp;
+    const won=us>them, drew=us===them;
+    const ser=(g.series!=null&&g.gameNo!=null)?`|${esc(String(g.series))}|${g.gameNo}`:"";
+    const key=`${g._w}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}${ser}`;
+    return `<div class="arow">
+      <div class="fmain"><div class="fname">${home?"":"at "}${esc(opp)}
+        ${g.drives&&g.drives.length?'':`<span class="etag">no rewatch</span>`}</div>
+      <div class="fnote">${esc(LEAGUE.text.weekWord||"Week")} ${(g._w===null||g._w===undefined)?"\u2013":g._w+1}${g.cup?" &middot; cup":""}</div></div>
+      <span class="ares ${won?'up':drew?'':'dn'}">${us}&ndash;${them}</span>
+      <button class="rewatch gplink" data-gamepage="${key}" data-gpyear="${esc(String(y))}">Game page</button>
+    </div>`; };
+  const kept=rows.filter(g=>g.drives&&g.drives.length).length;
+  return `<button class="skip small" data-archback>&larr; Back</button>
+    <div class="grouphead">${esc(String(y))}, every game you played</div>
+    <p class="fnote">${rows.length} games kept${kept<rows.length?`, ${kept} with the rewatch still on them`:""}.</p>
+    ${rows.map(line).join("")}`;
+}
 /* the archive's answer to gamePageGame, for a key that names a past season */
 function archGame(sel){
   try{
@@ -1929,6 +1957,7 @@ function gameLine(g,mine,step){
    chance's own model, liveChance, read after each stretch or drive), both sides' team stats and players, and Watch. A
    computer game keeps no play-by-play: it's played again from its own dice (replayGame), as Watch does; nothing kept. */
 let gameSel=null;
+let archSel=null;   // round 172: which archived season's games are open
 /* round 137 (Grokbot, in the top three fixes of five of its seven games): every postseason game opened "That game
    isn't in this season's record". SEA.weeks is the regular season's own record and the postseason never writes to it:
    each sport keeps its games in SEA.rounds (and college football its bowls, both colleges their conference titles),
@@ -2928,7 +2957,7 @@ function myTeamView(){
    the top bar opens its page: the club's page (its schedule and history), the standings at its group, the ranking, the
    coach's page. Keyboard too (Enter or Space on the focused figure). */
 const GO=(k,inner,title)=>`<span class="golink" role="link" tabindex="0" data-go="${k}"${title?` title="${esc(title)}"`:""}>${inner}</span>`;
-function goTo(k){ const my=S.myTeam; flash=null; playerSel=null; gameSel=null;
+function goTo(k){ const my=S.myTeam; flash=null; playerSel=null; gameSel=null; archSel=null;
   if(k==="team"||k==="record"){ openTeam(my); return }
   if(k==="group"){ view="stand"; standTab="table"; if(LEAGUE.conf.order.length>4&&!LEAGUE.groupFilter)stConf=CONF[my] }
   else if(k==="rank"){ view="poll" }
@@ -4262,6 +4291,8 @@ function teamCard(t){
     <div class="yres">${esc(r.res)}${r.conf?" &middot; "+esc(r.conf)+" champion":""}${
       r.coach?' &middot; <span class="coachtag">new coach hired</span>':""}</div>${
       r.night&&r.night.lab?`<div class="ynight">On the brink, you told them: &ldquo;${esc(r.night.lab)}&rdquo;</div>`:""}</div>
+    ${(t===(S.myTeam)&&S.arch&&S.arch[r.year]&&S.arch[r.year].games&&S.arch[r.year].games.length)
+        ? `<button class="ycard" data-archyear="${r.year}" title="Every game you played in ${r.year}">&#9636;</button>` : ""}
     ${has?`<button class="ycard" data-card="${idx}" title="Season card">&#8599;</button>`:""}
     </div>`}).join("");
   return h;
@@ -5033,7 +5064,7 @@ function render0(){
        flash&&flash.type==="digest"?digestBlock():"")+
       /* round 137: a name is a link on the offseason screens too, so the player's page has to win there as well.
          Back (data-plback) clears playerSel and the offseason screen comes straight back. */
-      (tacticsOpen?(typeof sportTacticsView==="function"?sportTacticsView():teamPageView()):gameSel?gamePageView():playerSel?playerView():view==="team"?(teamTab==="overview"&&SEA.phase==="week"&&!(S.history&&S.history.length)&&!(SEA.rec[S.myTeam]||[]).some(x=>x>0)?guideNote("welcome",guideWelcome()):"")+myTeamView():view==="scores"?guideNote("scores",GUIDE_TABS.scores)+scoresView():
+      (tacticsOpen?(typeof sportTacticsView==="function"?sportTacticsView():teamPageView()):gameSel?gamePageView():archSel?archSeasonView():playerSel?playerView():view==="team"?(teamTab==="overview"&&SEA.phase==="week"&&!(S.history&&S.history.length)&&!(SEA.rec[S.myTeam]||[]).some(x=>x>0)?guideNote("welcome",guideWelcome()):"")+myTeamView():view==="scores"?guideNote("scores",GUIDE_TABS.scores)+scoresView():
        view==="poll"?LEAGUE.ui.rankingView():view==="stand"?guideNote("stand",GUIDE_TABS.stand)+standingsView():guideNote("dyn",GUIDE_TABS.dyn)+dynastyView())}</main>
     </div>
     <div class="actionbar${wide&&!inOff?" hideWide":""}">
@@ -5049,7 +5080,7 @@ function render0(){
               :S.off.move&&S.off.move!==S.myTeam?"Take the "+S.off.move+" job"
               :"Begin "+(SEA.year+1)+" season"):advLabel()+advPlanTag()}</button>
     </div>`;
-  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{view=t.dataset.v;flash=null;playerSel=null;gameSel=null;tacticsOpen=false;render()});
+  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{view=t.dataset.v;flash=null;playerSel=null;gameSel=null;archSel=null;tacticsOpen=false;render()});
   // round 69: players' pages, the leaders
   document.querySelectorAll("[data-player]").forEach(x=>x.onclick=e=>{ e.stopPropagation(); const k=x.dataset.player.split("|"); openPlayer(k[0],k.slice(1).join("|")) });
   document.querySelectorAll("[data-offjump]").forEach(x=>x.onclick=()=>{ const t=document.getElementById(x.dataset.offjump);
@@ -5061,6 +5092,11 @@ function render0(){
           y:(x.dataset.gpyear!==undefined&&x.dataset.gpyear!=="")?+x.dataset.gpyear:null}; window.scrollTo({top:0}); render() });
   document.querySelectorAll("article[data-gamepage]").forEach(x=>x.onkeydown=(ev)=>{ if(ev.target===x&&(ev.key==="Enter"||ev.key===" ")){ ev.preventDefault(); x.onclick(ev) } });   // round 136: the card is the button
   document.querySelectorAll("[data-gameback]").forEach(x=>x.onclick=()=>{ gameSel=null; render() });
+  /* round 172: a past season's games, and back out of them. Leaving a game page while archSel is still set returns
+     to the archived season rather than nowhere, which is what stops the dead BACK Grokbot tests for. */
+  document.querySelectorAll("[data-archyear]").forEach(x=>x.onclick=(ev)=>{ ev.stopPropagation();
+    archSel=+x.dataset.archyear; gameSel=null; playerSel=null; try{ window.scrollTo({top:0}) }catch(e){} render() });
+  document.querySelectorAll("[data-archback]").forEach(x=>x.onclick=()=>{ archSel=null; render() });
   document.querySelectorAll("[data-gpwatch]").forEach(x=>x.onclick=()=>{ const G=gamePageGame(); if(!G)return; const g=G.g.drives?G.g:replayGame(G.g,G.w); if(!g)return; gameSel=null; startWatch(g); if(watch){ watch.step=G.w; if(!G.g.drives){ watch.other=true; watch.hlm=["goals","key","all"].indexOf(S.highlights)>=0?S.highlights:"key" } } });   /* round 136: another club's game opens on the big moments unless you watch highlights another way. Round 139: the clamp now sits inside the another-club test, as it already did on Scores and in the digest (the handler above), because its allow-list omits "full" and "off" and so a player set to Full who pressed Watch on HIS OWN game got the key moments: S.highlights stayed "full" and hlMode() returned "key", which is why a headless state probe called it unchanged. Round 137's own rule: your own game is untouched, you chose its level (test/hl-setting.js) */
   document.querySelectorAll("[data-sttab]").forEach(x=>x.onclick=()=>{ standTab=x.dataset.sttab; render() });
   document.querySelectorAll("[data-ssort]").forEach(x=>x.onclick=()=>{ const k=x.dataset.ssort; standSort=k==="pos"?null:standSort&&standSort.k===k?{k:k,dir:-standSort.dir}:{k:k,dir:1}; render() });
