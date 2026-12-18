@@ -1,5 +1,5 @@
 {
- "fp": "798ca76ff859184e",
+ "fp": "50cb67144a39d95e",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -510,21 +510,26 @@
    "fp": "798ca76ff859184e",
    "from": "c527f737466124fb",
    "note": "Round 167: the tight end is labelled TE on the roster grid (Ian, 17 December: \"Label him TE\").\n\nThe roster grid groups by POSITION and prints one label per row, P.p, covering the starter and the man behind\nhim. At the receiver's second spot that label is WR2, so the tight end, who is the SECOND man there (FB_XI_TE)\nand whom the drawn eleven already seats and labels TE, showed on his own row as a \"Possession receiver\" with the\nwords \"tight end\" appearing nowhere on the screen. Measured before the change: TE, Tight end and tight end 0\ntimes each on a roster screen of 89,550 chars naming all 40 men; after it, TE once, on his row.\n\nDisplay only, and measured as such: the fast goldens move in screens alone, and only in college football, whose\nwalk draws that tab; pro football's fast golden MATCHes untouched. Hockey and pro basketball were built and\ngolden-checked as witnesses for the core edit and both MATCH, because the core caller emits nothing where a sport\nnames no second position. Gated on fbOff51On, the same gate as the eleven's TE, so the roster agrees with the\neleven for every career that has one.\n\nNOT re-recorded here: the two full goldens. They move in universe as well, and that move is PRE-EXISTING, not\nthis change: the committed fast and full records of pro football already differ in universe for the same case,\nwhich is the staleness check CLAUDE.md describes and the long-standing universe note. Re-recording them now would\nbury it."
+  },
+  {
+   "fp": "50cb67144a39d95e",
+   "from": "798ca76ff859184e",
+   "note": "Engine 59 becomes the default (round 167). Three measured features, all gated, so every older career is untouched.\n\n1. Football's four-man offensive line (src/football/50_drives.js). Position 4 spreads its weight over the starter\n   and his three understudies at scale 2.14, measured. Only football's play changes.\n2. The draft class is drawn clear of the league's names (the five 26_offseason.js files). The class already\n   de-duplicated within itself; `seen` now starts with every name on every roster, so a man the board shows keeps\n   that name.\n3. distinctLeague ranks a man seen at this draft above a newcomer generated later in the summer\n   (src/core/20_engine.js). Below the veteran rule, so round 74 is untouched.\n\nTogether 2 and 3 took drafted men renamed after the board showed them from 78 of 388 to 0, across pro football,\nhockey, pro basketball and baseball. Two testers reported that fault independently.\n\nWhat moved in this record, and it is the shape the features predict:\n- BOTH FOOTBALLS move in every result field (champion, games, heis, history, poll, post, rec, screens, universe),\n  because the line changes how drives play.\n- hockey, pro basketball and baseball move in history, screens and universe ONLY: names changed, results did not.\n  `games` and `rec` match.\n- college basketball and soccer move in universe alone.\nNothing outside football changes a result, which is the check that the line's weight did not leak into other sports."
   }
  ],
  "result": {
   "Alabama#1": [
    {
     "year": 2026,
-    "games": "e6f166404d533a0d",
-    "post": "ed01ae03f1632820",
-    "champion": "Oregon",
-    "rec": "6309a91e4e5b66b1",
-    "poll": "de4f987bad9fc034",
-    "heis": "a883f2374ad47857",
-    "history": "cf4714fbbb8f2b8e",
-    "universe": "9fda5d8f3c0c492d",
-    "screens": "0a6ce94ba30326ac"
+    "games": "154fd1a4b976544e",
+    "post": "cbc47c261e752ff5",
+    "champion": "Ohio State",
+    "rec": "2c4f63f36a902028",
+    "poll": "05e66ca8fe05a72c",
+    "heis": "cb37d5df07481946",
+    "history": "ab3073fd6287fd6c",
+    "universe": "ca31d4cae6bf9491",
+    "screens": "02e42afd5f7b87de"
    }
   ]
  }

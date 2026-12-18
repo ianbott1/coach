@@ -1,5 +1,5 @@
 {
- "fp": "f358583b4bb8b371",
+ "fp": "4392f062c4e43481",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -440,6 +440,11 @@
    "fp": "f358583b4bb8b371",
    "from": "3a0a51e1b57f6155",
    "note": "Round 167: soccer's standings key now names only the places the division on screen actually has.\n\nLEAGUE.text.standingsNote was a FIXED string reading \"The edge marks each division's places: promotion,\nplay-offs, Champions League, relegation\", so every division's table printed it, the National League included, and\nGrokbot reported Carlisle, Coventry and Ipswich as being in the Champions League. It also offered promotion on the\nPremier League table, where there is nothing above.\n\nMeasured on both builds with tools/measure/sc-notekey.js. On HEAD the note is a string and all seven divisions\nname the Champions League, six of them below tier 1. With the fix it is a function of the divisions on screen: the\ntop flight names the Champions League and not promotion, and every division below it names promotion, play-offs\nand relegation and not Europe.\n\nDisplay only. The move is in `screens` alone; every other field matches, which is the record this re-records."
+  },
+  {
+   "fp": "4392f062c4e43481",
+   "from": "f358583b4bb8b371",
+   "note": "Engine 59 becomes the default (round 167). Three measured features, all gated, so every older career is untouched.\n\n1. Football's four-man offensive line (src/football/50_drives.js). Position 4 spreads its weight over the starter\n   and his three understudies at scale 2.14, measured. Only football's play changes.\n2. The draft class is drawn clear of the league's names (the five 26_offseason.js files). The class already\n   de-duplicated within itself; `seen` now starts with every name on every roster, so a man the board shows keeps\n   that name.\n3. distinctLeague ranks a man seen at this draft above a newcomer generated later in the summer\n   (src/core/20_engine.js). Below the veteran rule, so round 74 is untouched.\n\nTogether 2 and 3 took drafted men renamed after the board showed them from 78 of 388 to 0, across pro football,\nhockey, pro basketball and baseball. Two testers reported that fault independently.\n\nWhat moved in this record, and it is the shape the features predict:\n- BOTH FOOTBALLS move in every result field (champion, games, heis, history, poll, post, rec, screens, universe),\n  because the line changes how drives play.\n- hockey, pro basketball and baseball move in history, screens and universe ONLY: names changed, results did not.\n  `games` and `rec` match.\n- college basketball and soccer move in universe alone.\nNothing outside football changes a result, which is the check that the line's weight did not leak into other sports."
   }
  ],
  "result": {
@@ -453,7 +458,7 @@
     "poll": "5ec0c384fa210492",
     "heis": "92792027912974a0",
     "history": "c687cbea027c92b2",
-    "universe": "8bf1c38ee89385c9",
+    "universe": "e2b16b5247895546",
     "screens": "188c5703e9c79dbe"
    }
   ]
