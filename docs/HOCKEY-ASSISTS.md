@@ -18,14 +18,20 @@ described does not reproduce.
 
 ## What the run DID turn up, and it is not the reported fault
 
-**Game 3's box holds 15 assists where the events name 10.** Two of three games agree exactly and the third is over
-by five. That is unexplained. It is the opposite direction from the report (too many, not none), so it is its own
-item rather than this one, and it may yet be a fault in this test's row filter rather than in the game.
+**The box credits a few more assists than the goal clips name.** Over six games: the events name **41**, the box
+holds **48** on 40 goals. So it is small and persistent rather than one odd game, about one extra assist every
+six goals.
+
+A likely explanation, NOT measured: the `an`/`an2` fields are what the CLIP names, while the lines pass reads
+`N.a`/`N.a2` from `hkGoalNames(e)` (`hockey/10_players.js:68`), so a goal can have an assist in the record that the
+highlight did not announce. That would be correct behaviour, not a fault, and it matches this project's own rule
+that highlights keep the suspense. It is written here as a hypothesis so nobody reads the gap as a bug or as proof
+that there isn't one.
 
 ## What was covered and what was not
 
-- COVERED: pro hockey, Boston, seed 7, three whole watched games at "all" highlights, the finished game page's own
-  box score read from the markup.
+- COVERED: pro hockey, Boston, seed 7, up to six whole watched games at "all" highlights, the finished game page's
+  own box score read from the markup.
 - NOT COVERED: the season leaders and player pages, which are the other places a player reads assists; a career
   past its first weeks; and Instinct's own career state.
 

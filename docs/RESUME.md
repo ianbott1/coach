@@ -89,6 +89,20 @@ the alternative named, and he is asleep, so nothing has been changed on this.
 
 ## Next action
 
+**Hockey's "assists 0-0" DOES NOT REPRODUCE (Ian: "Yes, build it").** `test/hk-assists-shown.js` drives whole games
+the way the game drives itself, opens the FINISHED game's box score and reads the A column off the markup: every one
+draws 36 skater rows WITH assists. Over six games the goal events name 41 assists and the box holds 48 on 40 goals,
+so assists are present and if anything the record holds slightly more than the clips announce (hypothesis in
+`docs/HOCKEY-ASSISTS.md`, not measured). No source changed for this item, so no golden moved.
+
+Four traps on the way, each of which reported a bug that was not there and each caught by the probe's own guard:
+`liveTick()` by hand plays no clips so a harness probe watched 0 games; `SEA.roster` skaters carry NO `.s` object,
+so reading `pl.s.ast` summed 0 and looked like the reported fault; the box cells are `<td>`, not `span.bc`; and the
+period-score rows have a skater row's shape.
+
+**Left from the tester reports:** pro football's two passers credited with one touchdown, still unmeasured.
+
+
 **The renamed draftees are FIXED (Ian: "Yes, build it"), engine 59, all seven fast goldens matching.** Both testers
 saw it; measured at **78 of 388 drafted men across the four sports that put a class on a roster**, now **0**.
 Two halves, both gated: `nflDraftClass` seeds its de-duplication with the league (48 of 211 to 9 in pro football),
