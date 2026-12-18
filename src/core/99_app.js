@@ -3802,7 +3802,7 @@ function standingsView(){
     h+=`</div>`;
   });
   if(wide)h+=`</div>`;
-  h+=LEAGUE.text.standingsNote!==undefined?LEAGUE.text.standingsNote:`<div class="note">Conference record, then overall. Amber marks who would play for the
+  h+=typeof LEAGUE.text.standingsNote==="function"?LEAGUE.text.standingsNote(order):LEAGUE.text.standingsNote!==undefined?LEAGUE.text.standingsNote:`<div class="note">Conference record, then overall. Amber marks who would play for the
     title &mdash; the top two, or each division winner in the Sun Belt, the one conference
     still split into divisions.</div>`;
   return h;
