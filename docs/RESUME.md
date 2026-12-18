@@ -21,13 +21,10 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**The seven FULL golden checks for engine 59**, four at a time, 3000s each, started 17 December late evening.
-Log `/private/tmp/claude-501/s/085514742691/scratchpad/full59/run.log` (per-page output `<name>.out` beside it);
-the log ends with `ALLDONE`. Do not start a second copy and run nothing beside them.
-
-All seven FAST goldens are already re-recorded and verified MATCH at engine 59 (commit 757e35cc): pro football
-0b0ebaaf, college football 50cb6714, hockey d06a1d4c, pro basketball b611af53, college basketball 47ad5b5b,
-baseball 4ed9c78c, soccer 4392f062.
+**The seven FULL golden RE-RECORDS for engine 59**, four at a time, 3000s each, started 17 December late evening.
+Log `/private/tmp/claude-501/s/085514742691/scratchpad/rec59/run.log`, which ends with `ALLDONE`; per-page output
+`<name>.out` beside it. Do not start a second copy and run nothing beside them. When they finish, CHECK them
+(`--check`, no `--write`) before believing the record.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
@@ -60,6 +57,22 @@ Comparing the engines with `test/calibrate.js` gave output identical line for li
 "calibration unchanged". It builds its season directly and never creates a dynasty, so `ENGINE_V` stays at the
 page's initial 1 and no gate fires. That is the trap its own header records from round 164. The dynasty path is
 the only route that sets the engine.
+
+**Engine 59's full goldens, and what the moves mean (measured, not assumed).** All seven moved. Both footballs move
+in every result field in every season, which is the four-man line changing how drives play. **Hockey, baseball and
+pro basketball are identical in SEASON 1 but for `history`, `universe` and `screens`, which is names, and differ in
+EVERYTHING from SEASON 2**, the draft falling in the summer between. College basketball and soccer, which do not
+draft, move in `universe` (and soccer's `screens`) alone.
+
+**Engine 59 does not change WHO is drafted** (`tools/measure/rng-shift.js`). On the same universe, 90 prospects at
+engine 58 and 90 at engine 59 carry **identical ratings**: mean 44.811, min 42, max 58, and the whole rating list
+string-equal. **20 of 90 names differ**, first at slot 5 (Kyle Wisniewski becomes Johnny Meyer). The same people are
+drawn and 20 carry a different name. Since the people are identical, the only thing left that can move season 2 is
+the extra name draws consuming randomness.
+
+Two dead ends in that probe, both stated in the file rather than reported as findings: calling `nflDraftClass` on a
+fresh universe threw on `u.program`, because the class is built inside the summer; and `U.rng` is the SEED, not a
+position, so reading it before and after the class cannot show a shift.
 
 ## THE FINDING OF THE AFTERNOON: a player's rating does not affect what happens on the field
 
