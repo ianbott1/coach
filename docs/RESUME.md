@@ -146,7 +146,8 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**Nothing.** The crediting is closed and the whole gate passed at 08:46 on 18 December.
+**Hockey's whole-season check at engine 60**, started 09:07 on 18 December. Log
+`/private/tmp/claude-501/s/085514742691/scratchpad/hkseason/run.log`, ending `HKSEASONDONE`. Nothing else.
 
 ## Next action
 
@@ -411,6 +412,41 @@ closely (0.6415, 0.6405) while engine 59's spread 0.0215. At a standard error ne
 is NOT established. What can be said is that the direction is favourites winning slightly LESS, which is the
 opposite of the failure this criterion guards against, so the guarded risk did not appear. Resolving a drift this
 size would need more games than two cells.
+
+**HOCKEY (Ian said "Start hockey" at about 08:52).** The engine-59 measurement here is the clearest statement of the
+whole problem anywhere in this session.
+
+Every shot was resolved at `rng.r()<p`, where p is `HK.sh` adjusted by the two TEAMS: finishing edge, lines, goalie.
+No skater was in it. Who SCORED was chosen afterwards from `u`, a number the engine draws and `hkWPick` maps to a
+dressed man weighted by shooting, so hockey already credited goals by rating.
+
+**Read through `hkGoalNames` at engine 59, over 2409 named goals with none unmatched, every rating band scored
+EXACTLY its share of the shooting weight:** ratios 0.996, 1.030, 0.991, 0.996, 0.975. A better shooter got more
+goals only because he took more shots. **Credited, never helped.**
+
+Hockey was cleaner to fix than basketball: `u` already picks the scorer, so drawing it BEFORE resolving the shot and
+using that man's rating makes the man who decided the shot exactly the man credited. **One draw serves both, with no
+record change and no new field.** `hkWPickO` walks the list identically to `hkWPick`.
+
+| rating band | ratio at 59 | ratio at 60 |
+|---|---|---|
+| 0-49 | 0.996 | 0.952 |
+| 50-54 | 1.030 | 0.938 |
+| 55-59 | 0.991 | 0.965 |
+| 60-64 | 0.996 | 1.052 |
+| 65-99 | 0.975 | **1.175** |
+
+**The gate:** hockey's golden MATCHES (d06a1d4c), so engine 59 is untouched. Over 1500 games and two seeds an
+engine, goals per team move 3.0465 to 3.0659 (+0.019) and the favourite's win rate 0.5925 to 0.5765 (-0.016), both
+inside the seed spread.
+
+**The noise, measured rather than assumed:** a second per-man seed gives engine 59 a ratio spread of 0.080 (0.972 to
+1.052), not the flat 1.00 the first seed suggested, while engine 60 gives 0.245 (0.909 to 1.154). So **the effect is
+about three times the noise**, which is real but should not be quoted to three digits.
+
+**Headroom, stated as a judgment and not acted on:** elite finishers here end about 17% above their shot share, while
+real hockey's best roughly double the league rate. `HK_SHOT_W` is 0.02 and the drift is comfortably inside noise, so
+there is room to strengthen it. That is a game-feel decision rather than a correctness one, so it is Ian's.
 
 ## THE FINDING OF THE AFTERNOON: a player's rating does not affect what happens on the field
 

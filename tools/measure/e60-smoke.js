@@ -4,9 +4,9 @@
    band test. Judged on: the season reaches 'done', every club played games, and the scoring is in a sane range. */
 const path=require('path');
 const {load}=require('/Users/ianbott/football-coach-new/test/harness.js');
-const PAGE=process.argv[2], CLUB=process.argv[3], YEARS=+(process.argv[4]||2);
+const PAGE=process.argv[2], YEARS=+(process.argv[4]||2);
 const A=load({file:path.resolve('dist',PAGE),expose:['newDynasty','SEA','S','NAMES','ENGINE_V','doAdvance','openOffseason','live','answerLive','liveTick']});
-A.newDynasty(CLUB,7,'T');
+A.newDynasty(process.argv[3]||A.NAMES[0],7,'T');
 const out=[];
 for(let y=0;y<YEARS;y++){
   /* the real way a season is played here, taken from class-vs-roster.js: advance, and answer any live game */
