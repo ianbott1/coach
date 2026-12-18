@@ -19,6 +19,50 @@ it mattered. The honest answer was mostly no: six of the day's seven investigati
 the games, and the remaining baseball work was hours of compute to move a displayed percentage by a few points in
 one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian asking for it by name.
 
+# PLAN FOR THE EVENING OF 17 DECEMBER 2026, SET 22:48 CST
+
+Ian's ask, 22:48: a very ambitious plan that tackles key building items. This is that plan. It is his, not the
+heartbeat's. Freeze at 06:00, report at 06:15.
+
+## The headline: ENGINE 60, every action driven by the acting player's rating
+
+Ian, earlier today: **"Every pixel of player movement and action should ultimately be determined by their rating.
+That's how the real world works."** The work already in this repo answers a DIFFERENT question. The dose ledger
+measures a TEAM: dose ten men +12 and the team scores more. All seven sports are resolved that way. It says nothing
+about whether THIS man's rating decides THIS action, which is what Ian asked for.
+
+So engine 60 is per-action rating attribution: for each discrete action a sport resolves, the outcome must depend on
+the rating of the man performing it, measured man by man, not team by team.
+
+**Acceptance for the whole engine:** for each action, the outcome rate across rating bands is monotonic and the gap
+between the top and bottom band clears 2SE. A flat line is a bug and goes on the build list.
+
+## The clock, with a default for every decision
+
+| until | block | default if it overruns |
+|---|---|---|
+| 22:48-23:30 | **Block 0: finish "Ship it."** Engines 55 to 58 byte-identical to the published build, then football's targeted tests. Tag the passing commit the engine 59 candidate and cut `engine60` from it. | Block 0 never drops. If the tests are still running at 23:30, carry on and start block 1 behind them. |
+| 23:30-01:30 | **Block 1: pro football's per-action ledger.** Catch, tackle, sack, throw accuracy, break-away, kick. One probe, bands by rating, 2SE on each. | Measure every action, build nothing. The ledger is the deliverable. |
+| 01:30-04:00 | **Block 2: build the flat ones in pro football**, gated `ENGINE_V>=60`, worst offender first. | Build one, accept it, stop. One accepted action beats three half-built. |
+| 04:00-05:30 | **Block 3: the same ledger for hockey and pro basketball**, measure only. | Hockey alone. |
+| 05:30-06:00 | **Block 4: freeze.** Seven fast goldens, commit, push, write the report. | The freeze never drops. Drop block 3 instead. |
+
+## Standing decisions, so nothing waits on Ian
+
+- **`ENGINE_NOW` stays 59.** Every engine 60 piece is gated `ENGINE_V>=60`, so the seven fast goldens must stay
+  MATCH after each piece. That is a six-minute leak check and it is the whole safety net.
+- **Re-record nothing tonight.** One full golden pass at the end only if a gate leaked.
+- **Cap every premise probe at 15 minutes.** If the premise is wrong, drop the piece, log one line, move on. That is
+  the guard against the hour lost on the lineman this afternoon.
+- **Write the acceptance measure before the code**, every time.
+- **The tester leftovers are fillers**, not blocks: pro football's future drives shown completed, hockey's period
+  labels, the two-passer case needing a real injury lever, soccer's 1,733 summer arrivals.
+- **Fallback if everything else fails:** engine 59 at the verified commit is releasable on its own.
+
+## What Ian does, and only Ian
+
+Release, push to main, merge, publish. Nothing tonight goes to the repo root or `version.json`.
+
 ## Running
 
 **The seven FULL golden CHECKS for engine 59**, four at a time, 3000s each, started 17 December late evening.
@@ -69,8 +113,14 @@ draft, move in `universe` (and soccer's `screens`) alone.
 **Engine 59 does not change WHO is drafted** (`tools/measure/rng-shift.js`). On the same universe, 90 prospects at
 engine 58 and 90 at engine 59 carry **identical ratings**: mean 44.811, min 42, max 58, and the whole rating list
 string-equal. **20 of 90 names differ**, first at slot 5 (Kyle Wisniewski becomes Johnny Meyer). The same people are
-drawn and 20 carry a different name. Since the people are identical, the only thing left that can move season 2 is
-the extra name draws consuming randomness.
+drawn and 20 carry a different name.
+
+**The MECHANISM behind season 2 is NOT measured.** It was written here and in seven golden notes as "the extra name
+draws consume randomness", and that is an inference, not a finding. It sits awkwardly with this run's own data: a
+name was redrawn at slot 5, yet every later rating is identical, so the draws plainly did not shift what was drawn
+next. The shift could as easily be at the summer COMMIT, where engine 58 renames 11 of 43 drafted men in hockey and
+engine 59 renames none. What is measured: the names differ, the people do not, season 1 is identical and season 2
+is not. The cause is open. The goldens are not being re-recorded to correct a note.
 
 Two dead ends in that probe, both stated in the file rather than reported as findings: calling `nflDraftClass` on a
 fresh universe threw on `u.program`, because the class is built inside the summer; and `U.rng` is the SEED, not a
@@ -396,9 +446,13 @@ The header-order question is closed in its own section below, measured in all se
 
 ### The standing note on the clock
 
-The heartbeat's own "overnight plan / 06:15 fallback" was DELETED on Ian's instruction and must never come back.
-Tonight's clock was legitimate only because Ian asked for it in words on 16 December ("a full very ambitious plan for
-building through the night until 8am"). Absent such an ask there is no clock.
+The heartbeat's own invented "overnight plan / 06:15 fallback" was DELETED on Ian's instruction and must never come
+back. A clock is legitimate ONLY when Ian asks for one in words, and then it is his, not the heartbeat's.
+
+**He asked again at 22:48 on 17 December: "What is the ambitious plan that you are going to set for this evening?
+Timestamp it and make it VERY ambitious to tackle key building items."** So THE PLAN BELOW IS HIS AND STANDS. Do not
+discard it on the strength of the deletion note above, and stop telling him at each heartbeat that no plan exists:
+from 22:48 on 17 December, one does.
 
 
 
