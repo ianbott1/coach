@@ -228,16 +228,28 @@ it walks has already been multiplied by the batter's contact and eye and the pit
 | sport | per-man before this work? | how that is known |
 |---|---|---|
 | soccer | **yes, thoroughly** | measured: bands 0.103 to 3.633 over 679 goals |
-| baseball | **source says yes, NOT confirmed** | the dose instrument failed, see below |
+| baseball | **yes, thoroughly** | measured: hits 1332 to 2628 and strikeouts 1886 DOWN to 1411 across the dose |
 | basketball | no, now wired | measured both before and after |
 | hockey | no for finishing, now wired | measured both before and after |
 | football | kicking only | measured |
 
-**Baseball is not settled.** `tools/measure/bs-perman.js` doses the roster and returns results identical to the digit
-at -15, 0 and +15, so the dose never reaches play and the numbers prove nothing either way. The tool now reports
-MISMATCH rather than MATCH, so nobody reads it as a pass. The source is clear that the batter's and pitcher's
-attributes multiply the odds before the draw, and baseball carries the richest attribute set of the seven games, but
-that is reading and not measurement.
+**Baseball is SETTLED, and it is thoroughly per-man.** `tools/measure/bs-dose.js` doses what `playGame` actually
+reads. The first attempt doped `SEA.roster` and moved nothing, because baseball takes its men from the game CONTEXT:
+`ctx.at` carries every man's contact, power, eye, speed, fielding and arm keyed by name, `ctx.lineup` the batting
+order, `ctx.rate` the ratings. Same seeds in every cell, 200 games each, the home side's contact, power and eye doped:
+
+| dose | hits | HR | walks | Ks | runs |
+|---|---|---|---|---|---|
+| -20 | 1332 | 116 | 380 | **1886** | 463 |
+| -10 | 1515 | 165 | 479 | 1768 | 613 |
+| 0 | 1826 | 253 | 642 | 1571 | 888 |
+| +10 | 2189 | 357 | 766 | 1478 | 1288 |
+| +20 | 2628 | 520 | 999 | **1411** | 1817 |
+
+Every column monotonic: hits nearly double, home runs rise 4.5-fold, runs 3.9-fold. **The strikeouts move the
+OPPOSITE way**, 1886 down to 1411, which is the strongest evidence of all: this is attribute-specific modelling, not
+one multiplier applied to everything. `tools/measure/bs-perman.js` is the broken one and reports MISMATCH; use
+`bs-dose.js`.
 
 ## Soccer was ALREADY per-man before any of this work
 
