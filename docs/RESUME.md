@@ -146,12 +146,14 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**Basketball's free throw: final acceptance and gate**, started 04:34 on 18 December.
-Log `/private/tmp/claude-501/s/085514742691/scratchpad/bbft/run.log`, which ends with `BBDONE`. It runs the bands at
-engine 59 (must be flat), the bands at 60 (must move, with the reference man exactly on `BB.ft`), and both
-basketball fast goldens (must be MATCH). Do not start a second copy.
+**foulTrip verification**, started 04:08 on 18 December: both basketball goldens must still MATCH, the bands must
+still be right at engines 59 and 60, and the league free-throw rate must still hold on both pages.
+Log `/private/tmp/claude-501/s/085514742691/scratchpad/bbft2/run.log`, which ends with `FT2DONE`.
+Do not start a second copy.
 
-The seven fast goldens already passed the freeze gate at 03:46, before this wiring went in.
+**The report for 06:15 is already written and committed**: `docs/REPORT-2026-12-18-0615.md`. If this verification
+fails, the honest move is to revert commit `db63c424` (the foulTrip change alone) and amend the report's "known gap"
+line back, NOT to chase it at the freeze.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
