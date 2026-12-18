@@ -222,7 +222,9 @@ monotonically, and engine 59 is untouched with its goldens MATCH.
 |---|---|---|
 | college football's field goal | `leagues/cfb/97_zspec.js`, consumed at `football/50_drives.js:317` | from 45 yards a 40-rated kicker makes 0.3333 and an 85-rated one 0.9094, where both made 0.6843; league drift 0.0155 |
 | college football's punt | same, consumed at `football/50_drives.js:377` | the gross moves -6.6 to +6.9 yards; an average punter moves it 0 |
-| basketball's free throw | `basketball/50_game.js` `bbFtCtx` / `ftMake`, three draws plus `foulTrip` | a 40 shoots 0.6588, a 66 shoots 0.8275; league drift +0.0097 pro, -0.0001 college |
+| basketball's free throw | `basketball/50_game.js` `bbFtCtx` / `ftMake`, three draws plus `foulTrip` | a 40 shoots 0.6588, a 66 shoots 0.8275; real-game drift **-0.0098** (the isolated +0.0097 had the sign wrong) |
+| basketball's SHOT, twos and threes | `bbShotMake` at `50_game.js:132`, the man from `ctx.nm43` | per-man 2P% from real box scores runs 0.4747 to 0.6213 across rating bands, monotonic, against 0.0313 and not monotonic at engine 59 |
+| and the man is CREDITED | `d.pw` to `bbNameStretch` (`10_players.js`) | the man who takes a shot is now the man the box score credits; before, those were two independent picks |
 
 Everything else below is still unwired.
 

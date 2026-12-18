@@ -146,55 +146,8 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**Working on the shot**, started 07:50 on 18 December. Ian said "Start the shot" at about 06:00.
-
-Reading it first changed the job, and two things came out of that before any code was written:
-
-1. **A CORRECTION to last night's free-throw figure.** The +0.0097 drift in the report came from a tool that called
-   `ftMake` directly with a hand-built array. Driving the engine's own `playGame`, 2000 games a cell and two seed
-   labels an engine over ~103,000 free throws a cell: engine 59 gives 0.7835 and 0.7855, engine 60 gives 0.7745 and
-   0.7748. **The real drift is -0.0098, a point BELOW the old constant, where the isolated tool said a point above.**
-   Inside the 0.02 rule so the wiring stands, but that instrument is not to be used again. Committed `a65635d1`.
-   It also proved the free-throw thread works inside a real game, and that 400 games (spread 0.90 points over four
-   engine-59 runs) was far too blunt to judge any of it; 2000 games agree to 0.08.
-
-2. **THE REAL PROBLEM, and it is bigger than the shot.** `pMake` is `BB.two+edge`, team-level, with no man in it.
-   But the box score is NOT rating-blind: `bbNameStretch` (`src/basketball/10_players.js:314`) credits made threes
-   weighted by each man's `R.tpm`, free throws by `R.pts1`, misses by efficiency, using a SEPARATE RNG after the
-   fact. So: **how many shots go in is decided with no reference to any man, and only the attribution of that fixed
-   total is rating-weighted.** The man whose rating would decide a shot and the man the box credits are two
-   independent picks. This applies to the free throw wired last night too.
-
-**THE SHOT IS WIRED** and its bands pass. `pMake` now asks the man through `bbShotMake`, picking him from
-`ctx.nm43` with the same weights the namer uses for a make (floor time, his rating for that shot, his scoring lean),
-referenced against **the pool's own weighted mean** rather than a league constant, because `edge` already carries
-the roster's quality into `pMake` and a league number would count the same ratings twice on ~90 attempts a game.
-- engine 59: flat at 0.5570, the gate holds whole.
-- engine 60: a 40-rated man shoots **0.4326** on twos and an 80-rated man **0.6746**, monotonic, gap 0.2419, and a
-  typical shooter is left exactly on `BB.two`.
-- `ctx.nm43` is NON-ENUMERABLE, so unlike `ctx.ft` it rides into no stored match record.
-
-**THE SHOT PASSES ALL FOUR CRITERIA**, two seed labels an engine, 2000 games a cell:
-
-| | engine 59 | engine 60 | drift |
-|---|---|---|---|
-| 2P% | 0.5350 | 0.5346 | **-0.0004** |
-| 3P% | 0.3571 | 0.3582 | +0.0011 |
-| points per team per game | 120.08 | 119.84 | -0.24 |
-| favourite's win rate | 0.6543 | 0.6505 | **-0.0038** |
-| favourite's mean margin | 5.024 | 4.755 | -0.27 |
-
-The pool-mean reference did its job: shooting percentages essentially unmoved. **Favourites do not win more**, which
-was the failure the other three criteria could not see. The only real drift is FT% at -0.0108, which is the free
-throw's known effect and not the shot.
-
-**Stated honestly about the fourth criterion:** the seed-to-seed spread in the favourite's win rate is about 0.021
-and the standard error on a 0.65 rate over 2000 games is about 0.011, so an effect smaller than roughly 0.02 is
-below what this can resolve. The right claim is **no detectable change at this power**, not "no change".
-
-**Running: the gate**, started 08:07: both basketball goldens, plus the free-throw and shot bands at both engines
-and college basketball at 60. Log `/private/tmp/claude-501/s/085514742691/scratchpad/shotgate/run.log`, ending
-`SHOTGATEDONE`. Do not start a second copy.
+**Nothing.** The shot is wired, the man who takes it is the man the box score credits, and the whole gate passed at
+08:26 on 18 December.
 
 ## Next action
 
@@ -373,6 +326,45 @@ in a measurement of a mechanism in isolation, and before this no whole season ha
 **The script was wrong twice before it was right, and both faults were mine.** It called `simToEnd`, which I
 invented, and then read `SEA.rec[club]` as `{w,l,t}` and reported "0 of 30 clubs played" for a season where every
 club played 82 games: `rec` is `[wins, losses]`, an array, and Boston went 35-47. The engine was right both times.
+
+**THE SHOT, DONE PROPERLY (Ian asked for it in those words at about 08:10).** Until now the engine decided how many
+shots went in and `bbNameStretch` decided who, with its own dice after the fact, so the man whose rating settled a
+shot and the man credited for it were two independent picks. That is closed.
+
+`possession` records the man it picked, in shot order, on the team line. `plRec` carries those in a PARALLEL list and
+the drive gains `d.pw`. The 10-element row documented at `72_highlights.js:175` is read positionally in several
+places, so **its shape is untouched and old replays keep parsing**. The namer consumes `d.pw` for made and missed
+twos and threes, falling back to its own weighted pick for anything unrecorded and for every rebound, assist, steal
+and block, which the engine never picks. Indices line up in both paths: `NM43` is `ctx.nm43` during a game, and on
+replay it is rebuilt from `ctx.tm` with the same seed, giving the same men in the same order.
+
+**The proof is from REAL BOX SCORES**, not a mechanism in isolation: 300 games, ~133,000 tokens a cell.
+
+| rating band | 2P% at engine 59 | 2P% at engine 60 |
+|---|---|---|
+| 0-47 | 0.5274 | **0.4747** |
+| 48-53 | 0.5233 | 0.4938 |
+| 54-58 | 0.5348 | 0.5222 |
+| 59-63 | 0.5284 | 0.5538 |
+| 64-70 | 0.5306 | 0.5613 |
+| 71-99 | 0.5587 | **0.6213** |
+| spread | 0.0313, NOT monotonic | **0.1466, monotonic across all six** |
+
+College basketball the same: 0.4366 to 0.5749, spread 0.1383. Every one of 2422 stretches carries the engine's men.
+
+**The gate, all of it, at 08:26:** both basketball goldens MATCH (b611af53, 47ad5b5b) even though the namer is
+shared, bands MATCH at 59 and 60 on both pages, and the aggregate did not move: points per team 120.044 to 120.069,
+2P% 0.5353 to 0.5356, 3P% 0.3567 to 0.3589.
+
+**Said plainly about the favourite's win rate:** the single seed in this gate reads 0.6650 at 59 against 0.6405 at
+60, which looks like -0.0245, but the two-seed measurement earlier gave 0.6543 against 0.6505, or -0.0038. The
+seed-to-seed spread is about 0.021 and the standard error about 0.011, so **the single-seed figure is noise and the
+honest claim remains no detectable change at this power**, not that the effect is zero.
+
+**Two mistakes of mine on the way, both caught by measurement.** The per-man parser first split tokens on a
+lookahead and reported a 2P% of 0.85, impossible against a 0.557 constant; the tokens are space-separated. And both
+band tests hardcoded 'Boston', which is not a college club, so on the college page the test died at load, the runner
+printed nothing, and that silence was nearly read as a pass.
 
 ## THE FINDING OF THE AFTERNOON: a player's rating does not affect what happens on the field
 
