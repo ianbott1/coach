@@ -1604,6 +1604,64 @@ function openOffseason(){
    same luck: Buffalo's strength rose in 18 of 18 independent 20-year careers, the first club in each league's order
    gained in every one. A summer closing a season played on an older engine keeps seed 0, as it was. */
 function offseasonRng(){ return eng26()?new RNG(((S.seasonSeed^Math.imul(U.year|0,0x9E3779B1))+0x0FF5EA50)>>>0||1):new RNG(0) }
+/* round 172: THE SEASON ARCHIVE. Grokbot's item 3 is "every past game page, with the rewatch scrubber, reachable
+   after rollover", and he reported college football and soccer losing 2026 entirely. MEASURED before building
+   (tools/measure/archive-survives.js): rolling 2026 into 2027 left 0 game-page links and 0 replay keys, down from
+   832, so a past game was unreachable by any route.
+
+   What a game page needs is one game object: gamePageGame reads SEA.weeks[w].games and postGames(), never SEA.sched.
+   And the user's own games ALREADY carry their drives, which is what the scrubber replays, so this needs no universe
+   snapshot (0.5 to 1.5 MB a season) and no replay set (6.6 to 33 MB). Measured per season, own games only:
+     college football  157.5 KB with drives, 2.7 KB without
+     baseball          792.2 KB with drives, 34.0 KB without
+   So the scores are kept for EVERY season at 0.05 to 0.66 MB over twenty, and the drives, which are the whole cost,
+   are capped by BYTES and not by a count of seasons, because the sports differ fivefold. Newest seasons keep their
+   drives; older ones keep the game without them, so the page still opens and only the scrubber goes. */
+const ARCH_DRIVE_BUDGET=1400000;   // bytes of drives kept across all archived seasons
+function archSize(o){ try{ return JSON.stringify(o).length }catch(e){ return 0 } }
+function archiveSeason(){
+  try{
+    if(!SEA||!S.myTeam)return;
+    const my=S.myTeam, yr=SEA.year, games=[];
+    const take=(g,w)=>{ if(!g||g.hp===undefined)return;
+      if(g.home!==my&&g.away!==my)return;
+      const c=Object.assign({},g); c._w=w; games.push(c) };
+    (SEA.weeks||[]).forEach((W,wi)=>{ if(W&&W.games)W.games.forEach(g=>take(g,wi)) });
+    try{ postGames().forEach(g=>take(g,(g&&g.week!==undefined)?g.week:null)) }catch(e){}
+    if(!games.length)return;
+    S.arch=S.arch||{};
+    S.arch[yr]={y:yr,team:my,games:games};
+    archTrim();
+  }catch(e){}
+}
+/* the drives are dropped oldest-first until the kept drives fit the budget. The game itself is never dropped: a page
+   that opens without its scrubber is the degradation, and a season vanishing is the fault being fixed. */
+function archTrim(){
+  try{
+    if(!S.arch)return;
+    const years=Object.keys(S.arch).map(Number).sort((a,b)=>b-a);   // newest first
+    let spent=0;
+    years.forEach(y=>{
+      const A=S.arch[y]; if(!A||!A.games)return;
+      A.games.forEach(g=>{
+        if(!g.drives||!g.drives.length)return;
+        const cost=archSize(g.drives);
+        if(spent+cost<=ARCH_DRIVE_BUDGET){ spent+=cost; return }
+        delete g.drives; g._nodrives=1;
+      });
+    });
+  }catch(e){}
+}
+/* the archive's answer to gamePageGame, for a key that names a past season */
+function archGame(sel){
+  try{
+    if(!sel||!S.arch||sel.y===undefined||sel.y===null)return null;
+    const A=S.arch[sel.y]; if(!A||!A.games)return null;
+    const g=A.games.find(x=>x&&x.home===sel.home&&x.away===sel.away&&!!x.cup===!!sel.cup
+      &&(sel.series==null||(String(x.series)===sel.series&&x.gameNo===sel.no)));
+    return g?{g:g,w:(g._w===undefined?sel.w:g._w),arch:true}:null;
+  }catch(e){ return null }
+}
 function commitOffseason(){
   const P=S.off.picks, A=S.off.act, C=S.career;
   if(A.userOpen&&S.off.move===null)return;
@@ -1787,6 +1845,7 @@ function endSeason(rng,choices,act,seasonTeam){
   attrSync(U,trainFocus(),true);                              // round 87: the summer's change, spread across each player's attributes
   // a promotion or a firing belongs to its season: kept by step, last season's were replayed into this one on every
   // reload (a coordinator fired in week 4 last year was fired again, and a whole season went to "Interim staff": Muse)
+  archiveSeason();   // round 172: keep the season's own games before the clears below take them
   S.uStart=snap(U); S.off=null; S.plans={}; S.played={}; S.carousel=null; S.promos={}; S.fires={}; S.choiceYear=U.year; delete S.talks;
   S.seasonSeed=(S.seasonSeed*1103515245+12345)>>>0;
   S.steps=0; rebuild(); S.expNow=expectations(); skipOffDaysNow();   // round 110: the opening day off too
@@ -1902,13 +1961,17 @@ function cupNameFor(g){ const C=LEAGUE&&LEAGUE.cup;
 function cupRuleFor(g){ const C=LEAGUE&&LEAGUE.cup;
   const r=(C&&C.ruleFor&&C.ruleFor(g)); return (r!=null?r:((C&&C.rule)||"")) }
 function gamePageGame(){ if(!gameSel||!SEA)return null;
+  /* round 172: a key that names a PAST season is answered by the archive first, and deliberately before the current
+     season is searched: the same two teams meet again next year, so searching SEA first would open this season's
+     fixture under last season's key. */
+  if(gameSel.y!==undefined&&gameSel.y!==null&&+gameSel.y!==SEA.year){ const a=archGame(gameSel); if(a)return a; }
   // a series plays the same two teams in the same building up to four times, so the key carries which game it was
   const match=x=>x&&x.home===gameSel.home&&x.away===gameSel.away&&!!x.cup===!!gameSel.cup
     &&(gameSel.series==null||(String(x.series)===gameSel.series&&x.gameNo===gameSel.no));
   const W=SEA.weeks&&SEA.weeks[gameSel.w];
   if(W&&W.games){ const g=W.games.find(match); if(g)return {g,w:gameSel.w} }
   for(const g of postGames())if(match(g))return {g,w:gameSel.w};
-  return null }
+  return archGame(gameSel) }   // round 172: and a key with no year still finds an archived game if this season has none
 const GP_PER={nba:[4,"Q"],ncaab:[2,"H"],nhl:[3,"P"],epl:[2,"H"],mlb:[9,""]};
 /* WHERE a game's own half-way break is, and WHAT IT IS CALLED. Round 166 made the half-reveal card show a score
    the game really stood at and left its LABEL lying: it picked the recorded point nearest 0.38 of the final total
@@ -4976,7 +5039,10 @@ function render0(){
   document.querySelectorAll("[data-offjump]").forEach(x=>x.onclick=()=>{ const t=document.getElementById(x.dataset.offjump);
     if(t&&t.scrollIntoView)t.scrollIntoView({block:"start",behavior:"auto"}) });   /* round 137: the offseason's jump bar */
   document.querySelectorAll("[data-plback]").forEach(x=>x.onclick=()=>{ playerSel=null; render() });
-  document.querySelectorAll("[data-gamepage]").forEach(x=>x.onclick=(ev)=>{ ev.stopPropagation(); const [w,h,a,c,ser,no]=x.dataset.gamepage.split("|"); gameSel={w:+w,home:h,away:a,cup:c==="1",series:ser==null?null:ser,no:no==null?null:+no}; window.scrollTo({top:0}); render() });
+  document.querySelectorAll("[data-gamepage]").forEach(x=>x.onclick=(ev)=>{ ev.stopPropagation(); const [w,h,a,c,ser,no]=x.dataset.gamepage.split("|"); gameSel={w:+w,home:h,away:a,cup:c==="1",series:ser==null?null:ser,no:no==null?null:+no,
+          /* round 172: an archived game carries its season in its own attribute, not in the key, because the key is
+             parsed by position and its series and gameNo fields are optional. A link without it means this season. */
+          y:(x.dataset.gpyear!==undefined&&x.dataset.gpyear!=="")?+x.dataset.gpyear:null}; window.scrollTo({top:0}); render() });
   document.querySelectorAll("article[data-gamepage]").forEach(x=>x.onkeydown=(ev)=>{ if(ev.target===x&&(ev.key==="Enter"||ev.key===" ")){ ev.preventDefault(); x.onclick(ev) } });   // round 136: the card is the button
   document.querySelectorAll("[data-gameback]").forEach(x=>x.onclick=()=>{ gameSel=null; render() });
   document.querySelectorAll("[data-gpwatch]").forEach(x=>x.onclick=()=>{ const G=gamePageGame(); if(!G)return; const g=G.g.drives?G.g:replayGame(G.g,G.w); if(!g)return; gameSel=null; startWatch(g); if(watch){ watch.step=G.w; if(!G.g.drives){ watch.other=true; watch.hlm=["goals","key","all"].indexOf(S.highlights)>=0?S.highlights:"key" } } });   /* round 136: another club's game opens on the big moments unless you watch highlights another way. Round 139: the clamp now sits inside the another-club test, as it already did on Scores and in the digest (the handler above), because its allow-list omits "full" and "off" and so a player set to Full who pressed Watch on HIS OWN game got the key moments: S.highlights stayed "full" and hlMode() returned "key", which is why a headless state probe called it unchanged. Round 137's own rule: your own game is untouched, you chose its level (test/hl-setting.js) */
