@@ -204,3 +204,24 @@ The ones that DO mention a player, so the claim is not blanket:
 | soccer | `src/soccer/50_game.js:748` | 1 | `if(poisson(rng,lam*0.9)>0){ const e={m:minute(),side:sd,k:rng.r()<0.55?"save":"miss",u:rng.int(100)}; ev.push(e);` |
 | soccer | `src/soccer/50_game.js:782` | 1 | `if(X.booked&&!X.red&&rng.r()<0.42){ X.red=true; X.booked=0; ev.push({m:minute(),side:sd,k:"red"}) }` |
 | soccer | `src/soccer/50_game.js:783` | 1 | `else{ const def=rng.r()<0.45; if(def)X.booked=1; ev.push({m:minute(),side:sd,k:"yellow",def:def,u:rng.int(100)}) }` |
+
+## Named build-list entries, measured (added as they are found)
+
+**DONE, engine 60: college football's kicker and punter.** They carried NO RATING at all
+(`cfbSpecMake` returned `{n, c, p}`), so a college season was identical at 9-4 play for play with the club's kicker
+doped to 45 or 90, and all 132 programs kicked alike by construction. Now rated and wired through the same
+`fbKickCtx` shape pro football uses. Measured at engine 60: from 45 yards a 40-rated kicker makes 0.3333 and an
+85-rated one 0.9094, where both made 0.6843 before; a 62-rated kicker, the measured college mean, reproduces the old
+curve to the digit; league-wide drift over the 132 kickers is at worst 0.0155. The punter moves the punt's gross from
+-6.6 to +6.9 yards with an average punter at exactly 0. Gate verified: at engine 59 there is no kick or punt context
+at all and the fast golden is MATCH.
+
+**OPEN, the purest case in any of the seven games: basketball's FREE THROW.**
+`basketball/50_game.js` makes every free throw at `rng.r()<BB.ft`, a constant, in three places (`:128` fouled in the
+act, `:135` the and-one, `:158` `foulTrip`). Measured on the built page (`tools/measure/bb-freethrow.js`):
+**`BB.ft` is 0.785, and 450 rated men across 30 clubs, rated 40 to 66, share that one rate.** A free throw has no
+defender, no team and no tactics in it, only the man and the basket, and the man is not consulted at all.
+**Why it is not done tonight, stated plainly:** `possession(rng, edge, mode, st, pressed, m)` has no men in it, and
+`st.lines.h` is a team stat accumulator rather than a lineup, so the shooter must be threaded in first, exactly as
+football needed. That threading plus its calibration would not have finished before the freeze, and a sport whose
+scoring moved is not an acceptable result. **It is the first thing to build next.**
