@@ -146,18 +146,18 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**Whole-season smoke at engine 60, second attempt**, started 04:51 on 18 December. Four pages, two seasons each.
-Log `/private/tmp/claude-501/s/085514742691/scratchpad/e60b/run.log`, ending `E60BDONE`. Do not start a second copy.
+**Nothing. FROZEN at 05:08 on 18 December, on the clock.**
 
-**The first attempt failed twice, both times in MY script and not in the engine**, which is worth knowing before
-reading its result:
-1. It called `simToEnd`, a function I invented. The real route is `doAdvance` in a loop, answering any live game,
-   exactly as `tools/measure/class-vs-roster.js` does it.
-2. It then read `SEA.rec[club]` as `{w,l,t}` and reported "0 of 30 clubs played" for a season where **every club
-   played 82 games**. `rec` is `[wins, losses]`, an ARRAY: Boston went 35-47. The engine was right and the
-   measurement was wrong.
+Everything the plan required is built, measured and committed, branch `engine59` pushed. `ENGINE_NOW` is still 59.
+The report Ian reads is `docs/REPORT-2026-12-18-0615.md`.
 
-So nothing is yet known about whether a whole season runs at engine 60. That is what this run is for.
+## Next action (needs Ian)
+
+**Ian releases engine 59.** Nothing goes to the repo root, `version.json` or main without him.
+
+After that, the build list is `docs/DRAW-CENSUS.md` and the next four, in order, are in the report: basketball's
+shot (the thread already exists, `possession` carries `ctx.ft`), soccer's finish, the one unclassified draw, and
+making pro football's older kicker path one mechanism with the college one built tonight.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
@@ -313,6 +313,18 @@ acceptance rule. `bbFtShooter` weights towards better men, so the man who actual
 the 0.02 edge at +0.0195.
 
 **The 06:15 report is written and committed**: `docs/REPORT-2026-12-18-0615.md`.
+
+**INTEGRATION CHECK PASSED: eight whole seasons played at engine 60**, on all four pages the new code touches or
+neighbours, every one reaching `phase==='done'` with every club having played:
+- pro basketball 30/30 clubs, 82 games each; college basketball 365/365, 25 to 40
+- college football 132/132, 12 to 16; pro football 32/32, 17 each
+
+This is the check the band tests could not make. An error thrown inside `possession` or `fgOdds` would never show up
+in a measurement of a mechanism in isolation, and before this no whole season had been played at engine 60 at all.
+
+**The script was wrong twice before it was right, and both faults were mine.** It called `simToEnd`, which I
+invented, and then read `SEA.rec[club]` as `{w,l,t}` and reported "0 of 30 clubs played" for a season where every
+club played 82 games: `rec` is `[wins, losses]`, an array, and Boston went 35-47. The engine was right both times.
 
 ## THE FINDING OF THE AFTERNOON: a player's rating does not affect what happens on the field
 
