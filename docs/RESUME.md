@@ -90,6 +90,19 @@ the alternative named, and he is asleep, so nothing has been changed on this.
 
 ## Next action
 
+**The renamed draftees are FIXED (Ian: "Yes, build it"), engine 59, all seven fast goldens matching.** Both testers
+saw it; measured at **78 of 388 drafted men across the four sports that put a class on a roster**, now **0**.
+Two halves, both gated: `nflDraftClass` seeds its de-duplication with the league (48 of 211 to 9 in pro football),
+and `distinctLeague` ranks a man seen at this draft above a newcomer generated later in the summer (9 to 0). Engine
+58 still reports 48, so an existing career draws the class it always drew. Full write-up in `docs/DRAFTEE-RENAME.md`.
+
+**Left on this item:** soccer reports 0 of 0, so it is unmeasured rather than fixed, though its file took the same
+edit. And the measurement is class against roster, not draft night's own screen.
+
+**Still to batch with it** (both from the tester reports, neither measured): hockey's assists showing 0-0 beside a
+full scoring summary, and pro football's two passers credited with one touchdown.
+
+
 **Soccer's targeted gate on the standings-key fix: 14 of 16 MATCH, and the two that did not are not failures.**
 `sc-engine` prints calibration figures and no verdict line by design, exit 0 (goals/game 2.68 against the PL's
 2.8-2.9, home 37.9% draw 28.3% away 33.9%). `sc-watch` exited 124: it got through Arsenal cleanly and then died
