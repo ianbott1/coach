@@ -1,7 +1,14 @@
 /* round 172: Grokbot's hockey note said clicks took 20 to 75 seconds "late in the session", and every name test we
    have taps after ONE season, where it is 45 ms. This walks a career forward and times a name tap after each summer,
    so growth over a long session is measured instead of inferred.
-     node tools/measure/name-latency.js [page] [seasons]            last line: MATCH or MISMATCH */
+     node tools/measure/name-latency.js [page] [seasons]            last line: MATCH or MISMATCH
+
+   MEASURED, hockey, 20 summers (2026 to 2045), every tap opening, no page errors:
+     101 124 152 221 151 113 143 143 224 176 143 123 142 147 134 165 151 145 155 169 ms
+     state 1.22 MB at 2026, 1.87 at 2031, then a plateau near 2.15 MB to 2045.
+   So the tap does NOT degrade with career length. An earlier run of this tool stopped at six summers and read
+   101 to 267 ms as 2.6x growth tracking state size; over twenty points that is flat scatter, and the six-point
+   reading was over-fitted noise. His 20-to-75-second taps do not reproduce on this build by this route. */
 const {chromium}=require('playwright'), path=require('path');
 const DIST=process.env.DIST||path.join(__dirname,'..','..','dist');
 const page=process.argv[2]||'hockey-coach-pro.html', team=process.argv[3]||'Toronto';
