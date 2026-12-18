@@ -1,5 +1,5 @@
 {
- "fp": "169c5daac7444cbe",
+ "fp": "4d8b967adbfb78e1",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -915,6 +915,11 @@
    "fp": "169c5daac7444cbe",
    "from": "5a10a3538929ba84",
    "note": "Round 164: engine 57. The five sports whose only difference is the universe field, re-recorded at the freeze after main was merged in. Football's own goldens were recorded earlier in the round and match. Main's title-screen feedback line does not reach the walk's screens, which is why both footballs match in every field."
+  },
+  {
+   "fp": "4d8b967adbfb78e1",
+   "from": "169c5daac7444cbe",
+   "note": "Engine 59 becomes the default (round 167): football's four-man offensive line, the draft class drawn clear of the\nleague's names, and distinctLeague ranking a man seen at this draft above a newcomer generated later in the summer.\nTogether the last two took drafted men renamed after the board showed them from 78 of 388 to 0, a fault two testers\nreported independently.\n\nWhat moved in this FULL record, and why, measured rather than assumed:\n- BOTH FOOTBALLS move in every result field in every season, because the four-man line changes how drives play.\n- hockey, baseball and pro basketball are IDENTICAL IN SEASON 1 except for history, universe and screens, which is\n  names, and differ in everything from SEASON 2, the draft falling in the summer between.\n- college basketball and soccer move in universe (and soccer's screens) alone, and they do not draft.\n\nEngine 59 does NOT change who is drafted. On the same universe, 90 prospects at 58 and 90 at 59 carry identical\nratings: mean 44.811, min 42, max 58, the whole rating list string-equal. 20 of 90 names differ, first at slot 5.\nThe same people are drawn, 20 under a different name. Since the people are identical, the only thing left that can\nmove season 2 is the extra name draws consuming randomness.\n\nEvery older career is untouched: all three features are gated on ENGINE_V."
   }
  ],
  "result": {
@@ -927,21 +932,21 @@
     "rec": "93ec6a2e73e997e3",
     "poll": "ca5a509f9dff74e0",
     "heis": "3dc0750b4ab31def",
-    "history": "ee8938dd59e441d6",
-    "universe": "b6c29ba47e9ecf30",
-    "screens": "751f77f856daf47c"
+    "history": "2d45343916cd9d2e",
+    "universe": "45af01eaf74ca9e0",
+    "screens": "ca4a68e73fb84163"
    },
    {
     "year": 2027,
-    "games": "a7abe67e93bda1ae",
-    "post": "ff5f56c94d29bbe3",
-    "champion": "Colorado",
-    "rec": "19165b2260f9e703",
-    "poll": "063b17a4b5b6b958",
-    "heis": "cd839f7b90beb34b",
-    "history": "b237279241f7204c",
-    "universe": "c6d73958ccb66532",
-    "screens": "a2973e90c85c0c84"
+    "games": "bcc1cc8a12c3a8a5",
+    "post": "559e967b95630116",
+    "champion": "Dallas",
+    "rec": "92e4b479e102363e",
+    "poll": "43c154f8d8494f61",
+    "heis": "44621b3175649f28",
+    "history": "c8ff7f4748d9ad66",
+    "universe": "f5eb500bb59397a5",
+    "screens": "e05adaae7ec03a72"
    }
   ],
   "Edmonton#777": [
@@ -953,21 +958,21 @@
     "rec": "aa4b445dcadc73cc",
     "poll": "7e96a06c0713a53f",
     "heis": "472f75d66a9679ae",
-    "history": "0cf8089053bee851",
-    "universe": "f54d2ec2b0bdd52c",
-    "screens": "734a1d76ee799c68"
+    "history": "9e1806630f22309d",
+    "universe": "1f67e8be102b276e",
+    "screens": "85843be317189e3c"
    },
    {
     "year": 2027,
-    "games": "67f9d2c869fe167c",
-    "post": "21552123adf8dba2",
-    "champion": "Minnesota",
-    "rec": "11519ee4364dbcbf",
-    "poll": "727895fbcc0f40dd",
-    "heis": "04629d5023b75736",
-    "history": "7c9783bf31975ce7",
-    "universe": "67e38de3292bb229",
-    "screens": "7e43481677e2b684"
+    "games": "12396b6907abf100",
+    "post": "bb2a73da79fdb42f",
+    "champion": "Calgary",
+    "rec": "522c10c778cafc56",
+    "poll": "46e2bbb425b65e9e",
+    "heis": "c71c15e76341859c",
+    "history": "b497b99019c4fe86",
+    "universe": "74334cc9eb17ee6a",
+    "screens": "b8e59e1639c5f08f"
    }
   ],
   "schedules#60": [

@@ -1,5 +1,5 @@
 {
- "fp": "1818fe2eb9cdfc3b",
+ "fp": "b3c7c57292d47a08",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -890,6 +890,11 @@
    "fp": "1818fe2eb9cdfc3b",
    "from": "52f35eba09357ac4",
    "note": "Round 164: engine 57. The five sports whose only difference is the universe field, re-recorded at the freeze after main was merged in. Football's own goldens were recorded earlier in the round and match. Main's title-screen feedback line does not reach the walk's screens, which is why both footballs match in every field."
+  },
+  {
+   "fp": "b3c7c57292d47a08",
+   "from": "1818fe2eb9cdfc3b",
+   "note": "Engine 59 becomes the default (round 167): football's four-man offensive line, the draft class drawn clear of the\nleague's names, and distinctLeague ranking a man seen at this draft above a newcomer generated later in the summer.\nTogether the last two took drafted men renamed after the board showed them from 78 of 388 to 0, a fault two testers\nreported independently.\n\nWhat moved in this FULL record, and why, measured rather than assumed:\n- BOTH FOOTBALLS move in every result field in every season, because the four-man line changes how drives play.\n- hockey, baseball and pro basketball are IDENTICAL IN SEASON 1 except for history, universe and screens, which is\n  names, and differ in everything from SEASON 2, the draft falling in the summer between.\n- college basketball and soccer move in universe (and soccer's screens) alone, and they do not draft.\n\nEngine 59 does NOT change who is drafted. On the same universe, 90 prospects at 58 and 90 at 59 carry identical\nratings: mean 44.811, min 42, max 58, the whole rating list string-equal. 20 of 90 names differ, first at slot 5.\nThe same people are drawn, 20 under a different name. Since the people are identical, the only thing left that can\nmove season 2 is the extra name draws consuming randomness.\n\nEvery older career is untouched: all three features are gated on ENGINE_V."
   }
  ],
  "result": {
@@ -903,7 +908,7 @@
     "poll": "e9fca754d44cd37e",
     "heis": "8c9f120bba9b4187",
     "history": "8c09d8d1620f2057",
-    "universe": "24322c281d768d0d",
+    "universe": "ece1740b3863463c",
     "screens": "964b3dbca227ff0a"
    },
    {
@@ -915,7 +920,7 @@
     "poll": "9c0a951084e85db2",
     "heis": "7c93618a50ca5959",
     "history": "dda987c40f5daeef",
-    "universe": "18e99831984e974c",
+    "universe": "a08f42837b0de923",
     "screens": "6611741efc693233"
    }
   ],
@@ -929,7 +934,7 @@
     "poll": "ea362492246ff8a9",
     "heis": "aa8dcffd253ecd29",
     "history": "6949870b8a4c989e",
-    "universe": "fb764589d840dd1f",
+    "universe": "89d1c7e289ee3943",
     "screens": "b65894596b198d9c"
    },
    {
@@ -941,7 +946,7 @@
     "poll": "ca70f600d199214a",
     "heis": "0391520378062c35",
     "history": "1550472b6cc929e9",
-    "universe": "9c044da0b9321d65",
+    "universe": "0c445c52cc423217",
     "screens": "42d4ecd420291330"
    }
   ],
@@ -955,7 +960,7 @@
     "poll": "d7818098821efc8a",
     "heis": "4eddf163d976dc3a",
     "history": "81c192c88218bc13",
-    "universe": "eb413f5e43eb4b11",
+    "universe": "7ec7a2ecfadc715d",
     "screens": "d387ed09381ed3c1"
    },
    {
@@ -967,7 +972,7 @@
     "poll": "e9ba03936400a1ef",
     "heis": "3767e92a0c7da520",
     "history": "8f8383aa909e0938",
-    "universe": "1afd35a0aae00b07",
+    "universe": "272fe924dda2b86b",
     "screens": "2ed5aa00b9f634f8"
    }
   ],

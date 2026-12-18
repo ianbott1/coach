@@ -1,5 +1,5 @@
 {
- "fp": "e5db8b6488cb499c",
+ "fp": "f1b0ee3359f205b6",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -565,59 +565,64 @@
    "fp": "e5db8b6488cb499c",
    "from": "b40c68285f5b2681",
    "note": "Round 164: engine 57. The five sports whose only difference is the universe field, re-recorded at the freeze after main was merged in. Football's own goldens were recorded earlier in the round and match. Main's title-screen feedback line does not reach the walk's screens, which is why both footballs match in every field."
+  },
+  {
+   "fp": "f1b0ee3359f205b6",
+   "from": "e5db8b6488cb499c",
+   "note": "Engine 59 becomes the default (round 167): football's four-man offensive line, the draft class drawn clear of the\nleague's names, and distinctLeague ranking a man seen at this draft above a newcomer generated later in the summer.\nTogether the last two took drafted men renamed after the board showed them from 78 of 388 to 0, a fault two testers\nreported independently.\n\nWhat moved in this FULL record, and why, measured rather than assumed:\n- BOTH FOOTBALLS move in every result field in every season, because the four-man line changes how drives play.\n- hockey, baseball and pro basketball are IDENTICAL IN SEASON 1 except for history, universe and screens, which is\n  names, and differ in everything from SEASON 2, the draft falling in the summer between.\n- college basketball and soccer move in universe (and soccer's screens) alone, and they do not draft.\n\nEngine 59 does NOT change who is drafted. On the same universe, 90 prospects at 58 and 90 at 59 carry identical\nratings: mean 44.811, min 42, max 58, the whole rating list string-equal. 20 of 90 names differ, first at slot 5.\nThe same people are drawn, 20 under a different name. Since the people are identical, the only thing left that can\nmove season 2 is the extra name draws consuming randomness.\n\nEvery older career is untouched: all three features are gated on ENGINE_V."
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "ea9c4c0a90407bb0",
-    "post": "18090fd3d9964e82",
+    "games": "3d44f466b7876586",
+    "post": "436161e9304a40db",
     "champion": "Atlanta",
-    "rec": "ad441fbb1e4f5113",
-    "poll": "8d8c0447661a05ed",
-    "heis": "aa771f1b0ffb89f0",
-    "history": "60f227079bae9bea",
-    "universe": "513698c9b0aa462f",
-    "screens": "9c4468e397a621e5"
+    "rec": "da2fce2bbdb6169c",
+    "poll": "2eff5987bfe48fc3",
+    "heis": "f06d05632952c91c",
+    "history": "7b7803f9054cb366",
+    "universe": "210a1cb7b091459b",
+    "screens": "af004d87dcf0f9be"
    },
    {
     "year": 2027,
-    "games": "85acd026253445b2",
-    "post": "0a6da3dda116613d",
-    "champion": "Atlanta",
-    "rec": "7c9325b2d43a1344",
-    "poll": "b3845a2d561774fa",
-    "heis": "e2baaa9a1b081c5d",
-    "history": "5b9ee75f4c21c3f3",
-    "universe": "c39b81a137a2bae5",
-    "screens": "deb0f3971b8ec622"
+    "games": "b6a2d2d83f30e8b8",
+    "post": "9feaa755c930b105",
+    "champion": "St. Louis",
+    "rec": "aecf1c4dd2123855",
+    "poll": "c71a0c13ffb96329",
+    "heis": "ae5ab996e79e9759",
+    "history": "100329fa73224559",
+    "universe": "d1519a3b1d8bfac1",
+    "screens": "61d5da50d7fcd989"
    }
   ],
   "Colorado#777": [
    {
     "year": 2026,
-    "games": "ac628153bf4f4213",
-    "post": "4fa29cb00b94f693",
-    "champion": "Cleveland",
-    "rec": "0c6d3288ba4d90a4",
-    "poll": "69d78a5c6ed2c6aa",
-    "heis": "ec8f3ece52fc0ce5",
-    "history": "edee7a5d6e521c55",
-    "universe": "b56a7e9c70f98953",
-    "screens": "6e4348f3d649920b"
+    "games": "00979f7fbda5c5c4",
+    "post": "3f0f286f982ed6c0",
+    "champion": "Milwaukee",
+    "rec": "b89a6f91db270df3",
+    "poll": "6bcf51ada66ad28b",
+    "heis": "632e107cd7ff680e",
+    "history": "0f8116f5cb034a74",
+    "universe": "c2aa3f013d467dd6",
+    "screens": "2dd9a5869dee69a4"
    },
    {
     "year": 2027,
-    "games": "e01f40bec02ae423",
-    "post": "28b2bc258329c98b",
-    "champion": "Sacramento",
-    "rec": "e149b0432a2676a2",
-    "poll": "f45bab8582e9a708",
-    "heis": "4c4f2aa10fbc4b5e",
-    "history": "3e08e1fffab6e8c9",
-    "universe": "7c2aad03881b65b4",
-    "screens": "687ef1583384705e"
+    "games": "ce6f6dfe688a2c25",
+    "post": "6fbdb2d859170bc1",
+    "champion": "Kansas City",
+    "rec": "b520188edd4a7a5a",
+    "poll": "e76cb052a1be16ff",
+    "heis": "60910c7aa6f28338",
+    "history": "777b302ebf6ec58f",
+    "universe": "7eb001a8252d6991",
+    "screens": "adb6e90cd0e0a741"
    }
   ],
   "schedules#60": [

@@ -1,5 +1,5 @@
 {
- "fp": "1003becd736eac69",
+ "fp": "318a08cb56278d0d",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -875,6 +875,11 @@
    "fp": "1003becd736eac69",
    "from": "50bd3b6232260b87",
    "note": "Round 164: engine 57. The five sports whose only difference is the universe field, re-recorded at the freeze after main was merged in. Football's own goldens were recorded earlier in the round and match. Main's title-screen feedback line does not reach the walk's screens, which is why both footballs match in every field."
+  },
+  {
+   "fp": "318a08cb56278d0d",
+   "from": "1003becd736eac69",
+   "note": "Engine 59 becomes the default (round 167): football's four-man offensive line, the draft class drawn clear of the\nleague's names, and distinctLeague ranking a man seen at this draft above a newcomer generated later in the summer.\nTogether the last two took drafted men renamed after the board showed them from 78 of 388 to 0, a fault two testers\nreported independently.\n\nWhat moved in this FULL record, and why, measured rather than assumed:\n- BOTH FOOTBALLS move in every result field in every season, because the four-man line changes how drives play.\n- hockey, baseball and pro basketball are IDENTICAL IN SEASON 1 except for history, universe and screens, which is\n  names, and differ in everything from SEASON 2, the draft falling in the summer between.\n- college basketball and soccer move in universe (and soccer's screens) alone, and they do not draft.\n\nEngine 59 does NOT change who is drafted. On the same universe, 90 prospects at 58 and 90 at 59 carry identical\nratings: mean 44.811, min 42, max 58, the whole rating list string-equal. 20 of 90 names differ, first at slot 5.\nThe same people are drawn, 20 under a different name. Since the people are identical, the only thing left that can\nmove season 2 is the extra name draws consuming randomness.\n\nEvery older career is untouched: all three features are gated on ENGINE_V."
   }
  ],
  "result": {
@@ -888,8 +893,8 @@
     "poll": "5ec0c384fa210492",
     "heis": "92792027912974a0",
     "history": "c687cbea027c92b2",
-    "universe": "9c934f948490934a",
-    "screens": "78a8b80757949fa1"
+    "universe": "e2b16b5247895546",
+    "screens": "188c5703e9c79dbe"
    },
    {
     "year": 2027,
@@ -900,8 +905,8 @@
     "poll": "e2c102c83a2af2d5",
     "heis": "f0e4057b4ad17fe5",
     "history": "9976ac217bfb1f0d",
-    "universe": "8a363f7000e72cf2",
-    "screens": "c1ba68005510e8c2"
+    "universe": "893330420b988b02",
+    "screens": "8a0d82c0ce824f19"
    }
   ],
   "Wrexham#777": [
@@ -914,8 +919,8 @@
     "poll": "3418cea0e2841c1e",
     "heis": "d5c73aacf63bf98e",
     "history": "54f22ced9b85b12e",
-    "universe": "082e7a14f40aa3e3",
-    "screens": "22ba9822a4c5b998"
+    "universe": "e7fe0509584f4780",
+    "screens": "fe064410f75eba61"
    },
    {
     "year": 2027,
@@ -926,8 +931,8 @@
     "poll": "0c86b384562cc860",
     "heis": "fbc8b7e7da4c3c75",
     "history": "82eb08d4b09f2114",
-    "universe": "680ed11d6276c026",
-    "screens": "fc166c9e7322769c"
+    "universe": "94aa9f6512fc5e1e",
+    "screens": "f1b07e5e2d87288a"
    }
   ],
   "schedules#60": [
