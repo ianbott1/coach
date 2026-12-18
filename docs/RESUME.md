@@ -150,8 +150,37 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Next action
 
-**IAN CHOOSES THE NEXT BUILD: the season archive, or the offseason scenes.** Branch `offseason-scenes` holds three
-commits, none merged. Nothing is running.
+**IAN DECIDES HOW FAR THE SCRUBBER REACHES, and whether the archive gets its UI next.** Branch `offseason-scenes`,
+nothing merged, nothing running.
+
+### The season archive is BUILT and safe (18 December, afternoon)
+
+Ian chose the archive. It is written, tested and the college football golden is unmoved at `50cb67144a39d95e`.
+
+- `archiveSeason()` runs in the summer commit before the clears, keeping the user's own played games out of
+  `SEA.weeks[w].games` and `postGames()`, which is where `gamePageGame` (`99_app.js:1904`) actually looks.
+- `gamePageGame` answers an archived key BEFORE searching this season, since the same two teams meet again next year.
+- An archived link carries its year in `data-gpyear`, because the key is parsed by position with optional fields.
+- **No replay and no universe snapshot are needed**: the user's own games already carry their drives, which is what
+  the scrubber replays. That removed the 6.6 to 33 MB replay set and the 0.5 to 1.5 MB season snapshot.
+- `ARCH_DRIVE_BUDGET` caps DRIVES by bytes, not seasons, because the sports differ fivefold (157.5 KB a season on
+  football, 792.2 KB on baseball). `archTrim` drops drives oldest-first; the game itself is never dropped.
+
+**Measured, college football, by in-game navigation through signing day and a paused 2027 game:** 13 games archived,
+a 2026 key resolves from the archive with its score, and the GAME PAGE itself draws (2 `.gpteam` blocks and its own
+Back control, not a hub panel naming the game). Archive 157.6 KB, save 2.24 MB, no page errors.
+
+**The cap was set by measurement, and the first value was wrong.** At 1.4 MB the archive behaved as designed over ten
+summers, but the whole save reached 4.71 MB by 2035, because the base save alone grows to about 3.3 MB over ten
+seasons; localStorage is commonly 5 MB and exceeding it throws, losing the career. At 600 KB: all 10 seasons held,
+drives peaked at 585.7 KB, the save peaked at 3932 KB, 48 games keep drives.
+
+**NOT done, and these are the open decisions:**
+1. **No UI lists past seasons.** The archive is reachable by key, not yet by a link, so Grokbot's "open by in-game
+   navigation" is not literally met until a past-seasons screen exists. That is the next build.
+2. **Only college football is tested.** The other six pages are untested, and baseball is the hard case: one season
+   of drives is 792 KB, so at a 600 KB budget it keeps the scrubber for roughly ONE season.
+3. The scrubber's reach is now about four football seasons. Raising it costs save headroom.
 
 Round 171 WAS RELEASED by Ian on 18 December as `41d37682`, verified live: `origin/main` and local `main` in sync, all
 seven root pages byte-identical to the payload at `ENGINE_NOW` 59, every page's `BUILD_ID` agreeing with
