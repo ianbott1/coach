@@ -213,6 +213,19 @@ The ones that DO mention a player, so the claim is not blanket:
 | soccer | `src/soccer/50_game.js:782` | 1 | `if(X.booked&&!X.red&&rng.r()<0.42){ X.red=true; X.booked=0; ev.push({m:minute(),side:sd,k:"red"}) }` |
 | soccer | `src/soccer/50_game.js:783` | 1 | `else{ const def=rng.r()<0.45; if(def)X.booked=1; ev.push({m:minute(),side:sd,k:"yellow",def:def,u:rng.int(100)}) }` |
 
+## Soccer was ALREADY per-man before any of this work
+
+Measured, not read: 679 goals named with none unmatched, each rating band's share of goals over its share of the
+squad, at engine 59 with nothing changed. 0-29: 0.103. 30-39: 0.681. 40-49: 1.065. 50-59: 1.545. 60-69: 1.936.
+70-99: **3.633.** Monotonic across six bands, a 35-fold range.
+
+Since engine 43 the shot has been settled on the shooter's own composure and finishing (or long shots, or heading,
+by shot type) against the keeper's positioning, reflexes, handling and command, referenced against the side's own
+expected mean. Earlier drafts of the report said soccer "has none of this" and that was wrong.
+
+**Do not wire soccer's finish.** A second rating term on top of the existing one would double-count and would likely
+break a working calibration.
+
 ## What is WIRED so far (engine 60, all gated on `ENGINE_V>=60`)
 
 Three actions, each accepted against the same three criteria: the league rate holds, the rating moves the act
