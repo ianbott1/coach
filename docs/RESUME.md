@@ -220,9 +220,11 @@ bug fixes Ian asked for:
 - **college football**: the tight end label (`src/football/11_deep.js:147`), which Ian asked for with "Label him TE".
   Checked tonight: **0 lines of the TE change mention `ENGINE_V`**, so it is ungated by construction.
 
-**This is a decision, not an oversight, and it is Ian's to overturn:** an old career now shows the corrected key and
-the corrected label. Nothing it plays or records changes. If he wants old careers to keep the wrong Champions League
-key and the "C" label, both need gating on `ENGINE_V>=59`, which is a ten-minute change.
+**IAN DECIDED, 23:2x on 17 December: "Leave the fixes in."** So both stay UNGATED on purpose. An old career shows
+the corrected Champions League key and the corrected TE label, and plays and records exactly as it did. Do not gate
+either one in a later round without asking him again: the two `screens` differences at engines 55 to 58 are expected
+and this is the record of why. A future run of `tools/fp-compare.py` that reports exactly these two, in `screens`
+alone, is a PASS.
 
 ## THE FINDING OF THE AFTERNOON: a player's rating does not affect what happens on the field
 
