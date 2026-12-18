@@ -85,9 +85,19 @@ kicking, and would need the whole of football re-tuned. That is a rebuild, not a
 
 ## What it would cost, and the constraints it must meet
 
-The sizing question that remains open is where `d.pn` is produced, which I did not find: my searches matched only
-comments and the readers in `75_screens.js` and `72_highlights.js`. **Find the generator before estimating further**,
-because whether the snaps are already fitted to a rolled drive, or produced alongside it, decides most of the work.
+**The open sizing question is now answered, and it answers the worst case away.** `d.pn` is produced at the APP
+layer, not in the engine: `src/core/99_app.js:547` calls `HL_SPORT.recAll(live, d)`, and football's `recAll`
+(`72_highlights.js:884`) reads the drive's clip out of `clips(L, d, "full")`, which is built by `clips0`
+(`:53`, assembled at `:577` as `{kind:"drive", plays:P.plays, ...}`).
+
+So the chain is: **the drive is rolled from the shape, then clips are generated to narrate it, then `recAll` lifts
+the play list out of those clips into `d.pn`, and the stats are read off that.** The snaps are fitted to an
+already-decided drive. They narrate; they do not decide.
+
+That is the good case for the work. The play list already exists, already carries a roster place for the ball
+carrier and one for the defender, and is already produced for every drive, watched or simmed. **Nothing has to be
+built to give football plays: they are there.** The work is to let the play's man affect the play's result and to
+reconcile that back to the drive's total, which is the recommendation above.
 
 Non-negotiable constraints, all of them learned the hard way earlier tonight:
 

@@ -157,8 +157,14 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 channels from both sides' rosters, plays exist and carry men on both sides, the receiving split is rating-weighted,
 and engine 59's own line work was part of it. The real gap is narrow: the drive's outcome is rolled from the
 aggregate shape and the plays are fitted to it, so the man in a play does not decide the play. The doc recommends
-one thing, the play picking its man inside a drive whose total stays where the shape put it, and names the one
-sizing question still open: where `d.pn` is produced, which I did not find.
+one thing: the play picking its man inside a drive whose total stays where the shape put it.
+
+**The sizing question is answered.** `d.pn` is produced at the APP layer, not the engine: `core/99_app.js:547` calls
+`HL_SPORT.recAll(live,d)`, and football's `recAll` (`72_highlights.js:884`) lifts the drive's play list out of
+`clips(L,d,"full")`, built by `clips0` (`:53`, assembled at `:577`). The drive is rolled first, then clips narrate
+it, then the plays are read off the clips. **So football already HAS plays, with a roster place for the carrier and
+one for the defender, for every drive, watched or simmed.** Nothing needs building to give it plays. The work is to
+let the play's man affect the play's result and reconcile that to the drive's total.
 
 **Hockey's headroom is Ian's call:** elite finishers end about 17% above their shot share where real hockey's best
 roughly double the league rate; `HK_SHOT_W` is 0.02 and the drift sits inside noise. Game feel, not correctness.
