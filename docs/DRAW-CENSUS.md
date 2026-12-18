@@ -213,6 +213,32 @@ The ones that DO mention a player, so the claim is not blanket:
 | soccer | `src/soccer/50_game.js:782` | 1 | `if(X.booked&&!X.red&&rng.r()<0.42){ X.red=true; X.booked=0; ev.push({m:minute(),side:sd,k:"red"}) }` |
 | soccer | `src/soccer/50_game.js:783` | 1 | `else{ const def=rng.r()<0.45; if(def)X.booked=1; ev.push({m:minute(),side:sd,k:"yellow",def:def,u:rng.int(100)}) }` |
 
+## A correction to this census's own method
+
+This census counted **draw lines** and reported that 131 of 132 outcome draws "do not mention a player on their own
+line". That number is true and it is misleading, and soccer is what exposed it.
+
+A sport can be thoroughly per-man with no player named on the draw line at all, because the ratings are folded into
+the probability BEFORE the draw. Soccer's `rng.r()<pg` names nobody, yet `pg` carries the shooter's composure and
+finishing against the keeper's reflexes. Baseball's `let u=rng.r()` at `50_game.js:442` names nobody, yet the vector
+it walks has already been multiplied by the batter's contact and eye and the pitcher's stuff and control.
+
+**So read the line count as "where to look", never as "what is broken".** Each sport has to be measured.
+
+| sport | per-man before this work? | how that is known |
+|---|---|---|
+| soccer | **yes, thoroughly** | measured: bands 0.103 to 3.633 over 679 goals |
+| baseball | **source says yes, NOT confirmed** | the dose instrument failed, see below |
+| basketball | no, now wired | measured both before and after |
+| hockey | no for finishing, now wired | measured both before and after |
+| football | kicking only | measured |
+
+**Baseball is not settled.** `tools/measure/bs-perman.js` doses the roster and returns results identical to the digit
+at -15, 0 and +15, so the dose never reaches play and the numbers prove nothing either way. The tool now reports
+MISMATCH rather than MATCH, so nobody reads it as a pass. The source is clear that the batter's and pitcher's
+attributes multiply the odds before the draw, and baseball carries the richest attribute set of the seven games, but
+that is reading and not measurement.
+
 ## Soccer was ALREADY per-man before any of this work
 
 Measured, not read: 679 goals named with none unmatched, each rating band's share of goals over its share of the
