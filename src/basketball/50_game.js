@@ -155,9 +155,10 @@ function gameState(seg,lead,eH,planH,planA){
 const blankTeamLine=()=>({to:0,fta:0,ftm:0,tpa:0,tpm:0,fga2:0,fgm2:0,oreb:0});
 /* Late, the team behind fouls: the leader goes to the line (two shots) and
    the trailer gets the ball back and hunts threes. */
-/* engine 60: foulTrip is called WITHOUT a modifier at its sites, so it has no men to ask and falls back to the
-   constant. That is a KNOWN GAP recorded on the census as unwired, not an oversight: deliberate fouls late in a
-   close game still use the flat rate. Wiring it means threading the modifier to each of its call sites. */
+/* engine 60: the deliberate foul late in a close game. Its two call sites now pass the modifier (home takes modH,
+   away modA; both are in scope there, declared in the same block), so the man at the line decides these too. An
+   earlier version of this file left them flat and said so on the census; that gap is closed. Called without a
+   modifier it still falls back to the constant, which is what keeps every other caller safe. */
 function foulTrip(rng,st,m){let p=0; st.fta+=2; for(let i=0;i<2;i++)if(ftMake(rng,m)){p++;st.ftm++} return p}
 /* ONE free throw: the man at the line when engine 60 handed us one, the old constant otherwise */
 function ftMake(rng,m){
@@ -504,8 +505,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       for(let k=0;k<4;k++){
         const behindH=foulH&&st.h+dh<st.a+da, behindA=foulA&&st.a+da<st.h+dh;
         if(!behindH&&!behindA)break;
-        if(behindA){ let b0=pl?snapL(st.lines.h):null; dh+=foulTrip(rng,st.lines.h); if(pl){ plRec(0,st.lines.h,b0,1); b0=snapL(st.lines.a) } da+=possession(rng,ehA,"push",st.lines.a); if(pl)plRec(1,st.lines.a,b0) }
-        else { let b0=pl?snapL(st.lines.a):null; da+=foulTrip(rng,st.lines.a); if(pl){ plRec(1,st.lines.a,b0,1); b0=snapL(st.lines.h) } dh+=possession(rng,ehH,"push",st.lines.h); if(pl)plRec(0,st.lines.h,b0) }
+        if(behindA){ let b0=pl?snapL(st.lines.h):null; dh+=foulTrip(rng,st.lines.h,modH); if(pl){ plRec(0,st.lines.h,b0,1); b0=snapL(st.lines.a) } da+=possession(rng,ehA,"push",st.lines.a); if(pl)plRec(1,st.lines.a,b0) }
+        else { let b0=pl?snapL(st.lines.a):null; da+=foulTrip(rng,st.lines.a,modA); if(pl){ plRec(1,st.lines.a,b0,1); b0=snapL(st.lines.h) } dh+=possession(rng,ehH,"push",st.lines.h); if(pl)plRec(0,st.lines.h,b0) }
       }
     }
     // the shot chart: attempts, points in the paint, ball screens; fouls called
