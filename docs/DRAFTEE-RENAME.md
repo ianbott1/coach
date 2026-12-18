@@ -41,9 +41,30 @@ by `nflDraftClass(U,t)` and drawn on draft night, while the de-duplication does 
 committed. Deduplicate the class when it is created, and the player only ever sees final names, with no rename and
 no collision moved onto anyone else.
 
+## REPRODUCED, 17 December (`tools/measure/class-vs-roster.js`)
+
+Measured where the player sees it, pro football, Kansas City, seed 5:
+
+- draft night would show **314 prospects**
+- **211** men end up on rosters marked drafted in that year
+- **48 of those 211 carry a name that was never on the class draft night showed**
+
+That is **23 percent of the class renamed** between the board and the roster, which is why two testers hit it
+independently. At roughly 6.6 picks a club, a player should expect about one and a half of his own picks to be
+renamed every draft. Examples from the run: Buffalo slot 6 now "Kyler Werner", New England slot 29 now "Makai
+Blanc" (Instinct reported a drafted Makai), NY Jets slot 17 now "DeAndre Fowler" (Grokbot reported a DeAndre).
+
+Two further measurements worth keeping, both from `tools/measure/dedupe-who.js`:
+
+- **After the commit there are ZERO duplicate names** across all 1,280 men, so the de-duplication is doing its job
+  correctly. The fault is not that it fails; it is that it runs too late, after the names have been shown.
+- Run again on the settled rosters it renames nobody, which is why a probe that snapshots after the commit sees
+  nothing. The first two versions of the reproduction did exactly that and reported 0 of 7 and 0 of 211.
+
 ## Status
 
-**Diagnosed from the source, NOT yet measured.** Nothing here is a measurement: it is a reading of the sort and of
+**Diagnosed from the source, and now REPRODUCED by measurement (see above).** The diagnosis below was written
+before that run. Nothing here is a measurement: it is a reading of the sort and of
 the protected set, and it stands or falls on a run. The reproduction has to come first, and the machine was busy
 with `sc-watch` when this was written. Do not build from this file until a run shows a drafted man being renamed
 and shows which branch did it.
