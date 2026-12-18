@@ -100,7 +100,14 @@ Four traps on the way, each of which reported a bug that was not there and each 
 so reading `pl.s.ast` summed 0 and looked like the reported fault; the box cells are `<td>`, not `span.bc`; and the
 period-score rows have a skater row's shape.
 
-**Left from the tester reports:** pro football's two passers credited with one touchdown, still unmeasured.
+**Pro football's two-passer touchdown: MEASURED, sound in the ordinary case, reported case UNTESTED**
+(`test/fb-passer-td.js`, `docs/FB-PASSER-TD.md`). Four whole watched games: 7 passing touchdowns across 18 played,
+every game drawing exactly two passer rows, one per side. Nothing is double-credited there.
+**But the fault as reported needs TWO passers for the SAME side, which none of the four produced**, since a backup
+only throws if the starter is hurt. The attempt to construct it failed and the file says how: `SEA.talent.inj[team]`
+is an ARRAY, not a map of slots, so the write stored a meaningless entry, and `talent.active(team)` returned 0 men
+before the write as well as after, so the guard meant to confirm he was out could never have failed.
+**Next on this item:** find the real injury lever and force a starter out mid-game. That is a fresh piece of work.
 
 
 **The renamed draftees are FIXED (Ian: "Yes, build it"), engine 59, all seven fast goldens matching.** Both testers
