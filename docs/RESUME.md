@@ -22,9 +22,14 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 ## Running
 
 **The seven FULL golden RE-RECORDS for engine 59**, four at a time, 3000s each, started 17 December late evening.
-Log `/private/tmp/claude-501/s/085514742691/scratchpad/rec59/run.log`, which ends with `ALLDONE`; per-page output
+Log `/private/tmp/claude-501/s/085514742691/scratchpad/rec59/run2.log`, which ends with `ALLDONE`; per-page output
 `<name>.out` beside it. Do not start a second copy and run nothing beside them. When they finish, CHECK them
 (`--check`, no `--write`) before believing the record.
+
+**The FIRST attempt recorded nothing** and said so: `xargs: command line cannot be assembled, too long`, because the
+note was passed inside a nested `xargs -I{} sh -c '...'`. `git status test/` was clean afterwards, so there was no
+half-record to undo. The retry calls a helper script, `rec59/one.sh`, with the note's PATH, which keeps the command
+line short. **Any future run that passes a long note through xargs will hit this.**
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
