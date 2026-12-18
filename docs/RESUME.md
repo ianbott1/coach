@@ -146,18 +146,38 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**Nothing. FROZEN at 05:08 on 18 December, on the clock.**
+**Working on the shot**, started 07:50 on 18 December. Ian said "Start the shot" at about 06:00.
 
-Everything the plan required is built, measured and committed, branch `engine59` pushed. `ENGINE_NOW` is still 59.
-The report Ian reads is `docs/REPORT-2026-12-18-0615.md`.
+Reading it first changed the job, and two things came out of that before any code was written:
 
-## Next action (needs Ian)
+1. **A CORRECTION to last night's free-throw figure.** The +0.0097 drift in the report came from a tool that called
+   `ftMake` directly with a hand-built array. Driving the engine's own `playGame`, 2000 games a cell and two seed
+   labels an engine over ~103,000 free throws a cell: engine 59 gives 0.7835 and 0.7855, engine 60 gives 0.7745 and
+   0.7748. **The real drift is -0.0098, a point BELOW the old constant, where the isolated tool said a point above.**
+   Inside the 0.02 rule so the wiring stands, but that instrument is not to be used again. Committed `a65635d1`.
+   It also proved the free-throw thread works inside a real game, and that 400 games (spread 0.90 points over four
+   engine-59 runs) was far too blunt to judge any of it; 2000 games agree to 0.08.
 
-**Ian releases engine 59.** Nothing goes to the repo root, `version.json` or main without him.
+2. **THE REAL PROBLEM, and it is bigger than the shot.** `pMake` is `BB.two+edge`, team-level, with no man in it.
+   But the box score is NOT rating-blind: `bbNameStretch` (`src/basketball/10_players.js:314`) credits made threes
+   weighted by each man's `R.tpm`, free throws by `R.pts1`, misses by efficiency, using a SEPARATE RNG after the
+   fact. So: **how many shots go in is decided with no reference to any man, and only the attribution of that fixed
+   total is rating-weighted.** The man whose rating would decide a shot and the man the box credits are two
+   independent picks. This applies to the free throw wired last night too.
 
-After that, the build list is `docs/DRAW-CENSUS.md` and the next four, in order, are in the report: basketball's
-shot (the thread already exists, `possession` carries `ctx.ft`), soccer's finish, the one unclassified draw, and
-making pro football's older kicker path one mechanism with the college one built tonight.
+**Current step:** whether `ctx.ft`'s indices correspond to the men `bbNameStretch` works with (`NM.P[j]`). That
+decides whether one pick can serve both the outcome and the box credit, and it is needed for either design.
+
+## Next action
+
+**Ian was asked** whether to do the proper fix (one pick per attempt, carried through to the box score, which means
+the possession log carries an index and the replay record's shape changes, so it needs gating) or the quick version
+(wire `pMake` to a shooter picked inside `possession`, leave attribution alone). **Recommended: properly**, because
+the quick version bakes in the very inconsistency he is asking to remove. Not waiting on the answer to do the index
+check, which both designs need.
+
+**Ian still releases engine 59.** Nothing goes to the repo root, `version.json` or main without him.
+
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
