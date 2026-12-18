@@ -146,14 +146,8 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**foulTrip verification**, started 04:08 on 18 December: both basketball goldens must still MATCH, the bands must
-still be right at engines 59 and 60, and the league free-throw rate must still hold on both pages.
-Log `/private/tmp/claude-501/s/085514742691/scratchpad/bbft2/run.log`, which ends with `FT2DONE`.
-Do not start a second copy.
-
-**The report for 06:15 is already written and committed**: `docs/REPORT-2026-12-18-0615.md`. If this verification
-fails, the honest move is to revert commit `db63c424` (the foulTrip change alone) and amend the report's "known gap"
-line back, NOT to chase it at the freeze.
+**Nothing.** The foulTrip gap is closed and VERIFIED at 04:26: both basketball goldens MATCH (b611af53, 47ad5b5b),
+the bands are right at engines 59 and 60, and the league free-throw drift is +0.0097 pro and -0.0001 college.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
@@ -292,6 +286,23 @@ is that a sport whose scoring moved is not an acceptable result. **It is the fir
 **The clock, honestly: block 2 overran its 02:00 slot and finished at 03:32, so scope was dropped rather than the
 freeze**, which is what the plan says to do. Blocks 3 to 6, the other four sports, are NOT built. The census names
 every draw they need.
+
+**BLOCK 3 ACCEPTED: basketball's free throw, the purest case in the seven games, now asks the man at the line.**
+Every free throw was `rng.r()<BB.ft`, 0.785, with 450 rated men across 30 clubs rated 40 to 66 sharing that one
+rate. Threaded through `bbFtCtx` on the game context, where `sea.roster` is already in scope, riding on the modifier
+`possession` already receives, so no signature changed and no caller moved.
+- engine 59: every rating shoots 0.7850, the gate holds whole.
+- engine 60: a 40 shoots 0.6588, a 66 shoots 0.8275, monotonic, gap 0.1687, the reference man exactly `BB.ft`.
+- league drift **+0.0097 pro, -0.0001 college**; both basketball goldens MATCH.
+- **`foulTrip` is wired too** (commit db63c424, verified 04:26), so deliberate late fouls ask the man as well.
+
+**The league check caught a real error and is the reason the reference is what it is.** The first value was 50.6,
+basketball's mean RATING, and the league rate rose to 0.8430, a drift of **+0.0580**, which fails this engine's own
+acceptance rule. `bbFtShooter` weights towards better men, so the man who actually SHOOTS averages 56.68 pro and
+58.49 college. Recentred on the typical SHOOTER, keyed by league, then nudged once because the pro side still sat on
+the 0.02 edge at +0.0195.
+
+**The 06:15 report is written and committed**: `docs/REPORT-2026-12-18-0615.md`.
 
 ## THE FINDING OF THE AFTERNOON: a player's rating does not affect what happens on the field
 
