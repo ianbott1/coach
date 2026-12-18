@@ -152,15 +152,14 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 **Ian releases engine 59.** Nothing goes to the repo root, `version.json` or main without him.
 
-**All five engines are now settled, and FOUR of them needed nothing.** Basketball and hockey were genuinely flat and
-are wired at engine 60. Soccer, baseball and football were already per-man and were measured, not changed. The one
-thing left anywhere is cosmetic and is Ian's call: inside a WATCHED football game the play-by-play yards are not
-individually rating-driven, being narration fitted to a decided drive. It reaches only the live view, and the season
-line it feeds is overwritten by the per-man machinery. Worth doing only if Ian wants the live commentary to read
-like the ratings, and it must then be reconciled so a watched game still gives the same season line as a simmed one.
+**Every per-man item is now settled, and there is nothing queued.** Basketball and hockey were flat and are wired at
+engine 60. Soccer, baseball and football were already per-man. The live play-by-play was the last open item: it was
+built, measured and **reverted**, because engine 59 already favours the better back by 1.42 yards a carry within a
+drive and the change cut that to 0.83. Nothing of it remains in `src/`.
 
-**Hockey's headroom is also his call:** elite finishers end about 17% above their shot share where real hockey's best
-roughly double the league rate; `HK_SHOT_W` is 0.02 and the drift sits inside noise. Game feel, not correctness.
+**Hockey's headroom is the one thing left anywhere, and it is Ian's game-feel call:** elite finishers end about 17%
+above their shot share where real hockey's best roughly double the league rate; `HK_SHOT_W` is 0.02 and the drift
+sits inside noise.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
@@ -539,6 +538,37 @@ dosing all of `ctx.sh` at once saturated `fbDriveMod` into a U-shape; `fb-perman
 does not use, and reported "0 men with carries"; and an edit meant to restore its accumulators deleted them instead.
 **Every measuring tool here must refuse to print until it can show it touched real data.** Two of tonight's near-miss
 false findings were "ratings do not matter", which is the exact claim Ian blew up over yesterday.
+
+**THE LIVE PLAY-BY-PLAY WAS BUILT AND REVERTED. Ian said "Do the live play-by-play" at about 12:00.**
+`docs/SCOPE-FOOTBALL-PER-MAN.md` has the full account.
+
+Built gated at engine 60, runs only: the carrier drawn in `freePlay` BEFORE the gain rather than in `sideOf` after,
+his lean on Speed, Strength, Elusiveness, Vision, Patience, Break tackles and Juke scaling the yards, the pick handed
+to `sideOf` so one draw still served both the animation and the box, `B` threaded through `stretch`, `series` and
+`freePlay`, and the lean referenced to the mean of the men who could have carried. **Both gate proofs passed:**
+engine 59 MATCHed `50cb67144a39d95e`, engine 60 differed, and that difference is what proved the goldens reach
+`clips0` at all.
+
+**Reverted, because it made the game worse.** A band test cannot answer this: engine 59's own bands are 2.76, 1.72,
+2.97, not even ordered, because banding compares men across different drives and clubs at 60 to 75 carries a band.
+The PAIRED within-drive test (`test/fb-carrier-pair.js`), which matches a change that splits a drive's fixed yards
+between team-mates:
+
+| engine | better back | worse back | gap |
+|---|---|---|---|
+| 59, untouched | 3.45 a carry | 2.03 a carry | **1.42** |
+| 60, with the change | 3.42 a carry | 2.58 a carry | **0.83** |
+
+The live view was already per-man in the way that matters, and the change flattened it. Nothing remains in `src/`,
+and the rebuilt pages are byte-identical to the committed ones.
+
+**Two process findings worth more than the change was:**
+- **`python3 build.py` with no argument builds ONLY the college page.** The other six need `build.py <league>`
+  (`nfl`, `ncaab`, `nba`, `nhl`, `epl`, `mlb`), or `build.py site`. Testing the pro page against a college-only
+  rebuild made a live change look inert for an hour.
+- **A fifth silent instrument failure, and the second that would have reported success.** The first band test
+  asserted only that the spread exceeded 0.15; engine 59's own scatter is 0.23, so it printed MATCH at engine 60
+  while the page under test had never been rebuilt and 60 was byte-identical to 59.
 
 ## THE FINDING OF THE AFTERNOON: a player's rating does not affect what happens on the field
 
