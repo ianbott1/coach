@@ -21,12 +21,10 @@ one sport. `tools/_elo109.js` was deleted unrun. Do not restart it without Ian a
 
 ## Running
 
-**Soccer's 16 targeted tests**, started 17 December about 18:2x, six wide, log
-`/private/tmp/claude-501/-Users-ianbott/b8058027-2cfc-4043-a286-04087cfe91e1/tasks/brya0f0q9.output`.
-The gate for the standings-key fix (commit cfac3da0). `sc-motion` is held back to run ALONE afterwards, since it
-counts frames. Do not start a second copy; the log prints its verdicts only when every test has finished, because
-the pipeline sorts them.
-
+**`sc-watch` then `sc-motion`, each ALONE**, started 17 December about 19:0x, 3000s each, log
+`/private/tmp/claude-501/s/085514742691/scratchpad/out/alone.log` (per-test output `<name>.alone.out` in the same
+folder). Both are browser tests and `sc-motion` counts frames, so neither may run beside anything. The log ends
+with `ALLDONE`.
 
 ## Done while Ian slept (about 14:00 to 17:0x)
 
@@ -91,6 +89,13 @@ A player who drafts a 90 and sees nothing is the deepest flaw found here so far.
 the alternative named, and he is asleep, so nothing has been changed on this.
 
 ## Next action
+
+**Soccer's targeted gate on the standings-key fix: 14 of 16 MATCH, and the two that did not are not failures.**
+`sc-engine` prints calibration figures and no verdict line by design, exit 0 (goals/game 2.68 against the PL's
+2.8-2.9, home 37.9% draw 28.3% away 33.9%). `sc-watch` exited 124: it got through Arsenal cleanly and then died
+with "Target page, context or browser has been closed", which is a 900s timeout killing it, the same trap as
+`fb-full`. It and `sc-motion` are now running alone with 3000s each.
+
 
 **Grokbot's four game-breakers: ONE IS REAL AND FIXED, three are not reproduced. "Not reproduced" is not "not a
 fault": each line says what was covered and what was not.**
