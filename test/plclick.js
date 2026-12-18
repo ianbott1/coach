@@ -5,7 +5,11 @@
      node test/plclick.js [dist]   last line: MATCH or MISMATCH */
 const {chromium}=require('playwright'), path=require('path');
 const DIST=process.env.DIST||path.join(__dirname,'..','dist');
-const G=[['football-coach.html','Alabama'],['football-coach-pro.html','Kansas City']];
+const G=[['football-coach.html','Alabama'],['football-coach-pro.html','Kansas City'],
+  ['basketball-coach.html','Duke'],['basketball-coach-pro.html','Boston'],
+  ['hockey-coach-pro.html','Toronto'],['soccer-coach.html','Arsenal'],
+  ['baseball-coach-pro.html','Seattle']];   /* round 172: five of seven games had never had a name tapped in a
+     real browser. Grokbot taps all seven, and scored hockey 1 of 10, so the coverage gap was the blind spot. */
 let bad=0; const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m); if(!c)bad++};
 (async()=>{ const b=await chromium.launch();
  for(const [f,team] of G){
@@ -22,11 +26,17 @@ let bad=0; const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m); if(!c)bad++}
   // a plain name: tap it, read the page, come back
   const one=pg.locator('[data-player]').first();
   const name=await one.evaluate(e=>e.dataset.player.split('|').slice(1).join('|'));
+  const tap0=Date.now();
   await one.click();
   /* read the main view, not the whole app: app starts with the header and the tabs, so a short slice of it never
      reaches the page the tap opened */
   const after=await pg.evaluate(()=>({sel:typeof playerSel!=='undefined'&&playerSel?playerSel.name:null,txt:(document.getElementById('view')||document.getElementById('app')).innerText.slice(0,600)}));
   ok(after.sel===name,`${f}: tapping ${name} opened his page (playerSel ${after.sel})`);
+  /* round 172: Grokbot's bar is that a name opens within 3 seconds. He reported taps of 20 to 75 seconds late in a
+     hockey session, so slowness is a failure mode of its own, not a flaky click. Measured from the tap to the state
+     read, so it includes the render. */
+  const tapMs=Date.now()-tap0;
+  ok(tapMs<3000,`${f}: the tap opened his page in ${tapMs} ms (bar 3000)`);
   /* case-insensitively: innerText is the rendered text, and the page's h2 is upper-cased by CSS text-transform,
      so "Nico Nixon" reads back as "NICO NIXON". innerHTML would not show that; innerText does. */
   ok(after.txt.toLowerCase().indexOf(name.toLowerCase())>=0,`${f}: his name is on the page he opened ("${after.txt.replace(/\n/g,' / ').slice(0,60)}")`);
