@@ -167,6 +167,10 @@ body{background:var(--ink);color:var(--bone);font-family:var(--body);
 .dovr{font-family:var(--mono);font-size:11px;color:var(--muted);flex:0 0 auto}
 .dpos{font-family:var(--mono);font-size:9px;color:var(--muted);margin-left:6px;
  letter-spacing:.1em}
+/* round 167: the second man's own position, where a sport names one (football's tight end). A style rule only, so
+   it is invisible to the screens hash. */
+.dpos2{font-family:var(--mono);font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:3px;
+  padding:0 3px;margin-left:5px;vertical-align:1px;letter-spacing:.04em}
 .etag{font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;
  color:var(--vote);border:1px solid var(--vote);padding:1px 4px;margin-left:6px}
 .ares{font-family:var(--mono);font-size:12px;color:var(--muted);flex:0 0 auto}
@@ -1180,7 +1184,7 @@ details.audit{margin:12px 0 4px;text-align:left}details.audit>summary{cursor:poi
 .wscrub::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:none;margin-top:-8px;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 .wscrub::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:none;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 </style>
-<script>const BUILD_ID="bf40a53";
+<script>const BUILD_ID="479ab30";
 /* ============ league: pro hockey ============ */
 /* Thirty franchises, named by city, in six divisions of five. Players are
    fictional. The structure is the real league's: an 84-game schedule (2026-27),
@@ -2300,7 +2304,40 @@ function nOf(n,w,ws){ return n+" "+(+String(n).replace(/,/g,"")===1?w:(ws||w+"s"
 let SCHED_V=1;
 /* round 71: the engine's version for a season, kept in the universe (u.engV) so a season begun on an older engine replays
    on it (a mid-season save would otherwise re-simulate its played weeks differently). 2: football's kicks (KICK2). */
-let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||58);   // 54 (round 154): the match record carries WHO PLAYED by stable id, so a transfer cannot rewrite a past box. 53 (round 153): weather in the four outdoor games, generated purely so a replay and a reload get the same sky (core 16_weather.js). // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+let ENGINE_V=1; const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||59);   // 54 (round 154): the match record carries WHO PLAYED by stable id, so a transfer cannot rewrite a past box. 53 (round 153): weather in the four outdoor games, generated purely so a replay and a reload get the same sky (core 16_weather.js). // 48 (round 148): the moment budget: three staged moments a game, lifting a stretch the player's own mode left empty, the one that changed the lead first. 47 (round 147): cup prize money into the transfer kitty, both domestic cups, every club. 45 (round 138): college football's transfer portal, a paid star's pull to a bigger program counts half instead of a third (core 92_market pxUpPaid, the league knob upPaid45; Group of Six all-conference movement 47.2% to 59.7% against the real 70.5% and a 50-85% band). cfb only: every other league leaves upPaid45 null and plays as on 44;   // 44 (round 136): one ledger (live panel, box score and season table from one source; each club plays its own roster), about 20 attributes for every position group (football, baseball, hockey and soccer keepers);   // 43 (round 130): soccer's chains carry the man sent off, the fouls, corners and offsides, and name each booking (50_game SC43);   // 42 (round 129): soccer's stretches played as possessions by named men (50_game sc42Stretch);   // 41 (round 128): soccer's Football League (Championship, League One, League Two) real too, from EA SPORTS FC 27; one scale across divisions; the other six as on 40   // 40 (round 127): baseball is the real league under invented names (leagues/mlb 15_real; the six relievers beside the roster generated); the other six as on 39   // 39 (round 126): soccer's Premier League is the real one under invented names (leagues/epl 15_real; the pyramid below generated); the other six as on 38   // 38 (round 125): college basketball and college football are the real game under invented names (leagues/{ncaab,cfb} 15_real; a class, not an age; ratings by depth); the other five as on 37   // 37 (round 124): pro hockey's league is the real one under invented names (leagues/nhl 15_real); the other six as on 36   // 36 (round 123): pro football's league is the real one under invented names (core 21_real, leagues/nfl 15_real); the other six as on 35   // 35 (round 122): soccer, who makes your changes (SC_CM: your assistant and you on top by default); the other six as on 34   // 34 (round 120): college retention: a player paid his ask mostly stays (core 92_market pxEnterP); the others as on 33   // 33 (round 119): college football four deep (forty, classes sized to fill it: football 11_deep, leagues/cfb)   // 32 (round 119): pro football four deep (forty men, the backups get hurt and the next fit man plays: football 11_deep); the other six as on 31   // 31 (round 118): baseball's bullpen made real (the six relievers are the club's own men: baseball 11_deep) and names by origin; the other six as on 30   // 30 (round 117): soccer's full squads (four deep, the formation's eleven by name: soccer 11_deep); the other six as on 29   // 29 (round 116): basketball's full squads (both games: the third man plays) and names by origin; the other five as on 28   // 28 (round 115): hockey's full squad (four lines, three pairs and spares, four goalies: hockey 11_deep) and names by origin (core 21_nat); the other games play as on 27   // 27 (round 113): a minor ends on the first power-play goal; baseball's starters go five or more and the closer closes; soccer's red card sits the next match; basketball's in-season strength pulled to the roster   // 26: hockey game day (the goalie pull as real benches pull, lines and legs, the timeout: HK_GD_V); soccer's matchday (the team sheet and formation, five changes in three windows, condition and rotation); the college roster economy (revenue sharing, NIL, the transfer portal: core 92_market); box scores, leaders and awards a stats fan believes (stats lines in all seven, MVP and Heisman by slot, baseball's walks); long-career integrity (ratings held to the opening league, ceilings, aging by position, the summer's own dice); baseball's dugout (handedness and platoons, a named bullpen with roles and rest, pitch counts and times through the order, the lineup card, holds, the call is who: BS_V26); 25: the review round: game day as coaching (basketball timeouts and runs: BB_GD_V), results like the real leagues (board targets from expected wins, in-season drift and injuries by league, shown chances refit), the people; 24: round 110, the opponent counts double against your fit (planVsK) and your assistant reads the plan as well as your staff (assistantPlan); 23: round 109, a person's plan is worth what his roster suits it over the opponent's (planVs); 3: round 72, football's defenses keep to their usual scheme more (FB_FAVW3)
+
+/* ===== engine 60: the acting man decides the event =====================================================
+   Measured first (docs/DRAW-CENSUS.md): the five game engines hold 189 draws, 132 of which decide what happens,
+   and 131 of those do not mention a player on their own line at all. Every sport resolves from two team numbers
+   (`playGame(rng, eloH, eloA, planH, planA, opts)`), so a man's rating decides whether he is NAMED and never
+   whether he SUCCEEDS. Ian: "Every pixel of player movement and action should ultimately be determined by their
+   rating. That's how the real world works."
+
+   These take the DIFFERENCE between the two men, never a rating against a fixed reference, and that is a measured
+   decision rather than a convenience. Mean rating by sport (tools/measure/rating-shape.js): football 54.57 sd 9.59,
+   baseball 53.85 sd 7.81, hockey 50.79 sd 7.75, basketball 50.60 sd 8.35, and soccer 41.27 sd 14.15, which is six
+   tiers deep. A reference of 50 would be wrong in all five and badly wrong in soccer. A difference is 0 on average
+   wherever both men come from the same pool, so a league's rates are preserved BY CONSTRUCTION, not by tuning.
+
+   `w` is logit points per rating point, so each sport sets how hard the rating presses. Soccer's spread is nearly
+   twice hockey's, so the same `w` does not mean the same thing in both, and each wiring is calibrated on its own. */
+function actorNum(x){ if(x==null)return null; if(typeof x==="number")return x;
+  return (typeof x.r==="number")?x.r:null }
+/* yes or no, with the same mean as `base` when the two men are equal */
+function actorRoll(rng, actor, opp, base, w){
+  const b=Math.max(1e-6,Math.min(1-1e-6,base));
+  if(typeof ENGINE_V==="undefined"||ENGINE_V<60)return rng.r()<base;
+  const a=actorNum(actor), o=actorNum(opp);
+  if(a===null||o===null)return rng.r()<base;      // no man to hand it: the old behaviour, so a wiring may be partial
+  const z=Math.log(b/(1-b))+(a-o)*(w||0);
+  return rng.r()<1/(1+Math.exp(-z)) }
+/* how far / how long / how many: a multiplier that is exactly 1 when the two men are equal */
+function actorScale(actor, opp, w){
+  if(typeof ENGINE_V==="undefined"||ENGINE_V<60)return 1;
+  const a=actorNum(actor), o=actorNum(opp);
+  if(a===null||o===null)return 1;
+  return Math.exp((a-o)*(w||0)) }
+/* ====================================================================================================== */
                                       // 4: round 74, players' lines from the game's own record (Season._creditV4)
                                       // 5: round 75, baseball's hitters and pitchers by their own ratings (BS5)
                                       // 6: round 77, baseball's running game, named relievers, the scorer's decisions (BS6)
@@ -2903,7 +2940,14 @@ function distinctLeague(u){
     // (round 74, engine 4: a man who has played a season keeps it over one who joined the league this summer: a keeper you
     // sold was renamed at his new club because a squad-filler at yours was drawn with his name)
     const vet=x=>ENGINE_V>=4&&x.p.peak!==undefined?1:0;
-    list.sort((a,b)=>(vet(b)-vet(a))||((mine.has(b.t)?1:0)-(mine.has(a.t)?1:0))||((b.p.yrsHere||0)-(a.p.yrsHere||0))||((b.p.age||0)-(a.p.age||0)));
+    /* round 167, engine 59, measured: seeding the draft class against the league took the renamed draftees in pro
+       football from 48 of 211 to 9. The 9 left collide with men GENERATED LATER IN THE SUMMER (roster fillers and
+       the like), who are newcomers too, so `vet` cannot separate them and a squad-filler at another club could
+       take a name the draft board had already shown. A man drafted in this class has been seen by name, so he
+       outranks a later newcomer. It sits BELOW `vet`, so round 74's rule is untouched: a man who has played a
+       season still keeps his name over one who joined this summer. */
+    const seenAtDraft=x=>(ENGINE_V>=59&&x.p.drafted&&x.p.draft&&x.p.draft.year>=((u&&u.year)||0)-1)?1:0;
+    list.sort((a,b)=>(vet(b)-vet(a))||(seenAtDraft(b)-seenAtDraft(a))||((mine.has(b.t)?1:0)-(mine.has(a.t)?1:0))||((b.p.yrsHere||0)-(a.p.yrsHere||0))||((b.p.age||0)-(a.p.age||0)));
     list.slice(1).forEach(x=>{ const p=x.p, sp=p.n.indexOf(" "), last=sp>0?p.n.slice(sp):"", h=strHash(p.n+"|"+x.t+"|"+x.i);
       const NF=(natOn()||(LEAGUE.nat&&(u.engV||0)>=LEAGUE.nat.v))&&typeof natFirstPool==="function"?natFirstPool(p.n):null, G=NF||F;   // round 115: a first name from his country's pool (round 117: a new career's too, before its season sets the engine)
       let done=false; for(let k=0;k<G.length;k++){ const n=G[(h+k)%G.length]+last; if(!taken.has(n)&&!(NF&&natReal(n))){ p.n=n; taken.add(n); done=true; break } }
@@ -3899,7 +3943,14 @@ function nflDraftClass(u,team){
     const rng=new RNG((((u.seed||0)*2654435761)^(u.year*7919)^0x5bd1e995)>>>0);
     const list=nflProspects(rng,Math.round(2*32*DRAFT_K.deep),new RNG((((u.seed||0)*2654435761)^(u.year*7919)^0x7ab1)>>>0)); list.forEach((p,i)=>p.pid=i);
     // no two prospects in one class share a name (two "Tanner Mbeki"s: Grokbot); renamed by hash, so no draw moves
-    { const seen=new Set(); list.forEach(p=>{ let n=p.n, k=0; while(seen.has(n)&&k<LAST.length){ n=natOn()?natName(p.n,p.pid+"|"+k):n.split(" ")[0]+" "+LAST[(strHash(p.n+"|"+p.pid)+k)%LAST.length]; k++ } p.n=n; seen.add(n) }) }
+    { const seen=new Set();
+          /* round 167, engine 59, measured: the class was distinct within ITSELF but never against the league, so
+             48 of 211 drafted men in pro football carried a name the board had already shown and lost it to
+             distinctLeague at the summer commit, forename replaced, surname kept. Two testers hit it. Seeding
+             `seen` with every name already in the league means the class is drawn clear of them and no drafted man
+             is renamed afterwards. Gated, since it moves every class a new career draws. */
+          if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=59)NAMES.forEach(t=>(u.roster[t]||[]).forEach(p=>{ if(p&&p.n)seen.add(p.n) }));
+          list.forEach(p=>{ let n=p.n, k=0; while(seen.has(n)&&k<LAST.length){ n=natOn()?natName(p.n,p.pid+"|"+k):n.split(" ")[0]+" "+LAST[(strHash(p.n+"|"+p.pid)+k)%LAST.length]; k++ } p.n=n; seen.add(n) }) }
     u.draftClass={year:u.year,list:list};
   }
   const C=u.draftClass;
@@ -4560,6 +4611,56 @@ const ANSWERS = {
 const HK_TELL = { forecheck:[2.0,0.6,0.7], trap:[0.5,2.1,0.5], cycle:[0.6,0.6,2.0] };
 const HK_TELL_BASE=[0.7,0.7,0.7];
 function shotsIn(rng,lam){ return Math.max(0,Math.round(rng.gauss(lam,Math.sqrt(Math.max(lam,0.01))*HK.shotSd))) }
+/* ============ round 170 (engine 60): the man who takes the shot ============
+   Every shot was resolved at `rng.r()<p`, where p is HK.sh adjusted by the two TEAMS: the finishing edge, the lines,
+   the goalie. No skater was in it. Who SCORED was then chosen afterwards from `u`, a number the engine draws and
+   hkWPick maps to a dressed man weighted by shooting, so hockey already credited goals by rating. What it never did
+   was let the man taking the shot decide whether it went in.
+
+   Hockey can be done with ONE draw serving both, which basketball could not: `u` already picks the scorer, so if the
+   engine draws it BEFORE resolving the shot and uses that man's rating, the man who decided the shot is exactly the
+   man the namer will credit. No record changes and no new field: `u` was always on the event.
+
+   hkWPickO walks the list exactly as hkWPick does, so the engine and the namer land on the same man. The reference
+   is the side's OWN weighted mean, as in basketball, because p already carries the team's quality. */
+function hkWPickO(L,x,not){ const T=L.reduce((t,o)=>t+(o.n===not?0:o.w),0); if(!(T>0))return null; let v=x*T;
+  for(const o of L){ if(o.n===not)continue; v-=o.w; if(v<0)return o } const r=L.filter(o=>o.n!==not); return r.length?r[r.length-1]:null }
+/* round 172: raised from 0.02 to 0.05, against REAL shooting percentages rather than a recollection. Hockey-Reference
+   2023-24, 355 skaters with 100 shots or more, pooled 11.17%: the 10th percentile man converts 0.48x the league rate,
+   the median 0.99x, the 90th 1.45x, the 95th 1.62x and the very best 2.19x. Those are OBSERVED rates, and at about
+   150 shots binomial noise alone is roughly 2.6 points on an 11.17 mean, so the true spread of ABILITY is narrower
+   than the table: deflating it gives a 90th percentile near 1.38x. At 0.02 the game's best band finished at 1.175x,
+   too flat. At 0.05 it finishes at 1.431x against a weighted-mean band of exactly 1.000, which is that corrected
+   target. The env override is kept for the next time this is tuned, as ENGINE_NOW does. */
+const HK_SHOT_W=+((typeof process!=="undefined"&&process.env&&process.env.HK_SHOT_W)||0.05);
+function hkShotPool(tm){ if(typeof hkDressed!=="function"||typeof HK_GW==="undefined")return null;
+  const L=hkDressed(tm,HK_GW,"sht"); if(!L||!L.length)return null;
+  let T=0; for(const o of L)T+=o.w; if(!(T>0))return null;
+  let mean=0; for(const o of L)mean+=o.w/T*((o.p&&typeof o.p.r==="number")?o.p.r:0);
+  return {L:L,mean:mean} }
+/* the shot: his finishing against his own side's typical shooter, so an average night is the old number */
+function hkShotP(pool,u,base){ if(!pool)return base;
+  const man=hkWPickO(pool.L,(u+0.5)/100);
+  if(!man||!man.p||typeof man.p.r!=="number")return base;
+  if(typeof actorScale!=="function"||typeof ENGINE_V==="undefined"||ENGINE_V<60)return base;
+  const b=Math.max(1e-6,Math.min(1-1e-6,base));
+  /* round 172: the pool is renormalised on PROBABILITY, not on rating. The weighted mean rating was already the
+     typical shooter (hkShotPool), but centring the rating is not enough: at a base near 0.08 the logistic is convex,
+     so spreading the men in log-odds raises the AVERAGE conversion even when the centre is exactly right. Measured
+     at HK_SHOT_W 0.05 with rating-centring alone: 3.1507 goals a team a game against 3.0350 at 0.02, about +3.8%,
+     with the favourite's win rate unmoved (0.5882 to 0.5896), so it was pure scoring drift and not a competitive
+     change. Dividing through by the pool's own expected conversion makes the weighted mean exactly the base at ANY
+     weight, which is what lets the weight be raised without re-tuning HK.sh. Basketball's free throws failed the
+     same way and were fixed by recentring on the typical shooter; this carries that lesson one step further, to
+     the probability rather than the rating. */
+  const L0=Math.log(b/(1-b)), sg=x=>1/(1+Math.exp(-x));
+  let Tw=0, ex=0;
+  for(const o of pool.L){ const w=o.w||0; if(!(w>0))continue; Tw+=w;
+    const rr=(o.p&&typeof o.p.r==="number")?o.p.r:pool.mean;
+    ex+=w*sg(L0+(rr-pool.mean)*HK_SHOT_W) }
+  const corr=(Tw>0&&ex>0)?b/(ex/Tw):1;
+  const z=Math.log(b/(1-b))+(man.p.r-pool.mean)*HK_SHOT_W;
+  return Math.max(1e-6,Math.min(0.99,1/(1+Math.exp(-z))*corr)) }
 function goalsFrom(rng,n,p){ let g=0; for(let i=0;i<n;i++)if(rng.r()<p)g++; return g }
 function hkRead(T){
   const n=Math.max(1,T.n), out={};
@@ -4781,16 +4882,23 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     const sv=[];   // round 70: every shot stopped, for the highlights (Ian: "more saves"); placed by count, no draws
     let taken=0;   // engine 27: the shots a power play took before its goal ended it
     const shoot=(side,n,p,pp,xk,tm,tag)=>{ const G=st.S[other(side)]; let g=0; taken=0;
+      /* engine 60: the shooting side's men, so the one taking each shot decides it. Built once a spell, not a shot. */
+      const SP=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=60&&ctx&&ctx.tm)
+        ? hkShotPool(side==="home"?ctx.tm[0]:ctx.tm[1]) : null;
       for(let i=0;i<n;i++){ G.sa++; taken++; G.xga+=(pp?HK.ppSh:HK.sh)*(xk||1);
         // engine 20 (round 106): a power play's shots inside its two minutes (they were spread over the five, so the full
         // match drew a side short for up to five); no draw
         const pm=pp&&ENGINE_V>=20&&st.penAt?st.penAt[other(side)]:null, at=tm!=null?tm:pm!=null?Math.min(t0+span-0.01,pm+2*(i+0.5)/n):t0+span*(i+0.5)/n;
-        if(!(rng.r()<Math.max(0.01,p))){ sv.push(Object.assign({m:at,side:other(side),k:"sv",pp:!!pp,u:(s*31+i*13+sv.length*7+(side==="home"?3:5))%100},tag||{})); continue }
+            /* engine 60: draw the scorer's number FIRST and let that man's finishing decide the shot, then put the
+               same number on the event, so the man who decided it is the man the namer credits. Below 60 no draw is
+               taken here at all and the stream is untouched. */
+            const u60=SP?rng.int(100):null, pEff=SP?hkShotP(SP,u60,p):p;
+        if(!(rng.r()<Math.max(0.01,pEff))){ sv.push(Object.assign({m:at,side:other(side),k:"sv",pp:!!pp,u:(s*31+i*13+sv.length*7+(side==="home"?3:5))%100},tag||{})); continue }
         { g++; G.ga++;
           // was it soft? A goalie on a bad night lets in more that he should stop
           const bad=G.form>HK.offBy/2, zg=glOf(other(side),G.backupIn), soft=rng.r()<(bad?HK.softBad:HK.softOk)*(zg?Math.exp(-HK44.cm*zg.cm):1);
           if(soft){G.soft++; G.lastSoft=true} else G.lastSoft=false;
-          const gm=tm!=null?tm:minute(); ev.push(Object.assign({m:pm!=null?Math.min(t0+span-0.01,pm+(gm-t0)/span*2):gm,side:side,k:"goal",pp:!!pp,soft:soft,u:rng.int(100)},tag||{}));
+          const gm=tm!=null?tm:minute(); ev.push(Object.assign({m:pm!=null?Math.min(t0+span-0.01,pm+(gm-t0)/span*2):gm,side:side,k:"goal",pp:!!pp,soft:soft,u:(u60!=null?u60:rng.int(100))},tag||{}));
           // engine 27 (round 113; Muse: "Anaheim scored twice on a single holding minor"): a minor ends on the first
           // power-play goal, and the shots it would have had after it aren't taken
           if(pp&&ENGINE_V>=27)break } }
@@ -15849,6 +15957,28 @@ function gamePageGame(){ if(!gameSel||!SEA)return null;
   for(const g of postGames())if(match(g))return {g,w:gameSel.w};
   return null }
 const GP_PER={nba:[4,"Q"],ncaab:[2,"H"],nhl:[3,"P"],epl:[2,"H"],mlb:[9,""]};
+/* WHERE a game's own half-way break is, and WHAT IT IS CALLED. Round 166 made the half-reveal card show a score
+   the game really stood at and left its LABEL lying: it picked the recorded point nearest 0.38 of the final total
+   and headed it HALFTIME, so Muse's 17 December review caught pro basketball showing 48-53 as halftime when the
+   second quarter had ended 66-76. Hockey has no half at all and was getting the same word.
+   Every sport's ledger already carries its periods, so nothing needs guessing: football's entries are drives with
+   their own `q`, and the other five carry `seg`, which maps to a period through GP_PER and SEGS exactly as the
+   line score above does. [period to break after, the label, the line under the score] */
+const GP_BREAK={nba:[2,"HALFTIME","Second half under way"],ncaab:[1,"HALFTIME","Second half under way"],
+  epl:[1,"HALF TIME","Second half under way"],nhl:[2,"SECOND INTERMISSION","Third period under way"],
+  mlb:[5,"AFTER FIVE","The sixth is under way"],
+  nfl:[2,"HALFTIME","Second half under way"],cfb:[2,"HALFTIME","Second half under way"]};
+/* The break's NAME does not depend on the walk succeeding. Measured on 97 cards across the seven, 5 fall back to
+   the old hashed pair because the walk finds no usable break point, and every one of those printed HALFTIME:
+   wrong in hockey, which has no half, and in baseball, and the wrong spelling in soccer. The sport always knows
+   what its own break is called, so the label comes from GP_BREAK whether or not a score could be read. */
+function gpBreakLabel(){ const B=(typeof GP_BREAK!=="undefined"&&GP_BREAK)?GP_BREAK[LEAGUE.id]:null; return B?B[1]:"" }
+function gpBreakFoot(){ const B=(typeof GP_BREAK!=="undefined"&&GP_BREAK)?GP_BREAK[LEAGUE.id]:null; return B?B[2]:"" }
+function gpPeriodOf(d){ if(!d)return null;
+  if(d.q!==undefined)return d.q;                                  /* football: the drive's own quarter, 1-based */
+  const P=GP_PER[LEAGUE.id]; if(!P||typeof SEGS==="undefined")return null;
+  const per=SEGS/P[0]; if(!per)return null;
+  return Math.floor((d.seg||0)/per)+1 }
 function gpLineScore(g){ const D=g.drives||[]; if(!D.length)return "";
   let cols=[], H=[], A=[];
   if(D[0].q!==undefined){ cols=["1","2","3","4"]; H=[0,0,0,0]; A=[0,0,0,0]; let ot=0,oth=0,ota=0;
@@ -16128,15 +16258,21 @@ function heroResult(){
   if(!g)return "";
   const won=g.winner===my;
   const opp=g.home===my?g.away:g.home;
-  const half=(reveal==="half"&&g.hh!==undefined);
+  /* The card draws ONLY when the ledger gave a break score. Round 166's whole point was that this card never shows
+   a score the game cannot be proven to have stood at, and the fallback to the old hashed pair (g.hh/g.ah) broke
+   that: measured over 97 cards in the seven, 5 fell back, and one of those five printed the FINAL score as the
+   half-time score, which gives the result away and is the one thing the suspense rule forbids outright. So a game
+   whose ledger yields no verified break now goes straight to its result card: 5 games in 97 lose the beat, and no
+   game is shown a number the ledger cannot stand behind. */
+  const hv=halfReveal58(g);
+  const half=(reveal==="half"&&!!hv);
   /* Engine 58: the flashed score must be one the game REALLY stood at. Stored hh/ah come from a hash over the FINAL
      score (80_season.js:260), each side shrunk independently, so the pair need not lie on the game's own
      progression: measured over a season a club, 309 of 426 games across the seven showed a scoreline that never
      happened, every game in both footballs and both basketballs. Where the game carries its own ledger (`drives`,
      with sh/sa running totals: the user's own games, which are exactly the ones a card is drawn for) take a real
      scoreline from it instead. Older engines keep the hash, so a played season is unchanged. */
-  const hv=halfReveal58(g);
-  const hh=hv?hv[0]:g.hh, ah=hv?hv[1]:g.ah;
+  const hh=hv?hv.h:g.hh, ah=hv?hv.a:g.ah;
   const ms=half?(g.home===my?hh:ah):(g.home===my?g.hp:g.ap);
   const os=half?(g.home===my?ah:hh):(g.home===my?g.ap:g.hp);
   const cur=SEA.poll.rankMap(), pv=SEA.prevRank;
@@ -16183,10 +16319,10 @@ function heroResult(){
     const how=g.pens?(won?"Won on penalties: ":"Lost on penalties: "):g.ot?(won?"Won in extra time: ":"Lost in extra time: "):"";
     move=`<div class="hmove ${won?'up':'dn'}">${how}${won?(nx?(how?"into the ":"Into the ")+esc(nx.name):(how?_CN+" winners":_CN.toUpperCase()+" WINNERS")):(how?"out of the "+LEAGUE.cup.name:"Out of the "+LEAGUE.cup.name)}</div><button class="rewatch seedraw" data-cupview="${cupViewTab(g)}">${esc(cupViewLabel(g))}</button>` }
   if(half)return `<div class="hero half">
-    <div class="hlabel"><span class="live"></span>HALFTIME${label?" &middot; "+esc(label):""}</div>
+    <div class="hlabel"><span class="live"></span>${esc((hv&&hv.label)||gpBreakLabel()||"HALFTIME")}${label?" &middot; "+esc(label):""}</div>
     <div class="hscore">${ms}<span>&ndash;</span>${os}</div>
     <div class="hopp">${haWord(g,my)} ${esc(opp)}</div>
-    <div class="hfoot">Second half under way&hellip;</div></div>`;
+    <div class="hfoot">${esc((hv&&hv.foot)||gpBreakFoot()||"Second half under way")}&hellip;</div></div>`;
   // the big nights in order (Instinct, round 15): what happened, what it means, and then, a tap away, the audit
   const banner=(won&&SEA.champion===my&&/Champions/.test(move||"")&&typeof titleNightHTML==="function"?titleNightHTML(my):"")+(typeof clinchHTML==="function"&&!(won&&SEA.champion===my)?clinchHTML(my):"")+(typeof rivBreakHTML==="function"?rivBreakHTML(g,my):"");
   const moment=!!banner||/Season over|Out of the|out of the|beaten in the|Champions|WINNERS|winners/.test(move||"");
@@ -16701,7 +16837,7 @@ function rosterView(){
           ${starBar(s.r)}<span class="prate">${s.r}</span></div>
         ${s.st2&&s.st2.g?`<div class="sline2">${esc(statLine(P.p,s.st2))}</div>`:""}
         <div class="prow2 bk">
-          <div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,BK(i))}</span>${plLink(my,b.n)}${natTag(b.n)}${hurt[BK(i)]?` <span class="outtag">OUT ${outFor(hurt[BK(i)].w,my)}</span>`:""}</div>
+          <div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,BK(i))}</span>${plLink(my,b.n)}${(typeof sportDepthPos==="function"&&sportDepthPos(i,1))?`<span class="dpos2">${esc(sportDepthPos(i,1))}</span>`:""}${natTag(b.n)}${hurt[BK(i)]?` <span class="outtag">OUT ${outFor(hurt[BK(i)].w,my)}</span>`:""}</div>
             <div class="psub">${tag(b)} &middot; ${s.r-b.r>0?(s.r-b.r)+" behind":"even"}</div></div>
           <button class="promo" data-promo="${i}">Start him</button>
           <span class="prate sm">${b.r}</span></div>
@@ -17713,7 +17849,7 @@ function standingsView(){
     h+=`</div>`;
   });
   if(wide)h+=`</div>`;
-  h+=LEAGUE.text.standingsNote!==undefined?LEAGUE.text.standingsNote:`<div class="note">Conference record, then overall. Amber marks who would play for the
+  h+=typeof LEAGUE.text.standingsNote==="function"?LEAGUE.text.standingsNote(order):LEAGUE.text.standingsNote!==undefined?LEAGUE.text.standingsNote:`<div class="note">Conference record, then overall. Amber marks who would play for the
     title &mdash; the top two, or each division winner in the Sun Belt, the one conference
     still split into divisions.</div>`;
   return h;
@@ -18349,37 +18485,32 @@ function simStops(){ if(!S.simStops||!S.simStopsV||S.simStopsV<3){ const o=(S.si
    at, so the suspense is unchanged and the number is true. Returns null when there is no ledger to read, when the
    career is on an older engine, or when the game's own path never left 0-0. */
 function halfReveal58(g){
+  /* The score at THIS game's own half-way break, and what that break is called, read off the ledger.
+     Round 166 replaced an invented scoreline here with a real one and left the label wrong: it took the recorded
+     point nearest 0.38 of the final total and called it HALFTIME in every sport, including hockey, which has no
+     half. Now the break comes from the ledger's own periods (GP_BREAK / gpPeriodOf), so the card shows the score
+     at the end of that period and names it.
+     The guarantee from round 166 is kept and is the whole safety of this: build the running score the way the
+     sport records it, and REFUSE the lot unless the walk arrives at the real final. That check is what caught
+     football carrying a running total in h/a where the other five carry per-period increments, which had a
+     21-37 game producing a path that ended 196-409. */
   if(typeof ENGINE_V==="undefined"||ENGINE_V<58)return null;
-  const D=g&&g.drives; if(!D||!D.length||g.hp==null)return null;
-  /* The ledger's per-period fields mean DIFFERENT THINGS by sport, measured 17 December on all seven: the five
-     non-football codes carry sh/sa, the running score; both footballs carry neither, and their h/a ARE the running
-     score rather than the period's own points. A first version summed h/a and gave a 21-37 football game a path
-     ending 196-409, so it handed football a second invented scoreline in place of the first.
-     Build the path BOTH ways and keep only a reading that really ends at the final score. That check is the whole
-     guarantee: any point this returns is one the game provably stood at. */
-  const walk=mode=>{
-    const path=[]; let h=0,a=0;
-    for(const d of D){
-      if(!d)continue;
-      if(d.sh!=null&&d.sa!=null){ h=d.sh; a=d.sa }
-      else if(d.h!=null&&d.a!=null){ if(mode==="total"){ h=d.h; a=d.a } else { h+=d.h; a+=d.a } }
-      else continue;
-      if(h>g.hp||a>g.ap)return null;                 /* past the final: this reading is the wrong one */
-      if(h||a)path.push([h,a]);                      /* 0-0 reveals nothing, so it is not a flash */
-    }
-    if(!path.length)return null;
-    const last=path[path.length-1];
-    return (last[0]===g.hp&&last[1]===g.ap)?path:null;
-  };
-  const path=walk("total")||walk("add");
-  if(!path)return null;
-  /* the hash aimed at roughly 0.38 of the final; take the recorded scoreline nearest that share of the total runs */
-  const want=0.38*(g.hp+g.ap);
-  let best=path[0], bd=Infinity;
-  path.forEach(p=>{ const d=Math.abs((p[0]+p[1])-want); if(d<bd){ bd=d; best=p } });
-  if(best[0]===g.hp&&best[1]===g.ap)return null;   /* that would give the final away */
-  return best;
-}
+  const D=g&&g.drives; if(!D||!D.length||g.hp==null||g.ap==null)return null;
+  const B=(typeof GP_BREAK!=="undefined"&&GP_BREAK)?GP_BREAK[LEAGUE.id]:null; if(!B)return null;
+  let h=0,a=0,seen=0,best=null;
+  for(const d of D){ if(!d)continue;
+    if(d.sh!=null&&d.sa!=null){ h=d.sh; a=d.sa }                 /* the five that carry a running score */
+    else if(d.h!=null&&d.a!=null){ h=d.h; a=d.a }                /* football: h/a ARE the running score */
+    else continue;
+    if(h>g.hp||a>g.ap)return null;                               /* past the final: this reading is the wrong one */
+    seen++;
+    const per=gpPeriodOf(d);
+    if(per!=null&&per<=B[0])best=[h,a];                          /* the last point still inside the break */
+  }
+  if(!seen||h!==g.hp||a!==g.ap)return null;                      /* the walk did not end at the final: refuse */
+  if(!best)return null;
+  if(best[0]===g.hp&&best[1]===g.ap)return null;                 /* the break score IS the final: it gives the game away */
+  return {h:best[0],a:best[1],label:B[1],foot:B[2]} }
 function advPlanTag(){ try{ if(typeof PLANS==="undefined"||!PLANS[plan]||S.off||(live&&!live.done)||!SEA||SEA.phase==="done")return "";
   const has=SEA.phase==="week"?myGamesIn(SEA.step).length>0:!!(SEA.postNext&&SEA.postNext(S.myTeam));
   return has?`<small class="advplan">on ${esc(PLANS[plan].l)}</small>`:"" }catch(e){ return "" } }
