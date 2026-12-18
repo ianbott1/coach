@@ -152,11 +152,13 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 **Ian releases engine 59.** Nothing goes to the repo root, `version.json` or main without him.
 
-**The map is settled for all five engines** (see Done). The only genuinely flat sport left is **football**, and it is
-structural rather than an oversight: `rollDrive` at `src/football/50_drives.js:255` settles a WHOLE DRIVE with one
-draw against `o.td`, then `o.td+o.fg`, then `+o.to`. There is no catch, no tackle, no sack and no block in it to
-attach a man to. Wiring football per-man means giving it plays first, a far larger piece of work than any of this,
-and it should be scoped on its own rather than started off the back of a night's momentum.
+**Football is scoped: `docs/SCOPE-FOOTBALL-PER-MAN.md`.** What this file said before, that football was flat with
+"no catch, no tackle, no sack and no block to attach a man to", **was wrong**. Its drive odds already run on nine
+channels from both sides' rosters, plays exist and carry men on both sides, the receiving split is rating-weighted,
+and engine 59's own line work was part of it. The real gap is narrow: the drive's outcome is rolled from the
+aggregate shape and the plays are fitted to it, so the man in a play does not decide the play. The doc recommends
+one thing, the play picking its man inside a drive whose total stays where the shape put it, and names the one
+sizing question still open: where `d.pn` is produced, which I did not find.
 
 **Hockey's headroom is Ian's call:** elite finishers end about 17% above their shot share where real hockey's best
 roughly double the league rate; `HK_SHOT_W` is 0.02 and the drift sits inside noise. Game feel, not correctness.

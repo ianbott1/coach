@@ -231,7 +231,7 @@ it walks has already been multiplied by the batter's contact and eye and the pit
 | baseball | **yes, thoroughly** | measured: hits 1332 to 2628 and strikeouts 1886 DOWN to 1411 across the dose |
 | basketball | no, now wired | measured both before and after |
 | hockey | no for finishing, now wired | measured both before and after |
-| football | kicking only | measured |
+| football | **more than I said**: see `SCOPE-FOOTBALL-PER-MAN.md` | measured, after two bad instruments |
 
 **Baseball is SETTLED, and it is thoroughly per-man.** `tools/measure/bs-dose.js` doses what `playGame` actually
 reads. The first attempt doped `SEA.roster` and moved nothing, because baseball takes its men from the game CONTEXT:

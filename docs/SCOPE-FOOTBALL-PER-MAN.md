@@ -1,0 +1,110 @@
+# Scoping: what is left to make football per-man
+
+Written 18 December 2026. **Scope only. No code changed, nothing gated, nothing built.**
+
+## The claim I had to withdraw first
+
+Three documents in this repo said football was flat and that there was "no catch, no tackle, no sack and no block to
+attach a man to", and listed it as "measured". **That was wrong on both counts**, and two bad instruments nearly put
+it in this file as well.
+
+**Football's drive odds are thoroughly rating-driven.** `gameCtx` builds `sh` from `SEA.roster` through
+`fbShapeOf` (`src/football/50_drives.js:123`, `:641`), and `fbDriveMod` (`:147`) turns both sides' shapes into nine
+terms that move the drive's odds directly:
+
+| term | what decides it |
+|---|---|
+| `td` | the offence's **Arm** against the defence's **Coverage** |
+| `to` | **Accuracy** and **Hands** against **Coverage** and **Tackling** |
+| `brk` | **Speed** against **Tackling** and the defence's **Speed** |
+| `gain` | **Blocking** against the **pass rush** |
+| `sus` | **Strength**, **Accuracy** and **Hands** against **Strength** |
+
+Measured, `tools/measure/fb-shape-dose.js`, 250 games a cell on identical seeds, doping only the home offence's Arm:
+
+| dose | home points | away points | touchdowns |
+|---|---|---|---|
+| -2 | 3690 | 5457 | 933 |
+| -1 | 4579 | 5537 | 1080 |
+| 0 | 5450 | 5329 | 1173 |
+| +1 | 6511 | 5426 | 1335 |
+| +2 | 7211 | 5756 | 1501 |
+
+Home points nearly double and touchdowns rise monotonically, while **the away side stays flat**, which is the control:
+only home's offence was doped, so only home should move.
+
+**Two instruments had to be thrown away to get here, and both failed silently:**
+
+1. `tools/measure/fb-roster-dose.js` pinned Elo to 1500 "so only the men can differ", which **excluded the main
+   channel by construction**, and walked `C.home`, `C.R` and `C.act`, none of which football's context has.
+2. Its control was never wired. The edit that was meant to push `o.ctl` onto each row assumed an indentation the file
+   did not have and **was applied without an assertion**, so `r[3]` was `undefined` in every row and the tool printed
+   MISMATCH whatever was true. It reported "the roster does NOT move the drive outcome" with total confidence.
+
+Doping every channel on both sides by ±8 then gave a U-shape centred on zero (touchdowns 3147, 2184, 1173, 1630,
+2266), because `ctx.sh` holds already-centred deviations and `fbDriveMod`'s coefficients are calibrated for a narrow
+band. **One channel, offence only, in steps of 1** is the measurement that works.
+
+## What IS already per-man in football
+
+- **The drive odds**, through the nine channels above, from both sides' rosters.
+- **The offensive line, as of engine 59, which was this session's own work.** `fbShapeOf` used to take the first fit
+  man, so the line was one man and his understudy while slots 24 and 34 contributed nothing. Four profiles now count
+  at a quarter weight each, with a missing man at replacement level. Acceptance: dosing slots 24 and 34 leaves engine
+  58 byte-identical in 4 of 4 and moves engine 59 in 4 of 4 (wins 7 to 17, 13 to 14, 13 to 16, 8 to 16).
+- **The kicking**, wired at engine 60 earlier tonight: a 40-rated kicker makes 0.3333 from 45 yards where an
+  85-rated makes 0.9094, and the punter spans -6.6 to +6.9 yards.
+- **The receiving split.** `fbTgtLean` (`10_players.js:308`) weights each man's share of the targets by his rating
+  and his Route running and Hands, so catches and yards already land on men by ability.
+- **Plays exist and name men on both sides.** `d.pn` is `[kind, roster place, yards, passer's place]` with a fifth
+  element that is **a roster place in the defending club** (`75_screens.js:53`).
+
+## The one real gap, stated precisely
+
+**The drive's outcome is rolled from each side's aggregate shape, and the plays are then fitted to that outcome. So
+the particular man in a play does not decide what the play does.**
+
+A club with a 94-rated receiver scores more than one with a 20-rated receiver, because he lifts the side's `hnd` and
+`rte` shape. But on any one play the engine never picks him and rolls against his rating, the way basketball now
+picks the shooter and hockey picks the finisher. Football is **per-roster, not per-play-man**, and that is the
+narrowest remaining gap of the five engines, not the widest.
+
+## What I recommend, one thing
+
+**Make the play pick its man and roll against him, inside a drive whose total stays where the shape put it.**
+
+The drive keeps deciding how many plays it gets and what it ends in, exactly as now, so every calibration that holds
+today still holds. Within it, each play picks its man from the men on the field, weighted as `fbTgtLean` already
+weights targets, and resolves against **that man's rating referenced to his own side's mean**, the pattern basketball
+and hockey now share. The drive's result is then reconciled to the shape-rolled total, so the yards and scores still
+add up to what the drive said.
+
+Why this and not the alternative: letting the plays themselves decide the drive would be the more faithful model, and
+it would also throw away every calibration in `driveOdds`, the nine channels above, the engine-59 line work and the
+kicking, and would need the whole of football re-tuned. That is a rebuild, not a wiring.
+
+## What it would cost, and the constraints it must meet
+
+The sizing question that remains open is where `d.pn` is produced, which I did not find: my searches matched only
+comments and the readers in `75_screens.js` and `72_highlights.js`. **Find the generator before estimating further**,
+because whether the snaps are already fitted to a rolled drive, or produced alongside it, decides most of the work.
+
+Non-negotiable constraints, all of them learned the hard way earlier tonight:
+
+- **Gate everything at `ENGINE_V>=60`.** Engine 59 must stay byte-identical, proven by the fast goldens with no
+  re-record.
+- **Nothing enumerable may join a stored record.** `ctx.ft` was enumerable in basketball and would have ridden into
+  every stored match record; engine 60's serialising keys must stay identical to 59's.
+- **Reference each man to his own side's mean**, never to a fixed league constant. Basketball's first free-throw
+  attempt used the mean RATING as the reference and the league rate moved +0.0580.
+- **Watched and simmed games must share one distribution.** Football already draws unseen drives "the same way at the
+  final whistle"; a per-play man must not make a watched game score differently from a simmed one.
+- **Measure per man from real box scores, not from an isolated probe.** The isolated free-throw tool had the sign
+  wrong: it predicted +0.0097 where real games gave -0.0098.
+- **Every dose needs a control that is asserted**, as the two dead instruments above show. A silent dose that reaches
+  nothing looks exactly like a flat sport.
+
+## What this does NOT propose
+
+No work on soccer or baseball, which are already thoroughly per-man and would be damaged by a second rating term. No
+change to hockey's `HK_SHOT_W`, which is Ian's game-feel call. No release: engine 59 is still his to ship.
