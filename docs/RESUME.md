@@ -146,7 +146,13 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**Nothing.**
+**`test/archive-budget.js soccer-coach.html Arsenal 6`**, started about 15:56, log
+`/private/tmp/claude-501/s/085514742691/scratchpad/budget-epl.log`, timeout 3400s. It writes nothing until it
+finishes, because all six summers run inside the browser before the evaluate returns. **Do not start a second copy.**
+
+Why it is running: soccer's save is **3.27 MB after ONE season**, the highest of the seven, so it, and not baseball,
+is the page where the archive could push a save past the 5 MB localStorage limit. College football was safe at 3.93
+MB over ten summers; this asks the same of soccer.
 
 ## Next action
 
@@ -178,8 +184,21 @@ drives peaked at 585.7 KB, the save peaked at 3932 KB, 48 games keep drives.
 **NOT done, and these are the open decisions:**
 1. **No UI lists past seasons.** The archive is reachable by key, not yet by a link, so Grokbot's "open by in-game
    navigation" is not literally met until a past-seasons screen exists. That is the next build.
-2. **Only college football is tested.** The other six pages are untested, and baseball is the hard case: one season
-   of drives is 792 KB, so at a 600 KB budget it keeps the scrubber for roughly ONE season.
+2. ~~Only college football is tested.~~ **ALL SEVEN now pass** `test/archive-gamepage.js`, each against its own
+   rebuilt page (the six others were still the release build until 15:40, so testing them before the rebuild would
+   have tested code without the archive in it):
+
+   | page | games archived | keeping drives | archive | save |
+   |---|---|---|---|---|
+   | college football | 13 | 13 | 157.6 KB | 2.24 MB |
+   | pro football | — | yes | 197.1 KB | 1.14 MB |
+   | college basketball | 32 | 32 | — | — |
+   | pro basketball | 94 | 88 | — | — |
+   | hockey | 84 | 60 | — | — |
+   | soccer | — | yes | 595.2 KB | **3.27 MB** |
+   | baseball | — | yes | 619.4 KB | 1.40 MB |
+
+   In every one the GAME PAGE itself drew (2 `.gpteam` blocks), not a hub panel naming the game.
 3. The scrubber's reach is now about four football seasons. Raising it costs save headroom.
 
 Round 171 WAS RELEASED by Ian on 18 December as `41d37682`, verified live: `origin/main` and local `main` in sync, all
