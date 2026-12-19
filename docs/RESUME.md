@@ -339,9 +339,27 @@ level. The remaining candidate is discoverability, since it is a toggle inside t
 the season walks you through, and that is a design question rather than a bug. **Free agency is the real defect
 and is written up above; draft night is not.**
 
-**Next action:** the awards half of the same tester report is untouched, and no league carries an `awards` key
-(measured across all seven). Find whether awards exist anywhere under another name before concluding anything,
-reading the entry point first, since four probes on draft night and free agency failed by guessing names. Football's drives, baseball and
+## AWARDS, 06:45: STARTED, NOT SETTLED, AND STOPPED AT THE FALLBACK ON PURPOSE
+
+Established:
+
+- **`src/leagues/nba/86_awards.js` is the only awards file in the tree.** It hooks the season with
+  `extendSeason({_award(w,games){...}})` and builds an MVP race and one All-NBA team.
+- **Its header comment reads "awards: pro football" while the body builds All-NBA.** A stale copy-paste label,
+  harmless but worth correcting when someone is next in that file.
+- **`SEA._award` is a function on the HOCKEY page as well as the pro basketball one.** So the hook is NOT
+  nba-only, which the file layout had implied and which I would have reported had I stopped at the grep.
+- **Neither page leaves any `SEA` key matching award, mvp, allp or honor after a full season**, and
+  `SEA.mvp`/`SEA.awards` are both absent.
+
+**Not established, and deliberately left:** where award results are stored, whether `_award` on the hockey page is
+a real implementation or an inherited stub, and therefore whether hockey genuinely lacks awards. Past the 06:15
+fallback a fifth probe on this item is exactly the wrong call, and four have already failed on the two items
+beside it by guessing at names.
+
+**Next action:** read `extendSeason` and `src/leagues/nba/86_awards.js` in full to find where `_award` writes its
+result, then check that location on both pages. Read before probing; this item has already produced one wrong
+conclusion from a file listing alone. Football's drives, baseball and
 soccer hold no `ENGINE_V>=60` site at all, so for those the answer needs no run: engine 60 cannot reach them, and
 wiring them is new work rather than measurement.
 
