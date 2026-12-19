@@ -521,6 +521,41 @@ them. No change made: nothing here is broken, and which way it should read is hi
 work but never reach the player (hockey draft night and awards), two not reproduced (soccer's Champions League
 field and its cups), and this one, a wording call. The wording calls sit in WAITING ON IAN below.
 
+## FOOTBALL'S PLAY ENGINE: THE FOUNDATION, MEASURED 19 Dec. Ian: "Start the play engine."
+
+**The men exist and are rated, in BOTH football sports, with the same shape.** Measured, not read:
+
+        nfl Kansas City  40 men, 40 rated.  QB 71 / 58 / 47 (Beau Vogt, Hunter Lang, Tanner Bergmann)
+        cfb Alabama      40 men, 40 rated.  QB 76 / 64 / 58 (Nico Nixon, Dax Navarro, Tanner Duval)
+        both: 10 positions, 4 deep - QB RB WR WR2 OT EDGE DT LB CB S
+
+**They are unreachable at drive time, and that is the whole defect.** `gameCtx(h,a,year,step,sea)` at
+`football/50_drives.js:637` RECEIVES the team names and does not pass them through: it returns `fav`, `seed`, `gp`,
+`post`, `sh`, `fbn`, `kp` and nothing else. Hockey's returns `tm:[h,a,year,step]`; football's does not. So
+`rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm)` has two team numbers and a field position, and all nine
+of its call sites pass `home?eloH:eloA`. No man can enter.
+
+**The one thing football already resolves per man is the kicker, and it is the template to copy.**
+`fbKickCtx(h,a)` (cfb `97_zspec.js:36`, and nfl's own of the same shape) is gated at `ENGINE_V>=60`, returns
+`undefined` below, and hands the engine PRE-COMPUTED numbers per side rather than player objects:
+`{home:[kickShift, puntYards], away:[...]}`. `fbSpecSet` reads them into `FB_KS`/`FB_PS` and `fgOdds` applies the
+shift. Its comment states the principle the whole build turns on: centred on the measured mean, so an average man
+"shifts NOTHING and the sport's existing kicking curve is preserved by construction".
+
+**THE TRAP, and the reason the term must be centred.** `talent.base` is ALREADY seeded from `rosterElo` (the thing
+this session wrongly retracted and then re-proved: corr 0.68 on a fresh career, Boston 81.5 wins at rating 80
+against 36.3 at 40). So overall roster quality is already in the elo the drive engine reads. A per-man term added
+on top of it would count roster strength TWICE. The term must therefore carry the roster's SHAPE, not its level:
+what a great quarterback behind a poor line, or a strong run defence, does relative to what the side's elo already
+implies. That is also exactly what `eng60-lopsided.js` was probing when it found 0.0 for a flat roster and -4.25
+for a lopsided one at the same mean.
+
+**The design, to be built behind `ENGINE_V>=61` so nothing ships until Ian switches it on:** a `fbPlayCtx(h,a)`
+in the same shape as `fbKickCtx`, giving each side a pass term and a rush term built from the starters
+(pass: QB, WR, WR2, OT against EDGE, CB, S; rush: RB, OT against DT, LB), each centred on the league mean so an
+average roster shifts nothing, consumed by `driveOdds` as a log-odds shift and by the gain draw. Scale for
+comparison: basketball's working per-man engine is 921 lines, hockey's 761, football's drive file 1263.
+
 **Next action:** run `test/sim-ahead.js` and `test/regressions.js`. The `bigTop` change touched `weekWeight` and
 `simStops`, these two tests are the ones that cover them, and NEITHER HAS BEEN RUN SINCE. That is a real gap left
 behind by this session's own work, it needs no answer from anyone, and it is the top of the queue. `regressions`
