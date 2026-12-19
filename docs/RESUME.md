@@ -67,11 +67,10 @@ missing `bigTop` fixed; `tools/resume-guard.js` added and tested.
 holding both browser slots that the decisive event-level tally needed, and their output could not have settled
 anything anyway. Dropping a known-underpowered measurement beats waiting it out.
 
-**Next action:** run the same event-level tally on the other sports that have engine 60 wiring, since it is cheap
-and decisive where win totals are not. Hockey first: its site is `hkShotPool`, NOT `actorRoll` (measured: 8,857,397
-calls a season, and `gameCtx` carried `ctx.tm` on all 1,344 builds, so the earlier "hockey never runs engine 60"
-was me counting a function hockey does not use). The tally tool needs a hockey arm that wraps `hkShotPool` and
-buckets by the shooter's rating. Then college football and baseball, which have no engine 60 sites at all.
+**Next action:** college football's engine 60 sites (`leagues/cfb/97_zspec.js:22,50`) are the only wired ones left
+untallied, so give the tally a third arm for them and run it at both engines. Football's drives, baseball and
+soccer hold no `ENGINE_V>=60` site at all, so for those the answer is already known without a run: engine 60 cannot
+reach them, and wiring them is new work rather than measurement.
 
 ### THE UNBLOCKED QUEUE (work that never needs an answer; take the top one)
 
@@ -197,6 +196,31 @@ every call by the acting man's rating, read exactly as `actorNum` reads it. Bost
 
 A side observation worth keeping: on the same club the 80s take 31.7M events against the 40s' 2.4M, so the game
 already hands its stars about thirteen times the action. Shape reaches the result through volume as well as rate.
+
+## HOCKEY TOO, 20:40, AND IT RAISES A BALANCE QUESTION WORTH IAN'S EYES
+
+`tools/measure/hk-shot-tally.js`. Hockey does not use `actorRoll` at all: its chain is `hkShotPool(tm)` into
+`hkShotP(pool,u,base)` (hockey/50_game.js:233 and :239), which picks the shooter with `hkWPickO`, reads `man.p.r`
+and gates at :242. Toronto lopsided, seed 5, one season:
+
+        shooter        shots      chance given     base was
+           40         757,387        0.0166         0.0997
+           50       7,944,119        0.0877         0.0877
+           80       6,947,898        0.1100         0.1008
+
+        15,649,404 shots, none with a missing pool or man
+        engine 59, same setup: hkShotP called 0 times, so the gate shuts the whole chain, not just the inner read
+
+The 50 is given exactly his base, which is the design working as its comment says: "his finishing against his own
+side's typical shooter, so an average night is the old number".
+
+**But the effect is sharply asymmetric, and this is a balance call Ian should make before engine 60 ships.** The 80
+gains about 9% on his chance (0.1008 to 0.1100) while the 40 is cut to a SIXTH of his (0.0997 to 0.0166). The code
+knows why: the comment at :244 says the logistic is convex at a base near 0.08 and the pool is renormalised on
+probability rather than rating. The question is not whether it is deliberate but whether the size is wanted: at
+0.0166 a 40-rated man in hockey is close to incapable of scoring, where in basketball the same man still converts
+0.3231 against a 0.5590 star. **Pro hockey punishes a weak man far harder than pro basketball rewards a strong
+one.** Nothing here is broken; it is a number Ian may want moved.
 
 **AND THE THING TO TELL IAN FIRST: no page he ships plays engine 60.** `ENGINE_NOW` reads `process.env` and
 `process` is undefined in a browser, so every built page runs engine 59, where the tally above is 0 calls.
