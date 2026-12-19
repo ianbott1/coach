@@ -393,11 +393,33 @@ copied from nfl's: epl, mlb, nba and nhl now read soccer, pro baseball, pro bask
 and nfl were already right. Comment-only, all seven still parse, and **dist was deliberately NOT rebuilt**: a
 comment does not execute, so no page behaviour changes and no golden can move.
 
-**Next action:** the queue below. Soccer's cups disagreeing with themselves and the Champions League field, then
-baseball's plan verdict text, which calls one plan "the stronger plan before the game" while the hub shows every
-plan at the same percentage. Both are tester reports, and the night's lesson applies to each: find what reaches a
-player before deciding anything is missing, because two of hockey's three complaints turned out to be features
-nobody meets rather than features that are absent. Football's drives, baseball and
+## SOCCER'S CHAMPIONS LEAGUE FIELD IS CORRECT, 09:00. TWO OF MY OWN ERRORS ON THE WAY.
+
+Measured on a finished Arsenal season:
+
+        SEA.euro.comp "ucl" (v 46)
+        clubs 36, english 5 (Arsenal, Aston Villa, Liverpool, Manchester City, Manchester United)
+        fixtures 144, nights 8
+        FA Cup winner Tottenham Hotspur, League Cup winner Liverpool
+
+**The field is right.** `88_euro.js:174` says thirty-six clubs, the field plus the five English places, "the reason
+the field is 31 and not 32". `clubs` holds the ASSEMBLED 36 and `english` names which five of them are English:
+the sample of `clubs` begins Arsenal, Aston Villa, Liverpool, the very clubs `english` lists. **I added the two
+together, got 41, and was about to report the field as off by five.** It is not.
+
+**The other error, earlier in the same investigation:** I read a "final table" by sorting every club by points and
+reported Chesterfield, Southampton and Crawley Town as the top three. Soccer is a PYRAMID: `SEA.champs` gives
+PL Manchester City, CH Southampton, L1 Oxford United, L2 Crawley Town, NL Woking. Sorting across divisions is
+meaningless, and `divOf` does not exist, so a per-division table needs a different route.
+
+**Still unexamined: the "cups disagreeing with themselves" half of that report.** The two cup winners above look
+sane and `SEA.cup`/`SEA.lcup` both carry a winner, a draw list and an out list, so nothing obvious is wrong, but
+what the testers saw disagree has not been reproduced and no claim should be made either way.
+
+**Next action:** reproduce the cup disagreement itself rather than inspecting state around it. Find which SCREEN
+shows cup standing (`src/leagues/epl/97_views.js` and `src/soccer/75_screens.js` both mention cups) and compare
+what two of them say about the same cup at the same moment, since "disagreeing with themselves" is a claim about
+two views, not about the data behind them. Football's drives, baseball and
 soccer hold no `ENGINE_V>=60` site at all, so for those the answer needs no run: engine 60 cannot reach them, and
 wiring them is new work rather than measurement.
 
