@@ -245,6 +245,18 @@ function playerView(){
   const line=(lab,st,you)=>({you:you,c:[lab,String(st.g||0)].concat(cols.map(c=>esc(c[1](st))))});
   let h=back+`${typeof faceSVG==="function"?`<div style="display:flex;align-items:center;gap:14px;margin:4px 0">${faceSVG(p.n,teamColor(F.team),76,p.age)}<div style="flex:1">`:""}<div class="dateline"><h2>${no!=null?"#"+no+" ":""}${esc(p.n)}${typeof natTag==="function"?" "+natTag(p.n):""}</h2><span>${esc(F.team)}</span></div>
     <div class="fnote" style="margin-bottom:10px">${esc(pos)}${p.c!=null&&typeof classTag==="function"&&classTag(p.c)?" &middot; "+esc(classTag(p.c)):""} &middot; rating ${p.r}${p.pot>p.r?", ceiling "+p.pot:""}${p.k&&p.k.yrs?` &middot; ${p.k.yrs} year${p.k.yrs===1?"":"s"} left${p.k.sal?" at "+(LEAGUE.draws?"\u00a3":"$")+(Math.round(p.k.sal*10)/10)+"M":""}`:""}${F.i>=POS.length?" &middot; backup":""}</div>${typeof faceSVG==="function"?"</div></div>":""}`;
+  /* round 172 (Grokbot's item 5, "one injury truth, identical on hub, roster and player page": "All four pro games
+     show nothing on the player page"). MEASURED before building, pro football, tools/measure/inj-surfaces.js: Kobe
+     Romano was out 5 weeks, outFor said "OUT 5w", and his own page printed his rating, contract, role and hometown
+     with no mention of it. This file held exactly one "inj" before this, a comment about playoffs.
+     It draws the SAME outFor() badge off the SAME SEA.talent.active entry as the five screens unified in round 143,
+     keyed by his roster slot, so it cannot drift from them: there is no second rule here to go stale. */
+  if(SEA&&SEA.talent&&typeof SEA.talent.active==="function"&&typeof outFor==="function"){
+    try{
+      const ie=SEA.talent.active(F.team).find(x=>x&&x.idx===F.i);
+      if(ie)h+=`<div class="fnote" style="margin:-6px 0 10px"><span class="outtag">OUT ${outFor(ie.w,F.team)}</span></div>`;
+    }catch(e){}
+  }
   /* round 142 (Grokbot and Ian: "No hometown anywhere, in any sport"): where he is from, read from his own name
      by hash inside his known country and never stored, so a replay of an old season shows the same town */
   if(typeof homeOf==="function"){ const tn=homeOf(p.n);
