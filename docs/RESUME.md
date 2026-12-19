@@ -207,9 +207,20 @@ Grokbot's ranked list, as it now stands after today:
        hockey               yes, board + lottery                no,  same
        baseball             yes, board + lottery                no,  same
 
-   **The four sports with no scene are exactly the four with a draft, and exactly the four pro games Grokbot calls
-   flat.** The three that have a scene are the three with no draft. So the gap is not a missing draft: it is that a
-   draft is a page you read while recruiting is a night you live through.
+   **THAT TABLE IS MISLEADING AND THE CONCLUSION I DREW UNDER IT WAS WRONG. Read this before trusting it.** The
+   four pro sports DO have a scene: `src/core/91_draftnight.js`, opened by the gold GO TO DRAFT NIGHT button,
+   playing the draft pick by pick ("THE DRAFT IS UNDER WAY. / You pick at #18. / 17 picks still to come before you
+   are up. / START THE DRAFT / SKIP TO MY PICK"), with a lottery, a board, and the picks a coach makes by hand.
+   Baseball included, measured.
+
+   The table says "no" for them only because `offseason-survey.js` asked one narrow question: does anything take
+   over the screen RIGHT AFTER THE COMMIT. Draft night opens from a button, at a different point in the summer, so
+   the tool answered that question truthfully and I read its answer as absence. I had the rebuild written and
+   asserted before a failed assertion stopped the write.
+
+   The real fault was never a missing night. It was that the button opened the night and then scrolled to the TOP
+   of the offseason page, leaving START THE DRAFT at y=842 of a 768-tall window, off-screen, with training focus
+   filling the view. Fixed; see the Running section above.
 
    And the machinery already exists and is proven in two different sports: the same `signingOn()` takeover renders
    as Signing Day in the college games and Deadline Day in soccer, with `#view` absent entirely while it holds.
