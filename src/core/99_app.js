@@ -1246,13 +1246,21 @@ function outGamesIn(n,team,from){
 /* the number and its unit apart, so each caller keeps its own word order: "out 12 games", "suspended for 3 more
    matches", "about 12 games". Returning the pair already joined gave "out 12 games more", which is why this is a
    pair and not a string */
+/* round 172 (Grokbot's item 5, "one injury truth, identical on hub, roster and player page"). MEASURED, pro
+   football, test/inj-three-surfaces.js: a man 60 steps out read "OUT 60 WEEKS" on the hub while his own page and
+   the injury report said "out for the season". That is Muse's round 143 complaint still live on one screen.
+   The cause: THREE of this function's four callers (the injury report at 3087, the stop at 3712 and the offseason
+   note at 4664) each guard with injSeason themselves, and the hub's starters row was the one that forgot. Rather
+   than add a fourth copy of the guard, the answer now travels WITH the unit, so a fifth caller cannot forget it.
+   The three existing guards short-circuit before reading .season, so none of them changes behaviour. */
 function outUnit(n,team,from){ const g=outGamesIn(n,team,from);
-  if(g!=null)return {n:g,w:g===1?"game":"games"};
+  const over=(typeof injSeason==="function")?!!injSeason(n):false;
+  if(g!=null)return {n:g,w:g===1?"game":"games",season:over};
   /* no games to count: the playoffs, or a spell the fixture list runs out under. stepWord says "game day" in a
      daily league, and a step there is a calendar day whether a game falls on it or not, so the fallback says "day".
      This is the one place Muse's "out 105 more game days" survived the fix. */
-  if(LEAGUE.outInGames&&LEAGUE.daily)return {n:n,w:n===1?"day":"days"};
-  return {n:n,w:stepWord(n)} }
+  if(LEAGUE.outInGames&&LEAGUE.daily)return {n:n,w:n===1?"day":"days",season:over};
+  return {n:n,w:stepWord(n),season:over} }
 /* a career's record: W-D-L where games can be drawn */
 function careerRec(C,team,from,to){ const o=yourOTL(team,from,to); return o!==null?`${C.w}-${C.l-o}-${o}`:LEAGUE.draws?`${C.w}-${C.d||0}-${C.l}`:`${C.w}-${C.l}` }
 /* hockey: your overtime losses, which careers and stops never kept (losses include them; Dynasty
@@ -2799,7 +2807,7 @@ function rosterOf(t){
         <span class="ppos">${esc(p.p)}</span>
         <div class="pmain"><div class="pname">${plLink(t,p.n)}${natTag(p.n)}</div>
           <div class="psub">${classTag(p.c)}${p.pot>p.r?" &middot; ceiling "+p.pot:" &middot; at ceiling"}${
-            inj?` &middot; <span class="outtag">out ${((u)=>u.n+" "+u.w)(outUnit(inj.w,t))}</span>`:""}</div></div>
+            inj?` &middot; <span class="outtag">out ${((u)=>u.season?"for the season":u.n+" "+u.w)(outUnit(inj.w,t))}</span>`:""}</div></div>
         ${starBar(p.r)}<span class="prate">${p.r}</span></div>
         ${p.st2&&p.st2.g?`<div class="sline2">${esc(statLine(p.p,p.st2))}</div>`:""}`};
   /* round 151, Ian: "In my starters I only see six players - this should be 11 players who
