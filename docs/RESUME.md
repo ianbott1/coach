@@ -660,12 +660,26 @@ football than a `gauss(22,17)` from the start of the drive, but it is a real cha
 holding the old mix would need the stall distribution calibrated. **A taste call for Ian, like hockey's
 weak-shooter penalty.**
 
-**AN UNEXPLAINED DISCREPANCY, recorded rather than smoothed over:** realized conversion sits about 3 points ABOVE
-the mean chance actually used, in BOTH bands (0.8695 against 0.8374; 0.8079 against 0.7635). `got` is drawn
-against that very `p`, so the two should agree. Until it is explained the band figures above should not be
-quoted as final. Suspect the stopping rule (a drive ends at its first failure, so series counts per drive are not
-independent draws) or the QB blend, which sets `p` from a QB-and-receiver average while the band is keyed on the
-carrier alone.
+**BOTH OPEN NUMBERS ARE NOW EXPLAINED, and the fix made the headline result STRONGER.**
+
+The 3-point gap was a REPORTING HOLE, not a maths error. The stopping rule was innocent, and that is provable
+rather than guessable: with success probability `p`, expected successes over expected series is
+`[(1-p^N)p/q] / [(1-p^N)/q] = p` exactly. The real cause was that `rollDrive` attached `plays` only to the
+touchdown and the stalled-drive returns; the kick and turnover returns dropped theirs - and those are precisely
+the drives where A SERIES FAILED. The tally therefore saw failures only from punts and downs. With every return
+path carrying `plays`:
+
+        carrier rating | series  | chains moved | mean chance
+              85       | 154903  |   0.8364     |   0.8374      agree
+              45       |  24982  |   0.7615     |   0.7637      agree
+
+Series counted rose from 122,992 to 179,885 (the missing failures), realized conversion now matches the chance
+the engine itself used, and **the true per-man gap is 0.0749, WIDER than the 0.0616 first reported.**
+
+**The touchdown shortfall went with it.** It is no longer uniformly negative: -1.5%, +0.5%, -0.6%, +0.5% over
+60,000 drives a row, mixed in sign and within about 2 SE, which is what sampling noise looks like. All 60,000
+drives now carry plays, so the engine never falls back to the old path. The earlier all-negative pattern came
+from the same under-sampling.
 
 **THE SILENT NO-OP THAT NEARLY SHIPPED, and the only reason it did not.** `core/20_engine.js:340` is
 `active(t){ const L=this.inj[t]; return L?L.filter(e=>e.w>0):[] }` - "active" means men whose INJURY is active,
@@ -675,11 +689,12 @@ undefined and NO DRIVE EVER TOOK THE PLAY PATH. The flat gate printing "0 drives
 A gate that reports what it exercised, not just whether it passed, is the whole reason this was not shipped as a
 working feature.
 
-**Next action:** explain the two numbers above before tuning anything - the sub-1% touchdown shortfall and the
-3-point gap between realized conversion and the chance used. Both are arithmetic questions answerable from the
-`plays` list without Ian. Only after those: whether each snap inside a series should be its own draw, which is
-what would make individual plays, rather than individual series, decide. Also still open from earlier:
-`test/regressions.js` needs a longer timeout than 2400s to finish at all. The `bigTop` change touched `weekWeight` and
+**Next action:** re-run the two gate-off goldens, because every return path in `rollDrive` was touched to carry
+`plays` and the gate-off hashes (cfb `5fb84f7b5177da45`, nfl `8391e126d54ddc3f`) must still come back unchanged.
+That is a real check of this session's own edit and needs nobody's answer. After it: `test/regressions.js` with a
+timeout longer than 2400s, since it has never once finished. Then the open build question, which is whether each
+SNAP inside a series should be its own draw - that is what would make individual plays, rather than individual
+series, decide. The `bigTop` change touched `weekWeight` and
 `simStops`, these two tests are the ones that cover them, and NEITHER HAS BEEN RUN SINCE. That is a real gap left
 behind by this session's own work, it needs no answer from anyone, and it is the top of the queue. `regressions`
 had 4 failures of 11376 before the change, so compare against that figure rather than expecting a clean run.

@@ -280,10 +280,20 @@ function rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm){
     const dist=Math.round(Math.max(19,Math.min(ENGINE_V>=54?68:60,rng.gauss(38,9)))), stall=117-dist;
     // engine 20: the fourth and N a kick is asked at follows the drive too (it read "fourth and 3" whatever the drive; no draw)
     const kt=ENGINE_V>=20?fbTogo(3,startYd,stall):undefined;
-    return rng.r()<fgOdds(stall)?{pts:3,kind:"FG",stall:stall,togo:kt}:{pts:0,kind:"MISS",stall:stall,togo:kt} }
+    /* engine 61: every return carries the plays when the play engine ran. The first cut attached them only to the
+       touchdown and the stalled-drive return, so drives ending in a kick or a turnover dropped theirs - and those
+       are precisely the drives where a SERIES FAILED. The per-man tally therefore saw failures only from punts
+       and downs, under-counted them, and reported conversion about 3 points ABOVE the chance it had itself used
+       (0.8695 against 0.8374). The stopping rule was innocent: with success p the expected successes over
+       expected series is exactly p. This was a reporting hole, not a maths error. */
+    const _fgR=rng.r()<fgOdds(stall)?{pts:3,kind:"FG",stall:stall,togo:kt}:{pts:0,kind:"MISS",stall:stall,togo:kt};
+    if(_fbPlays)_fgR.plays=_fbPlays;
+    return _fgR }
   if (r < o.td + o.fg + o.to) {
-    return {pts:0, kind: rng.r()<0.55 ? "INT" : "FUM",
+    const _toR={pts:0, kind: rng.r()<0.55 ? "INT" : "FUM",
             stall:Math.min(96,startYd+Math.round(rng.range(0,42)))};
+    if(_fbPlays)_toR.plays=_fbPlays;
+    return _toR;
   }
   // the drive stalled: where it died, and how far short, decide the options
   const gain = Math.round(rng.gauss(22,17)+(sm?sm.gain:0));
@@ -303,7 +313,7 @@ function rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm){
   // for its length; out of range the "miss" was a long one. Every miss was a stalled drive before, whatever the length,
   // and only 59% of kicks went in (NFL ~84%, college ~77%).
   if(ENGINE_V>=2&&kind==="MISS"){ const K=KICK2[LEAGUE.id]||KICK2.cfb;
-    if(stall>=K.range&&rng.r()<K.kick){ const dist=fgDistance(stall); if(rng.r()<fgOdds(stall))return {pts:3,kind:"FG",stall:stall,togo:togo,att:dist}; return {pts:0,kind:"MISS",stall:stall,togo:togo,att:dist} }
+    if(stall>=K.range&&rng.r()<K.kick){ const dist=fgDistance(stall); if(rng.r()<fgOdds(stall))return Object.assign({pts:3,kind:"FG",stall:stall,togo:togo,att:dist},_fbPlays?{plays:_fbPlays}:null); return Object.assign({pts:0,kind:"MISS",stall:stall,togo:togo,att:dist},_fbPlays?{plays:_fbPlays}:null) }
     // (round 106 tried a kick here inside their 28, not a punt: a quarter of all punts come from their 28 or closer. It made
     // yards on a stalled drive worth points, so blocking against the rush counted for more than any rating or plan fit
     // says: the pro chance shown missed the engine by up to 14 points on a pair (Denver-Arizona), the spread over random
