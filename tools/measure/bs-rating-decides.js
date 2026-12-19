@@ -7,15 +7,21 @@
      node tools/measure/bs-rating-decides.js [games] [page] [strong] [weak]   */
 const {chromium}=require('playwright'), path=require('path');
 const DIST=process.env.DIST||path.join(__dirname,'..','..','dist');
+const ENGV=Number(process.env.ENGV||0);
 const N=Number(process.env.STRONG||80), PIN=process.env.PINELO==='1', PAGE=process.argv[2]||'baseball-coach-pro.html';
 const A=process.argv[3]||'Seattle', B=process.argv[4]||'Baltimore';
 (async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1200,height:900}});
  const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
  await pg.goto('file://'+path.resolve(DIST,PAGE)); await pg.waitForTimeout(300);
- const runOne=async(SEED)=>pg.evaluate(([N,A,B,PIN,SEED])=>{
+ const runOne=async(SEED)=>pg.evaluate(([N,A,B,PIN,SEED,ENGV])=>{
    newDynasty(A,SEED,'T'); S.title=false; S.guide=false; S.highlights='none';
    const __STRONG=N;   /* the first argument carries my club's rating, so the control is one number away */
    const __PINELO=PIN;
+   /* ENGV=60 turns engine 60 ON for this career. A browser has no process.env, so ENGINE_NOW falls to 59 there,
+      which means every earlier run of this tool measured the engine with 60 switched OFF. newUniverse stamps
+      u.engV=ENGINE_NOW (core 20_engine.js:548), so both that and the live ENGINE_V have to be set. */
+   if(ENGV){ try{ U.engV=ENGV; ENGINE_V=ENGV }catch(e){ return {err:'engV: '+e.message} } }
+   const engSeen=(typeof ENGINE_V!=='undefined')?ENGINE_V:null, engU=(U&&U.engV!=null)?U.engV:null;
    /* Probed at runtime, not guessed: rosterOf(t) returns HTML (it is a view), and the DATA is U.roster[t], an
       array of {n, p, i, age, r, pot, ...}. playGame needs a context argument this does not have, so this uses the
       engine's OWN season path instead, which is what players actually meet. */
@@ -63,15 +69,16 @@ const A=process.argv[3]||'Seattle', B=process.argv[4]||'Baltimore';
    const rec=(SEA.rec&&SEA.rec[A])?SEA.rec[A].slice(0,2):null;
    if(!rec)return {err:'no record for '+A+', phase '+SEA.phase};
    const others=NAMES.filter(t=>t!==A).map(t=>(SEA.rec&&SEA.rec[t])?SEA.rec[t][0]:null).filter(x=>x!=null);
-   return {held:held, eloCheck:eloCheck, rec:rec, clubs:clubs, strong:strong, weak:weak, phase:SEA.phase, year:SEA.year,
+   return {engSeen:engSeen, engU:engU, held:held, eloCheck:eloCheck, rec:rec, clubs:clubs, strong:strong, weak:weak, phase:SEA.phase, year:SEA.year,
      otherHi:Math.max.apply(null,others), otherLo:Math.min.apply(null,others),
-     otherAvg:others.reduce((a,b)=>a+b,0)/Math.max(1,others.length)}; }, [N,A,B,PIN,SEED]);
+     otherAvg:others.reduce((a,b)=>a+b,0)/Math.max(1,others.length)}; }, [N,A,B,PIN,SEED,ENGV]);
  const SEEDS=String(process.env.SEEDS||'5').split(',').map(Number);
  const all=[];
  for(const sd of SEEDS){ const one=await runOne(sd);
    if(one.err){ console.log(`    seed ${sd}: FAIL ${one.err}`); continue }
    const H=one.held, ok=(H.strongAvgEnd!=null&&Math.abs(H.strongAvgEnd-N)<=2&&H.weakAvgEnd!=null&&H.weakAvgEnd<=45);
    all.push({sd:sd, W:one.rec[0], L:one.rec[1], ok:ok, stores:H.storesSet, othAvg:one.otherAvg});
+   if(all.length===1)console.log(`    engine in force: ENGINE_V ${one.engSeen}, u.engV ${one.engU}`);
    console.log(`    seed ${String(sd).padStart(3)}:  ${String(one.rec[0]).padStart(3)}-${String(one.rec[1]).padStart(3)}` +
      `   stores ${H.storesSet}, held ${ok?'yes':'NO -> this seed measures nothing'}, the 40 clubs averaged ${one.otherAvg.toFixed(1)}`);
  }

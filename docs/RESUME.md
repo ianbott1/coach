@@ -85,7 +85,32 @@ likely reason the measurement found player ratings worth zero wins there. Invest
 - Whether to regenerate the seven goldens so they accept the archive button glyph and the "out for the season"
   wording. No score, record or result differs; the screens diff says those are the only two causes.
 
-## THE SCOREBOARD SO FAR: does a man's rating decide anything?
+## ENGINE 60, TURNED ON, DOES NOT DELIVER THE ASK. Measured 19 December 12:55.
+
+Every run in the scoreboard below was made with engine 60 **OFF**, and I did not notice for several hours. A
+browser has no `process.env`, so `ENGINE_NOW` falls to 59 there whatever the shell says. The tool now takes
+`ENGV=60`, which sets `U.engV` and the live `ENGINE_V`, and prints the engine it actually ran on.
+
+Pro basketball, the sport with the most engine 60 wiring, four seeds, same experiment:
+
+        engine 59     80: 38.5 wins    40: 40.5 wins     -2.0
+        engine 60     80: 34.8 wins    40: 33.8 wins     +1.0
+
+**Engine 60 corrects the sign and not the size.** One win in 82 for forty rating points on every man is not "every
+pixel determined by their rating".
+
+**And that one win does not square with its own band gate**, which is the lead worth following. `bb-shot-bands`
+on engine 60 has a shooter going 0.4326 to 0.6746 across 40 to 80. A club whose every shooter gains 24 points of
+shooting percentage, while its defenders face 40-rated opponents, cannot be worth one win. So either the wired
+sites are not on the path a SIMMED game takes (they may only be reached in a watched, tick-by-tick game), or the
+effects cancel somewhere. `grep ENGINE_V>=60` finds only seven sites in three sports, and nothing at all in
+football's drives, baseball or soccer.
+
+**Next:** establish whether the engine 60 sites are reached at all when a game is simmed rather than watched. Put
+a counter on `actorRoll` and sim a season. If the count is zero, engine 60 only ever touches games the coach
+watches, which would explain every number above and change what "wire the rest" means.
+
+## THE SCOREBOARD SO FAR: does a man's rating decide anything? (all of it on engine 59)
 
 One experiment, every sport, four seeds each: my club's men all set to 80, every other club's to 40, against a
 control where mine are 40 too. Same seeds, same schedules. Every roster store set and verified holding at season
