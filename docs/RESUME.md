@@ -146,8 +146,8 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**Nothing.** Next up: a draft night for the four pro sports, built on the `signingOn()` takeover that already
-powers Signing Day and Deadline Day. Pro football first.
+**Nothing.** Next up is NOT a draft night: one ships already (see item 2). Open the shipped one with a run, read
+Grokbot's lines against it, and decide whether his complaint is discoverability or liveness.
 
 ### The gate: ALL SEVEN goldens MATCH, every hash as published in round 171
 
@@ -187,8 +187,28 @@ Grokbot's ranked list, as it now stands after today:
    draft is a page you read while recruiting is a night you live through.
 
    And the machinery already exists and is proven in two different sports: the same `signingOn()` takeover renders
-   as Signing Day in the college games and Deadline Day in soccer, with `#view` absent entirely while it holds. A
-   draft night should reuse that, not invent a framework beside it.
+   as Signing Day in the college games and Deadline Day in soccer, with `#view` absent entirely while it holds.
+
+   ### STOP. A DRAFT NIGHT ALREADY SHIPS, and I was one step from rebuilding it
+
+   `src/core/91_draftnight.js`, "Draft night (pro football, pro basketball, hockey)". It draws the draft with its
+   OWN dice from the rosters as the season ended, so it can be shown **pick by pick** before the rest of the summer
+   runs; it has a lottery line, a board, and `hand`, the picks a coach makes himself on the night, with `stopFor`
+   stopping the draft to say who is on the clock. **`data-dnopen` is present in all seven built pages.**
+
+   I had the edit written and asserted when a failed assertion stopped the write, and only then did a grep for
+   "Draft night" find the file. Nothing was written; the source is clean.
+
+   **Why my own survey missed it, which matters more than the near miss.** `offseason-survey.js` asked only "does
+   anything take over the screen right after the commit". Draft night is opened by a BUTTON and sits at a different
+   point in the summer, so a tool I wrote specifically to stop me asserting things still answered a narrower
+   question than the one I was asking. A survey that looks for one shape of answer finds only that shape.
+
+   **So item 2 is NOT "build a draft night".** It is one of two things, and the next session should find out which
+   before building anything: either Grokbot never found the night that exists, which is discoverability, or he
+   found it and it does not feel live, which is a different fix again. His own words are at
+   `FEEDBACK-2026-12-17` lines 467, 476, 477, 483 and 491 and should be re-read against the shipped screen with a
+   run, not against this note.
 3. ~~A season archive~~ **BUILT today.** The "one watched and one simmed" wording is the only part untested: the nav
    test opens the first kept game, not deliberately one of each.
 4. Smarter sim stops, defined by stakes and capped at once per series. Untouched.
