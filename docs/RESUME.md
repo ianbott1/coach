@@ -146,8 +146,26 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**Nothing.** Next up is NOT a draft night: one ships already (see item 2). Open the shipped one with a run, read
-Grokbot's lines against it, and decide whether his complaint is discoverability or liveness.
+**Nothing.**
+
+### That question is ANSWERED: it was discoverability, and the cause was one line
+
+The shipped night is real: `START THE DRAFT`, `SKIP TO MY PICK`, "THE DRAFT IS UNDER WAY", "You pick at #18", "17
+picks still to come before you are up". The reason a tester would not find it, measured on the PUBLISHED round-171
+build at a 1200x768 window:
+
+    click GO TO DRAFT NIGHT -> S.off.dn true, the night renders, START THE DRAFT exists
+                            -> page at y=0, that button at top=842, IN VIEW: FALSE
+                            -> what fills the screen: training focus, "RUN DEFENCE"
+
+The handler ended `window.scrollTo({top:0})`, the one place this button must not go, because the night it opens
+renders at the bottom of the offseason page. Fixed to scroll the night's own controls into view. Same window after:
+**y=411, the button at top=431, in view.** `test/draft-night.js` and `test/draftroom.js` both pass (nfl, nhl, nba,
+"room and arrival checked", engine 59).
+
+**Worth a look next:** `draftroom.js` covers nfl, nhl and nba but NOT mlb, and `91_draftnight.js`'s own header says
+"(pro football, pro basketball, hockey)". Baseball's built page does carry `data-dnopen` and does mention a draft
+lottery, so either the header is stale or baseball's night is untested. Measure before believing either.
 
 ### The gate: ALL SEVEN goldens MATCH, every hash as published in round 171
 
