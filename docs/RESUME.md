@@ -465,8 +465,9 @@ other two: "The first fax is through." (a letter-of-intent phrase) and the butto
 "The first deal is signed." and "Show every signing", plus the title "Free agency", the banner "Your signings are
 in." and "The best of your signings."
 
-**ONE CHANGE BEYOND WHAT IAN ASKED FOR, flagged for him:** line 132 read "in this class" for EVERY kind, soccer's
-transfer window included. It is now kind-aware, so soccer reads "in one window". Correct, but his call to keep.
+**ONE CHANGE BEYOND WHAT IAN ASKED FOR, and he has ruled on it:** line 132 read "in this class" for EVERY kind,
+soccer's transfer window included. It is now kind-aware, so soccer reads "in one window". **Ian, 20 Dec: "Keep the
+rewording."** It stays; do not revert it, and do not ask again.
 
 **THE GOLDENS: all screens, no results, and they were ALREADY FAILING.** Proven, not assumed: a HEAD build with
 none of this change gives ncaab the same hash `06b7e6de41905da1` against `b3c7c57292d47a08` expected, so that
