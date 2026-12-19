@@ -689,12 +689,17 @@ undefined and NO DRIVE EVER TOOK THE PLAY PATH. The flat gate printing "0 drives
 A gate that reports what it exercised, not just whether it passed, is the whole reason this was not shipped as a
 working feature.
 
-**Next action:** re-run the two gate-off goldens, because every return path in `rollDrive` was touched to carry
-`plays` and the gate-off hashes (cfb `5fb84f7b5177da45`, nfl `8391e126d54ddc3f`) must still come back unchanged.
-That is a real check of this session's own edit and needs nobody's answer. After it: `test/regressions.js` with a
-timeout longer than 2400s, since it has never once finished. Then the open build question, which is whether each
-SNAP inside a series should be its own draw - that is what would make individual plays, rather than individual
-series, decide. The `bigTop` change touched `weekWeight` and
+**GATE-OFF RE-CHECKED AFTER THE RETURN-PATH EDIT, and it holds exactly.** Every return in `rollDrive` was touched
+to carry `plays`, so both football goldens were run again with the engine off: cfb `5fb84f7b5177da45` and nfl
+`8391e126d54ddc3f`, both identical to the baseline. The edit is invisible below the gate.
+
+**Running:** `test/regressions.js` at a 5400s timeout, since it has never once finished (EXIT=124 at 2400s).
+
+**Next action:** read that regressions log when it lands and compare its failures BY NAME against
+`docs/KNOWN-SOFT-2026-12-14.md`, not by count - the count moved from 4 to 5 mid-run earlier and both figures were
+on the known list. After it, the open build question: whether each SNAP inside a series should be its own draw,
+which is what would make individual plays, rather than individual series, decide. That is the remaining distance
+between what is built and Ian's rule as he stated it. The `bigTop` change touched `weekWeight` and
 `simStops`, these two tests are the ones that cover them, and NEITHER HAS BEEN RUN SINCE. That is a real gap left
 behind by this session's own work, it needs no answer from anyone, and it is the top of the queue. `regressions`
 had 4 failures of 11376 before the change, so compare against that figure rather than expecting a clean run.
