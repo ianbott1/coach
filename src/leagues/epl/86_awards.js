@@ -1,4 +1,4 @@
-/* ============ awards: pro football ============ */
+/* ============ awards: soccer ============ */
 /* The MVP race, and one Team of the Year across the whole league. */
 extendSeason({
   _award(w,games){

@@ -388,10 +388,16 @@ a real implementation or an inherited stub, and therefore whether hockey genuine
 fallback a fifth probe on this item is exactly the wrong call, and four have already failed on the two items
 beside it by guessing at names.
 
-**Next action:** fix the stale `awards: pro football` header in the league awards files that carry it wrongly, a
-one-line change per file with no behaviour attached and no golden able to move. Then the queue below: soccer's cups
-disagreeing with themselves, and baseball's plan verdict text calling one plan stronger while the hub shows every
-plan at the same percentage. Football's drives, baseball and
+**Done 08:00:** the stale headers are fixed. Four of the seven awards files opened with `awards: pro football`
+copied from nfl's: epl, mlb, nba and nhl now read soccer, pro baseball, pro basketball and pro hockey. cfb, ncaab
+and nfl were already right. Comment-only, all seven still parse, and **dist was deliberately NOT rebuilt**: a
+comment does not execute, so no page behaviour changes and no golden can move.
+
+**Next action:** the queue below. Soccer's cups disagreeing with themselves and the Champions League field, then
+baseball's plan verdict text, which calls one plan "the stronger plan before the game" while the hub shows every
+plan at the same percentage. Both are tester reports, and the night's lesson applies to each: find what reaches a
+player before deciding anything is missing, because two of hockey's three complaints turned out to be features
+nobody meets rather than features that are absent. Football's drives, baseball and
 soccer hold no `ENGINE_V>=60` site at all, so for those the answer needs no run: engine 60 cannot reach them, and
 wiring them is new work rather than measurement.
 

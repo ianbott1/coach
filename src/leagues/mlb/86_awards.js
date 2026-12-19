@@ -1,4 +1,4 @@
-/* ============ awards: pro football ============ */
+/* ============ awards: pro baseball ============ */
 /* The MVP race, and one All-MLB team across the whole league. */
 extendSeason({
   _award(w,games){
