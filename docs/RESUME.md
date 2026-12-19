@@ -72,6 +72,21 @@ replied with one line, and stopped. The rule is correct. The input was wrong, an
 - Whether to regenerate the seven goldens so they accept the archive button glyph and the "out for the season"
   wording. No score, record or result differs; the screens diff says those are the only two causes.
 
+## THE SCOREBOARD SO FAR: does a man's rating decide anything?
+
+One experiment, every sport, four seeds each: my club's men all set to 80, every other club's to 40, against a
+control where mine are 40 too. Same seeds, same schedules. Every roster store set and verified holding at season
+end. **Read the two columns against each other, never the bare win percentage.**
+
+        sport              men at 80     men at 40     what rating is worth
+        baseball            78 wins       57 wins       +21 of 162   works, gearing weak
+        pro football         8.0           8.0            0 of 17    NOTHING
+        pro basketball      38.5          40.5           -2 of 82    NOTHING
+
+Pro basketball's tell is sharper than the mean: three of its four 80-rated seasons finish **exactly 41-41** while
+the all-equal control varies normally (46, 42, 44, 30). A club of 80s in a league of 40s landing dead even, three
+times, is what it looks like when nothing reads the players.
+
 ## PRO FOOTBALL: RATING DOES NOTHING. Measured 19 December 09:45.
 
 The same experiment as baseball below, four seeds, every roster store set (`U.roster`, `SEA.roster`,
