@@ -516,10 +516,16 @@ that look identical is a fair complaint about PRESENTATION, not a defect in the 
 points (drop the line and the verdict clause), or to keep the words and show a decimal so the screen supports
 them. No change made: nothing here is broken, and which way it should read is his to pick.
 
-**Next action:** nothing in the queue that does not wait on Ian. The six tester complaints are all answered: one
-real defect, now fixed (pro free agency), two features that work but never reach the player (hockey draft night
-and awards), two not reproduced (soccer's Champions League field and its cups), and this one, which is a wording
-call. The open items are all in WAITING ON IAN below. Football's drives, baseball and
+**The six tester complaints are all answered:** one real defect, now fixed (pro free agency), two features that
+work but never reach the player (hockey draft night and awards), two not reproduced (soccer's Champions League
+field and its cups), and this one, a wording call. The wording calls sit in WAITING ON IAN below.
+
+**Next action:** run `test/sim-ahead.js` and `test/regressions.js`. The `bigTop` change touched `weekWeight` and
+`simStops`, these two tests are the ones that cover them, and NEITHER HAS BEEN RUN SINCE. That is a real gap left
+behind by this session's own work, it needs no answer from anyone, and it is the top of the queue. `regressions`
+had 4 failures of 11376 before the change, so compare against that figure rather than expecting a clean run.
+After them, the queue holds baseball's series-level stop repetition, which the advisor raised and nobody has
+measured. Football's drives, baseball and
 soccer hold no `ENGINE_V>=60` site at all, so for those the answer needs no run: engine 60 cannot reach them, and
 wiring them is new work rather than measurement.
 
