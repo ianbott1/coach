@@ -312,10 +312,36 @@ Recording this as unfinished rather than guessing a fourth time. What IS establi
    `91_draftnight.js:79` says outright: "null (the default, and every other league) keeps draftScore." **It is
    optional by design.** Pro football has a custom board; everyone else uses the default scoring.
 
-**Next action:** do for draft night what was just done for free agency: find where it is ENTERED (what sets its
-state, and which offseason step calls it) and whether a league whitelist excludes hockey there too, since the same
-shape of bug would produce the same tester complaint. Read the entry point first; three probes for invented
-function names already failed on this item. Football's drives, baseball and
+## DRAFT NIGHT, 06:15: REACHABLE IN HOCKEY, NO DEFECT FOUND, UNLIKE FREE AGENCY
+
+Done by reading the entry point first, which is what finally worked on free agency.
+
+        core/91_draftnight.js:163
+        dnOn() needs S.off, LEAGUE.offseason.draftRounds, !isHotSeat(), S.off.move!=="retire", ...
+
+**There is NO league whitelist here**, and the gate is `draftRounds`, which nhl, nba, mlb and nfl all carry. Draft
+night is a screen toggled from inside the offseason (`S.off.dn`, the button at `core/99_app.js:5084-5085`), which
+is why the probe that committed the offseason immediately never saw it.
+
+**Measured on hockey:**
+
+        off true, rounds true, hotSeat false, move null, dnOn TRUE, entered TRUE
+        screen built (614 chars), board null so draftScore is used, exactly as :79 documents
+
+**And a near-miss worth recording:** 614 characters looked far too small for a draft board and I was about to call
+it essentially empty. Pro football, the one league WITH a custom board, builds **518** at the same point. So 614 is
+normal, my `draftNightHTML('')` call with an empty argument returns a header stub rather than the full board, and
+the comparison says hockey is fine. That is the fourth probe on this item that would have produced a false report,
+and the second caught only by comparing against a league nobody complained about.
+
+**So: hockey's draft night exists, is enabled and is reachable.** The testers' complaint is not reproduced at this
+level. The remaining candidate is discoverability, since it is a toggle inside the offseason rather than a stage
+the season walks you through, and that is a design question rather than a bug. **Free agency is the real defect
+and is written up above; draft night is not.**
+
+**Next action:** the awards half of the same tester report is untouched, and no league carries an `awards` key
+(measured across all seven). Find whether awards exist anywhere under another name before concluding anything,
+reading the entry point first, since four probes on draft night and free agency failed by guessing names. Football's drives, baseball and
 soccer hold no `ENGINE_V>=60` site at all, so for those the answer needs no run: engine 60 cannot reach them, and
 wiring them is new work rather than measurement.
 
