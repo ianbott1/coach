@@ -83,6 +83,7 @@ end. **Read the two columns against each other, never the bare win percentage.**
         pro football         8.0           8.0            0 of 17    NOTHING
         pro basketball      38.5          40.5           -2 of 82    NOTHING
         hockey              40.0          40.0            0 of 84    NOTHING
+        soccer              16.8          16.5         +0.3 of ~30   nothing worth having
 
 Pro basketball's tell is sharper than the mean: three of its four 80-rated seasons finish **exactly 41-41** while
 the all-equal control varies normally (46, 42, 44, 30). A club of 80s in a league of 40s landing dead even, three
