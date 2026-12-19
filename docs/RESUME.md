@@ -36,6 +36,62 @@ ship it as a choice and roll back by flipping one constant.
 **DECIDED, 22:55, Ian going to bed and checking back at 08:00: the night goes to making engine 60 releasable.**
 Not 06:15; the freeze is 07:15 and the morning note is written by 07:45.
 
+## THE MORNING NOTE, 19 DECEMBER 2026, 07:00. Read this first.
+
+**One real shipped bug found and fixed. Several reported bugs shown not to be bugs. Two of my own claims withdrawn.
+The engine 60 wiring I planned did not happen, and I should say so plainly rather than dress it up.**
+
+### What is now better than it was last night
+
+**Pro football stopped crying wolf.** This is the night's one genuine fix, and it is a good one. Grokbot said
+"A big game is next" fired almost every week from week 12. It did, and worse than he said:
+
+        before   16 of its 17 games, 94%, and 6 of 6 from week 12
+        after     4 of 17, 24%, and 1 of 6 from week 12       run: X....X.X.....X...
+
+The cause was one missing constant. `weekWeight` treats any opponent inside `LEAGUE.bigTop` as a big game, falling
+back to the college 25. Baseball, pro basketball and hockey all set 5, soccer sets 6. **Pro football set nothing**,
+so 25 of its 32 clubs counted as a top team. It now sets 10, which is what the code's own comment says the pros
+should get. `rankTop` is deliberately untouched, so no rank number on any screen moves.
+
+I measured the other sports before touching them, and pro football was the only one out of line: soccer 56% but
+mostly real cup ties, college football 38% off a top 25 of 132 clubs, baseball 15%. They are left alone.
+
+### What turned out not to be broken
+
+- **Pro basketball's play-in button works.** I drove a career to the only state the report can live in, Boston in
+  the field in 2030, and the button reads PLAY THE PLAY-IN, is enabled, and carries you from `pi1` to `pi2`. Four
+  earlier play-ins were correctly only watched, because a club seeded sixth or better does watch them.
+- Its label looked broken too, "Play the play-inon Balanced", until the CSS showed that span is `display:block`.
+  That was an artifact of my own probe.
+- **One state is still unreproduced**: a 7 or 8 seed losing in `pi1`, which is the only first loss with a game
+  after it. A 9 v 10 loss ends the season, so spectating is correct there. That is where to look, and nowhere else.
+
+### What I got wrong, and withdrew
+
+I committed the claim that baseball's plate appearance is already deeply player-driven, from READING the code. I
+then cited a test that measures something else as the evidence. Then my attempt to settle it by measurement was
+itself invalid: `SEA.elo` never tracked my rating edit and `rebuild()` wiped it, so a 62-100 record that looked
+like proof of a flat engine proves nothing. Both claims are withdrawn. **Whether baseball's outcomes bend with
+rating is still an open question**, and the section below says how to ask it properly.
+
+### What I did NOT do, that the plan said I would
+
+**No new engine 60 wiring: not baseball's pitch, not soccer's shot, not football's carrier.** The night went into
+measuring your testers' list and chasing one report at a time, which found the pro football bug but cost the
+wiring. Engine 60 is exactly where it was: built, working, and off. Both band gates still MATCH on it:
+
+        actor-bands  40:0.489 ... 80:0.760, spread 0.2716, actorScale 1.8221
+        bb-shot      40:0.4326 ... 80:0.6746, spread 0.2419
+
+### The one thing you need to decide
+
+**The seven goldens no longer match the published build, and they should not.** The screens diff names exactly
+two causes, both deliberate changes from last night: the archive button glyph, and the "out for the season"
+injury wording. **No score, record or result differs anywhere.** The `bigTop` fix adds nothing to that diff.
+So the goldens need regenerating to accept last night's UI work. That rewrites the frozen expectation for all
+seven games, so it is your call, not mine. Nothing is pushed, nothing merged, nothing released.
+
 ### THE CENSUS NUMBER IS THE WRONG MEASURE. Read this before planning from it.
 
 **Baseball's plate appearance is already deeply player-driven**, and the plan below was written believing it was
