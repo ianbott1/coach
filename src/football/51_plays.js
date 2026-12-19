@@ -48,9 +48,14 @@ const FB61_W=0.02;
 const FB61_DEPTH=[0.62,0.24,0.10,0.04];
 
 /* One side's men, grouped by position, best first, with the injured left out.
-   Injuries: talent.active(t) is the same source fbShapeT reads, so a hurt starter drops out HERE as well as in
-   engine 14's shape. eff() also folds inj into the side's elo, so a man must not be penalised twice: this pool
-   only decides WHO acts, never how strong the side is. */
+   `talent.active(t)` is the same source fbShapeT reads, and its NAME IS A TRAP that cost this engine a silent
+   no-op: core/20_engine.js:340 is `active(t){ const L=this.inj[t]; return L?L.filter(e=>e.w>0):[] }`, so it
+   returns the men whose INJURY is active - the ones who are OUT - not the men available. The first cut here read
+   it as the available list and skipped everyone absent from it, so with a healthy roster (an empty array before
+   the season) all 40 men were excluded, every pool came back null, ctx.pl was undefined and the engine never ran
+   at all. The flat-roster gate reported 0 drives carrying plays, which is the only reason it was caught.
+   eff() also folds inj into the side's elo, so a man must not be penalised twice: this pool only decides WHO
+   acts, never how strong the side is. */
 function fbPlayPool(t){
   try{
     if(typeof SEA==="undefined"||!SEA||!SEA.roster)return null;
@@ -59,7 +64,7 @@ function fbPlayPool(t){
       ? new Set(SEA.talent.active(t).map(x=>x.idx)) : null;
     const by={}, all=[];
     R.forEach((p,i)=>{ if(!p||!p.n||typeof p.r!=="number")return;
-      if(H&&!H.has(i))return;                       /* hurt or not dressed: he does not act */
+      if(H&&H.has(i))return;                        /* his injury is active: he does not act */
       if(FB61_POS.indexOf(p.p)<0)return;
       (by[p.p]||(by[p.p]=[])).push({n:p.n,p:p.p,r:p.r,i:i});
       all.push(p.r) });
