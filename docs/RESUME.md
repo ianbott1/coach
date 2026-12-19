@@ -85,6 +85,24 @@ end. **Read the two columns against each other, never the bare win percentage.**
         hockey              40.0          40.0            0 of 84    NOTHING
         soccer              16.8          16.5         +0.3 of ~30   nothing worth having
         college football     7.8           8.3         -0.5 of 12    NOTHING
+        college basketball  17.3          16.8         +0.5 of ~30   nothing worth having
+
+**ALL SEVEN MEASURED. SIX OF THEM DO NOT READ THEIR PLAYERS AT ALL.** Baseball is the only game where a man's
+rating changes the result, and even there 40 points on every man buys 21 wins of 162 where it should bury the
+league. Everywhere else, taking a whole roster from 40 to 80 is worth between minus two wins and plus half a win,
+and several seasons come out byte-identical.
+
+**What this means for the plan.** Engine 60 changes how an actor's rating bends a draw that is already reading
+that actor. Six of seven sports are not reading the actor, so engine 60 cannot be the fix for them; it is a
+refinement of something that is not there. The work is to make the simulated result depend on the men at all.
+
+**What this experiment does NOT cover, and should next:**
+- It sets a whole roster to one number, so it says nothing about whether rating differences WITHIN a roster
+  matter (your best man against your worst).
+- It reads the league table. A sport could read ratings in the live, tick-by-tick game while the simmed result
+  ignores them, or the reverse. The loop plays live games where `live` fires, so both paths are partly covered,
+  but it has not been separated deliberately.
+- Four seeds is enough to see "nothing" against "+21 wins". It is not enough to size a small real effect.
 
 Pro basketball's tell is sharper than the mean: three of its four 80-rated seasons finish **exactly 41-41** while
 the all-equal control varies normally (46, 42, 44, 30). A club of 80s in a league of 40s landing dead even, three
