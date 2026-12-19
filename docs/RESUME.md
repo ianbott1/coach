@@ -125,21 +125,44 @@ manufactured myself.**
         pro basketball   actorRoll           68.5M events/season   40 converts 0.3231 v 80's 0.5590   WORKS
         pro hockey       hkShotP             15.6M shots/season    40 gets 0.0166 v base 0.0997       WORKS, harsh
         college football fgOdds via FB_KS    638k evaluations      27pt spread at a realistic +/-1 sd  WORKS
-        pro football     no ENGINE_V>=60 site at all   -   engine 60 cannot reach it
+        pro football     no ENGINE_V>=60 site, BUT a live ungated per-man kicker channel at engine 59 (see below)
         baseball         no ENGINE_V>=60 site at all   -   engine 60 cannot reach it
         soccer           no ENGINE_V>=60 site at all   -   engine 60 cannot reach it
         college basketball  shares basketball/50_game.js, so its four sites are the same ones   WORKS
 
-**Next action:** nothing in the engine 60 line of enquiry needs another run; it is answered for every sport that
-has wiring. The queue below is what is left, and the hockey asymmetry is the one number worth a human opinion. Football's drives, baseball and
+## PRO FOOTBALL IS NOT UNWIRED. CORRECTED 00:00, AN HOUR AFTER I PUT IT IN THE TABLE AS UNREACHABLE.
+
+`src/leagues/nfl/28_specialists.js` contains **no `ENGINE_V` at all**, so pro football's kickers and punters are
+UNGATED and work at engine 59. Measured on the published pro page, Kansas City seed 5, nothing forced:
+
+        32 kicker ratings in the league, 62 to 86, middle 70
+        fgOdds called 1,751,658 times in one season
+        17 DISTINCT FB_KS values in force, from -0.53 to +1.07
+
+At a 47-yard base of 0.65 that spread runs 53.6% for the league's worst kicker against 83.9% for its best, a
+30-point gap, and it is live in every career Ian has ever shipped. **So "pro football has no engine 60 site" is
+true and was misleading of me: it does not need one for kicking, because it already has its own per-man channel.**
+
+**What pro football actually lacks is per-man resolution on everything that is not a kick.** `50_drives.js` holds
+43 `rng` draws and NONE of them name a man (`docs/DRAW-CENSUS.md` counts 44 for football, 24 of them deciding).
+The roster is read for tactics (`fbShapeT`/`fbShapeOf` derive a shape from `p.r` at :135-143) but never to resolve
+a pass, a run, a sack or a turnover. That, not the kicking, is the gap against "every pixel".
+
+**Next action:** scope what wiring pro football's non-kick draws would mean, by listing which of the 24 deciding
+draws represent ONE man's act (a pass, a catch, a tackle, a fumble) against which are a team or situational roll,
+since only the former can take an actor. This is reading plus a census count, not a build, and the build itself is
+a big enough change to want Ian's eyes before it lands. Football's drives, baseball and
 soccer hold no `ENGINE_V>=60` site at all, so for those the answer needs no run: engine 60 cannot reach them, and
 wiring them is new work rather than measurement.
 
 ### THE UNBLOCKED QUEUE (work that never needs an answer; take the top one)
 
-- **BASEBALL IS ANSWERED, 19 Dec 08:55. Rating DOES decide, and the gearing is what is weak.** See below.
-  Run the same three-cell experiment on the other six sports with `tools/measure/bs-rating-decides.js`.
-- Wire whatever measures flat to engine 60, behind `ENGINE_V>=60`, with `ENGINE_NOW` left at 59.
+- ~~Run the three-cell experiment on the other six sports~~ **DONE AND RETRACTED.** That scoreboard bypassed the
+  `talent.base` cache and measured nothing; the event-level tallies replaced it. Do not re-run it.
+- ~~Wire whatever measures flat to engine 60~~ **ANSWERED PRECISELY, 23:00.** Every sport with wiring works. The
+  three with NO `ENGINE_V>=60` site anywhere are **pro football's drives, baseball and soccer**, and for those
+  wiring is new work, not measurement. **This is now the biggest open item against Ian's ask, and pro football is
+  the sport he named.**
 - College basketball's mid-game substitutions, which the testers called "the core college basketball decision".
 - The hockey offseason: they report no draft night, no free agency, no awards.
 - Soccer's cups disagreeing with themselves, and the Champions League field.
