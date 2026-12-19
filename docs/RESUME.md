@@ -63,9 +63,10 @@ missing `bigTop` fixed; `tools/resume-guard.js` added and tested.
 
 **Running:** nothing.
 
-**Next action:** trace what pro football's `playGame(rng, eloH, eloA, ...)` at `src/football/50_drives.js:470` is
-actually passed, and where those two numbers come from. It takes two elo numbers and no roster, which is the
-likely reason the measurement found player ratings worth zero wins there. Investigation only, no behaviour change.
+**Next action:** prototype roster-derived club strength behind `ENGINE_V>=61`, so engines 59 and 60 are untouched
+and the goldens cannot move. `eff` (core 20_engine.js:328) returns `base[t]+slope*w+ar+injuries` and never reads
+the roster it was handed; at 61 it should derive from `teamRating(roster)`. Then measure the seven-sport
+scoreboard again at `ENGV=61` and see whether a club of 80s finally wins. Reversible: a gate that defaults off.
 
 ### THE UNBLOCKED QUEUE (work that never needs an answer; take the top one)
 
@@ -101,23 +102,46 @@ and `src/core/20_engine.js:328` is `eff`:
           return this.base[t]+this.slope[t]*w+this.ar[t]+s;
         }
 
-**A club's strength is `talent.base[club]`, one number, plus a per-season drift, plus injuries. `eff` never reads
-the roster.** The Talent constructor at line 320 even takes a roster and keeps it (`this.roster=roster||null`),
-then `eff` ignores it. The players are carried beside the strength number, not inside it.
+**CORRECTED AT 14:45, AND THE CORRECTION MATTERS. `base` is a CACHE of the roster, not a number beside it.**
 
-**This explains everything measured today:**
+My first reading of this was that the roster never feeds club strength. Wrong, and two lines say so:
 
-- Editing player ratings changed nothing in all seven sports, because nothing in the result path reads them.
+        core/20_engine.js:565   u.trueBase[n]=atEngine(u.engV,()=>rosterElo(u.roster[n]))+TB_NOISE[n]
+        core/98_trades.js:158   sea.talent.base[my]+=rosterElo(M)-e0
+
+So `base` is SEEDED from `rosterElo(roster)` and UPDATED when a trade changes the roster. `eff` reads that cache
+rather than the roster, which is why my direct edits to player ratings propagated nowhere, but a club's strength
+is a function of its men in normal play.
+
+**Measured on a fresh pro basketball career, all 30 clubs:**
+
+        correlation, rosterElo(roster) against talent.base      0.68   (so about 47% of the variance)
+        spread                      rosterElo sd 36.8, base sd 76.6
+        mean |base - rosterElo|                                 45.4 elo   (Toronto 95 adrift)
+
+**So a club's strength is roughly half its roster and half noise.** `TB_NOISE` is a gaussian of sd 26 added on
+top, and `base` ends up with twice the roster's own spread. That is the honest shape of the thing: the men matter,
+and they are diluted by about as much again in noise, then frozen into a cache that only specific events refresh.
+
+**What this does to today's scoreboard: it invalidates it for the question Ian asked.** Setting roster arrays and
+`SEA.elo` bypassed the cache, so "a 40-point rating change on every man is worth zero wins" measures the cache not
+updating, not whether a better side wins. The fifth invalid version of that experiment. A valid one has to move
+`talent.base` as well, or change the roster through a path the game itself uses (a trade).
+
+**What still stands after that correction:**
+
+- Editing player ratings changed nothing in all seven sports, because `eff` reads the cache and nothing refreshed
+  it. That is a real property worth knowing, but it is NOT "the men do not matter".
 - Engine 60 is reached 83 million times in a simmed basketball season and changes no score: same fixture, same
   dice, engines 59 and 60 give byte-identical margins `[29,29,-3,36,22,47,14,16]`.
 - And the engine is NOT insensitive to strength. Called directly with an 80-rated club's elo against a 40-rated
   club's (2008 against 1036), it produces **+29 points a game**. Give it a strength that reflects the men and it
   responds hard.
 
-**So the fix is small and central, not a sport-by-sport wiring job.** Make `eff` derive a club's strength from its
-roster (`teamRating(roster)` already exists per sport and is what `rosterElo` uses) instead of from a standalone
-`base`. Then every sport inherits rating-driven results at once, because every sport's game is played from the
-number `eff` returns.
+**So the candidate fix is narrower than "make eff read the roster", because it half does already.** The two
+questions worth putting to the measurement are: should `TB_NOISE` (sd 26 against a roster spread of 36.8) be that
+large, and should `base` be refreshed from the roster as men develop, age and are signed, rather than only on a
+trade? Either is a balance change, and neither is "wire the sports up".
 
 **What that change costs, and why it is Ian's call and not mine:** `base` is the spine of the balance. Every
 calibration figure, the schedule's strength of schedule, the polls, the expectations, the recruiting and the
