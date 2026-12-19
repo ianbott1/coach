@@ -58,8 +58,8 @@ replied with one line, and stopped. The rule is correct. The input was wrong, an
 
 ### THE UNBLOCKED QUEUE (work that never needs an answer; take the top one)
 
-- Settle whether each sport's OUTCOMES follow player rating, with `tools/measure/bs-rating-decides.js` extended
-  per sport. This is Ian's headline ask and nothing about it waits on him.
+- **BASEBALL IS ANSWERED, 19 Dec 08:55. Rating DOES decide, and the gearing is what is weak.** See below.
+  Run the same three-cell experiment on the other six sports with `tools/measure/bs-rating-decides.js`.
 - Wire whatever measures flat to engine 60, behind `ENGINE_V>=60`, with `ENGINE_NOW` left at 59.
 - College basketball's mid-game substitutions, which the testers called "the core college basketball decision".
 - The hockey offseason: they report no draft night, no free agency, no awards.
@@ -71,6 +71,32 @@ replied with one line, and stopped. The rule is correct. The input was wrong, an
 
 - Whether to regenerate the seven goldens so they accept the archive button glyph and the "out for the season"
   wording. No score, record or result differs; the screens diff says those are the only two causes.
+
+## DOES RATING DECIDE? BASEBALL, ANSWERED BY MEASUREMENT, 19 December 08:55
+
+Ian's headline ask is "every pixel of player movement and action should ultimately be determined by their rating".
+For baseball the answer is **yes it is, but the gearing is far too weak**, and that is a different problem from
+the one I had been planning to fix.
+
+Three cells, same seed, same schedule, on the published build, Seattle 2026. Every roster store set (`U.roster`,
+`SEA.roster`, `SEA.talent.roster`), all three verified still at the set value at season end, `rebuild()` never
+called:
+
+        my men at 40, elo 994 from that rating         57-105
+        my men at 80, elo 1932 from that rating        77-85
+        my men at 80, elo PINNED at 1028               78-84
+
+**The third cell is the one that matters.** Pinning elo to the weak club's value while leaving the men at 80 gave
+78-84, within a win of the 77-85 it managed with elo at 1932. So the gain is NOT the elo number I injected: it is
+the players themselves. Rating reaches the field.
+
+**But look at the size of it.** Forty rating points on every single man, pitchers and hitters alike, is worth
+about **21 wins in 162** (57 to 78). A roster of 80s against a league of 40s should not scrape 78 wins; it should
+win 130. The mechanism is wired and the gearing is wrong, which means the work is not "wire ratings in" but
+"raise the slope", and that is a balance change with a calibration cost, not a flag.
+
+**A bare win percentage is useless here** and nearly fooled me twice: this club is a 57-win club at 40 on this
+seed, so 77-85 reads as failure until you have the control. Any future run needs the STRONG=40 cell beside it.
 
 ## THE OVERNIGHT NOTE, written 02:03 on 19 DECEMBER 2026 (mislabelled 07:00 when I wrote it). Read this first.
 
