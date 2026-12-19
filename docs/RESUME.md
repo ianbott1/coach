@@ -148,10 +148,46 @@ true and was misleading of me: it does not need one for kicking, because it alre
 The roster is read for tactics (`fbShapeT`/`fbShapeOf` derive a shape from `p.r` at :135-143) but never to resolve
 a pass, a run, a sack or a turnover. That, not the kicking, is the gap against "every pixel".
 
-**Next action:** scope what wiring pro football's non-kick draws would mean, by listing which of the 24 deciding
-draws represent ONE man's act (a pass, a catch, a tackle, a fumble) against which are a team or situational roll,
-since only the former can take an actor. This is reading plus a census count, not a build, and the build itself is
-a big enough change to want Ian's eyes before it lands. Football's drives, baseball and
+## FOOTBALL SCOPED, 00:40. THE ANSWER IS STRUCTURAL AND IT CHANGES WHAT "WIRE IT" MEANS.
+
+Ian asked me to scope football. Here it is, and the finding is that the draws cannot be wired, because the thing
+that would hold an actor does not exist on the simmed path.
+
+**Pro football does not simulate plays. It resolves a whole DRIVE in one roll.** `rollDrive` (50_drives.js:255):
+
+        const o = driveOdds(offElo, defElo, startYd, aggr, dmode, sm);
+        const r = rng.r();                      // TD, FG or nothing
+        const gain = rng.gauss(22,17);          // yards
+        const u = rng.r();                      // fourth and N
+        const s = rng.r();                      // punt, downs or miss
+
+There is no pass, no catch, no tackle and no carry to attach a man to. So "43 draws and none names a man" is not
+an oversight in a play engine; **there is no play engine on this path.** The plays Ian sees are generated AFTER the
+fact by `72_highlights.js` (`fbPlayS`, with `pl.t` of run/scr/pen), which is exactly what the engine 60 header
+already said: a man's rating decides whether he is NAMED and never whether he SUCCEEDS.
+
+**So there are two routes, and they differ by an order of magnitude in size.**
+
+- **(a) A real play engine.** Resolve snap by snap, each with an actor, as basketball and hockey already do. This
+  is what "every pixel" literally asks for and it is a rewrite of the sport's core, not a wiring job. It would also
+  change every football result and every golden.
+- **(b) Feed per-man quality into the drive's odds.** `driveOdds` (:225) takes only `offElo`, `defElo`, field
+  position and tactics, and computes td/fg/to from the Elo gap at :234-237. **Every football result in both
+  football games flows through that one function.** Adding a term there for the men who would act (the passer
+  against the opposing pass defence, the back against the front) behind `ENGINE_V>=61` is a contained change at a
+  single site, default off, goldens untouched. It gives a man's quality a real effect on what his drive does,
+  without claiming to simulate the snap.
+
+**Recommendation: (b) first, and not tonight.** It changes every football result once switched on, so it wants
+Ian's eyes and a measurement plan before it lands, and the honest version of (a) is weeks rather than hours. The
+analogue is already proven: basketball and hockey get their per-man effect from exactly this kind of term.
+
+**Note the one place football already does this, ungated and live at 59:** its kickers, 17 distinct `FB_KS` values
+in a pro season. That is the shape (b) would take for the rest of the game.
+
+**Next action:** college basketball's mid-game substitutions, which the testers called the core college basketball
+decision. Both football routes are written up in the section above and recorded under the section that a heartbeat
+skips, so they are not this field's business. Football's drives, baseball and
 soccer hold no `ENGINE_V>=60` site at all, so for those the answer needs no run: engine 60 cannot reach them, and
 wiring them is new work rather than measurement.
 
@@ -170,6 +206,15 @@ wiring them is new work rather than measurement.
   every plan at the same percentage.
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
+
+- **Football route (b): add a per-man term to `driveOdds` behind `ENGINE_V>=61`.** Scoped at 00:40 on 20 Dec (see
+  above). It is the single highest-value item against "every pixel of player movement determined by their rating",
+  it is contained to one function, and it changes every football result once on. Route (a), a real play engine, is
+  a rewrite and should not start without him.
+- **Hockey's weak-shooter penalty:** a 40 is cut to a sixth of his chance (0.0166 against a base of 0.0997) while
+  an 80 gains 9%. Deliberate and documented, but the size is a taste call, and unlike college football's it sits
+  inside the ratings the game really generates.
+- **Whether to switch engine 60 on at all.** No shipped page runs it: `ENGINE_NOW` is 59 in a browser.
 
 - Which sport to make read its players first. Pro football is the recommended default and work proceeds on it
   until told otherwise, so this blocks nothing.
