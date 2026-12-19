@@ -126,9 +126,20 @@ the simulation:
         SEA.elo['Seattle']    1545 -> 1545   (unchanged: the sim's own number never tracked it)
         avg after rebuild()   80.0 -> 56.0   (rebuild wipes the edit, and my tool called it)
 
-So the clubs played at their original ratings throughout. **The question is still open**, and anyone picking this
-up should force `SEA.elo` as well as the roster, and not call `rebuild()`. `tools/measure/bs-rating-decides.js`
-is on the branch with this trap named in its header; it is not yet a valid measurement.
+So the clubs played at their original ratings throughout. I then fixed both of those (forced `SEA.elo`, never
+called `rebuild`) and got Seattle 70-92 with the ratings verified as holding all season, 80.0 against 40.0, and
+the elo set to 1932 against 994. **That is still not valid, and I checked before reporting it:**
+
+        U.roster['Seattle'] and SEA.roster['Seattle']   are DIFFERENT arrays
+        after setting every man in U.roster to 80       SEA.roster still averaged 56.0
+        SEA.talent.roster                               also 56.0
+
+`U.roster` is the DISPLAY copy. The season simulation reads `SEA.roster` and `SEA.talent.roster`, so three
+successive versions of this tool all measured a league that never changed. **The question of whether baseball's
+outcomes follow rating is open, and nothing I ran last night bears on it either way.**
+
+A valid attempt must set `SEA.roster[t]` and `SEA.talent.roster[t]`, force `SEA.elo`, and never call `rebuild()`.
+`tools/measure/bs-rating-decides.js` is on the branch with all three traps named in its header.
 
 The right next question for each sport is still a band probe, not a grep and not the census.
 
