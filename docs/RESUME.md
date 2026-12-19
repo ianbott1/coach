@@ -72,6 +72,30 @@ replied with one line, and stopped. The rule is correct. The input was wrong, an
 - Whether to regenerate the seven goldens so they accept the archive button glyph and the "out for the season"
   wording. No score, record or result differs; the screens diff says those are the only two causes.
 
+## PRO FOOTBALL: RATING DOES NOTHING. Measured 19 December 09:45.
+
+The same experiment as baseball below, four seeds, every roster store set (`U.roster`, `SEA.roster`,
+`SEA.talent.roster`), each verified still at the set value at season end, `rebuild()` never called:
+
+        seed      every man 80      every man 40
+          5          6-11              7-10
+         11         11- 6             11- 6     <- identical
+         23          9- 8              8- 9
+         42          6-11              6-11     <- identical
+        mean         8.0 wins          8.0 wins
+
+**Taking every player on the roster from 40 to 80 is worth zero wins.** Two of the four seasons come out
+byte-identical, and the mean is the same to one decimal. The one-win wobbles on seeds 5 and 23 go in both
+directions, so they are noise, not a small effect.
+
+Set against baseball, which gained 21 wins on the same test, this is the clearest statement yet of what Ian has
+been saying: in pro football a player's rating does not decide what happens on the field. This is a bigger problem
+than the engine 60 work I had queued, because engine 60 adjusts how an actor's rating bends a draw that is already
+reading the actor. Here nothing is reading the actor at all.
+
+**Run the other five sports before concluding anything about them.** Baseball and pro football are as far apart as
+two sports on one engine can be, so the answer is clearly per sport and cannot be guessed from either.
+
 ## DOES RATING DECIDE? BASEBALL, ANSWERED BY MEASUREMENT, 19 December 08:55
 
 Ian's headline ask is "every pixel of player movement and action should ultimately be determined by their rating".
