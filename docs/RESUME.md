@@ -106,9 +106,27 @@ sites are not on the path a SIMMED game takes (they may only be reached in a wat
 effects cancel somewhere. `grep ENGINE_V>=60` finds only seven sites in three sports, and nothing at all in
 football's drives, baseball or soccer.
 
-**Next:** establish whether the engine 60 sites are reached at all when a game is simmed rather than watched. Put
-a counter on `actorRoll` and sim a season. If the count is zero, engine 60 only ever touches games the coach
-watches, which would explain every number above and change what "wire the rest" means.
+**Answered, 13:15, with `tools/measure/actorroll-reach.js`: the two sports answer differently.**
+
+        basketball   actorRoll called 83,112,797 times in one simmed season, all with both men named
+        hockey       actorRoll called 0 times in one simmed season
+
+**Hockey's engine 60 is unreachable in a simmed game.** Its single wired site (`hockey/50_game.js:483`) is only
+on the watched, tick-by-tick path, so wiring more of hockey is pointless until something on the sim path reads a
+man. That is a different and cheaper fix than it looked.
+
+**Basketball's is reached 83 million times and still worth one win**, so for that sport the problem is gearing or
+cancellation. Eighty-three million draws, each between an 80-rated man and a 40-rated one, moving the league table
+by a single game, is not a small effect: it is an effect that is being undone. The suspicion to test next is that
+the SCORE is still computed from the two elo numbers and `actorRoll` only decides WHO is credited with it, which
+is precisely what the engine 60 header says engine 59 did ("a man's rating decides whether he is NAMED and never
+whether he SUCCEEDS"). If so, engine 60 changed the naming and not the scoring, and the band gates measure the
+naming path.
+
+**How to test it:** take one simmed basketball game at engine 60, with my club at 80 and the opponent at 40, and
+compare the final score against the same fixture at engine 59 on the same dice. If the scores are identical while
+the scorers differ, the suspicion is confirmed and the fix is in how the score is formed, not in wiring more
+draws.
 
 ## THE SCOREBOARD SO FAR: does a man's rating decide anything? (all of it on engine 59)
 
