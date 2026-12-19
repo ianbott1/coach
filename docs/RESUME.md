@@ -693,13 +693,28 @@ working feature.
 to carry `plays`, so both football goldens were run again with the engine off: cfb `5fb84f7b5177da45` and nfl
 `8391e126d54ddc3f`, both identical to the baseline. The edit is invisible below the gate.
 
-**Running:** `test/regressions.js` at a 5400s timeout, since it has never once finished (EXIT=124 at 2400s).
+### `test/regressions.js` DOES NOT TIME OUT. IT RUNS OUT OF MEMORY.
 
-**Next action:** read that regressions log when it lands and compare its failures BY NAME against
+        FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+        Mark-Compact 4048.4 (4116.3) -> 4033.9 (4115.0) MB  at 2,445,030 ms
+        EXIT=134 (SIGABRT), 107 lines, no verdict line
+
+It exhausts about 4 GB at roughly 41 minutes. The earlier EXIT=124 at 2400s was the same wall arriving a minute
+before the timeout, which is why that run looked like a timeout and why this test has never once finished tonight.
+
+**IT IS NOT THE PLAY ENGINE, and that was checked rather than assumed.** `test/regressions.js` only READS
+`A.ENGINE_V` (`:349`, `:352`); it never sets it, and its two mentions of "61" are a rating value at `:369` and a
+numbered comment at `:474`. So its pages run at the default 59, `fbPlayOn()` is false, and not one `plays` array
+is allocated. The leak is in the harness itself, which loads many pages and seasons in one process.
+
+**Running:** `test/regressions.js` again with `--max-old-space-size=8192`, which is the actual fix for an OOM.
+
+**Next action:** read the bigger-heap regressions log when it lands and compare its failures BY NAME against
 `docs/KNOWN-SOFT-2026-12-14.md`, not by count - the count moved from 4 to 5 mid-run earlier and both figures were
-on the known list. After it, the open build question: whether each SNAP inside a series should be its own draw,
-which is what would make individual plays, rather than individual series, decide. That is the remaining distance
-between what is built and Ian's rule as he stated it. The `bigTop` change touched `weekWeight` and
+on the known list. If 8192 MB still is not enough, the harness leaks rather than merely needing headroom, and the
+honest fix is to split the run by page instead of raising the ceiling again. After that, the open build question:
+whether each SNAP inside a series should be its own draw, which is what would make individual plays, rather than
+individual series, decide. That is the remaining distance between what is built and Ian's rule as he stated it. The `bigTop` change touched `weekWeight` and
 `simStops`, these two tests are the ones that cover them, and NEITHER HAS BEEN RUN SINCE. That is a real gap left
 behind by this session's own work, it needs no answer from anyone, and it is the top of the queue. `regressions`
 had 4 failures of 11376 before the change, so compare against that figure rather than expecting a clean run.
