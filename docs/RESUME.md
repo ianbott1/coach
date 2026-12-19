@@ -1,5 +1,63 @@
 # Resume
 
+## THE PLAN FOR THE NIGHT OF 18 DECEMBER 2026, 23:00 to 06:15
+
+This replaces the 16 December clock below it, which is spent. The heartbeat steers by THIS section.
+
+### What tonight's work changed about the question
+
+Three of the seven sports in `FEEDBACK-2026-12-17` report a feature as MISSING that this session then measured as
+PRESENT and working:
+
+    hockey           "build a hockey offseason at all (no draft night...)"   -> a draft night ships, measured
+    baseball         "add a live draft night"                                -> ships, "You pick at #7", measured
+    pro basketball   "the elimination-night scene never appeared ... and
+                      PLAY THE PLAY-IN went dead after the first loss"       -> says it EXISTS and did not show
+
+And the cause of at least one is now known: GO TO DRAFT NIGHT opened the night and then scrolled to the TOP of the
+offseason page, leaving START THE DRAFT off-screen on any window shorter than 900px. Fixed tonight.
+
+**So the governing hypothesis for the night is that this list is not mostly a build list. It is a reachability
+list.** Every hour spent building something that already ships is an hour lost twice. Block 1 settles it.
+
+### The two numbers Ian can hold at 06:15
+
+1. **Of his seven reported-missing features, how many ship already, and what hides each one.**
+2. **The census: of 166 draws that decide what happens in the five engines, how many take the acting man.**
+   Run tonight, before any work: **5 of 166.** Per sport, outcome draws: baseball 31, basketball 32, soccer 27,
+   football 24, hockey 17.
+
+### The blocks, each with a deliverable, a number and an overrun default
+
+| until | block | deliverable | default if it overruns |
+|---|---|---|---|
+| 23:45 | **0. Close item 5's two open ends.** `injury-games.js` is red (1165 failures, "badge 33 of 98") on the PUBLISHED build too: decide shipped fault or dead gate. And check the baseball bullpen, where `sportFindPl` may return an `.i` that is not a roster slot, which would put one man's badge on another. | A yes/no on the red test, and the bullpen verified or fixed. | Record the finding, do not fix the gate tonight. |
+| 01:15 | **1. The reachability audit.** For each of the seven reported-missing features, open it in a run and report exists / unreachable / absent, with the cause. | A table, and every "unreachable" cause named. | Audit the four pro sports only; college and soccer wait. |
+| 02:30 | **2. Fix what the audit found unreachable**, starting with pro basketball's elimination night and the dead PLAY THE PLAY-IN, which is the most specific report on the list. | Each fix measured before and after, published build as the control. | Fix pro basketball only, record the rest. |
+| 04:00 | **3. Engine: baseball's pitch.** 31 outcome draws, the largest block of team-aggregate draws in any sport, and the pitcher and batter are both named at the point of the draw. Gated `ENGINE_V>=60`, `ENGINE_NOW` stays 59. | The census number moves, and `test/bs-bands.js` shows a monotonic rate across the pitcher's rating bands clearing 2SE. | Wire the pitch alone, leave contact and fielding. |
+| 05:15 | **4. Engine: soccer's shot.** 27 outcome draws, and soccer has no rating-driven action at all today. | Same three acceptance tests as block 3. | Skip entirely; block 3's gate matters more than breadth. |
+| 06:00 | **5. The freeze.** Seven fast goldens once. The band gates. RESUME rewritten for the morning. | All seven MATCH at their round-171 hashes, or the reason why not. | Freeze at 05:45 instead and drop block 4's commit. |
+
+### Acceptance, written before any code
+
+1. **Engine 59 is untouched.** Every engine change sits behind `ENGINE_V>=60`, `ENGINE_NOW` stays 59, and the seven
+   fast goldens stay MATCH at their round-171 hashes.
+2. **Every display fix is measured against the PUBLISHED build as a control**, the way tonight's scroll fix was, so
+   "fixed" means a number that moved and not a reading of the code.
+3. **No run is believed without its `EXIT=` line.** That rule cost four wrong claims tonight.
+4. **Anything asserted about this build is run first.** Five times tonight a run contradicted an assertion of mine,
+   including two caught only by an advisor and a failed assertion. Greps measure one naming shape, not coverage.
+
+### Standing decisions, so nothing waits on Ian
+
+- Never push, never merge, never release. The branch is `offseason-scenes`, 26 commits, and Ian merges it.
+- A reported-missing feature that turns out to ship gets its reachability fixed, not a rebuild.
+- Where a fix means changing a shipped balance number (baseball's injury rate, a sim-stop threshold), record it and
+  leave it: that is Ian's call, not the night's.
+- Cap four workers and two browsers. Background every run with a `timeout`; never sleep in the foreground waiting.
+- Iterate on one page, fan out to seven once, and snapshot built pages to the scratchpad so a test can run on an old
+  build while the next one builds.
+
 ## Where things stand, 16 December 2026, morning
 
 **Round 164 is built, measured and pushed to `round163`, 67 commits ahead of main, waiting on Ian.** Nothing has
