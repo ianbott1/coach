@@ -163,9 +163,16 @@ renders at the bottom of the offseason page. Fixed to scroll the night's own con
 **y=411, the button at top=431, in view.** `test/draft-night.js` and `test/draftroom.js` both pass (nfl, nhl, nba,
 "room and arrival checked", engine 59).
 
-**Worth a look next:** `draftroom.js` covers nfl, nhl and nba but NOT mlb, and `91_draftnight.js`'s own header says
-"(pro football, pro basketball, hockey)". Baseball's built page does carry `data-dnopen` and does mention a draft
-lottery, so either the header is stale or baseball's night is untested. Measure before believing either.
+**That was checked, and BOTH halves of my note were wrong.** Baseball's night works: measured, offseason of 2026,
+"THE DRAFT IS UNDER WAY. / You pick at #7. / 6 picks still to come before you are up. / START THE DRAFT / SKIP TO MY
+PICK", with a lottery line, same as pro basketball. And `draftroom.js` DOES cover it: "mlb: engine 59, 6 picks
+before yours, room and arrival checked", every group at 4, MATCH. Only `91_draftnight.js`'s header was stale,
+naming three sports; corrected.
+
+**Why I got it wrong, which is the fourth time tonight and the same shape every time.** I read that test's log
+before it had finished. The log had no `EXIT=` line, a marker these runs write precisely so an unfinished log can
+be told from a finished one, and I read three sports as the whole answer. The rule for the next session: a log
+without its `EXIT=` line is not a result, whatever it shows.
 
 ### The gate: ALL SEVEN goldens MATCH, every hash as published in round 171
 

@@ -1,4 +1,11 @@
-/* Draft night (pro football, pro basketball, hockey).
+/* Draft night (pro football, pro basketball, hockey, BASEBALL).
+
+   Round 172: the header said three sports and left baseball out, which sent me looking for a gap that is not
+   there. MEASURED (tools/measure/draftnight-open.js), baseball, offseason of 2026: "THE DRAFT IS UNDER WAY. /
+   You pick at #7. / 6 picks still to come before you are up. / START THE DRAFT / SKIP TO MY PICK", and it draws
+   a lottery line too, exactly as pro basketball does. test/draftroom.js covers baseball as well and passes:
+   "mlb: engine 59, 6 picks before yours, room and arrival checked", every group at 4, MATCH. So only this
+   header was wrong, and it sent me looking for a gap that does not exist.
 
    The draft is drawn with its own dice, from the rosters as the season
    ended, so it can be shown pick by pick before the rest of the summer runs
