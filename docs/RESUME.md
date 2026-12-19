@@ -63,13 +63,15 @@ missing `bigTop` fixed; `tools/resume-guard.js` added and tested.
 
 **Running:** nothing.
 
-**Next action:** count `actorRoll` calls at engine 59 as well as 60. The reach test only ever ran at 60 and found
-83,112,797 calls in a simmed basketball season, while the margin test found engines 59 and 60 give byte-identical
-scores on the same dice. If the 59 count is also 83 million, then `actorRoll` is being called whatever the gate
-says and that alone explains the identical margins. Counting only, no behaviour change.
+**Running:** nothing. The two wins tests (`lop3`, `hklop`) were killed unfinished at 19:45 on purpose: they were
+holding both browser slots that the decisive event-level tally needed, and their output could not have settled
+anything anyway. Dropping a known-underpowered measurement beats waiting it out.
 
-(The earlier plan to derive club strength from the roster behind `ENGINE_V>=61` is dropped: the sim is already
-rating-driven through `talent.base`, so there is nothing to prototype.)
+**Next action:** run the same event-level tally on the other sports that have engine 60 wiring, since it is cheap
+and decisive where win totals are not. Hockey first: its site is `hkShotPool`, NOT `actorRoll` (measured: 8,857,397
+calls a season, and `gameCtx` carried `ctx.tm` on all 1,344 builds, so the earlier "hockey never runs engine 60"
+was me counting a function hockey does not use). The tally tool needs a hockey arm that wraps `hkShotPool` and
+buckets by the shooter's rating. Then college football and baseball, which have no engine 60 sites at all.
 
 ### THE UNBLOCKED QUEUE (work that never needs an answer; take the top one)
 
@@ -169,11 +171,62 @@ and changes only its shape, across four seeds in two independent pairs:
         flat, every man 60                  -1.0         +1.0         0.0 wins
         lopsided, half 80 and half 40       -5.0         -3.5        -4.25 wins
 
-**Engine 60 leaves an even roster untouched and costs a star-and-scrub roster about four wins.** The direction
-replicated in both pairs and the flat club straddles zero, which is what a per-actor engine should do: with every
-man identical there is nothing to distinguish, and with stars and scrubs the scrubs stop hiding behind the club's
-average. **So engine 60 does make the individual man's rating decide his own events**, which is the thing Ian has
-been asking for, and it is the first evidence today that any of this works as intended.
+# SETTLED AT 19:55, BY THE EVENT-LEVEL TALLY, AND IT IS IAN'S ASK ANSWERED
+
+`tools/measure/actorroll-tally.js` wraps `actorRoll` (core/20_engine.js:59, engine 60's yes-or-no) and buckets
+every call by the acting man's rating, read exactly as `actorNum` reads it. Boston lopsided, seed 5, one season:
+
+        acting rating        events        success
+             40            2,369,203       0.3231
+             50           34,456,209       0.5142
+             80           31,748,978       0.5590
+
+        68,574,390 calls, 0 of them fell back to the old coin (never a null man)
+        the 80s out-convert the 40s by +0.2359
+        engine 59, same setup: actorRoll called 0 times, the gate correctly shut
+
+**Three things this settles that no win total could.**
+
+1. **The edits reach what engine 60 reads.** The only ratings seen are 40, 50 and 80, which are exactly the ones
+   set. That was the open hole in every earlier claim and it is now closed by measurement, not assumption.
+2. **A man's own rating decides his own events.** The success rate climbs monotonically with rating and the 40-to-80
+   spread of +0.236 matches what the band gates predict (`actor-bands` 0.2716, `bb-shot-bands` 0.2419).
+3. **Tens of millions of events on ONE seed**, where win totals needed dozens of seasons to see past an sd of 5.6.
+
+**So engine 60 does exactly what Ian asked for: the man acting decides the outcome, not his club's average.**
+
+A side observation worth keeping: on the same club the 80s take 31.7M events against the 40s' 2.4M, so the game
+already hands its stars about thirteen times the action. Shape reaches the result through volume as well as rate.
+
+**AND THE THING TO TELL IAN FIRST: no page he ships plays engine 60.** `ENGINE_NOW` reads `process.env` and
+`process` is undefined in a browser, so every built page runs engine 59, where the tally above is 0 calls.
+Everything here is reachable only by forcing the engine from a test. Turning it on is his release call.
+
+## SUPERSEDED: the win-total version of this, downgraded 19:10 Do not build on this and do not repeat it to Ian
+as settled.** The direction is suggestive and the test is not strong enough to carry the claim I already sent him:
+
+1. **The same error class as the other seven is unexcluded.** I never showed the tool's edits move what engine 60
+   READS. The basketball sites gate on `m.sh.to`, `m.sh.reb` and `ctx.nm43`/`bbOnFr`; the tool sets `p.r`, `p.pot`
+   and `p.at`, and the roster shape probed at runtime has no `at` key at all. Until the field `actorRoll` itself
+   reads is known, a four-win swing could be some other channel.
+2. **The noise floor is bigger than the flat control implies.** The g59/g60 pair on a UNIFORM roster moved 0, -9,
+   -4 and +10 wins seed for seed. Pooled, that is an sd near 5.6, so a four-seed mean carries a standard error of
+   about 2.8 and -4.25 is roughly 1.5 of them. Four seeds all negative is a hint, not a result.
+
+**The decisive test instead, and it is also the direct form of Ian's ask:** under the lopsided setup at engine 60,
+tally `actorRoll` calls and their success rate BY THE ACTOR'S RATING, read from the field the function itself
+uses. A season holds thousands of such events, so one seed settles it, where season wins need dozens. Pass only if
+the ratings seen are exactly 80, 40 and 50 and the 80s clearly out-convert the 40s (the band gate predicts about
+0.67 against 0.43), with the same tally at engine 59 showing no gap.
+
+**Two fixes to the wins test if it is run again:** pin `talent.base[TEAM]` to the same value for both shapes, which
+removes the 1599-against-1522 mismatch (at 59 the shapes should then match seed for seed, and if they do not,
+something else reads the roster); and write the pass rule down BEFORE reading the log. The tool's
+"ENGINE 60 IS DOING ITS JOB" line fires on a two-seed gap of two wins and should go.
+
+**And the thing Ian most needs to know: no page he ships plays engine 60 at all.** `ENGINE_NOW` is 59 in a
+browser, because it only reads `process.env` and `process` is undefined there. Everything above is reachable only
+by forcing the engine from a test. Turning it on is his release call, not mine.
 
 Two honest caveats. The lopsided club is slightly stronger on paper (mean 61.3 against 60.0, base 1599 against
 1522) because `teamRating` weights positions, so the shapes are not perfectly matched; engine 60 removes that
