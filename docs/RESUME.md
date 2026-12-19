@@ -48,11 +48,33 @@ not. `src/baseball/50_game.js`, `pa()` at line 421, builds the outcome table fro
 
 The draw itself, line 442, is `let u=rng.r()` walking that table. **So every player term sits in the twenty lines
 ABOVE the draw**, and `tools/measure/draw-census.js` classifies by what a draw's OWN LINE does. Its "5 of 166"
-counts player mentions on the dice-roll line, which for baseball gives the wrong answer completely.
+counts player mentions on the dice-roll line, so it is unreliable rather than simply wrong: my own football
+carrier measurement came out flat at 0.21 yards, which is the census agreeing with a real gap.
 
-**Do not plan engine work from that number.** The honest measure is behavioural: does the outcome move with the
-acting man's rating? That is what the band tests do, and `test/bs-bands.js` MATCHes (all five advice bands fire,
-360 reads). The right next question for each sport is a band probe, not a grep and not the census.
+**Do not plan engine work from that number.** But do not take the paragraph above as settled either: it is a READ
+of the code, not a measurement, and reading is what I have been wrong about six times tonight. Two corrections,
+both paid for:
+
+- `test/bs-bands.js` does NOT prove outcomes bend with rating. It measures the distribution of the tactical FIT
+  and how often each advice band fires. I cited it as the behavioural evidence in commit `44a912e4`. It is not.
+- Lines 437 to 439 set the pitcher's stuff and control **against his own rating**, which is SHAPE, not LEVEL. A
+  level effect has to arrive through `pitEdge` and `hx`, behind `AT` and `bsV44()`, and depends on whether the
+  caller passes `hx` at all. So "already deeply player-driven" is not established.
+
+**And my attempt to settle it by measurement failed, for reasons worth writing down.** I set every man on one club
+to 80 and every man on the other 29 to 40, simmed the season, and got Seattle 62-100 with the 40-rated clubs
+averaging 81.7 wins, which reads as proof the engine is flat. It proves nothing, because the edit never reached
+the simulation:
+
+        rosterElo(roster)     1425 -> 1932 after setting every rating to 80
+        SEA.elo['Seattle']    1545 -> 1545   (unchanged: the sim's own number never tracked it)
+        avg after rebuild()   80.0 -> 56.0   (rebuild wipes the edit, and my tool called it)
+
+So the clubs played at their original ratings throughout. **The question is still open**, and anyone picking this
+up should force `SEA.elo` as well as the roster, and not call `rebuild()`. `tools/measure/bs-rating-decides.js`
+is on the branch with this trap named in its header; it is not yet a valid measurement.
+
+The right next question for each sport is still a band probe, not a grep and not the census.
 
 ### Pro basketball's play-in: what is NOT the bug
 
