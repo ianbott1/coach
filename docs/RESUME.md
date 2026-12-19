@@ -184,8 +184,33 @@ Grokbot's ranked list, as it now stands after today:
    (one hurt man counted once per step out), when the engine's own injury log says 12 of the other 29 clubs also
    finished with none, average 0.9 a club. Zero is ordinary there.
 
-   **Open, and Ian's call, not mine:** baseball injures about one man a club a season, so a player can go seasons
-   without meeting the feature. Changing that moves every dice roll in the sport, so it is balance, not display.
+   **Then the advisor pushed, and the REAL defect turned up.** My first pass checked the player page against
+   `outFor()`, the helper. Grokbot's claim is that the SCREENS agree with each other, which is a different test.
+   `test/inj-three-surfaces.js` compares them, and on pro football a man 60 steps out read:
+
+       hub        "OUT 60 WEEKS"
+       his page   "OUT SEASON"
+
+   Muse's round 143 complaint, still alive on one screen. `outUnit` has four callers; three of them guard with
+   `injSeason` themselves and say "for the season", and the hub's starters row at `99_app.js:2802` was the one that
+   forgot. The answer now travels WITH the unit as `.season`, so a fifth caller cannot forget it; the three existing
+   guards short-circuit before reading it, so they are unchanged. Hub now reads **"OUT FOR THE SEASON"**.
+
+   **All seven MATCH** on the three-surface test, which also opens a healthy team-mate's page and requires NO badge,
+   and checks the same man during the summer. Hockey correctly says "OUT 27 GAMES" rather than "season", its year
+   being long enough that 60 steps does not end it.
+
+   `test/injury-games.js` was run because this touches what it parses: **MISMATCH 1165 failed, and the PUBLISHED
+   round-171 build fails byte for byte the same** (188 and 541 absences, "badge 33 of 98"). Pre-existing, and the
+   identical numbers prove the change inert for the roster path. It is not in the known-failures list above; it
+   should be.
+
+   **Two things left open, both small and both Ian's call:**
+   - Soccer's hub says "OUT 4 MATCHES" where his page says "OUT 4W". Both are the fallback branch, and the two
+     fallbacks word it differently (`outUnit` uses `stepWord`, `outFor` hardcodes `w`/`d`). The number agrees. A
+     fix means changing the badge's unit word on five screens, which wants its own measurement pass.
+   - Baseball injures about one man a club a season (engine log: 25 across 29 clubs, 12 of them none at all), so a
+     player can go seasons without meeting the feature. Changing that moves every dice roll in the sport.
 6. An elimination-night scene before a play-in loss or a game 7. Untouched.
 7. Your side of the chart. 8. Tonight around the league. 9. Contract talks. All untouched.
 
