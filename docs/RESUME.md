@@ -339,7 +339,38 @@ level. The remaining candidate is discoverability, since it is a toggle inside t
 the season walks you through, and that is a design question rather than a bug. **Free agency is the real defect
 and is written up above; draft night is not.**
 
-## AWARDS, 06:45: STARTED, NOT SETTLED, AND STOPPED AT THE FALLBACK ON PURPOSE
+# AWARDS SETTLED 07:40, AND MY "ONLY NBA HAS AWARDS" WAS WRONG TWICE OVER
+
+**All seven leagues ship an awards file**, hockey included (`src/leagues/nhl/86_awards.js`). My earlier claim that
+nba was the only one came from `grep -rln "award" src/ | head -8`, which TRUNCATED the list. I then repeated it.
+Core calls `this._award(w,dom)` unconditionally at `80_season.js:468` and each league installs its own override
+through `extendSeason`, which defines the method on `Season.prototype` (:545).
+
+Hockey's `_award` writes onto the PLAYER, not onto the season: `pl.st=pl.st2.g`, guarded by
+`if(!pl||!pl.st2||!pl.st2.g)return`. That guard looked like the bug. It is not:
+
+        nba   15 men: 15 have st2, 15 have st2.g, 15 have st     st2 keys g,pts,reb,ast,stl,blk,tpm,min   g=87
+        nhl   24 men: 21 have st2, 21 have st2.g, 21 have st     st2 keys g,goals,ast,pts,sog,toi         g=84
+
+**So hockey's awards compute.** 21 of its 24 men come out of a season with `pl.st` set, the same as pro
+basketball's 15 of 15. Nothing is broken in the calculation, which is why no `SEA` key ever matched: it was never
+going to be there.
+
+**One real if cosmetic finding: the stale header.** Both `nhl/86_awards.js` and `nba/86_awards.js` open with
+`/* ====== awards: pro football ====== */` while their bodies build All-Star and All-NBA teams. The label has been
+copy-pasted across league files and is worth a one-line fix when someone is next in there.
+
+## THE TESTERS' THREE HOCKEY COMPLAINTS, ANSWERED
+
+        no free agency    REAL DEFECT     core/92_signing.js:31 excludes all four pro leagues by whitelist
+        no draft night    not reproduced  dnOn() true, entering works, behaves as pro football's does
+        no awards         not reproduced  they compute; 21 of 24 men finish a season with pl.st set
+
+**Two of the three are presentation, not machinery**, and that is the pattern worth Ian's attention: the features
+exist and the player never meets them. Draft night is a toggle inside the offseason rather than a stage the season
+walks you through, and awards land on the player object with no screen surfacing them in hockey's offseason.
+
+## SUPERSEDED: "awards started, not settled", 06:45
 
 Established:
 
@@ -357,9 +388,10 @@ a real implementation or an inherited stub, and therefore whether hockey genuine
 fallback a fifth probe on this item is exactly the wrong call, and four have already failed on the two items
 beside it by guessing at names.
 
-**Next action:** read `extendSeason` and `src/leagues/nba/86_awards.js` in full to find where `_award` writes its
-result, then check that location on both pages. Read before probing; this item has already produced one wrong
-conclusion from a file listing alone. Football's drives, baseball and
+**Next action:** fix the stale `awards: pro football` header in the league awards files that carry it wrongly, a
+one-line change per file with no behaviour attached and no golden able to move. Then the queue below: soccer's cups
+disagreeing with themselves, and baseball's plan verdict text calling one plan stronger while the hub shows every
+plan at the same percentage. Football's drives, baseball and
 soccer hold no `ENGINE_V>=60` site at all, so for those the answer needs no run: engine 60 cannot reach them, and
 wiring them is new work rather than measurement.
 
