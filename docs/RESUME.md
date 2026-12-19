@@ -146,13 +146,9 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**`test/archive-budget.js soccer-coach.html Arsenal 6`**, started about 15:56, log
-`/private/tmp/claude-501/s/085514742691/scratchpad/budget-epl.log`, timeout 3400s. It writes nothing until it
-finishes, because all six summers run inside the browser before the evaluate returns. **Do not start a second copy.**
-
-Why it is running: soccer's save is **3.27 MB after ONE season**, the highest of the seven, so it, and not baseball,
-is the page where the archive could push a save past the 5 MB localStorage limit. College football was safe at 3.93
-MB over ten summers; this asks the same of soccer.
+**Two fast goldens**, `dist/football-coach-pro.html` and `dist/basketball-coach.html`, logs `g-nfl.log` and
+`g-ncaab.log` in `/private/tmp/claude-501/s/085514742691/scratchpad/`, timeout 3400s each. Four more to follow
+(nba, nhl, epl, mlb), two at a time. College football is already MATCH at `50cb67144a39d95e`.
 
 ## Next action
 
@@ -199,7 +195,32 @@ drives peaked at 585.7 KB, the save peaked at 3932 KB, 48 games keep drives.
    | baseball | — | yes | 619.4 KB | 1.40 MB |
 
    In every one the GAME PAGE itself drew (2 `.gpteam` blocks), not a hub panel naming the game.
-3. The scrubber's reach is now about four football seasons. Raising it costs save headroom.
+3. ~~The scrubber's reach is about four football seasons.~~ **Corrected: there was no save-size limit to defend.**
+   The 600 KB cap rested on two wrong measurements. Saves go to **IndexedDB** first (`15_store.js`, retried twice,
+   with a banner carrying the browser's reason and `navigator.storage.estimate()`), not localStorage, and the payload
+   is **compressed**: `save()` writes `lzwPack(saveText(S))`. Every figure quoted was uncompressed JSON. Measured on
+   soccer: JSON 3346.5 / 4101.1 / 4760.9 KB over 2026 to 2028, but **STORED 767.5 / 954.8 / 1141.0 KB**, about 4.3x
+   smaller and about 190 KB a season.
+
+   **This also retracts an alarm I nearly reported as a shipped bug.** Soccer's uncompressed save crosses 5 MB at
+   season five on the PUBLISHED build, and I was about to call that a career-losing fault. It is not: 1141 KB is
+   stored where I read 4761 KB, the backend is not localStorage, and a refused write raises a banner rather than
+   being swallowed. The cap is now 4 MB of drives, about 25 football seasons, roughly 1 MB packed.
+
+### The archive's UI is BUILT, and all seven pass a click-only test
+
+Each archived season of your own carries a games button in the team card's `.yrow`, opening `archSeasonView`: every
+game that year with its week, the score from your side, and a `Game page` link carrying `data-gpyear`. Trimmed games
+say "no rewatch" rather than offering a dead button. Leaving a game page returns to the archived season, the list has
+its own BACK, and `archSel` is cleared wherever `gameSel` and `playerSel` are.
+
+`test/archive-nav.js` only ever clicks. **All seven MATCH**: college football 13 games, pro football 17, college
+basketball 32, pro basketball 94, hockey 84, soccer 53, baseball 162. The game page draws in 44 ms on football, both
+BACKs land somewhere, no page errors. Its one shortcut, stated: it reaches the team card by setting the dynasty view,
+then clicks from there.
+
+**So Grokbot's acceptance test 3 is answerable on all seven**, apart from the "one watched and one simmed" wording:
+the test opens the first kept game, not deliberately one of each.
 
 Round 171 WAS RELEASED by Ian on 18 December as `41d37682`, verified live: `origin/main` and local `main` in sync, all
 seven root pages byte-identical to the payload at `ENGINE_NOW` 59, every page's `BUILD_ID` agreeing with
