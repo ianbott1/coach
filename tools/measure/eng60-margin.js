@@ -1,4 +1,10 @@
-/* round 172. Engine 60 is reached 83 million times in a simmed basketball season and is still worth one win in 82.
+/* BROKEN, DO NOT TRUST ITS OUTPUT, 19 Dec 16:20. It calls playGame directly with no ctx, and
+   basketball/50_game.js:480 reads `ENGINE_V>=60&&ctx&&ctx.nm43`, so an engine 60 site cannot fire here at all. A
+   direct call is also not the path a season takes. Its "byte-identical margins at 59 and 60" conclusion is an
+   artifact of that, and the real answer is the opposite: actorRoll is called 0 times at engine 59 and 83,112,797
+   at engine 60, and a simmed season on one seed gives Boston 45-37 at 59 against 43-39 at 60. Fix this by driving
+   the season (doAdvance) rather than calling playGame, or delete it.
+   round 172. Engine 60 is reached 83 million times in a simmed basketball season and is still worth one win in 82.
    playGame there plays the real game out possession by possession (basketball/50_game.js:909 -> makeLiveGame), so
    the score is not coming from elo. That leaves gearing or cancellation, and this separates them:
      play the SAME fixture on the SAME dice at engine 59 and at engine 60, with one club's men at 80 and the

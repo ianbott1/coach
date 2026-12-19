@@ -63,10 +63,13 @@ missing `bigTop` fixed; `tools/resume-guard.js` added and tested.
 
 **Running:** nothing.
 
-**Next action:** prototype roster-derived club strength behind `ENGINE_V>=61`, so engines 59 and 60 are untouched
-and the goldens cannot move. `eff` (core 20_engine.js:328) returns `base[t]+slope*w+ar+injuries` and never reads
-the roster it was handed; at 61 it should derive from `teamRating(roster)`. Then measure the seven-sport
-scoreboard again at `ENGV=61` and see whether a club of 80s finally wins. Reversible: a gate that defaults off.
+**Next action:** count `actorRoll` calls at engine 59 as well as 60. The reach test only ever ran at 60 and found
+83,112,797 calls in a simmed basketball season, while the margin test found engines 59 and 60 give byte-identical
+scores on the same dice. If the 59 count is also 83 million, then `actorRoll` is being called whatever the gate
+says and that alone explains the identical margins. Counting only, no behaviour change.
+
+(The earlier plan to derive club strength from the roster behind `ENGINE_V>=61` is dropped: the sim is already
+rating-driven through `talent.base`, so there is nothing to prototype.)
 
 ### THE UNBLOCKED QUEUE (work that never needs an answer; take the top one)
 
@@ -130,9 +133,33 @@ times, and reporting it as a property of the product.
 successive versions of my own experiment measured my own bug, and I reported the third, fourth and fifth of them
 to Ian as findings about his game before the sixth proved them wrong.
 
-**And the engine 60 findings survive this**, because they did not depend on the cache: engine 60 is reached
-83 million times in a simmed basketball season and leaves the score byte-identical on the same dice, while the
-same fixture played at elo 2008 against 1036 swings 29 points a game.
+**THE ENGINE 60 FINDING DOES NOT SURVIVE EITHER. Corrected 16:20; I had told Ian it did.**
+
+The claim was that engine 60 is reached 83 million times in a simmed basketball season and still leaves the score
+byte-identical on the same dice. The first half is right and the second was my test's fault:
+
+- `tools/measure/eng60-margin.js` calls `playGame(rng,eH,eA,'balanced','balanced',{})` directly, with **no `ctx`**.
+  `basketball/50_game.js:480` reads `ENGINE_V>=60&&ctx&&ctx.nm43`, so that site cannot fire without one, and a
+  direct call is not the path a season takes.
+- Counting both engines settles it: `actorRoll` is called **0 times at engine 59** and **83,112,797 times at
+  engine 60**. The gate works exactly as written.
+- And the reach test already held the answer I needed, in two lines I did not read against each other. Same seed,
+  unmodified ratings, a full simmed season:
+
+        engine 59    Boston 45-37
+        engine 60    Boston 43-39
+
+**So engine 60 does change simmed results.** Whether it changes them in the direction Ian wants is unmeasured; the
+honest state is that nothing reliable is known about engine 60's effect on outcomes, because the one tool that
+tried to measure it was built wrong.
+
+**A note on the day, because it matters more than any of these findings.** Seven measurements, seven
+invalidations, three of them reported to Ian as conclusions about his product before the follow-up overturned
+them. The pattern every time: I verified the thing I had just changed and not the thing the game actually reads
+(`U.roster` instead of `SEA.roster`, `SEA.elo` instead of `talent.base`, a direct `playGame` instead of the
+season's path). **The standing lesson: before reporting any measurement, find the line the game reads and prove
+the experiment moved THAT.** The only two deliverables of the day that held up are the ones where a before and
+after were both measured on the published build: pro football's `bigTop`, and `tools/resume-guard.js`.
 
 ## SUPERSEDED, 19 December 14:10: "a club's strength is ONE NUMBER, and the roster does not feed it"
 
