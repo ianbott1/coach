@@ -408,7 +408,18 @@ function bindDraftNight(){
 }
 /* the offseason screen's own buttons for it */
 function bindDraftSection(){
-  document.querySelectorAll("[data-dnopen]").forEach(b=>b.onclick=()=>{ S.off.dn=true; S.off.picks.hand=S.off.picks.hand||[]; save(); render(); window.scrollTo({top:0,behavior:"auto"}) });
+  /* round 172 (Grokbot's item 2, "an offseason of scenes with a live draft night"). This button opened the night
+     and then scrolled to the TOP of the offseason page, which is the one place it must not go: the night it just
+     opened renders at the BOTTOM. MEASURED on pro football, 1200x900: after the click S.off.dn was true and
+     "START THE DRAFT" existed, at y=842 of a 900 viewport with the page scrolled to 0, so the screen still read
+     "TRAINING FOCUS" and on any shorter window the night was below the fold entirely. Press the gold button,
+     nothing appears to happen. That is a plausible reason a tester reports no draft night when one ships.
+     It now goes to the night's own controls, like the offseason's jump links do, and keeps the old behaviour as a
+     fallback if they are not drawn. */
+  document.querySelectorAll("[data-dnopen]").forEach(b=>b.onclick=()=>{ S.off.dn=true; S.off.picks.hand=S.off.picks.hand||[]; save(); render();
+    const a=document.querySelector("[data-dnone],[data-dnskip],[data-dnback]");
+    if(a&&a.scrollIntoView)a.scrollIntoView({block:"center",behavior:"auto"});
+    else window.scrollTo({top:0,behavior:"auto"}) });
   document.querySelectorAll("[data-dnwork]").forEach(b=>b.onclick=()=>{ const P=S.off.picks; P.workouts=P.workouts||[]; if(P.workouts.length<dnWorkouts())P.workouts.push(+b.dataset.dnwork); save(); render() });
 }
 /* a change of job: draft night was for the other team */
