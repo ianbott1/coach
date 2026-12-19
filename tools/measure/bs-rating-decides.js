@@ -12,8 +12,8 @@ const A=process.argv[3]||'Seattle', B=process.argv[4]||'Baltimore';
 (async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1200,height:900}});
  const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
  await pg.goto('file://'+path.resolve(DIST,PAGE)); await pg.waitForTimeout(300);
- const r=await pg.evaluate(([N,A,B,PIN])=>{
-   newDynasty(A,5,'T'); S.title=false; S.guide=false; S.highlights='none';
+ const runOne=async(SEED)=>pg.evaluate(([N,A,B,PIN,SEED])=>{
+   newDynasty(A,SEED,'T'); S.title=false; S.guide=false; S.highlights='none';
    const __STRONG=N;   /* the first argument carries my club's rating, so the control is one number away */
    const __PINELO=PIN;
    /* Probed at runtime, not guessed: rosterOf(t) returns HTML (it is a view), and the DATA is U.roster[t], an
@@ -65,26 +65,20 @@ const A=process.argv[3]||'Seattle', B=process.argv[4]||'Baltimore';
    const others=NAMES.filter(t=>t!==A).map(t=>(SEA.rec&&SEA.rec[t])?SEA.rec[t][0]:null).filter(x=>x!=null);
    return {held:held, eloCheck:eloCheck, rec:rec, clubs:clubs, strong:strong, weak:weak, phase:SEA.phase, year:SEA.year,
      otherHi:Math.max.apply(null,others), otherLo:Math.min.apply(null,others),
-     otherAvg:others.reduce((a,b)=>a+b,0)/Math.max(1,others.length)}; }, [N,A,B,PIN]);
- if(r.err){ console.log('    FAIL '+r.err); await b.close(); return }
- const W=r.rec[0], L=r.rec[1], tot=W+L, pct=Math.round(100*W/Math.max(1,tot));
- console.log(`    ${PAGE}  ${r.year}: ${A} with every man at ${N}, the other ${r.clubs-1} clubs at 40${N===40?'   <-- THE CONTROL':''}`);
- console.log(`    elo set: the 80 club ${r.eloCheck.strong}, a 40 club ${r.eloCheck.weakSample}`);
- const H=r.held, kept=(H.strongAvgEnd!=null&&Math.abs(H.strongAvgEnd-N)<=2&&H.weakAvgEnd!=null&&H.weakAvgEnd<=45);
- console.log(`    roster stores found and set: ${H.storesSet}  (U.roster, SEA.roster, SEA.talent.roster)`);
- console.log(`    each store's average at season end: ${JSON.stringify(H.allAvgs)}`);
- console.log(`    AT SEASON END: the 80 club's men average ${H.strongAvgEnd==null?'?':H.strongAvgEnd.toFixed(1)}, a 40 club's ${H.weakAvgEnd==null?'?':H.weakAvgEnd.toFixed(1)}`);
- console.log(`                   elo ${H.strongEloEnd==null?'?':Math.round(H.strongEloEnd)} v ${H.weakEloEnd==null?'?':Math.round(H.weakEloEnd)}`);
- if(!kept){ console.log('    INVALID: the edit did NOT survive the season, so the record below measures nothing'); }
- console.log(`    ${A} finished ${W}-${L}  (${pct}%)`);
- console.log(`    the 40-rated clubs won between ${r.otherLo} and ${r.otherHi}, average ${r.otherAvg.toFixed(1)}`);
- /* A bare win% says nothing: this club at 40 is a 57-win club on this seed, so the only meaningful reading is
-    against the STRONG=40 control on the same seed. Measured 19 Dec on the published build, Seattle 2026:
-      men 40, elo 994          57-105
-      men 80, elo 1932         77-85
-      men 80, elo PINNED 1028  78-84   <- pinning elo changed nothing, so the gain is the PLAYERS, not elo
-    So rating does decide, and the gearing is what is weak: +40 on every man buys about 21 wins of 162. */
- console.log(`    Compare with the control (STRONG=40 on this seed, 57-105). A bare win% means nothing here.`);
- console.log(`    PINELO=1 pins elo to the weak value, which separates the players from the elo number.`);
- if(errs.length)console.log('    page error: '+errs[0]);
+     otherAvg:others.reduce((a,b)=>a+b,0)/Math.max(1,others.length)}; }, [N,A,B,PIN,SEED]);
+ const SEEDS=String(process.env.SEEDS||'5').split(',').map(Number);
+ const all=[];
+ for(const sd of SEEDS){ const one=await runOne(sd);
+   if(one.err){ console.log(`    seed ${sd}: FAIL ${one.err}`); continue }
+   const H=one.held, ok=(H.strongAvgEnd!=null&&Math.abs(H.strongAvgEnd-N)<=2&&H.weakAvgEnd!=null&&H.weakAvgEnd<=45);
+   all.push({sd:sd, W:one.rec[0], L:one.rec[1], ok:ok, stores:H.storesSet, othAvg:one.otherAvg});
+   console.log(`    seed ${String(sd).padStart(3)}:  ${String(one.rec[0]).padStart(3)}-${String(one.rec[1]).padStart(3)}` +
+     `   stores ${H.storesSet}, held ${ok?'yes':'NO -> this seed measures nothing'}, the 40 clubs averaged ${one.otherAvg.toFixed(1)}`);
+ }
+ const good=all.filter(x=>x.ok);
+ if(good.length){ const mw=good.reduce((a,b)=>a+b.W,0)/good.length;
+   console.log(`    ---`);
+   console.log(`    ${A} with every man at ${N}: ${mw.toFixed(1)} wins a season, mean of ${good.length} seed${good.length===1?'':'s'}`);
+   console.log(`    run STRONG=40 with the same SEEDS for the control, and compare THOSE two means.`);
+ } else console.log('    no seed held its edit: nothing here measures anything');
  await b.close(); })();
