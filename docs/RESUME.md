@@ -85,6 +85,49 @@ likely reason the measurement found player ratings worth zero wins there. Invest
 - Whether to regenerate the seven goldens so they accept the archive button glyph and the "out for the season"
   wording. No score, record or result differs; the screens diff says those are the only two causes.
 
+## THE ANSWER, 19 December 14:10: a club's strength is ONE NUMBER, and the roster does not feed it
+
+Ian has been asking for days why ratings do not drive behaviour. Here is the mechanism, found by tracing the call
+chain rather than by reading around it.
+
+`src/core/80_season.js:185` builds the numbers every simulated game is played from:
+
+        const eloH=this.talent.eff(a,w)+(this.staffAdj[a]||0)+(neutral?0:LEAGUE.tuning.hfa)+venue+edge+mh;
+
+and `src/core/20_engine.js:328` is `eff`:
+
+        eff(t,w){
+          let s=0; this.inj[t].forEach(e=>{if(e.w>0)s+=e.m});
+          return this.base[t]+this.slope[t]*w+this.ar[t]+s;
+        }
+
+**A club's strength is `talent.base[club]`, one number, plus a per-season drift, plus injuries. `eff` never reads
+the roster.** The Talent constructor at line 320 even takes a roster and keeps it (`this.roster=roster||null`),
+then `eff` ignores it. The players are carried beside the strength number, not inside it.
+
+**This explains everything measured today:**
+
+- Editing player ratings changed nothing in all seven sports, because nothing in the result path reads them.
+- Engine 60 is reached 83 million times in a simmed basketball season and changes no score: same fixture, same
+  dice, engines 59 and 60 give byte-identical margins `[29,29,-3,36,22,47,14,16]`.
+- And the engine is NOT insensitive to strength. Called directly with an 80-rated club's elo against a 40-rated
+  club's (2008 against 1036), it produces **+29 points a game**. Give it a strength that reflects the men and it
+  responds hard.
+
+**So the fix is small and central, not a sport-by-sport wiring job.** Make `eff` derive a club's strength from its
+roster (`teamRating(roster)` already exists per sport and is what `rosterElo` uses) instead of from a standalone
+`base`. Then every sport inherits rating-driven results at once, because every sport's game is played from the
+number `eff` returns.
+
+**What that change costs, and why it is Ian's call and not mine:** `base` is the spine of the balance. Every
+calibration figure, the schedule's strength of schedule, the polls, the expectations, the recruiting and the
+draft order are tuned against it. Swapping its source will move every one of them and will break the goldens for
+real this time, not cosmetically. It wants its own branch and a careful look at what the league's spread becomes.
+
+**One caveat on today's scoreboard, stated plainly:** those runs set roster arrays and `SEA.elo`, not
+`talent.base`, so they do not prove "a club of 80s cannot win". They prove the narrower and more useful thing:
+**changing the men changes nothing, because the men are not what the game is played from.**
+
 ## ENGINE 60, TURNED ON, DOES NOT DELIVER THE ASK. Measured 19 December 12:55.
 
 Every run in the scoreboard below was made with engine 60 **OFF**, and I did not notice for several hours. A
