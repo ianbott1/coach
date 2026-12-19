@@ -263,10 +263,33 @@ first half is exactly when a real coach sits a man), so the suspect is the foul 
 a star's fouls arrive evenly rather than in clusters, early foul trouble almost never happens. In real college
 basketball a star picks up two first-half fouls in something like a third of games, against 8% here.
 
-**Next action:** nothing is broken in the foul call, so take the next queue item instead: the hockey offseason,
-which the testers report as having no draft night, no free agency and no awards. Note that its draft night DOES
-exist and passes its gate, so check what actually reaches a player there before building anything, which is the
-lesson of both the bigTop fix and this foul call. Football's drives, baseball and
+## THE HOCKEY OFFSEASON: NOT ESTABLISHED, AND THREE OF MY PROBES WERE WRONG. 05:00.
+
+Recording this as unfinished rather than guessing a fourth time. What IS established, by measurement:
+
+- **On the path I drove, hockey's offseason presents STAFF MOVES ONLY.** The `S.off.act` object holds
+  `fired/hires/poached/retired/openJobs/coordMoves/userOpenBy/staffOpenBy/candidatesBy/userOpen/candidates/staffOpen/users`
+  and nothing about a draft, free agency or awards. Season done, offseason opens, commit, straight to week 1.
+- **`LEAGUE.offseason` for nhl holds `draftRounds`, `draftStyles` and `faStyles`**, so the configuration exists.
+- **Draft night is core, not per-sport** (`src/core/91_draftnight.js`), and `signingOn()` (`core/92_signing.js:20`)
+  is just `!!(S.sign && S.sign.men && S.sign.men.length && !S.sign.done)`, so it reads false until something
+  populates `S.sign`.
+
+**The three probes that were wrong, so nobody repeats them:**
+
+1. I checked `LEAGUE.offseason.draft` as a function. The real keys are `draftRounds` and `draftStyles`, so my
+   "draft:false" was my own bad check, not the game's state.
+2. I concluded hockey lacks a draft and free agency because `signingOn()` was false and `draftOn`/`openDraft`/
+   `draftRoom` did not exist on the page. **Pro basketball behaves identically on the same probe**, and its draft
+   room passes its own test, so the probe tests names this codebase does not use and proves nothing.
+3. I found that only nfl has `LEAGUE.offseason.draftBoard` and nearly called that the cause. The comment at
+   `91_draftnight.js:79` says outright: "null (the default, and every other league) keeps draftScore." **It is
+   optional by design.** Pro football has a custom board; everyone else uses the default scoring.
+
+**Next action:** find how draft night is actually ENTERED before probing for it again: grep what sets `S.sign` and
+whatever `S.draft` equivalent exists, and which offseason step calls them, then check whether hockey's `run` or
+`open` reaches that step. Only then is there a question about hockey specifically. Do not test for invented
+function names a fourth time; read the entry point first. Football's drives, baseball and
 soccer hold no `ENGINE_V>=60` site at all, so for those the answer needs no run: engine 60 cannot reach them, and
 wiring them is new work rather than measurement.
 
