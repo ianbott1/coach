@@ -85,8 +85,53 @@ for and against returned 0 because I guessed the schedule object's field names w
 million actor rolls and hockey's 15 million shots. A kicker can only matter on kicks, so even a perfectly wired
 specialist moves a season far less than a shooter does. That is not a fault, it is the size of the surface.
 
-**Next action:** probe the schedule object's real field names (never guess them again) and total points for and
-against, so college football's kicker effect gets a measure rather than a shrug. Football's drives, baseball and
+## COLLEGE FOOTBALL SETTLED TOO, 23:00, WITH TWO CORRECTIONS TO MY OWN TOOL
+
+First the field names, probed instead of guessed: **`SEA.sched` is a FLAT array of 792 game objects with keys
+`week, away, home, conf, neutral, real, site` and NO score field at all.** `SEA.rec[team]` holds only [w,l]. That
+is why the earlier points total came out 0; scores are not retained there, so points for and against cannot be
+totalled from a finished season at all. Use the event-level instrument instead, which needs no stored scores.
+
+`tools/measure/cfb-kick-tally.js` wraps `fgOdds` (football/50_drives.js:312), where the kicker's shift `FB_KS` is
+applied as `1/(1+exp(-(logit(p)+FB_KS)))` at :317. One simmed season, my specialists at 92 and all others at 40:
+
+        engine 60   FB_KS -1.467   199,158 reads   chance 0.5420   mean 35.4y
+                    FB_KS +2.000   439,638 reads   chance 0.8656   mean 45.6y
+        engine 59   FB_KS  0.000   731,903 reads   chance 0.6975   mean 42.5y   (one bucket: no differentiation)
+
+**Correction one: those are `fgOdds` EVALUATIONS, not kicks attempted, and my tool called them kicks.** The +2
+bucket holding 69% of them is not Alabama kicking 69% of the league's field goals; with a shift of +2 long kicks
+look viable, so the decision code asks about far more of them. The differing mean distance (45.6y against 35.4y)
+is the same artifact. I suspected a stale module-level `FB_KS` first and measured it: `fbSpecSet` is called
+3,344,584 times against `fgOdds`'s 638,796, so it is set five times per read and is NOT stale. `fbKickCtx` is
+built exactly 792 times, once per game, none undefined.
+
+**So the raw +0.3236 gap is not like-for-like. Measured properly, the same kick at the same distance:**
+
+        distance    a 40 kicker    an average    a 92 kicker
+          57y         0.1381         0.4100        0.8370
+          47y         0.2999         0.6500        0.9321
+          39y         0.4535         0.7825        0.9637
+          34y         0.5570         0.8450        0.9758
+
+At 47 yards a 92 makes 93.2% where a 40 makes 30.0%. **Correction two, and it tempers the balance worry:**
+`CFB_SPEC_MID` is 62 with `CFB_SPEC_SD` 9, so 40 against 92 spans about ±2.4 standard deviations and the game
+almost never generates it. At a realistic ±1 sd (53 against 71) the same 47-yard kick runs 50.5% against 77.2%,
+which is a 27-point spread rather than 63. **The harshness I was about to report only bites at extremes I
+manufactured myself.**
+
+**Where engine 60 now stands across the seven games, all measured at the event level:**
+
+        pro basketball   actorRoll           68.5M events/season   40 converts 0.3231 v 80's 0.5590   WORKS
+        pro hockey       hkShotP             15.6M shots/season    40 gets 0.0166 v base 0.0997       WORKS, harsh
+        college football fgOdds via FB_KS    638k evaluations      27pt spread at a realistic +/-1 sd  WORKS
+        pro football     no ENGINE_V>=60 site at all   -   engine 60 cannot reach it
+        baseball         no ENGINE_V>=60 site at all   -   engine 60 cannot reach it
+        soccer           no ENGINE_V>=60 site at all   -   engine 60 cannot reach it
+        college basketball  shares basketball/50_game.js, so its four sites are the same ones   WORKS
+
+**Next action:** nothing in the engine 60 line of enquiry needs another run; it is answered for every sport that
+has wiring. The queue below is what is left, and the hockey asymmetry is the one number worth a human opinion. Football's drives, baseball and
 soccer hold no `ENGINE_V>=60` site at all, so for those the answer needs no run: engine 60 cannot reach them, and
 wiring them is new work rather than measurement.
 
