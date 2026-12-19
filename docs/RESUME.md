@@ -209,7 +209,33 @@ and is already priced. It touches `basketball/50_game.js` only, so it rebuilds `
 game it is asked in. Gate it at `ENGINE_V>=61` so engines 59 and 60 are untouched and the goldens cannot move,
 which is the same reversible shape used all day.
 
-## THE SUBSTITUTION CALL IS NOT MISSING. IT FIRES ON 8% OF GAMES. MEASURED 02:45.
+# CORRECTED AT 03:20: THE RATE IS 19%, NOT 8%, AND THERE IS NOTHING TO FIX
+
+My 8% an hour ago came from 1 foul call in 12 games, and I flagged at the time that 1 of 12 proves nothing. It
+did not. A bigger sample, Duke, 31 watched games, 111 calls:
+
+        read         60    1.94 a game
+        prep         30    0.97 a game
+        timeout       6    0.19 a game
+        fouls         6    0.19 a game     <- 6 of 31 games, 19%
+        close         4    0.13 a game
+        rest          3    0.10 a game
+        chase         2    0.06 a game
+
+**19%, about one game in five.** And the design implies 25.5%: `SEGS` is 8, so segments 1-3 hold 37.5% of the
+game and 0.98 of a star's 2.6 expected fouls, and Poisson(0.98) gives P(2 or more) = 25.5%. With 6 of 31 the
+margin runs roughly 7% to 37%, which contains 25.5% comfortably. **So the call fires about as often as its own
+foul model implies, and the shortfall I was about to fix does not exist.**
+
+What remains is a judgement, not a defect: one game in five may still feel rare for something billed as "the core
+college basketball decision", and the testers may want a broader system (choosing WHO plays, not only whether the
+star sits) rather than this call more often. That is a design question, not a number to tune.
+
+**The tool's verdict line was also wrong and is now fixed.** It printed "RARE: effectively missing" below 25%, a
+threshold I picked out of the air, so it labelled a rate matching the design as missing. A verdict line that fires
+on an arbitrary cut is the same mistake as the lopsided tool's, twice in one day.
+
+## SUPERSEDED: the 8% version of this, written 02:45
 
 Do not build a new `subCall`: the call the testers asked for already exists and almost never reaches them. This is
 the pro football `bigTop` pattern a second time, and it has a before number now.
@@ -237,9 +263,10 @@ first half is exactly when a real coach sits a man), so the suspect is the foul 
 a star's fouls arrive evenly rather than in clusters, early foul trouble almost never happens. In real college
 basketball a star picks up two first-half fouls in something like a third of games, against 8% here.
 
-**Next action:** measure the distribution of a star's fouls by segment across many games, so the gap between 8%
-and a third is explained by a number rather than a guess. Then the fix is a threshold or a distribution change,
-whichever the measurement points at, and it is a tuning change rather than a feature build. Football's drives, baseball and
+**Next action:** nothing is broken in the foul call, so take the next queue item instead: the hockey offseason,
+which the testers report as having no draft night, no free agency and no awards. Note that its draft night DOES
+exist and passes its gate, so check what actually reaches a player there before building anything, which is the
+lesson of both the bigTop fix and this foul call. Football's drives, baseball and
 soccer hold no `ENGINE_V>=60` site at all, so for those the answer needs no run: engine 60 cannot reach them, and
 wiring them is new work rather than measurement.
 
