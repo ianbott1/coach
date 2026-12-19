@@ -571,11 +571,41 @@ in a basketball season, 0 fallbacks, 80s out-converting 40s by +0.2359. It retur
 `plays` list, so all nine call sites keep working untouched. Engine 14's existing `sm` stays as the CALIBRATION
 TARGET: a flat roster at 61 must reproduce `driveOdds`'s TD/FG/none rates, counted over drives.
 
-**Open questions to settle by measurement before coding, not by reading:** which of the three roster arrays a
-trade actually changes; whether `rosterElo` includes `u.spec` (it must not, or kicker centring double-counts);
-whether `hkShotP` gates on `r - mean` (the side's own weighted mean, which is the right pattern for the 40, since
-league-mean centring would count level twice); and where `cmp/att/pyd` and the live play-by-play pick their names,
-since those must eventually read `plays`. Scale: basketball's per-man engine is 921 lines, hockey's 761.
+**TWO OF THOSE QUESTIONS ARE NOW ANSWERED FROM THE SOURCE, and one of them changes the engine's core.**
+
+`rosterElo(roster)=ratingToElo(teamRating(roster))` (`football/10_players.js:56`, identical in all five sports)
+takes the 40-MAN ARRAY. The invented specialists live in `u.spec`, a separate structure, so they are NOT in it:
+the kicker's league-mean centring is therefore right, and does not double-count, while the 40 need the SIDE'S OWN
+mean, since their level is already in elo.
+
+**The one that matters most: centring the rating is NOT ENOUGH.** `hkShotP` (`hockey/50_game.js:239`) carries the
+round-172 finding, measured: at `HK_SHOT_W` 0.05 with rating-centring alone, 3.1507 goals a team a game against
+3.0350 at 0.02, about +3.8%, with the favourite's win rate unmoved (0.5882 to 0.5896) - pure scoring drift, not a
+competitive change. At a low base the logistic is CONVEX, so spreading men in log-odds raises the average
+conversion even when the centre is exactly right. The fix is to divide through by the pool's own expected
+conversion:
+
+        const L0=Math.log(b/(1-b)), sg=x=>1/(1+Math.exp(-x));
+        let Tw=0, ex=0;
+        for(const o of pool.L){ const w=o.w||0; if(!(w>0))continue; Tw+=w;
+          const rr=(o.p&&typeof o.p.r==="number")?o.p.r:pool.mean;
+          ex+=w*sg(L0+(rr-pool.mean)*HK_SHOT_W) }
+        const corr=(Tw>0&&ex>0)?b/(ex/Tw):1;
+
+which makes the weighted mean exactly the base AT ANY WEIGHT, so the weight can be raised without re-tuning the
+sport's rates. Basketball's free throws failed the same way. **The football play engine MUST do this from the
+start, or a flat roster will shift scoring and the calibration gate will fail for a reason that looks like a bug
+in the play loop.**
+
+**Still open, to settle by measurement:** which of the three roster arrays a trade actually changes, and where
+`cmp/att/pyd` and the live play-by-play pick their names, since those must eventually read `plays`. Scale:
+basketball's per-man engine is 921 lines, hockey's 761.
+
+**Gates to write BEFORE the engine, per the advisor:** baseline got-hashes for the cfb and nfl goldens at HEAD
+(the hashes recorded earlier in this file predate the `p.draft` filter and are stale); gate off must reproduce
+them with no extra rng draws; a flat roster at 61 must reproduce `driveOdds`'s TD/FG/none rates counted over
+DRIVES, not season wins; and the per-man tally must run through the real path with `ctx`, forcing both `U.engV`
+and `ENGINE_V`.
 
 **Next action:** run `test/sim-ahead.js` and `test/regressions.js`. The `bigTop` change touched `weekWeight` and
 `simStops`, these two tests are the ones that cover them, and NEITHER HAS BEEN RUN SINCE. That is a real gap left
