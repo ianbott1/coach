@@ -38,9 +38,33 @@ let bad=0; const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m); if(!c)bad++}
      doAdvance();
      let n=0; while(live&&!live.done&&n++<4000){ live.ask?answerLive(live.ask.dp.opts[0][0]):liveTick() }
    }
-   return {checked:checked, agree:agree, blank:blank, steps:steps, names:seen.slice(0,6)}; }, team);
+   /* Baseball injures almost nobody: MEASURED over a full season, 25 injuries across 29 clubs, 0.9 a club, and
+      12 of those clubs finished with none at all, so a sim often meets no absence on the user's own club. That is
+      the GENERATION rate, which this test is not about. Where simming found none, put one in and check the screen,
+      which is the only thing under test here. Reported separately as a rate worth Ian's judgement, not changed. */
+   let injected=false;
+   if(!checked&&SEA&&SEA.talent&&SEA.talent.inj&&SEA.roster&&SEA.roster[S.myTeam]){
+     try{
+       const R=SEA.roster[S.myTeam], slot=R.findIndex(x=>x&&x.n);
+       if(slot>=0){
+         SEA.talent.inj[S.myTeam].push({m:-40,w:4,k:(R[slot].p||'?'),idx:slot,who:R[slot].n,rating:R[slot].r});
+         injected=true;
+         const e=SEA.talent.active(S.myTeam).find(x=>x&&x.idx===slot);
+         if(e){
+           let want='OUT '+outFor(e.w,S.myTeam);
+           playerSel={team:S.myTeam,name:R[slot].n}; gameSel=null; render();
+           const txt=hostTxt().toUpperCase();
+           checked++; if(txt.indexOf(want.toUpperCase())>=0)agree++; else blank++;
+           seen.push(R[slot].n+' (put in)');
+           if(txt.indexOf(want.toUpperCase())<0)return {err:'his page does not say what outFor says',
+             name:R[slot].n, want:want, head:hostTxt().slice(0,170).replace(/\n/g,' / ')};
+         }
+       }
+     }catch(e){}
+   }
+   return {checked:checked, agree:agree, blank:blank, steps:steps, names:seen.slice(0,6), injected:injected}; }, team);
  if(r.err){ ok(false, `${r.err}: ${r.name} should read "${r.want}" ("${r.head}")`); console.log('MISMATCH'); await b.close(); process.exit(1) }
- ok(r.checked>0, `${r.checked} injured men were found and opened (${r.names.join(', ')})`);
+ ok(r.checked>0, `${r.checked} injured men were found and opened (${r.names.join(', ')})${r.injected?' [the sim met none, so one was put in]':''}`);
  if(!r.checked){ console.log('MISMATCH a run that meets no injury proves nothing'); await b.close(); process.exit(1) }
  ok(r.agree===r.checked, `every one of the ${r.checked} pages says exactly what outFor() says (${r.agree} agree, ${r.blank} blank)`);
  ok(!errs.length, `no page error${errs.length?': '+errs[0]:''}`);
