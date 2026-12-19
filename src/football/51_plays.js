@@ -126,3 +126,66 @@ function fbPlayP(base,off,def,offPool,defPool,pos,dpos){
   const p=sg(z)*corr;
   return Math.max(1e-6,Math.min(1-1e-6,p));
 }
+
+/* ============ the drive, played as downs ============
+   THE CONSTRUCTION, and why it is exact rather than approximately calibrated.
+   A drive from startYd must cover (100-startYd) yards, which is N = ceil(dist/10) sets of downs. If each set
+   converts with probability c, the drive scores with probability c^N. So c = o.td^(1/N) reproduces driveOdds's
+   touchdown rate EXACTLY for a flat roster, and because fbPlayP preserves a pair's weighted mean to the last
+   decimal (measured: 0.0000% drift at bases 0.08, 0.25 and 0.45, flat and lopsided), the chain still returns
+   o.td when the men are average, while a 92 against a 40 moves it hard (0.2856 against 0.1324 at base 0.25).
+   That is what lets the gate "a flat roster matches driveOdds" be a real test instead of a tuning exercise.
+
+   WHAT IS SIMULATED AND WHAT IS NARRATED, stated plainly because the difference matters. The SERIES is decided by
+   one per-man draw: a named man on each side, his rating against his opposite number, mean-preserving. The three
+   or four plays inside the series are then narrated consistently with that outcome - the men who acted are real
+   and their ratings chose the deciding draw, but the individual yardages are not independently simulated. Making
+   each snap its own draw would require re-deriving the yards model, which would move every scoring rate in both
+   sports and could not be gated this cleanly; that is the next step, not this one.
+
+   The position matchups follow the ten positions both sports carry: a pass puts QB and a receiver against CB and
+   S with EDGE against OT, a run puts RB against DT and LB behind OT. */
+const FB61_PASSW={balanced:0.56,aggressive:0.68,urgent:0.78,safe:0.44};
+function fbPlayCall(aggr,u){ const w=FB61_PASSW[aggr]!=null?FB61_PASSW[aggr]:0.56; return u<w?"pass":"run" }
+
+/* One set of downs. Returns the deciding men and whether the chains moved. */
+function fbPlaySeries(rng,c,aggr){
+  const O=FB_OFFMEN, D=FB_DEFMEN;
+  if(!O||!D)return null;
+  const kind=fbPlayCall(aggr,rng.r());
+  /* who touches it, and who meets him */
+  const oPos=kind==="pass"?(rng.r()<0.62?"WR":"WR2"):"RB";
+  const dPos=kind==="pass"?(rng.r()<0.70?"CB":"S"):(rng.r()<0.58?"LB":"DT");
+  const man=fbPlayMan(O,oPos,rng.r()), stop=fbPlayMan(D,dPos,rng.r());
+  const qb=kind==="pass"?fbPlayMan(O,"QB",rng.r()):null;
+  if(!man||!stop)return null;
+  /* the quarterback is half of a passing down: his deviation joins the receiver's */
+  let off=man;
+  if(qb){ off={n:man.n,p:man.p,r:(man.r+qb.r)/2,i:man.i} }
+  const p=fbPlayP(c,off,stop,O,D,oPos,dPos);
+  const got=rng.r()<p;
+  return {kind:kind,man:man,stop:stop,qb:qb,p:p,got:got};
+}
+
+/* The drive. Mirrors rollDrive's contract exactly: {pts, kind, stall, togo?} plus `plays`.
+   `oTd` is driveOdds's own touchdown rate; the non-scoring tail is left to rollDrive, which draws it from the
+   conditional distribution given not-TD and runs its original kick, togo and punt rules unchanged. */
+function fbPlayDrive(rng,startYd,aggr,sm,oTd,oFg,oTo){
+  const dist=Math.max(1,100-startYd), N=Math.max(1,Math.ceil(dist/10));
+  const c=Math.pow(Math.max(1e-9,Math.min(1-1e-9,oTd)),1/N);
+  const plays=[];
+  let yd=startYd;
+  for(let k=0;k<N;k++){
+    const s=fbPlaySeries(rng,c,aggr);
+    if(!s)return null;                                  /* no men: the caller falls back to the old path */
+    plays.push({at:yd,kind:s.kind,man:s.man.n,pos:s.man.p,r:s.man.r,
+      stop:s.stop.n,stopPos:s.stop.p,stopR:s.stop.r,qb:s.qb?s.qb.n:null,p:Math.round(s.p*1000)/1000,got:s.got});
+    if(!s.got){
+      /* the chains stopped here. Where the drive died is where the series was working. */
+      const stall=Math.max(startYd-6,Math.min(96,yd+Math.round(rng.gauss(6,5)+(sm?sm.gain*0.3:0))));
+      return {stalledAt:stall,plays:plays,by:s.stop.n,byPos:s.stop.p};
+    }
+    yd=Math.min(99,yd+10+Math.round(rng.gauss(2,4)));
+  }
+  return {pts:7,kind:"TD",stall:100,plays:plays,by:plays[plays.length-1].man};
+}

@@ -254,7 +254,21 @@ function fbTogo(t,start,stall){ const G=stall-start;
   return Math.max(1,Math.min(t,100-stall)) }
 function rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm){
   const o = driveOdds(offElo, defElo, startYd, aggr, dmode, sm);
-  const r = rng.r();
+  /* engine 61: the drive is PLAYED, down by down, by named men (football/51_plays.js). It reproduces this very
+     o.td for a flat roster by construction (c = o.td^(1/N) per set of downs, and fbPlayP preserves a pair's mean
+     exactly), so the gate below 61 and a flat roster above it both land on the old numbers. A null means no men
+     were reachable, and the old path runs unchanged. */
+  let _fbStall=null, _fbPlays=null;
+  if(typeof fbPlayOn==="function"&&fbPlayOn()&&typeof fbPlayDrive==="function"){
+    const P=fbPlayDrive(rng,startYd,aggr,sm,o.td,o.fg,o.to);
+    if(P&&P.kind==="TD")return P;
+    if(P&&P.stalledAt!=null){ _fbStall=P.stalledAt; _fbPlays=P.plays }
+  }
+  /* The play loop has already decided this drive did NOT score, so the rest of the tail is drawn from the
+     CONDITIONAL distribution given not-TD: r lands in [o.td,1) in the old proportions, and every line below runs
+     exactly as it always has. That is deliberate - duplicating the kick, togo and punt rules here would be free
+     to drift from the originals, and these are the rules a drive has always ended by. */
+  const r = _fbStall!=null ? o.td+rng.r()*(1-o.td) : rng.r();
   if (r < o.td) return {pts:7, kind:"TD", stall:100};
   if (r < o.td + o.fg){
     if(ENGINE_V<2)return {pts:3, kind:"FG", stall:Math.min(92,startYd+Math.round(rng.range(12,40)))};
@@ -273,7 +287,8 @@ function rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm){
   }
   // the drive stalled: where it died, and how far short, decide the options
   const gain = Math.round(rng.gauss(22,17)+(sm?sm.gain:0));
-  const stall = Math.max(startYd-6, Math.min(96, startYd+gain));
+  /* engine 61: where the drive died is where the chains actually stopped, not a draw */
+  const stall = _fbStall!=null ? _fbStall : Math.max(startYd-6, Math.min(96, startYd+gain));
   const u = rng.r();
   let togo = u<0.24?1 : u<0.42?2 : u<0.56?3 : u<0.68?4 : u<0.78?5 :
                u<0.86?7 : u<0.93?9 : Math.round(rng.range(11,17));
@@ -297,7 +312,8 @@ function rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm){
   // engine 20 (round 106): nobody goes for it deep in his own end, or on a long fourth down in his own half, when nothing
   // forces it (the endgame's own rule goes for it when it must): a punt. Same draws.
   if(ENGINE_V>=20&&kind==="DOWNS"&&(stall<40||stall<55&&togo>=4))kind="PUNT";
-  return {pts:0, kind:kind, stall:stall, togo:togo};
+  return _fbPlays ? {pts:0, kind:kind, stall:stall, togo:togo, plays:_fbPlays}
+                  : {pts:0, kind:kind, stall:stall, togo:togo};
 }
 
 /* Field-goal success by distance (stall yard -> attempt length). */
@@ -322,6 +338,9 @@ function fgOdds(stall){
    draw; with no kp (college football, a pro career begun before it) both stay 0 and nothing changes. */
 let FB_KS=0, FB_PS=0;
 function fbSpecSet(ctx,home){ const K=ctx&&ctx.kp, o=K&&K[home?"home":"away"], d=K&&K[home?"away":"home"];
+  /* engine 61: the play engine's pools ride the SAME setter, so the two can never drift out of step and the
+     eight existing fbSpecSet sites need no edit. Guarded, because 51_plays.js may not be in a given build. */
+  if(typeof fbPlaySet==="function")fbPlaySet(ctx,home);
   FB_KS=o?o[0]:0; FB_PS=d?d[1]:0 }
 function fgDistance(stall){ return (100-stall)+17; }
 
@@ -639,7 +658,10 @@ function gameCtx(h,a,year,step,sea){ const _S=(typeof sea!=="undefined"&&sea)||(
   gp:{home:(typeof gamesPlayedBy==="function")?gamesPlayedBy(_S,h):null, away:(typeof gamesPlayedBy==="function")?gamesPlayedBy(_S,a):null},
   post:(typeof ENGINE_V!=="undefined"&&ENGINE_V>=54&&sea&&sea.phase&&sea.phase!=="week")?true:undefined,
   sh:fbV14()?{home:fbShapeT(h),away:fbShapeT(a)}:undefined, fbn:ENGINE_V>=15&&typeof SEA!=="undefined"&&SEA&&SEA._styles?SEA._styles.norm:undefined,
-  kp:typeof fbKickCtx==="function"?fbKickCtx(h,a):undefined} }
+  kp:typeof fbKickCtx==="function"?fbKickCtx(h,a):undefined,
+  /* engine 61: the men, for the play engine (football/51_plays.js). Same shape and same guard as kp, and
+     undefined below 61, so a career under the gate carries no pl at all and plays exactly as it did. */
+  pl:typeof fbPlayCtx==="function"?fbPlayCtx(h,a):undefined} }
 function fbReport(fav,seed){
   const r=new RNG(seed>>>0), w=SCHEME_KEYS.map(k=>k===fav?fbFavW():1), tot=w.reduce((a,b)=>a+b), n={};
   SCHEME_KEYS.forEach(k=>n[k]=0);
