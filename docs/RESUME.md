@@ -629,7 +629,57 @@ them with no extra rng draws; a flat roster at 61 must reproduce `driveOdds`'s T
 DRIVES, not season wins; and the per-man tally must run through the real path with `ctx`, forcing both `U.engV`
 and `ENGINE_V`.
 
-**Next action:** run `test/sim-ahead.js` and `test/regressions.js`. The `bigTop` change touched `weekWeight` and
+## THE PLAY ENGINE RUNS, AND RATING DECIDES THE DOWN. 19 Dec, engine 61, gated off by default.
+
+**Ian's rule, answered for football at last.** 122,992 series, Kansas City's attack made lopsided (skill men at 85
+and 45, everyone else 60, so the side's MEAN is unchanged and team elo moves not at all) against a flat defence:
+
+        carrier rating | series  | chains moved | mean chance
+              85       | 106300  |   0.8695     |   0.8374
+              45       |  16692  |   0.8079     |   0.7635
+
+An 85 moves the chains 87.0% of the time against a 45's 80.8%, and the only thing separating them is the rating.
+
+**GATE-OFF IS PROVEN, not assumed.** With the default engine at 59 both football goldens return their baseline
+got-hashes unchanged: cfb `5fb84f7b5177da45`, nfl `8391e126d54ddc3f`, 10 and 14 differing cases as before.
+
+**The flat-roster calibration, 120,000 drives a row, through the real path with a real ctx:**
+
+        start 25 balanced    td 0.2167 -> 0.2147  (-0.9%)   fg 0.1561 -> 0.1843
+        start 60 balanced    td 0.2948 -> 0.2935  (-0.4%)   fg 0.1886 -> 0.2375
+        start 25 aggressive  td 0.2852 -> 0.2826  (-0.9%)   fg 0.1238 -> 0.1577
+        start 40 safe        td 0.1227 -> 0.1224  (-0.3%)   fg 0.1802 -> 0.2049
+
+**Touchdowns hold to within about 1%, but every row is NEGATIVE, so there is a small systematic shortfall rather
+than noise.** Not yet explained; `c = o.td^(1/N)` should return `o.td` exactly.
+
+**The field-goal share is up 15 to 25% on every row, and that one is understood.** The stall yard now comes from
+where the chains actually stopped, so a drive that converted four series dies further downfield and reaches
+kicking range more often (punts fell from 43,072 to 37,550 on one row as field goals rose). More faithful to
+football than a `gauss(22,17)` from the start of the drive, but it is a real change to the punt/FG mix, and
+holding the old mix would need the stall distribution calibrated. **A taste call for Ian, like hockey's
+weak-shooter penalty.**
+
+**AN UNEXPLAINED DISCREPANCY, recorded rather than smoothed over:** realized conversion sits about 3 points ABOVE
+the mean chance actually used, in BOTH bands (0.8695 against 0.8374; 0.8079 against 0.7635). `got` is drawn
+against that very `p`, so the two should agree. Until it is explained the band figures above should not be
+quoted as final. Suspect the stopping rule (a drive ends at its first failure, so series counts per drive are not
+independent draws) or the QB blend, which sets `p` from a QB-and-receiver average while the band is keyed on the
+carrier alone.
+
+**THE SILENT NO-OP THAT NEARLY SHIPPED, and the only reason it did not.** `core/20_engine.js:340` is
+`active(t){ const L=this.inj[t]; return L?L.filter(e=>e.w>0):[] }` - "active" means men whose INJURY is active,
+the ones who are OUT, not the men available. The first cut read it as the available list and skipped everyone
+absent from it, so a healthy roster (an empty array) excluded all 40 men, every pool came back null, `ctx.pl` was
+undefined and NO DRIVE EVER TOOK THE PLAY PATH. The flat gate printing "0 drives carried plays" is what caught it.
+A gate that reports what it exercised, not just whether it passed, is the whole reason this was not shipped as a
+working feature.
+
+**Next action:** explain the two numbers above before tuning anything - the sub-1% touchdown shortfall and the
+3-point gap between realized conversion and the chance used. Both are arithmetic questions answerable from the
+`plays` list without Ian. Only after those: whether each snap inside a series should be its own draw, which is
+what would make individual plays, rather than individual series, decide. Also still open from earlier:
+`test/regressions.js` needs a longer timeout than 2400s to finish at all. The `bigTop` change touched `weekWeight` and
 `simStops`, these two tests are the ones that cover them, and NEITHER HAS BEEN RUN SINCE. That is a real gap left
 behind by this session's own work, it needs no answer from anyone, and it is the top of the queue. `regressions`
 had 4 failures of 11376 before the change, so compare against that figure rather than expecting a clean run.
