@@ -56,6 +56,17 @@ replied with one line, and stopped. The rule is correct. The input was wrong, an
 3. **Never end a working session by parking the whole plan on a question**, however reasonable the question. If
    a decision is genuinely needed, record it, pick the reversible default, say which you picked, and carry on.
 
+### DONE / RUNNING / NEXT ACTION
+
+**Done, 19 Dec:** all seven sports measured for whether rating decides a result (scoreboard below); pro football's
+missing `bigTop` fixed; `tools/resume-guard.js` added and tested.
+
+**Running:** nothing.
+
+**Next action:** trace what pro football's `playGame(rng, eloH, eloA, ...)` at `src/football/50_drives.js:470` is
+actually passed, and where those two numbers come from. It takes two elo numbers and no roster, which is the
+likely reason the measurement found player ratings worth zero wins there. Investigation only, no behaviour change.
+
 ### THE UNBLOCKED QUEUE (work that never needs an answer; take the top one)
 
 - **BASEBALL IS ANSWERED, 19 Dec 08:55. Rating DOES decide, and the gearing is what is weak.** See below.
@@ -69,6 +80,8 @@ replied with one line, and stopped. The rule is correct. The input was wrong, an
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
 
+- Which sport to make read its players first. Pro football is the recommended default and work proceeds on it
+  until told otherwise, so this blocks nothing.
 - Whether to regenerate the seven goldens so they accept the archive button glyph and the "out for the season"
   wording. No score, record or result differs; the screens diff says those are the only two causes.
 
@@ -92,9 +105,23 @@ rating changes the result, and even there 40 points on every man buys 21 wins of
 league. Everywhere else, taking a whole roster from 40 to 80 is worth between minus two wins and plus half a win,
 and several seasons come out byte-identical.
 
-**What this means for the plan.** Engine 60 changes how an actor's rating bends a draw that is already reading
-that actor. Six of seven sports are not reading the actor, so engine 60 cannot be the fix for them; it is a
-refinement of something that is not there. The work is to make the simulated result depend on the men at all.
+**What this means for the plan. I got this wrong for an hour, then traced it.** I first wrote that engine 60
+could not be the fix because it only refines a draw that already reads the actor. That is backwards. The engine 60
+header, `src/core/20_engine.js:41-55`, already says what I measured, and says it from the static census:
+
+> Every sport resolves from two team numbers (`playGame(rng, eloH, eloA, planH, planA, opts)`), so a man's
+> rating decides whether he is NAMED and never whether he SUCCEEDS.
+
+`src/core/80_season.js:281` is the call site, and it passes `eloH, eloA`: two numbers, no roster. **So engine 60
+is exactly the mechanism built for this problem**, and wiring more deciding draws to `actorRoll` is the fix, not a
+refinement of something absent. The overnight plan was right; my mid-morning redirect was not.
+
+**And the census was right, which I also got wrong.** Last night I wrote that `draw-census.js` "measures the wrong
+thing" and is unreliable, because it classifies by each draw's own line and so misses baseball's player terms in
+the twenty lines above. Both halves of that now agree with the behaviour: the census found a sport's deciding
+draws name a player essentially nowhere, and the one sport whose player terms sit above the draw line, baseball,
+is the one sport this experiment found responding. The static census and the behavioural test reach the same
+answer by different routes. Treat its number as sound.
 
 **What this experiment does NOT cover, and should next:**
 - It sets a whole roster to one number, so it says nothing about whether rating differences WITHIN a roster
