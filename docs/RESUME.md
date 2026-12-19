@@ -439,7 +439,7 @@ and after elimination. Also confirmed in passing that duplicated week numbers ar
 reproduce from a SCREEN rather than from state, since the complaint is that two views disagree and both views here
 agreed with the data behind them.
 
-## FREE AGENCY IS BUILT FOR THE FOUR PRO LEAGUES. Ian asked for "free agents to sign", 20 Dec.
+## FREE AGENCY IS BUILT FOR THE FOUR PRO LEAGUES. Ian asked for "free agents to sign", 19 Dec.
 
 `core/92_signing.js` now gives nfl, nba, nhl and mlb the kind **"free"**. `null` stays the fallback, so a league
 added later still opts in deliberately. MEASURED on all four, every man read off the roster:
@@ -466,7 +466,7 @@ other two: "The first fax is through." (a letter-of-intent phrase) and the butto
 in." and "The best of your signings."
 
 **ONE CHANGE BEYOND WHAT IAN ASKED FOR, and he has ruled on it:** line 132 read "in this class" for EVERY kind,
-soccer's transfer window included. It is now kind-aware, so soccer reads "in one window". **Ian, 20 Dec: "Keep the
+soccer's transfer window included. It is now kind-aware, so soccer reads "in one window". **Ian, 19 Dec: "Keep the
 rewording."** It stays; do not revert it, and do not ask again.
 
 **THE GOLDENS: all screens, no results, and they were ALREADY FAILING.** Proven, not assumed: a HEAD build with
