@@ -21,11 +21,18 @@ const A=process.argv[4]||'Seattle', B=process.argv[5]||'Baltimore';
       setting every man in U.roster to 80 both SEA.roster and SEA.talent.roster still averaged 56.0. The season
       sim reads those. Any future version of this tool must set SEA.roster[t] and SEA.talent.roster[t] as well,
       must force SEA.elo, and must never call rebuild(). Until it does, its record proves nothing. */
-   const getR=(t)=>(U&&U.roster&&U.roster[t])||[];
-   const setAll=(t,v)=>{ const R=getR(t); if(!R.length)return 0;
-     R.forEach(p=>{ p.r=v; if(p.pot!=null)p.pot=v;
-       if(p.at&&typeof p.at==='object')for(const k in p.at)if(typeof p.at[k]==='number')p.at[k]=v; });
-     return R.length };
+   /* Measured, not guessed: U.roster[t] is the DISPLAY copy, a different array from SEA.roster[t], and the season
+      sim reads SEA.roster and SEA.talent.roster. So set ALL of them. */
+   const stores=(t)=>{ const out=[];
+     if(U&&U.roster&&Array.isArray(U.roster[t]))out.push(U.roster[t]);
+     if(SEA&&SEA.roster&&Array.isArray(SEA.roster[t]))out.push(SEA.roster[t]);
+     if(SEA&&SEA.talent&&SEA.talent.roster&&Array.isArray(SEA.talent.roster[t]))out.push(SEA.talent.roster[t]);
+     return out };
+   const getR=(t)=>{ const a=stores(t); return a.length?a[a.length-1]:[] };
+   const setAll=(t,v)=>{ const A=stores(t); if(!A.length)return 0; let n=0;
+     A.forEach(R=>R.forEach(p=>{ p.r=v; if(p.pot!=null)p.pot=v; n++;
+       if(p.at&&typeof p.at==='object')for(const k in p.at)if(typeof p.at[k]==='number')p.at[k]=v; }));
+     return A[A.length-1].length };
    let strong=0, weak=0, clubs=0;
    for(const t of NAMES){ const n=(t===A)?setAll(t,80):setAll(t,40); if(n){ clubs++; if(t===A)strong=n; else weak+=n } }
    if(!strong)return {err:'could not set '+A};
@@ -40,9 +47,10 @@ const A=process.argv[4]||'Seattle', B=process.argv[5]||'Baltimore';
      let n=0; while(live&&!live.done&&n++<9000){ live.ask?answerLive(live.ask.dp.opts[0][0]):liveTick() } }
    /* Did the edit SURVIVE the season? Every earlier version of this tool was invalid because it did not, so this
       reads the ratings and the elo back at the end and the result is worthless unless they held. */
-   const endR=getR(A), endAvg=endR.length?(endR.reduce((a,p)=>a+p.r,0)/endR.length):null;
-   const other=NAMES.find(t=>t!==A), oR=getR(other), oAvg=oR.length?(oR.reduce((a,p)=>a+p.r,0)/oR.length):null;
-   const held={strongAvgEnd:endAvg, weakAvgEnd:oAvg, strongEloEnd:(SEA.elo?SEA.elo[A]:null),
+   const avgOf=(R)=>R.length?(R.reduce((a,p)=>a+p.r,0)/R.length):null;
+   const endAvg=avgOf(getR(A));
+   const other=NAMES.find(t=>t!==A), oAvg=avgOf(getR(other));
+   const held={strongAvgEnd:endAvg, weakAvgEnd:oAvg, storesSet:stores(A).length, allAvgs:stores(A).map(avgOf), strongEloEnd:(SEA.elo?SEA.elo[A]:null),
                weakEloEnd:(SEA.elo?SEA.elo[other]:null)};
    const rec=(SEA.rec&&SEA.rec[A])?SEA.rec[A].slice(0,2):null;
    if(!rec)return {err:'no record for '+A+', phase '+SEA.phase};
@@ -55,6 +63,8 @@ const A=process.argv[4]||'Seattle', B=process.argv[5]||'Baltimore';
  console.log(`    ${PAGE}  ${r.year}: ${A} with every man at 80, the other ${r.clubs-1} clubs at 40`);
  console.log(`    elo set: the 80 club ${r.eloCheck.strong}, a 40 club ${r.eloCheck.weakSample}`);
  const H=r.held, kept=(H.strongAvgEnd!=null&&H.strongAvgEnd>=75&&H.weakAvgEnd!=null&&H.weakAvgEnd<=45);
+ console.log(`    roster stores found and set: ${H.storesSet}  (U.roster, SEA.roster, SEA.talent.roster)`);
+ console.log(`    each store's average at season end: ${JSON.stringify(H.allAvgs)}`);
  console.log(`    AT SEASON END: the 80 club's men average ${H.strongAvgEnd==null?'?':H.strongAvgEnd.toFixed(1)}, a 40 club's ${H.weakAvgEnd==null?'?':H.weakAvgEnd.toFixed(1)}`);
  console.log(`                   elo ${H.strongEloEnd==null?'?':Math.round(H.strongEloEnd)} v ${H.weakEloEnd==null?'?':Math.round(H.weakEloEnd)}`);
  if(!kept){ console.log('    INVALID: the edit did NOT survive the season, so the record below measures nothing'); }
