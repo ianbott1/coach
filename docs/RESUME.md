@@ -146,7 +146,8 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**Nothing.**
+**Nothing.** Next up: item 2, the offseason of scenes, starting with a live draft night. Hockey and baseball have no
+scene at all, so one of those is the honest target; college football already has Signing Day.
 
 ### The gate: ALL SEVEN goldens MATCH, every hash as published in round 171
 
@@ -170,8 +171,21 @@ Grokbot's ranked list, as it now stands after today:
 3. ~~A season archive~~ **BUILT today.** The "one watched and one simmed" wording is the only part untested: the nav
    test opens the first kept game, not deliberately one of each.
 4. Smarter sim stops, defined by stakes and capped at once per series. Untouched.
-5. **One injury truth**, identical on hub, roster and player page. "All four pro games show nothing on the player
-   page." Untouched, specific and checkable: a good next candidate.
+5. ~~One injury truth~~ **BUILT.** The player page drew nothing because 93_people.js, which owns playerView, held
+   exactly one "inj" and it was a comment about playoffs. It now draws the SAME outFor() badge off the SAME
+   SEA.talent.active entry as the five screens unified in round 143, keyed by the man's roster slot, so there is no
+   second rule to go stale. `test/inj-player-page.js` checks STRING EQUALITY against the badge, not "mentions an
+   injury". All seven: cfb 3 men, nfl 4, ncaab 1, nba 2, nhl 2, epl 1, mlb 1 (put in). College football's golden
+   unmoved at `50cb67144a39d95e`, as a display-only change should be.
+
+   **Two mistakes of mine here, both worth the next session knowing.** I tested pro basketball against a page I had
+   not rebuilt after editing core, and read the stale FAIL as a code fault; rebuild all seven after touching
+   `src/core`. And I called baseball's zero injuries on the user's club "conclusive, not chance" off absence-STEPS
+   (one hurt man counted once per step out), when the engine's own injury log says 12 of the other 29 clubs also
+   finished with none, average 0.9 a club. Zero is ordinary there.
+
+   **Open, and Ian's call, not mine:** baseball injures about one man a club a season, so a player can go seasons
+   without meeting the feature. Changing that moves every dice roll in the sport, so it is balance, not display.
 6. An elimination-night scene before a play-in loss or a game 7. Untouched.
 7. Your side of the chart. 8. Tonight around the league. 9. Contract talks. All untouched.
 
