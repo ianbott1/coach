@@ -50,6 +50,28 @@ const MAX=Number(process.argv[2]||6);
      advLabel:(()=>{ const a=document.getElementById('adv'); return a?(a.innerText||'').trim():'(no #adv button)' })(),
      phaseLabel:(()=>{ try{ return (LEAGUE.phaseLabel?LEAGUE.phaseLabel(SEA.phase):'(no phaseLabel)') }catch(e){ return 'threw '+e.message } })(),
      head:txt().slice(0,170).replace(/\n/g,' / ') };
+   /* Grokbot's report is about AFTER THE FIRST LOSS: "PLAY THE PLAY-IN went dead after the first loss", and the
+      elimination scene never appearing. Boston is the 10 seed in a 9 v 10 game, so losing it ends the season.
+      Play it, lose or win, and report what the screen then offers. */
+   const before={phase:SEA.phase, label:out.atPlayIn.advLabel};
+   let played=null;
+   try{
+     doAdvance();
+     let n=0; while(live&&!live.done&&n++<8000){ live.ask?answerLive(live.ask.dp.opts[0][0]):liveTick() }
+     if(live&&live.g)played={home:live.g.home,away:live.g.away,hp:live.g.hp,ap:live.g.ap};
+     try{ if(live&&!live.done&&typeof leaveLive==='function')leaveLive() }catch(e){}
+     render();
+   }catch(e){ out.playErr=e.message }
+   view='team'; playerSel=null; gameSel=null; render();
+   const txt2=((document.getElementById('view')||document.body).innerText||'');
+   out.afterGame={ wasPhase:before.phase, nowPhase:SEA.phase, year:SEA.year, played:played,
+     advLabel:(()=>{ const a=document.getElementById('adv'); return a?(a.innerText||'').trim().replace(/\n/g,' | '):'(no #adv button)' })(),
+     advDisabled:(()=>{ const a=document.getElementById('adv'); return a?!!a.disabled:null })(),
+     myMatchupNow:(()=>{ try{ const x=SEA.postMatchup(S.myTeam); return x?JSON.stringify(x).slice(0,100):String(x) } catch(e){ return 'threw '+e.message } })(),
+     spectatingNow:(()=>{ try{ return spectating() }catch(e){ return 'threw '+e.message } })(),
+     signingOnNow:(typeof signingOn==='function')?!!signingOn():null,
+     mentionsEliminated:/eliminat|season is over|out of the playoffs/i.test(txt2),
+     head:txt2.slice(0,190).replace(/\n/g,' / ') };
    return out; }, MAX);
  if(r.err){ console.log('    FAIL '+r.err+'  (seasons: '+JSON.stringify(r.seasons)+')'); await b.close(); return }
  console.log(`    reached ${r.atPlayIn.phase} in ${r.atPlayIn.year}, MY CLUB IN THE FIELD`);
@@ -62,5 +84,17 @@ const MAX=Number(process.argv[2]||6);
  console.log(`    LEAGUE.phaseLabel says  "${r.atPlayIn.phaseLabel}"`);
  console.log(`    buttons on screen       ${JSON.stringify(r.atPlayIn.buttons)}`);
  console.log(`    the screen begins       "${r.atPlayIn.head}"`);
+ const A=r.afterGame;
+ if(A){
+   console.log(`    --- after playing that game (${A.wasPhase} -> ${A.nowPhase}) ---`);
+   console.log(`    the game played         ${JSON.stringify(A.played)}`);
+   console.log(`    my matchup now          ${A.myMatchupNow}`);
+   console.log(`    spectating() now        ${A.spectatingNow}`);
+   console.log(`    the ADVANCE button says "${A.advLabel}"   disabled: ${A.advDisabled}`);
+   console.log(`    a scene owns the screen ${A.signingOnNow}`);
+   console.log(`    screen says eliminated  ${A.mentionsEliminated}`);
+   console.log(`    the screen begins       "${A.head}"`);
+ }
+ if(r.playErr)console.log('    playing threw: '+r.playErr);
  if(errs.length)console.log('    page error: '+errs[0]);
  await b.close(); })();

@@ -68,7 +68,27 @@ after the first loss". Chased and partly cleared:
   I read a right answer as the reported bug.
 
 So the state his report lives in is MY CLUB IN THE FIELD, which `tools/measure/playin-button.js` now waits for.
-Until that run lands, nothing here says the button is broken.
+
+**THAT RUN LANDED, and the button is not broken.** Boston reached the play-in in 2030 as the 9 v 10 game against
+New York, with four earlier play-ins correctly only watched. On that screen:
+
+    the ADVANCE button      PLAY THE PLAY-IN, enabled
+    after playing it        pi1 -> pi2, new matchup "East play-in, for the 8 seed" v Atlanta
+    spectating() then       false
+    the button then         PLAY THE PLAY-IN, enabled
+
+Two things this clears, both of which I nearly reported as faults:
+
+- The button works through the whole play-in when your club is in it. His report is specifically "went dead AFTER
+  THE FIRST LOSS", and Boston won. **The losing path is the only state left unreproduced**, and getting a specific
+  loss out of a sim is chancy. That is where the next session should look, and nowhere else.
+- The button's text read "Play the play-inon Balanced" in my probe. `advPlanTag` emits `<small class="advplan">`
+  with no separator, which looks like a fault until you read `_head.html:1028`: `.advance small.advplan{display:
+  block}`. It renders on its own line. The run-together text was an `innerText` artifact of the probe, not a thing
+  any player sees.
+
+**Hours spent: about two, for one cleared report and no fix.** Worth recording as a cost: his list keeps describing
+correct behaviour, and each one still has to be driven to the exact state before it can be believed or dismissed.
 
 ### The night's clock, 23:00 to 08:00
 
