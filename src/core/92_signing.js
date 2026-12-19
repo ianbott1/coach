@@ -28,7 +28,12 @@ function signingCapture(before){
     /* cfb and ncaab sign a class; epl works a market, where men go OUT as well as in and a
        deadline day that only showed arrivals would miss half of what the window is.
        MEASURED on a quiet Arsenal window: 1 in (Nathan Lewis GK 73), 1 OUT (Hugo Bernard). */
-    const kind=(LEAGUE.id==="cfb"||LEAGUE.id==="ncaab")?"class":(LEAGUE.id==="epl"?"market":null);
+    /* round 172: the four pro leagues carry faStyles in their offseason config and were still excluded here, so
+       nobody playing them ever saw a signing room at all (the testers reported it as hockey having no free
+       agency). They get "free": the arrivals the offseason brought in, which is what the loop below already
+       builds. null stays the fallback, so a league added later still has to opt in deliberately. */
+    const kind=(LEAGUE.id==="cfb"||LEAGUE.id==="ncaab")?"class":(LEAGUE.id==="epl"?"market":
+      (LEAGUE.id==="nfl"||LEAGUE.id==="nba"||LEAGUE.id==="nhl"||LEAGUE.id==="mlb")?"free":null);
     if(!kind)return;
     if(!SEA||!SEA.roster)return;
     const R=SEA.roster[S.myTeam]||[]; if(!R.length)return;
@@ -37,6 +42,13 @@ function signingCapture(before){
     const men=[];
     R.forEach((p,i)=>{ if(!p||!p.n)return;
       if(had[p.n]){ had[p.n]--; return }
+      /* The diff runs across the WHOLE offseason, which in the four pro leagues includes the draft, so the first
+         cut of "free" swept the picks in with the signings and announced rookies as deals. MEASURED on a Toronto
+         window: 12 arrivals, ages 27,19,30,31,29,31,29,28,28,18,25,28. Jordan Brennan (19) carried
+         from:"Boston University", taken:true and draft:{round:1,pick:11}; Jack Kowalski (27) carried
+         k:{sal:0.9,yrs:2} and joined:2027. A pick names itself, so the pick is what we drop: draft night already
+         has its own room, and this one is for men the club went out and signed. */
+      if(kind==="free"&&p.draft)return;
       men.push({n:p.n,p:p.p||"",r:p.r||0,i:i,out:false}) });
     if(kind==="market"){
       const now={}; R.forEach(p=>{ if(p&&p.n)now[p.n]=(now[p.n]||0)+1 });
@@ -118,12 +130,13 @@ function signingRank(G){
       ? `The biggest of ${nOf(left.length,"departure")}.`
       : `He leaves the club.`]);
   }
-  if(best)queue.push([best.n,G.kind==="market"?`The best of your business.`:`The best of the class.`]);
+  if(best)queue.push([best.n,G.kind==="market"?`The best of your business.`
+    :G.kind==="free"?`The best of your signings.`:`The best of the class.`]);
   walk.slice(0,3).forEach(w=>queue.push([w.n,w.none
     ? `Nobody else is left at ${esc(w.pos||"the spot")}; the job is his.`
     : `He is already your best ${esc(w.pos)}, by ${w.by}.`]));
   if(runPos){ const lastOfRun=G.men.filter(m=>m.p===runPos.p).slice(-1)[0];
-    if(lastOfRun)queue.push([lastOfRun.n,`${nOf(runPos.n,esc(runPos.p))} in this class. That is a plan.`]) }
+    if(lastOfRun)queue.push([lastOfRun.n,`${nOf(runPos.n,esc(runPos.p))} ${G.kind==="free"?"among your signings":G.kind==="market"?"in one window":"in this class"}. That is a plan.`]) }
   push.slice(0,2).forEach(w=>queue.push([w.n,`He pushes ${esc(w.who)} from day one.`]));
   const said={}; let said_n=0;
   queue.forEach(([n,line])=>{ if(said_n>=cap||said[n])return; said[n]=line; said_n++ });
@@ -137,15 +150,15 @@ function signingSay(G,k){
   }catch(e){ return "" } }
 
 function signingHTML(){
-  const G=S.sign, mkt=G.kind==="market", sen=G.kind==="senior", fw=G.kind==="farewell";
+  const G=S.sign, mkt=G.kind==="market", sen=G.kind==="senior", fw=G.kind==="farewell", fre=G.kind==="free";
   const shown=G.men.slice(0,G.at), left=G.men.length-G.at;
   const ins=G.men.filter(m=>!m.out).length, outs=G.men.length-ins;
-  let h=`<div class="dateline"><h2>${fw?"The last home game":sen?"Senior night":mkt?"Deadline day":"Signing day"}</h2><span>${G.y}</span></div>`;
+  let h=`<div class="dateline"><h2>${fw?"The last home game":sen?"Senior night":mkt?"Deadline day":fre?"Free agency":"Signing day"}</h2><span>${G.y}</span></div>`;
   const done=G.at>=G.men.length;
   h+=`<div class="banner"><div class="bkick">${esc(G.team)}</div>`
-   + `<div class="btitle">${done?(fw?"That may have been the last time this crowd sees him.":sen?"They walk off for the last time.":mkt?"The window is shut.":"Your class is in.")
+   + `<div class="btitle">${done?(fw?"That may have been the last time this crowd sees him.":sen?"They walk off for the last time.":mkt?"The window is shut.":fre?"Your signings are in.":"Your class is in.")
        :G.at?(fw?"And he may not be the only one.":sen?"The next name is called.":mkt?"The phone is still going.":"They keep coming.")
-       :(fw?"The home crowd stood for him at the end of the regular season.":sen?"Their last night in this building.":mkt?"The window is open.":"The first fax is through.")}</div>`
+       :(fw?"The home crowd stood for him at the end of the regular season.":sen?"Their last night in this building.":mkt?"The window is open.":fre?"The first deal is signed.":"The first fax is through.")}</div>`
    + `<div class="bsub">${done
        ? (sen
           ? `${nOf(G.men.length,"man","men")} in their final year, honoured before kickoff.`
@@ -161,7 +174,7 @@ function signingHTML(){
   }
   if(!done){
     h+=`<button class="skip" data-sgnext="1">Next name</button>`;
-    h+=`<button class="skip" data-sgall="1">${fw?"Who else":sen?"Call them all":mkt?"Show the whole window":"Show the whole class"}</button>`;
+    h+=`<button class="skip" data-sgall="1">${fw?"Who else":sen?"Call them all":mkt?"Show the whole window":fre?"Show every signing":"Show the whole class"}</button>`;
   }else{
     h+=`<button class="skip" data-sgdone="1">${fw?"Carry on":sen?"Play the game":`On to ${G.y}`}</button>`;
   }

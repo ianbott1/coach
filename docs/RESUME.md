@@ -439,6 +439,56 @@ and after elimination. Also confirmed in passing that duplicated week numbers ar
 reproduce from a SCREEN rather than from state, since the complaint is that two views disagree and both views here
 agreed with the data behind them.
 
+## FREE AGENCY IS BUILT FOR THE FOUR PRO LEAGUES. Ian asked for "free agents to sign", 20 Dec.
+
+`core/92_signing.js` now gives nfl, nba, nhl and mlb the kind **"free"**. `null` stays the fallback, so a league
+added later still opts in deliberately. MEASURED on all four, every man read off the roster:
+
+        nhl Toronto      10 men, 0 drafted, 10 signed
+        nfl Kansas City  10 men, 0 drafted, 10 signed      (17 before the filter: 7 were picks, a 7-round draft)
+        nba Boston        7 men, 0 drafted,  7 signed
+        mlb Seattle       8 men, 0 drafted,  8 signed
+
+        Free agency 2027 Toronto. Your signings are in. 10 men signed. They are on the roster for 2027.
+        Signed Jack Kowalski LW scouts say ~56. He is already your best LW, by 12. ... Colton Reid D
+        scouts say ~57. The best of your signings.
+
+**THE DEFECT THE FIRST CUT HAD, and how it was caught.** `signingCapture` diffs the roster across the WHOLE
+offseason, and in these four leagues that includes the draft, so the room announced rookies as signings and
+repeated draft night. The advisor flagged it from the ratings alone (52 to 61 reads like picks); the measurement
+settled it. A pick names itself on the roster: Jordan Brennan, 19, carried `from:"Boston University"`,
+`taken:true` and `draft:{round:1,pick:11}`, while Jack Kowalski, 27, carried `k:{sal:0.9,yrs:2}` and
+`joined:2027`. **The filter is `if(kind==="free"&&p.draft)return;`** - drop the picks, keep the signings.
+
+**Five wording sites keyed off the kind, not the three I first found.** Reading the RENDERED screen caught the
+other two: "The first fax is through." (a letter-of-intent phrase) and the button "Show the whole class". Now
+"The first deal is signed." and "Show every signing", plus the title "Free agency", the banner "Your signings are
+in." and "The best of your signings."
+
+**ONE CHANGE BEYOND WHAT IAN ASKED FOR, flagged for him:** line 132 read "in this class" for EVERY kind, soccer's
+transfer window included. It is now kind-aware, so soccer reads "in one window". Correct, but his call to keep.
+
+**THE GOLDENS: all screens, no results, and they were ALREADY FAILING.** Proven, not assumed: a HEAD build with
+none of this change gives ncaab the same hash `06b7e6de41905da1` against `b3c7c57292d47a08` expected, so that
+mismatch is pre-existing and this change is invisible to the two college leagues. Across nhl, nfl, ncaab, epl and
+the HEAD control the ONLY category that differs is `screens`: no score, record or result moved anywhere.
+Regenerating the goldens is still Ian's call, and now has one more reason behind it.
+
+        g-nhl         4 cases   4d8b967adbfb78e1 expected, got 96188e8cd6598498
+        g-nfl        14 cases   682c4cb75b5d465c expected, got 37ab2580e128d558
+        g-ncaab       3 cases   b3c7c57292d47a08 expected, got 06b7e6de41905da1
+        g-epl         2 cases   318a08cb56278d0d expected, got 6d8d5f5750b6d32b
+        g-base-ncaab  3 cases   b3c7c57292d47a08 expected, got 06b7e6de41905da1   (HEAD, no change of mine)
+
+**I reported nfl as "one case" earlier and it is 14.** `tail -3` truncated the list, the same mistake as the
+`head -8` that gave the wrong awards count. Read golden logs with `grep differs`, never a tail.
+
+**Known, NOT fixed, worth Ian's eye:** the room can tell three different men they are "already your best LW",
+because `signingRank` compares each arrival against the OLD roster only (`mineAt` excludes every new man). It
+reads oddly when signings cluster at one position. Baseball also twice fell back to "Nobody else is left at the
+spot", so a position string is not resolving there. Both are the class room's existing behaviour, now more
+visible; neither was touched.
+
 **Next action:** baseball's plan verdict text, the last item of the tester report: it calls one plan "the stronger
 plan before the game" while the hub shows every plan at the same percentage. Read where the verdict string and the
 hub percentage each come from BEFORE measuring, since every item tonight that started with a probe cost a false
