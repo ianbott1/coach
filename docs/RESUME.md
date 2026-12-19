@@ -67,10 +67,28 @@ missing `bigTop` fixed; `tools/resume-guard.js` added and tested.
 holding both browser slots that the decisive event-level tally needed, and their output could not have settled
 anything anyway. Dropping a known-underpowered measurement beats waiting it out.
 
-**Next action:** college football's engine 60 sites (`leagues/cfb/97_zspec.js:22,50`) are the only wired ones left
-untallied, so give the tally a third arm for them and run it at both engines. Football's drives, baseball and
-soccer hold no `ENGINE_V>=60` site at all, so for those the answer is already known without a run: engine 60 cannot
-reach them, and wiring them is new work rather than measurement.
+## COLLEGE FOOTBALL, 21:20: WIRED AND REACHED, EFFECT SIZE NOT ESTABLISHED
+
+Its two sites are not outcome sites at all. `leagues/cfb/97_zspec.js:22` gives the kicker and punter an `r` that
+engine 59 never gives them, and `:50` ages it over four years. The consumer is `fbKickCtx(h,a)` at :36, which
+turns those ratings into a kick and punt adjustment, gated at :36 as well.
+
+        fbKickCtx called 793 times in a simmed season, 0 returning undefined
+        with my specialists at 92:  {"home":[2,9],"away":[-1.467,-6.6]}
+        with my specialists at 40:  {"home":[-1.467,-6.6],"away":[-1.467,-6.6]}
+
+**So the wiring is live and sharply rating-sensitive.** What is NOT established is whether it changes results: the
+season went 8-4 with the 92 kicker and 10-2 with the 40, which is one seed of noise, and my attempt to total points
+for and against returned 0 because I guessed the schedule object's field names wrong instead of probing them.
+
+**And the scale is different in kind from the other two.** 793 kick contexts a season against basketball's 68
+million actor rolls and hockey's 15 million shots. A kicker can only matter on kicks, so even a perfectly wired
+specialist moves a season far less than a shooter does. That is not a fault, it is the size of the surface.
+
+**Next action:** probe the schedule object's real field names (never guess them again) and total points for and
+against, so college football's kicker effect gets a measure rather than a shrug. Football's drives, baseball and
+soccer hold no `ENGINE_V>=60` site at all, so for those the answer needs no run: engine 60 cannot reach them, and
+wiring them is new work rather than measurement.
 
 ### THE UNBLOCKED QUEUE (work that never needs an answer; take the top one)
 
