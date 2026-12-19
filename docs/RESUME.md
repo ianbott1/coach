@@ -209,10 +209,37 @@ and is already priced. It touches `basketball/50_game.js` only, so it rebuilds `
 game it is asked in. Gate it at `ENGINE_V>=61` so engines 59 and 60 are untouched and the goldens cannot move,
 which is the same reversible shape used all day.
 
-**Next action:** build that `subCall` behind `ENGINE_V>=61`: a tired-legs or foul-trouble moment that offers to go
-tighter or deeper for the rest of the game, queued once a side, defaulting to the computer's own choice when
-nobody is watching. Then measure at `ENGV=61` that the rotation actually moves, and at 59 and 60 that the two
-basketball goldens still MATCH. Football's drives, baseball and
+## THE SUBSTITUTION CALL IS NOT MISSING. IT FIRES ON 8% OF GAMES. MEASURED 02:45.
+
+Do not build a new `subCall`: the call the testers asked for already exists and almost never reaches them. This is
+the pro football `bigTop` pattern a second time, and it has a before number now.
+
+        basketball/50_game.js:257   foulCall: "Your star has N fouls, sit him or ride it out?"
+        :692                        queued when BB_FOULQ (true) and the side is human
+        :612 troubleAt              segments 1-3 need X.f >= BB.foulOut-3 (2 fouls), once a half
+                                    segments 4-6 need X.f >= BB.foulOut-2 (3 fouls), once a half
+
+**Measured with `tools/measure/bb-call-rate.js`, Duke, 12 watched games, 44 calls offered in all:**
+
+        read         24    2.00 a game
+        prep         12    1.00 a game
+        close         3    0.25 a game
+        timeout       3    0.25 a game
+        fouls         1    0.08 a game     <- "the core college basketball decision"
+        chase         1    0.08 a game
+
+**So a player meets the foul-trouble call about once every twelve games.** The testers are right that it is
+effectively missing, and wrong only about why: it is written, wired and enabled.
+
+**The likely cause, and the thing to measure next rather than assume.** `BB.starFouls` is 2.6 fouls for a whole
+game, so reaching 2 by segment 3 is uncommon by construction. The threshold itself is the real rule (two in the
+first half is exactly when a real coach sits a man), so the suspect is the foul DISTRIBUTION, not the trigger: if
+a star's fouls arrive evenly rather than in clusters, early foul trouble almost never happens. In real college
+basketball a star picks up two first-half fouls in something like a third of games, against 8% here.
+
+**Next action:** measure the distribution of a star's fouls by segment across many games, so the gap between 8%
+and a third is explained by a number rather than a guess. Then the fix is a threshold or a distribution change,
+whichever the measurement points at, and it is a tuning change rather than a feature build. Football's drives, baseball and
 soccer hold no `ENGINE_V>=60` site at all, so for those the answer needs no run: engine 60 cannot reach them, and
 wiring them is new work rather than measurement.
 
