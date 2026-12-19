@@ -601,6 +601,28 @@ in the play loop.**
 `cmp/att/pyd` and the live play-by-play pick their names, since those must eventually read `plays`. Scale:
 basketball's per-man engine is 921 lines, hockey's 761.
 
+### THE GATE-OFF BASELINE, taken 19 Dec before a line of engine code
+
+        cfb  got 5fb84f7b5177da45   (expected 8fd671f29cb84215)   10 differing cases
+        nfl  got 8391e126d54ddc3f   (expected 682c4cb75b5d465c)   14 differing cases
+        all 24 differing cases across both: category `screens`, nothing else
+
+**With the engine gated OFF these two got-hashes must come back unchanged.** The nfl figure moved from
+`37ab2580e128d558` earlier the same day purely because the `p.draft` filter changed the free agency screens, which
+is exactly why the older hashes in this file could not be used as the baseline.
+
+**`test/regressions.js` TIMED OUT rather than finishing: EXIT=124 at 2400s.** Its five failures are a PARTIAL run
+and not a verdict, though all five are on the 14 Dec known-soft list by name (college basketball's healthy backup,
+college football's chance-shown and its "has fired you" milestone, baseball's chance-shown, soccer's sim-ahead
+stops). It needs a longer timeout to say anything final; do not quote it as a pass.
+
+**How the men will reach a play, following the codebase's own proven pattern.** `rollDrive` does NOT receive
+`ctx` - its signature is `(rng, offElo, defElo, startYd, aggr, dmode, sm)` and all nine call sites pass elo. The
+kicker solves this with a module-level setter: `fbSpecSet(ctx,home)` writes `FB_KS`/`FB_PS`, and that runs
+3,344,584 times against `fgOdds`'s 638,796 reads, so it is set five times per read and measured NOT stale. The
+play engine copies it: `fbPlayCtx(h,a)` added to `gameCtx` beside `kp`, and an `fbPlaySet(ctx,home)` writing the
+two sides' man pools, so no call site changes.
+
 **Gates to write BEFORE the engine, per the advisor:** baseline got-hashes for the cfb and nfl goldens at HEAD
 (the hashes recorded earlier in this file predate the `p.draft` filter and are stale); gate off must reproduce
 them with no extra rng draws; a flat roster at 61 must reproduce `driveOdds`'s TD/FG/none rates counted over
