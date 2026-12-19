@@ -185,9 +185,34 @@ analogue is already proven: basketball and hockey get their per-man effect from 
 **Note the one place football already does this, ungated and live at 59:** its kickers, 17 distinct `FB_KS` values
 in a pro season. That is the shape (b) would take for the rest of the game.
 
-**Next action:** college basketball's mid-game substitutions, which the testers called the core college basketball
-decision. Both football routes are written up in the section above and recorded under the section that a heartbeat
-skips, so they are not this field's business. Football's drives, baseball and
+## COLLEGE BASKETBALL SUBSTITUTIONS, SCOPED 01:15 ON 20 DEC
+
+What exists already: a PRE-GAME rotation, not a mid-game one. `basketball/50_game.js:62` sets the bench's share of
+the minutes (tight 0.12, usual 0.20, deep 0.28), priced against the starters' gap over the bench (measured in that
+comment: college 14.3 sd 3.8, pros 12.0 sd 3.3) and paid back as tired legs in the last two stretches. The benches
+also come in by themselves once a game is decided (`BB.garbage` 13 after 25 minutes, :156 and :470).
+
+What the testers asked for is a CALL during the game, and the machinery for one is already there:
+
+        dp              {k, h (headline), b (the situation), opts}            :245
+        queueCall       (side, dp), keyed by dp.k+stage+side, once a game     :386
+        st.asked[key]   stops it repeating                                     :387
+        halfCall(L)     the half-time call, offered when |lead| < 20           :394
+        closeCall(...)  the late call, with a scouting report                  :403
+
+**So the build is a new `dp` builder in that same shape, whose answer moves the rotation number for the rest of the
+game.** It is contained: one new builder, one queue site, and the effect lands on a variable that already exists
+and is already priced. It touches `basketball/50_game.js` only, so it rebuilds `basketball-coach.html` and
+`basketball-coach-pro.html` and leaves the other five pages alone.
+
+**The honest risk:** it changes the two basketball goldens, because a new call that a human answers changes the
+game it is asked in. Gate it at `ENGINE_V>=61` so engines 59 and 60 are untouched and the goldens cannot move,
+which is the same reversible shape used all day.
+
+**Next action:** build that `subCall` behind `ENGINE_V>=61`: a tired-legs or foul-trouble moment that offers to go
+tighter or deeper for the rest of the game, queued once a side, defaulting to the computer's own choice when
+nobody is watching. Then measure at `ENGV=61` that the rotation actually moves, and at 59 and 60 that the two
+basketball goldens still MATCH. Football's drives, baseball and
 soccer hold no `ENGINE_V>=60` site at all, so for those the answer needs no run: engine 60 cannot reach them, and
 wiring them is new work rather than measurement.
 
