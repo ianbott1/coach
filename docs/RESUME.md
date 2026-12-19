@@ -162,10 +162,22 @@ much a rating decides the season.
 **But state the limit precisely, because it is the whole point of engine 60.** This test sets every man on a club
 to the same number, so the club's aggregate strength carries everything and a per-actor engine has nothing to
 distinguish. Engine 60 exists for the case where ratings DIFFER WITHIN a roster: a star and a scrub resolving
-their own events rather than the club's average resolving both. **That case is still unmeasured**, and it is the
-one worth running next: two clubs of the same mean rating, one flat (all 60s) and one lopsided (half 80s, half
-40s), at engine 59 and at 60. If engine 60 is working, the lopsided club should differ between the engines and
-the flat one should not.
+their own events rather than the club's average resolving both. **MEASURED, 17:50, and engine 60 passes.** `tools/measure/eng60-lopsided.js` holds the club's mean rating constant
+and changes only its shape, across four seeds in two independent pairs:
+
+        roster shape                     seeds 5,11   seeds 23,42   combined
+        flat, every man 60                  -1.0         +1.0         0.0 wins
+        lopsided, half 80 and half 40       -5.0         -3.5        -4.25 wins
+
+**Engine 60 leaves an even roster untouched and costs a star-and-scrub roster about four wins.** The direction
+replicated in both pairs and the flat club straddles zero, which is what a per-actor engine should do: with every
+man identical there is nothing to distinguish, and with stars and scrubs the scrubs stop hiding behind the club's
+average. **So engine 60 does make the individual man's rating decide his own events**, which is the thing Ian has
+been asking for, and it is the first evidence today that any of this works as intended.
+
+Two honest caveats. The lopsided club is slightly stronger on paper (mean 61.3 against 60.0, base 1599 against
+1522) because `teamRating` weights positions, so the shapes are not perfectly matched; engine 60 removes that
+paper advantage and rather more. And four seeds sizes a four-win effect only roughly.
 
 **A note on the day, because it matters more than any of these findings.** Seven measurements, seven
 invalidations, three of them reported to Ian as conclusions about his product before the follow-up overturned
