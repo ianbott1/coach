@@ -33,9 +33,24 @@ pitch, soccer's shot and football's carrier wired in (82 of the 166 deciding dra
 verified under the switch rather than per action, and the seven goldens proving engine 59 is untouched so Ian can
 ship it as a choice and roll back by flipping one constant.
 
-**WAITING ON IAN:** whether the night goes to making engine 60 releasable, or to the testers' list. Asked at 23:10.
-I put that as a menu when his standing preference is one recommendation, which was my error; the recommendation is
-engine 60, because it is his own headline ask and the only item where the work is already built and merely off.
+**DECIDED, 22:55, Ian going to bed and checking back at 08:00: the night goes to making engine 60 releasable.**
+Not 06:15; the freeze is 07:15 and the morning note is written by 07:45.
+
+### The night's clock, 23:00 to 08:00
+
+| until | block | the number it must move | default if it overruns |
+|---|---|---|---|
+| 00:45 | **Baseball's pitch.** 31 outcome draws, the largest flat block in any sport, and the pitcher and batter are both named where the draw happens. | `test/bs-bands.js` monotonic across the pitcher's bands under `ENGINE_NOW=60`, flat on 59. | Wire the pitch alone and leave contact and fielding. |
+| 02:15 | **Soccer's shot.** 27 outcome draws and no rating-driven action at all today. | A new band probe, same three properties. | Skip; depth in baseball beats breadth. |
+| 03:45 | **Football's carrier, finished.** `fb-carrier-bands` records a 0.21-yard spread on 59 and makes no claim; make it claim one on 60. | The band fingerprint differs between 59 and 60, with the spread widening. | Record the baseline and stop. |
+| 05:15 | **The whole switch, verified.** All seven pages under `ENGINE_NOW=60`: every band gate, and the calibration figures still inside their engine 59 bands so the league does not drift. | Every gate MATCH on 60, and flat on 59. | Verify the sports that got wired, name the rest. |
+| 07:15 | **The freeze.** Seven fast goldens once, on engine 59, proving the published behaviour is untouched. | All seven MATCH at their round-171 hashes. | Freeze at 06:45 and drop the last commit. |
+| 07:45 | **The morning note**: what moved, what did not, and the one constant Ian flips. | The census number, before and after. | - |
+
+**Standing decisions for the night, so nothing waits:** every engine change sits behind `ENGINE_V>=60` and
+`ENGINE_NOW` stays 59, so engine 59 must stay byte-identical; a gate that fails on 59 by being flat is CORRECT and
+is not a bug to chase; where wiring a draw would need a balance number changed, record it and leave it for Ian;
+never push, merge or release.
 
 ### What tonight's work changed about the question
 
