@@ -42,6 +42,14 @@ const LEAGUE={
 
   /* 18 weeks, 17 games, one bye each */
   weeks:18,
+
+  /* round 172 (Grokbot: "A big game is next" fired almost every week from week 12). Pro football was the only pro
+     league that never got this number, so weekWeight (99_app.js:4487) fell through to RANK_TOP, the college 25, and
+     called 25 of 32 clubs a top team. Measured on the published build, Kansas City 2026: the big-game stop fired on
+     16 of its 17 games, all of them on "a top-25 opponent". The other pro leagues set 5 over 82 and 162 games; the
+     comment at 4495 says the pros should get the top ten, and 17 games is too few for 5 to be met often.
+     rankTop is deliberately NOT set here: RANK_TOP also prints the rank numbers across every screen. */
+  bigTop:10,
   dates:["Sep 10","Sep 17","Sep 24","Oct 1","Oct 8","Oct 15","Oct 22","Oct 29","Nov 5",
     "Nov 12","Nov 19","Nov 26","Dec 3","Dec 10","Dec 17","Dec 24","Dec 31","Jan 7"],
 
