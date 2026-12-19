@@ -110,10 +110,25 @@ times, and reporting it as a property of the product.
 3. **Half of a club's strength is noise, not roster.** Measured across 30 clubs: correlation 0.68, roster spread
    sd 36.8 against base spread sd 76.6, mean divergence 45 elo. Whether `TB_NOISE` should be that large against
    that spread is a real balance question.
-4. **The open question that could be a genuine bug:** trades refresh the cache explicitly. Does anything refresh
-   it when men DEVELOP, AGE, are SIGNED or DRAFTED? If not, a coach who signs a star would see nothing change,
-   which is close to what the testers describe. **This is the next measurement, and it is cheap:** record
-   `talent.base` and `rosterElo(roster)` for every club across several seasons and watch whether they drift apart.
+4. **That open question is now answered, and there is no bug.** `tools/measure/base-drift.js` records both numbers
+   for all 30 clubs across four offseasons. The cache does not drift apart; it CONVERGES:
+
+        2026 start              corr 0.685   mean gap 45.4 elo
+        2027 after offseason 1  corr 0.847   mean gap 23.4
+        2028 after offseason 2  corr 0.854   mean gap 29.1
+        2029 after offseason 3  corr 0.931   mean gap 22.6
+        2030 after offseason 4  corr 0.893   mean gap 24.0
+
+   So signings, the draft, development and ageing do keep the cache honest. The worst alignment is the FIRST
+   season, and that is `TB_NOISE` at `core/20_engine.js:565`: `u.trueBase[n]=rosterElo(u.roster[n])+rng.gauss(0,26)`,
+   sitting beside `u.perceived[n]`. That noise is a deliberate modelling choice, what a roster does not capture,
+   not an oversight. **The only thing left here is a balance opinion, not a defect:** 26 elo of noise against a
+   roster spread of 36.8 means a new career's clubs are about half roster and half other, and whether that is the
+   right mix is Ian's taste, not a bug to fix.
+
+**So the whole line of enquiry closes with the product working on this axis.** The day's real story is that six
+successive versions of my own experiment measured my own bug, and I reported the third, fourth and fifth of them
+to Ian as findings about his game before the sixth proved them wrong.
 
 **And the engine 60 findings survive this**, because they did not depend on the cache: engine 60 is reached
 83 million times in a simmed basketball season and leaves the score byte-identical on the same dice, while the
