@@ -149,9 +149,23 @@ byte-identical on the same dice. The first half is right and the second was my t
         engine 59    Boston 45-37
         engine 60    Boston 43-39
 
-**So engine 60 does change simmed results.** Whether it changes them in the direction Ian wants is unmeasured; the
-honest state is that nothing reliable is known about engine 60's effect on outcomes, because the one tool that
-tried to measure it was built wrong.
+**So engine 60 does change simmed results**, and the next question is whether it changes them in the direction Ian
+wants. **Measured at 16:50, by the season path this time, with the cache refreshed**, a 10-point edge on every man
+(base 1279 against 1036, chosen because an 80-against-40 gap saturates at 82-0 and cannot show a difference):
+
+        engine 59    62.8 wins a season   (68-14, 66-16, 62-20, 55-27)
+        engine 60    62.0 wins a season   (68-14, 57-25, 58-24, 65-17)
+
+**Eight tenths of a win apart, inside the noise of four seeds.** So engine 60's 83 million calls do not change how
+much a rating decides the season.
+
+**But state the limit precisely, because it is the whole point of engine 60.** This test sets every man on a club
+to the same number, so the club's aggregate strength carries everything and a per-actor engine has nothing to
+distinguish. Engine 60 exists for the case where ratings DIFFER WITHIN a roster: a star and a scrub resolving
+their own events rather than the club's average resolving both. **That case is still unmeasured**, and it is the
+one worth running next: two clubs of the same mean rating, one flat (all 60s) and one lopsided (half 80s, half
+40s), at engine 59 and at 60. If engine 60 is working, the lopsided club should differ between the engines and
+the flat one should not.
 
 **A note on the day, because it matters more than any of these findings.** Seven measurements, seven
 invalidations, three of them reported to Ian as conclusions about his product before the follow-up overturned
