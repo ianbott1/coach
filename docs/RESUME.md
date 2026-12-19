@@ -146,14 +146,34 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**Two fast goldens**, `dist/football-coach-pro.html` and `dist/basketball-coach.html`, logs `g-nfl.log` and
-`g-ncaab.log` in `/private/tmp/claude-501/s/085514742691/scratchpad/`, timeout 3400s each. Four more to follow
-(nba, nhl, epl, mlb), two at a time. College football is already MATCH at `50cb67144a39d95e`.
+**Nothing.**
+
+### The gate: ALL SEVEN goldens MATCH, every hash as published in round 171
+
+    football-coach        50cb67144a39d95e      basketball-coach-pro  b611af532b3d5a1e
+    football-coach-pro    0b0ebaaf3f9564d2      hockey-coach-pro      d06a1d4c9b6ecd31
+    basketball-coach      47ad5b5bf0b3a42f      soccer-coach          4392f062c4e43481
+    baseball-coach-pro    4ed9c78c1e1bf10f
+
+So the archive and its UI move no dice in any sport, which is what lets display work ride on an unchanged engine.
 
 ## Next action
 
-**IAN DECIDES HOW FAR THE SCRUBBER REACHES, and whether the archive gets its UI next.** Branch `offseason-scenes`,
-nothing merged, nothing running.
+**IAN DECIDES WHAT IS NEXT, and whether to merge `offseason-scenes`.** The season archive is DONE: kept at the
+summer commit, reachable by clicking on all seven games, all seven goldens unmoved. Nothing merged, nothing running.
+
+Grokbot's ranked list, as it now stands after today:
+1. ~~Every name a link~~ **measured clean on all seven, no build needed** (see below).
+2. **An offseason made of scenes** with a live draft night. Still open, and now correctly understood: scenes are live
+   beats, not a paginated page. College football already has one, Signing Day, which fires right after the summer
+   commits and owns the screen.
+3. ~~A season archive~~ **BUILT today.** The "one watched and one simmed" wording is the only part untested: the nav
+   test opens the first kept game, not deliberately one of each.
+4. Smarter sim stops, defined by stakes and capped at once per series. Untouched.
+5. **One injury truth**, identical on hub, roster and player page. "All four pro games show nothing on the player
+   page." Untouched, specific and checkable: a good next candidate.
+6. An elimination-night scene before a play-in loss or a game 7. Untouched.
+7. Your side of the chart. 8. Tonight around the league. 9. Contract talks. All untouched.
 
 ### The season archive is BUILT and safe (18 December, afternoon)
 
