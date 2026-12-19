@@ -4,6 +4,39 @@
 
 This replaces the 16 December clock below it, which is spent. The heartbeat steers by THIS section.
 
+### THE DECISIVE FINDING, measured after this plan was first written
+
+**Engine 60 is finished, it works, and it is switched off.** Ian asked, fairly, whether we had not already spent
+hours on ratings deciding outcomes. We had, and this is where that work actually stands.
+
+Same built page, the gate test run twice:
+
+    ENGINE_NOW=59 (what players have)
+      by the actor's rating against a 55:  40:0.600  50:0.600  60:0.600  70:0.600  80:0.600
+      top band minus bottom band: 0.0000      actorScale a 75 against a 55: 1.0000
+      "MATCH on engine 59: the gate holds completely, every band flat and actorScale exactly 1"
+
+    ENGINE_NOW=60
+      by the actor's rating against a 55:  40:0.489  50:0.564  60:0.635  70:0.702  80:0.760
+      top band minus bottom band: 0.2716      actorScale a 75 against a 55: 1.8221
+      basketball's shot:                   40:0.4326 50:0.4948 60:0.5570 70:0.6175 80:0.6746
+
+An average man still lands on the base rate in both, so switching on does not drift the league.
+
+**And the gap that defines the work left.** `ENGINE_V>=60` appears in THREE files only: `src/basketball/50_game.js`
+(4 sites), `src/hockey/50_game.js` (1) and `src/leagues/cfb/97_zspec.js` (2). Throwing the switch today would make
+basketball and hockey rating-driven and leave **baseball, soccer and most of football exactly as flat as now**.
+That is why the census reads 5 of 166.
+
+So the biggest thing available is not wiring more dormant code. It is **making engine 60 releasable**: baseball's
+pitch, soccer's shot and football's carrier wired in (82 of the 166 deciding draws between them), the whole thing
+verified under the switch rather than per action, and the seven goldens proving engine 59 is untouched so Ian can
+ship it as a choice and roll back by flipping one constant.
+
+**WAITING ON IAN:** whether the night goes to making engine 60 releasable, or to the testers' list. Asked at 23:10.
+I put that as a menu when his standing preference is one recommendation, which was my error; the recommendation is
+engine 60, because it is his own headline ask and the only item where the work is already built and merely off.
+
 ### What tonight's work changed about the question
 
 Three of the seven sports in `FEEDBACK-2026-12-17` report a feature as MISSING that this session then measured as
