@@ -489,10 +489,37 @@ reads oddly when signings cluster at one position. Baseball also twice fell back
 spot", so a position string is not resolving there. Both are the class room's existing behaviour, now more
 visible; neither was touched.
 
-**Next action:** baseball's plan verdict text, the last item of the tester report: it calls one plan "the stronger
-plan before the game" while the hub shows every plan at the same percentage. Read where the verdict string and the
-hub percentage each come from BEFORE measuring, since every item tonight that started with a probe cost a false
-start and every one that started with the entry point did not. Football's drives, baseball and
+## BASEBALL'S PLAN VERDICT: THE MACHINERY AGREES WITH ITSELF. The complaint is about ROUNDING.
+
+Measured both paths on Seattle, the hub line and the verdict read off the same moment:
+
+        step   safe  bal  aggr   q.v   hub says                     verdict says
+        0       45    44    43     -1   1 from Swing (as aggr)       the weaker plan, by a shade
+        1       58    49    40     -9   9 from Swing                 the weaker plan, by a lot
+        2       40    49    58     +9   +9 from Swing                the stronger plan, by a lot
+        3       51    55    60     +5   +5 from Swing                the stronger plan, by a fair bit
+        4       47    47    48     +1   +1 from Swing                the stronger plan, by a shade
+
+**They never disagree.** The percentages differ by up to 18 points, the hub's delta equals `q.v` every time, and
+the words track the size. The card shows the BALANCED basis (`planCardPct` = `c - v`: 44, 49, 49, 55, 47) while
+the hub shows the delta, which is exactly what `99_app.js:2598` and the round-137 note describe as the fix. Tested
+on balanced AND on a held aggressive plan, because `:3258` records that the old bug was reported on "every game on
+a non-balanced plan"; both paths are coherent.
+
+**What the tester most likely saw is step 4: `47% 47% 48%` on screen, and the verdict still saying "the stronger
+plan before the game".** That is not the data contradicting itself. The real gap is 0.4681 / 0.4719 / 0.4756, so
+the edge is genuine but smaller than the rounding. `planMag` returns "by a shade" for anything under 2 points, and
+the hub prints "+1", so a sub-rounding edge still gets words. Reading "one plan is stronger" beside three numbers
+that look identical is a fair complaint about PRESENTATION, not a defect in the maths.
+
+**This is a taste call for Ian, like hockey's weak-shooter penalty.** The options are to say nothing below 2
+points (drop the line and the verdict clause), or to keep the words and show a decimal so the screen supports
+them. No change made: nothing here is broken, and which way it should read is his to pick.
+
+**Next action:** nothing in the queue that does not wait on Ian. The six tester complaints are all answered: one
+real defect, now fixed (pro free agency), two features that work but never reach the player (hockey draft night
+and awards), two not reproduced (soccer's Champions League field and its cups), and this one, which is a wording
+call. The open items are all in WAITING ON IAN below. Football's drives, baseball and
 soccer hold no `ENGINE_V>=60` site at all, so for those the answer needs no run: engine 60 cannot reach them, and
 wiring them is new work rather than measurement.
 
