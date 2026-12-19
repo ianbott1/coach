@@ -146,8 +146,8 @@ Release, push to main, merge, publish. Nothing tonight goes to the repo root or 
 
 ## Running
 
-**Nothing.** Next up: item 2, the offseason of scenes, starting with a live draft night. Hockey and baseball have no
-scene at all, so one of those is the honest target; college football already has Signing Day.
+**Nothing.** Next up: a draft night for the four pro sports, built on the `signingOn()` takeover that already
+powers Signing Day and Deadline Day. Pro football first.
 
 ### The gate: ALL SEVEN goldens MATCH, every hash as published in round 171
 
@@ -165,9 +165,30 @@ summer commit, reachable by clicking on all seven games, all seven goldens unmov
 
 Grokbot's ranked list, as it now stands after today:
 1. ~~Every name a link~~ **measured clean on all seven, no build needed** (see below).
-2. **An offseason made of scenes** with a live draft night. Still open, and now correctly understood: scenes are live
-   beats, not a paginated page. College football already has one, Signing Day, which fires right after the summer
-   commits and owns the screen.
+2. **An offseason made of scenes** with a live draft night. **SURVEYED on all seven before writing any code**
+   (`tools/measure/offseason-survey.js`), because I had twice asserted things about this build that a run then
+   contradicted. I was wrong again: I had told Ian hockey and baseball have no draft at all. Every drafting sport
+   has one, with a board, an objective and in two cases a lottery.
+
+   What is actually true, measured by simming a season, opening the offseason, committing it and reading what owns
+   the screen afterwards:
+
+       sport                draft?                              scene after the commit?
+       college football     no, recruiting                      YES  Signing Day, #view gone
+       college basketball   no, men declare FOR the NBA draft   YES  Signing Day, #view gone
+       soccer               no, "No draft in English football"  YES  Deadline Day, #view gone
+       pro football         yes, board + objective              no,  a grouphead in the normal view
+       pro basketball       yes, board + objective              no,  same
+       hockey               yes, board + lottery                no,  same
+       baseball             yes, board + lottery                no,  same
+
+   **The four sports with no scene are exactly the four with a draft, and exactly the four pro games Grokbot calls
+   flat.** The three that have a scene are the three with no draft. So the gap is not a missing draft: it is that a
+   draft is a page you read while recruiting is a night you live through.
+
+   And the machinery already exists and is proven in two different sports: the same `signingOn()` takeover renders
+   as Signing Day in the college games and Deadline Day in soccer, with `#view` absent entirely while it holds. A
+   draft night should reuse that, not invent a framework beside it.
 3. ~~A season archive~~ **BUILT today.** The "one watched and one simmed" wording is the only part untested: the nav
    test opens the first kept game, not deliberately one of each.
 4. Smarter sim stops, defined by stakes and capped at once per series. Untouched.
