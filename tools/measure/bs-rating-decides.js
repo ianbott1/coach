@@ -49,6 +49,15 @@ const A=process.argv[3]||'Seattle', B=process.argv[4]||'Baltimore';
    if(!strong)return {err:'could not set '+A};
    /* DO NOT call rebuild(): measured, it reverts every rating (80.0 -> 56.0). And SEA.elo does not track a roster
       edit (rosterElo 1425 -> 1932 while SEA.elo stayed 1545), so the sim keeps using the old strength. Set both. */
+   /* THE CACHE. core/20_engine.js:328: eff(t,w) returns base[t]+slope*w+ar+injuries and reads no roster, and
+      core/20_engine.js:565 seeds trueBase from rosterElo(roster)+TB_NOISE while core/98_trades.js:158 updates
+      base on a trade. So base is a CACHE of roster strength. Five versions of this tool edited rosters and elo
+      and never refreshed that cache, which is why they all measured nothing. Refresh it. */
+   try{ for(const t of NAMES){ const R=getR(t);
+        if(R.length&&typeof rosterElo==='function'&&SEA.talent&&SEA.talent.base&&SEA.talent.base[t]!=null)
+          SEA.talent.base[t]=rosterElo(R) } }catch(e){ return {err:'base: '+e.message} }
+   const baseCheck={mine:(SEA.talent&&SEA.talent.base)?Math.round(SEA.talent.base[A]):null,
+                    theirs:(()=>{ const o=NAMES.find(t=>t!==A); return (SEA.talent&&SEA.talent.base)?Math.round(SEA.talent.base[o]):null })()};
    const eloFix={};
    try{ for(const t of NAMES){ const R=getR(t); if(R.length&&typeof rosterElo==='function'){ const e=rosterElo(R);
         /* PINELO=1 keeps every club's elo at the 40-rated value while the men stay at 80. That separates the two:
@@ -69,7 +78,7 @@ const A=process.argv[3]||'Seattle', B=process.argv[4]||'Baltimore';
    const rec=(SEA.rec&&SEA.rec[A])?SEA.rec[A].slice(0,2):null;
    if(!rec)return {err:'no record for '+A+', phase '+SEA.phase};
    const others=NAMES.filter(t=>t!==A).map(t=>(SEA.rec&&SEA.rec[t])?SEA.rec[t][0]:null).filter(x=>x!=null);
-   return {engSeen:engSeen, engU:engU, held:held, eloCheck:eloCheck, rec:rec, clubs:clubs, strong:strong, weak:weak, phase:SEA.phase, year:SEA.year,
+   return {baseCheck:baseCheck, engSeen:engSeen, engU:engU, held:held, eloCheck:eloCheck, rec:rec, clubs:clubs, strong:strong, weak:weak, phase:SEA.phase, year:SEA.year,
      otherHi:Math.max.apply(null,others), otherLo:Math.min.apply(null,others),
      otherAvg:others.reduce((a,b)=>a+b,0)/Math.max(1,others.length)}; }, [N,A,B,PIN,SEED,ENGV]);
  const SEEDS=String(process.env.SEEDS||'5').split(',').map(Number);
@@ -78,7 +87,7 @@ const A=process.argv[3]||'Seattle', B=process.argv[4]||'Baltimore';
    if(one.err){ console.log(`    seed ${sd}: FAIL ${one.err}`); continue }
    const H=one.held, ok=(H.strongAvgEnd!=null&&Math.abs(H.strongAvgEnd-N)<=2&&H.weakAvgEnd!=null&&H.weakAvgEnd<=45);
    all.push({sd:sd, W:one.rec[0], L:one.rec[1], ok:ok, stores:H.storesSet, othAvg:one.otherAvg});
-   if(all.length===1)console.log(`    engine in force: ENGINE_V ${one.engSeen}, u.engV ${one.engU}`);
+   if(all.length===1)console.log(`    engine ${one.engSeen}; talent.base refreshed from the roster: mine ${one.baseCheck.mine}, theirs ${one.baseCheck.theirs}`);
    console.log(`    seed ${String(sd).padStart(3)}:  ${String(one.rec[0]).padStart(3)}-${String(one.rec[1]).padStart(3)}` +
      `   stores ${H.storesSet}, held ${ok?'yes':'NO -> this seed measures nothing'}, the 40 clubs averaged ${one.otherAvg.toFixed(1)}`);
  }

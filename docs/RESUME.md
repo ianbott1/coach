@@ -86,7 +86,40 @@ scoreboard again at `ENGV=61` and see whether a club of 80s finally wins. Revers
 - Whether to regenerate the seven goldens so they accept the archive button glyph and the "out for the season"
   wording. No score, record or result differs; the screens diff says those are the only two causes.
 
-## THE ANSWER, 19 December 14:10: a club's strength is ONE NUMBER, and the roster does not feed it
+# RETRACTION, 19 December 15:10. THE SIMULATION IS RATING-DRIVEN. Everything below it today was measuring my own bug.
+
+**Read this before anything else in this file.** With `talent.base` refreshed from the roster, which is the one
+step all six earlier versions of the experiment missed, pro basketball answers emphatically:
+
+        Boston, every man at 40, base 1036      36.3 wins a season  (4 seeds)
+        Boston, every man at 80, base 2008      81.5 wins a season  (82-0, 82-0, 80-2, 82-0)
+
+**A swing of 45 wins in 82.** A club of 80s goes unbeaten against a league of 40s, which is exactly what it should
+do. The engine obeys player quality ferociously.
+
+**So this morning's seven-sport scoreboard is withdrawn in full.** Every "rating is worth nothing" figure in it,
+across all seven games, came from editing roster arrays and `SEA.elo` while leaving `talent.base` stale. `eff`
+reads `base`. I never refreshed it, so I was measuring a cache that had not been told anything had changed, six
+times, and reporting it as a property of the product.
+
+**What is actually true, and worth Ian's attention:**
+
+1. **The sim is rating-driven through `talent.base`.** Not a problem.
+2. **`base` is a CACHE**, seeded from `rosterElo(roster)` plus `TB_NOISE` (gaussian, sd 26) at
+   `core/20_engine.js:565`, and refreshed on a trade at `core/98_trades.js:158`.
+3. **Half of a club's strength is noise, not roster.** Measured across 30 clubs: correlation 0.68, roster spread
+   sd 36.8 against base spread sd 76.6, mean divergence 45 elo. Whether `TB_NOISE` should be that large against
+   that spread is a real balance question.
+4. **The open question that could be a genuine bug:** trades refresh the cache explicitly. Does anything refresh
+   it when men DEVELOP, AGE, are SIGNED or DRAFTED? If not, a coach who signs a star would see nothing change,
+   which is close to what the testers describe. **This is the next measurement, and it is cheap:** record
+   `talent.base` and `rosterElo(roster)` for every club across several seasons and watch whether they drift apart.
+
+**And the engine 60 findings survive this**, because they did not depend on the cache: engine 60 is reached
+83 million times in a simmed basketball season and leaves the score byte-identical on the same dice, while the
+same fixture played at elo 2008 against 1036 swings 29 points a game.
+
+## SUPERSEDED, 19 December 14:10: "a club's strength is ONE NUMBER, and the roster does not feed it"
 
 Ian has been asking for days why ratings do not drive behaviour. Here is the mechanism, found by tracing the call
 chain rather than by reading around it.
