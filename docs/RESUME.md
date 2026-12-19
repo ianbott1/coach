@@ -529,11 +529,25 @@ field and its cups), and this one, a wording call. The wording calls sit in WAIT
         cfb Alabama      40 men, 40 rated.  QB 76 / 64 / 58 (Nico Nixon, Dax Navarro, Tanner Duval)
         both: 10 positions, 4 deep - QB RB WR WR2 OT EDGE DT LB CB S
 
-**They are unreachable at drive time, and that is the whole defect.** `gameCtx(h,a,year,step,sea)` at
-`football/50_drives.js:637` RECEIVES the team names and does not pass them through: it returns `fav`, `seed`, `gp`,
-`post`, `sh`, `fbn`, `kp` and nothing else. Hockey's returns `tm:[h,a,year,step]`; football's does not. So
-`rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm)` has two team numbers and a field position, and all nine
-of its call sites pass `home?eloH:eloA`. No man can enter.
+**CORRECTION, same day, before a line of engine code: "no man can enter" was WRONG, and it was committed.** The
+roster DOES reach a drive, through engine 14. `fbShapeT(t)` at `50_drives.js:143` reads `SEA.roster[t]` AND
+`SEA.talent.active(t)`, so injuries come with it, and `fbDriveMod(O,D,plan)` at `:147` turns the side's attributes
+into the drive's own rates:
+
+        td:   c.arm*m("arm")*O.arm - c.covT*D.cov          arm against coverage
+        gain:(c.blk*m("blk")*O.blk - c.rsh*D.rsh)*FB43BR() blocking against pass rush
+        brk:  c.spd*m("spd")*O.spd - c.tklB*D.tkl - c.spdD*D.spd
+        to:  -c.acc*O.acc - c.hnd*O.hnd + c.covI*D.cov + c.tklF*D.tkl
+        sus:  c.str*O.str + c.accS*O.acc + c.hndS*O.hnd - c.strD*D.str
+
+reaching the engine as `sm`, which `rollDrive` already adds (`sm.gain`). **The pass/rush term designed above would
+have DUPLICATED engine 14 outright.** It is not built, and must not be.
+
+**So what football is really missing is PLAYS, not players.** `gameCtx` still passes no team identity (`fav`,
+`seed`, `gp`, `post`, `sh`, `fbn`, `kp`; hockey's returns `tm:[h,a,year,step]`), and `rollDrive` still resolves a
+WHOLE DRIVE in about three dice: one for TD/FG/none, one `gauss(22,17)` for yards, one for fourth down. No down is
+played, so no quarterback throws and no back carries. The roster shapes a drive's RATES; no man performs an
+action. That is the gap against Ian's rule, and route (a), a real play engine, is what closes it.
 
 **The one thing football already resolves per man is the kicker, and it is the template to copy.**
 `fbKickCtx(h,a)` (cfb `97_zspec.js:36`, and nfl's own of the same shape) is gated at `ENGINE_V>=60`, returns
@@ -550,11 +564,18 @@ what a great quarterback behind a poor line, or a strong run defence, does relat
 implies. That is also exactly what `eng60-lopsided.js` was probing when it found 0.0 for a flat roster and -4.25
 for a lopsided one at the same mean.
 
-**The design, to be built behind `ENGINE_V>=61` so nothing ships until Ian switches it on:** a `fbPlayCtx(h,a)`
-in the same shape as `fbKickCtx`, giving each side a pass term and a rush term built from the starters
-(pass: QB, WR, WR2, OT against EDGE, CB, S; rush: RB, OT against DT, LB), each centred on the league mean so an
-average roster shifts nothing, consumed by `driveOdds` as a log-odds shift and by the gain draw. Scale for
-comparison: basketball's working per-man engine is 921 lines, hockey's 761, football's drive file 1263.
+**The design, corrected: build PLAYS, not another team-level term.** Behind `ENGINE_V>=61`, a gated path inside
+`rollDrive` that loops downs, picks the acting men for each snap from the 40 (QB, RB, WR, WR2, OT against EDGE,
+DT, LB, CB, S) and resolves each with `actorRoll`, which already works per man and is measured: 68,574,390 calls
+in a basketball season, 0 fallbacks, 80s out-converting 40s by +0.2359. It returns today's result shape PLUS a
+`plays` list, so all nine call sites keep working untouched. Engine 14's existing `sm` stays as the CALIBRATION
+TARGET: a flat roster at 61 must reproduce `driveOdds`'s TD/FG/none rates, counted over drives.
+
+**Open questions to settle by measurement before coding, not by reading:** which of the three roster arrays a
+trade actually changes; whether `rosterElo` includes `u.spec` (it must not, or kicker centring double-counts);
+whether `hkShotP` gates on `r - mean` (the side's own weighted mean, which is the right pattern for the 40, since
+league-mean centring would count level twice); and where `cmp/att/pyd` and the live play-by-play pick their names,
+since those must eventually read `plays`. Scale: basketball's per-man engine is 921 lines, hockey's 761.
 
 **Next action:** run `test/sim-ahead.js` and `test/regressions.js`. The `bigTop` change touched `weekWeight` and
 `simStops`, these two tests are the ones that cover them, and NEITHER HAS BEEN RUN SINCE. That is a real gap left
