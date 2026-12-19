@@ -36,6 +36,40 @@ ship it as a choice and roll back by flipping one constant.
 **DECIDED, 22:55, Ian going to bed and checking back at 08:00: the night goes to making engine 60 releasable.**
 Not 06:15; the freeze is 07:15 and the morning note is written by 07:45.
 
+### THE CENSUS NUMBER IS THE WRONG MEASURE. Read this before planning from it.
+
+**Baseball's plate appearance is already deeply player-driven**, and the plan below was written believing it was
+not. `src/baseball/50_game.js`, `pa()` at line 421, builds the outcome table from:
+
+    line 437-439   the PITCHER's stuff and control, each against his own rating, moving k, s1, s2, bb and hr
+    line 433-436   the HITTER's power, contact and eye, moving hr, s2, s1, bb and k
+    line 423       the platoon, this batter's hand against this pitcher's throwing hand
+    line 440       the fielding behind him
+
+The draw itself, line 442, is `let u=rng.r()` walking that table. **So every player term sits in the twenty lines
+ABOVE the draw**, and `tools/measure/draw-census.js` classifies by what a draw's OWN LINE does. Its "5 of 166"
+counts player mentions on the dice-roll line, which for baseball gives the wrong answer completely.
+
+**Do not plan engine work from that number.** The honest measure is behavioural: does the outcome move with the
+acting man's rating? That is what the band tests do, and `test/bs-bands.js` MATCHes (all five advice bands fire,
+360 reads). The right next question for each sport is a band probe, not a grep and not the census.
+
+### Pro basketball's play-in: what is NOT the bug
+
+Grokbot: "the elimination-night scene never appeared across two play-in losses, and PLAY THE PLAY-IN went dead
+after the first loss". Chased and partly cleared:
+
+- `advLabel()` at `99_app.js:1396` returns "Sim to your next game, or the end" when `spectating()` is true, before
+  the league's own "Play the play-in" label at `nba/85_postseason.js:25` is ever consulted.
+- `spectating()` is true when `SEA.postMatchup(my)` is falsy in a postseason phase.
+- But `_nextFor` DOES handle pi1 and pi2 (`nba/85_postseason.js:116-121`), seeding and searching the play-in pairs.
+- **And reaching phase `pi1` is not the same as being in the play-in.** Boston at 45-37 was seeded sixth or better,
+  so it WATCHED the play-in, and the generic button label was then correct. Two runs of my probe stopped there and
+  I read a right answer as the reported bug.
+
+So the state his report lives in is MY CLUB IN THE FIELD, which `tools/measure/playin-button.js` now waits for.
+Until that run lands, nothing here says the button is broken.
+
 ### The night's clock, 23:00 to 08:00
 
 | until | block | the number it must move | default if it overruns |
