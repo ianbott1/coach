@@ -263,7 +263,33 @@ first half is exactly when a real coach sits a man), so the suspect is the foul 
 a star's fouls arrive evenly rather than in clusters, early foul trouble almost never happens. In real college
 basketball a star picks up two first-half fouls in something like a third of games, against 8% here.
 
-## THE HOCKEY OFFSEASON: NOT ESTABLISHED, AND THREE OF MY PROBES WERE WRONG. 05:00.
+# FOUND IT, 05:40: FOUR LEAGUES ARE EXCLUDED FROM FREE AGENCY BY ONE LINE
+
+The testers are right about hockey's free agency, and the cause is a whitelist.
+
+        src/core/92_signing.js:31
+        const kind=(LEAGUE.id==="cfb"||LEAGUE.id==="ncaab")?"class":(LEAGUE.id==="epl"?"market":null);
+        if(!kind)return;
+
+**The signing room is built for cfb, ncaab and epl only.** For nfl, nba, nhl and mlb `kind` is null and
+`signingCapture` returns at once, so no free agency room is ever created. Note what those four are: **exactly the
+leagues that carry `faStyles` in their offseason config**, so the configuration and the code disagree.
+
+**Confirmed by measurement, the same probe on two pages:**
+
+        ncaab (whitelisted)   signingOn becomes TRUE at the staff-commit moment
+        nhl   (not)           signingOn is false there and through ten advances after it
+
+Two further things worth knowing about that function: it also returns silently when no men qualify (:46), and its
+body ends in a bare `catch(e){}` (:50), so a throw inside it would vanish without a trace. Neither is the cause
+here, but either would hide the next one.
+
+**The fix is not purely mechanical.** Extending the whitelist needs a `kind` that means something for a pro
+league: cfb and ncaab sign a recruiting CLASS, epl works a transfer MARKET with men leaving as well as arriving,
+and a pro league wants neither of those exactly. That is a design question about what a pro free agency room shows,
+so it is recorded rather than patched.
+
+## SUPERSEDED: "not established, and three of my probes were wrong", 05:00
 
 Recording this as unfinished rather than guessing a fourth time. What IS established, by measurement:
 
@@ -286,10 +312,10 @@ Recording this as unfinished rather than guessing a fourth time. What IS establi
    `91_draftnight.js:79` says outright: "null (the default, and every other league) keeps draftScore." **It is
    optional by design.** Pro football has a custom board; everyone else uses the default scoring.
 
-**Next action:** find how draft night is actually ENTERED before probing for it again: grep what sets `S.sign` and
-whatever `S.draft` equivalent exists, and which offseason step calls them, then check whether hockey's `run` or
-`open` reaches that step. Only then is there a question about hockey specifically. Do not test for invented
-function names a fourth time; read the entry point first. Football's drives, baseball and
+**Next action:** do for draft night what was just done for free agency: find where it is ENTERED (what sets its
+state, and which offseason step calls it) and whether a league whitelist excludes hockey there too, since the same
+shape of bug would produce the same tester complaint. Read the entry point first; three probes for invented
+function names already failed on this item. Football's drives, baseball and
 soccer hold no `ENGINE_V>=60` site at all, so for those the answer needs no run: engine 60 cannot reach them, and
 wiring them is new work rather than measurement.
 
