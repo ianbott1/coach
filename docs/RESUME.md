@@ -416,10 +416,33 @@ meaningless, and `divOf` does not exist, so a per-division table needs a differe
 sane and `SEA.cup`/`SEA.lcup` both carry a winner, a draw list and an out list, so nothing obvious is wrong, but
 what the testers saw disagree has not been reproduced and no claim should be made either way.
 
-**Next action:** reproduce the cup disagreement itself rather than inspecting state around it. Find which SCREEN
-shows cup standing (`src/leagues/epl/97_views.js` and `src/soccer/75_screens.js` both mention cups) and compare
-what two of them say about the same cup at the same moment, since "disagreeing with themselves" is a claim about
-two views, not about the data behind them. Football's drives, baseball and
+## THE CUP DISAGREEMENT IS NOT REPRODUCED, 10:00, AFTER A GENUINE ATTEMPT THAT FOOLED ME FIRST
+
+Ran an Arsenal season to its cup eliminations and looked for a week where the state says OUT while a cup fixture
+is still scheduled. **Seven such weeks appeared, from week 30 on**, and that looked like the testers' complaint.
+
+It was my filter. The two fixtures still listed at week 30 are:
+
+        {"week":35,"home":"RB Leipzig","away":"Arsenal","euro":"ko:po:2:0","ecomp":"ucl","cup":true,"title":"play-off"}
+        {"week":36,"home":"Arsenal","away":"RB Leipzig","euro":"ko:po:2:1","ecomp":"ucl","cup":true,"title":"play-off"}
+
+**Both are CHAMPIONS LEAGUE play-off legs.** Soccer has three cups, a schedule row carries `euro` and `ecomp` to
+say which competition it belongs to, and `cup:true` is a GENERIC flag across all of them. I filtered on `cup`
+alone, so I counted European nights as FA Cup fixtures and called a correct state a contradiction. Being out of
+the FA Cup while still in Europe is exactly right.
+
+**So: no disagreement found.** The cup state, the schedule and the FA Cup view agree at every week checked, before
+and after elimination. Also confirmed in passing that duplicated week numbers are expected, not a fault:
+`epl/05_league.js:58` documents that a cup week is two advances on one week.
+
+**What a future attempt should do differently:** filter on `ecomp` (or the absence of `euro`), never on `cup`, and
+reproduce from a SCREEN rather than from state, since the complaint is that two views disagree and both views here
+agreed with the data behind them.
+
+**Next action:** baseball's plan verdict text, the last item of the tester report: it calls one plan "the stronger
+plan before the game" while the hub shows every plan at the same percentage. Read where the verdict string and the
+hub percentage each come from BEFORE measuring, since every item tonight that started with a probe cost a false
+start and every one that started with the entry point did not. Football's drives, baseball and
 soccer hold no `ENGINE_V>=60` site at all, so for those the answer needs no run: engine 60 cannot reach them, and
 wiring them is new work rather than measurement.
 
