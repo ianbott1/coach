@@ -747,12 +747,25 @@ accumulated down by down. Real football does the latter, and doing it here means
 which is the very thing that moved the punt/FG mix Ian has not yet ruled on. Deliberately left alone rather than
 tuned twice.
 
-**Next action:** nothing further on the play engine until Ian rules on the field-goal mix, since every remaining
-step runs through the yardage model. Unblocked work elsewhere, in order: the free agency draft filter is measured
-on a FIRST offseason only, and a man drafted in-game who signs elsewhere years later may still carry `draft` and
-so vanish from the room - test a third and fourth offseason and key on the draft YEAR if so. Then: where
-`cmp/att/pyd` and the live play-by-play pick their names, since both must eventually read `plays` rather than
-inventing their own. Then: which of the three roster arrays a trade actually changes. The `bigTop` change touched `weekWeight` and
+**THE DRAFT FILTER HOLDS PAST THE FIRST OFFSEASON.** The worry was that a man drafted in-game who signs elsewhere
+years later would still carry `draft` and so vanish from the room. Measured over four Toronto offseasons
+(`tools/measure/fa-years.js`):
+
+        2027: 12 new names, 2 carry a draft object (0 of them aged 24+), room showed 10
+        2028:  6 new names, 2 carry a draft object (0 of them aged 24+), room showed  4
+        2029:  4 new names, 1 carries a draft object (0 of them aged 24+), room showed  3
+        2030: 10 new names, 0 carry a draft object (0 of them aged 24+), room showed 10
+
+**Every man carrying `draft` is 18 or 19 and was drafted the year before; the 24-plus column is 0 in all four
+years.** So no veteran signing is being hidden. Four offseasons, one team, one seed - if a longer career ever does
+surface one, the fix is to key on the draft YEAR against the current year, which is a one-line change.
+
+**GATE-OFF RE-CHECKED after the snap change too:** nfl returns `8391e126d54ddc3f`, the baseline, unchanged.
+
+**Next action:** where `cmp/att/pyd` and the live play-by-play pick their names. Both invent their own men today,
+and both must eventually read the `plays` list the engine now produces, or a box score will disagree with the
+drive it came from. Read both entry points before measuring. Nothing on the play engine's own calibration until
+Ian rules on the field-goal mix, since every remaining step there runs through the yardage model. The `bigTop` change touched `weekWeight` and
 `simStops`, these two tests are the ones that cover them, and NEITHER HAS BEEN RUN SINCE. That is a real gap left
 behind by this session's own work, it needs no answer from anyone, and it is the top of the queue. `regressions`
 had 4 failures of 11376 before the change, so compare against that figure rather than expecting a clean run.
