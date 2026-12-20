@@ -415,7 +415,32 @@ clean-tree hash measured earlier, so nothing at 59 moved.
 and `40 safe` is out by roughly 5 standard errors. The fg moves are all inside 1.5 SE and the stall barely moves;
 it is the td column, which IS the gate, that is wrong.
 
-**Running:** the same gate against the OLD ladder's build, to find out whether tonight's per-position change caused
+## THE td FAILURE IS PRE-EXISTING IN ENGINE 61, AND THE ENGINE IS NOT READY TO SHIP. 04:46.
+
+The old ladder's build returned numbers IDENTICAL to the new one, to the last digit, td 0.1172 -> 0.1292 included.
+
+**That is expected once stated plainly, and it matters twice over.** The gate uses a FLAT squad, every man rated
+60, so every man's deviation from his own side's mean is zero and WHICH man acts cannot change any probability.
+The ladder is invisible to this gate by construction.
+
+1. **The td break is therefore NOT caused by tonight's ladder change**, which stays, exactly as the branch written
+   before the run said it would.
+2. **But the break is real, and it is in engine 61, which was written tonight.** A flat squad must reproduce the
+   engine-off touchdown rate and it does not: `40 safe` goes 0.1172 to 0.1292, about 10% and some 5 standard
+   errors, and `25 balanced` goes 0.2138 to 0.2203. **It was missed all night because attention was on field
+   goals**, and the fg column is the one that does pass.
+3. **The per-position ladder is therefore UNVERIFIED.** A flat squad cannot test it. It needs a lopsided run
+   (one man 85, the rest 60, at a position) checking that the credited shares follow 85/15 for QB and 56/44 for
+   WR2, and there was no time for that before the freeze. It is measurement-backed but unproven.
+
+**THE STANDING DEFAULT SETTLES WHAT HAPPENS: "any engine that will not calibrate is dropped, not shipped
+uncalibrated."** Engine 61 is already gated off and `ENGINE_NOW` stays 59, so nothing is shipped and no page
+moves. **Engine 61 must NOT be switched on until the td break is fixed.** That is the one hard conclusion of the
+night about tonight's own build.
+
+**Running:** THE FREEZE. `node --max-old-space-size=8192 test/regressions.js`. Log:
+`/private/tmp/claude-501/s/085514742691/scratchpad/freeze-regressions.log`  All seven pages were rebuilt from the
+committed source first, which also undid the deliberate old-ladder build of `dist/football-coach-pro.html`.
 this or whether the engine was already failing it. Log:
 `/private/tmp/claude-501/s/085514742691/scratchpad/fb-stall-old.log`  **Do not start a second copy.**
 
