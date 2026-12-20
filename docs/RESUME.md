@@ -165,7 +165,24 @@ roster shape reaches the team rates, but no individual takes the chance.
 **Note on the timestamps in this section:** they were written from estimate, not read from the clock, so treat the
 ORDER as reliable and the exact minutes as approximate. The clock was 21:44 when the sweep was stopped.
 
-## SOCCER'S STRIKERS DO NOT MATTER. A clean null, 23:26, and this is the night's real finding.
+## RETRACTED, 23:55: THE SOCCER NULL WAS MY INSTRUMENT, NOT THE GAME.
+
+**Do not act on the figures below.** They were measured by mutating `p.r` after `newDynasty`, and soccer's goal
+rate comes from a CACHED team elo (`core/20_engine.js:330` returns `this.base[t]+this.slope[t]*w+this.ar[t]+s`;
+`soccer/11_deep.js:57` caches `rosterElo`). A rating change made after the cache is built never reaches the rate.
+
+**The tell:** the whole-squad-at-45 arm returned 1.644 goals a game with scores 78/53, 63/48, 116/54 - byte for
+byte the all-at-60 arm. Identical output from different ratings is not a null, it is an instrument that is not
+being read. **Ian was told the null in chat, so the retraction was given to him in chat too.**
+
+**What the numbers DO still say, and it is sharper than the null:** every arm where the whole squad shares one
+rating is identical (45 and 60 both give 78/53 at seed 5), while both MIXED arms differ from it (strikers at 45
+gives 89/59, strikers at 85 gives 81/52). So the absolute LEVEL is not read live, but differences WITHIN the squad
+are. That is consistent with team strength coming from the cached elo while selection and ordering read ratings
+directly - and it is also why football's play-engine measurements were valid: `fbPlayP` reads `off.r` off the pool,
+not the cache.
+
+**Superseded figures, kept only so the retraction is checkable:**
 
 Every striker set to one rating, rest of squad 60, three full Arsenal seasons an arm (`tools/measure/sc-striker.js`):
 
@@ -183,7 +200,18 @@ rating points shifts the squad mean roughly 14 points, so the input really did v
 This is Ian's rule failing at the sharp end of a whole sport: "Every pixel of player movement and action should
 ultimately be determined by their rating." In soccer, the men who score are not deciding whether goals happen.
 
-**Running:** `tools/measure/sc-squad.js`, the same three arms but setting the WHOLE SQUAD to 45, 60 and 85. Log:
+**Running:** `sc-cache.js`, four cells - squad at 45 and at 85, each without and with a refresh of
+`SEA.talent.base`, one season a cell at seed 5. Log:
+`/private/tmp/claude-501/s/085514742691/scratchpad/sc-cache.log`  **Do not start a second copy.**
+`sc-squad.js` was KILLED mid-run and its log is void.
+
+**How to read the four cells.** As-is cells should both reproduce 78 for in 53 games at seed 5. If the refreshed
+cells then differ from each other, the cache was the whole story. If elo prints NaN, `talent.base` is not keyed by
+team name and the test itself is void. If the refresh leaves elo unchanged, `rosterElo` does not read `p.r`, and
+the next place to look is `ar` or `at` (the squad sums of `r` and `ar` both came to 1825, so `ar` mirrors `r`).
+**Any whole-squad null is to be treated as instrument failure, never as a finding.** And do not hand-poke `base`
+as the permanent fix: the football trade moved `talent.base` from 1689 to 1603 through the game's own path, so
+find what `tdApply`/`tdDo` calls and use that.
 `/private/tmp/claude-501/s/085514742691/scratchpad/sc-squad.log`  **Do not start a second copy.**
 
 **WHY THIS RUNS BEFORE THE BUILD.** The striker arms moved only 4 of 24 men, so the squad mean shifted about 6.7
@@ -219,7 +247,18 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action:** read `sc-squad.log` when it lands and take the branch above. If team rating DOES move goals, build
+**Next action:** read `sc-cache.log` and take the branch above. Then, whatever it says, go back to the ORIGINAL
+question, which no arm has yet answered: **in soccer, count whether the 85 or the 45 scores the goals.** Team
+goals a game
+was always the wrong yardstick anyway - football's engine 61 is mean-preserving and did NOT move scoring; its
+yardstick was credit SHARE, 1.59 to 2.10. An engine 62 built on that template would leave equal-rated strikers with
+no deviation from their own mean, so a team-goals test cannot separate it by construction.
+
+The scorer count is close: the `gl` log dumped earlier was a KEEPER'S, and `core/80_season.js:21` writes
+per-position `keys`, so those column sums mixed saves in with goals. Re-sum OUTFIELDERS ONLY and check the total
+against the team's 88 league goals; `core/93_people.js:282-284` carries the column labels. Needs nobody's answer.
+
+**Superseded:** read `sc-squad.log` when it lands and take the branch above. If team rating DOES move goals, build
 ENGINE 62 so the finishers' quality moves the side's goal rate, on the football template and verified by
 `sc-striker.js` separating at 62 while a flat squad still reproduces the old rate. If team rating does NOT move
 goals either, do NOT build the shooter engine: record that soccer's goal rate is close to rating-blind, which is a
