@@ -28,6 +28,11 @@ const OPP=process.argv[4]||'Denver', FLAT=+(process.argv[5]||60), N=+(process.ar
      for(let i=0;i<N;i++){ const res=rollDrive(rng,oe,de,start,aggr,null,null);
        k[res.kind]=(k[res.kind]||0)+1;
        if(res.plays){ withPlays++; plays+=res.plays.length } }
+     /* THE fg COLUMN BELOW IS NOT A GATE. It compares driveOdds's stated o.fg against the realized rate, and
+        those differ even with the play engine OFF (at start 25: o.fg 0.1561, realized 0.1335). Reading it as a
+        gate is what produced a false "field goals are up 15-25%" figure; against the right baseline the rise was
+        41%. The real check is engine-off realized against engine-on realized: tools/measure/fb-stall.js.
+        The td column IS a gate, because driveOdds's td rate is what the engine is built to reproduce. */
      const td=(k.TD||0)/N, fg=((k.FG||0))/N;
      out.push({start:start,aggr:aggr,oTd:Math.round(o.td*10000)/10000, gotTd:Math.round(td*10000)/10000,
        driftPct:Math.round((td-o.td)/o.td*1000)/10, oFg:Math.round(o.fg*10000)/10000, gotFg:Math.round(fg*10000)/10000,
