@@ -165,10 +165,18 @@ roster shape reaches the team rates, but no individual takes the chance.
 **Note on the timestamps in this section:** they were written from estimate, not read from the clock, so treat the
 ORDER as reliable and the exact minutes as approximate. The clock was 21:44 when the sweep was stopped.
 
-**Running:** `tools/measure/sc-flat.js`, three full Arsenal seasons with one striker at 85 and another at 45 and
-the rest of the squad at 60, counting goals. Log:
-`/private/tmp/claude-501/-Users-ianbott/b8058027-2cfc-4043-a286-04087cfe91e1/tasks/bst3ufq5e.output`
-**Do not start a second copy.** It is slow because a soccer season has to be run OUT, for the reason below.
+**Running:** `tools/measure/sc-striker.js`, three arms (every striker at 45, then 60, then 85, rest of squad 60),
+three full Arsenal seasons each, reading league goals straight from the game scores. Log:
+`/private/tmp/claude-501/s/085514742691/scratchpad/sc-striker.log`  **Do not start a second copy.**
+
+**THE GOAL-COUNTING ROUTE WAS ABANDONED AFTER FOUR HEARTBEATS, deliberately.** `car` turned out to be BACKSTORY
+generated at dynasty creation, not live accumulation - which is why a striker showed 14 goals after 12 advances and
+why three full seasons produced a delta of 0 for every player, star and scrub alike. Live per-match stats sit in
+the packed `gl` log, and decoding it did not resolve either: at width 11 the squad column sums came to
+[221, 135, 762, 69900, 68] against a real league total of 88 goals in 53 games. 69900 is plainly minutes; nothing
+matched 88. **Four heartbeats on one instrument is itself the waste Ian asked not to see, so the approach was
+dropped rather than pushed further.** The replacement needs no decoding: set every striker to the same rating and
+read the team's league goals from the scores, which are already validated.
 
 **THREE INSTRUMENT ERRORS ON THIS ONE MEASUREMENT, all caught before reporting, and the fixes are worth keeping:**
 1. `p.gl` is NOT a goal count. It is a packed per-match log, groups of 11, laid out by `core/80_season.js:20` as
@@ -180,12 +188,17 @@ the rest of the squad at 60, counting goals. Log:
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action:** read that log when it lands. If the 85 striker outscores the 45 by something like football's 1.59,
-soccer already answers to rating and is CANCELLED like phases 2, 3 and baseball - then go to the overflow queue,
-starting with the hockey weak-shooter default and the baseball rounding default, both of which have stated answers
-and need no decision. If soccer is flat, build its per-man chance engine as ENGINE 62 on the football template:
-log-odds on the deviation from the side's own mean, a closed-form correction so the side's mean is preserved,
-gated so pages at 59 are untouched, proven by a flat-squad gate and the gate-off golden. Needs nobody's answer.
+**Next action:** read `sc-striker.log` when it lands. **If goals a game rise clearly from the 45 arm to the 85
+arm, soccer already answers to striker rating at team level** - that is the football-before-61 position, the sharp
+end is not flat, and the honest call is to CANCEL the soccer build too and move to the overflow queue rather than
+add a fourth cancelled item's worth of code. **If goals barely move, that is the night's real finding**: soccer
+ignores rating where it matters most, and the per-man chance engine gets built as ENGINE 62 on the football
+template - log-odds on the deviation from the side's own mean, a closed-form correction so the side's mean is
+preserved, gated so pages at 59 are untouched, proven by a flat-squad gate and the gate-off golden.
+
+**Either way, go next to the overflow queue, which has stated defaults and needs no decision:** the hockey
+weak-shooter floor, then the baseball plan-verdict rounding, then baseball's shown chance against real win rates.
+Needs nobody's answer.
 
 ### THE DECISIVE FINDING, measured after this plan was first written
 
