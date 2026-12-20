@@ -128,6 +128,19 @@ function hlFullLabel(){ return (typeof HL_SPORT!=="undefined"&&HL_SPORT.fullLabe
    because the engine still reads S.plans and nothing else, so a rewatch of an old game is unchanged when the
    default changes later. S.plans is cleared each summer (the summer commit below); the standing order is not. */
 function planDef(){ const d=S.planDef; return d&&typeof PLANS!=="undefined"&&PLANS[d]?d:null }
+/* round 162 (engine 63): a gameplan you have never touched resolves to YOUR ASSISTANT, not to Balanced. Measured
+   20 Dec (tools/measure/plan-cost.js, six seasons a cell): Balanced collects a fit of 0 for every club, since
+   bsFitZ returns 0 for it, while the plan a roster suits collects BS17.e*|z|. Arizona leans contact and wins 66.7
+   on the default against 79.0 on Small ball; Minnesota leans power and wins 59.8 against 77.8 on Swing for the
+   fences. The league's lean is centred (93 of 180 club-seasons lean power), so EVERY club has a better plan than
+   the default and only the direction changes: the default was a 12-to-18-win tax on not choosing. It also split
+   the two ways of not engaging, since Sim ahead has written "auto" since round 89 (:4536) while a weekly advance
+   kept Balanced, against the rule that a player who sims is not punished. Below 63, Balanced, so no released
+   career moves. Picking Balanced by hand still plays Balanced; like every other plan it reverts to the standing
+   order, or now to the assistant, at the next game. */
+function planAutoV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=63 }
+function planAuto(){ return planAutoV()?"auto":"balanced" }
+const PLAN_AUTO_L="Assistant", PLAN_AUTO_D="Your assistant sets tonight's plan from the matchup.";
 /* planFor is the REPLAY reader: line 819 replays every recorded step through it, so it answers with the record and
    nothing else. A step with no stored key replaying under today's standing order would be the round-110 fault over
    again, where a 3-1 came back 0-0. The standing order is applied where a plan is CHOSEN, not where one is read. */
@@ -626,7 +639,7 @@ function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".
     paneToResult();                               /* round 137: the second handover site, the one that hands on with a
                                                      game still to play. The other is in doAdvance. */
     stashCoach();
-    live=null; plan=planDef()||"balanced";   /* round 151: the next game starts on your standing order */
+    live=null; plan=planDef()||planAuto();   /* round 151: the next game starts on your standing order */
     loadCoach((S.turn||0)+1);
     handoff=true; save(); render(); return;
   }
@@ -651,7 +664,7 @@ function resolveWeek(step){
   S.steps++;
   skipCupNight();
   skipOffDaysNow();
-  if(isHotSeat())plan=planDef()||"balanced";               // one coach: your gameplan stays as you set it
+  if(isHotSeat())plan=planDef()||planAuto();               // one coach: your gameplan stays as you set it
   paneToResult();
   flash={type:wasPost?"post":"week",step:step,cup:wasCup};     // a live playoff game gets its result card too
   // on a phone the result card is on the Team view: a game finished from Scores showed only the bracket (Instinct,
@@ -847,7 +860,7 @@ function rebuild(){
        disagreed, so a standing order was stored, shown as set, and then ignored at kickoff. */
     /* round 151: a career opens on its standing order unless a plan was already chosen for the step in hand. Read
        the record directly, never through planFor, which is the replay reader and has to stay a pure read. */
-    plan=(S.plans&&S.plans[planKey(SEA.step,SEA.half)])||planDef()||"balanced";
+    plan=(S.plans&&S.plans[planKey(SEA.step,SEA.half)])||planDef()||planAuto();
     SEA.plan=plan;
   replayCarousel();
   auditTrophies();
@@ -1487,7 +1500,7 @@ function doAdvance(){
   // no live game to play (a bye, or watching turned off): still hand over
   if(isHotSeat() && (S.turn||0) < coachCount()-1){
     S.plans[before]=plan;
-    paneToResult(); stashCoach(); live=null; plan=planDef()||"balanced";   /* round 151: the next game starts on your standing order */
+    paneToResult(); stashCoach(); live=null; plan=planDef()||planAuto();   /* round 151: the next game starts on your standing order */
     loadCoach((S.turn||0)+1);
     handoff=true; save(); render(); return;
   }
@@ -1498,7 +1511,7 @@ function doAdvance(){
   S.steps++;
   skipCupNight();
   skipOffDaysNow();
-  if(isHotSeat())plan=planDef()||"balanced";
+  if(isHotSeat())plan=planDef()||planAuto();
   if(isHotSeat()){ stashCoach(); loadCoach(0) }
   LEAGUE.ui.afterAdvance(ph);
   paneToResult();
@@ -3151,10 +3164,10 @@ function guideForCall(dp){ return guideNote("call_"+(GUIDE_CALL[dp.k]?dp.k:"situ
 function planPickerHTML(wp){
   return `
   <div class="planbox"><div class="planlab">Your gameplan</div>
-    <div class="plans">${Object.keys(PLANS).map(k=>
+    <div class="plans">${(planAutoV()?["auto"]:[]).concat(Object.keys(PLANS)).map(k=>
       `<button class="planbtn" data-plan="${k}" aria-pressed="${plan===k}">
-        ${esc(PLANS[k].l)}</button>`).join("")}</div>
-    <div class="pland plandesc">${esc((PLANS[plan]||PLANS.balanced).d||"")}</div>${planFitHTML(wp)}
+        ${esc(k==="auto"?PLAN_AUTO_L:PLANS[k].l)}</button>`).join("")}</div>
+    <div class="pland plandesc">${esc(plan==="auto"?PLAN_AUTO_D:(PLANS[plan]||PLANS.balanced).d||"")}</div>${planFitHTML(wp)}
   </div>`;
 }
 /* round 72: the gameplan you last chose carries over; when it doesn't suit tonight, a line says so (Instinct: a 34%

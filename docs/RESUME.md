@@ -2334,6 +2334,56 @@ arm is already measured: 71.1 / 60.9 / 59.8 / 66.7 becomes 77.6 / 79.0 / 77.8 / 
 **Open for Ian, not to be built:** whether Balanced should ever be the right call, or stay the plan that takes no
 view and therefore collects nothing.
 
+## THE UNTOUCHED GAMEPLAN NOW RESOLVES TO YOUR ASSISTANT, AT ENGINE 63. BUILT AND MEASURED, 15:30.
+
+**Gated at 63** because 62 is already taken (`grep -ohE "ENGINE_V>=[0-9]+" src/` tops out at 62), which also keeps
+this morning's 62-minute engine-60 gate valid. `planAutoV()` and `planAuto()` sit next to `planDef()`
+(`99_app.js:141`). Five sites changed: `:863` on a career load, and the four standing-order refreshes at `:642`,
+`:667`, `:1503` and `:1514`. My earlier note said there was ONE such site; there are four, found by printing them
+rather than trusting the note. `:2548` (`planFree`) and `:3178` force Balanced deliberately, to compute your edge
+BEFORE your plan, and are untouched.
+
+**The picker is honest about it.** An `Assistant` button is drawn first at 63 only, and its description reads "Your
+assistant sets tonight's plan from the matchup": it names WHO chooses, never WHICH plan, so "the game never tells
+the player which plan is best" still holds. Checked, not assumed: `planFitWords` returns "" for a plan that is not
+a PLANS key (its `v` has no `auto`, so the comparison is NaN), and `planScoutHTML` draws both plans' ranks whatever
+the plan is, so round 110's evidence-not-answer surface is unchanged. The click handler (`:5173`) is generic
+(`plan=b.dataset.plan`), so the new button needed no handler work.
+
+**Measured on the REAL control, not a sim loop** (`scratchpad/bs-e63.js`; every "default" figure before this came
+through `simAdvance`, which is why this was checked). Eight presses of the actual Play button, untouched:
+
+        engine   steps played on   picker buttons                          description
+        59       balanced x8       safe, balanced, aggressive              Balanced's own
+        63       auto x8           auto, safe, balanced, aggressive        the assistant line
+
+**The new default collects what the auto arm promised** (six seasons a cell, `ENG=63`):
+
+        club                        was (balanced)   now (assistant)   what it plays
+        Minnesota, power            59.8             79.8              aggressive 972/972
+        Arizona, contact            66.7             79.0              safe 972/972
+        hockey Toronto              42.0             43.0              varies by matchup
+        college basketball Duke     20.2             19.8              balanced 284, aggressive 75
+
+**College basketball was the one sport where the new default looked worse, and twelve seeds settle it as noise:**
+paired against explicit Balanced on the same seeds, `[+1,0,0,0,0,0,+2,-3,0,0,0,-4]`, mean -0.33 wins of 30 at
+0.7 SE, with EIGHT of the twelve seasons byte-identical because the assistant picks Balanced there anyway. Six
+seeds had read -2.1, which is why it got twelve.
+
+**Old careers: engine 59 is byte-identical on ALL SEVEN**, this build against a build of `git archive HEAD`
+(`scratchpad/e59proof.sh`): baseball a4dd6bc3b71d9249, basketball pro a7ae5329b010a0f4, college basketball
+47ad5b5bf0b3a42f, pro football 29f442b3887274ff, college football 50cb67144a39d95e, hockey 46e53d6f41e8aa42,
+soccer 4392f062c4e43481. Seven identical, none moved. Compared build against build, never against the goldens,
+which are stale from before today.
+
+**Behaviour change worth knowing:** picking Balanced by hand still PLAYS Balanced, but it now reverts to the
+assistant at the next game rather than to Balanced. Balanced only ever looked sticky because it was the fallback;
+every other plan already reverted this way. It is in the code comment.
+
+**Not done:** no tier and no re-record (neither is warranted: engine 59 is identical on all seven and the goldens
+were already stale). Pro football is still unexplained, since BOTH extremes beat Balanced for Denver, which a
+symmetric fit cannot produce. College football's plans are still unmeasured.
+
 ### WAITING ON IAN (a heartbeat does not stop for these)
 
 **Basketball cannot be switched on by itself, and hockey is no longer a reason not to.** Measured 20 Dec:
