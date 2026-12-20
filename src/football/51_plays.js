@@ -45,7 +45,20 @@ const FB61_W=0.02;
 /* How often each man at a position is the one who acts, by depth. A starter takes most of the snaps; the fourth
    man is a rotation body. Not tuned against anything yet: it is a declared assumption, and the per-man tally is
    what will test it. */
-const FB61_DEPTH=[0.62,0.24,0.10,0.04];
+/* round 174: MEASURED, not guessed. The old ladder, [0.62,0.24,0.10,0.04], was invented when this engine was
+   written tonight and never checked. Three Kansas City seasons at engine 59, decoding the game's own d.pn over
+   3,738 credits (tools/measure/fb-depth.js), say the game allocates 70.7% / 27.0% / 2.2% / 0.0%. The old tail was
+   wildly heavy: it handed 14% of plays to the third and fourth man where the game gives 2.2% and nothing at all,
+   letting deep backups sway outcomes they never touch. And one ladder cannot serve every position, since the same
+   run measured QB at 85/15, RB at 79/21, WR at 65/26/9 and WR2 at 56/44.
+     d.pn credits only the men who handle the ball, so QB, RB, WR and WR2 are measured while the linemen and the
+   five defensive positions are NOT. Those fall back to the measured aggregate, far closer than the old guess but
+   still a fallback: defensive backs in particular rotate more than any of this allows. */
+const FB61_DEPTH=[0.707,0.270,0.023];
+const FB61_DEPTH_BY={ QB:[0.85,0.15], RB:[0.79,0.21], WR:[0.65,0.26,0.09], WR2:[0.56,0.44] };
+/* the SAME weights must feed the draw in fbPlayMan and the expectation in fbPlayP, or the correction that holds
+   the pair's mean at the base is computed over a different ladder than the one actually drawn from. */
+const fbDepthW=(pos,i)=>{ const L=FB61_DEPTH_BY[pos]||FB61_DEPTH; return L[i]!=null?L[i]:0 };
 
 /* One side's men, grouped by position, best first, with the injured left out.
    `talent.active(t)` is the same source fbShapeT reads, and its NAME IS A TRAP that cost this engine a silent
@@ -99,7 +112,7 @@ function fbPlayMan(pool,pos,u){
   const L=pool&&pool.by&&pool.by[pos];
   if(!L||!L.length)return null;
   let x=(u<0?0:u>1?1:u), acc=0;
-  for(let i=0;i<L.length;i++){ acc+=(FB61_DEPTH[i]!=null?FB61_DEPTH[i]:0.02);
+  for(let i=0;i<L.length;i++){ acc+=fbDepthW(pos,i);
     if(x<=acc||i===L.length-1)return L[i] }
   return L[0];
 }
@@ -123,8 +136,8 @@ function fbPlayP(base,off,def,offPool,defPool,pos,dpos){
   /* expected conversion over both depth ladders, so the pair's mean is the base */
   const OL=(offPool.by&&offPool.by[pos])||[], DL=(defPool.by&&defPool.by[dpos])||[];
   let Tw=0, ex=0;
-  for(let i=0;i<OL.length;i++){ const ow=(FB61_DEPTH[i]!=null?FB61_DEPTH[i]:0.02);
-    for(let j=0;j<DL.length;j++){ const dw=(FB61_DEPTH[j]!=null?FB61_DEPTH[j]:0.02), w=ow*dw;
+  for(let i=0;i<OL.length;i++){ const ow=fbDepthW(pos,i);
+    for(let j=0;j<DL.length;j++){ const dw=fbDepthW(dpos,j), w=ow*dw;
       if(!(w>0))continue; Tw+=w;
       ex+=w*sg(L0+((OL[i].r-om)-(DL[j].r-dm))*FB61_W) } }
   const corr=(Tw>0&&ex>0)?b/(ex/Tw):1;

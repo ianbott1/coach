@@ -377,7 +377,38 @@ page names checked against `dist/` one by one (the eighth file there is `index.h
 correct, so it belongs to Ian and only once he has decided the current output IS correct. **Until then the suite
 cannot catch a new regression on four of the fourteen baselines**, which is the real cost of leaving it.
 
-**Running:** `tools/measure/fb-depth.js`, three Kansas City seasons at ENGINE 59, decoding `d.pn` and tallying how
+## ENGINE 61's DEPTH LADDER WAS WRONG, AND IT IS NOW MEASURED. 04:35.
+
+Three Kansas City seasons at engine 59, 3,738 credits from the game's own `d.pn` (`tools/measure/fb-depth.js`):
+
+        depth rank | credits |  share  | the old FB61_DEPTH said
+            1      |   2644  |  70.7%  |  62.0%
+            2      |   1011  |  27.0%  |  24.0%
+            3      |     83  |   2.2%  |  10.0%
+            4      |      0  |   0.0%  |   4.0%
+
+        QB   n= 380   85% 15%  0% 0%        WR   n= 845   65% 26%  9% 0%
+        RB   n=1610   79% 21%  0% 0%        WR2  n= 903   56% 44%  0% 0%
+
+**Two faults, both mine, both from tonight.** The tail was wildly heavy: the old ladder handed 14% of plays to the
+third and fourth man where the game gives 2.2% and nothing at all, letting deep backups sway outcomes they never
+touch. And a single ladder cannot serve positions running from QB's 85/15 to WR2's 56/44.
+
+**Fixed** with per-position ladders in `src/football/51_plays.js`, applied through one `fbDepthW(pos,i)` used by
+ALL THREE call sites, because the draw in `fbPlayMan` and the expectation in `fbPlayP` must walk the same ladder or
+the correction that holds the pair's mean at the base is computed over a ladder nobody draws from. **`d.pn` credits
+only ball-handlers, so QB, RB, WR and WR2 are measured and the linemen and all five defensive positions are NOT**;
+they fall back to the measured aggregate, which is far closer than the old guess but is still a fallback, and
+defensive backs in particular rotate more than it allows. That limit is written into the code, not just here.
+
+**Gate verified:** fast cfb still MATCH 50cb67144a39d95e, and fast nfl gives 29f442b3887274ff, byte for byte the
+clean-tree hash measured earlier, so nothing at 59 moved.
+
+**Running:** `tools/measure/fb-stall.js`, the flat-squad calibration, engine off against engine on. Log:
+`/private/tmp/claude-501/s/085514742691/scratchpad/fb-stall2.log`  **Do not start a second copy.** This is the
+check that could still catch a real mistake: a flat squad has no deviation from its own mean, so engine 61 must
+reproduce the engine-off rates exactly. If it does not, the ladder change broke the correction and the right answer
+is to revert it rather than ship it, exactly as the field-goal lesson says.
 often the first, second, third and fourth man at each position is credited. Log:
 `/private/tmp/claude-501/s/085514742691/scratchpad/fb-depth.log`  **Do not start a second copy.**
 
