@@ -4608,9 +4608,13 @@ function halfReveal58(g){
   if(!best)return null;
   if(best[0]===g.hp&&best[1]===g.ap)return null;                 /* the break score IS the final: it gives the game away */
   return {h:best[0],a:best[1],label:B[1],foot:B[2]} }
-function advPlanTag(){ try{ if(typeof PLANS==="undefined"||!PLANS[plan]||S.off||(live&&!live.done)||!SEA||SEA.phase==="done")return "";
+function advPlanTag(){ try{ if(typeof PLANS==="undefined"||(!PLANS[plan]&&plan!=="auto")||S.off||(live&&!live.done)||!SEA||SEA.phase==="done")return "";
   const has=SEA.phase==="week"?myGamesIn(SEA.step).length>0:!!(SEA.postNext&&SEA.postNext(S.myTeam));
-  return has?`<small class="advplan">on ${esc(PLANS[plan].l)}</small>`:"" }catch(e){ return "" } }
+  /* engine 63: the default is your assistant, and the guard above used to empty this tag for it, so the Play button
+     named Balanced at 59 and named nothing at 63. Name the assistant instead, which says who is choosing and not
+     which plan. Measured 20 Dec: "Play Mar 26on Balanced" at 59, "Play Mar 26" at 63 before this. */
+  const lab=plan==="auto"?PLAN_AUTO_L:PLANS[plan].l;
+  return has?`<small class="advplan">on ${esc(lab)}</small>`:"" }catch(e){ return "" } }
 function myGamesIn(w){ const my=S.myTeam; return SEA.gamesFor?SEA.gamesFor(my,w):SEA.sched.filter(g=>g.week===w&&(g.home===my||g.away===my)) }
 /* the step after your nth game from here */
 function afterGames(n){ let c=0; for(let w=SEA.step;w<LEAGUE.weeks;w++){ c+=myGamesIn(w).length; if(c>=n)return w+1 } return LEAGUE.weeks }

@@ -2422,6 +2422,88 @@ over 16 seeds is worth +1.37 wins of 17, the assistant is worth nothing, and it 
 games. Whether that is the fit being too small, the pick threshold being too high, or 17 games being too few to
 collect anything is UNMEASURED. College football's plans are still entirely unmeasured.
 
+## A CODE READING OF WHY FOOTBALL'S ASSISTANT DECLINES. 16:05. THE "NO-OP" HEADLINE IS WRONG: SEE 16:17 BELOW.
+
+**Measured, in `cpuPlanOf` (`93_attrs.js:243`), read uncut:** on the simmed path (`human` false, which is every
+game a player advances through rather than watches, since `decideHook` is null there) the plan is chosen from
+`sportPlanFitC(t,pl)` ALONE and must clear `PLAN_PICK_MIN`, 12 Elo. The `planVs` opponent term is gated behind
+`human&&opp`, so a simmed game never sees it. (There is no `PLAN_P`; earlier notes of mine called it that.)
+
+        sport       roster fit alone      best edge WITH the opponent     assistant's picks
+        football    +-2 to +-32 Elo       median 49, 75th 86, max 161     balanced 202 of 272
+        baseball    +-64 to +-104         median 97, 75th 129, max 146    aggressive 972 of 972
+        hockey      mixed                 median 61, 75th 100, max 216    balanced 259, safe 142, agg 103
+
+So football's roster fit mostly sits UNDER the 12-Elo threshold and the assistant declines; baseball's always
+clears it and the assistant always takes the same view. Football's real signal is in the opponent term, which the
+simmed path throws away, and which my `gameEdge` read showed REVERSES the roster fit on three of six seeds.
+
+**A noise story was considered and KILLED by its own measurement.** `staffReadSD` is the spread the pick must beat
+and it is large (football 77.2, baseball 146.4, hockey 174.3), so "the noise swamps the signal" looked right. But
+baseball's best edge beats its noise scale in 0% of games and its assistant still picks aggressive in 100% of them,
+which the noise story cannot produce. `staffReadSD` only applies on the `assistantPlan` path (human), not the
+simmed one. Do not quote the noise figures as the cause.
+
+**The approach question, for the advisor, NOT yet built:** whether to let the simmed path read `planVs` too. It
+would make the plan a per-game decision in every sport, which is round 109's stated aim, but it changes all seven
+sports' simmed picks at once and would make baseball's 972-of-972 vary, so it needs its own engine number and a
+re-measure of the engine-63 defaults.
+
+## PRO FOOTBALL'S GAMEPLAN IS NOT A NO-OP. I READ THE NEUTRAL CLUB AS THE SPORT, AGAIN. 16:17.
+
+**Denver is football's NEUTRAL club.** Its `sportPlanFitC` per seed is -59.5, 13.4, 8.3, 50.0, -10.6, 18.9: it
+FLIPS SIGN, mean near 3 against a cap of 83. So "the gameplan is close to a no-op in pro football" was one club
+read as a sport, the same error as Seattle/Baltimore/Minnesota in baseball this morning. Ranked by FitC, the
+leaning clubs are Miami +33.4 and Indianapolis +32.7 (aggressive), Arizona -34.6 and Pittsburgh -30.5 (safe).
+
+**Prediction written BEFORE the run:** 33 Elo is 4.7 points of win chance, so the fitting plan should gain about
+0.8 wins of 17. Measured, 16 paired seeds a club:
+
+        club                         balanced   safe    aggressive   the fitting plan
+        Miami    (leans aggressive)   5.12      4.06     5.44        +0.31, 0.4 SE
+        Arizona  (leans safe)         3.88      5.44     4.75        +1.56, 2.2 SE
+
+**Pooled, 32 paired seasons: the fitting plan beats Balanced by +0.94 wins of 17 at 1.7 SE**, against the +0.80
+predicted. Football's plan works at about the size its fit claims. It looks like nothing on Denver because Denver
+has no lean, and it is worth little in absolute terms because the season is 17 games. Round 94's target is 8 to 15
+points of win chance and football is delivering about 5.5, so making it matter MORE means raising that design
+target, which is Ian's call and not a bug. `sportPlanFit` and `sportPlanFitC` disagree in sign in only 4% of 192
+club-seasons (medians 10.2 and 9.9), so the earlier figures were not the wrong function.
+
+## ENGINE 63 GIVES A SIMMER AN ORACLE AND A WATCHER A NOISY ASSISTANT: 8.5 WINS APART. 16:17.
+
+**The advisor called this before it was run, and it is about what shipped today.** Every engine-63 figure was
+SIMMED. On that path `cpuPlanOf` gets `human` false and picks from the roster fit with NO noise, so it is right in
+972 of 972 games. A player who WATCHES has `decideHook` set, so `human` is true and the pick goes through
+`assistantPlan`, which adds `staffReadSD` noise of about 146 Elo in baseball against a 97-Elo median edge.
+Measured inside ONE instrument (`plan-cost.js`, new `HUMAN=1`), engine 63, the untouched default, six seeds a club:
+
+        club         simmed   watched   picks when watched                          gap
+        Minnesota    79.8     72.0      aggressive 592, safe 162, balanced 218     -7.83, 2.8 SE
+        Arizona      79.0     69.8      safe 506, aggressive 220, balanced 246     -9.17, 4.1 SE
+
+**Pooled, 12 paired seasons: -8.50 wins of 162 at 5.0 SE.** So watching your games costs about 8.5 wins against
+simming them, and the principle "players who sim aren't punished" is inverted: the WATCHER is punished.
+
+**This asymmetry predates engine 63** (Sim ahead has written `auto` since round 89) but engine 63 makes `auto` the
+default for everyone, so it turns a niche case into the standard experience.
+
+**For Ian, NOT built, because it trades two of his own principles against each other:** the fix the advisor
+recommends is to use `assistantPlan` on BOTH paths, so the default is the same quality whether you watch or sim and
+a player's own read can beat it. That costs some of baseball's gain (the simmed oracle is what produces 79.8) and
+it means a simmer no longer outperforms the computer managers. The alternative is to leave it, and accept that
+simming is the stronger way to play. Engine 63 is not live, so nothing is released either way.
+
+**Also fixed and rebuilt:** `advPlanTag` emptied the Play button's plan name for any non-PLANS key, so the button
+read "on Balanced" at 59 and just "Play Mar 26" at 63. It now reads "on Assistant". The post-game verdict at
+`:3297` already guarded `!PLANS[q.p]` by design, from round 89's simAhead case, so it needed nothing.
+
+**Two instruments disagreed on the way here and the discrepancy is explained, not buried:** a scratch probe gave
+Minnesota 73.5 where `plan-cost` gave 79.8 on the same seeds. The cause was MY INVOCATION, not either tool:
+`PLANS=` is an empty string, which is falsy, so the tool fell back to all four arms and `tail -1` printed the
+AGGRESSIVE arm. `PLANS=,` is what selects the default arm. An explicit plan never consults `cpuPlanOf`, which is
+also why the first forced-human run came back byte-identical and told me nothing.
+
 ### WAITING ON IAN (a heartbeat does not stop for these)
 
 **Basketball cannot be switched on by itself, and hockey is no longer a reason not to.** Measured 20 Dec:
