@@ -25,8 +25,11 @@ const band=r=>r<50?'<50':r<60?'50-59':r<70?'60-69':r<80?'70-79':'80+';
    /* Pull every club's players with a rating and a season line. The engine's own stat store is the evidence. */
    const men=[];
    try{
-     for(const t of NAMES){
-       const R=U.rost[t]||[];
+     /* 20 Dec: this read `U.rost[t]` over `NAMES` and died with "Cannot read properties of undefined (reading
+        'Baltimore')" on the current build, the same shape as football's opponent lookup: the club list and the
+        rosters both live on SEA. `Object.keys(SEA.roster)` is the route that works. */
+     for(const t of Object.keys(SEA.roster||{})){
+       const R=(SEA.roster&&SEA.roster[t])||[];
        R.forEach((p,i)=>{
          const st=(SEA.stats&&SEA.stats[t]&&SEA.stats[t][i])?SEA.stats[t][i]:null;
          if(!st)return;
@@ -34,9 +37,13 @@ const band=r=>r<50?'<50':r<60?'50-59':r<70?'60-69':r<80?'70-79':'80+';
        });
      }
    }catch(e){ return {err:'stats: '+e.message} }
-   return {men:men, keys:men.length?Object.keys(men[0].st):[], year:SEA.year, phase:SEA.phase}; }, YEARS);
+   return {men:men, keys:men.length?Object.keys(men[0].st):[], year:SEA.year, phase:SEA.phase,
+     clubs:Object.keys(SEA.roster||{}).length, sample:men.length?men[0]:null,
+     statShape:(SEA.stats&&SEA.stats[Object.keys(SEA.roster||{})[0]])?JSON.stringify(SEA.stats[Object.keys(SEA.roster)[0]]).slice(0,300):'no stats store'}; }, YEARS);
  if(r.err){ console.log('    FAIL '+r.err); await b.close(); return }
- console.log(`    ${r.men.length} men with a season line, ${r.year}, phase ${r.phase}`);
+ console.log(`    ${r.men.length} men with a season line across ${r.clubs} clubs, ${r.year}, phase ${r.phase}`);
  console.log(`    the stat keys available: ${JSON.stringify(r.keys)}`);
+ console.log(`    the stat store's own shape: ${r.statShape}`);
+ if(r.sample)console.log(`    one man: ${JSON.stringify(r.sample).slice(0,240)}`);
  if(errs.length)console.log('    page error: '+errs[0]);
  await b.close(); })();

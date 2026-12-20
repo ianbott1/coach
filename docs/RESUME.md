@@ -2118,6 +2118,21 @@ build. The gate sits with a wide margin on both sides.
 **What is still true from the gate.** `ENGINE_NOW` is one global constant, so basketball cannot move to 60 without
 hockey. What is no longer true is that hockey breaks at 60.
 
+**CONFIRMED BY A FULL RUN. 12:20, read with `date`.** `ENGINE_NOW=60 node --max-old-space-size=8192
+test/regressions.js` on the fixed checks:
+
+        engine 59 baseline (19 Dec):  MISMATCH 5 of 11383 checks failed
+        engine 60 (20 Dec, 09:56):    MISMATCH 7 of 11381   <- the two hockey checks
+        engine 60 (20 Dec, 12:20):    MISMATCH 5 of 11381   <- the same five as 59, nothing else moved
+
+The five are the known ones, unchanged: college basketball's backup promotion (1703 to 1675), football's shown
+chance (worst Notre Dame, shows 31% wins 22%), baseball's shown chance (Cincinnati, 46%/36%), soccer's sim-ahead
+start ticked, and college football's milestone under "has fired you". **So engine 60 adds no failure of its own in
+any sport.** The run took 62 minutes; my two fixes added four to eight extra seasons of simming to it, which is the
+price of the checks reaching their cases instead of passing on a seed.
+
+Still not run at 60: the GOLDENS, for the reason above. They are engine-59 fingerprints.
+
 **Instrument note for the next session.** Do not read `SEA.seeds[my]` as "made the playoffs": basketball's Boston
 reads `seeded false` at engine 60 and still has 5 series presses, because the field is not written there until
 later. Count presses, or read `SEA.series`.
