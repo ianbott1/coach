@@ -785,11 +785,36 @@ goldens - and regenerating those is Ian's release gate, already on his list. It 
 as the punt/FG mix: a box score built from plays needs per-snap yards, which is exactly what has been left
 untuned pending his answer. Doing it before he rules would mean doing it twice.
 
-**Next action:** which of the three roster arrays a trade actually changes. `U.roster[team]` is the DISPLAY copy
-while `SEA.roster[team]` and `SEA.talent.roster[team]` are different arrays, and the play engine reads
-`SEA.roster[t]` through `fbPlayPool`. If a trade moves a man in an array the pool does not read, a traded-for
-player would never take a snap. That is a real correctness question, it needs nobody's answer, and it is
-measurable in one run. The `bigTop` change touched `weekWeight` and
+## A TRADED-FOR MAN DOES TAKE SNAPS. Measured, 19 Dec. `tools/measure/trade-survive.js`
+
+Kansas City gave Beau Vogt QB 71 for DeAndre Wolf QB 49, and then:
+
+        right after the trade:  in SEA.roster true,  in U.roster false
+        after the season ended: in U.roster true,    the man given up gone from it
+        THE MAN TAKES SNAPS: true; the man given up was in the pool before and is gone from it after
+        pool mean 53.2 -> 52.7, talent.base 1689 -> 1603
+
+`tdApply` writes `sea.roster` (`98_trades.js:149`) and refreshes `sea.talent.base` (`:158`) - the SAME array
+`fbPlayPool` reads - so the man is in the pool immediately and the man given up is out of it. **`U.roster` is NOT
+a display copy.** It is the persistent store: `99_app.js:4204` reads `SEA.roster[t] || U.roster[t]`, preferring
+the in-season one, and the offseason code (`92_recruiting.js:15`, `99_app.js:1853`) reads `U.roster`.
+`tdCarry` (`98_trades.js:167`) moves the two men into it at the season's end.
+
+**TWO HARNESS ERRORS CAUGHT HERE, both before reporting, and both worth remembering:**
+1. `tdApply` finds its men BY NAME (`:150`), so a deal without `gn`/`qn` is REFUSED and nothing moves. The first
+   run reported "the man does not take snaps" purely because the trade never happened. Always check the return.
+2. `tdApply` alone does not log the trade. `tdDo` pushes it to `S.promos` (`:164`), and `tdCarry` carries only
+   what `tdAllTrades()` finds in that log. Calling `tdApply` directly made the trade LOOK reverted at the season
+   boundary - the man given up back on the roster, the man acquired gone. That was the harness skipping the log,
+   not the game losing the trade. Any trade measurement must log it the way `tdDo` does.
+
+**OPEN, and deliberately not guessed at:** in 2027 neither man is in `SEA.roster`. For a 49-rated quarterback
+ordinary offseason churn is the likely answer, but that is unverified; check whether he was cut before treating it
+as anything else.
+
+**Next action:** verify the free agency click-through into the new season, which is still undriven - the room was
+measured through `commitOffseason` but nobody has confirmed the screen advances correctly from a click. Nothing on
+the play engine's own calibration until Ian rules on the field-goal mix. The `bigTop` change touched `weekWeight` and
 `simStops`, these two tests are the ones that cover them, and NEITHER HAS BEEN RUN SINCE. That is a real gap left
 behind by this session's own work, it needs no answer from anyone, and it is the top of the queue. `regressions`
 had 4 failures of 11376 before the change, so compare against that figure rather than expecting a clean run.
