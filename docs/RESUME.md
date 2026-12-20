@@ -482,7 +482,29 @@ field-goal rise, the hockey weak-shooter floor, and both chance-shown items) and
 measuring first showed there was nothing to build. The engine-61 td break was sitting in plain sight all night
 while I watched the field-goal column.
 
-**Running:** nothing. The freeze is done.
+## THE PER-POSITION LADDER VERIFIES EXACTLY. 06:05, after the freeze, read-only.
+
+        position | men | share by depth rank                | expected
+            QB   |   4 | 85.0% 15.0%  0.0% 0.0%             | 85/15
+            RB   |   4 | 79.0% 21.0%  0.0% 0.0%             | 79/21
+            WR   |   4 | 65.0% 26.0%  9.0% 0.0%             | 65/26/9
+            WR2  |   4 | 56.0% 44.0%  0.0% 0.0%             | 56/44
+            OT   |   4 | 70.7% 27.0%  2.3% 0.0%             | aggregate fallback
+            CB   |   4 | 70.7% 27.0%  2.3% 0.0%             | aggregate fallback
+
+`tools/measure/fb-ladder.js` calls `fbPlayMan(pool,pos,u)` across 200,000 values of u and tallies which depth rank
+comes back. **That is the ladder itself rather than its shadow**: the flat-squad gate cannot see it, and `d.pn`
+would only show it filtered through the highlight path. Every position returns its intended shares to the decimal,
+and the measured positions no longer leak 14% of plays to men the game never gives the ball to.
+
+**Two honest limits, neither hidden.** The page reported `engine: 59`, so forcing 61 did not take; it does not
+invalidate the test, because `fbPlayMan` carries no engine gate (only `fbPlayP` does), so the draw is this ladder
+either way - but **the INTERACTION of the new ladder with the mean-preserving correction at 61 is still covered only
+by the flat-squad gate, which is red on td for reasons older than the ladder.** And OT and CB here are the fallback
+being echoed back, not evidence about linemen or defensive backs, who are still unmeasured because `d.pn` credits
+only ball-handlers.
+
+**Running:** nothing. The freeze is done and this was read-only: no code changed, nothing written to `dist/`.
 `/private/tmp/claude-501/s/085514742691/scratchpad/freeze-regressions.log`  All seven pages were rebuilt from the
 committed source first, which also undid the deliberate old-ladder build of `dist/football-coach-pro.html`.
 this or whether the engine was already failing it. Log:
@@ -620,7 +642,15 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: VERIFY THE PER-POSITION DEPTH LADDER with a lopsided run.** The flat-squad gate cannot test it,
+**Next action: FIND WHY A FLAT SQUAD RAISES TOUCHDOWNS AT ENGINE 61.** This is the one defect in tonight's build
+and the reason the engine must stay off. A flat squad gives every man a deviation of zero, so `fbPlayP` should
+return the base unchanged and the td rate should not move, yet `40 safe` goes 0.1172 to 0.1292. Start where the
+drive turns a per-down chance into a result: `fbPlaySeries` takes `d=1-Math.pow(1-cc,1/FB61_DOWNS)` so that four
+independent downs compose back to the drive's own conversion, and that identity is the first thing to check by
+measurement, since it holds only if the four downs really are independent and really use the same `cc`. Needs
+nobody's answer.
+
+**Superseded, now done: VERIFY THE PER-POSITION DEPTH LADDER with a lopsided run.** The flat-squad gate cannot test it,
 because a flat squad gives every man the same deviation of zero and the ladder becomes invisible. Put one man at 85
 and the rest at 60 at a single position, play 3 seasons at ENGINE 61, decode `d.pn` with `fb-depth.js`, and check
 the credited shares land near 85/15 for QB and 56/44 for WR2 rather than the old 62/24/10/4. The ladder is
