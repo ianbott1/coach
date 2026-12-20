@@ -1,8 +1,107 @@
 # Resume
 
-## THE PLAN FOR THE NIGHT OF 18 DECEMBER 2026, 23:00 to 06:15
+## THE PLAN FOR THE NIGHT OF 19 DECEMBER 2026, 21:15 to 08:00
 
-This replaces the 16 December clock below it, which is spent. The heartbeat steers by THIS section.
+**This replaces every clock below it, the 18 December one included, which is spent. The heartbeat steers by THIS
+section and nothing under it.** Ian approved this plan and asked to be left to it, expecting continuous progress by
+08:00 and, in his words, not a single wasted item.
+
+**The limits do not move and this plan does not touch them:** never push to main, never publish or release, never
+merge, Ian does those. Four workers, two browsers. Nothing is written to `dist/` once a tier has started. Nothing
+ships tonight: every engine stays gated off and `ENGINE_NOW` stays 59.
+
+### WHY FOUR HEARTBEATS STOPPED EARLIER TONIGHT
+
+I filed buildable work under "waits on Ian". **That was wrong, because gated code cannot move a shipped page.**
+Every engine written tonight sits behind `ENGINE_V>=61` while shipped pages run 59, and the gate-off hashes have
+held through every edit. RELEASE waits on Ian. BUILDING does not. A heartbeat takes the next queue item; if a
+decision arises it takes the stated default, logs it under "DECIDED OVERNIGHT, FOR REVIEW", and carries on. If an
+item is blocked or fails, it skips to the next. The queue is longer than the night so there is always a next one.
+
+### MEASURE BEFORE BUILDING. Ian's challenge, and he was right.
+
+He asked whether the box score and commentary are not already telling the truth. **My claim that they invent their
+own men came from READING code, not measuring, and I had evidence against it that I did not weigh:**
+`10_players.js:346` reads `c.drives` to count interceptions, and `:225` reconciles passing yards against `bkYd`
+and receptions against `bkRec`. So the box score is partly tied to real events. What is actually verified is only
+that attempts and completions are drawn from rates with a rating term, and that the commentary credits an
+interception to the fixed slot `def[8]`. **Every phase below therefore opens with a test that decides whether the
+work is needed at all, and no phase builds before that test has run.** That is the rule for the night: a wasted
+item is one built without first measuring that it was needed.
+
+### PHASE 1, DONE AT 21:40. Engine 61 runs a real season, and nobody had ever checked.
+
+Every measurement before this called `rollDrive` directly, and regressions never sets 61.
+
+        football-coach-pro.html  59: 17 games, 9-8, 23.4 for / 24.4 against, best 42
+                                 61: 17 games, 8-9, 24.7 for / 24.8 against, best 45, play engine on
+        football-coach.html      59: 12 games, 10-2, 33.3 for / 20.0 against, best 45
+                                 61: 12 games, 10-2, 33.5 for / 21.2 against, best 56, play engine on
+        league scoring, combined points a game: pro 45.5 -> 43.5 (-2.0), college 51.0 -> 52.5 (+1.5)
+
+**It completes a full season on both pages without throwing. That is the gate everything else stood on.** The
+scoring shift is UNRESOLVED and must not be reported as a finding: the two pages moved in OPPOSITE directions, so
+season-to-season variance swamps the effect at one season an arm. A six-season run is in flight to settle it.
+
+### THE REST OF THE NIGHT
+
+**2. To 00:30. Yards per snap, timeboxed.** The chains move when any one of four downs breaks through, which is a
+placeholder; real football gains yards down by down. Target: all four `fb-stall.js` rows within noise AND
+`fb-flat`'s td column holding. **If the six-season run shows scoring is already right, this DROPS in the order**
+rather than holding the slot. If it will not calibrate by 00:30, keep the committed construction and move on.
+
+**3. To 03:30. The box score and commentary, measured first.** Play games, then check: do the box score's
+touchdowns sum to the points scored, do its interceptions match the drives that ended in one, do passing yards
+reconcile against drive yardage? **Three branches. All agrees: skip the accumulation entirely and go to the
+commentary. Commentary also already names the man who acted: skip the whole phase and gain two and a half hours.
+Parts disagree: fix only those parts.**
+
+**4. To 06:15. The other sports, flattest first.** Run one lopsided per-man tally for ncaab, nba, nhl, epl and mlb,
+rank by how flat the rating response is, and build the flattest. Never build where rating already works. The
+football template transfers: log-odds on the rating deviation, a closed-form correction preserving the pool's
+mean, gated on `ENGINE_V`, proven by a flat-roster gate.
+
+**5. 06:15 to 08:00. FREEZE, no new code.** Both gate-off goldens, `node --max-old-space-size=8192
+test/regressions.js` once, and RESUME written so Ian wakes to one yes or no.
+
+### STATED DEFAULTS, so nothing enters the night as a question
+
+- **Engines stay gated off; the goldens are NOT regenerated.** That is Ian's release gate.
+- **Baseball's plan verdict: show a decimal when the gap is under 2 points.** "Stronger by a shade" over 47/47/48
+  reads as a bug when the real gap is 0.4681 against 0.4756.
+- **Hockey's weak shooter: soften the floor.** 0.0166 against a base of 0.0997 is a sixfold penalty while an 80
+  gains 9%. Make it symmetric with the bonus.
+- **Free agency stays a REVEAL.** A pick-list is a design change, not a fix.
+- **Any engine that will not calibrate is dropped, not shipped uncalibrated.** Tonight's field-goal lesson.
+- **Any fg claim uses `fb-stall.js`**, which pairs engine-off against engine-on, never `fb-flat`'s fg column.
+
+### THE UNBLOCKED QUEUE
+
+Ordered. Take the top item not already running; skip anything blocked or failed. Deliberately longer than the
+night, so rule 3 never bites and there is always a next item.
+
+- Settle the scoring shift with the six-season run, then repeat on the college page if the pro page moves
+- Measure whether the box score agrees with the game before building anything in phase 3
+- Measure whether the commentary already names the man who acted, before changing it
+- Derive yards per snap and calibrate against all four `fb-stall.js` rows
+- Add the consistency test: box score equals sum of plays equals drive results
+- Run one lopsided per-man tally for each of ncaab, nba, nhl, epl, mlb and rank them by flatness
+- Build the player-level engine for whichever sport measures flattest
+- Build the player-level engine for the second-flattest sport
+- Apply the baseball rounding default, then re-run the plan verdict check on all five steps
+- Apply the hockey weak-shooter default, then re-run `hk-shot-tally.js` to confirm symmetry
+- Check baseball's shown chance against actual win rates, which regressions says misses by a mean of 5.8 points
+- Check college football's chance-shown, where Notre Dame shows 31% and wins 24%
+- Measure whether the depth ladder 0.62/0.24/0.10/0.04 matches real snap shares
+- Measure whether an injured star actually moves the play pool's mean
+- Check whether a traded man survives several seasons rather than the one that was tested
+- Confirm whether the `adv` control really is absent at the instant a new season begins
+- Prepare the golden regeneration as a single command, ready for whenever Ian says go
+
+**Next action:** read the six-season run's log when it lands and settle whether engine 61 moves league scoring,
+because one season an arm gave opposite signs on the two pages and that number decides whether phase 2 keeps its
+slot or drops down the order. Then measure whether the box score agrees with the game, before building any of
+phase 3. Both need nobody's answer.
 
 ### THE DECISIVE FINDING, measured after this plan was first written
 

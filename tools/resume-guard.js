@@ -18,11 +18,18 @@ if(qStart>=0){ for(let i=qStart+1;i<lines.length;i++){ const l=lines[i];
     if(/^#+\s/.test(l))break; if(/^\s*[-*]\s+\S/.test(l))queue.push(l.trim()) } }
 
 /* Anything that reads as a question put to Ian rather than work to do. */
-const asksIan=(s)=>/\?/.test(s) || /\b(ask|waiting on|waits on|needs?)\s+ian\b/i.test(s) || /\bIan('s)? (call|decision|answer|say-so)\b/i.test(s);
+/* 19 Dec, 21:00: this let a stop line through on a WORD FORM. It caught "waits on Ian" but my Next action said
+   "nothing is left that does not wait on Ian", and "wait on" was not in the list, so four heartbeats stopped on a
+   RESUME this guard had passed. Any form of the verb now counts, and so does a Next action that tells a heartbeat
+   to stop or declares the queue empty. */
+const asksIan=(s)=>/\?/.test(s)
+  || /\b(ask|asking|waiting on|waits on|wait on|waited on|needs?|needing|pending|blocked (on|by))\s+(ian|his )/i.test(s)
+  || /\bIan('s)? (call|calls|decision|decisions|answer|say-so|go-ahead|verdict|ruling)\b/i.test(s)
+  || /\b(say so in one line and stop|reply .{0,30}and stop|nothing (is )?left|nothing (else )?to do|queue is empty)\b/i.test(s);
 
 const problems=[];
 if(qStart<0)problems.push('there is no "THE UNBLOCKED QUEUE" section, so a heartbeat has nothing to fall back on');
-else if(!queue.length)problems.push('"THE UNBLOCKED QUEUE" is empty, so a heartbeat has nothing to take');
+else if(queue.length<3)problems.push('"THE UNBLOCKED QUEUE" holds '+queue.length+' item(s); an overnight RESUME needs at least 3 so a heartbeat always has a next one even when two are blocked or fail');
 else { const bad=queue.filter(asksIan);
   if(bad.length===queue.length)problems.push('every item in the unblocked queue reads as a question for Ian: '+bad[0].slice(0,80)); }
 
