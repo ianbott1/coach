@@ -349,7 +349,16 @@ out at 49.1% against 36.4%. **No code should change for it.** The note has been 
 because whether the shown chance OUGHT to assume you play as well as the AI is a real design question and Ian's to
 answer; what is settled is that the number is not miscalibrated.
 
-**Running:** nothing.
+**Running:** `tools/measure/ai-calib.js` (the baseball tool generalised to take a page and a team), four seasons of
+COLLEGE FOOTBALL, pricing only fixtures between two AI clubs. Log:
+`/private/tmp/claude-501/s/085514742691/scratchpad/cfb-ai.log`  **Do not start a second copy.**
+
+**Why this one follows directly.** The same `KNOWN-SOFT` file carries "football-coach.html: chance shown, mean 0.6
+points, worst Notre Dame (shows 31%, wins 24%)". Baseball's identical-looking item has just been shown to be the
+harness rather than the game, so the cheapest honest step is the same test on the other sport rather than a fresh
+theory. **Note the asymmetry already in the record:** cfb's own mean is 0.6 points, not 5.8, so most of that sport
+is already calibrated and only one club is named. If the AI games come out near zero here too, the Notre Dame case
+is a single-club sampling artifact on a 12-game season and no code should change for it either.
 `winProb(home, away, true, neutral)` against that game's own result. Same model, same path, **no choice of mine
 anywhere in it**, and about 2,400 games a season rather than 162. Log:
 `/private/tmp/claude-501/s/085514742691/scratchpad/bs-ai.log`  **Do not start a second copy.**
