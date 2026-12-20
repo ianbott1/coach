@@ -299,6 +299,13 @@ because they are already failing. **Until they are re-recorded, treat only FAST 
 games and whether the team then won, then bucketing by shown chance. Log:
 `/private/tmp/claude-501/s/085514742691/scratchpad/bs-calib.log`  **Do not start a second copy.**
 
+**FIRST VERSION RETURNED 0 GAMES IN THREE SEASONS, and the cause is worth keeping: `SEA.weeks` holds only games
+ALREADY PLAYED** - 0 before the first advance, 15 after - so there is no unplayed game in it to price. The fixtures
+live in **`SEA.sched`**, as `{week, home, away, conf, neutral, ser, sg, sn}`. The tool now prices the fixture whose
+`week` equals `SEA.step`, advances, then matches the played game back by both team names. Verified on a single
+game before relaunching: Seattle away at San Francisco priced 0.4399, advanced, matched, won 8-3. **That check cost
+one minute and would have saved the three wasted seasons.**
+
 **How it is built, and why this one can be trusted where the last two could not.** The chance is taken through the
 same path the card uses, `planFree(() => winProb(my, opp, atHome, neutral))`, read BEFORE the game is advanced, and
 paired with that same game's result afterwards. Drawn games are dropped rather than counted as halves. Each bucket

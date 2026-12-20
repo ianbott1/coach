@@ -16,20 +16,26 @@ const SEASONS=+(process.argv[2]||3);
      const my=S.myTeam, rows=[];
      if(typeof winProb!=='function')return {err:'winProb not on the page'};
      if(typeof planFree!=='function')return {err:'planFree not on the page'};
-     const nextMine=()=>{ for(const w of (SEA.weeks||[])) for(const g of ((w&&w.games)||[]))
-       if(g&&g.hp==null&&(g.home===my||g.away===my))return g; return null };
+     /* SEA.weeks holds only games ALREADY PLAYED (0 before the first advance, 15 after), so the fixture must come
+        from SEA.sched: {week, home, away, conf, neutral, ser, sg, sn}. Price the fixture at the current step, then
+        advance, then match the played game back by the two team names. */
+     const nextMine=()=>{ const st=SEA.step;
+       for(const f of (SEA.sched||[])) if(f&&f.week===st&&(f.home===my||f.away===my))return f; return null };
+     const playedAt=(st,f)=>{ const w=(SEA.weeks||[])[st]; if(!w)return null;
+       return ((w.games)||[]).find(g=>g&&g.hp!=null&&g.home===f.home&&g.away===f.away)||null };
      let guard=0, threw=null;
      try{
        while(guard++<4000&&SEA.phase!=='done'){
-         const g=nextMine();
+         const st=SEA.step, f=nextMine();
          let shown=null, home=null;
-         if(g){ home=(g.home===my); 
-           try{ shown=planFree(()=>winProb(my, home?g.away:g.home, home, !!g.neutral)) }catch(e){ shown=null } }
+         if(f){ home=(f.home===my);
+           try{ shown=planFree(()=>winProb(my, home?f.away:f.home, home, !!f.neutral)) }catch(e){ shown=null } }
          doAdvance();
          let k=0; while(live&&!live.done&&k++<9000){ live.ask?answerLive(live.ask.dp.opts[0][0]):liveTick() }
-         if(g&&shown!=null&&g.hp!=null){
-           const mine=home?g.hp:g.ap, theirs=home?g.ap:g.hp;
-           if(mine!==theirs)rows.push([Math.round(shown*1000)/1000, mine>theirs?1:0]);
+         if(f&&shown!=null){
+           const g=playedAt(st,f);
+           if(g){ const mine=home?g.hp:g.ap, theirs=home?g.ap:g.hp;
+             if(mine!==theirs)rows.push([Math.round(shown*1000)/1000, mine>theirs?1:0]) }
          }
        }
      }catch(e){ threw=String(e&&e.message||e).slice(0,110) }
