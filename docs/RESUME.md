@@ -134,11 +134,18 @@ night, so rule 3 never bites and there is always a next item.
 - Confirm whether the `adv` control really is absent at the instant a new season begins
 - Prepare the golden regeneration as a single command, ready for whenever Ian says go
 
-**Next action:** phase 4, five hours early because phases 2 and 3 were measured away rather than built. Run one
-lopsided per-man tally for each of ncaab, nba, nhl, epl and mlb, using the same construction that worked for
-football: give one position a star and a scrub while holding the team mean, then count who the game actually
-credits. Rank the five by how flat the rating response is, and build the flattest first. Never build where rating
-already works - that is what phases 2 and 3 just taught. Needs nobody's answer.
+**Running:** the phase 4 sweep, `tools/measure/sport-flatness.js`, across ncaab, nba, nhl, epl and mlb, logging to
+`/private/tmp/claude-501/s/085514742691/scratchpad/flatness.log`. It gives one position a star at 85 and a scrub at
+45 while holding the team mean at 60, plays 30 games, and counts who `d.pn` credits. Football's ratio is the
+yardstick: 1.59 before the play engine, 2.10 after. A sport near 1.00 barely lets rating decide who does things.
+
+**Next action:** read `flatness.log` when the sweep lands, rank the five sports by ratio, and build the player-level
+engine for the flattest. The football template transfers: log-odds on the rating deviation, a closed-form
+correction so the pool's mean is preserved, gated behind a new `ENGINE_V`, and proven by a flat-roster gate plus a
+gate-off golden. **Do not build for a sport whose ratio already looks like football's 1.59 or better** - phases 2
+and 3 were both cancelled tonight for exactly that reason, and a build where rating already works is the wasted
+item Ian asked not to see. If the sweep throws on a page, record it and move to the next sport rather than
+debugging the harness all night. Needs nobody's answer.
 
 ### THE DECISIVE FINDING, measured after this plan was first written
 
