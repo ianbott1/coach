@@ -504,7 +504,7 @@ by the flat-squad gate, which is red on td for reasons older than the ladder.** 
 being echoed back, not evidence about linemen or defensive backs, who are still unmeasured because `d.pn` credits
 only ball-handlers.
 
-## THE td BREAK IS NARROWED BUT NOT SOLVED. 06:50. Read this before touching engine 61.
+## THE td BREAK IS NARROWED BUT NOT SOLVED. 06:29. Read this before touching engine 61.
 
 **The arithmetic says the flat case MUST be exact.** `fbPlayDrive` sets `N=Math.ceil(dist/10)` and
 `c=oTd^(1/N)`, then scores only if ALL N series convert, so P(TD) = c^N = oTd by construction. `fbPlaySeries` sets
@@ -520,13 +520,13 @@ stated-against-realized mistake that wrecked the fg column; that was checked spe
 honest state. It is not a reason to touch the engine: the measurement is the authority here, and until the cause is
 known the engine stays off.
 
-**UPDATE, 07:00: half the blocker is solved.** Forcing the engine works now, and the reason the earlier attempt
+**UPDATE, 06:47: half the blocker is solved.** Forcing the engine works now, and the reason the earlier attempt
 failed is worth keeping: **`ENGINE_V` is a module-level `let` at `core/20_engine.js:39`, so `window.ENGINE_V=61`
 created a SEPARATE global and never touched it.** The supported way is `atEngine(v,fn)` at `:544`, which sets it
 for the duration of one call and restores it after; `soccer/11_deep.js:57` uses exactly that. Verified: inside
 `atEngine(61,...)` the engine reads 61.
 
-**What still blocks the isolation, traced as far as it went, 07:25.** The chain is now fully known and the blocker
+**What still blocks the isolation, traced as far as it went, 07:08.** The chain is now fully known and the blocker
 is one link:
 
         fbPlayOn()   = FB_OFFMEN && FB_DEFMEN && ENGINE_V>=61     (51_plays.js:107)
@@ -543,7 +543,7 @@ An earlier note here said `kp` was the blocker and that was wrong.
 `fbPlayCtx` yields nothing in a freshly made dynasty. Likely candidates, untested: it needs a dressed lineup or
 depth chart that only exists once a game is actually being played, or it is itself guarded on something else.
 
-**IT RAN, AND IT ANSWERS THE QUESTION. 07:30.**
+**IT RAN. 07:32, clock read, not estimated.**
 
         start | aggr     | oTd asked | TD given  | gap      | SE     | drives
            25 | balanced |    0.2138 |    0.2161 |    +0.23 |   0.29 |  20000
@@ -553,11 +553,24 @@ depth chart that only exists once a game is actually being played, or it is itse
            60 | balanced |    0.2927 |    0.2925 |    -0.02 |   0.32 |  20000
            60 | safe     |    0.2927 |    0.2947 |    +0.20 |   0.32 |  20000
 
-**The engine reproduces whatever `oTd` it is handed to within about 0.3 of a percentage point, roughly one SE,
-across three start yards and three different `oTd` levels. The flat-squad gate measured td rising 1.20 points at
-`40 safe`. That is four to five times larger than anything the engine itself does, so THE FAULT IS IN THE
-INTEGRATION, not inside `fbPlayDrive`.** The arithmetic in the section above was right and the engine is faithful
-to it; what goes wrong happens after `fbPlayDrive` returns.
+**What this shows, stated no wider than the measurement:** called directly, the engine returns `oTd` within 0.3 of
+a percentage point across three start yards and three `oTd` levels. **The source of the gate's 1.2 points is NOT
+located.** An earlier version of this section concluded "the fault is in the integration" in capitals. That was a
+subtraction between two different instruments, and nothing has yet observed the integration doing anything; it is
+withdrawn, and it would have been the fourth claim tonight to reach Ian unchecked.
+
+**Four things the isolation does not cover, each able to explain the gap on its own.**
+1. **The gate's engine column has never been shown to call `fbPlayDrive` at all.** `fbPlayOn()` sat silently false
+   three times tonight for setup reasons. The old-ladder and new-ladder gate runs came out byte-identical, which a
+   flat squad predicts, and which an engine that was never invoked predicts just as well.
+2. **`o.td` was assumed equal to the engine-off realized rate.** The 0.1172 fed in here is the gate's REALIZED
+   rate, not what `rollDrive` actually passes at `50_drives.js:263`. If those differ, the engine is faithful to the
+   wrong target and the fault is in neither place.
+3. **Which engine the "off" column runs is unchecked.** If it is 59, the delta carries everything gated at 60, the
+   kicker path (`ctx.kp` into `FB_KS`/`FB_PS`) included, and a flat squad flattens the kicker too. At `40 safe` fg
+   FELL while td ROSE, which has the shape of a kick-or-go shift rather than a scoring-rate change.
+4. **The size claim was overstated.** 1.20 +/- 0.24 against 0.33 +/- 0.23 is about 2.6 SE apart, on different
+   configurations, with one seed shared across cells. "Four to five times larger" was wrong and is withdrawn.
 
 **Two things to keep honest about this result.** The gap is positive in five of six cells at about +0.2 to +0.3
 points, which is around one SE each and may be a small real bias rather than noise; it is far too small to explain
@@ -719,12 +732,13 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: FIND WHAT `rollDrive` ADDS TO THE TOUCHDOWN RATE AFTER `fbPlayDrive` RETURNS.** The engine is now
-measured as faithful to `oTd` within 0.3 of a point, and the gate shows 1.20, so about 0.9 of a point enters in the
-integration. Read `50_drives.js:262` onward, where `fbPlayDrive`'s return is turned into a drive result, and check
-the non-scoring tail in particular: the comment says `rollDrive` draws it "from the conditional distribution given
-not-TD", and `_fbStall` is meant to keep that draw out of the TD region. Measure whether a drive the engine ended
-without a score can still come back as a touchdown. Needs nobody's answer.
+**Next action: COUNT WHETHER THE GATE EVER CALLS THE ENGINE, on the gate's own `40 safe` row.** One run settles
+all four gaps above and needs no change to `src` or `dist`. In the page, reassign the global `fbPlayDrive` to a
+counting wrapper (a top-level function declaration should be reassignable, unlike the `let` that `ENGINE_V` is),
+then run `fb-stall.js`'s own loop. Print, per column: `ENGINE_V`, the wrapper's call count, the mean `oTd`
+ARGUMENT it actually received, touchdowns the engine returned, final touchdowns, and engine-off touchdowns. **A
+call count of zero voids the gate itself**, which is the single most valuable thing this run can find. Add an
+engine 60 column if the off column turns out to be 59. Needs nobody's answer.
 
 **Superseded, now answered: FIND WHY `fbPlayCtx(h,a)` RETURNS NOTHING.** It was my own opponent lookup. It is the last
 link: `ctx.pl` comes from it, `FB_OFFMEN` comes from `ctx.pl`, and `fbPlayOn()` needs `FB_OFFMEN`. Building the ctx
