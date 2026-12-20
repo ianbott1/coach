@@ -183,7 +183,22 @@ rating points shifts the squad mean roughly 14 points, so the input really did v
 This is Ian's rule failing at the sharp end of a whole sport: "Every pixel of player movement and action should
 ultimately be determined by their rating." In soccer, the men who score are not deciding whether goals happen.
 
-**Running:** nothing.
+**Running:** `tools/measure/sc-squad.js`, the same three arms but setting the WHOLE SQUAD to 45, 60 and 85. Log:
+`/private/tmp/claude-501/s/085514742691/scratchpad/sc-squad.log`  **Do not start a second copy.**
+
+**WHY THIS RUNS BEFORE THE BUILD.** The striker arms moved only 4 of 24 men, so the squad mean shifted about 6.7
+points, not the 14 first claimed. A real but modest input, so the null needs disambiguating before any code:
+
+- **Whole squad at 85 scores clearly more than at 45:** team rating does drive goals, and the gap is specifically
+  that THE MEN WHO SHOOT do not count. Engine 62 then weights the finishers.
+- **Whole squad barely moves goals either:** the problem is larger and different - soccer's goal rate is close to
+  rating-blind altogether, and the fix is the side's RATE, not a per-man draw. Building a shooter engine in that
+  case would be a wasted item of exactly the kind tonight has already cancelled four times.
+
+Also established: `sc42Shooter` (`soccer/50_game.js:482`) already picks WHO shoots, weighted by a per-man `m.f`, and
+`:354` holds goals to "the same expected goals as the stretch's rate... so every calibrated result is the old
+one's". So soccer already attributes goals to men in a mean-preserving way. What no man's quality touches is
+whether the side scores at all.
 
 **THE GOAL-COUNTING ROUTE WAS ABANDONED AFTER FOUR HEARTBEATS, deliberately.** `car` turned out to be BACKSTORY
 generated at dynasty creation, not live accumulation - which is why a striker showed 14 goals after 12 advances and
@@ -204,8 +219,15 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action:** BUILD soccer's per-man chance engine as ENGINE 62, the one build of the night that measurement
-has justified rather than cancelled. Read `soccer/50_game.js` around the chance resolution first (`:450` for the
+**Next action:** read `sc-squad.log` when it lands and take the branch above. If team rating DOES move goals, build
+ENGINE 62 so the finishers' quality moves the side's goal rate, on the football template and verified by
+`sc-striker.js` separating at 62 while a flat squad still reproduces the old rate. If team rating does NOT move
+goals either, do NOT build the shooter engine: record that soccer's goal rate is close to rating-blind, which is a
+bigger finding than the striker null, and go to the overflow queue starting with the hockey weak-shooter floor and
+the baseball rounding, both of which have stated defaults. Needs nobody's answer.
+
+**Superseded, kept for the reasoning:** BUILD soccer's per-man chance engine as ENGINE 62, the one build of the
+night that measurement has justified rather than cancelled. Read `soccer/50_game.js` around the chance resolution first (`:450` for the
 side's mean Aggression, `:478` for the mean finishing lean) and find where a chance becomes a goal. Then apply the
 football template exactly as `football/51_plays.js` does it: a pool of the men on the pitch with the side's own
 mean, log-odds on each man's deviation from that mean, a closed-form correction so the pool's expected conversion
