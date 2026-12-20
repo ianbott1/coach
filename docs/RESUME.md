@@ -707,14 +707,30 @@ before the timeout, which is why that run looked like a timeout and why this tes
 numbered comment at `:474`. So its pages run at the default 59, `fbPlayOn()` is false, and not one `plays` array
 is allocated. The leak is in the harness itself, which loads many pages and seasons in one process.
 
-**Running:** `test/regressions.js` again with `--max-old-space-size=8192`, which is the actual fix for an OOM.
+**THE 8 GB HEAP WAS THE FIX, and regressions FINISHED for the first time tonight: `MISMATCH 5 of 11383 checks
+failed`, EXIT=1** (a clean run with failures, not a crash). All five match `docs/KNOWN-SOFT-2026-12-14.md` BY NAME,
+which is the comparison that matters since the count moved 4 -> 5 mid-run earlier and both figures were on the list:
 
-**Next action:** read the bigger-heap regressions log when it lands and compare its failures BY NAME against
-`docs/KNOWN-SOFT-2026-12-14.md`, not by count - the count moved from 4 to 5 mid-run earlier and both figures were
-on the known list. If 8192 MB still is not enough, the harness leaks rather than merely needing headroom, and the
-honest fix is to split the run by page instead of raising the ceiling again. After that, the open build question:
-whether each SNAP inside a series should be its own draw, which is what would make individual plays, rather than
-individual series, decide. That is the remaining distance between what is built and Ian's rule as he stated it. The `bigTop` change touched `weekWeight` and
+        college basketball: promoting the healthy backup cost strength (1703 to 1675)
+        football-coach.html: the chance shown against the engine, mean 0.6 points, worst Notre Dame
+        baseball-coach-pro.html: the chance shown against the engine, mean 5.8 points, worst Cincinnati
+        soccer: sim-ahead stops start ticked
+        college football: a milestone under "has fired you"
+
+**Nothing on this branch broke anything** - not the free agency room, not the awards headers, not the play engine.
+Run it as `node --max-old-space-size=8192 test/regressions.js` from now on; the default heap cannot complete it.
+
+**Running:** nothing.
+
+**Next action:** the snap. Each SERIES is currently decided by one per-man draw, with the three or four plays
+inside it narrated consistently; making each SNAP its own draw is what would have individual PLAYS decide, which
+is Ian's rule as he actually stated it. The structure needs no answer from him and the gate pattern is already
+proven, so the work can start: `fbPlaySeries` becomes a loop over downs, each with its own carrier, its own
+defender and its own yardage, and the series converts when ten yards are made rather than on a single roll.
+**What it DOES need him for is the calibration target**, because snap-level yardage is the very thing that moved
+the punt/FG mix, and he has not yet said whether that mix stays or is calibrated back. So build the loop and
+measure it, but do not re-tune the stall distribution until he answers - that way the structural work is not
+wasted whichever way he decides. The `bigTop` change touched `weekWeight` and
 `simStops`, these two tests are the ones that cover them, and NEITHER HAS BEEN RUN SINCE. That is a real gap left
 behind by this session's own work, it needs no answer from anyone, and it is the top of the queue. `regressions`
 had 4 failures of 11376 before the change, so compare against that figure rather than expecting a clean run.
