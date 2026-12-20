@@ -593,7 +593,12 @@ INSIDE the engine. It returned null on all 40,000 calls because the pools were n
 `fbSpecSet(ctx,true)`, make `fbPlayOn()` true, then call `fbPlayDrive`.** Note also that forcing the engine by
 setting `U.engV` and `ENGINE_V` did NOT take in the page tonight: it still read 59, so that needs solving first.
 
-## TWO CORRECTIONS AND ONE FAILED ATTEMPT. 07:50, clock read.
+## TWO CORRECTIONS AND ONE FAILED ATTEMPT. 07:37.
+
+**This header first read "07:50, clock read" and 07:50 was an estimate: `date` printed 07:37 in the same call that
+wrote it.** That is the fifth estimated timestamp tonight, written into the very section that corrects the other
+four. The rule that would have prevented all five: never write a time without reading `date` in the same call, and
+never append "clock read" to a number that was not.
 
 **Correction to the correction above.** The gate's row labels `25 balanced`, `60 balanced`, `25 aggressive` and
 `40 safe` are START YARD plus aggression, read from `fb-stall.js`'s own config list
