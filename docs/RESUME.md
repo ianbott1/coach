@@ -165,9 +165,25 @@ roster shape reaches the team rates, but no individual takes the chance.
 **Note on the timestamps in this section:** they were written from estimate, not read from the clock, so treat the
 ORDER as reliable and the exact minutes as approximate. The clock was 21:44 when the sweep was stopped.
 
-**Running:** `tools/measure/sc-striker.js`, three arms (every striker at 45, then 60, then 85, rest of squad 60),
-three full Arsenal seasons each, reading league goals straight from the game scores. Log:
-`/private/tmp/claude-501/s/085514742691/scratchpad/sc-striker.log`  **Do not start a second copy.**
+## SOCCER'S STRIKERS DO NOT MATTER. A clean null, 23:26, and this is the night's real finding.
+
+Every striker set to one rating, rest of squad 60, three full Arsenal seasons an arm (`tools/measure/sc-striker.js`):
+
+        strikers at 45 (4 of them): 1.724 goals a game (sd 0.389)   89/59  76/51  113/52
+        strikers at 60 (4 of them): 1.644 goals a game (sd 0.444)   78/53  63/48  116/54
+        strikers at 85 (4 of them): 1.724 goals a game (sd 0.396)   81/52  69/48  124/57
+        85 MINUS 45: 0.000 goals a game
+
+**Read it PAIRED, which is the right analysis because the arms share seeds 5, 6 and 7.** The per-seed differences
+between the 85 and 45 arms are +0.050, -0.052 and +0.002: mean 0.000, sd about 0.05, so a standard error near 0.03.
+The unpaired figures are useless here (sd 0.4 an arm would hide an effect of half a goal a game); paired, the null
+is tight. **Making every striker an 85 instead of a 45 changes soccer scoring by nothing.** Four strikers moving 40
+rating points shifts the squad mean roughly 14 points, so the input really did vary and the output did not.
+
+This is Ian's rule failing at the sharp end of a whole sport: "Every pixel of player movement and action should
+ultimately be determined by their rating." In soccer, the men who score are not deciding whether goals happen.
+
+**Running:** nothing.
 
 **THE GOAL-COUNTING ROUTE WAS ABANDONED AFTER FOUR HEARTBEATS, deliberately.** `car` turned out to be BACKSTORY
 generated at dynasty creation, not live accumulation - which is why a striker showed 14 goals after 12 advances and
@@ -188,17 +204,15 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action:** read `sc-striker.log` when it lands. **If goals a game rise clearly from the 45 arm to the 85
-arm, soccer already answers to striker rating at team level** - that is the football-before-61 position, the sharp
-end is not flat, and the honest call is to CANCEL the soccer build too and move to the overflow queue rather than
-add a fourth cancelled item's worth of code. **If goals barely move, that is the night's real finding**: soccer
-ignores rating where it matters most, and the per-man chance engine gets built as ENGINE 62 on the football
-template - log-odds on the deviation from the side's own mean, a closed-form correction so the side's mean is
-preserved, gated so pages at 59 are untouched, proven by a flat-squad gate and the gate-off golden.
-
-**Either way, go next to the overflow queue, which has stated defaults and needs no decision:** the hockey
-weak-shooter floor, then the baseball plan-verdict rounding, then baseball's shown chance against real win rates.
-Needs nobody's answer.
+**Next action:** BUILD soccer's per-man chance engine as ENGINE 62, the one build of the night that measurement
+has justified rather than cancelled. Read `soccer/50_game.js` around the chance resolution first (`:450` for the
+side's mean Aggression, `:478` for the mean finishing lean) and find where a chance becomes a goal. Then apply the
+football template exactly as `football/51_plays.js` does it: a pool of the men on the pitch with the side's own
+mean, log-odds on each man's deviation from that mean, a closed-form correction so the pool's expected conversion
+equals the old base, gated so pages at 59 are untouched, and proven by a flat-squad gate reproducing the old rate
+plus the gate-off golden. **Verify with `sc-striker.js` itself:** the same three arms must separate at 62 while the
+flat-squad case still reproduces the old numbers. If it will not calibrate, drop it rather than ship it
+uncalibrated, exactly as the field-goal lesson says. Needs nobody's answer.
 
 ### THE DECISIVE FINDING, measured after this plan was first written
 
