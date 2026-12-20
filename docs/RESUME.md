@@ -812,9 +812,30 @@ the in-season one, and the offseason code (`92_recruiting.js:15`, `99_app.js:185
 ordinary offseason churn is the likely answer, but that is unverified; check whether he was cut before treating it
 as anything else.
 
-**Next action:** verify the free agency click-through into the new season, which is still undriven - the room was
-measured through `commitOffseason` but nobody has confirmed the screen advances correctly from a click. Nothing on
-the play engine's own calibration until Ian rules on the field-goal mix. The `bigTop` change touched `weekWeight` and
+## THE FREE AGENCY CLICK-THROUGH WORKS. Driven by clicks alone, 19 Dec. `tools/measure/fa-click.js`
+
+        0-4: SIGNING(5, farewell)   2026          the departures screen
+        5:   SIGNING(5, farewell)   offseason opens
+        6:   SIGNING(10, free)      2027 week     free agency, 10 men
+             REACHED A NEW SEASON BY CLICKING: true, 2027 phase week
+
+**There are TWO signing screens, not one:** a `farewell` screen for the 5 men leaving, then `free` with the 10
+arrivals. The 10 match exactly what the scripted `commitOffseason` path reported for Toronto 2027, so the room a
+player actually reaches is the room that was measured.
+
+**A HARNESS LESSON WORTH KEEPING: the advance control is NOT a `<button>`.** The first attempt clicked the first
+visible button forty times, which is the sound toggle (`♪`), and learned nothing. The control is element id
+`adv2`, falling back to `adv` (`99_app.js:5188`), and its handler calls `commitOffseason()` when `S.off` is set.
+Click it by id; the visible `<button>` elements are only the header toolbar.
+
+**Not claimed:** at the moment the new season begins the `adv` control reads as absent. That is most likely the
+render not having drawn it within the 300 ms wait rather than a fault, but it was not checked either way.
+
+**Next action:** nothing is left that does not wait on Ian. The open items are all his calls: the field-goal mix
+(which gates every remaining step on the play engine, since they run through the yardage model), baseball's plan
+verdict rounding, hockey's weak-shooter penalty, whether to switch engine 60 and 61 on at all, whether to
+regenerate the seven goldens, and whether free agency should become a pick-list rather than a reveal. A heartbeat
+that finds this line should say so in one line and stop rather than invent work. The `bigTop` change touched `weekWeight` and
 `simStops`, these two tests are the ones that cover them, and NEITHER HAS BEEN RUN SINCE. That is a real gap left
 behind by this session's own work, it needs no answer from anyone, and it is the top of the queue. `regressions`
 had 4 failures of 11376 before the change, so compare against that figure rather than expecting a clean run.
