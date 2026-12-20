@@ -17,6 +17,21 @@ const FILE=process.argv[2]||'football-coach-pro.html', TEAM=process.argv[3]||'Ka
      U.engV=V; ENGINE_V=V;
      const ctx=gameCtx(TEAM,opp,SEA.year,SEA.step,SEA); fbSpecSet(ctx,true);
      const on=(typeof fbPlayOn==='function')?fbPlayOn():false;
+     /* PROOF THE ENGINE IS CALLED. A column whose count is zero cannot be an engine column, and the
+        byte-identical ladder runs would then mean nothing. Also records the oTd ARGUMENT received, which
+        is what rollDrive really passes rather than the realized rate read off the output. */
+     window.__eng=window.__eng||{};
+     window.__eng[V]=window.__eng[V]||{n:0,sum:0,td:0}; window.__eng[V].on=on;
+     if(typeof fbPlayDrive==='function'&&!fbPlayDrive.__wrapped){
+       const real=fbPlayDrive;
+       fbPlayDrive=function(rng,startYd,aggr,sm,oTd,oFg,oTo){
+         const t=window.__eng[ENGINE_V]||(window.__eng[ENGINE_V]={n:0,sum:0,td:0});
+         t.n++; t.sum+=(+oTd||0);
+         const res=real.apply(this,arguments);
+         if(res&&res.kind==='TD')t.td++;
+         return res };
+       fbPlayDrive.__wrapped=true;
+     }
      [[1500,1500,25,'balanced'],[1500,1500,60,'balanced'],[1700,1400,25,'aggressive'],[1400,1700,40,'safe']]
      .forEach(([oe,de,start,aggr])=>{
        const rng=new RNG(12345); const k={};
@@ -36,6 +51,11 @@ const FILE=process.argv[2]||'football-coach-pro.html', TEAM=process.argv[3]||'Ka
    });
    return out;
  },[TEAM,OPP,FLAT,N]);
+ const ENG=await pg.evaluate(()=>window.__eng||{});
+ Object.keys(ENG).sort().forEach(V=>{ const t=ENG[V];
+   console.log('    engine '+V+': fbPlayOn '+t.on+', fbPlayDrive called '+t.n+' times'
+     +(t.n?', mean oTd argument '+(t.sum/t.n).toFixed(4)+', engine returned '+t.td+' TDs'
+         :'   <-- ZERO CALLS, so this is NOT an engine column')) });
  console.log('    '+FILE+', flat '+FLAT+', drives from yard 25, balanced, '+N+' a row');
  /* pair each row across the two engines, which is the comparison that matters: engine-OFF realized against
     engine-ON realized. driveOdds's own o.fg is NOT the realized baseline, so comparing to it misreads the gap. */

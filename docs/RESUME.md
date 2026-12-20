@@ -622,6 +622,38 @@ ledger), while the second, the reporting, applied. The run then printed no engin
 never installed. `tools/measure/fb-stall.js` has been restored with `git checkout` and `git status` is clean, so
 the tool is exactly as committed. **To redo it, print `repr()` of the target line before writing the edit.**
 
+## THE COUNT IS IN, AND IT POINTS AT THE OLD PATH, NOT THE ENGINE. 07:47, read with `date` in this call.
+
+        engine 59: fbPlayOn false, fbPlayDrive called 0 times
+        engine 61: fbPlayOn true,  called 1600 times, mean oTd argument 0.2298, engine returned 372 TDs
+
+**Settled: the gate's engine column is genuine.** 1600 calls is exactly the four rows times 400 drives. The zero at
+59 is the off column behaving correctly, not a void. So the byte-identical ladder runs really were the flat squad
+hiding the ladder, as claimed.
+
+**Settled: the integration adds no touchdowns at all.** The engine column's four final rates sum to
+0.24+0.2625+0.2975+0.13 = 0.93, which over 400 drives a row is **372 touchdowns, exactly the 372 the engine
+returned**. Nothing is added after `fbPlayDrive` returns. The "fault is in the integration" line withdrawn earlier
+was not merely unproven, it was wrong.
+
+**The arithmetic, all on the same 1600 drives and the same seed.**
+
+        mean oTd argument that rollDrive actually passes   0.2298
+        engine 61 realized   372/1600                      0.2325    +0.27 points against its own target
+        engine 59 realized   347/1600                      0.2169    -1.29 points against that same target
+        the gate's gap, on minus off                                 +1.56 points
+
+**So the engine delivers the touchdown rate that `driveOdds` asks for, to within a quarter of a point, while the
+OLD path comes in about 1.3 points UNDER the number it was given.** On these figures engine 61 is not inflating
+touchdowns; it is hitting the target the old path misses, and the gate reads that as a regression because the gate
+takes the old path as truth.
+
+**The one thing that would overturn this, and it is NOT measured.** The 0.2298 was captured at engine 61 only: the
+wrapper never fired at 59, so if `o.td` itself differs between the two engines, the comparison above is against the
+wrong target and the conclusion fails. **Measuring `o.td` at engine 59 is the next action, and no recommendation
+about engine 61 should be made until it is done.** Tonight's record is four claims that ran ahead of their
+measurement, so this one is written as provisional on purpose.
+
 **Running:** nothing. Read-only throughout: no code changed, nothing written to `dist/`, and engine 61 is still
 gated off with `ENGINE_NOW` at 59.
 `/private/tmp/claude-501/s/085514742691/scratchpad/freeze-regressions.log`  All seven pages were rebuilt from the
@@ -761,7 +793,14 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: COUNT WHETHER THE GATE EVER CALLS THE ENGINE, on the gate's own `40 safe` row.** One run settles
+**Next action: MEASURE `o.td` AT ENGINE 59 and compare it with the 0.2298 captured at 61.** It is the one thing
+that can overturn the result above, which is why no recommendation about engine 61 should be made first. The
+wrapper only fires when the engine is on, so wrap `driveOdds` instead, or log `o.td` at `50_drives.js:263` before
+the `fbPlayOn()` branch, and report the mean for both engines on the same seed. If the two agree, the old path
+under-delivers its own target by about 1.3 points and that, not engine 61, is the defect to fix. Needs nobody's
+answer.
+
+**Superseded, now answered: COUNT WHETHER THE GATE EVER CALLS THE ENGINE.** It does: 1600 calls at 61, 0 at 59. One run settles
 all four gaps above and needs no change to `src` or `dist`. In the page, reassign the global `fbPlayDrive` to a
 counting wrapper (a top-level function declaration should be reassignable, unlike the `let` that `ENGINE_V` is),
 then run `fb-stall.js`'s own loop. Print, per column: `ENGINE_V`, the wrapper's call count, the mean `oTd`
