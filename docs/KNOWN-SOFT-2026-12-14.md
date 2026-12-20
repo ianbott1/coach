@@ -373,5 +373,10 @@ The difference is the harness: it answers every live prompt with `opts[0][0]`, t
 chooses properly, so the club it controls underperforms its projection by a near-constant amount. The shown chance
 is not miscalibrated.
 
-This entry is annotated rather than removed, because one real question remains and it is Ian's to answer: whether
-the chance shown should assume the player plays as well as the AI would. That is a design call, not a bug.
+The college football entry ("chance shown, mean 0.6 points, worst Notre Dame shows 31%, wins 24%") was then
+measured the same way: 3,120 AI-vs-AI games over four seasons came out at a mean absolute gap of 1.5 points, with
+the two largest buckets, 717 and 1,357 games, off by only 0.3 and 1.3 points. That sport is calibrated too, and the
+Notre Dame case is the same artifact on a 12-game season, where one club's dozen games cannot pin a probability.
+
+Both entries are annotated rather than removed, because one real question remains and it is Ian's to answer:
+whether the chance shown should assume the player plays as well as the AI would. That is a design call, not a bug.

@@ -349,7 +349,35 @@ out at 49.1% against 36.4%. **No code should change for it.** The note has been 
 because whether the shown chance OUGHT to assume you play as well as the AI is a real design question and Ian's to
 answer; what is settled is that the number is not miscalibrated.
 
-**Running:** `tools/measure/ai-calib.js` (the baseball tool generalised to take a page and a team), four seasons of
+## COLLEGE FOOTBALL IS CALIBRATED TOO. 03:27, 3,120 AI-vs-AI games.
+
+        shown-chance bucket |   n    | mean shown | home won | gap (points) | SE
+              0 to  35      |    717 |      21.8% |    21.5% |        -0.3  |  1.5
+             35 to  45      |    336 |      40.1% |    44.3% |         4.3  |  2.7
+             45 to  55      |    327 |      49.8% |    48.0% |        -1.8  |  2.8
+             55 to  65      |    383 |      59.6% |    57.4% |        -2.2  |  2.5
+             65 to 101      |   1357 |      81.1% |    82.4% |         1.3  |  1.0
+        mean absolute gap 1.5 points
+
+The two largest buckets hold 2,074 of the 3,120 games and sit inside their own noise at -0.3 and +1.3. Only the
+35-to-45 bucket leans at all (+4.3, 1.6 SE), the same bucket that leaned in baseball, on 336 games. **So both
+sports' shown chance is sound, 1.3 points and 1.5 points, and the Notre Dame case is the same harness artifact on a
+12-game season.** Both of `KNOWN-SOFT`'s "chance shown" items are now explained with no code changed.
+
+## THE GOLDEN REGENERATION IS PREPARED, AND DELIBERATELY NOT RUN: `tools/regold.sh`
+
+        sh tools/regold.sh "why behaviour changed"
+
+It rebuilds all seven pages, then re-records all FOURTEEN baselines, full tier and fast tier, printing each
+verdict, and ends by telling you to run them again without `--write` to confirm MATCH. `test/golden.js` refuses to
+re-record without a `--note`, so the reason is required rather than optional. Verified with `sh -n` and the seven
+page names checked against `dist/` one by one (the eighth file there is `index.html`, the hub, correctly left out).
+
+**It is not run, and no heartbeat should run it.** Re-recording blesses whatever the build currently produces as
+correct, so it belongs to Ian and only once he has decided the current output IS correct. **Until then the suite
+cannot catch a new regression on four of the fourteen baselines**, which is the real cost of leaving it.
+
+**Running:** nothing.
 COLLEGE FOOTBALL, pricing only fixtures between two AI clubs. Log:
 `/private/tmp/claude-501/s/085514742691/scratchpad/cfb-ai.log`  **Do not start a second copy.**
 
