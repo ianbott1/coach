@@ -21,6 +21,16 @@ const FILE=process.argv[2]||'football-coach-pro.html', TEAM=process.argv[3]||'Ka
         byte-identical ladder runs would then mean nothing. Also records the oTd ARGUMENT received, which
         is what rollDrive really passes rather than the realized rate read off the output. */
      window.__eng=window.__eng||{};
+     /* o.td AT BOTH ENGINES. The fbPlayDrive wrapper only fires when the engine is on, so the 0.2298 target was
+        captured at 61 alone; if driveOdds itself differs at 59 the whole comparison is against the wrong number. */
+     window.__od=window.__od||{};
+     if(typeof driveOdds==='function'&&!driveOdds.__wrapped){
+       const realOd=driveOdds;
+       driveOdds=function(){ const o=realOd.apply(this,arguments);
+         const t=window.__od[ENGINE_V]||(window.__od[ENGINE_V]={n:0,sum:0});
+         if(o&&typeof o.td==='number'){ t.n++; t.sum+=o.td } return o };
+       driveOdds.__wrapped=true;
+     }
      window.__eng[V]=window.__eng[V]||{n:0,sum:0,td:0}; window.__eng[V].on=on;
      if(typeof fbPlayDrive==='function'&&!fbPlayDrive.__wrapped){
        const real=fbPlayDrive;
@@ -51,6 +61,9 @@ const FILE=process.argv[2]||'football-coach-pro.html', TEAM=process.argv[3]||'Ka
    });
    return out;
  },[TEAM,OPP,FLAT,N]);
+ const OD=await pg.evaluate(()=>window.__od||{});
+ Object.keys(OD).sort().forEach(V=>{ const t=OD[V];
+   console.log('    engine '+V+': driveOdds o.td mean '+(t.n?(t.sum/t.n).toFixed(4):'n/a')+' over '+t.n+' calls') });
  const ENG=await pg.evaluate(()=>window.__eng||{});
  Object.keys(ENG).sort().forEach(V=>{ const t=ENG[V];
    console.log('    engine '+V+': fbPlayOn '+t.on+', fbPlayDrive called '+t.n+' times'

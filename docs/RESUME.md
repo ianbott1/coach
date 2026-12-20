@@ -648,11 +648,28 @@ OLD path comes in about 1.3 points UNDER the number it was given.** On these fig
 touchdowns; it is hitting the target the old path misses, and the gate reads that as a regression because the gate
 takes the old path as truth.
 
-**The one thing that would overturn this, and it is NOT measured.** The 0.2298 was captured at engine 61 only: the
-wrapper never fired at 59, so if `o.td` itself differs between the two engines, the comparison above is against the
-wrong target and the conclusion fails. **Measuring `o.td` at engine 59 is the next action, and no recommendation
-about engine 61 should be made until it is done.** Tonight's record is four claims that ran ahead of their
-measurement, so this one is written as provisional on purpose.
+**THE CAVEAT IS CLOSED: `o.td` IS THE SAME AT BOTH ENGINES.** 07:48, measured by wrapping `driveOdds`.
+
+        engine 59: driveOdds o.td mean 0.2298 over 1600 calls
+        engine 61: driveOdds o.td mean 0.2298 over 1600 calls
+
+Identical, on identical call counts, which is what a target computed before the engine branch should be. So the
+comparison above is against the right number and does not fail the way it might have.
+
+**BUT THE NUMBERS ABOVE ARE NOT YET SIGNIFICANT, AND THAT MUST NOT BE GLOSSED.** All of it rests on 400 drives a
+row, 1600 in total. At that size the standard error on a rate near 0.22 is about 1.0 point, so:
+
+        engine 61 against target   +0.27 points   about 0.26 SE
+        engine 59 against target   -1.29 points   about 1.25 SE
+        on minus off               +1.56 points   about 1.1 SE unpaired
+
+**Not one of those clears 2 SE.** The direction is consistent with the 20,000-drive gate run, where `40 safe` moved
+roughly 5 SE, but this small run on its own establishes only the structural facts: the engine IS called, the
+integration adds NOTHING, and the target is the SAME at both engines. The magnitudes need the full run.
+
+**So the reading is: engine 61 looks accurate and the old path looks about 1.3 points short of its own target, and
+that is a direction, not a result.** It is the most likely explanation on the evidence and it is not established.
+No recommendation about switching engine 61 on follows from it yet.
 
 **Running:** nothing. Read-only throughout: no code changed, nothing written to `dist/`, and engine 61 is still
 gated off with `ENGINE_NOW` at 59.
@@ -793,7 +810,14 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: MEASURE `o.td` AT ENGINE 59 and compare it with the 0.2298 captured at 61.** It is the one thing
+**Next action: RERUN THE COUNTED GATE AT 20,000 DRIVES A ROW and read the three gaps at that size.** The wrappers
+are committed in `fb-stall.js` and print `o.td`, the call count and the engine's own touchdowns per engine, so this
+is one command: `node tools/measure/fb-stall.js football-coach-pro.html "Kansas City" Denver 60 20000`. At that
+size the standard error on a rate near 0.22 falls to about 0.15 of a point, which separates a real 1.3-point
+shortfall in the old path from noise. **If it holds, the defect is the OLD path under-delivering `driveOdds`, not
+engine 61, and the gate that currently blocks engine 61 is measuring the wrong thing.** Needs nobody's answer.
+
+**Superseded, now answered: MEASURE `o.td` AT ENGINE 59.** It is 0.2298 at both engines, identical. It is the one thing
 that can overturn the result above, which is why no recommendation about engine 61 should be made first. The
 wrapper only fires when the engine is on, so wrap `driveOdds` instead, or log `o.td` at `50_drives.js:263` before
 the `fbPlayOn()` branch, and report the mean for both engines on the same seed. If the two agree, the old path
