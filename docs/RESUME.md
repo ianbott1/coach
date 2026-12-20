@@ -377,7 +377,18 @@ page names checked against `dist/` one by one (the eighth file there is `index.h
 correct, so it belongs to Ian and only once he has decided the current output IS correct. **Until then the suite
 cannot catch a new regression on four of the fourteen baselines**, which is the real cost of leaving it.
 
-**Running:** nothing.
+**Running:** `tools/measure/fb-depth.js`, three Kansas City seasons at ENGINE 59, decoding `d.pn` and tallying how
+often the first, second, third and fourth man at each position is credited. Log:
+`/private/tmp/claude-501/s/085514742691/scratchpad/fb-depth.log`  **Do not start a second copy.**
+
+**Why this one is worth the remaining time.** `FB61_DEPTH=[0.62,0.24,0.10,0.04]` is a hard-coded constant in
+tonight's engine 61, and it decides how often each man down the depth chart acts. Nothing has ever checked it
+against the game's own allocation. The check runs at 59 ON PURPOSE, so the ladder is not in play and `d.pn`, which
+is written by the highlight path rather than by engine 61, shows what the game does by itself. Depth rank is taken
+by rating within position, best first, exactly as `fbPlayPool` orders men. **One ladder is used for every
+position**, so the per-position shares are printed too: if a quarterback's first man takes 95% of his snaps while a
+receiver's takes 40%, a single four-rung ladder cannot be right for both, and that would be a real finding about
+tonight's build rather than about the old engine.
 COLLEGE FOOTBALL, pricing only fixtures between two AI clubs. Log:
 `/private/tmp/claude-501/s/085514742691/scratchpad/cfb-ai.log`  **Do not start a second copy.**
 
