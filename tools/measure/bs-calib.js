@@ -4,15 +4,15 @@
    bucket by shown chance and compare each bucket against the realized rate INSIDE that bucket. That is not the
    ratio-of-averages comparison that wrecked the fg column and the hockey shot tally. */
 const {chromium}=require('playwright'), path=require('path');
-const SEASONS=+(process.argv[2]||3);
+const SEASONS=+(process.argv[2]||3), TEAM=process.argv[3]||'Seattle';
 (async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1200,height:900}});
  const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
  const all=[];
  for(let s=0;s<SEASONS;s++){
    await pg.goto('file://'+path.resolve('/Users/ianbott/football-coach-new/dist','baseball-coach-pro.html'));
    await pg.waitForTimeout(250);
-   const r=await pg.evaluate(([seed])=>{
-     newDynasty('Seattle',seed,'T'); S.title=false; S.guide=false; S.highlights='none';
+   const r=await pg.evaluate(([seed,TEAM])=>{
+     newDynasty(TEAM,seed,'T'); S.title=false; S.guide=false; S.highlights='none';
      const my=S.myTeam, rows=[];
      if(typeof winProb!=='function')return {err:'winProb not on the page'};
      if(typeof planFree!=='function')return {err:'planFree not on the page'};
@@ -40,10 +40,10 @@ const SEASONS=+(process.argv[2]||3);
        }
      }catch(e){ threw=String(e&&e.message||e).slice(0,110) }
      return {rows:rows, threw:threw, team:my};
-   },[5+s]);
+   },[5+s,TEAM]);
    if(r.err){ console.log('    '+r.err); break }
    if(r.threw)console.log('    season '+s+' threw after '+r.rows.length+' games: '+r.threw);
-   console.log('    season '+s+': '+r.rows.length+' decided games recorded');
+   console.log('    '+TEAM+' season '+s+': '+r.rows.length+' decided games recorded');
    r.rows.forEach(x=>all.push(x));
  }
  if(all.length){

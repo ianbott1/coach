@@ -295,7 +295,31 @@ implicated: clean HEAD and the working tree give byte-identical hashes on every 
 they stay red. What this does mean is that the golden suite currently cannot catch a new regression on nfl or mlb,
 because they are already failing. **Until they are re-recorded, treat only FAST cfb as a live gate.**
 
-**Running:** `tools/measure/bs-calib.js`, three Seattle seasons, recording the chance SHOWN before each of my
+## BASELINE'S SHOWN CHANCE IS OPTIMISTIC NEAR THE EVEN MARK. Seattle, 486 decided games.
+
+        shown-chance bucket |   n   | mean shown | actually won | gap (points) | SE
+              0 to  35      |    13 |      33.0% |        38.5% |         5.5  | 13.5
+             35 to  45      |   153 |      41.1% |        41.8% |         0.7  |  4.0
+             45 to  55      |   253 |      49.8% |        41.9% |        -7.9  |  3.1
+             55 to  65      |    61 |      58.5% |        49.2% |        -9.4  |  6.4
+             65 to 101      |     6 |      66.7% |        66.7% |         0.0  | 19.2
+        mean absolute gap 5.7 points
+
+**The 45-to-55 bucket holds over half the games and is off by 7.9 points at 2.5 SE**, so it clears its own noise:
+told a coin flip, Seattle won 41.9%. The 55-to-65 bucket leans the same way but at 1.5 SE is not significant by
+itself. The two tail buckets hold 19 games between them and say nothing. **The mean absolute gap of 5.7 points
+independently reproduces the 5.8 that `KNOWN-SOFT-2026-12-14.md` claims**, which is the first time tonight a
+regression-suite figure has been confirmed by a separate instrument rather than contradicted.
+
+**Running:** `bs-calib.js` again for TWO more teams, run one after the other and never side by side: LA Dodgers (a
+strong side) then Cincinnati (the case KNOWN-SOFT names as worst, 46% shown against 36% won), two seasons each.
+Log: `/private/tmp/claude-501/s/085514742691/scratchpad/bs-both.log`  **Do not start a second copy.**
+
+**WHY THIS RUNS BEFORE ANY FIX.** Seattle alone cannot tell a calibration fault from a wrong strength estimate for
+one club. If the strong side's chance is UNDERSTATED while the weak sides' are overstated, the mapping from
+strength to probability is compressed toward the middle and that is a single diagnosable bug. If every side is
+overstated alike, the bias is a constant and the fix is different. **If the Dodgers show no bias at all, the defect
+belongs to weak clubs only, and a fix aimed at the mapping would be aimed at nothing.**
 games and whether the team then won, then bucketing by shown chance. Log:
 `/private/tmp/claude-501/s/085514742691/scratchpad/bs-calib.log`  **Do not start a second copy.**
 
