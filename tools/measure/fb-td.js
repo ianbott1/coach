@@ -11,7 +11,9 @@ const {chromium}=require('playwright'), path=require('path');
  const r=await pg.evaluate(()=>{
    newDynasty('Kansas City',5,'T'); S.title=false; S.guide=false; S.highlights='none';
    const R=SEA.roster[S.myTeam]||[]; R.forEach(p=>{ if(p)p.r=60 });
-   const opp=(LEAGUE.teams||[]).find(t=>t!==S.myTeam);
+   /* opp came from LEAGUE.teams before and was undefined, so fbPlayPool(a) returned null and fbPlayCtx gave
+      undefined at 51_plays.js:96. SEA.roster's own keys are the teams that certainly have men. */
+   const opp=Object.keys(SEA.roster||{}).find(t=>t!==S.myTeam);
    if(opp&&SEA.roster[opp])SEA.roster[opp].forEach(p=>{ if(p)p.r=60 });
    if(typeof fbPlayDrive!=='function')return {err:'fbPlayDrive not on the page'};
    /* ENGINE_V is a module-level `let` (core/20_engine.js:39), so window.ENGINE_V never reached it. atEngine(v,fn)
@@ -29,6 +31,8 @@ const {chromium}=require('playwright'), path=require('path');
    out.engineInside=atEngine(61,()=>(typeof ENGINE_V!=='undefined'?ENGINE_V:'?'));
    out.playOn=atEngine(61,()=>(typeof fbPlayOn==='function'?!!fbPlayOn():'no fbPlayOn'));
    out.hasPl=!!(ctx&&ctx.pl);
+   out.opp=opp||'(none)';
+   out.pools=atEngine(61,()=>[!!fbPlayPool(S.myTeam),!!fbPlayPool(opp)].join('/'));
    const N=20000;
    [[25,0.2138],[40,0.1172],[60,0.2927]].forEach(([start,oTd])=>{
      ['balanced','safe'].forEach(aggr=>{
@@ -46,7 +50,7 @@ const {chromium}=require('playwright'), path=require('path');
    });
    return out; });
  if(r.err){ console.log('    '+r.err) } else {
-   console.log('    engine inside atEngine: '+r.engineInside+'   fbPlayOn(): '+r.playOn+'   ctx.pl: '+r.hasPl);
+   console.log('    engine inside atEngine: '+r.engineInside+'   fbPlayOn(): '+r.playOn+'   ctx.pl: '+r.hasPl+'\n    opp: '+r.opp+'   pools mine/opp: '+r.pools);
    console.log('    start | aggr     | oTd asked | TD given  | gap      | SE     | drives | nulls');
    r.rows.forEach(([s,a,o,got,ok,nul])=>{
      const se=Math.sqrt(got*(1-got)/ok);

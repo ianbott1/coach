@@ -543,9 +543,34 @@ An earlier note here said `kp` was the blocker and that was wrong.
 `fbPlayCtx` yields nothing in a freshly made dynasty. Likely candidates, untested: it needs a dressed lineup or
 depth chart that only exists once a game is actually being played, or it is itself guarded on something else.
 
-**The cost so far is worth stating.** Four round trips went into this and two were spent on my own mistakes: an
-`out` referenced before its declaration, twice. The isolation itself is correct and one working `ctx.pl` away from
-answering whether the touchdown fault is in the engine or in `rollDrive`'s integration of it.
+**IT RAN, AND IT ANSWERS THE QUESTION. 07:30.**
+
+        start | aggr     | oTd asked | TD given  | gap      | SE     | drives
+           25 | balanced |    0.2138 |    0.2161 |    +0.23 |   0.29 |  20000
+           25 | safe     |    0.2138 |    0.2172 |    +0.34 |   0.29 |  20000
+           40 | balanced |    0.1172 |    0.1195 |    +0.23 |   0.23 |  20000
+           40 | safe     |    0.1172 |    0.1205 |    +0.33 |   0.23 |  20000
+           60 | balanced |    0.2927 |    0.2925 |    -0.02 |   0.32 |  20000
+           60 | safe     |    0.2927 |    0.2947 |    +0.20 |   0.32 |  20000
+
+**The engine reproduces whatever `oTd` it is handed to within about 0.3 of a percentage point, roughly one SE,
+across three start yards and three different `oTd` levels. The flat-squad gate measured td rising 1.20 points at
+`40 safe`. That is four to five times larger than anything the engine itself does, so THE FAULT IS IN THE
+INTEGRATION, not inside `fbPlayDrive`.** The arithmetic in the section above was right and the engine is faithful
+to it; what goes wrong happens after `fbPlayDrive` returns.
+
+**Two things to keep honest about this result.** The gap is positive in five of six cells at about +0.2 to +0.3
+points, which is around one SE each and may be a small real bias rather than noise; it is far too small to explain
+the gate and is worth a look only after the integration is fixed. And the three `oTd` values were lifted from
+`fb-stall.js`'s flat-RATING rows while my own start yards were chosen freely, so these six cells are not the same
+configurations the gate measured. That does not weaken the conclusion, because the exactness claim P(TD)=oTd holds
+for any `oTd`, and it was tested at three levels.
+
+**Why it took so long, recorded plainly.** The blocker was never the engine. `fbPlayCtx` (`51_plays.js:93-98`)
+returns undefined if either `fbPlayPool` comes back empty, and I had taken the opponent from `LEAGUE.teams`, which
+gave `undefined`, so one pool was always null. Taking the opponent from `SEA.roster`'s own keys fixed it at once.
+Six round trips went into this, and four were spent on my own errors: an `out` referenced before its declaration
+twice, a wrong guess that `ctx.kp` was the blocker, and that opponent lookup.
 
 **The isolation is written and the rest of the recipe is found.** `tools/measure/fb-td.js` calls `fbPlayDrive`
 directly with flat men and a known `oTd`; a gap of zero puts the fault in the INTEGRATION, a gap above zero puts it
@@ -694,7 +719,14 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: FIND WHY `fbPlayCtx(h,a)` RETURNS NOTHING, then run `tools/measure/fb-td.js`.** It is the last
+**Next action: FIND WHAT `rollDrive` ADDS TO THE TOUCHDOWN RATE AFTER `fbPlayDrive` RETURNS.** The engine is now
+measured as faithful to `oTd` within 0.3 of a point, and the gate shows 1.20, so about 0.9 of a point enters in the
+integration. Read `50_drives.js:262` onward, where `fbPlayDrive`'s return is turned into a drive result, and check
+the non-scoring tail in particular: the comment says `rollDrive` draws it "from the conditional distribution given
+not-TD", and `_fbStall` is meant to keep that draw out of the TD region. Measure whether a drive the engine ended
+without a score can still come back as a touchdown. Needs nobody's answer.
+
+**Superseded, now answered: FIND WHY `fbPlayCtx(h,a)` RETURNS NOTHING.** It was my own opponent lookup. It is the last
 link: `ctx.pl` comes from it, `FB_OFFMEN` comes from `ctx.pl`, and `fbPlayOn()` needs `FB_OFFMEN`. Building the ctx
 inside `atEngine(61,...)` was already tried and did not fix it, so the cause is not the engine gate. Read
 `fbPlayCtx` itself and check what it needs that a freshly made dynasty does not have; a real game being played is
