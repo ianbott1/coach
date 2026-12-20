@@ -35,7 +35,9 @@ const PLANS_T=(process.env.PLANS||',auto,safe,aggressive').split(',');
    } }
  for(const k of Object.keys(rows)){ const rs=rows[k];
    const w=rs.map(x=>x.rec[0]), mean=(w.reduce((a,b)=>a+b,0)/w.length).toFixed(1);
-   console.log(`  ${k.padEnd(11)} wins ${w.join(', ').padEnd(16)} mean ${mean}   plans used ${JSON.stringify(rs[0].used)}`);
+   /* 20 Dec: this printed rs[0].used, ONE seed's tally, and I read it as every season's. Sum them. */
+   const tot={}; rs.forEach(x=>Object.keys(x.used||{}).forEach(pl=>tot[pl]=(tot[pl]||0)+x.used[pl]));
+   console.log(`  ${k.padEnd(11)} wins ${w.join(', ').padEnd(16)} mean ${mean}   plans over all ${rs.length} seasons ${JSON.stringify(tot)}`);
  }
  if(errs.length)console.log('  page error: '+errs[0]);
  await b.close(); })();

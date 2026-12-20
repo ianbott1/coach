@@ -2252,20 +2252,40 @@ from one seed (+21 of the six paired differences `[4,2,0,0,-2,21]`), so it is no
 **Pro football is the one other real one, and it is small:** explicit `safe` beats the default by 2.17 wins at
 3.1 SE, consistent in five of six seeds, which on a 17-game season is 13 points of win rate.
 
-**NEW, and a genuine core inconsistency: with `SEA.plan==="auto"` the assistant's pick is only HALF applied.**
-`80_season.js:166` does `const P=PLANS[this.plan]||PLANS.balanced; sd=P.sd`, and "auto" is not a PLANS key, so the
-variance multiplier comes from BALANCED while `:191` computes the assistant's real pick and `:194` passes that
-plan's NAME into `playGame`. Measured: in pro football `auto` and explicit `safe` both used the plan "safe" for all
-17 games of all six seeds and still gave DIFFERENT records (9.0 against 10.5, paired `[0,+2,+2,+4,+2,-1]`,
-consistent in five of six). Every plan has `edge=0` in all sports, so `sd` is the whole lever: football safe 0.76,
-balanced 1, aggressive 1.38; baseball 0.9 / 1 / 1.15; hockey and soccer 0.85 / 1 / 1.2. So a player on Sim ahead
-gets the assistant's plan with the wrong variance. The fix is to take `sd` from the RESOLVED plan, not `this.plan`.
+**RETRACTED, BOTH HALVES, 14:50. There is NOTHING to fix in "auto".** I wrote above, and in commit `959aff1b`,
+that `auto` applies the assistant's plan with balanced's variance, and that the assistant picks one plan all season
+in five of six sports. Both are wrong and neither survived its own check.
 
-**And the assistant is not opponent-sensitive.** It picked ONE plan for every game of the season in five of six
-sports (baseball aggressive 162/162, basketball aggressive 82/82, football safe 17/17, college basketball balanced
-30/30, soccer safe 57/57); only hockey varied (safe 58, balanced 26). Round 109's note (engine 23) says a plan
-should be "right against one side and wrong against another", or "the plan is a setting, not a decision". On the
-assistant's own path it is currently a setting in five of the six.
+1. **The `sd` mechanism does not exist.** `80_season.js:158` declares `let sd=1` and `:167` sets `sd=P.sd`, and
+   **nothing ever reads it**: `sd` appears exactly twice in the file, both of them writes, and it is a local inside
+   `_resolve`, so no hook outside can see it. `grep -rn "\.sd\b" src/` finds only draft noise, CSS and soccer
+   highlights. So the plans' sd values (football 0.76 / 1 / 1.38, baseball 0.9 / 1 / 1.15, hockey and soccer
+   0.85 / 1 / 1.2) are INERT in this path, and `edge` is 0 for every plan in every sport, so neither could have
+   caused anything. A variance lever that nothing reads is probably vestigial from an older `_resolve` that
+   computed the margin itself; whether the plans are MEANT to move variance is a question for Ian, not a bug I can
+   point at. I asserted a mechanism from two lines of code without checking the variable was ever read.
+2. **The real reason `auto` and explicit `safe` differ is that they play DIFFERENT PLANS.** When a game is simmed
+   `this.decideHook` is null, so `:191` calls `cpuPlanOf(team, gap, false, opp)`, the `human` argument is false, the
+   `assistantPlan` branch at `93_attrs.js:240` never fires, and the pick comes from the computer's own measure
+   (`sportPlanFitC`) and is resolved PER GAME. Measured on pro football seed 2, the very first game: `planA` is
+   `balanced` under auto and `safe` under explicit safe, and the score differs from there. Fresh page per run, so
+   it is not harness leakage. Different plans, different records: no inconsistency.
+3. **The "one plan all season" claim came from a ONE-SEED tally.** `plan-cost.js` printed `rs[0].used`, the first
+   seed's count, and I read it as all of them. Fixed to sum across seasons. The true picks over six seasons:
+
+        baseball Seattle      aggressive 972                              constant
+        soccer Arsenal        safe 351                                    constant
+        college bball Duke    balanced 174, safe 6                        near constant
+        basketball pro        aggressive 328, balanced 164                varies
+        pro football Denver   balanced 67, safe 20, aggressive 15         varies
+        hockey Toronto        balanced 259, safe 142, aggressive 103      varies
+
+   So it is constant in two sports, near constant in one, and varies in three. Round 109's aim that a plan be
+   "right against one side and wrong against another" is met in half the sports and not in baseball or soccer,
+   which is a far weaker statement than the one I made.
+
+**What survives from this section:** the guard, which is verified; baseball's dominant plan at four to six SE; and
+pro football's `safe` over the default at 3.1 SE. The baseball rebalance is still the job.
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
 
