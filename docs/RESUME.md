@@ -520,7 +520,20 @@ stated-against-realized mistake that wrecked the fg column; that was checked spe
 honest state. It is not a reason to touch the engine: the measurement is the authority here, and until the cause is
 known the engine stays off.
 
-**The isolation is written and the recipe for running it is found.** `tools/measure/fb-td.js` calls `fbPlayDrive`
+**UPDATE, 07:00: half the blocker is solved.** Forcing the engine works now, and the reason the earlier attempt
+failed is worth keeping: **`ENGINE_V` is a module-level `let` at `core/20_engine.js:39`, so `window.ENGINE_V=61`
+created a SEPARATE global and never touched it.** The supported way is `atEngine(v,fn)` at `:544`, which sets it
+for the duration of one call and restores it after; `soccer/11_deep.js:57` uses exactly that. Verified: inside
+`atEngine(61,...)` the engine reads 61.
+
+**What still blocks the isolation:** `fbPlayOn()` returns FALSE even inside `atEngine(61,...)` and after calling
+`fbSpecSet(ctx,true)`. `fbSpecSet` (`50_drives.js:358`) reads `ctx.kp`, so a ctx from `gameCtx(TEAM,opp,year,step,
+SEA)` alone does not carry the keyed pools it needs. **That is the single remaining thing to work out**, and it is
+narrow: find what fills `ctx.kp` (the real callers are `:528` and `:597`, both passing `opts.ctx`), give the test a
+ctx that has it, and `tools/measure/fb-td.js` will run and say in one line whether the touchdown fault is inside
+the engine or in how `rollDrive` integrates it.
+
+**The isolation is written and the rest of the recipe is found.** `tools/measure/fb-td.js` calls `fbPlayDrive`
 directly with flat men and a known `oTd`; a gap of zero puts the fault in the INTEGRATION, a gap above zero puts it
 INSIDE the engine. It returned null on all 40,000 calls because the pools were never set up. The real caller, at
 `50_drives.js:262-263`, gates on `fbPlayOn()` and the pools come from `fbSpecSet(ctx,home)` (`:358`, called from
@@ -667,7 +680,13 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: FIND WHY A FLAT SQUAD RAISES TOUCHDOWNS AT ENGINE 61.** This is the one defect in tonight's build
+**Next action: GIVE `tools/measure/fb-td.js` A ctx THAT CARRIES `kp`, then run it.** Everything else for the
+touchdown isolation is done: `atEngine(61,fn)` forces the engine correctly, the tool is written, and a gap of zero
+puts the fault in the integration while a gap above zero puts it inside the engine. The only missing piece is that
+`fbPlayOn()` stays false because `fbSpecSet` wants `ctx.kp` and `gameCtx` alone does not supply it. Look at what
+`50_drives.js:528` and `:597` pass as `opts.ctx`. Needs nobody's answer.
+
+**Superseded, still the goal it serves: FIND WHY A FLAT SQUAD RAISES TOUCHDOWNS AT ENGINE 61.** This is the one defect in tonight's build
 and the reason the engine must stay off. A flat squad gives every man a deviation of zero, so `fbPlayP` should
 return the base unchanged and the td rate should not move, yet `40 safe` goes 0.1172 to 0.1292. Start where the
 drive turns a per-down chance into a result: `fbPlaySeries` takes `d=1-Math.pow(1-cc,1/FB61_DOWNS)` so that four

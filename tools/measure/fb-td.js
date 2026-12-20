@@ -14,7 +14,17 @@ const {chromium}=require('playwright'), path=require('path');
    const opp=(LEAGUE.teams||[]).find(t=>t!==S.myTeam);
    if(opp&&SEA.roster[opp])SEA.roster[opp].forEach(p=>{ if(p)p.r=60 });
    if(typeof fbPlayDrive!=='function')return {err:'fbPlayDrive not on the page'};
+   /* ENGINE_V is a module-level `let` (core/20_engine.js:39), so window.ENGINE_V never reached it. atEngine(v,fn)
+      at :544 is the supported way to force it. And fbPlayOn() reads FB_OFFMEN/FB_DEFMEN, which fbSpecSet fills. */
+   if(typeof atEngine!=='function')return {err:'atEngine not on the page'};
+   if(typeof fbSpecSet!=='function')return {err:'fbSpecSet not on the page'};
+   if(typeof gameCtx!=='function')return {err:'gameCtx not on the page'};
+   let ctx=null;
+   try{ ctx=gameCtx(S.myTeam,opp,SEA.year,SEA.step,SEA); fbSpecSet(ctx,true) }
+   catch(e){ return {err:'setup threw: '+String(e&&e.message).slice(0,110)} }
    const out={rows:[]};
+   out.engineInside=atEngine(61,()=>(typeof ENGINE_V!=='undefined'?ENGINE_V:'?'));
+   out.playOn=atEngine(61,()=>(typeof fbPlayOn==='function'?!!fbPlayOn():'no fbPlayOn'));
    const N=40000;
    [[25,0.2138],[40,0.1172],[60,0.2927]].forEach(([start,oTd])=>{
      ['balanced','safe'].forEach(aggr=>{
@@ -22,7 +32,7 @@ const {chromium}=require('playwright'), path=require('path');
        let td=0, nul=0, ok=0;
        for(let i=0;i<N;i++){
          let res=null;
-         try{ res=fbPlayDrive(rng,start,aggr,null,oTd,0.2,0.1) }catch(e){ res=null }
+         try{ res=atEngine(61,()=>fbPlayDrive(rng,start,aggr,null,oTd,0.2,0.1)) }catch(e){ res=null }
          if(!res){ nul++; continue }
          ok++;
          if(res.kind==='TD')td++;
@@ -32,6 +42,7 @@ const {chromium}=require('playwright'), path=require('path');
    });
    return out; });
  if(r.err){ console.log('    '+r.err) } else {
+   console.log('    engine inside atEngine: '+r.engineInside+'   fbPlayOn(): '+r.playOn);
    console.log('    start | aggr     | oTd asked | TD given  | gap      | SE     | drives | nulls');
    r.rows.forEach(([s,a,o,got,ok,nul])=>{
      const se=Math.sqrt(got*(1-got)/ok);
