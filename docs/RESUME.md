@@ -893,7 +893,15 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: BASEBALL. RUN `bs-rating-outcomes.js` AT 59 AND AT 60 the way basketball was just run.** It is the
+**Next action: BASEBALL. RUN THE `STRONG=40` CONTROL ACROSS THE SAME FIVE SEEDS.** The strong arm is done:
+`SEEDS=1,2,3,4,5 node tools/measure/bs-rating-decides.js` gives an all-80 Seattle 137.2 wins a season. The control
+has only been run on one seed and it threw up something that needs settling: Seattle at 40 won 61 while the other
+clubs ALSO at 40 averaged 81.7, from identical elo of 994. **If that 20-win deficit holds across five seeds, the
+player's own club is being handicapped against identically rated AI clubs, which would be a fairness bug and more
+important than any engine gate.** Run `SEEDS=1,2,3,4,5 STRONG=40` and compare. Note it takes over ten minutes, so
+start it in the background with a timeout. Separately, `bs-rating-outcomes.js` is BROKEN against the current build
+("Cannot read properties of undefined (reading 'Baltimore')") and needs its roster access repaired before it can
+answer the per-man question. Needs nobody's answer. It is the
 last sport with no answer. The tool was written for exactly this question and already warns in its own header that
 reading `pa()` is not evidence. Give it the `ENGV` switch now proven twice (expose `atEngine`, wrap BOTH the ctx
 build and the game call, since a gated ctx field is what silently defeated the first two attempts), then compare
@@ -1984,15 +1992,43 @@ list, the same `ENGV` switch added to `bb-shot-base.js`.
         favourite win rate             0.670        0.655    -1.5 pts     0.5 SE, noise
         mean margin                    5.360        4.770    -0.59
 
-**Competitive balance survives: the favourite still wins at the same rate, well within noise.** That was the thing
-most likely to break and it did not. What does move is the league's scoring, up about two points a team a game,
-and free throws, which drift 1.1 points DOWN and away from `BB.ft`'s own stated 0.785 (59 sits at 0.787, which is
-nearly exact; 60 sits at 0.776).
+**CORRECTED AT 1,000 GAMES: THERE IS NO DRIFT AND NOTHING TO RECALIBRATE.** 09:04.
 
-**So basketball's engine 60 is close but not shippable as it stands.** It needs a small recalibration of free
-throws and total scoring, not a redesign. The work is bounded and the instrument to judge it already exists.
+                                  engine 59    engine 60    gap
+        points per team per game     119.987      120.293    +0.31      about 0.75 SE
+        FT%                           0.7815       0.7813    -0.02 pts  nothing
+        2P%                           0.5366       0.5345    -0.21 pts
+        3P%                           0.3562       0.3577    +0.15 pts
+        favourite win rate             0.662        0.658    -0.4 pts
+        mean margin                    5.497        5.067    -0.43
+
+**The 200-game run above is superseded.** Its two-point scoring rise and 1.1-point free-throw drop were SAMPLING
+NOISE: at five times the games both collapse to a third of a point and two hundredths of a point. The 200-game
+figures are left on the record above because they are what was measured, not because they mean anything.
+
+**And the significance I quoted for them was wrong.** I called the free-throw drop 2.7 SE and the scoring rise 3
+SE using the standard error of a SINGLE proportion. For the difference of two arms the SE is about 0.58 points on
+FT% and 0.92 on scoring, making them about 1.9 and 2.2 SE, which is suggestive and not a finding. Had I used the
+right SE at the time, the 1,000-game run would have been the obvious next step rather than a constant change.
+
+**`bb-ftdrift.js` also measured the one real systematic effect, and it is tiny.** Wrapping `actorRoll` over 10,272
+free-throw rolls: mean(shooter - reference) is -0.085, so the reference is CORRECT and this is not hockey's
+pool-mean fault. Mean p is 0.7820 against a base of 0.7850, a gap of 0.30 points from Jensen curvature alone,
+since `actorRoll` (`core/20_engine.js:59-65`) shifts log-odds and returns the logistic with no mean-preserving
+correction and the region above 0.5 is concave. **The correction that would restore it is 1.0038.** Real, principled,
+and worth roughly a third of a point.
+
+**So basketball's engine 60 is calibrated as it stands.** Scoring holds, free throws hold, balance holds, and rating
+decides shooting monotonically. **No recalibration was needed and none was made.** What remains before it ships is
+the regression and golden suite, and the switch itself.
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
+
+**Basketball engine 60 looks ready to switch on.** Measured 20 Dec over 1,000 games a side: rating decides
+shooting monotonically in all three columns (2P spread 15.5 points against 3.1 at engine 59), scoring holds at
+120.3 against 120.0, FT% holds at 0.7813 against 0.7815, and the favourite wins 0.658 against 0.662. No
+recalibration was needed. What is left is the regression and golden suite and the switch, both of which are
+release decisions, so nothing here is blocked on measurement.
 
 **Hockey: should a man's shot chance depend on his linemates?** Measured 20 Dec: chance is set by the man's
 deviation from his own unit's mean, so the same 80 gets 1.09x on a line averaging 76 and much more on a weak
