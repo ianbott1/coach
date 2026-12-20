@@ -893,13 +893,16 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: REPAIR `tools/measure/bs-rating-outcomes.js` AND SETTLE BASEBALL'S PER-MAN QUESTION.** It is the
-last sport where "every pixel determined by their rating" is unmeasured at the man level, and its own instrument is
-broken against the current build: it dies with `FAIL stats: Cannot read properties of undefined (reading
-'Baltimore')`, which is the same shape as the football opponent-lookup bug fixed this morning (`LEAGUE.teams` gives
-undefined; `Object.keys(SEA.roster)` is the working route). Repair the roster access, print the shape before
-asserting on it, then run it and read whether a man's rating moves his own outcomes. The five-seed `STRONG=40`
-control below is the companion run. Needs nobody's answer.
+**Next action: MAKE THE UNTOUCHED GAMEPLAN RESOLVE TO THE ASSISTANT, GATED ON ENGINE 63.** Measured 20 Dec: the
+default plan collects fit 0 in baseball while the correct extreme collects BS17.e*|z|, so every club has a better
+plan than the default and only the direction changes (Arizona, contact: balanced 66.7, safe 79.0; Minnesota, power:
+balanced 59.8, aggressive 77.8). It also splits the two ways of not engaging 12 to 18 wins apart, since Sim ahead
+writes `auto` and a weekly advance keeps `balanced`, against the principle that a player who sims is not punished.
+Fix the DEFAULT, not `bsFitZ`: the fit feeds all 30 clubs and round 94 says its size is intended. The fallbacks to
+change are `99_app.js:13`, `:850` and `:1490`, gated at 63 (62 is taken, so this morning's engine-60 gate stands).
+Then prove engine 59 byte-identical on all seven, build against build, and check the picker draws an honest state
+for auto without naming the pick. The per-man baseball instrument it used to name is REPAIRED and that question is
+SETTLED (see the 12:27 section).
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -2286,6 +2289,50 @@ in five of six sports. Both are wrong and neither survived its own check.
 
 **What survives from this section:** the guard, which is verified; baseball's dominant plan at four to six SE; and
 pro football's `safe` over the default at 3.1 SE. The baseball rebalance is still the job.
+
+## "AGGRESSIVE DOMINATES BASEBALL" WAS A CLUB-SELECTION ARTIFACT. THE DEFAULT IS THE FAULT. 14:58.
+
+**What was wrong.** The 12:58 and 14:07 sections above, both commit messages (`959aff1b`, `9086ba83`) and what Ian
+was told all say aggressive dominates baseball and that the job is baseball's, not core's. Seattle, Baltimore and
+Minnesota ALL LEAN POWER (mean z +0.96 for Minnesota, positive in all six seeds), so aggressive was bound to win on
+all three. I picked three clubs and read a league.
+
+**The prediction that settled it, made before it was run.** `bsFitZ` (`50_game.js:786`) is
+`BS17.e*(pl==="aggressive"?z:-z)` capped at `BS17.cap`, with z the lineup's power lean in league spreads, BS17.e 80
+Elo and cap 146. It returns 0 for balanced. So the fit is SYMMETRIC, and a contact-leaning club must prefer safe as
+strongly as a power club prefers aggressive. Arizona leans contact in all six seeds (mean z -0.819):
+
+        club                       balanced (default)   safe    aggressive   the assistant picks
+        Arizona   (z -0.82)        66.7                 79.0    59.7         safe 972/972
+        Minnesota (z +0.96)        59.8                 49.0    77.8         aggressive 972/972
+
+Exactly symmetric, and the assistant picks correctly for each roster. **There is no imbalance between safe and
+aggressive, and nothing in `bsFitZ` to rebalance.**
+
+**The real fault: balanced is STRUCTURALLY DOMINATED.** It collects fit 0 for every club, while the correct extreme
+collects BS17.e*|z|. The league's lean is properly centred (signed z mean about 0, 93 of 180 club-seasons lean
+power, so my uncentred-z suspicion was wrong too), which means EVERY club has a better plan than the default and
+only the direction changes. A player who leaves the default on pays 12 to 18 wins a season.
+
+**And it breaks a stated design principle.** "Players who sim aren't punished: simming does about what the computer
+managers do." Sim ahead writes `auto` (`99_app.js:4536`) and gets the assistant's pick; a player who just advances
+week by week keeps `balanced` and pays the full deficit. Two ways of not engaging, 12 to 18 wins apart.
+
+**"Baseball alone" does not survive either.** That table compared standard errors, not sizes, on one club per sport
+chosen without regard to lean. Per game, pro football's safe at +2.17 of 17 is 13 points of win rate, soccer's
++3.5 of 38 is 6 to 9, and baseball's is 7 to 11: baseball is not the outlier, it just has 162 games to collect in.
+Denver is odder still, since BOTH extremes beat balanced there (safe +2.17, aggressive +1.4), which a symmetric fit
+cannot produce, so football has something else going on. College football was never run at all. Treat the
+six-sport table as one club per sport and nothing more.
+
+**The build (advisor's recommendation, taken): fix the DEFAULT, not the curve.** At the new engine an untouched
+plan resolves to the assistant, which is what `simAhead` already does. Not `bsFitZ`, because the fit feeds all 30
+clubs and a curve change means rechecking the ARCHITECTURE calibration targets, because round 94 says the fit is
+MEANT to be worth 8 to 15 points of win chance, and because three code-read mechanisms died today while the auto
+arm is already measured: 71.1 / 60.9 / 59.8 / 66.7 becomes 77.6 / 79.0 / 77.8 / 79.0.
+
+**Open for Ian, not to be built:** whether Balanced should ever be the right call, or stay the plan that takes no
+view and therefore collects nothing.
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
 
