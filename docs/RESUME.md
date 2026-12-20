@@ -68,10 +68,29 @@ box score from scratch would have been a wasted item, exactly as Ian suspected. 
 - **My engine's `plays` list reaches none of the stored drives.** It is currently feeding nothing. That, not
   accumulation, is the real gap.
 
-**The narrowed phase 3, worth doing, and nothing more:** find out whether `pn`'s roster index is chosen by RATING
-or by slot. If by slot, the one change worth making is to have the play engine populate `pn` (or map `plays` into
-it) so the men the box credits are the men ratings actually picked. That is a small change to an existing pipe,
-not a new pipe. If `pn` already picks by rating, phase 3 is finished and the night moves to phase 4 early.
+**ANSWERED AT 22:15. PHASE 3 IS FINISHED WITH NOTHING BUILT.** Lopsided roster, the two receivers split 85 and 45
+with everyone else at 60, 40 games each way, counting who `pn` actually credits (`tools/measure/pn-rating.js`):
+
+        engine 59 (off): 172 drives carried pn, 1318 credits.  85: 181   60: 1023   45: 114   ratio 1.59
+        engine 61 (on):  172 drives carried pn, 1295 credits.  85: 237   60:  945   45: 113   ratio 2.10
+
+**`pn` was ALREADY rating-based at 59, so it was never slot-picked, and engine 61 strengthens it from 1.59 to
+2.10** - a 2.7 SE gain that goes entirely to the star while the scrub holds still (114 to 113). The engine already
+reaches the box score through the existing clip pipeline, without `plays` being read at all. So there is nothing
+to build here, and mapping `plays` into `pn` would have been a wasted item on top of the cancelled accumulation.
+
+### PHASE 1's OPEN NUMBER, SETTLED AT 22:05. Engine 61 does not move league scoring.
+
+Six seasons an arm on the pro page (`tools/measure/seasons-many.js`), combined points a game:
+
+        engine 59: mean 44.30 (sd 1.09)   44.0, 42.5, 45.5, 43.9, 45.1, 44.8
+        engine 61: mean 43.65 (sd 0.61)   43.3, 43.4, 43.5, 43.4, 44.9, 43.4
+        shift -0.65 points a game, 1.27 SE
+
+The single-season -2.0 on the pro page and +1.5 on the college page were noise, as suspected. **Nothing needs
+recalibrating for scoring, so phase 2 has no claim on its slot and the night moves to phase 4 five hours early.**
+Not claimed: engine 61's season-to-season sd is lower (0.61 against 1.09), which may be real, since averaging over
+many per-man draws would reduce variance, or may be chance at six seasons. It was not tested.
 
 **4. To 06:15. The other sports, flattest first.** Run one lopsided per-man tally for ncaab, nba, nhl, epl and mlb,
 rank by how flat the rating response is, and build the flattest. Never build where rating already works. The
@@ -98,11 +117,10 @@ Ordered. Take the top item not already running; skip anything blocked or failed.
 night, so rule 3 never bites and there is always a next item.
 
 - Settle the scoring shift with the six-season run, then repeat on the college page if the pro page moves
-- Find whether `d.pn`'s roster index is chosen by rating or by slot, which is all that is left of phase 3
-- Read what yards `d.pn` already records per play, BEFORE writing any yardage model for phase 2
+- Run one lopsided per-man tally for each of ncaab, nba, nhl, epl, mlb and rank them by flatness (PHASE 4, now)
+- Build the player-level engine for whichever sport measures flattest
+- Read what yards `d.pn` already records per play, before writing any yardage model
 - Measure whether the commentary already names the man who acted, before changing it
-- Have the play engine populate `d.pn` so the box credits the men ratings picked, IF pn turns out to be slot-based
-- Add the consistency test: box score equals sum of plays equals drive results
 - Run one lopsided per-man tally for each of ncaab, nba, nhl, epl, mlb and rank them by flatness
 - Build the player-level engine for whichever sport measures flattest
 - Build the player-level engine for the second-flattest sport
@@ -116,11 +134,11 @@ night, so rule 3 never bites and there is always a next item.
 - Confirm whether the `adv` control really is absent at the instant a new season begins
 - Prepare the golden regeneration as a single command, ready for whenever Ian says go
 
-**Next action:** find whether `d.pn`'s roster index is chosen by rating or by slot. That single fact decides
-whether anything at all is left of phase 3, and it is a read plus one measurement. Then read what yards `pn`
-already records per play, because that decides how much of phase 2's yardage model is already built rather than
-needing writing. Also read the six-season run's log when it lands and settle whether engine 61 moves league
-scoring, since one season an arm gave opposite signs on the two pages. None of these need anybody's answer.
+**Next action:** phase 4, five hours early because phases 2 and 3 were measured away rather than built. Run one
+lopsided per-man tally for each of ncaab, nba, nhl, epl and mlb, using the same construction that worked for
+football: give one position a star and a scrub while holding the team mean, then count who the game actually
+credits. Rank the five by how flat the rating response is, and build the flattest first. Never build where rating
+already works - that is what phases 2 and 3 just taught. Needs nobody's answer.
 
 ### THE DECISIVE FINDING, measured after this plan was first written
 
