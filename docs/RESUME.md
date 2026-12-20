@@ -295,7 +295,16 @@ implicated: clean HEAD and the working tree give byte-identical hashes on every 
 they stay red. What this does mean is that the golden suite currently cannot catch a new regression on nfl or mlb,
 because they are already failing. **Until they are re-recorded, treat only FAST cfb as a live gate.**
 
-**Running:** nothing.
+**Running:** `tools/measure/bs-calib.js`, three Seattle seasons, recording the chance SHOWN before each of my
+games and whether the team then won, then bucketing by shown chance. Log:
+`/private/tmp/claude-501/s/085514742691/scratchpad/bs-calib.log`  **Do not start a second copy.**
+
+**How it is built, and why this one can be trusted where the last two could not.** The chance is taken through the
+same path the card uses, `planFree(() => winProb(my, opp, atHome, neutral))`, read BEFORE the game is advanced, and
+paired with that same game's result afterwards. Drawn games are dropped rather than counted as halves. Each bucket
+is then compared against the realized rate INSIDE it, with that bucket's own standard error printed beside the gap,
+so a gap only counts when it clears its own noise. **The fg column and the hockey tally both failed by comparing
+one average against another across heterogeneous situations; a per-bucket curve cannot fail that way.**
 taken before the floor is touched so the change can be measured against it. Log:
 `/private/tmp/claude-501/-Users-ianbott/b8058027-2cfc-4043-a286-04087cfe91e1/tasks/bhz0oc1v7.output`
 **Do not start a second copy.**
