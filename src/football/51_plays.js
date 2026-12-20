@@ -153,8 +153,8 @@ function fbPlayP(base,off,def,offPool,defPool,pos,dpos){
 const FB61_PASSW={balanced:0.56,aggressive:0.68,urgent:0.78,safe:0.44};
 function fbPlayCall(aggr,u){ const w=FB61_PASSW[aggr]!=null?FB61_PASSW[aggr]:0.56; return u<w?"pass":"run" }
 
-/* One set of downs. Returns the deciding men and whether the chains moved. */
-function fbPlaySeries(rng,c,aggr){
+/* ONE DOWN. Its own call, its own carrier, its own defender, its own draw. */
+function fbPlayDown(rng,d,aggr){
   const O=FB_OFFMEN, D=FB_DEFMEN;
   if(!O||!D)return null;
   const kind=fbPlayCall(aggr,rng.r());
@@ -167,9 +167,32 @@ function fbPlaySeries(rng,c,aggr){
   /* the quarterback is half of a passing down: his deviation joins the receiver's */
   let off=man;
   if(qb){ off={n:man.n,p:man.p,r:(man.r+qb.r)/2,i:man.i} }
-  const p=fbPlayP(c,off,stop,O,D,oPos,dPos);
-  const got=rng.r()<p;
-  return {kind:kind,man:man,stop:stop,qb:qb,p:p,got:got};
+  const p=fbPlayP(d,off,stop,O,D,oPos,dPos);
+  return {kind:kind,man:man,stop:stop,qb:qb,p:p,got:rng.r()<p};
+}
+
+/* FB61_DOWNS downs to move the chains, and EVERY ONE IS ITS OWN PER-MAN DRAW.
+   The first cut decided a whole series on a single roll and narrated the downs inside it, which left the SERIES
+   deciding rather than the play. Ian's rule is about the play, so each down now has its own carrier, its own
+   defender and its own draw, and the chains move if any of them breaks through.
+   Still exact, which is what lets the flat-roster gate stand: with 1-(1-d)^D = c, d = 1-(1-c)^(1/D) in closed
+   form, so a flat roster converts a series at exactly c and the drive still returns driveOdds's own td rate.
+   What this is NOT: yardage accumulated down by down, which is how football really moves the chains. That needs
+   the yardage model re-derived, and the yardage is the very thing that moved the punt/FG mix Ian has yet to rule
+   on, so it waits for him rather than being tuned twice. */
+const FB61_DOWNS=4;
+function fbPlaySeries(rng,c,aggr){
+  const cc=Math.max(1e-9,Math.min(1-1e-9,c));
+  const d=1-Math.pow(1-cc,1/FB61_DOWNS);
+  const downs=[];
+  for(let i=0;i<FB61_DOWNS;i++){
+    const x=fbPlayDown(rng,d,aggr);
+    if(!x)return null;
+    downs.push(x);
+    if(x.got)return {kind:x.kind,man:x.man,stop:x.stop,qb:x.qb,p:x.p,got:true,downs:downs,on:i+1};
+  }
+  const last=downs[downs.length-1];
+  return {kind:last.kind,man:last.man,stop:last.stop,qb:last.qb,p:last.p,got:false,downs:downs,on:FB61_DOWNS};
 }
 
 /* The drive. Mirrors rollDrive's contract exactly: {pts, kind, stall, togo?} plus `plays`.
@@ -183,8 +206,10 @@ function fbPlayDrive(rng,startYd,aggr,sm,oTd,oFg,oTo){
   for(let k=0;k<N;k++){
     const s=fbPlaySeries(rng,c,aggr);
     if(!s)return null;                                  /* no men: the caller falls back to the old path */
-    plays.push({at:yd,kind:s.kind,man:s.man.n,pos:s.man.p,r:s.man.r,
-      stop:s.stop.n,stopPos:s.stop.p,stopR:s.stop.r,qb:s.qb?s.qb.n:null,p:Math.round(s.p*1000)/1000,got:s.got});
+    /* every DOWN is recorded, not just the one that settled the series, so a tally counts real snaps */
+    (s.downs||[s]).forEach(x=>plays.push({at:yd,kind:x.kind,man:x.man.n,pos:x.man.p,r:x.man.r,
+      stop:x.stop.n,stopPos:x.stop.p,stopR:x.stop.r,qb:x.qb?x.qb.n:null,
+      p:Math.round(x.p*1000)/1000,got:x.got}));
     if(!s.got){
       /* the chains stopped here. Where the drive died is where the series was working. */
       const stall=Math.max(startYd-6,Math.min(96,yd+Math.round(rng.gauss(6,5)+(sm?sm.gain*0.3:0))));

@@ -722,15 +722,37 @@ Run it as `node --max-old-space-size=8192 test/regressions.js` from now on; the 
 
 **Running:** nothing.
 
-**Next action:** the snap. Each SERIES is currently decided by one per-man draw, with the three or four plays
-inside it narrated consistently; making each SNAP its own draw is what would have individual PLAYS decide, which
-is Ian's rule as he actually stated it. The structure needs no answer from him and the gate pattern is already
-proven, so the work can start: `fbPlaySeries` becomes a loop over downs, each with its own carrier, its own
-defender and its own yardage, and the series converts when ten yards are made rather than on a single roll.
-**What it DOES need him for is the calibration target**, because snap-level yardage is the very thing that moved
-the punt/FG mix, and he has not yet said whether that mix stays or is calibrated back. So build the loop and
-measure it, but do not re-tune the stall distribution until he answers - that way the structural work is not
-wasted whichever way he decides. The `bigTop` change touched `weekWeight` and
+## THE SNAP IS NOW ITS OWN DRAW. Ian's rule, at the level he stated it. 19 Dec.
+
+Each of four downs has its own call, its own carrier, its own defender and its own roll; the chains move if any
+breaks through. Still EXACT, which is what keeps the flat gate standing: `1-(1-d)^D = c` gives
+`d = 1-(1-c)^(1/D)` in closed form, so a flat roster converts a series at exactly `c` and a drive still returns
+driveOdds's own touchdown rate.
+
+**314,585 SNAPS, lopsided attack at unchanged team mean, flat defence:**
+
+        carrier rating | snaps   | wins his down | mean chance
+              85       | 270448  |    0.3692     |   0.3689
+              45       |  44137  |    0.2614     |   0.2603
+
+**An 85 wins his own down 36.9% of the time against a 45's 26.1%, a gap of 0.1078** - WIDER than the 0.0749 the
+series-level version gave, because a per-down probability sits lower on the logistic where there is more room to
+separate. Realized conversion matches the chance used in both bands, so the reporting hole is still closed.
+
+**The flat gate held through the change:** td drifts -0.5%, -0.3%, +1.5%, -0.2% over 60,000 drives a row, mixed
+in sign. Drives now carry about 10.5 snaps each, which is the right order for football.
+
+**WHAT THIS IS NOT, stated plainly:** the chains move when a snap breaks through, not when ten yards have been
+accumulated down by down. Real football does the latter, and doing it here means re-deriving the yardage model -
+which is the very thing that moved the punt/FG mix Ian has not yet ruled on. Deliberately left alone rather than
+tuned twice.
+
+**Next action:** nothing further on the play engine until Ian rules on the field-goal mix, since every remaining
+step runs through the yardage model. Unblocked work elsewhere, in order: the free agency draft filter is measured
+on a FIRST offseason only, and a man drafted in-game who signs elsewhere years later may still carry `draft` and
+so vanish from the room - test a third and fourth offseason and key on the draft YEAR if so. Then: where
+`cmp/att/pyd` and the live play-by-play pick their names, since both must eventually read `plays` rather than
+inventing their own. Then: which of the three roster arrays a trade actually changes. The `bigTop` change touched `weekWeight` and
 `simStops`, these two tests are the ones that cover them, and NEITHER HAS BEEN RUN SINCE. That is a real gap left
 behind by this session's own work, it needs no answer from anyone, and it is the top of the queue. `regressions`
 had 4 failures of 11376 before the change, so compare against that figure rather than expecting a clean run.
