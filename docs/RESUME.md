@@ -667,9 +667,37 @@ row, 1600 in total. At that size the standard error on a rate near 0.22 is about
 roughly 5 SE, but this small run on its own establishes only the structural facts: the engine IS called, the
 integration adds NOTHING, and the target is the SAME at both engines. The magnitudes need the full run.
 
-**So the reading is: engine 61 looks accurate and the old path looks about 1.3 points short of its own target, and
-that is a direction, not a result.** It is the most likely explanation on the evidence and it is not established.
-No recommendation about switching engine 61 on follows from it yet.
+## THE FULL-SIZE RUN, AND IT CORRECTS THE SMALL ONE. 07:49, read with `date`.
+
+        engine 59: driveOdds o.td mean 0.2298 over 80000 calls,  fbPlayDrive called 0 times
+        engine 61: driveOdds o.td mean 0.2298 over 80000 calls,  called 80000 times, engine returned 18604 TDs
+
+        target o.td                                    0.2298
+        engine 61   18604/80000                        0.2326    +0.275 points   about 1.85 SE
+        engine 59   18172/80000                        0.2272    -0.265 points   about 1.78 SE
+        on minus off                                             +0.54 points    about 2.6 SE
+
+**The "about 1.3 points short" written above from the 400-drive run was NOISE, exactly as the significance note
+warned.** At 80,000 drives the old path is 0.265 under the target, not 1.29, and the two sides sit roughly a
+quarter of a point either side of the same number. Flagging that run as not significant was the one thing that
+stopped a fifth wrong claim reaching Ian.
+
+**The aggregate hides where the signal actually is. It is one row.**
+
+        25 balanced    td 0.2138 -> 0.2203   +0.65 points   about 2.3 SE
+        60 balanced    td 0.2927 -> 0.2928   +0.01 points   under 0.1 SE
+        25 aggressive  td 0.2849 -> 0.2880   +0.31 points   about 1.0 SE
+        40 safe        td 0.1172 -> 0.1292   +1.20 points   about 5.3 SE
+
+**`40 safe` is the whole defect**, and it is the row where the offense is the weak side (elo 1400 against 1700)
+playing safe from its own 40. The other three rows are small or nil. Any fix aimed at the engine as a whole would
+be aimed at nothing.
+
+**What is established now:** the engine IS called (80,000 times), the integration adds NO touchdowns (18,604
+returned against 18,606 implied by the printed rates, a rounding difference), and `o.td` is IDENTICAL at both
+engines. **What is NOT established:** which side is wrong at `40 safe`, because the per-row `o.td` was never
+printed, only the mean across rows. Without it there is no way to say whether the engine over-delivers there or
+the old path under-delivers. That is the next thing to measure and it is one small change to the same wrappers.
 
 **Running:** nothing. Read-only throughout: no code changed, nothing written to `dist/`, and engine 61 is still
 gated off with `ENGINE_NOW` at 59.
@@ -810,7 +838,16 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: RERUN THE COUNTED GATE AT 20,000 DRIVES A ROW and read the three gaps at that size.** The wrappers
+**Next action: PRINT `o.td` PER ROW, not just its mean, and settle `40 safe`.** It is the only row that matters:
++1.20 points at about 5.3 SE, while the other three are 0.65, 0.31 and 0.01. The wrappers in `fb-stall.js` already
+intercept `driveOdds` and `fbPlayDrive`; key their tallies by the row's label as well as `ENGINE_V` so each row
+reports its own target. Then compare, for `40 safe` alone, the row's `o.td` against what each engine realizes. **If
+the engine's 0.1292 sits above that row's target, the engine over-delivers for a weak offense playing safe and the
+mean-preserving correction is failing at the tails; if 0.1172 sits below it, the old path is the defect and the
+gate blocking engine 61 is measuring the wrong thing.** Needs nobody's answer.
+
+**Superseded, now done: RERUN THE COUNTED GATE AT 20,000 DRIVES A ROW.** It corrected the small run's 1.3 points
+down to 0.265 and localized the whole defect to one row. The wrappers
 are committed in `fb-stall.js` and print `o.td`, the call count and the engine's own touchdowns per engine, so this
 is one command: `node tools/measure/fb-stall.js football-coach-pro.html "Kansas City" Denver 60 20000`. At that
 size the standard error on a rate near 0.22 falls to about 0.15 of a point, which separates a real 1.3-point
