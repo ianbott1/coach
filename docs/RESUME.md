@@ -504,7 +504,32 @@ by the flat-squad gate, which is red on td for reasons older than the ladder.** 
 being echoed back, not evidence about linemen or defensive backs, who are still unmeasured because `d.pn` credits
 only ball-handlers.
 
-**Running:** nothing. The freeze is done and this was read-only: no code changed, nothing written to `dist/`.
+## THE td BREAK IS NARROWED BUT NOT SOLVED. 06:50. Read this before touching engine 61.
+
+**The arithmetic says the flat case MUST be exact.** `fbPlayDrive` sets `N=Math.ceil(dist/10)` and
+`c=oTd^(1/N)`, then scores only if ALL N series convert, so P(TD) = c^N = oTd by construction. `fbPlaySeries` sets
+`d=1-(1-cc)^(1/4)` so four independent downs compose back to `cc`. And a flat squad makes every man's deviation
+zero, so in `fbPlayP` every `sg(...)` equals the base, `ex/Tw` equals the base, `corr` is exactly 1, and each
+down's chance is exactly `d`. There is no room in that chain for touchdowns to rise.
+
+**The instrument was checked and is sound.** `fb-stall.js:23-33` counts `res.kind==='TD'` from rolled drives and
+divides by N for BOTH columns, so it compares engine-off REALIZED against engine-on REALIZED. It is not the
+stated-against-realized mistake that wrecked the fg column; that was checked specifically because of it.
+
+**So the arithmetic and the measurement contradict each other and I could not resolve which is wrong.** That is the
+honest state. It is not a reason to touch the engine: the measurement is the authority here, and until the cause is
+known the engine stays off.
+
+**The isolation is written and the recipe for running it is found.** `tools/measure/fb-td.js` calls `fbPlayDrive`
+directly with flat men and a known `oTd`; a gap of zero puts the fault in the INTEGRATION, a gap above zero puts it
+INSIDE the engine. It returned null on all 40,000 calls because the pools were never set up. The real caller, at
+`50_drives.js:262-263`, gates on `fbPlayOn()` and the pools come from `fbSpecSet(ctx,home)` (`:358`, called from
+`:528` and `:597` with `opts.ctx`). **To run it: build a ctx with `gameCtx(TEAM,opp,SEA.year,SEA.step,SEA)`, call
+`fbSpecSet(ctx,true)`, make `fbPlayOn()` true, then call `fbPlayDrive`.** Note also that forcing the engine by
+setting `U.engV` and `ENGINE_V` did NOT take in the page tonight: it still read 59, so that needs solving first.
+
+**Running:** nothing. Read-only throughout: no code changed, nothing written to `dist/`, and engine 61 is still
+gated off with `ENGINE_NOW` at 59.
 `/private/tmp/claude-501/s/085514742691/scratchpad/freeze-regressions.log`  All seven pages were rebuilt from the
 committed source first, which also undid the deliberate old-ladder build of `dist/football-coach-pro.html`.
 this or whether the engine was already failing it. Log:
