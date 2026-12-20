@@ -216,7 +216,46 @@ probably through selection; that is not worth chasing, because the cache explain
 is still open is the narrower per-man question, which no arm has answered: whether the man's own rating decides who
 scores, the way football's play engine moved credit share from 1.59 to 2.10.
 
-**Running:** `tools/measure/sc-who.js`, two Arsenal seasons with one striker at 85 and another at 45, rest 60,
+## SOCCER PICKS ITS SCORERS BY RATING, HARDER THAN FOOTBALL DOES. 00:34, and phase 4 is closed.
+
+        seed 0: team scored 63 in 51 games, elo 2069 -> 1613
+          outfielder column sums [63,45,474,61123,53]  -> goals is column 0, off by 0
+          85 Gabriel Wallin: 18 goals      45 Andreas Keller: 0 goals
+        seed 1: team scored 48 in 48 games, elo 2045 -> 1613
+          outfielder column sums [48,38,448,57479,39]  -> goals is column 0, off by 0
+          TOTAL: the 85 scored 37, the 45 scored 0
+
+**The instrument validated itself:** column 0 matched the team's real league total EXACTLY, 63 against 63 and 48
+against 48, so the goals column was identified rather than guessed. The elo moved on both seeds, so the ratings
+were read. Football's star takes 2.10 times the scrub's credit after engine 61; soccer's star takes all of it.
+
+**Honest reading:** a 45 in a squad of 60s is probably not being picked at all, so this is selection as much as
+finishing. Either way the man's rating decides, which is the rule being tested.
+
+**SO NO SPORT IS FLAT, and phase 4 cancelled every build it was meant to justify.** Football, hockey, basketball
+and baseball resolve by the individual man through their own engines; soccer does it through `sc42Shooter`'s
+per-man weight and a goal rate driven by team strength. The one build measurement justified tonight remains
+football's ENGINE 61, already written and calibrated.
+
+**Running:** the BASELINE hockey shot tally, `ENGV=60 SEED=5 SHAPE=lopsided node tools/measure/hk-shot-tally.js`,
+taken before the floor is touched so the change can be measured against it. Log:
+`/private/tmp/claude-501/-Users-ianbott/b8058027-2cfc-4043-a286-04087cfe91e1/tasks/bhz0oc1v7.output`
+**Do not start a second copy.**
+
+**THE HOCKEY ITEM, with the evidence found rather than taken from the queue's label.** `docs/RESUME.md:108` holds
+the finding: a 40 converts 0.0166 against a base of 0.0997, a sixfold penalty, while an 80 gains 9%. The cause is
+visible in `hockey/50_game.js:233-260`: `hkShotPool` takes the pool's mean rating WEIGHTED BY SHOT SHARE, so the
+mean sits near the top of the side, and a weak man is far below it while a good one is barely above. The shift is
+`(man.p.r - pool.mean) * HK_SHOT_W` at `:259`, clamped by `Math.max(1e-6, Math.min(0.99, ...))` at `:260`, and
+`corr` at `:258` divides by the pool's own expected conversion, so the side's goal rate is preserved whatever the
+per-man shift does.
+
+**The planned change, and why it keeps calibration:** scale NEGATIVE deviations so the worst man's penalty ratio
+matches the best man's bonus ratio in the same pool (if the most negative deviation is larger in size than the most
+positive, multiply negative deviations by their ratio). Because `corr` renormalises on the pool's expected
+conversion, changing the per-man shift cannot move the side's scoring, provided the SAME shift function is used in
+both the `ex` loop at `:256` and the final `z` at `:259`. **Using it in only one of the two would silently break
+the calibration**, which is the single thing to get right here.
 **with the cache refreshed**, counting goals from the packed `gl` log over OUTFIELDERS ONLY and identifying the
 goals column by matching the squad total to the team's real league goals. Log:
 `/private/tmp/claude-501/s/085514742691/scratchpad/sc-who.log`  **Do not start a second copy.**
