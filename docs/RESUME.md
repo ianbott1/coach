@@ -593,6 +593,30 @@ INSIDE the engine. It returned null on all 40,000 calls because the pools were n
 `fbSpecSet(ctx,true)`, make `fbPlayOn()` true, then call `fbPlayDrive`.** Note also that forcing the engine by
 setting `U.engV` and `ENGINE_V` did NOT take in the page tonight: it still read 59, so that needs solving first.
 
+## TWO CORRECTIONS AND ONE FAILED ATTEMPT. 07:50, clock read.
+
+**Correction to the correction above.** The gate's row labels `25 balanced`, `60 balanced`, `25 aggressive` and
+`40 safe` are START YARD plus aggression, read from `fb-stall.js`'s own config list
+`[[1500,1500,25,'balanced'],[1500,1500,60,'balanced'],[1700,1400,25,'aggressive'],[1400,1700,40,'safe']]`; the flat
+rating is a separate argument. An earlier line here called them flat-rating rows and said my `fb-td` start yards
+were "chosen freely". **Wrong: the fb-td cells DID match the gate's start yard and aggression.** What stays true is
+that the `oTd` fed in was the gate's REALIZED rate and not necessarily what `rollDrive` passes.
+
+**And `ENGINE_V` IS assignable after all.** `fb-stall.js` sets it with a bare `ENGINE_V=V` inside the page and it
+takes. The earlier note here blamed the module-level `let`; the real fault was writing `window.ENGINE_V`, which
+makes a different global. `atEngine` remains the cleaner route, but a bare assignment works.
+
+**Partial evidence on whether the gate calls the engine.** The two columns are NOT identical: at `40 safe` stall
+goes 65.1 to 63.8 and td 0.105 to 0.13, at `25 aggressive` stall goes 50.6 to 52.5, on the same seed. Something
+gated above 59 is firing. **It does NOT prove `fbPlayDrive` itself is called**, since engine 60 features sit in the
+same gap, so the call count is still the thing to get.
+
+**The counting run was attempted and FAILED, and nothing was learned from it.** The patch had two edits: the first,
+installing the counter, aborted on a wrong indentation guess (`count=0`, the same mistake already in this file's
+ledger), while the second, the reporting, applied. The run then printed no engine lines because the counter was
+never installed. `tools/measure/fb-stall.js` has been restored with `git checkout` and `git status` is clean, so
+the tool is exactly as committed. **To redo it, print `repr()` of the target line before writing the edit.**
+
 **Running:** nothing. Read-only throughout: no code changed, nothing written to `dist/`, and engine 61 is still
 gated off with `ENGINE_NOW` at 59.
 `/private/tmp/claude-501/s/085514742691/scratchpad/freeze-regressions.log`  All seven pages were rebuilt from the
