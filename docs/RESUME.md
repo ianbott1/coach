@@ -134,18 +134,44 @@ night, so rule 3 never bites and there is always a next item.
 - Confirm whether the `adv` control really is absent at the instant a new season begins
 - Prepare the golden regeneration as a single command, ready for whenever Ian says go
 
-**Running:** the phase 4 sweep, `tools/measure/sport-flatness.js`, across ncaab, nba, nhl, epl and mlb, logging to
-`/private/tmp/claude-501/s/085514742691/scratchpad/flatness.log`. It gives one position a star at 85 and a scrub at
-45 while holding the team mean at 60, plays 30 games, and counts who `d.pn` credits. Football's ratio is the
-yardstick: 1.59 before the play engine, 2.10 after. A sport near 1.00 barely lets rating decide who does things.
+### PHASE 4 ANSWERED, AND THREE MORE BUILDS CANCELLED. Soccer is the only target.
 
-**Next action:** read `flatness.log` when the sweep lands, rank the five sports by ratio, and build the player-level
-engine for the flattest. The football template transfers: log-odds on the rating deviation, a closed-form
-correction so the pool's mean is preserved, gated behind a new `ENGINE_V`, and proven by a flat-roster gate plus a
-gate-off golden. **Do not build for a sport whose ratio already looks like football's 1.59 or better** - phases 2
-and 3 were both cancelled tonight for exactly that reason, and a build where rating already works is the wasted
-item Ian asked not to see. If the sweep throws on a page, record it and move to the next sport rather than
-debugging the harness all night. Needs nobody's answer.
+**The pn sweep was STOPPED after its first sport, deliberately.** basketball returned "0 units with pn, 0 credits",
+and the probe showed why: **only football stores per-play data.** A stored game in basketball, hockey, soccer or
+baseball carries `home, away, hp, ap, hh, ah, winner, loser, margin, shift, conf, hrank, arank, hrec, arec` and
+nothing else - no `drives`, no `pn`, and `HL_SPORT.recAll` does not exist on those pages. Letting the sweep grind
+through four more sports to print "n/a" four times would have been the waste Ian asked not to see.
+
+**Which sports already decide by the individual man, measured by what gates on the new engines and by reading the
+draw itself:**
+
+        football   src/football/51_plays.js    fbPlayPool / fbPlayP     engine 61, built tonight
+        hockey     src/hockey/50_game.js       hkShotPool / hkShotP     engine 60
+        basketball src/basketball/50_game.js   bbShotPool / bbShotPick  engine 60
+        baseball   per-batter since ENGINE 10, and finer than football:
+                   hitEdge=(bat,nm)=>{ r=rateOf(bat,nm), m=luMean[bat];
+                     if(a.pow!=null) return {pow:(a.pow-m)*BS5.hit, con:(a.con-m)*BS5.hit, eye:(a.eye-m)*BS5.hit};
+                     return (r-m)*BS5.hit }
+        soccer     NOTHING. Side-level means only: "a side's mean Aggression (rating points over the men's
+                   ratings)" (`soccer/50_game.js:450`) and "the mean finishing lean of the men it has on" (`:478`).
+
+**Baseball's is the same mean-preserving construction as football's** - a deviation from the lineup mean - but
+split across power, contact and eye, so it is finer-grained. Building a plate-appearance engine would have been
+the third wasted item tonight, after the box-score accumulation and the `plays`-into-`pn` mapping.
+
+**SOCCER IS THE ONE SPORT WHERE RATING DOES NOT DECIDE WHO DOES THINGS.** It is the football-before-61 pattern:
+roster shape reaches the team rates, but no individual takes the chance.
+
+**Note on the timestamps in this section:** they were written from estimate, not read from the clock, so treat the
+ORDER as reliable and the exact minutes as approximate. The clock was 21:44 when the sweep was stopped.
+
+**Next action:** measure soccer's current rating response BEFORE building, the way phases 2, 3 and baseball were
+all cancelled by measuring first. Give one forward 85 and another 45 while holding the squad mean at 60, play
+30 games, and count who actually scores. If the 85 already outscores the 45 the way football's 1.59 does, soccer is
+cancelled too and the night moves to the overflow queue. If it is flat, build soccer's per-man chance engine as
+ENGINE 62, using the football template: log-odds on the deviation from the side's mean, a closed-form correction so
+the mean is preserved, gated so shipped pages at 59 are untouched, and proven by a flat-squad gate plus the
+gate-off golden. Needs nobody's answer.
 
 ### THE DECISIVE FINDING, measured after this plan was first written
 
