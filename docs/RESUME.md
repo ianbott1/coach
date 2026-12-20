@@ -728,11 +728,31 @@ multiplies N series together, so a low target means more compounding, and anythi
 chance pushes the product up. At `40 safe` the start is the offense's own 40, which gives `N=6` series, the most
 of any row here.
 
-**Strength of the claim, stated plainly.** The `40 safe` cell is +0.65 at 0.24 SE, about 2.7 SE, so that one cell
-stands on its own. The monotone trend rests on four points and is suggestive, not established; a sweep across many
-targets would settle it, and that is what should be measured before anything is changed. A flat squad gives every
-man a deviation of zero, so this overshoot happens with NO rating spread at all, which rules out the per-man draw
-and points at the composition itself.
+**THE CONVEXITY LEAD IS DEAD, KILLED BY ITS OWN SWEEP.** 08:15. `tools/measure/fb-sweep.js`, 20,000 drives a
+cell, flat 60, engine called directly.
+
+        SWEEP A, start 40 fixed so N=6, target walked 0.05 to 0.45
+          gaps: -0.02  +0.17  +0.00  +0.23  +0.17  +0.26  -0.12  +0.08  -0.09   mean +0.08
+        SWEEP B, target 0.200 fixed, start walked 10 to 90 so N alone moves 9 to 1
+          gaps: +0.13  +0.31  +0.13  +0.23  +0.33  +0.03  -0.38  +0.65  +0.25   mean +0.19
+        SWEEP C, the gate's own 40 safe target 0.1227, aggression walked
+          balanced +0.40   safe +0.39   aggressive +0.13   urgent +0.00
+
+**No trend with the target and no trend with N.** The monotone pattern read off four gate rows was noise: those
+rows differ in start yard AND aggression AND elo at once, so ordering them by target ordered them by three things.
+The convexity story written above is withdrawn. Aggression is not the differentiator either, since balanced and
+safe land within 0.01 of each other.
+
+**What the pooled sweeps DO show, and it is small.** Across all 22 cells the engine's bias is **+0.15 points**,
+with an SE of the mean of 0.06, so about 2.5 SE. Real, and tiny. Against that, the old path is BELOW its own target
+on every one of the four gate rows: -0.03, -0.29, -0.55, -0.21, mean -0.27, which on four rows is about 1.9 SE.
+
+**So the honest verdict on the gate: neither side has a defect worth the name, and the GATE'S PASS CRITERION IS
+THE BROKEN PART.** It compares engine-on against engine-off and calls a difference a regression. With the engine
+about +0.15 high and the old path about -0.27 low against the same `driveOdds` target, their difference can never
+be zero, so the gate cannot go green however good the engine gets. **A gate that measured each path against `o.td`
+would pass the engine and flag the old path.** The `40 safe` row looks worst only because both biases happen to be
+largest there and point opposite ways, summing to the 1.20 the gate reports.
 
 **Running:** nothing. Read-only throughout: no code changed, nothing written to `dist/`, and engine 61 is still
 gated off with `ENGINE_NOW` at 59.
@@ -873,7 +893,16 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: SWEEP THE ENGINE ACROSS MANY TARGETS and test the low-base overshoot directly.** Four rows show the
+**Next action: HOCKEY. FIX THE INSTRUMENT FIRST, THEN JUDGE THE CLAMP.** Football is measured out and hockey is
+the sport left half-done. Two instruments disagree by
+2.5x for the same rating at the same base: the tally reports the ratio of two means, which is not the mean of the
+ratio, and at a base near 0.08 the logistic is convex so the two differ. **Change the tally to report the mean of
+(chance / base) per rating band, rerun it against `hk-mean.js` on the same pool, and only then decide whether the
+floor at `hockey/50_game.js:260` needs softening.** Do not touch the clamp until the two instruments agree. Needs
+nobody's answer.
+
+**Superseded, now answered: SWEEP THE ENGINE ACROSS MANY TARGETS.** No trend in target or N; the convexity lead is
+dead. Four rows show the
 overshoot growing as the target falls, monotonically, which is the convexity signature but rests on four points.
 `tools/measure/fb-td.js` already calls `fbPlayDrive` directly with a target of your choosing, so walk `oTd` from
 about 0.05 to 0.45 in steps at a fixed start yard, then walk the start yard at a fixed `oTd` to separate the effect
@@ -1868,6 +1897,14 @@ wiring them is new work rather than measurement.
   every plan at the same percentage.
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
+
+**Engine 61: the gate blocking it is the broken part, not the engine.** Measured 20 Dec: the engine is faithful
+to `driveOdds` within +0.15 points across 22 sweep cells, while the old path runs about 0.27 points under the
+same target on all four gate rows. The gate compares the two paths against each other, so its difference can
+never be zero and it cannot go green however good the engine gets. Two ways forward, both Ian's call: rewrite the
+gate to measure each path against `o.td` and let the engine through, or leave the engine gated and fix the old
+path's shortfall first. **Nothing here is blocked on measurement; it is a decision about which reference is
+truth.** The engine stays off until he says otherwise.
 
 - **Football route (b): add a per-man term to `driveOdds` behind `ENGINE_V>=61`.** Scoped at 00:40 on 20 Dec (see
   above). It is the single highest-value item against "every pixel of player movement determined by their rating",
