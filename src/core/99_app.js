@@ -3154,7 +3154,7 @@ function planPickerHTML(wp){
     <div class="plans">${Object.keys(PLANS).map(k=>
       `<button class="planbtn" data-plan="${k}" aria-pressed="${plan===k}">
         ${esc(PLANS[k].l)}</button>`).join("")}</div>
-    <div class="pland plandesc">${esc(PLANS[plan].d||"")}</div>${planFitHTML(wp)}
+    <div class="pland plandesc">${esc((PLANS[plan]||PLANS.balanced).d||"")}</div>${planFitHTML(wp)}
   </div>`;
 }
 /* round 72: the gameplan you last chose carries over; when it doesn't suit tonight, a line says so (Instinct: a 34%
@@ -3209,7 +3209,7 @@ function planReasonHTML(kept){ const C=planChances(); if(!C)return null; const P
   const best=["safe","aggressive"].reduce((a,b)=>d(b)>d(a)?b:a,"safe"), why=k=>planWhy(C,k);
   const pts=v=>{ const a=Math.abs(v); return (V62&&a<2)?(Math.round(a*10)/10).toFixed(1):String(Math.round(a)) };
   const sg=v=>(v>0?"+":v<0?"&minus;":"")+pts(v), keptS=kept?"Kept from your last game. ":"";
-  if(plan!=="balanced"){ const v=d(plan); let t=`${keptS}<b>${sg(v)}</b> from <b>${esc(PLANS[plan].l)}</b>: ${why(plan)}.`;
+  if(plan!=="balanced"&&PLANS[plan]){ const v=d(plan); let t=`${keptS}<b>${sg(v)}</b> from <b>${esc(PLANS[plan].l)}</b>: ${why(plan)}.`;
     if(v<0&&best!==plan&&d(best)>0)t+=` <b>${esc(PLANS[best].l)}</b> would be ${sg(d(best))} (${why(best)}).`; else if(v<=0&&d(best)<=0)t+=` <b>${esc(PLANS.balanced.l)}</b> is the better plan tonight.`;
     return `<div class="pland planfit">${t}</div>` }
   if(d(best)>=2)return `<div class="pland planfit">${keptS}<b>${esc(PLANS[best].l)}</b> would add <b>${pts(d(best))}</b>: ${why(best)}.</div>`;

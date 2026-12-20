@@ -2223,6 +2223,50 @@ the same route RESUME records for `ENGINE_V`; `S.planDef` is NOT a way in, becau
 written `S.plans[step]` from the module variable by the time `:850` would consult the standing order. And a
 scratchpad probe needs `NODE_PATH=/Users/ianbott/football-coach-new/node_modules` for playwright.
 
+## THE PICKER IS GUARDED, SIX SPORTS MEASURED, AND "AUTO" APPLIES ONLY HALF THE PLAN. 14:07, read with `date`.
+
+**The guard shipped (Ian's call, 20 Dec).** `99_app.js:3157` now reads `(PLANS[plan]||PLANS.balanced).d` and `:3212`
+tests `plan!=="balanced"&&PLANS[plan]`. Both match the pattern the rest of the file already uses (`80_season.js:88`,
+`94_staffplan.js:456`, `99_app.js:751`, `:3262`, `:4598` all guard), so these two were the omissions.
+
+**Verified as display-neutral, and NOT by the goldens.** All seven rebuilt, `tools/parse-check.sh` ok on all seven.
+The fast goldens report MISMATCH on three sports, which is the PRE-EXISTING staleness and not this change: a build
+of `git archive HEAD` into its own directory differs from the new build in SIX fragments, four of them these two
+edits and two the build stamp, and the golden check on the OLD build returns the identical hash
+(`46e53d6f41e8aa42` against the stale golden's `d06a1d4c9b6ecd31`). Compare builds, never a stale golden.
+
+**Six sports, six seeds each (baseball eight, three clubs), one season a cell, paired by seed:**
+
+        sport                 balanced (default)   auto            best explicit      season
+        baseball (3 clubs)    59.8 / 60.9 / 71.1   77.6-79.0       aggressive         162
+        basketball pro        39.0                 43.2 (1.2 SE)   aggressive 42.0     82
+        pro football          8.3                  9.0 (0.6 SE)    safe 10.5 (3.1 SE)  17
+        college basketball    20.8                 19.8 (-1.0 SE)  balanced is best    30
+        hockey                42.0                 44.2            balanced            84
+        soccer                21.7                 25.2 (1.5 SE)   safe 25.2           38
+
+**Baseball is the only large, replicated effect** (18 wins, four to six SE). Basketball pro's +4.2 comes ENTIRELY
+from one seed (+21 of the six paired differences `[4,2,0,0,-2,21]`), so it is not significant. Soccer's +3.5 is
+1.5 SE. College basketball's default is the BEST plan. So the rebalance is baseball's job, not core's.
+
+**Pro football is the one other real one, and it is small:** explicit `safe` beats the default by 2.17 wins at
+3.1 SE, consistent in five of six seeds, which on a 17-game season is 13 points of win rate.
+
+**NEW, and a genuine core inconsistency: with `SEA.plan==="auto"` the assistant's pick is only HALF applied.**
+`80_season.js:166` does `const P=PLANS[this.plan]||PLANS.balanced; sd=P.sd`, and "auto" is not a PLANS key, so the
+variance multiplier comes from BALANCED while `:191` computes the assistant's real pick and `:194` passes that
+plan's NAME into `playGame`. Measured: in pro football `auto` and explicit `safe` both used the plan "safe" for all
+17 games of all six seeds and still gave DIFFERENT records (9.0 against 10.5, paired `[0,+2,+2,+4,+2,-1]`,
+consistent in five of six). Every plan has `edge=0` in all sports, so `sd` is the whole lever: football safe 0.76,
+balanced 1, aggressive 1.38; baseball 0.9 / 1 / 1.15; hockey and soccer 0.85 / 1 / 1.2. So a player on Sim ahead
+gets the assistant's plan with the wrong variance. The fix is to take `sd` from the RESOLVED plan, not `this.plan`.
+
+**And the assistant is not opponent-sensitive.** It picked ONE plan for every game of the season in five of six
+sports (baseball aggressive 162/162, basketball aggressive 82/82, football safe 17/17, college basketball balanced
+30/30, soccer safe 57/57); only hockey varied (safe 58, balanced 26). Round 109's note (engine 23) says a plan
+should be "right against one side and wrong against another", or "the plan is a setting, not a decision". On the
+assistant's own path it is currently a setting in five of the six.
+
 ### WAITING ON IAN (a heartbeat does not stop for these)
 
 **Basketball cannot be switched on by itself, and hockey is no longer a reason not to.** Measured 20 Dec:
