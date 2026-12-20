@@ -237,7 +237,60 @@ and baseball resolve by the individual man through their own engines; soccer doe
 per-man weight and a goal rate driven by team strength. The one build measurement justified tonight remains
 football's ENGINE 61, already written and calibrated.
 
-**Running:** the BASELINE hockey shot tally, `ENGV=60 SEED=5 SHAPE=lopsided node tools/measure/hk-shot-tally.js`,
+## THE HOCKEY FLOOR IS NOT CHANGED: its premise does not survive measurement. 01:15.
+
+Baseline tally, engine 60, lopsided Toronto, 15,649,404 calls:
+
+        shooter 40:   757,387 shots   chance 0.0166   base 0.0997   = x0.167
+        shooter 50: 7,944,119 shots   chance 0.0877   base 0.0877   = x1.000
+        shooter 80: 6,947,898 shots   chance 0.1100   base 0.1008   = x1.091
+
+Then the mechanism, measured directly on a real pool at a FIXED base of 0.0997 (`tools/measure/hk-mean.js`):
+
+        18 men, shot-share-weighted mean 55.94, plain mean 51.11, corr 0.861
+        rating 40 -> 0.0409  (x0.41)
+        rating 50 -> 0.0655  (x0.66)
+        rating 80 -> 0.2320  (x2.33)
+
+**The two disagree by two and a half times for the same rating at the same base** (x0.167 against x0.41), and the
+single-pool figures show a strong, roughly log-symmetric response with no pathological floor. One of the two is
+wrong, and until it is known which, softening the clamp would be changing a CALIBRATED engine on an unestablished
+premise - which is precisely the field-goal mistake this plan was written to avoid.
+
+**What IS established:** the reference the engine uses is the shot-share-weighted mean (55.94), which sits above the
+plain mean of the same men (51.11), so a middling man is below the reference and converts under base while the men
+who take most of the shots sit above it. That is consistent by design, since `corr` makes the SHOT-WEIGHTED mean
+conversion equal the base, not the per-man average.
+
+**To settle it later:** have the tally report the mean of (chance / base) per band rather than the ratio of the two
+means. A ratio of averages across heterogeneous bases is the same trap as the field-goal fg column. Until then the
+clamp at `hockey/50_game.js:260` stays as it is.
+
+## THE GOLDEN BASELINES ARE STALE, AND I REPORTED THEM PASSING WHEN THEY WERE NOT. 03:05.
+
+**The correction first.** Earlier tonight I told Ian the gate-off goldens passed, quoting cfb as
+`5fb84f7b5177da45`. That is the hash the build PRODUCED on a full-tier MISMATCH, not a passing hash. The full cfb
+golden expects `8fd671f29cb84215`. I read the wrong number off the output and repeated it several times.
+
+**Measured state, each checked on a CLEAN tree:**
+
+        FULL  cfb   MISMATCH  8fd671f29cb84215 expected, got 5fb84f7b5177da45   10 screens differ
+        FULL  nfl   MISMATCH                                                    14 screens differ
+        FAST  cfb   MATCH     50cb67144a39d95e
+        FAST  nfl   MISMATCH  0b0ebaaf3f9564d2 expected, got 29f442b3887274ff
+        FAST  mlb   MISMATCH  4ed9c78c1e1bf10f expected, got a4dd6bc3b71d9249
+
+**This is not tonight's engine work.** `test/golden.json` was last recorded on 17 Dec at 22:46 (commit 40ac86c4),
+and `git diff --stat 40ac86c4 HEAD -- src/` shows the drift's real source: deliberate UI features shipped after
+that baseline, including the archive UI, the one-injury-truth wording and the hub's "out 60 weeks" fix, plus
+`core/99_app.js` at +146 lines and `leagues/cfb/97_zspec.js` at +40. The engine work of tonight is gated and is not
+implicated: clean HEAD and the working tree give byte-identical hashes on every tier tested.
+
+**Re-recording the baselines is Ian's call and tonight's stated default is that goldens are NOT regenerated**, so
+they stay red. What this does mean is that the golden suite currently cannot catch a new regression on nfl or mlb,
+because they are already failing. **Until they are re-recorded, treat only FAST cfb as a live gate.**
+
+**Running:** nothing.
 taken before the floor is touched so the change can be measured against it. Log:
 `/private/tmp/claude-501/-Users-ianbott/b8058027-2cfc-4043-a286-04087cfe91e1/tasks/bhz0oc1v7.output`
 **Do not start a second copy.**

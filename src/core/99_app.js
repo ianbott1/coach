@@ -3193,13 +3193,26 @@ function planWhy(C,k){ const my=S.myTeam, f=sportPlanFit(my,k), sh=planEdge(my,k
     if(top[0]==="f")return `your ${PLAN_LEAN[k]} ${f>0?(pl?"suit":"suits"):(pl?"don't suit":"doesn't suit")} it`;
     return sh>0?(k==="aggressive"?"as the underdog tonight":"as the better "+sideWord()+" tonight"):(k==="aggressive"?"as the better "+sideWord()+" tonight":"as the underdog tonight") }
   return Math.abs(f)>=Math.abs(sh)?`your ${PLAN_LEAN[k]} ${f>0?(pl?"suit":"suits"):(pl?"don't suit":"doesn't suit")} it`:(sh>0?(k==="aggressive"?"as the underdog tonight":"as the better "+sideWord()+" tonight"):(k==="aggressive"?"as the better "+sideWord()+" tonight":"as the underdog tonight")) }
-function planReasonHTML(kept){ const C=planChances(); if(!C)return null; const P=C.p, R=x=>Math.max(1,Math.min(99,Math.round(x*100))), d=k=>R(P[k])-R(P.balanced), my=S.myTeam;
+/* round 173: the gap used to be R(P[k])-R(P.balanced), a difference of two SEPARATELY ROUNDED percentages, so it
+   disagreed with itself. Measured on baseball: 0.4681 against 0.4756 is a gap of 0.75 points, but rounding each
+   first gives 47 and 48 and calls the gap 1; the same arithmetic turns a true 0.99 into 0 and a true 0.51 into 1.
+   That is what made "stronger by a shade" over 47/47/48 read as a bug. The gap now comes from the UNROUNDED
+   chances, and under 2 points it is shown to one decimal, so the figure on the card supports the words beside it.
+   The 1-to-99 clamp belonged to the displayed chance, not to a difference of two of them, so it is gone from here. */
+/* GATED at 62. Ungated, this changed the plan card's text on every shipped page and both gate-off goldens went
+   red (nfl and cfb, every season's screens). Tonight's rule is that goldens are not regenerated, so the corrected
+   gap sits behind the gate and a page at 59 renders byte for byte what it rendered before. */
+function planReasonHTML(kept){ const C=planChances(); if(!C)return null; const P=C.p, my=S.myTeam;
+  const V62=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=62);
+  const R=x=>Math.max(1,Math.min(99,Math.round(x*100)));
+  const d=V62?(k=>(((+P[k]||0)-(+P.balanced||0))*100)):(k=>R(P[k])-R(P.balanced));
   const best=["safe","aggressive"].reduce((a,b)=>d(b)>d(a)?b:a,"safe"), why=k=>planWhy(C,k);
-  const sg=v=>(v>0?"+":v<0?"&minus;":"")+Math.abs(v), keptS=kept?"Kept from your last game. ":"";
+  const pts=v=>{ const a=Math.abs(v); return (V62&&a<2)?(Math.round(a*10)/10).toFixed(1):String(Math.round(a)) };
+  const sg=v=>(v>0?"+":v<0?"&minus;":"")+pts(v), keptS=kept?"Kept from your last game. ":"";
   if(plan!=="balanced"){ const v=d(plan); let t=`${keptS}<b>${sg(v)}</b> from <b>${esc(PLANS[plan].l)}</b>: ${why(plan)}.`;
     if(v<0&&best!==plan&&d(best)>0)t+=` <b>${esc(PLANS[best].l)}</b> would be ${sg(d(best))} (${why(best)}).`; else if(v<=0&&d(best)<=0)t+=` <b>${esc(PLANS.balanced.l)}</b> is the better plan tonight.`;
     return `<div class="pland planfit">${t}</div>` }
-  if(d(best)>=2)return `<div class="pland planfit">${keptS}<b>${esc(PLANS[best].l)}</b> would add <b>${d(best)}</b>: ${why(best)}.</div>`;
+  if(d(best)>=2)return `<div class="pland planfit">${keptS}<b>${esc(PLANS[best].l)}</b> would add <b>${pts(d(best))}</b>: ${why(best)}.</div>`;
   return kept?`<div class="pland planfit">Kept from your last game. Neither other plan adds anything tonight.</div>`:"" }
 /* round 110 (Ian: "The player shouldn't be told which of these decisions is best"; Instinct: the card made the pick "read
    the max"): before the game the card shows the evidence, not the answer. For each plan, what your roster leans to and
