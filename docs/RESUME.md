@@ -893,13 +893,13 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: FIND WHY "SIM THE SERIES" PLAYS THROUGH 0 ELIMINATION GAMES AT ENGINE 60.** It is the one
-functional break the gate found and it blocks the whole engine, basketball included, because `ENGINE_NOW` is
-global. The check reports 0 presses and 0 stops, so the control is not merely producing wrong results, it is not
-running: find whether the button is absent, disabled, or pressed and ignored, by reproducing it on
-`hockey-coach-pro.html` with the engine forced (a bare `ENGINE_V=60` assignment in the page works; `window.ENGINE_V`
-does NOT). The repeated play-by-play phrases are the lesser half of the same engine and come second. Needs
-nobody's answer.
+**Next action: REPAIR `tools/measure/bs-rating-outcomes.js` AND SETTLE BASEBALL'S PER-MAN QUESTION.** It is the
+last sport where "every pixel determined by their rating" is unmeasured at the man level, and its own instrument is
+broken against the current build: it dies with `FAIL stats: Cannot read properties of undefined (reading
+'Baltimore')`, which is the same shape as the football opponent-lookup bug fixed this morning (`LEAGUE.teams` gives
+undefined; `Object.keys(SEA.roster)` is the working route). Repair the roster access, print the shape before
+asserting on it, then run it and read whether a man's rating moves his own outcomes. The five-seed `STRONG=40`
+control below is the companion run. Needs nobody's answer.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -2050,9 +2050,10 @@ the regression and golden suite, and the switch itself.
           hockey: 1.04 repeated play-by-play phrases a game
           hockey-coach-pro.html: "Sim the series" played through 0 elimination games (0 presses, 0 stops)
 
-**The second one is the serious one.** "Sim the series played through 0 elimination games, 0 presses, 0 stops" is
-not a drifted number, it is a control that stops working: at engine 60 the playoff series cannot be simulated
-through. That is a functional break in a shipped page, not a calibration question.
+**THAT READING WAS WRONG, AND IT WAS REPORTED TO IAN BEFORE IT WAS REPRODUCED. See the 11:28 section below: the
+control works at engine 60.** Both of these failures are the CHECKS, not the game. I wrote "a control that stops
+working" and "a functional break in a shipped page" off a failure line alone, which is exactly what this file's
+own rule forbids: a failing check is a claim about the check too.
 
 **AND THIS IS THE THING THAT MATTERS FOR BASKETBALL: `ENGINE_NOW` IS ONE GLOBAL CONSTANT.** `core/20_engine.js:39`
 defines it, `:548` hands it to every new dynasty as `engV`. There is no per-sport engine. **So switching basketball
@@ -2068,13 +2069,66 @@ predate 60; neither name appears in the 19 Dec list.
 would mismatch by construction, which is the point of the engine rather than evidence about it. Re-recording them
 for 60 only makes sense after a decision to switch.
 
+## BOTH ENGINE-60 HOCKEY FAILURES WERE THE CHECKS, NOT THE GAME. 11:28, read with `date`.
+
+Ian asked for the hockey break to be fixed. There was no break in the game. Both failures are fixed in
+`test/regressions.js` alone, so NO source changed, no page was rebuilt and no golden is affected.
+
+**1. "Sim the series" (check 73): the check had no case to measure.** It plays Florida on seeds 4, 9 and 13 and
+asserts `seen>0 && through===0`. Measured at both engines:
+
+        engine 59   seed 4  35-49 missed the playoffs   0 presses
+                    seed 9  41-43 made it               2 presses, 1 stop   <- the whole case rested on this
+                    seed 13 40-44 missed               0 presses
+        engine 60   seed 4  39-45 missed               0 presses
+                    seed 9  37-47 missed               0 presses
+                    seed 13 35-49 missed               0 presses
+
+So at 59 the check passed on ONE seed out of three, and at 60 Florida misses in all three and it failed on
+`seen>0` with an empty case. The control itself is fine at 60: Minnesota, Dallas and Tampa Bay on the same three
+seeds give 16 presses, 7 stops and 0 elimination games played through.
+
+**The control that proves the counter is alive**, which the old check never had: replace one `simSeries()` press
+with a walk through the whole series by repeated `simAdvance()`, which is the behaviour Grokbot reported, and
+`through` fires at once, 2 in basketball and 3 in hockey at engine 60. Pressed instead, both are 0. The stop is
+real and the counter can see it.
+
+The check now walks the seeds `[4,9,13,21,33,42]`, stops as soon as it has 4 presses with at least one elimination
+stop, and asserts `seen>=4 && stopped>0 && through===0`, so an empty case fails instead of a seed lottery deciding
+it. Verified on the file's own code at both engines: basketball 4 presses / 2 stops / 4 seasons at 59 and 5 / 3 / 2
+at 60; hockey 6 / 2 / 1 at 59 and 5 / 2 / 2 at 60. Club changed from Florida to Minnesota to keep the usual walk at
+one or two seasons; the seed walk, not the club, is what makes it robust.
+
+**2. Repeated play-by-play phrases (check 62): the threshold sat inside the seed spread.** Round 25 built the
+bigger phrase pools and moved the figure from 5.4 repeats a game to 0.5, and the check was written as
+`rep/games<1` then. The figure has drifted up since. Measured over five seeds, 89 games each:
+
+        engine 59   0.93, 0.89, 0.90, 0.63, 1.02   mean 0.87
+        engine 60   1.04, 1.26, 0.79, 0.99, 1.02   mean 1.02
+
+**Seed 33 reads 1.02 at engine 59, so the old check fails at the LIVE engine on that seed.** The mean moves 0.87 to
+1.02, about 1.5 SE against a per-seed SD near 0.15, so 1.04 at 60 is not an engine finding. The check now averages
+seeds 4, 9 and 13 (267 games) and gates at 2.00.
+
+**That looser gate still catches the fault it exists for**, which is the check that matters after weakening a
+threshold: built `1e7934df~1`, the commit before round 25's phrase pools, into its own dist and ran the NEW check
+against it. It reads **5.73 a game (5.78, 5.70, 5.72) and FAILS**, against 0.91 at 59 and 1.03 at 60 on today's
+build. The gate sits with a wide margin on both sides.
+
+**What is still true from the gate.** `ENGINE_NOW` is one global constant, so basketball cannot move to 60 without
+hockey. What is no longer true is that hockey breaks at 60.
+
+**Instrument note for the next session.** Do not read `SEA.seeds[my]` as "made the playoffs": basketball's Boston
+reads `seeded false` at engine 60 and still has 5 series presses, because the field is not written there until
+later. Count presses, or read `SEA.series`.
+
 ### WAITING ON IAN (a heartbeat does not stop for these)
 
-**Basketball cannot be switched on by itself.** Measured 20 Dec: ENGINE_NOW is one global constant, so engine 60
-turns on every sport at once, and at 60 hockey loses "Sim the series" entirely (0 elimination games played
-through) and repeats play-by-play phrases 1.04 times a game. Basketball at 60 adds no failure of its own. Three
-ways forward, all Ian's call: fix hockey's two breaks and switch everything to 60; make the engine per-sport so
-basketball can move alone; or leave it gated. Nothing here is blocked on measurement.
+**Basketball cannot be switched on by itself, and hockey is no longer a reason not to.** Measured 20 Dec:
+ENGINE_NOW is one global constant (`core/20_engine.js:39`, handed to every dynasty at `:548`), so engine 60 turns
+on every sport at once. The two hockey failures the gate found at 60 were BOTH FAULTS IN THE CHECKS, not in the
+game, and both checks are fixed and re-verified (11:28 section below). So the choice is narrower than it looked:
+switch everything to 60, or make the engine per-sport. Nothing here is blocked on measurement.
 
 **Basketball engine 60 looks ready to switch on.** Measured 20 Dec over 1,000 games a side: rating decides
 shooting monotonically in all three columns (2P spread 15.5 points against 3.1 at engine 59), scoring holds at
