@@ -200,7 +200,26 @@ rating points shifts the squad mean roughly 14 points, so the input really did v
 This is Ian's rule failing at the sharp end of a whole sport: "Every pixel of player movement and action should
 ultimately be determined by their rating." In soccer, the men who score are not deciding whether goals happen.
 
-**Running:** `sc-cache.js`, four cells - squad at 45 and at 85, each without and with a refresh of
+## THE CACHE WAS THE WHOLE STORY. Soccer is NOT flat, 00:06.
+
+        squad 45, as-is      78 for /  68 against in 53 games   elo 2068.7 unchanged
+        squad 85, as-is      68 for /  67 against in 49 games   elo 2068.7 unchanged
+        squad 45, REFRESHED  23 for / 146 against in 48 games   elo 2068.7 -> 1191.5
+        squad 85, REFRESHED  82 for /  60 against in 59 games   elo 2068.7 -> 2163.5
+
+**Once team strength reflects the ratings, rating bites enormously**: a 45-rated squad scores 23 and concedes 146,
+an 85-rated squad scores 82 and concedes 60. Every null measured tonight was the stale cache. The as-is cells also
+differ a little from each other (78/53 against 68/49), so the level leaks in somewhere besides the cached elo,
+probably through selection; that is not worth chasing, because the cache explains the whole effect.
+
+**So soccer answers to rating like the rest, and "build soccer's engine because the sport is flat" is dead.** What
+is still open is the narrower per-man question, which no arm has answered: whether the man's own rating decides who
+scores, the way football's play engine moved credit share from 1.59 to 2.10.
+
+**Running:** `tools/measure/sc-who.js`, two Arsenal seasons with one striker at 85 and another at 45, rest 60,
+**with the cache refreshed**, counting goals from the packed `gl` log over OUTFIELDERS ONLY and identifying the
+goals column by matching the squad total to the team's real league goals. Log:
+`/private/tmp/claude-501/s/085514742691/scratchpad/sc-who.log`  **Do not start a second copy.**
 `SEA.talent.base`, one season a cell at seed 5. Log:
 `/private/tmp/claude-501/s/085514742691/scratchpad/sc-cache.log`  **Do not start a second copy.**
 `sc-squad.js` was KILLED mid-run and its log is void.
@@ -247,7 +266,20 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action:** read `sc-cache.log` and take the branch above. Then, whatever it says, go back to the ORIGINAL
+**Next action:** read `sc-who.log`. If the 85 outscores the 45 by something like football's 1.59, soccer already
+decides scorers by rating and the sport needs NO new engine - then go to the overflow queue, which has stated
+defaults: the hockey weak-shooter floor, the baseball plan-verdict rounding, baseball's shown chance against real
+win rates, then college football's chance-shown. If the two strikers score about alike, soccer picks its scorer
+without regard to the man, and THAT is the build: weight `sc42Shooter`'s per-man `m.f` by the man's deviation from
+the side's mean, gated as ENGINE 62, mean-preserving so the side's goal total is untouched, proven by this same
+count separating while the team's goals a game stay put.
+
+**A STANDING RULE FOR EVERY REMAINING MEASUREMENT TONIGHT, learned the hard way over five heartbeats:** after
+changing any player's rating, REFRESH the team-strength cache (`SEA.talent.base[team] = rosterElo(roster)`) and
+PRINT the elo before and after. If the elo does not move, the measurement is void. Identical output across
+different ratings is never a finding. Needs nobody's answer.
+
+**Superseded:** read `sc-cache.log` and take the branch above. Then, whatever it says, go back to the ORIGINAL
 question, which no arm has yet answered: **in soccer, count whether the 85 or the 45 scores the goals.** Team
 goals a game
 was always the wrong yardstick anyway - football's engine 61 is mean-preserving and did NOT move scoring; its
