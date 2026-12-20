@@ -328,7 +328,28 @@ club chose properly. A badly managed side underperforms its projection by a near
 strength, which is the exact shape above. `KNOWN-SOFT`'s own figure may rest on the same confound, since its
 Cincinnati case, 46% shown against 36% won, sits right on top of my 49.1% against 36.4%.
 
-**Running:** `tools/measure/bs-ai.js`, two seasons, pricing every fixture between two AI clubs,
+## THE MODEL IS SOUND. THE 8-TO-9 POINTS WERE MY OWN PLAY. 02:46, 4,138 AI-vs-AI games.
+
+        shown-chance bucket |   n    | mean shown | home won | gap (points) | SE
+              0 to  35      |     49 |      32.2% |    40.8% |         8.6  |  7.0
+             35 to  45      |    472 |      41.2% |    45.3% |         4.1  |  2.3
+             45 to  55      |   1891 |      50.5% |    50.1% |        -0.4  |  1.1
+             55 to  65      |   1499 |      58.8% |    57.5% |        -1.3  |  1.3
+             65 to 101      |    227 |      68.2% |    69.6% |         1.4  |  3.1
+        mean absolute gap 1.3 points
+
+**The two buckets holding 3,390 of the 4,138 games are off by 0.4 and 1.3 points, inside their own noise.** Against
+a mean absolute gap of 9.5 points for the clubs I played, this settles it: baseball's shown chance is WELL
+CALIBRATED, and the gap was the harness answering every live prompt with `opts[0][0]` while the AI clubs chose
+properly. Only the 35-to-45 bucket leans at all (+4.1, 1.8 SE), and the 0-to-35 bucket's +8.6 rests on 49 games.
+
+**What this means for the record.** `KNOWN-SOFT-2026-12-14.md`'s "baseball chance shown, mean 5.8 points out, worst
+Cincinnati 46% against 36%" almost certainly measures the same artifact, since my own first-option Cincinnati came
+out at 49.1% against 36.4%. **No code should change for it.** The note has been annotated rather than deleted,
+because whether the shown chance OUGHT to assume you play as well as the AI is a real design question and Ian's to
+answer; what is settled is that the number is not miscalibrated.
+
+**Running:** nothing.
 `winProb(home, away, true, neutral)` against that game's own result. Same model, same path, **no choice of mine
 anywhere in it**, and about 2,400 games a season rather than 162. Log:
 `/private/tmp/claude-501/s/085514742691/scratchpad/bs-ai.log`  **Do not start a second copy.**

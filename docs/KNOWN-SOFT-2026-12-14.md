@@ -358,3 +358,20 @@ either form now.
 So nothing in rounds 153 to 156 broke anything regressions can see. The nine real pre-existing items above are
 each worth a round; the draft-night one in three sports looks like one cause and would be the place to start.
 
+## 20 December 2026: the "chance shown" items are measured as a HARNESS ARTIFACT, not a defect
+
+The baseball entry here ("chance shown, mean 5.8 points out, worst Cincinnati shows 46%, wins 36%") was re-measured
+from scratch with a calibration curve, bucketing games by the chance shown before each game and comparing each
+bucket against the realized rate inside it (`tools/measure/bs-calib.js`, `tools/measure/bs-ai.js`).
+
+Games played by the harness's own team came out 8 to 9 points over on nearly every bucket, at any club strength:
+Seattle -7.9 in the 45-55 bucket, LA Dodgers -8.3, Cincinnati -12.7, mean absolute gap 9.5 points. But games
+between two AI clubs, priced through the SAME `winProb` path, came out at a mean absolute gap of 1.3 points over
+4,138 games, with the two largest buckets off by only 0.4 and 1.3 points against standard errors of 1.1 and 1.3.
+
+The difference is the harness: it answers every live prompt with `opts[0][0]`, the first option, while every AI club
+chooses properly, so the club it controls underperforms its projection by a near-constant amount. The shown chance
+is not miscalibrated.
+
+This entry is annotated rather than removed, because one real question remains and it is Ian's to answer: whether
+the chance shown should assume the player plays as well as the AI would. That is a design call, not a bug.
