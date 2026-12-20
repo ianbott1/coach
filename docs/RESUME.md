@@ -165,13 +165,27 @@ roster shape reaches the team rates, but no individual takes the chance.
 **Note on the timestamps in this section:** they were written from estimate, not read from the clock, so treat the
 ORDER as reliable and the exact minutes as approximate. The clock was 21:44 when the sweep was stopped.
 
-**Next action:** measure soccer's current rating response BEFORE building, the way phases 2, 3 and baseball were
-all cancelled by measuring first. Give one forward 85 and another 45 while holding the squad mean at 60, play
-30 games, and count who actually scores. If the 85 already outscores the 45 the way football's 1.59 does, soccer is
-cancelled too and the night moves to the overflow queue. If it is flat, build soccer's per-man chance engine as
-ENGINE 62, using the football template: log-odds on the deviation from the side's mean, a closed-form correction so
-the mean is preserved, gated so shipped pages at 59 are untouched, and proven by a flat-squad gate plus the
-gate-off golden. Needs nobody's answer.
+**Running:** `tools/measure/sc-flat.js`, three full Arsenal seasons with one striker at 85 and another at 45 and
+the rest of the squad at 60, counting goals. Log:
+`/private/tmp/claude-501/-Users-ianbott/b8058027-2cfc-4043-a286-04087cfe91e1/tasks/bst3ufq5e.output`
+**Do not start a second copy.** It is slow because a soccer season has to be run OUT, for the reason below.
+
+**THREE INSTRUMENT ERRORS ON THIS ONE MEASUREMENT, all caught before reporting, and the fixes are worth keeping:**
+1. `p.gl` is NOT a goal count. It is a packed per-match log, groups of 11, laid out by `core/80_season.js:20` as
+   [step, opponent index, flags, goals for, goals against, position index] then `w-6` stat values. Reading it as a
+   number gave NaN for every player.
+2. Goals live in `p.car`, which is `{g, goals, ast, shots, yrs, min}` - so `car.goals`, and `car.g` is GAMES, not
+   goals. A keeper's `car` carries `sv`, `ga` and `cs` instead, which is how the layout became obvious.
+3. **`car` banks at the SEASON'S END, not game by game.** Stopping after 34 advances gave 0 goals for the whole
+   squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
+   season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
+
+**Next action:** read that log when it lands. If the 85 striker outscores the 45 by something like football's 1.59,
+soccer already answers to rating and is CANCELLED like phases 2, 3 and baseball - then go to the overflow queue,
+starting with the hockey weak-shooter default and the baseball rounding default, both of which have stated answers
+and need no decision. If soccer is flat, build its per-man chance engine as ENGINE 62 on the football template:
+log-odds on the deviation from the side's own mean, a closed-form correction so the side's mean is preserved,
+gated so pages at 59 are untouched, proven by a flat-squad gate and the gate-off golden. Needs nobody's answer.
 
 ### THE DECISIVE FINDING, measured after this plan was first written
 
