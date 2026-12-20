@@ -762,10 +762,34 @@ surface one, the fix is to key on the draft YEAR against the current year, which
 
 **GATE-OFF RE-CHECKED after the snap change too:** nfl returns `8391e126d54ddc3f`, the baseline, unchanged.
 
-**Next action:** where `cmp/att/pyd` and the live play-by-play pick their names. Both invent their own men today,
-and both must eventually read the `plays` list the engine now produces, or a box score will disagree with the
-drive it came from. Read both entry points before measuring. Nothing on the play engine's own calibration until
-Ian rules on the field-goal mix, since every remaining step there runs through the yardage model. The `bigTop` change touched `weekWeight` and
+## THE BOX SCORE AND THE COMMENTARY BOTH INVENT THEIR OWN MEN. Both entry points read, 19 Dec.
+
+**The box score is SYNTHESISED FROM RATES, not accumulated from plays.** `football/10_players.js:130` sets
+`q=(pl.r-58)/22`, then `:138` draws `s.att=R(24,38)+...`, `:139` builds a completion percentage carrying
+`q*0.055`, and `:140` is `s.cmp=Math.round(s.att*pct)`, with yards, touchdowns and interceptions following from
+their own rates. **It DOES answer to rating** through `q`, so this is not a sport where the box score ignores the
+player - but it is generated independently of what happened in the drives, and then reconciled with itself
+(`:225` `Q.cmp=Math.max(Q.cmp,Q.ptd)`, the overflow patch at `:233`).
+
+**The commentary names men BY FIXED SLOT.** `football/70_watch.js:38` is `nm=i=>off&&off[i]?off[i].n:"the
+offense"`, and an interception is credited to `def[8]` at `:110`, a fumble recovery to `def[7]` at `:112` -
+position indexes, not the man who actually made the play.
+
+**NOTHING READS THE ENGINE'S `plays` LIST.** Searched: the only `.plays` in the tree are a CSS class in
+`_head.html:264`, an unrelated `ATTRS.plays` in `core/93_attrs.js`, and `72_highlights.js:29`'s own internal
+`dc.plays`. So the engine now records who won each down and no consumer looks at it.
+
+**Why this is not being wired up tonight.** Connecting them replaces a synthetic, league-tuned, self-reconciling
+stat model with accumulated play data. That moves EVERY box score on both football pages, which moves the
+goldens - and regenerating those is Ian's release gate, already on his list. It is also the same yardage question
+as the punt/FG mix: a box score built from plays needs per-snap yards, which is exactly what has been left
+untuned pending his answer. Doing it before he rules would mean doing it twice.
+
+**Next action:** which of the three roster arrays a trade actually changes. `U.roster[team]` is the DISPLAY copy
+while `SEA.roster[team]` and `SEA.talent.roster[team]` are different arrays, and the play engine reads
+`SEA.roster[t]` through `fbPlayPool`. If a trade moves a man in an array the pool does not read, a traded-for
+player would never take a snap. That is a real correctness question, it needs nobody's answer, and it is
+measurable in one run. The `bigTop` change touched `weekWeight` and
 `simStops`, these two tests are the ones that cover them, and NEITHER HAS BEEN RUN SINCE. That is a real gap left
 behind by this session's own work, it needs no answer from anyone, and it is the top of the queue. `regressions`
 had 4 failures of 11376 before the change, so compare against that figure rather than expecting a clean run.
