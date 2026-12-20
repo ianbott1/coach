@@ -2171,6 +2171,58 @@ draws the season line from it, `80_season.js:521` banks from it) and the per-gam
 `glStride()` wide with the position as a POS index at offset 5. Two instrument faults in a row, each of which
 looked exactly like a flat engine.
 
+## BASEBALL'S GAMEPLAN HAS A DOMINANT PLAN, AND THE DEFAULT IS NOT IT. 12:58, read with `date`.
+
+This began as the `STRONG=40` team anomaly and ended somewhere else. **The 20-win seat deficit is an ARTIFACT of
+my own experiment and is not a fault in the game.** What the chase found instead is real and is about plans.
+
+**The artifact, in full, so nobody re-runs it.** At `STRONG=40` every club in the league is rated 40 and the user's
+club finished ~20 wins under the league average across five seeds, and the deficit followed the SEAT, not the club
+(Seattle 61.4, Baltimore 56.7, Minnesota 60.7, against the 81 a 162-game league is pinned to). Two instrument
+explanations were tested and cleared: answering every live question with `opts[0]` (MODE=sim hands the club to the
+computer manager and gives the same 61.4) and the elo inputs (`eff`, `base` and `elo` are 994 on both sides; staff
+is -9.6 against -3.2, which is 6.4 Elo, about a win and a half). The cause was that a flattened roster has no
+shape, the seat plays `balanced`, and `balanced` is the one plan with no roster-fit bonus. **On untouched rosters
+the seat deficit does not exist.** `STRONG=40` is not a state any career is in; do not read its records as findings.
+
+**The finding. Untouched rosters, eight seeds, three clubs, one season each, only the plan changed:**
+
+        club         balanced (the default)   auto = aggressive   safe
+        Seattle      71.1                     77.6                64.9
+        Baltimore    60.9                     79.0                51.9
+        Minnesota    59.8                     77.8                49.0
+
+Per-seed spread inside a plan is 7 to 9 wins on eight seeds, so the 18-win gaps are four to six standard errors.
+**`auto` and `aggressive` gave IDENTICAL records in all 24 seasons**: the assistant picked aggressive 162 of 162
+games for all three clubs, so in baseball it is not choosing between plans, it is choosing aggressive.
+
+**Hockey is NOT like this** (Toronto, six seeds): balanced 42.0, auto 44.2, safe 38.0, aggressive 37.2, and auto
+picked safe 58 times and balanced 26, varying by matchup. So this is baseball's calibration, not core's.
+Basketball and pro football are UNMEASURED, for the reason in the next paragraph.
+
+**The mechanism reads as deliberate.** `cpuPlanOf` (`core/93_attrs.js:239`) weighs only `safe` and `aggressive` and
+keeps `balanced` as the fallback when neither fits, and the design note under it says the plan a roster suits is
+worth about 8 points of win chance, up to 15, ending "Balanced is untouched". So the default plan is the only one
+with no fit bonus, and a new career advances on it: `99_app.js:13` initialises the module `plan` to "balanced",
+`doAdvance:1461` stashes that module variable, and the refresh from `planDef()` sits at `:1490`, AFTER a game
+completes. `simAhead:4536` is the one path that hands the club the assistant ("auto"); a plain advance never does.
+**That is the question for Ian: "the game never tells the player which plan is best" assumes the plans are a
+tradeoff, and in baseball aggressive simply wins.**
+
+**Open, and deliberately not chased further: `planPickerHTML` is unguarded.** `99_app.js:3157` reads
+`PLANS[plan].d`, and "auto" is not a PLANS key (`PLANS` holds safe, balanced, aggressive only), so a module `plan`
+of "auto" throws. Basketball and pro football both died there in my probe, which is why they are unmeasured above;
+hockey and baseball did not. `simAhead` writes "auto" into `S.plans`, and `rebuild():850` loads `S.plans[current
+step]` into that module variable on a career load, so the route exists on paper. **It is NOT demonstrated:** my
+reachability probe had `canSkip()` return null in all four sports, so `simAhead` never ran and wrote no "auto" key
+at all. The open question is exactly this: can Sim ahead leave "auto" stored for the step a career is sitting on,
+so a reload lands it in `plan`? A one-line guard (`(PLANS[plan]||PLANS.balanced).d`) costs nothing either way.
+
+**Instrument notes.** The module-level `plan` is reachable from a page probe by BARE assignment (`plan='auto'`),
+the same route RESUME records for `ENGINE_V`; `S.planDef` is NOT a way in, because `doAdvance:1461` has already
+written `S.plans[step]` from the module variable by the time `:850` would consult the standing order. And a
+scratchpad probe needs `NODE_PATH=/Users/ianbott/football-coach-new/node_modules` for playwright.
+
 ### WAITING ON IAN (a heartbeat does not stop for these)
 
 **Basketball cannot be switched on by itself, and hockey is no longer a reason not to.** Measured 20 Dec:
