@@ -5,8 +5,9 @@
 const path=require('path');
 const {load}=require('/Users/ianbott/football-coach-new/test/harness.js');
 const PAGE=process.argv[2]||'basketball-coach-pro.html', CLUB=process.argv[3]||'Boston', N=+(process.argv[4]||400);
+const ENGV=+(process.env.ENGV||0);   /* 0 leaves the page's engine alone; 60 forces the gated per-man path */
 const A=load({file:path.resolve('dist',PAGE),
-  expose:['newDynasty','SEA','NAMES','BB','ENGINE_V','playGame','gameCtx','RNG','strHash']});
+  expose:['newDynasty','SEA','NAMES','BB','ENGINE_V','playGame','gameCtx','RNG','strHash','atEngine']});
 A.newDynasty(CLUB,7,'T');
 const NAMES=A.NAMES;
 let pts=0, n=0, lo=1e9, hi=0, three=0, two=0, ft=0, fta=0, tpa=0, fga2=0;
@@ -18,8 +19,10 @@ for(let k=0;k<N;k++){
   const h=NAMES[(k*7)%NAMES.length], a=NAMES[(k*13+3)%NAMES.length];
   if(h===a)continue;
   const rng=new A.RNG(A.strHash((process.env.SEEDLAB||'shotbase')+'|'+k));
-  const ctx=A.gameCtx(h,a,A.SEA.year,0,A.SEA);
-  const g=A.playGame(rng, A.SEA.elo[h]||1500, A.SEA.elo[a]||1500, 'balanced','balanced', {ctx:ctx});
+  let ctx=null, g=null;
+  const at=(fn)=>(ENGV&&A.atEngine)?A.atEngine(ENGV,fn):fn();
+  at(()=>{ ctx=A.gameCtx(h,a,A.SEA.year,0,A.SEA);
+    g=A.playGame(rng, A.SEA.elo[h]||1500, A.SEA.elo[a]||1500, 'balanced','balanced', {ctx:ctx}); });
   if(!g||g.h==null||g.a==null){ console.log('MISMATCH playGame returned no score at game '+k+': '+JSON.stringify(g).slice(0,160)); process.exit(1) }
   pts+=g.h+g.a; n+=2; lo=Math.min(lo,g.h,g.a); hi=Math.max(hi,g.h,g.a);
   const eH=A.SEA.elo[h]||1500, eA=A.SEA.elo[a]||1500;

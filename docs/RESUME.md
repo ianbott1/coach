@@ -893,7 +893,15 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: RUN `bb-shot-base.js` AT ENGINE 60 and see whether the per-man path moves league scoring.** The
+**Next action: BASEBALL. RUN `bs-rating-outcomes.js` AT 59 AND AT 60 the way basketball was just run.** It is the
+last sport with no answer. The tool was written for exactly this question and already warns in its own header that
+reading `pa()` is not evidence. Give it the `ENGV` switch now proven twice (expose `atEngine`, wrap BOTH the ctx
+build and the game call, since a gated ctx field is what silently defeated the first two attempts), then compare
+the rating bands at each engine. `bs-rating-decides.js` is the blunt cross-check: set one club to 80 and another to
+40 and see who wins. Needs nobody's answer.
+
+**Superseded, now answered: RUN `bb-shot-base.js` AT ENGINE 60.** Balance holds, scoring rises 2 points a game and
+FT% drifts 1.1 points off target, so engine 60 needs a small recalibration before it can ship. The
 59 baseline is already recorded: 119.4 points a team a game, 2P 0.5371, 3P 0.3553, FT 0.7872, favourite win rate
 0.670 over 200 games with a mean margin of 5.36. Give that tool the same `ENGV` switch just added to
 `bb-perman.js`, wrapping `gameCtx` and `playGame` in `atEngine`, and compare. **If scoring and the favourite win
@@ -1965,10 +1973,24 @@ already built and already measured. It is switched off.**
 "engine 59" since that label reads the module value from outside `atEngine`; **the proof the engine actually ran is
 the per-man count, 2424 stretches carrying the engine's men against 0 at 59**, and the shooting table itself.
 
-**Not measured here:** whether engine 60 changes who WINS, or league scoring. `bb-shot-base.js` records the 59
-baseline (119.4 points a team a game, favourite win rate 0.670 over 200 games) and the same run at 60 would say
-whether the per-man path moves the league off its calibration. That is the gate basketball needs before anyone
-switches it on.
+**AND NOW THE CALIBRATION GATE IS MEASURED TOO.** 08:41, 200 games a column through `playGame` on a fixed seed
+list, the same `ENGV` switch added to `bb-shot-base.js`.
+
+                                  engine 59    engine 60    gap          roughly
+        points per team per game     119.410      121.400    +1.99        3 SE
+        FT%                           0.7872       0.7760    -1.12 pts    2.7 SE
+        3P%                           0.3553       0.3661    +1.08 pts    1.2 SE
+        2P%                           0.5371       0.5327    -0.44 pts    under 1 SE
+        favourite win rate             0.670        0.655    -1.5 pts     0.5 SE, noise
+        mean margin                    5.360        4.770    -0.59
+
+**Competitive balance survives: the favourite still wins at the same rate, well within noise.** That was the thing
+most likely to break and it did not. What does move is the league's scoring, up about two points a team a game,
+and free throws, which drift 1.1 points DOWN and away from `BB.ft`'s own stated 0.785 (59 sits at 0.787, which is
+nearly exact; 60 sits at 0.776).
+
+**So basketball's engine 60 is close but not shippable as it stands.** It needs a small recalibration of free
+throws and total scoring, not a redesign. The work is bounded and the instrument to judge it already exists.
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
 
