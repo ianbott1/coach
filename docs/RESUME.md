@@ -404,7 +404,30 @@ defensive backs in particular rotate more than it allows. That limit is written 
 **Gate verified:** fast cfb still MATCH 50cb67144a39d95e, and fast nfl gives 29f442b3887274ff, byte for byte the
 clean-tree hash measured earlier, so nothing at 59 moved.
 
-**Running:** `tools/measure/fb-stall.js`, the flat-squad calibration, engine off against engine on. Log:
+## THE FLAT-SQUAD GATE IS RED ON THE td COLUMN. 04:26.
+
+        25 balanced      stall 53.2 -> 53.6   fg 0.1347 -> 0.1394   td 0.2138 -> 0.2203   (+3.0%, about 2.2 SE)
+        60 balanced      stall 80.1 -> 80.2   fg 0.2540 -> 0.2566   td 0.2927 -> 0.2928   (flat)
+        25 aggressive    stall 52.3 -> 52.3   fg 0.1052 -> 0.1078   td 0.2849 -> 0.2880   (+1.1%)
+        40 safe          stall 65.5 -> 65.4   fg 0.2003 -> 0.1943   td 0.1172 -> 0.1292   (+10.2%, about 5.2 SE)
+
+**A flat squad has no deviation from its own mean, so engine 61 must reproduce the engine-off td rate exactly**,
+and `40 safe` is out by roughly 5 standard errors. The fg moves are all inside 1.5 SE and the stall barely moves;
+it is the td column, which IS the gate, that is wrong.
+
+**Running:** the same gate against the OLD ladder's build, to find out whether tonight's per-position change caused
+this or whether the engine was already failing it. Log:
+`/private/tmp/claude-501/s/085514742691/scratchpad/fb-stall-old.log`  **Do not start a second copy.**
+
+**TWO THINGS THE NEXT HEARTBEAT MUST KNOW.**
+1. **`dist/football-coach-pro.html` is currently built from the OLD ladder**, on purpose, so the baseline could be
+   measured. `src/` holds the new ladder and `git status` is clean. **Rebuild nfl before the freeze** or the freeze
+   will measure the wrong build: `python3 build.py nfl`.
+2. **If the old ladder is red on td too, the ladder change is not the cause** and it stays, with the td failure
+   recorded as a pre-existing fault in engine 61 for Ian. **If the old ladder is green, the per-position change
+   broke the correction and it must be REVERTED**, not patched at this hour: `git revert` the ladder commit, rebuild
+   cfb and nfl, and leave the measurement in place for tomorrow. Engine 61 is gated off either way, so no shipped
+   page is affected by either outcome.
 `/private/tmp/claude-501/s/085514742691/scratchpad/fb-stall2.log`  **Do not start a second copy.** This is the
 check that could still catch a real mistake: a flat squad has no deviation from its own mean, so engine 61 must
 reproduce the engine-off rates exactly. If it does not, the ladder change broke the correction and the right answer
