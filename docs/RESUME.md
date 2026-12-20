@@ -893,7 +893,16 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: BASKETBALL. MEASURE WHETHER RATING DECIDES ANYTHING AT ALL.** Football and hockey are both measured
+**Next action: RUN `bb-shot-base.js` AT ENGINE 60 and see whether the per-man path moves league scoring.** The
+59 baseline is already recorded: 119.4 points a team a game, 2P 0.5371, 3P 0.3553, FT 0.7872, favourite win rate
+0.670 over 200 games with a mean margin of 5.36. Give that tool the same `ENGV` switch just added to
+`bb-perman.js`, wrapping `gameCtx` and `playGame` in `atEngine`, and compare. **If scoring and the favourite win
+rate hold, basketball's engine 60 is ready and only the switch is left; if they drift, the per-man path needs
+recalibrating before it can ship.** Then do the same for baseball with `bs-rating-outcomes.js`. Needs nobody's
+answer.
+
+**Superseded, now answered: BASKETBALL, MEASURE WHETHER RATING DECIDES.** At 59 it barely does, at 60 it decides
+cleanly and monotonically. Football and hockey are both measured
 out. Basketball and baseball are the two sports with NO evidence either way, which makes them the largest unknown
 in the project. Start with basketball: flatten a squad, refresh `SEA.talent.base[team]=rosterElo(roster)` and print
 elo before and after (identical output across different ratings is instrument failure, not a finding), then put one
@@ -1927,6 +1936,39 @@ deviation from HIS OWN UNIT's mean, so the same 80 gets 1.09x on a line averagin
 weak line. Identical players are given different chances depending on their linemates. That is defensible, since
 better teammates do draw tougher matchups and share the puck, but it is worth knowing that rating alone does not
 fix a man's chance. Filed below rather than acted on.
+
+## BASKETBALL: RATING ALREADY DECIDES, AND IT IS SITTING BEHIND THE GATE. 08:40, read with `date`.
+
+`tools/measure/bb-perman.js` reads each man's shooting out of the real box-score tokens and sets it against his own
+rating. Same tool, same 300 games, the only difference being the engine.
+
+        band      ENGINE 59 (shipped)              ENGINE 60 (gated off)
+                  2P%     3P%     FT%              2P%     3P%     FT%
+        0-47      0.5274  0.3524  0.7647           0.4556  0.2864  0.7103
+        48-53     0.5233  0.3501  0.7883           0.4906  0.3118  0.7443
+        54-58     0.5348  0.3522  0.8101           0.5120  0.3512  0.7820
+        59-63     0.5284  0.3612  0.7762           0.5485  0.3751  0.8015
+        64-70     0.5306  0.3568  0.7824           0.5604  0.3976  0.8275
+        71-99     0.5587  0.3719  0.7645           0.6103  0.4113  0.8721
+        2P spread 0.0313                           0.1547
+
+**At 59, the shipped game, rating barely touches shooting.** The bands are not even monotonic (48-53 shoots worse
+than 0-47) and free throws are flat to INVERTED, the best band being the worst of all six at 0.7645. A 71-99
+shooter converts twos 3.1 points better than a 0-47 shooter, which is noise dressed as skill.
+
+**At 60 every one of the three columns is perfectly monotonic**, the 2P spread is five times larger at 15.5
+points, and free throws run 0.710 up to 0.872. **Basketball's answer to "every pixel determined by rating" is
+already built and already measured. It is switched off.**
+
+**How the engine was forced, and the one label to distrust.** `ENGV=60` wraps both `gameCtx` and `playGame` in
+`atEngine`, because `ctx.nm43` is itself gated at 60 (`basketball/50_game.js:480`). The header still prints
+"engine 59" since that label reads the module value from outside `atEngine`; **the proof the engine actually ran is
+the per-man count, 2424 stretches carrying the engine's men against 0 at 59**, and the shooting table itself.
+
+**Not measured here:** whether engine 60 changes who WINS, or league scoring. `bb-shot-base.js` records the 59
+baseline (119.4 points a team a game, favourite win rate 0.670 over 200 games) and the same run at 60 would say
+whether the per-man path moves the league off its calibration. That is the gate basketball needs before anyone
+switches it on.
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
 

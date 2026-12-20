@@ -4,8 +4,10 @@
 const path=require('path');
 const {load}=require('/Users/ianbott/football-coach-new/test/harness.js');
 const PAGE=process.argv[2]||'basketball-coach-pro.html', CLUB=process.argv[3], N=+(process.argv[4]||300);
+const ENGV=+(process.env.ENGV||0);   /* 0 leaves the page's own engine alone; 60 forces the gated per-man path */
+const at=(fn)=>(ENGV&&typeof A!=='undefined'&&A.atEngine)?A.atEngine(ENGV,fn):fn();
 const A=load({file:path.resolve('dist',PAGE),
-  expose:['newDynasty','SEA','NAMES','BB','ENGINE_V','playGame','gameCtx','RNG','strHash']});
+  expose:['newDynasty','SEA','NAMES','BB','ENGINE_V','playGame','gameCtx','RNG','strHash','atEngine']});
 A.newDynasty(CLUB||A.NAMES[0],7,'T');
 const by={};   /* rating -> {m2,a2,m3,a3} */
 const add=(r,k)=>{ const B=by[r]||(by[r]={m2:0,a2:0,m3:0,a3:0,fm:0,fa:0,rb:0,to:0,min:0}); B[k]++ };
@@ -14,8 +16,8 @@ for(let k=0;k<N;k++){
   const h=A.NAMES[(k*7)%A.NAMES.length], a=A.NAMES[(k*13+3)%A.NAMES.length];
   if(h===a)continue;
   const rng=new A.RNG(A.strHash('perman|'+k));
-  const ctx=A.gameCtx(h,a,A.SEA.year,0,A.SEA);
-  const g=A.playGame(rng, A.SEA.elo[h]||1500, A.SEA.elo[a]||1500, 'balanced','balanced', {ctx:ctx});
+  let ctx=null, g=null; at(()=>{ ctx=A.gameCtx(h,a,A.SEA.year,0,A.SEA);
+    g=A.playGame(rng, A.SEA.elo[h]||1500, A.SEA.elo[a]||1500, 'balanced','balanced', {ctx:ctx}); });
   const NM=ctx.nm43; if(!NM)continue;
   const jr={h:{},a:{}};
   ['home','away'].forEach((sd,si)=>{ const M=NM[sd]; if(M&&M.P)M.P.forEach(x=>{ jr[si?'a':'h'][String(x.j)]=x.pl?x.pl.r:null }) });
