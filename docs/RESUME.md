@@ -831,11 +831,38 @@ Click it by id; the visible `<button>` elements are only the header toolbar.
 **Not claimed:** at the moment the new season begins the `adv` control reads as absent. That is most likely the
 render not having drawn it within the 300 ms wait rather than a fault, but it was not checked either way.
 
-**Next action:** nothing is left that does not wait on Ian. The open items are all his calls: the field-goal mix
-(which gates every remaining step on the play engine, since they run through the yardage model), baseball's plan
-verdict rounding, hockey's weak-shooter penalty, whether to switch engine 60 and 61 on at all, whether to
-regenerate the seven goldens, and whether free agency should become a pick-list rather than a reveal. A heartbeat
-that finds this line should say so in one line and stop rather than invent work. The `bigTop` change touched `weekWeight` and
+## THE FIELD-GOAL MIX IS CALIBRATED BACK. Ian said do it, 19 Dec. DONE AND VERIFIED.
+
+Round 61 took the stall yard from where the chains actually stopped. Truer mechanism, never calibrated. Measured:
+it moved the mean stall from 53.2 to 61.1 (sd 19.1 to 22.3), walking failed drives into kicking range and taking
+field goals from 0.1347 to 0.1902 with punts from 0.4339 to 0.3575. The tuned gain model decides the kick again;
+the per-man draws still decide the outcome. Nothing lost - every play record carries its own `at` yard, so the
+play-derived stall is still recoverable from `plays`.
+
+**Verified engine OFF against engine ON, 40,000 drives a row (`tools/measure/fb-stall.js`):**
+
+        25 balanced    stall 53.2 -> 53.4   fg 0.1335 -> 0.1359  (+1.8%, 0.99 SE)
+        60 balanced    stall 80.1 -> 80.1   fg 0.2530 -> 0.2544  (+0.6%, 0.46 SE)
+        25 aggressive  stall 52.4 -> 52.2   fg 0.1054 -> 0.1075  (+2.0%, 0.96 SE)
+        40 safe        stall 65.5 -> 65.5   fg 0.1994 -> 0.1965  (-1.5%, 1.03 SE)
+
+Every gap under 1.1 SE, mixed in sign; stall yards agree within 0.2 yards, punts and touchdowns agree.
+**The rating effect is untouched:** 315,042 snaps, an 85 converts 0.3689 against a 45's 0.2604, gap 0.1085 against
+0.1078 before the change. **Both gate-off goldens unchanged:** nfl `8391e126d54ddc3f`, cfb `5fb84f7b5177da45`.
+
+**A CORRECTION THAT MATTERS MORE THAN THE FIX.** `fb-flat.js`'s fg column compares driveOdds's STATED `o.fg`
+against the realized rate, and those differ even with the engine OFF (start 25: `o.fg` 0.1561, realized 0.1335).
+Reading it as a gate is what produced the "field goals are up 15-25%" figure reported to Ian. Against the right
+baseline the rise was 41%, so the problem was WORSE than reported, not milder. That column is now annotated as not
+a gate. **Any future fg claim uses `fb-stall.js`, which pairs engine-off against engine-on.** The td column is
+still a gate, because driveOdds's td rate is what the engine is built to reproduce.
+
+**Next action:** nothing is left that does not wait on Ian. His remaining calls: baseball's plan verdict rounding,
+hockey's weak-shooter penalty, whether to switch engine 60 and 61 on at all (no shipped page runs either), whether
+to regenerate the seven goldens, and whether free agency should become a pick-list rather than a reveal. The one
+piece of real build work still open is deriving field position from yardage per snap, which needs the yardage
+model built and calibrated and would move the goldens, so it waits on the golden decision. A heartbeat that finds
+this line should say so in one line and stop rather than invent work. The `bigTop` change touched `weekWeight` and
 `simStops`, these two tests are the ones that cover them, and NEITHER HAS BEEN RUN SINCE. That is a real gap left
 behind by this session's own work, it needs no answer from anyone, and it is the top of the queue. `regressions`
 had 4 failures of 11376 before the change, so compare against that figure rather than expecting a clean run.
