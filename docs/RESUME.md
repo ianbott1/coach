@@ -2384,6 +2384,44 @@ every other plan already reverted this way. It is in the code comment.
 were already stale). Pro football is still unexplained, since BOTH extremes beat Balanced for Denver, which a
 symmetric fit cannot produce. College football's plans are still unmeasured.
 
+## PRO FOOTBALL IS NOT BROKEN, AND ITS GAMEPLAN IS VERY NEARLY A NO-OP. 15:52.
+
+**My own premise was the artifact.** "Both extremes beat Balanced for Denver, which a symmetric fit cannot produce"
+came from six seeds. At SIXTEEN, paired: safe +1.37 and aggressive -0.13 against Balanced. The 3.1 SE was
+thin-sample optimism, and there is nothing anomalous to explain.
+
+**Football's fit IS symmetric, measured, not read:** safe and aggressive come back near mirror images (+32/-31.6,
+-25.5/+26.3), Balanced is exactly 0, and BOTH extremes fit in only 2 of 192 club-seasons. `sportPlanShift` does add
+a roster-independent tilt (aggressive +6.7, safe -4.5 Elo at an even gap), which is small.
+
+**Why the fit does not predict the season, which IS worth knowing.** Choosing the extreme the fit favours and the
+one it does not gave IDENTICAL means over 16 seeds: 10.00 wins each, +0.63 over Balanced, 1.2 SE apiece
+(`scratchpad/fb-wrong.js`). The reason is design, not plumbing. Read with no season noise at all, by asking the
+app's own `gameEdge` at a fresh state (`scratchpad/fb-edge.js`), the per-game worth of a plan is the roster fit
+PLUS an opponent term, and the opponent term can REVERSE the roster fit: baseball Minnesota seed 6 has fit
+-64/+64 and an edge that moves +112.97/-112.98, and football reverses on three of six seeds. That is round 109
+working as written, a tactic right against one side and wrong against another. So a season-long plan picked by
+roster fit cannot predict the outcome, and the measurement above is what that looks like.
+(The first attempt at this read the mean Elo handed to `playGame` over a season, which is confounded: Elo evolves
+with the record, so the mean reports the record. Same trap as the STRONG=40 run.)
+
+**Engine 63 pays NOTHING in pro football:** 16 seeds, paired, assistant 9.3 against Balanced 9.4, mean -0.19 wins
+of 17 at 0.3 SE, with NINE of sixteen seasons identical. The reason is in the tally: the assistant took a view in
+only 70 of 272 games (safe 46, aggressive 24) and stayed on Balanced in 202. It mostly declines to have an opinion.
+
+**So the engine-63 default is a baseball gain and measurably neutral everywhere else tested:**
+
+        sport                 assistant minus balanced     seeds
+        baseball              +12.3 to +20.0 wins of 162    6 a club, two clubs
+        hockey                +1.0 of 84                    6
+        college basketball    -0.33 of 30, 0.7 SE           12
+        pro football          -0.19 of 17, 0.3 SE           16
+
+**The real football item, for later, not built:** the gameplan is close to a no-op there. The best explicit plan
+over 16 seeds is worth +1.37 wins of 17, the assistant is worth nothing, and it holds a view in a quarter of the
+games. Whether that is the fit being too small, the pick threshold being too high, or 17 games being too few to
+collect anything is UNMEASURED. College football's plans are still entirely unmeasured.
+
 ### WAITING ON IAN (a heartbeat does not stop for these)
 
 **Basketball cannot be switched on by itself, and hockey is no longer a reason not to.** Measured 20 Dec:
