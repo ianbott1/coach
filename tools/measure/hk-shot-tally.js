@@ -27,8 +27,8 @@ const ENGV=Number(process.env.ENGV||60), SEED=Number(process.env.SEED||5), SHAPE
      if(!pool||!pool.L){ noPool++; return out }
      let man=null; try{ man=hkWPickO(pool.L,(u+0.5)/100) }catch(e){}
      if(!man||!man.p||typeof man.p.r!=='number'){ noMan++; return out }
-     const k=String(man.p.r); (tally[k]=tally[k]||{n:0,p:0,base:0});
-     tally[k].n++; tally[k].p+=out; tally[k].base+=base;
+     const k=String(man.p.r); (tally[k]=tally[k]||{n:0,p:0,base:0,r2:0,pm:0});
+     tally[k].n++; tally[k].p+=out; tally[k].base+=base; tally[k].r2+=(base>0?out/base:0); tally[k].pm+=(pool&&pool.mean!=null?pool.mean:0);   /* the MEAN OF THE RATIO, which is the honest one: */
      return out };
    let g=0; while(g++<900&&SEA.phase==='week'){ doAdvance();
      let n=0; while(live&&!live.done&&n++<9000){ live.ask?answerLive(live.ask.dp.opts[0][0]):liveTick() } }
@@ -39,7 +39,7 @@ const ENGV=Number(process.env.ENGV||60), SEED=Number(process.env.SEED||5), SHAPE
  const ks=Object.keys(r.tally).map(Number).sort((a,b)=>a-b);
  if(!ks.length)console.log('    no bucketed shots at all');
  ks.forEach(k=>{ const c=r.tally[String(k)];
-   console.log(`      shooter ${String(k).padStart(3)}:  ${String(c.n).padStart(10)} shots   chance given ${(c.p/c.n).toFixed(4)}   base was ${(c.base/c.n).toFixed(4)}`) });
+   console.log(`      shooter ${String(k).padStart(3)}:  ${String(c.n).padStart(10)} shots   chance given ${(c.p/c.n).toFixed(4)}   base was ${(c.base/c.n).toFixed(4)}   ratio of means ${((c.p/c.n)/(c.base/c.n)).toFixed(3)}   mean of ratios ${(c.r2/c.n).toFixed(3)}   POOL MEAN ${(c.pm/c.n).toFixed(2)}   dev ${(k-c.pm/c.n).toFixed(2)}`) });
  if(ks.length>=2){ const lo=r.tally[String(ks[0])], hi=r.tally[String(ks[ks.length-1])];
    const d=(hi.p/hi.n)-(lo.p/lo.n);
    console.log(`    the ${ks[ks.length-1]}s are given ${(d>=0?'+':'')}${d.toFixed(4)} over the ${ks[0]}s`);

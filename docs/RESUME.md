@@ -893,8 +893,12 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: HOCKEY. FIX THE INSTRUMENT FIRST, THEN JUDGE THE CLAMP.** Football is measured out and hockey is
-the sport left half-done. Two instruments disagree by
+**Next action: BASKETBALL. MEASURE WHETHER RATING DECIDES ANYTHING AT ALL.** Football and hockey are both measured
+out. Basketball and baseball are the two sports with NO evidence either way, which makes them the largest unknown
+in the project. Start with basketball: flatten a squad, refresh `SEA.talent.base[team]=rosterElo(roster)` and print
+elo before and after (identical output across different ratings is instrument failure, not a finding), then put one
+man at 85 among 60s and measure whether his share of shots, points and minutes moves. `tools/measure/bb-perman.js`
+and `bb-shot-base.js` already exist and should be read before writing anything new. Needs nobody's answer. Two instruments disagree by
 2.5x for the same rating at the same base: the tally reports the ratio of two means, which is not the mean of the
 ratio, and at a base near 0.08 the logistic is convex so the two differ. **Change the tally to report the mean of
 (chance / base) per rating band, rerun it against `hk-mean.js` on the same pool, and only then decide whether the
@@ -1896,7 +1900,41 @@ wiring them is new work rather than measurement.
 - Baseball's plan verdict text, which calls one plan "the stronger plan before the game" while the hub shows
   every plan at the same percentage.
 
+## HOCKEY IS RESOLVED. THE TWO INSTRUMENTS NEVER DISAGREED. 08:38, read with `date`.
+
+        shooter  40:   757,387 shots   chance 0.0166   base 0.0997   ratio 0.165   POOL MEAN 76.03   dev -36.03
+        shooter  50: 7,944,119 shots   chance 0.0877   base 0.0877   ratio 1.000   POOL MEAN 50.00   dev   0.00
+        shooter  80: 6,947,898 shots   chance 0.1100   base 0.1008   ratio 1.092   POOL MEAN 76.03   dev  +3.97
+
+**My own proposed cause was WRONG and the measurement says so.** The fix I wrote down was to report the mean of
+(chance/base) per band instead of the ratio of two means. Both are now printed on the same run and they agree to
+three decimals: 0.165 against 0.166, 1.000 against 1.000, 1.092 against 1.092. **The statistic was never the
+problem.**
+
+**The real cause is the POOL, and it explains the 2.5x exactly.** `hk-mean.js` put a 40, a 50 and an 80 into ONE
+pool whose mean was 55.94, so their deviations were -15.94, -5.94 and +24.06. Real gameplay puts the 40s and the
+80s together in a lopsided unit averaging 76.03, and the 50s in their own unit averaging exactly 50.00. Same
+formula, different deviations, so different answers. **Both instruments were correct and they were answering
+different questions.** The arithmetic confirms it: -36.03 x `HK_SHOT_W` 0.05 is -1.80 in log odds, which turns a
+base of 0.0997 into 0.018, and 0.018 x the pool's 0.861 correction is the 0.0166 observed.
+
+**So the clamp at `hockey/50_game.js:260` was never implicated and is still untouched.** Leaving it alone on a
+premise that had failed measurement was the right call. Hockey needs no code change and the sport is closed as a
+measurement question.
+
+**One design point falls out of this, and it is a judgement, not a bug.** A man's shot chance is set by his
+deviation from HIS OWN UNIT's mean, so the same 80 gets 1.09x on a line averaging 76 and would get far more on a
+weak line. Identical players are given different chances depending on their linemates. That is defensible, since
+better teammates do draw tougher matchups and share the puck, but it is worth knowing that rating alone does not
+fix a man's chance. Filed below rather than acted on.
+
 ### WAITING ON IAN (a heartbeat does not stop for these)
+
+**Hockey: should a man's shot chance depend on his linemates?** Measured 20 Dec: chance is set by the man's
+deviation from his own unit's mean, so the same 80 gets 1.09x on a line averaging 76 and much more on a weak
+line. Realistic in one reading (better teammates draw tougher matchups), but it means rating alone does not fix
+a man's chance, which sits oddly beside "every pixel determined by their rating". No code change pending either
+way; this is a design call.
 
 **Engine 61: the gate blocking it is the broken part, not the engine.** Measured 20 Dec: the engine is faithful
 to `driveOdds` within +0.15 points across 22 sweep cells, while the old path runs about 0.27 points under the
