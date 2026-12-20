@@ -699,6 +699,41 @@ engines. **What is NOT established:** which side is wrong at `40 safe`, because 
 printed, only the mean across rows. Without it there is no way to say whether the engine over-delivers there or
 the old path under-delivers. That is the next thing to measure and it is one small change to the same wrappers.
 
+## 20 DECEMBER, MORNING. `40 safe` IS SETTLED: BOTH SIDES ARE WRONG. 08:13, read with `date`.
+
+Per-row `o.td`, captured by keying the `driveOdds` and `fbPlayDrive` wrappers by row as well as engine. 20,000
+drives a row, same seed, flat 60.
+
+        row            eng |  o.td target | engine realized | gap pts |   SE
+          25 aggressive 61 |       0.2852 |          0.2879 |   +0.28 |  0.32
+          25 balanced   61 |       0.2167 |          0.2203 |   +0.36 |  0.29
+          40 safe       61 |       0.1227 |          0.1292 |   +0.65 |  0.24
+          60 balanced   61 |       0.2948 |          0.2928 |   -0.20 |  0.32
+
+**The gate's +1.20 points at `40 safe` is TWO errors stacked, not one.** The target is 0.1227. The old path
+realizes 0.1172, which is 0.55 UNDER it. The engine realizes 0.1292, which is 0.65 OVER it. They are roughly equal
+and opposite, and they add to the gap the gate reports. **Neither side is a clean reference, and the old path was
+never truth**, which is what the earlier reading of this file assumed when it called engine 61 "accurate".
+
+**The engine's error is systematic in the target, and that is the real lead.**
+
+        target 0.2948  ->  -0.20 points
+        target 0.2852  ->  +0.28
+        target 0.2167  ->  +0.36
+        target 0.1227  ->  +0.65
+
+**The lower the target, the more the engine overshoots, monotonically across all four rows.** That is the convexity
+signature: `fbPlaySeries` splits a drive conversion into four downs with `d=1-(1-cc)^(1/4)` and `fbPlayDrive`
+multiplies N series together, so a low target means more compounding, and anything that spreads the per-down
+chance pushes the product up. At `40 safe` the start is the offense's own 40, which gives `N=6` series, the most
+of any row here.
+
+**Strength of the claim, stated plainly.** The `40 safe` cell is +0.65 at 0.24 SE, about 2.7 SE, so that one cell
+stands on its own. The monotone trend rests on four points and is suggestive, not established; a sweep across many
+targets would settle it, and that is what should be measured before anything is changed. A flat squad gives every
+man a deviation of zero, so this overshoot happens with NO rating spread at all, which rules out the per-man draw
+and points at the composition itself.
+
 **Running:** nothing. Read-only throughout: no code changed, nothing written to `dist/`, and engine 61 is still
 gated off with `ENGINE_NOW` at 59.
 `/private/tmp/claude-501/s/085514742691/scratchpad/freeze-regressions.log`  All seven pages were rebuilt from the
@@ -838,7 +873,17 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: PRINT `o.td` PER ROW, not just its mean, and settle `40 safe`.** It is the only row that matters:
+**Next action: SWEEP THE ENGINE ACROSS MANY TARGETS and test the low-base overshoot directly.** Four rows show the
+overshoot growing as the target falls, monotonically, which is the convexity signature but rests on four points.
+`tools/measure/fb-td.js` already calls `fbPlayDrive` directly with a target of your choosing, so walk `oTd` from
+about 0.05 to 0.45 in steps at a fixed start yard, then walk the start yard at a fixed `oTd` to separate the effect
+of `N` from the effect of the target. **If the overshoot scales with `N` rather than with the target, the fault is
+the series-to-drive composition and the fix is in how `c=oTd^(1/N)` and `d=1-(1-cc)^(1/4)` compose; if it scales
+with the target alone, it is the per-down split.** The flat squad already rules out the per-man draw. Needs
+nobody's answer.
+
+**Superseded, now answered: PRINT `o.td` PER ROW.** Target 0.1227 at `40 safe`; old path 0.55 under, engine 0.65
+over, so both are wrong. It is the only row that matters:
 +1.20 points at about 5.3 SE, while the other three are 0.65, 0.31 and 0.01. The wrappers in `fb-stall.js` already
 intercept `driveOdds` and `fbPlayDrive`; key their tallies by the row's label as well as `ENGINE_V` so each row
 reports its own target. Then compare, for `40 safe` alone, the row's `o.td` against what each engine realizes. **If

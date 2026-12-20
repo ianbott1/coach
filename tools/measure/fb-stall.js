@@ -27,15 +27,15 @@ const FILE=process.argv[2]||'football-coach-pro.html', TEAM=process.argv[3]||'Ka
      if(typeof driveOdds==='function'&&!driveOdds.__wrapped){
        const realOd=driveOdds;
        driveOdds=function(){ const o=realOd.apply(this,arguments);
-         const t=window.__od[ENGINE_V]||(window.__od[ENGINE_V]={n:0,sum:0});
+         const K=ENGINE_V+'|'+(window.__row||'?'), t=window.__od[K]||(window.__od[K]={n:0,sum:0});
          if(o&&typeof o.td==='number'){ t.n++; t.sum+=o.td } return o };
        driveOdds.__wrapped=true;
      }
-     window.__eng[V]=window.__eng[V]||{n:0,sum:0,td:0}; window.__eng[V].on=on;
+     window.__on=window.__on||{}; window.__on[V]=on;
      if(typeof fbPlayDrive==='function'&&!fbPlayDrive.__wrapped){
        const real=fbPlayDrive;
        fbPlayDrive=function(rng,startYd,aggr,sm,oTd,oFg,oTo){
-         const t=window.__eng[ENGINE_V]||(window.__eng[ENGINE_V]={n:0,sum:0,td:0});
+         const K=ENGINE_V+'|'+(window.__row||'?'), t=window.__eng[K]||(window.__eng[K]={n:0,sum:0,td:0});
          t.n++; t.sum+=(+oTd||0);
          const res=real.apply(this,arguments);
          if(res&&res.kind==='TD')t.td++;
@@ -44,6 +44,7 @@ const FILE=process.argv[2]||'football-coach-pro.html', TEAM=process.argv[3]||'Ka
      }
      [[1500,1500,25,'balanced'],[1500,1500,60,'balanced'],[1700,1400,25,'aggressive'],[1400,1700,40,'safe']]
      .forEach(([oe,de,start,aggr])=>{
+       window.__row=start+' '+aggr;
        const rng=new RNG(12345); const k={};
        let n=0, sum=0, sum2=0, lo=100, hi=0, td=0;
        for(let i=0;i<N;i++){ const res=rollDrive(rng,oe,de,start,aggr,null,null);
@@ -61,14 +62,18 @@ const FILE=process.argv[2]||'football-coach-pro.html', TEAM=process.argv[3]||'Ka
    });
    return out;
  },[TEAM,OPP,FLAT,N]);
- const OD=await pg.evaluate(()=>window.__od||{});
- Object.keys(OD).sort().forEach(V=>{ const t=OD[V];
-   console.log('    engine '+V+': driveOdds o.td mean '+(t.n?(t.sum/t.n).toFixed(4):'n/a')+' over '+t.n+' calls') });
- const ENG=await pg.evaluate(()=>window.__eng||{});
- Object.keys(ENG).sort().forEach(V=>{ const t=ENG[V];
-   console.log('    engine '+V+': fbPlayOn '+t.on+', fbPlayDrive called '+t.n+' times'
-     +(t.n?', mean oTd argument '+(t.sum/t.n).toFixed(4)+', engine returned '+t.td+' TDs'
-         :'   <-- ZERO CALLS, so this is NOT an engine column')) });
+ const OD=await pg.evaluate(()=>window.__od||{}), ENG=await pg.evaluate(()=>window.__eng||{});
+ const ONF=await pg.evaluate(()=>window.__on||{});
+ console.log('    engine on: '+JSON.stringify(ONF));
+ console.log('    row            eng |   o.td target | engine realized | gap pts |   SE  | calls');
+ Object.keys(OD).sort().forEach(k=>{ const o=OD[k], e=ENG[k]||{n:0,td:0};
+   const tgt=o.n?o.sum/o.n:0, got=e.n?e.td/e.n:null;
+   const se=(got!=null&&e.n)?Math.sqrt(got*(1-got)/e.n):null;
+   const row=k.split('|')[1], eng=k.split('|')[0];
+   console.log('      '+row.padEnd(14)+' '+eng+' | '+tgt.toFixed(4).padStart(13)+' | '
+     +(got!=null?got.toFixed(4):'   (engine off)').padStart(15)+' | '
+     +(got!=null?((got-tgt)*100).toFixed(2):'').padStart(7)+' | '
+     +(se!=null?(se*100).toFixed(2):'').padStart(5)+' | '+String(o.n).padStart(6)) });
  console.log('    '+FILE+', flat '+FLAT+', drives from yard 25, balanced, '+N+' a row');
  /* pair each row across the two engines, which is the comparison that matters: engine-OFF realized against
     engine-ON realized. driveOdds's own o.fg is NOT the realized baseline, so comparing to it misreads the gap. */
