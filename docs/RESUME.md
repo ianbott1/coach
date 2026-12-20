@@ -311,7 +311,32 @@ itself. The two tail buckets hold 19 games between them and say nothing. **The m
 independently reproduces the 5.8 that `KNOWN-SOFT-2026-12-14.md` claims**, which is the first time tonight a
 regression-suite figure has been confirmed by a separate instrument rather than contradicted.
 
-**Running:** `bs-calib.js` again for TWO more teams, run one after the other and never side by side: LA Dodgers (a
+## ALL THREE CLUBS ARE OVERSTATED ALIKE, AND THE SUSPECT IS MY OWN PLAY. 02:30.
+
+        LA Dodgers, strong   35-45 -8.1   45-55 -8.3   55-65 -9.6   65-101 -17.7   mean abs 9.5
+        Cincinnati, weak     0-35  -7.8   35-45 -7.3   45-55 -12.7  55-65  -6.7    mean abs 9.5
+        Seattle                           45-55 -7.9   55-65 -9.4                 mean abs 5.7
+
+**This kills the compression theory.** A mapping squeezed toward the middle would overstate weak clubs and
+UNDERSTATE strong ones. Instead the Dodgers are over by 8 to 10 points in every bucket, Cincinnati by 7 to 13, and
+the sign never flips: a roughly CONSTANT 8-to-9 point overstatement of whichever club I control, at any strength.
+Pooled over 1,134 games that is far past noise, with the single buckets at 3.0, 2.5 and 2.3 SE.
+
+**And a constant penalty on the club I control has an obvious suspect that is not the game: ME.** Every game so
+far was played by the user's team with each live prompt answered `opts[0][0]`, the FIRST option, while every AI
+club chose properly. A badly managed side underperforms its projection by a near-constant amount whatever its
+strength, which is the exact shape above. `KNOWN-SOFT`'s own figure may rest on the same confound, since its
+Cincinnati case, 46% shown against 36% won, sits right on top of my 49.1% against 36.4%.
+
+**Running:** `tools/measure/bs-ai.js`, two seasons, pricing every fixture between two AI clubs,
+`winProb(home, away, true, neutral)` against that game's own result. Same model, same path, **no choice of mine
+anywhere in it**, and about 2,400 games a season rather than 162. Log:
+`/private/tmp/claude-501/s/085514742691/scratchpad/bs-ai.log`  **Do not start a second copy.**
+
+**The branch, decided in advance so no heartbeat has to argue it:** if the AI games sit near zero, the probability
+model is SOUND, the whole 5.8-point KNOWN-SOFT item is an artifact of how the harness plays, and the right outcome
+is to correct that record rather than change any code. If the AI games are over by the same 8 to 9 points, the
+defect is real and lives in `winProb`, and the fix is gated at 62 beside the plan-card fix.
 strong side) then Cincinnati (the case KNOWN-SOFT names as worst, 46% shown against 36% won), two seasons each.
 Log: `/private/tmp/claude-501/s/085514742691/scratchpad/bs-both.log`  **Do not start a second copy.**
 
