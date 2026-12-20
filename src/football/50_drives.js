@@ -298,7 +298,15 @@ function rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm){
   // the drive stalled: where it died, and how far short, decide the options
   const gain = Math.round(rng.gauss(22,17)+(sm?sm.gain:0));
   /* engine 61: where the drive died is where the chains actually stopped, not a draw */
-  const stall = _fbStall!=null ? _fbStall : Math.max(startYd-6, Math.min(96, startYd+gain));
+  /* THE STALL YARD COMES FROM THE CALIBRATED GAIN MODEL, NOT FROM THE PLAY ENGINE. Round 61 first took it from
+     where the chains actually stopped, which is the truer mechanism but was never calibrated: measured over
+     20,000 flat drives from yard 25, it moved the mean stall from 53.2 to 61.1 (sd 19.1 to 22.3), walking failed
+     drives into kicking range and taking field goals from 0.1347 to 0.1902 with punts from 0.4339 to 0.3575.
+     driveOdds's gain model is tuned; a play-derived yard line is not, so the tuned one decides the kick while the
+     per-man draws decide the outcome. Nothing is lost: every play record carries its own `at` yard, so where the
+     chains stopped is still recoverable from `plays`. Deriving field position from yardage per snap is the open
+     piece of work, and it needs the yardage model built and calibrated first. */
+  const stall = Math.max(startYd-6, Math.min(96, startYd+gain));
   const u = rng.r();
   let togo = u<0.24?1 : u<0.42?2 : u<0.56?3 : u<0.68?4 : u<0.78?5 :
                u<0.86?7 : u<0.93?9 : Math.round(rng.range(11,17));
