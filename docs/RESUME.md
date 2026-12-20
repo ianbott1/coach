@@ -893,7 +893,18 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: BASEBALL. RUN THE `STRONG=40` CONTROL ACROSS THE SAME FIVE SEEDS.** The strong arm is done:
+**Next action: FIND WHY "SIM THE SERIES" PLAYS THROUGH 0 ELIMINATION GAMES AT ENGINE 60.** It is the one
+functional break the gate found and it blocks the whole engine, basketball included, because `ENGINE_NOW` is
+global. The check reports 0 presses and 0 stops, so the control is not merely producing wrong results, it is not
+running: find whether the button is absent, disabled, or pressed and ignored, by reproducing it on
+`hockey-coach-pro.html` with the engine forced (a bare `ENGINE_V=60` assignment in the page works; `window.ENGINE_V`
+does NOT). The repeated play-by-play phrases are the lesser half of the same engine and come second. Needs
+nobody's answer.
+
+**Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
+regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
+prompted it stands: Seattle at 40 won 61 while clubs also at 40 averaged 81.7. Command:
+`SEEDS=1,2,3,4,5 STRONG=40 node tools/measure/bs-rating-decides.js`, over ten minutes, run it in the background. The strong arm is done:
 `SEEDS=1,2,3,4,5 node tools/measure/bs-rating-decides.js` gives an all-80 Seattle 137.2 wins a season. The control
 has only been run on one seed and it threw up something that needs settling: Seattle at 40 won 61 while the other
 clubs ALSO at 40 averaged 81.7, from identical elo of 994. **If that 20-win deficit holds across five seeds, the
@@ -2022,7 +2033,48 @@ and worth roughly a third of a point.
 decides shooting monotonically. **No recalibration was needed and none was made.** What remains before it ships is
 the regression and golden suite, and the switch itself.
 
+## THE ENGINE 60 GATE: TWO NEW FAILURES, AND BOTH ARE HOCKEY. 09:56, read with `date`.
+
+`ENGINE_NOW=60 node --max-old-space-size=8192 test/regressions.js`, the whole suite.
+
+        engine 59 baseline (19 Dec):  MISMATCH 5 of 11383 checks failed
+        engine 60 (20 Dec):           MISMATCH 7 of 11381 checks failed
+
+        the five already known, all still failing for their own reasons:
+          college basketball: promoting the healthy backup cost strength (1703 to 1675)
+          football-coach.html: the chance shown, worst Notre Dame, shows 31% wins 22%   (was "wins 24%" at 59)
+          baseball-coach-pro.html: the chance shown, worst Cincinnati, shows 46% wins 36%
+          soccer: sim-ahead stops start ticked
+          college football: a milestone under "has fired you"
+        NEW at 60:
+          hockey: 1.04 repeated play-by-play phrases a game
+          hockey-coach-pro.html: "Sim the series" played through 0 elimination games (0 presses, 0 stops)
+
+**The second one is the serious one.** "Sim the series played through 0 elimination games, 0 presses, 0 stops" is
+not a drifted number, it is a control that stops working: at engine 60 the playoff series cannot be simulated
+through. That is a functional break in a shipped page, not a calibration question.
+
+**AND THIS IS THE THING THAT MATTERS FOR BASKETBALL: `ENGINE_NOW` IS ONE GLOBAL CONSTANT.** `core/20_engine.js:39`
+defines it, `:548` hands it to every new dynasty as `engV`. There is no per-sport engine. **So switching basketball
+to 60 switches hockey to 60 as well, and hockey breaks.** Basketball's own checks did not add a failure, so
+basketball at 60 looks clean; it simply cannot be shipped alone as the code stands.
+
+**Two honest limits on this gate.** The suite ran at `ENGINE_NOW=60` GLOBALLY, so these two failures are hockey's
+engine-60 features and say nothing against basketball. And the comparison is against last night's recorded
+baseline rather than a fresh 59 run in the same session, so if either hockey check is flaky it could in principle
+predate 60; neither name appears in the 19 Dec list.
+
+**The goldens were deliberately NOT run at 60.** They are fingerprints of engine-59 screens, so every one of them
+would mismatch by construction, which is the point of the engine rather than evidence about it. Re-recording them
+for 60 only makes sense after a decision to switch.
+
 ### WAITING ON IAN (a heartbeat does not stop for these)
+
+**Basketball cannot be switched on by itself.** Measured 20 Dec: ENGINE_NOW is one global constant, so engine 60
+turns on every sport at once, and at 60 hockey loses "Sim the series" entirely (0 elimination games played
+through) and repeats play-by-play phrases 1.04 times a game. Basketball at 60 adds no failure of its own. Three
+ways forward, all Ian's call: fix hockey's two breaks and switch everything to 60; make the engine per-sport so
+basketball can move alone; or leave it gated. Nothing here is blocked on measurement.
 
 **Basketball engine 60 looks ready to switch on.** Measured 20 Dec over 1,000 games a side: rating decides
 shooting monotonically in all three columns (2P spread 15.5 points against 3.1 at engine 59), scoring holds at
