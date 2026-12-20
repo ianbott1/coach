@@ -4613,6 +4613,9 @@ function advPlanTag(){ try{ if(typeof PLANS==="undefined"||(!PLANS[plan]&&plan!=
   /* engine 63: the default is your assistant, and the guard above used to empty this tag for it, so the Play button
      named Balanced at 59 and named nothing at 63. Name the assistant instead, which says who is choosing and not
      which plan. Measured 20 Dec: "Play Mar 26on Balanced" at 59, "Play Mar 26" at 63 before this. */
+  /* gated: simAhead has written "auto" since ENGINE 12, so naming it at 59 too would change an engine-59 career's
+     screen, which the old-careers rule forbids. Below 63 the tag stays empty for auto, exactly as it was. */
+  if(!PLANS[plan]&&!planAutoV())return "";
   const lab=plan==="auto"?PLAN_AUTO_L:PLANS[plan].l;
   return has?`<small class="advplan">on ${esc(lab)}</small>`:"" }catch(e){ return "" } }
 function myGamesIn(w){ const my=S.myTeam; return SEA.gamesFor?SEA.gamesFor(my,w):SEA.sched.filter(g=>g.week===w&&(g.home===my||g.away===my)) }
