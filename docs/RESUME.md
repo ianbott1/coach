@@ -438,7 +438,51 @@ uncalibrated."** Engine 61 is already gated off and `ENGINE_NOW` stays 59, so no
 moves. **Engine 61 must NOT be switched on until the td break is fixed.** That is the one hard conclusion of the
 night about tonight's own build.
 
-**Running:** THE FREEZE. `node --max-old-space-size=8192 test/regressions.js`. Log:
+## THE FREEZE PASSED. 05:46.
+
+        node --max-old-space-size=8192 test/regressions.js   MISMATCH 5 of 11383 checks failed
+        node test/golden.js --fast dist/football-coach.html   MATCH 50cb67144a39d95e
+
+**The five are the same five, by name, and there is nothing new:** college basketball's healthy backup costing
+strength (1703 to 1675); cfb's chance shown (mean 0.6, worst Notre Dame); baseball's chance shown (mean 5.8, worst
+Cincinnati); soccer's sim-ahead stops start ticked; college football's milestone under "has fired you". **Two of
+the five were measured tonight as artifacts of how the harness plays, not defects.**
+
+## FOR IAN, 20 DECEMBER, THE WHOLE NIGHT IN ONE PLACE
+
+**Nothing was pushed, nothing merged, nothing released, and NO SHIPPED PAGE CHANGED.** `ENGINE_NOW` is still 59.
+121 commits sit on `offseason-scenes`. The working tree is clean and the regression suite is where it was.
+
+**Built, both gated so pages at 59 are byte-identical:**
+- **Engine 61's depth ladder, measured and corrected.** The ladder I wrote earlier tonight, [0.62,0.24,0.10,0.04],
+  was invented. The game's own `d.pn` over 3,738 credits says 70.7 / 27.0 / 2.2 / 0.0, and positions differ from
+  QB's 85/15 to WR2's 56/44, so it is now per-position behind one `fbDepthW(pos,i)` used by all three call sites.
+- **The plan card's double-rounded gap** (`core/99_app.js`), which subtracted two separately rounded percentages,
+  so 0.4681 against 0.4756 printed 47, 48 and a gap of "1". Now taken from the unrounded chances, one decimal
+  under 2 points. Gated at 62 because ungated it moved every shipped page.
+
+**THE ONE THING THAT NEEDS YOUR DECISION: re-record the golden baselines.** They are stale. `test/golden.json` was
+last recorded 17 Dec 22:46, and UI you shipped after it (the archive UI, the one-injury-truth wording, the hub's
+"out 60 weeks" fix) moved the screens. Measured on a clean tree: FULL cfb and FULL nfl red, FAST nfl and FAST mlb
+red, only FAST cfb matching. **Four of fourteen baselines cannot catch a new regression until this is done.** One
+command, written and syntax-checked, deliberately not run, because re-recording blesses the current output as
+correct and only you can say that it is:
+
+        sh tools/regold.sh "archive UI and injury wording shipped after 17 Dec"
+
+**DO NOT SWITCH ENGINE 61 ON YET.** It fails its own gate: a flat squad must reproduce the engine-off touchdown
+rate and does not, `40 safe` going 0.1172 to 0.1292, some 5 standard errors. Your own standing rule covers it, that
+an engine which will not calibrate is dropped rather than shipped, and it is gated off, so nothing is at risk.
+
+**What I got wrong tonight, since you asked for no wasted items and deserve the ledger.** Eight instruments
+measured the wrong thing before they measured the right one, and three claims reached you before they were checked:
+the goldens called passing when I had read a mismatch's produced hash; the soccer "null" that was a stale team-elo
+cache; and timestamps written from estimate twice. Four claimed defects dissolved under honest measurement (the
+field-goal rise, the hockey weak-shooter floor, and both chance-shown items) and six builds were cancelled because
+measuring first showed there was nothing to build. The engine-61 td break was sitting in plain sight all night
+while I watched the field-goal column.
+
+**Running:** nothing. The freeze is done.
 `/private/tmp/claude-501/s/085514742691/scratchpad/freeze-regressions.log`  All seven pages were rebuilt from the
 committed source first, which also undid the deliberate old-ladder build of `dist/football-coach-pro.html`.
 this or whether the engine was already failing it. Log:
@@ -576,7 +620,13 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: BASEBALL'S SHOWN CHANCE against real win rates.** `docs/KNOWN-SOFT-2026-12-14.md` records it as
+**Next action: VERIFY THE PER-POSITION DEPTH LADDER with a lopsided run.** The flat-squad gate cannot test it,
+because a flat squad gives every man the same deviation of zero and the ladder becomes invisible. Put one man at 85
+and the rest at 60 at a single position, play 3 seasons at ENGINE 61, decode `d.pn` with `fb-depth.js`, and check
+the credited shares land near 85/15 for QB and 56/44 for WR2 rather than the old 62/24/10/4. The ladder is
+measurement-backed but unproven, and this is the run that proves or breaks it. Needs nobody's answer.
+
+**Superseded, kept for its reasoning: BASEBALL'S SHOWN CHANCE against real win rates.** `docs/KNOWN-SOFT-2026-12-14.md` records it as
 soft by a mean of 5.8 points, worst Cincinnati showing 46% while winning 36%, and unlike the hockey floor this one
 has a plain yardstick: the number on the screen is a probability, so over enough games the teams shown 46% should
 win about 46% of the time. Build the calibration curve - bucket games by the chance SHOWN, then compare each
