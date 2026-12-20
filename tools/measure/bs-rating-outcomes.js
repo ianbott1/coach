@@ -22,28 +22,43 @@ const band=r=>r<50?'<50':r<60?'50-59':r<70?'60-69':r<80?'70-79':'80+';
      if(y<YEARS-1){ /* next season */ }
      break;
    }
-   /* Pull every club's players with a rating and a season line. The engine's own stat store is the evidence. */
+   /* Pull every club's players with a rating and a season line. 20 Dec: there is NO `SEA.stats` store, which is
+      why the first repair still came back with 0 men across 30 clubs. This season's totals live on the player as
+      `p.st2` (`core/93_people.js:267` draws the season line from it, and `80_season.js:521` banks from it), and
+      the per-game rows are the FLAT `p.gl` at `glStride()` wide. st2 is the evidence; gl only cross-checks games. */
    const men=[];
    try{
-     /* 20 Dec: this read `U.rost[t]` over `NAMES` and died with "Cannot read properties of undefined (reading
-        'Baltimore')" on the current build, the same shape as football's opponent lookup: the club list and the
-        rosters both live on SEA. `Object.keys(SEA.roster)` is the route that works. */
      for(const t of Object.keys(SEA.roster||{})){
-       const R=(SEA.roster&&SEA.roster[t])||[];
-       R.forEach((p,i)=>{
-         const st=(SEA.stats&&SEA.stats[t]&&SEA.stats[t][i])?SEA.stats[t][i]:null;
-         if(!st)return;
-         men.push({t:t,n:p.n,pos:p.pos,r:p.r,st:JSON.parse(JSON.stringify(st))});
+       (SEA.roster[t]||[]).forEach(pl=>{
+         const st=pl.st2; if(!st||!st.g)return;
+         const w=typeof glStride==="function"?glStride():0, gl=pl.gl||[];
+         men.push({t:t,n:pl.n,pos:pl.pos,r:pl.r,st:JSON.parse(JSON.stringify(st)),glg:w?gl.length/w:null});
        });
      }
    }catch(e){ return {err:'stats: '+e.message} }
    return {men:men, keys:men.length?Object.keys(men[0].st):[], year:SEA.year, phase:SEA.phase,
-     clubs:Object.keys(SEA.roster||{}).length, sample:men.length?men[0]:null,
-     statShape:(SEA.stats&&SEA.stats[Object.keys(SEA.roster||{})[0]])?JSON.stringify(SEA.stats[Object.keys(SEA.roster)[0]]).slice(0,300):'no stats store'}; }, YEARS);
+     clubs:Object.keys(SEA.roster||{}).length, sample:men.length?men[0]:null}; }, YEARS);
  if(r.err){ console.log('    FAIL '+r.err); await b.close(); return }
  console.log(`    ${r.men.length} men with a season line across ${r.clubs} clubs, ${r.year}, phase ${r.phase}`);
  console.log(`    the stat keys available: ${JSON.stringify(r.keys)}`);
- console.log(`    the stat store's own shape: ${r.statShape}`);
  if(r.sample)console.log(`    one man: ${JSON.stringify(r.sample).slice(0,240)}`);
  if(errs.length)console.log('    page error: '+errs[0]);
+
+ /* Does a man's RATING predict his OWN outcomes? Band the men and read the rates off their season lines. */
+ const HIT=m=>m.st.ab!==undefined, PIT=m=>m.st.ip!==undefined;
+ const agg=(rows,f)=>{ const o={n:0}; rows.forEach(m=>{ o.n++; f(o,m.st) }); return o };
+ const bands=['<50','50-59','60-69','70-79','80+'];
+ const hit=r.men.filter(m=>HIT(m)&&m.st.ab>=100);
+ console.log(`\n    HITTERS with 100+ at-bats: ${hit.length}`);
+ console.log('    band     men     AB      AVG     OBP     HR/600AB');
+ bands.forEach(bd=>{ const g=hit.filter(m=>band(m.r)===bd); if(!g.length)return console.log(`    ${bd.padEnd(8)} 0`);
+   const o=agg(g,(o,st)=>{ o.ab=(o.ab||0)+st.ab; o.h=(o.h||0)+st.h; o.bb=(o.bb||0)+st.bb; o.hr=(o.hr||0)+st.hr });
+   console.log(`    ${bd.padEnd(8)} ${String(o.n).padEnd(7)} ${String(o.ab).padEnd(7)} ${(o.h/o.ab).toFixed(3)}   ${((o.h+o.bb)/(o.ab+o.bb)).toFixed(3)}   ${(o.hr*600/o.ab).toFixed(1)}`) });
+ const pit=r.men.filter(m=>PIT(m)&&m.st.ip>=60);
+ console.log(`\n    PITCHERS with 20+ innings (ip is kept in OUTS): ${pit.length}`);
+ console.log('    band     men     IP      ERA     K/9     BB/9');
+ bands.forEach(bd=>{ const g=pit.filter(m=>band(m.r)===bd); if(!g.length)return console.log(`    ${bd.padEnd(8)} 0`);
+   const o=agg(g,(o,st)=>{ o.ip=(o.ip||0)+st.ip; o.er=(o.er||0)+st.er; o.k=(o.k||0)+st.k; o.bb=(o.bb||0)+st.bb });
+   const inn=o.ip/3;
+   console.log(`    ${bd.padEnd(8)} ${String(o.n).padEnd(7)} ${inn.toFixed(0).padEnd(7)} ${(o.er*9/inn).toFixed(2)}    ${(o.k*9/inn).toFixed(2)}    ${(o.bb*9/inn).toFixed(2)}`) });
  await b.close(); })();

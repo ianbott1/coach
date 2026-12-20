@@ -2137,6 +2137,40 @@ Still not run at 60: the GOLDENS, for the reason above. They are engine-59 finge
 reads `seeded false` at engine 60 and still has 5 series presses, because the field is not written there until
 later. Count presses, or read `SEA.series`.
 
+## BASEBALL IS RATING-DRIVEN AT THE MAN LEVEL. MEASURED, 12:27, read with `date`.
+
+`tools/measure/bs-rating-outcomes.js` is repaired and has answered its question. One Seattle season, seed 5,
+engine 59, 751 men with a season line across 30 clubs, banded by rating and read off their own season lines:
+
+        HITTERS, 100+ at-bats (305 men)          PITCHERS, 20+ innings (240 men)
+        band    men    AB      AVG    OBP    HR/600     band    men   IP     ERA    K/9   BB/9
+        <50     37     12326   .224   .273   14.0       <50     84    10312  5.23   7.58  3.55
+        50-59   136    72119   .250   .309   17.8       50-59   91    12207  4.31   7.78  3.23
+        60-69   126    73730   .277   .343   24.3       60-69   60    8425   3.77   8.05  2.79
+        70-79   6      3640    .304   .390   27.2       70-79   5     528    3.17   7.43  2.74
+        80+     0                                       80+     0
+
+**Monotonic in five of six columns**: average, on-base, home-run rate, ERA and walk rate all move the right way
+across every band. An 80-point spread in batting average and 2.06 of ERA from the bottom band to the top is not a
+thin effect. K/9 is the exception and breaks only at 70-79, which holds 5 men and 176 innings, so it is noise
+rather than a finding.
+
+**What this does NOT establish, said plainly.** One season on one seed. No band above 79 exists in the sample, so
+the top of the scale is unmeasured. And this is a gradient ACROSS men, not an injection into one man the way
+football's test worked, so it shows that rating predicts outcomes, not that changing one man's rating moves his.
+Seed variation and a top-band case are the next asks of this instrument.
+
+**It is also a separate question from the team-level anomaly**, which is still open: at `STRONG=40` an identically
+rated Seattle finished 61-101 while the other clubs at 40 averaged 81.7 wins, a 20-win deficit for the same
+rating. Per-man outcomes tracking rating does not explain that, and the five-seed control is running now.
+
+**Two repairs it took to get here, both worth keeping.** The tool read `U.rost[team]` over `NAMES`; `U.rost` does
+not exist and it died on the first club. Fixed to `SEA.roster`, it then returned 0 men across 30 clubs, because
+**there is no `SEA.stats` store at all**. This season's totals live on the player as `p.st2` (`93_people.js:267`
+draws the season line from it, `80_season.js:521` banks from it) and the per-game rows are the FLAT `p.gl`, read at
+`glStride()` wide with the position as a POS index at offset 5. Two instrument faults in a row, each of which
+looked exactly like a flat engine.
+
 ### WAITING ON IAN (a heartbeat does not stop for these)
 
 **Basketball cannot be switched on by itself, and hockey is no longer a reason not to.** Measured 20 Dec:
