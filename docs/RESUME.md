@@ -266,7 +266,12 @@ conversion equal the base, not the per-man average.
 means. A ratio of averages across heterogeneous bases is the same trap as the field-goal fg column. Until then the
 clamp at `hockey/50_game.js:260` stays as it is.
 
-## THE GOLDEN BASELINES ARE STALE, AND I REPORTED THEM PASSING WHEN THEY WERE NOT. 03:05.
+## THE GOLDEN BASELINES ARE STALE, AND I REPORTED THEM PASSING WHEN THEY WERE NOT. 01:20.
+
+**Timestamp correction, and this is the second time tonight:** the headings above this one carrying 01:15 and the
+"03:05" this one first bore were written from ESTIMATE, not read from the clock. The clock read 01:27 immediately
+after. The ORDER of everything below is reliable; the minutes on the hockey and golden sections are not, and the
+night has about four and a half hours left to the 06:15 freeze, not three.
 
 **The correction first.** Earlier tonight I told Ian the gate-off goldens passed, quoting cfb as
 `5fb84f7b5177da45`. That is the hash the build PRODUCED on a full-tier MISMATCH, not a passing hash. The full cfb
@@ -358,13 +363,16 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action:** read `sc-who.log`. If the 85 outscores the 45 by something like football's 1.59, soccer already
-decides scorers by rating and the sport needs NO new engine - then go to the overflow queue, which has stated
-defaults: the hockey weak-shooter floor, the baseball plan-verdict rounding, baseball's shown chance against real
-win rates, then college football's chance-shown. If the two strikers score about alike, soccer picks its scorer
-without regard to the man, and THAT is the build: weight `sc42Shooter`'s per-man `m.f` by the man's deviation from
-the side's mean, gated as ENGINE 62, mean-preserving so the side's goal total is untouched, proven by this same
-count separating while the team's goals a game stay put.
+**Next action: BASEBALL'S SHOWN CHANCE against real win rates.** `docs/KNOWN-SOFT-2026-12-14.md` records it as
+soft by a mean of 5.8 points, worst Cincinnati showing 46% while winning 36%, and unlike the hockey floor this one
+has a plain yardstick: the number on the screen is a probability, so over enough games the teams shown 46% should
+win about 46% of the time. Build the calibration curve - bucket games by the chance SHOWN, then compare each
+bucket against the realized win rate in that bucket, which is the right comparison and not the ratio-of-averages
+trap that wrecked the fg column and the hockey tally. If a bucket is off by more than its own standard error,
+the display is miscalibrated and the fix goes where the chance is computed, gated at 62 with the plan-card fix so
+shipped pages stay byte-identical. Needs nobody's answer.
+
+**Superseded:** read `sc-who.log`, which is done and answered.
 
 **A STANDING RULE FOR EVERY REMAINING MEASUREMENT TONIGHT, learned the hard way over five heartbeats:** after
 changing any player's rating, REFRESH the team-strength cache (`SEA.talent.base[team] = rosterElo(roster)`) and
