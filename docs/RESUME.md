@@ -50,11 +50,28 @@ placeholder; real football gains yards down by down. Target: all four `fb-stall.
 `fb-flat`'s td column holding. **If the six-season run shows scoring is already right, this DROPS in the order**
 rather than holding the slot. If it will not calibrate by 00:30, keep the committed construction and move on.
 
-**3. To 03:30. The box score and commentary, measured first.** Play games, then check: do the box score's
-touchdowns sum to the points scored, do its interceptions match the drives that ended in one, do passing yards
-reconcile against drive yardage? **Three branches. All agrees: skip the accumulation entirely and go to the
-commentary. Commentary also already names the man who acted: skip the whole phase and gain two and a half hours.
-Parts disagree: fix only those parts.**
+**3. MEASURED AT 21:50, AND IAN WAS RIGHT: THE BOX SCORE ALREADY TELLS THE TRUTH. The build is cancelled.**
+
+`football/10_players.js:241` (round 101): the drives shown snap by snap carry `d.pn` = [kind, roster index,
+yards], and the box score credits those real plays to the real men, falling back to the drawn share only for
+drives not shown that way. Measured over 93 games (`tools/measure/pn-coverage.js`):
+
+        engine 59: 100 stored drives, 100 carry d.pn, 0 carry d.plays
+        engine 61: 100 stored drives, 100 carry d.pn, 0 carry d.plays
+        a pn entry: [[2,13,0,0,-1,-1],[1,3,10,0,-1,-1],[0,11,9,0,-1,-1]]
+
+**EVERY stored drive already carries per-play, per-man data WITH YARDS, at 59 as well as 61.** Accumulating the
+box score from scratch would have been a wasted item, exactly as Ian suspected. Two consequences:
+
+- **A per-play yardage record already exists**, so phase 2's "derive yards per snap" is partly built too. Read
+  what `pn`'s yards already are before writing any yardage model.
+- **My engine's `plays` list reaches none of the stored drives.** It is currently feeding nothing. That, not
+  accumulation, is the real gap.
+
+**The narrowed phase 3, worth doing, and nothing more:** find out whether `pn`'s roster index is chosen by RATING
+or by slot. If by slot, the one change worth making is to have the play engine populate `pn` (or map `plays` into
+it) so the men the box credits are the men ratings actually picked. That is a small change to an existing pipe,
+not a new pipe. If `pn` already picks by rating, phase 3 is finished and the night moves to phase 4 early.
 
 **4. To 06:15. The other sports, flattest first.** Run one lopsided per-man tally for ncaab, nba, nhl, epl and mlb,
 rank by how flat the rating response is, and build the flattest. Never build where rating already works. The
@@ -81,9 +98,10 @@ Ordered. Take the top item not already running; skip anything blocked or failed.
 night, so rule 3 never bites and there is always a next item.
 
 - Settle the scoring shift with the six-season run, then repeat on the college page if the pro page moves
-- Measure whether the box score agrees with the game before building anything in phase 3
+- Find whether `d.pn`'s roster index is chosen by rating or by slot, which is all that is left of phase 3
+- Read what yards `d.pn` already records per play, BEFORE writing any yardage model for phase 2
 - Measure whether the commentary already names the man who acted, before changing it
-- Derive yards per snap and calibrate against all four `fb-stall.js` rows
+- Have the play engine populate `d.pn` so the box credits the men ratings picked, IF pn turns out to be slot-based
 - Add the consistency test: box score equals sum of plays equals drive results
 - Run one lopsided per-man tally for each of ncaab, nba, nhl, epl, mlb and rank them by flatness
 - Build the player-level engine for whichever sport measures flattest
@@ -98,10 +116,11 @@ night, so rule 3 never bites and there is always a next item.
 - Confirm whether the `adv` control really is absent at the instant a new season begins
 - Prepare the golden regeneration as a single command, ready for whenever Ian says go
 
-**Next action:** read the six-season run's log when it lands and settle whether engine 61 moves league scoring,
-because one season an arm gave opposite signs on the two pages and that number decides whether phase 2 keeps its
-slot or drops down the order. Then measure whether the box score agrees with the game, before building any of
-phase 3. Both need nobody's answer.
+**Next action:** find whether `d.pn`'s roster index is chosen by rating or by slot. That single fact decides
+whether anything at all is left of phase 3, and it is a read plus one measurement. Then read what yards `pn`
+already records per play, because that decides how much of phase 2's yardage model is already built rather than
+needing writing. Also read the six-season run's log when it lands and settle whether engine 61 moves league
+scoring, since one season an arm gave opposite signs on the two pages. None of these need anybody's answer.
 
 ### THE DECISIVE FINDING, measured after this plan was first written
 
