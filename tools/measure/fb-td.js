@@ -19,13 +19,17 @@ const {chromium}=require('playwright'), path=require('path');
    if(typeof atEngine!=='function')return {err:'atEngine not on the page'};
    if(typeof fbSpecSet!=='function')return {err:'fbSpecSet not on the page'};
    if(typeof gameCtx!=='function')return {err:'gameCtx not on the page'};
+   /* THE CTX MUST BE BUILT INSIDE atEngine: gameCtx sets pl via fbPlayCtx(h,a) (50_drives.js:682), and that is
+      gated, so a ctx built at 59 carries no pl, fbPlaySet leaves FB_OFFMEN null and fbPlayOn() stays false. */
    let ctx=null;
-   try{ ctx=gameCtx(S.myTeam,opp,SEA.year,SEA.step,SEA); fbSpecSet(ctx,true) }
+   try{ atEngine(61,()=>{ ctx=gameCtx(S.myTeam,opp,SEA.year,SEA.step,SEA); fbSpecSet(ctx,true) }) }
    catch(e){ return {err:'setup threw: '+String(e&&e.message).slice(0,110)} }
+
    const out={rows:[]};
    out.engineInside=atEngine(61,()=>(typeof ENGINE_V!=='undefined'?ENGINE_V:'?'));
    out.playOn=atEngine(61,()=>(typeof fbPlayOn==='function'?!!fbPlayOn():'no fbPlayOn'));
-   const N=40000;
+   out.hasPl=!!(ctx&&ctx.pl);
+   const N=20000;
    [[25,0.2138],[40,0.1172],[60,0.2927]].forEach(([start,oTd])=>{
      ['balanced','safe'].forEach(aggr=>{
        const rng=new RNG(12345);
@@ -42,7 +46,7 @@ const {chromium}=require('playwright'), path=require('path');
    });
    return out; });
  if(r.err){ console.log('    '+r.err) } else {
-   console.log('    engine inside atEngine: '+r.engineInside+'   fbPlayOn(): '+r.playOn);
+   console.log('    engine inside atEngine: '+r.engineInside+'   fbPlayOn(): '+r.playOn+'   ctx.pl: '+r.hasPl);
    console.log('    start | aggr     | oTd asked | TD given  | gap      | SE     | drives | nulls');
    r.rows.forEach(([s,a,o,got,ok,nul])=>{
      const se=Math.sqrt(got*(1-got)/ok);

@@ -526,12 +526,26 @@ created a SEPARATE global and never touched it.** The supported way is `atEngine
 for the duration of one call and restores it after; `soccer/11_deep.js:57` uses exactly that. Verified: inside
 `atEngine(61,...)` the engine reads 61.
 
-**What still blocks the isolation:** `fbPlayOn()` returns FALSE even inside `atEngine(61,...)` and after calling
-`fbSpecSet(ctx,true)`. `fbSpecSet` (`50_drives.js:358`) reads `ctx.kp`, so a ctx from `gameCtx(TEAM,opp,year,step,
-SEA)` alone does not carry the keyed pools it needs. **That is the single remaining thing to work out**, and it is
-narrow: find what fills `ctx.kp` (the real callers are `:528` and `:597`, both passing `opts.ctx`), give the test a
-ctx that has it, and `tools/measure/fb-td.js` will run and say in one line whether the touchdown fault is inside
-the engine or in how `rollDrive` integrates it.
+**What still blocks the isolation, traced as far as it went, 07:25.** The chain is now fully known and the blocker
+is one link:
+
+        fbPlayOn()   = FB_OFFMEN && FB_DEFMEN && ENGINE_V>=61     (51_plays.js:107)
+        FB_OFFMEN    set by fbPlaySet(ctx,home) from ctx.pl       (51_plays.js:102-106)
+        fbPlaySet    called by fbSpecSet(ctx,home)                (50_drives.js:361)
+        ctx.pl       set by gameCtx as fbPlayCtx(h,a)             (50_drives.js:682)
+
+**Corrected along the way:** `fbSpecSet` wants `ctx.kp` for the KICKER only; the play engine's pools ride `ctx.pl`.
+An earlier note here said `kp` was the blocker and that was wrong.
+
+**Hypothesis raised and DISPROVED by measurement:** that a ctx built at engine 59 carries no `pl` because
+`fbPlayCtx` is gated. Building the ctx inside `atEngine(61,...)` was tried and `ctx.pl` is STILL false, so
+`fbPlayCtx(h,a)` returns nothing for some other reason. **That is the single remaining thing to find**: why
+`fbPlayCtx` yields nothing in a freshly made dynasty. Likely candidates, untested: it needs a dressed lineup or
+depth chart that only exists once a game is actually being played, or it is itself guarded on something else.
+
+**The cost so far is worth stating.** Four round trips went into this and two were spent on my own mistakes: an
+`out` referenced before its declaration, twice. The isolation itself is correct and one working `ctx.pl` away from
+answering whether the touchdown fault is in the engine or in `rollDrive`'s integration of it.
 
 **The isolation is written and the rest of the recipe is found.** `tools/measure/fb-td.js` calls `fbPlayDrive`
 directly with flat men and a known `oTd`; a gap of zero puts the fault in the INTEGRATION, a gap above zero puts it
@@ -680,7 +694,15 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: GIVE `tools/measure/fb-td.js` A ctx THAT CARRIES `kp`, then run it.** Everything else for the
+**Next action: FIND WHY `fbPlayCtx(h,a)` RETURNS NOTHING, then run `tools/measure/fb-td.js`.** It is the last
+link: `ctx.pl` comes from it, `FB_OFFMEN` comes from `ctx.pl`, and `fbPlayOn()` needs `FB_OFFMEN`. Building the ctx
+inside `atEngine(61,...)` was already tried and did not fix it, so the cause is not the engine gate. Read
+`fbPlayCtx` itself and check what it needs that a freshly made dynasty does not have; a real game being played is
+the obvious suspect, since the working callers are `50_drives.js:528` and `:597` inside live play. Needs nobody's
+answer.
+
+**Superseded: GIVE `tools/measure/fb-td.js` A ctx THAT CARRIES `kp`.** Wrong field: `kp` is the kicker, `pl` is
+the play engine. Everything else for the
 touchdown isolation is done: `atEngine(61,fn)` forces the engine correctly, the tool is written, and a gap of zero
 puts the fault in the integration while a gap above zero puts it inside the engine. The only missing piece is that
 `fbPlayOn()` stays false because `fbSpecSet` wants `ctx.kp` and `gameCtx` alone does not supply it. Look at what
