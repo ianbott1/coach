@@ -279,6 +279,7 @@ function scMinutes30(d0,drives,sd,len){ const on0=d0.xi0[sd], M={}, sg={};
    old buttons took out the starter with least in his legs). Before a game it sets that game's sheet (S.xiLog, as the
    card did); with your game paused it shows who is on and makes a change by name (st.act "s<u>:<in>:<out>"). */
 let scPick=null;   // {u, j}: the man on the pitch you tapped
+let scArm=null;   /* round 172: the cross-unit move a player has armed but not yet confirmed */
 const SC_ROWY=[91,77,69,48,30,13], SC_SIDE={2:[11,89],4:[13,87]};
 function scTacticsLive(){ return typeof live!=="undefined"&&live&&!live.done&&live.eng&&live.eng.XI&&typeof liveAway!=="undefined"&&liveAway }
 /* round 151 (Ian, 0.2: "so you can set your default team and tactics going into each game"). Soccer's own surface
@@ -307,7 +308,7 @@ function sportTacticsView(){ const my=S.myTeam, back=`<button class="skip small"
        to the other unit's slot while his stamp remembers where he came from. */
     const oopC=(typeof oopCostAt==="function")?oopCostAt(R[x.j],x.j):0;
     const oopW=oopC&&typeof oopWords==="function"?oopWords(R[x.j],x.j):"";
-    return `<button class="tacman${sel?" sel":""}${oopC?" tpoop":""}" data-tacon="${u}:${x.j}"${oopW?` title="${esc(oopW)}"`:""} style="left:${xs}%;top:${y}%">${typeof faceSVG==="function"?faceSVG(x.n,ink,40,(R[x.j]||{}).age):""}<span class="tacnm">${sn(x.n)}</span><span class="tacsub">${x.r} &middot; ${C(x)}%${oopC?` &middot; <span class="tpoopw">not his spot</span>`:""}</span></button>` };
+    return `<button class="tacman${sel?" sel":""}${oopC?" tpoop":""}${scArm===x.j?" armed":""}" data-tacon="${u}:${x.j}"${oopW?` title="${esc(oopW)}"`:""} style="left:${xs}%;top:${y}%">${typeof faceSVG==="function"?faceSVG(x.n,ink,40,(R[x.j]||{}).age):""}<span class="tacnm">${sn(x.n)}</span><span class="tacsub">${scArm===x.j?`<span class="tpoopw">tap again to swap</span>`:`${x.r} &middot; ${C(x)}%${oopC?` &middot; <span class="tpoopw">not his spot</span>`:""}`}</span></button>` };
   const pitch=Q.u.map((q,u)=>{ const M=q.on.map(j=>q.m.find(x=>x.j===j)).filter(Boolean); return M.map((x,k)=>dot(x,u,k,M.length,scPick&&scPick.j===x.j)).join("") }).join("");
   const benchFor=u=>{ const q=Q.u[u]; return q.m.filter(x=>q.on.indexOf(x.j)<0&&!(q.off||[]).includes(x.j)) };
   const pu=scPick?scPick.u:null;
@@ -389,9 +390,14 @@ function sportTacticsBind(){ if(typeof document==="undefined")return;
        stamps each man, and charges the cost, exactly as the roster control does. Every one of the eleven is already
        tappable, so this needs no new button: pick a man, tap a man in another unit, they trade places.
        Gated, so engine 59 behaves exactly as it did. Not while a game is on, the rule since round 121. */
+    /* It must NOT hijack a gesture that already meant something. Tapping a man in another unit used to simply
+       re-select him, and making that swap two men for 60 Elo with no confirmation is a trap. It asks first: the
+       first cross-unit tap arms the move and names both men, a second tap on the same man does it. */
     if(scPick&&scPick.j!==j&&scPick.u!==u&&typeof oopHas==="function"&&oopHas()&&typeof swapRoles==="function"){
       if(typeof live!=="undefined"&&live&&!live.done){ scPick=null; render(); return }
-      const a2=scPick.j; scPick=null; swapRoles(a2,j); return }
+      if(scArm!==j){ scArm=j; render(); return }
+      const a2=scPick.j; scPick=null; scArm=null; swapRoles(a2,j); return }
+    scArm=null;
     scPick=scPick&&scPick.j===j?null:{u,j}; render() });
   document.querySelectorAll("[data-tacin]").forEach(b=>b.onclick=()=>{ if(!scPick)return; const [u,j]=b.dataset.tacin.split(":").map(Number); if(u!==scPick.u)return; const out=scPick.j; scPick=null;
     if(scTacticsLive()){ setActMidGame("s"+u+":"+j+":"+out); render(); return }

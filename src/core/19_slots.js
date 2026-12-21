@@ -168,8 +168,12 @@ function oopStatPos(p,slot){
   const has=pos=>{ const ks=STAT_KEYS[pos]||[]; return ks.length&&ks.every(k=>st[k]!==undefined) };
   if(slotP&&has(slotP))return slotP;
   if(oopOn()&&p.np!=null&&POS[p.np%POS.length]){ const own=POS[p.np%POS.length].p; if(has(own))return own }
-  if(p.p&&has(p.p))return p.p;
-  for(let z=0;z<POS.length;z++)if(has(POS[z].p))return POS[z].p;   /* whose columns ARE these? */
+  /* GATED, both of them. At 59 these are reached exactly when a man's stats do not carry his slot's columns, which
+     a summer can cause on its own (it places men whose `p.p` disagrees with where they land), so leaving them open
+     would have moved an old career's screen. Engine 59 keeps the slot and draws zeros, which is what the other four
+     sports have always done and what the tolerant formatter now lets football do instead of throwing. */
+  if(oopOn()&&p.p&&has(p.p))return p.p;
+  if(oopOn())for(let z=0;z<POS.length;z++)if(has(POS[z].p))return POS[z].p;   /* whose columns ARE these? */
   return slotP||(p&&p.p)||"" }
 
 /* every man who is not where he belongs, for the screens */
