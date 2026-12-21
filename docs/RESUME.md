@@ -893,16 +893,12 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: soccer's cross-unit move, on its own tactics page.** The previous note here was wrong twice over,
-which measuring before building caught. Soccer's third central midfielder ALREADY has a control (its tactics page
-draws one `data-tacon` per man on the pitch, all eleven), and the core team page ALREADY swaps any two slots through
-`swapRoles` and exposes far more than the roster does (30 in pro football, 22 in baseball, 12 in hockey, 10 in
-basketball), so the cost has been live on that diagram since it shipped. That diagram now marks an out-of-position
-man. What is genuinely LEFT: soccer's tactics page refuses a cross-unit move, `if(u!==scPick.u)return` in
-`55_squad.js:379`, so the one screen where a soccer player picks his eleven cannot put a midfielder at the back.
-Allow it, charge the cost, draw the same marking its sibling screens now draw, re-measure the invariant over
-whatever seats that opens, and prove engine 59 identical. Then soccer's columns, which are not kept best-first.
-Every step is unattended.
+**Next action: soccer's columns are not kept best-first.** Measured over every seat that has a control, soccer shows
+386 free same-position swaps, where a club gains by simply reordering men WITHIN a column. That predates this round
+and is not the out-of-position feature: the other four sports show 24, 81, 24 and 0, which are their depth labels
+being one job. Find where soccer builds its columns and sort them best-first, prove the free swaps go, and prove
+engine 59 identical. After that, the four new position tables are taste and are listed for Ian, not to be tuned
+unattended. Every step is unattended.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that

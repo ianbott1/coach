@@ -6563,6 +6563,15 @@ there" and his 75 reading 42 there; hockey "Russo C &middot; 62" with "A G at C"
 with "A SP3 at C". The ring round the face is CSS, which the screens hash cannot see. Engine 59 identical in all
 seven afterwards.
 
+**14. Soccer's eleven-picker now takes a cross-unit move.** It refused them, so a midfielder could never be asked
+to play at the back on the one screen where a soccer player picks his eleven. The eleven is stored as a slot list
+PER UNIT, so editing those lists across units would break the formation (4-2-3-1 fielding 1 and 4 where it wants 2
+and 3). `swapRoles` moves the two men between ROSTER SLOTS instead, which leaves both units the right size, stamps
+each man and charges the cost, with no change to soccer's deep path and no new button, since all eleven were
+already tappable. Measured: picked Arsenal's centre back, tapped the central midfielder, they traded places, the
+club moved 2093.7 to 2032.9, and the pitch reads "Field 94 &middot; 100% &middot; not his spot" with "A CM at CB:
+he will struggle." Soccer still MATCH 4392f062c4e43481 at 59.
+
 **Nothing records a per-player position per season.** `seasonEntry` holds rec, result, champion, honours, group,
 score and coach, and its one `pos` is the club's LEAGUE TABLE position. So a converted man's history does not
 remember the conversion.
