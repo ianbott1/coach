@@ -127,17 +127,26 @@ function oopWords(p,slot){
        : t<=OOP.side ?`A ${his} at ${where}: he will struggle.`
        :               `A ${his} at ${where}: close enough to cope.`; }
 
-/* The position a man's OWN stats belong to, which is not the position of the slot he is standing in. A stat line
-   drawn from the slot asked a seated man for columns his record does not carry, and the formatter threw on the
-   first one: seating a receiver at quarterback took the whole roster screen down with
-   "Cannot read properties of undefined (reading 'toLocaleString')".
-   It must ALSO leave engine 59 alone, and the first version did not: it fell back to `p.p`, which runs at every
-   engine, and the summer can make a man's `p.p` disagree with his column, so an old career's stat line would have
-   changed. Only a man with a STAMP, which exists only at 63 and only where someone moved him, reads his own. */
+/* WHICH POSITION A MAN'S STAT LINE SHOULD BE DRAWN FOR. Neither his slot nor his own spot answers it, and both
+   break, which two measurements showed in opposite directions:
+   - Drawn from the SLOT, a man seated before he has played there is asked for columns his record does not carry.
+     Seating a receiver at quarterback took the whole roster screen down with "Cannot read properties of undefined
+     (reading 'toLocaleString')", because his stats were a receiver's.
+   - Drawn from his OWN spot, a man who HAS played the new position reads nonsense, because his stats are the new
+     position's: a back seated at corner for a season read "0 yds, undefined TD (undefined car)" where the slot
+     gave the true "69 tkl, 5 INT, 12 PD".
+   A stat object does not record which position it is for (`blankStats` writes `{g:0}` plus that position's keys and
+   no marker), so the only honest answer is to ask the STATS which columns they carry. The slot wins every tie,
+   which is why engine 59 is untouched: a man nobody moved always carries his slot's keys. */
 function oopStatPos(p,slot){
   if(typeof POS==="undefined"||!POS.length)return "";
-  if(oopOn()&&p&&p.np!=null&&POS[p.np%POS.length])return POS[p.np%POS.length].p;
-  return POS[slot%POS.length].p }
+  const slotP=POS[slot%POS.length].p, st=p&&p.st2;
+  if(!st||typeof STAT_KEYS==="undefined")return slotP;
+  const has=pos=>{ const ks=STAT_KEYS[pos]||[]; return ks.length&&ks.every(k=>st[k]!==undefined) };
+  if(has(slotP))return slotP;
+  if(oopOn()&&p.np!=null&&POS[p.np%POS.length]){ const own=POS[p.np%POS.length].p; if(has(own))return own }
+  if(p.p&&has(p.p))return p.p;
+  return slotP }
 
 /* every man who is not where he belongs, for the screens */
 function oopOutOfPlace(R){
