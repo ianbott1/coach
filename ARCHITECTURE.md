@@ -6572,6 +6572,23 @@ already tappable. Measured: picked Arsenal's centre back, tapped the central mid
 club moved 2093.7 to 2032.9, and the pitch reads "Field 94 &middot; 100% &middot; not his spot" with "A CM at CB:
 he will struggle." Soccer still MATCH 4392f062c4e43481 at 59.
 
+**15. Engine 59 proven with the FULL walks.** Every earlier claim rested on `--fast`, one season, which never draws
+a screen after a summer, and a summer is exactly where this could have moved something. All seven run-hashes at
+`ENGINE_NOW=59` match a baseline built from 15b6fcfc, the commit immediately before the feature: cfb
+5fb84f7b5177da45, nfl 8391e126d54ddc3f, ncaab 06b7e6de41905da1, nba e2857a03785a933e, nhl cfcb55d4e10ef1c3, mlb
+ceac26a634afde0f, epl 6d8d5f5750b6d32b. **The first baseline was stale and nearly produced a false finding**:
+`$S/pre` was taken for 15b6fcfc but its BUILD_ID is e868ffc with ZERO `data-archyear`, so it predates 18 December's
+archive UI, and the "difference" in four sports was one line, an archive year-card button from an earlier round.
+
+**16. THE ROSTER CRASH IS LIVE ON THE PUBLISHED BUILD.** The core team page's swap mode calls `swapRoles` on any
+pair with NO engine gate, so a player on the live site can move a back into the quarterback slot today, play two
+games so he carries his own position's stats, and take the roster screen down: "Cannot read properties of undefined
+(reading 'toLocaleString')" at `statLine`, on both published football pages. Football's formatter was the only one
+reading a column raw; basketball, hockey, soccer and baseball all draw fine live, since they guard every field with
+`||0`. Reproduced on a pre-feature build too, so it is not this round's doing. Both football pages draw in this
+build (100,118 and 103,830 chars) and the tolerant formatter alone carries the fix, with `oopStatPos`'s two
+fallbacks now gated so 59 keeps the slot and draws zeros.
+
 **Nothing records a per-player position per season.** `seasonEntry` holds rec, result, champion, honours, group,
 score and coach, and its one `pos` is the club's LEAGUE TABLE position. So a converted man's history does not
 remember the conversion.
