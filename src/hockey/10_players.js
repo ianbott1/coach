@@ -27,7 +27,7 @@ const POS=[
   {p:"LW", w:0.13, drop:9,  hz:0.19, bench:0.30, fam:"wing", side:"skate"},
   {p:"RW", w:0.13, drop:9,  hz:0.19, bench:0.30, fam:"wing", side:"skate"},
   {p:"D",  w:0.14, drop:9,  hz:0.19, bench:0.30, fam:"d",    side:"skate"},
-  {p:"D2", w:0.13, drop:9,  hz:0.18, bench:0.30, fam:"d",    side:"skate"},
+  {p:"D2", w:0.13, drop:9,  hz:0.18, bench:0.30, fam:"d",    side:"skate", job:"D"},
   {p:"G",  w:0.30, drop:12, hz:0.05, bench:0.22, fam:"g",    side:"goal"},
 ];
 const BENCH=0.28;                        // an average, for anything that needs one number

@@ -34,7 +34,7 @@ const POS=[
   {p:"QB",  w:0.27, drop:21, hz:0.14, fam:"qb",    side:"qb"},
   {p:"RB",  w:0.07, drop:10, hz:0.13, fam:"back",  side:"skill"},
   {p:"WR",  w:0.09, drop:11, hz:0.11, fam:"rec",   side:"skill"},
-  {p:"WR2", w:0.06, drop:9,  hz:0.09, fam:"rec",   side:"skill"},
+  {p:"WR2", w:0.06, drop:9,  hz:0.09, fam:"rec",   side:"skill", job:"WR"},
   {p:"OT",  w:0.12, drop:12, hz:0.13, fam:"line",  side:"line"},
   {p:"EDGE",w:0.11, drop:13, hz:0.10, fam:"front", side:"front7"},
   {p:"DT",  w:0.08, drop:10, hz:0.09, fam:"front", side:"front7"},

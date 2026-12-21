@@ -32,8 +32,8 @@ const POS=[
   {p:"RF", w:0.055, drop:8,  hz:0.06, bench:0.12, fam:"of",     side:"bat"},
   {p:"DH", w:0.05,  drop:7,  hz:0.04, bench:0.15, fam:"dh",     side:"bat"},
   {p:"SP", w:0.15,  drop:12, hz:0.12, bench:0.4,  fam:"sp",     side:"arm"},
-  {p:"SP2",w:0.13,  drop:10, hz:0.11, bench:0.4,  fam:"sp",     side:"arm"},
-  {p:"SP3",w:0.12,  drop:9,  hz:0.11, bench:0.4,  fam:"sp",     side:"arm"},
+  {p:"SP2",w:0.13,  drop:10, hz:0.11, bench:0.4,  fam:"sp",     side:"arm", job:"SP"},
+  {p:"SP3",w:0.12,  drop:9,  hz:0.11, bench:0.4,  fam:"sp",     side:"arm", job:"SP"},
   {p:"CL", w:0.07,  drop:8,  hz:0.08, bench:0.45, fam:"rp",     side:"arm"},
 ];
 const BS_HIT=[0,1,2,3,4,5,6,7,8], BS_SP=[9,10,11], BS_CL=12;

@@ -84,10 +84,16 @@ function oopCostAt(p,slot){
   if(!oopOn()||!p)return 0;
   const seat=oopPosAt(slot), nat0=oopNat(p,slot); if(!seat||nat0==null)return 0;
   const nat=POS[nat0]; if(!nat||!nat.fam||!seat.fam)return 0;        /* a sport without families is untouched */
-  if(nat.p===seat.p)return 0;
+  if(oopJob(nat)===oopJob(seat))return 0;        /* the same job under a depth label: WR2, D2, SP2, SP3 */
   const t=oopTransfer(nat,seat), F=oopFloor();
   if(p.r==null||p.r<=F)return 0;                                   /* nothing to lose */
   return Math.round(p.r-(F+t*(p.r-F))) }
+/* A spot's JOB, which is not always its label. WR2, D2, SP2 and SP3 are DEPTH labels for the same job as WR, D and
+   SP: a club's second starting pitcher moving into the first rotation slot is a promotion, not a man out of
+   position, and round 82's baseball staff swap runs straight through this code. So those cost nothing, as his own
+   spot does. `job` on a POS entry overrides, and anything without one is its own job. */
+function oopJob(P){ return (P&&(P.job||P.p))||"" }
+
 /* how far this seat is from his own spot: 0 his own, 1 his family, 2 his group, 3 beyond it. The screens sort on
    this and NOT on the cost, because the cost scales with a man's rating, so ranking by it puts a poor man who loses
    little above a good one who loses more: a 50-rated tackle sorted above a 70-rated one for the same seat. */
@@ -95,7 +101,7 @@ function oopTier(p,slot){
   if(!p||typeof POS==="undefined"||!POS.length)return 0;
   const seat=POS[slot%POS.length], n=oopNat(p,slot); const nat=(n!=null)?POS[n]:null;
   if(!seat||!nat||!nat.fam||!seat.fam)return 0;
-  if(nat.p===seat.p)return 0;
+  if(oopJob(nat)===oopJob(seat))return 0;
   if(nat.fam===seat.fam)return 1;
   if(nat.side&&seat.side&&nat.side===seat.side)return 2;
   return 3 }
