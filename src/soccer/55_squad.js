@@ -302,7 +302,12 @@ function sportTacticsView(){ const my=S.myTeam, back=`<button class="skip small"
   const ink=teamColor(my), sn=n=>esc(String(n||"").split(" ").slice(-1)[0]), C=x=>x.c==null?100:Math.round(x.c);
   const R=SEA.roster[my]||[];
   const dot=(x,u,k,n,sel)=>{ const xs=SC_SIDE[u]&&n===2?SC_SIDE[u][k]:n===1?50:u===1?(n===2?[34,66][k]:30+40*(k/(n-1))):20+60*(k/(n-1)), y=SC_ROWY[u];
-    return `<button class="tacman${sel?" sel":""}" data-tacon="${u}:${x.j}" style="left:${xs}%;top:${y}%">${typeof faceSVG==="function"?faceSVG(x.n,ink,40,(R[x.j]||{}).age):""}<span class="tacnm">${sn(x.n)}</span><span class="tacsub">${x.r} &middot; ${C(x)}%</span></button>` };
+    /* round 172: the same marking its sibling diagrams carry. A man in unit u stands on one of that unit's own
+       slots, so his slot decides both his unit and his cost, and after a cross-unit swap he has physically moved
+       to the other unit's slot while his stamp remembers where he came from. */
+    const oopC=(typeof oopCostAt==="function")?oopCostAt(R[x.j],x.j):0;
+    const oopW=oopC&&typeof oopWords==="function"?oopWords(R[x.j],x.j):"";
+    return `<button class="tacman${sel?" sel":""}${oopC?" tpoop":""}" data-tacon="${u}:${x.j}"${oopW?` title="${esc(oopW)}"`:""} style="left:${xs}%;top:${y}%">${typeof faceSVG==="function"?faceSVG(x.n,ink,40,(R[x.j]||{}).age):""}<span class="tacnm">${sn(x.n)}</span><span class="tacsub">${x.r} &middot; ${C(x)}%${oopC?` &middot; <span class="tpoopw">not his spot</span>`:""}</span></button>` };
   const pitch=Q.u.map((q,u)=>{ const M=q.on.map(j=>q.m.find(x=>x.j===j)).filter(Boolean); return M.map((x,k)=>dot(x,u,k,M.length,scPick&&scPick.j===x.j)).join("") }).join("");
   const benchFor=u=>{ const q=Q.u[u]; return q.m.filter(x=>q.on.indexOf(x.j)<0&&!(q.off||[]).includes(x.j)) };
   const pu=scPick?scPick.u:null;
@@ -375,7 +380,19 @@ function sportTacticsBind(){ if(typeof document==="undefined")return;
     if(typeof liveAway!=="undefined"&&liveAway&&typeof live!=="undefined"&&live&&!live.done){ backToLive(); return }
     render() });
   document.querySelectorAll("[data-tacgame]").forEach(b=>b.onclick=()=>{ tacticsOpen=false; scPick=null; backToLive() });
-  document.querySelectorAll("[data-tacon]").forEach(b=>b.onclick=()=>{ const [u,j]=b.dataset.tacon.split(":").map(Number); scPick=scPick&&scPick.j===j?null:{u,j}; render() });
+  document.querySelectorAll("[data-tacon]").forEach(b=>b.onclick=()=>{ const [u,j]=b.dataset.tacon.split(":").map(Number);
+    /* round 172: a CROSS-UNIT move, on the one screen where a soccer player picks his eleven. It refused them
+       (`if(u!==scPick.u)return`, below), so a midfielder could never be asked to play at the back here, while the
+       roster and every other sport's diagram allowed it. The eleven is stored as a slot list PER UNIT, so editing
+       those lists across units would break the formation's shape (4-2-3-1 would field 1 and 4 where it wants 2 and
+       3). `swapRoles` moves the two men between ROSTER SLOTS instead, which leaves both units the right size,
+       stamps each man, and charges the cost, exactly as the roster control does. Every one of the eleven is already
+       tappable, so this needs no new button: pick a man, tap a man in another unit, they trade places.
+       Gated, so engine 59 behaves exactly as it did. Not while a game is on, the rule since round 121. */
+    if(scPick&&scPick.j!==j&&scPick.u!==u&&typeof oopHas==="function"&&oopHas()&&typeof swapRoles==="function"){
+      if(typeof live!=="undefined"&&live&&!live.done){ scPick=null; render(); return }
+      const a2=scPick.j; scPick=null; swapRoles(a2,j); return }
+    scPick=scPick&&scPick.j===j?null:{u,j}; render() });
   document.querySelectorAll("[data-tacin]").forEach(b=>b.onclick=()=>{ if(!scPick)return; const [u,j]=b.dataset.tacin.split(":").map(Number); if(u!==scPick.u)return; const out=scPick.j; scPick=null;
     if(scTacticsLive()){ setActMidGame("s"+u+":"+j+":"+out); render(); return }
     const M=scMine(); if(!M)return; const Q=scSheet(SEA,M.t,M.n.opp,M.n.step,M.n.half); if(!Q||Q.v!==30)return;
