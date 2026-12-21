@@ -893,12 +893,12 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: the night headline is DONE and proven; pick the next one.** Any man in any slot is built across all
-five engines, measured against a control arm, audited across a summer, and engine 59 is identical in all seven after
-every fix. Three things are open and none blocks: the control reaches one slot per unit, so soccer offers six for
-eleven places and hockey nothing below line one (the natural next build); a seating does not survive the summer,
-which is Ian call to make; and the four new position tables are taste, to put to him rather than tune unattended.
-Every step is unattended.
+**Next action: EVERY SLOT, not one per unit.** Any man in any slot is done and proven across all five engines, and
+the limit it left is the next build: the control sits on slots 0..POS.length-1, so soccer offers six for eleven
+starting places (4-2-3-1 fields [1,2,2,3,2,1] across six units) and hockey nothing below line one of four. Extend
+the roster screen to draw a control for every slot a man actually plays, measure the same invariant over the wider
+set (no implausible move pays), and prove engine 59 identical again. Then soccer's columns, which are not kept
+best-first and account for its 194 free same-position swaps. Every step is unattended.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -1102,7 +1102,15 @@ replied with one line, and stopped. The rule is correct. The input was wrong, an
    question, the next action is not that question: it is the next piece of unblocked work, and the queue below
    exists so there is always one.
 2. **Questions for Ian go under "WAITING ON IAN", never in "Next action".** A heartbeat ignores that section.
-   Work continues around an open question; it does not stop for one.
+
+- **Should a seating survive the summer?** Measured: it lasts the season it was made in and survives a reload, since
+  the move log replays it, but the summer rebuilds player objects from the universe and the stamp goes with them (0
+  stamped of 1280 after one offseason with a man deliberately seated first). Either answer is defensible: a real club
+  resets in preseason, but a manager who converts a man expects it to stick. Default taken meanwhile: it does not
+  survive, which is what the code does today and needs no change.
+- **The four new position tables are taste, not measurement.** Basketball perimeter/post, hockey skaters/goal,
+  soccer outfield/goal, baseball lineup/arms. Soccer has no family tier at all, so every outfield move keeps 0.70.
+  Listed for him rather than tuned unattended.   Work continues around an open question; it does not stop for one.
 3. **Never end a working session by parking the whole plan on a question**, however reasonable the question. If
    a decision is genuinely needed, record it, pick the reversible default, say which you picked, and carry on.
 
