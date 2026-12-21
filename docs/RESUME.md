@@ -893,13 +893,11 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: MEASURE WHETHER THE OPPONENT TERM REACHES A SIMMED RESULT** (the advisor's one unrun item, and now
-the load-bearing one: the whole engine-63 default rests on the claim that ignoring the opponent leaves room for a
-player to beat it). Arms: balanced, argmax `planEdge`, argmin `planEdge`; three clubs, 16 paired seeds; print
-`planEdge`'s three addends separately so the opponent term is visible on its own. `gameEdge` already showed the
-term reversing the fit on 3 of 6 football seeds at a fresh state, which is suggestive and not a result.
-Then: college basketball and pro basketball are the two sports whose plan tallies VARY most, so their assistants
-are the ones most exposed to a bad read; neither has been measured against balanced at 63.
+**Next action: MEASURE WHAT A REAL READ IS WORTH, NOT A PERFECT ONE.** The +1.31 wins of 17 in pro football comes
+from an arm with a PERFECT read of `planVs`; a player has the plan screen's own words, not the number. So: degrade
+the read (rank-only, or the sign alone, or the screen's three-band wording) and re-run the watch arm on the same
+16 seeds. That number is what a player can actually win, and it is the one worth quoting. Then hockey and pro
+basketball, whose `planVs` is 1.66x and 1.54x the fit and whose watch arms are unmeasured.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -2614,6 +2612,48 @@ a7ae5329b010a0f4, college basketball 47ad5b5bf0b3a42f, pro football 29f442b38872
 
 **The lesson, since this is the fourth time today in the same shape:** I read a number as being above a benchmark
 without measuring the benchmark. Par here was one `cpuPlanOf` call away the whole time.
+
+### THE OPPONENT TERM REACHES A RESULT ONLY IF YOU WATCH. PRO FOOTBALL'S PLAN IS WORTH 7.7 POINTS, NOT 5.5. 20:53.
+
+`tools/measure/opp-term.js`, new and committed. The engine-63 default picks the plan from fit+shift and ignores
+tonight's opponent, so everything rests on `planVs` being worth something to a player who reads the matchup.
+
+**First, the addend nobody had measured. `planVs` is LARGER than the fit in four of the five sports that have it**
+(median |planVs| over median |fit|, three seeds, 20 opponents a seed): pro football **2.08x**, hockey 1.66x, pro
+basketball 1.54x, soccer 1.58x, baseball 0.38x. It changes which plan you would pick in 31 to 52 percent of games
+(baseball 4 percent). So the fit, which is all I had measured in this sport all day, is the SMALLER half of the
+mechanism.
+
+**Then the architecture, found by reading and then tested rather than asserted.** Every sport gates the opponent
+term on `humans[sd]`, and `humans` comes from `opts.decide`, which `80_season.js:280` sets only when `decideHook`
+is present. So on a SIMMED game `planVs` is never played at all. That makes a double dissociation predictable, and
+the prediction went in the tool's header before the run: reading the opponent should be worth ~0 or NEGATIVE on the
+sim path, because it optimises an objective the engine does not play, and POSITIVE on the watch path.
+
+2x2, one instrument, the ONLY difference between paths being `decideHook`:
+
+| sport | planVs/fit | picks differ | SIM: seeing over blind | WATCH: seeing over blind | watch, per game |
+|---|---|---|---|---|---|
+| pro football, Arizona, 16 seeds | 2.08x | 31% | +0.63, 0.72 SE, ratio 0.9 | **+1.31 of 17, 0.59 SE, ratio 2.2** | **7.7 points** |
+| soccer, Arsenal, 16 seeds | 1.58x | 46% | **-3.38, 1.39 SE, ratio 2.4 (HARMFUL)** | +0.56, 1.41 SE, ratio 0.4 | 1.5 points |
+| baseball, Minnesota, 10 seeds | 0.38x | 4% | -0.80, 3.98 SE, ratio 0.2 | +3.90, 2.53 SE, ratio 1.5 | 2.4 points |
+
+Watch-minus-sim is positive in all three: +0.69, +3.94, +4.70. The sim path NEVER benefits, and in soccer reading
+the opponent actively costs 3.38 wins of 38, which is the prediction's sharpest form and it held.
+
+**So pro football's gameplan is worth about 7.7 points of win chance to a player who watches and reads the
+opponent, against round 94's 8-point target. It is essentially ON target.** Every figure I gave Ian today,
+including "5.5 points against a target of 8 to 15", was the simmed path with half the mechanism switched off.
+
+**This also validates the mirror fix.** The default ignoring the opponent is CORRECT on the simmed path, where
+acting on it is worth nothing and in soccer is harmful. And it leaves a watcher real room to beat the default,
+which is exactly "only excellent in-game decisions beat simming".
+
+**What this is NOT, stated plainly.** The "seeing" arm has a PERFECT read of `planVs`, so +1.31 is a CEILING on
+what a player could win, not what a typical player gets. Soccer's and baseball's watch effects are not individually
+significant (ratios 0.4 and 1.5). Season lengths differ, so the three do not pool. What carries the result is the
+registered prediction, the sim path never gaining in any of the three, soccer's sim path being significantly
+harmed, and the dissociation pointing the same way in all three.
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
 - **Does round 94's design target go up?** Pro football's gameplan delivers about 5.5 points of win chance against a
