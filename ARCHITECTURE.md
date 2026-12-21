@@ -6602,6 +6602,26 @@ cap stays, gated on 63, because the exploit is a wrong strength model that the c
 both inherit; whether 0.09 goals a game is too high a price is **Ian's call**, filed under WAITING ON IAN, and the
 alternative is reverting one line.
 
+**18. SOCCER'S PLAY ARM: THE COST DOES NOT SHOW UP IN RESULTS.** Three arms, same six seeds, the club's own league
+games (base = no move; ctrl = the same cross move with `OOP.fam=side=cross=1`; oop = the same move with the cost on).
+A 95-rated centre back into goal is charged **45** and reads **50** there, which takes the club from 84.88 to
+**74.40**, the largest cost of any sport.
+
+| arm | games | W-D-L | for | against | club rating | points |
+|---|---|---|---|---|---|---|
+| base, no move | 333 | 164-68-101 | 1.66 | 1.08 | 84.03 | 560 |
+| ctrl, cost off | 331 | 163-72-96 | 1.81 | 1.16 | 84.88 | 561 |
+| oop, cost on | 329 | 173-54-102 | 1.95 | 1.22 | 74.40 | **573** |
+
+**A 10.5-point rating penalty bought no worse record.** On ~330 games the standard error on wins is about 9, so
+164 against 173 is roughly one, and the points are flat: the honest reading is NO measurable effect on results,
+not that the cost helps. Conceding did worsen, 1.08 to 1.22 (about 2.3 standard errors), so the keeper penalty
+does reach the pitch; but scoring rose further, 1.66 to 1.95, in BOTH moved arms, which the cost cannot explain
+since the control moves the same men. **Why moving a centre back into goal raises a club's own scoring is
+unexplained and is the open question.** Contrast hockey, where the same three arms gave 280-392, 292-380 and
+185-487: there the cost cost 107 games. Soccer's does not, and until that is understood soccer's cost is
+cosmetic in play however large it reads on the screen.
+
 **Nothing records a per-player position per season.** `seasonEntry` holds rec, result, champion, honours, group,
 score and coach, and its one `pos` is the club's LEAGUE TABLE position. So a converted man's history does not
 remember the conversion.
