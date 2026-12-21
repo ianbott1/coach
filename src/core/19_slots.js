@@ -83,6 +83,11 @@ function oopTransfer(nat,seat){
        :(nat.side&&seat.side&&nat.side===seat.side)?OOP.side
        :OOP.cross }
 
+/* HIS EFFECTIVE RATING AT A SPOT: what the club should count him for there. Every rating read that decides how good
+   a lineup is must go through this, not through p.r, or the engine contradicts itself: teamRating charged the cost
+   while injuryCost still compared raw ratings, so the drop to a displaced man read as if he were in his own spot. */
+function oopR(p,slot){ return p?((p.r||0)-oopCostAt(p,slot)):0 }
+
 /* the same, in words, because the game never shows the engine's numbers */
 function oopWords(p,slot){
   const c=oopCostAt(p,slot); if(!c)return "";

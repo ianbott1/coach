@@ -45,7 +45,10 @@ function injuryCost32(R,idx,H){ const i=idx%POS.length, P=POS[i], h=new Set((H||
   if(fbOn(R,i,h,0)!==idx)return 0;
   const h2=new Set(h); h2.add(idx); const nx=fbOn(R,i,h2,0);
   if(nx==null)return -P.w*P.drop*R_SLOPE;
-  return -P.w*Math.max(3,R[idx].r-R[nx].r)*R_SLOPE }
+  /* round 172 (engine 63): at their EFFECTIVE ratings for this spot. A displaced man standing next in a column he
+     does not play is worth less there, and comparing raw ratings understated the drop behind every starter. */
+  const eR=(x)=>(typeof oopR==="function")?oopR(R[x],i):R[x].r;
+  return -P.w*Math.max(3,eR(idx)-eR(nx))*R_SLOPE }
 /* the backups' knocks: a club's men behind the starters get hurt about a third as often as its starters, by the snaps
    they play (an estimate: a backup's share of a spot's snaps; the starters' rate is the engine's own). Their own dice (a
    hash of the club, the season and the week), so every draw the season made before still falls where it did. */
