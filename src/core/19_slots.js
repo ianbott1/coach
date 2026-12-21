@@ -74,6 +74,14 @@ function oopNat(p,slot){
   if(typeof POS==="undefined"||!POS.length)return null;
   return slot%POS.length }
 
+/* Does this slot actually START? Round 151 added `sportXISlots`, because the engine fields eleven in soccer and
+   POS.length is six. The control needs it for its WORDS: slot 7 is soccer's second centre back, a starting place,
+   so calling it "behind the starter" is simply false, while hockey's line two genuinely is behind line one. */
+function oopStarts(t,slot){
+  try{ if(typeof sportXISlots==="function"){ const X=sportXISlots(t);
+    if(X&&X.men&&X.men.length)return X.men.some(m=>m.j===slot) } }catch(e){}
+  return typeof POS!=="undefined"&&POS.length?slot<POS.length:false }
+
 /* A man AS IF he were stamped where he currently sits, for asking what a move WOULD cost.
 
    The charging functions take one slot and answer "what does it cost that he is sitting here", which is right for

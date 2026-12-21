@@ -893,12 +893,12 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: EVERY SLOT, not one per unit.** Any man in any slot is done and proven across all five engines, and
-the limit it left is the next build: the control sits on slots 0..POS.length-1, so soccer offers six for eleven
-starting places (4-2-3-1 fields [1,2,2,3,2,1] across six units) and hockey nothing below line one of four. Extend
-the roster screen to draw a control for every slot a man actually plays, measure the same invariant over the wider
-set (no implausible move pays), and prove engine 59 identical again. Then soccer's columns, which are not kept
-best-first and account for its 194 free same-position swaps. Every step is unattended.
+**Next action: the deep units, and soccer's columns.** A control now sits on the starter AND the next man of every
+unit, worded from who actually starts (soccer's second centre back reads "CB alongside him", hockey's line two reads
+"behind the starter"). What is LEFT is not "every slot": soccer's third central midfielder, since 4-2-3-1 fields
+[1,2,2,3,2,1] and the 3 has no control, and hockey's lines three and four. Extend to those, then fix soccer's
+columns, which are not kept best-first and account for its 386 free same-position swaps. Re-measure the invariant
+over whatever seats gain a control, and prove engine 59 identical again. Every step is unattended.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -1103,6 +1103,12 @@ replied with one line, and stopped. The rule is correct. The input was wrong, an
    exists so there is always one.
 2. **Questions for Ian go under "WAITING ON IAN", never in "Next action".** A heartbeat ignores that section.
 
+- **Soccer's floor artefact, measured, left as it is.** Over every seat that has a control, four sports show NO
+  implausible paying move (football 24,960 swaps, baseball 19,500, hockey 8,832, basketball 4,200). Soccer shows 24,
+  all at three fifth-tier clubs, men rated 20, 21, 30 and 20 against seats rated 45, 39, 22 and 22, worth 0.02 to
+  0.11 Elo. The cause is structural: the floor is 20 and the lowest rating soccer generates IS 20, so a man at the
+  floor has no ability left to lose and travels free. Lowering the floor would raise every cross cost about 20% and
+  invalidate the measured play arms, so it is recorded rather than tuned. Ian's call whether 0.11 Elo is worth that.
 - **Should a seating survive the summer?** Measured: it lasts the season it was made in and survives a reload, since
   the move log replays it, but the summer rebuilds player objects from the universe and the stamp goes with them (0
   stamped of 1280 after one offseason with a man deliberately seated first). Either answer is defensible: a real club

@@ -2898,7 +2898,8 @@ function seatListHTML(my,i){
   rows.sort((a,b)=>(a.tier-b.tier)||(b.eff-a.eff)||(b.r-a.r));
   const seat=(typeof POS!=="undefined"&&POS.length)?POS[i%POS.length].p:"";
   const deep=(typeof POS!=="undefined"&&POS.length)?Math.floor(i/POS.length):0;
-  const where=deep?`${esc(seat)} behind the starter`:esc(seat);
+  const starts=(typeof oopStarts==="function")?oopStarts(my,i):i<POS.length;
+  const where=!deep?esc(seat):(starts?`${esc(seat)} alongside him`:`${esc(seat)} behind the starter`);
   return `<div class="seatbox"><div class="fnote">Who else can play ${where}? Tap a man to put him there; the man in the way takes his place.</div>`
     +rows.slice(0,24).map(x=>`<button class="promo seatopt" data-seatto="${i}:${x.j}" style="display:block;width:100%;text-align:left;margin:2px 0">`
       +`<span style="font-family:var(--mono);color:var(--muted)">${esc(x.pos)}</span> ${esc(x.n)} <span class="prate">${x.r}</span>`
@@ -2956,7 +2957,7 @@ function rosterView(){
         ${(typeof oopHas==="function"&&oopHas()&&(seatPick===i||seatPick===BK(i)))?seatListHTML(my,seatPick):""}<div class="prow2 bk">
           <div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,BK(i))}</span>${plLink(my,b.n)}${(typeof sportDepthPos==="function"&&sportDepthPos(i,1))?`<span class="dpos2">${esc(sportDepthPos(i,1))}</span>`:""}${natTag(b.n)}${hurt[BK(i)]?` <span class="outtag">OUT ${outFor(hurt[BK(i)].w,my)}</span>`:""}</div>
             <div class="psub">${tag(b)} &middot; ${s.r-b.r>0?(s.r-b.r)+" behind":"even"}${(typeof oopCostAt==="function"&&oopCostAt(b,i))?" &middot; <span style=\"color:var(--warn,#c98a00)\">not his spot</span>":""}</div></div>
-          <button class="promo" data-promo="${i}">Start him</button>${(typeof oopHas==="function"&&oopHas())?`<button class="promo" data-seat="${i}">Someone else</button><button class="promo" data-seat="${BK(i)}">Behind him</button>`:""}
+          <button class="promo" data-promo="${i}">Start him</button>${(typeof oopHas==="function"&&oopHas())?`<button class="promo" data-seat="${i}">Someone else</button><button class="promo" data-seat="${BK(i)}">${(typeof oopStarts==="function"&&oopStarts(my,BK(i)))?"Alongside him":"Behind him"}</button>`:""}
           <span class="prate sm">${b.r}</span></div>
         ${b.st2&&b.st2.g?`<div class="sline2 bk">${esc(statLine(typeof oopStatPos==="function"?oopStatPos(b,BK(i)):P.p,b.st2))}</div>`:""}
       </div></div>`;   // the backup's season too, where you decide whether to start him (Muse: 3 goals the roster wouldn't show)
