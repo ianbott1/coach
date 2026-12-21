@@ -6592,15 +6592,25 @@ fallbacks now gated so 59 keeps the slot and draws zeros.
 **17. WHAT THE SOCCER BENCH FIX COSTS, and two compensations that failed.** The cap kills the exploit exactly
 (Arsenal's 94-for-61 swap now pays 0 rating and 0 Elo, where it paid 0.29 and 7.06). It also lifts every club, since
 weight moves off the one weaker bench midfielder onto the stronger starting three: mean **+0.0645** club rating
-points across all 195, median 0.059, range 0 to 0.224, every shift upward. **That cost real scoring: 2.736
-goals/game down to 2.649 over 11,600 league games a side, against soccer's target of 2.75, about five standard
-errors the wrong way** (draws 28.7% both; home wins 42.9% to 42.1%, target ~41%). Two level corrections were tried
-and BOTH failed: taking the measured mean off `SC30_OFF`, the club total, left scoring at 2.649, and taking it off
-the CM unit, where the match engine actually reads it, gave 2.634. So the drop is the SHAPE of the reweighting, not
-any level, and no constant undoes it. Both were reverted rather than kept as complexity that measures nothing. The
-cap stays, gated on 63, because the exploit is a wrong strength model that the computer clubs and `injuryCost30`
-both inherit; whether 0.09 goals a game is too high a price is **Ian's call**, filed under WAITING ON IAN, and the
-alternative is reverting one line.
+points across all 195, median 0.059, range 0 to 0.224, every shift upward. **A first reading of this blamed the cap for losing 0.087 goals a game and was WRONG**, and the error
+is worth keeping: it compared engine 62 against 63 and assumed the cap was all that 63 changes in soccer. **Engine
+63 carries three other gates** — `scTacOn` (soccer's own tactics, `14_tactics.js:36`), `planAutoV`
+(`99_app.js:141`) and `planVsBothV` (`93_attrs.js:278`) — so that comparison never isolated the cap.
+Isolated by bypassing the cap at 63, with the control the first comparison lacked (bypassed, all 195 clubs read
+IDENTICALLY at 62 and 63: mean 0, sd 0, 195 unchanged), over 11,600 league games a side:
+
+| soccer at | goals/game | draws | home wins |
+|---|---|---|---|
+| 62 | 2.736 | 28.7% | 42.9% |
+| 63, cap bypassed | 2.668 | 29.8% | 42.3% |
+| 63, cap as built | 2.649 | 28.7% | 42.1% |
+| target | 2.75 | ~27% | ~41% |
+
+**The cap's own share is 0.019, about one standard error: no measurable effect.** The other 0.068 belongs to the
+three gates above, which are earlier round-172 work, not this line. Two level corrections were tried before that
+was known and both were reverted, neither having moved scoring (SC30_OFF left 2.649; the unit gave 2.634).
+So reverting the cap would NOT restore soccer's scoring, and an earlier note here and a message to Ian both said
+it would.
 
 **18. SOCCER'S PLAY ARM: THE COST DOES NOT SHOW UP IN RESULTS.** Three arms, same six seeds, the club's own league
 games (base = no move; ctrl = the same cross move with `OOP.fam=side=cross=1`; oop = the same move with the cost on).
@@ -6613,14 +6623,16 @@ A 95-rated centre back into goal is charged **45** and reads **50** there, which
 | ctrl, cost off | 331 | 163-72-96 | 1.81 | 1.16 | 84.88 | 561 |
 | oop, cost on | 329 | 173-54-102 | 1.95 | 1.22 | 74.40 | **573** |
 
-**A 10.5-point rating penalty bought no worse record.** On ~330 games the standard error on wins is about 9, so
-164 against 173 is roughly one, and the points are flat: the honest reading is NO measurable effect on results,
-not that the cost helps. Conceding did worsen, 1.08 to 1.22 (about 2.3 standard errors), so the keeper penalty
-does reach the pitch; but scoring rose further, 1.66 to 1.95, in BOTH moved arms, which the cost cannot explain
-since the control moves the same men. **Why moving a centre back into goal raises a club's own scoring is
-unexplained and is the open question.** Contrast hockey, where the same three arms gave 280-392, 292-380 and
-185-487: there the cost cost 107 games. Soccer's does not, and until that is understood soccer's cost is
-cosmetic in play however large it reads on the screen.
+On ~330 games the standard error on wins is about 9, so 164 against 173 is roughly one and the points are flat:
+over six seasons the cost has **no measurable effect on the record**.
+**The right question was not "why does a centre back in goal raise scoring" but "do the player's own games ever
+see the penalty", and they do.** One match with the same seed and the same swap came out 1-2 either way, which
+looked like proof the live engine ignores the cost; over a WHOLE season the arms diverge, so that identity was
+coincidence and the one-match claim was wrong. Same seed, same swap, cost on against off: **30-10-18 (100 points)
+against 30-13-17 (103)**, with the unmoved control on 34-9-14 (111). So the swap itself costs 8 points and the
+penalty a further 3: the cost reaches play, but weakly enough that six seasons of aggregate cannot see it, which
+is why the arm table above reads flat. Contrast hockey, where the same three arms gave 280-392, 292-380 and
+185-487 and the cost was worth 107 games.
 
 **Nothing records a per-player position per season.** `seasonEntry` holds rec, result, champion, honours, group,
 score and coach, and its one `pos` is the club's LEAGUE TABLE position. So a converted man's history does not

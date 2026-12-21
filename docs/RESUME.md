@@ -1107,12 +1107,12 @@ replied with one line, and stopped. The rule is correct. The input was wrong, an
   its best midfielder (Arsenal: a 94 out for a 61 paid 0.29 rating and 7.06 Elo, with the same four men and the same
   mean). Central midfield is the one unit whose starting group is 3 and bench group 1, so a bench man outweighs a
   starter once `bench` passes 0.25, and CM's is 0.28. Capping it kills the exploit exactly (that swap now pays 0).
-  **The cost, measured: 2.736 goals/game drops to 2.649 over 11,600 league games a side, against a target of 2.75,
-  about five standard errors the wrong way.** Two compensations were tried and BOTH failed: the measured level off
-  SC30_OFF left it at 2.649, and off the unit the engine actually reads gave 2.634, so the drop is the shape of the
-  reweighting and no constant undoes it. Both were reverted. The cap is in, gated on 63, because the exploit is a
-  wrong strength model that the computer clubs and `injuryCost30` both inherit. Whether 0.09 goals a game is too
-  high a price is yours: the alternative is reverting one line and living with the exploit.
+  **63 scores 0.087 goals/game lower than 62, and the cap is NOT the cause.** Isolating it (bypass the cap at 63;
+  the control says all 195 clubs then read identically at 62 and 63, mean 0 and sd 0) gives 2.736 at 62, 2.668
+  bypassed and 2.649 with the cap, against a target of 2.75. The cap's own share is 0.019, about one standard
+  error. The other 0.068 belongs to engine 63's three other gates, `scTacOn`, `planAutoV` and `planVsBothV`, all
+  earlier round-172 work. **So reverting the cap would not restore soccer's scoring**, and an earlier version of
+  this item said it would. Nothing here needs you: finding which of those three moved it is unattended work.
 - **Soccer's floor artefact, measured, left as it is.** Over every seat that has a control, four sports show NO
   implausible paying move (football 24,960 swaps, baseball 19,500, hockey 8,832, basketball 4,200). Soccer shows 24,
   all at three fifth-tier clubs, men rated 20, 21, 30 and 20 against seats rated 45, 39, 22 and 22, worth 0.02 to

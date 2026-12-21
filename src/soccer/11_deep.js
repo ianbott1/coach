@@ -50,16 +50,16 @@ const scMean=(R,J)=>J.length?J.reduce((t,j)=>t+oopR(R[j],j),0)/J.length:null;
 function scUnitR(R,u,H){ const J=scFitIn(R,u,H), n=SC30_NREF[u], P=POS[u]; if(!J.length)return 40;
   const B=J.slice(n,2*n), st=scMean(R,J.slice(0,n)), bn=B.length?scMean(R,B):st;
   const m=B.length||n;
-  /* WHAT THE CAP COSTS, measured, and why nothing here compensates it. The cap moves weight off the one weaker
-     bench midfielder onto the stronger starting three, lifting every club: mean +0.0645 club rating points across
-     all 195, 62 against 63. That cost real scoring, 2.736 goals/game down to 2.649 over 11,600 league games a side
-     against soccer's target of 2.75, about five standard errors the wrong way. TWO level corrections were tried
-     and BOTH failed: taking the measured mean off SC30_OFF (the club total) left scoring at 2.649, and taking it
-     off this unit, where the match engine actually reads it, gave 2.634. So the drop is the SHAPE of the
-     reweighting, not any level, and no constant can undo it. Both corrections were reverted rather than kept as
-     complexity that measures nothing. The cap stays, because the exploit is a wrong strength model that the
-     computer clubs and injuryCost30 both inherit; whether 0.09 goals a game is too high a price for that is Ian's
-     call, and it is in RESUME under WAITING ON IAN. */
+  /* WHAT THE CAP COSTS, measured properly. It moves weight off the one weaker bench midfielder onto the stronger
+     starting three, lifting every club: mean +0.0645 club rating points across all 195.
+     A FIRST READING OF THIS BLAMED THE CAP FOR LOSING 0.087 GOALS A GAME AND WAS WRONG, because it compared
+     engine 62 against 63 and engine 63 carries THREE other gates: scTacOn (soccer's own tactics, 14_tactics.js),
+     planAutoV (99_app.js) and planVsBothV (93_attrs.js). Isolated by bypassing the cap at 63, with the control
+     the comparison needed (all 195 clubs then read IDENTICALLY at 62 and 63, mean 0, sd 0): 2.736 goals/game at
+     62, 2.668 at 63 with the cap bypassed, 2.649 with it. So THE CAP'S OWN SHARE IS 0.019, about one standard
+     error, which is no measurable effect; the other 0.068 belongs to the gates above, not to this line.
+     Two level corrections were tried before that was known and both were reverted, since neither moved scoring:
+     the mean off SC30_OFF left 2.649, and off this unit gave 2.634. */
   const bw=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=63)?Math.min(P.bench,m/(n+m)):P.bench;
   return (1-bw)*st+bw*bn }
 function teamRating30(R,H){ let s=0; POS.forEach((P,u)=>{ s+=posW(P)*scUnitR(R,u,H) }); return s+SC30_OFF }
