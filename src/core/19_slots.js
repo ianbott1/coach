@@ -23,18 +23,35 @@
    other game. */
 
 function oopOn(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=63 }
+/* A sport is only IN this feature once its POS carries families: without them every cost is 0, so a screen gated on
+   oopOn alone would offer free cross-position swaps, every one of them labelled "His own spot." The screens gate on
+   this, not on the engine alone. */
+function oopHas(){ return oopOn()&&typeof POS!=="undefined"&&!!POS.length&&!!POS[0].fam }
 function oopNext(){ return typeof ENGINE_NOW!=="undefined"&&ENGINE_NOW>=63 }
 
-/* Rating points off, by how far the seat is from the man's own position.
+/* HOW MUCH OF A MAN COMES WITH HIM. Not a flat fine: how much of his ability transfers to a spot he does not play.
 
-   ANCHORED IN THE GAME'S OWN NUMBERS, not picked: injuryCost charges a club `P.w*P.drop*R_SLOPE` for having NOBODY
-   at a spot, and football's quarterback carries drop 21. Across the ball costs 19, so playing a man completely out
-   of position is worth a shade LESS than having no one there, which is the right order: he is a professional
-   athlete, but barely a footballer at that spot. Same family is about a fifth of that.
-   Measured on pro football, seating the quarterback at corner and the corner at quarterback: the club's strength
-   falls 63 Elo from the weight mismatch alone (engine 59, which always did this) and 220 with the cost on, so the
-   cost itself is 157 of it. */
-const OOP={fam:4, side:11, cross:19};
+   The first law here WAS a flat fine, 0.90 of the seat's own `drop`, and it was measurable nonsense. Because a
+   subtractive fine is capped at the seat's drop, any man whose rating beat the incumbent by more than that cap paid
+   it and still came out ahead, however absurd the move. Brute-forcing all 12,480 swaps over 32 clubs found 23 of
+   them: Houston could seat a 74-rated CORNERBACK AT OFFENSIVE TACKLE, pay the full 11, and gain 0.72 rating points.
+   No number fixes that; the shape of the law was wrong.
+
+   A corner does not play tackle badly in proportion to how good a corner he is. He plays like a body out there, and
+   almost none of what makes him good comes with him. So his effective rating regresses toward a replacement level
+   by how far the spot is from his own:
+
+       effective = FLOOR + transfer * (r - FLOOR)
+
+   FLOOR is R_INT-20. R_INT (56 in every sport) is the engine's own reference rating, and twenty under it is below
+   any professional starter these leagues generate. A great player therefore loses more in absolute terms than a
+   poor one, which is the point: his edge is what fails to travel.
+
+   This also bounds the absurd move for good. The most a cross-spot man can read is FLOOR+0.40*(99-FLOOR), about 61,
+   so a club can only gain by it when the incumbent is worse than that AND the mover is far better: a desperate
+   call, which is the only time it should be on. */
+const OOP={fam:0.90, side:0.70, cross:0.40};     /* how much of him travels */
+function oopFloor(){ return (typeof R_INT!=="undefined"?R_INT:56)-20 }
 
 function oopPosAt(slot){ return (typeof POS!=="undefined"&&POS.length)?POS[slot%POS.length]:null }
 
@@ -57,17 +74,23 @@ function oopCostAt(p,slot){
   const seat=oopPosAt(slot), nat0=oopNat(p,slot); if(!seat||nat0==null)return 0;
   const nat=POS[nat0]; if(!nat||!nat.fam||!seat.fam)return 0;        /* a sport without families is untouched */
   if(nat.p===seat.p)return 0;
-  if(nat.fam===seat.fam)return OOP.fam;
-  if(nat.side&&seat.side&&nat.side===seat.side)return OOP.side;
-  return OOP.cross }
+  const t=oopTransfer(nat,seat), F=oopFloor();
+  if(p.r==null||p.r<=F)return 0;                                   /* nothing to lose */
+  return Math.round(p.r-(F+t*(p.r-F))) }
+/* how much of him travels from his spot to this one */
+function oopTransfer(nat,seat){
+  return (nat.fam===seat.fam)?OOP.fam
+       :(nat.side&&seat.side&&nat.side===seat.side)?OOP.side
+       :OOP.cross }
 
 /* the same, in words, because the game never shows the engine's numbers */
 function oopWords(p,slot){
   const c=oopCostAt(p,slot); if(!c)return "";
   const seat=oopPosAt(slot), nat0=oopNat(p,slot), nat=(nat0!=null&&typeof POS!=="undefined")?POS[nat0]:null;
   const where=seat?seat.p:"here", his=nat?nat.p:"his own spot";
-  return c>=OOP.cross?`A ${his} at ${where}: he is lost out there.`
-       : c>=OOP.side ?`A ${his} at ${where}: he will struggle.`
+  const t=(nat&&seat)?oopTransfer(nat,seat):OOP.cross;
+  return t<=OOP.cross?`A ${his} at ${where}: he is lost out there.`
+       : t<=OOP.side ?`A ${his} at ${where}: he will struggle.`
        :               `A ${his} at ${where}: close enough to cope.`; }
 
 /* every man who is not where he belongs, for the screens */

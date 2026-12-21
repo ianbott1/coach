@@ -2948,12 +2948,12 @@ function rosterView(){
               (college&&s.c>=2&&s.r>=76?" &middot; <span class='draftag'>draft risk</span>":"")}</div></div>
           ${starBar(s.r)}<span class="prate">${s.r}</span></div>
         ${s.st2&&s.st2.g?`<div class="sline2">${esc(statLine(P.p,s.st2))}</div>`:""}
-        ${(typeof oopOn==="function"&&oopOn()&&seatPick===i)?seatListHTML(my,i):""}
+        ${(typeof oopHas==="function"&&oopHas()&&seatPick===i)?seatListHTML(my,i):""}
         <div class="prow2 bk">
           <div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,BK(i))}</span>${plLink(my,b.n)}${(typeof sportDepthPos==="function"&&sportDepthPos(i,1))?`<span class="dpos2">${esc(sportDepthPos(i,1))}</span>`:""}${natTag(b.n)}${hurt[BK(i)]?` <span class="outtag">OUT ${outFor(hurt[BK(i)].w,my)}</span>`:""}</div>
             <div class="psub">${tag(b)} &middot; ${s.r-b.r>0?(s.r-b.r)+" behind":"even"}</div></div>
           <button class="promo" data-promo="${i}">Start him</button>
-          ${(typeof oopOn==="function"&&oopOn())?`<button class="promo" data-seat="${i}">Someone else</button>`:""}
+          ${(typeof oopHas==="function"&&oopHas())?`<button class="promo" data-seat="${i}">Someone else</button>`:""}
           <span class="prate sm">${b.r}</span></div>
         ${b.st2&&b.st2.g?`<div class="sline2 bk">${esc(statLine(P.p,b.st2))}</div>`:""}
       </div></div>`;   // the backup's season too, where you decide whether to start him (Muse: 3 goals the roster wouldn't show)

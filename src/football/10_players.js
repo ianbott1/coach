@@ -21,19 +21,26 @@ const PNAMES_L=["Whitfield","Okonkwo","Barrera","Sanders","Colquitt","Adeyemi","
 /* position, share of team strength, backup dropoff */
 /* hz = share of injuries that land on this spot */
 /* round 172 (engine 63): fam and side are what an out-of-position cost is read from (core/19_slots.js). Same spot
-   is free, same family is cheap (a corner at safety, an edge inside), the same side of the ball is dear, and
-   across the ball is dearest. A sport whose POS carries no fam is left alone, so this rolls out sport by sport. */
+   is free, same family is cheap (a corner at safety, an edge inside), the same side is dear, and anything further
+   is dearest. A sport whose POS carries no fam is left alone, so this rolls out sport by sport.
+
+   `side` is NOT the side of the ball. It is the set of spots a man could credibly cover, which is what the cost
+   has to read, and the two are not the same: a tackle and a quarterback are both on offence and could not be
+   further apart. Measured the other way round first, with side "o" and "d": a 70-rated backup tackle seated at
+   Arizona's quarterback (rated 53) RAISED the club's strength by 1.62 rating points, because OT to QB was charged
+   the moderate same-side rate instead of the full one. So the quarterback and the line each stand alone, the backs
+   and receivers share "skill", the front seven share "front7", and the secondary shares "back". */
 const POS=[
-  {p:"QB",  w:0.27, drop:21, hz:0.14, fam:"qb",    side:"o"},
-  {p:"RB",  w:0.07, drop:10, hz:0.13, fam:"back",  side:"o"},
-  {p:"WR",  w:0.09, drop:11, hz:0.11, fam:"rec",   side:"o"},
-  {p:"WR2", w:0.06, drop:9,  hz:0.09, fam:"rec",   side:"o"},
-  {p:"OT",  w:0.12, drop:12, hz:0.13, fam:"line",  side:"o"},
-  {p:"EDGE",w:0.11, drop:13, hz:0.10, fam:"front", side:"d"},
-  {p:"DT",  w:0.08, drop:10, hz:0.09, fam:"front", side:"d"},
-  {p:"LB",  w:0.08, drop:10, hz:0.08, fam:"box",   side:"d"},
-  {p:"CB",  w:0.07, drop:11, hz:0.08, fam:"cover", side:"d"},
-  {p:"S",   w:0.05, drop:9,  hz:0.05, fam:"cover", side:"d"},
+  {p:"QB",  w:0.27, drop:21, hz:0.14, fam:"qb",    side:"qb"},
+  {p:"RB",  w:0.07, drop:10, hz:0.13, fam:"back",  side:"skill"},
+  {p:"WR",  w:0.09, drop:11, hz:0.11, fam:"rec",   side:"skill"},
+  {p:"WR2", w:0.06, drop:9,  hz:0.09, fam:"rec",   side:"skill"},
+  {p:"OT",  w:0.12, drop:12, hz:0.13, fam:"line",  side:"line"},
+  {p:"EDGE",w:0.11, drop:13, hz:0.10, fam:"front", side:"front7"},
+  {p:"DT",  w:0.08, drop:10, hz:0.09, fam:"front", side:"front7"},
+  {p:"LB",  w:0.08, drop:10, hz:0.08, fam:"box",   side:"front7"},
+  {p:"CB",  w:0.07, drop:11, hz:0.08, fam:"cover", side:"back"},
+  {p:"S",   w:0.05, drop:9,  hz:0.05, fam:"cover", side:"back"},
 ];
 function pickInjuredPos(rng){
   let x=rng.r(), acc=0;
