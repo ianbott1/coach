@@ -2735,65 +2735,66 @@ has asks with no assistant option at all (4th down is go/punt, the extra point k
 **Cost to be aware of:** a simmed season now fires the in-game asks for the player's club, about 8.6 a match in
 soccer, answered by the fallback. Simming got measurably slower, and the engine-63 goldens will move.
 
-### THE NIGHT'S PLAN, REWRITTEN 22:35 AFTER IAN CALLED THE FIRST ONE TINKERING. HE WAS RIGHT.
+### OVERNIGHT PLAN, 20-21 DECEMBER: TACTICS IN BOTH FOOTBALLS. Approved shape, written 22:35.
 
-The first version had seven items of which SIX were checking, and its "headline" was changing `humans[sd]` to
-`(humans[sd]||planVsBothV())` in four files. A player would notice nothing. Ian's own test in CLAUDE.md: would a
-player notice this and tell a friend? Every item failed it.
+**THE GAP.** The entire in-match tactical vocabulary of all seven games is ONE AXIS, THREE POSITIONS
+(safe/balanced/aggressive, plus LIVE_EXTRA push/sit, the same axis again), and the `sd` field in those entries is
+DEAD CODE. Selection exists (depth chart, rotation, bullpen, staff plan); WHO STARTS IS NOT TACTICS.
 
-**THE REAL GAP, found by reading rather than measuring. The entire in-match tactical vocabulary of all seven games
-is ONE AXIS WITH THREE POSITIONS:**
-```
-safe / balanced / aggressive          (plus LIVE_EXTRA push/sit, the same axis again)
-```
-and the `sd` field in those entries is DEAD CODE (`80_season.js:167`, assigned and never read, established
-20 Dec). Selection exists (depth chart, baseball's rotation and bullpen, the staff plan for free agency and the
-draft), but WHO STARTS IS SELECTION, NOT TACTICS. Football Manager has formation, mentality, three phases of
-instructions, roles and duties per man, set pieces, opposition instructions. We have a risk dial.
-**I spent 20 December measuring whether the dial is worth one win. The finding that mattered was that the dial is
-all there is.**
+**WHAT THE ENGINE ALREADY HAS, which is why this is a build and not a fantasy:**
+- `AGGR` (`50_drives.js:40`): offensive modes carrying real outcome deltas, td / fg / to / gap.
+- **`DEF_MODE` (`:58`): `prevent` and `pressure` ALREADY EXIST**, set from an in-game choice at `:961` and then
+  THROWN AWAY at `:1064` (`if(!isUser)st.dmode=null`). A defensive identity exists as a one-off call, never as
+  something you own.
+- `FB14.pw` (`:88`): per-style attribute weights. `FB14_FIT`/`FITC` (`:170`): roster fit per style.
+  `FB23_VS` (`:194`): the opponent's counter per style. `PLAN_LEAN`, `PLAN_VS_WORDS`: the card's words.
+- Named channels that already move the BOX SCORE: offence arm (the deep ball), accuracy (fewer picks), speed
+  (breakaways), hands (fumbles and drops), blocking (where a stalled drive dies), strength (short yardage);
+  defence coverage, tackling, pass rush, strength, speed.
 
-**AND IAN CANNOT OPEN ANY OF 20 DECEMBER'S WORK.** `ENGINE_NOW` is 59 in every built page and a browser has no
-`process.env`, so every career he starts is engine 59. The Assistant default, the picker's Assistant button, the
-Play button's label and the watch/sim parity fix are all behind a 63 gate with NO route to it from the UI. A whole
-day of gated work that nobody can see. Fix this FIRST.
+**THE BUILD: two standing choices a game, how you ATTACK and how you DEFEND, each style a weight vector over your
+roster's shape with a named counter in the opponent's.** Candidate styles, each tied to channels that already exist
+so each one MUST show up in the play mix and box score (rule 1, Ian's: cut any style that only moves win chance):
 
-**HEADLINE: TACTICS. Replace the three-notch dial with a real tactical layer, both footballs end to end.**
-Done by morning means: Ian opens pro football, chooses HOW HE ATTACKS and HOW HE DEFENDS, reads the opponent's
-identity on the card, and sees the difference in the watched game's play mix and box score.
+| | style | channels it leans on | what a player SEES |
+|---|---|---|---|
+| attack | Air it out | arm, speed | more touchdowns, more interceptions |
+| attack | Short and safe | accuracy, hands | fewer turnovers, more field goals |
+| attack | Grind it out | strength, blocking | fewer possessions, long drives, clock |
+| attack | Balanced | - | as now |
+| defend | Get after the passer | pass rush | more sacks and turnovers, more given up |
+| defend | Keep it in front | coverage | fewer touchdowns against, more field goals against |
+| defend | Stop the run | strength, tackling | short yardage stuffed, fewer breakaways |
+| defend | Balanced | - | as now |
 
-**ORDER OF WORK.**
+"Grind it out" and "Stop the run" also give the OFFENSIVE LINE real weight, which CLAUDE.md lists as an open
+ambitious item ("whether the line's men change what a simmed game produces is UNMEASURED").
 
-0. **A preview build Ian can actually open.** `ENGINE_NOW=63` into its own folder under `dist/` (NEVER the repo
-   root: step 6 of the release procedure is what publishes, and version.json banners any page whose BUILD_ID
-   differs). Give him the path in the morning line. Without this the whole night is invisible again.
-1. **Read football's drive and play-selection code before naming a single style.** The levers that already exist
-   there decide the list; styles invented first would be labels over nothing.
-2. **Two choices a game: how you attack, how you defend**, a few styles each. Each style is a weight vector over
-   the roster's shape WITH a named counter in the opponent's shape. `FB14_FIT` (`50_drives.js:171`) and the vs
-   table (`:195`) already have exactly that form for two plans, which is why this is a build and not a fantasy.
-3. **Every style must change WHAT IS SEEN:** the play mix and the box score. Cut any style that only moves win
-   chance. That is the difference between tactics and a dial.
-4. **Computer managers use the same styles**, so every opponent has an identity. The card describes it in rank
-   words (`planWhy`, `scoutRanks`) and NEVER says which style is best (Ian's rule).
-5. **One code path at 63.** Your club simmed, your club watched and every computer club get the same fit table,
-   the same counter and the same Assistant picker; `humans[sd]` means only that someone answers the calls.
-   Parity then holds BY CONSTRUCTION, checked once by exact identity (a club on Assistant as yours against the
-   same club left to the computer). That replaces the old plan's items 1, 2 and 4 entirely.
-6. **Gate ONCE, after the freeze:** football's calibration bands from ARCHITECTURE.md, one engine-59 proof of all
-   seven, and the screens read by eye. No paired-seed studies, no proof per commit, no golden re-record.
+**ORDER OF WORK, every step startable and finishable unattended.**
 
-**BEFORE CHANGING THE DATA SHAPE:** grep `src/` RECURSIVELY for `"safe"` and `"aggressive"` and count the sites.
-Known two-plan assumptions: `cpuPlanOf`, `assistantPlan`, `planFitWords`, `planChances`, `PLAN_LEAN`,
-`PLAN_VS_WORDS`, and `S.plans` holding ONE STRING a step. Below 63 nothing changes and stored plan strings must
-still resolve.
+0. **A preview build Ian can open.** `ENGINE_NOW=63` into its own folder under `dist/`, NEVER the repo root
+   (step 6 of the release procedure is what publishes, and version.json banners any page whose BUILD_ID differs).
+   Without this the night is invisible, as 20 December's whole day was: `ENGINE_NOW` is 59 in every built page and
+   a browser has no `process.env`, so no career Ian starts reaches 63.
+1. **Grep `src/` RECURSIVELY for `"safe"` and `"aggressive"` and count every site** before touching the data shape.
+   Known two-plan assumptions: `cpuPlanOf`, `assistantPlan`, `planFitWords`, `planChances`, `PLAN_LEAN`,
+   `PLAN_VS_WORDS`, and `S.plans` holding ONE STRING a step. Below 63 nothing changes and stored plan strings must
+   still resolve.
+2. **Widen the data shape**: a plan becomes {attack, defend} instead of one string, gated at 63, with the stored
+   single string reading as {attack:<it>, defend:"balanced"}.
+3. **Defence first, because it is half-built**: stop `:1064` discarding `st.dmode` for your club, give DEF_MODE its
+   fit and counter tables in the FB14_FIT form, and make it a standing choice.
+4. **Attack: widen AGGR** from three to the four above, each with its own channel weights.
+5. **The screens**: the picker draws both choices; the card names the opponent's identity in rank words
+   (`planWhy`, `scoutRanks`) and NEVER says which is best (Ian's rule).
+6. **Computer managers use the same styles**, so every opponent has an identity. One code path at 63: your club
+   simmed, your club watched and every computer club get the same tables and the same Assistant picker, so parity
+   holds BY CONSTRUCTION and is checked ONCE by exact identity.
+7. **Gate ONCE, after the freeze**: football's calibration bands from ARCHITECTURE.md, ONE engine-59 proof of all
+   seven, screens read by eye. No paired-seed studies, no proof per commit, no golden re-record.
 
-**Also stale, do not re-measure, the build replaces them:** since `cabfc94b` the simmed user plays FIT plus the
-counter while the Assistant still picks from FITC, blind to the opponent, so every engine-63 default figure from
-20 December is out of date.
-
-**DO NOT, without Ian:** push to main, publish, merge, re-record any golden, copy anything to the repo root, or
-run a full tier.
+**DO NOT without Ian:** push to main, publish, merge, re-record a golden, copy anything to the repo root, run a tier.
+**If a step blocks:** take the next one and say in the morning which was skipped and why.
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
 - **Does round 94's design target go up?** Pro football's gameplan delivers about 5.5 points of win chance against a
