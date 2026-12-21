@@ -124,11 +124,14 @@ function oopWords(p,slot){
 /* The position a man's OWN stats belong to, which is not the position of the slot he is standing in. A stat line
    drawn from the slot asked a seated man for columns his record does not carry, and the formatter threw on the
    first one: seating a receiver at quarterback took the whole roster screen down with
-   "Cannot read properties of undefined (reading 'toLocaleString')". */
+   "Cannot read properties of undefined (reading 'toLocaleString')".
+   It must ALSO leave engine 59 alone, and the first version did not: it fell back to `p.p`, which runs at every
+   engine, and the summer can make a man's `p.p` disagree with his column, so an old career's stat line would have
+   changed. Only a man with a STAMP, which exists only at 63 and only where someone moved him, reads his own. */
 function oopStatPos(p,slot){
   if(typeof POS==="undefined"||!POS.length)return "";
-  if(p&&p.np!=null&&POS[p.np%POS.length])return POS[p.np%POS.length].p;
-  return (p&&p.p)||POS[slot%POS.length].p }
+  if(oopOn()&&p&&p.np!=null&&POS[p.np%POS.length])return POS[p.np%POS.length].p;
+  return POS[slot%POS.length].p }
 
 /* every man who is not where he belongs, for the screens */
 function oopOutOfPlace(R){
