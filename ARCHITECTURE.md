@@ -6733,9 +6733,32 @@ computer managers do."* It was measured with the club SIMMED, so a player who ne
 
 The mechanism is a hypothesis, NOT measured: the player's club's games are played by the match engine while every
 other club's are resolved by the cheap league sim, so the two would be disagreeing by about 13 wins for an average
-club. Testing that means counting runs scored for and against in both paths at equal strength. **Whether the other
-six sports share it is unmeasured**; pro football's and hockey's three-arm runs earlier in this round each used the
-player's seat in every arm, so they could not have seen it.
+club. Testing that means counting runs scored for and against in both paths at equal strength.
+
+**ALL SEVEN SPORTS, same probe, and it is NOT universal.** Five seeds each, untouched leagues, club simmed:
+
+| sport | the player's club | its elo rank | wins against the six nearest in elo | control |
+|---|---|---|---|---|
+| pro baseball | Baltimore | 22/30 | **−13.1** of 162 | clean |
+| pro hockey | Boston | 14/32 | **−9.2** of 82 | clean |
+| college basketball | Albany | 319/365 | **−0.5** of ~31 | clean |
+| pro football | Buffalo | 3/32 | −1.8 of 17 | biased for the player |
+| college football | — | — | −1.5 | — |
+| pro basketball | Boston | 3/30 | 0.0 of 82 | biased for the player |
+| soccer | Arsenal | **1/164** | +3.1 of 38 | badly biased for the player |
+
+**THE CONTROL IS ONLY VALID FOR A MID-TABLE CLUB, and that changes the reading.** "The six nearest in elo" are
+symmetric neighbours only when the club sits in the middle. Arsenal is the STRONGEST club of 164, so its six
+nearest are all weaker and it ought to beat them: soccer's +3.1 is that, not a benefit from the seat. Buffalo and
+Boston at rank 3 carry the same bias more mildly, so their −1.8 and 0.0 are upper bounds on performance and
+understate any penalty.
+
+So what the clean controls say: **baseball −13.1 and hockey −9.2, consistent in every one of five seeds; college
+basketball −0.5, which is nothing.** A club mid-table in one sport pays about a tenth of its season and in another
+pays nothing, so there is no single engine-wide mechanism, and the per-sport cause is open.
+
+The gold-standard test needs no elo matching at all: run the SAME club in the seat and computer-run, as was done
+for baseball (Toronto 91.2 computer-run against 62.0 as the player's). Doing that for each sport is the next run.
 
 The old entry's evidence, kept because the end-of-season figures are still true as season OUTPUTS:
 
