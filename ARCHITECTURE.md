@@ -6589,6 +6589,19 @@ reading a column raw; basketball, hockey, soccer and baseball all draw fine live
 build (100,118 and 103,830 chars) and the tolerant formatter alone carries the fix, with `oopStatPos`'s two
 fallbacks now gated so 59 keeps the slot and draws zeros.
 
+**17. WHAT THE SOCCER BENCH FIX COSTS, and two compensations that failed.** The cap kills the exploit exactly
+(Arsenal's 94-for-61 swap now pays 0 rating and 0 Elo, where it paid 0.29 and 7.06). It also lifts every club, since
+weight moves off the one weaker bench midfielder onto the stronger starting three: mean **+0.0645** club rating
+points across all 195, median 0.059, range 0 to 0.224, every shift upward. **That cost real scoring: 2.736
+goals/game down to 2.649 over 11,600 league games a side, against soccer's target of 2.75, about five standard
+errors the wrong way** (draws 28.7% both; home wins 42.9% to 42.1%, target ~41%). Two level corrections were tried
+and BOTH failed: taking the measured mean off `SC30_OFF`, the club total, left scoring at 2.649, and taking it off
+the CM unit, where the match engine actually reads it, gave 2.634. So the drop is the SHAPE of the reweighting, not
+any level, and no constant undoes it. Both were reverted rather than kept as complexity that measures nothing. The
+cap stays, gated on 63, because the exploit is a wrong strength model that the computer clubs and `injuryCost30`
+both inherit; whether 0.09 goals a game is too high a price is **Ian's call**, filed under WAITING ON IAN, and the
+alternative is reverting one line.
+
 **Nothing records a per-player position per season.** `seasonEntry` holds rec, result, champion, honours, group,
 score and coach, and its one `pos` is the club's LEAGUE TABLE position. So a converted man's history does not
 remember the conversion.

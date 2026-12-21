@@ -893,11 +893,11 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: soccer's columns are not kept best-first.** Measured over every seat that has a control, soccer shows
-386 free same-position swaps, where a club gains by simply reordering men WITHIN a column. That predates this round
-and is not the out-of-position feature: the other four sports show 24, 81, 24 and 0, which are their depth labels
-being one job. Find where soccer builds its columns and sort them best-first, prove the free swaps go, and prove
-engine 59 identical. After that, the four new position tables are taste and are listed for Ian, not to be tuned
+**Next action: soccer has no play arm.** Everything about soccer's cost has been checked through `rosterElo` alone,
+never through games played, which is the gap the advisor named and the one thing football and hockey both have.
+Run the three arms for soccer exactly as hockey's were run: no move, the same cross-unit swap with the cost switched
+off (`OOP.fam=OOP.side=OOP.cross=1`), and the same swap with it on, same seeds, counting record and goals. `hkplay.js`
+in the scratchpad is the pattern. Then the four new position tables are taste and are listed for Ian, not tuned
 unattended. Every step is unattended.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
@@ -1103,6 +1103,16 @@ replied with one line, and stopped. The rule is correct. The input was wrong, an
    exists so there is always one.
 2. **Questions for Ian go under "WAITING ON IAN", never in "Next action".** A heartbeat ignores that section.
 
+- **Soccer: correctness against calibration, and it needs your call.** A club could raise its own rating by benching
+  its best midfielder (Arsenal: a 94 out for a 61 paid 0.29 rating and 7.06 Elo, with the same four men and the same
+  mean). Central midfield is the one unit whose starting group is 3 and bench group 1, so a bench man outweighs a
+  starter once `bench` passes 0.25, and CM's is 0.28. Capping it kills the exploit exactly (that swap now pays 0).
+  **The cost, measured: 2.736 goals/game drops to 2.649 over 11,600 league games a side, against a target of 2.75,
+  about five standard errors the wrong way.** Two compensations were tried and BOTH failed: the measured level off
+  SC30_OFF left it at 2.649, and off the unit the engine actually reads gave 2.634, so the drop is the shape of the
+  reweighting and no constant undoes it. Both were reverted. The cap is in, gated on 63, because the exploit is a
+  wrong strength model that the computer clubs and `injuryCost30` both inherit. Whether 0.09 goals a game is too
+  high a price is yours: the alternative is reverting one line and living with the exploit.
 - **Soccer's floor artefact, measured, left as it is.** Over every seat that has a control, four sports show NO
   implausible paying move (football 24,960 swaps, baseball 19,500, hockey 8,832, basketball 4,200). Soccer shows 24,
   all at three fifth-tier clubs, men rated 20, 21, 30 and 20 against seats rated 45, 39, 22 and 22, worth 0.02 to
