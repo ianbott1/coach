@@ -529,7 +529,14 @@ function playGame(rng, eloH, eloA, planH, planA, opts){
     const start=nextStart(rng,st.prev,st.at);
     const q=Math.min(4,Math.floor(i/(st.total/4))+1);
     let aggr=home?st.aggrH:st.aggrA;
-    if(!(opts.decide&&(home?opts.userIsHome:!opts.userIsHome)))
+    /* round 172 (engine 63): the baseline game management applies to YOUR side too. Until 63 situational() was
+       skipped for the side a person was watching, on the reasoning that the person makes those calls instead, so a
+       passive watcher who leaves it to the assistant simply lost it: measured, pro football on safe came out +1.13
+       wins of 17 for watching once the plan counter was equalised, against soccer's exact 0.00. Your own calls
+       still win, because the decide block below OVERWRITES aggr after this line; this only sets what it starts
+       from. 4th down and the extra point offer no assistant option at all, which is why a passive watcher there
+       had nothing to fall back on. */
+    if(!(opts.decide&&(home?opts.userIsHome:!opts.userIsHome))||(typeof planVsBothV==="function"&&planVsBothV()))
       aggr=situational(aggr,i,st.total,home?st.h:st.a,home?st.a:st.h);
     let forced=null;
     if(opts.decide){

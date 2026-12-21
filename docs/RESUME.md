@@ -893,12 +893,10 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: CLOSE PRO FOOTBALL'S RESIDUAL +1.13.** The plan counter is fixed (balanced +0.13, soccer exactly
-0.00 on both plans), so what is left is football's own decision plumbing: `50_drives.js:532-549`, where a `decide`
-returning null takes a different branch from no `decide` at all, and where 4th down (go/punt) and the extra point
-(kick/two) offer NO assistant option, unlike every other sport's asks. Give those two asks an assistant option, or
-make the null answer take the same branch as no hook, then re-run `scratchpad/gapnull.js` on 16 seeds: the safe arm
-must come back within noise of zero like soccer's. Then hockey, basketball and baseball on the same four arms.
+**Next action: ITEM 1 OF THE NIGHT'S PLAN below, then 2, 3, 4, 5, 6, 7 in order.** Pro football's `situational()`
+fix is built and its 16-seed run in flight; after it, verify hockey, basketball and baseball on the same four arms,
+then the headline: ungate the opponent's counter in those four sports so every manager's plan is read, not only
+yours. Nothing in the list waits on Ian.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -2736,6 +2734,49 @@ has asks with no assistant option at all (4th down is go/punt, the extra point k
 
 **Cost to be aware of:** a simmed season now fires the in-game asks for the player's club, about 8.6 a match in
 soccer, answered by the fallback. Simming got measurably slower, and the engine-63 goldens will move.
+
+### THE NIGHT'S PLAN, 20-21 DECEMBER. Written 22:21 with Ian going to bed. NOTHING HERE WAITS ON HIM.
+
+**HEADLINE: THE GAMEPLAN BECOMES A CONTEST. Every manager's plan is read by their opponent, all five sports,
+gated at 63.** Today's measurement is what makes it buildable: the opponent term is 1.5 to 2x the roster fit
+(pro football 2.08x, hockey 1.66x, soccer 1.58x, pro basketball 1.54x, baseball 0.38x) and changes which plan is
+right in 31 to 52 percent of games, and until tonight only the PLAYER'S side ever paid it. That is both the
+realistic game (a real opponent reads your shape) and the fix for a player being worse off than a computer manager
+with the same roster.
+
+Where tonight starts, stated exactly, because today only half-did it: the `humans[sd]` conflation is fixed in all
+five sports (your club is yours whether you watch or sim), but the counter itself is ungated ONLY IN SOCCER. In
+football, hockey, basketball and baseball your club still pays a counter no computer club pays. So soccer's exact
+0.00 proves watch-equals-sim, NOT player-equals-computer-manager.
+
+**ORDER OF WORK. One line to Ian after each piece.**
+
+1. **Finish pro football's residual.** `situational()` now applies to your side at 63 (`50_drives.js:532`), built
+   and parse-checked; the 16-seed run is in flight. Done when the safe arm is within noise of zero like soccer's.
+2. **The same four arms in hockey, pro basketball and baseball** (`scratchpad/gapnull.js`, change PAGE and TEAM,
+   16 seeds, balanced and safe). The flag fix is already in all five, so this is verification, not building. Any
+   sport that does not come back near zero gets the same treatment football just had.
+3. **THE HEADLINE: ungate the counter in football, hockey, basketball and baseball**, the way soccer's `ampE`
+   already is (`(humans[sd]||planVsBothV())&&planVsV()`). Each sport's amplitude function: `50_drives.js:165`
+   region, `hockey/50_game.js:393`, `basketball/50_game.js:432`, `baseball/50_game.js:428`.
+4. **MEASURE THE PARITY THAT IAN'S RULE IS ACTUALLY ABOUT, which has never been run:** the same club, same seeds,
+   once as the player's and once left to the computer, and compare. New tool `tools/measure/manager-parity.js`.
+   This is the number that says whether "simming does about what the computer managers do" is true. Write the
+   prediction before the run.
+5. **Calibration.** Ungating the counter changes all 30 clubs in four sports, so check the targets in
+   ARCHITECTURE.md (round 94's 8-to-15 points, and each sport's scoring and results bands) before calling it done.
+   A target that moves outside its band means the counter needs its K or cap retuned, not reverting.
+6. **Prove engine 59 identical on all seven** (`scratchpad/e59proof.sh`). Mandatory: core and five sports changed.
+   Note the script's `jobs -r` throttle does not cap under `sh`, which is why it has serialised and twice been
+   killed before printing its summary; read the per-page files in `scratchpad/e59/` instead of waiting for the line.
+7. **Notes:** the round's entry in ARCHITECTURE.md with what was measured, and this file's Next action rewritten.
+
+**DO NOT, without Ian:** push to main, publish, merge, re-record any golden (the build list is open all night, and
+recording while it is open is what made round 151 record three times), or run a full tier. State what a tier could
+discover that the goldens and targeted tests cannot before even considering one; tonight the answer is thin.
+
+**If something blocks:** take the next numbered item rather than stopping, and say in the morning which was skipped
+and why. The engine gate is what lets all of this ship without touching a released career.
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
 - **Does round 94's design target go up?** Pro football's gameplan delivers about 5.5 points of win chance against a
