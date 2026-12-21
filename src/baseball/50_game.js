@@ -968,13 +968,13 @@ function bsBoxDone26(st,box){
 function playGame(rng, eloH, eloA, planH, planA, opts){
   BS_WX=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=53&&opts&&opts.wx&&!opts.wx.dome)?opts.wx:null;   /* round 153 */
   opts=opts||{};
-  const humans=opts.decide?{home:!!opts.userIsHome,away:!opts.userIsHome}:{home:false,away:false};
+  const humans=opts.decide?{home:!!opts.userIsHome,away:!opts.userIsHome}:(opts.userSide?{home:opts.userSide==="home",away:opts.userSide==="away"}:{home:false,away:false});   /* round 172: at 63 your club is your club whether you watch or sim */
   const e=makeLiveGame(rng,eloH,eloA,planH,planA,humans,opts.playoff,opts.ctx);
   let guard=0;
   while(guard++<400){
     const r=e.next();
     if(r.done)return {h:r.h,a:r.a,drives:r.drives,ot:e.ot,lines:e.lines};
-    if(r.ask){ const v=opts.decide(r.ask,{mine:r.mine,theirs:r.theirs,q:r.q}); e.reply(v||r.ask.opts[r.ask.opts.length-1][0]) }
+    if(r.ask){ const v=opts.decide?opts.decide(r.ask,{mine:r.mine,theirs:r.theirs,q:r.q}):null;   /* round 172: at 63 your club is your club when you sim too, and then nobody is there to answer: the game's own fallback (its last option, the assistant) takes it */ e.reply(v||r.ask.opts[r.ask.opts.length-1][0]) }
   }
   return {h:e.h,a:e.a,drives:e.drives,ot:0,lines:e.lines};
 }

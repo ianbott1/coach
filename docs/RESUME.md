@@ -893,13 +893,12 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: MAKE THE OPPONENT'S COUNTER SYMMETRIC, gated at 63, soccer first.** Today's measured bug: the
-counter is subtracted from a human's plan amplitude and from no computer club's, so picking a plan and watching
-costs 1.75 wins of 17 in pro football and 2.44 of 38 in soccer ON ENGINE 59. The principled fix is that every
-manager's plan is read by their opponent, not only yours, which also makes the plan a genuine contest rather than
-a tax. Ungate the counter in `ampE` (soccer 50_game.js:606) behind a 63 check, rebuild, and measure the same four
-arms: the watched-minus-simmed gap on safe must close toward zero without moving engine 59 by a byte. Then the
-same shape in football, hockey, basketball and baseball.
+**Next action: CLOSE PRO FOOTBALL'S RESIDUAL +1.13.** The plan counter is fixed (balanced +0.13, soccer exactly
+0.00 on both plans), so what is left is football's own decision plumbing: `50_drives.js:532-549`, where a `decide`
+returning null takes a different branch from no `decide` at all, and where 4th down (go/punt) and the extra point
+(kick/two) offer NO assistant option, unlike every other sport's asks. Give those two asks an assistant option, or
+make the null answer take the same branch as no hook, then re-run `scratchpad/gapnull.js` on 16 seeds: the safe arm
+must come back within noise of zero like soccer's. Then hockey, basketball and baseball on the same four arms.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -2697,6 +2696,46 @@ absolute level there is not a player's; the contrast is.
 **This is Ian's own rule broken on the live build**: "players who sim aren't punished: simming does about what the
 computer managers do". Here a watching player is strictly worse than a computer manager with the same roster and
 the same plan, because only the player's plan is opposed.
+
+### FIXED: YOUR CLUB IS YOUR CLUB WHETHER YOU WATCH OR SIM. SOCCER'S GAP IS EXACTLY ZERO. 22:04.
+
+The engine conflated two different facts in one flag. `humans[sd]` drives the plan amplitude (FIT in place of FITC,
+about twice the size) AND whether the opponent's counter is subtracted, and it was built from `opts.decide`, which
+`80_season.js:280` sets only when you WATCH. So "this side is the player's club" and "the player is making the
+in-game calls" were the same bit, and picking a gameplan and watching cost you real wins on the LIVE build.
+
+**The change, gated at 63 (`planVsBothV()`, new in `93_attrs.js`):** the season hands the sport `userSide` on BOTH
+paths, so your club is treated as yours whether you watch or sim, and `decide` goes back to meaning only "they are
+answering the in-game calls". Five sports' `humans` line plus football's inline one at `50_drives.js:517`.
+
+**One bug my own change caused, and the fix for it.** The in-game asks also fire off `humans[sd]`, so marking a
+simmed user's side as theirs made the game ask questions with no hook to answer them: `TypeError: opts.decide is
+not a function`. The ask sites never checked that a hook existed, because until now a side could only be human if
+someone was watching. Guarded in four sports (football's was already inside `if(opts.decide)`), falling through to
+the game's own fallback, which is its last option and in soccer is "Leave it to your assistant".
+
+**Verified by EXACT IDENTITY, not by a standard error.** With the hook returning null so both paths take the game's
+own fallback, 8 to 16 paired seeds, `engV` asserted 63 and the lever counted (`userSide` 52 of 52 on both paths,
+`decide` 0 simmed and 52 of 52 watched):
+
+| sport | plan | simmed | watched | watch minus sim |
+|---|---|---|---|---|
+| soccer, Arsenal | balanced | 23.88 | 23.88 | **+0.00, 0.00 SE** |
+| soccer, Arsenal | safe | 22.63 | 22.63 | **+0.00, 0.00 SE** |
+| pro football, Arizona | balanced | 4.13 | 4.25 | +0.13, 0.85 SE, ratio 0.1 |
+| pro football, Arizona | safe | 3.25 | 4.38 | +1.13, 0.55 SE, ratio 2.0 |
+
+Soccer is identical seed for seed, which is what a correct fix looks like: once `userSide` is set on both paths a
+simmer and a passive watcher make the same choices, so the seasons cannot differ. Compare engine 59, where the same
+soccer arm was **-2.44**.
+
+**What is NOT fixed, named plainly.** Pro football's safe arm is +1.13 at ratio 2.0, so watching now HELPS there,
+which breaks the rule the other way. It is not the plan counter (balanced is +0.13): it is football's own decision
+plumbing, where a `decide` that returns null still takes a different branch from having no `decide`, and football
+has asks with no assistant option at all (4th down is go/punt, the extra point kick/two). That is the next piece.
+
+**Cost to be aware of:** a simmed season now fires the in-game asks for the player's club, about 8.6 a match in
+soccer, answered by the fallback. Simming got measurably slower, and the engine-63 goldens will move.
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
 - **Does round 94's design target go up?** Pro football's gameplan delivers about 5.5 points of win chance against a

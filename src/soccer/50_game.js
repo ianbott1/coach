@@ -603,7 +603,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     // engine 23 (round 109): a person's plan against tonight's opponent's roster (planVs), played on the same channel
     // engine 24 (round 110): the opponent's part at double weight played 0.85 of what the card's chance said (scratch r110
     // vs2-soccer-coach.txt, 4 clubs x 3,000 games on common dice): played up by SC24_PLAY on that part alone
-    if(humans[sd]&&planVsV()){ const a=planAmp(f,SC17), t=planVsTot(a,planAmp(scFitOf(SC12_FIT[pl],SH[other(sd)]),SC17),SC17.cap); return M[pl]=a-f+(ENGINE_V>=24?SC24_PLAY:1)*(t-a) }
+    if((humans[sd]||planVsBothV())&&planVsV()){ const a=planAmp(f,SC17), t=planVsTot(a,planAmp(scFitOf(SC12_FIT[pl],SH[other(sd)]),SC17),SC17.cap); return M[pl]=a-f+(ENGINE_V>=24?SC24_PLAY:1)*(t-a) }   /* round 172: at 63 every manager's plan is read, not just yours */
     return M[pl]=planAmp(f,SC17)-f };
   const ampF=sd=>{ if(!SH||!planAmpV())return 1; let f=SC17.g; const o=other(sd); if(st.mode[sd]==="safe")f*=1+SC17.gs*ampE(sd,"safe")*SC12.c.pas/R_SLOPE;
     if(st.mode[sd]==="aggressive")f*=1+SC17.ga*ampE(sd,"aggressive")*SC12.c.pac/R_SLOPE; return Math.max(0.3,f) };   // sitting deep: the extra is the counter, chances on the break (cutting theirs drew 32% of games)
@@ -963,13 +963,13 @@ function gameCtx(h,a,year,step,sea){ const _S=(typeof sea!=="undefined"&&sea)||(
 function playGame(rng, eloH, eloA, planH, planA, opts){
   SC_WX=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=53&&opts&&opts.wx&&!opts.wx.dome)?opts.wx:null;   /* round 153 */
   opts=opts||{};
-  const humans=opts.decide?{home:!!opts.userIsHome,away:!opts.userIsHome}:{home:false,away:false};
+  const humans=opts.decide?{home:!!opts.userIsHome,away:!opts.userIsHome}:(opts.userSide?{home:opts.userSide==="home",away:opts.userSide==="away"}:{home:false,away:false});   /* round 172: at 63 your club is your club whether you watch or sim */
   const e=makeLiveGame(rng,eloH,eloA,planH,planA,humans,opts.playoff,opts.ctx);
   let guard=0;
   while(guard++<120){
     const r=e.next();
     if(r.done)return {h:r.h,a:r.a,drives:r.drives,ot:e.ot,so:e.so,pens:e.pens||null,draw:e.draw,lines:e.lines};
-    if(r.ask){ const v=opts.decide(r.ask,{mine:r.mine,theirs:r.theirs,q:r.q}); e.reply(v||r.ask.opts[r.ask.opts.length-1][0]) }
+    if(r.ask){ const v=opts.decide?opts.decide(r.ask,{mine:r.mine,theirs:r.theirs,q:r.q}):null;   /* round 172: at 63 your club is your club when you sim too, and then nobody is there to answer: the game's own fallback (its last option, the assistant) takes it */ e.reply(v||r.ask.opts[r.ask.opts.length-1][0]) }
   }
   return {h:e.h,a:e.a,drives:e.drives,ot:0,draw:e.h===e.a,lines:e.lines};
 }

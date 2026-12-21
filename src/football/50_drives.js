@@ -514,7 +514,7 @@ function playGame(rng, eloH, eloA, planH, planA, opts){
     baseH:planH||"balanced", baseA:planA||"balanced",
     used:{}, rng:rng
   };
-  const M=fbSideMods(opts.ctx,planH||"balanced",planA||"balanced",opts.decide?{home:!!opts.userIsHome,away:!opts.userIsHome}:null);   // engine 14: each side's shape against the other's
+  const M=fbSideMods(opts.ctx,planH||"balanced",planA||"balanced",opts.decide?{home:!!opts.userIsHome,away:!opts.userIsHome}:(opts.userSide?{home:opts.userSide==="home",away:opts.userSide==="away"}:null));   /* round 172 */   // engine 14: each side's shape against the other's
   for(let i=0;i<st.total||fbClockMore(st,i);i++){
     if(st.endAfter!==undefined&&i>st.endAfter)break;   // clock ran out
     /* round 155/156: the finish on a real clock. The window opens once (FB55_WIN possessions to go) and from

@@ -263,6 +263,19 @@ const PLAN_VS_K=+((typeof process!=="undefined"&&process.env&&process.env.PLAN_V
 const PLAN_VS_K24=+((typeof process!=="undefined"&&process.env&&process.env.PLAN_VS_K24)||2);   // measured (scratch r110 modal-K*.txt, 10 rosters a game): the most one-plan roster at 1 / 2: nfl 97/71%, ncaab 96/79, nhl 94/87, epl 97/82, mlb 83/79
 function planVsK(){ return PLAN_VS_K||(typeof ENGINE_V!=="undefined"&&ENGINE_V>=24?PLAN_VS_K24:1) }
 function planVsV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=23 }
+/* round 172 (engine 63): YOUR plan is read by your opponent, and THEIRS by you. Until 63 the opponent's counter was
+   subtracted from a human side's plan amplitude and from no computer club's, and `humans` is set only when you
+   watch (80_season.js:280, from decideHook), so picking a gameplan and watching your games was a straight tax.
+   MEASURED ON ENGINE 59, the released build, 16 paired seeds: pro football on safe, simmed 5.44 against watched
+   3.69, -1.75 wins of 17 at 2.8 SE ratio, about 10 points of win chance; soccer on safe, 25.94 against 23.50,
+   -2.44 of 38. On balanced both sit within noise, because balanced has no fit and no counter, so engine 59's
+   balanced default was the only thing hiding it. That broke "players who sim aren't punished": a watching player
+   was strictly worse than a computer manager with the same roster and the same plan, because only the player's
+   plan was opposed. The counter is not mean-zero either, it is plan-specific (signed mean of planVs over every
+   opponent: soccer safe -11.4, pro football aggressive -14.2, hockey safe -22.6), so the tax lands hardest on
+   the plan a roster actually calls for.
+   At 63 the counter applies to BOTH sides, which is both the fix and the more realistic game. */
+function planVsBothV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=63 }
 /* the total a person's plan is worth from rosters, given his amplified fit f and the opponent's fo, held to cap */
 function planVsTot(f,fo,cap){ const v=f-planVsK()*(fo||0); return cap?Math.max(-cap,Math.min(cap,v)):v }
 /* in the chance: the opponent's part (the total less your own fit), 0 before engine 23 or where a sport has no counter */

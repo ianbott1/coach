@@ -278,6 +278,13 @@ class Season{
         (LEAGUE.draws||LEAGUE.ties)?{draw:fdraw,pens:fpens}:{},extra||{}));   /* round 154: the record must carry draw wherever a level score can STAND, not only where LEAGUE.draws is set, or a tie yields a record with no draw field and confrec is indexed by a null winner */
     }
     let gopts=isUser&&this.decideHook?{decide:this.decideHook,userIsHome:this.userTeam===a}:null;
+    /* round 172 (engine 63): the engine used to conflate TWO different facts in one flag. `humans[sd]` drives the
+       plan amplitude (FIT in place of FITC, about twice the size) and whether the opponent's counter is subtracted,
+       and it was built from opts.decide, which is set only when you WATCH. So picking a gameplan and watching cost
+       you 1.75 wins of 17 in pro football and 2.44 of 38 in soccer on engine 59, measured. Which side is the
+       PLAYER'S CLUB does not depend on whether they are watching, so at 63 it is handed over on both paths and
+       `decide` goes back to meaning only "they are making the in-game calls". */
+    if(isUser&&typeof planVsBothV==="function"&&planVsBothV())gopts=Object.assign({},gopts||{},{userSide:this.userTeam===a?"home":"away"});
     if(LEAGUE.tracksOT||LEAGUE.draws||LEAGUE.postFull)gopts=Object.assign({},gopts||{},{playoff:this.phase!=="week"||cup});   // hockey: sudden death; soccer: extra time and penalties
     // what the sport knows about the two sides before kick-off (soccer: each club's usual approach)
     if(typeof gameCtx==="function")gopts=Object.assign({},gopts||{},{ctx:gameCtx(a,b,this.year,this.step,this)});
