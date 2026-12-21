@@ -893,14 +893,12 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: finish measuring ANY MAN IN ANY SLOT in the four new sports.** The cost is hooked into all five
-engines and proven not to touch engine 59, and football and hockey are measured in play against a CONTROL arm (the
-same swap with the cost off does nothing: 357-322, while with it on the club reads 336-343, so the cost carries the
-whole 1.76 points a game). What is left, in order, all unattended: the hockey play arm now running
-(`scratchpad/hkplay.js`, a winger in goal) and the same for soccer; draw the seat screen in all five sports that
-have it and read the words by eye; soccer's 194 same-position paying swaps, which are its columns not being kept
-best-first and are older than this feature; and the summer, which `commitOffseason` cannot reach from a probe
-because it needs the draft state the UI builds.
+**Next action: the night headline is DONE and proven; pick the next one.** Any man in any slot is built across all
+five engines, measured against a control arm, audited across a summer, and engine 59 is identical in all seven after
+every fix. Three things are open and none blocks: the control reaches one slot per unit, so soccer offers six for
+eleven places and hockey nothing below line one (the natural next build); a seating does not survive the summer,
+which is Ian call to make; and the four new position tables are taste, to put to him rather than tune unattended.
+Every step is unattended.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
