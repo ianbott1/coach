@@ -327,8 +327,24 @@ function sportTacticsView(){ const my=S.myTeam, back=`<button class="skip small"
     <div class="tacpitch">${pitch}</div>
     <div class="fnote">${scPick?`Now pick who comes on for ${sn((Q.u[scPick.u].m.find(x=>x.j===scPick.j)||{}).n)}.`:"Tap a man on the pitch, then a man on the bench to bring on in his place. Each shows his rating and his legs."}</div>
     <div class="grouphead">Bench</div>${bench||`<p class="fnote">Nobody on the bench.</p>`}
+    ${scTacAxesHTML(L)}
     ${scCmHTML(L)}
     ${L?`<button class="advance" data-tacgame="1" style="margin-top:10px">Back to the game</button>`:""}` }
+/* round 172 (engine 63): soccer's standing instructions. Soccer keeps its own team page, so the axes core draws in
+   93_teampage for the other four are drawn here, from the same contract (sportTacTable / sportTacNow / sportTacFit)
+   and with the same data attributes, so there is one shape and not two. pickApp reads the approach at KICKOFF, so a
+   change at a break reaches your next match and not the one in progress: say so rather than let it look broken. */
+function scTacAxesHTML(L){
+  try{
+    const TT=typeof sportTacTable==="function"?sportTacTable():null, TN=typeof sportTacNow==="function"?sportTacNow():null;
+    if(!TT||!TN)return "";
+    return Object.keys(TT).sort((x,y)=>(TT[x].idx||0)-(TT[y].idx||0)).map(k=>{ const A=TT[k], cur=TN[k];
+      return `<div class="grouphead">${esc(A.l)}</div><div class="fnote">${esc(A.q||"")}</div>`
+        +`<div class="setrow">${Object.keys(A.opts).map(o=>`<button class="setbtn" data-tacax="${k}" data-tacopt="${o}" aria-pressed="${cur===o}">${esc(A.opts[o].l)}</button>`).join("")}</div>`
+        +(A.opts[cur]&&A.opts[cur].d?`<div class="fnote">${esc(A.opts[cur].d)}`+(typeof sportTacFit==="function"&&sportTacFit(k,cur)?` ${esc(sportTacFit(k,cur))}`:"")+`</div>`:"")
+        +(L?`<div class="fnote">From your next match: the approach is set at kickoff, so this does not reach the match in progress.</div>`:"") }).join("");
+  }catch(e){ return "" } }
+
 /* round 122: who makes your changes (engine 35). Before a game it's your setting for the next; paused in one, it applies
    from the next stretch and becomes your setting */
 function scCmNow(L){ if(L&&live&&live.pm){ const side=live.userIsHome?"home":"away", c=live.pm.filter(x=>x[1]===side&&String(x[2]).indexOf("act:cm:")===0); if(c.length)return c[c.length-1][2].slice(7) } return S.subMode||"asst" }
@@ -336,6 +352,14 @@ function scCmHTML(L){ if(typeof SC_CM==="undefined"||!(ENGINE_V>=35))return ""; 
   return `<div class="grouphead">Who makes your changes</div><div class="setrow">${Object.keys(SC_CM).map(k=>`<button class="setbtn" data-tacm="${k}" aria-pressed="${k===cur}">${esc(SC_CM[k].l)}</button>`).join("")}</div><div class="fnote">${esc(SC_CM[cur].d)}${L?" From the next stoppage.":""}</div>` }
 function sportTacticsBind(){ if(typeof document==="undefined")return;
   /* round 151: the standing order is set on this surface too (the other six wire it in teamPageBind) */
+  /* round 172: the same handler core uses at 93_teampage.js:111, so a soccer axis is stored in the save, mirrored
+     onto SEA and noted for replay exactly as the other four sports' are. */
+  document.querySelectorAll("[data-tacax]").forEach(b=>b.onclick=()=>{ const k=b.dataset.tacax, v=b.dataset.tacopt;
+    const was=S.tac?JSON.parse(JSON.stringify(S.tac)):null;
+    S.tac=Object.assign({},S.tac||{}); S.tac[k]=v;
+    if(typeof SEA!=="undefined"&&SEA)SEA.tac=S.tac;
+    try{ if(typeof noteChoice==="function")noteChoice("t",was,S.tac) }catch(e){}
+    if(typeof save==="function")save(); render() });
   document.querySelectorAll("[data-tacdef]").forEach(b=>b.onclick=()=>{ S.planDef=b.dataset.tacdef||null;
     /* round 151: the live game reads the module variable `plan`, so a standing order set between games has to move
        it as well, or the order is stored and shown and then ignored at kickoff. Never while a game is on: that

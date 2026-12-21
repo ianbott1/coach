@@ -893,9 +893,10 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: SOCCER'S READ LAYER** (the 22:50 row). Soccer and basketball are the two engines with no
-read-and-answer game, while football, hockey and baseball each run three systems with tells and three answers.
-Build soccer's on its own channels, measure it against round 43's band, then basketball's. Every row is unattended.
+**Next action: HOCKEY'S MISSING AXES.** Hockey has ONE standing axis (System, round 151) where football and
+basketball have three and baseball two, and its live layer carries more than one axis can reach. Add its missing
+axes on the same contract, measure each against what a player sees, prove engine 59 identical. Then the same read of
+baseball. Every step is unattended.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -2769,6 +2770,56 @@ for doing nothing), and a wrong read costs half what a right one gains, so a gue
 identity MUST NOT make simming beat watching, and must not punish simming: Ian's rule is that simming does about
 what the computer managers do and only excellent in-game decisions beat it. That is the band every number below is
 measured against.
+
+### LANDED 22:57: SOCCER'S STANDING INSTRUCTIONS (engine 63). Soccer was the ONLY engine with no tactical axes.
+
+Verified by reading the modules, after three wrong gap claims in forty minutes (each one a grep for a name that
+missed the thing under another name): standing tactical axes per sport are **football 3, basketball 3, baseball 2,
+hockey 1, soccer 0**, and ALL FIVE have a live read-and-answer layer (football `FB_ANSWERS`, hockey `ANSWERS`,
+baseball `ANSWERS`, soccer `COUNTERS`, basketball `DEFENSES`). Soccer's is the richest of the five: four approaches
+plus flank targeting.
+
+**THE FAULT, at `soccer/50_game.js` `pickApp`:**
+```js
+if(humans[side]){ if(m==="safe")return "press"; if(m==="aggressive")return "block";
+  return rng.pick(["wing","direct"]) }
+```
+Two of soccer's four approaches were unreachable except by coin flip, and on Balanced, THE DEFAULT EVERY CAREER
+STARTS ON, your side's approach was RANDOM EVERY SPELL. Round 151 fixed this exact fault in hockey and wrote down
+why; soccer kept it.
+
+**BUILT:** `src/soccer/14_tactics.js` (81 lines) on the same contract the other four use (`sportTacTable`,
+`sportTacNow`, `sportTacFit`), the engine hook `scTacApp` in `pickApp`, and the axis drawn and wired on soccer's own
+squad page (`55_squad.js`, since soccer keeps `sportTacticsView` and not core's team page), storing through
+`S.tac` → `SEA.tac` with `noteChoice("t",...)` so it replays exactly as the other sports' axes do.
+
+**TWO TRAPS THIS AVOIDED, both of the shape this repo's list warns about:**
+- Soccer's `ctx.tm` is `{home,away}`, an OBJECT, where hockey's is indexed `ctx.tm[0]/[1]`. Copying hockey's hook
+  verbatim passes `undefined` and the whole feature silently does nothing.
+- `scShapeOf` answers a FLAT object; hockey's answers `{sk:...}`. Reading hockey's flat made every fit come out 0
+  there, which is recorded in its own module.
+
+**MEASURED, 8 seasons, 144 of the user's matches an arm (Arsenal), engine 63:**
+
+| approach | GF/g | GA/g | goals/g | W | D |
+|---|---|---|---|---|---|
+| bal (the plan decides, as before) | 2.65 | 1.15 | 3.80 | 96 | 18 |
+| press | 2.65 | 1.13 | 3.78 | 90 | 23 |
+| block | 2.38 | 0.98 | **3.36** | 94 | 21 |
+| wing | 2.77 | 1.00 | 3.77 | 104 | 21 |
+| direct | 2.43 | 1.11 | 3.54 | 95 | 21 |
+
+Rule 1 holds: `block` takes 0.44 goals a game OUT OF THE MATCH at both ends, which is what "fewer chances either
+way" promises, and `wing` scores most. And no approach is measurably best: wing's +8 wins over bal sits at 8.1 SE,
+ratio 1.0, so the choice changes the texture of the match without a right answer, which is Ian's rule.
+
+**ENGINE 59 PROVEN UNTOUCHED BY IDENTITY, not by a hash:** with the gate off, `sportTacTable()` is null, no buttons
+draw, no fit words, the hook returns null on every arm, and all five arms produce the same 2.07 GF, 1.07 GA, 43 W,
+11 D over 72 matches.
+
+**OPEN, for the gate at the end:** the league-wide goal rate (only the user's club uses a standing approach, one
+club in twenty, so it should not move) against ARCHITECTURE.md's band. Arsenal is one club and one club is not the
+sport.
 
 ### OVERNIGHT PLAN BY TIMESTAMP, REVISED 22:50 ON WHAT THE CODE ACTUALLY HOLDS. Heartbeat 04f0cd67 live.
 

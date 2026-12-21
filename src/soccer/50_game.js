@@ -615,7 +615,16 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
      person's from the gameplan they picked */
   const pickApp=(side)=>{
     const m=st.mode[side];
-    if(humans[side]){ if(m==="safe")return "press"; if(m==="aggressive")return "block";
+    if(humans[side]){
+      /* round 172 (engine 63): your own standing approach, if you have set one. Before this a human side's
+         approach came from its PLAN alone, and on Balanced, the default every career starts on, it was
+         rng.pick(["wing","direct"]): RANDOM EVERY SPELL. Two of the four approaches were unreachable except by
+         coin flip. Round 151 fixed the same fault in hockey. With none set, the old mapping stands exactly.
+         ctx.tm is {home,away} here, an OBJECT, where hockey's is indexed ctx.tm[0]/[1]: copying hockey's line
+         verbatim passes undefined and the whole feature silently does nothing. */
+      const own=(typeof scTacApp==="function"&&ctx&&ctx.tm)?scTacApp(side==="home"?ctx.tm.home:ctx.tm.away):null;
+      if(own)return own;
+      if(m==="safe")return "press"; if(m==="aggressive")return "block";
       return rng.pick(["wing","direct"]) }
     const e=(side==="home"?gap:-gap);
     const w=(e>60?[3,1,3,1]:e<-60?[1,4,1,3]:[2,2,2,2]).map((x,i)=>APPROACH_KEYS[i]===fav[side]?x*SC.favW:x);
