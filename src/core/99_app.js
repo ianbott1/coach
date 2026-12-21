@@ -128,7 +128,7 @@ function hlFullLabel(){ return (typeof HL_SPORT!=="undefined"&&HL_SPORT.fullLabe
    because the engine still reads S.plans and nothing else, so a rewatch of an old game is unchanged when the
    default changes later. S.plans is cleared each summer (the summer commit below); the standing order is not. */
 function planDef(){ const d=S.planDef; return d&&typeof PLANS!=="undefined"&&PLANS[d]?d:null }
-/* round 162 (engine 63): a gameplan you have never touched resolves to YOUR ASSISTANT, not to Balanced. Measured
+/* round 172 (engine 63): a gameplan you have never touched resolves to YOUR ASSISTANT, not to Balanced. Measured
    20 Dec (tools/measure/plan-cost.js, six seasons a cell): Balanced collects a fit of 0 for every club, since
    bsFitZ returns 0 for it, while the plan a roster suits collects BS17.e*|z|. Arizona leans contact and wins 66.7
    on the default against 79.0 on Small ball; Minnesota leans power and wins 59.8 against 77.8 on Swing for the

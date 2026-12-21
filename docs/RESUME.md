@@ -2572,13 +2572,21 @@ Say the weakness plainly: ratio 1.4 is suggestive, not conclusive. What carries 
 registered first, the direction is right on both clubs, the wrong extreme is negative on both, and the neutral
 control is null.
 
-**The assistant captures the whole gain while picking the fitting plan only a third of the time.** California's
-default arm: +0.38 over balanced and +0.00 against explicit safe, on picks of balanced 72 / safe 69 / aggressive 51.
-So the staff noise costs nothing measurable here, which is NOT what I predicted (I said it would land between).
+California's default arm came out at +0.38 over balanced and +0.00 against explicit safe, on picks of
+balanced 72 / safe 69 / aggressive 51. That LOOKS like the assistant capturing the whole gain on a third of the
+picks, and it is 0.55 and 0.51 SE on ONE club, which cannot tell zero loss from a large one. Not a finding yet.
 
-**BOTH FOOTBALLS UNDER-DELIVER AGAINST ROUND 94'S TARGET, so this is football's number and not pro football's.**
-College 0.50 of 12 is 4.2 points of win chance; pro 0.94 of 17 is 5.5. The target is 8 to 15. The bigger cfb cap
-(111 against 83) and bigger aggressive shift (+8.1 against +6.7) do NOT make its plan matter more.
+**THE "BOTH FOOTBALLS UNDER-DELIVER" HEADLINE I FIRST WROTE HERE WAS WRONG, and so was what I told Ian about pro
+football's 5.5 against "a target of 8 to 15".** Round 94's target is specific: "about 8 points of win chance at even
+for a roster ONE LEAGUE SPREAD off the average, held to 15". So the test is where a club SITS in spreads. Measured
+(best plan's fit across every club, six seeds): cfb mean 27.1, spread 11.6, one spread = 38.7; nfl mean 12.7,
+spread 4.6, one spread = 17.2. California 0.89 spreads, Houston 0.65, Miami exactly 1.00, Arizona 1.96, and the two
+clubs I first read as sports, Kansas State -0.37 and Denver 0.26, are both BELOW average, which is why both read null.
+**And round 94's OWN measurement of delivery was cfb 3.8 median / 8.6 at the 90th and nfl 5.0 / 9.2.** My 4.2 (cfb,
+~0.77 spreads) and 5.5 (nfl, ~1.5 spreads) land ON those medians. So nothing has regressed and football delivers
+what round 94 measured it delivering. The 8-at-one-spread figure was the DESIGN target and round 94's own median was
+already 3.8 to 5.0 when it shipped: the two never agreed. At these sample sizes (SE 2.4 to 2.9 points of win chance)
+I cannot separate "on target" from "half of target", so no engine change is justified on this evidence.
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
 - **Does round 94's design target go up?** Pro football's gameplan delivers about 5.5 points of win chance against a
