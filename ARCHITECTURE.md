@@ -6659,6 +6659,32 @@ penalty a further 3: the cost reaches play, but weakly enough that six seasons o
 is why the arm table above reads flat. Contrast hockey, where the same three arms gave 280-392, 292-380 and
 185-487 and the cost was worth 107 games.
 
+**19. THE PLAYER'S BASEBALL CLUB LOSES ABOUT 20 GAMES A SEASON TO IDENTICAL OPPONENTS, ON THE LIVE ENGINE.** This
+is the deferred `STRONG=40` control, finally run, and it found more than it was built to settle.
+`bs-rating-decides.js` sets MY club to `STRONG` and **every other club to 40**, so `STRONG=40` makes all thirty
+identical; `talent.base` is refreshed from the rosters and reads **mine 994, theirs 994**, and every seed reports
+`held yes`, so the clubs really are equal in rating and in the cached strength the sim reads.
+
+| arm, five seeds, engine 59 | my club's wins | the identical 40-clubs |
+|---|---|---|
+| ask0 (every live question answered with option 0) | 53, 69, 61, 66, 58 = **61.4** | 81.5 avg |
+| sim (the computer manager runs my club) | 58, 75, 56, 67, 51 = **61.4** | 81.5 avg |
+
+**Handing the club to the computer manager changes nothing**: the per-seed records differ, so `MODE=sim` does take
+effect, and the means land on the same 61.4. So this is NOT the harness answering prompts badly, and it is a direct
+breach of the design rule that a player who sims is not punished.
+
+The honest caveat: identical clubs spread very widely. At rating 40 the other 29 range **lo 52 to hi 114** in a
+season (seeds 1-3: 57/114, 59/104, 52/104), so my club's 61 sits inside their range in two seeds of three and below
+their worst in one. But their mean is an average of 29 clubs a season while mine is one club over five, so the
+20-win gap is about five standard errors on my side's own spread (51 to 75, sd ~9).
+
+Two things this implies and does not prove: the player's games are played by the match engine while every other
+club's are resolved by the league sim, so the gap lives between those two; and `setAll` sets the 24 ATTRIBUTES to
+40 as well as `.r`, so a bottom-up engine reading attribute 40 may simply be harsher than `base` 994 implies, which
+would be a calibration mismatch between engine and sim rather than a handicap. Neither is measured. **Whether the
+other six sports share it is unmeasured and is the next thing to run.**
+
 **Nothing records a per-player position per season.** `seasonEntry` holds rec, result, champion, honours, group,
 score and coach, and its one `pos` is the club's LEAGUE TABLE position. So a converted man's history does not
 remember the conversion.
