@@ -2887,10 +2887,13 @@ function seatListHTML(my,i){
   for(let j=0;j<R.length;j++){
     if(j===i||!R[j])continue;
     const m=R[j], c=(typeof oopCostAt==="function")?oopCostAt(m,i):0;
-    rows.push({j:j, n:m.n, r:m.r, cost:c, words:(typeof oopWords==="function")?oopWords(m,i):"",
+    rows.push({j:j, n:m.n, r:m.r, cost:c, tier:(typeof oopTier==="function")?oopTier(m,i):0,
+               eff:(typeof oopR==="function")?oopR(m,i):m.r, words:(typeof oopWords==="function")?oopWords(m,i):"",
                pos:(typeof POS!=="undefined"&&POS.length)?POS[((typeof oopNat==="function"?oopNat(m,j):null)??(j%POS.length))%POS.length].p:""});
   }
-  rows.sort((a,b)=>(a.cost-b.cost)||(b.r-a.r));
+  /* by how far the seat is from his own spot, then by what he would actually be worth there. Sorting on the cost
+     ranked a poor man above a better one, because the cost scales with the rating it takes off. */
+  rows.sort((a,b)=>(a.tier-b.tier)||(b.eff-a.eff)||(b.r-a.r));
   const seat=(typeof POS!=="undefined"&&POS.length)?POS[i%POS.length].p:"";
   return `<div class="seatbox"><div class="fnote">Who else can play ${esc(seat)}? Tap a man to put him there; the man in the way takes his place.</div>`
     +rows.slice(0,24).map(x=>`<button class="promo seatopt" data-seatto="${i}:${x.j}" style="display:block;width:100%;text-align:left;margin:2px 0">`

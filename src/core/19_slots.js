@@ -79,6 +79,18 @@ function oopCostAt(p,slot){
   const t=oopTransfer(nat,seat), F=oopFloor();
   if(p.r==null||p.r<=F)return 0;                                   /* nothing to lose */
   return Math.round(p.r-(F+t*(p.r-F))) }
+/* how far this seat is from his own spot: 0 his own, 1 his family, 2 his group, 3 beyond it. The screens sort on
+   this and NOT on the cost, because the cost scales with a man's rating, so ranking by it puts a poor man who loses
+   little above a good one who loses more: a 50-rated tackle sorted above a 70-rated one for the same seat. */
+function oopTier(p,slot){
+  if(!p||typeof POS==="undefined"||!POS.length)return 0;
+  const seat=POS[slot%POS.length], n=oopNat(p,slot); const nat=(n!=null)?POS[n]:null;
+  if(!seat||!nat||!nat.fam||!seat.fam)return 0;
+  if(nat.p===seat.p)return 0;
+  if(nat.fam===seat.fam)return 1;
+  if(nat.side&&seat.side&&nat.side===seat.side)return 2;
+  return 3 }
+
 /* how much of him travels from his spot to this one */
 function oopTransfer(nat,seat){
   return (nat.fam===seat.fam)?OOP.fam
