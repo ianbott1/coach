@@ -6398,6 +6398,74 @@ seasons, 2 pro and 4 college careers): see CHANGELOG-review/integrity.md.
 - Soccer: the Premier League is a little too predictable (rank corr ~0.9).
 - Pro hockey: year-to-year correlation of records 0.40 (NHL ~0.5).
 
+## Round 172 (20-21 December 2026): any man in any slot; engine 63
+
+Ian's biggest roster-shaped ask, from Tier 1 of the 17 December triage, where the triage itself says nothing in
+either agent brief covers it: "In all sports you should not have one substitute available for the starter. You
+should be able to substitute anyone for anyone like in real life", with an out-of-position penalty.
+
+**What was already there**, read rather than assumed, after four gap claims made from greps that night all dissolved:
+depth has been four deep since engine 32 (`11_deep`), but only WITHIN a spot, since slot `i + k*POS.length` is the
+(k+1)th man at spot `i` and "the next fit man" only ever means the next man down that column; the swap that seats
+men was already general (`swapRoles` -> `swapDepth` exchanges any two slots, carries each man's injury with him and
+re-reads the club's strength, which round 82 uses for baseball's staff roles); and a man's own position was never
+stored at all, because the codebase derives it from the slot (`p.p||POS[i%POS.length].p`).
+
+**New `src/core/19_slots.js`.** A man's natural position is stamped at the moment he moves, which is correct because
+every seating before this engine kept him in his own column (a promotion swaps `i` with `i+POS.length` and leaves
+`i%POS.length` alone), so that instant is the last at which his slot still names him. How much of his ability
+travels to a spot he does not play is read off how far it is: `effective = FLOOR + transfer*(r - FLOOR)`, transfer
+0.90 within a family, 0.70 within a group, 0.40 beyond it. `fam` and `side` live on each sport's `POS`; `side` is
+the set of spots a man could credibly cover and NOT a half of the field. One accessor, `oopR`, is what every rating
+read goes through: `teamRating` in football and baseball, `hkUnitR`, `bbUnitR` and `scMean` (which carry
+`teamRating28/29/30` and the injury costs built on them), the three shallow aggregators, and `injuryCost32`.
+
+**The screen.** A "Someone else" control on every starter slot lists every man on the roster, the ones who can cope
+first, each with what it would cost in WORDS and never numbers. An out-of-position starter is marked on his own row
+with the reason under his name, and a displaced man is marked "not his spot" on the bench row.
+
+**Three faults the measurements caught, none findable by reading.**
+1. A flat fine is capped at the seat's own `drop`, so any man whose rating beat the incumbent by more than the cap
+   paid it in full and still came out ahead, however absurd. Brute-forcing all 12,480 swaps over 32 clubs found 23:
+   Houston could seat a 74-rated CORNERBACK AT OFFENSIVE TACKLE, pay the whole 11, and gain 0.72 rating points. No
+   constant fixes that, so the law changed shape to partial transfer.
+2. The floor was `R_INT-20` (36), read off football's scale alone. Measured across every man in all seven games the
+   real scale starts at 20 (soccer's fifth tier 20, the college games 30, the four pro leagues 40), so in three
+   sports the floor sat INSIDE the range and anyone at or below it had nothing left to lose. Soccer had 333
+   cross-position gains, 72% of them involving such a man and 214 at the keeper's seat.
+3. College football moved at ENGINE 59 while pro football did not, with every screen's TEXT identical. It was
+   markup: four gated interpolations each sat on their own line, and an empty one still adds a blank line to
+   `app.innerHTML`, which the screens hash covers. The raw diff was 40 lines of pure indentation. The trap is
+   already in CLAUDE.md from round 137, and this is the third time it has cost time.
+
+**Measured.**
+- **No man gains his club anything by playing a spot he could not cover**, across every swap of every club in all
+  five engines: pro football 12,480 swaps, soccer 26,910, baseball 9,750, hockey 4,416, basketball 2,100. Zero
+  cross-position gains everywhere except 4 at one fifth-tier soccer club whose keeper is rated 22, the worst man in
+  the game, worth 0.03 rating points. The gains that remain are 16, 13, 4, 1 and 238, almost all within a family:
+  a much better man moved into the more important spot of his own kind, which is the call a real coach makes.
+  (Soccer's 238 include 194 same-position swaps, which are its columns not being kept best-first, older than this.)
+- **Drift**: 18,713 men across all seven sports, every one carrying `p.p`, and ZERO whose position disagrees with
+  his column, with zero stamped `np` and zero starters charged where nobody moved. So a man nobody moved is never
+  charged, anywhere. The summer itself is NOT walked: `commitOffseason` needs the draft state the UI builds.
+- **In play, pro football**, 40 seeds and 680 games an arm: one receiver seated at corner takes the club from
+  358-320 and +1.11 points a game to 336-343 and -0.34, a swing of 1.45 a game at about 1.9 SE, and the club's
+  shape changes, so the drive engine sees it and not only the Elo.
+- **In play, hockey** (the deep unit path, `hkUnitR`), 8 seasons and 672 games an arm: the best winger, rated 72,
+  reads 41 in goal, and the club goes from 279-393 and 3.32 against to 184-488 and 3.89 against, 95 extra losses at
+  about 5 SE. It costs at both ends, since the attack loses him too (2.84 goals for to 2.51).
+- **The injury maths agrees with the strength now.** `injuryCost32` compared raw ratings, so the drop behind a
+  starter read as if the next man down the column were in his own spot. With an out-of-position man at corner the
+  cost there falls from -11.91 to -5.10, because the real backup corner behind him is better AT THAT SPOT.
+- **A replay reproduces a seat move exactly**: same names, same `np`, same `talent.base`, same strength after
+  `rebuild()`, on both engines.
+- **Engine 59 identical in all seven**, each against the value measured the same night: cfb 50cb67144a39d95e,
+  nfl 29f442b3887274ff, ncaab 47ad5b5bf0b3a42f, nba a7ae5329b010a0f4, nhl 46e53d6f41e8aa42, epl 4392f062c4e43481,
+  mlb a4dd6bc3b71d9249.
+
+**Open**: the summer is unwalked (above); soccer's columns are not kept best-first; the four new sports are measured
+for the invariant and the screen but only hockey of them is measured in play.
+
 ## Round 166 (17 December 2026): the scoreboard never lies, and do the attributes drive the match?; engine 58
 
 ### The result card flashed a score the game never stood at
