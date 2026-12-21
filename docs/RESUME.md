@@ -894,8 +894,9 @@ read the team's league goals from the scores, which are already validated.
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
 **Next action: finish measuring ANY MAN IN ANY SLOT in the four new sports.** The cost is hooked into all five
-engines and proven not to touch engine 59, and football is measured in play (one misplaced starter swings the margin
-1.45 points a game over 680 games). What is left, in order, all unattended: the hockey play arm now running
+engines and proven not to touch engine 59, and football and hockey are measured in play against a CONTROL arm (the
+same swap with the cost off does nothing: 357-322, while with it on the club reads 336-343, so the cost carries the
+whole 1.76 points a game). What is left, in order, all unattended: the hockey play arm now running
 (`scratchpad/hkplay.js`, a winger in goal) and the same for soccer; draw the seat screen in all five sports that
 have it and read the words by eye; soccer's 194 same-position paying swaps, which are its columns not being kept
 best-first and are older than this feature; and the summer, which `commitOffseason` cannot reach from a probe

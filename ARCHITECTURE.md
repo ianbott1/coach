@@ -6454,9 +6454,14 @@ four, so lines two to four have no control at all. Extending it to every slot is
 - **Drift**: 18,713 men across all seven sports, every one carrying `p.p`, and ZERO whose position disagrees with
   his column, with zero stamped `np` and zero starters charged where nobody moved. So a man nobody moved is never
   charged, anywhere. The summer itself is NOT walked: `commitOffseason` needs the draft state the UI builds.
-- **In play, pro football**, 40 seeds and 680 games an arm: one receiver seated at corner takes the club from
-  358-320 and +1.11 points a game to 336-343 and -0.34, a swing of 1.45 a game at about 1.9 SE, and the club's
-  shape changes, so the drive engine sees it and not only the Elo.
+- **In play, pro football**, THREE arms of 40 seeds and 680 games each, because two arms cannot tell the cost from
+  the swap: no move 358-320 and +1.11 points a game; the same swap with every transfer set to 1, so the cost is
+  zero, 357-322 and +1.42; the same swap with the cost on, 336-343 and -0.34. So the swap itself is worth nothing
+  and the COST carries the whole effect, 1.76 points a game and 21 wins.
+  **And this corrects how the first write-up described the mechanism.** The club's shape changed in BOTH arms, so
+  the change is the swap's and not the cost's: `fbShapeOf` sums `P.w*W[k]*(A[k]-p.r)` and reads `p.r`, never the
+  effective rating. The cost reaches the match through the club's STRENGTH, which is what the sim plays on, not
+  through the drive engine's shape. Saying "the drive engine sees it" was wrong, and only the control arm showed it.
 - **In play, hockey** (the deep unit path, `hkUnitR`), 8 seasons and 672 games an arm: the best winger, rated 72,
   reads 41 in goal, and the club goes from 279-393 and 3.32 against to 184-488 and 3.89 against, 95 extra losses at
   about 5 SE. It costs at both ends, since the attack loses him too (2.84 goals for to 2.51).
