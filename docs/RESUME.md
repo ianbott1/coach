@@ -893,16 +893,17 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: MAKE THE UNTOUCHED GAMEPLAN RESOLVE TO THE ASSISTANT, GATED ON ENGINE 63.** Measured 20 Dec: the
-default plan collects fit 0 in baseball while the correct extreme collects BS17.e*|z|, so every club has a better
-plan than the default and only the direction changes (Arizona, contact: balanced 66.7, safe 79.0; Minnesota, power:
-balanced 59.8, aggressive 77.8). It also splits the two ways of not engaging 12 to 18 wins apart, since Sim ahead
-writes `auto` and a weekly advance keeps `balanced`, against the principle that a player who sims is not punished.
-Fix the DEFAULT, not `bsFitZ`: the fit feeds all 30 clubs and round 94 says its size is intended. The fallbacks to
-change are `99_app.js:13`, `:850` and `:1490`, gated at 63 (62 is taken, so this morning's engine-60 gate stands).
-Then prove engine 59 byte-identical on all seven, build against build, and check the picker draws an honest state
-for auto without naming the pick. The per-man baseball instrument it used to name is REPAIRED and that question is
-SETTLED (see the 12:27 section).
+**Next action: NOTHING ENGINE-SIDE IS QUEUED. ENGINE 63 IS BUILT, MEASURED AND COMPLETE; TWO DECISIONS ARE IAN'S.**
+Shipped on this branch 20 Dec: the untouched gameplan resolves to the assistant at 63 (`planAuto`, five call sites),
+the picker draws an Assistant button, the Play button names it, and the simmed and watched paths now use the SAME
+assistant, so no default is an oracle. All seven pages prove byte-identical at engine 59 after every one of those
+commits. Nothing is pushed and nothing merged.
+Waiting on Ian, and neither blocks other work: (1) whether to raise round 94's design target so the gameplan matters
+more than ~5.5 points of win chance in pro football, which is balance and not a defect; (2) whether engine 63 ships
+as 60 instead, since 60 is still unclaimed and 63 was picked only to clear this morning's gate.
+Unmeasured and available to start without him: COLLEGE FOOTBALL'S PLANS, the one sport of the seven whose gameplan
+has never been measured at all. Same instrument, `PAGE=football-coach.html`, a leaning club and a neutral one,
+16 paired seeds, prediction written before the run.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -2503,6 +2504,47 @@ Minnesota 73.5 where `plan-cost` gave 79.8 on the same seeds. The cause was MY I
 `PLANS=` is an empty string, which is falsy, so the tool fell back to all four arms and `tail -1` printed the
 AGGRESSIVE arm. `PLANS=,` is what selects the default arm. An explicit plan never consults `cpuPlanOf`, which is
 also why the first forced-human run came back byte-identical and told me nothing.
+
+### THE SAME ASSISTANT WHETHER YOU WATCH OR SIM. BUILT AND VERIFIED, 19:04.
+
+`80_season.js:199`, one argument, gated on 63. Until now the user's club took `cpuPlanOf`'s `human=false` branch
+when the game was simmed: the roster fit with NO noise and no opponent term, right in 972 of 972 games. An oracle.
+A watched game (`decideHook` set) went through `assistantPlan` and its `staffReadSD` read.
+
+What that cost, measured before the change with one instrument (`HUMAN=1`, six seeds a club):
+
+| club | simmed | watched | gap |
+|---|---|---|---|
+| Minnesota | 79.8 | 72.0 | -7.83, 2.8 SE |
+| Arizona | 79.0 | 69.8 | -9.17, 4.1 SE |
+
+Pooled over 12 paired seasons, **-8.50 wins of 162 at 5.0 SE**. Watching your own games cost 8.5 wins, so
+"players who sim aren't punished" had been inverted onto the watcher. The asymmetry predates 63 (`simAhead` has
+written `auto` since round 89) but 63 made it everyone's default.
+
+Verified against a prediction written BEFORE the run: both clubs must now reproduce the watched arm exactly.
+Minnesota 72.0 `[71,72,60,76,82,71]`, aggressive 592 / safe 162 / balanced 218. Arizona 69.8 `[88,74,62,72,59,64]`,
+safe 506 / aggressive 220 / balanced 246. Seed for seed, both hit.
+
+The computer clubs' picker two lines below is UNTOUCHED: it is shared by all thirty clubs and moving it would
+recalibrate the league.
+
+**What this gives back, stated plainly:** baseball's headline gain drops. The 79.8 figure was the oracle. Against
+the engine-59 balanced default the assistant is now worth about +12 for Minnesota (72.0 against 59.8) and +3 for
+Arizona (69.8 against 66.7), not +20. That is the price of the default being beatable, and round 109 says the
+default should be beatable.
+
+### PRO FOOTBALL'S GAMEPLAN IS WORTH WHAT ITS FIT CLAIMS. "MAKE IT MATTER" HAS NO ENGINE CHANGE BEHIND IT. 19:04.
+
+Prediction written first (33 Elo is 4.7 points of win chance, so about +0.8 wins of 17), then 16 paired seeds:
+Miami (FitC +33.4) balanced 5.12 / safe 4.06 / aggressive 5.44, the fitting plan +0.31 at 0.4 SE. Arizona
+(FitC -34.6) balanced 3.88 / safe 5.44 / aggressive 4.75, the fitting plan +1.56 at 2.2 SE. **Pooled over 32
+paired seasons: +0.94 wins of 17 at 1.7 SE**, against +0.80 predicted.
+
+So the plan is NOT a no-op in pro football. It delivers roughly 5.5 points of win chance against round 94's target
+of 8 to 15. Making it matter more means RAISING THAT TARGET, which is a balance decision and Ian's call, not a
+defect to fix quietly. Denver showed nothing because Denver is football's neutral club (FitC per seed -59.5, 13.4,
+8.3, 50.0, -10.6, 18.9, mean near 3 against a cap of 83).
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
 
