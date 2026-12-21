@@ -6468,13 +6468,46 @@ four, so lines two to four have no control at all. Extending it to every slot is
 - **The injury maths agrees with the strength now.** `injuryCost32` compared raw ratings, so the drop behind a
   starter read as if the next man down the column were in his own spot. With an out-of-position man at corner the
   cost there falls from -11.91 to -5.10, because the real backup corner behind him is better AT THAT SPOT.
+- **A seating lasts the season it was made in.** It survives a reload, since the move log replays it, but the summer
+  rebuilds player objects from the universe and the stamp goes with them (0 stamped of 1280 after one offseason with
+  a man deliberately seated first). Whether a converted man should stay converted is Ian's call.
 - **A replay reproduces a seat move exactly**: same names, same `np`, same `talent.base`, same strength after
   `rebuild()`, on both engines.
 - **Engine 59 identical in all seven**, each against the value measured the same night: cfb 50cb67144a39d95e,
   nfl 29f442b3887274ff, ncaab 47ad5b5bf0b3a42f, nba a7ae5329b010a0f4, nhl 46e53d6f41e8aa42, epl 4392f062c4e43481,
   mlb a4dd6bc3b71d9249.
 
-**Open**: the summer is unwalked (above); the control reaches one spot per unit in soccer and only line one in
+**Four more faults, found after the first write-up, three of them by the advisor's review and the measurements it
+asked for.**
+4. **The summer was charging clubs that chose nothing.** `oopNat` fell back to `p.p`, and after one offseason at 63
+   two men were charged with nothing stamped (Denver slot 2 by 5, Washington slot 3 by 4): the draft and the
+   signings place men whose `p.p` disagrees with the column they land in, so computer clubs paid for the engine's
+   own roster churn. The earlier "0 of 18,713 disagree" was a fresh league at kickoff and never exercised a summer.
+   A man's position is now his stamp if he was moved, else his column, and NOTHING else. Audited through golden's
+   own loader (a probe cannot reach `commitOffseason`, which needs the draft state the UI builds; `test/golden.js`
+   gained `oopAudit` and `oopSeat`, env-guarded by `OOPCHECK` and `OOPSEAT`): all seven, 18,713 men, 0 charged and
+   0 stamped after the summer.
+5. **A crash on the roster screen.** Seating a receiver at quarterback threw "Cannot read properties of undefined
+   (reading 'toLocaleString')". The stat line was drawn from the SLOT's position, so a seated man was asked for
+   columns his own record does not carry, and football's formatter (`const n=x=>x.toLocaleString()`) threw on the
+   first; the other four sports already guard every field with `||0`.
+6. **The first fix for it was backwards**, which only a measurement in the opposite direction showed. A back seated
+   at corner for a SEASON earns a corner's stats, so drawn from his own spot he read "0 yds, undefined TD
+   (undefined car)" where the slot gave the true "69 tkl, 5 INT, 12 PD". Neither answers it. A stat object records
+   no position, so `oopStatPos` asks the STATS which columns they carry, and the slot wins every tie, which is what
+   keeps 59 untouched. It also had to be gated: the fallback ran at every engine, and since a summer can make `p.p`
+   disagree with a column, an old career's stat line would have moved.
+7. **The seat list sorted a worse man above a better one.** It sorted on the cost, and the cost scales with the
+   rating it takes off, so a 50-rated tackle outranked a 70-rated one for the same seat and the 24 rows shown cut
+   the best candidates. It sorts by tier then by what a man is worth there: EDGE 62, 54, 41, then DT 54, 44, 43, 40,
+   then an LB rated 60 worth 48, correctly below every interior lineman.
+
+**`job`**: `WR2`, `D2`, `SP2` and `SP3` are depth labels for the same job as `WR`, `D` and `SP`, so a move between
+them costs nothing, as a man's own spot does. Round 82's baseball staff swap runs straight through this code. The
+free-lunch probe was reimplementing the tier test and went stale the moment `job` landed, reporting free promotions
+as family gains (football 15 to 39, baseball 12 to 93); it asks the shipped `oopTier` now.
+
+**Open**: the control reaches one spot per unit in soccer and only line one in
 hockey (see the correction); soccer's columns are not kept best-first; the four new sports are measured for the
 invariant and the screen but only hockey of them is measured in play; `fbShapeOf` reads `p.r` and not the effective
 rating, so what the shape change in the play arm is worth is not yet separated from the weights; and the four new
