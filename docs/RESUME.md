@@ -893,9 +893,9 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: STEP 0, the preview build at ENGINE_NOW=63 under dist/, then step 1 the audit, then the core change
-and THE TACTICAL LAYER across all seven games.** One core change (a plan becomes {attack, defend}) plus five data
-sets of weight vectors over channels each sport already models. Every step can be started and finished unattended.
+**Next action: the 22:45 row of the OVERNIGHT PLAN below, the preview build at ENGINE_NOW=63 under dist/ plus the
+audit of every "safe"/"aggressive" site, then each row in time order.** The build is ROADMAP.md line 141, tactics in
+every sport, agreed with Ian and never built. Every row can be started and finished unattended.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -2734,74 +2734,60 @@ has asks with no assistant option at all (4th down is go/punt, the extra point k
 **Cost to be aware of:** a simmed season now fires the in-game asks for the player's club, about 8.6 a match in
 soccer, answered by the fallback. Simming got measurably slower, and the engine-63 goldens will move.
 
-### OVERNIGHT PLAN, 20-21 DECEMBER: THE TACTICAL LAYER, ALL SEVEN GAMES. Written 22:40.
+### OVERNIGHT PLAN BY TIMESTAMP, 20-21 DECEMBER. Written 22:42. Heartbeat 04f0cd67 live every half hour.
 
-**THE GAP.** The whole in-match tactical vocabulary of all seven games is ONE AXIS, THREE POSITIONS
+**THE BUILD: ROADMAP.md line 141, "tactics in every sport (roster decisions included)", agreed with Ian and never
+built.** Its own words, per sport: soccer formations and instructions; basketball pace, scheme and shot profile;
+football run/pass, coverage, blitz; hockey forecheck and line matching; baseball lineup, platoons, bullpen roles,
+bench and minors. Today the whole in-match vocabulary of all seven games is ONE AXIS, THREE POSITIONS
 (safe/balanced/aggressive, plus LIVE_EXTRA push/sit, the same axis again), and `sd` in those entries is DEAD CODE.
-Selection exists (depth chart, rotation, bullpen, staff plan); WHO STARTS IS NOT TACTICS. Football Manager has
-formation, mentality, three phases of instructions, roles and duties, set pieces, opposition instructions.
 
-**WHY ALL SEVEN IN ONE NIGHT IS REALISTIC.** Seven games, FIVE engines (both footballs share `src/football`, both
-basketballs share `src/basketball`). ONE core change (a plan becomes `{attack, defend}`) plus FIVE DATA SETS of
-weight vectors over channels each sport ALREADY models. Round 94 calibrated three plans across all seven in one
-round, so the per-sport cost is precedented.
+Seven games, FIVE engines (both footballs share `src/football`, both basketballs `src/basketball`). ONE core change
+plus five style sets over channels each engine already models, which is why a night covers it.
 
-**THE CHANNELS ALREADY THERE, per engine, which is what makes the styles real and not labels:**
-- football `FB14_FIT`/`FB14.pw`: arm, accuracy, speed, hands, blocking, strength | coverage, tackling, pass rush,
-  strength, speed. **`DEF_MODE` (`50_drives.js:58`) ALREADY HOLDS `prevent` and `pressure`**, set at `:961` and
-  THROWN AWAY at `:1064`.
-- hockey `HK12_FIT`: shooting, passing, skating | checking, defence, reflexes, goalie positioning
-- soccer `SC12_FIT`: finishing, passing, pace | tackling, heading, stamina, positioning, keeper
-- basketball `BB11_FIT`: shooting, finishing (THINNEST: two channels; its defensive channels need locating first)
-- baseball: contact and eye against power | the starter's own lean (`bsSpZ`), so pitching is its defence
+| time | what lands | why it matters to a player |
+|---|---|---|
+| 22:45-23:15 | **Preview build Ian can OPEN** (`ENGINE_NOW=63` in its own folder under `dist/`, never the repo root) + audit every `"safe"`/`"aggressive"` site | without it the night is invisible, as all of 20 December was |
+| 23:15-00:30 | **The core change**: a plan becomes a SET of choices, gated 63, stored strings still resolving | one code path for your club simmed, your club watched and all 29 computer clubs, so parity holds by construction |
+| 00:30-02:00 | **Football: run/pass, coverage, blitz** (`DEF_MODE` prevent/pressure is already half-built at `50_drives.js:58`) | you choose how you attack AND how you defend; the play mix and box score move |
+| 02:00-03:15 | **Hockey: forecheck and line matching** | match your checking line against their scorers |
+| 03:15-04:30 | **Soccer: formation and instructions** | a shape, not a risk dial |
+| 04:30-05:30 | **Basketball: pace, scheme, shot profile** | shoot threes or attack the rim, and defend to match |
+| 05:30-06:30 | **Baseball: platoons, bullpen roles, bench** | the roster decisions the roadmap names |
+| 06:30-07:15 | **Every club gets an identity** + **who on your roster suits your style** (per-man `sportPlanFit`) | opponents have reputations; the line straight to Ian's rule that every pixel is the men's ratings |
+| 07:15-08:00 | Calibration bands per sport, ONE engine-59 proof of all seven, screens by eye | the gate, paid once |
 
-**FIVE FEATURES, ONE CORE CHANGE. Rule 1 (Ian's, and it governs all of them): every style must change WHAT IS SEEN,
-the play mix and the box score. Cut any style that only moves win chance.**
+**RULE 1, IAN'S, GOVERNS EVERY STYLE: it must change WHAT IS SEEN, the play mix and the box score. Cut any style
+that only moves win chance.** The game never says which style is best.
 
-**A. Attack and defence, real styles, every sport.** Two standing choices a game instead of one risk dial.
-Football: air it out / short and safe / grind it out / balanced; get after the passer / keep it in front / stop the
-run / balanced. Hockey: carry it in / shoot from everywhere / dump and chase; tight checking / block shots / press
-the puck. Soccer: pass through them / get it wide / counter at pace; press high / two banks of four / hold the line.
-Basketball: shoot threes / attack the rim; pack the paint / switch everything / press. Baseball: swing for power /
-work the count; power arms / soft stuff / bullpen early.
-Grind it out and Stop the run give the OFFENSIVE LINE real weight, an open item in CLAUDE.md.
+**SETTLE IN FOOTBALL BEFORE WRITING FIVE TABLES:**
+- **Where a style's numbers come from.** `FB14_SHIFT` is annotated "200,000 games a point" and `AGGR` was balanced
+  over 40,000, so these tables are FITTED. Find the tool that made them and time one style. If that runs to hours,
+  build styles as reweightings of the measured `FB14.c` constants that net to zero for an average roster.
+- **Whether each style has a lever.** The football style names came from a grep piped through `cut`, which this
+  repo's own trap list forbids as evidence. Confirm the drive code really has a run/pass split and a variable
+  possession count, and CUT any style without one.
+- **Read `readMod(side)` at `:1064` UNCUT.** `st.dmode` may be CONSUMED for one drive rather than discarded, and
+  the computer defences may already pick a mode. My "thrown away" reading is from a truncated line.
+- **Hockey and soccer move BOTH ends with one dial today**, so a stored "safe" there is NOT
+  `{attack:"safe", defend:"balanced"}`. Each engine's mapping gets written down before its table.
+- **Let the audit choose the data shape.** Keeping `plan` a string with a parallel defence choice touches far fewer
+  `PLANS[plan]` sites than replacing it with an object.
+- **Check the preview build cannot write engine 63 into Ian's existing saves.**
 
-**B. Every club has a tactical identity, readable before you play them.** The computer managers pick from the same
-styles, so each club HAS a way of playing, and the card names it in rank words (`planWhy`, `scoutRanks`). Clubs get
-reputations a player talks about. NEVER says which style is best (Ian's rule).
+**ALSO IN SCOPE once the five sports land, in this order:**
+1. **Standing in-game instructions**: fourth down, two-point and each sport's asks, set once and applied whether you
+   watch or sim. Since `cabfc94b` four sports reach their ask sites for a SIMMED club and fall through to a
+   default, and football's go/punt and kick/two have no assistant answer at all.
+2. **Style reaches team-building**: fit on the draft and free-agency screens, a "for my system" option beside the
+   staff plan's `fa` and `draft`, and computer clubs signing to their identity.
+3. **The drawn match shows the style**, not only the box score (`docs/MATCH-ENGINE.md` for where a plan reaches the
+   drawing).
 
-**C. Change it in-match, and they adjust back.** `LIVE_EXTRA` is push/sit today, the same axis again; widen it to
-the real style set so a match is a tactical argument, not one pre-match setting. The opponent answers.
+**CUT FEATURES, NEVER SPORTS.** If the night runs short the cut order is 3, then 2, then 1, then club identities.
+All five sports ship or the night failed. Say in the morning exactly which landed.
 
-**D. Your roster screen says who suits your style.** `sportPlanFit` is a club-level derivation today; take it per
-man, so the screen says which of your players the style actually fits. This is the line straight to Ian's rule that
-every pixel is determined by their rating, and it joins tactics to selection.
-
-**E. The assistant recommends and explains.** It already exists (`assistantPlan`, `planWhy`); widen it to both axes
-and keep its staff-quality read, so a good read beats it and a bad one does not.
-
-**ORDER OF WORK, each startable and finishable unattended. One line to Ian after each.**
-
-0. **Preview build Ian can OPEN**: `ENGINE_NOW=63` into its own folder under `dist/`, NEVER the repo root.
-   `ENGINE_NOW` is 59 in every built page and a browser has no `process.env`, so no career he starts reaches 63 and
-   20 December's ENTIRE day is invisible to him. This first, or the night repeats that mistake.
-1. **Audit**: grep `src/` RECURSIVELY for `"safe"` and `"aggressive"`, count every site. Known two-plan
-   assumptions: `cpuPlanOf`, `assistantPlan`, `planFitWords`, `planChances`, `PLAN_LEAN`, `PLAN_VS_WORDS`, and
-   `S.plans` holding ONE STRING a step. Below 63 nothing changes and stored strings must still resolve.
-2. **The core change**: a plan becomes `{attack, defend}`, gated at 63, a stored string reading as
-   `{attack:<it>, defend:"balanced"}`. Picker, card, storage, Assistant, all on the new shape. ONE code path: your
-   club simmed, your club watched and every computer club share the tables, so parity holds BY CONSTRUCTION.
-3. **Football end to end** (furthest along: DEF_MODE is half-built). Proves the shape. Features A, B, E.
-4. **Hockey**, then **5. soccer**, then **6. basketball**, then **7. baseball**: style tables from each engine's own
-   channels, each DONE only when its styles move the box score.
-8. **C (in-match adjustment)** and **9. D (per-man suitability)** across all five once the shape is proven.
-10. **Gate ONCE, after the freeze**: each sport's calibration bands in ARCHITECTURE.md, ONE engine-59 proof of all
-    seven, screens read by eye. No paired-seed studies, no proof per commit, no golden re-record.
-
-**IF TIME RUNS SHORT**, the cut order is 9, then 8, then baseball, then basketball. Football and hockey ship or the
-night failed. Say in the morning exactly which landed and which did not.
-
-**DO NOT without Ian:** push to main, publish, merge, re-record a golden, copy to the repo root, run a tier.
+**DO NOT without Ian:** push to main, publish, merge, re-record a golden, copy to the repo root, run a full tier.
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
 - **Does round 94's design target go up?** Pro football's gameplan delivers about 5.5 points of win chance against a
