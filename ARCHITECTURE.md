@@ -6607,7 +6607,32 @@ IDENTICALLY at 62 and 63: mean 0, sd 0, 195 unchanged), over 11,600 league games
 | target | 2.75 | ~27% | ~41% |
 
 **The cap's own share is 0.019, about one standard error: no measurable effect.** The other 0.068 belongs to the
-three gates above, which are earlier round-172 work, not this line. Two level corrections were tried before that
+three gates above, which are earlier round-172 work, not this line.
+
+**The decomposition does not add up, and that is the state it is being left in.** Each gate was then turned off
+ALONE at 63, three seasons on the same seeds each time (every override was first checked to take effect in the
+built page: `scTacOn`, `planAutoV`, `planVsBothV`, `oopOn`, `scUnitR` and `oopCostAt` all assign; only `scMean` is
+a const and was never overridden):
+
+| 63 with | goals/game | league games |
+|---|---|---|
+| nothing off (as built) | 2.649 | 11,610 |
+| the tactics gate off | 2.649 | 11,610 |
+| the plan gate off | 2.650 | 11,610 |
+| the oop gate off | 2.649 | 11,610 |
+| the cap bypassed | 2.668 | 11,611 |
+| **everything off** | **2.736** | **11,602** |
+| engine 62 | 2.736 | 11,602 |
+
+Everything off reproduces engine 62 EXACTLY, game count and all three rates, which validates the method; but no
+single gate moves more than the cap's 0.019, and the parts do not sum to the whole. Note the game counts: every
+single-gate run still plays 11,610 and only the all-off run returns to 62's 11,602, so each one alone leaves the
+universe changed, and in a chaotic sim a changed universe re-randomises the figure. **So the honest statement is
+that soccer at 63 scores 0.087 lower than at 62, that the cap accounts for at most a fifth of it, and that which
+of round 172's other 63-gated changes carries the rest is NOT established.** Decomposing it further means testing
+pairs, at twenty minutes a run. Also worth keeping: `oopOn` off changes the figure at all even though a league-wide
+scan found **0 of 4,680 men stamped and 0 charged**, at kickoff and after a full season, so whatever it does there
+is not the cost being applied. Two level corrections were tried before that
 was known and both were reverted, neither having moved scoring (SC30_OFF left 2.649; the unit gave 2.634).
 So reverting the cap would NOT restore soccer's scoring, and an earlier note here and a message to Ian both said
 it would.

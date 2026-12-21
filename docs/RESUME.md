@@ -1112,7 +1112,9 @@ replied with one line, and stopped. The rule is correct. The input was wrong, an
   bypassed and 2.649 with the cap, against a target of 2.75. The cap's own share is 0.019, about one standard
   error. The other 0.068 belongs to engine 63's three other gates, `scTacOn`, `planAutoV` and `planVsBothV`, all
   earlier round-172 work. **So reverting the cap would not restore soccer's scoring**, and an earlier version of
-  this item said it would. Nothing here needs you: finding which of those three moved it is unattended work.
+  this item said it would. Which of them carries the rest is NOT established: each one turned off alone still reads 2.649 to 2.650, only all
+  of them together return to 62's figure, and the parts do not sum to the whole. Nothing here needs you; decomposing
+  it means testing pairs at twenty minutes a run, and it is unattended work.
 - **Soccer's floor artefact, measured, left as it is.** Over every seat that has a control, four sports show NO
   implausible paying move (football 24,960 swaps, baseball 19,500, hockey 8,832, basketball 4,200). Soccer shows 24,
   all at three fifth-tier clubs, men rated 20, 21, 30 and 20 against seats rated 45, 39, 22 and 22, worth 0.02 to
