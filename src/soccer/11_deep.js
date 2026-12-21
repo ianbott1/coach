@@ -36,9 +36,22 @@ function scFitIn(R,u,H){ return scSlots(u).filter(j=>R&&R[j]&&!(H&&H.has(j))) }
 /* round 172 (engine 63): at his EFFECTIVE rating for this spot (core/19_slots.js oopR), so a man seated where he does not belong is counted for what he is worth there. 0 below 63 and 0 for a man in his own spot. */
 const scMean=(R,J)=>J.length?J.reduce((t,j)=>t+oopR(R[j],j),0)/J.length:null;
 /* a unit's rating as a rating counts it: its first n fit men for most of the game, the next n for the bench share */
+/* ROUND 172: A CLUB COULD RAISE ITS OWN RATING BY BENCHING ITS BEST MIDFIELDER, and it had nothing to do with
+   positions. `st` is the mean of the first n men and `bn` the mean of the next n, blended by P.bench, so a starter
+   contributes (1-bench)/n of himself and a bench man bench/m, where m is how many are actually behind. Those are
+   only comparable while n===m. Central midfield is the ONE unit where they differ: 4-2-3-1 fields three (n=3) and
+   the column is four deep, so m=1, and a bench man is worth more than a starter as soon as bench > m/(n+m) = 0.25.
+   CM's bench is 0.28. Measured on Arsenal: slot 3 held a 94 and slot 21 a 61, and swapping them, which leaves the
+   same four men with the same mean of 80.75, RAISED the club 0.29 rating points and 7.06 Elo. It was every one of
+   soccer's 386 free same-position swaps, and every example the sweep printed was a CM.
+   Capping the bench weight at m/(n+m) makes a bench man worth at most exactly what a starter is worth, so the swap
+   pays nothing. Only CM moves: every other unit has m===n, where the cap is 0.5 and no bench weight reaches it.
+   GATED ON 63, because any fix here moves soccer's ratings, and engine 59 must stay identical. */
 function scUnitR(R,u,H){ const J=scFitIn(R,u,H), n=SC30_NREF[u], P=POS[u]; if(!J.length)return 40;
-  const st=scMean(R,J.slice(0,n)), bn=J.length>n?scMean(R,J.slice(n,2*n)):st;
-  return (1-P.bench)*st+P.bench*bn }
+  const B=J.slice(n,2*n), st=scMean(R,J.slice(0,n)), bn=B.length?scMean(R,B):st;
+  const m=B.length||n;
+  const bw=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=63)?Math.min(P.bench,m/(n+m)):P.bench;
+  return (1-bw)*st+bw*bn }
 function teamRating30(R,H){ let s=0; POS.forEach((P,u)=>{ s+=posW(P)*scUnitR(R,u,H) }); return s+SC30_OFF }
 /* a man hurt: what his unit loses (the next man in, the bench behind him); a man on the bench who'd not get a game
    costs nothing */
