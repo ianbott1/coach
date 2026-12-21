@@ -29,7 +29,8 @@ function bbMen(R,i,H){ const av=bbSlots(i).filter(j=>R&&R[j]&&!(H&&H.has(j))), o
   BB29_SH.forEach((s,k)=>{ if(av[k]!=null){ out.push({p:R[av[k]],j:av[k],s:s,k:k}); tot+=s } });
   if(out.length&&tot<0.999)out.forEach(o=>o.s/=tot);
   return out }
-function bbUnitR(R,i,H){ const M=bbMen(R,i,H); return M.length?M.reduce((t,o)=>t+o.s*o.p.r,0):35 }
+/* round 172 (engine 63): at his EFFECTIVE rating for this spot (core/19_slots.js oopR), so a man seated where he does not belong is counted for what he is worth there. 0 below 63 and 0 for a man in his own spot. */
+function bbUnitR(R,i,H){ const M=bbMen(R,i,H); return M.length?M.reduce((t,o)=>t+o.s*oopR(o.p,i),0):35 }
 function teamRating29(R,H){ let s=0; POS.forEach((P,i)=>{ s+=P.w*bbUnitR(R,i,H) }); return s+BB29_OFF }
 
 /* a summer's strength read on the engine the next season plays (an old career's summer runs on its old engine) */

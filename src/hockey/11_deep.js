@@ -36,7 +36,8 @@ function hkMen(R,i,H,dep){ const sh=hkSh(i,dep), av=hkSlots(i).filter(j=>R&&R[j]
   sh.forEach((s,k)=>{ if(s>0&&av[k]!=null){ out.push({p:R[av[k]],j:av[k],s:s,k:k}); tot+=s } });
   if(out.length&&tot<0.999)out.forEach(o=>o.s/=tot);
   return out }
-function hkUnitR(R,i,H,dep){ const M=hkMen(R,i,H,dep); return M.length?M.reduce((t,o)=>t+o.s*o.p.r,0):40 }
+/* round 172 (engine 63): at his EFFECTIVE rating for this spot (core/19_slots.js oopR), so a man seated where he does not belong is counted for what he is worth there. 0 below 63 and 0 for a man in his own spot. */
+function hkUnitR(R,i,H,dep){ const M=hkMen(R,i,H,dep); return M.length?M.reduce((t,o)=>t+o.s*oopR(o.p,i),0):40 }
 /* the depth sits below the men it joins, so a full squad's rating reads lower (a fresh league 38.9 Elo lower than on
    twelve men, six seeds): put back, so the league's level, its programs (which follow it) and everything read against
    them (orgEdge, the board's targets) stay where they were */

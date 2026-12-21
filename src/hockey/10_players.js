@@ -19,13 +19,16 @@ const PNAMES_L=["Whitfield","Okonkwo","Barrera","Sanders","Colquitt","Adeyemi","
 /* position, share of team strength, backup dropoff, share of injuries, and
    how much the player behind him plays (depth lines about 30%; a backup
    goalie starts about a fifth of games) */
+/* round 172 (engine 63): fam and side feed the out-of-position cost (core/19_slots.js). `side` is the set of spots
+   a man could credibly cover, NOT a half of the field: same spot free, same family cheap, same group dear, further
+   dearest. */
 const POS=[
-  {p:"C",  w:0.17, drop:10, hz:0.20, bench:0.30},
-  {p:"LW", w:0.13, drop:9,  hz:0.19, bench:0.30},
-  {p:"RW", w:0.13, drop:9,  hz:0.19, bench:0.30},
-  {p:"D",  w:0.14, drop:9,  hz:0.19, bench:0.30},
-  {p:"D2", w:0.13, drop:9,  hz:0.18, bench:0.30},
-  {p:"G",  w:0.30, drop:12, hz:0.05, bench:0.22},
+  {p:"C",  w:0.17, drop:10, hz:0.20, bench:0.30, fam:"cen",  side:"skate"},
+  {p:"LW", w:0.13, drop:9,  hz:0.19, bench:0.30, fam:"wing", side:"skate"},
+  {p:"RW", w:0.13, drop:9,  hz:0.19, bench:0.30, fam:"wing", side:"skate"},
+  {p:"D",  w:0.14, drop:9,  hz:0.19, bench:0.30, fam:"d",    side:"skate"},
+  {p:"D2", w:0.13, drop:9,  hz:0.18, bench:0.30, fam:"d",    side:"skate"},
+  {p:"G",  w:0.30, drop:12, hz:0.05, bench:0.22, fam:"g",    side:"goal"},
 ];
 const BENCH=0.28;                        // an average, for anything that needs one number
 function pickInjuredPos(rng){
@@ -41,8 +44,8 @@ const BK=i=>i+POS.length;
 function teamRating(roster){
   if(hkDeep(roster))return teamRating28(roster);   // round 115 (engine 28): every line and pair by its share of the ice (11_deep)
   let s=0;
-  POS.forEach((P,i)=>{const st=roster[i], bk=roster[BK(i)]||st;
-    s+=P.w*((1-P.bench)*st.r+P.bench*bk.r)});
+  POS.forEach((P,i)=>{const st=roster[i], bk=roster[BK(i)]||st;   /* round 172: effective ratings (19_slots) */
+    s+=P.w*((1-P.bench)*oopR(st,i)+P.bench*oopR(bk,i))});
   return s;
 }
 function rosterElo(roster){return ratingToElo(teamRating(roster))}

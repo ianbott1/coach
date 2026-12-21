@@ -18,20 +18,23 @@ const PNAMES_L=["Whitfield","Okonkwo","Barrera","Sanders","Colquitt","Adeyemi","
 "Kponeh","Vasquez","Randle","Diabate","Petrovic","Arroyo","Sissoko","Harlan","Ellsworth"];
 
 /* position, share of team strength, backup dropoff, share of injuries, and how much the man behind plays */
+/* round 172 (engine 63): fam and side feed the out-of-position cost (core/19_slots.js). `side` is the set of spots
+   a man could credibly cover, NOT a half of the field: same spot free, same family cheap, same group dear, further
+   dearest. */
 const POS=[
-  {p:"C",  w:0.055, drop:8,  hz:0.08, bench:0.2},
-  {p:"1B", w:0.055, drop:8,  hz:0.06, bench:0.12},
-  {p:"2B", w:0.055, drop:8,  hz:0.07, bench:0.12},
-  {p:"3B", w:0.055, drop:8,  hz:0.07, bench:0.12},
-  {p:"SS", w:0.06,  drop:8,  hz:0.07, bench:0.12},
-  {p:"LF", w:0.05,  drop:8,  hz:0.06, bench:0.12},
-  {p:"CF", w:0.06,  drop:8,  hz:0.07, bench:0.12},
-  {p:"RF", w:0.055, drop:8,  hz:0.06, bench:0.12},
-  {p:"DH", w:0.05,  drop:7,  hz:0.04, bench:0.15},
-  {p:"SP", w:0.15,  drop:12, hz:0.12, bench:0.4},
-  {p:"SP2",w:0.13,  drop:10, hz:0.11, bench:0.4},
-  {p:"SP3",w:0.12,  drop:9,  hz:0.11, bench:0.4},
-  {p:"CL", w:0.07,  drop:8,  hz:0.08, bench:0.45},
+  {p:"C",  w:0.055, drop:8,  hz:0.08, bench:0.2,  fam:"c",      side:"bat"},
+  {p:"1B", w:0.055, drop:8,  hz:0.06, bench:0.12, fam:"corner", side:"bat"},
+  {p:"2B", w:0.055, drop:8,  hz:0.07, bench:0.12, fam:"mid",    side:"bat"},
+  {p:"3B", w:0.055, drop:8,  hz:0.07, bench:0.12, fam:"corner", side:"bat"},
+  {p:"SS", w:0.06,  drop:8,  hz:0.07, bench:0.12, fam:"mid",    side:"bat"},
+  {p:"LF", w:0.05,  drop:8,  hz:0.06, bench:0.12, fam:"of",     side:"bat"},
+  {p:"CF", w:0.06,  drop:8,  hz:0.07, bench:0.12, fam:"of",     side:"bat"},
+  {p:"RF", w:0.055, drop:8,  hz:0.06, bench:0.12, fam:"of",     side:"bat"},
+  {p:"DH", w:0.05,  drop:7,  hz:0.04, bench:0.15, fam:"dh",     side:"bat"},
+  {p:"SP", w:0.15,  drop:12, hz:0.12, bench:0.4,  fam:"sp",     side:"arm"},
+  {p:"SP2",w:0.13,  drop:10, hz:0.11, bench:0.4,  fam:"sp",     side:"arm"},
+  {p:"SP3",w:0.12,  drop:9,  hz:0.11, bench:0.4,  fam:"sp",     side:"arm"},
+  {p:"CL", w:0.07,  drop:8,  hz:0.08, bench:0.45, fam:"rp",     side:"arm"},
 ];
 const BS_HIT=[0,1,2,3,4,5,6,7,8], BS_SP=[9,10,11], BS_CL=12;
 const BENCH=0.2;
@@ -47,8 +50,9 @@ function playerName(rng){ const f=rng.pick(PNAMES_F), l=rng.pick(PNAMES_L); retu
 const BK=i=>i+POS.length;
 function teamRating(roster){
   let s=0;
+/* round 172 (engine 63): at his EFFECTIVE rating for this spot (core/19_slots.js oopR), so a man seated where he does not belong is counted for what he is worth there. 0 below 63 and 0 for a man in his own spot. */
   POS.forEach((P,i)=>{const st=roster[i], bk=roster[BK(i)]||st;
-    s+=P.w*((1-P.bench)*st.r+P.bench*bk.r)});
+    s+=P.w*((1-P.bench)*oopR(st,i)+P.bench*oopR(bk,i))});
   return s;
 }
 function rosterElo(roster){return ratingToElo(teamRating(roster))}

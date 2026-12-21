@@ -16,13 +16,16 @@ const PNAMES_L=["Whitfield","Okonkwo","Barrera","Sanders","Colquitt","Adeyemi","
 "Kponeh","Vasquez","Randle","Diabate","Petrovic","Kuminga","Sissoko","Harlan","Ellsworth"];
 
 /* unit, share of team strength, backup dropoff, share of injuries, bench share */
+/* round 172 (engine 63): fam and side feed the out-of-position cost (core/19_slots.js). `side` is the set of spots
+   a man could credibly cover, NOT a half of the field: same spot free, same family cheap, same group dear, further
+   dearest. */
 const POS=[
-  {p:"GK", w:0.14, drop:12, hz:0.05, bench:0.10},
-  {p:"CB", w:0.18, drop:9,  hz:0.19, bench:0.25},
-  {p:"FB", w:0.14, drop:8,  hz:0.19, bench:0.28},
-  {p:"CM", w:0.22, drop:9,  hz:0.21, bench:0.28},
-  {p:"W",  w:0.15, drop:9,  hz:0.18, bench:0.32},
-  {p:"ST", w:0.17, drop:10, hz:0.18, bench:0.28},
+  {p:"GK", w:0.14, drop:12, hz:0.05, bench:0.10, fam:"gk", side:"goal"},
+  {p:"CB", w:0.18, drop:9,  hz:0.19, bench:0.25, fam:"cb", side:"out"},
+  {p:"FB", w:0.14, drop:8,  hz:0.19, bench:0.28, fam:"fb", side:"out"},
+  {p:"CM", w:0.22, drop:9,  hz:0.21, bench:0.28, fam:"cm", side:"out"},
+  {p:"W",  w:0.15, drop:9,  hz:0.18, bench:0.32, fam:"w",  side:"out"},
+  {p:"ST", w:0.17, drop:10, hz:0.18, bench:0.28, fam:"st", side:"out"},
 ];
 /* round 109 (engine 23; Ian chose "in between": goalies, starting pitchers and key players matter more, skaters and
    hitters move moderately): the keeper is one man, and a 20-point worse one moved the chance 3.6 points (r109 probe.js);
@@ -43,8 +46,8 @@ const BK=i=>i+POS.length;
 function teamRating(roster){
   if(scDeep(roster))return teamRating30(roster);   // engine 30: four deep (11_deep)
   let s=0;
-  POS.forEach((P,i)=>{const st=roster[i], bk=roster[BK(i)]||st;
-    s+=posW(P)*((1-P.bench)*st.r+P.bench*bk.r)});
+  POS.forEach((P,i)=>{const st=roster[i], bk=roster[BK(i)]||st;   /* round 172: effective ratings (19_slots) */
+    s+=posW(P)*((1-P.bench)*oopR(st,i)+P.bench*oopR(bk,i))});
   return s;
 }
 function rosterElo(roster){return ratingToElo(teamRating(roster))}

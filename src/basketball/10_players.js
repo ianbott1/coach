@@ -17,12 +17,15 @@ const PNAMES_L=["Whitfield","Okonkwo","Barrera","Sanders","Colquitt","Adeyemi","
 "Kponeh","Vasquez","Randle","Diabate","Petrovic","Kuminga","Sissoko","Harlan","Ellsworth"];
 
 /* position, share of team strength, backup dropoff, share of injuries */
+/* round 172 (engine 63): fam and side feed the out-of-position cost (core/19_slots.js). `side` is the set of spots
+   a man could credibly cover, NOT a half of the field: same spot free, same family cheap, same group dear, further
+   dearest. */
 const POS=[
-  {p:"PG", w:0.22, drop:12, hz:0.20},
-  {p:"SG", w:0.20, drop:11, hz:0.20},
-  {p:"SF", w:0.20, drop:11, hz:0.20},
-  {p:"PF", w:0.19, drop:11, hz:0.20},
-  {p:"C",  w:0.19, drop:12, hz:0.20},
+  {p:"PG", w:0.22, drop:12, hz:0.20, fam:"pg",   side:"per"},
+  {p:"SG", w:0.20, drop:11, hz:0.20, fam:"wing", side:"per"},
+  {p:"SF", w:0.20, drop:11, hz:0.20, fam:"wing", side:"per"},
+  {p:"PF", w:0.19, drop:11, hz:0.20, fam:"big",  side:"post"},
+  {p:"C",  w:0.19, drop:12, hz:0.20, fam:"big",  side:"post"},
 ];
 const BENCH=0.20;                        // the bench's share of the minutes
 function pickInjuredPos(rng){
@@ -40,8 +43,8 @@ const BK=i=>i+POS.length;
 function teamRating(roster){
   if(bbDeep(roster))return teamRating29(roster);   // round 116 (engine 29): all three at each spot by their minutes (11_deep)
   let s=0;
-  POS.forEach((P,i)=>{const st=roster[i], bk=roster[BK(i)]||st;
-    s+=P.w*((1-BENCH)*st.r+BENCH*bk.r)});
+  POS.forEach((P,i)=>{const st=roster[i], bk=roster[BK(i)]||st;   /* round 172: effective ratings (19_slots) */
+    s+=P.w*((1-BENCH)*oopR(st,i)+BENCH*oopR(bk,i))});
   return s;
 }
 function rosterElo(roster){return ratingToElo(teamRating(roster))}

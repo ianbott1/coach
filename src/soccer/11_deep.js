@@ -33,7 +33,8 @@ let SC30_SL=null;
 function scSlots(u){ if(!SC30_SL){ const P=POS.length; SC30_SL=POS.map((_,s)=>Object.freeze(Array.from({length:SC30_DEPTH},(_,k)=>s+k*P))) } return SC30_SL[u%POS.length] }
 /* the fit men in unit u, in the roster's order (slots) */
 function scFitIn(R,u,H){ return scSlots(u).filter(j=>R&&R[j]&&!(H&&H.has(j))) }
-const scMean=(R,J)=>J.length?J.reduce((t,j)=>t+R[j].r,0)/J.length:null;
+/* round 172 (engine 63): at his EFFECTIVE rating for this spot (core/19_slots.js oopR), so a man seated where he does not belong is counted for what he is worth there. 0 below 63 and 0 for a man in his own spot. */
+const scMean=(R,J)=>J.length?J.reduce((t,j)=>t+oopR(R[j],j),0)/J.length:null;
 /* a unit's rating as a rating counts it: its first n fit men for most of the game, the next n for the bench share */
 function scUnitR(R,u,H){ const J=scFitIn(R,u,H), n=SC30_NREF[u], P=POS[u]; if(!J.length)return 40;
   const st=scMean(R,J.slice(0,n)), bn=J.length>n?scMean(R,J.slice(n,2*n)):st;
