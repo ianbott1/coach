@@ -893,10 +893,10 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: ITEM 1 OF THE NIGHT'S PLAN below, then 2, 3, 4, 5, 6, 7 in order.** Pro football's `situational()`
-fix is built and its 16-seed run in flight; after it, verify hockey, basketball and baseball on the same four arms,
-then the headline: ungate the opponent's counter in those four sports so every manager's plan is read, not only
-yours. Every item below can be started and finished unattended.
+**Next action: STEP 0 OF THE NIGHT'S PLAN, a preview build at ENGINE_NOW=63 under dist/ that Ian can open, then
+step 1, reading football's drive and play-selection code, then the TACTICS build itself.** The three-notch risk
+dial is the whole in-match tactical layer in all seven games, and replacing it in both footballs is the night's
+work. Every step can be started and finished unattended.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -2735,48 +2735,65 @@ has asks with no assistant option at all (4th down is go/punt, the extra point k
 **Cost to be aware of:** a simmed season now fires the in-game asks for the player's club, about 8.6 a match in
 soccer, answered by the fallback. Simming got measurably slower, and the engine-63 goldens will move.
 
-### THE NIGHT'S PLAN, 20-21 DECEMBER. Written 22:21 with Ian going to bed. NOTHING HERE WAITS ON HIM.
+### THE NIGHT'S PLAN, REWRITTEN 22:35 AFTER IAN CALLED THE FIRST ONE TINKERING. HE WAS RIGHT.
 
-**HEADLINE: THE GAMEPLAN BECOMES A CONTEST. Every manager's plan is read by their opponent, all five sports,
-gated at 63.** Today's measurement is what makes it buildable: the opponent term is 1.5 to 2x the roster fit
-(pro football 2.08x, hockey 1.66x, soccer 1.58x, pro basketball 1.54x, baseball 0.38x) and changes which plan is
-right in 31 to 52 percent of games, and until tonight only the PLAYER'S side ever paid it. That is both the
-realistic game (a real opponent reads your shape) and the fix for a player being worse off than a computer manager
-with the same roster.
+The first version had seven items of which SIX were checking, and its "headline" was changing `humans[sd]` to
+`(humans[sd]||planVsBothV())` in four files. A player would notice nothing. Ian's own test in CLAUDE.md: would a
+player notice this and tell a friend? Every item failed it.
 
-Where tonight starts, stated exactly, because today only half-did it: the `humans[sd]` conflation is fixed in all
-five sports (your club is yours whether you watch or sim), but the counter itself is ungated ONLY IN SOCCER. In
-football, hockey, basketball and baseball your club still pays a counter no computer club pays. So soccer's exact
-0.00 proves watch-equals-sim, NOT player-equals-computer-manager.
+**THE REAL GAP, found by reading rather than measuring. The entire in-match tactical vocabulary of all seven games
+is ONE AXIS WITH THREE POSITIONS:**
+```
+safe / balanced / aggressive          (plus LIVE_EXTRA push/sit, the same axis again)
+```
+and the `sd` field in those entries is DEAD CODE (`80_season.js:167`, assigned and never read, established
+20 Dec). Selection exists (depth chart, baseball's rotation and bullpen, the staff plan for free agency and the
+draft), but WHO STARTS IS SELECTION, NOT TACTICS. Football Manager has formation, mentality, three phases of
+instructions, roles and duties per man, set pieces, opposition instructions. We have a risk dial.
+**I spent 20 December measuring whether the dial is worth one win. The finding that mattered was that the dial is
+all there is.**
 
-**ORDER OF WORK. One line to Ian after each piece.**
+**AND IAN CANNOT OPEN ANY OF 20 DECEMBER'S WORK.** `ENGINE_NOW` is 59 in every built page and a browser has no
+`process.env`, so every career he starts is engine 59. The Assistant default, the picker's Assistant button, the
+Play button's label and the watch/sim parity fix are all behind a 63 gate with NO route to it from the UI. A whole
+day of gated work that nobody can see. Fix this FIRST.
 
-1. **Finish pro football's residual.** `situational()` now applies to your side at 63 (`50_drives.js:532`), built
-   and parse-checked; the 16-seed run is in flight. Done when the safe arm is within noise of zero like soccer's.
-2. **The same four arms in hockey, pro basketball and baseball** (`scratchpad/gapnull.js`, change PAGE and TEAM,
-   16 seeds, balanced and safe). The flag fix is already in all five, so this is verification, not building. Any
-   sport that does not come back near zero gets the same treatment football just had.
-3. **THE HEADLINE: ungate the counter in football, hockey, basketball and baseball**, the way soccer's `ampE`
-   already is (`(humans[sd]||planVsBothV())&&planVsV()`). Each sport's amplitude function: `50_drives.js:165`
-   region, `hockey/50_game.js:393`, `basketball/50_game.js:432`, `baseball/50_game.js:428`.
-4. **MEASURE THE PARITY THAT IAN'S RULE IS ACTUALLY ABOUT, which has never been run:** the same club, same seeds,
-   once as the player's and once left to the computer, and compare. New tool `tools/measure/manager-parity.js`.
-   This is the number that says whether "simming does about what the computer managers do" is true. Write the
-   prediction before the run.
-5. **Calibration.** Ungating the counter changes all 30 clubs in four sports, so check the targets in
-   ARCHITECTURE.md (round 94's 8-to-15 points, and each sport's scoring and results bands) before calling it done.
-   A target that moves outside its band means the counter needs its K or cap retuned, not reverting.
-6. **Prove engine 59 identical on all seven** (`scratchpad/e59proof.sh`). Mandatory: core and five sports changed.
-   Note the script's `jobs -r` throttle does not cap under `sh`, which is why it has serialised and twice been
-   killed before printing its summary; read the per-page files in `scratchpad/e59/` instead of waiting for the line.
-7. **Notes:** the round's entry in ARCHITECTURE.md with what was measured, and this file's Next action rewritten.
+**HEADLINE: TACTICS. Replace the three-notch dial with a real tactical layer, both footballs end to end.**
+Done by morning means: Ian opens pro football, chooses HOW HE ATTACKS and HOW HE DEFENDS, reads the opponent's
+identity on the card, and sees the difference in the watched game's play mix and box score.
 
-**DO NOT, without Ian:** push to main, publish, merge, re-record any golden (the build list is open all night, and
-recording while it is open is what made round 151 record three times), or run a full tier. State what a tier could
-discover that the goldens and targeted tests cannot before even considering one; tonight the answer is thin.
+**ORDER OF WORK.**
 
-**If something blocks:** take the next numbered item rather than stopping, and say in the morning which was skipped
-and why. The engine gate is what lets all of this ship without touching a released career.
+0. **A preview build Ian can actually open.** `ENGINE_NOW=63` into its own folder under `dist/` (NEVER the repo
+   root: step 6 of the release procedure is what publishes, and version.json banners any page whose BUILD_ID
+   differs). Give him the path in the morning line. Without this the whole night is invisible again.
+1. **Read football's drive and play-selection code before naming a single style.** The levers that already exist
+   there decide the list; styles invented first would be labels over nothing.
+2. **Two choices a game: how you attack, how you defend**, a few styles each. Each style is a weight vector over
+   the roster's shape WITH a named counter in the opponent's shape. `FB14_FIT` (`50_drives.js:171`) and the vs
+   table (`:195`) already have exactly that form for two plans, which is why this is a build and not a fantasy.
+3. **Every style must change WHAT IS SEEN:** the play mix and the box score. Cut any style that only moves win
+   chance. That is the difference between tactics and a dial.
+4. **Computer managers use the same styles**, so every opponent has an identity. The card describes it in rank
+   words (`planWhy`, `scoutRanks`) and NEVER says which style is best (Ian's rule).
+5. **One code path at 63.** Your club simmed, your club watched and every computer club get the same fit table,
+   the same counter and the same Assistant picker; `humans[sd]` means only that someone answers the calls.
+   Parity then holds BY CONSTRUCTION, checked once by exact identity (a club on Assistant as yours against the
+   same club left to the computer). That replaces the old plan's items 1, 2 and 4 entirely.
+6. **Gate ONCE, after the freeze:** football's calibration bands from ARCHITECTURE.md, one engine-59 proof of all
+   seven, and the screens read by eye. No paired-seed studies, no proof per commit, no golden re-record.
+
+**BEFORE CHANGING THE DATA SHAPE:** grep `src/` RECURSIVELY for `"safe"` and `"aggressive"` and count the sites.
+Known two-plan assumptions: `cpuPlanOf`, `assistantPlan`, `planFitWords`, `planChances`, `PLAN_LEAN`,
+`PLAN_VS_WORDS`, and `S.plans` holding ONE STRING a step. Below 63 nothing changes and stored plan strings must
+still resolve.
+
+**Also stale, do not re-measure, the build replaces them:** since `cabfc94b` the simmed user plays FIT plus the
+counter while the Assistant still picks from FITC, blind to the opponent, so every engine-63 default figure from
+20 December is out of date.
+
+**DO NOT, without Ian:** push to main, publish, merge, re-record any golden, copy anything to the repo root, or
+run a full tier.
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
 - **Does round 94's design target go up?** Pro football's gameplan delivers about 5.5 points of win chance against a
