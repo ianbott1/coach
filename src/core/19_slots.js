@@ -43,15 +43,17 @@ function oopNext(){ return typeof ENGINE_NOW!=="undefined"&&ENGINE_NOW>=63 }
 
        effective = FLOOR + transfer * (r - FLOOR)
 
-   FLOOR is R_INT-20. R_INT (56 in every sport) is the engine's own reference rating, and twenty under it is below
-   any professional starter these leagues generate. A great player therefore loses more in absolute terms than a
-   poor one, which is the point: his edge is what fails to travel.
+   FLOOR is 20: the lowest rating any of the seven games generates, measured across every man in all of them
+   (soccer's fifth tier bottoms out at 20, college football and college basketball at 30, the four pro leagues at
+   40). So a man playing a spot he cannot play is worth what the worst professional in the game is worth, which is
+   the meaning the law needs. A great player therefore loses more in absolute terms than a poor one, which is the
+   point: his edge is what fails to travel.
 
-   This also bounds the absurd move for good. The most a cross-spot man can read is FLOOR+0.40*(99-FLOOR), about 61,
-   so a club can only gain by it when the incumbent is worse than that AND the mover is far better: a desperate
-   call, which is the only time it should be on. */
+   It was R_INT-20 (36) first, read off football's scale alone, and soccer measured the fault: with 195 clubs its
+   ratings run 20 to 97, so the floor sat well INSIDE the range and 72% of its 333 cross-position gains involved a
+   man at or below it, who by construction has nothing left to lose. */
 const OOP={fam:0.90, side:0.70, cross:0.40};     /* how much of him travels */
-function oopFloor(){ return (typeof R_INT!=="undefined"?R_INT:56)-20 }
+function oopFloor(){ return 20 }
 
 function oopPosAt(slot){ return (typeof POS!=="undefined"&&POS.length)?POS[slot%POS.length]:null }
 
