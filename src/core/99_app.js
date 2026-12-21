@@ -724,6 +724,12 @@ function swapDepth(sea,i,team){
   if(i&&i.tr){ if(typeof tdApply==="function")tdApply(sea,i.tr); return }   // round 83: a trade, kept in its place among the day's moves
   // round 82: two roles traded (baseball's staff: a starter to the closer's job and back), kept like a promotion
   if(typeof i==="object"&&i.j!==undefined){ const R=sea.roster&&sea.roster[tm], a=i.i, b=i.j; if(!R||!R[a]||!R[b])return;
+    /* round 172 (engine 63): stamp each man's OWN position before he moves. The codebase derives a position from
+       the SLOT (p.p||POS[i%POS.length].p), which is sound only while a man sits in his own column, and every
+       seating before this engine did (a promotion swaps i with i+POS.length and leaves i%POS.length alone). So
+       this instant is the last one at which his slot still names him, and it must be stamped BEFORE the swap and
+       before `before` is read, so both strength readings count the same men the same way. */
+    if(typeof oopStamp==="function"){ oopStamp(R,a); oopStamp(R,b) }
     const before=rosterElo(R), t=R[a]; R[a]=R[b]; R[b]=t; sea.talent.base[tm]+=rosterElo(R)-before;
     (sea.talent.inj[tm]||[]).forEach(e=>{ if(e.idx===a)e.idx=b; else if(e.idx===b)e.idx=a }); return }
   const moveInj=typeof i==="object"; if(moveInj)i=i.i;

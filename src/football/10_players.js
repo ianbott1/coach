@@ -20,17 +20,20 @@ const PNAMES_L=["Whitfield","Okonkwo","Barrera","Sanders","Colquitt","Adeyemi","
 
 /* position, share of team strength, backup dropoff */
 /* hz = share of injuries that land on this spot */
+/* round 172 (engine 63): fam and side are what an out-of-position cost is read from (core/19_slots.js). Same spot
+   is free, same family is cheap (a corner at safety, an edge inside), the same side of the ball is dear, and
+   across the ball is dearest. A sport whose POS carries no fam is left alone, so this rolls out sport by sport. */
 const POS=[
-  {p:"QB",  w:0.27, drop:21, hz:0.14},
-  {p:"RB",  w:0.07, drop:10, hz:0.13},
-  {p:"WR",  w:0.09, drop:11, hz:0.11},
-  {p:"WR2", w:0.06, drop:9,  hz:0.09},
-  {p:"OT",  w:0.12, drop:12, hz:0.13},
-  {p:"EDGE",w:0.11, drop:13, hz:0.10},
-  {p:"DT",  w:0.08, drop:10, hz:0.09},
-  {p:"LB",  w:0.08, drop:10, hz:0.08},
-  {p:"CB",  w:0.07, drop:11, hz:0.08},
-  {p:"S",   w:0.05, drop:9,  hz:0.05},
+  {p:"QB",  w:0.27, drop:21, hz:0.14, fam:"qb",    side:"o"},
+  {p:"RB",  w:0.07, drop:10, hz:0.13, fam:"back",  side:"o"},
+  {p:"WR",  w:0.09, drop:11, hz:0.11, fam:"rec",   side:"o"},
+  {p:"WR2", w:0.06, drop:9,  hz:0.09, fam:"rec",   side:"o"},
+  {p:"OT",  w:0.12, drop:12, hz:0.13, fam:"line",  side:"o"},
+  {p:"EDGE",w:0.11, drop:13, hz:0.10, fam:"front", side:"d"},
+  {p:"DT",  w:0.08, drop:10, hz:0.09, fam:"front", side:"d"},
+  {p:"LB",  w:0.08, drop:10, hz:0.08, fam:"box",   side:"d"},
+  {p:"CB",  w:0.07, drop:11, hz:0.08, fam:"cover", side:"d"},
+  {p:"S",   w:0.05, drop:9,  hz:0.05, fam:"cover", side:"d"},
 ];
 function pickInjuredPos(rng){
   let x=rng.r(), acc=0;
@@ -49,7 +52,10 @@ function playerName(rng){ const f=rng.pick(PNAMES_F), l=rng.pick(PNAMES_L); retu
 const BK=i=>i+POS.length;
 
 function teamRating(roster){
-  let s=0; POS.forEach((P,i)=>{s+=P.w*roster[i].r});
+  /* round 172 (engine 63): a man seated away from his own position is worth less to the club, so a makeshift
+     lineup reads honestly in the strength the rest of the engine runs on. 0 below 63 and 0 for any man who is
+     where he belongs, so nothing else moves. */
+  let s=0; POS.forEach((P,i)=>{s+=P.w*(roster[i].r-(typeof oopCostAt==="function"?oopCostAt(roster[i],i):0))});
   if(typeof fbDeep==="function"&&fbDeep(roster))s+=FB32_OFF;   // round 119 (engine 32): three times the injuries cost a league 28 Elo a week; put back (11_deep)
   return s;                                 // starters only
 }
