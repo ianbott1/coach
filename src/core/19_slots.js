@@ -74,6 +74,18 @@ function oopNat(p,slot){
   if(typeof POS==="undefined"||!POS.length)return null;
   return slot%POS.length }
 
+/* A man AS IF he were stamped where he currently sits, for asking what a move WOULD cost.
+
+   The charging functions take one slot and answer "what does it cost that he is sitting here", which is right for
+   the engine: an unstamped man is in his own column by definition, so he costs nothing. But the seat list asks a
+   different question, "what would it cost to bring the man at slot j to seat i", and passing seat i alone made
+   `oopNat` read HIS natural position off the SEAT, so every unstamped candidate looked native to it and the list
+   offered a goalkeeper for centre back labelled "His own spot." Drawing the screen is what found it; the words had
+   been right until the summer fix removed the `p.p` fallback they had been leaning on. */
+function oopAsFrom(p,fromSlot){
+  if(!p||p.np!=null||typeof POS==="undefined"||!POS.length)return p;
+  const q=Object.assign({},p); q.np=fromSlot%POS.length; return q }
+
 /* stamp every man who is about to move, so his own position survives the move */
 function oopStamp(R,slot){
   if(!oopOn()||!R||!R[slot]||typeof POS==="undefined"||!POS.length)return;

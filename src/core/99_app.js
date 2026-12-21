@@ -2886,16 +2886,20 @@ function seatListHTML(my,i){
   const rows=[];
   for(let j=0;j<R.length;j++){
     if(j===i||!R[j])continue;
-    const m=R[j], c=(typeof oopCostAt==="function")?oopCostAt(m,i):0;
-    rows.push({j:j, n:m.n, r:m.r, cost:c, tier:(typeof oopTier==="function")?oopTier(m,i):0,
-               eff:(typeof oopR==="function")?oopR(m,i):m.r, words:(typeof oopWords==="function")?oopWords(m,i):"",
+    /* ask about the man AT SLOT j moving to seat i: his own position comes from where he is, not from the seat */
+    const m0=R[j], m=(typeof oopAsFrom==="function")?oopAsFrom(m0,j):m0;
+    const c=(typeof oopCostAt==="function")?oopCostAt(m,i):0;
+    rows.push({j:j, n:m0.n, r:m0.r, cost:c, tier:(typeof oopTier==="function")?oopTier(m,i):0,
+               eff:(typeof oopR==="function")?oopR(m,i):m0.r, words:(typeof oopWords==="function")?oopWords(m,i):"",
                pos:(typeof POS!=="undefined"&&POS.length)?POS[((typeof oopNat==="function"?oopNat(m,j):null)??(j%POS.length))%POS.length].p:""});
   }
   /* by how far the seat is from his own spot, then by what he would actually be worth there. Sorting on the cost
      ranked a poor man above a better one, because the cost scales with the rating it takes off. */
   rows.sort((a,b)=>(a.tier-b.tier)||(b.eff-a.eff)||(b.r-a.r));
   const seat=(typeof POS!=="undefined"&&POS.length)?POS[i%POS.length].p:"";
-  return `<div class="seatbox"><div class="fnote">Who else can play ${esc(seat)}? Tap a man to put him there; the man in the way takes his place.</div>`
+  const deep=(typeof POS!=="undefined"&&POS.length)?Math.floor(i/POS.length):0;
+  const where=deep?`${esc(seat)} behind the starter`:esc(seat);
+  return `<div class="seatbox"><div class="fnote">Who else can play ${where}? Tap a man to put him there; the man in the way takes his place.</div>`
     +rows.slice(0,24).map(x=>`<button class="promo seatopt" data-seatto="${i}:${x.j}" style="display:block;width:100%;text-align:left;margin:2px 0">`
       +`<span style="font-family:var(--mono);color:var(--muted)">${esc(x.pos)}</span> ${esc(x.n)} <span class="prate">${x.r}</span>`
       +`${x.words?` <span class="psub">${esc(x.words)}</span>`:` <span class="psub">His own spot.</span>`}</button>`).join("")
@@ -2949,10 +2953,10 @@ function rosterView(){
               (college&&s.c>=2&&s.r>=76?" &middot; <span class='draftag'>draft risk</span>":"")}</div></div>
           ${starBar(s.r)}<span class="prate">${s.r}</span></div>
         ${s.st2&&s.st2.g?`<div class="sline2">${esc(statLine(typeof oopStatPos==="function"?oopStatPos(s,i):P.p,s.st2))}</div>`:""}
-        ${(typeof oopHas==="function"&&oopHas()&&seatPick===i)?seatListHTML(my,i):""}<div class="prow2 bk">
+        ${(typeof oopHas==="function"&&oopHas()&&(seatPick===i||seatPick===BK(i)))?seatListHTML(my,seatPick):""}<div class="prow2 bk">
           <div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,BK(i))}</span>${plLink(my,b.n)}${(typeof sportDepthPos==="function"&&sportDepthPos(i,1))?`<span class="dpos2">${esc(sportDepthPos(i,1))}</span>`:""}${natTag(b.n)}${hurt[BK(i)]?` <span class="outtag">OUT ${outFor(hurt[BK(i)].w,my)}</span>`:""}</div>
             <div class="psub">${tag(b)} &middot; ${s.r-b.r>0?(s.r-b.r)+" behind":"even"}${(typeof oopCostAt==="function"&&oopCostAt(b,i))?" &middot; <span style=\"color:var(--warn,#c98a00)\">not his spot</span>":""}</div></div>
-          <button class="promo" data-promo="${i}">Start him</button>${(typeof oopHas==="function"&&oopHas())?`<button class="promo" data-seat="${i}">Someone else</button>`:""}
+          <button class="promo" data-promo="${i}">Start him</button>${(typeof oopHas==="function"&&oopHas())?`<button class="promo" data-seat="${i}">Someone else</button><button class="promo" data-seat="${BK(i)}">Behind him</button>`:""}
           <span class="prate sm">${b.r}</span></div>
         ${b.st2&&b.st2.g?`<div class="sline2 bk">${esc(statLine(typeof oopStatPos==="function"?oopStatPos(b,BK(i)):P.p,b.st2))}</div>`:""}
       </div></div>`;   // the backup's season too, where you decide whether to start him (Muse: 3 goals the roster wouldn't show)
