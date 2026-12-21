@@ -26,7 +26,14 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
      "Cannot read properties of undefined (reading 'p')" on both football games and drew nothing at all. The
      sport's own label for the job is passed in, and POS is only the fallback. */
   const man=(i,x,y,lab)=>{ const p=R[i]; if(!p)return ""; const h=hurt[i], L0=lab||((POS[i%POS.length]||{}).p)||"";
-    return `<button class="tacman${tpPick===i?" sel":""}${h?" tpout":""}" data-tpon="${i}" style="left:${x}%;top:${y}%">${typeof faceSVG==="function"?faceSVG(p.n,ink,40,p.age):""}<span class="tpcmp" data-tpcmp="${i}" title="Compare with the man behind him">&rsaquo;</span><span class="tacnm">${sn(p.n)}</span><span class="tacsub">${esc(String(L0).replace(/2$/,""))} &middot; ${p.r}${h?` &middot; OUT`:""}</span></button>` };
+    /* round 172: THIS is the screen where a player actually moves men, and it swaps ANY two slots (30 of them in
+       pro football, 22 in baseball, 12 in hockey, 10 in basketball) straight through `swapRoles`, so the
+       out-of-position cost has been live here from the moment it shipped. It said NOTHING: a back seated at
+       quarterback read "QB &middot; 75", his slot's job and his RAW rating, with no hint he was a back or that the
+       seat cost him 33. It says so now, and carries the sport's own words in the tooltip. */
+    const oopC=(typeof oopCostAt==="function")?oopCostAt(p,i):0;
+    const oopW=oopC&&typeof oopWords==="function"?oopWords(p,i):"";
+    return `<button class="tacman${tpPick===i?" sel":""}${h?" tpout":""}${oopC?" tpoop":""}" data-tpon="${i}"${oopW?` title="${esc(oopW)}"`:""} style="left:${x}%;top:${y}%">${typeof faceSVG==="function"?faceSVG(p.n,ink,40,p.age):""}<span class="tpcmp" data-tpcmp="${i}" title="Compare with the man behind him">&rsaquo;</span><span class="tacnm">${sn(p.n)}</span><span class="tacsub">${esc(String(L0).replace(/2$/,""))} &middot; ${p.r}${oopC?` &middot; <span class="tpoopw">not his spot</span>`:""}${h?` &middot; OUT`:""}</span></button>` };
     /* a man the sport names who has no roster place: he carries no rating, and the page says so by not offering him */
     const specMan=(m,x,y)=>{ const nm=(m.spec&&m.spec.n)||""; if(!nm)return "";
       return `<button class="tacman tpspec" style="left:${x}%;top:${y}%" disabled>${typeof faceSVG==="function"?faceSVG(nm,ink,40,24):""}<span class="tacnm">${sn(nm)}<i>${esc(m.lab||"")}</i></span></button>` };
