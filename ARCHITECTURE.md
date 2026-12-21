@@ -6507,7 +6507,41 @@ them costs nothing, as a man's own spot does. Round 82's baseball staff swap run
 free-lunch probe was reimplementing the tier test and went stale the moment `job` landed, reporting free promotions
 as family gains (football 15 to 39, baseball 12 to 93); it asks the shipped `oopTier` now.
 
-**Open**: the control reaches one spot per unit in soccer and only line one in
+**The advisor's second review found four checks that did not test what they claimed. Three are now answered.**
+8. **"0 stamped after the summer" fit two outcomes**, and only one of them is safe: he went back to his own column,
+   or he kept the seat with his stamp wiped and so read as native for free, which would have turned one season's
+   cost into a free permanent conversion. `oopTrack` follows him by name. All seven: every seated man goes back to
+   his OWN column. Kansas City's receiver seated at quarterback (cost 25) sits at slot 13 among the receivers;
+   Seattle's closer seated at catcher (24) is back at closer; Boston's goalie seated at centre (17) is back in goal;
+   Arsenal's midfielder seated in goal (41) is back in midfield; Alabama's edge rusher seated at quarterback (27)
+   starts at edge again; basketball's was TRADED to Golden State and still landed in the C column.
+9. **The summer audit could not show what it claimed.** The summer wipes stamps, so 0 stamped afterwards is true by
+   construction. The audit now also runs BEFORE `commitOffseason` with the user's own club EXCLUDED, the only moment
+   a computer club's stamp can be seen: all seven, 18,529 men on other clubs, 0 stamped and 0 charged. No auto path,
+   no injury path, and not baseball's staff swap reaches `swapDepth`'s general branch.
+10. **The invariant had never been measured over the new seats**, because the probe still looped starter seats only
+    and printed exactly the pre-control numbers. Widened: four sports show NO implausible paying move (football
+    24,960 swaps, baseball 19,500, hockey 8,832, basketball 4,200). **Soccer shows 24**, all at three fifth-tier
+    clubs, men rated 20, 21, 30 and 20 against seats rated 45, 39, 22 and 22, worth 0.02 to 0.11 Elo. Structural:
+    the floor is 20 and the lowest rating soccer generates IS 20, so a man at the floor has nothing left to lose and
+    travels free. Left as it is, because lowering the floor raises every cross cost about 20% and invalidates the
+    measured play arms.
+11. **The third stat-line site was still wrong**, and the probe that should have caught it returned nulls I
+    accepted: it keyed `playerSel` on an index when the app's own handler keys it on the NAME. The dynasty squad row
+    takes a man and no index, so `oopStatPos` now takes an OPTIONAL slot and falls back to asking which position's
+    columns the stats carry. Read on every surface: a 75-rated back seated at quarterback for cost 33 finished with
+    QUARTERBACK stat keys, both resolutions print the true "4,827 yds, 17 TD, 12 INT (506/739)", and his player page
+    draws without throwing, labelled "#8 Cooper Testa Buffalo RB" while the stats show what he did.
+12. **"Behind the starter" was false where the second man of a unit IS one.** Slot 7 is soccer's second centre back,
+    a starting place. The control asks `sportXISlots`: soccer reads "CB alongside him", hockey's line two "behind
+    the starter".
+
+**Nothing records a per-player position per season.** `seasonEntry` holds rec, result, champion, honours, group,
+score and coach, and its one `pos` is the club's LEAGUE TABLE position. So a converted man's history does not
+remember the conversion.
+
+**Open**: the control reaches the starter and the next man of each unit; what is left is soccer's third central
+midfielder (4-2-3-1 fields [1,2,2,3,2,1]) and hockey's lines three and four. Was: one spot per unit in soccer and only line one in
 hockey (see the correction); soccer's columns are not kept best-first; the four new sports are measured for the
 invariant and the screen but only hockey of them is measured in play; `fbShapeOf` reads `p.r` and not the effective
 rating, so what the shape change in the play arm is worth is not yet separated from the weights; and the four new
