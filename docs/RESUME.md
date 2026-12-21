@@ -893,12 +893,17 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: soccer has no play arm.** Everything about soccer's cost has been checked through `rosterElo` alone,
-never through games played, which is the gap the advisor named and the one thing football and hockey both have.
-Run the three arms for soccer exactly as hockey's were run: no move, the same cross-unit swap with the cost switched
-off (`OOP.fam=OOP.side=OOP.cross=1`), and the same swap with it on, same seeds, counting record and goals. `hkplay.js`
-in the scratchpad is the pattern. Then the four new position tables are taste and are listed for Ian, not tuned
-unattended. Every step is unattended.
+**Next action: the baseball `STRONG=40` control across five seeds**, which is the oldest unfinished measurement in
+this file. `SEEDS=1,2,3,4,5 STRONG=40 node tools/measure/bs-rating-decides.js`, about ten minutes, in the
+background. It settles whether a club of 40s really underperforms other clubs of 40s, which one seed said it did
+(Seattle 61 wins against 81.7 for its peers). After it: basketball and baseball have no play arm either, and
+soccer has just shown that Elo moving is not the same as games moving, so run their three arms as soccer's were
+run. The four new position tables stay taste, listed for Ian, not tuned unattended. Every step is unattended.
+
+DONE, round 172: soccer's play arm. Three arms, same six seeds. A 95-rated centre back into goal is charged 45 and
+reads 50, dropping the club 10.5 rating points, and over six seasons that bought NO worse record. Over one season
+on the same seed it did: 100 points with the cost on, 103 with it off, 111 unmoved, so the swap costs 8 points and
+the penalty a further 3. The cost reaches play, too weakly for six seasons of aggregate to see.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -1112,9 +1117,9 @@ replied with one line, and stopped. The rule is correct. The input was wrong, an
   bypassed and 2.649 with the cap, against a target of 2.75. The cap's own share is 0.019, about one standard
   error. The other 0.068 belongs to engine 63's three other gates, `scTacOn`, `planAutoV` and `planVsBothV`, all
   earlier round-172 work. **So reverting the cap would not restore soccer's scoring**, and an earlier version of
-  this item said it would. Which of them carries the rest is NOT established: each one turned off alone still reads 2.649 to 2.650, only all
-  of them together return to 62's figure, and the parts do not sum to the whole. Nothing here needs you; decomposing
-  it means testing pairs at twenty minutes a run, and it is unattended work.
+  this item said it would. Which of them carries the rest is NOT established, and one run is missing: `planVsBothV` was never turned off on
+  its own. Tactics-off and oop-off match as-built in every figure and plan-off moves 0.001, so that gate is the one
+  untested single and carries almost the whole 0.068 if anything does. Nothing here needs you.
 - **Soccer's floor artefact, measured, left as it is.** Over every seat that has a control, four sports show NO
   implausible paying move (football 24,960 swaps, baseball 19,500, hockey 8,832, basketball 4,200). Soccer shows 24,
   all at three fifth-tier clubs, men rated 20, 21, 30 and 20 against seats rated 45, 39, 22 and 22, worth 0.02 to

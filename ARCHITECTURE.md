@@ -6624,15 +6624,15 @@ a const and was never overridden):
 | **everything off** | **2.736** | **11,602** |
 | engine 62 | 2.736 | 11,602 |
 
-Everything off reproduces engine 62 EXACTLY, game count and all three rates, which validates the method; but no
-single gate moves more than the cap's 0.019, and the parts do not sum to the whole. Note the game counts: every
-single-gate run still plays 11,610 and only the all-off run returns to 62's 11,602, so each one alone leaves the
-universe changed, and in a chaotic sim a changed universe re-randomises the figure. **So the honest statement is
-that soccer at 63 scores 0.087 lower than at 62, that the cap accounts for at most a fifth of it, and that which
-of round 172's other 63-gated changes carries the rest is NOT established.** Decomposing it further means testing
-pairs, at twenty minutes a run. Also worth keeping: `oopOn` off changes the figure at all even though a league-wide
-scan found **0 of 4,680 men stamped and 0 charged**, at kickoff and after a full season, so whatever it does there
-is not the cost being applied. Two level corrections were tried before that
+Everything off reproduces engine 62 EXACTLY, game count and all three rates, which validates the method.
+**And then I claimed the parts do not sum to the whole, which was wrong: I never ran `planVsBothV` alone.** The
+option was written into the probe and only `plan` and `oop` were launched. By the table above, tactics-off and
+oop-off match as-built in every figure and plan-off moves 0.001, so `planVsBothV` is the ONE untested single and
+almost the whole 0.068 is still unaccounted for. An earlier version of this entry also said "`oopOn` off changes
+the figure at all", which the table itself refutes: oop-off reads 2.649, exactly as built. So there is no
+non-additivity to explain and no need to test pairs; there is one run missing.
+Worth keeping separately: a league-wide scan found **0 of 4,680 men stamped and 0 charged**, at kickoff and after a
+full season, so nothing in soccer is being charged out of position at all. Two level corrections were tried before that
 was known and both were reverted, neither having moved scoring (SC30_OFF left 2.649; the unit gave 2.634).
 So reverting the cap would NOT restore soccer's scoring, and an earlier note here and a message to Ian both said
 it would.
@@ -6659,31 +6659,35 @@ penalty a further 3: the cost reaches play, but weakly enough that six seasons o
 is why the arm table above reads flat. Contrast hockey, where the same three arms gave 280-392, 292-380 and
 185-487 and the cost was worth 107 games.
 
-**19. THE PLAYER'S BASEBALL CLUB LOSES ABOUT 20 GAMES A SEASON TO IDENTICAL OPPONENTS, ON THE LIVE ENGINE.** This
+**19. SEATTLE AT 40 WINS 61.4 GAMES A SEASON; EQUALISATION AND CAUSE ARE NOT VERIFIED.** This
 is the deferred `STRONG=40` control, finally run, and it found more than it was built to settle.
 `bs-rating-decides.js` sets MY club to `STRONG` and **every other club to 40**, so `STRONG=40` makes all thirty
 identical; `talent.base` is refreshed from the rosters and reads **mine 994, theirs 994**, and every seed reports
 `held yes`, so the clubs really are equal in rating and in the cached strength the sim reads.
 
-| arm, five seeds, engine 59 | my club's wins | the identical 40-clubs |
-|---|---|---|
-| ask0 (every live question answered with option 0) | 53, 69, 61, 66, 58 = **61.4** | 81.5 avg |
-| sim (the computer manager runs my club) | 58, 75, 56, 67, 51 = **61.4** | 81.5 avg |
+| arm, five seeds, engine 59 | Seattle's wins |
+|---|---|
+| ask0 (every live question answered with option 0) | 53, 69, 61, 66, 58 = **61.4** |
+| sim (the computer manager runs my club) | 58, 75, 56, 67, 51 = **61.4** |
 
-**Handing the club to the computer manager changes nothing**: the per-seed records differ, so `MODE=sim` does take
-effect, and the means land on the same 61.4. So this is NOT the harness answering prompts badly, and it is a direct
-breach of the design rule that a player who sims is not punished.
+Handing the club to the computer manager changes nothing: the per-seed records differ, so `MODE=sim` does take
+effect, and the means land on the same 61.4.
 
-The honest caveat: identical clubs spread very widely. At rating 40 the other 29 range **lo 52 to hi 114** in a
-season (seeds 1-3: 57/114, 59/104, 52/104), so my club's 61 sits inside their range in two seeds of three and below
-their worst in one. But their mean is an average of 29 clubs a season while mine is one club over five, so the
-20-win gap is about five standard errors on my side's own spread (51 to 75, sd ~9).
+**I FIRST WROTE THIS UP AS "THE PLAYER LOSES 20 GAMES A SEASON TO IDENTICAL OPPONENTS". That was circular and is
+withdrawn.** The tool's "the 40 clubs averaged 81.5" is not a measurement of the other clubs: thirty clubs over 162
+games share 2430 wins, so the figure is `(2430 - mine)/29` and seed 1's 82.0 is exactly `(2430-53)/29`. It
+restates Seattle's own record and can confirm nothing about anyone else. The 20-win "gap" was my own number
+subtracted from itself.
 
-Two things this implies and does not prove: the player's games are played by the match engine while every other
-club's are resolved by the league sim, so the gap lives between those two; and `setAll` sets the 24 ATTRIBUTES to
-40 as well as `.r`, so a bottom-up engine reading attribute 40 may simply be harsher than `base` 994 implies, which
-would be a calibration mismatch between engine and sim rather than a handicap. Neither is measured. **Whether the
-other six sports share it is unmeasured and is the next thing to run.**
+**Nor are the clubs equalised.** Thirty equal clubs over 162 games should spread about 68 to 94 (binomial sd 6.4);
+the others spread **52 to 114**, so something persistent still separates them. `baseCheck` compares ONE other club,
+`eff` also reads `slope` and `ar`, `SEA.elo` does not follow a roster edit, and these runs had no `PINELO`. The
+seat is confounded too: every run has Seattle as the player.
+
+So what stands is only this: **Seattle with every man at 40 wins 61.4 games a season, and whether the league was
+equalised, and what causes the figure, are NOT verified.** The next runs are to print all 30 clubs' wins per seed
+with every term of `eff` and `SEA.elo`, and to make a different club the player's while Seattle is computer-run.
+Do not start the other six sports on this.
 
 **Nothing records a per-player position per season.** `seasonEntry` holds rec, result, champion, honours, group,
 score and coach, and its one `pos` is the club's LEAGUE TABLE position. So a converted man's history does not
