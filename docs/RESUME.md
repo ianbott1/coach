@@ -893,17 +893,15 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: NOTHING ENGINE-SIDE IS QUEUED. ENGINE 63 IS BUILT, MEASURED AND COMPLETE; TWO DECISIONS ARE IAN'S.**
-Shipped on this branch 20 Dec: the untouched gameplan resolves to the assistant at 63 (`planAuto`, five call sites),
-the picker draws an Assistant button, the Play button names it, and the simmed and watched paths now use the SAME
-assistant, so no default is an oracle. All seven pages prove byte-identical at engine 59 after every one of those
-commits. Nothing is pushed and nothing merged.
-Waiting on Ian, and neither blocks other work: (1) whether to raise round 94's design target so the gameplan matters
-more than ~5.5 points of win chance in pro football, which is balance and not a defect; (2) whether engine 63 ships
-as 60 instead, since 60 is still unclaimed and 63 was picked only to clear this morning's gate.
-Unmeasured and available to start without him: COLLEGE FOOTBALL'S PLANS, the one sport of the seven whose gameplan
-has never been measured at all. Same instrument, `PAGE=football-coach.html`, a leaning club and a neutral one,
-16 paired seeds, prediction written before the run.
+**Next action: MEASURE COLLEGE FOOTBALL'S GAMEPLAN, THE ONE SPORT OF SEVEN NEVER MEASURED.** Same instrument,
+`PAGE=football-coach.html`, one leaning club and one neutral, 16 paired seeds, prediction written BEFORE the run.
+Pro football's pooled answer was +0.94 wins of 17 at 1.7 SE on leaning clubs and nothing at all on the neutral one,
+so take the neutral club's reading as the trap it was twice today, not as the sport's answer. Then, still without
+Ian: the advisor's unrun item, whether the opponent term reaches a simmed RESULT (arms balanced, argmax `planEdge`,
+argmin `planEdge`; three clubs, 16 paired seeds; print `planEdge`'s three addends separately).
+Engine 63 itself is DONE: the untouched gameplan resolves to the assistant, the picker draws an Assistant button,
+the Play button names it, and the simmed and watched paths share one assistant so no default is an oracle. All
+seven pages proved byte-identical at engine 59 after every commit. Nothing pushed, nothing merged.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -2547,6 +2545,11 @@ defect to fix quietly. Denver showed nothing because Denver is football's neutra
 8.3, 50.0, -10.6, 18.9, mean near 3 against a cap of 83).
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
+- **Does round 94's design target go up?** Pro football's gameplan delivers about 5.5 points of win chance against a
+  stated target of 8 to 15. Measured, not broken: +0.94 wins of 17 at 1.7 SE on leaning clubs. Making it matter more
+  is a balance decision, so it is yours. Nothing is blocked either way.
+- **Does engine 63 ship as 60?** 60 is still unclaimed; 63 was picked only to clear this morning's gate. Renumbering
+  is a one-line change plus a rebuild, and cheaper before release than after.
 
 **Basketball cannot be switched on by itself, and hockey is no longer a reason not to.** Measured 20 Dec:
 ENGINE_NOW is one global constant (`core/20_engine.js:39`, handed to every dynasty at `:548`), so engine 60 turns
