@@ -893,11 +893,13 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: MEASURE WHAT A REAL READ IS WORTH, NOT A PERFECT ONE.** The +1.31 wins of 17 in pro football comes
-from an arm with a PERFECT read of `planVs`; a player has the plan screen's own words, not the number. So: degrade
-the read (rank-only, or the sign alone, or the screen's three-band wording) and re-run the watch arm on the same
-16 seeds. That number is what a player can actually win, and it is the one worth quoting. Then hockey and pro
-basketball, whose `planVs` is 1.66x and 1.54x the fit and whose watch arms are unmeasured.
+**Next action: FIND OUT WHY WATCHING TILTS OPPOSITE WAYS, SOCCER -3.19 AND PRO FOOTBALL +1.38.** Two candidates
+and they separate cleanly: (a) what `humans[sd]` switches on in the play code, (b) my hook answering "normal" to
+every in-game call. Run the watch arm with `decideHook` set but every sport's own neutral answer, and separately
+with `humans` forced false while `decideHook` stays set, 16 seeds, soccer and pro football. Until that is known,
+the 72.0-versus-79.8 story and the mirror fix both rest on the plan PICK only, never on an outcome.
+Then: whether the PLAYED opponent term (the inline `planVsTot`, not the core `planVs` I wrongly zeroed) reaches a
+result, which needs the sport's own play code stubbed, one seed per sport, records compared for equality.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -2613,47 +2615,44 @@ a7ae5329b010a0f4, college basketball 47ad5b5bf0b3a42f, pro football 29f442b38872
 **The lesson, since this is the fourth time today in the same shape:** I read a number as being above a benchmark
 without measuring the benchmark. Par here was one `cpuPlanOf` call away the whole time.
 
-### THE OPPONENT TERM REACHES A RESULT ONLY IF YOU WATCH. PRO FOOTBALL'S PLAN IS WORTH 7.7 POINTS, NOT 5.5. 20:53.
+### THE OPPONENT TERM IS BIG, AND WHETHER IT REACHES A RESULT IS STILL UNPROVEN. MY CHECK WAS VACUOUS. 21:02.
 
-`tools/measure/opp-term.js`, new and committed. The engine-63 default picks the plan from fit+shift and ignores
-tonight's opponent, so everything rests on `planVs` being worth something to a player who reads the matchup.
+`tools/measure/opp-term.js`, committed, and `scratchpad/par2.js`.
 
-**First, the addend nobody had measured. `planVs` is LARGER than the fit in four of the five sports that have it**
-(median |planVs| over median |fit|, three seeds, 20 opponents a seed): pro football **2.08x**, hockey 1.66x, pro
-basketball 1.54x, soccer 1.58x, baseball 0.38x. It changes which plan you would pick in 31 to 52 percent of games
-(baseball 4 percent). So the fit, which is all I had measured in this sport all day, is the SMALLER half of the
-mechanism.
+**What IS measured and stands. `planVs` is LARGER than the fit in four of the five sports that have it** (median
+|planVs| over median |fit|, three seeds, 20 opponents): pro football **2.08x**, hockey 1.66x, soccer 1.58x, pro
+basketball 1.54x, baseball 0.38x, and it changes which plan you would pick in 31 to 52 percent of games (baseball 4).
+Caveat the advisor is right about: those ratios use one club's fit as the denominator.
 
-**Then the architecture, found by reading and then tested rather than asserted.** Every sport gates the opponent
-term on `humans[sd]`, and `humans` comes from `opts.decide`, which `80_season.js:280` sets only when `decideHook`
-is present. So on a SIMMED game `planVs` is never played at all. That makes a double dissociation predictable, and
-the prediction went in the tool's header before the run: reading the opponent should be worth ~0 or NEGATIVE on the
-sim path, because it optimises an objective the engine does not play, and POSITIVE on the watch path.
+**THE PAIR IAN'S RULE IS ABOUT, measured on the REAL default (plan auto, `cpuPlanOf` unwrapped, `PLAN_PICK_MIN`
+and FITC and all), 16 paired seeds, the only difference being `decideHook`:**
 
-2x2, one instrument, the ONLY difference between paths being `decideHook`:
+| sport | default simmed | default watched | watch minus sim |
+|---|---|---|---|
+| pro football, Arizona | 3.88 | 5.25 | **+1.38, 0.69 SE, ratio 2.0** |
+| soccer, Arsenal | 26.69 | 23.50 | **-3.19, 1.47 SE, ratio 2.2** |
 
-| sport | planVs/fit | picks differ | SIM: seeing over blind | WATCH: seeing over blind | watch, per game |
-|---|---|---|---|---|---|
-| pro football, Arizona, 16 seeds | 2.08x | 31% | +0.63, 0.72 SE, ratio 0.9 | **+1.31 of 17, 0.59 SE, ratio 2.2** | **7.7 points** |
-| soccer, Arsenal, 16 seeds | 1.58x | 46% | **-3.38, 1.39 SE, ratio 2.4 (HARMFUL)** | +0.56, 1.41 SE, ratio 0.4 | 1.5 points |
-| baseball, Minnesota, 10 seeds | 0.38x | 4% | -0.80, 3.98 SE, ratio 0.2 | +3.90, 2.53 SE, ratio 1.5 | 2.4 points |
+Lever verified: `playGame` received `go.decide` in 0 of 17 simmed user games and 17 of 17 watched (soccer 55 of 55).
+**So the two paths are NOT level, and they tilt OPPOSITE ways: watching gains in pro football and loses in soccer.**
+Ian's rule that simming does about what the computer managers do is broken in soccer by 3.19 wins of 38.
 
-Watch-minus-sim is positive in all three: +0.69, +3.94, +4.70. The sim path NEVER benefits, and in soccer reading
-the opponent actively costs 3.38 wins of 38, which is the prediction's sharpest form and it held.
+**Soccer's gap is NOT the plan choice.** Holding the picks identical (the blind rule on both paths) it is still
+-2.31. So it comes from what `humans[sd]` switches on in the play code (FIT in place of FITC, the H shift, the
+inline `planVsTot`) or from my hook answering "normal" to every in-game call, which in soccer may simply be a poor
+way to play. Disentangling those two is the open question.
 
-**So pro football's gameplan is worth about 7.7 points of win chance to a player who watches and reads the
-opponent, against round 94's 8-point target. It is essentially ON target.** Every figure I gave Ian today,
-including "5.5 points against a target of 8 to 15", was the simmed path with half the mechanism switched off.
+**MY DETERMINISTIC CHECK WAS VACUOUS AND I NEARLY REPORTED IT AS PROOF.** I held the picks on the blind rule and
+zeroed `planVs`, got "IDENTICAL" in all six cells, and that result was guaranteed: the blind rule never reads
+`planVs`, so zeroing it cannot move anything. Exactly the "a group that might not reach its case must FAIL" trap in
+CLAUDE.md. It is also the wrong lever: each sport's play code computes its own opponent adjustment inline through
+`planVsTot` and `sportPlanVsC`, while the core `planVs` I zeroed feeds only the DECISION (planEdge, assistantPlan,
+the plan screen). **So whether the opponent term reaches a played result is UNPROVEN in either direction.**
 
-**This also validates the mirror fix.** The default ignoring the opponent is CORRECT on the simmed path, where
-acting on it is worth nothing and in soccer is harmful. And it leaves a watcher real room to beat the default,
-which is exactly "only excellent in-game decisions beat simming".
-
-**What this is NOT, stated plainly.** The "seeing" arm has a PERFECT read of `planVs`, so +1.31 is a CEILING on
-what a player could win, not what a typical player gets. Soccer's and baseball's watch effects are not individually
-significant (ratios 0.4 and 1.5). Season lengths differ, so the three do not pool. What carries the result is the
-registered prediction, the sim path never gaining in any of the three, soccer's sim path being significantly
-harmed, and the dissociation pointing the same way in all three.
+**Retracted from the version of this section I wrote at 20:53:** that the opponent term reaches a result only if
+you watch (the supporting check was vacuous); that pro football's plan is worth 7.7 points against round 94's 8
+(it is the increment of a PERFECT opponent read over a fit-only pick, on a club 1.96 spreads out, at about +/-3.5
+points, and round 94's figure is best-plan-over-balanced from fit at one spread and predates `planVs`, so the two
+are not comparable); and that any of this validates the mirror fix, which the table above argues against.
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
 - **Does round 94's design target go up?** Pro football's gameplan delivers about 5.5 points of win chance against a
