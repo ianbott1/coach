@@ -57,12 +57,21 @@ function oopFloor(){ return 20 }
 
 function oopPosAt(slot){ return (typeof POS!=="undefined"&&POS.length)?POS[slot%POS.length]:null }
 
-/* his natural position INDEX: stamped if he has moved, else his own column */
+/* His natural position INDEX: his stamp if he was moved, else his own column. NOTHING ELSE.
+
+   It used to fall back to `p.p`, and the summer measured that as a bug. After one offseason at 63, audited through
+   golden's own loader (a probe cannot reach commitOffseason, which needs the draft state the UI builds), two men
+   were being CHARGED with nothing stamped: Denver slot 2 by 5 points and Washington slot 3 by 4. The draft and the
+   signings place men whose `p.p` disagrees with the column they land in, so computer clubs that had chosen nothing
+   were paying for it, and the league moved at 63. The earlier "0 of 18,713 men disagree" was a fresh league at
+   kickoff, which never exercised a summer.
+
+   So a `p.p` that disagrees with a man's column is the engine's own roster churn, not a seating, and it costs
+   nothing. Only a move someone actually made is charged, and `np` is written solely by the swap. */
 function oopNat(p,slot){
   if(!p)return null;
   if(p.np!=null&&p.np>=0)return p.np;
   if(typeof POS==="undefined"||!POS.length)return null;
-  if(p.p){ const j=POS.findIndex(P=>P.p===p.p); if(j>=0)return j }
   return slot%POS.length }
 
 /* stamp every man who is about to move, so his own position survives the move */
@@ -111,6 +120,15 @@ function oopWords(p,slot){
   return t<=OOP.cross?`A ${his} at ${where}: he is lost out there.`
        : t<=OOP.side ?`A ${his} at ${where}: he will struggle.`
        :               `A ${his} at ${where}: close enough to cope.`; }
+
+/* The position a man's OWN stats belong to, which is not the position of the slot he is standing in. A stat line
+   drawn from the slot asked a seated man for columns his record does not carry, and the formatter threw on the
+   first one: seating a receiver at quarterback took the whole roster screen down with
+   "Cannot read properties of undefined (reading 'toLocaleString')". */
+function oopStatPos(p,slot){
+  if(typeof POS==="undefined"||!POS.length)return "";
+  if(p&&p.np!=null&&POS[p.np%POS.length])return POS[p.np%POS.length].p;
+  return (p&&p.p)||POS[slot%POS.length].p }
 
 /* every man who is not where he belongs, for the screens */
 function oopOutOfPlace(R){

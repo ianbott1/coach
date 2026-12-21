@@ -477,7 +477,7 @@ function addStats(dst,src){
 /* Human-readable season line. */
 function statLine(pos,s){
   if(!s||!s.g)return "";
-  const n=x=>x.toLocaleString();
+  const n=x=>(x==null?0:x).toLocaleString();   /* round 172: a man seated in another spot carries his OWN stats, so a column this line asks for may not be there. It threw on undefined and took the roster screen down with it. */
   if(pos==="QB")return `${n(s.pyd)} yds, ${s.ptd} TD, ${s.int} INT (${s.cmp}/${s.att})`+(s.rtd?`, ${s.rtd} rush TD`:"");
   if(pos==="RB")return `${n(s.ryd)} yds, ${s.rtd} TD (${s.car} car)`+(s.rec?`, ${s.rec} rec for ${n(s.cyd||0)}`:"");   // engine 44: his catches
   if(pos==="WR"||pos==="WR2")return `${s.rec} rec, ${n(s.cyd)} yds, ${s.ctd} TD`;

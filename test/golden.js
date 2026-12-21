@@ -35,6 +35,22 @@ function load(file) {
       view(v,sub){ view=v; if(sub)dynTab=sub; flash=null; render(); return __nodes.app?__nodes.app.innerHTML:'' }, render, newDynasty, doAdvance, liveTick, answerLive, openOffseason, commitOffseason,
       get S(){return S}, get SEA(){return SEA}, get U(){return U}, get live(){return live}, get SHEETS(){return typeof SHEETS!=='undefined'?SHEETS:{}},
       NAMES, get CONF(){return CONF}, loadCoach, stashCoach,
+      /* round 172: every man the out-of-position cost would charge, over ALL slots (the deep aggregators charge
+         bench men too), so the summer can be audited through this loader rather than a probe: commitOffseason
+         needs the draft state the UI builds, and a probe cannot reach it. */
+      /* round 172: seat a man where he does not belong, so the summer can be asked whether a deliberate seating
+         and its stamp SURVIVE the draft and the signings, not only whether the summer invents one. */
+      oopSeat(){ if(typeof swapRoles!=="function"||typeof oopCostAt!=="function")return null;
+        const R=SEA.roster[S.myTeam]; if(!R)return null;
+        let bi=-1,best=-1; for(let j=POS.length;j<R.length;j++){ if(!R[j])continue;
+          if(POS[j%POS.length].side===POS[0].side)continue; if(R[j].r>best){best=R[j].r;bi=j} }
+        if(bi<0)return null; swapRoles(0,bi);
+        return {seat:POS[0].p, was:POS[bi%POS.length].p, r:best, cost:oopCostAt(R[0],0), np:R[0].np, name:R[0].n} },
+      oopAudit(){ if(typeof oopCostAt!=="function")return null; let n=0, men=0, np=0; const ex=[];
+        Object.keys(SEA.roster||{}).forEach(t=>{ (SEA.roster[t]||[]).forEach((p,i)=>{ if(!p)return; men++;
+          if(p.np!=null)np++;
+          if(oopCostAt(p,i)){ n++; if(ex.length<4)ex.push(t+' slot '+i+' cost '+oopCostAt(p,i)) } }) });
+        return {year:SEA.year, engV:ENGINE_V, men:men, charged:n, stamped:np, ex:ex} },
       async loadSave(json){ await window.storage.set(KEYFOR(1),json); slot=1;
         const d=await loadSlot(1); S=d; S.title=false; rebuild(); S.expNow=S.expNow||expectations(); flash=null; render(); },
       teamPages(){ return NAMES.map(t=>teamCard(t)) },
@@ -62,6 +78,7 @@ const h = o => crypto.createHash('sha256').update(JSON.stringify(o)).digest('hex
 function career(file, team, seed, seasons) {
   const api = load(file);
   api.newDynasty(team, seed, 'Test Coach');
+  if (process.env.OOPSEAT) console.log('OOPSEAT seated: ' + JSON.stringify(api.oopSeat()));
   const out = []; const screens = [];
   const grab = () => screens.push(global.__nodes.app ? global.__nodes.app.innerHTML : '');
   for (let y = 0; y < seasons; y++) {
@@ -92,6 +109,7 @@ function career(file, team, seed, seasons) {
     if (S.off && S.off.act.userOpen && S.off.move === null)
       S.off.move = (S.off.jobs[0] && S.off.jobs[0].team) || S.myTeam;
     api.commitOffseason();
+    if (process.env.OOPCHECK) console.log('OOPCHECK after the summer: ' + JSON.stringify(api.oopAudit()));
     if (process.env.HISTORY_OUT) require('fs').appendFileSync(process.env.HISTORY_OUT, JSON.stringify(S.history[S.history.length-1])+'\n');
     season.history = h(S.history[S.history.length-1]);
     // STRIP=at,ar hashes the universe without those keys (to show a change that only adds fields moved nothing else)
