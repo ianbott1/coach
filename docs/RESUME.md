@@ -2544,6 +2544,42 @@ of 8 to 15. Making it matter more means RAISING THAT TARGET, which is a balance 
 defect to fix quietly. Denver showed nothing because Denver is football's neutral club (FitC per seed -59.5, 13.4,
 8.3, 50.0, -10.6, 18.9, mean near 3 against a cap of 83).
 
+### COLLEGE FOOTBALL'S GAMEPLAN, MEASURED FOR THE FIRST TIME. PREDICTION HIT, AND THE CONTROL CAME BACK NULL. 20:05.
+
+The seventh sport, and the only one whose gameplan had never been measured at all. Done with a control this time,
+because reading one neutral club as the sport is the mistake I made twice today (baseball's three power clubs,
+then Denver).
+
+Clubs picked on evidence, not by guess. Ranked all 132 by the lean the assistant now reads
+(`sportPlanFit(safe)` minus `sportPlanFit(aggressive)`, since at 63 the user's club takes the human branch).
+Most cfb clubs FLIP sign across seeds, because each seed rebuilds the recruiting classes: only California and
+Houston lean the same way in all six, both toward safe (safe fit mean 37.5 and 34.7, about 29.5 and 26.7 Elo of
+edge after the -8 human shift). Kansas State flips from -26.5 to +66.1 with a mean of 1.6: college football's Denver.
+
+**Prediction written BEFORE the run:** pro football gave +0.94 wins of 17 from ~33 Elo, so ~0.04 wins a game; at
+~28 Elo over 12 games, +0.4 to +0.6 wins for the fitting plan, nothing on Kansas State.
+
+| club | lean | balanced | safe | aggressive | fitting plan |
+|---|---|---|---|---|---|
+| California | safe, fit ~37 | 5.2 | **5.6** | 4.9 | +0.38, 0.58 SE |
+| Houston | safe, fit ~35 | 8.2 | **8.8** | 7.7 | +0.62, 0.42 SE |
+| Kansas State | none, flips | **6.4** | 5.6 | 6.2 | -0.81 and -0.19: NULL |
+
+**Pooled over 32 paired seasons: +0.50 wins of 12 at 0.35 SE.** Predicted +0.4 to +0.6: HIT. The wrong extreme is
+negative on both leaning clubs (-0.25 and -0.50), so the fit is directional, not just noisy.
+
+Say the weakness plainly: ratio 1.4 is suggestive, not conclusive. What carries it is that the prediction was
+registered first, the direction is right on both clubs, the wrong extreme is negative on both, and the neutral
+control is null.
+
+**The assistant captures the whole gain while picking the fitting plan only a third of the time.** California's
+default arm: +0.38 over balanced and +0.00 against explicit safe, on picks of balanced 72 / safe 69 / aggressive 51.
+So the staff noise costs nothing measurable here, which is NOT what I predicted (I said it would land between).
+
+**BOTH FOOTBALLS UNDER-DELIVER AGAINST ROUND 94'S TARGET, so this is football's number and not pro football's.**
+College 0.50 of 12 is 4.2 points of win chance; pro 0.94 of 17 is 5.5. The target is 8 to 15. The bigger cfb cap
+(111 against 83) and bigger aggressive shift (+8.1 against +6.7) do NOT make its plan matter more.
+
 ### WAITING ON IAN (a heartbeat does not stop for these)
 - **Does round 94's design target go up?** Pro football's gameplan delivers about 5.5 points of win chance against a
   stated target of 8 to 15. Measured, not broken: +0.94 wins of 17 at 1.7 SE on leaning clubs. Making it matter more
