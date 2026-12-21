@@ -893,12 +893,16 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: the deep units, and soccer's columns.** A control now sits on the starter AND the next man of every
-unit, worded from who actually starts (soccer's second centre back reads "CB alongside him", hockey's line two reads
-"behind the starter"). What is LEFT is not "every slot": soccer's third central midfielder, since 4-2-3-1 fields
-[1,2,2,3,2,1] and the 3 has no control, and hockey's lines three and four. Extend to those, then fix soccer's
-columns, which are not kept best-first and account for its 386 free same-position swaps. Re-measure the invariant
-over whatever seats gain a control, and prove engine 59 identical again. Every step is unattended.
+**Next action: soccer's cross-unit move, on its own tactics page.** The previous note here was wrong twice over,
+which measuring before building caught. Soccer's third central midfielder ALREADY has a control (its tactics page
+draws one `data-tacon` per man on the pitch, all eleven), and the core team page ALREADY swaps any two slots through
+`swapRoles` and exposes far more than the roster does (30 in pro football, 22 in baseball, 12 in hockey, 10 in
+basketball), so the cost has been live on that diagram since it shipped. That diagram now marks an out-of-position
+man. What is genuinely LEFT: soccer's tactics page refuses a cross-unit move, `if(u!==scPick.u)return` in
+`55_squad.js:379`, so the one screen where a soccer player picks his eleven cannot put a midfielder at the back.
+Allow it, charge the cost, draw the same marking its sibling screens now draw, re-measure the invariant over
+whatever seats that opens, and prove engine 59 identical. Then soccer's columns, which are not kept best-first.
+Every step is unattended.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -1921,7 +1925,8 @@ baseline the rise was 41%, so the problem was WORSE than reported, not milder. T
 a gate. **Any future fg claim uses `fb-stall.js`, which pairs engine-off against engine-on.** The td column is
 still a gate, because driveOdds's td rate is what the engine is built to reproduce.
 
-**Next action:** nothing is left that does not wait on Ian. His remaining calls: baseball's plan verdict rounding,
+**Next action (SUPERSEDED, round 171; the live one is at the top of this file. A heartbeat must not act on this
+paragraph):** nothing was left that did not wait on Ian. His remaining calls: baseball's plan verdict rounding,
 hockey's weak-shooter penalty, whether to switch engine 60 and 61 on at all (no shipped page runs either), whether
 to regenerate the seven goldens, and whether free agency should become a pick-list rather than a reveal. The one
 piece of real build work still open is deriving field position from yardage per snap, which needs the yardage
