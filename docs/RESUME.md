@@ -893,10 +893,13 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: ANY MAN IN ANY SLOT, the headline above.** Build the out-of-position cost in core, gated, with a
-per-sport affinity table, applied through teamRating so a makeshift lineup reads honestly, then the screen that
-seats any man anywhere. Measure a sensible move as near-neutral and a silly one as dear, and prove engine 59
-identical. Every step is unattended.
+**Next action: finish measuring ANY MAN IN ANY SLOT in the four new sports.** The cost is hooked into all five
+engines and proven not to touch engine 59, and football is measured in play (one misplaced starter swings the margin
+1.45 points a game over 680 games). What is left, in order, all unattended: the hockey play arm now running
+(`scratchpad/hkplay.js`, a winger in goal) and the same for soccer; draw the seat screen in all five sports that
+have it and read the words by eye; soccer's 194 same-position paying swaps, which are its columns not being kept
+best-first and are older than this feature; and the summer, which `commitOffseason` cannot reach from a probe
+because it needs the draft state the UI builds.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -2802,6 +2805,48 @@ draw, no fit words, the hook returns null on every arm, and all five arms produc
 **OPEN, for the gate at the end:** the league-wide goal rate (only the user's club uses a standing approach, one
 club in twenty, so it should not move) against ARCHITECTURE.md's band. Arsenal is one club and one club is not the
 sport.
+
+### LANDED overnight, 20-21 December: ANY MAN IN ANY SLOT (engine 63), the night's headline
+
+Ian's biggest roster-shaped ask, from Tier 1 of the 17 December triage, which the triage itself says nothing else
+covers: "In all sports you should not have one substitute available for the starter. You should be able to
+substitute anyone for anyone like in real life", with an out-of-position penalty.
+
+**What was already there**, read rather than assumed: depth has been four deep since engine 32 but only WITHIN a
+spot, so no man could cross positions; the swap that seats men was already general; and a man's own position was
+never stored at all, since the codebase derives it from the slot.
+
+**What was built.** `src/core/19_slots.js`: a man's natural position is stamped at the moment he moves (correct
+because every seating before this engine kept him in his own column), and how much of his ability travels to a spot
+he does not play is read off how far it is. One accessor, `oopR`, is what every rating read goes through:
+`teamRating` in football and baseball, `hkUnitR`, `bbUnitR` and `scMean` (which carry `teamRating28/29/30` and the
+injury costs built on them), the three shallow aggregators, and `injuryCost32`. The screen: a "Someone else" control
+on every starter slot listing every man on the roster, the ones who can cope first, each with the cost in words and
+never numbers; an out-of-position starter marked on his own row with the reason under his name; a displaced man
+marked "not his spot" on the bench row.
+
+**Three faults the measurements caught, none of them findable by reading:**
+1. A flat fine is capped at the seat's own drop, so any man whose rating beat the incumbent by more than the cap
+   paid it and still came out ahead. Houston could seat a 74-rated CORNERBACK AT OFFENSIVE TACKLE and gain 0.72.
+   The law changed shape: ability transfers partially instead of taking a flat hit.
+2. The floor was R_INT-20 (36), read off football's scale. Measured across all seven games the real scale starts at
+   20, so in three sports the floor sat inside the range and anyone at or below it had nothing to lose. Soccer had
+   333 cross-position gains, 72% of them involving such a man.
+3. College football moved at ENGINE 59 while pro football did not, with every screen's text identical: four gated
+   interpolations each sat on their own line, and an empty one still adds a blank line to `app.innerHTML`. The raw
+   diff was 40 lines of pure indentation. The trap is already in CLAUDE.md from round 137.
+
+**Measured.** No man gains his club anything by playing a spot he could not cover, across every swap of every club
+in all five engines (pro football 12,480 swaps, soccer 26,910, baseball 9,750, hockey 4,416, basketball 2,100): 0
+cross-position gains everywhere except 4 at one fifth-tier soccer club whose keeper is rated 22, the worst man in
+the game, worth 0.03 rating points. Drift: 18,713 men across all seven, every one carrying `p.p`, ZERO whose
+position disagrees with his column, so a man nobody moved is never charged. In play, pro football, 40 seeds and 680
+games an arm: one receiver seated at corner takes the club from 358-320 and +1.11 points a game to 336-343 and
+-0.34, a swing of 1.45 a game at about 1.9 SE, with the club's shape changing, so the drive engine sees it and not
+only the Elo. The injury maths agrees with the strength now: the cost at corner falls from -11.91 to -5.10 with an
+out-of-position man there, because the real backup corner behind him is better AT THAT SPOT. A replay reproduces a
+seat move exactly. Engine 59 identical in all seven: cfb 50cb67144a39d95e, nfl 29f442b3887274ff,
+ncaab 47ad5b5bf0b3a42f, nba a7ae5329b010a0f4, nhl 46e53d6f41e8aa42, epl 4392f062c4e43481, mlb a4dd6bc3b71d9249.
 
 ### THE NIGHT'S HEADLINE, CHOSEN 23:12 FROM THE LISTS AND NOT FROM A GREP: ANY MAN IN ANY SLOT.
 
