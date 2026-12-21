@@ -6660,7 +6660,7 @@ penalty a further 3: the cost reaches play, but weakly enough that six seasons o
 is why the arm table above reads flat. Contrast hockey, where the same three arms gave 280-392, 292-380 and
 185-487 and the cost was worth 107 games.
 
-**19. SEATTLE AT 40 WINS 61.4 GAMES A SEASON; EQUALISATION AND CAUSE ARE NOT VERIFIED.** This
+**19. WHOEVER SITS IN THE PLAYER'S SEAT BECOMES THE WORST CLUB IN THE LEAGUE (baseball, engine 59).** This
 is the deferred `STRONG=40` control, finally run, and it found more than it was built to settle.
 `bs-rating-decides.js` sets MY club to `STRONG` and **every other club to 40**, so `STRONG=40` makes all thirty
 identical; `talent.base` is refreshed from the rosters and reads **mine 994, theirs 994**, and every seed reports
@@ -6685,8 +6685,38 @@ the others spread **52 to 114**, so something persistent still separates them. `
 `eff` also reads `slope` and `ar`, `SEA.elo` does not follow a roster edit, and these runs had no `PINELO`. The
 seat is confounded too: every run has Seattle as the player.
 
-**Run since, and the equalisation DOES fail, which explains the whole thing.** All 30 clubs per seed, with the
-strength terms the sim reads:
+**THE EQUALISATION HOLDS AND THE GAP FOLLOWS THE PLAYER'S SEAT. Whoever sits in it becomes the worst club in the
+league.** Two wrong turns were needed to get here and both are below.
+
+Read BEFORE a ball is thrown, which is the only honest moment for an input: `talent.base` **994 to 994**, `SEA.elo`
+**994 to 994**, `ar` **0 to 0**, **26 men each**. The one unequal input is `slope`, -0.645 to 0.318, worth a few
+elo over a season and middling for the player's club in every seed. So the clubs ARE equal at kickoff.
+
+| five seeds, STRONG=40 | the player's club | that same club when the computer runs it |
+|---|---|---|
+| Seattle in the seat | Seattle **61.4**, the lowest of all 30 | Toronto 91.2, the highest of all 30 |
+| Toronto in the seat | Toronto **62.0**, the lowest of all 30 | Seattle out of the bottom four |
+
+Toronto averages 91.2 run by the computer and 62.0 run by the player, on the same five seeds. The player's club is
+the single lowest of thirty in BOTH runs, and `MODE=sim`, which hands the club to the computer manager, gives the
+same 61.4, so it is not the harness answering prompts. **A ~29-win gap that follows the seat and not the club.**
+
+**WRONG TURN ONE: the 81.5 "league average" is arithmetic, not a measurement.** Thirty clubs over 162 games share
+2430 wins, so the tool's "the 40 clubs averaged 81.5" is `(2430-mine)/29`; seed 1's 82.0 is exactly `(2430-53)/29`.
+It restates the player's own record. The first write-up of this entry built a 20-win gap out of that, which was a
+number subtracted from itself, and it was withdrawn.
+
+**WRONG TURN TWO: I then read `SEA.elo` at season END and declared the league unequalised.** Elo is a running
+rating that results move: it reads 994 for all thirty before the season and spreads 749 to 1187 after it, so that
+read measured the season, not the setup. `talent.base` drifts the same way. The entry below the table was rewritten
+on the pre-season read.
+
+Still unmeasured, and it decides how much this matters: these rosters are FLAT 40s, every one of the 24 attributes
+included, while the sim reads a cached `base` of 994. A bottom-up engine fed attribute 40 may simply be harsher
+than base 994 implies, which would be a calibration mismatch visible only at flat ratings. Whether a club at
+ordinary ratings loses games for sitting in the player's seat is the next run.
+
+The old entry's evidence, kept because the end-of-season figures are still true as season OUTPUTS:
 
 - `talent.base` spreads **891 to 1057** across clubs, not the 994 the tool's two-club `baseCheck` reports.
 - `SEA.elo` spreads **749 to 1187**, and the tool's own comment already said elo does not follow a roster edit.
