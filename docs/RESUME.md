@@ -893,9 +893,10 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: THE INVENTORY.** Render the team page in all seven pages of `dist/preview` and print every group
-head with its option labels, uncut, so the night's remaining headline is chosen from what a player can already set
-rather than from another grep. Then the three lists in step 2 above. Every step is unattended.
+**Next action: ANY MAN IN ANY SLOT, the headline above.** Build the out-of-position cost in core, gated, with a
+per-sport affinity table, applied through teamRating so a makeshift lineup reads honestly, then the screen that
+seats any man anywhere. Measure a sensible move as near-neutral and a silly one as dear, and prove engine 59
+identical. Every step is unattended.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -2801,6 +2802,38 @@ draw, no fit words, the hook returns null on every arm, and all five arms produc
 **OPEN, for the gate at the end:** the league-wide goal rate (only the user's club uses a standing approach, one
 club in twenty, so it should not move) against ARCHITECTURE.md's band. Arsenal is one club and one club is not the
 sport.
+
+### THE NIGHT'S HEADLINE, CHOSEN 23:12 FROM THE LISTS AND NOT FROM A GREP: ANY MAN IN ANY SLOT.
+
+Chosen after an inventory drawn from the real screens in all seven and a read of the 17 December triage, because
+four gap claims I made from greps tonight all dissolved. This one is from Ian's own words, in Tier 1 of
+`docs/FEEDBACK-2026-12-17.md`, where the triage itself says **"This is the single biggest roster-shaped ask in his
+list and nothing in either agent brief covers it"**:
+
+> **Substitution is one man deep** (Ian): "In all sports you should not have one substitute available for the
+> starter. You should be able to substitute anyone for anyone like in real life", with an out-of-position penalty.
+
+**WHY IT IS REAL, verified by reading `11_deep.js` and `99_app.js` rather than grepping for a name:**
+- Depth is FOUR deep since engine 32, but only WITHIN A SPOT: slot `i + k*POS.length` is the (k+1)th man at spot
+  `i`, and "the next fit man" only ever means the next man in that same column. You cannot play your third receiver
+  at corner or a shortstop at second.
+- `11_deep.js`'s own "Not built" line confirms the shape: "more spots (tight end, guards and centre)".
+- There is NO out-of-position penalty anywhere in `src/`.
+
+**WHY IT IS BUILDABLE TONIGHT:** the swap already exists and is GENERAL. `swapRoles(a,b)` →
+`swapDepth(sea,{i:a,j:b})` swaps ANY two roster slots, updates team strength through `rosterElo`, and carries each
+man's injury with him (round 82 uses it for baseball's staff roles). So the engine can already seat any man
+anywhere; what is missing is the penalty that makes it a real decision, and a screen to do it.
+
+**THE BUILD, one core change across all seven, which is the shape Ian asked for:**
+1. Core: an out-of-position cost, gated, so a man seated away from his natural position is worth less.
+2. Per sport: a position-affinity table (a corner at safety is a small cost; a lineman at receiver is not).
+3. `teamRating` applies it, so the club's strength tells the truth about a makeshift lineup.
+4. The screen: put any man in any slot, with the cost shown in words, never numbers (Ian's rule).
+5. Measured: a sensible move is near-neutral, a silly one is dear, and engine 59 is identical.
+
+**Rule 1 applies as ever:** if it does not change what is seen, it is cut. Here it changes the team's strength, the
+lineup, and who plays, which the box score shows.
 
 ### THE REST OF THE NIGHT, SET 23:03. No more plan rewrites: an INVENTORY first, then ONE headline.
 
