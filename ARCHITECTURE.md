@@ -6424,6 +6424,12 @@ read goes through: `teamRating` in football and baseball, `hkUnitR`, `bbUnitR` a
 first, each with what it would cost in WORDS and never numbers. An out-of-position starter is marked on his own row
 with the reason under his name, and a displaced man is marked "not his spot" on the bench row.
 
+**Correction to the line above, and a real limit, not just wording.** The control sits on slots `0..POS.length-1`,
+which is every starter in football, basketball and baseball's lineup-plus-rotation, but NOT in soccer or hockey.
+Soccer's six `POS` entries are six UNITS, and 4-2-3-1 fields `[1,2,2,3,2,1]`, so six controls stand for eleven
+starting places and a player cannot choose which of his two centre backs. Hockey's six are the spots on LINE ONE of
+four, so lines two to four have no control at all. Extending it to every slot is the next build, not done here.
+
 **Three faults the measurements caught, none findable by reading.**
 1. A flat fine is capped at the seat's own `drop`, so any man whose rating beat the incumbent by more than the cap
    paid it in full and still came out ahead, however absurd. Brute-forcing all 12,480 swaps over 32 clubs found 23:
@@ -6463,8 +6469,12 @@ with the reason under his name, and a displaced man is marked "not his spot" on 
   nfl 29f442b3887274ff, ncaab 47ad5b5bf0b3a42f, nba a7ae5329b010a0f4, nhl 46e53d6f41e8aa42, epl 4392f062c4e43481,
   mlb a4dd6bc3b71d9249.
 
-**Open**: the summer is unwalked (above); soccer's columns are not kept best-first; the four new sports are measured
-for the invariant and the screen but only hockey of them is measured in play.
+**Open**: the summer is unwalked (above); the control reaches one spot per unit in soccer and only line one in
+hockey (see the correction); soccer's columns are not kept best-first; the four new sports are measured for the
+invariant and the screen but only hockey of them is measured in play; `fbShapeOf` reads `p.r` and not the effective
+rating, so what the shape change in the play arm is worth is not yet separated from the weights; and the four new
+position tables are untested taste, to put to Ian rather than tune unattended (soccer has no family tier at all, so
+every outfield move keeps 0.70).
 
 ## Round 166 (17 December 2026): the scoreboard never lies, and do the attributes drive the match?; engine 58
 
