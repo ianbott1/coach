@@ -896,7 +896,7 @@ read the team's league goals from the scores, which are already validated.
 **Next action: ITEM 1 OF THE NIGHT'S PLAN below, then 2, 3, 4, 5, 6, 7 in order.** Pro football's `situational()`
 fix is built and its 16-seed run in flight; after it, verify hockey, basketball and baseball on the same four arms,
 then the headline: ungate the opponent's counter in those four sports so every manager's plan is read, not only
-yours. Nothing in the list waits on Ian.
+yours. Every item below can be started and finished unattended.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
