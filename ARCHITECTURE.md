@@ -6780,6 +6780,33 @@ a control at all. Anything that tool has ever concluded by comparing against "th
 that light. One thing is still confounded and unmeasured: Seattle is both the player's club and the weakest, so a
 run with a different club in the seat would separate the two.
 
+**20. THE RELEASE TIER, and the four goldens that block it.** `WORKERS=4 BROWSERS=4` on the dist/site build,
+09:47 to 11:18, **221 tests, 11 failures: "MISMATCH 6 NEW failed (5 known)"**. Triaged every one:
+
+- **5 known**, already on the list: `fb-full`'s one case of four, playtest slips, every played game opens its own
+  page, box scores/leaders/awards, an absence counted in the club's own games.
+- **2 new to the list but NOT new to the build**: `post-cards` and `longrun --short`. Run on the published root
+  build and on this one they fail **identically, check for check** (`MISMATCH 1 of 185 checks (card 57, open 57,
+  shows 57, zero 1 of 14)` and `MISMATCH (1 band out)`). Pre-existing; they belong in `known-failures.json`.
+- **2 FIXED by this round**, which the tier says to remove from `known-failures.json`: a tap where a live control
+  was is not a call (390px), and a hurt man is never in a clip.
+- **4 fast goldens: nfl, nba, nhl, mlb.** These are real and they are THIS ROUND'S, but not tonight's feature.
+  The published build MATCHes all four stored fingerprints exactly (nfl `0b0ebaaf3f9564d2`, nba
+  `b611af532b3d5a1e`, nhl `d06a1d4c9b6ecd31`, mlb `4ed9c78c1e1bf10f`), and this build produces different ones.
+  The cause is `e8a5a4e1` (19 Dec, **"Free agency room for the four pro leagues"**): dumped RAW, where the
+  published build draws a 2027 team screen this build draws **"Free agency / The first deal is signed"**, 259
+  lines of difference in hockey's walk. That is why exactly the four PRO leagues moved and cfb, ncaab and epl did
+  not: the other three have no free agency. The change is meant and now measured, so the four need re-recording
+  before the release can pass, and **re-recording is Ian's call**.
+
+**AND IT CAUGHT ME MISREADING FOUR RESULTS ALL NIGHT.** Every overnight note claiming "all seven fast goldens
+identical at 59" is WRONG for these four. `golden.js --check` compares the run against the file's `fp`
+(`test/golden.js:199`), the files are untouched since 18 December, and nhl's `fp` has read `d06a1d4c9b6ecd31`
+throughout, while I recorded nhl as "MATCH 46e53d6f41e8aa42". **Exactly four sports fail and this round already
+records that my `grep -E "(MATCH|got)"` produced "four false identical readings"** by taking the `got` value off a
+MISMATCH line. The three I read as a literal MATCH line (cfb, ncaab, epl) are genuinely matching. The full-walk
+comparisons are unaffected, since those compared two builds' run hashes and never the stored files.
+
 **Nothing records a per-player position per season.** `seasonEntry` holds rec, result, champion, honours, group,
 score and coach, and its one `pos` is the club's LEAGUE TABLE position. So a converted man's history does not
 remember the conversion.
