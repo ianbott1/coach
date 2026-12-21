@@ -1379,6 +1379,7 @@ function spectating(){
 /* round 120 (Ian: "not clear how you get out of the game to check your team or standings, and then resume"): leave a
    live game paused and use the rest of the app; a bar on every page brings you back, and Play takes you back to it */
 let liveAway=false, tacticsOpen=false;
+let seatPick=null;   /* round 172 (engine 63): the slot whose "someone else here" list is open */
 /* round 121 (Ian: "click on the players to see their player card and then go back to the game"): a name in the live
    stats pauses the game and opens his page; the bar on every page brings you back. Delegated (the stats are redrawn
    in place about once a second) */
@@ -2876,6 +2877,27 @@ function teamPanel(){
   return h;
 }
 
+/* round 172 (engine 63): any man in any slot. The engine could always seat anyone anywhere (swapDepth exchanges
+   any two slots), and depth has been four deep since engine 32, but only ever DOWN A COLUMN, so no man could cross
+   positions. This is the screen for it: every man on the roster, what it would cost to play him here in WORDS and
+   never numbers (Ian's rule), the ones who can cope first. */
+function seatListHTML(my,i){
+  const R=(SEA&&SEA.roster&&SEA.roster[my])||[]; if(!R.length)return "";
+  const rows=[];
+  for(let j=0;j<R.length;j++){
+    if(j===i||!R[j])continue;
+    const m=R[j], c=(typeof oopCostAt==="function")?oopCostAt(m,i):0;
+    rows.push({j:j, n:m.n, r:m.r, cost:c, words:(typeof oopWords==="function")?oopWords(m,i):"",
+               pos:(typeof POS!=="undefined"&&POS.length)?POS[((typeof oopNat==="function"?oopNat(m,j):null)??(j%POS.length))%POS.length].p:""});
+  }
+  rows.sort((a,b)=>(a.cost-b.cost)||(b.r-a.r));
+  const seat=(typeof POS!=="undefined"&&POS.length)?POS[i%POS.length].p:"";
+  return `<div class="seatbox"><div class="fnote">Who else can play ${esc(seat)}? Tap a man to put him there; the man in the way takes his place.</div>`
+    +rows.slice(0,24).map(x=>`<button class="promo seatopt" data-seatto="${i}:${x.j}" style="display:block;width:100%;text-align:left;margin:2px 0">`
+      +`<span style="font-family:var(--mono);color:var(--muted)">${esc(x.pos)}</span> ${esc(x.n)} <span class="prate">${x.r}</span>`
+      +`${x.words?` <span class="psub">${esc(x.words)}</span>`:` <span class="psub">His own spot.</span>`}</button>`).join("")
+    +`<button class="skip small" data-seat="-1">Never mind</button></div>`; }
+
 function rosterView(){
   const my=S.myTeam;
   if(!SEA.roster)return `<div class="note">No roster data in this save.</div>`;
@@ -2919,15 +2941,19 @@ function rosterView(){
         <div class="prow2 ${feat?'feat':''}" data-feat="${i}">
           ${typeof faceSVG==="function"?faceSVG(s.n,teamColor(my),34,s.age):""}<div class="pmain"><div class="pname"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,i)}</span>${plLink(my,s.n)}${natTag(s.n)}
             ${inj?`<span class="outtag">OUT ${outFor(inj.w,my)}</span>${typeof sportFillInNote==="function"?sportFillInNote(my,i,hurt):""}`:`<span class="startag">STARTER</span>`}
+            ${(typeof oopCostAt==="function"&&oopCostAt(s,i))?`<span class="outtag" style="background:var(--warn,#8a5a00)">OUT OF POSITION</span>`:""}
             ${feat?`<span class="feattag">FEATURED</span>`:""}</div>
+            ${(typeof oopWords==="function"&&oopWords(s,i))?`<div class="fnote">${esc(oopWords(s,i))}</div>`:""}
             <div class="psub">${tag(s)}${college&&s.c>=3?" &middot; <span class='gradtag'>graduates</span>":
               (college&&s.c>=2&&s.r>=76?" &middot; <span class='draftag'>draft risk</span>":"")}</div></div>
           ${starBar(s.r)}<span class="prate">${s.r}</span></div>
         ${s.st2&&s.st2.g?`<div class="sline2">${esc(statLine(P.p,s.st2))}</div>`:""}
+        ${(typeof oopOn==="function"&&oopOn()&&seatPick===i)?seatListHTML(my,i):""}
         <div class="prow2 bk">
           <div class="pmain"><div class="pname sm"><span style="font-family:var(--mono);color:var(--muted);margin-right:5px">#${shirtNo(my,BK(i))}</span>${plLink(my,b.n)}${(typeof sportDepthPos==="function"&&sportDepthPos(i,1))?`<span class="dpos2">${esc(sportDepthPos(i,1))}</span>`:""}${natTag(b.n)}${hurt[BK(i)]?` <span class="outtag">OUT ${outFor(hurt[BK(i)].w,my)}</span>`:""}</div>
             <div class="psub">${tag(b)} &middot; ${s.r-b.r>0?(s.r-b.r)+" behind":"even"}</div></div>
           <button class="promo" data-promo="${i}">Start him</button>
+          ${(typeof oopOn==="function"&&oopOn())?`<button class="promo" data-seat="${i}">Someone else</button>`:""}
           <span class="prate sm">${b.r}</span></div>
         ${b.st2&&b.st2.g?`<div class="sline2 bk">${esc(statLine(P.p,b.st2))}</div>`:""}
       </div></div>`;   // the backup's season too, where you decide whether to start him (Muse: 3 goals the roster wouldn't show)
@@ -5280,6 +5306,12 @@ function render0(){
   document.querySelectorAll("[data-tactics]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation(); tacticsOpen=true; gameSel=null; playerSel=null; render(); try{ window.scrollTo(0,0) }catch(e){} });
   if(tacticsOpen&&typeof sportTacticsBind==="function")sportTacticsBind(); else if(tacticsOpen&&typeof teamPageBind==="function")teamPageBind();
   document.querySelectorAll("[data-newsx]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation(); S.newsHide=S.newsHide||{}; S.newsHide[b.dataset.newsx]=b.dataset.newssig; save(); render() });   // round 120: squad news dismissed
+  /* round 172: open or close a slot's list, and seat a man in it */
+  document.querySelectorAll("[data-seat]").forEach(b=>b.onclick=()=>{ const v=+b.dataset.seat;
+    seatPick=(v<0||seatPick===v)?null:v; render() });
+  document.querySelectorAll("[data-seatto]").forEach(b=>b.onclick=()=>{ const parts=String(b.dataset.seatto).split(":");
+    const i=+parts[0], j=+parts[1]; if(!(i>=0)||!(j>=0)||i===j)return;
+    seatPick=null; if(typeof swapRoles==="function")swapRoles(i,j); });
   document.querySelectorAll("[data-promo]").forEach(b=>b.onclick=(ev)=>{
     ev.stopPropagation(); promote(+b.dataset.promo);});
   document.querySelectorAll("[data-train]").forEach(b=>b.onclick=()=>{ const [g,k]=b.dataset.train.split("|"); attrTrainSet(g,k); save(); render() });   // round 87: training focus
