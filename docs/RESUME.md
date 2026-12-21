@@ -893,16 +893,18 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: `bs-rating-decides.js` is not a control, so fix the tool before trusting anything it has said.**
-The `STRONG=40` run is done and its answer was that the tool never equalises the league: it sets `.r`, `.pot` and
-the 24 attributes and refreshes `talent.base`, but leaves `SEA.elo` (which spreads 749 to 1187), `ar` and `slope`
-alone, so the clubs differ persistently (per-club means sd 6.1 where equals read 2.9) and Seattle is simply the
-weakest. Make it equalise elo, ar and slope too, then re-run `STRONG=40`: thirty equal clubs must read a win sd
-near 6.4 and per-club means near 81, and until they do the tool measures nothing. Then re-read what it has
-concluded before by comparing against "the 40 clubs", since that figure is only `(2430-mine)/29`. After that:
-basketball and baseball still have no play arm, and soccer showed that Elo moving is not games moving, so run
-their three arms as soccer's were. The four new position tables stay taste, listed for Ian, not tuned unattended.
+**Next action: the gold-standard seat test, same club in the seat and computer-run, per sport.** The elo-matched
+control used so far is only valid for a mid-table club, which is why soccer read +3.1 (Arsenal is rank 1 of 164, so
+its "six nearest in elo" are all weaker). Comparing one club against itself needs no matching: for baseball it gave
+Toronto 91.2 computer-run against 62.0 as the player's. Run the same for hockey, which has the other clean negative
+(-9.2 of 82), then college basketball, which read -0.5 and should show nothing if the method is sound. Pattern:
+`bs-rating-decides.js` takes the club as argv[3], and `scratchpad/seat-any.js` takes PAGE. Then look for the
+mechanism: count runs or goals for and against in the player's path against the league sim's at equal strength.
 Every step is unattended.
+
+DONE, round 172: whoever sits in the player's seat becomes the worst club in baseball (item 19), and the same probe
+across all seven sports (baseball -13.1 of 162 and hockey -9.2 of 82 on clean controls, college basketball -0.5,
+the rest biased by the club sitting near the top of the elo table).
 
 DONE, round 172: the baseball `STRONG=40` control (it falsified the tool, not the game) and soccer's scoring
 cause (`planVsBothV`, not the bench cap).
