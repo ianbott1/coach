@@ -6549,6 +6549,20 @@ cost 0, which is `job` working: a rotation promotion is not a man out of positio
 at CL: he will struggle." Pressed, the club moves 1342.2 to 1310.9 and the staff card draws with the out-of-place
 marker set. The card shows raw ratings, as every other screen does.
 
+**13. THE SCREEN WHERE PLAYERS ACTUALLY MOVE MEN SAID NOTHING, and the gap this round's notes named did not exist.**
+Measuring before building caught both. Soccer's third central midfielder ALREADY has a control: its tactics page
+draws one `data-tacon` per man on the pitch, all eleven, and `data-tacin` brings a bench man in; what it refuses is
+a CROSS-UNIT move (`if(u!==scPick.u)return`, `55_squad.js:379`). And `93_teampage.js`, the core team page, has a
+swap mode that calls `swapRoles(a,i)` on ANY pair and exposes far more slots than the roster does: **30 in pro
+football, 22 in baseball, 12 in hockey, 10 in basketball** (soccer draws none, having its own tactics view). So the
+cost has been live on that diagram since the hour it shipped, and it said nothing at all: a back seated at
+quarterback cost 33 rating points while the label read "QB &middot; 75", the slot's job and his RAW rating, with no
+hint he was a back. Measured in four sports before the fix, marked false every time. It now marks him and carries
+the sport's own words: football "Testa QB &middot; 75 &middot; not his spot" with "A RB at QB: he is lost out
+there" and his 75 reading 42 there; hockey "Russo C &middot; 62" with "A G at C"; baseball "Kerr C &middot; 63"
+with "A SP3 at C". The ring round the face is CSS, which the screens hash cannot see. Engine 59 identical in all
+seven afterwards.
+
 **Nothing records a per-player position per season.** `seasonEntry` holds rec, result, champion, honours, group,
 score and coach, and its one `pos` is the club's LEAGUE TABLE position. So a converted man's history does not
 remember the conversion.
