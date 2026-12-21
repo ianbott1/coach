@@ -6536,6 +6536,19 @@ as family gains (football 15 to 39, baseball 12 to 93); it asks the shipped `oop
     a starting place. The control asks `sportXISlots`: soccer reads "CB alongside him", hockey's line two "behind
     the starter".
 
+**Hockey, re-run with a CONTROL** (the first arm moved a goalie onto a skater's slot and a winger into goal, which
+is two men, and the whole difference was being attributed to the cost). Three arms, 8 seasons and 672 games each:
+no move 280-392, 2.84 for / 3.33 against, club rating 55.95; the SAME swap with the cost switched OFF 292-380, 2.88
+/ 3.37, rating 57.84; the same swap with the cost ON 185-487, 2.52 / 3.89, rating 49.44. Both moved arms move the
+same two men, so the only difference between them is the cost, and it carries everything: the swap on its own is
+worth +12 wins (a 48-rated keeper replaced by a 72-rated winger looks like an upgrade when nothing is charged),
+while the cost turns that into 107 fewer wins. The same shape football showed.
+
+**Baseball's staff swap, pressed and read** (round 82's own swap runs through this code). `SP2->SP` and `SP3->SP`
+cost 0, which is `job` working: a rotation promotion is not a man out of position. `SP->CL` costs 10 and says "A SP
+at CL: he will struggle." Pressed, the club moves 1342.2 to 1310.9 and the staff card draws with the out-of-place
+marker set. The card shows raw ratings, as every other screen does.
+
 **Nothing records a per-player position per season.** `seasonEntry` holds rec, result, champion, honours, group,
 score and coach, and its one `pos` is the club's LEAGUE TABLE position. So a converted man's history does not
 remember the conversion.
