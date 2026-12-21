@@ -893,12 +893,19 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: the baseball `STRONG=40` control across five seeds**, which is the oldest unfinished measurement in
-this file. `SEEDS=1,2,3,4,5 STRONG=40 node tools/measure/bs-rating-decides.js`, about ten minutes, in the
-background. It settles whether a club of 40s really underperforms other clubs of 40s, which one seed said it did
-(Seattle 61 wins against 81.7 for its peers). After it: basketball and baseball have no play arm either, and
-soccer has just shown that Elo moving is not the same as games moving, so run their three arms as soccer's were
-run. The four new position tables stay taste, listed for Ian, not tuned unattended. Every step is unattended.
+**Next action: `bs-rating-decides.js` is not a control, so fix the tool before trusting anything it has said.**
+The `STRONG=40` run is done and its answer was that the tool never equalises the league: it sets `.r`, `.pot` and
+the 24 attributes and refreshes `talent.base`, but leaves `SEA.elo` (which spreads 749 to 1187), `ar` and `slope`
+alone, so the clubs differ persistently (per-club means sd 6.1 where equals read 2.9) and Seattle is simply the
+weakest. Make it equalise elo, ar and slope too, then re-run `STRONG=40`: thirty equal clubs must read a win sd
+near 6.4 and per-club means near 81, and until they do the tool measures nothing. Then re-read what it has
+concluded before by comparing against "the 40 clubs", since that figure is only `(2430-mine)/29`. After that:
+basketball and baseball still have no play arm, and soccer showed that Elo moving is not games moving, so run
+their three arms as soccer's were. The four new position tables stay taste, listed for Ian, not tuned unattended.
+Every step is unattended.
+
+DONE, round 172: the baseball `STRONG=40` control (it falsified the tool, not the game) and soccer's scoring
+cause (`planVsBothV`, not the bench cap).
 
 DONE, round 172: soccer's play arm. Three arms, same six seeds. A 95-rated centre back into goal is charged 45 and
 reads 50, dropping the club 10.5 rating points, and over six seasons that bought NO worse record. Over one season
@@ -1117,9 +1124,10 @@ replied with one line, and stopped. The rule is correct. The input was wrong, an
   bypassed and 2.649 with the cap, against a target of 2.75. The cap's own share is 0.019, about one standard
   error. The other 0.068 belongs to engine 63's three other gates, `scTacOn`, `planAutoV` and `planVsBothV`, all
   earlier round-172 work. **So reverting the cap would not restore soccer's scoring**, and an earlier version of
-  this item said it would. Which of them carries the rest is NOT established, and one run is missing: `planVsBothV` was never turned off on
-  its own. Tactics-off and oop-off match as-built in every figure and plan-off moves 0.001, so that gate is the one
-  untested single and carries almost the whole 0.068 if anything does. Nothing here needs you.
+  this item said it would. **ANSWERED: `planVsBothV` carries it** (`93_attrs.js:278`, earlier round-172 work). Turned off alone at 63 it
+  reads 2.769 goals/game over 11,605 games, above engine 62's 2.736 and nearest of any arm to the 2.75 target, so
+  it is worth about -0.12 on its own against the cap's -0.019. The out-of-position work is not what moved soccer's
+  scoring. Nothing here needs you.
 - **Soccer's floor artefact, measured, left as it is.** Over every seat that has a control, four sports show NO
   implausible paying move (football 24,960 swaps, baseball 19,500, hockey 8,832, basketball 4,200). Soccer shows 24,
   all at three fifth-tier clubs, men rated 20, 21, 30 and 20 against seats rated 45, 39, 22 and 22, worth 0.02 to
