@@ -2734,6 +2734,42 @@ has asks with no assistant option at all (4th down is go/punt, the extra point k
 **Cost to be aware of:** a simmed season now fires the in-game asks for the player's club, about 8.6 a match in
 soccer, answered by the fallback. Simming got measurably slower, and the engine-63 goldens will move.
 
+### CORRECTION, 22:49: "ONE AXIS, THREE POSITIONS" IS WRONG FOR THREE OF THE FIVE ENGINES
+
+I told Ian the entire in-match tactical vocabulary of all seven games is the safe/balanced/aggressive dial. That is
+true of the STANDING GAMEPLAN and false of the IN-GAME layer. Read properly (`50_drives.js:638-652`,
+`hockey/50_game.js:201-209`, `baseball/50_game.js:111-121`), three engines already carry a full READ-AND-ANSWER
+game: the opponent runs one of three systems, it leaves TELLS in the numbers, and you pick the answer that beats it.
+
+| engine | their system | your answer | the tells |
+|---|---|---|---|
+| football | blitz / shell / box | quick / run / deep | blitzes, deep safeties, men in the box |
+| hockey | forecheck / trap / cycle | stretch / dump / collapse | giveaways forced, entries killed, cycle shifts |
+| baseball | pull / patient / contact | away / zone / spin | pulled share, pitches an at-bat, swings and misses |
+| **soccer** | **NONE** | **NONE** | **NONE** |
+| **basketball** | **NONE** | **NONE** | **NONE** |
+
+Football also gives your own defence `prevent` and `pressure` (`DEF_MODE`, `:58`), applied for ONE DRIVE and then
+cleared (`:1064`, `let dm=!isUser?st.dmode:readMod(side); if(!isUser)st.dmode=null;` — CONSUMED, not discarded; my
+earlier "thrown away" reading came from a line truncated by `cut`, which this repo's trap list forbids as evidence).
+The schemes even SWITCH during a game (`FB_READ.sw` 0.30, `swBehind` 0.50) and a right read is worth +0.090 in
+touchdown chance against a wrong read's -0.056.
+
+**SO THE REAL GAP IS TWO GAPS, both bigger and better grounded than the attack/defend layer I invented:**
+
+1. **Soccer and basketball have no read layer at all.** Two of seven games are missing the tactical game the other
+   five have. A player who plays soccer after football loses a whole dimension.
+2. **The read layer is WATCHED-ONLY and nothing about it STANDS.** `st.ans` and `st.dmode` are set from live calls,
+   so a simmer never reads anybody, and there is no way to say "we answer blitzes with quick passes" or "my defence
+   presses" as a standing identity.
+
+**THE CALIBRATION CONSTRAINT, in round 43's own words at `50_drives.js:643`:** "computer drives have no read layer,
+so 'leave it to your assistant' keeps the plan as it stands (it read 45% for you, all upside: +3.6 points a game
+for doing nothing), and a wrong read costs half what a right one gains, so a guess comes out even". So a standing
+identity MUST NOT make simming beat watching, and must not punish simming: Ian's rule is that simming does about
+what the computer managers do and only excellent in-game decisions beat it. That is the band every number below is
+measured against.
+
 ### OVERNIGHT PLAN BY TIMESTAMP, 20-21 DECEMBER. Written 22:42. Heartbeat 04f0cd67 live every half hour.
 
 **THE BUILD: ROADMAP.md line 141, "tactics in every sport (roster decisions included)", agreed with Ian and never
