@@ -188,7 +188,15 @@ class Season{
     // engine 12 (round 89): "auto" is your assistant's pick (Sim ahead leaves it to him), the plan your roster suits. A
     // simmed game is played as the computer plays it (no person's path), so he picks by the computer's measure: simming
     // is then exactly the computer coaching your club (Ian's rule, round 43)
-    const plan=this.plan==="auto"?cpuPlanOf(this.userTeam,this.userTeam===a?eloH-eloA:eloA-eloH,!!this.decideHook,this.userTeam===a?b:a):PLANS[this.plan]?this.plan:"balanced";
+    /* round 162 (engine 63): the SAME assistant whether you watch or sim. Until 63 this passed !!decideHook, so a
+       simmed game took the human=false branch of cpuPlanOf, which reads the roster fit with NO noise and ignores the
+       opponent: it was right in 972 of 972 games, an oracle. A watched game went through assistantPlan and its
+       staffReadSD read. Measured 20 Dec (plan-cost.js HUMAN=1, six seeds a club): Minnesota 79.8 simmed against
+       72.0 watched, Arizona 79.0 against 69.8, pooled -8.50 wins of 162 at 5.0 SE, so WATCHING your games cost 8.5
+       wins and "players who sim aren't punished" was inverted onto the watcher. An oracle default is also a default
+       no choice of yours can beat, which is round 109's own failure case. The computer clubs' picker below is
+       untouched. Below 63, exactly as before. */
+    const plan=this.plan==="auto"?cpuPlanOf(this.userTeam,this.userTeam===a?eloH-eloA:eloA-eloH,(typeof planAutoV==="function"&&planAutoV())||!!this.decideHook,this.userTeam===a?b:a):PLANS[this.plan]?this.plan:"balanced";
     // and the computer's clubs pick the plan their roster suits (a person's club in a shared seat keeps balanced)
     const hum=t=>this.humans&&this.humans.indexOf(t)>=0;
     const planH=this.userTeam===a?plan:hum(a)?"balanced":cpuPlanOf(a,eloH-eloA), planA=this.userTeam===b?plan:hum(b)?"balanced":cpuPlanOf(b,eloA-eloH);
