@@ -6711,10 +6711,31 @@ rating that results move: it reads 994 for all thirty before the season and spre
 read measured the season, not the setup. `talent.base` drifts the same way. The entry below the table was rewritten
 on the pre-season read.
 
-Still unmeasured, and it decides how much this matters: these rosters are FLAT 40s, every one of the 24 attributes
-included, while the sim reads a cached `base` of 994. A bottom-up engine fed attribute 40 may simply be harsher
-than base 994 implies, which would be a calibration mismatch visible only at flat ratings. Whether a club at
-ordinary ratings loses games for sitting in the player's seat is the next run.
+**AND IT IS LIVE AT ORDINARY RATINGS, WITH NOTHING EDITED.** The flat-40 rosters were the obvious rival
+explanation, so the test was run on an untouched league: a normal dynasty, no `setAll`, no elo or base touched, the
+club simmed (`watchMode='never'`, `simAdvance`), five seeds, comparing the player's club against the SIX CLUBS
+NEAREST IT IN PRE-SEASON ELO as a like-for-like control.
+
+| seed | the player's club (elo 1480) | the six nearest in elo | elo rank to win rank |
+|---|---|---|---|
+| 1 | 60 wins | 80.3 | 22 to **30** |
+| 2 | 74 | 79.7 | 22 to 20 |
+| 3 | 69 | 74.0 | 22 to 24 |
+| 4 | 54 | 77.8 | 22 to **30** |
+| 5 | 70 | 80.8 | 22 to 26 |
+
+**−13.1 wins a season against clubs of its own strength, and dead last of thirty in two seasons of five while
+ranking 22nd by pre-season elo.** So the flat-40 roster is not the cause; it only widens the gap (−29 there,
+−13 here).
+
+This breaks the design rule in CLAUDE.md head on: *"Players who sim aren't punished: simming does about what the
+computer managers do."* It was measured with the club SIMMED, so a player who never watches a game still pays it.
+
+The mechanism is a hypothesis, NOT measured: the player's club's games are played by the match engine while every
+other club's are resolved by the cheap league sim, so the two would be disagreeing by about 13 wins for an average
+club. Testing that means counting runs scored for and against in both paths at equal strength. **Whether the other
+six sports share it is unmeasured**; pro football's and hockey's three-arm runs earlier in this round each used the
+player's seat in every arm, so they could not have seen it.
 
 The old entry's evidence, kept because the end-of-season figures are still true as season OUTPUTS:
 
