@@ -618,8 +618,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knockout, ctx){
     if(humans[side]){
       /* round 172 (engine 63): your own standing approach, if you have set one. Before this a human side's
          approach came from its PLAN alone, and on Balanced, the default every career starts on, it was
-         rng.pick(["wing","direct"]): RANDOM EVERY SPELL. Two of the four approaches were unreachable except by
-         coin flip. Round 151 fixed the same fault in hockey. With none set, the old mapping stands exactly.
+         rng.pick(["wing","direct"]): RANDOM EVERY MATCH (this runs once at kickoff; the half-time switch below is
+         computer-only). Two of the four approaches were unreachable except by coin flip. Round 151 fixed the same fault in hockey. With none set, the old mapping stands exactly.
          ctx.tm is {home,away} here, an OBJECT, where hockey's is indexed ctx.tm[0]/[1]: copying hockey's line
          verbatim passes undefined and the whole feature silently does nothing. */
       const own=(typeof scTacApp==="function"&&ctx&&ctx.tm)?scTacApp(side==="home"?ctx.tm.home:ctx.tm.away):null;

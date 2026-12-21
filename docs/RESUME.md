@@ -893,10 +893,9 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: HOCKEY'S MISSING AXES.** Hockey has ONE standing axis (System, round 151) where football and
-basketball have three and baseball two, and its live layer carries more than one axis can reach. Add its missing
-axes on the same contract, measure each against what a player sees, prove engine 59 identical. Then the same read of
-baseball. Every step is unattended.
+**Next action: THE INVENTORY.** Render the team page in all seven pages of `dist/preview` and print every group
+head with its option labels, uncut, so the night's remaining headline is chosen from what a player can already set
+rather than from another grep. Then the three lists in step 2 above. Every step is unattended.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -2735,41 +2734,23 @@ has asks with no assistant option at all (4th down is go/punt, the extra point k
 **Cost to be aware of:** a simmed season now fires the in-game asks for the player's club, about 8.6 a match in
 soccer, answered by the fallback. Simming got measurably slower, and the engine-63 goldens will move.
 
-### CORRECTION, 22:49: "ONE AXIS, THREE POSITIONS" IS WRONG FOR THREE OF THE FIVE ENGINES
+### CORRECTION, SUPERSEDED AND RESTATED 23:03. READ THIS, NOT THE CLAIMS IT REPLACES.
 
-I told Ian the entire in-match tactical vocabulary of all seven games is the safe/balanced/aggressive dial. That is
-true of the STANDING GAMEPLAN and false of the IN-GAME layer. Read properly (`50_drives.js:638-652`,
-`hockey/50_game.js:201-209`, `baseball/50_game.js:111-121`), three engines already carry a full READ-AND-ANSWER
-game: the opponent runs one of three systems, it leaves TELLS in the numbers, and you pick the answer that beats it.
+I claimed FOUR gaps tonight and ALL FOUR were wrong. Every one came from grepping for a name, not finding it, and
+declaring the thing absent. The actual state, read from the modules:
 
-| engine | their system | your answer | the tells |
+| engine | standing axes | live read-and-answer layer | other standing choices |
 |---|---|---|---|
-| football | blitz / shell / box | quick / run / deep | blitzes, deep safeties, men in the box |
-| hockey | forecheck / trap / cycle | stretch / dump / collapse | giveaways forced, entries killed, cycle shifts |
-| baseball | pull / patient / contact | away / zone / spin | pulled share, pitches an at-bat, swings and misses |
-| **soccer** | **NONE** | **NONE** | **NONE** |
-| **basketball** | **NONE** | **NONE** | **NONE** |
+| football | 3 (Attack, The ball, Pressure) | FB_ANSWERS quick/run/deep vs blitz/shell/box, with tells | - |
+| basketball | 3 (Pace, Shot selection, Defence) | DEFENSES chase/pack/trap vs threes/paint/pnr | - |
+| baseball | 2 (At the plate, +1) | ANSWERS away/zone/spin vs pull/patient/contact | - |
+| hockey | 1 (System) + THREE deployment groups (12_lines.js) | ANSWERS stretch/dump/collapse vs forecheck/trap/cycle | live lines roll/set/top/short |
+| soccer | 0, now 1 (built tonight) | COUNTERS long/wide/double/second vs press/block/wing/direct, PLUS flank targeting | formation + XI (55_squad) |
 
-Football also gives your own defence `prevent` and `pressure` (`DEF_MODE`, `:58`), applied for ONE DRIVE and then
-cleared (`:1064`, `let dm=!isUser?st.dmode:readMod(side); if(!isUser)st.dmode=null;` — CONSUMED, not discarded; my
-earlier "thrown away" reading came from a line truncated by `cut`, which this repo's trap list forbids as evidence).
-The schemes even SWITCH during a game (`FB_READ.sw` 0.30, `swBehind` 0.50) and a right read is worth +0.090 in
-touchdown chance against a wrong read's -0.056.
-
-**SO THE REAL GAP IS TWO GAPS, both bigger and better grounded than the attack/defend layer I invented:**
-
-1. **Soccer and basketball have no read layer at all.** Two of seven games are missing the tactical game the other
-   five have. A player who plays soccer after football loses a whole dimension.
-2. **The read layer is WATCHED-ONLY and nothing about it STANDS.** `st.ans` and `st.dmode` are set from live calls,
-   so a simmer never reads anybody, and there is no way to say "we answer blitzes with quick passes" or "my defence
-   presses" as a standing identity.
-
-**THE CALIBRATION CONSTRAINT, in round 43's own words at `50_drives.js:643`:** "computer drives have no read layer,
-so 'leave it to your assistant' keeps the plan as it stands (it read 45% for you, all upside: +3.6 points a game
-for doing nothing), and a wrong read costs half what a right one gains, so a guess comes out even". So a standing
-identity MUST NOT make simming beat watching, and must not punish simming: Ian's rule is that simming does about
-what the computer managers do and only excellent in-game decisions beat it. That is the band every number below is
-measured against.
+The wrong claims, for the record: "the whole in-match tactical vocabulary is one axis, three positions" (false, four
+sports have multi-axis modules); "soccer and basketball have no read layer" (false, COUNTERS and DEFENSES);
+"st.dmode is thrown away" (false, consumed for one drive); "hockey has one axis where others have three" (false,
+plus three deployment groups). Soccer's zero standing axes was the ONE real gap, and it is now built.
 
 ### LANDED 22:57: SOCCER'S STANDING INSTRUCTIONS (engine 63). Soccer was the ONLY engine with no tactical axes.
 
@@ -2821,38 +2802,27 @@ draw, no fit words, the hook returns null on every arm, and all five arms produc
 club in twenty, so it should not move) against ARCHITECTURE.md's band. Arsenal is one club and one club is not the
 sport.
 
-### OVERNIGHT PLAN BY TIMESTAMP, REVISED 22:50 ON WHAT THE CODE ACTUALLY HOLDS. Heartbeat 04f0cd67 live.
+### THE REST OF THE NIGHT, SET 23:03. No more plan rewrites: an INVENTORY first, then ONE headline.
 
-**THE BUILD: the two real gaps above.** Soccer and basketball have NO read-and-answer layer while football, hockey
-and baseball do; and in all five the layer is watched-only with nothing standing. This is ROADMAP.md line 141,
-"tactics in every sport", in the form this codebase actually needs it.
+Four gap claims from greps dissolved tonight, so nothing more gets named from a grep. The next headline is chosen
+from lists that already exist, not from my reading of what is missing.
 
-| time | what lands | why a player cares |
-|---|---|---|
-| 22:45-22:50 | DONE: **sealed preview at engine 63** (`tools/preview-build.py`), proved by running: engV 63, own database, prefixed save keys, both gates true in all seven | today's gated work can finally be opened |
-| 22:50-00:30 | **SOCCER'S READ LAYER**: three systems, their tells, three answers, the read card | soccer gains the whole dimension football has |
-| 00:30-02:00 | **BASKETBALL'S READ LAYER**: the same, on its own channels | the last sport without one |
-| 02:00-03:30 | **STANDING IDENTITIES, all five**: your answer tendency and your defensive mode set once and applied whether you watch or sim | a simmer gets a tactical identity; today only a live caller has one |
-| 03:30-04:30 | **Football's `prevent`/`pressure` as a standing choice** (today one drive then cleared) + the same for hockey and baseball | "my defence presses" becomes who you are |
-| 04:30-05:30 | **Every club gets an identity**: computer clubs keep a system tendency, named on the card in rank words | opponents get reputations a player talks about |
-| 05:30-06:30 | **Who on your roster suits it** (per-man fit on the roster screen) | the line straight to Ian's rule that the men's ratings decide |
-| 06:30-07:30 | Calibration bands per sport against round 43's band, ONE engine-59 proof of all seven, screens by eye | the gate, paid once |
-
-**THE BAND EVERY NUMBER IS MEASURED AGAINST (round 43, `50_drives.js:643`):** simming does about what the computer
-managers do, a wrong read costs half what a right one gains so a guess comes out even, and only excellent in-game
-decisions beat simming. A standing identity must not beat watching and must not punish simming.
-
-**RULE 1, IAN'S: every system and answer must change WHAT IS SEEN** (the play mix, the box score, the tells on the
-card), or it is cut. The game never says which is best.
-
-**METHOD, learned the hard way today:** read the real lines UNCUT before naming anything (my football style names
-came from a grep piped through `cut`, and my `dmode` reading was wrong for the same reason). Assert before every
-edit and print what it DID. Build each sport, then measure it, then move on.
-
-**CUT FEATURES, NEVER SPORTS.** If the night runs short: roster fit first, then club identities, then the standing
-defensive mode. Soccer's and basketball's read layers ship or the night failed.
+1. **INVENTORY BY DRAWING, not grepping.** In dist/preview, render the team page in all seven and print every group
+   head with its option labels, UNCUT. That is the only honest picture of what a player can already set.
+2. **Read the lists nobody has opened tonight**: the top tier of the latest docs/FEEDBACK-*.md, the latest round's
+   open list in ARCHITECTURE.md, and this file's own 17-item queue.
+3. **Then choose ONE headline from those lists** and build it. Ian's rule is about the watched match, so
+   docs/MATCH-ENGINE.md on which engines' drawn play is still not driven by the men's ratings is the first place to
+   look. Line matching (hockey, roadmap line 141, genuinely absent) qualifies only if it tops that list: it is one
+   sport of five, needs real engine work on how chances are computed, and would need recalibrating.
+4. **Soccer's three open checks** (none blocks anything): who calls tacEdge, and whether SC_TAC_K, the cap and the
+   0.12/0.04 word thresholds are on hockey's shape scale rather than soccer's; raw scTacFit for all four approaches
+   across ten clubs, since one "built for this" on Arsenal does not show the words vary; and soccer's fast golden
+   against 4392f062c4e43481, because five arms matching EACH OTHER at 59 is not the page matching its baseline.
+5. **The end gate, once:** each touched sport's calibration bands, ONE engine-59 proof of all seven, screens by eye.
 
 **DO NOT without Ian:** push to main, publish, merge, re-record a golden, copy to the repo root, run a full tier.
+
 ### WAITING ON IAN (a heartbeat does not stop for these)
 - **Does round 94's design target go up?** Pro football's gameplan delivers about 5.5 points of win chance against a
   stated target of 8 to 15. Measured, not broken: +0.94 wins of 17 at 1.7 SE on leaning clubs. Making it matter more

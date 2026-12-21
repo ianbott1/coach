@@ -11,7 +11,8 @@
          return rng.pick(["wing","direct"]) }
 
    So two of the four were unreachable except by coin flip, and on Balanced, which is the default every career
-   starts on, YOUR SIDE'S APPROACH WAS RANDOM EVERY SPELL. Round 151 fixed the same fault in hockey and said why:
+   starts on, YOUR SIDE'S APPROACH WAS RANDOM EVERY MATCH (pickApp runs once at kickoff, 50_game.js:633; the
+   half-time switch at :890 is computer-only, `if(humans[sd])return`). Round 151 fixed the same fault in hockey:
    choosing to trap meant choosing to play for a coin flip, and the two could not be set apart. Soccer kept it.
 
    This makes the approach its own standing choice, set outside a game and carried into every one. No new engine
