@@ -6625,12 +6625,13 @@ a const and was never overridden):
 | engine 62 | 2.736 | 11,602 |
 
 Everything off reproduces engine 62 EXACTLY, game count and all three rates, which validates the method.
-**And then I claimed the parts do not sum to the whole, which was wrong: I never ran `planVsBothV` alone.** The
-option was written into the probe and only `plan` and `oop` were launched. By the table above, tactics-off and
-oop-off match as-built in every figure and plan-off moves 0.001, so `planVsBothV` is the ONE untested single and
-almost the whole 0.068 is still unaccounted for. An earlier version of this entry also said "`oopOn` off changes
-the figure at all", which the table itself refutes: oop-off reads 2.649, exactly as built. So there is no
-non-additivity to explain and no need to test pairs; there is one run missing.
+**And then I claimed the parts do not sum to the whole, which was wrong: I had never run `planVsBothV` alone.**
+Run since, and it is the cause: **63 with `planVsBothV` off reads 2.769 goals/game** over 11,605 games, ABOVE
+engine 62's 2.736 and the nearest of any arm to the 2.75 target. So that gate (`93_attrs.js:278`, earlier
+round-172 work) carries about -0.12 on its own, the cap -0.019, and the two together land near the measured -0.087
+net. The accounting closes: there is no non-additivity and no need to test pairs. An earlier version of this entry
+also said "`oopOn` off changes the figure at all", which the table itself refutes: oop-off reads 2.649, exactly as
+built. **THE OUT-OF-POSITION WORK IS NOT WHAT MOVED SOCCER'S SCORING. `planVsBothV` IS.**
 Worth keeping separately: a league-wide scan found **0 of 4,680 men stamped and 0 charged**, at kickoff and after a
 full season, so nothing in soccer is being charged out of position at all. Two level corrections were tried before that
 was known and both were reverted, neither having moved scoring (SC30_OFF left 2.649; the unit gave 2.634).
@@ -6684,10 +6685,26 @@ the others spread **52 to 114**, so something persistent still separates them. `
 `eff` also reads `slope` and `ar`, `SEA.elo` does not follow a roster edit, and these runs had no `PINELO`. The
 seat is confounded too: every run has Seattle as the player.
 
-So what stands is only this: **Seattle with every man at 40 wins 61.4 games a season, and whether the league was
-equalised, and what causes the figure, are NOT verified.** The next runs are to print all 30 clubs' wins per seed
-with every term of `eff` and `SEA.elo`, and to make a different club the player's while Seattle is computer-run.
-Do not start the other six sports on this.
+**Run since, and the equalisation DOES fail, which explains the whole thing.** All 30 clubs per seed, with the
+strength terms the sim reads:
+
+- `talent.base` spreads **891 to 1057** across clubs, not the 994 the tool's two-club `baseCheck` reports.
+- `SEA.elo` spreads **749 to 1187**, and the tool's own comment already said elo does not follow a roster edit.
+- Observed win sd is **11.1 to 11.5**; thirty genuinely equal clubs over 162 games read about 6.4.
+- The same clubs are high and low every seed. Per-club means over five: Seattle **61.4**, Houston 70.0, Cubs 73.6,
+  Sacramento 74.8 at the bottom; LA Angels 88.0, Cincinnati 88.8, Baltimore 89.6, Toronto **91.2** at the top. The
+  spread of those means about 81 is **sd 6.1**, against about 2.9 for equal clubs over five seeds.
+- **Seattle's own elo is at or near the league's bottom in every seed** (749 in seed 1, which is the league
+  minimum, against a top of 1138).
+
+So Seattle wins 61.4 because the sim thinks it is the weakest club in the league, not because the player's seat is
+handicapped and not because the match engine differs from the sim. **There is no player handicap in this data, and
+the finding is withdrawn in full.** What IS worth keeping is that `bs-rating-decides.js` does not do what its own
+comment claims ("the CONTROL is STRONG=40: every club identical"): it equalises `.r`, `.pot` and the 24 attributes
+and refreshes `talent.base`, but leaves `SEA.elo`, `ar` and `slope` untouched, so no run of it with `STRONG=40` is
+a control at all. Anything that tool has ever concluded by comparing against "the 40 clubs" needs re-reading in
+that light. One thing is still confounded and unmeasured: Seattle is both the player's club and the weakest, so a
+run with a different club in the seat would separate the two.
 
 **Nothing records a per-player position per season.** `seasonEntry` holds rec, result, champion, honours, group,
 score and coach, and its one `pos` is the club's LEAGUE TABLE position. So a converted man's history does not
