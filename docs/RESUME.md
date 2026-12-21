@@ -893,15 +893,13 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: MEASURE COLLEGE FOOTBALL'S GAMEPLAN, THE ONE SPORT OF SEVEN NEVER MEASURED.** Same instrument,
-`PAGE=football-coach.html`, one leaning club and one neutral, 16 paired seeds, prediction written BEFORE the run.
-Pro football's pooled answer was +0.94 wins of 17 at 1.7 SE on leaning clubs and nothing at all on the neutral one,
-so take the neutral club's reading as the trap it was twice today, not as the sport's answer. Then, still without
-Ian: the advisor's unrun item, whether the opponent term reaches a simmed RESULT (arms balanced, argmax `planEdge`,
-argmin `planEdge`; three clubs, 16 paired seeds; print `planEdge`'s three addends separately).
-Engine 63 itself is DONE: the untouched gameplan resolves to the assistant, the picker draws an Assistant button,
-the Play button names it, and the simmed and watched paths share one assistant so no default is an oracle. All
-seven pages proved byte-identical at engine 59 after every commit. Nothing pushed, nothing merged.
+**Next action: MEASURE WHETHER THE OPPONENT TERM REACHES A SIMMED RESULT** (the advisor's one unrun item, and now
+the load-bearing one: the whole engine-63 default rests on the claim that ignoring the opponent leaves room for a
+player to beat it). Arms: balanced, argmax `planEdge`, argmin `planEdge`; three clubs, 16 paired seeds; print
+`planEdge`'s three addends separately so the opponent term is visible on its own. `gameEdge` already showed the
+term reversing the fit on 3 of 6 football seeds at a fresh state, which is suggestive and not a result.
+Then: college basketball and pro basketball are the two sports whose plan tallies VARY most, so their assistants
+are the ones most exposed to a bad read; neither has been measured against balanced at 63.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -2587,6 +2585,35 @@ clubs I first read as sports, Kansas State -0.37 and Denver 0.26, are both BELOW
 what round 94 measured it delivering. The 8-at-one-spread figure was the DESIGN target and round 94's own median was
 already 3.8 to 5.0 when it shipped: the two never agreed. At these sample sizes (SE 2.4 to 2.9 points of win chance)
 I cannot separate "on target" from "half of target", so no engine change is justified on this evidence.
+
+### I HAD THE WATCH-VERSUS-SIM FIX BACKWARDS, AND REVERSED IT. 20:28.
+
+What I told Ian at 19:43 was that the simmed path was an "oracle" above par and the fix was to bring it down to the
+watcher. **That was wrong, and the advisor caught it.** A simmed user took `cpuPlanOf`'s `human=false` branch, which
+is the IDENTICAL branch the 29 computer clubs take at `80_season.js:209`. Verified directly: same pick in **33 of 33**
+club-opponent cases, 0 differing. So the simmed 79.8 was PAR, what a computer manager does with that roster. The
+watcher at 72.0 was 7.8 wins UNDER par, and my first fix put BOTH paths there, which breaks "players who sim aren't
+punished" more widely than the bug it was meant to fix: it levelled the player below every computer manager in the
+league (its pick differed from theirs in 19 of 33 cases).
+
+Reversed in `cad894ee` -> the commit after it: at 63 auto takes the NOISELESS branch on both paths, so watching pays
+par like simming. Verified on the REAL watched path with `decideHook` set as playing live sets it, not the `HUMAN=1`
+proxy that pulls the same lever as the edit and therefore could only agree with it: the engine passes `human=false`
+and the plan matches the computer manager's pick in **204 of 204** and **205 of 205** games over two seeds.
+
+It stays beatable, which is the point: this branch ignores the opponent entirely, and the opponent term can reverse
+the fit (`gameEdge`, 20 Dec: signs reverse on 3 of 6 football seeds), so reading tonight's matchup yourself is the
+excellent in-game decision that beats the default.
+
+**So the engine-63 figures measured before all this are NOT stale**, because the mirror fix restores the branch they
+were taken on. Predicted hockey would reproduce at 43.0 and it did, exactly, picks and all.
+
+All seven pages proved byte-identical at engine 59 after the reversal: baseball a4dd6bc3b71d9249, basketball pro
+a7ae5329b010a0f4, college basketball 47ad5b5bf0b3a42f, pro football 29f442b3887274ff, college football
+50cb67144a39d95e, hockey 46e53d6f41e8aa42, soccer 4392f062c4e43481.
+
+**The lesson, since this is the fourth time today in the same shape:** I read a number as being above a benchmark
+without measuring the benchmark. Par here was one `cpuPlanOf` call away the whole time.
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
 - **Does round 94's design target go up?** Pro football's gameplan delivers about 5.5 points of win chance against a
