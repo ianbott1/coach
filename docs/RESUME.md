@@ -893,13 +893,13 @@ read the team's league goals from the scores, which are already validated.
    squad, star and scrub alike, which looked like a flat engine and was really an unfinished season. A soccer
    season is 38 league games plus cups, so the loop must run until `SEA.phase==='done'` and then cross the line.
 
-**Next action: FIND OUT WHY WATCHING TILTS OPPOSITE WAYS, SOCCER -3.19 AND PRO FOOTBALL +1.38.** Two candidates
-and they separate cleanly: (a) what `humans[sd]` switches on in the play code, (b) my hook answering "normal" to
-every in-game call. Run the watch arm with `decideHook` set but every sport's own neutral answer, and separately
-with `humans` forced false while `decideHook` stays set, 16 seeds, soccer and pro football. Until that is known,
-the 72.0-versus-79.8 story and the mirror fix both rest on the plan PICK only, never on an outcome.
-Then: whether the PLAYED opponent term (the inline `planVsTot`, not the core `planVs` I wrongly zeroed) reaches a
-result, which needs the sport's own play code stubbed, one seed per sport, records compared for equality.
+**Next action: MAKE THE OPPONENT'S COUNTER SYMMETRIC, gated at 63, soccer first.** Today's measured bug: the
+counter is subtracted from a human's plan amplitude and from no computer club's, so picking a plan and watching
+costs 1.75 wins of 17 in pro football and 2.44 of 38 in soccer ON ENGINE 59. The principled fix is that every
+manager's plan is read by their opponent, not only yours, which also makes the plan a genuine contest rather than
+a tax. Ungate the counter in `ampE` (soccer 50_game.js:606) behind a 63 check, rebuild, and measure the same four
+arms: the watched-minus-simmed gap on safe must close toward zero without moving engine 59 by a byte. Then the
+same shape in football, hockey, basketball and baseball.
 
 **Deferred, not done: the baseball `STRONG=40` control across five seeds.** It was started and killed to give the
 regression tier a clear machine, with no seeds finished, so it costs nothing to rerun. The one-seed result that
@@ -2653,6 +2653,50 @@ you watch (the supporting check was vacuous); that pro football's plan is worth 
 (it is the increment of a PERFECT opponent read over a fit-only pick, on a club 1.96 spreads out, at about +/-3.5
 points, and round 94's figure is best-plan-over-balanced from fit at one spread and predates `planVs`, so the two
 are not comparable); and that any of this validates the mirror fix, which the table above argues against.
+
+### LIVE BUG AT ENGINE 59: PICK A GAMEPLAN AND WATCH YOUR GAMES, AND YOU PAY FOR IT. 21:14.
+
+Not an engine-63 matter. This is on the build the testers hold.
+
+**The mechanism, read then measured.** `soccer/50_game.js:606` and the same shape in football, hockey, basketball
+and baseball:
+```
+const f = scFitOf((humans[sd]?SC12_FIT:SC12_FITC)[pl], SH[sd]);
+if(humans[sd]&&planVsV()){ const a=planAmp(f,SC17), t=planVsTot(a,<their counter>,SC17.cap); return a-f+SC24_PLAY*(t-a) }
+return planAmp(f,SC17)-f;                                  // every computer club: NO counter
+```
+The opponent's counter to your plan is subtracted for a HUMAN side and for no computer club. `humans` comes from
+`opts.decide`, which `80_season.js:280` sets only when `decideHook` is present, i.e. only when you WATCH. So a
+simmed career is treated as a computer club and pays nothing, and a watched one has its plan read and countered.
+
+**And the counter is not mean-zero, it is plan-specific** (signed mean of `planVs` over every opponent, 3 seeds):
+soccer safe **-11.4** / aggressive +26.3; pro football safe +15.1 / aggressive **-14.2**; hockey safe **-22.6** /
+aggressive +29.2; pro basketball safe +10 / aggressive +22.4; baseball safe -7 / aggressive +7. Arsenal's fit tells
+it to play safe in about 87% of matches, and safe is the taxed plan in soccer. So the tax lands on the plan the
+roster calls for.
+
+**Measured at ENGINE 59, the released build, 16 paired seeds, `engV` asserted 59 and the lever verified
+(`go.decide` 0 of 17 simmed, 17 of 17 watched):**
+
+| sport | plan | simmed | watched | watch minus sim |
+|---|---|---|---|---|
+| pro football, Arizona | balanced | 3.88 | 4.44 | +0.56, 0.50 SE, ratio 1.1 |
+| pro football, Arizona | **safe** | 5.44 | 3.69 | **-1.75 of 17, 0.62 SE, ratio 2.8** |
+| soccer, Arsenal | balanced | 22.69 | 21.88 | -0.81, 1.51 SE, ratio 0.5 |
+| soccer, Arsenal | **safe** | 25.94 | 23.50 | **-2.44 of 38, 1.42 SE, ratio 1.7** |
+
+**On BALANCED there is no penalty, which is why nobody has reported it: engine 59's default is balanced and balanced
+has no fit and no counter, so the default shields you. Use the picker AND watch, and you pay.** Pro football's 1.75
+wins of 17 is about 10 points of win chance, against a plan whose whole designed worth (round 94) is 8 to 15.
+
+The "normal" hook cannot explain it. The hook is IDENTICAL in the balanced and safe arms, so it cancels in the
+within-sport contrast, and what is left (+0.56 against -1.75) is the counter. Worth noting for later that pro
+football has asks with no assistant option at all (4th down is go/punt, the extra point kick/two), so the hook's
+absolute level there is not a player's; the contrast is.
+
+**This is Ian's own rule broken on the live build**: "players who sim aren't punished: simming does about what the
+computer managers do". Here a watching player is strictly worse than a computer manager with the same roster and
+the same plan, because only the player's plan is opposed.
 
 ### WAITING ON IAN (a heartbeat does not stop for these)
 - **Does round 94's design target go up?** Pro football's gameplan delivers about 5.5 points of win chance against a
