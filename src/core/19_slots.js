@@ -149,16 +149,20 @@ function oopWords(p,slot){
      gave the true "69 tkl, 5 INT, 12 PD".
    A stat object does not record which position it is for (`blankStats` writes `{g:0}` plus that position's keys and
    no marker), so the only honest answer is to ask the STATS which columns they carry. The slot wins every tie,
-   which is why engine 59 is untouched: a man nobody moved always carries his slot's keys. */
+   which is why engine 59 is untouched: a man nobody moved always carries his slot's keys.
+   `slot` is OPTIONAL, because one row has no slot to pass: the dynasty page's squad row takes a man and no index,
+   and it was handing `statLine` his own `p.p`, the direction measured giving "0 yds, undefined TD (undefined car)".
+   With no slot, an unmoved man still resolves to his own position, which is what keeps that row identical at 59. */
 function oopStatPos(p,slot){
   if(typeof POS==="undefined"||!POS.length)return "";
-  const slotP=POS[slot%POS.length].p, st=p&&p.st2;
-  if(!st||typeof STAT_KEYS==="undefined")return slotP;
+  const slotP=(slot==null)?null:POS[slot%POS.length].p, st=p&&p.st2;
+  if(!st||typeof STAT_KEYS==="undefined")return slotP||(p&&p.p)||"";
   const has=pos=>{ const ks=STAT_KEYS[pos]||[]; return ks.length&&ks.every(k=>st[k]!==undefined) };
-  if(has(slotP))return slotP;
+  if(slotP&&has(slotP))return slotP;
   if(oopOn()&&p.np!=null&&POS[p.np%POS.length]){ const own=POS[p.np%POS.length].p; if(has(own))return own }
   if(p.p&&has(p.p))return p.p;
-  return slotP }
+  for(let z=0;z<POS.length;z++)if(has(POS[z].p))return POS[z].p;   /* whose columns ARE these? */
+  return slotP||(p&&p.p)||"" }
 
 /* every man who is not where he belongs, for the screens */
 function oopOutOfPlace(R){

@@ -46,11 +46,22 @@ function load(file) {
           if(POS[j%POS.length].side===POS[0].side)continue; if(R[j].r>best){best=R[j].r;bi=j} }
         if(bi<0)return null; swapRoles(0,bi);
         return {seat:POS[0].p, was:POS[bi%POS.length].p, r:best, cost:oopCostAt(R[0],0), np:R[0].np, name:R[0].n} },
-      oopAudit(){ if(typeof oopCostAt!=="function")return null; let n=0, men=0, np=0; const ex=[];
-        Object.keys(SEA.roster||{}).forEach(t=>{ (SEA.roster[t]||[]).forEach((p,i)=>{ if(!p)return; men++;
-          if(p.np!=null)np++;
-          if(oopCostAt(p,i)){ n++; if(ex.length<4)ex.push(t+' slot '+i+' cost '+oopCostAt(p,i)) } }) });
-        return {year:SEA.year, engV:ENGINE_V, men:men, charged:n, stamped:np, ex:ex} },
+      oopAudit(opt){ if(typeof oopCostAt!=="function")return null; const O=opt||{};
+        let n=0, men=0, np=0; const ex=[];
+        Object.keys(SEA.roster||{}).forEach(t=>{ if(O.skipMine&&t===S.myTeam)return;
+          (SEA.roster[t]||[]).forEach((p,i)=>{ if(!p)return; men++;
+          if(p.np!=null){ np++; if(ex.length<4)ex.push(t+' slot '+i+' stamped '+p.np+' cost '+oopCostAt(p,i)) }
+          if(oopCostAt(p,i))n++ }) });
+        return {year:SEA.year, engV:ENGINE_V, men:men, charged:n, stamped:np, mine:O.skipMine?'excluded':'included', ex:ex} },
+      /* round 172: follow ONE man by name, to answer where a deliberate seating actually ENDS UP. An audit showing
+         0 stamped fits two outcomes: he went back to his own column, or he is still in the seat with his stamp
+         wiped, which would make a free permanent conversion out of one season's cost. */
+      oopTrack(name){ if(!name||typeof oopCostAt!=="function")return null;
+        const out=[];
+        Object.keys(SEA.roster||{}).forEach(t=>{ (SEA.roster[t]||[]).forEach((p,i)=>{ if(!p||p.n!==name)return;
+          out.push({team:t, slot:i, column:POS[i%POS.length].p, starter:i<POS.length, own:p.p==null?null:p.p,
+                    np:p.np==null?null:p.np, cost:oopCostAt(p,i), r:p.r}) }) });
+        return {name:name, found:out.length, where:out} },
       async loadSave(json){ await window.storage.set(KEYFOR(1),json); slot=1;
         const d=await loadSlot(1); S=d; S.title=false; rebuild(); S.expNow=S.expNow||expectations(); flash=null; render(); },
       teamPages(){ return NAMES.map(t=>teamCard(t)) },
@@ -78,7 +89,9 @@ const h = o => crypto.createHash('sha256').update(JSON.stringify(o)).digest('hex
 function career(file, team, seed, seasons) {
   const api = load(file);
   api.newDynasty(team, seed, 'Test Coach');
-  if (process.env.OOPSEAT) console.log('OOPSEAT seated: ' + JSON.stringify(api.oopSeat()));
+  if (process.env.OOPSEAT) { const __s=api.oopSeat();
+    if (__s && __s.name) globalThis.__oopSeated = __s.name;
+    console.log('OOPSEAT seated: ' + JSON.stringify(__s)); }
   const out = []; const screens = [];
   const grab = () => screens.push(global.__nodes.app ? global.__nodes.app.innerHTML : '');
   for (let y = 0; y < seasons; y++) {
@@ -108,8 +121,20 @@ function career(file, team, seed, seasons) {
     const S = api.S;
     if (S.off && S.off.act.userOpen && S.off.move === null)
       S.off.move = (S.off.jobs[0] && S.off.jobs[0].team) || S.myTeam;
+    if (process.env.OOPCHECK) {
+      /* BEFORE the summer: the only moment a computer club's stamp can be seen, since the summer wipes stamps and
+         "0 stamped afterwards" is then true by construction. Excludes the user's own club, so anything here came
+         from a non-user path: auto, injuries, or a sport's own staff swap. */
+      console.log('OOPCHECK others before the summer: ' + JSON.stringify(api.oopAudit({skipMine:true})));
+      if (process.env.OOPSEAT && globalThis.__oopSeated)
+        console.log('OOPTRACK before the summer: ' + JSON.stringify(api.oopTrack(globalThis.__oopSeated)));
+    }
     api.commitOffseason();
-    if (process.env.OOPCHECK) console.log('OOPCHECK after the summer: ' + JSON.stringify(api.oopAudit()));
+    if (process.env.OOPCHECK) {
+      console.log('OOPCHECK after the summer: ' + JSON.stringify(api.oopAudit()));
+      if (process.env.OOPSEAT && globalThis.__oopSeated)
+        console.log('OOPTRACK after the summer: ' + JSON.stringify(api.oopTrack(globalThis.__oopSeated)));
+    }
     if (process.env.HISTORY_OUT) require('fs').appendFileSync(process.env.HISTORY_OUT, JSON.stringify(S.history[S.history.length-1])+'\n');
     season.history = h(S.history[S.history.length-1]);
     // STRIP=at,ar hashes the universe without those keys (to show a change that only adds fields moved nothing else)

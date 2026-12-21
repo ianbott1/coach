@@ -2829,7 +2829,7 @@ function rosterOf(t){
           <div class="psub">${classTag(p.c)}${p.pot>p.r?" &middot; ceiling "+p.pot:" &middot; at ceiling"}${
             inj?` &middot; <span class="outtag">out ${((u)=>u.season?"for the season":u.n+" "+u.w)(outUnit(inj.w,t))}</span>`:""}</div></div>
         ${starBar(p.r)}<span class="prate">${p.r}</span></div>
-        ${p.st2&&p.st2.g?`<div class="sline2">${esc(statLine(p.p,p.st2))}</div>`:""}`};
+        ${p.st2&&p.st2.g?`<div class="sline2">${esc(statLine(typeof oopStatPos==="function"?oopStatPos(p,null):p.p,p.st2))}</div>`:""}`};
   /* round 151, Ian: "In my starters I only see six players - this should be 11 players who
      are starters". The starters group was R.slice(0,POS.length), the first man of each
      position TYPE, which is six in soccer and ten in football while the engine fields
