@@ -63,3 +63,33 @@ function m3Hear(w,T,bl,SF,RP){ if(typeof audio!=="function"||typeof document!=="
       if(K==="baseball"&&P.vz>14&&vz<-6){ hit(1900,1.1,0.42,60); tone(ac,{f:640,glide:300,dur:0.06,peak:0.14,type:"triangle"}) } else if(K==="baseball"&&P.vz>14&&Math.abs(vz)<4)hit(700,1,0.2,70); M3X.pb={k:SF.key,T,y:bl[1],z:bl[2],vy,vz} } else M3X.pb=bl?{k:SF.key,T,y:bl[1],z:bl[2],vy:0,vz:0}:null;
     const N=M3.net; if(N&&N!==M3X.net&&T>=N.t){ M3X.net=N; if(T-N.t<0.4)hit(3600,0.7,0.11,190,"highpass") }
   }catch(e){} }
+/* ---- before the first whistle: the ground from above with the two names, then along the two line-ups, face by face ----
+   The full match only, at normal or slow speed; a click, or Pause, goes straight to the start. The wait it uses is the one
+   the match already took before its first stretch, made longer, so nothing of the game is kept back. */
+function m3Starters(team,side){ const R=(SEA.roster&&SEA.roster[team])||[], K=m3Kind(), H=new Set(SEA.talent&&SEA.talent.active?SEA.talent.active(team).map(x=>x.idx):[]), n={soccer:11,football:11,basketball:5,hockey:6,baseball:9}[K]; let L=null;
+  try{ const X=K==="soccer"&&live.eng&&live.eng.S&&live.eng.S[side]; if(X&&X.on){ const q=X.on.reduce((a,u)=>a.concat(u),[]).filter(i=>typeof i==="number"&&R[i]); if(q.length===11)L=q } }catch(e){}
+  if(!L){ L=[]; for(let i=0;i<R.length&&L.length<n;i++)if(R[i]&&!H.has(i))L.push(i) } return L.slice(0,n) }
+function m3Open(){ if(typeof live==="undefined"||!live||!live.g||live.ff||live.drives.length||typeof hlMode!=="function"||hlMode()!=="full"||typeof hlCan!=="function"||!hlCan()||!m3On()||(typeof speedMult==="function"&&speedMult()>1.01))return 0;
+  if(typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches)return 0;
+  const g=live.g; try{ M3.op={L:live,t0:Date.now(),a:2900,b:3300,A:[m3Starters(g.home,"home"),m3Starters(g.away,"away")]} }catch(e){ return 0 } M3.op.ms=M3.op.a+2*M3.op.b;
+  const lp=()=>{ if(!m3OpOn())return; if(HL.cv&&HL.cv.isConnected&&!(typeof hlAmbOn==="function"&&hlAmbOn()&&HL.amb))hlDraw(null,0); requestAnimationFrame(lp) }; requestAnimationFrame(lp); return M3.op.ms }
+function m3OpOn(){ const O=M3.op; if(!O)return false; const L=typeof live!=="undefined"?live:null; if(L===O.L&&!L.done&&!L.pb&&!L.drives.length&&!HL.cur&&!L.ask&&!L.paused&&Date.now()-O.t0<O.ms)return true;
+  M3.op=null; M3.st.clear(); M3.buf=[]; M3.evs=[]; M3.camS=null; M3.camK=null; M3.bst=null; M3.own=null; M3X.st={}; M3.wipe=HLK.now||Date.now(); return false }
+function m3OpSkip(){ if(!M3.op)return false; M3.op.t0=0; m3OpOn(); if(live&&live.timer&&!live.paused&&!live.done){ clearTimeout(live.timer); live.timer=setTimeout(liveTick,60) } return true }
+/* where each man stands: soccer, basketball and hockey in one row across the middle, football's elevens on the two sides of
+   the halfway line, baseball's nines along the two base lines */
+function m3OpSpot(K,s,i){ const d=s?1:-1; if(K==="baseball"){ const t=9+i*1.25, r=Math.SQRT1_2; return [-d*-1*t*r-d*0.5,-t*r,s?Math.PI*0.25:Math.PI*0.75] }
+  const gap=K==="hockey"?1.35:K==="basketball"?1.1:K==="football"?1.15:1.0, z=K==="basketball"?-1.4:K==="hockey"?-2:-3; return [d*(1.5+i*gap),z,Math.PI/2] }
+function m3OpDraw(q,W,H){ const O=M3.op, w=M3.world, K=w.K, e=Date.now()-O.t0, g=live.g, part=e<O.a?0:e<O.a+O.b?1:2;
+  const px=X=>X/w.mx+W/2, py=Z=>(Z+w.oz)/w.my, tm=[g.home,g.away];
+  [0,1].forEach(s=>O.A[s].forEach((ix,i)=>{ const p=m3OpSpot(K,s,i), R=SEA.roster[tm[s]], nm=R[ix]?String(R[ix].n).split(" ").slice(-1)[0]:""; hlPlayer(q,px(p[0]),py(p[1]),6,w.kits[s],{num:shirtNo(tm[s],ix),dir:p[2],sub:part===s+1?nm:""}) }));
+  m3Hint({op:1}); const sky=m3Sky(w).k, when=w.C.indoor?"":{day:"Afternoon kick-off",dusk:"Evening light",grey:"Grey skies",night:"Under the lights"}[sky];
+  if(part===0)M3.hud.push(x=>m3OpCard(x,W,H,tm,w.kits,K==="soccer"||K==="football"||K==="hockey"||K==="basketball"||K==="baseball"?when.replace("kick-off",K==="baseball"?"first pitch":"kick-off"):"",m3ck(e/450,0,1)*m3ck((O.a-e)/260,0,1)));
+  else hlBanner(q,W,H,tm[part-1],w.kits[part-1],(e-O.a-(part-1)*O.b)/1200) }
+function m3OpCard(x,W,H,tm,kits,sub,a){ const f=Math.max(18,Math.min(W/15,H/9)), y=H*0.72, half=Math.min(W*0.46,f*8.2), h=f*1.7; x.save(); x.globalAlpha=a; x.textBaseline="middle"; x.font=`800 ${Math.round(f)}px 'Barlow Condensed',Impact,sans-serif`;
+  [0,1].forEach(s=>{ const d=s?1:-1, l=s?W/2+f*0.75:W/2-f*0.75-half; x.fillStyle="rgba(10,12,18,.88)"; x.fillRect(l,y-h/2,half,h); x.fillStyle=kits[s].fill; x.fillRect(s?l+half-f*0.28:l,y-h/2,f*0.28,h); x.fillStyle="#fff"; x.textAlign="center"; x.fillText(String(tm[s]).toUpperCase(),l+half/2,y+2,half-f*0.9) });
+  x.fillStyle="#F2D24B"; x.fillRect(W/2-f*0.75,y-h/2,f*1.5,h); x.fillStyle="#14161C"; x.textAlign="center"; x.fillText("V",W/2,y+2); if(sub){ x.font=`600 ${Math.round(f*0.48)}px 'Barlow',system-ui,sans-serif`; x.fillStyle="#fff"; x.shadowColor="rgba(0,0,0,.8)"; x.shadowBlur=6; x.fillText(sub,W/2,y+h*0.95) } x.restore() }
+function m3OpCam(w){ const O=M3.op, C=w.C, K=w.K, e=Date.now()-O.t0, part=e<O.a?0:e<O.a+O.b?1:2, cut=O.sh!==part, narrow=w.W<480; O.sh=part;
+  if(part===0){ const u=e/O.a; if(C.fan)return {eye:[hlLerp(-62,-46,u),hlLerp(46,40,u),hlLerp(34,26,u)],at:[4,3,-42],fov:narrow?54:46,cut,k:"open"}; if(C.indoor){ const X=C.len/2, Z=C.wid/2; return {eye:[hlLerp(-X*0.75,-X*0.45,u),hlLerp(11.5,8.5,u),Z+1.2],at:[X*0.12,1.5,-Z*0.35],fov:narrow?58:52,cut,k:"open"} } return {eye:[hlLerp(-78,-60,u),hlLerp(47,38,u),hlLerp(66,56,u)],at:[4,1,-6],fov:narrow?50:42,cut,k:"open"} }
+  const s=part-1, u=m3ck((e-O.a-s*O.b)/O.b,0,1), n=O.A[s].length, k=s?hlLerp(0.6,n-1.4,u):hlLerp(n-1.4,0.6,u), a=m3OpSpot(K,s,0), b=m3OpSpot(K,s,1), P=[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k], ang=a[2]+(s?0.42:-0.42), hh=C.h*C.men, D=narrow?3.6:3.0;
+  return {eye:[P[0]+Math.cos(ang)*D,hh*0.93,P[1]+Math.sin(ang)*D],at:[P[0],hh*0.83,P[1]],fov:narrow?34:32,cut,k:"open"} }

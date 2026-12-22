@@ -297,7 +297,7 @@ function liveTick(){
   if(!live.kicked){                       // a beat on the empty field first
     live.kicked=true; sfx("start");
     render();
-    if(!live.paused){live.timer=setTimeout(liveTick,650);return}
+    if(!live.paused){live.timer=setTimeout(liveTick,(typeof m3Open==="function"&&m3Open())||650);return}   // the full match in 3D opens on the ground and the line-ups (97_show3d)
     return;
   }
   let guard=0, fresh=null;

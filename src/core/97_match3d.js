@@ -363,7 +363,7 @@ function m3Net(w,T,b){ const K=w.K, C=w.C, Z={p:[0,0,0,0],d:[0,0,0]}; let N=M3.n
 /* the camera high behind the plate: it stands still, turns with the ball and closes in as the ball goes away */
 function m3High(b,dt,narrow,cut,zoom){ const E=[0,12.5,25], d=Math.hypot(b[0]-E[0],b[2]-E[2]), el=Math.atan2(b[1]-E[1],d), gl=Math.atan2(-E[1],d), up=m3ck(b[1]/12,0,1), hw=(11.5+d*0.035+up*3)*zoom*(narrow?0.72:1), t=[b[0],E[1]+Math.tan(hlLerp(gl,el,b[1]<2?0.12:0.7))*d,b[2],hw/d];
   let S=M3.hc; if(cut||!S)S=M3.hc=t; else { const k=Math.min(1,dt*4.6); for(let i=0;i<3;i++)S[i]+=(t[i]-S[i])*k; S[3]+=(t[3]-S[3])*Math.min(1,dt*1.6) } return {eye:E,at:[S[0],S[1],S[2]],fov:m3ck(2*Math.atan(S[3]/1.6)*180/Math.PI,9,36),cut,k:"field"} }
-function m3Cam(w,T,dt,men,bl){
+function m3Cam(w,T,dt,men,bl){ if(M3.op&&M3.show.hint&&M3.show.hint.op)return m3OpCam(w);
   const C=w.C, K=w.K, ah=m3Ball(T+M3_LAG*0.9)||null, f=bl?[ah?hlLerp(bl[0],ah.x,0.6):bl[0],0,ah?hlLerp(bl[2],ah.z,0.6):bl[2]]:[0,0,0]; let sh=null; const hint=M3.show.hint||{}, asp=w.W/w.H, narrow=w.W<480;
   if(M3.rp&&M3.rp.on){ // the camera by the goal: fixed, and it follows the ball
     const R=M3.rp, b=bl||[0,1,0]; if(!R.eye){ const F=R.tape.find(q=>q.T>=R.goal)||R.tape[R.tape.length-1], gx=F.ball?F.ball.x:b[0], gz=F.ball?F.ball.z:0, d=gx<0?-1:1, X=C.len/2, zs=gz>0?-1:1;
