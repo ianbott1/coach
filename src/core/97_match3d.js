@@ -268,13 +268,17 @@ function m3Man(q,w,T,dt,B,own){
   if(!s||Math.hypot(p[0]-s.x,p[1]-s.z)>6||M3.fr-s.fr>30){ s={vx:0,vz:0,ang:null,ph:(strHash(id)%100)/100,h:strHash(id)>>>0}; M3.st.set(id,s) } s.x=p[0]; s.z=p[1]; s.fr=M3.fr;
   let rvx=(p1[0]-p0[0])/0.14, rvz=(p1[1]-p0[1])/0.14; if(Math.hypot(rvx,rvz)>16){ rvx=0; rvz=0 } const kv=Math.min(1,dt*14); s.vx+=(rvx-s.vx)*kv; s.vz+=(rvz-s.vz)*kv;
   if(!s.lk){ const who=m3Who(w,q); s.lk=m3Look(who?who.n:"man "+id,who?who.age:q.age||null,who?who.pos:""); s.at=m3Attr(who&&who.p) } const lk=s.lk, bw=lk.wide, k=C.h/1.85*C.men*lk.tall*(q.solo&&K==="hockey"?1.05:1), sp=Math.hypot(s.vx,s.vz)/k, mine=own===id, o=q.o, sk=!!C.skate, pad=C.pads||0;
+  // the two lines lean on each other: the whole pile heaves a foot or so this way and that, men who are locked together moving as one
+  if(K==="football"){ const on=q.pose==="block"&&sp<4?1:0; s.hv=(s.hv||0)+(on-(s.hv||0))*Math.min(1,dt*(on?3:5)); if(s.hv>0.01){ const z=p[1]; p[0]+=s.hv*(0.2*Math.sin(T*1.9+z*1.3)+0.1*Math.sin(T*3.7+z*2.1)); p[1]+=s.hv*0.17*Math.sin(T*1.5+z*0.8) } }
   // what he's doing
   const A={tw:0,cr:0,lean:null,jump:0,tilt:0,ta:0,L:null,R:null,wL:0,wR:0,foot:null,wF:0,wide:0,face:null,st:0,stU:0,bat:null}, arm=(side,t,wt)=>{ if(wt>A["w"+side]){ A[side]=t; A["w"+side]=wt } }, loc=v=>{ const f=v[0]-p[0], z=v[2]-p[1]; return [(f*Math.cos(s.ang)+z*Math.sin(s.ang))/k,(-f*Math.sin(s.ang)+z*Math.cos(s.ang))/k,v[1]/k] };
   const foe=!xt&&M3.lastRel&&own&&!mine&&q.kit.fill!==(own.split("|")[0]), keeper=q.solo&&(K==="soccer"||K==="hockey"), slow=1-m3ck((sp-1.5)/3,0,1);
   if(q.pose==="line"){ A.cr=0.8; A.lean=1.05; arm("R",[0.62,0.1,0.1],1); arm("L",[0.35,-0.2,0.55],1); A.wide=0.12; A.face=q.pu }
   else if(q.pose==="ready"){ A.cr=0.32*slow; A.lean=0.35; arm("R",[0.34,0.18,0.78],slow); arm("L",[0.34,-0.18,0.78],slow); A.wide=0.08; A.face=q.pu }
   else if(q.pose==="under"){ A.cr=0.2; A.lean=0.25; arm("R",[0.42,0.08,1.0],1); arm("L",[0.42,-0.08,1.0],1); A.face=q.pu }
-  else if(q.pose==="block"){ if(sp<4){ A.cr=0.34; A.lean=0.42; A.wide=0.1; const j=0.05*Math.sin(T*9+s.h%7); arm("L",[0.5+j,-0.17,1.28],1); arm("R",[0.5-j,0.17,1.28],1); A.face=q.pu } }
+  else if(q.pose==="block"){ if(sp<4){ // the hand fight: stronger men sit lower and lean in harder, the feet never stop, the hands punch and re-grip
+      const st=s.at("str",0.5), n=s.h%7, a=T*(8+st*3)+n, j=0.09*Math.sin(T*5.3+n*1.7), up=0.08*Math.sin(T*3.1+n); A.cr=0.26+0.18*st+0.05*Math.sin(T*2.7+n); A.lean=0.32+0.3*st+0.08*Math.sin(T*2.2+n*2); A.wide=0.13; arm("L",[0.5+j,-0.17,1.26+up],1); arm("R",[0.5-j,0.17,1.26-up],1); A.tw=0.16*Math.sin(T*2.9+n);
+      const sd=Math.sin(a)>0?1:-1; A.foot=[0.06*Math.cos(a),sd*0.24,0.15*Math.abs(Math.sin(a))]; A.footSide=sd; A.wF=0.9; A.face=q.pu } }
   else if(q.pose==="kneel"){ A.cr=1.05; A.lean=0.35; A.foot=[-0.5,0.1,0]; A.footSide=1; A.wF=1; arm("L",[0.5,-0.05,0.3],1); arm("R",[0.45,0.12,0.5],1); A.face=q.pu }
   else if(q.pose==="mitt"){ A.cr=1.12; A.lean=0.25; A.wide=0.22; { const fl=K==="baseball"&&M3.show.hint&&M3.show.hint.fly, u=fl?m3ck((fl[0]-0.25)/0.6,0,1):0, tx=fl?hlLerp(0.05,fl[1],u):0.05, ty=fl?hlLerp(0.75,fl[2],u):0.75, kk=C.men*(q.k||1); s.mx=s.mx==null?tx:s.mx+(tx-s.mx)*Math.min(1,dt*14); s.my=s.my==null?ty:s.my+(ty-s.my)*Math.min(1,dt*14); arm("L",[0.5,m3ck((s.mx-0.1)/kk,-0.62,0.5),m3ck(s.my/kk,0.14,1.25)],1) } arm("R",[0.12,0.3,0.55],1); A.face=-Math.PI/2 }
   else if(q.pose==="bat"){ if(q.pu>=1){ if(!s.bt||T<s.bt||T-s.bt>3)s.bt=T } else s.bt=0; const u=q.pu>1?q.pu:q.pu===1?1+Math.min(0.6,(T-s.bt)*3.2):q.pu, h0=((s.h>>>3)%7)/6, op=((s.h>>>7)%7-3)*0.07, K1=(a,b,c,d,e)=>m3Keys(u,[[0].concat(a),[0.5].concat(b),[0.78].concat(c),[1].concat(d),[1.28].concat(e[0]),[1.6].concat(e[1])]);
