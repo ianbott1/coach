@@ -35,6 +35,16 @@
       "name": "long careers hold the league's shape, in short (all seven)",
       "since": "round 172",
       "why": "fails identically on the published build and on the branch, measured for round 172's release"
+    },
+    {
+      "name": "migrate old saves (college football)",
+      "since": "round 173",
+      "why": "the same 2085 differences on the published page and on the branch, measured for round 173's release"
+    },
+    {
+      "name": "what your calls did (all six)",
+      "since": "round 173",
+      "why": "a replay does not always reach the real score (12 games: 4 baseball, 4 soccer, 3 college football, 1 pro football); the same games and scores on the published pages, measured for round 173's release"
     }
   ]
 }

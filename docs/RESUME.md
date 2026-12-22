@@ -16,10 +16,10 @@ working through the night and making improvements into I check back in. There is
 make these the best games in the world!" So this list has no end tonight: when it runs out, film a game, find what breaks
 the illusion, and fix that.
 
-**Next action (22 December, 14:20): a high hockey shot to prove the glove**, then hockey men trailing the play and the puck moving off alone,
-then the soccer ball at the foot, then baseball momentum. All unattended. Offered to Ian, his call: a release to main with 3D OFF by default and
-the switch button kept (live has no 3D; a fresh browser opens this branch in 3D, measured). Before any release: the release checks and a real
-phone, neither done on this build. Nothing pushed or published.
+**Next action (22 December): round 173 is prepared on this branch, 3D off by default** (Ian: "Prepare release"). The pages are at the root of the
+branch; the merge and push are his. The work that goes on without him: a high hockey shot to prove the glove, then hockey men trailing the play and
+the puck moving off alone, then the soccer ball at the foot, then baseball momentum. Also open, live too: the "what your calls did" replays that end on
+another score (`call-impact.js`, 12 games). No real phone has run the 3D: the tester note asks for it.
 Measure with `m3-capture.js` then `m3-judge.js`. 3D LEADS; 2D later.
 DONE: soccer shots and goalkeepers (`spShot3`, `m3Keep`, `test/sc-shot3d.js`; table in the audit doc).
 DONE: football blocking with contact, kicks included (`fbLine3`, `pose3L`, `test/fb-trench.js`; table in the audit doc).

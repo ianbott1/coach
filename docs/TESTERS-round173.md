@@ -25,6 +25,8 @@ Play at ianbott1.github.io/coach. If a game asks you to reload, do it once.
 - **Baseball careers no longer stop dead.** About 1 season in 300 could not build a schedule, and the career ended there.
 - **Baseball's highlight cards no longer spoil the at-bat.** A batter used to step in with the home run he was about to hit
   already on his card.
+- **Hockey's clock tells the truth.** In a full match every chance used to be played about 45 seconds early, so the clock
+  jumped forward for a shot and then ran back. A goal now goes in at the time the scoring list gives it.
 - **Football's opening kick-off** no longer shows the first drive's numbers before it has been played.
 - The match picture is larger, and it fits itself again when you turn your phone or resize the window.
 
@@ -45,4 +47,10 @@ Play at ianbott1.github.io/coach. If a game asks you to reload, do it once.
 
 ## Build stamps (on each title screen, below the fold on a phone)
 
-STAMPS
+      College Football     70adaf5
+      Pro Football         6e3ea60
+      College Basketball   2c9ba7a
+      Pro Basketball       63386bc
+      Pro Hockey           0e334c7
+      Soccer               712e96b
+      Pro Baseball         dfbc1da
