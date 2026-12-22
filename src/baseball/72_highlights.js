@@ -277,7 +277,7 @@ const HL_SPORT=(function(){
   /* round 137 (Ian: "always show both the batter's and the pitcher's stats, today's and the season's"). Four lines
      now: the role, the man, what he has done today (bsRows, the screen's own tally) and his season. The pitcher's
      day is the one that was missing: his card said "In relief" and nothing else for a man who had got five men out. */
-  function bsCards(x,W,H,bat,pit,ink,dink){ const pw=Math.min(W*0.28,170), fs=Math.max(9,Math.round(pw/12)), ph=fs*4.45, py=H*0.66;
+  function bsCards(x,W,H,bat,pit,ink,dink){ if(M3.rec){ M3.hud.push(q=>bsCards(q,W,H,bat,pit,ink,dink)); return } const pw=Math.min(W*0.28,170), fs=Math.max(9,Math.round(pw/12)), ph=fs*4.45, py=H*0.66;
     const card=(l,cap,o,col)=>{ if(!o||!o.nm)return; x.save(); x.fillStyle="rgba(10,12,18,.84)"; hlRound(x,l,py,pw,ph,5); x.fill(); x.fillStyle=col; x.fillRect(l,py,3,ph);
       x.textAlign="left"; x.textBaseline="top"; x.fillStyle="rgba(255,255,255,.55)"; x.font=`600 ${Math.round(fs*0.8)}px 'Barlow Condensed',Impact,sans-serif`; x.fillText(cap,l+9,py+fs*0.35);
       x.fillStyle="#fff"; x.font=`700 ${Math.round(fs*1.15)}px 'Barlow Condensed',Impact,sans-serif`; x.fillText(o.nm,l+9,py+fs*1.15,pw-14);
@@ -369,13 +369,14 @@ const HL_SPORT=(function(){
       pbDraw.st={d,from:PB.from||0,el,f:fpos.map(p=>p.slice()),r:Object.fromEntries(men.map((m,j)=>[key(m),mpos[j].slice()]))};
       pbDraw.pos={f:fpos,r:men.map((m,j)=>({nm:key(m),p:mpos[j]})),nCl,lagM,upf:BS_VCAP*it.tot/Math.max(1,PB.ms)/BS_MX/BS_VMAX,W,H,ball,t,ci} }
     // draw: the fielders, the runners and the batter with his bat, the ball
-    fpos.forEach((p,i)=>{ const [px,py]=Pp(p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",fn&&fn[i]?{num:fn[i][0],sub:fn[i][1]}:null) });
+    fpos.forEach((p,i)=>{ const [px,py]=Pp(p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",fn&&fn[i]?{num:fn[i][0],sub:fn[i][1]}:null); if(i===1&&C.k!=="change"&&batOn)m3Pose("mitt"); if(i===0&&C.k!=="change"&&batOn){ const wu=(pt-BS_DW)/BS_WIND; if(wu>-0.6&&wu<2.2)m3Pose("pitch",Math.max(0,Math.min(1.2,wu))) } });
+    if(batOn)m3Hint({pitch:1});
     if(C.k!=="change")men.forEach((m,j)=>{ const [rx,ry]=Pp(mpos[j][0],mpos[j][1]);
-      if(m.box&&m.nm){ // the bat: back over the shoulder, through the zone on a swing
+      if(m.box&&m.nm&&!M3.rec){ // the bat: back over the shoulder, through the zone on a swing
         const a0=-2.2, a1=0.35, ang=swing==null?a0:hlLerp(a0,a1,swing), L=r*2.9, hx=rx+r*0.6, hy=ry-r*0.25, ex=hx+Math.cos(ang)*L, ey=hy+Math.sin(ang)*L;
         x.save(); x.lineCap="round"; x.strokeStyle="rgba(0,0,0,.55)"; x.lineWidth=Math.max(3,r*0.5); x.beginPath(); x.moveTo(hx,hy); x.lineTo(ex,ey); x.stroke();
         x.strokeStyle="#D9B27A"; x.lineWidth=Math.max(2,r*0.34); x.beginPath(); x.moveTo(hx,hy); x.lineTo(ex,ey); x.stroke(); x.restore() }
-      if(m.nm)hlDot(x,rx,ry,r,ink,"rgba(0,0,0,.6)","",{num:noOf(m.nm),sub:sur(m.nm)}) });
+      if(m.nm)hlDot(x,rx,ry,r,ink,"rgba(0,0,0,.6)","",{num:noOf(m.nm),sub:sur(m.nm)}); if(m.box)m3Pose("bat",swing||0) });
     /* round 114 (Ian: batter and pitcher cards): in the full match too, while the batter is in the box: his day so far and
        his season, and the pitcher's season. The same cards as the highlights' (bsCards). */
     if(C.k==="pa"&&q&&batOn&&q.nm&&W>=360){ const RW=(()=>{ try{ return bsRows(live) }catch(er){ return {} } })();
@@ -447,11 +448,12 @@ const HL_SPORT=(function(){
       if((K==="dp"||K==="go")&&i===2){ const s=Math.min(1,Math.max(0,(t-tp)/0.3)); q=[hlLerp(p[0],bases[1][0]-0.01,s),hlLerp(p[1],bases[1][1],s)] }
       if(K==="go"&&i===gbTo){ const s=Math.min(1,Math.max(0,(t-tp)/(0.42-tp))); q=[hlLerp(p[0],p[0]+(HOME[0]-p[0])*0.12,s),hlLerp(p[1],p[1]+(HOME[1]-p[1])*0.12,s)] }
       if(K==="sf"&&i===1&&t>tl)q=[0.5,hlLerp(0.95,0.91,Math.min(1,(t-tl)/0.1))];
-      const [px,py]=P(q[0],q[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",c.fn&&c.fn[i]?{num:c.fn[i][0],sub:c.fn[i][1]}:null) });
+      const [px,py]=P(q[0],q[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",c.fn&&c.fn[i]?{num:c.fn[i][0],sub:c.fn[i][1]}:null); if(i===1&&t<tp+0.03)m3Pose("mitt"); if(i===0&&t<tp*0.5)m3Pose("pitch",0.85+t/tp*0.7) });
+    if(t<tp+0.02||K==="kk")m3Hint({pitch:1});
     // the batter and the runners, by name (round 70)
     const after=Math.max(0,(t-tp)/(1-tp)), hitN=c.e.hit||1;
     let bRun=K==="hr"?after*4:K==="hit"?after*Math.min(3,hitN):K==="sf"||K==="fo"?Math.min(0.7,after*1.4):K==="dp"||K==="go"?Math.min(0.95,after*1.3):0;
-    const [bxp,byp]=P(...along(bRun)); hlDot(x,bxp,byp,r,ink,"rgba(0,0,0,.6)",t>=tl&&c.kind!=="end"?c.nm:"",c.bno!=null?{num:c.bno,sub:c.nm}:{sub:c.nm});
+    const [bxp,byp]=P(...along(bRun)); hlDot(x,bxp,byp,r,ink,"rgba(0,0,0,.6)",t>=tl&&c.kind!=="end"?c.nm:"",c.bno!=null?{num:c.bno,sub:c.nm}:{sub:c.nm}); if(bRun<0.02)m3Pose("bat",Math.max(0,(t-tp*0.55)/(tp*0.45)));
     const runAt=(start,k,nm)=>{ const v=Math.min(4,start+k); if(v>=4)return; const [rx,ry]=P(...along(v)); hlDot(x,rx,ry,r,ink,"rgba(0,0,0,.6)","",nm?{sub:nm}:null) };
     const on=c.on&&c.on.length===3?c.on:null;
     if(on){ // the men who were on: the leading ones score, the rest move up behind them

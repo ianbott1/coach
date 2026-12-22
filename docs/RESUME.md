@@ -1,5 +1,36 @@
 # Resume
 
+## THE PLAN FOR THE NIGHT OF 21 DECEMBER 2026, 22:20 to 08:00: EVERY MATCH IN 3D
+
+Ian's words: "create a very ambitious plan for the night ahead ... Opus 5.6 is MUCH better at building games including
+3D features ... audit the games overnight and make them much better". He has seen this plan. Branch `match-3d`, worktree
+`.claude/worktrees/match-3d`. `offseason-scenes` (round 172) is the verified release and must not be touched.
+
+How it works: `src/core/97_match3d.js`, WebGL2, no library. hlPlayer, hlDot and hlBall hand their positions to the scene
+(`M3.rec`); the sport's `pitch()` is the ground texture; other canvas drawing lands on a clear sheet over the turf.
+Display only: goldens must not move. Capture tool: `tools/measure/shot-3d.js`.
+
+**Next action:** build the first unfinished item of the queue below, in order.
+
+### THE UNBLOCKED QUEUE
+- 1. Safe to ship: software-GL falls back to flat, frame-time watchdog, 3D/flat switch, weather in 3D, 390px, forced fallback, duplicate player keys, canvas drawing that should not lie on turf.
+- 2. Actions: an optional hint with a phase per man (kick, shoot, throw, swing, tackle, dive, celebrate).
+- 3. Football (both): stances, throw, catch, block, tackled; camera behind the play.
+- 4. Basketball (both): dribble, jump shot, dunk, contest, net; lit arena; court-level camera.
+- 5. Hockey: stride, slap shot, goalie; lit arena. Soccer: strike, header, keeper dive.
+- 6. Baseball: wind-up, swing, fielding, ball-follow camera, no black corners.
+- 7. Broadcast: closer on big moments, replays, crowd reactions, motion strips to check sliding feet.
+- 8. On a separate branch from `offseason-scenes`: the sim penalty (baseball -13.1 wins, hockey -9.2), same-club test first.
+- 9. Freeze: seven fast goldens must MATCH unrecorded, one tier, morning report with pictures.
+- 10. If all done: 3D title and club stadium scenes, kit patterns, stadium per club size.
+
+### DECIDED OVERNIGHT, FOR REVIEW
+- 3D is on by default where a real GPU is present, with a switch back to flat.
+
+### WAITING ON IAN
+- Merging round 172. Whether 3D ships on by default. The engine number for the dormant 63 work.
+
+
 ## THE PLAN FOR THE NIGHT OF 19 DECEMBER 2026, 21:15 to 08:00
 
 **This replaces every clock below it, the 18 December one included, which is spent. The heartbeat steers by THIS

@@ -249,7 +249,7 @@ function hlDraw(c,t){
   const cv=HL.cv, x=HL.x; if(!cv||!x)return; const dpr=cv.width/(parseFloat(cv.style.width)||cv.width);
   x.setTransform(dpr,0,0,dpr,0,0); const W=cv.width/dpr, H=cv.height/dpr;
   HLK.t=t; if(!(typeof live!=="undefined"&&live&&live.pb&&live.pb.frozen!=null&&HLK.now))HLK.now=Date.now();   // round 103: a full match paused mid-stretch holds still (the ring round the man on the ball stops pulsing too); stepping plays on
-  if(typeof m3On==="function"&&m3On()){ try{ m3Frame(x,W,H,dpr,q=>{ if(c)HL_SPORT.frame(q,W,H,c,t); else HL_SPORT.idle(q,W,H) }); return }catch(e){ M3.err=String(e&&e.stack||e); M3.ok=false; M3.rec=false } }
+  if(typeof m3On==="function"&&m3On()){ try{ m3Frame(x,W,H,dpr,q=>{ if(c)HL_SPORT.frame(q,W,H,c,t); else HL_SPORT.idle(q,W,H) },c||"live"); return }catch(e){ M3.err=String(e&&e.stack||e); M3.ok=false; M3.rec=false } }
   try{ hlPitch(x,W,H,dpr);
     /* round 154: the weather. The tint sits between the surface and the players, so a side is drawn ON the
        wet pitch rather than under the rain; the falling goes over everything at the end, because rain between
@@ -297,7 +297,7 @@ function hlEvDraw(x,W,H){
   let h=PB.h0, a=PB.a0; const goal=c=>{ if(c.after){ h=c.after[0]; a=c.after[1] } };
   P.seg.slice(0,i).forEach(z=>{ if(z.k==="clip")goal(z.c) });
   let clock;
-  if(q.k==="clip"){ const t=Math.min(1,(el-q.at)/Math.max(1,q.ms)), rv=q.c.reveal!=null?q.c.reveal:HL_SPORT.reveal;
+  if(q.k==="clip"){ const t=Math.min(1,(el-q.at)/Math.max(1,q.ms)), rv0=q.c.reveal!=null?q.c.reveal:HL_SPORT.reveal, rv=rv0!=null&&typeof M3!=="undefined"&&M3.ok&&M3.buf.length?Math.min(0.985,rv0+M3_LAG*1000/Math.max(1,q.ms)):rv0;   // the 3D picture runs M3_LAG behind: the score waits for the ball it shows
     if(rv!=null&&t>=rv&&HL_SPORT.feedClips&&q.c.text&&typeof hlFeedTick==="function"){ const c0=q.c; hlFeedTick(()=>[{k:"c|"+d.seg+"|"+c0.f, m:S.clock(d,c0.f), team:c0.tm||"", text:c0.text, big:c0.kind==="goal"?"goal":null}]) }   // round 111: the clip's line in the play by play
     if(rv!=null&&t>=rv){ goal(q.c); if(q.c.after&&!q.c._snd){ q.c._snd=1; try{ if(HL_SPORT.sound)HL_SPORT.sound(q.c); else if(typeof sfx==="function"){ const mine=(q.c.e&&q.c.e.side==="home")===(live.g.home===S.myTeam); sfx(mine?"score":"against") } }catch(e){} } }
     clock=(HL_SPORT.headClock&&HL_SPORT.headClock(q.c))||S.clock(d,q.f);
@@ -413,7 +413,7 @@ function hlBall(x,px,py,r,lift,trail,o){
   x.beginPath(); if(o.kind==="oval")x.ellipse(px,by,R*1.35,R*0.85,o.rot||0,0,Math.PI*2); else x.arc(px,by,R,0,Math.PI*2); x.fillStyle=g; x.fill();
   x.lineWidth=0.9; x.strokeStyle=o.ring||"rgba(0,0,0,.6)"; x.stroke() }
 /* a line the ball travelled or will travel: dashed for a pass, solid for a shot */
-function hlPath(x,pts,col,dash,w){ if(!pts||pts.length<2)return; x.save(); x.setLineDash(dash||[]); x.lineWidth=w||1.6; x.strokeStyle=col; x.lineCap="round";
+function hlPath(x,pts,col,dash,w){ if(typeof M3!=="undefined"&&M3.rec)return; if(!pts||pts.length<2)return; x.save(); x.setLineDash(dash||[]); x.lineWidth=w||1.6; x.strokeStyle=col; x.lineCap="round";
   x.beginPath(); pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.stroke(); x.restore() }
 /* the score bug, top left, as a broadcast has it: two colour chips, the abbreviations, the score, the clock */
 function hlBug(x,W,H,o){
@@ -469,7 +469,7 @@ function hlTicker(x,W,H,text,top){
 /* shared drawing */
 /* round 114 (Ian: celebrations): a burst around the scorer as his team-mates reach him, in his side's colour, growing and
    fading over u 0..1. Drawing only. */
-function hlCheer(x,px,py,r,ink,u){ if(typeof M3!=="undefined"&&M3.rec){ if(u>0&&u<1)M3.hud.cheer=true; return } if(!(u>0)||u>=1)return; x.save(); const n=12, R0=r*1.6, R1=r*(1.6+4.2*u);
+function hlCheer(x,px,py,r,ink,u){ if(typeof M3!=="undefined"&&M3.rec){ if(u>0&&u<1)M3.hud.cheer=M3.world?(p=>[p[0],p[2]])(M3.world.at(px,py)):null; return } if(!(u>0)||u>=1)return; x.save(); const n=12, R0=r*1.6, R1=r*(1.6+4.2*u);
   x.globalAlpha=Math.max(0,0.9*(1-u)); x.lineCap="round";
   [["rgba(0,0,0,.55)",Math.max(3,r*0.6)],["#F2D24B",Math.max(1.5,r*0.32)]].forEach(([st,lw])=>{ x.strokeStyle=st; x.lineWidth=lw;
     for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+u*0.6, a0=R0+(R1-R0)*0.45; x.beginPath(); x.moveTo(px+Math.cos(a)*a0,py+Math.sin(a)*a0); x.lineTo(px+Math.cos(a)*R1,py+Math.sin(a)*R1); x.stroke() } });
