@@ -892,7 +892,8 @@ const HL_SPORT=(function(){
          credit it there too, from the drive's own record. Minus the scoring play, codes 5 and 6: that play is the
          clip now playing, and the panel must not have the touchdown before the ball arrives. It lands when the hold
          releases and the drive joins liveShown(). cur.plays is _pb minus that play, so the count does not move. */
-      const held=cur&&cur.d&&!L.done&&(typeof liveShown!=="function"||liveShown().indexOf(cur.d)<0)?cur.d:null;
+      const held=cur&&cur.d&&!cur.open&&!L.done&&(typeof liveShown!=="function"||liveShown().indexOf(cur.d)<0)?cur.d:null;
+      /* the opening kickoff (open) comes before the drive it belongs to, so it credits nothing either */
       /* the drive clip itself decides by _shownI, null included: a clip that has shown nothing credits nothing.
          Only a real outcome clip means every play of the drive has been seen. */
       if(held&&cur.kind==="drive"){ if(cur._shownI!=null)cur.plays.slice(0,cur._shownI).forEach(pl=>{ if(pl._r)tally(cur.tm,pl._r,cur.opp) }) }
@@ -901,7 +902,7 @@ const HL_SPORT=(function(){
     else { (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>{ const v=dc(d); if(v.c)one(v.c,v.c.plays.length); tdAdd(v.td) });
     /* the same hole on the engines before 44, and the same fix: on the outcome clip the drive's own plays, without
        tdAdd, which is the scoring play the clip is showing */
-    const heldO=cur&&cur.d&&!L.done&&(typeof liveShown!=="function"||liveShown().indexOf(cur.d)<0)?cur.d:null;
+    const heldO=cur&&cur.d&&!cur.open&&!L.done&&(typeof liveShown!=="function"||liveShown().indexOf(cur.d)<0)?cur.d:null;
     if(heldO&&cur.kind==="drive"){ if(cur._shownI!=null)one(cur,cur._shownI) }
     else if(heldO){ const v=dc(heldO); if(v.c)one(v.c,v.c.plays.length) } }
     // round 121 (Ian: "a way to see team stats in game"): each side's totals from the same plays
