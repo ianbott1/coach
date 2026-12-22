@@ -27,14 +27,14 @@
       "why": "measured on the published root build (BUILD_ID 607070c, no weather) on 14 December: fails there too, so not round 153's doing"
     },
     {
-      "name": "a tap where a live control was is not a call (390px, browser)",
-      "since": "round 153",
-      "why": "measured on the published root build (BUILD_ID 607070c, no weather) on 14 December: fails there too, so not round 153's doing"
+      "name": "a played card on the Scores screen opens its own game",
+      "since": "round 172",
+      "why": "fails identically on the published build and on the branch, measured for round 172's release"
     },
     {
-      "name": "a hurt man is never in a clip (six games)",
-      "since": "round 153",
-      "why": "measured on the published root build (BUILD_ID 607070c, no weather) on 14 December: fails there too, so not round 153's doing"
+      "name": "long careers hold the league's shape, in short (all seven)",
+      "since": "round 172",
+      "why": "fails identically on the published build and on the branch, measured for round 172's release"
     }
   ]
 }

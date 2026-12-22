@@ -6842,6 +6842,8 @@ line 1 in all eight, so this release restores it to the two live football pages 
   reproduces the check exactly and both builds print **the same line: `mean 0.6 points, worst Notre Dame (gap
   -94): shows 31%, wins 24%`, 2 of 8 checks failing on each**. Pre-existing, which is what the first attempt
   claimed and had not shown.
+  *Correction, 22 December: "all five" says more than was shown. Three of the five were run and seen failing on the
+  published build; the other two were not. Commit 67b001eb's message carries the same claim.*
 - **Step 4, properly covered at last.** The earlier "all seven identical at 59" used a 15b6fcfc baseline that
   ALREADY CONTAINS the free agency room, so it never tested against what is live. Against the published build,
   cfb `50cb67144a39d95e`, ncaab `47ad5b5bf0b3a42f` and epl `4392f062c4e43481` all MATCH, identical to the release.

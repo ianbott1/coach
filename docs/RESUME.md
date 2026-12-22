@@ -25,6 +25,8 @@ reading "1 for 1, HR" and then hit it (`bsBefore`; new test `bs-cards`, fails on
 unrecorded (the build at 07:05; baseball's again after the card fix), `three-d` MATCH, match-view batch 25 of 28 (one real, the kickoff
 panel, fixed and rerun; two, `fb-full` and the playtest slips, also fail on the published build), slower batch 9 of 9, motion tests for
 football, baseball, soccer, basketball and hockey's clip join MATCH. About 60 frames a second in soccer, football and baseball at phone size on this Mac.
+Real home runs in the full match: the scoreboard changes within about a third of a second (two followed). `bs-order` was changed
+with the card fix: it held a highlight card against the panel's CURRENT line, which only worked while the card knew the ending.
 NOT CHECKED: a real phone; the sound by ear.
 
 **Since then (06:46, 22 December):** flags in the stands, the visitors' own corner, crowds in the club's colours; teammates sprint to a
