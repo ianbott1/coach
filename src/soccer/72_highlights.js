@@ -602,7 +602,7 @@ const HL_SPORT=(function(){
     /* the ball is dead and the restart is seconds away (they are known): the picture goes to the man who will take it, the
        keeper or a manager, and is back on the pitch well before he does. By the move's hash; the 3D view alone */
     let star=null; if(rt&&k===0&&f<T[0].f&&/^(kickoff|throw|gk|free|corner)$/.test(T[0].k)){ const A=hlEvAmb(d)/1000, gone=(f-mv.f0)*A, rem=(T[0].f-f)*A, mi=P.moves.indexOf(mv), h=(strHash("scut|"+g.home+"|"+d.seg+"|"+mi)>>>0)%6, pv=P.moves[mi-1];
-      if(mi>0&&gone>0.7&&rem>1.5&&gone<3.4){ const ko=T[0].k==="kickoff", bs=h>=4||ko; m3Hint({cut:bs?"boss":"man",side:ko?1-s:h===4?s:1-s}); if(!bs)star=h===3&&pv&&(pv.end==="foul"||pv.end==="card")&&pv.m&&pv.m.by>0?[1-s,pv.m.by]:[s,a.s] } }
+      if(mi>0&&gone>0.7&&rem>1.5&&gone<3.4){ const ko=T[0].k==="kickoff", bs=h===5||ko; m3Hint({cut:bs?"boss":"man",side:ko?1-s:h===4?s:1-s}); if(!bs)star=h===3&&pv&&(pv.end==="foul"||pv.end==="card")&&pv.m&&pv.m.by>0?[1-s,pv.m.by]:[s,a.s] } }
     [0,1].forEach(si=>{ const X=P.XI[si], kt=kits[si], gk=hlKit("",gks[si]);
       // round 121 (Ian: substitutions shown on the pitch): as the stretch opens, the man coming on walks from the halfway
       // touchline to his place and the man he replaces walks off at the nearest touchline (drawn only: the play's own positions don't move)

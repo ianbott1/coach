@@ -292,7 +292,7 @@ const HL_SPORT=(function(){
     const RT=R34?(pbDraw._rt&&pbDraw._rt.k===seed?pbDraw._rt.r:(pbDraw._rt={k:seed,r:routes()}).r):null;
     const along=(i,uu)=>{ const r=RT[i], n=r.W.length-1, s0=Math.max(0,Math.min(0.9999,(uu-tb)/(1-tb)*(1+r.off)-r.off*0.5)); if(s0<=0)return r.W[0];
       const k=Math.min(n-1,Math.floor(s0*n)), ph=s0*n-k, e=ph<r.mv?hlEase(ph/r.mv):1, a=r.W[k], b=r.W[k+1]; return [hlLerp(a[0],b[0],e),hlLerp(a[1],b[1],e)] };
-    let att=SET.map((p,i)=>{ const s=sway(i); if(R34){ const q=along(i,u); return [Math.min(0.95,q[0]+s[0]*0.4),Math.max(0.03,Math.min(0.97,q[1]+s[1]*0.4))] }
+    let ftOn=0, att=SET.map((p,i)=>{ const s=sway(i); if(R34){ const q=along(i,u); return [Math.min(0.95,q[0]+s[0]*0.4),Math.max(0.03,Math.min(0.97,q[1]+s[1]*0.4))] }
       const cx=Math.sin(cutT*0.9+i*2.1+seed%7)*0.035, cy=Math.sin(cutT*1.8+i*1.3)*0.05; return [Math.min(0.95,p[0]+s[0]+cx),Math.max(0.03,Math.min(0.97,p[1]+s[1]+cy))] }), ball, held=true, lift=0, top="", end="", endInk=null;
     const defOf=(A,bi)=>A.map(([a,y],i)=>{ const dd=i===bi?0.3:0.22; return [hlLerp(a,RIM[0],dd),hlLerp(y,RIM[1],dd)] });
     const SH3=[[0.92,0.035],[0.77,0.14],[0.69,0.5],[0.77,0.86],[0.92,0.965]];
@@ -329,7 +329,9 @@ const HL_SPORT=(function(){
         top=`${clk} · ${nm||aT}`; end=ph>0.35?`Turnover: ${dT} take it away`:""; endInk=kits[home?1:0].fill }   // the team: the box score shares steals out its own way
       else if(a.t==="ft"){ const sp=[0.81,0.5]; att=att.map((p,i)=>i===a.who?sp:[[0.86,0.33],[0.92,0.33],[0.86,0.67],[0.92,0.67],[0.7,0.5]][i]); def=att.map((p,i)=>i===a.who?[0.72,0.5]:[p[0]+0.03,p[1]+(p[1]<0.5?-0.04:0.04)]);
         const n=a.n, j=Math.min(n-1,Math.floor(ph*n)), pj=ph*n-j;   // made ones first: the order isn't kept, the count is
-        const fly=Math.min(1,pj/0.6); ball=[hlLerp(sp[0],RIM[0],hlEase(fly)),hlLerp(sp[1],RIM[1],hlEase(fly))]; lift=Math.sin(fly*Math.PI)*0.05*W; held=false;
+        // he bounces it, sets himself and shoots: the ball used to float for the whole second and three quarters. The flight ends where it did
+        const F0=0.3, fly=Math.max(0,Math.min(1,(pj-F0)/(0.6-F0))); if(pj<F0){ holder=a.who; ball=[att[a.who][0]-0.012,att[a.who][1]] } else { held=false; ball=[hlLerp(sp[0],RIM[0],fly),hlLerp(sp[1],RIM[1],fly)]; lift=Math.sin(fly*Math.PI)*0.05*W }
+        ftOn=1+j;
         const ok=j<a.m; top=`${clk} · ${a.late?"Fouled to stop the clock: ":"Fouled: "}${nm||aT} at the line, ${n} shots`; end=pj>0.6?`${j+1} of ${n}: ${ok?"good":"no good"}`:"";
         if(ok&&pj>0.6){ if(home)hs+=1; else as+=1 } for(let z=0;z<j;z++)if(z<a.m){ if(home)hs+=1; else as+=1 } endInk=ok?kits[home?0:1].fill:null }
       else { // a shot: made, or missed and rebounded
@@ -368,7 +370,7 @@ const HL_SPORT=(function(){
     const ink=kits[home?0:1].fill, dink=kits[home?1:0].fill;
     const scr=att.map(p=>P(W,H,c,p[0],p[1])), crowd=(px,py)=>scr.some(q=>Math.abs(q[0]-px)<r*5&&Math.abs(q[1]-py)<r*2.6);
     def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]), q=dnD[i]; hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",q?{num:q[0],sub:crowd(px,py)?"":q[1]}:null); if(tip===2&&i===4)m3Ev("contest","tip|d") });
-    att.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]), q=anD[i]; hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)","",q?{num:q[0],sub:q[1]}:null); if(held&&i===holder)m3Own(); if(tip===2&&i===4)m3Ev("contest","tip|a") }); m3Hint({kn:1,shot:!held&&lift>0&&!tip?1:0,tip});
+    att.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]), q=anD[i]; hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)","",q?{num:q[0],sub:q[1]}:null); if(held&&i===holder)m3Own(); if(ftOn&&acts[Math.min(na-1,Math.floor((u-tw)/(1-tw)*na))].who===i)m3CutTo(); if(tip===2&&i===4)m3Ev("contest","tip|a") }); m3Hint({kn:1,ft:ftOn?(home?1:-1)*ftOn:0,shot:!held&&lift>0&&!tip?1:0,tip});
     let [qx,qy]=P(W,H,c,ball[0],ball[1]); const bo=held?Math.abs(Math.sin(Date.now()/140))*r*1.3:lift;
     if(held){ qx+=(home?1:-1)*r*0.15; qy+=r*0.75 }
     hlBall(x,qx,qy,r*0.62,bo,null,{fill:"#E8702A",ring:"#2a1406"});
