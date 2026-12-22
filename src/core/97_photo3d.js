@@ -31,12 +31,12 @@ function m3Photo(n,ink,age){ const g=M3.gl, t0=performance.now(); if(M3PH.gl!==g
   g.bindFramebuffer(g.READ_FRAMEBUFFER,M3PH.a); g.bindFramebuffer(g.DRAW_FRAMEBUFFER,M3PH.b); g.blitFramebuffer(0,0,N,N,0,0,N,N,g.COLOR_BUFFER_BIT,g.NEAREST); g.bindFramebuffer(g.FRAMEBUFFER,M3PH.b); const px=new Uint8Array(N*N*4); g.readPixels(0,0,N,N,g.RGBA,g.UNSIGNED_BYTE,px); g.bindFramebuffer(g.FRAMEBUFFER,null);
   const im=M3PH.x.createImageData(N,N), o=im.data; for(let y=0;y<N;y++)for(let x=0;x<N;x++){ const a=((N-1-y)*N+x)*4, b=(y*N+x)*4, A=px[a+3]; if(!A)continue; const q=255/A; o[b]=px[a]*q; o[b+1]=px[a+1]*q; o[b+2]=px[a+2]*q; o[b+3]=A } M3PH.x.putImageData(im,0,0);
   const x=M3PH.ox, sz=176, gr=x.createRadialGradient(sz*0.5,sz*0.42,sz*0.08,sz*0.5,sz*0.5,sz*0.72); const lum=hlLum(ink); gr.addColorStop(0,hlShade(ink,lum<0.12?0.42:lum>0.6?-0.42:0.12)); gr.addColorStop(1,hlShade(ink,lum>0.6?-0.75:-0.66)); x.fillStyle=gr; x.fillRect(0,0,sz,sz); x.imageSmoothingQuality="high"; x.drawImage(M3PH.cv,0,0,sz,sz);
-  const url=M3PH.out.toDataURL("image/jpeg",0.9); M3PH.n++; M3PH.ms+=performance.now()-t0; return url }
+  const url=M3PH.out.toDataURL("image/jpeg",0.9); M3PH.n++; const dt=performance.now()-t0; M3PH.ms+=dt; if(M3PH.n>2&&dt>110&&(M3PH.slow=(M3PH.slow||0)+1)>1)M3PH.off=1; return url }
 const m3Look3=(e,c)=>m3Look_(e,c,[0,1,0]);
 /* the drawn faces on the page give way to the photos: those already taken at once, the rest a few a frame */
-function facePhotos(){ if(typeof document==="undefined"||!document.querySelectorAll||typeof requestAnimationFrame!=="function"||!M3PH.reg.size)return; let left=0;
+function facePhotos(){ m3Warm(); if(M3PH.off||typeof document==="undefined"||!document.querySelectorAll||typeof requestAnimationFrame!=="function"||!M3PH.reg.size)return; let left=0;
   try{ document.querySelectorAll("svg.pface:not([data-p3])").forEach(e=>{ const n=e.getAttribute("aria-label"), p=e.querySelector("path"), r=n&&M3PH.reg.get(n+"|"+(p&&p.getAttribute("fill"))); if(!r)return; const u=M3PH.by.get(r.k); if(u){ e.setAttribute("data-p3","1"); e.innerHTML=`<image href="${u}" width="80" height="80"/>` } else left++ }) }catch(e){ return }
   if(left&&!M3PH.busy){ M3PH.busy=1; requestAnimationFrame(facePhotoStep) } }
 function facePhotoStep(){ M3PH.busy=0; if(!m3Ready())return; const t=performance.now(); let any=0;
   try{ for(const e of document.querySelectorAll("svg.pface:not([data-p3])")){ const n=e.getAttribute("aria-label"), p=e.querySelector("path"), r=n&&M3PH.reg.get(n+"|"+(p&&p.getAttribute("fill"))); if(!r||M3PH.by.has(r.k))continue; if(M3PH.by.size>700)M3PH.by.clear(); M3PH.by.set(r.k,m3Photo(r.n,r.ink,r.age)); any=1; if(performance.now()-t>9)break } }catch(e){ M3PH.err=String(e&&e.stack||e); return }
-  if(any)facePhotos() }
+  if(any&&!M3PH.off)facePhotos() }
