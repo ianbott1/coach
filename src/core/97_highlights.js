@@ -322,7 +322,9 @@ function hlLife(c){ const G=HL_SPORT.clipLife; if(!G||c.so||c.rtS!=null||typeof 
   try{ for(let i=0;i<=N;i++)F.push(G.rec?hlLifeRec(c,i/N):HL_SPORT.frame(null,1,1,c,i/N)) }catch(e){ return null } if(!F[0]||!F[0].att)return null;
   for(let i=0;i<N;i++){ const a=F[i], b=F[i+1], v=[]; ["att","def"].forEach(k=>a[k]&&(Array.isArray(a[k])?a[k].map((p,j)=>[p,b[k][j]]):Object.keys(a[k]).map(j=>[a[k][j],b[k][j]])).forEach(([p,q])=>{ if(p&&q)v.push(Math.hypot((q[0]-p[0])*G.L,(q[1]-p[1])*G.W)) })); v.sort((x,y)=>y-x);
     D.push(Math.max(base,(v[2]||0)/G.v*1000,Math.min(v[0]||0,(v[2]||0)*1.6)/(G.v*1.25)*1000,a.b&&b.b?Math.hypot((b.b[0]-a.b[0])*G.L,(b.b[1]-a.b[1])*G.W)/G.b*1000:0)) }
-  const T=[0]; D.forEach((q,i)=>{ let s=0, n=0; for(let k=-2;k<=2;k++){ const z=D[i+k]; if(z!=null){ s+=z*(3-Math.abs(k)); n+=3-Math.abs(k) } } T.push(T[i]+Math.max(q,s/n)) }); return T }
+  const T=[0]; D.forEach((q,i)=>{ let s=0, n=0; for(let k=-2;k<=2;k++){ const z=D[i+k]; if(z!=null){ s+=z*(3-Math.abs(k)); n+=3-Math.abs(k) } } T.push(T[i]+Math.max(q,s/n)) });
+  /* soccer: the shot is struck at 0.7 of the clip and there at 0.85, at its own pace; the men carry on at theirs (lifeM) */
+  c.lifeM=null; const Z=G.shot?G.shot(c):null; if(Z&&N===60){ c.lifeM=T; const U=T.slice(0,43); for(let i=43;i<=N;i++)U.push(U[i-1]+(i<=51?Z.fl/9:Z.tail/9)); return U } return T }
 /* the same question put to a sport that only draws: one frame into the 3D view's recorder, nothing shown */
 function hlLifeRec(c,t){ const W=1000, H=1000*(HL_SPORT.aspect||0.5), x=HL.nul||(HL.nul=document.createElement("canvas").getContext("2d")), K=["men","ball","hud","hint","bug","rec"], old=K.map(k=>M3[k]); M3.men=[]; M3.ball=null; M3.hud=[]; M3.hint={}; M3.bug=0; M3.rec=true; HL.dry=1;
   try{ HL_SPORT.frame(x,W,H,c,t); const att={}, n={}; M3.men.forEach(q=>{ const b=q.kit.fill+"|"+(q.o&&q.o.num!=null?q.o.num:"i"), k=n[b]=(n[b]||0)+1; att[b+"#"+k]=[q.px/W,q.py/H] }); return {att,b:M3.ball?[M3.ball.px/W,M3.ball.py/H]:null} } finally{ HL.dry=0; K.forEach((k,i)=>{ M3[k]=old[i] }) } }
