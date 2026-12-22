@@ -54,7 +54,8 @@ function packSeries(rng,series){
   const dead=new Set(), mid=Math.round(DAYS*0.56), DD=[4,[0.3,0.8]]; for(let k=0;k<DD[0];k++)dead.add(mid+k);
   DD[1].forEach(f=>dead.add(Math.round(DAYS*f)));
   const clear=(d,L)=>{ for(let k=0;k<L;k++)if(dead.has(d+k))return false; return true };
-  for(let attempt=0;attempt<200;attempt++){
+  // 5000, not 200 (round 173): 1 season in 300 needed a few more tries than 200 and threw, which stopped the career there; every season that fitted before is unchanged
+  for(let attempt=0;attempt<5000;attempt++){
     const rem={}, free={}, run={}, last={}, pool=rng.shuffle(series.map((x,i)=>Object.assign({id:i},x))), out=[];
     NAMES.forEach(t=>{rem[t]=0;free[t]=0;run[t]=0}); pool.forEach(x=>{rem[x.home]+=x.len;rem[x.away]+=x.len});
     // round 71 (schedV 3): the division's games spread through the season. Muse counted 13 and 27 division games by game
