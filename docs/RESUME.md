@@ -18,6 +18,15 @@ the illusion, and fix that.
 
 **Next action:** queue item 1 below, then down the list. Film every change with a real GPU before calling it done.
 
+**Since then (06:46, 22 December):** flags in the stands, the visitors' own corner, crowds in the club's colours; teammates sprint to a
+scorer and embrace him (soccer, hockey, football); a home run's trot, with the batting helmet on. TWO REAL BUGS FOUND. (1) In the PUBLISHED
+game too: about 1 baseball season in 300 could not be scheduled (`packSeries` gave up after 200 tries and threw), which stops a career
+there; the limit is 5000 now, 700 seeds in a row fit, slowest 1.4 s, and a season that fitted before is unchanged. It's the one change
+tonight outside the display files (`src/leagues/mlb/25_schedule.js`). (2) Made tonight, fixed: during football's opening kickoff the live
+panel already counted the whole first drive (`live-mono` caught it; a clip marked `open` credits nothing now). Also: the college football
+golden moved for an hour because the result card's 3D marker was in the page text (`data-m3end`); it is `M3.endk` now and all seven fast
+goldens match unrecorded.
+
 **Since then (05:45, 22 December):** soccer clubs play in their own shirts (`M3_SHIRT`: stripes, hoops, halves, quarters, sleeves) in the
 match and in their photos; grounds fit the club (`m3Size`: English soccer by division, colleges by conference), with pylons, trees and
 streets round the small ones; the batter drops his bat; the hold before a hockey draw no longer takes time from the play after it
