@@ -293,7 +293,7 @@ const HL_SPORT=(function(){
   }
   function idle(x,W,H){}   // round 67: nothing to say until something happens (Ian)
   /* the end zones in the two sides' colours with their names, as the drive chart has them */
-  function endZones(x,W,H,c){
+  function endZones(x,W,H,c){ if(typeof M3!=="undefined"&&M3.rec)return;   /* the 3D ground has the home club's name in both already */
     [[-10,c.home?c.hm:c.aw],[100,c.home?c.aw:c.hm]].forEach(([y0,team])=>{ const a=P(W,H,c,y0,0), b=P(W,H,c,y0+10,1), l=Math.min(a[0],b[0]), w=Math.abs(b[0]-a[0]), tp=Math.min(a[1],b[1]), h=Math.abs(b[1]-a[1]);
       const k=c.kits[team===c.hm?0:1]; x.save(); x.globalAlpha=0.78; x.fillStyle=k.fill; x.fillRect(l,tp,w,h); x.globalAlpha=1;
       const nm=String(team).toUpperCase(), fs=Math.max(8,Math.min(w*0.62,h/Math.max(4,nm.length)*1.25)); x.translate(l+w/2,tp+h/2); x.rotate(l<W/2?-Math.PI/2:Math.PI/2);

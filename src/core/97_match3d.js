@@ -221,7 +221,7 @@ const M3_LAG=0.3, m3ck=(v,a,b)=>v<a?a:v>b?b:v;
 const M3_SKIN=[];
 function m3Skin(h){ if(!M3_SKIN[0])["#EFC4A0","#D9A57C","#B47C52","#8C5A38","#603C26","#452B1C"].forEach((c,i)=>{ M3_SKIN[i]=m3Col(c) }); return M3_SKIN[h%6] }
 const M3_KIT=new Map();
-function m3Kit(k){ let c=M3_KIT.get(k.fill); if(c)return c; const L=hlLum(k.fill); c={shirt:m3Col(k.fill),trim:m3Col(k.trim),num:m3Col(k.num),short:m3Col(L>0.45?hlShade(k.fill,-0.75):"#F1EFE8"),dark:m3Col(L>0.45?"#20242E":hlShade(k.fill,-0.65)),pant:m3Col(L>0.6?hlShade(k.fill,-0.12):"#DEDCD4"),lid:m3Col(k.fill)}; M3_KIT.set(k.fill,c); return c }
+function m3Kit(k){ let c=M3_KIT.get(k.fill); if(c)return c; const L=hlLum(k.fill); c={shirt:m3Col(k.fill),trim:m3Col(k.trim),num:m3Col(k.num),short:m3Col(L>0.45?hlShade(k.fill,-0.75):"#F1EFE8"),dark:m3Col(L>0.45?"#20242E":hlShade(k.fill,-0.65)),pant:m3Col(Math.min(...hlRGB(k.fill))>185?hlShade(k.fill,-0.12):"#DEDCD4"),lid:m3Col(k.fill)}; M3_KIT.set(k.fill,c); return c }
 function m3Pose(k,u){ if(M3.rec&&M3.men.length){ const q=M3.men[M3.men.length-1]; q.pose=k; q.pu=u||0 } }
 function m3Ev(kind,key){ if(M3.rec&&M3.men.length){ const q=M3.men[M3.men.length-1]; (q.ev=q.ev||[]).push([kind,key]) } }
 function m3Catcher(k){ if(M3.rec&&M3.men.length)M3.men[M3.men.length-1].gear=k }   // the catcher's mask, chest protector and leg guards
