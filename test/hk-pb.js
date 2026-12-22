@@ -7,7 +7,7 @@
    it's reached; a stretch carries on from the last.
      node test/hk-pb.js     last line: MATCH or MISMATCH */
 const path=require('path'); const {load}=require('./harness.js');
-const A=load({file:path.join(__dirname,'..','dist','hockey-coach-pro.html'),settable:['live'],expose:['makeLiveGame','RNG','newDynasty','SEA','S','HL_SPORT','live','hlEvPlan','SEGS','hkSkater']});
+const A=load({file:path.join(path.resolve(process.env.DIST||path.join(__dirname,'..','dist')),'hockey-coach-pro.html'),settable:['live'],expose:['makeLiveGame','RNG','newDynasty','SEA','S','HL_SPORT','live','hlEvPlan','SEGS','hkSkater']});
 let bad=0, checks=0; const ok=(c,m)=>{ checks++; if(!c){ bad++; if(bad<=12)console.log('  FAIL '+m) } };
 A.newDynasty('Vegas',5,'T'); const teams=Object.keys(A.SEA.roster);
 const tot={stretches:0,moves:0,touches:0,to:0,fe:0,cy:0,pens:0,clips:0,short:0,hits:0,named:0};
@@ -45,8 +45,10 @@ for(let s=1;s<=30;s++){
       // the dot that shoots wears the shooter's name
       const n=cl.rec.length, sh=cl.an&&cl.an[cl.rec[n-1]]; if(sh&&cl.who&&!cl.en)ok(String(cl.who).split(' ').slice(-1)[0]===sh[1],`${tag}: the shooting dot is ${sh[1]}, the shot is ${cl.who}'s`) });
     // the man in the box isn't on the ice
-    P.moves.forEach(m=>{ if(m.end==='clip'||!m.six.idx)return; const e=A.HL_SPORT.hkShort(L,m.side?'away':'home',Math.floor(d.seg*5+m.f0*5+0.5)); if(!e)return; tot.pkMoves=(tot.pkMoves||0)+1;
+    P.moves.forEach(m=>{ if(m.end==='clip'||!m.six.idx)return; const e=A.HL_SPORT.hkShort(L,m.side?'away':'home',Math.floor(d.seg*5+m.f0*5+1e-6)); if(!e)return; tot.pkMoves=(tot.pkMoves||0)+1;
       const i=A.HL_SPORT.hkOffender(m.side?g.away:g.home,e); if(i>=0&&m.six.idx.slice(1,5).indexOf(i)>=0)tot.boxOn=(tot.boxOn||0)+1 });
+    /* round 173: a chance is played at the time the scoring list gives it (it was 45 seconds early, and the board ran on to it and back) */
+    A.hlEvPlan(L,d).clips.forEach(c=>{ if(c.so||!c.e||c.e.m==null)return; let t=c.e.m+((c.e.u!=null?c.e.u:50)%60)/60; if(c.ppAt!=null&&t<c.ppAt+1/60)t=c.ppAt+1/60; const o=Math.abs(d.seg*5+c.f*5-t)*60; tot.at=(tot.at||0)+1; tot.off=Math.max(tot.off||0,o); if(o>15)tot.far=(tot.far||0)+1 });
     const sig=JSON.stringify(P.moves.map(m=>m.T.map(t=>[t.x,t.y,t.f,t.s,t.k])));
     Object.defineProperty(d,"_hp",{value:null,writable:true,configurable:true,enumerable:false}); const P2=A.HL_SPORT.hpPlan(L,d);
     ok(JSON.stringify(P2.moves.map(m=>m.T.map(t=>[t.x,t.y,t.f,t.s,t.k])))===sig,`${tag}: built twice, two different stretches`);
@@ -54,4 +56,4 @@ for(let s=1;s<=30;s++){
 }
 ok(!tot.boxOn&&tot.pkMoves>20,`a penalised man on the ice in ${tot.boxOn} of ${tot.pkMoves} moves short a man`); ok(tot.short<=tot.moves*0.03,`${tot.short} moves played in under a hundredth of a stretch`);   // hockey: shots come thick (about five a stretch, a moment apart at the least), so a quick touch between two is real hockey
 console.log(`  ${tot.stretches} stretches: ${(tot.moves/tot.stretches).toFixed(1)} moves and ${(tot.touches/tot.stretches).toFixed(1)} touches a stretch (${Math.round(100*tot.named/tot.touches)}% on a named man); shown: ${tot.to} giveaways forced, ${tot.fe} entries killed, ${tot.cy} cycles, ${tot.pens} penalties (${tot.ppClips||0} power-play shots, each with the other side short), ${tot.hits} hits, ${tot.clips} shots set up, ${tot.short} moves under a hundredth of a stretch`);
-console.log(bad?`MISMATCH ${bad} of ${checks}`:`MATCH ${checks} checks`);
+ok(tot.at>1000&&(tot.far||0)/tot.at<0.05,`chances off their own time by over 15 seconds: ${tot.far||0} of ${tot.at}`); console.log(`  chances on the clock: ${tot.at}, ${tot.far||0} more than 15 seconds from their own time, ${Math.round(tot.off)} s at worst`); console.log(bad?`MISMATCH ${bad} of ${checks}`:`MATCH ${checks} checks`);

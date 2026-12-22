@@ -10,7 +10,7 @@
 const path=require('path'); const {load}=require('./harness.js');
 let bad=0, checks=0; const ok=(c,m)=>{ checks++; if(!c){ bad++; if(bad<=10)console.log('  FAIL '+m) } };
 for(const [f,team] of [['football-coach.html','Alabama'],['football-coach-pro.html','Denver']]){
-  const A=load({file:path.join(__dirname,'..','dist',f),settable:['live'],expose:['makeLiveGame','RNG','newDynasty','SEA','S','HL_SPORT','live']});
+  const A=load({file:path.join(path.resolve(process.env.DIST||path.join(__dirname,'..','dist')),f),settable:['live'],expose:['makeLiveGame','RNG','newDynasty','SEA','S','HL_SPORT','live']});
   A.newDynasty(team,5,'T'); const teams=Object.keys(A.SEA.roster), g={home:teams[0],away:teams[1]};
   const n={fourth:0,two:0,conv:0,distOff:0};
   for(let s=1;s<1500&&(n.two<25||n.conv<25);s++){

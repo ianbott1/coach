@@ -315,8 +315,8 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const dl=(sd,k)=>{ const a=d.T&&d.T[sd], b=pv&&pv.T&&pv.T[sd]; return a?Math.max(0,Math.round((a[k]||0)-(b?b[k]||0:0))):pois(0.7) };
     const N={}; ["home","away"].forEach(sd=>{ N[sd]={to:dl(sd,"to"),fe:dl(sd,"fe"),cy:dl(sd,"cy"),icing:pois(HP_RATE.icing),off:pois(HP_RATE.off),hit:pois(HP_RATE.hit)}; if(HP34()){ N[sd].blk=pois(HP_RATE.blk); N[sd].wide=pois(HP_RATE.wide) } });
     // the penalties: this stretch's at their minutes; a side is short for two minutes (one from the stretch before can run on)
-    const pens=(d.ev||[]).filter(e=>e.k==="pen").map(e=>{ const w=hkPPWin(d,e); return {side:e.side==="home"?0:1,f:Math.max(0.02,(w[0]-t0-0.5)/5-0.012),e:e} });   // called just before the window opens
-    const minAt=f=>Math.floor(t0+f*5+0.5), penAt=(s,f)=>hkShort(L,s?"away":"home",minAt(f)), OT=hkOT(d), shortAt=(s,f)=>OT?(penAt(s,f)?2:penAt(1-s,f)?1:2):penAt(s,f)?1:0;
+    const pens=(d.ev||[]).filter(e=>e.k==="pen").map(e=>{ const w=hkPPWin(d,e); return {side:e.side==="home"?0:1,f:Math.max(0.02,(w[0]-t0)/5-0.012),e:e} });   // called just before the window opens
+    const minAt=f=>Math.floor(t0+f*5+1e-6), penAt=(s,f)=>hkShort(L,s?"away":"home",minAt(f)), OT=hkOT(d), shortAt=(s,f)=>OT?(penAt(s,f)?2:penAt(1-s,f)?1:2):penAt(s,f)?1:0;
     const pullAt=s=>{ const e=(d.ev||[]).find(q=>q.k==="pull"&&q.side===(s?"away":"home")); return e?Math.max(0,(e.m-t0)/5):2 };   // the goalie comes out for an extra man
     // the shifts: a line change every 45 seconds of play, the first unit its deployment share (the clips' rule)
     const shiftLines=(sd,k)=>{ const team=sd==="home"?g.home:g.away, dep=typeof deployOf==="function"?deployOf(SEA,team):{}, b=grp=>{ const q=dep[grp]||"bal"; return typeof DEPLOY!=="undefined"&&DEPLOY[grp]&&DEPLOY[grp].opts[q]?DEPLOY[grp].opts[q].b:0.3 };
@@ -346,8 +346,9 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const gaps=[]; let f0=0; anchors.forEach(a=>{ gaps.push({f0:f0,f1:a.f,a:a,m:[]}); f0=a.f }); gaps.push({f0:f0,f1:1,a:null,m:[]});
     const room=gaps.map(q=>Math.max(0.0001,q.f1-q.f0)), tot=room.reduce((s,x)=>s+x,0);
     fl.forEach(m=>{ let x=r()*tot, j=0; while(j<gaps.length-1&&x>room[j]){ x-=room[j]; j++ } gaps[j].m.push(m) });
-    for(let j=0;j<gaps.length;j++){ const q=gaps[j], cap=Math.max(0,Math.floor(room[j]/0.03)-(q.a?1:0));
-      while(q.m.length>cap){ const m=q.m.pop(); let k=-1; for(let z=1;z<gaps.length&&k<0;z++){ for(const jj of [j+z,j-z]){ if(jj>=0&&jj<gaps.length&&gaps[jj].m.length<Math.max(0,Math.floor(room[jj]/0.03)-(gaps[jj].a?1:0))){ k=jj; break } } } if(k<0){ q.m.push(m); break } gaps[k].m.push(m) } }
+    const capOf=j=>!gaps[j].a&&room[j]<0.06?0:Math.max(0,Math.floor(room[j]/0.03)-(gaps[j].a?1:0));   /* a chance in the last seconds: no new move crammed in behind it */
+    for(let j=0;j<gaps.length;j++){ const q=gaps[j], cap=capOf(j);
+      while(q.m.length>cap){ const m=q.m.pop(); let k=-1; for(let z=1;z<gaps.length&&k<0;z++){ for(const jj of [j+z,j-z]){ if(jj>=0&&jj<gaps.length&&gaps[jj].m.length<capOf(jj)){ k=jj; break } } } if(k<0){ q.m.push(m); break } gaps[k].m.push(m) } }
     // the start: a faceoff at centre to open each period, else where the stretch before left it
     let ball=d.seg%4===0?{side:null,kind:"faceoff",zone:"centre",x:0.5,y:0.5}:null;
     if(!ball){ let q=null; try{ q=pv&&pv.seg===d.seg-1?hpPlan(L,pv).last:null }catch(e){} ball=q?Object.assign({},q):{side:r()<0.5?0:1,kind:"won",x:0.5,y:0.5} }
@@ -510,7 +511,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const [qx,qy]=toS(bx,by);
     /* a penalty, for the 3D view alone: the referee's arm goes up as it happens, then the man himself in the box, where he
        stays until his time is up. The engine's own penalty, offender and clock */
-    if(M3.rec&&rt){ const min=Math.floor(d.seg*5+f*5+0.5), pv=P.moves[P.moves.indexOf(mv)-1], box=[], add=(si,e,now)=>{ const tm=si?g.away:g.home, j=hkOffender(tm,e); if(j<0)return; let why=""; try{ why=(/ for ([a-z' -]+)/i.exec(hkEventText(g,e).text)||[])[1]||"" }catch(er){} box[si]=[shirtNo(tm,j),SEA.roster[tm][j].n,why,now?1:0] };
+    if(M3.rec&&rt){ const min=Math.floor(d.seg*5+f*5+1e-6), pv=P.moves[P.moves.indexOf(mv)-1], box=[], add=(si,e,now)=>{ const tm=si?g.away:g.home, j=hkOffender(tm,e); if(j<0)return; let why=""; try{ why=(/ for ([a-z' -]+)/i.exec(hkEventText(g,e).text)||[])[1]||"" }catch(er){} box[si]=[shirtNo(tm,j),SEA.roster[tm][j].n,why,now?1:0] };
       [0,1].forEach(si=>{ const e=hkShort(L,si?"away":"home",min); if(e)add(si,e) });
       const jp=k===0&&T[0].k==="faceoff"&&pv&&pv.end==="pen"&&f<T[0].f?pv:null; if(jp)add(jp.m.pen,jp.m.e,1);
       const st=jp?m3Stop("pen|"+P.moves.indexOf(mv),4200):-1; if(box[0]||box[1])m3Hint({box}); if(st>0.45&&st<3.9&&box[jp.m.pen])m3Hint({cut:"box",side:jp.m.pen}); else if(st>=0)m3Hint({arm:1}); else if(k===0&&T[0].k==="faceoff"&&f<T[0].f&&!jp)m3Stop("fo|"+P.moves.indexOf(mv),1500); else if(mv.end==="pen"&&k===T.length-2&&u>0.55)m3Hint({arm:1}) }
@@ -537,7 +538,9 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
   /* what is worth watching in a stretch (hlReel): the move that leads to a moment always; then how near the goal it got, how
      it ended, and a little of chance, so a move shown is not always one that comes to something */
   const beats=(L,d,q)=>hpPlan(L,d).moves.map((m,i)=>({a:m.f0*300,b:m.f1*300,w:m.end==="clip"&&Math.abs(m.f1-q.f1)<0.012?9:i===0&&d.seg===0?5:Math.max.apply(null,m.T.map(t=>t.a))+(/^(corner|blk|wide|pen|card|off|foul)$/.test(m.end)?0.25:0)+((strHash("beat|"+d.seg+"|"+i)>>>0)%100)/250}));
-  const evPB={beats, mode:"pb", rt:true, t0:d=>d.seg*5, span:d=>5, ms:d=>28000, clock:(d,f)=>{   /* round 104: twenty-eight seconds of play between the shots a stretch at Normal (was twelve): room for the touches */ return hkClk(Math.min(60,d.seg*5+f*5)) }, skip:d=>d.seg>=SEGS};
+  /* when: hockey's minutes count from 0 and its events carry their second, so a chance is played at the time the scoring list gives it (round
+     173: every one was played 45 seconds early, and the board ran on to it and back) */
+  const evPB={beats, when:c=>hkShownAt(c), mode:"pb", rt:true, t0:d=>d.seg*5, span:d=>5, ms:d=>28000, clock:(d,f)=>{   /* round 104: twenty-eight seconds of play between the shots a stretch at Normal (was twelve): room for the touches */ return hkClk(Math.min(60,d.seg*5+f*5)) }, skip:d=>d.seg>=SEGS};
   const HK_CEL_BASE=4400;   /* round 114: a goal's clip, 3.2 s of play and 1.2 s of the celebration */
   function frame(x,W,H,c,tc){
     /* round 114 (Ian: celebrations): a goal's clip runs 1.2 s longer; the play keeps its old timing (t) and the scorer's

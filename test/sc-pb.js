@@ -7,7 +7,7 @@
    reached (the plan is built twice and compared); a stretch carries on from the last.
      node test/sc-pb.js     last line: MATCH or MISMATCH */
 const path=require('path'); const {load}=require('./harness.js');
-const A=load({file:path.join(__dirname,'..','dist','soccer-coach.html'),settable:['live'],expose:['NAMES','makeLiveGame','RNG','newDynasty','SEA','S','HL_SPORT','live','hlEvPlan','SC_UNIT','scEventTextIn']});
+const A=load({file:path.join(path.resolve(process.env.DIST||path.join(__dirname,'..','dist')),'soccer-coach.html'),settable:['live'],expose:['NAMES','makeLiveGame','RNG','newDynasty','SEA','S','HL_SPORT','live','hlEvPlan','SC_UNIT','scEventTextIn']});
 let bad=0, checks=0; const ok=(c,m)=>{ checks++; if(!c){ bad++; if(bad<=12)console.log('  FAIL '+m) } };
 A.newDynasty('Arsenal',5,'T');
 /* round 145: the league's own clubs, not every key in the roster map. This pairs fixtures by index over

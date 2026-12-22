@@ -4,7 +4,7 @@
    three); the same pitches however they're reached; about MLB's pitches a plate appearance (3.9) and a quarter of
    strikeouts looking.     node test/bs-pitch.js     last line: MATCH or MISMATCH */
 const path=require('path'); const {load}=require('./harness.js');
-const A=load({file:path.join(__dirname,'..','dist','baseball-coach-pro.html'),settable:['live'],expose:['makeLiveGame','RNG','newDynasty','SEA','S','HL_SPORT','live']});
+const A=load({file:path.join(path.resolve(process.env.DIST||path.join(__dirname,'..','dist')),'baseball-coach-pro.html'),settable:['live'],expose:['makeLiveGame','RNG','newDynasty','SEA','S','HL_SPORT','live']});
 let bad=0, checks=0; const ok=(c,m)=>{ checks++; if(!c){ bad++; if(bad<=10)console.log('  FAIL '+m) } };
 A.newDynasty('Seattle',5,'T');
 let pa=0, pitches=0, k=0, kc=0, full=0;

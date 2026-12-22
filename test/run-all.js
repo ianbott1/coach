@@ -170,7 +170,7 @@ add('the browser plays what node measures (all seven)',['node-browser.js'],{time
   const W=Math.max(1,Math.min(4,+(process.env.WORKERS||require('os').cpus().length)));
   let browsers=0;
   const run=t=>new Promise(res=>{
-    const s=Date.now(), p=spawn('node',t.args.map((a,i)=>i===0?path.join(__dirname,a):a),{cwd:ROOT,env:Object.assign({},process.env,{TEAM:''},t.env||{})});
+    const s=Date.now(), p=spawn('node',t.args.map((a,i)=>i===0?path.join(__dirname,a):a),{cwd:ROOT,env:Object.assign({},process.env,{TEAM:'',NODE_NO_WARNINGS:'1'/* round 173: node's own localStorage warning, printed after the verdict, read as a failure */},t.env||{})});
     let out=''; p.stdout.on('data',d=>out+=d); p.stderr.on('data',d=>out+=d);
     const kill=setTimeout(()=>{p.kill('SIGKILL'); out+='\nTIMEOUT'},t.timeout);
     p.on('close',()=>{clearTimeout(kill);

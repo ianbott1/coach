@@ -6,11 +6,11 @@
    whistle. Also reports whether the worth predicts the same-luck results.
      node test/call-impact.js      last line: MATCH or MISMATCH */
 const path=require('path');const {load}=require('./harness.js');
-const D=f=>path.join(__dirname,'..','dist',f);
+const D=f=>path.join(path.resolve(process.env.DIST||path.join(__dirname,'..','dist')),f);
 let bad=0,checks=0; const ok=(c,m)=>{checks++; if(!c){bad++; if(bad<=15)console.log('  FAIL '+m)}};
 const GAMES=[['football-coach.html','Alabama'],['football-coach-pro.html','Denver'],['basketball-coach.html','Duke'],
   ['basketball-coach-pro.html','Orlando'],['hockey-coach-pro.html','Vegas'],['soccer-coach.html','Arsenal'],['baseball-coach-pro.html','Seattle']];
-for(const [f,team] of GAMES){
+for(const [f,team] of GAMES){ if(process.argv[2]&&!f.startsWith(process.argv[2]))continue;
   const A=load({file:D(f),expose:['S','SEA','LEAGUE','newDynasty','doAdvance','live','liveTick','answerLive','callImpact','impactHTML','ledgerLine','makeLiveGame','RNG','liveSeed','callKey','impactDefault','callClarity']});
   A.newDynasty(team,8,'T'); A.S.watchMode='all';
   const heads={}; let games=0, calls=0, ms=0, msMax=0, agree=0, sumWorth=0, sumDiff=0, reproduced=0;
