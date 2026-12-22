@@ -274,7 +274,9 @@ const HL_SPORT=(function(){
     const SETS=[ATT,[[0.66,0.5],[0.8,0.06],[0.8,0.94],[0.72,0.2],[0.72,0.8]],[[0.64,0.5],[0.79,0.1],[0.79,0.9],[0.8,0.39],[0.8,0.61]],[[0.66,0.5],[0.78,0.12],[0.76,0.86],[0.84,0.7],[0.9,0.38]]];
     const offK=(()=>{ try{ return live.eng&&live.eng.S&&live.eng.S[home?"home":"away"].off }catch(e){ return null } })();
     const setW=offK==="threes"?[20,45,15,20]:offK==="paint"?[25,10,25,40]:offK==="pnr"?[30,15,40,15]:[34,22,22,22];
-    const SET=SETS[pickBy(setW,seed)];
+    const R34=typeof ENGINE_V!=="undefined"&&ENGINE_V>=34;
+    /* a man keeps his side of the floor from trip to trip (the visitors' set is drawn the other way up): everyone used to cross through the middle on the way up, all ten in a clump at half court */
+    const own=A=>R34&&!home?A.map(p=>[p[0],1-p[1]]):A, SET=own(SETS[pickBy(setW,seed)]);
     // off the ball: men cut and relocate through the half-court (a slow figure of eight round their spot)
     const cutT=clkS;
     // round 121 (Ian: "people are just moving around in circles in the same area of the court ... real players move all
@@ -282,7 +284,7 @@ const HL_SPORT=(function(){
     // possession (cuts to the rim, relocations to a corner or a wing, a pop to the elbow), from the possession's hash:
     // he runs, stops, reads, runs again, each man to his own timing, never the same loop twice. Speed is held by the
     // legs clamp below. Older seasons keep the drift they had.
-    const R34=typeof ENGINE_V!=="undefined"&&ENGINE_V>=34, SPOTS=[[0.92,0.06],[0.92,0.94],[0.79,0.12],[0.79,0.88],[0.69,0.28],[0.69,0.72],[0.66,0.5],[0.83,0.37],[0.83,0.63],[0.91,0.4],[0.91,0.6],[0.75,0.5],[0.87,0.2],[0.87,0.8]];
+    const SPOTS=[[0.92,0.06],[0.92,0.94],[0.79,0.12],[0.79,0.88],[0.69,0.28],[0.69,0.72],[0.66,0.5],[0.83,0.37],[0.83,0.63],[0.91,0.4],[0.91,0.6],[0.75,0.5],[0.87,0.2],[0.87,0.8]];
     // the five routes made together: at each step a man's next spot is one of the five nearest to him (a cut, not a sprint
     // across the floor) that no team-mate is heading for at that step (they kept arriving on top of each other)
     const routes=()=>{ const R=[0,1,2,3,4].map(i=>{ const rq=mulberry32((seed^Math.imul(i+1,0x9E3779B1))>>>0); return {rq,W:[SET[i]],n:2+Math.floor(rq()*2),off:rq()*0.5,mv:0.55+rq()*0.25} });
@@ -305,10 +307,21 @@ const HL_SPORT=(function(){
       att=att.map((p,i)=>{ const m=mir(defOf(ATT,-1)[i]); return [hlLerp(m[0],p[0],e),hlLerp(m[1],p[1],e)] });
       const ed=cur.trans?Math.pow(e,1.6):e;   // on the break the defence trails the ball up the floor
       def=defOf(att,0).map((p,i)=>{ const m=mir(ATT[i]); return [hlLerp(m[0],p[0],ed),hlLerp(m[1],p[1],ed)] });
-      ball=[att[0][0]-0.015,att[0][1]]; top=cur.trans?`${clk} · ${aT} on the break`:`${clk} · ${aT} bring it up`;
+      ball=[att[0][0]-0.015,att[0][1]];
+      if(R34){ // from where the last trip ended: a basket is taken out from behind the line, a board or a steal goes out to the guard; the others are away up their lanes before him
+        const L0=own(ATT), sec=u*G, TB=tb*G, S0=L0.map(p=>[1-p[0],p[1]]), D0=defOf(L0,-1).map(p=>[1-p[0],p[1]]), lp=(a,b,q)=>[hlLerp(a[0],b[0],q),hlLerp(a[1],b[1],q)], up=(a,b)=>Math.max(0,Math.min(1,(sec-a)/Math.max(0.2,b-a)));
+        const pv=pi>0?plan.P[pi-1]:null, la=pv&&pv.side!==cur.side&&pv.acts[pv.acts.length-1], made=!!la&&!cur.trans&&(la.t==="make"||(la.t==="ft"&&la.m===la.n)), IB=made?Math.min(1.9,TB*0.42):Math.min(0.9,TB*0.3), fl=Math.min(0.42,IB*0.4);
+        const A1=SET, D1=defOf(A1,0), src=made?3:la&&la.t==="miss"&&!la.tr&&la.reb!=="off"?la.rb:la&&la.t==="to"&&!la.ns?la.st:0, y3=S0[3][1]<0.5?0.4:0.6, go=[0.105,y3<0.5?0.53:0.47];
+        att=A1.map((p,i)=>i===0?lp(made?go:D0[0],p,Math.pow(up(IB*0.8,TB),1.15)):made&&i===3?lp([-0.014,y3],p,up(IB,TB*1.05)):lp(D0[i],p,hlEase(up(0,TB*0.97))));
+        def=D1.map((p,i)=>lp(S0[i],p,cur.trans?Math.pow(hlEase(up(0,TB)),1.6):hlEase(up(0,TB*0.95))));
+        const Q0=pbDraw.st&&pbDraw.st.d===d?pbDraw.st.pos:null, now=i=>{ const q=Q0&&Q0[(home?0:1)+"|"+i]; return q?(home?q:[1-q[0],1-q[1]]):att[i] };
+        holder=src; if(src===0||sec>=IB){ holder=0; ball=[att[0][0]-0.012,att[0][1]] }
+        else if(made&&sec<IB*0.3){ held=false; holder=-1; ball=lp([1-RIM[0],RIM[1]],now(3),hlEase(sec/(IB*0.3))) }
+        else if(sec<IB-fl)ball=[att[src][0]-0.012,att[src][1]]; else { held=false; holder=-1; ball=lp(now(src),now(0),(sec-IB+fl)/fl) } }
+      top=cur.trans?`${clk} · ${aT} on the break`:`${clk} · ${aT} bring it up`;
       // the opening tip: the two centres in the circle, the rest round it, the ball thrown up and won by the side the
       // engine gave the first trip to; then they run up the floor from there
-      if(R34&&d.seg===0&&pi===0){ const tp=u/(tb*0.55), TA=[[0.39,0.5],[0.452,0.27],[0.468,0.76],[0.578,0.36],[0.4865,0.5]], TD=[[0.61,0.52],[0.53,0.235],[0.552,0.73],[0.424,0.655],[0.5135,0.5]], M=0.0328*W;
+      if(R34&&d.seg===0&&pi===0){ const tp=u/(tb*0.55), TA=[[0.39,0.5],[0.452,0.27],[0.468,0.76],[0.578,0.36],[0.4865,0.5]], TD=[[0.61,0.52],[0.53,0.235],[0.552,0.73],[0.424,0.655],[0.5135,0.5]], M=0.0328*W; if(!home)[TA,TD].forEach(A=>A.forEach(p=>{ p[1]=1-p[1] }));
         if(tp<1){ tip=tp<0.34?1:tp<0.6?2:3; att=TA.map(p=>p.slice()); def=TD.map(p=>p.slice()); held=false; holder=-1; top=`${clk} · The tip`;
           if(tp<0.34){ ball=[0.5,0.478]; lift=1.15*M } else if(tp<0.6){ const q=(tp-0.34)/0.26; ball=[0.5,hlLerp(0.478,0.5,Math.min(1,q*2))]; lift=(1.15+2.05*Math.sin(Math.min(1,q)*Math.PI*0.62))*M } else { const q=(tp-0.6)/0.4; ball=[hlLerp(0.5,0.392,q),0.5]; lift=hlLerp(3.1,1.2,q*q)*M; if(q>0.9)top=`${clk} · ${aT} win the tip` } }
         else { const z=hlEase((tp-1)/0.82), z1=SET; att=TA.map((p,i)=>[hlLerp(p[0],z1[i][0],z),hlLerp(p[1],z1[i][1],z)]); const D1=defOf(z1,0); def=TD.map((p,i)=>[hlLerp(p[0],D1[i][0],z),hlLerp(p[1],D1[i][1],z)]); ball=[att[0][0]-0.015,att[0][1]] } }
