@@ -32,9 +32,9 @@ const G=G0.filter(x=>!ONLY||x[0].startsWith(ONLY));
    that long. On the published build football's first fall is at sample 56, under six seconds in, and the five
    other sports had already made thousands of comparisons by 250 ticks. The footballs get longer because the
    window the round 137 fix lives in is a drive's outcome clip, and the run has to see several of those. */
-/* 620, not 520: a match opens with a kickoff now (a clip marked `open`), which takes about ten seconds of the window
-   and is no drive's outcome, so it isn't counted as one */
-const TICKS={'football-coach.html':620,'football-coach-pro.html':620};
+/* 760, not 520: a match opens with a kickoff now (a clip marked `open`, no drive's outcome, so not counted as one) and
+   a punt takes its real hang time, so the pro game's third kind of outcome, drive six's field goal, comes at 64 s */
+const TICKS={'football-coach.html':620,'football-coach-pro.html':760};
 const DEF=260;
 /* yardage and plus-minus may fall for real: a play for a loss, or the other side scoring */
 const SOFT=/^(yds|pm)$/i, SOFTLAB=/yards/i;
