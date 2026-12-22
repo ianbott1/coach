@@ -18,6 +18,14 @@ the illusion, and fix that.
 
 **Next action:** queue item 1 below, then down the list. Film every change with a real GPU before calling it done.
 
+**Since then (02:17, 22 December):** the crowd stands up in its rows (about 60 frames a second still, at 02:01); true-size balls
+up close; nets, headsets, coaches in jackets and ties; left-handers in baseball and left-footers in soccer; each man's own gear
+(`m3Gear`: sleeves, wristbands, headbands, gloves, elbow pads) in the match and, for headbands, his photo; football's offence
+jogs up and gets down into its stance, cameras closer to the line; basketball men guard through the pass and hold their ground
+under a shot; a hockey goalie stays in his crease and nobody skates through the net; baseball's two cards sit in the bottom
+corners. All filmed on a real GPU with no page errors. The browser tests and the goldens have NOT been rerun since; that's the
+freeze, about 06:00.
+
 **Since then (01:26):** the opening shot takes in the whole ground; dugouts with the real reserves, and men who are out walk to
 them; a pitch flies from the hand to where it crosses, seen down a long centre-field lens; every club paints its own ground
 (mark at the centre, end zone names, lane colour) and rinks carry boards; the score stays in the picture in every clip;

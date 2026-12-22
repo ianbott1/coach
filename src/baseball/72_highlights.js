@@ -282,7 +282,7 @@ const HL_SPORT=(function(){
   /* round 137 (Ian: "always show both the batter's and the pitcher's stats, today's and the season's"). Four lines
      now: the role, the man, what he has done today (bsRows, the screen's own tally) and his season. The pitcher's
      day is the one that was missing: his card said "In relief" and nothing else for a man who had got five men out. */
-  function bsCards(x,W,H,bat,pit,ink,dink){ if(M3.rec){ M3.hud.push(q=>bsCards(q,W,H,bat,pit,ink,dink)); return } const pw=Math.min(W*0.28,170), fs=Math.max(9,Math.round(pw/12)), ph=fs*4.45, py=H*0.66;
+  function bsCards(x,W,H,bat,pit,ink,dink,low){ if(M3.rec){ M3.hud.push(q=>bsCards(q,W,H,bat,pit,ink,dink,1)); return } const pw=Math.min(W*0.28,170), fs=Math.max(9,Math.round(pw/12)), ph=fs*4.45, py=low?H-ph-8:H*0.66;
     const card=(l,cap,o,col)=>{ if(!o||!o.nm)return; x.save(); x.fillStyle="rgba(10,12,18,.84)"; hlRound(x,l,py,pw,ph,5); x.fill(); x.fillStyle=col; x.fillRect(l,py,3,ph);
       x.textAlign="left"; x.textBaseline="top"; x.fillStyle="rgba(255,255,255,.55)"; x.font=`600 ${Math.round(fs*0.8)}px 'Barlow Condensed',Impact,sans-serif`; x.fillText(cap,l+9,py+fs*0.35);
       x.fillStyle="#fff"; x.font=`700 ${Math.round(fs*1.15)}px 'Barlow Condensed',Impact,sans-serif`; x.fillText(o.nm,l+9,py+fs*1.15,pw-14);
