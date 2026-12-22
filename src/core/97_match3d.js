@@ -298,11 +298,11 @@ function m3Take(w,key,now){
    given can be metres apart from one frame to the next (measured: up to 2.5 m in a sixtieth of a second); here he runs there
    at a man's best pace instead. The best pace goes with the speed you watch at. A whole side somewhere else is a cut, not a run */
 const M3_VMAX={soccer:9.2,football:10.2,basketball:8.6,hockey:12.5,baseball:9};
-function m3Legs(F,K,C,w){ const H=M3.legs||(M3.legs=new Map()), T=F.T, dt=T-(M3.legT||0), fresh=dt<=0||dt>0.25||M3.legK!==w.key; M3.legT=T; M3.legK=w.key; const rt=typeof live!=="undefined"&&live&&live.pb&&!HL.cur&&K!=="football"&&typeof fullRT==="function"?Math.max(1,(K==="baseball"?0.6:1)/fullRT()):1, V=M3_VMAX[K]*rt*(C.men||1)*dt;
-  let far=0, n=0; if(!fresh)F.men.forEach(m=>{ const h=H.get(m.id); if(h){ n++; far+=Math.hypot(m.x-h.x,m.z-h.z) } }); const cut=fresh||!n||far/n>6.5; if(cut){ H.clear(); if(!fresh&&n){ M3.st.clear(); M3.buf.length=0; M3.own=null; M3.camS=null; M3.camK=null; M3.tr=[]; M3.bl=null } } const bp=M3.ball?w.at(M3.ball.px,M3.ball.py):null, ks=1-Math.exp(-dt*7);
+function m3Legs(F,K,C,w){ const H=M3.legs||(M3.legs=new Map()), T=F.T, dt=T-(M3.legT||0), fresh=dt<=0||dt>0.25||M3.legK!==w.key; M3.legT=T; M3.legK=w.key; const c0=HL.cur, rt=c0&&c0.dur>1?Math.max(1,(c0.rtS?c0.rtS*1000:c0.base||0)/c0.dur):typeof live!=="undefined"&&live&&live.pb&&K!=="football"&&typeof fullRT==="function"?Math.max(1,(K==="baseball"?0.6:1)/fullRT()):1, V=M3_VMAX[K]*rt*(C.men||1)*dt;
+  let far=0, n=0; if(!fresh)F.men.forEach(m=>{ const h=H.get(m.id); if(h){ n++; far+=Math.hypot(m.x-h.x,m.z-h.z) } }); const cut=fresh||!n||far/n>6.5; if(cut){ H.clear(); if(!fresh&&n){ M3.st.clear(); M3.buf.length=0; M3.own=null; M3.camS=null; M3.camK=null; M3.tr=[]; M3.bl=null } } const bp=M3.ball?w.at(M3.ball.px,M3.ball.py):null; if(bp&&K==="football"&&F.hint&&F.hint.los!=null)bp[2]=m3Split(bp[2]); const ks=1-Math.exp(-dt*7);
   F.men.forEach(m=>{ const h=H.get(m.id); if(!h){ H.set(m.id,{x:m.x,z:m.z,ox:m.x0!=null?m.x-m.x0:0,oz:m.z0!=null?m.z-m.z0:0,T}); return }
     if(m.x0!=null){ h.ox+=(m.x-m.x0-h.ox)*ks; h.oz+=(m.z-m.z0-h.oz)*ks; m.x=m.x0+h.ox; m.z=m.z0+h.oz }
-    const dx=m.x-h.x, dz=m.z-h.z, d=Math.hypot(dx,dz), at=bp&&Math.hypot(m.x-bp[0],m.z-bp[2])<1.1?1.25:1, L=V*at*(1+Math.min(0.35,Math.max(0,d-0.8)*0.12)); if(d>L&&d<45){ m.x=h.x+dx*L/d; m.z=h.z+dz*L/d } h.x=m.x; h.z=m.z; h.T=T });
+    const dx=m.x-h.x, dz=m.z-h.z, d=Math.hypot(dx,dz), nb=bp&&Math.hypot(m.x-bp[0],m.z-bp[2])<1.1, L=Math.max(V*(nb?1.25:1)*(1+Math.min(0.35,Math.max(0,d-0.8)*0.12)),nb&&d<14?d-0.9:0); if(d>L&&d<45){ m.x=h.x+dx*L/d; m.z=h.z+dz*L/d } h.x=m.x; h.z=m.z; h.T=T });
   if(H.size>60)H.forEach((h,k)=>{ if(T-h.T>2)H.delete(k) }) }
 /* and the ball is thrown, never moved. Where it changes hands from one frame to the next (a board to the guard, a snap, an inbound: 5 to
    9 metres, measured) it flies there at a pass's pace with a little air under it, and is nobody's till it lands. Farther than any
