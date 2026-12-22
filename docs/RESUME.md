@@ -18,6 +18,13 @@ the illusion, and fix that.
 
 **Next action:** queue item 1 below, then down the list. Film every change with a real GPU before calling it done.
 
+**Since then (01:26):** the opening shot takes in the whole ground; dugouts with the real reserves, and men who are out walk to
+them; a pitch flies from the hand to where it crosses, seen down a long centre-field lens; every club paints its own ground
+(mark at the centre, end zone names, lane colour) and rinks carry boards; the score stays in the picture in every clip;
+cutaways between plays (the man of the last play, the taker, the coach, the dugout) with a name strap; a camera behind the
+basket for free throws; linemen who fight; goalies in their team's jersey. Football's full-match test fails on Clemson (0
+calls shown) on the PUBLISHED build as well, so that failure is not from this branch.
+
 **Done (00:37, 22 December):** the 3D view in all seven, sculpted men with their own faces and hair, 3D photos, moves chosen
 by each man's own attributes, officials, coaches and the real reserves on the bench (`97_show3d.js`), stadium bowls, aisles
 and screens, home runs into the seats, match sound on the existing switch, day, dusk, grey and night skies, replays with a
@@ -45,6 +52,8 @@ Nobody has listened to the sound by ear.
 - The opener plays only in full match, at slow and normal speed. Visitors first and "at" in the American games, home first and "v" in soccer.
 - One football play in three is shown from the high sideline camera.
 - The Mac was put to sleep at 23:43 on 21 December and work stalled until 00:13; `caffeinate` holds it awake until about 08:15, screen dark, no settings changed.
+- Cutaways come only while the ball is dead and are back well before play; about four football plays in five, soccer restarts, baseball between pitches.
+- The formation and call moved from the banner to the line above it in the 3D view.
 - Real reserves sit on the bench from the roster; officials have generated names and faces and are never labelled.
 
 ### WAITING ON IAN
