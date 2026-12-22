@@ -16,10 +16,10 @@ working through the night and making improvements into I check back in. There is
 make these the best games in the world!" So this list has no end tonight: when it runs out, film a game, find what breaks
 the illusion, and fix that.
 
-**Next action (22 December, mid-morning): step 2 of `docs/AUDIT-3D-2026-12-22.md`, one set of legs for every sport in the 3D
-follower** (`m3Legs` in `97_match3d.js`): each man's top speed, acceleration and turning come from his own ratings (`m3Attr`), a foot on
-the ground stays put, and the ball is re-timed to where he really is. Measure with `m3-capture.js` then `m3-judge.js`: "starts or turns
-harder than legs can" and "feet slide". Then step 3 (saves, fingertip catches, blocking). 3D LEADS; 2D follows later.
+**Next action (22 December, late morning): the rest of step 2, then step 3, of `docs/AUDIT-3D-2026-12-22.md`.** Which way a man faces
+while he runs ("runs fast sideways or backwards", worst in soccer) and "spins on the spot": turn his body at a rate legs allow. Then step
+3: saves made with the body, catches at the fingertips, blocking. Measure with `m3-capture.js` then `m3-judge.js`. 3D LEADS; 2D later.
+DONE: step 2, momentum and planted feet (`m3Stride`, and `s.pl` in `m3Man`, `97_match3d.js`; table in the audit doc).
 DONE: step 1, real speed at every setting, saving time by cutting (`hlReel`, `hlLife` in `97_highlights.js`; table in the audit doc).
 DONE: trunk and limbs measured off a real human mesh (MakeHuman, CC0; `M3_LIMB`, `M3_TRK` in `97_men3d.js`). Blender is not needed: its
 site refuses automated downloads. ROUND 172 IS LIVE (`e6d2b29f`). `dist/try/` and `dist/try2/` are frozen copies Ian plays: rebuild

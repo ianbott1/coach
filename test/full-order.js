@@ -1,8 +1,8 @@
 /* Round 99: in Full match the stretch plays before its moments; none is lost to the lead-in, a pause or a step, and the
-   game finishes (round 112: a soccer match at Very fast now plays past ten minutes, round 111's pacing, so the cap is 30) (soccer, hockey and, from round 100, both basketball games, in a browser).   node test/full-order.js    last line: MATCH or MISMATCH */
+   game finishes (round 112: a soccer match at Very fast now plays past ten minutes, round 111's pacing, so the cap is 30) (soccer, hockey and, from round 100, both basketball games, in a browser).   node test/full-order.js [page.html [pauses 0|1]]    last line: MATCH or MISMATCH */
 const {chromium}=require('playwright'); const path=require('path');
 (async()=>{ const b=await chromium.launch(); let bad=0;
- for(const [f,t] of [['soccer-coach.html','Arsenal'],['hockey-coach-pro.html','Vegas'],['basketball-coach-pro.html','Orlando'],['basketball-coach.html','Duke']]) for(const pauses of [false,true]){
+ for(const [f,t] of [['soccer-coach.html','Arsenal'],['hockey-coach-pro.html','Vegas'],['basketball-coach-pro.html','Orlando'],['basketball-coach.html','Duke']].filter(g=>!process.argv[2]||g[0]===process.argv[2])) for(const pauses of [false,true].filter(x=>process.argv[3]==null||x===(process.argv[3]==='1'))){
   const pg=await b.newPage({viewport:{width:1280,height:900}}); const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
   await pg.goto('file://'+path.resolve(process.env.DIST||path.join(__dirname,'..','dist'),f)); await pg.waitForTimeout(200);
   const r=await pg.evaluate(async([t,pauses])=>{ try{localStorage.setItem('coach-guide-seen','1')}catch(e){} newDynasty(t,5,'T'); S.guide=false; S.highlights='full'; S.watchSpeed='rapid'; render();
