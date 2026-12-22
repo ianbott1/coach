@@ -406,12 +406,13 @@ const HL_SPORT=(function(){
     if(batOn&&C.ps){ const j=pj!=null?pj:C.nPre, hc=(strHash(z+"|"+j+"|cut")>>>0)%8, cu=j===0?"bat":["bat","arm","dug","arm"][hc]||null; if(cu&&pt>(j===0?0.25:1.4)&&pt<3.7)m3Hint({cut:cu,side:batS===0?1:-1}) }
     if(batOn)m3Hint({pitch:1}); else if(C.k==="change")m3Hint({chg:1});
     if(C.k==="change"&&M3.rec)men.forEach(m=>{ const q2=Pp(m.p[0],m.p[1]); hlDot(x,q2[0],q2[1],r,ink,"rgba(0,0,0,.6)","",m.o?{num:m.o[0],sub:m.o[1]}:null) });
+    const trot=M3.rec&&q&&q.o==="hr"&&C.G&&pj==null&&t>C.G.tEnd+0.9; if(trot)m3Hint({trot:1});   // the 3D view: once it is gone, the picture is his, all the way round
     if(C.k!=="change")men.forEach((m,j)=>{ const [rx,ry]=Pp(mpos[j][0],mpos[j][1]);
       if(m.box&&m.nm&&!M3.rec){ // the bat: back over the shoulder, through the zone on a swing
         const a0=-2.2, a1=0.35, ang=swing==null?a0:hlLerp(a0,a1,swing), L=r*2.9, hx=rx+r*0.6, hy=ry-r*0.25, ex=hx+Math.cos(ang)*L, ey=hy+Math.sin(ang)*L;
         x.save(); x.lineCap="round"; x.strokeStyle="rgba(0,0,0,.55)"; x.lineWidth=Math.max(3,r*0.5); x.beginPath(); x.moveTo(hx,hy); x.lineTo(ex,ey); x.stroke();
         x.strokeStyle="#D9B27A"; x.lineWidth=Math.max(2,r*0.34); x.beginPath(); x.moveTo(hx,hy); x.lineTo(ex,ey); x.stroke(); x.restore() }
-      if(m.nm)hlDot(x,rx,ry,r,ink,"rgba(0,0,0,.6)","",{num:noOf(m.nm),sub:sur(m.nm)}); if(m.box)m3Pose("bat",swing||0) });
+      if(m.nm)hlDot(x,rx,ry,r,ink,"rgba(0,0,0,.6)","",{num:noOf(m.nm),sub:sur(m.nm)}); m3Lid(); if(m.isB&&trot)m3CutTo(); if(m.box)m3Pose("bat",swing||0) });
     /* round 114 (Ian: batter and pitcher cards): in the full match too, while the batter is in the box: his day so far and
        his season, and the pitcher's season. The same cards as the highlights' (bsCards). */
     if(C.k==="pa"&&q&&batOn&&q.nm&&W>=360){ const RW=(()=>{ try{ return bsRows(live) }catch(er){ return {} } })();
@@ -430,7 +431,7 @@ const HL_SPORT=(function(){
     hlTicker(x,W,H,top,8.01);
     if(end){ const k2=ci+"|"+end; if(pbDraw._b!==k2){ pbDraw._b=k2; pbDraw._b0=Date.now() } hlBanner(x,W,H,end,endInk&&endInk!=="#fff"?{fill:endInk}:null,Math.max(0,(Date.now()-pbDraw._b0)/1200)) }
     // round 111 (Ian: a play by play in every sport, synced): each at-bat once it's decided, steals as they happen
-    if(typeof m3Cue==="function"&&q&&q.o==="hr"&&C.G&&pj==null){ if(!C.nm)C.nm=sur(q.nm); m3Cue(C,t>=0,t>=C.G.tEnd+1.1) }   // the 3D view: a home run again from beside the batter
+    if(typeof m3Cue==="function"&&q&&q.o==="hr"&&C.G&&pj==null){ if(!C.nm)C.nm=sur(q.nm); C._m3full=1; m3Cue(C,t>=0,t>=C.G.tEnd+4.8) }   // the 3D view: a home run again from beside the batter
     if(typeof hlFeedTick==="function")hlFeedTick(()=>{ const out=[]; it.P.forEach((C2,j)=>{ const q2=C2.q; if(!q2)return; const tE=C2.G?C2.at+C2.tc+C2.G.tEnd:C2.at+C2.w-2; if(tE>T)return;
       const tx=C2.G?bsEndText(q2,C2.G):q2.t==="sb"?`Stolen base: ${sur(q2.nm)}`:q2.t==="cs"?`Caught stealing: ${sur(q2.nm)}`:""; if(!tx)return; const sd=q2.s===0?"home":"away";
       out.push({k:d.seg+"|"+(PB.from||0)+"|"+C2.i,m:`${q2.s===0?"▼":"▲"}${(d.seg||0)+1}`,team:g[sd],text:tx,big:q2.o==="hr"?"hr":q2.runs?"run":null}) }); return out });
@@ -488,9 +489,10 @@ const HL_SPORT=(function(){
     if(t<tp+0.02||K==="kk")m3Hint({pitch:1,fly:[Math.min(1,t/tp),0.06,0.8,0]}); if(K==="hr"&&t>tp)m3Hint({hr:[(t-tp)/(tl-tp),c.ft||395]});
     // the batter and the runners, by name (round 70)
     const after=Math.max(0,(t-tp)/(1-tp)), hitN=c.e.hit||1;
-    let bRun=K==="hr"?after*4:K==="hit"?after*Math.min(3,hitN):K==="sf"||K==="fo"?Math.min(0.7,after*1.4):K==="dp"||K==="go"?Math.min(0.95,after*1.3):0;
-    const [bxp,byp]=P(...along(bRun)); hlDot(x,bxp,byp,r,ink,"rgba(0,0,0,.6)",t>=tl&&c.kind!=="end"?c.nm:"",c.bno!=null?{num:c.bno,sub:c.nm}:{sub:c.nm}); if(bRun<0.02)m3Pose("bat",Math.max(0,(t-tp*0.55)/(tp*0.45)));
-    const runAt=(start,k,nm)=>{ const v=Math.min(4,start+k); if(v>=4)return; const [rx,ry]=P(...along(v)); hlDot(x,rx,ry,r,ink,"rgba(0,0,0,.6)","",nm?{sub:nm}:null) };
+    const trot=M3.rec&&K==="hr"&&t>tl+0.07, el3=M3.rec&&K==="hr"&&c.dur?Math.max(0,t-tp)*c.dur/1000+(M3.rp&&M3.rp.cel?M3.rp.el/1000:0):null; if(trot)m3Hint({trot:1});
+    let bRun=el3!=null?Math.min(4,el3*6.2/27.4):K==="hr"?after*4:K==="hit"?after*Math.min(3,hitN):K==="sf"||K==="fo"?Math.min(0.7,after*1.4):K==="dp"||K==="go"?Math.min(0.95,after*1.3):0;
+    const [bxp,byp]=P(...along(bRun)); hlDot(x,bxp,byp,r,ink,"rgba(0,0,0,.6)",t>=tl&&c.kind!=="end"?c.nm:"",c.bno!=null?{num:c.bno,sub:c.nm}:{sub:c.nm}); m3Lid(); if(trot)m3CutTo(); if(bRun<0.02)m3Pose("bat",Math.max(0,(t-tp*0.55)/(tp*0.45)));
+    const runAt=(start,k,nm)=>{ const v=Math.min(4,start+k); if(v>=4)return; const [rx,ry]=P(...along(v)); hlDot(x,rx,ry,r,ink,"rgba(0,0,0,.6)","",nm?{sub:nm}:null); m3Lid() };
     const on=c.on&&c.on.length===3?c.on:null;
     if(on){ // the men who were on: the leading ones score, the rest move up behind them
       const occ=[2,1,0].filter(i=>on[i]), scoring=K==="hr"?occ.length:K==="hit"?Math.min(occ.length,c.n):K==="sf"?1:0;
@@ -509,7 +511,7 @@ const HL_SPORT=(function(){
     const tr=[]; for(let q=8;q>=1;q--){ const b=ballAt(t-q*0.012); const pp=P(b[0],b[1]); tr.push([pp[0],pp[1]-b[2]*H]) }
     const [qx,qy]=P(bx,by); hlBall(x,qx,qy,r*0.55,z*H,t>tp?tr:null,{ring:"#C8102E"});
     // the man at the plate and the man on the mound, low down either side (round 70: Ian)
-    if(c.panels)bsCards(x,W,H,c.panels.bat,c.panels.pit,ink,dink);
+    if(c.panels&&!trot)bsCards(x,W,H,c.panels.bat,c.panels.pit,ink,dink);
     // the inning only, until it's done: the result waits for the ball (round 67)
     const onTxt=on?(()=>{ const b=[0,1,2].filter(i=>on[i]).map(i=>["1st","2nd","3rd"][i]); return !b.length?"bases empty":b.length===3?"bases loaded":(b.length===1?"runner on ":"runners on ")+b.join(" and ") })():"";
     const top=c.kind==="end"?`${c.half} ${ordw(c.inn)} · ${c.outs} out · ${onTxt}${c.gap?` · down ${c.gap}`:" · tied"}`
