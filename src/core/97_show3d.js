@@ -7,14 +7,14 @@ const m3Off=(shirt,pant,o)=>Object.assign({shirt,trim:pant,num:[0.8,0.8,0.8],sho
 /* an official or a coach in long trousers, whatever the sport's own men wear */
 function m3Cx(w,q){ const k=(q.cap?1:0)+(q.skate?2:0), Z=w.cx=w.cx||{}; return Z[k]=Z[k]||Object.assign({},w.C,{tank:0,pads:0,helmet:0,cap:q.cap?1:0,skate:q.skate?1:0}) }
 function m3ExtPose(q,A,arm,s,T,slow){ const up=M3.party&&M3.party.fill===q.kit.fill, v=s.h%5;
-  if(q.pose==="sit"&&!up){ A.cr=1.34; A.sit=1; A.lean=v===1?0.55:v===2?-0.1:0.16; A.face=q.pu; if(v===1){ arm("L",[0.42,-0.05,0.72],1); arm("R",[0.42,0.05,0.72],1) } else if(v===2){ arm("L",[0.2,0.1,0.95],1); arm("R",[0.22,-0.1,0.9],1) } else { arm("L",[0.36,-0.17,0.6],1); arm("R",[0.36,0.17,0.6],1) } if(q.lift)A.jump=q.lift }
+  if(q.pose==="sit"&&!up){ A.cr=1.34; A.sit=1; A.lean=v===1?0.55:v===2?-0.1:0.16; A.face=q.pu; if(v===1){ arm("L",[0.42,-0.05,0.72],1); arm("R",[0.42,0.05,0.72],1) } else if(v===2){ arm("L",[0.19,0.05,0.7],1); arm("R",[0.255,-0.05,0.67],1); A.fold=1 } else { arm("L",[0.36,-0.17,0.6],1); arm("R",[0.36,0.17,0.6],1) } if(q.lift)A.jump=q.lift }
   else if(q.pose==="sig"){ if(q.pu!=null){ A.face=q.pu; A.hy=0 } m3Sig(q.sig,A,arm,T) }
   else if(q.pose==="armup"){ arm("R",[0.02,0.16,2.2],1) }
   else if(q.pose==="ump"){ A.cr=0.5; A.lean=0.42; A.wide=0.14; A.face=q.pu; arm("L",[0.3,-0.2,0.72],1); arm("R",[0.3,0.2,0.72],1) }
   else if(q.pose==="drop"){ A.lean=0.62; A.cr=0.28; A.face=q.pu; arm("R",[0.5,0.04,0.55],1); arm("L",[-0.12,-0.2,0.95],1) }
   else if(q.pose==="td"){ arm("L",[0.05,-0.2,2.1],1); arm("R",[0.05,0.2,2.1],1) }
   else if(q.pose==="point"){ A.face=q.pu; arm("R",[0.62,0.05,1.42],1) }
-  else if(q.pose==="stand"&&!up){ if(q.lift)A.jump=q.lift; const c=(T*0.11+(s.h%37)/37)%1, m=c<0.55?v:(v+2)%5; if(m===0||m===3){ arm("L",[0.23,0.1,1.17],slow); arm("R",[0.25,-0.1,1.12],slow) } else if(m===1){ arm("L",[-0.02,-0.27,0.98],slow); arm("R",[-0.02,0.27,0.98],slow); } else if(m===2&&q.boss){ const b=Math.sin(T*3.1+s.h); arm("R",[0.55,0.1,1.35+0.12*b],slow); arm("L",[0.12,-0.24,0.95],slow) } } }
+  else if(q.pose==="stand"&&!up){ if(q.lift)A.jump=q.lift; const c=(T*0.11+(s.h%37)/37)%1, m=c<0.55?v:(v+2)%5; if(m===0||m===3){ arm("L",[0.17,0.05,1.12],slow); arm("R",[0.235,-0.05,1.09],slow); A.fold=slow } else if(m===1){ arm("L",[-0.02,-0.27,0.98],slow); arm("R",[-0.02,0.27,0.98],slow); } else if(m===2&&q.boss){ const b=Math.sin(T*3.1+s.h); arm("R",[0.55,0.1,1.35+0.12*b],slow); arm("L",[0.12,-0.24,0.95],slow) } } }
 /* the officials' hands. One set of signals for every sport, each a keyed movement in seconds from when it began: the football
    referee's calls, the basketball referee's, the plate umpire's. `d` is the side he points to (his left or right). */
 function m3Sig(g,A,arm,T){ const t=g.t, k=g.k, on=m3Bump(t,g.t0||0,(g.t0||0)+0.28,g.t1||3,(g.t1||3)+0.35), b=Math.sin(T*9);

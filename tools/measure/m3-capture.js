@@ -1,0 +1,25 @@
+/* What a watched game really shows, frame by frame (22 December 2026; Ian: "take clips of everything that defies the laws of physics").
+   Runs the page on a clock of its own at 30 pictures a second, in the full match, and writes for every picture where each man, his hands,
+   elbows, knees and feet are, where the ball is, what the 3D view thinks is happening, and the picture itself.
+     node tools/measure/m3-capture.js <page> <team> <outdir> [seconds 90] [seed 11] [skip seconds 0]      SPEED=slow|normal|fast; needs a real graphics card
+   Read by tools/measure/m3-judge.js. */
+const {chromium}=require('playwright'), path=require('path'), fs=require('fs');
+const [,,pg,team,out,secs='90',seed='11',skip='0']=process.argv, DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','..','dist'));
+(async()=>{ fs.mkdirSync(out,{recursive:true}); const b=await chromium.launch({args:['--use-angle=metal']}), p=await b.newPage({viewport:{width:960,height:900}}), errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  await p.addInitScript(()=>{ // the page's own clock: it moves only when told to
+    let now=1.8e12, id=1; const Q=new Map(), raf=new Map(), t0=now, RD=Date;
+    class D extends RD{ constructor(...a){ if(a.length)super(...a); else super(now) } static now(){ return now } } window.Date=D; performance.now=()=>now-t0;
+    window.setTimeout=(f,ms,...a)=>{ Q.set(++id,{t:now+Math.max(0,+ms||0),f,a}); return id }; window.setInterval=(f,ms,...a)=>{ Q.set(++id,{t:now+Math.max(1,+ms||1),f,a,ev:Math.max(1,+ms||1)}); return id };
+    window.clearTimeout=window.clearInterval=i=>Q.delete(i); window.requestAnimationFrame=f=>{ raf.set(++id,f); return id }; window.cancelAnimationFrame=i=>raf.delete(i); window.requestIdleCallback=f=>window.setTimeout(()=>f({didTimeout:false,timeRemaining:()=>10}),1);
+    window.__step=ms=>{ const end=now+ms; for(let n=0;n<4000;n++){ let k=null,v=null; Q.forEach((q,i)=>{ if(q.t<=end&&(!v||q.t<v.t)){ k=i; v=q } }); if(!v)break; now=Math.max(now,v.t); if(v.ev)v.t=now+v.ev; else Q.delete(k); if(typeof v.f==='function')v.f(...v.a) } now=end; const R=[...raf.values()]; raf.clear(); R.forEach(f=>f(now-t0)) } });
+  await p.goto('file://'+path.join(DIST,pg+'.html')); await p.evaluate(()=>{ for(let i=0;i<12;i++)__step(33) });
+  await p.evaluate(([t,sd,sp])=>{ newDynasty(t,sd,'T'); S.watchMode='always'; S.watchSpeed=sp; S.highlights='full'; S.guide=false; for(let i=0;i<8&&!live;i++)doAdvance(); render();
+    const W=window.__w={cur:null,men:{},ball:null}, r=v=>v.map(n=>Math.round(n*1000)/1000), man0=m3Man, limb0=m3LimbAdd, ball0=m3BallAt;
+    window.m3LimbAdd=function(Z,part,A,B,fr,ou){ const c=W.cur; if(c&&(part==='uparm'||part==='farm'||part==='thigh'||part==='shin')){ const L=c[part]=c[part]||[]; if(L.length<2&&!(L.length===1&&L[0][0]===r(A)[0]&&L[0][2]===r(A)[2]))L.push(r(A).concat(r(B))) } return limb0.apply(this,arguments) };
+    window.m3Man=function(q,w,T,dt,B,own){ const c=W.cur={}; const x=man0.apply(this,arguments); W.cur=null; if(q.w){ const st=M3.st.get(q.id)||{}; W.men[q.id]=Object.assign(c,{f:q.kit.fill,x:r([q.w[0]])[0],z:r([q.w[1]])[0],a:r([q.ang])[0],sp:r([q.sp])[0],k:r([q.k])[0],po:q.pose||'',pu:q.pu==null?null:r([+q.pu||0])[0],ph:r([st.ph||0])[0],j:r([q.jump||0])[0],so:q.solo?1:0,ex:q.ext?1:0,n:(q.o&&(q.o.label||q.o.sub||q.o.num))||'',st:q.star?1:0}) } return x };
+    window.m3BallAt=function(w,T,dt,own){ const v=ball0.apply(this,arguments); W.ball=v?r(v):null; W.own=own||null; W.T=T; W.dt=dt; return v } },[team,+seed,process.env.SPEED||'normal']);
+  const step=()=>p.evaluate(()=>{ if(live&&live.ask)answerLive(live.ask.dp.opts[0][0]); __w.men={}; __w.ball=null; __w.T=null; __step(1000/30); const W=__w, S0=M3.show||{}, h=S0.hint||{}, H={}; for(const k in h){ const v=h[k]; if(v==null||typeof v==='number'||typeof v==='string'||typeof v==='boolean')H[k]=v; else if(Array.isArray(v)&&v.length<5)H[k]=v.map(z=>typeof z==='number'?Math.round(z*100)/100:String(z).slice(0,20)) }
+    return W.T==null?null:{T:Math.round(W.T*1000)/1000,dt:W.dt,key:String(S0.key||'').slice(0,60),cam:M3.camK,rp:M3.rp&&M3.rp.on?1:0,ask:M3.ask?1:0,own:W.own,ball:W.ball,hint:H,ev:(M3.evs||[]).filter(e=>Math.abs(e.t-W.T)<0.02).map(e=>[e.kind,e.id,Math.round((e.v||0)*10)/10]),men:W.men,err:M3.err||null,img:HL.cv?HL.cv.toDataURL('image/jpeg',0.72).split(',')[1]:null} });
+  const f=fs.createWriteStream(path.join(out,'frames.jsonl')), N=Math.round(+secs*30), S0=Math.round(+skip*30); let n=0, nul=0, last=null, t0=Date.now();
+  for(let i=0;i<S0+N;i++){ const r=await step(); if(i<S0)continue; if(!r){ nul++; continue } const im=r.img; delete r.img; r.i=n; if(im)fs.writeFileSync(path.join(out,String(n).padStart(5,'0')+'.jpg'),Buffer.from(im,'base64')); f.write(JSON.stringify(r)+'\n'); n++; last=r }
+  await new Promise(r=>f.end(r)); console.log(pg,team,`${n} pictures, ${nul} without 3D, ${Math.round((Date.now()-t0)/1000)} s, men ${last?Object.keys(last.men).length:0}, err ${last&&last.err||'none'}, page errors ${errs.length}${errs[0]?': '+errs[0]:''}`); await b.close() })();

@@ -306,9 +306,12 @@ function m3Take(w,key,now){
     if(bm&&bd<M3_OWN[K]&&F.ball.y<top)own=bm.id;
     if(P&&P.ball){ const dt=Math.max(0.004,T-P.T), vx=(F.ball.x-P.ball.x)/dt, vz=(F.ball.z-P.ball.z)/dt, v=Math.hypot(vx,vz); M3.bv=M3.bv==null?v:M3.bv*0.5+v*0.5; const O=M3.own;
       if(O&&F.by[O.id]&&dt<0.2){ const m=F.by[O.id], pm=P.by[O.id]||m, mv=Math.hypot(m.x-pm.x,m.z-pm.z)/dt, d=Math.hypot(m.x-F.ball.x,m.z-F.ball.z), rs=Math.hypot(vx-(m.x-pm.x)/dt,vz-(m.z-pm.z)/dt);
-        if(rs>M3_REL[K]&&d>O.d+0.05&&v<120&&!O.rel){ O.rel=1; M3.evs.push({id:O.id,kind:"rel",t:O.t1||T,dir:Math.atan2(vz,vx),v,mv,y:F.ball.y}); M3.lastRel={id:O.id,t:T,x:P.ball.x,z:P.ball.z,fill:m.kit.fill} } else if(rs<=M3_REL[K]*0.6)O.rel=0;
+        /* a ball still on the way in (the same line it came on, the moment it reached him) is a catch, not a throw: read as a throw it turned catchers and goalkeepers round to face their own net */
+        const v0=O.vin?Math.hypot(O.vin[0],O.vin[1])||1:0, thru=m.pose!=="bat"&&((m.solo||m.pose==="mitt")&&T-O.t<0.3||O.vin&&T-O.t<0.2&&v>1&&v<v0*1.25&&(vx*O.vin[0]+vz*O.vin[1])/(v*v0)>0.8);
+        if(rs>M3_REL[K]&&d>O.d+0.05&&v<120&&!O.rel&&thru){ if(own!==O.id)M3.own=null }
+        else if(rs>M3_REL[K]&&d>O.d+0.05&&v<120&&!O.rel){ O.rel=1; M3.evs.push({id:O.id,kind:"rel",t:O.t1||T,dir:Math.atan2(vz,vx),v,mv,y:F.ball.y}); M3.lastRel={id:O.id,t:T,x:P.ball.x,z:P.ball.z,fill:m.kit.fill} } else if(rs<=M3_REL[K]*0.6)O.rel=0;
         if(!O.rel){ O.d=d; O.t1=T } }
-      const fast=M3.bv>M3_REL[K]*1.6; if(own&&(!O||O.id!==own)&&!(O&&O.rel&&fast&&M3.lastRel&&T-M3.lastRel.t<0.12)){ M3.own={id:own,d:9,t:T,t1:T}; if(!O||O.id!==own)M3.evs.push({id:own,kind:"get",t:T,y:F.ball.y,v:M3.bv}); M3.own.d=Math.hypot(F.by[own].x-F.ball.x,F.by[own].z-F.ball.z) } else if(!own&&O&&(O.rel||!F.by[O.id]))M3.own=null }
+      const fast=M3.bv>M3_REL[K]*1.6; if(own&&(!O||O.id!==own)&&!(O&&O.rel&&fast&&M3.lastRel&&T-M3.lastRel.t<0.12)){ M3.own={id:own,d:9,t:T,t1:T,vin:v>4?[vx,vz]:null}; if(!O||O.id!==own)M3.evs.push({id:own,kind:"get",t:T,y:F.ball.y,v:M3.bv}); M3.own.d=Math.hypot(F.by[own].x-F.ball.x,F.by[own].z-F.ball.z) } else if(!own&&O&&(O.rel||!F.by[O.id]))M3.own=null }
     else if(own)M3.own={id:own,d:0,t:T,t1:T} }
   if(F.hint.kn){ const h=F.men.find(m=>m.own), O=M3.kn, id=h?h.id:null; F.kn=1;
     if(O&&O.id&&O.id!==id&&P&&T-P.T<0.2&&P.key===F.key){ let m=F.by[O.id]; if(m&&m.o.label==="H")m=F.men.find(q=>q.o.label==="K")||m; if(m&&(!h||h.kit.fill===m.kit.fill)){ M3.evs.push({id:m.id,kind:"rel",t:P.T,v:18,mv:0,y:0,kn:1,x:F.ball?F.ball.x:0,z:F.ball?F.ball.z:0}); M3.lastRel={id:m.id,t:P.T,x:P.ball?P.ball.x:m.x,z:P.ball?P.ball.z:m.z,fill:m.kit.fill} } }
@@ -467,7 +470,7 @@ function m3Man(q,w,T,dt,B,own){
   if(mine&&B&&!A.R){ if(K==="basketball"){ const b=loc(B); arm(b[1]<0?"L":"R",[b[0],b[1],Math.max(0.75,b[2]+0.14)],0.95) } else if(K==="football"){ if(q.pose!=="line")arm("R",sp>2.5?[0.26,0.13,1.12]:[0.32,0.1,1.2],1); if(sp<=2.5)arm("L",[0.32,-0.08,1.2],0.9) } else if(K==="baseball")arm(lt?"L":"R",[0.3,lt?-0.15:0.15,1.15],0.7) }
   [-1,1].forEach(d=>{ const sd=d<0?"L":"R", S0=sh(d), a=Math.sin((s.ph+(d>0?0.5:0))*Math.PI*2)*mv*(0.35+0.65*Q)*(sk?0.6:1), ua=a*0.9+0.05+(sk?0.45:0), fa=ua+0.3+1.25*Q+(sk?0.5:0); let H=[S0[0]+Math.sin(ua)*0.29+Math.sin(fa)*0.26,S0[1]+d*(0.028-0.09*Q*Math.max(0,Math.sin(ua))),S0[2]-Math.cos(ua)*0.29-Math.cos(fa)*0.26];
     if(sk&&!keeper)H=d>0?[0.42,0.16,0.86]:[0.24,-0.02,1.12]; const wt=A["w"+sd]; if(wt>0)H=mid3(H,A[sd],wt);
-    const [E,h2]=m3IK(S0,H,0.31,0.27,[-0.8,d*(0.2+0.35*Q+(A["w"+(d<0?"L":"R")]>0?0.25:0)),-0.45]), s0=TV(S0), e=TV(E), h=TV(h2); hands.push(h); 
+    const [E,h2]=m3IK(S0,H,0.31,0.27,A.fold?[-0.35,d*0.9,-0.75]:[-0.8,d*(0.2+0.35*Q+(A["w"+(d<0?"L":"R")]>0?0.25:0)),-0.45]), s0=TV(S0), e=TV(E), h=TV(h2); hands.push(h); 
     { const u1=m3Norm(m3Sub(e,s0)), u2=m3Norm(m3Sub(h,e)), out=m3Mul(R,d), c=m3Dot(u1,u2), f1=m3Add(m3Sub(u2,m3Mul(u1,c)),m3Mul(F,0.12)), f2=m3Add(m3Sub(m3Mul(u2,c),u1),m3Mul(F,0.12)), hk0=K==="hockey", aw=0.45+0.55*bw+(hk0?0.3:pad*0.08)+big*5, all=hk0||keeper||q.boss;
       m3LimbAdd(M3.hz,"uparm",s0,e,f1,out,k,aw,sc,A.slv||shirt,bare?2:-0.2,bare?3:all?1.2:K==="football"?0.55:0.66,trim,hk0?0.01:K==="football"?0.004:K==="soccer"?0.014:0.018,0.007,all||bare?0:0.07,0,d*3+s.h%5);
       m3LimbAdd(M3.hz,"farm",e,h,f2,out,k,aw,sc,shirt,all?-0.2:2,q.boss?0.95:all?1.2:3,q.boss?[0.75,0.75,0.77]:trim,hk0?0.008:0.002,q.boss&&suit===4?0.035:0.006,0,hk0?-1:0,d+s.h%5);

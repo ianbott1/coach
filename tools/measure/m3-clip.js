@@ -1,0 +1,16 @@
+/* Makes one captioned video out of pictures tools/measure/m3-capture.js saved (22 December 2026).
+     node tools/measure/m3-clip.js <list.json> <out.mp4>
+   list.json: [{dir, from, to, slow, title, note, tag}], slow = how many times slower than it was played (1 = as played). A card shows
+   title and note for a moment, then the pictures play with the note under them. No ffmpeg on this Mac: the page's own recorder writes it. */
+const {chromium}=require('playwright'), fs=require('fs'), path=require('path'); const [,,list,out]=process.argv, L=JSON.parse(fs.readFileSync(list,'utf8'));
+(async()=>{ const b=await chromium.launch({args:['--use-angle=metal']}), p=await b.newPage({viewport:{width:1280,height:900}});
+  await p.setContent('<canvas id=c width=1280 height=860></canvas>');
+  await p.evaluate(()=>{ window.F=[]; window.add=async(k,u)=>{ const im=new Image(); im.src='data:image/jpeg;base64,'+u; await im.decode(); (F[k]=F[k]||[]).push(im) } });
+  let miss=0; for(let k=0;k<L.length;k++){ const c=L[k]; for(let i=c.from;i<=c.to;i++){ const f=path.join(c.dir,String(i).padStart(5,'0')+'.jpg'); if(!fs.existsSync(f)){ miss++; continue } await p.evaluate(([k,u])=>add(k,u),[k,fs.readFileSync(f).toString('base64')]) } }
+  const r=await p.evaluate(async L=>{ const cv=document.getElementById('c'), x=cv.getContext('2d'), W=1280, H=860; const wrap=(s,y,mx)=>{ let ln='', yy=y; String(s).split(' ').forEach(w=>{ if(x.measureText(ln+w).width>mx){ x.fillText(ln,40,yy); yy+=30; ln='' } ln+=w+' ' }); x.fillText(ln,40,yy) };
+    const bar=(c,card)=>{ x.fillStyle='#0F1420'; x.fillRect(0,card?0:720,W,card?H:140); x.textBaseline='top'; const y=card?330:732; x.fillStyle=c.tag==='FIXED'?'#5FD38D':c.tag==='OK'?'#9FB4D8':'#FF9F43'; x.font='bold 20px sans-serif'; x.fillText((c.tag||'OPEN')+(c.slow>1?`   shown ${c.slow}x slower`:'   speed as played'),40,y); x.fillStyle='#F6F4EE'; x.font='bold 27px sans-serif'; x.fillText(c.title,40,y+27); x.fillStyle='#B9C2D3'; x.font='21px sans-serif'; wrap(c.note,y+64,W-80) };
+    const mt=['video/mp4;codecs=avc1.640028','video/webm;codecs=vp9'].find(m=>MediaRecorder.isTypeSupported(m)), m=new MediaRecorder(cv.captureStream(30),{mimeType:mt,videoBitsPerSecond:5e6}), ch=[]; m.ondataavailable=e=>ch.push(e.data); bar(L[0],1); m.start(500);
+    let t=performance.now(); const until=async ms=>{ t+=ms; while(performance.now()<t)await new Promise(r=>requestAnimationFrame(r)) };
+    for(let k=0;k<L.length;k++){ const c=L[k]; bar(c,1); await until(1900); for(const im of F[k]||[]){ const h=im.height*W/im.width; x.fillStyle='#000'; x.fillRect(0,0,W,720); if(h<=720)x.drawImage(im,0,(720-h)/2,W,h); else { const w=im.width*720/im.height; x.drawImage(im,(W-w)/2,0,w,720) } bar(c,0); await until(1000/30*(c.slow||1)) } await until(350) }
+    await new Promise(r=>{ m.onstop=r; m.stop() }); const u=await new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(new Blob(ch)) }); return {u:u.split(',')[1],mt} },L);
+  const o=r.mt.includes('mp4')?out:out.replace(/\.mp4$/,'.webm'); fs.writeFileSync(o,Buffer.from(r.u,'base64')); console.log(o,Math.round(fs.statSync(o).size/1e5)/10+' MB',L.length+' clips',miss+' pictures missing'); await b.close() })();

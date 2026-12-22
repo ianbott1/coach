@@ -13,7 +13,7 @@ function hlCan(){
   return true }
 /* the pitch box in the live view: a place for the canvas, which moves in after each redraw (the redraw replaces the
    page; the canvas, and a clip half played, carry on) */
-function hlBox(){ if(!hlCan()||hlMode()==="off")return ""; const big=hlMode()==="full"&&typeof live!=="undefined"&&live&&!live.done; return `<div id="hlpitch" class="hlpitch${big?" big":""}" aria-label="Highlights"></div>` }   // round 111 (Ian: "a bigger field"): the full match breaks out of the page's column
+function hlBox(){ if(!hlCan()||hlMode()==="off")return ""; const big=typeof live!=="undefined"&&!!live; return `<div id="hlpitch" class="hlpitch${big?" big":""}" aria-label="Highlights"></div>` }   // round 111 (Ian: "a bigger field"): the full match breaks out of the page's column
 /* 3D or flat, chosen under the picture; nothing to choose where the device can't draw the 3D one */
 function hlViewSw(box){ if(typeof m3On!=="function"||!document.createElement||!m3Kind())return; m3On();
   if(!HL.sw){ const b=document.createElement("button"); if(!b||!b.setAttribute)return; HL.sw=b; b.type="button"; b.className="hlview"; b.setAttribute("style","display:block;margin:4px 0 0 auto;min-height:32px;padding:4px 12px;background:transparent;border:1px solid rgba(201,206,218,.35);border-radius:6px;color:#C9CEDA;font:600 12px/1.4 'Barlow',system-ui,sans-serif;cursor:pointer");
@@ -22,6 +22,7 @@ function hlViewSw(box){ if(typeof m3On!=="function"||!document.createElement||!m
   HL.sw.textContent=m3Flat()?"Switch to 3D view":"Switch to flat view"; HL.sw.style.display=M3.ok===false?"none":"block" }
 function hlMount(){ if(typeof m3AskMount==="function")m3AskMount();
   if(!hlCan())return; const box=document.getElementById&&document.getElementById("hlpitch"); if(!box)return;
+  if(!HL.rs&&typeof window!=="undefined"&&window.addEventListener){ HL.rs=1; let t=0; window.addEventListener("resize",()=>{ clearTimeout(t); t=setTimeout(()=>{ if(document.getElementById("hlpitch"))hlMount() },120) }) }   // the picture follows the window (22 December: it kept its old size until the next play)
   if(!HL.cv){ const c=document.createElement("canvas"); if(!c||!c.getContext)return; HL.cv=c; HL.x=c.getContext("2d"); if(!HL.x){ HL.cv=null; return }
     c.className="hlcv"; c.onclick=()=>{ if(typeof M3!=="undefined"&&M3.op&&m3OpSkip())return; if(typeof M3!=="undefined"&&M3.rp)m3HoldEnd(true); else hlSkip() }; }
   if(HL.cv.parentNode!==box){ try{ box.appendChild(HL.cv) }catch(e){ return } }
