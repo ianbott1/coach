@@ -37,7 +37,10 @@ Nobody has listened to the sound by ear.
 ### THE UNBLOCKED QUEUE
 - 1. Watch full stretches again and fix what breaks the illusion: soccer men far from the camera, name clutter, baseball fielding plays, football huddles, "MISSED TACKLE" tags.
 - 2. Measure the match sound again after the louder bed, groan and squeaks (no clipping, silent when paused).
-- 3. On a separate branch from `offseason-scenes`: the sim penalty (baseball -13.1 wins, hockey -9.2), same-club test first.
+- 3. DONE 01:36, branch `seat-fair` (one tool, no engine change): the seat penalty measured on the same club and seed, 24 pairs a
+  sport. Baseball on 59: -12.9 +- 2.5 wins, nearly all of it the untouched "Balanced" plan (-2.0 +- 2.5 with the assistant's plan);
+  on engine 63: +0.9 +- 2.8, so 63 already holds the fix. Hockey: -1.7 +- 2.0 on 59, -1.2 +- 1.2 on 63, so there is no penalty;
+  the -9.2 written earlier came from a bad control and was wrong. This is the strongest reason yet to release 63 (Ian's call).
 - 4. Freeze: seven fast goldens must MATCH unrecorded, the highlight browser tests, `three-d.js`, one tier, morning report with pictures.
 - 5. Then more: tap a photo for a full-body view, staff photos in 3D, a stadium per club size, kit patterns, walk-outs and anthems.
 
