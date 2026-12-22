@@ -32,7 +32,7 @@ const m3Col=h=>{ const c=hlRGB(h); return [Math.pow(c[0]/255,2.2),Math.pow(c[1]/
 
 /* ---- shaders ---- */
 const M3_LIT=`
-uniform vec3 uSun,uEye,uAmb,uFog; uniform float uFogD; uniform highp sampler2DShadow uSh; uniform float uShOn;
+uniform vec3 uSun,uEye,uAmb,uFog,uSunC; uniform float uFogD; uniform highp sampler2DShadow uSh; uniform float uShOn;
 float shade(vec4 q,float ndl){ if(uShOn<.5)return 1.; vec3 p=q.xyz/q.w*.5+.5; if(p.x<0.||p.x>1.||p.y<0.||p.y>1.||p.z>1.)return 1.;
   float b=.0012+.002*(1.-ndl), s=0.; vec2 t=vec2(1.)/vec2(textureSize(uSh,0));
   for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)s+=texture(uSh,vec3(p.xy+vec2(i,j)*t*1.3,p.z-b)); return s/9.; }
@@ -55,7 +55,7 @@ seg:`#version 300 es
 precision highp float; in vec3 vN,vP; in vec4 vC,vL; out vec4 o; ${M3_LIT}
 void main(){ vec3 N=normalize(vN),V=normalize(uEye-vP); float nl=dot(N,uSun),d=max(nl,0.),s=shade(vL,d);
  vec3 H=normalize(uSun+V); float sp=pow(max(dot(N,H),0.),mix(12.,90.,vC.a))*vC.a*1.6, rim=pow(1.-max(dot(N,V),0.),3.)*.35;
- vec3 amb=uAmb*(.55+.45*N.y)+vec3(.05,.07,.04)*max(-N.y,0.); vec3 c=vC.rgb*(amb+vec3(1.5,1.42,1.28)*d*s)+vec3(sp*s)+uAmb*rim*(.25+vC.rgb); o=vec4(tone(fog(c,vP)),1.); }`,
+ vec3 amb=uAmb*(.55+.45*N.y)+vec3(.05,.07,.04)*max(-N.y,0.); vec3 c=vC.rgb*(amb+uSunC*d*s)+vec3(sp*s)+uAmb*rim*(.25+vC.rgb); o=vec4(tone(fog(c,vP)),1.); }`,
 depth:`#version 300 es
 precision highp float; out vec4 o; void main(){ o=vec4(1.); }`,
 ground:`#version 300 es
@@ -64,11 +64,12 @@ float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
 void main(){ bool in_=vU.x>0.&&vU.x<1.&&vU.y>0.&&vU.y<1.; vec3 b=in_?pow(texture(uT,vU).rgb,vec3(2.2)):uG; vec4 d=in_?texture(uD,vU):vec4(0.);
  float dist=length(vP-uEye); if(uTurf>.5){ float g=n(vP.xz*vec2(9.,26.))*.6+n(vP.xz*3.)*.4; b*=mix(1.,.72+.56*g,clamp(1.-dist/70.,0.,1.)*.8)*(.93+.14*n(vP.xz*.35)); }
+ if(uTurf>.5){ float gr=clamp((b.g-max(b.r,b.b))*9.,0.,1.); b=mix(b,mix(vec3(dot(b,vec3(.3,.59,.11))),b,.8)*vec3(1.2,.86,.8),gr); }
  b=mix(b,pow(d.rgb/max(d.a,.001),vec3(2.2)),d.a); vec3 V=normalize(uEye-vP); float s=shade(vL,1.), fr=pow(1.-max(V.y,0.),4.);
  vec3 H=normalize(uSun+V); float sp=uRef>0.?pow(max(H.y,0.),180.)*.9:uWet>.5?pow(max(H.y,0.),40.)*.35*n(vP.xz*2.):0.; if(uWet>.5)b*=.72;
- vec3 c=b*(uAmb*.95+vec3(1.5,1.42,1.28)*uSun.y*mix(.28,1.,s))+sp; o=vec4(tone(fog(c,vP)),1.-uRef*(.55+.9*fr)*(in_?1.:.2)); }`,
+ vec3 c=b*(uAmb*.95+uSunC*uSun.y*mix(.28,1.,s))+sp; o=vec4(tone(fog(c,vP)),1.-uRef*(.55+.9*fr)*(in_?1.:.2)); }`,
 stand:`#version 300 es
-precision highp float; in vec3 vN,vP; in vec2 vU; in float vK; in vec4 vL; out vec4 o; uniform vec3 uH,uA; uniform float uTime,uHype,uGain,uSide; uniform sampler2D uT2; uniform sampler2D uT; ${M3_LIT}
+precision highp float; in vec3 vN,vP; in vec2 vU; in float vK; in vec4 vL; out vec4 o; uniform vec3 uH,uA; uniform float uTime,uHype,uGain,uSide,uLamp; uniform sampler2D uT2; uniform sampler2D uT; ${M3_LIT}
 float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float bx(vec2 p,vec2 b,float r){ vec2 d=abs(p)-b+r; return length(max(d,0.))+min(max(d.x,d.y),0.)-r; }
 float sg(vec2 p,vec2 a,vec2 b){ vec2 q=p-a,d=b-a; return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.)); }
@@ -86,9 +87,9 @@ void main(){ vec3 c; if(vK<.5){ vec2 g=vU/vec2(.56,.82); vec2 id=floor(g); float
   if(r>.955&&r2>.4)q=st; vec3 near=q, far=mix(st,cl,.52)*.8+sk*.09; c=mix(near,far,smoothstep(.4,1.15,px));
   c+=vec3(2.8)*step(.9984,h(id+floor(uTime*9.)*.013))*step(.45,uHype)*smoothstep(max(.22,px),.0,length(f-vec2(0.,.7)));
   c*=(.86+.1*h(floor(id*.13))+.3*clamp(1.-vU.y/30.,0.,1.))*uGain; }
- else if(vK<1.5){ c=vec3(.045,.05,.065)*(.7+.5*max(dot(normalize(vN),uSun),0.)); }
+ else if(vK<1.5){ c=vec3(.045,.05,.065)*(.7+.5*max(dot(normalize(vN),uSun),0.))*mix(3.4,1.,uLamp); }
  else if(vK<2.5){ c=pow(texture(uT,vec2(vU.x,1.-vU.y)).rgb,vec3(2.2))*1.25; }
- else if(vK<3.5){ c=vec3(3.2,3.1,2.8); }
+ else if(vK<3.5){ c=vec3(3.2,3.1,2.8)*mix(.3,1.,uLamp); }
  else if(vK<4.5){ c=vec3(.13,.135,.15)*(.55+.75*step(.5,fract(vU.y/.41)))*uGain; if(abs(vU.x-.5)>.42)c=vec3(.42,.36,.08); }
  else { c=pow(texture(uT2,vec2(vU.x,1.-vU.y)).rgb,vec3(2.2))*1.7; }
  o=vec4(tone(fog(c,vP)),1.); }`,
@@ -96,7 +97,12 @@ glass:`#version 300 es
 precision highp float; in vec3 vN,vP; in vec2 vU; in float vK; in vec4 vL; out vec4 o; ${M3_LIT}
 void main(){ vec3 V=normalize(uEye-vP); float f=pow(1.-abs(dot(normalize(vN),V)),3.); o=vec4(vec3(.75,.85,.95),.05+.22*f); }`,
 sky:`#version 300 es
-precision highp float; in vec2 vU; out vec4 o; uniform vec3 uS0,uS1; void main(){ o=vec4(pow(mix(uS0,uS1,smoothstep(.45,1.,vU.y)),vec3(1./2.2)),1.); }`};
+precision highp float; in vec2 vU; out vec4 o; uniform vec3 uS0,uS1,uF,uR,uU,uSd,uSunC; uniform float uTm,uCl,uNt;
+float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+void main(){ vec3 d=normalize(uF+uR*(vU.x*2.-1.)+uU*(vU.y*2.-1.)); float e=max(d.y,0.); vec3 c=mix(uS0,uS1,pow(smoothstep(0.,.75,e),.6)); float sd=max(dot(d,uSd),0.);
+ c+=uSunC*(.12*pow(sd,8.)+.5*pow(sd,180.))*(1.-uNt); if(e>.01){ vec2 q=d.xz/(e+.12)*1.3+uTm*.004; float k=n(q)*.5+n(q*2.1+3.)*.27+n(q*4.3+7.)*.15+n(q*9.)*.08; float m=smoothstep(1.-uCl,1.25-uCl*.6,k+.25)*smoothstep(.01,.12,e); vec3 cc=mix(uS0*.9,uSunC*.36+uS0*.35,smoothstep(.35,.8,k)); c=mix(c,uNt>.5?uS1*2.2:cc,m*.85);
+  if(uNt>.5){ vec2 g=d.xz/(e+.3)*90.; float st=h(floor(g)); c+=vec3(.6)*step(.994,st)*smoothstep(.4,.05,length(fract(g)-.5))*(1.-m)*smoothstep(.1,.5,e); } }
+ c=c*(1.+c*.12)/(1.+c*.55); o=vec4(pow(c,vec3(1./2.2)),1.); }`};
 
 function m3Prog(vs,fs){ const g=M3.gl, p=g.createProgram(); [[g.VERTEX_SHADER,vs],[g.FRAGMENT_SHADER,fs]].forEach(([k,s])=>{ const h=g.createShader(k); g.shaderSource(h,s); g.compileShader(h);
     if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw new Error("shader: "+g.getShaderInfoLog(h)); g.attachShader(p,h) });
@@ -361,10 +367,10 @@ function m3Cam(w,T,dt,men,bl){
   const C=w.C, K=w.K, ah=m3Ball(T+M3_LAG*0.9)||null, f=bl?[ah?hlLerp(bl[0],ah.x,0.6):bl[0],0,ah?hlLerp(bl[2],ah.z,0.6):bl[2]]:[0,0,0]; let sh=null; const hint=M3.show.hint||{}, asp=w.W/w.H, narrow=w.W<480;
   if(M3.rp&&M3.rp.on){ // the camera by the goal: fixed, and it follows the ball
     const R=M3.rp, b=bl||[0,1,0]; if(!R.eye){ const F=R.tape.find(q=>q.T>=R.goal)||R.tape[R.tape.length-1], gx=F.ball?F.ball.x:b[0], gz=F.ball?F.ball.z:0, d=gx<0?-1:1, X=C.len/2, zs=gz>0?-1:1;
-        R.eye=K==="baseball"?[5.6,1.5,-3.4]:K==="soccer"?[d*(X+4.5),2.7,zs*5.5]:K==="hockey"?[d*(X-0.9),3.3,zs*2.6]:K==="basketball"?[d*(X+0.7),3.7,zs*3.4]:[d*(X+2.5),2.6,zs*7]; R.at=null }
+        R.eye=K==="baseball"?[5.6,1.5,-3.4]:K==="soccer"?[d*(X+4.5),2.7,zs*5.5]:K==="hockey"?[d*(X-0.9),3.3,zs*2.6]:K==="basketball"?[d*(X+0.7),3.7,zs*3.4]:[d*(X+2.5),2.6,zs*7]; if(R.snd)R.eye=K==="soccer"?[d*(X+5.2),2.9,-zs*2.2]:K==="hockey"?[d*(0.41*C.len-1.2),10.5,0.6]:[d*(X+9),7.5,-zs*3]; R.at=null; R.cut1=1 }
     if(K==="baseball"&&hint.hr&&hint.hr[0]>0.13){ const L=R.land||(R.land=(()=>{ const Q=R.tape.filter(q=>q.ball&&q.hint&&q.hint.hr); return Q.length?Q[Q.length-1].ball:{x:0,z:-100,y:5} })()), l=Math.hypot(L.x,L.z)||1, ux=L.x/l, uz=L.z/l, cam=hint.hr[0]>0.8?2:1, cut=R.cam!==cam; R.cam=cam;
       if(cam===2){ const s=ux>0?-1:1, e=[ux*80-uz*15*s,2.6,uz*80+ux*15*s], t=[hlLerp(L.x,b[0],0.72),hlLerp(L.y+1,b[1],0.72),hlLerp(L.z,b[2],0.72)]; R.at=cut||!R.at?t:R.at.map((v,i)=>v+(t[i]-v)*Math.min(1,dt*6)); return {eye:e,at:R.at,fov:44,cut,k:"replay"} } return Object.assign(m3High(b,dt,narrow,cut,0.8),{k:"replay"}) }
-    const up=K==="football"?m3ck(b[1]/7,0,1):0, tg=K==="baseball"&&T<R.goal+0.12?[-0.7,1.15,-0.2]:[b[0],K==="football"?Math.min(3,Math.max(0.9,b[1]*0.8)):Math.max(0.7,b[1]*0.9),b[2]], kk=Math.min(1,dt*7); if(!R.at)R.at=tg; else R.at=R.at.map((v,i)=>v+(tg[i]-v)*kk); const D=Math.hypot(R.at[0]-R.eye[0],R.at[1]-R.eye[1],R.at[2]-R.eye[2]), hv={soccer:3.2,hockey:2.6,football:2.7,basketball:2.2,baseball:2.4}[K]*(1+up*1.4); return {eye:R.eye,at:R.at,fov:m3ck(2*Math.atan(hv/Math.max(1,D))*180/Math.PI,13,62),cut:false,k:"replay"} }
+    const up=K==="football"?m3ck(b[1]/7,0,1):0, tg=K==="baseball"&&T<R.goal+0.12?[-0.7,1.15,-0.2]:[b[0],K==="football"?Math.min(3,Math.max(0.9,b[1]*0.8)):Math.max(0.7,b[1]*0.9),b[2]], kk=Math.min(1,dt*7); if(!R.at)R.at=tg; else R.at=R.at.map((v,i)=>v+(tg[i]-v)*kk); const D=Math.hypot(R.at[0]-R.eye[0],R.at[1]-R.eye[1],R.at[2]-R.eye[2]), hv={soccer:3.2,hockey:2.6,football:2.7,basketball:2.2,baseball:2.4}[K]*(1+up*1.4); return {eye:R.eye,at:R.at,fov:m3ck(2*Math.atan(hv*(R.snd&&K==="hockey"?1.35:1)/Math.max(1,D))*180/Math.PI,13,62),cut:false,k:"replay"} }
   if(M3.party&&M3.party.a>0.05){ let P=M3.pcam; const pm=men.filter(q=>q.w&&q.kit.fill===M3.party.fill).sort((a,b)=>Math.hypot(a.w[0]-M3.party.x,a.w[1]-M3.party.z)-Math.hypot(b.w[0]-M3.party.x,b.w[1]-M3.party.z))[0], at0=pm?[pm.w[0],1.25+(pm.jump||0)*0.5,pm.w[1]]:[M3.party.x,1.25,M3.party.z], fv=26, hv={soccer:3.4,hockey:3.0,football:3.4,basketball:2.7,baseball:3.2}[K]*(narrow?0.72:1), D=hv/(Math.tan(fv*Math.PI/360)*asp), ey=K==="basketball"?2.35:K==="hockey"?1.9:1.55;
     const lx=C.fan?200:C.len/2+C.stand[0]-(K==="hockey"?2.9:0.7), lz=C.fan?200:C.wid/2+C.stand[1]-(K==="hockey"?2.3:0.7), put=(o,a,d)=>[m3ck(o[0]+Math.cos(a)*d,-lx,lx),ey,m3ck(o[2]+Math.sin(a)*d,-lz,lz)];
     const posts=K==="football"?[-1,1].map(q=>[q*(C.len/2+1.6),0]):K==="basketball"?[-1,1].map(q=>[q*(C.len*0.445+2.62),0]):[];
@@ -389,14 +395,20 @@ const M3_RP={soccer:[2.0,0.35],hockey:[1.9,0.4],football:[2.5,0.3],basketball:[1
 function m3Cue(c,scored,end,back){ if(!c||!M3.ok||m3Flat()||M3.rp||c._m3done||!M3.tape)return; if(scored&&c._m3t==null)c._m3t=HLK.now/1000-(back||0); if(!end||c._m3t==null)return; c._m3done=1; if(M3.cheerK===c&&M3.cheerT<c._m3t)c._m3t=M3.cheerT;
   if(typeof speedMult==="function"&&speedMult()>1.01)return; if(typeof document!=="undefined"&&document.hidden)return; if(typeof live!=="undefined"&&live&&live.paused)return;
   const R=M3_RP[m3Kind()], t0=c._m3t-R[0], t1=c._m3t+R[1], key=M3.tape.length&&M3.tape[M3.tape.length-1].key, tape=M3.tape.filter(f=>f.key===key&&f.T>=t0-0.3&&f.T<=t1+0.4); if(tape.length<12)return;
-  const a=Math.max(t0,tape[0].T), b=Math.min(t1,tape[tape.length-1].T); let ms=0; for(let T=a;T<b;T+=0.01)ms+=10/m3Rate(T,c._m3t); const cel=M3.kind0==="baseball"?0:1300;
-  M3.rp={c:HL.cur||null,d:typeof live!=="undefined"&&live&&live.pb?live.pb.d:null,ms:cel+ms,cel,el:0,last:Date.now(),T:a,goal:c._m3t,b,tape,evs:M3.evs.map(e=>Object.assign({},e)),nm:c.nm||"",ink:c.ink||null}; m3Timer(M3.rp.ms) }
+  const a=Math.max(t0,tape[0].T), b=Math.min(t1,tape[tape.length-1].T); let ms=0; for(let T=a;T<b;T+=0.01)ms+=10/m3Rate(T,c._m3t); const cel=M3.kind0==="baseball"?0:1300, two=M3.kind0==="soccer"||M3.kind0==="hockey"||M3.kind0==="football"; if(two)for(let T=Math.max(a,c._m3t-1.1);T<b;T+=0.01)ms+=10/m3Rate(T,c._m3t);
+  M3.rp={c:HL.cur||null,d:typeof live!=="undefined"&&live&&live.pb?live.pb.d:null,ms:cel+ms,cel,el:0,last:Date.now(),T:a,goal:c._m3t,b,two:two?Math.max(a,c._m3t-1.1):null,tape,evs:M3.evs.map(e=>Object.assign({},e)),nm:c.nm||"",ink:c.ink||null}; m3Timer(M3.rp.ms) }
 function m3Rate(T,g){ return hlLerp(0.8,0.42,m3Bump(T,g-1.5,g-0.7,g+0.2,g+0.6)) }
 function m3Timer(extra){ const c=HL.cur, L=typeof live!=="undefined"?live:null, W=typeof watch!=="undefined"?watch:null; let rest;
   if(c)rest=Math.max(0,c.dur-(Date.now()-HL.t0))+(HL.clips||[]).reduce((a,x)=>a+x.dur+250,0)+250; else if(L&&L.pb&&L.pb.frozen==null)rest=Math.max(0,L.pb.ms-(Date.now()-L.pb.at)); else return;
   if(L&&!L.done){ if(L.timer&&!L.paused&&!L.ask){ clearTimeout(L.timer); L.timer=setTimeout(liveTick,Math.max(c&&typeof liveGap==="function"?liveGap():0,rest+extra)) } }
   else if(W&&W.hlWait&&W.timer){ clearTimeout(W.timer); W.timer=setTimeout(()=>{ watch.hlWait=false; watch.i++; tickWatch() },rest+extra) } }
 function m3HoldEnd(cut){ const R=M3.rp; M3.rp=null; M3.cel=0; if(!R)return; M3.st.clear(); M3.bst=null; M3.buf=[]; M3.evs=[]; M3.party=null; M3.camS=null; M3.camK=null; M3.tr=[]; M3.wipe=HLK.now; if(cut)m3Timer(0) }
+/* the light a match is played in: its own hour (the same for everyone who watches it), under its own weather */
+function m3Sky(w){ if(w.sky)return w.sky; const N={sun:[0.38,1,0.45],sunC:[1.5,1.42,1.28],amb:w.C.indoor?[0.44,0.45,0.5]:[0.34,0.4,0.5],fog:w.C.indoor?[0.012,0.014,0.022]:[0.012,0.018,0.035],fogD:w.C.indoor?0.0062:0.0048,s0:w.C.indoor?[0.012,0.014,0.022]:[0.03,0.045,0.09],s1:w.C.indoor?[0.002,0.002,0.004]:[0.004,0.009,0.03],gain:w.C.indoor?1.15:1,lamp:1,cl:0.35,nt:1,k:"night"}; if(w.C.indoor)return w.sky=N;
+  const wx=typeof wxLiveNow==="function"?wxLiveNow():null, kd=wx&&wx.kind, h=(strHash("hour|"+(w.teams||["",""]).join("|")+"|"+(typeof SEA!=="undefined"&&SEA?SEA.year:0))>>>0)%100, P={soccer:[62,78],football:[LEAGUE.id==="cfb"?55:66,LEAGUE.id==="cfb"?74:84],baseball:[38,54]}[w.K]||[50,65]; if(kd==="dome"||(h>=P[1]&&kd!=="heat"))return w.sky=N;
+  if(kd==="rain"||kd==="snow")return w.sky={sun:[0.2,1,0.3],sunC:[0.95,0.98,1.02],amb:[0.6,0.64,0.7],fog:[0.4,0.44,0.5],fogD:0.0034,s0:[0.5,0.54,0.6],s1:[0.3,0.34,0.4],gain:1.25,lamp:0.7,cl:0.95,nt:0,k:"grey"};
+  if(h>=P[0])return w.sky={sun:[-0.75,0.5,0.42],sunC:[2.3,1.45,0.85],amb:[0.42,0.4,0.54],fog:[0.42,0.28,0.26],fogD:0.0024,s0:[1.0,0.5,0.26],s1:[0.13,0.17,0.42],gain:1.2,lamp:0.9,cl:0.5,nt:0,k:"dusk"};
+  return w.sky={sun:[[0.5,1,0.35],[-0.55,0.95,0.4],[0.3,1,-0.5]][h%3],sunC:[2.35,2.2,1.9],amb:[0.44,0.54,0.72],fog:[0.5,0.64,0.85],fogD:0.0016,s0:[0.6,0.78,1.0],s1:[0.1,0.27,0.68],gain:1.75,lamp:0,cl:[0.3,0.5,0.62][(h>>2)%3],nt:0,k:"day"} }
 /* called before each picture: the clock stands still for as long as the hold lasts */
 function m3Hold(){ const R=M3.rp; if(!R)return; const L=typeof live!=="undefined"?live:null; if((R.c||null)!==(HL.cur||null)||(!R.c&&(!L||!L.pb||L.pb.d!==R.d||L.pb.frozen!=null))||(L&&!L.done&&L.paused)){ m3HoldEnd(false); return }
   const n=Date.now(), d=Math.max(0,Math.min(n-R.last,R.ms-R.el)); R.last=n; R.el+=d; if(R.c)HL.t0+=d; else L.pb.at+=d; M3.cel=Math.min(R.el,R.cel)/1000; if(R.el>=R.ms-0.5)m3HoldEnd(false) }
@@ -405,7 +417,7 @@ function m3Watch(now){ const d=now-(M3.wt||now); M3.wt=now; if(d<=0||d>2500||M3.
 function m3Frame(x,W,H,dpr,draw,key){
   const w=m3World(W,H), dx=w.dx, RP=M3.rp&&M3.rp.el>M3.rp.cel?M3.rp:null; M3.kind0=w.K; if(RP&&!RP.on){ RP.on=1; M3.buf=RP.tape; M3.evs=RP.evs; M3.st.clear(); M3.bst=null; M3.party=null; M3.camK=null; M3.camS=null; M3.tr=[]; M3.wipe=HLK.now } if(!RP){ dx.setTransform(1,0,0,1,0,0); dx.clearRect(0,0,w.dc.width,w.dc.height); dx.setTransform(w.dk,0,0,w.dk,0,0); if(typeof wxPaintTint==="function")wxPaintTint(dx,W,H) }
   if(!RP){ M3.men=[]; M3.ball=null; M3.hud=[]; M3.hint={}; M3.rec=true; try{ draw(dx) }finally{ M3.rec=false } }
-  const now=HLK.now; let dt=m3ck((now-(M3.last||now))/1000,0,0.05); M3.last=now; if(RP){ dt*=m3Rate(RP.T,RP.goal); RP.T=Math.min(RP.b,RP.T+dt) } M3.fr=(M3.fr||0)+1; m3Watch(performance.now()); if(M3.ok===false)throw new Error(M3.err);
+  const now=HLK.now; let dt=m3ck((now-(M3.last||now))/1000,0,0.05); M3.last=now; if(RP){ dt*=m3Rate(RP.T,RP.goal); RP.T=Math.min(RP.b,RP.T+dt); if(RP.two!=null&&RP.T>=RP.b){ RP.T=RP.two; RP.two=null; RP.snd=1; RP.eye=null; RP.at=null; M3.camK=null; M3.st.clear(); M3.bst=null; M3.tr=[] } } M3.fr=(M3.fr||0)+1; m3Watch(performance.now()); if(M3.ok===false)throw new Error(M3.err);
   if(!RP){ const K0=w.K, F=m3Take(w,key,now), Z=M3.tape=M3.tape||[]; Z.push(F); if((F.cheer||(K0==="baseball"&&M3.wasP&&!(F.hint&&F.hint.pitch)))&&M3.cheerK!==F.key){ M3.cheerK=F.key; M3.cheerT=F.T } M3.wasP=!!(F.hint&&F.hint.pitch); while(Z.length&&F.T-Z[0].T>7)Z.shift() } const g=M3.gl, C=w.C, K=w.K, T=RP?RP.T:Math.max(M3.buf[0].T,now/1000-M3_LAG), SF=m3At(T)[0]; M3.show=SF;
   // a basketball shot is known by where the ball goes after it leaves him
   if(K==="basketball")M3.evs.forEach(e=>{ if(e.kind==="rel"&&e.shot==null){ const F=M3.buf[M3.buf.length-1], b=F.ball; if(b&&F.T-e.t>0.17){ e.shot=!!e.kn?false:b.y>0.12 } } if(e.kind==="rel"&&e.shot&&e.dunk==null){ const L=M3.lastRel; if(L){ e.dunk=Math.hypot(Math.abs(L.x)-C.len*0.445,L.z)<1.9; const F=M3.buf[M3.buf.length-1], sm=F.by[e.id]; if(sm){ let bd=2.4, bm=null; F.men.forEach(q=>{ if(q.kit.fill===sm.kit.fill)return; const d=Math.hypot(q.x-L.x,q.z-L.z); if(d<bd){ bd=d; bm=q } }); if(bm)M3.evs.push({id:bm.id,kind:"contest",t:e.t}) } } } });
@@ -416,7 +428,7 @@ function m3Frame(x,W,H,dpr,draw,key){
   const bl=m3BallAt(w,T,dt,own,men);
   if(bl){ const far=M3.eye?Math.hypot(bl[0]-M3.eye[0],bl[1]-M3.eye[1],bl[2]-M3.eye[2])*(M3.tan||0.24):0, r=Math.min(C.ball*(K==="baseball"?4:1.7),Math.max(C.ball,far*(K==="baseball"?0.0125:0.0135))), o=(SF.ball||{}).o||{}, k=o.kind, c=k==="puck"?[0.01,0.01,0.012]:m3Col(o.fill||"#FFFFFF"), pb=M3.pb||bl, v=m3Sub(bl,pb), sp=Math.hypot(v[0],v[1],v[2])/Math.max(0.008,dt); M3.pbv=sp; if(k==="puck")m3Seg([bl[0],0.05,bl[2]],0.055,[bl[0],0.05,bl[2]],0.055,c,0.3,[1,0,0],2); else m3BallAdd(M3.hz,k==="oval"?2:K==="basketball"?1:K==="baseball"?3:0,bl,r,v,sp,c,own?men.find(q=>q.id===own):null,T);
     M3.tr=M3.tr||[]; if(M3.tr.length&&Math.hypot(bl[0]-M3.tr[M3.tr.length-1][0],bl[2]-M3.tr[M3.tr.length-1][2])>8)M3.tr=[]; if(dt>0)M3.tr.push(bl.concat(T)); while(M3.tr.length&&T-M3.tr[0][3]>(K==="baseball"?0.42:0.28))M3.tr.shift(); M3.pb=bl }
-  const cm=m3Cam(w,T,dt,men,bl); if(cm.cut)M3.camAt=T; M3.camK=cm.k; const eye=cm.eye, asp=W/H; M3.eye=eye; { const v=m3Norm([cm.at[0]-eye[0],0,cm.at[2]-eye[2]]); M3.vdir=v; M3.tan=Math.tan(cm.fov*Math.PI/360); M3.vw=Math.tan(cm.fov*Math.PI/360)*asp } if(typeof m3Hear==="function")m3Hear(w,T,bl,SF,RP); M3.zoomK=0.268/Math.tan(cm.fov*Math.PI/360); const V=m3Look_(eye,cm.at,[0,1,0]), VP=m3MM(m3Persp(cm.fov,asp,0.4,520),V), sun=m3Norm([0.38,1,0.45]);
+  const cm=m3Cam(w,T,dt,men,bl); if(cm.cut)M3.camAt=T; M3.camK=cm.k; const eye=cm.eye, asp=W/H; M3.eye=eye; { const v=m3Norm([cm.at[0]-eye[0],0,cm.at[2]-eye[2]]); M3.vdir=v; M3.tan=Math.tan(cm.fov*Math.PI/360); M3.vw=Math.tan(cm.fov*Math.PI/360)*asp } if(typeof m3Hear==="function")m3Hear(w,T,bl,SF,RP); M3.zoomK=0.268/Math.tan(cm.fov*Math.PI/360); const V=m3Look_(eye,cm.at,[0,1,0]), VP=m3MM(m3Persp(cm.fov,asp,0.4,520),V), sky=m3Sky(w), sun=m3Norm(sky.sun);
   const sr=C.indoor?17:K==="baseball"?46:30, lc=[cm.at[0],0,cm.at[2]], LP=m3MM(m3Ortho(sr,1,200),m3Look_(m3Add(lc,m3Mul(sun,90)),lc,[0,0,-1]));
   const Rk=M3.q?0.65:1, cw=Math.round(W*dpr*Rk), chh=Math.round(H*dpr*Rk); if(M3.cv.width!==cw||M3.cv.height!==chh){ M3.cv.width=cw; M3.cv.height=chh }
   g.bindBuffer(g.ARRAY_BUFFER,M3.dyn.b); g.bufferData(g.ARRAY_BUFFER,M3.dyn.a.subarray(0,M3.dyn.n*16),g.DYNAMIC_DRAW); g.activeTexture(g.TEXTURE0); m3Tex(w.dc,w.dtex);
@@ -424,13 +436,13 @@ function m3Frame(x,W,H,dpr,draw,key){
   g.enable(g.DEPTH_TEST); g.disable(g.BLEND); g.disable(g.CULL_FACE); const shOn=(M3.q||0)<2;
   if(shOn){ g.bindFramebuffer(g.FRAMEBUFFER,M3.sh.f); g.viewport(0,0,M3.sh.N,M3.sh.N); g.clear(g.DEPTH_BUFFER_BIT); g.useProgram(M3.P.segD.p); g.uniformMatrix4fv(M3.P.segD.u.uVP,false,LP); segs(M3.P.segD); m3HeadUp(M3.hz); g.useProgram(M3H.D.p); g.uniformMatrix4fv(M3H.D.u.uVP,false,LP); m3HeadDraw(M3.hz,M3H.D,1) } else m3HeadUp(M3.hz);
   g.bindFramebuffer(g.FRAMEBUFFER,null); g.viewport(0,0,cw,chh); g.clearColor(0,0,0,1); g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
-  const amb=C.indoor?[0.44,0.45,0.5]:[0.34,0.4,0.5], fog=C.indoor?[0.012,0.014,0.022]:[0.012,0.018,0.035], wet=!C.indoor&&typeof wxLiveNow==="function"&&(()=>{ const s=wxSkin(wxLiveNow()); return s&&s.fall==="rain" })(), refl=(M3.q?0:C.refl||0);
-  const set=P=>{ g.useProgram(P.p); const u=P.u; if(u.uVP)g.uniformMatrix4fv(u.uVP,false,VP); if(u.uLP)g.uniformMatrix4fv(u.uLP,false,LP); if(u.uSun)g.uniform3fv(u.uSun,sun); if(u.uEye)g.uniform3fv(u.uEye,eye); if(u.uAmb)g.uniform3fv(u.uAmb,amb); if(u.uFog)g.uniform3fv(u.uFog,fog); if(u.uFogD)g.uniform1f(u.uFogD,C.indoor?0.0062:0.0048); if(u.uShOn)g.uniform1f(u.uShOn,shOn?1:0); if(u.uSh){ g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D,M3.sh.t); g.uniform1i(u.uSh,3); g.activeTexture(g.TEXTURE0) } return u };
-  let u=set(M3.P.sky); g.uniform3fv(u.uS0,fog); g.uniform3fv(u.uS1,C.indoor?[0.002,0.002,0.004]:[0.006,0.014,0.05]); g.depthMask(false); g.bindVertexArray(M3.nv); g.drawArrays(g.TRIANGLES,0,3); g.depthMask(true);
+  const amb=sky.amb, fog=sky.fog, wet=!C.indoor&&typeof wxLiveNow==="function"&&(()=>{ const s=wxSkin(wxLiveNow()); return s&&s.fall==="rain" })(), refl=(M3.q?0:C.refl||0);
+  const set=P=>{ g.useProgram(P.p); const u=P.u; if(u.uVP)g.uniformMatrix4fv(u.uVP,false,VP); if(u.uLP)g.uniformMatrix4fv(u.uLP,false,LP); if(u.uSun)g.uniform3fv(u.uSun,sun); if(u.uEye)g.uniform3fv(u.uEye,eye); if(u.uAmb)g.uniform3fv(u.uAmb,amb); if(u.uFog)g.uniform3fv(u.uFog,fog); if(u.uFogD)g.uniform1f(u.uFogD,sky.fogD); if(u.uSunC)g.uniform3fv(u.uSunC,sky.sunC); if(u.uShOn)g.uniform1f(u.uShOn,shOn?1:0); if(u.uSh){ g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D,M3.sh.t); g.uniform1i(u.uSh,3); g.activeTexture(g.TEXTURE0) } return u };
+  let u=set(M3.P.sky); { const f=m3Norm(m3Sub(cm.at,eye)), rt=m3Norm(m3Cross(f,[0,1,0])), up=m3Cross(rt,f), tn=Math.tan(cm.fov*Math.PI/360); g.uniform3fv(u.uS0,sky.s0); g.uniform3fv(u.uS1,sky.s1); g.uniform3fv(u.uF,f); g.uniform3fv(u.uR,m3Mul(rt,tn*asp)); g.uniform3fv(u.uU,m3Mul(up,tn)); g.uniform3fv(u.uSd,sun); g.uniform3fv(u.uSunC,sky.sunC); g.uniform1f(u.uTm,(now%600000)/1000); g.uniform1f(u.uCl,C.indoor?0:sky.cl); g.uniform1f(u.uNt,C.indoor?0.4:sky.nt) } g.depthMask(false); g.bindVertexArray(M3.nv); g.drawArrays(g.TRIANGLES,0,3); g.depthMask(true);
   const heads=mir=>{ const u=set(M3H.P); g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D,M3.nt); g.uniform1i(u.uNum,2); g.activeTexture(g.TEXTURE0); g.uniform1f(u.uClose,cm.k==="replay"?1:0); g.uniform1f(u.uTank,0); g.uniform3fv(u.uTrim,[0.8,0.8,0.8]); m3HeadDraw(M3.hz,M3H.P,mir) };
   if(refl){ set(M3.P.seg); segs(M3.P.seg,-1); heads(-1); g.clear(g.DEPTH_BUFFER_BIT); g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA) }
   u=set(M3.P.ground); g.uniform3fv(u.uG,m3Col(C.ground)); g.uniform1f(u.uRef,refl); g.uniform1f(u.uWet,wet?1:0); g.uniform1f(u.uTurf,C.indoor?0:1); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D,w.dtex); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D,w.tex); g.uniform1i(u.uT,0); g.uniform1i(u.uD,1); mesh(w.ground); g.disable(g.BLEND);
-  u=set(M3.P.stand); g.uniform3fv(u.uH,m3Kit(w.kits[0]).shirt); g.uniform3fv(u.uA,m3Kit(w.kits[1]).shirt); g.uniform1f(u.uTime,(now%600000)/1000); { const ow=!!(M3.party&&w.kits[1]&&M3.party.fill===w.kits[1].fill); if(M3.party)M3.side=ow?1:0; else if((M3.hype||0)<0.5)M3.side=0; M3.hype=hlLerp(M3.hype||0,M3.party?1:Math.max(0.05,((typeof M3X!=="undefined"&&M3X.ex)||0)*0.85-0.08),Math.min(1,dt*(M3.party?5:1.6))); g.uniform1f(u.uSide,M3.side||0) } g.uniform1f(u.uHype,M3.hype); g.uniform1f(u.uGain,C.indoor?1.15:1); g.bindTexture(g.TEXTURE_2D,w.ads); g.uniform1i(u.uT,0); if(w.big){ g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D,w.scr); g.uniform1i(u.uT2,4); g.activeTexture(g.TEXTURE0); mesh(w.big) } mesh(w.stand); if(eye[2]<w.nearZ&&Math.abs(eye[0])<w.nearX)mesh(w.near);
+  u=set(M3.P.stand); g.uniform3fv(u.uH,m3Kit(w.kits[0]).shirt); g.uniform3fv(u.uA,m3Kit(w.kits[1]).shirt); g.uniform1f(u.uTime,(now%600000)/1000); { const ow=!!(M3.party&&w.kits[1]&&M3.party.fill===w.kits[1].fill); if(M3.party)M3.side=ow?1:0; else if((M3.hype||0)<0.5)M3.side=0; M3.hype=hlLerp(M3.hype||0,M3.party?1:Math.max(0.05,((typeof M3X!=="undefined"&&M3X.ex)||0)*0.85-0.08),Math.min(1,dt*(M3.party?5:1.6))); g.uniform1f(u.uSide,M3.side||0) } g.uniform1f(u.uHype,M3.hype); g.uniform1f(u.uGain,sky.gain); g.uniform1f(u.uLamp,sky.lamp); g.bindTexture(g.TEXTURE_2D,w.ads); g.uniform1i(u.uT,0); if(w.big){ g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D,w.scr); g.uniform1i(u.uT2,4); g.activeTexture(g.TEXTURE0); mesh(w.big) } mesh(w.stand); if(eye[2]<w.nearZ&&Math.abs(eye[0])<w.nearX)mesh(w.near);
   set(M3.P.seg); segs(M3.P.seg,1); heads(1);
   g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
   if(w.glass){ set(M3.P.glass); g.depthMask(false); mesh(w.glass); g.depthMask(true) }
