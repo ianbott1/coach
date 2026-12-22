@@ -16,9 +16,11 @@ working through the night and making improvements into I check back in. There is
 make these the best games in the world!" So this list has no end tonight: when it runs out, film a game, find what breaks
 the illusion, and fix that.
 
-**Next action (22 December, 13:05): the rest of step 3 of `docs/AUDIT-3D-2026-12-22.md`: blocking with contact in football**, then soccer
-keepers (`m3Shot` already tells them where the shot goes) and a high hockey shot to prove the glove. Baseball still has no momentum.
+**Next action (22 December, 13:52): soccer keepers with `m3Shot`** (it already tells them where the shot goes), then
+a high hockey shot to prove the glove. Baseball still has no momentum. Ian asked at 13:43 about main and a tester pass; my advice: testers
+first at a separate address, main after a real phone has run it. Nothing pushed or published; he decides.
 Measure with `m3-capture.js` then `m3-judge.js`. 3D LEADS; 2D later.
+DONE: football blocking with contact, kicks included (`fbLine3`, `pose3L`, `test/fb-trench.js`; table in the audit doc).
 DONE: football passes, fingertip catches and the contest (`fbPass3`, `m3Play`; table in the audit doc). OPEN from it: hard starts and turns
 went from 2 to 7 a minute; kick and punt catches are still 1.6 m from the body.
 ALSO OPEN, from reading ALL the judge's lines (never filter them): the puck turns with nobody near (5 a minute; it moves off with a man
