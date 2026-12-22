@@ -6828,8 +6828,22 @@ line 1 in all eight, so this release restores it to the two live football pages 
 - **Smoke.** `confirm-taps` MATCH, 195 checks. `regressions` on the root build: **5 FAIL, and ALL FIVE fail on the
   published build too.** Four are the named known ones. The fifth, college football's shown chance, is NOT on that
   list and looked new, so it was measured directly rather than assumed: the check is deterministic (`new RNG(3)`,
-  fixed opponent gaps, N=25), and run on both builds it gives **identical figures, mean -0.42pts, worst -27.7pts,
-  Miami (gap -275) shows 20% wins 48%, on BUILD_ID 7ee318d and e868ffc alike**. Pre-existing.
+  list and looked new, so it was measured directly. **THE FIRST ATTEMPT AT THAT MEASUREMENT WAS WRONG AND ITS
+  FIGURES WERE PUBLISHED IN THIS FILE.** A probe rebuilt by hand from lines cut at 185 characters lost the real
+  `gameCtx` arguments and computed something else: it printed mean -0.42, worst -27.7, Miami, where the check
+  itself prints mean 0.6, Notre Dame. Identical output from two builds of a DIFFERENT computation says nothing
+  about the check, and -27.7 went into the release commit as though it were the check's result. Redone by
+  assembling the probe from `regressions.js`'s OWN lines (`sed -n '5,17p'` plus `333,352p`, nothing retyped), it
+  reproduces the check exactly and both builds print **the same line: `mean 0.6 points, worst Notre Dame (gap
+  -94): shows 31%, wins 24%`, 2 of 8 checks failing on each**. Pre-existing, which is what the first attempt
+  claimed and had not shown.
+- **Step 4, properly covered at last.** The earlier "all seven identical at 59" used a 15b6fcfc baseline that
+  ALREADY CONTAINS the free agency room, so it never tested against what is live. Against the published build,
+  cfb `50cb67144a39d95e`, ncaab `47ad5b5bf0b3a42f` and epl `4392f062c4e43481` all MATCH, identical to the release.
+  For the four re-recorded pro leagues, the old and new golden `result` blocks compared case by case and field by
+  field, fast AND full: **`screens` is the ONLY field that moved, in all eight files.** Not `games`, `rec`,
+  `champion`, `history` or `universe`. So the room is display, old careers play the same at 59, and the full walks
+  still reach the summer, since a walk that stopped early would have moved `games` and `history`.
 - **Engine 59 ships, so the round's headline feature is DORMANT.** The built page reads
   `const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||59)` and a browser has
   no `process`, so new careers are 59 and every `ENGINE_V>=63` gate (the out-of-position cost, the seat picker, the
