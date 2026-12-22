@@ -660,8 +660,13 @@ const HL_SPORT=(function(){
       const [qx,qy]=P(W,H,c,bxp,0.5); hlBall(x,qx,qy,r*0.55,0,null,{kind:"oval",fill:"#8A5428",ring:"#2a1406"});
       if(u>=snap+0.08){ const k=Math.min(1,(u-snap-0.08)/0.25), [fx,fy]=P(W,H,c,los+1.5,hlLerp(0.15,0.42,k)); x.save(); x.fillStyle="#F2D24B"; x.strokeStyle="rgba(0,0,0,.5)"; x.lineWidth=1;
         const sz=Math.max(5,W/90); x.translate(fx,fy-Math.sin(k*Math.PI)*H*0.08); x.rotate(k*6); x.fillRect(-sz/2,-sz/2,sz,sz); x.strokeRect(-sz/2,-sz/2,sz,sz); x.restore() }
+      /* the 3D view: the flag comes in, the whistle, and the referee turns to the stand and makes the call; the game's clock waits for him */
+      let ann=0; if(typeof M3!=="undefined"&&M3.rec){ const pw=done-snap, k=Math.min(1,(u-snap-pw*0.25)/(pw*0.45)), up=u>=snap+pw*0.25&&u<done, st=u>=snap+pw*0.78&&u<done?m3Stop("flag|"+i,5600):-1; ann=st>=0;
+        const kd=/Personal/.test(pl.flag)?"pf":/interference/.test(pl.flag)?"pi":/contact/.test(pl.flag)?"contact":"hold", yd=Math.abs(gain);
+        m3Hint({los:1,kn:1,dir:c.home?-1:1,pre:0,flag:up?[1.5,Math.max(0,Math.sin(Math.max(0,k)*Math.PI)*2.6+1.4*(1-k)),hlLerp(0.2,0.42,Math.max(0,k))]:null});
+        if(ann)m3Hint({cut:"ref",sig:{k:kd,t:st,t0:0.35,t1:2.7,d2:c.home?1:-1,id:c._m3k+"|"+i,a:pl.flag,b:c.opp+", "+yd+" yard"+(yd===1?"":"s")+", automatic first down",ink:"#F2D24B"}}) }
       const ord=["","1st","2nd","3rd","4th"][pl.down], spotTxt=los<50?"own "+Math.round(los):los===50?"midfield":"their "+Math.round(100-los), togo=los+pl.togo>=100?"goal":pl.togo;
-      hlCaption(x,W,H,`${c.ot?"OT":"Q"+c.q} \u00b7 ${c.tm} \u00b7 ${ord} & ${togo} at ${spotTxt}`,u>=done?playText(c,pl):u>=snap+0.08?"FLAG ON THE PLAY":null,null); fbFeed(c,i,u>=done); return }
+      hlCaption(x,W,H,`${c.ot?"OT":"Q"+c.q} \u00b7 ${c.tm} \u00b7 ${ord} & ${togo} at ${spotTxt}`,u>=done?playText(c,pl):ann||(c._m3s&&c._m3s["flag|"+i])?null:u>=snap+0.08?"FLAG ON THE PLAY":null,null); fbFeed(c,i,u>=done); return }
     const st=OF[j]||OF[1], lane=0.5+((i*37)%5-2)*0.09, q0=OF[0][0], qbAt=[los+hlLerp(q0,-7,hlEase(Math.min(1,s/th))),0.5];
     const deep=pl.t==="inc"?Math.min(99-los,8+((i*7)%11)):0;
     let carrier=null, bx=los, by=0.5, z=0;
@@ -711,6 +716,7 @@ const HL_SPORT=(function(){
       driveFrame.st={c,t,off:off.map(p=>p.slice()),def:def.map(p=>p.slice())}; driveFrame.pos={off,def,nCl,lagM,n} }
     def.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)",k===missK&&!(typeof M3!=="undefined"&&M3.rec)?"MISSED TACKLE":"",c.defN?{num:c.defN[k]}:null); pose3(c,0,k,u<snap,u<done&&k!==tk); if(c.pT&&i>0&&u<snap&&k===(c.plays[i-1].by||0)&&c.plays[i-1].t==="sack"&&(strHash("cut|"+c.tm+"|"+c.start+"|"+i)>>>0)%5<2)m3CutTo(); if(k===missK)m3Ev("tackle",c._m3k+"|m|"+i); else if(pl.t==="inc"&&s>=0.72&&k===(carrier[1]<0.5?7:8)&&incKind(c,pl)==="pbu")m3Ev("swat",c._m3k+"|w|"+i); else if(u>=done&&k===tk)m3Ev("tackle",c._m3k+"|k|"+i) });
     m3Hint({los:1,kn:1,dir:c.home?-1:1,pre:u<snap,tv:strHash("tv|"+c.tm+"|"+c.start+"|"+i)%3===0,wk:c.pT&&u<snap?[u*c.pT[i].w,(snap-u)*c.pT[i].w,i,c.home?0:1]:null});
+    if(u>=done&&c.pT&&typeof M3!=="undefined"&&M3.rec){ const st=(u-done)*c.pT[i].w, fd=pl.g>=pl.togo&&los+pl.g<100&&pl.t!=="sack"; if(fd||pl.t==="inc")m3Hint({sig:{k:fd?"fd":"inc",t:st,t0:0.25,t1:fd?1.5:1.3,d:c.home?1:-1,id:c._m3k+"s"+i}}) }
     /* while the ball is dead the picture leaves the line, as a telecast does: the man of the play just over as he walks back,
        his coach, or the quarterback; then the line again well before the snap. By the play's hash; the 3D view alone */
     const cutS=c.pT&&i>0?u*c.pT[i].w:-1, cutH=(strHash("cut|"+c.tm+"|"+c.start+"|"+i)>>>0)%5, p0=i>0?c.plays[i-1]:null, cutK=cutS>0.12&&cutS<2.05&&cutH<4?(cutH===3?"boss":"man"):null,

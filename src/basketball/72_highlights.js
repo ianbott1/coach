@@ -332,6 +332,8 @@ const HL_SPORT=(function(){
         // he bounces it, sets himself and shoots: the ball used to float for the whole second and three quarters. The flight ends where it did
         const F0=0.3, fly=Math.max(0,Math.min(1,(pj-F0)/(0.6-F0))); if(pj<F0){ holder=a.who; ball=[att[a.who][0]-0.012,att[a.who][1]] } else { held=false; ball=[hlLerp(sp[0],RIM[0],fly),hlLerp(sp[1],RIM[1],fly)]; lift=Math.sin(fly*Math.PI)*0.05*W }
         ftOn=1+j;
+        /* the whistle, before the first of them: the referee comes out to the table, fist up, shows what it was and points to the line; the game's clock waits */
+        if(j===0&&pj<0.2&&typeof M3!=="undefined"&&M3.rec){ const st=m3Stop("ft|"+d.seg+"|"+pi+"|"+k,3900); if(st>=0){ ftOn=0; const z=pbSeed(d,pi,"fl"+k)%3; m3Hint({cut:"ref",sig:{k:["hold","block","pi"][z],pre:"fist",t:st,t0:1.0,t1:2.3,d2:home?-1:1,id:"ft"+d.seg+"|"+pi+"|"+k,a:a.late?"Foul to stop the clock":["Foul: on the arm","Foul: block","Foul: push"][z],b:`${nm||aT}, ${n===1?"one shot":n===2?"two shots":n===3?"three shots":n+" shots"}`,ink:kits[home?1:0].fill}}) } }
         const ok=j<a.m; top=`${clk} · ${a.late?"Fouled to stop the clock: ":"Fouled: "}${nm||aT} at the line, ${n} shots`; end=pj>0.6?`${j+1} of ${n}: ${ok?"good":"no good"}`:"";
         if(ok&&pj>0.6){ if(home)hs+=1; else as+=1 } for(let z=0;z<j;z++)if(z<a.m){ if(home)hs+=1; else as+=1 } endInk=ok?kits[home?0:1].fill:null }
       else { // a shot: made, or missed and rebounded
