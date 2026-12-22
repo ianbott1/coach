@@ -10,31 +10,38 @@ How it works: `src/core/97_match3d.js`, WebGL2, no library. hlPlayer, hlDot and 
 (`M3.rec`); the sport's `pitch()` is the ground texture; other canvas drawing lands on a clear sheet over the turf.
 Display only: goldens must not move. Capture tool: `tools/measure/shot-3d.js`.
 
-**Next action:** build football (queue item 3), then basketball, hockey and soccer, baseball, in that order.
+Ian, 23:29, 21 December: "I want these to be off the charts good like I want to full like I can watch a full game and I
+am watching the actual sports game and every detail is fully realistic". Then, going to bed about 23:36: "please keep
+working through the night and making improvements into I check back in. There is always more that can be improved upon to
+make these the best games in the world!" So this list has no end tonight: when it runs out, film a game, find what breaks
+the illusion, and fix that.
 
-**Done so far (23:08, 21 December):** items 1, 2, 2b and most of 7. Sculpted men (`97_men3d.js`), 3D photos from the same
-look (`97_photo3d.js`), real balls, moving nets, reaction shots, slow-motion replays, the flat switch. `test/three-d.js`
-passes (pause, skip and speed inside a replay, and a page with no WebGL2). Soccer's fast golden matched at `8b466605`;
-the goldens have not been rerun since. Not tested on a real phone.
+**Next action:** queue item 1 below, then down the list. Film every change with a real GPU before calling it done.
+
+**Done (23:36, 21 December):** the 3D view in all seven, sculpted men with their own faces and hair, 3D photos, replays and
+reaction shots, moves chosen by each man's own attributes, closer cameras, a real line of scrimmage, a rebuilt swing,
+officials, coaches and the real reserves on the bench (`97_show3d.js`), home runs into the seats, a drawn crowd that rises,
+match sound on the existing sound switch. Seven fast goldens MATCHED at `25d14e32`, not rerun since. The sound has not
+been listened to or measured. Not tested on a real phone.
 
 ### THE UNBLOCKED QUEUE
-- 1. Safe to ship: software-GL falls back to flat, frame-time watchdog, 3D/flat switch, weather in 3D, 390px, forced fallback, duplicate player keys, canvas drawing that should not lie on turf.
-- 2. Actions: an optional hint with a phase per man (kick, shoot, throw, swing, tackle, dive, celebrate).
-- 2b. 3D PLAYER PHOTOS (Ian, 22:39, his words: "we might need to update player photos to make them better (3D) and match what they look like in games"): one look per man from `faceOf` (skin, hair, beard, build), used by the match and by the photo; photos drawn by the match renderer; the flat SVG stays as the fallback.
-- 3. Football (both): stances, throw, catch, block, tackled; camera behind the play.
-- 4. Basketball (both): dribble, jump shot, dunk, contest, net; lit arena; court-level camera.
-- 5. Hockey: stride, slap shot, goalie; lit arena. Soccer: strike, header, keeper dive.
-- 6. Baseball: wind-up, swing, fielding, ball-follow camera, no black corners.
-- 7. Broadcast: closer on big moments, replays, crowd reactions, motion strips to check sliding feet.
-- 8. On a separate branch from `offseason-scenes`: the sim penalty (baseball -13.1 wins, hockey -9.2), same-club test first.
-- 9. Freeze: seven fast goldens must MATCH unrecorded, one tier, morning report with pictures.
-- 10. If all done: 3D title and club stadium scenes, kit patterns, stadium per club size.
+- 1. Stadiums: crowd brightness, seats that keep their size round a bend, aisles, outfield wall, video screen, floodlights.
+- 2. Match sound: measure levels from a recording, no clipping, silent when paused, hidden or switched off.
+- 3. Watch a full stretch in each of the seven and fix what breaks the illusion: soccer kick-off, stale captions, clumps of men in basketball, hockey faceoffs, football tackles and line play, baseball fielding.
+- 4. A second replay angle for the biggest moments.
+- 5. Phone width (390px) and speed after all of it.
+- 6. On a separate branch from `offseason-scenes`: the sim penalty (baseball -13.1 wins, hockey -9.2), same-club test first.
+- 7. Freeze: seven fast goldens must MATCH unrecorded, the highlight browser tests, one tier, morning report with pictures.
+- 8. Then more: tap a photo for a full-body view, staff photos in 3D, a stadium per club size, kit patterns, walk-outs and anthems.
 
 ### DECIDED OVERNIGHT, FOR REVIEW
 - 3D is on by default where a real GPU is present, with a switch back to flat.
 - The 3D or flat choice is kept per device (`coach_view`), not in the save.
 - Replays play at the slow and normal speeds only.
 - 3D photos take the place of the drawn faces only where 3D works; the drawn faces stay as the fallback.
+
+- Match sound follows the existing sound switch, so it is on where sound is on.
+- Real reserves sit on the bench from the roster; officials have generated names and faces and are never labelled.
 
 ### WAITING ON IAN
 - Merging round 172. Whether 3D ships on by default. The engine number for the dormant 63 work.

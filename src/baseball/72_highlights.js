@@ -370,7 +370,7 @@ const HL_SPORT=(function(){
       pbDraw.pos={f:fpos,r:men.map((m,j)=>({nm:key(m),p:mpos[j]})),nCl,lagM,upf:BS_VCAP*it.tot/Math.max(1,PB.ms)/BS_MX/BS_VMAX,W,H,ball,t,ci} }
     // draw: the fielders, the runners and the batter with his bat, the ball
     fpos.forEach((p,i)=>{ const [px,py]=Pp(p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",fn&&fn[i]?{num:fn[i][0],sub:fn[i][1]}:null); if(i===1&&C.k!=="change"&&batOn)m3Pose("mitt"); if(i===0&&C.k!=="change"&&batOn){ const wu=(pt-BS_DW)/BS_WIND; if(wu>-0.6&&wu<2.2)m3Pose("pitch",Math.max(0,Math.min(1.2,wu))) } });
-    if(batOn)m3Hint({pitch:1});
+    if(batOn)m3Hint({pitch:1}); else if(C.k==="change")m3Hint({chg:1});
     if(C.k!=="change")men.forEach((m,j)=>{ const [rx,ry]=Pp(mpos[j][0],mpos[j][1]);
       if(m.box&&m.nm&&!M3.rec){ // the bat: back over the shoulder, through the zone on a swing
         const a0=-2.2, a1=0.35, ang=swing==null?a0:hlLerp(a0,a1,swing), L=r*2.9, hx=rx+r*0.6, hy=ry-r*0.25, ex=hx+Math.cos(ang)*L, ey=hy+Math.sin(ang)*L;
