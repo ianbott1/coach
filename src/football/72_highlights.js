@@ -50,7 +50,12 @@ const HL_SPORT=(function(){
             land=tb?104:Math.min(100,96+Math.floor(r()*5));
       out.unshift(Object.assign(base(L,Object.assign({},d,{home:!d.home})),{kind:"punt",ko:true,los:35,land:land,end:end,
         ret:tb?0:Math.max(0,land-end),tb:tb,fair:false,lane:0.35+r()*0.3,who:"",base:3600+Math.max(0,land-end)*35,reveal:0.95})) }
-    out.forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+(di+1); c.scores=d.kind==="TD"||d.kind==="FG"||((d.kind==="TWO"||d.kind==="SAF")&&(d.pts>0||d.saf>0));   /* round 154 */ if(c.kind==="drive"&&d.q<5){ c.ck={q:d.q,x0:di+(afterCall?0.7:0),n:di+1} } }); return out }
+    /* the match opens with a kickoff, as the engine starts it (its first drive starts where a kickoff leaves it); the film
+       cut from the introductions to first and ten. Shown with the lead-up instead when a call comes on that drive */
+    if((mode==="full"||mode==="all")&&n===0&&ENGINE_V>=34&&!(mode==="full"&&leadFor(L,d))){ const o=mkOpen(L,d); if(o)out.unshift(o) }
+    out.forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+(di+1); c.scores=!c.open&&(d.kind==="TD"||d.kind==="FG"||((d.kind==="TWO"||d.kind==="SAF")&&(d.pts>0||d.saf>0)));   /* round 154 */ if(c.kind==="drive"&&d.q<5){ c.ck={q:d.q,x0:di+(afterCall?0.7:0),n:di+1} } }); return out }
+  function mkOpen(L,d){ if(d.start==null||d.ot||d.q>=5)return null; const r=mulberry32(((d.n||1)*7919+d.start*131+(d.home?71:73))>>>0), end=100-d.start, tb=Math.abs(d.start-25)<=1, land=tb?104:Math.min(100,96+Math.floor(r()*5));
+    return Object.assign(base(L,Object.assign({},d,{home:!d.home})),{kind:"punt",ko:true,open:1,los:35,land:land,end:end,ret:tb?0:Math.max(0,land-end),tb:tb,fair:false,lane:0.35+r()*0.3,who:"",base:tb?3900:4200+Math.max(0,land-end)*35,reveal:0.95}) }
   function clips0(L,d,mode){
     const k=d.kind; if(d.q===5&&!d.pts&&k==="TD")return [];
     const close=Math.abs((d.h||0)-(d.a||0))<=8;
@@ -308,20 +313,21 @@ const HL_SPORT=(function(){
     const snap=0.12, kick=0.24, landT=0.58, tEnd=0.92, pY=c.ko?c.los-4:Math.max(-9.5,c.los-13), r=Math.max(4.5,W/100), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
     let bx,by,z=0; const ret=c.ret, rs=Math.max(0,Math.min(1,(t-landT)/(tEnd-landT)));
     const retAt=s=>[hlLerp(c.land,c.end,hlEase(s)),hlLerp(c.lane,0.5,hlEase(s)*0.4)];
-    if(t<snap){ bx=c.los; by=0.5 } else if(t<kick){ const s=(t-snap)/(kick-snap); bx=hlLerp(c.los,pY,s); by=0.5 }
-    else if(t<landT){ const s=(t-kick)/(landT-kick); bx=hlLerp(pY,c.land,s); by=hlLerp(0.5,c.lane,s); z=Math.sin(s*Math.PI)*0.16 }
+    if(t<snap||c.ko&&t<kick){ bx=c.los; by=0.5 } else if(t<kick){ const s=(t-snap)/(kick-snap); bx=hlLerp(c.los,pY,s); by=0.5 }
+    else if(t<landT){ const s=(t-kick)/(landT-kick); bx=hlLerp(c.ko?c.los:pY,c.land,s); by=hlLerp(0.5,c.lane,s); z=Math.sin(s*Math.PI)*0.16 }
     else if(c.tb){ bx=Math.min(110,c.land+rs*4); by=c.lane } else { const q=retAt(rs); bx=q[0]; by=q[1] }
     // the punting side: a line of eleven, the gunners wide, all running down the field after the kick
-    const off=[...Array(11)].map((_,i)=>{ if(i===0)return t<kick?[pY,0.5]:[pY+(t-kick)*8,0.5];
-      const y0=i<=2?(i===1?0.06:0.94):0.3+(i-3)*0.055, y1=c.lane+((i%5)-2)*0.07, s=Math.max(0,Math.min(1,(t-snap)/(landT-snap))), fy=hlLerp(c.los,c.land-3-(i%4)*2,hlEase(s)*(i<=2?1:0.85));
+    const off=[...Array(11)].map((_,i)=>{ if(i===0){ if(c.ko){ const e=Math.max(0,(t-0.05)/(kick-0.05)); return t<kick?[c.los-0.9-8*(1-Math.pow(Math.min(1,e),1.5)),0.5-0.035*(1-Math.min(1,e))]:[c.los-0.9+Math.min(18,(t-kick)*70),0.5] } return t<kick?[pY,0.5]:[pY+(t-kick)*8,0.5] }
+      const y0=c.ko?[0,0.05,0.95,0.14,0.23,0.32,0.41,0.59,0.68,0.77,0.86][i]:i<=2?(i===1?0.06:0.94):0.3+(i-3)*0.055, y1=c.lane+((i%5)-2)*0.07, s=Math.max(0,Math.min(1,(t-(c.ko?kick:snap))/(landT-(c.ko?kick:snap)))), fy=hlLerp(c.los,c.land-3-(i%4)*2,hlEase(s)*(i<=2?1:0.85));
       // round 113 (Ian: "at the tackle it's like seven players from the kicking team"): the two gunners and the nearest
       // cover man get to him; the rest close in but are held up by blockers, a few yards off and spread across
       const chase=Math.max(0,Math.min(1,(t-landT)/(tEnd-landT))); const q=retAt(chase), w=i<=2?0.95:i===5||i===6?0.75:(ENGINE_V>=34&&!c.fair&&!c.tb&&c.ret>0&&i>=2&&i<=9?0.25:0.42), off2=i<=2?1.5:5+(i%4)*2.2, sp=i<=2?0.04:0.09+((i%3)*0.05);
+      if(c.ko&&t<kick)return [c.los-1-5*(1-Math.max(0,Math.min(1,(t-0.09)/(kick-0.09)))),y0];   // a run-up to the line, all together
       return t<=snap?[c.los-0.5,y0]:[hlLerp(fy,q[0]+(ENGINE_V>=34?-off2:off2),chase*w),hlLerp(hlLerp(y0,y1,s),q[1]+((i%2)?sp:-sp),chase*w)] });   // round 121: the cover men in front of him (they came at him from behind)
     // round 113 (Ian: "my returner was standing in the endzone"): on a touchback he stands at his own 5 and lets it go
     const rS=c.tb?[96,c.lane]:[c.land,c.lane];
     const def=[...Array(11)].map((_,i)=>{ if(i===0){ return t<landT?rS:c.tb?rS:retAt(rs) }
-      const y=0.2+(i-1)*0.065, d0=i<=6?c.los+1:c.land-12-(i%3)*4, s=Math.max(0,Math.min(1,(t-snap)/(landT-snap)));
+      const y=c.ko?(i<=6?0.12+(i-1)*0.152:0.2+(i-7)*0.2):0.2+(i-1)*0.065, d0=c.ko?(i<=6?c.los+12:c.land-24-(i%2)*7):i<=6?c.los+1:c.land-12-(i%3)*4, s=Math.max(0,Math.min(1,(t-snap)/(landT-snap)));
       const p0=[hlLerp(d0,c.land-8-(i%4)*3,s*(i<=6?0.7:0.4))-(t>landT?rs*Math.min(ret,10)*0.5:0),hlLerp(y,c.lane+((i%3)-1)*0.12,s*0.5)];
       // round 121 (Ian: "on punt returns it doesn't look like anyone on the receiving team is trying to block"): from engine
       // 34, as the ball comes down most of the return team pick up a man in coverage and stay on him, between him and the
@@ -329,7 +335,7 @@ const HL_SPORT=(function(){
       if(ENGINE_V>=34&&!c.fair&&!c.tb&&ret>0&&i>=2&&i<=9&&off[i]&&t>landT-0.12){ const e=hlEase(Math.min(1,(t-(landT-0.12))/0.18)), R0=retAt(rs), o=off[i], dx=R0[0]-o[0], dy=(R0[1]-o[1])*53, m=Math.hypot(dx,dy)||1;
         const blk=[o[0]+dx/m*1.1,o[1]+dy/m*1.1/53]; return [hlLerp(p0[0],blk[0],e),hlLerp(p0[1],blk[1],e)] }
       return p0 });
-    def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)",i===0&&t>landT-0.08?"PR":"",c.defN?{num:c.defN[i%c.defN.length]}:null); if(!c.ko&&i>0&&i<=6)pose3(c,0,i<5?0:5,t<snap,t<kick+0.05); if(i===0&&t>=landT&&!c.tb)m3Own(); if(i===0&&t>=tEnd&&ret>0&&!c.fair&&!c.tb){ c._k3=c._k3||"p"+(frame._p=(frame._p||0)+1); m3Ev("fall",c._k3) } });
+    def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)",i===0&&t>landT-0.08?(c.ko?"KR":"PR"):"",c.defN?{num:c.defN[i%c.defN.length]}:null); if(!c.ko&&i>0&&i<=6)pose3(c,0,i<5?0:5,t<snap,t<kick+0.05); if(i===0&&t>=landT&&!c.tb)m3Own(); if(i===0&&t>=tEnd&&ret>0&&!c.fair&&!c.tb){ c._k3=c._k3||"p"+(frame._p=(frame._p||0)+1); m3Ev("fall",c._k3) } });
     off.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)",i===0&&t<landT?(c.ko?"K":"P"):"",c.offN?{num:i===0&&M3.rec?stNums(c.tm)[c.ko?"k":"h"]:c.offN[i%c.offN.length]}:null); if(!c.ko&&i>0)pose3(c,1,i>2?6:2,t<snap,t<kick&&i>2); if(i===0&&t>=kick-0.03&&t<kick)m3Own() }); m3Hint({kn:1});
     const [qx,qy]=P(W,H,c,bx,by); hlBall(x,qx,qy,r*0.55,z*W,null,{kind:"oval",fill:"#8A5428",ring:"#2a1406"});
     const top=`${c.ot?"Overtime":"Q"+c.q} \u00b7 ${c.tm} ${c.ko?"kick off":"punt"}`, yds=Math.min(100,c.land)-c.los;
@@ -821,8 +827,8 @@ const HL_SPORT=(function(){
     const two=stg==="two", d={home:r.side==="home",q:P.q,start:P.start,n:st.i+1,kind:two?"TD":P.res.kind,pts:two?6:0,h:st.h,a:st.a,stall:two?100:P.res.stall,togo:two?null:(P.res.togo||3),aggr:P.aggr};
     if(!two&&P.res.kind!=="PUNT"&&P.res.kind!=="DOWNS"&&P.res.kind!=="FG"&&P.res.kind!=="MISS")return null;
     const L2={g:L.g,drives:(L.drives||[]).concat([d]),restAt:L.restAt}, out=clips0(L2,d,"full"), dc=mkDrive(L2,d,out); if(!dc)return null;
-    const n=L2.drives.length, ck=typeof fbClock==="function"&&ENGINE_V>=7&&d.q<5?" "+fbClock(d.q,Math.max(0,n-1),DRIVES_PER_TEAM*2):""; [dc].concat(out).forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+n; c.scores=two });
-    const clips=two?[dc].concat(out.filter(c=>c.kind==="td")):[dc];
+    const n=L2.drives.length, ck=typeof fbClock==="function"&&ENGINE_V>=7&&d.q<5?" "+fbClock(d.q,Math.max(0,n-1),DRIVES_PER_TEAM*2):""; const o=n===1&&ENGINE_V>=34?mkOpen(L2,d):null; [dc].concat(out,o||[]).forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+n; c.scores=two&&!c.open });
+    const clips=(o?[o]:[]).concat(two?[dc].concat(out.filter(c=>c.kind==="td")):[dc]);
     if(!dc.plays.length&&!two)return null;
     return {clips:clips.filter(c=>c.kind!=="drive"||c.plays.length),hold:two,key:{n:d.n,start:d.start,home:d.home,k:dc.plays.length,all:two,plays:dc.plays,end:dc.plays.reduce((t,p)=>t+p.g,dc.start),left:dc.left,forced:dc.forced}} }
   const headClock=c=>c&&c.hd||null;
