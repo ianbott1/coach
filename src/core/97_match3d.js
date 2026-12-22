@@ -16,7 +16,7 @@ function m3Kind(){ return (typeof HL_SPORT!=="undefined"&&HL_SPORT&&HL_SPORT.m3)
 /* the choice of view belongs to the device, not the career: an old phone and a laptop can share a save */
 function m3Flat(){ if(M3.flat==null){ try{ M3.flat=localStorage.getItem("coach_view")==="flat" }catch(e){ M3.flat=false } } return M3.flat }
 function m3SetFlat(v){ M3.flat=!!v; try{ localStorage.setItem("coach_view",v?"flat":"3d") }catch(e){} if(M3.rp)m3HoldEnd(true); M3.buf.length=0; M3.st.clear() }
-function m3On(){ if(!m3Kind()||M3.ok===false)return false; if(m3Flat())return false;
+function m3On(){ if(M3.ok===false&&M3.slowT)m3Back(); if(!m3Kind()||M3.ok===false)return false; if(m3Flat())return false;
   if(M3.ok===null){ try{ M3.ok=m3Init() }catch(e){ M3.ok=false; M3.err=String(e&&e.message||e) } } return M3.ok }
 
 /* ---- small maths ---- */
@@ -399,6 +399,13 @@ function m3Man(q,w,T,dt,B,own){
     if(s.gd>0.02){ const v=s.gd; A.cr=Math.max(A.cr,(0.18+0.12*on+0.1*df2)*v); A.lean=0.05+0.16*v; A.wide=0.17*slow*v; const a=(0.9*slow+0.1)*v; if((s.h>>>6)%2){ arm("L",[0.24,-0.56,hlLerp(0.98,1.12,on)+qk],a); arm("R",[0.32,0.46,hlLerp(1.05,1.42,on)-qk],a) } else { arm("L",[0.32,-0.46,hlLerp(1.05,1.42,on)+qk],a); arm("R",[0.24,0.56,hlLerp(0.98,1.12,on)-qk],a) } }
     if(s.bo>0.02){ const v=s.bo, hi=m3ck((3-hd)/2,0,1); A.cr=Math.max(A.cr,0.3*v); A.lean=0.05+0.14*v; A.wide=Math.max(A.wide,0.2*slow*v); arm("L",[0.2+0.12*hi,-0.5+0.16*hi,1.15+0.62*hi+qk],v*0.95); arm("R",[0.2+0.12*hi,0.5-0.16*hi,1.15+0.62*hi-qk],v*0.95) }
     if(rl>0.02&&M3.poss){ A.cr=Math.max(A.cr,0.13*rl); if(A.lean==null)A.lean=0.05+0.09*rl; A.wide=Math.max(A.wide,0.07*rl); const cl2=m3ck((9-bd)/5,0.35,1); arm("L",[0.27,-0.2,0.98+0.16*cl2+qk*0.6],0.85*rl); arm("R",[0.27,0.2,0.98+0.16*cl2-qk*0.6],0.85*rl) } }
+  if(K==="soccer"&&!xt&&!keeper&&!q.pose&&mine&&B){ const v=1-m3ck((sp-0.6)/1.8,0,1); if(v>0.02){ const sw=Math.sin(T*1.9+s.h%7); A.cr=Math.max(A.cr,0.12*v); A.lean=0.04+0.13*v; A.wide=Math.max(A.wide,0.05*v); A.roll=(A.roll||0)+0.035*sw*v; arm("L",[0.14,-0.42,1.06+0.03*sw],0.85*v); arm("R",[0.14,0.42,1.06-0.03*sw],0.85*v) } }   // on the ball and standing: over it, arms out, shifting his weight
+  if(K==="soccer"&&!xt&&!keeper&&!q.pose&&!mine&&B&&!(M3.party&&M3.party.a>0.05)){ // nobody stands to attention: near the ball on his toes, further off at his ease, the free man asking for it
+    const bd=Math.hypot(B[0]-p[0],B[2]-p[1]), n=(s.h>>>4)%7, mv=1-m3ck((sp-0.8)/2.2,0,1), to=m3ck((30-bd)/16,0,1), v=(s.rd=(s.rd||0)+(to-(s.rd||0))*Math.min(1,dt*2.5))*mv, jk=foe?m3ck((7-bd)/3.5,0,1)*mv:0, sw=Math.sin(T*(1.5+n*0.13)+n), qk=0.03*Math.sin(T*(3.7+n*0.3)+n*2);
+    if(v>0.02){ A.cr=Math.max(A.cr,0.1*v+0.16*jk); A.lean=0.04+0.1*v+0.1*jk; A.wide=Math.max(A.wide,0.05*v+0.08*jk); A.shift=0.035*sw*v; A.roll=(A.roll||0)+0.03*sw*v; const a=0.8*Math.max(v,jk);
+      arm("L",[0.16+0.1*jk,-0.27-0.2*jk,0.98+0.06*jk+qk],a); arm("R",[0.16+0.1*jk,0.27+0.2*jk,0.98+0.06*jk-qk],a) }
+    const idl=(1-m3ck((bd-24)/10,0,1)); if(idl<0.9&&mv>0.5&&(s.h>>>9)%3<2){ const a=(1-idl)*mv; if((s.h>>>9)%3===0){ arm("L",[0.05,-0.21,0.98],a); arm("R",[0.05,0.21,0.98],a) } else arm("R",[0.05,0.21,0.98],a) }
+    if(!foe&&own&&own.split("|")[0]===q.kit.fill&&bd>6&&bd<26&&q.nd>4.5){ const g=(T*0.21+(s.h%97)/97)%1; if(g<0.2)arm((s.h>>>7)%2?"R":"L",[0.24,(s.h>>>7)%2?0.3:-0.3,1.78+0.05*Math.sin(T*9)],m3Bump(g,0,0.04,0.15,0.2)*0.95) } }
   if(K==="football"&&!q.pose&&!mine&&q.nd<1.7*k&&sp<4){ A.cr=0.3; A.lean=0.38; A.wide=0.08; arm("L",[0.52,-0.16,1.3],0.95); arm("R",[0.52,0.16,1.3],0.95) }
   const dive=o.dive?o.dive.k:0; if(dive>0){ A.tilt=dive*1.42; A.ta=o.dive.ang; A.jump+=Math.sin(dive*Math.PI*0.8)*0.45; arm("L",[0.12,-0.12,2.1],1); arm("R",[0.12,0.12,2.1],1) }
   M3.evs.forEach(e=>{ if(e.id!==id)return; const t=T-e.t; if((e.kind==="swat"||e.kind==="contest"||(e.kind==="rel"&&K!=="hockey"&&!q.pose))&&t>-0.25&&t<0.4){ const c=1-m3Bump(t,-0.22,-0.1,0.2,0.4); A.wL*=c; A.wR*=c }
@@ -570,11 +577,15 @@ function m3Sky(w){ if(w.sky)return w.sky; const N={sun:[0.38,1,0.45],sunC:[1.5,1
 /* called before each picture: the clock stands still for as long as the hold lasts */
 function m3Hold(){ const R=M3.rp; if(!R)return; const L=typeof live!=="undefined"?live:null; if((R.c||null)!==(HL.cur||null)||(!R.c&&(!L||!L.pb||L.pb.d!==R.d||L.pb.frozen!=null))||(L&&!L.done&&L.paused)){ m3HoldEnd(false); return }
   const n=Date.now(), d=Math.max(0,Math.min(n-R.last,R.ms-R.el)); R.last=n; R.el+=d; if(R.c)HL.t0+=d; else L.pb.at+=d; M3.cel=R.stop?0:Math.min(R.el,R.cel)/1000; if(R.el>=R.ms-0.5)m3HoldEnd(false) }
+/* 3D is given up for slowness only when the simplest picture has been slow three times running, and not for good on a machine that has been quick:
+   another program had it. It comes back after a while (three times at most), a step plainer, and the picture sharpens again when all is well */
+function m3Slow(d){ M3.ok=false; M3.err="slow: "+Math.round(d)+" ms a frame"; M3.slowT=Date.now(); M3.slowN=(M3.slowN||0)+1; M3.wk=0; M3.wn=0; M3.ws=0 }
+function m3Back(){ if(M3.slowT&&M3.quick&&M3.slowN<=3&&Date.now()-M3.slowT>(M3.backMs||45000)&&!(M3.gl&&M3.gl.isContextLost())&&(typeof HL==="undefined"||!HL.cur||Date.now()-HL.t0<250)){ M3.slowT=0; M3.ok=true; M3.err=null; M3.q=1; M3.gd=0; M3.wk=0; M3.wb=0 } }
 /* is this machine quick enough? A frame's cost is the time from its start to the browser's next turn to draw, so a wait between two pictures (a
    call on the screen, a page being read, a stage that opens now and then) is never taken for a slow one */
 function m3Watch(now){ if(M3.wp||typeof requestAnimationFrame!=="function")return; M3.wp=1; const hid=()=>typeof document!=="undefined"&&document.hidden, h0=hid(), done=t=>{ M3.wp=0; const d=performance.now()-now, sk=M3.skipW||h0||hid()||M3.wh; M3.skipW=0; M3.wh=0; if(sk||d<=0){ M3.wn=0; M3.ws=0; return }
-    if(d>2500){ M3.wn=0; M3.ws=0; M3.wb=(M3.wb||0)+1; if(M3.wb>=2){ M3.ok=false; M3.err="slow: "+Math.round(d)+" ms a frame" } return } M3.wb=0; M3.wn=(M3.wn||0)+1; M3.ws=(M3.ws||0)+d;
-    if(M3.wn>=45||(M3.ws>2000&&M3.wn>=5)){ const a=M3.ws/M3.wn; M3.wn=0; M3.ws=0; M3.ms=a; if(a>42){ M3.q=a>130?3:(M3.q||0)+1; if(M3.q>=3){ M3.ok=false; M3.err="slow: "+Math.round(a)+" ms a frame" } } } };
+    if(d>2500){ M3.wn=0; M3.ws=0; M3.wb=(M3.wb||0)+1; if(M3.wb>=(M3.quick?4:2))m3Slow(d); return } M3.wb=0; M3.wn=(M3.wn||0)+1; M3.ws=(M3.ws||0)+d;
+    if(M3.wn>=45||(M3.ws>2000&&M3.wn>=5)){ const a=M3.ws/M3.wn; M3.wn=0; M3.ws=0; M3.ms=a; if(a<24)M3.quick=1; if(a>42){ M3.gd=0; if((M3.q||0)>=2){ M3.wk=(M3.wk||0)+1; if(M3.wk>=3)m3Slow(a) } else M3.q=a>130?2:(M3.q||0)+1 } else { M3.wk=0; if(M3.q&&a<20){ M3.gd=(M3.gd||0)+1; if(M3.gd>=8&&(M3.ups||0)<4){ M3.q--; M3.gd=0; M3.ups=(M3.ups||0)+1 } } else M3.gd=0 } } };
   if(!M3.wv&&typeof document!=="undefined"&&document.addEventListener){ M3.wv=1; document.addEventListener("visibilitychange",()=>{ M3.wh=1 }) } requestAnimationFrame(done) }
 function m3Frame(x,W,H,dpr,draw,key){
   const w=M3.ask?m3World(M3.ask.W,M3.ask.H):m3World(W,H), dx=w.dx, RP=M3.rp&&M3.rp.el>M3.rp.cel?M3.rp:null; M3.kind0=w.K; if(RP&&!RP.on){ RP.on=1; M3.buf=RP.tape; M3.evs=RP.evs; M3.st.clear(); M3.bst=null; M3.party=null; M3.camK=null; M3.camS=null; M3.tr=[]; M3.wipe=HLK.now } if(!RP){ dx.setTransform(1,0,0,1,0,0); dx.clearRect(0,0,w.dc.width,w.dc.height); dx.setTransform(w.dk,0,0,w.dk,0,0); if(typeof wxPaintTint==="function")wxPaintTint(dx,W,H) }

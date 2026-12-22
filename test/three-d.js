@@ -28,8 +28,17 @@ async function game(b,pg,team){ const out=[], say=(c,m)=>out.push([c,`${pg}: ${m
     const e=await until(p,x=>x.rp==null,act==='none'?12000:1500); say(!!e,`${act}: the replay ends`);
     const g=await until(p,x=>x.done||x.n>s.n,30000); say(!!g,`${act}: the game goes on after it`); await p.evaluate(()=>{ S.watchSpeed='normal' }) }
   const z=await st(p); say(z.ok!==false&&!z.err,'3D still running'+(z.err?': '+z.err.slice(0,160):'')); say(!errs.length,'no page errors'+(errs.length?': '+errs.slice(0,2).join(' | '):'')); await p.close(); return out }
+/* another program takes the machine for a while: the 3D gets plainer but stays; held long enough it gives way; and on a machine that was quick it comes back */
+async function hog(b){ const out=[], say=(c,m)=>out.push([c,`a busy machine: ${m}`]), {p,errs}=await open(b,'soccer-coach','Arsenal');
+  await p.evaluate(()=>{ S.highlights='full'; HL.cur=null; HL.clips=[]; M3.backMs=2500; window.__hog=0; const f=()=>{ const t=performance.now(); while(performance.now()-t<window.__hog); requestAnimationFrame(f) }; f() });
+  const s=()=>p.evaluate(()=>({ok:M3.ok,q:M3.q||0,quick:!!M3.quick,flat:m3Flat(),pb:!!(live&&live.pb)})), wait=async(f,ms)=>{ const t=Date.now(); let z; while(Date.now()-t<ms){ z=await s(); if(f(z))return z; if(await p.evaluate(()=>!!(live&&live.ask)))await p.evaluate(()=>answerLive(live.ask.dp.opts[0][0])); await p.waitForTimeout(80) } return null };
+  if(!await wait(z=>z.quick,45000)){ out.push([null,'a busy machine: not measured, this one is not quick now']); await p.close(); return out }
+  await p.evaluate(()=>{ window.__hog=180 }); await p.waitForTimeout(3500); await p.evaluate(()=>{ window.__hog=0 }); await p.waitForTimeout(400); const a=await s(); say(a.ok!==false,`three and a half bad seconds leave the 3D on (quality step ${a.q})`);
+  await p.evaluate(()=>{ window.__hog=220 }); say(!!await wait(z=>z.ok===false,40000),'held long enough, the flat drawing takes over'); await p.evaluate(()=>{ window.__hog=0 });
+  say(!!await wait(z=>z.ok===true,20000),'once the machine is free the 3D comes back'); say(!errs.length,'no page errors'+(errs[0]?': '+errs[0]:'')); await p.close(); return out }
 (async()=>{ const b=await chromium.launch({args:process.platform==='darwin'?['--use-angle=metal']:[]});
   const R=await Promise.all(GAMES.map(([a,t])=>game(b,a,t))); R.flat().forEach(([c,m])=>ok(c,m));
+  if(!A.length)(await hog(b)).forEach(([c,m])=>c===null?console.log('  ----  '+m):ok(c,m));
   const {p,errs}=await open(b,GAMES[0][0],GAMES[0][1],()=>{ const g=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(k,...a){ return /webgl/.test(k)?null:g.call(this,k,...a) } });
   await toScore(p,GAMES[0][1]); const n0=(await st(p)).n, g=await until(p,x=>x.done||x.n>n0,40000), s=await st(p); ok(!!g&&s.ok!==true&&!errs.length,'no WebGL2: the flat drawing plays and the game goes on'+(errs.length?': '+errs[0]:'')); await b.close();
   console.log(bad?`MISMATCH ${bad} check(s) failed`:'MATCH the 3D match view'); process.exit(bad?1:0) })();

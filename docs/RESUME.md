@@ -16,13 +16,16 @@ working through the night and making improvements into I check back in. There is
 make these the best games in the world!" So this list has no end tonight: when it runs out, film a game, find what breaks
 the illusion, and fix that.
 
-**Next action (07:51, 22 December; the morning report is sent, keep building until Ian replies):** `live-mono` is
-MATCH, 16 of 16. ROUND 172 IS LIVE: Ian pushed it at about 07:58, live pages byte-identical to `e6d2b29f`. Ian is up and trying a frozen
-copy of this branch in `dist/try/` (do not rebuild into it): what he reports comes first. (1) is DONE: teammates greet a home run hitter
-at the plate (full match only). Then, on `match-3d`, filming each with a real GPU:
-(2) a reliever walks in from the bullpen; (3) soccer men off the ball stand ready, not upright; (4) the seam at the knee on bare legs in
-close-ups; (5) coaches' and staff photos in 3D like the players'. Rebuild, motion test of the sport touched, its fast golden, commit.
-Never push, publish or merge.
+**Next action (08:45, 22 December; Ian is up and has tried the frozen copy in `dist/try/`; do not rebuild into it).** His verdict: the 3D is
+good to look at and "HIGHLY unrealistic". ROUND 172 IS LIVE (`e6d2b29f`). From now on 3D LEADS and the 2D view is adjusted to match it.
+What he reported, in order: (1) the picture shrinks when the view is switched: it must always be full size (reproduced: leaving Full match
+takes it from 1070 px to 630, and a resized window keeps the old size); (2) arms that look criss-crossed; (3) AUDIT every game with clips of
+everything that breaks physics (men sliding, the ball turning for no reason, goalies turning away from shots, catches away from the hands),
+then a fix plan; (4) men look like dolls, and the chest looks like breasts (`m3TrunkSdf`); (5) maybe the bears, the capybara and Pearl in 3D:
+three stills for him to judge. The audit is a measuring tool on the 3D stream first, film second, every finding tagged by layer (the sport's
+own choreography, the 3D poses, the ball). DONE this morning: home run greeting, the reliever's walk in, soccer men at the ready, and the
+slow-machine guard (3D is no longer lost for good after one bad moment). SET ASIDE for the above, not forgotten: the knee seam in close-ups,
+staff photos in 3D. Never push, publish or merge.
 
 **Since then (07:23, 22 December), and the freeze:** clubs in a change kit keep their own colour (numbers, trim, caps, helmets), and so do
 fans, flags, boards and the big screen; a touchback is caught and knelt; the camera closes on the man under a kick; a home run's replay
