@@ -1,5 +1,5 @@
 {
- "fp": "4d8b967adbfb78e1",
+ "fp": "cfcb55d4e10ef1c3",
  "log": [
   {
    "fp": "63ab31cc9ed9a902",
@@ -920,6 +920,11 @@
    "fp": "4d8b967adbfb78e1",
    "from": "169c5daac7444cbe",
    "note": "Engine 59 becomes the default (round 167): football's four-man offensive line, the draft class drawn clear of the\nleague's names, and distinctLeague ranking a man seen at this draft above a newcomer generated later in the summer.\nTogether the last two took drafted men renamed after the board showed them from 78 of 388 to 0, a fault two testers\nreported independently.\n\nWhat moved in this FULL record, and why, measured rather than assumed:\n- BOTH FOOTBALLS move in every result field in every season, because the four-man line changes how drives play.\n- hockey, baseball and pro basketball are IDENTICAL IN SEASON 1 except for history, universe and screens, which is\n  names, and differ in everything from SEASON 2, the draft falling in the summer between.\n- college basketball and soccer move in universe (and soccer's screens) alone, and they do not draft.\n\nEngine 59 does NOT change who is drafted. On the same universe, 90 prospects at 58 and 90 at 59 carry identical\nratings: mean 44.811, min 42, max 58, the whole rating list string-equal. 20 of 90 names differ, first at slot 5.\nThe same people are drawn, 20 under a different name. Since the people are identical, the only thing left that can\nmove season 2 is the extra name draws consuming randomness.\n\nEvery older career is untouched: all three features are gated on ENGINE_V."
+  },
+  {
+   "fp": "cfcb55d4e10ef1c3",
+   "from": "4d8b967adbfb78e1",
+   "note": "Round 172: the free agency room for the four pro leagues (e8a5a4e1, 19 December) draws in the summer where the team screen used to. Measured RAW against the published build: 259 lines of difference in hockey's walk, \"Free agency / The first deal is signed\" in place of a 2027 team screen. Only the four pro leagues move, because cfb, ncaab and epl have no free agency."
   }
  ],
  "result": {
@@ -934,7 +939,7 @@
     "heis": "3dc0750b4ab31def",
     "history": "2d45343916cd9d2e",
     "universe": "45af01eaf74ca9e0",
-    "screens": "ca4a68e73fb84163"
+    "screens": "4fea27a7356f45c0"
    },
    {
     "year": 2027,
@@ -946,7 +951,7 @@
     "heis": "44621b3175649f28",
     "history": "c8ff7f4748d9ad66",
     "universe": "f5eb500bb59397a5",
-    "screens": "e05adaae7ec03a72"
+    "screens": "b878ca5bfae28033"
    }
   ],
   "Edmonton#777": [
@@ -960,7 +965,7 @@
     "heis": "472f75d66a9679ae",
     "history": "9e1806630f22309d",
     "universe": "1f67e8be102b276e",
-    "screens": "85843be317189e3c"
+    "screens": "99d960763a3304e6"
    },
    {
     "year": 2027,
@@ -972,7 +977,7 @@
     "heis": "c71c15e76341859c",
     "history": "b497b99019c4fe86",
     "universe": "74334cc9eb17ee6a",
-    "screens": "b8e59e1639c5f08f"
+    "screens": "aa05c0f1d0431efd"
    }
   ],
   "schedules#60": [

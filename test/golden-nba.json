@@ -1,5 +1,5 @@
 {
- "fp": "032a12af03236517",
+ "fp": "e2857a03785a933e",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -875,6 +875,11 @@
    "fp": "032a12af03236517",
    "from": "564c8d3418ffbf51",
    "note": "Engine 59 becomes the default (round 167): football's four-man offensive line, the draft class drawn clear of the\nleague's names, and distinctLeague ranking a man seen at this draft above a newcomer generated later in the summer.\nTogether the last two took drafted men renamed after the board showed them from 78 of 388 to 0, a fault two testers\nreported independently.\n\nWhat moved in this FULL record, and why, measured rather than assumed:\n- BOTH FOOTBALLS move in every result field in every season, because the four-man line changes how drives play.\n- hockey, baseball and pro basketball are IDENTICAL IN SEASON 1 except for history, universe and screens, which is\n  names, and differ in everything from SEASON 2, the draft falling in the summer between.\n- college basketball and soccer move in universe (and soccer's screens) alone, and they do not draft.\n\nEngine 59 does NOT change who is drafted. On the same universe, 90 prospects at 58 and 90 at 59 carry identical\nratings: mean 44.811, min 42, max 58, the whole rating list string-equal. 20 of 90 names differ, first at slot 5.\nThe same people are drawn, 20 under a different name. Since the people are identical, the only thing left that can\nmove season 2 is the extra name draws consuming randomness.\n\nEvery older career is untouched: all three features are gated on ENGINE_V."
+  },
+  {
+   "fp": "e2857a03785a933e",
+   "from": "032a12af03236517",
+   "note": "Round 172: the free agency room for the four pro leagues (e8a5a4e1, 19 December) draws in the summer where the team screen used to. Measured RAW against the published build: 259 lines of difference in hockey's walk, \"Free agency / The first deal is signed\" in place of a 2027 team screen. Only the four pro leagues move, because cfb, ncaab and epl have no free agency."
   }
  ],
  "result": {
@@ -889,7 +894,7 @@
     "heis": "98ff9dcfcbe70221",
     "history": "1e3db2bb81e397fc",
     "universe": "e298ed972cee29b9",
-    "screens": "6ac946ea475f28d2"
+    "screens": "9c84091842ef1076"
    },
    {
     "year": 2027,
@@ -901,7 +906,7 @@
     "heis": "4ebdb93f33f38684",
     "history": "c7e7af318233fc02",
     "universe": "e6ab0d18fc28bbdd",
-    "screens": "3d8a922d99efa0de"
+    "screens": "f6576278f1c6f5f8"
    }
   ],
   "Detroit#777": [
@@ -915,7 +920,7 @@
     "heis": "1203d14c00fac3a4",
     "history": "3b41a612c4ff61fa",
     "universe": "7fc2a8940cd645e6",
-    "screens": "3a4ad058b1c05e55"
+    "screens": "85049e3b28b8938b"
    },
    {
     "year": 2027,
@@ -927,7 +932,7 @@
     "heis": "b3e0834dde064a93",
     "history": "446904b8d0dfe369",
     "universe": "27a78795c5b0a641",
-    "screens": "e14daaa74eef975d"
+    "screens": "823825ad4c12c4b5"
    }
   ],
   "schedules#60": [

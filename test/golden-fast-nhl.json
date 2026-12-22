@@ -1,5 +1,5 @@
 {
- "fp": "d06a1d4c9b6ecd31",
+ "fp": "46e53d6f41e8aa42",
  "log": [
   {
    "fp": "8dd825c749242721",
@@ -455,6 +455,11 @@
    "fp": "d06a1d4c9b6ecd31",
    "from": "bfff5bd660927589",
    "note": "Engine 59 becomes the default (round 167). Three measured features, all gated, so every older career is untouched.\n\n1. Football's four-man offensive line (src/football/50_drives.js). Position 4 spreads its weight over the starter\n   and his three understudies at scale 2.14, measured. Only football's play changes.\n2. The draft class is drawn clear of the league's names (the five 26_offseason.js files). The class already\n   de-duplicated within itself; `seen` now starts with every name on every roster, so a man the board shows keeps\n   that name.\n3. distinctLeague ranks a man seen at this draft above a newcomer generated later in the summer\n   (src/core/20_engine.js). Below the veteran rule, so round 74 is untouched.\n\nTogether 2 and 3 took drafted men renamed after the board showed them from 78 of 388 to 0, across pro football,\nhockey, pro basketball and baseball. Two testers reported that fault independently.\n\nWhat moved in this record, and it is the shape the features predict:\n- BOTH FOOTBALLS move in every result field (champion, games, heis, history, poll, post, rec, screens, universe),\n  because the line changes how drives play.\n- hockey, pro basketball and baseball move in history, screens and universe ONLY: names changed, results did not.\n  `games` and `rec` match.\n- college basketball and soccer move in universe alone.\nNothing outside football changes a result, which is the check that the line's weight did not leak into other sports."
+  },
+  {
+   "fp": "46e53d6f41e8aa42",
+   "from": "d06a1d4c9b6ecd31",
+   "note": "Round 172: the free agency room for the four pro leagues (e8a5a4e1, 19 December) draws in the summer where the team screen used to. Measured RAW against the published build: 259 lines of difference in hockey's walk, \"Free agency / The first deal is signed\" in place of a 2027 team screen. Only the four pro leagues move, because cfb, ncaab and epl have no free agency."
   }
  ],
  "result": {
@@ -469,7 +474,7 @@
     "heis": "3dc0750b4ab31def",
     "history": "2d45343916cd9d2e",
     "universe": "45af01eaf74ca9e0",
-    "screens": "ca4a68e73fb84163"
+    "screens": "4fea27a7356f45c0"
    }
   ]
  }

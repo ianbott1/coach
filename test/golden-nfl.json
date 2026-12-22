@@ -1,5 +1,5 @@
 {
- "fp": "682c4cb75b5d465c",
+ "fp": "8391e126d54ddc3f",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -1000,6 +1000,11 @@
    "fp": "682c4cb75b5d465c",
    "from": "484ff6637b02ddc4",
    "note": "Engine 59 becomes the default (round 167): football's four-man offensive line, the draft class drawn clear of the\nleague's names, and distinctLeague ranking a man seen at this draft above a newcomer generated later in the summer.\nTogether the last two took drafted men renamed after the board showed them from 78 of 388 to 0, a fault two testers\nreported independently.\n\nWhat moved in this FULL record, and why, measured rather than assumed:\n- BOTH FOOTBALLS move in every result field in every season, because the four-man line changes how drives play.\n- hockey, baseball and pro basketball are IDENTICAL IN SEASON 1 except for history, universe and screens, which is\n  names, and differ in everything from SEASON 2, the draft falling in the summer between.\n- college basketball and soccer move in universe (and soccer's screens) alone, and they do not draft.\n\nEngine 59 does NOT change who is drafted. On the same universe, 90 prospects at 58 and 90 at 59 carry identical\nratings: mean 44.811, min 42, max 58, the whole rating list string-equal. 20 of 90 names differ, first at slot 5.\nThe same people are drawn, 20 under a different name. Since the people are identical, the only thing left that can\nmove season 2 is the extra name draws consuming randomness.\n\nEvery older career is untouched: all three features are gated on ENGINE_V."
+  },
+  {
+   "fp": "8391e126d54ddc3f",
+   "from": "682c4cb75b5d465c",
+   "note": "Round 172: the free agency room for the four pro leagues (e8a5a4e1, 19 December) draws in the summer where the team screen used to. Measured RAW against the published build: 259 lines of difference in hockey's walk, \"Free agency / The first deal is signed\" in place of a 2027 team screen. Only the four pro leagues move, because cfb, ncaab and epl have no free agency."
   }
  ],
  "result": {
@@ -1014,7 +1019,7 @@
     "heis": "b8103d23f9762b99",
     "history": "3b120575eb790f4b",
     "universe": "874d6a5ae56312da",
-    "screens": "8c2e7ab453a0047d"
+    "screens": "5dd728028b0785b2"
    },
    {
     "year": 2027,
@@ -1026,7 +1031,7 @@
     "heis": "8b5b02f3963c7b31",
     "history": "34e8dde7734d625c",
     "universe": "3326806a4d252169",
-    "screens": "3b601837bd8198ea"
+    "screens": "dd7c5bdfac40f7b4"
    },
    {
     "year": 2028,
@@ -1038,7 +1043,7 @@
     "heis": "a33d50dd322dd068",
     "history": "78a379caed372444",
     "universe": "2a6ef494e5e5b5b1",
-    "screens": "86ee11671ba18cf8"
+    "screens": "498bf655d0c239ac"
    },
    {
     "year": 2029,
@@ -1050,7 +1055,7 @@
     "heis": "10441063a47972d9",
     "history": "aee2441820e87a5c",
     "universe": "5017272fb157f286",
-    "screens": "398bd122de493edb"
+    "screens": "81aa6ab805636542"
    }
   ],
   "Tennessee#2024": [
@@ -1064,7 +1069,7 @@
     "heis": "0ab53f232a9fc173",
     "history": "63bfbd78ec2b3792",
     "universe": "95c9af17b161f870",
-    "screens": "80a69fef033a80bb"
+    "screens": "e5c9ef05cc5dbbd9"
    },
    {
     "year": 2027,
@@ -1076,7 +1081,7 @@
     "heis": "87f2fcec3d84d3b3",
     "history": "2f26e2a923bfb0e1",
     "universe": "005c4d9dc846b6af",
-    "screens": "24d79cd0177f0bc0"
+    "screens": "b718b79edafc3e14"
    },
    {
     "year": 2028,
@@ -1088,7 +1093,7 @@
     "heis": "9db91b3de5159750",
     "history": "854d3545c60951ab",
     "universe": "716aad55207266f2",
-    "screens": "fa2cf26b922c9288"
+    "screens": "ab6f7c16bde3b61e"
    },
    {
     "year": 2029,
@@ -1100,7 +1105,7 @@
     "heis": "b1e5820c7c983ace",
     "history": "74c0868f21f220f6",
     "universe": "b95675f45218cbe7",
-    "screens": "cf54e58724514d2f"
+    "screens": "11b1a9c067ab098d"
    }
   ],
   "Detroit#777": [
@@ -1114,7 +1119,7 @@
     "heis": "31536b87ce23c0a1",
     "history": "2934b0c14c2d5684",
     "universe": "fc4af6eda827e747",
-    "screens": "7b720df20981c0ae"
+    "screens": "fdac0fa51241712d"
    },
    {
     "year": 2027,
@@ -1126,7 +1131,7 @@
     "heis": "8c17b405df00e0b5",
     "history": "ffe3e34e22d1a0bb",
     "universe": "7ac88af38666d531",
-    "screens": "02847b68e2988ae5"
+    "screens": "881ae55d02a2817a"
    },
    {
     "year": 2028,
@@ -1138,7 +1143,7 @@
     "heis": "a354db0b6be046b3",
     "history": "96bf6bfc53a5583e",
     "universe": "bda18d98dd888315",
-    "screens": "4bb4518169bbd523"
+    "screens": "fd0f139afe4c1caf"
    }
   ],
   "NY Giants#31337": [
@@ -1152,7 +1157,7 @@
     "heis": "021eb55f96b3f7a3",
     "history": "5d882a72cfafd13c",
     "universe": "8ec0b343d2c8a418",
-    "screens": "f345523e56de0fcd"
+    "screens": "16a622abeae32a52"
    },
    {
     "year": 2027,
@@ -1164,7 +1169,7 @@
     "heis": "4c5a89f0debf04f4",
     "history": "f4e40c2e98778d6f",
     "universe": "64aaeec1797a98c8",
-    "screens": "d6d9e82d06e37e2a"
+    "screens": "c81c21fbad0eec3c"
    },
    {
     "year": 2028,
@@ -1176,7 +1181,7 @@
     "heis": "058dec4389f14ea9",
     "history": "2d1fd64d5770a52e",
     "universe": "f4ad24cf0df69d4a",
-    "screens": "ad4ca486d4527eb3"
+    "screens": "6171d4d9b0807951"
    }
   ],
   "schedules#60": [

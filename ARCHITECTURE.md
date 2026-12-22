@@ -6807,6 +6807,35 @@ records that my `grep -E "(MATCH|got)"` produced "four false identical readings"
 MISMATCH line. The three I read as a literal MATCH line (cfb, ncaab, epl) are genuinely matching. The full-walk
 comparisons are unaffected, since those compared two builds' run hashes and never the stored files.
 
+**21. ROUND 172 RELEASE: the published pages.** Built `build.py site` (8 pages), parse-check 7 ok, the feedback
+line 1 in all eight, so this release restores it to the two live football pages held back on 15 December.
+
+- **Goldens.** The four pro-league fast AND full goldens re-recorded for the free agency room (item 20), note in
+  the file. All seven fast goldens then MATCH: cfb `50cb67144a39d95e`, nfl `29f442b3887274ff`, ncaab
+  `47ad5b5bf0b3a42f`, nba `a7ae5329b010a0f4`, nhl `46e53d6f41e8aa42`, mlb `a4dd6bc3b71d9249`, epl
+  `4392f062c4e43481`. Full, re-recorded: nfl `682c4cb75b5d465c`->`8391e126d54ddc3f`, nba
+  `032a12af03236517`->`e2857a03785a933e`, nhl `4d8b967adbfb78e1`->`cfcb55d4e10ef1c3`, mlb
+  `f1b0ee3359f205b6`->`ceac26a634afde0f`.
+- **Phone.** `SHOTS 28`, 0 MISSING, after clearing dist/phone. Read by eye, and then MEASURED, which is the gate
+  that counts: at the end of the scroll, in all seven, **nothing under the action bar and 0 clipped**
+  (`scratchpad/barclear.js`). Two things that looked like faults in the pictures were not: a faded box-score row at
+  the fold, and soccer's "Needs a decision" reading as an empty blue box. Measured, that card is `.attn`, 111px,
+  with real content ("Jake King is level with Mason Gray at CM") and `covered:false`. That is the third and fourth
+  time a picture has produced a fault that measurement then refuted.
+- **Root.** Copied; root vs dist/site byte-identical on every page both ways; no page WOULD BANNER; every title
+  screen shows its own stamp. The one `cmp` difference is `dist/index.html`, a stale gitignored build leftover the
+  tier never rebuilds, not part of what ships.
+- **Smoke.** `confirm-taps` MATCH, 195 checks. `regressions` on the root build: **5 FAIL, and ALL FIVE fail on the
+  published build too.** Four are the named known ones. The fifth, college football's shown chance, is NOT on that
+  list and looked new, so it was measured directly rather than assumed: the check is deterministic (`new RNG(3)`,
+  fixed opponent gaps, N=25), and run on both builds it gives **identical figures, mean -0.42pts, worst -27.7pts,
+  Miami (gap -275) shows 20% wins 48%, on BUILD_ID 7ee318d and e868ffc alike**. Pre-existing.
+- **Engine 59 ships, so the round's headline feature is DORMANT.** The built page reads
+  `const ENGINE_NOW=+((typeof process!=="undefined"&&process.env&&process.env.ENGINE_NOW)||59)` and a browser has
+  no `process`, so new careers are 59 and every `ENGINE_V>=63` gate (the out-of-position cost, the seat picker, the
+  diagram marking, soccer's bench cap and cross-unit move) is off in this release. What ships is what is ungated:
+  the football live-roster crash fix and the free agency room. Raising the number is Ian's open decision.
+
 **Nothing records a per-player position per season.** `seasonEntry` holds rec, result, champion, honours, group,
 score and coach, and its one `pos` is the club's LEAGUE TABLE position. So a converted man's history does not
 remember the conversion.
