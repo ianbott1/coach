@@ -239,6 +239,9 @@ function m3Take(w,key,now){
   const fills={}; M3.men.forEach(q=>{ fills[q.kit.fill]=(fills[q.kit.fill]||0)+1 });
   M3.men.forEach((q,i)=>{ const f=q.kit.fill, base=f+"|"+(q.o&&q.o.num!=null?q.o.num:"i"), k=n[base]=(n[base]||0)+1, p=w.at(q.px,q.py); if(sq)p[2]=m3Split(p[2]); if(k>1&&q.o&&q.o.num!=null)M3.dup=(M3.dup||0)+1;
     const m={id:base+(k>1?"#"+k:""),x:p[0],z:p[2],kit:q.kit,o:q.o||{},pose:q.pose,pu:q.pu,own:q.own,star:q.star,solo:K==="hockey"?!!(q.o&&q.o.gk):fills[f]===1}; F.men.push(m); F.by[m.id]=m; if(q.ev)q.ev.forEach(([kind,kk])=>{ if(!M3.once.has(kk)){ M3.once.add(kk); M3.evs.push({id:m.id,kind,t:T}) } }) });
+  // between plays: the offence breaks from behind the ball and jogs up to the line, the defence shifts across from it, and all are set before the snap
+  if(sq&&F.hint.wk&&M3.ball){ const [t0,tr,pi,sd]=F.hint.wk, bz=m3Split(w.at(M3.ball.px,M3.ball.py)[2]), bx=w.at(M3.ball.px,M3.ball.py)[0], B=pi>0?hlEase(m3ck(t0/1.5,0,1)):1, of=w.kits[sd].fill, back=-F.hint.dir;
+    F.men.forEach(m=>{ const h=strHash(m.id+"|wk|"+pi)>>>0, st=(h%5)*0.09; if(m.kit.fill===of){ const wd=Math.abs(m.z-bz), u=hlEase(m3ck((tr-0.85-st)/2,0,1))*B; m.x+=back*u*(wd>9?2.4:4.3); m.z+=(bz-m.z)*u*(wd>9?0.16:0.34) } else { const u=hlEase(m3ck((tr-0.7-st*2)/1.7,0,1))*B, dl=Math.abs(m.x-bx)<2.5; m.x-=back*u*(dl?1.5:1.0+(h>>>4)%3*0.5); m.z+=u*(dl?0.5:1.7)*((h>>>7)%2?1:-1) } }) }
   // two men are never in the same place: the spots come from shapes that cross, so men too near are eased apart (the man at the ball holds his ground)
   if(K!=="football"&&K!=="baseball"){ const R=K==="basketball"?0.84:K==="hockey"?1.05:0.8, A=F.men, bp=M3.ball?w.at(M3.ball.px,M3.ball.py):null; let bi=-1, bd=1.6; if(bp)A.forEach((m,i)=>{ const d=Math.hypot(m.x-bp[0],m.z-bp[2]); if(d<bd){ bd=d; bi=i } });
     for(let it=0;it<2;it++)for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){ const p=A[i],q=A[j]; let dx=q.x-p.x, dz=q.z-p.z; const d=Math.hypot(dx,dz); if(d>=R)continue; const h=(strHash(p.id+q.id)>>>0)%628/100, k=Math.max(0,1-d/0.3); dx=(d>1e-4?dx/d:0)*(1-k)+Math.cos(h)*k; dz=(d>1e-4?dz/d:0)*(1-k)+Math.sin(h)*k; const n=Math.hypot(dx,dz)||1, g=(R-d)*0.5, wi=i===bi?0:j===bi?2:1, wj=2-wi; p.x-=dx/n*g*wi; p.z-=dz/n*g*wi; q.x+=dx/n*g*wj; q.z+=dz/n*g*wj } }
@@ -284,9 +287,10 @@ function m3Man(q,w,T,dt,B,own){
   // what he's doing
   const A={tw:0,cr:0,lean:null,jump:0,tilt:0,ta:0,L:null,R:null,wL:0,wR:0,foot:null,wF:0,wide:0,face:null,st:0,stU:0,bat:null}, arm=(side,t,wt)=>{ if(wt>A["w"+side]){ A[side]=t; A["w"+side]=wt } }, loc=v=>{ const f=v[0]-p[0], z=v[2]-p[1]; return [(f*Math.cos(s.ang)+z*Math.sin(s.ang))/k,(-f*Math.sin(s.ang)+z*Math.cos(s.ang))/k,v[1]/k] };
   const foe=!xt&&M3.lastRel&&own&&!mine&&q.kit.fill!==(own.split("|")[0]), keeper=q.solo&&(K==="soccer"||K==="hockey"), slow=1-m3ck((sp-1.5)/3,0,1);
-  if(q.pose==="line"){ A.cr=0.8; A.lean=1.05; arm("R",[0.62,0.1,0.1],1); arm("L",[0.35,-0.2,0.55],1); A.wide=0.12; A.face=q.pu }
-  else if(q.pose==="ready"){ A.cr=0.32*slow; A.lean=0.35; arm("R",[0.34,0.18,0.78],slow); arm("L",[0.34,-0.18,0.78],slow); A.wide=0.08; A.face=q.pu }
-  else if(q.pose==="under"){ A.cr=0.2; A.lean=0.25; arm("R",[0.42,0.08,1.0],1); arm("L",[0.42,-0.08,1.0],1); A.face=q.pu }
+  if(q.pose==="line"||q.pose==="ready"||q.pose==="under"){ const to=sp<1.1?1:0; s.set=s.set==null||M3.fr-s.sf>30?to:s.set+(to-s.set)*Math.min(1,dt*(to?5.5:9)); s.sf=M3.fr; const v=hlEase(m3ck(s.set,0,1));   // he gets down into his stance once he's there
+    if(v>0.02){ if(q.pose==="line"){ A.cr=0.8*v; A.lean=0.05+v; arm("R",[0.62,0.1,0.1],v); arm("L",[0.35,-0.2,0.55],v); A.wide=0.12*v }
+      else if(q.pose==="ready"){ A.cr=0.32*v; A.lean=0.05+0.3*v; arm("R",[0.34,0.18,0.78],v); arm("L",[0.34,-0.18,0.78],v); A.wide=0.08*v }
+      else { A.cr=0.2*v; A.lean=0.05+0.2*v; arm("R",[0.42,0.08,1.0],v); arm("L",[0.42,-0.08,1.0],v) } } if(sp<2.2||v>0.4)A.face=q.pu }
   else if(q.pose==="block"){ if(sp<4){ // the hand fight: stronger men sit lower and lean in harder, the feet never stop, the hands punch and re-grip
       const st=s.at("str",0.5), n=s.h%7, a=T*(8+st*3)+n, j=0.09*Math.sin(T*5.3+n*1.7), up=0.08*Math.sin(T*3.1+n); A.cr=0.26+0.18*st+0.05*Math.sin(T*2.7+n); A.lean=0.32+0.3*st+0.08*Math.sin(T*2.2+n*2); A.wide=0.13; arm("L",[0.5+j,-0.17,1.26+up],1); arm("R",[0.5-j,0.17,1.26-up],1); A.tw=0.16*Math.sin(T*2.9+n);
       const sd=Math.sin(a)>0?1:-1; A.foot=[0.06*Math.cos(a),sd*0.24,0.15*Math.abs(Math.sin(a))]; A.footSide=sd; A.wF=0.9; A.face=q.pu } }
