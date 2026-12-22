@@ -249,6 +249,7 @@ function hlDraw(c,t){
   const cv=HL.cv, x=HL.x; if(!cv||!x)return; const dpr=cv.width/(parseFloat(cv.style.width)||cv.width);
   x.setTransform(dpr,0,0,dpr,0,0); const W=cv.width/dpr, H=cv.height/dpr;
   HLK.t=t; if(!(typeof live!=="undefined"&&live&&live.pb&&live.pb.frozen!=null&&HLK.now))HLK.now=Date.now();   // round 103: a full match paused mid-stretch holds still (the ring round the man on the ball stops pulsing too); stepping plays on
+  if(typeof m3On==="function"&&m3On()){ try{ m3Frame(x,W,H,dpr,q=>{ if(c)HL_SPORT.frame(q,W,H,c,t); else HL_SPORT.idle(q,W,H) }); return }catch(e){ M3.err=String(e&&e.stack||e); M3.ok=false; M3.rec=false } }
   try{ hlPitch(x,W,H,dpr);
     /* round 154: the weather. The tint sits between the surface and the players, so a side is drawn ON the
        wet pitch rather than under the rain; the falling goes over everything at the end, because rain between
@@ -363,6 +364,7 @@ function hlKit(team,alt){
 /* a player from above: a shadow, a shaded disc in the kit, a trim ring, the number; the one the moment is about gets
    a ring and his name. o: {num, label, hot, dir (radians: which way he faces), alpha} */
 function hlPlayer(x,px,py,r,kit,o){
+  if(typeof M3!=="undefined"&&M3.rec){ M3.men.push({px,py,r,kit,o}); return }
   o=o||{}; x.save(); if(o.alpha!=null)x.globalAlpha=o.alpha;
   // a keeper's dive: the body laid out along the dive, a blur behind it
   // round 80: laid out, not grown (Ian: the goalie grew as he dived): longer by up to 45% and thinner, about the same size
@@ -400,6 +402,7 @@ function hlRound(x,l,t,w,h,r){ x.beginPath(); x.moveTo(l+r,t); x.lineTo(l+w-r,t)
 /* the ball: its shadow on the ground (further and softer the higher it is), a trail behind it, the ball shaded.
    trail: screen points, oldest first. o: {fill, ring, kind:"ball"|"puck"|"oval"} */
 function hlBall(x,px,py,r,lift,trail,o){
+  if(typeof M3!=="undefined"&&M3.rec){ M3.ball={px,py,lift:lift||0,o:o||{}}; return }
   o=o||{}; const fill=o.fill||"#FFFFFF";
   if(trail&&trail.length>1){ for(let i=1;i<trail.length;i++){ const a=i/trail.length; x.beginPath(); x.moveTo(trail[i-1][0],trail[i-1][1]); x.lineTo(trail[i][0],trail[i][1]);
     x.strokeStyle=`rgba(255,255,255,${0.42*a})`; x.lineWidth=r*1.3*a; x.lineCap="round"; x.stroke() } }
@@ -414,6 +417,7 @@ function hlPath(x,pts,col,dash,w){ if(!pts||pts.length<2)return; x.save(); x.set
   x.beginPath(); pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.stroke(); x.restore() }
 /* the score bug, top left, as a broadcast has it: two colour chips, the abbreviations, the score, the clock */
 function hlBug(x,W,H,o){
+  if(typeof M3!=="undefined"&&M3.rec){ M3.hud.push(q=>hlBug(q,W,H,o)); return }
   const fs=Math.max(10,Math.round(W/44)), pad=fs*0.5, ab=t=>(LEAGUE.abbr&&LEAGUE.abbr[t])||String(t||"").replace(/[^A-Za-z ]/g,"").split(" ").filter(Boolean).map((w,i,a)=>a.length>1?w[0]:w.slice(0,3)).join("").slice(0,3).toUpperCase();
   x.save(); x.font=`700 ${fs}px 'Barlow Condensed',Impact,sans-serif`; x.textBaseline="middle";
   const cells=[[ab(o.home),o.hk],[String(o.hs),null],[ab(o.away),o.ak],[String(o.as),null]];
@@ -427,6 +431,7 @@ function hlBug(x,W,H,o){
   x.restore() }
 /* the moment's headline, bottom centre: slides up in the team's colour and holds. s: 0..1 of its own time */
 function hlBanner(x,W,H,text,kit,s){
+  if(typeof M3!=="undefined"&&M3.rec){ M3.hud.push(q=>hlBanner(q,W,H,text,kit,s)); return }
   if(!text)return; const e=hlEase(Math.min(1,s*4)), fs=Math.max(15,Math.round(W/27)), bh=fs*1.6, y=H-bh-10+(1-e)*(bh+14);
   x.save(); x.globalAlpha=e; x.font=`800 ${fs}px 'Barlow Condensed',Impact,sans-serif`; const tw=Math.min(W-24,x.measureText(text).width+fs*1.6), l=(W-tw)/2;
   x.fillStyle="rgba(10,12,18,.86)"; hlRound(x,l,y,tw,bh,6); x.fill();
@@ -457,13 +462,14 @@ function hlKits(home,away){
   return [H,A] }
 /* the line of commentary across the top, under the bug's height when there is one */
 function hlTicker(x,W,H,text,top){
+  if(typeof M3!=="undefined"&&M3.rec){ M3.hud.push(q=>hlTicker(q,W,H,text,top)); return }
   if(!text)return; const fs=Math.max(10,Math.round(W/52)); x.save(); x.font=`500 ${fs}px 'Barlow',system-ui,sans-serif`; x.textBaseline="middle"; x.textAlign="left";
   let tt=text; while(tt.length>8&&x.measureText(tt).width>W-24)tt=tt.slice(0,-2); if(tt!==text)tt=tt.replace(/\s*\S*$/,"")+"\u2026";
   const y=top||8, h=fs*1.7, tw=x.measureText(tt).width+16, l=top>8?W-tw-8:8; x.fillStyle="rgba(10,12,18,.7)"; hlRound(x,l,y,tw,h,4); x.fill(); x.fillStyle="#E9ECF2"; x.fillText(tt,l+8,y+h/2+1); x.restore() }
 /* shared drawing */
 /* round 114 (Ian: celebrations): a burst around the scorer as his team-mates reach him, in his side's colour, growing and
    fading over u 0..1. Drawing only. */
-function hlCheer(x,px,py,r,ink,u){ if(!(u>0)||u>=1)return; x.save(); const n=12, R0=r*1.6, R1=r*(1.6+4.2*u);
+function hlCheer(x,px,py,r,ink,u){ if(typeof M3!=="undefined"&&M3.rec){ if(u>0&&u<1)M3.hud.cheer=true; return } if(!(u>0)||u>=1)return; x.save(); const n=12, R0=r*1.6, R1=r*(1.6+4.2*u);
   x.globalAlpha=Math.max(0,0.9*(1-u)); x.lineCap="round";
   [["rgba(0,0,0,.55)",Math.max(3,r*0.6)],["#F2D24B",Math.max(1.5,r*0.32)]].forEach(([st,lw])=>{ x.strokeStyle=st; x.lineWidth=lw;
     for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+u*0.6, a0=R0+(R1-R0)*0.45; x.beginPath(); x.moveTo(px+Math.cos(a)*a0,py+Math.sin(a)*a0); x.lineTo(px+Math.cos(a)*R1,py+Math.sin(a)*R1); x.stroke() } });

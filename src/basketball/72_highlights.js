@@ -460,5 +460,5 @@ const HL_SPORT=(function(){
     const S0=shownAt(L); if(S0&&S0.at&&D.indexOf(S0.d)<0)one(S0.d,S0.at);
     const TT={}; [g.home,g.away].forEach(tm=>{ const R=Object.values(rows).filter(r=>r.tm===tm), s=k=>R.reduce((t,r)=>t+(r[k]||0),0); TT[tm]=[["Points",s("pts")],["Rebounds",s("reb")],["Steals",s("stl")],["Threes made",s("tpm")]] });   // round 121: team totals
     const T=lsOut(rows,(a,b)=>b.pts-a.pts||b.reb-a.reb,r=>r.pts||r.reb||r.stl?`${r.pts} pts, ${r.reb} reb${r.stl?", "+r.stl+" stl":""}${r.tpm?", "+r.tpm+" 3PM":""}`:""); T.__team=TT; T.__rows=rows; return T }
-  return {liveStats, liveLines, drawPos:()=>pbDraw.pos||null, pbSpan:spanOf, pbPlan, reveal:0.86, collapseIdle:true, ambient:true, leadIn:true, fullMs:13000, playback, namesOf, aspect:0.54, clips, pitch, idle, frame, headClock, allLabel:"Every big basket", fullLabel:"Full game", goalsLabel:"Crunch time"};
+  return {liveStats, liveLines, drawPos:()=>pbDraw.pos||null, pbSpan:spanOf, pbPlan, reveal:0.86, collapseIdle:true, ambient:true, leadIn:true, fullMs:13000, playback, namesOf, m3:"basketball", aspect:0.54, clips, pitch, idle, frame, headClock, allLabel:"Every big basket", fullLabel:"Full game", goalsLabel:"Crunch time"};
 })();

@@ -886,7 +886,7 @@ const HL_SPORT=(function(){
     /* round 151, for measurement only (as drivePos is): which roster man stands in each defensive clip slot,
        so a test can say whether the missed tackle can ever fall on the first-choice men */
     defMap:(L,d)=>{ try{ const c=(clips(L,d,"full")||[]).find(x=>x.kind==="drive");
-      return c?{dri:(c.dri||[]).slice(),dnm:(c.dnm||[]).slice(),opp:c.opp,ori:(c.ori||[]).slice(),onm:(c.onm||[]).slice(),offN:(c.offN||[]).slice(),tm:c.tm}:null }catch(e){ return null } }, replaces:".field", collapseIdle:true, ambient:true, fullMs:700, aspect:0.46,   // round 99: Full match offered (each drive played snap by snap); nothing drawn between drives
+      return c?{dri:(c.dri||[]).slice(),dnm:(c.dnm||[]).slice(),opp:c.opp,ori:(c.ori||[]).slice(),onm:(c.onm||[]).slice(),offN:(c.offN||[]).slice(),tm:c.tm}:null }catch(e){ return null } }, replaces:".field", collapseIdle:true, ambient:true, fullMs:700, m3:"football", aspect:0.46,   // round 99: Full match offered (each drive played snap by snap); nothing drawn between drives
            clips, pitch, idle, frame, headClock, footText, headLive, allLabel:"Every big play", fullLabel:"Full game", goalsLabel:"Late touchdowns",
            namesOf:(L,d)=>d&&Array.isArray(d._pb)?d._pb:null, playText, leadUp, playsFor:(L,d)=>{ const out=clips0(L,d,"full"); const c=mkDrive(L,d,out); return c?{plays:c.plays,start:c.start,end:c.end,left:c.left,forced:c.forced,conv:c.conv,rec:c.rec,next:out.map(o=>({kind:o.kind,los:o.los,togo:o.togo,len:o.len}))}:null }};
 })();
