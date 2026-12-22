@@ -18,21 +18,21 @@ the illusion, and fix that.
 
 **Next action:** queue item 1 below, then down the list. Film every change with a real GPU before calling it done.
 
-**Done (23:36, 21 December):** the 3D view in all seven, sculpted men with their own faces and hair, 3D photos, replays and
-reaction shots, moves chosen by each man's own attributes, closer cameras, a real line of scrimmage, a rebuilt swing,
-officials, coaches and the real reserves on the bench (`97_show3d.js`), home runs into the seats, a drawn crowd that rises,
-match sound on the existing sound switch. Seven fast goldens MATCHED at `25d14e32`, not rerun since. The sound has not
-been listened to or measured. Not tested on a real phone.
+**Done (00:37, 22 December):** the 3D view in all seven, sculpted men with their own faces and hair, 3D photos, moves chosen
+by each man's own attributes, officials, coaches and the real reserves on the bench (`97_show3d.js`), stadium bowls, aisles
+and screens, home runs into the seats, match sound on the existing switch, day, dusk, grey and night skies, replays with a
+second angle, football's formations and fronts drawn from the named call, a high sideline camera, the opening tip, faceoffs
+that hold, and an opener for every full match: the ground with the two names, then along both line-ups (a click skips it).
+Checked: seven fast goldens MATCHED at `c26bb7a5`, not rerun since. 60 frames a second at phone and desktop size on this
+Mac (five sports). Skip, pause, resume and the opener's own end: four sports, no page errors. Not tested on a real phone.
+Nobody has listened to the sound by ear.
 
 ### THE UNBLOCKED QUEUE
-- 1. Stadiums: crowd brightness, seats that keep their size round a bend, aisles, outfield wall, video screen, floodlights.
-- 2. Match sound: measure levels from a recording, no clipping, silent when paused, hidden or switched off.
-- 3. Watch a full stretch in each of the seven and fix what breaks the illusion: soccer kick-off, stale captions, clumps of men in basketball, hockey faceoffs, football tackles and line play, baseball fielding.
-- 4. A second replay angle for the biggest moments.
-- 5. Phone width (390px) and speed after all of it.
-- 6. On a separate branch from `offseason-scenes`: the sim penalty (baseball -13.1 wins, hockey -9.2), same-club test first.
-- 7. Freeze: seven fast goldens must MATCH unrecorded, the highlight browser tests, one tier, morning report with pictures.
-- 8. Then more: tap a photo for a full-body view, staff photos in 3D, a stadium per club size, kit patterns, walk-outs and anthems.
+- 1. Watch full stretches again and fix what breaks the illusion: soccer men far from the camera, name clutter, baseball fielding plays, football huddles, "MISSED TACKLE" tags.
+- 2. Measure the match sound again after the louder bed, groan and squeaks (no clipping, silent when paused).
+- 3. On a separate branch from `offseason-scenes`: the sim penalty (baseball -13.1 wins, hockey -9.2), same-club test first.
+- 4. Freeze: seven fast goldens must MATCH unrecorded, the highlight browser tests, `three-d.js`, one tier, morning report with pictures.
+- 5. Then more: tap a photo for a full-body view, staff photos in 3D, a stadium per club size, kit patterns, walk-outs and anthems.
 
 ### DECIDED OVERNIGHT, FOR REVIEW
 - 3D is on by default where a real GPU is present, with a switch back to flat.
@@ -41,6 +41,10 @@ been listened to or measured. Not tested on a real phone.
 - 3D photos take the place of the drawn faces only where 3D works; the drawn faces stay as the fallback.
 
 - Match sound follows the existing sound switch, so it is on where sound is on.
+- Each match gets its own hour of day by a hash of the fixture; domes and arenas stay under lights.
+- The opener plays only in full match, at slow and normal speed. Visitors first and "at" in the American games, home first and "v" in soccer.
+- One football play in three is shown from the high sideline camera.
+- The Mac was put to sleep at 23:43 on 21 December and work stalled until 00:13; `caffeinate` holds it awake until about 08:15, screen dark, no settings changed.
 - Real reserves sit on the bench from the roster; officials have generated names and faces and are never labelled.
 
 ### WAITING ON IAN
