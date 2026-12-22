@@ -333,7 +333,7 @@ const HL_SPORT=(function(){
         on.forEach((nm,i)=>{ if(nm)men.push({nm,p:along(i+1+leadAt(pt,i+1))}) });
         men.push({nm:q.nm,p:BOX.slice(),isB:true,box:true}) }
       else { // the play
-        if(o==="k"||o==="bb"||o==="hbp"){ ball=MITT.slice() } else { const bb=bsBallAt(G,t); if(bb){ ball=bb.p; lift=bb.lift } }
+        if(o==="k"||o==="bb"||o==="hbp"){ ball=MITT.slice() } else { const bb=bsBallAt(G,t); if(bb){ ball=bb.p; lift=bb.lift } if(o==="hr"&&t>0)m3Hint({hr:[t/4.2,365+strHash(String(q.nm)+"|"+q.h+"|"+q.a)%75]}) }
         Object.keys(G.fl).forEach(i=>G.fl[i].forEach(([t0,t1,a,b])=>{ if(t>=t0)fpos[i]=bsL(a,b,(t-t0)/Math.max(0.05,t1-t0)) }));
         if(G.tO&&t>G.tO+0.8&&o==="out"){ }   // the fielders keep their places till the next pitch (the cap walks them back)
         G.run.forEach(R0=>{ const lead=0.2*Math.max(0,1-t/0.6);
@@ -450,7 +450,7 @@ const HL_SPORT=(function(){
       if(K==="go"&&i===gbTo){ const s=Math.min(1,Math.max(0,(t-tp)/(0.42-tp))); q=[hlLerp(p[0],p[0]+(HOME[0]-p[0])*0.12,s),hlLerp(p[1],p[1]+(HOME[1]-p[1])*0.12,s)] }
       if(K==="sf"&&i===1&&t>tl)q=[0.5,hlLerp(0.95,0.91,Math.min(1,(t-tl)/0.1))];
       const [px,py]=P(q[0],q[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",c.fn&&c.fn[i]?{num:c.fn[i][0],sub:c.fn[i][1]}:null); if(i===1&&(t<tp+0.03||K==="kk"))m3Pose("mitt"); if(i===0&&t<tp*0.5)m3Pose("pitch",0.85+t/tp*0.7) });
-    if(t<tp+0.02||K==="kk")m3Hint({pitch:1});
+    if(t<tp+0.02||K==="kk")m3Hint({pitch:1}); if(K==="hr"&&t>tp)m3Hint({hr:[(t-tp)/(tl-tp),c.ft||395]});
     // the batter and the runners, by name (round 70)
     const after=Math.max(0,(t-tp)/(1-tp)), hitN=c.e.hit||1;
     let bRun=K==="hr"?after*4:K==="hit"?after*Math.min(3,hitN):K==="sf"||K==="fo"?Math.min(0.7,after*1.4):K==="dp"||K==="go"?Math.min(0.95,after*1.3):0;

@@ -1,0 +1,62 @@
+/* ===== EVERYONE ELSE AT THE MATCH, AND ITS SOUND =====
+   Ian: "I am watching the actual sports game and every detail is fully realistic". The officials, each where his sport puts
+   him; the coaches on the touchline; the real reserves on the bench (the men their photos show); and the noise. All of it is
+   drawing and sound: it reads where the ball is and knows nothing else. */
+const M3X={st:{},key:null};
+const m3Off=(shirt,pant,o)=>Object.assign({shirt,trim:pant,num:[0.8,0.8,0.8],short:pant,dark:pant,pant,lid:[0.015,0.015,0.02]},o||{});
+/* an official or a coach in long trousers, whatever the sport's own men wear */
+function m3Cx(w,q){ const k=(q.cap?1:0)+(q.skate?2:0), Z=w.cx=w.cx||{}; return Z[k]=Z[k]||Object.assign({},w.C,{tank:0,pads:0,helmet:0,cap:q.cap?1:0,skate:q.skate?1:0}) }
+function m3ExtPose(q,A,arm,s,T,slow){ const up=M3.party&&M3.party.fill===q.kit.fill, v=s.h%5;
+  if(q.pose==="sit"&&!up){ A.cr=1.34; A.sit=1; A.lean=v===1?0.55:v===2?-0.1:0.16; A.face=q.pu; if(v===1){ arm("L",[0.42,-0.05,0.72],1); arm("R",[0.42,0.05,0.72],1) } else if(v===2){ arm("L",[0.2,0.1,0.95],1); arm("R",[0.22,-0.1,0.9],1) } else { arm("L",[0.36,-0.17,0.6],1); arm("R",[0.36,0.17,0.6],1) } if(q.lift)A.jump=q.lift }
+  else if(q.pose==="ump"){ A.cr=0.5; A.lean=0.42; A.wide=0.14; A.face=q.pu; arm("L",[0.3,-0.2,0.72],1); arm("R",[0.3,0.2,0.72],1) }
+  else if(q.pose==="td"){ arm("L",[0.05,-0.2,2.1],1); arm("R",[0.05,0.2,2.1],1) }
+  else if(q.pose==="point"){ A.face=q.pu; arm("R",[0.62,0.05,1.42],1) }
+  else if(q.pose==="stand"&&!up){ if(q.lift)A.jump=q.lift; const c=(T*0.11+(s.h%37)/37)%1, m=c<0.55?v:(v+2)%5; if(m===0||m===3){ arm("L",[0.23,0.1,1.17],slow); arm("R",[0.25,-0.1,1.12],slow) } else if(m===1){ arm("L",[-0.02,-0.27,0.98],slow); arm("R",[-0.02,0.27,0.98],slow); } else if(m===2&&q.boss){ const b=Math.sin(T*3.1+s.h); arm("R",[0.55,0.1,1.35+0.12*b],slow); arm("L",[0.12,-0.24,0.95],slow) } } }
+/* one that moves: it makes for a spot at a man's pace */
+function m3Go(id,x,z,dt,vmax){ let p=M3X.st[id]; if(!p||Math.hypot(p[0]-x,p[1]-z)>20)p=M3X.st[id]=[x,z,0,0]; const dx=x-p[0], dz=z-p[1], d=Math.hypot(dx,dz), v=d<0.7?0:Math.min(vmax||6,(d-0.4)*1.5), k=Math.min(1,dt*4); p[2]+=((d?dx/d*v:0)-p[2])*k; p[3]+=((d?dz/d*v:0)-p[3])*k; p[0]+=p[2]*dt; p[1]+=p[3]*dt; return p }
+function m3Crew(w,T,dt,b,men,SF){
+  const C=w.C, K=w.K, L=[], X=C.len/2, Z=C.wid/2, k0=m3Kit(w.kits[0]), k1=m3Kit(w.kits[1]), tm=w.teams||["home","away"], far=(a,c)=>Math.abs(a[0]-c[0])+Math.abs(a[1]-c[1])+Math.abs(a[2]-c[2]);
+  const off=(id,x,z,c,o)=>L.push(Object.assign({id:"off|"+K+"|"+(tm[0]||"")+"|"+id,ext:"off",kit:{fill:"#official"},o:{},x,z,c},o||{})), go=(id,x,z,c,o,v)=>{ const p=m3Go(id,x,z,dt,v); off(id,p[0],p[1],c,Object.assign({v:p},o||{})) };
+  const bx=b[0], bz=b[2], hint=SF.hint||{}, black=[0.012,0.012,0.015];
+  if(K==="soccer"){ if(!w.rk)w.rk=[[0.6,0.72,0.04],black,[0.02,0.42,0.6],[0.62,0.12,0.02]].map(c=>[Math.min(far(c,k0.shirt),far(c,k1.shirt)),c]).sort((a,c)=>c[0]-a[0])[0][1]; const c=m3Off(w.rk,black);
+    go("ref",bx*0.86-Math.sign(bx||1)*3,bz*0.45+(bz>0?-9:9),c,null,6.6); [1,-1].forEach(s=>{ const xs=men.map(q=>q.x*s).sort((a,c)=>c-a), x=m3ck(Math.max(xs[1]||0,bx*s),0,X-0.5)*s; go("ar"+s,x,-s*(Z+0.9),c,null,7) }) }
+  else if(K==="football"&&!hint.fg){ const d=hint.dir||1, lx=M3.lx0!=null?M3.lx0:bx, st=m3Off([0.8,0.8,0.8],black,{stripe:1}), o={cap:1,pose:M3.party?"td":null}, dn=(bx-lx)*0.7; const wh=m3Off([0.8,0.8,0.8],black,{stripe:1,lid:[0.85,0.85,0.85]});
+    go("r",lx-d*11+dn,7.5,wh,o); go("u",lx-d*10+dn,-7.5,st,o); go("dj",lx+dn,Z+0.6,st,o); go("lj",lx+dn,-Z-0.6,st,o); go("sj",lx+d*17+dn,Z-0.8,st,o); go("fj",lx+d*17+dn,-Z+0.8,st,o); go("bj",m3ck(lx+d*23+dn,-X-5,X+5),3,st,o) }
+  else if(K==="basketball"){ const c=m3Off([0.3,0.31,0.33],black); if(Math.abs(bx)>2.5||!M3X.bd)M3X.bd=bx<0?-1:1; const d=M3X.bd; go("lead",d*(X+0.75),-4.6,c,null,7); go("slot",d*7.6,Z+0.5,c,null,7); go("trail",d*2.6,-Z+0.4,c,null,7) }
+  else if(K==="hockey"){ const c=m3Off([0.8,0.8,0.8],black,{stripe:1}), o={skate:1,icehat:1}; if(Math.abs(bx)>5||!M3X.bd)M3X.bd=bx<0?-1:1; const d=M3X.bd; go("r1",d*(X-3.4),bz>0?-Z+1.6:Z-1.6,c,o,8); go("r2",m3ck(bx-d*13,-20,20),bz>0?-Z+2:Z-2,c,o,8); go("l1",-7.4,-Z+0.9,c,o); go("l2",7.4,Z-0.9,c,o) }
+  else if(K==="baseball"){ const c=m3Off(black,[0.12,0.12,0.13]), o={cap:1}; off("hp",0.25,3.5,c,{cap:1,pose:hint.pitch?"ump":null,pu:-Math.PI/2}); go("1b",23.5,-25,c,o); go("2b",hint.pitch?-5:-3,-44,c,o); go("3b",-23.5,-25,c,o);
+    const f=M3.bat, s=f===w.kits[1].fill?1:0; if(f)[[25.5,-14],[-25.5,-14]].forEach((p,i)=>L.push({id:"bc|"+tm[s]+i,ext:"off",kit:{fill:f},o:{num:i?14:52},x:p[0],z:p[1],c:s?k1:k0,cap:1,pose:"stand",age:51})) }
+  // the two benches: the men who didn't start, and the coach
+  if(!M3.q&&w.teams&&K!=="baseball"){ const on={}; men.forEach(q=>{ if(q.o.num!=null)on[q.kit.fill+"|"+q.o.num]=1 });
+    if(!w.bn)w.bn=[0,1].map(s=>{ const R=typeof SEA!=="undefined"&&SEA&&SEA.roster&&SEA.roster[tm[s]]||[]; return R.map((p,i)=>p?shirtNo(tm[s],i):null).filter(n=>n!=null).reverse() });
+    const n={soccer:8,football:15,basketball:7,hockey:9}[K]; [0,1].forEach(s=>{ const kt=w.kits[s], c=s?k1:k0, sd=s?1:-1, nos=w.bn[s].filter(z=>!on[kt.fill+"|"+z]).slice(0,n), boss=m3Off(K==="soccer"?[0.02,0.022,0.03]:K==="football"?c.dark:[0.03,0.035,0.055],K==="football"?[0.3,0.26,0.18]:[0.025,0.028,0.04],{lid:c.shirt});
+      nos.forEach((no,i)=>{ const e={id:"sub|"+tm[s]+"|"+no,ext:"sub",kit:kt,o:{num:no},c,pose:"sit",pu:Math.PI/2};
+        if(K==="soccer"){ e.x=sd*(8+i*0.95); e.z=-Z-2.7 } else if(K==="basketball"){ e.x=sd*(5.6+i*0.86); e.z=-Z-0.85 } else if(K==="hockey"){ e.x=sd*(2.2+i*0.8); e.z=-Z-0.95; e.lift=0.3; if(i%4===3)e.pose="stand" }
+        else { const z=s?1:-1; e.pose="stand"; e.x=-17+i*2.35+((i*7)%5)*0.22; e.z=z*(Z+2.1+((i*5)%3)*0.75) } L.push(e) });
+      const at=K==="soccer"?[sd*6.2,-Z-1.5]:K==="basketball"?[sd*(4.6+Math.sin(T*0.13+s)*0.5),-Z-0.45]:K==="hockey"?[sd*6,-Z-1.35]:[2+s*3,(s?1:-1)*(Z+1.4)], p=K==="soccer"||K==="basketball"?m3Go("boss"+s,m3ck(bx*0.12+at[0],sd>0?3.4:-9,sd>0?9:-3.4),at[1],dt,1.5):null;
+      L.push({id:"coach|"+tm[s],ext:"off",boss:1,kit:{fill:kt.fill},o:{},x:p?p[0]:at[0],z:p?p[1]:at[1],v:p,c:boss,cap:K==="football",pose:"stand",lift:K==="hockey"?0.35:0,age:54}) }) }
+  return L }
+function m3Show(w,T,dt,b,men,SF){ if(M3X.key!==w.key){ M3X.key=w.key; M3X.st={}; M3X.bd=0 } const L=m3Crew(w,T,dt,b||[0,0,0],men,SF), e=M3.eye, V=M3.vdir; M3.xT=T; M3.xp={}; let n=0;
+  L.forEach(q=>{ M3.xp[q.id]=[q.x,q.z,q.v?q.v[2]:0,q.v?q.v[3]:0]; q.nd=9; if(e&&V){ const dx=q.x-e[0], dz=q.z-e[2], f=dx*V[0]+dz*V[2]; if(f<2.6||(M3.camK==="party"&&Math.hypot(dx,dz)<4)||Math.abs(dx*V[2]-dz*V[0])>f*M3.vw+3)return } n++; m3Man(q,w,T,dt,b,null) }); M3.xn=n; M3.xp={} }
+
+/* ---- the noise: a crowd that swells as the ball gets somewhere, and what the ball and the men do ----
+   One loop of made noise through two filters; every setting is also told to fade, so when the pictures stop so does the sound. */
+let M3S=null;
+function m3Hear(w,T,bl,SF,RP){ if(typeof audio!=="function"||typeof document!=="undefined"&&document.hidden)return; const n=M3X.sn=(M3X.sn||0)+1; if(typeof soundOn==="function"&&!soundOn())return; if(typeof live!=="undefined"&&live&&live.paused)return;
+  const ac=audio(); if(!ac||ac.state!=="running")return; const t=ac.currentTime, K=w.K, C=w.C;
+  try{ if(!M3S||M3S.ac!==ac){ const s=ac.createBufferSource(), buf=ac.createBuffer(1,ac.sampleRate*5,ac.sampleRate), d=buf.getChannelData(0); let a=0; for(let i=0;i<d.length;i++){ a=a*0.93+(Math.random()*2-1)*0.37; d[i]=a*(0.75+0.25*Math.sin(i/ac.sampleRate*2.51)*Math.sin(i/ac.sampleRate*6.28)) } for(let i=0;i<4000;i++){ const u=i/4000; d[i]=d[i]*u+d[d.length-4000+i]*(1-u) } s.buffer=buf; s.loop=true; s.loopEnd=5-4000/ac.sampleRate;
+      const mk=(f,q)=>{ const F=ac.createBiquadFilter(), g=ac.createGain(); F.type="bandpass"; F.frequency.value=f; F.Q.value=q; g.gain.value=0; s.connect(F); F.connect(g); g.connect(ac.destination); return g }; M3S={ac,s,lo:mk(420,0.6),hi:mk(1150,0.8)}; s.start() }
+    // how near something is to happening
+    let x=0.12; if(bl){ const ax=Math.abs(bl[0]); if(K==="soccer")x+=0.6*m3ck((ax-26)/22,0,1); else if(K==="hockey")x+=0.5*m3ck((ax-10)/14,0,1); else if(K==="basketball")x+=0.35*m3ck(bl[1]/3-0.6,0,1); else if(K==="football")x+=(SF.hint&&SF.hint.pre?0.25:0.1)+0.5*m3ck((bl[1]-2)/3,0,1); else x+=0.75*m3ck((bl[1]-3)/10,0,1) } if(M3.party)x=1; if(RP)x*=0.45; M3X.ex=hlLerp(M3X.ex||0,x,0.06);
+    if(n%6===0){ const e=M3X.ex, set=(g,v)=>{ g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(v,t,0.12); g.gain.setTargetAtTime(0,t+0.45,0.18) }; set(M3S.lo,0.028+0.075*e); set(M3S.hi,0.004+0.06*e*e) }
+    if(typeof speedMult==="function"&&speedMult()>1.01)return;
+    const hit=(f,q,pk,ms,ty)=>{ const s=ac.createBufferSource(), F=ac.createBiquadFilter(), g=ac.createGain(); s.buffer=M3S.nb=M3S.nb||noiseBuf(ac,0.5); F.type=ty||"bandpass"; F.frequency.value=f; F.Q.value=q; g.gain.setValueAtTime(pk,t); g.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000); s.connect(F); F.connect(g); g.connect(ac.destination); s.start(t,Math.random()*0.2); s.stop(t+ms/1000+0.02) };
+    M3.evs.forEach(e=>{ if(e.snd||e.t>T||T-e.t>0.25)return; e.snd=1; const p=m3ck((e.v||8)/26,0.2,1);
+      if(e.kind==="rel"){ if(K==="soccer"){ tone(ac,{f:130,glide:52,dur:0.09,peak:0.16*p}); hit(1500,0.8,0.05*p,35) } else if(K==="hockey")hit(2300,2.2,0.2*p,45); }
+      else if(e.kind==="get"){ if(K==="hockey")hit(1700,2,0.05,30); else if(K==="football"||K==="baseball")hit(K==="baseball"?900:420,1.2,0.09,60) }
+      else if(e.kind==="tackle"&&K==="football"){ hit(210,0.7,0.34,140,"lowpass"); hit(1200,1.4,0.07,50) }
+      else if(e.kind==="fall"&&!RP)[0,1].forEach(i=>tone(ac,{f:2650+i*90,type:"sine",at:0.28,dur:0.24,peak:0.02,vib:32})) });
+    const P=M3X.pb; if(bl&&P&&P.k===SF.key&&T>P.T&&T-P.T<0.2){ const D=T-P.T, vy=(bl[1]-P.y)/D, vz=(bl[2]-P.z)/D; if(P.vy<-1.6&&vy>0.6&&bl[1]<0.8){ if(K==="basketball"){ tone(ac,{f:118,glide:74,dur:0.075,peak:0.1}); hit(500,1,0.035,30) } else if(K==="soccer")tone(ac,{f:95,glide:60,dur:0.05,peak:0.04}) }
+      if(K==="baseball"&&P.vz>14&&vz<-6){ hit(1900,1.1,0.42,60); tone(ac,{f:640,glide:300,dur:0.06,peak:0.14,type:"triangle"}) } else if(K==="baseball"&&P.vz>14&&Math.abs(vz)<4)hit(700,1,0.2,70); M3X.pb={k:SF.key,T,y:bl[1],z:bl[2],vy,vz} } else M3X.pb=bl?{k:SF.key,T,y:bl[1],z:bl[2],vy:0,vz:0}:null;
+    const N=M3.net; if(N&&N!==M3X.net&&T>=N.t){ M3X.net=N; if(T-N.t<0.4)hit(3600,0.7,0.11,190,"highpass") }
+  }catch(e){} }
