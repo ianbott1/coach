@@ -6818,7 +6818,12 @@ line 1 in all eight, so this release restores it to the two live football pages 
   `f1b0ee3359f205b6`->`ceac26a634afde0f`.
 - **Phone.** `SHOTS 28`, 0 MISSING, after clearing dist/phone. Read by eye, and then MEASURED, which is the gate
   that counts: at the end of the scroll, in all seven, **nothing under the action bar and 0 clipped**
-  (`scratchpad/barclear.js`). Two things that looked like faults in the pictures were not: a faded box-score row at
+  (`scratchpad/barclear.js`). That first pass measured the TEAM page only and printed no count of what it looked
+  at, which is the "a group that might not reach its case must FAIL" trap in a new coat, so it was redone for the
+  LIVE and BOX screens too (`scratchpad/livebox.js`), walking each sport to a live match and then to its box score
+  the way `phone-shots.js` does, and printing the number of leaf elements examined: **all seven clear on both, 32
+  to 39 elements live and 78 to 233 in the box, nothing under the bar and 0 clipped anywhere.**
+  Two things that looked like faults in the pictures were not: a faded box-score row at
   the fold, and soccer's "Needs a decision" reading as an empty blue box. Measured, that card is `.attn`, 111px,
   with real content ("Jake King is level with Mason Gray at CM") and `covered:false`. That is the third and fourth
   time a picture has produced a fault that measurement then refuted.
