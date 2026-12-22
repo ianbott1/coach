@@ -14,13 +14,20 @@ function hlCan(){
 /* the pitch box in the live view: a place for the canvas, which moves in after each redraw (the redraw replaces the
    page; the canvas, and a clip half played, carry on) */
 function hlBox(){ if(!hlCan()||hlMode()==="off")return ""; const big=hlMode()==="full"&&typeof live!=="undefined"&&live&&!live.done; return `<div id="hlpitch" class="hlpitch${big?" big":""}" aria-label="Highlights"></div>` }   // round 111 (Ian: "a bigger field"): the full match breaks out of the page's column
+/* 3D or flat, chosen under the picture; nothing to choose where the device can't draw the 3D one */
+function hlViewSw(box){ if(typeof m3On!=="function"||!document.createElement||!m3Kind())return; m3On();
+  if(!HL.sw){ const b=document.createElement("button"); if(!b||!b.setAttribute)return; HL.sw=b; b.type="button"; b.className="hlview"; b.setAttribute("style","display:block;margin:4px 0 0 auto;min-height:32px;padding:4px 12px;background:transparent;border:1px solid rgba(201,206,218,.35);border-radius:6px;color:#C9CEDA;font:600 12px/1.4 'Barlow',system-ui,sans-serif;cursor:pointer");
+    b.onclick=()=>{ m3SetFlat(!m3Flat()); hlMount() } }
+  if(HL.sw.parentNode!==box){ try{ box.appendChild(HL.sw) }catch(e){ return } }
+  HL.sw.textContent=m3Flat()?"Switch to 3D view":"Switch to flat view"; HL.sw.style.display=M3.ok===false?"none":"block" }
 function hlMount(){
   if(!hlCan())return; const box=document.getElementById&&document.getElementById("hlpitch"); if(!box)return;
   if(!HL.cv){ const c=document.createElement("canvas"); if(!c||!c.getContext)return; HL.cv=c; HL.x=c.getContext("2d"); if(!HL.x){ HL.cv=null; return }
-    c.className="hlcv"; c.onclick=()=>hlSkip(); }
+    c.className="hlcv"; c.onclick=()=>{ if(typeof M3!=="undefined"&&M3.rp)m3HoldEnd(true); else hlSkip() }; }
   if(HL.cv.parentNode!==box){ try{ box.appendChild(HL.cv) }catch(e){ return } }
   if(!HL.leg&&document.createElement){ HL.leg=document.createElement("div"); HL.leg.className="hlleg"; HL.leg.setAttribute("style","font:500 11px/1.5 'Barlow',system-ui,sans-serif;color:#C9CEDA;padding:4px 2px 0") }
   if(HL.leg){ if(HL.leg.parentNode!==box){ try{ box.appendChild(HL.leg) }catch(e){} } HL.leg.innerHTML=HL.cur&&HL.cur.legend?hlLegendHTML(HL.cur.legend):""; HL.leg.style.display=HL.cur&&HL.cur.legend?"":"none" }
+  hlViewSw(box);
   // a sport with its own field on the live screen (football's, basketball's flow) shows the pitch only while a clip plays
   // football's replay plays on its own field: the drive chart steps aside while a clip runs (round 67)
   if(HL_SPORT.replaces&&box.parentNode&&box.parentNode.querySelector){ const f=box.parentNode.querySelector(HL_SPORT.replaces); if(f)f.style.display=HL.cur||(HL_SPORT.ambient&&hlMode()==="full")?"none":"" }   // round 111 (Grokbot: "a dim second field renders under the live one" after a switch to Full match): the full match keeps its own field up between drives, so the drive chart's stays hidden
@@ -221,9 +228,11 @@ function hlStart(c){ if(c&&typeof c.onStart==="function"){ try{ c.onStart() }cat
   // the rewatch's header follows the clip's time too (round 73)
   if(typeof watch!=="undefined"&&watch&&watch.hl&&(typeof live==="undefined"||!live||live.done)){ const k=hlHeadClock(c); if(watch.hlClock!==k){ watch.hlClock=k; HL.cur=c; if(typeof render==="function")render() } }
   HL.cur=c; if(HL.leg){ HL.leg.innerHTML=c.legend?hlLegendHTML(c.legend):""; HL.leg.style.display=c.legend?"":"none" } HL.t0=Date.now(); cancelAnimationFrame(HL.raf); HL.raf=requestAnimationFrame(hlFrame) }
+/* a score worth seeing twice: a goal, a touchdown, a home run, a dunk (not a shoot-out's) */
+function hlBig(c){ return !!c&&!c.so&&(c.kind==="goal"||c.kind==="td"||c.hr===true||(HL_SPORT.m3==="basketball"&&!!c.made&&(!!c.last||(typeof M3!=="undefined"&&M3.evs.some(e=>e.dunk&&e.kind==="rel"))))) }
 function hlFrame(){
   const c=HL.cur; if(!c)return; const t=Math.min(1,(Date.now()-HL.t0)/c.dur);
-  hlDraw(c,t);
+  hlDraw(c,t); if(typeof m3Cue==="function"&&hlBig(c))m3Cue(c,t>=(c.reveal!=null?c.reveal:HL_SPORT.reveal),t>=0.965);
   // the score on the page changes as the ball goes in, in the last clip of the stretch (round 67: Ian, "see the score
   // change as you cross the touchdown line"); earlier clips' goals show in the clip's own score bug
   // round 70: with clips still to come, a goal moves the held score on by one (c.after), so it ticks up as they go in
@@ -249,7 +258,7 @@ function hlDraw(c,t){
   const cv=HL.cv, x=HL.x; if(!cv||!x)return; const dpr=cv.width/(parseFloat(cv.style.width)||cv.width);
   x.setTransform(dpr,0,0,dpr,0,0); const W=cv.width/dpr, H=cv.height/dpr;
   HLK.t=t; if(!(typeof live!=="undefined"&&live&&live.pb&&live.pb.frozen!=null&&HLK.now))HLK.now=Date.now();   // round 103: a full match paused mid-stretch holds still (the ring round the man on the ball stops pulsing too); stepping plays on
-  if(typeof m3On==="function"&&m3On()){ try{ m3Frame(x,W,H,dpr,q=>{ if(c)HL_SPORT.frame(q,W,H,c,t); else HL_SPORT.idle(q,W,H) },c||"live"); return }catch(e){ M3.err=String(e&&e.stack||e); M3.ok=false; M3.rec=false } }
+  if(typeof m3On==="function"&&m3On()){ try{ m3Hold(); m3Frame(x,W,H,dpr,q=>{ if(c)HL_SPORT.frame(q,W,H,c,t); else HL_SPORT.idle(q,W,H) },c||"live"); return }catch(e){ M3.err=String(e&&e.stack||e); M3.ok=false; M3.rec=false } }
   try{ hlPitch(x,W,H,dpr);
     /* round 154: the weather. The tint sits between the surface and the players, so a side is drawn ON the
        wet pitch rather than under the rain; the falling goes over everything at the end, because rain between
@@ -303,7 +312,7 @@ function hlEvDraw(x,W,H){
     clock=(HL_SPORT.headClock&&HL_SPORT.headClock(q.c))||S.clock(d,q.f);
     if(live.hold){ live.hold.h=h; live.hold.a=a; live.hold.clock=clock }
     if(typeof lwRefresh==="function")lwRefresh();
-    HL_SPORT.frame(x,W,H,q.c,t) }
+    HL_SPORT.frame(x,W,H,q.c,t); if(typeof m3Cue==="function"&&hlBig(q.c))m3Cue(q.c,rv0!=null&&t>=rv0,t>=0.965) }
   else { const f=q.f0+(q.f1-q.f0)*Math.min(1,(el-q.at)/Math.max(1,q.ms)); clock=S.clock(d,f);
     if(live.hold){ live.hold.h=h; live.hold.a=a; live.hold.clock=clock }
     if(HL_SPORT.amb)HL_SPORT.amb(x,W,H,d,f) }   // round 103: the stretch and how far through it (soccer plays its touches from them)

@@ -15,6 +15,7 @@ Display only: goldens must not move. Capture tool: `tools/measure/shot-3d.js`.
 ### THE UNBLOCKED QUEUE
 - 1. Safe to ship: software-GL falls back to flat, frame-time watchdog, 3D/flat switch, weather in 3D, 390px, forced fallback, duplicate player keys, canvas drawing that should not lie on turf.
 - 2. Actions: an optional hint with a phase per man (kick, shoot, throw, swing, tackle, dive, celebrate).
+- 2b. 3D PLAYER PHOTOS (Ian, 22:39, his words: "we might need to update player photos to make them better (3D) and match what they look like in games"): one look per man from `faceOf` (skin, hair, beard, build), used by the match and by the photo; photos drawn by the match renderer; the flat SVG stays as the fallback.
 - 3. Football (both): stances, throw, catch, block, tackled; camera behind the play.
 - 4. Basketball (both): dribble, jump shot, dunk, contest, net; lit arena; court-level camera.
 - 5. Hockey: stride, slap shot, goalie; lit arena. Soccer: strike, header, keeper dive.

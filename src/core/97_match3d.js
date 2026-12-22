@@ -13,7 +13,10 @@ const M3_SPORT={
   hockey:{len:61,wid:26,px:0.03,py:0.06,fov:28,el:26,zoom:[7.5,12.5],ground:"#12161d",men:1.1,h:1.88,stand:[2.2,1.6],ball:0.08,refl:0.22,helmet:1,pads:0.5,skate:1,indoor:1},
   baseball:{fan:1,Ww:167,Hw:103.5,fov:30,el:24,zoom:[14,30],ground:"#1f5a2b",men:1.12,h:1.86,stand:[3,3],ball:0.09,cap:1}};
 function m3Kind(){ return (typeof HL_SPORT!=="undefined"&&HL_SPORT&&HL_SPORT.m3)||null }
-function m3On(){ if(!m3Kind()||M3.ok===false)return false; if(typeof S!=="undefined"&&S&&S.view3d==="off")return false;
+/* the choice of view belongs to the device, not the career: an old phone and a laptop can share a save */
+function m3Flat(){ if(M3.flat==null){ try{ M3.flat=localStorage.getItem("coach_view")==="flat" }catch(e){ M3.flat=false } } return M3.flat }
+function m3SetFlat(v){ M3.flat=!!v; try{ localStorage.setItem("coach_view",v?"flat":"3d") }catch(e){} if(M3.rp)m3HoldEnd(true); M3.buf.length=0; M3.st.clear() }
+function m3On(){ if(!m3Kind()||M3.ok===false)return false; if(m3Flat())return false;
   if(M3.ok===null){ try{ M3.ok=m3Init() }catch(e){ M3.ok=false; M3.err=String(e&&e.message||e) } } return M3.ok }
 
 /* ---- small maths ---- */
@@ -22,7 +25,7 @@ const m3Sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], m3Add=(a,b)=>[a[0]+b[0],a[1]
   m3Norm=a=>{ const l=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/l,a[1]/l,a[2]/l] };
 function m3Persp(fov,asp,n,f){ const t=1/Math.tan(fov*Math.PI/360), o=new Float32Array(16); o[0]=t/asp; o[5]=t; o[10]=(f+n)/(n-f); o[11]=-1; o[14]=2*f*n/(n-f); return o }
 function m3Ortho(r,n,f){ const o=new Float32Array(16); o[0]=1/r; o[5]=1/r; o[10]=2/(n-f); o[14]=(f+n)/(n-f); o[15]=1; return o }
-function m3Look(e,c,u){ const z=m3Norm(m3Sub(e,c)), x=m3Norm(m3Cross(u,z)), y=m3Cross(z,x);
+function m3Look_(e,c,u){ const z=m3Norm(m3Sub(e,c)), x=m3Norm(m3Cross(u,z)), y=m3Cross(z,x);
   return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-m3Dot(x,e),-m3Dot(y,e),-m3Dot(z,e),1]) }
 function m3MM(a,b){ const o=new Float32Array(16); for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3]; return o }
 const m3Col=h=>{ const c=hlRGB(h); return [Math.pow(c[0]/255,2.2),Math.pow(c[1]/255,2.2),Math.pow(c[2]/255,2.2)] };
@@ -108,7 +111,7 @@ function m3Init(){
   const vao=ib=>{ const v=g.createVertexArray(); g.bindVertexArray(v); g.bindBuffer(g.ARRAY_BUFFER,M3.seg.vb); g.enableVertexAttribArray(0); g.vertexAttribPointer(0,3,g.FLOAT,false,16,0); g.enableVertexAttribArray(1); g.vertexAttribPointer(1,1,g.FLOAT,false,16,12);
     g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,M3.seg.eb); g.bindBuffer(g.ARRAY_BUFFER,ib); for(let i=0;i<4;i++){ g.enableVertexAttribArray(2+i); g.vertexAttribPointer(2+i,4,g.FLOAT,false,64,i*16); g.vertexAttribDivisor(2+i,1) } g.bindVertexArray(null); return v };
   M3.seg.vb=buf(g.ARRAY_BUFFER,new Float32Array(V)); g.bindVertexArray(null); M3.seg.eb=buf(g.ELEMENT_ARRAY_BUFFER,new Uint16Array(I));
-  M3.dyn={b:g.createBuffer(),a:new Float32Array(16*1600),n:0}; M3.dyn.v=vao(M3.dyn.b); M3.stc={b:g.createBuffer(),a:[],n:0}; M3.stc.v=vao(M3.stc.b);
+  M3.dyn={b:g.createBuffer(),a:new Float32Array(16*2600),n:0}; M3.dyn.v=vao(M3.dyn.b); M3.stc={b:g.createBuffer(),a:[],n:0}; M3.stc.v=vao(M3.stc.b);
   M3.nb=g.createBuffer(); M3.nv=g.createVertexArray(); g.bindVertexArray(M3.nv); g.bindBuffer(g.ARRAY_BUFFER,M3.nb); [[3,0],[2,12],[3,20],[3,32]].forEach(([k,o],i)=>{ g.enableVertexAttribArray(i); g.vertexAttribPointer(i,k,g.FLOAT,false,44,o) }); g.bindVertexArray(null);
   // the shadow map
   const N=2048, t=g.createTexture(); g.bindTexture(g.TEXTURE_2D,t); g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT24,N,N);
@@ -127,7 +130,7 @@ function m3Up(m){ const g=M3.gl, v=g.createVertexArray(); g.bindVertexArray(v); 
 
 /* ---- the ground: one sport's canvas laid out in metres ---- */
 function m3World(W,H){
-  const K=m3Kind(), C=M3_SPORT[K], g0=(typeof live!=="undefined"&&live&&live.g)||null, key=K+"|"+W+"x"+H+"|"+(g0?g0.home+"|"+g0.away:""); if(M3.world&&M3.world.key===key)return M3.world;
+  const K=m3Kind(), C=M3_SPORT[K], g0=(typeof live!=="undefined"&&live&&!live.done&&live.g)||(typeof watch!=="undefined"&&watch&&watch.g)||(typeof live!=="undefined"&&live&&live.g)||null, key=K+"|"+W+"x"+H+"|"+(g0?g0.home+"|"+g0.away:""); if(M3.world&&M3.world.key===key)return M3.world;
   const mx=C.fan?C.Ww/W:C.len/(W*(1-2*C.px)), my=C.fan?C.Hw/H:C.wid/(H*(1-2*C.py)), w={key,K,C,mx,my,W,H,Ww:W*mx,Hw:H*my,oz:C.fan?H*0.9*my:H*my/2};
   w.at=(px,py)=>[(px-W/2)*mx,0,py*my-w.oz]; const g=M3.gl;
   // the painted surface, sharp
@@ -148,7 +151,7 @@ function m3World(W,H){
   if(K==="hockey"){ const gl=m3Mesh(); const rx=C.len/2+0.15, rz=C.wid/2+0.15, rr=8.5, P=[]; [[-1,-1,2],[1,-1,3],[1,1,0],[-1,1,1]].forEach(([a,b,q])=>{ for(let i=0;i<=8;i++){ const t=q*Math.PI/2+i/8*Math.PI/2; P.push([a*(rx-rr)+Math.cos(t)*rr,b*(rz-rr)+Math.sin(t)*rr]) } }); P.push(P[0]); w.rink=P;
     for(let i=0;i<P.length-1;i++){ const a=P[i],b=P[i+1], N=m3Norm([a[0]+b[0],0,a[1]+b[1]]); m3Quad(gl,[[a[0],1.1,a[1]],[b[0],1.1,b[1]],[b[0],2.7,b[1]],[a[0],2.7,a[1]]],N,[[0,0],[1,0],[1,1],[0,1]],0) } w.glass=m3Up(gl) }
   // the boards round the pitch: the two clubs' names
-  const kt=g0?hlKits(g0.home,g0.away):[{fill:"#2B4C7E"},{fill:"#8A2B2B"}]; w.kits=kt; const ac=document.createElement("canvas"); ac.width=1024; ac.height=64; const ax=ac.getContext("2d"), nm=g0?[g0.home,"COACH",g0.away,"BOTT'S BOTS"]:["COACH","BOTT'S BOTS","COACH","BOTT'S BOTS"];
+  const kt=g0?hlKits(g0.home,g0.away):[{fill:"#2B4C7E"},{fill:"#8A2B2B"}]; w.kits=kt; w.teams=g0?[g0.home,g0.away]:null; const ac=document.createElement("canvas"); ac.width=1024; ac.height=64; const ax=ac.getContext("2d"), nm=g0?[g0.home,"COACH",g0.away,"BOTT'S BOTS"]:["COACH","BOTT'S BOTS","COACH","BOTT'S BOTS"];
   nm.forEach((t,i)=>{ ax.fillStyle=i===0?kt[0].fill:i===2?kt[1].fill:"#0E1424"; ax.fillRect(i*256,0,256,64); ax.fillStyle=i%2?"#F4C95D":hlLum(ax.fillStyle)>0.45?"#14161C":"#fff"; ax.font="800 40px 'Barlow Condensed',Impact,sans-serif"; ax.textAlign="center"; ax.textBaseline="middle"; ax.fillText(String(t).toUpperCase(),i*256+128,35,236) }); w.ads=m3Tex(ac,M3.world&&M3.world.ads,true);
   // the goals, hoops, posts
   M3.stc.a=[]; M3.cur=M3.stc; m3Props(K,C,w); g.bindBuffer(g.ARRAY_BUFFER,M3.stc.b); g.bufferData(g.ARRAY_BUFFER,new Float32Array(M3.stc.a),g.STATIC_DRAW); M3.stc.n=M3.stc.a.length/16;
@@ -224,7 +227,7 @@ function m3Man(q,w,T,dt,B,own){
   const C=w.C, K=w.K, id=q.id, p=m3Pos(id,T); if(!p)return; if(q.pose==="bat"){ p[0]=-1.05*C.men; p[1]=0.05 } else if(q.pose==="mitt"){ p[0]=0.1; p[1]=2.1 } const still=q.pose==="bat"||q.pose==="mitt", p0=still?p:m3Pos(id,T-0.07)||p, p1=still?p:m3Pos(id,T+0.07)||p; let s=M3.st.get(id);
   if(!s||Math.hypot(p[0]-s.x,p[1]-s.z)>6||M3.fr-s.fr>30){ s={vx:0,vz:0,ang:null,ph:(strHash(id)%100)/100,h:strHash(id)>>>0}; M3.st.set(id,s) } s.x=p[0]; s.z=p[1]; s.fr=M3.fr;
   let rvx=(p1[0]-p0[0])/0.14, rvz=(p1[1]-p0[1])/0.14; if(Math.hypot(rvx,rvz)>16){ rvx=0; rvz=0 } const kv=Math.min(1,dt*14); s.vx+=(rvx-s.vx)*kv; s.vz+=(rvz-s.vz)*kv;
-  const k=C.h/1.85*C.men*(0.96+(s.h%9)*0.01)*(q.solo&&K==="hockey"?1.05:1), sp=Math.hypot(s.vx,s.vz)/k, mine=own===id, o=q.o, sk=!!C.skate, pad=C.pads||0;
+  if(!s.lk){ const who=m3Who(w,q); s.lk=m3Look(who?who.n:"man "+id,who?who.age:null,who?who.pos:"") } const lk=s.lk, bw=lk.wide, k=C.h/1.85*C.men*lk.tall*(q.solo&&K==="hockey"?1.05:1), sp=Math.hypot(s.vx,s.vz)/k, mine=own===id, o=q.o, sk=!!C.skate, pad=C.pads||0;
   // what he's doing
   const A={cr:0,lean:null,jump:0,tilt:0,ta:0,L:null,R:null,wL:0,wR:0,foot:null,wF:0,wide:0,face:null,st:0,stU:0,bat:null}, arm=(side,t,wt)=>{ if(wt>A["w"+side]){ A[side]=t; A["w"+side]=wt } }, loc=v=>{ const f=v[0]-p[0], z=v[2]-p[1]; return [(f*Math.cos(s.ang)+z*Math.sin(s.ang))/k,(-f*Math.sin(s.ang)+z*Math.cos(s.ang))/k,v[1]/k] };
   const foe=M3.lastRel&&own&&!mine&&q.kit.fill!==(own.split("|")[0]), keeper=q.solo&&(K==="soccer"||K==="hockey"), slow=1-m3ck((sp-1.5)/3,0,1);
@@ -267,15 +270,15 @@ function m3Man(q,w,T,dt,B,own){
   const feet=[-1,1].map(d=>{ const ph=(s.ph+(d>0?0:0.5))%1; let f,u=0,r=0.1+A.wide; if(sk){ const a=ph*Math.PI*2, psh=Math.max(0,Math.sin(a))*mv; f=0.12-0.42*psh+0.1*Math.cos(a)*mv; r+=0.06+0.34*psh; u=Math.max(0,-Math.sin(a))*0.05*mv }
     else if(ph<duty)f=S1*(0.5-ph/duty); else { const v=(ph-duty)/(1-duty); f=S1*(-0.5+hlEase(v))-0.22*Q*Math.sin(Math.PI*Math.min(1,v*1.5)); u=(0.06+0.36*Q)*Math.sin(Math.PI*Math.min(1,v*1.12))*mv }
     let t=sk?[f,d*r,g0+0.05+u]:[f*lf,d*r+f*lr,g0+u]; if(A.wF&&d===(A.footSide||1))t=[hlLerp(t[0],A.foot[0],A.wF),hlLerp(t[1],d*Math.abs(A.foot[1])*(A.foot[1]<0&&d>0?-1:1),A.wF),hlLerp(t[2],g0+A.foot[2],A.wF)]; if(A.shift&&d!==A.footSide)t=[t[0]-A.shift,t[1],t[2]+Math.max(0,A.shift-0.6)*0.9]; if(dive)t=[-0.05-0.1*d,d*0.12,0.1]; return t });
-  const Tw=(f,r,u)=>[base[0]+(F[0]*f+R[0]*r+U[0]*u)*k, base[1]+(F[1]*f+R[1]*r+U[1]*u)*k, base[2]+(F[2]*f+R[2]*r+U[2]*u)*k], TV=v=>Tw(v[0],v[1],v[2]), G=(a,ra,b,rb,c,gl,wd)=>m3Seg(a,ra*k,b,rb*k,c,gl,R,wd), mid3=(a,b,u)=>[hlLerp(a[0],b[0],u),hlLerp(a[1],b[1],u),hlLerp(a[2],b[2],u)];
-  const shirt=q.c.shirt, trim=q.c.trim, sc=m3Skin(s.h>>>3), pants=K==="soccer"?q.c.short:K==="basketball"?shirt:K==="hockey"?q.c.dark:q.c.pant, sock=K==="basketball"?[0.75,0.75,0.77]:K==="baseball"?q.c.dark:shirt, shoe=K==="basketball"?[0.72,0.72,0.75]:K==="soccer"?[[0.8,0.25,0.02],[0.7,0.7,0.72],[0.05,0.3,0.7],[0.02,0.02,0.03]][(s.h>>>9)%4]:[0.02,0.02,0.025], big=keeper&&K==="hockey"?0.05:0;
+  const Tw=(f,r,u)=>[base[0]+(F[0]*f+R[0]*r+U[0]*u)*k, base[1]+(F[1]*f+R[1]*r+U[1]*u)*k, base[2]+(F[2]*f+R[2]*r+U[2]*u)*k], TV=v=>Tw(v[0],v[1],v[2]), G0=(a,ra,b,rb,c,gl,wd)=>m3Seg(a,ra*k,b,rb*k,c,gl,R,wd), G=(a,ra,b,rb,c,gl,wd)=>m3Seg(a,ra*k*bw,b,rb*k*bw,c,gl,R,wd), mid3=(a,b,u)=>[hlLerp(a[0],b[0],u),hlLerp(a[1],b[1],u),hlLerp(a[2],b[2],u)];
+  const shirt=q.c.shirt, trim=q.c.trim, sc=lk.skin, pants=K==="soccer"?q.c.short:K==="basketball"?shirt:K==="hockey"?q.c.dark:q.c.pant, sock=K==="basketball"?[0.75,0.75,0.77]:K==="baseball"?q.c.dark:shirt, shoe=K==="basketball"?[0.72,0.72,0.75]:K==="soccer"?[[0.8,0.25,0.02],[0.7,0.7,0.72],[0.05,0.3,0.7],[0.02,0.02,0.03]][(s.h>>>9)%4]:[0.02,0.02,0.025], big=keeper&&K==="hockey"?0.05:0;
   const hipF=-0.16*cr-(A.lean>0.8?0.12:0);
   feet.forEach((t,i)=>{ const d=i?1:-1, H=[hipF,d*0.095,hy-0.02], [Kn,An]=m3IK(H,t,0.45,0.44,[1,d*(0.12+A.wide+cr*0.35),0.15]), h=TV(H), kn=TV(Kn), an=TV(An), md=K==="soccer"||K==="basketball"?(K==="soccer"?0.68:0.86):1, M=mid3(h,kn,md);
     G(h,0.108+pad*0.022+big*0.5,M,md<1?0.1:0.078+big,pants,0.05); if(md<1)G(M,0.068,kn,0.058,sc,0.15); const lo=0.052+(sk?0.035:pad*0.012)+big, c2=mid3(kn,an,0.36), shin=K==="basketball"?sc:sock; G(kn,lo+0.006,c2,lo+0.014,big?q.c.trim:shin,0.08,big?1.5:1); G(c2,lo+0.014,an,0.04+(sk?0.022:0)+big,big?q.c.trim:shin,0.08,big?1.5:1); if(K==="basketball")G(mid3(kn,an,0.8),0.05,an,0.045,sock,0.05);
     const ft=m3ck((An[2]-g0)*1.1,0,0.9), to=TV([An[0]+0.17*Math.cos(ft),An[1]+d*0.03,An[2]-0.035-0.13*Math.sin(ft)]); G(TV([An[0]-0.04,An[1],An[2]-0.015]),0.048,to,0.04,shoe,0.3); if(sk){ const a=TV([An[0]-0.12,An[1],An[2]-0.1]), b=TV([An[0]+0.2,An[1],An[2]-0.1]); G(a,0.016,b,0.016,[0.6,0.65,0.7],0.9) } });
   const sl=Math.sin(lean), cl=Math.cos(lean), Tq=(f,r,u)=>[hipF+sl*u+cl*f,r,hy+cl*u-sl*f];   // the trunk's own frame, from the hips
   G(TV(Tq(0,0,-0.01)),0.122,TV(Tq(0,0,0.1)),0.12,pants,0.05,1.3); G(TV(Tq(0,0,0.13)),0.112,TV(Tq(0.005,0,0.4)),0.126+pad*0.035,shirt,0.06,1.4+pad*0.25);
-  const sw=0.185+pad*0.05, bare=!!C.tank, sh=u=>Tq(0,u*sw,0.46), hands=[]; let bh=null;
+  const sw=(0.185+pad*0.05)*(0.4+0.6*bw), bare=!!C.tank, sh=u=>Tq(0,u*sw,0.46), hands=[]; let bh=null;
   if(mine&&B&&!A.R){ if(K==="basketball"){ const b=loc(B); arm(b[1]<0?"L":"R",[b[0],b[1],Math.max(0.75,b[2]+0.14)],0.95) } else if(K==="football"){ if(q.pose!=="line")arm("R",sp>2.5?[0.26,0.13,1.12]:[0.32,0.1,1.2],1); if(sp<=2.5)arm("L",[0.32,-0.08,1.2],0.9) } else if(K==="baseball")arm("R",[0.3,0.15,1.15],0.7) }
   [-1,1].forEach(d=>{ const sd=d<0?"L":"R", S0=sh(d), a=Math.sin((s.ph+(d>0?0.5:0))*Math.PI*2)*mv*(0.35+0.65*Q)*(sk?0.6:1), ua=a*0.9+0.05+(sk?0.45:0), fa=ua+0.3+1.25*Q+(sk?0.5:0); let H=[S0[0]+Math.sin(ua)*0.29+Math.sin(fa)*0.26,d*(sw+0.05-0.09*Q*Math.max(0,Math.sin(ua))),S0[2]-Math.cos(ua)*0.29-Math.cos(fa)*0.26];
     if(sk&&!keeper)H=d>0?[0.42,0.16,0.86]:[0.24,-0.02,1.12]; const wt=A["w"+sd]; if(wt>0)H=mid3(H,A[sd],wt);
@@ -284,8 +287,9 @@ function m3Man(q,w,T,dt,B,own){
     const hk=K==="hockey"; G(e,hk?0.07+big*0.4:0.046,h,hk?0.06+big*0.4:0.036,hk?shirt:keeper?shirt:sc,0.15); if(big&&d<0)G(h,0.13,h,0.13,q.c.dark,0.1,0.6); else if(big)G(h,0.14,h,0.14,q.c.trim,0.1,0.5); else if(K==="baseball"&&d<0&&!A.bat)G(h,0.105,h,0.1,[0.22,0.1,0.035],0.1); else G(h,hk?0.075:keeper?0.062:0.043,h,hk?0.075:keeper?0.062:0.043,hk?q.c.dark:keeper?[0.75,0.75,0.3]:sc,0.15) });
   // the head looks up from the lean, toward the play
   const N0=Tq(0.005,0,0.57), hf=N0[0]+0.045, hu=N0[2], Hd=(f,r,u)=>Tw(hf+f,r,hu+u); G(TV(Tq(0,0,0.46)),0.062,Hd(-0.03,0,0.03),0.055,sc,0.1); const top=Hd(0.005,0,0.205);
-  if(C.helmet){ const ft=K==="football", hr=ft?0.142:0.128; G(Hd(0,0,0.17),hr*0.92,top,hr,q.c.lid,0.75); if(ft){ G(Hd(0.105,0,0.13),0.06,Hd(0.105,0,0.16),0.06,sc,0.1); [0.085,0.13].forEach(u=>[-1,1].forEach(d=>G(Hd(0.035,d*0.12,u+0.02),0.012,Hd(0.155,d*0.03,u),0.012,trim,0.5))); G(Hd(0.155,-0.03,0.13),0.012,Hd(0.155,0.03,0.13),0.012,trim,0.5); G(Hd(-0.12,0,0.3),0.03,Hd(0.075,0,0.325),0.03,trim,0.5) } else { G(Hd(0.045,0,0.13),0.075,Hd(0.035,0,0.18),0.08,sc,0.15); if(big)[-0.05,0,0.05].forEach(r=>G(Hd(0.14,r,0.07),0.01,Hd(0.135,r,0.24),0.01,[0.7,0.72,0.75],0.6)) } }
-  else { G(Hd(0.005,0,0.12),0.082,Hd(-0.01,0,0.2),0.1,sc,0.18); G(Hd(0.095,0,0.135),0.018,Hd(0.1,0,0.15),0.014,sc,0.15); if(C.cap){ if(A.bat){ G(Hd(-0.02,0,0.2),0.118,Hd(-0.02,0,0.235),0.118,q.c.lid,0.8); G(Hd(0.08,0,0.21),0.05,Hd(0.15,0,0.205),0.045,q.c.lid,0.6,1.5) } else { G(Hd(-0.025,0,0.225),0.108,Hd(-0.025,0,0.25),0.1,q.c.lid,0.1); G(Hd(0.055,0,0.22),0.06,Hd(0.125,0,0.215),0.05,q.c.lid,0.1,1.4) } } else { const hc=[[0.01,0.008,0.006],[0.03,0.015,0.008],[0.12,0.06,0.025],[0.35,0.2,0.07]][(s.h>>>7)%4]; if((s.h>>>11)%7)G(Hd(-0.035,0,0.205),0.104,Hd(-0.03,0,0.225),0.1,hc,0.2); if((s.h>>>13)%4===0)G(Hd(0.05,0,0.075),0.05,Hd(0.045,0,0.085),0.055,hc,0.1) } }
+  if(C.helmet){ const ft=K==="football", hr=ft?0.142:0.128; G(Hd(0,0,0.17),hr*0.92,top,hr,q.c.lid,0.75); if(ft){ G(Hd(0.105,0,0.13),0.06,Hd(0.105,0,0.16),0.06,sc,0.1); if(lk.beard===2)G(Hd(0.11,0,0.1),0.052,Hd(0.108,0,0.115),0.058,lk.hair,0.03); [0.085,0.13].forEach(u=>[-1,1].forEach(d=>G(Hd(0.035,d*0.12,u+0.02),0.012,Hd(0.155,d*0.03,u),0.012,trim,0.5))); G(Hd(0.155,-0.03,0.13),0.012,Hd(0.155,0.03,0.13),0.012,trim,0.5); G(Hd(-0.12,0,0.3),0.03,Hd(0.075,0,0.325),0.03,trim,0.5) } else { G(Hd(0.045,0,0.13),0.075,Hd(0.035,0,0.18),0.08,sc,0.15); if(big)[-0.05,0,0.05].forEach(r=>G(Hd(0.14,r,0.07),0.01,Hd(0.135,r,0.24),0.01,[0.7,0.72,0.75],0.6)) } }
+  else { const near=(M3.eye?Math.hypot(top[0]-M3.eye[0],top[1]-M3.eye[1],top[2]-M3.eye[2])/M3.zoomK:9)<24; m3Face(lk,Hd,G0,!C.cap,near);
+    if(C.cap){ if(A.bat){ G0(Hd(-0.02,0,0.2),0.118,Hd(-0.02,0,0.235),0.118,q.c.lid,0.8); G0(Hd(0.08,0,0.225),0.05,Hd(0.15,0,0.22),0.045,q.c.lid,0.6,1.5) } else m3CapOn(Hd,G0,q.c.lid,trim,near) } }
   if(A.bat){ const [a,tl]=A.bat, h=mid3(hands[0],hands[1],0.5), dr=[Math.cos(s.ang+a),0,Math.sin(s.ang+a)], e=[h[0]+dr[0]*0.84*k*Math.cos(tl),h[1]+0.84*k*Math.sin(tl),h[2]+dr[2]*0.84*k*Math.cos(tl)], m=mid3(h,e,0.45); m3Seg(h,0.016*k,m,0.022*k,[0.5,0.3,0.12],0.4); m3Seg(m,0.024*k,e,0.036*k,[0.55,0.34,0.15],0.4) }
   if(K==="hockey"){ const t=o.stick?w.at(o.stick[0],o.stick[1]):B||[p[0]+1,0,p[1]], dx=(mine&&B?B[0]:t[0])-p[0], dz=(mine&&B?B[2]:t[2])-p[1], dd=Math.hypot(dx,dz)||1, hs=(o.hand||1)<0?-1:1, near=dd<2*k; let a=near?Math.atan2(dz,dx):s.ang+hs*0.4; a+=A.st*hs; const L=keeper?0.7*k:near&&!A.st?Math.min(dd,1.45*k):1.4*k, E=[p[0]+Math.cos(a)*L,0.05+A.stU*k,p[1]+Math.sin(a)*L], hR=hands[1], hL=hands[0], ext=m3Add(hR,m3Mul(m3Norm(m3Sub(hR,E)),0.42*k)); m3Seg(keeper?hR:ext,0.02*k,E,0.019*k,[0.05,0.045,0.04],0.4); if(keeper)m3Seg(mid3(hR,E,0.45),0.05*k,E,0.055*k,[0.7,0.7,0.72],0.2); const ba=a+hs*1.25; m3Seg(E,0.036*k,[E[0]+Math.cos(ba)*0.3,E[1],E[2]+Math.sin(ba)*0.3],0.03*k,[0.015,0.015,0.015],0.2) }
   q.head=[top[0],top[1]+0.28*k,top[2]]; q.w=p; q.hand=hands[1]; q.handL=hands[0]; q.k=k; q.ang=s.ang; q.jump=A.jump; q.chest=TV([0.27,0.14,1.13-0.3*cr]); q.sp=sp;
@@ -302,35 +306,56 @@ function m3BallAt(w,T,dt,own,men){ const b=m3Ball(T); if(!b)return null; const K
 /* ---- a frame ---- */
 function m3Cam(w,T,dt,men,bl){
   const C=w.C, K=w.K, ah=m3Ball(T+M3_LAG*0.9)||null, f=bl?[ah?hlLerp(bl[0],ah.x,0.6):bl[0],0,ah?hlLerp(bl[2],ah.z,0.6):bl[2]]:[0,0,0]; let sh=null; const hint=M3.show.hint||{}, asp=w.W/w.H, narrow=w.W<480;
+  if(M3.rp&&M3.rp.on){ // the camera by the goal: fixed, and it follows the ball
+    const R=M3.rp, b=bl||[0,1,0]; if(!R.eye){ const F=R.tape.find(q=>q.T>=R.goal)||R.tape[R.tape.length-1], gx=F.ball?F.ball.x:b[0], gz=F.ball?F.ball.z:0, d=gx<0?-1:1, X=C.len/2, zs=gz>0?-1:1;
+        R.eye=K==="baseball"?[-6.5,1.7,4.6]:K==="soccer"?[d*(X+4.5),2.7,zs*5.5]:K==="hockey"?[d*(X-0.9),3.3,zs*2.6]:K==="basketball"?[d*(X+0.7),3.7,zs*3.4]:[d*(X+2.5),2.6,zs*7]; R.at=null }
+    const up=K==="football"?m3ck(b[1]/7,0,1):0, tg=[b[0],K==="football"?Math.min(3,Math.max(0.9,b[1]*0.8)):Math.max(0.7,b[1]*0.9),b[2]], kk=Math.min(1,dt*7); if(!R.at)R.at=tg; else R.at=R.at.map((v,i)=>v+(tg[i]-v)*kk); const D=Math.hypot(R.at[0]-R.eye[0],R.at[1]-R.eye[1],R.at[2]-R.eye[2]), hv={soccer:3.2,hockey:2.6,football:2.7,basketball:2.2,baseball:2.4}[K]*(1+up*1.4); return {eye:R.eye,at:R.at,fov:m3ck(2*Math.atan(hv/Math.max(1,D))*180/Math.PI,13,62),cut:false,k:"replay"} }
   let az=0, el, hw, look=1;   // az 0: from the near side
   if(M3.party&&M3.party.a>0.05){ f[0]=M3.party.x; f[2]=M3.party.z; hw=K==="basketball"?4.2:K==="hockey"?5.5:7; el=11; look=1.2; sh="party" }
   else if(K==="baseball"){ if(hint.pitch){ sh="pitch"; M3.camS=null; const e=[4.2,4.3,-39.5], t=[0,1.0,-1]; return {eye:e,at:t,fov:narrow?15:13.2,cut:M3.camK!=="pitch",k:"pitch"} } hw=m3ck(Math.hypot(f[0],f[2])*0.36,15,30); el=24-m3ck(Math.abs(f[2])/90,0,1)*9; look=0; f[0]*=0.9; f[2]=f[2]*0.8-3; if(bl)look=bl[1]*0.55; sh="field" }
   else { const n={soccer:6,football:13,basketball:9,hockey:6}[K], d=men.map(q=>Math.hypot((q.x-f[0]),(q.z-f[2])*1.3)).sort((a,b)=>a-b), R=d[Math.min(n,d.length-1)]||10, B=C.zoom; hw=m3ck(R*1.05,B[0],B[1])*(narrow?0.8:1); el=C.el;
-    if(K==="football"&&hint.fg){ sh="fg"; az=hint.dir>0?-Math.PI/2:Math.PI/2; el=15; hw=10.5; const c0=M3.camK==="fg"&&M3.camS?M3.camS.x:(bl?bl[0]:0)+hint.dir*2; f[0]=c0; f[2]=bl?bl[2]*0.4:0; look=0.9+(bl?m3ck(bl[1]*0.35+Math.abs(bl[0]-c0)*0.03,0,4):0) }
+    if(K==="football"&&hint.fg){ sh="fg"; az=hint.dir>0?-Math.PI/2:Math.PI/2; el=13; hw=11.5; const c0=M3.camK==="fg"&&M3.camS?M3.camS.x:(bl?bl[0]:0)-hint.dir*5; f[0]=c0; f[2]=bl?bl[2]*0.4:0; look=0.9+(bl?m3ck(bl[1]*0.35+Math.abs(bl[0]-c0)*0.03,0,4):0) }
     else if(K==="football"&&hint.los!=null){ sh="beh"; az=hint.dir>0?-Math.PI/2:Math.PI/2; el=23; hw=m3ck(hw*0.85,11.5,17); look=0.6; const bx=bl?bl[0]:0, bk=hint.dir; f[0]=(ah?ah.x:bx)+bk*3; f[2]*=0.72 }
     else { sh="side"; f[0]*=0.97; f[2]=f[2]*0.55 } }
   let S=M3.camS; const cut=!S||M3.camK!==sh||S.dir!==(hint.dir||0); if(cut)S=M3.camS={x:f[0],z:f[2],hw,el,az,look,dir:hint.dir||0,y:0}; else { const k=Math.min(1,dt*(sh==="field"?3.6:2.6)), kz=Math.min(1,dt*1.1); S.x+=(f[0]-S.x)*k; S.z+=(f[2]-S.z)*k; S.hw+=(hw-S.hw)*kz; S.el+=(el-S.el)*kz; S.look+=(look-S.look)*k }
   if(sh==="side"){ const mx=C.len/2+C.stand[0]*0.4-S.hw*0.75; if(mx>0)S.x=m3ck(S.x,-mx,mx) }
   const fov=C.fov, D=S.hw/(Math.tan(fov*Math.PI/360)*asp), e=S.el*Math.PI/180, at=[S.x,S.look,S.z], eye=[S.x+Math.sin(S.az)*Math.cos(e)*D,S.look+Math.sin(e)*D,S.z+Math.cos(S.az)*Math.cos(e)*D]; if(sh==="side"&&!narrow)eye[0]*=0.93;
   return {eye,at,fov,cut,k:sh} }
+/* ---- the moment after a score: the celebration runs on, then the same seconds again, slowly, from a camera by the goal.
+   The game's clock stands still meanwhile (the clip's start or the stretch's is moved along with the real one), so nothing
+   is missed and nothing is skipped; a click or a change of speed ends it. Normal and slow speed only. ---- */
+const M3_RP={soccer:[2.0,0.35],hockey:[1.9,0.4],football:[2.5,0.3],basketball:[1.5,0.45],baseball:[0.9,3.3]};
+function m3Cue(c,scored,end,back){ if(!c||!M3.ok||m3Flat()||M3.rp||c._m3done||!M3.tape)return; if(scored&&c._m3t==null)c._m3t=HLK.now/1000-(back||0); if(!end||c._m3t==null)return; c._m3done=1; if(M3.cheerK===c&&M3.cheerT<c._m3t)c._m3t=M3.cheerT;
+  if(typeof speedMult==="function"&&speedMult()>1.01)return; if(typeof document!=="undefined"&&document.hidden)return; if(typeof live!=="undefined"&&live&&live.paused)return;
+  const R=M3_RP[m3Kind()], t0=c._m3t-R[0], t1=c._m3t+R[1], key=M3.tape.length&&M3.tape[M3.tape.length-1].key, tape=M3.tape.filter(f=>f.key===key&&f.T>=t0-0.3&&f.T<=t1+0.4); if(tape.length<12)return;
+  const a=Math.max(t0,tape[0].T), b=Math.min(t1,tape[tape.length-1].T); let ms=0; for(let T=a;T<b;T+=0.01)ms+=10/m3Rate(T,c._m3t); const cel=M3.kind0==="baseball"?0:1300;
+  M3.rp={c:HL.cur||null,d:typeof live!=="undefined"&&live&&live.pb?live.pb.d:null,ms:cel+ms,cel,el:0,last:Date.now(),T:a,goal:c._m3t,b,tape,evs:M3.evs.map(e=>Object.assign({},e)),nm:c.nm||"",ink:c.ink||null}; m3Timer(M3.rp.ms) }
+function m3Rate(T,g){ return hlLerp(0.8,0.42,m3Bump(T,g-1.5,g-0.7,g+0.2,g+0.6)) }
+function m3Timer(extra){ const c=HL.cur, L=typeof live!=="undefined"?live:null, W=typeof watch!=="undefined"?watch:null; let rest;
+  if(c)rest=Math.max(0,c.dur-(Date.now()-HL.t0))+(HL.clips||[]).reduce((a,x)=>a+x.dur+250,0)+250; else if(L&&L.pb&&L.pb.frozen==null)rest=Math.max(0,L.pb.ms-(Date.now()-L.pb.at)); else return;
+  if(L&&!L.done){ if(L.timer&&!L.paused&&!L.ask){ clearTimeout(L.timer); L.timer=setTimeout(liveTick,Math.max(c&&typeof liveGap==="function"?liveGap():0,rest+extra)) } }
+  else if(W&&W.hlWait&&W.timer){ clearTimeout(W.timer); W.timer=setTimeout(()=>{ watch.hlWait=false; watch.i++; tickWatch() },rest+extra) } }
+function m3HoldEnd(cut){ const R=M3.rp; M3.rp=null; M3.cel=0; if(!R)return; M3.st.clear(); M3.bst=null; M3.buf=[]; M3.evs=[]; M3.party=null; M3.camS=null; M3.camK=null; M3.tr=[]; M3.wipe=HLK.now; if(cut)m3Timer(0) }
+/* called before each picture: the clock stands still for as long as the hold lasts */
+function m3Hold(){ const R=M3.rp; if(!R)return; const L=typeof live!=="undefined"?live:null; if((R.c||null)!==(HL.cur||null)||(!R.c&&(!L||!L.pb||L.pb.d!==R.d||L.pb.frozen!=null))||(L&&!L.done&&L.paused)){ m3HoldEnd(false); return }
+  const n=Date.now(), d=Math.max(0,Math.min(n-R.last,R.ms-R.el)); R.last=n; R.el+=d; if(R.c)HL.t0+=d; else L.pb.at+=d; M3.cel=Math.min(R.el,R.cel)/1000; if(R.el>=R.ms-0.5)m3HoldEnd(false) }
 function m3Watch(now){ const d=now-(M3.wt||now); M3.wt=now; if(d<=0||d>400||(typeof document!=="undefined"&&document.hidden)){ M3.wn=0; M3.ws=0; return } M3.wn=(M3.wn||0)+1; M3.ws=(M3.ws||0)+d; if(M3.wn>=45){ const a=M3.ws/M3.wn; M3.wn=0; M3.ws=0; M3.ms=a; if(a>42){ M3.q=(M3.q||0)+1; if(M3.q>=3){ M3.ok=false; M3.err="slow: "+Math.round(a)+" ms a frame" } } } }
 function m3Frame(x,W,H,dpr,draw,key){
-  const w=m3World(W,H), dx=w.dx; dx.setTransform(1,0,0,1,0,0); dx.clearRect(0,0,w.dc.width,w.dc.height); dx.setTransform(w.dk,0,0,w.dk,0,0);
-  if(typeof wxPaintTint==="function")wxPaintTint(dx,W,H);
-  M3.men=[]; M3.ball=null; M3.hud=[]; M3.hint={}; M3.rec=true; try{ draw(dx) }finally{ M3.rec=false }
-  const now=HLK.now, dt=m3ck((now-(M3.last||now))/1000,0,0.05); M3.last=now; M3.fr=(M3.fr||0)+1; m3Watch(performance.now()); if(M3.ok===false)throw new Error(M3.err);
-  m3Take(w,key,now); const g=M3.gl, C=w.C, K=w.K, T=Math.max(M3.buf[0].T,now/1000-M3_LAG), SF=m3At(T)[0]; M3.show=SF;
+  const w=m3World(W,H), dx=w.dx, RP=M3.rp&&M3.rp.el>M3.rp.cel?M3.rp:null; M3.kind0=w.K; if(RP&&!RP.on){ RP.on=1; M3.buf=RP.tape; M3.evs=RP.evs; M3.st.clear(); M3.bst=null; M3.party=null; M3.camK=null; M3.camS=null; M3.tr=[]; M3.wipe=HLK.now } if(!RP){ dx.setTransform(1,0,0,1,0,0); dx.clearRect(0,0,w.dc.width,w.dc.height); dx.setTransform(w.dk,0,0,w.dk,0,0); if(typeof wxPaintTint==="function")wxPaintTint(dx,W,H) }
+  if(!RP){ M3.men=[]; M3.ball=null; M3.hud=[]; M3.hint={}; M3.rec=true; try{ draw(dx) }finally{ M3.rec=false } }
+  const now=HLK.now; let dt=m3ck((now-(M3.last||now))/1000,0,0.05); M3.last=now; if(RP){ dt*=m3Rate(RP.T,RP.goal); RP.T=Math.min(RP.b,RP.T+dt) } M3.fr=(M3.fr||0)+1; m3Watch(performance.now()); if(M3.ok===false)throw new Error(M3.err);
+  if(!RP){ const F=m3Take(w,key,now), Z=M3.tape=M3.tape||[]; Z.push(F); if(F.cheer&&M3.cheerK!==F.key){ M3.cheerK=F.key; M3.cheerT=F.T } while(Z.length&&F.T-Z[0].T>7)Z.shift() } const g=M3.gl, C=w.C, K=w.K, T=RP?RP.T:Math.max(M3.buf[0].T,now/1000-M3_LAG), SF=m3At(T)[0]; M3.show=SF;
   // a basketball shot is known by where the ball goes after it leaves him
   if(K==="basketball")M3.evs.forEach(e=>{ if(e.kind==="rel"&&e.shot==null){ const F=M3.buf[M3.buf.length-1], b=F.ball; if(b&&F.T-e.t>0.17){ e.shot=!!e.kn?false:b.y>0.12 } } if(e.kind==="rel"&&e.shot&&e.dunk==null){ const L=M3.lastRel; if(L){ e.dunk=Math.hypot(Math.abs(L.x)-C.len*0.445,L.z)<1.9 } } });
-  if(SF.cheer){ const m=SF.men.slice().sort((a,b)=>Math.hypot(a.x-SF.cheer[0],a.z-SF.cheer[1])-Math.hypot(b.x-SF.cheer[0],b.z-SF.cheer[1]))[0]; M3.party={x:SF.cheer[0],z:SF.cheer[1],fill:m&&m.kit.fill,a:Math.min(1,(M3.party?M3.party.a:0)+dt*3)} } else if(M3.party){ M3.party.a-=dt*2.5; if(M3.party.a<=0||SF.key!==M3.partyK)M3.party=null } if(M3.party)M3.partyK=SF.key;
+  if(SF.cheer&&!RP){ const m=SF.men.slice().sort((a,b)=>Math.hypot(a.x-SF.cheer[0],a.z-SF.cheer[1])-Math.hypot(b.x-SF.cheer[0],b.z-SF.cheer[1]))[0]; M3.party={x:SF.cheer[0],z:SF.cheer[1],fill:m&&m.kit.fill,a:Math.min(1,(M3.party?M3.party.a:0)+dt*3)} } else if(M3.party){ M3.party.a-=dt*2.5; if(M3.party.a<=0||SF.key!==M3.partyK)M3.party=null } if(M3.party)M3.partyK=SF.key;
   const men=SF.men.map(q=>Object.assign({},q,{c:m3Kit(q.kit)})), raw=m3Ball(T), own=SF.own&&SF.by[SF.own]?SF.own:null; M3.pitching=!!(SF.hint&&SF.hint.pitch);
   men.forEach(q=>{ q.nd=9; if(K==="football")men.forEach(r=>{ if(r.kit.fill!==q.kit.fill)q.nd=Math.min(q.nd,Math.hypot(r.x-q.x,r.z-q.z)) }) });
   M3.nq=[]; M3.dyn.n=0; M3.cur=M3.dyn; const seen=M3.bst&&M3.bst.p?[raw?raw.x:M3.bst.p[0],M3.bst.p[1],raw?raw.z:M3.bst.p[2]]:raw?[raw.x,C.ball+raw.y,raw.z]:null; men.forEach(q=>m3Man(q,w,T,dt,seen,own));
   const bl=m3BallAt(w,T,dt,own,men);
   if(bl){ const r=C.ball, o=(SF.ball||{}).o||{}, k=o.kind, c=k==="puck"?[0.01,0.01,0.012]:m3Col(o.fill||"#FFFFFF"), pb=M3.pb||bl, v=m3Sub(bl,pb), sp=Math.hypot(v[0],v[1],v[2])/Math.max(0.008,dt); if(k==="puck")m3Seg([bl[0],0.05,bl[2]],0.055,[bl[0],0.05,bl[2]],0.055,c,0.3,[1,0,0],2); else if(k==="oval"){ if(sp>3)M3.bd=m3Norm(v); const d=own?[Math.cos(men.find(q=>q.id===own).ang||0),0.25,Math.sin(men.find(q=>q.id===own).ang||0)]:M3.bd||[1,0,0]; m3Seg(m3Sub(bl,m3Mul(d,r*0.75)),r*0.5,bl,r*0.72,c,0.35); m3Seg(bl,r*0.72,m3Add(bl,m3Mul(d,r*0.75)),r*0.5,c,0.35) } else m3Seg(bl,r,bl,r,c,0.4);
     M3.tr=M3.tr||[]; if(M3.tr.length&&Math.hypot(bl[0]-M3.tr[M3.tr.length-1][0],bl[2]-M3.tr[M3.tr.length-1][2])>8)M3.tr=[]; if(dt>0)M3.tr.push(bl.concat(T)); while(M3.tr.length&&T-M3.tr[0][3]>0.28)M3.tr.shift(); M3.pb=bl }
-  const cm=m3Cam(w,T,dt,men,bl); if(cm.cut)M3.camAt=T; M3.camK=cm.k; const eye=cm.eye, asp=W/H, V=m3Look(eye,cm.at,[0,1,0]), VP=m3MM(m3Persp(cm.fov,asp,0.4,520),V), sun=m3Norm([0.38,1,0.45]);
-  const sr=C.indoor?17:K==="baseball"?46:30, lc=[cm.at[0],0,cm.at[2]], LP=m3MM(m3Ortho(sr,1,200),m3Look(m3Add(lc,m3Mul(sun,90)),lc,[0,0,-1]));
+  const cm=m3Cam(w,T,dt,men,bl); if(cm.cut)M3.camAt=T; M3.camK=cm.k; const eye=cm.eye, asp=W/H; M3.eye=eye; M3.zoomK=0.268/Math.tan(cm.fov*Math.PI/360); const V=m3Look_(eye,cm.at,[0,1,0]), VP=m3MM(m3Persp(cm.fov,asp,0.4,520),V), sun=m3Norm([0.38,1,0.45]);
+  const sr=C.indoor?17:K==="baseball"?46:30, lc=[cm.at[0],0,cm.at[2]], LP=m3MM(m3Ortho(sr,1,200),m3Look_(m3Add(lc,m3Mul(sun,90)),lc,[0,0,-1]));
   const Rk=M3.q?0.65:1, cw=Math.round(W*dpr*Rk), chh=Math.round(H*dpr*Rk); if(M3.cv.width!==cw||M3.cv.height!==chh){ M3.cv.width=cw; M3.cv.height=chh }
   g.bindBuffer(g.ARRAY_BUFFER,M3.dyn.b); g.bufferData(g.ARRAY_BUFFER,M3.dyn.a.subarray(0,M3.dyn.n*16),g.DYNAMIC_DRAW); g.activeTexture(g.TEXTURE0); m3Tex(w.dc,w.dtex);
   const segs=(P,mir)=>{ g.useProgram(P.p); if(P.u.uMir)g.uniform1f(P.u.uMir,mir||1); [M3.stc,M3.dyn].forEach(Z=>{ if(!Z.n)return; g.bindVertexArray(Z.v); g.drawElementsInstanced(g.TRIANGLES,M3.seg.n,g.UNSIGNED_SHORT,0,Z.n) }) }, mesh=m=>{ g.bindVertexArray(m.v); g.drawElements(g.TRIANGLES,m.n,g.UNSIGNED_INT,0) };
@@ -358,4 +383,6 @@ function m3Frame(x,W,H,dpr,draw,key){
   nr.forEach(([d,q],i)=>{ const o=q.o, t=o.label||o.sub, big=!!o.label||o.hot||q.id===own; if((!t&&!o.hot&&o.legs==null&&!o.card)||(i>=many&&!big))return; const s=pr(q.head); if(!s||s[0]<8||s[0]>W-8||s[1]<20)return; if(used.some(r=>Math.abs(r[0]-s[0])<fs*3.4&&Math.abs(r[1]-s[1])<fs*1.1)&&!big)return; used.push(s); x.font=`${big?700:600} ${big?Math.round(fs*1.3):fs}px 'Barlow Condensed',Impact,sans-serif`; let y=s[1];
     if(o.legs!=null){ const bw=fs*2.4; x.fillStyle="rgba(0,0,0,.55)"; x.fillRect(s[0]-bw/2-1,y-4,bw+2,5); x.fillStyle=o.legs<60?"#FF6B5B":"#F4C95D"; x.fillRect(s[0]-bw/2,y-3,bw*Math.max(0.05,o.legs/100),3); y-=6 } if(o.card){ x.fillStyle=o.card; x.fillRect(s[0]+fs*1.2,y-fs*2.4,fs*0.9,fs*1.3) }
     if(big&&q.id===own||o.hot){ x.fillStyle="#F2D24B"; x.beginPath(); x.moveTo(s[0]-4,y-5); x.lineTo(s[0]+4,y-5); x.lineTo(s[0],y); x.closePath(); x.fill(); y-=6 } if(t){ x.lineWidth=3; x.strokeStyle="rgba(0,0,0,.65)"; x.strokeText(t,s[0],y); x.fillStyle=big?"#fff":"rgba(255,255,255,.82)"; x.fillText(t,s[0],y) } }); x.restore();
-  SF.hud.forEach(f=>f(x)) }
+  if(RP){ const f1=Math.max(13,Math.round(W/46)); x.save(); x.font=`italic 700 ${f1}px 'Barlow Condensed',Impact,sans-serif`; const tw=x.measureText("REPLAY").width, nw=RP.nm?x.measureText(RP.nm).width+f1:0; x.textBaseline="middle"; x.fillStyle="#F2D24B"; x.fillRect(10,10,tw+f1,f1*1.7); x.fillStyle="rgba(8,10,16,.85)"; if(nw)x.fillRect(10+tw+f1,10,nw,f1*1.7); x.fillStyle="#14161C"; x.fillText("REPLAY",10+f1/2,10+f1*0.88); if(nw){ x.fillStyle="#fff"; x.fillText(RP.nm,10+tw+f1*1.5,10+f1*0.88) } x.restore() } else SF.hud.forEach(f=>f(x));
+  // the wipe into a replay and out of it
+  if(M3.wipe&&now-M3.wipe<420){ const u=(now-M3.wipe)/420, k0=m3Kit(w.kits[0]), s0=w.kits[0].fill, sk0=H*0.35; x.save(); [[s0,0],["#F2D24B",0.1],["#0B0E15",0.16]].forEach(([c,o])=>{ const a=(u*1.5-o)*(W+sk0*2)-sk0, b=a-W*(c===s0?1.1:0.3)*(1-u*0.4); x.fillStyle=c; x.globalAlpha=1; x.beginPath(); x.moveTo(b,H); x.lineTo(a,H); x.lineTo(a+sk0,0); x.lineTo(b+sk0,0); x.closePath(); x.fill() }); x.restore() } }

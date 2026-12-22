@@ -395,6 +395,7 @@ const HL_SPORT=(function(){
     hlTicker(x,W,H,top,8.01);
     if(end){ const k2=ci+"|"+end; if(pbDraw._b!==k2){ pbDraw._b=k2; pbDraw._b0=Date.now() } hlBanner(x,W,H,end,endInk&&endInk!=="#fff"?{fill:endInk}:null,Math.max(0,(Date.now()-pbDraw._b0)/1200)) }
     // round 111 (Ian: a play by play in every sport, synced): each at-bat once it's decided, steals as they happen
+    if(typeof m3Cue==="function"&&q&&q.o==="hr"&&C.G&&pj==null){ if(!C.nm)C.nm=sur(q.nm); m3Cue(C,t>=0,t>=C.G.tEnd+1.1) }   // the 3D view: a home run again from beside the batter
     if(typeof hlFeedTick==="function")hlFeedTick(()=>{ const out=[]; it.P.forEach((C2,j)=>{ const q2=C2.q; if(!q2)return; const tE=C2.G?C2.at+C2.tc+C2.G.tEnd:C2.at+C2.w-2; if(tE>T)return;
       const tx=C2.G?bsEndText(q2,C2.G):q2.t==="sb"?`Stolen base: ${sur(q2.nm)}`:q2.t==="cs"?`Caught stealing: ${sur(q2.nm)}`:""; if(!tx)return; const sd=q2.s===0?"home":"away";
       out.push({k:d.seg+"|"+(PB.from||0)+"|"+C2.i,m:`${q2.s===0?"▼":"▲"}${(d.seg||0)+1}`,team:g[sd],text:tx,big:q2.o==="hr"?"hr":q2.runs?"run":null}) }); return out });

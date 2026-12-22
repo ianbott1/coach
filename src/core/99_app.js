@@ -239,7 +239,7 @@ function presentAsk(r,floorCall){
    whose start was already shown (a call came inside it) plays on from where it stopped (live.pbSeen). */
 /* round 111: a speed change inside a stretch takes hold at once. A stretch now runs minutes on Slow; the old length ran on
    to its end. The stretch keeps its place: the same point of the same clip, or the same share of the play. */
-function pbRescale(){ if(typeof hlRescale==="function")try{ hlRescale() }catch(e){}
+function pbRescale(){ if(typeof M3!=="undefined"&&M3.rp)m3HoldEnd(true); if(typeof hlRescale==="function")try{ hlRescale() }catch(e){}
   const P=live&&live.pb; if(!P||live.done||!P.d||typeof HL_SPORT==="undefined")return;
   const el=P.frozen!=null?P.frozen:Date.now()-P.at, d=P.d; let el2, ms2;
   if(HL_SPORT.evPB&&d._ev&&typeof hlEvPlan==="function"){ const o=d._ev, i0=o.seg.findIndex(q=>el<q.at+q.ms), i=i0<0?o.seg.length-1:i0, q=o.seg[i], t=q.ms?Math.max(0,Math.min(1,(el-q.at)/q.ms)):1;
@@ -4890,7 +4890,7 @@ function miniBarShow(){ try{ const m=document.getElementById("minibar"), top=doc
   m.classList.toggle("on",on) }catch(e){} }   /* round 140: once the score it copies is actually gone, not when 60% of it is. The old threshold (sb+60% of the row) left up to 40% of the real scoreboard showing UNDER an opaque fixed bar, which sliced the team names and clock through the middle: that is the "mini scoreboard cut by the panel's top edge" of round 138's phone read, measured at 390px with the bar 128px over a 151px scoreboard. With no sticky header above it (sb=0, which is the live screen) the strip now simply scrolls away as any row does. */
 function finalIntoView(){ try{ if(typeof live==="undefined"||!live||!live.done||live._seen)return; live._seen=true;
   const t=document.querySelector(".wtop"); if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:"start",behavior:"auto"}) }catch(e){} }
-function render(){ SHEETS={}; WATCHG={}; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); finalIntoView() } }
+function render(){ SHEETS={}; WATCHG={}; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); finalIntoView(); if(typeof facePhotos==="function")facePhotos() } }
 function bindWatchG(){ try{ document.querySelectorAll("[data-watchg]").forEach(b=>b.onclick=(ev)=>{ if(ev&&ev.stopPropagation)ev.stopPropagation(); const x=WATCHG[b.dataset.watchg]; if(!x)return;
   const g=x[2]?x[0]:replayGame(x[0],x[1]); if(!g){ b.textContent="Can't replay this one"; b.disabled=true; return } startWatch(g); if(watch){ watch.step=x[1];
     /* round 137 (Ian: "a replay of another game should open on the key moments by default"). The game page's own
