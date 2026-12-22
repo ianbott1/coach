@@ -8,7 +8,7 @@ const D=path.resolve(process.env.DIST||path.join(__dirname,'..','dist')), A=proc
 const GAMES=A.length?[[A[0],A[1]]]:[['soccer-coach','Arsenal'],['hockey-coach-pro','Chicago'],['football-coach-pro','Denver'],['baseball-coach-pro','Seattle']];
 let bad=0; const ok=(c,m)=>{ console.log((c?'  ok   ':'  FAIL ')+m); if(!c)bad++ };
 async function open(b,pg,team,init){ const p=await b.newPage({viewport:{width:900,height:900}}), errs=[]; p.on('pageerror',e=>errs.push(e.message)); if(init)await p.addInitScript(init);
-  await p.goto('file://'+path.join(D,pg+'.html')); await p.waitForTimeout(500);
+  await p.addInitScript(()=>{ try{ localStorage.getItem('coach_view')||localStorage.setItem('coach_view','3d') }catch(e){} }); await p.goto('file://'+path.join(D,pg+'.html')); await p.waitForTimeout(500);
   await start(p,team,11); return {p,errs} }
 const start=(p,team,seed)=>p.evaluate(([t,sd])=>{ if(live&&live.timer)clearTimeout(live.timer); live=null; HL.cur=null; HL.clips=[]; newDynasty(t,sd,'T'); S.watchMode='always'; S.watchSpeed='normal'; S.highlights='key'; S.guide=false; for(let i=0;i<8&&!live;i++)doAdvance(); render() },[team,seed]);
 /* run the game on, without its clock, until the next stretch holds a big moment, then hand it back to its own clock */

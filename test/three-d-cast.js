@@ -5,7 +5,7 @@ const {chromium}=require('playwright'), path=require('path');
 const D=path.resolve(process.env.DIST||path.join(__dirname,'..','dist')), A=process.argv.slice(2);
 const GAMES=A.length?[[A[0],A[1]]]:[['soccer-coach','Arsenal'],['hockey-coach-pro','Chicago'],['basketball-coach-pro','Boston']];
 let bad=0; const ok=(c,m)=>{ console.log((c?'  ok   ':'  FAIL ')+m); if(!c)bad++ };
-async function game(b,pg,team){ const p=await b.newPage({viewport:{width:900,height:900}}), errs=[]; p.on('pageerror',e=>errs.push(e.message)); await p.goto('file://'+path.join(D,pg+'.html')); await p.waitForTimeout(400);
+async function game(b,pg,team){ const p=await b.newPage({viewport:{width:900,height:900}}), errs=[]; p.on('pageerror',e=>errs.push(e.message)); await p.addInitScript(()=>{ try{ localStorage.getItem('coach_view')||localStorage.setItem('coach_view','3d') }catch(e){} }); await p.goto('file://'+path.join(D,pg+'.html')); await p.waitForTimeout(400);
   const r=await p.evaluate(async t=>{ const W=ms=>new Promise(r=>setTimeout(r,ms)), o={party:0,felt:0,ask:null,real:null,seen:0,frames:0}, cast=m3Cast;
     window.m3Cast=function(){ cast.apply(this,arguments); if(!M3.ask){ o.frames++; if(M3K.L.length)o.seen++; const m=Object.values(M3K.st).reduce((a,q)=>Math.max(a,q.j,q.g),0); if(M3K.L.length||m>0){ if(M3K.joy)o.party++; if(M3K.joy&&m>0.5)o.felt++ } } };
     newDynasty(t,11,'T'); S.watchMode='always'; S.watchSpeed='fast'; S.highlights='key'; S.guide=false; for(let i=0;i<8&&!live;i++)doAdvance(); render(); const t0=Date.now();

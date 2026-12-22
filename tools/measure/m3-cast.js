@@ -1,7 +1,7 @@
 /* the game's own cameras: the huddle, the two result cards, and whatever play shows of them */
 const {chromium}=require(require('path').join(__dirname,'..','..','node_modules','playwright')), path=require('path'), fs=require('fs');
 const [,,pg,team,out,secs='30']=process.argv, D=path.resolve(process.env.DIST||'dist');
-(async()=>{ const b=await chromium.launch({args:['--use-angle=metal']}), p=await b.newPage({viewport:{width:1000,height:900}}), E=[]; p.on('pageerror',e=>E.push(e.message)); await p.goto('file://'+path.join(D,pg+'.html')); await p.waitForTimeout(400);
+(async()=>{ const b=await chromium.launch({args:['--use-angle=metal']}), p=await b.newPage({viewport:{width:1000,height:900}}), E=[]; p.on('pageerror',e=>E.push(e.message)); await p.addInitScript(()=>{ try{ localStorage.getItem('coach_view')||localStorage.setItem('coach_view','3d') }catch(e){} }); await p.goto('file://'+path.join(D,pg+'.html')); await p.waitForTimeout(400);
   const r=await p.evaluate(async ([t,secs])=>{ const W=ms=>new Promise(r=>setTimeout(r,ms)), sh=[], n={}, cnt={}, grab=(k,cv)=>{ sh.push([k+(n[k]=(n[k]||0)+1),cv.toDataURL('image/jpeg',.9).split(',')[1]]) };
     newDynasty(t,11,'T'); S.watchMode='always'; S.watchSpeed='normal'; S.highlights='key'; S.guide=false; for(let i=0;i<8&&!live;i++)doAdvance(); render(); await W(1200); if(M3.op)m3OpSkip();
     const t0=Date.now(); let last={}, seen=0, all=0;

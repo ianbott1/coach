@@ -13,8 +13,9 @@ const M3_SPORT={
   hockey:{len:61,wid:26,px:0.03,py:0.06,fov:28,el:26,zoom:[6.2,10.2],ground:"#12161d",men:1.1,h:1.88,stand:[2.2,1.6],ball:0.08,refl:0.22,helmet:1,pads:0.5,skate:1,indoor:1},
   baseball:{fan:1,Ww:167,Hw:103.5,fov:30,el:24,zoom:[14,30],ground:"#1f5a2b",men:1.12,h:1.86,stand:[3,3],ball:0.09,cap:1}};
 function m3Kind(){ return (typeof HL_SPORT!=="undefined"&&HL_SPORT&&HL_SPORT.m3)||null }
-/* the choice of view belongs to the device, not the career: an old phone and a laptop can share a save */
-function m3Flat(){ if(M3.flat==null){ try{ M3.flat=localStorage.getItem("coach_view")==="flat" }catch(e){ M3.flat=false } } return M3.flat }
+/* the choice of view belongs to the device, not the career: an old phone and a laptop can share a save. The flat view until a player asks for
+   the 3D one (Ian, 22 December 2026: released off by default); while it is flat nothing of the 3D is started, photos and title page included */
+function m3Flat(){ if(M3.flat==null){ try{ M3.flat=localStorage.getItem("coach_view")!=="3d" }catch(e){ M3.flat=true } } return M3.flat }
 function m3SetFlat(v){ M3.flat=!!v; try{ localStorage.setItem("coach_view",v?"flat":"3d") }catch(e){} if(M3.rp)m3HoldEnd(true); M3.buf.length=0; M3.st.clear() }
 function m3On(){ if(M3.ok===false&&M3.slowT)m3Back(); if(!m3Kind()||M3.ok===false)return false; if(m3Flat())return false;
   if(M3.ok===null){ try{ M3.ok=m3Init() }catch(e){ M3.ok=false; M3.err=String(e&&e.message||e) } } return M3.ok }

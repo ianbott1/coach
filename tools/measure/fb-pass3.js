@@ -2,7 +2,7 @@
    reads where the men and the ball are, in yards, at the throw, just before and at the catch. About ten seconds.
      node tools/measure/fb-pass3.js <page> <team> [seed] [drives] */
 const {chromium}=require('playwright'), path=require('path'), [,,pg='football-coach-pro',team='Denver',seed='11',nd='60']=process.argv, DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','..','dist'));
-(async()=>{ const b=await chromium.launch({args:['--use-angle=metal']}), p=await b.newPage(), er=[]; p.on('pageerror',e=>er.push(e.message)); await p.goto('file://'+path.join(DIST,pg+'.html')); await p.waitForTimeout(300);
+(async()=>{ const b=await chromium.launch({args:['--use-angle=metal']}), p=await b.newPage(), er=[]; p.on('pageerror',e=>er.push(e.message)); await p.addInitScript(()=>{ try{ localStorage.getItem('coach_view')||localStorage.setItem('coach_view','3d') }catch(e){} }); await p.goto('file://'+path.join(DIST,pg+'.html')); await p.waitForTimeout(300);
   const R=await p.evaluate(([t,sd,nd])=>{ newDynasty(t,sd,'T'); S.highlights='none'; S.watchMode='always'; const out=[]; let dr=0; const P3=HL_SPORT.p3; const seen=[]; HL_SPORT.p3log=(z,r)=>seen.push([z,r]);
     for(let g=0;g<12&&dr<nd;g++){ for(let i=0;i<8&&!live;i++)doAdvance(); if(!live)break; let n=0; while(live&&!live.done&&n++<6000)live.ask?answerLive(live.ask.dp.opts[0][0]):liveTick(); const L=live; (L.drives||[]).forEach(d=>{ if(dr>=nd)return; dr++; let cs=[]; try{ cs=HL_SPORT.clips(L,d,'full')||[] }catch(e){ out.push({err:e.message}) }
         cs.forEach(c=>{ c.dur=c.dur||c.base; for(let k=0;k<=240;k++){ try{ hlLifeRec(c,k/240) }catch(e){ if(out.length<3)out.push({err:e.message+' '+(e.stack||'').slice(0,300)}); break } } }) }); live=null; render(); doAdvance() }

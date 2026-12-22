@@ -59,9 +59,9 @@ function m3Photo(n,ink,age){ const g=M3.gl, t0=performance.now(); if(M3PH.gl!==g
   const url=M3PH.out.toDataURL("image/jpeg",0.9); M3PH.n++; const dt=performance.now()-t0; M3PH.ms+=dt; if(M3PH.n>2&&dt>110&&(M3PH.slow=(M3PH.slow||0)+1)>1)M3PH.off=1; return url }
 const m3Look3=(e,c)=>m3Look_(e,c,[0,1,0]);
 /* the drawn faces on the page give way to the photos: those already taken at once, the rest a few a frame */
-function facePhotos(){ m3Warm(); if(M3PH.off||typeof document==="undefined"||!document.querySelectorAll||typeof requestAnimationFrame!=="function"||!M3PH.reg.size)return; let left=0;
+function facePhotos(){ if(m3Flat())return; m3Warm(); if(M3PH.off||typeof document==="undefined"||!document.querySelectorAll||typeof requestAnimationFrame!=="function"||!M3PH.reg.size)return; let left=0;
   try{ document.querySelectorAll("svg.pface:not([data-p3])").forEach(e=>{ const n=e.getAttribute("aria-label"), p=e.querySelector("path"), r=n&&M3PH.reg.get(n+"|"+(p&&p.getAttribute("fill"))); if(!r)return; const u=M3PH.by.get(r.k); if(u){ e.setAttribute("data-p3","1"); e.innerHTML=`<image href="${u}" x="-9" y="-5" width="98" height="98"/>` } else left++ }) }catch(e){ return }
   if(left&&!M3PH.busy){ M3PH.busy=1; requestAnimationFrame(facePhotoStep) } }
-function facePhotoStep(){ M3PH.busy=0; if(!m3Ready())return; const t=performance.now(); let any=0;
+function facePhotoStep(){ M3PH.busy=0; if(m3Flat()||!m3Ready())return; const t=performance.now(); let any=0;
   try{ for(const e of document.querySelectorAll("svg.pface:not([data-p3])")){ const n=e.getAttribute("aria-label"), p=e.querySelector("path"), r=n&&M3PH.reg.get(n+"|"+(p&&p.getAttribute("fill"))); if(!r||M3PH.by.has(r.k))continue; if(M3PH.by.size>700)M3PH.by.clear(); M3PH.by.set(r.k,m3Photo(r.n,r.ink,r.age)); any=1; if(performance.now()-t>9)break } }catch(e){ M3PH.err=String(e&&e.stack||e); return }
   if(any&&!M3PH.off)facePhotos() }

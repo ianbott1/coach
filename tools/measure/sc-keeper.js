@@ -6,7 +6,7 @@
 const {chromium}=require('playwright'), path=require('path'), fs=require('fs');
 const [,,pg='soccer-coach',team='Arsenal',out,seed='11',each='4']=process.argv, DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','..','dist')), PICS=!!process.env.PICS, WIDE=!!process.env.WIDE, KINDS=(process.env.KINDS||'').split(',').filter(Boolean);
 (async()=>{ fs.mkdirSync(out,{recursive:true}); const b=await chromium.launch({args:['--use-angle=metal']}), p=await b.newPage({viewport:{width:960,height:900}}), er=[]; p.on('pageerror',e=>er.push(e.message));
-  await p.goto('file://'+path.join(DIST,pg+'.html')); await p.waitForTimeout(300);
+  await p.addInitScript(()=>{ try{ localStorage.getItem('coach_view')||localStorage.setItem('coach_view','3d') }catch(e){} }); await p.goto('file://'+path.join(DIST,pg+'.html')); await p.waitForTimeout(300);
   const L=await p.evaluate(([t,sd,each,kinds,games])=>{ newDynasty(t,sd,'T'); S.watchMode='always'; S.highlights='none'; S.guide=false; const by={}, C=window.__C=[]; let G=0;
     for(;G<+(games);G++){ for(let i=0;i<8&&!live;i++)doAdvance(); if(!live)break; let n=0; while(live&&!live.done&&n++<6000)live.ask?answerLive(live.ask.dp.opts[0][0]):liveTick(); const L=live; S.highlights='full'; (L.drives||[]).forEach(d=>{ let cs=[]; try{ cs=HL_SPORT.clips(L,d,'full')||[] }catch(e){} cs.forEach(c=>{ const k=c.plan==='pen'?'pen '+c.how:c.how; if(c.red||kinds.length&&!kinds.includes(k))return; by[k]=(by[k]||0)+1; if(by[k]<=each)C.push({c,k}) }) }); S.highlights='none'; live=null; render(); doAdvance(); if(Object.values(by).filter(v=>v>=each).length>=(kinds.length||6))break }
     S.highlights='full'; HL.cur=null; C.sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0); return {n:C.length,by,G} },[team,+seed,+each,KINDS,+process.env.GAMES||5]);

@@ -4,7 +4,7 @@
    ratings decide who wins. About fifteen seconds a page.
      node test/fb-trench.js [page] [team] [seed] [drives]      VERBOSE=1 for the figures */
 const {chromium}=require('playwright'), path=require('path'), [,,pg='football-coach-pro',team='Denver',seed='11',nd='70']=process.argv, DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','dist'));
-(async()=>{ const b=await chromium.launch({args:['--use-angle=metal']}), p=await b.newPage(), er=[]; p.on('pageerror',e=>er.push(e.message)); await p.goto('file://'+path.join(DIST,pg+'.html')); await p.waitForTimeout(300);
+(async()=>{ const b=await chromium.launch({args:['--use-angle=metal']}), p=await b.newPage(), er=[]; p.on('pageerror',e=>er.push(e.message)); await p.addInitScript(()=>{ try{ localStorage.getItem('coach_view')||localStorage.setItem('coach_view','3d') }catch(e){} }); await p.goto('file://'+path.join(DIST,pg+'.html')); await p.waitForTimeout(300);
   const R=await p.evaluate(([t,sd,nd])=>{ newDynasty(t,sd,'T'); S.highlights='none'; S.watchMode='always'; const err=[], seen=[]; let dr=0; HL_SPORT.l3log=(z,r)=>seen.push([z,r]);
     for(let g=0;g<12&&dr<nd;g++){ for(let i=0;i<8&&!live;i++)doAdvance(); if(!live)break; let n=0; while(live&&!live.done&&n++<6000)live.ask?answerLive(live.ask.dp.opts[0][0]):liveTick(); const L=live; (L.drives||[]).forEach(d=>{ if(dr>=nd)return; dr++; let cs=[]; try{ cs=HL_SPORT.clips(L,d,'full')||[] }catch(e){ err.push(e.message) }
         cs.forEach(c=>{ c.dur=c.dur||c.base; for(let k=0;k<=240;k++){ try{ hlLifeRec(c,k/240) }catch(e){ if(err.length<3)err.push(e.message+' '+(e.stack||'').slice(0,300)); break } } }) }); live=null; render(); doAdvance() }
