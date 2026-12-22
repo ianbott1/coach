@@ -17,8 +17,9 @@ make these the best games in the world!" So this list has no end tonight: when i
 the illusion, and fix that.
 
 **Next action (22 December, 13:52): soccer keepers with `m3Shot`** (it already tells them where the shot goes), then
-a high hockey shot to prove the glove. Baseball still has no momentum. Ian asked at 13:43 about main and a tester pass; my advice: testers
-first at a separate address, main after a real phone has run it. Nothing pushed or published; he decides.
+a high hockey shot to prove the glove. Baseball still has no momentum. Ian asked at 13:43 about main and a tester pass; my advice: not
+main yet. A fresh browser opens in 3D (measured), so main gives it to every player. Testers first, main after a real phone has run it
+and the release checks are done (none run on this build). No tester address exists yet. Nothing pushed or published; he decides.
 Measure with `m3-capture.js` then `m3-judge.js`. 3D LEADS; 2D later.
 DONE: football blocking with contact, kicks included (`fbLine3`, `pose3L`, `test/fb-trench.js`; table in the audit doc).
 DONE: football passes, fingertip catches and the contest (`fbPass3`, `m3Play`; table in the audit doc). OPEN from it: hard starts and turns
