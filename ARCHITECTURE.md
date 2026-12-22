@@ -8816,7 +8816,7 @@ machine has no graphics chip (`m3NoGpu`), or frames run slow (`m3Watch`), the fl
 
 - `97_match3d.js`: the world (ground texture, stands, sky, light), the stream (`M3.buf`, shown `M3_LAG` = 0.3 s late so a man's next step is known),
   cameras, and the man himself (`m3Man`, one if-chain of poses). `97_men3d.js`: bodies, heads, hair and the shaders. `97_photo3d.js`: player photos.
-  `97_show3d.js`: officials, benches, the opener, replays, sound. `97_huddle3d.js`: the huddle, the result card, a player's page, the title page.
+  `97_show3d.js`: officials, benches, the opener, replays, sound. `97_huddle3d.js`: the huddle, the result card, a player's page, the title page. `97_cast3d.js`: the bears, Pearl and the capybara.
 - **The stream is late, so anything timed must travel in it**: `m3Hint({...})` while drawing, read back from `M3.show.hint`. Reading live state while
   drawing in 3D is 0.3 s early.
 - `m3Stop(key,ms)`: a stoppage the match clock waits for. `m3Hint({cutk:key})`: a television cut, which clears the men's state.
