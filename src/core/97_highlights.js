@@ -243,7 +243,7 @@ function hlFrame(){
   if(rv!=null&&t>=rv&&typeof live!=="undefined"&&live&&live.hold){
     if(!HL.clips.length&&!live.finishing){ if(c.after&&!c._ticked&&HL_SPORT.sound){ c._ticked=1; try{ if(HL_SPORT.sound(c))HL.sounded=true }catch(e){} } hlRelease() }
     else if(c.after&&!c._ticked){ c._ticked=1; live.hold.h=c.after[0]; live.hold.a=c.after[1]; if(HL_SPORT.sound){ try{ if(HL_SPORT.sound(c))HL.sounded=true }catch(e){} } if(typeof render==="function")render() } }
-  if(t<1){ HL.raf=requestAnimationFrame(hlFrame); return }
+  if(t<1||(typeof M3!=="undefined"&&M3.rp&&M3.rp.c===c)){ HL.raf=requestAnimationFrame(hlFrame); return }   // a replay cued on the very last frame (a slow phone) still plays
   // a beat on the last frame, then the next clip
   setTimeout(()=>{ if(HL.cur!==c)return; const n=HL.clips.shift(); if(n)hlStart(n); else { HL.cur=null; hlDraw(null,0); hlMount(); hlRelease() } },250);
 }
