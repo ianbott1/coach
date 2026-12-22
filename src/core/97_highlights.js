@@ -350,7 +350,7 @@ function hlLines(x,lw,fn){ x.save(); x.lineCap="round"; x.lineJoin="round";
   x.strokeStyle="rgba(0,0,0,.18)"; x.lineWidth=lw+1.2; x.translate(0.6,0.8); fn(); x.translate(-0.6,-0.8);
   x.strokeStyle="rgba(246,250,242,.92)"; x.lineWidth=lw; fn(); x.restore() }
 /* a goal net seen from above: a frame and a mesh */
-function hlNet(x,gx,y0,y1,depth,dir){
+function hlNet(x,gx,y0,y1,depth,dir){ if(typeof M3!=="undefined"&&M3.paint)return;
   const x1=gx+depth*dir; x.save(); x.fillStyle="rgba(255,255,255,.10)"; x.fillRect(Math.min(gx,x1),y0,Math.abs(depth),y1-y0);
   x.strokeStyle="rgba(255,255,255,.35)"; x.lineWidth=0.6; const st=Math.max(2,Math.abs(depth)/4);
   for(let yy=y0;yy<=y1+0.1;yy+=st){ x.beginPath(); x.moveTo(gx,yy); x.lineTo(x1,yy); x.stroke() }
