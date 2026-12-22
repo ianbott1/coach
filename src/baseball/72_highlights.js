@@ -322,6 +322,12 @@ const HL_SPORT=(function(){
     if(C.k==="change"){
       const was=prevQ?prevQ.s:null; top=`${half} ${ordw(inn)}`;
       end=prevQ&&was!==batS?(batS===0?`Middle of the ${ordw(inn)}`:`End of the ${ordw(inn-1)}`):`${half} of the ${ordw(inn)}`;
+      /* the sides change over, in the 3D view: the men taking the field jog out from their dugout, the men who were out there jog in to theirs */
+      if(M3.rec&&typeof m3Dug==="function"){ const u=Math.max(0,Math.min(1,tin/C.w)), sd=batS===0?-1:1, at=(s,al)=>{ const D=m3Dug(s,al,3); return [0.5+D[0]/BS_MX,0.9+D[1]/BS_MY] }; pbDraw.st=null;
+        fpos.forEach((p,i)=>{ const a=at(sd,12+i*1.1), k0=i>=6?0.42:i===1?0:0.1, k=k0+(1-k0)*Math.min(1,Math.max(0,(u-(i%3)*0.02)/0.9)); fpos[i]=[hlLerp(a[0],p[0],k),hlLerp(a[1],p[1],k)] });
+        if(prevQ&&was!==batS){ const pp=BR.findIndex(p=>p&&p.n===(prevQ.p==="closer"?(BR[BS_CL]&&BR[BS_CL].n):prevQ.p)), hb=(()=>{ try{ return hurtSet(btm) }catch(e){ return new Set() } })(), ob=hlNamed(btm,[pp,0,1,2,4,3,5,6,7].map(i=>i>=0&&hb.has(i)&&i!==pp?BK(i):i));
+          F.forEach((p,i)=>{ if(i===0&&pp<0)return; const a=at(-sd,12+i*1.1), k=Math.min(1,u/(i>=6?0.85:0.5)); if(k<1)men.push({nm:"#in"+i,o:ob&&ob[i],p:[hlLerp(p[0],a[0],k),hlLerp(p[1],a[1],k)]}) }) }
+        m3Hint({swap:[u,sd]}) }
       if(!prevQ)end=batS===1?`Top of the ${ordw(inn)}: ${btm} up`:`Bottom of the ${ordw(inn)}`;
     }else if(C.k==="sb"||C.k==="cs"){   // the runner goes with the windup, the catcher's throw to second
       const ok=C.k==="sb", c=cyc(pt,0,0.43), r0=pt-BS_DW, tArr=BS_WIND+(24/7.4), tBall=ok?tArr+0.3:tArr-0.35, tThr=BS_WIND+0.43+0.7;
@@ -387,6 +393,7 @@ const HL_SPORT=(function(){
        and back to centre field well before the windup. By the at-bat's hash; the 3D view alone looks at it */
     if(batOn&&C.ps){ const j=pj!=null?pj:C.nPre, hc=(strHash(z+"|"+j+"|cut")>>>0)%8, cu=j===0?"bat":["bat","arm","dug","arm"][hc]||null; if(cu&&pt>(j===0?0.25:1.4)&&pt<3.7)m3Hint({cut:cu,side:batS===0?1:-1}) }
     if(batOn)m3Hint({pitch:1}); else if(C.k==="change")m3Hint({chg:1});
+    if(C.k==="change"&&M3.rec)men.forEach(m=>{ const q2=Pp(m.p[0],m.p[1]); hlDot(x,q2[0],q2[1],r,ink,"rgba(0,0,0,.6)","",m.o?{num:m.o[0],sub:m.o[1]}:null) });
     if(C.k!=="change")men.forEach((m,j)=>{ const [rx,ry]=Pp(mpos[j][0],mpos[j][1]);
       if(m.box&&m.nm&&!M3.rec){ // the bat: back over the shoulder, through the zone on a swing
         const a0=-2.2, a1=0.35, ang=swing==null?a0:hlLerp(a0,a1,swing), L=r*2.9, hx=rx+r*0.6, hy=ry-r*0.25, ex=hx+Math.cos(ang)*L, ey=hy+Math.sin(ang)*L;
