@@ -599,6 +599,10 @@ const HL_SPORT=(function(){
     spDraw.pos=pos; spDraw.dbg={mi:P.moves.indexOf(mv),k,as:a.s,bs:b.s,s:mv.side,tr,u,bx,by,cl:spDraw.cl};   // for test/sc-motion.js
     const kits=hlKits(g.home,g.away), r=Math.max(5,W/80), gks=hlFar(["#E8F56B","#C9A0FF","#F2F2F2","#FF9F43","#7CF2D0","#111318"],[kits[0].fill,kits[1].fill]);
     const [qx,qy]=toS(bx,by);
+    /* the ball is dead and the restart is seconds away (they are known): the picture goes to the man who will take it, the
+       keeper or a manager, and is back on the pitch well before he does. By the move's hash; the 3D view alone */
+    let star=null; if(rt&&k===0&&f<T[0].f&&/^(kickoff|throw|gk|free|corner)$/.test(T[0].k)){ const A=hlEvAmb(d)/1000, gone=(f-mv.f0)*A, rem=(T[0].f-f)*A, mi=P.moves.indexOf(mv), h=(strHash("scut|"+g.home+"|"+d.seg+"|"+mi)>>>0)%6, pv=P.moves[mi-1];
+      if(mi>0&&gone>0.7&&rem>1.5&&gone<3.4){ const ko=T[0].k==="kickoff", bs=h>=4||ko; m3Hint({cut:bs?"boss":"man",side:ko?1-s:h===4?s:1-s}); if(!bs)star=h===3&&pv&&(pv.end==="foul"||pv.end==="card")&&pv.m&&pv.m.by>0?[1-s,pv.m.by]:[s,a.s] } }
     [0,1].forEach(si=>{ const X=P.XI[si], kt=kits[si], gk=hlKit("",gks[si]);
       // round 121 (Ian: substitutions shown on the pitch): as the stretch opens, the man coming on walks from the halfway
       // touchline to his place and the man he replaces walks off at the nearest touchline (drawn only: the play's own positions don't move)
@@ -606,6 +610,7 @@ const HL_SPORT=(function(){
       pos[si].forEach((p,i)=>{ if(i===P.offSlot[si]&&P.offAt(si,f))return; let [px,py]=toS(p[0],p[1]); const on=si===s&&(i===b.s&&tr>=1||i===a.s&&tr<1);
         const sw=SW.find(e=>X.nm[i]&&sur(X.nm[i])===sur(e.pin)); if(sw){ const [gx,gy]=toS(p[0],p[1]<0.5?-0.02:1.02); hlPlayer(x,hlLerp(px,gx,wk),hlLerp(py,gy,wk),r,kt,{alpha:0.55*(1-wk*0.6),sub:sur(sw.pout)}); px=hlLerp(tx,px,wk); py=hlLerp(ty,py,wk) }
         hlPlayer(x,px,py,r,i?kt:gk,Object.assign({num:X.nums[i],dir:Math.atan2(qy-py,qx-px)},X.nm[i]&&(W>=520||on)?{sub:X.nm[i]}:{},on?{hot:true}:{}));
+        if(star&&star[0]===si&&star[1]===i)m3CutTo();
         // round 108: legs you can see. Under each of your men a bar of his unit's legs once they start to go (amber, then red)
         if(SP2()&&i&&P.ctx&&P.ctx.E&&W>=420&&si===(L.userIsHome?0:1)){ const u=SP_UNIT[i]==="ST"?2:SP_UNIT[i]==="W"||SP_UNIT[i]==="CM"?1:0, v=P.ctx.E[si][u];
           if(v<78&&M3.rec)M3.men[M3.men.length-1].o.legs=v; else if(v<78){ const bw=r*1.8, bh=Math.max(2,r*0.28), bx0=px-bw/2, by0=py-r*1.25-bh-1; x.save(); x.fillStyle="rgba(0,0,0,.55)"; x.fillRect(bx0-1,by0-1,bw+2,bh+2); x.fillStyle=v<60?"#FF6B5B":"#F4C95D"; x.fillRect(bx0,by0,bw*Math.max(0.05,v/100),bh); x.restore() } } }) });   // a phone's pitch names the man on the ball (twenty-two names piled up)

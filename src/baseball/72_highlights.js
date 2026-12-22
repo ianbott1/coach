@@ -377,6 +377,9 @@ const HL_SPORT=(function(){
       pbDraw.pos={f:fpos,r:men.map((m,j)=>({nm:key(m),p:mpos[j]})),nCl,lagM,upf:BS_VCAP*it.tot/Math.max(1,PB.ms)/BS_MX/BS_VMAX,W,H,ball,t,ci} }
     // draw: the fielders, the runners and the batter with his bat, the ball
     fpos.forEach((p,i)=>{ const [px,py]=Pp(p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",fn&&fn[i]?{num:fn[i][0],sub:fn[i][1]}:null); if(i===1&&C.k!=="change"&&batOn)m3Pose("mitt"); if(i===0&&C.k!=="change"&&batOn){ const wu=(pt-BS_DW)/BS_WIND; if(wu>-0.6&&wu<2.2)m3Pose("pitch",Math.max(0,Math.min(1.2,wu))) } });
+    /* between pitches, as a telecast does it: the batter as he steps in, later his face again, the pitcher's or the dugout,
+       and back to centre field well before the windup. By the at-bat's hash; the 3D view alone looks at it */
+    if(batOn&&C.ps){ const j=pj!=null?pj:C.nPre, hc=(strHash(z+"|"+j+"|cut")>>>0)%8, cu=j===0?"bat":["bat","arm","dug","arm"][hc]||null; if(cu&&pt>(j===0?0.25:1)&&pt<3.7)m3Hint({cut:cu,side:batS===0?1:-1}) }
     if(batOn)m3Hint({pitch:1}); else if(C.k==="change")m3Hint({chg:1});
     if(C.k!=="change")men.forEach((m,j)=>{ const [rx,ry]=Pp(mpos[j][0],mpos[j][1]);
       if(m.box&&m.nm&&!M3.rec){ // the bat: back over the shoulder, through the zone on a swing
