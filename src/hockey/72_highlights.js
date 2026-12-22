@@ -505,6 +505,12 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     hpDraw.pos=pos; hpDraw.dbg={s,as:a.s,bs:b.s,u,bx,by,cl:hpDraw.cl,k,nT:T.length,tr,fo:a.k,bk:b.k,same:a===b};
     const g=L.g, kits=hlKits(g.home,g.away), inks=kits.map(k=>k.fill), gks=hlFar(["#111318","#E8F56B","#C9A0FF","#FF9F43"],inks), r=Math.max(5,W/80);
     const [qx,qy]=toS(bx,by);
+    /* a penalty, for the 3D view alone: the referee's arm goes up as it happens, then the man himself in the box, where he
+       stays until his time is up. The engine's own penalty, offender and clock */
+    if(M3.rec&&rt){ const min=Math.floor(d.seg*5+f*5+0.5), pv=P.moves[P.moves.indexOf(mv)-1], box=[], add=(si,e,now)=>{ const tm=si?g.away:g.home, j=hkOffender(tm,e); if(j<0)return; let why=""; try{ why=(/ for ([a-z' -]+)/i.exec(hkEventText(g,e).text)||[])[1]||"" }catch(er){} box[si]=[shirtNo(tm,j),SEA.roster[tm][j].n,why,now?1:0] };
+      [0,1].forEach(si=>{ const e=hkShort(L,si?"away":"home",min); if(e)add(si,e) });
+      const jp=k===0&&T[0].k==="faceoff"&&pv&&pv.end==="pen"&&f<T[0].f?pv:null; if(jp)add(jp.m.pen,jp.m.e,1);
+      const st=jp?m3Stop("pen|"+P.moves.indexOf(mv),4200):-1; if(box[0]||box[1])m3Hint({box}); if(st>0.45&&st<3.9&&box[jp.m.pen])m3Hint({cut:"box",side:jp.m.pen}); else if(st>=0)m3Hint({arm:1}); else if(mv.end==="pen"&&k===T.length-2&&u>0.55)m3Hint({arm:1}) }
     [0,1].forEach(si=>{ const S=si===s?mv.six:mv.oSix, short=si===s?P.shortAt(s,f):P.shortAt(si,f);
       pos[si].forEach((p,i)=>{ if(hpOut(short).has(i)||i===0&&f>=P.pullAt(si))return; const [px,py]=toS(p[0],p[1]), on=si===s&&(i===b.s&&tr>=1||i===a.s&&tr<1);
         hlDot(x,px,py,r,i||M3.rec?inks[si]:gks[si],"rgba(0,0,0,.6)","",Object.assign(i?{}:{gk:1},S&&S.an&&S.an[i]?{num:S.an[i][0],sub:S.an[i][1]}:{},on?{hot:true}:{},HP34()?{stick:[qx,qy],hand:(i%2?-0.45:0.45)}:{})) }) });
