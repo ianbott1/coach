@@ -341,13 +341,15 @@ const HL_SPORT=(function(){
         if(o==="k"||o==="bb"||o==="hbp"){ ball=MITT.slice() } else { const bb=bsBallAt(G,t); if(bb){ ball=bb.p; lift=bb.lift } if(o==="hr"&&t>0)m3Hint({hr:[t/4.2,365+strHash(String(q.nm)+"|"+q.h+"|"+q.a)%75]}) }
         Object.keys(G.fl).forEach(i=>G.fl[i].forEach(([t0,t1,a,b])=>{ if(t>=t0)fpos[i]=bsL(a,b,(t-t0)/Math.max(0.05,t1-t0)) }));
         if(G.tO&&t>G.tO+0.8&&o==="out"){ }   // the fielders keep their places till the next pitch (the cap walks them back)
+        // a man who is out, or has scored, walks off to his dugout (the 3D view, which has one: home on the first-base side)
+        const off=(nm,p,t0)=>{ if(M3.rec&&t<G.tDur+3)men.push({nm,p:bsTo(p,[batS===0?0.633:0.367,0.87],Math.max(0,t-t0)*2.4)}) };
         G.run.forEach(R0=>{ const lead=0.2*Math.max(0,1-t/0.6);
           if(R0.hold){ men.push({nm:R0.nm,p:along(R0.from+(R0.tag?0:lead))}); return }
-          if(R0.dest===-1){ if(R0.tOut!=null&&t>R0.tOut+0.6)return; men.push({nm:R0.nm,p:along(Math.min(R0.from+0.95,bsRunK(R0.from,R0.from+1,R0.t0||0,R0.v||V_RUN,t,R0.tag?0:0.2)))}); return }
-          const k=bsRunK(R0.from,R0.dest,R0.t0||0,R0.v||V_RUN,t,R0.tag?0:0.2); if(k>=4&&t>(R0.t0||0)+(4-R0.from)*BASE_M/(R0.v||V_RUN)+0.8)return; men.push({nm:R0.nm,p:along(k)}) });
-        const Bt=G.bat; if(Bt){ if(Bt.stay!=null){ if(t<Bt.stay)men.push({nm:q.nm,p:BOX.slice(),isB:true,box:true}) }
+          if(R0.dest===-1){ if(R0.tOut!=null&&t>R0.tOut+0.6){ off(R0.nm,along(R0.from+0.95),R0.tOut+0.6); return } men.push({nm:R0.nm,p:along(Math.min(R0.from+0.95,bsRunK(R0.from,R0.from+1,R0.t0||0,R0.v||V_RUN,t,R0.tag?0:0.2)))}); return }
+          const k=bsRunK(R0.from,R0.dest,R0.t0||0,R0.v||V_RUN,t,R0.tag?0:0.2); if(k>=4&&t>(R0.t0||0)+(4-R0.from)*BASE_M/(R0.v||V_RUN)+0.8){ off(R0.nm,along(4),(R0.t0||0)+(4-R0.from)*BASE_M/(R0.v||V_RUN)+0.8); return } men.push({nm:R0.nm,p:along(k)}) });
+        const Bt=G.bat; if(Bt){ if(Bt.stay!=null){ if(t<Bt.stay)men.push({nm:q.nm,p:BOX.slice(),isB:true,box:true}); else off(q.nm,BOX,Bt.stay) }
           else { let k=bsRunK(Bt.from,Bt.dest,Bt.t0,Bt.v,t,0); if(Bt.round&&Bt.dest<4){ const ta=Bt.t0+Bt.dest*BASE_M/Bt.v; if(t>ta)k=Bt.dest+0.1*Math.sin(Math.min(1,(t-ta)/2.2)*Math.PI) }
-            if(Bt.out!=null){ k=Math.min(1.12,Math.max(0,t-Bt.t0)*Bt.v/BASE_M); if(t>(Bt.thru?Math.max(Bt.out+1.1,Bt.t0+1.12*BASE_M/Bt.v+0.5):Bt.out+1.1))k=-1 }
+            if(Bt.out!=null){ k=Math.min(1.12,Math.max(0,t-Bt.t0)*Bt.v/BASE_M); const te=Bt.thru?Math.max(Bt.out+1.1,Bt.t0+1.12*BASE_M/Bt.v+0.5):Bt.out+1.1; if(t>te){ off(q.nm,along(Math.min(1.12,(te-Bt.t0)*Bt.v/BASE_M)),te); k=-1 } }
             if(k>=0&&!(Bt.dest>=4&&k>=4&&t>Bt.t0+4*BASE_M/Bt.v+0.8))men.push({nm:q.nm,p:along(k),isB:true}) } } }
       top=`${half} ${ordw(inn)} · ${outs} out · ${onTxt(on)} · ${sur(q.nm)} up${q.ph?" (pinch-hitting for "+sur(q.ph)+")":""}`;
       if(pj==null&&done){ outs=q.outs;
