@@ -51,7 +51,7 @@ const HL_SPORT=(function(){
       if(caught){ const T=A-tC; E=[z.td?Math.max(g,air+1):g,ck(C[1]+V[1]*T*0.5,2,FB_W-2)] } }
     const sp=hyp(V[0],V[1])||1, hd=[V[0]/sp,V[1]/sp], left=[-hd[1],hd[0]];
     /* where the hands will be: out in front, over his head, at his knees, a little behind him. The better the passer, the more of them out in front */
-    const ac=qr("acc","sac","mac","dac"), u=H("aim")-0.25*(ac-0.5), deep=air>18, qb=(q=>{ const x=q[0]-(C?C[0]:0), y=q[1]-(C?C[1]:0), l=hyp(x,y)||1; return [(x*hd[0]+y*hd[1])/l,(x*left[0]+y*left[1])/l] })(drop(tT)), sd=Math.abs(qb[1])<0.06?(H("sd")<0.5?1:-1):Math.sign(qb[1]);
+    const ac=qr("sac","mac","dac"), u=H("aim")-0.25*(ac-0.5), deep=air>18, qb=(q=>{ const x=q[0]-(C?C[0]:0), y=q[1]-(C?C[1]:0), l=hyp(x,y)||1; return [(x*hd[0]+y*hd[1])/l,(x*left[0]+y*left[1])/l] })(drop(tT)), sd=Math.abs(qb[1])<0.06?(H("sd")<0.5?1:-1):Math.sign(qb[1]);
     /* the ball never goes through him to get to his hands: running away from the passer it comes over the near shoulder, across him it is taken on the passer's side with the chest turned to it */
     const f0=qb[0]>0.5?0.46:qb[0]>-0.4?0.3:0.42, l0=qb[0]>0.5?0.05:qb[0]>-0.4?0.38:0.3, hc=qb[0]<-0.4?(deep?1.62:1.5):1.32;
     let aim=u<(deep?0.62:0.42)?[f0,l0,hc]:u<0.62?[f0*0.8,l0*0.7,2.12]:u<0.76?[f0*0.7,l0*0.6,2.4]:u<0.88&&qb[0]>-0.4?[f0,l0,0.72]:[f0*0.45,l0+0.1,1.45]; aim=[aim[0],aim[1]*sd,aim[2]+0.1*(H("ah")-0.5)];
@@ -77,12 +77,15 @@ const HL_SPORT=(function(){
     /* the man on the ball: where he will be when it gets there, as near as his legs allow, and the way there. He reads it and drives on it; before
        that he is in his coverage, never so far off that he could not have made it */
     const VD=7.4+1.3*dr("spd","acl"), M0=C?[C[0]+cs[0]*gap,C[1]+cs[1]*gap]:null, s0=none?null:sD(hk), MK=C?(()=>{ const d=hyp(M0[0]-s0[0],M0[1]-s0[1]), mx=VD*0.94*(tC-0.15); return d>mx&&z.how!=="pbu"&&z.how!=="int"?toward(s0,M0,mx):M0 })():null, inMan=!none&&mine[hk]===j&&!zone;
-    const lean=t=>toward(MK,cover(hk,t),0.4+VD*(tC-t)), rd=0.28-0.2*dr("rrc","prc","ins"), t0k=ck(tT+rd-(inMan?0.1:0.55),0.25,tC-0.4);
-    const hkAt=t=>{ if(t<t0k)return lean(t); const q=ck((t-t0k)/(tC-0.12-t0k),0,1); if(inMan){ const a=lean(t), p=offAt(j,t), b=[p[0]+MK[0]-C[0],p[1]+MK[1]-C[1]], w=hlEase(q); return toward(MK,[hlLerp(a[0],b[0],w),hlLerp(a[1],b[1],w)],0.05+VD*1.1*(tC-t)) } const a=lean(t0k), w=q*(0.75+0.5*q-0.25*q*q); return [hlLerp(a[0],MK[0],w),hlLerp(a[1],MK[1],w)] };
-    const defAt=(k,t)=>{ if(!none&&k===hk&&t<=tC)return hkAt(t); if(none||t<=tT-0.05)return cover(k,t); const react=0.28-0.2*fbRt3(c,0,k)("rrc","prc","ins");
+    const ld=z.how==="pbu"||z.how==="int"?0.36:0.12, lean=t=>toward(MK,cover(hk,t),0.4+VD*Math.max(0,tC+0.12-ld-t)), rd=0.28-0.2*dr("rrc","prc","ins"), t0k=ck(tT+rd-(inMan?0.1:0.55)-(ld-0.12),0.25,tC-0.28-ld);
+    const hkAt=t=>{ if(t<t0k)return lean(t); const q=ck((t-t0k)/Math.max(0.2,tC-ld-t0k),0,1); if(inMan){ const a=lean(t), p=offAt(j,t), b=[p[0]+MK[0]-C[0],p[1]+MK[1]-C[1]], w=hlEase(q); return toward(MK,[hlLerp(a[0],b[0],w),hlLerp(a[1],b[1],w)],0.05+VD*1.1*Math.max(0,tC+0.12-ld-t)) } const a=lean(t0k), w=q*(0.75+0.5*q-0.25*q*q); return [hlLerp(a[0],MK[0],w),hlLerp(a[1],MK[1],w)] };
+    const def0=(k,t)=>{ if(!none&&k===hk&&t<=tC)return hkAt(t); if(none||t<=tT-0.05)return cover(k,t); const react=0.28-0.2*fbRt3(c,0,k)("rrc","prc","ins");
       if(k===hk){ if(t<=tC)return hkAt(t);
         const p=offAt(j,t), o=[MK[0]-C[0],MK[1]-C[1]]; if(!E)return [p[0]+o[0],p[1]+o[1]]; const w=z.td?0:hlEase(ck((t-tC)/Math.max(0.2,A-tC),0,1)); return [p[0]+hlLerp(o[0],0.45,w)-(z.td?0.9*ck(t-tC,0,1.6):0),p[1]+hlLerp(o[1],0.25*(o[1]<0?-1:1),w)] }
       const t0=tT+react+0.1, a=cover(k,Math.min(t,t0)); if(t<t0)return a; const q=(E&&t>tC?offAt(j,Math.min(A,t+0.35)):B1), n=(k*2.4)%6.28, rg=2.2+0.5*(k%3); return toward(a,[q[0]+Math.cos(n)*rg,q[1]+Math.sin(n)*rg],7.4*(t-t0)*ck((t-t0)/0.5,0.2,1)) };
+    /* and his legs are his own: he goes where that asks as fast as he can run and no faster (a man sent to break it up or pick it gets there) */
+    let DT=null; const defAt=(k,t)=>{ if(none||k!==hk||t<=0)return def0(k,t); if(!DT){ const p0=def0(k,0), need=z.how==="pbu"||z.how==="int"?hyp(M0[0]-p0[0],M0[1]-p0[1])/Math.max(0.3,tC-0.1-ld):0, st=Math.max(VD*1.04,need)*0.05; DT=[p0]; for(let i=1;i<=(A+2)/0.05;i++)DT.push(toward(DT[i-1],def0(k,i*0.05),st*ck((i*0.05)/0.45,0.25,1))) }
+      const q=Math.min(DT.length-1.001,t/0.05), i=Math.floor(q), a=DT[i], b=DT[i+1], u=q-i; return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u] };
     /* the ball: [down the field, across, its height in metres]; after it is missed it falls, bounces and lies there */
     const gy=5, fall=(h,vy,t)=>{ let y=h, v=vy, q=t; for(let n=0;n<4;n++){ const T=(v+Math.sqrt(v*v+4*4.9*Math.max(0,y-0.12)))/9.8; if(q<=T)return y+v*q-4.9*q*q; q-=T; y=0.12; v=Math.abs(v-9.8*T)*0.42; if(v<0.8)return 0.12 } return 0.12 };
     const apex=tf<0.9?gy*tf*tf/4:4.9*tf*tf/4*0.92;
@@ -90,7 +93,7 @@ const HL_SPORT=(function(){
       if(z.how==="catch"){ const p=offAt(j,t), w=1-hlEase(ck((t-tC-0.06)/0.34,0,1)); return [p[0]+(B1[0]-C[0])*w,p[1]+(B1[1]-C[1])*w,h1] } const s=t-tC, f=[(B1[0]-q[0])/tf,(B1[1]-q[1])/tf], fl=hyp(f[0],f[1])||1, sl=(v,d)=>v*(1-Math.exp(-s*d))/d; if(z.how==="off")return [B1[0]+sl(f[0]*0.8,1.7),ck(B1[1]+sl(f[1]*0.8,1.7),-1,FB_W+1),fall(h1,(h1-h0)/tf-4*apex/tf,s)];
       if(z.how==="pbu"){ const sx=cs[0]*-1, sy=cs[1]*-1; return [B1[0]+sl(sx*3.2+f[0]/fl*1.6,1.3),ck(B1[1]+sl(sy*3.2+f[1]/fl*1.6,1.3),0,FB_W),fall(h1,1.2+1.8*H("pp"),s)] }
       return [B1[0]+sl(V[0]*0.45+f[0]/fl*0.8,1.6),B1[1]+sl(V[1]*0.45+sd*0.8,1.6),fall(h1,0.9*H("pp"),s)] };
-    const R9={A,tT,tC,tf,air,C,V,gap,none,hk,j,how:z.how,offAt,defAt,ballAt,aim}; if(typeof HL_SPORT!=="undefined"&&HL_SPORT&&HL_SPORT.p3log)HL_SPORT.p3log(z,R9); return R9 }
+    const R9={A,tT,tC,tf,air,C,V,gap,none,hk,j,how:z.how,offAt,defAt,ballAt,aim,adv,VD,rat:[ac,fbRt3(c,1,j||2)("spd"),fbRt3(c,0,hk)("mcv")]}; if(typeof HL_SPORT!=="undefined"&&HL_SPORT&&HL_SPORT.p3log)HL_SPORT.p3log(z,R9); return R9 }
   /* one frame of it, in the flat view's own terms (yards of the field, the share of its width) */
   const fbUn=(los,p)=>[los+p[0],p[1]/FB_W];
   function fbHint3(R,t,b){ if(t>=R.tT)m3Hint({ps:[t-R.tC,R.tf,b&&b[2]!=null?b[2]:R.aim[2],R.how==="catch"?0:R.how==="int"?2:R.how==="pbu"?1:3,R.aim[2]]}) }
