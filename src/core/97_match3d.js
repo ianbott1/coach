@@ -7,7 +7,7 @@
    the ticker and the banners go over the picture as before. No WebGL2, or any error: the flat view, as it always was. */
 const M3={ok:null,rec:false,gl:null,men:[],ball:null,hud:[],hint:{},st:new Map(),last:0,err:null,stat:{},buf:[],evs:[],once:new Set(),own:null,show:{}};
 const M3_SPORT={
-  soccer:{len:105,wid:68,px:0.035,py:0.035,fov:27,el:23,zoom:[9.5,17],ground:"#1d5a2a",men:1.22,h:1.82,stand:[8,4],ball:0.15},
+  soccer:{len:105,wid:68,px:0.035,py:0.035,fov:27,el:19,zoom:[8,13.5],ground:"#1d5a2a",men:1.22,h:1.82,stand:[8,4],ball:0.15},
   football:{len:109.7,wid:48.8,px:0.02,py:0.06,fov:28,el:20,zoom:[11,20],ground:"#1f4f2b",men:1.12,h:1.88,stand:[9,4],ball:0.17,helmet:1,pads:1},
   basketball:{len:28.65,wid:15.24,px:0.03,py:0.05,fov:30,el:14,zoom:[5.6,8.2],ground:"#15181f",men:1.0,h:2.0,stand:[2.6,1.4],ball:0.125,refl:0.2,tank:1,indoor:1},
   hockey:{len:61,wid:26,px:0.03,py:0.06,fov:28,el:26,zoom:[7.5,12.5],ground:"#12161d",men:1.1,h:1.88,stand:[2.2,1.6],ball:0.08,refl:0.22,helmet:1,pads:0.5,skate:1,indoor:1},
@@ -190,12 +190,14 @@ function m3IK(a,b,l1,l2,pole){ let d=m3Sub(b,a), L=Math.hypot(d[0],d[1],d[2])||1
 
 /* ---- the stream: each frame the sport draws, and what the ball did in it ---- */
 const M3_OWN={soccer:1.5,hockey:1.9,basketball:1.25,football:1.2,baseball:1.9}, M3_REL={soccer:5,hockey:6,basketball:3.5,football:5,baseball:7};
+/* football's line at real splits: the flat view spaces the five 2.4 m apart so that its dots can be told from each other. Men and ball alike */
+const m3Split=z=>{ const a=Math.abs(z), u=m3ck((a-3)/11,0,1); return z*(0.56+0.44*u*u*(3-2*u)) };
 function m3Take(w,key,now){
-  const T=now/1000, n={}, F={T,key,men:[],by:{},ball:null,hud:M3.hud,cheer:M3.hud.cheer?M3.hud.cheer:null,hint:M3.hint}, C=w.C, K=w.K;
+  const T=now/1000, n={}, F={T,key,men:[],by:{},ball:null,hud:M3.hud,cheer:M3.hud.cheer?M3.hud.cheer:null,hint:M3.hint}, C=w.C, K=w.K, sq=K==="football"&&M3.hint&&M3.hint.los!=null;
   const fills={}; M3.men.forEach(q=>{ fills[q.kit.fill]=(fills[q.kit.fill]||0)+1 });
-  M3.men.forEach((q,i)=>{ const f=q.kit.fill, base=f+"|"+(q.o&&q.o.num!=null?q.o.num:"i"), k=n[base]=(n[base]||0)+1, p=w.at(q.px,q.py); if(k>1&&q.o&&q.o.num!=null)M3.dup=(M3.dup||0)+1;
+  M3.men.forEach((q,i)=>{ const f=q.kit.fill, base=f+"|"+(q.o&&q.o.num!=null?q.o.num:"i"), k=n[base]=(n[base]||0)+1, p=w.at(q.px,q.py); if(sq)p[2]=m3Split(p[2]); if(k>1&&q.o&&q.o.num!=null)M3.dup=(M3.dup||0)+1;
     const m={id:base+(k>1?"#"+k:""),x:p[0],z:p[2],kit:q.kit,o:q.o||{},pose:q.pose,pu:q.pu,own:q.own,solo:fills[f]===1}; F.men.push(m); F.by[m.id]=m; if(q.ev)q.ev.forEach(([kind,kk])=>{ if(!M3.once.has(kk)){ M3.once.add(kk); M3.evs.push({id:m.id,kind,t:T}) } }) });
-  if(M3.ball){ const p=w.at(M3.ball.px,M3.ball.py); F.ball={x:p[0],z:p[2],y:M3.ball.lift*w.mx,o:M3.ball.o} }
+  if(M3.ball){ const p=w.at(M3.ball.px,M3.ball.py); if(sq)p[2]=m3Split(p[2]); F.ball={x:p[0],z:p[2],y:M3.ball.lift*w.mx,o:M3.ball.o} }
   const S0=M3.buf, L=S0[S0.length-1]; if(L&&(T-L.T>0.3||T<L.T)){ S0.length=0; M3.own=null } if(L&&L.T===T)S0.pop(); S0.push(F); while(S0.length>90||(S0.length>2&&T-S0[0].T>1))S0.shift();
   // whose ball it is, and the moment it stops being his
   const P=S0[S0.length-2]; let own=null; if(F.ball&&!F.hint.kn){ let bd=1e9, bm=null; F.men.forEach(m=>{ const d=Math.hypot(m.x-F.ball.x,m.z-F.ball.z); if(d<bd){ bd=d; bm=m } }); const top=K==="basketball"?1.2:2.3;
@@ -270,6 +272,7 @@ function m3Man(q,w,T,dt,B,own){
     else if(e.kind==="tackle"&&s.at("hit",0.4)+((s.h>>>3)%10)/25>0.78&&t>-0.2&&t<1.1){ const a=m3Bump(t,-0.18,0.0,0.35,0.9); A.act=1; A.lean=0.35+0.5*a; A.cr=Math.max(A.cr,0.3*a); arm("L",[0.42,-0.24,1.12],a); arm("R",[0.42,0.24,1.12],a) }
     else if(e.kind==="tackle"&&t>-0.05&&t<2){ A.tilt=m3Bump(t,-0.05,0.34,1.2,2)*1.22; A.ta=m3Hit(e,id,T,s.ang); A.cr=Math.max(A.cr,0.35*m3Bump(t,-0.05,0.15,1.2,2)); arm("L",[0.6,-0.12,1.1],m3Bump(t,-0.05,0.08,1,1.6)); arm("R",[0.6,0.12,1.1],m3Bump(t,-0.05,0.08,1,1.6)) }
     else if(e.kind==="slide"&&t>0&&t<1.3){ A.tilt=-0.9*m3Bump(t,0,0.2,0.8,1.3); A.ta=s.ang } });
+  if(K==="football"&&A.tilt&&!dive){ s.up=m3ck((s.up||0)+(sp>1?dt*5.5:0),0,1); const c=1-hlEase(s.up); A.tilt*=c; A.wL*=c; A.wR*=c } else if(!M3.evs.some(e=>e.id===id&&(e.kind==="fall"||e.kind==="tackle")))s.up=0;
   if(M3.party&&q.kit.fill===M3.party.fill){ const d=Math.hypot(p[0]-M3.party.x,p[1]-M3.party.z), a=m3ck(1.4-d/14,0,1)*M3.party.a, b=T*7+(s.h%6); A.jump+=0.2*a*Math.abs(Math.sin(b)); const sty=mine&&K==="football"?0:d<0.7?s.h%5:(s.h>>>4)%5, fp=Math.abs(Math.sin(b*0.8));
     if(sty===0){ arm("L",[0.05+0.1*Math.sin(b),-0.34,2.02],a); arm("R",[0.05-0.1*Math.sin(b),0.34,2.02],a) }
     else if(sty===1){ arm("R",[0.18,0.2,1.55+0.42*fp],a); arm("L",[0.24,-0.2,1.12],a); A.lean=0.12 }
