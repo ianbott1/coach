@@ -574,7 +574,7 @@ const HL_SPORT=(function(){
     { const wb=SP2()?0.95*hlEase(Math.min(1,u/0.62)):0.4+0.55*tr; pos[s][b.s]=[hlLerp(pos[s][b.s][0],b.x,wb),hlLerp(pos[s][b.s][1],b.y,wb)] } }   // round 108: he moves to meet it from where he was (he jumped 40% of the way at each pass)
     // the kick-off as the laws have it: each side in its own half, the other side outside the circle, two men at the ball
     if(rt&&T[0].k==="kickoff"&&k===0&&(typeof ENGINE_V==="undefined"||ENGINE_V>=34)){ const w=f<=T[0].f?1:1-hlEase(Math.min(1,(f-T[0].f)*msF/3200)); if(w>0){ const mate=[9,10,8,7].find(i=>i!==a.s);
-      pos=pos.map((A,si)=>A.map((q,i)=>{ if(si===s&&i===a.s)return q; let X=si===0?q[0]:1-q[0], Y=q[1]; if(i===0)X=Math.min(X,0.05); else X=Math.min(0.475,0.16+Math.max(0,X-0.12)*0.52); if(si===s&&i===mate){ X=0.492; Y=0.55 }
+      pos=pos.map((A,si)=>A.map((q,i)=>{ if(si===s&&i===a.s)return [hlLerp(q[0],si===0?0.4945:0.5055,w),hlLerp(q[1],0.5,w)]; let X=si===0?q[0]:1-q[0], Y=q[1]; if(i===0)X=Math.min(X,0.05); else X=Math.min(0.475,0.16+Math.max(0,X-0.12)*0.52); if(si===s&&i===mate){ X=0.488; Y=0.565 }
         else if(si!==s&&i){ const dx=(0.5-X)*105, dy=(Y-0.5)*68, R=10.2; if(Math.hypot(dx,dy)<R)X=0.5-Math.sqrt(Math.max(0,R*R-dy*dy))/105 } if(si===0?false:true)X=1-X; return [hlLerp(q[0],X,w),hlLerp(q[1],Y,w)] })) } }
     if(k===T.length-2&&mv.m.by!=null&&mv.end!=="clip"&&tr>0.5){ const o=1-s; pos[o][mv.m.by]=[hlLerp(pos[o][mv.m.by][0],b.x,(tr-0.5)*1.6),hlLerp(pos[o][mv.m.by][1],b.y,(tr-0.5)*1.6)] }
     // round 108: off the ball the nearest man closes the ball down (two on a press), the next covers; on it a striker

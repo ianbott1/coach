@@ -265,7 +265,7 @@ function m3Man(q,w,T,dt,B,own){
   if(xt)m3ExtPose(q,A,arm,s,T,slow);
   if(keeper&&!q.pose){ if(K==="hockey"){ A.cr=0.5; A.lean=0.45; A.wide=0.2; arm("L",[0.38,-0.42,0.85],1); arm("R",[0.36,0.36,0.75],1) } else { A.cr=0.22*slow; A.lean=0.2; arm("L",[0.32,-0.34,1.0],slow); arm("R",[0.32,0.34,1.0],slow); A.wide=0.08 } }
   if(keeper&&K==="hockey"&&B&&M3.pbv>9){ const b=loc(B), near=m3ck((9-Math.hypot(b[0],b[1]))/4,0,1)*(b[0]>-0.5?1:0)*(0.55+0.45*s.at("rfx",0.5)); if(near>0){ if(b[2]<0.55){ A.cr=0.5+0.42*near; A.wide=0.2+0.34*near; A.lean=0.3; arm("L",[0.42,-0.36,0.5],near); arm("R",[0.42,0.34,0.45],near) } else { arm(b[1]<0?"L":"R",[0.42,m3ck(b[1],-0.75,0.75),m3ck(b[2]/1,0.5,1.8)],near); A.roll=m3ck(b[1],-1,1)*0.22*near } } }
-  if(K==="hockey"&&foe&&!keeper&&B){ const b=loc(B), d=Math.hypot(b[0],b[1]), a=m3ck((1.9-d)/1.1,0,1)*(0.4+0.6*s.at("chk",0.5)); if(a>0.05&&sp>2){ A.lean=0.5+0.38*a; A.cr=Math.max(A.cr,0.38+0.14*a); arm("L",[0.36,-0.2,1.0],a) } }
+  if(K==="hockey"&&foe&&!keeper&&B){ const b=loc(B), d=Math.hypot(b[0],b[1]), a=m3ck((1.9-d)/1.1,0,1)*(0.4+0.6*s.at("chk",0.5)); if(a>0.05&&sp>2){ A.lean=0.46+0.4*a; A.cr=Math.max(A.cr,0.2+0.3*a); arm("L",[0.36,-0.2,1.0],a) } }
   if(K==="basketball"&&foe){ A.cr=0.34; A.lean=0.18; A.wide=0.16*slow; arm("L",[0.22,-0.58,1.12],0.9*slow+0.1); arm("R",[0.3,0.5,1.35],0.9*slow+0.1) }
   if(K==="football"&&!q.pose&&!mine&&q.nd<1.7*k&&sp<4){ A.cr=0.3; A.lean=0.38; A.wide=0.08; arm("L",[0.52,-0.16,1.3],0.95); arm("R",[0.52,0.16,1.3],0.95) }
   const dive=o.dive?o.dive.k:0; if(dive>0){ A.tilt=dive*1.42; A.ta=o.dive.ang; A.jump+=Math.sin(dive*Math.PI*0.8)*0.45; arm("L",[0.12,-0.12,2.1],1); arm("R",[0.12,0.12,2.1],1) }
@@ -307,8 +307,8 @@ function m3Man(q,w,T,dt,B,own){
   // the legs: a foot on the ground stays where it was put while the body goes over it
   const Q=m3ck(sp/7,0,1), mv=m3ck(sp/0.9,0,1), cyc=(1.05+0.36*Math.min(8,sp)), duty=hlLerp(0.62,0.32,Q); s.ph=(s.ph+Math.min(4.2,sp/cyc)*(sk?0.42:1)*dt)%1;
   const lf=sp>0.05?(s.vx*ca+s.vz*sa)/(sp*k):1, lr=sp>0.05?(-s.vx*sa+s.vz*ca)/(sp*k):0, S1=Math.min(1.15,cyc*duty)*mv;
-  const lean=A.lean!=null&&(sp<3.5||q.pose||A.act)?A.lean:(sk?0.5:0.05)+0.24*Q*(lf>0?1:-0.3), cr=Math.max(A.cr,sk?0.38:0), hy=0.968-0.07*Q-0.36*cr, g0=0.075;
-  const feet=[-1,1].map(d=>{ const ph=(s.ph+(d>0?0:0.5))%1; let f,u=0,r=0.1+A.wide; if(sk){ const a=ph*Math.PI*2, psh=Math.max(0,Math.sin(a))*mv; f=0.12-0.42*psh+0.1*Math.cos(a)*mv; r+=0.06+0.34*psh; u=Math.max(0,-Math.sin(a))*0.05*mv }
+  const lean=A.lean!=null&&(sp<3.5||q.pose||A.act)?A.lean:(sk?0.34+0.1*mv:0.05)+0.26*Q*(lf>0?1:-0.3), cr=Math.max(A.cr,sk?0.13+0.17*Q:0), hy=0.968-0.07*Q-0.36*cr, g0=0.075;
+  const feet=[-1,1].map(d=>{ const ph=(s.ph+(d>0?0:0.5))%1; let f,u=0,r=0.1+A.wide; if(sk){ const a=ph*Math.PI*2, psh=Math.max(0,Math.sin(a))*mv; f=0.14-(0.3+0.34*Q)*psh+0.12*Math.cos(a)*mv; r+=0.05+(0.26+0.16*Q)*psh; u=Math.max(0,-Math.sin(a))*0.05*mv }
     else if(ph<duty)f=S1*(0.5-ph/duty); else { const v=(ph-duty)/(1-duty); f=S1*(-0.5+hlEase(v))-0.22*Q*Math.sin(Math.PI*Math.min(1,v*1.5)); u=(0.06+0.36*Q)*Math.sin(Math.PI*Math.min(1,v*1.12))*mv }
     let t=sk?[f,d*r,g0+0.05+u]:[f*lf,d*r+f*lr,g0+u]; if(A.wF&&d===(A.footSide||1))t=[hlLerp(t[0],A.foot[0],A.wF),hlLerp(t[1],d*Math.abs(A.foot[1])*(A.foot[1]<0&&d>0?-1:1),A.wF),hlLerp(t[2],g0+A.foot[2],A.wF)]; if(A.shift&&d!==A.footSide)t=[t[0]-A.shift,t[1],t[2]+Math.max(0,A.shift-0.6)*0.9]; if(dive)t=[-0.05-0.1*d,d*0.12,0.1]; if(A.sit)t=[0.4,d*0.17,g0]; return t });
   const Tw=(f,r,u)=>[base[0]+(F[0]*f+R[0]*r+U[0]*u)*k, base[1]+(F[1]*f+R[1]*r+U[1]*u)*k, base[2]+(F[2]*f+R[2]*r+U[2]*u)*k], TV=v=>Tw(v[0],v[1],v[2]), G0=(a,ra,b,rb,c,gl,wd)=>m3Seg(a,ra*k,b,rb*k,c,gl,R,wd), G=(a,ra,b,rb,c,gl,wd)=>m3Seg(a,ra*k*bw,b,rb*k*bw,c,gl,R,wd), mid3=(a,b,u)=>[hlLerp(a[0],b[0],u),hlLerp(a[1],b[1],u),hlLerp(a[2],b[2],u)];
