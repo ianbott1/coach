@@ -18,6 +18,15 @@ the illusion, and fix that.
 
 **Next action:** queue item 1 below, then down the list. Film every change with a real GPU before calling it done.
 
+**Since then (04:50, 22 December):** baseball's sides change over from their dugouts; every player's page opens on the man himself in
+3D (drag to turn him); the title page has the ground and your club's men on it; the soccer referee keeps out of the play; a cut to
+hockey's faceoff with the lines set; bright shirts get plain trousers. Then a detector (scratch tool, 60 s a sport, counted from the
+stream as shown) found men and balls moving in one frame, and it's fixed in the 3D view for every sport: `m3Legs` (nobody outruns
+his legs), `m3Loft` (a ball that changes hands is thrown). Counts before and after: soccer men 43 to 0, football 6 to 0, hockey 5 to 0; balls
+that jumped: basketball 9 to 0, football 4 to 0; football men in the same spot 18% of frames to under 5%. Baseball on Normal ran every play at twice life (a
+liner left at 120 m/s): `bsWarp` squeezes the standing about instead, so an inning takes as long and the plays run at 1.2 to 1.4 of
+life. Kickoffs and punts last longer (cover men ran 40 m/s).
+
 **Since then (03:47, 22 December):** soccer's restarts and cards and hockey's penalty box acted out; `m3Stop` (a stoppage the
 match clock waits for, in clips as well); the huddle behind a call and the team on the result card (`97_huddle3d.js`); referees
 and umpires who signal (`m3Sig`), the flag, the catcher in his gear throwing it back; names across backs and the club, sponsor or

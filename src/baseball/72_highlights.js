@@ -391,6 +391,7 @@ const HL_SPORT=(function(){
       if(done&&q.h!=null){ hs=q.h; as=q.a }
       pbDraw._thrown=thrown }
     // nobody outruns his legs: a fielder going back to his place after a play, any man between items, at most BS_VCAP m/s of the game's clock
+    if(M3.rec&&C.k!=="change"&&fpos[1][0]===F[1][0]&&fpos[1][1]===F[1][1])fpos[1]=[0.5006,0.9195];   // the catcher comes up out of his crouch where he was, in front of the umpire
     const mpos=men.map(m=>m.p.slice()), key=m=>m.nm||"#box";
     { const Q=pbDraw.st, dt=Q&&Q.d===d&&Q.from===(PB.from||0)?el-Q.el:-1; let nCl=0, lagM=0;
       const lim=BS_VCAP*Math.max(0,dt>=0&&Q.T!=null?T-Q.T:0)/BS_MX;
