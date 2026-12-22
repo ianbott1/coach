@@ -8,7 +8,7 @@
 const M3A={};   // the canvas in use: ask (the call) or end (the result)
 function m3HudOK(){ return typeof hlCan==="function"&&hlCan()&&hlMode()!=="off"&&typeof m3On==="function"&&m3On()&&typeof SEA!=="undefined"&&SEA&&SEA.roster }
 function m3AskCan(){ const L=typeof live!=="undefined"?live:null; return !!(L&&L.ask&&!L.done&&L.g&&m3HudOK()) }
-function m3AskReset(){ M3.st.clear(); M3.buf=[]; M3.evs=[]; M3.camS=null; M3.camK=null; M3.bst=null; M3.own=null; M3.party=null; M3.cheerK=null; M3.tr=[]; M3.tape=[]; M3X.st={}; M3X.key=null }
+function m3AskReset(){ M3.legT=0; M3.st.clear(); M3.buf=[]; M3.evs=[]; M3.camS=null; M3.camK=null; M3.bst=null; M3.own=null; M3.party=null; M3.cheerK=null; M3.tr=[]; M3.tape=[]; M3X.st={}; M3X.key=null }
 function m3HudCv(k,box){ let Z=M3A[k]; if(!Z){ const c=document.createElement("canvas"); if(!c||!c.getContext)return null; const x=c.getContext("2d"); if(!x)return null; c.className="hudcv"; c.setAttribute("aria-hidden","true"); Z=M3A[k]={cv:c,x} }
   box.classList.add("hud3"); if(Z.cv.parentNode!==box)box.insertBefore(Z.cv,box.firstChild); const w=box.clientWidth, h=k==="end"?Z.cv.clientHeight||200:box.clientHeight, d=Math.min(2,window.devicePixelRatio||1), W=Math.round(w*d), H=Math.round(h*d); Z.re=Z.cv.width!==W||Z.cv.height!==H; if(Z.re){ Z.cv.width=W; Z.cv.height=H } Z.w=w; Z.h=h; Z.d=d; return Z }
 function m3HudOff(k){ const Z=M3A[k], c=Z&&Z.cv; if(c&&c.parentNode){ const b=c.parentNode; if(b.classList)b.classList.remove("hud3"); b.removeChild(c) } }
