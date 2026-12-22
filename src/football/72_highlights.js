@@ -761,7 +761,7 @@ const HL_SPORT=(function(){
       off.map((p,i)=>[Math.hypot(p[0]-sp[0],(p[1]-sp[1])*53),i]).filter(([d,i])=>i!==cheer).sort((a,b2)=>a[0]-b2[0]).slice(0,4)
         .forEach(([d,i],q)=>{ const ang=q*Math.PI/2+0.6, tg=[sp[0]+Math.cos(ang)*1.4,sp[1]+Math.sin(ang)*0.03]; off[i]=[hlLerp(off[i][0],tg[0],e*0.85),hlLerp(off[i][1],tg[1],e*0.85)] }) }
     const r=Math.max(4.5,W/100), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
-    const tag=i=>c.kind==="int"&&t>tEnd&&c._tk===i?"TACKLE":!(c.kind==="int"&&t>tEnd)&&t>snap&&((c.pass&&i===c.rcv&&t>=throwT)||(!c.pass&&i===1)||(c.pass&&i===0&&t<throwT))?["QB","RB","WR","WR"][i]:"";   // round 120 (Ian: the scorer was ringed from the snap, so you knew): the receiver lights up when the ball is thrown to him
+    const tag=i=>c.kind==="int"&&t>tEnd&&c._tk===i?"TACKLE":!(c.kind==="int"&&t>tEnd)&&t>snap&&((c.pass&&i===c.rcv&&t>=throwT)||(!c.pass&&i===1)||(c.pass&&i===0&&t<throwT))?(c.kind==="td"&&t>tEnd&&c.who?c.who:["QB","RB","WR","WR"][i]):"";   // round 120 (Ian: the scorer was ringed from the snap, so you knew): the receiver lights up when the ball is thrown to him
     /* round 151: the scoring play's own missed tackle, drawn on the man the record names (c.mk). Without this
        the touchdown carried the fact in its record and showed nothing on the pitch, so the box score and the
        feed named a man the player never saw beaten. It is drawn while the carrier is running away from him,
