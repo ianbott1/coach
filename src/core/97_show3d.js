@@ -46,7 +46,7 @@ function m3Stir(w,bl,SF,dt){ const C=w.C, K=w.K; let x=0.12; if(bl){ const ax=Ma
 function m3Show(w,T,dt,b,men,SF){ m3Stir(w,b,SF,dt); { const rp=!!(M3.rp&&M3.rp.on); if(M3X.rp!==rp){ M3X.rp=rp; M3X.st={} } } if(M3X.key!==w.key){ M3X.key=w.key; M3X.st={}; M3X.bd=0 } const L=m3Crew(w,T,dt,b||[0,0,0],men,SF), e=M3.eye, V=M3.vdir; M3.xT=T; M3.xp={}; let n=0;
   const bs=SF.hint&&SF.hint.cut==="boss"&&M3.boss&&M3.boss[SF.hint.side||0];
   const cs=SF.hint&&SF.hint.cut==="man"?men.find(q=>q.star):null;
-  L.forEach(q=>{ if(bs&&q.ext==="off"&&!q.boss&&Math.hypot(q.x-bs[0],q.z-bs[1])<3)return; if(cs&&Math.hypot(q.x-cs.x,q.z-cs.z)<4.5)return; M3.xp[q.id]=[q.x,q.z,q.v?q.v[2]:0,q.v?q.v[3]:0]; q.nd=9; if(e&&V){ const dx=q.x-e[0], dz=q.z-e[2], f=dx*V[0]+dz*V[2]; if(f<(q.id.indexOf("slot")>0?9.5:2.6)||(M3.camK==="party"&&Math.hypot(dx,dz)<4)||Math.abs(dx*V[2]-dz*V[0])>f*M3.vw+3)return } n++; m3Man(q,w,T,dt,b,null) }); M3.xn=n; M3.xp={} }
+  L.forEach(q=>{ if(bs&&q.ext==="off"&&!q.boss&&Math.hypot(q.x-bs[0],q.z-bs[1])<3)return; if(cs&&Math.hypot(q.x-cs.x,q.z-cs.z)<4.5)return; if(M3.ask&&q.ext==="off"&&(q.boss||Math.hypot(q.x-e[0],q.z-e[2])<9))return; M3.xp[q.id]=[q.x,q.z,q.v?q.v[2]:0,q.v?q.v[3]:0]; q.nd=9; if(e&&V){ const dx=q.x-e[0], dz=q.z-e[2], f=dx*V[0]+dz*V[2]; if(f<(q.id.indexOf("slot")>0?9.5:2.6)||(M3.camK==="party"&&Math.hypot(dx,dz)<4)||Math.abs(dx*V[2]-dz*V[0])>f*M3.vw+3)return } n++; m3Man(q,w,T,dt,b,null) }); M3.xn=n; M3.xp={} }
 
 /* ---- the noise: a crowd that swells as the ball gets somewhere, and what the ball and the men do ----
    One loop of made noise through two filters; every setting is also told to fade, so when the pictures stop so does the sound. */

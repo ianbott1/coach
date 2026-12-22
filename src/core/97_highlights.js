@@ -20,7 +20,7 @@ function hlViewSw(box){ if(typeof m3On!=="function"||!document.createElement||!m
     b.onclick=()=>{ m3SetFlat(!m3Flat()); hlMount() } }
   if(HL.sw.parentNode!==box){ try{ box.appendChild(HL.sw) }catch(e){ return } }
   HL.sw.textContent=m3Flat()?"Switch to 3D view":"Switch to flat view"; HL.sw.style.display=M3.ok===false?"none":"block" }
-function hlMount(){
+function hlMount(){ if(typeof m3AskMount==="function")m3AskMount();
   if(!hlCan())return; const box=document.getElementById&&document.getElementById("hlpitch"); if(!box)return;
   if(!HL.cv){ const c=document.createElement("canvas"); if(!c||!c.getContext)return; HL.cv=c; HL.x=c.getContext("2d"); if(!HL.x){ HL.cv=null; return }
     c.className="hlcv"; c.onclick=()=>{ if(typeof M3!=="undefined"&&M3.op&&m3OpSkip())return; if(typeof M3!=="undefined"&&M3.rp)m3HoldEnd(true); else hlSkip() }; }
@@ -255,7 +255,7 @@ function hlSkip(){
   if(typeof watch!=="undefined"&&watch&&watch.hlWait&&watch.timer){ clearTimeout(watch.timer); watch.timer=setTimeout(()=>{ watch.hlWait=false; watch.i++; tickWatch() },300) }
 }
 function hlDraw(c,t){
-  const cv=HL.cv, x=HL.x; if(!cv||!x)return; const dpr=cv.width/(parseFloat(cv.style.width)||cv.width);
+  const cv=HL.cv, x=HL.x; if(!cv||!x)return; if(typeof M3!=="undefined"&&M3.ask&&!cv.isConnected)return; const dpr=cv.width/(parseFloat(cv.style.width)||cv.width);
   x.setTransform(dpr,0,0,dpr,0,0); const W=cv.width/dpr, H=cv.height/dpr;
   HLK.t=t; if(!(typeof live!=="undefined"&&live&&live.pb&&live.pb.frozen!=null&&HLK.now))HLK.now=Date.now();   // round 103: a full match paused mid-stretch holds still (the ring round the man on the ball stops pulsing too); stepping plays on
   if(typeof m3On==="function"&&m3On()){ try{ m3Hold(); m3Frame(x,W,H,dpr,q=>{ if(c)HL_SPORT.frame(q,W,H,c,t); else if(M3.op&&m3OpOn())m3OpDraw(q,W,H); else HL_SPORT.idle(q,W,H) },c||(M3.op?"open":"live")); return }catch(e){ M3.err=String(e&&e.stack||e); M3.ok=false; M3.rec=false } }
