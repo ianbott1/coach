@@ -46,7 +46,7 @@ const HL_SPORT=(function(){
     const arm=qr("arm"), g=z.g, drop=t=>{ const q0=O[0][0], q1=q0<-3?-7.4:-7.2, tb=q0<-3?1.25:1.7; return [hlLerp(q0,q1,hlEase(ck(t/tb,0,1)))+0.8*hlEase(ck((t-tb)/0.6,0,1)),FB_W/2+0.5*Math.sin(t*1.7+H("q")*6)*ck(t-0.6,0,1)] };
     let tC=A, tT=A, air=0, yac=0, tg=null, C=null, V=[6,0], E=null, tf=0.5; const j=z.j;
     if(!none){ const caught=z.how==="catch";
-      if(z.at){ tC=A; air=z.at[0] } else if(caught){ yac=g<=0?1.5+2*H("y"):Math.min(g*[0.08,0.2,0.35,0.5,0.72][Math.floor(H("y")*5)],(A-1.9)*6.2); if(j===1&&g>0)yac=Math.max(yac,Math.min(g*0.8,(A-1.7)*6.2)); yac=Math.max(0,yac); air=g-yac; tC=ck(A-0.38-yac/6.6,Math.min(1.5,A*0.6),A-0.3) } else { air=z.g; tC=A*0.78 }
+      if(z.at){ tC=A; air=z.at[0] } else if(caught){ yac=g<=0?1.5+2*H("y"):Math.min(g*[0.08,0.2,0.35,0.5,0.72][Math.floor(H("y")*5)],(A-1.9)*6.2); if(j===1&&g>0)yac=Math.max(yac,Math.min(g*0.8,(A-1.7)*6.2)); yac=Math.max(0,yac); air=g-yac; tC=ck(A-0.38-yac/6.6,Math.min(1.5,A*0.6),A-0.3) } else { air=z.g; tC=A*0.78; if(z.how!=="int"){ /* no route is faster than his legs: it gets there later, or not as deep */ const v=top(j,fbRt3(c,1,j)), x0=S(j)[0], d0=0.12+(j===1||x0<-3?0.35*H("td"):0); tC=ck((air-x0)/v+TAU+d0,tC,Math.max(tC,A-0.45)); air=Math.min(air,x0+run(v,tC-d0)) } }
       tg=route(j,air,tC,"t",z.at?z.at[1]:null); C=tg.at(tC); V=vel(tg.at,tC); const q=drop(tC-0.6), dist=hyp(C[0]-q[0],C[1]-q[1]); tf=ck(dist/(18.5+6.5*arm-(dist<12?2:0)),0.32,3); tT=Math.max(0.7,tC-tf); tf=tC-tT;
       if(caught){ const T=A-tC; E=[z.td?Math.max(g,air+1):g,ck(C[1]+V[1]*T*0.5,2,FB_W-2)] } }
     const sp=hyp(V[0],V[1])||1, hd=[V[0]/sp,V[1]/sp], left=[-hd[1],hd[0]];
