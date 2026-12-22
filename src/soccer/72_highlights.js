@@ -572,6 +572,10 @@ const HL_SPORT=(function(){
       const wb=tr<1?0.95*hlEase(tr):1, tx=tr<1?b.x:bx-(b.s!=null&&s===0?0.006:-0.006), ty=tr<1?b.y:by; pos[s][b.s]=[hlLerp(pos[s][b.s][0],tx,wb),hlLerp(pos[s][b.s][1],ty,wb)] }
     else { if(u<0.62){ pos[s][a.s]=[hlLerp(pos[s][a.s][0],a.x,0.85*(1-tr)),hlLerp(pos[s][a.s][1],a.y,0.85*(1-tr))] }
     { const wb=SP2()?0.95*hlEase(Math.min(1,u/0.62)):0.4+0.55*tr; pos[s][b.s]=[hlLerp(pos[s][b.s][0],b.x,wb),hlLerp(pos[s][b.s][1],b.y,wb)] } }   // round 108: he moves to meet it from where he was (he jumped 40% of the way at each pass)
+    // the kick-off as the laws have it: each side in its own half, the other side outside the circle, two men at the ball
+    if(rt&&T[0].k==="kickoff"&&k===0&&(typeof ENGINE_V==="undefined"||ENGINE_V>=34)){ const w=f<=T[0].f?1:1-hlEase(Math.min(1,(f-T[0].f)*msF/3200)); if(w>0){ const mate=[9,10,8,7].find(i=>i!==a.s);
+      pos=pos.map((A,si)=>A.map((q,i)=>{ if(si===s&&i===a.s)return q; let X=si===0?q[0]:1-q[0], Y=q[1]; if(i===0)X=Math.min(X,0.05); else X=Math.min(0.475,0.16+Math.max(0,X-0.12)*0.52); if(si===s&&i===mate){ X=0.492; Y=0.55 }
+        else if(si!==s&&i){ const dx=(0.5-X)*105, dy=(Y-0.5)*68, R=10.2; if(Math.hypot(dx,dy)<R)X=0.5-Math.sqrt(Math.max(0,R*R-dy*dy))/105 } if(si===0?false:true)X=1-X; return [hlLerp(q[0],X,w),hlLerp(q[1],Y,w)] })) } }
     if(k===T.length-2&&mv.m.by!=null&&mv.end!=="clip"&&tr>0.5){ const o=1-s; pos[o][mv.m.by]=[hlLerp(pos[o][mv.m.by][0],b.x,(tr-0.5)*1.6),hlLerp(pos[o][mv.m.by][1],b.y,(tr-0.5)*1.6)] }
     // round 108: off the ball the nearest man closes the ball down (two on a press), the next covers; on it a striker
     // runs in behind when the ball's in the middle third, a full back overlaps when it's wide in theirs
@@ -610,7 +614,7 @@ const HL_SPORT=(function(){
     hlBall(x,qx,qy,r*0.55,z*W,trail.length>1?trail:null);
     const Hd=live.hold, hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a;
     hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||evPB.clock(d,f)});
-    const txt=spText(P,mv,k===T.length-2&&u>0.62?T.length-1:k);
+    const txt=rt&&tr>=1&&k<T.length-2&&P.XI[s].nm[b.s]?String(P.XI[s].nm[b.s]).split(" ").slice(-1)[0]+" on the ball":spText(P,mv,k===T.length-2&&u>0.62?T.length-1:k);   // once it has reached him it is his: the line said the passer's name until the next pass
     if(txt)hlTicker(x,W,H,txt.charAt(0).toUpperCase()+txt.slice(1),8+Math.max(10,Math.round(W/44))*1.7+6);
     if(mv.end==="card"&&k===T.length-2&&u>0.7)hlBanner(x,W,H,"YELLOW CARD",{fill:"#F2C14E"},(u-0.7)/0.3);
     // round 121 (Ian: "not really seeing fouls or free kicks ... offsides"): they were in the play by play (about twenty fouls

@@ -10,7 +10,7 @@ const M3_SPORT={
   soccer:{len:105,wid:68,px:0.035,py:0.035,fov:27,el:19,zoom:[8,13.5],ground:"#1d5a2a",men:1.22,h:1.82,stand:[8,4],ball:0.15},
   football:{len:109.7,wid:48.8,px:0.02,py:0.06,fov:28,el:20,zoom:[11,20],ground:"#1f4f2b",men:1.12,h:1.88,stand:[9,4],ball:0.17,helmet:1,pads:1},
   basketball:{len:28.65,wid:15.24,px:0.03,py:0.05,fov:30,el:14,zoom:[5.6,8.2],ground:"#15181f",men:1.0,h:2.0,stand:[2.6,1.4],ball:0.125,refl:0.2,tank:1,indoor:1},
-  hockey:{len:61,wid:26,px:0.03,py:0.06,fov:28,el:26,zoom:[7.5,12.5],ground:"#12161d",men:1.1,h:1.88,stand:[2.2,1.6],ball:0.08,refl:0.22,helmet:1,pads:0.5,skate:1,indoor:1},
+  hockey:{len:61,wid:26,px:0.03,py:0.06,fov:28,el:26,zoom:[6.2,10.2],ground:"#12161d",men:1.1,h:1.88,stand:[2.2,1.6],ball:0.08,refl:0.22,helmet:1,pads:0.5,skate:1,indoor:1},
   baseball:{fan:1,Ww:167,Hw:103.5,fov:30,el:24,zoom:[14,30],ground:"#1f5a2b",men:1.12,h:1.86,stand:[3,3],ball:0.09,cap:1}};
 function m3Kind(){ return (typeof HL_SPORT!=="undefined"&&HL_SPORT&&HL_SPORT.m3)||null }
 /* the choice of view belongs to the device, not the career: an old phone and a laptop can share a save */
@@ -211,6 +211,9 @@ function m3Take(w,key,now){
   const fills={}; M3.men.forEach(q=>{ fills[q.kit.fill]=(fills[q.kit.fill]||0)+1 });
   M3.men.forEach((q,i)=>{ const f=q.kit.fill, base=f+"|"+(q.o&&q.o.num!=null?q.o.num:"i"), k=n[base]=(n[base]||0)+1, p=w.at(q.px,q.py); if(sq)p[2]=m3Split(p[2]); if(k>1&&q.o&&q.o.num!=null)M3.dup=(M3.dup||0)+1;
     const m={id:base+(k>1?"#"+k:""),x:p[0],z:p[2],kit:q.kit,o:q.o||{},pose:q.pose,pu:q.pu,own:q.own,solo:fills[f]===1}; F.men.push(m); F.by[m.id]=m; if(q.ev)q.ev.forEach(([kind,kk])=>{ if(!M3.once.has(kk)){ M3.once.add(kk); M3.evs.push({id:m.id,kind,t:T}) } }) });
+  // two men are never in the same place: the spots come from shapes that cross, so men too near are eased apart (the man at the ball holds his ground)
+  if(K!=="football"&&K!=="baseball"){ const R=K==="basketball"?0.84:K==="hockey"?1.05:0.8, A=F.men, bp=M3.ball?w.at(M3.ball.px,M3.ball.py):null; let bi=-1, bd=1.6; if(bp)A.forEach((m,i)=>{ const d=Math.hypot(m.x-bp[0],m.z-bp[2]); if(d<bd){ bd=d; bi=i } });
+    for(let it=0;it<2;it++)for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){ const p=A[i],q=A[j]; let dx=q.x-p.x, dz=q.z-p.z; const d=Math.hypot(dx,dz); if(d>=R)continue; const h=(strHash(p.id+q.id)>>>0)%628/100, k=Math.max(0,1-d/0.3); dx=(d>1e-4?dx/d:0)*(1-k)+Math.cos(h)*k; dz=(d>1e-4?dz/d:0)*(1-k)+Math.sin(h)*k; const n=Math.hypot(dx,dz)||1, g=(R-d)*0.5, wi=i===bi?0:j===bi?2:1, wj=2-wi; p.x-=dx/n*g*wi; p.z-=dz/n*g*wi; q.x+=dx/n*g*wj; q.z+=dz/n*g*wj } }
   if(M3.ball){ const p=w.at(M3.ball.px,M3.ball.py); if(sq)p[2]=m3Split(p[2]); F.ball={x:p[0],z:p[2],y:M3.ball.lift*w.mx,o:M3.ball.o}; const hr=K==="baseball"&&F.hint.hr; if(hr){ const u=m3ck(hr[0],0,1), l=Math.hypot(p[0],p[2])||1, Rl=m3ck((hr[1]||395)*0.27,97,113), h=2.2+(Rl-92)*0.52; if(l>1&&u>0){ F.ball.x=p[0]/l*Rl*u; F.ball.z=p[2]/l*Rl*u; F.ball.y=1+(h-1)*u+4*u*(1-u)*(20+(Rl-97)*0.7) } } }
   const S0=M3.buf, L=S0[S0.length-1]; if(L&&(T-L.T>0.3||T<L.T)){ S0.length=0; M3.own=null } if(L&&L.T===T)S0.pop(); S0.push(F); while(S0.length>90||(S0.length>2&&T-S0[0].T>1))S0.shift();
   // whose ball it is, and the moment it stops being his

@@ -486,7 +486,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const [bx,by]=toR(s,pa,py);
     // a faceoff: both lines set at the dot, centres over the puck, wings on the hash marks, the D behind, until it's won
     const FOW=typeof ENGINE_V!=="undefined"&&ENGINE_V>=34?0.7:0.45;   // round 121 (Ian: "I haven't seen faceoffs"): the lines held set at the dot longer
-    if(k===0&&a.k==="faceoff"&&u<FOW){ const w=1-hlEase(u/FOW), a0=a.a, y0=a.ay, o=1-s;
+    if(k===0&&a.k==="faceoff"&&u<FOW){ const w=1-hlEase(Math.max(0,(u/FOW-0.3)/0.7)), a0=a.a, y0=a.ay, o=1-s; if(w>0.45)m3Hint({fo:1});
       const FA=[null,[a0-0.13,y0-0.12],[a0-0.13,y0+0.12],[a0-0.014,y0],[a0-0.025,y0-0.09],[a0-0.025,y0+0.09]], FD=[null,[a0+0.13,y0-0.12],[a0+0.13,y0+0.12],[a0+0.014,y0],[a0+0.025,y0-0.09],[a0+0.025,y0+0.09]];
       for(let i=1;i<6;i++){ const pA=toR(s,FA[i][0],FA[i][1]), pD=toR(s,FD[i][0],FD[i][1]); pos[s][i]=[hlLerp(pos[s][i][0],pA[0],w),hlLerp(pos[s][i][1],pA[1],w)]; pos[o][i]=[hlLerp(pos[o][i][0],pD[0],w),hlLerp(pos[o][i][1],pD[1],w)] } }
     if(rt){ if(tr<1){ const [ax,ay]=toR(s,PK.A.a,PK.A.ay); pos[s][a.s]=[hlLerp(pos[s][a.s][0],ax,0.85*(1-tr)),hlLerp(pos[s][a.s][1],ay,0.85*(1-tr))] }
@@ -576,13 +576,13 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const tr=[]; for(let q=8;q>=1;q--)tr.push(pos(t-q*0.012));
     hlBall(x,qx,qy,r*0.55,0,t>0.1?tr:null,{kind:"puck"});
     if(cheer>=0){ const [cx,cy]=P(W,H,c,att[cheer][0],att[cheer][1]); hlCheer(x,cx,cy,r,ink,cu) }
-    const top=c.so?`Shoot-out${c.soT?` \u00b7 ${c.e&&c.e.soN>3?"sudden death":"round "+(c.e?c.e.soN:1)}`:""}`:c.otSv?`Overtime \u00b7 3 on 3`:`${hkClk(hkShownAt(c))}${c.pp?" power play":""}`;   // round 66: whose chance it is waits for the outcome
+    const top=c.so?`Shoot-out${c.soT?` \u00b7 ${c.e&&c.e.soN>3?"sudden death":"round "+(c.e?c.e.soN:1)}`:""}`:c.otSv?`Overtime \u00b7 3 on 3`:`${hkCap(c)}${c.pp?" power play":""}`;   // round 66: whose chance it is waits for the outcome
     const soTxt=c.so&&c.soT?`${c.nm} ${c.kind==="goal"?"scores":"is stopped"} (${c.soG.away} ${c.soT[0]}, ${c.soG.home} ${c.soT[1]})`:"";
     const end=t>=ts?(c.so?(c.e&&c.e.last?`${c.nm} wins the shoot-out!`:c.kind==="goal"?`${c.nm} scores!`:"Saved!"):c.kind==="goal"?(c.en&&(c.gno||1)<3?`EMPTY NET! ${c.nm}`:hlGoalWord(c.gno||1,c.nm)):"Saved!"):null;
     // round 113: overtime and the shoot-out in the play by play too (they weren't: it went from the third to the result)
     if(t>=ts&&(c.so||c.otSv)&&typeof hlFeedTick==="function"&&typeof live!=="undefined"&&live&&!live.done){ const k="so|"+(c.soI!=null?c.soI:"o"+c.m+"|"+c.e.u);
       hlFeedTick(()=>[{k,m:c.so?"SO":hkClk(hkShownAt(c)),team:c.tm||"",text:c.so?soTxt:`${c.nm||"A shot"}, saved`,big:c.so&&c.kind==="goal"?"goal":null}]) }
-    hlCaption(x,W,H,t>=ts&&c.text?`${hkClk(hkShownAt(c))} ${c.text}`:top,end,c.kind==="goal"?ink:null);
+    hlCaption(x,W,H,t>=ts&&c.text?`${hkCap(c)} ${c.text}`:top,end,c.kind==="goal"?ink:null);
   }
   // round 72: the header's clock while a clip plays, in its words: the period and the game minute
   const hkShownAt=c=>{ const t=c.m+((c.e&&c.e.u!=null?c.e.u:50)%60)/60;
@@ -590,7 +590,9 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
        power play. It sits at this scope, beside headClock, because the feed below uses it from INSIDE a function body,
        which runs long after this line, so the order on the page is not the order of execution: moving it up to satisfy
        a static read of the line numbers put it inside that function and broke headClock outright. */
-  const headClock=c=>c?(c.so?"Shootout":c.m!=null?hkClk(hkShownAt(c)):null):null;
+  // in the full match a chance is drawn where the running clock has got to: the board went back six seconds for it
+  const hkCap=c=>{ const L=typeof live!=="undefined"?live:null, Q=hpDraw.st; if(!c.so&&L&&L.pb&&Q&&L.pb.d===Q.d&&Q.f>0&&Q.f<1)return evPB.clock(Q.d,Q.f); return hkClk(hkShownAt(c)) };
+  const headClock=c=>c?(c.so?"Shootout":c.m!=null?hkCap(c):null):null;
   /* round 111: live player stats from the log, as far as the screen has shown: goals and shots */
   const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>({nm:r.nm,line:line(r),full:r.full})).filter(r=>r.line) }); return T };
   /* round 136 (engine 44): one ledger. The panel counts what the box counts, from the same shots: every goal and every stop
