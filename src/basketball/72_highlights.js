@@ -298,7 +298,7 @@ const HL_SPORT=(function(){
     const SH3=[[0.92,0.035],[0.77,0.14],[0.69,0.5],[0.77,0.86],[0.92,0.965]];
     const spotOf=(a,k)=>{ const z=pbSeed(d,pi,"sp"+k); return a.three?SH3[z%5]:z%5<3?[0.925,0.5+((z>>3)%7-3)*0.02]:[0.84,0.36+((z>>4)%5)*0.07] };
     const surname=q=>q&&q[1]?String(q[1]):"";
-    let holder=0, def;
+    let holder=0, def, tip=0;
     const clk=clockAt(d.seg,f);
     if(u<tb){ // bring it up: from the other end, the defence getting back
       const e=hlEase(u/tb), mir=p=>[1-p[0],1-p[1]];
@@ -306,6 +306,12 @@ const HL_SPORT=(function(){
       const ed=cur.trans?Math.pow(e,1.6):e;   // on the break the defence trails the ball up the floor
       def=defOf(att,0).map((p,i)=>{ const m=mir(ATT[i]); return [hlLerp(m[0],p[0],ed),hlLerp(m[1],p[1],ed)] });
       ball=[att[0][0]-0.015,att[0][1]]; top=cur.trans?`${clk} · ${aT} on the break`:`${clk} · ${aT} bring it up`;
+      // the opening tip: the two centres in the circle, the rest round it, the ball thrown up and won by the side the
+      // engine gave the first trip to; then they run up the floor from there
+      if(R34&&d.seg===0&&pi===0){ const tp=u/(tb*0.55), TA=[[0.39,0.5],[0.452,0.27],[0.468,0.76],[0.578,0.36],[0.4865,0.5]], TD=[[0.61,0.52],[0.53,0.235],[0.552,0.73],[0.424,0.655],[0.5135,0.5]], M=0.0328*W;
+        if(tp<1){ tip=tp<0.34?1:tp<0.6?2:3; att=TA.map(p=>p.slice()); def=TD.map(p=>p.slice()); held=false; holder=-1; top=`${clk} · The tip`;
+          if(tp<0.34){ ball=[0.5,0.478]; lift=1.15*M } else if(tp<0.6){ const q=(tp-0.34)/0.26; ball=[0.5,hlLerp(0.478,0.5,Math.min(1,q*2))]; lift=(1.15+2.05*Math.sin(Math.min(1,q)*Math.PI*0.62))*M } else { const q=(tp-0.6)/0.4; ball=[hlLerp(0.5,0.392,q),0.5]; lift=hlLerp(3.1,1.2,q*q)*M; if(q>0.9)top=`${clk} · ${aT} win the tip` } }
+        else { const z=hlEase((tp-1)/0.82), z1=SET; att=TA.map((p,i)=>[hlLerp(p[0],z1[i][0],z),hlLerp(p[1],z1[i][1],z)]); const D1=defOf(z1,0); def=TD.map((p,i)=>[hlLerp(p[0],D1[i][0],z),hlLerp(p[1],D1[i][1],z)]); ball=[att[0][0]-0.015,att[0][1]] } }
     }else if(u<tw){ // the ball round the floor
       const v=(u-tb)/(tw-tb)*passes.length, k=Math.min(passes.length-1,Math.floor(v)), ph=v-k, from=k?passes[k-1]:0, to=passes[k];
       const pS=PT?(tw-tb)*G/passes.length:1, fl=PT?Math.min(0.6,Math.max(0.35,Math.hypot((att[to][0]-att[from][0])*28,(att[to][1]-att[from][1])*15)/11+0.1)/pS):0.35;
@@ -361,8 +367,8 @@ const HL_SPORT=(function(){
       pbDraw.st={d,el,pos:cur}; pbDraw.pos={att:att.map(ab),def:def.map(ab),sA,ball:ab(ball),held,holder,nCl:typeof nCl==='number'?nCl:0,lagM:typeof lagM==='number'?lagM:0,upf:BB_RT?bbVrun()*spanOf(d)*60/Math.max(1,PB.ms)/(BB_VMAX*28):plan.tot/Math.max(1,PB.ms)} }
     const ink=kits[home?0:1].fill, dink=kits[home?1:0].fill;
     const scr=att.map(p=>P(W,H,c,p[0],p[1])), crowd=(px,py)=>scr.some(q=>Math.abs(q[0]-px)<r*5&&Math.abs(q[1]-py)<r*2.6);
-    def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]), q=dnD[i]; hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",q?{num:q[0],sub:crowd(px,py)?"":q[1]}:null) });
-    att.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]), q=anD[i]; hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)","",q?{num:q[0],sub:q[1]}:null); if(held&&i===holder)m3Own() }); m3Hint({kn:1,shot:!held&&lift>0?1:0});
+    def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]), q=dnD[i]; hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",q?{num:q[0],sub:crowd(px,py)?"":q[1]}:null); if(tip===2&&i===4)m3Ev("contest","tip|d") });
+    att.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]), q=anD[i]; hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)","",q?{num:q[0],sub:q[1]}:null); if(held&&i===holder)m3Own(); if(tip===2&&i===4)m3Ev("contest","tip|a") }); m3Hint({kn:1,shot:!held&&lift>0&&!tip?1:0,tip});
     let [qx,qy]=P(W,H,c,ball[0],ball[1]); const bo=held?Math.abs(Math.sin(Date.now()/140))*r*1.3:lift;
     if(held){ qx+=(home?1:-1)*r*0.15; qy+=r*0.75 }
     hlBall(x,qx,qy,r*0.62,bo,null,{fill:"#E8702A",ring:"#2a1406"});
