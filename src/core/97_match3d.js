@@ -148,7 +148,7 @@ function m3Up(m){ const g=M3.gl, v=g.createVertexArray(); g.bindVertexArray(v); 
 
 /* ---- the ground: one sport's canvas laid out in metres ---- */
 function m3World(W,H){
-  const K=m3Kind(), C=M3_SPORT[K], g0=(typeof live!=="undefined"&&live&&!live.done&&live.g)||(typeof watch!=="undefined"&&watch&&watch.g)||(typeof live!=="undefined"&&live&&live.g)||null, key=K+"|"+W+"x"+H+"|"+(g0?g0.home+"|"+g0.away:""); if(M3.world&&M3.world.key===key)return M3.world;
+  const K=m3Kind(), C=M3_SPORT[K], g0=(M3.ask&&M3.ask.g)||(typeof live!=="undefined"&&live&&!live.done&&live.g)||(typeof watch!=="undefined"&&watch&&watch.g)||(typeof live!=="undefined"&&live&&live.g)||null, key=K+"|"+W+"x"+H+"|"+(g0?g0.home+"|"+g0.away:""); if(M3.world&&M3.world.key===key)return M3.world;
   const mx=C.fan?C.Ww/W:C.len/(W*(1-2*C.px)), my=C.fan?C.Hw/H:C.wid/(H*(1-2*C.py)), w={key,K,C,mx,my,W,H,Ww:W*mx,Hw:H*my,oz:C.fan?H*0.9*my:H*my/2};
   w.at=(px,py)=>[(px-W/2)*mx,0,py*my-w.oz]; const g=M3.gl;
   // the painted surface, sharp
@@ -299,6 +299,7 @@ function m3Man(q,w,T,dt,B,own){
   else if(q.pose==="block"){ if(sp<4){ // the hand fight: stronger men sit lower and lean in harder, the feet never stop, the hands punch and re-grip
       const st=s.at("str",0.5), n=s.h%7, a=T*(8+st*3)+n, j=0.09*Math.sin(T*5.3+n*1.7), up=0.08*Math.sin(T*3.1+n); A.cr=0.26+0.18*st+0.05*Math.sin(T*2.7+n); A.lean=0.32+0.3*st+0.08*Math.sin(T*2.2+n*2); A.wide=0.13; arm("L",[0.5+j,-0.17,1.26+up],1); arm("R",[0.5-j,0.17,1.26-up],1); A.tw=0.16*Math.sin(T*2.9+n);
       const sd=Math.sin(a)>0?1:-1; A.foot=[0.06*Math.cos(a),sd*0.24,0.15*Math.abs(Math.sin(a))]; A.footSide=sd; A.wF=0.9; A.face=q.pu } }
+  else if(q.pose==="beat")m3BeatPose(q,A,arm,s,T);
   else if(q.pose==="hud")m3AskPose(q,A,arm,s,T,K);
   else if(q.pose==="throwin"){ const u=q.pu, t=-u, held=u>1.15; A.face=held&&sp>0.6?null:p[1]>0?-Math.PI/2:Math.PI/2; const h=m3Keys(t,[[-1.2,0.3,1.16],[-0.75,0.16,2.02],[-0.3,-0.2,1.9],[0,0.42,1.98],[0.2,0.5,1.35],[0.6,0.24,1.0]]); arm("L",[h[0],-0.12,h[1]],1); arm("R",[h[0],0.12,h[1]],1); A.lean=m3Keys(t,[[-1.2,0.05],[-0.3,-0.2],[0.05,0.38],[0.6,0.08]])[0]; if(t>-0.8&&t<0.5){ A.foot=[0.26*m3Bump(t,-0.8,-0.4,0.1,0.5),0.1,0]; A.footSide=1; A.wF=m3Bump(t,-0.8,-0.4,0.1,0.5) } }
   else if(q.pose==="wall"){ if(sp<2){ A.face=B?Math.atan2(B[2]-p[1],B[0]-p[0]):null; arm("L",[0.17,0.02,0.84],0.95); arm("R",[0.19,-0.02,0.86],0.95); A.lean=0.06; const t=-q.pu-((s.h%4)*0.04); if(t>0&&t<0.55){ A.jump=0.34*(1-Math.pow((t-0.27)/0.28,2)); if(A.jump<0)A.jump=0 } } }

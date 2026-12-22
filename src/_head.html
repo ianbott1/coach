@@ -90,6 +90,7 @@ body{background:var(--ink);color:var(--bone);font-family:var(--body);
 .hero{margin:16px;padding:20px;border:1px solid var(--line);text-align:center;
  animation:pop .32s ease-out}
 @keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.hero.hud3{padding-top:0;overflow:hidden}.hero.hud3>.hudcv{display:block;width:calc(100% + 40px);height:clamp(150px,24vw,230px);margin:0 -20px 14px;-webkit-mask:linear-gradient(180deg,#000 74%,transparent);mask:linear-gradient(180deg,#000 74%,transparent)}
 .hero.half{border-color:var(--vote);
  background:linear-gradient(180deg,rgba(139,159,232,.12),transparent)}
 .hero.half .hlabel{color:var(--vote)}
