@@ -16,16 +16,15 @@ working through the night and making improvements into I check back in. There is
 make these the best games in the world!" So this list has no end tonight: when it runs out, film a game, find what breaks
 the illusion, and fix that.
 
-**Next action (09:45, 22 December): step 1 of the plan in `docs/AUDIT-3D-2026-12-22.md`: the 3D plays at real speed at every setting and
-saves time by CUTTING quiet stretches, not by speeding up.** Today Normal is 2x, Fast 4x, Rapid 10x (`FULL_RT`,
-`hlEvAmb` in `97_highlights.js`; basketball's `playback`, football's `fullRT` in `72_highlights.js`). Keep Normal's length. Test:
-`tools/measure/m3-capture.js` then `m3-judge.js`, under 1% of man-time past human speed in every sport. Then step 2, the legs layer in the
-3D follower. ROUND 172 IS LIVE (`e6d2b29f`). 3D LEADS; 2D is adjusted to match it later.
-DONE this morning: the audit of all seven games, clips in `dist/reel/audit/` (gitignored); keepers and catchers face the ball; one
-keeper stays one man; folded arms; the chest; full-size picture. `dist/try/` is the frozen copy Ian played first,
-`dist/try2/` the build with these fixes: rebuild into neither. WITH IAN, and blocking nothing in steps 1 to 3: whether to install Blender
-and MPFB for a real body (step 4), and whether the bears, Pearl and the capybara go into the 3D. SET ASIDE, not forgotten:
-the knee seam in close-ups, staff photos in 3D. Never push, publish or merge.
+**Next action (22 December, mid-morning): step 2 of `docs/AUDIT-3D-2026-12-22.md`, one set of legs for every sport in the 3D
+follower** (`m3Legs` in `97_match3d.js`): each man's top speed, acceleration and turning come from his own ratings (`m3Attr`), a foot on
+the ground stays put, and the ball is re-timed to where he really is. Measure with `m3-capture.js` then `m3-judge.js`: "starts or turns
+harder than legs can" and "feet slide". Then step 3 (saves, fingertip catches, blocking). 3D LEADS; 2D follows later.
+DONE: step 1, real speed at every setting, saving time by cutting (`hlReel`, `hlLife` in `97_highlights.js`; table in the audit doc).
+DONE: trunk and limbs measured off a real human mesh (MakeHuman, CC0; `M3_LIMB`, `M3_TRK` in `97_men3d.js`). Blender is not needed: its
+site refuses automated downloads. ROUND 172 IS LIVE (`e6d2b29f`). `dist/try/` and `dist/try2/` are frozen copies Ian plays: rebuild
+into neither. WITH IAN, blocking nothing: whether the bears, Pearl and the capybara go into the 3D. SET ASIDE: the knee seam in close-ups,
+staff photos in 3D. Never push, publish or merge.
 
 **Since then (07:23, 22 December), and the freeze:** clubs in a change kit keep their own colour (numbers, trim, caps, helmets), and so do
 fans, flags, boards and the big screen; a touchback is caught and knelt; the camera closes on the man under a kick; a home run's replay

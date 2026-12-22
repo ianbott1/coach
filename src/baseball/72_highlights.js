@@ -284,7 +284,20 @@ const HL_SPORT=(function(){
      liner left at 120 m/s (measured). An inning takes as long as it did; inside it the pitch, the hit, the run and the throw
      go at close to real speed (1.2), jogging and changing over at the old rate, and the standing about between pitches is
      what gives way. Slow is still real time all through, Fast and Very fast squeeze everything. */
-  function bsWarp(it){ const r=typeof fullRT==="function"?fullRT():0.5; if(it.wp&&it.wp.r===r)return it.wp; const Z=[], add=(n,c)=>{ if(n>1e-6)Z.push([n,c]) };   // c: 0 the play, 1 a jog, 2 a wait
+  /* in 3D (hlReel) the pitch, the hit, the run and the throw are at life speed. On Normal the standing about between pitches still
+     gives way, and a long jog (to the plate, in and out between innings) is cut short; faster than that, the last pitch to each
+     man is shown with what comes of it, and the pitches before it as there is time */
+  function bsWarp3(it,r){ const Z=[], add=(n,c,w,e)=>{ if(n>1e-6)Z.push([n,c,w||0,e||0]) };   // c: 0 the play, 1 a jog, 2 a wait; e: which end of a jog is kept (1 the start, 2 the end)
+    it.P.forEach(C=>{ if(C.k==="change"||C.k==="pen"){ add(C.w,1,0.1,2); return } if(!C.G){ const a=Math.min(C.w,BS_DW); add(a,1,0.1,2); add(C.w-a,0,3); return }
+      const o=C.G.o, big=2+(/^s|hr/.test(o)?0.5:0)+(C.q.runs?1:0);
+      C.ps.forEach((_,j)=>{ const cu=j>0&&(strHash(C.z+"|"+j+"|cut")>>>0)%8<4, lob=j>0&&"BCW".indexOf(C.ps[j-1])>=0; if(j===0)add(BS_DW,1,0.1,2); else if(lob&&!cu){ add(1.4,1); add(BS_DW-1.4,2) } else if(cu){ add(1.4,lob?1:2); add(2.3,1); add(BS_DW-3.7,2) } else add(BS_DW,2); if(j<C.nPre){ const ac=C.ps[j]==="F"?1.9:0.95; add(BS_WIND+ac,0,0.4+j*0.05); add(BS_SET+0.5-ac,1) } });
+      const fl=C.tc-C.nPre*PS_S-BS_DW-BS_WIND, act=o==="k"||o==="bb"||o==="hbp"?0.8:Math.min(C.G.tDur,C.G.tEnd+1); add(BS_WIND+fl+act,0,big); add(C.G.tDur-act,1,0.1,1) });
+    const P=[[0,0]], J=[]; let u=0, T=0; const go=(a,b,k)=>{ if(a>T+1e-6){ J.push(u); P.push([u,a]); T=a } u+=(b-a)/k; T=b; P.push([u,b]) };
+    if(r>=0.45){ let at=0, A=0, B=0; const S=Z.reduce((t,q)=>t+q[0],0), keep=q=>q[1]===1&&q[3]&&q[0]>2.5?Math.max(1.8,q[0]*0.35):q[0]; Z.forEach(q=>{ if(q[1]===2)B+=q[0]; else A+=keep(q) });
+      const ra=Math.max(1,A/Math.max(1e-6,r*S-B/6)), rb=Math.max(0.6,B/Math.max(1e-6,r*S-A/ra)); Z.forEach(q=>{ const n=q[0], k=keep(q); if(q[1]===2)go(at,at+n,rb); else if(k<n-1e-6){ if(q[3]===1)go(at,at+k,ra); else go(at+n-k,at+n,ra) } else go(at,at+n,ra); at+=n }); if(T<at-1e-6){ P.push([u,at]) } return {r,on:1,P,J,u,T:at,ra,rb} }
+    let at=0; const B=[]; Z.forEach(q=>{ if(q[1]===0)B.push({a:at,b:at+q[0],w:q[2]}); at+=q[0] }); hlReel(B,0,at,at*r,{gap:1.6}).forEach(q=>go(q[0],q[1],1)); return {r,on:1,P,J,u,T:at,ra:1,rb:1} }
+  function bsCutAt(it,f){ const w=bsWarp(it); if(!w.J)return 0; const x=Math.max(0,Math.min(1,f))*w.u; let n=0; while(n<w.J.length&&w.J[n]<=x)n++; return n }
+  function bsWarp(it){ const r=typeof fullRT==="function"?fullRT():0.5, on=typeof hlReelOn==="function"&&hlReelOn()?1:0; if(it.wp&&it.wp.r===r&&(it.wp.on||0)===on)return it.wp; if(on)return it.wp=bsWarp3(it,r); const Z=[], add=(n,c)=>{ if(n>1e-6)Z.push([n,c]) };   // c: 0 the play, 1 a jog, 2 a wait
     it.P.forEach(C=>{ if(C.k==="change"||C.k==="pen"){ add(C.w,1); return } if(!C.G){ const a=Math.min(C.w,BS_DW); add(a,1); add(C.w-a,0); return }
       C.ps.forEach((_,j)=>{ const cu=j>0&&(strHash(C.z+"|"+j+"|cut")>>>0)%8<4; const lob=j>0&&"BCW".indexOf(C.ps[j-1])>=0; if(j===0)add(BS_DW,1); else if(lob&&!cu){ add(1.4,1); add(BS_DW-1.4,2) } else if(cu){ add(1.4,lob?1:2); add(2.3,1); add(BS_DW-3.7,2) } else add(BS_DW,2); if(j<C.nPre){ const ac=C.ps[j]==="F"?1.9:0.95; add(BS_WIND+ac,0); add(BS_SET+0.5-ac,1) } });
       const fl=C.tc-C.nPre*PS_S-BS_DW-BS_WIND, o=C.G.o, act=o==="k"?0.4:o==="bb"||o==="hbp"?0.4:Math.min(C.G.tDur,C.G.tEnd+1); add(BS_WIND+fl+act,0); add(C.G.tDur-act,1) });
@@ -312,7 +325,7 @@ const HL_SPORT=(function(){
   // a man from the bullpen who isn't on the squad list still has a number on his back: his own every time, and nobody else's
   const penNo=(tm,FR,nm)=>{ const used=new Set(FR.map((p,i)=>p?+shirtNo(tm,i):0)); let n=40+(strHash(tm+"|"+nm)>>>0)%50; for(let k=0;k<50&&used.has(n);k++)n=40+(n-39)%50; return n };
   function pbDraw(x,W,H){
-    const PB=live.pb, d=PB.d, it=pbItems(d,PB.from||0,PB.to), el=PB.frozen!=null?PB.frozen:Date.now()-PB.at, f=Math.max(0,Math.min(0.9999,el/Math.max(1,PB.ms))), T=bsAtT(it,f), dT1=(bsAtT(it,Math.min(1,f+20/Math.max(1,PB.ms)))-bsAtT(it,Math.max(0,f-20/Math.max(1,PB.ms))))/40;
+    const PB=live.pb, d=PB.d, it=pbItems(d,PB.from||0,PB.to), el=PB.frozen!=null?PB.frozen:Date.now()-PB.at, f=Math.max(0,Math.min(0.9999,el/Math.max(1,PB.ms))), T=bsAtT(it,f), e1=20/Math.max(1,PB.ms), dT1=hlReelOn()?Math.min(bsAtT(it,Math.min(1,f+e1))-T,T-bsAtT(it,Math.max(0,f-e1)))/20:(bsAtT(it,Math.min(1,f+e1))-bsAtT(it,Math.max(0,f-e1)))/40, nJ=bsCutAt(it,f); hlReelCut("s|"+d.seg+"|"+(PB.from||0),nJ,nJ>0);
     let ci=it.P.findIndex(q=>T<q.at+q.w); if(ci<0)ci=it.P.length-1; const C=it.P[ci], tin=T-C.at;
     // the pitch cycle: which pitch (pj: an earlier one, or null for the last), seconds into it (pt); t: seconds after the last pitch reaches the plate
     const pj=C.ps&&tin<C.nPre*PS_S?Math.floor(tin/PS_S):null, pt=C.ps?(pj!=null?tin-pj*PS_S:tin-C.nPre*PS_S):tin, t=C.ps?tin-C.tc:tin-(BS_DW+BS_WIND+0.43);
@@ -416,12 +429,12 @@ const HL_SPORT=(function(){
     // nobody outruns his legs: a fielder going back to his place after a play, any man between items, at most BS_VCAP m/s of the game's clock
     if(M3.rec&&C.k!=="change"&&fpos[1][0]===F[1][0]&&fpos[1][1]===F[1][1])fpos[1]=[0.5006,0.9195];   // the catcher comes up out of his crouch where he was, in front of the umpire
     const mpos=men.map(m=>m.p.slice()), key=m=>m.nm||"#box";
-    { const Q=pbDraw.st, dt=Q&&Q.d===d&&Q.from===(PB.from||0)?el-Q.el:-1; let nCl=0, lagM=0;
+    { const Q=pbDraw.st, dt=Q&&Q.d===d&&Q.rk===hlRk()&&Q.from===(PB.from||0)?el-Q.el:-1; let nCl=0, lagM=0;
       if(Q&&Q.who!==pn&&C.k==="pen"&&Q.f)Q.f[0]=fpos[0].slice();   // a new man: he comes from the bullpen, not from where the last one stood
       const lim=BS_VCAP*Math.max(0,dt>=0&&Q.T!=null?T-Q.T:0)/BS_MX;
       if(dt>=0&&dt<400){ const cap=(o,q2)=>{ const dx=q2[0]-o[0], dy=(q2[1]-o[1])*H/W, m=Math.hypot(dx,dy); if(m>lim&&m>0){ nCl++; lagM+=m-lim; return [o[0]+dx*lim/m,o[1]+dy*lim/m*W/H] } return q2 };
         fpos.forEach((p,i)=>{ if(Q.f[i])fpos[i]=cap(Q.f[i],p) }); men.forEach((m,j)=>{ const o=Q.r[key(m)]; if(o)mpos[j]=cap(o,mpos[j]) }) }
-      pbDraw.st={d,who:pn,from:PB.from||0,el,T,f:fpos.map(p=>p.slice()),r:Object.fromEntries(men.map((m,j)=>[key(m),mpos[j].slice()]))};
+      pbDraw.st={rk:hlRk(),d,who:pn,from:PB.from||0,el,T,f:fpos.map(p=>p.slice()),r:Object.fromEntries(men.map((m,j)=>[key(m),mpos[j].slice()]))};
       pbDraw.pos={f:fpos,who:pn,r:men.map((m,j)=>({nm:key(m),p:mpos[j]})),nCl,lagM,upf:BS_VCAP*dT1/BS_MX/BS_VMAX,W,H,ball,t,ci} }
     // draw: the fielders, the runners and the batter with his bat, the ball
     fpos.forEach((p,i)=>{ const [px,py]=Pp(p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",fn&&fn[i]?{num:fn[i][0],sub:fn[i][1]}:null); if(i===0&&C.k==="pen")m3CutTo(); if(i===1)m3Catcher(1); if(i===1&&C.k!=="change"&&batOn){ if(back3>=0)m3Pose("mitt",back3+0.001); else m3Pose("mitt") } if(i===0&&C.k!=="change"&&batOn){ const wu=(pt-BS_DW)/BS_WIND; if(wu>-0.6&&wu<2.2)m3Pose("pitch",Math.max(0,Math.min(1.2,wu))) } });
@@ -559,5 +572,5 @@ const HL_SPORT=(function(){
     const TT={}; [g.home,g.away].forEach(tm=>{ const R=Object.values(rows).filter(r=>r.tm===tm&&!r.pit), P=Object.values(rows).filter(r=>r.tm===tm&&r.pit), s=(A,k)=>A.reduce((t,r)=>t+(r[k]||0),0);
       TT[tm]=[["Hits",s(R,"h")],["Home runs",s(R,"hr")],["Walks",s(R,"bb")],["Strikeouts (pitchers)",s(P,"k")]] });   // round 121: team totals
     const T=lsOut(rows,(a,b)=>(b.pit||0)-(a.pit||0)||(a.pit?b.outs-a.outs:b.h-a.h||b.rbi-a.rbi||b.bb-a.bb),r=>r.pit?"P: "+bsPitLine(r):r.ab+r.bb?bsBatLine(r):""); T.__team=TT; return T }
-  return {liveStats, bsRows, bsShownPA, bsBatDay, bsSeasonBat, drawPos:()=>pbDraw.pos||null, reveal:0.72, collapseIdle:true, ambient:true, m3:"baseball", aspect:0.62, clips, pitch, idle, frame, sound, headClock, playback, allLabel:"Every big hit", fullLabel:"Full game", goalsLabel:"Big home runs", bsPitches, bsCount};
+  return {liveStats, bsRows, bsShownPA, bsBatDay, bsSeasonBat, drawPos:()=>pbDraw.pos||null, reveal:0.72, collapseIdle:true, ambient:true, m3:"baseball", aspect:0.62, clips, pitch, idle, frame, sound, headClock, playback, gameAt:el=>{ const P=live.pb; return bsAtT(pbItems(P.d,P.from||0,P.to),el/Math.max(1,P.ms)) }, allLabel:"Every big hit", fullLabel:"Full game", goalsLabel:"Big home runs", bsPitches, bsCount};
 })();

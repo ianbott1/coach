@@ -500,11 +500,11 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
       /* the 3D picture: a whistle at one end and a faceoff at the other is a cut, as on television, with the lines already
          set at the dot; not ten men skating the length of an empty rink while the puck waits */
       if(M3.rec&&rt&&k===0&&a.k==="faceoff"&&f<T[0].f){ const id=di+"|"+P.moves.indexOf(mv); if(hpDraw.foK!==id){ hpDraw.foK=id; let m=0; if(Q)[0,1].forEach(si=>{ for(let i=1;i<6;i++)m+=Math.hypot((pos[si][i][0]-Q.pos[si][i][0])*60,(pos[si][i][1]-Q.pos[si][i][1])*26)/10 }); if(Q&&m>5){ jump=1; hpDraw.foJ=id } } if(hpDraw.foJ===id)m3Hint({cutk:"fo|"+id}) }
-      if(!jump&&Q&&Q.d===d&&f>=Q.f)df=f-Q.f; else if(Q&&Q.di===di-1&&Q.f>0.97&&f<0.03&&d.seg%4!==0)df=f+1-Q.f;
+      if(Q&&Q.rk!==hlRk())df=-1; else if(!jump&&Q&&Q.d===d&&f>=Q.f)df=f-Q.f; else if(Q&&Q.di===di-1&&Q.f>0.97&&f<0.03&&d.seg%4!==0)df=f+1-Q.f;
       let nCl=0, lagM=0; if(df>=0&&df<0.02){ const lim=rt?HP_VRUN*df*msF/1000:HP_VMAX*df; pos=pos.map((A,si)=>A.map((q,i)=>{ const o=Q.pos[si][i], dx=(q[0]-o[0])*60, dy=(q[1]-o[1])*26, m=Math.hypot(dx,dy), L2=lim*(si===s&&(i===b.s||i===a.s)?(rt?1.4:2.2):1)*(i===0?0.6:1);
         if(m>L2&&m>0){ nCl++; lagM+=m-L2; return [o[0]+dx*L2/m/60,o[1]+dy*L2/m/26] } return q })) }
       pos=pos.map(A=>A.map(q=>[Math.max(0.01,Math.min(0.99,q[0])),Math.max(0.02,Math.min(0.98,q[1]))]));
-      hpDraw.st={d,di,f,at:Date.now(),pos:pos.map(A=>A.map(q=>q.slice()))}; hpDraw.cl={nCl,lagM} }
+      hpDraw.st={rk:hlRk(),d,di,f,at:Date.now(),pos:pos.map(A=>A.map(q=>q.slice()))}; hpDraw.cl={nCl,lagM} }
     hpDraw.pos=pos; hpDraw.dbg={s,as:a.s,bs:b.s,u,bx,by,cl:hpDraw.cl,k,nT:T.length,tr,fo:a.k,bk:b.k,same:a===b};
     const g=L.g, kits=hlKits(g.home,g.away), inks=kits.map(k=>k.fill), gks=hlFar(["#111318","#E8F56B","#C9A0FF","#FF9F43"],inks), r=Math.max(5,W/80);
     const [qx,qy]=toS(bx,by);
@@ -534,7 +534,10 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     if(Date.now()-(hpDraw.t||0)>500){ hpDraw.t=Date.now(); try{ const els=document.querySelectorAll(".scstats"); if(els.length){ const di=(L.drives||[]).indexOf(d), h=hpTallyHTML(hpTally(L,di,d,f)); els.forEach(el=>el.innerHTML=h) } }catch(e){} }
   }
   /* round 101: the full match on a running clock (core hlEvPlan): five minutes a stretch, about twelve seconds of play */
-  const evPB={mode:"pb", rt:true, t0:d=>d.seg*5, span:d=>5, ms:d=>28000, clock:(d,f)=>{   /* round 104: twenty-eight seconds of play between the shots a stretch at Normal (was twelve): room for the touches */ return hkClk(Math.min(60,d.seg*5+f*5)) }, skip:d=>d.seg>=SEGS};
+  /* what is worth watching in a stretch (hlReel): the move that leads to a moment always; then how near the goal it got, how
+     it ended, and a little of chance, so a move shown is not always one that comes to something */
+  const beats=(L,d,q)=>hpPlan(L,d).moves.map((m,i)=>({a:m.f0*300,b:m.f1*300,w:m.end==="clip"&&Math.abs(m.f1-q.f1)<0.012?9:i===0&&d.seg===0?5:Math.max.apply(null,m.T.map(t=>t.a))+(/^(corner|blk|wide|pen|card|off|foul)$/.test(m.end)?0.25:0)+((strHash("beat|"+d.seg+"|"+i)>>>0)%100)/250}));
+  const evPB={beats, mode:"pb", rt:true, t0:d=>d.seg*5, span:d=>5, ms:d=>28000, clock:(d,f)=>{   /* round 104: twenty-eight seconds of play between the shots a stretch at Normal (was twelve): room for the touches */ return hkClk(Math.min(60,d.seg*5+f*5)) }, skip:d=>d.seg>=SEGS};
   const HK_CEL_BASE=4400;   /* round 114: a goal's clip, 3.2 s of play and 1.2 s of the celebration */
   function frame(x,W,H,c,tc){
     /* round 114 (Ian: celebrations): a goal's clip runs 1.2 s longer; the play keeps its old timing (t) and the scorer's
@@ -557,8 +560,8 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     // round 104: in the full match the shot's move grows out of the play before it (each man from where it had him)
     // round 108: from where the rink last drew them, when it just did, and back to it after (sc-clipjoin's rules)
     const sA=c.home?0:1, flip=q=>q?(c.home?[1-q[0],1-q[1]]:[q[0],q[1]]):q;
-    if(HP2()&&c.pbFrom&&t<0.05&&!c._from&&!c.so){ const Q=hpDraw.st; if(Q&&Date.now()-Q.at<800&&Math.abs(Q.f-c.f)<0.06)Object.defineProperty(c,"_from",{value:{A:Q.pos[sA].map(flip),D:Q.pos[1-sA].map(flip)},writable:true,configurable:true,enumerable:false}) }
-    if(c.pbFrom&&t<0.16&&!c.so){ const w=1-hlEase(t/0.16), S=HP2()&&c._from?c._from:hpShape(c.W[0][0],c.W[0][1]);
+    if(x&&HP2()&&c.pbFrom&&t<0.05&&!c._from&&!c.so){ const Q=hpDraw.st; if(Q&&Date.now()-Q.at<800&&Math.abs(Q.f-c.f)<0.06)Object.defineProperty(c,"_from",{value:{A:Q.pos[sA].map(flip),D:Q.pos[1-sA].map(flip)},writable:true,configurable:true,enumerable:false}) }
+    if(c.pbFrom&&t<(c.join||0.16)&&!c.so){ const w=1-hlEase(t/(c.join||0.16)), S=HP2()&&c._from?c._from:hpShape(c.W[0][0],c.W[0][1]);
       att.forEach((p,i)=>{ if(p&&S.A[i])att[i]=[hlLerp(p[0],S.A[i][0],w),hlLerp(p[1],S.A[i][1],w)] }); def.forEach((p,i)=>{ if(p&&S.D[i])def[i]=[hlLerp(p[0],S.D[i][0],w),hlLerp(p[1],S.D[i][1],w)] }) }
     /* round 136 (engine 44): the man pulled halfway to the puck is chosen once for the clip, from the play's own opening
        shape, and held. Choosing him afresh every frame let two defenders swap the role mid-clip, and the man taking it
@@ -571,6 +574,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     else { let nr=[]; def.forEach((p,i)=>{ if(p&&i)nr.push([Math.hypot(p[0]-bx,p[1]-by),i]) }); nr.sort((a,b)=>a[0]-b[0]); if(nr.length)hold=nr[0][1] }
     const preHold=hold>0&&def[hold]?def[hold].slice():null;   /* where the held man sits before the pull, for the tests */
     if(hold>0&&def[hold]){ const p=def[hold]; def[hold]=[hlLerp(p[0],bx,0.5),hlLerp(p[1],by,0.5)] }
+    if(!x)return {att,def,b:[bx,by]};   /* only asked where they are (hlLife) */
     frame.dbg={att,def,home:c.home,hold,pre:preHold};
     if(HP2()&&c.pbFrom&&!c.so&&hpDraw.st&&typeof live!=="undefined"&&live&&live.pb&&live.pb.d===hpDraw.st.d){ const Q=hpDraw.st;
       att.forEach((p,i)=>{ if(p)Q.pos[sA][i]=flip(p) }); def.forEach((p,i)=>{ if(p)Q.pos[1-sA][i]=flip(p) }); Q.f=Math.max(Q.f,c.f); Q.at=Date.now() }
@@ -638,5 +642,5 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     tms.forEach((tm,i)=>{ const me=tot(tm), op=tot(tms[1-i]), sv=Math.max(0,op.s-op.g), R=(SEA.roster&&SEA.roster[tm])||[], gi=POS.findIndex(P=>/^(G|GK)$/.test(P.p)), gk=gi>=0&&R[gi]?sur(R[gi].n):null;
       TT[tm]=[["Goals",me.g],["Shots on goal",me.s],["Saves",sv]]; if(gk)rows[tm+"|GK|"+gk]={tm,nm:gk,g:0,s:0,gk:1,sv,ga:op.g} });
     const T=lsOut(rows,(a,b)=>(a.gk||0)-(b.gk||0)||b.g-a.g||b.s-a.s,r=>r.gk?`${r.sv} saves, ${r.ga} against`:`${r.g?(r.g>1?r.g+" goals, ":"goal, "):""}${r.s} shot${r.s>1?"s":""}`); T.__team=TT; return T }
-  return {liveStats, hpText, feedClips:true, frameDbg:()=>frame.dbg||null, drawPos:()=>hpDraw.pos||null, drawDbg:()=>hpDraw.dbg||null, allLabel:"Goals and saves", fullLabel:"Full game", reveal:0.86, ambient:true, fullMs:10000, m3:"hockey", aspect:0.5, clips, pitch, idle, frame, headClock, evPB, amb:(x,W,H,d,f)=>d&&f!=null&&typeof d.seg==="number"&&d.seg<SEGS?hpDraw(x,W,H,d,f):ambient(x,W,H), playback:(L,d)=>hlEvPlayback(L,d), hpPlan, hpCounts, hpTally, hpTallyHTML, hkShort, hkOffender};
+  return {liveStats, hpText, feedClips:true, frameDbg:()=>frame.dbg||null, drawPos:()=>hpDraw.pos||null, drawDbg:()=>hpDraw.dbg||null, allLabel:"Goals and saves", fullLabel:"Full game", reveal:0.86, ambient:true, fullMs:10000, m3:"hockey", clipLife:{L:61,W:26,v:10,b:38,join:0.35}, aspect:0.5, clips, pitch, idle, frame, headClock, evPB, amb:(x,W,H,d,f)=>d&&f!=null&&typeof d.seg==="number"&&d.seg<SEGS?hpDraw(x,W,H,d,f):ambient(x,W,H), playback:(L,d)=>hlEvPlayback(L,d), gameAt:hlEvAt, hpPlan, hpCounts, hpTally, hpTallyHTML, hkShort, hkOffender};
 })();
