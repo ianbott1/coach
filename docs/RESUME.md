@@ -105,6 +105,7 @@ Nobody has listened to the sound by ear.
 - Cutaways come only while the ball is dead and are back well before play; about four football plays in five, soccer restarts, baseball between pitches.
 - The formation and call moved from the banner to the line above it in the 3D view.
 - Real reserves sit on the bench from the roster; officials have generated names and faces and are never labelled.
+- No full tier tonight: the engine is unchanged but for the baseball schedule limit, so the seven fast goldens, the match-view tests and `three-d.js` are the freeze.
 
 ### WAITING ON IAN
 - Merging round 172. Whether 3D ships on by default. The engine number for the dormant 63 work.
