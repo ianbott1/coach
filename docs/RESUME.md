@@ -18,6 +18,16 @@ the illusion, and fix that.
 
 **Next action:** queue item 1 below, then down the list. Film every change with a real GPU before calling it done.
 
+**Since then (03:47, 22 December):** soccer's restarts and cards and hockey's penalty box acted out; `m3Stop` (a stoppage the
+match clock waits for, in clips as well); the huddle behind a call and the team on the result card (`97_huddle3d.js`); referees
+and umpires who signal (`m3Sig`), the flag, the catcher in his gear throwing it back; names across backs and the club, sponsor or
+crest across chests (`m3Letter`, `m3Word`); basketball's ball taken out after a basket, outlets, and men who keep their lanes
+(they used to cross in a clump at half court); a soccer kickoff goes back to a teammate (it could go straight to the other side);
+football opens with a kickoff. A first-frame crash in 3D (football, baseball, basketball: the picture fell back to flat) was made
+and fixed the same hour. Checked since: `bb-motion`, `sc-motion`, `sc-pb`, `fb-clips` (its punt lookup skips kickoffs now, and it
+checks the opening kick), `fb-leadup`, `fb-motion`, `fb-rest`, `fb-numbers`, `hl-hurt`, `pbp-feed` MATCH. `rewatch` ran out of time
+beside another test: no verdict. Goldens, `three-d` and the rest wait for the freeze, about 06:00.
+
 **Since then (02:17, 22 December):** the crowd stands up in its rows (about 60 frames a second still, at 02:01); true-size balls
 up close; nets, headsets, coaches in jackets and ties; left-handers in baseball and left-footers in soccer; each man's own gear
 (`m3Gear`: sleeves, wristbands, headbands, gloves, elbow pads) in the match and, for headbands, his photo; football's offence
