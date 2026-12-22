@@ -602,15 +602,23 @@ const HL_SPORT=(function(){
     /* the ball is dead and the restart is seconds away (they are known): the picture goes to the man who will take it, the
        keeper or a manager, and is back on the pitch well before he does. By the move's hash; the 3D view alone */
     let star=null; if(rt&&k===0&&f<T[0].f&&/^(kickoff|throw|gk|free|corner)$/.test(T[0].k)){ const A=hlEvAmb(d)/1000, gone=(f-mv.f0)*A, rem=(T[0].f-f)*A, mi=P.moves.indexOf(mv), h=(strHash("scut|"+g.home+"|"+d.seg+"|"+mi)>>>0)%6, pv=P.moves[mi-1];
-      if(mi>0&&gone>0.7&&rem>1.5&&gone<3.4){ const ko=T[0].k==="kickoff", bs=h===5||ko; m3Hint({cut:bs?"boss":"man",side:ko?1-s:h===4?s:1-s}); if(!bs)star=h===3&&pv&&(pv.end==="foul"||pv.end==="card")&&pv.m&&pv.m.by>0?[1-s,pv.m.by]:[s,a.s] } }
+      if(mi>0&&gone>0.7&&rem>1.5&&gone<3.4){ const ko=T[0].k==="kickoff", bk=pv&&pv.end==="card"&&pv.m&&pv.m.by>0, bs=!bk&&(h===5||ko); m3Hint({cut:bk?"ref":bs?"boss":"man",side:ko?1-s:h===4?s:1-s}); if(bk)star=[1-s,pv.m.by,1]; else if(!bs)star=h===3&&pv&&(pv.end==="foul"||pv.end==="card")&&pv.m&&pv.m.by>0?[1-s,pv.m.by]:[s,a.s] } }
+    /* a restart as the laws have it, for the 3D view alone (the play's own places don't move): ten yards for a free kick or a
+       corner, a wall when it's near enough to shoot, the throw from behind the head, and the man who made the foul told so */
+    const cut3=typeof M3!=="undefined"&&M3.rec&&rt, A3=cut3?hlEvAmb(d)/1000:0, dead=cut3&&k===0&&/^(throw|free|corner)$/.test(T[0].k)?T[0].k:null, rem3=dead?(T[0].f-f)*A3:0, wall3={}; let pos3=pos;
+    if(dead&&rem3>-1.4){ const o=1-s, w=hlEase(Math.min(1,Math.max(0,(f-mv.f0)*A3/2.4)))*(rem3>-0.35?1:1-hlEase(Math.min(1,(-rem3-0.35)/1))), X0=T[0].x, Y0=T[0].y, gx=s?0:1, dx=(gx-X0)*105, dy=(0.5-Y0)*68, D=Math.hypot(dx,dy)||1, R=dead==="throw"?2.4:9.3; pos3=[pos[0].slice(),pos[1].slice()];
+      if(dead==="free"&&D<33&&Math.abs(dx)>7){ const n=D<21?5:D<27?4:3, ux=dx/D, uy=dy/D; pos[o].map((q,i)=>[i?Math.hypot((q[0]-X0)*105-ux*R,(q[1]-Y0)*68-uy*R):1e9,i]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(q=>q[1]).sort((a,b)=>-uy*(pos[o][a][0]-pos[o][b][0])*105+ux*(pos[o][a][1]-pos[o][b][1])*68).forEach((i,j)=>{ const l=(j-(n-1)/2)*0.82, q=pos[o][i]; wall3[i]=1; pos3[o][i]=[hlLerp(q[0],X0+(ux*R-uy*l)/105,w),hlLerp(q[1],Y0+(uy*R+ux*l)/68,w)] }) }
+      pos3[o]=pos3[o].map((q,i)=>{ if(!i||wall3[i])return q; const ax=(q[0]-X0)*105, ay=(q[1]-Y0)*68, m=Math.hypot(ax,ay); if(m>=R)return q; const nx=m>0.3?ax/m:dx/D, ny=m>0.3?ay/m:dy/D; return [Math.max(0.01,Math.min(0.99,hlLerp(q[0],X0+nx*R/105,w))),Math.max(0.01,Math.min(0.99,hlLerp(q[1],Y0+ny*R/68,w)))] }) }
     [0,1].forEach(si=>{ const X=P.XI[si], kt=kits[si], gk=hlKit("",gks[si]);
       // round 121 (Ian: substitutions shown on the pitch): as the stretch opens, the man coming on walks from the halfway
       // touchline to his place and the man he replaces walks off at the nearest touchline (drawn only: the play's own positions don't move)
       const SW=SP34()&&f<0.14?(d.ev||[]).filter(e=>e.k==="sub"&&e.pin&&(e.side==="away"?1:0)===si):[], sur=n=>String(n||"").split(" ").slice(-1)[0], wk=hlEase(Math.min(1,f/0.14)), [tx,ty]=toS(0.5,h2?-0.02:1.02);
-      pos[si].forEach((p,i)=>{ if(i===P.offSlot[si]&&P.offAt(si,f))return; let [px,py]=toS(p[0],p[1]); const on=si===s&&(i===b.s&&tr>=1||i===a.s&&tr<1);
+      pos[si].forEach((p,i)=>{ if(i===P.offSlot[si]&&P.offAt(si,f))return; let [px,py]=toS(pos3[si][i][0],pos3[si][i][1]); const on=si===s&&(i===b.s&&tr>=1||i===a.s&&tr<1);
         const sw=SW.find(e=>X.nm[i]&&sur(X.nm[i])===sur(e.pin)); if(sw){ const [gx,gy]=toS(p[0],p[1]<0.5?-0.02:1.02); hlPlayer(x,hlLerp(px,gx,wk),hlLerp(py,gy,wk),r,kt,{alpha:0.55*(1-wk*0.6),sub:sur(sw.pout)}); px=hlLerp(tx,px,wk); py=hlLerp(ty,py,wk) }
         hlPlayer(x,px,py,r,i?kt:gk,Object.assign({num:X.nums[i],dir:Math.atan2(qy-py,qx-px)},X.nm[i]&&(W>=520||on)?{sub:X.nm[i]}:{},on?{hot:true}:{}));
-        if(star&&star[0]===si&&star[1]===i)m3CutTo();
+        if(star&&star[0]===si&&star[1]===i){ m3CutTo(); if(star[2])m3Pose("plead",1) }
+        if(cut3){ if(dead==="throw"&&si===s&&i===a.s&&rem3>-0.6)m3Pose("throwin",rem3); else if(wall3[i]&&si!==s&&rem3<2.6&&rem3>-0.7)m3Pose("wall",rem3);
+          if(k===T.length-2&&(mv.end==="foul"||mv.end==="card")&&tr>=0.97){ if(si===s&&i===b.s)m3Ev("fall","sfl|"+d.seg+"|"+mv.f0); else if(si!==s&&i===mv.m.by)m3Ev("slide","ssl|"+d.seg+"|"+mv.f0) } }
         // round 108: legs you can see. Under each of your men a bar of his unit's legs once they start to go (amber, then red)
         if(SP2()&&i&&P.ctx&&P.ctx.E&&W>=420&&si===(L.userIsHome?0:1)){ const u=SP_UNIT[i]==="ST"?2:SP_UNIT[i]==="W"||SP_UNIT[i]==="CM"?1:0, v=P.ctx.E[si][u];
           if(v<78&&M3.rec)M3.men[M3.men.length-1].o.legs=v; else if(v<78){ const bw=r*1.8, bh=Math.max(2,r*0.28), bx0=px-bw/2, by0=py-r*1.25-bh-1; x.save(); x.fillStyle="rgba(0,0,0,.55)"; x.fillRect(bx0-1,by0-1,bw+2,bh+2); x.fillStyle=v<60?"#FF6B5B":"#F4C95D"; x.fillRect(bx0,by0,bw*Math.max(0.05,v/100),bh); x.restore() } } }) });   // a phone's pitch names the man on the ball (twenty-two names piled up)
