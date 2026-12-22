@@ -239,7 +239,7 @@ const HL_SPORT=(function(){
     const puckX=home?1-s.a:s.a, puckY=home?1-s.y:s.y; let [qx,qy]=RP(puckX,puckY);
     const A5=lag(five), C5=lag(chk), ka=kits[home?0:1], kc=kits[home?1:0];
     // the goalies: on their lines, square to the puck
-    [[GOAL,0],[1-GOAL,1]].forEach(([gx,ti],j)=>{ const [px,py]=RP(gx,0.5+(puckY-0.5)*0.12); hlPlayer(x,px,py,r,hlKit("",gks[ti]),{dir:Math.atan2(qy-py,qx-px)}) });
+    [[GOAL,0],[1-GOAL,1]].forEach(([gx,ti],j)=>{ const [px,py]=RP(gx,0.5+(puckY-0.5)*0.12); hlPlayer(x,px,py,r,M3.rec?kits[ti]:hlKit("",gks[ti]),{gk:1,dir:Math.atan2(qy-py,qx-px)}) });
     // round 100 (Grokbot: "some frames still show unnamed dots"): every skater by number and name. The five out there
     // change by possession, the second unit about a third of them; a hurt man's line-mate takes his place
     const nP=typeof POS!=="undefined"?POS.length:6, bkI=i=>typeof BK==="function"?BK(i):i+nP;
@@ -507,7 +507,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const [qx,qy]=toS(bx,by);
     [0,1].forEach(si=>{ const S=si===s?mv.six:mv.oSix, short=si===s?P.shortAt(s,f):P.shortAt(si,f);
       pos[si].forEach((p,i)=>{ if(hpOut(short).has(i)||i===0&&f>=P.pullAt(si))return; const [px,py]=toS(p[0],p[1]), on=si===s&&(i===b.s&&tr>=1||i===a.s&&tr<1);
-        hlDot(x,px,py,r,i?inks[si]:gks[si],"rgba(0,0,0,.6)","",Object.assign(S&&S.an&&S.an[i]?{num:S.an[i][0],sub:S.an[i][1]}:{},on?{hot:true}:{},HP34()?{stick:[qx,qy],hand:(i%2?-0.45:0.45)}:{})) }) });
+        hlDot(x,px,py,r,i||M3.rec?inks[si]:gks[si],"rgba(0,0,0,.6)","",Object.assign(i?{}:{gk:1},S&&S.an&&S.an[i]?{num:S.an[i][0],sub:S.an[i][1]}:{},on?{hot:true}:{},HP34()?{stick:[qx,qy],hand:(i%2?-0.45:0.45)}:{})) }) });
     hlBall(x,qx,qy,r*0.5,0,null,{kind:"puck"});
     const Hd=live.hold, hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a;
     hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||evPB.clock(d,f)});
@@ -569,8 +569,8 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
       att.map((p,i)=>[p?Math.hypot(p[0]-sp[0],p[1]-sp[1]):9,i]).filter(([d,i])=>i&&i!==cheer&&att[i]).sort((a,b2)=>a[0]-b2[0]).slice(0,3)
         .forEach(([d,i],q)=>{ const ang=q*2.1+0.4, tg=[sp[0]+Math.cos(ang)*0.035,sp[1]+Math.sin(ang)*0.05]; att[i]=[hlLerp(att[i][0],tg[0],e*0.9),hlLerp(att[i][1],tg[1],e*0.9)] }) }
     const r=Math.max(5,W/80), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
-    def.forEach((p,i)=>{ if(!p||c.so&&i)return; const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,i?dink:c.gk[1],"rgba(0,0,0,.6)","",Object.assign(c.dn&&c.dn[i]?{num:c.dn[i][0],sub:c.dn[i][1]}:{},HP34()?{stick:P(W,H,c,bx,by),hand:(i%2?-0.45:0.45)}:{})) });
-    att.forEach((p,i)=>{ if(i===0&&c.en||c.so&&i!==c.rec[n-1]||(c.nA!=null?hpOut(c.nA).has(i):c.shortA&&i===5))return; const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,i?ink:c.gk[0],"rgba(0,0,0,.6)",i===c.rec[n-1]&&t>=ts?c.nm:"",Object.assign(c.an&&c.an[i]?{num:c.an[i][0],sub:c.an[i][1]}:{},HP34()?{stick:P(W,H,c,bx,by),hand:(i%2?0.45:-0.45)}:{})) });
+    def.forEach((p,i)=>{ if(!p||c.so&&i)return; const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,i||M3.rec?dink:c.gk[1],"rgba(0,0,0,.6)","",Object.assign(i?{}:{gk:1},c.dn&&c.dn[i]?{num:c.dn[i][0],sub:c.dn[i][1]}:{},HP34()?{stick:P(W,H,c,bx,by),hand:(i%2?-0.45:0.45)}:{})) });
+    att.forEach((p,i)=>{ if(i===0&&c.en||c.so&&i!==c.rec[n-1]||(c.nA!=null?hpOut(c.nA).has(i):c.shortA&&i===5))return; const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,i||M3.rec?ink:c.gk[0],"rgba(0,0,0,.6)",i===c.rec[n-1]&&t>=ts?c.nm:"",Object.assign(i?{}:{gk:1},c.an&&c.an[i]?{num:c.an[i][0],sub:c.an[i][1]}:{},HP34()?{stick:P(W,H,c,bx,by),hand:(i%2?0.45:-0.45)}:{})) });
     const [qx,qy]=P(W,H,c,bx,by);
     const pos=tt=>{ tt=Math.max(0,tt); if(tt<tb){ const f=tt/tb*(n-1), k=Math.min(n-2,Math.floor(f)), s=hlEase(f-k), a=c.W[k], b=c.W[k+1]; return P(W,H,c,hlLerp(a[0],b[0],s),hlLerp(a[1],b[1],s)) }
       if(tt<ts){ const s=(tt-tb)/(ts-tb), a=c.W[n-1]; return P(W,H,c,hlLerp(a[0],c.end[0],s),hlLerp(a[1],c.end[1],s)) } return P(W,H,c,c.end[0],c.end[1]) };
