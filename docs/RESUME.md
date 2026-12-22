@@ -16,7 +16,11 @@ working through the night and making improvements into I check back in. There is
 make these the best games in the world!" So this list has no end tonight: when it runs out, film a game, find what breaks
 the illusion, and fix that.
 
-**Next action:** queue item 1 below, then down the list. Film every change with a real GPU before calling it done.
+**Next action (07:51, 22 December; the morning report is sent, keep building until Ian replies):** first read `live-mono`'s verdict (run it
+again alone if it is a MISMATCH). Then, on `match-3d`, filming each with a real GPU: (1) teammates greet a home run hitter at the plate;
+(2) a reliever walks in from the bullpen; (3) soccer men off the ball stand ready, not upright; (4) the seam at the knee on bare legs in
+close-ups; (5) coaches' and staff photos in 3D like the players'. Rebuild, motion test of the sport touched, its fast golden, commit.
+Never push, publish or merge.
 
 **Since then (07:23, 22 December), and the freeze:** clubs in a change kit keep their own colour (numbers, trim, caps, helmets), and so do
 fans, flags, boards and the big screen; a touchback is caught and knelt; the camera closes on the man under a kick; a home run's replay
