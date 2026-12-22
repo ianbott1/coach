@@ -13,7 +13,8 @@ const HL_SPORT=(function(){
      other (1.5 yards apart, the dots 2.4 across: the front four hid inside the five), and at the snap they meet and hold:
      on a run the five drive their men back a yard or two, on a pass they give ground as the four push, each lineman
      locked on the man across from him; once the runner is through, the four come off their blocks and chase */
-  function fbTrench(off,def,los,pre,s,run,bx,by){ if(!(typeof ENGINE_V==="undefined"||ENGINE_V>=34))return;
+  const DEF0=DEF;
+  function fbTrench(off,def,los,pre,s,run,bx,by,D){ const DEF=D||DEF0; if(!(typeof ENGINE_V==="undefined"||ENGINE_V>=34))return;
     const olX=los-0.9+(pre?0:run?Math.min(1.6,s*2.6):-Math.min(1.4,s*2.2)), peel=run&&!pre?Math.max(0,Math.min(1,(bx-(olX+3))/4)):0;
     for(let k=6;k<11;k++)off[k]=[olX,OFF[k][1]];
     for(let k=0;k<4;k++){ const q=pre?[los+1.6,DEF[k][1]]:[olX+2.3,DEF[k][1]]; def[k]=peel?[hlLerp(q[0],bx-1.4,peel*0.8),hlLerp(q[1],by,peel*0.7)]:q }
@@ -585,7 +586,7 @@ const HL_SPORT=(function(){
   // so the play and the box are unchanged): about one in eight dropped and three in ten broken up, as the NFL's are (drops
   // ~4% of targets, passes defensed about a third of incompletions); the rest off target
   const incKind=(c,pl)=>{ const h=strHash(String(c.tm)+"|"+c.start+"|"+(c.plays||[]).indexOf(pl)+"|"+(pl.down||0)+"|inc")%100; return h<13?"drop":h<43?"pbu":"off" };
-  const incBy=(c,pl)=>{ const st=OFF[pl.rc==null?1:pl.rc]||OFF[1], k=st[1]<0.5?7:8, n=c.dnm&&c.dnm[k]; return n||"" };   // the man the drawing puts on him (his side of the field)
+  const incBy=(c,pl)=>{ const O=fbShape(c,pl)[0], st=O[pl.rc==null?1:pl.rc]||O[1], k=st[1]<0.5?7:8, n=c.dnm&&c.dnm[k]; return n||"" };   // the man the drawing puts on him (his side of the field)
   // round 121 (Ian: "offenses have a playbook they run and defenses different formations ... different teams ran different
   // plays at different frequencies"): each club's own playbook, from its name: the formations it lines up in and the
   // plays it calls, each at its own frequency (one club lives in shotgun spread and RPOs, another under centre with
@@ -596,6 +597,23 @@ const HL_SPORT=(function(){
   function fbBook(tm){ if(FB_BOOK.has(tm))return FB_BOOK.get(tm); const h=k=>strHash("book|"+tm+"|"+k)>>>0, fw=[10+h(1)%60,8+h(2)%45,h(3)%25];
     const rw=FB_RUNS.map((x,i)=>1+h(10+i)%9), pw=FB_PASS.map((x,i)=>1+h(30+i)%9); const B={fw,rw,pw,sub:FB_FORM.map((f,i)=>f[1].map((x,j)=>1+h(60+i*9+j)%7))}; FB_BOOK.set(tm,B); return B }
   const fbPick=(w,h)=>{ let t=w.reduce((a,b)=>a+b,0), z=h%t, i=0; while(z>=w[i]){ z-=w[i]; i++ } return i };
+  /* the shape a named formation lines up in: yards behind the ball and how far across (0 to 1), by the men's own order in
+     OFF (the quarterback, the back, the two outside, the tight end, the slot, the five in front) */
+  const FB_SHAPE={"Spread":[[-5,0.5],[-5.2,0.435],[-0.5,0.07],[-0.5,0.93],[-1,0.76],[-1,0.24]],"Trips right":[[-5,0.5],[-5.2,0.435],[-0.5,0.07],[-0.5,0.93],[-1.2,0.72],[-1.2,0.83]],"Trips left":[[-5,0.5],[-5.2,0.565],[-0.5,0.07],[-0.5,0.93],[-1.2,0.28],[-1.2,0.17]],
+    "Empty":[[-5,0.5],[-1.2,0.32],[-0.5,0.07],[-0.5,0.93],[-1,0.76],[-1.2,0.2]],"Bunch":[[-5,0.5],[-5.2,0.435],[-0.5,0.07],[-0.6,0.8],[-1.9,0.835],[-1.9,0.765]],
+    "I-form":[[-1.9,0.5],[-7.4,0.5],[-0.5,0.08],[-0.5,0.92],[-0.9,0.655],[-4.7,0.5]],"Pro set":[[-1.9,0.5],[-5.6,0.435],[-0.5,0.08],[-0.5,0.92],[-0.9,0.655],[-5.6,0.565]],"Singleback":[[-1.9,0.5],[-7,0.5],[-0.5,0.08],[-0.5,0.92],[-0.9,0.655],[-1.1,0.22]],"Ace":[[-1.9,0.5],[-7,0.5],[-0.5,0.08],[-0.5,0.92],[-0.9,0.655],[-0.9,0.345]],
+    "Pistol":[[-4,0.5],[-7,0.5],[-0.5,0.07],[-0.5,0.93],[-0.9,0.655],[-1,0.23]],"Pistol wing":[[-4,0.5],[-7,0.5],[-0.5,0.07],[-0.5,0.93],[-0.9,0.655],[-2.1,0.7]]};
+  function fbShape(c,pl){ if(pl._sh)return pl._sh; const k=fbForm(c,pl); let O=OFF, D=DEF;
+    if(k){ const S=FB_SHAPE[k.sub]; if(S)O=(k.sub==="Empty"&&pl.t==="run"?S.map((p,i)=>i===1?[-5.2,0.435]:p):S).concat(OFF.slice(6));
+      const slot=[O[4],O[5]].filter(p=>p[0]>-3).sort((a,b)=>Math.abs(b[1]-0.5)-Math.abs(a[1]-0.5))[0]||O[4], wk=[O[4],O[5]].filter(p=>p[0]>-3&&p!==slot)[0], lean=(O[4][1]+O[5][1]-1)*0.06, d=k.dfn, z=DEF.map(p=>p.slice());
+      [4,5,6].forEach(i=>z[i][1]+=lean); if(d==="4-3"){ z[4][1]=0.39+lean; z[6][1]=0.61+lean } else if(d==="3-4"){ z[0]=[1,0.44]; z[1]=[1,0.5]; z[2]=[1,0.56]; z[3]=[1,0.635]; z[4]=[1.3,0.365]; z[5]=[4.4,0.46+lean]; z[6]=[4.4,0.55+lean] }
+      else if(d==="nickel"){ z[6]=[4.6,slot[1]]; z[4][1]=0.44; z[5][1]=0.56 } else if(d==="dime"){ z[6]=[4.8,slot[1]]; z[4]=wk?[6,wk[1]]:[6,0.4]; z[5][1]=0.5 }
+      else if(d==="bear front"){ z[0]=[1,0.45]; z[1]=[1,0.5]; z[2]=[1,0.55]; z[3]=[1,0.62]; z[4]=[1.2,0.38]; z[5]=[3.6,0.47]; z[6]=[3.6,0.56] } else if(d==="cover 2 shell"){ z[7][0]=4.6; z[8][0]=4.6; z[9]=[14,0.27]; z[10]=[14,0.73] } else if(d==="single-high"){ z[9]=[15,0.5]; z[10]=[6.2,0.64] }
+      z[7][1]=O[2][1]+0.012; z[8][1]=O[3][1]-0.012; D=z }
+    return pl._sh=[O,D] }
+  function fbForm(c,pl){ if(ENGINE_V<34||!c.tm||pl.t==="pen"||pl.t==="kneel")return null; const B=fbBook(c.tm), h=strHash("call|"+c.tm+"|"+c.start+"|"+(c.plays||[]).indexOf(pl))>>>0, f=FB_FORM[fbPick(B.fw,h)], sub=f[1][fbPick(B.sub[FB_FORM.indexOf(f)],h>>>5)], dh=k=>strHash("dbook|"+(c.opp||"")+"|"+k)>>>0;
+    return {sub,dfn:FB_FRONT[fbPick(FB_FRONT.map((x,i)=>1+dh(i)%9),h>>>17)]} }
+  const FB_FRONT=["4-3","3-4","nickel","dime","bear front","cover 2 shell","single-high"];
   function fbCall(c,pl){ if(ENGINE_V<34||!c.tm||pl.t==="pen"||pl.t==="kneel")return ""; const B=fbBook(c.tm), h=strHash("call|"+c.tm+"|"+c.start+"|"+(c.plays||[]).indexOf(pl))>>>0;
     const fi=fbPick(B.fw,h), f=FB_FORM[fi], sub=f[1][fbPick(B.sub[fi],h>>>5)], run=pl.t==="run", pass=pl.t==="pass"||pl.t==="inc"||pl.t==="sack"||pl.t==="scr";
     const play=run?FB_RUNS[fbPick(B.rw,h>>>11)]:pass?FB_PASS[fbPick(B.pw,h>>>11)]:""; const DF=["4-3","3-4","nickel","dime","bear front","cover 2 shell","single-high"], dh=k=>strHash("dbook|"+(c.opp||"")+"|"+k)>>>0, dw=DF.map((x,i)=>1+dh(i)%9), dfn=DF[fbPick(dw,h>>>17)];
@@ -626,13 +644,13 @@ const HL_SPORT=(function(){
     // round 113: the header's clock runs play by play (fbClockF), from where the drive started to where the next one starts
     if(c.ck&&c._ckI!==i&&typeof fbClockF==="function"&&ENGINE_V>=7){ c._ckI=i; const x=c.ck.x0+(c.ck.x0%1?0.3:1)*(i/n), k="Q"+c.ck.q+" "+fbClockF(c.ck.q,c.ck.x0%1?Math.min(c.ck.n,x):x,DRIVES_PER_TEAM*2)+" \u00b7 drive "+c.ck.n; c.hd=k;
       try{ if(typeof live!=="undefined"&&live&&!live.done){ const e=document.querySelector(".wlabel"); if(e)headLive(e,k) } }catch(e){} }
-    const pl=c.plays[i], r=Math.max(4.5,W/100), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
+    const pl=c.plays[i], [OF,DE]=fbShape(c,pl), r=Math.max(4.5,W/100), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
     const snap=c.pT?c.pT[i].snap:0.18, done=c.pT?c.pT[i].done:0.84, s=Math.max(0,Math.min(1,(u-snap)/(done-snap))), e=hlEase(s), los=pl.from, gain=pl.g, tgt=los+gain, j=pl.rc==null?1:pl.rc, th=0.4;
     { const a=P(W,H,c,los,0.02), b=P(W,H,c,los,0.98), g1=P(W,H,c,Math.min(100,los+pl.togo),0.02), g2=P(W,H,c,Math.min(100,los+pl.togo),0.98); x.save(); x.lineWidth=Math.max(2,W/260);
       x.strokeStyle="rgba(80,150,255,.85)"; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); if(los+pl.togo<100){ x.strokeStyle="rgba(242,210,75,.9)"; x.beginPath(); x.moveTo(g1[0],g1[1]); x.lineTo(g2[0],g2[1]); x.stroke() } x.restore() }
     if(pl.t==="pen"){   // the snap, a whistle, a yellow flag at the line; the ball moves on and the chains with it
       const m=Math.min(1,s*3)*(1-Math.max(0,(s-0.5)*2)), bxp=los+(u>=done?gain:0);
-      const dP=DEF.map((p,k)=>[bxp+p[0]+m*(k<4?-0.6:0.8),p[1]]), oP=OFF.map((p,k)=>[bxp+p[0]+m*(k>=6?0.6:k>=2?1.5:0),p[1]]);
+      const dP=DE.map((p,k)=>[bxp+p[0]+m*(k<4?-0.6:0.8),p[1]]), oP=OF.map((p,k)=>[bxp+p[0]+m*(k>=6?0.6:k>=2?1.5:0),p[1]]);
       // round 108: a flag's men walk to their places too (the cap below), and leave the next play where they stood
       if(typeof ENGINE_V==="undefined"||ENGINE_V>=22){ const Q=driveFrame.st, dt=Q&&Q.c===c&&t>=Q.t?(c.pT?(t-Q.t)*c.pTot*FB_VRUN/FB_VMAX:(t-Q.t)*n):-1;
         if(dt>=0&&dt<0.25){ const lim=FB_VMAX*dt, cap=(o,q)=>{ const dx=q[0]-o[0], dy=(q[1]-o[1])*53.3, mm=Math.hypot(dx,dy); return mm>lim&&mm>0?[o[0]+dx*lim/mm,o[1]+dy*lim/mm/53.3]:q }; dP.forEach((q,k)=>dP[k]=cap(Q.def[k],q)); oP.forEach((q,k)=>oP[k]=cap(Q.off[k],q)) }
@@ -644,12 +662,12 @@ const HL_SPORT=(function(){
         const sz=Math.max(5,W/90); x.translate(fx,fy-Math.sin(k*Math.PI)*H*0.08); x.rotate(k*6); x.fillRect(-sz/2,-sz/2,sz,sz); x.strokeRect(-sz/2,-sz/2,sz,sz); x.restore() }
       const ord=["","1st","2nd","3rd","4th"][pl.down], spotTxt=los<50?"own "+Math.round(los):los===50?"midfield":"their "+Math.round(100-los), togo=los+pl.togo>=100?"goal":pl.togo;
       hlCaption(x,W,H,`${c.ot?"OT":"Q"+c.q} \u00b7 ${c.tm} \u00b7 ${ord} & ${togo} at ${spotTxt}`,u>=done?playText(c,pl):u>=snap+0.08?"FLAG ON THE PLAY":null,null); fbFeed(c,i,u>=done); return }
-    const st=OFF[j]||OFF[1], lane=0.5+((i*37)%5-2)*0.09, qbAt=[los-5-Math.min(1,s/th)*2,0.5];
+    const st=OF[j]||OF[1], lane=0.5+((i*37)%5-2)*0.09, q0=OF[0][0], qbAt=[los+hlLerp(q0,-7,hlEase(Math.min(1,s/th))),0.5];
     const deep=pl.t==="inc"?Math.min(99-los,8+((i*7)%11)):0;
     let carrier=null, bx=los, by=0.5, z=0;
     if(pl.t==="run")carrier=[hlLerp(los+st[0],tgt,e),hlLerp(st[1],lane,Math.min(1,e*1.5))];
     else if(pl.t==="scr")carrier=s<th?qbAt:[hlLerp(qbAt[0],tgt,hlEase((s-th)/(1-th))),hlLerp(0.5,lane,hlEase((s-th)/(1-th)))];
-    else if(pl.t==="sack")carrier=[hlLerp(los-5,Math.min(los-1,tgt),Math.min(1,s/0.7)),0.5];
+    else if(pl.t==="sack")carrier=[s<0.35?hlLerp(los+q0,los-6.8,hlEase(s/0.35)):hlLerp(los-6.8,Math.min(los-1,tgt),Math.min(1,(s-0.35)/0.35)),0.5];
     else if(pl.t==="pass")carrier=[hlLerp(los+st[0],tgt,e),hlLerp(st[1],lane,Math.min(1,e*1.3))];
     else carrier=[hlLerp(los+st[0],los+deep,e),hlLerp(st[1],st[1]<0.5?0.22:0.78,Math.min(1,e*1.2))];
     if(u<snap){ bx=los; by=0.5 }
@@ -660,10 +678,12 @@ const HL_SPORT=(function(){
           else if(ik==="pbu"){ bx=aim[0]+0.8*a; by=aim[1]+(aim[1]<0.5?-0.04:0.04)*a; z=Math.sin(Math.min(1,a)*Math.PI)*0.03 }   // the hand gets there first: up and away
           else { bx=aim[0]+Math.min(1.5,(s-0.78)*8); by=aim[1] } } } }
     else { bx=carrier[0]; by=carrier[1] }
-    const off=OFF.map((p,k)=>{ let yd=los+p[0], y=p[1]; if(u>=snap){ if(k===j)return carrier; if(k===0&&(pl.t==="pass"||pl.t==="inc"))return qbAt; if(k>=6)yd+=s*1.2; else if(k>=1)yd+=s*Math.min(8,Math.max(2,gain)*0.6) } return [yd,y] });
-    const def=DEF.map((p,k)=>{ let yd=los+p[0], y=p[1]; if(u>=snap){ const w=k<4?0.2:0.5*s; yd=hlLerp(yd,bx,w*0.7); y=hlLerp(y,by,w) } return [yd,y] });
-    fbTrench(off,def,los,u<snap,s,pl.t==="run",bx,by);
-    if(pl.t==="sack"){ const k=pl.by||0, w=Math.min(1,s/0.7); def[k]=[hlLerp(los+DEF[k][0],carrier[0]+0.6,w),hlLerp(DEF[k][1],0.5+0.02,w)] }
+    const give=pl.t==="run"&&j!==0&&u>=snap&&s<0.13; if(give){ bx=los+q0; by=0.5 }   // the quarterback has it before he hands it on
+    if(u>=snap&&s<0.05){ const k=s/0.05; bx=hlLerp(los-0.4,bx,k); by=hlLerp(0.5,by,k); z=Math.sin(k*Math.PI)*0.006*Math.min(1,-q0/5) }   // the snap goes back through the air
+    const off=OF.map((p,k)=>{ let yd=los+p[0], y=p[1]; if(u>=snap){ if(k===j)return carrier; if(k===0&&(pl.t==="pass"||pl.t==="inc"))return qbAt; if(k>=6)yd+=s*1.2; else if(k>=1)yd+=s*Math.min(8,Math.max(2,gain)*0.6) } return [yd,y] });
+    const def=DE.map((p,k)=>{ let yd=los+p[0], y=p[1]; if(u>=snap){ const w=k<4?0.2:0.5*s; yd=hlLerp(yd,bx,w*0.7); y=hlLerp(y,by,w) } return [yd,y] });
+    fbTrench(off,def,los,u<snap,s,pl.t==="run",bx,by,DE);
+    if(pl.t==="sack"){ const k=pl.by||0, w=Math.min(1,s/0.7); def[k]=[hlLerp(los+DE[k][0],carrier[0]+0.6,w),hlLerp(DE[k][1],0.5+0.02,w)] }
     else if(pl.t==="inc"&&u>=snap){ const k=carrier[1]<0.5?7:8; def[k]=[carrier[0]+0.9,carrier[1]+(carrier[1]<0.5?0.03:-0.03)] }   // the man on him, there when it arrives
     // and he's brought down. Round 113 (Ian, Muse: "a receiver tackled with no one close"): the tackler closes on him
     // through the play, so he's there when it ends (he was put there at the end and his legs couldn't get him there: 13% of
@@ -687,11 +707,11 @@ const HL_SPORT=(function(){
     if(typeof ENGINE_V==="undefined"||ENGINE_V>=22){ const Q=driveFrame.st, dt=Q&&Q.c===c&&t>=Q.t?(c.pT?(t-Q.t)*c.pTot*FB_VRUN/FB_VMAX:(t-Q.t)*n):-1; let nCl=0, lagM=0;
       if(dt>=0&&dt<0.25){ const lim=FB_VMAX*dt, cap=(o,q)=>{ const dx=q[0]-o[0], dy=(q[1]-o[1])*53.3, m=Math.hypot(dx,dy); if(m>lim&&m>0){ nCl++; lagM+=m-lim; return [o[0]+dx*lim/m,o[1]+dy*lim/m/53.3] } return q };
         off.forEach((p,k)=>{ off[k]=cap(Q.off[k],p) }); def.forEach((p,k)=>{ def[k]=cap(Q.def[k],p) });
-        if(u>=snap&&(pl.t==="run"||pl.t==="scr"||pl.t==="sack"||(pl.t==="pass"&&s>=0.78))&&off[j]){ bx=off[j][0]; by=off[j][1] } }   // the ball stays in his hands
+        if(u>=snap&&((pl.t==="run"&&!give)||pl.t==="scr"||pl.t==="sack"||(pl.t==="pass"&&s>=0.78))&&off[j]){ bx=off[j][0]; by=off[j][1] } }   // the ball stays in his hands
       driveFrame.st={c,t,off:off.map(p=>p.slice()),def:def.map(p=>p.slice())}; driveFrame.pos={off,def,nCl,lagM,n} }
     def.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)",k===missK?"MISSED TACKLE":"",c.defN?{num:c.defN[k]}:null); pose3(c,0,k,u<snap,u<done&&k!==tk); if(k===missK)m3Ev("tackle",c._m3k+"|m|"+i); else if(pl.t==="inc"&&s>=0.72&&k===(carrier[1]<0.5?7:8)&&incKind(c,pl)==="pbu")m3Ev("swat",c._m3k+"|w|"+i); else if(u>=done&&k===tk)m3Ev("tackle",c._m3k+"|k|"+i) });
-    m3Hint({los:1,kn:1,dir:c.home?-1:1,pre:u<snap});
-    const own3=u<snap?CTR:pl.t==="pass"||pl.t==="inc"?(s<th?0:pl.t==="pass"&&s>=0.78?j:-1):pl.t==="scr"?j:s<0.05?0:j;
+    m3Hint({los:1,kn:1,dir:c.home?-1:1,pre:u<snap,tv:strHash("tv|"+c.tm+"|"+c.start+"|"+i)%3===0});
+    const own3=u<snap?CTR:pl.t==="pass"||pl.t==="inc"?(s<th?0:pl.t==="pass"&&s>=0.78?j:-1):pl.t==="scr"?j:s<0.13?0:j;
     // round 113 (Ian: "clearer after the play who ran or caught it, but not during it"): the quarterback and the man the
     // play goes to carry their names under the dot, as in the other sports
     off.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); const num=k===j&&pl.alt?c.rb2n:c.offN?c.offN[k]:null;
