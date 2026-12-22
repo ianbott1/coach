@@ -27,6 +27,8 @@ panel, fixed and rerun; two, `fb-full` and the playtest slips, also fail on the 
 football, baseball, soccer, basketball and hockey's clip join MATCH. About 60 frames a second in soccer, football and baseball at phone size on this Mac.
 Real home runs in the full match: the scoreboard changes within about a third of a second (two followed). `bs-order` was changed
 with the card fix: it held a highlight card against the panel's CURRENT line, which only worked while the card knew the ending.
+`bs-cards` now covers the pitcher's card and run-scoring hits too. `bs-watch` MATCH on this build (07:49); `live-mono` started 07:49:14, read
+its verdict before saying it passes. The reel (119 s, silent) and pictures are kept in `dist/reel/` (gitignored).
 NOT CHECKED: a real phone; the sound by ear.
 
 **Since then (06:46, 22 December):** flags in the stands, the visitors' own corner, crowds in the club's colours; teammates sprint to a
