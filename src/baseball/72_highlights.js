@@ -277,7 +277,7 @@ const HL_SPORT=(function(){
      what gives way. Slow is still real time all through, Fast and Very fast squeeze everything. */
   function bsWarp(it){ const r=typeof fullRT==="function"?fullRT():0.5; if(it.wp&&it.wp.r===r)return it.wp; const Z=[], add=(n,c)=>{ if(n>1e-6)Z.push([n,c]) };   // c: 0 the play, 1 a jog, 2 a wait
     it.P.forEach(C=>{ if(C.k==="change"){ add(C.w,1); return } if(!C.G){ const a=Math.min(C.w,BS_DW); add(a,1); add(C.w-a,0); return }
-      C.ps.forEach((_,j)=>{ const cu=j>0&&(strHash(C.z+"|"+j+"|cut")>>>0)%8<4; if(j===0)add(BS_DW,1); else if(cu){ add(1.4,2); add(2.3,1); add(BS_DW-3.7,2) } else add(BS_DW,2); if(j<C.nPre){ const ac=C.ps[j]==="F"?1.9:0.95; add(BS_WIND+ac,0); add(BS_SET+0.5-ac,1) } });
+      C.ps.forEach((_,j)=>{ const cu=j>0&&(strHash(C.z+"|"+j+"|cut")>>>0)%8<4; const lob=j>0&&"BCW".indexOf(C.ps[j-1])>=0; if(j===0)add(BS_DW,1); else if(lob&&!cu){ add(1.4,1); add(BS_DW-1.4,2) } else if(cu){ add(1.4,lob?1:2); add(2.3,1); add(BS_DW-3.7,2) } else add(BS_DW,2); if(j<C.nPre){ const ac=C.ps[j]==="F"?1.9:0.95; add(BS_WIND+ac,0); add(BS_SET+0.5-ac,1) } });
       const fl=C.tc-C.nPre*PS_S-BS_DW-BS_WIND, o=C.G.o, act=o==="k"?0.4:o==="bb"||o==="hbp"?0.4:Math.min(C.G.tDur,C.G.tEnd+1); add(BS_WIND+fl+act,0); add(C.G.tDur-act,1) });
     const A=Z.reduce((t,q)=>t+(q[1]===0?q[0]:0),0), B=Z.reduce((t,q)=>t+(q[1]===2?q[0]:0),0); let ra=1/r, rb=1/r; if(r<0.99&&A>0&&B>0){ const W=r*(A+B); ra=Math.max(1.2*Math.max(1,0.5/r),A/Math.max(1e-6,W-B/(5*Math.max(1,0.5/r)))); if(ra>1/r)ra=1/r; rb=B/Math.max(1e-6,W-A/ra) }
     let u=0, T=0; const P=[[0,0]]; Z.forEach(([n,c])=>{ T+=n; u+=n/(c===0?ra:c===2?rb:1/r); P.push([u,T]) }); return it.wp={r,P,u,T,ra,rb} }
@@ -324,8 +324,8 @@ const HL_SPORT=(function(){
     const onTxt=b=>{ const k=[0,1,2].filter(i=>b[i]).map(i=>["1st","2nd","3rd"][i]); return !k.length?"bases empty":k.length===3?"bases loaded":(k.length===1?"runner on ":"runners on ")+k.join(" and ") };
     // the pitch: held, the windup, the flight (a breaking ball bends and loops), into the mitt; leads off and back
     /* the catcher throws it back (the 3D view): after a ball he kept, it goes from his mitt to the mound in the first second of the next pitch */
-    const back3=M3.rec&&C.ps&&(pj!=null?pj:C.nPre)>0&&"BCW".indexOf(C.ps[(pj!=null?pj:C.nPre)-1])>=0&&pt<1.25&&(pj!=null||t<0)?pt:-1;
-    const cyc=(ptt,br,fl)=>{ const r0=ptt-BS_DW-BS_WIND; if(back3>=0&&r0<0){ const s=(back3-0.38)/0.72; if(s<1)return {ball:s<=0?MITT.slice():[hlLerp(0.503,0.5,s),hlLerp(MITT[1]-0.004,MOUND[1],s)],lift:s<=0?0:Math.sin(Math.PI*s)*0.009+0.004,phase:"set"} } if(r0<0)return {ball:MOUND.slice(),lift:0,phase:"set"};
+    const back3=M3.rec&&C.ps&&(pj!=null?pj:C.nPre)>0&&"BCW".indexOf(C.ps[(pj!=null?pj:C.nPre)-1])>=0&&pt<1.4&&(pj!=null||t<0)?pt:-1;
+    const cyc=(ptt,br,fl)=>{ const r0=ptt-BS_DW-BS_WIND; if(back3>=0&&r0<0){ const s=(back3-0.38)/1; if(s<1)return {ball:s<=0?MITT.slice():[hlLerp(0.503,0.5,s),hlLerp(MITT[1]-0.004,MOUND[1],s)],lift:s<=0?0:Math.sin(Math.PI*s)*0.009+0.004,phase:"set"} } if(r0<0)return {ball:MOUND.slice(),lift:0,phase:"set"};
       if(r0<fl){ const s=r0/fl; return {ball:[0.5+br*(0.011-0.026*s*s),hlLerp(0.72,0.905,s)],lift:Math.sin(Math.PI*s)*(br?0.024:0.012),phase:"fly",s} }
       return {ball:[MITT[0],hlLerp(0.905,MITT[1],Math.min(1,(r0-fl)/0.07))],lift:0,phase:"in",after:r0-fl} };
     const leadAt=(ptt,base)=>{ const L0=base===3?0.09:0.13, L1=base===3?0.15:0.2;
