@@ -16,8 +16,10 @@ working through the night and making improvements into I check back in. There is
 make these the best games in the world!" So this list has no end tonight: when it runs out, film a game, find what breaks
 the illusion, and fix that.
 
-**Next action (07:51, 22 December; the morning report is sent, keep building until Ian replies):** first read `live-mono`'s verdict (run it
-again alone if it is a MISMATCH). Then, on `match-3d`, filming each with a real GPU: (1) teammates greet a home run hitter at the plate;
+**Next action (07:51, 22 December; the morning report is sent, keep building until Ian replies):** `live-mono` is
+MATCH, 16 of 16. ROUND 172 IS LIVE: Ian pushed it at about 07:58, live pages byte-identical to `e6d2b29f`. Ian is up and trying a frozen
+copy of this branch in `dist/try/` (do not rebuild into it): what he reports comes first. (1) is DONE: teammates greet a home run hitter
+at the plate (full match only). Then, on `match-3d`, filming each with a real GPU:
 (2) a reliever walks in from the bullpen; (3) soccer men off the ball stand ready, not upright; (4) the seam at the knee on bare legs in
 close-ups; (5) coaches' and staff photos in 3D like the players'. Rebuild, motion test of the sport touched, its fast golden, commit.
 Never push, publish or merge.
