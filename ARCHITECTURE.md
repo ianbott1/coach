@@ -8863,4 +8863,8 @@ man-frames (11.7% before), so `sc-motion`'s hockey bar went from 12 to 12.5.
   the pages the 65 ran on by the build stamp and that one expression, which reads as before for them.
 - 28 phone screens read by eye; the 3D switched on at phone size in all seven, in an emulator. **No real phone has run it.**
 
+- What is left of the hockey clock: chances that bunch up are kept 12 seconds apart, so over 737 goals the board is 0 s from the listed time in the
+  middle case and 7 s or less in 9 of 10 (published page: 49 and 77), and 12 goals tick into the next minute (606 before). `ev-full` fails on such a
+  goal: Boston 3 of 4, Vegas 6 of 6 and Chicago 4 of 4.
+
 **Open:** `call-impact` (12 games whose replay ends on another score, live too), and the 3D faults at the end of the audit document.
