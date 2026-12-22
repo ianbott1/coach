@@ -18,6 +18,15 @@ the illusion, and fix that.
 
 **Next action:** queue item 1 below, then down the list. Film every change with a real GPU before calling it done.
 
+**Since then (07:23, 22 December), and the freeze:** clubs in a change kit keep their own colour (numbers, trim, caps, helmets), and so do
+fans, flags, boards and the big screen; a touchback is caught and knelt; the camera closes on the man under a kick; a home run's replay
+ends on the ball. A SPOILER IN THE PUBLISHED GAME, fixed: baseball's highlight cards were filled with the whole inning, so a man stepped in
+reading "1 for 1, HR" and then hit it (`bsBefore`; new test `bs-cards`, fails on the published build). CHECKS: seven fast goldens MATCH
+unrecorded (the build at 07:05; baseball's again after the card fix), `three-d` MATCH, match-view batch 25 of 28 (one real, the kickoff
+panel, fixed and rerun; two, `fb-full` and the playtest slips, also fail on the published build), slower batch 9 of 9, motion tests for
+football, baseball, soccer, basketball and hockey's clip join MATCH. About 60 frames a second in soccer, football and baseball at phone size on this Mac.
+NOT CHECKED: a real phone; the sound by ear.
+
 **Since then (06:46, 22 December):** flags in the stands, the visitors' own corner, crowds in the club's colours; teammates sprint to a
 scorer and embrace him (soccer, hockey, football); a home run's trot, with the batting helmet on. TWO REAL BUGS FOUND. (1) In the PUBLISHED
 game too: about 1 baseball season in 300 could not be scheduled (`packSeries` gave up after 200 tries and threw), which stops a career
@@ -105,7 +114,8 @@ Nobody has listened to the sound by ear.
 - Cutaways come only while the ball is dead and are back well before play; about four football plays in five, soccer restarts, baseball between pitches.
 - The formation and call moved from the banner to the line above it in the 3D view.
 - Real reserves sit on the bench from the roster; officials have generated names and faces and are never labelled.
-- No full tier tonight: the engine is unchanged but for the baseball schedule limit, so the seven fast goldens, the match-view tests and `three-d.js` are the freeze.
+- Two fixes to the published game ride on this branch, not on round 172: baseball seasons that could not be scheduled, and the highlight card spoiler.
+- No full tier tonight: the engine is unchanged but for how long baseball's schedule keeps trying, so the seven fast goldens, the match-view tests and `three-d.js` are the freeze.
 
 ### WAITING ON IAN
 - Merging round 172. Whether 3D ships on by default. The engine number for the dormant 63 work.
