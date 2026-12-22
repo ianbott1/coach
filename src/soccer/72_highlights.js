@@ -382,8 +382,8 @@ const HL_SPORT=(function(){
       else if(m.end==="out")sp=m.cr?[0.995,0.3+r()*0.4]:[0.25+r()*0.55,r()<0.5?0.005:0.995];
       else sp=m.cr?[0.86+r()*0.06,0.32+r()*0.36]:[0.35+r()*0.35,0.2+r()*0.6];
       // the path: a long ball from our half, a cross from wide in their third, passes between
-      const pts=[{x:st[0],y:st[1],k:ball.kind==="play"?"pass":ball.kind}];
-      const mid=m.nT-1-(m.cr?2:0); let cur=st;
+      const pts=[{x:st[0],y:st[1],k:ball.kind==="play"?"pass":ball.kind}], koff=SP2()&&ball.kind==="kickoff"&&m.end!=="clip"; if(koff&&m.nT<3)m.nT=3;   /* a kick-off goes back to a team-mate first (a move soon lost went straight to the other side) */
+      const mid=m.nT-1-(m.cr?2:0); let cur=st; if(koff){ cur=[0.37,(strHash("ko|"+d.seg+"|"+Math.round(fA*1e4))>>>0)%2?0.39:0.61]; pts.push({x:cur[0],y:cur[1],k:"pass"}) }
       if(m.lb){ const lx=Math.min(cur[0],0.45), ly=0.2+r()*0.6; if(cur[0]>0.45||Math.hypot(lx-cur[0],ly-cur[1])>0.05)pts.push({x:lx,y:ly,k:"long"}); else pts[0].lk=1; cur=[Math.min(0.85,lx+0.3+r()*0.15),0.15+r()*0.7]; pts.push({x:cur[0],y:cur[1],k:"pass"}) }
       const tgt=m.cr?[0.74+r()*0.08,r()<0.5?0.07+r()*0.06:0.87+r()*0.06]:sp;
       if(SP2()){ // round 108: each pass to a team-mate where the shape has him (in our attacking frame), mostly 8-25 m, drifting on toward the move's end
