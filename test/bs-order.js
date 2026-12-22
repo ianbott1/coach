@@ -6,8 +6,8 @@
      plate  the man marked at the plate is the man who bats next. The claims are collected as the game plays and then
             walked against the game's own at-bat log: each new claim must be the next at-bat that side actually took,
             in order, never one that never happened. Nothing here recomputes the screen's own rule.
-     card   the batter's card and the pitcher's card both carry today's line, and it is the same string the stats panel
-            shows for the same man (one formatter, so the two cannot disagree)
+     card   the batter's card and the pitcher's card both carry today's line, and it is a string the stats panel shows
+            for the same man at some moment of the game (one formatter, so the two cannot disagree)
    Fails on the published build: it draws no batting order and no day line on either card.
      node test/bs-order.js [dist]      last line: MATCH or MISMATCH */
 const {chromium}=require('playwright'), path=require('path');
@@ -25,7 +25,7 @@ const TEAMS=[['Houston',7],['Boston',21]];
   for(let i=0;i<8;i++){ if(await p.evaluate(()=>!!live))break; await p.evaluate(()=>doAdvance()); await p.waitForTimeout(250) }
   const have=await p.evaluate(()=>!!live); if(!have){ ok('reach',false,`${team}: no live game started`); await p.close(); continue }
   // as the game plays: the rows as drawn, the claim about who bats next, and the two cards against the panel
-  const S0={rows:0,nine:0,badnum:0,tags:0,badtag:0,claims:[],cards:0,badbat:0,badpit:0,noday:0,ex:[],samples:0};
+  const S0={held:0,rows:0,nine:0,badnum:0,tags:0,badtag:0,claims:[],cards:0,badbat:0,badpit:0,noday:0,ex:[],samples:0};
   for(let i=0;i<260;i++){
     const r=await p.evaluate(()=>{ if(!live)return {stop:1}; if(live.done)return {stop:1};
       if(live.ask){ answerLive(live.ask.dp.opts[0][0]); return {skip:1} }
@@ -55,13 +55,19 @@ const TEAMS=[['Houston',7],['Boston',21]];
       if(tg.length===3&&got.every(i=>i>=0)&&got[0]===at&&got[1]===(at+1)%9&&got[2]===(at+2)%9)S0.tags++;
       else { S0.badtag++; if(S0.ex.length<3)S0.ex.push(`tags ${JSON.stringify(tg)} at ${at}`) }
       if(r.claim&&(!S0.claims.length||JSON.stringify(S0.claims[S0.claims.length-1])!==JSON.stringify(r.claim)))S0.claims.push(r.claim) }
-    (r.cards||[]).forEach(c=>{ S0.cards++;
-      if(!c.bd||!c.pd){ S0.noday++; if(S0.ex.length<3)S0.ex.push(`no day: ${c.bn}/${c.pn}`); return }
-      if(c.bl&&c.bl!==c.bd){ S0.badbat++; if(S0.ex.length<3)S0.ex.push(`${c.bn}: card "${c.bd}" panel "${c.bl}"`) }
-      if(c.pl&&c.pl!=='P: '+c.pd){ S0.badpit++; if(S0.ex.length<3)S0.ex.push(`${c.pn}: card "${c.pd}" panel "${c.pl}"`) } });
+    (r.cards||[]).forEach(c=>{ S0.cards++; if(!c.bd||!c.pd){ S0.noday++; if(S0.ex.length<3)S0.ex.push(`no day: ${c.bn}/${c.pn}`) } });
     await p.waitForTimeout(90) }
   // the whole game to its end, then the log the claims are walked against
   await p.evaluate(()=>{ let n=0; while(live&&!live.done&&n++<8000){ if(live.ask){ answerLive(live.ask.dp.opts[0][0]); continue } if(live.timer){clearTimeout(live.timer);live.timer=null} live.pb=null; liveTick() } });
+  /* round 173: a card says what he had done BEFORE the at-bat it opens (it used to hold the whole inning and give the hit
+     away: test/bs-cards.js). So every card of the whole game is held against the panel as it stood at every at-bat: the
+     card must be a line the panel shows for that man at some moment, or say he hasn't been up (pitched) yet */
+  const H=await p.evaluate(()=>{ const D=live.drives, seen=new Set(), real=liveShown, out={held:0,bat:0,pit:0,ex:[]}; live.pb=null;
+    const cards=[]; D.forEach(d=>(HL_SPORT.clips(live,d,'all')||[]).forEach(c=>{ if(c&&c.panels)cards.push(c.panels) }));
+    liveShown=()=>window.__cut; D.forEach((d,k)=>{ for(let i=0;i<=(d.pl||[]).length;i++){ window.__cut=D.slice(0,k).concat([Object.assign({},d,{pl:d.pl.slice(0,i)})]); const T=HL_SPORT.liveStats(live); Object.keys(T).forEach(t=>{ if(Array.isArray(T[t]))T[t].forEach(x=>seen.add(t+'|'+x.nm+'|'+x.line)) }) } }); liveShown=real;
+    cards.forEach(P=>{ out.held++; if(P.bat.day!=='first time up'&&!seen.has(P.bat.team+'|'+P.bat.nm+'|'+P.bat.day)){ out.bat++; out.ex.push(P.bat.nm+': card "'+P.bat.day+'" never on the panel') }
+      if(P.pit.nm&&P.pit.day!=='just in'&&!seen.has(P.pit.team+'|'+P.pit.nm+'|P: '+P.pit.day)){ out.pit++; out.ex.push(P.pit.nm+': card "'+P.pit.day+'" never on the panel') } }); out.lines=seen.size; out.ex=out.ex.slice(0,3); return out });
+  S0.held=H.held; S0.badbat=H.bat; S0.badpit=H.pit; H.ex.forEach(x=>S0.ex.push(x));
   const L=await p.evaluate(()=>{ const g=live.g, out={home:[],away:[]};
     live.drives.forEach(d=>(d.pl||[]).forEach(q=>{ if(q&&q.t==='pa'&&q.slot!=null)out[q.s===0?'home':'away'].push({slot:((q.slot%9)+9)%9,nm:surname(q.nm),ph:!!q.ph}) }));
     return {home:out.home,away:out.away,hn:g.home,an:g.away} });
@@ -86,7 +92,7 @@ const TEAMS=[['Houston',7],['Boston',21]];
     if(j===ptr[c.club])exact++; ptr[c.club]=j+1 });
   ok('plate',S0.claims.length>=4&&unmatched===0&&back===0,`${team}: ${S0.claims.length} claims about who bats next, ${exact} of them the very next at-bat that side took, ${unmatched} that never happened, ${back} out of order`);
   ok('card',S0.cards>0&&S0.noday===0,`${team}: ${S0.cards} cards drawn, both men carrying today's line every time (${S0.noday} without)`);
-  ok('card',S0.cards>0&&S0.badbat===0&&S0.badpit===0,`${team}: the card and the panel agree on the day in all of them (batter ${S0.badbat} apart, pitcher ${S0.badpit} apart)`);
+  ok('card',S0.held>=5&&S0.badbat===0&&S0.badpit===0,`${team}: every card is a line the panel shows for that man, ${S0.held} cards against ${H.lines} lines (batter ${S0.badbat} apart, pitcher ${S0.badpit} apart)`);
   ok('reach',!errs.length,`${team}: no page errors${errs.length?' | '+errs[0]:''}`);
   if(S0.ex.length)console.log('       '+S0.ex.join(' | '));
   await p.close() }
