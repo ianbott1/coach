@@ -689,14 +689,14 @@ const HL_SPORT=(function(){
         off.forEach((p,k)=>{ off[k]=cap(Q.off[k],p) }); def.forEach((p,k)=>{ def[k]=cap(Q.def[k],p) });
         if(u>=snap&&(pl.t==="run"||pl.t==="scr"||pl.t==="sack"||(pl.t==="pass"&&s>=0.78))&&off[j]){ bx=off[j][0]; by=off[j][1] } }   // the ball stays in his hands
       driveFrame.st={c,t,off:off.map(p=>p.slice()),def:def.map(p=>p.slice())}; driveFrame.pos={off,def,nCl,lagM,n} }
-    def.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)",k===missK?"MISSED TACKLE":"",c.defN?{num:c.defN[k]}:null); pose3(c,0,k,u<snap,u<done&&k!==tk); if(k===missK)m3Ev("tackle",c._m3k+"|m|"+i); else if(u>=done&&k===tk)m3Ev("tackle",c._m3k+"|k|"+i) });
-    m3Hint({los:1,kn:1,dir:c.home?-1:1});
+    def.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)",k===missK?"MISSED TACKLE":"",c.defN?{num:c.defN[k]}:null); pose3(c,0,k,u<snap,u<done&&k!==tk); if(k===missK)m3Ev("tackle",c._m3k+"|m|"+i); else if(pl.t==="inc"&&s>=0.72&&k===(carrier[1]<0.5?7:8)&&incKind(c,pl)==="pbu")m3Ev("swat",c._m3k+"|w|"+i); else if(u>=done&&k===tk)m3Ev("tackle",c._m3k+"|k|"+i) });
+    m3Hint({los:1,kn:1,dir:c.home?-1:1,pre:u<snap});
     const own3=u<snap?CTR:pl.t==="pass"||pl.t==="inc"?(s<th?0:pl.t==="pass"&&s>=0.78?j:-1):pl.t==="scr"?j:s<0.05?0:j;
     // round 113 (Ian: "clearer after the play who ran or caught it, but not during it"): the quarterback and the man the
     // play goes to carry their names under the dot, as in the other sports
     off.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); const num=k===j&&pl.alt?c.rb2n:c.offN?c.offN[k]:null;
       const nm=W>=420?(k===j?(pl.alt?c.rb2nm:c.onm&&c.onm[k]):k===0&&pl.t!=="run"&&c.onm?c.onm[0]:""):"";
-      hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)","",Object.assign(num!=null?{num}:{},nm?{sub:nm}:{})); pose3(c,1,k,u<snap,u<done); if(k===own3)m3Own(); if(u>=done&&tk>=0&&k===(pl.t==="sack"?0:j))m3Ev("fall",c._m3k+"|f|"+i) });
+      hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)","",Object.assign(num!=null?{num}:{},nm?{sub:nm}:{})); pose3(c,1,k,u<snap,u<done); if(k===own3)m3Own(); if(missK>=0&&k===j)m3Ev("beat",c._m3k+"|b|"+i); if(u>=done&&tk>=0&&k===(pl.t==="sack"?0:j))m3Ev("fall",c._m3k+"|f|"+i) });
     const [qx,qy]=P(W,H,c,bx,by); hlBall(x,qx,qy,r*0.55,z*W,null,{kind:"oval",fill:"#8A5428",ring:"#2a1406"});
     const ord=["","1st","2nd","3rd","4th"][pl.down], spotTxt=los<50?"own "+Math.round(los):los===50?"midfield":"their "+Math.round(100-los), togo=los+pl.togo>=100?"goal":pl.togo;
     hlCaption(x,W,H,`${c.ot?"OT":"Q"+c.q} · ${c.tm} · ${ord} & ${togo} at ${spotTxt}`,u>=done?playText(c,pl):null,null); fbFeed(c,i,u>=done); c._shownI=u>=done?i+1:i }
@@ -771,8 +771,8 @@ const HL_SPORT=(function(){
     const mkOn=c.mk!=null&&c.mk>=0&&t>(c.pass?throwT:snap)+0.08&&t<tEnd;
     const dtag=i=>mkOn&&i===c.mk?"MISSED TACKLE":(c.kind==="int"&&t>tEnd&&i===(c.rcv===2?7:8)?"INT":"");   // round 80: the man running it back
     def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)",dtag(i),c.defN?{num:c.defN[i]}:null); pose3(c,0,i,t<=snap,t<tEnd); if(own3===100+i)m3Own(); if(mkOn&&i===c.mk&&c._k3)m3Ev("tackle",c._k3+"|m") });
-    off.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)",tag(i),c.offN?{num:c.offN[i]}:null); pose3(c,1,i,t<=snap,t<tEnd); if(own3===i)m3Own() });
-    m3Hint({los:1,kn:1,dir:c.home?-1:1});
+    off.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)",tag(i),c.offN?{num:c.offN[i]}:null); pose3(c,1,i,t<=snap,t<tEnd); if(own3===i)m3Own(); if(mkOn&&c._k3&&i===(c.pass?c.rcv:c.qbRun?0:1))m3Ev("beat",c._k3+"|b") });
+    m3Hint({los:1,kn:1,dir:c.home?-1:1,pre:t<=snap});
     const [qx,qy]=P(W,H,c,bx,by); hlBall(x,qx,qy,r*0.55,z*W,null,{kind:"oval",fill:"#8A5428",ring:"#2a1406"});
     if(cheer>=0){ const [cx,cy]=P(W,H,c,off[cheer][0],off[cheer][1]); hlCheer(x,cx,cy,r,ink,cu) }
     const top=`${c.ot?"Overtime":"Q"+c.q} \u00b7 ${c.tm} ball`;   // round 67: no "12 yards out" before it's done
