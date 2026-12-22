@@ -272,6 +272,7 @@ function m3Catcher(k){ if(M3.rec&&M3.men.length)M3.men[M3.men.length-1].gear=k }
 function m3Lid(){ if(M3.rec&&M3.men.length)M3.men[M3.men.length-1].lid=1 }   // a batter or a runner: the batting helmet stays on
 function m3CutTo(){ if(M3.rec&&M3.men.length)M3.men[M3.men.length-1].star=1 }   // the man just drawn is the one the picture cuts to
 function m3Own(){ if(M3.rec&&M3.men.length)M3.men[M3.men.length-1].own=1 }   // the ball is in the hands of the man just drawn (with m3Hint({kn:1}): the sport says whose it is every frame)
+function m3Part(k){ if(M3.rec&&M3.men.length)M3.men[M3.men.length-1].pr=k }   // football: the man a pass is going to (t), the man playing the ball against him (d)
 function m3Hint(o){ if(M3.rec)Object.assign(M3.hint,o) }
 function m3Keys(t,K){ if(t<=K[0][0])return K[0].slice(1); for(let i=1;i<K.length;i++)if(t<=K[i][0]){ const a=K[i-1],b=K[i],u=hlEase((t-a[0])/(b[0]-a[0])); return a.slice(1).map((v,j)=>v+(b[j+1]-v)*u) } return K[K.length-1].slice(1) }
 const m3Bump=(t,a,b,c,d)=>t<=a||t>=d?0:t<b?hlEase((t-a)/(b-a)):t<=c?1:hlEase((d-t)/(d-c));
@@ -286,7 +287,7 @@ function m3Take(w,key,now){
   const T=now/1000, n={}, F={T,key,men:[],by:{},ball:null,hud:M3.hud,cheer:M3.hud.cheer?M3.hud.cheer:null,hint:M3.hint}, C=w.C, K=w.K, sq=K==="football"&&M3.hint&&M3.hint.los!=null;
   const fills={}; M3.men.forEach(q=>{ fills[q.kit.fill]=(fills[q.kit.fill]||0)+1 });
   M3.men.forEach((q,i)=>{ const f=q.kit.fill, base=f+"|"+(q.o&&q.o.num!=null?q.o.num:"i"), k=n[base]=(n[base]||0)+1, p=w.at(q.px,q.py); if(sq)p[2]=m3Split(p[2]); if(k>1&&q.o&&q.o.num!=null)M3.dup=(M3.dup||0)+1;
-    const m={id:base+(k>1?"#"+k:""),x:p[0],z:p[2],kit:q.kit,o:q.o||{},pose:q.pose,pu:q.pu,own:q.own,star:q.star,lid:q.lid,gear:q.gear,solo:K==="hockey"?!!(q.o&&q.o.gk):fills[f]===1}; F.men.push(m); F.by[m.id]=m; if(q.ev)q.ev.forEach(([kind,kk])=>{ if(!M3.once.has(kk)){ M3.once.add(kk); M3.evs.push({id:m.id,kind,t:T}) } }) });
+    const m={id:base+(k>1?"#"+k:""),x:p[0],z:p[2],kit:q.kit,o:q.o||{},pose:q.pose,pu:q.pu,own:q.own,star:q.star,pr:q.pr,lid:q.lid,gear:q.gear,solo:K==="hockey"?!!(q.o&&q.o.gk):fills[f]===1}; F.men.push(m); F.by[m.id]=m; if(q.ev)q.ev.forEach(([kind,kk])=>{ if(!M3.once.has(kk)){ M3.once.add(kk); M3.evs.push({id:m.id,kind,t:T}) } }) });
   // between plays: the offence breaks from behind the ball and jogs up to the line, the defence shifts across from it, and all are set before the snap
   if(sq&&F.hint.wk&&M3.ball){ const [t0,tr,pi,sd]=F.hint.wk, bz=m3Split(w.at(M3.ball.px,M3.ball.py)[2]), bx=w.at(M3.ball.px,M3.ball.py)[0], B=pi>0?hlEase(m3ck(t0/1.5,0,1)):1, of=w.kits[sd].fill, back=-F.hint.dir;
     F.men.forEach(m=>{ const h=strHash(m.id+"|wk|"+pi)>>>0, st=(h%5)*0.09; if(m.kit.fill===of){ const wd=Math.abs(m.z-bz), u=hlEase(m3ck((tr-0.85-st)/2,0,1))*B; m.x+=back*u*(wd>9?2.4:4.3); m.z+=(bz-m.z)*u*(wd>9?0.16:0.34) } else { const u=hlEase(m3ck((tr-0.7-st*2)/1.7,0,1))*B, dl=Math.abs(m.x-bx)<2.5; m.x-=back*u*(dl?1.5:1.0+(h>>>4)%3*0.5); m.z+=u*(dl?0.5:1.7)*((h>>>7)%2?1:-1) } }) }
@@ -299,6 +300,7 @@ function m3Take(w,key,now){
       else if(!m.solo){ const cx=GL+0.55, ux=(ax-cx)/1.15, uz=m.z/(hw+0.55), l=Math.hypot(ux,uz); if(l<1){ const g=l>0.02?1/l:0; m.x=sx*(cx+(g?ux*g:-1)*1.15); m.z=g?uz*g*(hw+0.55):0 } } }) }
   m3Legs(F,K,C,w);
   if(M3.ball){ const p=w.at(M3.ball.px,M3.ball.py); if(sq)p[2]=m3Split(p[2]); F.ball={x:p[0],z:p[2],y:M3.ball.lift*w.mx,o:M3.ball.o}; const hr=K==="baseball"&&F.hint.hr; if(hr){ const u=m3ck(hr[0],0,1), l=Math.hypot(p[0],p[2])||1, Rl=m3ck((hr[1]||395)*0.27,97,113), h=2.2+(Rl-92)*0.52; if(l>1&&u>0){ F.ball.x=p[0]/l*Rl*u; F.ball.z=p[2]/l*Rl*u; F.ball.y=1+(h-1)*u+4*u*(1-u)*(20+(Rl-97)*0.7) } } }
+  if(F.ball&&K==="football"&&F.hint.ps)F.ball.y=F.hint.ps[2]*(C.men||1);   // a pass: its true height, from his hand to where it is caught
   if(F.ball)m3Loft(F,K);
   const S0=M3.buf, L=S0[S0.length-1]; if(L&&(T-L.T>0.3||T<L.T)){ S0.length=0; M3.own=null } if(L&&L.T===T)S0.pop(); S0.push(F); if(S0.length===1&&!(L&&L.T===T))M3.b0=T;   /* after a cut the picture moves at once, and drops back to its usual lag over the next two seconds */ while(S0.length>90||(S0.length>2&&T-S0[0].T>1))S0.shift();
   // whose ball it is, and the moment it stops being his
@@ -352,7 +354,7 @@ function m3Stride(S0,K,C,upto){ const G=M3_LEG[K]; if(!G)return; const H=M3.sd||
       m.x=h.x; m.z=h.z;  });
     /* the ball moves by as much as the man who has it does from where the play had him, and lets go of that in flight */
     if(b&&!F.hint.hr){ /* a pass on its way bends to nobody until the man it is going to is a quarter of a second off, and then it goes to where he is */
-      const Y=M3.cy, near=(Z,z)=>{ let q=null, d=M3_OWN[K]; if(z)Z.men.forEach(n=>{ if(n.ext)return; const X=raw(n), e=Math.hypot(z.x-X[0],z.z-X[1])-(n.id===Z.own?0.5:0)-(Y&&n.id===Y.id?0.3:0); if(e<d){ d=e; q=n.id } }); return q&&F.by[q]&&F.by[q].rx!=null?F.by[q]:null };
+      const Y=M3.cy, near=(Z,z)=>{ let q=null, d=M3_OWN[K]; if(z)Z.men.forEach(n=>{ if(n.ext)return; const X=raw(n), e=Math.hypot(z.x-X[0],z.z-X[1])-(n.id===Z.own?0.5:0)-(Y&&n.id===Y.id?0.3:0)-(n.pr==="t"?0.7:0); if(e<d){ d=e; q=n.id } }); return q&&F.by[q]&&F.by[q].rx!=null?F.by[q]:null };
       const cr=near(F,b); let to=cr, te=0; if(!cr)for(let q=j+1;q<=f&&!to;q++){ to=near(S0[q],S0[q].ball); te=S0[q].T-F.T }   /* who it is going to, and how long it has to get there */
       let tx=to?to.x-to.rx:Y?Y.x:0, tz=to?to.z-to.rz:Y?Y.z:0; { const l=Math.hypot(tx,tz); if(l>2.6){ const g=Math.max(0,2.6-(l-2.6)); tx*=g/l; tz*=g/l } }   /* a man far out of his place does not drag it after him */
       if(!Y)M3.cy={x:tx,z:tz,id:to&&to.id}; else { Y.id=to?to.id:null; const ex=tx-Y.x, ez=tz-Y.z, e=Math.hypot(ex,ez), L=Math.min(te>0?e*dt/Math.max(dt,te):e*(1-Math.exp(-dt*14)),7*dt); if(e>1e-5){ Y.x+=ex/e*L; Y.z+=ez/e*L } } b.x+=M3.cy.x; b.z+=M3.cy.z } } }
@@ -384,6 +386,21 @@ function m3Hit(e,id,T,own){ if(e.ta!=null)return e.ta; const other=e.kind==="fal
   if(!bp)return e.ta=own; const tk=e.kind==="fall"?bp.q:me, cr=e.kind==="fall"?me:bp.q, c=M3.st.get(e.kind==="fall"?id:bp.id), l=Math.max(0.05,Math.hypot(cr[0]-tk[0],cr[1]-tk[1])); return e.ta=Math.atan2((cr[1]-tk[1])/l+(c?c.vz*0.1:0),(cr[0]-tk[0])/l+(c?c.vx*0.1:0)) }
 /* baseball: the hand he bats or throws with, as the game has it; a switch-hitter stands opposite the pitcher's arm */
 function m3Left(w,q,bat){ if(w.K!=="baseball"||typeof bsBats!=="function"||q.ext)return false; const v=m3Who(w,q); if(!v||!v.n)return false; if(!bat)return /^(SP|RP|CL|P)/.test(v.pos)&&bsThrows(v.n)==="L"; const b=bsBats(v.n); return b==="L"||b==="S"&&!M3.pth }
+/* a pass on its way: the man it is thrown to and the man playing it against him. ps: [seconds since it got there (before that, less than
+   nothing), how long it is in the air, its height, how it ends (0 caught, 1 broken up, 2 picked off, 3 not caught), the height it comes in at].
+   Both of them go for it every time and in the same way; how it ends shows only when it arrives. How early the hands go out, how high he gets
+   and how close the other man's hand comes are his own ratings */
+function m3Play(q,A,arm,s,T,p,k,ps,own,sp){ const rt=M3.show.rt||1, t=ps[0]/rt, mine=own===q.id, tg=q.pr==="t", S=M3.pw=M3.pw&&T>=M3.pw.T&&T-M3.pw.T<0.4&&t>=M3.pw.at0-0.05?M3.pw:{}; S.T=T; S.at0=t;
+  if(t<0&&t>-0.5){ const b=m3Ball(T-t); if(b)S.at=[b.x,b.y,b.z] } if(!S.at)return; if(t<0){ const z=m3Pos(q.id,T-t); if(z)S["p_"+q.pr]=z } const e=S["p_"+q.pr]||p, f=S.at[0]-e[0], z=S.at[2]-e[1], ca=Math.cos(s.ang), sa=Math.sin(s.ang), L=[(f*ca+z*sa)/k,(-f*sa+z*ca)/k,S.at[1]/k];
+  const late=tg?0:ps[3]===1||ps[3]===2?-0.03:0.06+0.12*(1-s.at("cls",0.5)), hn=s.at(tg?"hnd":"rrc",0.5), u=t-late, j=tg?s.at("jmp",0.5):s.at("jmp",0.5), d=Math.hypot(L[0],L[1]);
+  const go=m3Bump(u,-0.36+0.1*hn,-0.05,0.05,0.42)*(tg?1:m3ck((1.9-d)/0.5,0,1)), hi=L[2]-1.98, up=hi>0&&(tg||d<1.6)?Math.min(hi,0.3+0.45*j):0; if(!tg)L[0]=Math.max(L[0],0.02); A.act=go>0.05?1:A.act;
+  if(up>0.02&&u>-0.32&&u<0.34)A.jump=Math.max(A.jump,up*Math.max(0,1-Math.pow(u/0.32,2)));
+  if(go>0.01){ const h=L[2]-up, lo=m3ck((1.05-h)/0.6,0,1); A.cr=Math.max(A.cr,0.5*lo*go); A.lean=hlLerp(0.05+0.03*sp,0.22+0.5*lo+(hi>0?-0.1:0),go); A.tw=(A.tw||0)+m3ck(L[1]*2,-0.95,0.95)*go; if(Math.abs(L[1])>0.4)A.roll=(A.roll||0)+m3ck(L[1],-1,1)*0.16*go }
+  if(t<0.05&&t>-ps[1]/rt+0.12){ const b=m3Ball(T); if(b)A.hy=m3ck(Math.atan2(Math.sin(Math.atan2(b.z-p[1],b.x-p[0])-s.ang),Math.cos(Math.atan2(b.z-p[1],b.x-p[0])-s.ang)),-1.25,1.25) }   // he looks it all the way in
+  const R=(x,y,h)=>[x,y,h-up], one=!tg&&ps[3]!==2, tk=[0.27,0.13,1.12];
+  if(tg||!one){ if(mine){ const w=hlEase(m3ck((t-0.03)/0.34,0,1)); q.tuck=m3ck((t+0.02)/0.42,0,1); if(w<1||sp>2.5){ arm("R",[hlLerp(L[0],tk[0],w),hlLerp(L[1]+0.09,tk[1],w),hlLerp(L[2]-up,tk[2],w)],q.tuck<1?1:0); arm("L",[hlLerp(L[0],0.32,w),hlLerp(L[1]-0.09,-0.02,w),hlLerp(L[2]-up,1.16,w)],1-hlEase(m3ck((t-0.3)/0.25,0,1))) } }
+    else { arm("L",R(L[0],L[1]-0.09,L[2]),go); arm("R",R(L[0],L[1]+0.09,L[2]),go) } }
+  else { const r=L[1]>=0, g=go; arm(r?"R":"L",R(L[0],L[1],L[2]),g); arm(r?"L":"R",[0.25,r?-0.42:0.42,1.35],g*0.8) } }
 /* one man, posed and drawn. B: the ball in the scene (null when he can't see it) */
 function m3Wear(c,t){ return c==="k"?[0.02,0.02,0.024]:c==="w"?[0.72,0.72,0.74]:c==="t"?t.trim:c==="d"?t.dark:t.shirt }
 function m3Man(q,w,T,dt,B,own){
@@ -402,7 +419,7 @@ function m3Man(q,w,T,dt,B,own){
       else { A.cr=0.2*v; A.lean=0.05+0.2*v; arm("R",[0.42,0.08,1.0],v); arm("L",[0.42,-0.08,1.0],v) } } if(sp<2.2||v>0.4)A.face=q.pu }
   else if(q.pose==="block"){ if(sp<4){ // the hand fight: stronger men sit lower and lean in harder, the feet never stop, the hands punch and re-grip
       const st=s.at("str",0.5), n=s.h%7, a=T*(8+st*3)+n, j=0.09*Math.sin(T*5.3+n*1.7), up=0.08*Math.sin(T*3.1+n); A.cr=0.26+0.18*st+0.05*Math.sin(T*2.7+n); A.lean=0.32+0.3*st+0.08*Math.sin(T*2.2+n*2); A.wide=0.13; arm("L",[0.5+j,-0.17,1.26+up],1); arm("R",[0.5-j,0.17,1.26-up],1); A.tw=0.16*Math.sin(T*2.9+n);
-      const sd=Math.sin(a)>0?1:-1; A.foot=[0.06*Math.cos(a),sd*0.24,0.15*Math.abs(Math.sin(a))]; A.footSide=sd; A.wF=0.9; A.face=q.pu } }
+      const sd=Math.sin(a)>0?1:-1; A.foot=[0.06*Math.cos(a),sd*0.24,0.15*Math.abs(Math.sin(a))]; A.footSide=sd; A.wF=0.9; if(sp<2.8)A.face=q.pu } }
   else if(q.pose==="beat")m3BeatPose(q,A,arm,s,T);
   else if(q.pose==="hud")m3AskPose(q,A,arm,s,T,K); else if(q.pose==="one")m3OnePose(q,A,arm,s,T,K);
   else if(q.pose==="throwin"){ const u=q.pu, t=-u, held=u>1.15; A.face=held&&sp>0.6?null:p[1]>0?-Math.PI/2:Math.PI/2; const h=m3Keys(t,[[-1.2,0.3,1.16],[-0.75,0.16,2.02],[-0.3,-0.2,1.9],[0,0.42,1.98],[0.2,0.5,1.35],[0.6,0.24,1.0]]); arm("L",[h[0],-0.12,h[1]],1); arm("R",[h[0],0.12,h[1]],1); A.lean=m3Keys(t,[[-1.2,0.05],[-0.3,-0.2],[0.05,0.38],[0.6,0.08]])[0]; if(t>-0.8&&t<0.5){ A.foot=[0.26*m3Bump(t,-0.8,-0.4,0.1,0.5),0.1,0]; A.footSide=1; A.wF=m3Bump(t,-0.8,-0.4,0.1,0.5) } }
@@ -443,7 +460,8 @@ function m3Man(q,w,T,dt,B,own){
       arm("L",[0.16+0.1*jk,-0.27-0.2*jk,0.98+0.06*jk+qk],a); arm("R",[0.16+0.1*jk,0.27+0.2*jk,0.98+0.06*jk-qk],a) }
     const idl=(1-m3ck((bd-24)/10,0,1)); if(idl<0.9&&mv>0.5&&(s.h>>>9)%3<2){ const a=(1-idl)*mv; if((s.h>>>9)%3===0){ arm("L",[0.05,-0.21,0.98],a); arm("R",[0.05,0.21,0.98],a) } else arm("R",[0.05,0.21,0.98],a) }
     if(!foe&&own&&own.split("|")[0]===q.kit.fill&&bd>6&&bd<26&&q.nd>4.5){ const g=(T*0.21+(s.h%97)/97)%1; if(g<0.2)arm((s.h>>>7)%2?"R":"L",[0.24,(s.h>>>7)%2?0.3:-0.3,1.78+0.05*Math.sin(T*9)],m3Bump(g,0,0.04,0.15,0.2)*0.95) } }
-  if(K==="football"&&!q.pose&&!mine&&q.nd<1.7*k&&sp<4){ A.cr=0.3; A.lean=0.38; A.wide=0.08; arm("L",[0.52,-0.16,1.3],0.95); arm("R",[0.52,0.16,1.3],0.95) }
+  if(K==="football"&&!q.pose&&(!q.pr||q.pr==="r")&&!mine&&q.nd<1.7*k&&sp<4){ A.cr=0.3; A.lean=0.38; A.wide=0.08; arm("L",[0.52,-0.16,1.3],0.95); arm("R",[0.52,0.16,1.3],0.95) }
+  q.tuck=null; const ps=K==="football"&&(q.pr==="t"||q.pr==="d")&&M3.show.hint&&M3.show.hint.ps; if(ps)m3Play(q,A,arm,s,T,p,k,ps,own,sp);
   const dive=o.dive?o.dive.k:0; if(dive>0){ A.tilt=dive*1.42; A.ta=o.dive.ang; A.jump+=Math.sin(dive*Math.PI*0.8)*0.45; arm("L",[0.12,-0.12,2.1],1); arm("R",[0.12,0.12,2.1],1) }
   M3.evs.forEach(e=>{ if(e.id!==id)return; const t=T-e.t; if((e.kind==="swat"||e.kind==="contest"||(e.kind==="rel"&&K!=="hockey"&&!q.pose))&&t>-0.25&&t<0.4){ const c=1-m3Bump(t,-0.22,-0.1,0.2,0.4); A.wL*=c; A.wR*=c }
     if(e.kind==="rel"&&t>-0.3&&t<0.6){ const pw=m3ck(e.v/24,0.25,1); if(t<0.05&&e.dir!=null)A.face=e.dir;
@@ -456,7 +474,7 @@ function m3Man(q,w,T,dt,B,own){
           else { arm("R",m3Keys(t,[[-0.28,0.26,0.14,1.2],[-0.1,D?-0.05:0.2,0.1,D?2.05:1.75],[0,D?0.55:0.28,0.06,2.12],[0.2,D?0.62:0.42,0.04,D?1.7:2.02]]),a); arm("L",two?m3Keys(t,[[-0.28,0.26,-0.1,1.2],[-0.1,-0.05,-0.1,2.05],[0,0.55,-0.08,2.1],[0.2,0.62,-0.06,1.7]]):m3Keys(t,[[-0.28,0.26,-0.1,1.2],[-0.1,0.2,-0.08,1.75],[0,0.2,-0.12,D?1.5:1.95],[0.2,0.1,-0.25,1.6]]),a); if(D){ A.foot=[-0.3,0.12,0.36]; A.footSide=1; A.wF=m3Bump(t,-0.12,0,0.16,0.34) } } }
         else { const a=m3Bump(t,-0.2,-0.1,0.1,0.35), f=m3Keys(t,[[-0.2,0.2],[0,0.62],[0.2,0.5]])[0]; arm("L",[f,-0.12,1.28],a); arm("R",[f,0.12,1.28],a) } }
       else if(K==="hockey"){ const h=m3Keys(t,[[-0.2,0,0],[-0.1,1.5*pw,0.55*pw],[0,0,0],[0.14,-1.1,0.5*pw],[0.4,0,0]]); A.st=h[0]; A.stU=h[1]; A.lean=0.6; A.tw=m3Keys(t,[[-0.24,0],[-0.1,0.6*pw],[0.02,-0.1],[0.14,-0.55*pw],[0.45,0]])[0]*((o.hand||1)<0?-1:1) } }
-    else if(e.kind==="get"&&t>-0.2&&t<0.22&&B&&(K==="basketball"||K==="football"||K==="baseball"||(K==="soccer"&&keeper))&&!q.pose){ const a=m3Bump(t,-0.2,-0.08,0.06,0.22), b=loc(B); arm("L",[b[0],b[1]-0.1,b[2]],a); arm("R",[b[0],b[1]+0.1,b[2]],a); if(e.y>1.6)A.jump+=0.35*m3Bump(t,-0.2,-0.02,0.02,0.2) }
+    else if(e.kind==="get"&&t>-0.2&&t<0.22&&B&&(K==="basketball"||K==="football"||K==="baseball"||(K==="soccer"&&keeper))&&!q.pose&&!ps){ const a=m3Bump(t,-0.2,-0.08,0.06,0.22), b=loc(B); arm("L",[b[0],b[1]-0.1,b[2]],a); arm("R",[b[0],b[1]+0.1,b[2]],a); if(e.y>1.6)A.jump+=0.35*m3Bump(t,-0.2,-0.02,0.02,0.2) }
     else if(e.kind==="fall"&&t>0&&t<2.2){ A.tilt=m3Bump(t,0,0.38,1.35,2.2)*1.45; A.ta=m3Hit(e,id,T,s.ang+((s.h>>>5)%3-1)*0.5); A.cr=Math.max(A.cr,0.5*m3Bump(t,0,0.2,1.3,2.2)); arm("L",[0.5,-0.25,1.2],0.8*m3Bump(t,0,0.2,1.3,2)); }
     else if(e.kind==="beat"&&t>-0.25&&t<0.6){ const mv=e.mv||(e.mv=(()=>{ const q0=s.at, h=(strHash(id+"|"+Math.round(e.t*7))>>>0), W={juke:Math.max(q0("jkm",0.4),q0("elu",0.4)),spin:q0("spn",0.35)+0.02,stiff:q0("stf",0.35)+0.04,truck:Math.max(q0("brk",0.3),q0("str",0.3)-0.05)}; const fo=m3Near(q,p); if(!fo||loc(fo)[1]>0.12)W.stiff=-1; return Object.keys(W).map((k,i)=>[W[k]+((h>>>(i*4))%16)/55,k]).sort((a,b)=>b[0]-a[0])[0][1] })()), a=m3Bump(t,-0.22,-0.04,0.14,0.45), sd=(e.t*10|0)%2?1:-1; A.act=1;
       if(mv==="juke"){ A.roll=sd*0.5*Math.sin(Math.PI*m3ck((t+0.2)/0.6,0,1)*2); A.cr=Math.max(A.cr,0.34*a); A.wide=0.24*a; A.tw=-sd*0.35*a; A.lean=0.3 } else if(mv==="spin"){ A.spin=sd*Math.PI*2*hlEase(m3ck((t+0.12)/0.5,0,1)); A.cr=Math.max(A.cr,0.2*a); A.lean=0.2 }
@@ -478,8 +496,9 @@ function m3Man(q,w,T,dt,B,own){
   // which way he faces: the way he runs, or the ball when he's slow or backing off from it
   const inRow=!!(M3.op&&M3.show.hint&&M3.show.hint.op&&o.dir!=null), toB=inRow?o.dir:B?Math.atan2(B[2]-p[1],B[0]-p[0]):o.dir!=null?o.dir:0, run=Math.atan2(s.vz,s.vx), back=Math.abs(Math.atan2(Math.sin(run-toB),Math.cos(run-toB)));
   /* he makes up his mind which way to face and sticks to it: no flicker at the edge of a speed; and nobody backs up faster than a man can */
-  const go0=K==="basketball"&&foe?3.6:2.3, bk1=K==="football"?4.2:3.3; s.fw=s.fw?sp>go0-0.6:sp>go0; s.bp=back>1.75&&sp<(s.bp?bk1:bk1-0.5);
-  let want=mine||(s.fw&&!s.bp)?(sp>0.8?run:(s.ang==null?toB:s.ang)):toB; if(A.face!=null&&(sp<3||q.pose))want=A.face; if(K==="basketball"&&mine&&sp<1.2&&q.pose!=="one")want=Math.atan2(-p[1],(p[0]<0?-1:1)*C.len*0.445-p[0]);
+  const go0=K==="basketball"&&foe?3.6:2.3, bk1=K==="football"?4.2:3.3; s.fw=s.fw?sp>go0-0.6:sp>go0; s.bp=back>1.75&&sp<(s.bp?bk1:bk1-0.5); if(q.pr==="t"||q.pr==="r"){ s.bp=false; s.fw=sp>(s.fw?0.8:1.3) }   /* a man on a route runs it: he looks back for the ball with his head */
+ 
+  let want=mine||(s.fw&&!s.bp)?(sp>0.8?run:(s.ang==null?toB:s.ang)):toB; if(A.face!=null&&(sp<3||q.pose))want=A.face;  if(K==="basketball"&&mine&&sp<1.2&&q.pose!=="one")want=Math.atan2(-p[1],(p[0]<0?-1:1)*C.len*0.445-p[0]);
   if(inRow)s.ang=want=o.dir; if(s.ang==null)s.ang=want; else { let d=Math.atan2(Math.sin(want-s.ang),Math.cos(want-s.ang)); /* a body has weight: it takes a moment to start turning, and turns no faster than about once round in two thirds of a second */ const wm=(sp>3?8.5:9.5)*(keeper?1.25:1), n=Math.max(1,Math.ceil(dt/0.02)), e=dt/n; let wa=s.wa||0; for(let i=0;i<n;i++){ const wd=m3ck(Math.sign(d)*Math.min(8*Math.abs(d),Math.sqrt(2*45*Math.abs(d))),-wm,wm); wa+=m3ck(wd-wa,-70*e,70*e); s.ang+=wa*e; d-=wa*e } s.wa=wa }
   const an0=s.ang+(A.spin||0), ca=Math.cos(an0), sa=Math.sin(an0); let F=[ca,0,sa], R=[-sa,0,ca], U=[0,1,0]; const base=[p[0]+((A.shift||0)*ca-(A.side||0)*sa)*k,A.jump*k,p[1]+((A.shift||0)*sa+(A.side||0)*ca)*k];
   if(A.roll){ const c=Math.cos(A.roll), n=Math.sin(A.roll); U=[R[0]*n,c,R[2]*n]; R=[R[0]*c,-n,R[2]*c] }
@@ -535,11 +554,12 @@ function m3BallAt(w,T,dt,own,men){ const b=m3Ball(T); if(!b)return null; const K
     if(own){ p[1]=r+(M3.show.kn?Math.min(0.95,b.y*2.1):b.y*2.1); g.shot=null; g.rim=null; const e=M3.evs.find(e=>e.id===own&&e.kind==="rel"&&e.shot&&T-e.t>-0.24&&T<e.t+0.02); if(e&&m)p=[hlLerp(m.hand[0],m.handL[0],0.35),hlLerp(m.hand[1],m.handL[1],0.35)+0.1,hlLerp(m.hand[2],m.handL[2],0.35)] }
     else { if(g.d0==null||g.wasOwn){ g.d0=Math.max(0.5,dr); g.air=T } const u=m3ck(1-dr/g.d0,0,1), lift=b.y; if(lift>0.05)g.shot=1; if(dr<0.45&&g.shot&&!g.rim)g.rim=T; if(g.rim){ const t=T-g.rim; p[1]=dr<0.6?Math.max(r,3.05-4.9*t*t):Math.max(r+1.1,3.2-3*t) } else p[1]=g.shot?hlLerp(2.35,3.12,u)+lift*0.55:1.35+lift } }
   else if(K==="soccer"){ const q=men.find(q=>q.pose==="throwin"&&q.hand); if(q&&q.pu>0.02&&Math.hypot(q.w[0]-b.x,q.w[1]-b.z)<3){ p=[(q.hand[0]+q.handL[0])/2,(q.hand[1]+q.handL[1])/2+0.05,(q.hand[2]+q.handL[2])/2]; g.thr=T } else if(g.thr&&T-g.thr<0.75){ const u=(T-g.thr)/0.75; p[1]=Math.max(p[1],2.1*(1-u*u)) } }
-  else if(K==="football"||K==="baseball"){ if(own&&m&&m.pose!=="line"&&m.pose!=="bat")p=m.pose==="mitt"?(m.pu>0.14&&m.hand?m.hand:m.handL).slice():m.pose==="pitch"||m.sp<2.5||K==="baseball"?(K==="football"?m3Mul(m3Add(m.hand,m.handL),0.5):m3Add(m.hand,m3Mul(m.hf||[0,0,0],0.1*(m.k||1)))):m.chest.slice(); else if(!own){ if(M3.pitching)M3.lp=T; const lo=b.y<0.05&&(M3.bv||0)<14&&T-(g.t||0)>0.35; if(K==="football"&&M3.show&&M3.show.hint&&M3.show.hint.pre&&b.y<0.05)g.h=0; g.h=hlLerp(g.h==null?1.5:g.h,lo&&w.K==="football"?0.12:K==="baseball"&&b.y<0.05&&!M3.pitching&&!(T-(M3.lp||-9)<0.5&&T>=(M3.lp||0))?0.05:1.45,Math.min(1,dt*7)); p[1]=r*0.6+b.y+g.h } }
+  else if(K==="football"||K==="baseball"){ const tk=own&&m&&m.tuck!=null?m.tuck:1; if(tk<1)p=(q=>[0,1,2].map(i=>hlLerp(q[i],m.chest[i],hlEase(m3ck((tk-0.55)/0.45,0,1)))))(m3Mul(m3Add(m.hand,m.handL),0.5)); else if(own&&m&&m.pose!=="line"&&m.pose!=="bat")p=m.pose==="mitt"?(m.pu>0.14&&m.hand?m.hand:m.handL).slice():m.pose==="pitch"||m.sp<2.5||K==="baseball"?(K==="football"?m3Mul(m3Add(m.hand,m.handL),0.5):m3Add(m.hand,m3Mul(m.hf||[0,0,0],0.1*(m.k||1)))):m.chest.slice(); else if(!own&&K==="football"&&M3.show.hint&&M3.show.hint.ps){ p[1]=Math.max(r,b.y); g.h=0.12 } else if(!own){ if(M3.pitching)M3.lp=T; const lo=b.y<0.05&&(M3.bv||0)<14&&T-(g.t||0)>0.35; if(K==="football"&&M3.show&&M3.show.hint&&M3.show.hint.pre&&b.y<0.05)g.h=0; g.h=hlLerp(g.h==null?1.5:g.h,lo&&w.K==="football"?0.12:K==="baseball"&&b.y<0.05&&!M3.pitching&&!(T-(M3.lp||-9)<0.5&&T>=(M3.lp||0))?0.05:1.45,Math.min(1,dt*7)); p[1]=r*0.6+b.y+g.h } }
   // a pitch: from the hand that let it go to where it crosses, dropping as it goes; a breaking ball starts out and comes back late
   const fl=K==="baseball"&&M3.show.hint&&M3.show.hint.fly; if(fl&&fl[0]<1){ const s=fl[0], a=g.fly||(g.fly=(g.p||p).slice()), zz=1.45, br=fl[3]||0, k=s*(1-s); g.off=[0,0,0]; g.own=own||null; g.wasOwn=false; g.h=1; return g.p=[hlLerp(a[0],fl[1],s)-br*k*1.1*(0.5+s),Math.max(r,hlLerp(a[1],fl[2],s)+k*(br?1.5:0.8)),hlLerp(a[2],zz,s)] } g.fly=null;
   const wasOwn=own||null; if(g.own!==wasOwn){ if(g.p){ const q=g.rb&&Math.hypot(b.x-g.rb[0],b.z-g.rb[2])<4?[b.x-g.rb[0],b.y-g.rb[1],b.z-g.rb[2]]:[0,0,0]; g.off=m3Sub(m3Add(g.p,q),p) }   /* from where it would be by now, or it stops for one picture and leaps after itself */
-     g.own=wasOwn; g.t=T; if(Math.hypot(g.off[0],g.off[1],g.off[2])>4)g.off=[0,0,0] } g.wasOwn=!!own; if(own)g.h=1.5; const f=Math.exp(-dt*16); g.off=m3Mul(g.off,f); p=m3Add(p,g.off); if(p[1]<r)p[1]=r; g.rb=[b.x,b.y,b.z]; g.p=p; return p }
+     g.own=wasOwn; g.t=T; if(Math.hypot(g.off[0],g.off[1],g.off[2])>4)g.off=[0,0,0] } g.wasOwn=!!own; if(own)g.h=1.5; const pa=!own&&K==="football"&&M3.show.hint&&M3.show.hint.ps, pl=pa&&pa[0]<0?-pa[0]/(M3.show.rt||1):0, f=pl?m3ck((pl-dt)/pl,0,1):Math.exp(-dt*16);   /* a pass flies straight from the hand that threw it */
+  g.off=m3Mul(g.off,f); p=m3Add(p,g.off); if(p[1]<r)p[1]=r; g.rb=[b.x,b.y,b.z]; g.p=p; return p }
 
 /* a kicker or returner goes by his name, once his number says who he is */
 function m3Name(w,q,t){ if(w.K!=="football"||!/^(P|K|H|PR|KR)$/.test(t||"")||!w.teams)return t; const tm=w.teams[w.kits[0]&&w.kits[0].fill===q.kit.fill?0:1]; let n=null;
