@@ -7,10 +7,10 @@
    the ticker and the banners go over the picture as before. No WebGL2, or any error: the flat view, as it always was. */
 const M3={ok:null,rec:false,gl:null,men:[],ball:null,hud:[],hint:{},st:new Map(),last:0,err:null,stat:{},buf:[],evs:[],once:new Set(),own:null,show:{}};
 const M3_SPORT={
-  soccer:{len:105,wid:68,px:0.035,py:0.035,fov:27,el:25,zoom:[15,31],ground:"#1d5a2a",men:1.22,h:1.82,stand:[8,4],ball:0.15},
-  football:{len:109.7,wid:48.8,px:0.02,py:0.06,fov:28,el:21,zoom:[13,27],ground:"#1f4f2b",men:1.12,h:1.88,stand:[9,4],ball:0.17,helmet:1,pads:1},
+  soccer:{len:105,wid:68,px:0.035,py:0.035,fov:27,el:23,zoom:[11.5,20],ground:"#1d5a2a",men:1.22,h:1.82,stand:[8,4],ball:0.15},
+  football:{len:109.7,wid:48.8,px:0.02,py:0.06,fov:28,el:20,zoom:[11,20],ground:"#1f4f2b",men:1.12,h:1.88,stand:[9,4],ball:0.17,helmet:1,pads:1},
   basketball:{len:28.65,wid:15.24,px:0.03,py:0.05,fov:30,el:17,zoom:[6.4,9.4],ground:"#15181f",men:1.0,h:2.0,stand:[2.6,1.4],ball:0.125,refl:0.2,tank:1,indoor:1},
-  hockey:{len:61,wid:26,px:0.03,py:0.06,fov:28,el:27,zoom:[8.5,16],ground:"#12161d",men:1.1,h:1.88,stand:[2.2,1.6],ball:0.08,refl:0.22,helmet:1,pads:0.5,skate:1,indoor:1},
+  hockey:{len:61,wid:26,px:0.03,py:0.06,fov:28,el:26,zoom:[7.5,12.5],ground:"#12161d",men:1.1,h:1.88,stand:[2.2,1.6],ball:0.08,refl:0.22,helmet:1,pads:0.5,skate:1,indoor:1},
   baseball:{fan:1,Ww:167,Hw:103.5,fov:30,el:24,zoom:[14,30],ground:"#1f5a2b",men:1.12,h:1.86,stand:[3,3],ball:0.09,cap:1}};
 function m3Kind(){ return (typeof HL_SPORT!=="undefined"&&HL_SPORT&&HL_SPORT.m3)||null }
 function m3On(){ if(!m3Kind()||M3.ok===false)return false; if(typeof S!=="undefined"&&S&&S.view3d==="off")return false;
@@ -70,11 +70,11 @@ void main(){ bool in_=vU.x>0.&&vU.x<1.&&vU.y>0.&&vU.y<1.; vec3 b=in_?pow(texture
 stand:`#version 300 es
 precision highp float; in vec3 vN,vP; in vec2 vU; in float vK; in vec4 vL; out vec4 o; uniform vec3 uH,uA; uniform float uTime,uHype,uGain; uniform sampler2D uT; ${M3_LIT}
 float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
-void main(){ vec3 c; if(vK<.5){ vec2 g=vU/vec2(.62,.95); vec2 id=floor(g); float r=h(id),r2=h(id+7.3); vec2 f=fract(g)-vec2(.5,0.);
+void main(){ vec3 c; if(vK<.5){ vec2 g=vU/vec2(.56,.82); vec2 id=floor(g); float r=h(id),r2=h(id+7.3); vec2 f=fract(g)-vec2(.5,0.);
   float up=uHype*(.5+.5*sin(uTime*(7.+4.*r)+r2*6.3))*.3; f.y-=up; float px=max(fwidth(g.x),fwidth(g.y));
   vec3 cl=r<.42?uH:r<.52?uA:r<.66?vec3(.62):r<.76?vec3(.05,.06,.09):r<.86?vec3(.32,.04,.04):r<.93?vec3(.05,.1,.28):vec3(.6,.42,.12); cl*=.55+.6*r2;
   vec3 sk=mix(vec3(.55,.33,.2),vec3(.16,.08,.045),h(id+3.1)); vec3 st=vec3(.018,.022,.032)*(1.+step(.9,fract(g.y))*1.5);
-  float body=smoothstep(.36,.30,abs(f.x))*step(0.,f.y)*smoothstep(.52,.46,f.y), hd=smoothstep(.17,.13,length((f-vec2(0.,.62))*vec2(1.,.85)));
+  float body=smoothstep(.33,.27,abs(f.x)+max(0.,f.y-.4)*.9)*step(0.,f.y)*smoothstep(.62,.56,f.y), hd=smoothstep(.165,.125,length((f-vec2(0.,.75))*vec2(1.,.72)));
   float arm=uHype>.2&&r2>.35?smoothstep(.07,.04,abs(abs(f.x)-.3))*step(.35,f.y)*step(f.y,.85):0.;
   if(r>.93&&r2>.5){ body=0.; hd=0.; arm=0.; } vec3 near=mix(mix(st,cl,body),sk,max(hd,arm)); vec3 far=mix(st,cl,.5)*.8+sk*.08; c=mix(near,far,smoothstep(.35,1.1,px));
   c*=(.42+.3*h(id*.37)+.35*clamp(1.-vU.y/30.,0.,1.))*uGain; }
@@ -140,11 +140,11 @@ function m3World(W,H){
   else { const r=K==="hockey"?8.5:C.indoor?3:10, ar=(cx,cz,a0,a1)=>{ for(let i=0;i<=8;i++){ const a=a0+(a1-a0)*i/8; loop.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r,Math.cos(a),Math.sin(a)]) } };
     loop.push([-hx,hz*0.7,-1,0]); ar(-hx+r,-hz+r,Math.PI,Math.PI*1.5); ar(hx-r,-hz+r,Math.PI*1.5,Math.PI*2); loop.push([hx,hz*0.7,1,0]) }
   const rim0=loop.slice(), nearL=C.fan?[]:loop.map(q=>[-q[0],-q[1],-q[2],-q[3]]); if(C.fan){ const a=-Math.PI/2-0.86, L0=rim0[0], Rn=rim0[rim0.length-1]; for(let i=0;i<=20;i++){ const t=i/20, b=0.5+t*(Math.PI-1.0); nearL.push([Math.cos(b)*17,Math.sin(b)*15+2,Math.cos(b),Math.sin(b)]) } nearL.unshift([Rn[0],Rn[1],0.75,0.66]); nearL.push([L0[0],L0[1],-0.75,0.66]) }
-  const s=C.indoor?0.62:1, build=loop=>{ const sm=m3Mesh(), sweep=(d0,y0,d1,y1,k,vs)=>{ let u=0; for(let i=0;i<loop.length-1;i++){ const a=loop[i], b=loop[i+1], p=(q,d,y)=>[q[0]+q[2]*d,y,q[1]+q[3]*d], du=Math.hypot(b[0]-a[0],b[1]-a[1])+0.001, L=Math.hypot(d1-d0,y1-y0);
+  const s=C.indoor?0.62:1, build=(loop,near)=>{ const sm=m3Mesh(), sweep=(d0,y0,d1,y1,k,vs)=>{ let u=0; for(let i=0;i<loop.length-1;i++){ const a=loop[i], b=loop[i+1], p=(q,d,y)=>[q[0]+q[2]*d,y,q[1]+q[3]*d], du=Math.hypot(b[0]-a[0],b[1]-a[1])+0.001, L=Math.hypot(d1-d0,y1-y0);
       const A=p(a,d0,y0),B=p(b,d0,y0),D=p(b,d1,y1),E2=p(a,d1,y1); m3Quad(sm,[A,B,D,E2],m3Norm(m3Cross(m3Sub(E2,A),m3Sub(B,A))),k===2?[[u/14,0],[(u+du)/14,0],[(u+du)/14,1],[u/14,1]]:[[u,vs||0],[u+du,vs||0],[u+du,(vs||0)+L],[u,(vs||0)+L]],k); u+=du } };
-  if(K!=="hockey"&&K!=="baseball")sweep(-1.2,0,-1.2,0.95,2); if(K==="baseball")sweep(-3.6,0,-3.6,3.2,1);
+  if(K!=="hockey"&&(K!=="baseball"||near))sweep(-1.2,0,-1.2,0.95,2); if(K==="baseball"&&!near)sweep(-3.6,0,-3.6,3.2,1);
   sweep(0,0,0,1.6*s,1); sweep(0,1.6*s,20*s,12*s,0); sweep(20*s,12*s,20*s,15.5*s,1); sweep(20*s,15.5*s,36*s,28*s,0,40); sweep(36*s,28*s,36*s,34*s,1); if(!C.indoor){ sweep(36*s,34*s,24*s,36*s,1); sweep(24.2*s,35.2*s,24*s,36.2*s,3) } else sweep(35.8*s,30*s,35.8*s,30.6*s,3); return m3Up(sm) };
-  w.stand=build(loop); w.near=build(nearL); w.nearZ=C.fan?14:C.wid/2+C.stand[1]; w.nearX=C.fan?60:C.len/2+C.stand[0];
+  w.stand=build(loop); w.near=build(nearL,1); w.nearZ=C.fan?14:C.wid/2+C.stand[1]; w.nearX=C.fan?60:C.len/2+C.stand[0];
   if(K==="hockey"){ const gl=m3Mesh(); const rx=C.len/2+0.15, rz=C.wid/2+0.15, rr=8.5, P=[]; [[-1,-1,2],[1,-1,3],[1,1,0],[-1,1,1]].forEach(([a,b,q])=>{ for(let i=0;i<=8;i++){ const t=q*Math.PI/2+i/8*Math.PI/2; P.push([a*(rx-rr)+Math.cos(t)*rr,b*(rz-rr)+Math.sin(t)*rr]) } }); P.push(P[0]); w.rink=P;
     for(let i=0;i<P.length-1;i++){ const a=P[i],b=P[i+1], N=m3Norm([a[0]+b[0],0,a[1]+b[1]]); m3Quad(gl,[[a[0],1.1,a[1]],[b[0],1.1,b[1]],[b[0],2.7,b[1]],[a[0],2.7,a[1]]],N,[[0,0],[1,0],[1,1],[0,1]],0) } w.glass=m3Up(gl) }
   // the boards round the pitch: the two clubs' names
@@ -216,7 +216,7 @@ function m3Ball(T){ const [A,B,u]=m3At(T), a=A.ball, b=B.ball; if(!a||!b)return 
 
 /* one man, posed and drawn. B: the ball in the scene (null when he can't see it) */
 function m3Man(q,w,T,dt,B,own){
-  const C=w.C, K=w.K, id=q.id, p=m3Pos(id,T); if(!p)return; const p0=m3Pos(id,T-0.07)||p, p1=m3Pos(id,T+0.07)||p; let s=M3.st.get(id);
+  const C=w.C, K=w.K, id=q.id, p=m3Pos(id,T); if(!p)return; if(q.pose==="bat"){ p[0]=-1.05*C.men; p[1]=0.05 } else if(q.pose==="mitt"){ p[0]=0.1; p[1]=2.1 } const still=q.pose==="bat"||q.pose==="mitt", p0=still?p:m3Pos(id,T-0.07)||p, p1=still?p:m3Pos(id,T+0.07)||p; let s=M3.st.get(id);
   if(!s||Math.hypot(p[0]-s.x,p[1]-s.z)>6||M3.fr-s.fr>30){ s={vx:0,vz:0,ang:null,ph:(strHash(id)%100)/100,h:strHash(id)>>>0}; M3.st.set(id,s) } s.x=p[0]; s.z=p[1]; s.fr=M3.fr;
   let rvx=(p1[0]-p0[0])/0.14, rvz=(p1[1]-p0[1])/0.14; if(Math.hypot(rvx,rvz)>16){ rvx=0; rvz=0 } const kv=Math.min(1,dt*14); s.vx+=(rvx-s.vx)*kv; s.vz+=(rvz-s.vz)*kv;
   const k=C.h/1.85*C.men*(0.96+(s.h%9)*0.01)*(q.solo&&K==="hockey"?1.05:1), sp=Math.hypot(s.vx,s.vz)/k, mine=own===id, o=q.o, sk=!!C.skate, pad=C.pads||0;
@@ -298,7 +298,7 @@ function m3Cam(w,T,dt,men,bl){
   let az=0, el, hw, look=1;   // az 0: from the near side
   if(M3.party&&M3.party.a>0.05){ f[0]=M3.party.x; f[2]=M3.party.z; hw=K==="basketball"?4.2:K==="hockey"?5.5:7; el=11; look=1.2; sh="party" }
   else if(K==="baseball"){ if(hint.pitch){ sh="pitch"; M3.camS=null; const e=[4.2,4.3,-39.5], t=[0,1.0,-1]; return {eye:e,at:t,fov:narrow?17:15.5,cut:M3.camK!=="pitch",k:"pitch"} } hw=m3ck(Math.hypot(f[0],f[2])*0.36,15,30); el=24-m3ck(Math.abs(f[2])/90,0,1)*9; look=0; f[0]*=0.9; f[2]=f[2]*0.8-3; if(bl)look=bl[1]*0.55; sh="field" }
-  else { const n={soccer:8,football:15,basketball:9,hockey:7}[K], d=men.map(q=>Math.hypot((q.x-f[0]),(q.z-f[2])*1.3)).sort((a,b)=>a-b), R=d[Math.min(n,d.length-1)]||10, B=C.zoom; hw=m3ck(R*1.05,B[0],B[1])*(narrow?0.8:1); el=C.el;
+  else { const n={soccer:6,football:13,basketball:9,hockey:6}[K], d=men.map(q=>Math.hypot((q.x-f[0]),(q.z-f[2])*1.3)).sort((a,b)=>a-b), R=d[Math.min(n,d.length-1)]||10, B=C.zoom; hw=m3ck(R*1.05,B[0],B[1])*(narrow?0.8:1); el=C.el;
     if(K==="football"&&hint.los!=null){ sh="beh"; az=hint.dir>0?-Math.PI/2:Math.PI/2; el=19; hw=m3ck(hw*0.92,12.5,19); look=0.6; const bx=bl?bl[0]:0, bk=hint.dir; f[0]=(ah?ah.x:bx)+bk*3; f[2]*=0.72 }
     else { sh="side"; f[0]*=0.97; f[2]=f[2]*0.55 } }
   let S=M3.camS; const cut=!S||M3.camK!==sh||S.dir!==(hint.dir||0); if(cut)S=M3.camS={x:f[0],z:f[2],hw,el,az,look,dir:hint.dir||0,y:0}; else { const k=Math.min(1,dt*(sh==="field"?3.6:2.6)), kz=Math.min(1,dt*1.1); S.x+=(f[0]-S.x)*k; S.z+=(f[2]-S.z)*k; S.hw+=(hw-S.hw)*kz; S.el+=(el-S.el)*kz; S.look+=(look-S.look)*k }
@@ -332,9 +332,9 @@ function m3Frame(x,W,H,dpr,draw,key){
   const amb=C.indoor?[0.44,0.45,0.5]:[0.34,0.4,0.5], fog=C.indoor?[0.012,0.014,0.022]:[0.012,0.018,0.035], wet=!C.indoor&&typeof wxLiveNow==="function"&&(()=>{ const s=wxSkin(wxLiveNow()); return s&&s.fall==="rain" })(), refl=(M3.q?0:C.refl||0);
   const set=P=>{ g.useProgram(P.p); const u=P.u; if(u.uVP)g.uniformMatrix4fv(u.uVP,false,VP); if(u.uLP)g.uniformMatrix4fv(u.uLP,false,LP); if(u.uSun)g.uniform3fv(u.uSun,sun); if(u.uEye)g.uniform3fv(u.uEye,eye); if(u.uAmb)g.uniform3fv(u.uAmb,amb); if(u.uFog)g.uniform3fv(u.uFog,fog); if(u.uFogD)g.uniform1f(u.uFogD,C.indoor?0.0062:0.0048); if(u.uShOn)g.uniform1f(u.uShOn,shOn?1:0); if(u.uSh){ g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D,M3.sh.t); g.uniform1i(u.uSh,3); g.activeTexture(g.TEXTURE0) } return u };
   let u=set(M3.P.sky); g.uniform3fv(u.uS0,fog); g.uniform3fv(u.uS1,C.indoor?[0.002,0.002,0.004]:[0.006,0.014,0.05]); g.depthMask(false); g.bindVertexArray(M3.nv); g.drawArrays(g.TRIANGLES,0,3); g.depthMask(true);
-  u=set(M3.P.stand); g.uniform3fv(u.uH,m3Kit(w.kits[0]).shirt); g.uniform3fv(u.uA,m3Kit(w.kits[1]).shirt); g.uniform1f(u.uTime,(now%600000)/1000); M3.hype=hlLerp(M3.hype||0,M3.party?1:0.08,Math.min(1,dt*3)); g.uniform1f(u.uHype,M3.hype); g.uniform1f(u.uGain,C.indoor?1.15:1); g.bindTexture(g.TEXTURE_2D,w.ads); g.uniform1i(u.uT,0); mesh(w.stand); if(eye[2]<w.nearZ&&Math.abs(eye[0])<w.nearX)mesh(w.near);
   if(refl){ set(M3.P.seg); segs(M3.P.seg,-1); g.clear(g.DEPTH_BUFFER_BIT); g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA) }
   u=set(M3.P.ground); g.uniform3fv(u.uG,m3Col(C.ground)); g.uniform1f(u.uRef,refl); g.uniform1f(u.uWet,wet?1:0); g.uniform1f(u.uTurf,C.indoor?0:1); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D,w.dtex); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D,w.tex); g.uniform1i(u.uT,0); g.uniform1i(u.uD,1); mesh(w.ground); g.disable(g.BLEND);
+  u=set(M3.P.stand); g.uniform3fv(u.uH,m3Kit(w.kits[0]).shirt); g.uniform3fv(u.uA,m3Kit(w.kits[1]).shirt); g.uniform1f(u.uTime,(now%600000)/1000); M3.hype=hlLerp(M3.hype||0,M3.party?1:0.08,Math.min(1,dt*3)); g.uniform1f(u.uHype,M3.hype); g.uniform1f(u.uGain,C.indoor?1.15:1); g.bindTexture(g.TEXTURE_2D,w.ads); g.uniform1i(u.uT,0); mesh(w.stand); if(eye[2]<w.nearZ&&Math.abs(eye[0])<w.nearX)mesh(w.near);
   set(M3.P.seg); segs(M3.P.seg,1);
   g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
   if(M3.nq.length){ u=set(M3.P.num); g.bindTexture(g.TEXTURE_2D,M3.nt); g.uniform1i(u.uT,0); g.bindBuffer(g.ARRAY_BUFFER,M3.nb); g.bufferData(g.ARRAY_BUFFER,new Float32Array(M3.nq),g.DYNAMIC_DRAW); g.bindVertexArray(M3.nv); g.drawArrays(g.TRIANGLES,0,M3.nq.length/11) }
