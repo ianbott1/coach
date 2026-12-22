@@ -116,9 +116,11 @@ function m3Prog(vs,fs){ const g=M3.gl, p=g.createProgram(); [[g.VERTEX_SHADER,vs
     if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw new Error("shader: "+g.getShaderInfoLog(h)); g.attachShader(p,h) });
   g.linkProgram(p); if(!g.getProgramParameter(p,g.LINK_STATUS))throw new Error("link: "+g.getProgramInfoLog(p));
   const u={}, n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS); for(let i=0;i<n;i++){ const a=g.getActiveUniform(p,i); u[a.name]=g.getUniformLocation(p,a.name) } return {p,u} }
+/* a machine with no graphics chip draws this on its processor, at a frame every two or three seconds (measured): it gets the flat view at once */
+function m3NoGpu(g){ try{ const e=g.getExtension("WEBGL_debug_renderer_info"), n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)||""); return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(n) }catch(e){ return false } }
 function m3Init(){
   if(typeof document==="undefined"||!document.createElement)return false; const c=document.createElement("canvas"); if(!c||!c.getContext)return false;
-  const g=c.getContext("webgl2",{antialias:true,alpha:false,powerPreference:"high-performance",failIfMajorPerformanceCaveat:!M3.soft}); if(!g)return false;
+  const g=c.getContext("webgl2",{antialias:true,alpha:false,powerPreference:"high-performance",failIfMajorPerformanceCaveat:!M3.soft}); if(!g)return false; if(!M3.soft&&m3NoGpu(g)){ M3.err="no graphics chip"; const e=g.getExtension("WEBGL_lose_context"); if(e)e.loseContext(); return false }
   c.addEventListener("webglcontextlost",e=>{ e.preventDefault(); M3.ok=false }); c.addEventListener("webglcontextrestored",()=>{ M3.ok=null; M3.world=null });
   M3.gl=g; M3.cv=c; M3.P={seg:m3Prog(M3_VS.seg,M3_FS.seg),segD:m3Prog(M3_VS.seg,M3_FS.depth),ground:m3Prog(M3_VS.mesh,M3_FS.ground),stand:m3Prog(M3_VS.mesh,M3_FS.stand),glass:m3Prog(M3_VS.mesh,M3_FS.glass),sky:m3Prog(M3_VS.sky,M3_FS.sky)};
   // one round-ended limb, stretched between two points by the vertex shader
@@ -516,7 +518,8 @@ function m3Sky(w){ if(w.sky)return w.sky; const N={sun:[0.38,1,0.45],sunC:[1.5,1
 /* called before each picture: the clock stands still for as long as the hold lasts */
 function m3Hold(){ const R=M3.rp; if(!R)return; const L=typeof live!=="undefined"?live:null; if((R.c||null)!==(HL.cur||null)||(!R.c&&(!L||!L.pb||L.pb.d!==R.d||L.pb.frozen!=null))||(L&&!L.done&&L.paused)){ m3HoldEnd(false); return }
   const n=Date.now(), d=Math.max(0,Math.min(n-R.last,R.ms-R.el)); R.last=n; R.el+=d; if(R.c)HL.t0+=d; else L.pb.at+=d; M3.cel=R.stop?0:Math.min(R.el,R.cel)/1000; if(R.el>=R.ms-0.5)m3HoldEnd(false) }
-function m3Watch(now){ const d=now-(M3.wt||now); M3.wt=now; if(d<=0||d>2500||M3.skipW||(typeof document!=="undefined"&&document.hidden)){ M3.wn=0; M3.ws=0; M3.skipW=0; return } M3.wn=(M3.wn||0)+1; M3.ws=(M3.ws||0)+d;
+function m3Watch(now){ const d=now-(M3.wt||now); M3.wt=now; if(d>2500&&!M3.skipW&&!(typeof document!=="undefined"&&document.hidden)){ M3.wb=(M3.wb||0)+1; if(M3.wb>=2){ M3.ok=false; M3.err="slow: "+Math.round(d)+" ms a frame"; return } } else if(d>0&&d<=2500)M3.wb=0;
+  if(d<=0||d>2500||M3.skipW||(typeof document!=="undefined"&&document.hidden)){ M3.wn=0; M3.ws=0; M3.skipW=0; return } M3.wn=(M3.wn||0)+1; M3.ws=(M3.ws||0)+d;
   if(M3.wn>=45||(M3.ws>2000&&M3.wn>=5)){ const a=M3.ws/M3.wn; M3.wn=0; M3.ws=0; M3.ms=a; if(a>42){ M3.q=a>130?3:(M3.q||0)+1; if(M3.q>=3){ M3.ok=false; M3.err="slow: "+Math.round(a)+" ms a frame" } } } }
 function m3Frame(x,W,H,dpr,draw,key){
   const w=M3.ask?m3World(M3.ask.W,M3.ask.H):m3World(W,H), dx=w.dx, RP=M3.rp&&M3.rp.el>M3.rp.cel?M3.rp:null; M3.kind0=w.K; if(RP&&!RP.on){ RP.on=1; M3.buf=RP.tape; M3.evs=RP.evs; M3.st.clear(); M3.bst=null; M3.party=null; M3.camK=null; M3.camS=null; M3.tr=[]; M3.wipe=HLK.now } if(!RP){ dx.setTransform(1,0,0,1,0,0); dx.clearRect(0,0,w.dc.width,w.dc.height); dx.setTransform(w.dk,0,0,w.dk,0,0); if(typeof wxPaintTint==="function")wxPaintTint(dx,W,H) }
