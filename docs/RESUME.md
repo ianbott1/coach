@@ -18,6 +18,17 @@ the illusion, and fix that.
 
 **Next action:** queue item 1 below, then down the list. Film every change with a real GPU before calling it done.
 
+**Since then (05:45, 22 December):** soccer clubs play in their own shirts (`M3_SHIRT`: stripes, hoops, halves, quarters, sleeves) in the
+match and in their photos; grounds fit the club (`m3Size`: English soccer by division, colleges by conference), with pylons, trees and
+streets round the small ones; the batter drops his bat; the hold before a hockey draw no longer takes time from the play after it
+(`sc-motion hockey` back to MATCH, 11.9% against a bar of 12%). `m3Legs` follows each clip's own pace: at Very Fast, football's man at the
+ball was more than 2 m behind it 34% of the time, now 2%. A machine with no graphics chip goes straight to the flat view. FIXED, AND SERIOUS:
+the slow-machine check counted the wait between two pictures as a slow frame, so a fast phone could lose 3D for good (seen in baseball at
+390 px); it times the frame itself now. Measured on this Mac: about 60 frames a second in all seven at phone and desktop size; sound
+present in five sports, none when off, silent when paused. The freeze is the seven fast goldens, the 38 tests that touch the
+match view (`run-all.js --fast --only`) and `three-d.js`. NO full tier: `git diff e6d2b29f -- src` holds display files only, and CLAUDE.md says a tier
+runs only when it could find what the targeted tests can't.
+
 **Since then (04:50, 22 December):** baseball's sides change over from their dugouts; every player's page opens on the man himself in
 3D (drag to turn him); the title page has the ground and your club's men on it; the soccer referee keeps out of the play; a cut to
 hockey's faceoff with the lines set; bright shirts get plain trousers. Then a detector (scratch tool, 60 s a sport, counted from the

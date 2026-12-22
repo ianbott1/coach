@@ -8805,3 +8805,23 @@ man who hit that one.
   pre-existing. `fb-motion` MATCHes run alone. The two full football goldens move in `universe`, which is
   pre-existing staleness: the committed fast and full records of pro football already differ there for the same
   case.
+
+## The 3D match view (branch `match-3d`, 21 to 22 December 2026, engine 59 unchanged)
+
+Display only. Every sport still draws its match through its own flat code in `72_highlights.js`; the 3D view RECORDS those calls
+(`hlPlayer`, the ball, the banners) as metres and draws the result with WebGL2. No library, nothing downloaded. Where WebGL2 is missing, the
+machine has no graphics chip (`m3NoGpu`), or frames run slow (`m3Watch`), the flat drawing is what you see. There is a switch under the picture.
+
+- `97_match3d.js`: the world (ground texture, stands, sky, light), the stream (`M3.buf`, shown `M3_LAG` = 0.3 s late so a man's next step is known),
+  cameras, and the man himself (`m3Man`, one if-chain of poses). `97_men3d.js`: bodies, heads, hair and the shaders. `97_photo3d.js`: player photos.
+  `97_show3d.js`: officials, benches, the opener, replays, sound. `97_huddle3d.js`: the huddle, the result card, a player's page, the title page.
+- **The stream is late, so anything timed must travel in it**: `m3Hint({...})` while drawing, read back from `M3.show.hint`. Reading live state while
+  drawing in 3D is 0.3 s early.
+- `m3Stop(key,ms)`: a stoppage the match clock waits for. `m3Hint({cutk:key})`: a television cut, which clears the men's state.
+- `m3Legs`: nobody covers ground faster than a man of his sport can, times the watch speed or the clip's own pace. If the whole side has moved more than 6.5 m in a
+  frame it is a cut, not a run. `m3Loft`: a ball that changes hands in one frame is thrown. Baseball's `bsWarp` runs the plays near life and squeezes the waits.
+- `m3Size` and `M3_SHIRT` are the two tables to edit for a club's ground or shirt. A club not listed gets a plain shirt.
+- **The slow check times a frame from its start to the browser's next turn to draw.** Its first version timed from one picture to the next, so
+  a page that drew now and then looked slow and lost 3D for good on a fast machine.
+- Headless Chromium draws in software, so browser tests see the flat view. For the 3D view launch with `--use-angle=metal` (`test/three-d.js`).
+- If this Mac's screen and sound are asleep, the browser's audio clock stands still and a sound check records nothing: add `--disable-audio-output`.
