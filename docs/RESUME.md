@@ -10,7 +10,12 @@ How it works: `src/core/97_match3d.js`, WebGL2, no library. hlPlayer, hlDot and 
 (`M3.rec`); the sport's `pitch()` is the ground texture; other canvas drawing lands on a clear sheet over the turf.
 Display only: goldens must not move. Capture tool: `tools/measure/shot-3d.js`.
 
-**Next action:** build the first unfinished item of the queue below, in order.
+**Next action:** build football (queue item 3), then basketball, hockey and soccer, baseball, in that order.
+
+**Done so far (23:08, 21 December):** items 1, 2, 2b and most of 7. Sculpted men (`97_men3d.js`), 3D photos from the same
+look (`97_photo3d.js`), real balls, moving nets, reaction shots, slow-motion replays, the flat switch. `test/three-d.js`
+passes (pause, skip and speed inside a replay, and a page with no WebGL2). Soccer's fast golden matched at `8b466605`;
+the goldens have not been rerun since. Not tested on a real phone.
 
 ### THE UNBLOCKED QUEUE
 - 1. Safe to ship: software-GL falls back to flat, frame-time watchdog, 3D/flat switch, weather in 3D, 390px, forced fallback, duplicate player keys, canvas drawing that should not lie on turf.
@@ -27,6 +32,9 @@ Display only: goldens must not move. Capture tool: `tools/measure/shot-3d.js`.
 
 ### DECIDED OVERNIGHT, FOR REVIEW
 - 3D is on by default where a real GPU is present, with a switch back to flat.
+- The 3D or flat choice is kept per device (`coach_view`), not in the save.
+- Replays play at the slow and normal speeds only.
+- 3D photos take the place of the drawn faces only where 3D works; the drawn faces stay as the fallback.
 
 ### WAITING ON IAN
 - Merging round 172. Whether 3D ships on by default. The engine number for the dormant 63 work.
