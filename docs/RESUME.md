@@ -16,9 +16,10 @@ working through the night and making improvements into I check back in. There is
 make these the best games in the world!" So this list has no end tonight: when it runs out, film a game, find what breaks
 the illusion, and fix that.
 
-**Next action (22 December, late morning): the rest of step 2, then step 3, of `docs/AUDIT-3D-2026-12-22.md`.** Which way a man faces
-while he runs ("runs fast sideways or backwards", worst in soccer) and "spins on the spot": turn his body at a rate legs allow. Then step
-3: saves made with the body, catches at the fingertips, blocking. Measure with `m3-capture.js` then `m3-judge.js`. 3D LEADS; 2D later.
+**Next action (22 December, 10:50): the rest of step 3 of `docs/AUDIT-3D-2026-12-22.md`.** Football catches at the fingertips, in stride,
+with the defender contesting; then blocking with contact; then soccer keepers (`m3Shot` already tells them where the shot goes) and a high
+hockey shot to prove the glove. Baseball still has no momentum. Measure with `m3-capture.js` then `m3-judge.js`. 3D LEADS; 2D later.
+DONE: turning with weight, and the hockey butterfly (`m3Shot`, `A.fly`, `97_match3d.js`).
 DONE: step 2, momentum and planted feet (`m3Stride`, and `s.pl` in `m3Man`, `97_match3d.js`; table in the audit doc).
 DONE: step 1, real speed at every setting, saving time by cutting (`hlReel`, `hlLife` in `97_highlights.js`; table in the audit doc).
 DONE: trunk and limbs measured off a real human mesh (MakeHuman, CC0; `M3_LIMB`, `M3_TRK` in `97_men3d.js`). Blender is not needed: its
