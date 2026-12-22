@@ -16,16 +16,16 @@ working through the night and making improvements into I check back in. There is
 make these the best games in the world!" So this list has no end tonight: when it runs out, film a game, find what breaks
 the illusion, and fix that.
 
-**Next action (08:45, 22 December; Ian is up and has tried the frozen copy in `dist/try/`; do not rebuild into it).** His verdict: the 3D is
-good to look at and "HIGHLY unrealistic". ROUND 172 IS LIVE (`e6d2b29f`). From now on 3D LEADS and the 2D view is adjusted to match it.
-What he reported, in order: (1) the picture shrinks when the view is switched: it must always be full size (reproduced: leaving Full match
-takes it from 1070 px to 630, and a resized window keeps the old size); (2) arms that look criss-crossed; (3) AUDIT every game with clips of
-everything that breaks physics (men sliding, the ball turning for no reason, goalies turning away from shots, catches away from the hands),
-then a fix plan; (4) men look like dolls, and the chest looks like breasts (`m3TrunkSdf`); (5) maybe the bears, the capybara and Pearl in 3D:
-three stills for him to judge. The audit is a measuring tool on the 3D stream first, film second, every finding tagged by layer (the sport's
-own choreography, the 3D poses, the ball). DONE this morning: home run greeting, the reliever's walk in, soccer men at the ready, and the
-slow-machine guard (3D is no longer lost for good after one bad moment). SET ASIDE for the above, not forgotten: the knee seam in close-ups,
-staff photos in 3D. Never push, publish or merge.
+**Next action (09:45, 22 December): step 1 of the plan in `docs/AUDIT-3D-2026-12-22.md`: the 3D plays at real speed at every setting and
+saves time by CUTTING quiet stretches, not by speeding up.** Today Normal is 2x, Fast 4x, Rapid 10x (`FULL_RT`,
+`hlEvAmb` in `97_highlights.js`; basketball's `playback`, football's `fullRT` in `72_highlights.js`). Keep Normal's length. Test:
+`tools/measure/m3-capture.js` then `m3-judge.js`, under 1% of man-time past human speed in every sport. Then step 2, the legs layer in the
+3D follower. ROUND 172 IS LIVE (`e6d2b29f`). 3D LEADS; 2D is adjusted to match it later.
+DONE this morning: the audit of all seven games, clips in `dist/reel/audit/` (gitignored); keepers and catchers face the ball; one
+keeper stays one man; folded arms; the chest; full-size picture. `dist/try/` is the frozen copy Ian played first,
+`dist/try2/` the build with these fixes: rebuild into neither. WITH IAN, and blocking nothing in steps 1 to 3: whether to install Blender
+and MPFB for a real body (step 4), and whether the bears, Pearl and the capybara go into the 3D. SET ASIDE, not forgotten:
+the knee seam in close-ups, staff photos in 3D. Never push, publish or merge.
 
 **Since then (07:23, 22 December), and the freeze:** clubs in a change kit keep their own colour (numbers, trim, caps, helmets), and so do
 fans, flags, boards and the big screen; a touchback is caught and knelt; the camera closes on the man under a kick; a home run's replay
