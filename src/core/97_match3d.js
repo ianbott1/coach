@@ -293,7 +293,7 @@ function m3Man(q,w,T,dt,B,own){
   if(K==="football"){ const on=q.pose==="block"&&sp<4?1:0; s.hv=(s.hv||0)+(on-(s.hv||0))*Math.min(1,dt*(on?3:5)); if(s.hv>0.01){ const z=p[1]; p[0]+=s.hv*(0.2*Math.sin(T*1.9+z*1.3)+0.1*Math.sin(T*3.7+z*2.1)); p[1]+=s.hv*0.17*Math.sin(T*1.5+z*0.8) } }
   // what he's doing
   const A={tw:0,cr:0,lean:null,jump:0,tilt:0,ta:0,L:null,R:null,wL:0,wR:0,foot:null,wF:0,wide:0,face:null,st:0,stU:0,bat:null}, arm=(side,t,wt)=>{ if(wt>A["w"+side]){ A[side]=t; A["w"+side]=wt } }, loc=v=>{ const f=v[0]-p[0], z=v[2]-p[1]; return [(f*Math.cos(s.ang)+z*Math.sin(s.ang))/k,(-f*Math.sin(s.ang)+z*Math.cos(s.ang))/k,v[1]/k] };
-  const foe=!xt&&M3.lastRel&&own&&!mine&&q.kit.fill!==(own.split("|")[0]), keeper=q.solo&&(K==="soccer"||K==="hockey"), slow=1-m3ck((sp-1.5)/3,0,1);
+  const foe=!xt&&M3.lastRel&&own&&!mine&&q.kit.fill!==(own.split("|")[0]), keeper=(q.pose==="one"?M3.ask&&M3.ask.gk:q.solo)&&(K==="soccer"||K==="hockey"), slow=1-m3ck((sp-1.5)/3,0,1);
   if(q.pose==="line"||q.pose==="ready"||q.pose==="under"){ const to=sp<1.1?1:0; s.set=s.set==null||M3.fr-s.sf>30?to:s.set+(to-s.set)*Math.min(1,dt*(to?5.5:9)); s.sf=M3.fr; const v=hlEase(m3ck(s.set,0,1));   // he gets down into his stance once he's there
     if(v>0.02){ if(q.pose==="line"){ A.cr=0.8*v; A.lean=0.05+v; arm("R",[0.62,0.1,0.1],v); arm("L",[0.35,-0.2,0.55],v); A.wide=0.12*v }
       else if(q.pose==="ready"){ A.cr=0.32*v; A.lean=0.05+0.3*v; arm("R",[0.34,0.18,0.78],v); arm("L",[0.34,-0.18,0.78],v); A.wide=0.08*v }
@@ -302,7 +302,7 @@ function m3Man(q,w,T,dt,B,own){
       const st=s.at("str",0.5), n=s.h%7, a=T*(8+st*3)+n, j=0.09*Math.sin(T*5.3+n*1.7), up=0.08*Math.sin(T*3.1+n); A.cr=0.26+0.18*st+0.05*Math.sin(T*2.7+n); A.lean=0.32+0.3*st+0.08*Math.sin(T*2.2+n*2); A.wide=0.13; arm("L",[0.5+j,-0.17,1.26+up],1); arm("R",[0.5-j,0.17,1.26-up],1); A.tw=0.16*Math.sin(T*2.9+n);
       const sd=Math.sin(a)>0?1:-1; A.foot=[0.06*Math.cos(a),sd*0.24,0.15*Math.abs(Math.sin(a))]; A.footSide=sd; A.wF=0.9; A.face=q.pu } }
   else if(q.pose==="beat")m3BeatPose(q,A,arm,s,T);
-  else if(q.pose==="hud")m3AskPose(q,A,arm,s,T,K);
+  else if(q.pose==="hud")m3AskPose(q,A,arm,s,T,K); else if(q.pose==="one")m3OnePose(q,A,arm,s,T,K);
   else if(q.pose==="throwin"){ const u=q.pu, t=-u, held=u>1.15; A.face=held&&sp>0.6?null:p[1]>0?-Math.PI/2:Math.PI/2; const h=m3Keys(t,[[-1.2,0.3,1.16],[-0.75,0.16,2.02],[-0.3,-0.2,1.9],[0,0.42,1.98],[0.2,0.5,1.35],[0.6,0.24,1.0]]); arm("L",[h[0],-0.12,h[1]],1); arm("R",[h[0],0.12,h[1]],1); A.lean=m3Keys(t,[[-1.2,0.05],[-0.3,-0.2],[0.05,0.38],[0.6,0.08]])[0]; if(t>-0.8&&t<0.5){ A.foot=[0.26*m3Bump(t,-0.8,-0.4,0.1,0.5),0.1,0]; A.footSide=1; A.wF=m3Bump(t,-0.8,-0.4,0.1,0.5) } }
   else if(q.pose==="wall"){ if(sp<2){ A.face=B?Math.atan2(B[2]-p[1],B[0]-p[0]):null; arm("L",[0.17,0.02,0.84],0.95); arm("R",[0.19,-0.02,0.86],0.95); A.lean=0.06; const t=-q.pu-((s.h%4)*0.04); if(t>0&&t<0.55){ A.jump=0.34*(1-Math.pow((t-0.27)/0.28,2)); if(A.jump<0)A.jump=0 } } }
   else if(q.pose==="plead"){ { const R=typeof M3X!=="undefined"&&M3X.st.ref; if(R)A.face=Math.atan2(R[1]-p[1],R[0]-p[0]) } const b=Math.sin(T*2.3+s.h), g=(T*0.4+(s.h%10)/10)%1<0.62; if(g){ arm("L",[0.34,-0.34,1.12+0.05*b],0.95); arm("R",[0.34,0.34,1.12-0.05*b],0.95); A.lean=0.05 } else { arm("L",[0.12,-0.02,1.62],0.9); arm("R",[0.12,0.02,1.62],0.9); A.lean=-0.05 } }
@@ -358,7 +358,7 @@ function m3Man(q,w,T,dt,B,own){
     else { arm("R",[0.3,0.14,2.02],a); arm("L",[0.2,-0.26,1.02],a) } if(a>0.4&&sp<1.6&&M3.eye&&M3.camK==="party")A.face=Math.atan2(M3.eye[2]-p[1],M3.eye[0]-p[0]) }
   // which way he faces: the way he runs, or the ball when he's slow or backing off from it
   const inRow=!!(M3.op&&M3.show.hint&&M3.show.hint.op&&o.dir!=null), toB=inRow?o.dir:B?Math.atan2(B[2]-p[1],B[0]-p[0]):o.dir!=null?o.dir:0, run=Math.atan2(s.vz,s.vx), back=Math.abs(Math.atan2(Math.sin(run-toB),Math.cos(run-toB)));
-  let want=mine||(sp>(K==="basketball"&&foe?5.5:2.2)&&!(back>1.75&&sp<4.5))?(sp>0.8?run:(s.ang==null?toB:s.ang)):toB; if(A.face!=null&&(sp<3||q.pose))want=A.face; if(K==="basketball"&&mine&&sp<1.2)want=Math.atan2(-p[1],(p[0]<0?-1:1)*C.len*0.445-p[0]);
+  let want=mine||(sp>(K==="basketball"&&foe?5.5:2.2)&&!(back>1.75&&sp<4.5))?(sp>0.8?run:(s.ang==null?toB:s.ang)):toB; if(A.face!=null&&(sp<3||q.pose))want=A.face; if(K==="basketball"&&mine&&sp<1.2&&q.pose!=="one")want=Math.atan2(-p[1],(p[0]<0?-1:1)*C.len*0.445-p[0]);
   if(inRow)s.ang=want=o.dir; if(s.ang==null)s.ang=want; else { let d=Math.atan2(Math.sin(want-s.ang),Math.cos(want-s.ang)); s.ang+=d*Math.min(1,dt*(sp>3?9:6.5)) }
   const an0=s.ang+(A.spin||0), ca=Math.cos(an0), sa=Math.sin(an0); let F=[ca,0,sa], R=[-sa,0,ca], U=[0,1,0]; const base=[p[0]+(A.shift||0)*ca*k,A.jump*k,p[1]+(A.shift||0)*sa*k];
   if(A.roll){ const c=Math.cos(A.roll), n=Math.sin(A.roll); U=[R[0]*n,c,R[2]*n]; R=[R[0]*c,-n,R[2]*c] }
@@ -404,7 +404,7 @@ function m3Man(q,w,T,dt,B,own){
   q.head=[top[0],top[1]+(inRow?0.13:0.28)*k,top[2]]; q.w=p; q.hand=hands[lt?0:1]; q.handL=hands[lt?1:0]; q.k=k; q.ang=s.ang; q.jump=A.jump; q.chest=TV([0.27,0.14,1.13-0.3*cr]); q.sp=sp;
 }
 /* where the ball is in the scene: in a man's hands, at his feet, or in the air between */
-function m3BallAt(w,T,dt,own,men){ const b=m3Ball(T); if(!b)return null; const K=w.K, C=w.C, g=M3.bst=M3.bst||{off:[0,0,0]}, r=C.ball; let p=[b.x,r+b.y,b.z]; const m=own&&men.find(q=>q.id===own&&q.chest);
+function m3BallAt(w,T,dt,own,men){ const b=m3Ball(T); if(!b)return null; const K=w.K, C=w.C, g=M3.bst=M3.bst||{off:[0,0,0]}, r=C.ball; let p=[b.x,r+b.y,b.z]; const m=own&&men.find(q=>q.id===own&&q.chest); if(M3.ask&&M3.ask.one!=null&&!M3.ask.hold)return g.p=[b.x,r,b.z]; if(M3.ask&&M3.ask.one!=null&&m&&m.hand)return g.p=K==="baseball"?m3Add(m.hand,m3Mul(m.hf||[0,0,0],0.08*(m.k||1))):m3Mul(m3Add(m.hand,m.handL),0.5);
   if(K==="basketball"){ const rx=(b.x<0?-1:1)*C.len*0.445, dr=Math.hypot(b.x-rx,b.z);
     if(own){ p[1]=r+(M3.show.kn?Math.min(0.95,b.y*2.1):b.y*2.1); g.shot=null; g.rim=null; const e=M3.evs.find(e=>e.id===own&&e.kind==="rel"&&e.shot&&T-e.t>-0.24&&T<e.t+0.02); if(e&&m)p=[hlLerp(m.hand[0],m.handL[0],0.35),hlLerp(m.hand[1],m.handL[1],0.35)+0.1,hlLerp(m.hand[2],m.handL[2],0.35)] }
     else { if(g.d0==null||g.wasOwn){ g.d0=Math.max(0.5,dr); g.air=T } const u=m3ck(1-dr/g.d0,0,1), lift=b.y; if(lift>0.05)g.shot=1; if(dr<0.45&&g.shot&&!g.rim)g.rim=T; if(g.rim){ const t=T-g.rim; p[1]=dr<0.6?Math.max(r,3.05-4.9*t*t):Math.max(r+1.1,3.2-3*t) } else p[1]=g.shot?hlLerp(2.35,3.12,u)+lift*0.55:1.35+lift } }
