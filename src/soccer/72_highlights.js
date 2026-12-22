@@ -776,7 +776,7 @@ const HL_SPORT=(function(){
       if(wrong){ dir=-dir; Z=best(1.9+rr(7),0.4+rr(8),tc-rt) } else if(Z.sh<want)Z.x=Math.max(0,Z.x-(want-Z.sh)) }
     else { aim(); const by=how==="over"?hG-HB:Math.abs(lt)-3.67; watch=by>(how==="over"?0.75:1.25); if(watch)Z=Object.assign({},Z,{e:0,x:how==="wide"?Math.min(0.9,Z.x):0,j:0,cr:0.3,ln:0.15}) }
     if(spread)Z=Object.assign({},Z,{e:Math.min(Z.e,0.75)});
-    const S0=rt+late, dive=!watch&&(Z.e>0.45||Z.j>0.1), T0=Math.max(S0+(sv?0.05:0.22),tc), tl=Math.max(0.15,0.46*(1.5-Z.e))+0.5*Math.sqrt(Math.max(0,Z.j)), ty=sv?(tip?"over":corner?"wide":spread?"gather":rr(9)<0.4+0.55*G("han",0.5)-0.12*cl(Z.x,0,2)?"hold":"gather"):how;
+    const S0=rt+late, dive=!watch&&(Z.e>0.45||Z.j>0.1), T0=Math.max(S0+(sv?0.05:0.22),tc), tl=(dive?Math.max(0.15,0.46*(1.5-Z.e)):0.15)+0.5*Math.sqrt(Math.max(0,Z.j)), ty=sv?(tip?"over":corner?"wide":spread?"gather":rr(9)<0.4+0.55*G("han",0.5)-0.12*cl(Z.x,0,2)?"hold":"gather"):how;
     /* where the ball goes from there: off his hands, the post, a defender's shin, the net or past them all */
     const hitT=sv?tc:how==="goal"?tAt(-1.2):how==="post"?tAt(0.1):how==="blocked"?tAt(0.4):tAt(-7), hp=path(hitT), sg=Math.sign(hp[1])||dir, slide=Z.x>0.25?0.5:0.2, us=(0.968-0.36*Z.cr+0.46)*k, rest=[oc+0.12,l0+dir*(Z.x+slide+(dive?us+0.4*k:0.35)),0.15];
     const vel=ty==="over"?[-(2.4+oc*2.2),dir*0.8,4.6]:ty==="wide"?(()=>{ const need=Math.max(0.6,4.15-Math.abs(hp[1])), tt=Math.max(0.3,need/8.5); return [-(oc+0.5)/tt,(hp[1]<0?-1:1)*need/tt,1.6] })():how==="goal"?[-1.4,0,0.2]:how==="post"?[7.5,sg*-3.2,1.2]:how==="blocked"?[9,sg*5,3.2]:[-0.6,0,0];
@@ -790,7 +790,7 @@ const HL_SPORT=(function(){
       if(g>0){ const m=Math.pow(g,1.3); S.e=Z.e*m; S.x=Z.x*Math.pow(g,1.15); S.j=Z.j*Math.sin(Math.PI/2*cl((g-0.35)/0.65,0,1)); S.cr=hlLerp(S.cr,Z.cr,ez(g*1.3))+(dive?0.22*m3Bump(g,0,0.22,0.3,0.62):0); S.ln=hlLerp(S.ln,Z.ln,g); S.aw=watch?0:ez((g-0.1)/0.6); S.dv=dive?ez((g-0.3)/0.6):0; S.top=S.dv }
       if(z>0){ if(dive){ const q=cl(z/tl,0,1); S.e=hlLerp(Z.e,1.5,ez(q)); S.j=Math.max(0,Z.j*(1-q*q)); S.x=Z.x+slide*(1-Math.exp(-z*4)); S.cr=hlLerp(Z.cr,0.35,ez(q)); S.top=1-0.4*ez((z-tl)/0.4);
           const y=ez((z-up0)/(up1-up0)); if(z>up0){ S.e=1.5*(1-y); S.x+=0.95*k*ez((z-up0)/(up1-up0)); S.cr=0.35+0.75*m3Bump(z,up0,up0+0.45,up0+0.55,up1+0.25); S.dv=1-ez((z-up0)/0.55); S.ln=0.15+0.4*m3Bump(z,up0,up0+0.45,up0+0.6,up1+0.2) } }
-        else { const y=ez((z-0.12)/0.5); S.cr=hlLerp(Z.cr,0.08,y); S.ln=hlLerp(Z.ln,cat?0.12:0.05,y); S.j=Z.j*(1-ez(z/0.25)); S.e=Z.e*(1-y); S.wd=0.16*(1-y); S.rd=1-y }
+        else { const y=ez((z-(ty==="gather"?tg:0.12))/0.5); S.cr=hlLerp(Z.cr,0.08,y); S.ln=hlLerp(Z.ln,cat?0.12:0.05,y); S.j=Z.j*(1-ez(z/0.25)); S.e=Z.e*(1-y); S.wd=0.16*(1-y); S.rd=1-y }
         if(cat)S.hold=ez((z-tg)/0.34); else S.aw*=1-ez((z-(dive?tl:0.12))/0.45) }
       S.tgt=t<tc?at:cat?ball(Math.min(t,hitT+tg)):at; if(wrong)S.tgt=[oc,l0+dir*3.4,0.5]; S.out=o0; S.lat=l0+dir*S.x; return S };
     return {ref:G("ref",0.5), dv:G("div",0.5), han:G("han",0.5), fl:hitT*1000, tail:(sv?Math.max(cat?up1+0.3:dive?up1+0.1:1.7,1.7):how==="goal"?0.75:1.7)*1000, ball, body, ty, how, d, L, v, vo, k, hd, o0, l0, dir, tc, rt, late, wrong, watch, dive, sh:Z.sh, e:Z.e, x:Z.x, lt, hG, at, cov, hitT, blk:how==="blocked"?[0.25,hp[1]]:null, lr:c.lr!=null?c.lr:c.home} }
