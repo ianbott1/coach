@@ -395,7 +395,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
           const add=[]; for(let j=1;j<=n;j++){ const t=j/(n+1), a=cl(hlLerp(A.a,B.a,t)+(rf()-0.5)*0.08), ay=cl(hlLerp(A.ay,B.ay,t)+(rf()-0.5)*0.36); add.push({a,ay,f:hlLerp(A.f,B.f,t),k:"pass"}) }
           let prv=A.s; add.forEach(q=>{ const [x,y]=toRink(s,q.a,q.ay); q.x=x; q.y=y; q.s=hpNear(hpShape(q.a,q.ay).A,q.a,q.ay,prv,shortAt(s,q.f)); prv=q.s });
           T.splice(k+1,0,...add) } }
-      if(HP34()&&T[0].k==="faceoff"&&T.length>1)T[0].f=fA+Math.min(0.011,(T[1].f-fA)*0.4);   // the lines set and the puck on the dot before anybody wins it
+      if(HP34()&&T[0].k==="faceoff"&&T.length>1)T[0].f=fA+Math.min(0.0025,(T[1].f-fA)*0.2);   // the lines set and the puck on the dot before anybody wins it
       moves.push({side:s,end:m.end,m:m,T:T,f0:fA,f1:fB,six,oSix,short,oShort:shortAt(1-s,fA)});
       const nx=hpAfter(m); ball={side:m.next,kind:nx.kind,x:e.x,y:e.y,by:nx.kind==="won"?m.by:null,fo:nx.kind==="faceoff"?1:0};
       if(nx.kind==="faceoff"){ if(nx.zone==="centre"){ ball.x=0.5; ball.y=0.5 } else if(nx.zone==="n"){ const [x,y]=toRink(s,0.61,e.ay<0.5?0.24:0.76); ball.x=x; ball.y=y } else { const df=nx.def, [x,y]=toRink(df,0.19,e.ay<0.5?0.24:0.76); ball.x=x; ball.y=y } }
