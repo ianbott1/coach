@@ -186,6 +186,11 @@ const HL_SPORT=(function(){
   // a pitch's kind from the at-bat's hash: about a third break (a slider or a curve: slower, bending), the rest straight
   const bsBreak=(z,j)=>{ const h=(z>>>((j*5+3)%27))&15; return h<5?(h&1?1:-1):0 };
   const bsFlight=br=>br?0.52:0.43;
+  /* where a pitch crosses, in metres from the middle of the plate and off the ground (the 3D view): a strike taken is in
+     the zone, a ball is out of it, one he swings at can be either. From the at-bat's hash, so it is the same every time */
+  const bsLoc=(z,j,code,br)=>{ const h=strHash(z+"|"+j+"|loc")>>>0, a=(h%100)/100, b=((h>>>8)%100)/100, sd=(h>>>16)&1?1:-1, out=code==="B"||code==="B4"||((code==="W"||code==="KS")&&(h>>>18)%5<2);
+    if(code==="H"||code==="HB")return [-0.72,1.15]; if(!out)return [(a-0.5)*0.42,0.55+b*0.5];
+    const e=(h>>>20)%(br?3:4); return e===0?[sd*(0.36+a*0.2),0.5+b*0.6]:e===3?[(a-0.5)*0.5,1.25+b*0.2]:[(a-0.3)*0.5*(br||sd),0.16+b*0.2] };
   const PS_S=BS_DW+BS_WIND+0.5+BS_SET;   // an earlier pitch, its start to the next one's
   /* the play after contact (or the last pitch), from the log's line: who fields it, where the ball goes, when each man
      gets where, and when it's decided (tEnd: the banner, the outs and the score) */
@@ -328,7 +333,7 @@ const HL_SPORT=(function(){
       const jj=pj!=null?pj:C.nPre, code=C.ps[jj], br=bsBreak(z,jj), fl=pj!=null?0.5:bsFlight(br), c=cyc(pt,br,fl), sw=code==="W"||code==="F"||code==="X"||code==="KS";
       // the batter in the box, the bat back; he swings as the ball gets there
       if(c.phase==="fly"&&sw&&c.s>0.6)swing=Math.min(1,(c.s-0.6)/0.4); else if(c.phase==="in"&&sw)swing=1;
-      if(pj!=null||t<0){ ball=c.ball; lift=c.lift; batOn=true;
+      if(pj!=null||t<0){ ball=c.ball; lift=c.lift; batOn=true; if(c.phase!=="set"&&!(c.after>1)){ const L=bsLoc(z,jj,o==="hbp"&&pj==null?"H":code,br); m3Hint({fly:[c.phase==="fly"?c.s:1,L[0],L[1],br]}) }
         if(pj!=null&&c.phase==="in"&&code==="F"){ const v=Math.min(1,c.after/0.9), sd=(z>>>pj)&1?1:-1; ball=[0.5+sd*v*0.32,0.905-v*0.12]; lift=Math.sin(v*Math.PI)*0.06 }
         on.forEach((nm,i)=>{ if(nm)men.push({nm,p:along(i+1+leadAt(pt,i+1))}) });
         men.push({nm:q.nm,p:BOX.slice(),isB:true,box:true}) }
@@ -450,7 +455,7 @@ const HL_SPORT=(function(){
       if(K==="go"&&i===gbTo){ const s=Math.min(1,Math.max(0,(t-tp)/(0.42-tp))); q=[hlLerp(p[0],p[0]+(HOME[0]-p[0])*0.12,s),hlLerp(p[1],p[1]+(HOME[1]-p[1])*0.12,s)] }
       if(K==="sf"&&i===1&&t>tl)q=[0.5,hlLerp(0.95,0.91,Math.min(1,(t-tl)/0.1))];
       const [px,py]=P(q[0],q[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",c.fn&&c.fn[i]?{num:c.fn[i][0],sub:c.fn[i][1]}:null); if(i===1&&(t<tp+0.03||K==="kk"))m3Pose("mitt"); if(i===0&&t<tp*0.5)m3Pose("pitch",0.85+t/tp*0.7) });
-    if(t<tp+0.02||K==="kk")m3Hint({pitch:1}); if(K==="hr"&&t>tp)m3Hint({hr:[(t-tp)/(tl-tp),c.ft||395]});
+    if(t<tp+0.02||K==="kk")m3Hint({pitch:1,fly:[Math.min(1,t/tp),0.06,0.8,0]}); if(K==="hr"&&t>tp)m3Hint({hr:[(t-tp)/(tl-tp),c.ft||395]});
     // the batter and the runners, by name (round 70)
     const after=Math.max(0,(t-tp)/(1-tp)), hitN=c.e.hit||1;
     let bRun=K==="hr"?after*4:K==="hit"?after*Math.min(3,hitN):K==="sf"||K==="fo"?Math.min(0.7,after*1.4):K==="dp"||K==="go"?Math.min(0.95,after*1.3):0;
