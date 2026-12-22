@@ -8841,8 +8841,8 @@ button is under the match picture. The pages grow by about 0.3 MB each.
 
 **What changes for a player who stays in the flat view:** about 1 baseball season in 300 could not be scheduled and the career stopped there
 (`packSeries`, 5000 tries instead of 200; a season that fitted before is unchanged); baseball's highlight cards gave the at-bat away
-(`bsBefore`, `test/bs-cards.js`); football's live panel counted the first drive during the opening kick-off; the match picture is the wide one
-at every highlights setting and follows the window's size.
+(`bsBefore`, `test/bs-cards.js`); hockey's clock, below; on a computer the match picture is the wide one at every highlights setting (900 to 1240
+pixels at a 1280 window).
 
 **Hockey's clock** (found by the release run, `ev-full`): hockey counts minutes from 0 and the shared player placed a chance at m-0.5, right for
 soccer, so 1658 of 1838 chances were drawn more than 15 seconds before the time the scoring list gives them, on the published build too; the
@@ -8853,7 +8853,8 @@ man-frames (11.7% before), so `sc-motion`'s hockey bar went from 12 to 12.5.
 **Checks for the release** (the build in dist/site, 22 December):
 - Seven fast goldens match unrecorded. The long ones match for pro football, pro basketball, baseball and hockey; college football, college
   basketball and soccer differ from their files in `screens` and give the published page's own fingerprint, so those three files are out of date
-  and this round moved nothing. Engine 58 (fast walk) gives the published page's fingerprint in all seven.
+  and this round moved nothing. Engine 58 (fast walk) gives the published page's fingerprint in all seven, and engines 55 and 58 do in hockey on
+  the released page. No full tier was run.
 - 65 tests of the match view, live screens, ledgers and old saves on the build before the hockey fix: 52 passed, 13 did not. Seven were the
   runner (node's own storage warning in `hl-hurt`, `sc-pb`, `hk-pb`, `bs-pitch` and `fb-leadup`; a verdict line it could not read in `fb-trench` and
   `sc-shot3d`), and all seven pass. Two were known. `migrate` and `call-impact` fail on the published pages with the same cases. `ev-full` was the

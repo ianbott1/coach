@@ -27,8 +27,7 @@ Play at ianbott1.github.io/coach. If a game asks you to reload, do it once.
   already on his card.
 - **Hockey's clock tells the truth.** In a full match every chance used to be played about 45 seconds early, so the clock
   jumped forward for a shot and then ran back. A goal now goes in at the time the scoring list gives it.
-- **Football's opening kick-off** no longer shows the first drive's numbers before it has been played.
-- The match picture is larger, and it fits itself again when you turn your phone or resize the window.
+- On a computer the match picture is now the wide one at every highlights setting, not only for a full match.
 
 ## What we most want to know
 
