@@ -786,7 +786,8 @@ const HL_SPORT=(function(){
     if(t>=tb&&!c.red){ const a=P(W,H,c,c.from[0],c.from[1]); hlPath(x,[a,[qx,qy]],c.kind==="goal"&&t>=ts?"rgba(255,226,92,.85)":"rgba(255,255,255,.6)",null,1.8) }   // gold only once it's in
     const face=(px,py)=>Math.atan2(qy-py,qx-px);
     // the 3D view's celebration: he makes for the corner flag and the nearest four go after him
-    if(M3.rec&&c.kind==="goal"&&t>=ts+0.02&&att[sIdx]){ const sec=hlClipMs(c,ts+0.02,t)/1000+(M3.cel||0), go=(p,q,m)=>{ const dx=(q[0]-p[0])*105, dy=(q[1]-p[1])*68, d=Math.hypot(dx,dy)||1, k=Math.min(1,m/d); return [p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k] };
+    if(M3.rec&&M3.rp&&!M3.rp.stop)M3.celC=c; else if(M3.rec&&M3.celC===c&&t<ts)M3.celC=null;
+    if(M3.rec&&c.kind==="goal"&&t>=ts+0.02&&att[sIdx]){ const sec=hlClipMs(c,ts+0.02,t)/1000+(M3.celC===c&&M3.cel||0), go=(p,q,m)=>{ const dx=(q[0]-p[0])*105, dy=(q[1]-p[1])*68, d=Math.hypot(dx,dy)||1, k=Math.min(1,m/d); return [p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k] };
       const s0=att[sIdx], s1=go(s0,[0.955,s0[1]<0.5?0.07:0.93],Math.max(0,sec-0.15)*5.6); att.map((p,i)=>[p?Math.hypot((p[0]-s0[0])*105,(p[1]-s0[1])*68):99,i]).filter(([d,i])=>i&&i!==sIdx&&att[i]).sort((a,b)=>a[0]-b[0]).slice(0,4).forEach(([d,i],q)=>{ const a=q*1.4+2.4; att[i]=go(att[i],[s1[0]+Math.cos(a)*0.018,s1[1]+Math.sin(a)*0.028],Math.max(0,sec-0.3)*7) });
       att[sIdx]=s1; const [cx,cy]=P(W,H,c,s1[0],s1[1]); hlCheer(x,cx,cy,r,null,0.5) }
     const dv=keeperDive(c,t);

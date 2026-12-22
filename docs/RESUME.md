@@ -16,9 +16,13 @@ working through the night and making improvements into I check back in. There is
 make these the best games in the world!" So this list has no end tonight: when it runs out, film a game, find what breaks
 the illusion, and fix that.
 
-**Next action (22 December, 10:50): the rest of step 3 of `docs/AUDIT-3D-2026-12-22.md`.** Football catches at the fingertips, in stride,
+**Next action (22 December, 11:15): the rest of step 3 of `docs/AUDIT-3D-2026-12-22.md`.** Football catches at the fingertips, in stride,
 with the defender contesting; then blocking with contact; then soccer keepers (`m3Shot` already tells them where the shot goes) and a high
 hockey shot to prove the glove. Baseball still has no momentum. Measure with `m3-capture.js` then `m3-judge.js`. 3D LEADS; 2D later.
+ALSO OPEN, from reading ALL the judge's lines (never filter them): the puck turns with nobody near (5 a minute; it moves off with a man
+who is still 2 to 4 m short of it, so it is the same fault as the trailing men), a soccer ball taken 1 to 3 m
+from the foot (13 a minute), hockey men trailing the play.
+DONE: the ball no longer freezes and leaps when it changes hands; fast highlights at real speed; celebrations go on after a replay.
 DONE: turning with weight, and the hockey butterfly (`m3Shot`, `A.fly`, `97_match3d.js`).
 DONE: step 2, momentum and planted feet (`m3Stride`, and `s.pl` in `m3Man`, `97_match3d.js`; table in the audit doc).
 DONE: step 1, real speed at every setting, saving time by cutting (`hlReel`, `hlLife` in `97_highlights.js`; table in the audit doc).

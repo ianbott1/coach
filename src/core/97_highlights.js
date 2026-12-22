@@ -164,9 +164,10 @@ function hlPlayTail(L,drives){
    and the next stretch waits for what's left (the wait was set when the stretch began) */
 function hlDurOf(c){ const k=Math.sqrt(1/Math.max(0.2,speedMult())); return c.rtS&&hlMode()==="full"&&typeof fullRT==="function"?Math.round(c.rtS*1000*fullRT()*(hlReelOn()?1.25:1)):Math.round(c.base*Math.min(1.6,k)) }
 function hlRescale(){ const c=HL.cur; if(!c||!c.dur||c.dur<=1||(c.base==null&&c.rtS==null))return; if(typeof live!=="undefined"&&live&&live.pb)return;   // a played stretch (pbRescale) keeps its own clock
-  const t=Math.min(1,(Date.now()-HL.t0)/c.dur); if(t>=1)return; const d2=hlClipDur(c); HL.t0=Date.now()-t*d2;
+  const t=Math.min(1,(Date.now()-HL.t0)/c.dur); if(t>=1)return; const at=c.life?hlLifeT(c,t):t; hlClipDur(c); let t2=at;
+  if(c.life){ const n=c.life[c.life.length-1], m=hlClipMs(c,0,at); c.l0=Math.min(c.l0,m); c.dur=Math.max(1,Math.round(n-c.l0)); t2=(m-c.l0)/(n-c.l0) } HL.t0=Date.now()-t2*c.dur;   /* the move goes on from the same moment */
   (HL.clips||[]).forEach(hlClipDur);
-  const rest=Math.round((1-t)*d2+(HL.clips||[]).reduce((a,x)=>a+x.dur+250,0)+250);
+  const rest=Math.round((1-t2)*c.dur+(HL.clips||[]).reduce((a,x)=>a+x.dur+250,0)+250);
   if(typeof live!=="undefined"&&live&&live.timer&&!live.paused&&!live.done&&!live.pb&&!live.ask){ clearTimeout(live.timer); live.timer=setTimeout(liveTick,Math.max(typeof liveGap==="function"?liveGap():0,rest)) } }
 function hlPlay(L,drive){
   if(!hlCan()||hlMode()==="off"||!L||L.ff||L.ask||!drive)return 0;
@@ -317,7 +318,7 @@ function hlEvAt(el){ const d=live.pb.d, P=hlEvPlan(live,d); let i=P.seg.findInde
   if(q.k==="clip")return i*2+1+t*0.9; const R=hlEvReel(live,d,q), n=HL_SPORT.evPB.span(d)*60, f=R?hlReelAt(R.W,t)[0]/n:q.f0+(q.f1-q.f0)*t; return i*2+(q.f1>q.f0?(f-q.f0)/(q.f1-q.f0):t)*0.99 }
 /* a clip at life speed (the 3D view): its move is timed by the ground the men and the ball have to cover, so nobody has to
    run faster than a man can to be in the picture. T: the ms at each of N+1 even steps through the clip */
-function hlLife(c){ const G=HL_SPORT.clipLife; if(!G||c.so||c.rtS!=null||typeof m3On!=="function"||!m3On()||hlMode()!=="full"&&speedMult()>0.9)return null; const N=G.rec?48:60, F=[], D=[], base=c.dur/N; if(G.join)c.join=G.join;
+function hlLife(c){ const G=HL_SPORT.clipLife; if(!G||c.so||c.rtS!=null||typeof m3On!=="function"||!m3On())return null; const N=G.rec?48:60, F=[], D=[], base=c.dur/N; if(G.join)c.join=G.join;
   try{ for(let i=0;i<=N;i++)F.push(G.rec?hlLifeRec(c,i/N):HL_SPORT.frame(null,1,1,c,i/N)) }catch(e){ return null } if(!F[0]||!F[0].att)return null;
   for(let i=0;i<N;i++){ const a=F[i], b=F[i+1], v=[]; ["att","def"].forEach(k=>a[k]&&(Array.isArray(a[k])?a[k].map((p,j)=>[p,b[k][j]]):Object.keys(a[k]).map(j=>[a[k][j],b[k][j]])).forEach(([p,q])=>{ if(p&&q)v.push(Math.hypot((q[0]-p[0])*G.L,(q[1]-p[1])*G.W)) })); v.sort((x,y)=>y-x);
     D.push(Math.max(base,(v[2]||0)/G.v*1000,Math.min(v[0]||0,(v[2]||0)*1.6)/(G.v*1.25)*1000,a.b&&b.b?Math.hypot((b.b[0]-a.b[0])*G.L,(b.b[1]-a.b[1])*G.W)/G.b*1000:0)) }
@@ -325,7 +326,8 @@ function hlLife(c){ const G=HL_SPORT.clipLife; if(!G||c.so||c.rtS!=null||typeof 
 /* the same question put to a sport that only draws: one frame into the 3D view's recorder, nothing shown */
 function hlLifeRec(c,t){ const W=1000, H=1000*(HL_SPORT.aspect||0.5), x=HL.nul||(HL.nul=document.createElement("canvas").getContext("2d")), K=["men","ball","hud","hint","bug","rec"], old=K.map(k=>M3[k]); M3.men=[]; M3.ball=null; M3.hud=[]; M3.hint={}; M3.bug=0; M3.rec=true; HL.dry=1;
   try{ HL_SPORT.frame(x,W,H,c,t); const att={}, n={}; M3.men.forEach(q=>{ const b=q.kit.fill+"|"+(q.o&&q.o.num!=null?q.o.num:"i"), k=n[b]=(n[b]||0)+1; att[b+"#"+k]=[q.px/W,q.py/H] }); return {att,b:M3.ball?[M3.ball.px/W,M3.ball.py/H]:null} } finally{ HL.dry=0; K.forEach((k,i)=>{ M3[k]=old[i] }) } }
-function hlClipDur(c){ c.dur=hlDurOf(c); c.life=null; c.join=0; const z=hlLife(c); if(z){ c.life=z; c.dur=Math.round(z[z.length-1]) } return c.dur }
+/* the highlights at a fast speed cut to the end of the move and play that at life speed: the last eight seconds on Fast, five on Very fast */
+function hlClipDur(c){ c.dur=hlDurOf(c); c.life=null; c.join=0; c.l0=0; const z=hlLife(c), sp=speedMult(); if(z){ const n=z[z.length-1]; c.life=z; c.l0=hlMode()!=="full"&&sp>0.9?Math.max(0,n-(sp>1.5?5000:8000)):0; c.dur=Math.round(n-c.l0); if(c.l0>0)c.join=0 } return c.dur }
 function hlLifeT(c,u){ const T=c.life, n=T.length-1, a=c.l0||0, m=a+Math.max(0,Math.min(1,u))*(T[n]-a); let i=1; while(i<n&&T[i]<m)i++; return (i-1+(m-T[i-1])/Math.max(1e-6,T[i]-T[i-1]))/n }
 /* the ms between two moments of a clip */
 function hlClipMs(c,a,b){ if(!c.life)return (b-a)*c.dur; const T=c.life, n=T.length-1, at=t=>{ const z=Math.max(0,Math.min(1,t))*n, i=Math.min(n-1,Math.floor(z)); return T[i]+(T[i+1]-T[i])*(z-i) }; return at(b)-at(a) }
