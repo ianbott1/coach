@@ -17,6 +17,7 @@ counts for all seven are in `docs/BROADCAST-SCORES.md`. Build the first item of 
 - Baseball replays: only home runs come round again. Close plays at a base, diving catches and strikeouts with men on, through `hlNear`.
 - Football replays: seven a game, a telecast has about thirty. Long gains, sacks and third-down stops through `hlNear`.
 - Hockey hits: nine a game, the league has about forty (display only; the count in the box score is the engine's).
+- `test/regressions.js` fills 8 GB by block 84 and crawls: split it into three or four files that run side by side.
 - `test/full-order.js` counts nothing (`want` 0 in every row, on the live build too): its hook no longer sees the full match. Make it count, or drop it.
 - Football: feet slide in a pile; two tackles in Denver's film had nobody near (pictures 3405 and 5049 of `p2`).
 - Basketball: strength in the post and boxing out, so bodies push rather than touch.

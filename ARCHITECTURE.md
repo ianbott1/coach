@@ -8889,7 +8889,8 @@ closed match can be picked up again; an away side's missed kick is drawn and nam
   drive twice during the extra point; rested starters on the kick return; soccer's ball behind for a corner counted as a cross; `fb-topperf` and `confirm-taps`
   reading the old screen. `fb-trench`'s bar for an untouched passer (0.95 yd) now ends a tenth of a second before the throw, and a second bar (0.65 yd) holds at
   the throw: a blocked rusher now gets to the passer as the ball leaves (0.8 yd at the closest; on the live pages nobody came within 2.5). Failing on the live pages too: `call-pixel` (pro basketball, one case), `post-cards`, `injury-games`.
-- `test/regressions.js`: the five known failures and no other.
+- `test/regressions.js`: the five known failures and no other. One process now runs out of its 8 GB in the last blocks and crawls (two and a half hours, most of it
+  memory cleaning), so blocks 85 to the end ran in processes of their own, on the released pages: 39 checks, all pass. It should be split.
 - What ran on which build: the 80 tests, regressions and the phone shots ran before the last football and soccer fixes (drawing and the live panel only). After them,
   on the released pages: the tests of what changed, eleven film and highlight tests, `live-mono`, `confirm-taps`, the stamps, and six filmed minutes of each in 3D.
 - Phone: 28 screens read by eye; the 3D ending of a match in all seven at 390px. **Not checked: a real phone, and sound by ear.**
