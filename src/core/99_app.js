@@ -286,7 +286,7 @@ function liveTick(){
     const d=live.tailQ.shift(); live.drives.push(d);
     const h=d.sh!==undefined?d.sh:d.h, a=d.sa!==undefined?d.sa:d.a; if(h!==undefined&&a!==undefined)live.tailShow={h:h,a:a};
     render(); if(!live.paused)live.timer=setTimeout(liveTick,liveGap()); return }
-  if(live&&live.finishing){ if(live.timer)clearTimeout(live.timer); live.finishing=false; if(live.hold&&typeof hlRelease==="function")hlRelease(true); live.done=true; finishLive(); return }
+  if(live&&live.finishing){ if(live.timer)clearTimeout(live.timer); if(live.hold&&typeof hlRelease==="function")hlRelease(true); { const cm=typeof m3Close==="function"?m3Close():0; if(cm){ render(); live.timer=setTimeout(liveTick,cm); return } } live.finishing=false; live.done=true; finishLive(); return }
   /* round 174 (measured on the live pages: football's Pause let the play run on, and Play then went to the next drive and threw the
      rest of this one away): a clip stops where it is, and goes on from there */
   if(live&&live.hlStop&&!live.done){ live.hlStop=false; if(typeof HL!=="undefined"&&HL.cur&&!live.paused&&!live.ff){ if(live.timer)clearTimeout(live.timer); live.timer=setTimeout(liveTick,hlRest()+liveGap()); return } }
@@ -322,10 +322,11 @@ function liveTick(){
       if(live.ff&&!live.ffLate&&tail.length){ live.ff=false; live.ffLate=true }   // round 79: an overtime is a close finish: Skip stops for it
       if(!live.ff&&tail.length&&typeof hlPlayTail==="function"&&typeof hlCan==="function"&&hlCan()){
         live.hold={n:k0,h:live.lastH||0,a:live.lastA||0}; live.ask=null; render(); hm=hlPlayTail(live,tail); if(!hm)live.hold=null; else if(live.hold&&live.hold.clock)render() }   // round 89: the tail's first clip set the held clock after the page was drawn (a shootout read "END OF 3RD")
-      if(hm){ live.finishing=true; live.timer=setTimeout(()=>{ live.finishing=false; if(live.hold&&typeof hlRelease==="function")hlRelease(true); live.done=true; finishLive() },hm); return }
+      if(hm){ live.finishing=true; live.timer=setTimeout(liveTick,hm); return }
       // no highlights to play it (college basketball's court, Very Fast): the tail plays as stretches (round 78)
       if(!live.ff&&tail.length){ live.drives.length=k0; live.tailQ=tail.slice(); live.tailShow={h:live.lastH||0,a:live.lastA||0}; render();
         if(!live.paused)live.timer=setTimeout(liveTick,liveGap()); return }
+      { const cm=typeof m3Close==="function"?m3Close():0; if(cm){ live.finishing=true; render(); live.timer=setTimeout(liveTick,cm); return } }   /* the full match in 3D ends with the hands shaken and the score (97_ending3d) */
       live.done=true; finishLive(); return }
     if(r.ask){
       if(live.ri<live.replay.length){          // answered before, keep going

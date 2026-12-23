@@ -208,7 +208,7 @@ const HL_SPORT=(function(){
     /* the match opens with a kickoff, as the engine starts it (its first drive starts where a kickoff leaves it); the film
        cut from the introductions to first and ten. Shown with the lead-up instead when a call comes on that drive */
     if((mode==="full"||mode==="all")&&(n===0||koNext(L,n))&&ENGINE_V>=34&&!(mode==="full"&&leadFor(L,d))){ const o=mkOpen(L,d); if(o)out.unshift(o) }
-    out.forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+(di+1); c.scores=!c.open&&(d.kind==="TD"||d.kind==="FG"||((d.kind==="TWO"||d.kind==="SAF")&&(d.pts>0||d.saf>0)));   /* round 154 */ if(c.kind==="drive"&&d.q<5){ c.ck={q:d.q,x0:di+(afterCall?0.7:0),n:di+1} } }); fbStamp(out,d,di+(afterCall?0.7:0),di+1,L.drives&&L.drives[di-1]); return out }
+    out.forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+(di+1); c.scores=!c.open&&(d.kind==="TD"||d.kind==="FG"||((d.kind==="TWO"||d.kind==="SAF")&&(d.pts>0||d.saf>0)));   /* round 154 */ if(c.kind==="drive"&&d.q<5){ c.ck={q:d.q,x0:di+(afterCall?0.7:0),n:di+1} } }); { const LS=afterCall?leadFor(L,d):null; fbStamp(out,d,di+(afterCall?0.7:0),di+1,L.drives&&L.drives[di-1],LS&&LS.sec!=null?LS.sec:null) } /* what comes after the drive (its touchdown, the try, the kick) is timed at its end: the header used to go back to the time the drive began */ if(d.q<5&&ENGINE_V>=7&&typeof fbClock==="function"){ let sn=0; out.forEach(c=>{ if(c.kind==="drive"){ sn=1; return } if(sn&&c.bk&&!c.open)c.hd="Q"+d.q+" "+fbClkAt(c.bk,di+1)+" \u00b7 drive "+(di+1) }) } return out }
   /* the kickoff after a score (22 December 2026): the clip above waits for the next drive, and a live game has none yet, so a match watched
      as it was played showed the opening kickoff and no other. There it comes first in the drive of the side that takes it */
   function koNext(L,i){ const p=(L.drives||[])[i-1], live1=typeof live!=="undefined"&&live&&(L===live||L.g===live.g)&&!live.done; return !!(live1&&p&&(p.kind==="TD"||p.kind==="FG")&&p.q<5) }
@@ -844,9 +844,9 @@ const HL_SPORT=(function(){
   /* the score bug every football telecast has (23 December), for the 3D view: the quarter and its clock running, the ball's
      side, the down, the spot and the timeouts. The clock is the page's own (fbClockF); the timeouts are the engine's, which
      counts them from the finish on, and nobody has used one before that */
-  function fbStamp(cs,d,x0,x1,pv){ let seen=0; const T=pv&&pv.toH!=null&&d.q<5?[pv.toH,pv.toA]:[3,3]; cs.forEach(c=>{ if(!c)return; if(c.kind==="drive")seen=1; c.bk={q:d.q,x0,x1,at:c.kind==="drive"?null:seen?x1:x0,to:T,l0:pv&&pv.left!=null?pv.left:null,l1:d.left!=null?d.left:null} }) }
+  function fbStamp(cs,d,x0,x1,pv,sc){ let seen=0;   /* sc: the seconds left the call itself read out: where the stretch before it ends, and the one after it starts */ const T=pv&&pv.toH!=null&&d.q<5?[pv.toH,pv.toA]:[3,3]; cs.forEach(c=>{ if(!c)return; if(c.kind==="drive")seen=1; c.bk={q:d.q,x0,x1,at:c.kind==="drive"?null:seen?x1:x0,to:T,f0:sc!=null&&x0%1?x0:Math.floor(x0),l0:sc!=null&&x0%1?sc:pv&&pv.left!=null?pv.left:null,l1:sc!=null&&x1%1?sc:d.left!=null?d.left:null} }) }
   /* the page's clock at a point of the drive: the engine's own seconds where it recorded them (the finish), the model of the rest */
-  const fbClkAt=(b,w)=>{ const x=Math.min(b.x1,w); if(b.l0!=null&&b.l1!=null&&typeof fbClockOf==="function"){ const n=Math.floor(b.x0), u=b.x1>n?(x-n)/(b.x1-n):1; return fbClockOf(b.q,hlLerp(b.l0,b.l1,Math.max(0,Math.min(1,u)))) } return fbClockF(b.q,x,DRIVES_PER_TEAM*2) };
+  const fbClkAt=(b,w)=>{ const x=Math.min(b.x1,w); if(b.l0!=null&&b.l1!=null&&typeof fbClockOf==="function"){ const n=b.f0, u=b.x1>n?(x-n)/(b.x1-n):1; return fbClockOf(b.q,hlLerp(b.l0,b.l1,Math.max(0,Math.min(1,u)))) } return fbClockF(b.q,x,DRIVES_PER_TEAM*2) };
   function fbTop(c,text,o){ if(typeof M3==="undefined"||!M3.rec||hlBug.old)return text; const b=c.bk, ok=b&&!c.ot&&c.q<5&&typeof fbClockF==="function"&&ENGINE_V>=7, at=w=>fbClkAt(b,w), S=z=>{ const q=z.split(":"); return q[0]*60+ +q[1] };
     /* while the ball is live the clock runs a second a second; what the huddle takes goes by at the cut to the next snap */
     let clk=ok?at(b.at==null?b.x1:b.at):""; if(ok&&o.i!=null){ const a=S(at(hlLerp(b.x0,b.x1,o.i/o.n))), z=S(at(hlLerp(b.x0,b.x1,(o.i+1)/o.n))), v=Math.max(Math.min(a,z),Math.round(a-o.el)); clk=Math.floor(v/60)+":"+String(v%60).padStart(2,"0") }
@@ -858,7 +858,7 @@ const HL_SPORT=(function(){
     let n=c.plays.length, f=Math.min(0.9999,t)*n, i=Math.floor(f), u=f-i;
     if(c.pT){ const T=Math.min(0.9999,t)*c.pTot; i=c.pT.findIndex(q=>T<q.at+q.w); if(i<0)i=n-1; u=Math.max(0,Math.min(1,(T-c.pT[i].at)/c.pT[i].w)); f=i+u }
     // round 113: the header's clock runs play by play (fbClockF), from where the drive started to where the next one starts
-    if(c.ck&&c._ckI!==i&&typeof fbClockF==="function"&&ENGINE_V>=7){ c._ckI=i; const x=c.ck.x0+(c.ck.x0%1?0.3:1)*(i/n), k="Q"+c.ck.q+" "+(c.bk&&typeof M3!=="undefined"&&M3.rec?fbClkAt(c.bk,x):fbClockF(c.ck.q,c.ck.x0%1?Math.min(c.ck.n,x):x,DRIVES_PER_TEAM*2))+" \u00b7 drive "+c.ck.n; c.hd=k;
+    if(c.ck&&c._ckI!==i&&typeof fbClockF==="function"&&ENGINE_V>=7){ c._ckI=i; const x=c.ck.x0+(c.ck.s||(c.ck.x0%1?0.3:1))*(i/n), k="Q"+c.ck.q+" "+(c.bk&&typeof M3!=="undefined"&&M3.rec?fbClkAt(c.bk,x):fbClockF(c.ck.q,c.ck.x0%1?Math.min(c.ck.n,x):x,DRIVES_PER_TEAM*2))+" \u00b7 drive "+c.ck.n; c.hd=k;
       try{ if(typeof live!=="undefined"&&live&&!live.done){ const e=document.querySelector(".wlabel"); if(e)headLive(e,k) } }catch(e){} }
     const pl=c.plays[i], [OF,DE]=fbShape(c,pl), r=Math.max(4.5,W/100), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
     const snap=c.pT?c.pT[i].snap:0.18, done=c.pT?c.pT[i].done:0.84, s=Math.max(0,Math.min(1,(u-snap)/(done-snap))), e=hlEase(s), los=pl.from, gain=pl.g, tgt=los+gain, j=pl.rc==null?1:pl.rc, th=0.4, th0=th;
@@ -1084,10 +1084,10 @@ const HL_SPORT=(function(){
     const two=stg==="two", d={home:r.side==="home",q:P.q,start:P.start,n:st.i+1,kind:two?"TD":P.res.kind,pts:two?6:0,h:st.h,a:st.a,stall:two?100:P.res.stall,togo:two?null:(P.res.togo||3),aggr:P.aggr};
     if(!two&&P.res.kind!=="PUNT"&&P.res.kind!=="DOWNS"&&P.res.kind!=="FG"&&P.res.kind!=="MISS")return null;
     const L2={g:L.g,drives:(L.drives||[]).concat([d]),restAt:L.restAt}, out=clips0(L2,d,"full"), dc=mkDrive(L2,d,out); if(!dc)return null;
-    const n=L2.drives.length, ck=typeof fbClock==="function"&&ENGINE_V>=7&&d.q<5?" "+fbClock(d.q,Math.max(0,n-1),DRIVES_PER_TEAM*2):""; const o=(n===1||koNext(L2,n-1))&&ENGINE_V>=34?mkOpen(L2,d):null; [dc].concat(out,o||[]).forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+n; c.scores=two&&!c.open }); fbStamp([dc].concat(out,o||[]),d,n,n,L2.drives[n-1]);
+    const n=L2.drives.length, ck=typeof fbClock==="function"&&ENGINE_V>=7&&d.q<5?" "+fbClock(d.q,Math.max(0,n-1),DRIVES_PER_TEAM*2):""; const o=(n===1||koNext(L2,n-1))&&ENGINE_V>=34?mkOpen(L2,d):null; [dc].concat(out,o||[]).forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+n; c.scores=two&&!c.open }); if(d.q<5)dc.ck={q:d.q,x0:n-1,n,s:two?1:0.7}; const sc=r.ask.sec!=null?r.ask.sec:null; fbStamp([dc].concat(out,o||[]),d,n-1,n-1+(two?1:0.7),L2.drives[n-2],sc);   /* it was stamped with the END of its drive (23 December): the clock of the stretch before every call stood at the time the drive would finish, then went back up */
     const clips=(o?[o]:[]).concat(two?[dc].concat(out.filter(c=>c.kind==="td")):[dc]);
     if(!dc.plays.length&&!two)return null;
-    return {clips:clips.filter(c=>c.kind!=="drive"||c.plays.length),hold:two,key:{n:d.n,start:d.start,home:d.home,k:dc.plays.length,all:two,plays:dc.plays,end:dc.plays.reduce((t,p)=>t+p.g,dc.start),left:dc.left,forced:dc.forced}} }
+    return {clips:clips.filter(c=>c.kind!=="drive"||c.plays.length),hold:two,key:{sec:sc,n:d.n,start:d.start,home:d.home,k:dc.plays.length,all:two,plays:dc.plays,end:dc.plays.reduce((t,p)=>t+p.g,dc.start),left:dc.left,forced:dc.forced}} }
   const headClock=c=>c&&c.hd||null;
   // round 107: the line under the field names the drive on the field (it named the last drive drawn: a drive behind, Muse)
   // the header's clock and drive set in place while the drive plays (a render would show the drive chart's result early)
