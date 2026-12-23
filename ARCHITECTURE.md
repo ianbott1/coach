@@ -8887,8 +8887,11 @@ closed match can be picked up again; an away side's missed kick is drawn and nam
   long ones of college football, college basketball and soccer, which were out of date before this round (soccer's `universe` too, on the live page as well).
 - 80 screen and navigation tests, once. The five it found in this round are fixed: a football sacker five yards short of his man; the football panel counting a
   drive twice during the extra point; rested starters on the kick return; soccer's ball behind for a corner counted as a cross; `fb-topperf` and `confirm-taps`
-  reading the old screen. Failing on the live pages too: `call-pixel` (pro basketball, one case), `post-cards`, `injury-games`.
+  reading the old screen. `fb-trench`'s bar for an untouched passer (0.95 yd) now ends a tenth of a second before the throw, and a second bar (0.65 yd) holds at
+  the throw: a blocked rusher now gets to the passer as the ball leaves (0.8 yd at the closest; on the live pages nobody came within 2.5). Failing on the live pages too: `call-pixel` (pro basketball, one case), `post-cards`, `injury-games`.
 - `test/regressions.js`: the five known failures and no other.
+- What ran on which build: the 80 tests, regressions and the phone shots ran before the last football and soccer fixes (drawing and the live panel only). After them,
+  on the released pages: the tests of what changed, eleven film and highlight tests, `live-mono`, `confirm-taps`, the stamps, and six filmed minutes of each in 3D.
 - Phone: 28 screens read by eye; the 3D ending of a match in all seven at 390px. **Not checked: a real phone, and sound by ear.**
 - Known and left: in 1 of 450 football plays a lineman is moved half a yard in a frame while a safety comes through (live too).
 

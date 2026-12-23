@@ -1,5 +1,5 @@
 {
- "fp": "e2857a03785a933e",
+ "fp": "155f81c0a7a88ad2",
  "log": [
   {
    "fp": "264aba29be257fe4",
@@ -880,6 +880,11 @@
    "fp": "e2857a03785a933e",
    "from": "032a12af03236517",
    "note": "Round 172: the free agency room for the four pro leagues (e8a5a4e1, 19 December) draws in the summer where the team screen used to. Measured RAW against the published build: 259 lines of difference in hockey's walk, \"Free agency / The first deal is signed\" in place of a 2027 team screen. Only the four pro leagues move, because cfb, ncaab and epl have no free agency."
+  },
+  {
+   "fp": "155f81c0a7a88ad2",
+   "from": "e2857a03785a933e",
+   "note": "Screens only (round 174): the farewell card stands after the season and before the draft, the Games button is named, and Scores and Dynasty link past seasons. Every season's results, box scores, polls and history are unchanged, and the engine is still 59."
   }
  ],
  "result": {
@@ -894,7 +899,7 @@
     "heis": "98ff9dcfcbe70221",
     "history": "1e3db2bb81e397fc",
     "universe": "e298ed972cee29b9",
-    "screens": "9c84091842ef1076"
+    "screens": "6b55dd2b20262751"
    },
    {
     "year": 2027,
@@ -906,7 +911,7 @@
     "heis": "4ebdb93f33f38684",
     "history": "c7e7af318233fc02",
     "universe": "e6ab0d18fc28bbdd",
-    "screens": "f6576278f1c6f5f8"
+    "screens": "9f4e3fd2bf3fcfb6"
    }
   ],
   "Detroit#777": [
@@ -920,7 +925,7 @@
     "heis": "1203d14c00fac3a4",
     "history": "3b41a612c4ff61fa",
     "universe": "7fc2a8940cd645e6",
-    "screens": "85049e3b28b8938b"
+    "screens": "0c802c4002baea19"
    },
    {
     "year": 2027,
@@ -932,7 +937,7 @@
     "heis": "b3e0834dde064a93",
     "history": "446904b8d0dfe369",
     "universe": "27a78795c5b0a641",
-    "screens": "823825ad4c12c4b5"
+    "screens": "c0f0345a8db65c95"
    }
   ],
   "schedules#60": [
