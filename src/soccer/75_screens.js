@@ -119,7 +119,8 @@ function scEventText(g,e,used){
   return {team:tm,tag:"",text:""};
 }
 const SC_SHIFT={press:"push up and press higher",block:"drop deeper and sit on it",wing:"look to work it wide",direct:"start going long and direct"};
-function segLabel(d){ return d.seg>=SEGS?(d.so?"Penalties":"Extra time"):segClock(d.seg) }
+/* the stretch after the ninetieth minute is added time in a league match; only a knockout's (ot) is extra time (league matches ended under "Extra time") */
+function segLabel(d){ return d.seg>=SEGS?(d.so?"Penalties":d.ot?"Extra time":typeof live!=="undefined"&&live&&(live.finishing||live.done)?"Full time":"Added time"):segClock(d.seg) }
 /* the replay script: one row per event, a quiet row for a quiet spell */
 function driveScript(g,drives){
   const out=[], used={__D:drives};
