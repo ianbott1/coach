@@ -203,7 +203,7 @@ const HL_SPORT=(function(){
     if((mode==="full"||mode==="all")&&d.ko&&(d.ot||d.q>=5)&&ENGINE_V>=54&&d.start!=null){
       const r=mulberry32(((d.n||1)*7919+d.start*131+(d.home?71:73))>>>0), end=100-d.start, tb=Math.abs(d.start-25)<=1,
             land=tb?104:Math.min(100,96+Math.floor(r()*5));
-      out.unshift(pk3(base(L,Object.assign({},d,{home:!d.home})),{kind:"punt",ko:true,los:35,land:land,end:end,
+      out.unshift(pk3(base(L,Object.assign({},d,{home:!d.home,of:d})),{kind:"punt",ko:true,los:35,land:land,end:end,
         ret:tb?0:Math.max(0,land-end),tb:tb,fair:false,lane:0.35+r()*0.3,who:"",base:3600+Math.max(0,land-end)*35,reveal:0.95})) }
     /* the match opens with a kickoff, as the engine starts it (its first drive starts where a kickoff leaves it); the film
        cut from the introductions to first and ten. Shown with the lead-up instead when a call comes on that drive */
@@ -215,10 +215,10 @@ const HL_SPORT=(function(){
   /* and the try after every touchdown: six go up as he crosses the line, then the kick from the 15 (college's from the 3) or the play for two */
   function mkTry(L,d,out){ const p=d.pts; if(p!==6&&p!==7&&p!==8)return []; const two=p===8||(p===6&&(d.two===false||/two-point/.test(d.note||""))), col=LEAGUE.id==="cfb";
     const td=out.filter(c=>c.kind==="td").pop(); if(td)td.after=[(d.h||0)-(d.home?p-6:0),(d.a||0)-(d.home?0:p-6)];
-    if(two)return [Object.assign(mkTwo(L,Object.assign({},d,{pts:p===8?2:0})),{xp:1,d})];
-    return [Object.assign(mkKick(L,Object.assign({},d,{kind:p===7?"FG":"MISS",stall:col?97:85})),on3()?{xp:1,d,base:4000,reveal:rev3(col?97:85,4000)}:{xp:1,d,base:3000})] }   /* d: the drive itself, not the copy it was drawn from, or the live numbers count that drive twice while the kick is on */
+    if(two)return [Object.assign(mkTwo(L,Object.assign({},d,{pts:p===8?2:0,of:d})),{xp:1,d})];
+    return [Object.assign(mkKick(L,Object.assign({},d,{kind:p===7?"FG":"MISS",stall:col?97:85,of:d})),on3()?{xp:1,d,base:4000,reveal:rev3(col?97:85,4000)}:{xp:1,d,base:3000})] }   /* d: the drive itself, not the copy it was drawn from, or the live numbers count that drive twice while the kick is on */
   function mkOpen(L,d){ if(d.start==null||d.ot||d.q>=5)return null; const r=mulberry32(((d.n||1)*7919+d.start*131+(d.home?71:73))>>>0), end=100-d.start, tb=Math.abs(d.start-25)<=1, land=tb?104:Math.min(100,96+Math.floor(r()*5));
-    return pk3(base(L,Object.assign({},d,{home:!d.home})),{kind:"punt",ko:true,open:1,los:35,land:land,end:end,ret:tb?0:Math.max(0,land-end),tb:tb,fair:false,lane:0.35+r()*0.3,who:"",base:(L.drives||[]).indexOf(d)>0?3900+Math.max(0,land-end)*40:tb?5700:7600+Math.max(0,land-end)*50,reveal:0.95}) }
+    return pk3(base(L,Object.assign({},d,{home:!d.home,of:d})),{kind:"punt",ko:true,open:1,los:35,land:land,end:end,ret:tb?0:Math.max(0,land-end),tb:tb,fair:false,lane:0.35+r()*0.3,who:"",base:(L.drives||[]).indexOf(d)>0?3900+Math.max(0,land-end)*40:tb?5700:7600+Math.max(0,land-end)*50,reveal:0.95}) }
   function clips0(L,d,mode){
     const k=d.kind; if(d.q===5&&!d.pts&&k==="TD")return [];
     const close=Math.abs((d.h||0)-(d.a||0))<=8;
@@ -351,7 +351,7 @@ const HL_SPORT=(function(){
     // round 136 (engine 44): the line is the club's line and front (numbers its men wear), not numbers no one wears
     if(ENGINE_V>=44&&typeof fbFit==="function"){ const H=new Set(SEA.talent.active(team).map(x=>x.idx)), big=[4,6,5].flatMap(sp=>fbFit(R,sp,H)).slice(0,9).map(j=>shirtNo(team,j)); while(big.length<9)big.push(pick(50,79,20+big.length)); return {k:k,h:hh,line:big} }   /* round 137: was null, so the kicking unit's line could be drawn a man short of numbers */
     return {k:k, h:hh, line:[0,1,2,3,4,5,6,7,8].map(j=>pick(50,79,3+j))} }
-  function base(L,d){ if(typeof HL_CUR_L!=="undefined")HL_CUR_L=L; REST=!!(L&&L.restAt!=null&&L.drives&&L.drives.indexOf(d)>=L.restAt); const g=L.g, tm=d.home?g.home:g.away, opp=d.home?g.away:g.home, K=hlKits(g.home,g.away), O=numbers(tm,OFF_SL,FILL_O), D=numbers(opp,DEF_SL,FILL_D);
+  function base(L,d){ /* d.of: a kickoff and an extra point are drawn from a copy of their drive, which is in no list, so a rested starter took the kick back */ if(typeof HL_CUR_L!=="undefined")HL_CUR_L=L; REST=!!(L&&L.restAt!=null&&L.drives&&L.drives.indexOf(d.of||d)>=L.restAt); const g=L.g, tm=d.home?g.home:g.away, opp=d.home?g.away:g.home, K=hlKits(g.home,g.away), O=numbers(tm,OFF_SL,FILL_O), D=numbers(opp,DEF_SL,FILL_D);
     return {offN:O.nums,defN:D.nums,onm:O.nm,ori:O.ri,dnm:D.nm,dri:D.ri,legend:[{team:tm,kit:K[d.home?0:1],list:O.list},{team:opp,kit:K[d.home?1:0],list:D.list}],d,tm:d.home?g.home:g.away,opp:d.home?g.away:g.home,home:!!d.home,q:d.q,inks:hlKits(g.home,g.away).map(k=>k.fill),kits:hlKits(g.home,g.away),hm:g.home,aw:g.away,ot:d.q>=5} }
   /* the 3D view's kicks are longer: the ball has to be seen to go through, and the officials to say so */
   const on3=()=>typeof M3!=="undefined"&&M3.ok!==false&&!m3Flat();

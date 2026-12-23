@@ -52,7 +52,7 @@ for(const f of files){
     const i=String(h).indexOf('Top performers'); if(i<0)continue;
     cases++; drawn++;
     const blk=h.slice(i);
-    const named=[...blk.matchAll(/<b>([^<]+)<\/b>/g)].map(m=>m[1]);
+    const named=[...blk.matchAll(/<b>((?:[^<]|<(?!\/b>))+)<\/b>/g)].map(m=>m[1].replace(/<[^>]+>/g,'').trim())   /* a name is a link since round 174 */;
     const poss=[...blk.matchAll(/class="dpos">([^<]+)</g)].map(m=>m[1]);
     if(!named.length||named.length!==poss.length){ wrong++; if(ex.length<3)ex.push(`${named.length} names against ${poss.length} positions`); continue }
     /* no role twice */
