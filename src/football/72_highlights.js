@@ -206,7 +206,7 @@ const HL_SPORT=(function(){
     /* the match opens with a kickoff, as the engine starts it (its first drive starts where a kickoff leaves it); the film
        cut from the introductions to first and ten. Shown with the lead-up instead when a call comes on that drive */
     if((mode==="full"||mode==="all")&&(n===0||koNext(L,n))&&ENGINE_V>=34&&!(mode==="full"&&leadFor(L,d))){ const o=mkOpen(L,d); if(o)out.unshift(o) }
-    out.forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+(di+1); c.scores=!c.open&&(d.kind==="TD"||d.kind==="FG"||((d.kind==="TWO"||d.kind==="SAF")&&(d.pts>0||d.saf>0)));   /* round 154 */ if(c.kind==="drive"&&d.q<5){ c.ck={q:d.q,x0:di+(afterCall?0.7:0),n:di+1} } }); return out }
+    out.forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+(di+1); c.scores=!c.open&&(d.kind==="TD"||d.kind==="FG"||((d.kind==="TWO"||d.kind==="SAF")&&(d.pts>0||d.saf>0)));   /* round 154 */ if(c.kind==="drive"&&d.q<5){ c.ck={q:d.q,x0:di+(afterCall?0.7:0),n:di+1} } }); fbStamp(out,d,di+(afterCall?0.7:0),di+1,L.drives&&L.drives[di-1]); return out }
   /* the kickoff after a score (22 December 2026): the clip above waits for the next drive, and a live game has none yet, so a match watched
      as it was played showed the opening kickoff and no other. There it comes first in the drive of the side that takes it */
   function koNext(L,i){ const p=(L.drives||[])[i-1], live1=typeof live!=="undefined"&&live&&(L===live||L.g===live.g)&&!live.done; return !!(live1&&p&&(p.kind==="TD"||p.kind==="FG")&&p.q<5) }
@@ -509,7 +509,7 @@ const HL_SPORT=(function(){
     const top=`${c.ot?"Overtime":"Q"+c.q} \u00b7 ${c.tm} ${c.ko?"kick off":"punt"}`, yds=Math.min(100,c.land)-c.los;
     const end=t>=tEnd?(c.ko?(c.tb?`KICKOFF: touchback, ${c.opp} start at their 25`:`KICKOFF returned ${ret} yard${ret===1?"":"s"} to the ${100-c.end<50?c.opp+" "+(100-c.end):100-c.end===50?"50":c.tm+" "+c.end}`)
       :c.tb?`PUNT, ${Math.min(99,yds)} yards: touchback`:c.fair?`PUNT, ${yds} yards: fair catch`:`PUNT, ${yds} yards: returned ${ret} yard${ret===1?"":"s"}`):null;
-    hlCaption(x,W,H,top,end,null); fbFeedEnd(c,end) }
+    hlCaption(x,W,H,fbTop(c,top,{pos:c.home?0:1,t:c.tm+(c.ko?" kick off":" punt")}),end,null); fbFeedEnd(c,end) }
   function kickFrame(x,W,H,c,t){
     const snap=0.15, kick=0.3, tEnd=c.reveal, r=Math.max(4.5,W/100), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
     const hs3=M3.rec?(c.home?1:-1)*0.012:0, holder=[c.los-7,0.5], kicker=[c.los-9.5+Math.min(1,Math.max(0,(t-snap)/(kick-snap)))*2.3,hs3?0.5-Math.sign(hs3)*(0.046-0.034*Math.min(1,Math.max(0,(t-snap)/(kick-snap)))):0.47];
@@ -543,7 +543,7 @@ const HL_SPORT=(function(){
       x.beginPath(); x.ellipse(Math.max(X0+br,Math.min(X0+bw-br,bxI)),byI,br,br*0.7,0,0,Math.PI*2); x.fillStyle="#8A5428"; x.fill(); x.strokeStyle="#2a1406"; x.lineWidth=1; x.stroke(); x.restore() }
     const top=`${c.ot?"Overtime":"Q"+c.q} \u00b7 ${c.kicker?c.kicker+", ":""}${c.xp?"extra point":c.dist+"-yard field goal try"}`;
     const end=t>=tEnd?(c.kind==="fg"?c.xp?"The extra point is good":"IT'S GOOD!":(c.xp?"EXTRA POINT NO GOOD! Wide ":"NO GOOD! Wide ")+(c.wide*(c.home?-1:1)>0?"left":"right")):null;
-    hlCaption(x,W,H,top,end,c.kind==="fg"?ink:null); fbFeedEnd(c,end);
+    hlCaption(x,W,H,fbTop(c,top,{pos:c.home?0:1,t:top.replace(/^[^\u00b7]*\u00b7 /,"")}),end,c.kind==="fg"?ink:null); fbFeedEnd(c,end);
   }
   /* ---- round 99 (Ian: "they should look like I showed up to watch the match"): in Full match every drive is played on
      the field, snap by snap, from where it started to where it ended (the spot its outcome clip starts from, or where it
@@ -829,13 +829,24 @@ const HL_SPORT=(function(){
   function fbReel(c){ const r=fullRT(); if(c._reel&&c._reel.r===r)return c._reel.W; const n=c.plays.length;
     const B=c.plays.map((pl,i)=>{ const q=c.pT[i]; return {a:q.at+FB_PRE-0.7,b:q.at+q.w-(i===n-1?0:0.35),w:i===n-1?9:(pl.fourth?1:0)+(pl.fd?0.3:0)+Math.min(1,Math.abs(pl.g||0)/20)+(pl.t==="sack"||pl.t==="pen"?0.3:0)+((strHash("beat|"+c.tm+"|"+c.start+"|"+i)>>>0)%100)/160} });
     c._reel={r,W:hlReel(B,0,c.pTot,Math.min(c.pTot,c.pTot*r*1.25),{gap:1.2})}; return c._reel.W }
+  /* the score bug every football telecast has (23 December), for the 3D view: the quarter and its clock running, the ball's
+     side, the down, the spot and the timeouts. The clock is the page's own (fbClockF); the timeouts are the engine's, which
+     counts them from the finish on, and nobody has used one before that */
+  function fbStamp(cs,d,x0,x1,pv){ let seen=0; const T=pv&&pv.toH!=null&&d.q<5?[pv.toH,pv.toA]:[3,3]; cs.forEach(c=>{ if(!c)return; if(c.kind==="drive")seen=1; c.bk={q:d.q,x0,x1,at:c.kind==="drive"?null:seen||c.open?x1:x0,to:T,l0:pv&&pv.left!=null?pv.left:null,l1:d.left!=null?d.left:null} }) }
+  /* the page's clock at a point of the drive: the engine's own seconds where it recorded them (the finish), the model of the rest */
+  const fbClkAt=(b,w)=>{ const x=Math.min(b.x1,w); if(b.l0!=null&&b.l1!=null&&typeof fbClockOf==="function"){ const n=Math.floor(b.x0), u=b.x1>n?(x-n)/(b.x1-n):1; return fbClockOf(b.q,hlLerp(b.l0,b.l1,Math.max(0,Math.min(1,u)))) } return fbClockF(b.q,x,DRIVES_PER_TEAM*2) };
+  function fbTop(c,text,o){ if(typeof M3==="undefined"||!M3.rec||hlBug.old)return text; const b=c.bk, ok=b&&!c.ot&&c.q<5&&typeof fbClockF==="function"&&ENGINE_V>=7, at=w=>fbClkAt(b,w), S=z=>{ const q=z.split(":"); return q[0]*60+ +q[1] };
+    /* while the ball is live the clock runs a second a second; what the huddle takes goes by at the cut to the next snap */
+    let clk=ok?at(b.at==null?b.x1:b.at):""; if(ok&&o.i!=null){ const a=S(at(hlLerp(b.x0,b.x1,o.i/o.n))), z=S(at(hlLerp(b.x0,b.x1,(o.i+1)/o.n))), v=Math.max(Math.min(a,z),Math.round(a-o.el)); clk=Math.floor(v/60)+":"+String(v%60).padStart(2,"0") }
+    m3Hint({fb:{q:c.ot?"OT":"Q"+c.q,clk,pos:o.pos==null?null:o.pos,dn:o.dn||"",at:o.at||null,to:b?b.to:[3,3]}}); return o.t||null }
+  const fbSpot=(c,los)=>{ const y=Math.round(los); return y===50?["","50"]:y<50?[c.tm,y]:[c.opp,100-y] };
   function driveFrame(x,W,H,c,t){
     if(!c.plays.length)return;
     if(c.pT&&hlReelOn()){ const z=hlReelAt(fbReel(c),t); t=Math.min(1,z[0]/c.pTot); hlReelCut("f|"+c.tm+"|"+c.q+"|"+c.start+"|"+c.plays.length,z[1],z[1]>0) }
     let n=c.plays.length, f=Math.min(0.9999,t)*n, i=Math.floor(f), u=f-i;
     if(c.pT){ const T=Math.min(0.9999,t)*c.pTot; i=c.pT.findIndex(q=>T<q.at+q.w); if(i<0)i=n-1; u=Math.max(0,Math.min(1,(T-c.pT[i].at)/c.pT[i].w)); f=i+u }
     // round 113: the header's clock runs play by play (fbClockF), from where the drive started to where the next one starts
-    if(c.ck&&c._ckI!==i&&typeof fbClockF==="function"&&ENGINE_V>=7){ c._ckI=i; const x=c.ck.x0+(c.ck.x0%1?0.3:1)*(i/n), k="Q"+c.ck.q+" "+fbClockF(c.ck.q,c.ck.x0%1?Math.min(c.ck.n,x):x,DRIVES_PER_TEAM*2)+" \u00b7 drive "+c.ck.n; c.hd=k;
+    if(c.ck&&c._ckI!==i&&typeof fbClockF==="function"&&ENGINE_V>=7){ c._ckI=i; const x=c.ck.x0+(c.ck.x0%1?0.3:1)*(i/n), k="Q"+c.ck.q+" "+(c.bk&&typeof M3!=="undefined"&&M3.rec?fbClkAt(c.bk,x):fbClockF(c.ck.q,c.ck.x0%1?Math.min(c.ck.n,x):x,DRIVES_PER_TEAM*2))+" \u00b7 drive "+c.ck.n; c.hd=k;
       try{ if(typeof live!=="undefined"&&live&&!live.done){ const e=document.querySelector(".wlabel"); if(e)headLive(e,k) } }catch(e){} }
     const pl=c.plays[i], [OF,DE]=fbShape(c,pl), r=Math.max(4.5,W/100), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
     const snap=c.pT?c.pT[i].snap:0.18, done=c.pT?c.pT[i].done:0.84, s=Math.max(0,Math.min(1,(u-snap)/(done-snap))), e=hlEase(s), los=pl.from, gain=pl.g, tgt=los+gain, j=pl.rc==null?1:pl.rc, th=0.4, th0=th;
@@ -859,7 +870,7 @@ const HL_SPORT=(function(){
         m3Hint({los:1,kn:1,dir:c.home?-1:1,pre:0,flag:up?[1.5,Math.max(0,Math.sin(Math.max(0,k)*Math.PI)*2.6+1.4*(1-k)),hlLerp(0.2,0.42,Math.max(0,k))]:null});
         if(ann)m3Hint({cut:"ref",sig:{k:kd,t:st,t0:0.35,t1:2.7,d2:(c.home?1:-1)*(pl.own?-1:1),id:c._m3k+"|"+i,a:pl.flag,b:(pl.own?c.tm:c.opp)+", "+yd+" yard"+(yd===1?"":"s")+(pl.fd?", automatic first down":", "+Q4(pl.down)+" down"),ink:"#F2D24B"}}) }
       const ord=["","1st","2nd","3rd","4th"][pl.down], spotTxt=los<50?"own "+Math.round(los):los===50?"midfield":"their "+Math.round(100-los), togo=los+pl.togo>=100?"goal":pl.togo;
-      hlCaption(x,W,H,`${c.ot?"OT":"Q"+c.q} \u00b7 ${c.tm} \u00b7 ${ord} & ${togo} at ${spotTxt}`,u>=done?playText(c,pl):ann||(c._m3s&&c._m3s["flag|"+i])?null:u>=snap+0.08?"FLAG ON THE PLAY":null,null); fbFeed(c,i,u>=done); return }
+      hlCaption(x,W,H,fbTop(c,`${c.ot?"OT":"Q"+c.q} \u00b7 ${c.tm} \u00b7 ${ord} & ${togo} at ${spotTxt}`,{i,n,el:c.pT?u*c.pT[i].w:0,pos:c.home?0:1,dn:ord+" & "+togo,at:fbSpot(c,los)}),u>=done?playText(c,pl):ann||(c._m3s&&c._m3s["flag|"+i])?null:u>=snap+0.08?"FLAG ON THE PLAY":null,null); fbFeed(c,i,u>=done); return }
     const thr=pl.t==="pass"||pl.t==="inc", k0=thr?(OF[j]||OF[1])[1]<0.5?7:8:-1; if(typeof M3!=="undefined"&&M3.rec&&c.pT&&(thr||pl.t==="scr"||pl.t==="sack")&&!pl._r3){ const ik=pl.t==="inc"?incKind(c,pl):null;
       pl._r3=fbPass3(c,{key:c.tm+"|"+c.q+"|"+c.start+"|"+i,los,O:OF,D:DE,j:thr?j:0,hk:k0,A:fbPlayS(pl),g:pl.t==="inc"?Math.min(99-los,4+((i*7+c.start)%14)):gain,how:pl.t==="pass"?"catch":ik||"none",td:los+gain>=100}) }
     const R3=typeof M3!=="undefined"&&M3.rec&&c.pT&&pl._r3||null, ts=R3?s*R3.A+(u>done?(u-done)*c.pT[i].w:0):0, sC=R3&&thr?R3.tC/R3.A:0.78, sT=R3&&thr?R3.tT/R3.A:th0;
@@ -948,7 +959,7 @@ const HL_SPORT=(function(){
     const [qx,qy]=P(W,H,c,bx,by); hlBall(x,qx,qy,r*0.55,z*W,null,{kind:"oval",fill:"#8A5428",ring:"#2a1406"});
     const ord=["","1st","2nd","3rd","4th"][pl.down], spotTxt=los<50?"own "+Math.round(los):los===50?"midfield":"their "+Math.round(100-los), togo=los+pl.togo>=100?"goal":pl.togo;
     const call3=u>=done&&typeof M3!=="undefined"&&M3.rec?(/^([^:]*\bagainst\b[^:]*): /.exec(playText(c,pl))||[])[1]:null;   // the 3D view: the result in the banner, the call and the look it met on the line above
-    hlCaption(x,W,H,`${c.ot?"OT":"Q"+c.q} · ${c.tm} · ${ord} & ${togo} at ${spotTxt}`+(call3?" · "+call3:""),u>=done?(typeof M3!=="undefined"&&M3.rec?playText(c,pl).replace(/^[^:]*\bagainst\b[^:]*: /,""):playText(c,pl)):null,null); fbFeed(c,i,u>=done); c._shownI=u>=done?i+1:i }
+    hlCaption(x,W,H,fbTop(c,`${c.ot?"OT":"Q"+c.q} · ${c.tm} · ${ord} & ${togo} at ${spotTxt}`+(call3?" · "+call3:""),{i,n,el:c.pT?u*c.pT[i].w:0,pos:c.home?0:1,dn:ord+" & "+togo,at:fbSpot(c,los),t:call3}),u>=done?(typeof M3!=="undefined"&&M3.rec?playText(c,pl).replace(/^[^:]*\bagainst\b[^:]*: /,""):playText(c,pl)):null,null); fbFeed(c,i,u>=done); c._shownI=u>=done?i+1:i }
   // round 111 (Ian: a play by play in every sport, synced): each snap once it's over, by name; a kick or the drive's end once shown
   function fbFeedEnd(c,end){ if(!end||typeof hlFeedTick!=="function")return; hlFeedTick(()=>[{k:"fe|"+c.tm+"|"+c.q+"|"+c.kind+"|"+c.los,m:c.ot?"OT":"Q"+c.q,team:c.tm,text:end,big:c.kind==="td"||c.kind==="fg"&&!c.xp?"score":null}]) }
   function fbFeed(c,i,dn){ if(typeof hlFeedTick!=="function")return; hlFeedTick(()=>c.plays.slice(0,dn?i+1:i).map((pl,j)=>({k:"f|"+c.tm+"|"+c.q+"|"+c.start+"|"+j+"|"+c.plays.length,m:c.ot?"OT":"Q"+c.q,team:c.tm,text:playText(c,pl),big:pl.g>=20?"big":null}))) }
@@ -1042,7 +1053,7 @@ const HL_SPORT=(function(){
       :t>=te&&c.saf?"SAFETY! Put down in his own end zone"
       :t>=te&&c.kind==="conv"?`FIRST DOWN! ${c.len} yards on fourth and ${c.togo}`:t>=te&&c.kind==="int"&&c.ret!=null&&t>=0.97?`INTERCEPTED!${c.who?" "+c.who+",":""} ${c.ret?"returned "+c.ret+" yard"+(c.ret===1?"":"s"):"no return"}`:t>=te&&c.kind==="downs"?`STOPPED! ${c.len?c.len+" yard"+(c.len===1?"":"s")+",":"No gain,"} ${c.togo} needed`:t>=te?(c.kind==="int"?`INTERCEPTED!${c.who?" "+c.who:""}`:c.kind==="fum"?`FUMBLE!${c.who?" Recovered by "+c.who:""}`:`TOUCHDOWN! ${c.who?c.who+", ":""}${c.len}-yard ${c.pass?"pass":"run"}`):null;
     if(c.kind==="downs"||c.kind==="conv"){ const [mx,my]=P(W,H,c,Math.min(99.5,c.los+c.togo),0), [mx2,my2]=P(W,H,c,Math.min(99.5,c.los+c.togo),1); x.save(); x.strokeStyle="#F2D24B"; x.lineWidth=2; x.beginPath(); x.moveTo(mx,my); x.lineTo(mx2,my2); x.stroke(); x.restore() }   // the line to gain
-    hlCaption(x,W,H,top,end,c.kind==="int"||c.kind==="fum"||c.kind==="downs"?dink:ink); fbFeedEnd(c,end);
+    hlCaption(x,W,H,fbTop(c,top,{pos:c.home?0:1}),end,c.kind==="int"||c.kind==="fum"||c.kind==="downs"?dink:ink); fbFeedEnd(c,end);
   }
   /* round 101: the drive up to a call, before it's asked (core hlLeadUpStart): a fourth down's drive to the fourth down
      (the drive pushed after the answer starts from the same numbers, so its plays begin with these), or a touchdown's
@@ -1051,7 +1062,7 @@ const HL_SPORT=(function(){
     const two=stg==="two", d={home:r.side==="home",q:P.q,start:P.start,n:st.i+1,kind:two?"TD":P.res.kind,pts:two?6:0,h:st.h,a:st.a,stall:two?100:P.res.stall,togo:two?null:(P.res.togo||3),aggr:P.aggr};
     if(!two&&P.res.kind!=="PUNT"&&P.res.kind!=="DOWNS"&&P.res.kind!=="FG"&&P.res.kind!=="MISS")return null;
     const L2={g:L.g,drives:(L.drives||[]).concat([d]),restAt:L.restAt}, out=clips0(L2,d,"full"), dc=mkDrive(L2,d,out); if(!dc)return null;
-    const n=L2.drives.length, ck=typeof fbClock==="function"&&ENGINE_V>=7&&d.q<5?" "+fbClock(d.q,Math.max(0,n-1),DRIVES_PER_TEAM*2):""; const o=(n===1||koNext(L2,n-1))&&ENGINE_V>=34?mkOpen(L2,d):null; [dc].concat(out,o||[]).forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+n; c.scores=two&&!c.open });
+    const n=L2.drives.length, ck=typeof fbClock==="function"&&ENGINE_V>=7&&d.q<5?" "+fbClock(d.q,Math.max(0,n-1),DRIVES_PER_TEAM*2):""; const o=(n===1||koNext(L2,n-1))&&ENGINE_V>=34?mkOpen(L2,d):null; [dc].concat(out,o||[]).forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+n; c.scores=two&&!c.open }); fbStamp([dc].concat(out,o||[]),d,n,n,L2.drives[n-1]);
     const clips=(o?[o]:[]).concat(two?[dc].concat(out.filter(c=>c.kind==="td")):[dc]);
     if(!dc.plays.length&&!two)return null;
     return {clips:clips.filter(c=>c.kind!=="drive"||c.plays.length),hold:two,key:{n:d.n,start:d.start,home:d.home,k:dc.plays.length,all:two,plays:dc.plays,end:dc.plays.reduce((t,p)=>t+p.g,dc.start),left:dc.left,forced:dc.forced}} }

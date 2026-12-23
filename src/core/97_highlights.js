@@ -519,11 +519,17 @@ function hlBug(x,W,H,o){
   x.save(); x.font=`700 ${fs}px 'Barlow Condensed',Impact,sans-serif`; x.textBaseline="middle";
   const cells=[[ab(o.home),o.hk],[String(o.hs),null],[ab(o.away),o.ak],[String(o.as),null]];
   const cw=cells.map(([s])=>x.measureText(s).width+pad*2), clk=o.clock?x.measureText(o.clock).width+pad*2:0, B=o.bs, bw=B?fs*2.1+pad+fs*1.9+(x.measureText("0-0").width+pad*2):0;
-  const tw=cw.reduce((a,b)=>a+b,0)+clk+bw+6, h=fs*1.7, l=8, t=8; HLK.bugR=l+tw; HLK.bugB=t+h; HLK.bugN=HLK.now;
+  const F=o.fb, fq=F?F.q+(F.clk?" "+F.clk:""):"", fa=F&&F.at?(F.at[0]?ab(F.at[0])+" ":"")+F.at[1]:"", fw=F?[x.measureText(F.q+(F.clk?" 00:00":"")).width+pad*2,F.dn?x.measureText(F.dn).width+pad*2:0,fa?x.measureText(fa).width+pad*2:0]:[0,0,0]; /* football's: the quarter and clock, the down, the spot */
+  const tw=cw.reduce((a,b)=>a+b,0)+clk+bw+fw[0]+fw[1]+fw[2]+6, h=fs*1.7, l=8, t=8; HLK.bugR=l+tw; HLK.bugB=t+h; HLK.bugN=HLK.now;
   x.fillStyle="rgba(10,12,18,.82)"; hlRound(x,l,t,tw,h,4); x.fill();
   let cx=l; cells.forEach(([s,k],i)=>{ if(k){ x.fillStyle=k.fill; x.fillRect(cx,t+3,3,h-6) }
     if(i%2===1){ x.fillStyle="rgba(255,255,255,.1)"; x.fillRect(cx,t,cw[i],h) }
     x.fillStyle="#fff"; x.textAlign="center"; x.fillText(s,cx+cw[i]/2+(k?1.5:0),t+h/2+1); cx+=cw[i]+(i===1?6:0) });
+  if(F){ let fx=cx; x.fillStyle="rgba(255,226,92,.95)"; x.fillText(fq,fx+fw[0]/2,t+h/2+1); fx+=fw[0]; const pk=F.pos==null?null:F.pos?o.ak:o.hk;
+    if(F.dn){ x.fillStyle=pk?pk.fill:"rgba(255,255,255,.14)"; x.fillRect(fx,t,fw[1],h); x.fillStyle=pk&&hlLum(pk.fill)>0.5?"#12141A":"#fff"; x.fillText(F.dn,fx+fw[1]/2,t+h/2+1); fx+=fw[1] }
+    if(fa){ x.fillStyle="#E9ECF2"; x.fillText(fa,fx+fw[2]/2,t+h/2+1) }
+    [0,1].forEach(s=>{ const X0=l+(s?cw[0]+cw[1]+6:0), w=cw[s*2]; for(let i=0;i<3;i++){ x.fillStyle=i<(F.to?F.to[s]:3)?"#F4C95D":"rgba(255,255,255,.2)"; x.fillRect(X0+w/2+(i-1)*fs*0.5-fs*0.19+1.5,t+h-fs*0.24,fs*0.38,Math.max(1.5,fs*0.11)) }
+      if(F.pos===s){ x.fillStyle="#F4C95D"; x.beginPath(); x.ellipse(X0+w/2+1.5,t+fs*0.2,fs*0.24,fs*0.12,0,0,Math.PI*2); x.fill() } }) }
   if(o.clock){ x.fillStyle="rgba(255,226,92,.95)"; x.fillText(o.clock,cx+clk/2,t+h/2+1) }
   if(B){ let bx=cx+clk+fs*1.05; const s=fs*0.36, my=t+h/2; /* the bases, the outs, the count, as every baseball telecast has them */
     [[s*1.25,s*0.55],[0,-s*0.75],[-s*1.25,s*0.55]].forEach(([dx,dy],i)=>{ x.beginPath(); x.moveTo(bx+dx,my+dy-s); x.lineTo(bx+dx+s,my+dy); x.lineTo(bx+dx,my+dy+s); x.lineTo(bx+dx-s,my+dy); x.closePath(); x.fillStyle=B.on[i]?"#F4C95D":"rgba(255,255,255,.2)"; x.fill() });
