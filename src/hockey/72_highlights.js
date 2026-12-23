@@ -453,6 +453,27 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const tf=b===a?1:hpTravel({a:A.a,ay:A.ay,k:a.k},b,segMs)/segMs;
     if(u<tf){ const q=u/tf, e=1-Math.pow(1-q,1.4); return {a:hlLerp(A.a,b.a,e),ay:hlLerp(A.ay,b.ay,e),tr:q,A} }
     const R=k+1<=T.length-1?hpCarry(T,k+1,msF):{a:b.a,ay:b.ay}, y=Math.pow((u-tf)/Math.max(1e-6,1-tf),1.2); return {a:hlLerp(b.a,R.a,y),ay:hlLerp(b.ay,R.ay,y),tr:1,A} }
+  /* a change on the fly (23 December), for the 3D view: the line is chosen possession by possession and a man used to turn
+     into his replacement where he stood. Now he peels off once he has done with the puck, skates to his own bench, and the
+     man for him comes over the boards in time for his own first touch. Where the play leaves no time for it, the old swap.
+     All times are in f; the engine's lines are read and not touched */
+  const HP_CH=6.2, hpSixOf=(m,si)=>m.side===si?m.six:m.oSix;
+  const hpDoor=(si,i)=>[0.5+(si?1:-1)*(3.2+(i-1)*1.15)/60,0.028];
+  function hpChanges(P,msF){ if(P.chg)return P.chg; const out=[], sec=1000/msF, st={same:0,fly:0,swap:0};
+    for(let j=1;j<P.moves.length;j++){ const A=P.moves[j-1], B=P.moves[j]; if(B.T[0].k==="faceoff"||A.end==="clip"||B.end==="clip")continue; const tb=B.f0, e=B.T[0], sh=hpShape(e.a,e.ay);
+      [0,1].forEach(si=>{ const O=hpSixOf(A,si), N=hpSixOf(B,si); if(!O||!N||!O.an||!N.an)return; const now=new Set(N.an.filter(Boolean).map(q=>q[0])), was=new Set(O.an.filter(Boolean).map(q=>q[0]));
+        for(let i=1;i<6;i++){ const o=O.an[i], n=N.an[i]; if(!o||!n||o[0]===n[0]){ st.same++; continue }
+          if(now.has(o[0])||was.has(n[0])||hpOut(P.shortAt(si,tb)).has(i)){ st.swap++; continue }
+          let tp=A.f0, tn=B.f1; A.T.forEach((t,k)=>{ if(A.side===si&&t.s===i||A.side!==si&&t.hit===i)tp=Math.max(tp,(k<A.T.length-1&&A.side===si?A.T[k+1].f:t.f)) }); if(A.side!==si&&A.m.by===i)tp=tb;
+          for(let k=B.T.length-1;k>=0;k--){ const t=B.T[k]; if(B.side===si&&t.s===i||B.side!==si&&t.hit===i)tn=t.f } if(B.side!==si&&B.m.by===i)tn=Math.min(tn,B.f1);
+          const q=(si===B.side?sh.A:sh.D)[i], rx=B.side?1-q[0]:q[0], ry=B.side?1-q[1]:q[1], w=hpDoor(si,i), z=B.T[Math.min(1,B.T.length-1)], q2=(si===B.side?hpShape(z.a,z.ay).A:hpShape(z.a,z.ay).D)[i], D=Math.max(Math.hypot((rx-w[0])*60,(ry-w[1])*26),Math.hypot(((B.side?1-q2[0]:q2[0])-w[0])*60,((B.side?1-q2[1]:q2[1])-w[1])*26)), dur=Math.max(1.2,D/HP_CH)*sec, lag=(i*0.22)*sec;
+          const o0=Math.max(tb-2.6*sec+lag,tp+0.35*sec), i1=Math.min(tb+2.2*sec+lag,tn-0.7*sec), i0=i1-dur-0.4*sec;
+          if(i0<o0-1.2*sec||i0<A.f0||o0>tb+1.5*sec){ st.swap++; continue }
+          st.fly++; out.push({si,i,o,n,tb,o0,o1:o0+dur,i0,i1,tn,w,sec}) } }) }
+    P.chgN=st; return P.chg=out }
+  /* he skates it: from where he is, up to speed over a second, straight for the door or for his place in the play as it moves */
+  function hpSkate(c,k,f,from,to,near){ let q=c[k]; if(!q||f<q.f||f-q.f>1.5*c.sec)q=c[k]={f,p:from.slice(),v:1.5,done:0}; if(q.done){ q.f=f; return null } const dt=(f-q.f)/c.sec, dx=(to[0]-q.p[0])*60, dy=(to[1]-q.p[1])*26, m=Math.hypot(dx,dy);
+    q.v=Math.min(8.6,q.v+6*dt); q.f=f; const g=Math.min(m,q.v*dt); if(m>0){ q.p=[q.p[0]+dx/m*g/60,q.p[1]+dy/m*g/26] } if(m-g<near)q.done=1; return q.p }
   function hpDraw(x,W,H,d,f){
     const L=live, P=hpPlan(L,d); let mv=P.moves.find(m=>f>=m.f0&&f<=m.f1)||P.moves.filter(m=>m.f0<=f).pop()||P.moves[0]; if(!mv){ ambient(x,W,H); return }
     const T=mv.T; let k=0; while(k<T.length-2&&f>T[k+1].f)k++;
@@ -502,6 +523,8 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     else if(b.hit!=null&&tr>0.6){ const o=1-s; pos[o][b.hit]=[hlLerp(pos[o][b.hit][0],bx,0.8),hlLerp(pos[o][b.hit][1],by,0.8)] }
     if(k===T.length-2&&mv.m.by!=null&&tr>0.5){ const o=1-s; pos[o][mv.m.by]=[hlLerp(pos[o][mv.m.by][0],bx,(tr-0.5)*1.6),hlLerp(pos[o][mv.m.by][1],by,(tr-0.5)*1.6)] }
     if(rt&&HP34()&&!hpDraw.old){ const kp=tr<1?a.s:b.s; pos.forEach((A,si)=>{ for(let n=0;n<2;n++)for(let i=1;i<6;i++)for(let j=i+1;j<6;j++){ const dx=(A[j][0]-A[i][0])*60, dy=(A[j][1]-A[i][1])*26, m=Math.hypot(dx,dy)||0.01; if(m<2.4){ const g=(2.4-m)/m, wi=si===s&&(i===kp||i===b.s)?0:0.5, wj=si===s&&(j===kp||j===b.s)?0:0.5; A[i]=[A[i][0]-dx*g*wi/60,A[i][1]-dy*g*wi/26]; A[j]=[A[j][0]+dx*g*wj/60,A[j][1]+dy*g*wj/26] } } }) }   /* two of a side never skate in the same boots */
+    /* and nobody stands inside a goalkeeper: he is given his crease, a man on top of him is put out to the side of it */
+    if(rt&&HP34()&&!hpDraw.old)[0,1].forEach(g=>{ const G=pos[g][0], up=g===0?1:-1; if(f>=P.pullAt(g))return; pos.forEach((A,si)=>{ for(let i=1;i<6;i++){ let dx=(A[i][0]-G[0])*60, dy=(A[i][1]-G[1])*26; const m0=Math.hypot(dx,dy); if(m0>=1.7)continue; if(dx*up<0.3)dx=0.3*up; if(Math.abs(dy)<0.35)dy=i%2?0.35:-0.35; const m=Math.hypot(dx,dy), w=1.7/m; A[i]=[G[0]+dx*w/60,G[1]+dy*w/26] } }) });
     if(HP2()){ const Q=hpDraw.st, di=(L.drives||[]).indexOf(d); let df=-1, jump=0;
       /* the 3D picture: a whistle at one end and a faceoff at the other is a cut, as on television, with the lines already
          set at the dot; not ten men skating the length of an empty rink while the puck waits */
@@ -520,10 +543,14 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
       [0,1].forEach(si=>{ const e=hkShort(L,si?"away":"home",min); if(e)add(si,e) });
       const jp=k===0&&T[0].k==="faceoff"&&pv&&pv.end==="pen"&&f<T[0].f?pv:null; if(jp)add(jp.m.pen,jp.m.e,1);
       const st=jp?m3Stop("pen|"+P.moves.indexOf(mv),4200):-1; if(box[0]||box[1])m3Hint({box}); if(st>0.45&&st<3.9&&box[jp.m.pen])m3Hint({cut:"box",side:jp.m.pen}); else if(st>=0)m3Hint({arm:1}); else if(k===0&&T[0].k==="faceoff"&&f<T[0].f&&!jp)m3Stop("fo|"+P.moves.indexOf(mv),1500); else if(mv.end==="pen"&&k===T.length-2&&u>0.55)m3Hint({arm:1}) }
+    const chg=M3.rec&&rt&&HP34()&&!hpDraw.old?hpChanges(P,msF).filter(c=>f>=Math.min(c.o0,c.i0)&&f<=c.tb+8*c.sec&&f<P.moves[P.moves.length-1].f1):[], ext=[];
     [0,1].forEach(si=>{ const S=si===s?mv.six:mv.oSix, short=si===s?P.shortAt(s,f):P.shortAt(si,f);
-      pos[si].forEach((p,i)=>{ if(hpOut(short).has(i)||i===0&&f>=P.pullAt(si))return; const [px,py]=toS(p[0],p[1]), on=si===s&&(i===b.s&&tr>=1||i===a.s&&tr<1);
+      chg.forEach(c=>{ if(c.si!==si)return; c.at=null; if(hpOut(short).has(c.i))return; const p=pos[si][c.i].slice(), off=f>=c.o0?hpSkate(c,"a",f,p,c.w,0.3):null, on2=f>=c.i0?hpSkate(c,"b",f,c.w,p,0.25):null;
+        if(f<c.tb){ c.at=f<c.o0?null:off||0; if(on2)ext.push([si,c.i,on2,c.n]); else if(f>=c.i0)ext.push([si,c.i,p,c.n]) } else { c.at=f<c.i0?0:on2; if(off)ext.push([si,c.i,off,c.o]); else if(f<c.o0)ext.push([si,c.i,p,c.o]) } });
+      pos[si].forEach((p,i)=>{ if(hpOut(short).has(i)||i===0&&f>=P.pullAt(si))return; const ch=chg.find(c=>c.si===si&&c.i===i&&c.at!=null); if(ch&&ch.at===0)return; if(ch)p=ch.at; const [px,py]=toS(p[0],p[1]), on=si===s&&(i===b.s&&tr>=1||i===a.s&&tr<1);
         hlDot(x,px,py,r,i||M3.rec?inks[si]:gks[si],"rgba(0,0,0,.6)","",Object.assign(i?{}:{gk:1},S&&S.an&&S.an[i]?{num:S.an[i][0],sub:S.an[i][1]}:{},on?{hot:true}:{},HP34()?{stick:[qx,qy],hand:(i%2?-0.45:0.45)}:{}));
         const hk=b.hit!=null&&tr>0.9?k+1:a.hit!=null&&u<0.3?k:-1; if(hk>=0&&typeof M3!=="undefined"&&M3.rec&&Math.hypot((pos[s][T[hk].s][0]-pos[1-s][T[hk].hit][0])*60,(pos[s][T[hk].s][1]-pos[1-s][T[hk].hit][1])*26)<2){ const kk=d.seg+"|"+P.moves.indexOf(mv)+"|"+hk; if(si===s&&i===T[hk].s)m3Ev(hk>=T.length-2&&/^(forced|lost|killed)$/.test(mv.end)?"checkf":"checked","ck1|"+kk); else if(si!==s&&i===T[hk].hit)m3Ev("check","ck0|"+kk) } }) });
+    ext.forEach(([si,i,p,an])=>{ const [px,py]=toS(p[0],p[1]); hlDot(x,px,py,r,inks[si],"rgba(0,0,0,.6)","",{num:an[0],sub:an[1],stick:[qx,qy],hand:(i%2?-0.45:0.45)}) });
     hlBall(x,qx,qy,r*0.5,0,null,{kind:"puck"});
     const Hd=hlHeld(), hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a;
     hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||evPB.clock(d,f)});
