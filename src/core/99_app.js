@@ -1723,8 +1723,7 @@ function archSeasonView(){
     const home=g.home===my, opp=home?g.away:g.home;
     const us=home?g.hp:g.ap, them=home?g.ap:g.hp;
     const won=us>them, drew=us===them;
-    const ser=(g.series!=null&&g.gameNo!=null)?`|${esc(String(g.series))}|${g.gameNo}`:"";
-    const key=`${g._w}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}${ser}`;
+    const key=gpKeyFor(g,g._w,s=>{ const r=archGame(Object.assign(s,{y:y})); return r&&r.g },A.games);
     return `<div class="arow">
       <div class="fmain"><div class="fname">${home?"":"at "}${esc(opp)}
         ${g.drives&&g.drives.length?'':`<span class="etag">no rewatch</span>`}</div>
@@ -1743,8 +1742,10 @@ function archGame(sel){
   try{
     if(!sel||!S.arch||sel.y===undefined||sel.y===null)return null;
     const A=S.arch[sel.y]; if(!A||!A.games)return null;
-    const g=A.games.find(x=>x&&x.home===sel.home&&x.away===sel.away&&!!x.cup===!!sel.cup
-      &&(sel.series==null||(String(x.series)===sel.series&&x.gameNo===sel.no)));
+    /* round 174 (measured on the live pages: baseball's past seasons opened another game of the same two clubs in 118 of
+       162): the day it was played decides, then the key's own number where even that is shared */
+    const M=A.games.filter(x=>x&&gpSame(x,sel)), day=M.filter(x=>x._w===sel.w||(x._w==null&&!(sel.w>=0)));
+    const g=sel.series==="~"?M[sel.no]:day[0]||M[0];
     return g?{g:g,w:(g._w===undefined?sel.w:g._w),arch:true}:null;
   }catch(e){ return null }
 }
@@ -2053,8 +2054,8 @@ function gamePageGame(){ if(!gameSel||!SEA)return null;
      fixture under last season's key. */
   if(gameSel.y!==undefined&&gameSel.y!==null&&+gameSel.y!==SEA.year){ const a=archGame(gameSel); if(a)return a; }
   // a series plays the same two teams in the same building up to four times, so the key carries which game it was
-  const match=x=>x&&x.home===gameSel.home&&x.away===gameSel.away&&!!x.cup===!!gameSel.cup
-    &&(gameSel.series==null||(String(x.series)===gameSel.series&&x.gameNo===gameSel.no));
+  const match=x=>x&&gpSame(x,gameSel);
+  if(gameSel.series==="~"){ const g=postGames().filter(match)[gameSel.no]; if(g)return {g,w:gameSel.w} }
   const W=SEA.weeks&&SEA.weeks[gameSel.w];
   if(W&&W.games){ const g=W.games.find(match); if(g)return {g,w:gameSel.w} }
   for(const g of postGames())if(match(g))return {g,w:gameSel.w};
@@ -2177,8 +2178,14 @@ let WATCHG={};
 /* round 137: one key builder for every screen that writes one, so a card, a score button and a Game page button all
    name the same game. The series and game number go in only where the game has them, so every other key keeps its
    four fields and no regular-season screen moves. */
-function gpKey(g,step){ const ser=g.series!=null&&g.gameNo!=null?`|${esc(String(g.series))}|${g.gameNo}`:"";
-  return `${step}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}${ser}` }
+/* a key says the day, the two teams and, in a series, which game of it. Round 174 (Grokbot: "GAME PAGE opened Miami v
+   Kansas"): the same two can meet twice after the season (a conference tournament, then March), so where that key would
+   open another game, it carries this one's place among theirs instead ("~") */
+function gpSame(x,s){ return x.home===s.home&&x.away===s.away&&!!x.cup===!!s.cup&&(s.series==null||s.series==="~"||(String(x.series)===s.series&&x.gameNo===s.no)) }
+function gpKeyFor(g,step,open,pool){ const ser=g.series!=null&&g.gameNo!=null, s={w:+step,home:g.home,away:g.away,cup:!!g.cup,series:ser?String(g.series):null,no:ser?+g.gameNo:null};
+  let tail=ser?`|${esc(String(g.series))}|${g.gameNo}`:""; try{ const o=open(s); if(o&&o!==g){ const i=pool.filter(x=>x&&gpSame(x,{home:g.home,away:g.away,cup:g.cup})).indexOf(g); if(i>=0)tail="|~|"+i } }catch(e){}
+  return `${step}|${esc(g.home)}|${esc(g.away)}|${g.cup?1:0}${tail}` }
+function gpKey(g,step){ return gpKeyFor(g,step,s=>{ const k=gameSel; gameSel=s; try{ const r=gamePageGame(); return r&&r.g }finally{ gameSel=k } },postGames()) }
 function gpButton(g,step,lab){ if(step===undefined||step===null||g.hp===undefined)return "";
   return `<button class="rewatch gplink" data-gamepage="${gpKey(g,step)}">${esc(lab||"Game page")}</button>` }
 function gameSheetHTML(g,mine,step){ if(step===undefined||step===null||g.hp===undefined||typeof boxHTML!=="function")return "";
@@ -4686,6 +4693,7 @@ function advPlanTag(){ try{ if(typeof PLANS==="undefined"||(!PLANS[plan]&&plan!=
      screen, which the old-careers rule forbids. Below 63 the tag stays empty for auto, exactly as it was. */
   if(!PLANS[plan]&&!planAutoV())return "";
   const lab=plan==="auto"?PLAN_AUTO_L:PLANS[plan].l;
+  if(liveKept()||(liveAway&&live&&!live.done))return "";   /* round 174: a match already begun has its own plan, which may have been changed in it */
   return has?`<small class="advplan">on ${esc(lab)}</small>`:"" }catch(e){ return "" } }
 function myGamesIn(w){ const my=S.myTeam; return SEA.gamesFor?SEA.gamesFor(my,w):SEA.sched.filter(g=>g.week===w&&(g.home===my||g.away===my)) }
 /* the step after your nth game from here */

@@ -118,7 +118,7 @@ function career(file, team, seed, seasons) {
     };
     screens.push(...views(api));
     api.openOffseason();
-    if (api.signingOn && api.signingOn()) { grab(); api.signingPlay(); }   // round 174: the farewell comes up over it; carry on, as a player would
+    for (let k = 0; k < 60 && api.signingOn && api.signingOn(); k++) { grab(); api.signingPlay(); api.render(); }   // round 174: a farewell lies over it; carry on, as a player would
     grab();          // the offseason screen itself
     const S = api.S;
     if (S.off && S.off.act.userOpen && S.off.move === null)

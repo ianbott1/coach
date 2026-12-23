@@ -38,7 +38,7 @@ const only=process.argv[2]; let bad=0; const ok=(c,m)=>{ console.log((c?'  ok   
     ok(await q.evaluate(()=>S.guide===false),`${f}: skipping here turns the notes off in ${other[0]} too`); await q.close();
     // Help turns them back on, and the first offseason has its note
     await p.evaluate(()=>{ const b=document.querySelector('[data-guide="true"]'); GUIDE_SEEN={}; guideMark(null,false) });
-    await p.evaluate(([t])=>{ live=null; newDynasty(t,8,'T'); S.title=false;   /* (the earlier career's live game, still at its call) */ let g=0; while(SEA.phase!=='done'&&g++<4000)SEA.advance(); openOffseason(); render() },[team]); await p.waitForTimeout(300);
+    await p.evaluate(([t])=>{ live=null; newDynasty(t,8,'T'); S.title=false;   /* (the earlier career's live game, still at its call) */ let g=0; while(SEA.phase!=='done'&&g++<4000)SEA.advance(); openOffseason(); for(let k=0;k<60&&typeof signingOn==='function'&&signingOn();k++)signingPlay();   /* a pro farewell lies over the offseason page until it is closed */ render() },[team]); await p.waitForTimeout(300);
     const st=await p.evaluate(()=>({guide:S.guide,off:!!S.off}));
     ok((await notes()).includes('g_offseason'),`${f}: the first offseason's note, with the notes back on (${JSON.stringify(st)}: ${(await notes()).join(',')})`);
     // a hot seat: none

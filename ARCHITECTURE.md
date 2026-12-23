@@ -8885,3 +8885,5 @@ man-frames (11.7% before), so `sc-motion`'s hockey bar went from 12 to 12.5.
   `liveTick` goes on from there. Anything new that pauses must set it.
 - **A closed match** (`S.liveAt`, `liveMark` in localStorage, `live.back`): reopened, it plays unseen to the stretch it was left on.
 - **Pages opened over pages** remember what was under them (`playerSel.from`, `gameSel.y0`, `archY`). Names on a game page: `boxNm`, `gpNameIn`.
+- **A game's key** (`gpKeyFor`): day, two teams, cup, and the series game; where that opens another game it carries its place among theirs (`~`).
+  Never look a game up by its two teams alone.

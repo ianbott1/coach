@@ -17,7 +17,9 @@ make these the best games in the world!" So this list has no end tonight: when i
 the illusion, and fix that.
 
 **Next action (22 December, evening): round 173 is live. Branch `playtest-3d` carries the answers to the 3D playtest** (Ian, Instinct, Muse:
-`docs/FEEDBACK-2026-12-22-3d.md`, "Where it stands"). Ian plays `dist/try8`; the merge and push are his. Next without him: Tier 5, then Tier 6 measured,
+`docs/FEEDBACK-2026-12-22-3d.md`, "Where it stands"). Grokbot's report: `docs/ROUND21-GROKBOT.md`.
+Ian plays `dist/try9`; the merge and push are his. WAITING ON IAN: his OK to re-record the goldens (screens only: the farewell after the season,
+the Games label and Past seasons). Next without him: Grokbot's open list, the rest of Tier 5, then Tier 6 measured,
 then the older 3D faults: a high hockey shot to prove the glove, hockey men trailing the play and the puck moving off alone, the soccer ball at the
 foot, baseball momentum. Also open, live too: the "what your calls did" replays that end on another score (`call-impact.js`, 12 games).
 Measure with `m3-capture.js` then `m3-judge.js`. 3D LEADS; 2D later.

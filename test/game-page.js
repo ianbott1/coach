@@ -25,12 +25,12 @@ const only=process.argv[2]; const perSport=[];
 for(const [f,t,st] of ROWS){ if(only&&!f.startsWith(only))continue;
   const A=load({file:path.join(DIST,f),settable:['gameSel','flash','live','view'],
     expose:['S','SEA','NAMES','newDynasty','doAdvance','live','liveTick','answerLive','flash','gameSel',
-            'gamePageGame','gamePageView','postGames','heroResult','LEAGUE','openOffseason','commitOffseason',
+            'gpKey','gamePageGame','gamePageView','postGames','heroResult','LEAGUE','openOffseason','commitOffseason',
             'myTeamView','scoresView','standingsView','dynastyView']});
   A.newDynasty(t,st,'T');
   /* the key the button writes, and the gameSel the click handler builds from it: both sides of the wire, so a change
      to one that the other does not follow shows up here */
-  const keyOf=(g,step)=>`${step}|${g.home}|${g.away}|${g.cup?1:0}`+(g.series!=null&&g.gameNo!=null?`|${g.series}|${g.gameNo}`:'');
+  const keyOf=(g,step)=>typeof A.gpKey==='function'?dec(A.gpKey(g,step)):`${step}|${g.home}|${g.away}|${g.cup?1:0}`+(g.series!=null&&g.gameNo!=null?`|${g.series}|${g.gameNo}`:'');
   const sel=key=>{ const [w,h,a,c,ser,no]=key.split('|');
     return {w:+w,home:h,away:a,cup:c==='1',series:ser==null?null:ser,no:no==null?null:+no} };
   const clicked=[]; const yr0=A.SEA.year;

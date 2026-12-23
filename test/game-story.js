@@ -77,7 +77,7 @@ for(const lg of Object.keys(F)){
       if(g){ try{ reveal=null }catch(e){}
         render(); const h2=__nodes.app?__nodes.app.innerHTML:"";
         out.hero=/class="hero/.test(h2); out.half=/hero[^"]*half/.test(h2);
-        out.head=/class="hhead/.test(h2); out.card=((h2.match(/class="gstory">([^<]*)/)||[])[1]||"").length }
+        out.head=/class="hhead/.test(h2); out.card=((h2.match(/class="gstory">([^]*?)<[/]div>/)||[])[1]||"").replace(/<[^>]*>/g,"").length }
       /* then the game page, opened with the descriptor the card's own handler builds */
       let G=null, wi=0;
       for(let w=0;w<SEA.weeks.length&&!G;w++)((SEA.weeks[w]||{}).games||[]).forEach(x=>{ if(!G&&x.hp!==undefined){G=x;wi=w} });
@@ -85,7 +85,7 @@ for(const lg of Object.keys(F)){
       flash=null; gameSel={w:wi,home:G.home,away:G.away,cup:!!G.cup,series:null,no:null}; render();
       const h=__nodes.app?__nodes.app.innerHTML:"";
       out.stub=/isn't in this season's record/.test(h);
-      out.page=((h.match(/class="gstory">([^<]*)/)||[])[1]||"").length;
+      /* names in it are links now: read it to its end */ out.page=((h.match(/class="gstory">([^]*?)<[/]div>/)||[])[1]||"").replace(/<[^>]*>/g,"").length;
       return out })()`);
   ok(!scr.no&&!scr.stub&&scr.page>40,`${lg}: the paragraph is on the game page (${scr.page} characters of it${scr.stub?', but the page said the game is not in the record':''}${scr.no?', '+scr.no:''})`);
     ok(scr.heroG&&scr.hero&&!scr.half&&scr.head&&scr.card>40,
