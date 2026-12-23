@@ -288,7 +288,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     return {idx,an:hlNamed(team,idx)} }
   const hpWho=(S,s)=>S&&S.an&&S.an[s]?S.an[s][1]:HP_POS[s];
   // where the six stand for a puck at (a,y) in the frame of the side with it (0 its own end), the other side between it and its net
-  function hpShape(a,y,short){ const lane=v=>0.5+(v-0.5)*(typeof ENGINE_V!=="undefined"&&ENGINE_V>=34?1.06:0.92);   // round 121: the wide men nearer the boards
+  function hpShape(a,y,short){ if(HP34()&&!hpDraw.old)return hkShape(a,y); const lane=v=>0.5+(v-0.5)*(typeof ENGINE_V!=="undefined"&&ENGINE_V>=34?1.06:0.92);   // round 121: the wide men nearer the boards
     let A=[[0.08,0.5+(y-0.5)*0.1],[Math.max(0.06,a-0.2),lane(0.32)],[Math.max(0.06,a-0.18),lane(0.68)],[Math.min(0.9,a+0.03),0.5+(y-0.5)*0.45],[Math.min(0.92,a+0.07),lane(0.18+(y-0.5)*0.25)],[Math.min(0.92,a+0.07),lane(0.82+(y-0.5)*0.25)]];
     if(a>0.66){ A[1]=[0.67,lane(0.3)]; A[2]=[0.67,lane(0.7)]; A[3]=[0.8,0.5+(y-0.5)*0.35]; A[4]=[0.86,lane(0.22+(y-0.5)*0.4)]; A[5]=[0.86,lane(0.78+(y-0.5)*0.4)] }
     const d=Math.min(1,Math.max(0,(a-0.3)/0.5)), back=hlLerp(0.55,0.9,d);
@@ -431,7 +431,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
       return `${by} picks it off ${a}` }
     if(t.hit!=null)return `Big hit on ${a} by ${hpWho(O,t.hit)}`;
     if(t.k==="faceoff")return `${a} wins the faceoff`; if(t.k==="cycle")return `${a} cycles it low`; if(t.k==="ice")return mv.end==="wide"?`${a} shoots: wide of the net`:`${a} fires it down the ice`; if(t.k==="shot")return `${a} shoots`;
-    if(t.k==="won")return `${a} has it`; return `${a} to ${b}` }
+    if(t.k==="won")return `${a} has it`; if(nx&&nx.s===t.s)return `${a} carries it`; return `${a} to ${b}` }
   // round 108 (engine 22): the rink moves like hockey (sc-motion's rules): a longer, even lag behind the puck, the man
   // it goes to skating onto it, and nobody faster than his legs frame to frame (metres a stretch; the rink 60 by 26)
   const HP2=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=22, HP_VMAX=1500;   // 7% of man-frames held back, 0.53 m on average (test/sc-motion.js hockey)
@@ -472,7 +472,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     // seconds each side had it
     if(rt&&HP34()&&typeof ENGINE_V!=="undefined"&&ENGINE_V>=43){ const pk=fq=>{ const mm=P.moves.find(q=>fq>=q.f0&&fq<=q.f1)||mv, TT=mm.T; let kk=0; while(kk<TT.length-2&&fq>TT[kk+1].f)kk++;
         const fly=(TT[kk].k==="shot"||TT[kk].k==="ice"&&mm.end==="wide"), q=fly?TT[kk]:hpPuck(TT,kk,fq,msF), R=toR(mm.side,q.a,q.ay); return [R[0],R[1],mm.side] };
-      const win=(HP_WIN||[0,1,2,3,4,5,6,7,8,9]); let px=0, py2=0; win.forEach(q=>{ const P2=pk(Math.max(0,f-q*80/msF)); px+=P2[0]; py2+=P2[1] }); px/=win.length; py2/=win.length;
+      /* they read the play: from a second and a half behind the puck to a second and a half ahead of it, not two seconds behind (they trailed it up the ice, and a long pass went to nobody) */ const win=(HP_WIN||[0,1,2,3,4,5,6,7,8,9]), ld=hpDraw.old?0:1500; let px=0, py2=0; win.forEach(q=>{ const P2=pk(Math.max(0,Math.min(1,f+(ld-q*(ld?120:80))/msF))); px+=P2[0]; py2+=P2[1] }); px/=win.length; py2/=win.length;
       let h0=0; for(let q=0;q<30;q++)if(pk(Math.max(0,f-q*100/msF))[2]===0)h0++; const hs=[h0/30,1-h0/30];
       const att=[0,1].map(sd=>{ const c=toR(sd,px,py2), sh=hpShape(c[0],c[1]); return {A:sh.A.map(p=>toR(sd,p[0],p[1])),D:sh.D.map(p=>toR(sd,p[0],p[1]))} });
       pos=[0,1].map(si=>att[si].A.map((p,i)=>{ const q=att[1-si].D[i]||p, h=hs[si]; return [h*p[0]+(1-h)*q[0],h*p[1]+(1-h)*q[1]] })) }
@@ -486,6 +486,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
         return [q[0]+wx,Math.max(0.03,Math.min(0.97,q[1]+wy0+board))] })) }
     else if(rt){ const gs=(d.seg*5+f*5)*60; pos=pos.map((A,si)=>A.map((q,i)=>i===0?q:[q[0]+Math.sin(gs*0.75+i*2.1+si*1.3)*0.04,q[1]+Math.sin(gs*1.1+i*1.7+si*0.7)*0.075])) }
     const [bx,by]=toR(s,pa,py);
+    if(rt&&HP34()&&!hpDraw.old){ const af=s===0?1-bx:bx; if(af<0.625&&af>0.3)for(let i=1;i<6;i++){ const q=pos[s][i], z=s===0?1-q[0]:q[0]; if(z>0.612)pos[s][i]=[s===0?1-0.612:0.612,q[1]] } }   /* nobody over the blue line before the puck */
     // a faceoff: both lines set at the dot, centres over the puck, wings on the hash marks, the D behind, until it's won
     const FOW=typeof ENGINE_V!=="undefined"&&ENGINE_V>=34?0.7:0.45;   // round 121 (Ian: "I haven't seen faceoffs"): the lines held set at the dot longer
     if(k===0&&a.k==="faceoff"&&u<FOW){ const w=1-hlEase(Math.max(0,(u/FOW-0.3)/0.7)), a0=a.a, y0=a.ay, o=1-s; if(w>0.45)m3Hint({fo:1});
@@ -495,8 +496,10 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
       const R0=PK.rcv||b, [tx,ty]=tr<1?toR(s,R0.a,R0.ay):[bx,by], wb=tr<1?0.95*hlEase(tr):1; pos[s][b.s]=[hlLerp(pos[s][b.s][0],tx,wb),hlLerp(pos[s][b.s][1],ty,wb)] }
     else { if(tr<1){ const [ax,ay]=toR(s,a.a,a.ay); pos[s][a.s]=[hlLerp(pos[s][a.s][0],ax,0.85*(1-tr)),hlLerp(pos[s][a.s][1],ay,0.85*(1-tr))] }
     { const [tx,ty]=toR(s,b.a,b.ay), wb=HP2()?0.95*hlEase(tr):0.4+0.55*tr; pos[s][b.s]=[hlLerp(pos[s][b.s][0],tx,wb),hlLerp(pos[s][b.s][1],ty,wb)] } }
+    if(rt&&!hpDraw.old&&k+2<T.length){ const n2=T[k+2]; if(n2.s!==b.s&&n2.s!==a.s){ const [nx,ny]=toR(s,n2.a,n2.ay), left=Math.max(0,(b.f-f)*msF/1000), w=0.75*(1-Math.min(1,left/2.6)); pos[s][n2.s]=[hlLerp(pos[s][n2.s][0],nx,w),hlLerp(pos[s][n2.s][1],ny,w)] } }
     if(b.hit!=null&&tr>0.6){ const o=1-s; pos[o][b.hit]=[hlLerp(pos[o][b.hit][0],bx,0.8),hlLerp(pos[o][b.hit][1],by,0.8)] }
     if(k===T.length-2&&mv.m.by!=null&&tr>0.5){ const o=1-s; pos[o][mv.m.by]=[hlLerp(pos[o][mv.m.by][0],bx,(tr-0.5)*1.6),hlLerp(pos[o][mv.m.by][1],by,(tr-0.5)*1.6)] }
+    if(rt&&HP34()&&!hpDraw.old){ const kp=tr<1?a.s:b.s; pos.forEach((A,si)=>{ for(let n=0;n<2;n++)for(let i=1;i<6;i++)for(let j=i+1;j<6;j++){ const dx=(A[j][0]-A[i][0])*60, dy=(A[j][1]-A[i][1])*26, m=Math.hypot(dx,dy)||0.01; if(m<2.4){ const g=(2.4-m)/m, wi=si===s&&(i===kp||i===b.s)?0:0.5, wj=si===s&&(j===kp||j===b.s)?0:0.5; A[i]=[A[i][0]-dx*g*wi/60,A[i][1]-dy*g*wi/26]; A[j]=[A[j][0]+dx*g*wj/60,A[j][1]+dy*g*wj/26] } } }) }   /* two of a side never skate in the same boots */
     if(HP2()){ const Q=hpDraw.st, di=(L.drives||[]).indexOf(d); let df=-1, jump=0;
       /* the 3D picture: a whistle at one end and a faceoff at the other is a cut, as on television, with the lines already
          set at the dot; not ten men skating the length of an empty rink while the puck waits */
