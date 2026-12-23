@@ -8878,3 +8878,10 @@ man-frames (11.7% before), so `sc-motion`'s hockey bar went from 12 to 12.5.
   picture; `hlHeld()` is the score as the drawing has it; `hlShown(fn)` counts stats to the picture. Never write `live.hold` from a drawing directly.
   `hlNext` gives a picture from a clock when the browser gives none.
 - **Crowd** (`crowdBuild`, `97_feel.js`): voices, not filtered noise.
+- **Cameras and replay** (`m3View`, `m3Pick`, `m3Replay`, `hlCamBar`; `test/three-d-cams.js`): `coach_cam` holds tv, low, end or high; close-ups,
+  celebrations and automatic replays stay the broadcast's. A replay asked for is `M3.rp` with `man:1`: it plays `M3.tape` (9 seconds) and the
+  match's clock is moved along with the real one, as in the automatic one, so nothing is paused and nothing is missed.
+- **Pause and a clip:** `live.hlStop` is the player's Pause, `live.paused` alone is also a step. `hlFrame` holds a clip's clock while it is set and
+  `liveTick` goes on from there. Anything new that pauses must set it.
+- **A closed match** (`S.liveAt`, `liveMark` in localStorage, `live.back`): reopened, it plays unseen to the stretch it was left on.
+- **Pages opened over pages** remember what was under them (`playerSel.from`, `gameSel.y0`, `archY`). Names on a game page: `boxNm`, `gpNameIn`.

@@ -24,7 +24,20 @@ function hlViewSw(){ if(typeof m3On!=="function"||typeof document==="undefined"|
   if(!HL.sw){ const d=document.createElement("div"); if(!d||!d.setAttribute||!d.appendChild)return; HL.sw=d; d.className="hlview"; d.setAttribute("role","group"); d.setAttribute("aria-label","Picture"); const mk=(t,f)=>{ const b=document.createElement("button"); b.type="button"; b.textContent=t; b.onclick=f; d.appendChild(b); return b }, go=v=>()=>{ if(m3Flat()!==v||(!v&&M3.ok===false))hlViewKeep(()=>{ if(!v&&M3.ok===false)m3Retry(); m3SetFlat(v) }); hlMount() };
     HL.sw2=mk("2D",go(true)); HL.sw3=mk("3D",go(false)); HL.swN=document.createElement("span"); HL.swN.setAttribute("role","status"); d.appendChild(HL.swN); HL.swR=mk("",()=>{ hlViewKeep(()=>{ m3Retry(); m3SetFlat(false) }); hlMount() }); HL.swR.className="hlvre" }
   const par=top?top.parentNode:box, nx=top?top.nextSibling:null; if(HL.sw.parentNode!==par||(top&&top.nextSibling!==HL.sw)){ try{ top?par.insertBefore(HL.sw,nx):par.appendChild(HL.sw) }catch(e){ return } }
-  const no=!m3Flat()&&M3.ok===false, on3=!m3Flat()&&!no, w=no?hlViewWhy():on3&&M3.soft?["Drawn without a graphics card, so it will be slow.",""]:["",""]; HL.sw2.setAttribute("aria-pressed",String(!on3)); HL.sw3.setAttribute("aria-pressed",String(on3)); HL.swN.textContent=w[0]; HL.swR.textContent=w[1]; HL.swR.style.display=w[1]?"":"none" }
+  const no=!m3Flat()&&M3.ok===false, on3=!m3Flat()&&!no, w=no?hlViewWhy():on3&&M3.soft?["Drawn without a graphics card, so it will be slow.",""]:["",""]; HL.sw2.setAttribute("aria-pressed",String(!on3)); HL.sw3.setAttribute("aria-pressed",String(on3)); HL.swN.textContent=w[0]; HL.swR.textContent=w[1]; HL.swR.style.display=w[1]?"":"none"; hlCamBar(on3) }
+/* round 174: the camera and the replay, under the picture. While a replay you asked for is up, the same row runs it */
+function hlCamBar(on3){ const d=document.getElementById("hlpitch"); if(!d||!d.parentNode||!d.parentNode.insertBefore){ if(HL.swC&&HL.swC.parentNode)HL.swC.parentNode.removeChild(HL.swC); return } const mk=(t,f,l)=>{ const b=document.createElement("button"); b.type="button"; b.textContent=t; b.className="hlcb"; b.onclick=f; if(l)b.setAttribute("aria-label",l); return b };
+  if(!HL.swC){ const c=HL.swC=document.createElement("div"); c.className="hlcam"; const l=document.createElement("label"); l.textContent="Camera "; const s=HL.swS=document.createElement("select"); s.onchange=()=>{ m3SetView(s.value); s.blur() }; l.appendChild(s); c.appendChild(l);
+    HL.swP=mk("Replay",()=>{ if(!m3Replay())hlCamBar(true) },"Replay the last few seconds"); c.appendChild(HL.swP); const R=HL.swB=document.createElement("span"); R.className="hlrp"; R.setAttribute("role","group"); R.setAttribute("aria-label","Replay controls");
+    const go=f=>()=>{ const r=M3.rp; if(r&&r.man){ r.hand=1; f(r); m3BarTick(r) } };
+    R.appendChild(mk("Start",go(r=>{ m3Seek(r.a); r.rate=r.rate||0.5 }),"Back to the start of the replay")); R.appendChild(mk("\u25C0",go(r=>{ r.rate=0; m3Seek(r.T-1/15) }),"One step back"));
+    HL.swQ=mk("Pause",go(r=>{ if(r.T>=r.b)m3Seek(r.a); r.rate=r.rate?0:(r.was||0.5) }),"Stop or go on"); R.appendChild(HL.swQ); R.appendChild(mk("\u25B6",go(r=>{ r.rate=0; m3Seek(r.T+1/15) }),"One step on"));
+    HL.swV=mk("Slow",go(r=>{ r.was=(r.was||0.5)<0.9?1:0.5; if(r.rate)r.rate=r.was }),"Speed of the replay"); R.appendChild(HL.swV);
+    const g=HL.swG=document.createElement("input"); g.type="range"; g.min=0; g.max=1000; g.value=0; g.setAttribute("aria-label","Moment of the replay"); g.oninput=()=>{ const r=M3.rp; if(r&&r.man){ r.rate=0; m3Seek(r.a+(r.b-r.a)*g.value/1000); m3BarTick(r) } }; R.appendChild(g); R.appendChild(mk("Back to the game",()=>{ if(M3.rp&&M3.rp.man)m3HoldEnd(true) })); c.appendChild(R) }
+  if(HL.swC.previousSibling!==d){ try{ d.parentNode.insertBefore(HL.swC,d.nextSibling) }catch(e){ return } }   /* under the picture: above it, it slid beneath the score bar as the page followed the play */
+  const r=M3.rp&&M3.rp.man?M3.rp:null; HL.swC.style.display=on3?"":"none"; if(!on3)return; const want=(r?M3_CAMS.slice(1).concat(["goal"]):M3_CAMS), k=want.join()+m3Kind(); if(HL.swS._k!==k){ HL.swS._k=k; HL.swS.textContent=""; want.forEach(v=>{ const o=document.createElement("option"); o.value=v; o.textContent=m3CamName(v); HL.swS.appendChild(o) }) }
+  HL.swS.value=r?r.view:m3View(); HL.swP.style.display=r?"none":""; HL.swB.style.display=r?"":"none"; if(r)m3BarTick(r) }
+function m3BarTick(r){ if(!HL.swQ||M3.rp!==r)return; const t=r.rate?"Pause":"Play", v=(r.was||0.5)<0.9?"Slow":"Full speed"; if(HL.swQ.textContent!==t)HL.swQ.textContent=t; if(HL.swV.textContent!==v)HL.swV.textContent=v; if(document.activeElement!==HL.swG||r.rate)HL.swG.value=Math.round((r.T-r.a)/Math.max(0.01,r.b-r.a)*1000) }
 function hlMount(){ hlViewSw(); if(typeof m3AskMount==="function")m3AskMount();
   if(!hlCan())return; const box=document.getElementById&&document.getElementById("hlpitch"); if(!box)return;
   if(!HL.rs&&typeof window!=="undefined"&&window.addEventListener){ HL.rs=1; let t=0; window.addEventListener("resize",()=>{ clearTimeout(t); t=setTimeout(()=>{ if(document.getElementById("hlpitch"))hlMount() },120) }) }   // the picture follows the window (22 December: it kept its old size until the next play)
@@ -249,8 +262,11 @@ function hlStart(c){ if(c&&typeof c.onStart==="function"){ try{ c.onStart() }cat
   HL.cur=c; if(HL.leg){ HL.leg.innerHTML=c.legend?hlLegendHTML(c.legend):""; HL.leg.style.display=c.legend?"":"none" } HL.t0=Date.now(); hlNext("raf",hlFrame) }
 /* a score worth seeing twice: a goal, a touchdown, a home run, a dunk (not a shoot-out's) */
 function hlBig(c){ return !!c&&!c.so&&(c.kind==="goal"||c.kind==="td"||c.hr===true||(HL_SPORT.m3==="basketball"&&!!c.made&&(!!c.last||(typeof M3!=="undefined"&&M3.evs.some(e=>e.dunk&&e.kind==="rel"))))) }
+/* a clip under a pause: its clock stands still (round 174). What is left of this one and those behind it, in ms */
+function hlStopped(){ return typeof live!=="undefined"&&!!live&&!live.done&&!!live.paused&&!!live.hlStop&&!!HL.cur }
+function hlRest(){ const c=HL.cur; return (c?Math.max(0,c.dur-(Date.now()-HL.t0)):0)+(HL.clips||[]).reduce((a,x)=>a+x.dur+250,0)+250 }
 function hlFrame(){
-  const c=HL.cur; if(!c)return; const t0=Math.min(1,(Date.now()-HL.t0)/c.dur), t=c.life?hlLifeT(c,t0):t0;
+  const c=HL.cur; if(!c)return; { const n=Date.now(), z=hlStopped(); if(z&&HL.stopAt)HL.t0+=n-HL.stopAt; HL.stopAt=z?n:0 } const t0=Math.min(1,(Date.now()-HL.t0)/c.dur), t=c.life?hlLifeT(c,t0):t0;
   hlDraw(c,t); if(typeof m3Cue==="function"&&hlBig(c))m3Cue(c,t>=(c.reveal!=null?c.reveal:HL_SPORT.reveal),t>=0.965);
   // the score on the page changes as the ball goes in, in the last clip of the stretch (round 67: Ian, "see the score
   // change as you cross the touchdown line"); earlier clips' goals show in the clip's own score bug
@@ -276,7 +292,7 @@ function hlSkip(){
 function hlDraw(c,t){
   const cv=HL.cv, x=HL.x; if(!cv||!x)return; if(typeof M3!=="undefined"&&M3.ask&&!cv.isConnected)return; const dpr=cv.width/(parseFloat(cv.style.width)||cv.width);
   x.setTransform(dpr,0,0,dpr,0,0); const W=cv.width/dpr, H=cv.height/dpr;
-  HLK.t=t; if(!(typeof live!=="undefined"&&live&&live.pb&&live.pb.frozen!=null&&HLK.now))HLK.now=Date.now();   // round 103: a full match paused mid-stretch holds still (the ring round the man on the ball stops pulsing too); stepping plays on
+  HLK.t=t; if(!(typeof live!=="undefined"&&live&&(live.pb&&live.pb.frozen!=null||hlStopped())&&HLK.now))HLK.now=Date.now();   // round 103: a full match paused mid-stretch holds still (the ring round the man on the ball stops pulsing too); stepping plays on
   if(typeof m3On==="function"&&m3On()){ try{ m3Hold(); m3Frame(x,W,H,dpr,q=>{ if(c)HL_SPORT.frame(q,W,H,c,t); else if(M3.op&&m3OpOn())m3OpDraw(q,W,H); else HL_SPORT.idle(q,W,H) },c||(M3.op?"open":"live")); return }catch(e){ M3.err=String(e&&e.stack||e); M3.ok=false; M3.rec=false; hlViewSw() } }
   try{ hlPitch(x,W,H,dpr);
     /* round 154: the weather. The tint sits between the surface and the players, so a side is drawn ON the

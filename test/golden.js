@@ -32,7 +32,7 @@ function load(file) {
   const W=global.window, D=global.document;
   return new Function('window','document', js + `
     return { leagueId(){return LEAGUE.id}, pictureHTML(){ return typeof nflPicture==='function'?nflPicture():'' }, get CONF(){return CONF}, portalPreview(){return LEAGUE.offseason.portalPreview?LEAGUE.offseason.portalPreview(U):[]}, portalIn(){return S.lastPortalIn||null}, titleHTML(){ renderTitle(); return __nodes.app?__nodes.app.innerHTML:'' }, tradeOffers(i){return nflTradeOffers(U,S.myTeam,i,(S.coaches||[]).map(c=>c.myTeam))}, tradeValue(p){return tradeValue(p)}, faPreview(){return typeof nflFreeAgentPreview==='function'?nflFreeAgentPreview(U,S.myTeam):[]}, draftClass(){return typeof nflDraftClass==='function'?nflDraftClass(U,S.myTeam):null}, recruitFocus(){return LEAGUE.offseason.recruitFocus}, seasonGradeFor(w,l,r,e){return seasonGrade(w,l,r,e||expectations())}, setPlan(p){plan=p}, LEAGUE_CAP(){return LEAGUE.cap}, seasonProto(){return Season.prototype}, homeFieldOf(u,t){return homeField(u,t)}, LEAGUE_HFA(){return LEAGUE.tuning.hfa}, offseasonBlock(){return LEAGUE.ui.offseasonBlock()},
-      view(v,sub){ view=v; if(sub)dynTab=sub; flash=null; render(); return __nodes.app?__nodes.app.innerHTML:'' }, render, newDynasty, doAdvance, liveTick, answerLive, openOffseason, commitOffseason,
+      view(v,sub){ view=v; if(sub)dynTab=sub; flash=null; render(); return __nodes.app?__nodes.app.innerHTML:'' }, signingOn(){return typeof signingOn==='function'&&signingOn()}, signingPlay(){signingPlay()}, render, newDynasty, doAdvance, liveTick, answerLive, openOffseason, commitOffseason,
       get S(){return S}, get SEA(){return SEA}, get U(){return U}, get live(){return live}, get SHEETS(){return typeof SHEETS!=='undefined'?SHEETS:{}},
       NAMES, get CONF(){return CONF}, loadCoach, stashCoach,
       /* round 172: every man the out-of-position cost would charge, over ALL slots (the deep aggregators charge
@@ -117,7 +117,9 @@ function career(file, team, seed, seasons) {
       rec: h(SEA.rec), poll: h(SEA.poll.order()), heis: h(((SEA.mvpRace||SEA.heisman).call(SEA,10)||[]).map(x=>[x.n,x.t,x.p])),
     };
     screens.push(...views(api));
-    api.openOffseason(); grab();          // the offseason screen itself
+    api.openOffseason();
+    if (api.signingOn && api.signingOn()) { grab(); api.signingPlay(); }   // round 174: the farewell comes up over it; carry on, as a player would
+    grab();          // the offseason screen itself
     const S = api.S;
     if (S.off && S.off.act.userOpen && S.off.move === null)
       S.off.move = (S.off.jobs[0] && S.off.jobs[0].team) || S.myTeam;
