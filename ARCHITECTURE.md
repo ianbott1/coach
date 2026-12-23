@@ -8887,3 +8887,18 @@ man-frames (11.7% before), so `sc-motion`'s hockey bar went from 12 to 12.5.
 - **Pages opened over pages** remember what was under them (`playerSel.from`, `gameSel.y0`, `archY`). Names on a game page: `boxNm`, `gpNameIn`.
 - **A game's key** (`gpKeyFor`): day, two teams, cup, and the series game; where that opens another game it carries its place among theirs (`~`).
   Never look a game up by its two teams alone.
+
+### The night of 22 December: whole games filmed, scored and rebuilt (same branch, engine 59 unchanged)
+Scores and counts: `docs/BROADCAST-SCORES.md`. The way of working: `tools/measure/film.js` plays a whole game at two pictures a second, `film-sheet.py` lays it
+out, `film-count.py` counts what was seen. Most faults below were invisible in short clips.
+- **Recorded motion** (`tools/motion`, CMU Graphics Lab database, NSF EIA-0196217, mocap.cs.cmu.edu): walks, runs, throws, shots, pitches, swings, kicks. Ratings choose
+  the clip and how well it is done. Old behaviour behind `M3.oldM`, `oldG`, `oldK`, `oldJ`, `oldB`, `oldL`.
+- **Bodies:** men no longer stand in one another (pro football 11.7% of men to 0.9%).
+- **Only in a 3D game until engine 60:** `fbReal()` (penalties, plays, lost yardage) and `bsReal()` (steals, named fielders) change a live game's box score.
+- **`97_ending3d.js`:** `m3Break` (the card between periods) and `m3Close` (celebration, handshakes, final card). They run as `M3.op` scenes with `fin`; a click ends them.
+- **The score bug's clock in football** (`fbStamp`, `fbClkAt`): the model of the clock meets the engine's own seconds where those begin, and spends a quarter's last
+  drive evenly. Any new clip needs `c.bk`, or it will quote another time than its neighbours.
+- **Replays** (`m3Cue`): `hlBig` for scores, `hlNear` for near things in soccer and hockey (once, never two within 30 seconds).
+- **A stretch with nothing left to play:** hockey (`hpPlan`) and soccer (`spPlan`) both left the ball still after the last chance. Both now play on; neither move counts.
+- **Dead balls in soccer** (`spFill`, `D`) take about half their real time.
+- **Old fault, live since round 67:** an away side's missed kick was shown wide on the wrong side (`bd373234`).
