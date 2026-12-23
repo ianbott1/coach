@@ -411,6 +411,7 @@ const HL_SPORT=(function(){
         const tot=dt.reduce((x,y)=>x+y,0); let acc=0; fr=dt.map((v,k)=>{ acc+=v; return k===0?(dt[0]/tot):acc/tot }); fr[pts.length-1]=1 }
       const T=pts.map((p,k)=>({x:A(p.x),y:A(p.y),f:hlLerp(fA,fB,fr[k]),k:p.lk&&(p.k==="pass"||p.k==="won")?"long":p.k,lk:p.lk?1:0}));
       T.forEach((t,k)=>{ if(k===0&&t.k==="gk"){ t.s=0; return } if(k>0&&pts[k].same&&T[k-1].s!=null){ t.s=T[k-1].s; return } if(k===0&&ball.by!=null){ t.s=ball.by; return } if(pts[k].s!=null&&pts[k].s!==(k>0?T[k-1].s:-1)){ t.s=pts[k].s; return } const S=spShape(t.x,t.y,s===0)[s]; t.s=k===T.length-1&&m.slot!=null?m.slot:spNear(S,t.x,t.y,k>0?T[k-1].s:-1,offK(s,t.f)) });
+      if(SP34()&&!spDraw.old)spFill(T,s,fA,fB,cl,k=>offK(s,k),d.seg);
       // the man who won it or fouled
       const e=T[T.length-1], o=1-s; if(m.end!=="clip"&&m.end!=="out"&&m.end!=="off"){ const S=spShape(e.x,e.y,s===0)[o]; let bf=m.byFixed;
         // engine 43: the man the chain has fouling, when he's near enough to have made it (22 m, as a pass's man), else the nearest
@@ -424,6 +425,15 @@ const HL_SPORT=(function(){
     const out={L:L,n:nD,moves,N,pH,XI,ctx,last:Object.assign({},ball),offAt,offSlot}; spCtx=ctx0;
     Object.defineProperty(d,"_sp",{value:out,writable:true,configurable:true,enumerable:false});   // never saved with the game (it holds the live game)
     return out }
+  /* 22 December 2026: a stretch with few moves in it left each touch to fill what time there was, and a man stood on the ball for twelve seconds. A dead ball takes
+     its own time and no more; the rest of a long wait is what teams do with it: passes, back and across and on, to the men who are there, one every three seconds or so.
+     Its own dice, and no counted event moves */
+  function spFill(T,s,fA,fB,cl,off,seg){ const S=300, D={throw:7,gk:10,free:13,corner:14,kickoff:9}, r=mulberry32(strHash("spf|"+seg+"|"+s+"|"+Math.round(fA*1e5))>>>0), A1=x=>s?1-x:x; if(D[T[0].k]&&(T[0].f-fA)*S>D[T[0].k])T[0].f=fA+D[T[0].k]/S;
+    for(let k=T.length-2;k>=0;k--){ const a=T[k], b=T[k+1]; if(a.k==="cross"||a.k==="corner"||a.k==="drib"||a.lk&&k>0)continue; const dm=Math.hypot((b.x-a.x)*105,(b.y-a.y)*68), Ls=(b.f-a.f)*S-dm/15*0.5; let n=Math.min(9,Math.floor((Ls-1.2)/3.1)); if(n<1)continue;
+      let c=[a.x,a.y], prv=a.s; const add=[], long=a.k==="gk"&&r()<0.35; for(let j=1;j<=n;j++){ const t=j/(n+1), sh=spShape(c[0],c[1],s===0)[s], of=off(hlLerp(a.f,b.f,t)), lead=(1-t)*0.05, wx=hlLerp(a.x,b.x,t)-(s?-lead:lead), wy=hlLerp(a.y,b.y,t)+(r()-0.5)*0.45; let bi=-1, bs=-1e9;
+          for(let i=j===1&&a.k!=="gk"&&A1(c[0])<0.45?0:1;i<11;i++){ if(i===prv||i===of||j===n&&i===b.s||of&&of.has&&of.has(i))continue; const q=sh[i], m=Math.hypot((q[0]-c[0])*105,(q[1]-c[1])*68), h=j===1&&long?48:24; if(m<5||m>h+8)continue; const sc=-Math.hypot((q[0]-wx)*105,(q[1]-wy)*68)*0.07-Math.abs(m-(j===1&&long?42:14))*0.1-(i?0:2.5)+(r()-0.5)*2.6; if(sc>bs){ bs=sc; bi=i } }
+          if(bi<0)break; const q=sh[bi], x=cl(q[0]+(r()-0.5)*0.03), y=cl(q[1]+(r()-0.5)*0.04); add.push({x,y,s:bi,k:"pass",lk:0}); if(j===1&&long)a.lk=0; c=[x,y]; prv=bi }
+      if(!add.length)continue; if(prv===b.s&&add.length>1)add.pop(); const P=[a].concat(add,[b]), w=[]; for(let i=1;i<P.length;i++)w.push(Math.hypot((P[i].x-P[i-1].x)*105,(P[i].y-P[i-1].y)*68)/15+1+r()*1.7); const tot=w.reduce((x,y)=>x+y,0); let at=0; add.forEach((q,i)=>{ at+=w[i]; q.f=a.f+(b.f-a.f)*at/tot }); T.splice(k+1,0,...add) } }
   // the counts the screen shows for the stretch (test/sc-pb.js checks them against the engine's)
   function spCounts(L,d){ const P=spPlan(L,d), o=[{cr:0,lb:0,to:0,foul:0,corner:0,off:0,card:0},{cr:0,lb:0,to:0,foul:0,corner:0,off:0,card:0}];
     P.moves.forEach(m=>{ m.T.forEach(t=>{ if(t.k==="cross")o[m.side].cr++; if(t.k==="long"||t.lk)o[m.side].lb++ });
@@ -547,8 +557,8 @@ const HL_SPORT=(function(){
     // over the last second, the two shapes blended by how much of the four seconds each side had it
     const sh=[[],[]];
     if(rt&&SP2()){ const ballAt=fq=>{ const mm=P.moves.find(m=>fq>=m.f0&&fq<=m.f1)||mv, TT=mm.T; let kk=0; while(kk<TT.length-2&&fq>TT[kk+1].f)kk++; const q=spBall(TT,kk,fq,msF); return [q.x,q.y,mm.side] };
-      let bx2=0, by2=0, hn=0; for(let q=0;q<10;q++){ const B=ballAt(Math.max(0,f-q*110/msF)); bx2+=B[0]; by2+=B[1] } bx2/=10; by2/=10;
-      for(let q=0;q<40;q++){ if(ballAt(Math.max(0,f-q*100/msF))[2]===0)hn++ } const h=hn/40, A1=spShape(bx2,by2,true), A0=spShape(bx2,by2,false);
+      let bx2=0, by2=0, hn=0; const ld=SP34()&&!spDraw.old?1100:0; /* they read it: from a second behind the ball to a second ahead */ for(let q=0;q<10;q++){ const B=ballAt(Math.max(0,Math.min(1,f+(ld-q*(ld?230:110))/msF))); bx2+=B[0]; by2+=B[1] } bx2/=10; by2/=10;
+      for(let q=0;q<40;q++){ if(ballAt(Math.max(0,Math.min(1,f+(ld*0.6-q*(ld?125:100))/msF)))[2]===0)hn++ } const h=hn/40, A1=spShape(bx2,by2,true), A0=spShape(bx2,by2,false);
       [0,1].forEach(s=>A1[s].forEach((p,i)=>{ const p0=A0[s][i]; sh[s][i]=[h*p[0]+(1-h)*p0[0],h*p[1]+(1-h)*p0[1],1] })) }
     else { const dq=rt?[0,1,2,3,4,5,6,7,8,9].map(q=>q*110/msF):SP2()?[0,0.003,0.006,0.009,0.012,0.015,0.018,0.021,0.024,0.027]:[0,0.006,0.012,0.018]; dq.forEach((dt,q)=>{ const w=SP2()?1:4-q, S=lagS(Math.max(0,f-dt)); [0,1].forEach(s=>S[s].forEach((p,i)=>{ if(!sh[s][i])sh[s][i]=[0,0,0]; sh[s][i][0]+=p[0]*w; sh[s][i][1]+=p[1]*w; sh[s][i][2]+=w })) }) }
     let pos=[0,1].map(s=>sh[s].map(o=>[o[0]/o[2],o[1]/o[2]]));
@@ -576,6 +586,7 @@ const HL_SPORT=(function(){
     if(rt&&T[0].k==="kickoff"&&k===0&&(typeof ENGINE_V==="undefined"||ENGINE_V>=34)){ const w=f<=T[0].f?1:1-hlEase(Math.min(1,(f-T[0].f)*msF/3200)); if(w>0){ const mate=[9,10,8,7].find(i=>i!==a.s);
       pos=pos.map((A,si)=>A.map((q,i)=>{ if(si===s&&i===a.s)return [hlLerp(q[0],si===0?0.4945:0.5055,w),hlLerp(q[1],0.5,w)]; let X=si===0?q[0]:1-q[0], Y=q[1]; if(i===0)X=Math.min(X,0.05); else X=Math.min(0.475,0.16+Math.max(0,X-0.12)*0.52); if(si===s&&i===mate){ X=0.488; Y=0.565 }
         else if(si!==s&&i){ const dx=(0.5-X)*105, dy=(Y-0.5)*68, R=10.2; if(Math.hypot(dx,dy)<R)X=0.5-Math.sqrt(Math.max(0,R*R-dy*dy))/105 } if(si===0?false:true)X=1-X; return [hlLerp(q[0],X,w),hlLerp(q[1],Y,w)] })) } }
+    if(rt&&SP34()&&!spDraw.old&&k+2<T.length&&T[k].k!=="kickoff"){ const n2=T[k+2]; if(n2.s!==b.s&&n2.s!==a.s&&n2.s){ const left=Math.max(0,(b.f-f)*msF/1000), w=0.7*(1-Math.min(1,left/2.8)); pos[s][n2.s]=[hlLerp(pos[s][n2.s][0],n2.x,w),hlLerp(pos[s][n2.s][1],n2.y,w)] } }   /* the next man but one is on his way */
     if(k===T.length-2&&mv.m.by!=null&&mv.end!=="clip"&&tr>0.5){ const o=1-s; pos[o][mv.m.by]=[hlLerp(pos[o][mv.m.by][0],b.x,(tr-0.5)*1.6),hlLerp(pos[o][mv.m.by][1],b.y,(tr-0.5)*1.6)] }
     // round 108: off the ball the nearest man closes the ball down (two on a press), the next covers; on it a striker
     // runs in behind when the ball's in the middle third, a full back overlaps when it's wide in theirs
@@ -593,7 +604,7 @@ const HL_SPORT=(function(){
     // the ball is going to gets a little more. Seeking (a rewatch, a reload) starts afresh.
     if(SP2()){ const Q=spDraw.st, di=(L.drives||[]).indexOf(d); let df=-1;
       if(Q&&Q.rk!==hlRk())df=-1; else if(Q&&Q.d===d&&f>=Q.f)df=f-Q.f; else if(Q&&Q.di===di-1&&Q.f>0.97&&f<0.03&&d.seg!==9)df=f+1-Q.f;
-      let nCl=0, lagM=0; if(df>=0&&df<0.02){ const lim=rt?SP_VRUN*df*msF/1000:SP_VMAX*df; pos=pos.map((A,si)=>A.map((q,i)=>{ const o=Q.pos[si][i], dx=(q[0]-o[0])*105, dy=(q[1]-o[1])*68, m=Math.hypot(dx,dy), L2=lim*(si===s&&(i===b.s||i===a.s)?(rt?1.55:2.2):1)*(i===0?0.7:1);
+      let nCl=0, lagM=0; if(df>=0&&df<0.02){ const lim=rt?(SP34()&&!spDraw.old?7.3:SP_VRUN)*df*msF/1000:SP_VMAX*df; pos=pos.map((A,si)=>A.map((q,i)=>{ const o=Q.pos[si][i], dx=(q[0]-o[0])*105, dy=(q[1]-o[1])*68, m=Math.hypot(dx,dy), L2=lim*(si===s&&(i===b.s||i===a.s)?(rt?1.55:2.2):1)*(i===0?0.7:1);
         if(m>L2&&m>0){ nCl++; lagM+=m-L2; return [o[0]+dx*L2/m/105,o[1]+dy*L2/m/68] } return q })) }
       spDraw.st={rk:hlRk(),d,di,f,at:Date.now(),pos:pos.map(A=>A.map(q=>q.slice()))}; spDraw.cl={nCl,lagM} }
     spDraw.pos=pos; spDraw.dbg={mi:P.moves.indexOf(mv),k,as:a.s,bs:b.s,s:mv.side,tr,u,bx,by,cl:spDraw.cl};   // for test/sc-motion.js

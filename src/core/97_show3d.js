@@ -88,6 +88,7 @@ function m3Hear(w,T,bl,SF,RP){ if(typeof audio!=="function"||typeof document!=="
     M3.evs.forEach(e=>{ if(e.snd||e.t>T||T-e.t>0.25)return; e.snd=1; const p=m3ck((e.v||8)/26,0.2,1);
       if(e.kind==="rel"){ if(K==="soccer"){ tone(ac,{f:130,glide:52,dur:0.09,peak:0.16*p}); hit(1500,0.8,0.05*p,35) } else if(K==="hockey")hit(2300,2.2,0.2*p,45); }
       else if(e.kind==="get"){ if(K==="hockey")hit(1700,2,0.05,30); else if(K==="football"||K==="baseball")hit(K==="baseball"?900:420,1.2,0.09,60) }
+      else if(e.kind==="check"){ hit(170,0.7,0.36,150,"lowpass"); hit(900,0.9,0.12,220); hit(3100,1.2,0.03,260) }
       else if(e.kind==="tackle"&&K==="football"){ hit(210,0.7,0.34,140,"lowpass"); hit(1200,1.4,0.07,50) }
       else if(e.kind==="fall"&&!RP)[0,1].forEach(i=>tone(ac,{f:2650+i*90,type:"sine",at:0.28,dur:0.24,peak:0.02,vib:32})) });
     if(K==="basketball"&&!RP&&Math.random()<dt0*1.5&&bl)tone(ac,{f:2300+Math.random()*900,glide:1700+Math.random()*700,dur:0.07+Math.random()*0.05,peak:0.012,type:"triangle"});

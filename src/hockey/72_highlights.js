@@ -497,7 +497,9 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     else { if(tr<1){ const [ax,ay]=toR(s,a.a,a.ay); pos[s][a.s]=[hlLerp(pos[s][a.s][0],ax,0.85*(1-tr)),hlLerp(pos[s][a.s][1],ay,0.85*(1-tr))] }
     { const [tx,ty]=toR(s,b.a,b.ay), wb=HP2()?0.95*hlEase(tr):0.4+0.55*tr; pos[s][b.s]=[hlLerp(pos[s][b.s][0],tx,wb),hlLerp(pos[s][b.s][1],ty,wb)] } }
     if(rt&&!hpDraw.old&&k+2<T.length){ const n2=T[k+2]; if(n2.s!==b.s&&n2.s!==a.s){ const [nx,ny]=toR(s,n2.a,n2.ay), left=Math.max(0,(b.f-f)*msF/1000), w=0.75*(1-Math.min(1,left/2.6)); pos[s][n2.s]=[hlLerp(pos[s][n2.s][0],nx,w),hlLerp(pos[s][n2.s][1],ny,w)] } }
-    if(b.hit!=null&&tr>0.6){ const o=1-s; pos[o][b.hit]=[hlLerp(pos[o][b.hit][0],bx,0.8),hlLerp(pos[o][b.hit][1],by,0.8)] }
+    if(rt&&HP34()&&!hpDraw.old){ const go=(h,x,y,w)=>{ const o=1-s, q=pos[o][h], dx=(q[0]-x)*60, dy=(q[1]-y)*26, m=Math.hypot(dx,dy)||1, g=Math.min(1,0.8/m); pos[o][h]=[hlLerp(q[0],x+dx*g/60,w),hlLerp(q[1],y+dy*g/26,w)] }, n=T[k+2]; /* he has lined him up well before he gets there, and stays on him through it */
+      if(b.hit!=null){ const c=tr<1?toR(s,b.a,b.ay):[bx,by]; go(b.hit,c[0],c[1],0.97*hlEase(Math.min(1,0.25+tr))) } else if(a.hit!=null&&u<0.35)go(a.hit,bx,by,0.9*(1-u/0.35)); else if(n&&n.hit!=null){ const c=toR(s,n.a,n.ay), left=Math.max(0,(b.f-f)*msF/1000); go(n.hit,c[0],c[1],0.6*(1-Math.min(1,left/2.5))) } }
+    else if(b.hit!=null&&tr>0.6){ const o=1-s; pos[o][b.hit]=[hlLerp(pos[o][b.hit][0],bx,0.8),hlLerp(pos[o][b.hit][1],by,0.8)] }
     if(k===T.length-2&&mv.m.by!=null&&tr>0.5){ const o=1-s; pos[o][mv.m.by]=[hlLerp(pos[o][mv.m.by][0],bx,(tr-0.5)*1.6),hlLerp(pos[o][mv.m.by][1],by,(tr-0.5)*1.6)] }
     if(rt&&HP34()&&!hpDraw.old){ const kp=tr<1?a.s:b.s; pos.forEach((A,si)=>{ for(let n=0;n<2;n++)for(let i=1;i<6;i++)for(let j=i+1;j<6;j++){ const dx=(A[j][0]-A[i][0])*60, dy=(A[j][1]-A[i][1])*26, m=Math.hypot(dx,dy)||0.01; if(m<2.4){ const g=(2.4-m)/m, wi=si===s&&(i===kp||i===b.s)?0:0.5, wj=si===s&&(j===kp||j===b.s)?0:0.5; A[i]=[A[i][0]-dx*g*wi/60,A[i][1]-dy*g*wi/26]; A[j]=[A[j][0]+dx*g*wj/60,A[j][1]+dy*g*wj/26] } } }) }   /* two of a side never skate in the same boots */
     if(HP2()){ const Q=hpDraw.st, di=(L.drives||[]).indexOf(d); let df=-1, jump=0;
@@ -520,11 +522,12 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
       const st=jp?m3Stop("pen|"+P.moves.indexOf(mv),4200):-1; if(box[0]||box[1])m3Hint({box}); if(st>0.45&&st<3.9&&box[jp.m.pen])m3Hint({cut:"box",side:jp.m.pen}); else if(st>=0)m3Hint({arm:1}); else if(k===0&&T[0].k==="faceoff"&&f<T[0].f&&!jp)m3Stop("fo|"+P.moves.indexOf(mv),1500); else if(mv.end==="pen"&&k===T.length-2&&u>0.55)m3Hint({arm:1}) }
     [0,1].forEach(si=>{ const S=si===s?mv.six:mv.oSix, short=si===s?P.shortAt(s,f):P.shortAt(si,f);
       pos[si].forEach((p,i)=>{ if(hpOut(short).has(i)||i===0&&f>=P.pullAt(si))return; const [px,py]=toS(p[0],p[1]), on=si===s&&(i===b.s&&tr>=1||i===a.s&&tr<1);
-        hlDot(x,px,py,r,i||M3.rec?inks[si]:gks[si],"rgba(0,0,0,.6)","",Object.assign(i?{}:{gk:1},S&&S.an&&S.an[i]?{num:S.an[i][0],sub:S.an[i][1]}:{},on?{hot:true}:{},HP34()?{stick:[qx,qy],hand:(i%2?-0.45:0.45)}:{})) }) });
+        hlDot(x,px,py,r,i||M3.rec?inks[si]:gks[si],"rgba(0,0,0,.6)","",Object.assign(i?{}:{gk:1},S&&S.an&&S.an[i]?{num:S.an[i][0],sub:S.an[i][1]}:{},on?{hot:true}:{},HP34()?{stick:[qx,qy],hand:(i%2?-0.45:0.45)}:{}));
+        const hk=b.hit!=null&&tr>0.9?k+1:a.hit!=null&&u<0.3?k:-1; if(hk>=0&&typeof M3!=="undefined"&&M3.rec&&Math.hypot((pos[s][T[hk].s][0]-pos[1-s][T[hk].hit][0])*60,(pos[s][T[hk].s][1]-pos[1-s][T[hk].hit][1])*26)<2){ const kk=d.seg+"|"+P.moves.indexOf(mv)+"|"+hk; if(si===s&&i===T[hk].s)m3Ev(hk>=T.length-2&&/^(forced|lost|killed)$/.test(mv.end)?"checkf":"checked","ck1|"+kk); else if(si!==s&&i===T[hk].hit)m3Ev("check","ck0|"+kk) } }) });
     hlBall(x,qx,qy,r*0.5,0,null,{kind:"puck"});
     const Hd=hlHeld(), hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a;
     hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||evPB.clock(d,f)});
-    let txt=k===0&&a.k==="faceoff"&&f<T[0].f+0.0015?"Faceoff":hpText(P,mv,k===T.length-2&&u>0.6?T.length-1:k); const sh0=P.shortAt(0,f), sh1=P.shortAt(1,f);
+    let txt=k===0&&a.k==="faceoff"&&f<T[0].f+0.0015?"Faceoff":hpText(P,mv,b.hit!=null&&tr>0.9&&rt&&!hpDraw.old?k+1:k===T.length-2&&u>0.6?T.length-1:k); const sh0=P.shortAt(0,f), sh1=P.shortAt(1,f);
     if(sh0||sh1)txt=(txt?txt+" · ":"")+"Power play, "+(sh0?g.away:g.home);
     if(txt)hlTicker(x,W,H,txt.charAt(0).toUpperCase()+txt.slice(1),8+Math.max(10,Math.round(W/44))*1.7+6);
     // round 111 (Ian: a play by play in every sport, synced): each move's end as it is shown, by name
