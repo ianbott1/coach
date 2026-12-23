@@ -16,6 +16,9 @@ function m3Skate(s,sp,dt,T,sk,mine){ const g=s.gl||[0,0], ang=s.ang||0, ca=Math.
     return {f:F,r:R,u,p:pt} };
   return {L:foot(-1),R:foot(1),lean:hlLerp(hlLerp(0.36+0.3*e,0.26,S.b),0.28,S.sn)*(0.4+0.6*mv)+0.12*(1-mv),cr:(0.12+0.1*e+0.07*Math.abs(S.x)+0.12*S.b)*(0.35+0.65*mv)*deep+0.24*S.sn,yaw:S.sd*1.25*S.sn,e:e*(1-S.b)*(1-S.sn),sw:Math.sin(S.ph*Math.PI*2),b:S.b,sn:S.sn,x:S.x} }
 /* the snow off his blades: thrown the way he was going, up a little and gone in under half a second */
-function m3Snow(s,p,T,k){ const o=s.sno; if(!o)return; const t=T-o.t; if(t<0||t>0.62){ s.sno=null; return } const v=Math.hypot(o.x,o.z)||1, dx=o.x/v, dz=o.z/v, a=ck1(t/0.12)*(1-ck1((t-0.18)/0.42)), pw=m3ck(o.v/7,0.35,1); if(a<=0.02)return;
-  for(let i=0;i<9;i++){ const h=((s.h>>>(i%16))^i*7)%11/11, sd=(i-4)*0.075+(h-0.5)*0.08, d=(0.12+0.95*t*(0.5+h))*pw, y=Math.max(0.02,(0.75*t-1.9*t*t)*(0.35+0.9*h)*pw+0.03), c=[p[0]+dx*(0.1+d)*k-dz*sd*k,y*k,p[1]+dz*(0.1+d)*k+dx*sd*k], r=(0.03+0.055*ck1(t/0.25))*a*k*(o.r||1); m3Seg(c,r,[c[0]+dx*0.09*k,c[1]+0.05*k,c[2]+dz*0.09*k],r*0.55,o.c||[0.93,0.96,1],0.05) } }
+function m3Snow(s,p,T,k){ const o=s.sno; if(!o||!M3.puf)return; const t=T-o.t; if(t<0||t>(o.dust?1.9:0.75)){ s.sno=null; return } const v=Math.hypot(o.x,o.z)||1, dx=o.x/v, dz=o.z/v, pw=m3ck(o.v/7,0.35,1), H=(i,n)=>((s.h>>>(i%13))*(n+7)+i*(31+n*12))%97/97;
+  if(o.dust){ /* the dirt off a slide: it comes up where he was, all along the slide, hangs, spreads and thins */
+    const P=o.P=o.P||[]; if(!P.length||T>P[P.length-1][0])P.push([T,p[0],p[1]]); for(let i=0;i<22;i++){ const b=0.04+0.5*i/22, u=(t-b)/(0.7+0.7*H(i,1)); if(u<=0||u>=1)continue; const q=P.find(z=>z[0]-o.t>=b)||P[P.length-1], sd=(H(i,2)-0.5)*0.9, e=1-Math.exp(-u*3); M3.puf.push([q[1]+dx*(0.35+0.55*e)*k-dz*sd*(0.4+e)*k,(0.05+(0.2+0.42*H(i,3))*e)*k,q[2]+dz*(0.35+0.55*e)*k+dx*sd*(0.4+e)*k,(0.12+0.34*e*(0.6+H(i,4)))*k,0.56,0.35,0.18,0.85*ck1(u/0.12)*(1-u)*(1-u)]) } return }
+  const a=ck1(t/0.08)*(1-ck1((t-0.3)/0.45)); if(a<=0.02)return;
+  for(let i=0;i<14;i++){ const fine=i>=5, h=H(i,1), sd=(H(i,2)-0.5)*0.75, d=(0.1+1.1*t*(0.4+h))*pw, y=Math.max(0.02,(1.0*t-1.9*t*t)*(0.3+0.9*H(i,3))*pw+0.03); M3.puf.push([p[0]+dx*(0.1+d)*k-dz*sd*k,y*k,p[1]+dz*(0.1+d)*k+dx*sd*k,(fine?0.035+0.02*h:0.1+0.3*ck1(t/0.4))*k,0.95,0.97,1,(fine?0.95:0.38)*a]) } }
 const ck1=v=>v<0?0:v>1?1:v;
