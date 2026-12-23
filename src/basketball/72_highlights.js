@@ -277,7 +277,7 @@ const HL_SPORT=(function(){
     const z=m3Shot(S0(k),made,h4("s"+k)), P=z.P.map(q=>[q[0]*f].concat(q.slice(1))); if(t<0)return {p:F(m3Fly(P,t)),shot:1}; if(made)return {p:F(m3Drop(t)),mk:1};
     return board(t,Tr,P[P.length-1],Q,got) }
   function pbDraw(x,W,H){
-    const PB=live.pb, d=PB.d, plan=pbPlan(d), el=PB.frozen!=null?PB.frozen:Date.now()-PB.at, ZR=pbShare(d,plan,el/Math.max(1,PB.ms)), f=Math.max(0,Math.min(0.9999,ZR[0])), T=f*plan.tot; hlReelCut("b|"+d.seg,ZR[1],ZR[2]); PB.tShown=T; PB.tD=d;   /* round 136: what the court has drawn (liveStats, liveLines) */
+    const PB=live.pb, d=PB.d, plan=pbPlan(d), el=PB.frozen!=null?PB.frozen:Date.now()-PB.at, ZR=pbShare(d,plan,el/Math.max(1,PB.ms)), f=Math.max(0,Math.min(0.9999,ZR[0])), T=f*plan.tot; hlReelCut("b|"+d.seg,ZR[1],ZR[2]); hlPage(()=>{ PB.tShown=T; PB.tD=d });   /* round 136: what the court has drawn (liveStats, liveLines) */
     const g=live.g, kits=hlKits(g.home,g.away), r=Math.max(5,W/80);
     let pi=plan.P.findIndex(q=>T<q.at+q.w); if(pi<0)pi=plan.P.length-1;
     const cur=plan.P[pi], u=(T-cur.at)/cur.w;   // 0..1 through this possession
