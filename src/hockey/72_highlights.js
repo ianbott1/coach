@@ -465,14 +465,14 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
         for(let i=1;i<6;i++){ const o=O.an[i], n=N.an[i]; if(!o||!n||o[0]===n[0]){ st.same++; continue }
           if(now.has(o[0])||was.has(n[0])||hpOut(P.shortAt(si,tb)).has(i)){ st.swap++; continue }
           let tp=A.f0, tn=B.f1; A.T.forEach((t,k)=>{ if(A.side===si&&t.s===i||A.side!==si&&t.hit===i)tp=Math.max(tp,(k<A.T.length-1&&A.side===si?A.T[k+1].f:t.f)) }); if(A.side!==si&&A.m.by===i)tp=tb;
-          for(let k=B.T.length-1;k>=0;k--){ const t=B.T[k]; if(B.side===si&&t.s===i||B.side!==si&&t.hit===i)tn=t.f } if(B.side!==si&&B.m.by===i)tn=Math.min(tn,B.f1);
+          for(let k=B.T.length-1;k>=0;k--){ const t=B.T[k]; if(B.side===si&&t.s===i||B.side!==si&&t.hit===i){ const z=B.T[k-1]; tn=z?z.f+hpTravel(z,t,(t.f-z.f)*msF)/msF*(B.side===si?1:0.6):t.f } } if(B.side!==si&&B.m.by===i)tn=Math.min(tn,B.f1);
           const q=(si===B.side?sh.A:sh.D)[i], rx=B.side?1-q[0]:q[0], ry=B.side?1-q[1]:q[1], w=hpDoor(si,i), z=B.T[Math.min(1,B.T.length-1)], q2=(si===B.side?hpShape(z.a,z.ay).A:hpShape(z.a,z.ay).D)[i], D=Math.max(Math.hypot((rx-w[0])*60,(ry-w[1])*26),Math.hypot(((B.side?1-q2[0]:q2[0])-w[0])*60,((B.side?1-q2[1]:q2[1])-w[1])*26)), dur=Math.max(1.2,D/HP_CH)*sec, lag=(i*0.22)*sec;
           const o0=Math.max(tb-2.6*sec+lag,tp+0.35*sec), i1=Math.min(tb+2.2*sec+lag,tn-0.7*sec), i0=i1-dur-0.4*sec;
-          if(i0<o0-1.2*sec||i0<A.f0||o0>tb+1.5*sec){ st.swap++; continue }
+          if(i0<o0-2.4*sec||i0<A.f0||o0>tb+1.5*sec){ st.swap++; continue }
           st.fly++; out.push({si,i,o,n,tb,o0,o1:o0+dur,i0,i1,tn,w,sec}) } }) }
     P.chgN=st; return P.chg=out }
   /* he skates it: from where he is, up to speed over a second, straight for the door or for his place in the play as it moves */
-  function hpSkate(c,k,f,from,to,near){ let q=c[k]; if(!q||f<q.f||f-q.f>1.5*c.sec)q=c[k]={f,p:from.slice(),v:1.5,done:0}; if(q.done){ q.f=f; return null } const dt=(f-q.f)/c.sec, dx=(to[0]-q.p[0])*60, dy=(to[1]-q.p[1])*26, m=Math.hypot(dx,dy);
+  function hpSkate(c,k,f,from,to,near,t0,t1){ let q=c[k]; if(!q||f<q.f||f-q.f>1.5*c.sec){ const late=f-t0>0.3*c.sec, u=late?Math.max(0,Math.min(1,(f-t0)/(t1-t0))):0; /* the picture joined it part way (it skips to the next chance): he is where he would have got to */ q=c[k]={f,p:[hlLerp(from[0],to[0],u),hlLerp(from[1],to[1],u)],v:late?6:1.5,done:u>=1?1:0} } if(q.done){ q.f=f; return null } const dt=(f-q.f)/c.sec, dx=(to[0]-q.p[0])*60, dy=(to[1]-q.p[1])*26, m=Math.hypot(dx,dy);
     q.v=Math.min(8.6,q.v+6*dt); q.f=f; const g=Math.min(m,q.v*dt); if(m>0){ q.p=[q.p[0]+dx/m*g/60,q.p[1]+dy/m*g/26] } if(m-g<near)q.done=1; return q.p }
   function hpDraw(x,W,H,d,f){
     const L=live, P=hpPlan(L,d); let mv=P.moves.find(m=>f>=m.f0&&f<=m.f1)||P.moves.filter(m=>m.f0<=f).pop()||P.moves[0]; if(!mv){ ambient(x,W,H); return }
@@ -545,7 +545,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
       const st=jp?m3Stop("pen|"+P.moves.indexOf(mv),4200):-1; if(box[0]||box[1])m3Hint({box}); if(st>0.45&&st<3.9&&box[jp.m.pen])m3Hint({cut:"box",side:jp.m.pen}); else if(st>=0)m3Hint({arm:1}); else if(k===0&&T[0].k==="faceoff"&&f<T[0].f&&!jp)m3Stop("fo|"+P.moves.indexOf(mv),1500); else if(mv.end==="pen"&&k===T.length-2&&u>0.55)m3Hint({arm:1}) }
     const chg=M3.rec&&rt&&HP34()&&!hpDraw.old?hpChanges(P,msF).filter(c=>f>=Math.min(c.o0,c.i0)&&f<=c.tb+8*c.sec&&f<P.moves[P.moves.length-1].f1):[], ext=[];
     [0,1].forEach(si=>{ const S=si===s?mv.six:mv.oSix, short=si===s?P.shortAt(s,f):P.shortAt(si,f);
-      chg.forEach(c=>{ if(c.si!==si)return; c.at=null; if(hpOut(short).has(c.i))return; const p=pos[si][c.i].slice(), off=f>=c.o0?hpSkate(c,"a",f,p,c.w,0.3):null, on2=f>=c.i0?hpSkate(c,"b",f,c.w,p,0.25):null;
+      chg.forEach(c=>{ if(c.si!==si)return; c.at=null; if(hpOut(short).has(c.i))return; const p=pos[si][c.i].slice(), off=f>=c.o0?hpSkate(c,"a",f,p,c.w,0.3,c.o0,c.o1):null, on2=f>=c.i0?hpSkate(c,"b",f,c.w,p,0.25,c.i0,Math.min(c.i1,c.tn)):null;
         if(f<c.tb){ c.at=f<c.o0?null:off||0; if(on2)ext.push([si,c.i,on2,c.n]); else if(f>=c.i0)ext.push([si,c.i,p,c.n]) } else { c.at=f<c.i0?0:on2; if(off)ext.push([si,c.i,off,c.o]); else if(f<c.o0)ext.push([si,c.i,p,c.o]) } });
       pos[si].forEach((p,i)=>{ if(hpOut(short).has(i)||i===0&&f>=P.pullAt(si))return; const ch=chg.find(c=>c.si===si&&c.i===i&&c.at!=null); if(ch&&ch.at===0)return; if(ch)p=ch.at; const [px,py]=toS(p[0],p[1]), on=si===s&&(i===b.s&&tr>=1||i===a.s&&tr<1);
         hlDot(x,px,py,r,i||M3.rec?inks[si]:gks[si],"rgba(0,0,0,.6)","",Object.assign(i?{}:{gk:1},S&&S.an&&S.an[i]?{num:S.an[i][0],sub:S.an[i][1]}:{},on?{hot:true}:{},HP34()?{stick:[qx,qy],hand:(i%2?-0.45:0.45)}:{}));
