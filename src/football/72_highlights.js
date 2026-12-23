@@ -179,7 +179,7 @@ const HL_SPORT=(function(){
         // round 101: what the lead-up to a call already showed (leadUp) isn't shown again: the plays to the fourth down,
         // or the whole drive and its touchdown before the two-point call
         const sk=leadFor(L,d);
-        if(sk){ dc.plays=dc.plays.slice(sk.k); dc.base=Math.max(1,dc.plays.length)*1100; if(sk.all)out=[]; afterCall=true }
+        if(sk){ dc.plays=dc.plays.slice(sk.k); dc.base=Math.max(1,dc.plays.length)*1100; fbTimes(dc); /* the plays that are left are timed again: on the old times the clip ran on past its last play, and the 3D picture stopped for good (22 December) */ if(sk.all)out=[]; afterCall=true }
         if(!sk||(!sk.all&&dc.plays.length))out=[dc].concat(out);
         // round 101: the live game keeps what the screen showed of this drive, from its first clip, for the box score
         if(typeof live!=="undefined"&&live&&L===live){ const rec=dc.rec; if(sk){ d.pbShown=true; d._pb=rec } else if(out.length)out[0].onStart=()=>{ d.pbShown=true; d._pb=rec } } } }

@@ -293,7 +293,8 @@ function hlDraw(c,t){
   const cv=HL.cv, x=HL.x; if(!cv||!x)return; if(typeof M3!=="undefined"&&M3.ask&&!cv.isConnected)return; const dpr=cv.width/(parseFloat(cv.style.width)||cv.width);
   x.setTransform(dpr,0,0,dpr,0,0); const W=cv.width/dpr, H=cv.height/dpr;
   HLK.t=t; if(!(typeof live!=="undefined"&&live&&(live.pb&&live.pb.frozen!=null||hlStopped())&&HLK.now))HLK.now=Date.now();   // round 103: a full match paused mid-stretch holds still (the ring round the man on the ball stops pulsing too); stepping plays on
-  if(typeof m3On==="function"&&m3On()){ try{ m3Hold(); m3Frame(x,W,H,dpr,q=>{ if(c)HL_SPORT.frame(q,W,H,c,t); else if(M3.op&&m3OpOn())m3OpDraw(q,W,H); else HL_SPORT.idle(q,W,H) },c||(M3.op?"open":"live")); return }catch(e){ M3.err=String(e&&e.stack||e); M3.ok=false; M3.rec=false; hlViewSw() } }
+  if(typeof M3!=="undefined"&&M3.errC!==undefined&&M3.errC!==(HL.cur||null)&&M3.errN<=5&&M3.gl&&!M3.gl.isContextLost()){ M3.errC=undefined; M3.ok=true; M3.err=null; M3.camS=null; hlViewSw() }   /* one clip that would not draw does not cost him the 3D picture for the rest of the game: the next one tries again */
+  if(typeof m3On==="function"&&m3On()){ try{ m3Hold(); m3Frame(x,W,H,dpr,q=>{ if(c)HL_SPORT.frame(q,W,H,c,t); else if(M3.op&&m3OpOn())m3OpDraw(q,W,H); else HL_SPORT.idle(q,W,H) },c||(M3.op?"open":"live")); return }catch(e){ M3.err=String(e&&e.stack||e); M3.errs=(M3.errs||[]).concat(M3.err).slice(-6); M3.ok=false; M3.rec=false; M3.errC=HL.cur||null; M3.errN=(M3.errN||0)+1; hlViewSw() } }
   try{ hlPitch(x,W,H,dpr);
     /* round 154: the weather. The tint sits between the surface and the players, so a side is drawn ON the
        wet pitch rather than under the rain; the falling goes over everything at the end, because rain between

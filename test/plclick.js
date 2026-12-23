@@ -19,7 +19,7 @@ let bad=0; const ok=(c,m)=>{console.log((c?'  ok   ':'  FAIL ')+m); if(!c)bad++}
     S.title=false; S.guide=false; S.highlights='none'; render();
     let g=0; while(SEA.phase!=='done'&&g++<400){ doAdvance(); let n=0; while(live&&!live.done&&n++<4000){ live.ask?answerLive(live.ask.dp.opts[0][0]):liveTick() } }
     if(SEA.phase!=='done')return {err:'season not done'};
-    openOffseason(); render();
+    openOffseason(); for(let k=0;k<60&&typeof signingOn==='function'&&signingOn();k++)signingPlay(); /* a pro farewell lies over it */ render();
     return {links:document.querySelectorAll('[data-player]').length,board:JSON.stringify((S.off&&S.off.picks&&S.off.picks.board)||null)} },team);
   if(set.err){ ok(false,`${f}: ${set.err}`); await pg.close(); continue }
   ok(set.links>0,`${f}: ${set.links} names on the offseason screen are links`);

@@ -33,7 +33,7 @@ for(const lg of (only.length?only:Object.keys(FILE))){
   /* 400, not 80: a pro basketball or baseball season takes far more advances than a college football one, and a
      run that stops short never reaches the offseason screen at all (it read 4 names instead of 90) */
   let g=0; while(api.SEA.phase!=='done'&&g++<400){api.doAdvance();let n=0;while(api.live&&!api.live.done&&n++<800){api.live.ask?api.answerLive(api.live.ask.dp.opts[0][0]):api.liveTick()}await new Promise(r=>setImmediate(r))}
-  api.openOffseason(); ev('render()');
+  api.openOffseason(); ev("for(let k=0;k<60&&typeof signingOn==='function'&&signingOn();k++)signingPlay(); render()");   /* round 174: a pro farewell lies over the offseason page until it is closed */
   const where=ev('(S.off&&S.off.year===SEA.year?"the offseason screen":"the screen the season ends on (this sport opens its offseason elsewhere)")');
   const raw=global.__nodes.app.innerHTML;
   const R=api.SEA.roster||{};
