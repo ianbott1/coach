@@ -237,10 +237,10 @@ const HL_SPORT=(function(){
       const tA=thr(tF+0.35,Q,cut);
       R.forEach(r=>{ if(r.dest>r.from)runFrom(r,0,V_RUN); else r.hold=1 });
       const tB=hitN*BASE_M/V_RUN; G.bat={from:0,dest:hitN,t0:0,v:V_RUN,round:1}; G.tEnd=Math.min(tB,T_BAT1+0.3); G.tDur=Math.max(tA+1.2,tB+1.2,...R.map(r=>r.dest>r.from?(Math.min(4,r.dest)-r.from)*BASE_M/V_RUN+1:0)) }
-    else if(bsReal()&&o==="out"&&!q.sf&&!q.dp&&R.every(r=>r.dest===r.from)&&(()=>{ const h=strHash(z+"|air")>>>0; G.air=h%100<11?"pop":h%100<30?"line":""; G.ah=((h>>>8)%1000)/1000; G.ad=((h>>>18)%1000)/1000; return G.air })()){ /* a pop-up on the infield, or a line drive at somebody: about three outs in ten of a real game's balls in play */
+    else if(bsReal()&&o==="out"&&!q.sf&&!q.dp&&R.every(r=>r.dest===r.from)&&(()=>{ const h=strHash(z+"|air")>>>0; const stay=q.outs<3&&R.some(r=>r.from===1), m=h%100; G.stay=stay; /* a man forced off first who is still there afterwards means it was no ground ball */ G.air=stay?(m<20?"pop":m<50?"line":""):m<11?"pop":m<30?"line":""; G.ah=((h>>>8)%1000)/1000; G.ad=((h>>>18)%1000)/1000; return G.air })()){ /* a pop-up on the infield, or a line drive at somebody: about three outs in ten of a real game's balls in play */
       const pop=G.air==="pop", ang=(-0.8+G.ah*1.6)*0.72, d0=pop?0.2+G.ad*0.2:0.36+G.ad*0.34, far=!pop&&d0>0.52; let Ld=bsPol(ang,d0); const N=(far?[6,7,8]:pop?[1,2,3,4,5]:[2,3,4,5]).sort((a,b)=>bsM(F[a],Ld)-bsM(F[b],Ld)), fi=N[0], th=pop?4.3+G.ad*0.9:Math.max(0.55,bsM(PLATE,Ld)/33), reach=V_FLD*Math.max(0.05,th-(pop?0.7:0.35)); if(bsM(F[fi],Ld)>reach)Ld=bsTo(F[fi],Ld,reach); G.fi=fi;
       leg(0,th,PLATE,Ld,pop?0.2:0.028); fmove(fi,pop?0.5:0.12,Math.max(0.3,th-(pop?0.4:0.05)),F[fi],Ld); G.tEnd=th; R.forEach(r=>{ r.hold=1 }); G.tDur=Math.max(th+1.8,3.2); G.bat={from:0,dest:1,t0:0,v:V_RUN,out:th+0.3} }
-    else if(o==="out"&&(q.sf||(!q.dp&&rr()>=0.5))){ // a fly ball caught: the man under it, the runners tag (a sac fly: the run comes in after the catch)
+    else if(o==="out"&&(q.sf||(!q.dp&&(rr()>=0.5||G.stay)))){ // a fly ball caught: the man under it, the runners tag (a sac fly: the run comes in after the catch)
       const ang=(-0.75+rr()*1.5)*0.72, d0=q.sf?0.9:0.62+rr()*0.12; let Ld=bsPol(ang,d0); const fi=Ld[0]<0.4?6:Ld[0]>0.6?8:7, th=3.0+d0*2.2;
       const reach=V_FLD*(th-0.5); if(bsM(F[fi],Ld)>reach)Ld=bsTo(F[fi],Ld,reach);
       G.fi=fi; leg(0,th,PLATE,Ld,q.sf?0.13:0.11); fmove(fi,0.2,th-0.25,F[fi],Ld); G.tEnd=th;
@@ -255,6 +255,7 @@ const HL_SPORT=(function(){
       let I=bsTo(F[fi],PLATE,rr()*3); I=[I[0]+(rr()-0.5)*0.03,I[1]];
       const tI=bsM(PLATE,I)/V_GB; G.fi=fi; leg(0,tI,PLATE,I,0,1); fmove(fi,0,tI,F[fi],I); const tG=tI+0.45;
       const outR=R.filter(r=>r.dest===-1).sort((a,b)=>b.from-a.from)[0];
+      if(bsReal()&&q.outs>=3&&!q.dp){ let need=1; R.slice().sort((a,b)=>a.from-b.from).forEach(r=>{ if(r.from===need&&r.dest===r.from){ r.dest=r.from+1; need++ } }) }   // two out and the ball on the ground: everybody forced is running
       R.forEach(r=>{ if(r.dest!==r.from)runFrom(r,0,V_RUN); else r.hold=1 });
       if(q.dp){ const lead=outR||{from:1}, b1=lead.from+1, c1=coverOf(b1,fi); fmove(c1,0.2,tG,F[c1],B(b1));
         let t1=thr(tG,I,B(b1)), t2c=coverOf(1,c1===2?-1:fi); fmove(t2c,0.2,1.6,F[t2c],B(1));
@@ -380,12 +381,14 @@ const HL_SPORT=(function(){
       if(C.was!=="bullpen"){ const p=bsL([0.497,0.716],out,Math.min(1,Math.max(0,u-0.04)/0.8)); if(u<0.84){ const [qx,qy]=Pp(p[0],p[1]); hlDot(x,qx,qy,r,dink,"rgba(0,0,0,.6)","",{num:wi>=0?shirtNo(ftm,wi):penNo(ftm,FR,C.was),sub:sur(C.was)}) } }
       on.forEach((nm,i)=>{ if(nm)men.push({nm,p:along(i+1)}) }); if(u>0.2&&u<0.97)m3Hint({trot:1,pen:1});
     }else if(C.k==="sb"||C.k==="cs"){   // the runner goes with the windup, the catcher's throw to second
-      const ok=C.k==="sb", c=cyc(pt,0,0.43), r0=pt-BS_DW, tArr=BS_WIND+(24/7.4), tBall=ok?tArr+0.3:tArr-0.35, tThr=BS_WIND+0.43+0.7;
-      ball=c.ball; lift=c.lift; if(r0>=tThr){ const s=Math.min(1,(r0-tThr)/Math.max(0.2,tBall-tThr)); ball=bsL(MITT,BASES[2],s); lift=Math.sin(Math.PI*s)*(M3.rec?0.03:0.02); if(M3.rec)m3Hint({of:[0,(BASES[2][1]-0.9)*BS_MY,0.4+s*0.5,r0-Math.max(tArr,tBall)-0.8]}) }
+      const ok=C.k==="sb", c=cyc(pt,0,0.43), r0=pt-BS_DW, R3=M3.rec, g0=R3?BS_WIND-0.1:0, l0=R3?leadAt(BS_DW+g0,1):0.13, vR=R3?8.2:7.4;
+      /* in 3D the race is run at life speed: he goes on the pitcher's first move and is there 2.8 s later, the catcher's throw is 1.2 s in the air */
+      const tArr=R3?g0+(1-l0)*BASE_M/vR:BS_WIND+(24/7.4), tBall=R3?(ok?tArr+0.14:tArr-0.28):ok?tArr+0.3:tArr-0.35, tThr=R3?tBall-1.2:BS_WIND+0.43+0.7;
+      ball=c.ball; lift=c.lift; if(r0>=tThr){ const s=Math.min(1,(r0-tThr)/Math.max(0.2,tBall-tThr)); ball=bsL(MITT,BASES[2],s); lift=Math.sin(Math.PI*s)*(M3.rec?0.022:0.02); if(M3.rec)m3Hint({of:[0,(BASES[2][1]-0.9)*BS_MY,0.4+s*0.5,r0-Math.max(tArr,tBall)-0.8]}) }
       if(r0>tThr-0.5)fpos[4]=bsL(F[4],BASES[2],(r0-(tThr-0.5))/1.2);
-      on.forEach((nm,i)=>{ if(!nm)return; if(i===0){ const g0=M3.rec?BS_WIND-0.1:0, l0=M3.rec?leadAt(BS_DW+g0,1):0.13, k=r0<g0?1+leadAt(pt,1):bsRunK(1,2,g0,7.4,r0,l0); /* in 3D he goes on the pitcher's first move to the plate */ if(ok||r0<tBall+0.6)men.push({nm,p:along(k),sl:sld(r0,M3.rec?g0+(1-l0)*BASE_M/7.4:tArr)}) } else men.push({nm,p:along(i+1+leadAt(pt,i+1))}) });
+      on.forEach((nm,i)=>{ if(!nm)return; if(i===0){ const k=r0<g0?1+leadAt(pt,1):bsRunK(1,2,g0,vR,r0,l0); if(ok||r0<tBall+(R3?2.4:0.6))men.push({nm,p:along(k),sl:sld(r0,tArr)}) } else men.push({nm,p:along(i+1+leadAt(pt,i+1))}) });
       const nb=M3.rec?(d.pl.slice(C.i+1).find(v=>v&&v.t==="pa"&&v.s===q.s)||{}).nm:null; men.push({nm:nb,p:BOX.slice(),isB:true,box:true});
-      if(nb&&r0<tThr-0.25){ batOn=true; batSec=[r0-BS_WIND-0.43,0]; if(c.phase!=="set")m3Hint({fly:[c.phase==="fly"?c.s:1,0.24,1.02,0]}) }
+      if(nb&&r0<Math.min(tThr-0.25,BS_WIND+0.43+0.22)){ batOn=true; batSec=[r0-BS_WIND-0.43,0]; if(c.phase!=="set")m3Hint({fly:[c.phase==="fly"?c.s:1,0.24,1.02,0]}) }
       top=`${half} ${ordw(inn)} · ${outs} out`; { const tu=r0-Math.max(tArr,tBall)-0.12; if(tu>0&&tu<2)m3Hint({ump:{w:"2b",k:ok?"safe":"out",t:tu,t0:0,t1:1.2}}) } if(r0>=Math.min(tArr,tBall)){ end=ok?`Stolen base: ${sur(q.nm)}`:`Caught stealing: ${sur(q.nm)}`; endInk=ok?ink:dink; outs=q.outs }
     }else{
       const o=q.o, G=C.G, hitN=o==="s1"?1:o==="s2"?2:o==="s3"?3:o==="hr"?4:0, done=t>=G.tEnd;
