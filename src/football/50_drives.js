@@ -330,6 +330,11 @@ function rollDrive(rng, offElo, defElo, startYd, aggr, dmode, sm){
   // engine 20 (round 106): nobody goes for it deep in his own end, or on a long fourth down in his own half, when nothing
   // forces it (the endgame's own rule goes for it when it must): a punt. Same draws.
   if(ENGINE_V>=20&&kind==="DOWNS"&&(stall<40||stall<55&&togo>=4))kind="PUNT";
+  /* engine 59.5 (Ian, 22 December 2026: "my team just punted from the opponents 5 yard line"): nobody punts from inside their 35. Measured in 61
+     watched games on 59: 65 of 474 punts were from there, 17 of them from inside the 10. Such a drive died further back, in punting range; one that
+     began too close for that gives the ball up on downs. No points either way, and the same draws, so nothing after it in the game is dealt differently.
+     59.5 and not 64: engines 60 to 63 are written and switched off, and this one can be switched on without them */
+  if(ENGINE_V>=59.5&&kind==="PUNT"&&stall>=65){ if(startYd<=54)return Object.assign({pts:0,kind:"PUNT",stall:Math.max(startYd,50+Math.round((stall-65)*12/31)),togo:0},_fbPlays?{plays:_fbPlays}:null,{togo:fbTogo(togo,startYd,Math.max(startYd,50+Math.round((stall-65)*12/31)))}); kind="DOWNS" }
   return _fbPlays ? {pts:0, kind:kind, stall:stall, togo:togo, plays:_fbPlays}
                   : {pts:0, kind:kind, stall:stall, togo:togo};
 }

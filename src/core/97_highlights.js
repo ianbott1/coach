@@ -538,7 +538,7 @@ function hlTicker(x,W,H,text,top){
 /* shared drawing */
 /* round 114 (Ian: celebrations): a burst around the scorer as his team-mates reach him, in his side's colour, growing and
    fading over u 0..1. Drawing only. */
-function hlCheer(x,px,py,r,ink,u){ if(typeof M3!=="undefined"&&M3.rec){ if(u>0&&u<1)M3.hud.cheer=M3.world?(p=>[p[0],p[2]])(M3.world.at(px,py)):null; return } if(!(u>0)||u>=1)return; x.save(); const n=12, R0=r*1.6, R1=r*(1.6+4.2*u);
+function hlCheer(x,px,py,r,ink,u){ if(typeof M3!=="undefined"&&M3.rec){ if(u>0&&u<1)M3.hud.cheer=M3.world?(p=>[p[0],p[2],ink])(M3.world.at(px,py)):null; return } if(!(u>0)||u>=1)return; x.save(); const n=12, R0=r*1.6, R1=r*(1.6+4.2*u);
   x.globalAlpha=Math.max(0,0.9*(1-u)); x.lineCap="round";
   [["rgba(0,0,0,.55)",Math.max(3,r*0.6)],["#F2D24B",Math.max(1.5,r*0.32)]].forEach(([st,lw])=>{ x.strokeStyle=st; x.lineWidth=lw;
     for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+u*0.6, a0=R0+(R1-R0)*0.45; x.beginPath(); x.moveTo(px+Math.cos(a)*a0,py+Math.sin(a)*a0); x.lineTo(px+Math.cos(a)*R1,py+Math.sin(a)*R1); x.stroke() } });
