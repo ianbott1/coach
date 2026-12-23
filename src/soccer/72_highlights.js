@@ -430,9 +430,9 @@ const HL_SPORT=(function(){
     Object.defineProperty(d,"_sp",{value:out,writable:true,configurable:true,enumerable:false});   // never saved with the game (it holds the live game)
     return out }
   /* 22 December 2026: a stretch with few moves in it left each touch to fill what time there was, and a man stood on the ball for twelve seconds. A dead ball takes
-     its own time and no more; the rest of a long wait is what teams do with it: passes, back and across and on, to the men who are there, one every three seconds or so.
+     half its real time and no more (television covers the wait with replays; a whole game had fifty waits of three seconds or longer); the rest of a long wait is what teams do with it: passes, back and across and on, to the men who are there, one every three seconds or so.
      Its own dice, and no counted event moves */
-  function spFill(T,s,fA,fB,cl,off,seg){ const S=300, D={throw:7,gk:10,free:13,corner:14,kickoff:9}, r=mulberry32(strHash("spf|"+seg+"|"+s+"|"+Math.round(fA*1e5))>>>0), A1=x=>s?1-x:x; if(D[T[0].k]&&(T[0].f-fA)*S>D[T[0].k])T[0].f=fA+D[T[0].k]/S;
+  function spFill(T,s,fA,fB,cl,off,seg){ const S=300, D={throw:4,gk:5.5,free:6,corner:8,kickoff:6}, r=mulberry32(strHash("spf|"+seg+"|"+s+"|"+Math.round(fA*1e5))>>>0), A1=x=>s?1-x:x; if(D[T[0].k]&&(T[0].f-fA)*S>D[T[0].k])T[0].f=fA+D[T[0].k]/S;
     /* and the other way about (23 December 2026): a short stretch with too many touches in it had the ball at 35 to 50 metres a second, with nobody near it. Touches go
        until what is left can be played at a pass's pace, and a dead ball gives up its wait first */
     { const leg=(a,b)=>Math.hypot((b.x-a.x)*105,(b.y-a.y)*68)/15+(a.k==="cdead"?5.5:a.k==="drib"?1.4:0.7), need=U=>U.reduce((t,q,k)=>k?t+leg(U[k-1],q):t,0), av=(fB-fA)*S, nt=[], fix=q=>q===0||q>=T.length-1||/^(cross|corner|drib|long|cdead)$/.test(T[q].k)||T[q].lk||T[q-1].k==="drib"; let cut=0;
