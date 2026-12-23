@@ -255,7 +255,7 @@ const HL_SPORT=(function(){
       hlPlayer(x,px,py,r,ka,Object.assign({dir:on?(home?Math.PI:0):Math.atan2(qy-py,qx-px)},lab(NM.a[i]))) });
     if(s.who>=0){ qy+=Math.sin(now/110)*r*0.45 }   // stickhandling: the puck moves on his blade
     hlBall(x,qx,qy,r*0.5,0,null,{kind:"puck"});
-    const Hd=live.hold, hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a, m=Math.min(60,live.drives.length*5);
+    const Hd=hlHeld(), hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a, m=Math.min(60,live.drives.length*5);
     hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||hkClk(m)});   // round 100: the header's clock when it holds one (it read 6', the rink 10')
   }
   function idle(x,W,H){ if(typeof live!=="undefined"&&live&&live.pb&&live.pb.d&&!live.done&&typeof hlEvDraw==="function"){ hlEvDraw(x,W,H); return }
@@ -519,7 +519,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
       pos[si].forEach((p,i)=>{ if(hpOut(short).has(i)||i===0&&f>=P.pullAt(si))return; const [px,py]=toS(p[0],p[1]), on=si===s&&(i===b.s&&tr>=1||i===a.s&&tr<1);
         hlDot(x,px,py,r,i||M3.rec?inks[si]:gks[si],"rgba(0,0,0,.6)","",Object.assign(i?{}:{gk:1},S&&S.an&&S.an[i]?{num:S.an[i][0],sub:S.an[i][1]}:{},on?{hot:true}:{},HP34()?{stick:[qx,qy],hand:(i%2?-0.45:0.45)}:{})) }) });
     hlBall(x,qx,qy,r*0.5,0,null,{kind:"puck"});
-    const Hd=live.hold, hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a;
+    const Hd=hlHeld(), hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a;
     hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||evPB.clock(d,f)});
     let txt=k===0&&a.k==="faceoff"&&f<T[0].f+0.0015?"Faceoff":hpText(P,mv,k===T.length-2&&u>0.6?T.length-1:k); const sh0=P.shortAt(0,f), sh1=P.shortAt(1,f);
     if(sh0||sh1)txt=(txt?txt+" · ":"")+"Power play, "+(sh0?g.away:g.home);

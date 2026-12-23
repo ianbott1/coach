@@ -156,7 +156,7 @@ const HL_SPORT=(function(){
     let [qx,qy]=P(W,H,c,b.ball[0],b.ball[1]); const held=!b.air, bo=held?Math.abs(Math.sin(now/(b.up?120:150)))*r*1.3:0;
     if(held){ qx+=(b.home?1:-1)*r*0.15; qy+=r*0.75 }
     hlBall(x,qx,qy,r*0.62,M3.rec&&b.air?1.35/((M3.world&&M3.world.mx)||0.03):bo,null,{fill:"#E8702A",ring:"#2a1406"});
-    const Hd=live.hold, hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a, SG=typeof SEGS!=="undefined"?SEGS:8, q=Math.min(4,Math.floor(live.drives.length*4/SG)+1);
+    const Hd=hlHeld(), hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a, SG=typeof SEGS!=="undefined"?SEGS:8, q=Math.min(4,Math.floor(live.drives.length*4/SG)+1);
     hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||(BB.quarters?"Q"+q:q>2?"2nd":"1st")});
   }
   /* ---- round 101: the full match, possession by possession (Ian: "as realistic as possible ... in Football Manager I
@@ -423,7 +423,7 @@ const HL_SPORT=(function(){
     hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:clk});
     hlTicker(x,W,H,top,8.01);   // top right: the score bug has the left
     if(end){ const key=pi+"|"+end; if(pbDraw._b!==key){ pbDraw._b=key; pbDraw._b0=Date.now(); if(typeof hlStatNow==="function")hlStatNow() } hlBanner(x,W,H,end,endInk&&endInk!=="#fff"?{fill:endInk}:null,Math.max(0,(Date.now()-pbDraw._b0)/1200)) }
-    pbPatch(hs,as,clk);
+    { const H0=live.hold; if(H0)HL.held=Object.assign({},H0,{H:H0,h:hs,a:as,clock:clk}); hlPage(()=>{ if(live&&live.hold===H0)pbPatch(hs,as,clk) }) }   /* the page says it when the picture shows it */
     // round 111 (Ian: a play by play in every sport, synced): each trip once it's over, by name
     if(typeof hlFeedTick==="function")hlFeedTick(()=>{ const out=[]; plan.P.forEach((q2,j)=>{ if(q2.at+q2.w>T)return; const hm=q2.side===0, A=hm?NM.home:NM.away, Dn=hm?NM.away:NM.home, tm=hm?g.home:g.away, ot=hm?g.away:g.home, nm=k=>surname(A[k])||tm, dm=k=>surname(Dn[k])||ot;
       const sn=(t,j,f)=>j!=null?((hlNamed(t,[j])[0]||[])[1]||f):f, bits=q2.acts.map(a=>{ const w=sn(tm,a.j,nm(a.who)), r=a.reb==="off"?sn(tm,a.rj,nm(a.rb)):sn(ot,a.rj,dm(a.rb)), st=sn(ot,a.sj,dm(a.st));   /* round 136: the engine's men (they were the five at the newest trip's spots) */

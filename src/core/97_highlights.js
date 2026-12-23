@@ -55,11 +55,24 @@ function hlMount(){ hlViewSw(); if(typeof m3AskMount==="function")m3AskMount();
    ice is never empty; a sport that shows its court only for a clip (basketball) keeps it up in the full match alone. The
    pace is the mode's own: only the full match waits longer between stretches. */
 function hlAmbOn(){ return !!(HL_SPORT.ambient&&(hlMode()==="full"||(!HL_SPORT.collapseIdle&&hlMode()!=="off"))) }
+/* the page keeps step with the picture (22 December 2026; Instinct: "the page's score, clock and feed run ahead of the picture").
+   The 3D view shows a moment about half a second after it is worked out, so what the page says of it waits in M3.pq until the
+   picture gets there; the flat view shows it at once. hlHeld: the score as the drawing being made has it. */
+function hlPage(fn){ if(typeof M3!=="undefined"&&M3.rec&&!HL.dry){ (M3.pq||(M3.pq=[])).push([HLK.now/1000,fn]); return } hlPageRun(1e15); fn() }
+function hlPageRun(T){ const Q=typeof M3!=="undefined"&&M3.pq; while(Q&&Q.length&&Q[0][0]<=T){ const q=Q.shift(); try{ q[1]() }catch(e){} } }
+function hlLate(){ return typeof M3!=="undefined"&&M3.ok&&M3.gl&&typeof m3On==="function"&&m3On()?M3_LAG*1000:0 }
+function hlHeld(){ const H=live.hold; return H&&HL.held&&HL.held.H===H&&typeof M3!=="undefined"&&M3.rec?HL.held:H }
+/* what is counted from how far the stretch has got (the stats) is counted to where the picture is */
+function hlShown(fn){ const P=typeof live!=="undefined"&&live&&live.pb, z=P&&P.frozen==null?Math.min(hlLate(),Math.max(0,Date.now()-P.at)):0; if(!z)return fn(); P.at+=z; try{ return fn() }finally{ P.at-=z } }
+/* the next picture; a browser that has stopped giving them (the tab behind another, the window covered) gets one from a clock,
+   or the match runs on under a picture that stands still */
+function hlNext(k,fn){ hlNextOff(k); const go=()=>{ hlNextOff(k); fn() }; HL[k]=requestAnimationFrame(go); HL[k+"T"]=setTimeout(go,900) }
+function hlNextOff(k){ if(HL[k])cancelAnimationFrame(HL[k]); if(HL[k+"T"])clearTimeout(HL[k+"T"]); HL[k]=0; HL[k+"T"]=0 }
 function hlAmbient(){
   if(HL.amb||!hlAmbOn()||HL.cur)return;
   const loop=()=>{ HL.amb=0; if(HL.cur||!hlAmbOn()||typeof live==="undefined"||!live||live.done||!HL.cv||!HL.cv.isConnected)return;
-    hlDraw(null,0); HL.amb=requestAnimationFrame(loop) };
-  HL.amb=requestAnimationFrame(loop) }
+    hlDraw(null,0); hlNext("amb",loop) };
+  hlNext("amb",loop) }
 /* will this stretch play clips? Asked before the page is drawn, so it can keep the result back (round 66); the clips
    are kept for hlPlay */
 /* ===== Round 148 (engine 48): STAGE THE MOMENTS =====
@@ -233,7 +246,7 @@ function hlStart(c){ if(c&&typeof c.onStart==="function"){ try{ c.onStart() }cat
   if(HL_SPORT.headLive&&typeof live!=="undefined"&&live&&!live.done&&!(live.hold)){ const k=hlHeadClock(c); if(k){ try{ const e=document.querySelector(".wlabel"); if(e)HL_SPORT.headLive(e,k) }catch(x){} } }
   // the rewatch's header follows the clip's time too (round 73)
   if(typeof watch!=="undefined"&&watch&&watch.hl&&(typeof live==="undefined"||!live||live.done)){ const k=hlHeadClock(c); if(watch.hlClock!==k){ watch.hlClock=k; HL.cur=c; if(typeof render==="function")render() } }
-  HL.cur=c; if(HL.leg){ HL.leg.innerHTML=c.legend?hlLegendHTML(c.legend):""; HL.leg.style.display=c.legend?"":"none" } HL.t0=Date.now(); cancelAnimationFrame(HL.raf); HL.raf=requestAnimationFrame(hlFrame) }
+  HL.cur=c; if(HL.leg){ HL.leg.innerHTML=c.legend?hlLegendHTML(c.legend):""; HL.leg.style.display=c.legend?"":"none" } HL.t0=Date.now(); hlNext("raf",hlFrame) }
 /* a score worth seeing twice: a goal, a touchdown, a home run, a dunk (not a shoot-out's) */
 function hlBig(c){ return !!c&&!c.so&&(c.kind==="goal"||c.kind==="td"||c.hr===true||(HL_SPORT.m3==="basketball"&&!!c.made&&(!!c.last||(typeof M3!=="undefined"&&M3.evs.some(e=>e.dunk&&e.kind==="rel"))))) }
 function hlFrame(){
@@ -242,19 +255,19 @@ function hlFrame(){
   // the score on the page changes as the ball goes in, in the last clip of the stretch (round 67: Ian, "see the score
   // change as you cross the touchdown line"); earlier clips' goals show in the clip's own score bug
   // round 70: with clips still to come, a goal moves the held score on by one (c.after), so it ticks up as they go in
-  const rv=c.reveal!=null?c.reveal:HL_SPORT.reveal;
+  const rv0=c.reveal!=null?c.reveal:HL_SPORT.reveal, z0=hlLate(), rv=rv0==null||!z0||t0>=0.985?rv0:(c.life?hlLifeT(c,Math.max(0,t0-z0/c.dur)):t0-z0/c.dur)>=rv0?rv0:2;   /* in 3D, when the picture gets there */
   // round 72: a clip that has shown a score says so, and the full-screen flash after it stays away: it covered the rows
   // just as they changed, a second "GOAL!" over the one the clip had shown (Instinct: "harder to read")
   if(rv!=null&&t>=rv&&(c.after||c.scores))HL.scored=true;
   if(rv!=null&&t>=rv&&typeof live!=="undefined"&&live&&live.hold){
     if(!HL.clips.length&&!live.finishing){ if(c.after&&!c._ticked&&HL_SPORT.sound){ c._ticked=1; try{ if(HL_SPORT.sound(c))HL.sounded=true }catch(e){} } hlRelease() }
     else if(c.after&&!c._ticked){ c._ticked=1; live.hold.h=c.after[0]; live.hold.a=c.after[1]; if(HL_SPORT.sound){ try{ if(HL_SPORT.sound(c))HL.sounded=true }catch(e){} } if(typeof render==="function")render() } }
-  if(t<1||(typeof M3!=="undefined"&&M3.rp&&M3.rp.c===c)){ HL.raf=requestAnimationFrame(hlFrame); return }   // a replay cued on the very last frame (a slow phone) still plays
+  if(t<1||(typeof M3!=="undefined"&&M3.rp&&M3.rp.c===c)){ hlNext("raf",hlFrame); return }   // a replay cued on the very last frame (a slow phone) still plays
   // a beat on the last frame, then the next clip
   setTimeout(()=>{ if(HL.cur!==c)return; const n=HL.clips.shift(); if(n)hlStart(n); else { HL.cur=null; hlDraw(null,0); hlMount(); hlRelease() } },250);
 }
 function hlSkip(){
-  if(!HL.cur)return; HL.cur=null; HL.clips=[]; cancelAnimationFrame(HL.raf); hlDraw(null,0); hlMount(); hlRelease();
+  if(!HL.cur)return; HL.cur=null; HL.clips=[]; hlNextOff("raf"); hlDraw(null,0); hlMount(); hlRelease();
   // the next stretch was waiting for the clips: it comes now
   if(typeof live!=="undefined"&&live&&!live.done&&!live.paused&&!live.ask&&live.timer){ clearTimeout(live.timer); live.timer=setTimeout(liveTick,Math.min(400,liveGap())) }
   // a rewatch waiting on them goes on (round 73)
@@ -317,7 +330,7 @@ function hlEvReel(L,d,q){ const E=HL_SPORT.evPB; if(!E.rt||!E.beats||!hlReelOn()
 function hlViewKeep(go){ const P=typeof live!=="undefined"&&live&&live.pb, at=HL_SPORT&&HL_SPORT.gameAt; if(!P||!P.d||!at||live.done){ go(); return }
   const el=()=>P.frozen!=null?P.frozen:Date.now()-P.at; let g0=null; try{ g0=at(el()) }catch(e){} go(); if(g0==null)return;
   try{ let a=0, b=P.ms; for(let i=0;i<40;i++){ const m=(a+b)/2; if(at(m)<g0)a=m; else b=m } b=Math.min(P.ms,b+2);   /* past the cut, never a hair before it: that showed a frame from up to a minute back */
-    if(P.frozen!=null)P.frozen=b; else { P.at=Date.now()-b; if(live.timer&&!live.paused){ clearTimeout(live.timer); live.timer=setTimeout(liveTick,Math.max(0,P.ms-b)) } } }catch(e){} }
+    if(P.frozen!=null)P.frozen=b; else { P.at=Date.now()-b; if(live.timer&&!live.paused){ clearTimeout(live.timer); live.timer=setTimeout(liveTick,Math.max(0,P.ms-b)+hlLate()) } } }catch(e){} }
 function hlEvAt(el){ const d=live.pb.d, P=hlEvPlan(live,d); let i=P.seg.findIndex(q=>el<q.at+q.ms+(q.k==="clip"?250:0)); if(i<0)i=P.seg.length-1; const q=P.seg[i], t=Math.max(0,Math.min(1,(el-q.at)/Math.max(1,q.ms)));
   if(q.k==="clip")return i*2+1+t*0.9; const R=hlEvReel(live,d,q), n=HL_SPORT.evPB.span(d)*60, f=R?hlReelAt(R.W,t)[0]/n:q.f0+(q.f1-q.f0)*t; return i*2+(q.f1>q.f0?(f-q.f0)/(q.f1-q.f0):t)*0.99 }
 /* a clip at life speed (the 3D view): its move is timed by the ground the men and the ball have to cover, so nobody has to
@@ -356,28 +369,27 @@ function hlEvNames(L,d){ if(!d||!d._ev)return null; const g=L.g, out=[];
     const i=R.findIndex(p=>p&&p.n===c.who); if(i>=0)out.push([tm===g.home?0:1,"s",i]) });
   return out }
 function hlEvPlayback(L,d){ if(!HL_SPORT.evPB||!d||d.seg==null||typeof d.seg!=="number"||d.so||(HL_SPORT.evPB.skip&&HL_SPORT.evPB.skip(d)))return 0; return Math.round(hlEvPlan(L,d).tot) }
-let hlEvKey="", hlEvLab=0;
+let hlEvKey="", hlEvLab=0, hlEvClk="";
 function hlEvDraw(x,W,H){
   const PB=live.pb, d=PB.d, P=hlEvPlan(live,d), S=HL_SPORT.evPB, el=PB.frozen!=null?PB.frozen:Date.now()-PB.at;
   let i=P.seg.findIndex(q=>el<q.at+q.ms+(q.k==="clip"?250:0)); if(i<0)i=P.seg.length-1; const q=P.seg[i];
   // the score: the goals of the clips already past, and this one's once it has gone in
   let h=PB.h0, a=PB.a0; const goal=c=>{ if(c.after){ h=c.after[0]; a=c.after[1] } };
   P.seg.slice(0,i).forEach(z=>{ if(z.k==="clip")goal(z.c) });
-  let clock;
-  if(q.k==="clip"){ const u=Math.min(1,(el-q.at)/Math.max(1,q.ms)), lf=!!q.c.life, t=lf?hlLifeT(q.c,u):u, rv0=q.c.reveal!=null?q.c.reveal:HL_SPORT.reveal, rv=rv0!=null&&typeof M3!=="undefined"&&M3.ok&&M3.buf.length?(lf?(u>=0.985||hlLifeT(q.c,u-M3_LAG*1000/Math.max(1,q.ms))>=rv0?t:2):Math.min(0.985,rv0+M3_LAG*1000/Math.max(1,q.ms))):rv0;   // the 3D picture runs M3_LAG behind: the score waits for the ball it shows
+  let clock; const H0=live.hold, hold=()=>{ if(!H0)return; HL.held=Object.assign({},H0,{H:H0,h,a,clock}); hlPage(()=>{ if(live&&live.hold===H0){ H0.h=h; H0.a=a; H0.clock=clock; if(typeof lwRefresh==="function")lwRefresh() } }) };
+  if(q.k==="clip"){ const u=Math.min(1,(el-q.at)/Math.max(1,q.ms)), lf=!!q.c.life, t=lf?hlLifeT(q.c,u):u, rv0=q.c.reveal!=null?q.c.reveal:HL_SPORT.reveal, rv=rv0;   // the 3D picture runs M3_LAG behind: what the page says and the sound wait for it in hlPage
     if(rv!=null&&t>=rv&&HL_SPORT.feedClips&&q.c.text&&typeof hlFeedTick==="function"){ const c0=q.c; hlFeedTick(()=>[{k:"c|"+d.seg+"|"+c0.f, m:S.clock(d,c0.f), team:c0.tm||"", text:c0.text, big:c0.kind==="goal"?"goal":null}]) }   // round 111: the clip's line in the play by play
-    if(rv!=null&&t>=rv){ goal(q.c); if(q.c.after&&!q.c._snd){ q.c._snd=1; try{ if(HL_SPORT.sound)HL_SPORT.sound(q.c); else if(typeof sfx==="function"){ const mine=(q.c.e&&q.c.e.side==="home")===(live.g.home===S.myTeam); sfx(mine?"score":"against") } }catch(e){} } }
+    if(rv!=null&&t>=rv){ goal(q.c); if(q.c.after&&!q.c._snd){ q.c._snd=1; const g0=live.g; hlPage(()=>{ if(!live||live.g!==g0)return; try{ if(HL_SPORT.sound)HL_SPORT.sound(q.c); else if(typeof sfx==="function"){ const mine=(q.c.e&&q.c.e.side==="home")===(live.g.home===S.myTeam); sfx(mine?"score":"against") } }catch(e){} }) } }
     clock=(HL_SPORT.headClock&&HL_SPORT.headClock(q.c))||S.clock(d,q.f);
-    if(live.hold){ live.hold.h=h; live.hold.a=a; live.hold.clock=clock }
-    if(typeof lwRefresh==="function")lwRefresh();
+    hold();
     if(q.c.l0>0)hlReelCut("c|"+d.seg+"|"+i,0,true); HL_SPORT.frame(x,W,H,q.c,t); if(typeof m3Cue==="function"&&hlBig(q.c))m3Cue(q.c,rv0!=null&&t>=rv0,t>=0.965) }
   else { let f=q.f0+(q.f1-q.f0)*Math.min(1,(el-q.at)/Math.max(1,q.ms)); const R=hlEvReel(live,d,q);
     if(R){ const z=hlReelAt(R.W,(el-q.at)/Math.max(1,q.ms)); f=Math.max(q.f0,Math.min(q.f1,z[0]/(S.span(d)*60))); hlReelCut("e|"+d.seg+"|"+i,z[1],z[1]>0||R.W[0][0]>R.a+0.05) } clock=S.clock(d,f);
-    if(live.hold){ live.hold.h=h; live.hold.a=a; live.hold.clock=clock }
+    hold();
     if(HL_SPORT.amb)HL_SPORT.amb(x,W,H,d,f) }   // round 103: the stretch and how far through it (soccer plays its touches from them)
   // the page follows: a redraw when the score moves, the clock in the header otherwise
-  const k=h+"|"+a; if(k!==hlEvKey){ const first=!hlEvKey; hlEvKey=k; if(!first)setTimeout(()=>{ if(live&&live.pb&&typeof render==="function")render() },0) }
-  if(Date.now()-hlEvLab>500){ hlEvLab=Date.now(); try{ const lb=document.querySelector(".wtop .wlabel"); const ck=lb&&lb.querySelector(".wclk"); if(ck)ck.textContent=clock; else if(lb){ const t=lb.textContent||"", j=t.indexOf("·"); lb.innerHTML=`<span class="live"></span>${esc(clock)}${j>=0?" "+esc(t.slice(j).replace(/\s+/g," ")):""}` } if(typeof miniBar==="function")miniBar() }catch(e){} }
+  hlPage(()=>{ if(!live||live.pb!==PB)return; const k=h+"|"+a; if(k!==hlEvKey){ const first=!hlEvKey; hlEvKey=k; if(!first)setTimeout(()=>{ if(live&&live.pb&&typeof render==="function")render() },0) }
+  if(clock!==hlEvClk||Date.now()-hlEvLab>500){ hlEvLab=Date.now(); hlEvClk=clock; try{ const lb=document.querySelector(".wtop .wlabel"); const ck=lb&&lb.querySelector(".wclk"); if(ck)ck.textContent=clock; else if(lb){ const t=lb.textContent||"", j=t.indexOf("·"); lb.innerHTML=`<span class="live"></span>${esc(clock)}${j>=0?" "+esc(t.slice(j).replace(/\s+/g," ")):""}` } if(typeof miniBar==="function")miniBar() }catch(e){} } });
 }
 /* ---- the drawing kit (round 64: the pitches and players drawn to Football Manager's standard) ----
    The surface (grass, wood, ice, dirt, lines, nets) is painted once per size into an offscreen canvas and copied
@@ -577,8 +589,8 @@ function hlFeedTick(get){ if(HL.dry)return;
   const F=live.feed=live.feed||[], seen=live.feedK=live.feedK||{}; let added=false;
   // round 113 (Muse: hockey's goal and save lines appeared twice): the same words for the same side at the same clock
   // are one line, whichever path (the touch-by-touch play or its clip) reached it first
-  lines.forEach(x=>{ if(seen[x.k])return; seen[x.k]=1; const t="t|"+x.m+"|"+x.team+"|"+x.text; if(seen[t])return; seen[t]=1; F.push(x); added=true });
-  if(added){ try{ const el=document.getElementById("pbp"); if(el)el.innerHTML=hlFeedRows() }catch(e){} } }
+  const put=[]; lines.forEach(x=>{ if(seen[x.k])return; seen[x.k]=1; const t="t|"+x.m+"|"+x.team+"|"+x.text; if(seen[t])return; seen[t]=1; put.push(x); added=true });
+  if(added)hlPage(()=>{ F.push(...put); if(!live||live.feed!==F)return; try{ const el=document.getElementById("pbp"); if(el)el.innerHTML=hlFeedRows() }catch(e){} }) }
 const PBP_SHOW=9;
 function hlFeedRows(){ const F=(typeof live!=="undefined"&&live&&live.feed)||[], my=typeof S!=="undefined"?S.myTeam:null;
   if(!F.length)return `<div class="pbpe">The play by play follows the action.</div>`;
@@ -589,7 +601,7 @@ function hlFeedRows(){ const F=(typeof live!=="undefined"&&live&&live.feed)||[],
 let hlStatT=0;
 /* round 136: the panel and the live box score's team table patched now (basketball calls it as a basket drops, a board
    is taken, a free throw goes in: the stats moved a second after the score) */
-function hlStatNow(){ if(typeof live==="undefined"||!live)return; hlStatT=Date.now(); try{ const el=document.getElementById("lstats"); if(el){ const h=hlStatRows(false);   /* round 152: the team summary stays. It is not the box: measured, the two share only Turnovers and Drives, while the summary alone carries total yards, passing, rushing and possession. */   /* round 152: the panel's flag, or the second-by-second patch puts the duplicated team totals straight back */ if(h!==el.innerHTML)el.innerHTML=h } }catch(e){} if(typeof liveBoxPatch==="function")liveBoxPatch() }
+function hlStatNow(){ if(typeof live==="undefined"||!live)return; hlStatT=Date.now(); hlShown(()=>{ try{ const el=document.getElementById("lstats"); if(el){ const h=hlStatRows(false);   /* round 152: the team summary stays. It is not the box: measured, the two share only Turnovers and Drives, while the summary alone carries total yards, passing, rushing and possession. */   /* round 152: the panel's flag, or the second-by-second patch puts the duplicated team totals straight back */ if(h!==el.innerHTML)el.innerHTML=h } }catch(e){} if(typeof liveBoxPatch==="function")liveBoxPatch() }) }
 function hlEvCurF(d){ try{ const P=live.pb; if(!P||P.d!==d)return 1; const E=hlEvPlan(live,d), el=P.frozen!=null?P.frozen:Date.now()-P.at; let i=E.seg.findIndex(q=>el<q.at+q.ms+(q.k==="clip"?250:0)); if(i<0)return 1; const q=E.seg[i];
   return q.k==="clip"?q.f-0.0001:q.f0+(q.f1-q.f0)*Math.min(1,(el-q.at)/Math.max(1,q.ms)) }catch(e){ return 1 } }
 function hlStatRows(noTeam){ if(typeof live==="undefined"||!live||typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveStats!=="function")return "";

@@ -262,7 +262,7 @@ function pbPartialStart(r,floorCall){
   const ms=HL_SPORT.playback(live,d,from,to); if(!ms)return false;
   live.hold={n:live.drives.length,h:h0,a:a0,clock:null}; live.pb={d:d,at:Date.now(),ms:ms,h0:h0,a0:a0,from:from,to:to,frozen:null};
   live.pbSeen={seg:D.seg,n:to}; live.askPend={r:r,floorCall:floorCall};
-  render(); live.timer=setTimeout(liveTick,ms); return true }
+  render(); live.timer=setTimeout(liveTick,ms+hlLate()); return true }
 /* round 101: a sport whose full match plays a stretch as clips (football's drives) shows the stretch up to a call before
    asking it: the drive to its fourth down, or the drive and its touchdown before the two-point call (HL_SPORT.leadUp).
    The stretch, pushed after the answer, plays on from there. */
@@ -288,7 +288,7 @@ function liveTick(){
       const hm=typeof hlPlay==="function"?hlPlay(live,d):0; if(!hm&&live.hold&&typeof hlRelease==="function")hlRelease();
       if(!live.paused)live.timer=setTimeout(liveTick,Math.max(400,hm)); return } }
   if(live&&live.pb&&!live.done){ const P=live.pb;
-    if(P.frozen!=null&&!live.paused&&!live.ff){ if(live.timer)clearTimeout(live.timer); P.at=Date.now()-P.frozen; const left=Math.max(0,P.ms-P.frozen); P.frozen=null; live.timer=setTimeout(liveTick,left); return }   // play on from where it stopped
+    if(P.frozen!=null&&!live.paused&&!live.ff){ if(live.timer)clearTimeout(live.timer); P.at=Date.now()-P.frozen; const left=Math.max(0,P.ms-P.frozen)+hlLate(); P.frozen=null; live.timer=setTimeout(liveTick,left); return }   // play on from where it stopped
     live.pb=null }
   if(live&&live.hold&&typeof hlRelease==="function")hlRelease(true);
   if(live&&live.askPend&&!live.done){ const A=live.askPend; live.askPend=null; if(live.timer){clearTimeout(live.timer);live.timer=null} presentAsk(A.r,A.floorCall); return }
@@ -378,7 +378,7 @@ function liveTick(){
     break;
   }
   render();
-  if(fresh&&live.pb&&live.pb.d===fresh&&!live.done&&!live.ask){ if(!live.paused)live.timer=setTimeout(liveTick,live.pb.ms); return }
+  if(fresh&&live.pb&&live.pb.d===fresh&&!live.done&&!live.ask){ if(!live.paused)live.timer=setTimeout(liveTick,live.pb.ms+hlLate()); return }
   /* round 99 (Ian: "Full match is not showing the full match"): in Full match the stretch is played before its moments, as
      a game is: the play runs with the score as it stood, then the stretch's goals and chances come at its end and the
      score moves with them, then the next stretch. (Elsewhere the moments play first, as before.) */
