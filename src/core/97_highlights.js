@@ -342,7 +342,7 @@ function hlRk(){ return HL.rk||"" }
 /* a game's length in seconds as it is being shown: real seconds in the 3D, the setting's share of them in the flat view */
 function hlEvSec(d){ return hlReelOn()?HL_SPORT.evPB.span(d)*60:hlEvAmb(d)/1000 }
 function hlEvReel(L,d,q){ const E=HL_SPORT.evPB; if(!E.rt||!E.beats||!hlReelOn())return null; const r=fullRT(); if(q.reel&&q.reel.r===r)return q.reel;
-  const n=E.span(d)*60, a=q.f0*n, b=q.f1*n; let B=[]; try{ B=E.beats(L,d,q)||[] }catch(e){} return q.reel={r,a,W:hlReel(B,a,b,Math.min((b-a)*r,q.ms/1000),{gap:3,adj:0.45})} }
+  const n=E.span(d)*60, a=q.f0*n, b=q.f1*n; let B=[]; try{ B=E.beats(L,d,q)||[] }catch(e){} return q.reel={r,a,W:hlReel(B,a,b,Math.min((b-a)*r,q.ms/1000),{gap:3,adj:0.45,least:B.least})} }
 /* the view changed in the middle of a stretch: the two run on different clocks, so the picture stays at the same moment of the game */
 function hlViewKeep(go){ const P=typeof live!=="undefined"&&live&&live.pb, at=HL_SPORT&&HL_SPORT.gameAt; if(!P||!P.d||!at||live.done){ go(); return }
   const el=()=>P.frozen!=null?P.frozen:Date.now()-P.at; let g0=null; try{ g0=at(el()) }catch(e){} go(); if(g0==null)return;
