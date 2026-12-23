@@ -31,7 +31,7 @@ there, not that it is as good as television. **The counts are measured.**
 | Basketball replays, pro and college | 0 and 0 | 17 and 17 |
 | Hockey replays | 8 | 29 |
 | Soccer replays | 4 | 23 |
-| Soccer: longest wait in play | 13.5 s (this morning, before the fix) | 8 s, once |
+| Soccer: waits of 3 s or more in play | 61, 370 s in all, the longest 19.5 s (this morning, before the fix) | 30, 126 s, the longest 6.5 s |
 | Baseball: slides, runs seen at the plate | 0, 0 | 4, 13 pictures |
 
 ## What still gives it away, by sport
