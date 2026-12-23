@@ -308,6 +308,7 @@ function liveTick(){
     if(!live.paused){live.timer=setTimeout(liveTick,(typeof m3Open==="function"&&m3Open())||650);return}   // the full match in 3D opens on the ground and the line-ups (97_show3d)
     return;
   }
+  { const bm=typeof m3Break==="function"?m3Break():0; if(bm){ render(); live.timer=setTimeout(liveTick,bm); return } }   /* the full match in 3D: a quarter, half or period that has just ended says so (97_ending3d) */
   let guard=0, fresh=null;
   while(guard++<(live.ff||live.back?4000:200)){
     const r=live.eng.next();
@@ -2084,16 +2085,17 @@ function gpPeriodOf(d){ if(!d)return null;
   const P=GP_PER[LEAGUE.id]; if(!P||typeof SEGS==="undefined")return null;
   const per=SEGS/P[0]; if(!per)return null;
   return Math.floor((d.seg||0)/per)+1 }
-function gpLineScore(g){ const D=g.drives||[]; if(!D.length)return "";
-  let cols=[], H=[], A=[];
+function gpLineCols(D){ let cols=[], H=[], A=[];   /* a game's score by period: the game page's table, and the cards the 3D view puts up at a break and at the end */
   if(D[0].q!==undefined){ cols=["1","2","3","4"]; H=[0,0,0,0]; A=[0,0,0,0]; let ot=0,oth=0,ota=0;
     D.forEach(d=>{ const q=d.q>=5?4:d.q-1; if(q>=4){ ot=1; if(d.home)oth+=d.pts||0; else ota+=d.pts||0; return } if(d.home)H[q]+=d.pts||0; else A[q]+=d.pts||0 });
     if(ot){ cols.push("OT"); H.push(oth); A.push(ota) } }
-  else { const P=GP_PER[LEAGUE.id]; if(!P||typeof SEGS==="undefined")return ""; const per=SEGS/P[0]; cols=[...Array(P[0])].map((_,i)=>P[1]+(i+1)); H=cols.map(()=>0); A=cols.map(()=>0);
+  else { const P=GP_PER[LEAGUE.id]; if(!P||typeof SEGS==="undefined")return null; const per=SEGS/P[0]; cols=[...Array(P[0])].map((_,i)=>P[1]+(i+1)); H=cols.map(()=>0); A=cols.map(()=>0);
     let ph=0, pa=0, ot=false, oh=0, oa=0;
     D.forEach(d=>{ const sh=d.sh, sa=d.sa; if(sh==null)return; const dh=sh-ph, da=sa-pa; ph=sh; pa=sa;
       if(d.ot||d.so||(d.seg||0)>=SEGS){ ot=true; oh+=dh; oa+=da; return } const k=Math.min(P[0]-1,Math.floor((d.seg||0)/per)); H[k]+=dh; A[k]+=da });
     if(ot){ cols.push(LEAGUE.id==="mlb"?"X":"OT"); H.push(oh); A.push(oa) } }
+  return {cols,H,A} }
+function gpLineScore(g){ const D=g.drives||[]; if(!D.length)return ""; const C=gpLineCols(D); if(!C)return ""; const cols=C.cols, H=C.H, A=C.A;
   const T=v=>v.reduce((a,b)=>a+b,0), row=(t,v,sc)=>`<tr><td class="gpt">${esc(tAb(t))}</td>${v.map(x=>`<td>${x}</td>`).join("")}<td class="gptot">${sc}</td></tr>`;
   return `<table class="gpline"><tr><th></th>${cols.map(c=>`<th>${c}</th>`).join("")}<th>T</th></tr>${row(g.away,A,g.ap)}${row(g.home,H,g.hp)}</table>` }
 function gpWinChart(g,w){ const D=g.drives||[]; if(!D.length||typeof liveChance!=="function")return "";
