@@ -13,7 +13,7 @@ function sportBox(g){
    walks, the decision), as the game counted them at bat by at bat; the relievers the roster doesn't carry are "Bullpen" */
 function sportBoxPlayers(g,BL){
   const last=(g.drives||[]).slice(-1)[0], B=last&&last.box;
-  return ["away","home"].map(sd=>{ const R=BL[sd], hit=R.filter(x=>!isPitcher(x.pos)), pit=R.filter(x=>isPitcher(x.pos)), nm=x=>esc(boxName(x.n));
+  return ["away","home"].map(sd=>{ const R=BL[sd], hit=R.filter(x=>!isPitcher(x.pos)), pit=R.filter(x=>isPitcher(x.pos)), nm=x=>boxNm(g[sd],x.n);
     const h=hit.map(x=>({c:[nm(x)+` <span style="color:var(--muted)">${esc(x.pos)}</span>`,x.s.ab,x.s.h,x.s.hr,x.s.rbi,x.s.r,x.s.bb].map(String)}));
     const dec=s=>s.w?"W":s.l?"L":s.sv?"SV":"";
     const role=x=>x.s.gs?"SP":x.pos==="CL"&&x.i===POS.findIndex(P=>P.p==="CL")?"CL":x.pos==="CL"||!x.s.gs?"RP":"SP";   // (round 77: the set-up and long men, RP)
@@ -24,7 +24,7 @@ function sportBoxPlayers(g,BL){
     const F=B&&B[sd]; if(F&&F.pit&&Object.keys(F.pit).some(n=>F.pit[n]&&F.pit[n].np!=null)){ const d=F.dec||{}, by={}; pit.forEach(x=>{ by[x.n]=x });
       const q=Object.keys(F.pit).filter(n=>n!=="bullpen").map(n=>{ const s=F.pit[n], x=by[n], r=n===F.sp?"SP":x&&x.pos==="CL"&&x.i===POS.findIndex(P=>P.p==="CL")?"CL":"RP";
         const dc=d.w===n?"W":d.l===n?"L":d.sv===n?"SV":(d.hld||[]).indexOf(n)>=0?"H":(d.bs||[]).indexOf(n)>=0?"BS":"";
-        return {c:[esc(boxName(n))+` <span style="color:var(--muted)">${r}</span>`,ipStr(s.outs||0),s.er||0,s.k||0,s.bb||0,s.np||0,dc].map(String)} });
+        return {c:[boxNm(g[sd],n)+` <span style="color:var(--muted)">${r}</span>`,ipStr(s.outs||0),s.er||0,s.k||0,s.bb||0,s.np||0,dc].map(String)} });
       return boxSide(g,sd,["","AB","H","HR","RBI","R","BB"],h)+statTable(["","IP","ER","K","BB","NP",""],q,1) }
     return boxSide(g,sd,["","AB","H","HR","RBI","R","BB"],h)+(p.length?statTable(["","IP","ER","K","BB",""],p,1):"") }).join("");
 }

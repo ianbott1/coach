@@ -21,7 +21,8 @@ for(let y=0;y<2;y++){let g=0;while(api.SEA.phase!=='done'&&g++<80){api.doAdvance
    pages.push(['offseason, assistants leaving',api.view('team')]); delete api.S.off.staff} if(api.S.off&&api.S.off.act.userOpen&&api.S.off.move===null)api.S.off.move=api.S.myTeam;   /* fired: stay (the test reads the record book, not the job market) */ api.commitOffseason();grab('after offseason');}
 pages.push(['team pages',api.teamPages().join('')]);
 // after two seasons the record book has basketball leaders and career lines
-{ const prog=api.view('dyn','program').replace(/<[^>]+>/g,' ');
+{ if(api.S.sign)api.S.sign.done=true;   /* signing day (round 151 on) covers every page until it is closed, so this read the scene and not the record book */
+  const prog=api.view('dyn','program').replace(/<[^>]+>/g,' ');
   if(!/Points/.test(prog)||!/\d[\d,]* points/.test(prog)){console.log('MISMATCH the record book has no basketball leaders or career lines');process.exit(1)} }
 const W=/\b(?<!slow it )(?<!Slow it )(touchdowns?|yards?|quarterbacks?|QB|bowls?|Heisman|field goals?|punts?|kickoffs?|end zone|gridiron|playoff|CFP|trenches|linemen|offensive line|defensive line|tailback|receivers?|sacks?|interceptions?|fumbles?|Saturdays?|NFL|scrimmage|down and|coordinators?|side of the ball)\b/gi;   // ("Slow it down and" is basketball)
 const hits={};pages.forEach(([lab,h])=>{const t=h.replace(/<[^>]+>/g,' ');let mm;while((mm=W.exec(t))){const k=mm[0].toLowerCase();const ctx=t.slice(Math.max(0,mm.index-50),mm.index+40).replace(/\s+/g,' ');(hits[k]=hits[k]||[]).push(lab+': ...'+ctx+'...')}});

@@ -19,7 +19,7 @@ function sportBox(g){
 /* round 74: each side's men who scored, set one up or had a shot, and the keeper */
 function sportBoxPlayers(g,BL){
   return ["away","home"].map(sd=>{ const R=BL[sd], out=R.filter(x=>x.pos!=="GK"&&(x.s.goals||x.s.ast||x.s.shots)), gk=R.filter(x=>x.pos==="GK");
-    const rows=out.map(x=>({c:[esc(boxName(x.n))+` <span style="color:var(--muted)">${esc(x.pos)}</span>`,x.s.goals,x.s.ast,x.s.shots].map(String)}))
-      .concat(gk.map(x=>({c:[esc(boxName(x.n))+' <span style="color:var(--muted)">GK</span>',`${x.s.sv} saves`,`${x.s.ga} conceded`,""]})));
+    const rows=out.map(x=>({c:[boxNm(g[sd],x.n)+` <span style="color:var(--muted)">${esc(x.pos)}</span>`,x.s.goals,x.s.ast,x.s.shots].map(String)}))
+      .concat(gk.map(x=>({c:[boxNm(g[sd],x.n)+' <span style="color:var(--muted)">GK</span>',`${x.s.sv} saves`,`${x.s.ga} conceded`,""]})));
     return boxSide(g,sd,["","Goals","Assists","Shots"],rows) }).join("");
 }

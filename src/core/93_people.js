@@ -184,7 +184,12 @@ let playerSel=null, standTab="table", leadCat=-1;
    reproduced in Chromium at 390px (the draw and the scroll are one task, so nothing paints between them): this
    removes the mechanism and the report needs his screen to confirm. */
 function atTopNext(){ try{ if(typeof requestAnimationFrame==="function")requestAnimationFrame(()=>{ try{ if(window.scrollY&&playerSel)window.scrollTo(0,0) }catch(e){} }) }catch(e){} }
-function openPlayer(team,name){ try{ window.scrollTo(0,0) }catch(e){} playerSel={team:team,name:name}; render(); try{ window.scrollTo(0,0) }catch(e){} atTopNext() }
+/* round 174 (Grokbot, all seven: "BACK returns to the top of the list"): a page opened over another remembers what was under
+   it and how far down it was; Back puts both back. A game page outranks a player's in the draw, so it steps aside. */
+function pageY(){ try{ return window.scrollY||0 }catch(e){ return 0 } }
+function backTo(y){ if(!y)return; const go=()=>{ try{ window.scrollTo(0,y) }catch(e){} }; go(); try{ if(typeof requestAnimationFrame==="function")requestAnimationFrame(go) }catch(e){} }
+function openPlayer(team,name){ const F=playerSel&&playerSel.from||{y:pageY(),g:gameSel,a:archSel,tac:tacticsOpen}; gameSel=null; archSel=null; tacticsOpen=false;
+  try{ window.scrollTo(0,0) }catch(e){} playerSel={team:team,name:name,from:F}; render(); try{ window.scrollTo(0,0) }catch(e){} atTopNext() }
 function plLink(team,name,label){ return `<span class="plink" data-player="${esc(team)}|${esc(name)}" style="cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.35);text-underline-offset:3px">${esc(label==null?name:label)}</span>` }
 /* round 137 (Grokbot's goal "0 dead names", Ian's "make teams and players clickable"): a name is a link only when
    the page it opens can show the man. One the game can no longer place (retired, released into nothing, a man in a

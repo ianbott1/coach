@@ -22,7 +22,7 @@ function sportBox(g){
 /* round 74: each side's passer, runner, receivers (and the receivers the roster doesn't carry, the tight ends and backs:
    the rest of the catches and yards; review round: named for who they are, not a row that reads like a missing man) and the defenders who made a play */
 function sportBoxPlayers(g,BL){
-  return ["away","home"].map(sd=>{ const R=BL[sd], nm=x=>esc(boxName(x.n)), q=R.find(x=>x.pos==="QB"), out=[];
+  return ["away","home"].map(sd=>{ const R=BL[sd], nm=x=>boxNm(g[sd],x.n), q=R.find(x=>x.pos==="QB"), out=[];
     if(ENGINE_V>=44)fbBoxOff44(R,nm,out); else {
     if(q)out.push({c:[nm(q)+' <span style="color:var(--muted)">passing</span>',`${q.s.cmp}/${q.s.att}`,q.s.pyd,q.s.ptd,q.s.int].map(String)});
     if(q&&(q.s.car||q.s.rtd))out.push({c:[nm(q)+' <span style="color:var(--muted)">rushing</span>',`${q.s.car} car`,q.s.ryd,q.s.rtd,""].map(String)});   // engine 26: his runs

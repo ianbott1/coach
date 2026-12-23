@@ -202,6 +202,10 @@ function startLive(g,step,slot){
   // replay any answers already recorded for this week
   live.replay=((S.calls&&S.calls[live.ckey])||[]).slice();
   live.ri=0;
+  /* round 174 (Muse: "a reload loses the match"): the calls were kept and the same match was played, but from the first
+     whistle, with nothing said. Reopened, it goes straight to the stretch you left (liveMark, written as each one starts,
+     because a save is too heavy for that). */
+  if(!h2h){ if(S.liveAt===live.ckey){ live.back=Math.max(1,liveMark()); if(live.back>1||live.replay.length)live.kicked=true; else live.back=0 } else { S.liveAt=live.ckey; liveMark(0); try{ save() }catch(e){} } }
   reveal=null; watch=null;
   liveTick();
 }
@@ -224,6 +228,7 @@ function pbUpto(){ if(!live||!live.pb||!live.pb.d)return live&&live.drives?live.
 function presentAsk(r,floorCall){
       if(lateFloorDue(live,true))live.lateShown=true;   // round 71: the late window has had its call
       live.ff=false;                            // skipping stops at your next call
+      try{ document.querySelectorAll(".goalflash").forEach(d=>d.remove()) }catch(e){}   // round 174 (Grokbot): GRAND SLAM! lay over the pitching change it led to
       // round 100: the score a call showed, for the stretch it came in (baseball asks inside an inning)
       if(r.mine!=null&&r.theirs!=null)live.askScore={n:live.drives.length,h:live.userIsHome?r.mine:r.theirs,a:live.userIsHome?r.theirs:r.mine};
       if(typeof HL!=="undefined")HL.bigFor=null;   /* round 111: the call screen reflows the page; the full match scrolls back to its field after it */
@@ -301,7 +306,7 @@ function liveTick(){
     return;
   }
   let guard=0, fresh=null;
-  while(guard++<(live.ff?4000:200)){
+  while(guard++<(live.ff||live.back?4000:200)){
     const r=live.eng.next();
     // a period the engine plays inside its finish (hockey's overtime, a shoot-out) is in its drive list but
     // was never handed back one stretch at a time: a played 3-4 overtime loss was recorded and replayed as
@@ -361,6 +366,7 @@ function liveTick(){
        Stopping after them would halt the skip on the goal's stretch and still not show the goal. */
     if(live.ff&&ffScoreStop(live,pH,pA)){ live.ff=false; live.ffScore=(live.ffScore||0)+1 }
     live.drives.push(r.drive); fresh=r.drive;
+    if(!live.back)liveMark(live.drives.length); else { if(live.ri<live.replay.length||live.drives.length<live.back){ live.lastH=live.eng.h; live.lastA=live.eng.a; continue } live.back=0 }
     // round 66: when a highlight will play this stretch, the page keeps the score, the run of play and the goal's
     // sound and flash as they were until the clip is over (Ian: a goal was told before the ball went in). hlRelease
     // shows them.
@@ -518,7 +524,7 @@ function answerLive(v){
   if(!live||live.done||!live.ask)return;    // a second click on a call already answered
   S.calls=S.calls||{};
   const k=live.ckey||callKey(live.step);
-  S.calls[k]=(S.calls[k]||[]).concat([v]);
+  S.calls[k]=(S.calls[k]||[]).concat([v]); S.liveAt=k;
   live.replay.push(v); live.ri=live.replay.length;
   if(v==="rest"&&live.ask.dp&&live.ask.dp.k==="rest")live.restAt=(live.drives||[]).length;   // round 99: the clips put the backups on from here
   live.eng.reply(v);
@@ -537,6 +543,7 @@ function strayTap(e){ return !!(e&&e.detail>0&&LAST_PD.at&&LAST_PD.at<=liveEnded
 function finishLive(){ liveEndedAt=Date.now(); try{ document.querySelectorAll(".goalflash").forEach(d=>d.remove()) }catch(e){}   // round 121 (Instinct: a GOAL banner over the post-game screen)
   if(view!=="team"&&view!=="scores")view="team";   // the result card lives on the team page: a game started from Dynasty ended there, with no card (Grokbot)
   if(live.finished)return;                  // once per game, however it's reached
+  S.liveAt=null;
   // round 93: a game is recorded only once its engine has finished. Muse saw college basketball's season-end card at
   // 65-71 while the game was tied, and it then went to four overtimes (not reproduced in 155 live games); whatever
   // reaches here early, the rest is played out first (the remaining calls your assistant's, as Skip leaves them)
@@ -987,7 +994,7 @@ function save(){
   if(savePending)return savePending;
   savePending=(async()=>{
     if(typeof requestAnimationFrame==="function")
-      await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+      await new Promise(r=>{ requestAnimationFrame(()=>setTimeout(r,0)); setTimeout(r,400) });   /* round 174: a covered tab draws no picture, and saved nothing until it was looked at again */
     else await Promise.resolve();
     savePending=null;
     // no career open, nothing to save. The title screen's "How to play" called save() on Skip, and
@@ -1411,8 +1418,11 @@ function backToLive(){ if(!live||live.done){ liveAway=false; render(); return } 
 function paneToResult(){ gameSel=null; playerSel=null; archSel=null; tacticsOpen=false }
 function liveAwayBar(){ if(!liveAway||!live||live.done)return ""; const g=live.g, h=live.eng?live.eng.h:0, a=live.eng?live.eng.a:0;
   return `<div class="cand on" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0"><div><b>Your game is paused</b> &middot; ${esc(g.away)} ${a}&ndash;${h} ${esc(g.home)}</div><button class="advance" id="wback" style="flex:0 0 auto">Back to the game</button></div>` }
+/* your match this step was begun, a call answered, and the page then closed: it is still to finish */
+function liveMark(n){ try{ const k="coach_at_"+LEAGUE.id+"_"+slot, id=S.liveAt+"|"+S.seasonSeed+"|"+S.myTeam+"|"; if(n!==undefined){ localStorage.setItem(k,id+n); return n } const v=localStorage.getItem(k)||""; return v.indexOf(id)===0?+v.slice(id.length)||0:0 }catch(e){ return 0 } }
+function liveKept(){ return !!(S.liveAt&&!live&&SEA&&!isHotSeat()&&S.liveAt.split("#")[0]===callKey(SEA.step)&&!!SEA.half===/#1$/.test(S.liveAt)) }
 function advLabel(){
-  if(liveAway&&live&&!live.done)return "Back to the game";
+  if(liveAway&&live&&!live.done||liveKept())return "Back to the game";
   if(spectating())return "Sim to your next game, or the end";
   // a daily league skips your days off: name the date of the game it takes you to (Instinct: "PLAY OCT 16" under "NEXT UP OCT 17")
   if(LEAGUE.skipIdle&&LEAGUE.dates&&SEA.phase==="week"&&!isHotSeat()&&!SEA.nextGame(S.myTeam)){
@@ -1471,14 +1481,15 @@ function doAdvance(){
   /* round 151: senior night comes BEFORE the last home game, so it does not pre-empt the
      result card. It returns true when it fires, and then this advance does not happen:
      the night's own "Play the game" button calls doAdvance again. */
-  try{ if(typeof seniorCapture==="function"&&seniorCapture()){ save(); render(); return } }catch(e){}
+  try{ if(typeof seniorCapture==="function"&&seniorCapture()){ if(simOnce)S.sign.once=1; save(); render(); return } }catch(e){}
   if(liveAway&&live&&!live.done){ backToLive(); return }   // round 120: a paused game comes first
   scoreWk=null;                                   // Scores follows the new week
   skipIdleDays();
   if(SEA.phase==="done"){ openOffseason(); return; }
   const before=SEA.step;
   const ph=SEA.phase;
-  S.plans=S.plans||{}; S.plans[planKey(before,SEA.half)]=plan;
+  S.plans=S.plans||{}; if(liveKept()&&PLANS[S.plans[planKey(before,SEA.half)]])plan=S.plans[planKey(before,SEA.half)];   /* round 174: a match already begun goes on with the plan it began on */
+  S.plans[planKey(before,SEA.half)]=plan;
   if(live&&live.done)live=null;               // last game is over; don't block the next
   ensureCoaches();
   SEA.userTeam=S.myTeam;
@@ -1985,7 +1996,7 @@ function gameLine(g,mine,step){
    chance's own model, liveChance, read after each stretch or drive), both sides' team stats and players, and Watch. A
    computer game keeps no play-by-play: it's played again from its own dice (replayGame), as Watch does; nothing kept. */
 let gameSel=null;
-let archSel=null;   // round 172: which archived season's games are open
+let archY=0, archSel=null;   // round 172: which archived season's games are open
 /* round 137 (Grokbot, in the top three fixes of five of its seven games): every postseason game opened "That game
    isn't in this season's record". SEA.weeks is the regular season's own record and the postseason never writes to it:
    each sport keeps its games in SEA.rounds (and college football its bowls, both colleges their conference titles),
@@ -2102,13 +2113,20 @@ function gpWinChart(g,w){ const D=g.drives||[]; if(!D.length||typeof liveChance!
     <div class="gpwinlab"><span>${esc(g.away)}</span><span>start ${Math.round(pts[0][1]*100)}% ${esc(tAb(g.home))}${kept?"":" (about: from the rosters now)"}</span></div></div>` }
 /* round 121: the recap at the top of the game page: the newspaper line, your game's big moments, and each side's best
    performers from the box (statProd, the awards' own measure, on the game's line) */
+/* round 174 (Grokbot's goal, 0 of 70 names opened from a game page): every man in the box, among the top performers and
+   in the words above them opens his page. Only on the game page: the same box is drawn in a live match */
+let GP_NM=0;
+function boxNm(t,n){ const s=boxName(n); return GP_NM&&typeof plSafe==="function"?plSafe(t,n,s):esc(s) }
+function gpNameIn(h,g,BL){ if(!BL||!h)return h; const by={}, cl=(g.home+" "+g.away).split(/\s+/); ["home","away"].forEach(sd=>(BL[sd]||[]).forEach(r=>{ const w=String(r.n||"").split(" "), s=w.slice(1).join(" "); if(!s||!findPl(g[sd],r.n))return; by[r.n]=by[r.n]?null:[g[sd],r.n]; if(s.length>2&&cl.indexOf(s)<0)by[s]=s in by?null:[g[sd],r.n] }));
+  const K=Object.keys(by).filter(k=>by[k]).sort((a,b)=>b.length-a.length); if(!K.length)return h; const rx=new RegExp("(^|[^\\p{L}])("+K.map(k=>esc(k).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![\\p{L}])","gu"), un={}; K.forEach(k=>{ un[esc(k)]=by[k] });
+  let inL=0; return h.split(/(<[^>]*>)/).map(x=>{ if(x[0]==="<"){ if(/^<(span|button)[^>]*(data-player|data-team)/.test(x))inL=1; else if(/^<\/(span|button)/.test(x))inL=0; return x } return inL?x:x.replace(rx,(m,a,b)=>a+plLink(un[b][0],un[b][1],b)) }).join("") }
 function gpRecap(g,w){ let h=""; try{
   const hl=typeof gameHeadline==="function"?gameHeadline(g,w):""; if(hl)h+=`<div class="hhead" style="margin:8px 0 4px">${hl}</div>`;
   /* round 137 (Ian: "game summaries are too thin"): the paragraph under the line, every figure out of the box */
   const st=typeof gameStory==="function"?gameStory(g,w):""; if(st)h+=`<div class="gstory">${st}</div>`;
   const my=S.myTeam, mine=g.home===my||g.away===my;
   if(mine&&typeof momentsOf==="function"){ const M=momentsOf(g,my); if(M.length)h+=`<div class="momentcard">${M.map(x=>`<div class="mline"><b>${esc(x.h)}.</b> ${x.l}</div>`).join("")}</div>` }
-  const BL=typeof boxLines==="function"?boxLines(g,w,true):null;
+  const BL=typeof boxLines==="function"?boxLines(g,w,true):null; try{ h=gpNameIn(h,g,BL) }catch(e){}
   if(BL&&typeof statProd==="function"&&typeof statLine==="function"){
     // baseball's season measure ranks a closer's one inning over a home run: its own game score (the night's line)
     const BS=typeof isPitcher==="function", ip=o=>Math.floor(o/3)+"."+(o%3);
@@ -2116,7 +2134,7 @@ function gpRecap(g,w){ let h=""; try{
       return isPitcher(r.pos)?((L.ip||0)>=9?(L.ip||0)/3*1.5+(L.k||0)-(L.er||0)*2:0):(L.h||0)*2+(L.hr||0)*4+(L.rbi||0)*2+(L.bb||0)+(L.r||0) };
     const bsTxt=r=>{ const L=r.s||{}; return isPitcher(r.pos)?`${ip(L.ip||0)} IP, ${L.k||0} K, ${L.er||0} ER`:`${L.h||0} for ${L.ab||0}${L.hr?", "+(L.hr>1?L.hr+" HR":"HR"):""}${L.rbi?", "+L.rbi+" RBI":""}${L.bb?", "+L.bb+" BB":""}` };
     const top=sd=>(BL[sd]||[]).map(r=>({r,v:gs(r)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,2);
-    const row=(sd,x)=>`<div class="fnote" style="display:flex;align-items:center;gap:8px;margin:3px 0">${typeof faceSVG==="function"?faceSVG(x.r.n,teamColor(g[sd]),30):""}<span><b>${esc(x.r.n)}</b> <span class="dpos">${esc(String(x.r.pos).replace(/\d+$/,""))}</span> ${tNm(g[sd])}: ${esc(String(BS?bsTxt(x.r):statLine(x.r.pos,Object.assign({g:1},x.r.s))).replace(/ in 1 games?$/,"").replace(/,? (\d+ games?|1 game)$/,"").replace(/(\d+)(?:\.0)? (PPG|RPG|APG|BPG|SPG)/g,(m,n,k)=>n+" "+({PPG:"pts",RPG:"reb",APG:"ast",BPG:"blk",SPG:"stl"}[k])))}</span></div>`;   // one game's line, not a season's averages
+    const row=(sd,x)=>`<div class="fnote" style="display:flex;align-items:center;gap:8px;margin:3px 0">${typeof faceSVG==="function"?faceSVG(x.r.n,teamColor(g[sd]),30):""}<span><b>${plSafe(g[sd],x.r.n)}</b> <span class="dpos">${esc(String(x.r.pos).replace(/\d+$/,""))}</span> ${tNm(g[sd])}: ${esc(String(BS?bsTxt(x.r):statLine(x.r.pos,Object.assign({g:1},x.r.s))).replace(/ in 1 games?$/,"").replace(/,? (\d+ games?|1 game)$/,"").replace(/(\d+)(?:\.0)? (PPG|RPG|APG|BPG|SPG)/g,(m,n,k)=>n+" "+({PPG:"pts",RPG:"reb",APG:"ast",BPG:"blk",SPG:"stl"}[k])))}</span></div>`;   // one game's line, not a season's averages
     /* round 151: a sport may name its own top performers (football picks the best at each role across BOTH
        sides, after Ian saw his own weak quarterback listed for leading his club). The other six keep the
        best two of each side. */
@@ -2128,7 +2146,7 @@ function gpRecap(g,w){ let h=""; try{
 function gamePageView(){ const G=gamePageGame(); if(!G)return `<button class="skip small" data-gameback>&larr; Back</button><p>That game isn't in this season's record.</p>`;
   const g0=G.g, g=g0.drives?g0:(replayGame(g0,G.w)||g0), when=LEAGUE.dates&&LEAGUE.dates[G.w]||"";
   const tail=g0.pens?" (pens)":g0.ot?(g0.so?" (SO)":" (OT)"):"";
-  let box=""; try{ box=boxHTML(g,true,G.w).replace('<details class="boxscore" open><summary>Box score</summary>','<div class="boxscore gpbox">').replace(/<\/details>$/,"</div>") }catch(e){}
+  let box=""; GP_NM=1; try{ box=boxHTML(g,true,G.w).replace('<details class="boxscore" open><summary>Box score</summary>','<div class="boxscore gpbox">').replace(/<\/details>$/,"</div>") }catch(e){} GP_NM=0;
   const canWatch=!!(g0.drives||(SEA._rp&&SEA._rp.has([G.w,g0.home,g0.away,g0.cup?1:0].join("|"))));
   return `<div class="gpage"><button class="skip small" data-gameback>&larr; Back</button>
     <div class="gphead"><div class="gpteam"><span>${TL(g0.away)}</span><b>${g0.ap}</b></div><div class="gpmeta">FINAL${esc(tail)}<br><span>${esc(when)}${(()=>{ /* round 153: the conditions the match was played in. Same pure
@@ -3330,16 +3348,22 @@ function planMag(v){ const a=Math.abs(+v||0);
 /* the figure the card showed, out of a kept planPre: the plan's chance less what the plan was worth. Old saves carry
    no separate field for it, and c-v is exactly R(P.balanced), so it is derived rather than stored. */
 function planCardPct(q){ return q&&q.c!=null?q.c-(q.v||0):null }
+/* round 174 (Grokbot, in all seven games: "the postgame line names one plan as the stronger plan before the game, which
+   contradicts the hub", where every plan shows the one chance): the card does not rank the plans and neither does this,
+   which is Ian's rule ("the game never tells the player which plan is best"). It says what you did. */
+const PLANLINE_RANKS=false;
 function planLineHTML(step,half){ if(!PLANLINE_ON||step===undefined||step===null||!S.planPre)return "";
   const q=S.planPre[planPreKey(step,half)]; if(!q||!PLANS[q.p]||planFor(step,half)!==q.p)return "";   // simmed ahead on your assistant's plan: no line
   const nm=k=>esc(livePlanLabel(k)), jw=w=>/^as /.test(w)?" "+w:": "+w;
-  let t;
+  let t="";
+  const mid=(S.planMid&&S.planMid[callKey(step)+(half?"#1":"")])||[], mine=mid.filter(x=>x&&livePlanOk(x[2]));
+  if(PLANLINE_RANKS){
   if(q.p==="balanced")t=q.vb>=2?`You started on <b>${nm("balanced")}</b>. <b>${nm(q.b)}</b> would have been the stronger plan before the game, <b>${planMag(q.vb)}</b>${jw(q.wb)}.`
     :`You started on <b>${nm("balanced")}</b>, and neither other plan added anything tonight.`;
   else if(q.v===0)t=`You started on <b>${nm(q.p)}</b>: no better than <b>${nm("balanced")}</b> before the game.`+(q.b!==q.p&&q.vb>0?` <b>${nm(q.b)}</b> would have been stronger, <b>${planMag(q.vb)}</b>${jw(q.wb)}.`:"");
   else { t=`You started on <b>${nm(q.p)}</b>, the <b>${q.v>0?"stronger":"weaker"}</b> plan before the game, <b>${planMag(q.v)}</b>, ${q.w}.`;
-    if(q.v<0&&q.b!==q.p&&q.vb>0)t+=` <b>${nm(q.b)}</b> would have been the stronger one, ${planMag(q.vb)}.`; else if(q.v<0)t+=` <b>${nm("balanced")}</b> was the better plan.` }
-  const mid=(S.planMid&&S.planMid[callKey(step)+(half?"#1":"")])||[], mine=mid.filter(x=>x&&livePlanOk(x[2]));
+    if(q.v<0&&q.b!==q.p&&q.vb>0)t+=` <b>${nm(q.b)}</b> would have been the stronger one, ${planMag(q.vb)}.`; else if(q.v<0)t+=` <b>${nm("balanced")}</b> was the better plan.` } }
+  else t=`You started on <b>${nm(q.p)}</b>.`;
   if(mine.length)t+=` You changed to <b>${nm(mine[mine.length-1][2])}</b> during the game.`;
   return `<div class="planpost">${t}</div>` }
 function planFitOld(wp,kept){
@@ -3867,7 +3891,12 @@ function fixturesView(w,last,maxW){
     return h }
   return h+`<div class="grouphead">Everyone &mdash; ${nOf(gs.length,"game")}</div><div class="${wide?'gamegrid':''}">`+gs.map(line).join("")+`</div>`;
 }
-function scoresView(){
+/* round 174 (Grokbot: "the archive opens from a tiny unlabeled icon", and nobody found it in seven games): your past
+   seasons' games, by year, from Scores as well as from the Dynasty rows */
+function archBar(){ const Y=Object.keys(S.arch||{}).map(Number).filter(y=>S.arch[y]&&S.arch[y].games&&S.arch[y].games.length&&!(SEA&&y===SEA.year)).sort((a,b)=>b-a).slice(0,4);
+  return Y.length?`<div class="fnote" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px">Past seasons ${Y.map(y=>`<button class="skip small" data-archyear="${y}">${y} games</button>`).join("")}</div>`:"" }
+function scoresView(){ return scoresView0()+archBar() }
+function scoresView0(){
   // before the season: the first week's fixtures, not a button to them (Ian, round 39)
   if(!SEA.weeks.length&&scoreWk===null){
     const n0=`<div class="note">The season hasn't started. Hit the button below to play ${LEAGUE.stepLabel?LEAGUE.stepLabel(0):"Week 1"}.</div>`;
@@ -4363,7 +4392,7 @@ function teamCard(t){
       r.coach?' &middot; <span class="coachtag">new coach hired</span>':""}</div>${
       r.night&&r.night.lab?`<div class="ynight">On the brink, you told them: &ldquo;${esc(r.night.lab)}&rdquo;</div>`:""}</div>
     ${(t===(S.myTeam)&&S.arch&&S.arch[r.year]&&S.arch[r.year].games&&S.arch[r.year].games.length)
-        ? `<button class="ycard" data-archyear="${r.year}" title="Every game you played in ${r.year}">&#9636;</button>` : ""}
+        ? `<button class="ycard" data-archyear="${r.year}" title="Every game you played in ${r.year}" style="width:auto;padding:0 10px;font:600 12px/1 var(--cond)">Games</button>` : ""}
     ${has?`<button class="ycard" data-card="${idx}" title="Season card">&#8599;</button>`:""}
     </div>`}).join("");
   return h;
@@ -5163,18 +5192,18 @@ function render0(){
   document.querySelectorAll("[data-player]").forEach(x=>x.onclick=e=>{ e.stopPropagation(); const k=x.dataset.player.split("|"); openPlayer(k[0],k.slice(1).join("|")) });
   document.querySelectorAll("[data-offjump]").forEach(x=>x.onclick=()=>{ const t=document.getElementById(x.dataset.offjump);
     if(t&&t.scrollIntoView)t.scrollIntoView({block:"start",behavior:"auto"}) });   /* round 137: the offseason's jump bar */
-  document.querySelectorAll("[data-plback]").forEach(x=>x.onclick=()=>{ playerSel=null; render() });
-  document.querySelectorAll("[data-gamepage]").forEach(x=>x.onclick=(ev)=>{ ev.stopPropagation(); const [w,h,a,c,ser,no]=x.dataset.gamepage.split("|"); gameSel={w:+w,home:h,away:a,cup:c==="1",series:ser==null?null:ser,no:no==null?null:+no,
+  document.querySelectorAll("[data-plback]").forEach(x=>x.onclick=()=>{ const F=playerSel&&playerSel.from||{}; playerSel=null; if(F.g)gameSel=F.g; if(F.a!=null)archSel=F.a; if(F.tac)tacticsOpen=true; render(); backTo(F.y) });
+  document.querySelectorAll("[data-gamepage]").forEach(x=>x.onclick=(ev)=>{ ev.stopPropagation(); const [w,h,a,c,ser,no]=x.dataset.gamepage.split("|"); gameSel={y0:pageY(),w:+w,home:h,away:a,cup:c==="1",series:ser==null?null:ser,no:no==null?null:+no,
           /* round 172: an archived game carries its season in its own attribute, not in the key, because the key is
              parsed by position and its series and gameNo fields are optional. A link without it means this season. */
           y:(x.dataset.gpyear!==undefined&&x.dataset.gpyear!=="")?+x.dataset.gpyear:null}; window.scrollTo({top:0}); render() });
   document.querySelectorAll("article[data-gamepage]").forEach(x=>x.onkeydown=(ev)=>{ if(ev.target===x&&(ev.key==="Enter"||ev.key===" ")){ ev.preventDefault(); x.onclick(ev) } });   // round 136: the card is the button
-  document.querySelectorAll("[data-gameback]").forEach(x=>x.onclick=()=>{ gameSel=null; render() });
+  document.querySelectorAll("[data-gameback]").forEach(x=>x.onclick=()=>{ const y=gameSel&&gameSel.y0; gameSel=null; render(); backTo(y) });
   /* round 172: a past season's games, and back out of them. Leaving a game page while archSel is still set returns
      to the archived season rather than nowhere, which is what stops the dead BACK Grokbot tests for. */
   document.querySelectorAll("[data-archyear]").forEach(x=>x.onclick=(ev)=>{ ev.stopPropagation();
-    archSel=+x.dataset.archyear; gameSel=null; playerSel=null; try{ window.scrollTo({top:0}) }catch(e){} render() });
-  document.querySelectorAll("[data-archback]").forEach(x=>x.onclick=()=>{ archSel=null; render() });
+    archY=pageY(); archSel=+x.dataset.archyear; gameSel=null; playerSel=null; try{ window.scrollTo({top:0}) }catch(e){} render() });
+  document.querySelectorAll("[data-archback]").forEach(x=>x.onclick=()=>{ archSel=null; render(); backTo(archY) });
   document.querySelectorAll("[data-gpwatch]").forEach(x=>x.onclick=()=>{ const G=gamePageGame(); if(!G)return; const g=G.g.drives?G.g:replayGame(G.g,G.w); if(!g)return; gameSel=null; startWatch(g); if(watch){ watch.step=G.w; if(!G.g.drives){ watch.other=true; watch.hlm=["goals","key","all"].indexOf(S.highlights)>=0?S.highlights:"key" } } });   /* round 136: another club's game opens on the big moments unless you watch highlights another way. Round 139: the clamp now sits inside the another-club test, as it already did on Scores and in the digest (the handler above), because its allow-list omits "full" and "off" and so a player set to Full who pressed Watch on HIS OWN game got the key moments: S.highlights stayed "full" and hlMode() returned "key", which is why a headless state probe called it unchanged. Round 137's own rule: your own game is untouched, you chose its level (test/hl-setting.js) */
   document.querySelectorAll("[data-sttab]").forEach(x=>x.onclick=()=>{ standTab=x.dataset.sttab; render() });
   document.querySelectorAll("[data-ssort]").forEach(x=>x.onclick=()=>{ const k=x.dataset.ssort; standSort=k==="pos"?null:standSort&&standSort.k===k?{k:k,dir:-standSort.dir}:{k:k,dir:1}; render() });

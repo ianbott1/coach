@@ -67,9 +67,12 @@ function signingAdvance(all){
 }
 /* a senior night is closed by kicking off: the button says "Play the game" and means it */
 function signingPlay(){
-  const wasSenior=S.sign&&S.sign.kind==="senior";
+  /* round 174 (Grokbot: "Carry on did nothing"): the pro farewell stops a press too, and closing it dropped that press,
+     so the season stood where it was. Both nights now go on with what was pressed, a "Sim game" as a sim. With the
+     summer already open there is nothing to go on with: the summer is what is under it. */
+  const G=S.sign, go=G&&(G.kind==="senior"||G.kind==="farewell")&&!S.off, once=!!(G&&G.once);
   signingClose();
-  if(wasSenior){ try{ if(typeof doAdvance==="function")doAdvance() }catch(e){} } }
+  if(go){ const was=simOnce; try{ simOnce=once||was; if(typeof doAdvance==="function")doAdvance() }catch(e){} finally{ simOnce=was } } }
 function signingClose(){ if(S.sign)S.sign.done=true }
 
 /* What the room says about the man just revealed. Every fact comes from the class itself
@@ -258,6 +261,9 @@ function seniorCapture(){
        so by the next advance the phase has already left "week" and the night was blocked
        (42 of 42 home games played, never fired). */
     if(coll&&SEA.phase!=="week")return false;
+    /* round 174 (Grokbot: "The last home game" came up before pro football's Wild Card game, with a home play-off still
+       possible): the farewell waits until the season is over, in every pro league */
+    if(!coll&&SEA.phase!=="done")return false;
     /* BEFORE the game, not after. The ceremony is pre-kickoff, and a night that fired at
        the end of the advance pre-empted the result card, which is the whole payoff for
        playing the game. So this runs at the TOP of doAdvance and looks at the week about

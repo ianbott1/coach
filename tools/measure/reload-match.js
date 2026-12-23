@@ -1,0 +1,13 @@
+/* Round 174 (Muse: "a reload loses the match"): answer two calls, close the page, open the career from the title, press the
+   main button once: is it the same match, at the same place, on the same plan, and does it end on the score it would have?
+     node tools/measure/reload-match.js <page.html> <team> [calls to answer first, 2] */
+const {chromium}=require('playwright');(async()=>{const [,,file,team]=process.argv;const b=await chromium.launch(),p=await (await b.newContext({viewport:{width:1280,height:900}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,160)));await p.goto('file://'+require('path').resolve(file));
+const boot=t=>p.evaluate(t=>{newDynasty(t,7,'T');S.watchMode='always';S.watchSpeed='rapid';S.highlights='off';S.guide=false;plan='aggressive';let g=0;while((!live||live.done)&&g++<20)doAdvance()},t);
+const on=n=>p.evaluate(async n=>{let k=0,c=0;while(live&&!live.done&&k++<6000){if(live.timer)clearTimeout(live.timer);if(live.ask){if(c>=n)break;c++;answerLive(live.ask.dp.opts[0][0])}else liveTick();if(k%50===0)await new Promise(r=>setTimeout(r,0))}if(live&&live.timer)clearTimeout(live.timer);const L=live||{};return {calls:c,n:(L.drives||[]).length,sc:L.eng?[L.eng.h,L.eng.a]:null,done:!!L.done,plan:L.args&&L.args[L.userIsHome?2:3]}},n);
+await boot(team);const at=await on(+process.argv[4]||2);await p.evaluate(()=>save());await p.waitForTimeout(500);const end0=await on(999);
+/* the same two calls again in a fresh career, saved, closed */
+await p.reload();await p.waitForTimeout(700);await boot(team);const a2=await on(+process.argv[4]||2);if(a2.done)console.log('the game ended before a third call');await p.evaluate(()=>save());await p.waitForTimeout(700);await p.reload();await p.waitForTimeout(900);
+await p.evaluate(()=>{const e=[...document.querySelectorAll('button,.slot,[role=button]')].find(x=>/seasons? done/i.test(x.innerText));e&&e.click()});await p.waitForTimeout(900);
+const lab=await p.evaluate(()=>{const e=[...document.querySelectorAll('#adv,#adv2')].find(e=>e.offsetParent);const t=e?e.innerText.replace(/\s+/g,' ').trim():null;if(e)e.click();return t});await p.waitForTimeout(60);
+const now=await p.evaluate(()=>{if(live&&live.timer)clearTimeout(live.timer);return live?{n:live.drives.length,sc:[live.eng.h,live.eng.a],plan:live.args[live.userIsHome?2:3],ask:!!live.ask}:null});const end1=await on(999);
+const same=JSON.stringify(end0.sc)===JSON.stringify(end1.sc);console.log(file.split('/').pop(),JSON.stringify({left:a2,button:lab,back:now,end0:end0.sc,end1:end1.sc}),same&&now&&now.n>=a2.n-1&&now.plan===a2.plan?'OK':'<<< WRONG',errs.length?errs:'');await b.close()})()
