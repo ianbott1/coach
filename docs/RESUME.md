@@ -5,27 +5,19 @@
 Ian is asleep. Branch `playtest-3d`, worktree `.claude/worktrees/match-3d`. The loop: film a whole game, score it, build the worst three, film it again.
 Never stop at the end of the list: film another game, find what breaks the illusion, build that.
 
-Next action (23 December, 06:15): (1) soccer's TV camera shows about 30 m of pitch, a broadcast 45 to 50: widen it on a wide screen in `m3Cam`
-(`C.zoom`, soccer), keep the phone close, compare a film. (2) Freeze and film all seven whole games, score them in `docs/BROADCAST-SCORES.md`
-(not started), run the test pass below once, cut `dist/try10`, write the report. Done since 04:00: men have bodies, tackles land, shirts and score bugs
-as television has them, football's clock, the closing scene, the breaks between periods (`97_ending3d.js`), hockey's dead time after a chance.
-
-Earlier (04:00): bodies and the ball, measured then built, worst first: soccer's ball taken 1 to 3 m from the foot; tacklers who
-stay on their feet (3 of 9 go down); kicks and punts caught 1.6 m from the body; feet sliding in a pile. One probe a sport, about a minute, on the
-baseline seed. Build until about 08:00. Then freeze: film all seven whole games on the frozen build (same teams, seed 11), score them in
-`docs/BROADCAST-SCORES.md`, one test pass (deadnames, plclick, sc-clipjoin, full-order, fb-clips, fb-headclock, three-d-*, hk-ot alone, seven fast
-goldens), then `dist/try10` and the report.
-Answered: baseball's golden moved before try9, not tonight (one screen: "The last home game" now comes at the end of the season). Display only.
+Next action (23 December, 09:40): the night's work is done and frozen: `dist/try10` is out to Ian (do not touch it; the next play copy is `try11`). Scores and
+counts for all seven are in `docs/BROADCAST-SCORES.md`. Build the first item of the queue below; it needs nobody.
 
 ### THE UNBLOCKED QUEUE
 
-- Soccer's full golden, Wrexham `universe`: compare with the live build (`$SP/tL/epl.log`); if live matches, this branch changed a result: find it first.
-- Run `deadnames`, `plclick`, `sc-clipjoin` on the frozen build and commit them.
-- Film whole games in all seven, two at a time, two pictures a second; score them and count the events shown.
-- Motion for every sport (run, cut, stop, backpedal, shuffle, jump), behind a switch, driven by ratings.
-- Motion by sport (shots, throws, pitches, swings, kicks, dribbles).
-- Loops, worst score first; second whole-game pass; `dist/try10`.
-- Then Grokbot's open list (`docs/ROUND21-GROKBOT.md`) and Muse's Tier 6 (`docs/FEEDBACK-2026-12-22-3d.md`), measured.
+- Baseball replays: only home runs come round again. Close plays at a base, diving catches and strikeouts with men on, through `hlNear`.
+- Football replays: seven a game, a telecast has about thirty. Long gains, sacks and third-down stops through `hlNear`.
+- Hockey hits: nine a game, the league has about forty (display only; the count in the box score is the engine's).
+- Football: feet slide in a pile; two tackles in Denver's film had nobody near (pictures 3405 and 5049 of `p2`).
+- Basketball: strength in the post and boxing out, so bodies push rather than touch.
+- The 2D view follows the 3D one (Ian, 22 December: 3D first, then 2D).
+- Soccer's full golden, Wrexham `universe`: compare with the live build before believing it moved.
+- Grokbot's open list (`docs/ROUND21-GROKBOT.md`) and Muse's Tier 6 (`docs/FEEDBACK-2026-12-22-3d.md`), measured first.
 
 ### WAITING ON IAN
 
@@ -34,6 +26,8 @@ Answered: baseball's golden moved before try9, not tonight (one screen: "The las
 ### LOG
 
 - 22:10 plan written.
+- 23 Dec, 09:40. All seven whole games filmed on the final build, 3D faults 0. Soccer: wider TV camera, dead balls at half length, no ball left lying at the corner
+  flag, replays 4 to 23. Hockey replays 8 to 29. Football's clock no longer steps back at three minutes. `try10` cut.
 - 23 Dec, by 04:00. Recorded human motion in six sports. Football: a score, the try and the kickoff; penalties; TV from the sideline; score bug; kicks
   seen going through the posts (14 of 14 in a filmed college game cross inside them). Basketball: set plays, free throws, television's camera, score bug
   with shot clock and fouls. Hockey: checks that land, changes on the fly, bug with shots and power play. Soccer: real passes between chances, a clock
