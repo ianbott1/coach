@@ -1,0 +1,23 @@
+/* Are two men ever in the same place? Every fifteenth of a second of a 3D match: each pair of men whose bodies' middles, as drawn, are nearer
+   than a man is wide (0.38 m), what each is doing and how long it lasts. Piles, celebrations and men on the ground are counted apart.
+     DIST=<dir> [CAM=..] [SKIP=<s>] [LIST=n] node tools/measure/bodies.js <page> <team> - [slow|normal|fast] [minutes 2] [seed 11] */
+const {chromium}=require('playwright'), path=require('path'), fs=require('fs');
+const [,,pg,team,out,sp='normal',mins='3',seed='11']=process.argv, DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','..','dist'));
+(async()=>{ const b=await chromium.launch({args:['--use-angle=metal']}), p=await b.newPage({viewport:{width:+(process.env.VW||640),height:800}}), errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  await p.addInitScript(()=>{ // the page's own clock: it moves only when told to
+    let now=1.8e12, id=1; const Q=new Map(), raf=new Map(), t0=now, RD=Date;
+    class D extends RD{ constructor(...a){ if(a.length)super(...a); else super(now) } static now(){ return now } } window.Date=D; performance.now=()=>now-t0;
+    window.setTimeout=(f,ms,...a)=>{ Q.set(++id,{t:now+Math.max(0,+ms||0),f,a}); return id }; window.setInterval=(f,ms,...a)=>{ Q.set(++id,{t:now+Math.max(1,+ms||1),f,a,ev:Math.max(1,+ms||1)}); return id };
+    window.clearTimeout=window.clearInterval=i=>Q.delete(i); window.requestAnimationFrame=f=>{ raf.set(++id,f); return id }; window.cancelAnimationFrame=i=>raf.delete(i); window.requestIdleCallback=f=>window.setTimeout(()=>f({didTimeout:false,timeRemaining:()=>10}),1);
+    window.__step=ms=>{ const end=now+ms; for(let n=0;n<4000;n++){ let k=null,v=null; Q.forEach((q,i)=>{ if(q.t<=end&&(!v||q.t<v.t)){ k=i; v=q } }); if(!v)break; now=Math.max(now,v.t); if(v.ev)v.t=now+v.ev; else Q.delete(k); if(typeof v.f==='function')v.f(...v.a) } now=end; const R=[...raf.values()]; raf.clear(); R.forEach(f=>f(now-t0)) } });
+  await p.addInitScript(c=>{ try{ localStorage.setItem('coach_view','3d'); localStorage.setItem('coach-guide-seen','{"__off":1}'); if(c)localStorage.setItem('coach_cam',c) }catch(e){} },process.env.CAM||''); if(process.env.NOIMG)await p.addInitScript(()=>{ window.__noimg=1 }); await p.goto('file://'+path.join(DIST,pg+'.html')); await p.evaluate(()=>{ for(let i=0;i<12;i++)__step(33) });
+  await p.evaluate(([t,sd,sp])=>{ newDynasty(t,sd,'T'); S.title=false; S.guide=false; S.watchMode='always'; S.highlights='full'; S.watchSpeed=sp; render(); window.m3Slow=()=>{}; for(let k=0;k<9&&!live;k++){ doAdvance(); __step(200) } },[team,+seed,sp]);
+  if(process.env.SKIP)for(let i=0;i<+process.env.SKIP;i++)await p.evaluate(()=>{ for(let k=0;k<30&&live&&!live.done;k++){ if(live.ask)answerLive(live.ask.dp.opts[0][0]); __step(1000/30) } });
+  await p.evaluate(()=>{ window.__R=[]; const tk=hlTicker; hlTicker=function(x,W,H,t){ window.__tk=t; return tk.apply(this,arguments) } });
+  let R=[]; const n=Math.round(+mins*60), NEAR=+(process.env.NEAR||0.38);
+  for(let i=0;i<n;i++){ const r=await p.evaluate(NEAR=>{ const o=[]; for(let i=0;i<15&&live&&!live.done;i++){ if(live.ask)answerLive(live.ask.dp.opts[0][0]); __step(1000/15); const S=M3.show||{}, h=S.hint||{}, A=[]; M3.st.forEach((s,id)=>{ if(s.fr===M3.fr)A.push([id,s.x,s.z,s.v||0,s.pose||s.ps||'']) }); const q=[];
+      for(let a=0;a<A.length;a++)for(let b=a+1;b<A.length;b++){ const d=Math.hypot(A[a][1]-A[b][1],A[a][2]-A[b][2]); if(d<NEAR)q.push([A[a][0],A[b][0],+d.toFixed(2),+Math.max(A[a][3],A[b][3]).toFixed(1),A[a][4],A[b][4]]) }
+      o.push({n:A.length,q,c:String(S.cam||h.cut||h.k||''),ph:h.ph||h.k||'',rp:M3.rp&&M3.rp.on?1:0,party:!!M3.party,tk:String(window.__tk||'').slice(0,50)}) } return {o,done:!live||!!live.done} },NEAR); R=R.concat(r.o); if(r.done)break }
+  const live=R.filter(r=>!r.rp), pr=live.reduce((t,r)=>t+r.q.length,0), pics=live.filter(r=>r.q.length).length, runs=new Map(), E=[]; live.forEach((r,i)=>r.q.forEach(q=>{ const k=q[0]+'~'+q[1], e=runs.get(k); if(e&&i-e.l<=3){ e.l=i; e.n++; e.d=Math.min(e.d,q[2]) } else { const z={k,f:i,l:i,n:1,d:q[2],ps:q[4]+'/'+q[5],tk:r.tk,ph:r.ph,party:r.party}; runs.set(k,z); E.push(z) } }));
+  const lg=E.filter(e=>e.n>=5).sort((a,b)=>b.n-a.n); console.log(pg,`${live.length} pictures, ${(live.reduce((t,r)=>t+r.n,0)/(live.length||1)).toFixed(1)} men; pictures with two men in one place ${pics} (${(100*pics/(live.length||1)).toFixed(1)}%), pairs ${pr}, times ${E.length}, of them a third of a second or longer ${lg.length}; page errors ${errs.length}`);
+  if(process.env.LIST)lg.slice(0,+process.env.LIST).forEach(e=>console.log('  ',(e.n/15).toFixed(1)+' s',e.d,e.k,e.ps,e.ph,e.party?'party':'',e.tk)); await b.close() })();

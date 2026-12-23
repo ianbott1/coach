@@ -365,6 +365,15 @@ function m3Legs(F,K,C,w){ const H=M3.legs||(M3.legs=new Map()), T=F.T; if(M3.bac
     if(m.x0!=null){ h.ox+=(m.x-m.x0-h.ox)*ks; h.oz+=(m.z-m.z0-h.oz)*ks; m.x=m.x0+h.ox; m.z=m.z0+h.oz }
     const dx=m.x-h.x, dz=m.z-h.z, d=Math.hypot(dx,dz), nb=bp&&Math.hypot(m.x-bp[0],m.z-bp[2])<1.1, L=Math.max(V*(nb?1.25:1)*(1+Math.min(0.35,Math.max(0,d-0.8)*0.12)),nb?Math.min(d-0.9,V*2.1):0)*(m.mob?0.78*Math.min(1,0.25+d/2.4):1); if(d>L&&d<45){ m.x=h.x+dx*L/d; m.z=h.z+dz*L/d } h.x=m.x; h.z=m.z; h.T=T });
   if(H.size>60)H.forEach((h,k)=>{ if(T-h.T>2)H.delete(k) }) }
+/* bodies have width (23 December 2026): the spots men are wanted at are kept apart, but on his way there a man ran straight through anybody
+   between (two men in one place in 12 of 100 pictures of football, 3 of basketball's). Here they meet: they are held a body's width apart,
+   lose the pace they had into each other and slide off. Two who are locked, or in a pile or a huddle round a scorer, are let be; a man on the
+   ball is moved least */
+const M3_BODY={soccer:0.5,football:0.52,basketball:0.54,hockey:0.62};
+function m3Bump2(F,K,H,sc,dt){ const R0=M3_BODY[K]; if(!R0)return; const A=F.men, b=F.ball, g=Math.min(1,dt*22); for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){ const p=A[i], q=A[j]; let dx=q.x-p.x, dz=q.z-p.z; if(Math.abs(dx)>1||Math.abs(dz)>1)continue; if(p.lp===q.id||q.lp===p.id||p.mob&&q.mob)continue;
+    const hp=H.get(p.id), hq=H.get(q.id); if(!hp||!hq)continue; const near=b&&Math.min(Math.hypot(p.x-b.x,p.z-b.z),Math.hypot(q.x-b.x,q.z-b.z))<1.2, R=R0*sc*(near&&K==="football"&&p.kit.fill!==q.kit.fill?0.7:1), d=Math.hypot(dx,dz); if(d>=R)continue;
+    if(d<0.02){ const a=(strHash(p.id+q.id)>>>0)%628/100; dx=Math.cos(a); dz=Math.sin(a) } else { dx/=d; dz/=d } const wp=p.id===F.own||p.solo?0.25:q.id===F.own||q.solo?0.75:0.5, e=(R-d)*g; hp.x-=dx*e*wp; hp.z-=dz*e*wp; hq.x+=dx*e*(1-wp); hq.z+=dz*e*(1-wp);
+    const c=(hp.vx-hq.vx)*dx+(hp.vz-hq.vz)*dz; if(c>0){ const k=c*0.85; hp.vx-=dx*k*wp; hp.vz-=dz*k*wp; hq.vx+=dx*k*(1-wp); hq.vz+=dz*k*(1-wp) } p.x=hp.x; p.z=hp.z; q.x=hq.x; q.z=hq.z } }
 /* legs (22 December 2026): the play says where a man is wanted; he gets there the way a body does. He has momentum: he picks up speed
    at what his legs can push, brakes and turns harder than that but not much, and leans on his own ratings for all of it (speed,
    acceleration, agility: m3Attr). The picture runs M3_LAG behind the play, so he sees where he is wanted about half a second early and
@@ -381,6 +390,7 @@ function m3Stride(S0,K,C,upto){ const G=M3_LEG[K]; if(!G)return; const H=M3.sd||
       for(let i=0;i<ns;i++){ const tl=ta+dt-(i+1)*e0, ex=X[0]-vx*tl-h.x, ez=X[1]-vz*tl-h.z, e=Math.hypot(ex,ez), far=1+Math.min(1,Math.max(0,e-2)*0.3), c=e>1e-4?Math.min(4.5*e,Math.sqrt(1.1*B*e))/e:0; let wx=vx+ex*c, wz=vz+ez*c; const l=Math.hypot(wx,wz), top=V*(e>2?1.08+0.012*Math.min(10,e-2):1); if(l>top){ wx*=top/l; wz*=top/l }
         const dx=wx-h.vx, dz=wz-h.vz, v=Math.hypot(h.vx,h.vz), ux=v>0.3?h.vx/v:l>0.01?wx/l:1, uz=v>0.3?h.vz/v:l>0.01?wz/l:0; let al=dx*ux+dz*uz, la=-dx*uz+dz*ux; const up=A*(1.2-0.75*Math.min(1,v/V)); al/=al>0?up:B; la/=B; const k=Math.hypot(al,la), q=k>far*e0?far*e0/k:1; al*=q*(al>0?up:B); la*=q*B; h.vx+=al*ux-la*uz; h.vz+=al*uz+la*ux; h.x+=h.vx*e0; h.z+=h.vz*e0 }
       m.x=h.x; m.z=h.z;  });
+    if(!fresh&&!M3.oldB)m3Bump2(F,K,H,sc,dt);
     /* two men locked together are one thing: their legs take the pair where it goes, and they stay a body's width apart */
     if(K==="football"){ const W=M3.lkw||(M3.lkw={}), D={}; F.men.forEach(m=>{ if(m.lc&&m.lc[0][1]==="o"&&m.lp){ const n=F.by[m.lp], k=m.id+n.id; if(!n)return; const w=D[k]=Math.min(1,(fresh?1:W[k]||0)+dt*5), ex=((m.rx-n.rx)-(m.x-n.x))/2*w, ez=((m.rz-n.rz)-(m.z-n.z))/2*w; [[m,1],[n,-1]].forEach(([a,s])=>{ a.x+=ex*s; a.z+=ez*s; const h=H.get(a.id); if(h){ h.x=a.x; h.z=a.z } }) } }); M3.lkw=D }
     /* the ball moves by as much as the man who has it does from where the play had him, and lets go of that in flight */
