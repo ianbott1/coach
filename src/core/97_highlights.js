@@ -518,13 +518,17 @@ function hlBug(x,W,H,o){
   const fs=Math.max(10,Math.round(W/44)), pad=fs*0.5, ab=t=>(LEAGUE.abbr&&LEAGUE.abbr[t])||String(t||"").replace(/[^A-Za-z ]/g,"").split(" ").filter(Boolean).map((w,i,a)=>a.length>1?w[0]:w.slice(0,3)).join("").slice(0,3).toUpperCase();
   x.save(); x.font=`700 ${fs}px 'Barlow Condensed',Impact,sans-serif`; x.textBaseline="middle";
   const cells=[[ab(o.home),o.hk],[String(o.hs),null],[ab(o.away),o.ak],[String(o.as),null]];
-  const cw=cells.map(([s])=>x.measureText(s).width+pad*2), clk=o.clock?x.measureText(o.clock).width+pad*2:0;
-  const tw=cw.reduce((a,b)=>a+b,0)+clk+6, h=fs*1.7, l=8, t=8; HLK.bugR=l+tw; HLK.bugB=t+h; HLK.bugN=HLK.now;
+  const cw=cells.map(([s])=>x.measureText(s).width+pad*2), clk=o.clock?x.measureText(o.clock).width+pad*2:0, B=o.bs, bw=B?fs*2.1+pad+fs*1.9+(x.measureText("0-0").width+pad*2):0;
+  const tw=cw.reduce((a,b)=>a+b,0)+clk+bw+6, h=fs*1.7, l=8, t=8; HLK.bugR=l+tw; HLK.bugB=t+h; HLK.bugN=HLK.now;
   x.fillStyle="rgba(10,12,18,.82)"; hlRound(x,l,t,tw,h,4); x.fill();
   let cx=l; cells.forEach(([s,k],i)=>{ if(k){ x.fillStyle=k.fill; x.fillRect(cx,t+3,3,h-6) }
     if(i%2===1){ x.fillStyle="rgba(255,255,255,.1)"; x.fillRect(cx,t,cw[i],h) }
     x.fillStyle="#fff"; x.textAlign="center"; x.fillText(s,cx+cw[i]/2+(k?1.5:0),t+h/2+1); cx+=cw[i]+(i===1?6:0) });
   if(o.clock){ x.fillStyle="rgba(255,226,92,.95)"; x.fillText(o.clock,cx+clk/2,t+h/2+1) }
+  if(B){ let bx=cx+clk+fs*1.05; const s=fs*0.36, my=t+h/2; /* the bases, the outs, the count, as every baseball telecast has them */
+    [[s*1.25,s*0.55],[0,-s*0.75],[-s*1.25,s*0.55]].forEach(([dx,dy],i)=>{ x.beginPath(); x.moveTo(bx+dx,my+dy-s); x.lineTo(bx+dx+s,my+dy); x.lineTo(bx+dx,my+dy+s); x.lineTo(bx+dx-s,my+dy); x.closePath(); x.fillStyle=B.on[i]?"#F4C95D":"rgba(255,255,255,.2)"; x.fill() });
+    bx+=fs*1.05+pad; [0,1,2].forEach(i=>{ x.beginPath(); x.arc(bx+fs*0.25+i*fs*0.62,my,fs*0.2,0,Math.PI*2); x.fillStyle=i<B.outs?"#F4C95D":"rgba(255,255,255,.22)"; x.fill() });
+    bx+=fs*1.9; if(B.cnt){ x.fillStyle="#fff"; x.textAlign="left"; x.fillText(B.cnt,bx+pad*0.6,my+1) } }
   x.restore() }
 /* the moment's headline, bottom centre: slides up in the team's colour and holds. s: 0..1 of its own time */
 function hlBanner(x,W,H,text,kit,s){

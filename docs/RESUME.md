@@ -5,7 +5,13 @@
 Ian is asleep. Branch `playtest-3d`, worktree `.claude/worktrees/match-3d`. The loop: film a whole game, score it, build the worst three, film it again.
 Never stop at the end of the list: film another game, find what breaks the illusion, build that.
 
-Next action: read the log below for the last thing done, then take the top unblocked item.
+Next action (23 December, 01:15): baseball's fast golden. A build made part way through this work gave 15ed6f65ebe5d068 against a4dd6bc3b71d9249. First
+find out whether the published build and dist/try9 give the recorded value: node test/golden.js <page> --fast --check on each (over 5 minutes
+apiece). If they do, the move is this commit's: the first suspect is bsReal() in src/baseball/72_highlights.js being true in the test. Then: a whole
+baseball game filmed on the committed build, the second whole-game pass of every sport (docs/PLAN-2026-12-22-night.md), hockey's line changes,
+the throw to second hanging in the air before the catch on a steal, broadcast scores written down, the CMU credit in the docs, then freeze,
+one test pass, dist/try10. Done on 22 and 23 December: football, basketball, hockey, soccer, most of baseball (commits 15edaed5, bc1277e7, a9e6c855, and
+this one). The clip download was approved by Ian and is in use. Before this line: read the log below for the last thing done.
 
 ### THE UNBLOCKED QUEUE
 
