@@ -1,5 +1,31 @@
 # Resume
 
+## THE PLAN FOR THE NIGHT OF 22 DECEMBER 2026, 22:10 to 10:00: SEVEN GAMES YOU WOULD BELIEVE (`docs/PLAN-2026-12-22-night.md`)
+
+Ian is asleep. Branch `playtest-3d`, worktree `.claude/worktrees/match-3d`. The loop: film a whole game, score it, build the worst three, film it again.
+Never stop at the end of the list: film another game, find what breaks the illusion, build that.
+
+Next action: read the log below for the last thing done, then take the top unblocked item.
+
+### THE UNBLOCKED QUEUE
+
+- Soccer's full golden, Wrexham `universe`: compare with the live build (`$SP/tL/epl.log`); if live matches, this branch changed a result: find it first.
+- Run `deadnames`, `plclick`, `sc-clipjoin` on the frozen build and commit them.
+- Film whole games in all seven, two at a time, two pictures a second; score them and count the events shown.
+- Motion for every sport (run, cut, stop, backpedal, shuffle, jump), behind a switch, driven by ratings.
+- Motion by sport (shots, throws, pitches, swings, kicks, dribbles).
+- Loops, worst score first; second whole-game pass; `dist/try10`.
+- Then Grokbot's open list (`docs/ROUND21-GROKBOT.md`) and Muse's Tier 6 (`docs/FEEDBACK-2026-12-22-3d.md`), measured.
+
+### WAITING ON IAN
+
+- Re-record the goldens for screens (farewell after the season, Games label, Past seasons). Push and merge of `playtest-3d`.
+
+### LOG
+
+- 22:10 plan written.
+
+
 ## THE PLAN FOR THE NIGHT OF 21 DECEMBER 2026, 22:20 to 08:00: EVERY MATCH IN 3D
 
 Ian's words: "create a very ambitious plan for the night ahead ... Opus 5.6 is MUCH better at building games including
@@ -16,10 +42,9 @@ working through the night and making improvements into I check back in. There is
 make these the best games in the world!" So this list has no end tonight: when it runs out, film a game, find what breaks
 the illusion, and fix that.
 
-**Next action (22 December, evening): round 173 is live. Branch `playtest-3d` carries the answers to the 3D playtest** (Ian, Instinct, Muse:
+**Earlier (22 December, evening): round 173 is live. Branch `playtest-3d` carries the answers to the 3D playtest** (Ian, Instinct, Muse:
 `docs/FEEDBACK-2026-12-22-3d.md`, "Where it stands"). Grokbot's report: `docs/ROUND21-GROKBOT.md`.
-Ian plays `dist/try9`; the merge and push are his. WAITING ON IAN: his OK to re-record the goldens (screens only: the farewell after the season,
-the Games label and Past seasons). Next without him: Grokbot's open list, the rest of Tier 5, then Tier 6 measured,
+Ian plays `dist/try9`; the merge and push are his. Next: Grokbot's open list, the rest of Tier 5, then Tier 6 measured,
 then the older 3D faults: a high hockey shot to prove the glove, hockey men trailing the play and the puck moving off alone, the soccer ball at the
 foot, baseball momentum. Also open, live too: the "what your calls did" replays that end on another score (`call-impact.js`, 12 games).
 Measure with `m3-capture.js` then `m3-judge.js`. 3D LEADS; 2D later.
