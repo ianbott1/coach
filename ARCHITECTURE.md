@@ -8880,7 +8880,17 @@ closed match can be picked up again; an away side's missed kick is drawn and nam
 (`segLabel`: only a knockout's stretch carries `ot`).
 
 **Checks for the release** (the build in dist/site, 23 December):
-@@CHECKS@@
+- Old careers: engines 58 and 59, one season of each sport against round 173's live pages: only `screens` moves (pro football, pro basketball, baseball). Long
+  careers, 5 to 15 seasons of each: only `screens` moves against the live page; every changed word in the four pro sports read (the farewell card's place, "Games",
+  "Past seasons").
+- References re-recorded, short and long, for pro football, pro basketball and baseball. Not re-recorded: hockey's long one (screens moved the same way), and the
+  long ones of college football, college basketball and soccer, which were out of date before this round (soccer's `universe` too, on the live page as well).
+- 80 screen and navigation tests, once. The five it found in this round are fixed: a football sacker five yards short of his man; the football panel counting a
+  drive twice during the extra point; rested starters on the kick return; soccer's ball behind for a corner counted as a cross; `fb-topperf` and `confirm-taps`
+  reading the old screen. Failing on the live pages too: `call-pixel` (pro basketball, one case), `post-cards`, `injury-games`.
+- `test/regressions.js`: the five known failures and no other.
+- Phone: 28 screens read by eye; the 3D ending of a match in all seven at 390px. **Not checked: a real phone, and sound by ear.**
+- Known and left: in 1 of 450 football plays a lineman is moved half a yard in a frame while a safety comes through (live too).
 
 ## The 3D playtest (branch `playtest-3d`, 22 December 2026, engine 59 unchanged)
 

@@ -53,10 +53,10 @@ score can read differently from a match in the flat view.
 
 ## Build stamps (on each title screen, below the fold on a phone)
 
-      College Football     68e8105
-      Pro Football         f351fdb
+      College Football     721ca90
+      Pro Football         99f8b45
       College Basketball   0d8f988
       Pro Basketball       86c8036
       Pro Hockey           d9f036d
-      Soccer               1387ee1
+      Soccer               f8704f0
       Pro Baseball         1a05e6a

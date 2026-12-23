@@ -1,5 +1,5 @@
 {
- "fp": "8391e126d54ddc3f",
+ "fp": "9a9190f8a4288b45",
  "log": [
   {
    "fp": "4a0dc082893a99c5",
@@ -1005,6 +1005,11 @@
    "fp": "8391e126d54ddc3f",
    "from": "682c4cb75b5d465c",
    "note": "Round 172: the free agency room for the four pro leagues (e8a5a4e1, 19 December) draws in the summer where the team screen used to. Measured RAW against the published build: 259 lines of difference in hockey's walk, \"Free agency / The first deal is signed\" in place of a 2027 team screen. Only the four pro leagues move, because cfb, ncaab and epl have no free agency."
+  },
+  {
+   "fp": "9a9190f8a4288b45",
+   "from": "8391e126d54ddc3f",
+   "note": "Screens only (round 174): the farewell card stands after the season and before the draft, the Games button is named, and Scores and Dynasty link past seasons. Every season's results, box scores, polls and history are unchanged, and the engine is still 59."
   }
  ],
  "result": {
@@ -1019,7 +1024,7 @@
     "heis": "b8103d23f9762b99",
     "history": "3b120575eb790f4b",
     "universe": "874d6a5ae56312da",
-    "screens": "5dd728028b0785b2"
+    "screens": "aae1042c2dbe27d8"
    },
    {
     "year": 2027,
@@ -1031,7 +1036,7 @@
     "heis": "8b5b02f3963c7b31",
     "history": "34e8dde7734d625c",
     "universe": "3326806a4d252169",
-    "screens": "dd7c5bdfac40f7b4"
+    "screens": "3eb54b0681a812d9"
    },
    {
     "year": 2028,
@@ -1043,7 +1048,7 @@
     "heis": "a33d50dd322dd068",
     "history": "78a379caed372444",
     "universe": "2a6ef494e5e5b5b1",
-    "screens": "498bf655d0c239ac"
+    "screens": "5ffe58b846386899"
    },
    {
     "year": 2029,
@@ -1055,7 +1060,7 @@
     "heis": "10441063a47972d9",
     "history": "aee2441820e87a5c",
     "universe": "5017272fb157f286",
-    "screens": "81aa6ab805636542"
+    "screens": "f898acb9ccb2e4fa"
    }
   ],
   "Tennessee#2024": [
@@ -1081,7 +1086,7 @@
     "heis": "87f2fcec3d84d3b3",
     "history": "2f26e2a923bfb0e1",
     "universe": "005c4d9dc846b6af",
-    "screens": "b718b79edafc3e14"
+    "screens": "18bedc9d4907ef3d"
    },
    {
     "year": 2028,
@@ -1093,7 +1098,7 @@
     "heis": "9db91b3de5159750",
     "history": "854d3545c60951ab",
     "universe": "716aad55207266f2",
-    "screens": "ab6f7c16bde3b61e"
+    "screens": "0d79bc44f964a37d"
    },
    {
     "year": 2029,
@@ -1105,7 +1110,7 @@
     "heis": "b1e5820c7c983ace",
     "history": "74c0868f21f220f6",
     "universe": "b95675f45218cbe7",
-    "screens": "11b1a9c067ab098d"
+    "screens": "09f15137ef5e0ff3"
    }
   ],
   "Detroit#777": [
@@ -1131,7 +1136,7 @@
     "heis": "8c17b405df00e0b5",
     "history": "ffe3e34e22d1a0bb",
     "universe": "7ac88af38666d531",
-    "screens": "881ae55d02a2817a"
+    "screens": "2ed93530be649e4c"
    },
    {
     "year": 2028,
@@ -1143,7 +1148,7 @@
     "heis": "a354db0b6be046b3",
     "history": "96bf6bfc53a5583e",
     "universe": "bda18d98dd888315",
-    "screens": "fd0f139afe4c1caf"
+    "screens": "597c48b83f3fb11e"
    }
   ],
   "NY Giants#31337": [
@@ -1157,7 +1162,7 @@
     "heis": "021eb55f96b3f7a3",
     "history": "5d882a72cfafd13c",
     "universe": "8ec0b343d2c8a418",
-    "screens": "16a622abeae32a52"
+    "screens": "fe2e65b0bf77a168"
    },
    {
     "year": 2027,
@@ -1169,7 +1174,7 @@
     "heis": "4c5a89f0debf04f4",
     "history": "f4e40c2e98778d6f",
     "universe": "64aaeec1797a98c8",
-    "screens": "c81c21fbad0eec3c"
+    "screens": "ddeb0597f1cf3d6f"
    },
    {
     "year": 2028,
@@ -1181,7 +1186,7 @@
     "heis": "058dec4389f14ea9",
     "history": "2d1fd64d5770a52e",
     "universe": "f4ad24cf0df69d4a",
-    "screens": "6171d4d9b0807951"
+    "screens": "e72f9870061a59ca"
    }
   ],
   "schedules#60": [

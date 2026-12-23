@@ -9,7 +9,7 @@ Test pass, 23 December 10:35, on the pages in `dist/try10`: hk-ot, three-d, thre
 back) and Arsenal at 1280 wide, 0 faults. The six other sports' pages last changed before `fz12`, where the rest of the browser list matched; the football, hockey and names node tests ran on `fz10`, before the last display commits.
 Not looked at: a soccer draw's ending, a real phone, sound.
 
-Next action (23 December, 10:35): the night's work is done and frozen: `dist/try10` is out to Ian (do not touch it; the next play copy is `try11`). Scores and
+Next action (23 December, 13:00): round 174 is prepared on `playtest-3d` and the push is Ian's. `dist/try10` is out to Ian (do not touch it; the next play copy is `try11`). Scores and
 counts for all seven are in `docs/BROADCAST-SCORES.md`. Build the first item of the queue below; it needs nobody.
 
 ### THE UNBLOCKED QUEUE
@@ -26,7 +26,7 @@ counts for all seven are in `docs/BROADCAST-SCORES.md`. Build the first item of 
 
 ### WAITING ON IAN
 
-- Re-record the goldens for screens (farewell after the season, Games label, Past seasons). Push and merge of `playtest-3d`.
+- Push and merge of `playtest-3d` (round 174). Whether to re-record hockey's, college football's, college basketball's and soccer's long goldens (screens; all four stale).
 
 ### LOG
 
