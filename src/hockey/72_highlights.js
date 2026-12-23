@@ -25,6 +25,11 @@ const HL_SPORT=(function(){
   // drawn five a side; hk-ot's seed 7)
   const hkOT=d=>!!(d&&typeof SEGS!=="undefined"&&d.seg>=SEGS&&(typeof ENGINE_V==="undefined"||ENGINE_V>=21));
   function hkShort(L,side,m){ for(const x of (L.drives||[]))for(const e of (x.ev||[])){ if(e.k!=="pen"||e.side!==side)continue; const w=hkPPWin(x,e); if(m>=w[0]&&m<w[1])return e } return null }
+  /* the rest of a telecast's score bug: shots on goal as the screen has shown them, and the power play counting down from the call */
+  function hpBugOf(d,f){ const key=live.g.home+"|"+d.seg+"|"+Math.floor(f*150), c=hpBugOf.c; if(c&&c.key===key)return c.v; const L=live, i=L.drives.indexOf(d), o=hpTally(L,i<0?undefined:i,d,f).o, now=d.seg*5+f*5, P=hpPlan(L,d), sh=P.shortAt(0,f)-P.shortAt(1,f); let pp=null;
+    if(sh){ const s=sh>0?0:1, e=hkShort(L,s?"away":"home",Math.floor(now+1e-6)), x=e&&L.drives.find(q=>(q.ev||[]).indexOf(e)>=0); if(e){ const r=x?120-Math.floor((now-hkPPWin(x,e)[0]+0.06)*60):0; pp={s:1-s,t:r>0?hkMS(Math.min(120,r)):""} } }
+    const v={lab:[0,1].map(s=>"SOG "+o[s].sog),max:0,pp}; hpBugOf.c={key,v}; return v }
+  const hkMS=t=>Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
   function hkOffender(team,e){ const n=hkSkater(team,e.u||0), R=(SEA.roster&&SEA.roster[team])||[]; return R.findIndex(p=>p&&p.n===n) }
   function clips(L,d,mode){
     // round 70: the shots stopped (d.sv, every one the engine played) give the saves; the commentary's big saves first.
@@ -553,7 +558,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     ext.forEach(([si,i,p,an])=>{ const [px,py]=toS(p[0],p[1]); hlDot(x,px,py,r,inks[si],"rgba(0,0,0,.6)","",{num:an[0],sub:an[1],stick:[qx,qy],hand:(i%2?-0.45:0.45)}) });
     hlBall(x,qx,qy,r*0.5,0,null,{kind:"puck"});
     const Hd=hlHeld(), hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a;
-    hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||evPB.clock(d,f)});
+    hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||evPB.clock(d,f),bk:M3.rec&&!hlBug.old&&d.seg<SEGS?hpBugOf(d,f):null});
     let txt=k===0&&a.k==="faceoff"&&f<T[0].f+0.0015?"Faceoff":hpText(P,mv,b.hit!=null&&tr>0.9&&rt&&!hpDraw.old?k+1:k===T.length-2&&u>0.6?T.length-1:k); const sh0=P.shortAt(0,f), sh1=P.shortAt(1,f);
     if(sh0||sh1)txt=(txt?txt+" · ":"")+"Power play, "+(sh0?g.away:g.home);
     if(txt)hlTicker(x,W,H,txt.charAt(0).toUpperCase()+txt.slice(1),8+Math.max(10,Math.round(W/44))*1.7+6);

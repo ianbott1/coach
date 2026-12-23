@@ -837,7 +837,7 @@ const HL_SPORT=(function(){
   /* the score bug every football telecast has (23 December), for the 3D view: the quarter and its clock running, the ball's
      side, the down, the spot and the timeouts. The clock is the page's own (fbClockF); the timeouts are the engine's, which
      counts them from the finish on, and nobody has used one before that */
-  function fbStamp(cs,d,x0,x1,pv){ let seen=0; const T=pv&&pv.toH!=null&&d.q<5?[pv.toH,pv.toA]:[3,3]; cs.forEach(c=>{ if(!c)return; if(c.kind==="drive")seen=1; c.bk={q:d.q,x0,x1,at:c.kind==="drive"?null:seen||c.open?x1:x0,to:T,l0:pv&&pv.left!=null?pv.left:null,l1:d.left!=null?d.left:null} }) }
+  function fbStamp(cs,d,x0,x1,pv){ let seen=0; const T=pv&&pv.toH!=null&&d.q<5?[pv.toH,pv.toA]:[3,3]; cs.forEach(c=>{ if(!c)return; if(c.kind==="drive")seen=1; c.bk={q:d.q,x0,x1,at:c.kind==="drive"?null:seen?x1:x0,to:T,l0:pv&&pv.left!=null?pv.left:null,l1:d.left!=null?d.left:null} }) }
   /* the page's clock at a point of the drive: the engine's own seconds where it recorded them (the finish), the model of the rest */
   const fbClkAt=(b,w)=>{ const x=Math.min(b.x1,w); if(b.l0!=null&&b.l1!=null&&typeof fbClockOf==="function"){ const n=Math.floor(b.x0), u=b.x1>n?(x-n)/(b.x1-n):1; return fbClockOf(b.q,hlLerp(b.l0,b.l1,Math.max(0,Math.min(1,u)))) } return fbClockF(b.q,x,DRIVES_PER_TEAM*2) };
   function fbTop(c,text,o){ if(typeof M3==="undefined"||!M3.rec||hlBug.old)return text; const b=c.bk, ok=b&&!c.ot&&c.q<5&&typeof fbClockF==="function"&&ENGINE_V>=7, at=w=>fbClkAt(b,w), S=z=>{ const q=z.split(":"); return q[0]*60+ +q[1] };

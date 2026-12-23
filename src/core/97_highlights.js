@@ -514,19 +514,19 @@ function hlPath(x,pts,col,dash,w){ if(typeof M3!=="undefined"&&M3.rec)return; if
   x.beginPath(); pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])); x.stroke(); x.restore() }
 /* the score bug, top left, as a broadcast has it: two colour chips, the abbreviations, the score, the clock */
 function hlBug(x,W,H,o){
-  if(typeof M3!=="undefined"&&M3.rec){ M3.bug=1; M3.hud.push(q=>hlBug(q,W,H,o)); return }
+  if(typeof M3!=="undefined"&&M3.rec){ M3.bug=1; if(o.bk||o.clock)M3.bugL={g:o.home+"|"+o.away,clock:o.clock,bk:o.bk,t:HLK.now}; M3.hud.push(q=>hlBug(q,W,H,o)); return }
   const fs=Math.max(10,Math.round(W/44)), pad=fs*0.5, ab=t=>(LEAGUE.abbr&&LEAGUE.abbr[t])||String(t||"").replace(/[^A-Za-z ]/g,"").split(" ").filter(Boolean).map((w,i,a)=>a.length>1?w[0]:w.slice(0,3)).join("").slice(0,3).toUpperCase();
   x.save(); x.font=`700 ${fs}px 'Barlow Condensed',Impact,sans-serif`; x.textBaseline="middle";
   const cells=[[ab(o.home),o.hk],[String(o.hs),null],[ab(o.away),o.ak],[String(o.as),null]];
-  const bk=o.bk, KW=bk?fs*1.5:0; /* basketball's: the shot clock, fouls or the bonus, timeouts */
-  const cw=cells.map(([s],i)=>x.measureText(s).width+pad*2+(bk&&i%2===0?fs*1.75:0)), clk=o.clock?x.measureText(o.clock).width+pad*2:0, B=o.bs, bw=B?fs*2.1+pad+fs*1.9+(x.measureText("0-0").width+pad*2):0;
+  const bk=o.bk, KW=bk?(bk.max?fs*1.5:bk.pp?fs*3.2:0):0, LW=bk?(bk.max?1.75:2.35)*fs:0; /* basketball's: the shot clock, fouls or the bonus, timeouts */
+  const cw=cells.map(([s],i)=>x.measureText(s).width+pad*2+(bk&&i%2===0?LW:0)), clk=o.clock?x.measureText(o.clock).width+pad*2:0, B=o.bs, bw=B?fs*2.1+pad+fs*1.9+(x.measureText("0-0").width+pad*2):0;
   const F=o.fb, fq=F?F.q+(F.clk?" "+F.clk:""):"", fa=F&&F.at?(F.at[0]?ab(F.at[0])+" ":"")+F.at[1]:"", fw=F?[x.measureText(F.q+(F.clk?" 00:00":"")).width+pad*2,F.dn?x.measureText(F.dn).width+pad*2:0,fa?x.measureText(fa).width+pad*2:0]:[0,0,0]; /* football's: the quarter and clock, the down, the spot */
   const tw=cw.reduce((a,b)=>a+b,0)+clk+KW+bw+fw[0]+fw[1]+fw[2]+6, h=fs*1.7, l=8, t=8; HLK.bugR=l+tw; HLK.bugB=t+h; HLK.bugN=HLK.now;
   x.fillStyle="rgba(10,12,18,.82)"; hlRound(x,l,t,tw,h,4); x.fill();
   let cx=l; cells.forEach(([s,k],i)=>{ if(k){ x.fillStyle=k.fill; x.fillRect(cx,t+3,3,h-6) }
     if(i%2===1){ x.fillStyle="rgba(255,255,255,.1)"; x.fillRect(cx,t,cw[i],h) }
-    x.fillStyle="#fff"; x.textAlign="center"; const kx=bk&&i%2===0?fs*0.95:0; x.fillText(s,cx+cw[i]/2+(k?1.5:0)-kx,t+h/2+1-(kx?fs*0.1:0));
-    if(kx){ const s2=i/2, X=cx+cw[i]-fs*1.12, F0=x.font; x.font=`700 ${Math.round(fs*(bk.bon[s2]?0.52:0.6))}px 'Barlow Condensed',Impact,sans-serif`; x.fillStyle=bk.bon[s2]?"#F4C95D":"rgba(255,255,255,.72)"; x.fillText(bk.bon[s2]?"BONUS":"F "+bk.fl[s2],X,t+h/2+1); x.font=F0;
+    x.fillStyle="#fff"; x.textAlign="center"; const kx=bk&&i%2===0?LW*0.54:0; x.fillText(s,cx+cw[i]/2+(k?1.5:0)-kx,t+h/2+1-(kx&&bk.max?fs*0.1:0));
+    if(kx){ const s2=i/2, X=cx+cw[i]-LW*0.64, F0=x.font, bo=bk.bon&&bk.bon[s2]; x.font=`700 ${Math.round(fs*(bo?0.52:0.6))}px 'Barlow Condensed',Impact,sans-serif`; x.fillStyle=bo?"#F4C95D":"rgba(255,255,255,.72)"; x.fillText(bo?"BONUS":bk.lab?bk.lab[s2]:"F "+bk.fl[s2],X,t+h/2+1); x.font=F0;
       const n=bk.max, bwT=(cw[i]-fs*0.9)/n; for(let j=0;j<n;j++){ x.fillStyle=j<bk.to[s2]?"#F4C95D":"rgba(255,255,255,.2)"; x.fillRect(cx+fs*0.45+1.5+j*bwT,t+h-fs*0.24,bwT*0.72,Math.max(1.5,fs*0.11)) } }
     cx+=cw[i]+(i===1?6:0) });
   if(F){ let fx=cx; x.fillStyle="rgba(255,226,92,.95)"; x.fillText(fq,fx+fw[0]/2,t+h/2+1); fx+=fw[0]; const pk=F.pos==null?null:F.pos?o.ak:o.hk;
@@ -535,7 +535,8 @@ function hlBug(x,W,H,o){
     [0,1].forEach(s=>{ const X0=l+(s?cw[0]+cw[1]+6:0), w=cw[s*2]; for(let i=0;i<3;i++){ x.fillStyle=i<(F.to?F.to[s]:3)?"#F4C95D":"rgba(255,255,255,.2)"; x.fillRect(X0+w/2+(i-1)*fs*0.5-fs*0.19+1.5,t+h-fs*0.24,fs*0.38,Math.max(1.5,fs*0.11)) }
       if(F.pos===s){ x.fillStyle="#F4C95D"; x.beginPath(); x.ellipse(X0+w/2+1.5,t+fs*0.2,fs*0.24,fs*0.12,0,0,Math.PI*2); x.fill() } }) }
   if(o.clock){ x.fillStyle="rgba(255,226,92,.95)"; x.fillText(o.clock,cx+clk/2,t+h/2+1) }
-  if(bk){ const u5=bk.sc!=null&&bk.sc<=5; x.fillStyle=u5?"#C22A2A":"rgba(255,255,255,.1)"; x.fillRect(cx+clk,t+3,KW-4,h-6); if(bk.sc!=null){ x.fillStyle=u5?"#fff":"#FF9A3D"; x.fillText(String(bk.sc),cx+clk+(KW-4)/2,t+h/2+1) } }
+  if(bk&&bk.pp){ const K=bk.pp.s?o.ak:o.hk; x.fillStyle=K?K.fill:"#C22A2A"; x.fillRect(cx+clk,t,KW,h); x.fillStyle=K&&hlLum(K.fill)>0.5?"#12141A":"#fff"; x.fillText("PP"+(bk.pp.t?" "+bk.pp.t:""),cx+clk+KW/2,t+h/2+1) }
+  if(bk&&bk.max){ const u5=bk.sc!=null&&bk.sc<=5; x.fillStyle=u5?"#C22A2A":"rgba(255,255,255,.1)"; x.fillRect(cx+clk,t+3,KW-4,h-6); if(bk.sc!=null){ x.fillStyle=u5?"#fff":"#FF9A3D"; x.fillText(String(bk.sc),cx+clk+(KW-4)/2,t+h/2+1) } }
   if(B){ let bx=cx+clk+fs*1.05; const s=fs*0.36, my=t+h/2; /* the bases, the outs, the count, as every baseball telecast has them */
     [[s*1.25,s*0.55],[0,-s*0.75],[-s*1.25,s*0.55]].forEach(([dx,dy],i)=>{ x.beginPath(); x.moveTo(bx+dx,my+dy-s); x.lineTo(bx+dx+s,my+dy); x.lineTo(bx+dx,my+dy+s); x.lineTo(bx+dx-s,my+dy); x.closePath(); x.fillStyle=B.on[i]?"#F4C95D":"rgba(255,255,255,.2)"; x.fill() });
     bx+=fs*1.05+pad; [0,1,2].forEach(i=>{ x.beginPath(); x.arc(bx+fs*0.25+i*fs*0.62,my,fs*0.2,0,Math.PI*2); x.fillStyle=i<B.outs?"#F4C95D":"rgba(255,255,255,.22)"; x.fill() });

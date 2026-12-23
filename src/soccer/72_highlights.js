@@ -637,7 +637,7 @@ const HL_SPORT=(function(){
     const trail=[]; if(a.k!=="pass"||tr<1)for(let q=6;q>=1;q--){ const tq=Math.max(0,tr-q*0.04), eq=lf?tq:hlEase(tq), zq=lf&&tq<1?Math.sin(Math.PI*tq)*lf:0, pp=toS(hlLerp(a.x,b.x,eq),hlLerp(a.y,b.y,eq)); trail.push([pp[0],pp[1]-zq*W]) }
     hlBall(x,qx,qy,r*0.55,z*W,trail.length>1?trail:null);
     const Hd=hlHeld(), hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a;
-    hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||evPB.clock(d,f)});
+    hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:M3.rec&&!hlBug.old?spClk(d,f):(Hd&&Hd.clock)||evPB.clock(d,f)});
     const txt=rt&&tr>=1&&k<T.length-2&&P.XI[s].nm[b.s]?String(P.XI[s].nm[b.s]).split(" ").slice(-1)[0]+" on the ball":spText(P,mv,k===T.length-2&&u>0.62?T.length-1:k);   // once it has reached him it is his: the line said the passer's name until the next pass
     if(txt)hlTicker(x,W,H,txt.charAt(0).toUpperCase()+txt.slice(1),8+Math.max(10,Math.round(W/44))*1.7+6);
     if(mv.end==="card"&&k===T.length-2&&u>0.7)hlBanner(x,W,H,"YELLOW CARD",{fill:"#F2C14E"},(u-0.7)/0.3);
@@ -656,6 +656,10 @@ const HL_SPORT=(function(){
   /* what is worth watching in a stretch (hlReel): the move that leads to a moment always; then how near the goal it got, how
      it ended, and a little of chance, so a move shown is not always one that comes to something */
   const beats=(L,d,q)=>spPlan(L,d).moves.map((m,i)=>({a:m.f0*300,b:m.f1*300,w:m.end==="clip"&&Math.abs(m.f1-q.f1)<0.012?9:i===0&&d.seg===0?5:Math.max.apply(null,m.T.map(t=>(m.side===0?t.x:1-t.x)))+(/^(corner|blk|wide|pen|card|off|foul)$/.test(m.end)?0.25:0)+((strHash("beat|"+d.seg+"|"+i)>>>0)%100)/250}));
+  /* television's clock: minutes and seconds, running on through a chance at a second a second from where the play left it, never back */
+  const spMS=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(Math.floor(s%60)).padStart(2,"0"), spK={};
+  const spClk=(d,f)=>{ const g=live.g, k=g.home+"|"+g.away+"|"+(d.seg<9?1:d.seg<18?2:3), s=Math.min(d.seg>=18?7200:5400,(d.seg+f)*300); if(spK.k!==k||s<spK.s-240){ spK.k=k; spK.s=s } else spK.s=Math.max(spK.s,s); spK.c=null; return spMS(spK.s) };
+  const spClkC=c=>{ const now=HLK.now/1000, lo=(c.m-1)*60, ok=spK.k&&typeof live!=="undefined"&&live&&live.g&&spK.k.indexOf(live.g.home+"|"+live.g.away+"|")===0&&Math.abs(spK.s-lo)<300; if(spK.c!==c){ spK.c=c; spK.t=now; spK.b=ok?Math.max(spK.s,Math.min(lo,spK.s+90)):lo+20 } const s=spK.b+Math.max(0,Math.min(30,now-spK.t)); if(ok)spK.s=Math.max(spK.s,s); return spMS(s) };
   const evPB={beats, mode:"pb", rt:true, t0:d=>d.seg*5, span:d=>5, ms:d=>(SP2()?40000:20000),   /* round 108: forty seconds a stretch at the base (Normal plays about 65s: a match in about twenty minutes, every pass at a pace you can follow; Ian: "I would watch full 90 minute matches in Football Manager") */   /* round 103: twenty seconds a stretch at Normal (was twelve), room for the touches */ clock:(d,f)=>Math.min(d.seg>=18?120:90,Math.max(1,Math.floor(d.seg*5+f*5)+1))+"'", skip:d=>!!d.ot};
   const NUM=[1,2,5,6,3,7,4,8,11,9,10];
   /* penalties and red cards: an open-play move first, played in the first part of the clip (pre), then the set piece */
@@ -867,7 +871,7 @@ const HL_SPORT=(function(){
     hlBall(x,qx,qy,r*0.55,z*W,t>0.1?tr:null);
     // the score bug, the commentary, and what happened
     const scored=c.kind==="goal"&&t>=ts, hs=c.sh+(scored&&c.home?1:0), as=c.sa+(scored&&!c.home?1:0);
-    hlBug(x,W,H,{home:c.home0,away:c.away0,hs:hs,as:as,hk:c.kits[0],ak:c.kits[1],clock:c.m+"'"});
+    hlBug(x,W,H,{home:c.home0,away:c.away0,hs:hs,as:as,hk:c.kits[0],ak:c.kits[1],clock:typeof M3!=="undefined"&&M3.rec&&!hlBug.old?spClkC(c):c.m+"'"});
     const said=c.red?t>=c.pre+0.04:t>=ts;
     if(said&&c.text)hlTicker(x,W,H,c.text,8+Math.max(10,Math.round(W/44))*1.7+6);
     if(c.red){ if(said)hlBanner(x,W,H,`RED CARD! ${c.nm||""}`.trim(),{fill:"#E3262F"},(t-c.pre-0.04)/(1-c.pre)); return }
