@@ -8869,6 +8869,19 @@ man-frames (11.7% before), so `sc-motion`'s hockey bar went from 12 to 12.5.
 
 **Open:** `call-impact` (12 games whose replay ends on another score, live too), and the 3D faults at the end of the audit document.
 
+## Round 174 (23 December 2026): the 3D match rebuilt; engine 59 unchanged
+
+What changed is in the two sections below this one (the 3D playtest, and the night of 22 December) and, scored against telecasts, in `docs/BROADCAST-SCORES.md`.
+The tester note is `docs/TESTERS-round174.md`. 3D is still off until a player asks for it.
+
+**What changes for a player who stays in the flat view:** football's Pause pauses; a past season's game page opens its own game (`gpKeyFor`); "The last home game"
+goes on with the press that raised it and, in the pro games, waits for the season's end; names on game pages open the player and Back returns to the same place; a
+closed match can be picked up again; an away side's missed kick is drawn and named for the right side; added time in soccer is called "Added time", not "Extra time"
+(`segLabel`: only a knockout's stretch carries `ot`).
+
+**Checks for the release** (the build in dist/site, 23 December):
+@@CHECKS@@
+
 ## The 3D playtest (branch `playtest-3d`, 22 December 2026, engine 59 unchanged)
 
 - **Heads** (`97_headdata.js`, baked by `tools/heads/bake.py` from MakeHuman's CC0 mesh; `97_heads3d.js`): 3203 points, 30 shapes, 3 skins, about

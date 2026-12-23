@@ -808,7 +808,10 @@ const HL_SPORT=(function(){
       [4,5,6].forEach(i=>z[i][1]+=lean); if(d==="4-3"){ z[4][1]=0.39+lean; z[6][1]=0.61+lean } else if(d==="3-4"){ z[0]=[1,0.44]; z[1]=[1,0.5]; z[2]=[1,0.56]; z[3]=[1,0.635]; z[4]=[1.3,0.365]; z[5]=[4.4,0.46+lean]; z[6]=[4.4,0.55+lean] }
       else if(d==="nickel"){ z[6]=[4.6,slot[1]]; z[4][1]=0.44; z[5][1]=0.56 } else if(d==="dime"){ z[6]=[4.8,slot[1]]; z[4]=wk?[6,wk[1]]:[6,0.4]; z[5][1]=0.5 }
       else if(d==="bear front"){ z[0]=[1,0.45]; z[1]=[1,0.5]; z[2]=[1,0.55]; z[3]=[1,0.62]; z[4]=[1.2,0.38]; z[5]=[3.6,0.47]; z[6]=[3.6,0.56] } else if(d==="cover 2 shell"){ z[7][0]=4.6; z[8][0]=4.6; z[9]=[14,0.27]; z[10]=[14,0.73] } else if(d==="single-high"){ z[9]=[15,0.5]; z[10]=[6.2,0.64] }
-      z[7][1]=O[2][1]+0.012; z[8][1]=O[3][1]-0.012; D=z }
+      z[7][1]=O[2][1]+0.012; z[8][1]=O[3][1]-0.012;
+      /* a back who gets the sack has crept in before the snap (he lined up on his receiver, 22 yards wide, and was still five yards off at the whistle); the safety on his side takes the receiver */
+      if(pl.t==="sack"&&pl.by>6){ const k=pl.by, e=z[k][1]>=0.5?1:-1; if(k<9){ const f=(z[9][1]-z[10][1])*e>0?9:10; z[f]=[8,z[k][1]] } z[k]=[k<9?2.6:4.2,0.5+e*(k<9?0.16:0.12)] }
+      D=z }
     return pl._sh=[O,D] }
   function fbForm(c,pl){ if(ENGINE_V<34||!c.tm||pl.t==="pen"||pl.t==="kneel")return null; const B=fbBook(c.tm), h=strHash("call|"+c.tm+"|"+c.start+"|"+(c.plays||[]).indexOf(pl))>>>0, f=FB_FORM[fbPick(B.fw,h)], sub=f[1][fbPick(B.sub[FB_FORM.indexOf(f)],h>>>5)], dh=k=>strHash("dbook|"+(c.opp||"")+"|"+k)>>>0;
     return {sub,dfn:FB_FRONT[fbPick(FB_FRONT.map((x,i)=>1+dh(i)%9),h>>>17)]} }

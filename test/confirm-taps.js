@@ -226,6 +226,8 @@ const keys=p=>p.evaluate(()=>Object.keys(localStorage).filter(k=>/slot\d$/.test(
     const n=await p.evaluate(async()=>{ S.watchMode="never"; let g=0; while(SEA.phase!=="done"&&g++<5000)simAdvance(); await new Promise(r=>setTimeout(r,300)); openOffseason(); render(); return nflDraftClass(U,dnTeam()).list.length });
     ok(n>R*30,`${f}: draft class of ${n} in a browser`);
     // selectors, not element handles: each tap re-renders the page, and a held handle can point at the old one
+    // round 174: "The last home game" stands in front of a pro offseason; a player presses through it, a name at a time
+    for(let k=0;k<30&&!(await p.$('[data-dnopen]'));k++){ const nx=p.getByRole('button',{name:/^(next name|carry on)/i}).first(); if(!(await nx.count()))break; await nx.click(); await p.waitForTimeout(250) }
     const open=await p.$('[data-dnopen]'); ok(!!open,`${f}: no way into draft night`); if(!open){ await ctx.close(); continue }
     await p.click('[data-dnopen]'); await p.waitForTimeout(300);
       // The room opens on the picks BEFORE yours. "Start the draft" / "Next pick" advance one at a time and
