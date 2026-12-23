@@ -733,12 +733,14 @@ function m3Cam(w,T,dt,men,bl){ if(M3.ask)return m3AskCam(w); if(M3.op&&M3.show.h
     else if(K==="football"&&hint.los!=null){ sh="beh"; az=(hint.dir>0?-Math.PI/2:Math.PI/2)+0.13; const up=bl&&bl[1]>2.4?1:0, dn=bl&&M3.lx0!=null?m3ck((hint.dir*(bl[0]-M3.lx0)-2)/10,0,1):0; if(bl&&!(M3.camS&&M3.camK==="beh")||bl&&hint.pre)M3.lx0=bl[0]; el=(hint.pre?14.5:13)+7*Math.max(up,dn*0.4); hw=(hint.pre?(narrow?9:11.4):m3ck(hw*0.66,narrow?7:8.4,narrow?9.4:11.4))+up*2.4; look=1.0; const bx=bl?bl[0]:0, bk=hint.dir; f[0]=(ah?ah.x:bx)+bk*3; f[2]*=0.72 }
     else { sh="side"; f[0]*=0.97; f[2]=f[2]*(hint.fo?0.9:0.55) }
     /* the half court, as television holds it: from just behind the baseline to a step outside the arc, so the basket never leaves the picture; the camera only leans with the ball */
-    if(K==="basketball"&&sh==="side"){ const X=C.len/2, a=Math.abs(f[0]), d=f[0]<0?-1:1, z=hlEase(m3ck((a-1.2)/3.6,0,1)), hx=X-6.5+m3ck((a-(X-6.5))*0.22,-1.1,0.9); f[0]=hlLerp(f[0],d*hx,z); hw=hlLerp(Math.max(hw,narrow?6.4:8.4),narrow?6.6:8.7,z); f[2]*=hlLerp(1,0.6,z) }
+    if(K==="basketball"&&sh==="side"){ const X=C.len/2, a=Math.abs(f[0]), d=f[0]<0?-1:1, z=hlEase(m3ck((a-1.2)/3.6,0,1)), hx=X-6.5+m3ck((a-(X-6.5))*0.22,-1.1,0.9); f[0]=hlLerp(f[0],d*hx,z); hw=hlLerp(Math.max(hw,narrow?6.4:8.4),narrow?6.6:8.7,z); f[2]*=hlLerp(1,0.6,z);
+      /* and from where television stands: up in the lower bowl on a long lens, the far sideline a fifth of the way down, the floor filling the rest (it stood low, and the crowd was two fifths of the picture) */
+      if(!M3.oldK){ el=23; look=0.35; f[2]=f[2]*0.35+0.3 } }
     /* round 174: a kick or a bomb goes up out of the picture unless the camera goes with it (a kickoff was 3.4 seconds of grass) */
     if(K==="football"&&bl&&(sh==="side"||sh==="tv")){ const y=Math.max(bl[1],ah?ah.y:0), up=m3ck((y-3.5)/14,0,1); M3.kup=up>0?1:Math.max(0,(M3.kup||0)-dt*0.8); if(up>0){ hw=Math.max(hw,hlLerp(12,narrow?21:31,up)); look=Math.max(look,y*0.47) } } else M3.kup=K==="football"&&hint.fg&&hint.kq>0?1:0 }
   let S=M3.camS; const cut=!S||M3.camK!==sh||S.dir!==(hint.dir||0); if(cut)S=M3.camS={x:f[0],z:f[2],hw,el,az,look,dir:hint.dir||0,y:0}; else { const k=Math.min(1,dt*(sh==="field"?3.6:sh==="fg"&&hint.kq>0?7:M3.kup?4.5:2.6)), kz=Math.min(1,dt*(K==="hockey"&&hw>S.hw?3:M3.kup?3.4:1.1)); S.x+=(f[0]-S.x)*k; S.z+=(f[2]-S.z)*k; S.hw+=(hw-S.hw)*kz; S.el+=(el-S.el)*kz; S.look+=(look-S.look)*k }
   if(sh==="side"){ const mx=C.len/2+C.stand[0]*0.4-S.hw*0.75; if(mx>0)S.x=m3ck(S.x,-mx,mx) }
-  const fov=C.fov, D=S.hw/(Math.tan(fov*Math.PI/360)*asp), e=S.el*Math.PI/180, at=[S.x,S.look,S.z], eye=[S.x+Math.sin(S.az)*Math.cos(e)*D,S.look+Math.sin(e)*D,S.z+Math.cos(S.az)*Math.cos(e)*D]; if(sh==="side"&&!narrow)eye[0]*=0.93;
+  const fov=K==="basketball"&&sh==="side"&&!M3.oldK?21:C.fov, D=S.hw/(Math.tan(fov*Math.PI/360)*asp), e=S.el*Math.PI/180, at=[S.x,S.look,S.z], eye=[S.x+Math.sin(S.az)*Math.cos(e)*D,S.look+Math.sin(e)*D,S.z+Math.cos(S.az)*Math.cos(e)*D]; if(sh==="side"&&!narrow)eye[0]*=0.93;
   return {eye,at,fov,cut,k:sh} }
 /* ---- the moment after a score: the celebration runs on, then the same seconds again, slowly, from a camera by the goal.
    The game's clock stands still meanwhile (the clip's start or the stretch's is moved along with the real one), so nothing

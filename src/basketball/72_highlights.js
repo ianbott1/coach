@@ -277,6 +277,21 @@ const HL_SPORT=(function(){
     const made=a.t==="make", z0=m3Shot(M(att[me]),made,h4("s"+k)), f=ck(0.47*aS/-z0.t0,0,1); if(t<z0.t0*f)return hold(z0.t0*f,t);
     const z=m3Shot(S0(k),made,h4("s"+k)), P=z.P.map(q=>[q[0]*f].concat(q.slice(1))); if(t<0)return {p:F(m3Fly(P,t)),shot:1}; if(made)return {p:F(m3Drop(t)),mk:1};
     return board(t,Tr,P[P.length-1],Q,got) }
+  /* the rest of a telecast's score bug: the shot clock, each side's fouls this half (or quarter) and its timeouts, all as they stand at this
+     moment of the picture and never ahead of it. Fouls: what the stretches before came to, and in this one the ones seen (a trip to the line,
+     a basket and one) with the common fouls spread over it */
+  function pbBugOf(d,plan,pi,u,f,acts,G,tw,PT){
+    const D=live.drives||[], per=z=>z.seg>=8?"o"+z.seg:Math.floor(z.seg/(BB.quarters?2:4)), P0=per(d), prev=D.filter(z=>z.seg<d.seg&&z.fouls), last=prev[prev.length-1], old=prev.filter(z=>per(z)!==P0).pop(), z0={home:0,away:0};
+    const FT=(p,side,upto)=>p.acts.reduce((n,a,k)=>n+((a.t==="ft"||a.and1)&&p.side!==side&&k<upto?1:0),0), na=acts.length, seenK=u<tw?0:Math.min(na,Math.floor((u-tw)/(1-tw)*na)+1);
+    const fl=["home","away"].map((s,i)=>{ if(!d.fouls)return 0; const a=(last?last.fouls:z0)[s]||0, b=(old?old.fouls:z0)[s]||0, all=plan.P.reduce((n,p)=>n+FT(p,i,99),0); let see=0; for(let j=0;j<=pi;j++)see+=FT(plan.P[j],i,j<pi?99:seenK);
+      return Math.max(0,a-b+Math.min((d.fouls[s]||0)-a,see+Math.floor(Math.max(0,(d.fouls[s]||0)-a-all)*f))) });
+    const to=["home","away"].map(s=>{ let n=BB_GD.timeouts; D.forEach(z=>{ if(z.seg<=d.seg)(z.ev||[]).forEach(e=>{ if(e.k==="to"&&e.side===s&&e.left!=null&&(z!==d||((e.u||0)%100)/100<=f))n=Math.min(n,e.left) }) }); return n });
+    /* the shot clock: 24 or 30 when they get it, 14 or 20 for an offensive rebound, off when the period has less left than it does */
+    let sc=null; if(PT){ const full=BB.quarters?24:30, again=BB.quarters?14:20, ks=u<tw?-1:Math.min(na-1,Math.floor((u-tw)/(1-tw)*na)), ph=ks<0?0:((u-tw)/(1-tw)*na)-ks, a=ks>=0?acts[ks]:null; let from=0, n=full;
+      for(let k=0;k<=ks;k++)if(acts[k].t==="miss"&&acts[k].reb==="off"&&(k<ks||ph>=0.8)){ from=tw+(1-tw)/na*(k+0.8); n=again }
+      const over=a&&ks===na-1&&ph>=(a.t==="to"?0.45:0.78); sc=a&&a.t==="ft"?null:over?full:Math.max(1,Math.ceil(n-(u-from)*G));
+      const L=clockAt(d.seg,f), q=/(\d+):(\d+)/.exec(L); if(q&&sc!=null&&+q[1]*60+ +q[2]<sc)sc=null }
+    const lim=BB.quarters?5:7; return {sc,fl,bon:fl.map((n,i)=>fl[1-i]>=lim),to,max:BB_GD.timeouts} }
   function pbDraw(x,W,H){
     const PB=live.pb, d=PB.d, plan=pbPlan(d), el=PB.frozen!=null?PB.frozen:Date.now()-PB.at, ZR=pbShare(d,plan,el/Math.max(1,PB.ms)), f=Math.max(0,Math.min(0.9999,ZR[0])), T=f*plan.tot; hlReelCut("b|"+d.seg,ZR[1],ZR[2]); hlPage(()=>{ PB.tShown=T; PB.tD=d });   /* round 136: what the court has drawn (liveStats, liveLines) */
     const g=live.g, kits=hlKits(g.home,g.away), r=Math.max(5,W/80);
@@ -428,7 +443,7 @@ const HL_SPORT=(function(){
     let [qx,qy]=P(W,H,c,ball[0],ball[1]); const bo=B3?(B3.p?B3.p[2]/((M3.world&&M3.world.mx)||0.03):0):held?Math.abs(Math.sin(Date.now()/140))*r*1.3:lift;
     if(B3){} else if(held){ qx+=(home?1:-1)*r*0.15; qy+=r*0.75 }
     hlBall(x,qx,qy,r*0.62,bo,null,{fill:"#E8702A",ring:"#2a1406"});
-    hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:clk});
+    hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:clk,bk:typeof M3!=="undefined"&&M3.rec&&typeof BB_GD!=="undefined"&&!hlBug.old?pbBugOf(d,plan,pi,u,f,acts,G,tw,PT):null});
     hlTicker(x,W,H,top,8.01);   // top right: the score bug has the left
     if(end){ const key=pi+"|"+end; if(pbDraw._b!==key){ pbDraw._b=key; pbDraw._b0=Date.now(); if(typeof hlStatNow==="function")hlStatNow() } hlBanner(x,W,H,end,endInk&&endInk!=="#fff"?{fill:endInk}:null,Math.max(0,(Date.now()-pbDraw._b0)/1200)) }
     /* the 3D view: the same seconds again after a dunk, a basket and the foul, or one three in five, never two of them close together */
