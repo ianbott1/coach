@@ -544,10 +544,10 @@ const HL_SPORT=(function(){
       x.beginPath(); x.rect(X0,Y0,bw,bh); x.fill(); x.stroke();
       const cx=X0+bw/2, gy=Y0+bh*0.88, cb=Y0+bh*0.6, half=bw*0.17, sc=half/0.05;
       x.strokeStyle="#F2D24B"; x.lineWidth=3; x.beginPath(); x.moveTo(cx,gy); x.lineTo(cx,cb); x.moveTo(cx-half,cb); x.lineTo(cx+half,cb); x.moveTo(cx-half,cb); x.lineTo(cx-half,Y0+bh*0.08); x.moveTo(cx+half,cb); x.lineTo(cx+half,Y0+bh*0.08); x.stroke();
-      const side=(by-0.5)*(c.home?-1:1), bxI=cx-side*sc, far=Math.pow(u,1.3), byI=hlLerp(gy+bh*0.05,cb-bh*(c.kind==="fg"?0.22:0.18),Math.min(1,u*1.15)), br=hlLerp(bw*0.07,bw*0.022,far);
+      const side=by-0.5, bxI=cx+side*sc, far=Math.pow(u,1.3), byI=hlLerp(gy+bh*0.05,cb-bh*(c.kind==="fg"?0.22:0.18),Math.min(1,u*1.15)), br=hlLerp(bw*0.07,bw*0.022,far);
       x.beginPath(); x.ellipse(Math.max(X0+br,Math.min(X0+bw-br,bxI)),byI,br,br*0.7,0,0,Math.PI*2); x.fillStyle="#8A5428"; x.fill(); x.strokeStyle="#2a1406"; x.lineWidth=1; x.stroke(); x.restore() }
     const top=`${c.ot?"Overtime":"Q"+c.q} \u00b7 ${c.kicker?c.kicker+", ":""}${c.xp?"extra point":c.dist+"-yard field goal try"}`;
-    const end=t>=tEnd?(c.kind==="fg"?c.xp?"The extra point is good":"IT'S GOOD!":(c.xp?"EXTRA POINT NO GOOD! Wide ":"NO GOOD! Wide ")+(c.wide*(c.home?-1:1)>0?"left":"right")):null;
+    const end=t>=tEnd?(c.kind==="fg"?c.xp?"The extra point is good":"IT'S GOOD!":(c.xp?"EXTRA POINT NO GOOD! Wide ":"NO GOOD! Wide ")+(c.wide<0?"left":"right")   /* from behind the kicker, both ways up the field: an away side's misses were called to the wrong side */):null;
     hlCaption(x,W,H,fbTop(c,top,{pos:c.home?0:1,t:top.replace(/^[^\u00b7]*\u00b7 /,"")}),end,c.kind==="fg"?ink:null); fbFeedEnd(c,end);
   }
   /* ---- round 99 (Ian: "they should look like I showed up to watch the match"): in Full match every drive is played on
