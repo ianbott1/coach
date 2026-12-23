@@ -321,6 +321,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     if(m.end==="clip")return c.kind==="goal"?{side:null,kind:"faceoff",zone:"centre"}:((c.e.u||0)%100)<HP_RATE.freeze*100?{side:null,kind:"faceoff",zone:"d",def:o}:{side:o,kind:"won"};
     if(m.end==="icing")return {side:null,kind:"faceoff",zone:"d",def:s}; if(m.end==="off")return {side:null,kind:"faceoff",zone:"n"};
     if(m.end==="pen")return {side:null,kind:"faceoff",zone:"d",def:m.pen};   // the side short a man defends the draw
+    if(m.end==="hold")return {side:s,kind:"won"};
     if(m.end==="wide")return {side:m.wo?o:s,kind:"won"};   // round 121: wide, round the boards to whoever gets there
     return {side:o,kind:"won"} }
   function hpPlan(L,d){
@@ -376,6 +377,8 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
       const after=m=>{ const a=hpAfter(m); return a.side==null?(r()<0.5?0:1):a.side };
       while(pool.length){ let j=pool.findIndex(m=>m.side===side); if(j<0){ j=0; G.seq.push({side:side,end:"lost"}); side=1-side } const m=pool.splice(j,1)[0]; G.seq.push(m); m.next=after(m); side=m.next }
       if(G.q.a){ if(G.q.a.side!==side){ if(G.q.f1-G.q.f0<0.03*(G.seq.length+2))G.q.a.steal=1; else G.seq.push({side:side,end:"lost",next:1-side}); side=1-side } G.seq.push(G.q.a); G.q.a.next=after(G.q.a); side=G.q.a.next }   // no room for a move of theirs: a takeaway on the spot
+      /* the time left after the stretch's last chance is played too (23 December): with no move of its own the man on the puck stood on it for up to half a minute */
+      if(!G.q.a&&!G.seq.length&&!hpPlan.old){ const rm=G.q.f1-G.q.f0, n=rm>0.012?Math.max(1,Math.round(rm/0.09)):0; for(let k=0;k<n;k++){ const last=k===n-1; G.seq.push({side:side,end:last?"hold":"lost",next:last?side:1-side}); if(!last)side=1-side } }
       G.seq.forEach(m=>{ if(m.next==null)m.next=1-m.side; m.nT=m.end==="clip"?2+ri(2):2+(r()<0.4?1:0)+(m.cy?2:0)+(m.end==="blk"||m.end==="wide"?1:0) }) });
     const moves=[];
     const toRink=(s,a,y)=>s===0?[1-a,1-y]:[a,y];   // the home side attacks left
@@ -384,6 +387,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
       let sp; if(m.end==="clip")sp=[m.ea,m.ey];
       else if(m.end==="forced")sp=[0.12+r()*0.16,r()<0.5?0.12:0.88];   // lost behind or along our own boards
       else if(m.end==="killed")sp=[0.6+r()*0.06,0.25+r()*0.5];          // stood up at their blue line
+      else if(m.end==="hold")sp=[0.42+r()*0.2,0.2+r()*0.6];
       else if(m.end==="icing")sp=[0.3+r()*0.1,0.3+r()*0.4];
       else if(m.end==="off")sp=[0.67,0.3+r()*0.4];
       else if(m.end==="pen")sp=[0.3+r()*0.5,0.2+r()*0.6];
@@ -404,17 +408,17 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
       const e=T[T.length-1]; if(m.end==="forced"||m.end==="killed"||m.end==="lost"||m.end==="pen"||m.end==="blk"||m.end==="wide"&&m.wo){ const S=hpShape(e.a,e.ay).D; m.by=hpNear(S,e.a,e.ay,-1,shortAt(1-s,e.f)) }
       if(m.end==="pen"){ const o=hkOffender(m.pen?g.away:g.home,m.e), j=oSix.idx?oSix.idx.indexOf(o):-1; if(j>0)m.by=j }
       // a hit on our man along the way
-      if(hits[s].length&&T.length>2&&m.end!=="clip"){ hits[s].pop(); const k=1+ri(T.length-2), S=hpShape(T[k].a,T[k].ay).D; T[k].hit=hpNear(S,T[k].a,T[k].ay,-1,shortAt(1-s,T[k].f)) }
+      if(hits[s].length&&T.length>2&&m.end!=="clip"&&m.end!=="hold"){ hits[s].pop(); const k=1+ri(T.length-2), S=hpShape(T[k].a,T[k].ay).D; T[k].hit=hpNear(S,T[k].a,T[k].ay,-1,shortAt(1-s,T[k].f)) }
       /* round 111: in real time a leg of five or six seconds left the man on the puck crawling; the puck moves on every three
          seconds or so (passes in between, on their own dice so the counted events don't move) */
       if(HP2()&&evPB.rt){ const rf=mulberry32(strHash("hpf|"+g.home+"|"+d.seg+"|"+fA)>>>0);
-        for(let k=T.length-2;k>=0;k--){ const A=T[k], B=T[k+1]; if(A.k==="ice"||A.k==="shot"||A.k==="faceoff"||B.k==="ice"&&!(HP34()&&m.end==="wide"))continue; const Ls=(B.f-A.f)*300, n=Math.min(3,Math.floor(Ls/3.2)); if(n<1)continue;
+        for(let k=T.length-2;k>=0;k--){ const A=T[k], B=T[k+1]; if(A.k==="ice"||A.k==="shot"||A.k==="faceoff"||B.k==="ice"&&!(HP34()&&m.end==="wide"))continue; const Ls=(B.f-A.f)*300, n=Math.min(hpPlan.old?3:9,Math.floor(Ls/3.2)); if(n<1)continue;
           const add=[]; for(let j=1;j<=n;j++){ const t=j/(n+1), a=cl(hlLerp(A.a,B.a,t)+(rf()-0.5)*0.08), ay=cl(hlLerp(A.ay,B.ay,t)+(rf()-0.5)*0.36); add.push({a,ay,f:hlLerp(A.f,B.f,t),k:"pass"}) }
           let prv=A.s; add.forEach(q=>{ const [x,y]=toRink(s,q.a,q.ay); q.x=x; q.y=y; q.s=hpNear(hpShape(q.a,q.ay).A,q.a,q.ay,prv,shortAt(s,q.f)); prv=q.s });
           T.splice(k+1,0,...add) } }
       if(HP34()&&T[0].k==="faceoff"&&T.length>1)T[0].f=fA+Math.min(0.0025,(T[1].f-fA)*0.2);   // the lines set and the puck on the dot before anybody wins it
       moves.push({side:s,end:m.end,m:m,T:T,f0:fA,f1:fB,six,oSix,short,oShort:shortAt(1-s,fA)});
-      const nx=hpAfter(m); ball={side:m.next,kind:nx.kind,x:e.x,y:e.y,by:nx.kind==="won"?m.by:null,fo:nx.kind==="faceoff"?1:0};
+      const nx=hpAfter(m); ball={side:m.next,kind:nx.kind,x:e.x,y:e.y,by:nx.kind==="won"?m.end==="hold"?e.s:m.by:null,fo:nx.kind==="faceoff"?1:0};
       if(nx.kind==="faceoff"){ if(nx.zone==="centre"){ ball.x=0.5; ball.y=0.5 } else if(nx.zone==="n"){ const [x,y]=toRink(s,0.61,e.ay<0.5?0.24:0.76); ball.x=x; ball.y=y } else { const df=nx.def, [x,y]=toRink(df,0.19,e.ay<0.5?0.24:0.76); ball.x=x; ball.y=y } }
       if(m.end==="clip"&&nx.kind==="won"){ const [x,y]=toRink(1-s,0.12,0.5); ball.x=x; ball.y=y } };
     seqs.forEach(G=>{ const q=G.q, n=G.seq.length; if(!n)return; const W2=G.seq.reduce((t,m)=>t+m.nT,0); let at=q.f0;
@@ -442,7 +446,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     return row("Shots",o[1].sog,o[0].sog)+row("Power play",o[1].ppg+"/"+o[1].pp,o[0].ppg+"/"+o[0].pp)+row("PIM",o[1].pim,o[0].pim)+row("Hits",o[1].hit,o[0].hit)+(HP34()?row("Blocked shots",o[1].blk,o[0].blk)+row("Missed the net",o[1].wide,o[0].wide):"") }   // the away side on the left, as hockey's scoreboard has it
   function hpText(P,mv,k){ const S=mv.six, O=mv.oSix, t=mv.T[k], a=hpWho(S,t.s), nx=mv.T[k+1], b=nx?hpWho(S,nx.s):"";
     if(k===mv.T.length-1){ const by=mv.m.by!=null?hpWho(O,mv.m.by):"";
-      if(mv.end==="clip")return ""; if(mv.end==="blk")return `${by} blocks the shot from ${hpWho(S,mv.T[mv.T.length-2].s)}`; if(mv.end==="wide"){ const sh=hpWho(S,mv.T[mv.T.length-2].s); return mv.m.wo?`${sh} shoots wide, ${by} gathers it behind the net`:`${sh} shoots wide, ${a} wins it back behind the net` } if(mv.end==="forced")return `${by} forces a giveaway from ${a}`; if(mv.end==="killed")return `${by} stands up ${a} at the line`;
+      if(mv.end==="clip")return ""; if(mv.end==="hold")return ""; /* nothing happened: no line in the feed */ if(mv.end==="blk")return `${by} blocks the shot from ${hpWho(S,mv.T[mv.T.length-2].s)}`; if(mv.end==="wide"){ const sh=hpWho(S,mv.T[mv.T.length-2].s); return mv.m.wo?`${sh} shoots wide, ${by} gathers it behind the net`:`${sh} shoots wide, ${a} wins it back behind the net` } if(mv.end==="forced")return `${by} forces a giveaway from ${a}`; if(mv.end==="killed")return `${by} stands up ${a} at the line`;
       if(mv.end==="icing")return `Icing`; if(mv.end==="off")return `${a} is offside`; if(mv.end==="pen")return mv.m.text||`Penalty: ${by}, two minutes`;
       return `${by} picks it off ${a}` }
     if(t.hit!=null)return `Big hit on ${a} by ${hpWho(O,t.hit)}`;
@@ -570,7 +574,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     hlBall(x,qx,qy,r*0.5,0,null,{kind:"puck"});
     const Hd=hlHeld(), hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a;
     hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||evPB.clock(d,f),bk:M3.rec&&!hlBug.old&&d.seg<SEGS?hpBugOf(d,f):null});
-    let txt=k===0&&a.k==="faceoff"&&f<T[0].f+0.0015?"Faceoff":hpText(P,mv,b.hit!=null&&tr>0.9&&rt&&!hpDraw.old?k+1:k===T.length-2&&u>0.6?T.length-1:k); const sh0=P.shortAt(0,f), sh1=P.shortAt(1,f);
+    let txt=k===0&&a.k==="faceoff"&&f<T[0].f+0.0015?"Faceoff":hpText(P,mv,b.hit!=null&&tr>0.9&&rt&&!hpDraw.old?k+1:k===T.length-2&&u>0.6&&mv.end!=="hold"?T.length-1:k); const sh0=P.shortAt(0,f), sh1=P.shortAt(1,f);
     if(sh0||sh1)txt=(txt?txt+" · ":"")+"Power play, "+(sh0?g.away:g.home);
     if(txt)hlTicker(x,W,H,txt.charAt(0).toUpperCase()+txt.slice(1),8+Math.max(10,Math.round(W/44))*1.7+6);
     // round 111 (Ian: a play by play in every sport, synced): each move's end as it is shown, by name

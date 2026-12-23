@@ -5,7 +5,12 @@
 Ian is asleep. Branch `playtest-3d`, worktree `.claude/worktrees/match-3d`. The loop: film a whole game, score it, build the worst three, film it again.
 Never stop at the end of the list: film another game, find what breaks the illusion, build that.
 
-Next action (23 December, 04:00): bodies and the ball, measured then built, worst first: soccer's ball taken 1 to 3 m from the foot; tacklers who
+Next action (23 December, 06:15): (1) soccer's TV camera shows about 30 m of pitch, a broadcast 45 to 50: widen it on a wide screen in `m3Cam`
+(`C.zoom`, soccer), keep the phone close, compare a film. (2) Freeze and film all seven whole games, score them in `docs/BROADCAST-SCORES.md`
+(not started), run the test pass below once, cut `dist/try10`, write the report. Done since 04:00: men have bodies, tackles land, shirts and score bugs
+as television has them, football's clock, the closing scene, the breaks between periods (`97_ending3d.js`), hockey's dead time after a chance.
+
+Earlier (04:00): bodies and the ball, measured then built, worst first: soccer's ball taken 1 to 3 m from the foot; tacklers who
 stay on their feet (3 of 9 go down); kicks and punts caught 1.6 m from the body; feet sliding in a pile. One probe a sport, about a minute, on the
 baseline seed. Build until about 08:00. Then freeze: film all seven whole games on the frozen build (same teams, seed 11), score them in
 `docs/BROADCAST-SCORES.md`, one test pass (deadnames, plclick, sc-clipjoin, full-order, fb-clips, fb-headclock, three-d-*, hk-ot alone, seven fast
