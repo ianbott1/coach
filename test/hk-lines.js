@@ -13,7 +13,7 @@ for(const team of ['Boston','Edmonton','Toronto','Dallas']){ A.newDynasty(team,5
     const R=A.SEA.roster[c.tm]||[], P=6, second=[1,2,3,4,5].some(k=>{ const nm=c.an[k]&&c.an[k][1]; return nm&&R.some((p,i)=>p&&i>=P&&i<2*P&&String(p.n).split(' ').slice(-1)[0]===nm&&A.shirtNo(c.tm,i)===c.an[k][0]) }); if(second)o.second++;
     if(c.kind!=='goal')return; const N=A.hkGoalNames(c.tm,c.e); if(N.depth){ o.depth++; if(!c.an[3]&&!c.an[4]&&!c.an[5])o.depthBlank++; return }
     o.goals++; const sh=c.an[c.rec[c.rec.length-1]]; if(sh&&sh[1]===String(N.n).split(' ').slice(-1)[0])o.shooterOk++;
-    if(N.a){ o.ast++; const an=String(N.a).split(' ').slice(-1)[0], k=c.an.findIndex(x=>x&&x[1]===an); if(k>0){ o.astOn++; if(c.rec.length>=2&&c.rec[c.rec.length-2]===k)o.astPass++ } } }) }) })) }
+    if(N.a){ o.ast++; const an=String(N.a).split(' ').slice(-1)[0], k=c.an.findIndex(x=>x&&x[1]===an); if(k>0){ o.astOn++; if(c.rec.length>=2&&c.rec[c.rec.length-2-(c.own||0)]===k)o.astPass++ } } }) }) })) }
 console.log(JSON.stringify(o));
 ok(o.goals>20&&o.shooterOk===o.goals,`the shooter is the scorer (${o.shooterOk} of ${o.goals})`);
 ok(o.astOn===o.ast,`the assist is on the ice (${o.astOn} of ${o.ast})`);

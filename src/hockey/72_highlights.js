@@ -8,6 +8,15 @@ const HL_SPORT=(function(){
   const ATT=[[0.08,0.5],[0.63,0.3],[0.63,0.7],[0.8,0.5],[0.84,0.2],[0.84,0.8]];
   const DEF=[[0.92,0.5],[0.86,0.38],[0.86,0.62],[0.8,0.5],[0.72,0.25],[0.72,0.75]];
   const UNIT={C:3,LW:4,RW:5,D:1,D2:2}, GOAL=0.91, net=[0.47,0.53];
+  /* the ways a chance comes about (23 December 2026). Every power-play chance was one picture, every point shot another, every rush a third (four paths for the 93
+     shots of three matches), whatever the words said. [the puck's stops, how many of the last legs the shooter carries it, 1: the last leg is a shot tipped or loose
+     in front, its family]; a: 0 his own end, 1 the other, y above a half his strong side. The word list says which of them a line can be */
+  const HK_LOOK={alone:[[[0.34,0.42],[0.58,0.52],[0.865,0.5]],1,0,"rush"], two:[[[0.48,0.66],[0.78,0.74],[0.855,0.35]],0,0,"rush"], wide:[[[0.42,0.5],[0.67,0.84],[0.85,0.47]],0,0,"rush"], drop:[[[0.46,0.4],[0.74,0.7],[0.71,0.44]],0,0,"rush"],
+    trail:[[[0.4,0.62],[0.69,0.2],[0.765,0.6]],0,0,"rush"], behind:[[[0.7,0.76],[0.945,0.84],[0.965,0.5],[0.865,0.45]],0,0,"cycle"], wrap:[[[0.72,0.8],[0.95,0.72],[0.968,0.46],[0.9,0.35]],2,0,"cycle"], walk:[[[0.69,0.7],[0.925,0.87],[0.872,0.6]],1,0,"cycle"],
+    half:[[[0.93,0.84],[0.8,0.85],[0.8,0.52]],0,0,"cycle"], tip:[[[0.9,0.86],[0.655,0.64],[0.865,0.51]],0,1,"point"], jam:[[[0.92,0.84],[0.68,0.6],[0.893,0.54]],0,1,"point"], point:[[[0.92,0.84],[0.79,0.86],[0.67,0.4]],0,0,"point"], dd:[[[0.84,0.86],[0.655,0.7],[0.665,0.34]],0,0,"point"],
+    seam:[[[0.655,0.52],[0.79,0.82],[0.805,0.22]],0,0,"pp"], bump:[[[0.655,0.48],[0.8,0.85],[0.8,0.5]],0,0,"pp"], umb:[[[0.79,0.84],[0.655,0.52],[0.775,0.2]],0,0,"pp"], low:[[[0.79,0.84],[0.935,0.74],[0.855,0.4]],0,0,"pp"]};
+  const hkLooks=(T,pp)=>/point shot|deflect/.test(T)?["tip"]:/in alone/.test(T)?["alone"]:/two-on-one/.test(T)?["two"]:/wraparound/.test(T)?["wrap"]:/from the circle/.test(T)?["seam","umb"]:/rebound|loose puck|crease|out of mid-air|off a skate/.test(T)?["jam","tip","walk"]:/screen/.test(T)?["point","dd"]:/sliding across|full stretch/.test(T)?["seam","two","trail","low"]
+    :pp?["seam","bump","umb","low","dd","tip"]:["wide","drop","trail","wide","behind","walk","half","point","dd","two"];
   const unitOf=u=>{ const x=u%100; return x<30?"C":x<52?"LW":x<74?"RW":x<88?"D":"D2" };
   const HL_CM=(typeof window!=="undefined"&&window.HLCM)||1;
   /* round 104: one rule for when a side is short a man, for the clips and the play between them. The engine places a
@@ -98,7 +107,7 @@ const HL_SPORT=(function(){
     // a stop's are written from the stop itself (below: the shot's man first, the goalie in net), under the shooter's club as the
     // feed shows it (Muse: names under the wrong club; a stop took any big save's words at its minute, either side's)
     const V44=hkV44(), row=V44&&kind!=="goal"?null:rows.find(x=>x.m===hkEvClk(e,L&&L.drives)&&(!V44||x.team===tm)&&(kind==="goal"?/GOAL|EMPTY/.test(x.tag):!x.tag&&/save|robs|denied|gloves|stretches/i.test(x.text)));
-    let text=row?row.text:""; const T=text.toLowerCase();
+    let text=row?row.text:"", T=text.toLowerCase(); if(V44&&kind==="save"&&!e.so)try{ const o=attSide==="home"?g.away:g.home, Q=(SEA.roster&&SEA.roster[o])||[]; T=hkSaveText44(Q[hkNetIdx(g,L.drives,d,attSide==="home"?"away":"home",L)],shooter,u,g).toLowerCase() }catch(er){}
     let plan=e.so?"so":e.en?"en":e.pp?"pp":/tips|point/.test(T)?"point":/two-on-one|walks in alone/.test(T)?"rush":/jams|crease|loose puck|bats|skate/.test(T)?"cycle":/one-times|circle/.test(T)?"pp"
       :["rush","cycle","point","pp"][Math.floor(r()*4)];
     const s=r()<0.5?0:1, sy=s?0.72:0.28;
@@ -109,11 +118,13 @@ const HL_SPORT=(function(){
     else if(plan==="point")W=[[0.74,s?0.85:0.15],[0.65,s?0.68:0.32],[0.84,0.5]];
     else if(plan==="pp")W=[[0.65,0.5],[0.78,s?0.82:0.18],[0.82,s?0.7:0.3]];
     else W=[[0.35,0.5],[0.55,0.5+(r()-0.5)*0.3]];   // empty net: from anywhere
+    let own=0, tip=0; if(V44&&plan!=="so"&&plan!=="en"){ const q=mulberry32(strHash("look|"+(e.m||0)+"|"+u+"|"+attSide+"|"+tm)>>>0), A=hkLooks(T,!!e.pp), K=HK_LOOK[A[Math.floor(q()*A.length)%A.length]], up=q()<0.5;
+      W=K[0].map(([a,y],i,Z)=>{ const z=i===Z.length-1?0.6:1, y1=y+(q()-0.5)*0.1*z; return [Math.min(0.97,a+(a>0.92?0:(q()-0.5)*0.04*z)),Math.max(0.05,Math.min(0.95,up?y1:1-y1))] }); own=K[1]; tip=K[2]; plan=K[3] }
     // round 104: a side short a man (a penalty in the last two minutes) has no sixth skater on the ice
     const penA=e.so?null:hkShort(L,attSide,e.m||0), penD=e.so?null:hkShort(L,attSide==="home"?"away":"home",e.m||0), ot=hkOT(d);
     const nA=ot?(penA?2:penD?1:2):penA?1:0, nD=ot?(penD?2:penA?1:2):(penD||e.pp)?1:0, shortA=nA>0, OA=hpOut(nA);
     let sIdx=UNIT[unit]||3; const sWas=sIdx; if(OA.has(sIdx))sIdx=sIdx===5?4:1;
-    const rec=W.map((w,i)=>{ if(i===W.length-1||plan==="so")return sIdx;   // a shoot-out: one man carries it all the way
+    const rec=W.map((w,i)=>{ if(i>=W.length-1-own||plan==="so")return sIdx;   // a shoot-out: one man carries it all the way
  let b=3,bd=9; for(let k=1;k<6;k++){ if(k===sIdx||OA.has(k))continue; const p=ATT[k], dd=Math.hypot(p[0]-w[0],p[1]-w[1]); if(dd<bd){bd=dd;b=k} } return b });
     const end=kind==="goal"?[GOAL+0.012,net[0]+r()*(net[1]-net[0])]:[GOAL-0.012,0.5+(r()-0.5)*0.05];
     const inks=hlKits(g.home,g.away).map(k=>k.fill); const gks=hlFar(["#111318","#E8F56B","#C9A0FF","#FF9F43"],inks);
@@ -153,10 +164,10 @@ const HL_SPORT=(function(){
     // the assist is the pass before the shot, when he's out there
     if(GN&&ai>=0&&rec.length>=2&&plan!=="so"){ let aSlot=SL.indexOf(ai)>0?SL.indexOf(ai):[3,4,5,1,2][posOf(ai)];   // round 104: where he is (the slots can swap)
       if(OA.has(aSlot)){ const o=nA<=1?(sIdx===4?3:4):[3,4,1].find(x=>x!==sIdx&&!OA.has(x)); [an[o],an[aSlot]]=[an[aSlot],an[o]]; [SL[o],SL[aSlot]]=[SL[aSlot],SL[o]]; aSlot=o }   // short a man: the assist from the man who's out there
-      if(aSlot!=null&&aSlot!==sIdx)rec[rec.length-2]=aSlot }
+      if(aSlot!=null&&aSlot!==sIdx&&rec.length>own+1)rec[rec.length-2-own]=aSlot }
     const OD=hpOut(nD), legend=[{team:tm,kit:kits[attSide==="home"?0:1],list:an.filter((x,i)=>x&&!(ot&&OA.has(i)))},{team:opp,kit:kits[attSide==="home"?1:0],list:dn.filter((x,i)=>x&&!(ot&&OD.has(i)))}];
     const gno=kind==="goal"&&!e.so?hlGoalNo(L,e,x=>{ const N=hkGoalNames(x.side==="home"?g.home:g.away,x); return N.depth?null:N.n }):0;
-    return {shortA,shortD:!!penD||!!e.pp,nA,nD,ot,who:shooter,gno,an,dn,legend:e.so?null:legend,kind,so:!!e.so,e,tm,home:attSide==="home",W,rec,end,nm,text:e.so?"":text,plan,m:e.m,base:kind==="goal"&&!e.so?HK_CEL_BASE:3200,inks,gk:gks,en:!!e.en,pp:!!e.pp,/* round 163 (Muse: "a power-play goal is timestamped before the penalty"). The engine decides a power play by WHOLE
+    return {shortA,shortD:!!penD||!!e.pp,nA,nD,ot,who:shooter,gno,an,dn,legend:e.so?null:legend,kind,so:!!e.so,e,tm,home:attSide==="home",W,rec,own,tip,end,nm,text:e.so?"":text,plan,m:e.m,base:kind==="goal"&&!e.so?HK_CEL_BASE:3200,inks,gk:gks,en:!!e.en,pp:!!e.pp,/* round 163 (Muse: "a power-play goal is timestamped before the penalty"). The engine decides a power play by WHOLE
         minutes (Math.floor in 50_game.js), while the clock drawn over the play adds a sub-minute offset invented from
         each event's own seed. So a goal and the penalty that justified it can share a minute and be drawn out of
         order: measured, 6 of 38 and 7 of 47 power-play goals were shown AHEAD of their own penalty. This carries the
@@ -580,6 +591,12 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
      173: every one was played 45 seconds early, and the board ran on to it and back) */
   const evPB={beats, when:c=>hkShownAt(c), mode:"pb", rt:true, t0:d=>d.seg*5, span:d=>5, ms:d=>28000, clock:(d,f)=>{   /* round 104: twenty-eight seconds of play between the shots a stretch at Normal (was twelve): room for the touches */ return hkClk(Math.min(60,d.seg*5+f*5)) }, skip:d=>d.seg>=SEGS};
   const HK_CEL_BASE=4400;   /* round 114: a goal's clip, 3.2 s of play and 1.2 s of the celebration */
+  /* the puck before a shot, at a pass's pace, in the 3D view (as soccer's spPass3): on the stick of the man who has it while he skates, then across to the next as he
+     gets there; a shot from the point that is tipped goes at a shot's */
+  function hkPass3(c,t,tb){ const n=c.W.length, q=t/tb*(n-1), k=Math.min(n-2,Math.floor(q)), a=c.W[k], b=c.W[k+1], tk=tb*k/(n-1), CF=c.kind==="goal"&&!c.so&&c.base===HK_CEL_BASE?3200/HK_CEL_BASE:1, seg=hlClipMs(c,tk*CF,tb*(k+1)/(n-1)*CF)/1000, el=hlClipMs(c,tk*CF,t*CF)/1000, dx=(b[0]-a[0])*60, dy=(b[1]-a[1])*26, m=Math.hypot(dx,dy);
+    if(!(seg>0)||m<0.5)return null; const own=c.rec[k]===c.rec[k+1], v=c.tip&&k===n-2?27:16.5, cd=own?m:Math.min(m*0.45,Math.max(0,seg-m*0.55/v)*5.5), fl=own?0:Math.min(seg*0.95,(m-cd)/v), hold=seg-fl;
+    if(own||el<hold){ const g=own?Math.min(1,el/seg):hold>0?cd/m*Math.min(1,el/hold):0; return {bx:a[0]+(b[0]-a[0])*g,by:a[1]+(b[1]-a[1])*g,on:c.rec[k],ux:dx/m,uy:dy/m,off:0} }
+    const g=cd/m+(1-cd/m)*Math.min(1,(el-hold)/fl); return {bx:a[0]+(b[0]-a[0])*g,by:a[1]+(b[1]-a[1])*g,on:c.rec[k],ux:dx/m,uy:dy/m,off:el-hold,px:a[0]+(b[0]-a[0])*cd/m,py:a[1]+(b[1]-a[1])*cd/m} }
   function frame(x,W,H,c,tc){
     /* round 114 (Ian: celebrations): a goal's clip runs 1.2 s longer; the play keeps its old timing (t) and the scorer's
        team-mates mob him in the rest (cu). Not in the shoot-out. */
@@ -589,6 +606,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     if(t<tb){ const f=t/tb*(n-1); const k=Math.min(n-2,Math.floor(f)), s=hlEase(f-k), a=c.W[k], b=c.W[k+1]; bx=hlLerp(a[0],b[0],s); by=hlLerp(a[1],b[1],s) }
     else if(t<ts){ const s=(t-tb)/(ts-tb), a=c.W[n-1]; bx=hlLerp(a[0],c.end[0],s); by=hlLerp(a[1],c.end[1],s) }
     else{ bx=c.end[0]; by=c.end[1] }
+    const PS=x&&M3.rec&&c.life&&t<tb&&!c.so&&n>1&&!frame.oldP?hkPass3(c,t,tb):null; if(PS){ bx=PS.bx; by=PS.by }
     const prog=Math.min(1,t/tb);
     const att=ATT.map((p,i)=>{ if(i===0)return c.en?[0.5,0.5]:[0.08,0.5]; let a=hlLerp(p[0]-0.25,p[0],prog), y=p[1]+(by-0.5)*0.15;
       /* round 79: a man who takes the puck twice goes to each spot in turn (it found his first only, and the pass went to
@@ -604,6 +622,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     if(x&&HP2()&&c.pbFrom&&t<0.05&&!c._from&&!c.so){ const Q=hpDraw.st; if(Q&&Date.now()-Q.at<800&&Math.abs(Q.f-c.f)<0.06)Object.defineProperty(c,"_from",{value:{A:Q.pos[sA].map(flip),D:Q.pos[1-sA].map(flip)},writable:true,configurable:true,enumerable:false}) }
     if(c.pbFrom&&t<(c.join||0.16)&&!c.so){ const w=1-hlEase(t/(c.join||0.16)), S=HP2()&&c._from?c._from:hpShape(c.W[0][0],c.W[0][1]);
       att.forEach((p,i)=>{ if(p&&S.A[i])att[i]=[hlLerp(p[0],S.A[i][0],w),hlLerp(p[1],S.A[i][1],w)] }); def.forEach((p,i)=>{ if(p&&S.D[i])def[i]=[hlLerp(p[0],S.D[i][0],w),hlLerp(p[1],S.D[i][1],w)] }) }
+    if(PS&&att[PS.on]){ const w=PS.off>0?1-hlEase(PS.off/0.9):1, X=PS.off>0?PS.px:bx, Y=PS.off>0?PS.py:by, q=att[PS.on]; if(w>0)att[PS.on]=[hlLerp(q[0],X-PS.ux*0.9/60,w),hlLerp(q[1],Y-PS.uy*0.9/26,w)] }
     /* round 136 (engine 44): the man pulled halfway to the puck is chosen once for the clip, from the play's own opening
        shape, and held. Choosing him afresh every frame let two defenders swap the role mid-clip, and the man taking it
        jumped (hk-clipjoin, seed 7 drive 3 clip 0 frame 10: def2 moved 5.06 m in one 16 ms frame while def3 sprang back).
@@ -629,7 +648,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const pos=tt=>{ tt=Math.max(0,tt); if(tt<tb){ const f=tt/tb*(n-1), k=Math.min(n-2,Math.floor(f)), s=hlEase(f-k), a=c.W[k], b=c.W[k+1]; return P(W,H,c,hlLerp(a[0],b[0],s),hlLerp(a[1],b[1],s)) }
       if(tt<ts){ const s=(tt-tb)/(ts-tb), a=c.W[n-1]; return P(W,H,c,hlLerp(a[0],c.end[0],s),hlLerp(a[1],c.end[1],s)) } return P(W,H,c,c.end[0],c.end[1]) };
     const tr=[]; for(let q=8;q>=1;q--)tr.push(pos(t-q*0.012));
-    hlBall(x,qx,qy,r*0.55,0,t>0.1?tr:null,{kind:"puck"});
+    hlBall(x,qx,qy,r*0.55,0,t>0.1&&!PS?tr:null,{kind:"puck"});
     if(cheer>=0){ const [cx,cy]=P(W,H,c,att[cheer][0],att[cheer][1]); hlCheer(x,cx,cy,r,ink,cu) }
     const top=c.so?`Shoot-out${c.soT?` \u00b7 ${c.e&&c.e.soN>3?"sudden death":"round "+(c.e?c.e.soN:1)}`:""}`:c.otSv?`Overtime \u00b7 3 on 3`:`${hkCap(c)}${c.pp?" power play":""}`;   // round 66: whose chance it is waits for the outcome
     const soTxt=c.so&&c.soT?`${c.nm} ${c.kind==="goal"?"scores":"is stopped"} (${c.soG.away} ${c.soT[0]}, ${c.soG.home} ${c.soT[1]})`:"";
