@@ -123,7 +123,12 @@ float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); } fl
 void main(){ vec3 d=normalize(uF+uR*(vU.x*2.-1.)+uU*(vU.y*2.-1.)); float e=max(d.y,0.); vec3 c=mix(uS0,uS1,pow(smoothstep(0.,.75,e),.6)); float sd=max(dot(d,uSd),0.);
  c+=uSunC*(.12*pow(sd,8.)+.5*pow(sd,180.))*(1.-uNt); if(e>.01){ vec2 q=d.xz/(e+.12)*1.3+uTm*.004; float k=n(q)*.5+n(q*2.1+3.)*.27+n(q*4.3+7.)*.15+n(q*9.)*.08; float m=smoothstep(1.-uCl,1.25-uCl*.6,k+.25)*smoothstep(.01,.12,e); vec3 cc=mix(uS0*.9,uSunC*.36+uS0*.35,smoothstep(.35,.8,k)); c=mix(c,uNt>.5?uS1*2.2:cc,m*.85);
   if(uNt>.5){ vec2 g=d.xz/(e+.3)*90.; float st=h(floor(g)); c+=vec3(.6)*step(.994,st)*smoothstep(.4,.05,length(fract(g)-.5))*(1.-m)*smoothstep(.1,.5,e); } }
- c=c*(1.+c*.12)/(1.+c*.55); o=vec4(pow(c,vec3(1./2.2)),1.); }`};
+ c=c*(1.+c*.12)/(1.+c*.55); o=vec4(pow(c,vec3(1./2.2)),1.); }`,
+/* a long lens: what is behind the man falls out of focus by how far behind him it is (the ground by its own distance, the stands beyond it) */
+dof:`#version 300 es
+precision highp float; in vec2 vU; out vec4 o; uniform sampler2D uT; uniform vec3 uF,uR,uU,uEye; uniform vec2 uPx; uniform float uD0,uK,uFar;
+void main(){ vec3 d=uF+uR*(vU.x*2.-1.)+uU*(vU.y*2.-1.); float t=d.y<-.0005?min(uEye.y/-d.y,uFar):uFar, r=uK*clamp((t-uD0*1.12)/t*1.25,0.,1.); vec4 c0=textureLod(uT,vU,0.); if(r<.7){ o=c0; return; }
+ float l=log2(max(1.,r*.3)), a=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)*6.2832; vec3 s=vec3(0.); float w=0.; for(int i=0;i<22;i++){ float f=(float(i)+.5)/22., q=float(i)*2.39996+a; vec3 v=textureLod(uT,vU+vec2(cos(q),sin(q))*sqrt(f)*r*uPx,l).rgb; float k=1.+3.*pow(max(v.r,max(v.g,v.b)),4.); s+=v*k; w+=k; } o=vec4(s/w,1.); }`};
 
 function m3Prog(vs,fs){ const g=M3.gl, p=g.createProgram(); [[g.VERTEX_SHADER,vs],[g.FRAGMENT_SHADER,fs]].forEach(([k,s])=>{ const h=g.createShader(k); g.shaderSource(h,s); g.compileShader(h);
     if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw new Error("shader: "+g.getShaderInfoLog(h)); g.attachShader(p,h) });
@@ -137,7 +142,7 @@ function m3Init(){
   c.addEventListener("webglcontextlost",e=>{ e.preventDefault(); M3.ok=false; if(typeof hlViewSw==="function")hlViewSw() }); c.addEventListener("webglcontextrestored",()=>{ M3.ok=null; M3.world=null });
   if(M3.soft&&!m3NoGpu(g))M3.soft=0;   /* allowed to, but there is a chip: the full picture */
   if(M3.soft)M3.q=3;   /* on the processor it starts at the plainest: no shadows, no reflections, nobody on the bench */
-  M3.gl=g; M3.cv=c; M3.P={seg:m3Prog(M3_VS.seg,M3_FS.seg),segD:m3Prog(M3_VS.seg,M3_FS.depth),ground:m3Prog(M3_VS.mesh,M3_FS.ground),stand:m3Prog(M3_VS.mesh,M3_FS.stand),glass:m3Prog(M3_VS.mesh,M3_FS.glass),sky:m3Prog(M3_VS.sky,M3_FS.sky)};
+  M3.gl=g; M3.cv=c; M3.P={seg:m3Prog(M3_VS.seg,M3_FS.seg),segD:m3Prog(M3_VS.seg,M3_FS.depth),ground:m3Prog(M3_VS.mesh,M3_FS.ground),stand:m3Prog(M3_VS.mesh,M3_FS.stand),glass:m3Prog(M3_VS.mesh,M3_FS.glass),sky:m3Prog(M3_VS.sky,M3_FS.sky),dof:m3Prog(M3_VS.sky,M3_FS.dof)};
   // one round-ended limb, stretched between two points by the vertex shader
   const V=[], I=[], n=14, R=[[-90,0],[-60,0],[-30,0],[0,0],[0,0.16],[0,0.32],[0,0.5],[0,0.7],[0,0.86],[0,1],[30,1],[60,1],[90,1]];
   R.forEach(([d,t])=>{ for(let i=0;i<=n;i++){ const a=i/n*Math.PI*2, e=d*Math.PI/180; V.push(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e),t) } });
@@ -786,6 +791,11 @@ function m3Watch(now){ if(M3.wp||typeof requestAnimationFrame!=="function")retur
     if(d>2500){ M3.wn=0; M3.ws=0; M3.wb=(M3.wb||0)+1; if(M3.wb>=(M3.quick?4:2))m3Slow(d); return } M3.wb=0; M3.wn=(M3.wn||0)+1; M3.ws=(M3.ws||0)+d;
     if(M3.wn>=45||(M3.ws>2000&&M3.wn>=5)){ const a=M3.ws/M3.wn; M3.wn=0; M3.ws=0; M3.ms=a; if(a<24)M3.quick=1; if(a>42){ M3.gd=0; if((M3.q||0)>=3){ M3.wk=(M3.wk||0)+1; if(M3.wk>=3)m3Slow(a) } else M3.q=a>130?3:(M3.q||0)+1 } else { M3.wk=0; if(M3.q&&a<20){ M3.gd=(M3.gd||0)+1; if(M3.gd>=8&&(M3.ups||0)<4){ M3.q--; M3.gd=0; M3.ups=(M3.ups||0)+1 } } else M3.gd=0 } } };
   if(!M3.wv&&typeof document!=="undefined"&&document.addEventListener){ M3.wv=1; document.addEventListener("visibilitychange",()=>{ M3.wh=1 }) } requestAnimationFrame(done) }
+function m3Lens(cm,eye,asp,cw,ch,k){ const g=M3.gl; if(!M3.ln)M3.ln={t:g.createTexture()}; g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D,M3.ln.t);
+  if(M3.ln.w!==cw||M3.ln.h!==ch){ g.texImage2D(g.TEXTURE_2D,0,g.RGB8,cw,ch,0,g.RGB,g.UNSIGNED_BYTE,null); /* RGB: the screen itself has no alpha, and a copy into RGBA is refused */ [[g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]].forEach(([a,b])=>g.texParameteri(g.TEXTURE_2D,a,b)); M3.ln.w=cw; M3.ln.h=ch }
+  g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,cw,ch); g.generateMipmap(g.TEXTURE_2D); const P=M3.P.dof, u=P.u; g.useProgram(P.p); const f=m3Norm(m3Sub(cm.at,eye)), rt=m3Norm(m3Cross(f,[0,1,0])), up=m3Cross(rt,f), tn=Math.tan(cm.fov*Math.PI/360), D=Math.hypot(...m3Sub(cm.at,eye));
+  g.uniform1i(u.uT,0); g.uniform3fv(u.uF,f); g.uniform3fv(u.uR,m3Mul(rt,tn*asp)); g.uniform3fv(u.uU,m3Mul(up,tn)); g.uniform3fv(u.uEye,eye); g.uniform2f(u.uPx,1/cw,1/ch); g.uniform1f(u.uD0,D); g.uniform1f(u.uK,k*ch); g.uniform1f(u.uFar,Math.max(D*4,60));
+  g.disable(g.DEPTH_TEST); g.disable(g.BLEND); g.depthMask(false); g.bindVertexArray(M3.nv); g.drawArrays(g.TRIANGLES,0,3); g.depthMask(true); g.enable(g.DEPTH_TEST) }
 function m3Frame(x,W,H,dpr,draw,key){
   const w=M3.ask?m3World(M3.ask.W,M3.ask.H):m3World(W,H), dx=w.dx, RP=M3.rp&&M3.rp.el>M3.rp.cel?M3.rp:null; M3.kind0=w.K; if(RP&&!RP.on){ RP.on=1; M3.buf=RP.tape; M3.evs=RP.evs; M3.st.clear(); M3.bst=null; M3.party=null; M3.camK=null; M3.camS=null; M3.tr=[]; M3.wipe=HLK.now } if(!RP){ dx.setTransform(1,0,0,1,0,0); dx.clearRect(0,0,w.dc.width,w.dc.height); dx.setTransform(w.dk,0,0,w.dk,0,0); if(typeof wxPaintTint==="function")wxPaintTint(dx,W,H) }
   if(!RP){ M3.men=[]; M3.ball=null; M3.hud=[]; M3.hint={}; M3.bug=0; M3.rec=true; try{ draw(dx) }finally{ M3.rec=false }
@@ -823,6 +833,7 @@ function m3Frame(x,W,H,dpr,draw,key){
   if(refl){ set(M3.P.seg); segs(M3.P.seg,-1); heads(-1); cast(-1); g.clear(g.DEPTH_BUFFER_BIT); g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA) }
   u=set(M3.P.ground); g.uniform3fv(u.uG,m3Col(C.ground)); g.uniform1f(u.uRef,refl); g.uniform1f(u.uWet,wet?1:0); g.uniform1f(u.uTurf,C.indoor?0:1); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D,w.dtex); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D,w.tex); g.uniform1i(u.uT,0); g.uniform1i(u.uD,1); mesh(w.ground); g.disable(g.BLEND);
   u=set(M3.P.stand); g.uniform3fv(u.uH,m3Col(w.fan[0])); g.uniform3fv(u.uA,m3Col(w.fan[1])); g.uniform1f(u.uTime,(now%600000)/1000); { const ow=!!(M3.party&&w.kits[1]&&M3.party.fill===w.kits[1].fill); if(M3.party)M3.side=ow?1:0; else if((M3.hype||0)<0.5)M3.side=0; M3.hype=hlLerp(M3.hype||0,M3.party?1:Math.max(0.05,((typeof M3X!=="undefined"&&M3X.ex)||0)*0.85-0.08),Math.min(1,dt*(M3.party?5:1.6))); g.uniform1f(u.uSide,M3.side||0) } g.uniform1f(u.uHype,M3.hype); { const ac=w.K==="soccer"||LEAGUE.id==="cfb"; g.uniform2f(u.uAw,ac?(w.C.len/2+w.C.stand[0])*0.62:0,ac?(w.C.wid/2+w.C.stand[1])*0.4:0); } g.uniform1f(u.uGain,sky.gain); g.uniform1f(u.uLamp,sky.lamp); g.bindTexture(g.TEXTURE_2D,w.ads); g.uniform1i(u.uT,0); if(w.big){ g.activeTexture(g.TEXTURE4); g.bindTexture(g.TEXTURE_2D,w.scr); g.uniform1i(u.uT2,4); g.activeTexture(g.TEXTURE0); mesh(w.big) } mesh(w.stand); if(w.town)mesh(w.town); m3Flags(w,now/1000,dt); if(eye[2]<w.nearZ&&Math.abs(eye[0])<w.nearX){ g.enable(g.POLYGON_OFFSET_FILL); g.polygonOffset(3,6); mesh(w.near); g.disable(g.POLYGON_OFFSET_FILL) } else if(w.sides&&(cm.k==="field"||cm.k==="park"))w.sides.forEach(mesh); else if(cm.k==="open"&&cm.wide)mesh(w.near);
+  { const k=cm.k, lens=(M3.q||0)<2&&!M3.soft&&!M3.noDof?/^near1$|^cu/.test(k)?0.017:k==="party"?0.0085:k==="ft"?0.007:0:0; if(lens)m3Lens(cm,eye,asp,cw,chh,lens) }
   set(M3.P.seg); segs(M3.P.seg,1); heads(1); cast(1);
   g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
   if(w.glass){ set(M3.P.glass); g.depthMask(false); mesh(w.glass); g.depthMask(true) }
