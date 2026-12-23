@@ -8883,8 +8883,9 @@ closed match can be picked up again; an away side's missed kick is drawn and nam
 - Old careers: engines 58 and 59, one season of each sport against round 173's live pages: only `screens` moves (pro football, pro basketball, baseball). Long
   careers, 5 to 15 seasons of each: only `screens` moves against the live page; every changed word in the four pro sports read (the farewell card's place, "Games",
   "Past seasons").
-- References re-recorded, short and long, for pro football, pro basketball and baseball. Not re-recorded: hockey's long one (screens moved the same way), and the
-  long ones of college football, college basketball and soccer, which were out of date before this round (soccer's `universe` too, on the live page as well).
+- References re-recorded, short and long, for pro football, pro basketball and baseball, and (after the release, Ian's yes) the long ones of the other four. Those of
+  college football, college basketball and soccer were out of date before this round; against round 173's page only `screens` moves, and every changed word is
+  "Games" or "Past seasons ... games". Soccer's `universe` in two Wrexham seasons is the same on round 173's page as on this one. All 14 files now match the build.
 - 80 screen and navigation tests, once. The five it found in this round are fixed: a football sacker five yards short of his man; the football panel counting a
   drive twice during the extra point; rested starters on the kick return; soccer's ball behind for a corner counted as a cross; `fb-topperf` and `confirm-taps`
   reading the old screen. `fb-trench`'s bar for an untouched passer (0.95 yd) now ends a tenth of a second before the throw, and a second bar (0.65 yd) holds at

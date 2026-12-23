@@ -9,7 +9,7 @@ Test pass, 23 December 10:35, on the pages in `dist/try10`: hk-ot, three-d, thre
 back) and Arsenal at 1280 wide, 0 faults. The six other sports' pages last changed before `fz12`, where the rest of the browser list matched; the football, hockey and names node tests ran on `fz10`, before the last display commits.
 Not looked at: a soccer draw's ending, a real phone, sound.
 
-Next action (23 December, 13:00): round 174 is prepared on `playtest-3d` and the push is Ian's. `dist/try10` is out to Ian (do not touch it; the next play copy is `try11`). Scores and
+Next action (23 December, 13:00): round 174 is LIVE (Ian pushed it; checked byte for byte at 14:45). `dist/try10` is out to Ian (do not touch it; the next play copy is `try11`). Scores and
 counts for all seven are in `docs/BROADCAST-SCORES.md`. Build the first item of the queue below; it needs nobody.
 
 ### THE UNBLOCKED QUEUE
@@ -22,12 +22,11 @@ counts for all seven are in `docs/BROADCAST-SCORES.md`. Build the first item of 
 - Football: feet slide in a pile; two tackles in Denver's film had nobody near (pictures 3405 and 5049 of `p2`).
 - Basketball: strength in the post and boxing out, so bodies push rather than touch.
 - The 2D view follows the 3D one (Ian, 22 December: 3D first, then 2D).
-- Soccer's full golden, Wrexham `universe`: compare with the live build before believing it moved.
 - Grokbot's open list (`docs/ROUND21-GROKBOT.md`) and Muse's Tier 6 (`docs/FEEDBACK-2026-12-22-3d.md`), measured first.
 
 ### WAITING ON IAN
 
-- Push and merge of `playtest-3d` (round 174). Whether to re-record hockey's, college football's, college basketball's and soccer's long goldens (screens; all four stale).
+- When to send round 174 to the testers (recommended: now, after ten minutes with 3D on Ian's own phone).
 
 ### LOG
 

@@ -1,5 +1,5 @@
 {
- "fp": "b3c7c57292d47a08",
+ "fp": "af2f0acc6b6ed219",
  "log": [
   {
    "fp": "753aede7d5ae4055",
@@ -895,6 +895,11 @@
    "fp": "b3c7c57292d47a08",
    "from": "1818fe2eb9cdfc3b",
    "note": "Engine 59 becomes the default (round 167): football's four-man offensive line, the draft class drawn clear of the\nleague's names, and distinctLeague ranking a man seen at this draft above a newcomer generated later in the summer.\nTogether the last two took drafted men renamed after the board showed them from 78 of 388 to 0, a fault two testers\nreported independently.\n\nWhat moved in this FULL record, and why, measured rather than assumed:\n- BOTH FOOTBALLS move in every result field in every season, because the four-man line changes how drives play.\n- hockey, baseball and pro basketball are IDENTICAL IN SEASON 1 except for history, universe and screens, which is\n  names, and differ in everything from SEASON 2, the draft falling in the summer between.\n- college basketball and soccer move in universe (and soccer's screens) alone, and they do not draft.\n\nEngine 59 does NOT change who is drafted. On the same universe, 90 prospects at 58 and 90 at 59 carry identical\nratings: mean 44.811, min 42, max 58, the whole rating list string-equal. 20 of 90 names differ, first at slot 5.\nThe same people are drawn, 20 under a different name. Since the people are identical, the only thing left that can\nmove season 2 is the extra name draws consuming randomness.\n\nEvery older career is untouched: all three features are gated on ENGINE_V."
+  },
+  {
+   "fp": "af2f0acc6b6ed219",
+   "from": "b3c7c57292d47a08",
+   "note": "Round 174. Screens only against the live round 173 page: the farewell card stands after the season, the Games button is named, and Scores and Dynasty link past seasons. Engine still 59. The file was already out of date in screens before this round; no other field moved."
   }
  ],
  "result": {
@@ -921,7 +926,7 @@
     "heis": "7c93618a50ca5959",
     "history": "dda987c40f5daeef",
     "universe": "a08f42837b0de923",
-    "screens": "6611741efc693233"
+    "screens": "9a6d35320ef634a8"
    }
   ],
   "Coppin State#2024": [
@@ -947,7 +952,7 @@
     "heis": "0391520378062c35",
     "history": "1550472b6cc929e9",
     "universe": "0c445c52cc423217",
-    "screens": "42d4ecd420291330"
+    "screens": "2531a694dfcfbce9"
    }
   ],
   "Gonzaga#777": [
@@ -973,7 +978,7 @@
     "heis": "3767e92a0c7da520",
     "history": "8f8383aa909e0938",
     "universe": "272fe924dda2b86b",
-    "screens": "2ed5aa00b9f634f8"
+    "screens": "9111d7a544cb87c5"
    }
   ],
   "schedules#60": [

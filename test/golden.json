@@ -1,5 +1,5 @@
 {
- "fp": "8fd671f29cb84215",
+ "fp": "3d7662a115ec1462",
  "log": [
   {
    "fp": "bc56ed5d4e53a6d0",
@@ -984,6 +984,11 @@
    "fp": "8fd671f29cb84215",
    "from": "0a4d5ace4cf2d3bf",
    "note": "Engine 59 becomes the default (round 167): football's four-man offensive line, the draft class drawn clear of the\nleague's names, and distinctLeague ranking a man seen at this draft above a newcomer generated later in the summer.\nTogether the last two took drafted men renamed after the board showed them from 78 of 388 to 0, a fault two testers\nreported independently.\n\nWhat moved in this FULL record, and why, measured rather than assumed:\n- BOTH FOOTBALLS move in every result field in every season, because the four-man line changes how drives play.\n- hockey, baseball and pro basketball are IDENTICAL IN SEASON 1 except for history, universe and screens, which is\n  names, and differ in everything from SEASON 2, the draft falling in the summer between.\n- college basketball and soccer move in universe (and soccer's screens) alone, and they do not draft.\n\nEngine 59 does NOT change who is drafted. On the same universe, 90 prospects at 58 and 90 at 59 carry identical\nratings: mean 44.811, min 42, max 58, the whole rating list string-equal. 20 of 90 names differ, first at slot 5.\nThe same people are drawn, 20 under a different name. Since the people are identical, the only thing left that can\nmove season 2 is the extra name draws consuming randomness.\n\nEvery older career is untouched: all three features are gated on ENGINE_V."
+  },
+  {
+   "fp": "3d7662a115ec1462",
+   "from": "8fd671f29cb84215",
+   "note": "Round 174. Screens only against the live round 173 page: the farewell card stands after the season, the Games button is named, and Scores and Dynasty link past seasons. Engine still 59. The file was already out of date in screens before this round; no other field moved."
   }
  ],
  "result": {
@@ -1010,7 +1015,7 @@
     "heis": "81c8c9324c78f90f",
     "history": "aadad2c607adee21",
     "universe": "4ad8c41441749446",
-    "screens": "64757720a4113784"
+    "screens": "da1a942c8abb5ccb"
    },
    {
     "year": 2028,
@@ -1022,7 +1027,7 @@
     "heis": "3e5205fe09c95930",
     "history": "7e92fb68cf13c917",
     "universe": "affc53d58b8123e7",
-    "screens": "18c19131c0bd140b"
+    "screens": "1c71987ebdd23fcc"
    },
    {
     "year": 2029,
@@ -1034,7 +1039,7 @@
     "heis": "29531109ce3658a7",
     "history": "3aa875891acca370",
     "universe": "89d3ff0cd6cf6d23",
-    "screens": "516450ba81a8b8f2"
+    "screens": "e13d311099ae3989"
    }
   ],
   "Rice#2024": [
@@ -1060,7 +1065,7 @@
     "heis": "9e7c00581a6fdaea",
     "history": "d9f35d9f5672fdef",
     "universe": "45d7c1bcf334a18e",
-    "screens": "1233a0ed27f4c155"
+    "screens": "fb4a640520e4b54d"
    },
    {
     "year": 2028,
@@ -1072,7 +1077,7 @@
     "heis": "8f8c4c133d4a8902",
     "history": "0f422e2ae01b8a92",
     "universe": "67dcbab361b5737c",
-    "screens": "6466b7b413f8b99f"
+    "screens": "20a810cd6322950f"
    },
    {
     "year": 2029,
@@ -1084,7 +1089,7 @@
     "heis": "b9fd1bc25a61c458",
     "history": "38793544d1e97f6c",
     "universe": "a3718ce9373c11a7",
-    "screens": "5d28662bec3e648a"
+    "screens": "0f627da8fd07dbef"
    }
   ],
   "Oregon#777": [
@@ -1110,7 +1115,7 @@
     "heis": "83a88e4f3d040cce",
     "history": "4f1b2a21c86d27d2",
     "universe": "75de61da29b48960",
-    "screens": "0eb3eb47067820fa"
+    "screens": "8463a6240a7308fe"
    },
    {
     "year": 2028,
@@ -1122,7 +1127,7 @@
     "heis": "b11b3354ac0a546b",
     "history": "365a1141b845049d",
     "universe": "4c8f116728976661",
-    "screens": "af73ed0e25917959"
+    "screens": "8aead6adac536d40"
    }
   ],
   "Kent State#31337": [
@@ -1148,7 +1153,7 @@
     "heis": "34bfb547299c82e2",
     "history": "e103cbeacb84ddf5",
     "universe": "16f3cdbf4bcde23d",
-    "screens": "a756bd4c52f5c0b0"
+    "screens": "ee4b4d67e8ffcb92"
    },
    {
     "year": 2028,
@@ -1160,7 +1165,7 @@
     "heis": "f84c88db8703fd12",
     "history": "4f0e560606597f14",
     "universe": "78c213085b3fd8a3",
-    "screens": "26f2577d37680271"
+    "screens": "655f3d2d09a4ae64"
    }
   ],
   "schedules#60": [

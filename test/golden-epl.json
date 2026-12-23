@@ -1,5 +1,5 @@
 {
- "fp": "318a08cb56278d0d",
+ "fp": "671f834a7d40993c",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -880,6 +880,11 @@
    "fp": "318a08cb56278d0d",
    "from": "1003becd736eac69",
    "note": "Engine 59 becomes the default (round 167): football's four-man offensive line, the draft class drawn clear of the\nleague's names, and distinctLeague ranking a man seen at this draft above a newcomer generated later in the summer.\nTogether the last two took drafted men renamed after the board showed them from 78 of 388 to 0, a fault two testers\nreported independently.\n\nWhat moved in this FULL record, and why, measured rather than assumed:\n- BOTH FOOTBALLS move in every result field in every season, because the four-man line changes how drives play.\n- hockey, baseball and pro basketball are IDENTICAL IN SEASON 1 except for history, universe and screens, which is\n  names, and differ in everything from SEASON 2, the draft falling in the summer between.\n- college basketball and soccer move in universe (and soccer's screens) alone, and they do not draft.\n\nEngine 59 does NOT change who is drafted. On the same universe, 90 prospects at 58 and 90 at 59 carry identical\nratings: mean 44.811, min 42, max 58, the whole rating list string-equal. 20 of 90 names differ, first at slot 5.\nThe same people are drawn, 20 under a different name. Since the people are identical, the only thing left that can\nmove season 2 is the extra name draws consuming randomness.\n\nEvery older career is untouched: all three features are gated on ENGINE_V."
+  },
+  {
+   "fp": "671f834a7d40993c",
+   "from": "318a08cb56278d0d",
+   "note": "Round 174. Screens only against the live round 173 page: the farewell card stands after the season, the Games button is named, and Scores and Dynasty link past seasons. Engine still 59. The file was already out of date before this round: screens, and universe in two seasons, where the live round 173 page gives the same values as this one."
   }
  ],
  "result": {
@@ -906,7 +911,7 @@
     "heis": "f0e4057b4ad17fe5",
     "history": "9976ac217bfb1f0d",
     "universe": "893330420b988b02",
-    "screens": "8a0d82c0ce824f19"
+    "screens": "15a3172bf75a8169"
    }
   ],
   "Wrexham#777": [
@@ -919,8 +924,8 @@
     "poll": "3418cea0e2841c1e",
     "heis": "d5c73aacf63bf98e",
     "history": "54f22ced9b85b12e",
-    "universe": "e7fe0509584f4780",
-    "screens": "fe064410f75eba61"
+    "universe": "0cc78f37194c5994",
+    "screens": "97bc2f560bf2e4ed"
    },
    {
     "year": 2027,
@@ -931,8 +936,8 @@
     "poll": "0c86b384562cc860",
     "heis": "fbc8b7e7da4c3c75",
     "history": "82eb08d4b09f2114",
-    "universe": "94aa9f6512fc5e1e",
-    "screens": "f1b07e5e2d87288a"
+    "universe": "716ead48e0807e9d",
+    "screens": "1609b5a2ea814b67"
    }
   ],
   "schedules#60": [
