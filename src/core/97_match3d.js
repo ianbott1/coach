@@ -17,6 +17,9 @@ function m3Kind(){ return (typeof HL_SPORT!=="undefined"&&HL_SPORT&&HL_SPORT.m3)
    the 3D one (Ian, 22 December 2026: released off by default); while it is flat nothing of the 3D is started, photos and title page included */
 function m3Flat(){ if(M3.flat==null){ try{ M3.flat=localStorage.getItem("coach_view")!=="3d" }catch(e){ M3.flat=true } } return M3.flat }
 function m3SetFlat(v){ M3.flat=!!v; try{ localStorage.setItem("coach_view",v?"flat":"3d") }catch(e){} if(M3.rp)m3HoldEnd(true); M3.buf.length=0; M3.st.clear() }
+/* another go at the 3D picture, when the player asks for it: after a slow spell it starts at the plainest step; where there is no graphics chip it is
+   drawn on the processor, slowly, because he said so */
+function m3Retry(){ const e=String(M3.err||""); if(/no graphics chip|no webgl/.test(e)){ if(M3.soft)M3.softNo=1; M3.soft=1; M3.ok=null } else if(M3.gl&&!M3.gl.isContextLost()){ M3.ok=true; if(M3.slowT)M3.q=2; else M3.world=null } else M3.ok=null; M3.slowT=0; M3.slowN=0; M3.wk=0; M3.wb=0; M3.wn=0; M3.ws=0; M3.err=null; M3.buf.length=0; M3.st.clear() }
 function m3On(){ if(M3.ok===false&&M3.slowT)m3Back(); if(!m3Kind()||M3.ok===false)return false; if(m3Flat())return false;
   if(M3.ok===null){ try{ M3.ok=m3Init() }catch(e){ M3.ok=false; M3.err=String(e&&e.message||e) } } return M3.ok }
 
@@ -127,8 +130,8 @@ function m3Prog(vs,fs){ const g=M3.gl, p=g.createProgram(); [[g.VERTEX_SHADER,vs
 function m3NoGpu(g){ try{ const e=g.getExtension("WEBGL_debug_renderer_info"), n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)||""); return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(n) }catch(e){ return false } }
 function m3Init(){
   if(typeof document==="undefined"||!document.createElement)return false; const c=document.createElement("canvas"); if(!c||!c.getContext)return false;
-  const g=c.getContext("webgl2",{antialias:true,alpha:false,powerPreference:"high-performance",failIfMajorPerformanceCaveat:!M3.soft}); if(!g)return false; if(!M3.soft&&m3NoGpu(g)){ M3.err="no graphics chip"; const e=g.getExtension("WEBGL_lose_context"); if(e)e.loseContext(); return false }
-  c.addEventListener("webglcontextlost",e=>{ e.preventDefault(); M3.ok=false }); c.addEventListener("webglcontextrestored",()=>{ M3.ok=null; M3.world=null });
+  const g=c.getContext("webgl2",{antialias:true,alpha:false,powerPreference:"high-performance",failIfMajorPerformanceCaveat:!M3.soft}); if(!g){ M3.err="no webgl"; if(M3.soft)M3.softNo=1; return false } if(!M3.soft&&m3NoGpu(g)){ M3.err="no graphics chip"; const e=g.getExtension("WEBGL_lose_context"); if(e)e.loseContext(); return false }
+  c.addEventListener("webglcontextlost",e=>{ e.preventDefault(); M3.ok=false; if(typeof hlViewSw==="function")hlViewSw() }); c.addEventListener("webglcontextrestored",()=>{ M3.ok=null; M3.world=null });
   M3.gl=g; M3.cv=c; M3.P={seg:m3Prog(M3_VS.seg,M3_FS.seg),segD:m3Prog(M3_VS.seg,M3_FS.depth),ground:m3Prog(M3_VS.mesh,M3_FS.ground),stand:m3Prog(M3_VS.mesh,M3_FS.stand),glass:m3Prog(M3_VS.mesh,M3_FS.glass),sky:m3Prog(M3_VS.sky,M3_FS.sky)};
   // one round-ended limb, stretched between two points by the vertex shader
   const V=[], I=[], n=14, R=[[-90,0],[-60,0],[-30,0],[0,0],[0,0.16],[0,0.32],[0,0.5],[0,0.7],[0,0.86],[0,1],[30,1],[60,1],[90,1]];
@@ -667,8 +670,8 @@ function m3Hold(){ const R=M3.rp; if(!R)return; const L=typeof live!=="undefined
   const n=Date.now(), d=Math.max(0,Math.min(n-R.last,R.ms-R.el)); R.last=n; R.el+=d; if(R.c)HL.t0+=d; else L.pb.at+=d; if(!R.stop)M3.cel=Math.min(R.el,R.cel)/1000; if(R.el>=R.ms-0.5)m3HoldEnd(false) }
 /* 3D is given up for slowness only when the simplest picture has been slow three times running, and not for good on a machine that has been quick:
    another program had it. It comes back after a while (three times at most), a step plainer, and the picture sharpens again when all is well */
-function m3Slow(d){ M3.ok=false; M3.err="slow: "+Math.round(d)+" ms a frame"; M3.slowT=Date.now(); M3.slowN=(M3.slowN||0)+1; M3.wk=0; M3.wn=0; M3.ws=0 }
-function m3Back(){ if(M3.slowT&&M3.quick&&M3.slowN<=3&&Date.now()-M3.slowT>(M3.backMs||45000)&&!(M3.gl&&M3.gl.isContextLost())&&(typeof HL==="undefined"||!HL.cur||Date.now()-HL.t0<250)){ M3.slowT=0; M3.ok=true; M3.err=null; M3.q=1; M3.gd=0; M3.wk=0; M3.wb=0 } }
+function m3Slow(d){ if(M3.soft){ M3.q=2; M3.wk=0; M3.wb=0; return } M3.ok=false; M3.err="slow: "+Math.round(d)+" ms a frame"; M3.slowT=Date.now(); M3.slowN=(M3.slowN||0)+1; M3.wk=0; M3.wn=0; M3.ws=0; if(typeof hlViewSw==="function")hlViewSw() }
+function m3Back(){ if(M3.slowT&&M3.quick&&M3.slowN<=3&&Date.now()-M3.slowT>(M3.backMs||45000)&&!(M3.gl&&M3.gl.isContextLost())&&(typeof HL==="undefined"||!HL.cur||Date.now()-HL.t0<250)){ M3.slowT=0; M3.ok=true; M3.err=null; M3.q=1; M3.gd=0; M3.wk=0; M3.wb=0; if(typeof hlViewSw==="function")hlViewSw() } }
 /* is this machine quick enough? A frame's cost is the time from its start to the browser's next turn to draw, so a wait between two pictures (a
    call on the screen, a page being read, a stage that opens now and then) is never taken for a slow one */
 function m3Watch(now){ if(M3.wp||typeof requestAnimationFrame!=="function")return; M3.wp=1; const hid=()=>typeof document!=="undefined"&&document.hidden, h0=hid(), done=t=>{ M3.wp=0; const d=performance.now()-now, sk=M3.skipW||h0||hid()||M3.wh; M3.skipW=0; M3.wh=0; if(sk||d<=0){ M3.wn=0; M3.ws=0; return }
@@ -696,7 +699,7 @@ function m3Frame(x,W,H,dpr,draw,key){
     M3.tr=M3.tr||[]; if(M3.tr.length&&Math.hypot(bl[0]-M3.tr[M3.tr.length-1][0],bl[2]-M3.tr[M3.tr.length-1][2])>8)M3.tr=[]; if(dt>0)M3.tr.push(bl.concat(T)); while(M3.tr.length&&T-M3.tr[0][3]>(K==="baseball"?0.42:0.28))M3.tr.shift(); M3.pb=bl }
   const cm=m3Cam(w,T,dt,men,bl); if(cm.cut)M3.camAt=T; M3.camK=cm.k; const eye=cm.eye, asp=W/H; M3.eye=eye; { const v=m3Norm([cm.at[0]-eye[0],0,cm.at[2]-eye[2]]); M3.vdir=v; M3.tan=Math.tan(cm.fov*Math.PI/360); M3.vw=Math.tan(cm.fov*Math.PI/360)*asp } if(typeof m3Hear==="function")m3Hear(w,T,bl,SF,RP); M3.zoomK=0.268/Math.tan(cm.fov*Math.PI/360); const V=m3Look_(eye,cm.at,[0,1,0]), VP=m3MM(m3Persp(cm.fov,asp,0.4,520),V), sky=m3Sky(w), sun=m3Norm(sky.sun);
   const sr=C.indoor?17:K==="baseball"?46:30, lc=[cm.at[0],0,cm.at[2]], LP=m3MM(m3Ortho(sr,1,200),m3Look_(m3Add(lc,m3Mul(sun,90)),lc,[0,0,-1]));
-  const Rk=M3.q?0.65:1, cw=Math.round(W*dpr*Rk), chh=Math.round(H*dpr*Rk); if(M3.cv.width!==cw||M3.cv.height!==chh){ M3.cv.width=cw; M3.cv.height=chh }
+  const Rk=M3.soft?0.4:M3.q?0.65:1, cw=Math.round(W*dpr*Rk), chh=Math.round(H*dpr*Rk); if(M3.cv.width!==cw||M3.cv.height!==chh){ M3.cv.width=cw; M3.cv.height=chh }
   g.bindBuffer(g.ARRAY_BUFFER,M3.dyn.b); g.bufferData(g.ARRAY_BUFFER,M3.dyn.a.subarray(0,M3.dyn.n*16),g.DYNAMIC_DRAW); g.activeTexture(g.TEXTURE0); m3Tex(w.dc,w.dtex);
   const nt=m3Net(w,T,bl), segs=(P,mir)=>{ g.useProgram(P.p); if(P.u.uMir)g.uniform1f(P.u.uMir,mir||1); if(P.u.uNet){ g.uniform4fv(P.u.uNet,nt.p); g.uniform3fv(P.u.uNetD,nt.d) } [M3.stc,M3.dyn].forEach(Z=>{ if(!Z.n)return; g.bindVertexArray(Z.v); g.drawElementsInstanced(g.TRIANGLES,M3.seg.n,g.UNSIGNED_SHORT,0,Z.n) }) }, mesh=m=>{ g.bindVertexArray(m.v); g.drawElements(g.TRIANGLES,m.n,g.UNSIGNED_INT,0) };
   g.enable(g.DEPTH_TEST); g.disable(g.BLEND); g.disable(g.CULL_FACE); const shOn=(M3.q||0)<2;

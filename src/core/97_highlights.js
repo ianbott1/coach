@@ -14,13 +14,18 @@ function hlCan(){
 /* the pitch box in the live view: a place for the canvas, which moves in after each redraw (the redraw replaces the
    page; the canvas, and a clip half played, carry on) */
 function hlBox(){ if(!hlCan()||hlMode()==="off")return ""; const big=typeof live!=="undefined"&&!!live; return `<div id="hlpitch" class="hlpitch${big?" big":""}" aria-label="Highlights"></div>` }   // round 111 (Ian: "a bigger field"): the full match breaks out of the page's column
-/* 3D or flat, chosen under the picture; nothing to choose where the device can't draw the 3D one */
-function hlViewSw(box){ if(typeof m3On!=="function"||!document.createElement||!m3Kind())return; m3On();
-  if(!HL.sw){ const b=document.createElement("button"); if(!b||!b.setAttribute)return; HL.sw=b; b.type="button"; b.className="hlview"; b.setAttribute("style","display:block;margin:4px 0 0 auto;min-height:32px;padding:4px 12px;background:transparent;border:1px solid rgba(201,206,218,.35);border-radius:6px;color:#C9CEDA;font:600 12px/1.4 'Barlow',system-ui,sans-serif;cursor:pointer");
-    b.onclick=()=>{ hlViewKeep(()=>m3SetFlat(!m3Flat())); hlMount() } }
-  if(HL.sw.parentNode!==box){ try{ box.appendChild(HL.sw) }catch(e){ return } }
-  HL.sw.textContent=m3Flat()?"Switch to 3D view":"Switch to flat view"; HL.sw.style.display=M3.ok===false?"none":"block" }
-function hlMount(){ if(typeof m3AskMount==="function")m3AskMount();
+/* 3D or 2D, chosen beside the score, in every state of a live match and of a rewatch: between plays, at a call, paused. It never goes away.
+   When the 3D picture can't be drawn, or was given up for being slow, it says so in a line and offers another go (22 December 2026: with
+   no graphics chip the button took itself off the page for good, and after a fall back to flat it still said "Switch to flat view") */
+function hlViewWhy(){ const e=String(M3.err||""); if(M3.slowT||/^slow/.test(e))return ["3D was running too slowly here, so this is 2D for now.","Try 3D again"];
+  if(/no graphics chip|no webgl/.test(e))return M3.softNo?["3D can't run in this browser, so this is 2D.",""]:["3D needs graphics acceleration, and this browser has none or has it switched off. Showing 2D.","Try 3D anyway (slow)"]; return ["3D stopped, so this is 2D for now.","Try 3D again"] }
+function hlViewSw(){ if(typeof m3On!=="function"||typeof document==="undefined"||!document.querySelector||!document.createElement||!m3Kind()||!hlCan()||hlMode()==="off"){ if(HL.sw&&HL.sw.parentNode)HL.sw.parentNode.removeChild(HL.sw); return } const L=typeof live!=="undefined"&&!!live, W=typeof watch!=="undefined"&&!!watch;
+  const top=document.querySelector(".wtop"), box=document.getElementById("hlpitch"); if(!(L||W||box)||!(top||box))return; m3On();
+  if(!HL.sw){ const d=document.createElement("div"); if(!d||!d.setAttribute||!d.appendChild)return; HL.sw=d; d.className="hlview"; d.setAttribute("role","group"); d.setAttribute("aria-label","Picture"); const mk=(t,f)=>{ const b=document.createElement("button"); b.type="button"; b.textContent=t; b.onclick=f; d.appendChild(b); return b }, go=v=>()=>{ if(m3Flat()!==v||(!v&&M3.ok===false))hlViewKeep(()=>{ if(!v&&M3.ok===false)m3Retry(); m3SetFlat(v) }); hlMount() };
+    HL.sw2=mk("2D",go(true)); HL.sw3=mk("3D",go(false)); HL.swN=document.createElement("span"); HL.swN.setAttribute("role","status"); d.appendChild(HL.swN); HL.swR=mk("",()=>{ hlViewKeep(()=>{ m3Retry(); m3SetFlat(false) }); hlMount() }); HL.swR.className="hlvre" }
+  const par=top?top.parentNode:box, nx=top?top.nextSibling:null; if(HL.sw.parentNode!==par||(top&&top.nextSibling!==HL.sw)){ try{ top?par.insertBefore(HL.sw,nx):par.appendChild(HL.sw) }catch(e){ return } }
+  const no=!m3Flat()&&M3.ok===false, on3=!m3Flat()&&!no, w=no?hlViewWhy():on3&&M3.soft?["Drawn without a graphics card, so it will be slow.",""]:["",""]; HL.sw2.setAttribute("aria-pressed",String(!on3)); HL.sw3.setAttribute("aria-pressed",String(on3)); HL.swN.textContent=w[0]; HL.swR.textContent=w[1]; HL.swR.style.display=w[1]?"":"none" }
+function hlMount(){ hlViewSw(); if(typeof m3AskMount==="function")m3AskMount();
   if(!hlCan())return; const box=document.getElementById&&document.getElementById("hlpitch"); if(!box)return;
   if(!HL.rs&&typeof window!=="undefined"&&window.addEventListener){ HL.rs=1; let t=0; window.addEventListener("resize",()=>{ clearTimeout(t); t=setTimeout(()=>{ if(document.getElementById("hlpitch"))hlMount() },120) }) }   // the picture follows the window (22 December: it kept its old size until the next play)
   if(!HL.cv){ const c=document.createElement("canvas"); if(!c||!c.getContext)return; HL.cv=c; HL.x=c.getContext("2d"); if(!HL.x){ HL.cv=null; return }
@@ -28,7 +33,6 @@ function hlMount(){ if(typeof m3AskMount==="function")m3AskMount();
   if(HL.cv.parentNode!==box){ try{ box.appendChild(HL.cv) }catch(e){ return } }
   if(!HL.leg&&document.createElement){ HL.leg=document.createElement("div"); HL.leg.className="hlleg"; HL.leg.setAttribute("style","font:500 11px/1.5 'Barlow',system-ui,sans-serif;color:#C9CEDA;padding:4px 2px 0") }
   if(HL.leg){ if(HL.leg.parentNode!==box){ try{ box.appendChild(HL.leg) }catch(e){} } HL.leg.innerHTML=HL.cur&&HL.cur.legend?hlLegendHTML(HL.cur.legend):""; HL.leg.style.display=HL.cur&&HL.cur.legend?"":"none" }
-  hlViewSw(box);
   // a sport with its own field on the live screen (football's, basketball's flow) shows the pitch only while a clip plays
   // football's replay plays on its own field: the drive chart steps aside while a clip runs (round 67)
   if(HL_SPORT.replaces&&box.parentNode&&box.parentNode.querySelector){ const f=box.parentNode.querySelector(HL_SPORT.replaces); if(f)f.style.display=HL.cur||(HL_SPORT.ambient&&hlMode()==="full")?"none":"" }   // round 111 (Grokbot: "a dim second field renders under the live one" after a switch to Full match): the full match keeps its own field up between drives, so the drive chart's stays hidden
@@ -260,7 +264,7 @@ function hlDraw(c,t){
   const cv=HL.cv, x=HL.x; if(!cv||!x)return; if(typeof M3!=="undefined"&&M3.ask&&!cv.isConnected)return; const dpr=cv.width/(parseFloat(cv.style.width)||cv.width);
   x.setTransform(dpr,0,0,dpr,0,0); const W=cv.width/dpr, H=cv.height/dpr;
   HLK.t=t; if(!(typeof live!=="undefined"&&live&&live.pb&&live.pb.frozen!=null&&HLK.now))HLK.now=Date.now();   // round 103: a full match paused mid-stretch holds still (the ring round the man on the ball stops pulsing too); stepping plays on
-  if(typeof m3On==="function"&&m3On()){ try{ m3Hold(); m3Frame(x,W,H,dpr,q=>{ if(c)HL_SPORT.frame(q,W,H,c,t); else if(M3.op&&m3OpOn())m3OpDraw(q,W,H); else HL_SPORT.idle(q,W,H) },c||(M3.op?"open":"live")); return }catch(e){ M3.err=String(e&&e.stack||e); M3.ok=false; M3.rec=false } }
+  if(typeof m3On==="function"&&m3On()){ try{ m3Hold(); m3Frame(x,W,H,dpr,q=>{ if(c)HL_SPORT.frame(q,W,H,c,t); else if(M3.op&&m3OpOn())m3OpDraw(q,W,H); else HL_SPORT.idle(q,W,H) },c||(M3.op?"open":"live")); return }catch(e){ M3.err=String(e&&e.stack||e); M3.ok=false; M3.rec=false; hlViewSw() } }
   try{ hlPitch(x,W,H,dpr);
     /* round 154: the weather. The tint sits between the surface and the players, so a side is drawn ON the
        wet pitch rather than under the rain; the falling goes over everything at the end, because rain between
