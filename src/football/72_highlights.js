@@ -181,6 +181,7 @@ const HL_SPORT=(function(){
         const sk=leadFor(L,d);
         if(sk){ dc.plays=dc.plays.slice(sk.k); dc.base=Math.max(1,dc.plays.length)*1100; fbTimes(dc); /* the plays that are left are timed again: on the old times the clip ran on past its last play, and the 3D picture stopped for good (22 December) */ if(sk.all)out=[]; afterCall=true }
         if(!sk||(!sk.all&&dc.plays.length))out=[dc].concat(out);
+        if(d.kind==="TD"&&d.q<5&&ENGINE_V>=34)out=out.concat(mkTry(L,d,out));
         // round 101: the live game keeps what the screen showed of this drive, from its first clip, for the box score
         if(typeof live!=="undefined"&&live&&L===live){ const rec=dc.rec; if(sk){ d.pbShown=true; d._pb=rec } else if(out.length)out[0].onStart=()=>{ d.pbShown=true; d._pb=rec } } } }
     // round 107: the clip's header carries the game clock at the drive's start, as the header between drives does (the
@@ -191,7 +192,7 @@ const HL_SPORT=(function(){
     // round 121 (Ian: "I don't think kickoffs are built in"): the engine has them (a scoring drive's next drive starts where
     // the kickoff left it: nextStart), and now they're shown: after a touchdown or a field goal in Every chance and the Full
     // game, the kick from the 35 and the return to where the next drive starts, or the touchback
-    if((mode==="full"||mode==="all")&&(d.kind==="TD"||d.kind==="FG")&&ENGINE_V>=34){ const i=(L.drives||[]).indexOf(d), nx=i>=0?L.drives[i+1]:null;
+    if((mode==="full"||mode==="all")&&(d.kind==="TD"||d.kind==="FG")&&ENGINE_V>=34&&n>=0&&!koNext(L,n+1)){ const i=(L.drives||[]).indexOf(d), nx=i>=0?L.drives[i+1]:null;
       if(nx&&nx.start!=null&&!(nx.q===5&&d.q<5)){ const r=mulberry32(((d.n||1)*7919+nx.start*131+(d.home?61:67))>>>0), end=100-nx.start, tb=Math.abs(nx.start-25)<=1, land=tb?104:Math.min(100,96+Math.floor(r()*5));
         out.push(Object.assign(base(L,d),{kind:"punt",ko:true,los:35,land:land,end:end,ret:tb?0:Math.max(0,land-end),tb:tb,fair:false,lane:0.35+r()*0.3,who:"",base:3600+Math.max(0,land-end)*35,reveal:0.95})) } }
     /* round 154 (engine 54): a pro overtime BEGINS with a kickoff, which is the rule's own first line, so the kick
@@ -204,10 +205,18 @@ const HL_SPORT=(function(){
         ret:tb?0:Math.max(0,land-end),tb:tb,fair:false,lane:0.35+r()*0.3,who:"",base:3600+Math.max(0,land-end)*35,reveal:0.95})) }
     /* the match opens with a kickoff, as the engine starts it (its first drive starts where a kickoff leaves it); the film
        cut from the introductions to first and ten. Shown with the lead-up instead when a call comes on that drive */
-    if((mode==="full"||mode==="all")&&n===0&&ENGINE_V>=34&&!(mode==="full"&&leadFor(L,d))){ const o=mkOpen(L,d); if(o)out.unshift(o) }
+    if((mode==="full"||mode==="all")&&(n===0||koNext(L,n))&&ENGINE_V>=34&&!(mode==="full"&&leadFor(L,d))){ const o=mkOpen(L,d); if(o)out.unshift(o) }
     out.forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+(di+1); c.scores=!c.open&&(d.kind==="TD"||d.kind==="FG"||((d.kind==="TWO"||d.kind==="SAF")&&(d.pts>0||d.saf>0)));   /* round 154 */ if(c.kind==="drive"&&d.q<5){ c.ck={q:d.q,x0:di+(afterCall?0.7:0),n:di+1} } }); return out }
+  /* the kickoff after a score (22 December 2026): the clip above waits for the next drive, and a live game has none yet, so a match watched
+     as it was played showed the opening kickoff and no other. There it comes first in the drive of the side that takes it */
+  function koNext(L,i){ const p=(L.drives||[])[i-1], live1=typeof live!=="undefined"&&live&&(L===live||L.g===live.g)&&!live.done; return !!(live1&&p&&(p.kind==="TD"||p.kind==="FG")&&p.q<5) }
+  /* and the try after every touchdown: six go up as he crosses the line, then the kick from the 15 (college's from the 3) or the play for two */
+  function mkTry(L,d,out){ const p=d.pts; if(p!==6&&p!==7&&p!==8)return []; const two=p===8||(p===6&&(d.two===false||/two-point/.test(d.note||""))), col=LEAGUE.id==="cfb";
+    const td=out.filter(c=>c.kind==="td").pop(); if(td)td.after=[(d.h||0)-(d.home?p-6:0),(d.a||0)-(d.home?0:p-6)];
+    if(two)return [Object.assign(mkTwo(L,Object.assign({},d,{pts:p===8?2:0})),{xp:1})];
+    return [Object.assign(mkKick(L,Object.assign({},d,{kind:p===7?"FG":"MISS",stall:col?97:85})),{xp:1,base:3000})] }
   function mkOpen(L,d){ if(d.start==null||d.ot||d.q>=5)return null; const r=mulberry32(((d.n||1)*7919+d.start*131+(d.home?71:73))>>>0), end=100-d.start, tb=Math.abs(d.start-25)<=1, land=tb?104:Math.min(100,96+Math.floor(r()*5));
-    return Object.assign(base(L,Object.assign({},d,{home:!d.home})),{kind:"punt",ko:true,open:1,los:35,land:land,end:end,ret:tb?0:Math.max(0,land-end),tb:tb,fair:false,lane:0.35+r()*0.3,who:"",base:tb?5700:7600+Math.max(0,land-end)*50,reveal:0.95}) }
+    return Object.assign(base(L,Object.assign({},d,{home:!d.home})),{kind:"punt",ko:true,open:1,los:35,land:land,end:end,ret:tb?0:Math.max(0,land-end),tb:tb,fair:false,lane:0.35+r()*0.3,who:"",base:(L.drives||[]).indexOf(d)>0?3900+Math.max(0,land-end)*40:tb?5700:7600+Math.max(0,land-end)*50,reveal:0.95}) }
   function clips0(L,d,mode){
     const k=d.kind; if(d.q===5&&!d.pts&&k==="TD")return [];
     const close=Math.abs((d.h||0)-(d.a||0))<=8;
@@ -532,8 +541,8 @@ const HL_SPORT=(function(){
       x.strokeStyle="#F2D24B"; x.lineWidth=3; x.beginPath(); x.moveTo(cx,gy); x.lineTo(cx,cb); x.moveTo(cx-half,cb); x.lineTo(cx+half,cb); x.moveTo(cx-half,cb); x.lineTo(cx-half,Y0+bh*0.08); x.moveTo(cx+half,cb); x.lineTo(cx+half,Y0+bh*0.08); x.stroke();
       const side=(by-0.5)*(c.home?-1:1), bxI=cx-side*sc, far=Math.pow(u,1.3), byI=hlLerp(gy+bh*0.05,cb-bh*(c.kind==="fg"?0.22:0.18),Math.min(1,u*1.15)), br=hlLerp(bw*0.07,bw*0.022,far);
       x.beginPath(); x.ellipse(Math.max(X0+br,Math.min(X0+bw-br,bxI)),byI,br,br*0.7,0,0,Math.PI*2); x.fillStyle="#8A5428"; x.fill(); x.strokeStyle="#2a1406"; x.lineWidth=1; x.stroke(); x.restore() }
-    const top=`${c.ot?"Overtime":"Q"+c.q} \u00b7 ${c.kicker?c.kicker+", ":""}${c.dist}-yard field goal try`;
-    const end=t>=tEnd?(c.kind==="fg"?"IT'S GOOD!":"NO GOOD! Wide "+(c.wide*(c.home?-1:1)>0?"left":"right")):null;
+    const top=`${c.ot?"Overtime":"Q"+c.q} \u00b7 ${c.kicker?c.kicker+", ":""}${c.xp?"extra point":c.dist+"-yard field goal try"}`;
+    const end=t>=tEnd?(c.kind==="fg"?c.xp?"The extra point is good":"IT'S GOOD!":(c.xp?"EXTRA POINT NO GOOD! Wide ":"NO GOOD! Wide ")+(c.wide*(c.home?-1:1)>0?"left":"right")):null;
     hlCaption(x,W,H,top,end,c.kind==="fg"?ink:null); fbFeedEnd(c,end);
   }
   /* ---- round 99 (Ian: "they should look like I showed up to watch the match"): in Full match every drive is played on
@@ -719,9 +728,19 @@ const HL_SPORT=(function(){
     if(!LS.all&&d.cv){ const e0=LS.end, tg4=LS.left||d.cv[1], nx=(next||[]).find(c=>c.kind!=="conv"); let p4;
       if(e0+tg4<100){ const g4=Math.min(99-e0,Math.max(tg4,Math.min(90,e0+Math.max(2,d.cv[1]))-e0)); p4=Object.assign(fitPlay(r,4,tg4,g4),{down:4,togo:tg4,from:e0,fd:true,fourth:true}); if(p4.g<=0)p4.t="run" }
       else { const g=Math.max(1,Math.floor((100-e0)/2)); p4={t:"pen",g,down:4,togo:tg4,from:e0,fd:true,fourth:true,flag:"Defensive pass interference"} }
-      const bs=e0+p4.g, b=nx&&nx.los!=null?nx.los:k==="TD"?100:(d.stall!=null?d.stall:d.lost!=null?d.lost:bs), e1=Math.max(1,Math.min(99,b));
+      if(p4.t!=="pen"&&fbReal())sideOf(mulberry32(((d.n||1)*7919+e0*131+(d.home?3:5))>>>0),p4,LS.B); /* the man who made it: he had no name, and the box gave the catch to nobody */ const bs=e0+p4.g, b=nx&&nx.los!=null?nx.los:k==="TD"?100:(d.stall!=null?d.stall:d.lost!=null?d.lost:bs), e1=Math.max(1,Math.min(99,b));
       const Bz=stretch(r,bs,e1,fail,fail?d.togo:null); Bz.plays.forEach(p=>sideOf(r,p,LS.B)); plays.push(p4,...Bz.plays); left=Bz.left; forced=forced||Bz.forced; conv=true; end=e1 }
     return {plays,start:d.start,end,left,forced,conv} }
+  /* the flags a real game has and this one didn't (22 December 2026, night: one penalty a match against about twelve, and backs losing eleven yards on a run so
+     that a touchdown's length came out). Any play splits into a flag and the down played again, and still adds up: a run stuffed for nine is holding, ten yards
+     back, and a run for one; a false start gives five that the next snap makes good; a man offside takes five off the play after it. What the drive came to, and
+     which downs moved the chains, are as they were. Only a game played live from here on: a drive that has them says so (d.hp), and one already kept has its own. */
+  function flags(d,pls,i0){ const r=mulberry32(((d.n||1)*15485863+(d.start||0)*2741+(d.home?11:29))>>>0), cfb=typeof LEAGUE!=="undefined"&&LEAGUE.id==="cfb", out=[]; let had=0;
+    pls.forEach((p,i)=>{ const u=r(), v=r(), deep=p.t==="run"&&p.g<=-5, k=(p.t==="run"||p.t==="pass"); let fl=null;
+      if(i>=i0&&k&&!p.fourth&&had<2){ if((deep&&(p.g>=-13)||u<0.012&&p.g>=-9&&p.g<=4)&&p.from>=12)fl=["Holding",-10,1]; else if(u<0.05&&u>=0.012&&p.from>=7&&p.g+5>0&&p.g<=12)fl=["False start",-5,1]; else if(u<0.078&&u>=0.05&&p.togo>5&&p.g>=5&&p.from<94)fl=[v<0.5?"Offside":"Encroachment",5,0] }
+      if(!fl){ out.push(p); return } had++; const g=fl[1];
+      out.push({t:"pen",g,down:p.down,togo:p.togo,from:p.from,own:fl[2],flag:fl[0],pre:Math.abs(g)===5?1:0}); out.push(Object.assign({},p,{from:p.from+g,togo:p.togo-g,g:p.g-g})) });
+    return had?out:null }
   function mkDrive(L,d,next){ const B=base(L,d), tm=B.tm, R=(SEA.roster&&SEA.roster[tm])||[]; B.cfb=typeof LEAGUE!=="undefined"&&LEAGUE.id==="cfb"; PENS=B.cfb?[10,15]:[5,15]; FBT=ENGINE_V>=44?FBT44[B.cfb?"cfb":"nfl"]:null;
     FBTAC=(typeof fbTacOn==="function"&&fbTacOn())?{pp:fbTacPass(SEA,tm),tw:fbTacTw(SEA,tm),prs:fbTacPrs(SEA,B.opp)}:null;
     // the second back: a carry in five or so (the starter's number swapped for his); not when he's already the starter
@@ -741,6 +760,7 @@ const HL_SPORT=(function(){
     /* round 151: stamp the missed tackle on the play itself, with the index over P.plays UNFILTERED, which is the
        index the frame uses (`i` into c.plays); the record below is built after a filter, so its index is a
        different one and the rule must never be re-derived from it. */
+    if(d.hp||fbReal()&&!Array.isArray(d.pn)&&typeof live!=="undefined"&&live&&live.g===L.g){ const F=flags(d,P.plays,LS&&LS.plays?LS.plays.length:0); if(F){ P.plays=F; if(!d.hp)d.hp=1 } }
     P.plays.forEach((p,k)=>{ p._mk=fbMissSlot(p.t,k,p.from,p.g) });
     const c=Object.assign(B,{kind:"drive",plays:P.plays,start:P.start,end:P.end,left:P.left,forced:P.forced,conv:P.conv,base:Math.min(16500,Math.max(1,P.plays.length)*1100),reveal:0.999});
     fbTimes(c);
@@ -785,8 +805,9 @@ const HL_SPORT=(function(){
     const fi=fbPick(B.fw,h), f=FB_FORM[fi], sub=f[1][fbPick(B.sub[fi],h>>>5)], run=pl.t==="run", pass=pl.t==="pass"||pl.t==="inc"||pl.t==="sack"||pl.t==="scr";
     const play=run?FB_RUNS[fbPick(B.rw,h>>>11)]:pass?FB_PASS[fbPick(B.pw,h>>>11)]:""; const DF=["4-3","3-4","nickel","dime","bear front","cover 2 shell","single-high"], dh=k=>strHash("dbook|"+(c.opp||"")+"|"+k)>>>0, dw=DF.map((x,i)=>1+dh(i)%9), dfn=DF[fbPick(dw,h>>>17)];
     return play?`${f[0]==="Pistol"?sub:f[0]+", "+sub}, ${play} against the ${dfn}: `:"" }
+  const Q4=n=>["","first","second","third","fourth"][n]||"the";
   function playText(c,pl){ const g=pl.g, y=Math.abs(g)+" yard"+(Math.abs(g)===1?"":"s"), qb=c.onm&&c.onm[0]||"the quarterback";
-    if(pl.t==="pen")return `${pl.flag} on ${c.opp}, ${y}, automatic first down`;
+    if(pl.t==="pen")return `${pl.flag} on ${pl.own?c.tm:c.opp}, ${y}, ${pl.fd?"automatic first down":Q4(pl.down)+" down again"}`;
     let s=pl.t==="inc"?(incKind(c,pl)==="drop"?`Dropped! ${who(c,pl)} can't hold on`:incKind(c,pl)==="pbu"?`Broken up${incBy(c,pl)?" by "+incBy(c,pl):""}, intended for ${who(c,pl)}`:`Incomplete, intended for ${who(c,pl)}`):pl.t==="sack"?`${qb} sacked, loss of ${y}`:pl.t==="scr"?(g>0?`${qb} scrambles for ${y}`:`${qb} scrambles, no gain`)
       :pl.t==="pass"?(g>0?`${qb} to ${who(c,pl)}, ${y}`:g<0?`${qb} to ${who(c,pl)}, loss of ${y}`:`${qb} to ${who(c,pl)}, no gain`)
       :(g>0?`${who(c,pl)} runs for ${y}`:g<0?`${who(c,pl)} stopped for a loss of ${y}`:`${who(c,pl)}, no gain`);
@@ -821,7 +842,7 @@ const HL_SPORT=(function(){
     { const a=P(W,H,c,los,0.02), b=P(W,H,c,los,0.98), g1=P(W,H,c,Math.min(100,los+pl.togo),0.02), g2=P(W,H,c,Math.min(100,los+pl.togo),0.98); x.save(); x.lineWidth=typeof M3!=="undefined"&&M3.rec?W/560:Math.max(2,W/260);
       x.strokeStyle="rgba(80,150,255,.85)"; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); if(los+pl.togo<100){ x.strokeStyle="rgba(242,210,75,.9)"; x.beginPath(); x.moveTo(g1[0],g1[1]); x.lineTo(g2[0],g2[1]); x.stroke() } x.restore() }
     if(pl.t==="pen"){   // the snap, a whistle, a yellow flag at the line; the ball moves on and the chains with it
-      const m=Math.min(1,s*3)*(1-Math.max(0,(s-0.5)*2)), bxp=los+(u>=done?gain:0);
+      const m=(pl.pre?0.22:1)*Math.min(1,s*3)*(1-Math.max(0,(s-0.5)*2)), bxp=los+(u>=done?gain:0);
       const dP=DE.map((p,k)=>[bxp+p[0]+m*(k<4?-0.6:0.8),p[1]]), oP=OF.map((p,k)=>[bxp+p[0]+m*(k>=6?0.6:k>=2?1.5:0),p[1]]);
       // round 108: a flag's men walk to their places too (the cap below), and leave the next play where they stood
       if(typeof ENGINE_V==="undefined"||ENGINE_V>=22){ const Q=driveFrame.st, dt=Q&&Q.c===c&&Q.rk===hlRk()&&t>=Q.t?(c.pT?(t-Q.t)*c.pTot*FB_VRUN/FB_VMAX:(t-Q.t)*n):-1;
@@ -834,9 +855,9 @@ const HL_SPORT=(function(){
         const sz=Math.max(5,W/90); x.translate(fx,fy-Math.sin(k*Math.PI)*H*0.08); x.rotate(k*6); x.fillRect(-sz/2,-sz/2,sz,sz); x.strokeRect(-sz/2,-sz/2,sz,sz); x.restore() }
       /* the 3D view: the flag comes in, the whistle, and the referee turns to the stand and makes the call; the game's clock waits for him */
       let ann=0; if(typeof M3!=="undefined"&&M3.rec){ const pw=done-snap, k=Math.min(1,(u-snap-pw*0.25)/(pw*0.45)), up=u>=snap+pw*0.25&&u<done, st=u>=snap+pw*0.78&&u<done?m3Stop("flag|"+i,5600):-1; ann=st>=0;
-        const kd=/Personal/.test(pl.flag)?"pf":/interference/.test(pl.flag)?"pi":/contact/.test(pl.flag)?"contact":"hold", yd=Math.abs(gain);
+        const kd=/Personal/.test(pl.flag)?"pf":/interference/.test(pl.flag)?"pi":/contact/.test(pl.flag)?"contact":/False/.test(pl.flag)?"fstart":/Offside|Encroach/.test(pl.flag)?"offside":"hold", yd=Math.abs(gain);
         m3Hint({los:1,kn:1,dir:c.home?-1:1,pre:0,flag:up?[1.5,Math.max(0,Math.sin(Math.max(0,k)*Math.PI)*2.6+1.4*(1-k)),hlLerp(0.2,0.42,Math.max(0,k))]:null});
-        if(ann)m3Hint({cut:"ref",sig:{k:kd,t:st,t0:0.35,t1:2.7,d2:c.home?1:-1,id:c._m3k+"|"+i,a:pl.flag,b:c.opp+", "+yd+" yard"+(yd===1?"":"s")+", automatic first down",ink:"#F2D24B"}}) }
+        if(ann)m3Hint({cut:"ref",sig:{k:kd,t:st,t0:0.35,t1:2.7,d2:(c.home?1:-1)*(pl.own?-1:1),id:c._m3k+"|"+i,a:pl.flag,b:(pl.own?c.tm:c.opp)+", "+yd+" yard"+(yd===1?"":"s")+(pl.fd?", automatic first down":", "+Q4(pl.down)+" down"),ink:"#F2D24B"}}) }
       const ord=["","1st","2nd","3rd","4th"][pl.down], spotTxt=los<50?"own "+Math.round(los):los===50?"midfield":"their "+Math.round(100-los), togo=los+pl.togo>=100?"goal":pl.togo;
       hlCaption(x,W,H,`${c.ot?"OT":"Q"+c.q} \u00b7 ${c.tm} \u00b7 ${ord} & ${togo} at ${spotTxt}`,u>=done?playText(c,pl):ann||(c._m3s&&c._m3s["flag|"+i])?null:u>=snap+0.08?"FLAG ON THE PLAY":null,null); fbFeed(c,i,u>=done); return }
     const thr=pl.t==="pass"||pl.t==="inc", k0=thr?(OF[j]||OF[1])[1]<0.5?7:8:-1; if(typeof M3!=="undefined"&&M3.rec&&c.pT&&(thr||pl.t==="scr"||pl.t==="sack")&&!pl._r3){ const ik=pl.t==="inc"?incKind(c,pl):null;
@@ -929,7 +950,7 @@ const HL_SPORT=(function(){
     const call3=u>=done&&typeof M3!=="undefined"&&M3.rec?(/^([^:]*\bagainst\b[^:]*): /.exec(playText(c,pl))||[])[1]:null;   // the 3D view: the result in the banner, the call and the look it met on the line above
     hlCaption(x,W,H,`${c.ot?"OT":"Q"+c.q} · ${c.tm} · ${ord} & ${togo} at ${spotTxt}`+(call3?" · "+call3:""),u>=done?(typeof M3!=="undefined"&&M3.rec?playText(c,pl).replace(/^[^:]*\bagainst\b[^:]*: /,""):playText(c,pl)):null,null); fbFeed(c,i,u>=done); c._shownI=u>=done?i+1:i }
   // round 111 (Ian: a play by play in every sport, synced): each snap once it's over, by name; a kick or the drive's end once shown
-  function fbFeedEnd(c,end){ if(!end||typeof hlFeedTick!=="function")return; hlFeedTick(()=>[{k:"fe|"+c.tm+"|"+c.q+"|"+c.kind+"|"+c.los,m:c.ot?"OT":"Q"+c.q,team:c.tm,text:end,big:c.kind==="td"||c.kind==="fg"?"score":null}]) }
+  function fbFeedEnd(c,end){ if(!end||typeof hlFeedTick!=="function")return; hlFeedTick(()=>[{k:"fe|"+c.tm+"|"+c.q+"|"+c.kind+"|"+c.los,m:c.ot?"OT":"Q"+c.q,team:c.tm,text:end,big:c.kind==="td"||c.kind==="fg"&&!c.xp?"score":null}]) }
   function fbFeed(c,i,dn){ if(typeof hlFeedTick!=="function")return; hlFeedTick(()=>c.plays.slice(0,dn?i+1:i).map((pl,j)=>({k:"f|"+c.tm+"|"+c.q+"|"+c.start+"|"+j+"|"+c.plays.length,m:c.ot?"OT":"Q"+c.q,team:c.tm,text:playText(c,pl),big:pl.g>=20?"big":null}))) }
   /* how a side holds itself for the 3D view: set on the line before the snap, the lines blocking after it */
   const face3=(c,off)=>(c.home?Math.PI:0)+(off?0:Math.PI);
@@ -1030,7 +1051,7 @@ const HL_SPORT=(function(){
     const two=stg==="two", d={home:r.side==="home",q:P.q,start:P.start,n:st.i+1,kind:two?"TD":P.res.kind,pts:two?6:0,h:st.h,a:st.a,stall:two?100:P.res.stall,togo:two?null:(P.res.togo||3),aggr:P.aggr};
     if(!two&&P.res.kind!=="PUNT"&&P.res.kind!=="DOWNS"&&P.res.kind!=="FG"&&P.res.kind!=="MISS")return null;
     const L2={g:L.g,drives:(L.drives||[]).concat([d]),restAt:L.restAt}, out=clips0(L2,d,"full"), dc=mkDrive(L2,d,out); if(!dc)return null;
-    const n=L2.drives.length, ck=typeof fbClock==="function"&&ENGINE_V>=7&&d.q<5?" "+fbClock(d.q,Math.max(0,n-1),DRIVES_PER_TEAM*2):""; const o=n===1&&ENGINE_V>=34?mkOpen(L2,d):null; [dc].concat(out,o||[]).forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+n; c.scores=two&&!c.open });
+    const n=L2.drives.length, ck=typeof fbClock==="function"&&ENGINE_V>=7&&d.q<5?" "+fbClock(d.q,Math.max(0,n-1),DRIVES_PER_TEAM*2):""; const o=(n===1||koNext(L2,n-1))&&ENGINE_V>=34?mkOpen(L2,d):null; [dc].concat(out,o||[]).forEach(c=>{ c.hd=d.q>=5?"OT":"Q"+d.q+ck+" \u00b7 drive "+n; c.scores=two&&!c.open });
     const clips=(o?[o]:[]).concat(two?[dc].concat(out.filter(c=>c.kind==="td")):[dc]);
     if(!dc.plays.length&&!two)return null;
     return {clips:clips.filter(c=>c.kind!=="drive"||c.plays.length),hold:two,key:{n:d.n,start:d.start,home:d.home,k:dc.plays.length,all:two,plays:dc.plays,end:dc.plays.reduce((t,p)=>t+p.g,dc.start),left:dc.left,forced:dc.forced}} }
@@ -1101,7 +1122,7 @@ const HL_SPORT=(function(){
          Only a real outcome clip means every play of the drive has been seen. */
       if(held&&cur.kind==="drive"){ if(cur._shownI!=null)cur.plays.slice(0,cur._shownI).forEach(pl=>{ if(pl._r)tally(cur.tm,pl._r,cur.opp) }) }
       else if(held){ const tm=held.home?L.g.home:L.g.away, opp=held.home?L.g.away:L.g.home, R=Array.isArray(held._pb)?held._pb:Array.isArray(held.pn)?held.pn:(dc(held).c||{}).rec;
-        (R||[]).forEach(e=>{ if(e[0]!==5&&e[0]!==6)tally(tm,e,opp) }) } }
+        (R||[]).forEach(e=>{ if(cur.xp||e[0]!==5&&e[0]!==6)tally(tm,e,opp) }) } }
     else { (typeof liveShown==="function"?liveShown():L.drives).forEach(d=>{ const v=dc(d); if(v.c)one(v.c,v.c.plays.length); tdAdd(v.td) });
     /* the same hole on the engines before 44, and the same fix: on the outcome clip the drive's own plays, without
        tdAdd, which is the scoring play the clip is showing */

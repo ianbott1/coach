@@ -251,7 +251,7 @@ const HL_SPORT=(function(){
       if(typeof miniBar==="function")miniBar() }catch(e){} }
   /* what is worth watching (hlReel): each trip's end, from a pass or so before the shot (a run-out from the steal or the board) */
   function pbReel(d,plan){ const r=fullRT(), n=spanOf(d)*60; if(d._reel&&d._reel.r===r)return d._reel.W; const k=n/plan.tot;
-    const B=plan.P.map((q,i)=>{ const G=q.w*k, PT=pbTimes(G,q.acts,q.trans), a=q.trans?0:Math.max(0,PT.tw*G-2.2); /* the picture stays for a second after the trip is over: the ball drops through the net and is taken out, or the board is pulled down and he turns with it. And a trip is no likelier to be shown for going in (Ian: "I'm really not seeing any missed shots"): nearly every one that was cut was a miss */ return {a:q.at*k+a,b:(q.at+q.w)*k+(i===plan.P.length-1?0:1.1),w:(q.pts?0.08:0)+(q.pts>2?0.1:0)+(q.trans?0.3:0)+(i===plan.P.length-1?0.4:0)+(pbSeed(d,i,"beat")%100)/100} });
+    const B=plan.P.map((q,i)=>{ const G=q.w*k, PT=pbTimes(G,q.acts,q.trans), a=q.trans?0:Math.max(0,PT.tw*G-3.5); /* the picture stays for a second after the trip is over: the ball drops through the net and is taken out, or the board is pulled down and he turns with it. And a trip is no likelier to be shown for going in (Ian: "I'm really not seeing any missed shots"): nearly every one that was cut was a miss */ return {a:q.at*k+a,b:(q.at+q.w)*k+(i===plan.P.length-1?0:1.1),w:(q.pts?0.08:0)+(q.pts>2?0.1:0)+(q.trans?0.3:0)+(i===plan.P.length-1?0.4:0)+(pbSeed(d,i,"beat")%100)/100} });
     const W=hlReel(B,0,n,n*r,{gap:1.5}); Object.defineProperty(d,"_reel",{value:{r,W},writable:true,configurable:true,enumerable:false}); return W }
   function pbShare(d,plan,x){ if(!hlReelOn())return [x,0,false]; const W=pbReel(d,plan), z=hlReelAt(W,x); return [z[0]/(spanOf(d)*60),z[1],z[1]>0||W[0][0]>0.05] }
   /* the 3D view's ball (22 December 2026): who has it in his hands, or where it is in the air, for the moment of the possession being drawn. The play
@@ -260,8 +260,9 @@ const HL_SPORT=(function(){
     if(u<tb){ if(!in3||in3.sec>=in3.IB)return {oa:0}; const {made,IB,fl,src,sec,pv}=in3; if(src===0)return {oa:0};
       if(made&&sec<IB*0.3){ const g=pv.w/plan.tot*spanOf(d)*60, z=pbTimes(g,pv.acts,pv.trans), n=pv.acts.length, aS=(1-z.tw)*g/n, la=pv.acts[n-1], m=m3Drop((la.t==="ft"?0.4*aS/la.n:0.25*aS)+sec), e=hlEase(ck((sec/(IB*0.3)-0.3)/0.7,0,1)), o=[1-RIM[0]-m[0]/MX,0.5]; return {p:[hlLerp(o[0],att[3][0],e),hlLerp(o[1],att[3][1],e),hlLerp(m[2],1.15,e)]} }
       if(sec<IB-fl)return {oa:src}; return {p:pass(att[src],att[0],(sec-IB+fl)/fl,"in")} }
-    if(u<tw){ const v=(u-tb)/(tw-tb)*passes.length, k=Math.min(passes.length-1,Math.floor(v)), ph=v-k, from=k?passes[k-1]:0, to=passes[k], pS=(tw-tb)*G/passes.length, f=Math.min(0.6,Math.max(0.35,dist(att[to],att[from])/11+0.1)/pS); return ph<f?{p:pass(att[from],att[to],ph/f,"bp"+k)}:{oa:to} }
-    const v=(u-tw)/(1-tw)*na, k=Math.min(na-1,Math.floor(v)), ph=v-k, a=acts[k], aS=(1-tw)*G/na, tA=ph*aS, me=a.who, a0=k?acts[k-1]:null, was=a0?(a0.t==="miss"&&a0.reb==="off"&&a0.rb!=null?a0.rb:a0.who):tw>tb+0.002&&passes.length?passes[passes.length-1]:0;
+    if(u<tw){ if(q.play){ const L=q.play.pass; let k=L.length-1; while(k>=0&&q.sR<L[k][0])k--; if(k<0)return {oa:0}; const from=k?L[k-1][1]:0, to=L[k][1], f=Math.max(0.32,dist(att[to],att[from])/11.5+0.08), z=(q.sR-L[k][0])/f; return z<1?{p:pass(att[from],att[to],z,"bp"+k)}:{oa:to} }
+      const v=(u-tb)/(tw-tb)*passes.length, k=Math.min(passes.length-1,Math.floor(v)), ph=v-k, from=k?passes[k-1]:0, to=passes[k], pS=(tw-tb)*G/passes.length, f=Math.min(0.6,Math.max(0.35,dist(att[to],att[from])/11+0.1)/pS); return ph<f?{p:pass(att[from],att[to],ph/f,"bp"+k)}:{oa:to} }
+    const v=(u-tw)/(1-tw)*na, k=Math.min(na-1,Math.floor(v)), ph=v-k, a=acts[k], aS=(1-tw)*G/na, tA=ph*aS, me=a.who, a0=k?acts[k-1]:null, was=a0?(a0.t==="miss"&&a0.reb==="off"&&a0.rb!=null?a0.rb:a0.who):q.play?(q.play.pass.length?q.play.pass[q.play.pass.length-1][1]:0):tw>tb+0.002&&passes.length?passes[passes.length-1]:0;
     const tP=a.t==="ft"?Math.min(0.45,0.17*aS/a.n):0.45; if(was!==me&&tA<tP)return {p:pass(att[was],att[me],tA/tP,"ap"+k)};   /* the whistle waits for it to be caught */
     const hold=(t0,t)=>({oa:me,soon:t0-t<0.42?me:-1}), S0=n=>{ const id=d.seg+"|"+pi+"|"+n, st=pbBall3.s; return st&&st.id===id?st.S:(pbBall3.s={id,S:M(att[me])}).S };
     const board=(t,T,c,Q,k2)=>t<T?{p:F(m3Fly([[0,c[1],c[2],c[3]],[T,M(Q)[0],M(Q)[1],2.35]],t))}:k2;
@@ -303,7 +304,10 @@ const HL_SPORT=(function(){
     const setW=offK==="threes"?[20,45,15,20]:offK==="paint"?[25,10,25,40]:offK==="pnr"?[30,15,40,15]:[34,22,22,22];
     const R34=typeof ENGINE_V!=="undefined"&&ENGINE_V>=34;
     /* a man keeps his side of the floor from trip to trip (the visitors' set is drawn the other way up): everyone used to cross through the middle on the way up, all ten in a clump at half court */
-    const own=A=>R34&&!home?A.map(p=>[p[0],1-p[1]]):A, SET=own(SETS[pickBy(setW,seed)]);
+    const own=A=>R34&&!home?A.map(p=>[p[0],1-p[1]]):A;
+    /* the play they run (bbSet, 71_sets.js): what the engine says comes of the trip, played as basketball */
+    const uR=tw+(1-tw)/na*(acts[0].t==="ft"?0.02:acts[0].t==="to"?0.42:0.45), av=Math.max(0.6,(uR-tb)*G), sR=(u-uR)*G, PLAY=R34&&!pbDraw.old?(pbDraw._pl&&pbDraw._pl.k===seed&&pbDraw._pl.o===offK?pbDraw._pl.p:(pbDraw._pl={k:seed,o:offK,p:bbSet({who:acts[0].who,t:acts[0].t,three:!!acts[0].three,seed,trans:!!cur.trans,rim:pbSeed(d,pi,"sp0")%5<3,off:offK,av})}).p):null;
+    const SET=PLAY?own([0,1,2,3,4].map(i=>PLAY.pos(i,-av))):own(SETS[pickBy(setW,seed)]);
     // off the ball: men cut and relocate through the half-court (a slow figure of eight round their spot)
     const cutT=clkS;
     // round 121 (Ian: "people are just moving around in circles in the same area of the court ... real players move all
@@ -321,11 +325,11 @@ const HL_SPORT=(function(){
     const RT=R34?(pbDraw._rt&&pbDraw._rt.k===seed?pbDraw._rt.r:(pbDraw._rt={k:seed,r:routes()}).r):null;
     const along=(i,uu)=>{ const r=RT[i], n=r.W.length-1, s0=Math.max(0,Math.min(0.9999,(uu-tb)/(1-tb)*(1+r.off)-r.off*0.5)); if(s0<=0)return r.W[0];
       const k=Math.min(n-1,Math.floor(s0*n)), ph=s0*n-k, e=ph<r.mv?hlEase(ph/r.mv):1, a=r.W[k], b=r.W[k+1]; return [hlLerp(a[0],b[0],e),hlLerp(a[1],b[1],e)] };
-    let in3=null, ftOn=0, att=SET.map((p,i)=>{ const s=sway(i); if(R34){ const q=along(i,u); return [Math.min(0.95,q[0]+s[0]*0.4),Math.max(0.03,Math.min(0.97,q[1]+s[1]*0.4))] }
+    let in3=null, ftOn=0, att=SET.map((p,i)=>{ const s=sway(i); if(PLAY){ const q=PLAY.pos(i,sR), z=Math.min(1,Math.abs(sR)/6); return [Math.min(0.955,q[0]+s[0]*0.25*z),Math.max(0.025,Math.min(0.975,(home?q[1]:1-q[1])+s[1]*0.25*z))] } if(R34){ const q=along(i,u); return [Math.min(0.95,q[0]+s[0]*0.4),Math.max(0.03,Math.min(0.97,q[1]+s[1]*0.4))] }
       const cx=Math.sin(cutT*0.9+i*2.1+seed%7)*0.035, cy=Math.sin(cutT*1.8+i*1.3)*0.05; return [Math.min(0.95,p[0]+s[0]+cx),Math.max(0.03,Math.min(0.97,p[1]+s[1]+cy))] }), ball, held=true, lift=0, top="", end="", endInk=null;
-    const defOf=(A,bi)=>A.map(([a,y],i)=>{ const dd=i===bi?0.3:0.22; return [hlLerp(a,RIM[0],dd),hlLerp(y,RIM[1],dd)] });
+    const defOf=(A,bi)=>PLAY&&bi>=0&&A[bi]?bbGuard(A,bi===holder&&ball&&ball.length?ball:A[bi],bi,RIM):A.map(([a,y],i)=>{ const dd=i===bi?0.3:0.22; return [hlLerp(a,RIM[0],dd),hlLerp(y,RIM[1],dd)] });
     const SH3=[[0.92,0.035],[0.77,0.14],[0.69,0.5],[0.77,0.86],[0.92,0.965]];
-    const spotOf=(a,k)=>{ const z=pbSeed(d,pi,"sp"+k); return a.three?SH3[z%5]:z%5<3?[0.925,0.5+((z>>3)%7-3)*0.02]:[0.84,0.36+((z>>4)%5)*0.07] };
+    const spotOf=(a,k)=>{ if(PLAY&&k===0)return home?PLAY.sp:[PLAY.sp[0],1-PLAY.sp[1]]; const z=pbSeed(d,pi,"sp"+k); return a.three?SH3[z%5]:z%5<3?[0.925,0.5+((z>>3)%7-3)*0.02]:[0.84,0.36+((z>>4)%5)*0.07] };
     const surname=q=>q&&q[1]?String(q[1]):"";
     let holder=0, def, tip=0;
     const clk=clockAt(d.seg,f);
@@ -353,13 +357,15 @@ const HL_SPORT=(function(){
           if(tp<0.34){ ball=[0.5,0.478]; lift=1.15*M } else if(tp<0.6){ const q=(tp-0.34)/0.26; ball=[0.5,hlLerp(0.478,0.5,Math.min(1,q*2))]; lift=(1.15+2.05*Math.sin(Math.min(1,q)*Math.PI*0.62))*M } else { const q=(tp-0.6)/0.4; ball=[hlLerp(0.5,0.392,q),0.5]; lift=hlLerp(3.1,1.2,q*q)*M; if(q>0.9)top=`${clk} · ${aT} win the tip` } }
         else { const z=hlEase((tp-1)/0.82), z1=SET; att=TA.map((p,i)=>[hlLerp(p[0],z1[i][0],z),hlLerp(p[1],z1[i][1],z)]); const D1=defOf(z1,0); def=TD.map((p,i)=>[hlLerp(p[0],D1[i][0],z),hlLerp(p[1],D1[i][1],z)]); ball=[att[0][0]-0.015,att[0][1]] } }
     }else if(u<tw){ // the ball round the floor
-      const v=(u-tb)/(tw-tb)*passes.length, k=Math.min(passes.length-1,Math.floor(v)), ph=v-k, from=k?passes[k-1]:0, to=passes[k];
+      if(PLAY){ const L=PLAY.pass; let k=L.length-1; while(k>=0&&sR<L[k][0])k--; const from=k>0?L[k-1][1]:0, to=k>=0?L[k][1]:0, a=att[from], b=att[to], fl=Math.max(0.32,Math.hypot((b[0]-a[0])*28.65,(b[1]-a[1])*15.24)/11.5+0.08), z=k<0?1:(sR-L[k][0])/fl;
+        if(z<1){ ball=[hlLerp(a[0],b[0],z),hlLerp(a[1],b[1],z)]; held=false; holder=-1; def=bbGuard(att,ball,to,RIM) } else { holder=to; ball=[b[0]-0.012,b[1]]; def=bbGuard(att,ball,to,RIM) } top=`${clk} \u00b7 ${aT} ball` }
+      else { const v=(u-tb)/(tw-tb)*passes.length, k=Math.min(passes.length-1,Math.floor(v)), ph=v-k, from=k?passes[k-1]:0, to=passes[k];
       const pS=PT?(tw-tb)*G/passes.length:1, fl=PT?Math.min(0.6,Math.max(0.35,Math.hypot((att[to][0]-att[from][0])*28,(att[to][1]-att[from][1])*15)/11+0.1)/pS):0.35;
       if(ph<fl){ const e=PT?ph/fl:hlEase(ph/fl), a=att[from], b=att[to]; ball=[hlLerp(a[0],b[0],e),hlLerp(a[1],b[1],e)]; held=false; holder=-1 }
       else { holder=to; if(R34){ const hp=(ph-fl)/Math.max(0.01,1-fl), dv=pbSeed(d,pi,"dr"+k)%3, depth=dv===0?0.13:dv===1?0.07:0.03, side=(pbSeed(d,pi,"ds"+k)%2?1:-1)*0.06;   // he puts it on the floor: a drive at the rim and a kick out, a probe, or a jab
           const o=Math.sin(Math.min(1,hp)*Math.PI); att=att.slice(); att[to]=[Math.min(0.94,att[to][0]+depth*o),Math.max(0.05,Math.min(0.95,att[to][1]+side*o+(RIM[1]-att[to][1])*0.25*o))] }
         ball=[att[to][0]-0.012,att[to][1]] }
-      def=defOf(att,holder); top=`${clk} · ${aT} ball`;
+      def=defOf(att,holder); top=`${clk} · ${aT} ball` }
     }else{ // the acts: shots, boards, the turnover, free throws
       const v=(u-tw)/(1-tw)*na, k=Math.min(na-1,Math.floor(v)), ph=v-k, a=acts[k], q=nj(aT,a.j,an[a.who]), nm=surname(q);
       if(a.j!=null||a.rj!=null||a.sj!=null){ anD=an.slice(); dnD=dn.slice(); anD[a.who]=q; if(a.rj!=null){ if(a.reb==="off")anD[a.rb]=nj(aT,a.rj,an[a.rb]); else dnD[a.rb]=nj(dT,a.rj,dn[a.rb]) } if(a.sj!=null)dnD[a.st]=nj(dT,a.sj,dn[a.st]) }
@@ -378,7 +384,7 @@ const HL_SPORT=(function(){
         if(ok&&pj>0.6){ if(home)hs+=1; else as+=1 } for(let z=0;z<j;z++)if(z<a.m){ if(home)hs+=1; else as+=1 } endInk=ok?kits[home?0:1].fill:null }
       else { // a shot: made, or missed and rebounded
         const sp=spotOf(a,k); att=att.slice(); const me=a.who, e1=hlEase(Math.min(1,ph/0.4));
-        att[me]=[hlLerp(att[me][0],sp[0],e1),hlLerp(att[me][1],sp[1],e1)];
+        if(!(PLAY&&k===0&&ph<=0.45))att[me]=[hlLerp(att[me][0],sp[0],e1),hlLerp(att[me][1],sp[1],e1)];
         def=defOf(att,me);
         /* the 3D view: somebody goes for the board on every shot, in or not, to where a miss like that one comes down */
         const C3=typeof M3!=="undefined"&&M3.rec&&R34; if(C3&&ph>0.5){ const hh=q=>(pbSeed(d,pi,q+k)%1000)/1000, off3=a.t==="miss"&&a.reb==="off", i3=a.t==="miss"&&a.rb!=null?a.rb:(me+1+pbSeed(d,pi,"cr"+k)%4)%5, e3=hlEase(Math.min(1,(ph-0.5)/0.42)), to3=[RIM[0]-(0.9+(a.three?2.6:1.5)*hh("rx"))/28.65,0.5+(hh("ry")-0.5)*(a.three?5:3)/15.24]; def=def.slice(); if(!(off3&&i3===me)){ const A3=off3?att:def; A3[i3]=[hlLerp(A3[i3][0],to3[0],e3),hlLerp(A3[i3][1],to3[1],e3)] } }
@@ -411,7 +417,7 @@ const HL_SPORT=(function(){
         const back=p=>home?p:[1-p[0],1-p[1]]; att=att.map((p,i)=>back(cur[sA+"|"+i])); def=def.map((p,i)=>back(cur[sD+"|"+i]));
         if(held&&holder>=0&&att[holder])ball=[att[holder][0]-0.012,att[holder][1]] }
       pbDraw.st={rk:hlRk(),d,el,pos:cur}; pbDraw.pos={att:att.map(ab),def:def.map(ab),sA,ball:ab(ball),held,holder,nCl:typeof nCl==='number'?nCl:0,lagM:typeof lagM==='number'?lagM:0,upf:BB_RT?bbVrun()*spanOf(d)*60/Math.max(1,PB.ms)/(BB_VMAX*28):plan.tot/Math.max(1,PB.ms)} }
-    const B3=typeof M3!=="undefined"&&M3.rec&&R34&&!tip?pbBall3({d,plan,pi,cur,u,tb,tw,G,acts,na,passes,att,def,in3,PT}):null;
+    const B3=typeof M3!=="undefined"&&M3.rec&&R34&&!tip?pbBall3({d,plan,pi,cur,u,tb,tw,G,acts,na,passes,att,def,in3,PT,play:PLAY,sR}):null;
     const ink=kits[home?0:1].fill, dink=kits[home?1:0].fill;
     const scr=att.map(p=>P(W,H,c,p[0],p[1])), crowd=(px,py)=>scr.some(q=>Math.abs(q[0]-px)<r*5&&Math.abs(q[1]-py)<r*2.6);
     def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]), q=dnD[i]; hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",q?{num:q[0],sub:crowd(px,py)?"":q[1]}:null); if(B3&&B3.od===i)m3Own(); if(tip===2&&i===4)m3Ev("contest","tip|d") });

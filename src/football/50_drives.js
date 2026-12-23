@@ -916,7 +916,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, knock, ctx){
             // converted: the drive carries on from there
             const r2=rollDrive(rng,offE,defE,Math.min(90,P.res.stall+Math.max(2,tg)),"urgent",null,smOf(home));
             res=r2;
-            res.converted=true; res.cv=[P.res.stall,tg];   // round 101: where it was made (no draw)
+            res.converted=true; res.cv=fbReal()?[P.res.stall,tg,1]:[P.res.stall,tg];   /* the 1 (22 December 2026): from here the touchdown is no longer than the field that was left; a game already played has no 1 and keeps its words */   // round 101: where it was made (no draw)
             res.note = r2.pts>0 ? `converted on fourth and ${tg}, then scored`
                                 : `converted on fourth and ${tg}, drive stalled later`;
           } else {

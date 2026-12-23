@@ -64,6 +64,9 @@ function fbMissedTackle(d,def){
         return ", "+String(m.n).split(" ").slice(-1)[0]+" missed the tackle" } }
     return "";
   }catch(e){ return "" } }
+/* a game watched in the 3D view keeps a truer record of itself: penalties, the man who made the fourth down, a touchdown no longer than the field that was
+   left. These move a live game's box score, so on engine 59 they wait for somebody to be watching in 3D; the next engine can have them always. */
+function fbReal(){ return ENGINE_V>=60||ENGINE_V>=59&&typeof m3Flat==="function"&&!m3Flat() }
 function driveScript(g,drives,rosters){
   const rng=new RNG(fbScriptSeed(g));
   const RH=rosters?rosters[0]:SEA.roster[g.home], RA=rosters?rosters[1]:SEA.roster[g.away];
@@ -99,7 +102,7 @@ function driveScript(g,drives,rosters){
     if(d.kind==="TD"){
       // round 101 (engine 19): never longer than the field the drive had (a 64-yard touchdown from their 30 read in the full match
       // as a play that began behind where the drive did); the same draw
-      const yr=Math.round(rng.range(2,64)), v19=typeof ENGINE_V!=="undefined"&&ENGINE_V>=19, y=v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yr,100-d.start)):yr;
+      const yr=Math.round(rng.range(2,64)), v19=typeof ENGINE_V!=="undefined"&&ENGINE_V>=19, y0=v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yr,100-d.start)):yr, cap=d.cv&&d.cv[2]?100-Math.min(90,d.cv[0]+Math.max(2,d.cv[1])):99, y=Math.min(y0,cap);   /* a fourth down made at their 14 and then a 64-yard touchdown: the full match had to lose 53 yards on a sack to get back there */
       // round 91 (engine 14): who scores leans with the attributes (Arm against the back's Speed and Strength for pass or
       // run; a receiver's Hands and Speed for which one), the same draws as before
       const v14=typeof ENGINE_V!=="undefined"&&ENGINE_V>=14, pl=i=>v14?pOf(off,d,i):null;
@@ -110,7 +113,7 @@ function driveScript(g,drives,rosters){
         who={k:"pass",i:ri,y:y}; text=`${nm(0)} ${y}-yd TD pass to ${nm(ri)}` }   // round 74: the backups catch some (a tight end, the slot): one receiver caught 30 in a season
       else if(rng.r()<0.8){ const ri=v26&&d.by&&d.by[BK(1)]&&(((d.n||0)*0.7548776662+(di%7)*0.5698402910)%1)<0.3?BK(1):1;   // engine 26: the second back gets some (no draw)
         who={k:"run",i:ri,y:y}; text=`${nm(ri)} ${y}-yd TD run`; miss=fbMissedTackle(d,def) }
-      else { const yq=Math.round(rng.range(1,12)), yy=v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yq,100-d.start)):yq; who=v26?{k:"run",i:0,y:yy}:{k:"run",i:0}; text=`${nm(0)} ${yy}-yd TD run`; miss=fbMissedTackle(d,def) }
+      else { const yq=Math.round(rng.range(1,12)), yy=Math.min(cap,v19&&d.start!=null&&d.start<100?Math.max(1,Math.min(yq,100-d.start)):yq); who=v26?{k:"run",i:0,y:yy}:{k:"run",i:0}; text=`${nm(0)} ${yy}-yd TD run`; miss=fbMissedTackle(d,def) }
     } else if(d.kind==="FG"){ const r=Math.round(rng.range(19,ENGINE_V>=54?59:52));   /* round 154: no 52-yard wall on a save with no stall to read */ text=`${kickerName(d.home?g.home:g.away)} ${d.stall?fgDistance(d.stall):r}-yd field goal`; }   // the kick's own length (it was made up: 72 on one screen, 63 on another)
     else if(d.kind==="INT"){ let di=typeof ENGINE_V!=="undefined"&&ENGINE_V<4?8:FB_PICKER[(d.n||0)%FB_PICKER.length];
       if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=14){ const I=v26?[8,9,18,19,7]:[8,9,18,19], W=(v26?[2.2,2.0,1.4,0.9,1.1]:[2,3,2,1]).map((w,j)=>w*fbLean(pOf(def,d,I[j],true),fbK("cov",["bsk","cov","zcv"]))*(v26&&I[j]>=POS.length&&d.by&&!d.by["d"+I[j]]?0:1)), T=W.reduce((a,b)=>a+b,0); let x=(((d.n||0)*0.6180339887)%1)*T, j=0; while(j<I.length-1&&x>=W[j]){ x-=W[j]; j++ } di=I[j] }   // round 91: Coverage, by the drive's number (no draw)

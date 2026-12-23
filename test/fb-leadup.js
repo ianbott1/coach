@@ -4,7 +4,7 @@
    the pushed drive's clips are asked for as the live game asks. Checks: a fourth down's lead-up ends on the fourth
    down the call asked about (the spot; the distance where the engine's numbers allow it), the drive after the answer
    is the lead-up's plays and then picks up where they ended (a made fourth down from that spot, the plays adding to
-   where the drive ended); a two-point call's lead-up is the drive and its touchdown, and nothing of it is shown again;
+   where the drive ended); a two-point call's lead-up is the drive and its touchdown, and only the try itself is shown after the answer;
    the drive keeps the plays the screen showed for the box score; every call's fourth and N is one the drive reached (engine 20).
      node test/fb-leadup.js     last line: MATCH or MISMATCH */
 const path=require('path'); const {load}=require('./harness.js');
@@ -30,7 +30,7 @@ for(const [f,team] of [['football-coach.html','Alabama'],['football-coach-pro.ht
       const cs=A.HL_SPORT.clips(A.live,d,'full'); A.live=null;
       ok(Array.isArray(d._pb)&&d.pbShown,`${f} seed ${s}: the drive after the call kept no plays`);
       if(key.all){ n.two++; ok(U.clips.some(c=>c.kind==='td')&&U.clips[0].kind==='drive'||U.clips[0].kind==='td',`${f} seed ${s}: two-point lead-up without its touchdown`);
-        ok(cs.length===0,`${f} seed ${s}: shown again after the two-point call (${cs.map(c=>c.kind)})`); continue }
+        ok(cs.length===1&&cs[0].xp===1,`${f} seed ${s}: after the two-point call, the try and only the try (${cs.map(c=>c.kind+(c.xp?' try':''))})`); continue }
       n.fourth++;
       const P=key.plays, end=key.end;
       ok(end===Math.max(1,Math.min(99,pend.stall))||Math.abs(end-pend.stall)<=0,`${f} seed ${s}: lead-up ends at ${end}, the call at ${pend.stall}`);
