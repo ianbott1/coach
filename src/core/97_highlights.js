@@ -262,12 +262,16 @@ function hlStart(c){ if(c&&typeof c.onStart==="function"){ try{ c.onStart() }cat
   HL.cur=c; if(HL.leg){ HL.leg.innerHTML=c.legend?hlLegendHTML(c.legend):""; HL.leg.style.display=c.legend?"":"none" } HL.t0=Date.now(); hlNext("raf",hlFrame) }
 /* a score worth seeing twice: a goal, a touchdown, a home run, a dunk (not a shoot-out's) */
 function hlBig(c){ return !!c&&!c.so&&(c.kind==="goal"||c.kind==="td"||c.hr===true||(HL_SPORT.m3==="basketball"&&!!c.made&&(!!c.last||(typeof M3!=="undefined"&&M3.evs.some(e=>e.dunk&&e.kind==="rel"))))) }
+/* and the near things television shows again (23 December: soccer replayed its four goals and none of forty other chances): off the post, off the line, the big
+   save, one on one with the keeper; in hockey one good save in three. Once, from one camera, and never within thirty seconds of the last (M3.nrT) */
+function hlNear(c){ if(!c||c.so||typeof M3==="undefined"||!M3.rec||(c.kind!=="miss"&&c.kind!=="save"))return false; if(c._nr==null){ const k=HL_SPORT.m3, x=c.text||"", y=k==="soccer"?/the post|on the line|to deny|tips over|saves well|keeper to beat/.test(x):k==="hockey"&&c.kind==="save"&&(strHash("nr|"+(c.nm||"")+"|"+(c.f||0))>>>0)%3===0;
+    c._nr=y&&HLK.now/1000-(M3.nrT==null?-99:M3.nrT)>30?1:0 } return !!c._nr }
 /* a clip under a pause: its clock stands still (round 174). What is left of this one and those behind it, in ms */
 function hlStopped(){ return typeof live!=="undefined"&&!!live&&!live.done&&!!live.paused&&!!live.hlStop&&!!HL.cur }
 function hlRest(){ const c=HL.cur; return (c?Math.max(0,c.dur-(Date.now()-HL.t0)):0)+(HL.clips||[]).reduce((a,x)=>a+x.dur+250,0)+250 }
 function hlFrame(){
   const c=HL.cur; if(!c)return; { const n=Date.now(), z=hlStopped(); if(z&&HL.stopAt)HL.t0+=n-HL.stopAt; HL.stopAt=z?n:0 } const t0=Math.min(1,(Date.now()-HL.t0)/c.dur), t=c.life?hlLifeT(c,t0):t0;
-  hlDraw(c,t); if(typeof m3Cue==="function"&&hlBig(c))m3Cue(c,t>=(c.reveal!=null?c.reveal:HL_SPORT.reveal),t>=0.965);
+  hlDraw(c,t); if(typeof m3Cue==="function"&&(hlBig(c)||hlNear(c)))m3Cue(c,t>=(c.reveal!=null?c.reveal:HL_SPORT.reveal),t>=0.965);
   // the score on the page changes as the ball goes in, in the last clip of the stretch (round 67: Ian, "see the score
   // change as you cross the touchdown line"); earlier clips' goals show in the clip's own score bug
   // round 70: with clips still to come, a goal moves the held score on by one (c.after), so it ticks up as they go in
@@ -399,7 +403,7 @@ function hlEvDraw(x,W,H){
     if(rv!=null&&t>=rv){ goal(q.c); if(q.c.after&&!q.c._snd){ q.c._snd=1; const g0=live.g; hlPage(()=>{ if(!live||live.g!==g0)return; try{ if(HL_SPORT.sound)HL_SPORT.sound(q.c); else if(typeof sfx==="function"){ const mine=(q.c.e&&q.c.e.side==="home")===(live.g.home===S.myTeam); sfx(mine?"score":"against") } }catch(e){} }) } }
     clock=(HL_SPORT.headClock&&HL_SPORT.headClock(q.c))||S.clock(d,q.f);
     hold();
-    if(q.c.l0>0)hlReelCut("c|"+d.seg+"|"+i,0,true); HL_SPORT.frame(x,W,H,q.c,t); if(typeof m3Cue==="function"&&hlBig(q.c))m3Cue(q.c,rv0!=null&&t>=rv0,t>=0.965) }
+    if(q.c.l0>0)hlReelCut("c|"+d.seg+"|"+i,0,true); HL_SPORT.frame(x,W,H,q.c,t); if(typeof m3Cue==="function"&&(hlBig(q.c)||hlNear(q.c)))m3Cue(q.c,rv0!=null&&t>=rv0,t>=0.965) }
   else { let f=q.f0+(q.f1-q.f0)*Math.min(1,(el-q.at)/Math.max(1,q.ms)); const R=hlEvReel(live,d,q);
     if(R){ const z=hlReelAt(R.W,(el-q.at)/Math.max(1,q.ms)); f=Math.max(q.f0,Math.min(q.f1,z[0]/(S.span(d)*60))); hlReelCut("e|"+d.seg+"|"+i,z[1],z[1]>0||R.W[0][0]>R.a+0.05) } clock=S.clock(d,f);
     hold();

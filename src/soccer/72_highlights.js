@@ -370,6 +370,9 @@ const HL_SPORT=(function(){
       G.seq.forEach(m=>{ if(m.men&&m.men.length>SP42_MEN)m.men=m.men.slice(-SP42_MEN);   // the chain's last few touches (a long chain at full length outran the men)
         m.nT=m.men?Math.max(2,Math.min(16,m.men.length+1+(m.cr?1:0)+(m.lb?1:0))):m.end==="clip"?2+ri(2):SP2()?Math.min(16,2+Math.floor(-Math.log(1-r()*0.999)*(m.end==="lost"||m.end==="high"?2.3:3.4))+(m.cr?1:0)+(m.lb?1:0)):2+(m.cr?1:0)+(m.lb?1:0)+(r()<0.45?1:0);
         m.wt=SP2()?6+m.nT*2:m.nT }) });
+    /* 23 December: with nothing left to play after the stretch's last chance, the ball lay by the corner flag for up to thirteen seconds. The side that has it
+       plays on (own length, no dice drawn, so the moves before it stay as they were) */
+    { const G=seqs[seqs.length-1]; if(SP34()&&!spDraw.old&&G&&!G.seq.length&&G.q.f1-G.q.f0>0.015){ const n=2+Math.min(4,Math.floor((G.q.f1-G.q.f0)*300/5)); G.seq.push({side:side,end:"lost",nT:n,wt:n}) } }
     const moves=[];
     const push=(m,fA,fB)=>{ const s=m.side, A=x=>s?1-x:x;   // A: our attacking frame <-> the home frame (y too: x and y both flip)
       const st=[A(ball.x),A(ball.y)];
