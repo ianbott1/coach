@@ -17,12 +17,31 @@ function noiseBuf(ac,secs){
   const n=Math.floor(ac.sampleRate*secs), b=ac.createBuffer(1,n,ac.sampleRate), d=b.getChannelData(0);
   for(let i=0;i<n;i++)d[i]=Math.random()*2-1; return b;
 }
-/* a shaped burst of filtered noise: a crowd */
+/* THE CROWD IS PEOPLE (Ian, 22 December 2026: "General sounds effect sounds like wind it is not good"). It was one loop of
+   filtered noise, and that is what wind is. Now a dozen throats are sung once each (a pitch, a vowel, a rasp), and four stretches
+   are laid down from hundreds of copies of them at their own pitch and moment: talk, a roar, a groan, and hands clapping.
+   Built a throat at a time so nothing stops for it; till they are ready there is quiet. */
+const CROWD={ac:null,b:null,r:22050};
+const CROWD_V={ah:[730,1100,2500],eh:[560,1750,2500],oh:[480,860,2400],oo:[330,820,2300],uh:[620,1190,2400]};
+function crowdVoice(r,secs,f0,vow,talk,rasp){ const n=Math.floor(r*secs), d=new Float32Array(n), F=CROWD_V[vow], bw=[90,120,180], am=[1,0.62,0.3], Y=[0,0,0,0,0,0], K=F.map((f,i)=>{ const R=Math.exp(-Math.PI*bw[i]/r), w=2*Math.PI*f/r; return [2*R*Math.cos(w),-R*R,(1-R)*Math.sqrt(1-2*R*Math.cos(2*w)+R*R)*am[i]] }); let ph=Math.random(), jt=0, sy=0, on=1, nx=0;
+  for(let i=0;i<n;i++){ const t=i/r; jt+=((Math.random()-0.5)*0.06-jt)*0.002; if(t>nx){ on=talk?(Math.random()<0.76?0.45+Math.random()*0.55:0):1; nx=t+(talk?0.09+Math.random()*0.17:9) } sy+=(on-sy)*0.0035; ph+=f0(t/secs)*(1+jt*8)/r; if(ph>=1)ph-=1; const g=(ph<0.6?ph*ph*(1.8-3*ph)*4:-0.35*(1-ph))+(Math.random()-0.5)*rasp, x=g*sy; let o=0; for(let k=0;k<3;k++){ const q=K[k], y=x*q[2]+q[0]*Y[k*2]+q[1]*Y[k*2+1]; Y[k*2+1]=Y[k*2]; Y[k*2]=y; o+=y } d[i]=o }
+  let m=0; for(let i=0;i<n;i++)m+=d[i]*d[i]; m=1/Math.sqrt(m/n+1e-9); const e=Math.min(n/3,r*0.12); for(let i=0;i<n;i++)d[i]*=m*Math.min(1,i/e,(n-i)/e); return d }
+/* copies of the throats laid over one another; loop: what runs off the end comes in at the start */
+function crowdMix(ac,V,secs,num,lo,hi,when){ const r=CROWD.r, n=Math.floor(r*secs), b=ac.createBuffer(2,n,r), L=b.getChannelData(0), R=b.getChannelData(1); for(let c=0;c<num;c++){ const v=V[c%V.length], k=lo+(hi-lo)*Math.random(), at=Math.floor((when?when():Math.random()*secs)*r), far=0.25+0.75*Math.random()*Math.random(), p=Math.random(), gl=far*Math.sqrt(1-p), gr=far*Math.sqrt(p), m=Math.floor(v.length/k)-1; for(let i=0;i<m;i++){ let z=at+i; if(z>=n){ if(when)break; z%=n } const q=i*k, a=q|0, x=v[a]+(v[a+1]-v[a])*(q-a); L[z]+=x*gl; R[z]+=x*gr } } crowdEven(b); return b }
+function crowdEven(b){ const L=b.getChannelData(0), R=b.getChannelData(1); let m=0; for(let i=0;i<L.length;i++)m+=L[i]*L[i]+R[i]*R[i]; m=0.2/Math.sqrt(m/L.length/2+1e-12); for(let i=0;i<L.length;i++){ L[i]=Math.tanh(L[i]*m); R[i]=Math.tanh(R[i]*m) } }
+function crowdClaps(ac){ const r=CROWD.r, n=r*4, b=ac.createBuffer(2,n,r), D=[b.getChannelData(0),b.getChannelData(1)], one=[0,1,2,3,4].map(k=>{ const d=new Float32Array(Math.floor(r*0.03)); let y1=0,y2=0; const f=900+k*260, R=Math.exp(-Math.PI*420/r), a=2*R*Math.cos(2*Math.PI*f/r); for(let i=0;i<d.length;i++){ const y=(Math.random()*2-1)*Math.exp(-i/(r*0.0045))+a*y1-R*R*y2; y2=y1; y1=y; d[i]=y } return d });
+  for(let p=0;p<70;p++){ const gap=0.19+Math.random()*0.12, pan=Math.random(), far=0.15+0.85*Math.pow(Math.random(),3), o=one[p%5]; for(let t=Math.random()*gap;t<4;t+=gap*(0.93+Math.random()*0.14)){ const at=Math.floor(t*r), g=far*(0.6+0.4*Math.random()); for(let i=0;i<o.length;i++){ const z=(at+i)%n; D[0][z]+=o[i]*g*(1-pan); D[1][z]+=o[i]*g*pan } } } crowdEven(b); return b }
+function crowdBuild(ac){ if(CROWD.ac===ac)return CROWD.b; CROWD.ac=ac; CROWD.b=null; const r=CROWD.r, B={}, T=[], Rr=[], G=[], Q=[], sh=u=>Math.min(1,u*7)*(1-0.22*u);
+  for(let i=0;i<7;i++){ const w=i%3===2, f=w?205:112+i*9; Q.push(()=>T.push(crowdVoice(r,2.4,u=>f*(1+0.16*Math.sin(u*9+i)+0.07*Math.sin(u*31+i*2)),["ah","eh","uh","oh"][i%4],1,0.25))) }
+  for(let i=0;i<9;i++){ const w=i%3===2, f=(w?400:235)+i*14; Q.push(()=>Rr.push(crowdVoice(r,1.5+0.12*i,u=>f*(0.8+0.3*sh(u))*(1+0.012*Math.sin(u*46+i)),["ah","eh","ah","oo","eh","ah","ah","oo","eh"][i],0,0.7))) }
+  for(let i=0;i<5;i++){ const f=(i%3===2?285:165)+i*9; Q.push(()=>G.push(crowdVoice(r,1.5,u=>f*(1.12-0.42*u),i%2?"oh":"uh",0,0.35))) }
+  Q.push(()=>{ B.talk=crowdMix(ac,T,6,90,0.86,1.2) },()=>{ B.roar=crowdMix(ac,Rr,5,170,0.82,1.28) },()=>{ B.groan=crowdMix(ac,G,2.3,90,0.85,1.2,()=>0.32*Math.pow(Math.random(),1.5)) },()=>{ B.clap=crowdClaps(ac) },()=>{ CROWD.b=B });
+  const go=()=>{ if(CROWD.ac!==ac)return; const q=Q.shift(); if(!q)return; q(); setTimeout(go,0) }; go(); return null }
+/* a moment of the crowd: a cheer, a groan, or hands. The old way of asking for one still works: how high says which it is */
 function crowd(ac,{f=900,q=0.7,peak=0.22,up=0.12,down=1.4,type="bandpass"}){
-  const t=ac.currentTime, s=ac.createBufferSource(), fl=ac.createBiquadFilter(), g=ac.createGain();
-  s.buffer=noiseBuf(ac,up+down+0.1); fl.type=type; fl.frequency.value=f; fl.Q.value=q;
-  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+up); g.gain.exponentialRampToValueAtTime(0.0001,t+up+down);
-  s.connect(fl); fl.connect(g); g.connect(ac.destination); s.start(t); s.stop(t+up+down+0.1);
+  const B=crowdBuild(ac); if(!B)return; const kind=f<=520||type==="lowpass"?"groan":f>=2000?"clap":"roar", t=ac.currentTime, s=ac.createBufferSource(), g=ac.createGain(), b=B[kind], k=kind==="clap"?5:kind==="groan"?3.4:2.7, hold=kind==="roar"?down*0.35:0;
+  s.buffer=b; s.loop=kind!=="groan"; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak*k,t+up); if(hold)g.gain.setValueAtTime(peak*k,t+up+hold); g.gain.exponentialRampToValueAtTime(0.0001,t+up+hold+down);
+  s.connect(g); g.connect(ac.destination); s.start(t,kind==="groan"?0:Math.random()*b.duration); s.stop(t+up+hold+down+0.1);
 }
 function tone(ac,{f=440,type="sine",at=0,dur=0.2,peak=0.12,glide=null,vib=0}){
   const t=ac.currentTime+at, o=ac.createOscillator(), g=ac.createGain();
