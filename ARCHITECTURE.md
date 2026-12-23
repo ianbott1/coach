@@ -8868,3 +8868,13 @@ man-frames (11.7% before), so `sc-motion`'s hockey bar went from 12 to 12.5.
   goal: Boston 3 of 4, Vegas 6 of 6 and Chicago 4 of 4.
 
 **Open:** `call-impact` (12 games whose replay ends on another score, live too), and the 3D faults at the end of the audit document.
+
+## The 3D playtest (branch `playtest-3d`, 22 December 2026, engine 59 unchanged)
+
+- **Heads** (`97_headdata.js`, baked by `tools/heads/bake.py` from MakeHuman's CC0 mesh; `97_heads3d.js`): 3203 points, 30 shapes, 3 skins, about
+  0.56 MB a page. A man's mesh is made once from his name, age and origin and kept (220 at a time). Hair, beards, caps and helmets are made on `m3HeadR`,
+  the real head's radius table, so nothing of the old sculpted head is left.
+- **The page and the picture:** the 3D runs `M3_LAG` behind the play. Anything a drawing tells the page goes through `hlPage(fn)`, which waits for the
+  picture; `hlHeld()` is the score as the drawing has it; `hlShown(fn)` counts stats to the picture. Never write `live.hold` from a drawing directly.
+  `hlNext` gives a picture from a clock when the browser gives none.
+- **Crowd** (`crowdBuild`, `97_feel.js`): voices, not filtered noise.

@@ -186,16 +186,16 @@ function storyMan(sp,x){
 /* one fact about the sides, summed off the same box lines. Said only where the box carries it. */
 function storyTeamFact(sp,g,BL){
   const z=v=>v||0, sum=(sd,k)=>(BL[sd]||[]).reduce((t,x)=>t+z((x.s||{})[k]),0);
-  const H=g.home, A=g.away, two=(k,w)=>{ const h=sum("home",k), a=sum("away",k);
+  const H=g.home, A=g.away, two=(k,w,n)=>{ const h=sum("home",k), a=sum("away",k); if(h===a&&h)return `The ${n} were level at ${h} apiece`;
     return h+a>0?`${esc(h>=a?H:A)} ${w}, ${Math.max(h,a)} to ${Math.min(h,a)}`:"" };
   if(sp==="football"){ const ti=sum("home","ints")+sum("away","ints");
     if(ti)return `${ti===1?"One pass was":(STORY_W[ti]||ti)+" passes were"} picked off between them`;
     const hy=sum("home","pyd")+sum("home","ryd"), ay=sum("away","pyd")+sum("away","ryd");
     if(hy+ay>0)return `${esc(hy>=ay?H:A)} made the yards, ${Math.max(hy,ay)} to ${Math.min(hy,ay)}` }
-  if(sp==="basketball")return two("reb","took the boards");
-  if(sp==="hockey")return two("sog","had the shots");
-  if(sp==="soccer")return two("shots","had the shots");
-  if(sp==="baseball")return two("h","out-hit them");
+  if(sp==="basketball")return two("reb","took the boards","rebounds");
+  if(sp==="hockey")return two("sog","had the shots","shots on goal");
+  if(sp==="soccer")return two("shots","had the shots","shots");
+  if(sp==="baseball")return two("h","out-hit them","hits");
   return "" }
 function gameStory(g,step){ try{
   if(!g||g.hp===undefined||(!g.winner&&!g.draw))return "";

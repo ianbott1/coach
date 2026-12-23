@@ -16,10 +16,10 @@ working through the night and making improvements into I check back in. There is
 make these the best games in the world!" So this list has no end tonight: when it runs out, film a game, find what breaks
 the illusion, and fix that.
 
-**Next action (22 December): round 173 is prepared on this branch, 3D off by default** (Ian: "Prepare release"). The pages are at the root of the
-branch; the merge and push are his. The work that goes on without him: a high hockey shot to prove the glove, then hockey men trailing the play and
-the puck moving off alone, then the soccer ball at the foot, then baseball momentum. Also open, live too: the "what your calls did" replays that end on
-another score (`call-impact.js`, 12 games). No real phone has run the 3D: the tester note asks for it.
+**Next action (22 December, evening): round 173 is live. Branch `playtest-3d` carries the answers to the 3D playtest** (Ian, Instinct, Muse:
+`docs/FEEDBACK-2026-12-22-3d.md`, "Where it stands"). Ian plays `dist/try8`; the merge and push are his. Next without him: Tier 5, then Tier 6 measured,
+then the older 3D faults: a high hockey shot to prove the glove, hockey men trailing the play and the puck moving off alone, the soccer ball at the
+foot, baseball momentum. Also open, live too: the "what your calls did" replays that end on another score (`call-impact.js`, 12 games).
 Measure with `m3-capture.js` then `m3-judge.js`. 3D LEADS; 2D later.
 DONE: soccer shots and goalkeepers (`spShot3`, `m3Keep`, `test/sc-shot3d.js`; table in the audit doc).
 DONE: football blocking with contact, kicks included (`fbLine3`, `pose3L`, `test/fb-trench.js`; table in the audit doc).
