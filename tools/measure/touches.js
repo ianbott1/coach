@@ -1,0 +1,24 @@
+/* Does the ball only turn when somebody touches it? Every thirtieth of a second of a 3D match: wherever the ball's speed or line jumps, how far
+   the nearest man's body is (across the ground), and which kind of moment it was.
+     DIST=<dir> node tools/measure/touches.js <page> <team> - [slow|normal|fast] [minutes of picture 3] [seed 11]     SKIP=<seconds> */
+const {chromium}=require('playwright'), path=require('path'), fs=require('fs');
+const [,,pg,team,out,sp='normal',mins='3',seed='11']=process.argv, DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','..','dist'));
+(async()=>{ const b=await chromium.launch({args:['--use-angle=metal']}), p=await b.newPage({viewport:{width:+(process.env.VW||640),height:800}}), errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  await p.addInitScript(()=>{ // the page's own clock: it moves only when told to
+    let now=1.8e12, id=1; const Q=new Map(), raf=new Map(), t0=now, RD=Date;
+    class D extends RD{ constructor(...a){ if(a.length)super(...a); else super(now) } static now(){ return now } } window.Date=D; performance.now=()=>now-t0;
+    window.setTimeout=(f,ms,...a)=>{ Q.set(++id,{t:now+Math.max(0,+ms||0),f,a}); return id }; window.setInterval=(f,ms,...a)=>{ Q.set(++id,{t:now+Math.max(1,+ms||1),f,a,ev:Math.max(1,+ms||1)}); return id };
+    window.clearTimeout=window.clearInterval=i=>Q.delete(i); window.requestAnimationFrame=f=>{ raf.set(++id,f); return id }; window.cancelAnimationFrame=i=>raf.delete(i); window.requestIdleCallback=f=>window.setTimeout(()=>f({didTimeout:false,timeRemaining:()=>10}),1);
+    window.__step=ms=>{ const end=now+ms; for(let n=0;n<4000;n++){ let k=null,v=null; Q.forEach((q,i)=>{ if(q.t<=end&&(!v||q.t<v.t)){ k=i; v=q } }); if(!v)break; now=Math.max(now,v.t); if(v.ev)v.t=now+v.ev; else Q.delete(k); if(typeof v.f==='function')v.f(...v.a) } now=end; const R=[...raf.values()]; raf.clear(); R.forEach(f=>f(now-t0)) } });
+  await p.addInitScript(c=>{ try{ localStorage.setItem('coach_view','3d'); localStorage.setItem('coach-guide-seen','{"__off":1}'); if(c)localStorage.setItem('coach_cam',c) }catch(e){} },process.env.CAM||''); if(process.env.NOIMG)await p.addInitScript(()=>{ window.__noimg=1 }); await p.goto('file://'+path.join(DIST,pg+'.html')); await p.evaluate(()=>{ for(let i=0;i<12;i++)__step(33) });
+  await p.evaluate(([t,sd,sp])=>{ newDynasty(t,sd,'T'); S.title=false; S.guide=false; S.watchMode='always'; S.highlights='full'; S.watchSpeed=sp; render(); window.m3Slow=()=>{}; for(let k=0;k<9&&!live;k++){ doAdvance(); __step(200) } },[team,+seed,sp]);
+  if(process.env.SKIP)for(let i=0;i<+process.env.SKIP;i++)await p.evaluate(()=>{ for(let k=0;k<30&&live&&!live.done;k++){ if(live.ask)answerLive(live.ask.dp.opts[0][0]); __step(1000/30) } });
+  await p.evaluate(()=>{ window.__R=[]; const tk=hlTicker; hlTicker=function(x,W,H,t){ window.__tk=t; return tk.apply(this,arguments) } });
+  const J={baseball:9,soccer:4,hockey:6,basketball:3.5,football:5}; let R=[]; const n=Math.round(+mins*60);
+  for(let i=0;i<n;i++){ const r=await p.evaluate(()=>{ const o=[]; for(let i=0;i<30&&live&&!live.done;i++){ if(live.ask)answerLive(live.ask.dp.opts[0][0]); __step(1000/30); const S=M3.show||{}, h=S.hint||{}, b=M3.pb; let best=99,who=null,y=0; if(b)M3.st.forEach((s,id)=>{ if(s.fr!==M3.fr||/ref|ump|coach|bench|off/.test(id))return; const d=Math.hypot(s.x-b[0],s.z-b[2]); if(d<best){ best=d; who=id } });
+      o.push([b?b.map(v=>+v.toFixed(3)):null,+best.toFixed(2),who,String(S.key||'').slice(0,26),h.ph||h.k||'',M3.rp&&M3.rp.on?1:0,String(window.__tk||'').slice(0,60)]) } return {o,K:LEAGUE.sport||'',done:!live||!!live.done} }); R=R.concat(r.o); if(r.done)break }
+  const K=/football/.test(pg)?'football':/basketball/.test(pg)?'basketball':/hockey/.test(pg)?'hockey':/soccer/.test(pg)?'soccer':'baseball', E=[];
+  for(let i=2;i<R.length-2;i++){ const a=R[i-1],b=R[i],c=R[i+1]; if(!a[0]||!b[0]||!c[0]||b[5]||a[3]!==c[3])continue; const v1=[0,2].map(k=>(b[0][k]-a[0][k])*30), v2=[0,2].map(k=>(c[0][k]-b[0][k])*30); if(Math.hypot(...v1)>60||Math.hypot(...v2)>60)continue; const j=Math.hypot(v2[0]-v1[0],v2[1]-v1[1]); if(j>J[K]&&(!E.length||i-E[E.length-1].i>4))E.push({i,j:+j.toFixed(1),d:b[1],who:b[2],y:+b[0][1].toFixed(2),v:[+Math.hypot(...v1).toFixed(1),+Math.hypot(...v2).toFixed(1)],ph:b[4],t:b[6]}) }
+  const D=E.map(e=>e.d).sort((a,b)=>a-b), q=f=>D.length?D[Math.min(D.length-1,Math.floor(D.length*f))]:null, far=E.filter(e=>e.d>(K==='hockey'?1.8:1.2));
+  console.log(pg,`${R.length} pictures, ${E.length} turns of the ball; nearest man median ${q(0.5)} m, nine in ten ${q(0.9)}, worst ${q(1)}; nobody near it ${far.length}; page errors ${errs.length}`);
+  if(process.env.LIST)far.slice(0,+process.env.LIST).forEach(e=>console.log('  ',JSON.stringify(e))); if(out!=='-')fs.writeFileSync(out,JSON.stringify(R)); await b.close() })();

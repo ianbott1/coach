@@ -5,13 +5,12 @@
 Ian is asleep. Branch `playtest-3d`, worktree `.claude/worktrees/match-3d`. The loop: film a whole game, score it, build the worst three, film it again.
 Never stop at the end of the list: film another game, find what breaks the illusion, build that.
 
-Next action (23 December, 01:15): baseball's fast golden. A build made part way through this work gave 15ed6f65ebe5d068 against a4dd6bc3b71d9249. First
-find out whether the published build and dist/try9 give the recorded value: node test/golden.js <page> --fast --check on each (over 5 minutes
-apiece). If they do, the move is this commit's: the first suspect is bsReal() in src/baseball/72_highlights.js being true in the test. Then: a whole
-baseball game filmed on the committed build, the second whole-game pass of every sport (docs/PLAN-2026-12-22-night.md), hockey's line changes,
-the throw to second hanging in the air before the catch on a steal, broadcast scores written down, the CMU credit in the docs, then freeze,
-one test pass, dist/try10. Done on 22 and 23 December: football, basketball, hockey, soccer, most of baseball (commits 15edaed5, bc1277e7, a9e6c855, and
-this one). The clip download was approved by Ian and is in use. Before this line: read the log below for the last thing done.
+Next action (23 December, 04:00): bodies and the ball, measured then built, worst first: soccer's ball taken 1 to 3 m from the foot; tacklers who
+stay on their feet (3 of 9 go down); kicks and punts caught 1.6 m from the body; feet sliding in a pile. One probe a sport, about a minute, on the
+baseline seed. Build until about 08:00. Then freeze: film all seven whole games on the frozen build (same teams, seed 11), score them in
+`docs/BROADCAST-SCORES.md`, one test pass (deadnames, plclick, sc-clipjoin, full-order, fb-clips, fb-headclock, three-d-*, hk-ot alone, seven fast
+goldens), then `dist/try10` and the report.
+Answered: baseball's golden moved before try9, not tonight (one screen: "The last home game" now comes at the end of the season). Display only.
 
 ### THE UNBLOCKED QUEUE
 
@@ -30,6 +29,12 @@ this one). The clip download was approved by Ian and is in use. Before this line
 ### LOG
 
 - 22:10 plan written.
+- 23 Dec, by 04:00. Recorded human motion in six sports. Football: a score, the try and the kickoff; penalties; TV from the sideline; score bug; kicks
+  seen going through the posts (14 of 14 in a filmed college game cross inside them). Basketball: set plays, free throws, television's camera, score bug
+  with shot clock and fouls. Hockey: checks that land, changes on the fly, bug with shots and power play. Soccer: real passes between chances, a clock
+  in minutes and seconds. Baseball: strike-zone box, steals, named fielders. Rain drawn in depth.
+- Old fault, live since round 67: an away side's missed kick was called wide on the wrong side (`bd373234`).
+- Checked: soccer's season ledger 28,539 checks 0 failed; football's head clock 418 cards; the 3D clocks against the header in soccer, hockey, pro basketball.
 
 
 ## THE PLAN FOR THE NIGHT OF 21 DECEMBER 2026, 22:20 to 08:00: EVERY MATCH IN 3D

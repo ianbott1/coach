@@ -32,3 +32,7 @@ Targets, not stops: a piece that is not good enough goes on, a finished one star
 Two browsers, eight processes.
 
 **Default on the download:** no answer means built motion. Nothing waits for it.
+
+**Credit for the motion:** CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, created with funding from NSF EIA-0196217. Taken as 233 `.fbx`
+clips (31.6 MB) from huggingface.co/datasets/gbionics/cmu-fbx at revision d18e9d3d14c08318eaa6c0602a6ead7fac40e58c. Only the baked joint
+angles are in the source (`src/core/97_gait3d.js`, `src/core/97_moves3d.js`), made by `tools/motion/bake_*.py`.

@@ -535,7 +535,7 @@ const HL_SPORT=(function(){
   // the ball at f within a move: from the release point to the next touch at pass speed, then carried on
   function spBall(T,k,f,msF){ const a=T[k], b=T[Math.min(T.length-1,k+1)], segMs=Math.max(1,(b.f-a.f)*msF), u=b.f>a.f?Math.max(0,Math.min(1,(f-a.f)/(b.f-a.f))):1;
     const A=spCarry(T,k,msF), tf=b===a?1:spTravel({x:A.x,y:A.y,k:a.k,lk:a.lk},b,segMs)/segMs;
-    if(u<tf){ const q=u/tf, e=1-Math.pow(1-q,1.6); return {x:hlLerp(A.x,b.x,e),y:hlLerp(A.y,b.y,e),tr:q,A} }
+    if(u<tf){ const q=u/tf, e=1-Math.pow(1-q,1.6); return {x:hlLerp(A.x,b.x,e),y:hlLerp(A.y,b.y,e),tr:q,A,tl:(tf-u)*segMs} }
     const R=k+1<=T.length-1?spCarry(T,k+1,msF):{x:b.x,y:b.y}, y=Math.pow((u-tf)/Math.max(1e-6,1-tf),1.2); return {x:hlLerp(b.x,R.x,y),y:hlLerp(b.y,R.y,y),tr:1,A,carry:y} }
   function spDraw(x,W,H,d,f){
     const L=live, P=spPlan(L,d); spCtx=P.ctx||null; let mv=P.moves.find(m=>f>=m.f0&&f<=m.f1)||P.moves.filter(m=>m.f0<=f).pop()||P.moves[0]; if(!mv){ ambient(x,W,H); return }
@@ -578,7 +578,7 @@ const HL_SPORT=(function(){
         pos=pos.map((A,s)=>A.map((p,i)=>{ const u=SP_UNIT[i]==="GK"?-1:SP_UNIT[i]==="ST"?2:SP_UNIT[i]==="W"||SP_UNIT[i]==="CM"?1:0, t=u<0?0:tq[s][u]*0.85, o=sl[s][i]; return t?[hlLerp(p[0],o[0]/o[2],t),hlLerp(p[1],o[1]/o[2],t)]:p })) } }
     const s=mv.side;
     if(rt){ // round 111: the passer at the spot he played it from, the man it reaches running onto it, then on it as he carries it
-      const A=B0.A; if(tr<1){ const wa=0.85*(1-tr); pos[s][a.s]=[hlLerp(pos[s][a.s][0],A.x,wa),hlLerp(pos[s][a.s][1],A.y,wa)] }
+      const A=B0.A; if(tr<1){ const wa=SP34()&&!spDraw.old?hlEase(1-tr):0.85*(1-tr);   /* he stands over it to play it (at 85% a man 18 m out of his place kicked it from 2.7 m away) */ pos[s][a.s]=[hlLerp(pos[s][a.s][0],A.x,wa),hlLerp(pos[s][a.s][1],A.y,wa)] }
       const wb=tr<1?0.95*hlEase(tr):1, tx=tr<1?b.x:bx-(b.s!=null&&s===0?0.006:-0.006), ty=tr<1?b.y:by; pos[s][b.s]=[hlLerp(pos[s][b.s][0],tx,wb),hlLerp(pos[s][b.s][1],ty,wb)] }
     else { if(u<0.62){ pos[s][a.s]=[hlLerp(pos[s][a.s][0],a.x,0.85*(1-tr)),hlLerp(pos[s][a.s][1],a.y,0.85*(1-tr))] }
     { const wb=SP2()?0.95*hlEase(Math.min(1,u/0.62)):0.4+0.55*tr; pos[s][b.s]=[hlLerp(pos[s][b.s][0],b.x,wb),hlLerp(pos[s][b.s][1],b.y,wb)] } }   // round 108: he moves to meet it from where he was (he jumped 40% of the way at each pass)
@@ -587,6 +587,8 @@ const HL_SPORT=(function(){
       pos=pos.map((A,si)=>A.map((q,i)=>{ if(si===s&&i===a.s)return [hlLerp(q[0],si===0?0.4945:0.5055,w),hlLerp(q[1],0.5,w)]; let X=si===0?q[0]:1-q[0], Y=q[1]; if(i===0)X=Math.min(X,0.05); else X=Math.min(0.475,0.16+Math.max(0,X-0.12)*0.52); if(si===s&&i===mate){ X=0.488; Y=0.565 }
         else if(si!==s&&i){ const dx=(0.5-X)*105, dy=(Y-0.5)*68, R=10.2; if(Math.hypot(dx,dy)<R)X=0.5-Math.sqrt(Math.max(0,R*R-dy*dy))/105 } if(si===0?false:true)X=1-X; return [hlLerp(q[0],X,w),hlLerp(q[1],Y,w)] })) } }
     if(rt&&SP34()&&!spDraw.old&&k+2<T.length&&T[k].k!=="kickoff"){ const n2=T[k+2]; if(n2.s!==b.s&&n2.s!==a.s&&n2.s){ const left=Math.max(0,(b.f-f)*msF/1000), w=0.7*(1-Math.min(1,left/2.8)); pos[s][n2.s]=[hlLerp(pos[s][n2.s][0],n2.x,w),hlLerp(pos[s][n2.s][1],n2.y,w)] } }   /* the next man but one is on his way */
+    /* and across a change of hands: the man who has it next is already going to it (he was 18 m off when his own move began, and the ball sat alone) */
+    if(rt&&SP34()&&!spDraw.old&&mv.end!=="clip"){ const nm=P.moves[P.moves.indexOf(mv)+1], n0=nm&&nm.T[0]; if(n0&&n0.s!=null&&n0.k!=="kickoff"&&!(nm.side===s&&(n0.s===a.s||n0.s===b.s))){ const left=Math.max(0,(n0.f-f)*msF/1000), q=pos[nm.side][n0.s], need=Math.max(1.2,Math.hypot((q[0]-n0.x)*105,(q[1]-n0.y)*68)/5.5), w=hlEase(1-Math.min(1,Math.max(0,left-0.25)/need)); pos[nm.side][n0.s]=[hlLerp(q[0],n0.x,w),hlLerp(q[1],n0.y,w)] } }
     if(k===T.length-2&&mv.m.by!=null&&mv.end!=="clip"&&tr>0.5){ const o=1-s; pos[o][mv.m.by]=[hlLerp(pos[o][mv.m.by][0],b.x,(tr-0.5)*1.6),hlLerp(pos[o][mv.m.by][1],b.y,(tr-0.5)*1.6)] }
     // round 108: off the ball the nearest man closes the ball down (two on a press), the next covers; on it a striker
     // runs in behind when the ball's in the middle third, a full back overlaps when it's wide in theirs
@@ -607,9 +609,15 @@ const HL_SPORT=(function(){
       let nCl=0, lagM=0; if(df>=0&&df<0.02){ const lim=rt?(SP34()&&!spDraw.old?7.3:SP_VRUN)*df*msF/1000:SP_VMAX*df; pos=pos.map((A,si)=>A.map((q,i)=>{ const o=Q.pos[si][i], dx=(q[0]-o[0])*105, dy=(q[1]-o[1])*68, m=Math.hypot(dx,dy), L2=lim*(si===s&&(i===b.s||i===a.s)?(rt?1.55:2.2):1)*(i===0?0.7:1);
         if(m>L2&&m>0){ nCl++; lagM+=m-L2; return [o[0]+dx*L2/m/105,o[1]+dy*L2/m/68] } return q })) }
       spDraw.st={rk:hlRk(),d,di,f,at:Date.now(),pos:pos.map(A=>A.map(q=>q.slice()))}; spDraw.cl={nCl,lagM} }
+    /* the ball goes to the man, not to the spot: a pass is played to where he will be when it gets there, and a ball at his feet stays at
+       them. The plan's own places don't move (spDraw.dbg reads those) */
+    let ox=0, oy=0; if(rt&&SP34()&&!spDraw.old&&b.s!=null){ const G=spDraw.bo&&spDraw.bo.mv===mv&&f>=spDraw.bo.f?spDraw.bo:{mv,k,o:[0,0],o0:[0,0]}; if(G.k!==k){ G.k=k; G.o0=G.o } const q=pos[s][b.s], ld=s===0?0.0045:-0.0045, last=k===T.length-2&&mv.end==="clip";
+      if(!last){ if(tr>=1){ ox=q[0]+ld-bx; oy=q[1]-by } else{ const gx=(q[0]-b.x)*105, gy=(q[1]-b.y)*68, m=Math.hypot(gx,gy), left=Math.max(0,m-9.5*(B0.tl||0)/1000), w=m>0?Math.min(4,left)/m:0; ox=hlLerp(G.o0[0],gx*w/105+ld,tr); oy=hlLerp(G.o0[1],gy*w/68,tr) }
+        const m=Math.hypot(ox*105,oy*68); if(m>4.5){ ox*=4.5/m; oy*=4.5/m } } else{ ox=G.o0[0]*(1-tr); oy=G.o0[1]*(1-tr) }
+      G.o=[ox,oy]; G.f=f; spDraw.bo=G }
     spDraw.pos=pos; spDraw.dbg={mi:P.moves.indexOf(mv),k,as:a.s,bs:b.s,s:mv.side,tr,u,bx,by,cl:spDraw.cl};   // for test/sc-motion.js
     const kits=hlKits(g.home,g.away), r=Math.max(5,W/80), gks=hlFar(["#E8F56B","#C9A0FF","#F2F2F2","#FF9F43","#7CF2D0","#111318"],[kits[0].fill,kits[1].fill]);
-    const [qx,qy]=toS(bx,by);
+    const [qx,qy]=toS(bx+ox,by+oy);
     /* the ball is dead and the restart is seconds away (they are known): the picture goes to the man who will take it, the
        keeper or a manager, and is back on the pitch well before he does. By the move's hash; the 3D view alone */
     let star=null; if(rt&&k===0&&f<T[0].f&&/^(kickoff|throw|gk|free|corner)$/.test(T[0].k)){ const A=hlEvSec(d), gone=(f-mv.f0)*A, rem=(T[0].f-f)*A, mi=P.moves.indexOf(mv), h=(strHash("scut|"+g.home+"|"+d.seg+"|"+mi)>>>0)%6, pv=P.moves[mi-1];
@@ -634,7 +642,7 @@ const HL_SPORT=(function(){
         if(SP2()&&i&&P.ctx&&P.ctx.E&&W>=420&&si===(L.userIsHome?0:1)){ const u=SP_UNIT[i]==="ST"?2:SP_UNIT[i]==="W"||SP_UNIT[i]==="CM"?1:0, v=P.ctx.E[si][u];
           if(v<78&&M3.rec)M3.men[M3.men.length-1].o.legs=v; else if(v<78){ const bw=r*1.8, bh=Math.max(2,r*0.28), bx0=px-bw/2, by0=py-r*1.25-bh-1; x.save(); x.fillStyle="rgba(0,0,0,.55)"; x.fillRect(bx0-1,by0-1,bw+2,bh+2); x.fillStyle=v<60?"#FF6B5B":"#F4C95D"; x.fillRect(bx0,by0,bw*Math.max(0.05,v/100),bh); x.restore() } } }) });   // a phone's pitch names the man on the ball (twenty-two names piled up)
     // the ball's last moments
-    const trail=[]; if(a.k!=="pass"||tr<1)for(let q=6;q>=1;q--){ const tq=Math.max(0,tr-q*0.04), eq=lf?tq:hlEase(tq), zq=lf&&tq<1?Math.sin(Math.PI*tq)*lf:0, pp=toS(hlLerp(a.x,b.x,eq),hlLerp(a.y,b.y,eq)); trail.push([pp[0],pp[1]-zq*W]) }
+    const trail=[]; if(a.k!=="pass"||tr<1)for(let q=6;q>=1;q--){ const tq=Math.max(0,tr-q*0.04), eq=lf?tq:hlEase(tq), zq=lf&&tq<1?Math.sin(Math.PI*tq)*lf:0, pp=toS(hlLerp(a.x,b.x,eq)+ox,hlLerp(a.y,b.y,eq)+oy); trail.push([pp[0],pp[1]-zq*W]) }
     hlBall(x,qx,qy,r*0.55,z*W,trail.length>1?trail:null);
     const Hd=hlHeld(), hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a;
     hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:M3.rec&&!hlBug.old?spClk(d,f):(Hd&&Hd.clock)||evPB.clock(d,f)});
