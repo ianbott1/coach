@@ -6,7 +6,7 @@ const M3X={st:{},key:null};
 const m3Off=(shirt,pant,o)=>Object.assign({shirt,trim:pant,num:[0.8,0.8,0.8],short:pant,dark:pant,pant,lid:[0.015,0.015,0.02]},o||{});
 /* an official or a coach in long trousers, whatever the sport's own men wear */
 function m3Cx(w,q){ const k=(q.cap?1:0)+(q.skate?2:0), Z=w.cx=w.cx||{}; return Z[k]=Z[k]||Object.assign({},w.C,{tank:0,pads:0,helmet:0,cap:q.cap?1:0,skate:q.skate?1:0}) }
-function m3ExtPose(q,A,arm,s,T,slow){ const up=M3.party&&M3.party.fill===q.kit.fill, v=s.h%5;
+function m3ExtPose(q,A,arm,s,T,slow){ if(q.ring&&typeof m3RingPose==="function"&&m3RingPose(q,A,arm,s,T))return; const up=M3.party&&M3.party.fill===q.kit.fill, v=s.h%5;
   if(q.pose==="sit"&&!up){ A.cr=1.34; A.sit=1; A.lean=v===1?0.55:v===2?-0.1:0.16; A.face=q.pu; if(v===1){ arm("L",[0.42,-0.05,0.72],1); arm("R",[0.42,0.05,0.72],1) } else if(v===2){ arm("L",[0.19,0.05,0.7],1); arm("R",[0.255,-0.05,0.67],1); A.fold=1 } else { arm("L",[0.36,-0.17,0.6],1); arm("R",[0.36,0.17,0.6],1) } if(q.lift)A.jump=q.lift }
   else if(q.pose==="sig"){ if(q.pu!=null){ A.face=q.pu; A.hy=0 } m3Sig(q.sig,A,arm,T) }
   else if(q.pose==="armup"){ arm("R",[0.02,0.16,2.2],1) }
@@ -70,7 +70,7 @@ function m3Crew(w,T,dt,b,men,SF){
         else { const z=s?1:-1; e.pose="stand"; e.x=-17+i*2.35+((i*7)%5)*0.22; e.z=z*(Z+2.1+((i*5)%3)*0.75) } L.push(e) });
       const at=K==="soccer"?[sd*6.2,-Z-1.5]:K==="basketball"?[sd*(4.6+Math.sin(T*0.13+s)*0.5),-Z-0.45]:K==="hockey"?[sd*6,-Z-1.35]:K==="baseball"?m3Dug(s?-1:1,9.9,4.3):[2+s*3,(s?1:-1)*(Z+1.4)], fb=hint.fin&&hint.fin.boss&&hint.fin.boss[s], p=fb?[fb.x,fb.z,fb.v,0]:K==="soccer"||K==="basketball"?m3Go("boss"+s,m3ck(bx*0.12+at[0],sd>0?3.4:-9,sd>0?9:-3.4),at[1],dt,1.5):null;
       (M3.boss=M3.boss||[])[s]=p||at; L.push({id:"coach|"+tm[s],ext:"off",boss:1,kit:{fill:kt.fill},o:{},x:p?p[0]:at[0],z:p?p[1]:at[1],v:p,c:boss,cap:K==="football"||K==="baseball",pose:fb?(fb.w>2?"shake":null):"stand",pu:fb?fb.a:0,pv:fb?fb.w:null,lift:K==="hockey"?0.35:0,age:54}) }) }
-  return L }
+  return typeof m3Ring==="function"?L.concat(m3Ring(w,T,dt,b,men,SF,k0,k1)):L }
 /* how near something is to happening: the crowd's noise and the crowd itself both follow it */
 function m3Stir(w,bl,SF,dt){ const C=w.C, K=w.K; let x=0.12; if(bl){ const ax=Math.abs(bl[0]); if(K==="soccer")x+=0.6*m3ck((ax-26)/22,0,1); else if(K==="hockey")x+=0.5*m3ck((ax-10)/14,0,1); else if(K==="basketball")x+=0.45*m3ck(bl[1]/3-0.6,0,1); else if(K==="football")x+=(SF.hint&&SF.hint.pre?0.25:0.1)+0.5*m3ck((bl[1]-2)/3,0,1); else x+=0.8*m3ck((bl[1]-3)/10,0,1) }
   if(SF.hint&&SF.hint.fin)x=SF.hint.fin.w===0?0.95:SF.hint.fin.w===1?0.22:0.45; else if(M3.party)x=w.kits[1]&&M3.party.fill===w.kits[1].fill?0.42:1; if(M3.rp&&M3.rp.on)x*=0.6; const e=M3X.ex||0; M3X.ex=e+(x-e)*Math.min(1,dt*(x>e?4:1.1)) }
