@@ -453,6 +453,9 @@ const HL_SPORT=(function(){
     const mk=fbMissSlot(pass?"pass":"run",Math.round(los),los,len);
     return Object.assign(base(L,d),{kind:"td",pass,len,los,rcv,catchY,lane,who:surname(who),whoN:who,qbRun,tight,mk,base:4800,reveal:0.86*FB_TD_F,f:0.86*FB_TD_F});   // round 114: the play as long as before, then the celebration
   }
+  /* 3D: the down and the distance on the grass behind the line, as a telecast paints them: in the club's colour, an arrow the way they are going */
+  const fbGrass=(x,W,H,c,pl,los,ink)=>{ const at=los>=14?los-9:los+pl.togo+6; if(at>92||Math.abs(at-50)<12.5)return; const m=P(W,H,c,at,c.home?0.395:0.605), kx=W*(1-2*PADX)/120, ky=H*(1-2*PADY)/53.3, d=c.home?-1:1, T=["","1ST","2ND","3RD","4TH"][pl.down]+" & "+(los+pl.togo>=100?"GOAL":Math.max(1,Math.round(pl.togo)));
+    x.save(); x.translate(m[0],m[1]); x.scale(kx/54,ky/38); x.font="800 100px 'Barlow Condensed',sans-serif"; x.textAlign="center"; x.textBaseline="middle"; const w=x.measureText(T).width/2; x.globalAlpha=0.9; x.fillStyle="rgba(8,12,20,.55)"; x.fillRect(-w-24,-52,2*w+48,104); x.beginPath(); x.moveTo(d*(w+24),-52); x.lineTo(d*(w+78),0); x.lineTo(d*(w+24),52); x.fill(); x.fillStyle="#fff"; x.fillText(T,0,6); x.restore() };
   const P=(W,H,c,yd,y)=>{ const f=Y(yd), X=c.home?1-f:f, YY=c.home?1-y:y; return [W*PADX+X*W*(1-2*PADX), H*PADY+YY*H*(1-2*PADY)] };
   function pitch(x,W,H){
     const bg=x.createLinearGradient(0,0,0,H); bg.addColorStop(0,"#161B26"); bg.addColorStop(1,"#0E121A"); x.fillStyle=bg; x.fillRect(0,0,W,H);
@@ -898,7 +901,7 @@ const HL_SPORT=(function(){
     const pl=c.plays[i], [OF,DE]=fbShape(c,pl), r=Math.max(4.5,W/100), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
     const snap=c.pT?c.pT[i].snap:0.18, done=c.pT?c.pT[i].done:0.84, s=Math.max(0,Math.min(1,(u-snap)/(done-snap))), e=hlEase(s), los=pl.from, gain=pl.g, tgt=los+gain, j=pl.rc==null?1:pl.rc, th=0.4, th0=th;
     { if(typeof m3Hint==="function"&&M3.rec)m3Hint({togo:los+pl.togo<100?pl.togo:100-los}); const a=P(W,H,c,los,0.02), b=P(W,H,c,los,0.98), g1=P(W,H,c,Math.min(100,los+pl.togo),0.02), g2=P(W,H,c,Math.min(100,los+pl.togo),0.98); x.save(); x.lineWidth=typeof M3!=="undefined"&&M3.rec?W/560:Math.max(2,W/260);
-      x.strokeStyle="rgba(80,150,255,.85)"; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); if(los+pl.togo<100){ x.strokeStyle="rgba(242,210,75,.9)"; x.beginPath(); x.moveTo(g1[0],g1[1]); x.lineTo(g2[0],g2[1]); x.stroke() } x.restore() }
+      x.strokeStyle="rgba(80,150,255,.85)"; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); if(los+pl.togo<100){ x.strokeStyle="rgba(242,210,75,.9)"; x.beginPath(); x.moveTo(g1[0],g1[1]); x.lineTo(g2[0],g2[1]); x.stroke() } x.restore(); if(typeof M3!=="undefined"&&M3.rec&&pl.t!=="kick"&&pl.down&&strHash("tv|"+c.tm+"|"+c.start+"|"+i)%9!==0)fbGrass(x,W,H,c,pl,los,ink) }
     if(pl.t==="pen"){   // the snap, a whistle, a yellow flag at the line; the ball moves on and the chains with it
       const m=(pl.pre?0.22:1)*Math.min(1,s*3)*(1-Math.max(0,(s-0.5)*2)), bxp=los+(u>=done?gain:0);
       let dP=DE.map((p,k)=>[bxp+p[0]+m*(k<4?-0.6:0.8),p[1]]), oP=OF.map((p,k)=>[bxp+p[0]+m*(k>=6?0.6:k>=2?1.5:0),p[1]]);
