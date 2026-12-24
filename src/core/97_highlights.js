@@ -289,6 +289,8 @@ function hlFrame(){
     else if(c.after&&!c._ticked){ c._ticked=1; live.hold.h=c.after[0]; live.hold.a=c.after[1]; if(HL_SPORT.sound){ try{ if(HL_SPORT.sound(c))HL.sounded=true }catch(e){} } if(typeof render==="function")render() } }
   if(t<1||(typeof M3!=="undefined"&&M3.rp&&M3.rp.c===c)){ hlNext("raf",hlFrame); return }   // a replay cued on the very last frame (a slow phone) still plays
   // a beat on the last frame, then the next clip
+  // (in 3D the picture runs on through it: it stood still for a quarter of a second between every two plays, with a wipe stopped half way across)
+  if(typeof m3On==="function"&&m3On()){ const on=()=>{ if(HL.cur!==c)return; hlDraw(c,1); hlNext("raf",on) }; hlNext("raf",on) }
   setTimeout(()=>{ if(HL.cur!==c)return; const n=HL.clips.shift(); if(n)hlStart(n); else { HL.cur=null; hlDraw(null,0); hlMount(); hlRelease() } },250);
 }
 function hlSkip(){
