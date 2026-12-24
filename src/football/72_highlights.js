@@ -929,7 +929,7 @@ const HL_SPORT=(function(){
       let ann=0; if(typeof M3!=="undefined"&&M3.rec){ const pw=done-snap, k=Math.min(1,(u-snap-pw*0.25)/(pw*0.45)), up=u>=snap+pw*0.25&&u<done, st=u>=snap+pw*0.78&&u<done?m3Stop("flag|"+i,5600):-1; ann=st>=0;
         const kd=/Personal/.test(pl.flag)?"pf":/interference/.test(pl.flag)?"pi":/contact/.test(pl.flag)?"contact":/False/.test(pl.flag)?"fstart":/Offside|Encroach/.test(pl.flag)?"offside":"hold", yd=Math.abs(gain);
         m3Hint({los:1,kn:1,dir:c.home?-1:1,pre:c.pT&&u<snap,tv:strHash("tv|"+c.tm+"|"+c.start+"|"+i)%9!==0,wk:c.pT&&u<snap?[u*c.pT[i].w,(snap-u)*c.pT[i].w,i,c.home?0:1]:null,flag:up?[1.5,Math.max(0,Math.sin(Math.max(0,k)*Math.PI)*2.6+1.4*(1-k)),hlLerp(0.2,0.42,Math.max(0,k))]:null});
-        if(ann)m3Hint({cut:"ref",sig:{k:kd,t:st,t0:0.35,t1:2.7,d2:(c.home?1:-1)*(pl.own?-1:1),id:c._m3k+"|"+i,a:(F9=>pl.flag+(F9?": "+(F9.no!=null?F9.no+" ":"")+F9.nm:""))(foulBy(c,pl)),b:(pl.own?c.tm:c.opp)+", "+yd+" yard"+(yd===1?"":"s")+(pl.fd?", automatic first down":", "+Q4(pl.down)+" down"),ink:"#F2D24B"}}) }
+        if(ann)m3Hint({cut:"ref",sig:{k:kd,t:st,t0:0.35,t1:2.7,d2:(c.home?1:-1)*(pl.own?-1:1),id:c._m3k+"|"+i,who:(F9=>F9&&{tm:pl.own?c.tm:c.opp,nm:F9.nm,no:F9.no})(foulBy(c,pl)),a:(F9=>pl.flag+(F9?": "+(F9.no!=null?F9.no+" ":"")+F9.nm:""))(foulBy(c,pl)),b:(pl.own?c.tm:c.opp)+", "+yd+" yard"+(yd===1?"":"s")+(pl.fd?", automatic first down":", "+Q4(pl.down)+" down"),ink:"#F2D24B"}}) }
       const ord=["","1st","2nd","3rd","4th"][pl.down], spotTxt=los<50?"own "+Math.round(los):los===50?"midfield":"their "+Math.round(100-los), togo=los+pl.togo>=100?"goal":pl.togo;
       hlCaption(x,W,H,fbTop(c,`${c.ot?"OT":"Q"+c.q} \u00b7 ${c.tm} \u00b7 ${ord} & ${togo} at ${spotTxt}`,{i,n,el:c.pT?u*c.pT[i].w:0,pos:c.home?0:1,dn:ord+" & "+togo,at:fbSpot(c,los)}),u>=done?playText(c,pl):ann||(c._m3s&&c._m3s["flag|"+i])?null:u>=snap+0.08?"FLAG ON THE PLAY":null,null); fbFeed(c,i,u>=done); return }
     const thr=pl.t==="pass"||pl.t==="inc", k0=thr?(OF[j]||OF[1])[1]<0.5?7:8:-1; if(typeof M3!=="undefined"&&M3.rec&&c.pT&&(thr||pl.t==="scr"||pl.t==="sack")&&!pl._r3){ const ik=pl.t==="inc"?incKind(c,pl):null;
@@ -1171,7 +1171,7 @@ const HL_SPORT=(function(){
          too: record), as the page keeps them for the box (d._pb; a drive not shown, its plays as they'd show): the panel,
          the box score and the season line are one count. A man is told by his place, shown by his surname */
       const nm=(tm,i)=>{ const R=(SEA.roster&&SEA.roster[tm])||[]; return i!=null&&i>=0&&R[i]?R[i].n:null };
-      const add4=(tm,n,k,v)=>{ if(!n)return; const key=tm+"|"+n, r=rows[key]=rows[key]||{tm,nm:surname(n),full:n,cmp:0,att:0,py:0,car:0,ry:0,rec:0,cy:0,ptd:0,rtd:0,ctd:0,sck:0,ints:0,mt:0,tk:0}; r[k]+=v };
+      const add4=(tm,n,k,v)=>{ if(!n)return; const key=tm+"|"+n, r=rows[key]=rows[key]||{tm,nm:surname(n),full:n,cmp:0,att:0,py:0,car:0,ry:0,rec:0,cy:0,ptd:0,rtd:0,ctd:0,sck:0,ints:0,mt:0,tk:0,tfl:0}; r[k]+=v };
       /* round 137 (Ian: "no touchdowns in the player lines ... the stat a fan looks for first should be on the
          line"). record()'s codes: 5 is the touchdown pass and 6 the touchdown run, so they are already counted as a
          completion and a carry; this adds the score itself. 7 is a pick, counted as an attempt, and the team row
@@ -1187,7 +1187,7 @@ const HL_SPORT=(function(){
          if(opp){ const dmt=e[4], dsk=e[5];
            if(dmt!=null&&dmt>=0)add4(opp,nm(opp,dmt),"mt",1);
            if(dsk!=null&&dsk>=0)add4(opp,nm(opp,dsk),t===7?"ints":"sck",1);
-           [e[6],e[7]].forEach(k=>{ if(k!=null&&k>=0)add4(opp,nm(opp,k),"tk",1) }) }
+           [e[6],e[7]].forEach(k=>{ if(k!=null&&k>=0){ add4(opp,nm(opp,k),"tk",1); if((t===0||t===4)&&y<0)add4(opp,nm(opp,k),"tfl",1) } }) }
         if(t===1||t===5){ add4(tm,Q,"cmp",1); add4(tm,Q,"att",1); add4(tm,Q,"py",y); add4(tm,M,"rec",1); add4(tm,M,"cy",y);
           if(t===5){ add4(tm,Q,"ptd",1); add4(tm,M,"ctd",1) } } else if(t===2||t===7)add4(tm,Q,"att",1);
         else if(t===0||t===4||t===6){ add4(tm,M,"car",1); add4(tm,M,"ry",y); if(t===6)add4(tm,M,"rtd",1) } };
@@ -1229,8 +1229,8 @@ const HL_SPORT=(function(){
         ["Turnovers",TO[tm]],["Drives",DR[tm]],["Possession, by plays",plAll?`${Math.round(PL[tm]/plAll*100)}%`:"\u2014"]] });
     const td=n=>n?`, ${n} TD`:"";
     /* 23 December 2026: the list was never in order: one side of this sum was missing (pd), so every comparison was not a number. A defender is ranked on his picks, sacks and tackles, a tackle he missed last of all */
-    const lsV=r=>(r.py*0.5+r.ry+r.cy+(r.ptd+r.rtd+r.ctd)*20)+(r.ints*60+r.sck*40+(r.tk||0)*10+(r.pd||0)*15+(r.mt?1:0));
-    const T=lsOut(rows,(a,b)=>lsV(b)-lsV(a),r=>[r.att?`${r.cmp}/${r.att}, ${r.py} yds passing${td(r.ptd)}`:"",r.car?`${r.car} car, ${r.ry} yds${td(r.rtd)}`:"",r.rec?`${r.rec} rec, ${r.cy} yds${td(r.ctd)}`:"",r.tk?`${r.tk} tackle${r.tk>1?"s":""}`:"",r.sck?`${r.sck} sack${r.sck>1?"s":""}`:"",r.ints?`${r.ints} INT${r.ints>1?"s":""}`:"",r.mt?`${r.mt} missed tackle${r.mt>1?"s":""}`:""].filter(Boolean).join("; ")); /* round 151: the panel shows four men a side, and every defensive line is shorter than a receiver's yardage, so
+    const lsV=r=>(r.py*0.5+r.ry+r.cy+(r.ptd+r.rtd+r.ctd)*20)+(r.ints*60+r.sck*40+(r.tk||0)*10+(r.pd||0)*15+(r.tfl||0)*8);
+    const T=lsOut(rows,(a,b)=>lsV(b)-lsV(a),r=>[r.att?`${r.cmp}/${r.att}, ${r.py} yds passing${td(r.ptd)}`:"",r.car?`${r.car} car, ${r.ry} yds${td(r.rtd)}`:"",r.rec?`${r.rec} rec, ${r.cy} yds${td(r.ctd)}`:"",r.tk?`${r.tk} tackle${r.tk>1?"s":""}`:"",r.sck?`${r.sck} sack${r.sck>1?"s":""}`:"",r.ints?`${r.ints} INT${r.ints>1?"s":""}`:"",r.tfl?`${r.tfl} for a loss`:""].filter(Boolean).join("; ")); /* round 151: the panel shows four men a side, and every defensive line is shorter than a receiver's yardage, so
        on merit alone not one defender ever reached the screen, which is the complaint itself. The best two of each
        side's defenders are lifted in behind the two best attackers, so the player sees who is beating his line
        while he is watching it happen. */

@@ -25,6 +25,7 @@ def pieces(w,k):
 def trim(w):
     s=segs(w,60,.03); return w[max(0,(s[0][0]-3)*h):(s[-1][1]+8)*h] if s else w
 def spoken(x):
+    x=x[2:] if x.startswith('R:') else x
     for a,b in (("NY ","New York "),("LA ","Los Angeles "),("St. ","Saint "),("A&M","A and M"),("Ga State","Georgia State"),("(OH)","of Ohio")): x=x.replace(a,b)
     for a,b in ((" Mich"," Michigan"),(" Tenn"," Tennessee"),(" Ky"," Kentucky"),(" Ill"," Illinois"),(" Car"," Carolina"),(" St"," State"),("Georgia South","Georgia Southern")):   # the short forms on the page, said in full
         if x.endswith(a): x=x[:-len(a)]+b

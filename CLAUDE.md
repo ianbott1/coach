@@ -520,12 +520,12 @@ stamps go back into it as well. Then prove no page can banner, which is the chec
 
 ### A branch cut before 15 December erases the feedback line
 
-The hub footer and every title screen carry one line asking a player where they wanted to stop, which is the only
+The hub footer and every title screen carry one line asking a player what they think (until round 177: "where you wanted to stop"), which is the only
 route a player has to reach Ian and the thing the Substack post asks them to do. It lives in `src/landing.html` and
 in `renderTitle()` in `src/core/99_app.js` (commits 7735b246 and 659e46ef, on main). A round branched before these
 landed rebuilds both files from its own source, so **its release build silently drops the line from the hub and all
 seven games**. Merge main before the release build, and check the built pages:
-`grep -c "wanted to stop" dist/site/index.html dist/site/*-coach*.html` (every one must be 1).
+`grep -c "Tell me what you think" dist/site/index.html dist/site/*-coach*.html` (every one must be 1).
 
 Football is the exception, and only on the LIVE site: a build of main has the line in all seven, but the two football
 pages were held back on 15 December so the round 159 work above would not go live unguarded. So that grep returns 1
