@@ -10,6 +10,8 @@ function m3ExtPose(q,A,arm,s,T,slow){ const up=M3.party&&M3.party.fill===q.kit.f
   if(q.pose==="sit"&&!up){ A.cr=1.34; A.sit=1; A.lean=v===1?0.55:v===2?-0.1:0.16; A.face=q.pu; if(v===1){ arm("L",[0.42,-0.05,0.72],1); arm("R",[0.42,0.05,0.72],1) } else if(v===2){ arm("L",[0.19,0.05,0.7],1); arm("R",[0.255,-0.05,0.67],1); A.fold=1 } else { arm("L",[0.36,-0.17,0.6],1); arm("R",[0.36,0.17,0.6],1) } if(q.lift)A.jump=q.lift }
   else if(q.pose==="sig"){ if(q.pu!=null){ A.face=q.pu; A.hy=0 } m3Sig(q.sig,A,arm,T) }
   else if(q.pose==="armup"){ arm("R",[0.02,0.16,2.2],1) }
+  else if(q.pose==="fan"){ const i=(s.h/37)|0, j=q.fan-1; A.face=0; A.hy=((i*5)%7-3)*0.13; if(j<2){ A.cr=1.34; A.sit=1; const f=j===1; A.lean=f?0.5:0.04; if(f){ arm("L",[0.46,-0.05,0.78],1); arm("R",[0.46,0.05,0.78],1) } else if(i%3===1){ arm("L",[0.19,0.05,0.74],1); arm("R",[0.255,-0.05,0.71],1); A.fold=1 } else if(i%3===2){ arm("L",[0.36,-0.15,0.6],1); arm("R",[0.3,0.12,1.02],1) } else { arm("L",[0.38,-0.16,0.6],1); arm("R",[0.38,0.16,0.6],1) } }
+    else if(j===2){ arm("L",[0.3,-0.03,1.32],1); arm("R",[0.3,0.03,1.34],1) } else { const a=i%4; arm("R",[0.08,a===2?0.1:0.3,2.08],1); if(a===1)arm("L",[0.2,-0.2,1.1],1); else arm("L",[0.08,a===2?-0.1:-0.3,2.06],1) } }
   else if(q.pose==="ump"){ A.cr=0.5; A.lean=0.42; A.wide=0.14; A.face=q.pu; arm("L",[0.3,-0.2,0.72],1); arm("R",[0.3,0.2,0.72],1) }
   else if(q.pose==="drop"){ A.lean=0.62; A.cr=0.28; A.face=q.pu; arm("R",[0.5,0.04,0.55],1); arm("L",[-0.12,-0.2,0.95],1) }
   else if(q.pose==="td"){ arm("L",[0.05,-0.2,2.1],1); arm("R",[0.05,0.2,2.1],1) }
