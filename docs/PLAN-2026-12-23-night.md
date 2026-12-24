@@ -16,6 +16,17 @@ Test for every block: would a player notice it and tell a friend? Times are targ
 | 07:15 to 09:15 | 8. Watch a full match in each sport as a viewer and fix what looks wrong, then one gate: targeted tests, old careers identical at engine 59, engine 60 measured against the calibration targets | Every test named with its result | |
 | 09:15 to 10:00 | 9. dist/try11 to play, before and after pictures, a plain report | Ian can open it and play | |
 
+## The bar for watching (Ian, 21:45)
+"For watching matches really look for anything that doesn't look 100% realistic. I want players to feel like they are watching a real game."
+Real match footage may be looked up as well as the videos Ian shared (stills in the browser, nothing downloaded, none of it goes in the game).
+So: each block ends by putting our picture beside a real one at the same distance, and writing down every difference before fixing the worst. Block 8 does this over a full match per sport.
+
+## When the list is done (Ian, 21:50)
+"Don't stop even if you think you've finished early. Just keep making the games as realistic and engaging as possible."
+So there is no finished state before Ian is back. Loop: film a full match in the sport that looks weakest, put it beside real footage, list every difference, fix the worst three, test what they touch, commit, move to the next sport.
+Feed the loop from: blocks cut short tonight, the open rows of FEEDBACK-2026-12-23-round174.md, then Ian's videos.
+The play copy and report at 09:15 are made from the last tested commit; later work goes on after them and is listed apart as untested or tested.
+
 ## Defaults, so nothing waits
 - Voice: the one in the sample Ian was sent, until he picks another. Commentary has its own on and off switch.
 - Results: anything that changes a result is gated on engine 60 (the punt fix, two-point choices and tackle counts already waiting on "59.5" join it). Seasons in progress stay on their own engine. Switching it on is Ian's call at release.
