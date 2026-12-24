@@ -84,7 +84,7 @@ void main(){ bool in_=vU.x>0.&&vU.x<1.&&vU.y>0.&&vU.y<1.; vec3 b=in_?pow(texture
  float dist=length(vP-uEye); if(uTurf>.5){ float g=n(vP.xz*vec2(9.,26.))*.6+n(vP.xz*3.)*.4; b*=mix(1.,.72+.56*g,clamp(1.-dist/70.,0.,1.)*.8)*(.93+.14*n(vP.xz*.35)); }
  if(uTurf>.5){ float gr=clamp((b.g-max(b.r,b.b))*9.,0.,1.); b=mix(b,mix(vec3(dot(b,vec3(.3,.59,.11))),b,.8)*vec3(1.2,.86,.8),gr); }
  b=mix(b,pow(d.rgb/max(d.a,.001),vec3(2.2)),d.a); vec3 V=normalize(uEye-vP); float s=shade(vL,1.), fr=pow(1.-max(V.y,0.),4.);
- vec3 H=normalize(uSun+V); float sp=uRef>0.?pow(max(H.y,0.),180.)*.9:uWet>.5?pow(max(H.y,0.),40.)*.35*n(vP.xz*2.):0.; if(uWet>.5)b*=.72;
+ vec3 H=normalize(uSun+V); float sp=uRef>0.?pow(max(H.y,0.),180.)*.9:uWet>.5?pow(max(H.y,0.),40.)*.35*n(vP.xz*2.):0.; if(uWet>.5)b*=.94;
 
  vec3 c=b*(uAmb*.95+uSunC*uSun.y*mix(.28,1.,s))+sp;
  if(uIce>.5&&in_){ /* ice: whiter and colder than the floor of a hall, cut by blades close to, with the boards, the dark of the stands and the lamps standing in it */
@@ -240,7 +240,9 @@ function m3World(W,H){
   // the boards round the pitch: the two clubs' names
   const kt=g0?hlKitsTV(K,g0.home,g0.away):[{fill:"#2B4C7E"},{fill:"#8A2B2B"}]; w.kits=kt; w.teams=g0?[g0.home,g0.away]:null; w.kf=new Map(); w.ink=kt; if(g0){ hlKits(g0.home,g0.away).forEach((k,s)=>{ if(k.fill!==kt[s].fill)w.kf.set(k.fill,s) }); w.ink=w.teams.map((t,s)=>{ const c=LEAGUE.colors&&LEAGUE.colors[t]; return c?hlKit(t,c):kt[s] }) }
   // a club in its change kit keeps its own colour on it: numbers and trim, and in baseball and football the cap or helmet
-  if(g0)kt.forEach((k,s)=>{ const own=LEAGUE.colors&&LEAGUE.colors[w.teams[s]]; if(!own||own===k.fill)return; M3_KIT.delete(k.fill); const c=m3Kit(k), L=hlLum(own); if(K==="baseball"||K==="football")c.lid=m3Col(own); if(hlLum(k.fill)>0.45?L<0.5:L>0.2)c.num=c.trim=m3Col(own); if(!hlKitsTV.old&&hlLum(k.fill)>0.45&&L<0.6&&(K==="baseball"||K==="hockey"))c.dark=m3Col(K==="hockey"?hlShade(own,-0.35):own) }); if(g0&&K==="baseball"&&!hlKitsTV.old){ m3Kit(kt[0]).pant=m3Col("#F1EFE8"); m3Kit(kt[1]).pant=m3Col("#A8ACB3") }   /* white trousers at home, grey on the road */
+  if(g0)kt.forEach(k=>M3_KIT.delete(k.fill)); if(g0)kt.forEach((k,s)=>{ const own=LEAGUE.colors&&LEAGUE.colors[w.teams[s]]; if(!own||own===k.fill)return; M3_KIT.delete(k.fill); const c=m3Kit(k), L=hlLum(own); if(K==="baseball"||K==="football")c.lid=m3Col(own); if(hlLum(k.fill)>0.45?L<0.5:L>0.2)c.num=c.trim=m3Col(own); if(!hlKitsTV.old&&hlLum(k.fill)>0.45&&L<0.6&&(K==="baseball"||K==="hockey"))c.dark=m3Col(K==="hockey"?hlShade(own,-0.35):own) }); if(g0&&K==="baseball"&&!hlKitsTV.old){ m3Kit(kt[0]).pant=m3Col("#F1EFE8"); m3Kit(kt[1]).pant=m3Col("#A8ACB3") }   /* white trousers at home, grey on the road */
+  if(g0&&typeof KIT3D!=="undefined"&&!hlKitsTV.old)kt.forEach((k,i)=>{ const q=KIT3D[w.teams[i]], c=m3Kit(k), lt=hlLum(k.fill)>0.45, ice=K==="hockey"; if(ice&&lt&&Math.min(...hlRGB(k.fill))>185)c.lid=m3Col("#ECEBE4"); if(!q)return;   /* on the road the skater's helmet is white */
+    if(q.l&&!(ice&&i===1&&lt))c.lid=m3Col(q.l); if(q.p)c[ice?"dark":"pant"]=m3Col(q.p); if(q.t&&lt)c.num=c.trim=m3Col(q.t) })
   
   // the fans, the flags, the boards and the big screen: a club's own colour whatever shirt it plays in, unless the two are too alike to tell apart
   { const LC=LEAGUE.colors||{}, h=(g0&&LC[g0.home])||kt[0].fill, a=(g0&&LC[g0.away])||kt[1].fill, A=hlRGB(h), B=hlRGB(a); w.fan=[h,Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])<90?kt[1].fill:a] }
@@ -879,7 +881,7 @@ function m3Shift(R){ const d=R.el/1000, done=new Set(), up=(o,k)=>{ if(o&&!done.
 /* the light a match is played in: its own hour (the same for everyone who watches it), under its own weather */
 function m3Sky(w){ if(w.sky)return w.sky; const N={soft:w.C.indoor?1:0.6,sun:w.C.indoor?[0.16,1,0.24]:[0.3,1,0.38],sunC:[1.5,1.42,1.28],amb:w.C.indoor?[0.47,0.48,0.52]:[0.34,0.4,0.5],fog:w.C.indoor?[0.012,0.014,0.022]:[0.012,0.018,0.035],fogD:w.C.indoor?0.0062:0.0048,s0:w.C.indoor?[0.012,0.014,0.022]:[0.03,0.045,0.09],s1:w.C.indoor?[0.002,0.002,0.004]:[0.004,0.009,0.03],gain:w.C.indoor?1.15:1,lamp:1,cl:0.35,nt:1,k:"night"}; if(w.C.indoor)return w.sky=N;
   const wx=typeof wxLiveNow==="function"?wxLiveNow():null, kd=wx&&wx.kind, h=(strHash("hour|"+(w.teams||["",""]).join("|")+"|"+(typeof SEA!=="undefined"&&SEA?SEA.year:0))>>>0)%100, P={soccer:[62,78],football:[LEAGUE.id==="cfb"?55:66,LEAGUE.id==="cfb"?74:84],baseball:[38,54]}[w.K]||[50,65]; if(kd==="dome"||(h>=P[1]&&kd!=="heat"))return w.sky=N;
-  if(kd==="rain"||kd==="snow")return w.sky={sun:[0.2,1,0.3],sunC:[0.95,0.98,1.02],amb:[0.6,0.64,0.7],fog:[0.4,0.44,0.5],fogD:0.0034,s0:[0.5,0.54,0.6],s1:[0.3,0.34,0.4],gain:1.25,lamp:0.7,cl:0.95,nt:0,k:"grey"};
+  if(kd==="rain"||kd==="snow")return w.sky={sun:[0.2,1,0.3],sunC:[1.12,1.14,1.16],amb:[0.68,0.72,0.77],fog:[0.4,0.44,0.5],fogD:0.0034,s0:[0.5,0.54,0.6],s1:[0.3,0.34,0.4],gain:1.25,lamp:0.7,cl:0.95,nt:0,k:"grey"};
   if(h>=P[0])return w.sky={sun:[-0.75,0.5,0.42],sunC:[2.3,1.45,0.85],amb:[0.42,0.4,0.54],fog:[0.42,0.28,0.26],fogD:0.0024,s0:[1.0,0.5,0.26],s1:[0.13,0.17,0.42],gain:1.2,lamp:0.9,cl:0.5,nt:0,k:"dusk"};
   return w.sky={sun:[[0.5,1,0.35],[-0.55,0.95,0.4],[0.3,1,-0.5]][h%3],sunC:[2.35,2.2,1.9],amb:[0.44,0.54,0.72],fog:[0.5,0.64,0.85],fogD:0.0016,s0:[0.6,0.78,1.0],s1:[0.1,0.27,0.68],gain:1.75,lamp:0,cl:[0.3,0.5,0.62][(h>>2)%3],nt:0,k:"day"} }
 /* called before each picture: the clock stands still for as long as the hold lasts */

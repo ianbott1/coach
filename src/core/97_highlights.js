@@ -603,7 +603,7 @@ function hlKits(home,away){
 /* the shirts as television has them (23 December 2026), for the 3D view: the flat view's were chosen to tell dots apart on a green pitch, so a green home side played in
    white everywhere (Boston's basketball too) and baseball's visitors wore the whites. Football and hockey: the visitors in white; baseball and college basketball: the home
    side in white; pro basketball both in their colours where they can be told apart. Soccer's are right as they are */
-function hlKitsTV(K,home,away){ const O=hlKits(home,away); if(K==="soccer"||hlKitsTV.old)return O; const C=LEAGUE.colors||{}, hc=C[home]||O[0].fill, ac=C[away]||O[1].fill, WH="#F7F5EE", WA="#F5F4EF", DK="#1A1D26", far=(a,b)=>{ const A=hlRGB(a),B=hlRGB(b); return Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])>=110 };
+function hlKitsTV(K,home,away){ const O=hlKits(home,away); if(K==="soccer"||hlKitsTV.old)return O; const C=LEAGUE.colors||{}, hc=typeof KIT3D!=="undefined"&&(KIT3D[home]||{}).s||C[home]||O[0].fill, ac=C[away]||O[1].fill, WH="#F7F5EE", WA="#F5F4EF", DK="#1A1D26", far=(a,b)=>{ const A=hlRGB(a),B=hlRGB(b); return Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])>=110 };
   const hw=K==="baseball"||K==="basketball"&&LEAGUE.id==="ncaab"; if(hw)return [hlKit(home,WH),hlKit(away,far(ac,WH)?ac:DK)];
   if(K==="basketball")return [hlKit(home,hc),hlKit(away,far(ac,hc)?ac:far(hc,WA)?WA:DK)];
   return [hlKit(home,hc),hlKit(away,far(hc,WA)?WA:far(ac,hc)?ac:DK)] }

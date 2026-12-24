@@ -812,6 +812,7 @@ const HL_SPORT=(function(){
     if(c.pre&&t<c.pre+0.08)return defAt0(c.open,openT(c,t),att);
     if(c.pre&&c.plan==="pen"&&t<0.66){ const a=defAt0(c.open,0.699,att), b=defAt0(c,0.66,att), e=hlEase((t-c.pre-0.08)/(0.66-c.pre-0.08)); return a.map((p,i)=>p&&[hlLerp(p[0],b[i][0],e),hlLerp(p[1],b[i][1],e)]) }
     return defAt0(c,t,att) }
+  const SP_OTHER=[0,4,3,2,1,8,7,6,5,10,9];
   function defAt0(c,t,att){
     const n=c.W.length, tb=0.7, ts=0.85, b=ballAt(c,t), bx=b.bx, by=b.by, fin=c.plan==="corner"?1:Math.max(0,Math.min(1,(t-tb*0.75)/(tb*0.3)));
     const line=Math.min(0.9,Math.max(0.62,bx+0.12)), mid=line-0.15, top=line-0.3, sy=0.5+(by-0.5)*0.42, wid=0.36;
@@ -834,7 +835,9 @@ const HL_SPORT=(function(){
     let gx=0.99-off*Math.cos(ang), gy=0.5+Math.max(-0.045,Math.min(0.045,(by-0.5)*0.25));
     const dv=keeperDive(c,t); if(dv){ gy=hlLerp(gy,dv.y,dv.k); gx=Math.min(0.99,gx+0.004*dv.k) }
     pos[0]=[gx,gy];
-    return pos.map(p=>p&&[Math.max(0.03,Math.min(0.99,p[0])),Math.max(0.02,Math.min(0.98,p[1]))]) }
+    /* 24 December 2026: this block is laid out in the attack's own frame, where the defence's left is on the other hand; the eleven is numbered in its side's own. Every chance turned the defending
+       side inside out, the left back running across the pitch to be the right back. Each place goes to the man whose side of the pitch it is */
+    return (defAt0.old?pos:SP_OTHER.map(i=>pos[i])).map(p=>p&&[Math.max(0.03,Math.min(0.99,p[0])),Math.max(0.02,Math.min(0.98,p[1]))]) }
   /* ---- the shot and the goalkeeper in the 3D view ----
      The flat view's shot takes as long as the men around it need to run to their places (up to three seconds from sixteen metres) and its
      keeper is a dot that slides across. Here the last leg is played out in seconds and metres: the ball leaves at the pace of the man who

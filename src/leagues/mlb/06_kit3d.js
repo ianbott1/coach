@@ -1,0 +1,3 @@
+/* What each club wears in the 3D view where its club colour alone gets it wrong (24 December 2026): s the home shirt, t numbers and trim, l the helmet or cap,
+   w the helmet on the road, p the trousers. Colours only: no badges, no marks. A club not here wears its own colour throughout */
+const KIT3D={"Baltimore":{"l":"#15161A"},"Boston":{"l":"#0C2340"},"Cleveland":{"l":"#00274C"},"Houston":{"l":"#002D62"},"Atlanta":{"l":"#13274F"},"Miami":{"l":"#15161A"},"NY Mets":{"l":"#002D72","t":"#002D72"},"Milwaukee":{"l":"#12284B","t":"#12284B"},"Pittsburgh":{"l":"#15161A","t":"#15161A"},"Colorado":{"l":"#15161A"},"San Diego":{"l":"#2F241D","t":"#2F241D"},"San Francisco":{"l":"#15161A"}};
