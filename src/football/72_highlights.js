@@ -888,7 +888,9 @@ const HL_SPORT=(function(){
   function fbTop(c,text,o){ if(typeof M3==="undefined"||!M3.rec||hlBug.old)return text; const b=c.bk, ok=b&&!c.ot&&c.q<5&&typeof fbClockF==="function"&&ENGINE_V>=7, at=w=>fbClkAt(b,w), S=z=>{ const q=z.split(":"); return q[0]*60+ +q[1] };
     /* while the ball is live the clock runs a second a second; what the huddle takes goes by at the cut to the next snap */
     let clk=ok?at(b.at==null?b.x1:b.at):""; if(ok&&o.i!=null){ const a=S(at(hlLerp(b.x0,b.x1,o.i/o.n))), z=S(at(hlLerp(b.x0,b.x1,(o.i+1)/o.n))), v=Math.max(Math.min(a,z),Math.round(a-o.el)); clk=Math.floor(v/60)+":"+String(v%60).padStart(2,"0") }
-    m3Hint({fb:{q:c.ot?"OT":"Q"+c.q,clk,pos:o.pos==null?null:o.pos,dn:o.dn||"",at:o.at||null,to:b?b.to:[3,3]}}); return o.t||null }
+    /* the page's own header reads the same clock as the score bug (a tester, round 174: 15:00 above, 14:54 in the picture) */
+    /* (written when the bug is drawn, hlBug: the picture runs a moment behind) */
+    m3Hint({fb:{q:c.ot?"OT":"Q"+c.q,clk,pos:o.pos==null?null:o.pos,dn:o.dn||"",at:o.at||null,to:b?b.to:[3,3],dr:c.ck?c.ck.n:null}}); return o.t||null }
   const fbSpot=(c,los)=>{ const y=Math.round(los); return y===50?["","50"]:y<50?[c.tm,y]:[c.opp,100-y] };
   function driveFrame(x,W,H,c,t){
     if(!c.plays.length)return;
@@ -1138,6 +1140,7 @@ const HL_SPORT=(function(){
   const headClock=c=>c&&c.hd||null;
   // round 107: the line under the field names the drive on the field (it named the last drive drawn: a drive behind, Muse)
   // the header's clock and drive set in place while the drive plays (a render would show the drive chart's result early)
+  const headTick=F=>{ if(!F.clk||F.dr==null||typeof live==="undefined"||!live||live.done)return; const k=F.q+" "+F.clk+" \u00b7 drive "+F.dr; if(headTick.k===k)return; headTick.k=k; const e=document.querySelector(".wlabel"); if(e)headLive(e,k) };
   const headLive=(e,k)=>{ e.innerHTML='<span class="live"></span>'+esc(k)+(typeof fbVenueTag==="function"?fbVenueTag():"") };
   const footText=c=>c&&c.kind==="drive"&&c.start!=null&&c.tm?`${c.tm} ball \u00b7 started ${fbYd(c.start)}`:null;
   /* round 111: live player stats from the drives as far as the screen has shown: passing, rushing, receiving */
@@ -1242,7 +1245,7 @@ const HL_SPORT=(function(){
        so a test can say whether the missed tackle can ever fall on the first-choice men */
     defMap:(L,d)=>{ try{ const c=(clips(L,d,"full")||[]).find(x=>x.kind==="drive");
       return c?{dri:(c.dri||[]).slice(),dnm:(c.dnm||[]).slice(),opp:c.opp,ori:(c.ori||[]).slice(),onm:(c.onm||[]).slice(),offN:(c.offN||[]).slice(),tm:c.tm}:null }catch(e){ return null } }, replaces:".field", collapseIdle:true, ambient:true, fullMs:700, m3:"football", clipLife:{rec:1,L:114,W:55,v:8.2,b:28}, aspect:0.46,   // round 99: Full match offered (each drive played snap by snap); nothing drawn between drives
-           clips, pitch, idle, frame, headClock, footText, headLive, allLabel:"Every big play", fullLabel:"Full game", goalsLabel:"Late touchdowns",
+           clips, pitch, idle, frame, headClock, footText, headLive, headTick, allLabel:"Every big play", fullLabel:"Full game", goalsLabel:"Late touchdowns",
            namesOf:(L,d)=>d&&Array.isArray(d._pb)?d._pb:null, playText,
            /* what the picture would show of a drive under a given book (test/fb-playbook.js) */
            bookProbe:(L,d,book)=>{ const keep=d.pb; d.pb=book==="own"?undefined:book; const out=clips0(L,d,"full"), c=mkDrive(L,d,out), R=[]; if(c)c.plays.forEach((pl,i)=>{ if(pl.t==="pen"||pl.t==="kneel")return; const Z=fbShape(c,pl), k=fbForm(c,pl), e=fbCon(c,pl,i); if(!e)return; const o={t:pl.t,rc:pl.rc,g:pl.g,from:pl.from,con:e.n,fam:k.fam,air:0,fit:1,vmax:0};

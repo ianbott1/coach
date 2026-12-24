@@ -545,7 +545,7 @@ function tvAbb(t){ t=String(t||""); const pro=/^(NY|LA) ([A-Z])/.exec(t); if(pro
 /* the score bug, top left, as a broadcast has it: two colour chips, the abbreviations, the score, the clock */
 function hlBug(x,W,H,o){
   if(typeof M3!=="undefined"&&M3.rec){ M3.bug=1; if(o.bk||o.clock)M3.bugL={g:o.home+"|"+o.away,clock:o.clock,bk:o.bk,t:HLK.now}; M3.hud.push(q=>hlBug(q,W,H,o)); return }
-  if(typeof voxScore==="function"){ if(o.fb&&o.fb.pos!=null)VOX.pos=o.fb.pos?o.away:o.home; voxScore(o) }
+  if(o.fb&&HL_SPORT.headTick)HL_SPORT.headTick(o.fb); if(typeof voxScore==="function"){ if(o.fb&&o.fb.pos!=null)VOX.pos=o.fb.pos?o.away:o.home; voxScore(o) }
   const fs=Math.max(10,Math.round(W/44)), pad=fs*0.5, ab=tvAbb;
   x.save(); x.font=`700 ${fs}px 'Barlow Condensed',Impact,sans-serif`; x.textBaseline="middle";
   /* the visitors first and the home side second, as American television has it and as the page's own header reads; soccer the other way (23 December 2026: every sport's

@@ -5,15 +5,15 @@ Test for every block: would a player notice it and tell a friend? Times are targ
 
 | Target | Block | Done means | Actual |
 |---|---|---|---|
-| 22:00 to 23:30 | 1. Players who look like athletes: loose shirts and shorts with real folds and swing, muscle and joints, true proportions, goalie pads, football padding, faces and hair at match distance | Before and after pictures at match distance in all seven games; the difference can be seen without being pointed out | |
-| 23:30 to 01:15 | 2. Commentary: a recorded-quality voice calling the action in all seven sports, fitted to score, moment and player, never ahead of the ball | A stretch of each sport filmed with sound; a test that no line gives away a result early; page size reported; off switch | |
-| 01:15 to 02:45 | 3. The arena comes alive: full benches and sidelines, coaches, photographers, chain crew, ball kids, near-row fans, glass, pitch and floor patterns, celebrations and huddles | One wide and one low picture per sport, against the round 174 look; frame rate no worse | |
-| 02:45 to 04:00 | 4. Football playbooks: pick one before the game, see the play drawn, watch that play run; opponents show theirs | Shapes on film differ by playbook; each is a trade, no best one; saved and replayed correctly | |
-| 04:00 to 05:15 | 5. Baseball complete: wild pitches, passed balls, pickoffs, stolen base tries as live plays; batter's hands and arms, runner's arms, names on backs (M5 to M8) | Rates per game near the real ones; each one filmed | |
-| 05:15 to 06:15 | 6. Soccer and basketball flair: headers, chest, volleys, the rare bicycle kick; fast breaks at full stride, chase-down blocks, alley-oops; team styles visible in every sport as in hockey | Counts per match and film; a style test like hk-styles for each sport | |
-| 06:15 to 07:15 | 7. TV presentation: name cards, stat swaps on the score bug, halftime and full-time shows, player of the game | Seen on film in all seven at desktop and phone width | |
+| 22:00 to 23:30 | 1. Players who look like athletes: loose shirts and shorts with real folds and swing, muscle and joints, true proportions, goalie pads, football padding, faces and hair at match distance | Before and after pictures at match distance in all seven games; the difference can be seen without being pointed out | 21:45 to 22:03 |
+| 23:30 to 01:15 | 2. Commentary: a recorded-quality voice calling the action in all seven sports, fitted to score, moment and player, never ahead of the ball | A stretch of each sport filmed with sound; a test that no line gives away a result early; page size reported; off switch | 22:03 to 05:39, mostly recording in the background |
+| 01:15 to 02:45 | 3. The arena comes alive: full benches and sidelines, coaches, photographers, chain crew, ball kids, near-row fans, glass, pitch and floor patterns, celebrations and huddles | One wide and one low picture per sport, against the round 174 look; frame rate no worse | 22:17 to 22:24 |
+| 02:45 to 04:00 | 4. Football playbooks: pick one before the game, see the play drawn, watch that play run; opponents show theirs | Shapes on film differ by playbook; each is a trade, no best one; saved and replayed correctly | 22:24 to 00:32 |
+| 04:00 to 05:15 | 5. Baseball complete: wild pitches, passed balls, pickoffs, stolen base tries as live plays; batter's hands and arms, runner's arms, names on backs (M5 to M8) | Rates per game near the real ones; each one filmed | 00:14 to 02:11 |
+| 05:15 to 06:15 | 6. Soccer and basketball flair: headers, chest, volleys, the rare bicycle kick; fast breaks at full stride, chase-down blocks, alley-oops; team styles visible in every sport as in hockey | Counts per match and film; a style test like hk-styles for each sport | 01:20 to 02:28 |
+| 06:15 to 07:15 | 7. TV presentation: name cards, stat swaps on the score bug, halftime and full-time shows, player of the game | Seen on film in all seven at desktop and phone width | 02:28 to 03:02 |
 | 07:15 | FREEZE. Nothing new goes in after this | | |
-| 07:15 to 09:15 | 8. Watch a full match in each sport as a viewer and fix what looks wrong, then one gate: targeted tests, old careers identical at engine 59, engine 60 measured against the calibration targets | Every test named with its result | |
+| 07:15 to 09:15 | 8. Watch a full match in each sport as a viewer and fix what looks wrong, then one gate: targeted tests, old careers identical at engine 59, engine 60 measured against the calibration targets | Every test named with its result | 03:07 to 07:07, frozen at 4dd13f3b |
 | 09:15 to 10:00 | 9. dist/try11 to play, before and after pictures, a plain report | Ian can open it and play | |
 
 ## The bar for watching (Ian, 21:45)
