@@ -17,7 +17,7 @@ const TEAMS=SP==='soccer'?['Southampton','Burnley','Arsenal']:['Florida','Vegas'
     if(!live)return null; const c=document.createElement('canvas'); c.width=900; c.height=560; const x=c.getContext('2d');
     const out={ncl:0,lag:0,held:0,loose:0,steps:[],big:0,stack:0,offp:0,frames:0,maxStep:0,where:''}; const D=live.drives.filter(d=>typeof d.seg==='number'&&!d.ot&&d.seg<SEGS);
     D.forEach(d=>{ let prev=null; for(let i=0;i<=500;i++){ const f=i/500; HL_SPORT.amb(x,900,560,d,f); const P=(HL_SPORT.spDrawPos||HL_SPORT.drawPos)(), G=(HL_SPORT.spDrawDbg||HL_SPORT.drawDbg)(); if(!P)return; out.frames++; if(G&&G.cl){ out.ncl+=G.cl.nCl; out.lag+=G.cl.lagM }
-        if(G&&G.u>=0.8){ out.held++; const q=P[G.s][G.bs]; if(Math.hypot((q[0]-G.bx)*C.W,(q[1]-G.by)*C.H)>C.carry)out.loose++ }
+        if(G&&G.u>=0.8&&(!G.ball||G.tr>=1)){ out.held++; const q=P[G.s][G.bs], B=G.ball||[G.bx,G.by]; /* the ball as it is drawn (23 December: a pass is played to where he can be) */ if(Math.hypot((q[0]-B[0])*C.W,(q[1]-B[1])*C.H)>C.carry)out.loose++ }
         P.forEach((A,s)=>A.forEach((q,k)=>{ if(q[0]<-0.01||q[0]>1.01||q[1]<-0.01||q[1]>1.01)out.offp++; if(prev){ const m=Math.hypot((q[0]-prev[s][k][0])*C.W,(q[1]-prev[s][k][1])*C.H); if(m>out.maxStep){out.maxStep=m; out.where=d.seg+'@'+f+' side '+s+' man '+k} if(m>7)out.big++ } }));
         P.forEach(A=>{ for(let a=1;a<C.n;a++)for(let c2=a+1;c2<C.n;c2++)if(Math.hypot((A[a][0]-A[c2][0])*C.W,(A[a][1]-A[c2][1])*C.H)<C.near)out.stack++ });
         prev=P.map(A=>A.map(q=>q.slice())) } });
