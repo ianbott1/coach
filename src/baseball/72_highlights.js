@@ -536,7 +536,7 @@ const HL_SPORT=(function(){
     fpos.forEach((p,i)=>{ const [px,py]=Pp(p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",fn&&fn[i]?{num:fn[i][0],sub:fn[i][1]}:null); if(i===0&&C.k==="pen")m3CutTo(); if(i===0&&M3.rec&&M3.men.length)M3.men[M3.men.length-1].mnd=1; if(i===1)m3Catcher(1); if(i===1&&C.k!=="change"&&batOn){ if(back3>=0)m3Pose("mitt",back3+0.001); else m3Pose("mitt") } if(i===0&&C.k!=="change"&&batOn){ const wu=(pt-BS_DW)/BS_WIND; if(C.k!=="po"&&wu>-1.25&&wu<2.2)m3Pose("pitch",Math.max(0,Math.min(1.2,wu)),(wu-1)*BS_WIND) } });
     /* between pitches, as a telecast does it: the batter as he steps in, later his face again, the pitcher's or the dugout,
        and back to centre field well before the windup. By the at-bat's hash; the 3D view alone looks at it */
-    if(batOn&&C.ps){ const j=pj!=null?pj:C.nPre, hc=(strHash(z+"|"+j+"|cut")>>>0)%8, cu=j===0?"bat":["bat","arm","dug","arm"][hc]||null; if(cu&&pt>(j===0?0.25:1.4)&&pt<3.7)m3Hint({cut:cu,side:batS===0?1:-1}) }
+    if(batOn&&C.ps){ const j=pj!=null?pj:C.nPre, h0=strHash(z+"|"+j+"|cut")>>>0, hc=h0%8, rb=on[2]?2:on[1]?1:on[0]?0:-1, cu=j===0?"bat":["bat","arm","dug",rb>=0?"run":"arm"][hc]||null; if(cu&&pt>(j===0?0.25:1.4)&&pt<3.7)m3Hint({cut:cu,cv:(h0>>>5)%3,rb,side:batS===0?1:-1}) }
     if(batOn&&!(ovT!=null&&ovT>-0.35&&ovT<2.2)&&!(C.k==="po"&&pt>BS_DW+0.62))m3Hint({pitch:1}); else if(C.k==="change")m3Hint({chg:1});
     if(C.k==="change"&&M3.rec)men.forEach(m=>{ const q2=Pp(m.p[0],m.p[1]); hlDot(x,q2[0],q2[1],r,ink,"rgba(0,0,0,.6)","",m.o?{num:m.o[0],sub:m.o[1]}:null) });
     const trot=M3.rec&&q&&q.o==="hr"&&C.G&&pj==null&&t>C.G.tEnd+0.9; if(trot)m3Hint({trot:1});   // the 3D view: once it is gone, the picture is his, all the way round
