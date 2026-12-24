@@ -258,10 +258,10 @@ const HL_SPORT=(function(){
       // round 108: tired legs. A tired back line drops off and the gap to the midfield opens; a tired front line doesn't get up
       const tD=spTired(C,s,0), tM=spTired(C,s,1), tA=spTired(C,s,2);
       let P;
-      if(on){ const dl=cl(a-0.32+up-0.05*tD,0.13,0.5), fb=dl+0.07+(a>0.5?0.12:0)+(ap==="wing"?0.06:0)-0.04*tD, cm=dl+0.19+0.04*tD, wg=Math.min(0.9,dl+0.37+0.03*tD-0.03*tA), st=Math.min(0.93,dl+0.44+(ap==="direct"?0.04:0)+0.03*tD-0.04*tA), deep=a<0.3;
+      if(on){ const z=typeof ENGINE_V!=="undefined"&&ENGINE_V>=34&&!spDraw.old, dl=cl(a-0.32+up-0.05*tD,0.13,0.5), fb=dl+0.07+0.12*(z?cl((a-0.38)/0.24,0,1):+(a>0.5))+(ap==="wing"?0.06:0)-0.04*tD, cm=dl+0.19+0.04*tD, wg=Math.min(0.9,dl+0.37+0.03*tD-0.03*tA), st=Math.min(0.93,dl+0.44+(ap==="direct"?0.04:0)+0.03*tD-0.04*tA), deep=a<0.3, dp=z?1-cl((a-0.22)/0.16,0,1):+deep;
         const Y=(i,w)=>cl(0.5+(SP_BASE_Y[i]-0.5)*w+(y-0.5)*(i>=2&&i<=3||i>=6?0.14:0.06),0.03,0.97);
-        const hi=a>0.5, fy=hi?1.2:0.95, wy=hi?0.62:1.02;   // a full back high on the overlap takes the touchline; his winger comes inside
-        P=[[0.04+0.06*a,0.5+(y-0.5)*0.1],[fb,Y(1,fy*wide)],[dl,Y(2,deep?1.4:1.1)],[dl,Y(3,deep?1.4:1.1)],[fb,Y(4,fy*wide)],[wg,Y(5,wy*wide)],[deep?dl+0.11:cm,Y(6,1)],[cm+0.04,Y(7,1)],[wg,Y(8,wy*wide)],[st+(ap==="direct"?0.03:0),Y(9,1)],[st-0.04,Y(10,1)]] }
+        const hi=z?cl((a-0.38)/0.24,0,1):+(a>0.5), fy=0.95+0.25*hi, wy=1.02-0.4*hi;   // a full back high on the overlap takes the touchline; his winger comes inside
+        P=[[0.04+0.06*a,0.5+(y-0.5)*0.1],[fb,Y(1,fy*wide)],[dl,Y(2,1.1+0.3*dp)],[dl,Y(3,1.1+0.3*dp)],[fb,Y(4,fy*wide)],[wg,Y(5,wy*wide)],[cm+(dl+0.11-cm)*dp,Y(6,1)],[cm+0.04,Y(7,1)],[wg,Y(8,wy*wide)],[st+(ap==="direct"?0.03:0),Y(9,1)],[st-0.04,Y(10,1)]] }
       else { const b=a, dl=cl(b-0.24+up-0.05*tD,0.12,0.46), ml=dl+(ap==="block"||pl==="aggressive"?0.11:0.14)+0.06*tD+0.03*tM, fl=dl+0.29+0.06*tD+0.04*tM-0.03*tA;
         const Y=(i,w)=>cl(0.5+(SP_BASE_Y[i]-0.5)*0.7*w+(y-0.5)*0.34,0.04,0.96);
         P=[[0.03+0.03*b,0.5+(y-0.5)*0.12],[dl+0.01,Y(1,wide)],[dl,Y(2,wide)],[dl,Y(3,wide)],[dl+0.01,Y(4,wide)],[ml+0.01,Y(5,wide)],[ml,Y(6,wide)],[ml,Y(7,wide)],[ml+0.01,Y(8,wide)],
@@ -590,6 +590,8 @@ const HL_SPORT=(function(){
     const A=spCarry(T,k,msF), tf=b===a?1:spTravel({x:A.x,y:A.y,k:a.k,lk:a.lk},b,segMs)/segMs;
     if(u<tf){ const q=u/tf, e=1-Math.pow(1-q,1.6); return {x:hlLerp(A.x,b.x,e),y:hlLerp(A.y,b.y,e),tr:q,A,tl:(tf-u)*segMs} }
     const R=k+1<=T.length-1?spCarry(T,k+1,msF):{x:b.x,y:b.y}, y=Math.pow((u-tf)/Math.max(1e-6,1-tf),1.2); return {x:hlLerp(b.x,R.x,y),y:hlLerp(b.y,R.y,y),tr:1,A,carry:y} }
+  /* how fast each man is, by his own pace: the quickest cover about an eighth more ground at a sprint than the usual man, the slowest about an eighth less */
+  function spPace(P,g,si,i){ const K=P._pc||(P._pc=[[],[]]); if(K[si][i]!=null)return K[si][i]; let v=1; try{ const id=P.XI[si].idx&&P.XI[si].idx[i], R=SEA.roster[si?g.away:g.home], o=id>=0&&R&&R[id]?attrOf(R[id]):null; if(o&&o.pac!=null)v=Math.max(0.87,Math.min(1.13,1+(o.pac-56)*0.0045)) }catch(e){} return K[si][i]=v }
   function spDraw(x,W,H,d,f){
     const L=live, P=spPlan(L,d); spCtx=P.ctx||null; let mv=P.moves.find(m=>f>=m.f0&&f<=m.f1)||P.moves.filter(m=>m.f0<=f).pop()||P.moves[0]; if(!mv){ ambient(x,W,H); return }
     const T=mv.T; let k=0; while(k<T.length-2&&f>T[k+1].f)k++;
@@ -610,8 +612,8 @@ const HL_SPORT=(function(){
     // over the last second, the two shapes blended by how much of the four seconds each side had it
     const sh=[[],[]];
     if(rt&&SP2()){ const ballAt=fq=>{ const mm=P.moves.find(m=>fq>=m.f0&&fq<=m.f1)||mv, TT=mm.T; let kk=0; while(kk<TT.length-2&&fq>TT[kk+1].f)kk++; const q=spBall(TT,kk,fq,msF); return [q.x,q.y,mm.side] };
-      let bx2=0, by2=0, hn=0; const ld=SP34()&&!spDraw.old?1100:0; /* they read it: from a second behind the ball to a second ahead */ for(let q=0;q<10;q++){ const B=ballAt(Math.max(0,Math.min(1,f+(ld-q*(ld?230:110))/msF))); bx2+=B[0]; by2+=B[1] } bx2/=10; by2/=10;
-      for(let q=0;q<40;q++){ if(ballAt(Math.max(0,Math.min(1,f+(ld*0.6-q*(ld?125:100))/msF)))[2]===0)hn++ } const h=hn/40, A1=spShape(bx2,by2,true), A0=spShape(bx2,by2,false);
+      let bx2=0, by2=0, hn=0; const ld=SP34()&&!spDraw.old?1100:0; /* they read the play, three seconds either side of the ball: on one second every man off the ball sprinted at each pass (12% of the time over 7 m/s; real men 1 to 2%) */ for(let q=0;q<10;q++){ const B=ballAt(Math.max(0,Math.min(1,f+(ld?3500-q*720:-q*110)/msF))); bx2+=B[0]; by2+=B[1] } bx2/=10; by2/=10;
+      for(let q=0;q<40;q++){ if(ballAt(Math.max(0,Math.min(1,f+(ld?2000-q*300:-q*100)/msF)))[2]===0)hn++ } const h=hn/40, A1=spShape(bx2,by2,true), A0=spShape(bx2,by2,false);
       [0,1].forEach(s=>A1[s].forEach((p,i)=>{ const p0=A0[s][i]; sh[s][i]=[h*p[0]+(1-h)*p0[0],h*p[1]+(1-h)*p0[1],1] })) }
     else { const dq=rt?[0,1,2,3,4,5,6,7,8,9].map(q=>q*110/msF):SP2()?[0,0.003,0.006,0.009,0.012,0.015,0.018,0.021,0.024,0.027]:[0,0.006,0.012,0.018]; dq.forEach((dt,q)=>{ const w=SP2()?1:4-q, S=lagS(Math.max(0,f-dt)); [0,1].forEach(s=>S[s].forEach((p,i)=>{ if(!sh[s][i])sh[s][i]=[0,0,0]; sh[s][i][0]+=p[0]*w; sh[s][i][1]+=p[1]*w; sh[s][i][2]+=w })) }) }
     let pos=[0,1].map(s=>sh[s].map(o=>[o[0]/o[2],o[1]/o[2]]));
@@ -681,7 +683,7 @@ const HL_SPORT=(function(){
     // the ball is going to gets a little more. Seeking (a rewatch, a reload) starts afresh.
     if(SP2()){ const Q=spDraw.st, di=(L.drives||[]).indexOf(d); let df=-1;
       if(Q&&Q.rk!==hlRk())df=-1; else if(Q&&Q.d===d&&f>=Q.f)df=f-Q.f; else if(Q&&Q.di===di-1&&Q.f>0.97&&f<0.03&&d.seg!==9)df=f+1-Q.f;
-      let nCl=0, lagM=0; if(df>=0&&df<0.02){ const lim=rt?(SP34()&&!spDraw.old?7.3:SP_VRUN)*df*msF/1000:SP_VMAX*df; pos=pos.map((A,si)=>A.map((q,i)=>{ const o=Q.pos[si][i], dx=(q[0]-o[0])*105, dy=(q[1]-o[1])*68, m=Math.hypot(dx,dy), L2=lim*(si===s&&(i===b.s||i===a.s)?(ph&&i===a.s&&a.s!==b.s&&f>a.f&&!(T[k+2]&&T[k+2].s===a.s)?0.72:rt?1.55:2.2):1)*(i===0?0.7:1);
+      let nCl=0, lagM=0; if(df>=0&&df<0.02){ const lim=rt?(SP34()&&!spDraw.old?7.3:SP_VRUN)*df*msF/1000:SP_VMAX*df; pos=pos.map((A,si)=>A.map((q,i)=>{ const o=Q.pos[si][i], dx=(q[0]-o[0])*105, dy=(q[1]-o[1])*68, m=Math.hypot(dx,dy), L2=lim*(ph?Math.min(si===s&&(i===b.s||i===a.s)?1:2,spPace(P,g,si,i)):1)*(si===s&&(i===b.s||i===a.s)?(ph&&i===a.s&&a.s!==b.s&&f>a.f&&!(T[k+2]&&T[k+2].s===a.s)?0.72:rt?1.55:2.2):1)*(i===0?0.7:1);
         if(m>L2&&m>0){ nCl++; lagM+=m-L2; return [o[0]+dx*L2/m/105,o[1]+dy*L2/m/68] } return q })) }
       spDraw.st={rk:hlRk(),d,di,f,at:Date.now(),pos:pos.map(A=>A.map(q=>q.slice()))}; spDraw.cl={nCl,lagM} }
     spDraw.pos=pos; spDraw.dbg={mi:P.moves.indexOf(mv),k,as:a.s,bs:b.s,s:mv.side,tr,u,bx,by,cl:spDraw.cl,ball:[bx+ox,by+oy],gl:ph?spDraw.bo.gl:null};   // for test/sc-motion.js
