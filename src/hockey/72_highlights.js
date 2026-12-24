@@ -435,6 +435,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     seqs.forEach(G=>{ const q=G.q, n=G.seq.length; if(!n)return; const W2=G.seq.reduce((t,m)=>t+m.nT,0); let at=q.f0;
       G.seq.forEach((m,k)=>{ const fB=k===n-1?q.f1:at+(q.f1-q.f0)*m.nT/W2; push(m,at,fB); at=fB }) });
     const out={L:L,n:nD,moves,N,pens,shortAt,pullAt,last:Object.assign({},ball,{fo:0})};
+    if(HP34()&&typeof hkFightOf==="function"){ out.fight=hkFightOf(L,d,out,hpSix); hkFightOut(L,d,out,hpSix) }
     Object.defineProperty(d,"_hp",{value:out,writable:true,configurable:true,enumerable:false});
     return out }
   function hpCounts(L,d){ const P=hpPlan(L,d), o=[{to:0,fe:0,cy:0,icing:0,off:0,hit:0,pen:0,blk:0,wide:0},{to:0,fe:0,cy:0,icing:0,off:0,hit:0,pen:0,blk:0,wide:0}];
@@ -446,10 +447,11 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
   function hpTally(L,upto,d,f){ if(!(upto>=0))upto=(L.drives||[]).length;   /* round 107: a stretch still being played (a partial, not yet among the drives) counts every stretch before it: it read 0-0 for that stretch (measured, 37 times in two soccer matches) */
     const o=[{sog:0,pp:0,ppg:0,pim:0,hit:0,blk:0,wide:0},{sog:0,pp:0,ppg:0,pim:0,hit:0,blk:0,wide:0}], D=(L.drives||[]).filter(x=>x&&typeof x.seg==="number"&&x.seg<SEGS);
     let last=null; D.forEach(x=>{ const di=L.drives.indexOf(x); if(di>=upto)return; last=x;
-      (x.ev||[]).forEach(e=>{ const s=e.side==="home"?0:1; if(e.k==="pen"){ o[s].pim+=2; o[1-s].pp++ } if(e.k==="goal"&&e.pp)o[s].ppg++ });
+      (x.ev||[]).forEach(e=>{ const s=e.side==="home"?0:1; if(e.k==="pen"){ o[s].pim+=2; o[1-s].pp++ } if(e.k==="goal"&&e.pp)o[s].ppg++ }); if(hkFightIn(L,x,9)){ o[0].pim+=5; o[1].pim+=5 }
       let c=null; try{ c=hpCounts(L,x) }catch(e){} if(c)[0,1].forEach(s=>{ o[s].hit+=c[s].hit; o[s].blk+=c[s].blk||0; o[s].wide+=c[s].wide||0 }) });
     if(last&&last.sog){ o[0].sog=last.sog[0]; o[1].sog=last.sog[1] }
     if(d&&f!=null){ let PP=null; try{ PP=hpPlan(L,d) }catch(e){} (PP?PP.pens:[]).forEach(p=>{ if(p.f>f)return; o[p.side].pim+=2; o[1-p.side].pp++ });   // the penalty as the play calls it
+      if(hkFightIn(L,d,f)){ o[0].pim+=5; o[1].pim+=5 }
       const EP=d._ev; if(EP)EP.clips.forEach(c=>{ if(c.f>=f)return; const s=c.home?0:1; o[s].sog++; if(c.kind==="goal"&&c.pp)o[s].ppg++ });
       let P=null; try{ P=hpPlan(L,d) }catch(e){} if(P)P.moves.forEach(m=>{ m.T.forEach(t=>{ if(t.hit!=null&&t.f<=f)o[1-m.side].hit++ }); const z=m.T[m.T.length-1]; if(z.f<=f){ if(m.end==="blk")o[1-m.side].blk++; if(m.end==="wide")o[m.side].wide++ } }) }
     return {o} }
@@ -570,16 +572,22 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const [qx,qy]=toS(bx,by);
     /* a penalty, for the 3D view alone: the referee's arm goes up as it happens, then the man himself in the box, where he
        stays until his time is up. The engine's own penalty, offender and clock */
+    let FT=null, fst=-1, FA=null; const di0=(l,x)=>(l.drives||[]).indexOf(x);
     if(M3.rec&&rt){ const min=Math.floor(d.seg*5+f*5+1e-6), pv=P.moves[P.moves.indexOf(mv)-1], box=[], add=(si,e,now)=>{ const tm=si?g.away:g.home, j=hkOffender(tm,e); if(j<0)return; let why=""; try{ why=(/ for ([a-z' -]+)/i.exec(hkEventText(g,e).text)||[])[1]||"" }catch(er){} box[si]=[shirtNo(tm,j),SEA.roster[tm][j].n,why,now?1:0] };
       [0,1].forEach(si=>{ const e=hkShort(L,si?"away":"home",min); if(e)add(si,e) });
+      const FM=L._ft||{}, FN=P.fight&&P.moves[P.fight.i]===mv&&k===0&&f<T[0].f?P.fight:null, fs=FN?m3Stop("ft|"+FN.i,HKF.ms):-1; Object.keys(FM).forEach(q=>{ const F=FM[q], a=F?(+q+F.f)*5:0, t=(d.seg+f)*5; if(F&&(F===FN?fs<0&&d._m3s&&d._m3s["ft|"+F.i]||fs>=HKF.box:t>a&&t<a+5))[0,1].forEach(si=>{ if(!box[si])box[si]=[F.A[si].no,SEA.roster[F.A[si].tm][F.A[si].j].n,"fighting",F===FN?1:0,"Five"] }) });
       const jp=k===0&&T[0].k==="faceoff"&&pv&&pv.end==="pen"&&f<T[0].f?pv:null; if(jp)add(jp.m.pen,jp.m.e,1);
-      const st=jp?m3Stop("pen|"+P.moves.indexOf(mv),4200):-1; if(box[0]||box[1])m3Hint({box}); if(st>0.45&&st<3.9&&box[jp.m.pen])m3Hint({cut:"box",side:jp.m.pen}); else if(st>=0)m3Hint({arm:1}); else if(k===0&&T[0].k==="faceoff"&&f<T[0].f&&!jp)m3Stop("fo|"+P.moves.indexOf(mv),1500); else if(mv.end==="pen"&&k===T.length-2&&u>0.55)m3Hint({arm:1}) }
+      const st=jp?m3Stop("pen|"+P.moves.indexOf(mv),4200):-1; if(box[0]||box[1])m3Hint({box}); if(st>0.45&&st<3.9&&box[jp.m.pen])m3Hint({cut:"box",side:jp.m.pen}); else if(st>=0)m3Hint({arm:1}); else if(k===0&&T[0].k==="faceoff"&&f<T[0].f&&!jp&&fs<0)m3Stop("fo|"+P.moves.indexOf(mv),1500); else if(mv.end==="pen"&&k===T.length-2&&u>0.55)m3Hint({arm:1});
+      if(fs>=0){ const id=di0(L,d)+"|"+FN.i; hpDraw.foJ=hpDraw.foK=id; if(fs>=HKF.box)m3Hint({cut:"box",side:fs<HKF.box2?1-FN.win:FN.win}); else { FT=FN; fst=fs; m3Hint({cutk:"ft|"+id,fo:fs<HKF.gloves-0.3?1:0,arm:0}) } } }
     const chg=M3.rec&&rt&&HP34()&&!hpDraw.old?hpChanges(P,msF).filter(c=>f>=Math.min(c.o0,c.i0)&&f<=c.tb+8*c.sec&&f<P.moves[P.moves.length-1].f1):[], ext=[];
-    [0,1].forEach(si=>{ const S=si===s?mv.six:mv.oSix, short=si===s?P.shortAt(s,f):P.shortAt(si,f);
+    if(FT){ const V=q=>[(q[0]-0.5)*60,(q[1]-0.5)*26], back=q=>[q[0]/60+0.5,q[1]/26+0.5], w=hlEase(m3ck((fst-HKF.gloves+0.2)/1.5,0,1)); FA=hkFightAt(FT,V([bx,by]),fst); pos=pos.map((A,si)=>A.map((q,i)=>{ if(!i)return q; const o=V(q); if(i!==4){ const p=hkFightOff(FA,o,si,i), v=hlEase(m3ck((fst-HKF.gloves+0.5)/2.2,0,1)); return back([o[0]+(p[0]-o[0])*v,o[1]+(p[1]-o[1])*v]) } FA.o=FA.o||[]; FA.o[si]=o; const p=FA.p[si]; return back([o[0]+(p[0]-o[0])*w,o[1]+(p[1]-o[1])*w]) }));
+      m3Hint({fight:{F:FT,t:fst,c:FA.c,dir:FA.dir,ax:FA.ax}}) }
+    [0,1].forEach(si=>{ const S=FT?{an:FT.A[si].an}:si===s?mv.six:mv.oSix, short=si===s?P.shortAt(s,f):P.shortAt(si,f);
       chg.forEach(c=>{ if(c.si!==si)return; c.at=null; if(hpOut(short).has(c.i))return; const p=pos[si][c.i].slice(), off=f>=c.o0?hpSkate(c,"a",f,p,c.w,0.3,c.o0,c.o1):null, on2=f>=c.i0?hpSkate(c,"b",f,c.w,p,0.25,c.i0,Math.min(c.i1,c.tn)):null;
         if(f<c.tb){ c.at=f<c.o0?null:off||0; if(on2)ext.push([si,c.i,on2,c.n]); else if(f>=c.i0)ext.push([si,c.i,p,c.n]) } else { c.at=f<c.i0?0:on2; if(off)ext.push([si,c.i,off,c.o]); else if(f<c.o0)ext.push([si,c.i,p,c.o]) } });
       pos[si].forEach((p,i)=>{ if(hpOut(short).has(i)||i===0&&f>=P.pullAt(si))return; const ch=chg.find(c=>c.si===si&&c.i===i&&c.at!=null); if(ch&&ch.at===0)return; if(ch)p=ch.at; const [px,py]=toS(p[0],p[1]), on=si===s&&(i===b.s&&tr>=1||i===a.s&&tr<1);
         hlDot(x,px,py,r,i||M3.rec?inks[si]:gks[si],"rgba(0,0,0,.6)","",Object.assign(i?{}:{gk:1},S&&S.an&&S.an[i]?{num:S.an[i][0],sub:S.an[i][1]}:{},on?{hot:true}:{},HP34()?{stick:[qx,qy],hand:(i%2?-0.45:0.45)}:{}));
+        if(FT){ const me=pos[si][i], T4=i===4?pos[1-si][4]:pos[FT.A?0:0][4], an=Math.atan2((T4[1]-me[1])*26,(T4[0]-me[0])*60); if(i===4&&fst>0.6){ const o=FA.o[si], g=Math.atan2(FA.o[1-si][1]-o[1],FA.o[1-si][0]-o[0]); m3Pose("fight",an,[fst,si,o[0],o[1],g]); M3.men[M3.men.length-1].mob=1 } else if(i&&fst>HKF.gloves)m3Pose("watch",an); return }
         const hk=b.hit!=null&&tr>0.9?k+1:a.hit!=null&&u<0.3?k:-1; if(hk>=0&&typeof M3!=="undefined"&&M3.rec&&Math.hypot((pos[s][T[hk].s][0]-pos[1-s][T[hk].hit][0])*60,(pos[s][T[hk].s][1]-pos[1-s][T[hk].hit][1])*26)<2){ const kk=d.seg+"|"+P.moves.indexOf(mv)+"|"+hk; if(si===s&&i===T[hk].s)m3Ev(hk>=T.length-2&&/^(forced|lost|killed)$/.test(mv.end)?"checkf":"checked","ck1|"+kk); else if(si!==s&&i===T[hk].hit)m3Ev("check","ck0|"+kk) } }) });
     ext.forEach(([si,i,p,an])=>{ const [px,py]=toS(p[0],p[1]); hlDot(x,px,py,r,inks[si],"rgba(0,0,0,.6)","",{num:an[0],sub:an[1],stick:[qx,qy],hand:(i%2?-0.45:0.45)}) });
     hlBall(x,qx,qy,r*0.5,0,null,{kind:"puck"});
@@ -587,10 +595,12 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||evPB.clock(d,f),bk:M3.rec&&!hlBug.old&&d.seg<SEGS?hpBugOf(d,f):null});
     let txt=k===0&&a.k==="faceoff"&&f<T[0].f+0.0015?"Faceoff":hpText(P,mv,b.hit!=null&&tr>0.9&&rt&&!hpDraw.old?k+1:k===T.length-2&&u>0.6&&mv.end!=="hold"?T.length-1:k); const sh0=P.shortAt(0,f), sh1=P.shortAt(1,f);
     if(sh0||sh1)txt=(txt?txt+" · ":"")+"Power play, "+(sh0?g.away:g.home);
+    if(FT){ const a=FT.A[FT.win], l=FT.A[1-FT.win]; txt=fst<HKF.gloves+0.6?"Words at the faceoff":fst<HKF.down+0.7?"The gloves are off":a.sub+" takes "+l.sub+" down"; hkFightCard(x,W,H,FT,kits,m3ck((fst-HKF.grab)/0.4,0,1)*m3ck((HKF.box-0.2-fst)/0.4,0,1),FA&&FA.dir>0) } else if(P.fight&&fst<0&&M3.rec&&M3.rp&&M3.rp.stop==="ft|"+P.fight.i)txt="Five minutes each for fighting";
     if(txt)hlTicker(x,W,H,txt.charAt(0).toUpperCase()+txt.slice(1),8+Math.max(10,Math.round(W/44))*1.7+6);
     // round 111 (Ian: a play by play in every sport, synced): each move's end as it is shown, by name
     if(typeof hlFeedTick==="function")hlFeedTick(()=>{ const out=[]; P.moves.forEach((m2,i)=>{ const z=m2.T[m2.T.length-1]; if(z.f>f||m2.end==="clip")return; const tx=hpText(P,m2,m2.T.length-1); if(!tx)return;
-      const sd=m2.end==="pen"?m2.m.pen:m2.end==="icing"||m2.end==="off"||m2.end==="wide"?m2.side:1-m2.side; out.push({k:d.seg+"|h"+i,m:evPB.clock(d,z.f),team:sd?g.away:g.home,text:tx.charAt(0).toUpperCase()+tx.slice(1),big:m2.end==="pen"?"pen":null}) }); return out });
+      const sd=m2.end==="pen"?m2.m.pen:m2.end==="icing"||m2.end==="off"||m2.end==="wide"?m2.side:1-m2.side; out.push({k:d.seg+"|h"+i,m:evPB.clock(d,z.f),team:sd?g.away:g.home,text:tx.charAt(0).toUpperCase()+tx.slice(1),big:m2.end==="pen"?"pen":null}) });
+      if(hkFightIn(L,d,f)){ const F=P.fight; out.push({k:d.seg+"|ft",m:evPB.clock(d,F.f),team:F.A[F.win].tm,text:`${F.A[0].sub} and ${F.A[1].sub} drop the gloves off the draw. ${F.A[F.win].sub} gets the better of it. Five minutes each`,big:"pen"}) } return out });
     if(mv.end==="pen"&&k===T.length-2&&u>0.7)hlBanner(x,W,H,"PENALTY",{fill:"#F2C14E"},(u-0.7)/0.3);
     // round 108: the bench changes how it plays (the computer pushing in the third or locking it down, your call)
     else if(HP2()&&f<0.16&&d.md){ const di=(L.drives||[]).indexOf(d), pv=di>0?L.drives[di-1]:null;
