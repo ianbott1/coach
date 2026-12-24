@@ -13,7 +13,7 @@ function bbSet(o){
   const go=t==="make"||t==="miss", lean=off==="pnr"?1.9:1, post=off==="paint"?2.2:1, arc=off==="threes"?1.6:1;
   if(trans){ nm="break"; D=3; const s=w?sd(w):1; sp=three?(w>=1&&w<=2?corner(s):wing(s)):shot2();
     for(let i=0;i<5;i++){ const q=sd(i); if(i===w)continue; at(i,[-3,i===0?[0.62,0.5]:[0.66,Y(q,i<3?0.36:0.16)]],[-0.4,i===0?[0.74,0.5-s*0.08]:i<3?corner(q):i===big?dunk(q):slot(q)]) }
-    if(w===0)at(0,[-3,[0.6,0.5]],[-1.3,[0.78,0.5+s*0.05]],[0,sp]); else at(w,[-3,[0.62,Y(s,0.32)]],[-1.2,three?[0.85,Y(s,0.42)]:[0.79,Y(s,0.22)]],[0,sp]) }
+    if(o.oop){ sp=[0.924,Y(s,0.014)]; at(w,[-3,[0.62,Y(s,0.32)]],[o.oop-1.25,[0.785,Y(s,0.2)]],[o.oop,sp],[o.oop+0.35,[0.936,Y(s,0.0)]]) } else if(w===0)at(0,[-3,[0.6,0.5]],[-1.3,[0.78,0.5+s*0.05]],[0,sp]); else at(w,[-3,[0.62,Y(s,0.32)]],[-1.2,three?[0.85,Y(s,0.42)]:[0.79,Y(s,0.22)]],[0,sp]) }
   else {
     if(!go)nm=w===0?"pnr":"iso";
     else if(w===0)nm=pick([["pnr",0.8*lean],["iso0",0.2]]);
