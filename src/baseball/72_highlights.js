@@ -225,6 +225,22 @@ const HL_SPORT=(function(){
     else if(o==="hr"){ const ang=(-0.75+rr()*1.5)*0.72, far=bsPol(ang,1.12), th=4.2; leg(0,th,PLATE,far,0.17);
       const fi=far[0]<0.4?6:far[0]>0.6?8:7; fmove(fi,0.3,3.6,F[fi],bsPol(ang,0.96)); G.tEnd=th;
       R.forEach(r=>runFrom(r,0.8,6)); G.bat={from:0,dest:4,t0:0.8,v:6}; G.tDur=0.8+4*BASE_M/6+3.6 }   // the last of it is the greeting at the plate
+    else if(hitN>1){ /* 23 December 2026 (Ian: "on a triple it doesn't actually look like a triple ... the outfield had it before he was even close to second. Same for some doubles"): the ball was
+         back in four seconds before he got to second and eight before third. It goes into a gap or down a line now, past the man going for it, to the wall or off it; he runs it down, the relay
+         comes in, and it is there just after the batter is. A man coming all the way round behind it draws the throw home */
+      const tri=hitN===3, d3=typeof m3Flat==="function"&&!m3Flat(), sd=tri?(rr()<0.72?1:-1):(rr()<0.5?1:-1), line=rr()<(tri?0.25:0.35), ang=sd*(line?0.6+rr()*0.08:0.25+rr()*0.17), dir=Math.hypot(Math.sin(ang)*0.62*BS_MX,Math.cos(ang)*0.78*BS_MY), wl=d3?88.5/dir:0.965;
+      const off=tri||rr()<0.45, land=(tri?0.8:0.76)+rr()*0.09, Lp=bsPol(ang,wl*land), tb=bsM(PLATE,Lp)/25, tB=hitN*BASE_M/V_RUN, tT=tB+0.3+rr()*0.5;
+      let Wp=null, Q; if(off){ Wp=bsPol(ang,wl); const a2=ang-sd*(line?0.1:-0.07)*(1+rr()*0.5); Q=bsPol(a2,wl-(tri?9:5)/dir) } else Q=bsPol(ang,wl-(1.5+rr()*4)/dir);
+      const fi=[6,7,8].sort((a,b)=>bsM(F[a],Q)-bsM(F[b],Q))[0], T=B(hitN), cut=bsL(T,Q,tri?0.5:0.42), cm=Q[0]>0.5?3:4;
+      const tR=tT-bsM(cut,T)/V_THR, tC=tR-0.45, tF=Math.max(tb+0.9,tC-bsM(Q,cut)/V_THR-0.4); G.tF=tF;
+      leg(0,tb,PLATE,Lp,0.075,0); if(Wp){ const tw=Math.min(tb+bsM(Lp,Wp)/12,tF-0.6); leg(tb,tw,Lp,Wp,0,1); leg(tw,tF,Wp,Q,0,1) } else leg(tb,tF,Lp,Q,0,1);
+      /* his way to it: he cuts for the ball where it might be stopped, it is by him, and he goes back after it; how far he goes for it is what makes him get there when he does, at a run */
+      { const want=6.7*(tF-0.2); let bp=null, bv=1e9; for(let u=0.6;u<=1;u+=0.04){ const P=bsPol(ang,wl*u), v=Math.abs(bsM(F[fi],P)+bsM(P,Q)-want); if(v<bv){ bv=v; bp=P } } const L1=bsM(F[fi],bp), L2=bsM(bp,Q), D=bsM(F[fi],Q);
+        if(D>=want||L2<1.5)fmove(fi,0.1,tF,F[fi],Q); else { const tm=0.2+(tF-0.2)*L1/(L1+L2); fmove(fi,0.2,tm,F[fi],bp); fmove(fi,tm,tF,bp,Q) } }
+      fmove(cm,0.4,Math.max(2,Math.min(tF-0.3,0.4+bsM(F[cm],cut)/5.4)),F[cm],cut); if(!tri){ const o2=cm===3?4:3; fmove(o2,0.4,0.4+bsM(F[o2],B(2))/4.4,F[o2],B(2)) }
+      R.forEach(r=>{ if(r.dest>r.from)runFrom(r,0,V_RUN); else r.hold=1 });
+      const tc=thr(tF+0.4,Q,cut,0.03), tS=Math.max(-1,...R.filter(r=>r.dest===4).map(r=>(3.8-r.from)*BASE_M/V_RUN)); let tA; if(tS>tB+0.4){ const w=bsM(cut,MITT)/V_THR; tA=Math.max(tc+0.45+w,tS+0.3); leg(tA-w,tA,cut,MITT,0.03) } else { tA=Math.max(tT,tc+0.4+bsM(cut,T)/V_THR); leg(tA-bsM(cut,T)/V_THR,tA,cut,T,0.02) }
+      G.bat={from:0,dest:hitN,t0:0,v:V_RUN,round:1}; G.tEnd=tB; G.tDur=Math.max(tA+1.4,tB+1.4) }
     else if(hitN){ // a hit: the ball through or over the infield, the outfielder runs it down where it gets to, the throw back in
       const ang=(-0.75+rr()*1.5)*0.72, d0=hitN===1?0.5+rr()*0.12:hitN===2?0.8:0.9, Lp=bsPol(ang,d0), fi=Lp[0]<0.4?6:Lp[0]>0.6?8:7;
       const air=hitN>1||rr()<0.5, vb=air?30:24, tb=bsM(PLATE,Lp)/vb, vr=hitN>1?9:6;
@@ -234,8 +250,10 @@ const HL_SPORT=(function(){
       const Q=bsPol(ang,dq), tf=bsM(F[fi],Q)/V_FLD; tF=Math.max(tF,tf)+0.2; if(dq>d0)leg(tb,tF,Lp,Q,0,1);
       fmove(fi,0,tF,F[fi],Q);
       const cut=hitN===1?B(2):bsL(B(2),Q,0.35), cm=Lp[0]>0.55?3:4; fmove(cm,0.4,Math.max(2,tF-0.3),F[cm],cut);
-      const tA=thr(tF+0.35,Q,cut);
+      G.tF=tF; let tA=thr(tF+0.35,Q,cut);
       R.forEach(r=>{ if(r.dest>r.from)runFrom(r,0,V_RUN); else r.hold=1 });
+      /* and with a man still on his way to third or home behind it, the relay goes there after him (it stopped at second while he ran) */
+      { const l=R.filter(r=>!r.hold&&r.dest>=3).map(r=>[(r.dest-r.from-0.2)*BASE_M/V_RUN,r.dest]).sort((a,b)=>b[0]-a[0])[0]; if(l&&l[0]>tA+0.1){ const E=l[1]===4?MITT:B(3), w=bsM(cut,E)/V_THR; if(l[1]===3)fmove(5,0.4,0.4+bsM(F[5],E)/4.4,F[5],E); const t1=Math.max(tA+0.45+w,l[0]+0.3); leg(t1-w,t1,cut,E,0.02); tA=t1 } }
       const tB=hitN*BASE_M/V_RUN; G.bat={from:0,dest:hitN,t0:0,v:V_RUN,round:1}; G.tEnd=Math.min(tB,T_BAT1+0.3); G.tDur=Math.max(tA+1.2,tB+1.2,...R.map(r=>r.dest>r.from?(Math.min(4,r.dest)-r.from)*BASE_M/V_RUN+1:0)) }
     else if(bsReal()&&o==="out"&&!q.sf&&!q.dp&&R.every(r=>r.dest===r.from)&&(()=>{ const h=strHash(z+"|air")>>>0; const stay=q.outs<3&&R.some(r=>r.from===1), m=h%100; G.stay=stay; /* a man forced off first who is still there afterwards means it was no ground ball */ G.air=stay?(m<20?"pop":m<50?"line":""):m<11?"pop":m<30?"line":""; G.ah=((h>>>8)%1000)/1000; G.ad=((h>>>18)%1000)/1000; return G.air })()){ /* a pop-up on the infield, or a line drive at somebody: about three outs in ten of a real game's balls in play */
       const pop=G.air==="pop", ang=(-0.8+G.ah*1.6)*0.72, d0=pop?0.2+G.ad*0.2:0.36+G.ad*0.34, far=!pop&&d0>0.52; let Ld=bsPol(ang,d0); const N=(far?[6,7,8]:pop?[1,2,3,4,5]:[2,3,4,5]).sort((a,b)=>bsM(F[a],Ld)-bsM(F[b],Ld)), fi=N[0], th=pop?4.3+G.ad*0.9:Math.max(0.55,bsM(PLATE,Ld)/33), reach=V_FLD*Math.max(0.05,th-(pop?0.7:0.35)); if(bsM(F[fi],Ld)>reach)Ld=bsTo(F[fi],Ld,reach); G.fi=fi;
@@ -293,7 +311,7 @@ const HL_SPORT=(function(){
       :hitN?`${sur(q.nm)}: ${H_[hitN]}${rn}`:q.dp?`Double play${rn}`:q.sf?`Sac fly: ${sur(q.nm)}, a run scores`:`${sur(q.nm)} ${G.air==="pop"?"pops out":G.air==="line"?"lines out":fly?"flies out":"grounds out"}${bsReal()&&G.fi!=null?" to "+BS_TO[G.fi]:""}${rn}` }
   // the ball at t seconds into the play: {p, lift} (lift a share of the field's height), or the last leg's end
   function bsBallAt(G,t){ if(!G.legs.length)return null; let L=G.legs[0]; if(t<L[0])return {p:L[2],lift:0};
-    for(const l of G.legs){ if(t<=l[1]){ const s=(t-l[0])/Math.max(1e-6,l[1]-l[0]); return {p:bsL(l[2],l[3],l[5]?1-Math.pow(1-s,1.5):s),lift:l[4]?Math.sin(Math.PI*s)*l[4]:l[5]?Math.abs(Math.sin(s*Math.PI*3))*0.008*(1-s):0} } L=l }
+    for(const l of G.legs){ if(t<=l[1]){ const s=Math.max(0,(t-l[0])/Math.max(1e-6,l[1]-l[0]));   /* in a man's hand until he throws it */ return {p:bsL(l[2],l[3],l[5]?1-Math.pow(1-s,1.5):s),lift:l[4]?Math.sin(Math.PI*s)*l[4]:l[5]?Math.abs(Math.sin(s*Math.PI*3))*0.008*(1-s):0} } L=l }
     return {p:L[3],lift:0} }
   // a man's base position (0 home .. 4 home again) running from base `from` toward `dest` at v m/s from t0, off a lead
   const bsRunK=(from,dest,t0,v,t,lead)=>{ const st=from+(lead||0), d=Math.min(4,dest)-st; if(d<=0)return Math.min(4,dest); return st+Math.min(d,Math.max(0,t-t0)*v/BASE_M) };
@@ -439,6 +457,7 @@ const HL_SPORT=(function(){
           if(t>tA+2.1)off(q.nm,along(4),tA+2.1); else if(t>tA)men.push({nm:q.nm,p:along(4),isB:true,greet:t-tA,me:1}) }
         /* the run: once the ball is in, the picture goes to the plate for the last man home */
         if(M3.rec&&G.tS&&t>G.tS[0]&&t<G.tS[1]){ const h0=men.filter(m=>m.nm&&!m.box&&G.run.some(r=>r.nm===m.nm&&r.dest===4)).map(m=>m.p).sort((a,b)=>bsM(a,PLATE)-bsM(b,PLATE))[0]; if(h0)m3Hint({home:[(h0[0]-0.5)*BS_MX,(h0[1]-0.9)*BS_MY]}) }
+        if(M3.rec&&o==="s3"&&G.tF&&t>G.tF+0.45&&!(G.tS&&t>G.tS[0]&&t<G.tS[1])){ const k=along(bsRunK(0,3,0,V_RUN,t,0)); m3Hint({bag:[(k[0]-0.5)*BS_MX,(k[1]-0.9)*BS_MY]}) }
         const Bt=G.bat; if(Bt&&!(tA!=null&&t>tA)){ if(Bt.stay!=null){ if(t<Bt.stay)men.push({nm:q.nm,p:BOX.slice(),isB:true,box:true}); else off(q.nm,BOX,Bt.stay) }
           else { let k=bsRunK(Bt.from,Bt.dest,Bt.t0,Bt.v,t,0); const bsl=M3.rec&&Bt.round&&(Bt.dest===3||Bt.dest===2&&(z>>>6)%5<3); if(Bt.round&&Bt.dest<4&&!bsl){ const ta=Bt.t0+Bt.dest*BASE_M/Bt.v; if(t>ta)k=Bt.dest+0.1*Math.sin(Math.min(1,(t-ta)/2.2)*Math.PI) }
             if(Bt.out!=null){ k=Math.min(1.12,Math.max(0,t-Bt.t0)*Bt.v/BASE_M); const te=Bt.thru?Math.max(Bt.out+1.1,Bt.t0+1.12*BASE_M/Bt.v+0.5):Bt.out+1.1; if(t>te){ off(q.nm,along(Math.min(1.12,(te-Bt.t0)*Bt.v/BASE_M)),te); k=-1 } }

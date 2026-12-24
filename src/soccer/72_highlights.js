@@ -407,6 +407,7 @@ const HL_SPORT=(function(){
       else for(let k=pts.length;k<mid;k++){ const t=(k-pts.length+1)/(mid-pts.length+1); pts.push({x:cl(hlLerp(cur[0],tgt[0],t)+(r()-0.5)*0.06),y:cl(hlLerp(cur[1],tgt[1],t)+(r()-0.5)*0.24),k:"pass"}) }
       if(m.cr){ pts.push({x:tgt[0],y:tgt[1],k:"cross"}) }
       if(SP2()&&(m.end==="lost"||m.end==="out")&&!m.cr){ const c1=pts[pts.length-1]; sp=m.end==="out"?[cl(c1.x+0.03+r()*0.08),c1.y<0.5?0.005:0.995]:[cl(c1.x+0.02+r()*0.1),cl(c1.y+(r()-0.5)*0.25)] }
+      if(SP34()&&!spDraw.old&&(m.end==="lost"||m.end==="high"))sp[0]=Math.max(sp[0],0.215+((m.nT*7)%5)*0.012);   /* a ball lost in front of his own goal is a shot for the other side, not a pass back up the pitch */
       pts.push({x:sp[0],y:sp[1],k:"end"});
       // timing by touch; who: the man nearest each spot in the shape we hold there (the clip's own first receiver at its end)
       let fr=pts.map((p,k)=>k/(pts.length-1));
@@ -418,7 +419,7 @@ const HL_SPORT=(function(){
          cross that wins it goes behind, and the man who takes it walks over, puts it down and takes it */
       if(SP34()&&!spDraw.old&&m.end==="clip"&&m.c.plan==="corner"&&T.length>1&&(fB-fA)*300>=10){ const E=T[T.length-1], av=(fB-fA)*300, dead=Math.min(8,Math.max(6,av*0.5)), hi=E.y<0.5, wx=A(0.92), wy=hi?0.13:0.87, pv=T[T.length-2], wf=fB-(dead+2.4)/300, k0=(wf-fA)/(fB-fA);
         T.forEach((t,k)=>{ if(k<T.length-1)t.f=fA+(t.f-fA)*k0 }); const ws=spNear(spShape(wx,wy,s===0)[s],wx,wy,pv.s,E.s); T.splice(T.length-1,0,{x:wx,y:wy,s:ws===E.s?pv.s:ws,k:"cross",nc:1,lk:0,f:wf}   /* nc: turned behind for the corner, so the engine counts no cross */,{x:A(0.985),y:hi?0.07:0.93,s:E.s,k:"cdead",lk:0,f:fB-dead/300}) }
-      if(SP34()&&!spDraw.old)spFill(T,s,fA,fB,cl,k=>offK(s,k),d.seg);
+      if(SP34()&&!spDraw.old){ const fl=()=>spFill(T,s,fA,fB,cl,k=>offK(s,k),d.seg); spGoal(T,s); fl(); spGoal(T,s); fl(); spGoal(T,s,1) }
       /* a touch moved in time, or given to the nearest man, can fall to one who has been sent off: the next nearest has it (the man who starts a shot is the shot's own) */
       T.forEach((t,k)=>{ const x=offK(s,t.f); if(x>0&&t.s===x&&!(k===T.length-1&&m.end==="clip"))t.s=spNear(spShape(t.x,t.y,s===0)[s],t.x,t.y,x,k?T[k-1].s:-1) });
       // the man who won it or fouled
@@ -437,6 +438,13 @@ const HL_SPORT=(function(){
   /* 22 December 2026: a stretch with few moves in it left each touch to fill what time there was, and a man stood on the ball for twelve seconds. A dead ball takes
      half its real time and no more (television covers the wait with replays; a whole game had fifty waits of three seconds or longer); the rest of a long wait is what teams do with it: passes, back and across and on, to the men who are there, one every three seconds or so.
      Its own dice, and no counted event moves */
+  /* 23 December 2026 (Ian: "a player with a 1 on 1 in the opponents box pass the ball backwards down the field. That should never happen", "players sometimes dawdle without urgency ...
+     when they are close to opponents goal"): six in ten touches in the box went backwards, four in ten by over twelve metres (tools/measure/sc-box.js). Nobody is given it in the box, or
+     near it, unless it goes on from there: a move that is to come back out comes back from in front of the box. And in the last quarter it is moved on at once; the time is spent further back */
+  function spGoal(T,s,last){ const S=300, A1=x=>s?1-x:x, set=/^(throw|gk|free|corner|kickoff|cross|cdead|long|drib)$/;
+    for(let k=T.length-2;k>0;k--){ const t=T[k], n=T[k+1], x=A1(t.x), top=Math.max(0.72,A1(n.x)+0.03); if(x<=top||t.k==="cross"||t.k==="cdead"||t.k==="corner"||t.lk&&t.k!=="pass"||t.nc)continue; t.x=A1(top-0.012*((k*7)%3)); if(Math.abs(t.y-0.5)>0.42)t.y=t.y<0.5?0.1:0.9 }
+    for(let k=T.length-2;k>0;k--){ const a=T[k-1], t=T[k], n=T[k+1]; if(t.k!=="pass"||t.lk||a.k==="drib"||a.k==="cross"||a.k==="cdead"||a.k==="corner"||a.s===n.s||A1(t.x)<0.7||T.length<4)continue; if(Math.hypot((t.x-a.x)*105,(t.y-a.y)*68)<6)T.splice(k,1) }
+    if(last)return; for(let k=T.length-2;k>0;k--){ const t=T[k], n=T[k+1]; if(A1(t.x)<0.71||set.test(t.k))continue; const box=A1(t.x)>0.84, cap=(Math.hypot((n.x-t.x)*105,(n.y-t.y)*68)/15+(box?0.75:1.15)+((k*5)%4)*0.12)/S; if(n.f-t.f>cap)t.f=n.f-cap } }
   function spFill(T,s,fA,fB,cl,off,seg){ const S=300, D={throw:4,gk:5.5,free:6,corner:8,kickoff:6}, r=mulberry32(strHash("spf|"+seg+"|"+s+"|"+Math.round(fA*1e5))>>>0), A1=x=>s?1-x:x; if(D[T[0].k]&&(T[0].f-fA)*S>D[T[0].k])T[0].f=fA+D[T[0].k]/S;
     /* and the other way about (23 December 2026): a short stretch with too many touches in it had the ball at 35 to 50 metres a second, with nobody near it. Touches go
        until what is left can be played at a pass's pace, and a dead ball gives up its wait first */
@@ -942,5 +950,5 @@ const HL_SPORT=(function(){
         ON=V44&&typeof scOnAt==="function"?scOnAt(L.drives,i?"away":"home",null):null, kj=ON&&Array.isArray(ON[0])&&ON[0].length?ON[0][0]:gi, gk=kj>=0&&R[kj]?sur(R[kj].n):null;
       TT[tm]=(TLY&&TLY.o&&TLY.o[i])?[["Shots",TLY.o[i].sh],["On target",TLY.o[i].sot],["Corners",TLY.o[i].corner],["Fouls",TLY.o[i].foul],["Offsides",TLY.o[i].off],["Saves",sv]]:[["Saves",sv]];   /* round 136 (Ian: shots and on target shown once): the strip above shows the shots and the score bug the goals, so the panel's team line is the saves */ if(gk)rows[tm+"|GK|"+gk]={tm,nm:gk,g:0,s:0,gk:1,sv,ga:op.g} });
     const T=lsOut(rows,(a,b)=>(a.gk||0)-(b.gk||0)||b.g-a.g||b.s-a.s,r=>r.gk?`${r.sv} saves, ${r.ga} against`:`${r.g?(r.g>1?r.g+" goals, ":"goal, "):""}${r.s} shot${r.s>1?"s":""}`); T.__team=TT; return T }
-  return {liveStats, spText, reveal:0.85, ambient:true, m3:"soccer", clipLife:{L:105,W:68,v:7.6,b:27,join:0.5,shot:spShot3}, k3log:c=>{ const K=spShot3(c); return K&&Object.assign({},K,{ball:null,body:null}) }, aspect:0.62, clips, pitch, idle, frame, headClock, evPB, amb:(x,W,H,d,f)=>d&&f!=null&&d.seg!=null&&!d.ot?spDraw(x,W,H,d,f):ambient(x,W,H), playback:(L,d)=>hlEvPlayback(L,d), gameAt:hlEvAt, spPlan, spCounts, spShape, spCtxSet:c=>{ spCtx=c }, spDrawPos:()=>spDraw.pos||null, frameDbg:()=>frame.dbg||null, spDrawDbg:()=>spDraw.dbg, spXI, spTally, spTallyHTML};
+  return {liveStats, planOf:spPlan, spText, reveal:0.85, ambient:true, m3:"soccer", clipLife:{L:105,W:68,v:7.6,b:27,join:0.5,shot:spShot3}, k3log:c=>{ const K=spShot3(c); return K&&Object.assign({},K,{ball:null,body:null}) }, aspect:0.62, clips, pitch, idle, frame, headClock, evPB, amb:(x,W,H,d,f)=>d&&f!=null&&d.seg!=null&&!d.ot?spDraw(x,W,H,d,f):ambient(x,W,H), playback:(L,d)=>hlEvPlayback(L,d), gameAt:hlEvAt, spPlan, spCounts, spShape, spCtxSet:c=>{ spCtx=c }, spDrawPos:()=>spDraw.pos||null, frameDbg:()=>frame.dbg||null, spDrawDbg:()=>spDraw.dbg, spXI, spTally, spTallyHTML};
 })();

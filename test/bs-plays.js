@@ -26,7 +26,7 @@ const DIST=process.argv[2]||path.join(__dirname,'..','dist');
           if(q.o==='out'&&!q.dp&&!q.sf&&bd<=0&&G.legs.length&&G.legs[0][4]===0&&G.tO){ out.go++;   // a ground ball out at first
             // when the batter reaches the bag (4.3 s), the ball must already be at it
             const P=frame(4.25); const lead=P&&P.ball?dm(P.ball,B1):99; if(lead>1.5){ out.goBad++; if(out.err.length<3)out.err.push("GO "+JSON.stringify({tO:G.tO,legs:G.legs,ball:P&&P.ball,t:P&&P.t,ci:P&&P.ci,me:ci}))} out.goWorst=Math.max(out.goWorst,G.tO-4.3) }
-          if(['s1','s2','s3'].includes(q.o)){ out.hit++; const T0=G.legs.length>1?G.legs[G.legs.length-1][0]-0.35:0; const P=frame(T0); let best=99; if(P&&P.ball)P.f.forEach((f,i)=>{ if(i>=6)best=Math.min(best,dm(f,P.ball)) }); if(best>2)out.hitBad++; out.hitWorst=Math.max(out.hitWorst,best) }
+          if(['s1','s2','s3'].includes(q.o)){ out.hit++; const T0=G.tF!=null?G.tF:G.legs.length>1?G.legs[G.legs.length-1][0]-0.35:0; const P=frame(T0); let best=99; if(P&&P.ball)P.f.forEach((f,i)=>{ if(i>=6)best=Math.min(best,dm(f,P.ball)) }); if(best>2)out.hitBad++; out.hitWorst=Math.max(out.hitWorst,best) }
           if(q.sf){ out.sf++; const th=G.legs[0][1], third=(q.pre||[])[2]; const before=frame(th-0.3), after=frame(th+0.2);
             const at=(P,nm)=>P&&P.r.find(m=>m.nm===nm); const a=at(before,third), bb=at(after,third);
             if(!a||dm(a.p,B3)>0.6)out.sfBad.push('left early '+(a?dm(a.p,B3).toFixed(1):'gone'));
