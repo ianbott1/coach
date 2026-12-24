@@ -318,7 +318,11 @@ function hlDraw(c,t){
    plays at real speeds (evPB.rt) runs the play between moments as a share of real time: Slow 1, Normal 1/2, Fast 1/4,
    Very fast 1/10 (soccer measured 19 wall seconds a game minute on Slow, 14 on Normal). The moments keep their length. */
 const FULL_RT={slow:1,normal:0.5,fast:0.25,rapid:0.1};
-function fullRT(){ return FULL_RT[(typeof S!=="undefined"&&S&&S.watchSpeed)||"normal"]||0.5 }
+/* 23 December 2026 (Ian, on Normal: "the game often cuts to a new scene instead of playing continuously even on full game mode", "I don't see inbound passes or
+   people dribbling down", "I don't think that all the fouls are shown even though I'm watching a full game"): in 3D Normal ran at life speed and left out half the
+   game to keep to half its length. Where a sport says so (HL_SPORT.whole) Normal in 3D is the whole of it, nothing cut; Fast is half, Very fast the best of it. */
+const FULL_W={slow:1,normal:1,fast:0.5,rapid:0.12};
+function fullRT(){ if(typeof HL_SPORT!=="undefined"&&HL_SPORT&&HL_SPORT.whole&&typeof m3On==="function"&&hlMode()==="full"&&m3On())return FULL_W[(typeof S!=="undefined"&&S&&S.watchSpeed)||"normal"]||1; return FULL_RT[(typeof S!=="undefined"&&S&&S.watchSpeed)||"normal"]||0.5 }
 function hlEvAmb(d){ const E=HL_SPORT.evPB, sp=typeof speedMult==="function"?speedMult():1; return E.rt?E.span(d)*60000*fullRT():E.ms(d)/Math.pow(Math.max(0.25,sp),0.75) }
 /* ---- the 3D full match at real speed, cut like a broadcast ----
    Normal ran the game at twice life, Very fast at ten times, and a fifth to a quarter of all running was faster than any
@@ -346,10 +350,10 @@ function hlRk(){ return HL.rk||"" }
 /* a game's length in seconds as it is being shown: real seconds in the 3D, the setting's share of them in the flat view */
 function hlEvSec(d){ return hlReelOn()?HL_SPORT.evPB.span(d)*60:hlEvAmb(d)/1000 }
 function hlEvReel(L,d,q){ const E=HL_SPORT.evPB; if(!E.rt||!E.beats||!hlReelOn())return null; const r=fullRT(); if(q.reel&&q.reel.r===r)return q.reel;
-  const n=E.span(d)*60, a=q.f0*n, b=q.f1*n; let B=[]; try{ B=E.beats(L,d,q)||[] }catch(e){} return q.reel={r,a,W:hlReel(B,a,b,Math.min((b-a)*r,q.ms/1000),{gap:3,adj:0.45,least:B.least})} }
+  const n=E.span(d)*60, a=q.f0*n, b=q.f1*n; let B=[]; try{ B=E.beats(L,d,q)||[] }catch(e){} return q.reel={r,a,W:hlReel(B,a,b,Math.min((b-a)*r,q.ms/1000),{gap:3,adj:HL_SPORT.whole?1.6:0.45,least:B.least})} }
 /* the view changed in the middle of a stretch: the two run on different clocks, so the picture stays at the same moment of the game */
 function hlViewKeep(go){ const P=typeof live!=="undefined"&&live&&live.pb, at=HL_SPORT&&HL_SPORT.gameAt; if(!P||!P.d||!at||live.done){ go(); return }
-  const el=()=>P.frozen!=null?P.frozen:Date.now()-P.at; let g0=null; try{ g0=at(el()) }catch(e){} go(); if(g0==null)return;
+  const el=()=>P.frozen!=null?P.frozen:Date.now()-P.at; let g0=null; try{ g0=at(el()) }catch(e){} const r0=fullRT(); go(); if(fullRT()!==r0&&typeof pbRescale==="function")pbRescale(); if(g0==null)return;
   try{ let a=0, b=P.ms; for(let i=0;i<40;i++){ const m=(a+b)/2; if(at(m)<g0)a=m; else b=m } b=Math.min(P.ms,b+2);   /* past the cut, never a hair before it: that showed a frame from up to a minute back */
     if(P.frozen!=null)P.frozen=b; else { P.at=Date.now()-b; if(live.timer&&!live.paused){ clearTimeout(live.timer); live.timer=setTimeout(liveTick,Math.max(0,P.ms-b)+hlLate()) } } }catch(e){} }
 function hlEvAt(el){ const d=live.pb.d, P=hlEvPlan(live,d); let i=P.seg.findIndex(q=>el<q.at+q.ms+(q.k==="clip"?250:0)); if(i<0)i=P.seg.length-1; const q=P.seg[i], t=Math.max(0,Math.min(1,(el-q.at)/Math.max(1,q.ms)));

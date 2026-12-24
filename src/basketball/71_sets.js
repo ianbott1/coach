@@ -48,7 +48,7 @@ function bbSet(o){
       at(w,[-9,st],[-3.3,st],[-2.6,[st[0]+0.012,st[1]+s*0.035]],[-1.9,[st[0]+0.03,st[1]-s*0.03]],[-0.95,[0.815,Y(s,0.16)]],[0,sp]); at(0,[-9,TOP],[-3.6,TOP],[-2,[0.69,Y(-s,0.14)]]);
       [1,2,3,4].forEach(i=>{ if(i===w)return; const q=sd(i); if(q===s)at(i,[-5,i>=3?elbow(q):corner(q)],[-2.9,i>=3?[0.79,Y(-s,0.06)]:corner(q)],[-0.8,i>=3?[0.9,Y(-s,0.14)]:corner(q)]); else stay(i,i>=3?wing(q):corner(q)) }); P.push([-4.4,w]) } }
   /* before it starts, when the clock allows: the ball goes to a side and comes back while a wing and a corner change places */
-  const av=o.av, k=Math.min(1.08,Math.max(0.5,av/(D+0.25))); if(av>D*k+3.4&&!trans){ const a=R()<0.5?1:2; P.unshift([-(D+2.9),a],[-(D+1.1),0]) }
+  const av=o.av, k=Math.min(1.08,Math.max(0.5,av/(D+0.25))); if(!trans){ let t=D*k+0.9, a=R()<0.5?1:2; while(av-t>1.7){ const g=1.15+R()*0.5, g2=1.05+R()*0.6; P.unshift([-(t+g)/k,a],[-t/k,0]); t+=g+g2; a=3-a } }
   /* after the shot: the big goes to the glass, the ball handler gets back, the rest hold their places */
   for(let i=0;i<5;i++){ const l=T[i][T[i].length-1]; T[i].sort((a,b)=>a[0]-b[0]); T[i].push([Math.max(0.35,l[0]+0.2),l[1],l[2]]); if(i===w)T[i].push([1.6,Math.max(0.7,l[1]-0.03),l[2]]); else if(i===big)T[i].push([1.35,0.905,Y(bs,0.07)]); else if(i===0)T[i].push([1.9,0.62,0.5+(l[2]-0.5)*0.5]); else T[i].push([1.9,l[1],l[2]]) }
   if(k!==1){ T.forEach(L=>L.forEach(q=>{ if(q[0]<0)q[0]*=k })); P.forEach(q=>q[0]*=k) }
