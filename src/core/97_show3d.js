@@ -29,6 +29,8 @@ function m3Sig(g,A,arm,T){ const t=g.t, k=g.k, on=m3Bump(t,g.t0||0,(g.t0||0)+0.2
   else if(k==="fd"){ const c=m3ck((t-0.05)/0.22,0,1); A.tw=(g.d||1)*0.22*on; const h=[0.16+0.22*c,(g.d||1)*(0.2+0.5*c),1.2+0.24*c]; arm((g.d||1)>0?"R":"L",h,on) }   // first down: the arm out, that way
   else if(k==="fist"){ arm("R",[0.04,0.18,2.2],on) }                                                         // stops the clock
   else if(k==="block"){ arm("L",[0.02,-0.26,0.98],on); arm("R",[0.02,0.26,0.98],on) }
+  else if(k==="jump"){ const c=0.04*Math.sin(t*6); arm("L",[0.16,-0.24,2.02+c],on); arm("R",[0.16,0.24,2.02+c],on) }   // both thumbs up: a held ball
+  else if(k==="arrow"){ arm("R",[(g.d2||1)>0?0.12:0.12,(g.d2||1)*0.62,1.42],on) }
   else if(k==="two"){ arm("R",[0.1,0.24,2.12],on); arm("L",[0.05,-0.2,0.9],0) }
   else if(k==="safe"){ const c=m3ck((t-0.12)/0.2,0,1); arm("L",[0.3-0.1*c,-0.1-0.62*c,1.32],on); arm("R",[0.3-0.1*c,0.1+0.62*c,1.32],on); A.lean=0.2*on }
   else if(k==="out"){ const p=m3Keys(t,[[0,0.3,1.1],[0.22,0.12,1.95],[0.42,0.46,1.5],[0.9,0.4,1.45]]); arm("R",[p[0],0.18,p[1]],on); A.lean=0.18*on }

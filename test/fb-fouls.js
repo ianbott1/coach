@@ -1,0 +1,8 @@
+/* Every flag names its man (23 December 2026, Ian: "penalties should be against a specific player, not just a team").   DIST=<dir> node test/fb-fouls.js [page] [team] */
+const path=require('path'), {load}=require('./harness'); const [,,pg='football-coach-pro',tm='Denver']=process.argv;
+const A=load({file:path.join(process.env.DIST||path.join(__dirname,'..','dist'),pg+'.html'),expose:['newDynasty','doAdvance','S','SEA','HL_SPORT','live'],settable:['live']}); A.newDynasty(tm,5,'T'); A.S.watchMode='never';
+let n=0, named=0, same=0; const by={}, eg=[], club={};
+for(let i=0;i<8;i++){ A.live=null; try{ A.doAdvance() }catch(e){ break } const w=A.SEA.weeks[A.SEA.weeks.length-1], g=w.games.find(q=>(q.home===tm||q.away===tm)&&q.drives); if(!g)continue; const L={g,drives:g.drives.map(d=>Object.assign({},d,{hp:1,_pb:null})),done:false}; A.live=L;
+  L.drives.forEach(d=>{ let c=null; try{ c=A.HL_SPORT.playsFor(L,d) }catch(e){ return } (Array.isArray(c)?c:[c]).forEach(c=>{ if(!c||!c.plays)return; c.plays.forEach(p=>{ if(p.t!=="pen")return; n++; const t=A.HL_SPORT.playText(c,p), m=/^(.+?) on ([^,(]+)(?: \((\d+)\))?, (.+?), \d+ yard/.exec(t); if(eg.length<6)eg.push(t); if(m&&m[3]&&(m[4]===c.tm||m[4]===c.opp)&&(p.own?m[4]===c.tm:m[4]===c.opp))named++; if(A.HL_SPORT.playText(c,p)===t)same++; const k=m?m[1]:'?'; by[k]=(by[k]||0)+1; if(m)club[m[2]+' '+m[4]]=1 }) }) }) }
+console.log(`${n} flags, ${named} with a man, his number and the right club; ${same} read the same twice; ${Object.keys(club).length} different men; ${JSON.stringify(by)}`); eg.forEach(t=>console.log('  '+t));
+const ok=n>=20&&named===n&&same===n; console.log(ok?'MATCH every flag names its man':'MISMATCH'); process.exit(ok?0:1);
