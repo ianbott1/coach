@@ -639,7 +639,7 @@ const HL_SPORT=(function(){
     /* where this ball is really going, settled as it is struck: to the spot, or as near it as the man it is for can be when it arrives. He goes to it; it does not follow him */
     let ox=0, oy=0; if(ph){ let G=spDraw.bo; const di=(L.drives||[]).indexOf(d), mk=di+"|"+mv.side+"|"+Math.round(mv.f0*1e4)+"|"+Math.round(T[k].f*1e4), cont=G&&G.rk===hlRk()&&(G.d===d&&f>=G.f&&(f-G.f)*msF<1500||G.di===di-1&&G.f>0.97&&f<0.03), P0=cont&&spDraw.st&&spDraw.st.pos;
       if(!cont||G.mk!==mk||G.k!==k){ const lb=cont?G.at:null; let o0=[0,0]; if(lb){ const r0=[lb[0]-B0.A.x,lb[1]-B0.A.y], m=Math.hypot(r0[0]*105,r0[1]*68); if(m<(G.d===d&&G.f0m===mv.f0?12:7))o0=r0 }
-        let gl=[0,0]; if(b.s!=null&&a.k!=="drib"&&!(k===T.length-2&&(mv.end==="clip"||mv.end==="out"))){ const q=(P0||pos)[s][b.s], gx=(q[0]-b.x)*105, gy=(q[1]-b.y)*68, m=Math.hypot(gx,gy), reach=7.2*((B0.tl||0)+Math.max(0,a.f-f)*msF)/1000+0.3, w=m>reach?Math.min(8,m-reach)/m:0; gl=[Math.max(0.006,Math.min(0.994,b.x+gx*w/105))-b.x,Math.max(0.006,Math.min(0.994,b.y+gy*w/68))-b.y] }
+        let gl=[0,0]; if(b.s!=null&&a.k!=="drib"&&!(k===T.length-2&&(mv.end==="clip"||mv.end==="out"))){ const q=(P0||pos)[s][b.s], gx=(q[0]-b.x)*105, gy=(q[1]-b.y)*68, m=Math.hypot(gx,gy), reach=7.2*((B0.tl||0)+Math.max(0,a.f-f)*msF)/1000+0.3, w=m>reach?Math.min(16,m-reach)/m:0; /* a ball won with its man thirty metres off: eight metres of this left him three short, and it rolled on alone */ gl=[Math.max(0.006,Math.min(0.994,b.x+gx*w/105))-b.x,Math.max(0.006,Math.min(0.994,b.y+gy*w/68))-b.y] }
         /* nobody hits a pass at forty metres a second: if it has farther to go than its time allows it comes up short, and he comes to it */
         if(a.k!=="drib"&&!(k===T.length-2&&mv.end==="clip")&&B0.L.ms){ const sx=B0.A.x+o0[0], sy=B0.A.y+o0[1], px=(b.x+gl[0]-sx)*105, py=(b.y+gl[1]-sy)*68, m=Math.hypot(px,py), mx=Math.max(3,(B0.L.air?30:19)*B0.L.ms/1000); if(m>mx)gl=[sx+px*mx/m/105-b.x,sy+py*mx/m/68-b.y] }
         G=spDraw.bo={mv,mk,k,o0,gl,f0:f,f0m:mv.f0} }
@@ -681,7 +681,7 @@ const HL_SPORT=(function(){
     // the ball is going to gets a little more. Seeking (a rewatch, a reload) starts afresh.
     if(SP2()){ const Q=spDraw.st, di=(L.drives||[]).indexOf(d); let df=-1;
       if(Q&&Q.rk!==hlRk())df=-1; else if(Q&&Q.d===d&&f>=Q.f)df=f-Q.f; else if(Q&&Q.di===di-1&&Q.f>0.97&&f<0.03&&d.seg!==9)df=f+1-Q.f;
-      let nCl=0, lagM=0; if(df>=0&&df<0.02){ const lim=rt?(SP34()&&!spDraw.old?7.3:SP_VRUN)*df*msF/1000:SP_VMAX*df; pos=pos.map((A,si)=>A.map((q,i)=>{ const o=Q.pos[si][i], dx=(q[0]-o[0])*105, dy=(q[1]-o[1])*68, m=Math.hypot(dx,dy), L2=lim*(si===s&&(i===b.s||i===a.s)?(rt?1.55:2.2):1)*(i===0?0.7:1);
+      let nCl=0, lagM=0; if(df>=0&&df<0.02){ const lim=rt?(SP34()&&!spDraw.old?7.3:SP_VRUN)*df*msF/1000:SP_VMAX*df; pos=pos.map((A,si)=>A.map((q,i)=>{ const o=Q.pos[si][i], dx=(q[0]-o[0])*105, dy=(q[1]-o[1])*68, m=Math.hypot(dx,dy), L2=lim*(si===s&&(i===b.s||i===a.s)?(ph&&i===a.s&&a.s!==b.s&&f>a.f&&!(T[k+2]&&T[k+2].s===a.s)?0.72:rt?1.55:2.2):1)*(i===0?0.7:1);
         if(m>L2&&m>0){ nCl++; lagM+=m-L2; return [o[0]+dx*L2/m/105,o[1]+dy*L2/m/68] } return q })) }
       spDraw.st={rk:hlRk(),d,di,f,at:Date.now(),pos:pos.map(A=>A.map(q=>q.slice()))}; spDraw.cl={nCl,lagM} }
     spDraw.pos=pos; spDraw.dbg={mi:P.moves.indexOf(mv),k,as:a.s,bs:b.s,s:mv.side,tr,u,bx,by,cl:spDraw.cl,ball:[bx+ox,by+oy],gl:ph?spDraw.bo.gl:null};   // for test/sc-motion.js
