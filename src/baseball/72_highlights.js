@@ -655,7 +655,9 @@ const HL_SPORT=(function(){
     // the inning only, until it's done: the result waits for the ball (round 67)
     const onTxt=on?(()=>{ const b=[0,1,2].filter(i=>on[i]).map(i=>["1st","2nd","3rd"][i]); return !b.length?"bases empty":b.length===3?"bases loaded":(b.length===1?"runner on ":"runners on ")+b.join(" and ") })():"";
     const top=c.kind==="end"?`${c.half} ${ordw(c.inn)} · ${c.outs} out · ${onTxt}${c.gap?` · down ${c.gap}`:" · tied"}`
-      :`${ordw(c.inn)}${K==="kk"?" · runners on":""}`;
+      :`${M3.rec?c.half+" ":""}${ordw(c.inn)}${K==="kk"?" · "+(M3.rec&&onTxt?onTxt:"runners on"):""}`;
+    /* the picture's strip in a highlight says the inning, the outs and who is on, as it does in the full match (Instinct, 24 December) */
+    if(M3.rec)m3Hint({bs:{ck:(c.half==="Top"?"\u25B2":"\u25BC")+c.inn,on:t<tl&&on?on.map(v=>!!v):null,outs:c.outs}});
     const HITS=["","single","double","triple"];
     const end=t<tl?null:c.kind==="end"?(K==="kk"?"STRIKE THREE! Ballgame":K==="fo"?"CAUGHT! Ballgame":K==="dp"?"DOUBLE PLAY! Ballgame":"OUT AT FIRST! Ballgame")
       :K==="hr"?(c.n===4?`GRAND SLAM! ${c.nm}${c.ft?` · ${c.ft} ft`:""}`:`HOME RUN! ${c.nm}${c.ft?` · ${c.ft} ft`:""}`)

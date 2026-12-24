@@ -1,0 +1,11 @@
+/* Soccer's take-ons (24 December 2026): how many a match, which move, how near the defender is as he is beaten, and whether the ball and the man stay believable.
+     DIST=<dir> node tools/measure/sc-skills.js [team] [seed] */
+const {chromium}=require('playwright'), path=require('path'), D=path.resolve(process.env.DIST||'dist'), team=process.argv[2]||'Burnley', seed=+(process.argv[3]||7);
+(async()=>{ const b=await chromium.launch(), p=await b.newPage(); p.on('pageerror',e=>console.log('PAGE ERROR',e.message)); await p.goto('file://'+path.join(D,'soccer-coach.html')); await p.waitForTimeout(300);
+ const R=await p.evaluate(([team,seed])=>{ newDynasty(team,seed,'T'); S.title=false; S.guide=false; render(); for(let k=0;k<3&&!live;k++)doAdvance(); let n=0; while(live&&!live.done&&n++<5000){ if(live.ask){ answerLive(live.ask.dp.opts[0][0]); continue } liveTick() }
+  const c=document.createElement('canvas'); c.width=900; c.height=560; const x=c.getContext('2d'), M=(a,b)=>Math.hypot((a[0]-b[0])*105,(a[1]-b[1])*68), O={plan:0,legs:0,sk:{},near:[],man:[],v:[],no:[],end:[],ds:0,when:[]};
+  live.drives.filter(d=>typeof d.seg==='number'&&!d.ot).forEach((d,di)=>{ O.ds++; let key='', prev=null, S0=null; const N=6000, sec=hlEvSec(d); for(let i=0;i<=N;i++){ const f=i/N; HL_SPORT.amb(x,900,560,d,f); const P=(HL_SPORT.spDrawPos||HL_SPORT.drawPos)(), G=(HL_SPORT.spDrawDbg||HL_SPORT.drawDbg)(); if(i===0)d._sp.moves.forEach(m=>m.T.forEach(t=>{ if(t.k==='drib')O.plan++ })); if(!P||!G)continue; const T=d._sp.moves[G.mi].T, K=T[G.k].k; if(K!=='drib'){ prev=null; continue }
+    const k2=di+'|'+G.mi+'|'+G.k; if(k2!==key){ key=k2; O.legs++; S0=null; prev=null; O.no.push(null) } if(!G.sk){ if(G.skw)O.no[O.no.length-1]=G.skw; prev=G.ball.slice(); continue }
+    O.no[O.no.length-1]=null; const q=G.sk, dt=sec/N; if(!S0){ S0=q; O.sk[q.t]=(O.sk[q.t]||0)+1; O.when.push([di,+f.toFixed(3),q.t,Math.round(sec)]); q.vm=0 }
+    if(prev){ const v=M(G.ball,prev)/dt; q.vm=Math.max(q.vm,v) } prev=G.ball.slice(); if(q.lft<=0&&!q.dn){ q.dn=1; O.near.push(+M(P[1-G.s][q.j],G.ball).toFixed(1)); O.man.push(+M(P[G.s][G.bs],G.ball).toFixed(1)) } if(q.lft<-0.8&&!q.dz){ q.dz=1; O.end.push(+M(P[1-G.s][q.j],G.ball).toFixed(1)); O.v.push(+q.vm.toFixed(1)) } } }); O.no=O.no.filter(Boolean); return O },[team,seed]);
+ console.log(team,seed,JSON.stringify(R)); await b.close() })();

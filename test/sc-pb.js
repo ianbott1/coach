@@ -51,6 +51,9 @@ for(let s=1;s<=40;s++){
       if(b.k==='kickoff')ok(b.x===0.5&&b.y===0.5,`${tag}: kick-off off the spot`);
       else if(b.k==='gk')ok(Math.abs(b.x-(m.side?0.94:0.06))<1e-9,`${tag}: goal kick off the six-yard box`);
       else if(b.k==='corner'&&a.end==='clip')ok(b.x<0.02||b.x>0.98,`${tag}: corner off the flag`);
+      /* since 24 December 2026 a ball that goes out crosses the line: the throw is level with where it crossed, on the line, and a corner is by the flag on the side it went out */
+      else if(b.k==='throw'&&a.end==='out')ok(Math.abs(b.x-z.x)<1e-9&&(z.y<0||z.y>1)&&Math.min(b.y,1-b.y)<0.01&&(b.y<0.5)===(z.y<0.5),`${tag} move ${j}: throw away from where it went out`);
+      else if(b.k==='corner'&&a.end==='corner')ok((z.x<0||z.x>1)&&(b.x<0.5)===(z.x<0.5)&&Math.min(b.x,1-b.x)<0.02&&Math.min(b.y,1-b.y)<0.03,`${tag} move ${j}: corner off the flag`);
       else ok(Math.abs(b.x-z.x)<1e-9&&Math.abs(b.y-z.y)<1e-9,`${tag} move ${j} (${b.k} after ${a.end}): starts away from where the last ended`);
       // the side on it
       const want=a.end==='clip'?null:(a.end==='foul'||a.end==='card'||a.end==='corner')?a.side:1-a.side; if(want!=null)ok(m.side===want,`${tag} move ${j}: the wrong side has it after a ${a.end}`) });
