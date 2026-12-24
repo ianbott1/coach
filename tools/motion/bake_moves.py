@@ -4,7 +4,7 @@
 import sys,os; sys.path.insert(0,sys.argv[1]); from rig import *; D=sys.argv[2]
 ix={n:i for i,n in enumerate(NM)}
 # name: clip, the instant, seconds before and after it that are kept, which way is forward (a limb's travel then, or his hips at an offset), root kept?
-M={'pitchA':('124_01',3.72,1.75,0.6,'rHand',1),'pitchB':('124_02',8.86,1.75,0.6,'rHand',1),'throwA':('124_13',5.14,0.75,0.55,'rHand',0),
+M={'pitchA':('124_01',3.72,1.75,0.6,'rHand',1),'pitchB':('124_02',8.86,1.75,0.6,'rHand',1),'throwA':('79_91',2.13,0.75,0.55,'rHand',0),
  'swing':('124_07',2.89,0.95,0.6,'hips-0.9',1),'bunt':('124_08',4.1,0.9,0.4,'hips-0.9',1),'jumper':('124_05',3.40,0.62,0.6,'hips0',0),'jumperB':('06_15',2.86,0.62,0.6,'hips0',0),'layup':('124_06',3.40,0.62,0.5,'hips-0.1',0),'free':('124_03',4.16,0.95,0.9,'hips0',1),'freeB':('124_04',4.45,0.95,0.9,'hips0',1),
  'kick':('11_01',3.40,0.42,0.55,'rFoot',0),'drive':('10_06',3.44,0.42,0.45,'rFoot',0),'driveB':('10_03',1.15,0.42,0.45,'rFoot',0),'push':('10_04',2.95,0.36,0.42,'rFoot',0)}
 AL='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'; out=[]

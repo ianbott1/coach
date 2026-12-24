@@ -213,7 +213,7 @@ const HL_SPORT=(function(){
      as it was played showed the opening kickoff and no other. There it comes first in the drive of the side that takes it */
   function koNext(L,i){ const p=(L.drives||[])[i-1], live1=typeof live!=="undefined"&&live&&(L===live||L.g===live.g)&&!live.done; return !!(live1&&p&&(p.kind==="TD"||p.kind==="FG")&&p.q<5) }
   /* and the try after every touchdown: six go up as he crosses the line, then the kick from the 15 (college's from the 3) or the play for two */
-  function mkTry(L,d,out){ const p=d.pts; if(p!==6&&p!==7&&p!==8)return []; const two=p===8||(p===6&&(d.two===false||/two-point/.test(d.note||""))), col=LEAGUE.id==="cfb";
+  function mkTry(L,d,out){ const p=d.pts; if(p!==6&&p!==7&&p!==8)return []; const two=p===8||(p===6&&(d.two===false||/two-point|went for two/.test(d.note||""))), col=LEAGUE.id==="cfb";
     const td=out.filter(c=>c.kind==="td").pop(); if(td)td.after=[(d.h||0)-(d.home?p-6:0),(d.a||0)-(d.home?0:p-6)];
     if(two)return [Object.assign(mkTwo(L,Object.assign({},d,{pts:p===8?2:0,of:d})),{xp:1,d})];
     return [Object.assign(mkKick(L,Object.assign({},d,{kind:p===7?"FG":"MISS",stall:col?97:85,of:d})),on3()?{xp:1,d,base:4000,reveal:rev3(col?97:85,4000)}:{xp:1,d,base:3000})] }   /* d: the drive itself, not the copy it was drawn from, or the live numbers count that drive twice while the kick is on */
