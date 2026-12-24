@@ -10,6 +10,7 @@ const path=require('path');
 const DIR=process.env.DIST||process.argv.slice(2).find(a=>a&&!a.endsWith('.js'))||'dist';   /* slice(2): argv[0] is the node binary */
 const {load}=require(path.resolve(__dirname,'harness.js'));
 const RUNS=[['football-coach-pro.html','Green Bay','lean','pass'],['football-coach.html','Alabama','lean','pass'],
+            ['football-coach-pro.html','Dallas','book','air'],['football-coach.html','Alabama','dbook','bear'],
             ['basketball-coach-pro.html','Boston','pace','run'],['basketball-coach.html','Duke','pace','run'],
             ['hockey-coach-pro.html','Boston','sys','trap'],['baseball-coach-pro.html','Boston','run','green']];
 let bad=0, groups=0;

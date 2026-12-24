@@ -280,7 +280,7 @@ function fbEvidenceHTML(g,my,dp){
   if(dp.k==="prep"){ const R=dp.report, n=dp.n||6;
     return `<div class="evid"><div class="evh">${(function(){ var P=(typeof scoutPrior==="function")?scoutPrior(dp.gp):{full:true}; return P.full?esc(opp)+": their last "+n+" games on defense" : P.none?esc(opp)+": how this defense is built" : esc(opp)+": how this defense is built, with only "+P.few+" game"+(P.few>1?"s":"")+" on them"; })()}</div>${styleRosterLine(opp)}
       ${SCHEME_KEYS.map(k=>`<div class="evr"><span class="evk">${esc(SCHEMES[k].l)}</span><span class="evv">${R[k]} of ${n}</span></div>`).join("")}
-      <div class="evn">Most defenses have a way they like to play, but not every week. Get it right and the week's work shows; get it wrong and your offense plays into their hands until you change it.</div>${splitNote(R)}${prepExtraHTML()}</div>` }
+      <div class="evn">Most defenses have a way they like to play, but not every week. Get it right and the week's work shows; get it wrong and your offense plays into their hands until you change it.</div>${typeof pbKnown==="function"&&ENGINE_V>=51?`<div class="evn">${esc(pbKnown(opp))}</div>`:""}${splitNote(R)}${prepExtraHTML()}</div>` }
   if(dp.k!=="read"||!dp.tell)return "";
   const T=dp.tell, D=dp.tell2, n=Math.max(1,T.n), per=x=>(x/n).toFixed(1);
   const rows=[["Blitzes","bl"],["Safeties sitting deep","sh"],["Extra men in the box","bx"]];

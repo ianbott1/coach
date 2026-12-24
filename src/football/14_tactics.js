@@ -124,20 +124,21 @@ function tacEdge(sea,team){
   }catch(e){ return 0 } }
 
 /* The engine's own reads. Each returns the neutral value when the axes are off or balanced. */
-function fbTacPass(sea,team){ const T=tacOf(sea,team), O=FB_TAC.lean.opts[T.lean]; return O&&O.pp||0 }
+function fbTacPass(sea,team){ const T=tacOf(sea,team), O=FB_TAC.lean.opts[T.lean], K=fbBookTrade(sea,team); return (O&&O.pp||0)+(K?K.pp:0) }
 function fbTacTw(sea,team){ const T=tacOf(sea,team), O=FB_TAC.tgt.opts[T.tgt]; return O&&O.tw||1 }
 function fbTacPrs(sea,team){ const T=tacOf(sea,team), O=FB_TAC.prs.opts[T.prs]; return O&&O.prs||0 }
 /* and the outcome trade, read the way AGGR's is */
-function fbTacAggr(sea,team){ const T=tacOf(sea,team), out={td:0,fg:0,to:0};
+function fbTacAggr(sea,team){ const T=tacOf(sea,team), out={td:0,fg:0,to:0,dtd:0,dfg:0,dto:0};
   if(!fbTacOn())return out;
-  Object.keys(FB_TAC).forEach(k=>{ const O=FB_TAC[k].opts[T[k]]; if(!O)return;
-    out.td+=O.td||0; out.fg+=O.fg||0; out.to+=O.to||0 });
+  ["lean","tgt"].forEach(k=>{ const O=FB_TAC[k].opts[T[k]]; if(!O)return; out.td+=O.td||0; out.fg+=O.fg||0; out.to+=O.to||0 });
+  { const O=FB_TAC.prs.opts[T.prs]; if(O){ out.dtd=O.td||0; out.dfg=O.fg||0; out.dto=O.to||0 } }   /* on the other side's drives */
+  { const K=fbBookTrade(sea,team); if(K){ out.td+=K.td; out.fg+=K.fg; out.to+=K.to } }
   return out }
 
 /* What core draws. A sport with no axes defines none of this and the surface shows nothing. */
-function sportTacTable(){ return fbTacOn()?FB_TAC:null }
+function sportTacTable(){ return fbTacOn()?FB_TAC:null }   /* the books (52_playbook.js) are not in here: every loop above, and the engine, reads this table */
 function sportTacNow(){ const T=(typeof SEA!=="undefined"&&SEA&&SEA.userTeam)?tacOf(SEA,SEA.userTeam):null;
-  return T||{lean:"bal",tgt:"bal",prs:"bal"} }
+  return Object.assign({},T||{lean:"bal",tgt:"bal",prs:"bal"},typeof SEA!=="undefined"&&SEA?fbBookOf(SEA,SEA.userTeam):{book:"own",dbook:"own"}) }
 /* Fit in words, for the chosen option only, and never a number and never a ranking: the game does not tell you
    which to pick (CLAUDE.md). */
 function sportTacFit(k,o){

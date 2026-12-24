@@ -156,7 +156,13 @@ function fbDriveMod(O,D,plan){ if(!O||!D)return null; const c=FB14.c, w=FB14.pw[
            each man's own rating, so its league mean sits at ~0 and adding it here moves the clubs apart without
            moving the league's scoring level. The coefficient matches c.str, which this same term already pays. */
         +(fbV57()?c.blkS*m("blk")*O.blk:0)} }
-function fbSideMods(ctx,planH,planA,hum){ const S=ctx&&ctx.sh; if(!fbV14()||!S||!S.home||!S.away)return {home:null,away:null};
+/* engine 59.5 (24 December 2026): what the three axes and the book say they do ("more scores, more interceptions") reaches the drive. Their figures were
+   written in round 151 and read by nothing: a season on any of them came out the same. The way you attack and your book are your own drives'; how you come after the
+   quarterback is the other side's */
+function fbSideMods(ctx,planH,planA,hum){ const M=fbSideMods0(ctx,planH,planA,hum); if(ENGINE_V<59.5||!ctx||!ctx.tm||typeof SEA==="undefined"||!SEA)return M;
+  const D=[fbTacAggr(SEA,ctx.tm[0]),fbTacAggr(SEA,ctx.tm[1])]; ["home","away"].forEach((k,i)=>{ const a=D[i], b=D[1-i], td=a.td+b.dtd, fg=a.fg+b.dfg, to=a.to+b.dto; if(!td&&!fg&&!to)return; const m=M[k]||{td:0,to:0,brk:0,gain:0,sus:0,raw:1};   /* raw: no squad was read (a bare test), so none of the scaling that goes with one */
+    M[k]=Object.assign({},m,{td:m.td+td,to:m.to+to,fg}) }); return M }
+function fbSideMods0(ctx,planH,planA,hum){ const S=ctx&&ctx.sh; if(!fbV14()||!S||!S.home||!S.away)return {home:null,away:null};
   const M={home:fbDriveMod(S.home.o,S.away.d,planH), away:fbDriveMod(S.away.o,S.home.d,planA)};
   // engine 17 (round 94): the plan's fit amplified, the extra (Elo) through its channel: taking risks scores more touchdowns,
   // playing it safe keeps more drives going (a point of Arm adds c.arm to the touchdown rate and is worth FB14.a rating
@@ -235,9 +241,9 @@ function driveOdds(offElo, defElo, startYd, aggr, dmode, sm){
   let fg = 0.170 + x * 0.0227 + field * 0.10 + A.fg;
   if(ENGINE_V>=2)fg*=(KICK2[LEAGUE.id]||KICK2.cfb).fg;   // round 71: kicks now miss at their odds; held to the same points
   let to = 0.135 - x * 0.0339 + A.to;
-  if(sm){ td+=sm.td+sm.brk*(100-startYd)/73; to+=sm.to; td*=1+sm.sus; fg*=1+sm.sus }
+  if(sm){ td+=sm.td+sm.brk*(100-startYd)/73; to+=sm.to; if(sm.fg)fg+=sm.fg; td*=1+sm.sus; fg*=1+sm.sus }
   if(sm||fbV14()){ td*=FB14.g; fg*=FB14.g; if(planAmpV()){ td*=FB17.g; fg*=FB17.g } }
-  if(sm&&typeof fbV43==="function"&&fbV43()){ const g43=FB43G(); td*=g43; fg*=g43 }   // engine 43 (round 134): real men's shapes lean less than the drawn ones did, so suited plans score a little less; held to the league's level   // engine 17: suited plans everywhere score more; held to the league's level   // engine 14: the computer's clubs now pick plans, and taking risks scores more; held to the league's level
+  if(sm&&!sm.raw&&typeof fbV43==="function"&&fbV43()){ const g43=FB43G(); td*=g43; fg*=g43 }   // engine 43 (round 134): real men's shapes lean less than the drawn ones did, so suited plans score a little less; held to the league's level   // engine 17: suited plans everywhere score more; held to the league's level   // engine 14: the computer's clubs now pick plans, and taking risks scores more; held to the league's level
   const W=fbWxDelta(); if(W){ td+=W.td; fg+=W.fg; to+=W.to }   /* round 153: the weather, before the clamps */
   td = Math.max(0.02, Math.min(0.62, td));
   fg = Math.max(0.03, Math.min(0.30, fg));

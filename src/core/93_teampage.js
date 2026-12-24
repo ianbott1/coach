@@ -105,8 +105,8 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
     det=`<div class="depth"><div class="dpos">${esc(((POS[i%POS.length]||{}).p)||"")}</div><div class="dbody">${row(s,"STARTER",i)}${row(b,b&&s?(s.r-b.r>0?(s.r-b.r)+" behind":"even"):"",typeof BK==="function"?BK(i):-1)}
       ${b?(playing?`<div class="fnote">Changes wait until your game is over.</div>`:`<button class="promo" data-promo="${i}">Start ${esc(b.n)} over ${esc(s.n)}</button>`):""}</div></div>` }
   return `${back}<div class="dateline"><h2>Team page</h2><span>${esc(my)}</span></div><div class="fnote">${TP_NOTE[kind]}</div>
-    ${modeRow}<div class="tppitch tp-${kind}">${on.join("")}</div>${benchRow}${tpMode==="swap"?"":det}${offRow}${tac}${axes}` }
-function teamPageBind(){ if(typeof document==="undefined")return;
+    ${modeRow}<div class="tppitch tp-${kind}">${on.join("")}</div>${benchRow}${tpMode==="swap"?"":det}${offRow}${tac}${axes}${typeof sportTacMore==="function"?sportTacMore():""}` }
+function teamPageBind(){ if(typeof document==="undefined")return; if(typeof sportTacMoreBind==="function")sportTacMoreBind();
   /* round 152 (Ian, item 3: "easy to access that page or leave the game and come back"). Back used to clear the
      page and render, leaving a parked match parked: you landed on the team page and had to find "Back to the game"
      there, measured at 4 of 4 sports with this page. With a match waiting, Back now goes straight back to it. */

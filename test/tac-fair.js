@@ -12,7 +12,7 @@ let js=fs.readFileSync(file,'utf8').split('<script>')[1].split('</script>')[0].r
 global.setTimeout=()=>0;global.window={storage:{get:async()=>null,set:async()=>({})},addEventListener(){},matchMedia:()=>({matches:false})};
 const nd=()=>({innerHTML:'',dataset:{},classList:{toggle(){},add(){},remove(){}},setAttribute(){}});
 global.document={getElementById:nd,querySelector:nd,querySelectorAll:()=>[],createElement:nd,body:{classList:{toggle(){}}},addEventListener(){}};
-const G=new Function(js+'return {playGame,RNG,PLANS,LEAGUE,ENGINE_NOW,setSEA:(v)=>{SEA=v},setEng:(v)=>{ENGINE_V=v},eng:()=>ENGINE_V,getTable:()=>(typeof sportTacTable==="function"?sportTacTable():null)};')();
+const G=new Function(js+'return {playGame,RNG,PLANS,LEAGUE,ENGINE_NOW,setSEA:(v)=>{SEA=v},setEng:(v)=>{ENGINE_V=v},eng:()=>ENGINE_V,getTable:()=>{ const T=typeof sportTacTable==="function"?sportTacTable():null; return T&&typeof FB_BOOKS!=="undefined"&&ENGINE_V>=59.5?Object.assign({},T,{book:FB_BOOKS.book}):T }};')();
 /* the axes are gated on the engine, and a bare harness has no universe to read it from: set it to the build's own
    ENGINE_NOW, which is what a new career gets. Without this sportTacTable answers null and the test passes on
    nothing, which is exactly the shape CLAUDE.md warns about. */
@@ -60,7 +60,7 @@ MODES.forEach(([mode,opts])=>{
     });
   });
   /* one stacked row: every axis away from its middle at once, which is what a coach can actually set */
-  const stack={}; Object.keys(TT).forEach(k=>{ const o=Object.keys(TT[k].opts).filter(x=>x!=="bal"); if(o.length)stack[k]=o[o.length-1] });
+  const stack={}; Object.keys(TT).forEach(k=>{ const o=Object.keys(TT[k].opts).filter(x=>x!=="bal"&&x!=="own"&&x!=="pro"); if(o.length)stack[k]=o[o.length-1] });
   const line=['STACKED all'];
   gaps.forEach((gap,i)=>{ let w=0, m=0;
     for(let sd=0;sd<SEEDS;sd++){ G.setSEA({userTeam:MY, tac:stack, roster:null, talent:null, year:2026, step:1});
@@ -77,8 +77,8 @@ Object.keys(byMode).forEach(mode=>{
   console.log('  --- '+mode+(mode==='watched'?' (you are the home side and the engine asks you)':' (both sides left to the engine, the plan-and-sim path)'));
   console.log('                     '+gaps.map(x=>String(x).padStart(8)).join(''));
   const base={};
-  rows.forEach(r=>{ if(/ bal$/.test(r[0]))base[r[0].split(' ')[0]]=r.slice(1) });
-  const mids=[]; rows.forEach(r=>{ if(/ bal$/.test(r[0]))mids.push(r[mid]) });
+  rows.forEach(r=>{ if(/ (bal|own)$/.test(r[0]))base[r[0].split(' ')[0]]=r.slice(1) });
+  const mids=[]; rows.forEach(r=>{ if(/ (bal|own)$/.test(r[0]))mids.push(r[mid]) });
   const anyBase=mids.length?mids[0]:null;
   rows.forEach(r=>{ const k=r[0].split(' ')[0], b=base[k]||(r[0]==='STACKED all'&&anyBase!=null?gaps.map((g,i)=>(base[Object.keys(base)[0]]||[])[i]):null);
     const marks=r.slice(1).map((v,i)=>{ const d=b&&b[i]!=null?v-b[i]:0; return (v.toFixed(1)+(b&&b[i]!=null&&Math.abs(d)>2.5?'*':' ')).padStart(8) });
@@ -89,7 +89,7 @@ Object.keys(byMode).forEach(mode=>{
    was added for hockey, so judging one path and printing the other is exactly how a wrong "calibrated" gets told. */
 Object.keys(byMode).forEach(mode=>{
   const rows=byMode[mode], base={};
-  rows.forEach(r=>{ if(/ bal$/.test(r[0]))base[r[0].split(' ')[0]]=r.slice(1) });
+  rows.forEach(r=>{ if(/ (bal|own)$/.test(r[0]))base[r[0].split(' ')[0]]=r.slice(1) });
   const anyBal=Object.keys(base).length?base[Object.keys(base)[0]]:null;
   rows.forEach(r=>{ const k=r[0].split(' ')[0], b=r[0]==='STACKED all'?anyBal:base[k];
     if(!b||b[mid-1]==null)return;
