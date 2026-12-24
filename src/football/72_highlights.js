@@ -103,6 +103,8 @@ const HL_SPORT=(function(){
      Yards from the line of scrimmage; across, TRUE yards from the middle (the picture's splits, fbTrue), seconds from the snap */
   const FB_WM=48.8, fbTrue=p=>m3Split((p-0.5)*FB_WM)/0.9144, fbFlat=y=>{ const z=y*0.9144, s=z<0?-1:1, a=Math.abs(z); let lo=a, hi=a/0.56+0.01; for(let i=0;i<16;i++){ const m=(lo+hi)/2; if(m3Split(m)<a)lo=m; else hi=m } return s*(lo+hi)/2/FB_WM+0.5 };
   /* the runner: to the back's meeting with the passer, to the hole, and up the field, at one man's running pace */
+  /* who brings the runner down: a backer near the line, a safety once he is well clear of it, and on a long one a man coming across on an angle, the far safety or the corner (the middle backer made every one) */
+  const fbTk=(key,g,yL)=>{ const h=(strHash("tk|"+key)>>>0)%100; return g>=14?(h<55?(yL<0?10:9):(yL<0?7:8)):g>=10?(yL<0?9:10):yL<-1.5?(h<65?4:5):yL>1.5?(h<65?6:5):h<60?5:h<80?4:6 };
   function fbRun3(z){ const A=z.A, g=z.g, y0=fbTrue(z.st[1]), yL=fbTrue(z.lane), q0=z.q0, k=z.keep, P=[[z.st[0],y0]], snk=k&&z.snk, sd=yL<0?-1:1, tH=k&&!snk&&!fbRun3.old&&A>1.5?0.62:0; /* the passer who keeps it: he holds it in the back's belly, pulls it out and goes for the edge; a sneak goes straight in behind the centre */
     if(!k)P.push([q0-(z.st[0]<q0-1?0.9:0.2),(y0<0?-1:1)*(Math.abs(y0)<0.4?0:0.55)]); if(tH){ P.push([Math.max(q0-0.7,-5.5),sd*2.2]); if(g<=0.4)P.push([g,sd*(5.6+Math.min(1.5,-g*0.2))]); else P.push([0.4,sd*6.6]) } else if(snk)P.push([Math.min(0.2,g-0.2),0.35*sd]); else P.push([Math.min(0.4,g-0.2),yL]); const out=(yL<0?-1:1)*Math.min(5,Math.max(0,g-3)*0.18); if(g>0.5)P.push([g,(tH?sd*6.6:snk?0.35*sd:yL)+out]);
     const l=[]; let L=0; for(let i=1;i<P.length;i++){ L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]); l.push(L) } const TAU=0.4, dl=tH||0.08, run=t=>t<=0?0:t-TAU*(1-Math.exp(-t/TAU)), v=L/Math.max(0.3,run(A-dl));
@@ -162,12 +164,18 @@ const HL_SPORT=(function(){
         if(z.j===0){ /* the back without it: the fake, through the hole as if he had it; on a sneak he piles in behind */ const y=S.o1[1]<0?-1:1, in1=t>0.12; if(!live&&t>A+0.35)coast("o1"); else if(in1)go("o1",z.keep?(X.o1[0]<S.o0[0]-0.6?[S.o0[0]+0.2,Math.abs(S.o1[1])<0.4?0.75*y:0.65*y]:[Math.max(2.2,X.o1[0]+0.8),yL]):[r[0]-1.3,r[1]*0.8],z.keep?(X.o1[0]>1.5?2.6:6.6):4.6,14) }
         for(let k=2;k<6;k++){ const o="o"+k; if(k===z.j||fr[o])continue; if(!live)coast(o); else go(o,[Math.max(X[o][0],r[0]-2)+1,X[o][1]],5.4,8) }
         const f=rt(Math.min(A,t+0.45)); for(let k=4;k<11;k++){ const d="d"+k; if(fr[d])continue; if(!live){ if(k===z.tk){ go(d,[r[0]+0.45,r[1]],7,18) } else coast(d); continue } const rd=(k<7?0.22:k<9?0.45:0.5)+0.2*(1-fbRt3(c,0,k)("prc","awr")), cap=6.6+2*fbRt3(c,0,k)("spd","pur"); if(t<rd){ go(d,k<7?S[d]:[S[d][0]+0.6,S[d][1]],3,8); continue }
-          let to=[Math.max(f[0]+(k<7?1.6:k<9?3:5),k<7?1.9:3.4),f[1]+(k<7?0:(S[d][1]<0?-1:1)*(k<9?3.4:1.6))]; if(r[0]>X[d][0]+0.5)to=[f[0]-1.6,f[1]+(X[d][1]<f[1]?-1.2:1.2)];
-          if(k===z.tk&&tkEnd){ const mk=[tkEnd[0]+0.65,tkEnd[1]+(X[d][1]<tkEnd[1]?-0.12:0.12)], l=hyp(to[0]-mk[0],to[1]-mk[1]), m=0.05+cap*0.52*Math.max(0,A-0.46-t); if(l>m)to=[mk[0]+(to[0]-mk[0])*m/l,mk[1]+(to[1]-mk[1])*m/l] }
-          else { const l=hyp(to[0]-r[0],to[1]-r[1]), mn=k===z.mk?0.7:t>A-0.4?1.3:2; if(l<mn)to=[r[0]+(X[d][0]-r[0])/(hyp(X[d][0]-r[0],X[d][1]-r[1])||1)*mn,r[1]+(X[d][1]-r[1])/(hyp(X[d][0]-r[0],X[d][1]-r[1])||1)*mn] } go(d,to,k===z.tk?cap*1.08:cap,14) } }
+          let tv=0, to=[Math.max(f[0]+(k<7?1.6:k<9?3:5),k<7?1.9:3.4),f[1]+(k<7?0:(S[d][1]<0?-1:1)*(k<9?3.4:1.6))]; if(r[0]>X[d][0]+0.5||z.tk<0&&z.pst&&z.pst[k]){ if(z.tk<0){ /* nobody catches a man who scores: beaten, he is a few yards back and stays there */ (z.pst=z.pst||{})[k]=1; const bk=(k===z.mk?4:2.4)+3*H("bk"+k); to=[r[0]-bk,r[1]+(X[d][1]<r[1]?-1:1)*(1+2.2*H("bw"+k))]; tv=X[d][0]>r[0]-bk?2.5:cap } else to=[f[0]-1.6,f[1]+(X[d][1]<f[1]?-1.2:1.2)] }
+          /* 23 December 2026 (Ian: "sometimes defenders are actually running away from a player with the ball rather than towards him"): once he was through, every free man kept three to five
+             yards in front of him, so on a long run they all ran for the goal line ahead of him (88% of the time on runs of ten and more). Now each goes for where he can meet him. The
+             man who makes the tackle is on that spot, coming up at him; the others are a stride wide or late, turn as he goes by and give chase */
+          else if(r[0]>0.8){ const hv=k===z.tk&&tkEnd; let tau=0.05, P=r; for(;tau<2.6;tau+=0.1){ P=rt(Math.min(A,t+tau)); if(hyp(P[0]-X[d][0],P[1]-X[d][1])<=cap*0.95*tau+0.6)break } const sy=X[d][1]<P[1]?-1:1, off=hv?1.2:k===z.mk?0.6:1.5+1.3*H("po"+k);
+            if(hv){ /* he holds his ground and closes on the runner's line until it is time to go, then drives on the spot */ const T=Math.max(0.12,A-t), L=hyp(tkEnd[0]+0.65-X[d][0],tkEnd[1]-X[d][1]), nv=L/Math.max(0.1,T-0.28); if(nv<cap*0.96&&T>0.45){ const y=r[1]+(X[d][1]<r[1]?-1:1)*2.5; to=[X[d][0]-0.4,X[d][1]+ck(y-X[d][1],-1.4,1.4)]; tv=4.6 } else { to=[tkEnd[0]+0.65,tkEnd[1]]; tv=ck(nv*1.05,4,cap*1.18) } } else to=[P[0]-0.9,P[1]+sy*off] }
+          else if(k>8)to[0]=Math.max(to[0],Math.min(S[d][0],7.5));
+          if(k===z.tk&&tkEnd){ const mk=[tkEnd[0]+0.65,tkEnd[1]+(X[d][1]<tkEnd[1]?-0.12:0.12)], l=hyp(to[0]-mk[0],to[1]-mk[1]), m=0.05+cap*(r[0]>0.8?0.92:0.52)*Math.max(0,A-(r[0]>0.8?0.34:0.46)-t); if(l>m)to=[mk[0]+(to[0]-mk[0])*m/l,mk[1]+(to[1]-mk[1])*m/l] }
+          else { const l=hyp(to[0]-r[0],to[1]-r[1]), mn=k===z.mk?0.7:t>A-0.4?1.3:2; if(l<mn)to=[r[0]+(X[d][0]-r[0])/(hyp(X[d][0]-r[0],X[d][1]-r[1])||1)*mn,r[1]+(X[d][1]-r[1])/(hyp(X[d][0]-r[0],X[d][1]-r[1])||1)*mn] } go(d,to,k===z.tk&&t>A-0.55?cap*1.3:tv||(k===z.tk?cap*1.08:cap),k===z.tk&&t>A-0.6?26:14) } }
       Object.keys(S).forEach(id=>{ TR[id].push(X[id].slice()); ST[id].push(on[id]||null) }) }
     const ix=t=>ck(t/DT,0,N-0.001);
-    return {A,pr,free,two,pk,run:z.run,full:!!z.full,at:(id,t)=>{ const q=ix(t), i=Math.floor(q), a=TR[id][i], b=TR[id][i+1]||a, u=q-i; return [a[0]+(b[0]-a[0])*u,fbFlat(a[1]+(b[1]-a[1])*u)] },st:(id,t)=>ST[id][Math.floor(ix(t))],sync:(id,t)=>TR[id][Math.floor(ix(t))]} }
+    return {A,pr,free,two,pk,tk:z.tk,run:z.run,full:!!z.full,at:(id,t)=>{ const q=ix(t), i=Math.floor(q), a=TR[id][i], b=TR[id][i+1]||a, u=q-i; return [a[0]+(b[0]-a[0])*u,fbFlat(a[1]+(b[1]-a[1])*u)] },st:(id,t)=>ST[id][Math.floor(ix(t))],sync:(id,t)=>TR[id][Math.floor(ix(t))]} }
   /* how a man in the trench holds himself: who has hold of him, or what he is doing about it */
   function pose3L(L,c,off,k,t,pw){ if(!M3.rec)return; const s=L.st((off?"o":"d")+k,t); if(!s)return; if(pw>=0){ if(s[0]==="pk")m3Pose("pancake",t+pw-s[1]); return } if(s[0]==="x")m3Pose("shed",t-s[1]); else if(s[0]==="pk")m3Pose("pancake",t-s[1]); else { m3Pose("block",Math.atan2(Math.sin(face3(c,off)),Math.cos(face3(c,off)))); m3Lock(s[0],s[1]) } }
   /* one frame of it, in the flat view's own terms (yards of the field, the share of its width) */
@@ -898,7 +906,7 @@ const HL_SPORT=(function(){
     const k3=R3&&thr?R3.hk:k0, st=OF[j]||OF[1], lane=0.5+((i*37)%5-2)*0.09, q0=OF[0][0], tm=ts>(R3?R3.A:1e9)?R3.A+(1-Math.exp(-(ts-R3.A)*2.2))/2.2:ts, tb=R3&&R3.how==="catch"?tm:ts;
     const w3=typeof M3!=="undefined"&&M3.rec&&c.pT&&u>=snap&&(thr?R3:pl.t==="run"||(pl.t==="scr"||pl.t==="sack")&&R3), A3=fbPlayS(pl), t3=s*A3+(u>done?(u-done)*c.pT[i].w:0);
     if(w3&&!pl._l3){ const key=c.tm+"|"+c.q+"|"+c.start+"|"+i, td=los+gain>=100, qa=R3?t=>{ const p=R3.offAt(0,t); return [p[0],fbTrue(p[1]/FB_W)] }:null, z={key,O:OF,D:DE,A:A3,g:gain,j,mk:pl._mk>=0?pl._mk:null};
-      if(pl.t==="run"){ const R=pl._r=fbRun3({A:A3,g:gain,st,lane,q0,keep:j===0,snk:j===0&&pl.togo<=1&&gain<=3&&q0>-2.5,td}); Object.assign(z,{run:1,full:1,car:R.at,yL:R.yL,keep:R.tH,tk:td?-1:5}) }
+      if(pl.t==="run"){ const R=pl._r=fbRun3({A:A3,g:gain,st,lane,q0,keep:j===0,snk:j===0&&pl.togo<=1&&gain<=3&&q0>-2.5,td}); Object.assign(z,{run:1,full:1,car:R.at,yL:R.yL,keep:R.tH,tk:td?-1:fbTk(key,gain,R.yL)}) }
       else if(pl.t==="scr"){ const R=pl._r=fbScr3({A:A3,g:gain,lane,q:qa,td}); Object.assign(z,{q:R.at,tT:R.tS,ball:R.at}) }
       else if(pl.t==="sack"){ const g0=Math.min(-1,gain), sy=((strHash("sk|"+key)>>>0)%100/100-0.5)*3, at=t=>{ const p=qa(Math.min(t,A3)), w=hlEase(Math.max(0,Math.min(1,(t-1.1)/Math.max(0.4,A3-1.1)))), x=t>A3?0.5*(1-Math.exp(-(t-A3)*5)):0; return [p[0]+(g0-p[0])*w-x,p[1]+(sy-p[1])*w] }; pl._r={at}; Object.assign(z,{q:at,by:pl.by||0}) }
       else Object.assign(z,{q:qa,tT:R3.tT,ball:t=>{ const b=R3.ballAt(Math.min(t,R3.A)); return [b[0],fbTrue(b[1]/FB_W)] }});
@@ -943,7 +951,7 @@ const HL_SPORT=(function(){
        closes on the carrier, the carrier cuts away from him and he goes down where he missed (marked MISSED). Drawing
        only: the gain is the engine's. */
     let missK=-1; c._m3k=c._m3k||"d"+(driveFrame._n=(driveFrame._n||0)+1);
-    const tk=los+gain>=100?-1:pl.t==="sack"?(pl.by||0):pl.t==="pass"?(R3?k3:carrier[1]<0.5?7:8):pl.t==="run"||pl.t==="scr"?5:-1;   // who brings him down (nobody, in the end zone)
+    const tk=los+gain>=100?-1:pl.t==="sack"?(pl.by||0):pl.t==="pass"?(R3?k3:carrier[1]<0.5?7:8):pl.t==="run"?(pl._l3&&pl._l3.tk>=0?pl._l3.tk:5):pl.t==="scr"?5:-1;   // who brings him down (nobody, in the end zone)
     if(u>=snap&&pl._mk>=0){ const bk=pl._mk, mT=pl.t==="run"?0.45:R3&&thr?hlLerp(sC,1,0.45):0.76, kk=pl.t==="run"?1.5:1.3,
         mp=R3&&thr?fbUn(los,R3.offAt(j,mT*R3.A)):L3&&pl._r?un3(pl._r.at(mT*A3)):[hlLerp(los+st[0],tgt,hlEase(mT)),hlLerp(st[1],lane,Math.min(1,hlEase(mT)*kk))], side=mp[1]<0.5?1:-1;
       if(s<mT){ const w=hlEase(Math.max(0,Math.min(1,(s-(pl.t==="run"?0.08:0.55))/(mT-(pl.t==="run"?0.08:0.55))))); def[bk]=[hlLerp(def[bk][0],mp[0]+0.5,w),hlLerp(def[bk][1],mp[1]-side*0.012,w)] }
@@ -1016,7 +1024,7 @@ const HL_SPORT=(function(){
     const R3=typeof M3!=="undefined"&&M3.rec&&c._r3||null, ts=R3?(t-snap)/(tEnd-snap)*R3.A:0;
     const j3=c.qbRun?0:1; if(typeof M3!=="undefined"&&M3.rec&&t>snap&&!c._l3){ const w=((c.dur||c.base)/1000)*(tEnd-snap), key=c.tm+"|"+c.q+"|"+c.kind+"|"+c.los+"|"+c.len, z={key,O:OFF,D:DEF,g:c.catchY-c.los,j:j3,mk:c.mk>=0?c.mk:null};
       if(R3){ const q=t=>{ const p=R3.offAt(0,t); return [p[0],fbTrue(p[1]/FB_W)] }; Object.assign(z,{A:R3.A,q,tT:R3.tT,ball:t=>{ const b=R3.ballAt(Math.min(t,R3.A)); return [b[0],fbTrue(b[1]/FB_W)] }}) }
-      else if(!c.pass&&c.kind!=="fum"){ const A=Math.max(w,Math.min(9,0.9+(z.g+8)/7.6)), R=c._r=fbRun3({A,g:z.g,st:OFF[j3],lane:c.lane,q0:OFF[0][0],keep:c.qbRun,td:c.kind==="td"}); Object.assign(z,{A,run:1,full:1,car:R.at,yL:R.yL,keep:R.tH,tk:c.kind==="td"?-1:5}) }
+      else if(!c.pass&&c.kind!=="fum"){ const A=Math.max(w,Math.min(9,0.9+(z.g+8)/7.6)), R=c._r=fbRun3({A,g:z.g,st:OFF[j3],lane:c.lane,q0:OFF[0][0],keep:c.qbRun,td:c.kind==="td"}); Object.assign(z,{A,run:1,full:1,car:R.at,yL:R.yL,keep:R.tH,tk:c.kind==="td"?-1:fbTk(key,z.g,R.yL)}) }
       else Object.assign(z,{A:w},c.pass?{q:t=>[-5-2*Math.min(1,t/w*(tEnd-snap)/(throwT-snap)),0],tT:w*(throwT-snap)/(tEnd-snap)}:{run:1,car:t=>{ const p=carrierAt(Math.min(1,t/w)); return [p[0]-c.los,fbTrue(p[1])] },yL:fbTrue(c.lane)});
       c._l3=fbLine3(c,z) }
     const L3=typeof M3!=="undefined"&&M3.rec&&t>snap&&c._l3||null, t3=L3?(t-snap)/(tEnd-snap)*L3.A:0, at3=id=>{ const p=L3.at(id,t3); return [c.los+p[0],p[1]] }, run3=L3&&c._r?(p=>[c.los+p[0],fbFlat(p[1])])(c._r.at(Math.min(t3,L3.A))):null, give3=run3&&!c.qbRun&&t3<c._r.tG;
