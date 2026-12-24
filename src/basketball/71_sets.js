@@ -52,10 +52,37 @@ function bbSet(o){
   /* after the shot: the big goes to the glass, the ball handler gets back, the rest hold their places */
   for(let i=0;i<5;i++){ const l=T[i][T[i].length-1]; T[i].sort((a,b)=>a[0]-b[0]); T[i].push([Math.max(0.35,l[0]+0.2),l[1],l[2]]); if(i===w)T[i].push([1.6,Math.max(0.7,l[1]-0.03),l[2]]); else if(i===big)T[i].push([1.35,0.905,Y(bs,0.07)]); else if(i===0)T[i].push([1.9,0.62,0.5+(l[2]-0.5)*0.5]); else T[i].push([1.9,l[1],l[2]]) }
   if(k!==1){ T.forEach(L=>L.forEach(q=>{ if(q[0]<0)q[0]*=k })); P.forEach(q=>q[0]*=k) }
+  if(!trans&&!o.still)bbOffBall(o,T,P,av,D*k,R);
   /* through the points without a stop at each: the slope at a point is flat where he waits and carried where he runs on */
   const M=T.map(L=>{ const n=L.length, m=L.map(()=>[0,0]); for(let c=0;c<2;c++){ const dl=[]; for(let i=0;i<n-1;i++)dl.push((L[i+1][c+1]-L[i][c+1])/Math.max(0.05,L[i+1][0]-L[i][0])); for(let i=1;i<n-1;i++){ const a=dl[i-1], b=dl[i]; m[i][c]=a*b<=0?0:2*a*b/(a+b) } } return m });
   const pos=(i,s)=>{ const L=T[i], n=L.length; if(s<=L[0][0])return [L[0][1],L[0][2]]; if(s>=L[n-1][0])return [L[n-1][1],L[n-1][2]]; let a=0; while(a<n-2&&s>L[a+1][0])a++; const h=Math.max(0.05,L[a+1][0]-L[a][0]), u=Math.min(1,(s-L[a][0])/h), u2=u*u, u3=u2*u; return [0,1].map(c=>(2*u3-3*u2+1)*L[a][c+1]+(u3-2*u2+u)*h*M[i][a][c]+(-2*u3+3*u2)*L[a+1][c+1]+(u3-u2)*h*M[i][a+1][c]) };
   return {nm,pos,pass:P.filter(q=>q[0]>-av+0.3),sp,k,big} }
+/* the men without the ball (24 December 2026). A play parked two or three of them on a spot and left them there: they stood half the time, up to ten seconds on end, and the offence averaged
+   1.6 m/s where the NBA's cameras have it at 2.05 to 2.3. Wherever a play leaves a man waiting he now does what one does: a corner lifts, or goes along the baseline and out again; a wing goes
+   back door and fills up from the corner; a big flashes to the elbow, changes sides or pins down for a shooter; anybody steps in and pops back out. How often and how sharply is his own
+   off-ball movement (o.ob) and speed (o.sv). Every loop ends where the play wants him, before it wants him. T: each man's places in seconds to the shot; P: the passes */
+function bbOffBall(o,T,P,av,D,R){ const m=(a,b)=>Math.hypot((a[0]-b[0])*28.65,(a[1]-b[1])*15.24), Y=(q,v)=>0.5+q*v, ob=o.ob||[0.5,0.5,0.5,0.5,0.5], sv=o.sv||ob, t0=-av, B=P.slice().sort((a,b)=>a[0]-b[0]);
+  const at=(i,t)=>{ const L=T[i]; if(t<=L[0][0])return [L[0][1],L[0][2]]; for(let a=0;a<L.length-1;a++)if(t<=L[a+1][0]){ const u=(t-L[a][0])/Math.max(0.01,L[a+1][0]-L[a][0]), e=u*u*(3-2*u); return [L[a][1]+(L[a+1][1]-L[a][1])*e,L[a][2]+(L[a+1][2]-L[a][2])*e] } const z=L[L.length-1]; return [z[1],z[2]] };
+  const has=t=>{ let h=0; B.forEach(q=>{ if(q[0]<=t)h=q[1] }); return h };
+  /* where he waits from t on: till when, not counting the ball on its way to him */
+  const free=(i,t)=>{ const p=at(i,t); let e=t; while(e<-0.15&&m(at(i,e+0.1),p)<0.55&&has(e+0.35)!==i&&has(e)!==i)e+=0.1; return {p,e} };
+  const busy=[t0,t0,t0,t0,t0], put=(i,t,L)=>{ const e=t+L[L.length-1][0], h=at(i,t), z=at(i,e); T[i]=T[i].filter(q=>q[0]<t||q[0]>e); T[i].push([t,h[0],h[1]]); L.slice(0,-1).forEach(q=>T[i].push([t+q[0],q[1][0],q[1][1]])); T[i].push([e,z[0],z[1]]); T[i].sort((a,b)=>a[0]-b[0]); busy[i]=e+0.1+(1-ob[i])*1.5*R() };
+  /* a way there and back: places, how fast on each stretch, how long he stays at each */
+  const way=(i,p,Q)=>{ const L=[]; let t=0, a=p; const f=0.86+0.3*sv[i]; Q.concat([[p,2.3]]).forEach(([b,v,w])=>{ t+=Math.max(0.42,m(a,b)/(v*f)); L.push([t,b]); if(w){ t+=w; L.push([t,b]) } a=b }); return L };
+  const clear=(i,t,L,p,mate)=>{ const n=Math.ceil(L[L.length-1][0]/0.2); for(let z=1;z<n;z++){ const u=z*0.2; let a=0, h=[0,p]; while(a<L.length-1&&u>L[a][0]){ h=L[a]; a++ } const q=L[a], e=Math.min(1,Math.max(0,(u-h[0])/Math.max(0.01,q[0]-h[0]))), x=[h[1][0]+(q[1][0]-h[1][0])*e,h[1][1]+(q[1][1]-h[1][1])*e]; for(let j=0;j<5;j++){ if(j===i||j===mate)continue; if(m(x,at(j,t+u))<(j===has(t+u)?2.4:1.25))return false } } return true };
+  const moves=(i,p,calm)=>{ const q=p[1]<0.5?-1:1, w=Math.abs(p[1]-0.5), r=()=>R()-0.5, V=[]; const add=(k,...Q)=>V.push([k,Q]);
+    if(p[0]>0.86&&w>0.3){ add(calm?2.2:1.5,[[0.795+0.03*r(),Y(q,0.41)],2.9,0.25+0.6*R()]); if(!calm)add(0.5+ob[i],[[0.94,Y(q,0.2)],3.9],[[0.926,Y(q,0.05)],3.7,0.15],[[0.94,Y(q,0.24)],3]); add(0.8,[[0.895,Y(q,0.33+0.03*r())],3.1,0.1]) }
+    else if(p[0]<0.8){ if(!calm&&w>0.2)add(0.7+ob[i],[[p[0]-0.022,Y(q,w+0.03)],2.2],[[0.905,Y(q,0.06)],4.6,0.1],[[0.93,Y(q,0.36)],3.1,0.2]); add(1.2,[[p[0]+0.055,Y(q,Math.max(0.1,w-0.05))],3,0.1]); add(1.1,[[Math.min(0.87,p[0]+0.09),Y(q,Math.min(0.43,w+0.09))],2.7,0.3+0.5*R()]) }
+    else { if(!calm){ add(1.5,[[0.795,Y(q,0.1+0.03*r())],3.3,0.4+0.5*R()]); add(1,[[0.94,Y(q,0.03)],2.9],[[0.92,Y(-q,0.19)],2.9,0.5+0.8*R()]) } add(1,[[p[0]-0.045,Y(q,w+0.09)],2.4,0.3]) }
+    return V };
+  const pick=V=>{ let x=R()*V.reduce((a,q)=>a+q[0],0); for(const q of V){ x-=q[0]; if(x<0)return q } return V[0] };
+  let t=t0+0.1+0.3*R(), g=0; while(t<-0.9&&g++<90){ const calm=t>-D+0.4, W=[0,1,2,3,4].filter(i=>busy[i]<=t&&has(t)!==i).sort((a,b)=>(busy[a]-ob[a]*1.5)-(busy[b]-ob[b]*1.5)); let did=0;
+    /* a big pins down for the man in his corner, who comes off him to the wing */
+    if(!calm&&R()<0.3)for(const j of W){ const F=free(j,t); if(did||j<1||j>2||F.p[0]<0.86)continue; const q=F.p[1]<0.5?-1:1, i=W.find(z=>z>2&&at(z,t)[0]>0.8&&(at(z,t)[1]-0.5)*q>0); if(i==null)continue; const G=free(i,t), sc=[0.862,Y(q,0.335)], A=way(i,G.p,[[sc,3,1.5]]), C=way(j,F.p,[[[0.9,Y(q,0.36)],2.2,0.35],[[0.835,Y(q,0.265)],3.6],[[0.755,Y(q,0.335)],4,0.5+0.5*R()]]); if(G.e-t<A[A.length-1][0]||F.e-t<C[C.length-1][0]||!clear(i,t,A,G.p,j)||!clear(j,t,C,F.p,i))continue; put(i,t,A); put(j,t,C); did=2 }
+    for(const i of W){ if(did)break; const F=free(i,t); if(F.e-t<1.1)continue; const V=moves(i,F.p,calm); for(let n=0;n<3&&!did;n++){ const L=way(i,F.p,pick(V)[1]); if(F.e-t<L[L.length-1][0]||!clear(i,t,L,F.p,-1))continue; put(i,t,L); did=1 }
+      /* nowhere to go: he shifts his feet, a yard or so to be seen */
+      for(let n=0;n<4&&!did;n++){ const a=6.283*R(), d=0.9+0.7*R(), q=[Math.max(0.64,Math.min(0.94,F.p[0]+Math.cos(a)*d/28.65)),Math.max(0.04,Math.min(0.96,F.p[1]+Math.sin(a)*d/15.24))], L=way(i,F.p,[[q,1.7,0.3+0.9*R()]]); if(m(q,F.p)<0.7||F.e-t<L[L.length-1][0]||!clear(i,t,L,F.p,-1))continue; put(i,t,L); did=1 } }
+    t+=did?0.22+0.45*R():0.2 } }
 /* the five who guard them: each between his man and the rim, close to the ball and sagging off it the further away the ball is, the nearest man low coming
    across when the ball is in the paint; nobody stands inside a screener */
 function bbGuard(att,ball,hold,RIM,xs){ const m=(a,b)=>Math.hypot((a[0]-b[0])*28.65,(a[1]-b[1])*15.24), hb=m(ball,RIM), D=att.map((p,i)=>{ const db=m(p,ball), dr=Math.max(0.6,m(p,RIM)), c=Math.max(0,Math.min(1,(db-1.5)/9)), PK=xs==="pack", PR=xs==="press", g=Math.min(dr*(PK?0.72:0.62),(hold===i?(PK?1.45:PR?0.85:1.0):1.15)+c*(1.4+dr*0.17)*(PK?1.9:PR?0.4:1)), q=[p[0]+(RIM[0]-p[0])*g/dr,p[1]+(RIM[1]-p[1])*g/dr], pull=c*(PK?0.16:PR?0.09:0.13); return [q[0]+(ball[0]-q[0])*pull,q[1]+(ball[1]-q[1])*pull] });

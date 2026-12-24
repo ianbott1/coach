@@ -8869,6 +8869,18 @@ man-frames (11.7% before), so `sc-motion`'s hockey bar went from 12 to 12.5.
 
 **Open:** `call-impact` (12 games whose replay ends on another score, live too), and the 3D faults at the end of the audit document.
 
+## After round 175 (24 December 2026, on `playtest-3d`; not released; engine 59 unchanged)
+
+- **Basketball off the ball** (`bbOffBall` in `71_sets.js`): men cut, fill, set pin-downs and shuffle for a clear catch, better
+  off-ball men (`obm`, `spd`) more often; defenders react 0.16 to 0.46 s late by `pd`. Film, first 60 s: Boston standing 53% to
+  43%, stands over 3 s 7 to 3; Denver 48% to 32%, 13 to 1. `test/bb-offball.js` fails 8 of 18 on the old build.
+- **Changes after a made basket** (no whistle): 57 to 48 in three pro games, 69 to 54 in three college ones. The ones left are
+  forced by the engine naming both men on neighbouring trips.
+- **Cloth in every sport** (`bump` in `M3H_FS`): shirts, shorts and trousers fold by a height, not by drawn lines (they read as
+  veins); a standing man's thigh tops stay inside his shirt in soccer and basketball.
+- **Officials** pull up over more strides: tipping back over 5 degrees 1.7% of the time to 0.5% (one soccer film each side).
+- `tools/measure/m3-closeups.js`: the same four men close up on two builds.
+
 ## Round 175 (24 December 2026): a caller, real crowds, players who move; engine 59 unchanged
 
 The night of 23 December and the morning after, built from `3326ced6`. Tester note: `docs/TESTERS-round175.md`. 3D is still off until a player asks for it. `voice/`

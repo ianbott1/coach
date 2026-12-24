@@ -217,9 +217,10 @@ const HL_SPORT=(function(){
   /* the rotation (24 December 2026: a man vanished with the ball and another stood 5 m away, some forty times a game in open play, because every man had one spot and the engine named two of
      the same spot one after the other). The five are worked out from who the engine names: a man it needs comes on at the last whistle that will do, for the one it needs again latest, takes his
      place on the floor and keeps it till he goes off. Who did what is the engine's and does not move */
+  const pbSk=(tm,F,k)=>F.map(j=>{ try{ const v=attrOf(SEA.roster[tm][j]); return v&&v[k]!=null?Math.max(0,Math.min(1,(v[k]-45)/45)):0.5 }catch(e){ return 0.5 } });
   const pbWhis=v=>!v?2:v.t==="ft"||v.and1||v.t==="to"&&(v.ns||v.st==null)||v.t==="miss"&&(v.tr||v.rb==null)?2:v.t==="make"?1:0;
   function pbRot(d,plan){ const g=typeof live!=="undefined"&&live&&live.g; if(!g||!Array.isArray(d.nm)||!plan.P.length)return; const P=plan.P, n=P.length, L=live.drives||[], z=L[L.indexOf(d)-1], q4=BB.quarters?2:4, cont=z&&z!==d&&Array.isArray(z.nm)&&z.seg===d.seg-1&&d.seg<8&&d.seg%q4!==0?z:null; if(cont)pbPlan(cont);
-    const W=P.map((q,i)=>i?pbWhis(P[i-1].acts[P[i-1].acts.length-1]):cont&&cont._pb?pbWhis(cont._pb.P[cont._pb.P.length-1].acts.slice(-1)[0]):2), CB=[10,4,1], five={};
+    const W=P.map((q,i)=>i?pbWhis(P[i-1].acts[P[i-1].acts.length-1]):cont&&cont._pb?pbWhis(cont._pb.P[cont._pb.P.length-1].acts.slice(-1)[0]):2), CB=[14,9,1], five={};
     [0,1].forEach(sd=>{ const tm=sd?g.away:g.home, base=onFloor(tm,"f",d.seg,!!(d.bn&&d.bn[sd?"away":"home"]),-1,"",bbOff(d,sd?"away":"home",tm)), req=P.map(q=>{ const o=new Set(); q.acts.forEach(a=>(q.side===sd?[a.j,a.reb==="off"?a.rj:null]:[a.bj,a.reb==="def"?a.rj:null,a.sj]).forEach(j=>{ if(j!=null)o.add(j) })); return o });
       const next=(j,i)=>{ for(let k=i;k<n;k++)if(req[k].has(j))return k-i; return 60 }, last=(j,i)=>{ for(let k=i-1;k>=0;k--)if(req[k].has(j))return k; return -1 };
       const pv=cont&&cont._five&&cont._five[sd]&&cont._five[sd].at, st=pv&&pv.length?pv[pv.length-1]:base, at=[], F=st.slice(), en=[0,0,0,0,0], put=(j,i,first)=>{ let b=null; F.forEach((e,s)=>{ if(req[i].has(e)||e===j)return; const lo=Math.max(en[s]>0?en[s]+1:0,last(e,i)+1), gap=next(e,i);
@@ -374,7 +375,7 @@ const HL_SPORT=(function(){
     /* how each of them plays, seen on the floor (24 December 2026): bigs on the blocks or everybody outside, the paint walled off or every man picked up the length of the floor */
     const styO=bbStyOf(d,aT), styD=bbStyOf(d,dT);
     /* the play they run (bbSet, 71_sets.js): what the engine says comes of the trip, played as basketball */
-    const uR=tw+(1-tw)/na*(acts[0].t==="ft"?0.02:acts[0].t==="to"?0.42:0.45), av=Math.max(0.6,(uR-tb)*G), sR=(u-uR)*G, PLAY=R34&&!pbDraw.old?(pbDraw._pl&&pbDraw._pl.k===seed&&pbDraw._pl.o===offK+styO.shot?pbDraw._pl.p:(pbDraw._pl={k:seed,o:offK+styO.shot,p:bbSet({who:acts[0].who,t:acts[0].t,three:!!acts[0].three,seed,trans:!!cur.trans,oop:isOop(acts[0],d,pi,0,cur.trans)?0.3*(1-tw)*G/na-OOP_C:0,rim:pbSeed(d,pi,"sp0")%5<3,off:offK,av,shot:styO.shot})}).p):null;
+    const uR=tw+(1-tw)/na*(acts[0].t==="ft"?0.02:acts[0].t==="to"?0.42:0.45), av=Math.max(0.6,(uR-tb)*G), sR=(u-uR)*G, PLAY=R34&&!pbDraw.old?(pbDraw._pl&&pbDraw._pl.k===seed&&pbDraw._pl.o===offK+styO.shot?pbDraw._pl.p:(pbDraw._pl={k:seed,o:offK+styO.shot,gl:pbSk(dT,pbFive(dT,d,1-cur.side,pi),"pd"),p:bbSet({ob:pbSk(aT,pbFive(aT,d,cur.side,pi),"obm"),sv:pbSk(aT,pbFive(aT,d,cur.side,pi),"spd"),who:acts[0].who,t:acts[0].t,three:!!acts[0].three,seed,trans:!!cur.trans,oop:isOop(acts[0],d,pi,0,cur.trans)?0.3*(1-tw)*G/na-OOP_C:0,rim:pbSeed(d,pi,"sp0")%5<3,off:offK,av,shot:styO.shot})}).p):null;
     const SET=PLAY?own([0,1,2,3,4].map(i=>PLAY.pos(i,-av))):own(SETS[pickBy(setW,seed)]);
     // off the ball: men cut and relocate through the half-court (a slow figure of eight round their spot)
     const cutT=clkS;
@@ -395,7 +396,9 @@ const HL_SPORT=(function(){
       const k=Math.min(n-1,Math.floor(s0*n)), ph=s0*n-k, e=ph<r.mv?hlEase(ph/r.mv):1, a=r.W[k], b=r.W[k+1]; return [hlLerp(a[0],b[0],e),hlLerp(a[1],b[1],e)] };
     let SO=0, in3=null, ftOn=0, att=SET.map((p,i)=>{ const s=sway(i); if(PLAY){ const q=PLAY.pos(i,sR), z=Math.min(1,Math.abs(sR)/6); return [Math.min(0.955,q[0]+s[0]*0.25*z),Math.max(0.025,Math.min(0.975,(home?q[1]:1-q[1])+s[1]*0.25*z))] } if(R34){ const q=along(i,u); return [Math.min(0.95,q[0]+s[0]*0.4),Math.max(0.03,Math.min(0.97,q[1]+s[1]*0.4))] }
       const cx=Math.sin(cutT*0.9+i*2.1+seed%7)*0.035, cy=Math.sin(cutT*1.8+i*1.3)*0.05; return [Math.min(0.95,p[0]+s[0]+cx),Math.max(0.03,Math.min(0.97,p[1]+s[1]+cy))] }), ball, held=true, lift=0, top="", end="", endInk=null;
-    const defOf=(A,bi)=>PLAY&&bi>=0&&A[bi]?bbGuard(A,bi===holder&&ball&&ball.length?ball:A[bi],bi,RIM,styD.def):A.map(([a,y],i)=>{ const dd=i===bi?0.3:0.22; return [hlLerp(a,RIM[0],dd),hlLerp(y,RIM[1],dd)] });
+    /* the man guarding a cutter sees it go and then goes: a beat late, less for a good one */
+    const late=(A,bi)=>A.map((p,i)=>{ if(i===bi)return p; const g=0.16+0.3*(1-pbDraw._pl.gl[i]), a=PLAY.pos(i,sR-g), b=PLAY.pos(i,sR); return [p[0]+a[0]-b[0],p[1]+(a[1]-b[1])*(home?1:-1)] });
+    const defOf=(A,bi)=>PLAY&&bi>=0&&A[bi]?bbGuard(late(A,bi),bi===holder&&ball&&ball.length?ball:A[bi],bi,RIM,styD.def):A.map(([a,y],i)=>{ const dd=i===bi?0.3:0.22; return [hlLerp(a,RIM[0],dd),hlLerp(y,RIM[1],dd)] });
     const SH3=[[0.92,0.035],[0.77,0.14],[0.69,0.5],[0.77,0.86],[0.92,0.965]];
     const spotOf=(a,k)=>{ if(PLAY&&k===0)return home?PLAY.sp:[PLAY.sp[0],1-PLAY.sp[1]]; const z=pbSeed(d,pi,"sp"+k); return a.three?SH3[z%5]:z%5<3?[0.925,0.5+((z>>3)%7-3)*0.02]:[0.84,0.36+((z>>4)%5)*0.07] };
     const surname=q=>q&&q[1]?String(q[1]):"";
