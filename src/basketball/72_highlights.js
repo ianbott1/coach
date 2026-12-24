@@ -176,6 +176,8 @@ const HL_SPORT=(function(){
   /* a two sent back: the engine's own blocks where it names its men (a.bj, the one the box credits), and before that about one miss in eight */
   /* on a break, now and then, the man with it throws it up to the rim for the one running with him (24 December 2026). Some of them are missed */
   const OOP_C=0.24;   /* caught this long before it is through the rim */
+  /* a side's standing instructions as it played this game (d._sty: a test's own) */
+  const bbStyOf=(d,t)=>{ const o=d&&d._sty; if(o)return o[t]||{}; if(bbStyOf.plain||typeof tacOf!=="function"||typeof SEA==="undefined"||!SEA)return {}; const k=t+"|"+(SEA.step||0)+(SEA.userTeam===t&&SEA.tac?"|"+SEA.tac.shot+"|"+SEA.tac.def+"|"+SEA.tac.pace:""); if(bbStyOf.k!==SEA){ bbStyOf.k=SEA; bbStyOf.m={} } if(bbStyOf.m[k])return bbStyOf.m[k]; try{ return bbStyOf.m[k]=tacOf(SEA,t)||{} }catch(e){ return {} } };
   const isOop=(a,d,pi,k,tr)=>!!tr&&k===0&&(a.t==="make"||a.t==="miss")&&!a.three&&a.who>0&&!isBlk(a,d,pi,k)&&pbSeed(d,pi,"sp0")%5<3&&pbSeed(d,pi,"oop")%100<(a.t==="make"?42:12)&&bbSrc(d,pi)!==a.who;
   const bbSrc=(d,pi)=>{ const v=pbPrev(d,pbPlan(d),pi), l=v&&v.q.acts[v.q.acts.length-1]; return !l?-1:l.t==="miss"?l.rb:l.t==="to"?l.st:4 };
   const isChs=(a,d,pi,k,tr)=>!!tr&&k===0&&isBlk(a,d,pi,k)&&a.bj!=null&&pbSeed(d,pi,"chs")%100<35;
@@ -356,8 +358,10 @@ const HL_SPORT=(function(){
     const R34=typeof ENGINE_V!=="undefined"&&ENGINE_V>=34;
     /* a man keeps his side of the floor from trip to trip (the visitors' set is drawn the other way up): everyone used to cross through the middle on the way up, all ten in a clump at half court */
     const own=A=>R34&&!home?A.map(p=>[p[0],1-p[1]]):A;
+    /* how each of them plays, seen on the floor (24 December 2026): bigs on the blocks or everybody outside, the paint walled off or every man picked up the length of the floor */
+    const styO=bbStyOf(d,aT), styD=bbStyOf(d,dT);
     /* the play they run (bbSet, 71_sets.js): what the engine says comes of the trip, played as basketball */
-    const uR=tw+(1-tw)/na*(acts[0].t==="ft"?0.02:acts[0].t==="to"?0.42:0.45), av=Math.max(0.6,(uR-tb)*G), sR=(u-uR)*G, PLAY=R34&&!pbDraw.old?(pbDraw._pl&&pbDraw._pl.k===seed&&pbDraw._pl.o===offK?pbDraw._pl.p:(pbDraw._pl={k:seed,o:offK,p:bbSet({who:acts[0].who,t:acts[0].t,three:!!acts[0].three,seed,trans:!!cur.trans,oop:isOop(acts[0],d,pi,0,cur.trans)?0.3*(1-tw)*G/na-OOP_C:0,rim:pbSeed(d,pi,"sp0")%5<3,off:offK,av})}).p):null;
+    const uR=tw+(1-tw)/na*(acts[0].t==="ft"?0.02:acts[0].t==="to"?0.42:0.45), av=Math.max(0.6,(uR-tb)*G), sR=(u-uR)*G, PLAY=R34&&!pbDraw.old?(pbDraw._pl&&pbDraw._pl.k===seed&&pbDraw._pl.o===offK+styO.shot?pbDraw._pl.p:(pbDraw._pl={k:seed,o:offK+styO.shot,p:bbSet({who:acts[0].who,t:acts[0].t,three:!!acts[0].three,seed,trans:!!cur.trans,oop:isOop(acts[0],d,pi,0,cur.trans)?0.3*(1-tw)*G/na-OOP_C:0,rim:pbSeed(d,pi,"sp0")%5<3,off:offK,av,shot:styO.shot})}).p):null;
     const SET=PLAY?own([0,1,2,3,4].map(i=>PLAY.pos(i,-av))):own(SETS[pickBy(setW,seed)]);
     // off the ball: men cut and relocate through the half-court (a slow figure of eight round their spot)
     const cutT=clkS;
@@ -378,7 +382,7 @@ const HL_SPORT=(function(){
       const k=Math.min(n-1,Math.floor(s0*n)), ph=s0*n-k, e=ph<r.mv?hlEase(ph/r.mv):1, a=r.W[k], b=r.W[k+1]; return [hlLerp(a[0],b[0],e),hlLerp(a[1],b[1],e)] };
     let in3=null, ftOn=0, att=SET.map((p,i)=>{ const s=sway(i); if(PLAY){ const q=PLAY.pos(i,sR), z=Math.min(1,Math.abs(sR)/6); return [Math.min(0.955,q[0]+s[0]*0.25*z),Math.max(0.025,Math.min(0.975,(home?q[1]:1-q[1])+s[1]*0.25*z))] } if(R34){ const q=along(i,u); return [Math.min(0.95,q[0]+s[0]*0.4),Math.max(0.03,Math.min(0.97,q[1]+s[1]*0.4))] }
       const cx=Math.sin(cutT*0.9+i*2.1+seed%7)*0.035, cy=Math.sin(cutT*1.8+i*1.3)*0.05; return [Math.min(0.95,p[0]+s[0]+cx),Math.max(0.03,Math.min(0.97,p[1]+s[1]+cy))] }), ball, held=true, lift=0, top="", end="", endInk=null;
-    const defOf=(A,bi)=>PLAY&&bi>=0&&A[bi]?bbGuard(A,bi===holder&&ball&&ball.length?ball:A[bi],bi,RIM):A.map(([a,y],i)=>{ const dd=i===bi?0.3:0.22; return [hlLerp(a,RIM[0],dd),hlLerp(y,RIM[1],dd)] });
+    const defOf=(A,bi)=>PLAY&&bi>=0&&A[bi]?bbGuard(A,bi===holder&&ball&&ball.length?ball:A[bi],bi,RIM,styD.def):A.map(([a,y],i)=>{ const dd=i===bi?0.3:0.22; return [hlLerp(a,RIM[0],dd),hlLerp(y,RIM[1],dd)] });
     const SH3=[[0.92,0.035],[0.77,0.14],[0.69,0.5],[0.77,0.86],[0.92,0.965]];
     const spotOf=(a,k)=>{ if(PLAY&&k===0)return home?PLAY.sp:[PLAY.sp[0],1-PLAY.sp[1]]; const z=pbSeed(d,pi,"sp"+k); return a.three?SH3[z%5]:z%5<3?[0.925,0.5+((z>>3)%7-3)*0.02]:[0.84,0.36+((z>>4)%5)*0.07] };
     const surname=q=>q&&q[1]?String(q[1]):"";
@@ -405,6 +409,8 @@ const HL_SPORT=(function(){
           :i===src?(sec<IB?lp(A0[i],lp(A0[i],p,0.03),up(0,IB)):lp(lp(A0[i],p,0.03),p,pbRun(up(IB,TB),0.2,0.15)))
           :lp(A0[i],p,pbRun(up(0.15*(i%3),TB*0.97),0.2,0.25)));
         def=defOf(A1,0); if(!cur.trans)def=def.map((p,i)=>lp(S0[i],p,pbRun(up(0.1*i,TB*0.93),0.18,0.3)));
+        if(!cur.trans&&styD.def==="press"&&TB>3&&Z.k!=="side"){ /* picked up the length of the floor: each goes to his man where he is, stays in front of him to half court, and the ball has company */
+          const w0=hlEase(Math.max(0,Math.min(1,sec/1.5))), w1=1-hlEase(Math.max(0,Math.min(1,(sec-TB*0.62)/(TB*0.38)))), wp=w0*w1; if(wp>0)def=def.map((p,i)=>{ const m=att[i], g=(i===c?1.3:2.2)/28.65, q=[Math.max(0.02,m[0])+g,m[1]+(0.5-m[1])*0.08]; return lp(p,q,wp) }) }
         in3={k:Z.k,IB,fl,src,c,sec,spot,v:Z.v,la:Z.la,pG:Z.v?Z.v.q.w/Z.v.plan.tot*spanOf(Z.v.d)*60:0};
         if(sec>=IB||src===c){ holder=c; ball=[att[c][0]-0.012,att[c][1]] } else if(sec<IB-fl){ holder=src; if(Z.k!=="live"&&sec<IB*0.36){ held=false; holder=-1; ball=lp(Z.k==="base"?[1-RIM[0],RIM[1]]:spot,att[src],hlEase(sec/(IB*0.36))) } else ball=[att[src][0]-0.012,att[src][1]] }
         else { held=false; holder=-1; ball=lp(att[src],att[c],(sec-IB+fl)/fl) } }
@@ -417,7 +423,7 @@ const HL_SPORT=(function(){
         else { const z=hlEase((tp-1)/0.82), z1=SET; att=TA.map((p,i)=>[hlLerp(p[0],z1[i][0],z),hlLerp(p[1],z1[i][1],z)]); const D1=defOf(z1,0); def=TD.map((p,i)=>[hlLerp(p[0],D1[i][0],z),hlLerp(p[1],D1[i][1],z)]); ball=[att[0][0]-0.015,att[0][1]] } }
     }else if(u<tw){ // the ball round the floor
       if(PLAY){ const L=PLAY.pass; let k=L.length-1; while(k>=0&&sR<L[k][0])k--; const from=k>0?L[k-1][1]:0, to=k>=0?L[k][1]:0, a=att[from], b=att[to], fl=Math.max(0.32,Math.hypot((b[0]-a[0])*28.65,(b[1]-a[1])*15.24)/11.5+0.08), z=k<0?1:(sR-L[k][0])/fl;
-        if(z<1){ ball=[hlLerp(a[0],b[0],z),hlLerp(a[1],b[1],z)]; held=false; holder=-1; def=bbGuard(att,ball,to,RIM) } else { holder=to; ball=[b[0]-0.012,b[1]]; def=bbGuard(att,ball,to,RIM) } top=`${clk} \u00b7 ${aT} ball` }
+        if(z<1){ ball=[hlLerp(a[0],b[0],z),hlLerp(a[1],b[1],z)]; held=false; holder=-1; def=bbGuard(att,ball,to,RIM,styD.def) } else { holder=to; ball=[b[0]-0.012,b[1]]; def=bbGuard(att,ball,to,RIM,styD.def) } top=`${clk} \u00b7 ${aT} ball` }
       else { const v=(u-tb)/(tw-tb)*passes.length, k=Math.min(passes.length-1,Math.floor(v)), ph=v-k, from=k?passes[k-1]:0, to=passes[k];
       const pS=PT?(tw-tb)*G/passes.length:1, fl=PT?Math.min(0.6,Math.max(0.35,Math.hypot((att[to][0]-att[from][0])*28,(att[to][1]-att[from][1])*15)/11+0.1)/pS):0.35;
       if(ph<fl){ const e=PT?ph/fl:hlEase(ph/fl), a=att[from], b=att[to]; ball=[hlLerp(a[0],b[0],e),hlLerp(a[1],b[1],e)]; held=false; holder=-1 }
@@ -488,7 +494,7 @@ const HL_SPORT=(function(){
         if(m>L2&&m>0){ cur[k]=[o[0]+dx*L2/m/28,o[1]+dy*L2/m/15]; nCl++; lagM+=m-L2 } });
         const back=p=>home?p:[1-p[0],1-p[1]]; att=att.map((p,i)=>back(cur[sA+"|"+i])); def=def.map((p,i)=>back(cur[sD+"|"+i]));
         if(held&&holder>=0&&att[holder])ball=[att[holder][0]-0.012,att[holder][1]] }
-      pbDraw.st={rk:hlRk(),d,el,pi,pos:cur,ball:pbDraw.st&&pbDraw.st.ball}; pbDraw.pos={att:att.map(ab),def:def.map(ab),sA,ball:ab(ball),held,holder,nCl:typeof nCl==='number'?nCl:0,lagM:typeof lagM==='number'?lagM:0,upf:BB_RT?bbVrun()*spanOf(d)*60/Math.max(1,PB.ms)/(BB_VMAX*28):plan.tot/Math.max(1,PB.ms)} }
+      pbDraw.st={rk:hlRk(),d,el,pi,pos:cur,ball:pbDraw.st&&pbDraw.st.ball}; pbDraw.sty0={A:att,D:def,B:ball,h:holder,u,tb,tw,trans:!!cur.trans,k0:acts[0].t}; pbDraw.pos={att:att.map(ab),def:def.map(ab),sA,ball:ab(ball),held,holder,nCl:typeof nCl==='number'?nCl:0,lagM:typeof lagM==='number'?lagM:0,upf:BB_RT?bbVrun()*spanOf(d)*60/Math.max(1,PB.ms)/(BB_VMAX*28):plan.tot/Math.max(1,PB.ms)} }
     const B3=typeof M3!=="undefined"&&M3.rec&&R34&&!tip?pbBall3({d,plan,pi,cur,u,tb,tw,G,acts,na,passes,att,def,in3,brk:cur.trans&&ST?ST.Z.c:null,PT,play:PLAY,sR}):null;
     const ink=kits[home?0:1].fill, dink=kits[home?1:0].fill;
     const scr=att.map(p=>P(W,H,c,p[0],p[1])), crowd=(px,py)=>scr.some(q=>Math.abs(q[0]-px)<r*5&&Math.abs(q[1]-py)<r*2.6);
@@ -600,5 +606,5 @@ const HL_SPORT=(function(){
     const S0=shownAt(L); if(S0&&S0.at&&D.indexOf(S0.d)<0)one(S0.d,S0.at);
     const TT={}; [g.home,g.away].forEach(tm=>{ const R=Object.values(rows).filter(r=>r.tm===tm), s=k=>R.reduce((t,r)=>t+(r[k]||0),0); TT[tm]=[["Points",s("pts")],["Rebounds",s("reb")],["Steals",s("stl")],["Threes made",s("tpm")]] });   // round 121: team totals
     const T=lsOut(rows,(a,b)=>b.pts-a.pts||b.reb-a.reb,r=>r.pts||r.reb||r.stl?`${r.pts} pts, ${r.reb} reb${r.stl?", "+r.stl+" stl":""}${r.tpm?", "+r.tpm+" 3PM":""}`:""); T.__team=TT; T.__rows=rows; return T }
-  return {liveStats, liveLines, ftLine, pbCommon, blkOf:(d,pi)=>{ const q=pbPlan(d).P[pi]; return !!q&&q.acts.some((a,k)=>isBlk(a,d,pi,k)) }, kindOf:(d,pi)=>{ const q=pbPlan(d).P[pi], a=q&&q.acts[0]; return !q||!q.trans?"":isOop(a,d,pi,0,true)?"oop":isChs(a,d,pi,0,true)?"chase":"brk" }, now:()=>pbDraw._now||null, drawPos:()=>pbDraw.pos||null, pbSpan:spanOf, pbPlan, reveal:0.86, collapseIdle:true, ambient:true, whole:true, leadIn:true, fullMs:13000, playback, gameAt:el=>pbShare(live.pb.d,pbPlan(live.pb.d),el/Math.max(1,live.pb.ms))[0], namesOf, m3:"basketball", aspect:0.54, clips, pitch, idle, frame, headClock, allLabel:"Every big basket", fullLabel:"Full game", goalsLabel:"Crunch time"};
+  return {liveStats, liveLines, ftLine, pbCommon, blkOf:(d,pi)=>{ const q=pbPlan(d).P[pi]; return !!q&&q.acts.some((a,k)=>isBlk(a,d,pi,k)) }, kindOf:(d,pi)=>{ const q=pbPlan(d).P[pi], a=q&&q.acts[0]; return !q||!q.trans?"":isOop(a,d,pi,0,true)?"oop":isChs(a,d,pi,0,true)?"chase":"brk" }, now:()=>pbDraw._now||null, drawPos:()=>pbDraw.pos||null, styNow:()=>pbDraw.sty0||null, pbSpan:spanOf, pbPlan, reveal:0.86, collapseIdle:true, ambient:true, whole:true, leadIn:true, fullMs:13000, playback, gameAt:el=>pbShare(live.pb.d,pbPlan(live.pb.d),el/Math.max(1,live.pb.ms))[0], namesOf, m3:"basketball", aspect:0.54, clips, pitch, idle, frame, headClock, allLabel:"Every big basket", fullLabel:"Full game", goalsLabel:"Crunch time"};
 })();

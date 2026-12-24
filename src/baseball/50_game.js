@@ -425,6 +425,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     // engine 17 (round 94): the plan your lineup suits, through its own outcomes (one-sided: twice the gap's log-odds a point)
     if(planAmpV()){ p.s1*=BS17.g; p.s2*=BS17.g; p.s3*=BS17.g; p.hr*=BS17.g; p.bb*=BS17.g }
     bsWxP(p);   /* round 153: the weather, on how far the ball carries */
+    if(ENGINE_V>=59.5){ p.s1*=BSL.hit; p.s2*=BSL.hit }   /* the runs that come home on wild pitches are paid for here */
     if(ctx.lz&&planAmpV()){ const pl=st.mode[bat], E=ctx.spz&&humans[bat]&&planVsV()?planVsTot(bsFitZ(ctx.lz[bat],pl),-bsVsZ(ctx.spz[fs],pl),BS17.cap):bsFitZ(ctx.lz[bat],pl), xe=2*E*BS.edge,   /* engine 23: a person's plan against the day's starter */ w=BS17.w, Ef=ctx.spz&&humans[fs]&&planVsV()?planVsTot(bsFitZ(ctx.lz[fs],st.mode[fs]),-bsVsZ(ctx.spz[bat],st.mode[fs]),BS17.cap):bsFitZ(ctx.lz[fs],st.mode[fs]),
         xg=(1-w)*BS17.u*((1-BS17.d)*xe-BS17.d*2*Ef*BS.edge);
       if(xg){ p.s1*=Math.exp(xg*2.2); p.s2*=Math.exp(xg*2.2); p.hr*=Math.exp(xg*2.2); p.bb*=Math.exp(xg*2.2); p.k*=Math.exp(-xg*1.6) }
@@ -891,7 +892,8 @@ const BS_SPEED=[["fast",0.08],["fast",0.08],["fast",0.08],["average",0],["averag
 const BS_ARM=[["a strong arm",-0.08],["a strong arm",-0.08],["a strong arm",-0.08],["an average arm",0],["an average arm",0],["an average arm",0],["an average arm",0],["an average arm",0],["a weak arm",0.06],["a weak arm",0.06]];
 function bsSpeed(nm,a){ if(a&&a.spd!=null)return bsSpeedAt(a.spd); return bsV6()?BS_SPEED6[strHash("spd|"+(nm||""))%20]:BS_SPEED[strHash("spd|"+(nm||""))%10] }
 /* engine 6: how often the computer sends him, a chance (runner on first, second open, under two out) */
-function bsTryRate(nm,a){ const k=bsSpeed(nm,a)[2]; return (k==="burn"?BS6.burn:k==="fast"?BS6.fast:k==="avg"?BS6.avg:0)*(bsV44()?BS44_TRY:1) }
+function bsTryRate(nm,a){ const k=bsSpeed(nm,a)[2]; if(ENGINE_V>=59.5)return BSL[k]&&k!=="hit"?BSL[k]:0;   /* 24 December: the burners ran on nearly every chance (a leader with 100, where the majors' has 45 to 70) and the rest hardly at all */
+  return (k==="burn"?BS6.burn:k==="fast"?BS6.fast:k==="avg"?BS6.avg:0)*(bsV44()?BS44_TRY:1) }
 /* engine 44: real men's running read from their steals alone (Baserunning from them too, where 43 drew it), so fewer read fast:
    steal attempts 0.74 a side to 0.69 (bs-players, MLB 2024 about 0.95); the computer sends a little more often */
 const BS44_TRY=1.1;
@@ -939,7 +941,7 @@ function bsCountLoose(st,bat,fs,nm,pn,earned,half){ const B=bsBoxSide(st,bat), F
   if(F.respK!==half){ F.resp={}; F.respK=half } const who=(F.resp||{})[nm]; if(who){ if(earned){ const Q=F.pit[who]=F.pit[who]||{outs:0,er:0,k:0,bb:0}; Q.er++ } delete F.resp[nm] }
   F.pit[pn]=F.pit[pn]||{outs:0,er:0,k:0,bb:0}; const after=fs==="home"?st.h-st.a:st.a-st.h, before=after+1; F.seq.push([pn,before,after]); if(before>=0&&after<0){ const own=B.seq[B.seq.length-1]; B.aheadP=own?own[0]:null; F.behind=pn } }
 /* the rates, a chance with men on (engine 59.5): the majors' about 0.35 wild pitches, 0.05 passed balls and 0.07 pickoffs a side a game */
-const BSL={wp:0.0196,pb:0.0034,home:0.62,po:0.0095,s3:0.11};
+const BSL={wp:0.0196,pb:0.0034,home:0.62,po:0.0095,s3:0.11,hit:0.985,burn:0.16,fast:0.27,avg:0.25};
 function bsCountOuts(st,fs,pn,n){ if(n>0){ const F=bsBoxSide(st,fs), P=F.pit[pn]=F.pit[pn]||{outs:0,er:0,k:0,bb:0}; P.outs+=n } }
 function bsCountSteal(st,side,ok,nm){ const B=bsBoxSide(st,side); if(ok&&nm){ const b=B.bat[nm]=B.bat[nm]||{ab:0,h:0,hr:0,rbi:0,r:0,bb:0,sb:0,k:0}; b.sb++ } }
 function bsBoxDone(st){
