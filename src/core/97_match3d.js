@@ -650,7 +650,7 @@ function m3Man(q,w,T,dt,B,own){
   // which way he faces: the way he runs, or the ball when he's slow or backing off from it
   const inRow=!!(M3.op&&M3.show.hint&&M3.show.hint.op&&!M3.show.hint.fin&&o.dir!=null), toB=inRow?o.dir:B?Math.atan2(B[2]-p[1],B[0]-p[0]):o.dir!=null?o.dir:0, run=Math.atan2(s.vz,s.vx), back=Math.abs(Math.atan2(Math.sin(run-toB),Math.cos(run-toB)));
   /* he makes up his mind which way to face and sticks to it: no flicker at the edge of a speed; and nobody backs up faster than a man can */
-  const go0=K==="basketball"&&foe?3.6:2.3, bk1=K==="football"?4.2:3.3; s.fw=s.fw?sp>go0-0.6:sp>go0; s.bp=back>1.75&&sp<(s.bp?bk1:bk1-0.5); if(q.pr==="t"||q.pr==="r"){ s.bp=false; s.fw=sp>(s.fw?0.8:1.3) }   /* a man on a route runs it: he looks back for the ball with his head */
+  const aw=K==="soccer"&&!keeper&&B?m3ck((Math.hypot(B[0]-p[0],B[2]-p[1])-9)/14,0,1):0; /* with the ball far off he jogs the way he is going and turns his head to it; he squares up and shuffles only when it is near */ const go0=(K==="basketball"&&foe?3.6:2.3)-0.95*aw, bk1=(K==="football"?4.2:3.3)-1.5*aw; s.fw=s.fw?sp>go0-0.6:sp>go0; s.bp=back>1.75&&sp<(s.bp?bk1:bk1-0.5); if(q.pr==="t"||q.pr==="r"){ s.bp=false; s.fw=sp>(s.fw?0.8:1.3) }   /* a man on a route runs it: he looks back for the ball with his head */
  
   const fin=M3.op&&M3.show.hint&&M3.show.hint.fin; if(fin){ s.bp=false; s.fw=sp>0.45 }   /* the game is over: he looks where he walks, not where the ball was */
   let want=mine||(s.fw&&!s.bp)?(sp>0.8?run:(s.ang==null?toB:s.ang)):toB; if(q.pr==="q"||q.pr==="h"){ /* the passer: back from the line with his shoulder to it and his eyes up the field, set, and reading from side to side; on a run he turns only to put the ball in the back's belly */
