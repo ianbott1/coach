@@ -8869,6 +8869,21 @@ man-frames (11.7% before), so `sc-motion`'s hockey bar went from 12 to 12.5.
 
 **Open:** `call-impact` (12 games whose replay ends on another score, live too), and the 3D faults at the end of the audit document.
 
+## Round 175 (24 December 2026): a caller, real crowds, players who move; engine 59 unchanged
+
+The night of 23 December and the morning after, built from `3326ced6`. Tester note: `docs/TESTERS-round175.md`. 3D is still off until a player asks for it. `voice/`
+(the caller's recordings, 16 MB, fetched a sport and a name at a time) is published for the first time.
+
+**Checks on the released pages:** the seven parse; the root equals `dist/site`; stamps on all seven title screens; no page would show the "newer version" banner;
+`confirm-taps` 195 of 195; 28 phone screens read by eye; in each sport a 3D match opened, was played to its end and entered in the record, with no page error and no
+missing file, over http with the recordings loading. The seven short references match. Tests of what the night changed ran piece by piece on the way and again
+on this build (basketball, hockey, soccer's motion, the 3D tests, `highlights`, `hk-ot`).
+
+**Long references:** out of date since the "Games" heading beside a career's seasons; not re-recorded (Ian's call). Read season by season against round 174's live
+pages, see the field list in the release commit's follow-up.
+
+**Not checked: a real phone, and sound by ear.**
+
 ## Round 174 (23 December 2026): the 3D match rebuilt; engine 59 unchanged
 
 What changed is in the two sections below this one (the 3D playtest, and the night of 22 December) and, scored against telecasts, in `docs/BROADCAST-SCORES.md`.
