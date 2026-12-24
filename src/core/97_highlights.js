@@ -639,6 +639,14 @@ function hlCaption(x,W,H,top,bottom,ink){
   if(top)hlTicker(x,W,H,top,8);
   if(bottom){ if(HLK.bText!==bottom){ HLK.bText=bottom; HLK.b0=HLK.now } const s=Math.max(0,(HLK.now-(HLK.b0||HLK.now))/1200);
     hlBanner(x,W,H,bottom,ink&&ink!=="#fff"?{fill:ink}:null,s) } else HLK.bText=null }
+/* a man goes to his place with his weight behind him (24 December 2026): his speed builds and fades as legs allow, where he used to be at full pace in one picture and stopped in the next. o: where he is, V: his
+   velocity (kept), q: his place now, q0: his place a moment ago, dt seconds, cap his top speed, acc how hard he can push off. All in metres. hlArrive: the man a pass is going to, there as it is, tl seconds from now */
+function hlFollow(o,V,q,q0,dt,cap,acc){ if(dt<=0)return o; let fx=0, fy=0; const go=q0&&Math.hypot(q[0]-q0[0],q[1]-q0[1])<=cap*dt; if(go){ fx=(q[0]-q0[0])/dt; fy=(q[1]-q0[1])/dt } const n=Math.min(24,Math.ceil(dt/0.034)), h=dt/n; let x=o[0], y=o[1], vx=V[0], vy=V[1];
+  for(let i=1;i<=n;i++){ const cx=q[0]-fx*(dt-i*h)-x, cy=q[1]-fy*(dt-i*h)-y, m=Math.hypot(cx,cy)||1e-6, g=Math.min(1,h*8); V[2]+=(fx-V[2])*g; V[3]+=(fy-V[3])*g; const w=Math.min(cap,Math.sqrt(1.3*acc*m),m*5)/m; let ax=V[2]+cx*w, ay=V[3]+cy*w; const k=Math.hypot(ax,ay); if(k>cap){ ax*=cap/k; ay*=cap/k } ax-=vx; ay-=vy; const a=Math.hypot(ax,ay); if(a>acc*h){ ax*=acc*h/a; ay*=acc*h/a } vx+=ax; vy+=ay; x+=vx*h; y+=vy*h }
+  V[0]=vx; V[1]=vy; return [x,y] }
+function hlArrive(o,V,p,tl,dt,cap,acc){ if(dt<=0)return o; const n=Math.min(24,Math.ceil(dt/0.034)), h=dt/n; let x=o[0], y=o[1], vx=V[0], vy=V[1];
+  for(let i=0;i<n;i++){ const t=Math.max(0.12,tl+dt-i*h); let ax=3*(p[0]-x-vx*t)/t/t, ay=3*(p[1]-y-vy*t)/t/t; const a=Math.hypot(ax,ay); if(a>acc){ ax*=acc/a; ay*=acc/a } vx+=ax*h; vy+=ay*h; const k=Math.hypot(vx,vy); if(k>cap){ vx*=cap/k; vy*=cap/k } x+=vx*h; y+=vy*h }
+  V[0]=vx; V[1]=vy; V[2]=V[3]=0; return [x,y] }
 const hlEase=t=>t<0?0:t>1?1:t*t*(3-2*t);
 const hlLerp=(a,b,t)=>a+(b-a)*t;
 /* colours not close to any of these (the keepers', away from both sides') */
