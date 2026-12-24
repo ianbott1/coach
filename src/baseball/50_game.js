@@ -626,6 +626,26 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
   const steal=(side)=>{ const ok=rng.r()<bsStealP(onFirst[side],catcherOf(other(side)),atOf(side,onFirst[side]),atOf(other(side),catcherOf(other(side))),atOf(other(side),pitN(other(side)))); const b=H.b; b[0]=0; if(ok){ b[1]=1; H.bn[1]=H.bn[0] } H.bn[0]=null; if(!ok){ H.outs++; st.lastOut=null } H.ev.push({k:ok?"sb":"cs",side:side,u:rng.int(100),inn:inn(),nm:onFirst[side]});
     if(D&&D.pl)D.pl.push({t:ok?"sb":"cs",s:side==="home"?0:1,nm:onFirst[side],outs:H.outs,post:[H.b[0]?H.bn[0]:null,H.b[1]?H.bn[1]:null,H.b[2]?H.bn[2]:null],h:st.h,a:st.a});
     bsCountSteal(st,side,ok,onFirst[side]); st.k26++; if(!ok){ const Xf=st.S[other(side)]; bsCountOuts(st,other(side),Xf.v26?(Xf.cur?Xf.cur.n:Xf.sp.n):Xf.closer?"closer":Xf.pen?"bullpen":Xf.sp.n,1); if(Xf.cur)Xf.cur.outs++ } };
+  /* engine 59.5 (24 December 2026, Ian: "make sure that passed balls, wild pitches, pick offs are all part of the game"): what happens between the at-bats. A pitch that gets away moves the men
+     up a base (the pitcher's control, the catcher's blocking), a man leaning is picked off (the pitcher's move against how big a lead his legs let him take), and a quick man on second goes for
+     third. Each is one line in the full match's log, shown as a play of its own */
+  const bsLoose=()=>{ if(ENGINE_V<59.5||!H||H.outs>=3)return; const bat=H.bat, fs=H.fs, b=H.b; if(!(b[0]||b[1]||b[2]))return;
+    const pn=pitN(fs), cn=catcherOf(fs), pa_=atOf(fs,pn)||{}, ca=atOf(fs,cn)||{}, Z=v=>v==null?0:Math.max(-2.5,Math.min(2.5,bsZ(v))), pd=pa_.d||{}, cd=ca.d||{};
+    const on=()=>[b[0]?H.bn[0]:null,b[1]?H.bn[1]:null,b[2]?H.bn[2]:null], run0=bat==="home"?st.h:st.a, pre=on(), log=q=>{ st.k26++; if(D&&D.pl)D.pl.push(Object.assign({s:bat==="home"?0:1,p:pn,c:cn,pre,post:on(),outs:H.outs,runs:(bat==="home"?st.h:st.a)-run0,h:st.h,a:st.a},q)) };
+    const outBy=()=>{ H.outs++; st.lastOut=null; bsCountOuts(st,fs,pn,1); const Xf=st.S[fs]; if(Xf.cur)Xf.cur.outs++ };
+    /* the pickoff: at first, where the big leads are */
+    if(b[0]&&!b[1]){ const nm=H.bn[0], k=bsSpeed(nm,atOf(bat,nm))[2], pr=BSL.po*(k==="burn"?1.9:k==="fast"?1.4:k==="avg"?0.8:0.35)*Math.exp(0.045*((pd.pko||0)+(pd.hld||0)));
+      if(rng.r()<pr){ b[0]=0; H.bn[0]=null; outBy(); H.ev.push({k:"po",side:fs,u:rng.int(100),inn:inn(),nm:pn,r1:nm}); log({t:"po",nm}); return } }
+    /* second to third */
+    if(b[1]&&!b[2]&&H.outs<2){ const nm=H.bn[1], ar=atOf(bat,nm), k=bsSpeed(nm,ar)[2], pr=(k==="burn"?BSL.s3:k==="fast"?BSL.s3*0.45:0)*bsTacG(bat);
+      if(pr>0&&rng.r()<pr){ const ok=rng.r()<Math.min(0.93,bsStealP(nm,cn,ar,ca,pa_)+0.03); b[1]=0; H.bn[1]=null; if(ok){ b[2]=1; H.bn[2]=nm }else outBy(); H.ev.push({k:ok?"sb":"cs",to:3,side:bat,u:rng.int(100),inn:inn(),nm}); log({t:ok?"sb":"cs",to:3,nm}); bsCountSteal(st,bat,ok,nm); return } }
+    /* the one that gets away */
+    const wp=BSL.wp*Math.exp(-0.32*Z(pa_.ctl)-0.03*(cd.blk||0)-0.12*Z(ca.fld)), pb=BSL.pb*Math.exp(-0.05*(cd.blk||0)-0.3*Z(ca.fld)), u=rng.r(); if(u>=wp+pb)return;
+    const kind=u<wp?"wp":"pb", third=b[2]?H.bn[2]:null, go=!third||rng.r()<BSL.home; let sc=null;
+    if(third&&go){ b[2]=0; H.bn[2]=null; sc=third } if(!b[2]&&b[1]){ b[2]=1; H.bn[2]=H.bn[1]; b[1]=0; H.bn[1]=null } if(!b[1]&&b[0]){ b[1]=1; H.bn[1]=H.bn[0]; b[0]=0; H.bn[0]=null }
+    if(JSON.stringify(on())===JSON.stringify(pre))return;   /* nobody could move: it is only a ball in the dirt */
+    if(sc){ score(1); bsCountLoose(st,bat,fs,sc,pn,kind==="wp",inn()+bat) }
+    H.ev.push({k:kind,side:bat,u:rng.int(100),inn:inn(),nm:kind==="wp"?pn:cn,n:sc?1:0,r1:sc}); log({t:kind,nm:sc||pre[1]||pre[0]}) };
   st.log=[];
   const apply=(side,dp,v)=>{
     const X=st.S[side];
@@ -730,7 +750,8 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     while(guard++<200){
       if(callsDue())return st.next();
       cpuTurn();
-      if(H.outs<3)doAB();
+      if(H.outs<3)bsLoose();
+      if(H.outs<3&&!walkoff())doAB();
       if(H.outs>=3||walkoff()){
         const wasBat=H.bat; const evs=H.ev; finishHalf();
         if(wasBat==="away"){
@@ -913,6 +934,12 @@ function bsCount(st,bat,fs,nm,o,run0,pre,preB,outs,pn,evs,half){
   // engine 6: the batting side's pitcher of record when it went ahead, and who was pitching when the other fell behind
   if(runs>0&&before>=0&&after<0){ const own=B.seq[B.seq.length-1]; B.aheadP=own?own[0]:null; F.behind=pn }
 }
+/* a run on a wild pitch (earned) or a passed ball (not): his run, nobody's RBI, and the pitcher of record as on any other (bsCount) */
+function bsCountLoose(st,bat,fs,nm,pn,earned,half){ const B=bsBoxSide(st,bat), F=bsBoxSide(st,fs), x=B.bat[nm]=B.bat[nm]||{ab:0,h:0,hr:0,rbi:0,r:0,bb:0,sb:0,k:0}; x.r++;
+  if(F.respK!==half){ F.resp={}; F.respK=half } const who=(F.resp||{})[nm]; if(who){ if(earned){ const Q=F.pit[who]=F.pit[who]||{outs:0,er:0,k:0,bb:0}; Q.er++ } delete F.resp[nm] }
+  F.pit[pn]=F.pit[pn]||{outs:0,er:0,k:0,bb:0}; const after=fs==="home"?st.h-st.a:st.a-st.h, before=after+1; F.seq.push([pn,before,after]); if(before>=0&&after<0){ const own=B.seq[B.seq.length-1]; B.aheadP=own?own[0]:null; F.behind=pn } }
+/* the rates, a chance with men on (engine 59.5): the majors' about 0.35 wild pitches, 0.05 passed balls and 0.07 pickoffs a side a game */
+const BSL={wp:0.0196,pb:0.0034,home:0.62,po:0.0095,s3:0.11};
 function bsCountOuts(st,fs,pn,n){ if(n>0){ const F=bsBoxSide(st,fs), P=F.pit[pn]=F.pit[pn]||{outs:0,er:0,k:0,bb:0}; P.outs+=n } }
 function bsCountSteal(st,side,ok,nm){ const B=bsBoxSide(st,side); if(ok&&nm){ const b=B.bat[nm]=B.bat[nm]||{ab:0,h:0,hr:0,rbi:0,r:0,bb:0,sb:0,k:0}; b.sb++ } }
 function bsBoxDone(st){

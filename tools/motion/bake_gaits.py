@@ -30,7 +30,8 @@ BB=basis(P,range(1,NH+1)); ls=lambda y:np.linalg.lstsq(BB,np.array(y),rcond=None
 c={k:v.copy() for k,v in run['c'].items()}; c['f'],c['u'],c['p']=ls(f),ls(u),ls(p)
 hy=0.9+0.022*-np.cos(4*np.pi*(P-duty/2)); c['hy']=ls(hy); c['lean'][0]=0.13
 for k in ('py','tw'): c[k][1:]*=1.25
-for k in ('af','ar','au','hf','hr','hu'): c[k][1:]*=1.22
+from arms import arms,RUN,SPRINT
+for q,w in ((run['c'],RUN),(c,SPRINT)): q.update({k:np.array(v) for k,v in arms(D['c'],*w).items()})
 sprint=dict(f='built',T=L/8.5,L=L,v=8.5,duty=duty,c=c,err=0)
 S=500; out={}
 for n,g in (('walk',walk),('jogA',A),('jogB',B),('jogC',C),('jogD',D),('run',run),('drive',drive),('sprint',sprint)):

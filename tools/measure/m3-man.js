@@ -1,7 +1,7 @@
 /* One man, close up, frame by frame (23 December 2026; Ian: "quarterbacks look like they are throwing underhanded").
    A camera beside whoever does the thing asked for, and a strip of pictures of him before and after it.
      DIST=<dir> node tools/measure/m3-man.js <page> <team> <out prefix> <what> [strips 4] [seed 11] [skip seconds 0]
-   what: ev:rel  ev:get  ev:fall ... an event of the 3D view (label with ev:rel:QB) | pose:bat pose:pitch ... a pose | own: the man with the ball
+   what: ev:rel  ev:get  ev:fall ... an event of the 3D view (label with ev:rel:QB) | pose:bat pose:pitch ... a pose | own: the man with the ball | run, run:bat: a man at full stride
    ANG=side|front|back|other (from which side of him)  ONLY=td,fg  FORCE=FG,TD  GAP=<frames between pictures 2>  N=<pictures 12>  LEAD=<seconds before 0.5> */
 const {chromium}=require('playwright'), fs=require('fs'), path=require('path');
 const [,,pg,team,out,what='ev:rel',strips='4',seed='11',skip='0']=process.argv, DIST=path.resolve(process.env.DIST||path.join(__dirname,'..','..','dist'));
@@ -17,6 +17,7 @@ const cap=fs.readFileSync(path.join(__dirname,'m3-capture.js'),'utf8'), clock=/a
     window.m3Cam=function(w,T,dt,men,bl){ const c=cam0.apply(this,arguments); let id=null, t=0; W.on=0; W.fr=(W.fr||0)+1;
       if(kd==='ev'){ let e=null; M3.evs.forEach(v=>{ const d=T-v.t; if(v.kind!==nm||d<-lead||d>0.75)return; const q=men.find(m=>m.id===v.id); if(!q||lab&&!(q.o&&(q.o.label===lab||q.pr===lab))||window.__skip&&window.__skip.includes(q.pose||'none')||window.__ps&&!v.ps)return; if(!e||Math.abs(d)<Math.abs(T-e.t))e=v }); if(e){ id=e.id; t=T-e.t; W.key=id+'@'+Math.round(e.t*5) }  M3.evs.forEach(v=>{ const q=men.find(m=>m.id===v.id), z=v.kind+':'+(q&&q.o&&q.o.label||'')+':'+(q&&q.pr||''); W.kinds=W.kinds||{}; W.kinds[z]=(W.kinds[z]||0)+1 }) }
       else if(kd==='pose'){ const q=men.find(m=>m.pose===nm&&(!lab||lab!=='u'||m.pu>0)); if(q){ id=q.id; t=Array.isArray(q.pv)?q.pv[0]:q.pv!=null?q.pv:q.pu; W.key=nm } }
+      else if(kd==='run'){ /* a man at full stride, the same one while he runs; run:bat the side at bat */ const F0=q=>W.men[q.id]&&W.men[q.id].sp>(W.rid===q.id?4.2:6)&&(nm!=='bat'||q.kit&&q.kit.fill===M3.bat); let q=men.find(m=>m.id===W.rid&&F0(m)); if(!q)q=men.filter(F0)[0]; W.rid=q?q.id:null; if(q){ id=q.id; t=0; W.key=q.id+'r' } }
       else { const o=W.lo; const q=o&&men.find(m=>m.id===o); if(q){ id=o; t=0; W.key=o } }
       if(!id)return c; const q=W.men[id], P0=m3Pos(id,T), P=q&&q.w?[q.w[0],q.w[1]]:P0; if(!P)return c; if(W.cid!==W.key){ W.cid=W.key; W.a=q&&q.ang||0; W.P=P.slice() } const da=q&&q.ang!=null?Math.atan2(Math.sin(q.ang-W.a),Math.cos(q.ang-W.a)):0; if(kd!=='pose')W.a+=da*0.12;
       W.P=[W.P[0]+(P[0]-W.P[0])*0.5,W.P[1]+(P[1]-W.P[1])*0.5]; const a=W.a+({side:Math.PI/2,other:-Math.PI/2,front:0.35,back:Math.PI-0.35}[ang]||0), D=5.2, k=(w.C.men||1)*1.05; W.on=1; W.id=id; W.tt=t; W.lf=W.fr; if(window.__LOG)window.__LOG(id,t);

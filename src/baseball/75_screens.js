@@ -30,8 +30,10 @@ function bsEventText(g,e){
     return {team:tm,tag:"RUN",text:e.hit?`${who} ${e.n>1?`drives in ${["","one","two","three"][e.n]||e.n} with`:"brings one home with"} a ${HIT_WORD[e.hit]}`:e.gb?`${who} grounds out, and a run scores`:`${who} lifts a sacrifice fly: a run scores`} }
   if(e.k==="kk")return {team:tm,tag:"",text:pickOf(KK_LINE,u)(e.on>=3?"the bases loaded":"two on")};
   if(e.k==="dp")return {team:tm,tag:"",text:pickOf(DP_LINE,u)};
-  if(e.k==="sb")return {team:tm,tag:"SB",text:`${who} steals second`};
-  if(e.k==="cs")return {team:tm,tag:"CS",text:`${who} is thrown out stealing`};
+  if(e.k==="sb")return {team:tm,tag:"SB",text:`${who} steals ${e.to===3?"third":"second"}`};
+  if(e.k==="cs")return {team:tm,tag:"CS",text:`${who} is thrown out stealing${e.to===3?" third":""}`};
+  if(e.k==="po")return {team:tm,tag:"OUT",text:`${who} picks ${e.r1||"the runner"} off first`};
+  if(e.k==="wp"||e.k==="pb"){ const w=e.k==="wp"?`a wild pitch from ${who}`:`a passed ball gets by ${who}`; return {team:tm,tag:e.n?"RUN":"",text:e.n?`${e.r1} scores on ${e.k==="wp"?w:"a passed ball: it gets by "+who}`:e.k==="wp"?"move up on "+w:"move up: "+w} }
   if(e.k==="ph")return {team:tm,tag:"",text:e.nm?`${e.nm} pinch-hits${e.was?" for "+e.was:""}`:`send up a pinch hitter`};
   // engine 26: the pitching change and the intentional walk
   if(e.k==="pc")return {team:tm,tag:"",text:`Pitching change: ${e.nm} (${BS26_ROLE[e.role]||"relief"}, ${e.th==="L"?"left":"right"}-handed)${e.was?" replaces "+e.was:""}`};
@@ -47,7 +49,7 @@ function rowsOf(g,drives){
     let sh=d.sh-(d.h||0), sa=d.sa-(d.a||0);
     const lab=segLabel(d);
     (d.ev||[]).forEach(e=>{ const t=bsEventText(g,e); if(!t.text)return;
-      if(e.k==="hr"||e.k==="rbi"){ if(e.side==="home")sh+=e.n||1; else sa+=e.n||1 }
+      if(e.k==="hr"||e.k==="rbi"||((e.k==="wp"||e.k==="pb")&&e.n)){ if(e.side==="home")sh+=e.n||1; else sa+=e.n||1 }
       rows.push({m:lab,team:t.team,tag:t.tag,text:t.text,h:Math.min(sh,d.sh),a:Math.min(sa,d.sa),goal:e.k==="hr"}) });
     // a quiet inning says so now and then
     if(!(d.ev||[]).length&&(d.seg%3===1))rows.push({m:lab,team:"",tag:"",text:QUIET_LINE[(strHash((g.home||"")+(g.away||""))+d.seg)%QUIET_LINE.length],h:d.sh,a:d.sa,cue:true});
@@ -191,7 +193,7 @@ function bsLineupHTML(){ try{
   const seen={home:{},away:{}}, lastSlot={home:null,away:null}; let last=null;
   SH.forEach(q=>{ if(!q)return;
     if(q.t==="pa"&&q.slot!=null){ const sd=q.s===0?"home":"away", sl=((q.slot%9)+9)%9; seen[sd][sl]=q.nm; lastSlot[sd]=sl }
-    if(q.t==="pa"||q.t==="sb"||q.t==="cs")last=q });
+    last=q });
   const was=last?(last.s===0?"home":"away"):"away", side=last&&(last.outs||0)>=3?(was==="home"?"away":"home"):was;
   const tm=g[side], opp=g[side==="home"?"away":"home"];
   const at=lastSlot[side]==null?0:(lastSlot[side]+1)%9;
