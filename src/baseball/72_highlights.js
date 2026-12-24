@@ -560,7 +560,7 @@ const HL_SPORT=(function(){
       if(C.ps&&C.k!=="change")tot+=pbDraw._thrown||0;
       pcTxt=` · ${sur(pn)} ${tot}p`; pbDraw.pc=tot }
     const clock=`${half==="Top"?"▲":"▼"}${inn} · ${outs} out${pcTxt}`;
-    if(M3.rec){ const [cb,cs]=batOn&&C.ps?bsCount(C.ps,Math.min(pbDraw._thrown||0,C.nPre)):[0,0]; hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:`${half==="Top"?"▲":"▼"}${inn}`,bs:{on:on.map(v=>!!v),outs,cnt:batOn&&C.ps?cb+"-"+cs:""}}); if(!batOn)hlTicker(x,W,H,top,8.01) }
+    if(M3.rec){ const [cb,cs]=batOn&&C.ps?bsCount(C.ps,Math.min(pbDraw._thrown||0,C.nPre)):[0,0]; hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:`${half==="Top"?"▲":"▼"}${inn}`,bs:{on:on.map(v=>!!v),outs,cnt:batOn&&C.ps?cb+"-"+cs:""}}); if(!batOn)hlTicker(x,W,H,top,8.01); else if(typeof voxHear==="function")M3.hud.push(()=>voxHear("T",top)) }   /* the count is in the bug and the pitch beside it; the commentator calls it as it changes there */
     else { hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:clock}); hlTicker(x,W,H,top,8.01) }
     if(end){ const k2=ci+"|"+end; if(pbDraw._b!==k2){ pbDraw._b=k2; pbDraw._b0=Date.now() } hlBanner(x,W,H,end,endInk&&endInk!=="#fff"?{fill:endInk}:null,Math.max(0,(Date.now()-pbDraw._b0)/1200)) }
     // round 111 (Ian: a play by play in every sport, synced): each at-bat once it's decided, steals as they happen

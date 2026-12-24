@@ -25,7 +25,9 @@ def pieces(w,k):
 def trim(w):
     s=segs(w,60,.03); return w[max(0,(s[0][0]-3)*h):(s[-1][1]+8)*h] if s else w
 def spoken(x):
-    for a,b in (("NY ","New York "),("LA ","Los Angeles "),("St. ","Saint "),("A&M","A and M")): x=x.replace(a,b)
+    for a,b in (("NY ","New York "),("LA ","Los Angeles "),("St. ","Saint "),("A&M","A and M"),("Ga State","Georgia State"),("(OH)","of Ohio")): x=x.replace(a,b)
+    for a,b in ((" Mich"," Michigan"),(" Tenn"," Tennessee"),(" Ky"," Kentucky"),(" Ill"," Illinois"),(" Car"," Carolina"),(" St"," State"),("Georgia South","Georgia Southern")):   # the short forms on the page, said in full
+        if x.endswith(a): x=x[:-len(a)]+b
     return x
 def many(L,d,tag,k="rc"):
     todo=[x for x in L if not os.path.exists(S+d+'/'+hid(x)+'.wav')]; q=[(todo[i:i+6],0) for i in range(0,len(todo),6)]; bad=[]; t0=time.time(); n=0

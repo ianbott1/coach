@@ -62,6 +62,13 @@ def build(league="cfb"):
     for m in mods:
         print("   ", os.path.relpath(m, SRC))
 
+def voice(out):
+    """The commentator's recordings (voice/ at the root, made by tools/voice) go beside the pages: a page fetches its sport's lines and the names in the match."""
+    import shutil
+    src = os.path.join(HERE, "voice")
+    if os.path.isdir(src):
+        shutil.copytree(src, os.path.join(out, "voice"), dirs_exist_ok=True)
+
 def site():
     """Every game, and src/landing.html as index.html, in dist/site/."""
     import re, shutil
@@ -74,6 +81,7 @@ def site():
     icon = re.search(r'<link rel="icon" href="([^"]*)">', head).group(1)
     page = open(os.path.join(SRC, "landing.html"), encoding="utf-8").read()
     page = page.replace("<!--ICON-->", '<link rel="icon" href="%s">' % icon).replace("<!--ICONURL-->", icon)
+    voice(out)
     # each game's build stamp on the landing page, so a tester can check the site is current
     import hashlib
     stamps = []
@@ -95,4 +103,4 @@ def site():
 
 if __name__ == "__main__":
     arg = sys.argv[1] if len(sys.argv) > 1 else "cfb"
-    site() if arg == "site" else build(arg)
+    site() if arg == "site" else (build(arg), voice(os.path.join(HERE, "dist")))

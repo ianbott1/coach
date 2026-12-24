@@ -865,11 +865,11 @@ const HL_SPORT=(function(){
      then the whistle. The drive's clip runs the sum on the full match's pace (fullRT). */
   const FB_PRE=3.4, FB_POST=2.6;   /* 22 December 2026 (Ian: "it usually doesn't actually show someone get tackled to the ground"): the film cut to the next snap 0.6 s after the whistle and he was still on his way down; the 0.6 s come off the walk back */
   function fbPlayS(pl){ const g=Math.abs(pl.g||0); return pl.t==="pen"?2.4:pl.t==="run"?2.4+g/7:pl.t==="scr"?3.2+g/8:pl.t==="sack"?2.8:pl.t==="pass"?3+g/9:pl.t==="inc"?3.5:3 }
-  function fbTimes(c){ let at=0; c.pT=c.plays.map(pl=>{ const a=fbPlayS(pl), w=FB_PRE+a+FB_POST, o={at,w,snap:FB_PRE/w,done:(FB_PRE+a)/w}; at+=w; return o }); c.rtS=Math.max(1,at); c.pTot=at }
+  function fbTimes(c){ let at=0; c.pT=c.plays.map(pl=>{ const a=fbPlayS(pl), w=FB_PRE+a+FB_POST, o={at,w,snap:FB_PRE/w,done:(FB_PRE+a)/w}; at+=w; return o }); c.rtS=Math.max(1,at); c.pTot=at; c.needS=c.pT.reduce((t,q,i,A)=>t+q.w-(FB_PRE-0.7)-(i===A.length-1?0:0.35),0) }
   /* what is worth watching (hlReel): each snap from the set to the whistle; the huddle and the walk back are cut */
-  function fbReel(c){ const r=fullRT(); if(c._reel&&c._reel.r===r)return c._reel.W; const n=c.plays.length;
+  function fbReel(c){ const r=hlReelShare(c); if(c._reel&&c._reel.r===r)return c._reel.W; const n=c.plays.length;
     const B=c.plays.map((pl,i)=>{ const q=c.pT[i]; return {a:q.at+FB_PRE-0.7,b:q.at+q.w-(i===n-1?0:0.35),w:i===n-1?9:(pl.fourth?1:0)+(pl.fd?0.3:0)+Math.min(1,Math.abs(pl.g||0)/20)+(pl.t==="sack"||pl.t==="pen"?0.3:0)+((strHash("beat|"+c.tm+"|"+c.start+"|"+i)>>>0)%100)/160} });
-    c._reel={r,W:hlReel(B,0,c.pTot,Math.min(c.pTot,c.pTot*r*1.25),{gap:1.2})}; return c._reel.W }
+    c._reel={r,W:hlReel(B,0,c.pTot,c.pTot*r,{gap:1.2})}; return c._reel.W }
   /* the score bug every football telecast has (23 December), for the 3D view: the quarter and its clock running, the ball's
      side, the down, the spot and the timeouts. The clock is the page's own (fbClockF); the timeouts are the engine's, which
      counts them from the finish on, and nobody has used one before that */
@@ -901,20 +901,29 @@ const HL_SPORT=(function(){
       x.strokeStyle="rgba(80,150,255,.85)"; x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke(); if(los+pl.togo<100){ x.strokeStyle="rgba(242,210,75,.9)"; x.beginPath(); x.moveTo(g1[0],g1[1]); x.lineTo(g2[0],g2[1]); x.stroke() } x.restore() }
     if(pl.t==="pen"){   // the snap, a whistle, a yellow flag at the line; the ball moves on and the chains with it
       const m=(pl.pre?0.22:1)*Math.min(1,s*3)*(1-Math.max(0,(s-0.5)*2)), bxp=los+(u>=done?gain:0);
-      const dP=DE.map((p,k)=>[bxp+p[0]+m*(k<4?-0.6:0.8),p[1]]), oP=OF.map((p,k)=>[bxp+p[0]+m*(k>=6?0.6:k>=2?1.5:0),p[1]]);
+      let dP=DE.map((p,k)=>[bxp+p[0]+m*(k<4?-0.6:0.8),p[1]]), oP=OF.map((p,k)=>[bxp+p[0]+m*(k>=6?0.6:k>=2?1.5:0),p[1]]);
+      /* the 3D view (24 December 2026: both lines stood blocking one another with the ball on the ground, and then came the flag). A false start or a man offside: everybody is set, the guilty man goes, the whistle, and
+         they come up out of their stances. Any other flag: the ball is snapped, the quarterback drops, the receivers are off the line and covered, and it comes in while they play */
+      const F3=typeof M3!=="undefined"&&M3.rec&&!!c.pT, w3p=F3?c.pT[i].w:0, a3=F3?(u-snap)*w3p:0, A3p=F3?(done-snap)*w3p:0, dead3=/False|Offside|Encroach/.test(pl.flag), who3=F3&&dead3?foulBy(c,pl):null, up3=(o,k)=>who3&&o===(pl.own?1:0)&&k===who3.k?0:0.5+((strHash("up|"+c.start+"|"+i+"|"+o+"|"+k)>>>0)%100)/110;
+      let bx3=los, by3=0.5, own3p=0; if(F3){ const ez=v=>hlEase(Math.max(0,Math.min(1,v))), go=gain*ez((a3-A3p-0.1)/Math.max(0.6,(1-done)*w3p-0.2)); bx3=los+go;
+        if(dead3){ const hop=(o,k)=>up3(o,k)===0?(o?-0.8:-1.7)*ez(a3/0.3)*(1-0.75*ez((a3-0.9)/0.9)):0, st=k=>0.5*ez((a3-1-k*0.05)/1.2); dP=DE.map((p,k)=>[los+go+p[0]+hop(0,k)+(k<4?st(k):0),p[1]]); oP=OF.map((p,k)=>[los+go+p[0]+hop(1,k)-(k>=6?st(k-6):0),p[1]]) }
+        else { const ra=Math.max(0,Math.min(a3,2)), rn=v=>v<0.7?v*v/1.4:v-0.35, off3=Math.max(0,a3-2), run=k=>7*rn(Math.max(0,ra-0.06*(k%3)))+1.6*(1-Math.exp(-off3*1.6)), bk=1-ez((a3-A3p)/1.1);
+          oP=OF.map((p,k)=>k===0?[los+go+hlLerp(p[0],Math.min(p[0],-6.6),ez(ra/1.5)),p[1]]:k===1?[los+go+hlLerp(p[0],-4.4,ez(ra/1.3)),hlLerp(p[1],0.5+(p[1]<0.5?-0.05:0.05),ez(ra/1.3))]:k>=6?[los+go+p[0]-1.1*ez(ra/0.9),p[1]]:[los+go+p[0]+run(k)*bk,p[1]]);
+          dP=DE.map((p,k)=>k<4?[los+go+p[0]-0.75*ez((ra-0.1)/0.9),p[1]]:k<7?[los+go+p[0]+2.6*ez(ra/1.6)*bk,p[1]]:[los+go+p[0]+run(k)*0.8*bk,p[1]]); if(a3>0.12&&a3<A3p){ own3p=1; bx3=oP[0][0]; by3=oP[0][1] } } }
       // round 108: a flag's men walk to their places too (the cap below), and leave the next play where they stood
       if(typeof ENGINE_V==="undefined"||ENGINE_V>=22){ const Q=driveFrame.st, dt=Q&&Q.c===c&&Q.rk===hlRk()&&t>=Q.t?(c.pT?(t-Q.t)*c.pTot*FB_VRUN/FB_VMAX:(t-Q.t)*n):-1;
         if(dt>=0&&dt<0.25){ const lim=FB_VMAX*dt, cap=(o,q)=>{ const dx=q[0]-o[0], dy=(q[1]-o[1])*53.3, mm=Math.hypot(dx,dy); return mm>lim&&mm>0?[o[0]+dx*lim/mm,o[1]+dy*lim/mm/53.3]:q }; dP.forEach((q,k)=>dP[k]=cap(Q.def[k],q)); oP.forEach((q,k)=>oP[k]=cap(Q.off[k],q)) }
         driveFrame.st={rk:hlRk(),c,t,off:oP.map(q=>q.slice()),def:dP.map(q=>q.slice())}; driveFrame.pos={off:oP,def:dP,nCl:0,lagM:0,n} }
-      dP.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",c.defN?{num:c.defN[k]}:null) });
-      oP.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)","",c.offN?{num:c.offN[k]}:null) });
-      const [qx,qy]=P(W,H,c,bxp,0.5); hlBall(x,qx,qy,r*0.55,0,null,{kind:"oval",fill:"#8A5428",ring:"#2a1406"});
+      dP.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",c.defN?{num:c.defN[k]}:null); if(F3)pose3(c,0,k,a3<(dead3?up3(0,k):0),!dead3&&a3<2.05) });
+      oP.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)","",c.offN?{num:c.offN[k]}:null); if(F3){ pose3(c,1,k,a3<(dead3?up3(1,k):0),!dead3&&a3<2.05); if(k===0&&own3p)m3Own() } });
+      if(F3&&own3p){ bx3=oP[0][0]; by3=oP[0][1] }
+      const [qx,qy]=F3?P(W,H,c,bx3,by3):P(W,H,c,bxp,0.5); hlBall(x,qx,qy,r*0.55,0,null,{kind:"oval",fill:"#8A5428",ring:"#2a1406"});
       if(u>=snap+0.08){ const k=Math.min(1,(u-snap-0.08)/0.25), [fx,fy]=P(W,H,c,los+1.5,hlLerp(0.15,0.42,k)); x.save(); x.fillStyle="#F2D24B"; x.strokeStyle="rgba(0,0,0,.5)"; x.lineWidth=1;
         const sz=Math.max(5,W/90); x.translate(fx,fy-Math.sin(k*Math.PI)*H*0.08); x.rotate(k*6); x.fillRect(-sz/2,-sz/2,sz,sz); x.strokeRect(-sz/2,-sz/2,sz,sz); x.restore() }
       /* the 3D view: the flag comes in, the whistle, and the referee turns to the stand and makes the call; the game's clock waits for him */
       let ann=0; if(typeof M3!=="undefined"&&M3.rec){ const pw=done-snap, k=Math.min(1,(u-snap-pw*0.25)/(pw*0.45)), up=u>=snap+pw*0.25&&u<done, st=u>=snap+pw*0.78&&u<done?m3Stop("flag|"+i,5600):-1; ann=st>=0;
         const kd=/Personal/.test(pl.flag)?"pf":/interference/.test(pl.flag)?"pi":/contact/.test(pl.flag)?"contact":/False/.test(pl.flag)?"fstart":/Offside|Encroach/.test(pl.flag)?"offside":"hold", yd=Math.abs(gain);
-        m3Hint({los:1,kn:1,dir:c.home?-1:1,pre:0,flag:up?[1.5,Math.max(0,Math.sin(Math.max(0,k)*Math.PI)*2.6+1.4*(1-k)),hlLerp(0.2,0.42,Math.max(0,k))]:null});
+        m3Hint({los:1,kn:1,dir:c.home?-1:1,pre:c.pT&&u<snap,tv:strHash("tv|"+c.tm+"|"+c.start+"|"+i)%9!==0,wk:c.pT&&u<snap?[u*c.pT[i].w,(snap-u)*c.pT[i].w,i,c.home?0:1]:null,flag:up?[1.5,Math.max(0,Math.sin(Math.max(0,k)*Math.PI)*2.6+1.4*(1-k)),hlLerp(0.2,0.42,Math.max(0,k))]:null});
         if(ann)m3Hint({cut:"ref",sig:{k:kd,t:st,t0:0.35,t1:2.7,d2:(c.home?1:-1)*(pl.own?-1:1),id:c._m3k+"|"+i,a:(F9=>pl.flag+(F9?": "+(F9.no!=null?F9.no+" ":"")+F9.nm:""))(foulBy(c,pl)),b:(pl.own?c.tm:c.opp)+", "+yd+" yard"+(yd===1?"":"s")+(pl.fd?", automatic first down":", "+Q4(pl.down)+" down"),ink:"#F2D24B"}}) }
       const ord=["","1st","2nd","3rd","4th"][pl.down], spotTxt=los<50?"own "+Math.round(los):los===50?"midfield":"their "+Math.round(100-los), togo=los+pl.togo>=100?"goal":pl.togo;
       hlCaption(x,W,H,fbTop(c,`${c.ot?"OT":"Q"+c.q} \u00b7 ${c.tm} \u00b7 ${ord} & ${togo} at ${spotTxt}`,{i,n,el:c.pT?u*c.pT[i].w:0,pos:c.home?0:1,dn:ord+" & "+togo,at:fbSpot(c,los)}),u>=done?playText(c,pl):ann||(c._m3s&&c._m3s["flag|"+i])?null:u>=snap+0.08?"FLAG ON THE PLAY":null,null); fbFeed(c,i,u>=done); return }
