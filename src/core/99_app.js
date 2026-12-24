@@ -5130,6 +5130,7 @@ function render0(){
     document.querySelectorAll("[data-hl]").forEach(b=>b.onclick=()=>{ if(!S)return; S.highlights=b.dataset.hl; save(); render() });
     document.querySelectorAll("[data-m3pref]").forEach(b=>b.onclick=()=>{ hlViewKeep(()=>m3SetPref(b.dataset.m3pref)); render() });
     document.querySelectorAll("[data-livewp]").forEach(b=>b.onclick=()=>{ if(!S)return; S.liveWP=b.dataset.livewp==="true"; save(); render() });
+    document.querySelectorAll("[data-voice]").forEach(b=>b.onclick=()=>{ S.voice=b.dataset.voice==="true"; if(S.voice&&!soundOn())S.sound=true; if(!S.voice&&typeof voxHush==="function")voxHush(); save(); render() });
     document.querySelectorAll("[data-music]").forEach(b=>b.onclick=()=>{ S.music=b.dataset.music==="true"; if(S.music&&!soundOn())S.sound=true; save(); if(musicOn())musicStart(); else musicStop(); render() });
     document.querySelectorAll("[data-sound]").forEach(b=>b.onclick=()=>{
       S.sound=b.dataset.sound==="true"; save(); if(soundOn())sfx("tap"); render();});
@@ -5710,6 +5711,9 @@ function helpPanel(){
       aria-pressed="${soundOn()===v}">${l}</button>`).join("")}</div>
     <div class="helpcard"><div class="cdesc">The crowd when you score, the whistle, a fanfare when you win.
       Phones also buzz for your goals. The &#9834; button in the top bar switches it too.</div></div>
+    <div class="grouphead">Commentary</div>
+    <div class="setrow">${[[true,"On"],[false,"Off"]].map(([v,l])=>`<button class="setbtn" data-voice="${v}" aria-pressed="${(S.voice!==false)===v}">${l}</button>`).join("")}</div>
+    <div class="helpcard"><div class="cdesc">A commentator calls the match by name while you watch at Normal or slower. He knows only what the picture has shown.</div></div>
     ${typeof HL_SPORT!=="undefined"?`<div class="grouphead">Highlights</div>
     <div class="setrow">${[["goals",hlGoalsLabel()],["key","Key moments"],["all",hlAllLabel()]].concat(typeof HL_SPORT!=="undefined"&&HL_SPORT.ambient?[["full",hlFullLabel()]]:[]).concat([["off","Off"]]).map(([v,l])=>`<button class="setbtn" data-hl="${v}"
       aria-pressed="${((S&&S.highlights)||"key")===v}">${l}</button>`).join("")}</div>
