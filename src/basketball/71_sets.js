@@ -85,6 +85,19 @@ function bbOffBall(o,T,P,av,D,R){ const m=(a,b)=>Math.hypot((a[0]-b[0])*28.65,(a
     t+=did?0.22+0.45*R():0.2 } }
 /* the five who guard them: each between his man and the rim, close to the ball and sagging off it the further away the ball is, the nearest man low coming
    across when the ball is in the paint; nobody stands inside a screener */
+/* how he gets the shot off (24 December 2026, Ian: "post-up/backing down", "fadeaways", "reverse layups"): his own best things decide it. A post scorer backs his man down and hooks it or turns and fades; a mid-range man
+   leans away from the hand in his face; a ball handler rocks his man back and steps behind the line; a finisher goes under the rim and lays it up off the other side. The shot, who takes it and whether it goes in are the
+   engine's. o: {w, three, rim, seed, dl: how long after its nominal moment the ball really leaves his hand, pst, mid, hdl, fin}. Metres are turned to courts by 28.65 and 15.24 */
+function bbFin(P,o){ if(!P||P.nm==="break"||!P.sp)return P; const R=mulberry32((o.seed^0x2F6E2B1)>>>0), r=R(), sp=P.sp, s=sp[1]<0.5?-1:1, k0=P.k||1, MX=28.65, MY=15.24, dr=P.nm==="iso"||P.nm==="iso0"||P.nm==="pnr", X=0.945; let k=null;
+  if(P.nm==="post")k=r<0.35+0.45*o.pst?(o.rim||r<0.3?"hook":"fade"):null; else if(o.three)k=dr&&r<0.1+0.55*o.hdl?"step":null; else if(o.rim)k=o.w<3?(P.nm!=="roll"&&r<0.06+0.36*o.fin?"rev":null):P.nm==="roll"&&r<0.08+0.3*o.pst?"hook":null;
+  else k=r<0.1+0.42*o.mid?"fade":dr&&r>1-0.4*o.hdl?"step":null;
+  P.sty=k; P.post=P.nm==="post"; P.dl=o.dl||0; if(!k&&!P.post)return P;
+  const D=Math.max(0.3,Math.hypot((sp[0]-X)*MX,(sp[1]-0.5)*MY)), un=[(sp[0]-X)*MX/D,(sp[1]-0.5)*MY/D], ez=x=>{ x=x<0?0:x>1?1:x; return x*x*(3-2*x) }, tC=-3.4*k0, tE=-0.8*k0+P.dl; P.un=un; P.tC=tC; P.tE=tE;
+  const away=v=>{ const t=v-P.dl; let d=0; if(P.post){ const x=Math.max(0,Math.min(2.999,(v-tC)/(tE-tC)*3)), n=Math.floor(x); d+=1.5*(1-(v>=tE?3:n+ez((x-n)*2.1))/3) } if(k==="step")d-=1.3*(t<-0.62?ez((t+1.75)/0.9):1-ez((t+0.62)/0.42)); if(k==="fade")d+=0.6*ez((t+0.16)/0.5); return d };
+  const q0=P.pos, A=[0.957,0.5+s*0.05], B=[0.9425,0.5-s*0.058]; if(k==="rev")P.sp=B;
+  P.pos=(i,v)=>{ const p=q0(i,v); if(i!==o.w)return p; if(k==="rev"){ const t=v-P.dl; if(t<-1.35)return p; if(t<-0.36){ const e=ez((t+1.35)/0.99); return [p[0]+(A[0]-p[0])*e,p[1]+(A[1]-p[1])*e] } const e=Math.min(1.9,(t+0.36)/0.36); return [A[0]+(B[0]-A[0])*e,A[1]+(B[1]-A[1])*e] }
+    const d=away(v); return [Math.min(0.962,p[0]+un[0]*d/MX),Math.max(0.03,Math.min(0.97,p[1]+un[1]*d/MY))] };
+  return P }
 function bbGuard(att,ball,hold,RIM,xs){ const m=(a,b)=>Math.hypot((a[0]-b[0])*28.65,(a[1]-b[1])*15.24), hb=m(ball,RIM), D=att.map((p,i)=>{ const db=m(p,ball), dr=Math.max(0.6,m(p,RIM)), c=Math.max(0,Math.min(1,(db-1.5)/9)), PK=xs==="pack", PR=xs==="press", g=Math.min(dr*(PK?0.72:0.62),(hold===i?(PK?1.45:PR?0.85:1.0):1.15)+c*(1.4+dr*0.17)*(PK?1.9:PR?0.4:1)), q=[p[0]+(RIM[0]-p[0])*g/dr,p[1]+(RIM[1]-p[1])*g/dr], pull=c*(PK?0.16:PR?0.09:0.13); return [q[0]+(ball[0]-q[0])*pull,q[1]+(ball[1]-q[1])*pull] });
   const inP=Math.max(0,Math.min(1,(5.2-hb)/2.4)); if(inP>0){ let b=-1, bd=99; att.forEach((p,i)=>{ if(i===hold||m(p,ball)<1.6)return; const z=m(D[i],[RIM[0]-0.05,0.5]); if(z<bd){ bd=z; b=i } }); if(b>=0&&bd<5.5){ const h=[ball[0]+(RIM[0]-ball[0])*0.62,ball[1]+(RIM[1]-ball[1])*0.62]; D[b]=[D[b][0]+(h[0]-D[b][0])*inP*0.8,D[b][1]+(h[1]-D[b][1])*inP*0.8] } }
   for(let n=0;n<2;n++)D.forEach((q,i)=>{ att.concat(D).forEach((p,z)=>{ if(z===i+5)return; const d=m(q,p), need=0.82; if(d<need&&d>0.01){ const f=(need-d)/d*(z<5?1:0.5); q[0]+=(q[0]-p[0])*f; q[1]+=(q[1]-p[1])*f } }) }); return D }

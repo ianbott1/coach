@@ -56,6 +56,8 @@ const BB = Object.assign({}, BB_COLLEGE,
    other) is about 0.05 points a possession between them. A timeout also lets you change the defense, and one kept for
    the end means a drawn-up last shot: without one it's a scramble (BB.noTO of the make rate). The computer and your
    assistant call one on any run they face while they have one, so the computer's own games play as before. */
+/* engine 59.5 (24 December 2026, Muse: "pro basketball's pace is too high"): counted over 598 games it played 188 shots and 242 points a game, both sides; the league's last three full or part seasons are 175 to 178 and 225 to 231 (basketball-reference.com/leagues/NBA_stats_per_game.html) */
+const BB_PACE59=+((typeof process!=="undefined"&&process.env&&process.env.BB_PACE59)||93.8);
 const BB_GD_V=25;   // the engine version these arrive with (core 20 ENGINE_NOW)
 function bbGdV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=BB_GD_V }
 const BB_GD=Object.assign({timeouts:BB.quarters?7:4, runPts:8, momentum:0.012, noTO:0.85,
@@ -348,7 +350,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
      running speeds the game up for both, as it does in a real one. */
   const tcH=(typeof bbTacTempo==="function"&&ctx.tm)?bbTacTempo(ctx.tm[0]):1, tcA=(typeof bbTacTempo==="function"&&ctx.tm)?bbTacTempo(ctx.tm[1]):1;
   const tempo=(bbAggr(planH).tempo*tcH+bbAggr(planA).tempo*tcA)/2;
-  let poss=Math.max(50,Math.round(rng.gauss(BB.pace*tempo,BB.paceSd)));
+  let poss=Math.max(50,Math.round(rng.gauss((BB.quarters&&ENGINE_V>=59.5?BB_PACE59:BB.pace)*tempo,BB.paceSd)));
   let tempo0=tempo;   /* round 152: the tempo these possessions were drawn at, so a pace changed mid-game can scale what is left */
   // a mismatch past BB.softGap counts half: the better side rests and coasts, so
   // even a great team loses some (unset: no change). Pro: 82-0 happened.
