@@ -16,7 +16,7 @@ function m3CTick(w){ const L=typeof live!=="undefined"?live:null, K=m3Kind(), F=
   const V={}, up=[]; [L.g.home,L.g.away].forEach((tm,s)=>(T[tm]||[]).forEach(r=>{ const k=tm+"|"+(r.full||r.nm)+(/^P: /.test(r.line)?"|p":""), v=F(String(r.line)), o=M3C.v&&M3C.v[k]; V[k]=v.map(x=>x[0]); v.forEach((x,i)=>{ if(M3C.v&&x[0]>((o||[])[i]||0))up.push({tm,s,r,why:x[1],w:x[2]}) }) }));
   const first=M3C.g!==L; M3C.g=L; M3C.v=V; if(first||!up.length||up.length>2)return; /* a skip moves many at once: nothing to stop for */
   const T9=HLK.now/1000, c=up.sort((a,b)=>b.w-a.w)[0]; if(T9-M3C.last<[0,16,8,0][c.w])return; const m=m3CMan(c.tm,c.r); if(!m)return; const p=m[0], pos=typeof POS!=="undefined"&&POS[m[1]%POS.length]?POS[m[1]%POS.length].p:""; let sl=""; try{ sl=p.st2&&p.st2.g&&typeof statLine==="function"?String(statLine(pos,p.st2)||"").replace(/<[^>]*>/g,"").replace(/&middot;/g,"\u00b7").replace(/&[a-z]+;/g," "):"" }catch(e){}
-  const ink=w.ink[c.s].fill, C={t:T9+(M3.party?2.4:0.9),nm:p.n,why:c.why,no:shirtNo(c.tm,m[1]),line:String(c.r.line).replace(/^P: /,""),sea:sl,ink,im:null}; M3C.last=T9; M3C.c=C;
+  const ink=w.ink[c.s].fill, C={t:T9+(M3.party?2.4:0.9),nm:p.n,why:c.why,no:shirtNo(c.tm,m[1]),line:String(c.r.line).replace(/^P: /,"").replace(/\b0 (?:pts|reb)(?:, |$)/g,""),sea:sl,ink,im:null}; M3C.last=T9; M3C.c=C;
   setTimeout(()=>{ try{ const k="card|"+p.n+"|"+ink+"|"+p.age; let u=M3PH.by.get(k); if(!u){ u=m3Photo(p.n,ink,p.age); M3PH.by.set(k,u) } const i=new Image(); i.onload=()=>{ C.im=i }; i.src=u }catch(e){} },30) }
 const M3C_S=5.2;
 /* the man the flag is on, beside the referee as he makes the call */
