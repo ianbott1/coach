@@ -547,10 +547,11 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     let [bx,by]=toR(s,pa,py), oA=[0,0], oB=[0,0];
     /* where this pass is really going, settled as it leaves the stick: to the spot, or as near it as the man it is for can be by then (as soccer's). In one pass of ten the puck got there six metres before he did */
     if(rt&&HP34()&&!hpDraw.old){ const G0=hpDraw.bo, mk=(L.drives||[]).indexOf(d)+"|"+Math.round(mv.f0*1e5)+"|"+k, cont=G0&&G0.rk===hlRk()&&(G0.d===d&&f>=G0.f&&(f-G0.f)*msF<1500), Q0=cont&&hpDraw.st&&hpDraw.st.pos; let G=G0;
-      if(!cont||G.mk!==mk){ const A0=toR(s,PK.A.a,PK.A.ay), R0=PK.rcv||b, B0=toR(s,R0.a,R0.ay); let o0=[0,0], gl=[0,0]; if(cont&&a.k!=="faceoff"){ const g=[G.at[0]-A0[0],G.at[1]-A0[1]]; if(Math.hypot(g[0]*60,g[1]*26)<10)o0=g }
-        if(b.s!=null&&b.s!==a.s&&a.k!=="shot"&&a.k!=="ice"&&PK.tl!=null&&!(k===T.length-2&&/^(clip|wide)$/.test(mv.end))){ const q=(Q0||pos)[s][b.s], vq=Q0&&hpDraw.st.vel?hpDraw.st.vel[s][b.s]:[0,0], /* and he is on his way somewhere already */ gx=(q[0]-B0[0])*60+vq[0]*0.35, gy=(q[1]-B0[1])*26+vq[1]*0.35, m=Math.hypot(gx,gy), tl=PK.tl+Math.max(0,(a.f-f)*msF/1000), reach=0.3+6.6*Math.max(0,tl-0.3), w=m>reach?Math.min(13,m-reach)/m:0;
-          gl=[Math.max(0.03,Math.min(0.97,B0[0]+gx*w/60))-B0[0],Math.max(0.05,Math.min(0.95,B0[1]+gy*w/26))-B0[1]] }
-        G=hpDraw.bo={mk,o0,gl} }
+      if(!cont||G.mk!==mk){ const A0=toR(s,PK.A.a,PK.A.ay), R0=PK.rcv||b, B0=toR(s,R0.a,R0.ay); let o0=[0,0], gl=[0,0]; if(cont&&a.k!=="faceoff"){ const g=[G.at[0]-A0[0],G.at[1]-A0[1]]; if(Math.hypot(g[0]*60,g[1]*26)<10||G.mv===mv.f0)o0=g /* within one passage of play he always goes on from where the puck is */ }
+        if(b.s!=null&&b.s!==a.s&&a.k!=="shot"&&a.k!=="ice"&&PK.tl!=null&&!(k===T.length-2&&/^(clip|wide)$/.test(mv.end))){ const q=(Q0||pos)[s][b.s], vq=Q0&&hpDraw.st.vel?hpDraw.st.vel[s][b.s]:[0,0], /* and he is on his way somewhere already */ gx=(q[0]-B0[0])*60+vq[0]*0.35, gy=(q[1]-B0[1])*26+vq[1]*0.35, m=Math.hypot(gx,gy), tl=PK.tl+Math.max(0,(a.f-f)*msF/1000), reach=0.3+6.6*Math.max(0,tl-0.3), w=m>reach?Math.min(b.k==="shot"||b.k==="ice"?4:13,m-reach)/m:0;
+          gl=[Math.max(0.03,Math.min(0.97,B0[0]+gx*w/60))-B0[0],Math.max(0.05,Math.min(0.95,B0[1]+gy*w/26))-B0[1]];
+          /* and no further than a hard pass gets in the time there is */ const sx=A0[0]+o0[0], sy=A0[1]+o0[1], X=(B0[0]+gl[0]-sx)*60, Y=(B0[1]+gl[1]-sy)*26, D=Math.hypot(X,Y), D0=Math.hypot((B0[0]-A0[0])*60,(B0[1]-A0[1])*26), mx=Math.max(D0,30*Math.max(0.1,tl)); if(D>mx)gl=[sx+X*mx/D/60-B0[0],sy+Y*mx/D/26-B0[1]] }
+        G=hpDraw.bo={mk,mv:mv.f0,o0,gl} }
       const e=1-Math.pow(1-Math.min(1,tr),1.4); oA=G.o0; oB=G.gl; bx+=hlLerp(oA[0],oB[0],e); by+=hlLerp(oA[1],oB[1],e); G.f=f; G.d=d; G.rk=hlRk(); G.at=[bx,by] }
     if(rt&&HP34()&&!hpDraw.old){ const af=s===0?1-bx:bx; if(af<0.625&&af>0.3)for(let i=1;i<6;i++){ const q=pos[s][i], z=s===0?1-q[0]:q[0]; if(z>0.612)pos[s][i]=[s===0?1-0.612:0.612,q[1]] } }   /* nobody over the blue line before the puck */
     // a faceoff: both lines set at the dot, centres over the puck, wings on the hash marks, the D behind, until it's won

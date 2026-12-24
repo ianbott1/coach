@@ -8881,7 +8881,7 @@ man-frames (11.7% before), so `sc-motion`'s hockey bar went from 12 to 12.5.
 - **Officials** pull up over more strides: tipping back over 5 degrees 1.7% of the time to 0.5% (one soccer film each side).
 - **Men with weight in them** (`hlFollow`, `hlArrive` in `97_highlights.js`; hockey and soccer): speed builds and fades as legs allow, a man on his way to a pass
   arrives as it does, and the pass leads the way he is already going. Hockey (Boston, one game): speed changes over 10 m/s2 27% of man-time to 5%, dead stops 17 to
-  9 a man a minute, puck to its man (90th percentile) 6.2 to 1.0 m, standing on the goalkeeper 1.5 to 0 s a minute. Soccer: changes over 7 m/s2 13.7% to 1.0%,
+  9 a man a minute, puck to its man (90th percentile) 6.2 to 2.8 m (the worst 2% no better, about 10 m), standing on the goalkeeper 1.5 to 0 s a minute. Soccer: changes over 7 m/s2 13.7% to 1.0%,
   passes met over 1 m late 3.2% to 1.1% (Burnley), 5.9% to 3.1% (Southampton), time over 7 m/s 12% to 4%.
 - **Top speed by the man:** `spPace` (soccer, `pac`, 0.87 to 1.13), `hpPace` (hockey, `skt`, 0.9 to 1.1).
 - **Soccer moves as a side:** the shape reads the ball and who has it several seconds either way, and eases across halfway. A man far from the ball jogs the way he
@@ -8889,6 +8889,10 @@ man-frames (11.7% before), so `sc-motion`'s hockey bar went from 12 to 12.5.
 - **Football's snap:** every lineman went from his crouch to bolt upright in one picture (20 trunk jumps in 26 s of film, now 0). `s.set` now lets go over half a
   second for a lineman, a third for the rest. `A.sl` was already baseball's slide: the release is `A.upV`.
 - **The knee of a man running:** it bends forward of the line of the leg, and the heel stops 23 cm or more under the hip. 119 knee jumps in 40 s to 29.
+- **The passer's hands stay on the ball** from the catch of the snap to the carry: the carry pose waited until the catch had quite faded, and the ball hung up to
+  44 cm away meanwhile. Ball over 25 cm from a passer's hands 11% of the time to 5% (hand-overs), the same clip each side.
+- **A led pass in hockey** is limited to what a hard pass covers (30 m/s) and the next leg always starts from where the puck is: without that it jumped 47 times in
+  ten minutes of play (16 on the released build and now, at whistles and changes of possession).
 - **Hockey's referees:** one deep, one trailing, they swap when play turns; the deep one used to change boards in one picture (11 times in 24 s, now 0).
 - `tools/measure/m3-closeups.js`: the same four men close up on two builds. `tools/measure/m3-pops.py`: poses that snap in one picture.
 
