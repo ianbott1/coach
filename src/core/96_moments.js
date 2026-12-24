@@ -274,6 +274,11 @@ function boxLines(g,step,all){
           out[sd].push({n:p.n,i:i,pos:P.p,s:o}); break } } }) });
   return out.home.length||out.away.length?out:null;
 }
+/* ---- ratings out of 10 (23 December 2026, Ian) ----
+   What a man's line was worth (the sport's ratingRaw) against the usual for his place (RATE_AV: the mean and the spread, measured over a few hundred games), with a little for the result. An ordinary game
+   is about 6.4, a good one 7.5, one in fifty is a 9, and nobody is ever given his number for who he is: the same line earns the same mark */
+function rate10(x,g,sd){ if(!x||!x.s||typeof ratingRaw!=="function")return null; const f=sd==="home"?g.hp:g.ap, a=sd==="home"?g.ap:g.hp, M=RATE_AV(x.pos), v=ratingRaw(x,f,a); if(!M||!isFinite(v))return null; const z=(v-M[0])/M[1]+(f>a?0.12:f<a?-0.12:0); return Math.max(1,Math.min(10,6.4+(z>=0?3.85*(1-Math.exp(-z/2.3)):-3.6*(1-Math.exp(z/2))))) }
+function rateCell(x,g,sd){ const r=rate10(x,g,sd); return r==null?"":`<b style="color:${r>=8?"#7CF2A0":r>=6?"var(--bone)":r>=5?"#F4C95D":"#FF7A6B"}">${r.toFixed(1)}</b>` }
 /* "J. Smith": a name short enough for a box score's column */
 function boxName(n){ const w=String(n||"").split(" "); return w.length>1?w[0][0]+". "+w.slice(1).join(" "):String(n||"") }
 /* one side's table under its name */

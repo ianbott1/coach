@@ -21,6 +21,10 @@ function sportBox(g){
 
 /* round 74: each side's passer, runner, receivers (and the receivers the roster doesn't carry, the tight ends and backs:
    the rest of the catches and yards; review round: named for who they are, not a row that reads like a missing man) and the defenders who made a play */
+/* ---- ratings out of 10 (23 December 2026, Ian): what his line was worth; rate10 (core 96) sets it against an ordinary game for his place ---- */
+function ratingRaw(x){ const s=x.s, p=x.pos, n=v=>v||0; if(p==="QB")return n(s.pyd)*0.04+n(s.ptd)*4-n(s.int)*3.5-(n(s.att)-n(s.cmp))*0.35+n(s.ryd)*0.06+n(s.rtd)*4; if(p==="RB")return n(s.ryd)*0.08-n(s.car)*0.12+n(s.rtd)*4+n(s.cyd)*0.06+n(s.rec)*0.2; if(p==="WR"||p==="WR2")return n(s.cyd)*0.07+n(s.rec)*0.35+n(s.ctd)*4;
+  if(p==="OT")return n(s.pan)*0.5-n(s.ska)*1.6; return n(s.tkl)*0.6+n(s.sck)*3+n(s.tfl)*1+n(s.pd)*1.4+n(s.ints)*5-n(s.mt)*0.7 }
+function RATE_AV(p){ const C=LEAGUE.id==="cfb"; return {QB:C?[12.5,10]:[10.4,8.1],RB:C?[4.6,6.2]:[4.25,5.6],WR:C?[8,5.7]:[7,4.85],WR2:C?[7.5,5.4]:[6.7,4.8],OT:C?[1.6,1.8]:[0.9,1.45],EDGE:[3.9,3.1],DT:[2.7,2.4],LB:[3.1,3.35],CB:[3.45,3.1],S:[3.7,3.15]}[p]||[3,3] }
 function sportBoxPlayers(g,BL){
   return ["away","home"].map(sd=>{ const R=BL[sd], nm=x=>boxNm(g[sd],x.n), q=R.find(x=>x.pos==="QB"), out=[];
     if(ENGINE_V>=44)fbBoxOff44(R,nm,out); else {
@@ -34,8 +38,9 @@ function sportBoxPlayers(g,BL){
        passes defended and picks, most tackles first (the leading tacklers alone were listed before) */
     const DEF={EDGE:1,DT:1,LB:1,CB:1,S:1}, n0=v=>v||0, dl=R.filter(x=>DEF[x.pos]&&(n0(x.s.tkl)+n0(x.s.sck)+n0(x.s.tfl)+n0(x.s.pd)+n0(x.s.ints))>0)
       .sort((a,b)=>n0(b.s.tkl)-n0(a.s.tkl)||n0(b.s.sck)-n0(a.s.sck)||n0(b.s.ints)-n0(a.s.ints));
-    const drows=dl.map(x=>({c:[nm(x)+` <span style="color:var(--muted)">${esc(x.pos)}</span>`,n0(x.s.tkl),x.s.mt==null?"":n0(x.s.mt),n0(x.s.sck),x.s.tfl==null?"":n0(x.s.tfl),x.s.pd==null?"":n0(x.s.pd),x.s.ints==null?"":n0(x.s.ints)].map(String)}));
-    return boxSide(g,sd,["","","Yds","TD","INT"],out)+(drows.length?`<div class="boxhead boxsub">${esc(g[sd])} defense</div>`+statTable(["","Tkl","Missed","Sck","TFL","PD","INT"],drows,1):"") }).join("");
+    const drows=dl.map(x=>({c:[nm(x)+` <span style="color:var(--muted)">${esc(x.pos)}</span>`,n0(x.s.tkl),x.s.mt==null?"":n0(x.s.mt),n0(x.s.sck),x.s.tfl==null?"":n0(x.s.tfl),x.s.pd==null?"":n0(x.s.pd),x.s.ints==null?"":n0(x.s.ints),rateCell(x,g,sd)].map(String)}));
+    { /* each man's mark goes on his first line */ const seen={}; out.forEach(r=>{ const x=R.find(y=>r.c[0].indexOf(nm(y))===0); r.c.push(x&&!seen[x.n]?(seen[x.n]=1,rateCell(x,g,sd)):"") }) }
+    return boxSide(g,sd,["","","Yds","TD","INT","Rating"],out)+(drows.length?`<div class="boxhead boxsub">${esc(g[sd])} defense</div>`+statTable(["","Tkl","Missed","Sck","TFL","PD","INT","Rating"],drows,1):"") }).join("");
 }
 /* round 136 (engine 44): every man who threw, ran or caught has his own line (a backup who came in his own; the back's
    catches his): no bucket, every catch is a named man's */

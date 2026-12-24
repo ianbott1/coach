@@ -17,9 +17,12 @@ function sportBox(g){
 }
 
 /* round 74: each side's men who scored, set one up or had a shot, and the keeper */
+/* ---- ratings out of 10 (23 December 2026, Ian): what he did, and for a defender what got past him; rate10 (core 96) sets it against an ordinary match for his place ---- */
+function ratingRaw(x,f,a){ const s=x.s, p=x.pos, d=/^(CB|FB|LB|RB|WB|DEF)/.test(p); if(p==="GK")return (s.sv||0)*0.3-(a||0)*0.75+((a||0)===0?0.5:0); return (s.goals||0)*1.3+(s.ast||0)*0.9+(s.shots||0)*0.12+(d?((a||0)===0?0.8:-0.35*a):-0.1*(a||0))+0.18*((f||0)-(a||0)) }
+function RATE_AV(p){ return {GK:[0.1,1.07],CB:[-0.18,0.95],FB:[-0.18,0.93],CM:[0.13,0.66],W:[0.32,0.75],ST:[0.51,1.06]}[p]||[0.1,0.9] }
 function sportBoxPlayers(g,BL){
-  return ["away","home"].map(sd=>{ const R=BL[sd], out=R.filter(x=>x.pos!=="GK"&&(x.s.goals||x.s.ast||x.s.shots)), gk=R.filter(x=>x.pos==="GK");
-    const rows=out.map(x=>({c:[boxNm(g[sd],x.n)+` <span style="color:var(--muted)">${esc(x.pos)}</span>`,x.s.goals,x.s.ast,x.s.shots].map(String)}))
-      .concat(gk.map(x=>({c:[boxNm(g[sd],x.n)+' <span style="color:var(--muted)">GK</span>',`${x.s.sv} saves`,`${x.s.ga} conceded`,""]})));
-    return boxSide(g,sd,["","Goals","Assists","Shots"],rows) }).join("");
+  return ["away","home"].map(sd=>{ const R=BL[sd], out=R.filter(x=>x.pos!=="GK"), gk=R.filter(x=>x.pos==="GK");
+    const rows=out.map(x=>({c:[boxNm(g[sd],x.n)+` <span style="color:var(--muted)">${esc(x.pos)}</span>`,x.s.goals,x.s.ast,x.s.shots,rateCell(x,g,sd)].map(String)}))
+      .concat(gk.map(x=>({c:[boxNm(g[sd],x.n)+' <span style="color:var(--muted)">GK</span>',`${x.s.sv} saves`,`${x.s.ga} conceded`,"",rateCell(x,g,sd)]})));
+    return boxSide(g,sd,["","Goals","Assists","Shots","Rating"],rows) }).join("");
 }

@@ -37,13 +37,16 @@ function sportBox(g){
 
 /* round 74: each side's skaters dressed and the goalie (his saves and goals against as the game played them); the
    goals the roster's depth scored are listed above as the fourth line's */
+/* ---- ratings out of 10 (23 December 2026, Ian): what his line was worth; rate10 (core 96) sets it against an ordinary night for his place ---- */
+function ratingRaw(x,f,a){ const s=x.s; if(x.pos==="G")return (s.sv||0)*0.1-(s.ga||0)*0.9; return (s.goals||0)*1.1+(s.ast||0)*0.75+(s.sog||0)*0.13+(/^D/.test(x.pos)?0.16:0.08)*((f||0)-(a||0)) }
+function RATE_AV(p){ return p==="G"?[0.2,1.2]:/^D/.test(p)?[0.49,0.62]:[0.78,0.82] }
 function sportBoxPlayers(g,BL){
   return ["away","home"].map(sd=>{ const R=BL[sd], sk=R.filter(x=>x.pos!=="G"), gk=R.filter(x=>x.pos==="G");
     const TM=(g.drives&&g.drives[0]&&g.drives[0].toi)||{}; sk.forEach(x=>{ if(TM[x.n]>0)x.s=Object.assign({},x.s,{toi:TM[x.n]}) });
     const T=sk.some(x=>x.s.toi>0);   // round 120: ice time, when the game kept it (engine 34)
-    const rows=sk.map(x=>({c:[boxNm(g[sd],x.n)+` <span style="color:var(--muted)">${esc(x.pos==="D2"?"D":x.pos)}</span>`,x.s.goals,x.s.ast,x.s.pts,x.s.sog].concat(T?[x.s.toi>0?hkTOI(x.s.toi):"-"]:[]).map(String)}))
-      .concat(gk.map(x=>({c:[boxNm(g[sd],x.n)+' <span style="color:var(--muted)">G</span>',`${x.s.sv} sv`,`${x.s.ga} ga`,x.s.sv+x.s.ga?(x.s.sv/(x.s.sv+x.s.ga)).toFixed(3).replace(/^0/,""):"",""].concat(T?[""]:[])})));
-    return boxSide(g,sd,["","G","A","Pts","SOG"].concat(T?["TOI"]:[]),rows) }).join("");
+    const rows=sk.map(x=>({c:[boxNm(g[sd],x.n)+` <span style="color:var(--muted)">${esc(x.pos==="D2"?"D":x.pos)}</span>`,x.s.goals,x.s.ast,x.s.pts,x.s.sog].concat(T?[x.s.toi>0?hkTOI(x.s.toi):"-"]:[]).concat([rateCell(x,g,sd)]).map(String)}))
+      .concat(gk.map(x=>({c:[boxNm(g[sd],x.n)+' <span style="color:var(--muted)">G</span>',`${x.s.sv} sv`,`${x.s.ga} ga`,x.s.sv+x.s.ga?(x.s.sv/(x.s.sv+x.s.ga)).toFixed(3).replace(/^0/,""):"",""].concat(T?[""]:[]).concat([rateCell(x,g,sd)])})));
+    return boxSide(g,sd,["","G","A","Pts","SOG"].concat(T?["TOI"]:[]).concat(["Rating"]),rows) }).join("");
 }
 
 /* round 155: ice time in a FINISHED game's box score. The minutes are worked out in the lines pass
