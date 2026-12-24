@@ -603,14 +603,16 @@ function hlKits(home,away){
 /* the shirts as television has them (23 December 2026), for the 3D view: the flat view's were chosen to tell dots apart on a green pitch, so a green home side played in
    white everywhere (Boston's basketball too) and baseball's visitors wore the whites. Football and hockey: the visitors in white; baseball and college basketball: the home
    side in white; pro basketball both in their colours where they can be told apart. Soccer's are right as they are */
-function hlKitsTV(K,home,away){ const O=hlKits(home,away); if(K==="soccer"||hlKitsTV.old)return O; const C=LEAGUE.colors||{}, hc=typeof KIT3D!=="undefined"&&(KIT3D[home]||{}).s||C[home]||O[0].fill, ac=C[away]||O[1].fill, WH="#F7F5EE", WA="#F5F4EF", DK="#1A1D26", far=(a,b)=>{ const A=hlRGB(a),B=hlRGB(b); return Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])>=110 };
+function hlKitsTV(K,home,away){ const O=hlKits(home,away); if(hlKitsTV.old||K==="soccer"&&typeof KIT3D==="undefined")return O;
+  if(K==="soccer"){ /* each in its own shirt, as real sides travel; only when the two would be mistaken does the visitor change, to white or to dark */ const C=LEAGUE.colors||{}, own=t=>(KIT3D[t]||{}).s||C[t], h=own(home)||O[0].fill, a=own(away)||O[1].fill, df=(x,y)=>{ const A=hlRGB(x),B=hlRGB(y); return Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]) }, green=z=>{ const c=hlRGB(z); return c[1]>c[0]+25&&c[1]>c[2]+15 };
+    return [hlKit(home,h),hlKit(away,df(a,h)>=150&&!green(a)?a:df(h,"#F4F1E8")>=150?"#F4F1E8":"#1A1D26")] } const C=LEAGUE.colors||{}, hc=typeof KIT3D!=="undefined"&&(KIT3D[home]||{}).s||C[home]||O[0].fill, ac=C[away]||O[1].fill, WH="#F7F5EE", WA="#F5F4EF", DK="#1A1D26", far=(a,b)=>{ const A=hlRGB(a),B=hlRGB(b); return Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])>=110 };
   const hw=K==="baseball"||K==="basketball"&&LEAGUE.id==="ncaab"; if(hw)return [hlKit(home,WH),hlKit(away,far(ac,WH)?ac:DK)];
   if(K==="basketball")return [hlKit(home,hc),hlKit(away,far(ac,hc)?ac:far(hc,WA)?WA:DK)];
   return [hlKit(home,hc),hlKit(away,far(hc,WA)?WA:far(ac,hc)?ac:DK)] }
 /* the line of commentary across the top, under the bug's height when there is one */
 function hlTicker(x,W,H,text,top){
   if(typeof M3!=="undefined"&&M3.rec){ M3.hud.push(q=>hlTicker(q,W,H,text,top)); return }
-  if(!text)return; if(typeof voxHear==="function")voxHear("T",text); const fs=Math.max(10,Math.round(W/52)); x.save(); x.font=`500 ${fs}px 'Barlow',system-ui,sans-serif`; x.textBaseline="middle"; x.textAlign="left";
+  if(!text)return; if(typeof voxHear==="function")voxHear("T",text); if(/^(1st|2nd|3rd|OT|SO|Q\d|\d)?\s*\d+:\d\d$/.test(text)&&typeof M3!=="undefined"&&M3.bugged&&top<=8&&HLK.bugN&&Math.abs(HLK.now-HLK.bugN)<400)return;   /* the clock is in the bug already */ const fs=Math.max(10,Math.round(W/52)); x.save(); x.font=`500 ${fs}px 'Barlow',system-ui,sans-serif`; x.textBaseline="middle"; x.textAlign="left";
   let tt=text; while(tt.length>8&&x.measureText(tt).width>W-24)tt=tt.slice(0,-2); if(tt!==text)tt=tt.replace(/\s*\S*$/,"")+"\u2026";
   const h=fs*1.7, tw=x.measureText(tt).width+16, rt=top<=8&&typeof M3!=="undefined"&&M3.bugged&&HLK.bugN&&Math.abs(HLK.now-HLK.bugN)<400, ft=rt&&HLK.bugR+6+tw<W-8, l=top>8?W-tw-8:ft?HLK.bugR+6:8, y=rt?(ft?8:HLK.bugB+5):top>8&&HLK.bugN&&Math.abs(HLK.now-HLK.bugN)<400&&l<HLK.bugR+6?Math.max(top,HLK.bugB+5):top||8;   // long words go under the score, never over it
    x.fillStyle="rgba(10,12,18,.7)"; hlRound(x,l,y,tw,h,4); x.fill(); x.fillStyle="#E9ECF2"; x.fillText(tt,l+8,y+h/2+1); x.restore() }

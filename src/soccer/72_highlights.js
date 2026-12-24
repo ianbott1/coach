@@ -426,6 +426,9 @@ const HL_SPORT=(function(){
       /* a pass waits for the man who is running on to it: it was struck at once and lay there four seconds with nobody by it (23 December). Only as long as he would have stood on it */
       if(SP34()&&!spDraw.old)for(let k=1;k<T.length;k++){ const a=T[k-1], t=T[k], f0=k>1?T[k-2].f:fA; if(t.k==="cdead"||a.k==="cdead"||t.nc||a.nc||t.s==null||a.s===t.s)continue; const leg=spDist(a,t)/16+0.2, q=spShape(a.x,a.y,s===0)[s][t.s], need=spDist({x:q[0],y:q[1]},t)/6.5-leg-(a.f-f0)*300, room=(t.f-a.f)*300-leg-0.6; if(need>0&&room>0)a.f+=Math.min(need,room)/300 }
       if(SP34()&&!spDraw.old)for(let k=0;k<T.length-2;k++){ const a=T[k], b=T[k+1], n=T[k+2], dm=spDist(a,b); if(b.k!=="pass"||b.lk||a.k==="gk"&&dm<24||!(a.k==="cross"||a.k==="corner"||a.k==="long"||a.lk||a.k==="gk"||dm>27)||dm<13||spDist(b,n)>22||b.s===n.s)continue; if((strHash("shd|"+Math.round(a.x*1e4)+"|"+Math.round(b.y*1e4))>>>0)%100<48){ b.f=Math.min(b.f,a.f+(spFly(dm)+0.12)/300); k++ } }
+      /* nobody plays a restart or a pass to himself */
+      if(SP34()&&!spDraw.old)for(let k=1;k<T.length;k++){ const a=T[k-1], t=T[k]; if(a.s==null||a.s!==t.s||a.nc||t.nc||!/^(corner|throw|free|gk|kickoff|pass|won)$/.test(a.k)||a.k==="gk")continue; if(k===T.length-1&&m.end!=="clip"&&!/^(corner|throw|free|kickoff)$/.test(a.k))continue;
+        const q=k===T.length-1&&m.end==="clip"?a:t, nb=q===a&&k>1?T[k-2].s:-1; let S1=spShape(q.x,q.y,s===0)[s].map((z,i)=>i===nb||i===a.s||i===0?[9,9]:z); q.s=spNear(S1,q.x,q.y,a.s,offK(s,q.f)) }
       // the man who won it or fouled
       const e=T[T.length-1], o=1-s; if(m.end!=="clip"&&m.end!=="out"&&m.end!=="off"){ const S=spShape(e.x,e.y,s===0)[o]; let bf=m.byFixed;
         // engine 43: the man the chain has fouling, when he's near enough to have made it (22 m, as a pass's man), else the nearest
@@ -626,6 +629,12 @@ const HL_SPORT=(function(){
     if(SP2()&&P.ctx&&P.ctx.E){ const tq=[0,1].map(s=>[0,1,2].map(u=>spTired(P.ctx,s,u)));
       if(tq.some(a=>a.some(v=>v>0.05))){ const sl=[[],[]]; [0.02,0.026,0.032,0.038,0.044,0.05,0.056].forEach((dt,q)=>{ const w=1, S=lagS(Math.max(0,f-dt)); [0,1].forEach(s=>S[s].forEach((p,i)=>{ if(!sl[s][i])sl[s][i]=[0,0,0]; sl[s][i][0]+=p[0]*w; sl[s][i][1]+=p[1]*w; sl[s][i][2]+=w })) });
         pos=pos.map((A,s)=>A.map((p,i)=>{ const u=SP_UNIT[i]==="GK"?-1:SP_UNIT[i]==="ST"?2:SP_UNIT[i]==="W"||SP_UNIT[i]==="CM"?1:0, t=u<0?0:tq[s][u]*0.85, o=sl[s][i]; return t?[hlLerp(p[0],o[0]/o[2],t),hlLerp(p[1],o[1]/o[2],t)]:p })) } }
+    /* a corner fills the box (24 December 2026: three or four men a side stood in it, where a real one has six attackers and nine defenders). The big men come up, two wait at the edge for what drops out,
+       two stay back; the other side marks man for man with two men holding the near post and the six-yard line, and leaves one up. They walk there while the ball is placed and go back to their shape once it is played */
+    if(rt&&SP34()&&!spDraw.old){ const cm=P.moves.find(m=>m.T[0]&&m.T[0].k==="corner"&&m.T[1]&&f>=m.f0&&f<m.T[1].f+(mv.side===m.side?9000:4000)/msF); if(cm){ const T0=cm.T[0], c=cm.side, up=hlEase(Math.min(1,(f-cm.f0)*msF/4500)), w=f>cm.T[1].f?1-hlEase(Math.min(1,(f-cm.T[1].f)*msF/(mv.side===c?9000:4000))):up, lo=(c?1-T0.y:T0.y)<0.5?-1:1, hk=strHash("crb|"+Math.round(T0.f*1e5)+"|"+d.seg)>>>0, j=k=>((hk>>>(k%24))%21-10)/10,
+        put=(si,i,out,lat,q=1)=>{ const X=1-out/105, Y=0.5+lo*lat/68, t=c?[1-X,1-Y]:[X,Y], o=pos[si][i], b0=[sh[si][i][0]/sh[si][i][2],sh[si][i][1]/sh[si][i][2]]; if(!P.offAt(si,f)||P.offSlot[si]!==i)pos[si][i]=[hlLerp(o[0],t[0]+(o[0]-b0[0])*0.3,w*q),hlLerp(o[1],t[1]+(o[1]-b0[1])*0.3,w*q)] };
+        const AT=[[6,3.6],[8.6,0.4],[7.6,-3.8],[11,-6.4],[12,4.4],[18.5,1.5],[20.5,-9],[46,5],[50,-9]].map(([o,l],k)=>[o+j(k)*0.9,l+j(k+5)*0.9]), men=[9,2,3,10,6,7,c?5:8,1,4,5,8,7].filter((v,k,L)=>v!==T0.s&&L.indexOf(v)===k), used=[]; men.slice(0,9).forEach((i,k)=>{ put(c,i,AT[k][0],AT[k][1]); used.push(AT[k]) });
+        const D=[[2,used[1]],[3,used[2]],[6,used[0]],[7,used[3]],[5,used[4]],[8,used[5]]]; D.forEach(([i,q])=>put(1-c,i,Math.max(1.5,q[0]-1.3),q[1]*0.93)); put(1-c,1,1.2,3.3); put(1-c,4,5.2,1.8); put(1-c,10,15.5,8); put(1-c,9,44,-3); put(1-c,0,1.6,-0.4) } }
     const s=mv.side;
     /* where this ball is really going, settled as it is struck: to the spot, or as near it as the man it is for can be when it arrives. He goes to it; it does not follow him */
     let ox=0, oy=0; if(ph){ let G=spDraw.bo; const di=(L.drives||[]).indexOf(d), mk=di+"|"+mv.side+"|"+Math.round(mv.f0*1e4)+"|"+Math.round(T[k].f*1e4), cont=G&&G.rk===hlRk()&&(G.d===d&&f>=G.f&&(f-G.f)*msF<1500||G.di===di-1&&G.f>0.97&&f<0.03), P0=cont&&spDraw.st&&spDraw.st.pos;
@@ -784,8 +793,9 @@ const HL_SPORT=(function(){
       pos[fb]=[hlLerp(pos[fb][0],Math.min(0.86,bx+0.12),hlEase(o)),hlLerp(pos[fb][1],wingSide?0.93:0.07,hlEase(o))];
       pos[wg]=[pos[wg][0],hlLerp(pos[wg][1],wingSide?0.78:0.22,hlEase(o))] }
     // the box: forwards and a late midfielder attack it as the final ball comes
-    if(c.plan==="corner"){ [2,3].forEach((i,q)=>{ pos[i]=[0.52,0.38+q*0.24] }); [1,4].forEach((i,q)=>{ pos[i]=[0.7,0.2+q*0.6] }) }
-    if(c.plan!=="pen"){ const crash=[9,10,6,7,c.plan==="wing"?(wingSide?5:8):5].filter(i=>i!==c.rec[n-1]);
+    if(c.plan==="corner"){ [2,3].forEach((i,q)=>{ pos[i]=[0.52,0.38+q*0.24] }); [1,4].forEach((i,q)=>{ pos[i]=[0.7,0.2+q*0.6] });
+      if(SP34()&&!spDraw.old){ const lo=c.W[0][1]<0.5?-1:1; [1,4].forEach((i,q)=>{ pos[i]=[0.54-q*0.04,0.42+q*0.16] }); [9,2,3,10,6,7,8,5].filter(i=>i!==c.rec[0]).forEach((i,q)=>{ const z=[[6,3.6],[8.8,0.6],[7.6,-3.8],[11,-6.4],[12.4,4.4],[18.5,1.5],[20.5,-9]][q]; if(z)pos[i]=[1-z[0]/105,0.5+lo*z[1]/68] }) } }
+    if(c.plan==="corner"&&SP34()&&!spDraw.old){} else if(c.plan!=="pen"){ const crash=[9,10,6,7,c.plan==="wing"?(wingSide?5:8):5].filter(i=>i!==c.rec[n-1]);
       crash.forEach((i,q)=>{ const tg=BOX[q%BOX.length]; const y=c.plan==="wing"&&wingSide===0?1-tg[1]:tg[1]; pos[i]=[hlLerp(pos[i][0],tg[0],hlEase(fin)*(q<3?1:0.7)),hlLerp(pos[i][1],y,hlEase(fin)*(q<3?1:0.7))] }) }
     else pos.forEach((p,i)=>{ if(i&&i!==c.rec[n-1])pos[i]=i<5?[0.55+((i*7)%3)*0.03,0.25+((i*3)%4)*0.17]:[0.79-((i*7)%3)*0.012,0.2+((i*7)%10)*0.064] });   // a penalty: everyone back outside the box
     // each receiver: starts his run a beat before the pass, curving into the space it's played to
@@ -821,7 +831,8 @@ const HL_SPORT=(function(){
       [mid,sy-wid*0.9],[mid-0.01,sy-wid*0.3],[mid-0.01,sy+wid*0.3],[mid,sy+wid*0.9],
       [top,sy-0.12],[top,sy+0.12]];
     // in the box at the end: each defender goes goal side of the nearest attacker in it
-    if(fin>0){ const inBox=(att||[]).map((p,i)=>p&&i&&p[0]>0.8?i:-1).filter(i=>i>=0), used={};
+    if(c.plan==="corner"&&SP34()&&!spDraw.old&&att){ const lo=c.W[0][1]<0.5?-1:1; [[2,2],[3,3],[6,9],[7,10],[1,6],[4,7],[5,8]].forEach(([d,a])=>{ const m=att[a]||att[5]; if(m)pos[d]=a===c.rec[0]?[0.9,0.5+lo*0.2]:[Math.min(0.985,m[0]+0.012),hlLerp(m[1],0.5,0.07)] }); pos[8]=[0.988,0.5+lo*0.047]; pos[9]=[0.85,0.5+lo*0.1]; pos[10]=[0.58,0.46] }   /* a corner is marked man for man, one on the near post, one left up the pitch */
+    else if(fin>0){ const inBox=(att||[]).map((p,i)=>p&&i&&p[0]>0.8?i:-1).filter(i=>i>=0), used={};
       [2,3,1,4,6,7].forEach(d=>{ let best=-1,bd=9; inBox.forEach(a=>{ if(used[a])return; const dd=Math.hypot(att[a][0]-pos[d][0],att[a][1]-pos[d][1]); if(dd<bd){bd=dd;best=a} });
         if(best<0)return; used[best]=1; const m=att[best]; pos[d]=[hlLerp(pos[d][0],Math.min(0.97,m[0]+0.025),hlEase(fin)),hlLerp(pos[d][1],hlLerp(m[1],0.5,0.2),hlEase(fin))] }) }
     if(c.plan==="pen"){ for(let i=1;i<11;i++)pos[i]=i<9?[0.805+((i*5)%3)*0.01,0.23+((i*3)%10)*0.064]:[0.6,0.4+(i-9)*0.2]; pos[0]=[0.99,0.5]; const dv=keeperDive(c,t); if(dv)pos[0]=[0.99,hlLerp(0.5,dv.y,dv.k)];
@@ -921,10 +932,10 @@ const HL_SPORT=(function(){
     // touch-by-touch play had him (found by his shirt) and runs into the move's shape over its first moments
     // round 108: from where the pitch last drew them, when it just did (the shape's spot was a jump of its own)
     if(x&&c.pbFrom&&t<0.05&&!c._from){ const Q=spDraw.st; if(Q&&Date.now()-Q.at<800&&Math.abs(Q.f-c.f)<0.06)Object.defineProperty(c,"_from",{value:Q.pos.map(A=>A.map(q=>q.slice())),writable:true,configurable:true,enumerable:false}) }
-    if(c.pbFrom&&t<(c.join||0.16)){ const w=1-hlEase(t/(c.join||0.16)), s0=c.home?0:1, w0=c.W[0], hx=s0?1-w0[0]:w0[0], hy=s0?1-w0[1]:w0[1], S=SP2()&&c._from?c._from:spShape(hx,hy,s0===0), fr=q=>s0?[1-q[0],1-q[1]]:q;
+    const JN=c.join||0.16, far=c.plan==="corner"&&SP34()&&!spDraw.old; if(c.pbFrom&&t<(far?JN*3:JN)){ const wAt=(q,z)=>1-hlEase(Math.min(1,t/(far?JN*Math.max(1,Math.min(3,Math.hypot((q[0]-z[0])*105,(q[1]-z[1])*68)/14)):JN))) /* the farther he has to come, the longer he takes */, s0=c.home?0:1, w0=c.W[0], hx=s0?1-w0[0]:w0[0], hy=s0?1-w0[1]:w0[1], S=SP2()&&c._from?c._from:spShape(hx,hy,s0===0), fr=q=>s0?[1-q[0],1-q[1]]:q;
       const XA=spXI(c.pbFrom,c.tm), XD=spXI(c.pbFrom,c.opp);
-      att.forEach((q,i)=>{ if(!q)return; const j=c.numsA?XA.nums.indexOf(c.numsA[i]):i, src=fr(S[s0][j>=0?j:i]); att[i]=[hlLerp(q[0],src[0],w),hlLerp(q[1],src[1],w)] });
-      def.forEach((q,i)=>{ if(!q)return; const j=c.numsD?XD.nums.indexOf(c.numsD[i]):i, src=fr(S[1-s0][j>=0?j:i]); def[i]=[hlLerp(q[0],src[0],w),hlLerp(q[1],src[1],w)] }) }
+      att.forEach((q,i)=>{ if(!q)return; const j=c.numsA?XA.nums.indexOf(c.numsA[i]):i, src=fr(S[s0][j>=0?j:i]), w=wAt(q,src); att[i]=[hlLerp(q[0],src[0],w),hlLerp(q[1],src[1],w)] });
+      def.forEach((q,i)=>{ if(!q)return; const j=c.numsD?XD.nums.indexOf(c.numsD[i]):i, src=fr(S[1-s0][j>=0?j:i]), w=wAt(q,src); def[i]=[hlLerp(q[0],src[0],w),hlLerp(q[1],src[1],w)] }) }
     if(PS&&att[PS.on]){ const w=PS.off>0?1-hlEase(PS.off/1.3):1, X=PS.off>0?PS.px:bx, Y=PS.off>0?PS.py:by, q=att[PS.on]; if(w>0)att[PS.on]=[hlLerp(q[0],X-PS.ux*0.42/105,w),hlLerp(q[1],Y-PS.uy*0.42/68,w)] }
     if(K3){ const S=K3.body(tau), w=hlEase((tau+1.3)/0.9), g=[1-S.out/105,0.5+S.lat/68]; if(def[0]&&w>0)def[0]=w<1?[hlLerp(def[0][0],g[0],w),hlLerp(def[0][1],g[1],w)]:g; const V=K3.cov; if(V&&tau>-3.2){ if(c._bk==null){ let bd=99; [1,2,3,4].forEach(j=>{ const e=def[j]&&Math.hypot((def[j][1]-0.5)*68-V[1],(1-def[j][0])*105-V[0]); if(def[j]&&j!==c.offD&&e<bd){ bd=e; c._bk=j } }); c._bn=Math.max(1.2,Math.min(3.2,bd/5)) } const i=c._bk; if(def[i]&&tau>-c._bn){ const y=hlEase((tau+c._bn)/(c._bn-0.1)), z=K3.blk?hlEase(tau/(K3.hitT*0.85)):0, vo=hlLerp(V[0],K3.blk?K3.blk[0]:V[0],z), vl=hlLerp(V[1],K3.blk?K3.blk[1]:V[1],z); def[i]=[hlLerp(def[i][0],1-vo/105,y),hlLerp(def[i][1],0.5+vl/68,y)] } }
       if(tau>-1.3)m3Hint({gk:{P:K3,t:tau}}) }

@@ -380,7 +380,7 @@ const HL_SPORT=(function(){
     const RT=R34?(pbDraw._rt&&pbDraw._rt.k===seed?pbDraw._rt.r:(pbDraw._rt={k:seed,r:routes()}).r):null;
     const along=(i,uu)=>{ const r=RT[i], n=r.W.length-1, s0=Math.max(0,Math.min(0.9999,(uu-tb)/(1-tb)*(1+r.off)-r.off*0.5)); if(s0<=0)return r.W[0];
       const k=Math.min(n-1,Math.floor(s0*n)), ph=s0*n-k, e=ph<r.mv?hlEase(ph/r.mv):1, a=r.W[k], b=r.W[k+1]; return [hlLerp(a[0],b[0],e),hlLerp(a[1],b[1],e)] };
-    let in3=null, ftOn=0, att=SET.map((p,i)=>{ const s=sway(i); if(PLAY){ const q=PLAY.pos(i,sR), z=Math.min(1,Math.abs(sR)/6); return [Math.min(0.955,q[0]+s[0]*0.25*z),Math.max(0.025,Math.min(0.975,(home?q[1]:1-q[1])+s[1]*0.25*z))] } if(R34){ const q=along(i,u); return [Math.min(0.95,q[0]+s[0]*0.4),Math.max(0.03,Math.min(0.97,q[1]+s[1]*0.4))] }
+    let SO=0, in3=null, ftOn=0, att=SET.map((p,i)=>{ const s=sway(i); if(PLAY){ const q=PLAY.pos(i,sR), z=Math.min(1,Math.abs(sR)/6); return [Math.min(0.955,q[0]+s[0]*0.25*z),Math.max(0.025,Math.min(0.975,(home?q[1]:1-q[1])+s[1]*0.25*z))] } if(R34){ const q=along(i,u); return [Math.min(0.95,q[0]+s[0]*0.4),Math.max(0.03,Math.min(0.97,q[1]+s[1]*0.4))] }
       const cx=Math.sin(cutT*0.9+i*2.1+seed%7)*0.035, cy=Math.sin(cutT*1.8+i*1.3)*0.05; return [Math.min(0.95,p[0]+s[0]+cx),Math.max(0.03,Math.min(0.97,p[1]+s[1]+cy))] }), ball, held=true, lift=0, top="", end="", endInk=null;
     const defOf=(A,bi)=>PLAY&&bi>=0&&A[bi]?bbGuard(A,bi===holder&&ball&&ball.length?ball:A[bi],bi,RIM,styD.def):A.map(([a,y],i)=>{ const dd=i===bi?0.3:0.22; return [hlLerp(a,RIM[0],dd),hlLerp(y,RIM[1],dd)] });
     const SH3=[[0.92,0.035],[0.77,0.14],[0.69,0.5],[0.77,0.86],[0.92,0.965]];
@@ -432,7 +432,8 @@ const HL_SPORT=(function(){
         ball=[att[to][0]-0.012,att[to][1]] }
       def=defOf(att,holder); top=`${clk} · ${aT} ball` }
       { const cf=R34&&PT?pbCommon(d,plan)[pi]:null; if(cf){ const uc=tb+(tw-tb)*cf.r, th=["1st","2nd","3rd"][cf.n-1]||cf.n+"th", nm0=["reaching in","blocking","pushing"][cf.z], pd=d.seg>=8?"overtime":BB.quarters?"quarter":"half"; if(u>=uc&&(u-uc)*G<2.6){ top=`${clk} \u00b7 Foul on ${dT}, ${nm0}: their ${th} this ${pd}`;
-          if((u-uc)*G<0.8&&typeof M3!=="undefined"&&M3.rec){ const st=m3Stop("cf|"+d.seg+"|"+pi,3000); if(st>=0)m3Hint({cut:"ref",sig:{k:["hold","block","pi"][cf.z],pre:"fist",t:st,t0:0.8,t1:1.9,d2:home?-1:1,id:"cf"+d.seg+"|"+pi,a:`Foul: ${nm0}`,b:`${dT}, ${th} of the ${pd}. Side out`,ink:kits[home?1:0].fill}}) } } } }
+          if((u-uc)*G<0.8&&typeof M3!=="undefined"&&M3.rec){ const st=m3Stop("cf|"+d.seg+"|"+pi,7000); if(st>=0&&st<2.5)m3Hint({cut:"ref",sig:{k:["hold","block","pi"][cf.z],pre:"fist",t:st,t0:0.8,t1:1.9,d2:home?-1:1,id:"cf"+d.seg+"|"+pi,a:`Foul: ${nm0}`,b:`${dT}, ${th} of the ${pd}. Side out`,ink:kits[home?1:0].fill}});
+            if(st>0.5)SO=st; if(st>=2.5)top=`${clk} \u00b7 ${aT} to throw it in` } } } }
     }else{ // the acts: shots, boards, the turnover, free throws
       const v=(u-tw)/(1-tw)*na, k=Math.min(na-1,Math.floor(v)), ph=v-k, a=acts[k], q=nj(aT,a.j,an[a.who]), nm=surname(q);
       if(a.j!=null||a.rj!=null||a.sj!=null){ anD=an.slice(); dnD=dn.slice(); anD[a.who]=q; if(a.rj!=null){ if(a.reb==="off")anD[a.rb]=nj(aT,a.rj,an[a.rb]); else dnD[a.rb]=nj(dT,a.rj,dn[a.rb]) } if(a.sj!=null)dnD[a.st]=nj(dT,a.sj,dn[a.st]); if(a.bj!=null&&(ph<0.75||a.rj==null||a.rj%5!==a.bs))dnD[a.bs]=nj(dT,a.bj,dn[a.bs]) }
@@ -495,7 +496,13 @@ const HL_SPORT=(function(){
         const back=p=>home?p:[1-p[0],1-p[1]]; att=att.map((p,i)=>back(cur[sA+"|"+i])); def=def.map((p,i)=>back(cur[sD+"|"+i]));
         if(held&&holder>=0&&att[holder])ball=[att[holder][0]-0.012,att[holder][1]] }
       pbDraw.st={rk:hlRk(),d,el,pi,pos:cur,ball:pbDraw.st&&pbDraw.st.ball}; pbDraw.sty0={A:att,D:def,B:ball,h:holder,u,tb,tw,trans:!!cur.trans,k0:acts[0].t}; pbDraw.pos={att:att.map(ab),def:def.map(ab),sA,ball:ab(ball),held,holder,nCl:typeof nCl==='number'?nCl:0,lagM:typeof lagM==='number'?lagM:0,upf:BB_RT?bbVrun()*spanOf(d)*60/Math.max(1,PB.ms)/(BB_VMAX*28):plan.tot/Math.max(1,PB.ms)} }
-    const B3=typeof M3!=="undefined"&&M3.rec&&R34&&!tip?pbBall3({d,plan,pi,cur,u,tb,tw,G,acts,na,passes,att,def,in3,brk:cur.trans&&ST?ST.Z.c:null,PT,play:PLAY,sR}):null;
+    /* side out (24 December 2026: the signal was given and they played on from the same spot). While the referee has the picture they walk to it: a man takes the ball out at the nearer sideline with a hand in
+       his face, the rest shake loose, he finds the man who had it, and by the time the clock runs again everyone is where the play has him. The clock stands still, so the legs' limit above has no say */
+    let BO=null; if(SO){ const st=SO, c=holder>=0?holder:0, Y=att[c][1]<0.5?-0.042:1.042, X=Math.max(0.56,Math.min(0.84,att[c][0]+0.02)); let o=-1, bd=9; att.forEach((q,i)=>{ const m=Math.hypot((q[0]-X)*28,(q[1]-Y)*15); if(i!==c&&m<bd){ bd=m; o=i } });
+      const go=hlEase(Math.min(1,(st-0.5)/1.9)), T1=4.5, fl=0.5, bk=st>T1+0.15?hlEase(Math.min(1,(st-T1-0.15)/2.2)):0, w=go*(1-bk), H=att[c].slice(), sh=Math.sin(Math.max(0,Math.min(1,(st-2.6)/3.4))*Math.PI); let dO=0; def.forEach((q,i)=>{ if(Math.hypot((q[0]-att[o][0])*28,(q[1]-att[o][1])*15)<Math.hypot((def[dO][0]-att[o][0])*28,(def[dO][1]-att[o][1])*15))dO=i });
+      att=att.map((q,i)=>i===o?[hlLerp(q[0],X,w),hlLerp(q[1],Y,w)]:i===c?[q[0],q[1]+(Y-q[1])*0.12*sh]:[q[0]+0.03*sh*(i%2?1:-1),q[1]+(0.5-q[1])*0.2*sh*((i%3)-0.6)]); def=def.map((q,i)=>i===dO?[hlLerp(q[0],X+0.004,w),hlLerp(q[1],Y<0.5?0.085:0.915,w)]:[q[0]+0.024*sh*(i%2?1:-1),q[1]+(0.5-q[1])*0.12*sh]);
+      const C1=att[c]; if(st<T1){ holder=o; held=true; ball=[att[o][0]-0.008,att[o][1]]; BO={oa:o,soon:st>2?o:-1} } else if(st<T1+fl){ const e=(st-T1)/fl; holder=-1; held=false; BO={p:m3Pass([X,Y],C1,e,Math.hypot((X-C1[0])*28,(Y-C1[1])*15),pbSeed(d,pi,"so")%3===0)}; ball=[hlLerp(X,C1[0],e),hlLerp(Y,C1[1],e)] } else { holder=c; held=true; ball=[C1[0]-0.012,C1[1]]; BO={oa:c} } }
+    const B3=BO?BO:typeof M3!=="undefined"&&M3.rec&&R34&&!tip?pbBall3({d,plan,pi,cur,u,tb,tw,G,acts,na,passes,att,def,in3,brk:cur.trans&&ST?ST.Z.c:null,PT,play:PLAY,sR}):null;
     const ink=kits[home?0:1].fill, dink=kits[home?1:0].fill;
     const scr=att.map(p=>P(W,H,c,p[0],p[1])), crowd=(px,py)=>scr.some(q=>Math.abs(q[0]-px)<r*5&&Math.abs(q[1]-py)<r*2.6);
     def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]), q=dnD[i]; hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",q?{num:q[0],sub:crowd(px,py)?"":q[1]}:null); if(B3&&B3.od===i)m3Own(); if(B3&&B3.blk===i+1)m3Ev("swat","blk|"+d.seg+"|"+pi+"|"+na); if(tip===2&&i===tipD)m3Ev("contest","tip|d") });
