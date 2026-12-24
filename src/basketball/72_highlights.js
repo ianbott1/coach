@@ -343,6 +343,13 @@ const HL_SPORT=(function(){
       const over=a&&ks===na-1&&ph>=(a.t==="to"?0.45:0.78); sc=a&&a.t==="ft"?null:over?full:Math.max(1,Math.ceil(n-(u-from)*G));
       const L=clockAt(d.seg,f), q=/(\d+):(\d+)/.exec(L); if(q&&sc!=null&&+q[1]*60+ +q[2]<sc)sc=null }
     const lim=BB.quarters?5:7; return {sc,fl,bon:fl.map((n,i)=>fl[1-i]>=lim),to,max:BB_GD.timeouts} }
+  /* which trip each timeout of this stretch comes before (its own moment, moved on to the next dead ball: never into a break), one at most to a trip */
+  const pbTmo=(d,plan)=>{ if(d._tmo&&d._tmo.n===(d.ev||[]).length&&d._tmo.p===plan.P.length)return d._tmo.L; const L={}; (d.ev||[]).forEach(e=>{ if(e.k!=="to")return; const f=((e.u||0)%100)/100; let i=plan.P.findIndex((q,j)=>q.at/plan.tot>=f&&!q.trans&&!L[j]&&!(j===0&&(d.seg===0||d.seg>=8))); if(i<0)for(let j=plan.P.length-1;j>0;j--)if(!plan.P[j].trans&&!L[j]){ i=j; break } if(i>=0)L[i]=e }); d._tmo={n:(d.ev||[]).length,p:plan.P.length,L}; return L };
+  /* what it is about: the other side's run, when there is one (counted off this stretch's own trips) */
+  const pbRunTxt=(plan,pi,sd,g)=>{ let r=0, z=0; for(let j=pi-1;j>=0;j--){ const q=plan.P[j]; if(q.side===sd&&q.pts)break; if(q.side!==sd)r+=q.pts; z++ } return r>=6?`${sd?g.home:g.away} on a ${r}-0 run`:"" };
+  const PB_NM={pnr:"High pick and roll",roll:"Roll to the rim",pop:"Pick and pop",kick:"Drive and kick",iso:"Clear out",iso0:"Clear out",post:"Feed the post",cut:"Backdoor cut",pin:"Pin down",swing:"Swing it round"};
+  const pbBoard=(PLAY,av,no)=>{ const c=p=>[Math.max(0,Math.min(1,(p[0]-0.5)*2)),Math.max(0,Math.min(1,p[1]))], n=16, t0=-Math.min(av,5.5), ln=[0,1,2,3,4].map(i=>Array.from({length:n+1},(_,j)=>c(PLAY.pos(i,t0*(1-j/n))))), ps=(PLAY.pass||[]).filter(z=>z[0]>t0&&z[0]<0).map((z,k,L)=>{ const all=PLAY.pass.indexOf(z), from=all>0?PLAY.pass[all-1][1]:0; return from===z[1]?null:[c(PLAY.pos(from,z[0])),c(PLAY.pos(z[1],Math.min(0,z[0]+0.4)))] }).filter(Boolean);
+    const arc=[]; for(let a=0;a<=24;a++){ const v=-1.35+a*2.7/24; arc.push([0.89-Math.cos(v)*7.24/14.3,0.5+Math.sin(v)*7.24/15.24]) } return {nm:PB_NM[PLAY.nm]||"The next one",ln,ps,no,court:[[[1,0],[1,1],[0,1],[0,0],[1,0]],[[1,0.34],[0.595,0.34],[0.595,0.66],[1,0.66]],[[1,arc[0][1]]].concat(arc,[[1,arc[24][1]]]),[[0.915,0.44],[0.915,0.56]]]} };
   function pbDraw(x,W,H){
     const PB=live.pb, d=PB.d, plan=pbPlan(d), el=PB.frozen!=null?PB.frozen:Date.now()-PB.at, ZR=pbShare(d,plan,el/Math.max(1,PB.ms)), f=Math.max(0,Math.min(0.9999,ZR[0])), T=f*plan.tot; hlReelCut("b|"+d.seg,ZR[1],ZR[2]); hlPage(()=>{ PB.tShown=T; PB.tD=d });   /* round 136: what the court has drawn (liveStats, liveLines) */
     const g=live.g, kits=hlKits(g.home,g.away), r=Math.max(5,W/80);
@@ -404,6 +411,10 @@ const HL_SPORT=(function(){
     const SH3=[[0.92,0.035],[0.77,0.14],[0.69,0.5],[0.77,0.86],[0.92,0.965]];
     const spotOf=(a,k)=>{ if(PLAY&&k===0)return home?PLAY.sp:[PLAY.sp[0],1-PLAY.sp[1]]; const z=pbSeed(d,pi,"sp"+k); return a.three?SH3[z%5]:z%5<3?[0.925,0.5+((z>>3)%7-3)*0.02]:[0.84,0.36+((z>>4)%5)*0.07] };
     const surname=q=>q&&q[1]?String(q[1]):"";
+    /* a timeout called before this trip: the clock stands while they talk it over (97_timeout3d) */
+    if(R34&&u*G<0.8&&typeof m3Tmo==="function"&&M3.rec){ const e=pbTmo(d,plan)[pi]; if(e){ const sd=e.side==="home"?0:1, mine=PLAY&&aT===S.myTeam?pbBoard(PLAY,av,pbFive(aT,d,cur.side,pi).map(i=>shirtNo(aT,i))):null;
+      if(m3Tmo(x,W,H,{key:d.seg+"|"+pi,side:sd,left:e.left,why:pbRunTxt(plan,pi,sd,g),five:[pbFive(g.home,d,0,pi),pbFive(g.away,d,1,pi)],play:mine&&Object.assign(mine,{side:cur.side})})){ const ck=clockAt(d.seg,f);
+        hlBug(x,W,H,{home:g.home,away:g.away,hs,as,hk:kits[0],ak:kits[1],clock:ck,bk:typeof BB_GD!=="undefined"&&!hlBug.old?pbBugOf(d,plan,pi,u,f,acts,G,tw,PT):null}); hlTicker(x,W,H,`${ck} \u00b7 Timeout, ${sd?g.away:g.home}`,8.01); return } } }
     let holder=0, def, tip=0, tipA=4, tipD=4;
     const clk=clockAt(d.seg,f);
     /* where the ten of them stood when the last trip ended: as the picture left them, or (after a cut) about where they would have been */

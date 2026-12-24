@@ -2114,10 +2114,12 @@ function gpWinChart(g,w){ const D=g.drives||[]; if(!D.length||typeof liveChance!
   D.forEach((d,i)=>{ const sc=liveScore(d); if(sc[0]==null)return; const tau=liveTau(d), poss=d.q!==undefined?(d.home?1:-1):0;
     const c=i===D.length-1?(g.hp>g.ap?1:g.hp<g.ap?0:0.5):liveChance(sc[0]-sc[1],tau,blend(tau),sig,poss); const p=Array.isArray(c)?c[0]+(c[1]||0)/2:c;
     pts.push([Math.min(1,1-tau),p]) });
+  /* your side's chance, home or away (Grokbot, 24 December 2026: "start 22% Washington" under Detroit's own game) */
+  const flip=g.away===S.myTeam, up=flip?g.away:g.home, dn=flip?g.home:g.away; if(flip)pts.forEach(q=>q[1]=1-q[1]);
   const W=600,Hh=150,x=t=>(t*W).toFixed(1),y=p=>((1-p)*Hh).toFixed(1), path=pts.map((q,i)=>(i?"L":"M")+x(q[0])+","+y(q[1])).join(" ");
-  return `<div class="gpwin"><div class="gpwinlab"><span>${esc(g.home)}</span><span>win chance through the game</span></div>
-    <svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" class="gpwinsvg" role="img" aria-label="${esc(g.home)}'s chance to win through the game"><line x1="0" y1="${Hh/2}" x2="${W}" y2="${Hh/2}" class="gpmid"/><path d="${path}" class="gpline1" vector-effect="non-scaling-stroke"/></svg>
-    <div class="gpwinlab"><span>${esc(g.away)}</span><span>start ${Math.round(pts[0][1]*100)}% ${esc(tAb(g.home))}${kept?"":" (about: from the rosters now)"}</span></div></div>` }
+  return `<div class="gpwin"><div class="gpwinlab"><span>${esc(up)}</span><span>win chance through the game</span></div>
+    <svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" class="gpwinsvg" role="img" aria-label="${esc(up)}'s chance to win through the game"><line x1="0" y1="${Hh/2}" x2="${W}" y2="${Hh/2}" class="gpmid"/><path d="${path}" class="gpline1" vector-effect="non-scaling-stroke"/></svg>
+    <div class="gpwinlab"><span>${esc(dn)}</span><span>start ${Math.round(pts[0][1]*100)}% ${esc(tAb(up))}${kept?"":" (about: from the rosters now)"}</span></div></div>` }
 /* round 121: the recap at the top of the game page: the newspaper line, your game's big moments, and each side's best
    performers from the box (statProd, the awards' own measure, on the game's line) */
 /* round 174 (Grokbot's goal, 0 of 70 names opened from a game page): every man in the box, among the top performers and
@@ -3847,7 +3849,9 @@ function newsBlock(wi){
   if(!items.length)return "";
   // round 121 (Ian: "click the highlight to see the game, box score and highlights"; "plays of the week at the top"):
   // a story about a game opens its game page and can be watched; the week's best games first, each one tap from playing
-  const gOf=x=>{ const h=String(x.h||""); return W.games.find(g=>g.hp!==undefined&&(h.indexOf(g.home)>=0||h.indexOf(g.away)>=0))||null };
+  /* 24 December 2026 (Grokbot: Loyola Chicago v Southern Utah opened Utah v Toledo): the longest names are taken out of the line first, and a game with both its clubs in it comes before one with one */
+  const T0=[...new Set(W.games.flatMap(g=>[g.home,g.away]))].sort((a,b)=>b.length-a.length);
+  const gOf=x=>{ let h=String(x.h||""); const on=new Set(); T0.forEach(t=>{ if(h.indexOf(t)>=0){ on.add(t); h=h.split(t).join("|") } }); const P=W.games.filter(g=>g.hp!==undefined); return P.find(g=>on.has(g.home)&&on.has(g.away))||P.find(g=>on.has(g.home)||on.has(g.away))||null };
   const close=g=>Math.abs(g.hp-g.ap), best=W.games.filter(g=>g.hp!==undefined).map(g=>({g,v:(g.ot?3:0)+(close(g)<=(LEAGUE.draws?1:typeof SPORT!=="undefined"&&SPORT.id==="basketball"?5:typeof SPORT!=="undefined"&&SPORT.id==="football"?7:1)?4:0)+(g.home===S.myTeam||g.away===S.myTeam?2:0)+(g.hp+g.ap)/((typeof SPORT!=="undefined"&&SPORT.id==="basketball")?60:(typeof SPORT!=="undefined"&&SPORT.id==="football")?20:3)})).sort((a,b)=>b.v-a.v).slice(0,3);
   const games=best.length?`<div class="grouphead">Games of the ${LEAGUE.text.week||"week"}</div><div style="display:flex;flex-direction:column;gap:6px">${best.map(({g})=>`<div class="news" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div class="nh">${esc(g.away)} ${g.ap}&ndash;${g.hp} ${esc(g.home)}${g.ot?(LEAGUE.draws?" (ET)":" (OT)"):""}</div><div style="display:flex;gap:6px;flex:0 0 auto">${watchBtnHTML(g,wi)}${gpButton(g,wi,"Game page")}</div></div>`).join("")}</div>`:"";
   return games+`<div class="grouphead">${LEAGUE.text.week?"The "+LEAGUE.text.week+" that was":"The week that was"}</div>`+
@@ -4823,7 +4827,7 @@ function digestBlock(){
     const won=g.winner===my, opp=g.home===my?g.away:g.home;
     const ms=g.home===my?g.hp:g.ap, os=g.home===my?g.ap:g.hp;
     const gl=LEAGUE.myGameLabel?LEAGUE.myGameLabel(SEA.weeks.slice(0,i+1).reduce((c,w2)=>c+w2.games.filter(x=>!x.cup&&(x.home===my||x.away===my)).length,0)):W.label;
-    rows.push(`<div class="drow"><span class="dwk">${g.cup?"Cup":gl}</span>
+    rows.push(`<div class="drow"><span class="dwk">${g.cup?esc(cupNameFor(g)):gl}</span>
       <span class="dres ${won?'w':g.draw||g.ot?'o':'l'}">${won?"W":g.draw?"D":g.ot?"OTL":"L"} ${ms}-${os}${g.pens?" p":g.ot?(g.so?" SO":" OT"):""}</span>
       <span class="dopp">${haWord(g,my)} ${esc(opp)}</span></div>`) });
   }
@@ -4992,7 +4996,7 @@ function render0(){
   }
   /* round 151: signing day. An early return like handoff and the season card, so the
      class gets the screen to itself. It never blocks play: doAdvance closes it. */
-  if(typeof signingOn==="function"&&signingOn()&&S.myTeam){
+  if(typeof signingOn==="function"&&signingOn()&&S.myTeam&&!playerSel){   /* a name on it opens his page (24 December 2026), and Back returns to it */
     el("app").innerHTML=signingHTML(); bindSigning(); return;
   }
   { const old=document.getElementById("tocall"); if(old&&old.remove)old.remove() }

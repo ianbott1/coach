@@ -494,6 +494,8 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
      All times are in f; the engine's lines are read and not touched */
   const HP_CH=6.2, hpSixOf=(m,si)=>m.side===si?m.six:m.oSix;
   const hpDoor=(si,i)=>[0.5+(si?1:-1)*(3.2+(i-1)*1.15)/60,0.028];
+  /* the faceoff each timeout of this stretch is taken at: {move: event} */
+  function hpTmo(P,d){ const E=(d.ev||[]).filter(e=>e.k==="to"); if(P.tmo&&P.tmoN===E.length)return P.tmo; const L={}, ok=P.moves.map((m,j)=>m.T&&m.T[0].k==="faceoff"&&(j>0||d.seg%4!==0)&&!(j&&P.moves[j-1].end==="pen")&&!(P.fight&&P.fight.i===j)); E.forEach(e=>{ const f=(e.m-d.seg*5)/5-0.002; let i=ok.findIndex((o,j)=>o&&!L[j]&&P.moves[j].T[0].f>=f); if(i<0)for(let j=ok.length-1;j>=0;j--)if(ok[j]&&!L[j]){ i=j; break } if(i>=0)L[i]=e }); P.tmoN=E.length; return P.tmo=L }
   function hpChanges(P,msF){ if(P.chg)return P.chg; const out=[], sec=1000/msF, st={same:0,fly:0,swap:0};
     for(let j=1;j<P.moves.length;j++){ const A=P.moves[j-1], B=P.moves[j]; if(B.T[0].k==="faceoff"||A.end==="clip"||B.end==="clip")continue; const tb=B.f0, e=B.T[0], sh=hpShape(e.a,e.ay,B.side);
       [0,1].forEach(si=>{ const O=hpSixOf(A,si), N=hpSixOf(B,si); if(!O||!N||!O.an||!N.an)return; const now=new Set(N.an.filter(Boolean).map(q=>q[0])), was=new Set(O.an.filter(Boolean).map(q=>q[0]));
@@ -601,6 +603,9 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
       const st=jp?m3Stop("pen|"+P.moves.indexOf(mv),4200):-1; if(box[0]||box[1])m3Hint({box});
       /* his time is up: the door opens and he comes out of it into the play */ { const B=hpDraw.bx, sec=1000/msF, okB=B&&B.rk===hlRk()&&B.d===d&&f>=B.f&&f-B.f<2*sec; if(okB&&!hpDraw.old)[0,1].forEach(si=>{ if(B.box[si]&&!box[si]&&P.shortAt(si,f)===0&&k+1<T.length){ hpDraw.ex=hpDraw.ex||[]; hpDraw.ex[si]={d,mv,f0:f,sec,an:[B.box[si][0],String(B.box[si][1]).split(" ").slice(-1)[0]],w:[0.5+(si?1:-1)*1.3/60,0.982]} } }); hpDraw.bx={rk:hlRk(),d,f,box} } if(st>0.45&&st<3.9&&box[jp.m.pen])m3Hint({cut:"box",side:jp.m.pen}); else if(st>=0)m3Hint({arm:1}); else if(k===0&&T[0].k==="faceoff"&&f<T[0].f&&!jp&&fs<0&&CV<0)m3Stop("fo|"+P.moves.indexOf(mv),1500); else if(mv.end==="pen"&&k===T.length-2&&u>0.55)m3Hint({arm:1});
       if(fs>=0){ const id=di0(L,d)+"|"+FN.i; hpDraw.foJ=hpDraw.foK=id; if(fs>=HKF.box)m3Hint({cut:"box",side:fs<HKF.box2?1-FN.win:FN.win}); else { FT=FN; fst=fs; m3Hint({cutk:"ft|"+id,fo:fs<HKF.gloves-0.3?1:0,arm:0}) } } }
+    /* a timeout: at the first faceoff after the engine's own, both benches talk it over (97_timeout3d) */
+    if(M3.rec&&rt&&HP34()&&!hpDraw.old&&k===0&&T[0].k==="faceoff"&&f<T[0].f&&fst<0&&CV<0&&typeof m3Tmo==="function"){ const mi=P.moves.indexOf(mv), e=hpTmo(P,d)[mi]; if(e){ const V=si=>{ const Q=si===s?mv.six:mv.oSix, sh=hpOut(si===s?P.shortAt(s,f):P.shortAt(si,f)); return [1,2,3,4,5].map(i=>Q&&Q.an&&Q.an[i]&&!sh.has(i)?Q.an[i]:null) }, sd=e.side==="home"?0:1, bk=hlHeld(), h0=bk?bk.h:live.eng.h, a0=bk?bk.a:live.eng.a, df=(h0-a0)*(sd?-1:1);
+      if(m3Tmo(x,W,H,{key:d.seg+"|"+mi,side:sd,why:"The only one they get"+(df<0?", "+(df===-1?"a goal":-df+" goals")+" down":df===0?", all square":""),five:[V(0),V(1)]})){ hlBug(x,W,H,{home:g.home,away:g.away,hs:h0,as:a0,hk:kits[0],ak:kits[1],clock:(bk&&bk.clock)||evPB.clock(d,f),bk:!hlBug.old&&d.seg<SEGS?hpBugOf(d,f):null}); hlTicker(x,W,H,"Timeout, "+(sd?g.away:g.home),8+Math.max(10,Math.round(W/44))*1.7+6); return } } }
     const chg=M3.rec&&rt&&HP34()&&!hpDraw.old?hpChanges(P,msF).filter(c=>f>=Math.min(c.o0,c.i0)&&f<=c.tb+8*c.sec&&f<P.moves[P.moves.length-1].f1):[], ext=[];
     if(FT){ const V=q=>[(q[0]-0.5)*60,(q[1]-0.5)*26], back=q=>[q[0]/60+0.5,q[1]/26+0.5], w=hlEase(m3ck((fst-HKF.gloves+0.2)/1.5,0,1)); FA=hkFightAt(FT,V([bx,by]),fst); pos=pos.map((A,si)=>A.map((q,i)=>{ if(!i)return q; const o=V(q); if(i!==4){ const p=hkFightOff(FA,o,si,i), v=hlEase(m3ck((fst-HKF.gloves+0.5)/2.2,0,1)); return back([o[0]+(p[0]-o[0])*v,o[1]+(p[1]-o[1])*v]) } FA.o=FA.o||[]; FA.o[si]=o; const p=FA.p[si]; return back([o[0]+(p[0]-o[0])*w,o[1]+(p[1]-o[1])*w]) }));
       m3Hint({fight:{F:FT,t:fst,c:FA.c,dir:FA.dir,ax:FA.ax}}) }
@@ -699,6 +704,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
       if(tt<ts){ const q=hkShotAt(c,c.W[n-1],(tt-tb)/(ts-tb)); return P(W,H,c,q[0],q[1]) } return P(W,H,c,c.end[0],c.end[1]) };
     const tr=[]; for(let q=8;q>=1;q--)tr.push(pos(t-q*0.012));
     hlBall(x,qx,qy,r*0.55,0,t>0.1&&!PS?tr:null,{kind:"puck"});
+    if(M3.rec&&t>=ts&&c.kind==="goal")m3Hint({lamp:1});   /* the red light: it is in */
     if(cheer>=0){ const [cx,cy]=P(W,H,c,att[cheer][0],att[cheer][1]); hlCheer(x,cx,cy,r,ink,cu) }
     const top=c.so?`Shoot-out${c.soT?` \u00b7 ${c.e&&c.e.soN>3?"sudden death":"round "+(c.e?c.e.soN:1)}`:""}`:c.otSv?`Overtime \u00b7 3 on 3`:`${hkCap(c)}${c.pp?" power play":""}`;   // round 66: whose chance it is waits for the outcome
     const soTxt=c.so&&c.soT?`${c.nm} ${c.kind==="goal"?"scores":"is stopped"} (${c.soG.away} ${c.soT[0]}, ${c.soG.home} ${c.soT[1]})`:"";

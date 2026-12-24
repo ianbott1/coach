@@ -172,7 +172,7 @@ function signingHTML(){
   if(shown.length){
     h+=`<div class="grouphead">${fw?"Into his last years":sen?"Called out tonight":mkt?"Business done":"Signed"}</div>`;
     h+=shown.map((m,k)=>`<div class="sgrow${k===G.at-1?" sgnew":""}${m.out?" sgout":""}">`
-      + `<div class="fmain"><div class="fname">${m.out?`<span class="sgtag">OUT</span> `:""}${esc(m.n)} <span class="dpos">${esc(m.p)}</span></div>`
+      + `<div class="fmain"><div class="fname">${m.out?`<span class="sgtag">OUT</span> `:""}${m.out?esc(m.n):plSafe(G.team,m.n)} <span class="dpos">${esc(m.p)}</span></div>`
       + `<div class="fnote">${fw?`${m.age}, and ${m.r} overall`:sen?`${m.r} overall, final year`:m.out?"leaves the club":`scouts say ~${m.r}`}</div>${signingSay(G,k)}</div></div>`).join("");
   }
   if(!done){
