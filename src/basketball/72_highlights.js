@@ -209,11 +209,24 @@ const HL_SPORT=(function(){
     return A }
   // the five on the floor at possession pi (roster indices by spot): the stretch's five, each spot taking the man the
   // engine named there, from his possession on
-  function pbFive(team,d,side,pi){ const C=d._five=d._five||{}, key=side; if(!C[key]){ const base=onFloor(team,"f",d.seg,!!(d.bn&&d.bn[side?"away":"home"]),-1,"",bbOff(d,side?"away":"home",team)), out=[];
+  function pbFive(team,d,side,pi){ if(!d._pb)pbPlan(d); /* the plan works the five out */ const C=d._five=d._five||{}, key=side; if(!C[key]){ const base=onFloor(team,"f",d.seg,!!(d.bn&&d.bn[side?"away":"home"]),-1,"",bbOff(d,side?"away":"home",team)), out=[];
       let cur=base.slice(); const plan=pbPlan(d); plan.P.forEach(q=>{ q.acts.forEach(a=>{ const set=j=>{ if(j!=null)cur[j%5]=j }; if(q.side===side){ set(a.j); if(a.reb==="off")set(a.rj) } else { set(a.bj); if(a.reb==="def")set(a.rj); set(a.sj) } }); out.push(cur.slice()) });
       // before his first named possession a spot shows the man it will name next
       for(let k=out.length-2;k>=0;k--)for(let z=0;z<5;z++)if(out[k][z]===base[z]&&out[k+1][z]!==base[z]&&!plan.P.slice(0,k+1).some(q=>q.acts.some(a=>[a.j,a.rj,a.sj].indexOf(base[z])>=0)))out[k][z]=out[k+1][z];
       C[key]={base:base,at:out} } const F=C[key]; return F.at[Math.max(0,Math.min(F.at.length-1,pi))]||F.base }
+  /* the rotation (24 December 2026: a man vanished with the ball and another stood 5 m away, some forty times a game in open play, because every man had one spot and the engine named two of
+     the same spot one after the other). The five are worked out from who the engine names: a man it needs comes on at the last whistle that will do, for the one it needs again latest, takes his
+     place on the floor and keeps it till he goes off. Who did what is the engine's and does not move */
+  const pbWhis=v=>!v?2:v.t==="ft"||v.and1||v.t==="to"&&(v.ns||v.st==null)||v.t==="miss"&&(v.tr||v.rb==null)?2:v.t==="make"?1:0;
+  function pbRot(d,plan){ const g=typeof live!=="undefined"&&live&&live.g; if(!g||!Array.isArray(d.nm)||!plan.P.length)return; const P=plan.P, n=P.length, L=live.drives||[], z=L[L.indexOf(d)-1], q4=BB.quarters?2:4, cont=z&&z!==d&&Array.isArray(z.nm)&&z.seg===d.seg-1&&d.seg<8&&d.seg%q4!==0?z:null; if(cont)pbPlan(cont);
+    const W=P.map((q,i)=>i?pbWhis(P[i-1].acts[P[i-1].acts.length-1]):cont&&cont._pb?pbWhis(cont._pb.P[cont._pb.P.length-1].acts.slice(-1)[0]):2), CB=[10,4,1], five={};
+    [0,1].forEach(sd=>{ const tm=sd?g.away:g.home, base=onFloor(tm,"f",d.seg,!!(d.bn&&d.bn[sd?"away":"home"]),-1,"",bbOff(d,sd?"away":"home",tm)), req=P.map(q=>{ const o=new Set(); q.acts.forEach(a=>(q.side===sd?[a.j,a.reb==="off"?a.rj:null]:[a.bj,a.reb==="def"?a.rj:null,a.sj]).forEach(j=>{ if(j!=null)o.add(j) })); return o });
+      const next=(j,i)=>{ for(let k=i;k<n;k++)if(req[k].has(j))return k-i; return 60 }, last=(j,i)=>{ for(let k=i-1;k>=0;k--)if(req[k].has(j))return k; return -1 };
+      const pv=cont&&cont._five&&cont._five[sd]&&cont._five[sd].at, st=pv&&pv.length?pv[pv.length-1]:base, at=[], F=st.slice(), en=[0,0,0,0,0], put=(j,i,first)=>{ let b=null; F.forEach((e,s)=>{ if(req[i].has(e)||e===j)return; const lo=Math.max(en[s]>0?en[s]+1:0,last(e,i)+1), gap=next(e,i);
+          for(let k=i;k>=lo;k--){ const c=CB[W[k]]+6*Math.exp(-gap/10)+0.4*Math.abs(e%5-j%5)+(i-k)*0.02; if(!b||c<b.c)b={c,s,k} } }); if(!b)return; for(let k=b.k;k<i;k++)at[k][b.s]=j; F[b.s]=j; en[b.s]=b.k };
+      for(let i=0;i<n;i++){ req[i].forEach(j=>{ if(F.indexOf(j)<0)put(j,i) }); at.push(F.slice()) } five[sd]={base,at} });
+    if([0,1].some(sd=>five[sd].at.some(f=>new Set(f).size<5)))return; d._five=five;
+    P.forEach((q,i)=>{ const O=five[q.side].at[i], D=five[1-q.side].at[i], sp=(F,j,o)=>{ const k=j==null?-1:F.indexOf(j); return k<0?o:k }; q.acts.forEach(a=>{ a.who=sp(O,a.j,a.who); if(a.rj!=null)a.rb=sp(a.reb==="off"?O:D,a.rj,a.rb); if(a.bj!=null)a.bs=sp(D,a.bj,a.bs); if(a.sj!=null)a.st=sp(D,a.sj,a.st) }) }) }
   function pbPlan(d){
     if(d._pb)return d._pb; const out=[]; let tot=0;
     (d.pl||[]).forEach((p,i)=>{ const acts=pbActs(d,i,p); let w=PB_W.base; acts.forEach(a=>{ w+=a.t==="to"?PB_W.to:a.t==="ft"?PB_W.ft:PB_W.att });
@@ -224,7 +237,7 @@ const HL_SPORT=(function(){
       out.push({side:p[0],acts:acts,w:w,at:tot,pts:2*p[7]+3*p[5]+p[3],trans}); tot+=w });
     /* a break is up the floor and at the rim in the time men take to run it, however long the trips round it are (it had twice that, and the man on the ball dawdled while everybody caught up) */
     const B=BB_CT?out.filter(q=>q.trans):[]; if(B.length){ const n=spanOf(d)*60, tr=q=>3.4+q.acts.reduce((s,a)=>s+pbPer(a),0), T=B.reduce((s,q)=>s+tr(q),0), W=out.reduce((s,q)=>s+(q.trans?0:q.w),0); if(W>0&&T<n*0.6){ const k=W/(n-T); tot=0; out.forEach(q=>{ if(q.trans)q.w=tr(q)*k; q.at=tot; tot+=q.w }) } }
-    return d._pb={P:out,tot:tot} }
+    d._pb={P:out,tot:tot}; pbRot(d,d._pb); return d._pb }
   const BB_CT=true, pbPer=a=>a.jb?4.2:a.t==="ft"?3*a.n:a.t==="to"?(a.fast?1.35:2):2.6;
   /* the trip before this one: in this stretch, or the last of the stretch before it in the same quarter or half */
   function pbPrev(d,plan,pi){ if(pi>0)return {d,plan,q:plan.P[pi-1],pi:pi-1}; const L=live&&live.drives||[], i=L.indexOf(d), z=i>0?L[i-1]:null, n=BB.quarters?2:4; if(!z||!Array.isArray(z.pl)||!z.pl.length||z.seg!==d.seg-1||d.seg>=8||d.seg%n===0)return null; const P=pbPlan(z); return {d:z,plan:P,q:P.P[P.P.length-1],pi:P.P.length-1} }
@@ -502,6 +515,13 @@ const HL_SPORT=(function(){
       const go=hlEase(Math.min(1,(st-0.5)/1.9)), T1=4.5, fl=0.5, bk=st>T1+0.15?hlEase(Math.min(1,(st-T1-0.15)/2.2)):0, w=go*(1-bk), H=att[c].slice(), sh=Math.sin(Math.max(0,Math.min(1,(st-2.6)/3.4))*Math.PI); let dO=0; def.forEach((q,i)=>{ if(Math.hypot((q[0]-att[o][0])*28,(q[1]-att[o][1])*15)<Math.hypot((def[dO][0]-att[o][0])*28,(def[dO][1]-att[o][1])*15))dO=i });
       att=att.map((q,i)=>i===o?[hlLerp(q[0],X,w),hlLerp(q[1],Y,w)]:i===c?[q[0],q[1]+(Y-q[1])*0.12*sh]:[q[0]+0.03*sh*(i%2?1:-1),q[1]+(0.5-q[1])*0.2*sh*((i%3)-0.6)]); def=def.map((q,i)=>i===dO?[hlLerp(q[0],X+0.004,w),hlLerp(q[1],Y<0.5?0.085:0.915,w)]:[q[0]+0.024*sh*(i%2?1:-1),q[1]+(0.5-q[1])*0.12*sh]);
       const C1=att[c]; if(st<T1){ holder=o; held=true; ball=[att[o][0]-0.008,att[o][1]]; BO={oa:o,soon:st>2?o:-1} } else if(st<T1+fl){ const e=(st-T1)/fl; holder=-1; held=false; BO={p:m3Pass([X,Y],C1,e,Math.hypot((X-C1[0])*28,(Y-C1[1])*15),pbSeed(d,pi,"so")%3===0)}; ball=[hlLerp(X,C1[0],e),hlLerp(Y,C1[1],e)] } else { holder=c; held=true; ball=[C1[0]-0.012,C1[1]]; BO={oa:c} } }
+    /* a change: the man coming off jogs to his bench and the one coming on runs from it to his place. The man with the ball is never made to wait for it */
+    let OFF=[]; if(typeof M3!=="undefined"&&M3.rec&&R34&&typeof HLK!=="undefined"){ const now=HLK.now, o=pbDraw.sb, sg=home?1:-1, fresh=!o||o.g!==live||now-o.t>140||now<o.t, cu={}, bench=(sd,k)=>[0.5+sg*(sd?1:-1)*(5.2+k)/28.65,0.5-sg*8.5/15.24], w=o&&!fresh?o.w:[];
+      [[cur.side,an,att],[1-cur.side,dn,def]].forEach(([sd,nm,A])=>A.forEach((p,i)=>{ const q=nm[i], k=sd+"|"+i, b=fresh?null:o.cu[k]; cu[k]={n:q&&q[0],q,p:home?p.slice():[1-p[0],1-p[1]]}; if(b&&q&&b.q&&b.n!==q[0]){ const c=bench(sd,0.6*i), z=b.p, D=Math.hypot((z[0]-0.5)*28.65-sg*(c[0]-0.5)*28.65,(z[1]-0.5)*15.24-sg*(c[1]-0.5)*15.24), f=Math.max(1.5,D/5.2); w.push({sd,i,q:b.q,n:q[0],z,t:now,f}) } }));
+      for(let k=w.length-1;k>=0;k--)if((now-w[k].t)/1000>w[k].f+0.05)w.splice(k,1);
+      w.forEach(z=>{ const e=hlEase(Math.min(1,(now-z.t)/1000/z.f)), c=bench(z.sd,0.6*z.i), c2=bench(z.sd,-1.4-0.3*z.i), A=z.sd===cur.side?att:def, nm=z.sd===cur.side?an:dn, f0=home?z.z:[1-z.z[0],1-z.z[1]]; OFF.push({sd:z.sd,q:z.q,p:[hlLerp(f0[0],c[0],e),hlLerp(f0[1],c[1],e)]});
+        const has=z.sd===cur.side&&(BO?BO.oa===z.i:held&&holder===z.i); if(!has&&!z.x&&nm[z.i]&&nm[z.i][0]===z.n){ if(A===att)att=att.slice(); else def=def.slice(); const B=A===att||z.sd===cur.side?att:def; B[z.i]=[hlLerp(c2[0],B[z.i][0],e),hlLerp(c2[1],B[z.i][1],e)] } else z.x=1 });
+      pbDraw.sb={g:live,t:now,cu,w} }
     let B3=BO?BO:typeof M3!=="undefined"&&M3.rec&&R34&&!tip?pbBall3({d,plan,pi,cur,u,tb,tw,G,acts,na,passes,att,def,in3,brk:cur.trans&&ST?ST.Z.c:null,PT,play:PLAY,sR}):null;
     /* the ball never changes hands by itself: off the board the big man throws it out to the man who brings it up, and at a whistle it is tossed to the man who takes it out (24 December 2026: it was simply with the next man) */
     if(B3&&typeof HLK!=="undefined"){ const now=HLK.now, sA=home?"h":"a", sD=home?"a":"h", OL=pbDraw.ol, k=B3.oa!=null&&B3.oa>=0?sA+"|"+B3.oa:B3.od!=null?sD+"|"+B3.od:null, at=z=>{ const i=+z.split("|")[1]; return z.split("|")[0]===String(sA)?att[i]:def[i] };
@@ -511,6 +531,7 @@ const HL_SPORT=(function(){
     const ink=kits[home?0:1].fill, dink=kits[home?1:0].fill;
     const scr=att.map(p=>P(W,H,c,p[0],p[1])), crowd=(px,py)=>scr.some(q=>Math.abs(q[0]-px)<r*5&&Math.abs(q[1]-py)<r*2.6);
     def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]), q=dnD[i]; hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",q?{num:q[0],sub:crowd(px,py)?"":q[1]}:null); if(B3&&B3.od===i)m3Own(); if(B3&&B3.blk===i+1)m3Ev("swat","blk|"+d.seg+"|"+pi+"|"+na); if(tip===2&&i===tipD)m3Ev("contest","tip|d") });
+    OFF.forEach(z=>{ const [px,py]=P(W,H,c,z.p[0],z.p[1]); hlDot(x,px,py,r,z.sd===cur.side?ink:dink,"rgba(0,0,0,.6)","",{num:z.q[0],sub:""}) });
     att.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]), q=anD[i]; hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)","",q?{num:q[0],sub:q[1]}:null); if(B3?B3.oa===i:held&&i===holder)m3Own(); if(B3&&B3.soon===i)m3Part("s"); if(B3&&B3.oop===2&&i===acts[0].who)m3Ev("oop","oop|"+d.seg+"|"+pi); if(ftOn&&acts[Math.min(na-1,Math.floor((u-tw)/(1-tw)*na))].who===i)m3CutTo(); if(tip===2&&i===tipA)m3Ev("contest","tip|a") }); m3Hint({kn:1,ft:ftOn?(home?1:-1)*ftOn:0,shot:B3?(B3.shot?1:0):!held&&lift>0&&!tip?1:0,tip}); if(B3)m3Hint({air:B3.p?1:0,mk:B3.mk?1:0,oop:B3.oop?1:0});
     if(B3){ const q=B3.p||(B3.oa>=0?att[B3.oa]:def[B3.od]); ball=[q[0],q[1]] } if(pbDraw.st)pbDraw.st.ball=home?ball.slice():[1-ball[0],1-ball[1]];
     let [qx,qy]=P(W,H,c,ball[0],ball[1]); const bo=B3?(B3.p?B3.p[2]/((M3.world&&M3.world.mx)||0.03):0):held?Math.abs(Math.sin(Date.now()/140))*r*1.3:lift;

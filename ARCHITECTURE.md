@@ -8930,3 +8930,14 @@ out, `film-count.py` counts what was seen. Most faults below were invisible in s
 - **A stretch with nothing left to play:** hockey (`hpPlan`) and soccer (`spPlan`) both left the ball still after the last chance. Both now play on; neither move counts.
 - **Dead balls in soccer** (`spFill`, `D`) take about half their real time.
 - **Old fault, live since round 67:** an away side's missed kick was shown wide on the wrong side (`bd373234`).
+
+### 24 December, morning: the dribble, who is on the floor, the skater's back (same branch, engine 59 unchanged)
+- **The dribble** (`m3Drib`, `M3_BNC`; `test/bb-drib3d.js`): six moves picked by what the man is really doing and his ball handling. Bounces are logged against the
+  clock (`M3.dl`), so a replay repeats them. Basketball's defensive attribute is `pd`; there is no `def`.
+- **The five on the floor** (`pbRot` in `72_highlights.js`; `test/bb-five.js`): spot used to be roster index mod 5, so two men the engine named in turn at one spot
+  changed places with the ball in play: 129 times in three pro games (456 chances), now 12. The five are solved over the stretch, changes put at whistles and after
+  baskets, and `a.who/rb/bs/st` moved to match, so the man named already holds the spot (for 30 of 1056 acts he had to be swapped in for the act). What is left is a stretch naming more men than the whistles
+  allow. In 3D the man coming off jogs to the bench and his replacement runs on (`pbDraw.sb`).
+- **Skaters** (`m3Skate`): the chest stays over the knees standing, coasting and stopping. Braking (`gf<0`) used to sit the trunk back, as a runner's does.
+- **Officials** (`m3Go`): 4.2 m/s2 at most away and about 2.3 pulling up. They stopped at 10 and leaned back as if sitting: jogging at 2 to 4 m/s the trunk was 2 degrees forward and is 7, a player's is 10.
+  He still tips back a little as he stops (about 7 degrees).

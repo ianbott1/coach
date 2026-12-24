@@ -14,7 +14,7 @@ function m3Skate(s,sp,dt,T,sk,mine){ const g=s.gl||[0,0], ang=s.ang||0, ca=Math.
     if(S.b>0.02){ const c=p*Math.PI*2, bf=0.08+0.17*Math.cos(c), br=0.16+0.2*Math.max(0,Math.sin(c)); F=hlLerp(F,bf,S.b); R=hlLerp(R,br,S.b); u*=1-S.b; pt*=1-S.b }
     if(S.sn>0.02){ F=hlLerp(F,d*S.sd*0.05,S.sn); R=hlLerp(R,0.25,S.sn); u*=1-S.sn; pt*=1-S.sn }
     return {f:F,r:R,u,p:pt} };
-  return {L:foot(-1),R:foot(1),lean:hlLerp(hlLerp(0.56+0.26*e,0.42,S.b),0.34,S.sn)*(0.4+0.6*mv)+(mine?0.42:0.36)*(1-mv),cr:(mine?0.3:0.25)*(1-mv)+(0.25+0.09*e+0.07*Math.abs(S.x)+0.08*S.b)*(0.35+0.65*mv)*deep+0.2*S.sn,yaw:S.sd*1.25*S.sn,e:e*(1-S.b)*(1-S.sn),sw:Math.sin(S.ph*Math.PI*2),b:S.b,sn:S.sn,x:S.x} }
+  return {L:foot(-1),R:foot(1),lean:/* the chest is over the knees whatever he does: standing, coasting, going backwards, stopping */ hlLerp(hlLerp(0.66+0.2*e,0.58,S.b),0.56,S.sn)*(0.4+0.6*mv)+(mine?0.42:0.34)*(1-mv)+((s.h>>>7)%9-4)*0.012,cr:(mine?0.3:0.25)*(1-mv)+(0.25+0.09*e+0.07*Math.abs(S.x)+0.08*S.b)*(0.35+0.65*mv)*deep+0.2*S.sn,yaw:S.sd*1.25*S.sn,e:e*(1-S.b)*(1-S.sn),sw:Math.sin(S.ph*Math.PI*2),b:S.b,sn:S.sn,x:S.x} }
 /* the snow off his blades: thrown the way he was going, up a little and gone in under half a second */
 function m3Snow(s,p,T,k){ const o=s.sno; if(!o||!M3.puf)return; const t=T-o.t; if(t<0||t>(o.dust?1.9:0.75)){ s.sno=null; return } const v=Math.hypot(o.x,o.z)||1, dx=o.x/v, dz=o.z/v, pw=m3ck(o.v/7,0.35,1), H=(i,n)=>((s.h>>>(i%13))*(n+7)+i*(31+n*12))%97/97;
   if(o.dust){ /* the dirt off a slide: it comes up where he was, all along the slide, hangs, spreads and thins */
