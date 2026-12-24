@@ -38,6 +38,11 @@ function hlCamBar(on3){ const d=document.getElementById("hlpitch"); if(!d||!d.pa
   const r=M3.rp&&M3.rp.man?M3.rp:null; HL.swC.style.display=on3?"":"none"; if(!on3)return; const want=(r?M3_CAMS.slice(1).concat(["goal"]):m3Kind()==="football"?M3_CAMS.concat(["behind"]):M3_CAMS), k=want.join()+m3Kind(); if(HL.swS._k!==k){ HL.swS._k=k; HL.swS.textContent=""; want.forEach(v=>{ const o=document.createElement("option"); o.value=v; o.textContent=m3CamName(v); HL.swS.appendChild(o) }) }
   HL.swS.value=r?r.view:m3View(); HL.swP.style.display=r?"none":""; HL.swB.style.display=r?"":"none"; if(r)m3BarTick(r) }
 function m3BarTick(r){ if(!HL.swQ||M3.rp!==r)return; const t=r.rate?"Pause":"Play", v=(r.was||0.5)<0.9?"Slow":"Full speed"; if(HL.swQ.textContent!==t)HL.swQ.textContent=t; if(HL.swV.textContent!==v)HL.swV.textContent=v; if(document.activeElement!==HL.swG||r.rate)HL.swG.value=Math.round((r.T-r.a)/Math.max(0.01,r.b-r.a)*1000) }
+/* 23 December 2026 (Ian, Instinct: "the page jumps"): between moments the picture folded away and everything under it leapt up and down (football 164 px, baseball 689). Once a match has shown
+   its first moment the picture stays until the final whistle; football's flat view keeps its drive chart. */
+/* the line under the picture keeps its place too once it has been there */
+function hlLegShow(c){ const on=!!(c&&c.legend), G=HL.leg.style; if(on)HL.legUp=live; const keep=!on&&HL.legUp&&HL.legUp===live&&hlStays(); G.display=on||keep?"":"none"; if(keep)HL.leg.innerHTML="&nbsp;" }
+function hlStays(){ if(typeof live==="undefined"||!live||live.done||hlMode()==="off")return false; if(HL.cur)HL.up=live; if(HL.up!==live)return false; return !HL_SPORT.replaces||typeof m3On==="function"&&!!m3On() }
 function hlMount(){ hlViewSw(); if(typeof m3AskMount==="function")m3AskMount();
   if(!hlCan())return; const box=document.getElementById&&document.getElementById("hlpitch"); if(!box)return;
   if(!HL.rs&&typeof window!=="undefined"&&window.addEventListener){ HL.rs=1; let t=0; window.addEventListener("resize",()=>{ clearTimeout(t); t=setTimeout(()=>{ if(document.getElementById("hlpitch"))hlMount() },120) }) }   // the picture follows the window (22 December: it kept its old size until the next play)
@@ -45,11 +50,11 @@ function hlMount(){ hlViewSw(); if(typeof m3AskMount==="function")m3AskMount();
     c.className="hlcv"; c.onclick=()=>{ if(typeof M3!=="undefined"&&M3.op&&m3OpSkip())return; if(typeof M3!=="undefined"&&M3.rp)m3HoldEnd(true); else hlSkip() }; }
   if(HL.cv.parentNode!==box){ try{ box.appendChild(HL.cv) }catch(e){ return } }
   if(!HL.leg&&document.createElement){ HL.leg=document.createElement("div"); HL.leg.className="hlleg"; HL.leg.setAttribute("style","font:500 11px/1.5 'Barlow',system-ui,sans-serif;color:#C9CEDA;padding:4px 2px 0") }
-  if(HL.leg){ if(HL.leg.parentNode!==box){ try{ box.appendChild(HL.leg) }catch(e){} } HL.leg.innerHTML=HL.cur&&HL.cur.legend?hlLegendHTML(HL.cur.legend):""; HL.leg.style.display=HL.cur&&HL.cur.legend?"":"none" }
+  if(HL.leg){ if(HL.leg.parentNode!==box){ try{ box.appendChild(HL.leg) }catch(e){} } HL.leg.innerHTML=HL.cur&&HL.cur.legend?hlLegendHTML(HL.cur.legend):""; hlLegShow(HL.cur) }
   // a sport with its own field on the live screen (football's, basketball's flow) shows the pitch only while a clip plays
   // football's replay plays on its own field: the drive chart steps aside while a clip runs (round 67)
-  if(HL_SPORT.replaces&&box.parentNode&&box.parentNode.querySelector){ const f=box.parentNode.querySelector(HL_SPORT.replaces); if(f)f.style.display=HL.cur||(HL_SPORT.ambient&&hlMode()==="full")?"none":"" }   // round 111 (Grokbot: "a dim second field renders under the live one" after a switch to Full match): the full match keeps its own field up between drives, so the drive chart's stays hidden
-  if(HL_SPORT.collapseIdle&&!(HL_SPORT.ambient&&hlMode()==="full")){ box.style.display=HL.cur?"":"none"; if(!HL.cur)return }   // round 98: the full match keeps the court up between moments
+  if(HL_SPORT.replaces&&box.parentNode&&box.parentNode.querySelector){ const f=box.parentNode.querySelector(HL_SPORT.replaces); if(f)f.style.display=HL.cur||hlStays()||(HL_SPORT.ambient&&hlMode()==="full")?"none":"" }   // round 111 (Grokbot: "a dim second field renders under the live one" after a switch to Full match): the full match keeps its own field up between drives, so the drive chart's stays hidden
+  if(HL_SPORT.collapseIdle&&!(HL_SPORT.ambient&&hlMode()==="full")&&!hlStays()){ box.style.display=HL.cur?"":"none"; if(!HL.cur)return }   // round 98: the full match keeps the court up between moments
   else if(HL_SPORT.collapseIdle)box.style.display=""
   // round 102: the whole surface above the action bar on a laptop (at 1280x800 the bar hid a quarter of baseball's field,
   // home plate and the batter, and soccer's near touchline): a surface too tall for the room left is drawn narrower, centred
@@ -259,7 +264,7 @@ function hlStart(c){ if(c&&typeof c.onStart==="function"){ try{ c.onStart() }cat
   if(HL_SPORT.headLive&&typeof live!=="undefined"&&live&&!live.done&&!(live.hold)){ const k=hlHeadClock(c); if(k){ try{ const e=document.querySelector(".wlabel"); if(e)HL_SPORT.headLive(e,k) }catch(x){} } }
   // the rewatch's header follows the clip's time too (round 73)
   if(typeof watch!=="undefined"&&watch&&watch.hl&&(typeof live==="undefined"||!live||live.done)){ const k=hlHeadClock(c); if(watch.hlClock!==k){ watch.hlClock=k; HL.cur=c; if(typeof render==="function")render() } }
-  HL.cur=c; if(HL.leg){ HL.leg.innerHTML=c.legend?hlLegendHTML(c.legend):""; HL.leg.style.display=c.legend?"":"none" } HL.t0=Date.now(); hlNext("raf",hlFrame) }
+  HL.cur=c; if(HL.leg){ HL.leg.innerHTML=c.legend?hlLegendHTML(c.legend):""; hlLegShow(c) } HL.t0=Date.now(); hlNext("raf",hlFrame) }
 /* a score worth seeing twice: a goal, a touchdown, a home run, a dunk (not a shoot-out's) */
 function hlBig(c){ return !!c&&!c.so&&(c.kind==="goal"||c.kind==="td"||c.hr===true||(HL_SPORT.m3==="basketball"&&!!c.made&&(!!c.last||(typeof M3!=="undefined"&&M3.evs.some(e=>e.dunk&&e.kind==="rel"))))) }
 /* and the near things television shows again (23 December: soccer replayed its four goals and none of forty other chances): off the post, off the line, the big
@@ -666,7 +671,7 @@ function hlStatRows(noTeam){ if(typeof live==="undefined"||!live||typeof HL_SPOR
      page's own font with lined-up figures, because mono beside proportional read as two screens. */
   const TT=T.__team, team=TT&&TT[g.home]&&TT[g.away]?`<div class="lsteam lsfull"><table class="lstable"><tr><th></th><th class="n">${esc(g.away)}</th><th class="n">${esc(g.home)}</th></tr>${TT[g.home].map((r,i)=>`<tr><td class="k">${esc(r[0])}</td><td class="n">${esc(String((TT[g.away][i]||[])[1]))}</td><td class="n">${esc(String(r[1]))}</td></tr>`).join("")}</table></div>`:"";
   return (noTeam?"":team)+[g.away,g.home].map(tm=>{ const R=(T[tm]||[]).slice(0,n); return `<div class="lsteam ${tm===my?"mine":""}"><b>${esc(tm)}</b>${R.length?R.map(r=>`<span class="lsrow"><i data-lsp="${esc(tm)}|${esc(r.nm)}"${r.full?` data-lsn="${esc(r.full)}"`:""} role="button" tabindex="0" style="cursor:pointer;text-decoration:underline dotted">${esc(r.nm)}</i> ${esc(r.line)}</span>`).join(""):`<span class="lsrow">&mdash;</span>`}</div>` }).join("") }
-function hlStatHTML(inPanel){ if(typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveStats!=="function")return ""; return `<div class="grouphead" style="display:flex;justify-content:space-between;align-items:center">${inPanel?"The players":"Stats, so far"}<button class="spbtn" data-lsall="1" style="flex:0 0 auto;padding:2px 10px">${S.lsAll?"The leaders":"Every player"}</button></div><div class="lstats" id="lstats">${hlStatRows(false)}</div>` }   /* round 152: inside the live panel the team table sits directly above, so the men are drawn without the
+function hlStatHTML(inPanel){ if(typeof HL_SPORT==="undefined"||typeof HL_SPORT.liveStats!=="function")return ""; return `<div class="grouphead" style="display:flex;justify-content:space-between;align-items:center">${inPanel?"The players":"Stats, so far"}<button class="spbtn" data-lsall="1" style="flex:0 0 auto;padding:2px 10px">${S.lsAll?"Show the leaders":"Show everyone"}</button></div><div class="lstats" id="lstats">${hlStatRows(false)}</div>` }   /* round 152: inside the live panel the team table sits directly above, so the men are drawn without the
      team totals they repeat, under their own short heading. The Every player toggle stays either way. */
 function hlFeedHTML(){ if(typeof live==="undefined"||!live||!((typeof pbOn==="function"&&pbOn())||(typeof hlMode==="function"&&hlMode()==="full"&&typeof hlCan==="function"&&hlCan())))return "";   // round 111: every sport's full match (football's drives aren't a playback)
   // round 108: the pitch tells it; the feed is one line, the latest, unless you open it (Ian: "I'm not sure how necessary the text is")

@@ -2437,7 +2437,7 @@ function heroResult(){
   else if(g.cup&&LEAGUE.cup){ const _RS=cupRoundsFor(g), _CN=cupNameFor(g), nx=_RS[g.round+1];
     // a level tie says how it was settled: a 0-0 "into the second round" read as a mystery (Ian)
     const how=g.pens?(won?"Won on penalties: ":"Lost on penalties: "):g.ot?(won?"Won in extra time: ":"Lost in extra time: "):"";
-    move=`<div class="hmove ${won?'up':'dn'}">${how}${won?(nx?(how?"into the ":"Into the ")+esc(nx.name):(how?_CN+" winners":_CN.toUpperCase()+" WINNERS")):(how?"out of the "+LEAGUE.cup.name:"Out of the "+LEAGUE.cup.name)}</div><button class="rewatch seedraw" data-cupview="${cupViewTab(g)}">${esc(cupViewLabel(g))}</button>` }
+    move=`<div class="hmove ${won?'up':'dn'}">${how}${won?(nx?(how?"into the ":"Into the ")+esc(nx.name):(how?_CN+" winners":_CN.toUpperCase()+" WINNERS")):(how?"out of the "+_CN:"Out of the "+_CN)}</div><button class="rewatch seedraw" data-cupview="${cupViewTab(g)}">${esc(cupViewLabel(g))}</button>` }
   if(half)return `<div class="hero half">
     <div class="hlabel"><span class="live"></span>${esc((hv&&hv.label)||gpBreakLabel()||"HALFTIME")}${label?" &middot; "+esc(label):""}</div>
     <div class="hscore">${ms}<span>&ndash;</span>${os}</div>
@@ -4426,7 +4426,7 @@ function yourSeasonsHTML(noCards){
     <span class="yr">${h.year}</span>${h.grade?`<span class="ygrade">${esc(h.grade)}</span>`:""}
     <div class="ymain"><div class="yrec">${esc(h.team||"")} &middot; ${esc(h.rec||"")}</div>
     <div class="yres">${esc(h.result||"")}</div>${typeof storyRowLine==="function"?storyRowLine(h.story):""}${typeof peopleRowLine==="function"?peopleRowLine(h.people):""}</div>
-    ${h.coach&&!h.now&&!noCards?`<button class="ycard" data-card="${i}" title="Season card">&#8599;</button>`:""}</div>`).join("");
+    ${S.arch&&S.arch[h.year]&&S.arch[h.year].games&&S.arch[h.year].games.length?`<button class="ycard" data-archyear="${h.year}" title="Every game you played in ${h.year}" style="width:auto;padding:0 10px;font:600 12px/1 var(--cond)">Games</button>`:""}${h.coach&&!h.now&&!noCards?`<button class="ycard" data-card="${i}" title="Season card">&#8599;</button>`:""}</div>`).join("");
 }
 function firedHistoryHTML(){
   const h=yourSeasonsHTML(true); if(!h)return "";

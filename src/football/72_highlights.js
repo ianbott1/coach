@@ -66,7 +66,7 @@ const HL_SPORT=(function(){
     /* coverage: man or zone by the call. The corners have the two wide men, the backers and the nickel the inside ones, the safeties are deep */
     let hk=z.hk; const wideT=j===2||j===3, zone=!none&&!wideT?true:H("zn")<0.4, mine={7:2,8:3}, sD=k=>[D[k][0]+(k<7?0.9:0),D[k][1]*FB_W]; { const L=[4,5,1], B=[4,5,6]; L.forEach(m=>{ let bk=null, bd=99; B.forEach(b=>{ if(mine[b]!=null)return; const d=Math.abs(sD(b)[1]-S(m)[1]); if(d<bd){ bd=d; bk=b } }); if(bk!=null)mine[bk]=m }) }
     /* who plays the ball: the man named for it when he broke it up or picked it; else the one who can get there */
-    if(!none&&z.how!=="pbu"&&z.how!=="int"){ let bd=99; [4,5,6,7,8].forEach(k=>{ const p=sD(k), d=hyp(p[0]-C[0],p[1]-C[1])-(k===z.hk?3:0)-(mine[k]===j&&!zone?7:0); if(d<bd){ bd=d; hk=k } }) }
+    if(!none&&z.how!=="pbu"&&z.how!=="int"){ let bd=99; [4,5,6,7,8,9,10].forEach(k=>{ const p=sD(k), d=hyp(p[0]-C[0],p[1]-C[1])-(k===z.hk?4.5:0)-(mine[k]===j&&!zone?7:0)-(k>8&&C[0]>4?3.5:0)+(k<7?C[0]>8?3.5:1:0); /* the safeties have the middle past the backers */ if(d<bd){ bd=d; hk=k } }) }
     const tr=fbRt3(c,1,none?2:j), dr=fbRt3(c,0,hk), adv=tr("sep","rte","rls","spd")-dr("mcv","cls","rrc","spd"), ty=C&&C[1]<FB_W/2?1:-1; let gap=ck(1.35+1.7*adv+1.7*(H("gap")-0.5),0.62,3.2); if(z.how==="pbu"||z.how==="int")gap=0.78+0.15*H("gp");
     /* he comes at it from the passer's side when he has read it, else from behind the man or beyond him */
     const own2=z.how==="pbu"||z.how==="int"||H("ga")<0.5, cs=C?(()=>{ const a=own2?[qb[0]*0.75+0.25,qb[1]*0.9+sd*0.35]:[-0.75*H("gb"),(H("gc")<0.5?1:-1)*0.8], x=a[0]*hd[0]+a[1]*left[0], y=a[0]*hd[1]+a[1]*left[1], l=hyp(x,y)||1; return [x/l,y/l] })():[0,0];
@@ -104,7 +104,7 @@ const HL_SPORT=(function(){
   const FB_WM=48.8, fbTrue=p=>m3Split((p-0.5)*FB_WM)/0.9144, fbFlat=y=>{ const z=y*0.9144, s=z<0?-1:1, a=Math.abs(z); let lo=a, hi=a/0.56+0.01; for(let i=0;i<16;i++){ const m=(lo+hi)/2; if(m3Split(m)<a)lo=m; else hi=m } return s*(lo+hi)/2/FB_WM+0.5 };
   /* the runner: to the back's meeting with the passer, to the hole, and up the field, at one man's running pace */
   /* who brings the runner down: a backer near the line, a safety once he is well clear of it, and on a long one a man coming across on an angle, the far safety or the corner (the middle backer made every one) */
-  const fbTk=(key,g,yL)=>{ const h=(strHash("tk|"+key)>>>0)%100; return g>=14?(h<55?(yL<0?10:9):(yL<0?7:8)):g>=10?(yL<0?9:10):yL<-1.5?(h<65?4:5):yL>1.5?(h<65?6:5):h<60?5:h<80?4:6 };
+  const fbTk=(key,g,yL)=>{ const h=(strHash("tk|"+key)>>>0)%100; if(g<=5&&h>=48)return yL<-1.5?h%2:yL>1.5?2+h%2:1+h%2; /* a lineman comes off his block and has him */ return g>=14?(h<55?(yL<0?10:9):(yL<0?7:8)):g>=10?(yL<0?9:10):g>=4&&h%10<5?(yL<0?9:10):yL<-1.5?(h%20<13?4:5):yL>1.5?(h%20<13?6:5):h%20<9?5:h%20<15?4:6 };
   function fbRun3(z){ const A=z.A, g=z.g, y0=fbTrue(z.st[1]), yL=fbTrue(z.lane), q0=z.q0, k=z.keep, P=[[z.st[0],y0]], snk=k&&z.snk, sd=yL<0?-1:1, tH=k&&!snk&&!fbRun3.old&&A>1.5?0.62:0; /* the passer who keeps it: he holds it in the back's belly, pulls it out and goes for the edge; a sneak goes straight in behind the centre */
     if(!k)P.push([q0-(z.st[0]<q0-1?0.9:0.2),(y0<0?-1:1)*(Math.abs(y0)<0.4?0:0.55)]); if(tH){ P.push([Math.max(q0-0.7,-5.5),sd*2.2]); if(g<=0.4)P.push([g,sd*(5.6+Math.min(1.5,-g*0.2))]); else P.push([0.4,sd*6.6]) } else if(snk)P.push([Math.min(0.2,g-0.2),0.35*sd]); else P.push([Math.min(0.4,g-0.2),yL]); const out=(yL<0?-1:1)*Math.min(5,Math.max(0,g-3)*0.18); if(g>0.5)P.push([g,(tH?sd*6.6:snk?0.35*sd:yL)+out]);
     const l=[]; let L=0; for(let i=1;i<P.length;i++){ L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]); l.push(L) } const TAU=0.4, dl=tH||0.08, run=t=>t<=0?0:t-TAU*(1-Math.exp(-t/TAU)), v=L/Math.max(0.3,run(A-dl));
@@ -129,7 +129,8 @@ const HL_SPORT=(function(){
       const P=ck(z.g<=0?-0.9:z.g<3?0.1+z.g*0.25:z.g<9?0.9+z.g*0.1:2,-1,2.2), hole=z.g<=0?0.55:z.g<3?0.95:1.45; pr.forEach(q=>{ q.tc=0.3+0.06*H("c"+q.i); const y=S["o"+q.o][1]*0.5+S["d"+q.d][1]*0.5; q.y0=y; q.sd=Math.abs(y-yL)<0.1?(H("s"+q.i)<0.5?-1:1):Math.sign(y-yL); q.x1=0.35+P+1.5*q.adv });
       [-1,1].forEach(s=>{ let e=yL+s*hole; pr.filter(q=>q.sd===s).sort((a,b)=>s*(a.y0-b.y0)).forEach(q=>{ q.y1=s*(q.y0-e)>0?q.y0+s*0.2:e; e=q.y1+s*1.3 }) });
       pr.forEach(q=>{ q.M=t=>{ const w=ease(ck((t-q.tc)/1.15,0,1)); return [0.3+(q.x1-0.3)*w,q.y0+(q.y1-q.y0)*w] }; q.u=t=>{ const w=ease(ck((t-q.tc)/0.9,0,1))*(Math.abs(q.y1-yL)<3?0.75:0.35), l=hyp(1,w); return [1/l,q.sd*w/l] };
-        let tp=q.tc+0.5; while(tp<A&&rt(tp)[0]<q.M(tp)[0]+(z.g<=1?-1.6:0.7))tp+=0.04; q.tw=tp+0.1+0.55*(1-q.shd)*(q.adv>0?1.3:1) }) }
+        let tp=q.tc+0.5; while(tp<A&&rt(tp)[0]<q.M(tp)[0]+(z.g<=1?-1.6:0.7))tp+=0.04; q.tw=tp+0.1+0.55*(1-q.shd)*(q.adv>0?1.3:1);
+        if(q.d===z.tk){ const m=q.M(A-0.4), e=rt(A); q.stop=1; q.tw=Math.max(q.tc+0.2,Math.min(q.tw,A-0.3-hyp(m[0]-e[0],m[1]-e[1])/5.2)) } }) }
     else { const tT=z.tT==null?A:z.tT; pr.forEach(q=>{ const base=S["o"+q.o][1]*0.6+S["d"+q.d][1]*0.4, lose=ck(0.5-q.adv*0.7,0,1); q.tc=q.edge?0.62+0.1*H("c"+q.i):0.42+0.08*H("c"+q.i); const m0=q.edge?[-1.35,base+q.sd*0.75]:[-0.75,base], m1=q.edge?[-(3.1+2*lose),q.sd*Math.max(2.5,Math.abs(base)*0.95-0.5*lose)]:[-(1.3+2*lose),base*0.95];
         q.M=t=>{ const w=(1-Math.exp(-Math.max(0,t-q.tc)/1.25)); return [m0[0]+(m1[0]-m0[0])*w,m0[1]+(m1[1]-m0[1])*w] }; q.u=t=>{ const m=q.M(t), b=z.q(Math.min(t,A)), w=ease(ck((t-0.2)/1.1,0,1)), dx=m[0]-b[0], dy=m[1]-b[1], l=hyp(dx,dy)||1, ux=1+(dx/l-1)*w, uy=dy/l*w, n=hyp(ux,uy)||1; return [ux/n,uy/n] };
         q.tw=tT+0.35+0.3*H("r"+q.i);
@@ -151,9 +152,9 @@ const HL_SPORT=(function(){
       pr.forEach(q=>{ const o="o"+q.o, d="d"+q.d; if(t<q.tw&&t<A+0.3&&!(q.pk&&t>q.pk)){ const m=q.M(tt), u=q.u(tt), a=[m[0]-u[0]*D0/2,m[1]-u[1]*D0/2], b=[m[0]+u[0]*D0/2,m[1]+u[1]*D0/2], w=ease(ck(t/q.tc,0,1)); put(o,[S[o][0]+(a[0]-S[o][0])*w,S[o][1]+(a[1]-S[o][1])*w]); put(d,[S[d][0]+(b[0]-S[d][0])*w,S[d][1]+(b[1]-S[d][1])*w]);
             if(t>q.tc-0.06){ on[o]=["bo"+q.i,q.adv]; on[d]=["bd"+q.i,-q.adv] } else { on[o]=["ao"+q.i,q.adv]; on[d]=["ad"+q.i,-q.adv] } if(q===hp&&t<climb){ const sx=-u[1]*0.8*hs, sy=u[0]*0.8*hs, h=[a[0]+sx-u[0]*0.05,a[1]+sy-u[1]*0.05], f="o"+free, w2=ease(ck(t/(q.tc+0.25),0,1)); put(f,[S[f][0]+(h[0]-S[f][0])*w2,S[f][1]+(h[1]-S[f][1])*w2]); on[f]=t>q.tc+0.2?["bh"+q.i,q.adv]:["ah"+q.i,q.adv]; E=t } return }
         if(q.pk&&t>q.pk){ const v=V[d]; if(t<q.pk+0.3){ coast(d) } else V[d]=[0,0]; on[d]=["pk",q.pk]; if(!live)coast(o); else go(o,[Math.max(X[o][0],r[0]-3),X[o][1]+(r[1]-X[o][1])*0.2],4.5); return }
-        if(!live){ if(q.sack){ const b=z.q(t); go(d,[b[0]+0.45,b[1]],7,18) } else coast(d); coast(o); return }
+        if(!live){ if(q.sack||q.stop){ const b=q.stop?r:z.q(t); go(d,[b[0]+0.45,b[1]],7,18) } else coast(d); coast(o); return }
         if(run){ // off him and after the runner; the blocker goes with the play
-          const bh=r[0]-X[d][0]; go(d,[r[0]-(z.g<=1?0.2:1.2)-(q.i%2)*0.7,r[1]+q.sd*(z.g<=1?1.1:1.3)],5.2+1.2*fbRt3(c,0,q.d)("pur","acl"),9); go(o,bh>1?[r[0]-3.5-q.i*0.6,X[o][1]+(r[1]-X[o][1])*0.35]:X[o],4.6,7); if(t<q.tw+0.5)on[d]=["x",q.tw] }
+          const bh=r[0]-X[d][0]; if(q.stop){ const w=ck((A-t)/0.7,0,1), e=[tkEnd[0]+0.55,tkEnd[1]+(X[d][1]<tkEnd[1]?-0.15:0.15)]; go(d,[e[0]+w*0.3,e[1]],7.4,22) } else go(d,[r[0]-(z.g<=1?0.2:1.2)-(q.i%2)*0.7,r[1]+q.sd*(z.g<=1?1.1:1.3)],5.2+1.2*fbRt3(c,0,q.d)("pur","acl"),9); go(o,bh>1?[r[0]-3.5-q.i*0.6,X[o][1]+(r[1]-X[o][1])*0.35]:X[o],4.6,7); if(t<q.tw+0.5)on[d]=["x",q.tw] }
         else { const gone=t>(z.tT==null?99:z.tT)+0.05; if(q.wide&&!gone){ const bk=q.bk||X[d][0]<qb[0]-1.2; q.bk=bk; const to=bk?[qb[0]-1.5,qb[1]+q.sd*1.5]:[qb[0]-2.6,qb[1]+q.sd*2.4]; go(d,to,bk?4.6:6.1,12); go(o,[X[d][0]+0.45,X[d][1]-q.sd*0.55],5.6,12) } else if(!gone||q.sack){ const l=hyp(X[d][0]-qb[0],X[d][1]-qb[1])||1, k=q.sack?0.75:1.15; go(d,[qb[0]+(X[d][0]-qb[0])/l*k,qb[1]+(X[d][1]-qb[1])/l*k],7,16); go(o,[X[d][0]-0.3,X[d][1]],4.6) } else { const b=z.ball?z.ball(t):[4,0], w=ck((t-z.tT-0.35)/0.6,0,1); go(d,[X[d][0]+(b[0]-X[d][0])*w,X[d][1]+(b[1]-X[d][1])*w],3.4,6); go(o,[X[o][0]+(b[0]-X[o][0])*w,X[o][1]+(b[1]-X[o][1])*w],3,5) } if(t<q.tw+0.45)on[d]=["x",q.tw] } });
       { const f="o"+free; if(E!==t){ if(!live)coast(f); else if(!run){ const b=z.ball&&z.tT!=null&&t>z.tT+0.4?z.ball(t):null; go(f,b?[X[f][0]+(b[0]-X[f][0])*0.5,X[f][1]+(b[1]-X[f][1])*0.5]:[Math.min(X[f][0],-1.6),X[f][1]],2.6,6) } else if(!two.length||two[0].o!==f)go(f,[r[0]-2.5,X[f][1]+(r[1]-X[f][1])*0.3],5,8) } }
       if(!run&&z.by>3&&z.by<11){ const d="d"+z.by, b=z.q(t); if(!live)go(d,[b[0]+0.45,b[1]],7,18); else { const bz=z.bz||(z.bz=(()=>{ const m=pr.map(q=>q.M(1.4)[1]).sort((a,c)=>a-c), G=[m[0]-1.7]; for(let i=1;i<4;i++)if(m[i]-m[i-1]>1.9)G.push((m[i]+m[i-1])/2); G.push(m[3]+1.7); const s=S[d], y=G.sort((a,c)=>Math.abs(a-s[1])-Math.abs(c-s[1]))[0], e=z.q(A), l1=hyp(s[0]+0.6,s[1]-y), l2=hyp(e[0]+0.6,e[1]-y); const t0=Math.max(0.08,A-0.55-(l1+l2)/6.2); return {y,t0,v:Math.min(9.4,Math.max(6.6,(l1+l2)/Math.max(0.5,A-0.75-t0)))} })());
@@ -716,6 +717,12 @@ const HL_SPORT=(function(){
     return {plays,start,end,left,forced,conv} }
   // what the box score credits: [kind, roster index, yards] (0 run, 1 catch, 2 incomplete, 3 sack, 4 scramble, 5 the
   // touchdown pass and 6 the touchdown run as the run of play names them, 7 a pick)
+  const fbPlan3=(c,pl,i,OF,DE,ik)=>{ const thr=pl.t==="pass"||pl.t==="inc", j=pl.rc==null?1:pl.rc, los=pl.from; return fbPass3(c,{key:c.tm+"|"+c.q+"|"+c.start+"|"+i,los,O:OF,D:DE,j:thr?j:0,hk:thr?(OF[j]||OF[1])[1]<0.5?7:8:-1,A:fbPlayS(pl),g:pl.t==="inc"?Math.min(99-los,4+((i*7+c.start)%14)):pl.g,how:pl.t==="pass"?"catch":ik||"none",td:los+pl.g>=100}) };
+  /* engine 59.5 (Ian, 23 December 2026: "Tackles is a much more important metric for a defender"): who made the tackle, and who helped. The same man the picture sends to him: [the tackler, the second man in] as
+     places in the defence, -1 for nobody. A short run ends in a pile, so a lineman is in on three in five of them; about one longer play in four takes two men */
+  function fbTkl(c,pl,i){ const g=pl.g||0; if(pl.t==="pen"||pl.t==="inc"||(pl.from||0)+g>=100)return [-1,-1]; const key=c.tm+"|"+c.q+"|"+c.start+"|"+i, h=n=>(strHash(n+"|"+key)>>>0)%100; let k=-1;
+    if(pl.t==="sack")return [pl.by||0,-1]; if(pl.t==="scr")k=5; else if(pl.t==="run")k=fbTk(key,g,fbTrue(0.5+((i*37)%5-2)*0.09)); else if(pl.t==="pass"){ const Z=fbShape(c,pl); k=(pl._r3||fbPlan3(c,pl,i,Z[0],Z[1],null)).hk }
+    if(k<0)return [-1,-1]; const run=pl.t==="run"; let a=-1; if(run&&g<=3){ if(h("as")<48)a=k<4&&h("al")<60?4+h("al")%3:h("al")%4 } else if(!run&&g>=7){ if(h("as")<34)a=9+h("al")%2 } else if(h("as")<14)a=[4,5,6].filter(q=>q!==k)[h("al")%2]; if(a===k)a=-1; return [k,a] }
   function record(B,P,out){ const K={run:0,pass:1,inc:2,sack:3,scr:4};
     if(ENGINE_V>=44){ const qi=B.ori&&B.ori[0]!=null?B.ori[0]:-1, R=(SEA.roster&&SEA.roster[B.tm])||[], at=n=>R.findIndex(p=>p&&p.n===n);   /* round 136: the passer too, and the scorer by name: one ledger */
       /* round 151: a fifth element, the roster place of the man who missed the tackle on this play, in the
@@ -731,7 +738,7 @@ const HL_SPORT=(function(){
                draw used to live here instead, which made the box right and left the animation driving slot 0 or 3. */
             const dfi=p=>{ if(typeof ENGINE_V==="undefined"||ENGINE_V<51||!p||p.t!=="sack")return -1;
               const q=B.dri&&B.dri[p.by||0]; return q==null?-1:q };
-        const rec=P.plays.filter(p=>p.t!=="pen").map(p=>{ const e=[K[p.t],p.alt?B.rb2:(B.ori&&B.ori[p.rc]!=null?B.ori[p.rc]:-1),p.g,qi,mri(p),dfi(p)]; p._r=e; return e });
+        const rec=P.plays.filter(p=>p.t!=="pen").map(p=>{ const e=[K[p.t],p.alt?B.rb2:(B.ori&&B.ori[p.rc]!=null?B.ori[p.rc]:-1),p.g,qi,mri(p),dfi(p)]; if(typeof ENGINE_V!=="undefined"&&ENGINE_V>=59.5&&B.dri)fbTkl(B,p,P.plays.indexOf(p)).forEach(k=>e.push(k<0||B.dri[k]==null?-1:B.dri[k])); p._r=e; return e });
       out.forEach(c=>{ if(c.kind==="td")rec.push([c.pass?5:6,at(c.whoN),c.len,qi,mri({_mk:c.mk})]); else if(c.kind==="int"){ const j=c.rcv===2?7:8, q=(typeof ENGINE_V!=="undefined"&&ENGINE_V>=51&&B.dri)?B.dri[j]:null;   /* the man who took it: the back the pitch puts on that route */
           rec.push([7,-1,0,qi,-1,q==null?-1:q]) } else if(c.kind==="fum"||c.kind==="downs")rec.push([0,B.ori?B.ori[1]:-1,c.len||0,qi]) });
       return rec }
@@ -901,14 +908,14 @@ const HL_SPORT=(function(){
       const ord=["","1st","2nd","3rd","4th"][pl.down], spotTxt=los<50?"own "+Math.round(los):los===50?"midfield":"their "+Math.round(100-los), togo=los+pl.togo>=100?"goal":pl.togo;
       hlCaption(x,W,H,fbTop(c,`${c.ot?"OT":"Q"+c.q} \u00b7 ${c.tm} \u00b7 ${ord} & ${togo} at ${spotTxt}`,{i,n,el:c.pT?u*c.pT[i].w:0,pos:c.home?0:1,dn:ord+" & "+togo,at:fbSpot(c,los)}),u>=done?playText(c,pl):ann||(c._m3s&&c._m3s["flag|"+i])?null:u>=snap+0.08?"FLAG ON THE PLAY":null,null); fbFeed(c,i,u>=done); return }
     const thr=pl.t==="pass"||pl.t==="inc", k0=thr?(OF[j]||OF[1])[1]<0.5?7:8:-1; if(typeof M3!=="undefined"&&M3.rec&&c.pT&&(thr||pl.t==="scr"||pl.t==="sack")&&!pl._r3){ const ik=pl.t==="inc"?incKind(c,pl):null;
-      pl._r3=fbPass3(c,{key:c.tm+"|"+c.q+"|"+c.start+"|"+i,los,O:OF,D:DE,j:thr?j:0,hk:k0,A:fbPlayS(pl),g:pl.t==="inc"?Math.min(99-los,4+((i*7+c.start)%14)):gain,how:pl.t==="pass"?"catch":ik||"none",td:los+gain>=100}) }
+      pl._r3=fbPlan3(c,pl,i,OF,DE,ik) }
     const R3=typeof M3!=="undefined"&&M3.rec&&c.pT&&pl._r3||null, ts=R3?s*R3.A+(u>done?(u-done)*c.pT[i].w:0):0, sC=R3&&thr?R3.tC/R3.A:0.78, sT=R3&&thr?R3.tT/R3.A:th0;
     const k3=R3&&thr?R3.hk:k0, st=OF[j]||OF[1], lane=0.5+((i*37)%5-2)*0.09, q0=OF[0][0], tm=ts>(R3?R3.A:1e9)?R3.A+(1-Math.exp(-(ts-R3.A)*2.2))/2.2:ts, tb=R3&&R3.how==="catch"?tm:ts;
     const w3=typeof M3!=="undefined"&&M3.rec&&c.pT&&u>=snap&&(thr?R3:pl.t==="run"||(pl.t==="scr"||pl.t==="sack")&&R3), A3=fbPlayS(pl), t3=s*A3+(u>done?(u-done)*c.pT[i].w:0);
     if(w3&&!pl._l3){ const key=c.tm+"|"+c.q+"|"+c.start+"|"+i, td=los+gain>=100, qa=R3?t=>{ const p=R3.offAt(0,t); return [p[0],fbTrue(p[1]/FB_W)] }:null, z={key,O:OF,D:DE,A:A3,g:gain,j,mk:pl._mk>=0?pl._mk:null};
-      if(pl.t==="run"){ const R=pl._r=fbRun3({A:A3,g:gain,st,lane,q0,keep:j===0,snk:j===0&&pl.togo<=1&&gain<=3&&q0>-2.5,td}); Object.assign(z,{run:1,full:1,car:R.at,yL:R.yL,keep:R.tH,tk:td?-1:fbTk(key,gain,R.yL)}) }
-      else if(pl.t==="scr"){ const R=pl._r=fbScr3({A:A3,g:gain,lane,q:qa,td}); Object.assign(z,{q:R.at,tT:R.tS,ball:R.at}) }
-      else if(pl.t==="sack"){ const g0=Math.min(-1,gain), sy=((strHash("sk|"+key)>>>0)%100/100-0.5)*3, at=t=>{ const p=qa(Math.min(t,A3)), w=hlEase(Math.max(0,Math.min(1,(t-1.1)/Math.max(0.4,A3-1.1)))), x=t>A3?0.5*(1-Math.exp(-(t-A3)*5)):0; return [p[0]+(g0-p[0])*w-x,p[1]+(sy-p[1])*w] }; pl._r={at}; Object.assign(z,{q:at,by:pl.by||0}) }
+      if(pl.t==="run"){ const R=pl._run=fbRun3({A:A3,g:gain,st,lane,q0,keep:j===0,snk:j===0&&pl.togo<=1&&gain<=3&&q0>-2.5,td}); Object.assign(z,{run:1,full:1,car:R.at,yL:R.yL,keep:R.tH,tk:td?-1:fbTk(key,gain,R.yL)}) }
+      else if(pl.t==="scr"){ const R=pl._run=fbScr3({A:A3,g:gain,lane,q:qa,td}); Object.assign(z,{q:R.at,tT:R.tS,ball:R.at}) }
+      else if(pl.t==="sack"){ const g0=Math.min(-1,gain), sy=((strHash("sk|"+key)>>>0)%100/100-0.5)*3, at=t=>{ const p=qa(Math.min(t,A3)), w=hlEase(Math.max(0,Math.min(1,(t-1.1)/Math.max(0.4,A3-1.1)))), x=t>A3?0.5*(1-Math.exp(-(t-A3)*5)):0; return [p[0]+(g0-p[0])*w-x,p[1]+(sy-p[1])*w] }; pl._run={at}; Object.assign(z,{q:at,by:pl.by||0}) }
       else Object.assign(z,{q:qa,tT:R3.tT,ball:t=>{ const b=R3.ballAt(Math.min(t,R3.A)); return [b[0],fbTrue(b[1]/FB_W)] }});
       pl._l3=fbLine3(c,z); if(typeof HL_SPORT!=="undefined"&&HL_SPORT&&HL_SPORT.l3log)HL_SPORT.l3log(z,pl._l3) }
     const L3=w3&&pl._l3||null, un3=p=>[los+p[0],fbFlat(p[1])], at3=(id,t)=>{ const p=L3.at(id,t); return [los+p[0],p[1]] };
@@ -920,7 +927,7 @@ const HL_SPORT=(function(){
     else if(pl.t==="sack")carrier=[s<0.35?hlLerp(los+q0,los-6.8,hlEase(s/0.35)):hlLerp(los-6.8,Math.min(los-1,tgt),Math.min(1,(s-0.35)/0.35)),0.5];
     else if(pl.t==="pass")carrier=[hlLerp(los+st[0],tgt,e),hlLerp(st[1],lane,Math.min(1,e*1.3))];
     else carrier=[hlLerp(los+st[0],los+deep,e),hlLerp(st[1],st[1]<0.5?0.22:0.78,Math.min(1,e*1.2))];
-    if(R3&&thr&&u>=snap)carrier=fbUn(los,R3.offAt(j,tm)); else if(L3&&pl._r)carrier=un3(pl._r.at(t3));
+    if(R3&&thr&&u>=snap)carrier=fbUn(los,R3.offAt(j,tm)); else if(L3&&pl._run)carrier=un3(pl._run.at(t3));
     if(u<snap){ bx=los; by=0.5 }
     else if(R3&&thr){ const q=s<sT?R3.offAt(0,ts):R3.ballAt(tb), v=fbUn(los,q); bx=v[0]; by=v[1]; if(s>=sT)fbHint3(R3,ts,q) }
     else if(pl.t==="pass"||pl.t==="inc"){ if(s<th){ bx=qbAt[0]; by=0.5 } else { const k=Math.min(1,(s-th)/(0.78-th)); const ik=pl.t==="inc"?incKind(c,pl):null, aim=ik==="drop"?carrier:ik==="pbu"?[carrier[0]+0.7,carrier[1]]:pl.t==="inc"?[los+deep+1.5,carrier[1]+(carrier[1]<0.5?-0.03:0.03)]:carrier;
@@ -930,11 +937,11 @@ const HL_SPORT=(function(){
           else if(ik==="pbu"){ bx=aim[0]+0.8*a; by=aim[1]+(aim[1]<0.5?-0.04:0.04)*a; z=Math.sin(Math.min(1,a)*Math.PI)*0.03 }   // the hand gets there first: up and away
           else { bx=aim[0]+Math.min(1.5,(s-0.78)*8); by=aim[1] } } } }
     else { bx=carrier[0]; by=carrier[1] }
-    const fk3=!!(L3&&pl.t==="run"&&j===0&&u>=snap&&t3<(pl._r.tH||0)+0.12); const give=pl.t==="run"&&j!==0&&u>=snap&&(L3?t3<pl._r.tG:s<0.13); if(give){ bx=los+q0; by=0.5 }   // the quarterback has it before he hands it on
+    const fk3=!!(L3&&pl.t==="run"&&j===0&&u>=snap&&t3<(pl._run.tH||0)+0.12); const give=pl.t==="run"&&j!==0&&u>=snap&&(L3?t3<pl._run.tG:s<0.13); if(give){ bx=los+q0; by=0.5 }   // the quarterback has it before he hands it on
     if(u>=snap&&s<0.05){ const k=s/0.05; bx=hlLerp(los-0.4,bx,k); by=hlLerp(0.5,by,k); z=Math.sin(k*Math.PI)*0.006*Math.min(1,-q0/5) }   // the snap goes back through the air
     const off=OF.map((p,k)=>{ let yd=los+p[0], y=p[1]; if(u>=snap){ if(k===j)return carrier; if(k===0&&(pl.t==="pass"||pl.t==="inc"))return qbAt; if(k>=6)yd+=s*1.2; else if(k>=1)yd+=s*Math.min(8,Math.max(2,gain)*0.6) } return [yd,y] });
     const def=DE.map((p,k)=>{ let yd=los+p[0], y=p[1]; if(u>=snap){ const w=k<4?0.2:0.5*s; yd=hlLerp(yd,bx,w*0.7); y=hlLerp(y,by,w) } return [yd,y] });
-    if(R3&&u>=snap)for(let k=thr?0:1;k<6;k++)off[k]=k===j&&L3&&pl._r?carrier:fbUn(los,R3.offAt(k,tm));
+    if(R3&&u>=snap)for(let k=thr?0:1;k<6;k++)off[k]=k===j&&L3&&pl._run?carrier:fbUn(los,R3.offAt(k,tm));
     fbTrench(off,def,los,u<snap,s,pl.t==="run",bx,by,DE);
     if(R3&&u>=snap)for(let k=4;k<11;k++)def[k]=fbUn(los,R3.defAt(k,tm));
     if(L3){ const all=pl.t==="run"; for(let k=all?1:6;k<11;k++)if(k!==j)off[k]=at3("o"+k,t3); for(let k=0;k<(all?11:4);k++)def[k]=at3("d"+k,t3); if(pl.t==="sack"&&pl.by>3)def[pl.by]=at3("d"+pl.by,t3) }
@@ -953,14 +960,14 @@ const HL_SPORT=(function(){
     let missK=-1; c._m3k=c._m3k||"d"+(driveFrame._n=(driveFrame._n||0)+1);
     const tk=los+gain>=100?-1:pl.t==="sack"?(pl.by||0):pl.t==="pass"?(R3?k3:carrier[1]<0.5?7:8):pl.t==="run"?(pl._l3&&pl._l3.tk>=0?pl._l3.tk:5):pl.t==="scr"?5:-1;   // who brings him down (nobody, in the end zone)
     if(u>=snap&&pl._mk>=0){ const bk=pl._mk, mT=pl.t==="run"?0.45:R3&&thr?hlLerp(sC,1,0.45):0.76, kk=pl.t==="run"?1.5:1.3,
-        mp=R3&&thr?fbUn(los,R3.offAt(j,mT*R3.A)):L3&&pl._r?un3(pl._r.at(mT*A3)):[hlLerp(los+st[0],tgt,hlEase(mT)),hlLerp(st[1],lane,Math.min(1,hlEase(mT)*kk))], side=mp[1]<0.5?1:-1;
+        mp=R3&&thr?fbUn(los,R3.offAt(j,mT*R3.A)):L3&&pl._run?un3(pl._run.at(mT*A3)):[hlLerp(los+st[0],tgt,hlEase(mT)),hlLerp(st[1],lane,Math.min(1,hlEase(mT)*kk))], side=mp[1]<0.5?1:-1;
       if(s<mT){ const w=hlEase(Math.max(0,Math.min(1,(s-(pl.t==="run"?0.08:0.55))/(mT-(pl.t==="run"?0.08:0.55))))); def[bk]=[hlLerp(def[bk][0],mp[0]+0.5,w),hlLerp(def[bk][1],mp[1]-side*0.012,w)] }
       else { const w=hlEase(Math.min(1,(s-mT)/0.1)); def[bk]=[hlLerp(mp[0]+0.5,mp[0]-0.5,w),mp[1]-side*0.02]; if(s<mT+0.3)missK=bk }
       const jk=s>mT-0.06&&s<mT+0.14?Math.sin(Math.PI*(s-mT+0.06)/0.2)*0.035*side:0;
       if(jk&&off[j]){ off[j]=[off[j][0],off[j][1]+jk]; if(pl.t==="run"||s>=sC)by+=jk } }
     /* 22 December 2026 (Ian: "adding things like jukes and stiffarms would be great too"): the man with the ball makes somebody miss in the open field on
        most good runs and catches, not only where a tackle is marked missed: which move is his own ratings (m3Man), when and which way the play's */
-    let mv3=-1; if(M3.rec&&c.pT&&u>=snap&&u<done&&!(pl._mk>=0)&&gain>=3&&(pl.t==="run"||pl.t==="scr"||pl.t==="pass"&&R3)&&off[j]){ const h=q=>((strHash("mv|"+c.tm+"|"+c.start+"|"+i+"|"+q)>>>0)%1000)/1000, a0=pl.t==="pass"?R3.tC+0.25:pl.t==="scr"&&pl._r?pl._r.tS+0.7:1.35, a1=A3-0.55, nm=gain>=14?2:1;
+    let mv3=-1; if(M3.rec&&c.pT&&u>=snap&&u<done&&!(pl._mk>=0)&&gain>=3&&(pl.t==="run"||pl.t==="scr"||pl.t==="pass"&&R3)&&off[j]){ const h=q=>((strHash("mv|"+c.tm+"|"+c.start+"|"+i+"|"+q)>>>0)%1000)/1000, a0=pl.t==="pass"?R3.tC+0.25:pl.t==="scr"&&pl._run?pl._run.tS+0.7:1.35, a1=A3-0.55, nm=gain>=14?2:1;
       if(a1>a0&&h("on")<0.8)for(let q=0;q<nm;q++){ const tM=a0+(a1-a0)*(q+0.15+0.7*h("t"+q))/nm; if(t3>=tM&&t3<tM+0.7)mv3=q; const w=t3-tM+0.1; if(w>0&&w<0.6){ let nd=1e9, sy=h("s"+q)<0.5?1:-1; def.forEach(p=>{ const dx=p[0]-off[j][0], dy=(p[1]-off[j][1])*FB_W, m=Math.hypot(dx,dy); if(dx>-0.5&&m<nd&&m<5){ nd=m; sy=dy>0?-1:1 } }); const sk="sd"+q; if(pl[sk]==null)Object.defineProperty(pl,sk,{value:sy,writable:true,configurable:true,enumerable:false}); const e=Math.sin(Math.PI*w/0.6)*0.017*pl[sk]; off[j]=[off[j][0],off[j][1]+e]; by+=e } } }
     /* 23 December 2026: the seconds after the whistle. The line froze in its blocks until the picture cut away; now each man lets go in his own time,
        stands up and goes back to the new line, the big men walking, the backs and receivers at a jog; two or three look in on the pile first */
@@ -994,7 +1001,7 @@ const HL_SPORT=(function(){
     // play goes to carry their names under the dot, as in the other sports
     off.forEach((p,k)=>{ const [px,py]=P(W,H,c,p[0],p[1]); const num=k===j&&pl.alt?c.rb2n:c.offN?c.offN[k]:null;
       const nm=W>=420?(k===j?(pl.alt?c.rb2nm:c.onm&&c.onm[k]):k===0&&pl.t!=="run"&&c.onm?c.onm[0]:""):"";
-      hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)","",Object.assign(num!=null?{num}:{},nm?{sub:nm}:{})); if(L3)pose3L(L3,c,1,k,t3,rel(1,k)?pw:-1); else pose3(c,1,k,setS(1,k),u<done); if((R3||L3)&&u>=snap&&k>0&&k<6&&u<done)m3Part(thr&&k===j?"t":"r"); else if(R3&&thr&&k===j&&u>=snap)m3Part("t"); if(k===0&&u>=snap&&!(L3&&pl.t==="scr"&&t3>pl._r.tS-0.1)&&u<done&&(pl.t!=="run"||give||fk3)){ m3Part(give||fk3?"h":"q"); if(give||fk3){ const b=P(W,H,c,off[fk3?1:j][0],off[fk3?1:j][1]); m3Hint({ho:Math.abs(b[1]-py)>r*0.25?(b[1]>py?1:-1):1}) } } if(star&&star[0]==="o"&&star[1]===k)m3CutTo(); if(k===own3)m3Own(); if(missK>=0&&k===j)m3Ev("beat",c._m3k+"|b|"+i); if(mv3>=0&&k===j)m3Ev("beat",c._m3k+"|v"+mv3+"|"+i); if(u>=done&&tk>=0&&k===(pl.t==="sack"?0:j))m3Ev("fall",c._m3k+"|f|"+i) });
+      hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)","",Object.assign(num!=null?{num}:{},nm?{sub:nm}:{})); if(L3)pose3L(L3,c,1,k,t3,rel(1,k)?pw:-1); else pose3(c,1,k,setS(1,k),u<done); if((R3||L3)&&u>=snap&&k>0&&k<6&&u<done)m3Part(thr&&k===j?"t":"r"); else if(R3&&thr&&k===j&&u>=snap)m3Part("t"); if(k===0&&u>=snap&&!(L3&&pl.t==="scr"&&t3>pl._run.tS-0.1)&&u<done&&(pl.t!=="run"||give||fk3)){ m3Part(give||fk3?"h":"q"); if(give||fk3){ const b=P(W,H,c,off[fk3?1:j][0],off[fk3?1:j][1]); m3Hint({ho:Math.abs(b[1]-py)>r*0.25?(b[1]>py?1:-1):1}) } } if(star&&star[0]==="o"&&star[1]===k)m3CutTo(); if(k===own3)m3Own(); if(missK>=0&&k===j)m3Ev("beat",c._m3k+"|b|"+i); if(mv3>=0&&k===j)m3Ev("beat",c._m3k+"|v"+mv3+"|"+i); if(u>=done&&tk>=0&&k===(pl.t==="sack"?0:j))m3Ev("fall",c._m3k+"|f|"+i) });
     const [qx,qy]=P(W,H,c,bx,by); hlBall(x,qx,qy,r*0.55,z*W,null,{kind:"oval",fill:"#8A5428",ring:"#2a1406"});
     const ord=["","1st","2nd","3rd","4th"][pl.down], spotTxt=los<50?"own "+Math.round(los):los===50?"midfield":"their "+Math.round(100-los), togo=los+pl.togo>=100?"goal":pl.togo;
     const call3=u>=done&&typeof M3!=="undefined"&&M3.rec?(/^([^:]*\bagainst\b[^:]*): /.exec(playText(c,pl))||[])[1]:null;   // the 3D view: the result in the banner, the call and the look it met on the line above
@@ -1111,7 +1118,7 @@ const HL_SPORT=(function(){
   const headLive=(e,k)=>{ e.innerHTML='<span class="live"></span>'+esc(k)+(typeof fbVenueTag==="function"?fbVenueTag():"") };
   const footText=c=>c&&c.kind==="drive"&&c.start!=null&&c.tm?`${c.tm} ball \u00b7 started ${fbYd(c.start)}`:null;
   /* round 111: live player stats from the drives as far as the screen has shown: passing, rushing, receiving */
-  const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>Object.assign(r.full?{nm:r.nm,full:r.full,line:line(r)}:{nm:r.nm,line:line(r)},{dfn:!!(r.sck||r.ints||r.mt)})).filter(r=>r.line) }); return T };
+  const lsOut=(rows,key,line)=>{ const T={}; Object.values(rows).forEach(r=>{ (T[r.tm]=T[r.tm]||[]).push(r) }); Object.keys(T).forEach(tm=>{ T[tm]=T[tm].sort(key).map(r=>Object.assign(r.full?{nm:r.nm,full:r.full,line:line(r)}:{nm:r.nm,line:line(r)},{dfn:!!(r.sck||r.ints||r.mt||r.tk)})).filter(r=>r.line) }); return T };
   const FB_LS=new WeakMap();
   function liveStats(L){ const rows={}, add=(tm,nm,k,v)=>{ if(!nm||/#|^the /.test(nm))return; const key=tm+"|"+nm, r=rows[key]=rows[key]||{tm,nm,cmp:0,att:0,py:0,car:0,ry:0,rec:0,cy:0,ptd:0,rtd:0,ctd:0,sck:0,ints:0,pd:0,mt:0}; r[k]+=v };
     const one=(c,upto)=>{ const qb=c.onm&&c.onm[0]; c.plays.slice(0,upto).forEach(pl=>{ const g0=pl.g||0;
@@ -1138,7 +1145,7 @@ const HL_SPORT=(function(){
          too: record), as the page keeps them for the box (d._pb; a drive not shown, its plays as they'd show): the panel,
          the box score and the season line are one count. A man is told by his place, shown by his surname */
       const nm=(tm,i)=>{ const R=(SEA.roster&&SEA.roster[tm])||[]; return i!=null&&i>=0&&R[i]?R[i].n:null };
-      const add4=(tm,n,k,v)=>{ if(!n)return; const key=tm+"|"+n, r=rows[key]=rows[key]||{tm,nm:surname(n),full:n,cmp:0,att:0,py:0,car:0,ry:0,rec:0,cy:0,ptd:0,rtd:0,ctd:0,sck:0,ints:0,mt:0}; r[k]+=v };
+      const add4=(tm,n,k,v)=>{ if(!n)return; const key=tm+"|"+n, r=rows[key]=rows[key]||{tm,nm:surname(n),full:n,cmp:0,att:0,py:0,car:0,ry:0,rec:0,cy:0,ptd:0,rtd:0,ctd:0,sck:0,ints:0,mt:0,tk:0}; r[k]+=v };
       /* round 137 (Ian: "no touchdowns in the player lines ... the stat a fan looks for first should be on the
          line"). record()'s codes: 5 is the touchdown pass and 6 the touchdown run, so they are already counted as a
          completion and a carry; this adds the score itself. 7 is a pick, counted as an attempt, and the team row
@@ -1153,7 +1160,8 @@ const HL_SPORT=(function(){
             invented for this panel would not match the box score. */
          if(opp){ const dmt=e[4], dsk=e[5];
            if(dmt!=null&&dmt>=0)add4(opp,nm(opp,dmt),"mt",1);
-           if(dsk!=null&&dsk>=0)add4(opp,nm(opp,dsk),t===7?"ints":"sck",1) }
+           if(dsk!=null&&dsk>=0)add4(opp,nm(opp,dsk),t===7?"ints":"sck",1);
+           [e[6],e[7]].forEach(k=>{ if(k!=null&&k>=0)add4(opp,nm(opp,k),"tk",1) }) }
         if(t===1||t===5){ add4(tm,Q,"cmp",1); add4(tm,Q,"att",1); add4(tm,Q,"py",y); add4(tm,M,"rec",1); add4(tm,M,"cy",y);
           if(t===5){ add4(tm,Q,"ptd",1); add4(tm,M,"ctd",1) } } else if(t===2||t===7)add4(tm,Q,"att",1);
         else if(t===0||t===4||t===6){ add4(tm,M,"car",1); add4(tm,M,"ry",y); if(t===6)add4(tm,M,"rtd",1) } };
@@ -1194,7 +1202,9 @@ const HL_SPORT=(function(){
       TT[tm]=[["Total yards",s("py")+s("ry")],["Passing",`${s("cmp")}/${s("att")}, ${s("py")} yds`],["Rushing",`${s("car")} car, ${s("ry")} yds`],
         ["Turnovers",TO[tm]],["Drives",DR[tm]],["Possession, by plays",plAll?`${Math.round(PL[tm]/plAll*100)}%`:"\u2014"]] });
     const td=n=>n?`, ${n} TD`:"";
-    const T=lsOut(rows,(a,b)=>((b.py+b.ry+b.cy)+(b.sck*20+b.ints*25+b.pd*8+b.mt*5))-((a.py+a.ry+a.cy)+(a.sck*20+a.ints*25+a.pd*8+a.mt*5)),r=>[r.att?`${r.cmp}/${r.att}, ${r.py} yds passing${td(r.ptd)}`:"",r.car?`${r.car} car, ${r.ry} yds${td(r.rtd)}`:"",r.rec?`${r.rec} rec, ${r.cy} yds${td(r.ctd)}`:"",r.sck?`${r.sck} sack${r.sck>1?"s":""}`:"",r.ints?`${r.ints} INT${r.ints>1?"s":""}`:"",r.mt?`${r.mt} missed tackle${r.mt>1?"s":""}`:""].filter(Boolean).join("; ")); /* round 151: the panel shows four men a side, and every defensive line is shorter than a receiver's yardage, so
+    /* 23 December 2026: the list was never in order: one side of this sum was missing (pd), so every comparison was not a number. A defender is ranked on his picks, sacks and tackles, a tackle he missed last of all */
+    const lsV=r=>(r.py*0.5+r.ry+r.cy+(r.ptd+r.rtd+r.ctd)*20)+(r.ints*60+r.sck*40+(r.tk||0)*10+(r.pd||0)*15+(r.mt?1:0));
+    const T=lsOut(rows,(a,b)=>lsV(b)-lsV(a),r=>[r.att?`${r.cmp}/${r.att}, ${r.py} yds passing${td(r.ptd)}`:"",r.car?`${r.car} car, ${r.ry} yds${td(r.rtd)}`:"",r.rec?`${r.rec} rec, ${r.cy} yds${td(r.ctd)}`:"",r.tk?`${r.tk} tackle${r.tk>1?"s":""}`:"",r.sck?`${r.sck} sack${r.sck>1?"s":""}`:"",r.ints?`${r.ints} INT${r.ints>1?"s":""}`:"",r.mt?`${r.mt} missed tackle${r.mt>1?"s":""}`:""].filter(Boolean).join("; ")); /* round 151: the panel shows four men a side, and every defensive line is shorter than a receiver's yardage, so
        on merit alone not one defender ever reached the screen, which is the complaint itself. The best two of each
        side's defenders are lifted in behind the two best attackers, so the player sees who is beating his line
        while he is watching it happen. */

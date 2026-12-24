@@ -465,6 +465,11 @@ function teamLines44(rng,c){
            seenS.forEach(d=>d.pn.forEach(q=>{ if(q[0]!==3)return; const ri=q[5]; if(ri!=null&&ri>=0)realS[ri]=(realS[ri]||0)+1 }));
            Object.keys(realS).forEach(k=>{ const i=+k, pl=c.R[i]||c.R[i%POS.length]||null, o=pl&&ln(pl);
              if(o){ o.sck=(o.sck||0)+realS[k]; o.tfl=(o.tfl||0)+realS[k]; if(!(o.tkl>0))o.tkl=1 } });
+           /* engine 59.5: the tackles too, where every play says who made it and who helped (72_highlights.js record(), elements 6 and 7): the box, the live list and the picture are one count. The figure
+              drawn above goes first; a loss is a run stopped behind the line or a sack */
+           if(ENGINE_V>=59.5&&seenS.every(d=>d.pn.every(q=>q[0]>4||q.length>6||q.length<6))){ const zt=o=>{ if(!o)return; if(o.tkl!=null)o.tkl=0; if(o.tfl!=null)o.tfl=0 }, rT={}, rL={}, add=(M,k)=>{ if(k!=null&&k>=0)M[k]=(M[k]||0)+1 };
+             c.act.forEach(x=>zt(L[x.i])); X.forEach(e=>zt(e&&e.line)); seenS.forEach(d=>d.pn.forEach(q=>{ if(q.length<7)return; add(rT,q[6]); add(rT,q[7]); if(q[0]===3||(q[0]===0&&q[2]<0))add(rL,q[6]) }));
+             Object.keys(rT).forEach(k=>{ const pl=c.R[+k]||c.R[+k%POS.length]||null, o=pl&&ln(pl); if(o){ o.tkl=(o.tkl||0)+rT[k]; if(o.tfl!=null)o.tfl+=rL[k]||0 } }) }
          }
        }
   return c.act.map(x=>({pl:x.pl,pos:x.P,line:L[x.i]})).concat([...X.values()]);

@@ -15,7 +15,7 @@ function sportBox(g){
   const word=d=>d.kind==="SAF"?"safety":d.kind==="TWO"?"two-point conversion":d.kind==="FG"?"field goal":"touchdown";
   const list=D.map((d,i)=>[d,i]).filter(([d])=>d.pts>0||d.saf>0).map(([d,i])=>({c:[d.q>=5||d.ot?"OT":"Q"+d.q,
     esc(tAb((d.saf?!d.home:d.home)?g.home:g.away)),
-    esc(d.kind==="SAF"||d.kind==="TWO"?word(d):(R[i]&&R[i].text||word(d)))+(d.kind==="TD"&&d.pts!==7?` <span style="color:var(--muted)">(${d.pts===8?"two-point try good":d.pts===6?"no extra point":d.pts+" pts"})</span>`:""),`${d.a}&ndash;${d.h}`]}));
+    esc(d.kind==="SAF"||d.kind==="TWO"?word(d):(R[i]&&R[i].text||word(d)))+(d.kind==="TD"&&d.pts!==7?` <span style="color:var(--muted)">(${d.pts===8?"two-point try good":d.pts===6?(d.two===false||/two-point|went for two/.test(d.note||"")?"two-point try failed":/extra point/.test(d.note||"")?"extra point missed":"no extra point"):d.pts+" pts"})</span>`:""),`${d.a}&ndash;${d.h}`]}));
   return boxTeams(g,rows,false)+(list.length?`<div class="boxhead">Scoring</div>`+statTable(["","","",""],list,3):"");
 }
 

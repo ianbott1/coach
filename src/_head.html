@@ -205,8 +205,8 @@ body{background:var(--ink);color:var(--bone);font-family:var(--body);
 .titlecv.on~#app .slot,.titlecv.on~#app .introskip{background:rgba(13,16,24,.8);border-color:rgba(255,255,255,.2);color:#D9DDE6}.titlecv.on~#app .advance{text-shadow:none}
 .plstage{position:relative;height:clamp(230px,36vh,380px);margin:0 0 12px;border-radius:10px;overflow:hidden;background:#0B0D13}.plstage>.hudcv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 .callbox.hud3{position:relative;overflow:hidden;background:#0B0D13;padding-top:clamp(104px,17vw,190px);text-shadow:0 1px 6px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9)}
-.callbox.hud3>.hudcv{position:absolute;inset:0;width:100%;height:100%}
-.callbox.hud3::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,13,19,0) 30%,rgba(11,13,19,.72) 62%,rgba(11,13,19,.93) 100%)}
+.callbox.hud3>.hudcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.callbox.hud3::after{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,13,19,0) 30%,rgba(11,13,19,.72) 62%,rgba(11,13,19,.93) 100%)}
 .callbox.hud3>div{position:relative;z-index:1}.callbox.hud3 .callsub{color:#D5D9E2}
 .callscore{font-family:var(--mono);font-size:12px;color:var(--bone);text-align:center;
  margin-top:8px;letter-spacing:.05em}
@@ -586,6 +586,8 @@ article.game[data-gamepage]:hover,article.game[data-gamepage]:focus-visible{outl
    next to each other under it. It carried flex-basis:100% inline, which does nothing in a grid, so it took one cell
    and pushed the home side's men onto a second row. */
 .lsteam.lsfull{grid-column:1/-1}
+/* the stats panel is the last thing on the page and clears the bar itself: on a computer its last players sat under the buttons with nowhere left to scroll (Ian, 23 December 2026) */
+@media(min-width:601px){#app>details.livestats:last-child{padding-bottom:calc(var(--barh,96px) + 28px)}}
 /* and one type treatment across the panel: the table was mono where the lines beside it are not, so the two halves
    read as two screens. The page's own font, with figures that line up (Ian) */
 .lstable{width:100%;border-collapse:collapse;font:13px/1.5 'Barlow',system-ui,sans-serif;font-variant-numeric:tabular-nums}
