@@ -8869,7 +8869,26 @@ man-frames (11.7% before), so `sc-motion`'s hockey bar went from 12 to 12.5.
 
 **Open:** `call-impact` (12 games whose replay ends on another score, live too), and the 3D faults at the end of the audit document.
 
-## After round 175 (24 December 2026, on `playtest-3d`; not released; engine 59 unchanged)
+## Round 176 (24 December 2026): players with weight in them; engine 59 unchanged
+
+All in the 3D match, built from `49d091dd`, a fast-forward from round 175. Tester note: `docs/TESTERS-round176.md`. 3D is still off until a player asks for it.
+
+**Checks on the released pages:** the seven parse; the root equals `dist/site`; stamps on all seven title screens; no page would show the "newer version" banner;
+`confirm-taps` 195 of 195; 28 phone screens read by eye; in each sport a 3D match opened, was played to its end and entered in the record, with no page error and no
+missing file, over http with the recordings loading. The seven short references match, so results are the same as round 175's. Motion, body and rules tests of the
+sports touched all match (the list is in the commit).
+
+**One unsteady run:** `three-d` failed once on these pages in hockey because the view dropped itself for slowness (363 ms a picture), and passed on the next run.
+Drawing time measured beside the build before it is the same (13 to 15 ms a picture each), and the Mac had 10 of 11 GB of swap in use. Read as the machine, not the page.
+
+**`three-d-cams` is on a knife edge in hockey:** it presses Back to the game about 0.2 s before a scheduled stop for a faceoff, where the clock rightly holds for 1.5 s,
+and asks for 200 ms of play in that time. Traced picture by picture on round 175's pages and these: the same stop at the same clock (12.65 s), no gap between pictures over
+21 ms. It read 191 and 114 ms here, 215 and 229 on round 175. Its other 118 checks pass. The test should wait out a stop; not changed in this release.
+
+`statsum` ran out of its time here with every line read so far adding up; it finished on round 175, whose results these pages repeat.
+
+**Not run:** the long references (out of date since round 175, not re-recorded: Ian's call); a real phone; sound by ear.
+
 
 - **Basketball off the ball** (`bbOffBall` in `71_sets.js`): men cut, fill, set pin-downs and shuffle for a clear catch, better
   off-ball men (`obm`, `spd`) more often; defenders react 0.16 to 0.46 s late by `pd`. Film, first 60 s: Boston standing 53% to
