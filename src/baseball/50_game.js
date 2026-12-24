@@ -786,7 +786,9 @@ function spCtx(t,step){
     // round 93 (engine 16): a postseason series opens with the ace and turns four men (a tester's Game 1 went to his fifth
     // starter); the regular season turns all five
     const ph=ENGINE_V>=16&&typeof LEAGUE!=="undefined"&&LEAGUE.post&&LEAGUE.post.phases&&step>=LEAGUE.weeks?LEAGUE.post.phases[step-LEAGUE.weeks]:null, gk=ph?+(/g(\d+)$/.exec(ph)||[])[1]:0;
-    const k=gk?(gk-1)%4:(step+strHash(t))%5, idx=k<3?BS_SP[k]:BK(BS_SP[k-3]), p=R[idx]; if(!p)return null;
+    /* engine 59.5 (24 December 2026, Muse: "no ace starting as the ace should"): the rotation goes by rating, and it starts from the top on Opening Day. It used to start anywhere: a club's opener was as likely its fifth man as its first */
+    const ro=ENGINE_V>=59.5?[BS_SP[0],BS_SP[1],BS_SP[2],BK(BS_SP[0]),BK(BS_SP[1])].filter(i=>R[i]).sort((x,y)=>R[y].r-R[x].r||x-y):null;
+    const k=gk?(gk-1)%4:ro?step%5:(step+strHash(t))%5, idx=ro?ro[k%ro.length]:k<3?BS_SP[k]:BK(BS_SP[k-3]), p=R[idx]; if(!p)return null;
     const mean=(R[BS_SP[0]].r+R[BS_SP[1]].r+R[BS_SP[2]].r+(R[BK(BS_SP[0])]||R[BS_SP[0]]).r+(R[BK(BS_SP[1])]||R[BS_SP[1]]).r)/5;
     return {n:p.n, q:(p.r-mean)*(bsV5()?BS5.q:0.012)} }catch(e){ return null } }
 /* ============ round 94 (engine 17): the plan your lineup suits ============

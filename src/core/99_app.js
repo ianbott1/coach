@@ -5059,7 +5059,7 @@ function render0(){
       onPress(el("wpause"),()=>{live.paused=!live.paused;S.watchStep=live.paused;save();
         if(live.paused){ if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at; live.hlStop=true; render() }else liveTick()});   // pausing stops on the play shown; it used to play one more first
       onPress(el("wstep"),()=>{live.paused=true;S.watchStep=true;liveTick()});
-      onPress(el("wskip"),()=>skipLive());
+      onPress(el("wskip"),()=>skipLive()); { const k=el("wskip"); if(k&&typeof HTMLElement!=="undefined"&&k instanceof HTMLElement)k.title="Plays on at once and stops at your next call" }   /* its key is gone (24 December 2026) */
       document.querySelectorAll("[data-midplan]").forEach(x=>onPress(x,()=>pressPlanMidGame(x.dataset.midplan)));
       document.querySelectorAll("[data-midsub]").forEach(x=>onPress(x,()=>pressSubMidGame(x.dataset.midsub)));
       document.querySelectorAll("[data-midact]").forEach(x=>onPress(x,()=>pressActMidGame(x.dataset.midact)));
@@ -5824,7 +5824,8 @@ window.addEventListener("keydown",e=>{
       if(live.paused){ if(live.timer){clearTimeout(live.timer);live.timer=null} if(live.pb&&live.pb.frozen==null)live.pb.frozen=Date.now()-live.pb.at; render(); return }   // round 101: a full match pauses where it is; round 174: so does everything else, as the button does
       liveTick();return}
     if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();live.paused=true;S.watchStep=true;liveTick();return}   /* round 137 (Muse: "no keyboard shortcut for Next Drive"): the key and the button do the same thing now. The button set S.watchStep and the key did not, so stepping by key left the game running on at the next moment. The keys are on the buttons' tooltips, which is what was really missing: both shortcuts existed and nothing said so. */
-    if(e.key==="Enter"){e.preventDefault();skipLive();return}
+    /* Enter no longer skips (24 December 2026, Muse: "Enter confirmations skipped periods"): answer a call with Enter and the button is gone, so a second press landed here and threw the rest of the period away. Skipping is its button's alone. */
+    if(e.key==="Enter"){e.preventDefault();return}
     if(["1","2","3","4"].indexOf(e.key)>=0){e.preventDefault();
       S.watchSpeed=SPEEDS[+e.key-1][0];pbRescale();save();render();return}
     return;
@@ -5838,11 +5839,11 @@ window.addEventListener("keydown",e=>{
     if(["1","2","3","4"].indexOf(e.key)>=0){e.preventDefault();
       S.watchSpeed=SPEEDS[+e.key-1][0]; save(); tickWatch(); return}
     if(e.key==="Enter"){e.preventDefault();
-      (watch.i>=watch.script.length)?stopWatch(false):stopWatch(true); return}
+      if(watch.i>=watch.script.length)stopWatch(false); return}
     return;
   }
-  if(e.key===" "||e.key==="Enter"){e.preventDefault();
-    const b=el("adv2")||el("adv"); if(b&&!b.disabled&&Date.now()-(liveEndedAt||0)>=1200)b.click();}   // round 100: Enter is Skip in a game; a second press as it ends doesn't start the next
+  if(e.key===" "||e.key==="Enter"){e.preventDefault(); if(e.repeat)return;   /* a key held down is one press, not a season */
+    const b=el("adv2")||el("adv"); if(b&&!b.disabled&&Date.now()-(liveEndedAt||0)>=1200)b.click();}   // round 100: a second press as a game ends doesn't start the next
   const keys={"1":"team","2":"scores","3":"poll","4":"stand","5":"dyn"};
   if(keys[e.key]&&!S.off){view=keys[e.key];flash=null;paneToResult();render()}   /* round 137: with a game page up these did nothing: the pane outranks `view` */
 });

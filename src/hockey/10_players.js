@@ -56,6 +56,14 @@ function injuryCost(roster,idx){
   const gap=Math.max(3,roster[idx].r-roster[BK(idx)].r);
   return -P.w*((1-P.bench)*gap+P.bench*6)*R_SLOPE;
 }
+/* engine 59.5 (24 December 2026, Muse: "time on ice remains a fixed template by line and pair"): the minutes as this game went. The power play goes
+   to the top of the order, the penalty kill to the middle and below, overtime mostly to the best; a side chasing the game leans on its first line and a
+   side well ahead rests it; and no two nights are quite alike. Told from what was played, with no draws */
+function hkIce(c,tm,H,dep,L){ const me=c.side==="home"?0:1, D=c.drives, last=D[D.length-1]||{}, n=D.length, late=D.filter(d=>!d.ot&&d.seg>=n*0.6), lead=d=>((d.h||0)-(d.a||0))*(me?-1:1), chase=late.reduce((t,d)=>t+(lead(d)<0&&lead(d)>-3?1:lead(d)>=3||lead(d)<=-3?-1:0),0)/Math.max(1,late.length);
+  const pp=D.filter(d=>d.pp&&d.pp[me]).length*1.7, pk=D.filter(d=>d.pp&&d.pp[1-me]).length*1.7, ot=D.some(d=>d.ot)?3.5:0, key=D.map(d=>(d.sh||0)+"."+(d.sa||0)).join("");
+  ["C","LW","RW","D","D2"].forEach(u=>{ const M=hkMen(c.R,HK_UNIT[u],H,dep), fw=u[0]!=="D", ev=Math.max(20,60-pp-pk), kl=fw?pk*2/3:pk, W=(f,pool)=>{ const w=M.map(f), t=w.reduce((a,b)=>a+b,0)||1; return w.map(x=>x/t*pool) };
+    const E=W(o=>o.s*(1+chase*([0.1,0.03,-0.06,-0.16][o.k]||0))*(0.93+0.14*((strHash(o.p.n+"|"+key)>>>0)%1000)/1000),ev), P=W(o=>[0.62,0.36,0.02,0][o.k]||0,pp), Q=W(o=>(fw?[0.16,0.38,0.36,0.1]:[0.52,0.36,0.12])[o.k]||0,kl), O=W(o=>[0.7,0.28,0.02,0][o.k]||0,fw?ot*0.67:ot*0.5);
+    M.forEach((o,i)=>{ if(L[o.p.n])L[o.p.n].toi=Math.round((E[i]+P[i]+Q[i]+O[i])*10)/10 }) }) }
 /* round 74 (engV 4): a team's lines from the game's own record. Every goal and assist to the men the log names
    (hkGoalNames), the shots on goal the game had (its goals from shots and the other goalie's saves) shared among the
    ten skaters dressed, the goalie's saves and goals against as the game played them (an empty-net goal isn't his).
@@ -94,7 +102,7 @@ function teamLines(rng,c){
   // round 120 (Instinct: "no ice time anywhere"; the brief asks whether four lines play): from engine 34 each skater's
   // minutes, his line's share of his spot's ice (hkMen, what the game plays from) of a 60-minute game (overtime not counted)
   if(ENGINE_V>=34&&typeof hkMen==="function"&&hkDeep(c.R)){ const H=new Set(SEA.talent?SEA.talent.active(tm).map(x=>x.idx):[]), dep=typeof deployOf==="function"?deployOf(SEA,tm):{}, mins=60;
-    ["C","LW","RW","D","D2"].forEach(u=>hkMen(c.R,HK_UNIT[u],H,dep).forEach(o=>{ if(L[o.p.n])L[o.p.n].toi=Math.round(o.s*mins*10)/10 }));
+    if(ENGINE_V>=59.5)hkIce(c,tm,H,dep,L); else ["C","LW","RW","D","D2"].forEach(u=>hkMen(c.R,HK_UNIT[u],H,dep).forEach(o=>{ if(L[o.p.n])L[o.p.n].toi=Math.round(o.s*mins*10)/10 }));
     // the box score reads it from the game's own record (a played game keeps its drives; the logs keep STAT_KEYS only)
     const d0=c.drives[0]; if(d0){ d0.toi=d0.toi||{}; Object.keys(L).forEach(n=>{ if(L[n].toi)d0.toi[n]=L[n].toi }) } }
   const out=dressed.map(d=>({pl:d.p,pos:POS[d.i%POS.length].p,line:L[d.n]}));
