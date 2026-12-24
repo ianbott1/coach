@@ -80,7 +80,7 @@ A state only changes on a run or on film, never from reading code.
 | T4 | Dynasty > You has no Games button | in the code |
 | T5 | Software 3D drops presses or freezes | not reproduced on too few presses |
 | T6 | Baseball's past-season list stalls around weeks 13 to 16 | open |
-| T7 | Hockey glass camera not kept to the next game | not a fault: chosen in one game, still chosen in the next (hockey, soccer) |
+| T7 | Hockey glass camera not kept to the next game | not reproduced: the choice is still set in the next game (hockey, soccer); the camera drawn in play was not read |
 | T8 | Football clock reads 15:00 in the header, 14:54 in the bug | fixed: the header reads the clock the score bug shows |
 | T9 | Basketball fouls, attempts, threes too high; hockey assists; rotation 4-3-1; jersey numbers | open. boxscores.js agrees on pro basketball: threes and top scorers run high, on the released build too |
 

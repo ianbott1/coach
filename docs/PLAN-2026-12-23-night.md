@@ -14,7 +14,7 @@ Test for every block: would a player notice it and tell a friend? Times are targ
 | 06:15 to 07:15 | 7. TV presentation: name cards, stat swaps on the score bug, halftime and full-time shows, player of the game | Seen on film in all seven at desktop and phone width | 02:28 to 03:02 |
 | 07:15 | FREEZE. Nothing new goes in after this | | |
 | 07:15 to 09:15 | 8. Watch a full match in each sport as a viewer and fix what looks wrong, then one gate: targeted tests, old careers identical at engine 59, engine 60 measured against the calibration targets | Every test named with its result | 03:07 to 07:07, frozen at 4dd13f3b |
-| 09:15 to 10:00 | 9. dist/try11 to play, before and after pictures, a plain report | Ian can open it and play | |
+| 09:15 to 10:00 | 9. dist/try11 to play, before and after pictures, a plain report | Ian can open it and play | 07:07 to 08:11, play copy built from 32970443 |
 
 ## The bar for watching (Ian, 21:45)
 "For watching matches really look for anything that doesn't look 100% realistic. I want players to feel like they are watching a real game."
