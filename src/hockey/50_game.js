@@ -566,6 +566,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
     if(st.S.home.backupIn||st.S.away.backupIn)d.gIn={home:!!st.S.home.backupIn,away:!!st.S.away.backupIn};
     if(ENGINE_V>=22)d.md={home:mH,away:mA};   // round 108: the mode each side played the stretch in, for the rink (no draws)
     if(GD){ ["home","away"].forEach(sd=>{ st.lnX[sd]=HK_GD.decay*st.lnX[sd]+lnD(sd).a }); d.ln={home:st.ln.home,away:st.ln.away} }
+    Object.defineProperty(d,"_sys",{value:[st.S.home.sys,st.S.away.sys],enumerable:false});   /* for the picture alone: never saved, no draws */
     st.drives.push(d); return d;
   };
   const overtime=()=>{
