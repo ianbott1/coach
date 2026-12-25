@@ -1,5 +1,5 @@
 {
- "fp": "4392f062c4e43481",
+ "fp": "2e5d9000da58051e",
  "log": [
   {
    "fp": "ed5aedc9bd02de30",
@@ -445,21 +445,26 @@
    "fp": "4392f062c4e43481",
    "from": "f358583b4bb8b371",
    "note": "Engine 59 becomes the default (round 167). Three measured features, all gated, so every older career is untouched.\n\n1. Football's four-man offensive line (src/football/50_drives.js). Position 4 spreads its weight over the starter\n   and his three understudies at scale 2.14, measured. Only football's play changes.\n2. The draft class is drawn clear of the league's names (the five 26_offseason.js files). The class already\n   de-duplicated within itself; `seen` now starts with every name on every roster, so a man the board shows keeps\n   that name.\n3. distinctLeague ranks a man seen at this draft above a newcomer generated later in the summer\n   (src/core/20_engine.js). Below the veteran rule, so round 74 is untouched.\n\nTogether 2 and 3 took drafted men renamed after the board showed them from 78 of 388 to 0, across pro football,\nhockey, pro basketball and baseball. Two testers reported that fault independently.\n\nWhat moved in this record, and it is the shape the features predict:\n- BOTH FOOTBALLS move in every result field (champion, games, heis, history, poll, post, rec, screens, universe),\n  because the line changes how drives play.\n- hockey, pro basketball and baseball move in history, screens and universe ONLY: names changed, results did not.\n  `games` and `rec` match.\n- college basketball and soccer move in universe alone.\nNothing outside football changes a result, which is the check that the line's weight did not leak into other sports."
+  },
+  {
+   "fp": "2e5d9000da58051e",
+   "from": "4392f062c4e43481",
+   "note": "Since 25 December 2026 a watched match in the outdoor sports is played in its own weather, not the last computer game's (wxCtx). The recorded walk plays the club's games live, so they move; with that switch alone off, all four matched the old record. Approved by Ian."
   }
  ],
  "result": {
   "Arsenal#1": [
    {
     "year": 2026,
-    "games": "4c022fd890403e4d",
-    "post": "e7b7f7ecf8b5fdc6",
-    "champion": "Chelsea",
-    "rec": "6f7b291790549021",
-    "poll": "5ec0c384fa210492",
-    "heis": "92792027912974a0",
-    "history": "c687cbea027c92b2",
-    "universe": "e2b16b5247895546",
-    "screens": "188c5703e9c79dbe"
+    "games": "8df011d197d4d345",
+    "post": "f9e5eb97c3844116",
+    "champion": "Arsenal",
+    "rec": "b08026d8b7e3b3a8",
+    "poll": "c1571754f3913943",
+    "heis": "e5710d0588403674",
+    "history": "6f1d481a0190e79f",
+    "universe": "a96b95b2d20aeef4",
+    "screens": "0d523577a3baa827"
    }
   ]
  }

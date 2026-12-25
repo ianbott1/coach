@@ -1,5 +1,5 @@
 {
- "fp": "a9ba66756cef66c8",
+ "fp": "289544479c2c95a0",
  "log": [
   {
    "fp": "fd7d63d08d925ed3",
@@ -580,59 +580,64 @@
    "fp": "a9ba66756cef66c8",
    "from": "ceac26a634afde0f",
    "note": "Screens only (round 174): the farewell card stands after the season and before the draft, the Games button is named, and Scores and Dynasty link past seasons. Every season's results, box scores, polls and history are unchanged, and the engine is still 59."
+  },
+  {
+   "fp": "289544479c2c95a0",
+   "from": "a9ba66756cef66c8",
+   "note": "Since 25 December 2026 a watched match in the outdoor sports is played in its own weather, not the last computer game's (wxCtx). The recorded walk plays the club's games live, so they move; with that switch alone off, all four matched the old record. Approved by Ian."
   }
  ],
  "result": {
   "Seattle#1": [
    {
     "year": 2026,
-    "games": "3d44f466b7876586",
-    "post": "436161e9304a40db",
-    "champion": "Atlanta",
-    "rec": "da2fce2bbdb6169c",
-    "poll": "2eff5987bfe48fc3",
-    "heis": "f06d05632952c91c",
-    "history": "7b7803f9054cb366",
-    "universe": "210a1cb7b091459b",
-    "screens": "58cf1fbb8c02626d"
+    "games": "28a04b916b3a0fa0",
+    "post": "af3e00ba803f016e",
+    "champion": "Sacramento",
+    "rec": "99daf8f48708c139",
+    "poll": "c730dddc5474a8d6",
+    "heis": "1932ff952eb9505a",
+    "history": "2f013edf81a26f74",
+    "universe": "7760b708cf2fdbc5",
+    "screens": "f93ceab43c9be679"
    },
    {
     "year": 2027,
-    "games": "b6a2d2d83f30e8b8",
-    "post": "9feaa755c930b105",
-    "champion": "St. Louis",
-    "rec": "aecf1c4dd2123855",
-    "poll": "c71a0c13ffb96329",
-    "heis": "ae5ab996e79e9759",
-    "history": "100329fa73224559",
-    "universe": "d1519a3b1d8bfac1",
-    "screens": "482c5c4107ef3c25"
+    "games": "39da792812a23ada",
+    "post": "fc9dd4d78ae15d98",
+    "champion": "Milwaukee",
+    "rec": "b735e7ab3d4fea47",
+    "poll": "d703e18f17b1ed83",
+    "heis": "77437815289404a4",
+    "history": "a67ca172e0e399f7",
+    "universe": "6c861645e0b94997",
+    "screens": "5bc99925bef0b043"
    }
   ],
   "Colorado#777": [
    {
     "year": 2026,
-    "games": "00979f7fbda5c5c4",
-    "post": "3f0f286f982ed6c0",
-    "champion": "Milwaukee",
-    "rec": "b89a6f91db270df3",
-    "poll": "6bcf51ada66ad28b",
-    "heis": "632e107cd7ff680e",
-    "history": "0f8116f5cb034a74",
-    "universe": "c2aa3f013d467dd6",
-    "screens": "b0b4890d921375a1"
+    "games": "378583dc49bc16b1",
+    "post": "83157f4b5e52b62f",
+    "champion": "San Diego",
+    "rec": "9ec65f89b4dba900",
+    "poll": "76a595ce2df8f1f5",
+    "heis": "2365cbe23cedebef",
+    "history": "05d562a11a69c335",
+    "universe": "3745dfcfe3f98906",
+    "screens": "b32088a4f73798c5"
    },
    {
     "year": 2027,
-    "games": "ce6f6dfe688a2c25",
-    "post": "6fbdb2d859170bc1",
-    "champion": "Kansas City",
-    "rec": "b520188edd4a7a5a",
-    "poll": "e76cb052a1be16ff",
-    "heis": "60910c7aa6f28338",
-    "history": "777b302ebf6ec58f",
-    "universe": "7eb001a8252d6991",
-    "screens": "83a1759f6f4f7744"
+    "games": "9cf3ef24a0fa49b1",
+    "post": "3ed63784b66d8952",
+    "champion": "Tampa Bay",
+    "rec": "f378cacc269e43b8",
+    "poll": "be410dcc513351e8",
+    "heis": "1188e64bbe978636",
+    "history": "6b059d347baedeaf",
+    "universe": "61c01673f45a8a43",
+    "screens": "692945732c8914d6"
    }
   ],
   "schedules#60": [

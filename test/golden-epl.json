@@ -1,5 +1,5 @@
 {
- "fp": "671f834a7d40993c",
+ "fp": "297ca671dd3a059c",
  "log": [
   {
    "fp": "9acb4f945f66e828",
@@ -885,59 +885,64 @@
    "fp": "671f834a7d40993c",
    "from": "318a08cb56278d0d",
    "note": "Round 174. Screens only against the live round 173 page: the farewell card stands after the season, the Games button is named, and Scores and Dynasty link past seasons. Engine still 59. The file was already out of date before this round: screens, and universe in two seasons, where the live round 173 page gives the same values as this one."
+  },
+  {
+   "fp": "297ca671dd3a059c",
+   "from": "671f834a7d40993c",
+   "note": "Since 25 December 2026 a watched match in the outdoor sports is played in its own weather, not the last computer game's (wxCtx). The recorded walk plays the club's games live, so they move; with that switch alone off, all four matched the old record. Approved by Ian."
   }
  ],
  "result": {
   "Arsenal#1": [
    {
     "year": 2026,
-    "games": "4c022fd890403e4d",
-    "post": "e7b7f7ecf8b5fdc6",
-    "champion": "Chelsea",
-    "rec": "6f7b291790549021",
-    "poll": "5ec0c384fa210492",
-    "heis": "92792027912974a0",
-    "history": "c687cbea027c92b2",
-    "universe": "e2b16b5247895546",
-    "screens": "188c5703e9c79dbe"
+    "games": "8df011d197d4d345",
+    "post": "f9e5eb97c3844116",
+    "champion": "Arsenal",
+    "rec": "b08026d8b7e3b3a8",
+    "poll": "c1571754f3913943",
+    "heis": "e5710d0588403674",
+    "history": "6f1d481a0190e79f",
+    "universe": "a96b95b2d20aeef4",
+    "screens": "0d523577a3baa827"
    },
    {
     "year": 2027,
-    "games": "86f8f769daaeb650",
-    "post": "5b3e72252d0ef6b1",
-    "champion": "Manchester City",
-    "rec": "e330ed65ab06dd4f",
-    "poll": "e2c102c83a2af2d5",
-    "heis": "f0e4057b4ad17fe5",
-    "history": "9976ac217bfb1f0d",
-    "universe": "893330420b988b02",
-    "screens": "15a3172bf75a8169"
+    "games": "d01ec9f94d4a534d",
+    "post": "24eccae95545c55a",
+    "champion": "Liverpool",
+    "rec": "036d4be75273fe9d",
+    "poll": "93af0dbeba7456aa",
+    "heis": "5cde100664e26ece",
+    "history": "1d1829c3ca544b96",
+    "universe": "9a95ab3e88b3812d",
+    "screens": "f5b4b44dc7e24b00"
    }
   ],
   "Wrexham#777": [
    {
     "year": 2026,
-    "games": "937ed2640c2d2a0c",
-    "post": "089798046bdec776",
-    "champion": "Manchester City",
-    "rec": "1bd500ba7bab42ba",
-    "poll": "3418cea0e2841c1e",
-    "heis": "d5c73aacf63bf98e",
-    "history": "54f22ced9b85b12e",
-    "universe": "0cc78f37194c5994",
-    "screens": "97bc2f560bf2e4ed"
+    "games": "e65dc560238cba10",
+    "post": "ad12c20e38f3e423",
+    "champion": "Arsenal",
+    "rec": "a5a746e8784d22e7",
+    "poll": "a21221a7ad700987",
+    "heis": "2fd500f11cfeb3eb",
+    "history": "3f04362d18125dc0",
+    "universe": "97b6a8d53c795028",
+    "screens": "f318ed6cfb58fa93"
    },
    {
     "year": 2027,
-    "games": "901f0a7b26f7845b",
-    "post": "2426c3c3b508e2f2",
-    "champion": "Arsenal",
-    "rec": "c6adf01b8f5fff42",
-    "poll": "0c86b384562cc860",
-    "heis": "fbc8b7e7da4c3c75",
-    "history": "82eb08d4b09f2114",
-    "universe": "716ead48e0807e9d",
-    "screens": "1609b5a2ea814b67"
+    "games": "9fda1cd5d879d838",
+    "post": "2c9aa7e2c37e7445",
+    "champion": "Manchester City",
+    "rec": "9bfd70a17a426e68",
+    "poll": "428fad952048521c",
+    "heis": "827abf73d4a1765d",
+    "history": "71ac3d436b78e87b",
+    "universe": "8e9968b8783c1919",
+    "screens": "a7584e04d7c5a457"
    }
   ],
   "schedules#60": [

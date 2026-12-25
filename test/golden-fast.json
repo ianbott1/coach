@@ -1,5 +1,5 @@
 {
- "fp": "50cb67144a39d95e",
+ "fp": "ac35bf2dc77d5fde",
  "log": [
   {
    "fp": "8832b5880900579a",
@@ -515,21 +515,26 @@
    "fp": "50cb67144a39d95e",
    "from": "798ca76ff859184e",
    "note": "Engine 59 becomes the default (round 167). Three measured features, all gated, so every older career is untouched.\n\n1. Football's four-man offensive line (src/football/50_drives.js). Position 4 spreads its weight over the starter\n   and his three understudies at scale 2.14, measured. Only football's play changes.\n2. The draft class is drawn clear of the league's names (the five 26_offseason.js files). The class already\n   de-duplicated within itself; `seen` now starts with every name on every roster, so a man the board shows keeps\n   that name.\n3. distinctLeague ranks a man seen at this draft above a newcomer generated later in the summer\n   (src/core/20_engine.js). Below the veteran rule, so round 74 is untouched.\n\nTogether 2 and 3 took drafted men renamed after the board showed them from 78 of 388 to 0, across pro football,\nhockey, pro basketball and baseball. Two testers reported that fault independently.\n\nWhat moved in this record, and it is the shape the features predict:\n- BOTH FOOTBALLS move in every result field (champion, games, heis, history, poll, post, rec, screens, universe),\n  because the line changes how drives play.\n- hockey, pro basketball and baseball move in history, screens and universe ONLY: names changed, results did not.\n  `games` and `rec` match.\n- college basketball and soccer move in universe alone.\nNothing outside football changes a result, which is the check that the line's weight did not leak into other sports."
+  },
+  {
+   "fp": "ac35bf2dc77d5fde",
+   "from": "50cb67144a39d95e",
+   "note": "Since 25 December 2026 a watched match in the outdoor sports is played in its own weather, not the last computer game's (wxCtx). The recorded walk plays the club's games live, so they move; with that switch alone off, all four matched the old record. Approved by Ian."
   }
  ],
  "result": {
   "Alabama#1": [
    {
     "year": 2026,
-    "games": "154fd1a4b976544e",
-    "post": "cbc47c261e752ff5",
+    "games": "9779aeecc8c5f5d2",
+    "post": "94845f568beef9df",
     "champion": "Ohio State",
-    "rec": "2c4f63f36a902028",
-    "poll": "05e66ca8fe05a72c",
+    "rec": "f4fd4e72686e5230",
+    "poll": "e0d0888de1de9c9a",
     "heis": "cb37d5df07481946",
-    "history": "ab3073fd6287fd6c",
-    "universe": "ca31d4cae6bf9491",
-    "screens": "02e42afd5f7b87de"
+    "history": "e820cf2562ad2810",
+    "universe": "4624dbb554e47c4b",
+    "screens": "0a5c3f68a5deb9e6"
    }
   ]
  }

@@ -1,5 +1,5 @@
 {
- "fp": "a874554c0e7b7dae",
+ "fp": "18f67ba7843844be",
  "log": [
   {
    "fp": "dc567a760422649a",
@@ -510,21 +510,26 @@
    "fp": "a874554c0e7b7dae",
    "from": "29f442b3887274ff",
    "note": "Screens only (round 174): the farewell card stands after the season and before the draft, the Games button is named, and Scores and Dynasty link past seasons. Every season's results, box scores, polls and history are unchanged, and the engine is still 59."
+  },
+  {
+   "fp": "18f67ba7843844be",
+   "from": "a874554c0e7b7dae",
+   "note": "Since 25 December 2026 a watched match in the outdoor sports is played in its own weather, not the last computer game's (wxCtx). The recorded walk plays the club's games live, so they move; with that switch alone off, all four matched the old record. Approved by Ian."
   }
  ],
  "result": {
   "Kansas City#1": [
    {
     "year": 2026,
-    "games": "68b312a8ca0caa91",
-    "post": "ab16323430f86b57",
-    "champion": "Detroit",
-    "rec": "2998ff3974c7c77c",
-    "poll": "b5c071c0f926737c",
-    "heis": "b8103d23f9762b99",
-    "history": "3b120575eb790f4b",
-    "universe": "874d6a5ae56312da",
-    "screens": "aae1042c2dbe27d8"
+    "games": "9a8b99555848a39d",
+    "post": "223198875169ea3c",
+    "champion": "Seattle",
+    "rec": "b8b10acc093f71c6",
+    "poll": "59c5d5bf28ff3837",
+    "heis": "c38b154195d7edba",
+    "history": "e887a32c59440ce7",
+    "universe": "3e4efdab77d6d4fa",
+    "screens": "e852541d0db93ac8"
    }
   ]
  }
