@@ -9035,6 +9035,7 @@ computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:4
 - **Celebrations rebuilt in all seven** (`m3Joy`, `M3_JOYS` in `97_moves3d_joy.js`: the scorer's and everyone's, picked per man): spike, knee slide, one-knee glide, arms round the scorer. Two are
   recorded men (CMU clips 79_69 and 79_94, free for all uses). Officials keep 7 m away and out of the camera's line. `M3.oldJ=1` gives the old ones.
 - **Snow in 3D:** cover on the ground with lines and numbers cleared, flakes in the air (`flake` programs, 9000 heavy, 4200 light, fewer on a slow machine, none in software drawing), thicker air.
+  Costs nothing measurable: 12.5 ms a picture in heavy snow, 12.6 in the same game dry (`tools/measure/snow-fps.js`; `soft` draws it with no graphics chip).
 - **The watched match is played in its own weather** (`wxCtx`, `97_around.js`, now from engine 59, not 59.5). `tools/measure/weather-watched.js`: 21 wet matches, each after a dry game, a storm and none:
   the same result 1 in 21 before, 21 in 21 after, and after a reload. It moves the fast goldens of the outdoor sports, whose walk plays the club's games live; with this switch alone off both
   footballs MATCH, and pro football's season is identical up to the first match in heavy weather. **Goldens not re-recorded: Ian's yes needed.**
