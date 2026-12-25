@@ -1,0 +1,8 @@
+/* Pro basketball against the league it copies: one club's games of a season, a side a game, beside the NBA's 2025-26 (basketball-reference.com/leagues/NBA_stats_per_game.html, read 25 December 2026).
+     ENGINE_NOW=59.5 node tools/measure/nba-bands.js [club] [seed]     (ENGINE_NOW: the next engine's changes; without it, the engine players have) */
+const path=require('path'), {load}=require('../../test/harness.js'), tm=process.argv[2]||'Boston';
+const A=load({file:path.resolve(process.env.DIST||path.join(__dirname,'..','..','dist'),'basketball-coach-pro.html'),expose:['ENGINE_V','SEA','S','newDynasty','doAdvance','live'],settable:['live']});
+A.newDynasty(tm,+(process.argv[3]||7),'T'); A.S.watchMode='never'; const X={}, seen=new Set(); let n=0; const add=(k,v)=>X[k]=(X[k]||0)+v;
+for(let i=0;i<90;i++){ A.live=null; try{ A.doAdvance() }catch(e){ break } A.SEA.weeks.slice(-3).forEach(w=>w.games.forEach(g=>{ if(!g.drives||seen.has(g))return; seen.add(g); const d=g.drives.filter(d=>d.fouls&&d.ln).pop(); if(!d)return; ['home','away'].forEach(s=>{ const l=d.ln[s]; n++; add('shots',l.fga2+l.tpa); add('threes tried',l.tpa); add('free throws',l.fta); add('fouls',d.fouls[s]) }); add('points',g.hp+g.ap) })) }
+const all=[].concat(...A.SEA.weeks.map(w=>w.games)).filter(g=>g.hp!=null&&!(g.home===tm||g.away===tm)), lp=all.reduce((q,g)=>q+g.hp+g.ap,0)/all.length/2;
+const REAL={shots:89.1,'threes tried':37,'free throws':23.5,fouls:19.9,points:115.6}; console.log(`engine ${A.ENGINE_V}, ${tm}, ${n/2} games: `+Object.keys(REAL).map(k=>k+' '+(X[k]/n).toFixed(1)+' (NBA '+REAL[k]+')').join(', ')+`; the computer's ${all.length} games: league ${lp.toFixed(1)}`);

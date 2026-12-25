@@ -57,7 +57,9 @@ const BB = Object.assign({}, BB_COLLEGE,
    the end means a drawn-up last shot: without one it's a scramble (BB.noTO of the make rate). The computer and your
    assistant call one on any run they face while they have one, so the computer's own games play as before. */
 /* engine 59.5 (24 December 2026, Muse: "pro basketball's pace is too high"): counted over 598 games it played 188 shots and 242 points a game, both sides; the league's last three full or part seasons are 175 to 178 and 225 to 231 (basketball-reference.com/leagues/NBA_stats_per_game.html) */
-const BB_PACE59=+((typeof process!=="undefined"&&process.env&&process.env.BB_PACE59)||93.8);
+const BB_PACE59=+((typeof process!=="undefined"&&process.env&&process.env.BB_PACE59)||95.5);
+/* the same day, their second round: 43.9 fouls a game against 39.8 (19.9 a side in 2025-26, with 23.5 free throws): the share of a side's fouls that aren't on a shot, 0.45 before */
+const BB_NSF59=+((typeof process!=="undefined"&&process.env&&process.env.BB_NSF59)||0.36);
 const BB_GD_V=25;   // the engine version these arrive with (core 20 ENGINE_NOW)
 function bbGdV(){ return typeof ENGINE_V!=="undefined"&&ENGINE_V>=BB_GD_V }
 const BB_GD=Object.assign({timeouts:BB.quarters?7:4, runPts:8, momentum:0.012, noTO:0.85,
@@ -572,7 +574,7 @@ function makeLiveGame(rng, eloH, eloA, planH, planA, humans, playoff, ctx){
       // throws), and the non-shooting fouls, about 45% of them, with the crew's tightness (NBA 2023-24: 22.1 free throws
       // and 18.6 fouls a team a game); the same one draw
       const oL=sd==="home"?st.lines.a:st.lines.h, oL0=sd==="home"?L0a:L0h, oFta=Math.max(0,(oL.fta||0)-(oL0.fta||0));
-      const tf=ENGINE_V>=27?Math.max(0,Math.round(oFta/2+rng.gauss(BB.teamFouls/SEGS*0.45*crew,0.8))):Math.max(0,Math.round(rng.gauss(BB.teamFouls/SEGS*crew,1.4)));
+      const tf=ENGINE_V>=27?Math.max(0,Math.round(oFta/2+rng.gauss(BB.teamFouls/SEGS*(BB.quarters&&ENGINE_V>=59.5?BB_NSF59:0.45)*crew,0.8))):Math.max(0,Math.round(rng.gauss(BB.teamFouls/SEGS*crew,1.4)));
       st.fouls[sd]+=tf; st.lastSeg[sd]=tf });
     // round 93 (engine 16): the stretch's benches, for the names (Instinct: "rests the starters", then a starter's three):
     // decided (both sides) or a side that rested its starters; drawn from nothing, so the game is the same
