@@ -107,6 +107,7 @@ function m3Hear(w,T,bl,SF,RP){ if(typeof audio!=="function"||typeof document!=="
     const P=M3X.pb; if(bl&&P&&P.k===SF.key&&T>P.T&&T-P.T<0.2){ const D=T-P.T, vy=(bl[1]-P.y)/D, vz=(bl[2]-P.z)/D; if(P.vy<-1.6&&vy>0.6&&bl[1]<0.8){ if(K==="basketball"){ tone(ac,{f:118,glide:74,dur:0.075,peak:0.1}); hit(500,1,0.035,30) } else if(K==="soccer")tone(ac,{f:95,glide:60,dur:0.05,peak:0.04}) }
       if(K==="baseball"&&P.vz>14&&vz<-6){ hit(1900,1.1,0.42,60); tone(ac,{f:640,glide:300,dur:0.06,peak:0.14,type:"triangle"}) } else if(K==="baseball"&&P.vz>14&&Math.abs(vz)<4)hit(700,1,0.2,70); M3X.pb={k:SF.key,T,y:bl[1],z:bl[2],vy,vz} } else M3X.pb=bl?{k:SF.key,T,y:bl[1],z:bl[2],vy:0,vz:0}:null;
     const Ir=SF.hint&&SF.hint.iron; if(Ir&&!M3X.irn&&!RP){ const f0=K==="hockey"?1870:760, p=K==="hockey"?0.075:0.09; [1,2.76,5.4].forEach((m,i)=>tone(ac,{f:f0*m,type:"sine",dur:(K==="hockey"?0.75:0.5)/(1+i*0.7),peak:p/(1+i*1.4)})); hit(K==="hockey"?3200:900,1.4,0.12,40) } M3X.irn=!!Ir;
+    const Ih=M3.irh; if(K==="basketball"&&Ih&&Ih.n!==M3X.irk&&!RP&&T-Ih.T<0.2){ M3X.irk=Ih.n; [1,2.4,4.1].forEach((m,i)=>tone(ac,{f:410*m,type:"sine",dur:0.26/(1+i*0.8),peak:0.085*Ih.a/(1+i*1.3)})); hit(760,1.3,0.13*Ih.a,45); hit(180,0.8,0.12*Ih.a,70,"lowpass") }
     const N=M3.net; if(N&&N!==M3X.net&&T>=N.t){ M3X.net=N; if(T-N.t<0.4)hit(3600,0.7,0.11,190,"highpass") }
   }catch(e){} }
 /* ---- before the first whistle: the ground from above with the two names, then along the two line-ups, face by face ----
