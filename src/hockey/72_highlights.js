@@ -379,11 +379,13 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     let ball=d.seg%4===0?{side:null,kind:"faceoff",zone:"centre",x:0.5,y:0.5}:null;
     if(!ball){ let q=null; try{ q=pv&&pv.seg===d.seg-1?hpPlan(L,pv).last:null }catch(e){} ball=q?Object.assign({},q):{side:r()<0.5?0:1,kind:"won",x:0.5,y:0.5} }
     // a faceoff's winner from the stretch's hash
-    const settle=b=>{ if(b.side==null){ b.side=r()<0.5?0:1; b.fo=1 } return b };
+    /* 25 December: and by the men who take them: the two sides' centers, on their faceoffs */
+    const FOP=(()=>{ if(!HP34()||hpPlan.old)return 0.5; try{ const v=tm=>{ const R=SEA.roster[tm], i=POS.findIndex(p=>p.p==="C"), q=[R[i],R[BK(i)]].filter(Boolean).map(p=>attrOf(p).fac).filter(x=>typeof x==="number"); return q.length?q.reduce((a,b)=>a+b,0)/q.length:null }, a=v(g.home), b=v(g.away); return a==null||b==null?0.5:Math.max(0.38,Math.min(0.62,0.5+(a-b)*0.006)) }catch(e){ return 0.5 } })();
+    const settle=b=>{ if(b.side==null){ b.side=r()<FOP?0:1; b.fo=1 } return b };
     const seqs=gaps.map(q=>({q,seq:[]}));
     let side=null; { const b=Object.assign({},ball); settle(b); ball=b; side=b.side }
     seqs.forEach(G=>{ const pool=G.q.m.slice();
-      const after=m=>{ const a=hpAfter(m); return a.side==null?(r()<0.5?0:1):a.side };
+      const after=m=>{ const a=hpAfter(m); return a.side==null?(r()<FOP?0:1):a.side };
       while(pool.length){ let j=pool.findIndex(m=>m.side===side); if(j<0){ j=0; G.seq.push({side:side,end:"lost"}); side=1-side } const m=pool.splice(j,1)[0]; G.seq.push(m); m.next=after(m); side=m.next }
       if(G.q.a){ if(G.q.a.side!==side){ if(G.q.f1-G.q.f0<0.03*(G.seq.length+2))G.q.a.steal=1; else G.seq.push({side:side,end:"lost",next:1-side}); side=1-side } G.seq.push(G.q.a); G.q.a.next=after(G.q.a); side=G.q.a.next }   // no room for a move of theirs: a takeaway on the spot
       /* the time left after the stretch's last chance is played too (23 December): with no move of its own the man on the puck stood on it for up to half a minute */
@@ -769,5 +771,5 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     tms.forEach((tm,i)=>{ const me=tot(tm), op=tot(tms[1-i]), sv=Math.max(0,op.s-op.g), R=(SEA.roster&&SEA.roster[tm])||[], gi=POS.findIndex(P=>/^(G|GK)$/.test(P.p)), gk=gi>=0&&R[gi]?sur(R[gi].n):null;
       TT[tm]=[["Goals",me.g],["Shots on goal",me.s],["Saves",sv]]; if(gk)rows[tm+"|GK|"+gk]={tm,nm:gk,g:0,s:0,gk:1,sv,ga:op.g} });
     const T=lsOut(rows,(a,b)=>(a.gk||0)-(b.gk||0)||b.g-a.g||b.s-a.s,r=>r.gk?`${r.sv} saves, ${r.ga} against`:`${r.g?(r.g>1?r.g+" goals, ":"goal, "):""}${r.s} shot${r.s>1?"s":""}`); T.__team=TT; return T }
-  return {liveStats, whole:true, boxDbg:()=>hpDraw.ex||null, planOf:hpPlan, hpText, feedClips:true, frameDbg:()=>frame.dbg||null, drawPos:()=>hpDraw.pos||null, drawDbg:()=>hpDraw.dbg||null, allLabel:"Goals and saves", fullLabel:"Full game", reveal:0.86, ambient:true, fullMs:10000, m3:"hockey", clipLife:{L:61,W:26,v:10,b:38,join:0.35}, aspect:0.5, clips, pitch, idle, frame, headClock, evPB, amb:(x,W,H,d,f)=>d&&f!=null&&typeof d.seg==="number"&&d.seg<SEGS?hpDraw(x,W,H,d,f):ambient(x,W,H), playback:(L,d)=>hlEvPlayback(L,d), gameAt:hlEvAt, hpPlan, hpCounts, hpTally, hpTallyHTML, hkShort, hkOffender};
+  return {offender:hkOffender, liveStats, whole:true, boxDbg:()=>hpDraw.ex||null, planOf:hpPlan, hpText, feedClips:true, frameDbg:()=>frame.dbg||null, drawPos:()=>hpDraw.pos||null, drawDbg:()=>hpDraw.dbg||null, allLabel:"Goals and saves", fullLabel:"Full game", reveal:0.86, ambient:true, fullMs:10000, m3:"hockey", clipLife:{L:61,W:26,v:10,b:38,join:0.35}, aspect:0.5, clips, pitch, idle, frame, headClock, evPB, amb:(x,W,H,d,f)=>d&&f!=null&&typeof d.seg==="number"&&d.seg<SEGS?hpDraw(x,W,H,d,f):ambient(x,W,H), playback:(L,d)=>hlEvPlayback(L,d), gameAt:hlEvAt, hpPlan, hpCounts, hpTally, hpTallyHTML, hkShort, hkOffender};
 })();
