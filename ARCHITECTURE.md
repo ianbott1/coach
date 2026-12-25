@@ -9022,4 +9022,8 @@ computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:4
 - **Tools** (`tools/measure/`): `m3-still`, `m3-fps`, `m3-spec`, `m3-count`, `pair`, `banner-score`, `watch-time`, `form-dev`, `form-watch`, `plan-shape`, `slow-taps`, `sc-moments`, `sc-skills`, `fb-te`.
 - **Release:** `music/` and `voice/` must both be copied to the root with the pages.
 - **Assets:** MakeHuman skins, eyebrows and face targets (CC0), FreePD music (CC0), USC ICT-FaceKit on hand, unused (MIT).
+- **Found late:** between basketball's highlights the ten changed ends corner to corner and met at the center circle (`ambient` in `72_highlights.js`; live in 176); football's team page listed
+  11 men twice and stood its line and receivers on each other (`TP_AT`, `TP_GAP`); the season preview was 2px high on a wide window (a flex column squeezes a child with `overflow:hidden`).
+  Four tests were reading screens as they were months ago (bb-ledger, team-page, bs-pitline, hk-moveup): each failed the same on 176, each is repaired.
+- **Films for the blog:** `dist/clips/` (not in git). The same seed plays the same game in every version, which is how one play is shown on 18, 22 and 25 December.
 - **Known on 176 too:** `fb-trench` fails 1 of 14 at Dallas and 2 of 14 at Alabama, the same as the live build.
