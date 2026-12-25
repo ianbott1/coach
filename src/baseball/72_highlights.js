@@ -390,7 +390,12 @@ const HL_SPORT=(function(){
       x.fillStyle="#fff"; x.font=`700 ${Math.round(fs*1.15)}px 'Barlow Condensed',Impact,sans-serif`; x.fillText(o.nm,l+9,py+fs*1.15,pw-14);
       if(o.day){ x.fillStyle="rgba(255,255,255,.92)"; x.font=`600 ${Math.round(fs*0.85)}px 'Barlow',system-ui,sans-serif`; x.fillText(o.day,l+9,py+fs*2.35,pw-14) }
       x.fillStyle="rgba(255,226,92,.95)"; x.font=`500 ${Math.round(fs*0.85)}px 'IBM Plex Mono',monospace`; x.fillText(o.line,l+9,py+fs*(o.day?3.4:2.35),pw-14); x.restore() };
-    card(8,"AT BAT",bat,ink); card(W-8-pw,"PITCHING",pit,dink) }
+    if(pit&&pit.warm){ const h=fs*1.7, t=py-h-3, l=W-8-pw; x.save(); x.fillStyle="rgba(10,12,18,.84)"; hlRound(x,l,t,pw,h,4); x.fill(); x.fillStyle="#F4A63A"; x.fillRect(l,t,3,h); x.textAlign="left"; x.textBaseline="middle"; x.font=`600 ${Math.round(fs*0.85)}px 'Barlow Condensed',Impact,sans-serif`; x.fillText("WARMING UP",l+9,t+h/2); const w0=x.measureText("WARMING UP ").width; x.fillStyle="#fff"; x.fillText(pit.warm,l+11+w0,t+h/2,pw-w0-18); x.restore() }
+    card(8,"AT BAT"+(bat&&bat.cap||""),bat,ink); card(W-8-pw,"PITCHING"+(pit&&pit.cap||""),pit,dink) }
+  /* what a man in the dugout keeps count of (Instinct, round 176): how many pitches the hitter has seen today and let go by, up to at-bat i of the inning being drawn, and who
+     is getting loose in the bullpen (the next man in, once his side is within five hitters of him) */
+  function bsTake(d,upto,nm,s){ let n=0, t=0; const one=(D,m)=>(D.pl||[]).forEach((q,i)=>{ if(i>=m||!q||q.t!=="pa"||q.ibb||q.nm!==nm||q.s!==s)return; bsPitches(q,strHash("bs|"+D.seg+"|"+i+"|"+(q.nm||""))).forEach(c=>{ n++; if(c==="B"||c==="C"||c==="KC"||c==="B4"||c==="HBP")t++ }) }); const k=live.drives.indexOf(d); live.drives.slice(0,k<0?live.drives.length:k).forEach(D=>one(D,1e9)); if(k>=0)one(d,upto); return {n,t} }
+  function bsWarm(d,i,s,now){ let n=0; for(let j=i;j<(d.pl||[]).length&&n<6;j++){ const q=d.pl[j]; if(!q||q.t!=="pa"||q.s!==s)continue; if(q.p&&q.p!=="bullpen"&&q.p!==now)return q.p; n++ } return null }
   // a man from the bullpen who isn't on the squad list still has a number on his back: his own every time, and nobody else's
   const sld=(t,at)=>t>at-0.5&&t<at+0.8;   // he goes into the bag feet first (the 3D view)
   const penNo=(tm,FR,nm)=>{ const used=new Set(FR.map((p,i)=>p?+shirtNo(tm,i):0)); let n=40+(strHash(tm+"|"+nm)>>>0)%50; for(let k=0;k<50&&used.has(n);k++)n=40+(n-39)%50; return n };
@@ -559,14 +564,15 @@ const HL_SPORT=(function(){
     if(C.k==="pa"&&q&&batOn&&q.nm&&W>=360){ const RW=(()=>{ try{ return bsRows(live) }catch(er){ return {} } })();
       const bp=bsPlayer(btm,q.nm), bl=bp&&bp.st2;
       const pp=pn&&pn!=="bullpen"?bsPlayer(ftm,pn):null, pl2=pp&&pp.st2;
-      bsCards(x,W,H,{nm:sur(q.nm),day:bsBatDay(RW[btm+"|"+q.nm]),line:bsSeasonBat(bl,RW[btm+"|"+q.nm])},
-        {nm:pn==="bullpen"?"Bullpen":sur(pn),day:bsPitDay(RW[ftm+"|P|"+(q.p||"")]),line:(pl2&&pl2.ip)||pp?bsSeasonPit(pl2,RW[ftm+"|P|"+(q.p||"")],false):"In relief"},ink,dink) }
+      const tk0=d.seg+"|"+C.i, TK=pbDraw.tk&&pbDraw.tk.k===tk0?pbDraw.tk:(pbDraw.tk={k:tk0,t:bsTake(d,C.i,q.nm,q.s),w:bsWarm(d,C.i,q.s,q.p)});
+      bsCards(x,W,H,{cap:TK.t.n>2?` \u00b7 HAS TAKEN ${TK.t.t} OF ${TK.t.n}`:"",nm:sur(q.nm),day:bsBatDay(RW[btm+"|"+q.nm]),line:bsSeasonBat(bl,RW[btm+"|"+q.nm])},
+        {cap:pn&&pn!=="bullpen"&&pbDraw.pcK===d.seg+"|"+pn&&pbDraw.pc>0?` \u00b7 ${pbDraw.pc} PITCH${pbDraw.pc===1?"":"ES"}`:"",warm:TK.w?sur(TK.w):"",nm:pn==="bullpen"?"Bullpen":sur(pn),day:bsPitDay(RW[ftm+"|P|"+(q.p||"")]),line:(pl2&&pl2.ip)||pp?bsSeasonPit(pl2,RW[ftm+"|P|"+(q.p||"")],false):"In relief"},ink,dink) }
     if(ball){ const [qx,qy]=Pp(ball[0],ball[1]); hlBall(x,qx,qy,r*0.55,lift*H,null,{ring:"#C8102E"}) }
     // the pitcher's count, as a manager watches it (every pitch he has thrown this game as shown)
     let pcTxt=""; if((typeof ENGINE_V==="undefined"||ENGINE_V>=22)&&pn&&pn!=="bullpen"&&q){ const cnt=(dd,upto)=>{ let k=0; (dd.pl||[]).forEach((qq,ii)=>{ if(ii>=upto||!qq||qq.t!=="pa"||qq.ibb||qq.p!==q.p||qq.s!==batS)return; k+=bsPitches(qq,strHash("bs|"+dd.seg+"|"+ii+"|"+(qq.nm||""))).length }); return k };
       let tot=0; const di0=live.drives.indexOf(d); live.drives.slice(0,di0<0?live.drives.length:di0).forEach(dd=>{ tot+=cnt(dd,1e9) }); tot+=cnt(d,C.i);
       if(C.ps&&C.k!=="change")tot+=pbDraw._thrown||0;
-      pcTxt=` · ${sur(pn)} ${tot}p`; pbDraw.pc=tot }
+      pcTxt=` · ${sur(pn)} ${tot}p`; pbDraw.pc=tot; pbDraw.pcK=d.seg+"|"+pn }
     const clock=`${half==="Top"?"▲":"▼"}${inn} · ${outs} out${pcTxt}`;
     if(M3.rec){ const [cb,cs]=batOn&&C.ps?bsCount(C.ps,Math.min(pbDraw._thrown||0,C.nPre)):[0,0]; hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:`${half==="Top"?"▲":"▼"}${inn}`,bs:{on:on.map(v=>!!v),outs,cnt:batOn&&C.ps?cb+"-"+cs:""}}); if(!batOn)hlTicker(x,W,H,top,8.01); else if(typeof voxHear==="function")M3.hud.push(()=>voxHear("T",top)) }   /* the count is in the bug and the pitch beside it; the commentator calls it as it changes there */
     else { hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:clock}); hlTicker(x,W,H,top,8.01) }
@@ -678,5 +684,5 @@ const HL_SPORT=(function(){
     const TT={}; [g.home,g.away].forEach(tm=>{ const R=Object.values(rows).filter(r=>r.tm===tm&&!r.pit), P=Object.values(rows).filter(r=>r.tm===tm&&r.pit), s=(A,k)=>A.reduce((t,r)=>t+(r[k]||0),0);
       TT[tm]=[["Hits",s(R,"h")],["Home runs",s(R,"hr")],["Walks",s(R,"bb")],["Strikeouts (pitchers)",s(P,"k")]] });   // round 121: team totals
     const T=lsOut(rows,(a,b)=>(b.pit||0)-(a.pit||0)||(a.pit?b.outs-a.outs:b.h-a.h||b.rbi-a.rbi||b.bb-a.bb),r=>r.pit?"P: "+bsPitLine(r):r.ab+r.bb?bsBatLine(r):""); T.__team=TT; return T }
-  return {liveStats, bsRows, bsShownPA, bsBatDay, bsSeasonBat, sfOf:()=>F.kind, drawPos:()=>pbDraw.pos||null, reveal:0.72, collapseIdle:true, ambient:true, m3:"baseball", field9:()=>[[0.5,0.72],[0.5,0.95],[0.6,0.66],[0.56,0.6],[0.44,0.6],[0.4,0.66],[0.25,0.38],[0.5,0.25],[0.75,0.38]], aspect:0.62, clips, pitch, idle, frame, sound, headClock, playback, gameAt:el=>{ const P=live.pb; return bsAtT(pbItems(P.d,P.from||0,P.to),el/Math.max(1,P.ms)) }, allLabel:"Every big hit", fullLabel:"Full game", goalsLabel:"Big home runs", bsPitches, bsCount};
+  return {liveStats, bsRows, bsShownPA, bsPitches, bsWarm, bsTake, bsBatDay, bsSeasonBat, sfOf:()=>F.kind, drawPos:()=>pbDraw.pos||null, reveal:0.72, collapseIdle:true, ambient:true, m3:"baseball", field9:()=>[[0.5,0.72],[0.5,0.95],[0.6,0.66],[0.56,0.6],[0.44,0.6],[0.4,0.66],[0.25,0.38],[0.5,0.25],[0.75,0.38]], aspect:0.62, clips, pitch, idle, frame, sound, headClock, playback, gameAt:el=>{ const P=live.pb; return bsAtT(pbItems(P.d,P.from||0,P.to),el/Math.max(1,P.ms)) }, allLabel:"Every big hit", fullLabel:"Full game", goalsLabel:"Big home runs", bsPitches, bsCount};
 })();
