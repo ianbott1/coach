@@ -9066,7 +9066,13 @@ computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:4
 - **Photos wear the club's own colour** (`m3RawInk`): they used the text colour, lightened for a dark page, so Boston's red caps were pink.
 - **Round 177's release checks** (25 December). Both footballs', soccer's and baseball's goldens re-recorded, short and long, with Ian's yes, for the weather; the first season of every long record equals the short one. The long records of
   hockey and both basketballs MISMATCH in season 2 `screens` only, and the round 176 pages give the same three hashes, so this round moved nothing there: they are out of date since before 176, and re-recording needs Ian's yes.
-  No stops and no errors in 60 s of a full 3D match in each of the seven (`no-stop`). Pro football's picture costs 12 to 13 ms before and after the helmets. Fails as on the live pages: `boxscores` 6 of 51, `regressions`' healthy backup in
-  college basketball. `fb-trench` not run again.
+  No stops and no errors in 60 s of a full 3D match in each of the seven (`no-stop`). Pro football's picture costs 12 to 13 ms before and after the helmets. Engines 57 and 58 are identical to the live pages in all seven
+  (`fp-dump`, `fp-compare`: 14 of 14). `boxscores` fails 6 of 51, the same six on the live pages. `regressions` fails 5: college basketball's healthy backup (1703 to 1675),
+  the chance shown in college football (Notre Dame, 31% shown, 24% won) and baseball (Cincinnati, 46% and 36%), soccer's sim-ahead stops, and college football's milestone
+  under "has fired you". The live pages fail the same five with the same numbers. `fb-trench` not run again.
+- **Real movement data, checked for licence** (25 December, from Ian's two links). Usable: SkillCorner open data (MIT): 10 A-League matches of tracking at 10 a second, and 29 body
+  joints a player at 25 a second for two of them (huggingface.co/datasets/SkillCorner/opendata-bodypose, 0.6 GB zipped each); its 12 s sample reads cleanly here, joint error about 11 cm.
+  Not usable while Coach may earn money: MLSE's SPL-Open-Data (free throws, goalie saves) and OpenBiomechanics, both CC BY-NC-SA. The 2015-16 NBA tracking logs have no licence from the NBA.
+  GOAT-BENCH (CC BY 4.0) holds scores and per-player summary numbers, no movement we could play back.
 - **To do:** football's team page is crowded with 22 men on one field; make it a switch between offense and defense (Ian, 25 December).
 - **Trap:** this Mac's `xargs -I{}` leaves `{}` unreplaced in a command over 255 characters, and says nothing. Put the command in a script.
