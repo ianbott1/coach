@@ -9050,5 +9050,8 @@ computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:4
 - **Faces:** the fine hair, beard strands and pores were switched on by the NAME of the camera shot; now also by how big a head is in the picture (`m3HeadPx`, over 46 points). A brim shades the brow and eyes. Costs about half a millisecond a picture (`tools/measure/head-fps.js`: pro basketball 16.8 to
   17.3 ms, baseball 11.0 to 11.4); off where the machine is slow. Still to do: the short cut reads as a painted cap, brim edges are jagged in close-up, everyone wears the same expression.
 - **A dunker holds the rim.** The celebration took his arms the moment the basket counted, so he floated under the net with his hands down; it now waits until he has landed.
+- **3D switched itself off in every full pro basketball match tried (3 of 3), inside the first minute, live since Round 176.** At a side-out the man who throws in was looked for within 9 m of the spot; with nobody that near he was
+  number -1 and the drawing threw. And one error put a full match in 2D for good: the "next clip tries again" rule never applied, as a full match has no clips. It now tries again after four seconds.
+  `tools/measure/no-stop.js <dir> <page> <team> <seed> <full|key> <seconds>` counts every drawing error: 16 matches in the seven sports, 0 stops; the live page stops. Run it before a release.
 - **To do:** football's team page is crowded with 22 men on one field; make it a switch between offense and defense (Ian, 25 December).
 - **Trap:** this Mac's `xargs -I{}` leaves `{}` unreplaced in a command over 255 characters, and says nothing. Put the command in a script.
