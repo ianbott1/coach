@@ -192,7 +192,8 @@ const HL_SPORT=(function(){
   const bsPol=(ang,dist)=>[0.5+Math.sin(ang)*dist*0.62, 0.9-Math.cos(ang)*dist*0.78];
   // a pitch's kind from the at-bat's hash: about a third break (a slider or a curve: slower, bending), the rest straight
   const bsBreak=(z,j)=>{ const h=(z>>>((j*5+3)%27))&15; return h<5?(h&1?1:-1):0 };
-  const bsFlight=br=>br?0.52:0.43;
+  const bsFlight=(br,P)=>P&&P.mph?Math.max(0.39,Math.min(0.56,41.1/P.mph)):br?0.52:0.43;   /* 55 feet at nine tenths of the speed on the card: a 98 mph fastball is on him in 0.42 s, a 76 mph curve in 0.54 */
+  const bsHump=o=>{ const t=o&&o.t||""; return /curve/.test(t)?2.3:/sweep/.test(t)?1.35:/change|split/.test(t)?1.5:/slider/.test(t)?1.2:/sinker/.test(t)?1.05:/cutter/.test(t)?0.85:0.65 };   /* how far it falls out of the line it started on */
   /* where a pitch crosses, in metres from the middle of the plate and off the ground (the 3D view): a strike taken is in
      the zone, a ball is out of it, one he swings at can be either. From the at-bat's hash, so it is the same every time */
   const bsLoc=(z,j,code,br)=>{ const h=strHash(z+"|"+j+"|loc")>>>0, a=(h%100)/100, b=((h>>>8)%100)/100, sd=(h>>>16)&1?1:-1, out=code==="B"||code==="B4"||((code==="W"||code==="KS")&&(h>>>18)%5<2);
@@ -325,7 +326,7 @@ const HL_SPORT=(function(){
       else if(q.t==="pa"&&q.p&&q.p!=="bullpen"){ let b=i-1; while(b>=0&&L[b].s===q.s&&L[b].t!=="pa")b--; const lp=b>=0&&L[b].s===q.s?L[b].p:null; if(lp&&lp!==q.p){ out.push({k:"pen",s:q.s,at:tot,w:BS_PEN,i:i,was:lp}); tot+=BS_PEN } }
       const z=strHash("bs|"+d.seg+"|"+i+"|"+(q.nm||"")), ps=q.t==="pa"?bsPitches(q,z):null;
       const sf=bsField(live,d,q,q.pre||on,q.out0!=null?q.out0:pv&&pv.s===q.s?pv.outs||0:0,pv); F=sf;
-      if(ps){ const G=bsGeom(q,z,on), nPre=ps.length-1, fl=bsFlight(bsBreak(z,nPre)), w=nPre*PS_S+BS_DW+BS_WIND+fl+G.tDur;
+      if(ps){ const G=bsGeom(q,z,on), nPre=ps.length-1, fl=bsFlight(bsBreak(z,nPre),q.p&&q.p!=="bullpen"&&!q.ibb?bsPitchOf(q.p,pKey(q,d),nPre):null), w=nPre*PS_S+BS_DW+BS_WIND+fl+G.tDur;
         /* the pitcher throws over: a man on first who can run, and nobody in front of him. The picture's own (nobody is out: that is a pickoff, and in the log) */
         let ov=null; if(!q.ibb&&nPre>0&&(q.pre||on)[0]&&!(q.pre||on)[1]){ const hz=strHash(z+"|over")>>>0, k=bsSpeed((q.pre||on)[0])[2], j=1+(hz>>>8)%nPre; if(hz%100<(k==="burn"?46:k==="fast"?34:15)&&(strHash(z+"|"+j+"|cut")>>>0)%8>=4)ov=j }
         out.push({k:q.t,q:q,sf,at:tot,w:w,ps:ps,i:i,z:z,G:G,ov,nPre:nPre,tc:nPre*PS_S+BS_DW+BS_WIND+fl}); tot+=w }
@@ -470,12 +471,12 @@ const HL_SPORT=(function(){
       top=`${half} ${ordw(inn)} · ${outs} out · ${onTxt(on)}`; { const tu=r0-tA-0.22; if(tu>0&&tu<2)m3Hint({ump:{w:"1b",k:"out",t:tu,t0:0,t1:1.2}}) } if(r0>=tA+0.15){ end=`Picked off: ${sur(q.nm)}`; endInk=dink; outs=q.outs }
     }else{
       const o=q.o, G=C.G, hitN=o==="s1"?1:o==="s2"?2:o==="s3"?3:o==="hr"?4:0, done=t>=G.tEnd;
-      const jj=pj!=null?pj:C.nPre, code=C.ps[jj], br=bsBreak(z,jj), fl=pj!=null?0.5:bsFlight(br), c=cyc(pt,br,fl), sw=code==="W"||code==="F"||code==="X"||code==="KS";
+      const jj=pj!=null?pj:C.nPre, code=C.ps[jj], br=bsBreak(z,jj), fl=pj!=null?0.5:bsFlight(br,q.p&&q.p!=="bullpen"&&!q.ibb?bsPitchOf(q.p,pKey(q,d),jj):null), c=cyc(pt,br,fl), sw=code==="W"||code==="F"||code==="X"||code==="KS";
       if(ovT!=null&&ovT>-2.2&&ovT<(F.hold?3.3:99)){ const u=ovT<0.9?Math.min(1,(ovT+2.2)/1.7):Math.max(0,1-(ovT-1.5)/1.8); fpos[2]=bsL(F.hold||F[2],BASES[1],u) }
       else if(F.hold&&(pj!=null||t<0)){ const u=pt<5&&(pj!=null?pj:C.nPre)>0&&ovT==null?1-hlEase(Math.max(0,Math.min(1,(pt-0.2)/4.6))):hlEase(Math.max(0,Math.min(1,(pt-BS_DW-0.35)/0.95))); fpos[2]=bsL(F.hold,F[2],u) }
       // the batter in the box, the bat back; he swings as the ball gets there
       batSec=[pt-BS_DW-BS_WIND-fl,sw?1:0]; if(c.phase==="fly"&&sw&&c.s>0.6)swing=Math.min(1,(c.s-0.6)/0.4); else if(c.phase==="in"&&sw)swing=1;
-      if(pj!=null||t<0){ ball=c.ball; lift=c.lift; batOn=true; if(c.phase!=="set"&&!(c.after>1)){ const L=bsLoc(z,jj,o==="hbp"&&pj==null?"H":code,br); m3Hint({fly:[c.phase==="fly"?c.s:1,L[0],L[1],M3.rec&&q.p&&q.p!=="bullpen"?bsBend(bsPitchOf(q.p,pKey(q,d),jj),br):br]}) }
+      if(pj!=null||t<0){ ball=c.ball; lift=c.lift; batOn=true; if(c.phase!=="set"&&!(c.after>1)){ const L=bsLoc(z,jj,o==="hbp"&&pj==null?"H":code,br); m3Hint({fly:[c.phase==="fly"?c.s:1,L[0],L[1],M3.rec&&q.p&&q.p!=="bullpen"?bsBend(bsPitchOf(q.p,pKey(q,d),jj),br):br,M3.rec&&q.p&&q.p!=="bullpen"?bsHump(bsPitchOf(q.p,pKey(q,d),jj)):0]}) }
         if(M3.rec&&!q.ibb){ const mk=[], at=j=>bsLoc(z,j,C.ps[j],bsBreak(z,j)); for(let j=0;j<jj;j++)mk.push([...at(j),C.ps[j]]); let sp=null; if(c.phase==="in"){ mk.push([...at(jj),code==="KC"?"C":code==="KS"?"W":code==="B4"?"B":code,c.after]); if(q.p&&q.p!=="bullpen")sp=bsPitchOf(q.p,pKey(q,d),jj) } m3Hint({zone:{mk,sp,a:c.after||0}}) }
         if(pj!=null&&c.phase==="in"&&code==="F"){ const v=Math.min(1,c.after/1.45), sd=(z>>>pj)&1?1:-1; ball=[0.5+sd*v*0.32,0.905-v*0.12]; lift=Math.sin(v*Math.PI)*0.06 }
         on.forEach((nm,i)=>{ if(nm)men.push({nm,p:along(i+1+leadAt(pt,i+1)),sl:i===0&&ovT!=null&&sld(ovT,0.72)}) });
