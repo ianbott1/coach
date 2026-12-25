@@ -1,6 +1,6 @@
 # Ian's notes, 24 December 2026 (after round 175 went live)
 
-Word for word; not yet triaged. Next step: check each against the game, mark it built / broken / missing, and order it.
+Word for word. Where each one stands on 25 December is in the table at the end.
 
 ## Overall
 - Commentary is a good addition but the accent I'm hearing at the moment is more neutral or British. British is good for English soccer but for the other sports it should be American accents
@@ -70,3 +70,40 @@ Word for word; not yet triaged. Next step: check each against the game, mark it 
 ## Baseball
 - The swing doesn't always look like a swing right now. Game mechanics examples: https://www.youtube.com/watch?v=cleFA_CzYvE - obviously you don't need to make selections like they do in this game but to give you an idea of what the game can look like
 - Pitchers often look like they are stepping to the side when pitching rather than forward
+
+## Where each one stands (25 December, branch `playtest-3d`, not released)
+Built means built and run; the figure is what was measured. "By ear" or "by eye" means only Ian can settle it.
+
+| Note | State |
+|---|---|
+| American accents outside soccer | built: American callers in six games, 2,379 names; soccer stays English. By ear |
+| More phrases; pre-game, half-time, end-of-game shows | built: 220 more phrases, three shows. 240 s a sport: 37 to 109 calls, none refused |
+| Faces | built: head shapes, photographic skin and eyebrows, fine-haired beards, long hair off the forehead, warm skin in shade, necks and shoulders. By eye |
+| Scores around the league | built: 0 of about 4,850 line scores disagree with the result |
+| Rating out of ten on the profile, shaping development | on the profile now; shaping development from the next engine only |
+| Music | built: 14 public domain recordings, two a sport. By ear |
+| Capybara smaller than the bears | built |
+| Huddle at a timeout | built in basketball and hockey, a call scene elsewhere; football's engine never spends a timeout |
+| Your own coach | built in all seven |
+| Assistants' look and attributes | built; three separate strengths act from the next engine, one overall mark until then |
+| "Tell me what you think" | built, on the hub and all seven games |
+| Playbooks | built: ten plays in basketball, seven in hockey and soccer; football had one; none in baseball |
+| Football: holder | built, both sides |
+| Football: referee's voice | built |
+| Football: pictures of play makers | built for scores, sacks, tackles for loss, flags; not every pass, on purpose |
+| Football: offender's picture on a flag | built |
+| Football: sacks | built: celebration, his card, a replay |
+| Football: "Show more players", defensive stats | built |
+| Basketball: cards after scores, steals, blocks | built |
+| Basketball: reach-ins, post-ups, jump shots, fadeaways, dunks, alley-oops, layups, reverse layups, deflections | built, chosen by the men's ratings; alley-oops not filmed close up |
+| Basketball: out of bounds and inbounded | built |
+| Hockey: hits on the glass, puck over it and off it, caught puck | built: two hits in three finish on the boards, about three pucks a game leave the rink |
+| Hockey: puck's boost, saves | fixed: a loose puck only slows; a held save is held |
+| Hockey: other stats | built: plus/minus, draws, hits, blocks, takeaways, giveaways, penalty minutes beside the ice time |
+| Hockey: penalty box, line changes | built |
+| Soccer: throw-ins, ball size, ball over the line, nobody near a foul, slide tackles, foul in the box, flag, near miss, "only the keeper" | built |
+| Soccer: standing still, ball doing odd things | fixed where found (a ball now runs on past the line instead of stopping dead). By eye |
+| Soccer: corner flag | better for two of three clubs filmed (Burnley 2.0 to 1.6 m, Arsenal 6.9 to 2.1 m), Southampton 4.9 to 5.8 m |
+| Soccer: lunges, barges, aerial duels, skill moves, passing kinds | built: 26 to 34 take-ons a match (4 before) |
+| Soccer: always shoot from a free kick just outside the box | not as asked: whether a shot comes is the engine's, so fouls right in front are drawn wider or deeper instead |
+| Baseball: swing, stride | built from recorded movement; first base in 4.3 s |

@@ -9003,3 +9003,23 @@ out, `film-count.py` counts what was seen. Most faults below were invisible in s
 - **Skaters** (`m3Skate`): the chest stays over the knees standing, coasting and stopping. Braking (`gf<0`) used to sit the trunk back, as a runner's does.
 - **Officials** (`m3Go`): 4.2 m/s2 at most away and about 2.3 pulling up. They stopped at 10 and leaned back as if sitting: jogging at 2 to 4 m/s the trunk was 2 degrees forward and is 7, a player's is 10.
   He still tips back a little as he stops (about 7 degrees).
+
+### 24 and 25 December: Ian's 57 notes, three testers' lists, and the night (branch `playtest-3d`, engine 59 unchanged)
+Where each note stands: the tables in `docs/FEEDBACK-2026-12-24-round175.md` and the three `-round176-*` files. All seven fast goldens MATCH on the final build.
+**What changes results waits for the next engine** (`ENGINE_V>=59.5`, tested with `ENGINE_NOW=59.5`): pro basketball's fouls and pace; a season's match ratings shaping
+development (`97_form.js`, `pl.sfm`; `pl.fm` is the older hot and cold); the assistants' three strengths; hockey's ice time from the game; the best starter on opening
+day; and the watched game's own weather. That last one is an old fault: since round 153 the game you WATCH in football, soccer and baseball is played under the last
+computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:415`), which should follow the real kickoff the picture now shows.
+- **Files:** `97_around.js` (scores round the league; its own dice), `97_you3d.js` (your coach), `97_aides.js`, `97_watch.js` (how to watch, how long), `97_tele3d.js` (coach's view),
+  `97_book.js`, `basketball/71_sets.js`, `hockey` and `soccer` boards (playbooks), `97_music.js` + `music/`, `hockey/77_ice.js` (tally off the picture), `baseball/78_dugout.js`,
+  `97_preview.js` (season preview), `97_us.js` (American spelling and "Washington brings", done as text reaches the screen, never in the source), `97_hair3d.js`.
+- **In-career additions go in by DOM after `render()`** (the `finally` chain in `99_app.js`), so the goldens' markup hash does not move.
+- **Drawing:** shirts, limbs, faces and stands have programs of their own (one big one cost 2 ms a picture); both halves of a bent limb are lit as one (`m3Bn`); close cameras use a
+  smaller shadow picture; light in the shade keeps skin and hair warm; photos wait for the skin textures or they are kept without them; `m3Init` reads the 3D choice first.
+- **Traps.** One scope for all page code: a second function of the same name silently replaces the first (goalies stopped reacting in 175 and 176), a second `const` kills the page;
+  run `tools/measure/dup-names.py`. An error inside drawing drops the clip to 2D without a word. A loop over seeds needs `live=null` first. 3D tests need `coach_view='3d'` and
+  `--use-angle=metal`; setting `window.m3Cam=null` in a script flattens the picture.
+- **Tools** (`tools/measure/`): `m3-still`, `m3-fps`, `m3-spec`, `m3-count`, `pair`, `banner-score`, `watch-time`, `form-dev`, `form-watch`, `plan-shape`, `slow-taps`, `sc-moments`, `sc-skills`, `fb-te`.
+- **Release:** `music/` and `voice/` must both be copied to the root with the pages.
+- **Assets:** MakeHuman skins, eyebrows and face targets (CC0), FreePD music (CC0), USC ICT-FaceKit on hand, unused (MIT).
+- **Known on 176 too:** `fb-trench` fails 1 of 14 at Dallas and 2 of 14 at Alabama, the same as the live build.

@@ -30,3 +30,9 @@ Status: DONE (with its measurement), CHECK (claim not yet measured), BUILD, IAN 
 - G18 Soccer: simmed cup rows say "Cup", not which cup. BUILD.
 - G19 Camera label lags the choice. CHECK.
 - G20 Turn on the next engine. IAN.
+
+## Where each one stands (25 December)
+Done: G1 to G5, G7, G9 to G11, G13 to G18; the halls, ring, net and clank of G8. G6: the pocket looks right on film; huddle overlap
+is part of a wider count: two men of a side within 0.6 m in 9.3% of pro football's pictures (linemen shoulder to shoulder, longest 0.7 s).
+G12: the plain picture has its crowd already; at 59 ms (basketball) to 182 ms (football) a picture there is no speed for more.
+Open: G8's stiff arms and ball outline at a distance, G19 not measured, G20 is Ian's.
