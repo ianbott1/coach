@@ -610,6 +610,12 @@ const HL_SPORT=(function(){
   /* how fast each man is, by his own pace: the quickest cover about an eighth more ground at a sprint than the usual man, the slowest about an eighth less */
   function spPace(P,g,si,i){ const K=P._pc||(P._pc=[[],[]]); if(K[si][i]!=null)return K[si][i]; let v=1; try{ const id=P.XI[si].idx&&P.XI[si].idx[i], R=SEA.roster[si?g.away:g.home], o=id>=0&&R&&R[id]?attrOf(R[id]):null; if(o&&o.pac!=null)v=Math.max(0.87,Math.min(1.13,1+(o.pac-56)*0.0045)) }catch(e){} return K[si][i]=v }
   const cutB=()=>SP34()&&!spDraw.old;
+  /* 25 December 2026: the men where real ones are (71_real.js), worked out for the whole stretch the first time it is drawn */
+  function spReal(P,L,d,msF){ if(P._scr)return P._scr; const sec=msF/1000, C=P.ctx||{ap:["",""],pl:["",""]}; let mi=0;
+    const at=t=>{ const f=Math.min(1,t/sec); while(mi<P.moves.length-1&&f>=P.moves[mi+1].f0)mi++; const m=P.moves[mi], T=m.T; let k=0; while(k<T.length-2&&f>T[k+1].f)k++; const a=T[k], b=T[Math.min(T.length-1,k+1)], q=spBall(T,k,f,msF), wait=k===0&&f<T[0].f, on=wait?a.s:a.k==="drib"||q.tr>=1?b.s:null;
+      return [(q.x-0.5)*105,(q.y-0.5)*68,m.side===0?1:0,on==null?-1:on,wait||/^(corner|cdead|kickoff)$/.test(a.k)?1:0] };
+    const sty=s=>{ const ap=C.ap[s]||"", pl=C.pl[s]||"balanced"; return {up:0.7*((pl==="safe"?0.05:pl==="aggressive"?-0.06:pl==="push"?0.1:pl==="sit"?-0.1:0)+(ap==="press"?0.05:ap==="block"?-0.07:0)),wide:ap==="wing"?1.12:ap==="block"?0.84:1,dir:ap==="direct"?3.5:0,tD:spTired(C,s,0),tM:spTired(C,s,1),tA:spTired(C,s,2)} };
+    return P._scr=scrTrack(sec,at,sty,strHash("scr|"+d.seg+"|"+L.g.home+"|"+L.g.away)>>>0) }
   function spDraw(x,W,H,d,f){
     const L=live, P=spPlan(L,d); spCtx=P.ctx||null; let mv=P.moves.find(m=>f>=m.f0&&f<=m.f1)||P.moves.filter(m=>m.f0<=f).pop()||P.moves[0]; if(!mv){ ambient(x,W,H); return }
     const T=mv.T; let k=0; while(k<T.length-2&&f>T[k+1].f)k++;
@@ -628,25 +634,26 @@ const HL_SPORT=(function(){
     // (eleven a stretch with engine 42's chains) swings every man from one shape to the other, and in one second the full
     // backs and wide men would have to run 10-20 m (the cap held men back in 13-17% of frames); the ball's place still
     // over the last second, the two shapes blended by how much of the four seconds each side had it
-    const sh=[[],[]];
-    if(rt&&SP2()){ const ballAt=fq=>{ const mm=P.moves.find(m=>fq>=m.f0&&fq<=m.f1)||mv, TT=mm.T; let kk=0; while(kk<TT.length-2&&fq>TT[kk+1].f)kk++; const q=spBall(TT,kk,fq,msF); return [q.x,q.y,mm.side] };
+    const sh=[[],[]], real=rt&&cutB()&&!spDraw.form&&P.moves.length>0; let pos;
+    if(real){ pos=scrAt(spReal(P,L,d,msF),f*msF/1000); pos.forEach((A,s)=>A.forEach((q,i)=>{ sh[s][i]=[q[0],q[1],1] })) }
+    else if(rt&&SP2()){ const ballAt=fq=>{ const mm=P.moves.find(m=>fq>=m.f0&&fq<=m.f1)||mv, TT=mm.T; let kk=0; while(kk<TT.length-2&&fq>TT[kk+1].f)kk++; const q=spBall(TT,kk,fq,msF); return [q.x,q.y,mm.side] };
       let bx2=0, by2=0, hn=0; const ld=SP34()&&!spDraw.old?1100:0; /* they read the play, three seconds either side of the ball: on one second every man off the ball sprinted at each pass (12% of the time over 7 m/s; real men 1 to 2%) */ for(let q=0;q<10;q++){ const B=ballAt(Math.max(0,Math.min(1,f+(ld?3500-q*720:-q*110)/msF))); bx2+=B[0]; by2+=B[1] } bx2/=10; by2/=10;
       for(let q=0;q<40;q++){ if(ballAt(Math.max(0,Math.min(1,f+(ld?2000-q*300:-q*100)/msF)))[2]===0)hn++ } const h=hn/40, A1=spShape(bx2,by2,true), A0=spShape(bx2,by2,false);
       [0,1].forEach(s=>A1[s].forEach((p,i)=>{ const p0=A0[s][i]; sh[s][i]=[h*p[0]+(1-h)*p0[0],h*p[1]+(1-h)*p0[1],1] })) }
     else { const dq=rt?[0,1,2,3,4,5,6,7,8,9].map(q=>q*110/msF):SP2()?[0,0.003,0.006,0.009,0.012,0.015,0.018,0.021,0.024,0.027]:[0,0.006,0.012,0.018]; dq.forEach((dt,q)=>{ const w=SP2()?1:4-q, S=lagS(Math.max(0,f-dt)); [0,1].forEach(s=>S[s].forEach((p,i)=>{ if(!sh[s][i])sh[s][i]=[0,0,0]; sh[s][i][0]+=p[0]*w; sh[s][i][1]+=p[1]*w; sh[s][i][2]+=w })) }) }
-    let pos=[0,1].map(s=>sh[s].map(o=>[o[0]/o[2],o[1]/o[2]]));
+    if(!real)pos=[0,1].map(s=>sh[s].map(o=>[o[0]/o[2],o[1]/o[2]]));
     // round 111: in real time nobody stands still: each outfield man drifts round his place on the game's clock (about 1 m/s; a frozen frame is still)
     // round 121 (Ian: "hovering around in circles ... motion should not be predictable"): engine 34 and on, no loop. Each man
     // moves between points of his own round his place, a new one every few seconds at his own rhythm (seeded by the man and
     // the moment, eased from one to the next): he checks back, drifts wide, steps up, never the same figure twice. Wider
     // than the old drift; the legs and the shape still hold him. Older seasons keep the drift they had.
-    if(rt&&typeof ENGINE_V!=="undefined"&&ENGINE_V>=34){ const gs=(d.seg*5+f*5)*60, hz=(k,a,b)=>((strHash("scw|"+a+"|"+b+"|"+k)>>>0)%2001)/1000-1;
+    if(real){} else if(rt&&typeof ENGINE_V!=="undefined"&&ENGINE_V>=34){ const gs=(d.seg*5+f*5)*60, hz=(k,a,b)=>((strHash("scw|"+a+"|"+b+"|"+k)>>>0)%2001)/1000-1;
       const wan=(s,i)=>{ const per=3.2+((strHash("scp|"+s+"|"+i)>>>0)%2800)/1000, t=gs/per+(i*0.37+s*0.61), k=Math.floor(t), e=t-k, sm=e*e*(3-2*e);
         return [hlLerp(hz(k,s,i),hz(k+1,s,i),sm)*0.032,hlLerp(hz(k+7919,s,i),hz(k+7920,s,i),sm)*0.05] };
       pos=pos.map((A,s)=>A.map((q,i)=>{ if(i===0)return q; const w=wan(s,i); return [q[0]+w[0],q[1]+w[1]] })) }
     else if(rt){ const gs=(d.seg*5+f*5)*60; pos=pos.map((A,s)=>A.map((q,i)=>i===0?q:[q[0]+Math.sin(gs*0.5+i*2.3+s*1.1)*0.016,q[1]+Math.sin(gs*0.65+i*1.9+s*0.6)*0.026])) }
     // round 108: tired legs are slow to get back into shape: a tired unit's men follow the play from further behind
-    if(SP2()&&P.ctx&&P.ctx.E){ const tq=[0,1].map(s=>[0,1,2].map(u=>spTired(P.ctx,s,u)));
+    if(!real&&SP2()&&P.ctx&&P.ctx.E){ const tq=[0,1].map(s=>[0,1,2].map(u=>spTired(P.ctx,s,u)));
       if(tq.some(a=>a.some(v=>v>0.05))){ const sl=[[],[]]; [0.02,0.026,0.032,0.038,0.044,0.05,0.056].forEach((dt,q)=>{ const w=1, S=lagS(Math.max(0,f-dt)); [0,1].forEach(s=>S[s].forEach((p,i)=>{ if(!sl[s][i])sl[s][i]=[0,0,0]; sl[s][i][0]+=p[0]*w; sl[s][i][1]+=p[1]*w; sl[s][i][2]+=w })) });
         pos=pos.map((A,s)=>A.map((p,i)=>{ const u=SP_UNIT[i]==="GK"?-1:SP_UNIT[i]==="ST"?2:SP_UNIT[i]==="W"||SP_UNIT[i]==="CM"?1:0, t=u<0?0:tq[s][u]*0.85, o=sl[s][i]; return t?[hlLerp(p[0],o[0]/o[2],t),hlLerp(p[1],o[1]/o[2],t)]:p })) } }
     /* a corner fills the box (24 December 2026: three or four men a side stood in it, where a real one has six attackers and nine defenders). The big men come up, two wait at the edge for what drops out,
@@ -699,12 +706,12 @@ const HL_SPORT=(function(){
     if(SP2()){ const o=1-s, C=P.ctx||{ap:["",""],pl:["",""]}, near=pos[o].map((q,i)=>[i?Math.hypot((q[0]-bx)*105,(q[1]-by)*68):1e9,i]).sort((x,y)=>x[0]-y[0]);
       const press=C.ap[o]==="press"||C.pl[o]==="safe"||C.pl[o]==="push", n=press?2:1;
       const cz=ph&&!(k===0&&f<T[0].f)&&a.k!=="cdead"?ramp(s?1-bx:bx,0.76,0.88)*ramp(Math.abs(by-0.5),0.2,0.3):0;   /* 24 December 2026 (Ian: "nobody closing down at the corner flag"): out there the nearest man was 8 m off him, over 5 m seven times in ten */
-      near.slice(0,n).forEach(([dd,i],q)=>{ const R0=Math.max(press?28:18,cz*40); if(dd>R0)return; let w=(q===0?0.62:0.36)*(1-Math.min(1,dd/40))*Math.min(1,(R0-dd)/6); const q0=pos[o][i]; let tx=bx+(q0[0]-bx)*0.12, ty=by+(q0[1]-by)*0.12;
-        /* nobody is left alone on it near our goal: the nearest man gets to within a stride and a half of him, on the goal's side */ if(q===0&&ph&&!(k===0&&f<T[0].f)){ const dg=ramp(s?1-bx:bx,0.55,0.75), gx=((s?0:1)-bx)*105, gy=(0.5-by)*68, m=Math.hypot(gx,gy)||1; w=Math.max(w,(0.55+0.42*Math.max(dg,cz))*Math.min(1,(R0-dd)/6)); tx=bx+ox+gx/m*1.6/105; ty=by+oy+gy/m*1.6/68 } pos[o][i]=[hlLerp(q0[0],tx,w),hlLerp(q0[1],ty,w)] });
+      near.slice(0,n).forEach(([dd,i],q)=>{ const R0=Math.max(press?28:18,cz*40); if(dd>R0)return; let w=(real?(press?(q===0?0.4:0.25):0.12):q===0?0.62:0.36)*(1-Math.min(1,dd/40))*Math.min(1,(R0-dd)/6); const q0=pos[o][i]; let tx=bx+(q0[0]-bx)*0.12, ty=by+(q0[1]-by)*0.12;
+        /* nobody is left alone on it near our goal: the nearest man gets to within a stride and a half of him, on the goal's side */ if(q===0&&ph&&!(k===0&&f<T[0].f)){ const dg=ramp(s?1-bx:bx,0.55,0.75), gx=((s?0:1)-bx)*105, gy=(0.5-by)*68, m=Math.hypot(gx,gy)||1; w=Math.max(w,(real?0.92*Math.max(dg,cz):0.55+0.42*Math.max(dg,cz))*Math.min(1,(R0-dd)/6)); tx=bx+ox+gx/m*1.6/105; ty=by+oy+gy/m*1.6/68 } pos[o][i]=[hlLerp(q0[0],tx,w),hlLerp(q0[1],ty,w)] });
       const ax=s?1-bx:bx, ay=s?1-by:by, fr=q=>s?[1-q[0],1-q[1]]:q, dir=s?-1:1, t2=(d.seg*5+f*5)*60;
       // round 108: each run fades in and out (they snapped on and off, 5-8 m in a frame)
-      { const zone=ramp(ax,0.35,0.43)*(1-ramp(ax,0.72,0.8)); [9,10].forEach(k=>{ const q=pos[s][k], ph=k===9?Math.max(0,Math.sin(t2/7)):Math.max(0,-Math.sin(t2/7)); if(q&&k!==a.s&&k!==b.s&&zone*ph>0)pos[s][k]=[q[0]+dir*0.05*(0.6+0.4*Math.sin(t2/3))*zone*ph,q[1]] }) }
-      { const wide=Math.max(ramp(0.3-ay,0,0.06),ramp(ay-0.7,0,0.06)), zone=ramp(ax,0.6,0.68)*wide, k=ay<0.5?(s?4:1):(s?1:4), q=pos[s][k]; if(q&&k!==a.s&&k!==b.s&&zone>0)pos[s][k]=[q[0]+dir*0.08*zone,q[1]] } }
+      if(!real){ const zone=ramp(ax,0.35,0.43)*(1-ramp(ax,0.72,0.8)); [9,10].forEach(k=>{ const q=pos[s][k], ph=k===9?Math.max(0,Math.sin(t2/7)):Math.max(0,-Math.sin(t2/7)); if(q&&k!==a.s&&k!==b.s&&zone*ph>0)pos[s][k]=[q[0]+dir*0.05*(0.6+0.4*Math.sin(t2/3))*zone*ph,q[1]] }) }
+      if(!real){ const wide=Math.max(ramp(0.3-ay,0,0.06),ramp(ay-0.7,0,0.06)), zone=ramp(ax,0.6,0.68)*wide, k=ay<0.5?(s?4:1):(s?1:4), q=pos[s][k]; if(q&&k!==a.s&&k!==b.s&&zone>0)pos[s][k]=[q[0]+dir*0.08*zone,q[1]] } }
     const thr=ph&&k===0&&a.k==="throw"&&tr<0.5, ty0=thr?(a.y<0.5?-0.0125:1.0125):0, thW=thr?hlEase(Math.min(1,Math.max(0,1-(T[0].f-f)*msF/1800))):0;
     pos=pos.map((A,si)=>A.map((q,i)=>thr&&si===s&&i===a.s?[q[0],hlLerp(q[1],ty0,f<T[0].f?thW:1-tr)]:[Math.max(0.01,Math.min(0.99,q[0])),Math.max(0.01,Math.min(0.99,q[1]))]));
     /* the men it is going to set off in time: this pass's man, the next one's, and whoever has it when the move is over. Each leaves when he has to, at a run, and gets there as it does (they waited for the kick and were late to one pass in seven) */
