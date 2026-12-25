@@ -182,6 +182,7 @@ function m3Prog(vs,fs){ const g=M3.gl, p=g.createProgram(); [[g.VERTEX_SHADER,vs
 function m3NoGpu(g){ try{ const e=g.getExtension("WEBGL_debug_renderer_info"), n=String(g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)||""); return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(n) }catch(e){ return false } }
 function m3Init(){
   if(typeof document==="undefined"||!document.createElement)return false; const c=document.createElement("canvas"); if(!c||!c.getContext)return false;
+  m3Flat();   /* which picture he chose, read first: a player's photo asked for before the match started this without knowing he had said the plain one, found no chip, and there was no 3D for the rest of the visit */
   const g=c.getContext("webgl2",{antialias:true,alpha:false,powerPreference:"high-performance",failIfMajorPerformanceCaveat:!M3.soft}); if(!g){ M3.err="no webgl"; if(M3.soft)M3.softNo=1; return false } if(!M3.soft&&m3NoGpu(g)){ M3.err="no graphics chip"; const e=g.getExtension("WEBGL_lose_context"); if(e)e.loseContext(); return false }
   c.addEventListener("webglcontextlost",e=>{ e.preventDefault(); M3.ok=false; if(typeof hlViewSw==="function")hlViewSw() }); c.addEventListener("webglcontextrestored",()=>{ M3.ok=null; M3.world=null });
   if(M3.soft&&!m3NoGpu(g))M3.soft=0;   /* allowed to, but there is a chip: the full picture */
