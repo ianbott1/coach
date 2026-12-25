@@ -157,6 +157,7 @@ function startLive(g,step,slot){
   // round 136 (football, engine 44): the same (Green Bay at New England, deadline day: a touchdown caught live by the receiver New
   // England traded on that day, afterwards credited to the man who came in for him: test/fb-live-names)
   if(SEA.phase==="week"&&!SEA.half&&step===SEA.step&&((typeof bsV26==="function"&&bsV26())||(SPORT.id==="football"&&ENGINE_V>=44))&&typeof cpuDeadline==="function")cpuDeadline(SEA);
+  if(typeof lgStart==="function")lgStart(g,step);
   const oj=isHotSeat()?coachIndexOf(opponentOf(g)):-1;
   const h2h=oj>=0&&oj<(S.turn||0);                 // an earlier coach waited for this one
   const e=h2h?h2hElo(g,step,oj):SEA.matchupElo(g,plan);
@@ -170,7 +171,7 @@ function startLive(g,step,slot){
      14 first legs. A competition can now answer for its own game; returning null keeps the old rule exactly. */
   const knock=(()=>{ const C=LEAGUE&&LEAGUE.cup;
     if(C&&C.knockFor){ const v=C.knockFor(g); if(v!=null)return !!v }
-    return SEA.phase!=="week"||!!g.cup })(), ctx=typeof gameCtx==="function"?gameCtx(g.home,g.away,SEA.year,step,SEA):undefined;
+    return SEA.phase!=="week"||!!g.cup })(), ctx=wxCtx(g,step,typeof gameCtx==="function"?gameCtx(g.home,g.away,SEA.year,step,SEA):undefined);
   const ckey0=callKey(step)+(slot?"#"+slot:"");
   let pm=((S.planMid&&S.planMid[ckey0])||[]).map(x=>x.slice());   // round 68: plan changes made in this game
   // round 100: the game starts on the plan its card shows. A change of your own made before the first possession of
@@ -4938,7 +4939,7 @@ function miniBarShow(){ try{ const m=document.getElementById("minibar"), top=doc
   m.classList.toggle("on",on) }catch(e){} }   /* round 140: once the score it copies is actually gone, not when 60% of it is. The old threshold (sb+60% of the row) left up to 40% of the real scoreboard showing UNDER an opaque fixed bar, which sliced the team names and clock through the middle: that is the "mini scoreboard cut by the panel's top edge" of round 138's phone read, measured at 390px with the bar 128px over a 151px scoreboard. With no sticky header above it (sb=0, which is the live screen) the strip now simply scrolls away as any row does. */
 function finalIntoView(){ try{ if(typeof live==="undefined"||!live||!live.done||live._seen)return; live._seen=true;
   const t=document.querySelector(".wtop"); if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:"start",behavior:"auto"}) }catch(e){} }
-function render(){ SHEETS={}; WATCHG={}; if(typeof M3!=="undefined")M3.endk=null; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); finalIntoView(); if(typeof facePhotos==="function")facePhotos(); if(typeof m3EndMount==="function")try{ m3EndMount(); m3OneMount(); m3TitleMount() }catch(e){} } }
+function render(){ SHEETS={}; WATCHG={}; if(typeof M3!=="undefined")M3.endk=null; try{ return render0() }finally{ bindSheets(); bindWatchG(); fitBar(); miniBar(); try{ lgMount() }catch(e){} finalIntoView(); if(typeof facePhotos==="function")facePhotos(); if(typeof m3EndMount==="function")try{ m3EndMount(); m3OneMount(); m3TitleMount() }catch(e){} } }
 function bindWatchG(){ try{ document.querySelectorAll("[data-watchg]").forEach(b=>b.onclick=(ev)=>{ if(ev&&ev.stopPropagation)ev.stopPropagation(); const x=WATCHG[b.dataset.watchg]; if(!x)return;
   const g=x[2]?x[0]:replayGame(x[0],x[1]); if(!g){ b.textContent="Can't replay this one"; b.disabled=true; return } startWatch(g); if(watch){ watch.step=x[1];
     /* round 137 (Ian: "a replay of another game should open on the key moments by default"). The game page's own

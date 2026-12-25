@@ -296,8 +296,11 @@ class Season{
        computer game is played, where the dice stood and what it was played with are kept (the season's own copy, not
        saved: a load replays the season and keeps them again), so it can be played again from the same dice on a tap
        and shown, without storing a single play. replayGame (core 96) checks it ends the same. */
-    if(!isUser&&REPLAY_ON){ if(!this._rp)Object.defineProperty(this,"_rp",{value:new Map(),writable:true,enumerable:false});
+    if(!isUser&&!this._pk&&REPLAY_ON){ if(!this._rp)Object.defineProperty(this,"_rp",{value:new Map(),writable:true,enumerable:false});
       this._rp.set(this.step+"|"+a+"|"+b+"|"+(cup?1:0),{ra:this.rng.a,rs:this.rng.sp,eh:eloH,ea:eloA,go:gopts?JSON.stringify(gopts):null,ph:planH,pa:planA}) }   // (as text: baseball's lineups cost 4.7 KB a game as objects)
+    /* 25 December 2026: the scores shown beside your match (97_around.js) are these very games, played ahead on the same dice. If you then leave your match and have it simmed, it takes dice of its own, or
+       every score you have already seen would change */
+    const own=isUser&&!this._pk&&typeof lgSeen==="function"&&lgSeen(this,cup)?this.rng:null; if(own)this.rng=new RNG(strHash("own|"+this.year+"|"+this.step+"|"+a+"|"+b));
     const gs=playGame(this.rng,eloH,eloA,planH,planA,gopts);
     let hp=gs.h, ap=gs.a, m=hp-ap;
     // a level score: a draw (soccer), a shoot-out's winner, or (other sports) never
@@ -311,6 +314,8 @@ class Season{
        and its tiebreakers to count a tie as half a win, which is that league's own work and not core's. */
     const level=LEAGUE.draws||LEAGUE.ties;
     if(m===0&&!(level&&(gs.draw||pens))){ if(this.rng.r()<0.5)hp+=3; else ap+=3; m=hp-ap; }   // safety net only
+    if(own)this.rng=own;
+    if(this._pk)return {home:a,away:b,h:hp,a:ap,drives:gs.drives,ot:gs.ot||0};
     const draw=level&&m===0&&!pens;
     this.lastDrives=gs.drives;
     if(isUser)this._userDrives=gs.drives;
