@@ -51,7 +51,7 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
       const at={}, spread=11;
       XI.men.forEach(m=>{ const lab=m.lab||((POS[m.u]||{}).p)||"", a=AT[lab]||AT[(POS[m.u]||{}).p]; if(!a)return;
         const lb=AT[lab]?lab:(POS[m.u]||{}).p, key=kind==="fb"?lb:a[0]+","+a[1]; (at[key]=at[key]||{a:a,gap:kind==="fb"&&TP_GAP[lb]||spread,men:[]}).men.push(m) });
-      Object.keys(at).forEach(k=>{ const g=at[k], n=g.men.length;
+      Object.keys(at).forEach(k=>{ const g=at[k], n=g.men.length; if(kind==="fb"&&n===5){ const c=g.men.findIndex(m=>m.lab==="C"||m.j==null); if(c>=0)g.men.splice(2,0,g.men.splice(c,1)[0]) } /* the center in the middle of the line */
         g.men.forEach((m,q)=>{ const dx=n>1?(q-(n-1)/2)*(n>3&&g.gap>spread+1?Math.min(g.gap,60/(n-1)):g.gap):0, wide=kind==="fb"&&g.a===AT.WR&&n>1, x=wide?(q===1?94:q===0?6:18):Math.max(3,Math.min(97,g.a[0]+dx)); /* receivers line up on both sides of the field, the third one in the slot */
           on.push(m.j==null?specMan(m,x,g.a[1]):man(m.j,x,g.a[1],m.lab)) }) });
       const used=new Set(XI.men.map(m=>m.j).filter(j=>j!=null));
