@@ -365,7 +365,7 @@ function nflRun(u,rng,healthy,elo,rec,choices){
     }
     // 2. aging
     let devMod=(ch&&ch.phil&&PHILOSOPHY[ch.phil])?PHILOSOPHY[ch.phil].dev*0.5:0; const E26=eng26();
-    const ocq=(u.oc&&u.oc[t])?u.oc[t].q:0, dcq=(u.dc&&u.dc[t])?u.dc[t].q:0;
+    const ocq=(u.oc&&u.oc[t])?stfQ(u.oc[t],"oc","teach"):0, dcq=(u.dc&&u.dc[t])?stfQ(u.dc[t],"dc","teach"):0;
     R.forEach((p,i)=>{
       if(!p)return;
       const was=p.r; p.age++; p.c=p.age;

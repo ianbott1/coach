@@ -15,7 +15,7 @@ function newCoordinator(rng,prestige,side,repBonus){
 }
 function staffElo(u,t){
   if(!u.oc||!u.dc||!u.oc[t]||!u.dc[t])return 0;
-  return (u.oc[t].q*OFF_SHARE + u.dc[t].q*DEF_SHARE)*STAFF_ELO;
+  return (stfQ(u.oc[t],"oc","game")*OFF_SHARE + stfQ(u.dc[t],"dc","game")*DEF_SHARE)*STAFF_ELO;
 }
 function coordGrade(q){
   if(q>=40)return "one of the best in the "+(LEAGUE.classes&&LEAGUE.classes.length?"country":"league");

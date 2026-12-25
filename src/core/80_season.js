@@ -113,7 +113,7 @@ class Season{
     // a genuine upgrade on someone who is drowning
     st[team]={n:"Interim staff", q:INTERIM_Q, t:0, s:old.s, interim:true, was:old.n};
     this.staffAdj[team]=(this.oc&&this.dc&&this.oc[team]&&this.dc[team])
-      ? (this.oc[team].q*OFF_SHARE+this.dc[team].q*DEF_SHARE)*STAFF_ELO
+      ? (stfQ(this.oc[team],"oc","game")*OFF_SHARE+stfQ(this.dc[team],"dc","game")*DEF_SHARE)*STAFF_ELO
       : this.staffAdj[team];
     this.midFired[side]=true;
     return true;

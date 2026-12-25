@@ -209,7 +209,7 @@ const PLAN_PICK_MIN=12;
    best plan). Each plan's worth tonight, as the engine has it, plus his error: a spread from 9 Elo for the best staff
    (assistants rated 62) to 40 for the worst (-52), drawn from the game (club, season, step), so a reload asks the same.
    The card says what he'd pick; Sim ahead plays it. */
-function staffReadQ(t){ try{ const o=U&&U.oc&&U.oc[t], d=U&&U.dc&&U.dc[t]; if(!o&&!d)return 0; return ((o?o.q:0)+(d?d.q:0))/((o?1:0)+(d?1:0)) }catch(e){ return 0 } }
+function staffReadQ(t){ try{ const o=U&&U.oc&&U.oc[t], d=U&&U.dc&&U.dc[t]; if(!o&&!d)return 0; return (stfQ(o,"oc","read")+stfQ(d,"dc","read"))/((o?1:0)+(d?1:0)) }catch(e){ return 0 } }
 const ASST_K=+((typeof process!=="undefined"&&process.env&&process.env.ASST_K)||1);
 /* ===== Round 149 build 4, engine 49: A NEW COORDINATOR IS NEW =====
    Both reviewers of 11 December reported the same thing in college basketball: an assistant who had been fired

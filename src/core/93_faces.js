@@ -34,8 +34,8 @@ function faceOf(n,age){ const H=k=>strHash(n+"|face|"+k)>>>0, nat=typeof natOf==
   return {tone:FACE_TONES[tone],hair:hairC,style,beard,eye:H("eye")%3,brow:H("brow")%3,nose:H("nose")%3,mouth:H("mouth")%3,jaw:H("jaw")%3,ear:H("ear")%2,
     eyeC:dark||tone>=3?"#2B1C12":["#2B1C12","#3E6E8E","#5A7A3A","#6B4A2A"][H("eyec")%4]} }
 /* the face as SVG, size in px; ink: his club's colour for the collar */
-function faceSVG(n,ink,size,age){ if(!n)return ""; if(typeof M3PH!=="undefined"){ const c=/^#[0-9a-f]{6}$/i.test(ink||"")?ink:"#555566"; if(M3PH.reg.size>4000)M3PH.reg.clear(); M3PH.reg.set(n+"|"+(ink||"#556"),{n,ink:c,age,k:n+"|"+c+"|"+(age==null?"":age)}) }   // what the 3D photo needs (core 97_photo3d); the markup is the same
-  const f=faceOf(n,age), s=size||48, sh="rgba(0,0,0,.18)";
+function faceSVG(n,ink,size,age,fc){ if(!n)return ""; if(typeof M3PH!=="undefined"&&!fc){ const c=/^#[0-9a-f]{6}$/i.test(ink||"")?ink:"#555566"; if(M3PH.reg.size>4000)M3PH.reg.clear(); M3PH.reg.set(n+"|"+(ink||"#556"),{n,ink:c,age,k:n+"|"+c+"|"+(age==null?"":age)}) }   // what the 3D photo needs (core 97_photo3d); the markup is the same
+  const f=fc||faceOf(n,age), s=size||48, sh="rgba(0,0,0,.18)";
   const jw=[[30,58],[28,60],[32,56]][f.jaw];   // jaw width at the chin, the head's widest
   const head=`<path d="M20 34 C20 18 30 12 40 12 C50 12 60 18 60 34 C60 44 ${jw[1]} 54 48 59 C44 62 36 62 32 59 C${jw[0]-2} 54 20 44 20 34 Z" fill="${f.tone}"/>`;
   const ears=f.ear?`<ellipse cx="19.5" cy="37" rx="3.2" ry="5" fill="${f.tone}"/><ellipse cx="60.5" cy="37" rx="3.2" ry="5" fill="${f.tone}"/>`

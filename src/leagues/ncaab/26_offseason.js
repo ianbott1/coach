@@ -371,7 +371,7 @@ function offseasonRosters(u,rng,healthy,elo,rec,choices){
       devMod+=bud.devBonus;
       u.program[t]+=bud.facility*0.20;      // facilities lift the program itself
     }
-    const ocq=(u.oc&&u.oc[t])?u.oc[t].q:0, dcq=(u.dc&&u.dc[t])?u.dc[t].q:0;
+    const ocq=(u.oc&&u.oc[t])?stfQ(u.oc[t],"oc","teach"):0, dcq=(u.dc&&u.dc[t])?stfQ(u.dc[t],"dc","teach"):0;
     churn[t]=developRoster(u,t,rng,RECRUIT_FOCUS[focus],devMod,bud,
                            ch?ch.featured:null,
                            {oc:ocq*0.030, dc:dcq*0.030},
