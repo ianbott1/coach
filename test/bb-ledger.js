@@ -23,8 +23,8 @@ function nodePart(f,team){
     const T=A.HL_SPORT.liveStats(L), BL=A.boxLines(g,step,true), tag=`${g.away} ${g.ap} at ${g.home} ${g.hp}`;
     const fl=g.drives.filter(d=>d.fouls).slice(-1)[0];
     [['home',g.home],['away',g.away]].forEach(([sd,tm])=>{ const lv={}, sur=n=>String(n).split(' ').slice(-1)[0];
-      // the panel's lines as it shows them: "<pts> pts, <reb> reb[, <stl> stl][, <tpm> 3PM]", each man by his surname
-      (T[tm]||[]).forEach(r=>{ const m=/^(\d+) pts, (\d+) reb(?:, (\d+) stl)?(?:, (\d+) 3PM)?/.exec(r.line); if(m)lv[r.nm]={pts:+m[1],reb:+m[2],stl:+(m[3]||0),tpm:+(m[4]||0)} });
+      // the panel's lines as it shows them: "<pts> pts, <reb> reb[, <ast> ast][, <stl> stl][, <blk> blk][, <tpm> 3PM]", each man by his surname
+      (T[tm]||[]).forEach(r=>{ const l=String(r.line), n=re=>+((re.exec(l)||[])[1]||0); if(/^\d+ pts, \d+ reb/.test(l))lv[r.nm]={pts:n(/(\d+) pts/),reb:n(/(\d+) reb/),stl:n(/(\d+) stl/),tpm:n(/(\d+) 3PM/)} });
       const names=new Set(BL[sd].map(x=>sur(x.n)).concat(Object.keys(lv)));
       names.forEach(nm=>{ C.men++; const b=(BL[sd].find(x=>sur(x.n)===nm)||{s:{}}).s, l=lv[nm]||{}; const d=K.filter(k=>(b[k]||0)!==(l[k]||0));
         if(d.length){ C.manOff++; note(`${tag}: ${nm} (${tm}) box ${K.map(k=>b[k]||0).join('/')} live ${K.map(k=>l[k]||0).join('/')} (${K.join('/')})`) } });

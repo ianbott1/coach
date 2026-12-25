@@ -133,14 +133,14 @@ const HL_SPORT=(function(){
     const defOf=(A,bi)=>A.map(([a,y],i)=>{ const d=i===bi?0.3:0.22; return [hlLerp(a,RIM[0],d),hlLerp(y,RIM[1],d)] });
     const mir=p=>[1-p[0],1-p[1]];
     const at=T=>{ const k=Math.floor(T/PD), tIn=T-k*PD, home=k%2===0, j=Math.floor(tIn/DT), hj=holder(k,j);
-      const set=ATT.map((p,i)=>{ const s=sway(i,T); return [p[0]+s[0],p[1]+s[1]] });
+      /* the visitors set up the other way round: a man keeps to his own side of the floor when the ends change (all ten ran corner to corner and met in a heap at the center circle) */ const A5=home?ATT:ATT.map(p=>[p[0],1-p[1]]), B5=home?ATT.map(p=>[p[0],1-p[1]]):ATT, set=A5.map((p,i)=>{ const s=sway(i,T); return [p[0]+s[0],p[1]+s[1]] });
       // round 99: the man with it puts it on the floor and drives at the rim once a trip, then kicks it out
       { const dj=2+hz(k,99)%3; if(j===dj){ const ph0=(tIn-j*DT)/DT, d=Math.sin(Math.min(1,ph0)*Math.PI)*0.55; set[hj]=[hlLerp(set[hj][0],RIM[0]-0.05,d),hlLerp(set[hj][1],RIM[1],d)] } }
       // the ball between two men while a pass is in the air, else with the man who has it
       let ball; const ph=(tIn-j*DT)/DT; if(j>0&&ph<0.32){ const a=set[holder(k,j-1)], b=set[hj], e=hlEase(ph/0.32); ball=[hlLerp(a[0],b[0],e),hlLerp(a[1],b[1],e)] } else ball=[set[hj][0]-0.012,set[hj][1]];
       let att=set, def=defOf(set,j>0&&ph<0.32?-1:hj);
       if(tIn<TR){ // bringing it up: last trip's defenders run up, last trip's attackers get back
-        const e=hlEase(tIn/TR), pAtt=ATT, pDef=defOf(ATT,0), fromA=pDef.map(mir), fromD=pAtt.map(mir);
+        const e=hlEase(tIn/TR), pAtt=B5, pDef=defOf(B5,0), fromA=pDef.map(mir), fromD=pAtt.map(mir);
         att=set.map((p,i)=>[hlLerp(fromA[i][0],p[0],e),hlLerp(fromA[i][1],p[1],e)]); def=def.map((p,i)=>[hlLerp(fromD[i][0],p[0],e),hlLerp(fromD[i][1],p[1],e)]); ball=[att[0][0]-0.015,att[0][1]] }
       return {home,att,def,ball,air:j>0&&ph<0.32&&tIn>=TR,up:tIn<TR,who:tIn<TR?0:hj} };
     const b=at(now), c={home:b.home}, kits=hlKits(g.home,g.away), r=Math.max(5,W/80), ink=kits[b.home?0:1].fill, dink=kits[b.home?1:0].fill;

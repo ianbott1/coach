@@ -57,8 +57,8 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
     }
     else POS.forEach((P,q)=>{ const a=AT[P.p]; if(a)on.push(man(q,a[0],a[1])); else off.push(q) });
   /* the bench: each starter's own backup, so there is somebody to bring on. BK is the roster's own backup slot. */
-  const benchOf=[]; try{ if(typeof BK==="function"){ const seen={};
-    (XI&&XI.men?XI.men.map(m=>m.j):POS.map((P,q)=>AT[P.p]?q:null)).forEach(j=>{ if(j==null)return; const k=BK(j);
+  const benchOf=[]; try{ if(typeof BK==="function"){ const seen={}; const onIt=new Set(XI&&XI.men?XI.men.map(m=>m.j).filter(j=>j!=null):[]);
+    (XI&&XI.men?XI.men.map(m=>m.j):POS.map((P,q)=>AT[P.p]?q:null)).forEach(j=>{ if(j==null)return; let k=BK(j); while(R[k]&&onIt.has(k))k=BK(k); /* a man already in the eleven is not on the bench too (football's linemen, second receiver and third backer were drawn twice): the next one behind him is */
       if(k!=null&&R[k]&&!seen[k]){ seen[k]=1; benchOf.push({j:k,fr:j}) } }) } }catch(e){}
   const benchRow=benchOf.length?`<div class="grouphead">On the bench</div>`
     +`<div class="fnote">${tpMode==="swap"?"Tap a man here to send him on for whoever you picked up.":"Tap a man to open his page."}</div>`

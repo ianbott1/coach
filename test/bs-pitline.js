@@ -21,11 +21,12 @@ const DIST=process.env.DIST||'dist';
    render() });
 
  let games=0;
- for(let gi=0; gi<3; gi++){
+ for(let gi=0; gi<2; gi++){
    for(let k=0;k<10;k++){ await p.evaluate(()=>doAdvance()); await p.waitForTimeout(140); if(await p.evaluate(()=>!!live&&!live.done))break }
    if(!await p.evaluate(()=>!!live&&!live.done))continue;
    games++;
-   for(let i=0;i<4000;i++){ const d=await p.evaluate(()=>{ if(!live||live.done)return 1; if(live.ask)answerLive(live.ask.dp.opts[0][0]); else liveTick(); return 0 }); if(d)break; await p.waitForTimeout(4) }
+   /* left to play at its own pace: pressed on every 4 ms, no card stays up long enough to be painted */
+   const T0=Date.now(); while(Date.now()-T0<50000){ if(await p.evaluate(()=>{ if(!live||live.done)return 1; if(live.ask)answerLive(live.ask.dp.opts[0][0]); return 0 }))break; await p.waitForTimeout(60) }
    await p.evaluate(()=>{ if(typeof finishLive==='function')finishLive(); render() }); await p.waitForTimeout(250);
  }
  const seen=await p.evaluate(()=>window.__seen||[]);

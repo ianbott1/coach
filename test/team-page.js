@@ -10,12 +10,15 @@ const GAMES=['football-coach','football-coach-pro','basketball-coach','basketbal
     await p.evaluate(()=>{ S.guide=false; view='team'; teamTab='roster'; render() }); await p.waitForTimeout(200);
     const btn=await p.$('[data-tactics]'); ok(!!btn,`${f}: the roster offers the team page`); if(!btn)continue; await btn.click(); await p.waitForTimeout(200);
     const ids=await p.$$eval('[data-tpon]',a=>a.map(x=>+x.dataset.tpon)), nPos=await p.evaluate(()=>POS.length);
-    ok(ids.length===nPos&&new Set(ids).size===nPos,`${f}: every starter on it once (${ids.length} of ${nPos})`);
+    const st=ids.filter(i=>i<nPos); ok(st.length===nPos&&new Set(ids).size===ids.length,`${f}: every starter on it once (${st.length} of ${nPos}, ${ids.length-st.length} on the bench)`);
     const before=await p.evaluate(()=>{ const R=SEA.roster[S.myTeam]; return [R[0].n,R[BK(0)].n] });
-    await p.click('[data-tpon="0"]'); await p.waitForTimeout(150);
-    const pr=await p.$('.depth [data-promo="0"]'); ok(!!pr,`${f}: a tap shows him against his backup with Start`); if(pr){ await pr.click(); await p.waitForTimeout(200) }
+    /* round 151: a tap opens his page; under Make changes the first tap picks him up and the second is the man he swaps with */
+    await p.click('[data-tpon="0"]'); await p.waitForTimeout(200); ok(await p.evaluate(n=>!!playerSel&&playerSel.name===n,before[0]),`${f}: a tap opens his page (${before[0]})`);
+    await p.evaluate(()=>{ playerSel=null; tacticsOpen=true; render() }); await p.waitForTimeout(150);
+    await p.click('[data-tpmode="swap"]'); await p.waitForTimeout(150); await p.click('[data-tpon="0"]'); await p.waitForTimeout(150);
+    const bk=await p.evaluate(()=>BK(0)), pr=await p.$(`[data-tpon="${bk}"]`); ok(!!pr,`${f}: his backup is on the page to swap with`); if(pr){ await pr.click(); await p.waitForTimeout(250) }
     const after=await p.evaluate(()=>{ const R=SEA.roster[S.myTeam]; return [R[0].n,R[BK(0)].n] });
-    ok(after[0]===before[1]&&after[1]===before[0],`${f}: Start swaps them (${before[0]} / ${before[1]} to ${after[0]} / ${after[1]})`);
+    ok(after[0]===before[1]&&after[1]===before[0],`${f}: two taps swap them (${before[0]} / ${before[1]} to ${after[0]} / ${after[1]})`);
     ok(await p.$('.tppitch')!==null,`${f}: still on the team page after the change`);
     ok(!errs.length,`${f}: no page errors ${errs.slice(0,2).join(' | ')}`) }
   { const p=await (await b.newContext({viewport:{width:430,height:900}})).newPage(); await p.goto('file://'+path.resolve(process.env.DIST||path.join(__dirname,'..','dist'),'soccer-coach.html')); await p.waitForTimeout(500); await p.click('#qstart'); await p.waitForTimeout(700);
