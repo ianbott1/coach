@@ -4895,7 +4895,12 @@ function handoffView(){
 /* ---- leaving for the title screen ---- */
 /* The square saves first, then asks. The prompt says plainly whether the
    save landed, so nobody walks away from a career they can't get back. */
-let quitAsk=false;
+let quitAsk=false, dropAsk=false;
+/* 25 December 2026 (Grokbot: a career lost from the header). "Start over" asked by turning its own small button into a wide "Tap again to abandon this career", which lay over every other icon in the header:
+   the next tap on any of them abandoned the career, in all seven games. It is a question of its own now, and the career goes to the kept copy first, so the title screen offers it back */
+function dropPrompt(){ return `<div class="banner quitask" role="alertdialog" aria-labelledby="dtitle"><div class="btitle" id="dtitle">Abandon this career?</div>
+    <div class="bsub">${esc(S.myTeam)} leaves slot ${slot}. The title screen will offer it back until you open another career.</div>
+    <div class="lgbtns"><button class="advance gold" id="dropno">Keep playing</button><button class="skip" id="dropgo">Abandon it</button></div></div>` }
 function quitPrompt(){
   const safe=saveOK===true;
   return `<div class="banner quitask" role="alertdialog" aria-labelledby="qtitle">
@@ -5182,7 +5187,7 @@ function render0(){
           <button class="reset" id="ttl" title="Title screen">&#9632;</button>
           <button class="reset" id="hlp" title="How it works">?</button>
           <button class="reset" id="rst" title="Start over">&#8635;</button></div>
-      </div>${quitAsk?quitPrompt():""}
+      </div>${quitAsk?quitPrompt():dropAsk?dropPrompt():""}
       ${inOff?"":`<div class="tabs">${TABS.map(([k,l])=>
         `<button class="tab" data-v="${k}" aria-selected="${view===k}">${l}</button>`).join("")}</div>`}
     </div>
@@ -5286,21 +5291,23 @@ function render0(){
     const nb=document.querySelector(`.planbtn[data-plan="${plan}"]`); if(nb){ const dy=nb.getBoundingClientRect().top-t0; if(Math.abs(dy)>1){ if(sd2&&sd2.contains(nb)&&sd2.scrollHeight>sd2.clientHeight)sd2.scrollTop+=dy; else if(typeof window.scrollBy==="function")window.scrollBy(0,dy) } } });   // round 94: stay where you were (Grokbot: the page went back to the top after every plan click); round 100: the desktop's side column scrolls on its own, and it went back to the top too
   // (the bottom bar's Sim ahead button is bound with skip2, above)
   // it asks, and says where the career is saved, or that it isn't (storage blocked: leaving loses it)
-  const tb2=el("ttl"); if(tb2)tb2.onclick=async()=>{await save();quitAsk=true;render()};
+  const tb2=el("ttl"); if(tb2)tb2.onclick=async()=>{await save();dropAsk=false;quitAsk=true;render()};
   const sn=el("snd"); if(sn)sn.onclick=()=>{S.sound=!soundOn(); save(); if(soundOn()){sfx("tap"); if(musicOn())musicStart()} else musicStop(); render()};
   const mu=el("mus"); if(mu)mu.onclick=()=>{S.music=!musicOn(); if(S.music&&!soundOn())S.sound=true; save(); if(musicOn())musicStart(); else musicStop(); render()};
   celebrateIfDue();
   const qg=el("quitgo"); if(qg)qg.onclick=async()=>{quitAsk=false;S.title=true;S._slots=await allSlots();render()};
   const qn=el("quitno"); if(qn)qn.onclick=()=>{quitAsk=false;render()};
   const hb=el("hlp"); if(hb)hb.onclick=()=>{S.help=true;render();try{window.scrollTo(0,0)}catch(e){}};   // the glossary opened at the old scroll position (Grokbot)
-  const rb=el("rst"); if(rb)rb.onclick=()=>tapTwice(rb,"Tap again to abandon this career",async()=>{
-    {
+  const rb=el("rst"); if(rb)rb.onclick=()=>{ quitAsk=false; dropAsk=true; render(); const k=el("dropno"); if(k&&k.focus)k.focus() };
+  const dn=el("dropno"); if(dn)dn.onclick=()=>{ dropAsk=false; render() };
+  const dg=el("dropgo"); if(dg)dg.onclick=async()=>{ if(!dropAsk)return; dropAsk=false;
+    { await save(); await keepCopy(slot);
       try{await store.delete(KEYFOR(slot))}catch(e){} await bumpRev(slot); saveRev=null;
       // back to the title screen, where the empty slot starts a career properly
       // (it went straight to the team picker with no setup, and picking a team
       // threw: every game needed a reload; Muse saw it in hockey)
       S={myTeam:null,uStart:null,seasonSeed:0,steps:0,history:[],seed:0,title:true};
-      U=null;SEA=null;flash=null;live=null;render();}});
+      U=null;SEA=null;flash=null;live=null;S._slots=await allSlots();render();}};
   const advance=()=>{
     if(S.off&&S.off.dn&&dnOn()){S.off.dn=false;save();render();window.scrollTo({top:0});return}
     if(S.off){commitOffseason();window.scrollTo({top:0});return}
@@ -5581,7 +5588,7 @@ function renderTitle(){
   // pressed "Erase" as a control, a keyboard, a screen reader, a test agent, pressed the slot and loaded the career)
   document.querySelectorAll("[data-del]").forEach(b=>b.onclick=(ev)=>{ ev.stopPropagation();
     tapTwice(b,"Tap again to erase",async()=>{
-      try{await store.delete(KEYFOR(+b.dataset.del))}catch(e){} await bumpRev(+b.dataset.del);
+      const c9=await loadSlot(+b.dataset.del); if(c9&&!c9.broken)await keepCopy(+b.dataset.del); try{await store.delete(KEYFOR(+b.dataset.del))}catch(e){} await bumpRev(+b.dataset.del);
       S._slots=await allSlots(); render() }) });
   document.querySelectorAll("[data-bk]").forEach(b=>b.onclick=async(ev)=>{ ev.stopPropagation();
     const ok=await downloadSlot(+b.dataset.bk); b.textContent=ok?"Saved":"Couldn't"; setTimeout(()=>{ b.textContent="Back up" },2000) });
@@ -5760,7 +5767,7 @@ function helpPanel(){
       aria-pressed="${(S.watchSpeed||"normal")===s[0]}">${s[2]}</button>`).join("")}</div>
     <div class="grouphead">Controls</div>
     <div class="helpcard"><div class="cdesc">Space or Enter advances. Keys 1&ndash;5 switch views. In a game: Space pauses, the arrows step, keys 1&ndash;4 set the speed, Enter skips to the end.
-      The circular button in the header abandons the current career.</div></div>
+      The circular button in the header abandons the current career, after asking.</div></div>
     <div style="height:30px"></div></div>`;
 }
 
@@ -5817,8 +5824,9 @@ window.addEventListener("resize",()=>{
 });
 window.addEventListener("keydown",e=>{
   if(!S.myTeam)return;
-  if(quitAsk){                              // nothing advances under an open prompt
-    if(e.key==="Escape"){e.preventDefault();quitAsk=false;render()}
+  if(quitAsk||dropAsk){                              // nothing advances under an open prompt
+    if(e.key==="Escape"){e.preventDefault();quitAsk=dropAsk=false;render()}
+    else if(dropAsk&&/^(dropno|dropgo)$/.test((e.target||{}).id||""))return;   // the button he has reached with the keyboard
     else if(e.key===" "||e.key==="Enter")e.preventDefault();
     return;
   }
