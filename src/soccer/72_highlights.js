@@ -611,13 +611,25 @@ const HL_SPORT=(function(){
   function spPace(P,g,si,i){ const K=P._pc||(P._pc=[[],[]]); if(K[si][i]!=null)return K[si][i]; let v=1; try{ const id=P.XI[si].idx&&P.XI[si].idx[i], R=SEA.roster[si?g.away:g.home], o=id>=0&&R&&R[id]?attrOf(R[id]):null; if(o&&o.pac!=null)v=Math.max(0.87,Math.min(1.13,1+(o.pac-56)*0.0045)) }catch(e){} return K[si][i]=v }
   const cutB=()=>SP34()&&!spDraw.old;
   /* 25 December 2026: the men where real ones are (71_real.js), worked out for the whole stretch the first time it is drawn */
-  function spReal(P,L,d,msF){ if(P._scr)return P._scr; const sec=msF/1000, C=P.ctx||{ap:["",""],pl:["",""]}; let mi=0;
-    const at=t=>{ const f=Math.min(1,t/sec); while(mi<P.moves.length-1&&f>=P.moves[mi+1].f0)mi++; const m=P.moves[mi], T=m.T; let k=0; while(k<T.length-2&&f>T[k+1].f)k++; const a=T[k], b=T[Math.min(T.length-1,k+1)], q=spBall(T,k,f,msF), wait=k===0&&f<T[0].f, on=wait?a.s:a.k==="drib"||q.tr>=1?b.s:null;
+  /* the drawing's own copy of the plan, its free touches moved to where the men who take them really are (at(side,slot,t), metres from the centre). The plan put each pass where an old formula had its man, a median ten metres from
+     where a real one stands, and the man was then hauled across the pitch to it. Restarts, crosses, shots, fouls and balls out stay where they were; who touches it and when does not change, and the words still read the plan */
+  function spWarp(P,sec,at){ const M=P.moves.map(m=>{ const T=m.T.map(t=>Object.assign({},t)); ["_out","_duel","_hz"].forEach(k=>{ if(m.T[k]!==undefined)Object.defineProperty(T,k,{value:m.T[k],writable:true,configurable:true,enumerable:false}) }); return Object.assign({},m,{T}) });
+    const lim=v=>Math.max(0.03,Math.min(0.97,v)), W=0.92;
+    M.forEach((m,i)=>{ const T=m.T, n=T.length, nx=M[i+1], pv=M[i-1]; let dx=0, dy=0;
+      T.forEach((t,k)=>{ const a=k?T[k-1]:null, end=k===n-1; if(k===0){ return }   /* the first is where the move before ended: moved with it */
+        if(a.k==="drib"&&a.s===t.s&&!end){ t.x=lim(t.x+dx); t.y=lim(t.y+dy); return } dx=dy=0;
+        let who=t.s, side=m.side; if(end){ if(!(m.end==="lost"||m.end==="high")||!nx||nx.T[0].k!=="won"||nx.T[0].s==null||nx.T.length<2)return; who=nx.T[0].s; side=nx.side } else if(!/^(pass|drib|long)$/.test(t.k)||t.nc||a.k==="cdead"||T[k+1].k==="cdead")return;
+        if(who==null||who<1)return; const q=at(side,who,t.f*sec), X=q[0]/105+0.5, Y=q[1]/68+0.5, leg=(t.f-a.f)*sec, nxt=end?nx.T[1]:T[k+1], leg2=nxt?(nxt.f-t.f)*sec:9; let w=W;
+        for(let z=0;z<5;z++,w*=0.62){ const p={x:lim(t.x+(X-t.x)*w),y:lim(t.y+(Y-t.y)*w)}, own=m.side?1-p.x:p.x, own0=m.side?1-t.x:t.x; if(spDist(a,p)>Math.max(spDist(a,t),leg*15)||spDist(a,p)<5&&spDist(a,t)>5||own<0.2&&own<own0)continue; if(nxt&&!/^(pass|drib|long)$/.test(nxt.k)&&spDist(p,nxt)>Math.max(spDist(t,nxt),leg2*12))continue; dx=p.x-t.x; dy=p.y-t.y; t.x=p.x; t.y=p.y; break }
+        if(end){ nx.T[0].x=t.x; nx.T[0].y=t.y; if(nx.T[0].k==="drib"&&nx.T[1]){ nx.T[1].x=lim(nx.T[1].x+dx); nx.T[1].y=lim(nx.T[1].y+dy) } } }) });
+    return Object.assign({},P,{moves:M}) }
+  function spReal(P0,L,d,msF){ if(P0._scr)return P0._scr; const sec=msF/1000, C=P0.ctx||{ap:["",""],pl:["",""]}; let mi=0, P=P0;
+    const at=t=>{ const f=Math.min(1,t/sec); while(mi<P.moves.length-1&&f>=P.moves[mi+1].f0)mi++; const m=P.moves[mi], T=m.T; let k=0; while(k<T.length-2&&f>T[k+1].f)k++; const a=T[k], b=T[Math.min(T.length-1,k+1)], q=spBall(T,k,f,msF), wait=k===0&&f<T[0].f, gone=k===T.length-2&&/^(lost|high|out|corner)$/.test(m.end), on=wait?a.s:a.k==="drib"&&!gone||q.tr>=1&&!gone?b.s:null;   /* a ball they lose, or that goes out, has nobody of theirs to be on it */
       return [(q.x-0.5)*105,(q.y-0.5)*68,m.side===0?1:0,on==null?-1:on,wait||/^(corner|cdead|kickoff)$/.test(a.k)?1:0] };
     const sty=s=>{ const ap=C.ap[s]||"", pl=C.pl[s]||"balanced"; return {up:0.7*((pl==="safe"?0.05:pl==="aggressive"?-0.06:pl==="push"?0.1:pl==="sit"?-0.1:0)+(ap==="press"?0.05:ap==="block"?-0.07:0)),wide:ap==="wing"?1.12:ap==="block"?0.84:1,dir:ap==="direct"?3.5:0,tD:spTired(C,s,0),tM:spTired(C,s,1),tA:spTired(C,s,2)} };
-    return P._scr=scrTrack(sec,at,sty,strHash("scr|"+d.seg+"|"+L.g.home+"|"+L.g.away)>>>0) }
+    const Q=scrTrack(sec,at,sty,SCR.nowarp?null:p=>{ P=spWarp(P0,sec,p); mi=0; return at }); Q.plan=P; P0.rl=P; return P0._scr=Q }
   function spDraw(x,W,H,d,f){
-    const L=live, P=spPlan(L,d); spCtx=P.ctx||null; let mv=P.moves.find(m=>f>=m.f0&&f<=m.f1)||P.moves.filter(m=>m.f0<=f).pop()||P.moves[0]; if(!mv){ ambient(x,W,H); return }
+    const L=live, PP=spPlan(L,d), rl=SP2()&&evPB.rt&&cutB()&&!spDraw.form&&PP.moves.length>0?spReal(PP,L,d,spMsF(d)):null, P=rl?rl.plan:PP; spCtx=P.ctx||null; let mv=P.moves.find(m=>f>=m.f0&&f<=m.f1)||P.moves.filter(m=>m.f0<=f).pop()||P.moves[0]; if(!mv){ ambient(x,W,H); return }
     const T=mv.T; let k=0; while(k<T.length-2&&f>T[k+1].f)k++;
     const a=T[k], b=T[Math.min(T.length-1,k+1)], u=b.f>a.f?Math.max(0,Math.min(1,(f-a.f)/(b.f-a.f))):1, rt=SP2()&&evPB.rt, msF=spMsF(d);
     // the ball travels in the first part of the interval, then the man it reached carries it a little
@@ -634,8 +646,8 @@ const HL_SPORT=(function(){
     // (eleven a stretch with engine 42's chains) swings every man from one shape to the other, and in one second the full
     // backs and wide men would have to run 10-20 m (the cap held men back in 13-17% of frames); the ball's place still
     // over the last second, the two shapes blended by how much of the four seconds each side had it
-    const sh=[[],[]], real=rt&&cutB()&&!spDraw.form&&P.moves.length>0; let pos;
-    if(real){ pos=scrAt(spReal(P,L,d,msF),f*msF/1000); pos.forEach((A,s)=>A.forEach((q,i)=>{ sh[s][i]=[q[0],q[1],1] })) }
+    const sh=[[],[]], real=!!rl; let pos;
+    if(real){ pos=scrAt(rl,f*msF/1000); pos.forEach((A,s)=>A.forEach((q,i)=>{ sh[s][i]=[q[0],q[1],1] })) }
     else if(rt&&SP2()){ const ballAt=fq=>{ const mm=P.moves.find(m=>fq>=m.f0&&fq<=m.f1)||mv, TT=mm.T; let kk=0; while(kk<TT.length-2&&fq>TT[kk+1].f)kk++; const q=spBall(TT,kk,fq,msF); return [q.x,q.y,mm.side] };
       let bx2=0, by2=0, hn=0; const ld=SP34()&&!spDraw.old?1100:0; /* they read the play, three seconds either side of the ball: on one second every man off the ball sprinted at each pass (12% of the time over 7 m/s; real men 1 to 2%) */ for(let q=0;q<10;q++){ const B=ballAt(Math.max(0,Math.min(1,f+(ld?3500-q*720:-q*110)/msF))); bx2+=B[0]; by2+=B[1] } bx2/=10; by2/=10;
       for(let q=0;q<40;q++){ if(ballAt(Math.max(0,Math.min(1,f+(ld?2000-q*300:-q*100)/msF)))[2]===0)hn++ } const h=hn/40, A1=spShape(bx2,by2,true), A0=spShape(bx2,by2,false);
@@ -696,18 +708,18 @@ const HL_SPORT=(function(){
     if(rt&&T[0].k==="kickoff"&&k===0&&(typeof ENGINE_V==="undefined"||ENGINE_V>=34)){ const w=f<=T[0].f?1:1-hlEase(Math.min(1,(f-T[0].f)*msF/3200)); if(w>0){ const mate=[9,10,8,7].find(i=>i!==a.s);
       pos=pos.map((A,si)=>A.map((q,i)=>{ if(si===s&&i===a.s)return [hlLerp(q[0],si===0?0.4945:0.5055,w),hlLerp(q[1],0.5,w)]; let X=si===0?q[0]:1-q[0], Y=q[1]; if(i===0)X=Math.min(X,0.05); else X=Math.min(0.475,0.16+Math.max(0,X-0.12)*0.52); if(si===s&&i===mate){ X=0.488; Y=0.565 }
         else if(si!==s&&i){ const dx=(0.5-X)*105, dy=(Y-0.5)*68, R=10.2; if(Math.hypot(dx,dy)<R)X=0.5-Math.sqrt(Math.max(0,R*R-dy*dy))/105 } if(si===0?false:true)X=1-X; return [hlLerp(q[0],X,w),hlLerp(q[1],Y,w)] })) } }
-    if(rt&&SP34()&&!spDraw.old&&k+2<T.length&&T[k].k!=="kickoff"){ const n2=T[k+2]; if(n2.s!==b.s&&n2.s!==a.s&&n2.s){ const left=Math.max(0,(b.f-f)*msF/1000), w=0.7*(1-Math.min(1,left/2.8)); pos[s][n2.s]=[hlLerp(pos[s][n2.s][0],n2.x,w),hlLerp(pos[s][n2.s][1],n2.y,w)] } }   /* the next man but one is on his way */
+    if(rt&&SP34()&&!spDraw.old&&!real&&k+2<T.length&&T[k].k!=="kickoff"){ const n2=T[k+2]; if(n2.s!==b.s&&n2.s!==a.s&&n2.s){ const left=Math.max(0,(b.f-f)*msF/1000), w=0.7*(1-Math.min(1,left/2.8)); pos[s][n2.s]=[hlLerp(pos[s][n2.s][0],n2.x,w),hlLerp(pos[s][n2.s][1],n2.y,w)] } }   /* the next man but one is on his way */
     /* and across a change of hands: the man who has it next is already going to it (he was 18 m off when his own move began, and the ball sat alone) */
-    if(rt&&SP34()&&!spDraw.old&&mv.end!=="clip"){ const nm=P.moves[P.moves.indexOf(mv)+1], n0=nm&&nm.T[0]; if(n0&&n0.s!=null&&n0.k!=="kickoff"&&!(nm.side===s&&(n0.s===a.s||n0.s===b.s))){ const left=Math.max(0,(n0.f-f)*msF/1000), q=pos[nm.side][n0.s], need=Math.max(1.2,Math.hypot((q[0]-n0.x)*105,(q[1]-n0.y)*68)/5.5), w=hlEase(1-Math.min(1,Math.max(0,left-0.25)/need)); pos[nm.side][n0.s]=[hlLerp(q[0],n0.x,w),hlLerp(q[1],n0.y,w)] } }
-    if(k===T.length-2&&mv.m.by!=null&&mv.end!=="clip"&&tr>0.5){ const o=1-s; pos[o][mv.m.by]=[hlLerp(pos[o][mv.m.by][0],b.x+oB[0],(tr-0.5)*1.6),hlLerp(pos[o][mv.m.by][1],b.y+oB[1],(tr-0.5)*1.6)] }
+    if(rt&&SP34()&&!spDraw.old&&!real&&mv.end!=="clip"){ const nm=P.moves[P.moves.indexOf(mv)+1], n0=nm&&nm.T[0]; if(n0&&n0.s!=null&&n0.k!=="kickoff"&&!(nm.side===s&&(n0.s===a.s||n0.s===b.s))){ const left=Math.max(0,(n0.f-f)*msF/1000), q=pos[nm.side][n0.s], need=Math.max(1.2,Math.hypot((q[0]-n0.x)*105,(q[1]-n0.y)*68)/5.5), w=hlEase(1-Math.min(1,Math.max(0,left-0.25)/need)); pos[nm.side][n0.s]=[hlLerp(q[0],n0.x,w),hlLerp(q[1],n0.y,w)] } }
+    if(k===T.length-2&&mv.m.by!=null&&mv.end!=="clip"&&tr>0.5&&!(real&&/^(lost|high)$/.test(mv.end))){ const o=1-s; pos[o][mv.m.by]=[hlLerp(pos[o][mv.m.by][0],b.x+oB[0],(tr-0.5)*1.6),hlLerp(pos[o][mv.m.by][1],b.y+oB[1],(tr-0.5)*1.6)] }
     // round 108: off the ball the nearest man closes the ball down (two on a press), the next covers; on it a striker
     // runs in behind when the ball's in the middle third, a full back overlaps when it's wide in theirs
     const ramp=(v,a0,a1)=>Math.max(0,Math.min(1,(v-a0)/(a1-a0)));
     if(SP2()){ const o=1-s, C=P.ctx||{ap:["",""],pl:["",""]}, near=pos[o].map((q,i)=>[i?Math.hypot((q[0]-bx)*105,(q[1]-by)*68):1e9,i]).sort((x,y)=>x[0]-y[0]);
       const press=C.ap[o]==="press"||C.pl[o]==="safe"||C.pl[o]==="push", n=press?2:1;
       const cz=ph&&!(k===0&&f<T[0].f)&&a.k!=="cdead"?ramp(s?1-bx:bx,0.76,0.88)*ramp(Math.abs(by-0.5),0.2,0.3):0;   /* 24 December 2026 (Ian: "nobody closing down at the corner flag"): out there the nearest man was 8 m off him, over 5 m seven times in ten */
-      near.slice(0,n).forEach(([dd,i],q)=>{ const R0=Math.max(press?28:18,cz*40); if(dd>R0)return; let w=(real?(press?(q===0?0.4:0.25):0.12):q===0?0.62:0.36)*(1-Math.min(1,dd/40))*Math.min(1,(R0-dd)/6); const q0=pos[o][i]; let tx=bx+(q0[0]-bx)*0.12, ty=by+(q0[1]-by)*0.12;
-        /* nobody is left alone on it near our goal: the nearest man gets to within a stride and a half of him, on the goal's side */ if(q===0&&ph&&!(k===0&&f<T[0].f)){ const dg=ramp(s?1-bx:bx,0.55,0.75), gx=((s?0:1)-bx)*105, gy=(0.5-by)*68, m=Math.hypot(gx,gy)||1; w=Math.max(w,(real?0.92*Math.max(dg,cz):0.55+0.42*Math.max(dg,cz))*Math.min(1,(R0-dd)/6)); tx=bx+ox+gx/m*1.6/105; ty=by+oy+gy/m*1.6/68 } pos[o][i]=[hlLerp(q0[0],tx,w),hlLerp(q0[1],ty,w)] });
+      near.slice(0,n).forEach(([dd,i],q)=>{ const R0=Math.max(press?28:18,cz*40); if(dd>R0)return; let w=(real?(press?(q===0?0.25:0.15):0):q===0?0.62:0.36)*(1-Math.min(1,dd/40))*Math.min(1,(R0-dd)/6); const q0=pos[o][i]; let tx=bx+(q0[0]-bx)*0.12, ty=by+(q0[1]-by)*0.12;
+        /* nobody is left alone on it near our goal: the nearest man gets to within a stride and a half of him, on the goal's side */ if(q===0&&ph&&!(k===0&&f<T[0].f)){ const dg=real?ramp(s?1-bx:bx,0.76,0.88):ramp(s?1-bx:bx,0.55,0.75), gx=((s?0:1)-bx)*105, gy=(0.5-by)*68, m=Math.hypot(gx,gy)||1; w=Math.max(w,(real?0.92*Math.max(dg,cz):0.55+0.42*Math.max(dg,cz))*Math.min(1,(R0-dd)/6)); tx=bx+ox+gx/m*1.6/105; ty=by+oy+gy/m*1.6/68 } pos[o][i]=[hlLerp(q0[0],tx,w),hlLerp(q0[1],ty,w)] });
       const ax=s?1-bx:bx, ay=s?1-by:by, fr=q=>s?[1-q[0],1-q[1]]:q, dir=s?-1:1, t2=(d.seg*5+f*5)*60;
       // round 108: each run fades in and out (they snapped on and off, 5-8 m in a frame)
       if(!real){ const zone=ramp(ax,0.35,0.43)*(1-ramp(ax,0.72,0.8)); [9,10].forEach(k=>{ const q=pos[s][k], ph=k===9?Math.max(0,Math.sin(t2/7)):Math.max(0,-Math.sin(t2/7)); if(q&&k!==a.s&&k!==b.s&&zone*ph>0)pos[s][k]=[q[0]+dir*0.05*(0.6+0.4*Math.sin(t2/3))*zone*ph,q[1]] }) }
