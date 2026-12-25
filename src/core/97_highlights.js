@@ -372,7 +372,7 @@ function hlEvAt(el){ const d=live.pb.d, P=hlEvPlan(live,d); let i=P.seg.findInde
   if(q.k==="clip")return i*2+1+t*0.9; const R=hlEvReel(live,d,q), n=HL_SPORT.evPB.span(d)*60, f=R?hlReelAt(R.W,t)[0]/n:q.f0+(q.f1-q.f0)*t; return i*2+(q.f1>q.f0?(f-q.f0)/(q.f1-q.f0):t)*0.99 }
 /* a clip at life speed (the 3D view): its move is timed by the ground the men and the ball have to cover, so nobody has to
    run faster than a man can to be in the picture. T: the ms at each of N+1 even steps through the clip */
-function hlLife(c){ const G=HL_SPORT.clipLife; if(!G||c.so||c.rtS!=null||typeof m3On!=="function"||!m3On())return null; const N=G.rec?48:60, F=[], D=[], base=c.dur/N; if(G.join)c.join=G.join;
+function hlLife(c){ const G=HL_SPORT.clipLife; if(!G||c.so||c.rtS!=null||typeof m3On!=="function"||!m3On())return null; if(G.arc){ try{ return G.arc(c) }catch(e){ return null } } const N=G.rec?48:60, F=[], D=[], base=c.dur/N; if(G.join)c.join=G.join;
   try{ for(let i=0;i<=N;i++)F.push(G.rec?hlLifeRec(c,i/N):HL_SPORT.frame(null,1,1,c,i/N)) }catch(e){ return null } if(!F[0]||!F[0].att)return null;
   for(let i=0;i<N;i++){ const a=F[i], b=F[i+1], v=[]; ["att","def"].forEach(k=>a[k]&&(Array.isArray(a[k])?a[k].map((p,j)=>[p,b[k][j]]):Object.keys(a[k]).map(j=>[a[k][j],b[k][j]])).forEach(([p,q])=>{ if(p&&q)v.push(Math.hypot((q[0]-p[0])*G.L,(q[1]-p[1])*G.W)) })); v.sort((x,y)=>y-x);
     D.push(Math.max(base,(v[2]||0)/G.v*1000,Math.min(v[0]||0,(v[2]||0)*1.6)/(G.v*1.25)*1000,a.b&&b.b?Math.hypot((b.b[0]-a.b[0])*G.L,(b.b[1]-a.b[1])*G.W)/G.b*1000:0)) }
