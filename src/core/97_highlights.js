@@ -42,7 +42,7 @@ function m3BarTick(r){ if(!HL.swQ||M3.rp!==r)return; const t=r.rate?"Pause":"Pla
    its first moment the picture stays until the final whistle; football's flat view keeps its drive chart. */
 /* the line under the picture keeps its place too once it has been there */
 function hlLegShow(c){ const on=!!(c&&c.legend), G=HL.leg.style; if(on)HL.legUp=live; const keep=!on&&HL.legUp&&HL.legUp===live&&hlStays(); G.display=on||keep?"":"none"; if(keep)HL.leg.innerHTML="&nbsp;" }
-function hlStays(){ if(typeof live==="undefined"||!live||live.done||hlMode()==="off")return false; if(HL.cur)HL.up=live; if(HL.up!==live)return false; return !HL_SPORT.replaces||typeof m3On==="function"&&!!m3On() }
+function hlStays(){ if(typeof live==="undefined"||!live||live.done||hlMode()==="off")return false; if(HL.cur||typeof m3On==="function"&&m3On())HL.up=live; /* the 3D picture is there from the first second (24 December 2026, Grokbot: "a 70 px strip": the camera row on its own, before the first moment) */ if(HL.up!==live)return false; return !HL_SPORT.replaces||typeof m3On==="function"&&!!m3On() }
 function hlMount(){ hlViewSw(); if(typeof m3AskMount==="function")m3AskMount();
   if(!hlCan())return; const box=document.getElementById&&document.getElementById("hlpitch"); if(!box)return;
   if(!HL.rs&&typeof window!=="undefined"&&window.addEventListener){ HL.rs=1; let t=0; window.addEventListener("resize",()=>{ clearTimeout(t); t=setTimeout(()=>{ if(document.getElementById("hlpitch"))hlMount() },120) }) }   // the picture follows the window (22 December: it kept its old size until the next play)
@@ -72,7 +72,7 @@ function hlMount(){ hlViewSw(); if(typeof m3AskMount==="function")m3AskMount();
 /* round 98: where the pitch stays on the live screen (soccer, hockey) the play between moments runs in every mode, so the
    ice is never empty; a sport that shows its court only for a clip (basketball) keeps it up in the full match alone. The
    pace is the mode's own: only the full match waits longer between stretches. */
-function hlAmbOn(){ return !!(HL_SPORT.ambient&&(hlMode()==="full"||(!HL_SPORT.collapseIdle&&hlMode()!=="off"))) }
+function hlAmbOn(){ return !!(HL_SPORT.ambient&&(hlMode()==="full"||((!HL_SPORT.collapseIdle||typeof m3On==="function"&&m3On())&&hlMode()!=="off"))) }
 /* the page keeps step with the picture (22 December 2026; Instinct: "the page's score, clock and feed run ahead of the picture").
    The 3D view shows a moment about half a second after it is worked out, so what the page says of it waits in M3.pq until the
    picture gets there; the flat view shows it at once. hlHeld: the score as the drawing being made has it. */
@@ -307,7 +307,7 @@ function hlDraw(c,t){
   if(typeof M3!=="undefined"&&M3.errC!==undefined&&M3.errC!==(HL.cur||null)&&M3.errN<=5&&M3.gl&&!M3.gl.isContextLost()){ M3.errC=undefined; M3.ok=true; M3.err=null; M3.camS=null; hlViewSw() }   /* one clip that would not draw does not cost him the 3D picture for the rest of the game: the next one tries again */
   /* drawn by the processor, a picture holds the page up for as long as it takes: the buttons get a turn after each one (24 December 2026, Muse: clicks timed out) */
   const sf=typeof m3On==="function"&&M3.soft&&M3.gl, s0=sf?performance.now():0; if(sf&&s0<(M3.nx||0)&&s0>(M3.nx||0)-400)return; const rest=()=>{ if(sf){ const n=performance.now(); M3.nx=n+Math.max(6,Math.min(300,(n-s0)*0.6)); M3.sc=M3.sc==null?n-s0:M3.sc+(Math.min(600,n-s0)-M3.sc)*0.1; if(n-(M3.sa||(M3.sa=n))>3000){ M3.sa=n; const w=M3.sw||600; M3.sw=M3.sc>95?Math.max(400,Math.round(w*0.82)):M3.sc<48?Math.min(1000,Math.round(w*1.18)):w } } };   /* as sharp as this processor can keep up with */
-  if(typeof m3On==="function"&&m3On()){ try{ m3Hold(); m3Frame(x,W,H,dpr,q=>{ if(c)HL_SPORT.frame(q,W,H,c,t); else if(M3.op&&m3OpOn())m3OpDraw(q,W,H); else HL_SPORT.idle(q,W,H) },c||(M3.op?"open":"live")); rest(); return }catch(e){ M3.err=String(e&&e.stack||e); M3.errs=(M3.errs||[]).concat(M3.err).slice(-6); M3.ok=false; M3.rec=false; M3.errC=HL.cur||null; M3.errN=(M3.errN||0)+1; hlViewSw() } }
+  if(typeof m3On==="function"&&m3On()){ try{ m3Hold(); m3Frame(x,W,H,dpr,q=>{ if(c)HL_SPORT.frame(q,W,H,c,t); else if(M3.op&&m3OpOn()){ m3OpDraw(q,W,H); return } else HL_SPORT.idle(q,W,H); m3Between(W,H) },c||(M3.op?"open":"live")); rest(); return }catch(e){ M3.err=String(e&&e.stack||e); M3.errs=(M3.errs||[]).concat(M3.err).slice(-6); M3.ok=false; M3.rec=false; M3.errC=HL.cur||null; M3.errN=(M3.errN||0)+1; hlViewSw() } }
   try{ hlPitch(x,W,H,dpr);
     /* round 154: the weather. The tint sits between the surface and the players, so a side is drawn ON the
        wet pitch rather than under the rain; the falling goes over everything at the end, because rain between

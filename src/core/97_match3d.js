@@ -352,6 +352,20 @@ const M3_OWN={soccer:1.5,hockey:1.9,basketball:1.25,football:1.2,baseball:1.9}, 
 const m3Split=z=>{ const a=Math.abs(z), u=m3ck((a-3)/11,0,1); return z*(0.56+0.44*u*u*(3-2*u)) };
 /* who is being cheered: the nearest man of the side that scored (its kit), not the nearest man, who can be the one he ran over */
 function m3Hero(men,c){ const f=c[2]&&men.some(m=>m.kit.fill===c[2])?c[2]:null; let b=null, bd=1e9; men.forEach(m=>{ if(f&&m.kit.fill!==f)return; const d=Math.hypot(m.x-c[0],m.z-c[1]); if(d<bd){ bd=d; b=m } }); return b }
+/* 24 December 2026 (Grokbot: "0 empty-court frames"): between two moments football and baseball drew nobody, so the 3D picture was an empty ground. The men of the last play stay out:
+   football's two sides walk back into their huddles, baseball's fielders to their places. Before the first play of the day they are out there already. */
+function m3Between(W,H){ const L=typeof live!=="undefined"?live:null, B=M3.btw; if(!L||L.done||M3.ask)return;
+  if(M3.men.length>=8){ M3.btw={L,W,H,t:HLK.now,ball:M3.ball,men:M3.men.map(q=>({px:q.px,py:q.py,r:q.r,kit:q.kit,lid:q.lid,gear:q.gear,sty:q.sty,o:{num:q.o&&q.o.num,sub:q.o&&q.o.sub}}))}; return }
+  if(M3.men.length)return; const K=HL_SPORT.m3; if(K!=="football"&&K!=="baseball")return; let P=B&&B.L===L?B:null;
+  if(!P){ const g=L.g, k=hlKits(g.home,g.away), men=[]; if(!g||!SEA.roster[g.home]||!SEA.roster[g.away])return; const add=(tm,kit,i,x,y)=>men.push({px:x*W,py:y*H,r:Math.max(5,W/85),kit,o:{num:shirtNo(tm,i)}});
+    if(K==="football")[[g.home,k[0],0.47],[g.away,k[1],0.53]].forEach(([tm,kit,x])=>{ for(let i=0;i<11;i++)add(tm,kit,i,x,0.5) }); else if(HL_SPORT.field9)HL_SPORT.field9().forEach((p,i)=>add(g.home,k[0],i,p[0],p[1])); if(!men.length)return;
+    P=M3.btw={L,W,H,t:HLK.now-9000,ball:null,men,cold:1} }
+  const sx=W/P.W, sy=H/P.H, t=Math.max(0,(HLK.now-P.t)/1000), side={}; P.men.forEach(q=>{ (side[q.kit.fill]=side[q.kit.fill]||[]).push(q) }); const F=Object.keys(side).filter(f=>side[f].length>3), cx=f=>side[f].reduce((a,q)=>a+q.px,0)/side[f].length, cy=f=>side[f].reduce((a,q)=>a+q.py,0)/side[f].length, x0=F.length?F.reduce((a,f)=>a+cx(f),0)/F.length:0, home=K==="baseball"&&HL_SPORT.field9?HL_SPORT.field9():null;
+  P.men.forEach(q=>{ const S=side[q.kit.fill], i=S.indexOf(q), n=S.length; let gx=q.px, gy=q.py;
+    if(K==="football"&&n>3){ const f=q.kit.fill, d=cx(f)<x0||cx(f)===x0&&f===F[0]?-1:1, u=P.W/120, a=i/n*Math.PI*2+0.3; gx=m3ck(x0+d*(P.cold?9:7)*u,8*u,P.W-8*u)+Math.cos(a)*1.75*u; gy=m3ck(cy(f),P.H*0.2,P.H*0.8)+Math.sin(a)*1.75*u*(P.H/P.W)/(53.3/120) }
+    else if(home&&n>=8){ let b=null; home.forEach(p=>{ const e=Math.hypot(p[0]*P.W-q.px,p[1]*P.H-q.py); if(b===null||e<b[0])b=[e,p] }); if(b[0]<P.W*0.12){ gx=b[1][0]*P.W; gy=b[1][1]*P.H } }
+    const D=Math.hypot(gx-q.px,gy-q.py), v=P.W/(K==="football"?120:135)*1.9, e=D>0?Math.min(1,v*Math.max(0,t-0.4-(i%4)*0.2)/D):1; M3.men.push({px:(q.px+(gx-q.px)*e)*sx,py:(q.py+(gy-q.py)*e)*sy,r:q.r,kit:q.kit,lid:q.lid,gear:q.gear,sty:q.sty,o:q.o}) });
+  if(P.ball&&!P.ball.lift)M3.ball={px:P.ball.px*sx,py:P.ball.py*sy,lift:0,o:{}} }
 function m3Take(w,key,now){
   const T=now/1000, n={}, F={T,key,men:[],by:{},ball:null,hud:M3.hud,cheer:M3.hud.cheer?M3.hud.cheer:null,hint:M3.hint}, C=w.C, K=w.K, sq=K==="football"&&M3.hint&&M3.hint.los!=null;
   const fills={}; M3.men.forEach(q=>{ fills[q.kit.fill]=(fills[q.kit.fill]||0)+1 });
