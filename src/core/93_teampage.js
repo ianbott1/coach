@@ -11,12 +11,14 @@ let tpPick=null;
 let tpMode="open", tpSwap=null;
 function tpKind(){ const p=POS.map(x=>x.p); return p.includes("QB")?"fb":p.includes("PG")?"bb":p.includes("LW")?"hk":p.includes("SS")?"bs":null }
 const TP_AT={
-  fb:{S:[50,9],CB:[14,20],LB:[50,25],EDGE:[30,37],DT:[62,37],OT:[38,55],WR:[9,52],WR2:[91,52],QB:[50,67],RB:[50,82]},
+  fb:{S:[50,9],CB:[50,17],LB:[50,25],EDGE:[50,38],DT:[50,38],OT:[48,55],WR:[9,47],WR2:[82,55],QB:[50,67],RB:[50,82]},
   bb:{C:[50,18],PF:[24,32],SF:[80,38],SG:[20,64],PG:[56,80]},
   hk:{C:[50,36],LW:[20,28],RW:[80,28],D:[30,62],D2:[70,62],G:[50,87]},
   bs:{C:[50,91],"1B":[75,58],"2B":[63,42],SS:[37,42],"3B":[25,58],LF:[17,20],CF:[50,9],RF:[83,20],SP:[50,61]}
 };
-const TP_NOTE={fb:"Offence below the line, defence above it.",bb:"Your five, attacking the basket at the top.",hk:"The first line and the top pair, the goalie behind them.",bs:"The nine in the field, tonight's starter on the mound."};
+/* how far apart men who share a job stand: corners wide, the edge rushers outside the tackles */
+const TP_GAP={S:24,CB:82,LB:21,EDGE:54,DT:18,OT:12};
+const TP_NOTE={fb:"Offense below the line, defense above it.",bb:"Your five, attacking the basket at the top.",hk:"The first line and the top pair, the goalie behind them.",bs:"The nine in the field, tonight's starter on the mound."};
 function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], kind=tpKind(), back=`<button class="skip small" data-tpback="1">&larr; Back</button>`;
   if(!kind||!R.length)return back+`<p class="fnote">No team page for this game.</p>`;
   const hurt={}; try{ SEA.talent.active(my).forEach(e=>hurt[e.idx]=e) }catch(e){}
@@ -48,9 +50,9 @@ function teamPageView(){ const my=S.myTeam, R=(SEA.roster&&SEA.roster[my])||[], 
     if(XI&&XI.men&&XI.men.length){
       const at={}, spread=11;
       XI.men.forEach(m=>{ const lab=m.lab||((POS[m.u]||{}).p)||"", a=AT[lab]||AT[(POS[m.u]||{}).p]; if(!a)return;
-        const key=a[0]+","+a[1]; (at[key]=at[key]||{a:a,men:[]}).men.push(m) });
+        const lb=AT[lab]?lab:(POS[m.u]||{}).p, key=kind==="fb"?lb:a[0]+","+a[1]; (at[key]=at[key]||{a:a,gap:kind==="fb"&&TP_GAP[lb]||spread,men:[]}).men.push(m) });
       Object.keys(at).forEach(k=>{ const g=at[k], n=g.men.length;
-        g.men.forEach((m,q)=>{ const dx=n>1?(q-(n-1)/2)*spread:0, x=Math.max(3,Math.min(97,g.a[0]+dx));
+        g.men.forEach((m,q)=>{ const dx=n>1?(q-(n-1)/2)*(n>3&&g.gap>spread+1?Math.min(g.gap,60/(n-1)):g.gap):0, wide=kind==="fb"&&g.a===AT.WR&&n>1, x=wide?(q===1?94:q===0?6:18):Math.max(3,Math.min(97,g.a[0]+dx)); /* receivers line up on both sides of the field, the third one in the slot */
           on.push(m.j==null?specMan(m,x,g.a[1]):man(m.j,x,g.a[1],m.lab)) }) });
       const used=new Set(XI.men.map(m=>m.j).filter(j=>j!=null));
       POS.forEach((P,q)=>{ if(!used.has(q)&&!AT[P.p])off.push(q) });
