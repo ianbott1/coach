@@ -9005,7 +9005,7 @@ out, `film-count.py` counts what was seen. Most faults below were invisible in s
   He still tips back a little as he stops (about 7 degrees).
 
 ### 24 and 25 December: Ian's 57 notes, three testers' lists, and the night (branch `playtest-3d`, engine 59 unchanged)
-Where each note stands: the tables in `docs/FEEDBACK-2026-12-24-round175.md` and the three `-round176-*` files. All seven fast goldens MATCH on the final build.
+Where each note stands: the tables in `docs/FEEDBACK-2026-12-24-round175.md` and the three `-round176-*` files. All seven fast goldens MATCHed at the end of the night; since the weather switch of 25 December (below) both footballs, soccer and baseball do NOT.
 **What changes results waits for the next engine** (`ENGINE_V>=59.5`, tested with `ENGINE_NOW=59.5`): pro basketball's fouls and pace; a season's match ratings shaping
 development (`97_form.js`, `pl.sfm`; `pl.fm` is the older hot and cold); the assistants' three strengths; hockey's ice time from the game; the best starter on opening
 day; and (since switched on, see 25 December below) the watched game's own weather. That last one is an old fault: since round 153 the game you WATCH in football, soccer and baseball is played under the last
@@ -9031,13 +9031,14 @@ computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:4
 ### 25 December, after the report: the swing, the celebrations, snow, and a match's own weather (same branch, engine 59)
 - **The swing was wrong on every hit.** The ball leaving the bat was read as a throw, which turned the batter after it on top of the turn in his swing. Fixed in `97_match3d.js` (`rel`, not for `bat`).
   Highlights also never told the 3D how long after contact he was, so they drew the old hand-set swing, not the recorded one (`m3Pose("bat",..,[t-tp,1])` in `72_highlights.js`), and he ran a tenth of a
-  second after contact: he now finishes first (`q.hs`, to 0.44 s). The bat stays in the lead hand when the top one comes off. The catcher and plate umpire stand up over half a second, not in one picture (`s.cq`).
+  second after contact: he now finishes first (`q.hs`, to 0.44 s). Both hands stay on the handle through contact, and the bat stays in the lead hand when the top one comes off. The catcher and plate umpire stand up over half a second, not in one picture (`s.cq`).
 - **Celebrations rebuilt in all seven** (`m3Joy`, `M3_JOYS` in `97_moves3d_joy.js`: the scorer's and everyone's, picked per man): spike, knee slide, one-knee glide, arms round the scorer. Two are
   recorded men (CMU clips 79_69 and 79_94, free for all uses). Officials keep 7 m away and out of the camera's line. `M3.oldJ=1` gives the old ones.
 - **Snow in 3D:** cover on the ground with lines and numbers cleared, flakes in the air (`flake` programs, 9000 heavy, 4200 light, fewer on a slow machine, none in software drawing), thicker air.
   Costs nothing measurable: 12.5 ms a picture in heavy snow, 12.6 in the same game dry (`tools/measure/snow-fps.js`; `soft` draws it with no graphics chip).
 - **The watched match is played in its own weather** (`wxCtx`, `97_around.js`, now from engine 59, not 59.5). `tools/measure/weather-watched.js`: 21 wet matches, each after a dry game, a storm and none:
-  the same result 1 in 21 before, 21 in 21 after, and after a reload. It moves the fast goldens of the outdoor sports, whose walk plays the club's games live; with this switch alone off both
-  footballs MATCH, and pro football's season is identical up to the first match in heavy weather. **Goldens not re-recorded: Ian's yes needed.**
+  the same result 1 in 21 before, 21 in 21 after, and after a reload. A season in which the club never opens a match is identical, game for game (both footballs' seasons; soccer and baseball, the first 40 steps);
+  opening a wet one, to watch or to skip, can change it, and the rest of that season with it (pro football: 46 other clubs' games of 272). It moves the fast goldens of the outdoor sports, whose walk plays the club's games live; with this switch alone off all four
+  MATCH, and pro football's season is identical up to the first match in heavy weather. **Goldens not re-recorded: Ian's yes needed.**
 - **To do:** football's team page is crowded with 22 men on one field; make it a switch between offense and defense (Ian, 25 December).
 - **Trap:** this Mac's `xargs -I{}` leaves `{}` unreplaced in a command over 255 characters, and says nothing. Put the command in a script.

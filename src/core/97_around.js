@@ -47,6 +47,7 @@ if(typeof window!=="undefined"&&typeof document!=="undefined"&&typeof window.set
 function wxPut(w){ const v=ENGINE_V>=53&&w&&!w.dome?w:null; if(typeof FB_WX!=="undefined")FB_WX=v; if(typeof SC_WX!=="undefined")SC_WX=v; if(typeof BS_WX!=="undefined")BS_WX=v }
 makeLiveGame=(f=>function(){ const c=arguments[7], e=f.apply(this,arguments); if(c&&c.wx&&e&&typeof e.next==="function"){ const nx=e.next; wxPut(c.wx); e.next=function(){ wxPut(c.wx); return nx.apply(e,arguments) } } return e })(makeLiveGame);
 /* 25 December 2026: on for every career on engine 59, a season in progress included, and not held for the next engine. There was no settled result to keep: in 21 wet matches played three times each, after a dry
-   game, a storm and none, the old way gave the same result once (tools/measure/weather-watched.js); this way, 21 times. Simmed games, and a match already played, are untouched. */
+   game, a storm and none, the old way gave the same result once (tools/measure/weather-watched.js); this way, 21 times. A match already played keeps its result, and a season in which the club never opens a match is identical game for game.
+   Opening a wet one, to watch or to skip, can change its result, and from there the season goes its own way, other clubs' games included. */
 function wxCtx(g,step,ctx){ if(ENGINE_V<59)return ctx;
   const w=typeof wxFor==="function"?wxFor(g.neutral&&g.site?g.site:g.home,g.away,SEA.year,step):null; return w?Object.assign({},ctx||{},{wx:w}):ctx }
