@@ -437,21 +437,25 @@ function callHotZones(){ const out=[]; try{ if(!document.querySelectorAll)return
 function callInHot(x,y){ const h=live&&live.ask&&live.ask.hot; if(!h||x==null||y==null)return false;
   for(let i=0;i<h.length;i++){ const z=h[i]; if(x>=z[0]&&x<=z[2]&&y>=z[1]&&y<=z[3])return true } return false }
 /* armed in place, with no re-render: redrawing would move the page under the thumb once more, which is the fault itself */
-function callArmInPlace(b,lab){ if(b.dataset.callarm)return;
+/* when the tap was made, not when a busy page got round to it: on a slow machine two taps half a second apart were handled together and the second was thrown away (Muse: "Tap again feels like a fight") */
+function tapAt(ev){ const n=Date.now(), t=ev&&ev.timeStamp, o=typeof performance!=="undefined"&&performance.now?performance.now():0; return t>0&&o>0&&t<=o+1&&o-t<20000?n-(o-t):n }
+function callArmInPlace(b,lab,at){ if(b.dataset.callarm)return;
   const was=b.innerHTML, al=b.getAttribute&&b.getAttribute("aria-label");
-  b.dataset.callarm=String(Date.now()); b.innerHTML="Tap again: "+esc(lab); b.classList.add("armed");
+  b.dataset.callarm=String(at||Date.now()); b.innerHTML="Tap again: "+esc(lab); b.classList.add("armed");
   if(al)b.setAttribute("aria-label","Tap again: "+lab);
   setTimeout(()=>{ if(b.dataset.callarm){ delete b.dataset.callarm; b.innerHTML=was; b.classList.remove("armed");
     if(al)b.setAttribute("aria-label",al) } },12000) }
 function callNeedsSecond(b,ev){
   if(!live||!live.ask||!b||!b.dataset)return false;
-  const t=Date.now();
+  const t=tapAt(ev);
   if(b.dataset.callarm){ if(t-(+b.dataset.callarm||0)<CALL_ARM_FLOOR)return true; delete b.dataset.callarm; return false }
   const x=ev&&ev.clientX!=null?ev.clientX:null, y=ev&&ev.clientY!=null?ev.clientY:null;
   if(x==null||y==null||(!x&&!y))return false;              // a keyboard answer, or a scripted click with no point
   if(!callInHot(x,y))return false;
   const o=((live.ask.dp&&live.ask.dp.opts)||[]).filter(q=>String(q[0])===String(b.dataset.call))[0];
-  callArmInPlace(b,o?String(o[1]):"this call"); return true }
+  /* asked once a call: whoever has been told to tap again has seen the card, and a tap on another answer after it is his choice */
+  if(live.ask.told&&t-live.ask.told>600)return false;
+  live.ask.told=t; callArmInPlace(b,o?String(o[1]):"this call",t); return true }
 // round 108: a sport's extra live instructions (soccer: all-out attack, park the bus), engine 22
 function liveExtra(){ return typeof LIVE_EXTRA!=="undefined"&&(typeof ENGINE_V==="undefined"||ENGINE_V>=22)?LIVE_EXTRA:{} }
 function livePlanOk(p){ return !!(PLANS[p]||liveExtra()[p]) }
@@ -5040,7 +5044,7 @@ function render0(){
     if(live.ask){
       // a call ignores taps for 0.7 s after it appears: at Very fast the 25' call came up under a tap meant for the
       // game, took it as an answer, and graded a call the player never made (Grokbot, soccer: five matches)
-      document.querySelectorAll("[data-call]").forEach(b=>b.onclick=ev=>{ if(live&&live.ask&&Date.now()-(live.ask.at||0)<700)return;
+      document.querySelectorAll("[data-call]").forEach(b=>b.onclick=ev=>{ if(live&&live.ask&&tapAt(ev)-(live.ask.at||0)<700)return;
         if(callNeedsSecond(b,ev))return;   // it landed where a control was: a second tap, not a graded call
         answerLive(b.dataset.call) });
       // on a phone the answers can sit below the evidence: a pinned button says how many and jumps to them,

@@ -54,7 +54,7 @@ let bad=0; const ok=(k,c,m)=>{ran[k]++; if(!c){bad++; hurt[k]++; if(bad<=14)cons
     if(pick.hit.length&&!didHot){ didHot=true; hot++;
       const h=pick.hit[0];
       await pg.mouse.click(h.p.x,h.p.y); await pg.waitForTimeout(240);
-      const r1=await pg.evaluate(()=>({ask:!!(live&&live.ask),
+      const r1=await pg.evaluate(()=>({ask:!!(live&&live.ask),n:(live&&live.replay||[]).length,
         armed:[...document.querySelectorAll('.callbtn')].filter(b=>b.dataset.callarm).map(b=>(b.textContent||'').trim().slice(0,30))}));
       ok('blocked',r1.ask,`${id}: the pixel of "${h.p.t}" came to hold the call "${h.call}", and tapping it 900 ms after the call appeared answered the call`);
       ok('label',r1.ask&&r1.armed.length>0&&/Tap again/.test(r1.armed[0]||''),
@@ -64,8 +64,9 @@ let bad=0; const ok=(k,c,m)=>{ran[k]++; if(!c){bad++; hurt[k]++; if(bad<=14)cons
       await pg.waitForTimeout(320);        // past the 250 ms floor
       await pg.mouse.click(h.p.x,h.p.y); await pg.waitForTimeout(260);
       /* answerLive records the answer in two places: live.replay, and S.calls under the game's key */
-      const r2=await pg.evaluate(()=>({ask:!!(live&&live.ask),
-        last:(live&&live.replay&&live.replay.length)?String(live.replay[live.replay.length-1]):''}));
+      /* the answer the tap gave, not the last on the list: the assistant can take the call after it at once, and his was read as a wrong grading (25 December 2026, pro basketball) */
+      const r2=await pg.evaluate(n=>({ask:!!(live&&live.ask&&live.replay.length<=n),
+        last:(live&&live.replay&&live.replay.length>n)?String(live.replay[n]):''}),r1.n);
       ok('second',!r2.ask,`${id}: a second tap on the armed "${h.call}" still did not answer the call`);
       /* and it answered with the option that was tapped, not a neighbour: the whole point is that the game records
          what the player pressed */

@@ -157,7 +157,7 @@ const HL_SPORT=(function(){
     if(held){ qx+=(b.home?1:-1)*r*0.15; qy+=r*0.75 }
     hlBall(x,qx,qy,r*0.62,M3.rec&&b.air?1.35/((M3.world&&M3.world.mx)||0.03):bo,null,{fill:"#E8702A",ring:"#2a1406"});
     const Hd=hlHeld(), hs=Hd?Hd.h:live.eng.h, as=Hd?Hd.a:live.eng.a, SG=typeof SEGS!=="undefined"?SEGS:8, q=Math.min(4,Math.floor(live.drives.length*4/SG)+1);
-    hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||(BB.quarters?"Q"+q:q>2?"2nd":"1st")});
+    hlBug(x,W,H,{home:g.home,away:g.away,hs:hs,as:as,hk:kits[0],ak:kits[1],clock:(Hd&&Hd.clock)||(typeof m3PgClk==="function"&&m3PgClk())||(BB.quarters?"Q"+q:q>2?"2nd":"1st")});
   }
   /* ---- round 101: the full match, possession by possession (Ian: "as realistic as possible ... in Football Manager I
      would do this all the time") ----

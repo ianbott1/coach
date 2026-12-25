@@ -307,8 +307,12 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
   const hpWho=(S,s)=>S&&S.an&&S.an[s]?S.an[s][1]:HP_POS[s];
   // where the six stand for a puck at (a,y) in the frame of the side with it (0 its own end), the other side between it and its net
   let hpSys=null;   /* the two sides' systems in the stretch on the picture, home first */
-  function hpSysOf(L,d){ const e=d&&d._sys||(L&&L.eng&&L.eng.S&&L.eng.S.home?[L.eng.S.home.sys,L.eng.S.away.sys]:null); return hpSys=hpDraw.plain?null:e }
-  function hpShape(a,y,s){ if(HP34()&&!hpDraw.old)return hkShape(a,y,hpSys&&s!=null?hpSys[s]:null,hpSys&&s!=null?hpSys[1-s]:null); const lane=v=>0.5+(v-0.5)*(typeof ENGINE_V!=="undefined"&&ENGINE_V>=34?1.06:0.92);   // round 121: the wide men nearer the boards
+  function hpSysOf(L,d){ const e=d&&d._sys||(L&&L.eng&&L.eng.S&&L.eng.S.home?[L.eng.S.home.sys,L.eng.S.away.sys]:null); hpSys=hpDraw.plain?null:e; hpWay=hpSys&&hpDraw.plan!==0?hpWayOf(L,d):null; return hpSys }
+  /* your instruction, as the men stand it (25 December 2026, Muse: "an instruction visibly changes the shape within one possession"; measured, the three plans stood the men in the same places to a point). Clog it up and
+     Lock it down set the 1-3-1 off the puck and hold a man back on it; Skate with them and Pour it on send two in and bring the line up. Yours alone: theirs shows their own system, which is yours to read */
+  let hpWay=null;
+  function hpWayOf(L,d){ if(!L||!L.g)return null; const di=d&&L.drives?L.drives.indexOf(d):(L.drives||[]).length, my=L.h2h?null:typeof S!=="undefined"&&S?S.myTeam:null; return ["home","away"].map((sd,i)=>{ if(my&&L.g[sd]!==my)return null; let v=L.args?L.args[i+2]:null; (L.pm||[]).forEach(x=>{ if(x[1]===sd&&x[0]<=Math.max(0,di)&&!/^(sub|act):/.test(String(x[2])))v=x[2] }); return v==="aggressive"||v==="sit"?"trap":v==="safe"||v==="push"?"forecheck":null }) }
+  function hpShape(a,y,s){ if(HP34()&&!hpDraw.old)return hkShape(a,y,hpSys&&s!=null?(hpWay&&hpWay[s])||hpSys[s]:null,hpSys&&s!=null?(hpWay&&hpWay[1-s])||hpSys[1-s]:null); const lane=v=>0.5+(v-0.5)*(typeof ENGINE_V!=="undefined"&&ENGINE_V>=34?1.06:0.92);   // round 121: the wide men nearer the boards
     let A=[[0.08,0.5+(y-0.5)*0.1],[Math.max(0.06,a-0.2),lane(0.32)],[Math.max(0.06,a-0.18),lane(0.68)],[Math.min(0.9,a+0.03),0.5+(y-0.5)*0.45],[Math.min(0.92,a+0.07),lane(0.18+(y-0.5)*0.25)],[Math.min(0.92,a+0.07),lane(0.82+(y-0.5)*0.25)]];
     if(a>0.66){ A[1]=[0.67,lane(0.3)]; A[2]=[0.67,lane(0.7)]; A[3]=[0.8,0.5+(y-0.5)*0.35]; A[4]=[0.86,lane(0.22+(y-0.5)*0.4)]; A[5]=[0.86,lane(0.78+(y-0.5)*0.4)] }
     const d=Math.min(1,Math.max(0,(a-0.3)/0.5)), back=hlLerp(0.55,0.9,d);
@@ -545,7 +549,7 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
         /* a skater carries his speed: one curve through his points (24 December 2026). Eased from point to point he stopped dead at each, seventeen times a minute, and a winger's lean to the boards came on in one step */
         cr=(k,e,F)=>{ const a=F(k-1), b=F(k), c=F(k+1), g=F(k+2); return b+0.5*e*(c-a+e*(2*a-5*b+4*c-g+e*(3*(b-c)+g-a))) };
       pos=pos.map((A,si)=>A.map((q,i)=>{ if(i===0)return q; const per=(old?1.1:2)+((strHash("hkp|"+si+"|"+i)>>>0)%1400)/1000, t=gs/per+i*0.41+si*0.73, k=Math.floor(t), e=t-k, sm=e*e*(3-2*e), out=q[1]<0.5?-1:1, bd=i===4||i===5||i===1||i===2;
-        if(!old){ const ro=hpSys&&hpSys[si]==="trap"?0.35+0.65*has[si]:1; /* a side sitting in a trap holds its lanes */ return [q[0]+cr(k,e,n=>hz(n,si,i))*0.1*ro,Math.max(0.03,Math.min(0.97,q[1]+cr(k,e,n=>hz(n+5003,si,i))*0.18*ro+(bd?Math.max(0,cr(k,e,n=>hz(n+911,si,i)))*0.07*out*Math.min(1,Math.abs(q[1]-0.5)*8)*ro:0)))] }
+        if(!old){ const ro=hpSys&&((hpWay&&hpWay[si])||hpSys[si])==="trap"?0.35+0.65*has[si]:1; /* a side sitting in a trap holds its lanes */ return [q[0]+cr(k,e,n=>hz(n,si,i))*0.1*ro,Math.max(0.03,Math.min(0.97,q[1]+cr(k,e,n=>hz(n+5003,si,i))*0.18*ro+(bd?Math.max(0,cr(k,e,n=>hz(n+911,si,i)))*0.07*out*Math.min(1,Math.abs(q[1]-0.5)*8)*ro:0)))] }
         const wx=hlLerp(hz(k,si,i),hz(k+1,si,i),sm)*0.05, wy0=hlLerp(hz(k+5003,si,i),hz(k+5004,si,i),sm)*0.08, board=bd?Math.max(0,hz(k+911,si,i))*0.07*out:0;
         return [q[0]+wx,Math.max(0.03,Math.min(0.97,q[1]+wy0+board))] })) }
     else if(rt){ const gs=(d.seg*5+f*5)*60; pos=pos.map((A,si)=>A.map((q,i)=>i===0?q:[q[0]+Math.sin(gs*0.75+i*2.1+si*1.3)*0.04,q[1]+Math.sin(gs*1.1+i*1.7+si*0.7)*0.075])) }
