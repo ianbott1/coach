@@ -9070,7 +9070,18 @@ computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:4
   (`fp-dump`, `fp-compare`: 14 of 14). `boxscores` fails 6 of 51, the same six on the live pages. `regressions` fails 5: college basketball's healthy backup (1703 to 1675),
   the chance shown in college football (Notre Dame, 31% shown, 24% won) and baseball (Cincinnati, 46% and 36%), soccer's sim-ahead stops, and college football's milestone
   under "has fired you". The live pages fail the same five with the same numbers. `fb-trench` not run again.
-- **Real movement data, checked for licence** (25 December, from Ian's two links). Usable: SkillCorner open data (MIT): 10 A-League matches of tracking at 10 a second, and 29 body
+### 25 December, evening: soccer moves as real sides do; three testers on round 177 (branch `soccer-real-movement`, engine 59 unchanged)
+- **Soccer** (`src/soccer/71_real.js`): where the twenty stand comes from a shape fitted to 20 real matches plus 180 real passages of 24 s. `test/sc-real.js` holds 16 measures inside the lowest and
+  highest real match (`tools/measure/sc-real.py` remakes the ranges); round 177 fails 13. Not yet real: a marker moving with his man 0.29 to 0.32 (real 0.46), a side moving as one 0.55 (real 0.72).
+  The first picture of a five-minute stretch costs about 29 ms here (5 before). Credit and the MIT notice are in `test/sc-real-ranges.json`.
+- **Ball size** is taken after the camera (`97_match3d.js`): it used the last picture's, wrong at every cut. **Goalies** get 1.4 m after they are put in the crease, not before.
+- **No graphics chip:** a call, title or result scene is drawn three times and holds still (`m3AskDue`); clicks waited 2.6 s behind the queue.
+- **Win chance in the archive** travels with the game (`_pre`). **Start over** asks in its own box and keeps a copy.
+- **Next engine (59.5):** pro basketball 95.5 pace, 0.36 non-shooting fouls; nobody under fire or in a press crisis before five games.
+- **Data for other sports:** basketball ready (SkillCorner/opendata-basketball, MIT, 10 games at 25 a second). Hockey: Big Data Cup 2025 and 2026 state no licence, so ask Stathletes. Football: Big Data
+  Bowl is non-commercial and can't be redistributed. Baseball: SMT is for entrants only.
+- The list from the three reports: `docs/FEEDBACK-2026-12-25-round177.md`.
+- **Real movement data, checked for licence** (25 December, from Ian's two links). Usable: SkillCorner open data (MIT): 20 A-League matches of tracking at 10 a second, and 29 body
   joints a player at 25 a second for two of them (huggingface.co/datasets/SkillCorner/opendata-bodypose, 0.6 GB zipped each); its 12 s sample reads cleanly here, joint error about 11 cm.
   Not usable while Coach may earn money: MLSE's SPL-Open-Data (free throws, goalie saves) and OpenBiomechanics, both CC BY-NC-SA. The 2015-16 NBA tracking logs have no licence from the NBA.
   GOAT-BENCH (CC BY 4.0) holds scores and per-player summary numbers, no movement we could play back.

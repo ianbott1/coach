@@ -1690,7 +1690,7 @@ function archiveSeason(){
     const my=S.myTeam, yr=SEA.year, games=[];
     const take=(g,w)=>{ if(!g||g.hp===undefined)return;
       if(g.home!==my&&g.away!==my)return;
-      const c=Object.assign({},g); c._w=w; games.push(c) };
+      const c=Object.assign({},g); c._w=w; const k=S.planPre&&w!=null&&S.planPre[planPreKey(w,g.cup?1:0)]; if(k&&k.c!=null)c._pre={c:k.c,v:k.v||0}; games.push(c) };
     (SEA.weeks||[]).forEach((W,wi)=>{ if(W&&W.games)W.games.forEach(g=>take(g,wi)) });
     try{ postGames().forEach(g=>take(g,(g&&g.week!==undefined)?g.week:null)) }catch(e){}
     if(!games.length)return;
@@ -2110,7 +2110,7 @@ function gpWinChart(g,w){ const D=g.drives||[]; if(!D.length||typeof liveChance!
      the prior moves from the card's figure at kickoff to the plan's as the game is played, so the first reading gives
      nothing away and the late points, where the prior counts, are the plan's. The chart now blends the same way, so
      all four surfaces agree. A game that is not yours has one prior and is drawn exactly as before. */
-  const kept=S.planPre&&S.planPre[planPreKey(w,g.cup?1:0)];
+  const old=g._w!==undefined, kept=old?g._pre:S.planPre&&S.planPre[planPreKey(w,g.cup?1:0)];   /* a game out of the archive has its own; one kept before 25 December 2026 has none, and says nothing */
   let pre0=pre;
   if(kept&&kept.c!=null&&(g.home===S.myTeam||g.away===S.myTeam)){ const mine=g.home===S.myTeam, c=kept.c/100, k=planCardPct(kept)/100;
     pre=[mine?c:1-c,0]; pre0=[mine?k:1-k,0] }
@@ -2120,11 +2120,12 @@ function gpWinChart(g,w){ const D=g.drives||[]; if(!D.length||typeof liveChance!
     const c=i===D.length-1?(g.hp>g.ap?1:g.hp<g.ap?0:0.5):liveChance(sc[0]-sc[1],tau,blend(tau),sig,poss); const p=Array.isArray(c)?c[0]+(c[1]||0)/2:c;
     pts.push([Math.min(1,1-tau),p]) });
   /* your side's chance, home or away (Grokbot, 24 December 2026: "start 22% Washington" under Detroit's own game) */
+  const start=Math.round((g.away===S.myTeam?1-pre0[0]-(pre0[1]||0):pre0[0])*100);   /* to win, as the card and the live bar say it: the line itself counts a draw as half (Grokbot: soccer's 13% and 26%) */
   const flip=g.away===S.myTeam, up=flip?g.away:g.home, dn=flip?g.home:g.away; if(flip)pts.forEach(q=>q[1]=1-q[1]);
   const W=600,Hh=150,x=t=>(t*W).toFixed(1),y=p=>((1-p)*Hh).toFixed(1), path=pts.map((q,i)=>(i?"L":"M")+x(q[0])+","+y(q[1])).join(" ");
   return `<div class="gpwin"><div class="gpwinlab"><span>${esc(up)}</span><span>win chance through the game</span></div>
     <svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" class="gpwinsvg" role="img" aria-label="${esc(up)}'s chance to win through the game"><line x1="0" y1="${Hh/2}" x2="${W}" y2="${Hh/2}" class="gpmid"/><path d="${path}" class="gpline1" vector-effect="non-scaling-stroke"/></svg>
-    <div class="gpwinlab"><span>${esc(dn)}</span><span>start ${Math.round(pts[0][1]*100)}% ${esc(tAb(up))}${kept?"":" (about: from the rosters now)"}</span></div></div>` }
+    <div class="gpwinlab"><span>${esc(dn)}</span><span>${old&&!kept?"":`start ${start}% ${esc(tAb(up))}${kept?"":" (about: from the rosters now)"}`}</span></div></div>` }
 /* round 121: the recap at the top of the game page: the newspaper line, your game's big moments, and each side's best
    performers from the box (statProd, the awards' own measure, on the game's line) */
 /* round 174 (Grokbot's goal, 0 of 70 names opened from a game page): every man in the box, among the top performers and
@@ -3356,6 +3357,11 @@ function planPreKeep(step,half,ug){ if(!PLANLINE_ON||!planAmpV()||typeof PLAN_LE
   let q=null; try{ q=planPreNow(ug) }catch(e){ q=null } if(!q)return;
   const K=S.planPre=S.planPre||{}, y=SEA.year+":"; Object.keys(K).forEach(k=>{ if(k.indexOf(y)!==0)delete K[k] });   // this season only
   K[planPreKey(step,half)]=q }
+/* 25 December 2026 (Grokbot: 43% on the hub, 67% on the game's own chart in the archive): a game simmed ahead keeps the card's figure too, and archiveSeason puts it on the game, so the chart starts where the hub did
+   for as long as the game is kept */
+function planPreSim(){ try{ if(!PLANLINE_ON||isHotSeat()||!SEA||!SEA.roster)return; const g=cardGame(S.myTeam); if(!g||(g.week!==undefined&&g.week!==SEA.step))return;
+  const opp=g.home===S.myTeam?g.away:g.home, w=planFree(()=>LEAGUE.wdl?LEAGUE.wdl(S.myTeam,opp,g.home===S.myTeam,!!g.neutral)[0]:winProb(S.myTeam,opp,g.home===S.myTeam,!!g.neutral));
+  const K=S.planPre=S.planPre||{}, y=SEA.year+":"; Object.keys(K).forEach(k=>{ if(k.indexOf(y)!==0)delete K[k] }); K[planPreKey(SEA.step,SEA.half)]={p:"balanced",c:pctShown(w),v:0,sim:1} }catch(e){} }
 /* round 137 (Grokbot, every game on a non-balanced plan): this line used to quote the plan's own chance as "N% to
    win, before the game" beside a card that showed the chance before any plan, because oddsHTML takes its figure under
    planFree so the card cannot move as the player clicks plans (round 110's rule, and the flat card stays). Two
@@ -3373,7 +3379,7 @@ function planCardPct(q){ return q&&q.c!=null?q.c-(q.v||0):null }
    which is Ian's rule ("the game never tells the player which plan is best"). It says what you did. */
 const PLANLINE_RANKS=false;
 function planLineHTML(step,half){ if(!PLANLINE_ON||step===undefined||step===null||!S.planPre)return "";
-  const q=S.planPre[planPreKey(step,half)]; if(!q||!PLANS[q.p]||planFor(step,half)!==q.p)return "";   // simmed ahead on your assistant's plan: no line
+  const q=S.planPre[planPreKey(step,half)]; if(!q||q.sim||!PLANS[q.p]||planFor(step,half)!==q.p)return "";   // simmed ahead on your assistant's plan: no line
   const nm=k=>esc(livePlanLabel(k)), jw=w=>/^as /.test(w)?" "+w:": "+w;
   let t="";
   const mid=(S.planMid&&S.planMid[callKey(step)+(half?"#1":"")])||[], mine=mid.filter(x=>x&&livePlanOk(x[2]));
@@ -3416,6 +3422,7 @@ function attentionHTML(my){
     // a losing run puts an ordinary assistant under fire, not a good one ("SACK HIM" for a +24
     // after an 11-3 year: Grokbot); a poor one is under fire whatever the record
     if(st[my].q>-25&&!(shortfall&&st[my].q<10))return;
+    if(ENGINE_V>=59.5&&w+l+(SEA.rec[my][2]||0)<Math.min(5,LEAGUE.weeks>>1))return;   /* 25 December 2026 (Instinct: "under fire" after a 3-1 win in the first game): five games before anybody is */
     if(S.keepStaff&&S.keepStaff[SEA.year+":"+side+":"+st[my].n])return;   // round 107: you said keep him
     out.push({k:"staff",side:side,
       h:`Your ${SPORT.staff[side].long} is under fire`,
@@ -4634,7 +4641,7 @@ function simAhead(){
   const from=SEA.step, snap=digestSnap();
   S.plans=S.plans||{};
   while(SEA.step<sk.to&&SEA.phase==="week"){
-    { const ap=planDef()||(ENGINE_V>=12?"auto":"balanced"); S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap }   /* round 151: your standing order, if you set one */   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
+    { const ap=planDef()||(ENGINE_V>=12?"auto":"balanced"); S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap } planPreSim();   /* round 151: your standing order, if you set one */   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
     SEA.advance(); clinchAfter(); S.steps++;
   }
   paneToResult(); flash={type:"digest",from:from,to:SEA.step,snap:snap};
@@ -4753,7 +4760,7 @@ function simRun(to){
        missing. tdLastOpen() already knew which step that is; guard on LEAGUE.trade, which both colleges lack. */
     if(SEA.step>from&&LEAGUE.trade&&simStops().deadline!==false&&typeof tdLastOpen==="function"&&SEA.step===tdLastOpen()){why="deadline";break}
     const h0=hurtCount(my), st0=streakOf(my), so0=starsOutForSeason(my); if(SEA.step===from)newDecision(my);   // what's on screen now isn't news
-    { const ap=planDef()||(ENGINE_V>=12?"auto":"balanced"); S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap }   /* round 151: your standing order, if you set one */   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
+    { const ap=planDef()||(ENGINE_V>=12?"auto":"balanced"); S.plans[planKey(SEA.step,SEA.half)]=ap; SEA.plan=ap } planPreSim();   /* round 151: your standing order, if you set one */   // round 89: simming ahead leaves the plan to your assistant (the one your roster suits)
     SEA.userTeam=my; SEA.featured=(S.featured===undefined?null:S.featured); SEA.deploy=S.deploy||null; SEA.tac=S.tac||null;
     SEA.advance(); clinchAfter(); S.steps++;
     if(SEA.phase!=="week")break;

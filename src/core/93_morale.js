@@ -433,7 +433,7 @@ function talkText(T){
   if(T.n&&!p&&T.k!=="press")return {h:"",b:""};
   const res=T.won?"win":T.lost?(LEAGUE.draws?"defeat":"loss"):"draw";
   switch(T.k){
-    case "press": return {h:T.owned?`The press, after ${esc(T.opp)} again`:T.po?"The press, after a play-off game":T.up?(T.won?"The press want the upset story":"The press smell a crisis"):T.run?`The press, after ${T.run} straight ${T.won?"wins":"defeats"}`:`The press, after the ${esc(T.opp)} game`,
+    case "press": return {h:T.owned?`The press, after ${esc(T.opp)} again`:T.po?"The press, after a play-off game":T.up?(T.won?"The press want the upset story":ENGINE_V>=59.5&&SEA&&SEA.rec&&SEA.rec[S.myTeam]&&SEA.rec[S.myTeam].reduce((q,v)=>q+(+v||0),0)<5?"The press want to know what went wrong":"The press smell a crisis"):T.run?`The press, after ${T.run} straight ${T.won?"wins":"defeats"}`:`The press, after the ${esc(T.opp)} game`,
       b:T.owned?`Microphones after the ${res} against ${esc(T.opp)}, who have now taken ${T.ol} of your ${T.on} meetings. Everyone in the room knows the number. What you say reaches them and the stands.`
         :`Microphones after the ${res} against ${esc(T.opp)}. What you say reaches the dressing room and the stands.`};
     case "decider": return {
