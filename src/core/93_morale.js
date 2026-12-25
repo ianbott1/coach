@@ -89,9 +89,10 @@ function moraleEdge(sea,t,home){
   return e }
 /* the summer: a happy, professional player grows a touch faster; a miserable one stalls (each league's aging adds it) */
 function moraleDev(p){
-  if(!PEOPLE_ON||!p||p.moC==null)return 0;
+  const fm=typeof formDev==="function"?formDev(p):0;   // engine 59.5: how he played this season (97_form)
+  if(!PEOPLE_ON||!p||p.moC==null)return fm;
   const t=traitsOf(p);
-  return Math.max(-0.8,Math.min(0.8,(p.moC-60)/40*0.5+(t.pr-10)/10*0.3+(p.mentor?0.4:0))) }
+  return fm+Math.max(-0.8,Math.min(0.8,(p.moC-60)/40*0.5+(t.pr-10)/10*0.3+(p.mentor?0.4:0))) }
 
 /* after every game (Season._resolve): queued, and read at the step's end */
 function pplNote(sea,r){

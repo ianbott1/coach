@@ -24,6 +24,8 @@ function m3CFoul(x,W,H,w,sig,u){ const q=sig.who; if(!q)return false; let C=M3C.
     C=M3C.f={id:sig.id,nm:p.n,why:"Penalty: "+String(sig.a||"").split(":")[0].toLowerCase(),no:q.no,line:"",sub:sig.b||"",ink,im:null}; setTimeout(()=>{ try{ const k="card|"+p.n+"|"+ink+"|"+p.age; let u9=M3PH.by.get(k); if(!u9){ u9=m3Photo(p.n,ink,p.age); M3PH.by.set(k,u9) } const i=new Image(); i.onload=()=>{ C.im=i }; i.src=u9 }catch(e){} },10) }
   m3CPaint(x,W,H,C,u*0.35,9); return true }
 function m3CDraw(x,W,H,w,T,RP,cm){ if(!RP)m3CTick(w); const C=M3C.c; if(!C||RP||typeof live==="undefined"||M3C.g!==live)return; const t=T-C.t; if(t<0)return; if(t>M3C_S){ M3C.c=null; return } if(cm&&(cm.k==="near1"||cm.k==="tmo"||cm.k==="ft"||cm.k==="open")){ if(t<0.5)C.t=T; return }
+  /* the ball is dead, then in play again: the card has had its moment and gets out of the way (it sat over a whole fumble and the snap after it) */
+  { const h=(M3.show&&M3.show.hint)||{}, q=!!(h.pre||h.pitch||h.cut||h.fo||h.ft)||HL.cur==null; if(q)C.q=1; else if(C.q&&t>1.6&&t<M3C_S-0.35)C.t=T-(M3C_S-0.35) }
   if(!C.said&&t>0.4){ C.said=1; if(typeof voxCard==="function")voxCard(C) }
   m3CPaint(x,W,H,C,t,M3C_S) }
 function m3CPaint(x,W,H,C,t,S0){ const u=1-Math.pow(1-m3ck(t/0.35,0,1),3), o=m3ck((S0-t)/0.3,0,1), f=Math.max(13,Math.round(W/46)), g=Math.max(10,Math.round(W/70)), ph=Math.round(f*4.1), l=Math.round(W*0.03), y=Math.round(H*0.8-ph), F1=`800 ${Math.round(f*1.12)}px 'Barlow Condensed',Impact,sans-serif`, F2=`500 ${g}px 'Barlow',system-ui,sans-serif`, F3=`700 ${Math.round(f*0.86)}px 'Barlow Condensed',Impact,sans-serif`;

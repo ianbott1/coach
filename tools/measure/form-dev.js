@@ -1,0 +1,14 @@
+/* Does a season's marks move a man's summer (src/core/97_form.js, engine 59.5)? Paired: the same season played on this build and on one with the dose set to nothing (DIST0), then
+   each man's change in rating on one less his change on the other, against sfm*formAge. The slope is the dose that survives the ceilings. Also: do good clubs' men get better marks?
+     ENGINE_NOW=59.5 DIST=<build> DIST0=<build with p.sfm*0> node tools/measure/form-dev.js <page> <team> [seeds] */
+const path=require('path'), {load}=require('../../test/harness.js'), [,,f,t,sd='5']=process.argv;
+function run(dir,seed){ const A=load({file:path.join(path.resolve(dir),f+'.html'),expose:['SEA','U','S','LEAGUE','ENGINE_V','newDynasty','openOffseason','commitOffseason','NAMES','POS','formDev','formAge']}); A.newDynasty(t,seed,'T'); let n=0; while(A.SEA.phase!=='done'&&n++<3000)A.SEA.advance();
+  const wp={}; A.NAMES.forEach(c=>{ const r=A.SEA.rec[c]; wp[c]=r[0]/Math.max(1,r[0]+r[1]+((A.SEA.drw&&A.SEA.drw[c])||0)) });
+  const b=new Map(), dup=new Set(), key=p=>p.n+'|'+p.p; A.NAMES.forEach(c=>(A.U.roster[c]||[]).forEach(p=>{ if(!p)return; const k=key(p); if(b.has(k))dup.add(k); b.set(k,{r:p.r,c}) }));
+  A.openOffseason(); for(let i=0;i<6&&A.S.off;i++){ const O=A.S.off; if(O.act&&O.act.userOpen&&O.move===null)O.move=A.S.myTeam; if(A.LEAGUE.ui.offseasonBlock&&A.LEAGUE.ui.offseasonBlock()!==null&&O.picks&&O.picks.resign)Object.keys(O.picks.resign).forEach(k=>O.picks.resign[k]=false); A.commitOffseason() }
+  const M=new Map(); A.NAMES.forEach(c=>(A.U.roster[c]||[]).forEach(p=>{ if(!p||p.sfm==null)return; const k=key(p), q=!dup.has(k)&&b.get(k); if(q)M.set(k,{d:p.r-q.r,s:p.sfm,w:A.formAge(p),x:A.formDev(p),wp:wp[q.c]}) })); return M }
+const P=[]; sd.split(',').forEach(s=>{ const a=run(process.env.DIST,+s), z=run(process.env.DIST0,+s); a.forEach((v,k)=>{ const u=z.get(k); if(u)P.push({...v,dd:v.d-u.d}) }) });
+const cor=(X,Y)=>{ const n=X.length, mx=X.reduce((a,b)=>a+b,0)/n, my=Y.reduce((a,b)=>a+b,0)/n; let xy=0,xx=0,yy=0; X.forEach((x,i)=>{ xy+=(x-mx)*(Y[i]-my); xx+=(x-mx)**2; yy+=(Y[i]-my)**2 }); return {b:xy/xx,r:xy/Math.sqrt(xx*yy),se:Math.sqrt(Math.max(0,yy-xy*xy/xx)/(n-2)/xx)} };
+const Y=P.filter(p=>p.w>0.05), c=cor(Y.map(p=>p.s*p.w),Y.map(p=>p.dd)), w=cor(P.map(p=>p.wp),P.map(p=>p.s)), near=P.filter(p=>Math.abs(p.dd)<=2).length/P.length, up=Y.filter(p=>p.s*p.w>0.6), dn=Y.filter(p=>p.s*p.w<-0.6), m=(a,k)=>a.length?(a.reduce((s,p)=>s+p[k],0)/a.length).toFixed(2):'-';
+const T=P.slice().sort((a,b)=>a.wp-b.wp), n3=Math.floor(T.length/3);
+console.log(f.padEnd(21),`men ${P.length}, paired within 2: ${(100*near).toFixed(0)}% | points a spread ${c.b.toFixed(2)} +/- ${c.se.toFixed(2)} | strong season ${m(up,'dd')} (${up.length}) poor ${m(dn,'dd')} (${dn.length}) | marks v club win%: r ${w.r.toFixed(2)}, form bottom/middle/top third ${m(T.slice(0,n3),'s')} ${m(T.slice(n3,2*n3),'s')} ${m(T.slice(2*n3),'s')}`);

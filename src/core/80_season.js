@@ -528,7 +528,7 @@ class Season{
     // the season's box scores live on this Season's roster copy; the careers
     // they feed belong to the universe's roster, so read one and write the other
     if(!u.roster||!this.roster)return;
-    u.carFix=1;
+    u.carFix=1; const FM=typeof formV==="function"&&formV()?formAll(this):null;
     NAMES.forEach(t=>{
       const live=this.roster[t]||[], keep=u.roster[t]||[];
       keep.forEach((pl,i)=>{
@@ -540,6 +540,7 @@ class Season{
         let li=live[i]&&live[i].n===pl.n?i:live.findIndex(x=>x&&x.n===pl.n); const src=li>=0?live[li]:null;
         // round 111: how he ended the season (where he starts the next from), his trust in you, a mentor this year
         if(src&&this.ppl&&src.mo!=null){ pl.moC=Math.round(src.mo); if(src.tr)pl.tr=src.tr; else delete pl.tr; if(src.mentor)pl.mentor=1; else delete pl.mentor }
+        if(FM){ const v=src?FM.get(src):null; if(v!=null)pl.sfm=Math.round(v*100)/100; else delete pl.sfm }
         if(!src||!src.st2)return;
         // round 136: a sport may bank the regular season only (sportBankStats: hockey's engine 44; its seasons ran to 109 games
         // with the playoffs in them, the schedule 84); a man with playoff games only banks nothing
