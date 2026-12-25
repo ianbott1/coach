@@ -9064,5 +9064,9 @@ computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:4
 - **Faces that differ, in all seven** (Ian: "they all kind of look the same"). They were within a millimeter or two of one head. `m3FaceMix`: five features a man are strong and the rest mild, plus his own face length, jaw, head width and nose length
   (`_len _jaw _wid _nose`, in `m3HeadMake`) and a resting expression; what widens a jaw or shrinks a chin adds up to only so much. Judge changes on a wall: `ZOOM=1 node tools/measure/m3-faces.js <page> <team> <out.png> 16 0`.
 - **Photos wear the club's own colour** (`m3RawInk`): they used the text colour, lightened for a dark page, so Boston's red caps were pink.
+- **Round 177's release checks** (25 December). Both footballs', soccer's and baseball's goldens re-recorded, short and long, with Ian's yes, for the weather; the first season of every long record equals the short one. The long records of
+  hockey and both basketballs MISMATCH in season 2 `screens` only, and the round 176 pages give the same three hashes, so this round moved nothing there: they are out of date since before 176, and re-recording needs Ian's yes.
+  No stops and no errors in 60 s of a full 3D match in each of the seven (`no-stop`). Pro football's picture costs 12 to 13 ms before and after the helmets. Fails as on the live pages: `boxscores` 6 of 51, `regressions`' healthy backup in
+  college basketball. `fb-trench` not run again.
 - **To do:** football's team page is crowded with 22 men on one field; make it a switch between offense and defense (Ian, 25 December).
 - **Trap:** this Mac's `xargs -I{}` leaves `{}` unreplaced in a command over 255 characters, and says nothing. Put the command in a script.
