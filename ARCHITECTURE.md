@@ -9047,7 +9047,7 @@ computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:4
   before, inside the last 20 cm of the bat now.
 - **Baskets go through the net.** The ball in flight took the shift of whoever stood under it, so 21 of 24 made highlight baskets missed the ring, by up to 1.04 m; dunks started again from the ring. Now 24 of 24 go through
   (`tools/measure/bb-through.js`). The net is knotted diamonds and swells round the ball.
-- **Faces:** the fine hair, beard strands and pores were switched on by the NAME of the camera shot; now also by how big a head is in the picture (`m3HeadPx`, over 46 points). A brim shades the brow and eyes. Costs about half a millisecond a picture (`tools/measure/head-fps.js`: pro basketball 16.8 to
+- **Faces:** the fine hair, beard strands and pores were switched on by the NAME of the camera shot; now also by how big a head is in the picture (`m3HeadPx`, over 46 points). A brim shades the brow and eyes (`vB.z` on a head: checked with it on and off). Costs about half a millisecond in the middle picture, up to 3 ms in the closest ones (`tools/measure/head-fps.js`: pro basketball 16.8 to
   17.3 ms, baseball 11.0 to 11.4); off where the machine is slow. Still to do: the short cut reads as a painted cap, brim edges are jagged in close-up, everyone wears the same expression.
 - **A dunker holds the rim.** The celebration took his arms the moment the basket counted, so he floated under the net with his hands down; it now waits until he has landed.
 - **3D switched itself off in every full pro basketball match tried (3 of 3), inside the first minute, live since Round 176.** At a side-out the man who throws in was looked for within 9 m of the spot; with nobody that near he was
