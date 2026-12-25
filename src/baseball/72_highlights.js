@@ -481,7 +481,7 @@ const HL_SPORT=(function(){
       else if(F.hold&&(pj!=null||t<0)){ const u=pt<5&&(pj!=null?pj:C.nPre)>0&&ovT==null?1-hlEase(Math.max(0,Math.min(1,(pt-0.2)/4.6))):hlEase(Math.max(0,Math.min(1,(pt-BS_DW-0.35)/0.95))); fpos[2]=bsL(F.hold,F[2],u) }
       // the batter in the box, the bat back; he swings as the ball gets there
       batSec=[pt-BS_DW-BS_WIND-fl,sw?1:0]; if(c.phase==="fly"&&sw&&c.s>0.6)swing=Math.min(1,(c.s-0.6)/0.4); else if(c.phase==="in"&&sw)swing=1;
-      if(pj!=null||t<0){ ball=c.ball; lift=c.lift; batOn=true; if(c.phase!=="set"&&!(c.after>1)){ const L=bsLoc(z,jj,o==="hbp"&&pj==null?"H":code,br); m3Hint({fly:[c.phase==="fly"?c.s:1,L[0],L[1],M3.rec&&q.p&&q.p!=="bullpen"?bsBend(bsPitchOf(q.p,pKey(q,d),jj),br):br,M3.rec&&q.p&&q.p!=="bullpen"?bsHump(bsPitchOf(q.p,pKey(q,d),jj)):0]}) }
+      if(pj!=null||t<0){ ball=c.ball; lift=c.lift; batOn=true; if(c.phase!=="set"&&!(c.after>1)){ const L=bsLoc(z,jj,o==="hbp"&&pj==null?"H":code,br); m3Hint({fly:[c.phase==="fly"?c.s:1,L[0],L[1],M3.rec&&q.p&&q.p!=="bullpen"?bsBend(bsPitchOf(q.p,pKey(q,d),jj),br):br,M3.rec&&q.p&&q.p!=="bullpen"?bsHump(bsPitchOf(q.p,pKey(q,d),jj)):0].concat(code==="X"||code==="F"?[-0.36]:[])}) }
         if(M3.rec&&!q.ibb){ const mk=[], at=j=>bsLoc(z,j,C.ps[j],bsBreak(z,j)); for(let j=0;j<jj;j++)mk.push([...at(j),C.ps[j]]); let sp=null; if(c.phase==="in"){ mk.push([...at(jj),code==="KC"?"C":code==="KS"?"W":code==="B4"?"B":code,c.after]); if(q.p&&q.p!=="bullpen")sp=bsPitchOf(q.p,pKey(q,d),jj) } m3Hint({zone:{mk,sp,a:c.after||0}}) }
         if(pj!=null&&c.phase==="in"&&code==="F"){ const v=Math.min(1,c.after/1.45), sd=(z>>>pj)&1?1:-1; ball=[0.5+sd*v*0.32,0.905-v*0.12]; lift=Math.sin(v*Math.PI)*0.06 }
         on.forEach((nm,i)=>{ if(nm)men.push({nm,p:along(i+1+leadAt(pt,i+1)),sl:i===0&&ovT!=null&&sld(ovT,0.72)}) });
@@ -633,12 +633,12 @@ const HL_SPORT=(function(){
       if(K==="go"&&i===gbTo){ const s=Math.min(1,Math.max(0,(t-tp)/(0.42-tp))); q=[hlLerp(p[0],p[0]+(HOME[0]-p[0])*0.12,s),hlLerp(p[1],p[1]+(HOME[1]-p[1])*0.12,s)] }
       if(K==="sf"&&i===1&&t>tl)q=[0.5,hlLerp(0.95,0.91,Math.min(1,(t-tl)/0.1))];
       const [px,py]=P(q[0],q[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",c.fn&&c.fn[i]?{num:c.fn[i][0],sub:c.fn[i][1]}:null); if(i===1&&(t<tp+0.03||K==="kk"))m3Pose("mitt"); if(i===0&&t<tp*0.5)m3Pose("pitch",0.85+t/tp*0.7) });
-    if(t<tp+0.02||K==="kk")m3Hint({pitch:1,fly:[Math.min(1,t/tp),0.06,0.8,0]}); if(K==="hr"&&t>tp)m3Hint({hr:[(t-tp)/(tl-tp),c.ft||395]});
+    if(t<tp+0.02||K==="kk")m3Hint({pitch:1,fly:[Math.min(1,t/tp),0.06,0.92,0,0].concat(K==="kk"||K==="cs"?[]:[-0.36])}); if(K==="hr"&&t>tp)m3Hint({hr:[(t-tp)/(tl-tp),c.ft||395]});
     // the batter and the runners, by name (round 70)
     const after=Math.max(0,(t-tp)/(1-tp)), hitN=c.e.hit||1;
     const trot=M3.rec&&K==="hr"&&t>tl+0.07, el3=M3.rec&&K==="hr"&&c.dur?Math.max(0,t-tp)*c.dur/1000+(M3.rp&&M3.rp.cel?M3.rp.el/1000:0):null; if(trot)m3Hint({trot:1});
     let bRun=el3!=null?Math.min(4,el3*6.2/27.4):K==="hr"?after*4:K==="hit"?after*Math.min(3,hitN):K==="sf"||K==="fo"?Math.min(0.7,after*1.4):K==="dp"||K==="go"?Math.min(0.95,after*1.3):0;
-    const [bxp,byp]=P(...along(bRun)); hlDot(x,bxp,byp,r,ink,"rgba(0,0,0,.6)",t>=tl&&c.kind!=="end"?c.nm:"",c.bno!=null?{num:c.bno,sub:c.nm}:{sub:c.nm}); m3Lid(); if(trot)m3CutTo(); if(bRun<0.02)m3Pose("bat",Math.max(0,(t-tp*0.55)/(tp*0.45)),[t-tp,1]);
+    const [bxp,byp]=P(...along(bRun)); hlDot(x,bxp,byp,r,ink,"rgba(0,0,0,.6)",t>=tl&&c.kind!=="end"?c.nm:"",c.bno!=null?{num:c.bno,sub:c.nm}:{sub:c.nm}); m3Lid(); if(trot)m3CutTo(); if(bRun<0.02)m3Pose("bat",Math.max(0,(t-tp*0.55)/(tp*0.45)),[(typeof hlClipMs==="function"&&c.dur?hlClipMs(c,tp,t):(t-tp)*(c.base||6000))/1000,1]); /* in seconds: as a part of the clip his swing came a sixth as fast up to the ball, and his stride and the turn of his hips were never seen (25 December 2026) */
     const runAt=(start,k,nm)=>{ const v=Math.min(4,start+k); if(v>=4)return; const [rx,ry]=P(...along(v)); hlDot(x,rx,ry,r,ink,"rgba(0,0,0,.6)","",nm?{sub:nm}:null); m3Lid() };
     const on=c.on&&c.on.length===3?c.on:null;
     if(on){ // the men who were on: the leading ones score, the rest move up behind them

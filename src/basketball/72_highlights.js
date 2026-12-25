@@ -318,7 +318,7 @@ const HL_SPORT=(function(){
       if(pbDraw.old)return t<0.28?{p:pass(att[me],def[a.st],t/0.28,"zz")}:{od:a.st};
       if(pbLane(d,pi)){ const T=Math.max(0.28,dist(att[me],def[a.st])/11); return t<T?{p:pass(att[me],def[a.st],t/T,"zz"),stl:a.st+1,lane:1}:{od:a.st} }
       /* poked away: it is on the floor for a moment, and he runs on to it */ const T=0.46, e=t/T, A=att[me], B=def[a.st]; return e<1?{p:[hlLerp(A[0],B[0]-0.03,e),hlLerp(A[1],B[1],e),0.95*(1-e)*(1-e)+0.12+0.8*Math.pow(Math.max(0,e-0.45)/0.55,2)],stl:a.st+1}:{od:a.st} }
-    if(a.t==="ft"){ const n=a.n, j=Math.min(n-1,Math.floor(ph*n)), T=aS/n, t=(ph*n-j-0.6)*T, ok=j<a.m, z=m3Shot(M(att[me]),ok,h4("f"+k+"|"+j)), f=ck((q.play?0.34:0.45)*T/-z.t0,0,1), P=z.P.map(q=>[q[0]*f].concat(q.slice(1))); if(t<P[0][0])return hold(P[0][0],t); if(t<0)return {p:F(m3Fly(P,t)),shot:1};
+    if(a.t==="ft"){ const n=a.n, j=Math.min(n-1,Math.floor(ph*n)), T=aS/n, t=(ph*n-j-0.6)*T, ok=j<a.m, z=m3Shot(M(att[me]),ok,h4("f"+k+"|"+j)), f=ck((q.play?0.34:0.45)*T/-z.t0,0,1), P=z.P.map(q=>[q[0]*f].concat(q.slice(1))); if(t<P[0][0])return hold(P[0][0],t); if(t<0)return {p:F(m3Fly(P,t)),shot:1,tr:-t};
       const last=j===n-1, L=P[P.length-1]; if(last){ if(ok)return {p:F(m3Drop(t)),mk:1}; return board(t,Math.min(0.62,0.32*T),L,def[q.play?4:0],{od:q.play?4:0}) }
       let g=0, gd=99; def.forEach((p,i)=>{ const m=Math.hypot(...M(p)); if(m<gd){ gd=m; g=i } }); const R=0.4*T, t1=0.52*R, t2=0.68*R, G0=M(def[g]); if(t<t1){ if(!ok)return board(t,t1,L,def[g],{od:g}); const m=m3Drop(t), e=hlEase(ck((t/t1-0.45)/0.55,0,1)); return {p:F([hlLerp(m[0],G0[0],e),hlLerp(m[1],G0[1],e),hlLerp(m[2],1.1,e)]),mk:1} } return t<t2?{od:g}:{p:pass(def[g],att[me],(t-t2)/(R-t2),"fb"+j)} }
     /* a shot: over at three quarters of the act, as the score has it */
@@ -614,13 +614,13 @@ const HL_SPORT=(function(){
         .forEach(([d,i],q)=>{ const tg=[sp[0]+(q?0.03:-0.03),sp[1]+(q?0.04:-0.04)]; att[i]=[hlLerp(att[i][0],tg[0],e*0.9),hlLerp(att[i][1],tg[1],e*0.9)] }) }
     const K3=typeof M3!=="undefined"&&M3.rec?(()=>{ const MX=28.65, MY=15.24, M=p=>[(p[0]-RIM[0])*MX,(p[1]-0.5)*MY], F=v=>[RIM[0]+v[0]/MX,0.5+v[1]/MY,v[2]], h=q=>((strHash("k3|"+(c.nm||"")+"|"+c.base+"|"+(c.m||"")+"|"+q)>>>0)%1000)/1000, sec=B0/1000, me=c.rec[n-1], z=m3Shot(M(c.W[n-1]),!!c.made,[h(1),h(2),h(3),h(4)]), s=(t-ts)*sec, f=Math.min(1,0.22*sec/-z.t0), t0=z.t0*f;
       if(s>=0){ if(c.made)return {p:F(m3Drop(s+cu*(c.base-B0)/1000)),mk:1}; const L=z.P[z.P.length-1]; return {p:F(s<0.95?m3Fly([[0,L[1],L[2],L[3]],[0.95,-2.2,(h(5)-0.5)*4,0.12]],s):[-2.2-(s-0.95)*1.1,(h(5)-0.5)*4,0.12+0.5*Math.abs(Math.sin((s-0.95)*4.6))*Math.exp(-(s-0.95)*1.2)])} }
-      if(s>=t0)return {p:F(m3Fly(z.P.map(q=>[q[0]*f].concat(q.slice(1))),s)),shot:1}; if(t>=tb*0.995||s>t0-0.42)return {oa:me,soon:me};
+      if(s>=t0)return {p:F(m3Fly(z.P.map(q=>[q[0]*f].concat(q.slice(1))),s)),shot:1,tr:-s}; if(t>=tb*0.995||s>t0-0.42)return {oa:me,soon:me};
       const f0=t/tb*(n-1), k=Math.min(n-2,Math.floor(f0)), w=f0-k, a=c.rec[k], b=c.rec[k+1]; if(a===b||w<0.42)return {oa:a}; if(w>0.86)return {oa:b}; return {p:m3Pass(att[a],att[b],(w-0.42)/0.44,Math.hypot((att[a][0]-att[b][0])*MX,(att[a][1]-att[b][1])*MY),h("b"+k)<0.2)} })():null;
     const r=Math.max(5,W/80), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
     // a name under each man, except where two stand close enough for the names to collide: there, only the attacker's
     const scr=att.map(p=>P(W,H,c,p[0],p[1])), crowd=(px,py)=>scr.some(q=>Math.abs(q[0]-px)<r*5&&Math.abs(q[1]-py)<r*2.6);
     def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]), q=c.dn&&c.dn[i]; hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)","",q?{num:q[0],sub:crowd(px,py)?"":q[1]}:null) });
-    att.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); const q=c.an&&c.an[i]; hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)",i===c.rec[n-1]&&t>=ts?c.nm:"",q?{num:q[0],sub:q[1]}:null); if(K3?K3.oa===i:i===own3)m3Own(); if(K3&&K3.soon===i)m3Part("s") }); m3Hint({kn:1,shot:K3?(K3.shot?1:0):t>=tb&&t<ts?1:0}); if(K3){ m3Hint({air:K3.p?1:0,mk:K3.mk?1:0}); const q=K3.p||att[K3.oa]; bx=q[0]; by=q[1]; z=K3.p?K3.p[2]/((M3.world&&M3.world.mx)||0.03)/W:0 }
+    att.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); const q=c.an&&c.an[i]; hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)",i===c.rec[n-1]&&t>=ts?c.nm:"",q?{num:q[0],sub:q[1]}:null); if(K3?K3.oa===i:i===own3)m3Own(); if(K3&&K3.soon===i)m3Part("s") }); m3Hint({kn:1,shot:K3?(K3.shot?1:0):t>=tb&&t<ts?1:0}); if(K3){ m3Hint({air:K3.p?1:0,mk:K3.mk?1:0,tr:K3.tr!=null?K3.tr:null}); const q=K3.p||att[K3.oa]; bx=q[0]; by=q[1]; z=K3.p?K3.p[2]/((M3.world&&M3.world.mx)||0.03)/W:0 }
     const [qx,qy]=P(W,H,c,bx,by); hlBall(x,qx,qy,r*0.62,z*W,null,{fill:"#E8702A",ring:"#2a1406"});
     if(cheer>=0){ const [cx,cy]=P(W,H,c,att[cheer][0],att[cheer][1]); hlCheer(x,cx,cy,r,ink,cu) }
     const top=c.last?"Last shot":c.m;

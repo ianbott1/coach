@@ -9040,5 +9040,15 @@ computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:4
   the same result 1 in 21 before, 21 in 21 after, and after a reload. A season in which the club never opens a match is identical, game for game (both footballs' seasons; soccer and baseball, the first 40 steps);
   opening a wet one, to watch or to skip, can change it, and the rest of that season with it (pro football: 46 other clubs' games of 272). It moves the fast goldens of the outdoor sports, whose walk plays the club's games live; with this switch alone off all four
   MATCH, and pro football's season is identical up to the first match in heavy weather. **Goldens not re-recorded: Ian's yes needed.**
+- **The swing, second pass** (Ian: "still doesn't look perfect"). The recording was right and four things hid it. (1) Highlights passed the time since contact as a share of the clip, not seconds, so up to the ball he
+  moved at about a sixth of his pace and the stride was never seen (`hlClipMs`; the full match was in seconds already). (2) The recorded turn of the hips, knees and feet was not drawn: the pelvis only slid his hip
+  joints, the knee was held to 0.2 and the foot always pointed at the plate (`A.mc.yaw`, on for the swing only; pitches, kicks and throws still lose theirs). (3) The clip's moment of contact is 0.055 s late.
+  (4) Every pitch flew to the mitt, 1.45 m behind the plate, and was hit after it: one that is struck now ends where it is met (`fly[5]`), and the bat, on the swing's own clock, is steered to it. Ball to barrel at contact: 1.6 m
+  before, inside the last 20 cm of the bat now.
+- **Baskets go through the net.** The ball in flight took the shift of whoever stood under it, so 21 of 24 made highlight baskets missed the ring, by up to 1.04 m; dunks started again from the ring. Now 24 of 24 go through
+  (`tools/measure/bb-through.js`). The net is knotted diamonds and swells round the ball.
+- **Faces:** the fine hair, beard strands and pores were switched on by the NAME of the camera shot; now also by how big a head is in the picture (`m3HeadPx`, over 46 points). A brim shades the brow and eyes. Costs about half a millisecond a picture (`tools/measure/head-fps.js`: pro basketball 16.8 to
+  17.3 ms, baseball 11.0 to 11.4); off where the machine is slow. Still to do: the short cut reads as a painted cap, brim edges are jagged in close-up, everyone wears the same expression.
+- **A dunker holds the rim.** The celebration took his arms the moment the basket counted, so he floated under the net with his hands down; it now waits until he has landed.
 - **To do:** football's team page is crowded with 22 men on one field; make it a switch between offense and defense (Ian, 25 December).
 - **Trap:** this Mac's `xargs -I{}` leaves `{}` unreplaced in a command over 255 characters, and says nothing. Put the command in a script.
