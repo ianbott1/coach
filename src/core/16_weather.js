@@ -208,6 +208,7 @@ function wxPaintTint(x,W,H){
    session, the field whitened 41 to 52% in heavy snow while the end zones whitened 1 to 14%, so the snow stopped
    dead at the goal lines. Any surface piece drawn after the tint calls this on its own rect. */
 function wxPaintTintRect(x,X,Y,W,H){
+  if(typeof M3!=="undefined"&&M3&&(M3.paint||M3.rec)){ const q=wxLiveNow(); if(q&&q.kind==="snow")return }   /* the 3D field has snow of its own lying on it */
   const w=(typeof wxLiveNow==="function")?wxLiveNow():null, s=wxSkin(w);
   if(!s||!(s.a>0)||!x)return false;
   try{ x.save(); x.globalAlpha=s.a; x.fillStyle=s.tint; x.fillRect(X,Y,W,H); x.restore() }catch(e){ return false }
