@@ -107,3 +107,12 @@ Built means built and run; the figure is what was measured. "By ear" or "by eye"
 | Soccer: lunges, barges, aerial duels, skill moves, passing kinds | built: 26 to 34 take-ons a match (4 before) |
 | Soccer: always shoot from a free kick just outside the box | not as asked: whether a shot comes is the engine's, so fouls right in front are drawn wider or deeper instead |
 | Baseball: swing, stride | built from recorded movement; first base in 4.3 s |
+
+## Added 25 December, from the trailer
+
+| Note | State |
+|---|---|
+| The home run swing looks weird | fixed in the game: the hit was turning the batter as if he had thrown the ball |
+| Celebrations are awkward, just jumping up and down | rebuilt in all seven: spike, knee slide, one-knee glide, arms round the scorer |
+| Weather fix, and a game in the snow | on; snow lies and falls in 3D |
+| Football's build-a-team page is crowded | TO DO: switch between offense and defense |

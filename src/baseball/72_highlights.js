@@ -638,7 +638,7 @@ const HL_SPORT=(function(){
     const after=Math.max(0,(t-tp)/(1-tp)), hitN=c.e.hit||1;
     const trot=M3.rec&&K==="hr"&&t>tl+0.07, el3=M3.rec&&K==="hr"&&c.dur?Math.max(0,t-tp)*c.dur/1000+(M3.rp&&M3.rp.cel?M3.rp.el/1000:0):null; if(trot)m3Hint({trot:1});
     let bRun=el3!=null?Math.min(4,el3*6.2/27.4):K==="hr"?after*4:K==="hit"?after*Math.min(3,hitN):K==="sf"||K==="fo"?Math.min(0.7,after*1.4):K==="dp"||K==="go"?Math.min(0.95,after*1.3):0;
-    const [bxp,byp]=P(...along(bRun)); hlDot(x,bxp,byp,r,ink,"rgba(0,0,0,.6)",t>=tl&&c.kind!=="end"?c.nm:"",c.bno!=null?{num:c.bno,sub:c.nm}:{sub:c.nm}); m3Lid(); if(trot)m3CutTo(); if(bRun<0.02)m3Pose("bat",Math.max(0,(t-tp*0.55)/(tp*0.45)));
+    const [bxp,byp]=P(...along(bRun)); hlDot(x,bxp,byp,r,ink,"rgba(0,0,0,.6)",t>=tl&&c.kind!=="end"?c.nm:"",c.bno!=null?{num:c.bno,sub:c.nm}:{sub:c.nm}); m3Lid(); if(trot)m3CutTo(); if(bRun<0.02)m3Pose("bat",Math.max(0,(t-tp*0.55)/(tp*0.45)),[t-tp,1]);
     const runAt=(start,k,nm)=>{ const v=Math.min(4,start+k); if(v>=4)return; const [rx,ry]=P(...along(v)); hlDot(x,rx,ry,r,ink,"rgba(0,0,0,.6)","",nm?{sub:nm}:null); m3Lid() };
     const on=c.on&&c.on.length===3?c.on:null;
     if(on){ // the men who were on: the leading ones score, the rest move up behind them

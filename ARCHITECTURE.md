@@ -9008,7 +9008,7 @@ out, `film-count.py` counts what was seen. Most faults below were invisible in s
 Where each note stands: the tables in `docs/FEEDBACK-2026-12-24-round175.md` and the three `-round176-*` files. All seven fast goldens MATCH on the final build.
 **What changes results waits for the next engine** (`ENGINE_V>=59.5`, tested with `ENGINE_NOW=59.5`): pro basketball's fouls and pace; a season's match ratings shaping
 development (`97_form.js`, `pl.sfm`; `pl.fm` is the older hot and cold); the assistants' three strengths; hockey's ice time from the game; the best starter on opening
-day; and the watched game's own weather. That last one is an old fault: since round 153 the game you WATCH in football, soccer and baseball is played under the last
+day; and (since switched on, see 25 December below) the watched game's own weather. That last one is an old fault: since round 153 the game you WATCH in football, soccer and baseball is played under the last
 computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:415`), which should follow the real kickoff the picture now shows.
 - **Files:** `97_around.js` (scores round the league; its own dice), `97_you3d.js` (your coach), `97_aides.js`, `97_watch.js` (how to watch, how long), `97_tele3d.js` (coach's view),
   `97_book.js`, `basketball/71_sets.js`, `hockey` and `soccer` boards (playbooks), `97_music.js` + `music/`, `hockey/77_ice.js` (tally off the picture), `baseball/78_dugout.js`,
@@ -9027,3 +9027,16 @@ computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:4
   Four tests were reading screens as they were months ago (bb-ledger, team-page, bs-pitline, hk-moveup): each failed the same on 176, each is repaired.
 - **Films for the blog:** `dist/clips/` (not in git). The same seed plays the same game in every version, which is how one play is shown on 18, 22 and 25 December.
 - **Known on 176 too:** `fb-trench` fails 1 of 14 at Dallas and 2 of 14 at Alabama, the same as the live build.
+
+### 25 December, after the report: the swing, the celebrations, snow, and a match's own weather (same branch, engine 59)
+- **The swing was wrong on every hit.** The ball leaving the bat was read as a throw, which turned the batter after it on top of the turn in his swing. Fixed in `97_match3d.js` (`rel`, not for `bat`).
+  Highlights also never told the 3D how long after contact he was, so they drew the old hand-set swing, not the recorded one (`m3Pose("bat",..,[t-tp,1])` in `72_highlights.js`), and he ran a tenth of a
+  second after contact: he now finishes first (`q.hs`, to 0.44 s). The bat stays in the lead hand when the top one comes off. The catcher and plate umpire stand up over half a second, not in one picture (`s.cq`).
+- **Celebrations rebuilt in all seven** (`m3Joy`, `M3_JOYS` in `97_moves3d_joy.js`: the scorer's and everyone's, picked per man): spike, knee slide, one-knee glide, arms round the scorer. Two are
+  recorded men (CMU clips 79_69 and 79_94, free for all uses). Officials keep 7 m away and out of the camera's line. `M3.oldJ=1` gives the old ones.
+- **Snow in 3D:** cover on the ground with lines and numbers cleared, flakes in the air (`flake` programs, 9000 heavy, 4200 light, fewer on a slow machine, none in software drawing), thicker air.
+- **The watched match is played in its own weather** (`wxCtx`, `97_around.js`, now from engine 59, not 59.5). `tools/measure/weather-watched.js`: 21 wet matches, each after a dry game, a storm and none:
+  the same result 1 in 21 before, 21 in 21 after, and after a reload. It moves the fast goldens of the outdoor sports, whose walk plays the club's games live; with this switch alone off both
+  footballs MATCH, and pro football's season is identical up to the first match in heavy weather. **Goldens not re-recorded: Ian's yes needed.**
+- **To do:** football's team page is crowded with 22 men on one field; make it a switch between offense and defense (Ian, 25 December).
+- **Trap:** this Mac's `xargs -I{}` leaves `{}` unreplaced in a command over 255 characters, and says nothing. Put the command in a script.
