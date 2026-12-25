@@ -54,6 +54,8 @@ if __name__=='__main__':
     r=sorted(glob.glob(sys.argv[1]+'/*.npz')); u=sys.argv[2:]
     with ProcessPoolExecutor(6) as ex: R=list(ex.map(one,[(f,'r') for f in r]+[(f,'o') for f in u]))
     a,b=R[:len(r)],R[len(r):]
+    if not u:   # no match of ours: the real ranges, kept for test/sc-real.js
+        json.dump({'from':'SkillCorner Open Data, 20 A-League matches (MIT License, Copyright (c) 2020 SkillCorner); made by tools/measure/sc-real.py','m':{k:[round(float(f([o[k] for o in a])),3) for f in(np.min,np.mean,np.max)] for k in R[0]}},open('test/sc-real-ranges.json','w'),indent=0); print('test/sc-real-ranges.json'); sys.exit()
     print('%-58s %22s %8s  %s'%('','real (low to high)','ours','each of ours'))
     for k in R[0]:
         x=np.array([o[k] for o in a]); y=np.array([o[k] for o in b]); m=x.mean(); print('%-58s %6.2f (%5.2f-%5.2f) %8.2f %s %s'%(k,m,x.min(),x.max(),y.mean(),'   ' if x.min()<=y.mean()<=x.max() else 'OUT',' '.join('%.2f'%v for v in y)))

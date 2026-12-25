@@ -626,8 +626,8 @@ const HL_SPORT=(function(){
   function spReal(P0,L,d,msF){ if(P0._scr)return P0._scr; const sec=msF/1000, C=P0.ctx||{ap:["",""],pl:["",""]}; let mi=0, P=P0;
     const at=t=>{ const f=Math.min(1,t/sec); while(mi<P.moves.length-1&&f>=P.moves[mi+1].f0)mi++; const m=P.moves[mi], T=m.T; let k=0; while(k<T.length-2&&f>T[k+1].f)k++; const a=T[k], b=T[Math.min(T.length-1,k+1)], q=spBall(T,k,f,msF), wait=k===0&&f<T[0].f, gone=k===T.length-2&&/^(lost|high|out|corner)$/.test(m.end), on=wait?a.s:a.k==="drib"&&!gone||q.tr>=1&&!gone?b.s:null;   /* a ball they lose, or that goes out, has nobody of theirs to be on it */
       return [(q.x-0.5)*105,(q.y-0.5)*68,m.side===0?1:0,on==null?-1:on,wait||/^(corner|cdead|kickoff)$/.test(a.k)?1:0] };
-    const sty=s=>{ const ap=C.ap[s]||"", pl=C.pl[s]||"balanced"; return {up:0.7*((pl==="safe"?0.05:pl==="aggressive"?-0.06:pl==="push"?0.1:pl==="sit"?-0.1:0)+(ap==="press"?0.05:ap==="block"?-0.07:0)),wide:ap==="wing"?1.12:ap==="block"?0.84:1,dir:ap==="direct"?3.5:0,tD:spTired(C,s,0),tM:spTired(C,s,1),tA:spTired(C,s,2)} };
-    const Q=scrTrack(sec,at,sty,SCR.nowarp?null:p=>{ P=spWarp(P0,sec,p); mi=0; return at }); Q.plan=P; P0.rl=P; return P0._scr=Q }
+    const sty=s=>{ const ap=C.ap[s]||"", pl=C.pl[s]||"balanced"; return {up:0.8*((pl==="safe"?0.03:pl==="aggressive"?-0.05:pl==="push"?0.06:pl==="sit"?-0.08:0)+(ap==="press"?0.02:ap==="block"?-0.1:0)),wide:ap==="wing"?1.12:ap==="block"?0.84:1,dir:ap==="direct"?6:0,tD:spTired(C,s,0),tM:spTired(C,s,1),tA:spTired(C,s,2)} };
+    const Q=scrTrack(sec,at,sty,p=>{ P=spWarp(P0,sec,p); mi=0; return at }); Q.plan=P; P0.rl=P; return P0._scr=Q }
   function spDraw(x,W,H,d,f){
     const L=live, PP=spPlan(L,d), rl=SP2()&&evPB.rt&&cutB()&&!spDraw.form&&PP.moves.length>0?spReal(PP,L,d,spMsF(d)):null, P=rl?rl.plan:PP; spCtx=P.ctx||null; let mv=P.moves.find(m=>f>=m.f0&&f<=m.f1)||P.moves.filter(m=>m.f0<=f).pop()||P.moves[0]; if(!mv){ ambient(x,W,H); return }
     const T=mv.T; let k=0; while(k<T.length-2&&f>T[k+1].f)k++;
