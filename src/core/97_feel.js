@@ -241,13 +241,14 @@ function musicTick(){
   while(musicNext<ac.currentTime+1.2){ try{ musicNext+=musicBarAt(ac,musicNext) }catch(e){ musicStop(); return } }
 }
 function musicStart(){
-  if(!musicOn()||musicT)return;
+  if(!musicOn()||musicT)return; if(typeof mzStart==="function"&&mzStart())return;
   try{ const ac=audio(); if(!ac)return; musicNext=ac.currentTime+0.1; musicTick(); musicT=setInterval(musicTick,400) }catch(e){}
 }
 function musicStop(){
+  if(typeof mzStop==="function")mzStop();
   if(musicT){clearInterval(musicT); musicT=null}
   try{ if(musicGain){ const g=musicGain; musicGain=null; g.gain.setTargetAtTime(0.0001,AC.currentTime,0.15); setTimeout(()=>{try{g.disconnect()}catch(e){}},800) } }catch(e){}
 }
 /* a browser starts sound only after a tap: music that was on last time waits for the first one */
 try{ if(typeof document!=="undefined"&&document.addEventListener)
-  document.addEventListener("pointerdown",()=>{ if(musicOn()&&soundOn()&&!musicT)musicStart() },{passive:true}) }catch(e){}
+  document.addEventListener("pointerdown",()=>{ if(musicOn()&&soundOn()&&!musicT&&!(typeof MZ!=="undefined"&&MZ.t))musicStart() },{passive:true}) }catch(e){}
