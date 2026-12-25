@@ -215,13 +215,13 @@ const HL_SPORT=(function(){
     // the kickoff left it: nextStart), and now they're shown: after a touchdown or a field goal in Every chance and the Full
     // game, the kick from the 35 and the return to where the next drive starts, or the touchback
     if((mode==="full"||mode==="all")&&(d.kind==="TD"||d.kind==="FG")&&ENGINE_V>=34&&n>=0&&!koNext(L,n+1)){ const i=(L.drives||[]).indexOf(d), nx=i>=0?L.drives[i+1]:null;
-      if(nx&&nx.start!=null&&!(nx.q===5&&d.q<5)){ const r=mulberry32(((d.n||1)*7919+nx.start*131+(d.home?61:67))>>>0), end=100-nx.start, tb=Math.abs(nx.start-25)<=1, land=tb?104:Math.min(100,96+Math.floor(r()*5));
+      if(nx&&nx.start!=null&&!(nx.q===5&&d.q<5)){ const r=mulberry32(((d.n||1)*7919+nx.start*131+(d.home?61:67))>>>0), end=100-nx.start, tb=koTb(nx.start), land=tb?104:Math.min(100,96+Math.floor(r()*5));
         out.push(pk3(base(L,d),{kind:"punt",ko:true,los:35,land:land,end:end,ret:tb?0:Math.max(0,land-end),tb:tb,fair:false,lane:0.35+r()*0.3,who:"",base:3600+Math.max(0,land-end)*35,reveal:0.95})) } }
     /* round 154 (engine 54): a pro overtime BEGINS with a kickoff, which is the rule's own first line, so the kick
        is the first thing the overtime shows. fbOTPlay marks that possession `ko`. The clip belongs to the side
        KICKING, which is the side without the ball, hence the flipped copy. */
     if((mode==="full"||mode==="all")&&d.ko&&(d.ot||d.q>=5)&&ENGINE_V>=54&&d.start!=null){
-      const r=mulberry32(((d.n||1)*7919+d.start*131+(d.home?71:73))>>>0), end=100-d.start, tb=Math.abs(d.start-25)<=1,
+      const r=mulberry32(((d.n||1)*7919+d.start*131+(d.home?71:73))>>>0), end=100-d.start, tb=koTb(d.start),
             land=tb?104:Math.min(100,96+Math.floor(r()*5));
       out.unshift(pk3(base(L,Object.assign({},d,{home:!d.home,of:d})),{kind:"punt",ko:true,los:35,land:land,end:end,
         ret:tb?0:Math.max(0,land-end),tb:tb,fair:false,lane:0.35+r()*0.3,who:"",base:3600+Math.max(0,land-end)*35,reveal:0.95})) }
@@ -237,7 +237,11 @@ const HL_SPORT=(function(){
     const td=out.filter(c=>c.kind==="td").pop(); if(td)td.after=[(d.h||0)-(d.home?p-6:0),(d.a||0)-(d.home?0:p-6)];
     if(two)return [Object.assign(mkTwo(L,Object.assign({},d,{pts:p===8?2:0,of:d})),{xp:1,d})];
     return [Object.assign(mkKick(L,Object.assign({},d,{kind:p===7?"FG":"MISS",stall:col?97:85,of:d})),on3()?{xp:1,d,base:4000,reveal:rev3(col?97:85,4000)}:{xp:1,d,base:3000})] }   /* d: the drive itself, not the copy it was drawn from, or the live numbers count that drive twice while the kick is on */
-  function mkOpen(L,d){ if(d.start==null||d.ot||d.q>=5)return null; const r=mulberry32(((d.n||1)*7919+d.start*131+(d.home?71:73))>>>0), end=100-d.start, tb=Math.abs(d.start-25)<=1, land=tb?104:Math.min(100,96+Math.floor(r()*5));
+  /* 25 December 2026: the pros' kickoff as it has been since 2024: ten of the kicking side on the other side's 40, the blockers five yards in front of
+     them, two men deep, and nobody but the kicker and those two moves until the ball comes down; a ball into the end zone on the fly starts them at
+     the 35. The colleges line up on the old way, and start at the 25. A touchback is one only where the next drive starts on that very yard */
+  const koAt=()=>LEAGUE.id==="nfl"?35:25, koTb=s=>s===koAt();
+  function mkOpen(L,d){ if(d.start==null||d.ot||d.q>=5)return null; const r=mulberry32(((d.n||1)*7919+d.start*131+(d.home?71:73))>>>0), end=100-d.start, tb=koTb(d.start), land=tb?104:Math.min(100,96+Math.floor(r()*5));
     return pk3(base(L,Object.assign({},d,{home:!d.home,of:d})),{kind:"punt",ko:true,open:1,los:35,land:land,end:end,ret:tb?0:Math.max(0,land-end),tb:tb,fair:false,lane:0.35+r()*0.3,who:"",base:(L.drives||[]).indexOf(d)>0?3900+Math.max(0,land-end)*40:tb?5700:7600+Math.max(0,land-end)*50,reveal:0.95}) }
   function clips0(L,d,mode){
     const k=d.kind; if(d.q===5&&!d.pts&&k==="TD")return [];
@@ -507,7 +511,7 @@ const HL_SPORT=(function(){
     const k3=c.k3||null, kt=!!(c.ko&&c.tb), snap=k3?k3.snap:0.12, kick=k3?k3.kick:kt?0.29:0.24, landT=k3?k3.land:kt?0.71:0.58, tEnd=k3?k3.end:kt?0.87:0.92, kc=k3?k3.kc:kick, stp=k3&&!c.ko?2.6:0, pY=c.ko?c.los-4:Math.max(-9.5,c.los-13), r=Math.max(4.5,W/100), ink=c.inks[c.home?0:1], dink=c.inks[c.home?1:0];
     const mz=()=>{ const a=P(W,H,c,c.los,0.5), b=P(W,H,c,c.los+10,0.5); return Math.hypot(b[0]-a[0],b[1]-a[1])/9.144/W }, pX=t=>pY+stp*Math.pow(Math.max(0,Math.min(1,(t-kc)/Math.max(1e-6,kick-kc))),1.3);   /* a metre, in the units a ball's height is drawn in; and the punter's two steps into it */
     let bx,by,z=0; const ret=c.ret, rs=Math.max(0,Math.min(1,(t-landT)/(tEnd-landT)));
-    const retAt=s=>[hlLerp(c.land,c.end,hlEase(s)),hlLerp(c.lane,0.5,hlEase(s)*0.4)];
+    const dyn=c.ko&&koAt()===35, OY=[0,0.07,0.93,0.17,0.27,0.37,0.46,0.54,0.63,0.73,0.83], retAt=s=>[hlLerp(c.land,c.end,hlEase(s)),hlLerp(c.lane,0.5,hlEase(s)*0.4)];
     if(t<snap||c.ko&&t<kick){ bx=c.los; by=0.5 } else if(t<kc){ const s=(t-snap)/(kc-snap); bx=hlLerp(c.los,pY,s); by=0.5; if(k3)z=(0.35+0.75*s)*mz() } else if(t<kick){ bx=pX(t); by=0.5; z=1.05*mz() }
     else if(t<landT){ const s=(t-kick)/(landT-kick); bx=hlLerp(c.ko?c.los:pY+stp,c.land,s); by=hlLerp(0.5,c.lane,s); z=k3?(hlLerp(c.ko?0.1:0.7,c.tb&&!c.ko?0.1:1.4,s)+4.9*k3.hang*k3.hang*s*(1-s))*mz():Math.sin(s*Math.PI)*0.16 }
     else if(kt){ bx=c.land; by=c.lane } else if(c.tb){ bx=Math.min(110,c.land+rs*4); by=c.lane } else { const q=retAt(rs); bx=q[0]; by=q[1] }
@@ -515,6 +519,8 @@ const HL_SPORT=(function(){
     /* the 3D view: a man who has been holding his block sets off when the ball is kicked, and runs at a steady pace */
     const go3=M3.rec&&!c.ko?(q=>(q-0.09*(1-Math.exp(-q/0.09)))/0.91)(Math.max(0,Math.min(1,(t-kick)/(landT-kick)))):null;
     const off=[...Array(11)].map((_,i)=>{ if(i===0){ if(c.ko){ const ld=k3&&M3.rec?0.24*kick/2.5:0, tk=t+ld, e=Math.max(0,(tk-0.05)/(kick-0.05)); /* a runner in the 3D view settles in behind his mark, so his mark leaves early */ return tk<kick?[c.los-0.9-8*(1-Math.pow(Math.min(1,e),k3?1.3:1.5)),0.5-0.035*(1-Math.min(1,e))]:[c.los-0.9+Math.min(18,(tk-kick)*70),0.5] } return t<kick?[k3?pX(t):pY,0.5]:[pY+stp+(t-kick)*8,0.5] }
+      if(dyn){ const e=t<=landT?0:Math.pow(Math.min(1,(t-landT)/(tEnd-landT)),0.75), q=retAt(rs), fr=i===1||i===10, w=c.tb?0.12:fr?0.98:i===5||i===6?0.8:0.5+(i%3)*0.07, o2=fr?(i===1?1:1.8):3+(i%4)*1.7, sp=fr?(i===1?-0.012:0.02):(OY[i]-0.5)*0.5;
+        return [hlLerp(100-40,c.tb?70:q[0]-o2,e*w),hlLerp(OY[i],c.tb?OY[i]:q[1]+sp,e*w)] }
       const y0=c.ko?[0,0.05,0.95,0.14,0.23,0.32,0.41,0.59,0.68,0.77,0.86][i]:i<=2?(i===1?0.06:0.94):0.3+(i-3)*0.055, y1=c.lane+((i%5)-2)*0.07, s=Math.max(0,Math.min(1,(t-(c.ko?kick:snap))/(landT-(c.ko?kick:snap)))), fy=c.ko?c.los+Math.min(c.land-c.los-6,33+(i*7%5)*1.4)*Math.pow(s,1.12):hlLerp(c.los,c.land-3-(i%4)*2,go3!=null&&i>2?go3*0.85:hlEase(s)*(i<=2?1:0.85));
       // round 113 (Ian: "at the tackle it's like seven players from the kicking team"): the two gunners and the nearest
       // cover man get to him; the rest close in but are held up by blockers, a few yards off and spread across
@@ -525,6 +531,9 @@ const HL_SPORT=(function(){
     // (a kickoff: he goes back under it, catches it in the end zone and takes a knee)
     const rS=kt?[hlLerp(98,c.land,hlEase(Math.max(0,Math.min(1,(t-kick)/(landT-0.04-kick))))),c.lane]:c.tb?[96,c.lane]:[c.land,c.lane];
     const def=[...Array(11)].map((_,i)=>{ if(i===0){ return t<landT?rS:c.tb?rS:retAt(rs) }
+      if(dyn){ const front=i>=2&&i<=8, h=i===10?[91,c.lane>0.5?c.lane-0.27:c.lane+0.27]:[front?65:69,i===1?0.38:OY[i]]; if(t<=landT)return h; const e=Math.min(1,(t-landT)/(tEnd-landT)), R0=retAt(rs);
+        if(c.tb)return h; if(i===1||i===10){ const f=off[i===1?1:10], g=[hlLerp(R0[0],f[0],0.42),hlLerp(R0[1],f[1],0.42)], k=hlEase(Math.min(1,e*1.5))*0.8; return [hlLerp(h[0],g[0],k),hlLerp(h[1],g[1],k)] }   /* the two loose men go for the two who come free */
+        const o=off[i], dx=R0[0]-o[0], dy=(R0[1]-o[1])*53, m=Math.hypot(dx,dy)||1, k=hlEase(Math.min(1,(t-landT)*(c.k3?c.base*1.6/1000:6)/0.7)); return [hlLerp(h[0],o[0]+dx/m*1.1,k),hlLerp(h[1],o[1]+dy/m*1.1/53,k)] }
       const y=c.ko?(i<=6?0.12+(i-1)*0.152:0.2+(i-7)*0.2):0.2+(i-1)*0.065, d0=c.ko?(i<=6?c.los+12:c.land-24-(i%2)*7):i<=6?c.los+1:c.land-12-(i%3)*4, s=go3!=null&&i<=6?go3:Math.max(0,Math.min(1,(t-snap)/(landT-snap)));
       const p0=[hlLerp(d0,c.land-8-(i%4)*3,s*(i<=6?0.7:0.4))-(t>landT?rs*Math.min(ret,10)*0.5:0),hlLerp(y,c.lane+((i%3)-1)*0.12,s*0.5)];
       // round 121 (Ian: "on punt returns it doesn't look like anyone on the receiving team is trying to block"): from engine
@@ -536,12 +545,12 @@ const HL_SPORT=(function(){
     /* the 3D view: the punter's line meets the rush and holds it till the ball is away; on the return each blocker has hold of his man */
     const lk4={}; if(M3.rec){ if(!c.ko&&t>=snap&&t<kick+0.03){ const e=hlEase(Math.min(1,(t-snap)/0.035)), bk=c.los-0.5-0.9*Math.min(1,(t-snap)/(kick-snap)); for(let i=3;i<=9;i++)off[i]=[bk,0.3+(i-3)*0.055]; for(let i=1;i<=6;i++){ def[i]=[hlLerp(c.los+1,bk+1.2,e),hlLerp(0.2+(i-1)*0.065,0.3+(i-1)*0.055,e)]; const h=((strHash("pt|"+c.los+"|"+i)>>>0)%100/100-0.5)*0.5; lk4["o"+(i+2)]=[(e>0.7?"bo":"ao")+(40+i),h]; lk4["d"+i]=[(e>0.7?"bd":"ad")+(40+i),-h] } }
       if(ENGINE_V>=34&&!c.fair&&!c.tb&&ret>0&&t>landT&&t<tEnd+0.02)for(let i=2;i<=9;i++)if(Math.hypot(def[i][0]-off[i][0],(def[i][1]-off[i][1])*53)<1.5){ lk4["d"+i]=["bo"+(50+i),0.1]; lk4["o"+i]=["bd"+(50+i),-0.1] } }
-    const ps4=(k,i)=>{ const q=lk4[k+i]; if(q){ m3Pose("block",face3(c,k==="o")); m3Lock(q[0],q[1]) } };
+    const ps4=(k,i)=>{ if(dyn&&i&&t<landT)m3Pose("ready",Math.atan2(Math.sin(face3(c,k==="o")),Math.cos(face3(c,k==="o")))); const q=lk4[k+i]; if(q){ m3Pose("block",face3(c,k==="o")); m3Lock(q[0],q[1]) } };
     def.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,dink,"rgba(0,0,0,.6)",i===0&&t>landT-0.08?(c.ko?"KR":"PR"):"",c.defN?{num:c.defN[i%c.defN.length]}:null); if(!c.ko&&i>0&&i<=6&&!(M3.rec&&t>=snap))pose3(c,0,i<5?0:5,t<snap,t<kick+0.05); ps4("d",i); if(i===0&&t>=landT&&(!c.tb||kt))m3Own(); if(i===0&&kt&&t>=landT+0.05)m3Pose("kneel",Math.min(1,(t-landT-0.05)/0.06)); if(i===0&&t>=tEnd&&ret>0&&!c.fair&&!c.tb){ c._k3=c._k3||"p"+(frame._p=(frame._p||0)+1); m3Ev("fall",c._k3) } });
-    off.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)",i===0&&t<landT?(c.ko?"K":"P"):"",c.offN?{num:i===0&&M3.rec?stNums(c.tm)[c.ko?"k":"h"]:c.offN[i%c.offN.length]}:null); if(!c.ko&&i>0&&!(M3.rec&&t>=snap&&i<9))pose3(c,1,i>2?6:2,t<snap,t<kick&&i>2); ps4("o",i); if(i===0&&(k3&&!c.ko?t>=kc:t>=kick-0.03)&&t<kick)m3Own(c.ko?2:1) }); m3Hint({kn:1,kk:Math.max(0,Math.min(1,(t-landT+0.14)/0.16))});
+    off.forEach((p,i)=>{ const [px,py]=P(W,H,c,p[0],p[1]); hlDot(x,px,py,r,ink,"rgba(0,0,0,.6)",i===0&&t<landT?(c.ko?"K":"P"):"",c.offN?{num:i===0&&M3.rec?stNums(c.tm)[c.ko?"k":"h"]:c.offN[i%c.offN.length]}:null); if(!c.ko&&i>0&&!(M3.rec&&t>=snap&&i<9))pose3(c,1,i>2?6:2,t<snap,t<kick&&i>2); ps4("o",i); if(i===0&&(k3&&!c.ko?t>=kc:t>=kick-0.03)&&t<kick)m3Own(c.ko?2:1) }); m3Hint({kn:1,kk:Math.max(0,Math.min(1,(t-landT+0.14)/0.16)),kw:dyn?[c.home?-1:1,1-Math.max(0,Math.min(1,(t-kick)/(0.35*(landT-kick))))]:null});
     const [qx,qy]=P(W,H,c,bx,by); hlBall(x,qx,qy,r*0.55,z*W,null,{kind:"oval",fill:"#8A5428",ring:"#2a1406"});
     const top=`${c.ot?"Overtime":"Q"+c.q} \u00b7 ${c.tm} ${c.ko?"kick off":"punt"}`, yds=Math.min(100,c.land)-c.los;
-    const end=t>=tEnd?(c.ko?(c.tb?`KICKOFF: touchback, ${c.opp} start at their 25`:`KICKOFF returned ${ret} yard${ret===1?"":"s"} to the ${100-c.end<50?c.opp+" "+(100-c.end):100-c.end===50?"50":c.tm+" "+c.end}`)
+    const end=t>=tEnd?(c.ko?(c.tb?`KICKOFF: touchback, ${c.opp} start at their ${koAt()}`:`KICKOFF returned ${ret} yard${ret===1?"":"s"} to the ${100-c.end<50?c.opp+" "+(100-c.end):100-c.end===50?"50":c.tm+" "+c.end}`)
       :c.tb?`PUNT, ${Math.min(99,yds)} yards: touchback`:c.fair?`PUNT, ${yds} yards: fair catch`:`PUNT, ${yds} yards: returned ${ret} yard${ret===1?"":"s"}`):null;
     hlCaption(x,W,H,fbTop(c,top,{pos:c.home?0:1,t:c.tm+(c.ko?" kick off":" punt")}),end,null); fbFeedEnd(c,end) }
   function kickFrame(x,W,H,c,t){
