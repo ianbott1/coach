@@ -1,0 +1,10 @@
+/* A hockey player does not turn into another man where he stands (26 December 2026: the play about a chance drew its lines by the clock and the chance had its own men, so at a save Boston's 60 was 18 in the next picture, and
+   five others with him). Films 90 s of a full match and looks for pictures where three men or more are somebody else within three metres, with the puck where it was. A change of lines at a whistle is a cut to another dot,
+   and one on the fly is a man at a time.   node test/hk-oneshift.js [dist folder] */
+const fs=require('fs'),os=require('os'),path=require('path'); const D=path.resolve(process.argv[2]||process.env.DIST||path.join(__dirname,'..','dist')), dir=fs.mkdtempSync(path.join(os.tmpdir(),'hkshift-'));
+require('child_process').execFile('node',[path.join(__dirname,'..','tools','measure','m3-capture.js'),'hockey-coach-pro','Boston',dir,'90','11','20'],{env:{...process.env,DIST:D},maxBuffer:1e8},(e,so)=>{ if(e){ console.log(so,e.message); console.log('MISMATCH 1'); process.exit(1) }
+  const F=fs.readFileSync(path.join(dir,'frames.jsonl'),'utf8').trim().split('\n').map(s=>JSON.parse(s)), ids=f=>Object.keys(f.men).filter(k=>k[0]==='#'), out=[]; let pairs=0, fly=0, cut=0, bad=0;
+  for(let i=1;i<F.length;i++){ const a=F[i-1], b=F[i], A=ids(a), B=ids(b); if(A.length<8||B.length<8)continue; pairs++; const gone=A.filter(k=>!b.men[k]), here=B.filter(k=>!a.men[k]); if(!here.length)continue;
+    const puck=Math.hypot(a.raw[0]-b.raw[0],a.raw[2]-b.raw[2]), n=here.filter(k=>gone.some(q=>q.split('|')[0]===k.split('|')[0]&&Math.hypot(a.men[q].x-b.men[k].x,a.men[q].z-b.men[k].z)<3)).length; if(here.length<3)fly++; else if(puck>4)cut++; if(n>=3&&puck<4)out.push(`picture ${i}: ${n} men`) }
+  const ck=(ok,l)=>{ if(!ok)bad++; console.log((ok?'  ok   ':'  FAIL ')+l) }; ck(pairs>2000&&fly>3&&cut>0,`looked at ${pairs} pairs of pictures; ${fly} with a man or two coming on, ${cut} cuts to a new faceoff`); ck(!out.length,`men who became other men where they stood: ${out.length} times ${out.slice(0,5).join(', ')}`);
+  console.log(bad?'MISMATCH '+bad:'MATCH the lines change at a whistle or on the fly'); process.exit(bad?1:0) });

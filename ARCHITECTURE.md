@@ -9220,6 +9220,27 @@ season and results as round 178's page in pro football, pro basketball, hockey, 
 - **The pitch** was placed by the last picture recorded, not by the moment shown: it stood still for a picture now and then and leapt two metres. The bat now meets it a bat's length from the man (1.5 m; it was 2.3).
 - Test `bs-legs.js` (the build before this piece fails all five groups; round 178 fails the hard starts, 117 in 2.9 minutes, and the ball crossing the park; its two other failures there are empty groups, it finds no catch in the field on that build). Drawing only. The film judge's "hand inside the chest" in hockey is the judge's: it misreads men who are bent over.
 
+## After round 179: soccer's men run where the ball is (26 December 2026, branch `after-179`)
+- **What was wrong.** Of the men at 4 to 9 m/s, 24 to 27% had the ball behind them (real matches 8%) and 41 to 46% ahead (58%). How they face for their pace and the ball matches real men; where they ran did not. The runs come from 180 real
+  passages, each made for its own ball: with that ball 6.5% go away from it, but the nearest passage's ball is 15 m from ours in the middle case, and with our ball it was one in three.
+- **Six changes** (`src/soccer/71_real.js`): the way the twenty go together follows our ball, not the passage's (`own`), no faster than twenty real men do (4.6 m/s, their 99th in 100, `sv`); the part of a man's run the fit can explain is
+  worked out for our ball (`bt`, `scrOwn`; checked against the stored middles: 0.6 m); the passage is also picked by how little of its running would be away from our ball (`aw`); it is dropped sooner when the ball goes elsewhere (`far`,
+  `cut`); a run away from the ball is made at a jog (`scrEase`, the largest single step: 19 to 11%); the man on the ball goes off and comes back more calmly (`go`, `bk`, `mk`).
+- **Two matches it was not tuned on (Chelsea 3, Liverpool 9), before to now (real):** ball behind 24.8 and 26.9 to 12.9 and 13.5% (8); ahead 43 and 41 to 55 and 56 (58); a side goes with the ball across the pitch 0.43 to 0.60 (0.72), along it 0.47 to 0.55
+  (0.67). Side without the ball moves as one 0.56 to 0.66 (0.72). `sc-real` still has all 21 checks.
+- **Not yet real.** With our ball the fitted shape alone, no runs at all, has 10% behind: the engine's ball moves slower (3.9 m/s in the middle case, real 5.3) and changes sides once a minute (real four). That is the engine's. A marker with his man is
+  0.31 (0.46). The side without the ball runs a little too seldom (8.9% of the time, real 9.6 to 15). The first picture of a stretch costs about 51 ms here (34 before).
+- **After a goal two team-mates were beside the scorer in one picture**, 10 and 5 m in a thirtieth of a second. When the clock stops for the replay the same moment is drawn twice; `m3Legs` (all seven games) took no time passed for a cut and
+  let everybody's running limit go. Live has it too.
+- Tests: `sc-follow.js` (round 178 fails 6 of 8), `goal-run.js` (round 178 fails). "Sit deep" is drawn a little deeper (`-0.118`, was `-0.1`) so `sc-styles` still sees it. Drawing only.
+
+
+## After round 179: hockey's lines change at a whistle or on the fly, never on the spot (26 December 2026, branch `after-179`)
+- **What was wrong.** A chance has its own men (the goal's names, the shift) and the play about it drew its lines by the clock. At a save three to seven men became others where they stood, three times in 90 seconds of film; live does it too.
+- **Now** (`src/hockey/72_highlights.js`, `hpPlan`): the play that leads to a chance, back to the last faceoff or 40 seconds, has the chance's men, and so has what follows till the next faceoff or 15 seconds. The beat at the whistle keeps the men who were on.
+  A side a man short in one and not in the other is left as it was. Test `hk-oneshift.js` (round 178 fails).
+- **A jump over dull minutes melts** from the old picture into the new one in 0.45 s (hockey, soccer, basketball; `M3.dz` in `m3Frame`). It was a bare jump from the same camera and looked like a fault. Football and baseball cut from play to play, as on television.
+
 ## After round 179: one pace after a cut, and footballers who turn and run (26 December 2026, branch `after-179`)
 - **Every cut began in slow motion, in all seven games.** The 3D picture runs half a second behind the play, and after a cut it built that lag up over 2.2 seconds: everything moved at three quarters of its pace and then every man sped up by a third in one picture. The lag now
   builds most in the first moments and eases out over 3.6 seconds (`m3Frame`): from 72% up to full pace, never by more than 6% between two pictures.

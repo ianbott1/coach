@@ -1,0 +1,9 @@
+/* After a goal the scorer's team-mates run to him; nobody is beside him from one picture to the next (26 December 2026: the clock stops for the replay, the same moment was drawn twice, and that was taken for a cut to another
+   scene: everybody's running limit was dropped and two men went 10 and 5 metres in a thirtieth of a second, in the middle of the celebration). Films 24 s of soccer with a goal in it and looks at each man from picture to
+   picture where the camera and the moment run on.   node test/goal-run.js [dist folder] */
+const fs=require('fs'),os=require('os'),path=require('path'); const D=path.resolve(process.argv[2]||process.env.DIST||path.join(__dirname,'..','dist')), dir=fs.mkdtempSync(path.join(os.tmpdir(),'goalrun-'));
+require('child_process').execFile('node',[path.join(__dirname,'..','tools','measure','m3-capture.js'),'soccer-coach','Arsenal',dir,'24','11','20'],{env:{...process.env,DIST:D},maxBuffer:1e8},(e,so)=>{ if(e){ console.log(so,e.message); console.log('MISMATCH 1'); process.exit(1) }
+  const F=fs.readFileSync(path.join(dir,'frames.jsonl'),'utf8').trim().split('\n').map(s=>JSON.parse(s)); let pairs=0, party=0, bad=0; const out=[];
+  for(let i=1;i<F.length;i++){ const a=F[i-1], b=F[i]; if(a.cam!==b.cam||a.rp||b.rp||b.T-a.T>0.1)continue; const L=Object.keys(b.men).filter(k=>a.men[k]&&!/^off\|/.test(k)); if(L.length<6)continue; pairs++; if(b.cam==='party')party++; L.forEach(k=>{ const m=Math.hypot(b.men[k].x-a.men[k].x,b.men[k].z-a.men[k].z); if(m>1.2)out.push(`picture ${i} ${k} ${m.toFixed(1)} m (${b.cam})`) }) }
+  const ck=(ok,l)=>{ if(!ok)bad++; console.log((ok?'  ok   ':'  FAIL ')+l) }; ck(pairs>400&&party>20,`looked at ${pairs} pairs of pictures, ${party} of them of a celebration`); ck(!out.length,`men who are somewhere else in the next picture: ${out.length} ${out.slice(0,6).join(', ')}`);
+  console.log(bad?'MISMATCH '+bad:'MATCH after a goal they run to him'); process.exit(bad?1:0) });

@@ -443,6 +443,13 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
       if(m.end==="clip"&&nx.kind==="won"){ const [x,y]=toRink(1-s,0.12,0.5); ball.x=x; ball.y=y } };
     seqs.forEach(G=>{ const q=G.q, n=G.seq.length; if(!n)return; const W2=G.seq.reduce((t,m)=>t+m.nT,0); let at=q.f0;
       G.seq.forEach((m,k)=>{ const fB=k===n-1?q.f1:at+(q.f1-q.f0)*m.nT/W2; push(m,at,fB); at=fB }) });
+    /* the men on the ice for a chance are its own (the goal's names, the shift), and the play about it drew its lines by the clock: at a save six men became six others where they stood (26 December 2026, from a film: Boston's
+       60 was 18 in the next picture). So the play that leads to a chance, back to the last faceoff or 40 seconds, has the chance's men, and so has what follows till the next faceoff or 15 seconds; a change comes at a
+       whistle, or on the fly between two plays that have the time for it (hpChanges) */
+    if(HP34()&&!hpPlan.old){ const ix=(sd,an)=>{ const t=sd?g.away:g.home, all=hlNamed(t,(SEA.roster&&SEA.roster[t]||[]).map((_,i)=>i)); return an.map(q=>q?all.findIndex(z=>z&&z[0]===q[0]&&z[1]===q[1]):-1) }, put=(m,c)=>{ if(m.short!==c.short&&m.side===c.side||m.side!==c.side&&m.short!==c.oShort)return false; const own=m.side===c.side; m.six=own?c.six:c.oSix; m.oSix=own?c.oSix:c.six; return true };
+      moves.forEach(c=>{ if(c.end!=="clip"||!c.six.an||!c.oSix.an||c.m.c.so)return; c.six={an:c.six.an,idx:ix(c.side,c.six.an),clip:1}; c.oSix={an:c.oSix.an,idx:ix(1-c.side,c.oSix.an),clip:1} });
+      moves.forEach((c,j)=>{ if(c.end!=="clip"||!c.six.idx||!c.oSix.idx)return; for(let i=j+1;i<moves.length;i++){ const m=moves[i]; if(m.T[0].k==="faceoff"||m.end==="clip"||m.f0>c.f1+15/300||!put(m,c))break } });
+      moves.forEach((c,j)=>{ if(c.end!=="clip"||!c.six.idx||!c.oSix.idx)return; for(let i=j-1;i>=0;i--){ const m=moves[i]; if(moves[i+1].T[0].k==="faceoff"||m.end==="clip"||m.f1<c.f0-40/300||!put(m,c))break } }) }
     const out={L:L,n:nD,moves,N,pens,shortAt,pullAt,last:Object.assign({},ball,{fo:0})};
     if(HP34()&&typeof hkFightOf==="function"){ out.fight=hkFightOf(L,d,out,hpSix); hkFightOut(L,d,out,hpSix) }
     Object.defineProperty(d,"_hp",{value:out,writable:true,configurable:true,enumerable:false});
@@ -673,7 +680,8 @@ const HP34=()=>typeof ENGINE_V==="undefined"||ENGINE_V>=34;
     const chg=M3.rec&&rt&&HP34()&&!hpDraw.old?hpChanges(P,msF).filter(c=>f>=Math.min(c.o0,c.i0)&&f<=c.tb+8*c.sec&&f<P.moves[P.moves.length-1].f1):[], ext=[];
     if(FT){ const V=q=>[(q[0]-0.5)*60,(q[1]-0.5)*26], back=q=>[q[0]/60+0.5,q[1]/26+0.5], w=hlEase(m3ck((fst-HKF.gloves+0.2)/1.5,0,1)); FA=hkFightAt(FT,V([bx,by]),fst); pos=pos.map((A,si)=>A.map((q,i)=>{ if(!i)return q; const o=V(q); if(i!==4){ const p=hkFightOff(FA,o,si,i), v=hlEase(m3ck((fst-HKF.gloves+0.5)/2.2,0,1)); return back([o[0]+(p[0]-o[0])*v,o[1]+(p[1]-o[1])*v]) } FA.o=FA.o||[]; FA.o[si]=o; const p=FA.p[si]; return back([o[0]+(p[0]-o[0])*w,o[1]+(p[1]-o[1])*w]) }));
       m3Hint({fight:{F:FT,t:fst,c:FA.c,dir:FA.dir,ax:FA.ax}}) }
-    [0,1].forEach(si=>{ const S=FT?{an:FT.A[si].an}:si===s?mv.six:mv.oSix, short=si===s?P.shortAt(s,f):P.shortAt(si,f);
+    const wm=CV>=0?P.moves[P.moves.indexOf(mv)-1]:null; /* the beat at the whistle is still the men who were on for it: the lines change at the cut to the dot */
+    [0,1].forEach(si=>{ const S=FT?{an:FT.A[si].an}:wm&&wm.six?(wm.side===si?wm.six:wm.oSix):si===s?mv.six:mv.oSix, short=si===s?P.shortAt(s,f):P.shortAt(si,f);
       chg.forEach(c=>{ if(c.si!==si)return; c.at=null; if(hpOut(short).has(c.i))return; const p=pos[si][c.i].slice(), off=f>=c.o0?hpSkate(c,"a",f,p,c.w,0.3,c.o0,c.o1):null, on2=f>=c.i0?hpSkate(c,"b",f,c.w,p,0.25,c.i0,Math.min(c.i1,c.tn)):null;
         if(f<c.tb){ c.at=f<c.o0?null:off||0; if(on2)ext.push([si,c.i,on2,c.n]); else if(f>=c.i0)ext.push([si,c.i,p,c.n]) } else { c.at=f<c.i0?0:on2; if(off)ext.push([si,c.i,off,c.o]); else if(f<c.o0)ext.push([si,c.i,p,c.o]) } });
       pos[si].forEach((p,i)=>{ if(hpOut(short).has(i)||i===0&&f>=P.pullAt(si))return; const ch=chg.find(c=>c.si===si&&c.i===i&&c.at!=null); if(ch&&ch.at===0)return; if(ch)p=ch.at; const EX=i===5&&M3.rec&&hpDraw.ex&&hpDraw.ex[si], ex=EX&&EX.d===d&&EX.mv===mv&&f>=EX.f0&&!FT?EX:null; if(ex)p=hpSkate(ex,"a",f,ex.w,p,0.35,ex.f0,ex.f0+4*ex.sec)||p; const [px,py]=toS(p[0],p[1]), on=!(TK&&TK.free)&&si===s&&(i===b.s&&tr>=1||i===a.s&&tr<1);

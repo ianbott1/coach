@@ -109,3 +109,8 @@ Standing still, most of the "movement" of head and hips in the data is its own n
 Which games use what: the chest is soccer's and basketball's attackers' (defenders there face their man, a football route is run); the head soccer, basketball and football; the stride every man who runs. Hockey's men skate and are left alone.
 Still out: our men are over 7 m/s for 3 to 4% of the picture against 0.5% (the lead-in to a passage, a corner's walk-up and a chance's build-up).
 `tools/measure/body-track.js` records ours; `test/body-real.js` keeps them there (round 178 fails 7 of 14).
+
+## Soccer: where the ball is for a man at speed (26 December 2026)
+Ten SkillCorner matches, open play, men at 4 to 9 m/s. Ball behind him (over 120 degrees off his way) 8%, ahead (under 60) 58%. A side's move goes with the ball's of 1.3 s before: 0.67 along the pitch, 0.72 across. All twenty-two together move at 1.5 m/s
+in the middle case, 4.6 at the 99th in 100, 5.4 at the 99.9th. The ball: 5.3 m/s in the middle case, 31 m of path and 21 m net in 5 s; it changes sides four times a minute. Ours: 13%, 56%, 0.55, 0.60; ball 3.9 m/s, 27 and 16 m, once a minute
+(the last three are the engine's). Test `test/sc-follow.js`.

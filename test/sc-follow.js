@@ -1,0 +1,18 @@
+/* Soccer's men run where the ball is (26 December 2026): two matches as the 3D draws them. Of the men at 4 to 9 m/s in open play, how many have the ball behind them (more than 120 degrees off the way they run) and ahead
+   (less than 60), and how far a side's move goes with the ball's of 1.3 s before. Ten real matches (SkillCorner Open Data, MIT; docs/REAL-MOVEMENT-DATA.md): behind 8%, ahead 58%, a side with the ball 0.67 along the pitch and
+   0.72 across. The build before: 24 to 27, 41 to 46, 0.41 to 0.50, 0.38 to 0.45. The limits lie between that and what is drawn now: not yet real. With our ball the fitted shape alone, with no runs at all, has 10% behind.
+     node test/sc-follow.js [dist folder] */
+const fs=require('fs'),os=require('os'),path=require('path'); const D=path.resolve(process.argv[2]||process.env.DIST||path.join(__dirname,'..','dist')), pg=path.join(D,'soccer-coach.html'), dir=fs.mkdtempSync(path.join(os.tmpdir(),'scfol-'));
+const GAMES=[['Chelsea','3'],['Liverpool','9']];
+const run=(g,k)=>new Promise((ok,no)=>require('child_process').execFile('node',[path.join(__dirname,'..','tools','measure','sc-track-dump.js'),pg,path.join(dir,k+'.json'),...g],{env:{...process.env,HALF:'',TRACK:'',PRE:''}},(e,so)=>{ process.stdout.write(so||''); e?no(e):ok() }));
+const med=a=>{ a=a.slice().sort((x,y)=>x-y); const m=a.length>>1; return a.length%2?a[m]:(a[m-1]+a[m])/2 }, corr=L=>{ const n=L.length; let a=0,b=0,c=0,d=0,e=0; for(const [x,y] of L){ a+=x; b+=y; c+=x*x; d+=y*y; e+=x*y } return (e-a*b/n)/Math.sqrt((c-a*a/n)*(d-b*b/n)) };
+function look(f){ const R=JSON.parse(fs.readFileSync(f)).out, n=R.length, X=new Float64Array(n*46), Z=new Float64Array(n*46), V=new Float64Array(n*46);
+  R.forEach((r,i)=>{ for(let c=0;c<44;c++)X[i*46+c]=c%2?(r[10][c]-.5)*68:(r[10][c]-.5)*105; X[i*46+44]=(r[3]-.5)*105; X[i*46+45]=(r[4]-.5)*68 });
+  for(let i=0;i<n;i++)for(let c=0;c<46;c++){ let t=0; for(let j=-3;j<=3;j++)t+=X[Math.max(0,Math.min(n-1,i+j))*46+c]; Z[i*46+c]=t/7 } for(let i=2;i<n-2;i++)for(let c=0;c<46;c++)V[i*46+c]=(Z[(i+2)*46+c]-Z[(i-2)*46+c])/.4;
+  const good=R.map(r=>r[9]===0&&!/^(corner|cdead|kickoff|throw|gk|free)$/.test(r[8])), o={fast:0,behind:0,ahead:0,x:[],y:[],seen:0}, cl=v=>Math.max(-25,Math.min(25,v));
+  for(let i=20;i<n-20;i+=3){ if([-20,-9,0,9,20].some(d=>!good[i+d]||R[i+d][0]!==R[i][0]))continue; o.seen++; const bx=X[i*46+44], by=X[i*46+45]; for(let s=0;s<2;s++){ const vx=[], vy=[]; for(let k=0;k<11;k++){ const c=i*46+s*22+k*2, a=V[c], b=V[c+1], v=Math.hypot(a,b), p=bx-Z[c], q=by-Z[c+1], d=Math.hypot(p,q); vx.push(a); vy.push(b); if(v<4||v>9||d<1.5)continue; const g=(a*p+b*q)/(v*d); o.fast++; if(g<-.5)o.behind++; if(g>.5)o.ahead++ }
+      const w=(i-13)*46+44; o.x.push([med(vx),cl(V[w])]); o.y.push([med(vy),cl(V[w+1])]) } } return o }
+(async()=>{ await Promise.all(GAMES.map(run)); let bad=0, ran=0; const ck=(ok,l)=>{ ran++; if(!ok)bad++; console.log((ok?'  ok   ':'  FAIL ')+l) };
+  GAMES.forEach((g,k)=>{ const o=look(path.join(dir,k+'.json')), b=100*o.behind/o.fast, a=100*o.ahead/o.fast, x=corr(o.x), y=corr(o.y), t=g[0]+': ';
+    ck(o.seen>5000&&o.fast>10000,`${t}${o.seen} pictures of open play, ${o.fast} men at 4 to 9 m/s`); ck(b<=18,`${t}the ball is behind ${b.toFixed(1)}% of them (at most 18; real 8)`); ck(a>=51,`${t}and ahead of ${a.toFixed(1)}% (at least 51; real 58)`); ck(y>=0.53,`${t}a side goes with the ball across the pitch ${y.toFixed(2)} (at least 0.53; real 0.72), along it ${x.toFixed(2)} (real 0.67)`) });
+  console.log(bad||ran!==8?`MISMATCH ${bad} of ${ran}`:`MATCH ${ran} checks: men run where the ball is`); process.exit(bad||ran!==8?1:0) })();
