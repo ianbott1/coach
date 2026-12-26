@@ -1,48 +1,16 @@
-/* round 172 (engine 61): the calibration gate. With a FLAT roster the play engine must reproduce driveOdds's own
-   TD rate, counted over DRIVES, because c = o.td^(1/N) per set of downs and fbPlayP preserves a pair's mean.
-   Runs through the real path: a real ctx from gameCtx, fbSpecSet to write the pools, then rollDrive itself - the
-   gap that invalidated eng60-margin.js was calling playGame with no ctx at all.
-   Forces BOTH U.engV and ENGINE_V, since ENGINE_NOW is always 59 in a browser (process is undefined there).
-     node tools/measure/fb-flat.js [page] [team] [opp] [rating] [drives]   */
-const {chromium}=require('playwright'), path=require('path');
-const PAGE=process.argv[2]||'football-coach-pro.html', TEAM=process.argv[3]||'Kansas City';
-const OPP=process.argv[4]||'Denver', FLAT=+(process.argv[5]||60), N=+(process.argv[6]||20000);
-(async()=>{ const b=await chromium.launch(); const pg=await b.newPage({viewport:{width:1200,height:900}});
- const errs=[]; pg.on('pageerror',e=>errs.push(e.message));
- await pg.goto('file://'+path.resolve(__dirname,'..','..','dist',PAGE)); await pg.waitForTimeout(300);
- const r=await pg.evaluate(([TEAM,OPP,FLAT,N])=>{
-   newDynasty(TEAM,5,'T'); S.title=false; S.guide=false; S.highlights='none';
-   U.engV=61; ENGINE_V=61;
-   const opp=NAMES.indexOf(OPP)>=0?OPP:NAMES.find(t=>t!==TEAM);
-   /* flatten both sides: every man the same rating, so the engine must return the old numbers */
-   [TEAM,opp].forEach(t=>{ (SEA.roster[t]||[]).forEach(p=>{ if(p)p.r=FLAT }) });
-   const ctx=gameCtx(TEAM,opp,SEA.year,SEA.step,SEA);
-   const pools=ctx&&ctx.pl?{home:ctx.pl.home.n,hmean:ctx.pl.home.mean,away:ctx.pl.away.n,amean:ctx.pl.away.mean}:null;
-   fbSpecSet(ctx,true);
-   const on=(typeof fbPlayOn==="function")?fbPlayOn():false;
-   const out=[];
-   [[1500,1500,25,"balanced"],[1500,1500,60,"balanced"],[1700,1400,25,"aggressive"],[1400,1700,40,"safe"]]
-   .forEach(([oe,de,start,aggr])=>{
-     const o=driveOdds(oe,de,start,aggr,null,null);
-     const rng=new RNG(12345); const k={}; let plays=0, withPlays=0;
-     for(let i=0;i<N;i++){ const res=rollDrive(rng,oe,de,start,aggr,null,null);
-       k[res.kind]=(k[res.kind]||0)+1;
-       if(res.plays){ withPlays++; plays+=res.plays.length } }
-     /* THE fg COLUMN BELOW IS NOT A GATE. It compares driveOdds's stated o.fg against the realized rate, and
-        those differ even with the play engine OFF (at start 25: o.fg 0.1561, realized 0.1335). Reading it as a
-        gate is what produced a false "field goals are up 15-25%" figure; against the right baseline the rise was
-        41%. The real check is engine-off realized against engine-on realized: tools/measure/fb-stall.js.
-        The td column IS a gate, because driveOdds's td rate is what the engine is built to reproduce. */
-     const td=(k.TD||0)/N, fg=((k.FG||0))/N;
-     out.push({start:start,aggr:aggr,oTd:Math.round(o.td*10000)/10000, gotTd:Math.round(td*10000)/10000,
-       driftPct:Math.round((td-o.td)/o.td*1000)/10, oFg:Math.round(o.fg*10000)/10000, gotFg:Math.round(fg*10000)/10000,
-       kinds:JSON.stringify(k), withPlays:withPlays, avgPlays:Math.round(plays/Math.max(1,withPlays)*100)/100 });
-   });
-   return {on:on,pools:pools,rows:out,engV:ENGINE_V}; }, [TEAM,OPP,FLAT,N]);
- console.log(`    ${PAGE}  engine ${r.engV}, play engine on: ${r.on}`);
- if(r.pools)console.log(`    pools: ${r.pools.home} men a side, mean rating ${r.pools.hmean} and ${r.pools.amean}`);
- console.log(`    flat roster at ${FLAT}, ${N} drives a row. driveOdds td against what the play engine returns:`);
- r.rows.forEach(x=>console.log(`      start ${String(x.start).padStart(2)} ${x.aggr.padEnd(10)} td ${x.oTd} -> ${x.gotTd}  (${x.driftPct>=0?'+':''}${x.driftPct}%)   fg ${x.oFg} -> ${x.gotFg}   ${x.withPlays} drives carried plays, ${x.avgPlays} series each`));
- r.rows.forEach(x=>console.log(`        kinds ${x.kinds}`));
- if(errs.length)console.log('    page error: '+errs[0]);
- await b.close(); })();
+/* Football's 2D view against its 3D one (26 December 2026, Ian: 3D first, then 2D follows): the same plays of the same drives drawn both ways, at the same moments, as every rule of the drawing leaves the men (HL_SPORT.drivePos).
+     node tools/measure/fb-flat.js [dist] [drives a game 30]     JSON=1 prints the numbers */
+const {chromium}=require('playwright'), path=require('path'), DIST=path.resolve(process.argv[2]||process.env.DIST||path.join(__dirname,'..','..','dist')), nd=+(process.argv[3]||30);
+const RUNS=[['football-coach-pro','Denver',11],['football-coach','Alabama',11]], go=([t,sd,nd])=>{ newDynasty(t,sd,'T'); S.highlights='full'; S.watchMode='always'; const h=Math.hypot, W=900, H=450, x=document.createElement('canvas').getContext('2d'), o={gap:{line:[],other:[],ball:[]},tk:{f:[],d:[]},jump:{f:0,d:0},over:{f:[],d:[]},near:{f:[],d:[]},n:0,far:[],er:[]}; let dr=0;
+  for(let g=0;g<9&&dr<nd;g++){ for(let i=0;i<8&&!live;i++)doAdvance(); if(!live)break; let n=0; while(live&&!live.done&&n++<6000)live.ask?answerLive(live.ask.dp.opts[0][0]):liveTick(); const V=live;
+    for(const d of V.drives||[]){ if(dr>=nd)break; let cs=[]; try{ cs=(HL_SPORT.clips(V,d,'full')||[]).filter(c=>c.kind==='drive'&&c.pT&&c.plays.length) }catch(e){ o.er.push(e.message) } if(!cs.length)continue; dr++;
+      cs.forEach(c=>{ c.dur=c.dur||c.base; const T=c.pTot, F=[], D=[], N=Math.ceil(T/0.05), run=(R,f)=>{ for(let k=0;k<N;k++){ try{ f(k/N) }catch(e){ o.er.push(String(e.stack||e).slice(0,200)); break } const p=HL_SPORT.drivePos(); R.push(p?{o:p.off.map(q=>[q[0],q[1]*53.3]),d:p.def.map(q=>[q[0],q[1]*53.3])}:null) } }, rl=window.hlReelOn; window.hlReelOn=()=>false;
+        /* 2D first, on a fresh clip: it must not borrow what 3D left on the plays */ run(F,t=>HL_SPORT.frame(x,W,H,c,t)); run(D,t=>hlLifeRec(c,t)); window.hlReelOn=rl;
+        for(let k=1;k<N;k++){ const tm=k/N*T, i=c.pT.findIndex(q=>tm<q.at+q.w), P=c.pT[i], pl=c.plays[i]; if(!P||pl.t==='pen'||pl.t==='kick'||!F[k]||!D[k]||!F[k-1]||!D[k-1])continue; const u=(tm-P.at)/P.w; if(u<P.snap||u>=P.done)continue; o.n++;
+          for(let q=0;q<11;q++){ o.gap[q>=6?'line':'other'].push(h(F[k].o[q][0]-D[k].o[q][0],F[k].o[q][1]-D[k].o[q][1])); o.gap[q<4?'line':'other'].push(h(F[k].d[q][0]-D[k].d[q][0],F[k].d[q][1]-D[k].d[q][1])) }
+          [['f',F],['d',D]].forEach(([z,R])=>{ ['o','d'].forEach(s=>R[k][s].forEach((q,j)=>{ if(h(q[0]-R[k-1][s][j][0],q[1]-R[k-1][s][j][1])>0.05*T/N/0.05*12.5)o.jump[z]++ })); let c0=0; for(let a=0;a<11;a++)for(let b=0;b<11;b++)if(h(R[k].o[a][0]-R[k].d[b][0],R[k].o[a][1]-R[k].d[b][1])<1.35)c0++; o.over[z].push(c0);
+            if(u+0.06/P.w>=P.done&&pl.t!=='inc'&&pl.from+pl.g<100){ const j=pl.t==='sack'?0:pl.rc==null?1:pl.rc, m=R[k].o[j]; if(m){ const v=Math.min(...R[k].d.map(q=>h(q[0]-m[0],q[1]-m[1]))); o.tk[z].push(v); if(v>2)o.far.push([z,pl.t,pl.g,+v.toFixed(1)].join(' ')) } } }) } }) } live=null; render(); doAdvance() } o.ner=o.er.length; o.er=o.er.slice(0,3); return o };
+const m=a=>a.reduce((x,y)=>x+y,0)/Math.max(1,a.length), md=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
+(async()=>{ const b=await chromium.launch(), out={}; for(const [pg,t,sd] of RUNS){ const p=await b.newPage(), E=[]; p.on('pageerror',e=>E.push(e.message)); await p.addInitScript(()=>{ try{ localStorage.setItem('coach_view','flat') }catch(e){} }); await p.goto('file://'+path.join(DIST,pg+'.html')); await p.waitForTimeout(300); const o=await p.evaluate(go,[t,sd,nd]);
+    const r=out[t]={pictures:o.n,'2D to 3D, linemen yd':m(o.gap.line),'2D to 3D, the rest yd':m(o.gap.other),'nearest tackler at the whistle, 2D yd':md(o.tk.f),'the same in 3D':md(o.tk.d),'tackles with nobody within 2 yd, 2D %':100*m(o.tk.f.map(v=>v>2)),'the same in 3D ':100*m(o.tk.d.map(v=>v>2)),'men on top of each other, 2D':m(o.over.f),'the same in 3D  ':m(o.over.d),'steps over 12.5 yd/s, 2D per 1000':1000*o.jump.f/o.n,'the same in 3D   ':1000*o.jump.d/o.n,'who was alone':[...new Set(o.far)].slice(0,12).join('; '),errors:o.ner+E.length,first:o.er[0]||E[0]||''};
+    if(!process.env.JSON){ console.log(t); Object.keys(r).forEach(k=>console.log('  '+k.trim().padEnd(42)+(typeof r[k]==='number'?+r[k].toFixed(2):r[k]))) } await p.close() } await b.close(); if(process.env.JSON)console.log(JSON.stringify(out)) })();

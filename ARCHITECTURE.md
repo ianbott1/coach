@@ -9202,6 +9202,16 @@ season and results as round 178's page in pro football, pro basketball, hockey, 
 - **What is left is the plan's.** The men on the ball, about one in ten, speed up twice as hard as real ones because the plan says who touches it where, and he may be far from it. That is the engine's side of the line.
 - **`sc-styles` was not in `run-all.js`.** Round 179 as pushed fails it: a side told to go direct keeps its top man 1.7 m further up than one told to go wide (Burnley; the rule is 2, round 178 had 2.1). It passes here, and is in the list now.
 
+## After round 179: the 2D view shows the play the 3D view shows (26 December 2026, branch `after-179`)
+- **What was already shared.** Soccer and hockey: `sc-real` and `hk-real` draw with the recorder off, so they have measured the 2D view all along. Basketball: `FLAT=1` on `bb-track-dump.js` runs `bb-real` on the 2D view, and it matches too.
+- **Football did not follow.** Routes, coverage, the trench, runs and tackles were planned for the 3D view alone. At the same moment of the same play, everybody but the linemen stood 4.9 to 5.6 yards from where the 3D view had him; now 0.1. Linemen 2.4, now 0.4:
+  they are held a dot's width apart on purpose (`fbApart`, eased so that nobody hops). `fbMv` says which gates move men; what belongs to the 3D picture (referee, replays, cutaways, score bug, kick clocks) stays there. `tools/measure/fb-flat.js` compares the two, `flat-sheet.js` draws them.
+- **Also in 2D:** a tackler takes the last step, a returner is brought down by somebody (nearest man 2.5 to 3.0 yards, now at most 1.4), and men no longer hop in the touchdown clips (673 and 1,038 hops in the test's four games, now 2 or fewer).
+- **The chase, both views.** `fb-clips` asks for three men near the scorer of a long touchdown (round 80). It only ever looked at 2D, and the 3D view failed it: on a 53-yard run the nearest man was nine yards back and losing ground, because a beaten man was held to 8.6 yards a
+  second and braked to a jog whenever he drew level with his place. Now he sprints by his Speed and Pursuit, 21 miles an hour at most: 29 of 36 college and 20 of 23 pro (the limit is 80%, unchanged). What still misses is long passes, where the third man is 20 to 30 yards away at the catch.
+- **Scope.** Drawing only: both football fast goldens unchanged. Test `fb-flat.js`, which fails on round 178. The slowest picture took about 40 ms on this Mac, the same as live.
+- **Open.** Baseball's 2D view waits for engine 60 (`bsReal`: who fields it changes the words). 2D kicks keep their shorter clock.
+
 ## After round 179: feet that hold the ground, and kick returns that end in a tackle (26 December 2026, branch `after-179`)
 - **Feet, all games but hockey.** The testers' "feet slide in a pile" turned out to be three faults in `m3Man`'s hold on a planted foot, the worst of them not football's. (1) Soccer: a small shift of the feet under the body made the
   foot anew and lost that it was on the ground, how it was turned and where its knee was, in 45 of 100 foot-pictures of men on the move. It is live in round 178. (2) When the weight rolls from heel to toe the hold was set again
@@ -9209,7 +9219,7 @@ season and results as round 178's page in pro football, pro basketball, hockey, 
 - **Measured.** Slides a minute (`m3-judge.js`), one-minute films: soccer 119 live, 89 before this piece, 22 now (a second club 90 to 20); football, four two-minute films, 322 slides to 159; basketball 13 to 8; baseball 7 to 4. A
   foot on the ground travels at 3 to 5% of the man's speed, was 7 to 11. The judge's other counts are the same before and after. `tools/measure/fb-skate.py`: a man moving with no foot still for a third of a second, soccer 1.19% of
   the time live, 0.24 now.
-- **Kick returns (3D view).** The returner braked to a stop on his own, the cover men stopped up to two metres off, and he fell over; no tackle was ever sent. Now he gets up to speed and stays there (5 to 7 m a second where there is room, 5.4 before),
+- **Kick returns (3D view).** The returner braked to a stop on his own, the cover men stopped up to two metres off, and he fell over; no tackle was ever sent. Now he runs on until he is hit (2 to 3.6 m a second at the fall, was 0.4 to 1.1; his best pace, 4 to 7, is about what it was),
   one of the men who come free meets him from in front, and it ends like a run does.
 - **Scope.** Drawing only: seven fast goldens unchanged. Tests `feet-hold.js` (at most 6% in four games) and `fb-returns.js` (8 returns): both fail in every row on round 178. `three-d-cams` fails its "no graphics chip" row when other
   films run beside it; alone it matches.
