@@ -263,7 +263,7 @@ function yourAnswers(answers,auto){ if(!auto||!auto.length)return answers; retur
 /* 25 December 2026: at the final whistle the page stood still while your calls were played again to grade them (1.6 s in both colleges, 6.9 s in soccer, on a fast Mac). The same replays, kept as they are made, are done
    a hundredth of a second at a time (gradeSoon, core 99); the sums are the ones finishLive always did, and find them done */
 const GRADE={memo:null,until:0};
-function gradeOnce(key,fn){ const M=GRADE.memo; if(!M)return fn(); const k=M.get(key); if(k!==undefined)return k; if(GRADE.until&&performance.now()>GRADE.until)throw GRADE; const v=fn(); M.set(key,v); return v }
+function gradeOnce(key,fn){ const M=GRADE.memo; if(!M)return fn(); const k=M.get(key); if(k!==undefined)return k; if(GRADE.until&&GRADE.did&&performance.now()>GRADE.until)throw GRADE; const v=fn(); GRADE.did=1; M.set(key,v); return v }   /* every slice does at least one new thing, so it always ends */
 function callImpact(args,seed,answers,meHome,runs){
   runs=runs||IMPACT_RUNS;
   const play=(j,v,reseed)=>gradeOnce("i"+seed+"|"+j+"|"+v+"|"+reseed,()=>{                 // replay with answers before j, v at j; later asks: yours where they match, else his

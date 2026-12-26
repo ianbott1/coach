@@ -28,15 +28,18 @@ Soccer's and hockey's marks do not include anything below.
 - [x] The dribbled ball sits to one side of the man (G). -> true: off to his side in 56% of dribbling pictures, 30% now (what is left is mostly skill moves)
 - [x] Compact block, ball-side shift, cover, a keeper who sweeps, instructions that move the block (M). -> soccer moves from real tracking now: 16 measures inside the range of 20 real matches, round 177 fails 13 of the 16. Marking and moving as one are better, not yet real
 
-- [x] Found on the way: the page stood still at the final whistle while your calls were graded. -> 6.5 s after a soccer match in 3D, 1.6 s in both colleges. Graded in slices under the closing scenes now: 0.2 s. Same grades in all
-      seven (3 games each). In 2D, soccer's result can still take up to 5 s to come, with a line saying why and a page that answers
+- [x] Found on the way: the page stood still at the final whistle while your calls were graded, 6.2 to 6.5 s after a soccer match in 3D. -> graded in slices under the closing scenes: 0.2 s, and the scenes run as smoothly as before
+      (worst picture 50 to 67 ms, round 177 50). What is saved is byte for byte round 177's in all seven (4 games each). In 2D nothing covers the wait: up to 5 s in soccer, 2.6 in baseball, 1.6 in both basketballs and
+      college football, with a line saying why and a page that answers; a tap finishes it at once
+- [ ] College football still stands still for about 0.9 s after a game: that is the rest of the country's week being played, not the grading
 
 ## Built, waiting for engine 60 (Ian's decision)
 - [ ] Pro basketball pace and fouls (M). -> 91.2 shots and 21.7 fouls a side now; NBA 89.1 and 19.9; engine 60 tuned to about 88 and 19.8
 - [ ] Hockey ice time from the game, the best starter on Opening Day (M). -> built in round 176
 - [ ] "Under fire" and "the press smell a crisis" after one game (I). -> true: a poor assistant was under fire whatever the record. Five games first
 - [ ] Stops that do not matter (I). -> true: 5 of 20 pro football calls and 3 of 18 college ones were too close to call. Fourth downs are weighed like the other calls now, and a call has to prove itself twice before it stops
-      the game. Four clubs, six games each: 26 of 112 level calls on engine 59, 9 of 93 on the next
+      the game. Four clubs, six games each: 26 of 112 level calls on engine 59, 9 of 93 on the next. The level calls were counted in football only. The second look costs time at the call: longest 0.9 s in
+      soccer (0.3 now), 0.4 s in baseball and pro basketball, 0.3 s in college basketball, under 0.1 s in football and hockey. Soccer's wants doing in slices before engine 60 goes on
 - [ ] Both M and G ask for engine 60 to be on next round
 
 ## Next, in this order

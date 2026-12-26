@@ -558,7 +558,7 @@ function gradeCan(L){ return !!(L&&!L.graded&&!L.h2h&&L.args&&(L.replay||[]).len
 function gradeWarm(){ const L=live; if(!gradeCan(L)||L.gradeRun)return; L.gradeRun=1;
   const meHome=L.g.home===S.myTeam, seed=liveSeed(L.step), ans=yourAnswers(L.replay,(S.callAuto||{})[L.ckey||callKey(L.step)]), M=GRADE.memo=new Map(), ch=new MessageChannel(); let note=null;
   const off=()=>{ if(note&&note.parentNode)note.parentNode.removeChild(note); note=null; ch.port1.onmessage=null; ch.port1.close() };
-  const go=()=>{ if(live!==L||GRADE.memo!==M||L.graded){ if(GRADE.memo===M)GRADE.memo=null; off(); return } GRADE.until=performance.now()+(L.grading?16:4); let more=false; try{ if(typeof callVerdicts==="function")callVerdicts(L.args,seed,ans,meHome); callImpact(L.args,seed,ans,meHome) }catch(e){ if(e===GRADE)more=true } GRADE.until=0;
+  const go=()=>{ if(live!==L||GRADE.memo!==M||L.graded){ if(GRADE.memo===M)GRADE.memo=null; off(); return } GRADE.did=0; GRADE.until=performance.now()+(L.grading?16:4); let more=false; try{ if(typeof callVerdicts==="function")callVerdicts(L.args,seed,ans,meHome); callImpact(L.args,seed,ans,meHome) }catch(e){ if(e===GRADE)more=true } GRADE.until=0;
     if(more){ if(L.grading){ if(!note&&Date.now()-L.grading>250){ note=document.createElement("div"); note.className="gradenote"; note.setAttribute("role","status"); note.textContent=(LEAGUE.id==="epl"?"Full time":"That's the game")+". Your staff are going over your calls."; document.body.appendChild(note) } ch.port2.postMessage(0) } else setTimeout(go,12); return }
     off(); L.gradeDone=1; if(L.grading)liveTick() };
   ch.port1.onmessage=go; setTimeout(go,0) }
