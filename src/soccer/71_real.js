@@ -3,10 +3,15 @@
    seconds, and who has it), and each man's move about his place is a real man's, some seconds at a time and all twenty of them from the same moment (SCRD.R), so an attacker's run has its marker with it. The
    passage is picked for the ball's way over the next seconds. Then the play's own needs: the man who will have the ball is on his way to it in good time, and the man marking him goes too.
    One stretch at a time, five places a second, the same however it is reached. Drawing only: no result reads it. Frame: metres from the centre spot; the home side attacks +x, the away side is turned round. */
-const SCR={dt:0.2,win:9,top:100,jw:4,look:14,tw:1,role:0.45,sg:5,w0:0.1,sl:1.7,vj:1.6,vc:1,bw:0.2,far:45,cut:8,ks:4,kk:4};
+const SCR={dt:0.2,win:9,top:100,jw:4,look:14,tw:1,role:0.45,sg:5,w0:0.1,sl:1.7,vj:1.6,vc:1,bw:0.2,far:45,cut:8,ks:4,kk:4,cap:6.4,deep:3.5,back:6,sm:2.25,dl:5};
 function scrUn(){ if(SCR.C)return SCR; const un=s=>{ const b=atob(s), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i); return u };
   SCR.C=new Float32Array(un(SCRD.C).buffer); SCR.B=new Int8Array(un(SCRD.B).buffer); SCR.H=un(SCRD.H); const r=new Int8Array(un(SCRD.R).buffer), z=new Int16Array(un(SCRD.Z).buffer), K=SCRD.k, R=SCR.R=new Float32Array(SCRD.n*K*44);
   for(let p=0;p<SCRD.n;p++)for(let c=0;c<44;c++){ let v=z[p*44+c]; R[p*K*44+c]=v*SCRD.q; for(let k=1;k<K;k++){ v+=r[(p*(K-1)+k-1)*44+c]; R[(p*K+k)*44+c]=v*SCRD.q } } return SCR }
+/* 26 December 2026: nobody is asked to run faster than he can. Where one passage gives way to the next a man was sent across the pitch at up to 12 metres a second; now he sets off sooner and gets there later.
+   Held to his own top speed once from the start and once from the end, and the middle of the two: neither goes over it, so nor does that */
+function scrPace(P,n,ST){ const dt=SCR.dt, F=new Float64Array(n*2), B=new Float64Array(n*2); for(let s=0;s<2;s++)for(let k=1;k<11;k++){ const c=(ST[s].cap?ST[s].cap(k):SCR.cap)*dt, A=P[s], o=k*2; let over=0; for(let i=1;i<n&&!over;i++)if(Math.hypot(A[i*22+o]-A[i*22-22+o],A[i*22+o+1]-A[i*22-21+o])>c)over=1; if(!over)continue;
+  const lim=(D,i,j)=>{ const x=A[i*22+o]-D[j*2], y=A[i*22+o+1]-D[j*2+1], m=Math.hypot(x,y), w=m>c?c/m:1; D[i*2]=D[j*2]+x*w; D[i*2+1]=D[j*2+1]+y*w };
+  F[0]=A[o]; F[1]=A[o+1]; for(let i=1;i<n;i++)lim(F,i,i-1); B[n*2-2]=A[(n-1)*22+o]; B[n*2-1]=A[(n-1)*22+o+1]; for(let i=n-2;i>=0;i--)lim(B,i,i+1); for(let i=0;i<n;i++){ A[i*22+o]=(F[i*2]+B[i*2])/2; A[i*22+o+1]=(F[i*2+1]+B[i*2+1])/2 } } }
 const SCR_MIR=[0,4,3,2,1,8,7,6,5,10,9];
 function scrGauss(a,sg){ const n=a.length, r=Math.ceil(sg*2.6), w=[]; let t=0; for(let i=-r;i<=r;i++){ const v=Math.exp(-i*i/(2*sg*sg)); w.push(v); t+=v } const o=new Float64Array(n);
   for(let i=0;i<n;i++){ let s=0; for(let j=-r;j<=r;j++)s+=w[j+r]*a[Math.max(0,Math.min(n-1,i+j))]; o[i]=s/t } return o }
@@ -14,7 +19,7 @@ function scrGauss(a,sg){ const n=a.length, r=Math.ceil(sg*2.6), w=[]; let t=0; f
 function scrShape(X,Y,b4x,b4y,vx,vy,b9x,b9y,H,out){ const C=SCR.C, N=SCRD.nf, x=X/52.5, y=Y/34, f=[1,x,x*x,x*x*x,y,x*y,y*y,x*y*y,y*y*y,x*x*y,b4x/52.5,b4y/34,vx/10,vy/10,b9x/52.5,b9y/34];
   for(let s=0;s<11;s++){ let px=0, py=0; for(let a=0;a<N;a++){ const u=f[a]*H, v=f[a]*(1-H), i=(a*11+s)*2, j=((a+N)*11+s)*2; px+=u*C[i]+v*C[j]; py+=u*C[i+1]+v*C[j+1] } out[s*2]=px; out[s*2+1]=py } return out }
 /* sec: how long the stretch is; ballAt(t): [x m, y m, home has it 1/0, the slot on the ball or -1, dead 1/0]; sty(side): {up, wide, tD, tM, tA} */
-function scrTrack(sec,ballAt,sty,warp){ scrUn(); const dt=SCR.dt, n=Math.ceil(sec/dt)+1, bx=new Float64Array(n), by=new Float64Array(n), hh=new Float64Array(n), on=new Int8Array(n), dead=new Uint8Array(n);
+function scrTrack(sec,ballAt,sty,warp,from){ scrUn(); const dt=SCR.dt, n=Math.ceil(sec/dt)+1, bx=new Float64Array(n), by=new Float64Array(n), hh=new Float64Array(n), on=new Int8Array(n), dead=new Uint8Array(n);
   const fill=ballAt=>{ for(let i=0;i<n;i++){ const b=ballAt(Math.min(sec,i*dt)); bx[i]=Math.max(-52.5,Math.min(52.5,b[0])); by[i]=Math.max(-34,Math.min(34,b[1])); hh[i]=b[2]; on[i]=b[3]; dead[i]=b[4] } }; fill(ballAt);
   const S=1/dt, sx=scrGauss(bx,1.6*S), sy=scrGauss(by,1.6*S), qx=scrGauss(bx,4*S), qy=scrGauss(by,4*S), nx=scrGauss(bx,9*S), ny=scrGauss(by,9*S), ux=scrGauss(bx,1.6*S), uy=scrGauss(by,1.6*S), sh=scrGauss(hh,2.2*S);
   const P=[new Float64Array(n*22),new Float64Array(n*22)], tmp=new Float64Array(22), ST=[sty(0),sty(1)];
@@ -23,15 +28,18 @@ function scrTrack(sec,ballAt,sty,warp){ scrUn(); const dt=SCR.dt, n=Math.ceil(se
       /* how the side plays it: up or back, wide or narrow, and tired legs (as the shape always had them) */
       const z=ST[s], my=(tmp[5]+tmp[7]+tmp[13]+tmp[15])/4; for(let k=1;k<11;k++){ const u=k<5?0:k<9?1:2; tmp[k*2]+=z.up*105+(u===0?-4*z.tD:u===1?1.5*z.tD-2*z.tM:-3.5*z.tA)+(u===2?z.dir:0); tmp[k*2+1]=my+(tmp[k*2+1]-my)*z.wide }
       tmp[0]=Math.max(-50.5,Math.min(-32.5,tmp[0])); for(let k=0;k<22;k++)P[s][i*22+k]=tmp[k]*g } }
-  scrMoves(P,n,bx,by,hh,on,ST); /* a pass goes to where the man is, not the man to where the pass went: see spWarp */ if(warp){ const at=(s,k,t)=>{ const f=Math.max(0,Math.min(n-1.001,t/dt)), i=Math.floor(f), e=f-i; return [0,1].map(z=>P[s][i*22+k*2+z]*(1-e)+P[s][i*22+22+k*2+z]*e) }; fill(warp(at)) } scrBall(P,n,bx,by,hh,on,dead); scrApart(P,n);
-  for(let s=0;s<2;s++)for(let k=0;k<22;k++){ const a=new Float64Array(n); for(let i=0;i<n;i++)a[i]=P[s][i*22+k]; const o=scrGauss(a,2.2); for(let i=0;i<n;i++)P[s][i*22+k]=o[i] }
+  scrMoves(P,n,bx,by,hh,on,ST,from);
+  /* the side without it drops off as the ball nears its goal, all ten of them together (five matches of ours had the back line 19.6 m out there, real ones 14.4 to 18.1), and does not stand past halfway when it is at the other end (56.5; real 47.4 to 53) */
+  const sl=scrGauss(hh,SCR.dl*S), xl=scrGauss(bx,3*S); for(let s=0;s<2;s++){ const g=s?-1:1; for(let i=0;i<n;i++){ const u=Math.max(0,Math.min(1,(-xl[i]*g-10)/14)), u2=Math.max(0,Math.min(1,(xl[i]*g-14)/14)), w=(s?sl[i]:1-sl[i])*(u*u*(3-2*u)*SCR.deep+u2*u2*(3-2*u2)*SCR.back); if(w>0)for(let k=1;k<11;k++){ const c=i*22+k*2, x=P[s][c]*g; P[s][c]=Math.min(x,Math.max(-50,x-w))*g } } } /* a pass goes to where the man is, not the man to where the pass went: see spWarp */ if(warp){ const at=(s,k,t)=>{ const f=Math.max(0,Math.min(n-1.001,t/dt)), i=Math.floor(f), e=f-i; return [0,1].map(z=>P[s][i*22+k*2+z]*(1-e)+P[s][i*22+22+k*2+z]*e) }; fill(warp(at)) } scrBall(P,n,bx,by,hh,on,dead); scrApart(P,n);
+  for(let s=0;s<2;s++)for(let k=0;k<22;k++){ const a=new Float64Array(n); for(let i=0;i<n;i++)a[i]=P[s][i*22+k]; const o=scrGauss(a,SCR.sm); for(let i=0;i<n;i++)P[s][i*22+k]=o[i] }
+  scrPace(P,n,ST);
   return {n,dt,P} }
 /* the real moves: passage after passage, each picked for the next seconds of the ball and for how near its men already are to where ours have got to */
-function scrMoves(P,n,bx,by,hh,on,ST){ const K=SCRD.k, N=SCRD.n, d2=SCRD.dt, dt=SCR.dt, B=SCR.B, Hs=SCR.H, R=SCR.R, r2=d2/dt, used={};
+function scrMoves(P,n,bx,by,hh,on,ST,from){ const K=SCRD.k, N=SCRD.n, d2=SCRD.dt, dt=SCR.dt, B=SCR.B, Hs=SCR.H, R=SCR.R, r2=d2/dt, used={};
   /* passage m at sample k (whole or part), a smooth line through its samples: 40 numbers, the side on the ball at its start first, then the middle of each side as the fit has it for their ball */
   let rm=-1, rk=-1; const res=(m,k,out)=>{ if(m===rm&&k===rk)return out; rm=m; rk=k; const mi=m>=N, p=mi?m-N:m, k1=Math.max(0,Math.min(K-2,Math.floor(k))), e=Math.max(0,Math.min(1,k-k1)), o=p*K*44, a=o+Math.max(0,k1-1)*44, b=o+k1*44, c=b+44, d=o+Math.min(K-1,k1+2)*44, e2=e*e, e3=e2*e, wa=(-e+2*e2-e3)/2, wb=(2-5*e2+3*e3)/2, wc=(e+4*e2-3*e3)/2, wd=(e3-e2)/2;
     for(let q=0;q<22;q++){ const j=q%10, u=(q<20&&mi?q-j+SCR_MIR[j+1]-1:q)*2; out[q*2]=wa*R[a+u]+wb*R[b+u]+wc*R[c+u]+wd*R[d+u]; out[q*2+1]=(wa*R[a+u+1]+wb*R[b+u+1]+wc*R[c+u+1]+wd*R[d+u+1])*(mi?-1:1) } return out };
-  const A=new Float64Array(44), Z=new Float64Array(40), off=new Float64Array(40), S0=[P[0].slice(),P[1].slice()]; let i=0, prev=null; const pv=new Float64Array(40);
+  const A=new Float64Array(44), Z=new Float64Array(40), off=new Float64Array(40), S0=[P[0].slice(),P[1].slice()]; let i=0, prev=from||null; /* from: where the twenty were when the stretch before ended (26 December 2026: each stretch began where the ball said, twelve metres from where the last had left a man, and all of them ran for it) */ const pv=new Float64Array(40);
   /* the middle of each side for our ball, and what the side's way of playing asks of each man beside it */
   const MD=[0,1].map(S2=>{ const o=new Float64Array(n*2); for(let t=0;t<n;t++){ let x=0, y=0; for(let k=1;k<11;k++){ x+=S0[S2][t*22+k*2]; y+=S0[S2][t*22+k*2+1] } o[t*2]=x/10-ST[S2].up*105*(S2?-1:1); o[t*2+1]=y/10 } return o });   /* (without what the side's own way of playing adds: that moves the one side, below, and not the twenty) */
   /* where the ten of side S2 are at t if the passage's men are ours: its side s of the two, k samples in. All twenty slide together, by as much as the fit says our ball asks and theirs did not: a slide each and the pairs came apart */
@@ -91,4 +99,6 @@ function scrBall(P,n,bx,by,hh,on,dead){ const dt=SCR.dt, add=[new Float64Array(n
 /* nobody stands on his own man */
 function scrApart(P,n){ for(let s=0;s<2;s++)for(let i=0;i<n;i++)for(let a=1;a<10;a++)for(let b=a+1;b<11;b++){ const o=i*22, dx=P[s][o+b*2]-P[s][o+a*2], dy=P[s][o+b*2+1]-P[s][o+a*2+1], d=Math.hypot(dx,dy); if(d<4){ const m=(4-d)*0.35, ux=d>0.1?dx/d:0.6, uy=d>0.1?dy/d:0.8; P[s][o+b*2]+=ux*m; P[s][o+b*2+1]+=uy*m; P[s][o+a*2]-=ux*m; P[s][o+a*2+1]-=uy*m } }
 }
+/* where a stretch leaves the twenty, as scrMoves has them */
+function scrEnd(Q){ const o=[]; for(let s=0;s<2;s++)for(let c=0;c<20;c++)o.push(Q.P[s][(Q.n-1)*22+2+c]); return o }
 function scrAt(Q,t){ const f=Math.max(0,Math.min(Q.n-1.001,t/Q.dt)), i=Math.floor(f), e=f-i, a=Math.max(0,i-1), c=i+1, d=Math.min(Q.n-1,i+2); return Q.P.map(p=>{ const o=[]; for(let k=0;k<11;k++){ const v=[0,1].map(z=>{ const p0=p[a*22+k*2+z], p1=p[i*22+k*2+z], p2=p[c*22+k*2+z], p3=p[d*22+k*2+z]; return p1+0.5*e*(p2-p0+e*(2*p0-5*p1+4*p2-p3+e*(3*(p1-p2)+p3-p0))) }); o.push([v[0]/105+0.5,v[1]/68+0.5]) } return o }) }
