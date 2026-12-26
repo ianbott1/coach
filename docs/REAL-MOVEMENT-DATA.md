@@ -24,3 +24,21 @@ SkillCorner ask for credit. The notice and the credit are in the data files them
 
 `tools/basketball/load.py`, `trips.py`, `bake_real.py`, in that order (the source's commit is in the first). 600 possessions, no names, places within about a centimetre as stored.
 `tools/measure/bb-track-dump.js` and `bb-real.py` put our games and the ten real ones through the same measures; `test/bb-real.js` keeps them there.
+
+## Football's published targets (read 25 December 2026 from nextgenstats.nfl.com: passing, rushing, receiving 2025 regular season, and the glossary's definitions)
+
+Whole-season averages of players with enough plays; the range is the lowest and highest such player, so one game's average should fall inside it. Facts only; no table is copied into the game.
+
+| Measure | About the middle | Lowest to highest |
+|---|---|---|
+| Snap to throw, s (sacks left out) | 2.83 | 2.56 to 3.23 |
+| Air yards, every throw | 7.9 | 5.4 to 10.2 |
+| Air yards, completions | 5.8 | 3.4 to 7.6 |
+| Throws with a defender within a yard as it arrives, % | 15 | 11 to 20 |
+| Snap to the line of scrimmage, runs, s | 2.79 | 2.50 to 3.19 |
+| Yards run for each yard gained, runs | 3.75 | 3.2 to 4.85 |
+| Cushion at the snap, targeted WR or TE, yards | 6.0 | 4.5 to 7.8 |
+| Separation as it arrives, targeted WR or TE, yards | 3.0 | 1.9 to 4.6 |
+| Yards after the catch, WR or TE | 4.7 | 1.3 to 8.1 |
+
+Pass rushers cross the line 0.57 to 0.75 s after the snap for the quickest (ESPN, from the same tracking); an average ball carrier's top speed on a play is about 13 mph, 5.9 m/s (team averages 12.85 to 13.36 mph, Philadelphia Inquirer, March 2020).

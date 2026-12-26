@@ -6,6 +6,8 @@ C=pickle.load(open(root+'/trips.pkl','rb')); K=[]; why=Counter(); err=[]; step=i
 for c in C:
     r=c['r']; M=c['M']*SC; n=len(M); tr=c['tr']; nt=int(round(TAIL*25))
     if c['typ'] in('tip','lob','heave'): why['tip, lob, heave']+=1; continue
+    # a second go: the man who took the board puts it up himself, inside five seconds, from the board on
+    H0=[t[0] for t in c['T'] if t[1]<=r+2]; two=c['st'] in('FGORB','FTORB') and c['kind']=='shot' and not c['three'] and 8<=r<=125 and set(H0)=={c['w']}
     if n-1-r<nt-8: why['cut at the end']+=1; continue
     lo=max(0,r-int(MAX*25),0 if tr else c['h0']-75); see=c['seen'][:min(n,r+15)]; a=r; gap=np.zeros(10); v=np.hypot(*np.moveaxis(M[5:]-M[:-5],-1,0))/.2
     while a>lo:
@@ -13,8 +15,11 @@ for c in C:
         if gap.max()>45: a+=45; break
         if v[a-1].max()>8.8: break
         a-=1
-    while a<r and ((see[a:r+1]>0).mean(0).min()<.62): a+=5
-    if (r-a)/25<(1.9 if c['kind']!='shot' else 2.6): why['too little seen']+=1; continue
+    if two: a=0 if v[:r+nt].max()<=8.8 and (see>0).mean()>.7 else r # over in a second or two: the tracks' own filling-in serves for the men out of the picture
+    while not two and a<r and ((see[a:r+1]>0).mean(0).min()<.62): a+=5
+    if two and a<=3: a=0
+    else: two=False
+    if not two and (r-a)/25<(1.9 if c['kind']!='shot' else 2.6): why['too little seen']+=1; continue
     if v[a:min(len(v),r+nt)].max()>8.8: why['a man too fast']+=1; continue
     X=M[a:min(n,r+nt+1)]; X=np.concatenate([X,np.repeat(X[-1:],(r-a)+nt+1-len(X),0)])
     w=c['w']; T=[t for t in c['T'] if t[2]>=a and t[1]<=r+2]
@@ -45,22 +50,22 @@ for c in C:
     half=max(0,(r-max(a,c['h0']))/25); mv=float(np.hypot(*np.moveaxis(X[5:]-X[:-5],-1,0))[max(0,min(r-a-10,int(r-a-half*25))):r-a,1:5].mean()/.2)
     U=X[max(0,min(r-a-10,int(r-a-half*25))):r-a,:5]; ins=float((np.hypot(U[...,0],U[...,1])<4.67).sum(1).mean())
     kd=('three' if c['three'] else 'rim' if D<2.0 else 'mid') if c['kind']=='shot' else c['kind']; sty={'hook':'hook','postFadeaway':'fade','stepback':'step'}.get(c['typ'],'')
-    K.append(dict(kd=kd,nm=nm,rk=rk,k0=k0,n=len(Z),Z=Z,ps=[[p[0]]+([] if p[1] is None else [round(p[1],2),round(p[2],2)]) for p in ps],mv=round(mv,2),tr=tr,made=c['made'],g=c['g'],half=round(half,1),ins=round(ins,1),sty=sty,po=round(max(po),1) if po else 0,q=float((see[a:r+15]>0).mean()),len=(r-a)/25))
+    K.append(dict(two=two,kd=kd,nm=nm,rk=rk,k0=k0,n=len(Z),Z=Z,ps=[[p[0]]+([] if p[1] is None else [round(p[1],2),round(p[2],2)]) for p in ps],mv=round(mv,2),tr=tr,made=c['made'],g=c['g'],half=round(half,1),ins=round(ins,1),sty=sty,po=round(max(po),1) if po else 0,q=float((see[a:r+15]>0).mean()),len=(r-a)/25))
 E=np.concatenate(err); print(len(K),dict(why)); print('lost by it cm: median',round(np.median(E)*100,1),'99th',round(np.percentile(E,99)*100,1),'most',round(E.max()*100,1))
 # a choice of them: every kind has its share, the longest-seen and best-seen first
 S=[]
 for k,nw in WANT.items():
-    L=[z for z in K if (z['tr'] if k=='brk' else z['kd']==k and not z['tr'])]; L.sort(key=lambda z:-(z['q']+.03*min(z['len'],12)+(.15 if z['sty'] or z['nm'] in('post','pop','kick','cut') else 0))); S+=L[:nw]
+    L=[z for z in K if not z['two'] and (z['tr'] if k=='brk' else z['kd']==k and not z['tr'])]; L.sort(key=lambda z:-(z['q']+.03*min(z['len'],12)+(.15 if z['sty'] or z['nm'] in('post','pop','kick','cut') else 0))); S+=L[:nw]
 rng=np.random.default_rng(5); S=[S[i] for i in rng.permutation(len(S))]
 print(len(S),'kept',Counter((k['kd'],'break' if k['tr'] else 'half') for k in S)); print(Counter(k['nm'] for k in S),Counter(k['sty'] for k in S)); print('length s',np.percentile([k['len'] for k in S if not k['tr']],[5,25,50,75,95]).round(1),'half-court part',np.percentile([k['half'] for k in S if not k['tr']],[5,25,50,75,95]).round(1),'man',Counter(k['rk'] for k in S)); print('men inside',np.percentile([k['ins'] for k in S if not k['tr']],[5,25,50,75,95]).round(2)); print('mv',np.percentile([k['mv'] for k in S if not k['tr']],[5,50,95]).round(2))
-KD=['three','rim','mid','to','foul']; H=[]; raw=bytearray()
-for z in S:
+KD=['three','rim','mid','to','foul']; S2=[z for z in K if z['two']]; print('second goes',len(S2),'s',np.percentile([z['len'] for z in S2],[5,25,50,75,95]).round(2),Counter(z['kd'] for z in S2)); H=[]; raw=bytearray(); N1=len(S)
+for z in S+S2:
     H.append([KD.index(z['kd']),z['nm'],z['rk'],z['k0'],z['half'],z['mv'],int(z['tr']),int(z['made']),z['sty'],z['po'],[x for p in z['ps'] for x in p],z['ins']])
     raw+=z['Z'][0].astype('<i2').tobytes()+np.diff(z['Z'],axis=0).astype(np.int8).tobytes()
 js='''/* made by tools/basketball/bake_real.py; not edited by hand. Real possessions, the ten men of each: where they ran and when the ball was passed, from SkillCorner Open Data (github.com/SkillCorner/opendata-basketball,
    commit %s), ten games. Nobody in it is named. MIT License, Copyright (c) 2026 SkillCorner: permission is granted to use, copy, modify and distribute it, with this notice; provided as is, without warranty of any kind. */
-const BBRD={hz:%s,q:%s,t:%d,
+const BBRD={hz:%s,q:%s,t:%d,n1:%d,
 H:%s,
 B:"%s"};
-'''%(open(root+'/SHA').read().strip()[:12],HZ,q,k1,json.dumps(H,separators=(',',':')),base64.b64encode(raw).decode())
+'''%(open(root+'/SHA').read().strip()[:12],HZ,q,k1,N1,json.dumps(H,separators=(',',':')),base64.b64encode(raw).decode())
 open(out,'w').write(js); print('file KB',len(js)//1000)

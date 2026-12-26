@@ -9110,3 +9110,10 @@ computer game's weather. Not done: pro kickoffs' starting spots (`50_drives.js:4
   a man walking under a dunk was thrown out on the far side of the dunker, 1.74 m in one picture (he goes round; `test/bb-jump.js`); and the behind-the-back dribble went through him at a run (0.93 m a picture).
 - **Left:** after an offensive board the second shot is still drawn the old way. In one game filmed the ball went out at 34 m/s and was caught 1.85 m from the man (round 178 in the same place: 1.62 m).
 - Data for every sport, and what may be used: `docs/REAL-MOVEMENT-DATA.md`.
+
+The second go (`bbTwo`, 71_real.js; `twoOf` in 72_highlights.js; `test/bb-second.js`): after an offensive board the ten used to run on as if there had been no miss, so the man with the ball was back in his old place
+and the pass went after him at 34 m/s. Now act k starts from where the ten are as the board comes down (worked out, never read off the picture, so a rewatch is the same) and runs into a real ending: 35 real putbacks
+baked after the 600 (`BBRD.n1` marks where they start; `bbReal` never draws on them), or the last seconds of an ordinary possession whose last pass was that one. A pass out gets 4.2 s of the trip's time, not 2.6.
+Ratings off the ball: of men about the same size the better mover is given the busier real run (`bbReal`'s map), so a good one covers about 80% more ground than a poor one among average mates, and the team's
+totals stay real. `bbRealBv` leans the choice a little to trips where the ball handler is brisk. Which side of the basket a man throws in from is kept with the trip (`Z.y3`): it went by the last picture drawn.
+

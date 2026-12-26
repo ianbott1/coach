@@ -8,16 +8,18 @@ Rules tonight: drawing only (no engine number, goldens unchanged, so nothing to 
 
 Next action: take the first step below that is not marked DONE in the log, and build it.
 
-1. 22:30 Basketball: the second shot after an offensive board follows a real path (a ball at 34 m/s, a catch 1.85 m off). The best mover gets the busiest real track among men of like size, so ratings show off the ball.
-2. 23:30 Measure hockey, both footballs and baseball as drawn, against published numbers (each looked up and cited in `docs/REAL-MOVEMENT-DATA.md`), dumps side by side.
-3. 00:30 THE HEADLINE: rebuild the movement of the sport that is furthest from real. A tie goes to football, which is two games.
-4. 03:30 Real bodies: running, turning, braking and backing off from SkillCorner's open body tracking (MIT, two matches, 29 joints a man, commit a62e1ec1e3b8), in the games where men run. Data in the scratch folder `pose`.
-5. 05:30 Hockey: real spacing from HockeyAI and HockeyRink (MIT). First see whether the pictures with rink marks have the skaters boxed too; if not, published speeds only. Two hours at most.
-6. Then film all seven, fix the worst three things seen, and prepare a round 179 candidate folder on the branch, with the morning report.
+Changed 25 December after Ian read it (four hours on one sport is too long, and hockey should not be done twice): every sport gets its rebuild
+tonight, one after another, about an hour or so each, and hockey is one job. Start the next as soon as the last is pushed; the order matters, the clock does not.
+
+1. Basketball: the second shot after an offensive board follows a real path (`bbTwo`, `test/bb-second.js`). The best mover gets the busiest real track among men of like size, so ratings show off the ball.
+2. Football, both games: measure as drawn against published numbers (looked up and cited in `docs/REAL-MOVEMENT-DATA.md`), then rebuild what is furthest out.
+3. Hockey in one go: published skating speeds, real spacing from HockeyAI and HockeyRink (MIT; first see whether the pictures with rink marks have the skaters boxed too), then rebuild.
+4. Baseball: ball flight against physics, fielders' routes and runners' times against published averages, then rebuild.
+5. Real bodies: running, turning, braking and backing off from SkillCorner's open body tracking (MIT, two matches, commit a62e1ec1e3b8), in the games where men run. Data in the scratch folder `pose`.
+6. Film all seven, fix the worst three things seen, prepare a round 179 candidate folder on the branch, with the morning report.
 
 ### THE UNBLOCKED QUEUE
 
-- The second sport on the list from step 2, the same way as the first; then the third.
 - Baseball: a batted ball's flight against real physics (exit speed, launch angle, hang time), and the fielder's route to it.
 - Basketball: off-ball sprints are 0.2 to 0.5% of the time, real ones at most 0.1%; the man who arrives late is most of it.
 - Football: feet slide in a pile; tackles with nobody near.
@@ -32,6 +34,7 @@ Next action: take the first step below that is not marked DONE in the log, and b
 
 ### LOG
 
+- 23:10 Step 1 DONE: second goes, off-ball ratings, one more rewatch fault. Football's targets (2025 season, nextgenstats.nfl.com, read 25 December): see `docs/REAL-MOVEMENT-DATA.md`.
 - 22:25 Basketball's first build is on the branch: 600 real possessions, tests bb-real, bb-rewatch, bb-jump. Timeout board looked at in both games.
 
 
