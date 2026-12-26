@@ -9123,4 +9123,12 @@ play itself, and both views and the reel share it. `fbRun3`: patient to the line
 time to spare runs his route and settles (he used to wait at the line); every defender has a top speed and an acceleration of his own (`DL`), where the free ones broke on the ball at 24 mph. Drawing only.
 Measure: `tools/measure/fb-track.js`. Hold: `test/fb-real.js`. Targets: `docs/REAL-MOVEMENT-DATA.md`.
 
-
+## After round 178: hockey's men are laid down a passage at a time (26 December 2026)
+Each man used to chase a place that moved under him, so he stood still for a fifth of the time and then went end to end at a sprint (over 18 mph 250 times an hour, really about 10 to 20), and his skating rating made no
+difference. A stretch's moves are known before it is drawn, so `hpTrk` (72_highlights.js) now lays every man's way through a passage (from a faceoff or a shot to the next) at once: his place from `hpShape`, a stride of his own that
+never stops on it, then `hkGlide` (71_shape.js), the curve that costs least effort, held to the puck, the hit, the wall, onside, his mates, the goalkeeper and his own top speed. Six rounds, because each man's way depends on the others'.
+The puck goes from man to man along those ways (`hpTrkPuck`), so it is always on a blade. `hpDraw` samples it (`hpTkAt`); the follower is still there for engines before 34 and `hpDraw.old`.
+- **Who is credited must not move:** hits, blocks and takeaways come from `hpPlan` through `hpNear` over `hpShape`. The places fitted to real pictures are used only when `hpShape` is asked with `re`, which only `hpTrk` does. Three box scores compared, identical.
+- **Laid as wanted:** the first passage when a stretch opens, the next a sixth at a time while this one is watched (`hpLay`). All at once cost 40 to 130 ms at the start of each stretch, and the next scene came up that late (`test/hk-ot.js` caught it).
+- `hpSysOf` has to be asked again at the top of `hpTrk`: laying the plan looks at the stretch before, and leaves that one's systems behind, which wiped the difference between a trap and a forecheck.
+Measure: `tools/measure/hk-track.js`. Hold: `test/hk-real.js` (round 178 fails 14 of 15). Targets: `docs/REAL-MOVEMENT-DATA.md`.
