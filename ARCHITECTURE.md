@@ -9309,3 +9309,8 @@ season and results as round 178's page in pro football, pro basketball, hockey, 
 - **Pace.** A passer who walks on adds 0.4 points to the attackers' jogging, which already stood at the top of the real range (42.9%, real 35.1 to 43.3). `SCR.sm` 3 to 3.5: jogging 42.6, walking 36.0 to 37.2 (real 38.6),
   acceleration 95th 3.61 to 3.44 (real 2.91). Its price: the ball is behind 14.0 and 14.7% of the men at speed, was 12.9 and 13.5 (real 8).
 - **Scope.** Drawing only, fast golden unchanged. `sc-touch.js` has the standing foot; the build before fails it.
+
+## After round 179: a ball out of the air is taken on the thigh or the chest (26 December 2026, branch `after-179`)
+- It was killed in the air up to half a metre from him. He is now brought to it, as for a pass along the grass (`m3Tch`), and takes it on whichever is at that height. Three 90 s films, balls killed above 0.55 m that were for him:
+  within 0.25 m of his body 7 of 12 before, 10 of 12 now. Small numbers: about three such balls a film, so no limit in a test.
+- A ball that flies past one man to another is no longer the first man's to control. Drawing only, soccer only, fast golden unchanged.
