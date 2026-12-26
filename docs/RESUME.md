@@ -34,7 +34,8 @@ tonight, one after another, about an hour or so each, and hockey is one job. Sta
 
 ### LOG
 
-- 23:10 Step 1 DONE: second goes, off-ball ratings, one more rewatch fault. Football's targets (2025 season, nextgenstats.nfl.com, read 25 December): see `docs/REAL-MOVEMENT-DATA.md`.
+- 22:57 Step 2 DONE: football, both games, on real seconds (`fbPlayS`, `fbRun3`, `fbPass3`, `fb-real.js`: round 178 fails 16 of 26, this passes all). Basketball's build is commit `31485996`, which went out under the plan's title by mistake.
+- 22:40 Step 1 DONE: second goes, off-ball ratings, one more rewatch fault. Football's targets (2025 season, nextgenstats.nfl.com, read 25 December): see `docs/REAL-MOVEMENT-DATA.md`.
 - 22:25 Basketball's first build is on the branch: 600 real possessions, tests bb-real, bb-rewatch, bb-jump. Timeout board looked at in both games.
 
 

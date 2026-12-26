@@ -41,4 +41,9 @@ Whole-season averages of players with enough plays; the range is the lowest and 
 | Separation as it arrives, targeted WR or TE, yards | 3.0 | 1.9 to 4.6 |
 | Yards after the catch, WR or TE | 4.7 | 1.3 to 8.1 |
 
+Room falls with depth: over 80 rows of the receiving table (typed in from the page), separation = 4.25 - 0.127 x air yards, 0.45 left over. The drawing uses that slope, the two men's ratings and a spread of its own.
+
+Sacks: the twenty quickest of 2025 took 2.09 to 2.64 s (nextgenstats.nfl.com, fastest sacks), and the passer with the second shortest average in 2026 went down after 4.12 s (ESPN, Thanksgiving preview 2026). No league average
+was found, so the drawing's 3.4 to 5.4 s, middle 4.4, is our own reading of those two. College has no published tracking and is held to the pro numbers.
+
 Pass rushers cross the line 0.57 to 0.75 s after the snap for the quickest (ESPN, from the same tracking); an average ball carrier's top speed on a play is about 13 mph, 5.9 m/s (team averages 12.85 to 13.36 mph, Philadelphia Inquirer, March 2020).

@@ -9117,3 +9117,10 @@ baked after the 600 (`BBRD.n1` marks where they start; `bbReal` never draws on t
 Ratings off the ball: of men about the same size the better mover is given the busier real run (`bbReal`'s map), so a good one covers about 80% more ground than a poor one among average mates, and the team's
 totals stay real. `bbRealBv` leans the choice a little to trips where the ball handler is brisk. Which side of the basket a man throws in from is kept with the trip (`Z.y3`): it went by the last picture drawn.
 
+## After round 178: football runs on real seconds (25 December 2026)
+Every play used to be over about 0.7 s too soon, and that showed three ways: the ball out at 2.1 s (really 2.8), a back at the line in 2.2 (2.8), a rusher over it in 0.4 (0.6). `fbPlayS` now adds a play up from its parts, seeded by the
+play itself, and both views and the reel share it. `fbRun3`: patient to the line (`TL`), then a burst (`fbRunL` is the time after it). `fbPass3`: room at the catch falls with depth and moves with the two men's ratings; a receiver with
+time to spare runs his route and settles (he used to wait at the line); every defender has a top speed and an acceleration of his own (`DL`), where the free ones broke on the ball at 24 mph. Drawing only.
+Measure: `tools/measure/fb-track.js`. Hold: `test/fb-real.js`. Targets: `docs/REAL-MOVEMENT-DATA.md`.
+
+
